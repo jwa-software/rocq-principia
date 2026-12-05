@@ -257,11 +257,44 @@ Definition divide := fun (x : Integer) (d : Nat) .
   end.
 
 (* Written in parentheses, as [Nat0]'s is, so the dot that ends the token
- * never sits beside the one that ends a command. There is no [%.]: a
- * remainder on this type needs a sign convention, and none is chosen.
+ * never sits beside the one that ends a command. There is no [%.]: this
+ * division has no remainder of its own, [divide.floored] has
+ * [modulo.floored].
  *)
 Notation "m /. n" := (divide m n) (only parsing)
   : principia_integer_scope.
+
+(* The division that rounds down, so that its remainder is never negative:
+ * [-7] by [3] is [-3] with remainder [2]. A negative [x] is first raised by
+ * [d] once for each unit it lies below zero, [-7 + (7 * 3)] being [14]; that
+ * leaves the remainder as it was and makes the quotient larger by as many, so
+ * [14] is divided as a [Nat0], [4] with remainder [2], and the [7] is taken
+ * from the quotient again.
+ *)
+
+Module divide. (* Integer.divide *)
+
+(* Integer.divide.floored *)
+(* [Integer -> Nat -> Integer] *)
+Definition floored := fun (x : Integer) (d : Nat) .
+  sub.nat0
+    ((ramp x
+        + (ramp (negate x) * Nat0.sub.saturating (Nat0.Positive d) (Nat0.Positive Nat.One)))
+      /. d)%n0
+    (ramp (negate x)).
+
+End divide. (* Integer.divide *)
+
+Module modulo. (* Integer.modulo *)
+
+(* Integer.modulo.floored *)
+(* [Integer -> Nat -> Nat0] *)
+Definition floored := fun (x : Integer) (d : Nat) .
+  ((ramp x
+      + (ramp (negate x) * Nat0.sub.saturating (Nat0.Positive d) (Nat0.Positive Nat.One)))
+    %. d)%n0.
+
+End modulo. (* Integer.modulo *)
 
 (* Integer.LessThan *)
 (* [Integer -> Integer -> Prop] *)
@@ -2655,6 +2688,197 @@ Proof.
     }
     ipso facto.
 Qed.
+
+Module floored. (* Integer.division.floored *)
+
+Module dividend. (* Integer.division.floored.dividend *)
+
+(* Integer.division.floored.dividend.reconstruction *)
+Theorem reconstruction
+  : forall (x : Integer) (d : Nat),
+      (divide.floored x d * (+ d)) + convert.from.nat0 (modulo.floored x d) = x.
+Proof.
+  intros x d.
+  simpl divide.floored, modulo.floored in |- *.
+  let below := ramp (negate &x) in |- *.
+  let above := ramp &x in |- *.
+  let less := Nat0.sub.saturating (Nat0.Positive &d) (Nat0.Positive Nat.One) in |- *.
+  lemma canon : sub.nat0 above below = x.
+  {
+    ipso (difference.nat0.canonicity &x).
+  }
+  lemma positive : (Nat0.Zero < Nat0.Positive d)%n0.
+  {
+    simpl Nat0.LessThan in |- *.
+    exists &d.
+    simpl Nat0.add in |- *.
+    quod idem est.
+  }
+  lemma unit : (less + Nat0.Positive Nat.One)%n0 = Nat0.Positive d.
+  {
+    leibniz (Nat0.addition.commutativity &less (Nat0.Positive Nat.One)) in |- *.
+    ipso (Nat0.subtraction.saturating.specification (Nat0.order.succession _ _ &positive)).
+  }
+  lemma grown : ((below * less) + below)%n0 = (below * Nat0.Positive d)%n0.
+  {
+    leibniz <- &unit in |- *.
+    leibniz
+      (Nat0.multiplication.left.distributivity.over.addition &below &less (Nat0.Positive Nat.One)),
+      (Nat0.multiplication.right.identity &below)
+      in |- *.
+    quod idem est.
+  }
+  lemma shifted
+    : (((Nat0.Positive d * ((above + (below * less)) /. d))
+          + ((above + (below * less)) %. d))
+        + below)%n0
+      = (above + ((Nat0.Positive d * below) + Nat0.Zero))%n0.
+  {
+    euclid (((Nat0.Positive &d * ((&above + (&below * &less)) /. &d))
+              + ((&above + (&below * &less)) %. &d))
+            + &below)%n0
+      = (((((&above + (&below * &less)) /. &d) * Nat0.Positive &d)
+            + ((&above + (&below * &less)) %. &d))
+          + &below)%n0
+          per Nat0.multiplication.commutativity
+                (Nat0.Positive &d) ((&above + (&below * &less)) /. &d)%n0
+      = ((&above + (&below * &less)) + &below)%n0
+          per Nat0.division.dividend.reconstruction (&above + (&below * &less))%n0 &d
+      = (&above + ((&below * &less) + &below))%n0
+          per Nat0.addition.associativity &above (&below * &less)%n0 &below
+      = (&above + (&below * Nat0.Positive &d))%n0
+          per &grown
+      = (&above + (Nat0.Positive &d * &below))%n0
+          per Nat0.multiplication.commutativity &below (Nat0.Positive &d)
+      = (&above + ((Nat0.Positive &d * &below) + Nat0.Zero))%n0
+          per Nat0.addition.right.identity (Nat0.Positive &d * &below)%n0.
+  }
+  leibniz
+    (multiplication.commutativity
+      (sub.nat0 ((&above + (&below * &less)) /. &d)%n0 &below) (+ &d)),
+    (difference.nat0.scaling &d ((&above + (&below * &less)) /. &d)%n0 &below)
+    in |- *.
+  leibniz <- (difference.nat0.right.identity ((&above + (&below * &less)) %. &d)%n0) in |- *.
+  leibniz
+    (difference.nat0.additivity
+      (Nat0.Positive &d * ((&above + (&below * &less)) /. &d))%n0
+      (Nat0.Positive &d * &below)%n0
+      ((&above + (&below * &less)) %. &d)%n0
+      Nat0.Zero)
+    in |- *.
+  leibniz (difference.nat0.invariance &shifted) in |- *.
+  ipso &canon.
+Qed.
+
+End dividend. (* Integer.division.floored.dividend *)
+
+Module remainder. (* Integer.division.floored.remainder *)
+
+(* Integer.division.floored.remainder.boundedness *)
+Theorem boundedness
+  : forall (x : Integer) (d : Nat), (modulo.floored x d < Nat0.Positive d)%n0.
+Proof.
+  intros x d.
+  simpl modulo.floored in |- *.
+  ipso (Nat0.division.remainder.boundedness _ _).
+Qed.
+
+End remainder. (* Integer.division.floored.remainder *)
+
+(* A smaller quotient gives a smaller number, whatever the remainders: the
+ * next multiple of [d] is already beyond the reach of a remainder below [d].
+ *)
+(* Integer.division.floored.quotient_separation *)
+Local Lemma quotient_separation
+  : forall (d : Nat) (q1 : Integer) (r1 : Nat0) (q2 : Integer) (r2 : Nat0),
+      q1 < q2 -> (r1 < Nat0.Positive d)%n0
+      -> (q1 * (+ d)) + convert.from.nat0 r1 < (q2 * (+ d)) + convert.from.nat0 r2.
+Proof.
+  intros d q1 r1 q2 r2 h b.
+  lemma absorbed : forall (u : Integer) (v : Integer) (w : Integer), u < v -> v <= w -> u < w.
+  {
+    intros u v w s t.
+    match &t with | same | smaller end.
+    - leibniz <- &same in |- *.
+      ipso &s.
+    - ipso (order.strict.transitivity &s &smaller).
+  }
+  lemma bound : convert.from.nat0 r1 < + d.
+  {
+    ipso (modus aequans (order.embedding.preservation &r1 (Nat0.Positive &d)), &b).
+  }
+  let proof first := addition.order.strict.monotonicity (&q1 * (+ &d)) _ _ &bound.
+  lemma expanded : (q1 + (+ Nat.One)) * (+ d) = (q1 * (+ d)) + (+ d).
+  {
+    leibniz
+      (multiplication.right.distributivity.over.addition (+ &d) &q1 (+ Nat.One)),
+      (multiplication.left.identity (+ &d))
+      in |- *.
+    quod idem est.
+  }
+  lemma next : (q1 * (+ d)) + (+ d) <= q2 * (+ d).
+  {
+    let proof scaled :=
+      multiplication.left.order.monotonicity (+ &d) _ _
+        (order.embedding.nonnegativity (Nat0.Positive &d))
+        (modus aequans (order.incrementation.specification &q1 &q2), &h).
+    leibniz
+      (multiplication.commutativity (+ &d) (&q1 + (+ Nat.One))),
+      (multiplication.commutativity (+ &d) &q2),
+      &expanded
+      in &scaled.
+    ipso &scaled.
+  }
+  lemma last : q2 * (+ d) <= (q2 * (+ d)) + convert.from.nat0 r2.
+  {
+    let proof grown :=
+      addition.order.monotonicity (&q2 * (+ &d)) _ _ (order.embedding.nonnegativity &r2).
+    leibniz (addition.right.identity (&q2 * (+ &d))) in &grown.
+    ipso &grown.
+  }
+  ipso (&absorbed _ _ _ (&absorbed _ _ _ &first &next) &last).
+Qed.
+
+(* Integer.division.floored.uniqueness *)
+Theorem uniqueness
+  : forall (x : Integer) (d : Nat) (q : Integer) (r : Nat0),
+      (q * (+ d)) + convert.from.nat0 r = x -> (r < Nat0.Positive d)%n0
+      -> divide.floored x d = q /\ modulo.floored x d = r.
+Proof.
+  intros x d q r e b.
+  let proof e0 := dividend.reconstruction &x &d.
+  let proof b0 := remainder.boundedness &x &d.
+  lemma quotient : divide.floored x d = q.
+  {
+    match (compare (divide.floored &x &d) &q) with | | | end |- c.
+    - match (comparison.specification (divide.floored &x &d) &q) with | strict _ end.
+      let proof smaller := modus aequans &strict, &c.
+      let proof gap :=
+        quotient_separation &d _ (modulo.floored &x &d) &q &r &smaller &b0.
+      leibniz &e0, &e in &gap.
+      ex (order.strict.irreflexivity _ &gap) quodlibet.
+    - match (comparison.specification (divide.floored &x &d) &q) with | _ equality end.
+      ipso (modus aequans &equality, &c).
+    - lemma reversed : compare q (divide.floored x d) = Comparison.Less.
+      {
+        leibniz (comparison.antisymmetry &q (divide.floored &x &d)), &c in |- *.
+        simpl Comparison.transpose in |- *.
+        quod idem est.
+      }
+      match (comparison.specification &q (divide.floored &x &d)) with | greater _ end.
+      let proof gap :=
+        quotient_separation &d &q &r _ (modulo.floored &x &d)
+          (modus aequans &greater, &reversed) &b.
+      leibniz &e0, &e in &gap.
+      ex (order.strict.irreflexivity _ &gap) quodlibet.
+  }
+  divide et impera.
+  - ipso &quotient.
+  - leibniz &quotient in &e0.
+    ipso (embedding.injectivity (addition.left.cancellation (trans &e0, (symm &e)))).
+Qed.
+
+End floored. (* Integer.division.floored *)
 
 End division. (* Integer.division *)
 
