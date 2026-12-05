@@ -220,6 +220,11 @@ Delimit Scope principia_rational_fast_scope with q_fast.
 Declare Scope principia_date_scope.
 Delimit Scope principia_date_scope with date.
 
+(* The order of [Time], delimited but not opened, as [Date]'s is:
+  [(x1 < x2)%time]. *)
+Declare Scope principia_time_scope.
+Delimit Scope principia_time_scope with time.
+
 (* Membership in any [Container], [List] included, in one scope of its own:
   [(x contains_member a)%container]. *)
 Declare Scope principia_container_scope.
