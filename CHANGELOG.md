@@ -5,7 +5,11 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 # Changelog
 
-The releases 0.7.1 to 0.19.1 list their pull requests; each pull request's description lists its breaking changes, every name removed or renamed with what replaces it.
+The releases 0.7.1 to 0.19.2 list their pull requests; each pull request's description lists its breaking changes, every name removed or renamed with what replaces it.
+
+## 0.19.2 -- 2026-12-05
+
+- feat(calendar): add Time and Time.Unix, with a division that rounds down (#251)
 
 ## 0.19.1 -- 2026-12-05
 
