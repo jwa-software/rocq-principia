@@ -55,6 +55,7 @@ Compute (0.5 + 0.25)%q_fast.                (* 0.75%q_fast *)
 - **Where it is not total, it is `sub` by name and answers an `Option`**: `Nat0.sub 3 5` is `None`, and `Nat0.sub 5 3` is `Some 2`.
 - **`m ^ n` is the power** on the types of natural numbers: `(2 ^ 10)%n0` is `1024`.
 - **`/.` and `%.` are the quotient and the remainder.** They carry a dot because `x % y` is the syntax of a key.
+- **On the numbers with a sign, `/.` rounds toward zero and has no remainder**: `((-7) /. 3%n)%z` is `-2`. The division that rounds down is written by name, and its remainder is never negative: `Integer.divide.floored (-7)%z 3%n` is `-3` and `Integer.modulo.floored (-7)%z 3%n` is `2`. `Bin.Signed` has both under the same names.
 
 ---
 

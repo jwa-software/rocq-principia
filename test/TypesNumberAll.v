@@ -427,6 +427,42 @@ Example types_number_all_delivers_integer_divide
       Integer.abs (Integer.divide x d) = Nat0.divide (Integer.abs x) d
   := Integer.division.magnitude.
 
+Example types_number_all_computes_integer_divide_floored
+  : Integer.divide.floored 7%z 3%n = 2%z
+    /\ Integer.divide.floored (-6)%z 3%n = (-2)%z
+    /\ Integer.divide.floored (-7)%z 3%n = (-3)%z
+    /\ Integer.divide.floored (-1)%z 3%n = (-1)%z
+  := conjoin (Identity.reflexivity _),
+     (conjoin (Identity.reflexivity _),
+      (conjoin (Identity.reflexivity _), (Identity.reflexivity _))).
+
+Example types_number_all_computes_integer_modulo_floored
+  : Integer.modulo.floored 7%z 3%n = 1%n0
+    /\ Integer.modulo.floored (-6)%z 3%n = 0%n0
+    /\ Integer.modulo.floored (-7)%z 3%n = 2%n0
+    /\ Integer.modulo.floored (-1)%z 3%n = 2%n0
+  := conjoin (Identity.reflexivity _),
+     (conjoin (Identity.reflexivity _),
+      (conjoin (Identity.reflexivity _), (Identity.reflexivity _))).
+
+Example types_number_all_delivers_integer_division_floored_dividend_reconstruction
+  : forall (x : Integer) (d : Nat),
+      (Integer.divide.floored x d * Integer.Positive d
+        + Integer.convert.from.nat0 (Integer.modulo.floored x d))%z
+      = x
+  := Integer.division.floored.dividend.reconstruction.
+
+Example types_number_all_delivers_integer_division_floored_remainder_boundedness
+  : forall (x : Integer) (d : Nat), (Integer.modulo.floored x d < Nat0.Positive d)%n0
+  := Integer.division.floored.remainder.boundedness.
+
+Example types_number_all_delivers_integer_division_floored_uniqueness
+  : forall (x : Integer) (d : Nat) (q : Integer) (r : Nat0),
+      (q * Integer.Positive d + Integer.convert.from.nat0 r)%z = x
+      -> (r < Nat0.Positive d)%n0
+      -> Integer.divide.floored x d = q /\ Integer.modulo.floored x d = r
+  := Integer.division.floored.uniqueness.
+
 Example types_number_all_delivers_well_founded_magnitude
   : forall (x : Integer),
       Accessible (Induced Nat0.LessThan Integer.abs) x

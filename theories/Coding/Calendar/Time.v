@@ -1,0 +1,944 @@
+(* SPDX-FileCopyrightText: Junzhe Wang <research@junzhewang.de>
+ * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+ *)
+
+From Principia Require Import Core.All.
+From Principia Require Import Types.Base.Bool.
+From Principia Require Import Types.Base.Comparison.
+From Principia Require Import Types.Former.Assert.
+From Principia Require Import Types.Former.Option.
+From Principia Require Import Types.Number.Binary.Bin.
+From Principia Require Import Types.Number.Integer.
+From Principia Require Import Types.Number.Nat.
+From Principia Require Import Types.Number.Nat0.
+From Principia Require Import Types.Typeclass.Ordered.
+
+Local Unset Elimination Schemes.
+
+(* A time of day, counted in nanoseconds from midnight; every day has the
+ * same length, so there is no leap second.
+ *)
+Module Time. (* Time *)
+
+Local Open Scope principia_nat0_fast_scope.
+Local Open Scope principia_nat_fast_decimal_scope.
+
+(* The constructor asserts [test.valid], which reads the length of a day, so
+ * the lengths of the units and the test come first. No length is zero, so
+ * each is a [Nat.Fast] and can divide.
+ *)
+
+Module hours. (* Time.hours *)
+
+Module in'. (* Time.hours.in' *)
+
+(* Time.hours.in'.day *)
+(* [Nat.Fast] *)
+Definition day : Nat.Fast := 24.
+
+End in'. (* Time.hours.in' *)
+
+End hours. (* Time.hours *)
+
+Module minutes. (* Time.minutes *)
+
+Module in'. (* Time.minutes.in' *)
+
+(* Time.minutes.in'.hour *)
+(* [Nat.Fast] *)
+Definition hour : Nat.Fast := 60.
+
+End in'. (* Time.minutes.in' *)
+
+End minutes. (* Time.minutes *)
+
+Module seconds. (* Time.seconds *)
+
+Module in'. (* Time.seconds.in' *)
+
+(* Time.seconds.in'.minute *)
+(* [Nat.Fast] *)
+Definition minute : Nat.Fast := 60.
+
+End in'. (* Time.seconds.in' *)
+
+End seconds. (* Time.seconds *)
+
+Module nanoseconds. (* Time.nanoseconds *)
+
+Module in'. (* Time.nanoseconds.in' *)
+
+(* Time.nanoseconds.in'.second *)
+(* [Nat.Fast] *)
+Definition second : Nat.Fast := 1000000000.
+
+(* Time.nanoseconds.in'.minute *)
+(* [Nat.Fast] *)
+Definition minute : Nat.Fast := (nanoseconds.in'.second * seconds.in'.minute)%nat_fast.
+
+(* Time.nanoseconds.in'.hour *)
+(* [Nat.Fast] *)
+Definition hour : Nat.Fast := (nanoseconds.in'.minute * minutes.in'.hour)%nat_fast.
+
+(* Time.nanoseconds.in'.day *)
+(* [Nat.Fast] *)
+Definition day : Nat.Fast := (nanoseconds.in'.hour * hours.in'.day)%nat_fast.
+
+End in'. (* Time.nanoseconds.in' *)
+
+End nanoseconds. (* Time.nanoseconds *)
+
+Module test. (* Time.test *)
+
+(* [n] nanoseconds from midnight are still in the day. *)
+(* Time.test.valid *)
+(* [Nat0.Fast -> Bool] *)
+Definition valid := fun (n : Nat0.Fast) . Nat0.Fast.less_than n nanoseconds.in'.day.
+
+End test. (* Time.test *)
+
+(* The nanoseconds from midnight, with the proof that they are fewer than a
+ * day has, so no other value can be built.
+ *)
+(* Time.T *)
+Inductive T : Type :=
+  | introduction
+    : forall (n : Nat0.Fast), Assert (test.valid n) -> T.
+
+Abbreviation Time := T.
+
+Module convert. (* Time.convert *)
+
+Module into. (* Time.convert.into *)
+
+(* The nanoseconds from midnight to the time, midnight itself being 0. *)
+(* Time.convert.into.nanoseconds *)
+(* [Time -> Nat0.Fast] *)
+Definition nanoseconds := fun (x : Time) .
+  match x with
+  | Time.introduction n _ => n
+  end.
+
+End into. (* Time.convert.into *)
+
+Module from. (* Time.convert.from *)
+
+(* The time [n] nanoseconds after midnight, [None] when [n] is a day or
+ * more.
+ *)
+(* Time.convert.from.nanoseconds *)
+(* [Nat0.Fast -> Option Time] *)
+Definition nanoseconds := fun (n : Nat0.Fast) .
+  Assert.guard (test.valid n) (Time.introduction n).
+
+End from. (* Time.convert.from *)
+
+End convert. (* Time.convert *)
+
+(* Time.hour *)
+(* [Time -> Nat0.Fast] *)
+Definition hour := fun (x : Time) . (convert.into.nanoseconds x /. nanoseconds.in'.hour).
+
+(* The minute of the hour. *)
+(* Time.minute *)
+(* [Time -> Nat0.Fast] *)
+Definition minute := fun (x : Time) .
+  ((convert.into.nanoseconds x %. nanoseconds.in'.hour) /. nanoseconds.in'.minute).
+
+(* The second of the minute. *)
+(* Time.second *)
+(* [Time -> Nat0.Fast] *)
+Definition second := fun (x : Time) .
+  ((convert.into.nanoseconds x %. nanoseconds.in'.minute) /. nanoseconds.in'.second).
+
+(* The nanosecond of the second. *)
+(* Time.nanosecond *)
+(* [Time -> Nat0.Fast] *)
+Definition nanosecond := fun (x : Time) . (convert.into.nanoseconds x %. nanoseconds.in'.second).
+
+(* The time [h] hours, [m] minutes, [s] seconds and [ns] nanoseconds after
+ * midnight, [None] when a part is not less than what its unit holds.
+ *)
+(* Time.make *)
+(* [Nat0.Fast -> Nat0.Fast -> Nat0.Fast -> Nat0.Fast -> Option Time] *)
+Definition make := fun (h : Nat0.Fast) (m : Nat0.Fast) (s : Nat0.Fast) (ns : Nat0.Fast) .
+  let n :=
+    (h * nanoseconds.in'.hour) + (m * nanoseconds.in'.minute) + (s * nanoseconds.in'.second) + ns in
+  match
+    (Nat0.Fast.less_than h hours.in'.day
+      && Nat0.Fast.less_than m minutes.in'.hour
+      && Nat0.Fast.less_than s seconds.in'.minute
+      && Nat0.Fast.less_than ns nanoseconds.in'.second)%bool
+  with
+  | true  => convert.from.nanoseconds n
+  | false => None
+  end.
+
+(* Time.midnight *)
+(* [Time] *)
+Definition midnight : Time := Time.introduction 0%nat0_fast I.
+
+(* The order of time within the day. *)
+(* Time.compare *)
+(* [Time -> Time -> Comparison] *)
+Definition compare := fun (x1 : Time) (x2 : Time) .
+  Nat0.Fast.compare (convert.into.nanoseconds x1) (convert.into.nanoseconds x2).
+
+(* [Time -> Time -> Bool] *)
+Abbreviation equal_to := (Ordered.equal_to compare).
+
+(* [Time -> Time -> Bool] *)
+Abbreviation less_than_or_equal_to := (Ordered.less_than_or_equal_to compare).
+
+(* [Time -> Time -> Bool] *)
+Abbreviation less_than := (Ordered.less_than compare).
+
+(* [Time -> Time -> Bool] *)
+Abbreviation greater_than_or_equal_to := (Ordered.greater_than_or_equal_to compare).
+
+(* [Time -> Time -> Bool] *)
+Abbreviation greater_than := (Ordered.greater_than compare).
+
+(* [Time -> Time -> Time] *)
+Abbreviation min := (Ordered.min compare).
+
+(* [Time -> Time -> Time] *)
+Abbreviation max := (Ordered.max compare).
+
+(* [x1] comes before [x2] in the day. *)
+(* Time.LessThan *)
+(* [Time -> Time -> Prop] *)
+Definition LessThan := fun (x1 : Time) (x2 : Time) .
+  convert.into.nanoseconds x1 < convert.into.nanoseconds x2.
+
+Notation "x1 < x2" := (LessThan x1 x2) (only parsing)
+  : principia_time_scope.
+
+(* Time.LessThanOrEqualTo *)
+(* [Time -> Time -> Prop] *)
+Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
+
+Notation "x1 <= x2" := (LessThanOrEqualTo x1 x2) (only parsing)
+  : principia_time_scope.
+
+Notation "x1 > x2" := (LessThan x2 x1) (only parsing)
+  : principia_time_scope.
+Notation "x1 >= x2" := (LessThanOrEqualTo x2 x1) (only parsing)
+  : principia_time_scope.
+
+(* Two proofs of one validity are equal, so a time is its nanoseconds from
+ * midnight.
+ *)
+(* Time.extensionality *)
+Theorem extensionality
+  : forall (x1 : Time) (x2 : Time),
+      convert.into.nanoseconds x1 = convert.into.nanoseconds x2 -> x1 = x2.
+Proof.
+  intros x1 x2.
+  match &x1 with | introduction n1 a1 end.
+  match &x2 with | introduction n2 a2 end.
+  simpl convert.into.nanoseconds in |- *.
+  intro e.
+  extro &a2.
+  match &e with | end.
+  intro a2.
+  leibniz (Assert.uniqueness _ &a1 &a2) in |- *.
+  quod idem est.
+Qed.
+
+(* The laws of [Nat0]'s division that the laws of the parts read, stated for
+ * [Nat0.Fast].
+ *)
+
+(* Time.division_reconstruction *)
+Local Lemma division_reconstruction
+  : forall (n : Nat0.Fast) (d : Nat.Fast), ((n /. d) * d) + (n %. d) = n.
+Proof.
+  intros n d.
+  mutatis mutandis in |- *.
+  ipso (Nat0.division.dividend.reconstruction _ _).
+Qed.
+
+(* Time.division_remainder_boundedness *)
+Local Lemma division_remainder_boundedness
+  : forall (n : Nat0.Fast) (d : Nat.Fast), n %. d < d.
+Proof.
+  intros n d.
+  mutatis mutandis in |- *.
+  ipso (Nat0.division.remainder.boundedness _ _).
+Qed.
+
+(* Time.division_uniqueness *)
+Local Lemma division_uniqueness
+  : forall (n : Nat0.Fast) (d : Nat.Fast) (q : Nat0.Fast) (r : Nat0.Fast),
+      (q * d) + r = n -> r < d -> (n /. d = q) /\ (n %. d = r).
+Proof.
+  intros n d q r e h.
+  mutatis mutandis in &e, &h.
+  match (Nat0.division.uniqueness _ _ _ _ (conjoin &e, &h)) with | quotient remainder end.
+  divide et impera.
+  - mutatis mutandis in |- *.
+    ipso &quotient.
+  - mutatis mutandis in |- *.
+    ipso &remainder.
+Qed.
+
+(* Time.division_nesting *)
+Local Lemma division_nesting
+  : forall (n : Nat0.Fast) (d : Nat.Fast) (k : Nat.Fast),
+      (n %. (d * k)%nat_fast) %. d = n %. d.
+Proof.
+  intros n d k.
+  mutatis mutandis in |- *.
+  ipso (Nat0.modulo.nesting _ _ _).
+Qed.
+
+(* A number below [d * k] has a quotient by [d] below [k]: otherwise [k * d]
+ * would fit in it.
+ *)
+(* Time.division_quotient_boundedness *)
+Local Lemma division_quotient_boundedness
+  : forall (n : Nat0.Fast) (d : Nat.Fast) (k : Nat.Fast),
+      n < (d * k)%nat_fast -> n /. d < k.
+Proof.
+  intros n d k h.
+  match (Ordered.order.strict.trichotomy (n /. d) k) with | smaller | rest end.
+  - ipso &smaller.
+  - lemma above : k <= n /. d.
+    {
+      match &rest with | same | greater end.
+      - leibniz &same in |- *.
+        ipso (Closure.Reflexive.reflexivity _).
+      - ipso (disjoin _, &greater).
+    }
+    mutatis mutandis in &above, &h.
+    let proof fits := modus aequans (Nat0.division.characterization _ _ _), &above.
+    simpl Nat0.mul in &fits.
+    leibniz
+      (Nat.multiplication.commutativity (Nat.Fast.convert.into.nat k) (Nat.Fast.convert.into.nat d))
+      in &fits.
+    let proof loop := Closure.Reflexive.left.absorption &fits &h.
+    ex (Nat0.order.strict.irreflexivity _ &loop) quodlibet.
+Qed.
+
+(* A quotient below [k] and a remainder below [d] give a number below
+ * [d * k].
+ *)
+(* Time.division_position *)
+Local Lemma division_position
+  : forall (q : Nat0.Fast) (r : Nat0.Fast) (d : Nat.Fast) (k : Nat.Fast),
+      q < k -> r < d -> (q * d) + r < (d * k)%nat_fast.
+Proof.
+  intros q r d k hq hr.
+  mutatis mutandis in &hq, &hr |- *.
+  leibniz
+    (Nat0.multiplication.commutativity
+      (Nat0.Fast.convert.into.nat0 q) (Nat0.Positive (Nat.Fast.convert.into.nat d)))
+    in |- *.
+  ipso (Nat0.order.positional.boundedness _ _ _ _ &hq &hr).
+Qed.
+
+Module conversion. (* Time.conversion *)
+
+Module nanoseconds. (* Time.conversion.nanoseconds *)
+
+(* Time.conversion.nanoseconds.boundedness *)
+Theorem boundedness
+  : forall (x : Time), convert.into.nanoseconds x < nanoseconds.in'.day.
+Proof.
+  intro x.
+  match &x with | introduction n a end.
+  simpl convert.into.nanoseconds in |- *.
+  simpl test.valid in &a.
+  ipso (modus aequans (Ordered.order.strict.reflection &n nanoseconds.in'.day),
+          (modus aequans (Assert.specification _), &a)).
+Qed.
+
+(* Time.conversion.nanoseconds.retraction *)
+Theorem retraction
+  : forall (x : Time), convert.from.nanoseconds (convert.into.nanoseconds x) = Some x.
+Proof.
+  intro x.
+  match &x with | introduction n a end.
+  simpl convert.into.nanoseconds, convert.from.nanoseconds in |- *.
+  ipso (Assert.guarding.evaluation (test.valid &n) (Time.introduction &n) &a).
+Qed.
+
+(* Time.conversion.nanoseconds.specification *)
+Theorem specification
+  : forall (n : Nat0.Fast) (x : Time),
+      convert.from.nanoseconds n = Some x <-> convert.into.nanoseconds x = n.
+Proof.
+  intros n x.
+  divide et impera.
+  - intro h.
+    simpl convert.from.nanoseconds in &h.
+    match (Assert.guarding.inversion _ _ _ &h) with | a e end.
+    leibniz <- &e in |- *.
+    simpl convert.into.nanoseconds in |- *.
+    quod idem est.
+  - intro e.
+    leibniz <- &e in |- *.
+    ipso (retraction &x).
+Qed.
+
+(* Time.conversion.nanoseconds.decomposition *)
+Theorem decomposition
+  : forall (x : Time),
+      convert.into.nanoseconds x
+      = (hour x * nanoseconds.in'.hour) + (minute x * nanoseconds.in'.minute)
+        + (second x * nanoseconds.in'.second) + nanosecond x.
+Proof.
+  intro x.
+  let n := convert.into.nanoseconds &x in |- *.
+  lemma hours : (hour x * nanoseconds.in'.hour) + (n %. nanoseconds.in'.hour) = n.
+  {
+    ipso (division_reconstruction &n nanoseconds.in'.hour).
+  }
+  lemma minutes
+    : (minute x * nanoseconds.in'.minute) + (n %. nanoseconds.in'.minute)
+      = n %. nanoseconds.in'.hour.
+  {
+    lemma nested
+      : (n %. nanoseconds.in'.hour) %. nanoseconds.in'.minute = n %. nanoseconds.in'.minute.
+    {
+      ipso (division_nesting &n nanoseconds.in'.minute minutes.in'.hour).
+    }
+    let proof r := division_reconstruction (&n %. nanoseconds.in'.hour) nanoseconds.in'.minute.
+    leibniz &nested in &r.
+    ipso &r.
+  }
+  lemma seconds
+    : (second x * nanoseconds.in'.second) + nanosecond x = n %. nanoseconds.in'.minute.
+  {
+    lemma nested
+      : (n %. nanoseconds.in'.minute) %. nanoseconds.in'.second = n %. nanoseconds.in'.second.
+    {
+      ipso (division_nesting &n nanoseconds.in'.second seconds.in'.minute).
+    }
+    let proof r := division_reconstruction (&n %. nanoseconds.in'.minute) nanoseconds.in'.second.
+    leibniz &nested in &r.
+    ipso &r.
+  }
+  symm in |- *.
+  euclid (hour &x * nanoseconds.in'.hour) + (minute &x * nanoseconds.in'.minute)
+           + (second &x * nanoseconds.in'.second) + nanosecond &x
+    = (hour &x * nanoseconds.in'.hour) + (minute &x * nanoseconds.in'.minute)
+        + ((second &x * nanoseconds.in'.second) + nanosecond &x)
+        per Nat0.Fast.addition.associativity
+              ((hour &x * nanoseconds.in'.hour) + (minute &x * nanoseconds.in'.minute))
+              (second &x * nanoseconds.in'.second) (nanosecond &x)
+    = (hour &x * nanoseconds.in'.hour) + (minute &x * nanoseconds.in'.minute)
+        + (&n %. nanoseconds.in'.minute)
+        per &seconds
+    = (hour &x * nanoseconds.in'.hour)
+        + ((minute &x * nanoseconds.in'.minute) + (&n %. nanoseconds.in'.minute))
+        per Nat0.Fast.addition.associativity
+              (hour &x * nanoseconds.in'.hour) (minute &x * nanoseconds.in'.minute)
+              (&n %. nanoseconds.in'.minute)
+    = (hour &x * nanoseconds.in'.hour) + (&n %. nanoseconds.in'.hour)
+        per &minutes
+    = &n
+        per &hours.
+Qed.
+
+End nanoseconds. (* Time.conversion.nanoseconds *)
+
+End conversion. (* Time.conversion *)
+
+Module hour. (* Time.hour *)
+
+(* Time.hour.boundedness *)
+Theorem boundedness : forall (x : Time), hour x < hours.in'.day.
+Proof.
+  intro x.
+  ipso (division_quotient_boundedness
+          (convert.into.nanoseconds &x) nanoseconds.in'.hour hours.in'.day
+          (conversion.nanoseconds.boundedness &x)).
+Qed.
+
+End hour. (* Time.hour *)
+
+Module minute. (* Time.minute *)
+
+(* Time.minute.boundedness *)
+Theorem boundedness : forall (x : Time), minute x < minutes.in'.hour.
+Proof.
+  intro x.
+  ipso (division_quotient_boundedness
+          (convert.into.nanoseconds &x %. nanoseconds.in'.hour)
+          nanoseconds.in'.minute minutes.in'.hour
+          (division_remainder_boundedness (convert.into.nanoseconds &x) nanoseconds.in'.hour)).
+Qed.
+
+End minute. (* Time.minute *)
+
+Module second. (* Time.second *)
+
+(* Time.second.boundedness *)
+Theorem boundedness : forall (x : Time), second x < seconds.in'.minute.
+Proof.
+  intro x.
+  ipso (division_quotient_boundedness
+          (convert.into.nanoseconds &x %. nanoseconds.in'.minute)
+          nanoseconds.in'.second seconds.in'.minute
+          (division_remainder_boundedness (convert.into.nanoseconds &x) nanoseconds.in'.minute)).
+Qed.
+
+End second. (* Time.second *)
+
+Module nanosecond. (* Time.nanosecond *)
+
+(* Time.nanosecond.boundedness *)
+Theorem boundedness : forall (x : Time), nanosecond x < nanoseconds.in'.second.
+Proof.
+  intro x.
+  ipso (division_remainder_boundedness (convert.into.nanoseconds &x) nanoseconds.in'.second).
+Qed.
+
+End nanosecond. (* Time.nanosecond *)
+
+Module making. (* Time.making *)
+
+(* Time.making.retraction *)
+Theorem retraction
+  : forall (x : Time), make (hour x) (minute x) (second x) (nanosecond x) = Some x.
+Proof.
+  intro x.
+  lemma tests
+    : (Nat0.Fast.less_than (hour x) hours.in'.day
+        && Nat0.Fast.less_than (minute x) minutes.in'.hour
+        && Nat0.Fast.less_than (second x) seconds.in'.minute
+        && Nat0.Fast.less_than (nanosecond x) nanoseconds.in'.second)%bool
+      = true.
+  {
+    leibniz
+      (modus aequans (Ordered.order.strict.reflection (hour &x) hours.in'.day),
+        (hour.boundedness &x)),
+      (modus aequans (Ordered.order.strict.reflection (minute &x) minutes.in'.hour),
+        (minute.boundedness &x)),
+      (modus aequans (Ordered.order.strict.reflection (second &x) seconds.in'.minute),
+        (second.boundedness &x)),
+      (modus aequans (Ordered.order.strict.reflection (nanosecond &x) nanoseconds.in'.second),
+        (nanosecond.boundedness &x))
+      in |- *.
+    simpl Bool.and in |- *.
+    quod idem est.
+  }
+  simpl make in |- *.
+  leibniz &tests in |- *.
+  leibniz <- (conversion.nanoseconds.decomposition &x) in |- *.
+  ipso (conversion.nanoseconds.retraction &x).
+Qed.
+
+(* Time.making.specification *)
+Theorem specification
+  : forall (h : Nat0.Fast) (m : Nat0.Fast) (s : Nat0.Fast) (ns : Nat0.Fast) (x : Time),
+      make h m s ns = Some x
+      <-> hour x = h /\ minute x = m /\ second x = s /\ nanosecond x = ns.
+Proof.
+  intros h m s ns x.
+  divide et impera.
+  - intro e.
+    simpl make in &e.
+    extro &e.
+    match
+      (Nat0.Fast.less_than &h hours.in'.day
+        && Nat0.Fast.less_than &m minutes.in'.hour
+        && Nat0.Fast.less_than &s seconds.in'.minute
+        && Nat0.Fast.less_than &ns nanoseconds.in'.second)%bool
+    with | | end |- tests.
+    + intro e.
+      match (modus aequans (Bool.conjunction.truth.specification _ _), &tests) with | upper tn end.
+      match (modus aequans (Bool.conjunction.truth.specification _ _), &upper) with | top ts end.
+      match (modus aequans (Bool.conjunction.truth.specification _ _), &top) with | _ tm end.
+      let proof bm := modus aequans (Ordered.order.strict.reflection &m minutes.in'.hour), &tm.
+      let proof bs := modus aequans (Ordered.order.strict.reflection &s seconds.in'.minute), &ts.
+      let proof bn :=
+        modus aequans (Ordered.order.strict.reflection &ns nanoseconds.in'.second), &tn.
+      let proof c := modus aequans (conversion.nanoseconds.specification _ &x), &e.
+      leibniz
+        (Nat0.Fast.addition.associativity
+          ((h * nanoseconds.in'.hour) + (m * nanoseconds.in'.minute))
+          (s * nanoseconds.in'.second) ns),
+        (Nat0.Fast.addition.associativity
+          (h * nanoseconds.in'.hour) (m * nanoseconds.in'.minute)
+          ((s * nanoseconds.in'.second) + ns))
+        in &c.
+      lemma low : (s * nanoseconds.in'.second) + ns < nanoseconds.in'.minute.
+      {
+        ipso (division_position &s &ns nanoseconds.in'.second seconds.in'.minute &bs &bn).
+      }
+      lemma middle
+        : (m * nanoseconds.in'.minute) + ((s * nanoseconds.in'.second) + ns) < nanoseconds.in'.hour.
+      {
+        ipso (division_position
+                &m ((&s * nanoseconds.in'.second) + &ns) nanoseconds.in'.minute minutes.in'.hour
+                &bm &low).
+      }
+      match (division_uniqueness _ nanoseconds.in'.hour _ _ (symm &c) &middle) with | qh rh end.
+      match (division_uniqueness _ nanoseconds.in'.minute _ _ (symm &rh) &low) with | qm rm end.
+      lemma inner
+        : (convert.into.nanoseconds x %. nanoseconds.in'.hour) %. nanoseconds.in'.minute
+          = convert.into.nanoseconds x %. nanoseconds.in'.minute.
+      {
+        ipso (division_nesting
+                (convert.into.nanoseconds &x) nanoseconds.in'.minute minutes.in'.hour).
+      }
+      leibniz &inner in &rm.
+      match (division_uniqueness _ nanoseconds.in'.second _ _ (symm &rm) &bn) with | qs rs end.
+      lemma innermost
+        : (convert.into.nanoseconds x %. nanoseconds.in'.minute) %. nanoseconds.in'.second
+          = convert.into.nanoseconds x %. nanoseconds.in'.second.
+      {
+        ipso (division_nesting
+                (convert.into.nanoseconds &x) nanoseconds.in'.second seconds.in'.minute).
+      }
+      leibniz &innermost in &rs.
+      ipso (conjoin &qh, (conjoin &qm, (conjoin &qs, &rs))).
+    + intro e.
+      ex &e quodlibet.
+  - intro c.
+    match &c with | eh rest end.
+    match &rest with | em parts end.
+    match &parts with | es ens end.
+    leibniz <- &eh, <- &em, <- &es, <- &ens in |- *.
+    ipso (retraction &x).
+Qed.
+
+End making. (* Time.making *)
+
+Module order. (* Time.order *)
+
+Module strict. (* Time.order.strict *)
+
+(* Time.order.strict.transitivity *)
+Theorem transitivity
+  : forall {x1 : Time} {x2 : Time} {x3 : Time},
+      (x1 < x2)%time -> (x2 < x3)%time -> (x1 < x3)%time.
+Proof.
+  intros x1 x2 x3 h1 h2.
+  simpl LessThan in &h1, &h2 |- *.
+  ipso (Nat0.Fast.order.strict.transitivity &h1 &h2).
+Qed.
+
+End strict. (* Time.order.strict *)
+
+End order. (* Time.order *)
+
+Module comparison. (* Time.comparison *)
+
+(* Time.comparison.specification *)
+Theorem specification
+  : forall (x1 : Time) (x2 : Time),
+      (compare x1 x2 = Comparison.Less <-> (x1 < x2)%time)
+      /\ (compare x1 x2 = Comparison.Equal <-> x1 = x2).
+Proof.
+  intros x1 x2.
+  simpl compare, LessThan in |- *.
+  let proof s :=
+    Nat0.Fast.comparison.specification
+      (convert.into.nanoseconds &x1) (convert.into.nanoseconds &x2).
+  match &s with | strict equality end.
+  divide et impera.
+  - ipso &strict.
+  - divide et impera.
+    + intro c.
+      ipso (extensionality &x1 &x2 (modus aequans &equality, &c)).
+    + intro e.
+      ipso (modus aequans &equality, (congru convert.into.nanoseconds, &e)).
+Qed.
+
+(* Time.comparison.antisymmetry *)
+Theorem antisymmetry
+  : forall (x1 : Time) (x2 : Time),
+      compare x1 x2 = Comparison.transpose (compare x2 x1).
+Proof.
+  intros x1 x2.
+  simpl compare in |- *.
+  ipso (Nat0.Fast.comparison.antisymmetry
+          (convert.into.nanoseconds &x1) (convert.into.nanoseconds &x2)).
+Qed.
+
+End comparison. (* Time.comparison *)
+
+Instance Time_ordered
+  : Ordered compare LessThan :=
+  {| Ordered.transitivity := @order.strict.transitivity
+   ; Ordered.specification := comparison.specification
+   ; Ordered.antisymmetry := comparison.antisymmetry |}.
+
+(* A moment as the nanoseconds from 1970-01-01 00:00 to it, negative before
+ * it; every day has the same length, so there is no leap second.
+ *)
+Module Unix. (* Time.Unix *)
+
+(* Time.Unix.T *)
+Inductive T : Type :=
+  | introduction
+    : Bin.Signed -> T.
+
+Abbreviation Unix := T.
+
+Module convert. (* Time.Unix.convert *)
+
+Module into. (* Time.Unix.convert.into *)
+
+(* Time.Unix.convert.into.nanoseconds *)
+(* [Unix -> Bin.Signed] *)
+Definition nanoseconds := fun (u : Unix) .
+  match u with
+  | Unix.introduction n => n
+  end.
+
+End into. (* Time.Unix.convert.into *)
+
+End convert. (* Time.Unix.convert *)
+
+(* The laws of [Integer]'s division that rounds down, stated for
+ * [Bin.Signed].
+ *)
+
+(* Time.Unix.floored_reconstruction *)
+Local Lemma floored_reconstruction
+  : forall (n : Bin.Signed) (d : Nat.Fast),
+      ((Bin.Signed.divide.floored n d * d) + Bin.Signed.modulo.floored n d)%b = n.
+Proof.
+  intros n d.
+  mutatis mutandis in |- *.
+  ipso (Integer.division.floored.dividend.reconstruction _ _).
+Qed.
+
+(* Time.Unix.floored_remainder_boundedness *)
+Local Lemma floored_remainder_boundedness
+  : forall (n : Bin.Signed) (d : Nat.Fast), Bin.Signed.modulo.floored n d < d.
+Proof.
+  intros n d.
+  mutatis mutandis in |- *.
+  ipso (Integer.division.floored.remainder.boundedness _ _).
+Qed.
+
+(* Time.Unix.floored_uniqueness *)
+Local Lemma floored_uniqueness
+  : forall (n : Bin.Signed) (d : Nat.Fast) (q : Bin.Signed) (r : Nat0.Fast),
+      ((q * d) + r)%b = n -> r < d
+      -> Bin.Signed.divide.floored n d = q /\ Bin.Signed.modulo.floored n d = r.
+Proof.
+  intros n d q r e h.
+  mutatis mutandis in &e, &h.
+  match (Integer.division.floored.uniqueness _ _ _ _ &e &h) with | quotient remainder end.
+  divide et impera.
+  - mutatis mutandis in |- *.
+    ipso &quotient.
+  - mutatis mutandis in |- *.
+    ipso &remainder.
+Qed.
+
+(* The remainder of a moment by a day is a time of day; [time] gives this
+ * proof to its constructor, so it stands above it.
+ *)
+(* Time.Unix.validity *)
+Theorem validity
+  : forall (n : Bin.Signed),
+      Assert (test.valid (Bin.Signed.modulo.floored n nanoseconds.in'.day)).
+Proof.
+  intro n.
+  simpl test.valid in |- *.
+  ipso (modus aequans (Assert.specification _),
+          (modus aequans
+            (Ordered.order.strict.reflection
+              (Bin.Signed.modulo.floored &n nanoseconds.in'.day) nanoseconds.in'.day),
+            (floored_remainder_boundedness &n nanoseconds.in'.day))).
+Qed.
+
+(* The day of the moment, 1970-01-01 being day 0 and the days before it
+ * negative.
+ *)
+(* Time.Unix.day *)
+(* [Unix -> Bin.Signed] *)
+Definition day := fun (u : Unix) .
+  Bin.Signed.divide.floored (convert.into.nanoseconds u) nanoseconds.in'.day.
+
+(* The time of day of the moment. *)
+(* Time.Unix.time *)
+(* [Unix -> Time] *)
+Definition time := fun (u : Unix) .
+  Time.introduction
+    (Bin.Signed.modulo.floored (convert.into.nanoseconds u) nanoseconds.in'.day)
+    (validity (convert.into.nanoseconds u)).
+
+(* The moment at time [t] of day [d]. *)
+(* Time.Unix.make *)
+(* [Bin.Signed -> Time -> Unix] *)
+Definition make := fun (d : Bin.Signed) (t : Time) .
+  Unix.introduction ((d * nanoseconds.in'.day) + Time.convert.into.nanoseconds t)%b.
+
+(* Time.Unix.compare *)
+(* [Unix -> Unix -> Comparison] *)
+Definition compare := fun (u1 : Unix) (u2 : Unix) .
+  Bin.Signed.compare (convert.into.nanoseconds u1) (convert.into.nanoseconds u2).
+
+(* [Unix -> Unix -> Bool] *)
+Abbreviation equal_to := (Ordered.equal_to compare).
+
+(* [Unix -> Unix -> Bool] *)
+Abbreviation less_than_or_equal_to := (Ordered.less_than_or_equal_to compare).
+
+(* [Unix -> Unix -> Bool] *)
+Abbreviation less_than := (Ordered.less_than compare).
+
+(* [Unix -> Unix -> Bool] *)
+Abbreviation greater_than_or_equal_to := (Ordered.greater_than_or_equal_to compare).
+
+(* [Unix -> Unix -> Bool] *)
+Abbreviation greater_than := (Ordered.greater_than compare).
+
+(* [Unix -> Unix -> Unix] *)
+Abbreviation min := (Ordered.min compare).
+
+(* [Unix -> Unix -> Unix] *)
+Abbreviation max := (Ordered.max compare).
+
+(* [u1] comes before [u2]. *)
+(* Time.Unix.LessThan *)
+(* [Unix -> Unix -> Prop] *)
+Definition LessThan := fun (u1 : Unix) (u2 : Unix) .
+  (convert.into.nanoseconds u1 < convert.into.nanoseconds u2)%b.
+
+Notation "u1 < u2" := (LessThan u1 u2) (only parsing)
+  : principia_unix_scope.
+
+(* Time.Unix.LessThanOrEqualTo *)
+(* [Unix -> Unix -> Prop] *)
+Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
+
+Notation "u1 <= u2" := (LessThanOrEqualTo u1 u2) (only parsing)
+  : principia_unix_scope.
+
+Notation "u1 > u2" := (LessThan u2 u1) (only parsing)
+  : principia_unix_scope.
+Notation "u1 >= u2" := (LessThanOrEqualTo u2 u1) (only parsing)
+  : principia_unix_scope.
+
+(* Time.Unix.extensionality *)
+Theorem extensionality
+  : forall (u1 : Unix) (u2 : Unix),
+      convert.into.nanoseconds u1 = convert.into.nanoseconds u2 -> u1 = u2.
+Proof.
+  intros u1 u2.
+  match &u1 with | introduction n1 end.
+  match &u2 with | introduction n2 end.
+  simpl convert.into.nanoseconds in |- *.
+  intro e.
+  ipso (congru Unix.introduction, &e).
+Qed.
+
+Module making. (* Time.Unix.making *)
+
+(* Time.Unix.making.retraction *)
+Theorem retraction : forall (u : Unix), make (day u) (time u) = u.
+Proof.
+  intro u.
+  match &u with | introduction n end.
+  ipso (congru Unix.introduction, (floored_reconstruction &n nanoseconds.in'.day)).
+Qed.
+
+(* Time.Unix.making.specification *)
+Theorem specification
+  : forall (d : Bin.Signed) (t : Time) (u : Unix),
+      make d t = u <-> day u = d /\ time u = t.
+Proof.
+  intros d t u.
+  divide et impera.
+  - intro e.
+    leibniz <- &e in |- *.
+    match
+      (floored_uniqueness
+        ((&d * nanoseconds.in'.day) + Time.convert.into.nanoseconds &t)%b
+        nanoseconds.in'.day &d (Time.convert.into.nanoseconds &t)
+        (refl _) (conversion.nanoseconds.boundedness &t))
+    with | quotient remainder end.
+    divide et impera.
+    + ipso &quotient.
+    + ipso (Time.extensionality (time (make &d &t)) &t &remainder).
+  - intro c.
+    match &c with | ed et end.
+    leibniz <- &ed, <- &et in |- *.
+    ipso (retraction &u).
+Qed.
+
+End making. (* Time.Unix.making *)
+
+Module order. (* Time.Unix.order *)
+
+Module strict. (* Time.Unix.order.strict *)
+
+(* Time.Unix.order.strict.transitivity *)
+Theorem transitivity
+  : forall {u1 : Unix} {u2 : Unix} {u3 : Unix},
+      (u1 < u2)%unix -> (u2 < u3)%unix -> (u1 < u3)%unix.
+Proof.
+  intros u1 u2 u3 h1 h2.
+  simpl LessThan in &h1, &h2 |- *.
+  ipso (Bin.Signed.order.strict.transitivity &h1 &h2).
+Qed.
+
+End strict. (* Time.Unix.order.strict *)
+
+End order. (* Time.Unix.order *)
+
+Module comparison. (* Time.Unix.comparison *)
+
+(* Time.Unix.comparison.specification *)
+Theorem specification
+  : forall (u1 : Unix) (u2 : Unix),
+      (compare u1 u2 = Comparison.Less <-> (u1 < u2)%unix)
+      /\ (compare u1 u2 = Comparison.Equal <-> u1 = u2).
+Proof.
+  intros u1 u2.
+  simpl compare, LessThan in |- *.
+  let proof s :=
+    Bin.Signed.comparison.specification
+      (convert.into.nanoseconds &u1) (convert.into.nanoseconds &u2).
+  match &s with | strict equality end.
+  divide et impera.
+  - ipso &strict.
+  - divide et impera.
+    + intro c.
+      ipso (extensionality &u1 &u2 (modus aequans &equality, &c)).
+    + intro e.
+      ipso (modus aequans &equality, (congru convert.into.nanoseconds, &e)).
+Qed.
+
+(* Time.Unix.comparison.antisymmetry *)
+Theorem antisymmetry
+  : forall (u1 : Unix) (u2 : Unix),
+      compare u1 u2 = Comparison.transpose (compare u2 u1).
+Proof.
+  intros u1 u2.
+  simpl compare in |- *.
+  ipso (Bin.Signed.comparison.antisymmetry
+          (convert.into.nanoseconds &u1) (convert.into.nanoseconds &u2)).
+Qed.
+
+End comparison. (* Time.Unix.comparison *)
+
+Instance Time_Unix_ordered
+  : Ordered compare LessThan :=
+  {| Ordered.transitivity := @order.strict.transitivity
+   ; Ordered.specification := comparison.specification
+   ; Ordered.antisymmetry := comparison.antisymmetry |}.
+
+End Unix. (* Time.Unix *)
+
+Abbreviation Unix := Unix.T.
+
+End Time. (* Time *)
+
+Abbreviation Time := Time.T.
+
+Export (notations) Time.
+Export (notations) Time.Unix.
+
+Existing Instance Time.Time_ordered.
+Existing Instance Time.Unix.Time_Unix_ordered.

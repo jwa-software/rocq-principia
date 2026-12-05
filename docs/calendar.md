@@ -5,7 +5,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 # Calendar
 
-`theories/Coding/Calendar/` holds the months, the weekdays, the dates of the Gregorian calendar and the week dates of ISO 8601. `From Principia Require Import Coding.Calendar.All` brings them.
+`theories/Coding/Calendar/` holds the months, the weekdays, the dates of the Gregorian calendar, the week dates of ISO 8601 and the time of day. `From Principia Require Import Coding.Calendar.All` brings them.
 
 - **The problem.** A date is three numbers that do not combine freely: February 30 is no day, and February 29 is one only in some years. A type that takes any three numbers lets a program hold a date that does not exist, and every law about dates then needs a premise that rules it out.
 - **Proleptic.** The Gregorian leap rule holds for every year, also for the years before 1582, when the calendar came into use.
@@ -23,6 +23,9 @@ Compute Option.map Date.weekday (Date.make 2023 Month.February 29).   (* None *)
 Compute Date.test.leap 1900.                                          (* false *)
 Compute Date.day.number (Date.introduction 2024 Month.February 29 I). (* day 738944, in binary *)
 Compute Month.next Month.December.                                    (* Month.January *)
+Compute Option.map Time.hour (Time.make 13 45 30 5).                  (* Some 13, in binary *)
+Compute Time.make 13 61 30 5.                                         (* None *)
+Compute Time.Unix.day (Time.Unix.introduction (-1)%b).                (* day -1 *)
 ```
 
 ---
@@ -54,7 +57,7 @@ Compute Month.next Month.December.                                    (* Month.J
 - **Months and years after.** `Date.add.months x k` and `Date.add.years x k` move the month or the year, and hold the day at the length of the month they land in: one month after January 31 is the last day of February.
 - **The Unix day.** `Date.convert.into.unix.day x` is the number of days from 1970-01-01 to `x`, negative before it, and `Date.convert.from.unix.day` goes back.
 - **The other operations**, `Date.month's.first.day`, `Date.day.of'.year`, etc., stand in the same file.
-- **What it does not say.** That adding months is associative. The day is held at each step, so two steps of one month differ from one step of two: from January 31, one month and then one more reach March 29 in a leap year, and two months at once reach March 31. Nor anything of a time of day or a time zone.
+- **What it does not say.** That adding months is associative. The day is held at each step, so two steps of one month differ from one step of two: from January 31, one month and then one more reach March 29 in a leap year, and two months at once reach March 31. Nor anything of a time zone.
 
 ---
 
@@ -64,3 +67,22 @@ Compute Month.next Month.December.                                    (* Month.J
 - **The type.** `IsoWeekDate.introduction y w d` takes the ISO year, the week, the weekday, and a proof that the year has a week `w`: an ISO year has 52 or 53 weeks, which `IsoWeekDate.weeks.in'.year` gives.
 - **To and from a date.** `IsoWeekDate.convert.from.date` gives the week date of a `Date`, and `IsoWeekDate.convert.into.date` goes back: 2021-01-03 is the Sunday of week 53 of the ISO year 2020.
 - **The order** is the order of the dates the week dates stand for.
+
+---
+
+## Time
+
+- **The problem.** A time of day is four numbers with a limit each: there is no hour 24 and no minute 61. Held as one number, the nanoseconds from midnight, it has one limit, the length of a day.
+- **Only a real time can be built.** The constructor `Time.introduction n a` takes the nanoseconds from midnight and a proof that they are fewer than a day has. For a written number that proof is `I`, and the file is refused for a day or more:
+
+  ```
+  Time.introduction 86399999999999 I    (* one nanosecond before midnight *)
+  Time.introduction 86400000000000 I    (* refused: a whole day *)
+  ```
+
+- **`Time.make h m s ns` checks instead**, each part against its unit: `Time.make 13 61 30 5` is `None`, since no hour has a minute 61.
+- **The parts.** `Time.hour`, `Time.minute`, `Time.second` and `Time.nanosecond` read a time back. `Time.convert.into.nanoseconds x` is the whole count from midnight, and `Time.convert.from.nanoseconds` goes back.
+- **The lengths have names**, `Time.hours.in'.day`, `Time.nanoseconds.in'.second`, etc., and a bound is stated against them: `Time.hour x < Time.hours.in'.day`.
+- **The order** is the order of the nanoseconds. `(x1 < x2)%time` and `<=` are written under the key `%time`.
+- **A moment.** A `Time.Unix` is the nanoseconds from 1970-01-01 00:00 to a moment, negative before it. `Time.Unix.day u` is its Unix day and `Time.Unix.time u` its time of day, and `Time.Unix.make d t` goes back. The day rounds down, so one nanosecond before 1970 is day `-1` at 23:59:59.999999999. `Date.convert.from.unix.day` gives the date of that day. Its order is written under the key `%unix`.
+- **What it does not say.** Nothing of a time zone or of a leap second: every day has the same length. Nor the sum of two times, which may leave the day.

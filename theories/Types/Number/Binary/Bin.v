@@ -312,6 +312,38 @@ Definition divide := fun (x : Signed) (d : Nat.Fast) .
 Notation "x /. y" := (divide x y) (only parsing)
   : principia_bin_signed_scope.
 
+(* The division that rounds down, so that its remainder is never negative,
+ * computed as [Integer.divide.floored] and [Integer.modulo.floored] are.
+ *)
+
+Module divide. (* Bin.Signed.divide *)
+
+(* Bin.Signed.divide.floored *)
+(* [Signed -> Nat.Fast -> Signed] *)
+Definition floored := fun (x : Signed) (d : Nat.Fast) .
+  sub.nat0.fast
+    ((ramp x
+        + (ramp (negate x)
+            * Nat0.Fast.sub.saturating
+                (Nat0.Fast.Positive d) (Nat0.Fast.Positive Nat.Fast.Unity)))
+      /. d)%nat0_fast
+    (ramp (negate x)).
+
+End divide. (* Bin.Signed.divide *)
+
+Module modulo. (* Bin.Signed.modulo *)
+
+(* Bin.Signed.modulo.floored *)
+(* [Signed -> Nat.Fast -> Nat0.Fast] *)
+Definition floored := fun (x : Signed) (d : Nat.Fast) .
+  ((ramp x
+      + (ramp (negate x)
+          * Nat0.Fast.sub.saturating
+              (Nat0.Fast.Positive d) (Nat0.Fast.Positive Nat.Fast.Unity)))
+    %. d)%nat0_fast.
+
+End modulo. (* Bin.Signed.modulo *)
+
 (* The witness is a [Nat.Fast], so it is never zero and [<] is strict.
  *)
 (* Bin.Signed.LessThan *)
@@ -817,6 +849,105 @@ Proof.
   match &x with | Negative p | Zero | Positive p end; simpl in |- *; quod idem est.
 Qed.
 
+(* The number that [divide.floored] and [modulo.floored] divide is the one
+ * [Integer]'s divide.
+ *)
+(* Bin.Signed.conversion.floored_dividend *)
+Local Lemma floored_dividend
+  : forall (x : Signed) (d : Nat.Fast),
+      Nat0.Fast.convert.into.nat0
+        (Signed.ramp x
+          + (Signed.ramp (negate x)
+              * Nat0.Fast.sub.saturating
+                  (Nat0.Fast.Positive d) (Nat0.Fast.Positive Nat.Fast.Unity)))%nat0_fast
+      = (Integer.ramp (convert.into.integer x)
+          + (Integer.ramp (Integer.negate (convert.into.integer x))
+              * Nat0.sub.saturating
+                  (Nat0.Positive (Nat.Fast.convert.into.nat d)) (Nat0.Positive Nat.One)))%n0.
+Proof.
+  intros x d.
+  leibniz
+    (Nat0.Fast.conversion.addition
+      (Signed.ramp &x)
+      (Signed.ramp (negate &x)
+        * Nat0.Fast.sub.saturating
+            (Nat0.Fast.Positive &d) (Nat0.Fast.Positive Nat.Fast.Unity))%nat0_fast),
+    (Nat0.Fast.conversion.multiplication
+      (Signed.ramp (negate &x))
+      (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &d) (Nat0.Fast.Positive Nat.Fast.Unity))),
+    (Nat0.Fast.conversion.subtraction.saturating
+      (Nat0.Fast.Positive &d) (Nat0.Fast.Positive Nat.Fast.Unity)),
+    (conversion.ramp (negate &x)),
+    (conversion.ramp &x),
+    (conversion.negation &x)
+    in |- *.
+  simpl Nat0.Fast.convert.into.nat0 in |- *.
+  lemma one : Nat.Fast.convert.into.nat Nat.Fast.Unity = Nat.One.
+  {
+    simpl in |- *.
+    quod idem est.
+  }
+  leibniz &one in |- *.
+  quod idem est.
+Qed.
+
+Module division. (* Bin.Signed.conversion.division *)
+
+(* Bin.Signed.conversion.division.floored *)
+Theorem floored
+  : forall (x : Signed) (d : Nat.Fast),
+      convert.into.integer (divide.floored x d)
+      = Integer.divide.floored (convert.into.integer x) (Nat.Fast.convert.into.nat d).
+Proof.
+  intros x d.
+  simpl divide.floored, Integer.divide.floored in |- *.
+  leibniz
+    (conversion.difference.extension
+      ((Signed.ramp &x
+          + (Signed.ramp (negate &x)
+              * Nat0.Fast.sub.saturating
+                  (Nat0.Fast.Positive &d) (Nat0.Fast.Positive Nat.Fast.Unity)))
+        /. &d)%nat0_fast
+      (Signed.ramp (negate &x))),
+    (Nat0.Fast.conversion.division
+      (Signed.ramp &x
+        + (Signed.ramp (negate &x)
+            * Nat0.Fast.sub.saturating
+                (Nat0.Fast.Positive &d) (Nat0.Fast.Positive Nat.Fast.Unity)))%nat0_fast
+      &d),
+    (floored_dividend &x &d),
+    (conversion.ramp (negate &x)),
+    (conversion.negation &x)
+    in |- *.
+  quod idem est.
+Qed.
+
+End division. (* Bin.Signed.conversion.division *)
+
+Module modulo. (* Bin.Signed.conversion.modulo *)
+
+(* Bin.Signed.conversion.modulo.floored *)
+Theorem floored
+  : forall (x : Signed) (d : Nat.Fast),
+      Nat0.Fast.convert.into.nat0 (modulo.floored x d)
+      = Integer.modulo.floored (convert.into.integer x) (Nat.Fast.convert.into.nat d).
+Proof.
+  intros x d.
+  simpl modulo.floored, Integer.modulo.floored in |- *.
+  leibniz
+    (Nat0.Fast.conversion.modulo
+      (Signed.ramp &x
+        + (Signed.ramp (negate &x)
+            * Nat0.Fast.sub.saturating
+                (Nat0.Fast.Positive &d) (Nat0.Fast.Positive Nat.Fast.Unity)))%nat0_fast
+      &d),
+    (floored_dividend &x &d)
+    in |- *.
+  quod idem est.
+Qed.
+
+End modulo. (* Bin.Signed.conversion.modulo *)
+
 (* The laws [mutatis mutandis] reads: from here on a statement of this type is
  * moved into [Integer] and proved by [Integer]'s laws.
  *)
@@ -835,6 +966,8 @@ Qed.
     :: constr:(@Bin.Signed.conversion.subtraction)
     :: constr:(@Bin.Signed.conversion.multiplication)
     :: constr:(@Bin.Signed.conversion.division)
+    :: constr:(@Bin.Signed.conversion.division.floored)
+    :: constr:(@Bin.Signed.conversion.modulo.floored)
     :: constr:(@Bin.Signed.conversion.ramp)
     :: constr:(@Bin.Signed.conversion.magnitude)
     :: constr:(@Bin.Signed.conversion.comparison)

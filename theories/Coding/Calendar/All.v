@@ -11,4 +11,5 @@ From Principia Require Export Types.Typeclass.Ordered.
 
 From Principia Require Export Coding.Calendar.Gregorian.All.
 From Principia Require Export Coding.Calendar.Month.
+From Principia Require Export Coding.Calendar.Time.
 From Principia Require Export Coding.Calendar.Weekday.
