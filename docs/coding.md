@@ -16,6 +16,6 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 |:---|:---|:---|
 | `Coding/Machine/` | Bits, bytes, words, the integers of fixed width, the floating-point numbers | [Machine units](machine.md) |
 | `Coding/Text/` | The characters and the strings, in ASCII and UTF-8 | [Text](text.md) |
-| `Coding/Calendar/` | The months, the weekdays, the Gregorian dates and the ISO week dates | [Calendar](calendar.md) |
+| `Coding/Calendar/` | The months, the weekdays, the Gregorian dates, the ISO week dates and the time of day | [Calendar](calendar.md) |
 | `Coding/Serialization/` | JSON: the value, its generator and its parser | [JSON](json.md) |
 | `Coding/Structure/` | The structures a program knows by name, such as `Stack`, `Queue` and `Array` | [Collections](collections.md#stack-and-queue) |
