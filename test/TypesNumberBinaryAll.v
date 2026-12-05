@@ -45,6 +45,26 @@ Example types_number_binary_all_delivers_bin_signed_division_computes
   : ((-1011) /. 11%nat_fast)%b = (-11)%b
   := Identity.reflexivity _.
 
+Example types_number_binary_all_delivers_bin_signed_division_floored_computes
+  : Bin.Signed.divide.floored (-111)%b 11%nat_fast = (-11)%b
+  := Identity.reflexivity _.
+
+Example types_number_binary_all_delivers_bin_signed_modulo_floored_computes
+  : Bin.Signed.modulo.floored (-111)%b 11%nat_fast = 10%nat0_fast
+  := Identity.reflexivity _.
+
+Example types_number_binary_all_delivers_bin_signed_conversion_division_floored
+  : forall (x : Bin.Signed) (d : Nat.Fast),
+      Bin.Signed.convert.into.integer (Bin.Signed.divide.floored x d)
+      = Integer.divide.floored (Bin.Signed.convert.into.integer x) (Nat.Fast.convert.into.nat d)
+  := Bin.Signed.conversion.division.floored.
+
+Example types_number_binary_all_delivers_bin_signed_conversion_modulo_floored
+  : forall (x : Bin.Signed) (d : Nat.Fast),
+      Nat0.Fast.convert.into.nat0 (Bin.Signed.modulo.floored x d)
+      = Integer.modulo.floored (Bin.Signed.convert.into.integer x) (Nat.Fast.convert.into.nat d)
+  := Bin.Signed.conversion.modulo.floored.
+
 Example types_number_binary_all_delivers_bin_signed_comparison
   : Bin.Signed.compare (-1011)%b 1011%b = Comparison.Less
   := Identity.reflexivity _.
