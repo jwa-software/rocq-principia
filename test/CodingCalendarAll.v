@@ -1097,3 +1097,193 @@ Example coding_calendar_all_computes_iso_week_date_compare_across_a_year
       (IsoWeekDate.introduction 2021 1 Weekday.Monday I)
     = Comparison.Less
   := Identity.reflexivity _.
+
+Example coding_calendar_all_delivers_time
+  : Time
+  := Time.introduction 49530000000005 I.
+
+Example coding_calendar_all_computes_time_nanoseconds_in_day
+  : Time.nanoseconds.in'.day = 86400000000000
+  := Identity.reflexivity _.
+
+Example coding_calendar_all_computes_time_make
+  : Option.map Time.convert.into.nanoseconds (Time.make 13 45 30 5)
+    = Some 49530000000005%nat0_fast_decimal
+  := Identity.reflexivity _.
+
+Example coding_calendar_all_computes_time_make_midnight
+  : Time.make 0%nat0_fast 0%nat0_fast 0%nat0_fast 0%nat0_fast = Some Time.midnight
+  := Identity.reflexivity _.
+
+Example coding_calendar_all_computes_time_make_minute_61
+  : Time.make 0%nat0_fast 61 0%nat0_fast 0%nat0_fast = None
+  := Identity.reflexivity _.
+
+Example coding_calendar_all_computes_time_make_hour_24
+  : Time.make 24 0%nat0_fast 0%nat0_fast 0%nat0_fast = None
+  := Identity.reflexivity _.
+
+Example coding_calendar_all_computes_time_hour
+  : Option.map Time.hour (Time.make 13 45 30 5) = Some 13%nat0_fast_decimal
+  := Identity.reflexivity _.
+
+Example coding_calendar_all_computes_time_minute
+  : Option.map Time.minute (Time.make 13 45 30 5) = Some 45%nat0_fast_decimal
+  := Identity.reflexivity _.
+
+Example coding_calendar_all_computes_time_second
+  : Option.map Time.second (Time.make 13 45 30 5) = Some 30%nat0_fast_decimal
+  := Identity.reflexivity _.
+
+Example coding_calendar_all_computes_time_nanosecond
+  : Option.map Time.nanosecond (Time.make 13 45 30 5) = Some 5%nat0_fast_decimal
+  := Identity.reflexivity _.
+
+Example coding_calendar_all_computes_time_convert_from_nanoseconds_a_day
+  : Time.convert.from.nanoseconds 86400000000000 = None
+  := Identity.reflexivity _.
+
+Example coding_calendar_all_computes_time_compare
+  : Time.compare Time.midnight (Time.introduction 49530000000005 I) = Comparison.Less
+  := Identity.reflexivity _.
+
+Example coding_calendar_all_delivers_time_extensionality
+  : forall (x1 : Time) (x2 : Time),
+      Time.convert.into.nanoseconds x1 = Time.convert.into.nanoseconds x2 -> x1 = x2
+  := Time.extensionality.
+
+Example coding_calendar_all_delivers_time_conversion_nanoseconds_boundedness
+  : forall (x : Time),
+      (Time.convert.into.nanoseconds x < Time.nanoseconds.in'.day)%nat0_fast
+  := Time.conversion.nanoseconds.boundedness.
+
+Example coding_calendar_all_delivers_time_conversion_nanoseconds_retraction
+  : forall (x : Time),
+      Time.convert.from.nanoseconds (Time.convert.into.nanoseconds x) = Some x
+  := Time.conversion.nanoseconds.retraction.
+
+Example coding_calendar_all_delivers_time_conversion_nanoseconds_specification
+  : forall (n : Nat0.Fast) (x : Time),
+      Time.convert.from.nanoseconds n = Some x <-> Time.convert.into.nanoseconds x = n
+  := Time.conversion.nanoseconds.specification.
+
+Example coding_calendar_all_delivers_time_conversion_nanoseconds_decomposition
+  : forall (x : Time),
+      Time.convert.into.nanoseconds x
+      = ((Time.hour x * Time.nanoseconds.in'.hour)
+          + (Time.minute x * Time.nanoseconds.in'.minute)
+          + (Time.second x * Time.nanoseconds.in'.second)
+          + Time.nanosecond x)%nat0_fast
+  := Time.conversion.nanoseconds.decomposition.
+
+Example coding_calendar_all_delivers_time_hour_boundedness
+  : forall (x : Time), (Time.hour x < Time.hours.in'.day)%nat0_fast
+  := Time.hour.boundedness.
+
+Example coding_calendar_all_delivers_time_minute_boundedness
+  : forall (x : Time), (Time.minute x < Time.minutes.in'.hour)%nat0_fast
+  := Time.minute.boundedness.
+
+Example coding_calendar_all_delivers_time_second_boundedness
+  : forall (x : Time), (Time.second x < Time.seconds.in'.minute)%nat0_fast
+  := Time.second.boundedness.
+
+Example coding_calendar_all_delivers_time_nanosecond_boundedness
+  : forall (x : Time), (Time.nanosecond x < Time.nanoseconds.in'.second)%nat0_fast
+  := Time.nanosecond.boundedness.
+
+Example coding_calendar_all_delivers_time_making_retraction
+  : forall (x : Time),
+      Time.make (Time.hour x) (Time.minute x) (Time.second x) (Time.nanosecond x) = Some x
+  := Time.making.retraction.
+
+Example coding_calendar_all_delivers_time_making_specification
+  : forall (h : Nat0.Fast) (m : Nat0.Fast) (s : Nat0.Fast) (ns : Nat0.Fast) (x : Time),
+      Time.make h m s ns = Some x
+      <-> Time.hour x = h /\ Time.minute x = m /\ Time.second x = s /\ Time.nanosecond x = ns
+  := Time.making.specification.
+
+Example coding_calendar_all_delivers_time_order_strict_transitivity
+  : forall (x1 : Time) (x2 : Time) (x3 : Time),
+      (x1 < x2)%time -> (x2 < x3)%time -> (x1 < x3)%time
+  := @Time.order.strict.transitivity.
+
+Example coding_calendar_all_delivers_time_comparison_specification
+  : forall (x1 : Time) (x2 : Time),
+      (Time.compare x1 x2 = Comparison.Less <-> (x1 < x2)%time)
+      /\ (Time.compare x1 x2 = Comparison.Equal <-> x1 = x2)
+  := Time.comparison.specification.
+
+Example coding_calendar_all_delivers_time_comparison_antisymmetry
+  : forall (x1 : Time) (x2 : Time),
+      Time.compare x1 x2 = Comparison.transpose (Time.compare x2 x1)
+  := Time.comparison.antisymmetry.
+
+Example coding_calendar_all_delivers_time_ordered
+  : Ordered Time.compare Time.LessThan
+  := _.
+
+Example coding_calendar_all_delivers_time_unix
+  : Time.Unix
+  := Time.Unix.introduction (-1)%b.
+
+Example coding_calendar_all_computes_time_unix_day_before_the_epoch
+  : Time.Unix.day (Time.Unix.introduction (-1)%b) = (-1)%b
+  := Identity.reflexivity _.
+
+Example coding_calendar_all_computes_time_unix_time_before_the_epoch
+  : Time.convert.into.nanoseconds (Time.Unix.time (Time.Unix.introduction (-1)%b))
+    = 86399999999999
+  := Identity.reflexivity _.
+
+Example coding_calendar_all_computes_time_unix_day_at_the_epoch
+  : Time.Unix.day (Time.Unix.introduction 0%b) = 0%b
+  := Identity.reflexivity _.
+
+Example coding_calendar_all_computes_time_unix_make
+  : Time.Unix.make (-1)%b (Time.introduction 86399999999999 I) = Time.Unix.introduction (-1)%b
+  := Identity.reflexivity _.
+
+Example coding_calendar_all_computes_time_unix_compare
+  : Time.Unix.compare (Time.Unix.introduction (-1)%b) (Time.Unix.introduction 0%b)
+    = Comparison.Less
+  := Identity.reflexivity _.
+
+Example coding_calendar_all_delivers_time_unix_validity
+  : forall (n : Bin.Signed),
+      Assert (Time.test.valid (Bin.Signed.modulo.floored n Time.nanoseconds.in'.day))
+  := Time.Unix.validity.
+
+Example coding_calendar_all_delivers_time_unix_extensionality
+  : forall (u1 : Time.Unix) (u2 : Time.Unix),
+      Time.Unix.convert.into.nanoseconds u1 = Time.Unix.convert.into.nanoseconds u2 -> u1 = u2
+  := Time.Unix.extensionality.
+
+Example coding_calendar_all_delivers_time_unix_making_retraction
+  : forall (u : Time.Unix), Time.Unix.make (Time.Unix.day u) (Time.Unix.time u) = u
+  := Time.Unix.making.retraction.
+
+Example coding_calendar_all_delivers_time_unix_making_specification
+  : forall (d : Bin.Signed) (t : Time) (u : Time.Unix),
+      Time.Unix.make d t = u <-> Time.Unix.day u = d /\ Time.Unix.time u = t
+  := Time.Unix.making.specification.
+
+Example coding_calendar_all_delivers_time_unix_order_strict_transitivity
+  : forall (u1 : Time.Unix) (u2 : Time.Unix) (u3 : Time.Unix),
+      (u1 < u2)%unix -> (u2 < u3)%unix -> (u1 < u3)%unix
+  := @Time.Unix.order.strict.transitivity.
+
+Example coding_calendar_all_delivers_time_unix_comparison_specification
+  : forall (u1 : Time.Unix) (u2 : Time.Unix),
+      (Time.Unix.compare u1 u2 = Comparison.Less <-> (u1 < u2)%unix)
+      /\ (Time.Unix.compare u1 u2 = Comparison.Equal <-> u1 = u2)
+  := Time.Unix.comparison.specification.
+
+Example coding_calendar_all_delivers_time_unix_comparison_antisymmetry
+  : forall (u1 : Time.Unix) (u2 : Time.Unix),
+      Time.Unix.compare u1 u2 = Comparison.transpose (Time.Unix.compare u2 u1)
+  := Time.Unix.comparison.antisymmetry.
+
+Example coding_calendar_all_delivers_time_unix_ordered
+  : Ordered Time.Unix.compare Time.Unix.LessThan
+  := _.

@@ -7,6 +7,8 @@ From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Base.Comparison.
 From Principia Require Import Types.Former.Assert.
 From Principia Require Import Types.Former.Option.
+From Principia Require Import Types.Number.Binary.Bin.
+From Principia Require Import Types.Number.Integer.
 From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Typeclass.Ordered.
@@ -666,10 +668,277 @@ Instance Time_ordered
    ; Ordered.specification := comparison.specification
    ; Ordered.antisymmetry := comparison.antisymmetry |}.
 
+(* A moment as the nanoseconds from 1970-01-01 00:00 to it, negative before
+ * it; every day has the same length, so there is no leap second.
+ *)
+Module Unix. (* Time.Unix *)
+
+(* Time.Unix.T *)
+Inductive T : Type :=
+  | introduction
+    : Bin.Signed -> T.
+
+Abbreviation Unix := T.
+
+Module convert. (* Time.Unix.convert *)
+
+Module into. (* Time.Unix.convert.into *)
+
+(* Time.Unix.convert.into.nanoseconds *)
+(* [Unix -> Bin.Signed] *)
+Definition nanoseconds := fun (u : Unix) .
+  match u with
+  | Unix.introduction n => n
+  end.
+
+End into. (* Time.Unix.convert.into *)
+
+End convert. (* Time.Unix.convert *)
+
+(* The laws of [Integer]'s division that rounds down, stated for
+ * [Bin.Signed].
+ *)
+
+(* Time.Unix.floored_reconstruction *)
+Local Lemma floored_reconstruction
+  : forall (n : Bin.Signed) (d : Nat.Fast),
+      ((Bin.Signed.divide.floored n d * d) + Bin.Signed.modulo.floored n d)%b = n.
+Proof.
+  intros n d.
+  mutatis mutandis in |- *.
+  ipso (Integer.division.floored.dividend.reconstruction _ _).
+Qed.
+
+(* Time.Unix.floored_remainder_boundedness *)
+Local Lemma floored_remainder_boundedness
+  : forall (n : Bin.Signed) (d : Nat.Fast), Bin.Signed.modulo.floored n d < d.
+Proof.
+  intros n d.
+  mutatis mutandis in |- *.
+  ipso (Integer.division.floored.remainder.boundedness _ _).
+Qed.
+
+(* Time.Unix.floored_uniqueness *)
+Local Lemma floored_uniqueness
+  : forall (n : Bin.Signed) (d : Nat.Fast) (q : Bin.Signed) (r : Nat0.Fast),
+      ((q * d) + r)%b = n -> r < d
+      -> Bin.Signed.divide.floored n d = q /\ Bin.Signed.modulo.floored n d = r.
+Proof.
+  intros n d q r e h.
+  mutatis mutandis in &e, &h.
+  match (Integer.division.floored.uniqueness _ _ _ _ &e &h) with | quotient remainder end.
+  divide et impera.
+  - mutatis mutandis in |- *.
+    ipso &quotient.
+  - mutatis mutandis in |- *.
+    ipso &remainder.
+Qed.
+
+(* The remainder of a moment by a day is a time of day; [time] gives this
+ * proof to its constructor, so it stands above it.
+ *)
+(* Time.Unix.validity *)
+Theorem validity
+  : forall (n : Bin.Signed),
+      Assert (test.valid (Bin.Signed.modulo.floored n nanoseconds.in'.day)).
+Proof.
+  intro n.
+  simpl test.valid in |- *.
+  ipso (modus aequans (Assert.specification _),
+          (modus aequans
+            (Ordered.order.strict.reflection
+              (Bin.Signed.modulo.floored &n nanoseconds.in'.day) nanoseconds.in'.day),
+            (floored_remainder_boundedness &n nanoseconds.in'.day))).
+Qed.
+
+(* The day of the moment, 1970-01-01 being day 0 and the days before it
+ * negative.
+ *)
+(* Time.Unix.day *)
+(* [Unix -> Bin.Signed] *)
+Definition day := fun (u : Unix) .
+  Bin.Signed.divide.floored (convert.into.nanoseconds u) nanoseconds.in'.day.
+
+(* The time of day of the moment. *)
+(* Time.Unix.time *)
+(* [Unix -> Time] *)
+Definition time := fun (u : Unix) .
+  Time.introduction
+    (Bin.Signed.modulo.floored (convert.into.nanoseconds u) nanoseconds.in'.day)
+    (validity (convert.into.nanoseconds u)).
+
+(* The moment at time [t] of day [d]. *)
+(* Time.Unix.make *)
+(* [Bin.Signed -> Time -> Unix] *)
+Definition make := fun (d : Bin.Signed) (t : Time) .
+  Unix.introduction ((d * nanoseconds.in'.day) + Time.convert.into.nanoseconds t)%b.
+
+(* Time.Unix.compare *)
+(* [Unix -> Unix -> Comparison] *)
+Definition compare := fun (u1 : Unix) (u2 : Unix) .
+  Bin.Signed.compare (convert.into.nanoseconds u1) (convert.into.nanoseconds u2).
+
+(* [Unix -> Unix -> Bool] *)
+Abbreviation equal_to := (Ordered.equal_to compare).
+
+(* [Unix -> Unix -> Bool] *)
+Abbreviation less_than_or_equal_to := (Ordered.less_than_or_equal_to compare).
+
+(* [Unix -> Unix -> Bool] *)
+Abbreviation less_than := (Ordered.less_than compare).
+
+(* [Unix -> Unix -> Bool] *)
+Abbreviation greater_than_or_equal_to := (Ordered.greater_than_or_equal_to compare).
+
+(* [Unix -> Unix -> Bool] *)
+Abbreviation greater_than := (Ordered.greater_than compare).
+
+(* [Unix -> Unix -> Unix] *)
+Abbreviation min := (Ordered.min compare).
+
+(* [Unix -> Unix -> Unix] *)
+Abbreviation max := (Ordered.max compare).
+
+(* [u1] comes before [u2]. *)
+(* Time.Unix.LessThan *)
+(* [Unix -> Unix -> Prop] *)
+Definition LessThan := fun (u1 : Unix) (u2 : Unix) .
+  (convert.into.nanoseconds u1 < convert.into.nanoseconds u2)%b.
+
+Notation "u1 < u2" := (LessThan u1 u2) (only parsing)
+  : principia_unix_scope.
+
+(* Time.Unix.LessThanOrEqualTo *)
+(* [Unix -> Unix -> Prop] *)
+Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
+
+Notation "u1 <= u2" := (LessThanOrEqualTo u1 u2) (only parsing)
+  : principia_unix_scope.
+
+Notation "u1 > u2" := (LessThan u2 u1) (only parsing)
+  : principia_unix_scope.
+Notation "u1 >= u2" := (LessThanOrEqualTo u2 u1) (only parsing)
+  : principia_unix_scope.
+
+(* Time.Unix.extensionality *)
+Theorem extensionality
+  : forall (u1 : Unix) (u2 : Unix),
+      convert.into.nanoseconds u1 = convert.into.nanoseconds u2 -> u1 = u2.
+Proof.
+  intros u1 u2.
+  match &u1 with | introduction n1 end.
+  match &u2 with | introduction n2 end.
+  simpl convert.into.nanoseconds in |- *.
+  intro e.
+  ipso (congru Unix.introduction, &e).
+Qed.
+
+Module making. (* Time.Unix.making *)
+
+(* Time.Unix.making.retraction *)
+Theorem retraction : forall (u : Unix), make (day u) (time u) = u.
+Proof.
+  intro u.
+  match &u with | introduction n end.
+  ipso (congru Unix.introduction, (floored_reconstruction &n nanoseconds.in'.day)).
+Qed.
+
+(* Time.Unix.making.specification *)
+Theorem specification
+  : forall (d : Bin.Signed) (t : Time) (u : Unix),
+      make d t = u <-> day u = d /\ time u = t.
+Proof.
+  intros d t u.
+  divide et impera.
+  - intro e.
+    leibniz <- &e in |- *.
+    match
+      (floored_uniqueness
+        ((&d * nanoseconds.in'.day) + Time.convert.into.nanoseconds &t)%b
+        nanoseconds.in'.day &d (Time.convert.into.nanoseconds &t)
+        (refl _) (conversion.nanoseconds.boundedness &t))
+    with | quotient remainder end.
+    divide et impera.
+    + ipso &quotient.
+    + ipso (Time.extensionality (time (make &d &t)) &t &remainder).
+  - intro c.
+    match &c with | ed et end.
+    leibniz <- &ed, <- &et in |- *.
+    ipso (retraction &u).
+Qed.
+
+End making. (* Time.Unix.making *)
+
+Module order. (* Time.Unix.order *)
+
+Module strict. (* Time.Unix.order.strict *)
+
+(* Time.Unix.order.strict.transitivity *)
+Theorem transitivity
+  : forall {u1 : Unix} {u2 : Unix} {u3 : Unix},
+      (u1 < u2)%unix -> (u2 < u3)%unix -> (u1 < u3)%unix.
+Proof.
+  intros u1 u2 u3 h1 h2.
+  simpl LessThan in &h1, &h2 |- *.
+  ipso (Bin.Signed.order.strict.transitivity &h1 &h2).
+Qed.
+
+End strict. (* Time.Unix.order.strict *)
+
+End order. (* Time.Unix.order *)
+
+Module comparison. (* Time.Unix.comparison *)
+
+(* Time.Unix.comparison.specification *)
+Theorem specification
+  : forall (u1 : Unix) (u2 : Unix),
+      (compare u1 u2 = Comparison.Less <-> (u1 < u2)%unix)
+      /\ (compare u1 u2 = Comparison.Equal <-> u1 = u2).
+Proof.
+  intros u1 u2.
+  simpl compare, LessThan in |- *.
+  let proof s :=
+    Bin.Signed.comparison.specification
+      (convert.into.nanoseconds &u1) (convert.into.nanoseconds &u2).
+  match &s with | strict equality end.
+  divide et impera.
+  - ipso &strict.
+  - divide et impera.
+    + intro c.
+      ipso (extensionality &u1 &u2 (modus aequans &equality, &c)).
+    + intro e.
+      ipso (modus aequans &equality, (congru convert.into.nanoseconds, &e)).
+Qed.
+
+(* Time.Unix.comparison.antisymmetry *)
+Theorem antisymmetry
+  : forall (u1 : Unix) (u2 : Unix),
+      compare u1 u2 = Comparison.transpose (compare u2 u1).
+Proof.
+  intros u1 u2.
+  simpl compare in |- *.
+  ipso (Bin.Signed.comparison.antisymmetry
+          (convert.into.nanoseconds &u1) (convert.into.nanoseconds &u2)).
+Qed.
+
+End comparison. (* Time.Unix.comparison *)
+
+Instance Time_Unix_ordered
+  : Ordered compare LessThan :=
+  {| Ordered.transitivity := @order.strict.transitivity
+   ; Ordered.specification := comparison.specification
+   ; Ordered.antisymmetry := comparison.antisymmetry |}.
+
+End Unix. (* Time.Unix *)
+
+Abbreviation Unix := Unix.T.
+
 End Time. (* Time *)
 
 Abbreviation Time := Time.T.
 
 Export (notations) Time.
+Export (notations) Time.Unix.
 
 Existing Instance Time.Time_ordered.
+Existing Instance Time.Unix.Time_Unix_ordered.
