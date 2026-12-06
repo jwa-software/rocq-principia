@@ -904,6 +904,41 @@ Qed.
 
 End months. (* Date.months *)
 
+(* Laws of [Nat0] stated for [Nat0.Fast], which the proofs below share. *)
+(* Date.division_dividend_reconstruction *)
+Local Lemma division_dividend_reconstruction
+  : forall (m : Nat0.Fast) (d : Nat.Fast), (((m /. d) * d) + (m %. d) = m)%nat0_fast.
+Proof.
+  intros m d.
+  mutatis mutandis in |- *.
+  match
+    (Nat0.division.specification (Nat0.Fast.convert.into.nat0 &m) (Nat.Fast.convert.into.nat &d))
+    with | facto _ end.
+  ipso &facto.
+Qed.
+
+(* Date.division_remainder_boundedness *)
+Local Lemma division_remainder_boundedness
+  : forall (m : Nat0.Fast) (d : Nat.Fast), (m %. d < Nat0.Fast.Positive d)%nat0_fast.
+Proof.
+  intros m d.
+  mutatis mutandis in |- *.
+  match
+    (Nat0.division.specification (Nat0.Fast.convert.into.nat0 &m) (Nat.Fast.convert.into.nat &d))
+    with | _ facto end.
+  ipso &facto.
+Qed.
+
+(* Date.modulo_nesting *)
+Local Lemma modulo_nesting
+  : forall (m : Nat0.Fast) (d : Nat.Fast) (k : Nat.Fast),
+      ((m %. (d * k)%nat_fast) %. d = m %. d)%nat0_fast.
+Proof.
+  intros m d k.
+  mutatis mutandis in |- *.
+  ipso (Nat0.modulo.nesting _ _ _).
+Qed.
+
 Module year. (* Date.year *)
 
 Module length. (* Date.year.length *)
@@ -1094,23 +1129,6 @@ Proof.
   let n := years.before &y in |- *.
   let proof restored := year.antecedence.restoration &y.
   let &n in &restored.
-  lemma bound
-    : forall (m : Nat0.Fast) (d : Nat.Fast), (m %. d < Nat0.Fast.Positive d)%nat0_fast.
-  {
-    intros m d.
-    mutatis mutandis in |- *.
-    match (Nat0.division.specification (Nat0.Fast.convert.into.nat0 &m) (Nat.Fast.convert.into.nat &d))
-    with | _ facto end.
-    ipso &facto.
-  }
-  lemma nesting
-    : forall (m : Nat0.Fast) (d : Nat.Fast) (k : Nat.Fast),
-        ((m %. (d * k)%nat_fast) %. d = m %. d)%nat0_fast.
-  {
-    intros m d k.
-    mutatis mutandis in |- *.
-    ipso (Nat0.modulo.nesting _ _ _).
-  }
   lemma after
     : forall (m : Nat0.Fast) (k : Nat0.Fast), (m < k)%nat0_fast -> (m + 1 <= k)%nat0_fast.
   {
@@ -1146,25 +1164,25 @@ Proof.
     - mutatis mutandis in |- *.
       ipso &r.
   }
-  let proof below400 := &bound &n 400%nat_fast_decimal.
-  let proof below100 := &bound (n %. 400) 100%nat_fast_decimal.
-  let proof below4 := &bound ((n %. 400) %. 100) 4%nat_fast_decimal.
+  let proof below400 := division_remainder_boundedness &n 400%nat_fast_decimal.
+  let proof below100 := division_remainder_boundedness (n %. 400) 100%nat_fast_decimal.
+  let proof below4 := division_remainder_boundedness ((n %. 400) %. 100) 4%nat_fast_decimal.
   lemma hundred : (n %. 400) %. 100 = n %. 100.
   {
-    ipso (&nesting &n 100%nat_fast_decimal 4%nat_fast_decimal).
+    ipso (modulo_nesting &n 100%nat_fast_decimal 4%nat_fast_decimal).
   }
   lemma four : ((n %. 400) %. 100) %. 4 = n %. 4.
   {
     leibniz &hundred in |- *.
-    ipso (&nesting &n 4%nat_fast_decimal 25%nat_fast_decimal).
+    ipso (modulo_nesting &n 4%nat_fast_decimal 25%nat_fast_decimal).
   }
   lemma hundred_y : (y %. 400) %. 100 = y %. 100.
   {
-    ipso (&nesting y 100%nat_fast_decimal 4%nat_fast_decimal).
+    ipso (modulo_nesting y 100%nat_fast_decimal 4%nat_fast_decimal).
   }
   lemma four_y : (y %. 100) %. 4 = y %. 4.
   {
-    ipso (&nesting y 4%nat_fast_decimal 25%nat_fast_decimal).
+    ipso (modulo_nesting y 4%nat_fast_decimal 25%nat_fast_decimal).
   }
   lemma zero_by_hundred : 0%nat0_fast /. 100 = 0%nat0_fast.
   {
@@ -2200,32 +2218,6 @@ Proof.
     leibniz &left, &empty, (Nat0.addition.left.identity &B) in |- *.
     quod idem est.
   }
-  lemma recombined
-    : forall (m : Nat0.Fast) (d : Nat.Fast), (((m /. d) * d) + (m %. d) = m)%nat0_fast.
-  {
-    intros m d.
-    mutatis mutandis in |- *.
-    match (Nat0.division.specification (Nat0.Fast.convert.into.nat0 &m) (Nat.Fast.convert.into.nat &d))
-    with | facto _ end.
-    ipso &facto.
-  }
-  lemma bound
-    : forall (m : Nat0.Fast) (d : Nat.Fast), (m %. d < Nat0.Fast.Positive d)%nat0_fast.
-  {
-    intros m d.
-    mutatis mutandis in |- *.
-    match (Nat0.division.specification (Nat0.Fast.convert.into.nat0 &m) (Nat.Fast.convert.into.nat &d))
-    with | _ facto end.
-    ipso &facto.
-  }
-  lemma nesting
-    : forall (m : Nat0.Fast) (d : Nat.Fast) (k : Nat.Fast),
-        ((m %. (d * k)%nat_fast) %. d = m %. d)%nat0_fast.
-  {
-    intros m d k.
-    mutatis mutandis in |- *.
-    ipso (Nat0.modulo.nesting _ _ _).
-  }
   lemma facto
     : pi_2 (div.clamped.at'.three (pi_2 (div.clamped.at'.three (n %. 146097) 36524) %. 1461) 365)
       < days.in'.year
@@ -2236,7 +2228,7 @@ Proof.
                 + pi_1
                     (div.clamped.at'.three (pi_2 (div.clamped.at'.three (n %. 146097) 36524) %. 1461) 365))).
   {
-    let proof bounded400 := &bound &n 146097%nat_fast_decimal.
+    let proof bounded400 := division_remainder_boundedness &n 146097%nat_fast_decimal.
     let proof clamped100 :=
       division.clamped.remainder.boundedness (n %. 146097) 36524 &bounded400.
     let q400 := n /. 146097 in |- *.
@@ -2249,8 +2241,8 @@ Proof.
     let proof r100 := &r100.
     let c := pi_1 C in &clamped100 |- *.
     let proof c := &c.
-    let proof e4 := &recombined &r100 1461%nat_fast_decimal.
-    let proof bounded4 := &bound &r100 1461%nat_fast_decimal.
+    let proof e4 := division_dividend_reconstruction &r100 1461%nat_fast_decimal.
+    let proof bounded4 := division_remainder_boundedness &r100 1461%nat_fast_decimal.
     let proof clamped4 := division.clamped.remainder.boundedness (r100 %. 1461) 365 &bounded4.
     let Y := div.clamped.at'.three (r100 %. 1461) 365 in &clamped4 |- *.
     let proof Y := &Y.
@@ -2313,16 +2305,16 @@ Proof.
           ipso (&absorption 400 &q400 &X).
         }
         let proof y100 : (N %. 400) %. 100 = N %. 100
-          := &nesting &N 100%nat_fast_decimal 4%nat_fast_decimal.
+          := modulo_nesting &N 100%nat_fast_decimal 4%nat_fast_decimal.
         leibniz &y400 in &y100.
         let proof outer100 : (X %. 400) %. 100 = X %. 100
-          := &nesting &X 100%nat_fast_decimal 4%nat_fast_decimal.
+          := modulo_nesting &X 100%nat_fast_decimal 4%nat_fast_decimal.
         leibniz &outer100 in &y100.
         let proof y4 : (N %. 100) %. 4 = N %. 4
-          := &nesting &N 4%nat_fast_decimal 25%nat_fast_decimal.
+          := modulo_nesting &N 4%nat_fast_decimal 25%nat_fast_decimal.
         leibniz <- &y100 in &y4.
         let proof outer4 : (X %. 100) %. 4 = X %. 4
-          := &nesting &X 4%nat_fast_decimal 25%nat_fast_decimal.
+          := modulo_nesting &X 4%nat_fast_decimal 25%nat_fast_decimal.
         leibniz &outer4 in &y4.
         let V := (4 * q4) + (3 + 1) in &X.
         lemma x100 : X %. 100 = V %. 100.
@@ -2339,7 +2331,7 @@ Proof.
         {
           leibniz <- &y4, <- &outer4, &x100 in |- *.
           let proof nested : (V %. 100) %. 4 = V %. 4
-            := &nesting &V 4%nat_fast_decimal 25%nat_fast_decimal.
+            := modulo_nesting &V 4%nat_fast_decimal 25%nat_fast_decimal.
           leibniz &nested, &v4 in |- *.
           quod idem est.
         }
@@ -2477,24 +2469,6 @@ Proof.
       <= &b       per &h
       <  &b + 1   per &step.
   }
-  lemma recombined
-    : forall (m : Nat0.Fast) (d : Nat.Fast), (((m /. d) * d) + (m %. d) = m)%nat0_fast.
-  {
-    intros m d.
-    mutatis mutandis in |- *.
-    match (Nat0.division.specification (Nat0.Fast.convert.into.nat0 &m) (Nat.Fast.convert.into.nat &d))
-    with | facto _ end.
-    ipso &facto.
-  }
-  lemma bound
-    : forall (m : Nat0.Fast) (d : Nat.Fast), (m %. d < Nat0.Fast.Positive d)%nat0_fast.
-  {
-    intros m d.
-    mutatis mutandis in |- *.
-    match (Nat0.division.specification (Nat0.Fast.convert.into.nat0 &m) (Nat.Fast.convert.into.nat &d))
-    with | _ facto end.
-    ipso &facto.
-  }
   lemma unique
     : forall (m : Nat0.Fast) (d : Nat.Fast) (r : Nat0.Fast),
         (r < Nat0.Fast.Positive d)%nat0_fast
@@ -2523,8 +2497,8 @@ Proof.
       = n.
   {
     intros C Y.
-    let proof e400 := &recombined &n days.in'.quadricentennium.
-    let proof bounded400 := &bound &n days.in'.quadricentennium.
+    let proof e400 := division_dividend_reconstruction &n days.in'.quadricentennium.
+    let proof bounded400 := division_remainder_boundedness &n days.in'.quadricentennium.
     let proof rc := division.clamped.dividend.reconstruction (n %. days.in'.quadricentennium)
                       days.in'.century.
     let proof qc := division.clamped.quotient.boundedness (n %. days.in'.quadricentennium)
@@ -2540,8 +2514,8 @@ Proof.
     let proof c := &c.
     let r100 := pi_2 C in &rc, &bc, &Y |- *.
     let proof r100 := &r100.
-    let proof e4 := &recombined &r100 days.in'.quadrennium.
-    let proof bounded4 := &bound &r100 days.in'.quadrennium.
+    let proof e4 := division_dividend_reconstruction &r100 days.in'.quadrennium.
+    let proof bounded4 := division_remainder_boundedness &r100 days.in'.quadrennium.
     let proof ry := division.clamped.dividend.reconstruction (r100 %. days.in'.quadrennium)
                       days.in'.year.common.
     let proof qy := division.clamped.quotient.boundedness (r100 %. days.in'.quadrennium)
