@@ -121,10 +121,8 @@ Theorem injectivity
   : forall {A : Type} {a : A} {b : A}, Some a = Some b -> a = b.
 Proof.
   intros A a b e.
-  let f := fun (o : Option A) . match o with | Some x => x | None => a end.
-  congru f, e |- e'.
-  simpl in e'.
-  ipso e'.
+  exue &e |- facto.
+  ipso facto.
 Qed.
 
 End some. (* Option.some *)
