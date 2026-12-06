@@ -5,7 +5,12 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 # Changelog
 
-The releases 0.7.1 to 0.19.4 list their pull requests; each pull request's description lists its breaking changes, every name removed or renamed with what replaces it.
+The releases 0.7.1 to 0.19.5 list their pull requests; each pull request's description lists its breaking changes, every name removed or renamed with what replaces it.
+
+## 0.19.5 -- 2026-12-06
+
+- feat(tactic): let quod idem est and ex quodlibet compute before they compare (#258)
+- perf(tactic): search the laws of mutatis mutandis by head (#259)
 
 ## 0.19.4 -- 2026-12-06
 
