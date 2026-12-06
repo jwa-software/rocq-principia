@@ -96,3 +96,7 @@ A base type is built from no other type: every constructor takes no argument, so
 - **The truth order** is `false < unknown < true`, written `<` and `<=` under `%k3`. `Kleene3.compare` decides it, so `Kleene3` is an ordered type, and in this order `&&` is the minimum and `||` the maximum.
 - **The information order**, written `v1 [= v2` under `%k3`, holds when `v1` is `unknown` or `v1` is `v2`: `unknown` carries no information, and `true` and `false` carry all of it. `true` and `false` are not comparable in it, so it is a partial order and not a total one.
 - **Every connective is monotone in the information order.** More information in the arguments never takes information from the result, which is why a known argument can decide.
+
+---
+
+*Last revision: 2026-12-06*

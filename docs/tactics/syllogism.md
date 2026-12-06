@@ -121,3 +121,7 @@ In the tactic, "all M are P" is written `forall x, M x -> P x`.
 ## Grammar
 
 The headers of [`HS.v`](../../theories/Core/Tactic/Syllogism/HS.v) and [`BARBARA.v`](../../theories/Core/Tactic/Syllogism/BARBARA.v) in `theories/Core/Tactic/Syllogism/`.
+
+---
+
+*Last revision: 2026-12-06*

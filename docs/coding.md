@@ -19,3 +19,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 | `Coding/Calendar/` | The months, the weekdays, the Gregorian dates, the ISO week dates and the time of day | [Calendar](calendar.md) |
 | `Coding/Serialization/` | JSON: the value, its generator and its parser | [JSON](json.md) |
 | `Coding/Structure/` | The structures a program knows by name, such as `Stack`, `Queue` and `Array` | [Collections](collections.md#stack-and-queue) |
+
+---
+
+*Last revision: 2026-12-05*

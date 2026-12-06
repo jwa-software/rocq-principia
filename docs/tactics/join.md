@@ -144,3 +144,7 @@ The four connectives have names that end in *-junction*, from the Latin *iungere
 ## Grammar
 
 The headers of [`CONJOIN.v`](../../theories/Core/Tactic/Join/CONJOIN.v), [`SEJOIN.v`](../../theories/Core/Tactic/Join/SEJOIN.v) and [`ABJOIN.v`](../../theories/Core/Tactic/Join/ABJOIN.v) in `theories/Core/Tactic/Join/`. `disjoin` is defined in [`theories/Core/Deduction/Disjunction.v`](../../theories/Core/Deduction/Disjunction.v).
+
+---
+
+*Last revision: 2026-12-06*

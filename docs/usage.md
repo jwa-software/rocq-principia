@@ -114,3 +114,7 @@ The guides listed in the [README](../README.md#documentation) describe each part
 | `Error: Unbound value exact` | A tactic of Rocq, which the library does not load | Write the library's tactic, here `ipso`: see [The tactic language](tactic.md) |
 | `Warning: Hiding binding of key list to list_scope` | The file is compiled without `-noinit` | Pass `-noinit`, as in step 2 |
 | `Error: Cannot load Principia.Algebra.All: no physical path bound to Principia.Algebra` | The dune theory leaves out a layer below the one it imports | List that layer under `(theories ...)`, as in step 2 |
+
+---
+
+*Last revision: 2026-12-06*

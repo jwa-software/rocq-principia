@@ -304,3 +304,7 @@ In the state `m : Nat0.Fast.T`, `x : Nat0`, `e : x = x`, with the goal `m = m`, 
 ## Grammar
 
 The header of [`theories/Core/Tactic/MUTATIS_MUTANDIS.v`](../../theories/Core/Tactic/MUTATIS_MUTANDIS.v).
+
+---
+
+*Last revision: 2026-12-06*

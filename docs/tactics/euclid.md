@@ -236,3 +236,7 @@ A chain uses this rule to join its steps. The first step states `a = b`. The sec
 ## Grammar
 
 The header of [`theories/Core/Tactic/EUCLID.v`](../../theories/Core/Tactic/EUCLID.v).
+
+---
+
+*Last revision: 2026-12-06*

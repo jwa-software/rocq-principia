@@ -137,3 +137,7 @@ No form removes a name that the goal uses.
 ## Grammar
 
 The headers of [`theories/Tactic/MV.v`](../../theories/Tactic/MV.v) and [`theories/Tactic/RM.v`](../../theories/Tactic/RM.v).
+
+---
+
+*Last revision: 2026-12-06*

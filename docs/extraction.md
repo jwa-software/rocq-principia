@@ -64,3 +64,7 @@ A definition proved correct in Rocq can be run outside it. Rocq's extraction tur
 
 - **No number is mapped to an OCaml integer.** OCaml's integers would make the arithmetic fast, but such a mapping puts a primitive type in place of a recursive one, and is far more to trust than the mappings above.
 - **The OCaml library is not installed.** It has no public name, so an opam installation of `rocq-principia` leaves it out; only code inside the repository can use it.
+
+---
+
+*Last revision: 2026-12-05*

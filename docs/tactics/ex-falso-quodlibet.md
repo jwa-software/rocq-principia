@@ -119,3 +119,7 @@ The goal can be any statement.
 ## Grammar
 
 The header of [`theories/Tactic/EX_FALSO_QUODLIBET.v`](../../theories/Tactic/EX_FALSO_QUODLIBET.v).
+
+---
+
+*Last revision: 2026-12-06*

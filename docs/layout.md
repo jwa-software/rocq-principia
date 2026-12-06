@@ -71,3 +71,7 @@ These directories stand beside `theories/` and are not part of the library: an o
 |:---|:---|
 | `test/` | The guards of the library, one file per umbrella; see [Development](development.md#tests) |
 | `extraction/` | The extraction of the library to OCaml and the test that runs it; see [Extraction](extraction.md) |
+
+---
+
+*Last revision: 2026-12-05*

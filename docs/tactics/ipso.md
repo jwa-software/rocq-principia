@@ -83,3 +83,7 @@ In the state `A, B : Prop`, `a : A`, `b : B`, `n : ~ A`, with the goal `A`. The 
 ## Grammar
 
 The header of [`theories/Tactic/IPSO.v`](../../theories/Tactic/IPSO.v).
+
+---
+
+*Last revision: 2026-12-06*

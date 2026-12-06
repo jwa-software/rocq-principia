@@ -148,3 +148,7 @@ The messages are Rocq's.
 ## Grammar
 
 The header of [`theories/Tactic/DIVIDE_ET_IMPERA.v`](../../theories/Tactic/DIVIDE_ET_IMPERA.v).
+
+---
+
+*Last revision: 2026-12-06*

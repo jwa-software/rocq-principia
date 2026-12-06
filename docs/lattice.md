@@ -147,3 +147,7 @@ Definition rule
 1. **Prove `Lattice.Monotone rule`.** If `s` is included in `t`, a successor of a member of `s` is a successor of a member of `t`.
 2. **Apply the theorem.** `Lattice.Complete.Knaster.Tarski.minimum rule` takes that proof and gives an `x` with `Lattice.Fixed rule x`, least among the fixed points; the complete lattice of `Menge.Predicate Nat0` is found by search.
 3. **Use the fixed point.** `Lattice.Fixed rule x` holds `rule x [= x`: `0` is in `x`, and so is the successor of each member. Induction on the number then shows that `x` holds every number, and the infimum is never computed.
+
+---
+
+*Last revision: 2026-12-05*

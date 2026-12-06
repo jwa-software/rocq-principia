@@ -185,3 +185,7 @@ Definition neutrality_of_strings
 | `Support.complement.indicator zero one x` | The other way round |
 
 The laws stand in `theories/Types/Derived/Support.v`. A map whose values lie in a semiring is read through `Map.Sorted.Annotated`, in [Collections](collections.md).
+
+---
+
+*Last revision: 2026-12-05*

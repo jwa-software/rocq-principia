@@ -164,3 +164,7 @@ A message that does not start with the name of a rule is Rocq's.
 ## Grammar
 
 The headers of [`DNI.v`](../../theories/Core/Tactic/DNI.v), [`TNR.v`](../../theories/Core/Tactic/TNR.v) and [`DE_MORGAN.v`](../../theories/Core/Tactic/DE_MORGAN.v) in `theories/Core/Tactic/`, and of [`theories/Axioms/DNE.v`](../../theories/Axioms/DNE.v).
+
+---
+
+*Last revision: 2026-12-06*

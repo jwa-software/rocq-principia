@@ -101,3 +101,7 @@ A property of a number is stated as a proposition and decided by a `Bool` test o
 - **A fraction on the binary numbers, always in lowest terms.** `Rational.Fast.make n d` takes a `Bin.Signed` numerator and a `Nat.Fast` denominator, never zero by its type, and divides both by their greatest common divisor. Two fractions of one value are therefore one term.
 - **It is written in decimal digits**: `1.5%q_fast`, `(-0.25)%q_fast`, `15e-1%q_fast`. A closed value whose denominator has no prime factor but 2 and 5 prints back as a decimal: `(0.5 + 0.25)%q_fast` prints as `0.75%q_fast`.
 - **Its arithmetic and order are those of `Rational`**, written `-`, `+`, `*`, `<` and `<=` under `%q_fast`, and its laws are `Rational`'s, through `mutatis mutandis`.
+
+---
+
+*Last revision: 2026-12-05*

@@ -85,3 +85,7 @@ After `quod idem est.` the goal is closed.
 ## Grammar
 
 The header of [`theories/Tactic/QUOD_IDEM_EST.v`](../../theories/Tactic/QUOD_IDEM_EST.v).
+
+---
+
+*Last revision: 2026-12-06*

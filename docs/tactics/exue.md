@@ -181,3 +181,7 @@ After `exue &e |- facto.`:
 ## Grammar
 
 The header of [`theories/Core/Tactic/EXUE.v`](../../theories/Core/Tactic/EXUE.v).
+
+---
+
+*Last revision: 2026-12-06*

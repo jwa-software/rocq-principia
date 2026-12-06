@@ -88,3 +88,7 @@ In the state `m, n : Nat`, `e : m = n`:
 ## Grammar
 
 The headers of [`theories/Tactic/EXTRO.v`](../../theories/Tactic/EXTRO.v) and [`theories/Tactic/EXTROS.v`](../../theories/Tactic/EXTROS.v).
+
+---
+
+*Last revision: 2026-12-06*
