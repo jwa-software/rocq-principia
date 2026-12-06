@@ -51,6 +51,7 @@ Qed.
 | `rename h into g`, `clear h` | `mv &h g`, `rm &h` |
 | `revert h`, `generalize dependent h` | `extro &h`, `extros &h1 &h2` |
 | `symmetry in h`, `symmetry` | `symm in &h`, `symm in \|- *` |
+| `solve [a \| b]`, `try solve [a \| b]` | `try a, b`, `try? a, b` |
 
 Some tactics of Rocq have no counterpart, because a proof here names every fact it uses:
 
@@ -148,6 +149,61 @@ Qed.
 - **It adds no power and finds no reason.** The proof is the one that `leibniz`, `trans` and the laws of the order give, and every step names its own reason. A formula that itself holds a relation, such as an equation inside a chain of `->`, takes parentheses.
 
 The header of `theories/Core/Tactic/EUCLID.v` gives the whole grammar and what the tactic refuses.
+
+---
+
+## Branches closed in one line
+
+A case analysis gives one goal for each constructor. `Month` has twelve, so this proof has twelve branches, and eleven of them say the same thing:
+
+```
+Example last
+  : forall (m : Month), Month.next m = Month.January -> m = Month.December.
+Proof.
+  intros m e.
+  match &m with | | | | | | | | | | | | end; simpl Month.next in &e.
+  - ex &e quodlibet.
+  - ex &e quodlibet.
+  - ex &e quodlibet.
+  - ex &e quodlibet.
+  - ex &e quodlibet.
+  - ex &e quodlibet.
+  - ex &e quodlibet.
+  - ex &e quodlibet.
+  - ex &e quodlibet.
+  - ex &e quodlibet.
+  - ex &e quodlibet.
+  - quod idem est.
+Qed.
+```
+
+With `try` the twelve lines are one:
+
+```
+Example last
+  : forall (m : Month), Month.next m = Month.January -> m = Month.December.
+Proof.
+  intros m e.
+  match &m with | | | | | | | | | | | | end; simpl Month.next in &e;
+    try ex &e quodlibet, quod idem est.
+Qed.
+```
+
+For January to November `e` is a contradiction, such as `Month.February = Month.January`, and `ex &e quodlibet` closes the branch. For December it is none, so that tactic fails there and the next of the list, `quod idem est`, closes `Month.December = Month.December`.
+
+- **`try <t1>, <t2>, ...` closes the goal by the first tactic of the list that closes it.** After `;` each goal is treated by itself, so the branches may be closed by different tactics of the list. When no tactic of the list closes a goal, the line is refused: `try: no tactic of the list closes the goal`.
+- **`try? <t1>, <t2>, ...` leaves a goal that no tactic of the list closes**, as it was and with no error. It serves where one branch needs a proof of its own. The line closes the others, and the lines below prove the one that is left:
+
+  ```
+  match &m with | | | | | | | | | | | | end; simpl Month.next in &e; try? ex &e quodlibet.
+  quod idem est.
+  ```
+
+- **`try verbose` and `try? verbose` say which tactic was used**, by its place in the list, one line for each goal closed. On the proof above, `try verbose ex &e quodlibet, quod idem est` prints `try: tactic 1 closes the goal` eleven times and then `try: tactic 2 closes the goal`. Write the word to see what a line does, and take it out again: a build shows these lines too.
+- **A tactic closes a goal when no goal is left after it.** One that succeeds and leaves a goal, as a rewriting does, counts as one that fails, and the goal is put back before the next is tried.
+- **The list holds one tactic or more**, each bare or in parentheses. A sequence takes parentheses, `try (simpl in |- *; quod idem est)`, and so does a tactic that ends in a list of its own.
+- **It is not Rocq's `try`**, which never fails: that is `try?` here.
+- **What it does not do.** It looks for no proof: it runs the tactics written, in the order written.
 
 ---
 
