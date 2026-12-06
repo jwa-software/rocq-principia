@@ -2778,6 +2778,18 @@ Local Close Scope principia_product_scope.
 
 Module indexing. (* List.indexing *)
 
+(* A fact of [Nat0.Fast] that the proofs below share. *)
+(* List.indexing.incrementation_order_strict_cancellation *)
+Local Lemma incrementation_order_strict_cancellation
+  : forall (m : Nat0.Fast) (n : Nat0.Fast), ++ m < ++ n -> m < n.
+Proof.
+  intros m n lt.
+  mutatis mutandis in &lt |- *.
+  leibniz (Nat0.incrementation.specification (Nat0.Fast.convert.into.nat0 &m)),
+          (Nat0.incrementation.specification (Nat0.Fast.convert.into.nat0 &n)) in &lt.
+  ipso (Nat0.addition.order.strict.cancellation Nat.One _ _ &lt).
+Qed.
+
 (* [nth] answers exactly for the indices below the length. Each step of the
  * list takes one from the index, so a positive index is written as one more
  * than what is left of it, and the halves lift [IH] through the increment on
@@ -2861,17 +2873,9 @@ Proof.
         - quod idem est.
         - quod idem est.
       }
-      lemma lower : forall (m : Nat0.Fast) (n : Nat0.Fast), ++ m < ++ n -> m < n.
-      {
-        intros m n lt.
-        mutatis mutandis in &lt |- *.
-        leibniz (Nat0.incrementation.specification (Nat0.Fast.convert.into.nat0 &m)),
-                (Nat0.incrementation.specification (Nat0.Fast.convert.into.nat0 &n)) in &lt.
-        ipso (Nat0.addition.order.strict.cancellation Nat.One _ _ &lt).
-      }
       leibniz (&step &p) in &h.
       simpl in h.
-      let proof lt := &lower _ _ &h.
+      let proof lt := incrementation_order_strict_cancellation _ _ &h.
       simpl in |- *.
       ipso (IH _ lt).
 Qed.
@@ -2949,17 +2953,9 @@ Proof.
         - quod idem est.
         - quod idem est.
       }
-      lemma lower : forall (m : Nat0.Fast) (n : Nat0.Fast), ++ m < ++ n -> m < n.
-      {
-        intros m n lt.
-        mutatis mutandis in &lt |- *.
-        leibniz (Nat0.incrementation.specification (Nat0.Fast.convert.into.nat0 &m)),
-                (Nat0.incrementation.specification (Nat0.Fast.convert.into.nat0 &n)) in &lt.
-        ipso (Nat0.addition.order.strict.cancellation Nat.One _ _ &lt).
-      }
       leibniz (&step &p) in &h.
       simpl in h.
-      let proof lt := &lower _ _ &h.
+      let proof lt := incrementation_order_strict_cancellation _ _ &h.
       simpl in |- *.
       ipso (IH _ lt).
 Qed.
@@ -2999,6 +2995,25 @@ End right. (* List.indexing.right *)
 
 End indexing. (* List.indexing *)
 
+(* A fact of [Nat0.Fast] that the proofs below share. *)
+(* List.incrementation_exhaustion *)
+Local Lemma incrementation_exhaustion
+  : forall (n : Nat0.Fast), n = 0 \/ forsome (j : Nat0.Fast), n = ++ j.
+Proof.
+  intros n.
+  match &n with | | p end.
+  - ipso (disjoin (refl Nat0.Fast.Zero), _).
+  - lemma facto : forsome (j : Nat0.Fast), Nat0.Fast.Positive &p = ++ j.
+    {
+      exists (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) 1).
+      mutatis mutandis in |- *.
+      match (Nat.Fast.convert.into.nat &p) with | | r end.
+      - quod idem est.
+      - quod idem est.
+    }
+    ipso (disjoin _, facto).
+Qed.
+
 Module taking. (* List.taking *)
 
 (* One more to take past the head is one more element kept. *)
@@ -3035,21 +3050,6 @@ Theorem length
       length (take n l) = Nat0.Fast.min n (length l).
 Proof.
   intros A l.
-  lemma peel : forall (n : Nat0.Fast), n = 0 \/ forsome (j : Nat0.Fast), n = ++ j.
-  {
-    intros n.
-    match &n with | | p end.
-    - ipso (disjoin (refl Nat0.Fast.Zero), _).
-    - lemma facto : forsome (j : Nat0.Fast), Nat0.Fast.Positive &p = ++ j.
-      {
-        exists (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) 1).
-        mutatis mutandis in |- *.
-        match (Nat.Fast.convert.into.nat &p) with | | r end.
-        - quod idem est.
-        - quod idem est.
-      }
-      ipso (disjoin _, facto).
-  }
   match l with | | a l' by IH end per List.induction.
   - intros n.
     simpl in |- *.
@@ -3057,7 +3057,7 @@ Proof.
     leibniz (Nat0.minimum.right.annihilation (Nat0.Fast.convert.into.nat0 n)) in |- *.
     quod idem est.
   - intros n.
-    match (&peel &n) with | zero | positive end.
+    match (incrementation_exhaustion &n) with | zero | positive end.
     + leibniz &zero in |- *.
       simpl in |- *.
       mutatis mutandis in |- *.
@@ -3106,21 +3106,6 @@ Theorem length
       length (drop n l) = Nat0.Fast.sub.saturating (length l) n.
 Proof.
   intros A l.
-  lemma peel : forall (n : Nat0.Fast), n = 0 \/ forsome (j : Nat0.Fast), n = ++ j.
-  {
-    intros n.
-    match &n with | | p end.
-    - ipso (disjoin (refl Nat0.Fast.Zero), _).
-    - lemma facto : forsome (j : Nat0.Fast), Nat0.Fast.Positive &p = ++ j.
-      {
-        exists (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) 1).
-        mutatis mutandis in |- *.
-        match (Nat.Fast.convert.into.nat &p) with | | r end.
-        - quod idem est.
-        - quod idem est.
-      }
-      ipso (disjoin _, facto).
-  }
   lemma past : forall (b : A) (m : List A) (k : Nat0.Fast), drop (++ k) (b :: m) = drop k m.
   {
     intros b m k.
@@ -3151,7 +3136,7 @@ Proof.
     match &n with | | p end;
       quod idem est.
   - intros n.
-    match (&peel &n) with | zero | positive end.
+    match (incrementation_exhaustion &n) with | zero | positive end.
     + leibniz &zero in |- *.
       simpl in |- *.
       mutatis mutandis in |- *.
