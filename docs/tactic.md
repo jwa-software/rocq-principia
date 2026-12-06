@@ -50,6 +50,7 @@ Each tactic has a page. A page shows the state before and after the tactic as Ro
 | Tactic | What it does |
 |:---|:---|
 | [`ipso`](tactics/ipso.md) | Close the goal with a proof of it. |
+| [`ut supra`](tactics/ut-supra.md) | Close the goal with the first item of the context that proves it. |
 | [`quod idem est`](tactics/quod-idem-est.md) | Close a goal `a = b` when `a` and `b` compute to the same term. |
 | [`ex ... quodlibet`](tactics/ex-falso-quodlibet.md) | Close any goal with a proof of something impossible. |
 | [`try`](tactics/try.md) | Close the goal with the first tactic of a list that closes it. |
@@ -108,7 +109,7 @@ Some tactics of Rocq have no counterpart, because a proof here names every fact 
 |:---|:---|
 | `apply f` | The step forward: [`ipso (f &h)`](tactics/ipso.md), once `f &h` proves the goal |
 | `apply f in h`, `specialize (f h)` | [`let proof p := f &h`](tactics/let.md) |
-| `assumption` | [`ipso &h`](tactics/ipso.md), with the hypothesis named |
+| `assumption` | [`ut supra`](tactics/ut-supra.md), or [`ipso &h`](tactics/ipso.md) with the hypothesis named |
 | `exfalso` | [`ex (&n &a) quodlibet`](tactics/ex-falso-quodlibet.md), from `a : A` and `n : ~ A` |
 | `auto`, `trivial` and every other search | Nothing: no tactic looks for a proof |
 

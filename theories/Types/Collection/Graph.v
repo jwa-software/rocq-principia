@@ -3171,9 +3171,7 @@ Proof.
           + ipso &later.
           + ipso (Closure.Transitive.transitivity &u &x &m &t &tp).
         - exists &p.
-          divide et impera.
-          + ipso &pl.
-          + ipso &tp.
+          divide et impera; ut supra.
       }
       ipso (&IH (Exists.introduction &u &later) &all').
 Qed.

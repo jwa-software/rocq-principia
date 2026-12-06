@@ -1865,9 +1865,7 @@ Proof.
     match h with | pb h' end.
     match (IH h') with | h1 h2 end.
     divide et impera.
-    + divide et impera.
-      * ipso pb.
-      * ipso h1.
+    + divide et impera; ut supra.
     + ipso h2.
 Qed.
 

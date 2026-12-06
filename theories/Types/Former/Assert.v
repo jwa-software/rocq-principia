@@ -73,9 +73,7 @@ Proof.
   - ipso (disjoin _, I).
   - ipso I.
   - ex h quodlibet.
-  - match h with | h1 | h2 end.
-    + ipso h1.
-    + ipso h2.
+  - match h with | h1 | h2 end; ut supra.
 Qed.
 
 (* Assert.sejunction *)
