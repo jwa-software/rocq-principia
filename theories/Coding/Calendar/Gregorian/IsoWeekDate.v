@@ -315,6 +315,17 @@ End start. (* IsoWeekDate.start *)
 
 Module year. (* IsoWeekDate.year *)
 
+(* A fact of the length of a week that the proofs below share. *)
+(* IsoWeekDate.year.week_comparison_less *)
+Local Lemma week_comparison_less
+  : forall (s : Nat0.Fast),
+      Nat0.Fast.compare s Weekday.days.in'.week = Comparison.Less -> s < Weekday.days.in'.week.
+Proof.
+  intros s c.
+  match (Nat0.Fast.comparison.specification &s Weekday.days.in'.week) with | strict _ end.
+  ipso (modus aequans &strict, &c).
+Qed.
+
 Module length. (* IsoWeekDate.year.length *)
 
 (* January 4 of the next year is a year's length later; a remainder [r] of
@@ -419,13 +430,6 @@ Lemma tabulation
         = Date.day.number (year's.january.fourth y) /. Weekday.days.in'.week + 53.
 Proof.
   intro y.
-  lemma below
-    : forall (s : Nat0.Fast), Nat0.Fast.compare s Weekday.days.in'.week = Comparison.Less -> s < Weekday.days.in'.week.
-  {
-    intros s c.
-    match (Nat0.Fast.comparison.specification &s Weekday.days.in'.week) with | strict _ end.
-    ipso (modus aequans &strict, &c).
-  }
   let proof weekday := january.weekday &y.
   extro &weekday.
   match (Date.year.length.dichotomy &y) with | common | leap end.
@@ -434,37 +438,37 @@ Proof.
     | Monday | Tuesday | Wednesday | Thursday | Friday | Saturday | Sunday
     end; intro weekday.
     + ipso (disjoin (quotient &y 52 4 &weekday &common (Identity.reflexivity _)
-                      (&below 4 (Identity.reflexivity _))), _).
+                      (week_comparison_less 4 (Identity.reflexivity _))), _).
     + ipso (disjoin (quotient &y 52 5 &weekday &common (Identity.reflexivity _)
-                      (&below 5 (Identity.reflexivity _))), _).
+                      (week_comparison_less 5 (Identity.reflexivity _))), _).
     + ipso (disjoin (quotient &y 52 6 &weekday &common (Identity.reflexivity _)
-                      (&below 6 (Identity.reflexivity _))), _).
+                      (week_comparison_less 6 (Identity.reflexivity _))), _).
     + ipso (disjoin _, (quotient &y 53 0%nat0_fast &weekday &common (Identity.reflexivity _)
-                          (&below 0%nat0_fast (Identity.reflexivity _)))).
+                          (week_comparison_less 0%nat0_fast (Identity.reflexivity _)))).
     + ipso (disjoin (quotient &y 52 1 &weekday &common (Identity.reflexivity _)
-                      (&below 1 (Identity.reflexivity _))), _).
+                      (week_comparison_less 1 (Identity.reflexivity _))), _).
     + ipso (disjoin (quotient &y 52 2 &weekday &common (Identity.reflexivity _)
-                      (&below 2 (Identity.reflexivity _))), _).
+                      (week_comparison_less 2 (Identity.reflexivity _))), _).
     + ipso (disjoin (quotient &y 52 3 &weekday &common (Identity.reflexivity _)
-                      (&below 3 (Identity.reflexivity _))), _).
+                      (week_comparison_less 3 (Identity.reflexivity _))), _).
   -
     match (Date.weekday.of'.day.number (Date.days.before.year &y)) with
     | Monday | Tuesday | Wednesday | Thursday | Friday | Saturday | Sunday
     end; intro weekday.
     + ipso (disjoin (quotient &y 52 5 &weekday &leap (Identity.reflexivity _)
-                      (&below 5 (Identity.reflexivity _))), _).
+                      (week_comparison_less 5 (Identity.reflexivity _))), _).
     + ipso (disjoin (quotient &y 52 6 &weekday &leap (Identity.reflexivity _)
-                      (&below 6 (Identity.reflexivity _))), _).
+                      (week_comparison_less 6 (Identity.reflexivity _))), _).
     + ipso (disjoin _, (quotient &y 53 0%nat0_fast &weekday &leap (Identity.reflexivity _)
-                          (&below 0%nat0_fast (Identity.reflexivity _)))).
+                          (week_comparison_less 0%nat0_fast (Identity.reflexivity _)))).
     + ipso (disjoin _, (quotient &y 53 1 &weekday &leap (Identity.reflexivity _)
-                          (&below 1 (Identity.reflexivity _)))).
+                          (week_comparison_less 1 (Identity.reflexivity _)))).
     + ipso (disjoin (quotient &y 52 2 &weekday &leap (Identity.reflexivity _)
-                      (&below 2 (Identity.reflexivity _))), _).
+                      (week_comparison_less 2 (Identity.reflexivity _))), _).
     + ipso (disjoin (quotient &y 52 3 &weekday &leap (Identity.reflexivity _)
-                      (&below 3 (Identity.reflexivity _))), _).
+                      (week_comparison_less 3 (Identity.reflexivity _))), _).
     + ipso (disjoin (quotient &y 52 4 &weekday &leap (Identity.reflexivity _)
-                      (&below 4 (Identity.reflexivity _))), _).
+                      (week_comparison_less 4 (Identity.reflexivity _))), _).
 Qed.
 
 (* IsoWeekDate.year.length.dichotomy *)
@@ -489,13 +493,6 @@ Theorem specification
               /\ Date.weekday.of'.day.number (Date.days.before.year y) = Weekday.Wednesday)).
 Proof.
   intro y.
-  lemma below
-    : forall (s : Nat0.Fast), Nat0.Fast.compare s Weekday.days.in'.week = Comparison.Less -> s < Weekday.days.in'.week.
-  {
-    intros s c.
-    match (Nat0.Fast.comparison.specification &s Weekday.days.in'.week) with | strict _ end.
-    ipso (modus aequans &strict, &c).
-  }
   lemma distinct : ~ ((52 : Nat0.Fast) = 53).
   {
     simpl (~ _) in |- *.
@@ -520,7 +517,7 @@ Proof.
     end; intro weekday.
     + let proof c := year.length.count &y 52
                       (quotient &y 52 4 &weekday &common (Identity.reflexivity _)
-                          (&below 4 (Identity.reflexivity _))).
+                          (week_comparison_less 4 (Identity.reflexivity _))).
       divide et impera.
       * intro h.
         leibniz &c in &h.
@@ -532,7 +529,7 @@ Proof.
           ex &e quodlibet.
     + let proof c := year.length.count &y 52
                       (quotient &y 52 5 &weekday &common (Identity.reflexivity _)
-                          (&below 5 (Identity.reflexivity _))).
+                          (week_comparison_less 5 (Identity.reflexivity _))).
       divide et impera.
       * intro h.
         leibniz &c in &h.
@@ -544,7 +541,7 @@ Proof.
           ex &e quodlibet.
     + let proof c := year.length.count &y 52
                       (quotient &y 52 6 &weekday &common (Identity.reflexivity _)
-                          (&below 6 (Identity.reflexivity _))).
+                          (week_comparison_less 6 (Identity.reflexivity _))).
       divide et impera.
       * intro h.
         leibniz &c in &h.
@@ -556,7 +553,7 @@ Proof.
           ex (&ordinary &l) quodlibet.
     + let proof c := year.length.count &y 53
                       (quotient &y 53 0%nat0_fast &weekday &common (Identity.reflexivity _)
-                          (&below 0%nat0_fast (Identity.reflexivity _))).
+                          (week_comparison_less 0%nat0_fast (Identity.reflexivity _))).
       divide et impera.
       * intro h.
         ipso (disjoin (Identity.reflexivity Weekday.Thursday), _).
@@ -564,7 +561,7 @@ Proof.
         ipso &c.
     + let proof c := year.length.count &y 52
                       (quotient &y 52 1 &weekday &common (Identity.reflexivity _)
-                          (&below 1 (Identity.reflexivity _))).
+                          (week_comparison_less 1 (Identity.reflexivity _))).
       divide et impera.
       * intro h.
         leibniz &c in &h.
@@ -576,7 +573,7 @@ Proof.
           ex &e quodlibet.
     + let proof c := year.length.count &y 52
                       (quotient &y 52 2 &weekday &common (Identity.reflexivity _)
-                          (&below 2 (Identity.reflexivity _))).
+                          (week_comparison_less 2 (Identity.reflexivity _))).
       divide et impera.
       * intro h.
         leibniz &c in &h.
@@ -588,7 +585,7 @@ Proof.
           ex &e quodlibet.
     + let proof c := year.length.count &y 52
                       (quotient &y 52 3 &weekday &common (Identity.reflexivity _)
-                          (&below 3 (Identity.reflexivity _))).
+                          (week_comparison_less 3 (Identity.reflexivity _))).
       divide et impera.
       * intro h.
         leibniz &c in &h.
@@ -608,7 +605,7 @@ Proof.
     end; intro weekday.
     + let proof c := year.length.count &y 52
                       (quotient &y 52 5 &weekday &leap (Identity.reflexivity _)
-                          (&below 5 (Identity.reflexivity _))).
+                          (week_comparison_less 5 (Identity.reflexivity _))).
       divide et impera.
       * intro h.
         leibniz &c in &h.
@@ -620,7 +617,7 @@ Proof.
           ex &e quodlibet.
     + let proof c := year.length.count &y 52
                       (quotient &y 52 6 &weekday &leap (Identity.reflexivity _)
-                          (&below 6 (Identity.reflexivity _))).
+                          (week_comparison_less 6 (Identity.reflexivity _))).
       divide et impera.
       * intro h.
         leibniz &c in &h.
@@ -632,7 +629,7 @@ Proof.
           ex &e quodlibet.
     + let proof c := year.length.count &y 53
                       (quotient &y 53 0%nat0_fast &weekday &leap (Identity.reflexivity _)
-                          (&below 0%nat0_fast (Identity.reflexivity _))).
+                          (week_comparison_less 0%nat0_fast (Identity.reflexivity _))).
       divide et impera.
       * intro h.
         ipso (disjoin _, (conjoin &leap_year, (Identity.reflexivity Weekday.Wednesday))).
@@ -640,7 +637,7 @@ Proof.
         ipso &c.
     + let proof c := year.length.count &y 53
                       (quotient &y 53 1 &weekday &leap (Identity.reflexivity _)
-                          (&below 1 (Identity.reflexivity _))).
+                          (week_comparison_less 1 (Identity.reflexivity _))).
       divide et impera.
       * intro h.
         ipso (disjoin (Identity.reflexivity Weekday.Thursday), _).
@@ -648,7 +645,7 @@ Proof.
         ipso &c.
     + let proof c := year.length.count &y 52
                       (quotient &y 52 2 &weekday &leap (Identity.reflexivity _)
-                          (&below 2 (Identity.reflexivity _))).
+                          (week_comparison_less 2 (Identity.reflexivity _))).
       divide et impera.
       * intro h.
         leibniz &c in &h.
@@ -660,7 +657,7 @@ Proof.
           ex &e quodlibet.
     + let proof c := year.length.count &y 52
                       (quotient &y 52 3 &weekday &leap (Identity.reflexivity _)
-                          (&below 3 (Identity.reflexivity _))).
+                          (week_comparison_less 3 (Identity.reflexivity _))).
       divide et impera.
       * intro h.
         leibniz &c in &h.
@@ -672,7 +669,7 @@ Proof.
           ex &e quodlibet.
     + let proof c := year.length.count &y 52
                       (quotient &y 52 4 &weekday &leap (Identity.reflexivity _)
-                          (&below 4 (Identity.reflexivity _))).
+                          (week_comparison_less 4 (Identity.reflexivity _))).
       divide et impera.
       * intro h.
         leibniz &c in &h.
@@ -722,6 +719,20 @@ Qed.
 
 End year. (* IsoWeekDate.year *)
 
+(* A fact of the length of a week that the proofs below share. *)
+(* IsoWeekDate.week_multiplication_succession *)
+Local Lemma week_multiplication_succession
+  : forall (m : Nat0.Fast),
+      (m + 1) * Weekday.days.in'.week = m * Weekday.days.in'.week + Weekday.days.in'.week.
+Proof.
+  intro m.
+  match (Nat0.Fast.multiplication.distributivity.over.addition Weekday.days.in'.week &m 1)
+    with | _ distributed end.
+  match (Nat0.Fast.multiplication.identity Weekday.days.in'.week) with | one _ end.
+  leibniz &distributed, &one in |- *.
+  quod idem est.
+Qed.
+
 Module week. (* IsoWeekDate.week *)
 
 (* Week [k], counted from the week of 0001-01-01, belongs to the ISO year of
@@ -740,17 +751,6 @@ Proof.
   intros k y.
   lemma thursday : Weekday.convert.into.nat0.fast Weekday.Thursday = 3.
   {
-    quod idem est.
-  }
-  lemma whole
-    : forall (m : Nat0.Fast),
-        (m + 1) * Weekday.days.in'.week = m * Weekday.days.in'.week + Weekday.days.in'.week.
-  {
-    intro m.
-    match (Nat0.Fast.multiplication.distributivity.over.addition Weekday.days.in'.week &m 1)
-      with | _ distributed end.
-    match (Nat0.Fast.multiplication.identity Weekday.days.in'.week) with | one _ end.
-    leibniz &distributed, &one in |- *.
     quod idem est.
   }
   match (Date.number.boundedness
@@ -773,7 +773,7 @@ Proof.
         ipso
           (modus aequans (Nat0.division.characterization _ _ _), (Nat0.order.succession _ _ &smaller)).
       }
-      leibniz (january.decomposition &y), (&whole &k) in &t.
+      leibniz (january.decomposition &y), (week_multiplication_succession &k) in &t.
       lemma u : 3 + Date.days.before.year y <= 3 + (&k * Weekday.days.in'.week + 3).
       {
         mutatis mutandis in &low |- *.
@@ -824,7 +824,7 @@ Proof.
     lemma level
       : &k * Weekday.days.in'.week + 3 + 1 + 3 = (&k + 1) * Weekday.days.in'.week.
     {
-      leibniz (&whole &k) in |- *.
+      leibniz (week_multiplication_succession &k) in |- *.
       leibniz
         (Nat0.Fast.addition.associativity (&k * Weekday.days.in'.week + 3) 1 3),
         (Nat0.Fast.addition.associativity (&k * Weekday.days.in'.week) 3 (1 + 3))
@@ -862,17 +862,6 @@ Proof.
   intros y k lower upper.
   lemma thursday : Weekday.convert.into.nat0.fast Weekday.Thursday = 3.
   {
-    quod idem est.
-  }
-  lemma whole
-    : forall (m : Nat0.Fast),
-        (m + 1) * Weekday.days.in'.week = m * Weekday.days.in'.week + Weekday.days.in'.week.
-  {
-    intro m.
-    match (Nat0.Fast.multiplication.distributivity.over.addition Weekday.days.in'.week &m 1)
-      with | _ distributed end.
-    match (Nat0.Fast.multiplication.identity Weekday.days.in'.week) with | one _ end.
-    leibniz &distributed, &one in |- *.
     quod idem est.
   }
   leibniz &thursday in |- *.
@@ -980,7 +969,7 @@ Proof.
       ipso
         (modus aequans (Nat0.division.characterization _ _ _), (Nat0.order.succession _ _ &upper)).
     }
-    leibniz (january.decomposition (&y + 1)%nat_fast), (&whole &k) in &t.
+    leibniz (january.decomposition (&y + 1)%nat_fast), (week_multiplication_succession &k) in &t.
     lemma level
       : &k * Weekday.days.in'.week + Weekday.days.in'.week
         = &k * Weekday.days.in'.week + 3 + 1 + 3.

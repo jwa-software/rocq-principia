@@ -647,6 +647,15 @@ End list. (* Menge.Sorted.conversion.list *)
 
 End conversion. (* Menge.Sorted.conversion *)
 
+(* A law of [Nat0] stated for [Nat0.Fast], which the proofs below share. *)
+(* Menge.Sorted.incrementation_order_extensivity *)
+Local Lemma incrementation_order_extensivity : forall (n : Nat0.Fast), (n < ++ n)%nat0_fast.
+Proof.
+  intros n.
+  mutatis mutandis in |- *.
+  ipso (Nat0.incrementation.order.extensivity _).
+Qed.
+
 Module filtering. (* Menge.Sorted.filtering *)
 
 (* Menge.Sorted.filtering.membership *)
@@ -708,12 +717,6 @@ Theorem bound
       (size (filter p s) <= size s)%nat0_fast.
 Proof.
   intros A compare lt C p s.
-  lemma extensivity : forall (n : Nat0.Fast), (n < ++ n)%nat0_fast.
-  {
-    intros n.
-    mutatis mutandis in |- *.
-    ipso (Nat0.incrementation.order.extensivity _).
-  }
   lemma monotonicity
     : forall (k : Nat0.Fast) (m : Nat0.Fast) (n : Nat0.Fast),
         (m <= n -> k + m <= k + n)%nat0_fast.
@@ -764,7 +767,7 @@ Proof.
       {
         match (test.member &b &s0) with | | end |- c.
         - leibniz (insertion.size.invariance &b &s0 &c) in |- *.
-          ipso (Closure.Reflexive.inclusion _ _ (&extensivity (size &s0))).
+          ipso (Closure.Reflexive.inclusion _ _ (incrementation_order_extensivity (size &s0))).
         - leibniz (insertion.size.growth &b &s0 &c) in |- *.
           ipso (Closure.Reflexive.reflexivity _).
       }
@@ -787,7 +790,7 @@ Proof.
         ipso (&lift _ _ &IH).
       + ipso
           (Closure.Reflexive.transitivity _ _ _ &IH
-            (Closure.Reflexive.inclusion _ _ (&extensivity (List.length &l')))).
+            (Closure.Reflexive.inclusion _ _ (incrementation_order_extensivity (List.length &l')))).
   }
   let proof l1 := &built (List.filter &p (convert.into.list &s)) (empty &compare).
   lemma z : size (empty &compare) = 0%nat0_fast.
@@ -888,12 +891,6 @@ Theorem extensivity
       (size s <= size (union s t))%nat0_fast.
 Proof.
   intros A compare lt C s t.
-  lemma extensivity : forall (n : Nat0.Fast), (n < ++ n)%nat0_fast.
-  {
-    intros n.
-    mutatis mutandis in |- *.
-    ipso (Nat0.incrementation.order.extensivity _).
-  }
   lemma general
     : forall (k : List &A) (s0 : Sorted &compare),
         (size s0 <= size (List.fold.left (fun (u : Sorted &compare) (c : &A) . insert c u) s0 k))%nat0_fast.
@@ -917,7 +914,7 @@ Proof.
         - leibniz (insertion.size.invariance &b &s0 &c) in |- *.
           ipso (Closure.Reflexive.reflexivity _).
         - leibniz (insertion.size.growth &b &s0 &c) in |- *.
-          ipso (Closure.Reflexive.inclusion _ _ (&extensivity (size &s0))).
+          ipso (Closure.Reflexive.inclusion _ _ (incrementation_order_extensivity (size &s0))).
       }
       ipso (Closure.Reflexive.transitivity _ _ _ &grow (&IH (insert &b &s0))).
   }

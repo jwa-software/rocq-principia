@@ -2085,6 +2085,28 @@ Include Modular.Laws Residue.
 
 Module conversion. (* I64.conversion *)
 
+(* Laws of [Integer] stated for [Bin.Signed], which the proofs below share. *)
+(* I64.conversion.difference_nat0_additivity *)
+Local Lemma difference_nat0_additivity
+  : forall (a : Nat0.Fast) (b : Nat0.Fast) (c : Nat0.Fast) (d : Nat0.Fast),
+      (Bin.Signed.sub.nat0.fast a b + Bin.Signed.sub.nat0.fast c d
+      = Bin.Signed.sub.nat0.fast (a + c)%nat0_fast (b + d)%nat0_fast)%b.
+Proof.
+  intros m n i j.
+  mutatis mutandis in |- *.
+  ipso (Integer.difference.nat0.additivity _ _ _ _).
+Qed.
+
+(* I64.conversion.difference_nat0_invariance *)
+Local Lemma difference_nat0_invariance
+  : forall (a : Nat0.Fast) (b : Nat0.Fast) (c : Nat0.Fast) (d : Nat0.Fast),
+      (a + d = c + b)%nat0_fast -> Bin.Signed.sub.nat0.fast a b = Bin.Signed.sub.nat0.fast c d.
+Proof.
+  intros m n i j equal.
+  mutatis mutandis in &equal |- *.
+  ipso (Integer.difference.nat0.invariance &equal).
+Qed.
+
 (* The bit pattern of [a - b] is that of [a] less that of [b]. *)
 (* I64.conversion.difference *)
 Lemma difference
@@ -2271,30 +2293,13 @@ Proof.
       in |- *.
     quod idem est.
   }
-  lemma additivity
-    : forall (a : Nat0.Fast) (b : Nat0.Fast) (c : Nat0.Fast) (d : Nat0.Fast),
-        (Bin.Signed.sub.nat0.fast a b + Bin.Signed.sub.nat0.fast c d
-        = Bin.Signed.sub.nat0.fast (a + c)%nat0_fast (b + d)%nat0_fast)%b.
-  {
-    intros m n i j.
-    mutatis mutandis in |- *.
-    ipso (Integer.difference.nat0.additivity _ _ _ _).
-  }
-  lemma invariance
-    : forall (a : Nat0.Fast) (b : Nat0.Fast) (c : Nat0.Fast) (d : Nat0.Fast),
-        (a + d = c + b)%nat0_fast -> Bin.Signed.sub.nat0.fast a b = Bin.Signed.sub.nat0.fast c d.
-  {
-    intros m n i j equal.
-    mutatis mutandis in &equal |- *.
-    ipso (Integer.difference.nat0.invariance &equal).
-  }
   simpl convert.into.bin.signed in |- *.
   leibniz
-    (&additivity
+    (difference_nat0_additivity
       (reinterpret.unsigned &x) (modulus * Bit.convert.into.nat0.fast (bit.sign &x))%nat0_fast
       (reinterpret.unsigned &y) (modulus * Bit.convert.into.nat0.fast (bit.sign &y))%nat0_fast)
     in |- *.
-  ipso (&invariance _ _ _ _ &balance).
+  ipso (difference_nat0_invariance _ _ _ _ &balance).
 Qed.
 
 Module shifting. (* I64.conversion.shifting *)
@@ -2578,23 +2583,6 @@ Proof.
       in |- *.
     quod idem est.
   }
-  lemma additivity
-    : forall (a : Nat0.Fast) (b : Nat0.Fast) (c : Nat0.Fast) (d : Nat0.Fast),
-        (Bin.Signed.sub.nat0.fast a b + Bin.Signed.sub.nat0.fast c d
-        = Bin.Signed.sub.nat0.fast (a + c)%nat0_fast (b + d)%nat0_fast)%b.
-  {
-    intros m n i j.
-    mutatis mutandis in |- *.
-    ipso (Integer.difference.nat0.additivity _ _ _ _).
-  }
-  lemma invariance
-    : forall (a : Nat0.Fast) (b : Nat0.Fast) (c : Nat0.Fast) (d : Nat0.Fast),
-        (a + d = c + b)%nat0_fast -> Bin.Signed.sub.nat0.fast a b = Bin.Signed.sub.nat0.fast c d.
-  {
-    intros m n i j equal.
-    mutatis mutandis in &equal |- *.
-    ipso (Integer.difference.nat0.invariance &equal).
-  }
   leibniz &shifted in |- *.
   simpl convert.into.bin.signed, bit.sign in |- *.
   leibniz
@@ -2610,7 +2598,7 @@ Proof.
             (Byte.introduction &x16 &x15 &x14 &x13 &x12 &x11 &x10 &x9)
             (Byte.introduction &x8 &x7 &x6 &x5 &x4 &x3 &x2 &x1)))
         (modulus * Bit.convert.into.nat0.fast &x63)%nat0_fast)),
-    (&additivity
+    (difference_nat0_additivity
       (reinterpret.unsigned
         (I64.introduction (Byte.introduction &x63 &x63 &x62 &x61 &x60 &x59 &x58 &x57)
           (Byte.introduction &x56 &x55 &x54 &x53 &x52 &x51 &x50 &x49)
@@ -2632,7 +2620,7 @@ Proof.
           (Byte.introduction &x8 &x7 &x6 &x5 &x4 &x3 &x2 &x1)))
       (modulus * Bit.convert.into.nat0.fast &x63)%nat0_fast),
     (&embedding (Bit.convert.into.nat0.fast &x0)),
-    (&additivity
+    (difference_nat0_additivity
       (reinterpret.unsigned
         (I64.introduction (Byte.introduction &x63 &x63 &x62 &x61 &x60 &x59 &x58 &x57)
           (Byte.introduction &x56 &x55 &x54 &x53 &x52 &x51 &x50 &x49)
@@ -2656,7 +2644,7 @@ Proof.
         + modulus * Bit.convert.into.nat0.fast &x63)%nat0_fast
       (Bit.convert.into.nat0.fast &x0) 0%nat0_fast)
     in |- *.
-  ipso (&invariance _ _ _ _ &balance).
+  ipso (difference_nat0_invariance _ _ _ _ &balance).
 Qed.
 
 End right. (* I64.conversion.shifting.right *)
@@ -3033,16 +3021,8 @@ Proof.
     leibniz (Nat0.Fast.addition.commutativity k p), &ek, &left in |- *.
     quod idem est.
   }
-  lemma invariance
-    : forall (a : Nat0.Fast) (b : Nat0.Fast) (c : Nat0.Fast) (d : Nat0.Fast),
-        (a + d = c + b)%nat0_fast -> Bin.Signed.sub.nat0.fast a b = Bin.Signed.sub.nat0.fast c d.
-  {
-    intros m n i j equal.
-    mutatis mutandis in &equal |- *.
-    ipso (Integer.difference.nat0.invariance &equal).
-  }
   simpl convert.into.bin.signed in |- *.
-  leibniz &valuek, &sign, &whole, (&invariance _ _ _ _ &swap) in |- *.
+  leibniz &valuek, &sign, &whole, (difference_nat0_invariance _ _ _ _ &swap) in |- *.
   quod idem est.
 Qed.
 

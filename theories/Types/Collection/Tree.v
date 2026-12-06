@@ -2429,6 +2429,40 @@ Qed.
 
 End search. (* Tree.Avl.search *)
 
+(* Laws of [Nat0] stated for [Nat0.Fast], which the proofs below share. *)
+(* Tree.Avl.incrementation_injectivity *)
+Local Lemma incrementation_injectivity
+  : forall (m : Nat0.Fast) (n : Nat0.Fast), ++ m = ++ n -> m = n.
+Proof.
+  intros m n e.
+  mutatis mutandis in &e |- *.
+  ipso (Nat0.incrementation.injectivity &e).
+Qed.
+
+(* Tree.Avl.incrementation_order_extensivity *)
+Local Lemma incrementation_order_extensivity : forall (n : Nat0.Fast), n < ++ n.
+Proof.
+  intros n.
+  mutatis mutandis in |- *.
+  ipso (Nat0.incrementation.order.extensivity _).
+Qed.
+
+(* Tree.Avl.incrementation_order_positivity *)
+Local Lemma incrementation_order_positivity : forall (n : Nat0.Fast), 0 < ++ n.
+Proof.
+  intros n.
+  mutatis mutandis in |- *.
+  ipso (Nat0.incrementation.order.positivity _).
+Qed.
+
+(* Tree.Avl.order_strict_distinction *)
+Local Lemma order_strict_distinction : forall (m : Nat0.Fast) (n : Nat0.Fast), m < n -> ~ (m = n).
+Proof.
+  intros m n lt.
+  mutatis mutandis in &lt |- *.
+  ipso (Nat0.order.strict.distinction &lt).
+Qed.
+
 Module rotation. (* Tree.Avl.rotation *)
 
 Module right. (* Tree.Avl.rotation.right *)
@@ -2615,32 +2649,8 @@ Theorem balance
       height l = ++ (++ (height r)) -> Balanced (rotate.right l a r).
 Proof.
   intros A l a r ml bl br h.
-  lemma extensivity : forall (n : Nat0.Fast), n < ++ n.
-  {
-    intros n.
-    mutatis mutandis in |- *.
-    ipso (Nat0.incrementation.order.extensivity _).
-  }
-  lemma positivity : forall (n : Nat0.Fast), 0 < ++ n.
-  {
-    intros n.
-    mutatis mutandis in |- *.
-    ipso (Nat0.incrementation.order.positivity _).
-  }
-  lemma injectivity : forall (m : Nat0.Fast) (n : Nat0.Fast), ++ m = ++ n -> m = n.
-  {
-    intros m n e.
-    mutatis mutandis in &e |- *.
-    ipso (Nat0.incrementation.injectivity &e).
-  }
-  lemma distinction : forall (m : Nat0.Fast) (n : Nat0.Fast), m < n -> ~ (m = n).
-  {
-    intros m n lt.
-    mutatis mutandis in &lt |- *.
-    ipso (Nat0.order.strict.distinction &lt).
-  }
   match &l with | Leaf | Node ll b lr hl end.
-  - ex (&distinction _ _ (&positivity _) &h) quodlibet.
+  - ex (order_strict_distinction _ _ (incrementation_order_positivity _) &h) quodlibet.
   - let proof ml0 := simpl &ml.
     match &ml0 with | hm ml' end.
     match &ml' with | mll mlr end.
@@ -2649,7 +2659,7 @@ Proof.
     match &bl' with | bll blr end.
     simpl in &h.
     leibniz &hm in &h.
-    let proof mx := &injectivity _ _ &h.
+    let proof mx := incrementation_injectivity _ _ &h.
     simpl rotate.right in |- *.
     match &rel with | e | rel' end.
     (* The subtrees of [l] are equally high: a single rotation. *)
@@ -2660,7 +2670,7 @@ Proof.
           (Ordered.comparison.equality.reflection (height &lr) (++ (height &ll))), &t
           |- e'.
         leibniz <- &e in &e'.
-        ex (&distinction _ _ (&extensivity _) &e') quodlibet.
+        ex (order_strict_distinction _ _ (incrementation_order_extensivity _) &e') quodlibet.
       * simpl node in |- *.
         simpl in |- *.
         leibniz <- &e in |- *.
@@ -2668,7 +2678,7 @@ Proof.
         leibniz
           (modus aequans
             (Ordered.maximum.specification (++ (height &r)) (height &r)),
-            (disjoin _, (&extensivity (height &r))))
+            (disjoin _, (incrementation_order_extensivity (height &r))))
           in |- *.
         ipso
           (conjoin (disjoin _, (disjoin _, (refl _))),
@@ -2680,18 +2690,18 @@ Proof.
         leibniz
           (modus aequans
             (Ordered.maximum.specification (++ (height &lr)) (height &lr)),
-            (disjoin _, (&extensivity (height &lr))))
+            (disjoin _, (incrementation_order_extensivity (height &lr))))
           in &mx.
-        let proof mx2 := &injectivity _ _ &mx.
+        let proof mx2 := incrementation_injectivity _ _ &mx.
         match (Nat0.Fast.equal_to (height &lr) (++ (height &ll))) with | | end |- t.
         -- modus aequans
             (Ordered.comparison.equality.reflection (height &lr) (++ (height &ll))), &t
             |- e'.
           leibniz &e in &e'.
           ex
-            (&distinction _ _
+            (order_strict_distinction _ _
               (Nat0.Fast.order.strict.transitivity
-                (&extensivity _) (&extensivity _))
+                (incrementation_order_extensivity _) (incrementation_order_extensivity _))
               &e')
             quodlibet.
         -- simpl node in |- *.
@@ -2709,12 +2719,12 @@ Proof.
         leibniz
           (modus aequans
             (Ordered.maximum.specification (++ (height &ll)) (height &ll)),
-            (disjoin _, (&extensivity (height &ll))))
+            (disjoin _, (incrementation_order_extensivity (height &ll))))
           in &mx.
-        let proof mx2 := &injectivity _ _ &mx.
+        let proof mx2 := incrementation_injectivity _ _ &mx.
         match (Nat0.Fast.equal_to (height &lr) (++ (height &ll))) with | | end |- t.
         -- match &lr with | Leaf | Node lrl c lrr hlr end.
-          ++ ex (&distinction _ _ (&positivity _) &e) quodlibet.
+          ++ ex (order_strict_distinction _ _ (incrementation_order_positivity _) &e) quodlibet.
           ++ let proof mlr0 := simpl &mlr.
               match &mlr0 with | hm2 mlr' end.
               match &mlr' with | mlrl mlrr end.
@@ -2723,7 +2733,7 @@ Proof.
               match &blr' with | blrl blrr end.
               simpl in &e.
               leibniz &hm2 in &e.
-              let proof mx3 := &injectivity _ _ &e.
+              let proof mx3 := incrementation_injectivity _ _ &e.
               simpl node in |- *.
               simpl in |- *.
               match &rel2 with | e3 | rel3 end.
@@ -2743,7 +2753,7 @@ Proof.
                     leibniz
                       (modus aequans
                         (Ordered.maximum.specification (++ (height &lrr)) (height &lrr)),
-                        (disjoin _, (&extensivity (height &lrr))))
+                        (disjoin _, (incrementation_order_extensivity (height &lrr))))
                       in &mx3.
                     trans (symm &mx2), (symm &mx3) |- hr.
                     leibniz &e3 in |- *.
@@ -2756,7 +2766,7 @@ Proof.
                     leibniz
                       (modus aequans
                         (Ordered.maximum.specification (++ (height &lrr)) (height &lrr)),
-                        (disjoin _, (&extensivity (height &lrr))))
+                        (disjoin _, (incrementation_order_extensivity (height &lrr))))
                       in |- *.
                     ipso
                       (conjoin (disjoin (refl _), _),
@@ -2771,7 +2781,7 @@ Proof.
                     leibniz
                       (modus aequans
                         (Ordered.maximum.specification (++ (height &lrl)) (height &lrl)),
-                        (disjoin _, (&extensivity (height &lrl))))
+                        (disjoin _, (incrementation_order_extensivity (height &lrl))))
                       in &mx3.
                     trans (symm &mx2), (symm &mx3) |- hr.
                     leibniz &e3 in |- *.
@@ -2780,7 +2790,7 @@ Proof.
                     leibniz
                       (modus aequans
                         (Ordered.maximum.specification (++ (height &lrl)) (height &lrl)),
-                        (disjoin _, (&extensivity (height &lrl))))
+                        (disjoin _, (incrementation_order_extensivity (height &lrl))))
                       in |- *.
                     leibniz (Ordered.maximum.idempotence (++ (height &lrl))) in |- *.
                     ipso
@@ -2806,32 +2816,8 @@ Theorem growth
       height (rotate.right l a r) = height l \/ height (rotate.right l a r) = ++ (height l).
 Proof.
   intros A l a r ml bl h.
-  lemma extensivity : forall (n : Nat0.Fast), n < ++ n.
-  {
-    intros n.
-    mutatis mutandis in |- *.
-    ipso (Nat0.incrementation.order.extensivity _).
-  }
-  lemma positivity : forall (n : Nat0.Fast), 0 < ++ n.
-  {
-    intros n.
-    mutatis mutandis in |- *.
-    ipso (Nat0.incrementation.order.positivity _).
-  }
-  lemma injectivity : forall (m : Nat0.Fast) (n : Nat0.Fast), ++ m = ++ n -> m = n.
-  {
-    intros m n e.
-    mutatis mutandis in &e |- *.
-    ipso (Nat0.incrementation.injectivity &e).
-  }
-  lemma distinction : forall (m : Nat0.Fast) (n : Nat0.Fast), m < n -> ~ (m = n).
-  {
-    intros m n lt.
-    mutatis mutandis in &lt |- *.
-    ipso (Nat0.order.strict.distinction &lt).
-  }
   match &l with | Leaf | Node ll b lr hl end.
-  - ex (&distinction _ _ (&positivity _) &h) quodlibet.
+  - ex (order_strict_distinction _ _ (incrementation_order_positivity _) &h) quodlibet.
   - let proof ml0 := simpl &ml.
     match &ml0 with | hm ml' end.
     match &ml' with | mll mlr end.
@@ -2840,7 +2826,7 @@ Proof.
     match &bl' with | bll blr end.
     simpl in &h.
     leibniz &hm in &h.
-    let proof mx := &injectivity _ _ &h.
+    let proof mx := incrementation_injectivity _ _ &h.
     simpl rotate.right in |- *.
     match &rel with | e | rel' end.
     + leibniz <- &e in &mx.
@@ -2850,7 +2836,7 @@ Proof.
           (Ordered.comparison.equality.reflection (height &lr) (++ (height &ll))), &t
           |- e'.
         leibniz <- &e in &e'.
-        ex (&distinction _ _ (&extensivity _) &e') quodlibet.
+        ex (order_strict_distinction _ _ (incrementation_order_extensivity _) &e') quodlibet.
       * simpl node in |- *.
         leibniz &hm in |- *.
         simpl in |- *.
@@ -2859,14 +2845,14 @@ Proof.
         leibniz
           (modus aequans
             (Ordered.maximum.specification (++ (height &r)) (height &r)),
-            (disjoin _, (&extensivity (height &r))))
+            (disjoin _, (incrementation_order_extensivity (height &r))))
           in |- *.
         leibniz (Ordered.maximum.idempotence (++ (height &r))) in |- *.
         leibniz (Ordered.maximum.commutativity (++ (height &r)) (++ (++ (height &r)))) in |- *.
         leibniz
           (modus aequans
             (Ordered.maximum.specification (++ (++ (height &r))) (++ (height &r))),
-            (disjoin _, (&extensivity (++ (height &r)))))
+            (disjoin _, (incrementation_order_extensivity (++ (height &r)))))
           in |- *.
         ipso (disjoin _, (refl _)).
     + match &rel' with | e | e end.
@@ -2874,18 +2860,18 @@ Proof.
         leibniz
           (modus aequans
             (Ordered.maximum.specification (++ (height &lr)) (height &lr)),
-            (disjoin _, (&extensivity (height &lr))))
+            (disjoin _, (incrementation_order_extensivity (height &lr))))
           in &mx.
-        let proof mx2 := &injectivity _ _ &mx.
+        let proof mx2 := incrementation_injectivity _ _ &mx.
         match (Nat0.Fast.equal_to (height &lr) (++ (height &ll))) with | | end |- t.
         -- modus aequans
             (Ordered.comparison.equality.reflection (height &lr) (++ (height &ll))), &t
             |- e'.
           leibniz &e in &e'.
           ex
-            (&distinction _ _
+            (order_strict_distinction _ _
               (Nat0.Fast.order.strict.transitivity
-                (&extensivity _) (&extensivity _))
+                (incrementation_order_extensivity _) (incrementation_order_extensivity _))
               &e')
             quodlibet.
         -- simpl node in |- *.
@@ -2898,7 +2884,7 @@ Proof.
           leibniz
             (modus aequans
               (Ordered.maximum.specification (++ (height &r)) (height &r)),
-              (disjoin _, (&extensivity (height &r))))
+              (disjoin _, (incrementation_order_extensivity (height &r))))
             in |- *.
           ipso (disjoin (refl _), _).
       * leibniz &e in &mx.
@@ -2906,12 +2892,12 @@ Proof.
         leibniz
           (modus aequans
             (Ordered.maximum.specification (++ (height &ll)) (height &ll)),
-            (disjoin _, (&extensivity (height &ll))))
+            (disjoin _, (incrementation_order_extensivity (height &ll))))
           in &mx.
-        let proof mx2 := &injectivity _ _ &mx.
+        let proof mx2 := incrementation_injectivity _ _ &mx.
         match (Nat0.Fast.equal_to (height &lr) (++ (height &ll))) with | | end |- t.
         -- match &lr with | Leaf | Node lrl c lrr hlr end.
-          ++ ex (&distinction _ _ (&positivity _) &e) quodlibet.
+          ++ ex (order_strict_distinction _ _ (incrementation_order_positivity _) &e) quodlibet.
           ++ let proof mlr0 := simpl &mlr.
               match &mlr0 with | hm2 mlr' end.
               let proof blr0 := simpl &blr.
@@ -2925,10 +2911,10 @@ Proof.
               leibniz
                 (modus aequans
                   (Ordered.maximum.specification (++ (height &ll)) (height &ll)),
-                  (disjoin _, (&extensivity (height &ll))))
+                  (disjoin _, (incrementation_order_extensivity (height &ll))))
                 in |- *.
               leibniz &hm2 in &e.
-              let proof mx3 := &injectivity _ _ &e.
+              let proof mx3 := incrementation_injectivity _ _ &e.
               match &rel2 with | e3 | rel3 end.
               ** leibniz <- &e3 in &mx3.
                 leibniz (Ordered.maximum.idempotence (height &lrl)) in &mx3.
@@ -2943,7 +2929,7 @@ Proof.
                     leibniz
                       (modus aequans
                         (Ordered.maximum.specification (++ (height &lrr)) (height &lrr)),
-                        (disjoin _, (&extensivity (height &lrr))))
+                        (disjoin _, (incrementation_order_extensivity (height &lrr))))
                       in &mx3.
                     trans (symm &mx2), (symm &mx3) |- hr.
                     leibniz &e3 in |- *.
@@ -2956,7 +2942,7 @@ Proof.
                     leibniz
                       (modus aequans
                         (Ordered.maximum.specification (++ (height &lrr)) (height &lrr)),
-                        (disjoin _, (&extensivity (height &lrr))))
+                        (disjoin _, (incrementation_order_extensivity (height &lrr))))
                       in |- *.
                     leibniz (Ordered.maximum.idempotence (++ (++ (height &lrr)))) in |- *.
                     ipso (disjoin (refl _), _).
@@ -2967,7 +2953,7 @@ Proof.
                     leibniz
                       (modus aequans
                         (Ordered.maximum.specification (++ (height &lrl)) (height &lrl)),
-                        (disjoin _, (&extensivity (height &lrl))))
+                        (disjoin _, (incrementation_order_extensivity (height &lrl))))
                       in &mx3.
                     trans (symm &mx2), (symm &mx3) |- hr.
                     leibniz &e3 in |- *.
@@ -2976,7 +2962,7 @@ Proof.
                     leibniz
                       (modus aequans
                         (Ordered.maximum.specification (++ (height &lrl)) (height &lrl)),
-                        (disjoin _, (&extensivity (height &lrl))))
+                        (disjoin _, (incrementation_order_extensivity (height &lrl))))
                       in |- *.
                     leibniz (Ordered.maximum.idempotence (++ (height &lrl))) in |- *.
                     leibniz (Ordered.maximum.idempotence (++ (++ (height &lrl)))) in |- *.
@@ -3153,32 +3139,8 @@ Theorem balance
       height r = ++ (++ (height l)) -> Balanced (rotate.left l a r).
 Proof.
   intros A l a r mr bl br h.
-  lemma extensivity : forall (n : Nat0.Fast), n < ++ n.
-  {
-    intros n.
-    mutatis mutandis in |- *.
-    ipso (Nat0.incrementation.order.extensivity _).
-  }
-  lemma positivity : forall (n : Nat0.Fast), 0 < ++ n.
-  {
-    intros n.
-    mutatis mutandis in |- *.
-    ipso (Nat0.incrementation.order.positivity _).
-  }
-  lemma injectivity : forall (m : Nat0.Fast) (n : Nat0.Fast), ++ m = ++ n -> m = n.
-  {
-    intros m n e.
-    mutatis mutandis in &e |- *.
-    ipso (Nat0.incrementation.injectivity &e).
-  }
-  lemma distinction : forall (m : Nat0.Fast) (n : Nat0.Fast), m < n -> ~ (m = n).
-  {
-    intros m n lt.
-    mutatis mutandis in &lt |- *.
-    ipso (Nat0.order.strict.distinction &lt).
-  }
   match &r with | Leaf | Node rl b rr hr end.
-  - ex (&distinction _ _ (&positivity _) &h) quodlibet.
+  - ex (order_strict_distinction _ _ (incrementation_order_positivity _) &h) quodlibet.
   - let proof mr0 := simpl &mr.
     match &mr0 with | hm mr' end.
     match &mr' with | mrl mrr end.
@@ -3187,7 +3149,7 @@ Proof.
     match &br' with | brl brr end.
     simpl in &h.
     leibniz &hm in &h.
-    let proof mx := &injectivity _ _ &h.
+    let proof mx := incrementation_injectivity _ _ &h.
     simpl rotate.left in |- *.
     match &rel with | e | rel' end.
     (* The subtrees of [r] are equally high: a single rotation. *)
@@ -3198,7 +3160,7 @@ Proof.
           (Ordered.comparison.equality.reflection (height &rl) (++ (height &rr))), &t
           |- e'.
         leibniz &e in &e'.
-        ex (&distinction _ _ (&extensivity _) &e') quodlibet.
+        ex (order_strict_distinction _ _ (incrementation_order_extensivity _) &e') quodlibet.
       * simpl node in |- *.
         simpl in |- *.
         leibniz &e in |- *.
@@ -3207,7 +3169,7 @@ Proof.
         leibniz
           (modus aequans
             (Ordered.maximum.specification (++ (height &l)) (height &l)),
-            (disjoin _, (&extensivity (height &l))))
+            (disjoin _, (incrementation_order_extensivity (height &l))))
           in |- *.
         ipso
           (conjoin (disjoin _, (disjoin (refl _), _)),
@@ -3220,12 +3182,12 @@ Proof.
         leibniz
           (modus aequans
             (Ordered.maximum.specification (++ (height &rr)) (height &rr)),
-            (disjoin _, (&extensivity (height &rr))))
+            (disjoin _, (incrementation_order_extensivity (height &rr))))
           in &mx.
-        let proof mx2 := &injectivity _ _ &mx.
+        let proof mx2 := incrementation_injectivity _ _ &mx.
         match (Nat0.Fast.equal_to (height &rl) (++ (height &rr))) with | | end |- t.
         -- match &rl with | Leaf | Node rll c rlr hrl end.
-          ++ ex (&distinction _ _ (&positivity _) &e) quodlibet.
+          ++ ex (order_strict_distinction _ _ (incrementation_order_positivity _) &e) quodlibet.
           ++ let proof mrl0 := simpl &mrl.
               match &mrl0 with | hm2 mrl' end.
               match &mrl' with | mrll mrlr end.
@@ -3234,7 +3196,7 @@ Proof.
               match &brl' with | brll brlr end.
               simpl in &e.
               leibniz &hm2 in &e.
-              let proof mx3 := &injectivity _ _ &e.
+              let proof mx3 := incrementation_injectivity _ _ &e.
               simpl node in |- *.
               simpl in |- *.
               match &rel2 with | e3 | rel3 end.
@@ -3254,7 +3216,7 @@ Proof.
                     leibniz
                       (modus aequans
                         (Ordered.maximum.specification (++ (height &rlr)) (height &rlr)),
-                        (disjoin _, (&extensivity (height &rlr))))
+                        (disjoin _, (incrementation_order_extensivity (height &rlr))))
                       in &mx3.
                     trans (symm &mx2), (symm &mx3) |- hx.
                     leibniz &e3 in |- *.
@@ -3267,7 +3229,7 @@ Proof.
                     leibniz
                       (modus aequans
                         (Ordered.maximum.specification (++ (height &rlr)) (height &rlr)),
-                        (disjoin _, (&extensivity (height &rlr))))
+                        (disjoin _, (incrementation_order_extensivity (height &rlr))))
                       in |- *.
                     ipso
                       (conjoin (disjoin (refl _), _),
@@ -3282,7 +3244,7 @@ Proof.
                     leibniz
                       (modus aequans
                         (Ordered.maximum.specification (++ (height &rll)) (height &rll)),
-                        (disjoin _, (&extensivity (height &rll))))
+                        (disjoin _, (incrementation_order_extensivity (height &rll))))
                       in &mx3.
                     trans (symm &mx2), (symm &mx3) |- hx.
                     leibniz &e3 in |- *.
@@ -3291,7 +3253,7 @@ Proof.
                     leibniz
                       (modus aequans
                         (Ordered.maximum.specification (++ (height &rll)) (height &rll)),
-                        (disjoin _, (&extensivity (height &rll))))
+                        (disjoin _, (incrementation_order_extensivity (height &rll))))
                       in |- *.
                     leibniz (Ordered.maximum.idempotence (++ (height &rll))) in |- *.
                     ipso
@@ -3311,18 +3273,18 @@ Proof.
         leibniz
           (modus aequans
             (Ordered.maximum.specification (++ (height &rl)) (height &rl)),
-            (disjoin _, (&extensivity (height &rl))))
+            (disjoin _, (incrementation_order_extensivity (height &rl))))
           in &mx.
-        let proof mx2 := &injectivity _ _ &mx.
+        let proof mx2 := incrementation_injectivity _ _ &mx.
         match (Nat0.Fast.equal_to (height &rl) (++ (height &rr))) with | | end |- t.
         -- modus aequans
             (Ordered.comparison.equality.reflection (height &rl) (++ (height &rr))), &t
             |- e'.
           leibniz &e in &e'.
           ex
-            (&distinction _ _
+            (order_strict_distinction _ _
               (Nat0.Fast.order.strict.transitivity
-                (&extensivity _) (&extensivity _))
+                (incrementation_order_extensivity _) (incrementation_order_extensivity _))
               &e')
             quodlibet.
         -- simpl node in |- *.
@@ -3344,32 +3306,8 @@ Theorem growth
       height (rotate.left l a r) = height r \/ height (rotate.left l a r) = ++ (height r).
 Proof.
   intros A l a r mr br h.
-  lemma extensivity : forall (n : Nat0.Fast), n < ++ n.
-  {
-    intros n.
-    mutatis mutandis in |- *.
-    ipso (Nat0.incrementation.order.extensivity _).
-  }
-  lemma positivity : forall (n : Nat0.Fast), 0 < ++ n.
-  {
-    intros n.
-    mutatis mutandis in |- *.
-    ipso (Nat0.incrementation.order.positivity _).
-  }
-  lemma injectivity : forall (m : Nat0.Fast) (n : Nat0.Fast), ++ m = ++ n -> m = n.
-  {
-    intros m n e.
-    mutatis mutandis in &e |- *.
-    ipso (Nat0.incrementation.injectivity &e).
-  }
-  lemma distinction : forall (m : Nat0.Fast) (n : Nat0.Fast), m < n -> ~ (m = n).
-  {
-    intros m n lt.
-    mutatis mutandis in &lt |- *.
-    ipso (Nat0.order.strict.distinction &lt).
-  }
   match &r with | Leaf | Node rl b rr hr end.
-  - ex (&distinction _ _ (&positivity _) &h) quodlibet.
+  - ex (order_strict_distinction _ _ (incrementation_order_positivity _) &h) quodlibet.
   - let proof mr0 := simpl &mr.
     match &mr0 with | hm mr' end.
     match &mr' with | mrl mrr end.
@@ -3378,7 +3316,7 @@ Proof.
     match &br' with | brl brr end.
     simpl in &h.
     leibniz &hm in &h.
-    let proof mx := &injectivity _ _ &h.
+    let proof mx := incrementation_injectivity _ _ &h.
     simpl rotate.left in |- *.
     match &rel with | e | rel' end.
     + leibniz &e in &mx.
@@ -3388,7 +3326,7 @@ Proof.
           (Ordered.comparison.equality.reflection (height &rl) (++ (height &rr))), &t
           |- e'.
         leibniz &e in &e'.
-        ex (&distinction _ _ (&extensivity _) &e') quodlibet.
+        ex (order_strict_distinction _ _ (incrementation_order_extensivity _) &e') quodlibet.
       * simpl node in |- *.
         leibniz &hm in |- *.
         simpl in |- *.
@@ -3398,13 +3336,13 @@ Proof.
         leibniz
           (modus aequans
             (Ordered.maximum.specification (++ (height &l)) (height &l)),
-            (disjoin _, (&extensivity (height &l))))
+            (disjoin _, (incrementation_order_extensivity (height &l))))
           in |- *.
         leibniz (Ordered.maximum.idempotence (++ (height &l))) in |- *.
         leibniz
           (modus aequans
             (Ordered.maximum.specification (++ (++ (height &l))) (++ (height &l))),
-            (disjoin _, (&extensivity (++ (height &l)))))
+            (disjoin _, (incrementation_order_extensivity (++ (height &l)))))
           in |- *.
         ipso (disjoin _, (refl _)).
     + match &rel' with | e | e end.
@@ -3412,12 +3350,12 @@ Proof.
         leibniz
           (modus aequans
             (Ordered.maximum.specification (++ (height &rr)) (height &rr)),
-            (disjoin _, (&extensivity (height &rr))))
+            (disjoin _, (incrementation_order_extensivity (height &rr))))
           in &mx.
-        let proof mx2 := &injectivity _ _ &mx.
+        let proof mx2 := incrementation_injectivity _ _ &mx.
         match (Nat0.Fast.equal_to (height &rl) (++ (height &rr))) with | | end |- t.
         -- match &rl with | Leaf | Node rll c rlr hrl end.
-          ++ ex (&distinction _ _ (&positivity _) &e) quodlibet.
+          ++ ex (order_strict_distinction _ _ (incrementation_order_positivity _) &e) quodlibet.
           ++ let proof mrl0 := simpl &mrl.
               match &mrl0 with | hm2 mrl' end.
               let proof brl0 := simpl &brl.
@@ -3430,10 +3368,10 @@ Proof.
               leibniz
                 (modus aequans
                   (Ordered.maximum.specification (++ (height &rr)) (height &rr)),
-                  (disjoin _, (&extensivity (height &rr))))
+                  (disjoin _, (incrementation_order_extensivity (height &rr))))
                 in |- *.
               leibniz &hm2 in &e.
-              let proof mx3 := &injectivity _ _ &e.
+              let proof mx3 := incrementation_injectivity _ _ &e.
               match &rel2 with | e3 | rel3 end.
               ** leibniz <- &e3 in &mx3.
                 leibniz (Ordered.maximum.idempotence (height &rll)) in &mx3.
@@ -3448,7 +3386,7 @@ Proof.
                     leibniz
                       (modus aequans
                         (Ordered.maximum.specification (++ (height &rlr)) (height &rlr)),
-                        (disjoin _, (&extensivity (height &rlr))))
+                        (disjoin _, (incrementation_order_extensivity (height &rlr))))
                       in &mx3.
                     trans (symm &mx2), (symm &mx3) |- hx.
                     leibniz &e3 in |- *.
@@ -3461,7 +3399,7 @@ Proof.
                     leibniz
                       (modus aequans
                         (Ordered.maximum.specification (++ (height &rlr)) (height &rlr)),
-                        (disjoin _, (&extensivity (height &rlr))))
+                        (disjoin _, (incrementation_order_extensivity (height &rlr))))
                       in |- *.
                     leibniz (Ordered.maximum.idempotence (++ (++ (height &rlr)))) in |- *.
                     ipso (disjoin (refl _), _).
@@ -3472,7 +3410,7 @@ Proof.
                     leibniz
                       (modus aequans
                         (Ordered.maximum.specification (++ (height &rll)) (height &rll)),
-                        (disjoin _, (&extensivity (height &rll))))
+                        (disjoin _, (incrementation_order_extensivity (height &rll))))
                       in &mx3.
                     trans (symm &mx2), (symm &mx3) |- hx.
                     leibniz &e3 in |- *.
@@ -3481,7 +3419,7 @@ Proof.
                     leibniz
                       (modus aequans
                         (Ordered.maximum.specification (++ (height &rll)) (height &rll)),
-                        (disjoin _, (&extensivity (height &rll))))
+                        (disjoin _, (incrementation_order_extensivity (height &rll))))
                       in |- *.
                     leibniz (Ordered.maximum.idempotence (++ (height &rll))) in |- *.
                     leibniz (Ordered.maximum.idempotence (++ (++ (height &rll)))) in |- *.
@@ -3496,18 +3434,18 @@ Proof.
         leibniz
           (modus aequans
             (Ordered.maximum.specification (++ (height &rl)) (height &rl)),
-            (disjoin _, (&extensivity (height &rl))))
+            (disjoin _, (incrementation_order_extensivity (height &rl))))
           in &mx.
-        let proof mx2 := &injectivity _ _ &mx.
+        let proof mx2 := incrementation_injectivity _ _ &mx.
         match (Nat0.Fast.equal_to (height &rl) (++ (height &rr))) with | | end |- t.
         -- modus aequans
             (Ordered.comparison.equality.reflection (height &rl) (++ (height &rr))), &t
             |- e'.
           leibniz &e in &e'.
           ex
-            (&distinction _ _
+            (order_strict_distinction _ _
               (Nat0.Fast.order.strict.transitivity
-                (&extensivity _) (&extensivity _))
+                (incrementation_order_extensivity _) (incrementation_order_extensivity _))
               &e')
             quodlibet.
         -- simpl node in |- *.
@@ -3521,7 +3459,7 @@ Proof.
           leibniz
             (modus aequans
               (Ordered.maximum.specification (++ (height &l)) (height &l)),
-              (disjoin _, (&extensivity (height &l))))
+              (disjoin _, (incrementation_order_extensivity (height &l))))
             in |- *.
           ipso (disjoin (refl _), _).
 Qed.
@@ -3663,24 +3601,6 @@ Lemma left
       \/ ++ (height (Tree.Avl.balance l a r)) = ++ (Nat0.Fast.max h (height r)).
 Proof.
   intros A l a r h mr br rel g.
-  lemma extensivity : forall (n : Nat0.Fast), n < ++ n.
-  {
-    intros n.
-    mutatis mutandis in |- *.
-    ipso (Nat0.incrementation.order.extensivity _).
-  }
-  lemma injectivity : forall (m : Nat0.Fast) (n : Nat0.Fast), ++ m = ++ n -> m = n.
-  {
-    intros m n e.
-    mutatis mutandis in &e |- *.
-    ipso (Nat0.incrementation.injectivity &e).
-  }
-  lemma distinction : forall (m : Nat0.Fast) (n : Nat0.Fast), m < n -> ~ (m = n).
-  {
-    intros m n lt.
-    mutatis mutandis in &lt |- *.
-    ipso (Nat0.order.strict.distinction &lt).
-  }
   simpl Tree.Avl.balance in |- *.
   match (Nat0.Fast.equal_to (height &l) (++ (++ (height &r)))) with | | end |- t1.
   - modus aequans
@@ -3690,54 +3610,54 @@ Proof.
     + match &g with | k | k end.
       * leibniz &k, &q in &e1.
         ex
-          (&distinction _ _
+          (order_strict_distinction _ _
             (Nat0.Fast.order.strict.transitivity
-              (&extensivity _) (&extensivity _))
+              (incrementation_order_extensivity _) (incrementation_order_extensivity _))
             &e1)
           quodlibet.
       * trans (symm &q), (symm &k) |- rx.
         leibniz &rx in &e1.
         ex
-          (&distinction _ _
+          (order_strict_distinction _ _
             (Nat0.Fast.order.strict.transitivity
-              (&extensivity _)
+              (incrementation_order_extensivity _)
               (Nat0.Fast.order.strict.transitivity
-                (&extensivity _) (&extensivity _)))
+                (incrementation_order_extensivity _) (incrementation_order_extensivity _)))
             &e1)
           quodlibet.
     + match &rel' with | q | q end.
       * match &g with | k | k end.
         -- leibniz &k, &q in &e1.
-          let proof e1' := &injectivity _ _ &e1.
-          ex (&distinction _ _ (&extensivity _) &e1') quodlibet.
-        -- let proof xr := &injectivity _ _ (trans &k, &q).
+          let proof e1' := incrementation_injectivity _ _ &e1.
+          ex (order_strict_distinction _ _ (incrementation_order_extensivity _) &e1') quodlibet.
+        -- let proof xr := incrementation_injectivity _ _ (trans &k, &q).
           leibniz &xr in &e1.
           ex
-            (&distinction _ _
+            (order_strict_distinction _ _
               (Nat0.Fast.order.strict.transitivity
-                (&extensivity _) (&extensivity _))
+                (incrementation_order_extensivity _) (incrementation_order_extensivity _))
               &e1)
             quodlibet.
       * match &g with | k | k end.
         -- leibniz &k, &q in &e1.
           ex
-            (&distinction _ _
+            (order_strict_distinction _ _
               (Nat0.Fast.order.strict.transitivity
-                (&extensivity _)
+                (incrementation_order_extensivity _)
                 (Nat0.Fast.order.strict.transitivity
-                  (&extensivity _) (&extensivity _)))
+                  (incrementation_order_extensivity _) (incrementation_order_extensivity _)))
               &e1)
             quodlibet.
         -- leibniz (symm &k) in &q.
           leibniz &q in &e1.
           ex
-            (&distinction _ _
+            (order_strict_distinction _ _
               (Nat0.Fast.order.strict.transitivity
-                (&extensivity _)
+                (incrementation_order_extensivity _)
                 (Nat0.Fast.order.strict.transitivity
-                  (&extensivity _)
+                  (incrementation_order_extensivity _)
                   (Nat0.Fast.order.strict.transitivity
-                    (&extensivity _) (&extensivity _))))
+                    (incrementation_order_extensivity _) (incrementation_order_extensivity _))))
               &e1)
             quodlibet.
   - match (Nat0.Fast.equal_to (height &r) (++ (++ (height &l)))) with | | end |- t2.
@@ -3748,39 +3668,39 @@ Proof.
       * match &g with | k | k end.
         -- leibniz &k, &q in &e2.
           ex
-            (&distinction _ _
+            (order_strict_distinction _ _
               (Nat0.Fast.order.strict.transitivity
-                (&extensivity _) (&extensivity _))
+                (incrementation_order_extensivity _) (incrementation_order_extensivity _))
               &e2)
             quodlibet.
         -- trans (symm &q), (symm &k) |- rx.
           leibniz &rx in &e2.
-          let proof e2' := &injectivity _ _ &e2.
-          ex (&distinction _ _ (&extensivity _) &e2') quodlibet.
+          let proof e2' := incrementation_injectivity _ _ &e2.
+          ex (order_strict_distinction _ _ (incrementation_order_extensivity _) &e2') quodlibet.
       * match &rel' with | q | q end.
         -- match &g with | k | k end.
           ++ leibniz &k, &q in &e2.
               ex
-                (&distinction _ _
+                (order_strict_distinction _ _
                   (Nat0.Fast.order.strict.transitivity
-                    (&extensivity _)
+                    (incrementation_order_extensivity _)
                     (Nat0.Fast.order.strict.transitivity
-                      (&extensivity _) (&extensivity _)))
+                      (incrementation_order_extensivity _) (incrementation_order_extensivity _)))
                   &e2)
                 quodlibet.
-          ++ let proof xr := &injectivity _ _ (trans &k, &q).
+          ++ let proof xr := incrementation_injectivity _ _ (trans &k, &q).
               leibniz &xr in &e2.
               ex
-                (&distinction _ _
+                (order_strict_distinction _ _
                   (Nat0.Fast.order.strict.transitivity
-                    (&extensivity _) (&extensivity _))
+                    (incrementation_order_extensivity _) (incrementation_order_extensivity _))
                   &e2)
                 quodlibet.
         -- match &g with | k | k end.
           ++ leibniz &k, &q in &e2.
-              let proof e2' := &injectivity _ _ &e2.
+              let proof e2' := incrementation_injectivity _ _ &e2.
               ex
-                (&distinction _ _ (&extensivity _) &e2')
+                (order_strict_distinction _ _ (incrementation_order_extensivity _) &e2')
                 quodlibet.
           (* The right subtree is now two above the left: a rotation. *)
           ++ let proof gr := rotation.left.growth &l &a &r &mr &br &e2.
@@ -3789,7 +3709,7 @@ Proof.
               leibniz
                 (modus aequans
                   (Ordered.maximum.specification (++ &h) &h),
-                  (disjoin _, (&extensivity &h)))
+                  (disjoin _, (incrementation_order_extensivity &h)))
                 in |- *.
               leibniz &q in &gr.
               match &gr with | u | u end.
@@ -3808,7 +3728,7 @@ Proof.
           leibniz
             (modus aequans
               (Ordered.maximum.specification (++ (height &l)) (height &l)),
-              (disjoin _, (&extensivity (height &l))))
+              (disjoin _, (incrementation_order_extensivity (height &l))))
             in |- *.
           leibniz (Ordered.maximum.idempotence (++ (height &l))) in |- *.
           ipso (disjoin (refl _), _).
@@ -3816,13 +3736,13 @@ Proof.
         -- match &g with | k | k end.
           ++ leibniz &k in |- *.
               ipso (disjoin (refl _), _).
-          ++ let proof xr := &injectivity _ _ (trans &k, &q).
+          ++ let proof xr := incrementation_injectivity _ _ (trans &k, &q).
               leibniz &xr, &q in |- *.
               leibniz (Ordered.maximum.idempotence (height &r)) in |- *.
               leibniz
                 (modus aequans
                   (Ordered.maximum.specification (++ (height &r)) (height &r)),
-                  (disjoin _, (&extensivity (height &r))))
+                  (disjoin _, (incrementation_order_extensivity (height &r))))
                 in |- *.
               ipso (disjoin _, (refl _)).
         -- match &g with | k | k end.
@@ -3848,24 +3768,6 @@ Lemma right
       \/ ++ (height (Tree.Avl.balance l a r)) = ++ (Nat0.Fast.max (height l) h).
 Proof.
   intros A l a r h ml bl rel g.
-  lemma extensivity : forall (n : Nat0.Fast), n < ++ n.
-  {
-    intros n.
-    mutatis mutandis in |- *.
-    ipso (Nat0.incrementation.order.extensivity _).
-  }
-  lemma injectivity : forall (m : Nat0.Fast) (n : Nat0.Fast), ++ m = ++ n -> m = n.
-  {
-    intros m n e.
-    mutatis mutandis in &e |- *.
-    ipso (Nat0.incrementation.injectivity &e).
-  }
-  lemma distinction : forall (m : Nat0.Fast) (n : Nat0.Fast), m < n -> ~ (m = n).
-  {
-    intros m n lt.
-    mutatis mutandis in &lt |- *.
-    ipso (Nat0.order.strict.distinction &lt).
-  }
   simpl Tree.Avl.balance in |- *.
   match (Nat0.Fast.equal_to (height &l) (++ (++ (height &r)))) with | | end |- t1.
   - modus aequans
@@ -3876,27 +3778,27 @@ Proof.
       * leibniz &k in &e1.
         leibniz <- &q in &e1.
         ex
-          (&distinction _ _
+          (order_strict_distinction _ _
             (Nat0.Fast.order.strict.transitivity
-              (&extensivity _) (&extensivity _))
+              (incrementation_order_extensivity _) (incrementation_order_extensivity _))
             &e1)
           quodlibet.
       * trans &q, (symm &k) |- ly.
         leibniz &ly in &e1.
-        let proof e1' := &injectivity _ _ &e1.
-        ex (&distinction _ _ (&extensivity _) &e1') quodlibet.
+        let proof e1' := incrementation_injectivity _ _ &e1.
+        ex (order_strict_distinction _ _ (incrementation_order_extensivity _) &e1') quodlibet.
     + match &rel' with | q | q end.
       * match &g with | k | k end.
         -- leibniz &k, &q in &e1.
-          let proof e1' := &injectivity _ _ &e1.
-          ex (&distinction _ _ (&extensivity _) &e1') quodlibet.
+          let proof e1' := incrementation_injectivity _ _ &e1.
+          ex (order_strict_distinction _ _ (incrementation_order_extensivity _) &e1') quodlibet.
         (* The left subtree is now two above the right: a rotation. *)
         -- let proof gr := rotation.right.growth &l &a &r &ml &bl &e1.
           leibniz &q in |- *.
           leibniz
             (modus aequans
               (Ordered.maximum.specification (++ &h) &h),
-              (disjoin _, (&extensivity &h)))
+              (disjoin _, (incrementation_order_extensivity &h)))
             in |- *.
           leibniz &q in &gr.
           match &gr with | u | u end.
@@ -3905,19 +3807,19 @@ Proof.
       * match &g with | k | k end.
         -- leibniz &k, &q in &e1.
           ex
-            (&distinction _ _
+            (order_strict_distinction _ _
               (Nat0.Fast.order.strict.transitivity
-                (&extensivity _)
+                (incrementation_order_extensivity _)
                 (Nat0.Fast.order.strict.transitivity
-                  (&extensivity _) (&extensivity _)))
+                  (incrementation_order_extensivity _) (incrementation_order_extensivity _)))
               &e1)
             quodlibet.
-        -- let proof yl := &injectivity _ _ (trans &k, &q).
+        -- let proof yl := incrementation_injectivity _ _ (trans &k, &q).
           leibniz &yl in &e1.
           ex
-            (&distinction _ _
+            (order_strict_distinction _ _
               (Nat0.Fast.order.strict.transitivity
-                (&extensivity _) (&extensivity _))
+                (incrementation_order_extensivity _) (incrementation_order_extensivity _))
               &e1)
             quodlibet.
   - match (Nat0.Fast.equal_to (height &r) (++ (++ (height &l)))) with | | end |- t2.
@@ -3929,30 +3831,30 @@ Proof.
         -- leibniz &k in &e2.
           leibniz <- &q in &e2.
           ex
-            (&distinction _ _
+            (order_strict_distinction _ _
               (Nat0.Fast.order.strict.transitivity
-                (&extensivity _) (&extensivity _))
+                (incrementation_order_extensivity _) (incrementation_order_extensivity _))
               &e2)
             quodlibet.
         -- trans &q, (symm &k) |- ly.
           leibniz &ly in &e2.
           ex
-            (&distinction _ _
+            (order_strict_distinction _ _
               (Nat0.Fast.order.strict.transitivity
-                (&extensivity _)
+                (incrementation_order_extensivity _)
                 (Nat0.Fast.order.strict.transitivity
-                  (&extensivity _) (&extensivity _)))
+                  (incrementation_order_extensivity _) (incrementation_order_extensivity _)))
               &e2)
             quodlibet.
       * match &rel' with | q | q end.
         -- match &g with | k | k end.
           ++ leibniz &k, &q in &e2.
               ex
-                (&distinction _ _
+                (order_strict_distinction _ _
                   (Nat0.Fast.order.strict.transitivity
-                    (&extensivity _)
+                    (incrementation_order_extensivity _)
                     (Nat0.Fast.order.strict.transitivity
-                      (&extensivity _) (&extensivity _)))
+                      (incrementation_order_extensivity _) (incrementation_order_extensivity _)))
                   &e2)
                 quodlibet.
           ++ leibniz (symm &k) in &q.
@@ -3964,16 +3866,16 @@ Proof.
               ex &t1 quodlibet.
         -- match &g with | k | k end.
           ++ leibniz &k, &q in &e2.
-              let proof e2' := &injectivity _ _ &e2.
+              let proof e2' := incrementation_injectivity _ _ &e2.
               ex
-                (&distinction _ _ (&extensivity _) &e2')
+                (order_strict_distinction _ _ (incrementation_order_extensivity _) &e2')
                 quodlibet.
-          ++ let proof yl := &injectivity _ _ (trans &k, &q).
+          ++ let proof yl := incrementation_injectivity _ _ (trans &k, &q).
               leibniz &yl in &e2.
               ex
-                (&distinction _ _
+                (order_strict_distinction _ _
                   (Nat0.Fast.order.strict.transitivity
-                    (&extensivity _) (&extensivity _))
+                    (incrementation_order_extensivity _) (incrementation_order_extensivity _))
                   &e2)
                 quodlibet.
     + simpl node in |- *.
@@ -3988,7 +3890,7 @@ Proof.
           leibniz
             (modus aequans
               (Ordered.maximum.specification (++ (height &r)) (height &r)),
-              (disjoin _, (&extensivity (height &r))))
+              (disjoin _, (incrementation_order_extensivity (height &r))))
             in |- *.
           leibniz (Ordered.maximum.idempotence (++ (height &r))) in |- *.
           ipso (disjoin (refl _), _).
@@ -4006,7 +3908,7 @@ Proof.
         -- match &g with | k | k end.
           ++ leibniz &k in |- *.
               ipso (disjoin (refl _), _).
-          ++ let proof yl := &injectivity _ _ (trans &k, &q).
+          ++ let proof yl := incrementation_injectivity _ _ (trans &k, &q).
               leibniz &yl in |- *.
               leibniz &q in |- *.
               leibniz (Ordered.maximum.idempotence (height &l)) in |- *.
@@ -4014,7 +3916,7 @@ Proof.
               leibniz
                 (modus aequans
                   (Ordered.maximum.specification (++ (height &l)) (height &l)),
-                  (disjoin _, (&extensivity (height &l))))
+                  (disjoin _, (incrementation_order_extensivity (height &l))))
                 in |- *.
               ipso (disjoin _, (refl _)).
 Qed.
@@ -4255,24 +4157,6 @@ Lemma invariance
         /\ (height (insert compare a t) = height t \/ height (insert compare a t) = ++ (height t)).
 Proof.
   intros A compare a t.
-  lemma extensivity : forall (n : Nat0.Fast), n < ++ n.
-  {
-    intros n.
-    mutatis mutandis in |- *.
-    ipso (Nat0.incrementation.order.extensivity _).
-  }
-  lemma injectivity : forall (m : Nat0.Fast) (n : Nat0.Fast), ++ m = ++ n -> m = n.
-  {
-    intros m n e.
-    mutatis mutandis in &e |- *.
-    ipso (Nat0.incrementation.injectivity &e).
-  }
-  lemma distinction : forall (m : Nat0.Fast) (n : Nat0.Fast), m < n -> ~ (m = n).
-  {
-    intros m n lt.
-    mutatis mutandis in &lt |- *.
-    ipso (Nat0.order.strict.distinction &lt).
-  }
   match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per Tree.Avl.induction.
   - intros m bt.
     simpl in |- *.
@@ -4330,49 +4214,49 @@ Proof.
           ++ match &g with | k | k end.
               ** leibniz &k, &q in &e1.
                 ex
-                  (&distinction _ _
+                  (order_strict_distinction _ _
                     (Nat0.Fast.order.strict.transitivity
-                      (&extensivity _) (&extensivity _))
+                      (incrementation_order_extensivity _) (incrementation_order_extensivity _))
                     &e1)
                   quodlibet.
               ** leibniz &k in &e1.
-                let proof e1' := &injectivity _ _ &e1.
+                let proof e1' := incrementation_injectivity _ _ &e1.
                 leibniz &q in &e1'.
-                ex (&distinction _ _ (&extensivity _) &e1')
+                ex (order_strict_distinction _ _ (incrementation_order_extensivity _) &e1')
                   quodlibet.
           ++ match &rel' with | q | q end.
               ** match &g with | k | k end.
                 --- leibniz &k, &q in &e1.
-                    let proof e1' := &injectivity _ _ &e1.
-                    ex (&distinction _ _ (&extensivity _) &e1')
+                    let proof e1' := incrementation_injectivity _ _ &e1.
+                    ex (order_strict_distinction _ _ (incrementation_order_extensivity _) &e1')
                       quodlibet.
                 --- leibniz &q in |- *.
                     leibniz
                       (modus aequans
                         (Ordered.maximum.specification (++ (height &r)) (height &r)),
-                        (disjoin _, (&extensivity (height &r))))
+                        (disjoin _, (incrementation_order_extensivity (height &r))))
                       in |- *.
                     leibniz <- &e1 in |- *.
                     ipso (rotation.right.growth (insert &compare &a &l) &b &r &ml' &bl' &e1).
               ** match &g with | k | k end.
                 --- leibniz &k, &q in &e1.
                     ex
-                      (&distinction _ _
+                      (order_strict_distinction _ _
                         (Nat0.Fast.order.strict.transitivity
-                          (&extensivity _)
+                          (incrementation_order_extensivity _)
                           (Nat0.Fast.order.strict.transitivity
-                            (&extensivity _)
-                            (&extensivity _)))
+                            (incrementation_order_extensivity _)
+                            (incrementation_order_extensivity _)))
                         &e1)
                       quodlibet.
                 --- leibniz &k in &e1.
-                    let proof e1' := &injectivity _ _ &e1.
+                    let proof e1' := incrementation_injectivity _ _ &e1.
                     leibniz &q in &e1'.
                     ex
-                      (&distinction _ _
+                      (order_strict_distinction _ _
                         (Nat0.Fast.order.strict.transitivity
-                          (&extensivity _)
-                          (&extensivity _))
+                          (incrementation_order_extensivity _)
+                          (incrementation_order_extensivity _))
                         &e1')
                       quodlibet.
         -- match (Nat0.Fast.equal_to (height &r) (++ (++ (height (insert &compare &a &l))))) with | | end |- t2.
@@ -4385,32 +4269,32 @@ Proof.
               ** match &g with | k | k end.
                 --- leibniz &k, &q in &e2.
                     ex
-                      (&distinction _ _
+                      (order_strict_distinction _ _
                         (Nat0.Fast.order.strict.transitivity
-                          (&extensivity _)
-                          (&extensivity _))
+                          (incrementation_order_extensivity _)
+                          (incrementation_order_extensivity _))
                         &e2)
                       quodlibet.
                 --- leibniz &k, &q in &e2.
                     ex
-                      (&distinction _ _
+                      (order_strict_distinction _ _
                         (Nat0.Fast.order.strict.transitivity
-                          (&extensivity _)
+                          (incrementation_order_extensivity _)
                           (Nat0.Fast.order.strict.transitivity
-                            (&extensivity _)
-                            (&extensivity _)))
+                            (incrementation_order_extensivity _)
+                            (incrementation_order_extensivity _)))
                         &e2)
                       quodlibet.
               ** match &rel' with | q | q end.
                 --- match &g with | k | k end.
                     +++ leibniz &k, &q in &e2.
                         ex
-                          (&distinction _ _
+                          (order_strict_distinction _ _
                             (Nat0.Fast.order.strict.transitivity
-                              (&extensivity _)
+                              (incrementation_order_extensivity _)
                               (Nat0.Fast.order.strict.transitivity
-                                (&extensivity _)
-                                (&extensivity _)))
+                                (incrementation_order_extensivity _)
+                                (incrementation_order_extensivity _)))
                             &e2)
                           quodlibet.
                     +++ leibniz &q in &k.
@@ -4423,18 +4307,18 @@ Proof.
                         ex &t1 quodlibet.
                 --- match &g with | k | k end.
                     +++ leibniz &k, &q in &e2.
-                        let proof e2' := &injectivity _ _ &e2.
+                        let proof e2' := incrementation_injectivity _ _ &e2.
                         ex
-                          (&distinction _ _
-                            (&extensivity _) &e2')
+                          (order_strict_distinction _ _
+                            (incrementation_order_extensivity _) &e2')
                           quodlibet.
                     +++ leibniz &k, &q in &e2.
-                        let proof e2' := &injectivity _ _ &e2.
+                        let proof e2' := incrementation_injectivity _ _ &e2.
                         ex
-                          (&distinction _ _
+                          (order_strict_distinction _ _
                             (Nat0.Fast.order.strict.transitivity
-                              (&extensivity _)
-                              (&extensivity _))
+                              (incrementation_order_extensivity _)
+                              (incrementation_order_extensivity _))
                             &e2')
                           quodlibet.
           ++ simpl node in |- *.
@@ -4448,7 +4332,7 @@ Proof.
                     leibniz
                       (modus aequans
                         (Ordered.maximum.specification (++ (height &r)) (height &r)),
-                        (disjoin _, (&extensivity (height &r))))
+                        (disjoin _, (incrementation_order_extensivity (height &r))))
                       in |- *.
                     leibniz (Ordered.maximum.idempotence (height &r)) in |- *.
                     ipso (disjoin _, (refl _)).
@@ -4476,7 +4360,7 @@ Proof.
                         leibniz
                           (modus aequans
                             (Ordered.maximum.specification (++ (height &l)) (height &l)),
-                            (disjoin _, (&extensivity (height &l))))
+                            (disjoin _, (incrementation_order_extensivity (height &l))))
                           in |- *.
                         ipso (disjoin (refl _), _).
     (* [a] is [b], already in the tree: nothing changes. *)
@@ -4524,58 +4408,58 @@ Proof.
               ** leibniz &k in &e1.
                 leibniz <- &q in &e1.
                 ex
-                  (&distinction _ _
+                  (order_strict_distinction _ _
                     (Nat0.Fast.order.strict.transitivity
-                      (&extensivity _) (&extensivity _))
+                      (incrementation_order_extensivity _) (incrementation_order_extensivity _))
                     &e1)
                   quodlibet.
               ** leibniz &k in &e1.
                 leibniz <- &q in &e1.
                 ex
-                  (&distinction _ _
+                  (order_strict_distinction _ _
                     (Nat0.Fast.order.strict.transitivity
-                      (&extensivity _)
+                      (incrementation_order_extensivity _)
                       (Nat0.Fast.order.strict.transitivity
-                        (&extensivity _)
-                        (&extensivity _)))
+                        (incrementation_order_extensivity _)
+                        (incrementation_order_extensivity _)))
                     &e1)
                   quodlibet.
           ++ match &rel' with | q | q end.
               ** match &g with | k | k end.
                 --- leibniz &k, &q in &e1.
-                    let proof e1' := &injectivity _ _ &e1.
-                    ex (&distinction _ _ (&extensivity _) &e1')
+                    let proof e1' := incrementation_injectivity _ _ &e1.
+                    ex (order_strict_distinction _ _ (incrementation_order_extensivity _) &e1')
                       quodlibet.
                 --- leibniz &k, &q in &e1.
-                    let proof e1' := &injectivity _ _ &e1.
+                    let proof e1' := incrementation_injectivity _ _ &e1.
                     ex
-                      (&distinction _ _
+                      (order_strict_distinction _ _
                         (Nat0.Fast.order.strict.transitivity
-                          (&extensivity _)
-                          (&extensivity _))
+                          (incrementation_order_extensivity _)
+                          (incrementation_order_extensivity _))
                         &e1')
                       quodlibet.
               ** match &g with | k | k end.
                 --- leibniz &k, &q in &e1.
                     ex
-                      (&distinction _ _
+                      (order_strict_distinction _ _
                         (Nat0.Fast.order.strict.transitivity
-                          (&extensivity _)
+                          (incrementation_order_extensivity _)
                           (Nat0.Fast.order.strict.transitivity
-                            (&extensivity _)
-                            (&extensivity _)))
+                            (incrementation_order_extensivity _)
+                            (incrementation_order_extensivity _)))
                         &e1)
                       quodlibet.
                 --- leibniz &k, &q in &e1.
                     ex
-                      (&distinction _ _
+                      (order_strict_distinction _ _
                         (Nat0.Fast.order.strict.transitivity
-                          (&extensivity _)
+                          (incrementation_order_extensivity _)
                           (Nat0.Fast.order.strict.transitivity
-                            (&extensivity _)
+                            (incrementation_order_extensivity _)
                             (Nat0.Fast.order.strict.transitivity
-                              (&extensivity _)
-                              (&extensivity _))))
+                              (incrementation_order_extensivity _)
+                              (incrementation_order_extensivity _))))
                         &e1)
                       quodlibet.
         -- match (Nat0.Fast.equal_to (height (insert &compare &a &r)) (++ (++ (height &l)))) with | | end |- t2.
@@ -4589,47 +4473,47 @@ Proof.
                 --- leibniz &k in &e2.
                     leibniz <- &q in &e2.
                     ex
-                      (&distinction _ _
+                      (order_strict_distinction _ _
                         (Nat0.Fast.order.strict.transitivity
-                          (&extensivity _)
-                          (&extensivity _))
+                          (incrementation_order_extensivity _)
+                          (incrementation_order_extensivity _))
                         &e2)
                       quodlibet.
                 --- leibniz &k in &e2.
-                    let proof e2' := &injectivity _ _ &e2.
+                    let proof e2' := incrementation_injectivity _ _ &e2.
                     leibniz <- &q in &e2'.
-                    ex (&distinction _ _ (&extensivity _) &e2')
+                    ex (order_strict_distinction _ _ (incrementation_order_extensivity _) &e2')
                       quodlibet.
               ** match &rel' with | q | q end.
                 --- match &g with | k | k end.
                     +++ leibniz &k in &e2.
                         leibniz &q in &e2.
                         ex
-                          (&distinction _ _
+                          (order_strict_distinction _ _
                             (Nat0.Fast.order.strict.transitivity
-                              (&extensivity _)
+                              (incrementation_order_extensivity _)
                               (Nat0.Fast.order.strict.transitivity
-                                (&extensivity _)
-                                (&extensivity _)))
+                                (incrementation_order_extensivity _)
+                                (incrementation_order_extensivity _)))
                             &e2)
                           quodlibet.
                     +++ leibniz &k in &e2.
-                        let proof e2' := &injectivity _ _ &e2.
+                        let proof e2' := incrementation_injectivity _ _ &e2.
                         leibniz &q in &e2'.
                         ex
-                          (&distinction _ _
+                          (order_strict_distinction _ _
                             (Nat0.Fast.order.strict.transitivity
-                              (&extensivity _)
-                              (&extensivity _))
+                              (incrementation_order_extensivity _)
+                              (incrementation_order_extensivity _))
                             &e2')
                           quodlibet.
                 --- match &g with | k | k end.
                     +++ leibniz &k in &e2.
                         leibniz &q in &e2.
-                        let proof e2' := &injectivity _ _ &e2.
+                        let proof e2' := incrementation_injectivity _ _ &e2.
                         ex
-                          (&distinction _ _
-                            (&extensivity _) &e2')
+                          (order_strict_distinction _ _
+                            (incrementation_order_extensivity _) &e2')
                           quodlibet.
                     +++ leibniz &q in |- *.
                         leibniz
@@ -4638,7 +4522,7 @@ Proof.
                         leibniz
                           (modus aequans
                             (Ordered.maximum.specification (++ (height &l)) (height &l)),
-                            (disjoin _, (&extensivity (height &l))))
+                            (disjoin _, (incrementation_order_extensivity (height &l))))
                           in |- *.
                         leibniz <- &e2 in |- *.
                         ipso (rotation.left.growth &l &b (insert &compare &a &r) &mr' &br' &e2).
@@ -4656,7 +4540,7 @@ Proof.
                     leibniz
                       (modus aequans
                         (Ordered.maximum.specification (++ (height &r)) (height &r)),
-                        (disjoin _, (&extensivity (height &r))))
+                        (disjoin _, (incrementation_order_extensivity (height &r))))
                       in |- *.
                     leibniz (Ordered.maximum.idempotence (height &r)) in |- *.
                     ipso (disjoin _, (refl _)).
@@ -4670,7 +4554,7 @@ Proof.
                         leibniz
                           (modus aequans
                             (Ordered.maximum.specification (++ (height &r)) (height &r)),
-                            (disjoin _, (&extensivity (height &r))))
+                            (disjoin _, (incrementation_order_extensivity (height &r))))
                           in |- *.
                         ipso (disjoin (refl _), _).
                 --- match &g with | k | k end.
@@ -5048,12 +4932,6 @@ Lemma invariance
       Balanced rest /\ (height rest = height t \/ ++ (height rest) = height t).
 Proof.
   intros A t.
-  lemma injectivity : forall (m : Nat0.Fast) (n : Nat0.Fast), ++ m = ++ n -> m = n.
-  {
-    intros m n e.
-    mutatis mutandis in &e |- *.
-    ipso (Nat0.incrementation.injectivity &e).
-  }
   match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
   - intros m rest mt bt e.
     ex &e quodlibet.
@@ -5101,7 +4979,7 @@ Proof.
         - match &rel' with | q | q end.
           + match &g with | k | k end.
             * ipso (disjoin _, (disjoin (trans &k, &q), _)).
-            * ipso (disjoin (&injectivity _ _ (trans &k, &q)), _).
+            * ipso (disjoin (incrementation_injectivity _ _ (trans &k, &q)), _).
           + match &g with | k | k end.
             * leibniz <- &k in &q.
               ipso (disjoin _, (disjoin _, (disjoin &q, _))).
@@ -5323,12 +5201,6 @@ Theorem balance
       Balanced (join l r).
 Proof.
   intros A l r ml mr bl br rel.
-  lemma injectivity : forall (m : Nat0.Fast) (n : Nat0.Fast), ++ m = ++ n -> m = n.
-  {
-    intros m n e.
-    mutatis mutandis in &e |- *.
-    ipso (Nat0.incrementation.injectivity &e).
-  }
   simpl join in |- *.
   match (pop.minimum &r) with | None | Some p end |- found.
   - ipso &bl.
@@ -5355,7 +5227,7 @@ Proof.
             ipso (disjoin _, (disjoin _, (disjoin _, (disjoin &q, _)))).
         + match &g with | k | k end.
           * ipso (disjoin _, (disjoin _, (disjoin (trans &k, &q), _))).
-          * ipso (disjoin (symm (&injectivity _ _ (trans &k, &q))), _).
+          * ipso (disjoin (symm (incrementation_injectivity _ _ (trans &k, &q))), _).
     }
     ipso (balancing.balance &l &m &r' &ml &mr' &bl &br' &near).
 Qed.
@@ -5655,12 +5527,6 @@ Lemma invariance
         /\ (height (remove compare a t) = height t \/ ++ (height (remove compare a t)) = height t).
 Proof.
   intros A compare a t.
-  lemma injectivity : forall (m : Nat0.Fast) (n : Nat0.Fast), ++ m = ++ n -> m = n.
-  {
-    intros m n e.
-    mutatis mutandis in &e |- *.
-    ipso (Nat0.incrementation.injectivity &e).
-  }
   match &t with | Leaf | Node (l by IHl) c (r by IHr) h end per Tree.Avl.induction.
   - intros mt bt.
     ipso (conjoin I, (disjoin (refl _), _)).
@@ -5692,7 +5558,7 @@ Proof.
         - match &rel' with | q | q end.
           + match &g with | k' | k' end.
             * ipso (disjoin _, (disjoin (trans &k', &q), _)).
-            * ipso (disjoin (&injectivity _ _ (trans &k', &q)), _).
+            * ipso (disjoin (incrementation_injectivity _ _ (trans &k', &q)), _).
           + match &g with | k' | k' end.
             * leibniz <- &k' in &q.
               ipso (disjoin _, (disjoin _, (disjoin &q, _))).
@@ -5744,7 +5610,7 @@ Proof.
               ipso (disjoin _, (disjoin _, (disjoin _, (disjoin &q, _)))).
           + match &g with | k' | k' end.
             * ipso (disjoin _, (disjoin _, (disjoin (trans &k', &q), _))).
-            * ipso (disjoin (symm (&injectivity _ _ (trans &k', &q))), _).
+            * ipso (disjoin (symm (incrementation_injectivity _ _ (trans &k', &q))), _).
       }
       divide et impera.
       * ipso (balancing.balance &l &c (remove &compare &a &r) &ml &mr' &bl &br' &near).
@@ -6422,6 +6288,16 @@ Qed.
 
 End membership. (* Tree.Heap.membership *)
 
+(* A law of [Nat0] stated for [Nat0.Fast], which the proofs below share. *)
+(* Tree.Heap.addition_left_commutativity *)
+Local Lemma addition_left_commutativity
+  : forall (x : Nat0.Fast) (y : Nat0.Fast) (z : Nat0.Fast), x + (y + z) = y + (x + z).
+Proof.
+  intros x y z.
+  mutatis mutandis in |- *.
+  ipso (Nat0.addition.left.commutativity _ _ _).
+Qed.
+
 Module construction. (* Tree.Heap.construction *)
 
 (* Tree.Heap.construction.quantification *)
@@ -6448,12 +6324,6 @@ Theorem counting
         + (List.count p (a :: []) + List.count p (convert.into.list r)).
 Proof.
   intros A p l a r.
-  lemma swap : forall (x : Nat0.Fast) (y : Nat0.Fast) (z : Nat0.Fast), x + (y + z) = y + (x + z).
-  {
-    intros x y z.
-    mutatis mutandis in |- *.
-    ipso (Nat0.addition.left.commutativity _ _ _).
-  }
   simpl node in |- *.
   match (Nat0.Fast.compare (rank &l) (rank &r)) with | | | end;
     try? ipso (conversion.counting &p &l &a &r (++ rank &r)).
@@ -6463,7 +6333,7 @@ Proof.
       (List.count &p (&a :: [])) (List.count &p (convert.into.list &l)))
     in |- *.
   leibniz
-    (&swap
+    (addition_left_commutativity
       (List.count &p (convert.into.list &r))
       (List.count &p (convert.into.list &l))
       (List.count &p (&a :: [])))
@@ -6847,21 +6717,14 @@ Proof.
           in |- *.
         leibniz &IH2 in |- *.
         leibniz (Heap.conversion.counting &p &l2 &a2 &r2 &k2) in |- *.
-        lemma swap
-          : forall (x : Nat0.Fast) (y : Nat0.Fast) (z : Nat0.Fast), x + (y + z) = y + (x + z).
-        {
-          intros x y z.
-          mutatis mutandis in |- *.
-          ipso (Nat0.addition.left.commutativity _ _ _).
-        }
         leibniz
-          (&swap
+          (addition_left_commutativity
             (List.count &p (&a2 :: []))
             (List.count &p (convert.into.list (Node &l1 &a1 &r1 &k1)))
             (List.count &p (convert.into.list &r2)))
           in |- *.
         leibniz
-          (&swap
+          (addition_left_commutativity
             (List.count &p (convert.into.list &l2))
             (List.count &p (convert.into.list (Node &l1 &a1 &r1 &k1)))
             (List.count &p (&a2 :: []) + List.count &p (convert.into.list &r2)))
@@ -7009,15 +6872,8 @@ Proof.
         &p (&b :: []) (convert.into.list (merge &le &l &r)))
       in |- *.
     leibniz (merging.counting &le &p &l &r) in |- *.
-    lemma swap
-      : forall (x : Nat0.Fast) (y : Nat0.Fast) (z : Nat0.Fast), x + (y + z) = y + (x + z).
-    {
-      intros x y z.
-      mutatis mutandis in |- *.
-      ipso (Nat0.addition.left.commutativity _ _ _).
-    }
     leibniz
-      (&swap
+      (addition_left_commutativity
         (List.count &p (convert.into.list &l))
         (List.count &p (&b :: []))
         (List.count &p (convert.into.list &r)))
