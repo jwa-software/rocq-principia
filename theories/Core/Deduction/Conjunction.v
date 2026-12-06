@@ -51,16 +51,12 @@ Proof.
     match ab with | a b end.
     divide et impera.
     + ipso a.
-    + divide et impera.
-      * ipso b.
-      * ipso c.
+    + divide et impera; ut supra.
   - intro h.
     match h  with | a bc end.
     match bc with | b c end.
     divide et impera.
-    + divide et impera.
-      * ipso a.
-      * ipso b.
+    + divide et impera; ut supra.
     + ipso c.
 Qed.
 
@@ -94,9 +90,7 @@ Proof.
   intros A B C.
   divide et impera.
   - intro f.
-    divide et impera; intro a; match (f a) with | b c end.
-    + ipso b.
-    + ipso c.
+    divide et impera; intro a; match (f a) with | b c end; ut supra.
   - intro h.
     match h with | ab ac end.
     intro a.

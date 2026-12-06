@@ -586,7 +586,7 @@ Theorem universality
 Proof.
   intros A c lt C k m n h1 h2.
   simpl min in |- *.
-  match (c m n) with | | | end; try ipso h1, ipso h2.
+  match (c m n) with | | | end; ut supra.
 Qed.
 
 (* Ordered.minimum.commutativity *)
@@ -748,7 +748,7 @@ Theorem universality
 Proof.
   intros A c lt C k m n h1 h2.
   simpl max in |- *.
-  match (c m n) with | | | end; try ipso h2, ipso h1.
+  match (c m n) with | | | end; ut supra.
 Qed.
 
 Module left. (* Ordered.maximum.left *)

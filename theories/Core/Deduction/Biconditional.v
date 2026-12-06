@@ -35,9 +35,7 @@ Proof.
   intros P Q.
   intro h.
   match h with | pq qp end.
-  divide et impera.
-  - ipso qp.
-  - ipso pq.
+  divide et impera; ut supra.
 Qed.
 
 (* Biconditional.transitivity *)
