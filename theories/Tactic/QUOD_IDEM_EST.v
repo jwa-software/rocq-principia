@@ -8,8 +8,8 @@ From Ltac2 Require Array Constr Control Int Message Std Unification.
 
 (* quod idem est    closes a goal <a> = <b> whose two sides are the same
  *
- * Latin for "which is the same thing". The two sides are the same when
- * they compute to one term, a definition standing for what it is defined
+ * Latin for "which is the same thing". The two sides are the same when they
+ * compute to the same term, a definition standing for what it is defined
  * as: Rocq compares them as it compares the type of a proof with the goal,
  * so no step that computes is written before. A goal that is a definition
  * of an equation is read as that equation. Sides that stay different are

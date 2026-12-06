@@ -43,13 +43,14 @@ Each tactic has a page. A page shows the state before and after the tactic as Ro
 | [`mv`, `rm`](tactics/mv-rm.md) | Rename an item of the context. Remove items of the context. |
 | [`let`, `let proof`](tactics/let.md) | Name a term. Name a proof. |
 | [`lemma`](tactics/lemma.md) | State a fact in the middle of a proof, and prove it in a block. |
+| [`exue`](tactics/exue.md) | Take the outermost constructor off an equation: from `C a = C b`, add `a = b`. |
 
 **The goal**
 
 | Tactic | What it does |
 |:---|:---|
 | [`ipso`](tactics/ipso.md) | Close the goal with a proof of it. |
-| [`quod idem est`](tactics/quod-idem-est.md) | Close a goal `a = b` when `a` and `b` compute to one term. |
+| [`quod idem est`](tactics/quod-idem-est.md) | Close a goal `a = b` when `a` and `b` compute to the same term. |
 | [`ex ... quodlibet`](tactics/ex-falso-quodlibet.md) | Close any goal with a proof of something impossible. |
 | [`try`](tactics/try.md) | Close the goal with the first tactic of a list that closes it. |
 | [`match`](tactics/match.md) | Split a proof into cases, one for each constructor. With `per`, an induction. |
@@ -88,6 +89,7 @@ Each tactic has a page. A page shows the state before and after the tactic as Ro
 | `left`, `right` | The terms [`disjoin a, _` and `disjoin _, b`](tactics/join.md) |
 | `exists w` | [`exists &w`](tactics/exists.md) |
 | `contradiction h`, `discriminate h` | [`ex &h quodlibet`](tactics/ex-falso-quodlibet.md) |
+| `injection h as k` | [<code>exue &amp;h &#124;- k</code>](tactics/exue.md), one constructor at a line |
 | <code>destruct h as [a &#124; b] eqn:e</code> | [<code>match &amp;h with &#124; a &#124; b end &#124;- e</code>](tactics/match.md) |
 | <code>induction n as [&#124; n' IH] using Nat.induction</code> | [<code>match &amp;n with &#124; One &#124; Successor (n' by IH) end per Nat.induction</code>](tactics/match.md) |
 | <code>rewrite e in h &#124;- *</code> | [<code>leibniz &amp;e in &amp;h &#124;- *</code>](tactics/leibniz.md) |
@@ -200,7 +202,7 @@ The page of [`try`](tactics/try.md) shows the twelve goals, the same proof witho
 ## Principles
 
 1. **The closing tactics compute; a step that changes a statement is written.**
-   - `quod idem est` closes `a = b` when the two sides compute to one term.
+   - `quod idem est` closes `a = b` when the two sides compute to the same term.
    - `ex &h quodlibet` computes the statement of `h`, then needs the empty type or a clash of constructors.
    - `ipso &h` closes the goal when the statement of `h` computes to it.
    - `leibniz` takes an equation given whole, never a law left to be instantiated.
