@@ -1692,6 +1692,147 @@ Proof.
   quod idem est.
 Qed.
 
+Module splitting. (* Byte.conversion.nat0.fast.splitting *)
+
+Module inversion. (* Byte.conversion.nat0.fast.splitting.inversion *)
+
+(* Byte.conversion.nat0.fast.splitting.inversion.appending *)
+Theorem appending
+  : forall (n : Nat0.Fast) (x : Byte), split.nat0.fast (append.nat0.fast n x) = (x, n)%prod.
+Proof.
+  intros n x.
+  match &x with | x7 x6 x5 x4 x3 x2 x1 x0 end.
+  match &n with | | p end;
+    match &x7 with | | end; match &x6 with | | end; match &x5 with | | end;
+    match &x4 with | | end; match &x3 with | | end; match &x2 with | | end;
+    match &x1 with | | end; match &x0 with | | end; quod idem est.
+Qed.
+
+End inversion. (* Byte.conversion.nat0.fast.splitting.inversion *)
+
+End splitting. (* Byte.conversion.nat0.fast.splitting *)
+
+(* A bit written after a number doubles the number and adds the bit; [10] is
+ * two in binary digits.
+ *)
+(* Byte.conversion.nat0.fast.bit_appending *)
+Local Lemma bit_appending
+  : forall (b : Bit) (n : Nat0.Fast),
+      Nat0.Fast.append.bit (Bit.convert.into.bool b) n
+      = (10 * n + Bit.convert.into.nat0.fast b)%nat0_fast.
+Proof.
+  intros b n.
+  match &b with | | end; match &n with | | p end; quod idem est.
+Qed.
+
+Module boundedness. (* Byte.conversion.nat0.fast.boundedness *)
+
+(* Byte.conversion.nat0.fast.boundedness.propagation *)
+Theorem propagation
+  : forall (m : Nat0.Fast) (k : Nat0.Fast) (x : Byte),
+      (m < k -> append.nat0.fast m x < k * modulus)%nat0_fast.
+Proof.
+  intros m k x h.
+  lemma step
+    : forall (g : Nat0.Fast) (n : Nat0.Fast) (b : Bit),
+        (g < n -> Nat0.Fast.append.bit (Bit.convert.into.bool b) g < 10 * n)%nat0_fast.
+  {
+    intros g n b e.
+    leibniz (bit_appending &b &g) in |- *.
+    ipso (Bit.conversion.binary.boundedness.propagation &g &n &b &e).
+  }
+  lemma shape
+    : (&k * modulus = 10 * (10 * (10 * (10 * (10 * (10 * (10 * (10 * &k))))))))%nat0_fast.
+  {
+    leibniz (Nat0.Fast.multiplication.commutativity &k (Nat0.Fast.Positive modulus)) in |- *.
+    match &k with | | q end; quod idem est.
+  }
+  leibniz &shape in |- *.
+  match &x with | x7 x6 x5 x4 x3 x2 x1 x0 end.
+  ipso
+    (&step _ _ &x0 (&step _ _ &x1 (&step _ _ &x2 (&step _ _ &x3
+      (&step _ _ &x4 (&step _ _ &x5 (&step _ _ &x6 (&step _ _ &x7 &h)))))))).
+Qed.
+
+End boundedness. (* Byte.conversion.nat0.fast.boundedness *)
+
+(* A number [c * p + t] with a byte appended is [c * (p * 256)] plus [t] with
+ * that byte appended.
+ *)
+(* Byte.conversion.nat0.fast.appending_decomposition *)
+Local Lemma appending_decomposition
+  : forall (v : Nat0.Fast) (c : Nat0.Fast) (p : Nat0.Fast) (t : Nat0.Fast) (x : Byte),
+      v = (c * p + t)%nat0_fast ->
+      append.nat0.fast v x = (c * (p * modulus) + append.nat0.fast t x)%nat0_fast.
+Proof.
+  intros v c p t x e.
+  match
+    (Nat0.Fast.multiplication.distributivity.over.addition
+      (Nat0.Fast.Positive modulus) (&c * &p)%nat0_fast &t)
+    with | _ spread end.
+  leibniz
+    &e,
+    (appending (&c * &p + &t)%nat0_fast &x),
+    (appending &t &x),
+    &spread,
+    (Nat0.Fast.multiplication.associativity &c &p (Nat0.Fast.Positive modulus)),
+    (Nat0.Fast.addition.associativity
+      (&c * (&p * modulus))%nat0_fast (&t * modulus)%nat0_fast (convert.into.nat0.fast &x))
+    in |- *.
+  quod idem est.
+Qed.
+
+Module reduction. (* Byte.conversion.nat0.fast.reduction *)
+
+(* Byte.conversion.nat0.fast.reduction.propagation *)
+Theorem propagation
+  : forall (n : Nat0.Fast) (k : Nat.Fast),
+      (append.nat0.fast ((pi_2 (split.nat0.fast n))%prod %. k) (pi_1 (split.nat0.fast n))%prod
+        = n %. (k * modulus)%nat_fast)%nat0_fast.
+Proof.
+  intros n k.
+  lemma core
+    : forall (r : Nat0.Fast) (x : Byte),
+        (append.nat0.fast (r %. &k) x
+          = append.nat0.fast r x %. (&k * modulus)%nat_fast)%nat0_fast.
+  {
+    intros r x.
+    lemma decomposed : &r = ((&r /. &k) * Nat0.Fast.Positive &k + (&r %. &k))%nat0_fast.
+    {
+      mutatis mutandis in |- *.
+      ipso (Nat0.division.dividend.reconstruction _ _).
+    }
+    let proof spread :=
+      appending_decomposition
+        &r (&r /. &k)%nat0_fast (Nat0.Fast.Positive &k) (&r %. &k)%nat0_fast &x &decomposed.
+    lemma remainder : (&r %. &k < Nat0.Fast.Positive &k)%nat0_fast.
+    {
+      mutatis mutandis in |- *.
+      ipso (Nat0.division.remainder.boundedness _ _).
+    }
+    lemma witness
+      : ((&r /. &k) * Nat0.Fast.Positive (&k * modulus)%nat_fast
+          + append.nat0.fast (&r %. &k) &x = append.nat0.fast &r &x
+        /\ append.nat0.fast (&r %. &k) &x
+            < Nat0.Fast.Positive (&k * modulus)%nat_fast)%nat0_fast.
+    {
+      divide et impera.
+      - ipso &spread.
+      - ipso (boundedness.propagation _ _ &x &remainder).
+    }
+    match &witness with | sum below end.
+    mutatis mutandis in &sum, &below.
+    match (Nat0.division.uniqueness _ _ _ _ (conjoin &sum, &below)) with | _ rest end.
+    mutatis mutandis in |- *.
+    ipso &rest.
+  }
+  let proof facto := &core (pi_2 (split.nat0.fast &n))%prod (pi_1 (split.nat0.fast &n))%prod.
+  leibniz (split_recomposition &n) in &facto.
+  ipso &facto.
+Qed.
+
+End reduction. (* Byte.conversion.nat0.fast.reduction *)
+
 End fast. (* Byte.conversion.nat0.fast *)
 
 End nat0. (* Byte.conversion.nat0 *)
