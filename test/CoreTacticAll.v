@@ -2589,6 +2589,16 @@ Proof.
     ipso &n.
 Qed.
 
+Example core_tactic_all_delivers_per_reflexionem_refusing_a_law_whose_class_has_no_instance
+  : forall (A : Type) (a : A),
+      ((a :: [])%list contains_member a)%container -> ((a :: [])%list contains_member a)%container.
+Proof.
+  intros A a h.
+  Fail per reflexionem.
+  Fail per reflexionem List.membership.reflection.
+  ipso &h.
+Qed.
+
 Example core_tactic_all_delivers_per_reflexionem_with_a_law
   : Nat0.Prime 7%n0.
 Proof.
@@ -2666,24 +2676,23 @@ Proof.
   per reflexionem.
 Qed.
 
-Example core_tactic_all_delivers_per_reflexionem_a_second_law_of_evenness
-  : forall (n : Nat0), Nat0.test.even n = true <-> Nat0.Even n.
+Example core_tactic_all_delivers_per_reflexionem_by_a_law_that_takes_an_instance
+  : Tree.Avl.Ordered Nat0.LessThan (Tree.Avl.insert Nat0.compare 2%n0 Tree.Avl.Leaf).
 Proof.
-  ipso Nat0.parity.even.reflection.
+  per reflexionem.
 Qed.
 
-Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () =>
-    constr:(@core_tactic_all_delivers_per_reflexionem_a_second_law_of_evenness) :: known ().
+Example core_tactic_all_delivers_per_reflexionem_on_an_equation
+  : Comparison.Less = Comparison.Less /\ ~ (Comparison.Less = Comparison.Equal).
+Proof.
+  divide et impera; per reflexionem.
+Qed.
 
 Example core_tactic_all_delivers_per_reflexionem_refusing_a_goal_with_two_registered_laws
-  : Nat0.Even 90%n0 /\ ~ Nat0.Even 91%n0.
+  : (1%n0 :: [])%list = (1%n0 :: [])%list.
 Proof.
-  divide et impera.
-  - Fail per reflexionem.
-    per reflexionem Nat0.parity.even.reflection.
-  - Fail per reflexionem.
-    per reflexionem Nat0.parity.even.reflection.
+  Fail per reflexionem.
+  per reflexionem List.equality.reflection.
 Qed.
 
 Module strict.

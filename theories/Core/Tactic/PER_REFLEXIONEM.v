@@ -11,7 +11,7 @@ From Principia Require Import Core.Identity.
 From Principia Require Import Core.Notations.
 From Principia Require Import Tactic.Local.
 From Principia Require Import Tactic.Ltac.
-From Ltac2 Require Array Constr Control Fresh Message Std Unification.
+From Ltac2 Require Array Constr Control Fresh Int Message Std Unification.
 
 (* Per reflexionem: a statement proved by computing the test that decides it.
  *
@@ -49,7 +49,7 @@ From Ltac2 Require Array Constr Control Fresh Message Std Unification.
  *)
 Ltac2 mutable laws : unit -> constr list := fun () => [].
 
-Ltac2 Type exn ::= [ Not_a_biconditional ].
+Ltac2 Type exn ::= [ Not_a_biconditional | Binders (int) | Unfixed ].
 
 Ltac2 Type verdict := [ Holds | Fails | Neither ].
 
@@ -103,42 +103,48 @@ Ltac2 rec right_head (t : constr) : constr option :=
       end
   end.
 
-(* <law> put to a hole for each binder in front of its statement, with the
- * two sides of that statement. An instance of a class is not looked for
- * here: the goal fixes the types first.
+(* The number of binders in front of the statement of a law of type <t>,
+ * which has to be a biconditional as written.
  *)
-Ltac2 rec opened (law : constr) : constr * constr * constr :=
-  let t := Constr.type law in
+Ltac2 rec binders (n : int) (t : constr) : int :=
   match Constr.Unsafe.kind t with
-  | Constr.Unsafe.Prod _ _ =>
-      opened
-        (Constr.Pretype.pretype
-          Constr.Pretype.Flags.open_constr_flags_no_tc
-          Constr.Pretype.expected_without_type_constraint
-          preterm:($law _))
+  | Constr.Unsafe.Prod _ body => binders (Int.add n 1) body
   | _ =>
       match sides t with
-      | Some (left, right) => (law, left, right)
+      | Some _ => n
       | None => Control.zero Not_a_biconditional
       end
   end.
 
-(* <law> with its binders fixed so that its right side is <statement>, and
- * its left side; [None] when no values of the binders make it so, or when a
- * binder is left without a value.
+(* <law> put to <n> holes. *)
+Ltac2 rec applied (law : preterm) (n : int) : preterm :=
+  if Int.equal n 0 then law else applied preterm:($preterm:law _) (Int.sub n 1).
+
+(* <law>, which has <n> binders, with those binders fixed so that its right
+ * side is <statement>, and its left side; [None] when no values of the
+ * binders make it so, or when a binder is left without a value. The law is
+ * typed against a biconditional with <statement> on its right, so that the
+ * statement fixes the types before an instance of a class is looked for. A
+ * law that does not fit is given up through [Control.zero], which undoes
+ * the holes and the constraints that its typing made.
  *)
-Ltac2 reflecting (law : constr) (statement : constr) : (constr * constr) option :=
+Ltac2 reflecting (law : preterm) (n : int) (statement : constr) : (constr * constr) option :=
   Control.once_plus
     (fun () =>
-      let (instance, left, right) := opened law in
-      Std.unify right statement;
-      Std.resolve_tc instance;
-      if Constr.has_evar instance then None else Some (instance, left))
-    (fun e =>
-      match e with
-      | Not_a_biconditional => Control.zero e
-      | _ => None
-      end).
+      let t := open_constr:(Biconditional.T _ $statement) in
+      let instance :=
+        Constr.Pretype.pretype
+          Constr.Pretype.Flags.open_constr_flags_with_tc
+          (Constr.Pretype.expected_oftype t)
+          (applied law n) in
+      if Constr.has_evar instance
+      then Control.zero Unfixed
+      else
+        match sides (Constr.type instance) with
+        | Some (left, _) => Some (instance, left)
+        | None => Control.zero Unfixed
+        end)
+    (fun _ => None).
 
 (* The laws of <known> that reflect <statement>. A law is tried only when
  * the head of its right side is the head of <statement>.
@@ -148,11 +154,12 @@ Ltac2 rec registered (known : constr list) (statement : constr) : (constr * cons
   | [] => []
   | law :: rest =>
       let others := registered rest statement in
-      match right_head (Constr.type law) with
+      let t := Constr.type law in
+      match right_head t with
       | Some h =>
           if Constr.equal h (head statement)
           then
-            match reflecting law statement with
+            match reflecting preterm:($law) (binders 0 t) statement with
             | Some found => found :: others
             | None => others
             end
@@ -283,24 +290,37 @@ Ltac2 per_reflexionem () :=
   Control.enter (fun () =>
     reflect (registered (laws ())) "no registered law reflects the goal").
 
+(* The number of binders of <law>. The law is typed alone to count them and
+ * that typing is undone, so that it leaves no hole behind.
+ *)
+Ltac2 counted (law : preterm) : int :=
+  match
+    Control.case (fun () =>
+      let c :=
+        Constr.Pretype.pretype
+          Constr.Pretype.Flags.open_constr_flags_no_tc
+          Constr.Pretype.expected_without_type_constraint
+          law in
+      Control.zero (Binders (binders 0 (Constr.type c))))
+  with
+  | Val result => let (n, _) := result in n
+  | Err e =>
+      match e with
+      | Binders n => n
+      | Not_a_biconditional => refuse "the law is not a biconditional"
+      | _ => Control.zero e
+      end
+  end.
+
 Ltac2 per_reflexionem_by (law : preterm) :=
   Control.enter (fun () =>
     Local.check_preterm "per reflexionem" law;
-    let law :=
-      Constr.Pretype.pretype
-        Constr.Pretype.Flags.open_constr_flags_no_tc
-        Constr.Pretype.expected_without_type_constraint
-        law in
+    let n := counted law in
     reflect
       (fun statement =>
-        match Control.case (fun () => reflecting law statement) with
-        | Val result =>
-            let (found, _) := result in
-            match found with
-            | Some pair => [pair]
-            | None => []
-            end
-        | Err _ => refuse "the law is not a biconditional"
+        match reflecting law n statement with
+        | Some pair => [pair]
+        | None => []
         end)
       "the law does not reflect the goal").
 
