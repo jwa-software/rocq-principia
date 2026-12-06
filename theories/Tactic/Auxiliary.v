@@ -392,3 +392,33 @@ Ltac2 refuse_premises (who : string) (forms : string) (h1 : preterm) (h2 : prete
             (Message.concat (premise h2)
             (Message.concat (Message.of_string "; the rule takes ")
                 (Message.of_string forms))))))))).
+
+(* The goal closed by the first item of <items>, taken from the front, that
+ * <close> takes. <line> words what [sed fusius] prints for the item that
+ * closes, from its name and its statement, and <none> says that no item
+ * did: an error when <strict>, a printed line when not <strict> and
+ * <verbose>, and nothing otherwise.
+ *
+ * The line is worded before the goal is closed: once it is closed there is
+ * no context to read the statement in.
+ *)
+Ltac2 rec close_by_first
+  (close : constr -> unit) (line : ident -> constr -> message) (none : message)
+  (strict : bool) (verbose : bool) (items : (ident * constr option * constr) list) : unit :=
+  match items with
+  | [] =>
+      if strict
+      then Control.zero (Tactic_failure (Some none))
+      else if verbose
+      then Message.print none
+      else ()
+  | item :: rest =>
+      match item with
+      | (x, _, t) =>
+          let p := Control.hyp x in
+          let said := line x t in
+          Control.once_plus
+            (fun () => close p; if verbose then Message.print said else ())
+            (fun _ => close_by_first close line none strict verbose rest)
+      end
+  end.

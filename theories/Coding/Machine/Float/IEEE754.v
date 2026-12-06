@@ -10250,9 +10250,7 @@ Proof.
     + ex &zy quodlibet.
     + match &sx with | | end; match &sy with | | end; quod idem est.
     + ex &ny quodlibet.
-    + match &hi with | a | b end.
-      * ex &a quodlibet.
-      * ex &b quodlibet.
+    + match &hi with | a | b end; quod est absurdum.
 Qed.
 
 (* A zero operand by a finite one gives the zero of the xor of the signs. *)
@@ -10285,9 +10283,7 @@ Proof.
     + match &sx with | | end; match &sy with | | end; quod idem est.
     + ex &fy quodlibet.
     + ex &fy quodlibet.
-    + match &hz with | a | b end.
-      * ex &a quodlibet.
-      * ex &b quodlibet.
+    + match &hz with | a | b end; quod est absurdum.
 Qed.
 
 (* IEEE754.Laws.multiplication.commutativity *)
@@ -10550,9 +10546,7 @@ Proof.
     + match &sx with | | end; match &sy with | | end; quod idem est.
     + ex &fy quodlibet.
     + ex &fy quodlibet.
-    + match &h with | a | b end.
-      * ex &a quodlibet.
-      * ex &b quodlibet.
+    + match &h with | a | b end; quod est absurdum.
 Qed.
 
 (* A zero over a nonzero number that is no NaN, and a finite number over an
@@ -10589,9 +10583,7 @@ Proof.
     + ex &zy quodlibet.
     + match &sx with | | end; match &sy with | | end; quod idem est.
     + ex &ny quodlibet.
-    + match &h with | a | b end.
-      * ex &a quodlibet.
-      * ex &b quodlibet.
+    + match &h with | a | b end; quod est absurdum.
 Qed.
 
 End division. (* IEEE754.Laws.division *)

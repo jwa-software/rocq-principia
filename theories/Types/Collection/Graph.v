@@ -2856,9 +2856,7 @@ Local Lemma boundedness
   : forall {K : Type} (l : List K), Bounded l Nat0.Zero -> finish l = None -> Falsum.
 Proof.
   intros K l b e.
-  match &l with | | x l' end.
-  - ex &e quodlibet.
-  - ex &b quodlibet.
+  match &l with | | x l' end; quod est absurdum.
 Qed.
 
 (* Graph.Directed.arranging.finishing.emptiness *)
@@ -3694,9 +3692,7 @@ Local Lemma emptiness
   : forall {K : Type} (a : List K) (y : K), Bounded a Nat0.Zero -> a contains_member y -> Falsum.
 Proof.
   intros K a y b c.
-  match &a with | | x a' end.
-  - ex &c quodlibet.
-  - ex &b quodlibet.
+  match &a with | | x a' end; quod est absurdum.
 Qed.
 
 (* A list of [x] and what [q] holds fits each bound that [r] meets, where [r]

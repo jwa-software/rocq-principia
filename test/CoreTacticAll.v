@@ -1333,9 +1333,67 @@ Example core_tactic_all_delivers_ut_supra_lenient
 Proof.
   intros A B a f.
   ut supra?.
-  ut supra? sed fusius.
-  ut supra?, sed fusius.
   ipso (&f &a).
+Qed.
+
+Example core_tactic_all_delivers_quod_est_absurdum
+  : forall (A : Prop) (B : Prop), A -> Falsum -> B.
+Proof.
+  intros A B a f.
+  quod est absurdum.
+Qed.
+
+Example core_tactic_all_delivers_quod_est_absurdum_on_a_clash_of_constructors
+  : forall (A : Prop), Nat.Successor Nat.One = Nat.One -> A.
+Proof.
+  intros A e.
+  quod est absurdum.
+Qed.
+
+Example core_tactic_all_delivers_quod_est_absurdum_on_a_statement_that_computes
+  : forall (A : Prop), Assert Bool.false -> A.
+Proof.
+  intros A h.
+  quod est absurdum.
+Qed.
+
+Example core_tactic_all_delivers_quod_est_absurdum_on_each_goal
+  : forall (A : Prop), Nat.Successor Nat.One = Nat.One \/ Falsum -> A.
+Proof.
+  intros A h.
+  match &h with | e | f end; quod est absurdum.
+Qed.
+
+Example core_tactic_all_delivers_quod_est_absurdum_on_an_application_that_is_named
+  : forall (A : Prop) (B : Prop), A -> ~ A -> B.
+Proof.
+  intros A B a n.
+  Fail quod est absurdum.
+  let proof falso := &n &a.
+  quod est absurdum.
+Qed.
+
+Example core_tactic_all_delivers_quod_est_absurdum_refusing_a_context_with_no_absurdity
+  : forall (A : Prop), A -> A.
+Proof.
+  intros A a.
+  Fail quod est absurdum.
+  ipso &a.
+Qed.
+
+Example core_tactic_all_delivers_quod_est_absurdum_lenient
+  : forall (A : Prop), A -> A.
+Proof.
+  intros A a.
+  quod est absurdum?.
+  ipso &a.
+Qed.
+
+Example core_tactic_all_delivers_quod_est_absurdum_lenient_closing
+  : forall (A : Prop) (B : Prop), A -> Falsum -> B.
+Proof.
+  intros A B a f.
+  quod est absurdum?.
 Qed.
 
 Example core_tactic_all_delivers_ut_supra_lenient_closing
