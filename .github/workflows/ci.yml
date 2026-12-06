@@ -7,27 +7,47 @@ on:
   push:
     branches: [main]
   pull_request:
-    # edited runs the check again when a pull request is retitled, so the
-    # condition on build below always reads the current title.
-    types: [opened, synchronize, reopened, edited]
 
+# An action is named by its commit, with its release in a comment: a tag or
+# a branch can be moved to other code.
 jobs:
   build:
-    # A pull request titled docs skips the build. The condition sits on the
-    # job, not on the triggers: a skipped job reports success to a required
-    # check, while a workflow skipped by a filter leaves it pending.
-    if: >-
-      github.event_name != 'pull_request'
-      || !startsWith(github.event.pull_request.title, 'docs')
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      # The whole history: the next step compares the pull request with its
+      # base branch.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      # A pull request that changes documents only does not build. A file is
+      # a document when it stands under docs/ or ends in .md; a change to any
+      # other file builds, and so does a push to main. The steps below are
+      # skipped, not the job: a job that ends reports success to the required
+      # check, while a workflow skipped by a filter leaves it pending.
+      - name: Files that need a build
+        id: changes
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          if [ -z "$BASE_REF" ]; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          files="$(git diff --name-only "origin/$BASE_REF...HEAD")"
+          printf '%s\n' "$files"
+          if printf '%s\n' "$files" | grep -qvE '^docs/|\.md$'; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "build=false" >> "$GITHUB_OUTPUT"
+          fi
 
       # docker-coq-action picks the rocq/rocq-prover image for Rocq >= 9.0.
       # Its default install step pins the checkout as an opam path and
       # installs the dependencies of opam/rocq-principia.opam, which upgrades dune
       # inside the image if the one shipped is older than dune-project asks.
-      - uses: coq-community/docker-coq-action@v1
+      - uses: coq-community/docker-coq-action@126d4ac196f8133729a1cb0d2aa1ee7106efec58 # v1.5.2
+        if: steps.changes.outputs.build == 'true'
         with:
           coq_version: '9.3'
           opam_file: '.'
@@ -78,15 +98,15 @@ jobs:
         if: ${{ always() }}
         run: sudo chown -R "$(id -u):$(id -g)" .
 
-  # Beside build, with no condition on the title: a pull request titled docs
-  # is the one that changes documents.
+  # Beside build, on every pull request: one that changes documents only is
+  # the one this job is for.
   revision:
     runs-on: ubuntu-latest
     steps:
       # The day of a document's last change is read from the commits of the
       # pull request: the whole history, and the head of the pull request
       # itself, not its merge with the base.
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
