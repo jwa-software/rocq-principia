@@ -5,7 +5,14 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 # Changelog
 
-The releases 0.7.1 to 0.19.6 list their pull requests; each pull request's description lists its breaking changes, every name removed or renamed with what replaces it.
+The releases 0.7.1 to 0.19.7 list their pull requests; each pull request's description lists its breaking changes, every name removed or renamed with what replaces it.
+
+## 0.19.7 -- 2026-12-06
+
+- ci: add a last revision footer to each document and check it (#266)
+- perf: prove Nat0.Prime by the fast test and close impossible cases of Utf8 early (#267)
+- ci: skip the build by the files a pull request changes, and name the actions by commit (#268)
+- test: guard each refusal of a tactic with the message it gives (#269)
 
 ## 0.19.6 -- 2026-12-06
 
