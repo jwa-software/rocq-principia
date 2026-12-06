@@ -5037,9 +5037,6 @@ Proof.
            ++ quod idem est.
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Nat0.primality.reflection) :: known ().
-
 (* Nat0.primality.parity *)
 Theorem parity
   : forall (p : Nat0), Prime p -> Even p -> p = + two.
@@ -5083,7 +5080,7 @@ Proof.
     + match p' with | | d end.
       * lemma side : Prime (+ two).
         {
-          per reflexionem.
+          per reflexionem primality.reflection.
         }
         ipso (disjoin &side, _).
       * match (trial (+ (Nat.Successor (Nat.Successor d))) d) with | | end |- tried.
@@ -9620,6 +9617,31 @@ Proof.
       leibniz &unfolding in |- *.
       ipso (&decision &above).
 Qed.
+
+Module primality. (* Nat0.Fast.conversion.primality *)
+
+(* The test on binary numbers decides the primality of a unary number, which
+ * is converted first.
+ *)
+(* Nat0.Fast.conversion.primality.reflection *)
+Theorem reflection
+  : forall (n : Nat0), test.prime (convert.from.nat0 n) = true <-> Nat0.Prime n.
+Proof.
+  intros n.
+  lemma agreement : test.prime (convert.from.nat0 &n) = Nat0.test.prime &n.
+  {
+    leibniz (conversion.primality (convert.from.nat0 &n)) in |- *.
+    leibniz (conversion.retraction &n) in |- *.
+    quod idem est.
+  }
+  leibniz &agreement in |- *.
+  ipso (Nat0.primality.reflection &n).
+Qed.
+
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Nat0.Fast.conversion.primality.reflection) :: known ().
+
+End primality. (* Nat0.Fast.conversion.primality *)
 
 End conversion. (* Nat0.Fast.conversion *)
 

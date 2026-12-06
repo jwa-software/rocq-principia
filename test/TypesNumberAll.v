@@ -1821,6 +1821,11 @@ Example types_number_all_delivers_nat0_fast_conversion_primality
       Nat0.Fast.test.prime n = Nat0.test.prime (Nat0.Fast.convert.into.nat0 n)
   := Nat0.Fast.conversion.primality.
 
+Example types_number_all_delivers_nat0_fast_conversion_primality_reflection
+  : forall (n : Nat0),
+      Nat0.Fast.test.prime (Nat0.Fast.convert.from.nat0 n) = true <-> Nat0.Prime n
+  := Nat0.Fast.conversion.primality.reflection.
+
 Example types_number_all_delivers_nat0_fast_conversion_comparison_equality
   : forall (m : Nat0.Fast) (n : Nat0.Fast),
       Nat0.Fast.equal_to m n
