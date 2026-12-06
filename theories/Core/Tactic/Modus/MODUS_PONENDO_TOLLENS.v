@@ -23,12 +23,9 @@ From Ltac2 Require Control Std.
  * also taken flipped, [b = a] for [a = b], once every reading as written
  * has failed.
  *
- * Nothing anywhere may be named [modus], [ponendo] or [tollens]. The tactic
- * types the whole application at once, so a lemma's implicit arguments may
- * be fixed by the other premise; the term form, whose body must try its
- * branches, does not, and there a premise that is a bare lemma name whose
- * implicits only the other premise would fix does not elaborate: give them
- * with [@], name the lemma first, or use the [|-] form.
+ * Nothing anywhere may be named [modus], [ponendo] or [tollens]. In the
+ * term form and in the tactic, a lemma's implicit arguments may be fixed by
+ * the other premise.
  *)
 
 Ltac2 ponendo_tollens_forms () := "~ (A /\ B) or A _\/_ B, with A or with B".

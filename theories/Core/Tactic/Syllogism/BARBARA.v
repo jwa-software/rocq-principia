@@ -27,11 +27,8 @@ From Ltac2 Require Control Std.
  * so their order is what says which one is the major.
  *
  * The tactic takes its proofs as [preterm]s and types the whole application
- * at once, so that a lemma's implicit binders may be fixed by the other
- * premise. The term form has no such delay to offer, each of its premises
- * being a term in its own right, so a bare lemma name whose implicits only
- * the other premise would fix does not elaborate there. Name it first, or
- * write [@] and supply them; or use the [|-] form.
+ * at once. In the term form and in the tactic, a lemma's implicit binders
+ * may be fixed by the other premise.
  *)
 
 (* The level is reserved in [Core.Notations]; only the meaning belongs here. *)
