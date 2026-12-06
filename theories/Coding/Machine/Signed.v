@@ -405,6 +405,17 @@ End beyond. (* Signed.Width.beyond *)
 
 End Width. (* Signed.Width *)
 
+(* Stated for every [n], so that no step compares two closed numbers of the
+ * size of the modulus.
+ *)
+(* Signed.subtraction_vanishing *)
+Local Lemma subtraction_vanishing : forall (n : Integer), (n - n)%z = Integer.Zero.
+Proof.
+  intro n.
+  simpl Integer.sub in |- *.
+  ipso (Integer.addition.right.inverse &n).
+Qed.
+
 (* The laws of the bounds, of overflow, of negation, of the successor, of the
  * order and of the comparison, for every width.
  *)
@@ -637,17 +648,9 @@ Proof.
   let proof shifted :=
     Integer.order.subtraction.left.monotonicity
       (Integer.convert.from.nat0 (Nat0.Positive (Nat.Fast.convert.into.nat W.modulus))) _ _ &lifted.
-  (* Stated for every [n], so that no step compares two closed numbers of the
-   * size of the modulus.
-   *)
-  lemma vanishing : forall (n : Integer), (n - n)%z = Integer.Zero.
-  {
-    intro n.
-    simpl Integer.sub in |- *.
-    ipso (Integer.addition.right.inverse &n).
-  }
   leibniz
-    (&vanishing (Integer.convert.from.nat0 (Nat0.Positive (Nat.Fast.convert.into.nat W.modulus))))
+    (subtraction_vanishing
+      (Integer.convert.from.nat0 (Nat0.Positive (Nat.Fast.convert.into.nat W.modulus))))
     in &shifted.
   ipso &shifted.
 Qed.
@@ -1526,16 +1529,9 @@ Proof.
         let proof lowered :=
           Integer.order.subtraction.left.monotonicity
             (Integer.Positive (Nat.Fast.convert.into.nat W.modulus)) _ _ &under.
-        (* Stated for every [n], so that no step compares two closed numbers of
-         * the size of the modulus.
-         *)
-        lemma vanishing : forall (n : Integer), (n - n)%z = Integer.Zero.
-        {
-          intro n.
-          simpl Integer.sub in |- *.
-          ipso (Integer.addition.right.inverse &n).
-        }
-        leibniz (&vanishing (Integer.Positive (Nat.Fast.convert.into.nat W.modulus))) in &lowered.
+        leibniz
+          (subtraction_vanishing (Integer.Positive (Nat.Fast.convert.into.nat W.modulus)))
+          in &lowered.
         ipso &lowered.
       }
       match (W.bit.sign (&x - &y)) with | Zero | One end |- sr.
