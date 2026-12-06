@@ -196,6 +196,7 @@ Ltac2 Set MUTATIS_MUTANDIS.laws as known :=
 
 - The two lines stand after the theorems that they name. Each proof after them can use the tactic.
 - With `#[global]` before `Ltac2 Set`, the lines hold in every file that loads this one. [`theories/Types/Number/Nat.v`](../../theories/Types/Number/Nat.v) does this for `Nat.Fast`, at the end of its `Module conversion`.
+- The tactic tries a law only at a term that has the head of the law's left side. The left side of `flipping` is `into (flip s)`, and its head is `into`.
 
 ### The tactic at work
 
@@ -294,7 +295,8 @@ In the state `m : Nat0.Fast.T`, `x : Nat0`, `e : x = x`, with the goal `m = m`, 
 ## Limits
 
 - `mutatis mutandis` moves an equation or a relation, also below `~`. It does not move a statement below `/\`, `->` or a quantifier. Take the statement apart first: on the goal `n = m /\ m = n`, `divide et impera; mutatis mutandis in |- *.` moves both goals.
-- The conversion is computed on a constructor. A large literal of a fast number type becomes a unary number, and that computation does not end in a practical time. State the law for a variable in a `Lemma`, move it there, and apply the lemma to the literal.
+- A literal of `Nat.Fast`, `Nat0.Fast` or `Bin.Signed` moves one binary digit at a step, into one `Nat.append.bit` for each digit. A literal of 64 digits takes 64 steps.
+- A named constant does not move. `Time.nanoseconds.in'.day` stays below the conversion, as `Nat.Fast.convert.into.nat Time.nanoseconds.in'.day`.
 - `mutatis` and `mutandis` are keywords. No variable, hypothesis or definition can have one of these names.
 
 ---
