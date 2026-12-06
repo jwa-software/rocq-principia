@@ -3152,7 +3152,6 @@ Proof.
   match l with | | a l' by IH end per List.induction.
   - intros n.
     match &n with | | p end;
-      simpl in |- *;
       quod idem est.
   - intros n.
     match (&peel &n) with | zero | positive end.

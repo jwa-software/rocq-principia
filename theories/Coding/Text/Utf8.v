@@ -726,7 +726,6 @@ Proof.
     match &b2 with | Zero | One end;
     match &b1 with | Zero | One end;
     match &b0 with | Zero | One end;
-    simpl test.en.upper, Ascii.test.en.upper, Ordered.less_than_or_equal_to in |- *;
     quod idem est.
 Qed.
 
@@ -747,7 +746,6 @@ Proof.
     match &b2 with | Zero | One end;
     match &b1 with | Zero | One end;
     match &b0 with | Zero | One end;
-    simpl test.en.lower, Ascii.test.en.lower, Ordered.less_than_or_equal_to in |- *;
     quod idem est.
 Qed.
 
