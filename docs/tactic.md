@@ -250,3 +250,7 @@ The page of [`mutatis mutandis`](tactics/mutatis-mutandis.md) shows what moves a
 - **Each tactic has its file.** The moods, the syllogisms and the introductions each have a folder: `Core/Tactic/Modus/MODUS_PONENS.v`, `Core/Tactic/Syllogism/BARBARA.v`, `Core/Tactic/Join/CONJOIN.v`.
 
 **`let` and `match` take over Ltac2's own `let ... in` and `match ... with ... end`.** In a proof, and in any file that imports `Tactic.All` or `Core.All`, those Ltac2 constructs no longer parse. Ltac2 code is therefore written only in files that import `Tactic.Ltac` and no tactic file, as the files of `Principia.Tactic` and `Core.Tactic` do. A function that several tactics share lives in `Tactic/Auxiliary.v`; `Tactic/Local.v` holds the `&` check and its switch.
+
+---
+
+*Last revision: 2026-12-06*

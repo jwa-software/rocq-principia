@@ -170,3 +170,7 @@ The first four are names of traditional logic. *Modus aequans* is a name of this
 ## Grammar
 
 The headers of [`MODUS_PONENS.v`](../../theories/Core/Tactic/Modus/MODUS_PONENS.v), [`MODUS_TOLLENS.v`](../../theories/Core/Tactic/Modus/MODUS_TOLLENS.v), [`MODUS_TOLLENDO_PONENS.v`](../../theories/Core/Tactic/Modus/MODUS_TOLLENDO_PONENS.v), [`MODUS_PONENDO_TOLLENS.v`](../../theories/Core/Tactic/Modus/MODUS_PONENDO_TOLLENS.v) and [`MODUS_AEQUANS.v`](../../theories/Core/Tactic/Modus/MODUS_AEQUANS.v) in `theories/Core/Tactic/Modus/`.
+
+---
+
+*Last revision: 2026-12-06*

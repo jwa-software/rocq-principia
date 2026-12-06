@@ -208,3 +208,7 @@ The list has one tactic or more, with commas between them. A tactic stands as it
 ## Grammar
 
 The header of [`theories/Tactic/TRY.v`](../../theories/Tactic/TRY.v).
+
+---
+
+*Last revision: 2026-12-06*

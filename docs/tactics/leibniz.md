@@ -207,3 +207,7 @@ Logic calls the rule **Leibniz's law**: if `a = b`, then a statement that is tru
 ## Grammar
 
 The header of [`theories/Tactic/LEIBNIZ.v`](../../theories/Tactic/LEIBNIZ.v).
+
+---
+
+*Last revision: 2026-12-06*

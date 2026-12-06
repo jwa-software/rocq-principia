@@ -164,3 +164,7 @@ The names are short forms of the names of the four properties of `=`:
 ## Grammar
 
 The headers of [`REFL.v`](../../theories/Core/Tactic/REFL.v), [`SYMM.v`](../../theories/Core/Tactic/SYMM.v), [`TRANS.v`](../../theories/Core/Tactic/TRANS.v) and [`CONGRU.v`](../../theories/Core/Tactic/CONGRU.v) in `theories/Core/Tactic/`.
+
+---
+
+*Last revision: 2026-12-06*

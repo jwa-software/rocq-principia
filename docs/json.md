@@ -62,3 +62,7 @@ Compute Json.convert.from.utf8.string "[1,]"%utf8.
 - **Two parsers, one answer.** `Json.convert.from.utf8.string` reads by a well-founded descent on the text, and `Json.convert.from.utf8.string.fast` runs on fuel, which computes faster in Rocq. `Json.conversion.utf8.string.agreement` states that they give every text the same answer.
 - **What is written is read back.** `Json.conversion.utf8.string.section` states `convert.from.utf8.string (convert.into.utf8.string v) = Result.Ok v` for every value `v`.
 - **What it does not say.** That the text of a value read from a text is that text. A parser drops whitespace, so reading and then writing gives a text that may differ from the first.
+
+---
+
+*Last revision: 2026-12-05*

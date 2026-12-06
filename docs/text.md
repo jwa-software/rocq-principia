@@ -70,3 +70,7 @@ Compute Utf8.String.convert.into.ascii.string "ab"%utf8.      (* Some "ab"%a *)
 1. **Rocq reads the literal as the UTF-8 bytes it is written in**, and hands them to the type as a list.
 2. **The type reads the list**, and refuses the file where the bytes are no value of it: `"ab"%ac` is two characters where one is expected, and `Ascii` refuses a character past U+00FF.
 3. **A closed value prints back** as the same literal.
+
+---
+
+*Last revision: 2026-12-05*

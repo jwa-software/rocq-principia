@@ -87,3 +87,7 @@ After the block the old goal is back, and the context has `b : B`:
 ## Grammar
 
 The header of [`theories/Tactic/LEMMA.v`](../../theories/Tactic/LEMMA.v).
+
+---
+
+*Last revision: 2026-12-06*

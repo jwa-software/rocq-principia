@@ -141,3 +141,7 @@ The orders and the lattices are relations with several of these properties at on
 
 - **[Order](order.md)**: the kinds of order, from the preorder to the strict total order, the reflexive and the transitive closure of a relation, and `Ordered` and `Comparable`, through which a type gets its `<`, its `<=` and its test of equality.
 - **[Lattice](lattice.md)**: an order with a meet and a join, the bounded, the distributive and the complete lattices, and the Knaster-Tarski theorem.
+
+---
+
+*Last revision: 2026-12-05*

@@ -336,3 +336,7 @@ In the state `n : Nat`, with the goal `n = n`, unless the cause gives another st
 ## Grammar
 
 The header of [`theories/Tactic/MATCH.v`](../../theories/Tactic/MATCH.v).
+
+---
+
+*Last revision: 2026-12-06*

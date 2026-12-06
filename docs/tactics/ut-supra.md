@@ -130,3 +130,7 @@ With `, sed fusius` after it, the tactic prints the item that closes the goal. T
 ## Grammar
 
 The header of [`theories/Tactic/UT_SUPRA.v`](../../theories/Tactic/UT_SUPRA.v).
+
+---
+
+*Last revision: 2026-12-06*

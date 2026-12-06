@@ -141,3 +141,7 @@ Principia is licensed under the **PolyForm Noncommercial License 1.0.0** ([`LICE
 - [Coding](docs/coding.md): the encodings of values, and from there the machine units, text, the calendar and JSON.
 - [Extraction](docs/extraction.md): the library extracted to OCaml.
 - [Development](docs/development.md): the maintenance commands and the test suite.
+
+---
+
+*Last revision: 2026-12-05*

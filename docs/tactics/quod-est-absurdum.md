@@ -166,3 +166,7 @@ With `, sed fusius` after it, the tactic prints one line for each goal. The comm
 ## Grammar
 
 The header of [`theories/Tactic/QUOD_EST_ABSURDUM.v`](../../theories/Tactic/QUOD_EST_ABSURDUM.v).
+
+---
+
+*Last revision: 2026-12-06*

@@ -86,3 +86,7 @@ Compute Time.Unix.day (Time.Unix.introduction (-1)%b).                (* day -1 
 - **The order** is the order of the nanoseconds. `(x1 < x2)%time` and `<=` are written under the key `%time`.
 - **A moment.** A `Time.Unix` is the nanoseconds from 1970-01-01 00:00 to a moment, negative before it. `Time.Unix.day u` is its Unix day and `Time.Unix.time u` its time of day, and `Time.Unix.make d t` goes back. The day rounds down, so one nanosecond before 1970 is day `-1` at 23:59:59.999999999. `Date.convert.from.unix.day` gives the date of that day. Its order is written under the key `%unix`.
 - **What it does not say.** Nothing of a time zone or of a leap second: every day has the same length. Nor the sum of two times, which may leave the day.
+
+---
+
+*Last revision: 2026-12-05*

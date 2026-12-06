@@ -223,3 +223,7 @@ With a law named, the first three errors are the same.
 ## Grammar
 
 The header of [`theories/Core/Tactic/PER_REFLEXIONEM.v`](../../theories/Core/Tactic/PER_REFLEXIONEM.v).
+
+---
+
+*Last revision: 2026-12-06*

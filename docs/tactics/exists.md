@@ -80,3 +80,7 @@ In the state `m : Nat`, with the goal `forsome n : Nat, n = m`, unless the cause
 ## Grammar
 
 The header of [`theories/Core/Tactic/EXISTS.v`](../../theories/Core/Tactic/EXISTS.v).
+
+---
+
+*Last revision: 2026-12-06*

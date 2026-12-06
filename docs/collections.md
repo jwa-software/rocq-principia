@@ -184,3 +184,7 @@ A class lets one name serve every collection that has an instance of it:
 - **`Sized` and `Container` are classes over the collection's own type**, so that a type whose parameters do not show its elements, such as `Menge.Sorted compare`, has an instance too.
 - **`Functor` and `Monad` are classes over a container `F : Type -> Type`**, such as `List` and `Option`, and each states its laws as fields.
 - **What they do not say.** `Sized` and `Container` state no law: a count alone, or a relation alone, constrains nothing. And a `Functor` does not say how many elements there are, or in which order.
+
+---
+
+*Last revision: 2026-12-05*

@@ -126,3 +126,7 @@ Definition asymmetry_of_strings
 - **An ordered type is comparable already**, by the instance `Ordered_comparable`. A type with no order, such as `Bool` or `Json`, supplies its own test.
 - **A container asks its elements.** `List.equal_to tester` takes the test of the elements, and a container is comparable where its elements are.
 - **What it does not say.** That equal means "the same to the reader". A sorted set is compared as its tree, so two sets of the same elements in trees of two shapes are two values; and a number literal is compared as it is written, so `007` and `7` differ as literals while the numbers they are read into are equal.
+
+---
+
+*Last revision: 2026-12-05*

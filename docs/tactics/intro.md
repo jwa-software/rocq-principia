@@ -68,3 +68,7 @@ The messages are Rocq's.
 ## Grammar
 
 The headers of [`theories/Tactic/INTRO.v`](../../theories/Tactic/INTRO.v) and [`theories/Tactic/INTROS.v`](../../theories/Tactic/INTROS.v).
+
+---
+
+*Last revision: 2026-12-06*

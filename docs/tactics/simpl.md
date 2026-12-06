@@ -272,3 +272,7 @@ In the state `m, k : Nat`, `h : m = k`, with the goal `k = Nat.add 1 m`, unless 
 ## Grammar
 
 The header of [`theories/Tactic/SIMPL.v`](../../theories/Tactic/SIMPL.v).
+
+---
+
+*Last revision: 2026-12-06*

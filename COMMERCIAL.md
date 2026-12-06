@@ -25,3 +25,7 @@ Write to [licensing@junzhewang.de](mailto:licensing@junzhewang.de) and describe:
 3. **The scope:** how many products, deployments or developers the license is to cover.
 
 The terms and the price are agreed case by case.
+
+---
+
+*Last revision: 2026-12-05*

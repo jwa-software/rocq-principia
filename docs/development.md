@@ -61,6 +61,8 @@ The versions tested are `rocq-core` 9.3.0, `dune` 3.23.1 and `ocaml` 5.4.1. From
 |:---|:---|
 | `make fmt-check` | Shows what `make fmt` would change, and changes nothing. |
 | `make fmt` | Reformats the `dune` and OCaml files in place. |
+| `make revision-check` | Checks that `README.md`, `COMMERCIAL.md` and each file of `docs/` end with a footer. |
+| `make revision-check BASE=main` | Checks also that a document whose text differs from `main` has the day of its last change in its footer. |
 
 **Before a release**
 
@@ -72,8 +74,9 @@ The versions tested are `rocq-core` 9.3.0, `dune` 3.23.1 and `ocaml` 5.4.1. From
 - **`make deps` reads `opam/rocq-principia.opam`.** Run it once on a new switch, and again when another project has changed the version of a dependency.
 - **`make opam` follows a change of `dune-project`**, such as a new version or a new dependency.
 - **`make fmt` never touches a `.v` file.**
-- **No `make` target needs `opam env`**, except `make deps`: each runs its command inside the switch through `opam exec`.
-- **A pull request has to pass** `make`, `make test`, `make opam` with no change to the opam file, and `make fmt-check`.
+- **No `make` target needs `opam env`**, except `make deps`: each runs its command inside the switch through `opam exec`. `make revision-check` reads git and the documents only, and needs no switch.
+- **A document ends with a footer**: an empty line, the rule `---`, an empty line, and `*Last revision: YYYY-MM-DD*`, which shows in italics. A change to the text of a document changes the date in the same commit, to the day of that commit. The text is what stands above the footer.
+- **A pull request has to pass** `make`, `make test`, `make opam` with no change to the opam file, `make fmt-check`, and `make revision-check BASE=main`.
 
 ---
 
@@ -121,3 +124,7 @@ Example types_base_all_computes_kleene3_test_true_unknown
 A new axiom or a proof left `Admitted` makes `make test` fail and show the difference. `test/rocqchk.sh` holds the command.
 
 **A law of a functor is checked again at each width that includes it**, such as `Signed.Laws` at `I64`, where the modulus is a number and no longer a parameter. A step that leaves the kernel to compare two closed numbers of that size, written in unary, then takes longer than anyone waits. State such a step for every number in a `lemma` of its own and apply it, as `Signed.Laws.sign.set` does with its `vanishing`.
+
+---
+
+*Last revision: 2026-12-06*

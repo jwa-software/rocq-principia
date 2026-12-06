@@ -156,3 +156,7 @@ In the state `m, n : Nat` with the goal `Nat.add m n = Nat.add n m`:
 ## Grammar
 
 The headers of [`theories/Tactic/LET.v`](../../theories/Tactic/LET.v) and [`theories/Tactic/LET_PROOF.v`](../../theories/Tactic/LET_PROOF.v).
+
+---
+
+*Last revision: 2026-12-06*

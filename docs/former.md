@@ -82,3 +82,7 @@ Two formers have a guide of their own:
 
 - **[Option](option.md)**: a value or none, the answer of an operation that has no value for some of its inputs.
 - **[Result](result.md)**: a value or an error, the outcome of a computation that says why it failed.
+
+---
+
+*Last revision: 2026-12-05*
