@@ -1505,6 +1505,9 @@ Proof.
         (Disjunction.congruence (&head &b) &IH)).
 Qed.
 
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@List.membership.reflection) :: known ().
+
 End membership. (* List.membership *)
 
 Module reversal. (* List.reversal *)

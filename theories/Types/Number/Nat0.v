@@ -3687,6 +3687,9 @@ Proof.
     ipso facto.
 Qed.
 
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Nat0.divisibility.reflection) :: known ().
+
 (* Nat0.divisibility.bound *)
 Theorem bound
   : forall (d : Nat0) (n : Nat), Divides d (+ n) -> d <= + n.
@@ -4667,6 +4670,9 @@ Proof.
   ipso (Ordered.comparison.equality.reflection (gcd a b) (+ Nat.One)).
 Qed.
 
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Nat0.coprimality.reflection) :: known ().
+
 End coprimality. (* Nat0.coprimality *)
 
 Module trial. (* Nat0.trial *)
@@ -5028,6 +5034,9 @@ Proof.
            ++ quod idem est.
 Qed.
 
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Nat0.primality.reflection) :: known ().
+
 (* Nat0.primality.parity *)
 Theorem parity
   : forall (p : Nat0), Prime p -> Even p -> p = + two.
@@ -5175,6 +5184,9 @@ Proof.
   simpl test.even, Even in |- *.
   ipso (divisibility.reflection (+ two) n).
 Qed.
+
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Nat0.parity.even.reflection) :: known ().
 
 End even. (* Nat0.parity.even *)
 
