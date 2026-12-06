@@ -133,6 +133,9 @@ Proof.
     ipso (Biconditional.reflexivity Verum).
 Qed.
 
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Interval.Bound.inferiority.reflection) :: known ().
+
 Module closed. (* Interval.Bound.inferiority.closed *)
 
 (* Interval.Bound.inferiority.closed.specification *)
@@ -230,6 +233,9 @@ Proof.
     simpl in |- *.
     ipso (Biconditional.reflexivity Verum).
 Qed.
+
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Interval.Bound.superiority.reflection) :: known ().
 
 Module closed. (* Interval.Bound.superiority.closed *)
 
@@ -364,6 +370,9 @@ Proof.
         (Bound.inferiority.reflection &compare (inferior &i) &x)
         (Bound.superiority.reflection &compare (superior &i) &x))).
 Qed.
+
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Interval.membership.reflection) :: known ().
 
 End membership. (* Interval.membership *)
 

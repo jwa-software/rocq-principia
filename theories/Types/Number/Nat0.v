@@ -3687,6 +3687,9 @@ Proof.
     ipso facto.
 Qed.
 
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Nat0.divisibility.reflection) :: known ().
+
 (* Nat0.divisibility.bound *)
 Theorem bound
   : forall (d : Nat0) (n : Nat), Divides d (+ n) -> d <= + n.
@@ -4667,6 +4670,9 @@ Proof.
   ipso (Ordered.comparison.equality.reflection (gcd a b) (+ Nat.One)).
 Qed.
 
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Nat0.coprimality.reflection) :: known ().
+
 End coprimality. (* Nat0.coprimality *)
 
 Module trial. (* Nat0.trial *)
@@ -4849,6 +4855,9 @@ Proof.
                  ipso (back (Exists.introduction e (conjoin (down small), dv))).
 Qed.
 
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Nat0.compositeness.reflection) :: known ().
+
 Module divisor. (* Nat0.compositeness.divisor *)
 
 (* A composite [n] is [d * k]: when [d * d] passes [n], the cofactor [k] lies
@@ -5028,6 +5037,9 @@ Proof.
            ++ quod idem est.
 Qed.
 
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Nat0.primality.reflection) :: known ().
+
 (* Nat0.primality.parity *)
 Theorem parity
   : forall (p : Nat0), Prime p -> Even p -> p = + two.
@@ -5069,8 +5081,11 @@ Proof.
   - match p with | | p' end.
     + ex (order.strict.irreflexivity (+ Nat.One) above) quodlibet.
     + match p' with | | d end.
-      * match (primality.reflection (+ two)) with | forth _ end.
-        ipso (disjoin (forth (refl true)), _).
+      * lemma side : Prime (+ two).
+        {
+          per reflexionem.
+        }
+        ipso (disjoin &side, _).
       * match (trial (+ (Nat.Successor (Nat.Successor d))) d) with | | end |- tried.
         -- match (compositeness.reflection (+ (Nat.Successor (Nat.Successor d)))) with
            | forth _
@@ -5100,9 +5115,7 @@ Proof.
   match n with | | p end.
   - lemma side : Even 0.
     {
-      simpl Even, Divides in |- *.
-      exists 0.
-      quod idem est.
+      per reflexionem divisibility.reflection.
     }
     ipso (disjoin &side, _).
   - match p with | | p' by IH end per Nat.induction.
@@ -5175,6 +5188,9 @@ Proof.
   simpl test.even, Even in |- *.
   ipso (divisibility.reflection (+ two) n).
 Qed.
+
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Nat0.parity.even.reflection) :: known ().
 
 End even. (* Nat0.parity.even *)
 
@@ -5262,6 +5278,9 @@ Proof.
     end.
     ipso (back rest).
 Qed.
+
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Nat0.parity.odd.reflection) :: known ().
 
 End odd. (* Nat0.parity.odd *)
 

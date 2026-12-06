@@ -19,6 +19,7 @@ From Principia Require Export Core.Tactic.EXUE.
 From Principia Require Export Core.Tactic.Join.All.
 From Principia Require Export Core.Tactic.MUTATIS_MUTANDIS.
 From Principia Require Export Core.Tactic.Modus.All.
+From Principia Require Export Core.Tactic.PER_REFLEXIONEM.
 From Principia Require Export Core.Tactic.REFL.
 From Principia Require Export Core.Tactic.SYMM.
 From Principia Require Export Core.Tactic.Syllogism.All.

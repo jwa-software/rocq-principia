@@ -558,6 +558,9 @@ Proof.
     + ipso &IH.
 Qed.
 
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Literal.HEX.Unsigned.equality.reflection) :: known ().
+
 End equality. (* Literal.HEX.Unsigned.equality *)
 
 Instance Unsigned_comparable
@@ -611,6 +614,9 @@ Proof.
     + ipso (modus aequans (Unsigned.equality.reflection &d1 &d1), (Identity.reflexivity &d1)).
     + ipso (modus aequans (Unsigned.equality.reflection &d1 &d1), (Identity.reflexivity &d1)).
 Qed.
+
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Literal.HEX.Signed.equality.reflection) :: known ().
 
 End equality. (* Literal.HEX.Signed.equality *)
 
@@ -691,6 +697,9 @@ Proof.
         in |- *.
       quod idem est.
 Qed.
+
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Literal.HEX.Fractional.equality.reflection) :: known ().
 
 End equality. (* Literal.HEX.Fractional.equality *)
 

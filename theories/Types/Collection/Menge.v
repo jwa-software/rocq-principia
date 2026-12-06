@@ -1258,6 +1258,9 @@ Proof.
     ipso (modus aequans &r, (congru convert.into.avl, &e)).
 Qed.
 
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Menge.Sorted.equality.reflection) :: known ().
+
 End equality. (* Menge.Sorted.equality *)
 
 Module equivalence. (* Menge.Sorted.equivalence *)
@@ -1348,6 +1351,9 @@ Proof.
     }
     ipso (modus aequans &c, (conjoin &ist, &its)).
 Qed.
+
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Menge.Sorted.equivalence.reflection) :: known ().
 
 (* The lattice of the sets under [Included] calls two sets equivalent when
  * each is below the other; that is the same relation. The instance is an

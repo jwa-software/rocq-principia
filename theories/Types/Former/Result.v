@@ -393,6 +393,9 @@ Proof.
       ipso (modus aequans &h, (error.injectivity &t)).
 Qed.
 
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Result.equality.reflection) :: known ().
+
 End equality. (* Result.equality *)
 
 (* A result tells its values apart when its values and its errors do. *)

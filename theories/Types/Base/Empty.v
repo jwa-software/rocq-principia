@@ -49,6 +49,9 @@ Proof.
   ex &e1 quodlibet.
 Qed.
 
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Empty.equality.reflection) :: known ().
+
 End equality. (* Empty.equality *)
 
 Instance Empty_comparable

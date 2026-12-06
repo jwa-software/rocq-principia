@@ -198,6 +198,9 @@ Proof.
     quod idem est.
 Qed.
 
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Ordered.comparison.equality.reflection) :: known ().
+
 (* Ordered.comparison.equality.refutation *)
 Theorem refutation
   : forall {A : Type}
@@ -420,6 +423,9 @@ Proof.
         leibniz e in c.
         ex c quodlibet.
 Qed.
+
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Ordered.order.reflection) :: known ().
 
 (* Ordered.order.refutation *)
 Theorem refutation

@@ -2065,6 +2065,9 @@ Proof.
   ipso (List.membership.reflection &c (convert.into.list &s)).
 Qed.
 
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Utf8.String.membership.reflection) :: known ().
+
 End membership. (* Utf8.String.membership *)
 
 Module concatenation. (* Utf8.String.concatenation *)

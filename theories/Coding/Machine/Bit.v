@@ -859,6 +859,9 @@ Proof.
   - divide et impera; intro e; quod idem est.
 Qed.
 
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Bit.equality.reflection) :: known ().
+
 (* Two bits [equal_to] finds different are a bit and its flip. *)
 (* Bit.equality.refutation *)
 Theorem refutation

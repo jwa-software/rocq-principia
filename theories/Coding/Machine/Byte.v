@@ -1549,6 +1549,9 @@ Proof.
     quod idem est.
 Qed.
 
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Byte.equality.reflection) :: known ().
+
 End equality. (* Byte.equality *)
 
 Instance Byte_comparable

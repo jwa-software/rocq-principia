@@ -46,6 +46,9 @@ Proof.
       quod idem est.
 Qed.
 
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Support.testing.reflection) :: known ().
+
 (* Support.testing.refutation *)
 Theorem refutation
   : forall {A : Type} {C : Comparable A} (zero : A) (x : A),

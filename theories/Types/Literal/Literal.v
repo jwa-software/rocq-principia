@@ -70,6 +70,9 @@ Proof.
           (Identity.reflexivity &h1)).
 Qed.
 
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Literal.Unsigned.equality.reflection) :: known ().
+
 End equality. (* Literal.Unsigned.equality *)
 
 Instance Unsigned_comparable
@@ -126,6 +129,9 @@ Proof.
         (modus aequans (Literal.HEX.Signed.equality.reflection &h1 &h1),
           (Identity.reflexivity &h1)).
 Qed.
+
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Literal.Signed.equality.reflection) :: known ().
 
 End equality. (* Literal.Signed.equality *)
 
@@ -184,6 +190,9 @@ Proof.
         (modus aequans (Literal.HEX.Fractional.equality.reflection &h1 &h1),
           (Identity.reflexivity &h1)).
 Qed.
+
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Literal.Fractional.equality.reflection) :: known ().
 
 End equality. (* Literal.Fractional.equality *)
 
@@ -1151,6 +1160,9 @@ Proof.
       (modus aequans (Literal.HEX.Unsigned.equality.reflection (convert.into.hex &b1) (convert.into.hex &b1)),
         (Identity.reflexivity (convert.into.hex &b1))).
 Qed.
+
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Literal.Byte.equality.reflection) :: known ().
 
 End equality. (* Literal.Byte.equality *)
 

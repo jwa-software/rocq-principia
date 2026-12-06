@@ -2515,6 +2515,186 @@ Proof.
   quod idem est.
 Qed.
 
+Example core_tactic_all_delivers_per_reflexionem
+  : Nat0.Prime 7%n0.
+Proof.
+  per reflexionem.
+Qed.
+
+Example core_tactic_all_delivers_per_reflexionem_on_a_negation
+  : ~ Nat0.Prime 6%n0.
+Proof.
+  per reflexionem.
+Qed.
+
+Example core_tactic_all_delivers_per_reflexionem_on_a_test_under_assert
+  : ((1%n0 :: 2%n0 :: 3%n0 :: [])%list contains_member 2%n0)%container.
+Proof.
+  per reflexionem.
+Qed.
+
+Example core_tactic_all_delivers_per_reflexionem_on_a_negation_with_a_test_under_assert
+  : ~ ((1%n0 :: 2%n0 :: 3%n0 :: [])%list contains_member 5%n0)%container.
+Proof.
+  per reflexionem.
+Qed.
+
+Example core_tactic_all_delivers_per_reflexionem_on_each_goal
+  : Nat0.Divides 7%n0 91%n0 /\ ~ Nat0.Coprime 6%n0 9%n0.
+Proof.
+  divide et impera; per reflexionem.
+Qed.
+
+Example core_tactic_all_delivers_per_reflexionem_on_evenness
+  : Nat0.Even 90%n0.
+Proof.
+  per reflexionem.
+Qed.
+
+Example core_tactic_all_delivers_per_reflexionem_refusing_a_false_statement
+  : Nat0.Prime 6%n0 -> Nat0.Prime 6%n0.
+Proof.
+  intros h.
+  Fail per reflexionem.
+  ipso &h.
+Qed.
+
+Example core_tactic_all_delivers_per_reflexionem_refusing_a_negated_true_statement
+  : ~ Nat0.Prime 7%n0 -> ~ Nat0.Prime 7%n0.
+Proof.
+  intros h.
+  Fail per reflexionem.
+  ipso &h.
+Qed.
+
+Example core_tactic_all_delivers_per_reflexionem_refusing_a_test_that_does_not_compute
+  : forall (n : Nat0), Nat0.Prime n -> ~ Nat0.Even n -> Nat0.Prime n /\ ~ Nat0.Even n.
+Proof.
+  intros n p o.
+  divide et impera.
+  - Fail per reflexionem.
+    ipso &p.
+  - Fail per reflexionem.
+    ipso &o.
+Qed.
+
+Example core_tactic_all_delivers_per_reflexionem_refusing_a_goal_with_no_registered_law
+  : forall (A : Prop), A -> ~ A -> A /\ ~ A.
+Proof.
+  intros A a n.
+  divide et impera.
+  - Fail per reflexionem.
+    ipso &a.
+  - Fail per reflexionem.
+    ipso &n.
+Qed.
+
+Example core_tactic_all_delivers_per_reflexionem_refusing_a_law_whose_class_has_no_instance
+  : forall (A : Type) (a : A),
+      ((a :: [])%list contains_member a)%container -> ((a :: [])%list contains_member a)%container.
+Proof.
+  intros A a h.
+  Fail per reflexionem.
+  Fail per reflexionem List.membership.reflection.
+  ipso &h.
+Qed.
+
+Example core_tactic_all_delivers_per_reflexionem_with_a_law
+  : Nat0.Prime 7%n0.
+Proof.
+  per reflexionem Nat0.primality.reflection.
+Qed.
+
+Example core_tactic_all_delivers_per_reflexionem_with_a_law_on_a_negation
+  : ~ Nat0.Prime 6%n0.
+Proof.
+  per reflexionem Nat0.primality.reflection.
+Qed.
+
+Example core_tactic_all_delivers_per_reflexionem_with_a_law_put_to_its_arguments
+  : Nat0.Prime 7%n0.
+Proof.
+  Fail per reflexionem (Nat0.primality.reflection 5%n0).
+  per reflexionem (Nat0.primality.reflection 7%n0).
+Qed.
+
+Example core_tactic_all_delivers_per_reflexionem_with_a_law_of_the_context
+  : forall (P : Nat0 -> Prop) (r : forall (n : Nat0), Nat0.test.prime n = true <-> P n),
+      P 7%n0 /\ ~ P 6%n0.
+Proof.
+  intros P r.
+  divide et impera; per reflexionem &r.
+Qed.
+
+Example core_tactic_all_delivers_per_reflexionem_with_a_law_of_a_class
+  : (3 < 5)%n0 /\ ~ (5 < 3)%n0.
+Proof.
+  divide et impera; per reflexionem Ordered.order.strict.reflection.
+Qed.
+
+Example core_tactic_all_delivers_per_reflexionem_with_a_law_stated_in_another_form
+  : Nat0.Even 90%n0.
+Proof.
+  per reflexionem Nat0.divisibility.reflection.
+Qed.
+
+Example core_tactic_all_delivers_per_reflexionem_with_a_law_refusing_a_false_statement
+  : Nat0.Prime 6%n0 -> Nat0.Prime 6%n0.
+Proof.
+  intros h.
+  Fail per reflexionem Nat0.primality.reflection.
+  ipso &h.
+Qed.
+
+Example core_tactic_all_delivers_per_reflexionem_with_a_law_refusing_a_negated_true_statement
+  : ~ Nat0.Prime 7%n0 -> ~ Nat0.Prime 7%n0.
+Proof.
+  intros h.
+  Fail per reflexionem Nat0.primality.reflection.
+  ipso &h.
+Qed.
+
+Example core_tactic_all_delivers_per_reflexionem_with_a_law_refusing_a_test_that_does_not_compute
+  : forall (n : Nat0), Nat0.Prime n -> Nat0.Prime n.
+Proof.
+  intros n p.
+  Fail per reflexionem Nat0.primality.reflection.
+  ipso &p.
+Qed.
+
+Example core_tactic_all_delivers_per_reflexionem_refusing_a_law_that_does_not_reflect_the_goal
+  : Nat0.Prime 7%n0.
+Proof.
+  Fail per reflexionem Nat0.coprimality.reflection.
+  per reflexionem.
+Qed.
+
+Example core_tactic_all_delivers_per_reflexionem_refusing_a_law_that_is_not_a_biconditional
+  : Nat0.Prime 7%n0.
+Proof.
+  Fail per reflexionem Nat0.addition.commutativity.
+  per reflexionem.
+Qed.
+
+Example core_tactic_all_delivers_per_reflexionem_by_a_law_that_takes_an_instance
+  : Tree.Avl.Ordered Nat0.LessThan (Tree.Avl.insert Nat0.compare 2%n0 Tree.Avl.Leaf).
+Proof.
+  per reflexionem.
+Qed.
+
+Example core_tactic_all_delivers_per_reflexionem_on_an_equation
+  : Comparison.Less = Comparison.Less /\ ~ (Comparison.Less = Comparison.Equal).
+Proof.
+  divide et impera; per reflexionem.
+Qed.
+
+Example core_tactic_all_delivers_per_reflexionem_refusing_a_goal_with_two_registered_laws
+  : (1%n0 :: [])%list = (1%n0 :: [])%list.
+Proof.
+  Fail per reflexionem.
+  per reflexionem List.equality.reflection.
+Qed.
+
 Module strict.
 
 Ltac2 Set Local.checking := Strict.
@@ -2562,6 +2742,14 @@ Proof.
     = (n + m)%n   per Nat.addition.commutativity m n.
   euclid (&m + &n)%n
     = (&n + &m)%n   per Nat.addition.commutativity &m &n.
+Qed.
+
+Example core_tactic_all_delivers_strict_checking_of_per_reflexionem
+  : forall (r : forall (n : Nat0), Nat0.test.prime n = true <-> Nat0.Prime n), Nat0.Prime 7%n0.
+Proof.
+  intros r.
+  Fail per reflexionem r.
+  per reflexionem &r.
 Qed.
 
 End strict.
