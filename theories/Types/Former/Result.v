@@ -156,10 +156,8 @@ Theorem injectivity
       @Result.Ok A E a = Result.Ok b -> a = b.
 Proof.
   intros A E a b h.
-  let f := fun (r : Result A E) . match r with | Result.Ok x => x | Result.Error _ => &a end.
-  congru &f, &h |- h'.
-  simpl &f in &h'.
-  ipso &h'.
+  exue &h |- facto.
+  ipso facto.
 Qed.
 
 End ok. (* Result.ok *)
@@ -172,10 +170,8 @@ Theorem injectivity
       @Result.Error A E e = Result.Error f -> e = f.
 Proof.
   intros A E e f h.
-  let g := fun (r : Result A E) . match r with | Result.Ok _ => &e | Result.Error x => x end.
-  congru &g, &h |- h'.
-  simpl &g in &h'.
-  ipso &h'.
+  exue &h |- facto.
+  ipso facto.
 Qed.
 
 End error. (* Result.error *)

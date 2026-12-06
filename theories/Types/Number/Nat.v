@@ -442,10 +442,8 @@ Lemma injectivity
   : forall {m : Nat} {n : Nat}, S m = S n -> m = n.
 Proof.
   intros m n e.
-  let f := fun (x : Nat) . match x with | 1 => m | S y => y end.
-  congru f, e |- e'.
-  simpl in e'.
-  ipso e'.
+  exue &e |- facto.
+  ipso facto.
 Qed.
 
 Module order. (* Nat.successor.order *)

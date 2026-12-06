@@ -5,7 +5,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 # `quod idem est`
 
-`quod idem est` closes a goal `a = b` when `a` and `b` are the same. The two sides are the same when they compute to one term. In Rocq: `reflexivity`. The words are Latin for "which is the same thing".
+`quod idem est` closes a goal `a = b` when `a` and `b` are the same. The two sides are the same when they compute to the same term. In Rocq: `reflexivity`. The words are Latin for "which is the same thing".
 
 Back to [The tactic language](../tactic.md).
 
@@ -67,7 +67,7 @@ After `quod idem est.` the goal is closed.
 | `(fun (x : Nat) . x) = (fun (y : Nat) . y)` | Closed | The names of bound variables do not count. |
 | `Nat.add 1 1 = 2%n` | Closed | The left side computes to `2%n`. |
 | `(~ A) = (A -> Falsum)` | Closed | `~ A` computes to `A -> Falsum`. |
-| `Nat.add n 1 = Nat.add 1 n` | Error | The two sides do not compute to one term. |
+| `Nat.add n 1 = Nat.add 1 n` | Error | The two sides do not compute to the same term. |
 | `A` | Error | The goal is not an equation. |
 | `Verum` | Error | The goal is not an equation. `ipso I.` closes it, with the constructor `I`. |
 

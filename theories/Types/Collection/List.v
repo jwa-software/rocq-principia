@@ -795,12 +795,8 @@ Theorem injectivity
       a :: l = b :: m -> a = b /\ l = m.
 Proof.
   intros A a b l m e.
-  let h := fun (x : List A) . match x with | [] => a | c :: _ => c end.
-  let t := fun (x : List A) . match x with | [] => l | _ :: r => r end.
-  congru &h, &e |- ea.
-  congru &t, &e |- el.
-  simpl in &ea, &el.
-  ipso (conjoin &ea, &el).
+  exue &e |- head tail.
+  ipso (conjoin &head, &tail).
 Qed.
 
 End cons. (* List.cons *)
