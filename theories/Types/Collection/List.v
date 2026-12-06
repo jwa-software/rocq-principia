@@ -3869,6 +3869,23 @@ Proof.
       quod idem est.
 Qed.
 
+(* List.insertion.count *)
+Lemma count
+  : forall {A : Type} (le : A -> A -> Bool) (p : A -> Bool) (a : A) (l : List A),
+      count p (insert le a l) = count p (a :: l).
+Proof.
+  intros A le p a l.
+  match &l with | | b l' by IH end per List.induction.
+  - quod idem est.
+  - simpl in |- *.
+    match (&le &a &b) with | | end.
+    + quod idem est.
+    + simpl in |- *.
+      leibniz &IH in |- *.
+      simpl in |- *.
+      match (&p &a) with | | end; match (&p &b) with | | end; quod idem est.
+Qed.
+
 End insertion. (* List.insertion *)
 
 Module merging. (* List.merging *)
@@ -3973,6 +3990,54 @@ Proof.
         leibniz (Nat0.incrementation.specification (++ &x + &y)%n0),
                 (Nat0.incrementation.specification &y) in |- *.
         ipso (Nat0.addition.left.commutativity (Nat0.Positive Nat.One) (++ &x)%n0 &y).
+Qed.
+
+(* List.merging.count *)
+Theorem count
+  : forall {A : Type} (le : A -> A -> Bool) (p : A -> Bool) (l1 : List A) (l2 : List A),
+      count p (merge le l1 l2) = count p l1 + count p l2.
+Proof.
+  intros A le p l1.
+  lemma left_incrementation : forall (x : Nat0.Fast) (y : Nat0.Fast), ++ (x + y) = ++ x + y.
+  {
+    intros x y.
+    mutatis mutandis in |- *.
+    let u := Nat0.Fast.convert.into.nat0 &x in |- *.
+    let v := Nat0.Fast.convert.into.nat0 &y in |- *.
+    leibniz (Nat0.incrementation.specification (&u + &v)%n0),
+            (Nat0.incrementation.specification &u),
+            (Nat0.addition.associativity Nat.One &u &v) in |- *.
+    quod idem est.
+  }
+  lemma right_incrementation : forall (x : Nat0.Fast) (y : Nat0.Fast), ++ (x + y) = x + ++ y.
+  {
+    intros x y.
+    mutatis mutandis in |- *.
+    let u := Nat0.Fast.convert.into.nat0 &x in |- *.
+    let v := Nat0.Fast.convert.into.nat0 &y in |- *.
+    leibniz (Nat0.incrementation.specification (&u + &v)%n0),
+            (Nat0.incrementation.specification &v) in |- *.
+    ipso (Nat0.addition.left.commutativity (Nat0.Positive Nat.One) &u &v).
+  }
+  match &l1 with | | a l1' by IH1 end per List.induction.
+  - intros l2.
+    quod idem est.
+  - intros l2.
+    match &l2 with | | c l2' by IH2 end per List.induction.
+    + match (Nat0.Fast.addition.identity (count &p (&a :: &l1'))) with | _ r end.
+      ipso &r.
+    + simpl in |- *.
+      match (&le &a &c) with | | end.
+      * simpl in |- *.
+        let proof h := &IH1 (&c :: &l2').
+        simpl in &h.
+        leibniz &h in |- *.
+        match (&p &a) with | | end; match (&p &c) with | | end;
+          try quod idem est, ipso (&left_incrementation _ _).
+      * simpl in &IH2 |- *.
+        leibniz &IH2 in |- *.
+        match (&p &a) with | | end; match (&p &c) with | | end;
+          try quod idem est, ipso (&right_incrementation _ _).
 Qed.
 
 (* List.merging.sortedness *)
@@ -4152,6 +4217,21 @@ Proof.
     quod idem est.
 Qed.
 
+(* List.sorting.insertion.preservation.count *)
+Theorem count
+  : forall {A : Type} (le : A -> A -> Bool) (p : A -> Bool) (l : List A),
+      count p (sort.insertion le l) = count p l.
+Proof.
+  intros A le p l.
+  match &l with | | a l' by IH end per List.induction.
+  - quod idem est.
+  - simpl in |- *.
+    leibniz (insertion.count &le &p &a (sort.insertion &le &l')) in |- *.
+    simpl in |- *.
+    leibniz &IH in |- *.
+    quod idem est.
+Qed.
+
 End preservation. (* List.sorting.insertion.preservation *)
 
 End insertion. (* List.sorting.insertion *)
@@ -4236,6 +4316,46 @@ Proof.
       let proof facto := Nat0.Fast.addition.associativity
         (length &l) (length (&d :: &m'))
         (length (fold.right (List.merge &le) [] &s')).
+      ipso facto.
+Qed.
+
+(* List.sorting.merge.push.count *)
+Lemma count
+  : forall {A : Type} (le : A -> A -> Bool) (p : A -> Bool) (s : List (List A)) (l : List A),
+      count p (fold.right (List.merge le) [] (sort.merge.push le l s))
+      = count p l + count p (fold.right (List.merge le) [] s).
+Proof.
+  intros A le p s.
+  match &s with | | m s' by IH end per List.induction.
+  - intros l.
+    simpl in |- *.
+    leibniz (merging.count &le &p &l []) in |- *.
+    quod idem est.
+  - intros l.
+    match &m with | | d m' end.
+    + simpl in |- *.
+      leibniz (merging.count &le &p &l (fold.right (List.merge &le) [] &s')) in |- *.
+      quod idem est.
+    + lemma unfolding
+        : fold.right (List.merge &le) [] (sort.merge.push &le &l ((&d :: &m') :: &s'))
+          = fold.right (List.merge &le) []
+              (sort.merge.push &le (List.merge &le &l (&d :: &m')) &s').
+      {
+        quod idem est.
+      }
+      lemma folding
+        : fold.right (List.merge &le) [] ((&d :: &m') :: &s')
+          = List.merge &le (&d :: &m') (fold.right (List.merge &le) [] &s').
+      {
+        quod idem est.
+      }
+      leibniz &unfolding, (&IH (List.merge &le &l (&d :: &m'))), &folding in |- *.
+      leibniz (merging.count &le &p &l (&d :: &m')),
+        (merging.count &le &p (&d :: &m') (fold.right (List.merge &le) [] &s'))
+        in |- *.
+      let proof facto := Nat0.Fast.addition.associativity
+        (count &p &l) (count &p (&d :: &m'))
+        (count &p (fold.right (List.merge &le) [] &s')).
       ipso facto.
 Qed.
 
@@ -4441,6 +4561,36 @@ Proof.
     leibniz &one, &cons in |- *.
     mutatis mutandis in |- *.
     ipso (symm (Nat0.incrementation.specification (Nat0.Fast.convert.into.nat0 (length &l')))).
+Qed.
+
+(* List.sorting.merge.preservation.count *)
+Theorem count
+  : forall {A : Type} (le : A -> A -> Bool) (p : A -> Bool) (l : List A),
+      count p (sort.merge le l) = count p l.
+Proof.
+  intros A le p l.
+  simpl sort.merge in |- *.
+  match &l with | | a l' by IH end per List.induction.
+  - quod idem est.
+  - lemma unfolding
+      : fold.right (List.merge &le) []
+          (fold.right
+            (fun (x : &A) (s : List (List &A)) . sort.merge.push &le (x :: []) s) [] (&a :: &l'))
+        = fold.right (List.merge &le) []
+            (sort.merge.push &le (&a :: [])
+              (fold.right
+                (fun (x : &A) (s : List (List &A)) . sort.merge.push &le (x :: []) s) [] &l')).
+    {
+      quod idem est.
+    }
+    leibniz &unfolding in |- *.
+    leibniz (sorting.merge.push.count &le &p
+              (fold.right
+                (fun (x : &A) (s : List (List &A)) . sort.merge.push &le (x :: []) s) [] &l')
+              (&a :: []))
+      in |- *.
+    leibniz &IH in |- *.
+    ipso (counting.additivity.over.concatenation &p (&a :: []) &l').
 Qed.
 
 End preservation. (* List.sorting.merge.preservation *)
