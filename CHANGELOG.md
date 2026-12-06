@@ -5,7 +5,14 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 # Changelog
 
-The releases 0.7.1 to 0.19.5 list their pull requests; each pull request's description lists its breaking changes, every name removed or renamed with what replaces it.
+The releases 0.7.1 to 0.19.6 list their pull requests; each pull request's description lists its breaking changes, every name removed or renamed with what replaces it.
+
+## 0.19.6 -- 2026-12-06
+
+- feat(tactic): add exue, the outermost constructor taken off an equation (#261)
+- feat(tactic): add ut supra, the goal closed by an item of the context (#262)
+- feat(tactic): add quod est absurdum, the goal closed by an impossible item of the context (#263)
+- feat(tactic): add per reflexionem, a statement proved by computing the test that decides it (#264)
 
 ## 0.19.5 -- 2026-12-06
 
