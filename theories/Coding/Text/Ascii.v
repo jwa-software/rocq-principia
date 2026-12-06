@@ -544,7 +544,6 @@ Proof.
     match &b2 with | Zero | One end;
     match &b1 with | Zero | One end;
     match &b0 with | Zero | One end;
-    simpl test.en.upper, test.en.lower in |- *;
     quod idem est.
 Qed.
 
@@ -579,7 +578,6 @@ Proof.
     match &b2 with | Zero | One end;
     match &b1 with | Zero | One end;
     match &b0 with | Zero | One end;
-    simpl case.en.upper, test.en.lower, convert.from.byte in |- *;
     quod idem est.
 Qed.
 
@@ -600,7 +598,6 @@ Proof.
     match &b2 with | Zero | One end;
     match &b1 with | Zero | One end;
     match &b0 with | Zero | One end;
-    simpl case.en.upper, case.en.lower, test.en.lower, test.en.upper, convert.from.byte in |- *;
     quod idem est.
 Qed.
 
@@ -647,7 +644,6 @@ Proof.
     match &b2 with | Zero | One end;
     match &b1 with | Zero | One end;
     match &b0 with | Zero | One end;
-    simpl case.en.lower, test.en.upper, convert.from.byte in |- *;
     quod idem est.
 Qed.
 
@@ -668,7 +664,6 @@ Proof.
     match &b2 with | Zero | One end;
     match &b1 with | Zero | One end;
     match &b0 with | Zero | One end;
-    simpl case.en.lower, case.en.upper, test.en.upper, test.en.lower, convert.from.byte in |- *;
     quod idem est.
 Qed.
 
