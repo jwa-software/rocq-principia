@@ -26,3 +26,4 @@ From Principia Require Export Tactic.MV.
 From Principia Require Export Tactic.QUOD_IDEM_EST.
 From Principia Require Export Tactic.RM.
 From Principia Require Export Tactic.SIMPL.
+From Principia Require Export Tactic.TRY.
