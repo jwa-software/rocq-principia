@@ -11,6 +11,7 @@ From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Base.Comparison.
 From Principia Require Import Types.Collection.List.
 From Principia Require Import Types.Former.Option.
+From Principia Require Import Types.Former.Product.
 From Principia Require Import Types.Literal.Literal.
 From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat0.
@@ -70,6 +71,11 @@ End byte. (* Word.W32.byte *)
 (* Word.W32.Zero *)
 (* [W32] *)
 Definition Zero := Word.W32.introduction Byte.Zero Byte.Zero Byte.Zero Byte.Zero.
+
+(* The number of values, 4294967296 (2^32), written in binary digits. *)
+(* Word.W32.modulus *)
+(* [Nat.Fast] *)
+Definition modulus := 100000000000000000000000000000000%nat_fast.
 
 (* Word.W32.flip *)
 (* [W32 -> W32] *)
@@ -335,6 +341,24 @@ Module convert. (* Word.W32.convert *)
 
 Module into. (* Word.W32.convert.into *)
 
+Module nat0. (* Word.W32.convert.into.nat0 *)
+
+(* The bits read as a number in base two, the most significant first, from 0
+ * to 4294967295.
+ *)
+(* Word.W32.convert.into.nat0.fast *)
+(* [W32 -> Nat0.Fast] *)
+Definition fast := fun (x : W32) .
+  match x with
+  | Word.W32.introduction x3 x2 x1 x0 =>
+      Byte.append.nat0.fast
+        (Byte.append.nat0.fast
+          (Byte.append.nat0.fast (Byte.append.nat0.fast Nat0.Fast.Zero x3) x2) x1)
+        x0
+  end.
+
+End nat0. (* Word.W32.convert.into.nat0 *)
+
 (* The four bytes as the order [e] lays them out: the least significant
  * first when it is little-endian, the most significant first when it is big.
  *)
@@ -375,6 +399,20 @@ Definition numeral := fun (x : W32) .
 End into. (* Word.W32.convert.into *)
 
 Module from. (* Word.W32.convert.from *)
+
+Module nat0. (* Word.W32.convert.from.nat0 *)
+
+(* The lowest thirty-two bits of [n]. *)
+(* Word.W32.convert.from.nat0.fast *)
+(* [Nat0.Fast -> W32] *)
+Definition fast := fun (n : Nat0.Fast) .
+  (let s0 := Byte.split.nat0.fast n in
+   let s1 := Byte.split.nat0.fast (pi_2 s0) in
+   let s2 := Byte.split.nat0.fast (pi_2 s1) in
+   let s3 := Byte.split.nat0.fast (pi_2 s2) in
+   Word.W32.introduction (pi_1 s3) (pi_1 s2) (pi_1 s1) (pi_1 s0))%prod.
+
+End nat0. (* Word.W32.convert.from.nat0 *)
 
 (* The word the bytes of [l] spell in the order [e], or [None] for a list of
  * any length but four.
@@ -605,6 +643,8 @@ Module Width <: Word.Width. (* Word.W32.Width *)
 Definition T := T.
 (* Word.W32.Width.bits *)
 Definition bits := 100000%nat0_fast.
+(* Word.W32.Width.modulus *)
+Definition modulus := modulus.
 (* Word.W32.Width.Zero *)
 Definition Zero := Zero.
 (* Word.W32.Width.flip *)
@@ -641,12 +681,26 @@ Module into. (* Word.W32.Width.convert.into *)
 (* Word.W32.Width.convert.into.bytes *)
 Definition bytes := convert.into.bytes.
 
+Module nat0. (* Word.W32.Width.convert.into.nat0 *)
+
+(* Word.W32.Width.convert.into.nat0.fast *)
+Definition fast := convert.into.nat0.fast.
+
+End nat0. (* Word.W32.Width.convert.into.nat0 *)
+
 End into. (* Word.W32.Width.convert.into *)
 
 Module from. (* Word.W32.Width.convert.from *)
 
 (* Word.W32.Width.convert.from.bytes *)
 Definition bytes := convert.from.bytes.
+
+Module nat0. (* Word.W32.Width.convert.from.nat0 *)
+
+(* Word.W32.Width.convert.from.nat0.fast *)
+Definition fast := convert.from.nat0.fast.
+
+End nat0. (* Word.W32.Width.convert.from.nat0 *)
 
 End from. (* Word.W32.Width.convert.from *)
 
@@ -736,6 +790,114 @@ Proof.
 Qed.
 
 End bytes. (* Word.W32.Width.conversion.bytes *)
+
+Module nat0. (* Word.W32.Width.conversion.nat0 *)
+
+Module fast. (* Word.W32.Width.conversion.nat0.fast *)
+
+(* Word.W32.Width.conversion.nat0.fast.boundedness *)
+Theorem boundedness
+  : forall (x : T), (convert.into.nat0.fast x < Nat0.Fast.Positive modulus)%nat0_fast.
+Proof.
+  intro x.
+  match &x with | introduction x3 x2 x1 x0 end.
+  lemma unity : (0 < 1)%nat0_fast.
+  {
+    simpl Nat0.Fast.LessThan in |- *.
+    exists Nat.Fast.Unity.
+    quod idem est.
+  }
+  ipso
+    (Byte.conversion.nat0.fast.boundedness.propagation _ _ &x0
+      (Byte.conversion.nat0.fast.boundedness.propagation _ _ &x1
+        (Byte.conversion.nat0.fast.boundedness.propagation _ _ &x2
+          (Byte.conversion.nat0.fast.boundedness.propagation _ _ &x3 &unity)))).
+Qed.
+
+(* Word.W32.Width.conversion.nat0.fast.reduction *)
+Theorem reduction
+  : forall (n : Nat0.Fast),
+      convert.into.nat0.fast (convert.from.nat0.fast n) = (n %. modulus)%nat0_fast.
+Proof.
+  intro n.
+  lemma step
+    : forall (m : Nat0.Fast) (k : Nat.Fast) (t : Nat0.Fast),
+        t = ((pi_2 (Byte.split.nat0.fast m))%prod %. k)%nat0_fast ->
+        Byte.append.nat0.fast t (pi_1 (Byte.split.nat0.fast m))%prod
+        = (m %. (k * Byte.modulus)%nat_fast)%nat0_fast.
+  {
+    intros m k t e.
+    leibniz &e in |- *.
+    ipso (Byte.conversion.nat0.fast.reduction.propagation &m &k).
+  }
+  let r0 := (pi_2 (Byte.split.nat0.fast &n))%prod.
+  let r1 := (pi_2 (Byte.split.nat0.fast &r0))%prod.
+  let r2 := (pi_2 (Byte.split.nat0.fast &r1))%prod.
+  let k1 := Byte.modulus.
+  let k2 := (&k1 * Byte.modulus)%nat_fast.
+  let k3 := (&k2 * Byte.modulus)%nat_fast.
+  ipso
+    (&step &n &k3 _
+      (&step &r0 &k2 _
+        (&step &r1 &k1 _ (Byte.conversion.nat0.fast.reduction &r2)))).
+Qed.
+
+(* Word.W32.Width.conversion.nat0.fast.section *)
+Theorem section
+  : forall (x : T), convert.from.nat0.fast (convert.into.nat0.fast x) = x.
+Proof.
+  intro x.
+  lemma cancel
+    : forall (a : Nat0.Fast) (b : Nat0.Fast) (y : Byte) (z : Byte),
+        Byte.append.nat0.fast a y = Byte.append.nat0.fast b z -> a = b /\ y = z.
+  {
+    intros a b y z e.
+    congru Byte.split.nat0.fast, &e |- s.
+    leibniz
+      (Byte.conversion.nat0.fast.splitting.inversion.appending &a &y),
+      (Byte.conversion.nat0.fast.splitting.inversion.appending &b &z)
+      in &s.
+    divide et impera.
+    - ipso (congru Product.second, &s).
+    - ipso (congru Product.first, &s).
+  }
+  lemma injective
+    : forall (u : T) (v : T), convert.into.nat0.fast u = convert.into.nat0.fast v -> u = v.
+  {
+    intros u v e.
+    match &u with | introduction u3 u2 u1 u0 end.
+    match &v with | introduction v3 v2 v1 v0 end.
+    simpl convert.into.nat0.fast, Word.W32.convert.into.nat0.fast in &e.
+    match (&cancel _ _ _ _ &e) with | e1 q0 end.
+    match (&cancel _ _ _ _ &e1) with | e2 q1 end.
+    match (&cancel _ _ _ _ &e2) with | e3 q2 end.
+    match (&cancel _ _ _ _ &e3) with | _ q3 end.
+    leibniz &q0, &q1, &q2, &q3 in |- *.
+    quod idem est.
+  }
+  lemma small
+    : forall (m : Nat0.Fast), (m < Nat0.Fast.Positive modulus -> m %. modulus = m)%nat0_fast.
+  {
+    intros m h.
+    mutatis mutandis in &h |- *.
+    ipso (Nat0.modulo.identity _ _ &h).
+  }
+  lemma fixed
+    : convert.into.nat0.fast (convert.from.nat0.fast (convert.into.nat0.fast &x))
+      = convert.into.nat0.fast &x.
+  {
+    leibniz
+      (reduction (convert.into.nat0.fast &x)),
+      (&small (convert.into.nat0.fast &x) (boundedness &x))
+      in |- *.
+    quod idem est.
+  }
+  ipso (&injective _ _ &fixed).
+Qed.
+
+End fast. (* Word.W32.Width.conversion.nat0.fast *)
+
+End nat0. (* Word.W32.Width.conversion.nat0 *)
 
 End conversion. (* Word.W32.Width.conversion *)
 

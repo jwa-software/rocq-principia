@@ -8,6 +8,7 @@ From Principia Require Import Core.All.
 From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Collection.List.
 From Principia Require Import Types.Former.Option.
+From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Typeclass.Comparable.
 
@@ -28,6 +29,10 @@ Parameter Inline T : Type.
 (* The number of bits, after which a rotation comes back. *)
 (* Word.Width.bits *)
 Parameter Inline bits : Nat0.Fast.
+
+(* The number of values, two to the power of [bits]. *)
+(* Word.Width.modulus *)
+Parameter Inline modulus : Nat.Fast.
 
 (* Word.Width.Zero *)
 Parameter Inline Zero : T.
@@ -65,12 +70,28 @@ Module into. (* Word.Width.convert.into *)
 (* Word.Width.convert.into.bytes *)
 Parameter Inline bytes : Endian -> T -> List Byte.
 
+Module nat0. (* Word.Width.convert.into.nat0 *)
+
+(* The bits read as a number in base two, the most significant first. *)
+(* Word.Width.convert.into.nat0.fast *)
+Parameter Inline fast : T -> Nat0.Fast.
+
+End nat0. (* Word.Width.convert.into.nat0 *)
+
 End into. (* Word.Width.convert.into *)
 
 Module from. (* Word.Width.convert.from *)
 
 (* Word.Width.convert.from.bytes *)
 Parameter Inline bytes : Endian -> List Byte -> Option T.
+
+Module nat0. (* Word.Width.convert.from.nat0 *)
+
+(* The lowest [bits] bits of a number. *)
+(* Word.Width.convert.from.nat0.fast *)
+Parameter Inline fast : Nat0.Fast -> T.
+
+End nat0. (* Word.Width.convert.from.nat0 *)
 
 End from. (* Word.Width.convert.from *)
 
@@ -126,6 +147,27 @@ Parameter equality
           (convert.into.bytes Endian.Big x) (convert.into.bytes Endian.Big y).
 
 End bytes. (* Word.Width.conversion.bytes *)
+
+Module nat0. (* Word.Width.conversion.nat0 *)
+
+Module fast. (* Word.Width.conversion.nat0.fast *)
+
+(* Word.Width.conversion.nat0.fast.boundedness *)
+Parameter boundedness
+  : forall (x : T), (convert.into.nat0.fast x < Nat0.Fast.Positive modulus)%nat0_fast.
+
+(* Word.Width.conversion.nat0.fast.reduction *)
+Parameter reduction
+  : forall (n : Nat0.Fast),
+      convert.into.nat0.fast (convert.from.nat0.fast n) = (n %. modulus)%nat0_fast.
+
+(* Word.Width.conversion.nat0.fast.section *)
+Parameter section
+  : forall (x : T), convert.from.nat0.fast (convert.into.nat0.fast x) = x.
+
+End fast. (* Word.Width.conversion.nat0.fast *)
+
+End nat0. (* Word.Width.conversion.nat0 *)
 
 End conversion. (* Word.Width.conversion *)
 
@@ -261,6 +303,45 @@ Proof.
 Qed.
 
 End bytes. (* Word.Laws.conversion.bytes *)
+
+Module nat0. (* Word.Laws.conversion.nat0 *)
+
+Module fast. (* Word.Laws.conversion.nat0.fast *)
+
+(* The number a word is read as is below the number of its values. *)
+(* Word.Laws.conversion.nat0.fast.boundedness *)
+Theorem boundedness
+  : forall (x : W.T),
+      (W.convert.into.nat0.fast x < Nat0.Fast.Positive W.modulus)%nat0_fast.
+Proof.
+  intro x.
+  ipso (W.conversion.nat0.fast.boundedness &x).
+Qed.
+
+(* A number written as a word and read back is its remainder by the number
+ * of values.
+ *)
+(* Word.Laws.conversion.nat0.fast.reduction *)
+Theorem reduction
+  : forall (n : Nat0.Fast),
+      W.convert.into.nat0.fast (W.convert.from.nat0.fast n) = (n %. W.modulus)%nat0_fast.
+Proof.
+  intro n.
+  ipso (W.conversion.nat0.fast.reduction &n).
+Qed.
+
+(* A word read as a number and written back is unchanged. *)
+(* Word.Laws.conversion.nat0.fast.section *)
+Theorem section
+  : forall (x : W.T), W.convert.from.nat0.fast (W.convert.into.nat0.fast x) = x.
+Proof.
+  intro x.
+  ipso (W.conversion.nat0.fast.section &x).
+Qed.
+
+End fast. (* Word.Laws.conversion.nat0.fast *)
+
+End nat0. (* Word.Laws.conversion.nat0 *)
 
 End conversion. (* Word.Laws.conversion *)
 

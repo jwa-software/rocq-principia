@@ -11,6 +11,7 @@ From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Base.Comparison.
 From Principia Require Import Types.Collection.List.
 From Principia Require Import Types.Former.Option.
+From Principia Require Import Types.Former.Product.
 From Principia Require Import Types.Literal.Literal.
 From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat0.
@@ -55,6 +56,11 @@ End byte. (* Word.W16.byte *)
 (* Word.W16.Zero *)
 (* [W16] *)
 Definition Zero := Word.W16.introduction Byte.Zero Byte.Zero.
+
+(* The number of values, 65536 (2^16), written in binary digits. *)
+(* Word.W16.modulus *)
+(* [Nat.Fast] *)
+Definition modulus := 10000000000000000%nat_fast.
 
 (* Word.W16.flip *)
 (* [W16 -> W16] *)
@@ -294,6 +300,21 @@ Module convert. (* Word.W16.convert *)
 
 Module into. (* Word.W16.convert.into *)
 
+Module nat0. (* Word.W16.convert.into.nat0 *)
+
+(* The bits read as a number in base two, the most significant first, from 0
+ * to 65535.
+ *)
+(* Word.W16.convert.into.nat0.fast *)
+(* [W16 -> Nat0.Fast] *)
+Definition fast := fun (x : W16) .
+  match x with
+  | Word.W16.introduction x1 x0 =>
+      Byte.append.nat0.fast (Byte.append.nat0.fast Nat0.Fast.Zero x1) x0
+  end.
+
+End nat0. (* Word.W16.convert.into.nat0 *)
+
 (* The two bytes as the order [e] lays them out: the least significant first
  * when it is little-endian, the most significant first when it is big.
  *)
@@ -323,6 +344,18 @@ Definition numeral := fun (x : W16) .
 End into. (* Word.W16.convert.into *)
 
 Module from. (* Word.W16.convert.from *)
+
+Module nat0. (* Word.W16.convert.from.nat0 *)
+
+(* The lowest sixteen bits of [n]. *)
+(* Word.W16.convert.from.nat0.fast *)
+(* [Nat0.Fast -> W16] *)
+Definition fast := fun (n : Nat0.Fast) .
+  (let s0 := Byte.split.nat0.fast n in
+   let s1 := Byte.split.nat0.fast (pi_2 s0) in
+   Word.W16.introduction (pi_1 s1) (pi_1 s0))%prod.
+
+End nat0. (* Word.W16.convert.from.nat0 *)
 
 (* The half word the bytes of [l] spell in the order [e], or [None] for a
  * list of any length but two.
@@ -546,6 +579,8 @@ Module Width <: Word.Width. (* Word.W16.Width *)
 Definition T := T.
 (* Word.W16.Width.bits *)
 Definition bits := 10000%nat0_fast.
+(* Word.W16.Width.modulus *)
+Definition modulus := modulus.
 (* Word.W16.Width.Zero *)
 Definition Zero := Zero.
 (* Word.W16.Width.flip *)
@@ -582,12 +617,26 @@ Module into. (* Word.W16.Width.convert.into *)
 (* Word.W16.Width.convert.into.bytes *)
 Definition bytes := convert.into.bytes.
 
+Module nat0. (* Word.W16.Width.convert.into.nat0 *)
+
+(* Word.W16.Width.convert.into.nat0.fast *)
+Definition fast := convert.into.nat0.fast.
+
+End nat0. (* Word.W16.Width.convert.into.nat0 *)
+
 End into. (* Word.W16.Width.convert.into *)
 
 Module from. (* Word.W16.Width.convert.from *)
 
 (* Word.W16.Width.convert.from.bytes *)
 Definition bytes := convert.from.bytes.
+
+Module nat0. (* Word.W16.Width.convert.from.nat0 *)
+
+(* Word.W16.Width.convert.from.nat0.fast *)
+Definition fast := convert.from.nat0.fast.
+
+End nat0. (* Word.W16.Width.convert.from.nat0 *)
 
 End from. (* Word.W16.Width.convert.from *)
 
@@ -677,6 +726,102 @@ Proof.
 Qed.
 
 End bytes. (* Word.W16.Width.conversion.bytes *)
+
+Module nat0. (* Word.W16.Width.conversion.nat0 *)
+
+Module fast. (* Word.W16.Width.conversion.nat0.fast *)
+
+(* Word.W16.Width.conversion.nat0.fast.boundedness *)
+Theorem boundedness
+  : forall (x : T), (convert.into.nat0.fast x < Nat0.Fast.Positive modulus)%nat0_fast.
+Proof.
+  intro x.
+  match &x with | introduction x1 x0 end.
+  lemma unity : (0 < 1)%nat0_fast.
+  {
+    simpl Nat0.Fast.LessThan in |- *.
+    exists Nat.Fast.Unity.
+    quod idem est.
+  }
+  ipso
+    (Byte.conversion.nat0.fast.boundedness.propagation _ _ &x0
+      (Byte.conversion.nat0.fast.boundedness.propagation _ _ &x1 &unity)).
+Qed.
+
+(* Word.W16.Width.conversion.nat0.fast.reduction *)
+Theorem reduction
+  : forall (n : Nat0.Fast),
+      convert.into.nat0.fast (convert.from.nat0.fast n) = (n %. modulus)%nat0_fast.
+Proof.
+  intro n.
+  lemma step
+    : forall (m : Nat0.Fast) (k : Nat.Fast) (t : Nat0.Fast),
+        t = ((pi_2 (Byte.split.nat0.fast m))%prod %. k)%nat0_fast ->
+        Byte.append.nat0.fast t (pi_1 (Byte.split.nat0.fast m))%prod
+        = (m %. (k * Byte.modulus)%nat_fast)%nat0_fast.
+  {
+    intros m k t e.
+    leibniz &e in |- *.
+    ipso (Byte.conversion.nat0.fast.reduction.propagation &m &k).
+  }
+  let r0 := (pi_2 (Byte.split.nat0.fast &n))%prod.
+  ipso (&step &n Byte.modulus _ (Byte.conversion.nat0.fast.reduction &r0)).
+Qed.
+
+(* Word.W16.Width.conversion.nat0.fast.section *)
+Theorem section
+  : forall (x : T), convert.from.nat0.fast (convert.into.nat0.fast x) = x.
+Proof.
+  intro x.
+  lemma cancel
+    : forall (a : Nat0.Fast) (b : Nat0.Fast) (y : Byte) (z : Byte),
+        Byte.append.nat0.fast a y = Byte.append.nat0.fast b z -> a = b /\ y = z.
+  {
+    intros a b y z e.
+    congru Byte.split.nat0.fast, &e |- s.
+    leibniz
+      (Byte.conversion.nat0.fast.splitting.inversion.appending &a &y),
+      (Byte.conversion.nat0.fast.splitting.inversion.appending &b &z)
+      in &s.
+    divide et impera.
+    - ipso (congru Product.second, &s).
+    - ipso (congru Product.first, &s).
+  }
+  lemma injective
+    : forall (u : T) (v : T), convert.into.nat0.fast u = convert.into.nat0.fast v -> u = v.
+  {
+    intros u v e.
+    match &u with | introduction u1 u0 end.
+    match &v with | introduction v1 v0 end.
+    simpl convert.into.nat0.fast, Word.W16.convert.into.nat0.fast in &e.
+    match (&cancel _ _ _ _ &e) with | e1 q0 end.
+    match (&cancel _ _ _ _ &e1) with | _ q1 end.
+    leibniz &q0, &q1 in |- *.
+    quod idem est.
+  }
+  lemma small
+    : forall (m : Nat0.Fast), (m < Nat0.Fast.Positive modulus -> m %. modulus = m)%nat0_fast.
+  {
+    intros m h.
+    mutatis mutandis in &h |- *.
+    ipso (Nat0.modulo.identity _ _ &h).
+  }
+  lemma fixed
+    : convert.into.nat0.fast (convert.from.nat0.fast (convert.into.nat0.fast &x))
+      = convert.into.nat0.fast &x.
+  {
+    leibniz
+      (reduction (convert.into.nat0.fast &x)),
+      (&small (convert.into.nat0.fast &x) (boundedness &x))
+      in |- *.
+    quod idem est.
+  }
+  ipso (&injective _ _ &fixed).
+Qed.
+
+End fast. (* Word.W16.Width.conversion.nat0.fast *)
+
+End nat0. (* Word.W16.Width.conversion.nat0 *)
 
 End conversion. (* Word.W16.Width.conversion *)
 

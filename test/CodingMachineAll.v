@@ -138,6 +138,126 @@ Example coding_machine_all_delivers_byte_conversion_nat0_fast_splitting
       = (Byte.convert.from.nat0.fast n, (n /. Byte.modulus)%nat0_fast)%prod
   := Byte.conversion.nat0.fast.splitting.
 
+Example coding_machine_all_delivers_byte_conversion_nat0_fast_splitting_inversion_appending
+  : forall (n : Nat0.Fast) (x : Byte),
+      Byte.split.nat0.fast (Byte.append.nat0.fast n x) = (x, n)%prod
+  := Byte.conversion.nat0.fast.splitting.inversion.appending.
+
+Example coding_machine_all_delivers_byte_conversion_nat0_fast_boundedness_propagation
+  : forall (m : Nat0.Fast) (k : Nat0.Fast) (x : Byte),
+      (m < k -> Byte.append.nat0.fast m x < k * Byte.modulus)%nat0_fast
+  := Byte.conversion.nat0.fast.boundedness.propagation.
+
+Example coding_machine_all_delivers_byte_conversion_nat0_fast_reduction_propagation
+  : forall (n : Nat0.Fast) (k : Nat.Fast),
+      (Byte.append.nat0.fast
+          ((pi_2 (Byte.split.nat0.fast n))%prod %. k) (pi_1 (Byte.split.nat0.fast n))%prod
+        = n %. (k * Byte.modulus)%nat_fast)%nat0_fast
+  := Byte.conversion.nat0.fast.reduction.propagation.
+
+Example coding_machine_all_delivers_w8
+  : Word.W8 = Byte
+  := Identity.reflexivity _.
+
+Example coding_machine_all_delivers_w8_conversion_nat0_fast_section
+  : forall (x : Word.W8), Word.W8.convert.from.nat0.fast (Word.W8.convert.into.nat0.fast x) = x
+  := Word.W8.conversion.nat0.fast.section.
+
+Example coding_machine_all_computes_w16_convert_into_nat0_fast
+  : Word.W16.convert.into.nat0.fast 0x0102%w16 = 100000010%nat0_fast
+  := Identity.reflexivity _.
+
+Example coding_machine_all_computes_w16_convert_from_nat0_fast
+  : Word.W16.convert.from.nat0.fast 10000000100000010%nat0_fast = 0x0102%w16
+  := Identity.reflexivity _.
+
+Example coding_machine_all_delivers_w16_conversion_nat0_fast_boundedness
+  : forall (x : Word.W16), (Word.W16.convert.into.nat0.fast x < Word.W16.modulus)%nat0_fast
+  := Word.W16.conversion.nat0.fast.boundedness.
+
+Example coding_machine_all_delivers_w16_conversion_nat0_fast_reduction
+  : forall (n : Nat0.Fast),
+      Word.W16.convert.into.nat0.fast (Word.W16.convert.from.nat0.fast n)
+      = (n %. Word.W16.modulus)%nat0_fast
+  := Word.W16.conversion.nat0.fast.reduction.
+
+Example coding_machine_all_delivers_w16_conversion_nat0_fast_section
+  : forall (x : Word.W16),
+      Word.W16.convert.from.nat0.fast (Word.W16.convert.into.nat0.fast x) = x
+  := Word.W16.conversion.nat0.fast.section.
+
+Example coding_machine_all_computes_w32_convert_into_nat0_fast
+  : Word.W32.convert.into.nat0.fast 0x00000102%w32 = 100000010%nat0_fast
+  := Identity.reflexivity _.
+
+Example coding_machine_all_computes_w32_convert_from_nat0_fast
+  : Word.W32.convert.from.nat0.fast 100000010%nat0_fast = 0x00000102%w32
+  := Identity.reflexivity _.
+
+Example coding_machine_all_delivers_w32_conversion_nat0_fast_boundedness
+  : forall (x : Word.W32), (Word.W32.convert.into.nat0.fast x < Word.W32.modulus)%nat0_fast
+  := Word.W32.conversion.nat0.fast.boundedness.
+
+Example coding_machine_all_delivers_w32_conversion_nat0_fast_reduction
+  : forall (n : Nat0.Fast),
+      Word.W32.convert.into.nat0.fast (Word.W32.convert.from.nat0.fast n)
+      = (n %. Word.W32.modulus)%nat0_fast
+  := Word.W32.conversion.nat0.fast.reduction.
+
+Example coding_machine_all_delivers_w32_conversion_nat0_fast_section
+  : forall (x : Word.W32),
+      Word.W32.convert.from.nat0.fast (Word.W32.convert.into.nat0.fast x) = x
+  := Word.W32.conversion.nat0.fast.section.
+
+Example coding_machine_all_computes_w64_convert_into_nat0_fast
+  : Word.W64.convert.into.nat0.fast 0x0000000000000102%w64 = 100000010%nat0_fast
+  := Identity.reflexivity _.
+
+Example coding_machine_all_computes_w64_convert_from_nat0_fast
+  : Word.W64.convert.from.nat0.fast 100000010%nat0_fast = 0x0000000000000102%w64
+  := Identity.reflexivity _.
+
+Example coding_machine_all_delivers_w64_conversion_nat0_fast_boundedness
+  : forall (x : Word.W64), (Word.W64.convert.into.nat0.fast x < Word.W64.modulus)%nat0_fast
+  := Word.W64.conversion.nat0.fast.boundedness.
+
+Example coding_machine_all_delivers_w64_conversion_nat0_fast_reduction
+  : forall (n : Nat0.Fast),
+      Word.W64.convert.into.nat0.fast (Word.W64.convert.from.nat0.fast n)
+      = (n %. Word.W64.modulus)%nat0_fast
+  := Word.W64.conversion.nat0.fast.reduction.
+
+Example coding_machine_all_delivers_w64_conversion_nat0_fast_section
+  : forall (x : Word.W64),
+      Word.W64.convert.from.nat0.fast (Word.W64.convert.into.nat0.fast x) = x
+  := Word.W64.conversion.nat0.fast.section.
+
+Example coding_machine_all_computes_w128_convert_into_nat0_fast
+  : Word.W128.convert.into.nat0.fast 0x00000000000000000000000000000102%w128
+      = 100000010%nat0_fast
+  := Identity.reflexivity _.
+
+Example coding_machine_all_computes_w128_convert_from_nat0_fast
+  : Word.W128.convert.from.nat0.fast 100000010%nat0_fast
+      = 0x00000000000000000000000000000102%w128
+  := Identity.reflexivity _.
+
+Example coding_machine_all_delivers_w128_conversion_nat0_fast_boundedness
+  : forall (x : Word.W128),
+      (Word.W128.convert.into.nat0.fast x < Word.W128.modulus)%nat0_fast
+  := Word.W128.conversion.nat0.fast.boundedness.
+
+Example coding_machine_all_delivers_w128_conversion_nat0_fast_reduction
+  : forall (n : Nat0.Fast),
+      Word.W128.convert.into.nat0.fast (Word.W128.convert.from.nat0.fast n)
+      = (n %. Word.W128.modulus)%nat0_fast
+  := Word.W128.conversion.nat0.fast.reduction.
+
+Example coding_machine_all_delivers_w128_conversion_nat0_fast_section
+  : forall (x : Word.W128),
+      Word.W128.convert.from.nat0.fast (Word.W128.convert.into.nat0.fast x) = x
+  := Word.W128.conversion.nat0.fast.section.
+
 Example coding_machine_all_delivers_bit_binary_carry
   : forall (carry : Bit) (a : Bit) (b : Bit),
       (Bit.convert.into.nat0.fast carry + Bit.convert.into.nat0.fast a + Bit.convert.into.nat0.fast b
