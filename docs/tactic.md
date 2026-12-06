@@ -30,37 +30,84 @@ Qed.
 
 ---
 
+## The tactics
+
+Each tactic has a page. A page shows the state before and after the tactic as Rocq prints it, each of its forms, and each of its errors with the message.
+
+**The context**
+
+| Tactic | What it does |
+|:---|:---|
+| [`intro`, `intros`](tactics/intro.md) | Move the variables and the premises of the goal into the context. |
+| [`extro`, `extros`](tactics/extro.md) | Move items of the context back into the goal. |
+| [`mv`, `rm`](tactics/mv-rm.md) | Rename an item of the context. Remove items of the context. |
+| [`let`, `let proof`](tactics/let.md) | Name a term. Name a proof. |
+| [`lemma`](tactics/lemma.md) | State a fact in the middle of a proof, and prove it in a block. |
+
+**The goal**
+
+| Tactic | What it does |
+|:---|:---|
+| [`ipso`](tactics/ipso.md) | Close the goal with a proof of it. |
+| [`quod idem est`](tactics/quod-idem-est.md) | Close a goal `a = b` when `a` and `b` are the same term. |
+| [`ex ... quodlibet`](tactics/ex-falso-quodlibet.md) | Close any goal with a proof of something impossible. |
+| [`try`](tactics/try.md) | Close the goal with the first tactic of a list that closes it. |
+| [`match`](tactics/match.md) | Split a proof into cases, one for each constructor. With `per`, an induction. |
+| [`divide et impera`](tactics/divide-et-impera.md) | Split a goal whose type has one constructor into one goal for each argument of it. |
+| [`exists`](tactics/exists.md) | Prove a goal `forsome x, P x` by a value for `x`. |
+
+**Statements**
+
+| Tactic | What it does |
+|:---|:---|
+| [`simpl`](tactics/simpl.md) | Write the body of a definition for its name. Compute. |
+| [`leibniz`](tactics/leibniz.md) | Rewrite by an equation. |
+| [`euclid`](tactics/euclid.md) | Write a derivation as a chain of formulas, each with its reason. |
+| [`mutatis mutandis`](tactics/mutatis-mutandis.md) | Move a statement about one type into another type, through a conversion. |
+
+**The rules of logic**
+
+| Tactic | What it does |
+|:---|:---|
+| [`modus ponens` and the other moods](tactics/modus.md) | Conclude from a statement with a connective and a statement about one of its sides. |
+| [`hs`, `barbara`](tactics/syllogism.md) | Join two premises that have a middle term. |
+| [`conjoin`, `disjoin`, `sejoin`, `abjoin`](tactics/join.md) | Build a statement with a connective from proofs about its sides. |
+| [`refl`, `symm`, `trans`, `congru`](tactics/equality.md) | The rules of `=`. |
+| [`dni`, `tnr`, `de morgan`, `dne`](tactics/negation.md) | The rules of `~`. |
+
+---
+
 ## From Rocq's tactics to these
 
 | Rocq | Here |
 |:---|:---|
-| `intro`, `intros` | The same |
-| `exact h` | `ipso &h` |
-| `reflexivity` | `quod idem est` |
-| `split` | `divide et impera` |
-| `left`, `right` | The terms `disjoin a, _` and `disjoin _, b` |
-| `exists w` | `exists &w` |
-| `contradiction h`, `discriminate h` | `ex &h quodlibet` |
-| `destruct h as [a \| b] eqn:e` | `match &h with \| a \| b end \|- e` |
-| `induction n as [\| n' IH] using Nat.induction` | `match &n with \| One \| Successor (n' by IH) end per Nat.induction` |
-| `rewrite e in h \|- *` | `leibniz &e in &h \|- *` |
-| `unfold d in h`, `simpl in h` | `simpl d in &h`, `simpl in &h` |
-| `pose (x := t)`, `set (x := t) in h` | `let x := t`, `let x := t in &h` |
-| `pose proof t as p` | `let proof p := t` |
-| `assert (h : T)` | `lemma h : T.` |
-| `rename h into g`, `clear h` | `mv &h g`, `rm &h` |
-| `revert h`, `generalize dependent h` | `extro &h`, `extros &h1 &h2` |
-| `symmetry in h`, `symmetry` | `symm in &h`, `symm in \|- *` |
-| `solve [a \| b]`, `try solve [a \| b]` | `try a, b`, `try? a, b` |
+| `intro`, `intros` | [The same](tactics/intro.md) |
+| `exact h` | [`ipso &h`](tactics/ipso.md) |
+| `reflexivity` | [`quod idem est`](tactics/quod-idem-est.md) |
+| `split` | [`divide et impera`](tactics/divide-et-impera.md) |
+| `left`, `right` | The terms [`disjoin a, _` and `disjoin _, b`](tactics/join.md) |
+| `exists w` | [`exists &w`](tactics/exists.md) |
+| `contradiction h`, `discriminate h` | [`ex &h quodlibet`](tactics/ex-falso-quodlibet.md) |
+| <code>destruct h as [a &#124; b] eqn:e</code> | [<code>match &amp;h with &#124; a &#124; b end &#124;- e</code>](tactics/match.md) |
+| <code>induction n as [&#124; n' IH] using Nat.induction</code> | [<code>match &amp;n with &#124; One &#124; Successor (n' by IH) end per Nat.induction</code>](tactics/match.md) |
+| <code>rewrite e in h &#124;- *</code> | [<code>leibniz &amp;e in &amp;h &#124;- *</code>](tactics/leibniz.md) |
+| `unfold d in h`, `simpl in h` | [`simpl d in &h`, `simpl in &h`](tactics/simpl.md) |
+| `pose (x := t)`, `set (x := t) in h` | [`let x := t`, `let x := t in &h`](tactics/let.md) |
+| `pose proof t as p` | [`let proof p := t`](tactics/let.md) |
+| `assert (h : T)` | [`lemma h : T.`](tactics/lemma.md) |
+| `rename h into g`, `clear h` | [`mv &h g`, `rm &h`](tactics/mv-rm.md) |
+| `revert h`, `generalize dependent h` | [`extro &h`, `extros &h1 &h2`](tactics/extro.md) |
+| `symmetry in h`, `symmetry` | [`symm in &h`, <code>symm in &#124;- *</code>](tactics/equality.md) |
+| <code>solve [a &#124; b]</code>, <code>try solve [a &#124; b]</code> | [`try a, b`, `try? a, b`](tactics/try.md) |
 
 Some tactics of Rocq have no counterpart, because a proof here names every fact it uses:
 
 | Rocq | What to write |
 |:---|:---|
-| `apply f` | The step forward: `ipso (f &h)`, once `f &h` proves the goal |
-| `apply f in h`, `specialize (f h)` | `let proof p := f &h` |
-| `assumption` | `ipso &h`, with the hypothesis named |
-| `exfalso` | `ex (&n &a) quodlibet`, from `a : A` and `n : ~ A` |
+| `apply f` | The step forward: [`ipso (f &h)`](tactics/ipso.md), once `f &h` proves the goal |
+| `apply f in h`, `specialize (f h)` | [`let proof p := f &h`](tactics/let.md) |
+| `assumption` | [`ipso &h`](tactics/ipso.md), with the hypothesis named |
+| `exfalso` | [`ex (&n &a) quodlibet`](tactics/ex-falso-quodlibet.md), from `a : A` and `n : ~ A` |
 | `auto`, `trivial` and every other search | Nothing: no tactic looks for a proof |
 
 **The grammar of a tactic** opens the file that declares it, which is named after the tactic in capitals: `theories/Tactic/IPSO.v`, `theories/Core/Tactic/SYMM.v`.
@@ -73,33 +120,31 @@ The rules of logic are written by their names. `f`, `g`, `h`, `a` and the like s
 
 | Rule | From | Concludes | Written |
 |:---|:---|:---|:---|
-| Modus ponens | `A -> B`, `A` | `B` | `modus ponens &f, &a` |
-| Modus tollens | `A -> B`, `~ B` | `~ A` | `modus tollens &f, &nb` |
-| Modus tollendo ponens | `A \/ B`, `~ A` | `B` | `modus tollendo ponens &h, &na` |
-| Modus ponendo tollens | `~ (A /\ B)`, `A` | `~ B` | `modus ponendo tollens &h, &a` |
-| Modus aequans | `A <-> B`, `A` | `B` | `modus aequans &e, &a` |
-| Hypothetical syllogism | `A -> B`, `B -> C` | `A -> C` | `hs &f, &g` |
-| Barbara | `forall x, M x -> P x`, `forall x, S x -> M x` | `forall x, S x -> P x` | `barbara &mp, &sm` |
-| Double negation introduction | `A` | `~ ~ A` | `dni &a` |
-| Triple negation reduction | `~ ~ ~ A` | `~ A` | `tnr &h` |
-| De Morgan | `~ (A \/ B)` | `~ A /\ ~ B` | `de morgan &h` |
+| [Modus ponens](tactics/modus.md) | `A -> B`, `A` | `B` | `modus ponens &f, &a` |
+| [Modus tollens](tactics/modus.md) | `A -> B`, `~ B` | `~ A` | `modus tollens &f, &nb` |
+| [Modus tollendo ponens](tactics/modus.md) | `A \/ B`, `~ A` | `B` | `modus tollendo ponens &h, &na` |
+| [Modus ponendo tollens](tactics/modus.md) | `~ (A /\ B)`, `A` | `~ B` | `modus ponendo tollens &h, &a` |
+| [Modus aequans](tactics/modus.md) | `A <-> B`, `A` | `B` | `modus aequans &e, &a` |
+| [Hypothetical syllogism](tactics/syllogism.md) | `A -> B`, `B -> C` | `A -> C` | `hs &f, &g` |
+| [Barbara](tactics/syllogism.md) | `forall x, M x -> P x`, `forall x, S x -> M x` | `forall x, S x -> P x` | `barbara &mp, &sm` |
+| [Double negation introduction](tactics/negation.md) | `A` | `~ ~ A` | `dni &a` |
+| [Triple negation reduction](tactics/negation.md) | `~ ~ ~ A` | `~ A` | `tnr &h` |
+| [De Morgan](tactics/negation.md) | `~ (A \/ B)` | `~ A /\ ~ B` | `de morgan &h` |
 
 The laws of `=` and the introductions of the connectives are written the same way:
 
 | Rule | From | Concludes | Written |
 |:---|:---|:---|:---|
-| Reflexivity | -- | `x = x` | `refl &x` |
-| Symmetry | `x = y` | `y = x` | `symm &e` |
-| Transitivity | `x = y`, `y = z` | `x = z` | `trans &e1, &e2` |
-| Congruence | `x = y` | `f x = f y` | `congru &f, &e` |
-| Conjunction | `A`, `B` | `A /\ B` | `conjoin &a, &b` |
-| Disjunction | `A` | `A \/ B` | `disjoin &a, _` |
-| Sejunction | `A`, `~ B` | `A _\/_ B` | `sejoin &a, &nb` |
-| Abjunction | `A`, `~ B` | `A -/> B` | `abjoin &a, &nb` |
+| [Reflexivity](tactics/equality.md) | -- | `x = x` | `refl &x` |
+| [Symmetry](tactics/equality.md) | `x = y` | `y = x` | `symm &e` |
+| [Transitivity](tactics/equality.md) | `x = y`, `y = z` | `x = z` | `trans &e1, &e2` |
+| [Congruence](tactics/equality.md) | `x = y` | `f x = f y` | `congru &f, &e` |
+| [Conjunction](tactics/join.md) | `A`, `B` | `A /\ B` | `conjoin &a, &b` |
+| [Disjunction](tactics/join.md) | `A` | `A \/ B` | `disjoin &a, _` |
+| [Sejunction](tactics/join.md) | `A`, `~ B` | `A _\/_ B` | `sejoin &a, &nb` |
+| [Abjunction](tactics/join.md) | `A`, `~ B` | `A -/> B` | `abjoin &a, &nb` |
 
-- **A rule is a term or a tactic.** Bare, it is a term, which stands where its conclusion is wanted and nests: `ipso (modus tollens &f, &nb)`, `hs (hs &f, &g), &h`. Followed by `|- <p>`, it is a tactic that adds the conclusion to the context under the name `<p>`.
-- **The premises keep their order**, the connective first.
-- **A rule on a disjunction, a conjunction or a biconditional reads either side**: `modus tollendo ponens` also concludes `A` from `A \/ B` and `~ B`.
+**A rule is a term or a tactic.** Bare, it is a term, which stands where its conclusion is wanted: `ipso (modus tollens &f, &nb)`. Followed by `|- <p>`, it is a tactic that adds the conclusion to the context under the name `<p>`. The page of each rule shows the two forms.
 
 **An equation may be given the other way round.** `ipso` and the second premise of every modus also take an equation flipped, beneath any number of `~`:
 
@@ -128,56 +173,15 @@ Proof.
     = (&b + &a) + &c   per Nat0.addition.commutativity &a &b
     = &c + (&b + &a)   per Nat0.addition.commutativity (&b + &a) &c.
 Qed.
-
-Example squeezed
-  : forall (n : Nat0) (u : Nat0), n < u * u -> u * u <= n -> Falsum.
-Proof.
-  intros n u beyond within.
-  euclid &n
-    <  &u * &u   per &beyond
-    <= &n        per &within
-    |- loop.
-  ex (Nat0.order.strict.irreflexivity &n &loop) quodlibet.
-Qed.
 ```
 
-- **A step is a relation, the formula it reaches, and its reason after `per`.** Neither the formula nor the reason takes parentheses.
-- **A step with `=` rewrites.** Its reason is an equation, and the step holds when the formula before it, with one side of the equation replaced by the other, is the formula written. The equation is read as written or the other way round, whichever gives the step, since the formula the step reaches is written down. Several reasons separated by commas are used in turn, and `per definitionem` says that the two formulas are the same by computation.
-- **A step with an order or a connective is proved by its reason**: `<` and `<=`, `>` and `>=`, `->` and `<->`. Steps of `<` and `<=` together state `<`, as `squeezed` does; steps of `->` and `<->` together state `->`.
-- **The chain has three forms.** Alone, it closes the goal. Ended by `|- <p>`, it adds what it states to the context as `<p>`. Inside a term it is a term: `let proof h : a < c := euclid ...`, `ipso (euclid ...)`.
-- **Any relation with an infix symbol can be given steps.** The file that defines the relation declares them, as `theories/Relation/Lattice.v` does for the order of a lattice, `[=` and `[[`; two steps of one relation join by its instance of `Transitive`.
-- **It adds no power and finds no reason.** The proof is the one that `leibniz`, `trans` and the laws of the order give, and every step names its own reason. A formula that itself holds a relation, such as an equation inside a chain of `->`, takes parentheses.
-
-The header of `theories/Core/Tactic/EUCLID.v` gives the whole grammar and what the tactic refuses.
+A chain also takes steps with an order (`<`, `<=`, `>`, `>=`) and with `->` and `<->`. The page of [`euclid`](tactics/euclid.md) shows each kind of step, the three forms of a chain and its errors.
 
 ---
 
 ## Branches closed in one line
 
-A case analysis gives one goal for each constructor. `Month` has twelve, so this proof has twelve branches, and eleven of them say the same thing:
-
-```
-Example last
-  : forall (m : Month), Month.next m = Month.January -> m = Month.December.
-Proof.
-  intros m e.
-  match &m with | | | | | | | | | | | | end; simpl Month.next in &e.
-  - ex &e quodlibet.
-  - ex &e quodlibet.
-  - ex &e quodlibet.
-  - ex &e quodlibet.
-  - ex &e quodlibet.
-  - ex &e quodlibet.
-  - ex &e quodlibet.
-  - ex &e quodlibet.
-  - ex &e quodlibet.
-  - ex &e quodlibet.
-  - ex &e quodlibet.
-  - quod idem est.
-Qed.
-```
-
-With `try` the twelve lines are one:
+A case analysis gives one goal for each constructor. `Month` has twelve, and eleven of the twelve branches of this proof close in the same way. **`try` closes each goal with the first tactic of its list that closes it**, so one line closes all twelve:
 
 ```
 Example last
@@ -189,21 +193,7 @@ Proof.
 Qed.
 ```
 
-For January to November `e` is a contradiction, such as `Month.February = Month.January`, and `ex &e quodlibet` closes the branch. For December it is none, so that tactic fails there and the next of the list, `quod idem est`, closes `Month.December = Month.December`.
-
-- **`try <t1>, <t2>, ...` closes the goal by the first tactic of the list that closes it.** After `;` each goal is treated by itself, so the branches may be closed by different tactics of the list. When no tactic of the list closes a goal, the line is refused: `try: no tactic of the list closes the goal`.
-- **`try? <t1>, <t2>, ...` leaves a goal that no tactic of the list closes**, as it was and with no error. It serves where one branch needs a proof of its own. The line closes the others, and the lines below prove the one that is left:
-
-  ```
-  match &m with | | | | | | | | | | | | end; simpl Month.next in &e; try? ex &e quodlibet.
-  quod idem est.
-  ```
-
-- **`try verbose` and `try? verbose` say which tactic was used**, by its place in the list, one line for each goal closed. On the proof above, `try verbose ex &e quodlibet, quod idem est` prints `try: tactic 1 closes the goal` eleven times and then `try: tactic 2 closes the goal`. Write the word to see what a line does, and take it out again: a build shows these lines too.
-- **A tactic closes a goal when no goal is left after it.** One that succeeds and leaves a goal, as a rewriting does, counts as one that fails, and the goal is put back before the next is tried.
-- **The list holds one tactic or more**, each bare or in parentheses. A sequence takes parentheses, `try (simpl in |- *; quod idem est)`, and so does a tactic that ends in a list of its own.
-- **It is not Rocq's `try`**, which never fails: that is `try?` here.
-- **What it does not do.** It looks for no proof: it runs the tactics written, in the order written.
+The page of [`try`](tactics/try.md) shows the twelve goals, the same proof without `try`, and the forms `try?` and `try verbose`.
 
 ---
 
@@ -221,16 +211,9 @@ For January to November `e` is a contradiction, such as `Month.February = Month.
 
 ---
 
-## Moving a statement into the unary types
+## Moving a statement into another type
 
-**`mutatis mutandis` moves a statement about a binary number into the unary type its conversion lands in**, where the laws are: `Nat0.Fast` into `Nat0`, `Bin.Signed` into `Integer`, etc.
-
-| Written | What moves |
-|:---|:---|
-| `mutatis mutandis in \|- *` | The goal |
-| `mutatis mutandis in &h1, &h2` | The hypotheses named |
-| `mutatis mutandis in &h1, &h2 \|- *` | Both |
-| `mutatis mutandis in *` | Every place where something moves |
+**`mutatis mutandis` moves a statement about one type into another type, through a conversion and its laws.** So far the library gives them for its binary number types: a statement about `Nat0.Fast` moves into `Nat0`, where the laws are.
 
 ```
 Example moving
@@ -242,21 +225,13 @@ Proof.
 Qed.
 ```
 
-What the tactic does to a statement:
-
-1. **An equation `x = y` becomes `into x = into y`**, `into` being the conversion, and a relation with a conversion law, such as `x < y`, becomes the relation of the unary type. Either may stand beneath any number of `~`.
-2. **`into` is pushed through every operation with a law**, such as `+`, `*` and `shift.left`, and through every constructor, until it stands on variables and on terms with no law, which it keeps.
-3. **A literal becomes its bits**: `10%nat0_fast` becomes `Nat0.Positive (Nat.append.bit false 1)`.
-
-**It refuses a place with nothing to move.** It does not move beneath `/\`, `->` or a quantifier, so a conjunction is split first, and a fact the binary type needs is stated as a `lemma` whose proof moves it.
-
-**A conversion and its laws join the tactic** by `Ltac2 Set MUTATIS_MUTANDIS.conversions` and `Ltac2 Set MUTATIS_MUTANDIS.laws` in the file that proves them, as `Nat.v` does.
+The page of [`mutatis mutandis`](tactics/mutatis-mutandis.md) shows what moves and what does not, and how a type of your own joins the tactic.
 
 ---
 
 ## Classical logic
 
-**`dne`, double negation elimination, concludes `A` from `~ ~ A`.** It is classical, so it comes with the axiom and not with the other rules: it exists only after `From Principia Require Import Axioms.All`. It is written like `dni`, and on the goal `dne in |- *` turns `A` into `~ ~ A`, which is proof by contradiction. See [Layout](layout.md#the-layer-of-axioms).
+**`dne`, double negation elimination, concludes `A` from `~ ~ A`.** It is classical, so it comes with the axiom and not with the other rules: it exists only after `From Principia Require Import Axioms.All`. It is written like `dni`, and on the goal `dne in |- *` turns `A` into `~ ~ A`, which is proof by contradiction. See the page of [`dni`, `tnr`, `de morgan` and `dne`](tactics/negation.md), and [Layout](layout.md#the-layer-of-axioms).
 
 ---
 

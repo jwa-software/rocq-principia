@@ -61,7 +61,7 @@ A base type is built from no other type: every constructor takes no argument, so
 | **`unknown`** | `unknown` | `unknown` | `false` |
 | **`false`** | `false` | `false` | `false` |
 
-| `\|\|` | `true` | `unknown` | `false` |
+| <code>&#124;&#124;</code> | `true` | `unknown` | `false` |
 |:---|:---|:---|:---|
 | **`true`** | `true` | `true` | `true` |
 | **`unknown`** | `true` | `unknown` | `unknown` |
