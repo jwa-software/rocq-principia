@@ -27,6 +27,7 @@ From Ltac2 Require Array Constr Control Ident Int List Message Ref Std.
  * may stand beneath any number of [~]. Then [into] is pushed through every
  * operation with a law, and through a constructor by computing [into] on it,
  * until it stands on variables and on terms with no law, which it keeps.
+ * A law is tried only at a term that has the head of its left side.
  *
  * A place with nothing to move is refused, and [in *] when nothing moves
  * anywhere. Nothing anywhere may be named [mutatis] or [mutandis].
@@ -150,6 +151,85 @@ Ltac2 rec first_instance (laws : (constr * int * constr) list) (t : constr) : co
       end
   end.
 
+(* The head of an application, unless it is a binder of a law. *)
+Ltac2 head (t : constr) : constr option :=
+  match Constr.Unsafe.kind t with
+  | Constr.Unsafe.App f _ =>
+      match Constr.Unsafe.kind f with
+      | Constr.Unsafe.Rel _ => None
+      | _ => Some f
+      end
+  | _ => None
+  end.
+
+Ltac2 rec distinct (seen : constr list) (xs : constr option list) : constr list :=
+  match xs with
+  | [] => seen
+  | x :: rest =>
+      match x with
+      | Some f =>
+          if List.exist (Constr.equal f) seen then distinct seen rest else distinct (f :: seen) rest
+      | None => distinct seen rest
+      end
+  end.
+
+(* The laws, each with the head of its left side; the distinct heads; and
+ * whether some left side has no head, so that its law is tried at every
+ * term. A term whose head is none of the heads is the left side of no law:
+ * a long literal then costs one comparison of heads at each of its terms,
+ * not one trial of each law.
+ *)
+Ltac2 Type index :=
+  { entries : (constr option * (constr * int * constr)) list;
+    heads : constr list;
+    headless : bool }.
+
+Ltac2 indexed (laws : (constr * int * constr) list) : index :=
+  let entries :=
+    List.map (fun entry => match entry with (_, _, side) => (head side, entry) end) laws in
+  let sides := List.map (fun pair => match pair with (h, _) => h end) entries in
+  { entries := entries;
+    heads := distinct [] sides;
+    headless := List.exist (fun h => match h with None => true | Some _ => false end) sides }.
+
+(* [first_instance] among the laws whose head is <h>, the head of <t>. *)
+Ltac2 rec first_among
+  (entries : (constr option * (constr * int * constr)) list) (h : constr option) (t : constr)
+  : constr option :=
+  match entries with
+  | [] => None
+  | pair :: rest =>
+      match pair with
+      | (lh, entry) =>
+          let candidate :=
+            match lh with
+            | None => true
+            | Some f =>
+                match h with
+                | Some g => Constr.equal f g
+                | None => false
+                end
+            end in
+          let found := if candidate then first_instance [entry] t else None in
+          match found with
+          | Some e => Some e
+          | None => first_among rest h t
+          end
+      end
+  end.
+
+Ltac2 first_indexed (i : index) (t : constr) : constr option :=
+  let h := head t in
+  let worth :=
+    if i.(headless)
+    then true
+    else
+      match h with
+      | Some g => List.exist (Constr.equal g) (i.(heads))
+      | None => false
+      end in
+  if worth then first_among (i.(entries)) h t else None.
+
 (* The first closed subterm of <t>, outermost first, that <found> takes, with
  * what it gives there.
  *)
@@ -241,16 +321,16 @@ Ltac2 change (p : place) (s : constr) :=
  * constructor next; [true] once a step was taken. A law whose right side
  * holds its own left side would never stop, so the steps are counted.
  *)
-Ltac2 rec push (p : place) (steps : int) (moved : bool) : bool :=
+Ltac2 rec push (p : place) (i : index) (steps : int) (moved : bool) : bool :=
   if Int.equal steps 0
   then Local.refuse [says "mutatis mutandis: the laws keep applying without end"]
   else
     let s := statement p in
-    match search (first_instance (of_kind true)) s with
-    | Some e => (rewrite p e; push p (Int.sub steps 1) true)
+    match search (first_indexed i) s with
+    | Some e => (rewrite p e; push p i (Int.sub steps 1) true)
     | None =>
         match search computed s with
-        | Some (u, v) => (change p (replace u v s); push p (Int.sub steps 1) true)
+        | Some (u, v) => (change p (replace u v s); push p i (Int.sub steps 1) true)
         | None => moved
         end
     end.
@@ -322,7 +402,7 @@ Ltac2 move_statement (p : place) : bool :=
 
 Ltac2 move (p : place) : bool :=
   let relation := move_statement p in
-  let pushed := push p 1000 false in
+  let pushed := push p (indexed (of_kind true)) 1000 false in
   if relation then true else pushed.
 
 Ltac2 check_hypothesis (h : ident) :=
