@@ -144,8 +144,7 @@ The injectivity law says that two values with the same conversion are the same v
 Theorem injectivity : forall {s : Switch} {t : Switch}, into s = into t -> s = t.
 Proof.
   intros s t e.
-  match &s with | | end; match &t with | | end; simpl into in &e;
-    try quod idem est, ex &e quodlibet.
+  match &s with | | end; match &t with | | end; try quod idem est, ex &e quodlibet.
 Qed.
 ```
 
@@ -164,7 +163,7 @@ The third column is "flip, then convert". The fifth column is "convert, then neg
 Theorem flipping : forall (s : Switch), into (flip s) = Bool.negate (into s).
 Proof.
   intros s.
-  match &s with | | end; simpl in |- *; quod idem est.
+  match &s with | | end; quod idem est.
 Qed.
 ```
 
