@@ -1214,20 +1214,6 @@ Theorem section
   : forall (x : T), convert.from.nat0.fast (convert.into.nat0.fast x) = x.
 Proof.
   intro x.
-  lemma cancel
-    : forall (a : Nat0.Fast) (b : Nat0.Fast) (y : Byte) (z : Byte),
-        Byte.append.nat0.fast a y = Byte.append.nat0.fast b z -> a = b /\ y = z.
-  {
-    intros a b y z e.
-    congru Byte.split.nat0.fast, &e |- s.
-    leibniz
-      (Byte.conversion.nat0.fast.splitting.inversion.appending &a &y),
-      (Byte.conversion.nat0.fast.splitting.inversion.appending &b &z)
-      in &s.
-    divide et impera.
-    - ipso (congru Product.second, &s).
-    - ipso (congru Product.first, &s).
-  }
   lemma injective
     : forall (u : T) (v : T), convert.into.nat0.fast u = convert.into.nat0.fast v -> u = v.
   {
@@ -1235,22 +1221,22 @@ Proof.
     match &u with | introduction u15 u14 u13 u12 u11 u10 u9 u8 u7 u6 u5 u4 u3 u2 u1 u0 end.
     match &v with | introduction v15 v14 v13 v12 v11 v10 v9 v8 v7 v6 v5 v4 v3 v2 v1 v0 end.
     simpl convert.into.nat0.fast, Word.W128.convert.into.nat0.fast in &e.
-    match (&cancel _ _ _ _ &e) with | e1 q0 end.
-    match (&cancel _ _ _ _ &e1) with | e2 q1 end.
-    match (&cancel _ _ _ _ &e2) with | e3 q2 end.
-    match (&cancel _ _ _ _ &e3) with | e4 q3 end.
-    match (&cancel _ _ _ _ &e4) with | e5 q4 end.
-    match (&cancel _ _ _ _ &e5) with | e6 q5 end.
-    match (&cancel _ _ _ _ &e6) with | e7 q6 end.
-    match (&cancel _ _ _ _ &e7) with | e8 q7 end.
-    match (&cancel _ _ _ _ &e8) with | e9 q8 end.
-    match (&cancel _ _ _ _ &e9) with | e10 q9 end.
-    match (&cancel _ _ _ _ &e10) with | e11 q10 end.
-    match (&cancel _ _ _ _ &e11) with | e12 q11 end.
-    match (&cancel _ _ _ _ &e12) with | e13 q12 end.
-    match (&cancel _ _ _ _ &e13) with | e14 q13 end.
-    match (&cancel _ _ _ _ &e14) with | e15 q14 end.
-    match (&cancel _ _ _ _ &e15) with | _ q15 end.
+    match (Byte.conversion.nat0.fast.appending.injectivity _ _ _ _&e) with | e1 q0 end.
+    match (Byte.conversion.nat0.fast.appending.injectivity _ _ _ _&e1) with | e2 q1 end.
+    match (Byte.conversion.nat0.fast.appending.injectivity _ _ _ _&e2) with | e3 q2 end.
+    match (Byte.conversion.nat0.fast.appending.injectivity _ _ _ _&e3) with | e4 q3 end.
+    match (Byte.conversion.nat0.fast.appending.injectivity _ _ _ _&e4) with | e5 q4 end.
+    match (Byte.conversion.nat0.fast.appending.injectivity _ _ _ _&e5) with | e6 q5 end.
+    match (Byte.conversion.nat0.fast.appending.injectivity _ _ _ _&e6) with | e7 q6 end.
+    match (Byte.conversion.nat0.fast.appending.injectivity _ _ _ _&e7) with | e8 q7 end.
+    match (Byte.conversion.nat0.fast.appending.injectivity _ _ _ _&e8) with | e9 q8 end.
+    match (Byte.conversion.nat0.fast.appending.injectivity _ _ _ _&e9) with | e10 q9 end.
+    match (Byte.conversion.nat0.fast.appending.injectivity _ _ _ _&e10) with | e11 q10 end.
+    match (Byte.conversion.nat0.fast.appending.injectivity _ _ _ _&e11) with | e12 q11 end.
+    match (Byte.conversion.nat0.fast.appending.injectivity _ _ _ _&e12) with | e13 q12 end.
+    match (Byte.conversion.nat0.fast.appending.injectivity _ _ _ _&e13) with | e14 q13 end.
+    match (Byte.conversion.nat0.fast.appending.injectivity _ _ _ _&e14) with | e15 q14 end.
+    match (Byte.conversion.nat0.fast.appending.injectivity _ _ _ _&e15) with | _ q15 end.
     leibniz
       &q0, &q1, &q2, &q3, &q4, &q5, &q6, &q7, &q8, &q9, &q10, &q11, &q12, &q13, &q14, &q15
       in |- *.

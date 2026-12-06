@@ -847,20 +847,6 @@ Theorem section
   : forall (x : T), convert.from.nat0.fast (convert.into.nat0.fast x) = x.
 Proof.
   intro x.
-  lemma cancel
-    : forall (a : Nat0.Fast) (b : Nat0.Fast) (y : Byte) (z : Byte),
-        Byte.append.nat0.fast a y = Byte.append.nat0.fast b z -> a = b /\ y = z.
-  {
-    intros a b y z e.
-    congru Byte.split.nat0.fast, &e |- s.
-    leibniz
-      (Byte.conversion.nat0.fast.splitting.inversion.appending &a &y),
-      (Byte.conversion.nat0.fast.splitting.inversion.appending &b &z)
-      in &s.
-    divide et impera.
-    - ipso (congru Product.second, &s).
-    - ipso (congru Product.first, &s).
-  }
   lemma injective
     : forall (u : T) (v : T), convert.into.nat0.fast u = convert.into.nat0.fast v -> u = v.
   {
@@ -868,10 +854,10 @@ Proof.
     match &u with | introduction u3 u2 u1 u0 end.
     match &v with | introduction v3 v2 v1 v0 end.
     simpl convert.into.nat0.fast, Word.W32.convert.into.nat0.fast in &e.
-    match (&cancel _ _ _ _ &e) with | e1 q0 end.
-    match (&cancel _ _ _ _ &e1) with | e2 q1 end.
-    match (&cancel _ _ _ _ &e2) with | e3 q2 end.
-    match (&cancel _ _ _ _ &e3) with | _ q3 end.
+    match (Byte.conversion.nat0.fast.appending.injectivity _ _ _ _&e) with | e1 q0 end.
+    match (Byte.conversion.nat0.fast.appending.injectivity _ _ _ _&e1) with | e2 q1 end.
+    match (Byte.conversion.nat0.fast.appending.injectivity _ _ _ _&e2) with | e3 q2 end.
+    match (Byte.conversion.nat0.fast.appending.injectivity _ _ _ _&e3) with | _ q3 end.
     leibniz &q0, &q1, &q2, &q3 in |- *.
     quod idem est.
   }

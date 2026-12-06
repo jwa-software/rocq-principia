@@ -1712,6 +1712,26 @@ End inversion. (* Byte.conversion.nat0.fast.splitting.inversion *)
 
 End splitting. (* Byte.conversion.nat0.fast.splitting *)
 
+Module appending. (* Byte.conversion.nat0.fast.appending *)
+
+(* Byte.conversion.nat0.fast.appending.injectivity *)
+Theorem injectivity
+  : forall (a : Nat0.Fast) (b : Nat0.Fast) (y : Byte) (z : Byte),
+      append.nat0.fast a y = append.nat0.fast b z -> a = b /\ y = z.
+Proof.
+  intros a b y z e.
+  congru split.nat0.fast, &e |- s.
+  leibniz
+    (splitting.inversion.appending &a &y),
+    (splitting.inversion.appending &b &z)
+    in &s.
+  divide et impera.
+  - ipso (congru Product.second, &s).
+  - ipso (congru Product.first, &s).
+Qed.
+
+End appending. (* Byte.conversion.nat0.fast.appending *)
+
 (* A bit written after a number doubles the number and adds the bit; [10] is
  * two in binary digits.
  *)

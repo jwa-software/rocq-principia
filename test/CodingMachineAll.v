@@ -143,6 +143,11 @@ Example coding_machine_all_delivers_byte_conversion_nat0_fast_splitting_inversio
       Byte.split.nat0.fast (Byte.append.nat0.fast n x) = (x, n)%prod
   := Byte.conversion.nat0.fast.splitting.inversion.appending.
 
+Example coding_machine_all_delivers_byte_conversion_nat0_fast_appending_injectivity
+  : forall (a : Nat0.Fast) (b : Nat0.Fast) (y : Byte) (z : Byte),
+      Byte.append.nat0.fast a y = Byte.append.nat0.fast b z -> a = b /\ y = z
+  := Byte.conversion.nat0.fast.appending.injectivity.
+
 Example coding_machine_all_delivers_byte_conversion_nat0_fast_boundedness_propagation
   : forall (m : Nat0.Fast) (k : Nat0.Fast) (x : Byte),
       (m < k -> Byte.append.nat0.fast m x < k * Byte.modulus)%nat0_fast
