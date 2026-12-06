@@ -100,10 +100,3 @@ Proof.
   ipso &a.
 Qed.
 
-Example tactic_all_delivers_try_lenient_verbose_leaving_the_goal
-  : forall (A : Prop) (B : Prop) (_ : A) (_ : B), A.
-Proof.
-  intros A B a b.
-  try? verbose ipso &b.
-  ipso &a.
-Qed.

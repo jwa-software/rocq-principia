@@ -13,8 +13,8 @@ From Ltac2 Require Control Int Message.
  *                                   error, when none closes it
  *   try verbose <t1>, <t2>, ...     as [try], and a success prints which
  *                                   tactic it was
- *   try? verbose <t1>, <t2>, ...    as [try?], and a success prints which
- *                                   tactic it was
+ *   try? verbose <t1>, <t2>, ...    as [try?], and each goal prints which
+ *                                   tactic closed it, or that none did
  *
  * The list holds one tactic or more, tried from the left; the first that
  * closes the goal is used and those after it are not run. A tactic closes
@@ -33,8 +33,8 @@ From Ltac2 Require Control Int Message.
  *
  * The line a [verbose] form prints names the tactic by its place in the
  * list, [try: tactic 2 closes the goal], one line for each goal closed, in
- * the order of the goals. Nothing is printed for a goal that no tactic
- * closes.
+ * the order of the goals. For a goal that it leaves, [try? verbose] prints
+ * [try?: no tactic of the list closes the goal].
  *)
 
 (* [Control.enter] runs its argument once for each goal that is left, so the
@@ -52,14 +52,12 @@ Ltac2 rec try_first
   : unit :=
   match ts with
   | [] =>
+      let none :=
+        Message.concat (Message.of_string name)
+          (Message.of_string ": no tactic of the list closes the goal") in
       if lenient
-      then ()
-      else
-        Control.zero
-          (Tactic_failure
-            (Some
-              (Message.concat (Message.of_string name)
-                (Message.of_string ": no tactic of the list closes the goal"))))
+      then (if verbose then Message.print none else ())
+      else Control.zero (Tactic_failure (Some none))
   | t :: rest =>
       Control.plus
         (fun () =>
