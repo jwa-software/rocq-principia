@@ -211,9 +211,10 @@ In the state `a, b, c : Nat0`, `lt : Nat0.LessThan a b`, `le : Nat0.LessThanOrEq
 
 ## Limits
 
-- `euclid` finds no reason. Each step gives its own.
+- `euclid` finds no reason. Each step gives its own. A chain proves nothing that `leibniz`, `trans` and the laws of an order do not prove.
+- A formula and a reason need no parentheses. A formula ends at `per`. A reason ends at the next relation, at a comma or at `|-`.
 - The chain must state the goal in the direction of the goal. A chain that states `a = c` does not close the goal `c = a`.
-- A relation with a symbol of its own gets its steps in the file that defines it. [`theories/Relation/Lattice.v`](../../theories/Relation/Lattice.v) does this for `[=` and `[[`.
+- A relation with a symbol of its own gets its steps in the file that defines it. [`theories/Relation/Lattice.v`](../../theories/Relation/Lattice.v) does this for `[=` and `[[`. Two steps of one such relation join by its instance of `Transitive`.
 - `euclid`, `per` and `definitionem` are keywords. No variable, hypothesis or definition can have one of these names.
 
 ---
