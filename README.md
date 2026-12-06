@@ -13,7 +13,7 @@ A general-purpose Rocq library in layers, under the logical root `Principia`.
 ## Why
 
 - **A clean room.** Every definition, notation and proof is written from first principles. No definition or proof is taken from Rocq's standard library.
-- **Names that say what they mean.** In Rocq's own library a law is called `plus_n_Sm` or `le_n_S`, and a reader has to learn each name before a proof can be read. In Principia every name is made of full English words and states the law: `Nat0.addition.commutativity`, `List.concatenation.right.identity`.
+- **Names that say what they mean.** In Rocq's own library a law is called `plus_n_Sm` or `le_n_S`, and a reader has to learn each name before a proof can be read. In Principia a law is named in full English words that state it: `Nat0.addition.commutativity`, `List.concatenation.right.identity`.
 - **Proofs that read as logic is taught.** Rocq's usual tactics work backward: `apply` strips the goal layer by layer into the premises of a lemma, the reverse of a derivation in a logic course. Principia's tactics go forward, from what is known to what follows, under the names logic gives them: `modus ponens`, `modus tollens`, the syllogisms. `apply` does not exist in Principia.
 
 ---
@@ -22,7 +22,7 @@ A general-purpose Rocq library in layers, under the logical root `Principia`.
 
 - **Layers.** The library is a stack of theories, each depending only on the ones below it: `Tactic`, `Core`, `Algebra`, etc. Import one with `From Principia Require Import <Layer>.All`, or all but `Axioms` with `From Principia Require Import All`.
 - **No prelude.** Every theory is built with `-noinit`, so a file sees only what it requires by name. The compiled plugins it uses are Rocq's own: Ltac2, and the reader of number and string literals.
-- **A tactic language of its own.** Rocq's own tactics are not loaded: a proof is written with the tactics the library declares in their place, each step going forward. A tactic refuses a step that would change nothing.
+- **A tactic language of its own.** Rocq's own tactics are not loaded: a proof is written with the tactics the library declares in their place. No step turns the goal into the premises of a lemma. A tactic refuses a step that would change nothing.
 - **Constructive by default.** The excluded middle lives in `Axioms`, which no other layer depends on. Everything else is closed under `Print Assumptions`, and `make test` checks it for every module.
 - **Numbers that prove and numbers that compute.** The unary types, such as `Nat0` and `Integer`, carry the laws; the binary types, such as `Nat0.Fast` and `Bin.Signed`, compute. The tactic `mutatis mutandis` moves a law from the first to the second.
 - **Extraction to OCaml.** The library is extracted, and `make test` runs the extracted code.
@@ -144,4 +144,4 @@ Principia is licensed under the **PolyForm Noncommercial License 1.0.0** ([`LICE
 
 ---
 
-*Last revision: 2026-12-05*
+*Last revision: 2026-12-06*

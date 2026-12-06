@@ -19,7 +19,7 @@ From Ltac2 Require Char Constr Control Fresh Ident Int List Message Std String.
  * [context_name]. A term is checked by reading it once more with every name
  * of the context renamed: a bare name then fails as an unknown variable, and
  * an [&h] as an unknown hypothesis. Rocq raises both as the same exception,
- * so they are told apart by the words of their messages, those of Rocq 9.2.
+ * so they are told apart by the words of their messages, those of Rocq 9.3.
  *)
 Ltac2 Type mode := [ NonStrict | Strict ].
 

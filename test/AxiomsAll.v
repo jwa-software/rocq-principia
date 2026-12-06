@@ -7,6 +7,7 @@ From Principia Require Import Core.All.
 From Principia Require Import Relation.Lattice.
 From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Number.Nat0.
+From principia_test Require Import Refusal.
 
 Example axioms_all_delivers_excluded_middle
   : forall (P : Prop), P \/ ~ P
@@ -92,6 +93,6 @@ Example axioms_all_delivers_dne_in_refusing_a_single_negation
   : forall (A : Prop), ~ A -> ~ A.
 Proof.
   intros A na.
-  Fail dne in &na.
+  refuses "dne: expects ~ ~ A" dne in &na.
   ipso &na.
 Qed.

@@ -3,6 +3,7 @@
  *)
 
 From Principia Require Import Tactic.All.
+From principia_test Require Import Refusal.
 
 Example tactic_all_delivers
   : forall (A : Prop) (B : Prop) (_ : (fun (X : Prop) => X) A) (_ : B), A.
@@ -53,8 +54,8 @@ Example tactic_all_delivers_try_refusing
   : forall (A : Prop) (B : Prop) (_ : A) (_ : B), A.
 Proof.
   intros A B a b.
-  Fail try ipso &b.
-  Fail try ipso &b, ipso &b.
+  refuses "try: no tactic of the list closes the goal" try ipso &b.
+  refuses "try: no tactic of the list closes the goal" try ipso &b, ipso &b.
   ipso &a.
 Qed.
 
@@ -62,7 +63,7 @@ Example tactic_all_delivers_try_refusing_a_tactic_that_leaves_the_goal
   : forall (A : Prop) (_ : A), A.
 Proof.
   intro A.
-  Fail try intro a.
+  refuses "try: no tactic of the list closes the goal" try intro a.
   intro a.
   ipso &a.
 Qed.
@@ -96,7 +97,7 @@ Example tactic_all_delivers_try_verbose_refusing
   : forall (A : Prop) (B : Prop) (_ : A) (_ : B), A.
 Proof.
   intros A B a b.
-  Fail try verbose ipso &b.
+  refuses "try: no tactic of the list closes the goal" try verbose ipso &b.
   ipso &a.
 Qed.
 

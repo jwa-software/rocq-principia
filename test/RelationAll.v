@@ -4,6 +4,7 @@
 
 From Principia Require Import Algebra.All.
 From Principia Require Import Relation.All.
+From principia_test Require Import Refusal.
 
 Example relation_all_delivers
   : forall (A : Type) (R : A -> A -> Prop),
@@ -475,16 +476,22 @@ Example relation_all_delivers_euclid_lattice_refusing
       (a [[ b)%lattice -> (b [= c)%lattice -> (b [= c)%lattice.
 Proof.
   intros A le meet join L a b c s w.
-  Fail euclid &a
+  refuses "euclid, step 1: s proves (Lattice.StrictlyBelow a b), which is not (Lattice.Below a b)"
+    euclid &a
     [= &b   per &s
     |- h.
-  Fail euclid &a
+  refuses "euclid, step 1: w proves (Lattice.Below b c), which is not (Lattice.StrictlyBelow a b)"
+    euclid &a
     [[ &b   per &w
     |- h.
-  Fail euclid &a
+  refuses "euclid, step 1: s proves (Lattice.StrictlyBelow a b), and Lattice.StrictlyBelow has no
+           instance of @Order.Partial.Strict.T; write the step with the relation's own symbol"
+    euclid &a
     < &b   per &s
     |- h.
-  Fail euclid &b
+  refuses "euclid, step 1: w proves (Lattice.Below b c), and Lattice.Below has no instance of
+           @Order.Partial.Strict.T; write the step with the relation's own symbol"
+    euclid &b
     <= &c   per &w
     |- h.
   euclid &b
