@@ -13,13 +13,18 @@
 #   make opam       regenerate opam/rocq-principia.opam from dune-project
 #   make deps       install the build dependencies and ocamlformat into the
 #                   current opam switch
+#   make revision-check
+#                   check that every document ends with its "Last revision"
+#                   footer; with BASE=<branch>, also that a document whose
+#                   text differs from that branch carries the day of its
+#                   last change
 #
-# Each command runs under `opam exec`, so that the dune and Rocq of the
-# active switch are used whether or not the shell has been initialised with
-# `opam env`.
+# Each command but the last runs under `opam exec`, so that the dune and Rocq
+# of the active switch are used whether or not the shell has been initialised
+# with `opam env`.
 OPAM_EXEC := opam exec --
 
-.PHONY: build test fmt fmt-check clean opam deps
+.PHONY: build test fmt fmt-check clean opam deps revision-check
 
 build:
 	$(OPAM_EXEC) dune build
@@ -47,3 +52,7 @@ opam:
 # --with-dev-setup installs it, and that flag needs opam 2.2 or later.
 deps:
 	opam install --deps-only --with-dev-setup --yes ./opam/rocq-principia.opam
+
+# The script reads git and the documents only, so it needs no switch.
+revision-check:
+	sh scripts/last-revision.sh $(BASE)
