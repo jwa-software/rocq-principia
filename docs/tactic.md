@@ -41,17 +41,17 @@ Qed.
 | `left`, `right` | The terms `disjoin a, _` and `disjoin _, b` |
 | `exists w` | `exists &w` |
 | `contradiction h`, `discriminate h` | `ex &h quodlibet` |
-| `destruct h as [a \| b] eqn:e` | `match &h with \| a \| b end \|- e` |
-| `induction n as [\| n' IH] using Nat.induction` | `match &n with \| One \| Successor (n' by IH) end per Nat.induction` |
-| `rewrite e in h \|- *` | `leibniz &e in &h \|- *` |
+| <code>destruct h as [a &#124; b] eqn:e</code> | <code>match &amp;h with &#124; a &#124; b end &#124;- e</code> |
+| <code>induction n as [&#124; n' IH] using Nat.induction</code> | <code>match &amp;n with &#124; One &#124; Successor (n' by IH) end per Nat.induction</code> |
+| <code>rewrite e in h &#124;- *</code> | <code>leibniz &amp;e in &amp;h &#124;- *</code> |
 | `unfold d in h`, `simpl in h` | `simpl d in &h`, `simpl in &h` |
 | `pose (x := t)`, `set (x := t) in h` | `let x := t`, `let x := t in &h` |
 | `pose proof t as p` | `let proof p := t` |
 | `assert (h : T)` | `lemma h : T.` |
 | `rename h into g`, `clear h` | `mv &h g`, `rm &h` |
 | `revert h`, `generalize dependent h` | `extro &h`, `extros &h1 &h2` |
-| `symmetry in h`, `symmetry` | `symm in &h`, `symm in \|- *` |
-| `solve [a \| b]`, `try solve [a \| b]` | `try a, b`, `try? a, b` |
+| `symmetry in h`, `symmetry` | `symm in &h`, <code>symm in &#124;- *</code> |
+| <code>solve [a &#124; b]</code>, <code>try solve [a &#124; b]</code> | `try a, b`, `try? a, b` |
 
 Some tactics of Rocq have no counterpart, because a proof here names every fact it uses:
 
@@ -227,9 +227,9 @@ For January to November `e` is a contradiction, such as `Month.February = Month.
 
 | Written | What moves |
 |:---|:---|
-| `mutatis mutandis in \|- *` | The goal |
+| <code>mutatis mutandis in &#124;- *</code> | The goal |
 | `mutatis mutandis in &h1, &h2` | The hypotheses named |
-| `mutatis mutandis in &h1, &h2 \|- *` | Both |
+| <code>mutatis mutandis in &amp;h1, &amp;h2 &#124;- *</code> | Both |
 | `mutatis mutandis in *` | Every place where something moves |
 
 ```
