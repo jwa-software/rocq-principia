@@ -4,6 +4,7 @@
 
 From Principia Require Import Core.Tactic.All.
 From Principia Require Import Types.All.
+From principia_test Require Import Refusal.
 
 Ltac2 Notation "lazy_match!" t(tactic(6)) "with" m(constr_matching) "end" : 0 :=
   Pattern.lazy_match0 t m.
@@ -38,8 +39,12 @@ Example core_tactic_all_delivers_de_morgan_refusing_a_conjunction
   : forall (A : Prop) (B : Prop), ~ (A /\ B) -> ~ (A /\ B).
 Proof.
   intros A B h.
-  Fail de morgan h |- x.
-  Fail let proof x := de morgan h.
+  refuses "de morgan: ~ (A /\ B) does not split constructively, since it does not say which of A
+           and B fails"
+    de morgan h |- x.
+  refuses "de morgan: ~ (A /\ B) does not split constructively, since it does not say which of A
+           and B fails"
+    let proof x := de morgan h.
   ipso h.
 Qed.
 
@@ -71,8 +76,12 @@ Example core_tactic_all_delivers_de_morgan_refusing_a_universal
   : forall (A : Type) (P : A -> Prop), ~ (forall (x : A), P x) -> ~ (forall (x : A), P x).
 Proof.
   intros A P h.
-  Fail de morgan h |- x.
-  Fail let proof x := de morgan h.
+  refuses "de morgan: ~ (forall x, P x) does not split constructively, since it does not say which
+           x fails"
+    de morgan h |- x.
+  refuses "de morgan: ~ (forall x, P x) does not split constructively, since it does not say which
+           x fails"
+    let proof x := de morgan h.
   ipso h.
 Qed.
 
@@ -129,8 +138,12 @@ Example core_tactic_all_delivers_de_morgan_in_refusing_a_conjunction
   : forall (A : Prop) (B : Prop), ~ (A /\ B) -> ~ (A /\ B).
 Proof.
   intros A B h.
-  Fail de morgan in h.
-  Fail de morgan in |- *.
+  refuses "de morgan: ~ (A /\ B) does not split constructively, since it does not say which of A
+           and B fails"
+    de morgan in h.
+  refuses "de morgan: a goal ~ (A /\ B) is left alone, since ~ A \/ ~ B may not be provable where
+           it is"
+    de morgan in |- *.
   ipso h.
 Qed.
 
@@ -254,7 +267,7 @@ Example core_tactic_all_delivers_tnr_in_refusing_a_double_negation
   : forall (A : Prop), ~ ~ A -> ~ ~ A.
 Proof.
   intros A nna.
-  Fail tnr in nna.
+  refuses "tnr: expects ~ ~ ~ A, since ~ ~ A |- A in general is not constructive" tnr in nna.
   ipso nna.
 Qed.
 
@@ -568,9 +581,9 @@ Example core_tactic_all_delivers_leibniz_either_refuses
       x = y -> P z -> Q x -> P z.
 Proof.
   intros A P Q x y z e p q.
-  Fail leibniz? &e in |- *.
-  Fail leibniz? &e in &q, &p.
-  Fail leibniz? &p in |- *.
+  refuses "leibniz?: neither x nor y occurs in the goal" leibniz? &e in |- *.
+  refuses "leibniz?: x does not occur in p, and y does not occur in q" leibniz? &e in &q, &p.
+  refuses "leibniz: p proves (P z), which is not an equation" leibniz? &p in |- *.
   ipso &p.
 Qed.
 
@@ -964,8 +977,12 @@ Example core_tactic_all_delivers_modus_tollendo_ponens_refusing
   : forall (A : Prop) (B : Prop) (C : Prop), A \/ B -> C -> C.
 Proof.
   intros A B C h c.
-  Fail modus tollendo ponens &h, &c |- d.
-  Fail let proof d := modus tollendo ponens &h, &c.
+  refuses "modus tollendo ponens: h proves (A \/ B) and c proves C; the rule takes A \/ B with ~ A,
+           or A \/ B with ~ B"
+    modus tollendo ponens &h, &c |- d.
+  refuses "modus tollendo ponens: h proves (A \/ B) and c proves C; the rule takes A \/ B with ~ A,
+           or A \/ B with ~ B"
+    let proof d := modus tollendo ponens &h, &c.
   ipso &c.
 Qed.
 
@@ -973,8 +990,12 @@ Example core_tactic_all_delivers_modus_ponendo_tollens_refusing
   : forall (A : Prop) (B : Prop) (C : Prop), ~ (A /\ B) -> C -> C.
 Proof.
   intros A B C h c.
-  Fail modus ponendo tollens &h, &c |- d.
-  Fail let proof d := modus ponendo tollens &h, &c.
+  refuses "modus ponendo tollens: h proves (~ (A /\ B)) and c proves C; the rule takes ~ (A /\ B)
+           or A _\/_ B, with A or with B"
+    modus ponendo tollens &h, &c |- d.
+  refuses "modus ponendo tollens: h proves (~ (A /\ B)) and c proves C; the rule takes ~ (A /\ B)
+           or A _\/_ B, with A or with B"
+    let proof d := modus ponendo tollens &h, &c.
   ipso &c.
 Qed.
 
@@ -982,8 +1003,12 @@ Example core_tactic_all_delivers_modus_aequans_refusing
   : forall (A : Prop) (B : Prop) (C : Prop), (A <-> B) -> C -> C.
 Proof.
   intros A B C h c.
-  Fail modus aequans &h, &c |- d.
-  Fail let proof d := modus aequans &h, &c.
+  refuses "modus aequans: h proves (A <-> B) and c proves C; the rule takes A <-> B with A, or A
+           <-> B with B"
+    modus aequans &h, &c |- d.
+  refuses "modus aequans: h proves (A <-> B) and c proves C; the rule takes A <-> B with A, or A
+           <-> B with B"
+    let proof d := modus aequans &h, &c.
   ipso &c.
 Qed.
 
@@ -1081,14 +1106,14 @@ Example core_tactic_all_delivers_quod_idem_est_refusing_sides_that_differ
   : forall (m : Nat) (n : Nat), m = n -> n = m.
 Proof.
   intros m n e.
-  Fail quod idem est.
+  refuses "quod idem est: the two sides are not identical" quod idem est.
   ipso (symm &e).
 Qed.
 
 Example core_tactic_all_delivers_quod_idem_est_refusing_what_is_no_equation
   : Verum.
 Proof.
-  Fail quod idem est.
+  refuses "quod idem est: the goal is not an identity" quod idem est.
   ipso I.
 Qed.
 
@@ -1130,7 +1155,7 @@ Example core_tactic_all_delivers_ex_quodlibet_refusing_a_negation
   : forall (A : Prop) (B : Prop), ~ A -> A -> B.
 Proof.
   intros A B na a.
-  Fail ex &na quodlibet.
+  refuses "ex quodlibet: the premise is a function, to be applied first" ex &na quodlibet.
   ex (&na &a) quodlibet.
 Qed.
 
@@ -1138,7 +1163,7 @@ Example core_tactic_all_delivers_ex_quodlibet_refusing_a_function
   : forall (A : Prop) (B : Prop), (A -> Falsum) -> A -> B.
 Proof.
   intros A B f a.
-  Fail ex &f quodlibet.
+  refuses "ex quodlibet: the premise is a function, to be applied first" ex &f quodlibet.
   ex (&f &a) quodlibet.
 Qed.
 
@@ -1167,7 +1192,9 @@ Example core_tactic_all_delivers_ex_quodlibet_refusing_the_same_constructor
   : forall (A : Prop), Bool.true = Bool.true -> A -> A.
 Proof.
   intros A e a.
-  Fail ex &e quodlibet.
+  refuses "ex quodlibet: the premise is neither an empty type nor an identity between distinct
+           constructors"
+    ex &e quodlibet.
   ipso &a.
 Qed.
 
@@ -1175,7 +1202,9 @@ Example core_tactic_all_delivers_ex_quodlibet_refusing_what_needs_a_case_analysi
   : forall (A : Prop) (n : Nat), Nat.add n Nat.One = Nat.One -> A.
 Proof.
   intros A n e.
-  Fail ex &e quodlibet.
+  refuses "ex quodlibet: the premise is neither an empty type nor an identity between distinct
+           constructors"
+    ex &e quodlibet.
   match &n with | One | Successor n' end; ex &e quodlibet.
 Qed.
 
@@ -1234,7 +1263,7 @@ Example core_tactic_all_delivers_exue_refusing_what_is_no_equation
   : forall (A : Prop), A -> A.
 Proof.
   intros A a.
-  Fail exue &a |- k.
+  refuses "exue: the premise is not an identity" exue &a |- k.
   ipso &a.
 Qed.
 
@@ -1242,7 +1271,7 @@ Example core_tactic_all_delivers_exue_refusing_a_side_no_constructor_builds
   : forall (a : Nat) (b : Nat), Nat.Successor a = b -> Nat.Successor a = b.
 Proof.
   intros a b e.
-  Fail exue &e |- k.
+  refuses "exue: a side is not built by a constructor" exue &e |- k.
   ipso &e.
 Qed.
 
@@ -1250,7 +1279,7 @@ Example core_tactic_all_delivers_exue_refusing_two_constructors
   : forall (a : Nat) (B : Prop), Nat.Successor a = Nat.One -> B.
 Proof.
   intros a B e.
-  Fail exue &e |- k.
+  refuses "exue: the two sides are not built by the same constructor" exue &e |- k.
   ex &e quodlibet.
 Qed.
 
@@ -1258,7 +1287,7 @@ Example core_tactic_all_delivers_exue_refusing_a_constructor_without_an_argument
   : Nat.One = Nat.One -> Verum.
 Proof.
   intros e.
-  Fail exue &e |- k.
+  refuses "exue: the constructor takes no argument" exue &e |- k.
   ipso I.
 Qed.
 
@@ -1267,8 +1296,9 @@ Example core_tactic_all_delivers_exue_refusing_a_wrong_number_of_names
       (a :: l)%list = (b :: m)%list -> a = b.
 Proof.
   intros a b l m e.
-  Fail exue &e |- head.
-  Fail exue &e |- head tail rest.
+  refuses "exue: the constructor takes 2 arguments where 1 name is written" exue &e |- head.
+  refuses "exue: the constructor takes 2 arguments where 3 names are written"
+    exue &e |- head tail rest.
   exue &e |- head tail.
   ipso &head.
 Qed.
@@ -1277,7 +1307,7 @@ Example core_tactic_all_delivers_exue_refusing_a_name_of_the_context
   : forall (a : Nat) (b : Nat), Nat.Successor a = Nat.Successor b -> a = b.
 Proof.
   intros a b e.
-  Fail exue &e |- e.
+  refuses "exue: e is already in the context" exue &e |- e.
   exue &e |- facto.
   ipso facto.
 Qed.
@@ -1287,7 +1317,7 @@ Example core_tactic_all_delivers_exue_refusing_an_argument_of_a_dependent_type
       Sigma.introduction (B := fun (n : Nat) . n = n) a p = Sigma.introduction b q -> Verum.
 Proof.
   intros a b p q e.
-  Fail exue &e |- witness evidence.
+  refuses "exue: the type of an argument depends on another argument" exue &e |- witness evidence.
   ipso I.
 Qed.
 
@@ -1324,7 +1354,7 @@ Example core_tactic_all_delivers_ut_supra_refusing_a_goal_the_context_does_not_p
   : forall (A : Prop) (B : Prop), A -> (A -> B) -> B.
 Proof.
   intros A B a f.
-  Fail ut supra.
+  refuses "ut supra: the context holds no proof of the goal" ut supra.
   ipso (&f &a).
 Qed.
 
@@ -1368,7 +1398,7 @@ Example core_tactic_all_delivers_quod_est_absurdum_on_an_application_that_is_nam
   : forall (A : Prop) (B : Prop), A -> ~ A -> B.
 Proof.
   intros A B a n.
-  Fail quod est absurdum.
+  refuses "quod est absurdum: the context holds no absurdity" quod est absurdum.
   let proof falso := &n &a.
   quod est absurdum.
 Qed.
@@ -1377,7 +1407,7 @@ Example core_tactic_all_delivers_quod_est_absurdum_refusing_a_context_with_no_ab
   : forall (A : Prop), A -> A.
 Proof.
   intros A a.
-  Fail quod est absurdum.
+  refuses "quod est absurdum: the context holds no absurdity" quod est absurdum.
   ipso &a.
 Qed.
 
@@ -1418,7 +1448,7 @@ Example core_tactic_all_delivers_lemma_refusing_a_name_in_use
   : forall (A : Prop), A -> A.
 Proof.
   intros A a.
-  Fail lemma a : &A.
+  refuses "lemma: a is already in the context" lemma a : &A.
   ipso &a.
 Qed.
 
@@ -1434,8 +1464,8 @@ Example core_tactic_all_delivers_mv_refusing
   : forall (A : Prop) (B : Prop), A -> B -> A.
 Proof.
   intros A B a b.
-  Fail mv &c d.
-  Fail mv &a b.
+  refuses "mv: c is not in the context" mv &c d.
+  refuses "mv: b is already in the context, and mv never overwrites" mv &a b.
   ipso &a.
 Qed.
 
@@ -1444,7 +1474,7 @@ Example core_tactic_all_delivers_rm
 Proof.
   intros A B C a b c.
   rm &b &c.
-  Fail rm &b.
+  refuses "rm: b is not in the context" rm &b.
   ipso &a.
 Qed.
 
@@ -1452,8 +1482,8 @@ Example core_tactic_all_delivers_rm_refusing
   : forall (n : Nat), n = n -> n = n.
 Proof.
   intros n e.
-  Fail rm &n.
-  Fail rm &e &x.
+  refuses "rm: the goal depends on n, so it cannot be cleared" rm &n.
+  refuses "rm: x is not in the context" rm &e &x.
   ipso &e.
 Qed.
 
@@ -1461,7 +1491,7 @@ Example core_tactic_all_delivers_rm_refusing_a_dependent_left_behind
   : forall (n : Nat) (e : n = n) (A : Prop), A -> A.
 Proof.
   intros n e A a.
-  Fail rm &n.
+  refuses "rm: e would be left depending on what is cleared; write rm &n &e, or rm -r &n" rm &n.
   rm &n &e.
   ipso &a.
 Qed.
@@ -1480,7 +1510,7 @@ Example core_tactic_all_delivers_rm_recursive
 Proof.
   intros n e A a.
   rm -r &n.
-  Fail rm &e.
+  refuses "rm: e is not in the context" rm &e.
   ipso &a.
 Qed.
 
@@ -1488,7 +1518,7 @@ Example core_tactic_all_delivers_rm_recursive_refusing_what_the_goal_depends_on
   : forall (n : Nat), n = n.
 Proof.
   intro n.
-  Fail rm -r &n.
+  refuses "rm -r: the goal depends on n, so it cannot be cleared" rm -r &n.
   quod idem est.
 Qed.
 
@@ -1533,9 +1563,9 @@ Example core_tactic_all_delivers_extros_refusing
   : forall (n : Nat), n = n -> n = n.
 Proof.
   intros n e.
-  Fail extros &e &n.
-  Fail extro &n.
-  Fail extro &x.
+  refuses "extros: e depends on n, so n comes first" extros &e &n.
+  refuses "extro: e would be left depending on what goes back; write extros &n &e" extro &n.
+  refuses "extro: x is not in the context" extro &x.
   ipso &e.
 Qed.
 
@@ -1583,8 +1613,9 @@ Example core_tactic_all_delivers_match_refusing
   : forall (A : Prop) (B : Prop) (C : Prop), A /\ (B /\ C) -> C.
 Proof.
   intros A B C h.
-  Fail match &h with | a [b c] end.
-  Fail match &h with | a bc d end.
+  refuses "match: a branch takes names and _ only; name the part and match it again"
+    match &h with | a [b c] end.
+  refuses "match: the branch of introduction names 3 where it takes 2" match &h with | a bc d end.
   match &h with | a bc end.
   match &bc with | b c end.
   ipso &c.
@@ -1594,8 +1625,12 @@ Example core_tactic_all_delivers_match_refusing_named_branches_out_of_order
   : forall (n : Nat), n = n.
 Proof.
   intro n.
-  Fail match &n with | Successor n' | One end.
-  Fail match &n with | One | n' end.
+  refuses "match: the branches follow the constructors in order, so this one opens with One, not
+           Successor"
+    match &n with | Successor n' | One end.
+  refuses "match: the branches follow the constructors in order, so this one opens with Successor,
+           not n'"
+    match &n with | One | n' end.
   quod idem est.
 Qed.
 
@@ -1642,10 +1677,14 @@ Example core_tactic_all_delivers_match_per_refusing
   : forall (n : Nat), n = n.
 Proof.
   intro n.
-  Fail match &n with | | n' end per Nat.induction.
-  Fail match &n with | | n' by IH end.
-  Fail match &n with | | n' by IH end per Nat.induction for (fun (m : Nat) . m = Nat.One).
-  Fail match &n with | | n' by IH end per Nat.induction |- e.
+  refuses "match: n' is recursive; name its induction hypothesis, n' by <IH>, or drop it, n' by _"
+    match &n with | | n' end per Nat.induction.
+  refuses "match: n' by names an induction hypothesis; add per <eliminator> after end"
+    match &n with | | n' by IH end.
+  refuses "match: the motive applied to n is (n = 1%n), not the goal (n = n)"
+    match &n with | | n' by IH end per Nat.induction for (fun (m : Nat) . m = Nat.One).
+  refuses "match: an induction takes no equation; drop |- e"
+    match &n with | | n' by IH end per Nat.induction |- e.
   quod idem est.
 Qed.
 
@@ -1653,7 +1692,8 @@ Example core_tactic_all_delivers_match_per_refusing_by_on_a_value
   : forall (A : Type) (l : List A), l = l.
 Proof.
   intros A l.
-  Fail match &l with | | (a by IH) (l' by IH') end per List.induction.
+  refuses "match: a is not recursive, so it has no induction hypothesis to name"
+    match &l with | | (a by IH) (l' by IH') end per List.induction.
   quod idem est.
 Qed.
 
@@ -1714,9 +1754,9 @@ Example core_tactic_all_delivers_let_refusing
   : forall (m : Nat), m = m.
 Proof.
   intro m.
-  Fail let k := Nat.add &m &m in |- *.
-  Fail let k := &m at 3 in |- *.
-  Fail let &m in |- *.
+  refuses "let: (Nat.add m m) does not occur in the goal" let k := Nat.add &m &m in |- *.
+  refuses "let: m has no occurrence 3 in the goal" let k := &m at 3 in |- *.
+  refuses "let: m is a hypothesis, not a definition; it has nothing to fold" let &m in |- *.
   quod idem est.
 Qed.
 
@@ -1724,14 +1764,25 @@ Example core_tactic_all_delivers_let_refusing_a_type
   : forall (m : Nat) (n : Nat), Nat.add Nat.One m = n -> m = m.
 Proof.
   intros m n e.
-  Fail let proof f : m = n := &e.
-  Fail let f : m = n := &e.
-  Fail let k : Nat := &e in |- *.
-  Fail let proof f := &e : Nat.Successor m = n.
-  Fail let proof f := (&e : Nat.Successor m = n).
-  Fail let proof f : Nat.Successor m = n := &e : Nat.Successor m = n.
-  Fail let k := Nat.add Nat.One &m : Nat.
-  Fail let k := Nat.add Nat.One &m : Nat in |- *.
+  refuses "let proof: e has type (Nat.add 1 m = n), which is not convertible with (m = n)"
+    let proof f : m = n := &e.
+  refuses "let: e has type (Nat.add 1 m = n), which is not convertible with (m = n)"
+    let f : m = n := &e.
+  refuses "let: e has type (Nat.add 1 m = n), which is not convertible with Nat"
+    let k : Nat := &e in |- *.
+  refuses "let proof: a type after the value is not taken; write it before :=, as let proof <x> :
+           <T> := <e>"
+    let proof f := &e : Nat.Successor m = n.
+  refuses "let proof: a type after the value is not taken; write it before :=, as let proof <x> :
+           <T> := <e>"
+    let proof f := (&e : Nat.Successor m = n).
+  refuses "let proof: a type after the value is not taken; write it before :=, as let proof <x> :
+           <T> := <e>"
+    let proof f : Nat.Successor m = n := &e : Nat.Successor m = n.
+  refuses "let: a type after the value is not taken; write it before :=, as let <x> : <T> := <e>"
+    let k := Nat.add Nat.One &m : Nat.
+  refuses "let: a type after the value is not taken; write it before :=, as let <x> : <T> := <e>"
+    let k := Nat.add Nat.One &m : Nat in |- *.
   quod idem est.
 Qed.
 
@@ -1739,8 +1790,12 @@ Example core_tactic_all_delivers_let_refusing_a_proof
   : forall (m : Nat) (n : Nat), m = n -> m = m.
 Proof.
   intros m n e.
-  Fail let f := &e.
-  Fail let f : m = n := &e.
+  refuses "let: e proves (m = n); name a proof with let proof, or with let ... in where the goal
+           holds it"
+    let f := &e.
+  refuses "let: e proves (m = n); name a proof with let proof, or with let ... in where the goal
+           holds it"
+    let f : m = n := &e.
   let k := &m.
   quod idem est.
 Qed.
@@ -1749,13 +1804,13 @@ Example core_tactic_all_delivers_simpl_refusing
   : forall (A : Prop) (m : Nat), A -> m = m.
 Proof.
   intros A m a.
-  Fail simpl (~ _) in |- *.
-  Fail simpl (~ _) in &a.
-  Fail simpl in |- *.
-  Fail simpl in &x.
-  Fail let proof b := simpl &a.
+  refuses "simpl: Negation does not occur in the goal" simpl (~ _) in |- *.
+  refuses "simpl: Negation does not occur in a" simpl (~ _) in &a.
+  refuses "simpl: the goal has nothing to reduce" simpl in |- *.
+  refuses "simpl: x is not in the context" simpl in &x.
+  refuses "simpl: a has nothing to reduce" let proof b := simpl &a.
   let k := &m.
-  Fail simpl k in |- *.
+  refuses "simpl: k is a local definition; write &k to unfold it" simpl k in |- *.
   quod idem est.
 Qed.
 
@@ -1771,7 +1826,9 @@ Example core_tactic_all_delivers_leibniz_refusing_a_law_waiting_for_arguments
   : forall (m : Nat) (n : Nat), Nat.add m n = Nat.add n m.
 Proof.
   intros m n.
-  Fail leibniz Nat.addition.commutativity in |- *.
+  refuses "leibniz: Nat.addition.commutativity proves (forall m n : Nat, Nat.add m n = Nat.add n
+           m), a law still waiting for arguments; write (Nat.addition.commutativity <arguments>)"
+    leibniz Nat.addition.commutativity in |- *.
   leibniz (Nat.addition.commutativity &m &n) in |- *.
   quod idem est.
 Qed.
@@ -1795,7 +1852,7 @@ Example core_tactic_all_delivers_refl_refusing
   : forall (n : Nat), n = n -> n = n.
 Proof.
   intros n e.
-  Fail refl &n |- e.
+  refuses "refl: e is already in the context" refl &n |- e.
   ipso &e.
 Qed.
 
@@ -1842,9 +1899,9 @@ Example core_tactic_all_delivers_symm_refusing
   : forall (A : Prop), A -> A.
 Proof.
   intros A a.
-  Fail symm in &a.
-  Fail symm in |- *.
-  Fail symm &a |- b.
+  refuses "symm: a proves A, which is not an equation" symm in &a.
+  refuses "symm: the goal is not an equation" symm in |- *.
+  refuses "symm: a proves A, which is not an equation" symm &a |- b.
   ipso &a.
 Qed.
 
@@ -1867,7 +1924,9 @@ Example core_tactic_all_delivers_trans_refusing
   : forall (m : Nat) (n : Nat) (p : Nat), m = n -> p = n -> m = n.
 Proof.
   intros m n p e f.
-  Fail trans &e, &f |- g.
+  refuses "trans: (m = n) and (p = n) do not chain, the right side of the first not being the left
+           side of the second"
+    trans &e, &f |- g.
   ipso &e.
 Qed.
 
@@ -1900,9 +1959,10 @@ Example core_tactic_all_delivers_congru_refusing
       C -> x = x -> b = b -> C.
 Proof.
   intros A B C f x b c ex eb.
-  Fail congru &f, &c |- g.
-  Fail congru &f, &eb |- g.
-  Fail congru &f, &ex |- c.
+  refuses "congru: c proves C, which is not an equation" congru &f, &c |- g.
+  refuses "congru: f has type (A -> B), which does not take the sides of (b = b)"
+    congru &f, &eb |- g.
+  refuses "congru: c is already in the context" congru &f, &ex |- c.
   ipso &c.
 Qed.
 
@@ -1927,9 +1987,9 @@ Example core_tactic_all_delivers_exists_refusing
   : forall (A : Type) (P : A -> Prop) (a : A), P a -> forsome (x : A), P x.
 Proof.
   intros A P a p.
-  Fail exists Nat.One.
+  refuses "exists: 1%n has type Nat, but the goal quantifies over A" exists Nat.One.
   exists &a.
-  Fail exists &a.
+  refuses "exists: the goal is not forsome x, P x: (P a)" exists &a.
   ipso &p.
 Qed.
 
@@ -1981,7 +2041,9 @@ Example core_tactic_all_delivers_sejoin_refusing
   : forall (A : Prop) (B : Prop), A -> B -> A.
 Proof.
   intros A B a b.
-  Fail sejoin &a, &b |- s.
+  refuses "sejoin: give a proof of one side and a refutation of the other, as in sejoin a, nb or
+           sejoin na, b"
+    sejoin &a, &b |- s.
   ipso &a.
 Qed.
 
@@ -2145,14 +2207,16 @@ Example core_tactic_all_delivers_mutatis_mutandis_refusing
   : forall (m : Nat0.Fast) (x : Nat0), x = x -> m = m.
 Proof.
   intros m x e.
-  Fail mutatis mutandis in &e.
-  Fail mutatis mutandis in &z.
-  Fail mutatis mutandis in &m.
+  refuses "mutatis mutandis: e has nothing to move" mutatis mutandis in &e.
+  refuses "mutatis mutandis: z is not in the context" mutatis mutandis in &z.
+  refuses "mutatis mutandis: m is not a proposition" mutatis mutandis in &m.
   let y := Nat0.add &x &x.
-  Fail mutatis mutandis in &y.
+  refuses "mutatis mutandis: y is a local definition, which mutatis mutandis does not move"
+    mutatis mutandis in &y.
   mutatis mutandis in |- *.
-  Fail mutatis mutandis in |- *.
-  Fail mutatis mutandis in *.
+  refuses "mutatis mutandis: the goal has nothing to move" mutatis mutandis in |- *.
+  refuses "mutatis mutandis: nothing moves, neither in the context nor in the goal"
+    mutatis mutandis in *.
   quod idem est.
 Qed.
 
@@ -2254,24 +2318,36 @@ Example core_tactic_all_delivers_euclid_refusing
   : forall (m : Nat) (n : Nat), m = n -> (m + n = n + m)%n.
 Proof.
   intros m n e.
-  Fail euclid (&m + &n)%n
+  refuses "euclid, step 1: (Nat.addition.associativity m n n) does not prove (Nat.add m n = Nat.add
+           n m): neither side of (Nat.add (Nat.add m n) n = Nat.add m (Nat.add n n)) occurs in
+           (Nat.add m n)"
+    euclid (&m + &n)%n
     = (&n + &m)%n   per Nat.addition.associativity &m &n &n.
-  Fail euclid (&m + &n)%n
+  refuses "euclid, step 1: the reasons e, (Nat.addition.commutativity m n) do not prove (Nat.add m
+           n = Nat.add n m): neither side of (Nat.add m n = Nat.add n m) occurs in (Nat.add n n)"
+    euclid (&m + &n)%n
     = (&n + &m)%n   per &e, Nat.addition.commutativity &m &n.
-  Fail euclid (&m + &n)%n
+  refuses "euclid, step 1: the formula (Nat.add m n) is the one before it" euclid (&m + &n)%n
     = (&m + &n)%n   per Nat.addition.commutativity &m &n.
-  Fail euclid (&m + &n)%n
+  refuses "euclid: the chain proves (Nat.add m n = Nat.add n n), but the goal is (Nat.add m n =
+           Nat.add n m)"
+    euclid (&m + &n)%n
     = (&n + &n)%n   per &e.
-  Fail euclid (&m + &n)%n
+  refuses "euclid: e is already in the context" euclid (&m + &n)%n
     = (&n + &m)%n   per Nat.addition.commutativity &m &n
     |- e.
-  Fail euclid (&m + &n)%n
+  refuses "euclid, step 1: Nat.addition.commutativity proves (forall m n : Nat, Nat.add m n =
+           Nat.add n m), a law still waiting for arguments; write Nat.addition.commutativity
+           <arguments>"
+    euclid (&m + &n)%n
     = (&n + &m)%n   per Nat.addition.commutativity.
-  Fail euclid (&m + &n)%n
+  refuses "euclid, step 1: definitionem stands alone, with no other reason" euclid (&m + &n)%n
     = (&n + &m)%n   per definitionem, &e.
-  Fail euclid (&m + &n)%n
+  refuses "euclid, step 1: (Nat.add m n) does not compute to (Nat.add n m)" euclid (&m + &n)%n
     = (&n + &m)%n   per definitionem.
-  Fail ipso (euclid (&m + &n)%n
+  refuses "euclid: the chain proves (Nat.add m n = Nat.add n n), but the goal is (Nat.add m n =
+           Nat.add n m)"
+    ipso (euclid (&m + &n)%n
     = (&n + &n)%n   per &e).
   euclid (&m + &n)%n
     = (&n + &m)%n   per Nat.addition.commutativity &m &n.
@@ -2357,26 +2433,37 @@ Example core_tactic_all_delivers_euclid_order_refusing
       (a < b)%n0 -> (b <= c)%n0 -> a = (a + 0)%n0 -> (c > a)%n0 -> (a < c)%n0.
 Proof.
   intros a b c lt le e gt.
-  Fail euclid &a
+  refuses "euclid, step 2: the step turns the chain around; > and >= stand together, and with no
+           other relation but ="
+    euclid &a
     < &b   per &lt
     > &c   per &gt.
-  Fail euclid &a
+  refuses "euclid, step 1: lt proves (Nat0.LessThan a b), a strict order; write the step with < or
+           >"
+    euclid &a
     <= &b   per &lt
     <= &c   per &le.
-  Fail euclid &a
+  refuses "euclid, step 2: le proves (Nat0.LessThanOrEqualTo b c), an order with equality; write
+           the step with <= or >="
+    euclid &a
     < &b   per &lt
     < &c   per &le.
-  Fail euclid &a
+  refuses "euclid, step 1: a step with an order takes one reason, the proof of the step, and lt, le
+           is not one"
+    euclid &a
     <  &b   per &lt, &le
     <= &c   per &le.
-  Fail euclid &a
+  refuses "euclid, step 1: a step with an order takes one reason, the proof of the step, and
+           definitionem is not one"
+    euclid &a
     <  &b   per definitionem
     <= &c   per &le.
-  Fail euclid &a
+  refuses "euclid, step 1: lt proves (Nat0.LessThan a b), which is not a < c" euclid &a
     < &c   per &lt.
-  Fail euclid &a
+  refuses "euclid, step 1: e proves (a = Nat0.add a 0), an equation; write the step with ="
+    euclid &a
     < &b   per &e.
-  Fail euclid &a
+  refuses "euclid: lt is already in the context" euclid &a
     <  &b   per &lt
     <= &c   per &le
     |- lt.
@@ -2454,19 +2541,24 @@ Example core_tactic_all_delivers_euclid_conditional_refusing
       (A -> B) -> (B <-> C) -> (m < n)%n0 -> A -> C.
 Proof.
   intros A B C m n f g lt.
-  Fail euclid &A
+  refuses "euclid, step 1: g proves (B <-> C), which is not (A -> B)" euclid &A
     -> &B   per &g.
-  Fail euclid &A
+  refuses "euclid, step 1: f proves (A -> B), which is not (A <-> B)" euclid &A
     <-> &B   per &f.
-  Fail euclid &A
+  refuses "euclid, step 1: this step takes one reason, the proof of the step, and f, g is not one"
+    euclid &A
     -> &B   per &f, &g.
-  Fail euclid &A
+  refuses "euclid, step 3: f proves (A -> B), which is not (C -> A)" euclid &A
     ->  &B   per &f
     <-> &C   per &g
     ->  &A   per &f.
-  Fail euclid &m
+  refuses "euclid, step 1: -> stands between propositions, and the formulas here are of the type
+           Nat0"
+    euclid &m
     -> &n   per &lt.
-  Fail euclid &B
+  refuses "euclid, step 1: g proves (B <-> C), and Biconditional has no instance of
+           @Order.Partial.Strict.T; write the step with the relation's own symbol"
+    euclid &B
     < &C   per &g
     |- h.
   euclid &A
@@ -2493,7 +2585,8 @@ Example core_tactic_all_delivers_try_refusing_a_branch
   : forall (c : Comparison), c = Comparison.Equal -> Comparison.transpose c = Comparison.Equal.
 Proof.
   intros c e.
-  Fail match &c with | | | end; simpl Comparison.transpose in |- *; try ex &e quodlibet.
+  refuses "try: no tactic of the list closes the goal"
+    (match &c with | | | end; simpl Comparison.transpose in |- *; try ex &e quodlibet).
   match &c with | | | end; simpl Comparison.transpose in |- *;
     try ex &e quodlibet, quod idem est.
 Qed.
@@ -2561,7 +2654,7 @@ Example core_tactic_all_delivers_per_reflexionem_refusing_a_false_statement
   : Nat0.Prime 6%n0 -> Nat0.Prime 6%n0.
 Proof.
   intros h.
-  Fail per reflexionem.
+  refuses "per reflexionem: the statement is false" per reflexionem.
   ipso &h.
 Qed.
 
@@ -2569,7 +2662,7 @@ Example core_tactic_all_delivers_per_reflexionem_refusing_a_negated_true_stateme
   : ~ Nat0.Prime 7%n0 -> ~ Nat0.Prime 7%n0.
 Proof.
   intros h.
-  Fail per reflexionem.
+  refuses "per reflexionem: the statement is true, so its negation is not provable" per reflexionem.
   ipso &h.
 Qed.
 
@@ -2600,8 +2693,9 @@ Example core_tactic_all_delivers_per_reflexionem_refusing_a_law_whose_class_has_
       ((a :: [])%list contains_member a)%container -> ((a :: [])%list contains_member a)%container.
 Proof.
   intros A a h.
-  Fail per reflexionem.
-  Fail per reflexionem List.membership.reflection.
+  refuses "per reflexionem: no registered law reflects the goal" per reflexionem.
+  refuses "per reflexionem: the law does not reflect the goal"
+    per reflexionem List.membership.reflection.
   ipso &h.
 Qed.
 
@@ -2620,7 +2714,8 @@ Qed.
 Example core_tactic_all_delivers_per_reflexionem_with_a_law_put_to_its_arguments
   : Nat0.Prime 7%n0.
 Proof.
-  Fail per reflexionem (Nat0.primality.reflection 5%n0).
+  refuses "per reflexionem: the law does not reflect the goal"
+    per reflexionem (Nat0.primality.reflection 5%n0).
   per reflexionem (Nat0.primality.reflection 7%n0).
 Qed.
 
@@ -2648,7 +2743,7 @@ Example core_tactic_all_delivers_per_reflexionem_with_a_law_refusing_a_false_sta
   : Nat0.Prime 6%n0 -> Nat0.Prime 6%n0.
 Proof.
   intros h.
-  Fail per reflexionem Nat0.primality.reflection.
+  refuses "per reflexionem: the statement is false" per reflexionem Nat0.primality.reflection.
   ipso &h.
 Qed.
 
@@ -2656,7 +2751,8 @@ Example core_tactic_all_delivers_per_reflexionem_with_a_law_refusing_a_negated_t
   : ~ Nat0.Prime 7%n0 -> ~ Nat0.Prime 7%n0.
 Proof.
   intros h.
-  Fail per reflexionem Nat0.primality.reflection.
+  refuses "per reflexionem: the statement is true, so its negation is not provable"
+    per reflexionem Nat0.primality.reflection.
   ipso &h.
 Qed.
 
@@ -2664,21 +2760,24 @@ Example core_tactic_all_delivers_per_reflexionem_with_a_law_refusing_a_test_that
   : forall (n : Nat0), Nat0.Prime n -> Nat0.Prime n.
 Proof.
   intros n p.
-  Fail per reflexionem Nat0.primality.reflection.
+  refuses "per reflexionem: the test does not compute to true or to false"
+    per reflexionem Nat0.primality.reflection.
   ipso &p.
 Qed.
 
 Example core_tactic_all_delivers_per_reflexionem_refusing_a_law_that_does_not_reflect_the_goal
   : Nat0.Prime 7%n0.
 Proof.
-  Fail per reflexionem Nat0.coprimality.reflection.
+  refuses "per reflexionem: the law does not reflect the goal"
+    per reflexionem Nat0.coprimality.reflection.
   per reflexionem.
 Qed.
 
 Example core_tactic_all_delivers_per_reflexionem_refusing_a_law_that_is_not_a_biconditional
   : Nat0.Prime 7%n0.
 Proof.
-  Fail per reflexionem Nat0.addition.commutativity.
+  refuses "per reflexionem: the law is not a biconditional"
+    per reflexionem Nat0.addition.commutativity.
   per reflexionem.
 Qed.
 
@@ -2697,7 +2796,8 @@ Qed.
 Example core_tactic_all_delivers_per_reflexionem_refusing_a_goal_with_two_registered_laws
   : (1%n0 :: [])%list = (1%n0 :: [])%list.
 Proof.
-  Fail per reflexionem.
+  refuses "per reflexionem: more than one registered law reflects the goal; name one"
+    per reflexionem.
   per reflexionem List.equality.reflection.
 Qed.
 
@@ -2709,8 +2809,8 @@ Example core_tactic_all_delivers_strict_checking
   : forall (A : Prop), A -> A.
 Proof.
   intros A a.
-  Fail ipso a.
-  Fail let proof b : A := &a.
+  refuses "ipso: a is in the context; write &a" ipso a.
+  refuses "let proof: A is in the context; write &A" let proof b : A := &a.
   let proof b : &A := &a.
   ipso &b.
 Qed.
@@ -2735,7 +2835,7 @@ Example core_tactic_all_delivers_strict_checking_of_mutatis_mutandis
   : forall (m : Nat0.Fast) (n : Nat0.Fast), m = n -> n = m.
 Proof.
   intros m n e.
-  Fail mutatis mutandis in e.
+  refuses "mutatis mutandis: e is in the context; write &e" mutatis mutandis in e.
   mutatis mutandis in &e |- *.
   ipso (symm &e).
 Qed.
@@ -2744,7 +2844,7 @@ Example core_tactic_all_delivers_strict_checking_of_euclid
   : forall (m : Nat) (n : Nat), (m + n = n + m)%n.
 Proof.
   intros m n.
-  Fail euclid (m + n)%n
+  refuses "euclid: m is in the context; write &m" euclid (m + n)%n
     = (n + m)%n   per Nat.addition.commutativity m n.
   euclid (&m + &n)%n
     = (&n + &m)%n   per Nat.addition.commutativity &m &n.
@@ -2754,7 +2854,7 @@ Example core_tactic_all_delivers_strict_checking_of_per_reflexionem
   : forall (r : forall (n : Nat0), Nat0.test.prime n = true <-> Nat0.Prime n), Nat0.Prime 7%n0.
 Proof.
   intros r.
-  Fail per reflexionem r.
+  refuses "per reflexionem: r is in the context; write &r" per reflexionem r.
   per reflexionem &r.
 Qed.
 
