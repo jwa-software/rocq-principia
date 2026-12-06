@@ -463,8 +463,6 @@ Module left. (* Word.W32.rotation.left *)
 Theorem period : forall (x : W32), rotate.left x 100000%nat0_fast = x.
 Proof.
   intros x.
-  simpl rotate.left, Nat0.Fast.modulo, Nat0.Fast.div in |- *.
-  simpl in |- *.
   quod idem est.
 Qed.
 
@@ -482,7 +480,6 @@ Proof.
     match &b2 with | introduction q7 q6 q5 q4 q3 q2 q1 q0 end.
     match &b1 with | introduction r7 r6 r5 r4 r3 r2 r1 r0 end.
     match &b0 with | introduction s7 s6 s5 s4 s3 s2 s1 s0 end.
-    simpl in |- *.
     quod idem est.
   }
   lemma undone
@@ -509,7 +506,6 @@ Proof.
                 &n')
               &n'.
       {
-        simpl in |- *.
         quod idem est.
       }
       leibniz
@@ -535,8 +531,6 @@ Module right. (* Word.W32.rotation.right *)
 Theorem period : forall (x : W32), rotate.right x 100000%nat0_fast = x.
 Proof.
   intros x.
-  simpl rotate.right, Nat0.Fast.modulo, Nat0.Fast.div in |- *.
-  simpl in |- *.
   quod idem est.
 Qed.
 
@@ -554,7 +548,6 @@ Proof.
     match &b2 with | introduction q7 q6 q5 q4 q3 q2 q1 q0 end.
     match &b1 with | introduction r7 r6 r5 r4 r3 r2 r1 r0 end.
     match &b0 with | introduction s7 s6 s5 s4 s3 s2 s1 s0 end.
-    simpl in |- *.
     quod idem est.
   }
   lemma undone
@@ -581,7 +574,6 @@ Proof.
                 &n')
               Nat.Fast.Unity.
       {
-        simpl in |- *.
         quod idem est.
       }
       leibniz
@@ -673,7 +665,7 @@ Theorem section
 Proof.
   intros e x.
   match &x with | introduction x3 x2 x1 x0 end.
-  match &e with | Little | Big end; ipso (Identity.reflexivity _).
+  match &e with | Little | Big end; quod idem est.
 Qed.
 
 (* Word.W32.Width.conversion.bytes.zero *)
@@ -683,7 +675,7 @@ Theorem zero
 Proof.
   intros e x.
   match &x with | introduction x3 x2 x1 x0 end.
-  match &e with | Little | Big end; ipso (Identity.reflexivity _).
+  match &e with | Little | Big end; quod idem est.
 Qed.
 
 (* Word.W32.Width.conversion.bytes.flipping *)
@@ -693,7 +685,7 @@ Theorem flipping
 Proof.
   intros e x.
   match &x with | introduction x3 x2 x1 x0 end.
-  match &e with | Little | Big end; ipso (Identity.reflexivity _).
+  match &e with | Little | Big end; quod idem est.
 Qed.
 
 (* Word.W32.Width.conversion.bytes.conjunction *)
@@ -705,7 +697,7 @@ Proof.
   intros e x y.
   match &x with | introduction x3 x2 x1 x0 end.
   match &y with | introduction y3 y2 y1 y0 end.
-  match &e with | Little | Big end; ipso (Identity.reflexivity _).
+  match &e with | Little | Big end; quod idem est.
 Qed.
 
 (* Word.W32.Width.conversion.bytes.disjunction *)
@@ -717,7 +709,7 @@ Proof.
   intros e x y.
   match &x with | introduction x3 x2 x1 x0 end.
   match &y with | introduction y3 y2 y1 y0 end.
-  match &e with | Little | Big end; ipso (Identity.reflexivity _).
+  match &e with | Little | Big end; quod idem est.
 Qed.
 
 (* Word.W32.Width.conversion.bytes.sejunction *)
@@ -729,7 +721,7 @@ Proof.
   intros e x y.
   match &x with | introduction x3 x2 x1 x0 end.
   match &y with | introduction y3 y2 y1 y0 end.
-  match &e with | Little | Big end; ipso (Identity.reflexivity _).
+  match &e with | Little | Big end; quod idem est.
 Qed.
 
 (* Word.W32.Width.conversion.bytes.equality *)
@@ -740,7 +732,7 @@ Theorem equality
           (convert.into.bytes Endian.Big x) (convert.into.bytes Endian.Big y).
 Proof.
   intros x y.
-  ipso (Identity.reflexivity (equal_to &x &y)).
+  quod idem est.
 Qed.
 
 End bytes. (* Word.W32.Width.conversion.bytes *)

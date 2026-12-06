@@ -73,7 +73,7 @@ Qed.
 Theorem wrapping
   : (200 + 100 = 44)%u8.
 Proof.
-  ipso (Identity.reflexivity _).
+  quod idem est.
 Qed.
 ```
 

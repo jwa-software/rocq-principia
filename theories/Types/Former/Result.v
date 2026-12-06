@@ -187,7 +187,7 @@ Theorem identity
   : forall {A : Type} {E : Type} (r : Result A E), map (fun (a : A) . a) r = r.
 Proof.
   intros A E r.
-  match &r with | a | e end; simpl map in |- *; quod idem est.
+  match &r with | a | e end; quod idem est.
 Qed.
 
 (* Result.mapping.composition *)
@@ -197,7 +197,7 @@ Theorem composition
       map g (map f r) = map (fun (a : A) . g (f a)) r.
 Proof.
   intros A B C E f g r.
-  match &r with | a | e end; simpl in |- *; quod idem est.
+  match &r with | a | e end; quod idem est.
 Qed.
 
 Module error. (* Result.mapping.error *)
@@ -207,7 +207,7 @@ Theorem identity
   : forall {A : Type} {E : Type} (r : Result A E), map.error (fun (e : E) . e) r = r.
 Proof.
   intros A E r.
-  match &r with | a | e end; simpl map.error in |- *; quod idem est.
+  match &r with | a | e end; quod idem est.
 Qed.
 
 (* Result.mapping.error.composition *)
@@ -217,7 +217,7 @@ Theorem composition
       map.error g (map.error f r) = map.error (fun (e : E) . g (f e)) r.
 Proof.
   intros A E F G f g r.
-  match &r with | a | e end; simpl in |- *; quod idem est.
+  match &r with | a | e end; quod idem est.
 Qed.
 
 End error. (* Result.mapping.error *)
@@ -234,7 +234,6 @@ Theorem identity
       bind (Result.Ok a) f = f a.
 Proof.
   intros A B E a f.
-  simpl bind in |- *.
   quod idem est.
 Qed.
 
@@ -247,7 +246,7 @@ Theorem identity
   : forall {A : Type} {E : Type} (r : Result A E), bind r (fun (a : A) . Result.Ok a) = r.
 Proof.
   intros A E r.
-  match &r with | a | e end; simpl bind in |- *; quod idem est.
+  match &r with | a | e end; quod idem est.
 Qed.
 
 End right. (* Result.binding.right *)
@@ -259,7 +258,7 @@ Theorem associativity
       bind (bind r f) g = bind r (fun (a : A) . bind (f a) g).
 Proof.
   intros A B C E r f g.
-  match &r with | a | e end; simpl in |- *; quod idem est.
+  match &r with | a | e end; quod idem est.
 Qed.
 
 End binding. (* Result.binding *)
@@ -273,7 +272,6 @@ Theorem retraction
   : forall {A : Type} {E : Type} (d : A) (a : A), unwrap.or d (@Result.Ok A E a) = a.
 Proof.
   intros A E d a.
-  simpl unwrap.or in |- *.
   quod idem est.
 Qed.
 
@@ -282,7 +280,6 @@ Theorem fallback
   : forall {A : Type} {E : Type} (d : A) (e : E), unwrap.or d (@Result.Error A E e) = d.
 Proof.
   intros A E d e.
-  simpl unwrap.or in |- *.
   quod idem est.
 Qed.
 
@@ -305,12 +302,10 @@ Proof.
     match &r with | a | e end.
     + exists &a.
       quod idem est.
-    + simpl in &h.
-      ex &h quodlibet.
+    + ex &h quodlibet.
   - intro h.
     match &h with | introduction a e end.
     leibniz &e in |- *.
-    simpl in |- *.
     quod idem est.
 Qed.
 
@@ -327,14 +322,12 @@ Proof.
   divide et impera.
   - intro h.
     match &r with | a | e end.
-    + simpl in &h.
-      ex &h quodlibet.
+    + ex &h quodlibet.
     + exists &e.
       quod idem est.
   - intro h.
     match &h with | introduction e e' end.
     leibniz &e' in |- *.
-    simpl in |- *.
     quod idem est.
 Qed.
 
@@ -351,7 +344,7 @@ Theorem retraction
   : forall {A : Type} {E : Type} (e : E) (o : Option A), convert.into.option (convert.from.option e o) = o.
 Proof.
   intros A E e o.
-  match &o with | | a end; simpl in |- *; quod idem est.
+  match &o with | | a end; quod idem est.
 Qed.
 
 (* Result.conversion.option.specification *)
@@ -366,11 +359,9 @@ Proof.
     + simpl in &h.
       leibniz (Option.some.injectivity &h) in |- *.
       quod idem est.
-    + simpl in &h.
-      ex &h quodlibet.
+    + ex &h quodlibet.
   - intro h.
     leibniz &h in |- *.
-    simpl in |- *.
     quod idem est.
 Qed.
 

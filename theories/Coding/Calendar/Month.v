@@ -237,7 +237,7 @@ Proof.
   match &m with
   | January | February | March | April | May | June
   | July | August | September | October | November | December
-  end; simpl in |- *; quod idem est.
+  end; quod idem est.
 Qed.
 
 (* Every [n] that [convert.from.nat.fast] does not map to a month is refused within
@@ -253,89 +253,64 @@ Proof.
     match &n with | Unity | AppendZero n1 | AppendOne n1 end.
     + simpl in &e.
       leibniz <- (Option.some.injectivity &e) in |- *.
-      simpl in |- *.
       quod idem est.
     + match &n1 with | Unity | AppendZero n2 | AppendOne n2 end.
       * simpl in &e.
         leibniz <- (Option.some.injectivity &e) in |- *.
-        simpl in |- *.
         quod idem est.
       * match &n2 with | Unity | AppendZero n3 | AppendOne n3 end.
         -- simpl in &e.
           leibniz <- (Option.some.injectivity &e) in |- *.
-          simpl in |- *.
           quod idem est.
         -- match &n3 with | Unity | AppendZero n4 | AppendOne n4 end.
           ++ simpl in &e.
               leibniz <- (Option.some.injectivity &e) in |- *.
-              simpl in |- *.
               quod idem est.
-          ++ simpl in &e.
-              ex &e quodlibet.
-          ++ simpl in &e.
-              ex &e quodlibet.
+          ++ ex &e quodlibet.
+          ++ ex &e quodlibet.
         -- match &n3 with | Unity | AppendZero n4 | AppendOne n4 end.
           ++ simpl in &e.
               leibniz <- (Option.some.injectivity &e) in |- *.
-              simpl in |- *.
               quod idem est.
-          ++ simpl in &e.
-              ex &e quodlibet.
-          ++ simpl in &e.
-              ex &e quodlibet.
+          ++ ex &e quodlibet.
+          ++ ex &e quodlibet.
       * match &n2 with | Unity | AppendZero n3 | AppendOne n3 end.
         -- simpl in &e.
           leibniz <- (Option.some.injectivity &e) in |- *.
-          simpl in |- *.
           quod idem est.
         -- match &n3 with | Unity | AppendZero n4 | AppendOne n4 end.
           ++ simpl in &e.
               leibniz <- (Option.some.injectivity &e) in |- *.
-              simpl in |- *.
               quod idem est.
-          ++ simpl in &e.
-              ex &e quodlibet.
-          ++ simpl in &e.
-              ex &e quodlibet.
-        -- simpl in &e.
-          ex &e quodlibet.
+          ++ ex &e quodlibet.
+          ++ ex &e quodlibet.
+        -- ex &e quodlibet.
     + match &n1 with | Unity | AppendZero n2 | AppendOne n2 end.
       * simpl in &e.
         leibniz <- (Option.some.injectivity &e) in |- *.
-        simpl in |- *.
         quod idem est.
       * match &n2 with | Unity | AppendZero n3 | AppendOne n3 end.
         -- simpl in &e.
           leibniz <- (Option.some.injectivity &e) in |- *.
-          simpl in |- *.
           quod idem est.
         -- match &n3 with | Unity | AppendZero n4 | AppendOne n4 end.
           ++ simpl in &e.
               leibniz <- (Option.some.injectivity &e) in |- *.
-              simpl in |- *.
               quod idem est.
-          ++ simpl in &e.
-              ex &e quodlibet.
-          ++ simpl in &e.
-              ex &e quodlibet.
-        -- simpl in &e.
-          ex &e quodlibet.
+          ++ ex &e quodlibet.
+          ++ ex &e quodlibet.
+        -- ex &e quodlibet.
       * match &n2 with | Unity | AppendZero n3 | AppendOne n3 end.
         -- simpl in &e.
           leibniz <- (Option.some.injectivity &e) in |- *.
-          simpl in |- *.
           quod idem est.
         -- match &n3 with | Unity | AppendZero n4 | AppendOne n4 end.
           ++ simpl in &e.
               leibniz <- (Option.some.injectivity &e) in |- *.
-              simpl in |- *.
               quod idem est.
-          ++ simpl in &e.
-              ex &e quodlibet.
-          ++ simpl in &e.
-              ex &e quodlibet.
-        -- simpl in &e.
-          ex &e quodlibet.
+          ++ ex &e quodlibet.
+          ++ ex &e quodlibet.
+        -- ex &e quodlibet.
   - intro e.
     leibniz <- &e in |- *.
     ipso (conversion.nat.fast.retraction &m).
@@ -366,7 +341,7 @@ Proof.
   match &m with
   | January | February | March | April | May | June
   | July | August | September | October | November | December
-  end; simpl in |- *; quod idem est.
+  end; quod idem est.
 Qed.
 
 (* Every [k] that [convert.from.nat0.fast] does not map to a month is refused within
@@ -382,87 +357,63 @@ Proof.
     match &k with | | p end.
     + simpl in &e.
       leibniz <- (Option.some.injectivity &e) in |- *.
-      simpl in |- *.
       quod idem est.
     + match &p with | Unity | AppendZero p1 | AppendOne p1 end.
       * simpl in &e.
         leibniz <- (Option.some.injectivity &e) in |- *.
-        simpl in |- *.
         quod idem est.
       * match &p1 with | Unity | AppendZero p2 | AppendOne p2 end.
         -- simpl in &e.
           leibniz <- (Option.some.injectivity &e) in |- *.
-          simpl in |- *.
           quod idem est.
         -- match &p2 with | Unity | AppendZero p3 | AppendOne p3 end.
           ++ simpl in &e.
               leibniz <- (Option.some.injectivity &e) in |- *.
-              simpl in |- *.
               quod idem est.
           ++ match &p3 with | Unity | AppendZero p4 | AppendOne p4 end.
               ** simpl in &e.
                 leibniz <- (Option.some.injectivity &e) in |- *.
-                simpl in |- *.
                 quod idem est.
-              ** simpl in &e.
-                ex &e quodlibet.
-              ** simpl in &e.
-                ex &e quodlibet.
-          ++ simpl in &e.
-              ex &e quodlibet.
+              ** ex &e quodlibet.
+              ** ex &e quodlibet.
+          ++ ex &e quodlibet.
         -- match &p2 with | Unity | AppendZero p3 | AppendOne p3 end.
           ++ simpl in &e.
               leibniz <- (Option.some.injectivity &e) in |- *.
-              simpl in |- *.
               quod idem est.
           ++ match &p3 with | Unity | AppendZero p4 | AppendOne p4 end.
               ** simpl in &e.
                 leibniz <- (Option.some.injectivity &e) in |- *.
-                simpl in |- *.
                 quod idem est.
-              ** simpl in &e.
-                ex &e quodlibet.
-              ** simpl in &e.
-                ex &e quodlibet.
-          ++ simpl in &e.
-              ex &e quodlibet.
+              ** ex &e quodlibet.
+              ** ex &e quodlibet.
+          ++ ex &e quodlibet.
       * match &p1 with | Unity | AppendZero p2 | AppendOne p2 end.
         -- simpl in &e.
           leibniz <- (Option.some.injectivity &e) in |- *.
-          simpl in |- *.
           quod idem est.
         -- match &p2 with | Unity | AppendZero p3 | AppendOne p3 end.
           ++ simpl in &e.
               leibniz <- (Option.some.injectivity &e) in |- *.
-              simpl in |- *.
               quod idem est.
           ++ match &p3 with | Unity | AppendZero p4 | AppendOne p4 end.
               ** simpl in &e.
                 leibniz <- (Option.some.injectivity &e) in |- *.
-                simpl in |- *.
                 quod idem est.
-              ** simpl in &e.
-                ex &e quodlibet.
-              ** simpl in &e.
-                ex &e quodlibet.
-          ++ simpl in &e.
-              ex &e quodlibet.
+              ** ex &e quodlibet.
+              ** ex &e quodlibet.
+          ++ ex &e quodlibet.
         -- match &p2 with | Unity | AppendZero p3 | AppendOne p3 end.
           ++ simpl in &e.
               leibniz <- (Option.some.injectivity &e) in |- *.
-              simpl in |- *.
               quod idem est.
           ++ match &p3 with | Unity | AppendZero p4 | AppendOne p4 end.
               ** simpl in &e.
                 leibniz <- (Option.some.injectivity &e) in |- *.
-                simpl in |- *.
                 quod idem est.
-              ** simpl in &e.
-                ex &e quodlibet.
-              ** simpl in &e.
-                ex &e quodlibet.
-          ++ simpl in &e.
-              ex &e quodlibet.
+              ** ex &e quodlibet.
+              ** ex &e quodlibet.
+          ++ ex &e quodlibet.
   - intro e.
     leibniz <- &e in |- *.
     ipso (conversion.nat0.fast.retraction &m).
@@ -495,7 +446,7 @@ Proof.
   match &m with
   | January | February | March | April | May | June
   | July | August | September | October | November | December
-  end; simpl in |- *; quod idem est.
+  end; quod idem est.
 Qed.
 
 End forward. (* Month.succession.forward *)
@@ -509,7 +460,7 @@ Proof.
   match &m with
   | January | February | March | April | May | June
   | July | August | September | October | November | December
-  end; simpl in |- *; quod idem est.
+  end; quod idem est.
 Qed.
 
 End backward. (* Month.succession.backward *)

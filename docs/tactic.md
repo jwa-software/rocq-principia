@@ -49,7 +49,7 @@ Each tactic has a page. A page shows the state before and after the tactic as Ro
 | Tactic | What it does |
 |:---|:---|
 | [`ipso`](tactics/ipso.md) | Close the goal with a proof of it. |
-| [`quod idem est`](tactics/quod-idem-est.md) | Close a goal `a = b` when `a` and `b` are the same term. |
+| [`quod idem est`](tactics/quod-idem-est.md) | Close a goal `a = b` when `a` and `b` compute to one term. |
 | [`ex ... quodlibet`](tactics/ex-falso-quodlibet.md) | Close any goal with a proof of something impossible. |
 | [`try`](tactics/try.md) | Close the goal with the first tactic of a list that closes it. |
 | [`match`](tactics/match.md) | Split a proof into cases, one for each constructor. With `per`, an induction. |
@@ -199,12 +199,13 @@ The page of [`try`](tactics/try.md) shows the twelve goals, the same proof witho
 
 ## Principles
 
-1. **Nothing is reduced on your behalf.**
-   - `quod idem est` closes `a = b` only when both sides are the same term as written.
-   - `ex &h quodlibet` needs the empty type, or a clash of constructors, as written.
+1. **The closing tactics compute; a step that changes a statement is written.**
+   - `quod idem est` closes `a = b` when the two sides compute to one term.
+   - `ex &h quodlibet` computes the statement of `h`, then needs the empty type or a clash of constructors.
+   - `ipso &h` closes the goal when the statement of `h` computes to it.
    - `leibniz` takes an equation given whole, never a law left to be instantiated.
 
-   A step that computes is written out first, with `simpl`, or as the term `simpl &h`, which is `&h` with its type reduced: `leibniz (simpl &e) in |- *`.
+   A step that changes a statement by computing is written out, with `simpl`, or as the term `simpl &h`, which is `&h` with its type reduced: `leibniz (simpl &e) in |- *`.
 2. **Every refusal says what and where**, in the tactic's own words: `simpl: negate does not occur in h`, `rm: the goal depends on n, so it cannot be cleared`.
 3. **A name of the context may be written `&h`**: a hypothesis, a local definition or a type introduced by `intros`. By default the bare name is accepted as well. `Ltac2 Set Local.checking := Strict` makes the mark required: every tactic then refuses a bare name of the context with `<tactic>: h is in the context; write &h`. A name of the library, and a name being introduced, such as the `b` after `as`, never take the mark.
 4. **A type has one eliminator, its `induction`, written by hand.** A file that declares a type opens with `Local Unset Elimination Schemes.`, so Rocq generates none of its own: `Nat.T_ind` does not exist, and `match ... per Nat.induction` names the only one there is. The flag is local to the file, so your own types keep the eliminators Rocq generates for them.

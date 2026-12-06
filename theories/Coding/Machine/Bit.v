@@ -217,7 +217,7 @@ Module flipping. (* Bit.flipping *)
 Theorem involution : forall (b : Bit), ~. ~. b = b.
 Proof.
   intros b.
-  match b with | Zero | One end; simpl in |- *; quod idem est.
+  match b with | Zero | One end; quod idem est.
 Qed.
 
 End flipping. (* Bit.flipping *)
@@ -233,7 +233,6 @@ Proof.
   match b1 with | Zero | One end;
     match b2 with | Zero | One end;
     match b3 with | Zero | One end;
-    simpl in |- *;
     quod idem est.
 Qed.
 
@@ -244,7 +243,6 @@ Proof.
   intros b1 b2.
   match b1 with | Zero | One end;
     match b2 with | Zero | One end;
-    simpl in |- *;
     quod idem est.
 Qed.
 
@@ -254,10 +252,8 @@ Theorem identity
 Proof.
   intros b.
   divide et impera.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
   - leibniz (conjunction.commutativity b One) in |- *.
-    simpl in |- *.
     quod idem est.
 Qed.
 
@@ -265,7 +261,7 @@ Qed.
 Theorem idempotence : forall (b : Bit), b &. b = b.
 Proof.
   intros b.
-  match b with | Zero | One end; simpl in |- *; quod idem est.
+  match b with | Zero | One end; quod idem est.
 Qed.
 
 Module left. (* Bit.conjunction.left *)
@@ -283,7 +279,6 @@ Proof.
   match b1 with | Zero | One end;
     match b2 with | Zero | One end;
     match b3 with | Zero | One end;
-    simpl in |- *;
     quod idem est.
 Qed.
 
@@ -308,7 +303,6 @@ Proof.
   match b1 with | Zero | One end;
     match b2 with | Zero | One end;
     match b3 with | Zero | One end;
-    simpl in |- *;
     quod idem est.
 Qed.
 
@@ -351,7 +345,6 @@ Proof.
   match b1 with | Zero | One end;
     match b2 with | Zero | One end;
     match b3 with | Zero | One end;
-    simpl in |- *;
     quod idem est.
 Qed.
 
@@ -362,7 +355,6 @@ Proof.
   intros b1 b2.
   match b1 with | Zero | One end;
     match b2 with | Zero | One end;
-    simpl in |- *;
     quod idem est.
 Qed.
 
@@ -372,10 +364,8 @@ Theorem identity
 Proof.
   intros b.
   divide et impera.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
   - leibniz (disjunction.commutativity b Zero) in |- *.
-    simpl in |- *.
     quod idem est.
 Qed.
 
@@ -383,7 +373,7 @@ Qed.
 Theorem idempotence : forall (b : Bit), b |. b = b.
 Proof.
   intros b.
-  match b with | Zero | One end; simpl in |- *; quod idem est.
+  match b with | Zero | One end; quod idem est.
 Qed.
 
 End disjunction. (* Bit.disjunction *)
@@ -399,7 +389,6 @@ Proof.
   match b1 with | Zero | One end;
     match b2 with | Zero | One end;
     match b3 with | Zero | One end;
-    simpl in |- *;
     quod idem est.
 Qed.
 
@@ -410,7 +399,6 @@ Proof.
   intros b1 b2.
   match b1 with | Zero | One end;
     match b2 with | Zero | One end;
-    simpl in |- *;
     quod idem est.
 Qed.
 
@@ -420,10 +408,8 @@ Theorem identity
 Proof.
   intros b.
   divide et impera.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
   - leibniz (sejunction.commutativity b Zero) in |- *.
-    simpl in |- *.
     quod idem est.
 Qed.
 
@@ -431,7 +417,7 @@ Qed.
 Theorem irreflexivity : forall (b : Bit), b ^. b = Zero.
 Proof.
   intros b.
-  match b with | Zero | One end; simpl in |- *; quod idem est.
+  match b with | Zero | One end; quod idem est.
 Qed.
 
 (* Bit.sejunction.inverse *)
@@ -451,7 +437,7 @@ Theorem retraction
   : forall (b : Bool), convert.into.bool (convert.from.bool b) = b.
 Proof.
   intros b.
-  match b with | true | false end; simpl in |- *; quod idem est.
+  match b with | true | false end; quod idem est.
 Qed.
 
 (* Bit.conversion.section *)
@@ -459,7 +445,7 @@ Theorem section
   : forall (b : Bit), convert.from.bool (convert.into.bool b) = b.
 Proof.
   intros b.
-  match b with | Zero | One end; simpl in |- *; quod idem est.
+  match b with | Zero | One end; quod idem est.
 Qed.
 
 (* The value of a bit in [Nat0.Fast], where [10] is two in binary digits. A
@@ -495,7 +481,6 @@ Proof.
   match &carry with | Zero | One end;
     match &a with | Zero | One end;
     match &b with | Zero | One end;
-    simpl in |- *;
     quod idem est.
 Qed.
 
@@ -519,7 +504,6 @@ Theorem propagation
 Proof.
   lemma two : Nat.append.bit Bool.false 1 = Nat.Successor Nat.One.
   {
-    simpl in |- *.
     quod idem est.
   }
   lemma arithmetic
@@ -570,20 +554,14 @@ Proof.
     match &a with | Zero | One end;
     match &b with | Zero | One end;
     simpl in &h.
-  - simpl in |- *.
-    quod idem est.
-  - simpl in |- *.
-    quod idem est.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
+  - quod idem est.
+  - quod idem est.
   - ex &h quodlibet.
   - ex &h quodlibet.
-  - simpl in |- *.
-    quod idem est.
-  - simpl in |- *.
-    quod idem est.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
+  - quod idem est.
+  - quod idem est.
 Qed.
 
 End carry. (* Bit.conversion.binary.carry *)
@@ -600,7 +578,6 @@ Proof.
   match &borrow with | Zero | One end;
     match &a with | Zero | One end;
     match &b with | Zero | One end;
-    simpl in |- *;
     quod idem est.
 Qed.
 
@@ -625,7 +602,6 @@ Theorem propagation
 Proof.
   lemma two : Nat.append.bit Bool.false 1 = Nat.Successor Nat.One.
   {
-    simpl in |- *.
     quod idem est.
   }
   lemma arithmetic
@@ -672,12 +648,8 @@ Proof.
   simpl Nat0.Fast.LessThan in |- *.
   match &b with | Zero | One end.
   - exists 10%nat_fast.
-    simpl in |- *.
     quod idem est.
   - exists 1%nat_fast.
-    simpl in |- *.
-    simpl Nat.Fast.add in |- *.
-    simpl in |- *.
     quod idem est.
 Qed.
 
@@ -693,7 +665,6 @@ Theorem propagation
 Proof.
   lemma two : Nat.append.bit Bool.false 1 = Nat.Successor Nat.One.
   {
-    simpl in |- *.
     quod idem est.
   }
   lemma arithmetic
@@ -709,14 +680,11 @@ Proof.
       simpl Nat0.LessThan in |- *.
       match &c with | Zero | One end.
       - exists (2 * &k)%n.
-        simpl in |- *.
         quod idem est.
       - match &k with | One | Successor k' end.
         + exists Nat.One.
-          simpl in |- *.
           quod idem est.
         + exists (&k' + Nat.Successor &k')%n.
-          simpl in |- *.
           quod idem est.
     }
     leibniz
@@ -744,7 +712,6 @@ Theorem propagation
 Proof.
   lemma two : Nat.append.bit Bool.false 1 = Nat.Successor Nat.One.
   {
-    simpl in |- *.
     quod idem est.
   }
   intros h m b e.
@@ -790,7 +757,6 @@ Theorem halving
 Proof.
   lemma two : Nat.append.bit Bool.false 1 = Nat.Successor Nat.One.
   {
-    simpl in |- *.
     quod idem est.
   }
   intros h b.

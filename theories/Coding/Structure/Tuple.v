@@ -57,7 +57,6 @@ Theorem first
       Tuple.first (types := types) (Product.introduction a x) = a.
 Proof.
   intros A types a x.
-  simpl Tuple.first in |- *.
   quod idem est.
 Qed.
 
@@ -67,7 +66,6 @@ Theorem rest
       Tuple.rest (A := A) (Product.introduction a x) = x.
 Proof.
   intros A types a x.
-  simpl Tuple.rest in |- *.
   quod idem est.
 Qed.
 
@@ -83,7 +81,7 @@ Proof.
   (* The two pairs differ only in how their second type is written,
    * [Tuple types] against its unfolding.
    *)
-  ipso (Identity.reflexivity _).
+  quod idem est.
 Qed.
 
 End projection. (* Tuple.projection *)

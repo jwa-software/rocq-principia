@@ -344,7 +344,6 @@ Proof.
     intros p p' l w imp.
     match &l with | | a l' by IH end per List.induction.
     - intros c pw pw'.
-      simpl Container.Contains, List.List_container, List.Contains in &c.
       ex &c quodlibet.
     - intros c pw pw'.
       let proof cp
@@ -396,7 +395,6 @@ Proof.
     intros l f y.
     match &l with | | a l' by IH end per List.induction.
     - intro c.
-      simpl Container.Contains, List.List_container, List.Contains in &c.
       ex &c quodlibet.
     - intro c.
       let proof bd
@@ -436,10 +434,9 @@ Proof.
     match (Bool.dichotomy (Menge.Sorted.test.member &v &s)) with | t | f end.
     - let proof m := modus aequans (Menge.Sorted.insertion.membership &x &v &s), (disjoin _, &t).
       leibniz &m in &h.
-      simpl Bool.negate in &h.
       ex &h quodlibet.
     - leibniz &f in |- *.
-      ipso (Identity.reflexivity true).
+      quod idem est.
   }
   lemma less
     : (measure &g
@@ -466,14 +463,14 @@ Proof.
       lemma px : Bool.negate (Menge.Sorted.test.member &x &s) = true.
       {
         leibniz &e in |- *.
-        ipso (Identity.reflexivity true).
+        quod idem est.
       }
       lemma px' : Bool.negate (Menge.Sorted.test.member &x (Menge.Sorted.insert &x &s)) = false.
       {
         leibniz
           (modus aequans (Menge.Sorted.insertion.membership &x &x &s), (disjoin (refl &x), _))
           in |- *.
-        ipso (Identity.reflexivity false).
+        quod idem est.
       }
       let proof fewer
         := &strictly
@@ -507,8 +504,7 @@ Proof.
         simpl Map.Sorted.test.member in &f.
         simpl successors in |- *.
         match (Map.Sorted.find &x &g) with | | z end.
-        - simpl Option.unwrap.or in |- *.
-          quod idem est.
+        - quod idem est.
         - ex &f quodlibet.
       }
       leibniz &none in |- *.
@@ -1203,7 +1199,6 @@ Proof.
   intros K compare v.
   simpl test.member, Map.Sorted.test.member, empty in |- *.
   leibniz (Map.Sorted.emptiness &compare (Menge.Sorted &compare) &v) in |- *.
-  simpl in |- *.
   quod idem est.
 Qed.
 
@@ -1262,7 +1257,6 @@ Proof.
       (Map.Sorted.insertion.retrieval &v
         (Option.unwrap.or (Menge.Sorted.empty &compare) (Map.Sorted.find &v &g)) &g)
       in |- *.
-    simpl Option.unwrap.or in |- *.
     quod idem est.
   - let proof different := modus aequans (Ordered.comparison.equality.refutation &x &v), &n.
     simpl successors in |- *.
@@ -1321,7 +1315,6 @@ Proof.
     intros w s m.
     simpl successors in |- *.
     leibniz (Map.Sorted.insertion.retrieval &w &s &m) in |- *.
-    simpl Option.unwrap.or in |- *.
     quod idem est.
   }
   lemma there
@@ -1493,7 +1486,6 @@ Proof.
       leibniz &same in |- *.
       simpl Map.Sorted.test.member in |- *.
       leibniz (Map.Sorted.insertion.retrieval &u (Menge.Sorted.remove &v &s) &g), &f in |- *.
-      simpl in |- *.
       quod idem est.
     + let proof different := modus aequans (Ordered.comparison.equality.refutation &x &u), &n.
       simpl Map.Sorted.test.member in |- *.
@@ -1516,7 +1508,6 @@ Proof.
     intros w s m.
     simpl successors in |- *.
     leibniz (Map.Sorted.insertion.retrieval &w &s &m) in |- *.
-    simpl Option.unwrap.or in |- *.
     quod idem est.
   }
   lemma there
@@ -1554,7 +1545,6 @@ Proof.
       {
         simpl successors in |- *.
         leibniz &f in |- *.
-        simpl Option.unwrap.or in |- *.
         quod idem est.
       }
       leibniz &at' in |- *.
@@ -1709,11 +1699,9 @@ Proof.
     + intros z v.
       match (Bool.dichotomy (test.member &v &g)) with | t | f end.
       * modus aequans (&listed &v), &t |- c.
-        simpl Container.Contains, List.List_container, List.Contains in &c.
         ex &c quodlibet.
       * ipso &f.
     + intro h.
-      simpl List.length in |- *.
       quod idem est.
   - divide et impera.
     + intro h.
@@ -1722,7 +1710,7 @@ Proof.
         intro n.
         simpl (~ _) in |- *.
         intro e.
-        match &n with | | p end; simpl Nat0.Fast.increment in &e; ex &e quodlibet.
+        match &n with | | p end; ex &e quodlibet.
       }
       ex (&positive (List.length &l) &h) quodlibet.
     + intro h.
@@ -1919,7 +1907,6 @@ Proof.
         divide et impera.
         * ipso &h.
         * intros u c.
-          simpl Container.Contains, List.List_container, List.Contains in &c.
           ex &c quodlibet.
       + intro h.
         match &h with | ha _ end.
@@ -2025,8 +2012,7 @@ Proof.
           simpl test.member, Map.Sorted.test.member in &z.
           simpl successors in |- *.
           match (Map.Sorted.find &u &g) with | | s end.
-          - simpl Option.unwrap.or in |- *.
-            quod idem est.
+          - quod idem est.
           - ex &z quodlibet.
         }
         simpl test.edge in |- *.
@@ -2103,8 +2089,7 @@ Proof.
   intros K compare lt C g p f1 f2 h.
   match &p with | introduction todo s end.
   match &todo with | | x rest end.
-  - simpl explore in |- *.
-    quod idem est.
+  - quod idem est.
   - simpl explore in |- *.
     lemma both
       : forall (b : Bool) (q : Menge.Sorted.test.member &x &s = b),
@@ -2166,7 +2151,6 @@ Local Lemma ending
 Proof.
   intros K compare lt C g s.
   leibniz (searching.unfolding &g (Product.introduction List.Nil &s)) in |- *.
-  simpl explore in |- *.
   quod idem est.
 Qed.
 
@@ -2405,14 +2389,12 @@ Proof.
         ipso &z.
       + divide et impera.
         * intros v c.
-          simpl Container.Contains, List.List_container, List.Contains in &c.
           ex &c quodlibet.
         * intros w y z e.
           let proof d := &closed &w &y &z &e.
           match &d with | inside | c end.
           -- ipso &inside.
-          -- simpl Container.Contains, List.List_container, List.Contains in &c.
-            ex &c quodlibet.
+          -- ex &c quodlibet.
     - match (Bool.dichotomy (Menge.Sorted.test.member &x &s)) with | e | n end.
       + leibniz (searching.skipping &g &x &rest &s &e) in |- *.
         lemma closed'
@@ -2641,7 +2623,6 @@ Proof.
   intros K compare g v l.
   match &l with | | x l' by IH end per List.induction.
   - intros e u c.
-    simpl Container.Contains, List.List_container, List.Contains in &c.
     ex &c quodlibet.
   - simpl entered in |- *.
     match (Menge.Sorted.test.member &v (successors &x &g)) with | | end |- m.
@@ -2722,7 +2703,6 @@ Proof.
   intros K compare g l c.
   match &c with | | w c' by IH end per List.induction.
   - intros e v inside.
-    simpl Container.Contains, List.List_container, List.Contains in &inside.
     ex &inside quodlibet.
   - simpl source in |- *.
     match (entered &g &w &l) with | | end |- n.
@@ -2754,8 +2734,7 @@ Proof.
     divide et impera.
     + ipso &inside.
     + match (Ordered.equal_to &compare &v &s) with | | end |- q.
-      * simpl Bool.negate in &kept'.
-        ex &kept' quodlibet.
+      * ex &kept' quodlibet.
       * ipso (modus aequans (Ordered.comparison.equality.refutation &v &s), &q).
   - intro h.
     match &h with | inside other end.
@@ -2766,7 +2745,6 @@ Proof.
     lemma kept : Bool.negate (Ordered.equal_to &compare &v &s) = true.
     {
       leibniz &q in |- *.
-      simpl Bool.negate in |- *.
       quod idem est.
     }
     ipso (modus aequans &f, (conjoin &inside, &kept)).
@@ -2804,8 +2782,7 @@ Proof.
     ipso I.
   - intros fuel h.
     match &fuel with | | p end.
-    + simpl Bounded in &h.
-      ex &h quodlibet.
+    + ex &h quodlibet.
     + match &p with | | p' end.
       * ipso (&IH Nat0.Zero &h).
       * ipso (&IH (Nat0.Positive &p') &h).
@@ -2822,8 +2799,7 @@ Proof.
     ipso I.
   - intros fuel h.
     match &fuel with | | q end.
-    + simpl Bounded in &h.
-      ex &h quodlibet.
+    + ex &h quodlibet.
     + simpl List.filter in |- *.
       match (&p &x) with | | end |- e.
       * match &q with | | q' end.
@@ -2853,8 +2829,7 @@ Proof.
     + match &c with | same | z end.
       * let proof other := modus aequans (Ordered.comparison.equality.refutation &x &s), &q.
         ex (&other (symm &same)) quodlibet.
-      * simpl List.Contains in &z.
-        ex &z quodlibet.
+      * ex &z quodlibet.
   - intros x fuel c b.
     simpl others, List.filter in |- *.
     match (Ordered.equal_to &compare &x &s) with | | end |- q.
@@ -2866,8 +2841,7 @@ Proof.
       * let proof other := modus aequans (Ordered.comparison.equality.refutation &x &s), &q.
         ex (&other (symm &same)) quodlibet.
       * match &fuel with | | r end.
-        -- simpl Bounded in &b.
-          ex &b quodlibet.
+        -- ex &b quodlibet.
         -- match &r with | | r' end.
           ++ ipso (&IH &y Nat0.Zero &later &b).
           ++ ipso (&IH &y (Nat0.Positive &r') &later &b).
@@ -2883,10 +2857,8 @@ Local Lemma boundedness
 Proof.
   intros K l b e.
   match &l with | | x l' end.
-  - simpl finish in &e.
-    ex &e quodlibet.
-  - simpl Bounded in &b.
-    ex &b quodlibet.
+  - ex &e quodlibet.
+  - ex &b quodlibet.
 Qed.
 
 (* Graph.Directed.arranging.finishing.emptiness *)
@@ -2900,8 +2872,7 @@ Proof.
     divide et impera.
     + quod idem est.
     + ipso (symm (Option.some.injectivity &e)).
-  - simpl finish in &e.
-    ex &e quodlibet.
+  - ex &e quodlibet.
 Qed.
 
 End finishing. (* Graph.Directed.arranging.finishing *)
@@ -2915,10 +2886,10 @@ Local Lemma emptiness
 Proof.
   intros K compare g fuel.
   match &fuel with | | p end.
-  - ipso (Identity.reflexivity _).
+  - quod idem est.
   - match &p with | | p' end.
-    + ipso (Identity.reflexivity _).
-    + ipso (Identity.reflexivity _).
+    + quod idem est.
+    + quod idem est.
 Qed.
 
 (* Graph.Directed.arranging.stepping.last *)
@@ -2936,7 +2907,7 @@ Local Lemma last
         end.
 Proof.
   intros K compare g x l.
-  ipso (Identity.reflexivity _).
+  quod idem est.
 Qed.
 
 (* Graph.Directed.arranging.stepping.next *)
@@ -2954,7 +2925,7 @@ Local Lemma next
         end.
 Proof.
   intros K compare g fuel x l.
-  ipso (Identity.reflexivity _).
+  quod idem est.
 Qed.
 
 End stepping. (* Graph.Directed.arranging.stepping *)
@@ -3176,7 +3147,6 @@ Proof.
   match &l with | | x l' by IH end per List.induction.
   - intros w all.
     match &w with | introduction w' inside end.
-    simpl Container.Contains, List.List_container, List.Contains in &inside.
     ex &inside quodlibet.
   - intros w all.
     match (&all &x (disjoin (refl &x), _)) with | introduction u h end.
@@ -3305,19 +3275,16 @@ Proof.
     intros a l.
     match &l with | | y l' by IH end per List.induction.
     - intro c.
-      simpl Container.Contains, List.List_container, List.Contains in &c.
       ex &c quodlibet.
     - intro c.
       match &c with | same | later end.
       + exists (@List.Nil &K), &l'.
         leibniz &same in |- *.
-        simpl List.concat in |- *.
         quod idem est.
       + match (&IH &later) with | introduction q h' end.
         match &h' with | introduction r e end.
         exists (&y :: &q)%list, &r.
         leibniz &e in |- *.
-        simpl List.concat in |- *.
         quod idem est.
   }
   lemma regroup
@@ -3326,7 +3293,6 @@ Proof.
   {
     intros q a r b l2.
     leibniz (List.concatenation.associativity &q (&a :: &r)%list (&b :: &l2)%list) in |- *.
-    simpl List.concat in |- *.
     quod idem est.
   }
   lemma before
@@ -3483,7 +3449,6 @@ Proof.
   match (sort.topological &g) with | | l end |- e.
   - divide et impera.
     + intro h.
-      simpl Assert in &h.
       ex &h quodlibet.
     + intro a.
       let proof n := modus aequans (sorting.topological.failure &g), &e.
@@ -3505,9 +3470,9 @@ Local Lemma appending
 Proof.
   intros K r x.
   match &r with | | v r' by IH end per List.induction.
-  - ipso (Identity.reflexivity _).
+  - quod idem est.
   - match &r' with | | w r'' end.
-    + ipso (Identity.reflexivity _).
+    + quod idem est.
     + ipso &IH.
 Qed.
 
@@ -3516,7 +3481,7 @@ Local Lemma head : forall {K : Type} (l : List K), bottom (List.reverse l) = Lis
 Proof.
   intros K l.
   match &l with | | x l' end.
-  - ipso (Identity.reflexivity _).
+  - quod idem est.
   - lemma e : List.reverse (&x :: &l')%list = (List.reverse &l' ++ &x :: [])%list.
     {
       ipso (List.appending.specification (List.reverse &l') &x).
@@ -3626,7 +3591,7 @@ Local Lemma length
 Proof.
   intros K l.
   match &l with | | x l' by IH end per List.induction.
-  - ipso (Identity.reflexivity _).
+  - quod idem est.
   - lemma e : List.reverse (&x :: &l')%list = (List.reverse &l' ++ &x :: [])%list.
     {
       ipso (List.appending.specification (List.reverse &l') &x).
@@ -3637,18 +3602,17 @@ Proof.
     lemma one
       : List.length (&x :: &l')%list = Nat0.Fast.increment (List.length &l').
     {
-      ipso (Identity.reflexivity _).
+      quod idem est.
     }
     lemma unit : List.length (&x :: [])%list = Nat0.Fast.increment Nat0.Fast.Zero.
     {
-      ipso (Identity.reflexivity _).
+      quod idem est.
     }
     leibniz &one, &unit in |- *.
     mutatis mutandis in |- *.
     let n := Nat0.Fast.convert.into.nat0 (List.length &l') in |- *.
     leibniz (Nat0.incrementation.specification &n),
       (Nat0.addition.commutativity &n (Nat0.increment Nat0.Zero)) in |- *.
-    simpl Nat0.increment in |- *.
     quod idem est.
 Qed.
 
@@ -3712,8 +3676,7 @@ Proof.
   match &k with | | p end.
   - match &q with | | z q' end.
     + ipso I.
-    + simpl Bounded in &h.
-      ex &h quodlibet.
+    + ex &h quodlibet.
   - ipso &h.
 Qed.
 
@@ -3734,10 +3697,8 @@ Local Lemma emptiness
 Proof.
   intros K a y b c.
   match &a with | | x a' end.
-  - simpl Container.Contains, List.List_container, List.Contains in &c.
-    ex &c quodlibet.
-  - simpl Bounded in &b.
-    ex &b quodlibet.
+  - ex &c quodlibet.
+  - ex &b quodlibet.
 Qed.
 
 (* A list of [x] and what [q] holds fits each bound that [r] meets, where [r]
@@ -3754,13 +3715,11 @@ Proof.
     ex (&nb I) quodlibet.
   - intros n k q x b nb bq.
     match &n with | | m end.
-    + simpl Bounded in &b.
-      ex &b quodlibet.
+    + ex &b quodlibet.
     + match &q with | | z q' end.
       * ipso I.
       * match &k with | | j end.
-        -- simpl Bounded in &bq.
-          ex &bq quodlibet.
+        -- ex &bq quodlibet.
         -- match &m with | | m' end.
           ++ match &j with | | j' end.
             ** ipso (&IH Nat0.Zero Nat0.Zero &q' &z &b &nb &bq).
@@ -3786,8 +3745,7 @@ Proof.
     + leibniz &t' in |- *.
       leibniz (&s &x &t') in &h.
       match &n with | | p end.
-      * simpl Bounded in &h.
-        ex &h quodlibet.
+      * ex &h quodlibet.
       * match &p with | | p' end.
         -- ipso (&IH Nat0.Zero &s &h).
         -- ipso (&IH (Nat0.Positive &p') &s &h).
@@ -3795,8 +3753,7 @@ Proof.
       match (Bool.dichotomy (&q &x)) with | t | f end.
       * leibniz &t in &h.
         match &n with | | p end.
-        -- simpl Bounded in &h.
-          ex &h quodlibet.
+        -- ex &h quodlibet.
         -- match &p with | | p' end.
           ++ ipso
               (&IH (Nat0.Positive Nat.One) &s
@@ -3819,7 +3776,6 @@ Proof.
   intros K q q' l y.
   match &l with | | x l' by IH end per List.induction.
   - intros n s c.
-    simpl Container.Contains, List.List_container, List.Contains in &c.
     ex &c quodlibet.
   - intros n s c qy q'y h.
     simpl List.filter in &h |- *.
@@ -3874,8 +3830,7 @@ Proof.
     + ipso I.
   - intros k h.
     match &k with | | j end.
-    + simpl Bounded in &h.
-      ex &h quodlibet.
+    + ex &h quodlibet.
     + match &j with | | j' end.
       * ipso (&IH Nat0.Zero &h).
       * ipso (&IH (Nat0.Positive &j') &h).
@@ -3896,8 +3851,7 @@ Proof.
     }
     leibniz &e in |- *.
     match &n with | | m end.
-    + simpl Bounded in &h.
-      ex &h quodlibet.
+    + ex &h quodlibet.
     + match &m with | | m' end.
       * ipso (layering.bounding.appending (List.reverse &l') &x Nat0.Zero (&IH Nat0.Zero &h)).
       * ipso
@@ -3923,8 +3877,7 @@ Proof.
     }
     leibniz &step in |- *.
     match &n with | | m end.
-    + simpl Bounded in &h.
-      ex &h quodlibet.
+    + ex &h quodlibet.
     + lemma climb
         : forall (a : Nat0) (b : Nat0), (a <= b)%n0 -> (Nat0.increment a <= Nat0.increment b)%n0.
       {
@@ -3981,7 +3934,7 @@ Local Lemma step
         end.
 Proof.
   intros K compare lt C g y s c N T.
-  ipso (Identity.reflexivity _).
+  quod idem est.
 Qed.
 
 (* Graph.Directed.layering.admitting.insertion *)
@@ -4206,13 +4159,11 @@ Proof.
   intros K compare lt C g c.
   match &c with | | q0 c' by IH end per List.induction.
   - intros N T q y h.
-    simpl Container.Contains, List.List_container, List.Contains in &h.
     ex &h quodlibet.
   - intros N T q y h hd cy.
     match &q0 with | | z s end.
     + match &h with | same | later end.
       * leibniz &same in &hd.
-        simpl List.head in &hd.
         ex &hd quodlibet.
       * ipso (&IH &N &T &q &y &later &hd &cy).
     + leibniz (layering.admitting.step &g &z &s &c' &N &T) in |- *.
@@ -4235,8 +4186,10 @@ Proof.
                 (Map.Sorted.insert &z (&z :: &s)%list &T) &z
                 (modus aequans (Map.Sorted.insertion.membership &z &z (&z :: &s)%list &T),
                   (disjoin (refl &z), _))).
-          ++ ipso (&IH ((&z :: &s) :: &N)%list (Map.Sorted.insert &z (&z :: &s)%list &T) &q &y
-                    &later &hd &cy).
+          ++ let proof facto :=
+               &IH ((&z :: &s) :: &N)%list (Map.Sorted.insert &z (&z :: &s)%list &T) &q &y
+                 &later &hd &cy.
+             ipso facto.
       * match &h with | same | later end.
         -- let proof e := &yz &same.
           leibniz &e in &cy.
@@ -4350,8 +4303,7 @@ Proof.
   match &d with | introduction q h' end.
   match &h' with | inside m end.
   match &q with | | x s end.
-  - simpl Container.Contains, List.List_container, List.Contains in &m.
-    ex &m quodlibet.
+  - ex &m quodlibet.
   - modus aequans
       (List.mapping.membership.specification (fun (y : &K) . List.Cons y (&x :: &s)%list) &p
         (Menge.Sorted.convert.into.list (successors &x &g))), &m |- d'.
@@ -4365,7 +4317,7 @@ Proof.
       * ipso &e.
       * exists &x.
         divide et impera.
-        -- ipso (Identity.reflexivity _).
+        -- quod idem est.
         -- simpl Edge, test.edge in |- *.
           ipso (modus aequans (Menge.Sorted.conversion.membership &y (successors &x &g)), &iny).
 Qed.
@@ -4381,8 +4333,7 @@ Proof.
   intros K compare lt C g F q x y inside hd f.
   simpl candidates in |- *.
   match &q with | | x' s end.
-  - simpl List.head in &hd.
-    ex &hd quodlibet.
+  - ex &hd quodlibet.
   - let proof same := Option.some.injectivity &hd.
     leibniz &same in &inside |- *.
     simpl Edge, test.edge in &f.
@@ -4474,8 +4425,7 @@ Proof.
       match &rest5 with | bq botq end.
       leibniz &pe in |- *.
       match &q with | | x0 q' end.
-      * simpl List.head in &hq.
-        ex &hq quodlibet.
+      * ex &hq quodlibet.
       * let proof xx := Option.some.injectivity &hq.
         leibniz <- &xx in &exv.
         ipso
@@ -4530,8 +4480,7 @@ Proof.
   simpl Front in |- *.
   intros q h.
   match (layering.admitting.frontier &g (candidates &g &F) List.Nil &T &q &h) with | old | new end.
-  - simpl Container.Contains, List.List_container, List.Contains in &old.
-    ex &old quodlibet.
+  - ex &old quodlibet.
   - match &new with | inside rest end.
     match &rest with | introduction v h' end.
     match &h' with | hd rest' end.
@@ -4562,8 +4511,7 @@ Proof.
   simpl Near in |- *.
   intros r v br hr botr bound.
   match &r with | | v' r' end.
-  - simpl List.head in &hr.
-    ex &hr quodlibet.
+  - ex &hr quodlibet.
   - let proof vv := Option.some.injectivity &hr.
     leibniz &vv in &br, &botr, &bound.
     match &r' with | | w r'' end.
@@ -4633,8 +4581,7 @@ Proof.
   intros K compare lt C g F T q n b inq.
   match (layering.admitting.frontier &g (candidates &g &F) List.Nil &T &q &inq)
     with | none | new end.
-  - simpl Container.Contains, List.List_container, List.Contains in &none.
-    ex &none quodlibet.
+  - ex &none quodlibet.
   - match &new with | _ rest end.
     match &rest with | introduction w h end.
     match &h with | _ rest' end.
@@ -4650,10 +4597,8 @@ Proof.
       intros x h'.
       match (Bool.dichotomy (Map.Sorted.test.member x &T)) with | t | f end.
       - leibniz (layering.admitting.keeping &g (candidates &g &F) List.Nil &T x &t) in &h'.
-        simpl Bool.negate in &h'.
         ex &h' quodlibet.
       - leibniz &f in |- *.
-        simpl Bool.negate in |- *.
         quod idem est.
     }
     lemma inw : vertices &g contains_member &w.
@@ -4663,7 +4608,6 @@ Proof.
     lemma qw : Bool.negate (Map.Sorted.test.member &w &T) = true.
     {
       leibniz &nw in |- *.
-      simpl Bool.negate in |- *.
       quod idem est.
     }
     lemma q'w
@@ -4676,7 +4620,6 @@ Proof.
           (layering.membership &w (Product.second (admit &g (candidates &g &F) List.Nil &T))),
           (Exists.introduction &q &fw))
         in |- *.
-      simpl Bool.negate in |- *.
       quod idem est.
     }
     ipso
@@ -4697,8 +4640,8 @@ Local Lemma emptiness
 Proof.
   intros K compare lt C g p T.
   match &p with | | p' end.
-  - ipso (Identity.reflexivity _).
-  - ipso (Identity.reflexivity _).
+  - quod idem est.
+  - quod idem est.
 Qed.
 
 (* Graph.Directed.layering.unfolding.last *)
@@ -4710,7 +4653,7 @@ Local Lemma last
       = Product.second (admit g (candidates g (q :: F)%list) List.Nil T).
 Proof.
   intros K compare lt C g q F T.
-  ipso (Identity.reflexivity _).
+  quod idem est.
 Qed.
 
 (* Graph.Directed.layering.unfolding.next *)
@@ -4724,7 +4667,7 @@ Local Lemma next
         end.
 Proof.
   intros K compare lt C g p q F T.
-  ipso (Identity.reflexivity _).
+  quod idem est.
 Qed.
 
 End unfolding. (* Graph.Directed.layering.unfolding *)
@@ -4759,7 +4702,6 @@ Proof.
         - ipso &old.
         - match &frontal with | introduction q h end.
           match &h with | inq _ end.
-          simpl Container.Contains, List.List_container, List.Contains in &inq.
           ex &inq quodlibet.
       }
       ipso
@@ -4800,7 +4742,6 @@ Proof.
                   = true.
               {
                 leibniz &nt in |- *.
-                simpl Bool.negate in |- *.
                 quod idem est.
               }
               ipso
@@ -4839,7 +4780,6 @@ Proof.
         - ipso &old.
         - match &frontal with | introduction q h end.
           match &h with | inq _ end.
-          simpl Container.Contains, List.List_container, List.Contains in &inq.
           ex &inq quodlibet.
       }
       ipso
@@ -4937,11 +4877,9 @@ Proof.
         match (layering.beginning &u &v &p0 &e) with | _ pu end.
         leibniz &pu in |- *.
         match &r with | | x r' end.
-        - simpl List.head in &hr.
-          ex &hr quodlibet.
+        - ex &hr quodlibet.
         - match &n with | | k end.
-          + simpl Bounded in &b.
-            ex &b quodlibet.
+          + ex &b quodlibet.
           + ipso I.
       }
       lemma f0
@@ -4959,8 +4897,7 @@ Proof.
               (conjoin (refl _),
                 (Map.Sorted.insertion.retrieval &u (&u :: [])%list (Map.Sorted.empty &compare))).
           + ipso I.
-        - simpl List.Contains in &none.
-          ex &none quodlibet.
+        - ex &none quodlibet.
       }
       lemma n0
         : Near &u &g (Map.Sorted.insert &u (&u :: [])%list (Map.Sorted.empty &compare))
@@ -4969,8 +4906,7 @@ Proof.
         simpl Near in |- *.
         intros r v br hr botr b.
         match &r with | | x r' end.
-        - simpl List.head in &hr.
-          ex &hr quodlibet.
+        - ex &hr quodlibet.
         - match &r' with | | w r'' end.
           + let proof xv := Option.some.injectivity &hr.
             let proof xu := Option.some.injectivity &botr.
@@ -4980,8 +4916,7 @@ Proof.
               (modus aequans
                 (Map.Sorted.insertion.membership &u &u (&u :: [])%list (Map.Sorted.empty &compare)),
                 (disjoin (refl &u), _)).
-          + simpl Bounded in &b.
-            ex &b quodlibet.
+          + ex &b quodlibet.
       }
       lemma o0
         : Open &g ((&u :: []) :: [])%list
@@ -5068,7 +5003,6 @@ Proof.
   intros K compare u g T closed start r.
   match &r with | | x r' by IH end per List.induction.
   - intros v b hr.
-    simpl List.head in &hr.
     ex &hr quodlibet.
   - intros v b hr br.
     let proof xv := Option.some.injectivity &hr.
@@ -5102,8 +5036,7 @@ Proof.
   leibniz (Map.Sorted.mapping.search stretch &v (reached &u &g)) in &e.
   match (layering.result &u &g) with | sound _ end.
   match (Map.Sorted.find &v (reached &u &g)) with | | p end |- f.
-  - simpl Option.map in &e.
-    ex &e quodlibet.
+  - ex &e quodlibet.
   - simpl Option.map in &e.
     let proof dp := Option.some.injectivity &e.
     match (&sound &v &p &f) with | hp rest end.
@@ -5119,10 +5052,9 @@ Proof.
         -- ipso &ll.
         -- leibniz (walking.length &p) in |- *.
           match &p with | | x p' end.
-          ++ simpl List.head in &hp.
-            ex &hp quodlibet.
+          ++ ex &hp quodlibet.
           ++ leibniz <- &dp in |- *.
-            ipso (Identity.reflexivity _).
+            quod idem est.
 Qed.
 
 (* Graph.Directed.distances.minimality *)
@@ -5140,8 +5072,7 @@ Proof.
   match (layering.result &u &g) with | sound rest end.
   match &rest with | least _ end.
   match (Map.Sorted.find &v (reached &u &g)) with | | p end |- f.
-  - simpl Option.map in &e.
-    ex &e quodlibet.
+  - ex &e quodlibet.
   - simpl Option.map in &e.
     let proof dp := Option.some.injectivity &e.
     match (walking.backward &g &l &u &v &w &hl &ll) with | br rest' end.
@@ -5155,8 +5086,7 @@ Proof.
       := layering.bounding.order &p (Nat0.Fast.convert.into.nat0 (List.length &l)) &bound.
     match (&sound &v &p &f) with | hp _ end.
     match &p with | | x p' end.
-    + simpl List.head in &hp.
-      ex &hp quodlibet.
+    + ex &hp quodlibet.
     + lemma step
         : Nat0.Fast.convert.into.nat0 (List.length (&x :: &p')%list)
           = Nat0.increment (Nat0.Fast.convert.into.nat0 &d).
@@ -5208,11 +5138,9 @@ Proof.
       leibniz &f in &e'.
       ex &e' quodlibet.
     + intro n.
-      simpl Option.map in |- *.
       quod idem est.
   - divide et impera.
     + intro e.
-      simpl Option.map in &e.
       ex &e quodlibet.
     + intro n.
       match (&sound &v &p &f) with | hp rest3 end.
@@ -5238,11 +5166,9 @@ Proof.
     ipso I.
   - intros b h n bb.
     match &b with | | y b' end.
-    + simpl fits in &h.
-      ex &h quodlibet.
+    + ex &h quodlibet.
     + match &n with | | p end.
-      * simpl Bounded in &bb.
-        ex &bb quodlibet.
+      * ex &bb quodlibet.
       * match &p with | | p' end.
         -- ipso (&IH &b' &h Nat0.Zero &bb).
         -- ipso (&IH &b' &h (Nat0.Positive &p') &bb).
@@ -5255,11 +5181,10 @@ Proof.
   intros K a.
   match &a with | | x a' by IH end per List.induction.
   - intros b h.
-    simpl fits in &h.
     ex &h quodlibet.
   - intros b h.
     match &b with | | y b' end.
-    + ipso (Identity.reflexivity _).
+    + quod idem est.
     + ipso (&IH &b' &h).
 Qed.
 
@@ -5280,7 +5205,7 @@ Local Lemma stepping
         end.
 Proof.
   intros K compare g v x s done best.
-  ipso (Identity.reflexivity _).
+  quod idem est.
 Qed.
 
 (* What [feeder] answers is [best] or a walk of [done] into [v], no shorter than
@@ -5307,7 +5232,6 @@ Proof.
       * intros n h.
         ipso &h.
       * intros q x inq.
-        simpl Container.Contains, List.List_container, List.Contains in &inq.
         ex &inq quodlibet.
   - intro best.
     match &q0 with | | x0 s end.
@@ -5323,7 +5247,6 @@ Proof.
         -- intros q x inq hq exv.
           match &inq with | same | later end.
           ++ leibniz &same in &hq.
-            simpl List.head in &hq.
             ex &hq quodlibet.
           ++ ipso (&third &q &x &later &hq &exv).
     + leibniz (lengthening.stepping &g &v &x0 &s &done' &best) in |- *.
@@ -5413,7 +5336,6 @@ Proof.
       * intros n h.
         ipso &h.
       * intros q inq.
-        simpl Container.Contains, List.List_container, List.Contains in &inq.
         ex &inq quodlibet.
   - intro best.
     lemma step
@@ -5423,7 +5345,7 @@ Proof.
           | false => tallest &done' &q0
           end.
     {
-      ipso (Identity.reflexivity _).
+      quod idem est.
     }
     leibniz &step in |- *.
     match (fits &q0 &best) with | | end |- fq.
@@ -5566,8 +5488,7 @@ Proof.
         + leibniz &same in |- *.
           exists (&v :: feeder &g &v &D List.Nil)%list.
           ipso (conjoin (disjoin (refl _), _), (Identity.reflexivity _)).
-        + simpl List.Contains in &none.
-          ex &none quodlibet.
+        + ex &none quodlibet.
     }
     lemma longest'
       : forall (q : List &K),
@@ -5583,8 +5504,7 @@ Proof.
         match &r with | | v' r' end.
         + ipso I.
         + match &n with | | p end.
-          * simpl Bounded in &bound.
-            ex &bound quodlibet.
+          * ex &bound quodlibet.
           * match &r' with | | x r'' end.
             -- match &p with | | p' end.
               ++ ipso I.
@@ -5640,8 +5560,7 @@ Proof.
   simpl path.shortest in &e.
   match (layering.result &u &g) with | sound _ end.
   match (Map.Sorted.find &v (reached &u &g)) with | | p end |- f.
-  - simpl Option.map in &e.
-    ex &e quodlibet.
+  - ex &e quodlibet.
   - simpl Option.map in &e.
     leibniz <- (Option.some.injectivity &e) in |- *.
     match (&sound &v &p &f) with | hp rest end.
@@ -5663,8 +5582,7 @@ Proof.
   match (layering.result &u &g) with | _ rest end.
   match &rest with | least _ end.
   match (Map.Sorted.find &v (reached &u &g)) with | | p end |- f.
-  - simpl Option.map in &e.
-    ex &e quodlibet.
+  - ex &e quodlibet.
   - simpl Option.map in &e.
     leibniz <- (Option.some.injectivity &e) in |- *.
     match (walking.backward &g &l' &u &v &w &hl &ll) with | br rest' end.
@@ -5704,10 +5622,8 @@ Proof.
         quod idem est.
     - divide et impera.
       + intro h.
-        simpl Option.map in &h.
         ex &h quodlibet.
       + intro h.
-        simpl Option.map in &h.
         ex &h quodlibet.
   }
   divide et impera.
@@ -5739,7 +5655,6 @@ Proof.
   lemma backs : forall (q : List &K), @List.Nil (List &K) contains_member q -> Back q &g.
   {
     intros q inq.
-    simpl Container.Contains, List.List_container, List.Contains in &inq.
     ex &inq quodlibet.
   }
   lemma entries
@@ -5748,7 +5663,6 @@ Proof.
         forsome (q : List &K), @List.Nil (List &K) contains_member q /\ List.head q = Some x.
   {
     intros x inx.
-    simpl Container.Contains, List.List_container, List.Contains in &inx.
     ex &inx quodlibet.
   }
   lemma longest
@@ -5758,7 +5672,6 @@ Proof.
           Back r &g -> List.head r = List.head q -> forall (n : Nat0), Bounded q n -> Bounded r n.
   {
     intros q inq.
-    simpl Container.Contains, List.List_container, List.Contains in &inq.
     ex &inq quodlibet.
   }
   ipso
@@ -5839,9 +5752,9 @@ Proof.
         leibniz &re in |- *.
         match (List.reverse &l'') with | | z m end.
         - exists &y.
-          ipso (Identity.reflexivity _).
+          quod idem est.
         - exists &z.
-          ipso (Identity.reflexivity _).
+          quod idem est.
       }
       match &final with | introduction v lv end.
       match (walking.backward &g (&y :: &l'')%list &y &v &w (Identity.reflexivity _) &lv)
@@ -5850,8 +5763,7 @@ Proof.
       lemma cv : Contains &v &g.
       {
         match (List.reverse (&y :: &l'')%list) with | | v' r' end |- er.
-        - simpl List.head in &hr.
-          ex &hr quodlibet.
+        - ex &hr quodlibet.
         - match &br with | cv' _ end.
           leibniz (Option.some.injectivity &hr) in &cv'.
           ipso &cv'.
@@ -5896,7 +5808,7 @@ Proof.
       + intro h.
         quod idem est.
       + intro h.
-        ipso (Identity.reflexivity _).
+        quod idem est.
     - divide et impera.
       + intro h.
         let proof h' : Some (List.reverse (tallest (chain &g &order List.Nil) List.Nil)) = None

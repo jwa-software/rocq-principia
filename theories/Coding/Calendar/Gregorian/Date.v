@@ -503,7 +503,7 @@ Proof.
   match (Nat.Fast.compare &y2 &y1) with | | | end;
     match (Month.compare &m2 &m1) with | | | end;
     match (Nat.Fast.compare &d2 &d1) with | | | end;
-    simpl in |- *; quod idem est.
+    quod idem est.
 Qed.
 
 (* Equal years, months and days make the same date, the proofs of validity
@@ -567,8 +567,6 @@ Proof.
   {
     lemma zero : 400 %. 4 = 0%nat0_fast.
     {
-      simpl Nat0.Fast.modulo in |- *.
-      simpl in |- *.
       quod idem est.
     }
     mutatis mutandis in &zero |- *.
@@ -578,8 +576,6 @@ Proof.
   {
     lemma zero : 400 %. 100 = 0%nat0_fast.
     {
-      simpl Nat0.Fast.modulo in |- *.
-      simpl in |- *.
       quod idem est.
     }
     mutatis mutandis in &zero |- *.
@@ -589,8 +585,6 @@ Proof.
   {
     lemma zero : 400 %. 400 = 0%nat0_fast.
     {
-      simpl Nat0.Fast.modulo in |- *.
-      simpl in |- *.
       quod idem est.
     }
     mutatis mutandis in &zero |- *.
@@ -629,7 +623,7 @@ Proof.
       match &m with
       | January | February | March | April | May | June
       | July | August | September | October | November | December
-      end; simpl in |- *; quod idem est.
+      end; quod idem est.
   }
   lemma upper : Ordered.less_than_or_equal_to Nat.Fast.compare (days.in'.month y m) 31 = true.
   {
@@ -638,7 +632,7 @@ Proof.
       match &m with
       | January | February | March | April | May | June
       | July | August | September | October | November | December
-      end; simpl in |- *; quod idem est.
+      end; quod idem est.
   }
   divide et impera.
   - ipso (modus aequans (Ordered.order.reflection 28 (days.in'.month &y &m)), &lower).
@@ -661,28 +655,17 @@ Proof.
   | January | February | March | April | May | June
   | July | August | September | October | November | December
   end.
-  - simpl in |- *.
-    quod idem est.
-  - simpl in |- *.
-    quod idem est.
-  - simpl in |- *.
-    quod idem est.
-  - simpl in |- *.
-    quod idem est.
-  - simpl in |- *.
-    quod idem est.
-  - simpl in |- *.
-    quod idem est.
-  - simpl in |- *.
-    quod idem est.
-  - simpl in |- *.
-    quod idem est.
-  - simpl in |- *.
-    quod idem est.
-  - simpl in |- *.
-    quod idem est.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
+  - quod idem est.
+  - quod idem est.
+  - quod idem est.
+  - quod idem est.
+  - quod idem est.
+  - quod idem est.
+  - quod idem est.
+  - quod idem est.
+  - quod idem est.
+  - quod idem est.
   - ex (&h (refl Month.December)) quodlibet.
 Qed.
 
@@ -694,7 +677,7 @@ Proof.
   simpl days.before.month, days.in'.month, days.in'.year in |- *.
   simpl days.in'.year.leap, days.in'.year.common in |- *.
   match (test.leap &y) with | | end;
-    simpl in |- *; simpl Nat.Fast.add in |- *; simpl in |- *; quod idem est.
+    quod idem est.
 Qed.
 
 (* Date.months.boundedness *)
@@ -714,12 +697,13 @@ Proof.
       match &m with
       | January | February | March | April | May | June
       | July | August | September | October | November | December
-      end; simpl in |- *; quod idem est.
+      end; quod idem est.
   }
-  ipso (modus aequans
-          (Ordered.order.reflection
-            (days.before.month &y &m + days.in'.month &y &m) (days.in'.year &y)),
-          &facto).
+  let proof facto := modus aequans
+    (Ordered.order.reflection
+      (days.before.month &y &m + days.in'.month &y &m) (days.in'.year &y)),
+    &facto.
+  ipso facto.
 Qed.
 
 (* The days through a month are at most the days before any later month.
@@ -754,13 +738,14 @@ Proof.
       match &m2 with
       | January | February | March | April | May | June
       | July | August | September | October | November | December
-      end; simpl in |- *; quod idem est.
+      end; quod idem est.
   }
   leibniz &h in &facto.
-  ipso (modus aequans
-          (Ordered.order.reflection
-            (days.before.month &y &m1 + days.in'.month &y &m1) (days.before.month &y &m2)),
-          &facto).
+  let proof facto := modus aequans
+    (Ordered.order.reflection
+      (days.before.month &y &m1 + days.in'.month &y &m1) (days.before.month &y &m2)),
+    &facto.
+  ipso facto.
 Qed.
 
 Module validity. (* Date.months.validity *)
@@ -776,7 +761,7 @@ Proof.
       match &m with
       | January | February | March | April | May | June
       | July | August | September | October | November | December
-      end; simpl in |- *; quod idem est.
+      end; quod idem est.
   }
   ipso (modus aequans (Assert.specification _), &facto).
 Qed.
@@ -792,7 +777,7 @@ Proof.
       match &m with
       | January | February | March | April | May | June
       | July | August | September | October | November | December
-      end; simpl in |- *; quod idem est.
+      end; quod idem est.
   }
   ipso (modus aequans (Assert.specification _), &facto).
 Qed.
@@ -852,82 +837,68 @@ Proof.
   match (&pin 11 &below) with | eleven | below11 end.
   {
     leibniz &eleven in &e.
-    simpl in &e.
     ex &e quodlibet.
   }
   match (&pin 10 &below11) with | ten | below10 end.
   {
     leibniz &ten in &e.
-    simpl in &e.
     ex &e quodlibet.
   }
   match (&pin 9 &below10) with | nine | below9 end.
   {
     leibniz &nine in &e.
-    simpl in &e.
     ex &e quodlibet.
   }
   match (&pin 8 &below9) with | eight | below8 end.
   {
     leibniz &eight in &e.
-    simpl in &e.
     ex &e quodlibet.
   }
   match (&pin 7 &below8) with | seven | below7 end.
   {
     leibniz &seven in &e.
-    simpl in &e.
     ex &e quodlibet.
   }
   match (&pin 6 &below7) with | six | below6 end.
   {
     leibniz &six in &e.
-    simpl in &e.
     ex &e quodlibet.
   }
   match (&pin 5 &below6) with | five | below5 end.
   {
     leibniz &five in &e.
-    simpl in &e.
     ex &e quodlibet.
   }
   match (&pin 4 &below5) with | four | below4 end.
   {
     leibniz &four in &e.
-    simpl in &e.
     ex &e quodlibet.
   }
   match (&pin 3 &below4) with | three | below3 end.
   {
     leibniz &three in &e.
-    simpl in &e.
     ex &e quodlibet.
   }
   match (&pin 2 &below3) with | two | below2 end.
   {
     leibniz &two in &e.
-    simpl in &e.
     ex &e quodlibet.
   }
   match (&pin 1 &below2) with | one | below1 end.
   {
     leibniz &one in &e.
-    simpl in &e.
     ex &e quodlibet.
   }
   match (&pin 0%nat0_fast &below1) with | zero | below0 end.
   {
     leibniz &zero in &e.
-    simpl in &e.
     ex &e quodlibet.
   }
   match &below0 with | k f end.
   match &r with | | p end.
   {
-    simpl in &f.
     ex &f quodlibet.
   }
-  simpl in &f.
   ex &f quodlibet.
 Qed.
 
@@ -958,8 +929,6 @@ Proof.
     + intro e.
       quod idem est.
     + intro e.
-      simpl Nat.Fast.add in |- *.
-      simpl in |- *.
       quod idem est.
   - divide et impera.
     + intro e.
@@ -997,10 +966,8 @@ Proof.
     extro &a.
     intro a.
     match &a with | One | Successor a' end.
-    - simpl in |- *.
-      quod idem est.
-    - simpl in |- *.
-      quod idem est.
+    - quod idem est.
+    - quod idem est.
   }
   ipso (Nat0.Fast.conversion.injectivity &facto).
 Qed.
@@ -1031,10 +998,8 @@ Proof.
     extro &a.
     intro a.
     match &a with | One | Successor a' end.
-    - simpl in |- *.
-      quod idem est.
-    - simpl in |- *.
-      quod idem est.
+    - quod idem est.
+    - quod idem est.
   }
   ipso (Nat0.Fast.conversion.injectivity &facto).
 Qed.
@@ -1078,8 +1043,6 @@ Proof.
   {
     lemma zero : 400 %. 400 = 0%nat0_fast.
     {
-      simpl Nat0.Fast.modulo in |- *.
-      simpl in |- *.
       quod idem est.
     }
     mutatis mutandis in &zero |- *.
@@ -1205,50 +1168,34 @@ Proof.
   }
   lemma zero_by_hundred : 0%nat0_fast /. 100 = 0%nat0_fast.
   {
-    simpl Nat0.Fast.divide in |- *.
-    simpl in |- *.
     quod idem est.
   }
   lemma zero_mod_hundred : 0%nat0_fast %. 100 = 0%nat0_fast.
   {
-    simpl Nat0.Fast.modulo in |- *.
-    simpl in |- *.
     quod idem est.
   }
   lemma zero_by_four : 0%nat0_fast /. 4 = 0%nat0_fast.
   {
-    simpl Nat0.Fast.divide in |- *.
-    simpl in |- *.
     quod idem est.
   }
   lemma zero_mod_four : 0%nat0_fast %. 4 = 0%nat0_fast.
   {
-    simpl Nat0.Fast.modulo in |- *.
-    simpl in |- *.
     quod idem est.
   }
   lemma last_by_hundred : 399 /. 100 = 3.
   {
-    simpl Nat0.Fast.divide in |- *.
-    simpl in |- *.
     quod idem est.
   }
   lemma last_mod_hundred : 399 %. 100 = 99.
   {
-    simpl Nat0.Fast.modulo in |- *.
-    simpl in |- *.
     quod idem est.
   }
   lemma last_by_four : 99 /. 4 = 24.
   {
-    simpl Nat0.Fast.divide in |- *.
-    simpl in |- *.
     quod idem est.
   }
   lemma last_mod_four : 99 %. 4 = 3.
   {
-    simpl Nat0.Fast.modulo in |- *.
-    simpl in |- *.
     quod idem est.
   }
   match (Nat0.Fast.multiplication.annihilation days.in'.century) with | _ century_zero end.
@@ -1286,10 +1233,6 @@ Proof.
       simpl days.in'.year, days.in'.year.leap, days.in'.year.common, test.leap in |- *.
       simpl years.in'.quadrennium, years.in'.century, years.in'.quadricentennium in |- *.
       leibniz &y4, &y100, &y400 in |- *.
-      simpl Ordered.equal_to, Nat0.Fast.compare in |- *.
-      simpl in |- *.
-      simpl Nat.Fast.add in |- *.
-      simpl in |- *.
       quod idem est.
     }
     leibniz &q400, &r400, &length, &r1 in |- *.
@@ -1324,9 +1267,6 @@ Proof.
     {
       simpl days.in'.quadricentennium, days.in'.century, days.in'.quadrennium, days.in'.year.common
         in |- *.
-      simpl in |- *.
-      simpl Nat.Fast.add in |- *.
-      simpl in |- *.
       quod idem est.
     }
     leibniz &constant in |- *.
@@ -1373,7 +1313,7 @@ Proof.
         simpl years.in'.quadrennium, years.in'.century, years.in'.quadricentennium in |- *.
         leibniz &y4, &y100, &y400 in |- *.
         match (n %. 400) with | | p end;
-          simpl Ordered.equal_to, Nat0.Fast.compare in |- *; simpl in |- *; quod idem est.
+          quod idem est.
       }
       leibniz &q100, &r100, &r2, &length in |- *.
       leibniz &zero_by_four, &zero_mod_four, &last_by_four, &last_mod_four in |- *.
@@ -1403,10 +1343,6 @@ Proof.
       lemma constant
         : (days.in'.quadrennium * 24) + ((days.in'.year.common * 3) + 365) = days.in'.century.
       {
-        simpl days.in'.century, days.in'.quadrennium, days.in'.year.common in |- *.
-        simpl in |- *.
-        simpl Nat.Fast.add in |- *.
-        simpl in |- *.
         quod idem est.
       }
       leibniz &constant in |- *.
@@ -1455,8 +1391,7 @@ Proof.
           simpl years.in'.quadrennium, years.in'.century, years.in'.quadricentennium in |- *.
           leibniz &y4, &y100 in |- *.
           match (n %. 100) with | | p end;
-            simpl Ordered.equal_to, Nat0.Fast.compare in |- *; simpl in |- *;
-            simpl Nat.Fast.add in |- *; simpl in |- *; quod idem est.
+            quod idem est.
         }
         leibniz &q4, &r4, &r3, &length in |- *.
         leibniz &common_zero in |- *.
@@ -1484,10 +1419,6 @@ Proof.
           in |- *.
         lemma constant : (days.in'.year.common * 3) + 366 = days.in'.quadrennium.
         {
-          simpl days.in'.quadrennium, days.in'.year.common in |- *.
-          simpl in |- *.
-          simpl Nat.Fast.add in |- *.
-          simpl in |- *.
           quod idem est.
         }
         leibniz &constant in |- *.
@@ -1511,7 +1442,7 @@ Proof.
           simpl years.in'.quadrennium, years.in'.century, years.in'.quadricentennium in |- *.
           leibniz &y4 in |- *.
           match (n %. 4) with | | p end;
-            simpl Ordered.equal_to, Nat0.Fast.compare in |- *; simpl in |- *; quod idem est.
+            quod idem est.
         }
         leibniz &q4, &r4, &length in |- *.
         match (Nat0.Fast.multiplication.distributivity.over.addition
@@ -1526,7 +1457,6 @@ Proof.
                   + (days.in'.quadrennium * (((n %. 400) %. 100) /. 4)))
                 (days.in'.year.common * (((n %. 400) %. 100) %. 4)) days.in'.year.common)
           in |- *.
-        simpl days.in'.year.common in |- *.
         quod idem est.
 Qed.
 
@@ -1568,7 +1498,6 @@ Proof.
           (Nat.addition.commutativity
             (Nat.Fast.convert.into.nat &y + Nat.Fast.convert.into.nat &b)%n (Nat.Fast.convert.into.nat 1))
           in |- *.
-        simpl in |- *.
         quod idem est.
       }
       ipso (Nat.Fast.conversion.injectivity &facto).
@@ -1666,9 +1595,10 @@ Proof.
         -> days.before.month y m <= days /\ days < days.before.month y m + days.in'.month y m.
   {
     intros m after before.
-    ipso (conjoin
-            (modus aequans (Ordered.order.reflection (days.before.month &y &m) &days), &after),
-            &before).
+    let proof facto := conjoin
+      (modus aequans (Ordered.order.reflection (days.before.month &y &m) &days), &after),
+      &before.
+    ipso facto.
   }
   lemma below : forall (x : Nat0.Fast), Nat0.Fast.less_than_or_equal_to x days = false -> days < x.
   {
@@ -1917,7 +1847,6 @@ Proof.
       {
         leibniz (Month.comparison.antisymmetry (month.after.days &y (&c + &s)) &m), &order
           in |- *.
-        simpl in |- *.
         quod idem est.
       }
       let proof through := months.monotonicity &y (month.after.days &y (&c + &s)) &m &reversed.
@@ -1958,7 +1887,7 @@ Proof.
         Nat0.Fast.successor
           (Nat0.Fast.sub.saturating (c + s) (days.before.month y (month.after.days y (c + s))))).
   {
-    ipso (refl (calendar &y (&c + &s))).
+    quod idem est.
   }
   leibniz &pair, &same in |- *.
   let &c in |- *.
@@ -2077,7 +2006,6 @@ Proof.
   lemma reversed : Nat0.Fast.compare 3 (r /. d) = Comparison.Less.
   {
     leibniz (Nat0.Fast.comparison.antisymmetry 3 (r /. d)), &c in |- *.
-    simpl in |- *.
     quod idem est.
   }
   match (Nat0.Fast.comparison.specification 3 (r /. d)) with | strict _ end.
@@ -2119,8 +2047,9 @@ Proof.
       <= (r /. d) * d   per &scaled
       <= r              per &widened
       |- above.
-    ipso (@Closure.Reflexive.antisymmetry _ Nat0.Fast.LessThan _ r (4 * d)
-            (&discreteness r (4 * d) &h) &above).
+    let proof facto := @Closure.Reflexive.antisymmetry _ Nat0.Fast.LessThan _ r (4 * d)
+      (&discreteness r (4 * d) &h) &above.
+    ipso facto.
   }
   lemma split : 4 * d = d + (3 * d).
   {
@@ -2248,7 +2177,6 @@ Proof.
       {
         simpl Nat0.Fast.LessThan in |- *.
         exists &k.
-        simpl in |- *.
         quod idem est.
       }
       mutatis mutandis in &sum, &below |- *.
@@ -2257,8 +2185,6 @@ Proof.
     }
     lemma empty : 0%nat0_fast %. k = 0%nat0_fast.
     {
-      simpl Nat0.Fast.modulo in |- *.
-      simpl in |- *.
       quod idem est.
     }
     mutatis mutandis in &whole, &empty |- *.
@@ -2341,9 +2267,6 @@ Proof.
     {
       simpl Nat0.Fast.LessThan in |- *.
       exists 1.
-      simpl in |- *.
-      simpl Nat.Fast.add in |- *.
-      simpl in |- *.
       quod idem est.
     }
     match &clamped4 with | short | full end.
@@ -2410,8 +2333,6 @@ Proof.
         {
           simpl &V in |- *.
           leibniz (&absorption 4 &q4 (3 + 1)) in |- *.
-          simpl Nat0.Fast.modulo in |- *.
-          simpl in |- *.
           quod idem est.
         }
         lemma n4 : N %. 4 = 0%nat0_fast.
@@ -2481,7 +2402,7 @@ Proof.
           let proof X := &X.
           let proof V := &V.
           match &q4 with | | p end;
-            simpl Ordered.equal_to, Nat0.Fast.compare in |- *; simpl in |- *; quod idem est.
+            quod idem est.
         - (* The day is the last of a quadricentennium, so the year is
            * divisible by 400.
            *)
@@ -2494,9 +2415,6 @@ Proof.
             {
               simpl Nat0.Fast.LessThan in |- *.
               exists 1.
-              simpl in |- *.
-              simpl Nat.Fast.add in |- *.
-              simpl in |- *.
               quod idem est.
             }
             lemma quotient : 36524 /. 1461 = q4.
@@ -2506,15 +2424,11 @@ Proof.
               ipso &facto.
             }
             leibniz <- &quotient in |- *.
-            simpl Nat0.Fast.divide in |- *.
-            simpl in |- *.
             quod idem est.
           }
           leibniz &y400 in |- *.
           simpl &X, &V in |- *.
           leibniz &third_century, &q4_value in |- *.
-          simpl Ordered.equal_to, Nat0.Fast.compare, Nat0.Fast.modulo in |- *.
-          simpl in |- *.
           quod idem est.
       }
       simpl days.in'.year in |- *.
@@ -2684,11 +2598,6 @@ Proof.
               &chain.
           simpl days.in'.century, days.in'.quadrennium, days.in'.year.leap, days.in'.year.common
             in &t.
-          simpl in &t.
-          simpl Nat.Fast.add in &t.
-          simpl in &t.
-          simpl Ordered.less_than_or_equal_to, Nat0.Fast.compare in &t.
-          simpl in &t.
           ex &t quodlibet.
     }
     lemma antecedence : forall (x : Nat0.Fast), years.before (Nat0.Fast.successor x) = x.
@@ -3017,10 +2926,8 @@ Proof.
   intro d.
   simpl day.of'.year in |- *.
   match (days.before.month (year &d) (month &d)) with | | p end.
-  - simpl in |- *.
-    quod idem est.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
+  - quod idem est.
 Qed.
 
 (* Date.ordinal.boundedness *)
@@ -3138,15 +3045,12 @@ Proof.
         (@Ordered.comparison.reflexivity _ Month.compare Month.LessThan _ &m),
         (@Ordered.comparison.reflexivity _ Nat.Fast.compare Nat.Fast.LessThan _ &d)
         in |- *.
-      simpl in |- *.
       quod idem est.
     }
     ipso (separation _ _ &equal).
   }
   lemma facto : year X = y.
   {
-    simpl &X in |- *.
-    simpl year in |- *.
     quod idem est.
   }
   simpl convert.from.ordinal in |- *.
@@ -3325,7 +3229,6 @@ Proof.
         {
           simpl Nat0.Fast.LessThan in |- *.
           exists (day.of'.year (introduction &y2 &m2 &d2 &a2)).
-          simpl in |- *.
           quod idem est.
         }
         lemma s
@@ -3376,7 +3279,6 @@ Proof.
             {
               simpl Nat0.Fast.LessThan in |- *.
               exists &d2.
-              simpl in |- *.
               quod idem est.
             }
             lemma s : days.before.month y1 m2 + 0%nat0_fast < days.before.month y1 m2 + d2.
@@ -3426,12 +3328,12 @@ Proof.
       with | strict _ end.
     ipso (modus aequans &strict, &smaller).
   - match (separation &d1 &d2 &c) with | end.
-    ipso (@Ordered.comparison.reflexivity _ Nat0.Fast.compare Nat0.Fast.LessThan _
-            (day.number &d1)).
+    let proof facto := @Ordered.comparison.reflexivity _ Nat0.Fast.compare Nat0.Fast.LessThan _
+      (day.number &d1).
+    ipso facto.
   - lemma reversed : compare d2 d1 = Comparison.Less.
     {
       leibniz (antisymmetry &d2 &d1), &c in |- *.
-      simpl in |- *.
       quod idem est.
     }
     let proof smaller := number.monotonicity &d2 &d1 &reversed.
@@ -3441,7 +3343,6 @@ Proof.
     leibniz
       (Nat0.Fast.comparison.antisymmetry (day.number &d1) (day.number &d2)), &below
       in |- *.
-    simpl in |- *.
     quod idem est.
 Qed.
 
@@ -3470,8 +3371,9 @@ Proof.
   lemma same : compare d1 d2 = Comparison.Equal.
   {
     leibniz (number.comparison &d1 &d2), &e in |- *.
-    ipso (@Ordered.comparison.reflexivity _ Nat0.Fast.compare Nat0.Fast.LessThan _
-            (day.number &d2)).
+    let proof facto := @Ordered.comparison.reflexivity _ Nat0.Fast.compare Nat0.Fast.LessThan _
+      (day.number &d2).
+    ipso facto.
   }
   ipso (separation &d1 &d2 &same).
 Qed.
@@ -3554,52 +3456,43 @@ Proof.
   match (&pin 6 &below) with | six | below6 end.
   {
     leibniz &six in &e.
-    simpl in &e.
     ex &e quodlibet.
   }
   match (&pin 5 &below6) with | five | below5 end.
   {
     leibniz &five in &e.
-    simpl in &e.
     ex &e quodlibet.
   }
   match (&pin 4 &below5) with | four | below4 end.
   {
     leibniz &four in &e.
-    simpl in &e.
     ex &e quodlibet.
   }
   match (&pin 3 &below4) with | three | below3 end.
   {
     leibniz &three in &e.
-    simpl in &e.
     ex &e quodlibet.
   }
   match (&pin 2 &below3) with | two | below2 end.
   {
     leibniz &two in &e.
-    simpl in &e.
     ex &e quodlibet.
   }
   match (&pin 1 &below2) with | one | below1 end.
   {
     leibniz &one in &e.
-    simpl in &e.
     ex &e quodlibet.
   }
   match (&pin 0%nat0_fast &below1) with | zero | below0 end.
   {
     leibniz &zero in &e.
-    simpl in &e.
     ex &e quodlibet.
   }
   match &below0 with | k f end.
   match &r with | | p end.
   {
-    simpl in &f.
     ex &f quodlibet.
   }
-  simpl in &f.
   ex &f quodlibet.
 Qed.
 
@@ -3615,8 +3508,9 @@ Proof.
   simpl weekday.of'.day.number in |- *.
   match (Weekday.convert.from.nat0.fast (&n %. Weekday.days.in'.week)) with | | w end |- e.
   - ex (weekdays.totality &n &e) quodlibet.
-  - ipso (modus aequans
-            (Weekday.conversion.nat0.fast.specification (&n %. Weekday.days.in'.week) &w), &e).
+  - let proof facto := modus aequans
+      (Weekday.conversion.nat0.fast.specification (&n %. Weekday.days.in'.week) &w), &e.
+    ipso facto.
 Qed.
 
 (* The remainder by 7 either steps up by one or wraps from 6 to 0, and the
@@ -3663,7 +3557,6 @@ Proof.
       ipso (&right &shifted).
     }
     leibniz &last in |- *.
-    simpl in |- *.
     quod idem est.
   - lemma stepped
       : ((n + 1) %. Weekday.days.in'.week = (n %. Weekday.days.in'.week) + 1)%nat0_fast.
@@ -3692,57 +3585,43 @@ Proof.
     match (&pin 6 &below) with | six | below6 end.
     {
       leibniz &six in &c.
-      simpl Weekday.days.in'.week in &c.
-      simpl in &c.
-      simpl Nat.Fast.add in &c.
-      simpl in &c.
-      simpl Nat.Fast.compare in &c.
-      simpl in &c.
       ex &c quodlibet.
     }
     match (&pin 5 &below6) with | five | below5 end.
     {
       leibniz &five in |- *.
-      simpl in |- *.
       quod idem est.
     }
     match (&pin 4 &below5) with | four | below4 end.
     {
       leibniz &four in |- *.
-      simpl in |- *.
       quod idem est.
     }
     match (&pin 3 &below4) with | three | below3 end.
     {
       leibniz &three in |- *.
-      simpl in |- *.
       quod idem est.
     }
     match (&pin 2 &below3) with | two | below2 end.
     {
       leibniz &two in |- *.
-      simpl in |- *.
       quod idem est.
     }
     match (&pin 1 &below2) with | one | below1 end.
     {
       leibniz &one in |- *.
-      simpl in |- *.
       quod idem est.
     }
     match (&pin 0%nat0_fast &below1) with | zero | below0 end.
     {
       leibniz &zero in |- *.
-      simpl in |- *.
       quod idem est.
     }
     match &below0 with | k e end.
     match &r with | | p end.
     {
-      simpl in &e.
       ex &e quodlibet.
     }
-    simpl in &e.
     ex &e quodlibet.
 Qed.
 
@@ -3754,8 +3633,6 @@ Proof.
   intro n.
   lemma whole : Weekday.days.in'.week %. Weekday.days.in'.week = 0%nat0_fast.
   {
-    simpl Weekday.days.in'.week, Nat0.Fast.modulo in |- *.
-    simpl in |- *.
     quod idem est.
   }
   simpl weekday.of'.day.number in |- *.
@@ -3783,7 +3660,6 @@ Proof.
     simpl days.in'.quadricentennium, days.in'.century, days.in'.quadrennium, days.in'.year.leap,
       days.in'.year.common, years.in'.quadrennium, Weekday.days.in'.week, Nat0.Fast.modulo
       in |- *.
-    simpl in |- *.
     quod idem est.
   }
   simpl weekday.of'.day.number in |- *.
@@ -3829,7 +3705,7 @@ Proof.
   leibniz &year_kept, &month_kept, &day_one in |- *.
   lemma zero : Nat0.Fast.sub.saturating 1 1 = 0%nat0_fast.
   {
-    ipso (refl 0%nat0_fast).
+    quod idem est.
   }
   leibniz &zero in |- *.
   match (Nat0.Fast.addition.identity
@@ -3879,11 +3755,11 @@ Proof.
   leibniz &year_kept, &january, &day_one in |- *.
   lemma start : days.before.month (year d) Month.January = 0%nat0_fast.
   {
-    ipso (refl 0%nat0_fast).
+    quod idem est.
   }
   lemma zero : Nat0.Fast.sub.saturating 1 1 = 0%nat0_fast.
   {
-    ipso (refl 0%nat0_fast).
+    quod idem est.
   }
   leibniz &start, &zero in |- *.
   match (Nat0.Fast.addition.identity (days.before.year (year &d))) with | _ vanishing end.
@@ -3927,8 +3803,9 @@ Theorem specification
       /\ day (month's.last.day d) = days.in'.month (year d) (month d).
 Proof.
   intro d.
-  ipso (conjoin (refl (year &d)),
-          (conjoin (refl (month &d)), (refl (days.in'.month (year &d) (month &d))))).
+  let proof facto := conjoin (refl (year &d)),
+    (conjoin (refl (month &d)), (refl (days.in'.month (year &d) (month &d)))).
+  ipso facto.
 Qed.
 
 (* One more than the day number of the month's last day counts the days
@@ -4123,8 +4000,9 @@ Proof.
       simpl &m in |- *.
       match (Month.convert.from.nat0.fast (&n %. Month.months.in'.year)) with | | found end |- e.
       - ex (months.totality &n &e) quodlibet.
-      - ipso (modus aequans
-                (Month.conversion.nat0.fast.specification (&n %. Month.months.in'.year) &found), &e).
+      - let proof facto := modus aequans
+          (Month.conversion.nat0.fast.specification (&n %. Month.months.in'.year) &found), &e.
+        ipso facto.
     }
     leibniz &restored, &placed in |- *.
     mutatis mutandis in |- *.
@@ -4152,10 +4030,11 @@ Proof.
   lemma facto
     : Nat.Fast.min (day d) (days.in'.month (year (add.months d k)) (month (add.months d k))) = day d.
   {
-    ipso (modus aequans
-            (Ordered.minimum.specification
-              (day &d) (days.in'.month (year (add.months &d &k)) (month (add.months &d &k)))),
-            &below).
+    let proof facto := modus aequans
+      (Ordered.minimum.specification
+        (day &d) (days.in'.month (year (add.months &d &k)) (month (add.months &d &k)))),
+      &below.
+    ipso facto.
   }
   ipso facto.
 Qed.
@@ -4177,7 +4056,7 @@ Proof.
       match &m with
       | January | February | March | April | May | June
       | July | August | September | October | November | December
-      end; simpl in |- *; quod idem est.
+      end; quod idem est.
     }
     match (Nat0.Fast.comparison.specification (Month.convert.into.nat0.fast &m) Month.months.in'.year)
       with | strict _ end.
@@ -4227,7 +4106,7 @@ Proof.
         = m.
     {
       leibniz &vanishing, &remainder, (Month.conversion.nat0.fast.retraction &m) in |- *.
-      ipso (refl &m).
+      quod idem est.
     }
     ipso facto.
   }
@@ -4235,8 +4114,9 @@ Proof.
   {
     lemma below : Closure.Reflexive Nat.Fast.LessThan n (days.in'.month y m).
     {
-      ipso (modus aequans (Ordered.order.reflection &n (days.in'.month &y &m)),
-              (modus aequans (Assert.specification _), &a)).
+      let proof facto := modus aequans (Ordered.order.reflection &n (days.in'.month &y &m)),
+        (modus aequans (Assert.specification _), &a).
+      ipso facto.
     }
     lemma facto
       : Nat.Fast.min n (days.in'.month (year (add.months X 0%nat0_fast)) (month (add.months X 0%nat0_fast))) = n.
@@ -4296,10 +4176,11 @@ Proof.
   }
   lemma facto : Nat.Fast.min (day d) (days.in'.month (year (add.years d k)) (month d)) = day d.
   {
-    ipso (modus aequans
-            (Ordered.minimum.specification
-              (day &d) (days.in'.month (year (add.years &d &k)) (month &d))),
-            &below).
+    let proof facto := modus aequans
+      (Ordered.minimum.specification
+        (day &d) (days.in'.month (year (add.years &d &k)) (month &d))),
+      &below.
+    ipso facto.
   }
   ipso facto.
 Qed.
@@ -4322,14 +4203,15 @@ Proof.
   }
   lemma same_month : month (add.years X 0%nat0_fast) = month X.
   {
-    ipso (refl &m).
+    quod idem est.
   }
   lemma same_day : day (add.years X 0%nat0_fast) = day X.
   {
     lemma below : Closure.Reflexive Nat.Fast.LessThan n (days.in'.month y m).
     {
-      ipso (modus aequans (Ordered.order.reflection &n (days.in'.month &y &m)),
-              (modus aequans (Assert.specification _), &a)).
+      let proof facto := modus aequans (Ordered.order.reflection &n (days.in'.month &y &m)),
+        (modus aequans (Assert.specification _), &a).
+      ipso facto.
     }
     lemma facto : Nat.Fast.min n (days.in'.month (year (add.years X 0%nat0_fast)) m) = n.
     {
@@ -4359,7 +4241,7 @@ Proof.
       match &m with
       | January | February | March | April | May | June
       | July | August | September | October | November | December
-      end; simpl in |- *; quod idem est.
+      end; quod idem est.
     }
     match (Nat0.Fast.comparison.specification (Month.convert.into.nat0.fast &m) Month.months.in'.year)
       with | strict _ end.
@@ -4434,7 +4316,7 @@ Proof.
           end.
     {
       leibniz &remainder, (Month.conversion.nat0.fast.retraction &m) in |- *.
-      ipso (refl &m).
+      quod idem est.
     }
     ipso facto.
   }
@@ -4452,8 +4334,9 @@ Proof.
     }
     ipso facto.
   }
-  ipso (extensionality (add.years &X &k) (add.months &X (&k * Month.months.in'.year))
-          &same_year &same_month &same_day).
+  let proof facto := extensionality (add.years &X &k) (add.months &X (&k * Month.months.in'.year))
+    &same_year &same_month &same_day.
+  ipso facto.
 Qed.
 
 End years. (* Date.addition.years *)
@@ -4582,7 +4465,7 @@ Proof.
         ex &t quodlibet.
     +
       intro h.
-      ipso (refl (@None Date)).
+      quod idem est.
 Qed.
 
 End subtraction. (* Date.subtraction *)
@@ -4636,7 +4519,7 @@ Proof.
     leibniz &start in |- *.
     divide et impera.
     +
-      ipso (refl 1).
+      quod idem est.
     +
       lemma same
         : day.number (convert.from.days 0%nat0_fast)
@@ -4646,7 +4529,7 @@ Proof.
           (number.retraction 0%nat0_fast),
           (first.year.decomposition (convert.from.days 0%nat0_fast))
           in |- *.
-        ipso (refl 0%nat0_fast).
+        quod idem est.
       }
       ipso (number.injectivity &same).
   -
@@ -4658,7 +4541,7 @@ Proof.
       leibniz (first.year.decomposition &d), &one in |- *.
       simpl Nat0.Fast.LessThan in |- *.
       exists Nat.Fast.Unity.
-      ipso (refl (Nat0.Fast.Positive Nat.Fast.Unity)).
+      quod idem est.
     }
     ipso (modus aequans (subtraction.failure &d 1), &below).
 Qed.
@@ -4754,7 +4637,6 @@ Proof.
     match (Bin.Signed.convert.into.nat0.fast (&u + day.number epoch.unix)%b) with | | n end |- e.
     +
       intro h.
-      simpl in &h.
       ex &h quodlibet.
     +
       intro h.
@@ -4831,8 +4713,9 @@ Proof.
     + ipso (separation &x1 &x2).
     + intro e.
       leibniz &e, (number.comparison &x2 &x2) in |- *.
-      ipso (@Ordered.comparison.reflexivity _ Nat0.Fast.compare Nat0.Fast.LessThan _
-              (day.number &x2)).
+      let proof facto := @Ordered.comparison.reflexivity _ Nat0.Fast.compare Nat0.Fast.LessThan _
+        (day.number &x2).
+      ipso facto.
 Qed.
 
 End comparison. (* Date.comparison *)

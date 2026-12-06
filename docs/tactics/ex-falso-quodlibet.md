@@ -5,7 +5,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 # `ex ... quodlibet`
 
-`ex <proof> quodlibet` closes any goal when `<proof>` proves something impossible. In Rocq: `contradiction` and `discriminate`. The words are Latin, from "ex falso quodlibet": from a falsehood, anything.
+`ex <proof> quodlibet` closes any goal when `<proof>` proves something impossible. It computes the statement of `<proof>` first. In Rocq: `contradiction` and `discriminate`. The words are Latin, from "ex falso quodlibet": from a falsehood, anything.
 
 Back to [The tactic language](../tactic.md).
 
@@ -37,16 +37,18 @@ The proof between `ex` and `quodlibet` is one of three kinds.
 | Line | The proof | Reason |
 |:---|:---|:---|
 | `ex &h quodlibet.` | `h : Falsum` | `Falsum` has no proof. |
-| `ex &e quodlibet.` | `e : Month.February = Month.January` | The two sides start with different constructors, so they are never equal. |
+| `ex &e quodlibet.` | `e : Month.February = Month.January` | Different constructors build the two sides, so they are never equal. |
 | `ex (&n &a) quodlibet.` | `n : ~ A` and `a : A` | `n &a` proves `Falsum`. A proof that is an application stands in parentheses. |
 
 The goal can be any statement.
 
 ---
 
-## It does not compute
+## It computes
 
-`ex ... quodlibet` reads the statement of the proof as it is written. `Assert false` computes to `Falsum`, but it is not written as `Falsum`:
+`ex ... quodlibet` computes the statement of the proof before it reads it. The context stays as it was. So no line that computes stands before `ex ... quodlibet`.
+
+**A function is run.** `Assert false` computes to `Falsum`:
 
 ```
   A : Prop
@@ -55,16 +57,45 @@ The goal can be any statement.
   A
 ```
 
-Here `ex &h quodlibet.` stops with an error. Write the line that computes first. After `simpl Assert in &h.`:
+`ex &h quodlibet.` closes the goal.
+
+**The sides of an equation are computed.** `Month.next Month.January` computes to `Month.February`:
 
 ```
   A : Prop
-  h : Falsum
+  e : Month.next Month.January = Month.January
   ============================
   A
 ```
 
-`ex &h quodlibet.` now closes the goal.
+`ex &e quodlibet.` closes the goal.
+
+**The constructors are compared at every depth.** `5%n` is `Nat.One` under four `Nat.Successor`, and `6%n` is `Nat.One` under five. Under the first four the left side is `Nat.One` and the right side is `Nat.Successor Nat.One`:
+
+```
+  A : Prop
+  e : 5%n = 6%n
+  ============================
+  A
+```
+
+`ex &e quodlibet.` closes the goal.
+
+**A variable is not divided into cases.** `Nat.add` computes by the cases of its first argument. The left side has the variable `n` there, so it stays `Nat.add n 1`, and no constructor stands on the left to compare with `Nat.One` on the right:
+
+```
+  A : Prop
+  n : Nat
+  e : Nat.add n 1 = 1%n
+  ============================
+  A
+```
+
+`ex &e quodlibet.` stops with an error. With the case analysis first, the line closes both goals:
+
+```
+  match &n with | One | Successor n' end; ex &e quodlibet.
+```
 
 ---
 
@@ -72,10 +103,10 @@ Here `ex &h quodlibet.` stops with an error. Write the line that computes first.
 
 | Line | The proof | Message |
 |:---|:---|:---|
-| `ex &a quodlibet.` | `a : A`, which is not impossible | `ex quodlibet: a proves A, which as written is neither empty nor an equation between different constructors; if it computes to one, simplify it first` |
-| `ex &e quodlibet.` | `e : Month.January = Month.January`, the same constructor on both sides | `ex quodlibet: e proves (Month.January = Month.January), which as written is neither empty nor an equation between different constructors; if it computes to one, simplify it first` |
-| `ex &h quodlibet.` | `h : Assert false`, not yet computed | `ex quodlibet: h proves (Assert false), which as written is neither empty nor an equation between different constructors; if it computes to one, simplify it first` |
-| `ex &n quodlibet.` | `n : ~ A`, not yet applied to a proof of `A` | `ex quodlibet: n proves (~ A), a function; apply it first: ex (n <argument>) quodlibet` |
+| `ex &a quodlibet.` | `a : A`, which is not impossible | `ex quodlibet: the premise is neither an empty type nor an identity between distinct constructors` |
+| `ex &e quodlibet.` | `e : Month.January = Month.January`, the same constructor on both sides | `ex quodlibet: the premise is neither an empty type nor an identity between distinct constructors` |
+| `ex &e quodlibet.` | `e : Nat.add n 1 = 1%n`, impossible only after a case analysis on `n` | `ex quodlibet: the premise is neither an empty type nor an identity between distinct constructors` |
+| `ex &n quodlibet.` | `n : ~ A`, not yet applied to a proof of `A` | `ex quodlibet: the premise is a function, to be applied first` |
 
 ---
 

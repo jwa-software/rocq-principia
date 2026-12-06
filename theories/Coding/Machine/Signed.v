@@ -509,11 +509,12 @@ Proof.
     + match &b with | same | smaller end.
       * lemma facto : W.half = p.
         {
-          ipso (congru (fun (n : Nat0.Fast) .
-                          match n with
-                          | Nat0.Fast.Zero       => &p
-                          | Nat0.Fast.Positive q => q
-                          end), &same).
+          let proof facto := congru (fun (n : Nat0.Fast) .
+            match n with
+            | Nat0.Fast.Zero       => &p
+            | Nat0.Fast.Positive q => q
+            end), &same.
+          ipso facto.
         }
         leibniz &facto in |- *.
         ipso (disjoin (refl (Bin.Signed.Negative &p)), _).
@@ -575,8 +576,9 @@ Proof.
   match (bound.range &x) with | _ high end.
   match &high with | same | smaller end.
   - ipso (modus aequans (W.order.specification &x W.Max), (disjoin (injectivity &same), _)).
-  - ipso (modus aequans (W.order.specification &x W.Max),
-          (disjoin _, (modus aequans (W.order.strict.specification &x W.Max), &smaller))).
+  - let proof facto := modus aequans (W.order.specification &x W.Max),
+      (disjoin _, (modus aequans (W.order.strict.specification &x W.Max), &smaller)).
+    ipso facto.
 Qed.
 
 End bound. (* Signed.Laws.bound *)
@@ -591,8 +593,6 @@ Proof.
   leibniz (W.conversion.forward.specification &x), &s in |- *.
   lemma scaled : (Nat0.Fast.Positive W.modulus * Bit.convert.into.nat0.fast 0 = 0)%nat0_fast.
   {
-    simpl Bit.convert.into.nat0.fast in |- *.
-    simpl in |- *.
     quod idem est.
   }
   leibniz &scaled in |- *.
@@ -600,7 +600,7 @@ Proof.
     : Bin.Signed.sub.nat0.fast (W.reinterpret.unsigned x) 0%nat0_fast
       = Bin.Signed.convert.from.nat0.fast (W.reinterpret.unsigned x).
   {
-    match (W.reinterpret.unsigned &x) with | | p end; simpl in |- *; quod idem est.
+    match (W.reinterpret.unsigned &x) with | | p end; quod idem est.
   }
   leibniz &facto in |- *.
   mutatis mutandis in |- *.
@@ -628,7 +628,7 @@ Proof.
   {
     intros a b.
     match &a with | | p end; match &b with | | q end;
-      simpl Bin.Signed.add in |- *; simpl in |- *; quod idem est.
+      quod idem est.
   }
   leibniz (&split (W.reinterpret.unsigned &x) (Nat0.Fast.Positive W.modulus)) in |- *.
   let proof bound := W.reinterpretation.boundedness &x.
@@ -817,7 +817,7 @@ Proof.
     leibniz &vanishing, &negated in |- *.
     match (W.addition.identity (W.convert.from.nat0.fast (Bin.Signed.ramp (Bin.Signed.Positive &p)))) with | _ i end.
     leibniz &i in |- *.
-    ipso (refl (W.convert.from.nat0.fast (Nat0.Fast.Positive &p))).
+    quod idem est.
   }
   lemma negative
     : forall (p : Nat.Fast),
@@ -833,7 +833,7 @@ Proof.
     match (W.addition.identity (- W.convert.from.nat0.fast (Bin.Signed.ramp (Bin.Signed.negate (Bin.Signed.Negative &p)))))
       with | i _ end.
     leibniz &i in |- *.
-    ipso (refl (- W.convert.from.nat0.fast (Nat0.Fast.Positive &p))).
+    quod idem est.
   }
   lemma zero : W.convert.from.bin.signed 0%b = W.Zero.
   {
@@ -948,12 +948,13 @@ Proof.
       match &low with | same | smaller end.
       + lemma facto : W.half = p.
         {
-          ipso (congru (fun (v : Bin.Signed) .
-                          match v with
-                          | Bin.Signed.Negative q => q
-                          | Bin.Signed.Zero       => &p
-                          | Bin.Signed.Positive q => q
-                          end), &same).
+          let proof facto := congru (fun (v : Bin.Signed) .
+            match v with
+            | Bin.Signed.Negative q => q
+            | Bin.Signed.Zero       => &p
+            | Bin.Signed.Positive q => q
+            end), &same.
+          ipso facto.
         }
         leibniz &facto in |- *.
         ipso (disjoin (refl (Nat0.Fast.Positive &p)), _).
@@ -971,7 +972,6 @@ Proof.
     {
       simpl Nat0.Fast.LessThan in |- *.
       exists W.half.
-      simpl in |- *.
       quod idem est.
     }
     ipso (W.conversion.retraction.nonnegative 0%nat0_fast &small).
@@ -984,11 +984,12 @@ Proof.
         ipso (modus aequans (Integer.order.discreteness _ _), &high).
       }
       mutatis mutandis in &lifted |- *.
-      ipso (modus aequans
-              (Integer.order.embedding.preservation
-                (Nat0.Positive (Nat.Fast.convert.into.nat &p))
-                (Nat0.Positive (Nat.Fast.convert.into.nat W.half))),
-              &lifted).
+      let proof facto := modus aequans
+        (Integer.order.embedding.preservation
+          (Nat0.Positive (Nat.Fast.convert.into.nat &p))
+          (Nat0.Positive (Nat.Fast.convert.into.nat W.half))),
+        &lifted.
+      ipso facto.
     }
     ipso (W.conversion.retraction.nonnegative (Nat0.Fast.Positive &p) &small).
 Qed.
@@ -1037,7 +1038,7 @@ Proof.
       (Integer.addition.right.inverse &h),
       (Integer.addition.left.identity (Integer.negate &h))
       in |- *.
-    ipso (refl (Integer.Negative (Nat.Fast.convert.into.nat W.half))).
+    quod idem est.
   }
   lemma low : (Bin.Signed.Negative W.half <= s - Bin.Signed.Positive W.modulus)%b.
   {
@@ -1116,7 +1117,7 @@ Proof.
       (Integer.addition.left.inverse &m),
       (Integer.addition.right.identity (Integer.negate &h))
       in |- *.
-    ipso (refl (Integer.Negative (Nat.Fast.convert.into.nat W.half))).
+    quod idem est.
   }
   lemma low : (Bin.Signed.Negative W.half <= s + Bin.Signed.Positive W.modulus)%b.
   {
@@ -1207,8 +1208,7 @@ Proof.
       match (W.bit.sign &x) with | Zero | One end |- sx;
         match (W.bit.sign &y) with | Zero | One end |- sy;
         match (W.bit.sign (&x + &y)) with | Zero | One end |- sxy.
-      * simpl in &f.
-        ex &f quodlibet.
+      * ex &f quodlibet.
       * (* Two operands of sign 0 and a negative sum. *)
         let proof cx := sign.clear &x &sx.
         let proof cy := sign.clear &y &sy.
@@ -1219,14 +1219,10 @@ Proof.
         ex (Integer.order.strict.irreflexivity Integer.Zero
               (Closure.Reflexive.left.absorption &nonnegative &negative))
           quodlibet.
-      * simpl in &f.
-        ex &f quodlibet.
-      * simpl in &f.
-        ex &f quodlibet.
-      * simpl in &f.
-        ex &f quodlibet.
-      * simpl in &f.
-        ex &f quodlibet.
+      * ex &f quodlibet.
+      * ex &f quodlibet.
+      * ex &f quodlibet.
+      * ex &f quodlibet.
       * (* Two negative operands and a sum of sign 0. *)
         let proof nx := sign.set &x &sx.
         let proof ny := sign.set &y &sy.
@@ -1239,8 +1235,7 @@ Proof.
         ex (Integer.order.strict.irreflexivity Integer.Zero
               (Closure.Reflexive.left.absorption &nonnegative &negative))
           quodlibet.
-      * simpl in &f.
-        ex &f quodlibet.
+      * ex &f quodlibet.
 Qed.
 
 (* A set flag puts the [Bin.Signed] sum out of range, and the sum of two
@@ -1571,7 +1566,6 @@ Proof.
                     (Closure.Reflexive.right.absorption &above &small))
                 quodlibet.
           ++ leibniz (W.flag.subtraction.specification &x &y), &sx, &sy, &sr in &f.
-              simpl in &f.
               ex &f quodlibet.
         -- lemma small : (W.convert.into.bin.signed x - W.convert.into.bin.signed y <= W.convert.into.bin.signed W.Max)%b.
           {
@@ -1654,7 +1648,6 @@ Proof.
                   quodlibet.
               ** match (W.bit.sign &y) with | Zero | One end |- sy.
                 --- leibniz (W.flag.subtraction.specification &x &y), &sx, &sy, &sr in &f.
-                    simpl in &f.
                     ex &f quodlibet.
                 --- lemma positive : (0 < Bin.Signed.negate (W.convert.into.bin.signed y))%b.
                     {
@@ -1710,12 +1703,9 @@ Proof.
       match (W.bit.sign &x) with | Zero | One end |- sx;
         match (W.bit.sign &y) with | Zero | One end |- sy;
         match (W.bit.sign (&x - &y)) with | Zero | One end |- sr.
-      * simpl in &f.
-        ex &f quodlibet.
-      * simpl in &f.
-        ex &f quodlibet.
-      * simpl in &f.
-        ex &f quodlibet.
+      * ex &f quodlibet.
+      * ex &f quodlibet.
+      * ex &f quodlibet.
       * (* [x] nonnegative, [y] negative, a negative difference. *)
         let proof negative := sign.set (&x - &y) &sr.
         leibniz &same in &negative.
@@ -1758,12 +1748,9 @@ Proof.
         ex (Ordered.order.strict.irreflexivity 0%b
               (Closure.Reflexive.left.absorption &nonnegative &negative))
           quodlibet.
-      * simpl in &f.
-        ex &f quodlibet.
-      * simpl in &f.
-        ex &f quodlibet.
-      * simpl in &f.
-        ex &f quodlibet.
+      * ex &f quodlibet.
+      * ex &f quodlibet.
+      * ex &f quodlibet.
 Qed.
 
 (* A clear flag puts the difference in range, where it is exact. *)
@@ -1775,8 +1762,10 @@ Theorem exactness
 Proof.
   intros x y f.
   leibniz (wrapping.difference &x &y) in |- *.
-  ipso (wrapping.retraction (W.convert.into.bin.signed &x - W.convert.into.bin.signed &y)%b
-          (modus aequans (overflow.subtraction.specification &x &y), &f)).
+  let proof facto :=
+    wrapping.retraction (W.convert.into.bin.signed &x - W.convert.into.bin.signed &y)%b
+      (modus aequans (overflow.subtraction.specification &x &y), &f).
+  ipso facto.
 Qed.
 
 Module left. (* Signed.Laws.overflow.subtraction.left *)
@@ -1865,7 +1854,6 @@ Proof.
     with | Less | Equal | Greater end |- c.
   - divide et impera.
     + intro e.
-      simpl in &e.
       ex &e quodlibet.
     + intro r.
       match &r with | l _ end.
@@ -1879,7 +1867,7 @@ Proof.
       leibniz &q in |- *.
       ipso (conjoin (disjoin (refl (Bin.Signed.Negative W.half)), _), ordered).
     + intro r.
-      ipso (refl 0%bit).
+      quod idem est.
   - let proof g := modus aequans &above, (refl Comparison.Greater).
     match (Bin.Signed.compare (W.convert.into.bin.signed &x * W.convert.into.bin.signed &y)%b (W.convert.into.bin.signed W.Max))
       with | Less | Equal | Greater end |- d.
@@ -1887,15 +1875,14 @@ Proof.
       * intro e.
         ipso (conjoin (disjoin _, &g), (disjoin _, (modus aequans &under, (refl Comparison.Less)))).
       * intro r.
-        ipso (refl 0%bit).
+        quod idem est.
     + divide et impera.
       * intro e.
         ipso (conjoin (disjoin _, &g), (disjoin (modus aequans &top, (refl Comparison.Equal)), _)).
       * intro r.
-        ipso (refl 0%bit).
+        quod idem est.
     + divide et impera.
       * intro e.
-        simpl in &e.
         ex &e quodlibet.
       * intro r.
         match &r with | _ h end.
@@ -2086,11 +2073,12 @@ Proof.
     lemma back : (W.convert.into.bin.signed x < W.convert.into.bin.signed y)%b.
     {
       mutatis mutandis in &g |- *.
-      ipso (modus aequans
-              (Integer.order.negation.strict.reversal
-                (Bin.Signed.convert.into.integer (W.convert.into.bin.signed &x))
-                (Bin.Signed.convert.into.integer (W.convert.into.bin.signed &y))),
-              &g).
+      let proof facto := modus aequans
+        (Integer.order.negation.strict.reversal
+          (Bin.Signed.convert.into.integer (W.convert.into.bin.signed &x))
+          (Bin.Signed.convert.into.integer (W.convert.into.bin.signed &y))),
+        &g.
+      ipso facto.
     }
     ipso (modus aequans (W.order.strict.specification &x &y), &back).
 Qed.
@@ -2180,8 +2168,9 @@ Proof.
     }
     ipso (modus aequans (W.order.specification (&x + W.One) &y), (disjoin (injectivity &e), _)).
   - leibniz <- (incrementation.exactness &x &below) in &smaller.
-    ipso (modus aequans (W.order.specification (&x + W.One) &y),
-          (disjoin _, (modus aequans (W.order.strict.specification (&x + W.One) &y), &smaller))).
+    let proof facto := modus aequans (W.order.specification (&x + W.One) &y),
+      (disjoin _, (modus aequans (W.order.strict.specification (&x + W.One) &y), &smaller)).
+    ipso facto.
 Qed.
 
 (* Signed.Laws.incrementation.sufficiency *)
@@ -2196,8 +2185,9 @@ Proof.
     ipso &first.
   - let proof g := modus aequans (W.order.strict.specification &x (&x + W.One)), &first.
     let proof l := modus aequans (W.order.strict.specification (&x + W.One) &y), &smaller.
-    ipso (modus aequans (W.order.strict.specification &x &y),
-          (Bin.Signed.order.strict.transitivity &g &l)).
+    let proof facto := modus aequans (W.order.strict.specification &x &y),
+      (Bin.Signed.order.strict.transitivity &g &l).
+    ipso facto.
 Qed.
 
 End incrementation. (* Signed.Laws.incrementation *)
@@ -2290,8 +2280,9 @@ Proof.
   intros x y z h1 h2.
   let proof g1 := modus aequans (W.order.strict.specification &x &y), &h1.
   let proof g2 := modus aequans (W.order.strict.specification &y &z), &h2.
-  ipso (modus aequans (W.order.strict.specification &x &z),
-        (Bin.Signed.order.strict.transitivity &g1 &g2)).
+  let proof facto := modus aequans (W.order.strict.specification &x &z),
+    (Bin.Signed.order.strict.transitivity &g1 &g2).
+  ipso facto.
 Qed.
 
 End strict. (* Signed.Laws.order.strict *)

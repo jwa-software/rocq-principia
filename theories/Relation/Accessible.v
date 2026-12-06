@@ -60,7 +60,6 @@ Theorem unfolding
 Proof.
   intros A R P step x a.
   match a with | f end.
-  simpl in |- *.
   quod idem est.
 Qed.
 

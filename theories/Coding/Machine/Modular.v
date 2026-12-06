@@ -350,7 +350,7 @@ Proof.
       {
         simpl Nat0.Fast.LessThan in |- *.
         exists W.modulus.
-        ipso (refl (Nat0.Fast.Positive W.modulus)).
+        quod idem est.
       }
       leibniz (W.conversion.multiplication &x W.Zero), W.conversion.zero, &r in |- *.
       mutatis mutandis in &positive |- *.

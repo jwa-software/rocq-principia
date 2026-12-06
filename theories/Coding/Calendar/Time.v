@@ -350,8 +350,9 @@ Proof.
   match &x with | introduction n a end.
   simpl convert.into.nanoseconds in |- *.
   simpl test.valid in &a.
-  ipso (modus aequans (Ordered.order.strict.reflection &n nanoseconds.in'.day),
-          (modus aequans (Assert.specification _), &a)).
+  let proof facto := modus aequans (Ordered.order.strict.reflection &n nanoseconds.in'.day),
+    (modus aequans (Assert.specification _), &a).
+  ipso facto.
 Qed.
 
 (* Time.conversion.nanoseconds.retraction *)
@@ -375,7 +376,6 @@ Proof.
     simpl convert.from.nanoseconds in &h.
     match (Assert.guarding.inversion _ _ _ &h) with | a e end.
     leibniz <- &e in |- *.
-    simpl convert.into.nanoseconds in |- *.
     quod idem est.
   - intro e.
     leibniz <- &e in |- *.
@@ -452,9 +452,10 @@ Module hour. (* Time.hour *)
 Theorem boundedness : forall (x : Time), hour x < hours.in'.day.
 Proof.
   intro x.
-  ipso (division_quotient_boundedness
-          (convert.into.nanoseconds &x) nanoseconds.in'.hour hours.in'.day
-          (conversion.nanoseconds.boundedness &x)).
+  let proof facto := division_quotient_boundedness
+    (convert.into.nanoseconds &x) nanoseconds.in'.hour hours.in'.day
+    (conversion.nanoseconds.boundedness &x).
+  ipso facto.
 Qed.
 
 End hour. (* Time.hour *)
@@ -465,10 +466,11 @@ Module minute. (* Time.minute *)
 Theorem boundedness : forall (x : Time), minute x < minutes.in'.hour.
 Proof.
   intro x.
-  ipso (division_quotient_boundedness
-          (convert.into.nanoseconds &x %. nanoseconds.in'.hour)
-          nanoseconds.in'.minute minutes.in'.hour
-          (division_remainder_boundedness (convert.into.nanoseconds &x) nanoseconds.in'.hour)).
+  let proof facto := division_quotient_boundedness
+    (convert.into.nanoseconds &x %. nanoseconds.in'.hour)
+    nanoseconds.in'.minute minutes.in'.hour
+    (division_remainder_boundedness (convert.into.nanoseconds &x) nanoseconds.in'.hour).
+  ipso facto.
 Qed.
 
 End minute. (* Time.minute *)
@@ -479,10 +481,11 @@ Module second. (* Time.second *)
 Theorem boundedness : forall (x : Time), second x < seconds.in'.minute.
 Proof.
   intro x.
-  ipso (division_quotient_boundedness
-          (convert.into.nanoseconds &x %. nanoseconds.in'.minute)
-          nanoseconds.in'.second seconds.in'.minute
-          (division_remainder_boundedness (convert.into.nanoseconds &x) nanoseconds.in'.minute)).
+  let proof facto := division_quotient_boundedness
+    (convert.into.nanoseconds &x %. nanoseconds.in'.minute)
+    nanoseconds.in'.second seconds.in'.minute
+    (division_remainder_boundedness (convert.into.nanoseconds &x) nanoseconds.in'.minute).
+  ipso facto.
 Qed.
 
 End second. (* Time.second *)
@@ -522,7 +525,6 @@ Proof.
       (modus aequans (Ordered.order.strict.reflection (nanosecond &x) nanoseconds.in'.second),
         (nanosecond.boundedness &x))
       in |- *.
-    simpl Bool.and in |- *.
     quod idem est.
   }
   simpl make in |- *.
@@ -572,9 +574,10 @@ Proof.
       lemma middle
         : (m * nanoseconds.in'.minute) + ((s * nanoseconds.in'.second) + ns) < nanoseconds.in'.hour.
       {
-        ipso (division_position
-                &m ((&s * nanoseconds.in'.second) + &ns) nanoseconds.in'.minute minutes.in'.hour
-                &bm &low).
+        let proof facto := division_position
+          &m ((&s * nanoseconds.in'.second) + &ns) nanoseconds.in'.minute minutes.in'.hour
+          &bm &low.
+        ipso facto.
       }
       match (division_uniqueness _ nanoseconds.in'.hour _ _ (symm &c) &middle) with | qh rh end.
       match (division_uniqueness _ nanoseconds.in'.minute _ _ (symm &rh) &low) with | qm rm end.
@@ -582,8 +585,9 @@ Proof.
         : (convert.into.nanoseconds x %. nanoseconds.in'.hour) %. nanoseconds.in'.minute
           = convert.into.nanoseconds x %. nanoseconds.in'.minute.
       {
-        ipso (division_nesting
-                (convert.into.nanoseconds &x) nanoseconds.in'.minute minutes.in'.hour).
+        let proof facto := division_nesting
+          (convert.into.nanoseconds &x) nanoseconds.in'.minute minutes.in'.hour.
+        ipso facto.
       }
       leibniz &inner in &rm.
       match (division_uniqueness _ nanoseconds.in'.second _ _ (symm &rm) &bn) with | qs rs end.
@@ -591,8 +595,9 @@ Proof.
         : (convert.into.nanoseconds x %. nanoseconds.in'.minute) %. nanoseconds.in'.second
           = convert.into.nanoseconds x %. nanoseconds.in'.second.
       {
-        ipso (division_nesting
-                (convert.into.nanoseconds &x) nanoseconds.in'.second seconds.in'.minute).
+        let proof facto := division_nesting
+          (convert.into.nanoseconds &x) nanoseconds.in'.second seconds.in'.minute.
+        ipso facto.
       }
       leibniz &innermost in &rs.
       ipso (conjoin &qh, (conjoin &qm, (conjoin &qs, &rs))).
@@ -656,8 +661,9 @@ Theorem antisymmetry
 Proof.
   intros x1 x2.
   simpl compare in |- *.
-  ipso (Nat0.Fast.comparison.antisymmetry
-          (convert.into.nanoseconds &x1) (convert.into.nanoseconds &x2)).
+  let proof facto := Nat0.Fast.comparison.antisymmetry
+    (convert.into.nanoseconds &x1) (convert.into.nanoseconds &x2).
+  ipso facto.
 Qed.
 
 End comparison. (* Time.comparison *)
@@ -744,11 +750,12 @@ Theorem validity
 Proof.
   intro n.
   simpl test.valid in |- *.
-  ipso (modus aequans (Assert.specification _),
-          (modus aequans
-            (Ordered.order.strict.reflection
-              (Bin.Signed.modulo.floored &n nanoseconds.in'.day) nanoseconds.in'.day),
-            (floored_remainder_boundedness &n nanoseconds.in'.day))).
+  let proof facto := modus aequans (Assert.specification _),
+    (modus aequans
+      (Ordered.order.strict.reflection
+        (Bin.Signed.modulo.floored &n nanoseconds.in'.day) nanoseconds.in'.day),
+      (floored_remainder_boundedness &n nanoseconds.in'.day)).
+  ipso facto.
 Qed.
 
 (* The day of the moment, 1970-01-01 being day 0 and the days before it
@@ -917,8 +924,9 @@ Theorem antisymmetry
 Proof.
   intros u1 u2.
   simpl compare in |- *.
-  ipso (Bin.Signed.comparison.antisymmetry
-          (convert.into.nanoseconds &u1) (convert.into.nanoseconds &u2)).
+  let proof facto := Bin.Signed.comparison.antisymmetry
+    (convert.into.nanoseconds &u1) (convert.into.nanoseconds &u2).
+  ipso facto.
 Qed.
 
 End comparison. (* Time.Unix.comparison *)

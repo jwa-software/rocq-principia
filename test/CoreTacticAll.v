@@ -1064,12 +1064,25 @@ Proof.
   quod idem est.
 Qed.
 
-Example core_tactic_all_delivers_quod_idem_est_refusing_sides_that_only_compute_alike
+Example core_tactic_all_delivers_quod_idem_est_on_sides_that_compute_alike
   : Nat.add Nat.One Nat.One = Nat.Successor Nat.One.
 Proof.
-  Fail quod idem est.
-  simpl in |- *.
   quod idem est.
+Qed.
+
+Example core_tactic_all_delivers_quod_idem_est_on_a_side_behind_a_definition
+  : forall (A : Prop), (~ A) = (A -> Falsum).
+Proof.
+  intro A.
+  quod idem est.
+Qed.
+
+Example core_tactic_all_delivers_quod_idem_est_refusing_sides_that_differ
+  : forall (m : Nat) (n : Nat), m = n -> n = m.
+Proof.
+  intros m n e.
+  Fail quod idem est.
+  ipso (symm &e).
 Qed.
 
 Example core_tactic_all_delivers_quod_idem_est_refusing_what_is_no_equation
@@ -1129,13 +1142,41 @@ Proof.
   ex (&f &a) quodlibet.
 Qed.
 
-Example core_tactic_all_delivers_ex_quodlibet_refusing_what_only_computes_to_a_clash
+Example core_tactic_all_delivers_ex_quodlibet_on_what_computes_to_a_clash
   : forall (A : Prop), Bool.negate Bool.true = Bool.true -> A.
 Proof.
   intros A e.
-  Fail ex &e quodlibet.
-  simpl in &e.
   ex &e quodlibet.
+Qed.
+
+Example core_tactic_all_delivers_ex_quodlibet_on_what_computes_to_an_empty_type
+  : forall (A : Prop), Assert Bool.false -> A.
+Proof.
+  intros A h.
+  ex &h quodlibet.
+Qed.
+
+Example core_tactic_all_delivers_ex_quodlibet_on_a_clash_below_the_head
+  : forall (A : Prop), Nat.Successor Nat.One = Nat.Successor (Nat.Successor Nat.One) -> A.
+Proof.
+  intros A e.
+  ex &e quodlibet.
+Qed.
+
+Example core_tactic_all_delivers_ex_quodlibet_refusing_the_same_constructor
+  : forall (A : Prop), Bool.true = Bool.true -> A -> A.
+Proof.
+  intros A e a.
+  Fail ex &e quodlibet.
+  ipso &a.
+Qed.
+
+Example core_tactic_all_delivers_ex_quodlibet_refusing_what_needs_a_case_analysis
+  : forall (A : Prop) (n : Nat), Nat.add n Nat.One = Nat.One -> A.
+Proof.
+  intros A n e.
+  Fail ex &e quodlibet.
+  match &n with | One | Successor n' end; ex &e quodlibet.
 Qed.
 
 Example core_tactic_all_delivers_lemma

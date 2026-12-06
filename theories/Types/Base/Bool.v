@@ -127,7 +127,7 @@ Module negation. (* Bool.negation *)
 Theorem involution : forall (b : Bool), ! ! b = b.
 Proof.
   intros b.
-  match b with | | end; simpl in |- *; quod idem est.
+  match b with | | end; quod idem est.
 Qed.
 
 Module De. (* Bool.negation.De *)
@@ -142,7 +142,7 @@ Theorem conjunction
   : forall (b1 : Bool) (b2 : Bool), ! (b1 && b2) = ! b1 || ! b2.
 Proof.
   intros b1 b2.
-  match b1 with | | end; match b2 with | | end; simpl in |- *; quod idem est.
+  match b1 with | | end; match b2 with | | end; quod idem est.
 Qed.
 
 (* Bool.negation.De.Morgan.disjunction *)
@@ -150,7 +150,7 @@ Theorem disjunction
   : forall (b1 : Bool) (b2 : Bool), ! (b1 || b2) = ! b1 && ! b2.
 Proof.
   intros b1 b2.
-  match b1 with | | end; match b2 with | | end; simpl in |- *; quod idem est.
+  match b1 with | | end; match b2 with | | end; quod idem est.
 Qed.
 
 End Morgan. (* Bool.negation.De.Morgan *)
@@ -167,7 +167,7 @@ Theorem associativity
       (b1 && b2) && b3 = b1 && (b2 && b3).
 Proof.
   intros b1 b2 b3.
-  match b1 with | | end; match b2 with | | end; match b3 with | | end; simpl in |- *; quod idem est.
+  match b1 with | | end; match b2 with | | end; match b3 with | | end; quod idem est.
 Qed.
 
 (* Bool.conjunction.commutativity *)
@@ -175,7 +175,7 @@ Theorem commutativity
   : forall (b1 : Bool) (b2 : Bool), b1 && b2 = b2 && b1.
 Proof.
   intros b1 b2.
-  match b1 with | | end; match b2 with | | end; simpl in |- *; quod idem est.
+  match b1 with | | end; match b2 with | | end; quod idem est.
 Qed.
 
 (* Bool.conjunction.identity *)
@@ -184,10 +184,8 @@ Theorem identity
 Proof.
   intros b.
   divide et impera.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
   - leibniz (conjunction.commutativity b true) in |- *.
-    simpl in |- *.
     quod idem est.
 Qed.
 
@@ -195,7 +193,7 @@ Qed.
 Theorem idempotence : forall (b : Bool), b && b = b.
 Proof.
   intros b.
-  match b with | | end; simpl in |- *; quod idem est.
+  match b with | | end; quod idem est.
 Qed.
 
 (* Bool.conjunction.annihilation *)
@@ -204,9 +202,8 @@ Theorem annihilation
 Proof.
   intros b.
   divide et impera.
-  - simpl in |- *.
-    quod idem est.
-  - match b with | | end; simpl in |- *; quod idem est.
+  - quod idem est.
+  - match b with | | end; quod idem est.
 Qed.
 
 (* Bool.conjunction.integrality *)
@@ -216,8 +213,7 @@ Proof.
   intros b1 b2 e.
   match b1 with | | end.
   - match b2 with | | end.
-    + simpl in e.
-      ex e quodlibet.
+    + ex e quodlibet.
     + ipso (disjoin _, (Identity.reflexivity false)).
   - ipso (disjoin (Identity.reflexivity false), _).
 Qed.
@@ -294,7 +290,7 @@ Theorem sejunction
       b1 && (b2 ^^ b3) = (b1 && b2) ^^ (b1 && b3).
 Proof.
   intros b1 b2 b3.
-  match b1 with | | end; match b2 with | | end; match b3 with | | end; simpl in |- *; quod idem est.
+  match b1 with | | end; match b2 with | | end; match b3 with | | end; quod idem est.
 Qed.
 
 (* Bool.conjunction.left.distributivity.over.disjunction *)
@@ -303,7 +299,7 @@ Theorem disjunction
       b1 && (b2 || b3) = (b1 && b2) || (b1 && b3).
 Proof.
   intros b1 b2 b3.
-  match b1 with | | end; match b2 with | | end; match b3 with | | end; simpl in |- *; quod idem est.
+  match b1 with | | end; match b2 with | | end; match b3 with | | end; quod idem est.
 Qed.
 
 End over. (* Bool.conjunction.left.distributivity.over *)
@@ -324,7 +320,7 @@ Theorem sejunction
       (b2 ^^ b3) && b1 = (b2 && b1) ^^ (b3 && b1).
 Proof.
   intros b1 b2 b3.
-  match b1 with | | end; match b2 with | | end; match b3 with | | end; simpl in |- *; quod idem est.
+  match b1 with | | end; match b2 with | | end; match b3 with | | end; quod idem est.
 Qed.
 
 (* Bool.conjunction.right.distributivity.over.disjunction *)
@@ -333,7 +329,7 @@ Theorem disjunction
       (b2 || b3) && b1 = (b2 && b1) || (b3 && b1).
 Proof.
   intros b1 b2 b3.
-  match b1 with | | end; match b2 with | | end; match b3 with | | end; simpl in |- *; quod idem est.
+  match b1 with | | end; match b2 with | | end; match b3 with | | end; quod idem est.
 Qed.
 
 End over. (* Bool.conjunction.right.distributivity.over *)
@@ -384,14 +380,14 @@ Theorem associativity
       (b1 || b2) || b3 = b1 || (b2 || b3).
 Proof.
   intros b1 b2 b3.
-  match b1 with | | end; match b2 with | | end; match b3 with | | end; simpl in |- *; quod idem est.
+  match b1 with | | end; match b2 with | | end; match b3 with | | end; quod idem est.
 Qed.
 
 (* Bool.disjunction.commutativity *)
 Theorem commutativity : forall (b1 : Bool) (b2 : Bool), b1 || b2 = b2 || b1.
 Proof.
   intros b1 b2.
-  match b1 with | | end; match b2 with | | end; simpl in |- *; quod idem est.
+  match b1 with | | end; match b2 with | | end; quod idem est.
 Qed.
 
 (* Bool.disjunction.identity *)
@@ -400,10 +396,8 @@ Theorem identity
 Proof.
   intros b.
   divide et impera.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
   - leibniz (disjunction.commutativity b false) in |- *.
-    simpl in |- *.
     quod idem est.
 Qed.
 
@@ -411,7 +405,7 @@ Qed.
 Theorem idempotence : forall (b : Bool), b || b = b.
 Proof.
   intros b.
-  match b with | | end; simpl in |- *; quod idem est.
+  match b with | | end; quod idem est.
 Qed.
 
 (* Bool.disjunction.conicality *)
@@ -443,7 +437,6 @@ Proof.
       lemma t : &b1 || &b2 = true.
       {
         leibniz &e1 in |- *.
-        simpl in |- *.
         quod idem est.
       }
       ipso (&h &t).
@@ -451,7 +444,7 @@ Proof.
       lemma t : &b1 || &b2 = true.
       {
         leibniz &e2 in |- *.
-        match &b1 with | | end; simpl in |- *; quod idem est.
+        match &b1 with | | end; quod idem est.
       }
       ipso (&h &t).
   - intro h.
@@ -473,7 +466,7 @@ Theorem associativity
       (b1 ^^ b2) ^^ b3 = b1 ^^ (b2 ^^ b3).
 Proof.
   intros b1 b2 b3.
-  match b1 with | | end; match b2 with | | end; match b3 with | | end; simpl in |- *; quod idem est.
+  match b1 with | | end; match b2 with | | end; match b3 with | | end; quod idem est.
 Qed.
 
 (* Bool.sejunction.commutativity *)
@@ -481,7 +474,7 @@ Theorem commutativity
   : forall (b1 : Bool) (b2 : Bool), b1 ^^ b2 = b2 ^^ b1.
 Proof.
   intros b1 b2.
-  match b1 with | | end; match b2 with | | end; simpl in |- *; quod idem est.
+  match b1 with | | end; match b2 with | | end; quod idem est.
 Qed.
 
 (* Bool.sejunction.identity *)
@@ -490,10 +483,8 @@ Theorem identity
 Proof.
   intros b.
   divide et impera.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
   - leibniz (sejunction.commutativity b false) in |- *.
-    simpl in |- *.
     quod idem est.
 Qed.
 
@@ -501,7 +492,7 @@ Qed.
 Theorem irreflexivity : forall (b : Bool), b ^^ b = false.
 Proof.
   intros b.
-  match b with | | end; simpl in |- *; quod idem est.
+  match b with | | end; quod idem est.
 Qed.
 
 (* Bool.sejunction.inverse *)

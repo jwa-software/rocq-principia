@@ -51,11 +51,12 @@ Proof.
         = Accessible.recursion &step y (accessibility y).
   {
     intros y r.
-    ipso (Accessible.recursion.independence
-            extensional
-            y
-            (Accessible.descend (accessibility x) r)
-            (accessibility y)).
+    let proof facto := Accessible.recursion.independence
+      extensional
+      y
+      (Accessible.descend (accessibility x) r)
+      (accessibility y).
+    ipso facto.
   }
   ipso (extensional &x _ _ &pointwise).
 Qed.
@@ -83,8 +84,9 @@ Proof.
         (fun (c : &B) . forall (x : &A), &R (&f x) c -> Accessible (Induced &R &f) x).
   {
     intros c recurse x r.
-    ipso (Accessible.introduction
-            (fun (y : A) (s : Induced R f y x) . recurse (f x) r y (Induced.elimination s))).
+    let proof facto := Accessible.introduction
+      (fun (y : A) (s : Induced R f y x) . recurse (f x) r y (Induced.elimination s)).
+    ipso facto.
   }
   ipso (Accessible.recursion &descent &b &a).
 Defined.

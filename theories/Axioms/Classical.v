@@ -152,10 +152,10 @@ Proof.
       divide et impera.
       + intros _ a member ct.
         match &a with | | end.
-        * ipso (refl true).
+        * quod idem est.
         * ex (&high &member) quodlibet.
       + intros _ ct.
-        ipso (refl true).
+        quod idem est.
   }
   lemma supremum : forall (S : Bool -> Prop), forsome (m : Bool), Lattice.Supremum S m.
   {
@@ -233,7 +233,6 @@ Proof.
     leibniz &z in &h.
     simpl Nat0.Divides in &h.
     match &h with | k e end.
-    simpl in &e.
     ex &e quodlibet.
   }
   lemma infimum

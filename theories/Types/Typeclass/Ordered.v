@@ -147,15 +147,12 @@ Proof.
     match (compare n m) with | | | end |- c.
     + match (Ordered.specification n m) with | s _ end.
       ipso (modus aequans s, c).
-    + simpl in e.
-      ex e quodlibet.
-    + simpl in e.
-      ex e quodlibet.
+    + ex e quodlibet.
+    + ex e quodlibet.
   - intro h.
     match (Ordered.specification n m) with | s _ end.
     modus aequans s, h |- e.
     leibniz e in |- *.
-    simpl in |- *.
     quod idem est.
 Qed.
 
@@ -198,7 +195,6 @@ Proof.
   - intro h.
     match (Ordered.specification m n) with | _ s end.
     leibniz (modus aequans s, h) in |- *.
-    simpl in |- *.
     quod idem est.
 Qed.
 
@@ -365,7 +361,7 @@ Proof.
   intros A compare lt C m n.
   simpl Ordered.less_than, less_than_or_equal_to in |- *.
   leibniz (Ordered.antisymmetry &n &m) in |- *.
-  match (compare &m &n) with | | | end; simpl in |- *; quod idem est.
+  match (compare &m &n) with | | | end; quod idem est.
 Qed.
 
 (* Ordered.order.strict.transposition *)
@@ -380,7 +376,7 @@ Proof.
   intros A compare lt C m n.
   simpl greater_than, Ordered.less_than in |- *.
   leibniz (Ordered.antisymmetry &n &m) in |- *.
-  match (compare &m &n) with | | | end; simpl in |- *; quod idem est.
+  match (compare &m &n) with | | | end; quod idem est.
 Qed.
 
 End strict. (* Ordered.order.strict *)
@@ -469,7 +465,7 @@ Proof.
   intros A compare lt C m n.
   simpl greater_than_or_equal_to, less_than_or_equal_to in |- *.
   leibniz (Ordered.antisymmetry &n &m) in |- *.
-  match (compare &m &n) with | | | end; simpl in |- *; quod idem est.
+  match (compare &m &n) with | | | end; quod idem est.
 Qed.
 
 End order. (* Ordered.order *)
@@ -603,13 +599,14 @@ Theorem commutativity
     min compare m n = min compare n m.
 Proof.
   intros A c lt C m n.
-  ipso (Closure.Reflexive.antisymmetry (min c m n) (min c n m)
-          (minimum.universality
-            (min c m n) n m
-            (minimum.right.projection m n) (minimum.left.projection m n))
-          (minimum.universality
-            (min c n m) m n
-            (minimum.right.projection n m) (minimum.left.projection n m))).
+  let proof facto := Closure.Reflexive.antisymmetry (min c m n) (min c n m)
+    (minimum.universality
+      (min c m n) n m
+      (minimum.right.projection m n) (minimum.left.projection m n))
+    (minimum.universality
+      (min c n m) m n
+      (minimum.right.projection n m) (minimum.left.projection n m)).
+  ipso facto.
 Qed.
 
 (* Ordered.minimum.associativity *)
@@ -630,13 +627,14 @@ Proof.
     let proof below_m := euclid min c (min c l m) n
       <= min c l m   per minimum.left.projection (min c l m) n
       <= m           per minimum.right.projection l m.
-    ipso (minimum.universality
-            (min c (min c l m) n) l (min c m n)
-            &below_l
-            (minimum.universality
-              (min c (min c l m) n) m n
-              &below_m
-              (minimum.right.projection (min c l m) n))).
+    let proof facto := minimum.universality
+      (min c (min c l m) n) l (min c m n)
+      &below_l
+      (minimum.universality
+        (min c (min c l m) n) m n
+        &below_m
+        (minimum.right.projection (min c l m) n)).
+    ipso facto.
   }
   lemma back : Closure.Reflexive &lt (min &c &l (min &c &m &n)) (min &c (min &c &l &m) &n).
   {
@@ -646,20 +644,22 @@ Proof.
     let proof below_n := euclid min c l (min c m n)
       <= min c m n   per minimum.right.projection l (min c m n)
       <= n           per minimum.right.projection m n.
-    ipso (minimum.universality
-            (min c l (min c m n))
-            (min c l m)
-            n
-            (minimum.universality
-              (min c l (min c m n)) l m
-              (minimum.left.projection l (min c m n))
-              &below_m)
-            &below_n).
+    let proof facto := minimum.universality
+      (min c l (min c m n))
+      (min c l m)
+      n
+      (minimum.universality
+        (min c l (min c m n)) l m
+        (minimum.left.projection l (min c m n))
+        &below_m)
+      &below_n.
+    ipso facto.
   }
-  ipso (Closure.Reflexive.antisymmetry
-          (min c (min c l m) n)
-          (min c l (min c m n))
-          &forth &back).
+  let proof facto := Closure.Reflexive.antisymmetry
+    (min c (min c l m) n)
+    (min c l (min c m n))
+    &forth &back.
+  ipso facto.
 Qed.
 
 (* Ordered.minimum.idempotence *)
@@ -674,7 +674,6 @@ Proof.
   intros A c lt C n.
   simpl min in |- *.
   leibniz (comparison.reflexivity n) in |- *.
-  simpl in |- *.
   quod idem est.
 Qed.
 
@@ -848,13 +847,14 @@ Theorem commutativity
     max compare m n = max compare n m.
 Proof.
   intros A c lt C m n.
-  ipso (Closure.Reflexive.antisymmetry (max c m n) (max c n m)
-          (maximum.universality
-            (max c n m) m n
-            (maximum.right.injection n m) (maximum.left.injection n m))
-          (maximum.universality
-            (max c m n) n m
-            (maximum.right.injection m n) (maximum.left.injection m n))).
+  let proof facto := Closure.Reflexive.antisymmetry (max c m n) (max c n m)
+    (maximum.universality
+      (max c n m) m n
+      (maximum.right.injection n m) (maximum.left.injection n m))
+    (maximum.universality
+      (max c m n) n m
+      (maximum.right.injection m n) (maximum.left.injection m n)).
+  ipso facto.
 Qed.
 
 (* Ordered.maximum.associativity *)
@@ -875,15 +875,16 @@ Proof.
     let proof above_n := euclid n
       <= max c m n             per maximum.right.injection m n
       <= max c l (max c m n)   per maximum.right.injection l (max c m n).
-    ipso (maximum.universality
-            (max c l (max c m n))
-            (max c l m)
-            n
-            (maximum.universality
-              (max c l (max c m n)) l m
-              (maximum.left.injection l (max c m n))
-              &above_m)
-            &above_n).
+    let proof facto := maximum.universality
+      (max c l (max c m n))
+      (max c l m)
+      n
+      (maximum.universality
+        (max c l (max c m n)) l m
+        (maximum.left.injection l (max c m n))
+        &above_m)
+      &above_n.
+    ipso facto.
   }
   lemma back : Closure.Reflexive &lt (max &c &l (max &c &m &n)) (max &c (max &c &l &m) &n).
   {
@@ -893,19 +894,21 @@ Proof.
     let proof above_m := euclid m
       <= max c l m             per maximum.right.injection l m
       <= max c (max c l m) n   per maximum.left.injection (max c l m) n.
-    ipso (maximum.universality
-            (max c (max c l m) n)
-            l (max c m n)
-            &above_l
-            (maximum.universality
-              (max c (max c l m) n) m n
-              &above_m
-              (maximum.right.injection (max c l m) n))).
+    let proof facto := maximum.universality
+      (max c (max c l m) n)
+      l (max c m n)
+      &above_l
+      (maximum.universality
+        (max c (max c l m) n) m n
+        &above_m
+        (maximum.right.injection (max c l m) n)).
+    ipso facto.
   }
-  ipso (Closure.Reflexive.antisymmetry
-          (max c (max c l m) n)
-          (max c l (max c m n))
-          &forth &back).
+  let proof facto := Closure.Reflexive.antisymmetry
+    (max c (max c l m) n)
+    (max c l (max c m n))
+    &forth &back.
+  ipso facto.
 Qed.
 
 (* Ordered.maximum.idempotence *)
@@ -920,7 +923,6 @@ Proof.
   intros A c lt C n.
   simpl max in |- *.
   leibniz (comparison.reflexivity n) in |- *.
-  simpl in |- *.
   quod idem est.
 Qed.
 

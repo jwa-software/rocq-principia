@@ -431,14 +431,12 @@ Module conversion. (* U8.conversion *)
 (* U8.conversion.zero *)
 Theorem zero : convert.into.nat0.fast Zero = 0%nat0_fast.
 Proof.
-  simpl in |- *.
   quod idem est.
 Qed.
 
 (* U8.conversion.one *)
 Theorem one : convert.into.nat0.fast One = 1%nat0_fast.
 Proof.
-  simpl in |- *.
   quod idem est.
 Qed.
 
@@ -555,7 +553,6 @@ Proof.
           modulus),
         <- (conversion.carry 0 &x &y)
         in |- *.
-      simpl in |- *.
       quod idem est.
     - ipso (conversion.boundedness (&x + &y)).
   }
@@ -685,9 +682,7 @@ Theorem reduction
 Proof.
   intros n.
   match &n with | Zero | Positive p end.
-  - simpl convert.from.nat0.fast, Nat0.Fast.modulo, Nat0.Fast.div, Product.second in |- *.
-    simpl in |- *.
-    quod idem est.
+  - quod idem est.
   - simpl convert.from.nat0.fast in |- *.
     lemma absorption
       : forall (a : Nat0.Fast) (b : Nat0.Fast),
@@ -707,13 +702,10 @@ Proof.
       quod idem est.
     }
     match p with | Unity | AppendZero (p' by IH) | AppendOne (p' by IH) end per Nat.Fast.induction.
-    + simpl Nat0.Fast.modulo, Nat0.Fast.div in |- *.
-      simpl in |- *.
-      quod idem est.
+    + quod idem est.
     + lemma unfolding
         : convert.from.nat.fast (&p' :: 0)%nat_fast = append.bit 0 (convert.from.nat.fast &p').
       {
-        simpl in |- *.
         quod idem est.
       }
       leibniz
@@ -722,12 +714,10 @@ Proof.
         &IH,
         (&absorption (Nat0.Fast.Positive &p') (Bit.convert.into.nat0.fast 0))
         in |- *.
-      simpl in |- *.
       quod idem est.
     + lemma unfolding
         : convert.from.nat.fast (&p' :: 1)%nat_fast = append.bit 1 (convert.from.nat.fast &p').
       {
-        simpl in |- *.
         quod idem est.
       }
       leibniz
@@ -736,9 +726,6 @@ Proof.
         &IH,
         (&absorption (Nat0.Fast.Positive &p') (Bit.convert.into.nat0.fast 1))
         in |- *.
-      simpl in |- *.
-      simpl Nat.Fast.add in |- *.
-      simpl in |- *.
       quod idem est.
 Qed.
 
@@ -771,7 +758,6 @@ Proof.
   {
     match &x with | introduction xb end.
     match &xb with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
-    simpl in |- *.
     quod idem est.
   }
   match (Nat0.Fast.addition.identity (10 * convert.into.nat0.fast &x)%nat0_fast)
@@ -832,13 +818,12 @@ Proof.
       : U8.introduction (Byte.shift.left.nat.fast &b Nat.Fast.Unity)
         = shift.left (U8.introduction &b) 1%nat0_fast.
     {
-      simpl in |- *.
       quod idem est.
     }
     lemma doubled : forall (v : Nat0.Fast), (Nat0.Fast.shift.left v 1 = 10 * v)%nat0_fast.
     {
       intros v.
-      match &v with | Zero | Positive p end; simpl in |- *; quod idem est.
+      match &v with | Zero | Positive p end; quod idem est.
     }
     leibniz
       &unfolding,
@@ -860,7 +845,6 @@ Proof.
         : Byte.shift.left.nat.fast &b (&n' :: 0)%nat_fast
           = Byte.shift.left.nat.fast (Byte.shift.left.nat.fast &b &n') &n'.
       {
-        simpl in |- *.
         quod idem est.
       }
       lemma doubled
@@ -870,7 +854,6 @@ Proof.
                 (Nat0.Fast.shift.left v (Nat0.Fast.Positive &n')) (Nat0.Fast.Positive &n').
       {
         intros v.
-        simpl in |- *.
         quod idem est.
       }
       leibniz
@@ -890,7 +873,6 @@ Proof.
           = Byte.shift.left.nat.fast
               (Byte.shift.left.nat.fast (Byte.shift.left.nat.fast &b &n') &n') Nat.Fast.Unity.
       {
-        simpl in |- *.
         quod idem est.
       }
       lemma tripled
@@ -902,7 +884,6 @@ Proof.
                 1%nat0_fast.
       {
         intros v.
-        simpl in |- *.
         quod idem est.
       }
       leibniz
@@ -931,7 +912,6 @@ Proof.
   {
     intros b.
     match &b with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
-    simpl in |- *.
     quod idem est.
   }
   lemma vanishing : forall (j : Nat0.Fast), (Nat0.Fast.shift.left 0 j %. modulus = 0)%nat0_fast.
@@ -940,13 +920,9 @@ Proof.
     lemma zero : (Nat0.Fast.shift.left 0 &j = 0)%nat0_fast.
     {
       mutatis mutandis in |- *.
-      simpl Nat0.shift.left in |- *.
-      simpl in |- *.
       quod idem est.
     }
     leibniz &zero in |- *.
-    simpl Nat0.Fast.modulo, Nat0.Fast.div in |- *.
-    simpl in |- *.
     quod idem est.
   }
   intros x k.
@@ -954,7 +930,6 @@ Proof.
   match &k with | Zero | Positive n end.
   - lemma unchanged : shift.left (U8.introduction &b) 0%nat0_fast = U8.introduction &b.
     {
-      simpl in |- *.
       quod idem est.
     }
     leibniz &unchanged in |- *.
@@ -969,7 +944,6 @@ Proof.
       {
         simpl in |- *.
         leibniz &c in |- *.
-        simpl in |- *.
         quod idem est.
       }
       leibniz &reduced in |- *.
@@ -978,8 +952,6 @@ Proof.
       {
         simpl in |- *.
         leibniz &c in |- *.
-        simpl in |- *.
-        simpl Zero in |- *.
         quod idem est.
       }
       match (Nat.Fast.comparison.specification &n 1000%nat_fast) with | _ equality end.
@@ -990,8 +962,6 @@ Proof.
       {
         simpl in |- *.
         leibniz &c in |- *.
-        simpl in |- *.
-        simpl Zero in |- *.
         quod idem est.
       }
       modus aequans (Ordered.comparison.strict.transposition.specification &n 1000%nat_fast), &c
@@ -1065,14 +1035,12 @@ Proof.
       : U8.introduction (Byte.shift.right.nat.fast &b Nat.Fast.Unity)
         = shift.right (U8.introduction &b) 1%nat0_fast.
     {
-      simpl in |- *.
       quod idem est.
     }
     lemma halved
       : forall (v : Nat0.Fast), Nat0.Fast.shift.right v 1%nat0_fast = Nat0.Fast.halve v.
     {
       intros v.
-      simpl in |- *.
       quod idem est.
     }
     leibniz
@@ -1095,7 +1063,6 @@ Proof.
         : Byte.shift.right.nat.fast &b (&n' :: 0)%nat_fast
           = Byte.shift.right.nat.fast (Byte.shift.right.nat.fast &b &n') &n'.
       {
-        simpl in |- *.
         quod idem est.
       }
       lemma doubled
@@ -1105,7 +1072,6 @@ Proof.
                 (Nat0.Fast.shift.right v (Nat0.Fast.Positive &n')) (Nat0.Fast.Positive &n').
       {
         intros v.
-        simpl in |- *.
         quod idem est.
       }
       leibniz
@@ -1121,7 +1087,6 @@ Proof.
           = Byte.shift.right.nat.fast
               (Byte.shift.right.nat.fast (Byte.shift.right.nat.fast &b Nat.Fast.Unity) &n') &n'.
       {
-        simpl in |- *.
         quod idem est.
       }
       lemma tripled
@@ -1133,7 +1098,6 @@ Proof.
                 (Nat0.Fast.Positive &n').
       {
         intros v.
-        simpl in |- *.
         quod idem est.
       }
       leibniz
@@ -1152,7 +1116,6 @@ Proof.
   {
     intros b.
     match &b with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
-    simpl in |- *.
     quod idem est.
   }
   lemma vanishing
@@ -1160,14 +1123,12 @@ Proof.
   {
     intro j.
     match j with | Unity | AppendZero (j' by IH) | AppendOne (j' by IH) end per Nat.Fast.induction.
-    - simpl in |- *.
-      quod idem est.
+    - quod idem est.
     - lemma doubled
         : Nat0.Fast.shift.right 0%nat0_fast (Nat0.Fast.Positive (&j' :: 0)%nat_fast)
           = Nat0.Fast.shift.right
               (Nat0.Fast.shift.right 0%nat0_fast (Nat0.Fast.Positive &j')) (Nat0.Fast.Positive &j').
       {
-        simpl in |- *.
         quod idem est.
       }
       leibniz &doubled, &IH in |- *.
@@ -1177,7 +1138,6 @@ Proof.
           = Nat0.Fast.shift.right
               (Nat0.Fast.shift.right 0%nat0_fast (Nat0.Fast.Positive &j')) (Nat0.Fast.Positive &j').
       {
-        simpl in |- *.
         quod idem est.
       }
       leibniz &tripled, &IH in |- *.
@@ -1188,11 +1148,9 @@ Proof.
   match &k with | Zero | Positive n end.
   - lemma unchanged : shift.right (U8.introduction &b) 0%nat0_fast = U8.introduction &b.
     {
-      simpl in |- *.
       quod idem est.
     }
     leibniz &unchanged in |- *.
-    simpl Nat0.Fast.shift.right in |- *.
     quod idem est.
   - match (Nat.Fast.compare &n 1000%nat_fast) with | | | end |- c.
     + lemma reduced
@@ -1201,7 +1159,6 @@ Proof.
       {
         simpl in |- *.
         leibniz &c in |- *.
-        simpl in |- *.
         quod idem est.
       }
       leibniz &reduced in |- *.
@@ -1210,8 +1167,6 @@ Proof.
       {
         simpl in |- *.
         leibniz &c in |- *.
-        simpl in |- *.
-        simpl Zero in |- *.
         quod idem est.
       }
       match (Nat.Fast.comparison.specification &n 1000%nat_fast) with | _ equality end.
@@ -1222,8 +1177,6 @@ Proof.
       {
         simpl in |- *.
         leibniz &c in |- *.
-        simpl in |- *.
-        simpl Zero in |- *.
         quod idem est.
       }
       modus aequans (Ordered.comparison.strict.transposition.specification &n 1000%nat_fast), &c
@@ -1344,7 +1297,6 @@ Proof.
   {
     match (Nat0.Fast.multiplication.annihilation (convert.into.nat0.fast &x)) with | _ right end.
     leibniz &right, conversion.zero in |- *.
-    simpl Nat0.Fast.modulo, Nat0.Fast.div, Product.second in |- *.
     quod idem est.
   }
   match &y with | introduction yb end.
@@ -1433,10 +1385,8 @@ Proof.
   {
     intros n.
     match &n with | Zero | Positive p end.
-    - simpl Bin.Signed.convert.from.nat0.fast, convert.from.bin.signed, convert.from.nat0.fast in |- *.
-      quod idem est.
-    - simpl Bin.Signed.convert.from.nat0.fast, convert.from.bin.signed, convert.from.nat0.fast in |- *.
-      quod idem est.
+    - quod idem est.
+    - quod idem est.
   }
   simpl convert.into.bin.signed in |- *.
   leibniz (&through (convert.into.nat0.fast &x)), (conversion.section &x) in |- *.
@@ -1453,7 +1403,6 @@ Module byte. (* U8.conversion.byte *)
 Theorem retraction : forall (b : Byte), convert.into.byte (convert.from.byte b) = b.
 Proof.
   intros b.
-  simpl convert.into.byte, convert.from.byte in |- *.
   quod idem est.
 Qed.
 
@@ -1462,7 +1411,6 @@ Theorem section : forall (x : U8), convert.from.byte (convert.into.byte x) = x.
 Proof.
   intros x.
   match &x with | introduction b end.
-  simpl convert.into.byte, convert.from.byte in |- *.
   quod idem est.
 Qed.
 
@@ -1662,7 +1610,7 @@ Theorem comparison
       compare x y = Nat0.Fast.compare (convert.into.nat0.fast x) (convert.into.nat0.fast y).
 Proof.
   intros x y.
-  ipso (refl (compare &x &y)).
+  quod idem est.
 Qed.
 
 (* U8.Width.conversion.multiplication *)
@@ -1727,7 +1675,7 @@ Theorem specification
         mul x y)%prod.
 Proof.
   intros x y.
-  ipso (refl (mul.with'.overflow &x &y)).
+  quod idem est.
 Qed.
 
 End multiplication. (* U8.Width.flag.multiplication *)
@@ -1739,7 +1687,7 @@ Module maximum. (* U8.Width.maximum *)
 (* U8.Width.maximum.specification *)
 Theorem specification : (convert.into.nat0.fast Max + 1 = Nat0.Fast.Positive modulus)%nat0_fast.
 Proof.
-  ipso (refl (Nat0.Fast.Positive modulus)).
+  quod idem est.
 Qed.
 
 End maximum. (* U8.Width.maximum *)

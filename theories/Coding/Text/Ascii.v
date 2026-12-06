@@ -266,7 +266,6 @@ Module byte. (* Ascii.conversion.byte *)
 Theorem retraction : forall (b : Byte), convert.into.byte (convert.from.byte b) = b.
 Proof.
   intros b.
-  simpl convert.into.byte, convert.from.byte in |- *.
   quod idem est.
 Qed.
 
@@ -275,7 +274,6 @@ Theorem section : forall (c : Ascii), convert.from.byte (convert.into.byte c) = 
 Proof.
   intros c.
   match &c with | introduction b end.
-  simpl convert.into.byte, convert.from.byte in |- *.
   quod idem est.
 Qed.
 
@@ -317,7 +315,6 @@ Proof.
       (Byte.conversion.literal.byte.section
         (Byte.introduction 0 &b6 &b5 &b4 &b3 &b2 &b1 &b0))
       in |- *.
-    simpl in |- *.
     quod idem est.
   - simpl convert.into.literal.bytes, convert.from.literal.bytes in |- *.
     leibniz
@@ -326,7 +323,6 @@ Proof.
       (Byte.conversion.literal.byte.section
         (Byte.introduction 1 0 &b5 &b4 &b3 &b2 &b1 &b0))
       in |- *.
-    simpl in |- *.
     quod idem est.
 Qed.
 
@@ -549,7 +545,6 @@ Proof.
     match &b1 with | Zero | One end;
     match &b0 with | Zero | One end;
     simpl test.en.upper, test.en.lower in |- *;
-    simpl in |- *;
     quod idem est.
 Qed.
 
@@ -567,7 +562,6 @@ Proof.
   intros c h.
   simpl case.en.upper in |- *.
   leibniz &h in |- *.
-  simpl in |- *.
   quod idem est.
 Qed.
 
@@ -586,7 +580,6 @@ Proof.
     match &b1 with | Zero | One end;
     match &b0 with | Zero | One end;
     simpl case.en.upper, test.en.lower, convert.from.byte in |- *;
-    simpl in |- *;
     quod idem est.
 Qed.
 
@@ -608,7 +601,6 @@ Proof.
     match &b1 with | Zero | One end;
     match &b0 with | Zero | One end;
     simpl case.en.upper, case.en.lower, test.en.lower, test.en.upper, convert.from.byte in |- *;
-    simpl in |- *;
     quod idem est.
 Qed.
 
@@ -638,7 +630,6 @@ Proof.
   intros c h.
   simpl case.en.lower in |- *.
   leibniz &h in |- *.
-  simpl in |- *.
   quod idem est.
 Qed.
 
@@ -657,7 +648,6 @@ Proof.
     match &b1 with | Zero | One end;
     match &b0 with | Zero | One end;
     simpl case.en.lower, test.en.upper, convert.from.byte in |- *;
-    simpl in |- *;
     quod idem est.
 Qed.
 
@@ -679,7 +669,6 @@ Proof.
     match &b1 with | Zero | One end;
     match &b0 with | Zero | One end;
     simpl case.en.lower, case.en.upper, test.en.upper, test.en.lower, convert.from.byte in |- *;
-    simpl in |- *;
     quod idem est.
 Qed.
 
@@ -953,7 +942,6 @@ Module list. (* Ascii.String.conversion.list *)
 Theorem retraction : forall (l : List Ascii), convert.into.list (convert.from.list l) = l.
 Proof.
   intros l.
-  simpl convert.into.list, convert.from.list in |- *.
   quod idem est.
 Qed.
 
@@ -962,7 +950,6 @@ Theorem section : forall (s : String), convert.from.list (convert.into.list s) =
 Proof.
   intros s.
   match &s with | introduction l end.
-  simpl convert.into.list, convert.from.list in |- *.
   quod idem est.
 Qed.
 
@@ -995,7 +982,6 @@ Proof.
     let proof x := &x.
     simpl in |- *.
     leibniz &hx in |- *.
-    simpl in |- *.
     quod idem est.
   - simpl Ascii.convert.into.literal.bytes in |- *.
     let x1 :=
@@ -1017,7 +1003,6 @@ Proof.
     let proof x2 := &x2.
     simpl in |- *.
     leibniz &hx1, &hx2 in |- *.
-    simpl in |- *.
     quod idem est.
 Qed.
 
@@ -1037,8 +1022,7 @@ Proof.
   {
     intros cs.
     match cs with | Nil | Cons c (cs' by IH) end per List.induction.
-    - simpl in |- *.
-      quod idem est.
+    - quod idem est.
     - lemma unfolding
         : List.fold.right
             (fun (c : Ascii) (bytes : List Literal.Byte) . Ascii.convert.into.literal.bytes c ++ bytes)
@@ -1048,7 +1032,6 @@ Proof.
                 (fun (c : Ascii) (bytes : List Literal.Byte) . Ascii.convert.into.literal.bytes c ++ bytes)
                 [] &cs'.
       {
-        simpl in |- *.
         quod idem est.
       }
       leibniz
@@ -1059,12 +1042,10 @@ Proof.
             [] &cs')),
         &IH
         in |- *.
-      simpl in |- *.
       quod idem est.
   }
   simpl convert.from.literal.bytes, convert.into.literal.bytes, convert.into.list in |- *.
   leibniz (&characters &l) in |- *.
-  simpl in |- *.
   quod idem est.
 Qed.
 
@@ -1108,8 +1089,7 @@ Proof.
   | | d' by IH | d' by IH | d' by IH | d' by IH | d' by IH
     | d' by IH | d' by IH | d' by IH | d' by IH | d' by IH
   end per Literal.DEC.Unsigned.induction.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
   - simpl in |- *. leibniz &IH in |- *. quod idem est.
   - simpl in |- *. leibniz &IH in |- *. quod idem est.
   - simpl in |- *. leibniz &IH in |- *. quod idem est.

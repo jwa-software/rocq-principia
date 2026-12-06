@@ -536,14 +536,12 @@ Module reinterpretation. (* I8.reinterpretation *)
 (* I8.reinterpretation.zero *)
 Theorem zero : reinterpret.unsigned Zero = 0%nat0_fast.
 Proof.
-  simpl in |- *.
   quod idem est.
 Qed.
 
 (* I8.reinterpretation.one *)
 Theorem one : reinterpret.unsigned One = 1%nat0_fast.
 Proof.
-  simpl in |- *.
   quod idem est.
 Qed.
 
@@ -662,7 +660,6 @@ Proof.
           modulus),
         <- (reinterpretation.carry 0 &x &y)
         in |- *.
-      simpl in |- *.
       quod idem est.
     - ipso (reinterpretation.boundedness (&x + &y)).
   }
@@ -794,9 +791,7 @@ Theorem reduction
 Proof.
   intros n.
   match &n with | Zero | Positive p end.
-  - simpl convert.from.nat0.fast, Nat0.Fast.modulo, Nat0.Fast.div, Product.second in |- *.
-    simpl in |- *.
-    quod idem est.
+  - quod idem est.
   - simpl convert.from.nat0.fast in |- *.
     lemma absorption
       : forall (a : Nat0.Fast) (b : Nat0.Fast),
@@ -816,13 +811,10 @@ Proof.
       quod idem est.
     }
     match p with | Unity | AppendZero (p' by IH) | AppendOne (p' by IH) end per Nat.Fast.induction.
-    + simpl Nat0.Fast.modulo, Nat0.Fast.div in |- *.
-      simpl in |- *.
-      quod idem est.
+    + quod idem est.
     + lemma unfolding
         : convert.from.nat.fast (&p' :: 0)%nat_fast = append.bit 0 (convert.from.nat.fast &p').
       {
-        simpl in |- *.
         quod idem est.
       }
       leibniz
@@ -831,12 +823,10 @@ Proof.
         &IH,
         (&absorption (Nat0.Fast.Positive &p') (Bit.convert.into.nat0.fast 0))
         in |- *.
-      simpl in |- *.
       quod idem est.
     + lemma unfolding
         : convert.from.nat.fast (&p' :: 1)%nat_fast = append.bit 1 (convert.from.nat.fast &p').
       {
-        simpl in |- *.
         quod idem est.
       }
       leibniz
@@ -845,9 +835,6 @@ Proof.
         &IH,
         (&absorption (Nat0.Fast.Positive &p') (Bit.convert.into.nat0.fast 1))
         in |- *.
-      simpl in |- *.
-      simpl Nat.Fast.add in |- *.
-      simpl in |- *.
       quod idem est.
 Qed.
 
@@ -914,7 +901,6 @@ Proof.
   {
     match &x with | introduction xb end.
     match &xb with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
-    simpl in |- *.
     quod idem est.
   }
   match (Nat0.Fast.addition.identity (10 * reinterpret.unsigned &x)%nat0_fast)
@@ -1031,7 +1017,6 @@ Proof.
   {
     match (Nat0.Fast.multiplication.annihilation (reinterpret.unsigned &x)) with | _ right end.
     leibniz &right, reinterpretation.zero in |- *.
-    simpl Nat0.Fast.modulo, Nat0.Fast.div, Product.second in |- *.
     quod idem est.
   }
   match &y with | introduction yb end.
@@ -1064,7 +1049,6 @@ Proof.
   {
     simpl Nat0.Fast.LessThan in |- *.
     exists Nat.Fast.Unity.
-    simpl in |- *.
     quod idem est.
   }
   ipso
@@ -1244,11 +1228,9 @@ Proof.
       match (bit.sign &x) with | Zero | One end.
       - simpl Bit.convert.into.nat0.fast, Nat0.Fast.modulo, Nat0.Fast.div, Product.second
           in |- *.
-        simpl in |- *.
         quod idem est.
       - simpl Bit.convert.into.nat0.fast, Nat0.Fast.modulo, Nat0.Fast.div, Product.second
           in |- *.
-        simpl in |- *.
         quod idem est.
     }
     ipso (reinterpretation.injectivity &facto).
@@ -1394,7 +1376,6 @@ Proof.
         (I8.introduction (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0)) 1%nat0_fast
       = I8.introduction (Byte.introduction &x7 &x7 &x6 &x5 &x4 &x3 &x2 &x1).
   {
-    simpl in |- *.
     quod idem est.
   }
   lemma split
@@ -1433,10 +1414,6 @@ Proof.
     intros z.
     lemma ten : (10 = 1 + 1)%b.
     {
-      simpl Bin.Signed.add in |- *.
-      simpl in |- *.
-      simpl Nat.Fast.add in |- *.
-      simpl in |- *.
       quod idem est.
     }
     match (Bin.Signed.multiplication.distributivity.over.addition &z 1%b 1%b) with | _ spread end.
@@ -1450,9 +1427,6 @@ Proof.
     intros n.
     lemma ten : (10 = 1 + 1)%nat0_fast.
     {
-      simpl in |- *.
-      simpl Nat.Fast.add in |- *.
-      simpl in |- *.
       quod idem est.
     }
     match (Nat0.Fast.multiplication.distributivity.over.addition &n 1%nat0_fast
@@ -1467,7 +1441,7 @@ Proof.
         Bin.Signed.convert.from.nat0.fast n = Bin.Signed.sub.nat0.fast n 0%nat0_fast.
   {
     intros n.
-    match &n with | Zero | Positive p end; simpl in |- *; quod idem est.
+    match &n with | Zero | Positive p end; quod idem est.
   }
   lemma balance
     : (reinterpret.unsigned (I8.introduction (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0))
@@ -1591,12 +1565,10 @@ Proof.
   simpl Bin.Signed.ramp, Bin.Signed.negate in |- *.
   lemma nothing : convert.from.nat0.fast Nat0.Fast.Zero = Zero.
   {
-    simpl convert.from.nat0.fast in |- *.
     quod idem est.
   }
   lemma unfolded : convert.from.nat0.fast (Nat0.Fast.Positive &p) = convert.from.nat.fast &p.
   {
-    simpl convert.from.nat0.fast in |- *.
     quod idem est.
   }
   leibniz &nothing, &unfolded in |- *.
@@ -1619,15 +1591,12 @@ Proof.
   match (bit.sign &x) with | Zero | One end |- s.
   - lemma scaled : (modulus * Bit.convert.into.nat0.fast 0 = 0)%nat0_fast.
     {
-      simpl modulus, Bit.convert.into.nat0.fast in |- *.
-      simpl in |- *.
       quod idem est.
     }
     leibniz &scaled in &e.
     let proof small := reinterpretation.sign.clear &x &s.
     match (reinterpret.unsigned &x) with | Zero | Positive q end |- f.
-    + simpl Bin.Signed.sub.nat0.fast in &e.
-      ex &e quodlibet.
+    + ex &e quodlibet.
     + simpl Bin.Signed.sub.nat0.fast in &e.
       let proof g := congru Bin.Signed.ramp, &e.
       simpl Bin.Signed.ramp in &g.
@@ -1635,8 +1604,6 @@ Proof.
       ipso &small.
   - lemma whole : (modulus * Bit.convert.into.nat0.fast 1 = modulus)%nat0_fast.
     {
-      simpl modulus in |- *.
-      simpl in |- *.
       quod idem est.
     }
     leibniz &whole in &e.
@@ -1672,20 +1639,14 @@ Proof.
   match (bit.sign &x) with | Zero | One end |- s.
   - lemma scaled : (modulus * Bit.convert.into.nat0.fast 0 = 0)%nat0_fast.
     {
-      simpl modulus, Bit.convert.into.nat0.fast in |- *.
-      simpl in |- *.
       quod idem est.
     }
     leibniz &scaled in &e.
     match (reinterpret.unsigned &x) with | Zero | Positive q end |- f.
-    + simpl Bin.Signed.sub.nat0.fast in &e.
-      ex &e quodlibet.
-    + simpl Bin.Signed.sub.nat0.fast in &e.
-      ex &e quodlibet.
+    + ex &e quodlibet.
+    + ex &e quodlibet.
   - lemma whole : (modulus * Bit.convert.into.nat0.fast 1 = modulus)%nat0_fast.
     {
-      simpl modulus in |- *.
-      simpl in |- *.
       quod idem est.
     }
     leibniz &whole in &e.
@@ -1712,9 +1673,6 @@ Proof.
         ipso (disjoin &same, _).
       * lemma double : (10000000 + 10000000 = modulus)%nat0_fast.
         {
-          simpl modulus, Nat0.Fast.add in |- *.
-          simpl Nat.Fast.add in |- *.
-          simpl in |- *.
           quod idem est.
         }
         lemma total : (10000000 + 10000000 < p + reinterpret.unsigned &x)%nat0_fast.
@@ -1752,9 +1710,6 @@ Proof.
   {
     simpl Nat0.Fast.LessThan in |- *.
     exists 10000000%nat_fast.
-    simpl modulus, Nat0.Fast.add in |- *.
-    simpl Nat.Fast.add in |- *.
-    simpl in |- *.
     quod idem est.
   }
   lemma value : reinterpret.unsigned (convert.from.nat0.fast &n) = &n.
@@ -1780,10 +1735,8 @@ Proof.
   simpl convert.into.bin.signed in |- *.
   leibniz &value, &sign in |- *.
   match &n with | Zero | Positive p end.
-  - simpl in |- *.
-    quod idem est.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
+  - quod idem est.
 Qed.
 
 (* I8.conversion.retraction.negative *)
@@ -1797,9 +1750,6 @@ Proof.
   {
     simpl Nat0.Fast.LessThan in |- *.
     exists 10000000%nat_fast.
-    simpl modulus, Nat0.Fast.add in |- *.
-    simpl Nat.Fast.add in |- *.
-    simpl in |- *.
     quod idem est.
   }
   lemma below : (p < modulus)%nat0_fast.
@@ -1822,7 +1772,6 @@ Proof.
   {
     lemma through : convert.from.nat.fast &k = convert.from.nat0.fast k.
     {
-      simpl convert.from.nat0.fast in |- *.
       quod idem est.
     }
     leibniz &through, (reinterpretation.reduction k) in |- *.
@@ -1833,7 +1782,6 @@ Proof.
   {
     lemma through : convert.from.nat.fast &p = convert.from.nat0.fast p.
     {
-      simpl convert.from.nat0.fast in |- *.
       quod idem est.
     }
     leibniz &through, (reinterpretation.reduction p) in |- *.
@@ -1850,9 +1798,6 @@ Proof.
         (Nat0.Fast.addition.commutativity k p),
         &ek
         in |- *.
-      simpl modulus in |- *.
-      simpl Nat0.Fast.modulo, Nat0.Fast.div in |- *.
-      simpl in |- *.
       quod idem est.
     }
     ipso (reinterpretation.injectivity &facto).
@@ -1874,9 +1819,6 @@ Proof.
   leibniz &complement in |- *.
   lemma double : (10000000 + 10000000 = modulus)%nat0_fast.
   {
-    simpl modulus, Nat0.Fast.add in |- *.
-    simpl Nat.Fast.add in |- *.
-    simpl in |- *.
     quod idem est.
   }
   lemma sign : bit.sign (convert.from.nat.fast &k) = 1%bit.
@@ -1906,8 +1848,6 @@ Proof.
   }
   lemma whole : (modulus * Bit.convert.into.nat0.fast 1 = modulus)%nat0_fast.
   {
-    simpl modulus in |- *.
-    simpl in |- *.
     quod idem est.
   }
   lemma swap : (k + p = 0 + modulus)%nat0_fast.
@@ -1926,7 +1866,6 @@ Proof.
   }
   simpl convert.into.bin.signed in |- *.
   leibniz &valuek, &sign, &whole, (&invariance _ _ _ _ &swap) in |- *.
-  simpl Bin.Signed.sub.nat0.fast in |- *.
   quod idem est.
 Qed.
 
@@ -1946,7 +1885,6 @@ Proof.
     {
       simpl Nat0.Fast.LessThan in |- *.
       exists 10000000%nat_fast.
-      simpl Nat0.Fast.add in |- *.
       quod idem est.
     }
     let proof r := conversion.retraction.nonnegative 0%nat0_fast &nothing.
@@ -2010,7 +1948,6 @@ Proof.
     {
       simpl Nat0.Fast.LessThan in |- *.
       exists 10000000%nat_fast.
-      simpl Nat0.Fast.add in |- *.
       quod idem est.
     }
     let proof r := conversion.retraction.nonnegative 0%nat0_fast &nothing.
@@ -2043,7 +1980,6 @@ Proof.
                   = Nat.Fast.convert.into.nat Nat.Fast.Unity.
               {
                 leibniz &k in |- *.
-                simpl in |- *.
                 quod idem est.
               }
               let proof j := Nat.Fast.conversion.injectivity &both.
@@ -2060,7 +1996,6 @@ Proof.
                   = Nat.Fast.convert.into.nat Nat.Fast.Unity.
               {
                 leibniz &k in |- *.
-                simpl in |- *.
                 quod idem est.
               }
               let proof j := Nat.Fast.conversion.injectivity &both.
@@ -2120,7 +2055,6 @@ Module byte. (* I8.conversion.byte *)
 Theorem retraction : forall (b : Byte), convert.into.byte (convert.from.byte b) = b.
 Proof.
   intros b.
-  simpl convert.into.byte, convert.from.byte in |- *.
   quod idem est.
 Qed.
 
@@ -2129,7 +2063,6 @@ Theorem section : forall (x : I8), convert.from.byte (convert.into.byte x) = x.
 Proof.
   intros x.
   match &x with | introduction b end.
-  simpl convert.into.byte, convert.from.byte in |- *.
   quod idem est.
 Qed.
 
@@ -2299,7 +2232,7 @@ Theorem comparison
   : forall (x : T) (y : T), compare x y = Bin.Signed.compare (convert.into.bin.signed x) (convert.into.bin.signed y).
 Proof.
   intros x y.
-  ipso (refl (compare &x &y)).
+  quod idem est.
 Qed.
 
 (* I8.Width.conversion.addition *)
@@ -2317,7 +2250,7 @@ Theorem specification
           (Nat0.Fast.Positive modulus * Bit.convert.into.nat0.fast (bit.sign x))%nat0_fast.
 Proof.
   intro x.
-  ipso (refl (convert.into.bin.signed &x)).
+  quod idem est.
 Qed.
 
 End forward. (* I8.Width.conversion.forward *)
@@ -2332,7 +2265,7 @@ Theorem specification
           (negate (convert.from.nat0.fast (Bin.Signed.ramp (Bin.Signed.negate z)))).
 Proof.
   intro z.
-  ipso (refl (convert.from.bin.signed &z)).
+  quod idem est.
 Qed.
 
 End backward. (* I8.Width.conversion.backward *)
@@ -2376,7 +2309,7 @@ Definition additivity := I8.reinterpretation.reduction.additivity.
 (* I8.Width.reinterpretation.reduction.zero *)
 Theorem zero : convert.from.nat0.fast Nat0.Fast.Zero = Zero.
 Proof.
-  ipso (refl Zero).
+  quod idem est.
 Qed.
 
 End reduction. (* I8.Width.reinterpretation.reduction *)
@@ -2436,7 +2369,7 @@ Theorem specification
           (Bit.xor (bit.sign (add x y)) (bit.sign x)).
 Proof.
   intros x y.
-  ipso (refl ((pi_1 (add.with'.overflow &x &y))%prod)).
+  quod idem est.
 Qed.
 
 End addition. (* I8.Width.flag.addition *)
@@ -2450,7 +2383,7 @@ Theorem specification
       = Bit.and (Bit.xor (bit.sign x) (bit.sign y)) (Bit.xor (bit.sign (sub x y)) (bit.sign x)).
 Proof.
   intros x y.
-  ipso (refl ((pi_1 (sub.with'.overflow &x &y))%prod)).
+  quod idem est.
 Qed.
 
 End subtraction. (* I8.Width.flag.subtraction *)
@@ -2474,7 +2407,7 @@ Theorem specification
         mul x y)%prod.
 Proof.
   intros x y.
-  ipso (refl (mul.with'.overflow &x &y)).
+  quod idem est.
 Qed.
 
 End multiplication. (* I8.Width.flag.multiplication *)
@@ -2486,13 +2419,13 @@ Module minimum. (* I8.Width.minimum *)
 (* I8.Width.minimum.specification *)
 Theorem specification : convert.into.bin.signed Min = Bin.Signed.Negative half.
 Proof.
-  ipso (refl (Bin.Signed.Negative half)).
+  quod idem est.
 Qed.
 
 (* I8.Width.minimum.negation *)
 Theorem negation : negate Min = Min.
 Proof.
-  ipso (refl Min).
+  quod idem est.
 Qed.
 
 End minimum. (* I8.Width.minimum *)
@@ -2502,7 +2435,7 @@ Module maximum. (* I8.Width.maximum *)
 (* I8.Width.maximum.specification *)
 Theorem specification : (convert.into.bin.signed Max + 1 = Bin.Signed.Positive half)%b.
 Proof.
-  ipso (refl (Bin.Signed.Positive half)).
+  quod idem est.
 Qed.
 
 (* I8.Width.maximum.positivity *)
@@ -2510,7 +2443,7 @@ Theorem positivity : (0 < convert.into.bin.signed Max)%b.
 Proof.
   simpl Bin.Signed.LessThan in |- *.
   exists 1111111%nat_fast.
-  ipso (refl (convert.into.bin.signed Max)).
+  quod idem est.
 Qed.
 
 End maximum. (* I8.Width.maximum *)
@@ -2520,7 +2453,7 @@ Module one. (* I8.Width.one *)
 (* I8.Width.one.specification *)
 Theorem specification : convert.into.bin.signed One = 1%b.
 Proof.
-  ipso (refl 1%b).
+  quod idem est.
 Qed.
 
 End one. (* I8.Width.one *)
@@ -2530,13 +2463,13 @@ Module modulus. (* I8.Width.modulus *)
 (* I8.Width.modulus.specification *)
 Theorem specification : (Bin.Signed.Positive modulus = Bin.Signed.Positive half + Bin.Signed.Positive half)%b.
 Proof.
-  ipso (refl (Bin.Signed.Positive modulus)).
+  quod idem est.
 Qed.
 
 (* I8.Width.modulus.wrapping *)
 Theorem wrapping : convert.from.bin.signed (Bin.Signed.Positive modulus) = Zero.
 Proof.
-  ipso (refl Zero).
+  quod idem est.
 Qed.
 
 End modulus. (* I8.Width.modulus *)
@@ -2546,7 +2479,7 @@ Module beyond. (* I8.Width.beyond *)
 (* I8.Width.beyond.specification *)
 Theorem specification : (Bin.Signed.Positive beyond = Bin.Signed.Positive modulus + Bin.Signed.Positive half)%b.
 Proof.
-  ipso (refl (Bin.Signed.Positive beyond)).
+  quod idem est.
 Qed.
 
 End beyond. (* I8.Width.beyond *)

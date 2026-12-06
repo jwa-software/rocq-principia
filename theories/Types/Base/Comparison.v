@@ -68,7 +68,7 @@ Theorem involution
   : forall (c : Comparison), transpose (transpose c) = c.
 Proof.
   intros c.
-  match c with | | | end; simpl in |- *; quod idem est.
+  match c with | | | end; quod idem est.
 Qed.
 
 End transposition. (* Comparison.transposition *)

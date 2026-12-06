@@ -74,7 +74,6 @@ Theorem surjectivity
 Proof.
   intros A B s.
   match &s with | a b end.
-  simpl in |- *.
   quod idem est.
 Qed.
 

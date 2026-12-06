@@ -586,21 +586,18 @@ Theorem inversion
 Proof.
   intros l c h.
   match &l with | Nil | Cons x l1 end.
-  - simpl convert.from.bytes in &h.
-    ex &h quodlibet.
+  - ex &h quodlibet.
   - match &l1 with | Nil | Cons y l2 end.
     + simpl convert.from.bytes in &h.
       let proof k := Assert.guarding.inversion (test.bytes.one &x) (Utf8.OneByte &x) &c &h.
       match &k with | p e end.
       leibniz <- &e in |- *.
-      simpl convert.into.bytes in |- *.
       quod idem est.
     + match &l2 with | Nil | Cons z l3 end.
       * simpl convert.from.bytes in &h.
         let proof k := Assert.guarding.inversion (test.bytes.two &x &y) (Utf8.TwoBytes &x &y) &c &h.
         match &k with | p e end.
         leibniz <- &e in |- *.
-        simpl convert.into.bytes in |- *.
         quod idem est.
       * match &l3 with | Nil | Cons w l4 end.
         -- simpl convert.from.bytes in &h.
@@ -609,7 +606,6 @@ Proof.
               (test.bytes.three &x &y &z) (Utf8.ThreeBytes &x &y &z) &c &h.
           match &k with | p e end.
           leibniz <- &e in |- *.
-          simpl convert.into.bytes in |- *.
           quod idem est.
         -- match &l4 with | Nil | Cons v l5 end.
           ++ simpl convert.from.bytes in &h.
@@ -618,10 +614,8 @@ Proof.
                   (test.bytes.four &x &y &z &w) (Utf8.FourBytes &x &y &z &w) &c &h.
               match &k with | p e end.
               leibniz <- &e in |- *.
-              simpl convert.into.bytes in |- *.
               quod idem est.
-          ++ simpl convert.from.bytes in &h.
-              ex &h quodlibet.
+          ++ ex &h quodlibet.
 Qed.
 
 (* Utf8.conversion.bytes.injectivity *)
@@ -663,10 +657,8 @@ Proof.
   match &a with | introduction b end.
   match &b with | introduction b7 b6 b5 b4 b3 b2 b1 b0 end.
   match &b7 with | Zero | One end.
-  - simpl convert.from.ascii, convert.into.ascii in |- *.
-    quod idem est.
-  - simpl convert.from.ascii, convert.into.ascii in |- *.
-    quod idem est.
+  - quod idem est.
+  - quod idem est.
 Qed.
 
 (* The [Utf8] characters that read as [Ascii] are those [convert.from.ascii]
@@ -691,7 +683,6 @@ Proof.
       match &b7 with | Zero | One end;
         simpl in &p;
         match &p with end;
-        simpl in |- *;
         quod idem est.
     - match &x with | introduction b7 b6 b5 b4 b3 b2 b1 b0 end.
       match &y with | introduction y7 y6 y5 y4 y3 y2 y1 y0 end.
@@ -707,12 +698,9 @@ Proof.
         match &y6 with | Zero | One end;
         simpl in &p;
         match &p with end;
-        simpl in |- *;
         quod idem est.
-    - simpl in |- *.
-      quod idem est.
-    - simpl in |- *.
-      quod idem est.
+    - quod idem est.
+    - quod idem est.
   }
   leibniz &h in &agreement.
   simpl in &agreement.
@@ -739,7 +727,6 @@ Proof.
     match &b1 with | Zero | One end;
     match &b0 with | Zero | One end;
     simpl test.en.upper, Ascii.test.en.upper, Ordered.less_than_or_equal_to in |- *;
-    simpl in |- *;
     quod idem est.
 Qed.
 
@@ -761,7 +748,6 @@ Proof.
     match &b1 with | Zero | One end;
     match &b0 with | Zero | One end;
     simpl test.en.lower, Ascii.test.en.lower, Ordered.less_than_or_equal_to in |- *;
-    simpl in |- *;
     quod idem est.
 Qed.
 
@@ -778,7 +764,6 @@ Proof.
   intros a.
   simpl case.en.upper in |- *.
   leibniz (conversion.ascii.retraction &a) in |- *.
-  simpl in |- *.
   quod idem est.
 Qed.
 
@@ -789,7 +774,6 @@ Proof.
   intros a.
   simpl case.en.lower in |- *.
   leibniz (conversion.ascii.retraction &a) in |- *.
-  simpl in |- *.
   quod idem est.
 Qed.
 
@@ -816,7 +800,6 @@ Proof.
   - match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
     match &x7 with | Zero | One end.
     2: simpl in &p; match &p with end.
-    simpl in |- *.
     quod idem est.
   - match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
     match &y with | introduction y7 y6 y5 y4 y3 y2 y1 y0 end.
@@ -834,7 +817,6 @@ Proof.
       match &y6 with | Zero | One end;
       simpl in &p;
       match &p with end;
-      simpl in |- *;
       quod idem est.
   - match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
     match &y with | introduction y7 y6 y5 y4 y3 y2 y1 y0 end.
@@ -858,7 +840,6 @@ Proof.
       match &z6 with | Zero | One end;
       simpl in &p;
       match &p with end;
-      simpl in |- *;
       quod idem est.
   - match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
     match &y with | introduction y7 y6 y5 y4 y3 y2 y1 y0 end.
@@ -887,7 +868,6 @@ Proof.
       match &w6 with | Zero | One end;
       simpl in &p;
       match &p with end;
-      simpl in |- *;
       quod idem est.
 Qed.
 
@@ -911,55 +891,54 @@ Proof.
     match &b1 with | introduction x15 x14 x13 x12 x11 x10 x9 x8 end.
     match &b0 with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
     match &x31 with | Zero | One end.
-    2: simpl in |- *; quod idem est.
+    2: quod idem est.
     match &x30 with | Zero | One end.
-    2: simpl in |- *; quod idem est.
+    2: quod idem est.
     match &x29 with | Zero | One end.
-    2: simpl in |- *; quod idem est.
+    2: quod idem est.
     match &x28 with | Zero | One end.
-    2: simpl in |- *; quod idem est.
+    2: quod idem est.
     match &x27 with | Zero | One end.
-    2: simpl in |- *; quod idem est.
+    2: quod idem est.
     match &x26 with | Zero | One end.
-    2: simpl in |- *; quod idem est.
+    2: quod idem est.
     match &x25 with | Zero | One end.
-    2: simpl in |- *; quod idem est.
+    2: quod idem est.
     match &x24 with | Zero | One end.
-    2: simpl in |- *; quod idem est.
+    2: quod idem est.
     match &x23 with | Zero | One end.
-    2: simpl in |- *; quod idem est.
+    2: quod idem est.
     match &x22 with | Zero | One end.
-    2: simpl in |- *; quod idem est.
+    2: quod idem est.
     match &x21 with | Zero | One end.
-    2: simpl in |- *; quod idem est.
+    2: quod idem est.
     match &x20 with | Zero | One end.
-    2: simpl in |- *; quod idem est.
+    2: quod idem est.
     match &x19 with | Zero | One end.
-    2: simpl in |- *; quod idem est.
+    2: quod idem est.
     match &x18 with | Zero | One end.
-    2: simpl in |- *; quod idem est.
+    2: quod idem est.
     match &x17 with | Zero | One end.
-    2: simpl in |- *; quod idem est.
+    2: quod idem est.
     match &x16 with | Zero | One end.
-    2: simpl in |- *; quod idem est.
+    2: quod idem est.
     match &x15 with | Zero | One end.
-    2: simpl in |- *; quod idem est.
+    2: quod idem est.
     match &x14 with | Zero | One end.
-    2: simpl in |- *; quod idem est.
+    2: quod idem est.
     match &x13 with | Zero | One end.
-    2: simpl in |- *; quod idem est.
+    2: quod idem est.
     match &x12 with | Zero | One end.
-    2: simpl in |- *; quod idem est.
+    2: quod idem est.
     match &x11 with | Zero | One end.
-    2: simpl in |- *; quod idem est.
+    2: quod idem est.
     match &x10 with | Zero | One end.
-    2: simpl in |- *; quod idem est.
+    2: quod idem est.
     match &x9 with | Zero | One end.
-    2: simpl in |- *; quod idem est.
+    2: quod idem est.
     match &x8 with | Zero | One end.
-    2: simpl in |- *; quod idem est.
+    2: quod idem est.
     match &x7 with | Zero | One end;
-      simpl in |- *;
       quod idem est.
   }
   match (encode &u) with | | v l end.
@@ -990,7 +969,6 @@ Proof.
   {
     intro e.
     leibniz &e in &h.
-    simpl in &h.
     ex &h quodlibet.
   }
   simpl convert.into.u32 in |- *.
@@ -1238,13 +1216,9 @@ Proof.
           (compare := compare) (lt := LessThan)
           (Utf8.OneByte 0x61%byte I) (Utf8.OneByte 0x5a%byte I).
       let proof f := modus aequans &r, &b.
-      simpl Ordered.less_than_or_equal_to in &f.
-      simpl in &f.
       ex &f quodlibet.
-    + simpl in |- *.
-      quod idem est.
-  - simpl in |- *.
-    quod idem est.
+    + quod idem est.
+  - quod idem est.
 Qed.
 
 End classification. (* Utf8.classification *)
@@ -1262,7 +1236,6 @@ Proof.
   match (convert.into.ascii &c) with | | a end |- e.
   - simpl case.en.upper in |- *.
     leibniz &e in |- *.
-    simpl in |- *.
     quod idem est.
   - let proof i := conversion.ascii.inversion &c &a &e.
     leibniz <- &i in &h |- *.
@@ -1280,7 +1253,6 @@ Proof.
     {
       simpl case.en.upper in |- *.
       leibniz &e in |- *.
-      simpl in |- *.
       quod idem est.
     }
     leibniz &u, &u in |- *.
@@ -1308,7 +1280,6 @@ Proof.
     {
       simpl case.en.lower in |- *.
       leibniz &e in |- *.
-      simpl in |- *.
       quod idem est.
     }
     leibniz &l in |- *.
@@ -1351,7 +1322,6 @@ Proof.
   match (convert.into.ascii &c) with | | a end |- e.
   - simpl case.en.lower in |- *.
     leibniz &e in |- *.
-    simpl in |- *.
     quod idem est.
   - let proof i := conversion.ascii.inversion &c &a &e.
     leibniz <- &i in &h |- *.
@@ -1369,7 +1339,6 @@ Proof.
     {
       simpl case.en.lower in |- *.
       leibniz &e in |- *.
-      simpl in |- *.
       quod idem est.
     }
     leibniz &l, &l in |- *.
@@ -1397,7 +1366,6 @@ Proof.
     {
       simpl case.en.upper in |- *.
       leibniz &e in |- *.
-      simpl in |- *.
       quod idem est.
     }
     leibniz &u in |- *.
@@ -1750,7 +1718,6 @@ Module list. (* Utf8.String.conversion.list *)
 Theorem retraction : forall (l : List Utf8), convert.into.list (convert.from.list l) = l.
 Proof.
   intros l.
-  simpl convert.into.list, convert.from.list in |- *.
   quod idem est.
 Qed.
 
@@ -1759,7 +1726,6 @@ Theorem section : forall (s : String), convert.from.list (convert.into.list s) =
 Proof.
   intros s.
   match &s with | introduction l end.
-  simpl convert.into.list, convert.from.list in |- *.
   quod idem est.
 Qed.
 
@@ -1785,17 +1751,14 @@ Proof.
       := Assert.guarding.evaluation (Utf8.test.bytes.one &x) (Utf8.OneByte &x) &p.
     simpl in |- *.
     leibniz &one in |- *.
-    simpl in |- *.
     quod idem est.
   (* The first byte, 110xxxxx, reads as no character on its own. *)
   - lemma one : Assert.guard (Utf8.test.bytes.one &x) (Utf8.OneByte &x) = None.
     {
       match &x with | introduction b7 b6 b5 b4 b3 b2 b1 b0 end.
       match &b7 with | Zero | One end.
-      - simpl in &p.
-        ex &p quodlibet.
-      - simpl in |- *.
-        quod idem est.
+      - ex &p quodlibet.
+      - quod idem est.
     }
     let proof two
       : Assert.guard (Utf8.test.bytes.two &x &y) (Utf8.TwoBytes &x &y)
@@ -1803,32 +1766,25 @@ Proof.
       := Assert.guarding.evaluation (Utf8.test.bytes.two &x &y) (Utf8.TwoBytes &x &y) &p.
     simpl in |- *.
     leibniz &one, &two in |- *.
-    simpl in |- *.
     quod idem est.
   (* The first byte, 1110xxxx, reads as no character alone or with one more. *)
   - lemma one : Assert.guard (Utf8.test.bytes.one &x) (Utf8.OneByte &x) = None.
     {
       match &x with | introduction b7 b6 b5 b4 b3 b2 b1 b0 end.
       match &b7 with | Zero | One end.
-      - simpl in &p.
-        ex &p quodlibet.
-      - simpl in |- *.
-        quod idem est.
+      - ex &p quodlibet.
+      - quod idem est.
     }
     lemma two : Assert.guard (Utf8.test.bytes.two &x &y) (Utf8.TwoBytes &x &y) = None.
     {
       match &x with | introduction b7 b6 b5 b4 b3 b2 b1 b0 end.
       match &b7 with | Zero | One end.
-      - simpl in &p.
-        ex &p quodlibet.
+      - ex &p quodlibet.
       - match &b6 with | Zero | One end.
-        + simpl in &p.
-          ex &p quodlibet.
+        + ex &p quodlibet.
         + match &b5 with | Zero | One end.
-          * simpl in &p.
-            ex &p quodlibet.
-          * simpl in |- *.
-            quod idem est.
+          * ex &p quodlibet.
+          * quod idem est.
     }
     let proof three
       : Assert.guard (Utf8.test.bytes.three &x &y &z) (Utf8.ThreeBytes &x &y &z)
@@ -1837,7 +1793,6 @@ Proof.
         (Utf8.test.bytes.three &x &y &z) (Utf8.ThreeBytes &x &y &z) &p.
     simpl in |- *.
     leibniz &one, &two, &three in |- *.
-    simpl in |- *.
     quod idem est.
   (* The first byte, 11110xxx, reads as no character alone or with one or two
    * more.
@@ -1846,44 +1801,33 @@ Proof.
     {
       match &x with | introduction b7 b6 b5 b4 b3 b2 b1 b0 end.
       match &b7 with | Zero | One end.
-      - simpl in &p.
-        ex &p quodlibet.
-      - simpl in |- *.
-        quod idem est.
+      - ex &p quodlibet.
+      - quod idem est.
     }
     lemma two : Assert.guard (Utf8.test.bytes.two &x &y) (Utf8.TwoBytes &x &y) = None.
     {
       match &x with | introduction b7 b6 b5 b4 b3 b2 b1 b0 end.
       match &b7 with | Zero | One end.
-      - simpl in &p.
-        ex &p quodlibet.
+      - ex &p quodlibet.
       - match &b6 with | Zero | One end.
-        + simpl in &p.
-          ex &p quodlibet.
+        + ex &p quodlibet.
         + match &b5 with | Zero | One end.
-          * simpl in &p.
-            ex &p quodlibet.
-          * simpl in |- *.
-            quod idem est.
+          * ex &p quodlibet.
+          * quod idem est.
     }
     lemma three
       : Assert.guard (Utf8.test.bytes.three &x &y &z) (Utf8.ThreeBytes &x &y &z) = None.
     {
       match &x with | introduction b7 b6 b5 b4 b3 b2 b1 b0 end.
       match &b7 with | Zero | One end.
-      - simpl in &p.
-        ex &p quodlibet.
+      - ex &p quodlibet.
       - match &b6 with | Zero | One end.
-        + simpl in &p.
-          ex &p quodlibet.
+        + ex &p quodlibet.
         + match &b5 with | Zero | One end.
-          * simpl in &p.
-            ex &p quodlibet.
+          * ex &p quodlibet.
           * match &b4 with | Zero | One end.
-            -- simpl in &p.
-              ex &p quodlibet.
-            -- simpl in |- *.
-              quod idem est.
+            -- ex &p quodlibet.
+            -- quod idem est.
     }
     let proof four
       : Assert.guard (Utf8.test.bytes.four &x &y &z &w) (Utf8.FourBytes &x &y &z &w)
@@ -1892,7 +1836,6 @@ Proof.
         (Utf8.test.bytes.four &x &y &z &w) (Utf8.FourBytes &x &y &z &w) &p.
     simpl in |- *.
     leibniz &one, &two, &three, &four in |- *.
-    simpl in |- *.
     quod idem est.
 Qed.
 
@@ -1910,8 +1853,7 @@ Proof.
   {
     intros cs.
     match &cs with | Nil | Cons c (cs' by IH) end per List.induction.
-    - simpl in |- *.
-      quod idem est.
+    - quod idem est.
     - lemma unfolding
         : List.fold.right
             (fun (c : Utf8) (bytes : List Byte) . Utf8.convert.into.bytes c ++ bytes) [] (&c :: &cs')
@@ -1919,7 +1861,6 @@ Proof.
             ++ List.fold.right
               (fun (c : Utf8) (bytes : List Byte) . Utf8.convert.into.bytes c ++ bytes) [] &cs'.
       {
-        simpl in |- *.
         quod idem est.
       }
       leibniz
@@ -1929,12 +1870,10 @@ Proof.
             (fun (c : Utf8) (bytes : List Byte) . Utf8.convert.into.bytes c ++ bytes) [] &cs')),
         &IH
         in |- *.
-      simpl in |- *.
       quod idem est.
   }
   simpl convert.from.bytes, convert.into.bytes, convert.into.list in |- *.
   leibniz (&characters &l) in |- *.
-  simpl in |- *.
   quod idem est.
 Qed.
 
@@ -1982,18 +1921,15 @@ Proof.
   {
     intros cs.
     match &cs with | Nil | Cons a (cs' by IH) end per List.induction.
-    - simpl in |- *.
-      quod idem est.
+    - quod idem est.
     - simpl in |- *.
       leibniz (Utf8.conversion.ascii.retraction &a) in |- *.
       simpl in |- *.
       leibniz &IH in |- *.
-      simpl in |- *.
       quod idem est.
   }
   simpl convert.into.ascii.string, convert.from.ascii.string, convert.into.list, Ascii.String.convert.into.list in |- *.
   leibniz (&characters &l) in |- *.
-  simpl in |- *.
   quod idem est.
 Qed.
 
@@ -2017,15 +1953,13 @@ Proof.
       simpl in &k.
       let proof e := Option.some.injectivity &k.
       leibniz <- &e in |- *.
-      simpl in |- *.
       quod idem est.
     - intros bs k.
       simpl in &k.
       match (Utf8.convert.into.ascii &c) with | | a end |- ec.
       + ex &k quodlibet.
       + match (list.into.ascii &cs') with | | bs' end |- ek.
-        * simpl in &k.
-          ex &k quodlibet.
+        * ex &k quodlibet.
         (* The case split wrote [Some bs'] for [list.into.ascii cs'] in [IH]
          * too, so its premise is now met by reflexivity.
          *)
@@ -2041,8 +1975,7 @@ Proof.
   }
   simpl convert.into.ascii.string, convert.into.list in &h.
   match (list.into.ascii &l) with | | bs end |- e.
-  - simpl in &h.
-    ex &h quodlibet.
+  - ex &h quodlibet.
   - simpl in &h.
     let proof f := Option.some.injectivity &h.
     congru Ascii.String.convert.into.list, &f |- g.
@@ -2095,8 +2028,7 @@ Proof.
   | | d' by IH | d' by IH | d' by IH | d' by IH | d' by IH
     | d' by IH | d' by IH | d' by IH | d' by IH | d' by IH
   end per Literal.DEC.Unsigned.induction.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
   - simpl in |- *. leibniz &IH in |- *. quod idem est.
   - simpl in |- *. leibniz &IH in |- *. quod idem est.
   - simpl in |- *. leibniz &IH in |- *. quod idem est.

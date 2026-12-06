@@ -238,8 +238,7 @@ Theorem identity
 Proof.
   intros A t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
   - simpl in |- *.
     leibniz &IHl, &IHr in |- *.
     quod idem est.
@@ -253,8 +252,7 @@ Theorem composition
 Proof.
   intros A B C f g t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
   - simpl in |- *.
     leibniz &IHl, &IHr in |- *.
     quod idem est.
@@ -269,8 +267,7 @@ Theorem size
 Proof.
   intros A B f t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
   - simpl in |- *.
     leibniz &IHl, &IHr in |- *.
     quod idem est.
@@ -283,8 +280,7 @@ Theorem height
 Proof.
   intros A B f t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
   - simpl in |- *.
     leibniz &IHl, &IHr in |- *.
     quod idem est.
@@ -331,8 +327,7 @@ Theorem involution
 Proof.
   intros A t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
   - simpl in |- *.
     leibniz &IHl, &IHr in |- *.
     quod idem est.
@@ -346,8 +341,7 @@ Theorem size
 Proof.
   intros A t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
   - simpl in |- *.
     leibniz &IHl, &IHr in |- *.
     leibniz (Nat0.Fast.addition.commutativity (size &r) (size &l)) in |- *.
@@ -360,8 +354,7 @@ Theorem height
 Proof.
   intros A t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
   - simpl in |- *.
     leibniz &IHl, &IHr in |- *.
     leibniz (Ordered.maximum.commutativity (height &r) (height &l)) in |- *.
@@ -418,8 +411,7 @@ Theorem size
 Proof.
   intros A t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
   - simpl in |- *.
     leibniz (List.length.additivity.over.concatenation (convert.into.list &l) (&a :: convert.into.list &r))
       in |- *.
@@ -441,13 +433,11 @@ Theorem mapping
 Proof.
   intros A B f t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
   - simpl in |- *.
     leibniz &IHl, &IHr in |- *.
     leibniz (List.mapping.distributivity.over.concatenation &f (convert.into.list &l) (&a :: convert.into.list &r))
       in |- *.
-    simpl in |- *.
     quod idem est.
 Qed.
 
@@ -458,8 +448,7 @@ Theorem mirroring
 Proof.
   intros A t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
   - simpl in |- *.
     leibniz &IHl, &IHr in |- *.
     leibniz (List.reversal.antidistributivity.over.concatenation (convert.into.list &l) (&a :: convert.into.list &r))
@@ -470,7 +459,6 @@ Proof.
       (List.concatenation.associativity
         (List.reverse (convert.into.list &r)) (&a :: []) (List.reverse (convert.into.list &l)))
       in |- *.
-    simpl in |- *.
     quod idem est.
 Qed.
 
@@ -755,12 +743,10 @@ Proof.
     + intros u e.
       match &u with | | l2 a2 r2 end.
       * quod idem est.
-      * simpl in &e.
-        ex &e quodlibet.
+      * ex &e quodlibet.
     + intros u e.
       match &u with | | l2 a2 r2 end.
-      * simpl in &e.
-        ex &e quodlibet.
+      * ex &e quodlibet.
       * simpl in &e.
         modus aequans (Bool.conjunction.truth.specification _ _), &e |- s1.
         match &s1 with | el rest end.
@@ -773,8 +759,7 @@ Proof.
     leibniz <- &e in |- *.
     rm &e.
     match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
-    + simpl in |- *.
-      quod idem est.
+    + quod idem est.
     + let proof ra : Comparable.equal_to &a &a = true <-> &a = &a := Comparable.reflection &a &a.
       let proof ta := modus aequans &ra, (Identity.reflexivity &a).
       let proof right_part := conjoin &ta, &IHr.
@@ -1405,7 +1390,6 @@ Proof.
         ex &e quodlibet.
   - intro e.
     leibniz &e in |- *.
-    simpl in |- *.
     quod idem est.
 Qed.
 
@@ -1423,7 +1407,6 @@ Proof.
   intros A t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
   - intros m rest e b.
-    simpl in &e.
     ex &e quodlibet.
   - intros m rest.
     simpl in |- *.
@@ -1479,7 +1462,6 @@ Proof.
   intros A lt transitive t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
   - intros m rest o e.
-    simpl in &e.
     ex &e quodlibet.
   - intros m rest o.
     simpl in &o.
@@ -1529,7 +1511,6 @@ Proof.
   intros A lt t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
   - intros m rest o e.
-    simpl in &e.
     ex &e quodlibet.
   - intros m rest o.
     simpl in &o.
@@ -2212,7 +2193,6 @@ Proof.
   intros A t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
   - intro m.
-    simpl in |- *.
     quod idem est.
   - intro m.
     let proof m0 := simpl &m.
@@ -2411,8 +2391,7 @@ Proof.
   lemma same : test.member &compare &a &t = Tree.Bst.test.member &compare &a (convert.into.tree &t).
   {
     match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per Tree.Avl.induction.
-    - simpl in |- *.
-      quod idem est.
+    - quod idem est.
     - simpl in |- *.
       match (&compare &a &b) with | | | end |- c.
       + ipso &IHl.
@@ -2443,12 +2422,10 @@ Proof.
   intros A l a r.
   simpl rotate.right in |- *.
   match &l with | Leaf | Node ll c lr hl end.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
   - match (Nat0.Fast.equal_to (height &lr) (++ (height &ll))) with | | end |- t.
     + match &lr with | Leaf | Node lrl d lrr hlr end.
-      * simpl in |- *.
-        quod idem est.
+      * quod idem est.
       * simpl node in |- *.
         simpl in |- *.
         leibniz
@@ -2476,7 +2453,6 @@ Proof.
             (List.Cons &d (Tree.Binary.convert.into.list (convert.into.tree &lrr)))
             (List.Cons &a (Tree.Binary.convert.into.list (convert.into.tree &r))))
           in |- *.
-        simpl in |- *.
         quod idem est.
     + simpl node in |- *.
       simpl in |- *.
@@ -2486,7 +2462,6 @@ Proof.
           (List.Cons &c (Tree.Binary.convert.into.list (convert.into.tree &lr)))
           (List.Cons &a (Tree.Binary.convert.into.list (convert.into.tree &r))))
         in |- *.
-      simpl in |- *.
       quod idem est.
 Qed.
 
@@ -2641,8 +2616,7 @@ Proof.
     ipso (Nat0.order.strict.distinction &lt).
   }
   match &l with | Leaf | Node ll b lr hl end.
-  - simpl in &h.
-    ex (&distinction _ _ (&positivity _) &h) quodlibet.
+  - ex (&distinction _ _ (&positivity _) &h) quodlibet.
   - let proof ml0 := simpl &ml.
     match &ml0 with | hm ml' end.
     match &ml' with | mll mlr end.
@@ -2716,8 +2690,7 @@ Proof.
         let proof mx2 := &injectivity _ _ &mx.
         match (Nat0.Fast.equal_to (height &lr) (++ (height &ll))) with | | end |- t.
         -- match &lr with | Leaf | Node lrl c lrr hlr end.
-          ++ simpl in &e.
-              ex (&distinction _ _ (&positivity _) &e) quodlibet.
+          ++ ex (&distinction _ _ (&positivity _) &e) quodlibet.
           ++ let proof mlr0 := simpl &mlr.
               match &mlr0 with | hm2 mlr' end.
               match &mlr' with | mlrl mlrr end.
@@ -2834,8 +2807,7 @@ Proof.
     ipso (Nat0.order.strict.distinction &lt).
   }
   match &l with | Leaf | Node ll b lr hl end.
-  - simpl in &h.
-    ex (&distinction _ _ (&positivity _) &h) quodlibet.
+  - ex (&distinction _ _ (&positivity _) &h) quodlibet.
   - let proof ml0 := simpl &ml.
     match &ml0 with | hm ml' end.
     match &ml' with | mll mlr end.
@@ -2915,8 +2887,7 @@ Proof.
         let proof mx2 := &injectivity _ _ &mx.
         match (Nat0.Fast.equal_to (height &lr) (++ (height &ll))) with | | end |- t.
         -- match &lr with | Leaf | Node lrl c lrr hlr end.
-          ++ simpl in &e.
-              ex (&distinction _ _ (&positivity _) &e) quodlibet.
+          ++ ex (&distinction _ _ (&positivity _) &e) quodlibet.
           ++ let proof mlr0 := simpl &mlr.
               match &mlr0 with | hm2 mlr' end.
               let proof blr0 := simpl &blr.
@@ -3006,12 +2977,10 @@ Proof.
   intros A l a r.
   simpl rotate.left in |- *.
   match &r with | Leaf | Node rl c rr hr end.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
   - match (Nat0.Fast.equal_to (height &rl) (++ (height &rr))) with | | end |- t.
     + match &rl with | Leaf | Node rll d rlr hrl end.
-      * simpl in |- *.
-        quod idem est.
+      * quod idem est.
       * simpl node in |- *.
         simpl in |- *.
         leibniz
@@ -3029,7 +2998,6 @@ Proof.
             (List.Cons &d (Tree.Binary.convert.into.list (convert.into.tree &rlr)))
             (List.Cons &c (Tree.Binary.convert.into.list (convert.into.tree &rr))))
           in |- *.
-        simpl in |- *.
         quod idem est.
     + simpl node in |- *.
       simpl in |- *.
@@ -3039,7 +3007,6 @@ Proof.
           (List.Cons &a (Tree.Binary.convert.into.list (convert.into.tree &rl)))
           (List.Cons &c (Tree.Binary.convert.into.list (convert.into.tree &rr))))
         in |- *.
-      simpl in |- *.
       quod idem est.
 Qed.
 
@@ -3187,8 +3154,7 @@ Proof.
     ipso (Nat0.order.strict.distinction &lt).
   }
   match &r with | Leaf | Node rl b rr hr end.
-  - simpl in &h.
-    ex (&distinction _ _ (&positivity _) &h) quodlibet.
+  - ex (&distinction _ _ (&positivity _) &h) quodlibet.
   - let proof mr0 := simpl &mr.
     match &mr0 with | hm mr' end.
     match &mr' with | mrl mrr end.
@@ -3235,8 +3201,7 @@ Proof.
         let proof mx2 := &injectivity _ _ &mx.
         match (Nat0.Fast.equal_to (height &rl) (++ (height &rr))) with | | end |- t.
         -- match &rl with | Leaf | Node rll c rlr hrl end.
-          ++ simpl in &e.
-              ex (&distinction _ _ (&positivity _) &e) quodlibet.
+          ++ ex (&distinction _ _ (&positivity _) &e) quodlibet.
           ++ let proof mrl0 := simpl &mrl.
               match &mrl0 with | hm2 mrl' end.
               match &mrl' with | mrll mrlr end.
@@ -3380,8 +3345,7 @@ Proof.
     ipso (Nat0.order.strict.distinction &lt).
   }
   match &r with | Leaf | Node rl b rr hr end.
-  - simpl in &h.
-    ex (&distinction _ _ (&positivity _) &h) quodlibet.
+  - ex (&distinction _ _ (&positivity _) &h) quodlibet.
   - let proof mr0 := simpl &mr.
     match &mr0 with | hm mr' end.
     match &mr' with | mrl mrr end.
@@ -3429,8 +3393,7 @@ Proof.
         let proof mx2 := &injectivity _ _ &mx.
         match (Nat0.Fast.equal_to (height &rl) (++ (height &rr))) with | | end |- t.
         -- match &rl with | Leaf | Node rll c rlr hrl end.
-          ++ simpl in &e.
-              ex (&distinction _ _ (&positivity _) &e) quodlibet.
+          ++ ex (&distinction _ _ (&positivity _) &e) quodlibet.
           ++ let proof mrl0 := simpl &mrl.
               match &mrl0 with | hm2 mrl' end.
               let proof brl0 := simpl &brl.
@@ -4736,7 +4699,6 @@ Proof.
   intros A compare a t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) n end per Tree.Avl.induction.
   - intro e.
-    simpl in |- *.
     quod idem est.
   - intro e.
     simpl in &e.
@@ -4776,7 +4738,6 @@ Proof.
   intros A compare a t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) n end per Tree.Avl.induction.
   - intro e.
-    simpl in &e.
     ex &e quodlibet.
   - intro e.
     simpl in &e.
@@ -4787,8 +4748,7 @@ Proof.
       simpl in |- *.
       leibniz (&IHl &e) in |- *.
       quod idem est.
-    + simpl in |- *.
-      quod idem est.
+    + quod idem est.
     + leibniz (balancing.size &l &b (insert &compare &a &r)) in |- *.
       simpl node in |- *.
       simpl in |- *.
@@ -4824,7 +4784,6 @@ Proof.
         ex &e quodlibet.
   - intro e.
     leibniz &e in |- *.
-    simpl in |- *.
     quod idem est.
 Qed.
 
@@ -4843,7 +4802,6 @@ Proof.
   intros A t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) n end per Tree.Avl.induction.
   - intros m rest e b.
-    simpl in &e.
     ex &e quodlibet.
   - intros m rest.
     simpl in |- *.
@@ -4905,7 +4863,6 @@ Proof.
   intros A lt transitive t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
   - intros m rest o e.
-    simpl in &e.
     ex &e quodlibet.
   - intros m rest o.
     simpl Ordered in &o.
@@ -4985,7 +4942,6 @@ Proof.
   intros A lt transitive t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
   - intros m rest o e.
-    simpl in &e.
     ex &e quodlibet.
   - intros m rest o.
     simpl Ordered in &o.
@@ -5037,7 +4993,6 @@ Proof.
   intros A t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
   - intros m rest mt e.
-    simpl in &e.
     ex &e quodlibet.
   - intros m rest mt.
     let proof m0 := simpl &mt.
@@ -5077,7 +5032,6 @@ Proof.
   }
   match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
   - intros m rest mt bt e.
-    simpl in &e.
     ex &e quodlibet.
   - intros m rest mt bt.
     let proof m0 := simpl &mt.
@@ -5169,7 +5123,6 @@ Proof.
   intros A t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) n end per Tree.Avl.induction.
   - intros m rest e.
-    simpl in &e.
     ex &e quodlibet.
   - intros m rest.
     simpl in |- *.
@@ -5178,7 +5131,6 @@ Proof.
       modus aequans (popping.minimum.absence.specification &l), &found |- empty.
       match (Product.introduction.injectivity (Option.some.injectivity &e)) with | am rr end.
       leibniz &empty, <- &rr in |- *.
-      simpl in |- *.
       quod idem est.
     + match &p with | m' l' end.
       intro e.
@@ -5813,7 +5765,6 @@ Proof.
   intros A compare a t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) n end per Tree.Avl.induction.
   - intro e.
-    simpl in &e.
     ex &e quodlibet.
   - intro e.
     simpl in &e.
@@ -5856,7 +5807,6 @@ Proof.
   intros A compare a t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) n end per Tree.Avl.induction.
   - intro e.
-    simpl in |- *.
     quod idem est.
   - intro e.
     simpl in &e.
@@ -5893,10 +5843,8 @@ Theorem height
 Proof.
   intros A B f t.
   match &t with | Leaf | Node l a r h end.
-  - simpl in |- *.
-    quod idem est.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
+  - quod idem est.
 Qed.
 
 End invariance. (* Tree.Avl.mapping.invariance *)
@@ -6023,13 +5971,11 @@ Theorem minimum
 Proof.
   intros A B f t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
   - simpl in |- *.
     leibniz &IHl in |- *.
     match (pop.minimum &l) with | | p end.
-    + simpl in |- *.
-      quod idem est.
+    + quod idem est.
     + match &p with | introduction m l' end.
       simpl in |- *.
       leibniz (mapping.commutation.balancing &f &l' &a &r) in |- *.
@@ -6047,8 +5993,7 @@ Proof.
   simpl join in |- *.
   leibniz (mapping.commutation.popping.minimum &f &r) in |- *.
   match (pop.minimum &r) with | | p end.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
   - match &p with | introduction m r' end.
     simpl in |- *.
     ipso (mapping.commutation.balancing &f &l &m &r').
@@ -6063,8 +6008,7 @@ Theorem tree
 Proof.
   intros A B f t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
   - simpl in |- *.
     leibniz &IHl, &IHr in |- *.
     quod idem est.
@@ -6145,8 +6089,7 @@ Theorem composition
 Proof.
   intros A B C f g t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
   - simpl in |- *.
     leibniz &IHl, &IHr in |- *.
     quod idem est.
@@ -6159,8 +6102,7 @@ Theorem extensionality
 Proof.
   intros A B f g t e.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
   - simpl in |- *.
     leibniz &IHl, &IHr, (&e &a) in |- *.
     quod idem est.
@@ -6182,12 +6124,10 @@ Proof.
     + intros u e.
       match &u with | | l2 a2 r2 h2 end.
       * quod idem est.
-      * simpl in &e.
-        ex &e quodlibet.
+      * ex &e quodlibet.
     + intros u e.
       match &u with | | l2 a2 r2 h2 end.
-      * simpl in &e.
-        ex &e quodlibet.
+      * ex &e quodlibet.
       * simpl in &e.
         modus aequans (Bool.conjunction.truth.specification _ _), &e |- s1.
         match &s1 with | el rest1 end.
@@ -6206,8 +6146,7 @@ Proof.
     leibniz <- &e in |- *.
     rm &e.
     match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
-    + simpl in |- *.
-      quod idem est.
+    + quod idem est.
     + let proof ra : Comparable.equal_to &a &a = true <-> &a = &a := Comparable.reflection &a &a.
       let proof ta := modus aequans &ra, (Identity.reflexivity &a).
       let proof rh : Nat0.Fast.equal_to &h &h = true <-> &h = &h
@@ -6636,8 +6575,7 @@ Theorem minimality
 Proof.
   intros A le total h m s e.
   match &h with | | l a r k end.
-  - simpl in &e.
-    ex &e quodlibet.
+  - ex &e quodlibet.
   - simpl in &e.
     let proof am := Option.some.injectivity &e.
     let proof s0 := simpl &s.
@@ -6665,7 +6603,6 @@ Theorem identity
   : forall {A : Type} (le : A -> A -> Bool) (h : Heap A), merge le Leaf h = h.
 Proof.
   intros A le h.
-  simpl in |- *.
   quod idem est.
 Qed.
 
@@ -6681,7 +6618,6 @@ Proof.
   intros A le l1 a1 r1 k1 l2 a2 r2 k2 c.
   simpl in |- *.
   leibniz &c in |- *.
-  simpl in |- *.
   quod idem est.
 Qed.
 
@@ -6695,10 +6631,8 @@ Theorem identity
 Proof.
   intros A le h.
   match &h with | | l a r k end.
-  - simpl in |- *.
-    quod idem est.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
+  - quod idem est.
 Qed.
 
 (* Tree.Heap.Min.merging.right.specification *)
@@ -6713,7 +6647,6 @@ Proof.
   intros A le l1 a1 r1 k1 l2 a2 r2 k2 c.
   simpl in |- *.
   leibniz &c in |- *.
-  simpl in |- *.
   quod idem est.
 Qed.
 
@@ -6850,7 +6783,6 @@ Proof.
   match &h1 with | Leaf | Node (l1 by _) a1 (r1 by IH1) k1 end per Tree.Heap.induction.
   - intro h2.
     leibniz (merging.left.identity &le &h2) in |- *.
-    simpl in |- *.
     quod idem est.
   - intro h2.
     match &h2 with | Leaf | Node (l2 by _) a2 (r2 by IH2) k2 end per Tree.Heap.induction.
@@ -6973,8 +6905,7 @@ Theorem order
 Proof.
   intros A le total transitive h a h' s e.
   match &h with | | l b r k end.
-  - simpl in &e.
-    ex &e quodlibet.
+  - ex &e quodlibet.
   - simpl in &e.
     let proof f := Option.some.injectivity &e.
     match (Product.introduction.injectivity &f) with | _ g end.
@@ -6993,8 +6924,7 @@ Theorem rank
 Proof.
   intros A le h a h' g e.
   match &h with | | l b r k end.
-  - simpl in &e.
-    ex &e quodlibet.
+  - ex &e quodlibet.
   - simpl in &e.
     let proof f := Option.some.injectivity &e.
     match (Product.introduction.injectivity &f) with | _ d end.
@@ -7015,8 +6945,7 @@ Theorem minimality
 Proof.
   intros A le h a h' s e.
   match &h with | | l b r k end.
-  - simpl in &e.
-    ex &e quodlibet.
+  - ex &e quodlibet.
   - simpl in &e.
     let proof f := Option.some.injectivity &e.
     match (Product.introduction.injectivity &f) with | ba g end.
@@ -7035,8 +6964,7 @@ Theorem counting
 Proof.
   intros A le p h a h' e.
   match &h with | | l b r k end.
-  - simpl in &e.
-    ex &e quodlibet.
+  - ex &e quodlibet.
   - simpl in &e.
     let proof f := Option.some.injectivity &e.
     match (Product.introduction.injectivity &f) with | ba g end.

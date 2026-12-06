@@ -34,7 +34,6 @@ Module pushing. (* Stack.pushing *)
 Theorem retrieval : forall {A : Type} (a : A) (s : Stack A), top (push a s) = Some a.
 Proof.
   intros A a s.
-  simpl in |- *.
   quod idem est.
 Qed.
 
@@ -48,7 +47,6 @@ Module inversion. (* Stack.popping.inversion *)
 Theorem pushing : forall {A : Type} (a : A) (s : Stack A), pop (push a s) = Some (a, s).
 Proof.
   intros A a s.
-  simpl in |- *.
   quod idem est.
 Qed.
 

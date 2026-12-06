@@ -1013,11 +1013,9 @@ Proof.
   intros x.
   divide et impera.
   - match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
-    simpl in |- *.
     quod idem est.
   - leibniz (conjunction.commutativity &x (~. Zero)) in |- *.
     match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
-    simpl in |- *.
     quod idem est.
 Qed.
 
@@ -1180,11 +1178,9 @@ Proof.
   intros x.
   divide et impera.
   - match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
-    simpl in |- *.
     quod idem est.
   - leibniz (disjunction.commutativity &x Zero) in |- *.
     match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
-    simpl in |- *.
     quod idem est.
 Qed.
 
@@ -1259,11 +1255,9 @@ Proof.
   intros x.
   divide et impera.
   - match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
-    simpl in |- *.
     quod idem est.
   - leibniz (sejunction.commutativity &x Zero) in |- *.
     match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
-    simpl in |- *.
     quod idem est.
 Qed.
 
@@ -1300,8 +1294,6 @@ Module left. (* Byte.rotation.left *)
 Theorem period : forall (x : Byte), rotate.left x 1000%nat0_fast = x.
 Proof.
   intros x.
-  simpl rotate.left, Nat0.Fast.modulo, Nat0.Fast.div in |- *.
-  simpl in |- *.
   quod idem est.
 Qed.
 
@@ -1315,7 +1307,6 @@ Proof.
   {
     intros y.
     match &y with | introduction y7 y6 y5 y4 y3 y2 y1 y0 end.
-    simpl in |- *.
     quod idem est.
   }
   lemma undone
@@ -1342,7 +1333,6 @@ Proof.
                 &n')
               &n'.
       {
-        simpl in |- *.
         quod idem est.
       }
       leibniz
@@ -1368,8 +1358,6 @@ Module right. (* Byte.rotation.right *)
 Theorem period : forall (x : Byte), rotate.right x 1000%nat0_fast = x.
 Proof.
   intros x.
-  simpl rotate.right, Nat0.Fast.modulo, Nat0.Fast.div in |- *.
-  simpl in |- *.
   quod idem est.
 Qed.
 
@@ -1383,7 +1371,6 @@ Proof.
   {
     intros y.
     match &y with | introduction y7 y6 y5 y4 y3 y2 y1 y0 end.
-    simpl in |- *.
     quod idem est.
   }
   lemma undone
@@ -1410,7 +1397,6 @@ Proof.
                 &n')
               Nat.Fast.Unity.
       {
-        simpl in |- *.
         quod idem est.
       }
       leibniz
@@ -1456,7 +1442,7 @@ Proof.
     match &x2 with | | end;
     match &x1 with | | end;
     match &x0 with | | end;
-    ipso (Identity.reflexivity _).
+    quod idem est.
 Qed.
 
 (* Byte.conversion.literal.byte.retraction *)
@@ -1482,7 +1468,7 @@ Proof.
     | | | | | | | | | | | | | | | |
     | | | | | | | | | | | | | | | |
   end;
-    ipso (Identity.reflexivity _).
+    quod idem est.
 Qed.
 
 Module mapping. (* Byte.conversion.literal.byte.mapping *)
@@ -1495,8 +1481,7 @@ Theorem section
 Proof.
   intros l.
   match &l with | Nil | Cons x (l' by IH) end per List.induction.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
   - simpl in |- *.
     leibniz (conversion.literal.byte.section &x), &IH in |- *.
     quod idem est.
@@ -1561,7 +1546,6 @@ Proof.
       (modus aequans (Bit.equality.reflection &x1 &x1), (Identity.reflexivity &x1)),
       (modus aequans (Bit.equality.reflection &x0 &x0), (Identity.reflexivity &x0))
       in |- *.
-    simpl in |- *.
     quod idem est.
 Qed.
 

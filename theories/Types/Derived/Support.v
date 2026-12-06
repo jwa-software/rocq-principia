@@ -219,7 +219,7 @@ Proof.
     + intro e.
       ipso &zx.
     + intro e.
-      ipso (Identity.reflexivity &zero).
+      quod idem est.
 Qed.
 
 (* No [~ (one = zero)] is needed: when [one] is [zero], every indicator is
@@ -239,13 +239,13 @@ Proof.
     {
       simpl indicator in |- *.
       leibniz &c in |- *.
-      ipso (Identity.reflexivity &one).
+      quod idem est.
     }
     leibniz &i in |- *.
     divide et impera.
     + simpl indicator in |- *.
       match (test &zero &one) with | | end |- d.
-      * ipso (Identity.reflexivity &one).
+      * quod idem est.
       * let proof z := modus aequans (testing.refutation &zero &one), &d.
         ipso &z.
     + match (Monoid.identity (op := &mul) &one) with | l _ end.
@@ -254,14 +254,14 @@ Proof.
     {
       simpl indicator in |- *.
       leibniz &c in |- *.
-      ipso (Identity.reflexivity &zero).
+      quod idem est.
     }
     leibniz &i in |- *.
     divide et impera.
     + simpl indicator in |- *.
       let proof t := modus aequans (testing.refutation &zero &zero), (Identity.reflexivity &zero).
       leibniz &t in |- *.
-      ipso (Identity.reflexivity &zero).
+      quod idem est.
     + match (Semi.Ring.annihilation &zero) with | l _ end.
       ipso &l.
 Qed.

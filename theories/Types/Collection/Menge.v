@@ -259,8 +259,6 @@ Theorem emptiness
   : forall {A : Type} (compare : A -> A -> Comparison) (a : A), test.member a (empty compare) = false.
 Proof.
   intros A compare a.
-  simpl test.member, convert.into.avl, empty in |- *.
-  simpl in |- *.
   quod idem est.
 Qed.
 
@@ -399,7 +397,6 @@ Proof.
     lemma step
       : List.fold.left &ins &s0 (&b :: &k')%list = List.fold.left &ins (&ins &s0 &b) &k'.
     {
-      simpl in |- *.
       quod idem est.
     }
     leibniz &step in |- *.
@@ -605,8 +602,6 @@ Theorem emptiness
       @convert.from.list A compare lt C []%list = empty compare.
 Proof.
   intros A compare lt C.
-  simpl convert.from.list in |- *.
-  simpl in |- *.
   quod idem est.
 Qed.
 
@@ -624,7 +619,6 @@ Proof.
     (List.folding.left.composition.over.concatenation
       (fun (s : Sorted &compare) (b : &A) . insert b s) (empty &compare) &l (&a :: [])%list)
     in |- *.
-  simpl in |- *.
   quod idem est.
 Qed.
 
@@ -763,7 +757,6 @@ Proof.
         : List.fold.left (fun (u : Sorted &compare) (c : &A) . insert c u) &s0 (&b :: &k')%list
           = List.fold.left (fun (u : Sorted &compare) (c : &A) . insert c u) (insert &b &s0) &k'.
       {
-        simpl in |- *.
         quod idem est.
       }
       leibniz &step in |- *.
@@ -799,8 +792,6 @@ Proof.
   let proof l1 := &built (List.filter &p (convert.into.list &s)) (empty &compare).
   lemma z : size (empty &compare) = 0%nat0_fast.
   {
-    simpl size, convert.into.avl, empty in |- *.
-    simpl in |- *.
     quod idem est.
   }
   leibniz &z in &l1.
@@ -917,7 +908,6 @@ Proof.
         : List.fold.left (fun (u : Sorted &compare) (c : &A) . insert c u) &s0 (&b :: &k')%list
           = List.fold.left (fun (u : Sorted &compare) (c : &A) . insert c u) (insert &b &s0) &k'.
       {
-        simpl in |- *.
         quod idem est.
       }
       leibniz &step in |- *.
@@ -1080,7 +1070,6 @@ Proof.
       modus aequans &f, &h |- both.
       match &both with | cs n end.
       leibniz &c in &n.
-      simpl in &n.
       ex &n quodlibet.
     + intro h.
       match &h with | cs f' end.
@@ -1095,7 +1084,6 @@ Proof.
       lemma n : Bool.negate (test.member &b &t) = true.
       {
         leibniz &c in |- *.
-        simpl in |- *.
         quod idem est.
       }
       ipso (modus aequans &f, (conjoin &cs, &n)).
@@ -1165,7 +1153,6 @@ Proof.
       lemma step
         : List.fold.left &all &b0 (&a :: &k')%list = List.fold.left &all (&all &b0 &a) &k'.
       {
-        simpl in |- *.
         quod idem est.
       }
       leibniz &step in |- *.

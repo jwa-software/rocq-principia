@@ -236,6 +236,14 @@ Ltac2 is_equality (head : constr) : bool :=
   | None => false
   end.
 
+(* Whether a statement is an equation [<a> = <b>] as it is written. *)
+Ltac2 is_equation (t : constr) : bool :=
+  match Constr.Unsafe.kind t with
+  | Constr.Unsafe.App head args =>
+      if Int.lt (Array.length args) 2 then false else is_equality head
+  | _ => false
+  end.
+
 (* The symmetry law of the equation [equality] names, set with
  * [Ltac2 Set] by the file that proves it; until then nothing is flipped.
  *)
