@@ -2527,6 +2527,12 @@ Proof.
   per reflexionem.
 Qed.
 
+Example core_tactic_all_delivers_per_reflexionem_on_a_prime_of_three_digits
+  : Nat0.Prime 997%n0 /\ ~ Nat0.Prime 999%n0.
+Proof.
+  divide et impera; per reflexionem.
+Qed.
+
 Example core_tactic_all_delivers_per_reflexionem_on_a_test_under_assert
   : ((1%n0 :: 2%n0 :: 3%n0 :: [])%list contains_member 2%n0)%container.
 Proof.
