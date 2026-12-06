@@ -1967,11 +1967,8 @@ Proof.
   lemma bools : forall (b1 : Bool) (b2 : Bool), (b1 = true <-> b2 = true) -> b1 = b2.
   {
     intros b1 b2 h.
-    match &b1 with | | end; match &b2 with | | end.
-    - quod idem est.
-    - ex (modus aequans &h, (refl true)) quodlibet.
-    - ex (modus aequans &h, (refl true)) quodlibet.
-    - quod idem est.
+    match &b1 with | | end; match &b2 with | | end;
+      try quod idem est, ex (modus aequans &h, (refl true)) quodlibet.
   }
   simpl test.equivalent in |- *.
   let proof both

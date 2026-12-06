@@ -6486,25 +6486,24 @@ Proof.
     ipso (Nat0.addition.left.commutativity _ _ _).
   }
   simpl node in |- *.
-  match (Nat0.Fast.compare (rank &l) (rank &r)) with | | | end.
-  - leibniz (conversion.counting &p &r &a &l (++ rank &l)) in |- *.
-    leibniz
-      (Nat0.Fast.addition.commutativity
-        (List.count &p (&a :: [])) (List.count &p (convert.into.list &l)))
-      in |- *.
-    leibniz
-      (&swap
-        (List.count &p (convert.into.list &r))
-        (List.count &p (convert.into.list &l))
-        (List.count &p (&a :: [])))
-      in |- *.
-    leibniz
-      (Nat0.Fast.addition.commutativity
-        (List.count &p (convert.into.list &r)) (List.count &p (&a :: [])))
-      in |- *.
-    quod idem est.
-  - ipso (conversion.counting &p &l &a &r (++ rank &r)).
-  - ipso (conversion.counting &p &l &a &r (++ rank &r)).
+  match (Nat0.Fast.compare (rank &l) (rank &r)) with | | | end;
+    try? ipso (conversion.counting &p &l &a &r (++ rank &r)).
+  leibniz (conversion.counting &p &r &a &l (++ rank &l)) in |- *.
+  leibniz
+    (Nat0.Fast.addition.commutativity
+      (List.count &p (&a :: [])) (List.count &p (convert.into.list &l)))
+    in |- *.
+  leibniz
+    (&swap
+      (List.count &p (convert.into.list &r))
+      (List.count &p (convert.into.list &l))
+      (List.count &p (&a :: [])))
+    in |- *.
+  leibniz
+    (Nat0.Fast.addition.commutativity
+      (List.count &p (convert.into.list &r)) (List.count &p (&a :: [])))
+    in |- *.
+  quod idem est.
 Qed.
 
 (* Tree.Heap.construction.rank *)

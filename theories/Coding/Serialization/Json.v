@@ -2151,20 +2151,10 @@ Lemma inexhaustibility
 Proof.
   intros A F m r e.
   match (read.digits &m) with | d' r' end.
-  match &d' with | | t | t | t | t | t | t | t | t | t | t end.
-  - match &m with | | d l' end.
-    + ex (refusal.reason &e) quodlibet.
-    + ex (refusal.reason &e) quodlibet.
-  - ex &e quodlibet.
-  - ex &e quodlibet.
-  - ex &e quodlibet.
-  - ex &e quodlibet.
-  - ex &e quodlibet.
-  - ex &e quodlibet.
-  - ex &e quodlibet.
-  - ex &e quodlibet.
-  - ex &e quodlibet.
-  - ex &e quodlibet.
+  match &d' with | | t | t | t | t | t | t | t | t | t | t end; try? ex &e quodlibet.
+  match &m with | | d l' end.
+  - ex (refusal.reason &e) quodlibet.
+  - ex (refusal.reason &e) quodlibet.
 Qed.
 
 End nonempty. (* Json.reading.digits.nonempty *)
@@ -2378,18 +2368,8 @@ Proof.
             Result.Ok (Bin.Signed.convert.from.nat0.fast (Nat0.Fast.convert.from.dec 0%nat0_fast y), l')%prod
         end.
   {
-    match (Nat.Fast.convert.into.dec &q) with | | d | d | d | d | d | d | d | d | d | d end.
-    - ex &positive quodlibet.
-    - ex &positive quodlibet.
-    - ipso (Identity.reflexivity _).
-    - ipso (Identity.reflexivity _).
-    - ipso (Identity.reflexivity _).
-    - ipso (Identity.reflexivity _).
-    - ipso (Identity.reflexivity _).
-    - ipso (Identity.reflexivity _).
-    - ipso (Identity.reflexivity _).
-    - ipso (Identity.reflexivity _).
-    - ipso (Identity.reflexivity _).
+    match (Nat.Fast.convert.into.dec &q) with | | d | d | d | d | d | d | d | d | d | d end;
+      try ex &positive quodlibet, ipso (Identity.reflexivity _).
   }
   leibniz &unfolded, &digits in |- *.
   match (Nat.Fast.convert.into.dec &q) with | | d | d | d | d | d | d | d | d | d | d end.
@@ -2567,18 +2547,8 @@ Lemma positivity
 Proof.
   intros p r.
   let proof positive := Nat.Fast.dec.leading.positivity &p.
-  match (Nat.Fast.convert.into.dec &p) with | | d | d | d | d | d | d | d | d | d | d end.
-  - ex &positive quodlibet.
-  - ex &positive quodlibet.
-  - ipso (Identity.reflexivity _).
-  - ipso (Identity.reflexivity _).
-  - ipso (Identity.reflexivity _).
-  - ipso (Identity.reflexivity _).
-  - ipso (Identity.reflexivity _).
-  - ipso (Identity.reflexivity _).
-  - ipso (Identity.reflexivity _).
-  - ipso (Identity.reflexivity _).
-  - ipso (Identity.reflexivity _).
+  match (Nat.Fast.convert.into.dec &p) with | | d | d | d | d | d | d | d | d | d | d end;
+    try ex &positive quodlibet, ipso (Identity.reflexivity _).
 Qed.
 
 (* A [0] is read as the magnitude 0. *)
@@ -2976,18 +2946,15 @@ Theorem inversion
       = Result.map (Product.map.first (fun (s : List Utf8) . c :: s)) (read.characters l).
 Proof.
   intros c l.
-  match &c with | x p | x y p | x y z p | x y z w p end.
-  - match &x with | b7 b6 b5 b4 b3 b2 b1 b0 end.
-    match &b7 with | | end.
-    + match &p with end.
-      match &b6 with | | end; match &b5 with | | end; match &b4 with | | end;
-        match &b3 with | | end; match &b2 with | | end; match &b1 with | | end;
-        match &b0 with | | end; ipso (Identity.reflexivity _).
-    + simpl in &p.
-      ex &p quodlibet.
-  - ipso (Identity.reflexivity _).
-  - ipso (Identity.reflexivity _).
-  - ipso (Identity.reflexivity _).
+  match &c with | x p | x y p | x y z p | x y z w p end; try? ipso (Identity.reflexivity _).
+  match &x with | b7 b6 b5 b4 b3 b2 b1 b0 end.
+  match &b7 with | | end.
+  - match &p with end.
+    match &b6 with | | end; match &b5 with | | end; match &b4 with | | end;
+      match &b3 with | | end; match &b2 with | | end; match &b1 with | | end;
+      match &b0 with | | end; ipso (Identity.reflexivity _).
+  - simpl in &p.
+    ex &p quodlibet.
 Qed.
 
 End character. (* Json.reading.character *)
