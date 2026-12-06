@@ -515,6 +515,11 @@ Example types_collection_all_delivers_list_merging_length
       List.length (List.merge le l1 l2) = (List.length l1 + List.length l2)%nat0_fast
   := @List.merging.length.
 
+Example types_collection_all_delivers_list_merging_count
+  : forall (A : Type) (le : A -> A -> Bool) (p : A -> Bool) (l1 : List A) (l2 : List A),
+      List.count p (List.merge le l1 l2) = (List.count p l1 + List.count p l2)%nat0_fast
+  := @List.merging.count.
+
 Example types_collection_all_delivers_list_merging_sortedness
   : forall (A : Type) (le : A -> A -> Bool),
       (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
@@ -544,6 +549,12 @@ Example types_collection_all_delivers_list_sorting_merge_push_length
       List.length (List.fold.right (List.merge le) List.Nil (List.sort.merge.push le l s))
       = (List.length l + List.length (List.fold.right (List.merge le) List.Nil s))%nat0_fast
   := @List.sorting.merge.push.length.
+
+Example types_collection_all_delivers_list_sorting_merge_push_count
+  : forall (A : Type) (le : A -> A -> Bool) (p : A -> Bool) (s : List (List A)) (l : List A),
+      List.count p (List.fold.right (List.merge le) List.Nil (List.sort.merge.push le l s))
+      = (List.count p l + List.count p (List.fold.right (List.merge le) List.Nil s))%nat0_fast
+  := @List.sorting.merge.push.count.
 
 Example types_collection_all_delivers_list_sorting_merge_push_sortedness
   : forall (A : Type) (le : A -> A -> Bool),
@@ -580,6 +591,21 @@ Example types_collection_all_delivers_list_sorting_merge_preservation_length
   : forall (A : Type) (le : A -> A -> Bool) (l : List A),
       List.length (List.sort.merge le l) = List.length l
   := @List.sorting.merge.preservation.length.
+
+Example types_collection_all_delivers_list_sorting_merge_preservation_count
+  : forall (A : Type) (le : A -> A -> Bool) (p : A -> Bool) (l : List A),
+      List.count p (List.sort.merge le l) = List.count p l
+  := @List.sorting.merge.preservation.count.
+
+Example types_collection_all_delivers_list_insertion_count
+  : forall (A : Type) (le : A -> A -> Bool) (p : A -> Bool) (a : A) (l : List A),
+      List.count p (List.insert le a l) = List.count p (a :: l)%list
+  := @List.insertion.count.
+
+Example types_collection_all_delivers_list_sorting_insertion_preservation_count
+  : forall (A : Type) (le : A -> A -> Bool) (p : A -> Bool) (l : List A),
+      List.count p (List.sort.insertion le l) = List.count p l
+  := @List.sorting.insertion.preservation.count.
 
 Example types_collection_all_computes_list_sort_merge
   : List.sort.merge Nat0.less_than_or_equal_to
