@@ -15,6 +15,7 @@ From Principia Require Export Core.Tactic.DE_MORGAN.
 From Principia Require Export Core.Tactic.DNI.
 From Principia Require Export Core.Tactic.EUCLID.
 From Principia Require Export Core.Tactic.EXISTS.
+From Principia Require Export Core.Tactic.EXUE.
 From Principia Require Export Core.Tactic.Join.All.
 From Principia Require Export Core.Tactic.MUTATIS_MUTANDIS.
 From Principia Require Export Core.Tactic.Modus.All.

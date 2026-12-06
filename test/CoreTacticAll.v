@@ -1179,6 +1179,118 @@ Proof.
   match &n with | One | Successor n' end; ex &e quodlibet.
 Qed.
 
+Example core_tactic_all_delivers_exue
+  : forall (a : Nat) (b : Nat), Nat.Successor a = Nat.Successor b -> a = b.
+Proof.
+  intros a b e.
+  exue &e |- facto.
+  ipso facto.
+Qed.
+
+Example core_tactic_all_delivers_exue_one_layer_at_a_line
+  : forall (a : Nat) (b : Nat),
+      Nat.Successor (Nat.Successor a) = Nat.Successor (Nat.Successor b) -> a = b.
+Proof.
+  intros a b e.
+  exue &e |- k.
+  exue &k |- facto.
+  ipso facto.
+Qed.
+
+Example core_tactic_all_delivers_exue_an_equation_for_each_argument
+  : forall (a : Nat) (b : Nat) (l : List Nat) (m : List Nat),
+      (a :: l)%list = (b :: m)%list -> a = b /\ l = m.
+Proof.
+  intros a b l m e.
+  exue &e |- head tail.
+  ipso (conjoin &head, &tail).
+Qed.
+
+Example core_tactic_all_delivers_exue_on_equal_arguments
+  : forall (a : Nat) (b : Nat) (l : List Nat), (a :: l)%list = (b :: l)%list -> l = l.
+Proof.
+  intros a b l e.
+  exue &e |- head tail.
+  ipso &tail.
+Qed.
+
+Example core_tactic_all_delivers_exue_on_sides_that_compute_to_a_constructor
+  : forall (a : Nat) (b : Nat), Nat.add Nat.One a = Nat.add Nat.One b -> a = b.
+Proof.
+  intros a b e.
+  exue &e |- facto.
+  ipso facto.
+Qed.
+
+Example core_tactic_all_delivers_exue_on_a_term
+  : forall (a : Nat) (b : Nat), (Verum -> Some a = Some b) -> a = b.
+Proof.
+  intros a b f.
+  exue (&f I) |- facto.
+  ipso facto.
+Qed.
+
+Example core_tactic_all_delivers_exue_refusing_what_is_no_equation
+  : forall (A : Prop), A -> A.
+Proof.
+  intros A a.
+  Fail exue &a |- k.
+  ipso &a.
+Qed.
+
+Example core_tactic_all_delivers_exue_refusing_a_side_no_constructor_builds
+  : forall (a : Nat) (b : Nat), Nat.Successor a = b -> Nat.Successor a = b.
+Proof.
+  intros a b e.
+  Fail exue &e |- k.
+  ipso &e.
+Qed.
+
+Example core_tactic_all_delivers_exue_refusing_two_constructors
+  : forall (a : Nat) (B : Prop), Nat.Successor a = Nat.One -> B.
+Proof.
+  intros a B e.
+  Fail exue &e |- k.
+  ex &e quodlibet.
+Qed.
+
+Example core_tactic_all_delivers_exue_refusing_a_constructor_without_an_argument
+  : Nat.One = Nat.One -> Verum.
+Proof.
+  intros e.
+  Fail exue &e |- k.
+  ipso I.
+Qed.
+
+Example core_tactic_all_delivers_exue_refusing_a_wrong_number_of_names
+  : forall (a : Nat) (b : Nat) (l : List Nat) (m : List Nat),
+      (a :: l)%list = (b :: m)%list -> a = b.
+Proof.
+  intros a b l m e.
+  Fail exue &e |- head.
+  Fail exue &e |- head tail rest.
+  exue &e |- head tail.
+  ipso &head.
+Qed.
+
+Example core_tactic_all_delivers_exue_refusing_a_name_of_the_context
+  : forall (a : Nat) (b : Nat), Nat.Successor a = Nat.Successor b -> a = b.
+Proof.
+  intros a b e.
+  Fail exue &e |- e.
+  exue &e |- facto.
+  ipso facto.
+Qed.
+
+Example core_tactic_all_delivers_exue_refusing_an_argument_of_a_dependent_type
+  : forall (a : Nat) (b : Nat) (p : a = a) (q : b = b),
+      Sigma.introduction (B := fun (n : Nat) . n = n) a p = Sigma.introduction b q -> Verum.
+Proof.
+  intros a b p q e.
+  Fail exue &e |- witness evidence.
+  ipso I.
+Qed.
+
 Example core_tactic_all_delivers_lemma
   : forall (A : Prop) (B : Prop), A -> (A -> B) -> B.
 Proof.
