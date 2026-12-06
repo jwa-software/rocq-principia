@@ -83,6 +83,61 @@ Example coding_machine_all_computes_byte_rotate_left
           0 0 0 0 0 0 1 1
   := Identity.reflexivity _.
 
+Example coding_machine_all_computes_byte_modulus
+  : Byte.modulus = 100000000%nat_fast
+  := Identity.reflexivity _.
+
+Example coding_machine_all_computes_byte_convert_into_nat0_fast
+  : Byte.convert.into.nat0.fast
+      (Byte.introduction
+        1 0 1 0 0 1 0 1)
+      = 10100101%nat0_fast
+  := Identity.reflexivity _.
+
+Example coding_machine_all_computes_byte_convert_from_nat0_fast
+  : Byte.convert.from.nat0.fast 1110100101%nat0_fast
+      = Byte.introduction
+          1 0 1 0 0 1 0 1
+  := Identity.reflexivity _.
+
+Example coding_machine_all_computes_byte_append_nat0_fast
+  : Byte.append.nat0.fast 11%nat0_fast
+      (Byte.introduction
+        1 0 1 0 0 1 0 1)
+      = 1110100101%nat0_fast
+  := Identity.reflexivity _.
+
+Example coding_machine_all_computes_byte_split_nat0_fast
+  : Byte.split.nat0.fast 1110100101%nat0_fast
+      = (Byte.introduction
+          1 0 1 0 0 1 0 1,
+        11%nat0_fast)%prod
+  := Identity.reflexivity _.
+
+Example coding_machine_all_delivers_byte_conversion_nat0_fast_boundedness
+  : forall (x : Byte), (Byte.convert.into.nat0.fast x < Byte.modulus)%nat0_fast
+  := Byte.conversion.nat0.fast.boundedness.
+
+Example coding_machine_all_delivers_byte_conversion_nat0_fast_section
+  : forall (x : Byte), Byte.convert.from.nat0.fast (Byte.convert.into.nat0.fast x) = x
+  := Byte.conversion.nat0.fast.section.
+
+Example coding_machine_all_delivers_byte_conversion_nat0_fast_reduction
+  : forall (n : Nat0.Fast),
+      Byte.convert.into.nat0.fast (Byte.convert.from.nat0.fast n) = (n %. Byte.modulus)%nat0_fast
+  := Byte.conversion.nat0.fast.reduction.
+
+Example coding_machine_all_delivers_byte_conversion_nat0_fast_appending
+  : forall (n : Nat0.Fast) (x : Byte),
+      Byte.append.nat0.fast n x = (n * Byte.modulus + Byte.convert.into.nat0.fast x)%nat0_fast
+  := Byte.conversion.nat0.fast.appending.
+
+Example coding_machine_all_delivers_byte_conversion_nat0_fast_splitting
+  : forall (n : Nat0.Fast),
+      Byte.split.nat0.fast n
+      = (Byte.convert.from.nat0.fast n, (n /. Byte.modulus)%nat0_fast)%prod
+  := Byte.conversion.nat0.fast.splitting.
+
 Example coding_machine_all_delivers_bit_binary_carry
   : forall (carry : Bit) (a : Bit) (b : Bit),
       (Bit.convert.into.nat0.fast carry + Bit.convert.into.nat0.fast a + Bit.convert.into.nat0.fast b

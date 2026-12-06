@@ -14,6 +14,7 @@ From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Base.Comparison.
 From Principia Require Import Types.Collection.List.
 From Principia Require Import Types.Former.Option.
+From Principia Require Import Types.Former.Product.
 From Principia Require Import Types.Literal.Literal.
 From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat0.
@@ -35,6 +36,11 @@ Abbreviation Byte := T.
 Definition Zero :=
   Byte.introduction
     0 0 0 0 0 0 0 0.
+
+(* The number of values, 256 (2^8), written in binary digits. *)
+(* Byte.modulus *)
+(* [Nat.Fast] *)
+Definition modulus := 100000000%nat_fast.
 
 (* Bit by bit, the most significant first. *)
 (* Byte.equal_to *)
@@ -281,7 +287,60 @@ Definition digit := fun (x : Option Byte) (d3 : Bit) (d2 : Bit) (d1 : Bit) (d0 :
   | _ => None
   end.
 
+Module nat0. (* Byte.append.nat0 *)
+
+(* [n] with the eight bits of [x] written after its lowest bit: 256 times
+ * [n], plus the value of [x].
+ *)
+(* Byte.append.nat0.fast *)
+(* [Nat0.Fast -> Byte -> Nat0.Fast] *)
+Definition fast := fun (n : Nat0.Fast) (x : Byte) .
+  match x with
+  | Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0 =>
+      Nat0.Fast.append.bit (Bit.convert.into.bool x0)
+        (Nat0.Fast.append.bit (Bit.convert.into.bool x1)
+          (Nat0.Fast.append.bit (Bit.convert.into.bool x2)
+            (Nat0.Fast.append.bit (Bit.convert.into.bool x3)
+              (Nat0.Fast.append.bit (Bit.convert.into.bool x4)
+                (Nat0.Fast.append.bit (Bit.convert.into.bool x5)
+                  (Nat0.Fast.append.bit (Bit.convert.into.bool x6)
+                    (Nat0.Fast.append.bit (Bit.convert.into.bool x7) n)))))))
+  end.
+
+End nat0. (* Byte.append.nat0 *)
+
 End append. (* Byte.append *)
+
+Module split. (* Byte.split *)
+
+Module nat0. (* Byte.split.nat0 *)
+
+(* The lowest eight bits of [n] as a byte, and [n] without them. *)
+(* Byte.split.nat0.fast *)
+(* [Nat0.Fast -> Product Byte Nat0.Fast] *)
+Definition fast := fun (n : Nat0.Fast) .
+  let lowest := fun (m : Nat0.Fast) .
+    match m with
+    | Nat0.Fast.Zero                             => Bit.Zero
+    | Nat0.Fast.Positive Nat.Fast.Unity          => Bit.One
+    | Nat0.Fast.Positive (Nat.Fast.AppendZero _) => Bit.Zero
+    | Nat0.Fast.Positive (Nat.Fast.AppendOne _)  => Bit.One
+    end in
+  let n1 := Nat0.Fast.halve n in
+  let n2 := Nat0.Fast.halve n1 in
+  let n3 := Nat0.Fast.halve n2 in
+  let n4 := Nat0.Fast.halve n3 in
+  let n5 := Nat0.Fast.halve n4 in
+  let n6 := Nat0.Fast.halve n5 in
+  let n7 := Nat0.Fast.halve n6 in
+  let n8 := Nat0.Fast.halve n7 in
+  (Byte.introduction
+    (lowest n7) (lowest n6) (lowest n5) (lowest n4) (lowest n3) (lowest n2) (lowest n1) (lowest n),
+    n8)%prod.
+
+End nat0. (* Byte.split.nat0 *)
+
+End split. (* Byte.split *)
 
 Module digit. (* Byte.digit *)
 
@@ -316,6 +375,15 @@ End digit. (* Byte.digit *)
 Module convert. (* Byte.convert *)
 
 Module into. (* Byte.convert.into *)
+
+Module nat0. (* Byte.convert.into.nat0 *)
+
+(* The value of [x], from 0 to 255. *)
+(* Byte.convert.into.nat0.fast *)
+(* [Byte -> Nat0.Fast] *)
+Definition fast := fun (x : Byte) . append.nat0.fast Nat0.Fast.Zero x.
+
+End nat0. (* Byte.convert.into.nat0 *)
 
 (* [x] as a literal of two hexadecimal digits. *)
 (* Byte.convert.into.numeral *)
@@ -598,6 +666,15 @@ End literal. (* Byte.convert.into.literal *)
 End into. (* Byte.convert.into *)
 
 Module from. (* Byte.convert.from *)
+
+Module nat0. (* Byte.convert.from.nat0 *)
+
+(* The lowest eight bits of [n]. *)
+(* Byte.convert.from.nat0.fast *)
+(* [Nat0.Fast -> Byte] *)
+Definition fast := fun (n : Nat0.Fast) . (pi_1 (split.nat0.fast n))%prod.
+
+End nat0. (* Byte.convert.from.nat0 *)
 
 (* [x] with the hexadecimal digits [h] appended, most significant first. *)
 (* Byte.convert.from.hex *)
@@ -1492,6 +1569,132 @@ End mapping. (* Byte.conversion.literal.byte.mapping *)
 End byte. (* Byte.conversion.literal.byte *)
 
 End literal. (* Byte.conversion.literal *)
+
+Module nat0. (* Byte.conversion.nat0 *)
+
+Module fast. (* Byte.conversion.nat0.fast *)
+
+(* Byte.conversion.nat0.fast.boundedness *)
+Theorem boundedness
+  : forall (x : Byte), (convert.into.nat0.fast x < modulus)%nat0_fast.
+Proof.
+  intro x.
+  match
+    (Nat0.Fast.comparison.specification (convert.into.nat0.fast &x) modulus)
+    with | strict _ end.
+  lemma less
+    : Nat0.Fast.compare (convert.into.nat0.fast &x) modulus = Comparison.Less.
+  {
+    match &x with | x7 x6 x5 x4 x3 x2 x1 x0 end.
+    match &x7 with | | end; match &x6 with | | end; match &x5 with | | end;
+      match &x4 with | | end; match &x3 with | | end; match &x2 with | | end;
+      match &x1 with | | end; match &x0 with | | end; quod idem est.
+  }
+  ipso (modus aequans &strict, &less).
+Qed.
+
+(* Byte.conversion.nat0.fast.section *)
+Theorem section
+  : forall (x : Byte), convert.from.nat0.fast (convert.into.nat0.fast x) = x.
+Proof.
+  intro x.
+  match &x with | x7 x6 x5 x4 x3 x2 x1 x0 end.
+  match &x7 with | | end; match &x6 with | | end; match &x5 with | | end;
+    match &x4 with | | end; match &x3 with | | end; match &x2 with | | end;
+    match &x1 with | | end; match &x0 with | | end; quod idem est.
+Qed.
+
+(* Byte.conversion.nat0.fast.appending *)
+Theorem appending
+  : forall (n : Nat0.Fast) (x : Byte),
+      append.nat0.fast n x = (n * modulus + convert.into.nat0.fast x)%nat0_fast.
+Proof.
+  intros n x.
+  leibniz (Nat0.Fast.multiplication.commutativity &n (Nat0.Fast.Positive modulus)) in |- *.
+  match &x with | x7 x6 x5 x4 x3 x2 x1 x0 end.
+  match &n with | | p end;
+    match &x7 with | | end; match &x6 with | | end; match &x5 with | | end;
+    match &x4 with | | end; match &x3 with | | end; match &x2 with | | end;
+    match &x1 with | | end; match &x0 with | | end; quod idem est.
+Qed.
+
+(* A number is its lowest byte written after the rest of it. *)
+(* Byte.conversion.nat0.fast.split_recomposition *)
+Local Lemma split_recomposition
+  : forall (n : Nat0.Fast),
+      (append.nat0.fast (pi_2 (split.nat0.fast n)) (pi_1 (split.nat0.fast n)))%prod = n.
+Proof.
+  intro n.
+  match &n with | | p end.
+  - quod idem est.
+  - match &p with | | p1 | p1 end; try? quod idem est;
+      match &p1 with | | p2 | p2 end; try? quod idem est;
+      match &p2 with | | p3 | p3 end; try? quod idem est;
+      match &p3 with | | p4 | p4 end; try? quod idem est;
+      match &p4 with | | p5 | p5 end; try? quod idem est;
+      match &p5 with | | p6 | p6 end; try? quod idem est;
+      match &p6 with | | p7 | p7 end; try? quod idem est;
+      match &p7 with | | p8 | p8 end; quod idem est.
+Qed.
+
+(* The rest of a number without its lowest byte is its quotient by 256, and
+ * the value of that byte its remainder.
+ *)
+(* Byte.conversion.nat0.fast.split_division *)
+Local Lemma split_division
+  : forall (n : Nat0.Fast),
+      ((n /. modulus) = pi_2 (split.nat0.fast n))%prod%nat0_fast
+      /\ ((n %. modulus) = convert.into.nat0.fast (convert.from.nat0.fast n))%nat0_fast.
+Proof.
+  intro n.
+  lemma witness
+    : ((pi_2 (split.nat0.fast &n))%prod * modulus
+        + convert.into.nat0.fast (convert.from.nat0.fast &n) = &n
+      /\ convert.into.nat0.fast (convert.from.nat0.fast &n) < modulus)%nat0_fast.
+  {
+    divide et impera.
+    - leibniz
+        <- (appending (pi_2 (split.nat0.fast &n))%prod (convert.from.nat0.fast &n))
+        in |- *.
+      ipso (split_recomposition &n).
+    - ipso (boundedness (convert.from.nat0.fast &n)).
+  }
+  match &witness with | sum below end.
+  mutatis mutandis in &sum, &below.
+  match (Nat0.division.uniqueness _ _ _ _ (conjoin &sum, &below)) with | quotient remainder end.
+  divide et impera.
+  - mutatis mutandis in |- *.
+    ipso &quotient.
+  - mutatis mutandis in |- *.
+    ipso &remainder.
+Qed.
+
+(* Byte.conversion.nat0.fast.reduction *)
+Theorem reduction
+  : forall (n : Nat0.Fast),
+      convert.into.nat0.fast (convert.from.nat0.fast n) = (n %. modulus)%nat0_fast.
+Proof.
+  intro n.
+  match (split_division &n) with | _ remainder end.
+  ipso &remainder.
+Qed.
+
+(* Byte.conversion.nat0.fast.splitting *)
+Theorem splitting
+  : forall (n : Nat0.Fast),
+      split.nat0.fast n = (convert.from.nat0.fast n, (n /. modulus)%nat0_fast)%prod.
+Proof.
+  intro n.
+  match (split_division &n) with | quotient _ end.
+  leibniz &quotient in |- *.
+  simpl convert.from.nat0.fast in |- *.
+  match (split.nat0.fast &n) with | b r end.
+  quod idem est.
+Qed.
+
+End fast. (* Byte.conversion.nat0.fast *)
+
+End nat0. (* Byte.conversion.nat0 *)
 
 End conversion. (* Byte.conversion *)
 
