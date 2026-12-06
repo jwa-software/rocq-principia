@@ -192,11 +192,9 @@ Proof.
   simpl equal_to in |- *.
   divide et impera.
   - intro e.
-    match (compare m n) with | | | end |- c.
-    + ex e quodlibet.
-    + match (Ordered.specification m n) with | _ s end.
-      ipso (modus aequans s, c).
-    + ex e quodlibet.
+    match (compare m n) with | | | end |- c; try? ex e quodlibet.
+    match (Ordered.specification m n) with | _ s end.
+    ipso (modus aequans s, c).
   - intro h.
     match (Ordered.specification m n) with | _ s end.
     leibniz (modus aequans s, h) in |- *.
@@ -527,15 +525,13 @@ Proof.
       ipso (disjoin (modus aequans s, c), _).
     + ipso (disjoin (symm e), _).
   - intro h.
-    match (compare m n) with | | | end |- c.
-    + quod idem est.
-    + quod idem est.
-    + match h with | e | lt1 end.
-      * ipso e.
-      * match (Ordered.specification m n) with | s _ end.
-        modus aequans s, lt1 |- e.
-        leibniz e in c.
-        ex c quodlibet.
+    match (compare m n) with | | | end |- c; try? quod idem est.
+    match h with | e | lt1 end.
+    + ipso e.
+    + match (Ordered.specification m n) with | s _ end.
+      modus aequans s, lt1 |- e.
+      leibniz e in c.
+      ex c quodlibet.
 Qed.
 
 Module left. (* Ordered.minimum.left *)
@@ -552,11 +548,9 @@ Proof.
   intros A compare lt C l r.
   simpl min in |- *.
   simpl Closure.Reflexive in |- *.
-  match (compare l r) with | | | end |- c.
-  - ipso (disjoin (refl l), _).
-  - ipso (disjoin (refl l), _).
-  - ipso (disjoin _, (modus aequans
-                        (comparison.strict.transposition.specification l r), c)).
+  match (compare l r) with | | | end |- c; try? ipso (disjoin (refl l), _).
+  ipso (disjoin _, (modus aequans
+                      (comparison.strict.transposition.specification l r), c)).
 Qed.
 
 End left. (* Ordered.minimum.left *)
@@ -596,10 +590,7 @@ Theorem universality
 Proof.
   intros A c lt C k m n h1 h2.
   simpl min in |- *.
-  match (c m n) with | | | end.
-  - ipso h1.
-  - ipso h1.
-  - ipso h2.
+  match (c m n) with | | | end; try ipso h1, ipso h2.
 Qed.
 
 (* Ordered.minimum.commutativity *)
@@ -713,14 +704,12 @@ Proof.
     + ipso (disjoin _, (modus aequans
                           (comparison.strict.transposition.specification m n), c)).
   - intro h.
-    match (compare m n) with | | | end |- c.
-    + match h with | e | gt end.
-      * ipso e.
-      * modus aequans (comparison.strict.transposition.specification m n), &gt |- e.
-        leibniz e in c.
-        ex c quodlibet.
-    + quod idem est.
-    + quod idem est.
+    match (compare m n) with | | | end |- c; try? quod idem est.
+    match h with | e | gt end.
+    + ipso e.
+    + modus aequans (comparison.strict.transposition.specification m n), &gt |- e.
+      leibniz e in c.
+      ex c quodlibet.
 Qed.
 
 Module right. (* Ordered.maximum.right *)
@@ -760,10 +749,7 @@ Theorem universality
 Proof.
   intros A c lt C k m n h1 h2.
   simpl max in |- *.
-  match (c m n) with | | | end.
-  - ipso h2.
-  - ipso h1.
-  - ipso h1.
+  match (c m n) with | | | end; try ipso h2, ipso h1.
 Qed.
 
 Module left. (* Ordered.maximum.left *)
@@ -780,11 +766,9 @@ Proof.
   intros A compare lt C l r.
   simpl max in |- *.
   simpl Closure.Reflexive in |- *.
-  match (compare l r) with | | | end |- c.
-  - match (Ordered.specification l r) with | s _ end.
-    ipso (disjoin _, (modus aequans s, c)).
-  - ipso (disjoin (refl l), _).
-  - ipso (disjoin (refl l), _).
+  match (compare l r) with | | | end |- c; try? ipso (disjoin (refl l), _).
+  match (Ordered.specification l r) with | s _ end.
+  ipso (disjoin _, (modus aequans s, c)).
 Qed.
 
 Module distributivity. (* Ordered.maximum.left.distributivity *)

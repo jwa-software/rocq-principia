@@ -2086,20 +2086,18 @@ Theorem identity : forall (c : Rational), Zero <= c -> abs c = c.
 Proof.
   intros c h.
   simpl abs in |- *.
-  match (compare &c Zero) with | | | end |- k.
-  - match (comparison.specification &c Zero) with | strict _ end.
-    let proof l := modus aequans &strict, &k.
-    lemma loop : &c < &c.
-    {
-      match &h with | same | above end.
-      - leibniz &same in &l.
-        ipso &l.
-      - ipso (order.strict.transitivity &c Zero &c &l &above).
-    }
-    simpl ( _ < _ ) in &loop.
-    ex (Integer.order.strict.irreflexivity _ &loop) quodlibet.
-  - quod idem est.
-  - quod idem est.
+  match (compare &c Zero) with | | | end |- k; try? quod idem est.
+  match (comparison.specification &c Zero) with | strict _ end.
+  let proof l := modus aequans &strict, &k.
+  lemma loop : &c < &c.
+  {
+    match &h with | same | above end.
+    - leibniz &same in &l.
+      ipso &l.
+    - ipso (order.strict.transitivity &c Zero &c &l &above).
+  }
+  simpl ( _ < _ ) in &loop.
+  ex (Integer.order.strict.irreflexivity _ &loop) quodlibet.
 Qed.
 
 (* Rational.magnitude.nonnegativity *)

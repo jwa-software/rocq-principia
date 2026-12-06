@@ -516,23 +516,19 @@ Proof.
   match &x1 with | introduction y1 m1 d1 a1 end.
   match &x2 with | introduction y2 m2 d2 a2 end.
   simpl compare, year, month, day in &h.
-  match (Nat.Fast.compare &y1 &y2) with | | | end |- cy.
-  - ex &h quodlibet.
-  - match (Month.compare &m1 &m2) with | | | end |- cm.
-    + ex &h quodlibet.
-    + match (Nat.Fast.comparison.specification &y1 &y2) with | _ year_equality end.
-      match (Month.comparison.specification &m1 &m2) with | _ month_equality end.
-      match (Nat.Fast.comparison.specification &d1 &d2) with | _ day_equality end.
-      let proof ey := modus aequans &year_equality, &cy.
-      let proof em := modus aequans &month_equality, &cm.
-      let proof ed := modus aequans &day_equality, &h.
-      match &ey with | end.
-      match &em with | end.
-      match &ed with | end.
-      leibniz (Assert.uniqueness _ &a1 &a2) in |- *.
-      quod idem est.
-    + ex &h quodlibet.
-  - ex &h quodlibet.
+  match (Nat.Fast.compare &y1 &y2) with | | | end |- cy; try? ex &h quodlibet.
+  match (Month.compare &m1 &m2) with | | | end |- cm; try? ex &h quodlibet.
+  match (Nat.Fast.comparison.specification &y1 &y2) with | _ year_equality end.
+  match (Month.comparison.specification &m1 &m2) with | _ month_equality end.
+  match (Nat.Fast.comparison.specification &d1 &d2) with | _ day_equality end.
+  let proof ey := modus aequans &year_equality, &cy.
+  let proof em := modus aequans &month_equality, &cm.
+  let proof ed := modus aequans &day_equality, &h.
+  match &ey with | end.
+  match &em with | end.
+  match &ed with | end.
+  leibniz (Assert.uniqueness _ &a1 &a2) in |- *.
+  quod idem est.
 Qed.
 
 (* Two proofs of one validity are equal, so a date is its year, month and
@@ -2077,75 +2073,73 @@ Proof.
     leibniz &inverted in |- *.
     ipso &bounded.
   }
-  match (Nat0.Fast.compare (r /. d) 3) with | | | end |- c.
-  - ipso (disjoin &remainder, _).
-  - ipso (disjoin &remainder, _).
-  - lemma reversed : Nat0.Fast.compare 3 (r /. d) = Comparison.Less.
-    {
-      leibniz (Nat0.Fast.comparison.antisymmetry 3 (r /. d)), &c in |- *.
-      simpl in |- *.
-      quod idem est.
-    }
-    match (Nat0.Fast.comparison.specification 3 (r /. d)) with | strict _ end.
-    let proof three := modus aequans &strict, &reversed.
-    lemma four : 3 + 1 <= r /. d.
-    {
-      mutatis mutandis in &three |- *.
-      ipso (Nat0.order.succession _ _ &three).
-    }
-    lemma scaled : 4 * d <= (r /. d) * d.
-    {
-      match &four with | same | smaller end.
-      - leibniz <- &same in |- *.
-        ipso (disjoin (refl (4 * d)), _).
-      - lemma f : d * 4 < d * (r /. d).
-        {
-          mutatis mutandis in &smaller |- *.
-          ipso (Nat0.multiplication.left.order.strict.monotonicity _ _ _ &smaller).
-        }
-        leibniz
-          (Nat0.Fast.multiplication.commutativity d 4),
-          (Nat0.Fast.multiplication.commutativity d (r /. d))
-          in &f.
-        ipso (disjoin _, &f).
-    }
-    lemma widened : (r /. d) * d <= r.
-    {
-      lemma f : (r /. d) * d <= (r %. d) + ((r /. d) * d).
+  match (Nat0.Fast.compare (r /. d) 3) with | | | end |- c; try? ipso (disjoin &remainder, _).
+  lemma reversed : Nat0.Fast.compare 3 (r /. d) = Comparison.Less.
+  {
+    leibniz (Nat0.Fast.comparison.antisymmetry 3 (r /. d)), &c in |- *.
+    simpl in |- *.
+    quod idem est.
+  }
+  match (Nat0.Fast.comparison.specification 3 (r /. d)) with | strict _ end.
+  let proof three := modus aequans &strict, &reversed.
+  lemma four : 3 + 1 <= r /. d.
+  {
+    mutatis mutandis in &three |- *.
+    ipso (Nat0.order.succession _ _ &three).
+  }
+  lemma scaled : 4 * d <= (r /. d) * d.
+  {
+    match &four with | same | smaller end.
+    - leibniz <- &same in |- *.
+      ipso (disjoin (refl (4 * d)), _).
+    - lemma f : d * 4 < d * (r /. d).
       {
-        mutatis mutandis in |- *.
-        ipso (Nat0.addition.right.order.extensivity _ _).
+        mutatis mutandis in &smaller |- *.
+        ipso (Nat0.multiplication.left.order.strict.monotonicity _ _ _ &smaller).
       }
-      leibniz <- &swapped in &f.
-      ipso &f.
-    }
-    lemma equal : r = 4 * d.
+      leibniz
+        (Nat0.Fast.multiplication.commutativity d 4),
+        (Nat0.Fast.multiplication.commutativity d (r /. d))
+        in &f.
+      ipso (disjoin _, &f).
+  }
+  lemma widened : (r /. d) * d <= r.
+  {
+    lemma f : (r /. d) * d <= (r %. d) + ((r /. d) * d).
     {
-      euclid 4 * d
-        <= (r /. d) * d   per &scaled
-        <= r              per &widened
-        |- above.
-      ipso (@Closure.Reflexive.antisymmetry _ Nat0.Fast.LessThan _ r (4 * d)
-              (&discreteness r (4 * d) &h) &above).
+      mutatis mutandis in |- *.
+      ipso (Nat0.addition.right.order.extensivity _ _).
     }
-    lemma split : 4 * d = d + (3 * d).
-    {
-      match (Nat0.Fast.multiplication.distributivity.over.addition d 1 3) with | _ right end.
-      match (Nat0.Fast.multiplication.identity d) with | left _ end.
-      leibniz &left in &right.
-      ipso &right.
-    }
-    lemma facto : r = 4 * d /\ Nat0.Fast.sub.saturating r (3 * d) = d /\ (3 : Nat0.Fast) = 3.
-    {
-      divide et impera.
-      - ipso &equal.
-      - divide et impera.
-        + leibniz &equal, &split in |- *.
-          mutatis mutandis in |- *.
-          ipso (Nat0.subtraction.saturating.inversion.addition _ _).
-        + quod idem est.
-    }
-    ipso (disjoin _, &facto).
+    leibniz <- &swapped in &f.
+    ipso &f.
+  }
+  lemma equal : r = 4 * d.
+  {
+    euclid 4 * d
+      <= (r /. d) * d   per &scaled
+      <= r              per &widened
+      |- above.
+    ipso (@Closure.Reflexive.antisymmetry _ Nat0.Fast.LessThan _ r (4 * d)
+            (&discreteness r (4 * d) &h) &above).
+  }
+  lemma split : 4 * d = d + (3 * d).
+  {
+    match (Nat0.Fast.multiplication.distributivity.over.addition d 1 3) with | _ right end.
+    match (Nat0.Fast.multiplication.identity d) with | left _ end.
+    leibniz &left in &right.
+    ipso &right.
+  }
+  lemma facto : r = 4 * d /\ Nat0.Fast.sub.saturating r (3 * d) = d /\ (3 : Nat0.Fast) = 3.
+  {
+    divide et impera.
+    - ipso &equal.
+    - divide et impera.
+      + leibniz &equal, &split in |- *.
+        mutatis mutandis in |- *.
+        ipso (Nat0.subtraction.saturating.inversion.addition _ _).
+      + quod idem est.
+  }
+  ipso (disjoin _, &facto).
 Qed.
 
 End remainder. (* Date.division.clamped.remainder *)
