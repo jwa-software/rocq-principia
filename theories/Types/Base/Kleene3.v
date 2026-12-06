@@ -254,7 +254,7 @@ Module negation. (* Kleene3.negation *)
 Theorem involution : forall (v : Kleene3), ! ! v = v.
 Proof.
   intros v.
-  match v with | | | end; simpl in |- *; quod idem est.
+  match v with | | | end; quod idem est.
 Qed.
 
 Module De. (* Kleene3.negation.De *)
@@ -266,7 +266,7 @@ Theorem conjunction
   : forall (v1 : Kleene3) (v2 : Kleene3), ! (v1 && v2) = ! v1 || ! v2.
 Proof.
   intros v1 v2.
-  match v1 with | | | end; match v2 with | | | end; simpl in |- *; quod idem est.
+  match v1 with | | | end; match v2 with | | | end; quod idem est.
 Qed.
 
 (* Kleene3.negation.De.Morgan.disjunction *)
@@ -274,7 +274,7 @@ Theorem disjunction
   : forall (v1 : Kleene3) (v2 : Kleene3), ! (v1 || v2) = ! v1 && ! v2.
 Proof.
   intros v1 v2.
-  match v1 with | | | end; match v2 with | | | end; simpl in |- *; quod idem est.
+  match v1 with | | | end; match v2 with | | | end; quod idem est.
 Qed.
 
 End Morgan. (* Kleene3.negation.De.Morgan *)
@@ -366,7 +366,6 @@ Proof.
   match v1 with | | | end;
     match v2 with | | | end;
     match v3 with | | | end;
-    simpl in |- *;
     quod idem est.
 Qed.
 
@@ -375,7 +374,7 @@ Theorem commutativity
   : forall (v1 : Kleene3) (v2 : Kleene3), v1 && v2 = v2 && v1.
 Proof.
   intros v1 v2.
-  match v1 with | | | end; match v2 with | | | end; simpl in |- *; quod idem est.
+  match v1 with | | | end; match v2 with | | | end; quod idem est.
 Qed.
 
 (* Kleene3.conjunction.identity *)
@@ -384,10 +383,8 @@ Theorem identity
 Proof.
   intros v.
   divide et impera.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
   - leibniz (conjunction.commutativity v true) in |- *.
-    simpl in |- *.
     quod idem est.
 Qed.
 
@@ -395,7 +392,7 @@ Qed.
 Theorem idempotence : forall (v : Kleene3), v && v = v.
 Proof.
   intros v.
-  match v with | | | end; simpl in |- *; quod idem est.
+  match v with | | | end; quod idem est.
 Qed.
 
 (* Kleene3.conjunction.absorption *)
@@ -403,7 +400,7 @@ Theorem absorption
   : forall (v1 : Kleene3) (v2 : Kleene3), v1 && (v1 || v2) = v1.
 Proof.
   intros v1 v2.
-  match v1 with | | | end; match v2 with | | | end; simpl in |- *; quod idem est.
+  match v1 with | | | end; match v2 with | | | end; quod idem est.
 Qed.
 
 Module left. (* Kleene3.conjunction.left *)
@@ -421,7 +418,6 @@ Proof.
   match v1 with | | | end;
     match v2 with | | | end;
     match v3 with | | | end;
-    simpl in |- *;
     quod idem est.
 Qed.
 
@@ -446,7 +442,6 @@ Proof.
   match v1 with | | | end;
     match v2 with | | | end;
     match v3 with | | | end;
-    simpl in |- *;
     quod idem est.
 Qed.
 
@@ -482,7 +477,7 @@ Theorem minimum
 Proof.
   intros v1 v2.
   simpl Ordered.min in |- *.
-  match &v1 with | | | end; match &v2 with | | | end; simpl in |- *; quod idem est.
+  match &v1 with | | | end; match &v2 with | | | end; quod idem est.
 Qed.
 
 Module truth. (* Kleene3.conjunction.truth *)
@@ -582,7 +577,6 @@ Proof.
   match v1 with | | | end;
     match v2 with | | | end;
     match v3 with | | | end;
-    simpl in |- *;
     quod idem est.
 Qed.
 
@@ -591,7 +585,7 @@ Theorem commutativity
   : forall (v1 : Kleene3) (v2 : Kleene3), v1 || v2 = v2 || v1.
 Proof.
   intros v1 v2.
-  match v1 with | | | end; match v2 with | | | end; simpl in |- *; quod idem est.
+  match v1 with | | | end; match v2 with | | | end; quod idem est.
 Qed.
 
 (* Kleene3.disjunction.identity *)
@@ -600,10 +594,8 @@ Theorem identity
 Proof.
   intros v.
   divide et impera.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
   - leibniz (disjunction.commutativity v false) in |- *.
-    simpl in |- *.
     quod idem est.
 Qed.
 
@@ -611,7 +603,7 @@ Qed.
 Theorem idempotence : forall (v : Kleene3), v || v = v.
 Proof.
   intros v.
-  match v with | | | end; simpl in |- *; quod idem est.
+  match v with | | | end; quod idem est.
 Qed.
 
 (* Kleene3.disjunction.absorption *)
@@ -619,7 +611,7 @@ Theorem absorption
   : forall (v1 : Kleene3) (v2 : Kleene3), v1 || (v1 && v2) = v1.
 Proof.
   intros v1 v2.
-  match v1 with | | | end; match v2 with | | | end; simpl in |- *; quod idem est.
+  match v1 with | | | end; match v2 with | | | end; quod idem est.
 Qed.
 
 Module left. (* Kleene3.disjunction.left *)
@@ -637,7 +629,6 @@ Proof.
   match v1 with | | | end;
     match v2 with | | | end;
     match v3 with | | | end;
-    simpl in |- *;
     quod idem est.
 Qed.
 
@@ -662,7 +653,6 @@ Proof.
   match v1 with | | | end;
     match v2 with | | | end;
     match v3 with | | | end;
-    simpl in |- *;
     quod idem est.
 Qed.
 
@@ -698,7 +688,7 @@ Theorem maximum
 Proof.
   intros v1 v2.
   simpl Ordered.max in |- *.
-  match &v1 with | | | end; match &v2 with | | | end; simpl in |- *; quod idem est.
+  match &v1 with | | | end; match &v2 with | | | end; quod idem est.
 Qed.
 
 Module truth. (* Kleene3.disjunction.truth *)
@@ -795,7 +785,7 @@ Theorem contraposition
 Proof.
   intros v1 v2.
   simpl implies in |- *.
-  match v1 with | | | end; match v2 with | | | end; simpl in |- *; quod idem est.
+  match v1 with | | | end; match v2 with | | | end; quod idem est.
 Qed.
 
 End implication. (* Kleene3.implication *)
@@ -808,10 +798,8 @@ Proof.
   intros b1 b2 e.
   match b1 with | | end; match b2 with | | end.
   - quod idem est.
-  - simpl in &e.
-    ex &e quodlibet.
-  - simpl in &e.
-    ex &e quodlibet.
+  - ex &e quodlibet.
+  - ex &e quodlibet.
   - quod idem est.
 Qed.
 
@@ -821,14 +809,14 @@ Proof.
   intros b.
   simpl (~ _) in |- *.
   intro e.
-  match b with | | end; simpl in &e; ex &e quodlibet.
+  match b with | | end; ex &e quodlibet.
 Qed.
 
 (* Kleene3.conversion.negation *)
 Theorem negation : forall (b : Bool), convert.from.bool (Bool.negate b) = ! convert.from.bool b.
 Proof.
   intros b.
-  match b with | | end; simpl in |- *; quod idem est.
+  match b with | | end; quod idem est.
 Qed.
 
 (* Kleene3.conversion.conjunction *)
@@ -837,7 +825,7 @@ Theorem conjunction
       convert.from.bool (Bool.and b1 b2) = convert.from.bool b1 && convert.from.bool b2.
 Proof.
   intros b1 b2.
-  match b1 with | | end; match b2 with | | end; simpl in |- *; quod idem est.
+  match b1 with | | end; match b2 with | | end; quod idem est.
 Qed.
 
 (* Kleene3.conversion.disjunction *)
@@ -846,7 +834,7 @@ Theorem disjunction
       convert.from.bool (Bool.or b1 b2) = convert.from.bool b1 || convert.from.bool b2.
 Proof.
   intros b1 b2.
-  match b1 with | | end; match b2 with | | end; simpl in |- *; quod idem est.
+  match b1 with | | end; match b2 with | | end; quod idem est.
 Qed.
 
 (* Kleene3.conversion.implication *)
@@ -856,7 +844,7 @@ Theorem implication
 Proof.
   intros b1 b2.
   simpl implies in |- *.
-  match b1 with | | end; match b2 with | | end; simpl in |- *; quod idem est.
+  match b1 with | | end; match b2 with | | end; quod idem est.
 Qed.
 
 Module truth. (* Kleene3.conversion.truth *)
@@ -893,7 +881,7 @@ End falsity. (* Kleene3.conversion.falsity *)
 Theorem retraction : forall (b : Bool), convert.into.bool (convert.from.bool b) = Some b.
 Proof.
   intros b.
-  match &b with | | end; simpl in |- *; quod idem est.
+  match &b with | | end; quod idem est.
 Qed.
 
 (* A known [v] gives its decision, which [convert.from.bool] puts back; the
@@ -909,13 +897,10 @@ Proof.
     match &v with | | | end.
     + simpl in &e.
       leibniz <- (Option.some.injectivity &e) in |- *.
-      simpl in |- *.
       quod idem est.
-    + simpl in &e.
-      ex &e quodlibet.
+    + ex &e quodlibet.
     + simpl in &e.
       leibniz <- (Option.some.injectivity &e) in |- *.
-      simpl in |- *.
       quod idem est.
   - intro e.
     leibniz &e in |- *.
@@ -962,7 +947,7 @@ Qed.
 Theorem conversion : forall (b : Bool), test.true (convert.from.bool b) = b.
 Proof.
   intros b.
-  match &b with | | end; simpl in |- *; quod idem est.
+  match &b with | | end; quod idem est.
 Qed.
 
 (* Kleene3.testing.truth.conjunction *)
@@ -971,7 +956,7 @@ Theorem conjunction
       test.true (v1 && v2) = Bool.and (test.true v1) (test.true v2).
 Proof.
   intros v1 v2.
-  match &v1 with | | | end; match &v2 with | | | end; simpl in |- *; quod idem est.
+  match &v1 with | | | end; match &v2 with | | | end; quod idem est.
 Qed.
 
 (* Kleene3.testing.truth.disjunction *)
@@ -980,14 +965,14 @@ Theorem disjunction
       test.true (v1 || v2) = Bool.or (test.true v1) (test.true v2).
 Proof.
   intros v1 v2.
-  match &v1 with | | | end; match &v2 with | | | end; simpl in |- *; quod idem est.
+  match &v1 with | | | end; match &v2 with | | | end; quod idem est.
 Qed.
 
 (* Kleene3.testing.truth.negation *)
 Theorem negation : forall (v : Kleene3), test.true (! v) = Bool.negate (test.not.false v).
 Proof.
   intros v.
-  match &v with | | | end; simpl in |- *; quod idem est.
+  match &v with | | | end; quod idem est.
 Qed.
 
 End truth. (* Kleene3.testing.truth *)
@@ -1011,7 +996,7 @@ Qed.
 Theorem conversion : forall (b : Bool), test.not.false (convert.from.bool b) = b.
 Proof.
   intros b.
-  match &b with | | end; simpl in |- *; quod idem est.
+  match &b with | | end; quod idem est.
 Qed.
 
 (* Kleene3.testing.falsity.conjunction *)
@@ -1020,7 +1005,7 @@ Theorem conjunction
       test.not.false (v1 && v2) = Bool.and (test.not.false v1) (test.not.false v2).
 Proof.
   intros v1 v2.
-  match &v1 with | | | end; match &v2 with | | | end; simpl in |- *; quod idem est.
+  match &v1 with | | | end; match &v2 with | | | end; quod idem est.
 Qed.
 
 (* Kleene3.testing.falsity.disjunction *)
@@ -1029,14 +1014,14 @@ Theorem disjunction
       test.not.false (v1 || v2) = Bool.or (test.not.false v1) (test.not.false v2).
 Proof.
   intros v1 v2.
-  match &v1 with | | | end; match &v2 with | | | end; simpl in |- *; quod idem est.
+  match &v1 with | | | end; match &v2 with | | | end; quod idem est.
 Qed.
 
 (* Kleene3.testing.falsity.negation *)
 Theorem negation : forall (v : Kleene3), test.not.false (! v) = Bool.negate (test.true v).
 Proof.
   intros v.
-  match &v with | | | end; simpl in |- *; quod idem est.
+  match &v with | | | end; quod idem est.
 Qed.
 
 End falsity. (* Kleene3.testing.falsity *)
@@ -1046,12 +1031,9 @@ Theorem weakening : forall (v : Kleene3), test.true v = Bool.true -> test.not.fa
 Proof.
   intros v e.
   match &v with | | | end.
-  - simpl in |- *.
-    quod idem est.
-  - simpl in |- *.
-    quod idem est.
-  - simpl in &e.
-    ex &e quodlibet.
+  - quod idem est.
+  - quod idem est.
+  - ex &e quodlibet.
 Qed.
 
 (* Kleene3.testing.absorption *)
@@ -1059,7 +1041,7 @@ Theorem absorption
   : forall (v : Kleene3), Bool.and (test.not.false v) (test.true v) = test.true v.
 Proof.
   intros v.
-  match &v with | | | end; simpl in |- *; quod idem est.
+  match &v with | | | end; quod idem est.
 Qed.
 
 End testing. (* Kleene3.testing *)
@@ -1074,21 +1056,16 @@ Theorem transitivity
 Proof.
   intros v1 v2 v3 h1 h2.
   match &v2 with | | | end.
-  - simpl in &h2.
-    ex &h2 quodlibet.
+  - ex &h2 quodlibet.
   - match &v1 with | | | end.
-    + simpl in &h1.
-      ex &h1 quodlibet.
-    + simpl in &h1.
-      ex &h1 quodlibet.
+    + ex &h1 quodlibet.
+    + ex &h1 quodlibet.
     + match &v3 with | | | end.
       * simpl in |- *.
         ipso I.
-      * simpl in &h2.
-        ex &h2 quodlibet.
-      * simpl in &h2.
-        ex &h2 quodlibet.
-  - match &v1 with | | | end; simpl in &h1; ex &h1 quodlibet.
+      * ex &h2 quodlibet.
+      * ex &h2 quodlibet.
+  - match &v1 with | | | end; ex &h1 quodlibet.
 Qed.
 
 End strict. (* Kleene3.truth.strict *)
@@ -1182,7 +1159,7 @@ Theorem antisymmetry
   : forall (v1 : Kleene3) (v2 : Kleene3), compare v1 v2 = Comparison.transpose (compare v2 v1).
 Proof.
   intros v1 v2.
-  match &v1 with | | | end; match &v2 with | | | end; simpl in |- *; quod idem est.
+  match &v1 with | | | end; match &v2 with | | | end; quod idem est.
 Qed.
 
 End comparison. (* Kleene3.comparison *)

@@ -384,8 +384,9 @@ Proof.
           = (n /. Nat0.gcd.nat (Integer.abs n) d)%z.
   {
     leibniz common in |- *.
-    ipso (Integer.division.invariance
-            n (Nat0.gcd.nat (Integer.abs n) d) k).
+    let proof facto := Integer.division.invariance
+      n (Nat0.gcd.nat (Integer.abs n) d) k.
+    ipso facto.
   }
 
   lemma bottom : Nat0.divide.nat.exact
@@ -420,10 +421,11 @@ Proof.
     ipso (Nat0.divide.nat.exact.congruence _ _ _ _ _ _ &quotients).
   }
 
-  ipso (extensionality
-          (make (k * &n)%z (&k * &d)%n)
-          (make &n &d)
-          &top &bottom).
+  let proof facto := extensionality
+    (make (k * &n)%z (&k * &d)%n)
+    (make &n &d)
+    &top &bottom.
+  ipso facto.
 Qed.
 
 (* Rational.making.proportionality *)
@@ -465,7 +467,6 @@ Proof.
     congru Integer.Positive, bottom |- c.
     symm in c.
     leibniz c in |- *.
-    simpl in |- *.
     quod idem est.
   }
 
@@ -473,9 +474,10 @@ Proof.
                 * Nat0.gcd.nat (Integer.abs a) b)%z
           = a.
   {
-    ipso (Integer.division.exactness
-            a (Nat0.gcd.nat (Integer.abs a) b)
-            (Nat0.gcd.nat.left.divisibility (Integer.abs a) b)).
+    let proof facto := Integer.division.exactness
+      a (Nat0.gcd.nat (Integer.abs a) b)
+      (Nat0.gcd.nat.left.divisibility (Integer.abs a) b).
+    ipso facto.
   }
 
   leibniz lifted in |- *.
@@ -578,9 +580,10 @@ Proof.
     leibniz (Integer.multiplication.commutativity
               (c * b)%z
               s) in Q.
-    ipso (Integer.multiplication.cancellation
-            s (a * d)%z
-            (c * b)%z nzs Q).
+    let proof facto := Integer.multiplication.cancellation
+      s (a * d)%z
+      (c * b)%z nzs Q.
+    ipso facto.
 
   - intro e.
 
@@ -589,7 +592,6 @@ Proof.
     {
       simpl (~ _) in |- *.
       intro z.
-      simpl in z.
       ex z quodlibet.
     }
 
@@ -665,9 +667,10 @@ Proof.
                 q (Integer.abs r)) in h.
       let proof m' := symm m.
       leibniz m' in h.
-      ipso (Nat0.gcd.multiplication.cancellation
-              q (Integer.abs p)
-              s h coprime1).
+      let proof facto := Nat0.gcd.multiplication.cancellation
+        q (Integer.abs p)
+        s h coprime1.
+      ipso facto.
     }
 
     lemma sq : Nat0.Divides s q.
@@ -679,9 +682,10 @@ Proof.
       leibniz (Nat0.multiplication.commutativity
                 s (Integer.abs p)) in h.
       leibniz m in h.
-      ipso (Nat0.gcd.multiplication.cancellation
-              s (Integer.abs r)
-              q h coprime2).
+      let proof facto := Nat0.gcd.multiplication.cancellation
+        s (Integer.abs r)
+        q h coprime2.
+      ipso facto.
     }
 
     let proof hq := Nat0.positive.injectivity (Nat0.divisibility.antisymmetry qs sq).
@@ -689,9 +693,10 @@ Proof.
     leibniz (Integer.multiplication.commutativity p s) in cross.
     leibniz (Integer.multiplication.commutativity r s) in cross.
     let proof hp := Integer.multiplication.cancellation s p r nzs cross.
-    ipso (extensionality
-            (Rational.introduction &p &q &I1) (Rational.introduction &r &s &I2)
-            &hp &hq).
+    let proof facto := extensionality
+      (Rational.introduction &p &q &I1) (Rational.introduction &r &s &I2)
+      &hp &hq.
+    ipso facto.
 Qed.
 
 (* Rational.making.annihilation *)
@@ -1369,7 +1374,7 @@ Theorem specification
   : forall (x : Rational) (y : Rational), x - y = x + (negate y).
 Proof.
   intros x y.
-  ipso (refl _).
+  quod idem est.
 Qed.
 
 Module inversion. (* Rational.subtraction.inversion *)
@@ -1573,10 +1578,11 @@ Proof.
       leibniz tops in |- *.
       leibniz bots in |- *.
       symm in |- *.
-      ipso (making.invariance
-              ((a) * (c * f' + e * d'))%z
-              ((b) * (d * f))%n
-              (b)).
+      let proof facto := making.invariance
+        ((a) * (c * f' + e * d'))%z
+        ((b) * (d * f))%n
+        (b).
+      ipso facto.
     }
     ipso facto.
   }
@@ -1616,8 +1622,7 @@ Proof.
     match &positive with | j e end.
     leibniz (Integer.addition.left.identity j) in &e.
     ex &e quodlibet.
-  - simpl in &positive.
-    ex (Integer.order.strict.irreflexivity Integer.Zero &positive) quodlibet.
+  - ex (Integer.order.strict.irreflexivity Integer.Zero &positive) quodlibet.
   - let proof rz := making.retraction (Rational.introduction k &f &hz).
     let proof rx := making.retraction (Rational.introduction &a &b &hx).
     let proof ry := making.retraction (Rational.introduction &c &d &hy).
@@ -2071,9 +2076,10 @@ Theorem antisymmetry
       compare x y = Comparison.transpose (compare y x).
 Proof.
   intros x y.
-  ipso (Integer.comparison.antisymmetry
-          (numerator x * denominator y)%z
-          (numerator y * denominator x)%z).
+  let proof facto := Integer.comparison.antisymmetry
+    (numerator x * denominator y)%z
+    (numerator y * denominator x)%z.
+  ipso facto.
 Qed.
 
 End comparison. (* Rational.comparison *)
@@ -2096,7 +2102,6 @@ Proof.
       ipso &l.
     - ipso (order.strict.transitivity &c Zero &c &l &above).
   }
-  simpl ( _ < _ ) in &loop.
   ex (Integer.order.strict.irreflexivity _ &loop) quodlibet.
 Qed.
 
@@ -2117,7 +2122,7 @@ Proof.
   - lemma less : compare Zero &w = Comparison.Less.
     {
       leibniz (comparison.antisymmetry Zero &w), &k in |- *.
-      ipso (refl _).
+      quod idem est.
     }
     match (comparison.specification Zero &w) with | strict _ end.
     ipso (Closure.Reflexive.inclusion _ _ (modus aequans &strict, &less)).
@@ -2156,14 +2161,14 @@ Proof.
     leibniz (magnitude.identity (negate &w) (Closure.Reflexive.inclusion _ _ &up)) in |- *.
     simpl abs in |- *.
     leibniz &k in |- *.
-    ipso (refl _).
+    quod idem est.
   - match (comparison.specification &w Zero) with | _ equality end.
     leibniz (modus aequans &equality, &k), &zero in |- *.
     quod idem est.
   - lemma less : compare Zero &w = Comparison.Less.
     {
       leibniz (comparison.antisymmetry Zero &w), &k in |- *.
-      ipso (refl _).
+      quod idem est.
     }
     match (comparison.specification Zero &w) with | strict _ end.
     let proof above := modus aequans &strict, &less.
@@ -2263,9 +2268,10 @@ Lemma introduction
 Proof.
   intro n.
   simpl convert.from.integer in |- *.
-  ipso (making.retraction
-          (Rational.introduction n Nat.One
-            (Nat0.gcd.nat.right.annihilation (Integer.abs n)))).
+  let proof facto := making.retraction
+    (Rational.introduction n Nat.One
+      (Nat0.gcd.nat.right.annihilation (Integer.abs n))).
+  ipso facto.
 Qed.
 
 End embedding. (* Rational.embedding *)
@@ -2280,9 +2286,6 @@ Theorem retraction
 Proof.
   intro n.
   leibniz (embedding.introduction n) in |- *.
-  simpl convert.into.integer in |- *.
-  simpl denominator in |- *.
-  simpl numerator in |- *.
   quod idem est.
 Qed.
 
@@ -2301,11 +2304,12 @@ Proof.
     + simpl in e.
       let proof f := Option.some.injectivity e.
       leibniz (embedding.introduction n) in |- *.
-      ipso (extensionality
-              (Rational.introduction m Nat.One h)
-              (Rational.introduction n Nat.One
-                (Nat0.gcd.nat.right.annihilation (Integer.abs n)))
-              f (refl Nat.One)).
+      let proof facto := extensionality
+        (Rational.introduction m Nat.One h)
+        (Rational.introduction n Nat.One
+          (Nat0.gcd.nat.right.annihilation (Integer.abs n)))
+        f (refl Nat.One).
+      ipso facto.
     + ex e quodlibet.
   - intro e.
     leibniz e in |- *.
@@ -2323,8 +2327,7 @@ Proof.
   divide et impera.
   - intro e.
     match d with | One | Successor d' end.
-    + simpl in e.
-      ex e quodlibet.
+    + ex e quodlibet.
     + simpl (~ _) in |- *.
       intro c.
       ex c quodlibet.
@@ -2391,7 +2394,6 @@ Proof.
     match d with | nd | neg end.
     + modus aequans (narrowing.integer.failure x), nd |- t.
       leibniz t in |- *.
-      simpl in |- *.
       quod idem est.
     + match (convert.into.integer x) with | None | Some z end |- t.
       * quod idem est.
@@ -2459,7 +2461,6 @@ Proof.
     match d with | nd | nonpositive end.
     + modus aequans (narrowing.integer.failure x), nd |- t.
       leibniz t in |- *.
-      simpl in |- *.
       quod idem est.
     + match (convert.into.integer x) with | None | Some z end |- t.
       * quod idem est.
@@ -2898,7 +2899,6 @@ Proof.
            (Bin.Signed.convert.into.integer &n) (Nat.Fast.convert.into.nat &d) &lowest).
   simpl Rational.numerator, Rational.denominator in &retraction.
   leibniz &retraction in |- *.
-  simpl Rational.numerator in |- *.
   quod idem est.
 Qed.
 
@@ -2928,7 +2928,6 @@ Proof.
            (Bin.Signed.convert.into.integer &n) (Nat.Fast.convert.into.nat &d) &lowest).
   simpl Rational.numerator, Rational.denominator in &retraction.
   leibniz &retraction in |- *.
-  simpl Rational.denominator in |- *.
   quod idem est.
 Qed.
 
@@ -3153,7 +3152,7 @@ Proof.
   (* A positive [Bin.Signed] converts to the positive [Integer] of its magnitude by
    * computation, which [quod idem est] does not do.
    *)
-  ipso (Identity.reflexivity _).
+  quod idem est.
 Qed.
 
 (* Rational.Fast.conversion.subtraction *)
@@ -3203,12 +3202,11 @@ Proof.
   match (Fast.numerator &x) with | p | | p end; simpl Bin.Signed.convert.into.integer in |- *.
   - simpl Option.map in |- *.
     leibniz (conversion.making (Bin.Signed.Negative (Fast.denominator &x)) &p) in |- *.
-    ipso (Identity.reflexivity _).
-  - simpl Option.map in |- *.
     quod idem est.
+  - quod idem est.
   - simpl Option.map in |- *.
     leibniz (conversion.making (Bin.Signed.Positive (Fast.denominator &x)) &p) in |- *.
-    ipso (Identity.reflexivity _).
+    quod idem est.
 Qed.
 
 (* Rational.Fast.conversion.comparison *)
@@ -3227,7 +3225,7 @@ Proof.
             (Fast.numerator &x) (Bin.Signed.Positive (Fast.denominator &y))),
           (Bin.Signed.conversion.multiplication
             (Fast.numerator &y) (Bin.Signed.Positive (Fast.denominator &x))) in |- *.
-  ipso (Identity.reflexivity _).
+  quod idem est.
 Qed.
 
 Module comparison. (* Rational.Fast.conversion.comparison *)

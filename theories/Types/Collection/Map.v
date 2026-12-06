@@ -131,7 +131,6 @@ Proof.
       (Tree.Avl.mapping.commutation.construction
         Product.first Tree.Avl.Leaf (Product.introduction &k &v) Tree.Avl.Leaf)
       in |- *.
-    simpl in |- *.
     quod idem est.
   - simpl in |- *.
     match (&compare &k (Product.first &b)) with | | | end |- c.
@@ -356,8 +355,7 @@ Theorem projection
 Proof.
   intros K V compare k t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per Tree.Avl.induction.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
   - simpl in |- *.
     match (&compare &k (Product.first &b)) with | | | end.
     + leibniz
@@ -658,7 +656,6 @@ Proof.
   {
     intro p.
     match &p with | introduction a b end.
-    simpl in |- *.
     quod idem est.
   }
   leibniz (Tree.Avl.mapping.composition (Product.map.second &f) Product.first &t) in |- *.
@@ -918,8 +915,6 @@ Theorem emptiness
       find k (@empty K compare V) = None.
 Proof.
   intros K compare V k.
-  simpl find, convert.into.avl, empty in |- *.
-  simpl in |- *.
   quod idem est.
 Qed.
 
@@ -938,8 +933,7 @@ Proof.
   simpl test.member, find, convert.into.avl in |- *.
   rm &p.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per Tree.Avl.induction.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
   - simpl in |- *.
     match (&compare &k (Product.first &b)) with | | | end.
     + ipso &IHl.
@@ -1170,7 +1164,7 @@ Proof.
   extro &m0.
   match &l with | | q l' by IH end per List.induction.
   - intros m0 h.
-    ipso (Identity.reflexivity (find &k m0)).
+    quod idem est.
   - intros m0 h.
     match &q with | introduction j w end.
     lemma ne : ~ (&k = &j).
@@ -1225,7 +1219,6 @@ Proof.
   extro &m0.
   match &l with | | q l' by IH end per List.induction.
   - intros m0 s c.
-    simpl in &c.
     ex &c quodlibet.
   - intros m0 s c.
     match &q with | introduction j w end.
@@ -1490,8 +1483,6 @@ Theorem emptiness
       @convert.from.list K compare V lt C []%list = empty compare.
 Proof.
   intros K compare V lt C.
-  simpl convert.from.list in |- *.
-  simpl in |- *.
   quod idem est.
 Qed.
 
@@ -1512,7 +1503,6 @@ Proof.
         insert (Product.first q) (Product.second q) m)
       (empty &compare) &l (&p :: [])%list)
     in |- *.
-  simpl in |- *.
   quod idem est.
 Qed.
 
@@ -1649,14 +1639,12 @@ Proof.
   simpl find, map, convert.into.avl in |- *.
   rm &p.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per Tree.Avl.induction.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
   - match &b with | introduction bk bv end.
     simpl in |- *.
     match (&compare &k &bk) with | | | end.
     + ipso &IHl.
-    + simpl Option.map in |- *.
-      quod idem est.
+    + quod idem est.
     + ipso &IHr.
 Qed.
 
@@ -1670,10 +1658,8 @@ Proof.
   simpl test.member in |- *.
   leibniz (mapping.search &f &k &m) in |- *.
   match (find &k &m) with | | w end.
-  - simpl in |- *.
-    quod idem est.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
+  - quod idem est.
 Qed.
 
 (* Map.Sorted.mapping.keys *)
@@ -1722,7 +1708,6 @@ Proof.
   {
     intro q.
     match &q with | introduction a b end.
-    simpl in |- *.
     quod idem est.
   }
   leibniz
@@ -2210,7 +2195,6 @@ Proof.
   {
     intro q.
     match &q with | introduction a b end.
-    simpl in |- *.
     quod idem est.
   }
   leibniz (Tree.Avl.mapping.composition (revalue &g) Product.first &t) in |- *.
@@ -2240,15 +2224,13 @@ Theorem search
 Proof.
   intros K compare lt C V W g k t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per Tree.Avl.induction.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
   - match &b with | introduction bk bv end.
     simpl in |- *.
     match (&compare &k &bk) with | | | end |- c.
     + ipso &IHl.
     + let proof e := modus aequans (Ordered.comparison.equality.specification &k &bk), &c.
       leibniz &e in |- *.
-      simpl Option.map in |- *.
       quod idem est.
     + ipso &IHr.
 Qed.
@@ -2397,7 +2379,6 @@ Proof.
   intros K compare A zero k.
   simpl annotation in |- *.
   leibniz (Map.Sorted.emptiness &compare &A &k) in |- *.
-  simpl in |- *.
   quod idem est.
 Qed.
 
@@ -2414,14 +2395,14 @@ Proof.
     leibniz &e in |- *.
     simpl annotation in |- *.
     leibniz (Map.Sorted.insertion.retrieval &u &a &m) in |- *.
-    ipso (Identity.reflexivity &a).
+    quod idem est.
   - let proof n := modus aequans (Ordered.comparison.equality.refutation &k &u), &c.
     simpl annotation in |- *.
     leibniz
       (Map.Sorted.insertion.independence &u &k &a &m
         (fun (e : &u = &k) . &n (Identity.symmetry e)))
       in |- *.
-    ipso (Identity.reflexivity _).
+    quod idem est.
 Qed.
 
 (* The annotation at [u] as a sum over the pairs of [m]: only the pair whose
@@ -2512,7 +2493,7 @@ Proof.
   - let proof e := modus aequans (Ordered.comparison.equality.reflection &j &k), &c.
     leibniz &e in |- *.
     leibniz (Map.Sorted.insertion.retrieval &k &a &m) in |- *.
-    ipso (Identity.reflexivity true).
+    quod idem est.
   - let proof n := modus aequans (Ordered.comparison.equality.refutation &j &k), &c.
     leibniz (Map.Sorted.insertion.independence &j &k &a &m &n) in |- *.
     match &h with | e | p end.
@@ -2534,10 +2515,8 @@ Proof.
     (tree.revaluation.search (fun (k0 : &K) (a : &A) . &times (&f k0) a) &k &t)
     in |- *.
   match (Map.Sorted.tree.find &compare &k &t) with | | a end.
-  - simpl in |- *.
-    quod idem est.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
+  - quod idem est.
 Qed.
 
 (* Map.Sorted.Annotated.membership.accumulation *)
@@ -2599,7 +2578,6 @@ Proof.
     - intros acc w.
       match &w with | p pw end.
       match &pw with | c _ end.
-      simpl in &c.
       ex &c quodlibet.
     - intros acc w.
       match &w with | p pw end.
@@ -2687,8 +2665,7 @@ Proof.
   - simpl in |- *.
     match (Semi.Ring.annihilation (&f &k)) with | _ r end.
     ipso &r.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
 Qed.
 
 (* Map.Sorted.Annotated.scaling.congruence *)
@@ -2885,7 +2862,7 @@ Proof.
     : List.summation &plus &zero &f (&x :: &l)%list
       = &plus (&f &x) (List.summation &plus &zero &f &l).
   {
-    ipso (Identity.reflexivity _).
+    quod idem est.
   }
   leibniz &step, &e in |- *.
   match (Monoid.identity (List.summation &plus &zero &f &l)) with | left _ end.
@@ -2937,7 +2914,6 @@ Proof.
         intro w.
         simpl (~ _) in |- *.
         intro c.
-        simpl Container.Contains, List.List_container, List.Contains in &c.
         ex &c quodlibet.
       }
       let proof v0 := &h3 &k2 &v2 (disjoin (refl _), _) &none.
@@ -2950,7 +2926,6 @@ Proof.
             (&l2' contains_member Product.introduction k b)%list -> a = b.
       {
         intros k a b ca.
-        simpl Container.Contains, List.List_container, List.Contains in &ca.
         ex &ca quodlibet.
       }
       lemma h2'
@@ -2960,7 +2935,6 @@ Proof.
             v = &zeroV.
       {
         intros k v ca.
-        simpl Container.Contains, List.List_container, List.Contains in &ca.
         ex &ca quodlibet.
       }
       lemma h3'
@@ -2985,7 +2959,6 @@ Proof.
         intro w.
         simpl (~ _) in |- *.
         intro c.
-        simpl Container.Contains, List.List_container, List.Contains in &c.
         ex &c quodlibet.
       }
       let proof v0 := &h2 &k1 &v1 (disjoin (refl _), _) &none.
@@ -2998,7 +2971,6 @@ Proof.
             (@List.Nil (Product &K &V) contains_member Product.introduction k b)%list -> a = b.
       {
         intros k a b ca cb.
-        simpl Container.Contains, List.List_container, List.Contains in &cb.
         ex &cb quodlibet.
       }
       lemma h2'
@@ -3018,7 +2990,6 @@ Proof.
             v = &zeroV.
       {
         intros k v cb.
-        simpl Container.Contains, List.List_container, List.Contains in &cb.
         ex &cb quodlibet.
       }
       ipso (&IH1 List.Nil &z &s1' &s2 &h1' &h2' &h3').
@@ -3089,13 +3060,13 @@ Proof.
           : List.summation &plus &zero &f (Product.introduction &k1 &v1 :: &l1')%list
             = &plus (&f (Product.introduction &k1 &v1)) (List.summation &plus &zero &f &l1').
         {
-          ipso (Identity.reflexivity _).
+          quod idem est.
         }
         lemma step2
           : List.summation &plus &zero &f (Product.introduction &k1 &v1 :: &l2')%list
             = &plus (&f (Product.introduction &k1 &v1)) (List.summation &plus &zero &f &l2').
         {
-          ipso (Identity.reflexivity _).
+          quod idem est.
         }
         leibniz &step1, &step2 in |- *.
         lemma h1'
@@ -3225,7 +3196,7 @@ Proof.
   intros K compare lt C V zeroV m k v c.
   simpl annotation in |- *.
   leibniz (modus aequans (Map.Sorted.conversion.retrieval &k &v &m), &c) in |- *.
-  ipso (Identity.reflexivity _).
+  quod idem est.
 Qed.
 
 (* A key at no pair of the map's list is annotated [zeroV]. *)
@@ -3369,8 +3340,8 @@ Proof.
     {
       leibniz (&z k) in |- *.
       match (Ordered.equal_to &compare' (&h k) &u) with | | end.
-      - ipso (Identity.reflexivity _).
-      - ipso (Identity.reflexivity _).
+      - quod idem est.
+      - quod idem est.
     }
     ipso &reduced.
   }
@@ -3492,7 +3463,7 @@ Proof.
     {
       simpl Map.Sorted.test.member in |- *.
       leibniz (modus aequans (Map.Sorted.conversion.retrieval k a &m), &ca) in |- *.
-      ipso (Identity.reflexivity true).
+      quod idem est.
     }
     let proof mapped
       := List.mapping.preservation.membership
@@ -3529,7 +3500,7 @@ Theorem emptiness
       sum plus zero (Map.Sorted.empty compare) = zero.
 Proof.
   intros K compare A plus zero.
-  ipso (Identity.reflexivity &zero).
+  quod idem est.
 Qed.
 
 (* Map.Sorted.Annotated.sum.values *)
@@ -4188,11 +4159,12 @@ Proof.
     - simpl List.summation in |- *.
       ipso &base.
     - simpl List.summation in |- *.
-      ipso (&step (annotation &zero &k &m1)
-              (List.summation &plus &zero (fun (j : &K) . annotation &zero j &m1) &L')
-              (annotation &zero &k &m2)
-              (List.summation &plus &zero (fun (j : &K) . annotation &zero j &m2) &L')
-              (&h &k) &IH).
+      let proof facto := &step (annotation &zero &k &m1)
+        (List.summation &plus &zero (fun (j : &K) . annotation &zero j &m1) &L')
+        (annotation &zero &k &m2)
+        (List.summation &plus &zero (fun (j : &K) . annotation &zero j &m2) &L')
+        (&h &k) &IH.
+      ipso facto.
   }
   leibniz
     (sum.representation &m1 (Map.Sorted.keys (add &plus &zero &m1 &m2)) &sL &in1),
@@ -4223,7 +4195,6 @@ Proof.
     intro L.
     match &L with | | j L' by IH end per List.induction.
     - intro c.
-      simpl Container.Contains, List.List_container, List.Contains in &c.
       ex &c quodlibet.
     - intro c.
       simpl Container.Contains, List.List_container, List.Contains in &c.
@@ -4264,9 +4235,10 @@ Proof.
       + ex &absent quodlibet.
     }
     leibniz &vanishing in |- *.
-    ipso (&bottom
-           (List.summation &plus &zero (fun (j : &K) . annotation &zero j &m)
-             (Map.Sorted.keys &m))).
+    let proof facto := &bottom
+      (List.summation &plus &zero (fun (j : &K) . annotation &zero j &m)
+        (Map.Sorted.keys &m)).
+    ipso facto.
 Qed.
 
 End sum. (* Map.Sorted.Annotated.sum *)
@@ -4285,8 +4257,7 @@ Proof.
   match (Map.Sorted.find &k &m) with | | a end.
   - simpl in |- *.
     ipso &e.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
 Qed.
 
 (* Map.Sorted.Annotated.mapping.congruence *)
@@ -4620,7 +4591,7 @@ Proof.
   {
     intros p _.
     match (Ordered.equal_to &compare (Product.first &p) (&g &u)) with | | end.
-    - ipso (refl _).
+    - quod idem est.
     - match (Semi.Ring.annihilation (Product.second &p)) with | zl _ end.
       match
         (Semi.Ring.annihilation
@@ -4990,7 +4961,7 @@ Proof.
     divide et impera.
     + simpl annotation in |- *.
       leibniz &found in |- *.
-      ipso (Identity.reflexivity &v).
+      quod idem est.
     + ipso &t.
   - intro w.
     match &w with | a t end.
@@ -5084,7 +5055,7 @@ Proof.
   match (Support.test &zero (annotation &zero &k &m)) with | | end |- t.
   - simpl annotation at 1 in |- *.
     leibniz (normalization.presence &zero &m &k &t) in |- *.
-    ipso (Identity.reflexivity (annotation &zero &k &m)).
+    quod idem est.
   - simpl annotation at 1 in |- *.
     leibniz (normalization.absence &zero &m &k &t) in |- *.
     ipso
@@ -5103,10 +5074,10 @@ Proof.
   match (Support.test &zero (annotation &zero &k &m)) with | | end |- t.
   - simpl Map.Sorted.test.member in |- *.
     leibniz (normalization.presence &zero &m &k &t) in |- *.
-    ipso (Identity.reflexivity true).
+    quod idem est.
   - simpl Map.Sorted.test.member in |- *.
     leibniz (normalization.absence &zero &m &k &t) in |- *.
-    ipso (Identity.reflexivity false).
+    quod idem est.
 Qed.
 
 (* The two maps keep the same pairs, each list sorted strictly by key, so the

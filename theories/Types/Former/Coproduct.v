@@ -172,7 +172,7 @@ Theorem involution
   : forall {A : Type} {B : Type} (cp : Coproduct A B), swap (swap cp) = cp.
 Proof.
   intros A B cp.
-  match cp with | a | b end; simpl in |- *; quod idem est.
+  match cp with | a | b end; quod idem est.
 Qed.
 
 End swapping. (* Coproduct.swapping *)
@@ -186,7 +186,7 @@ Theorem identity
   : forall {A : Type} {B : Type} (cp : Coproduct A B), map.left (fun (a : A) . a) cp = cp.
 Proof.
   intros A B cp.
-  match cp with | a | b end; simpl in |- *; quod idem est.
+  match cp with | a | b end; quod idem est.
 Qed.
 
 (* Coproduct.mapping.left.composition *)
@@ -196,7 +196,7 @@ Theorem composition
       map.left g (map.left f cp) = map.left (fun (a : A) . g (f a)) cp.
 Proof.
   intros A B C D f g cp.
-  match cp with | a | b end; simpl in |- *; quod idem est.
+  match cp with | a | b end; quod idem est.
 Qed.
 
 End left. (* Coproduct.mapping.left *)
@@ -208,7 +208,7 @@ Theorem identity
   : forall {A : Type} {B : Type} (cp : Coproduct A B), map.right (fun (b : B) . b) cp = cp.
 Proof.
   intros A B cp.
-  match cp with | a | b end; simpl in |- *; quod idem est.
+  match cp with | a | b end; quod idem est.
 Qed.
 
 (* Coproduct.mapping.right.composition *)
@@ -218,7 +218,7 @@ Theorem composition
       map.right g (map.right f cp) = map.right (fun (b : B) . g (f b)) cp.
 Proof.
   intros A B C D f g cp.
-  match cp with | a | b end; simpl in |- *; quod idem est.
+  match cp with | a | b end; quod idem est.
 Qed.
 
 End right. (* Coproduct.mapping.right *)
@@ -230,7 +230,7 @@ Theorem commutativity
       map.left f (map.right g cp) = map.right g (map.left f cp).
 Proof.
   intros A B C D f g cp.
-  match cp with | a | b end; simpl in |- *; quod idem est.
+  match cp with | a | b end; quod idem est.
 Qed.
 
 Module both. (* Coproduct.mapping.both *)
@@ -241,7 +241,7 @@ Theorem identity
       map.both (fun (a : A) . a) (fun (b : B) . b) cp = cp.
 Proof.
   intros A B cp.
-  match cp with | a | b end; simpl in |- *; quod idem est.
+  match cp with | a | b end; quod idem est.
 Qed.
 
 (* Coproduct.mapping.both.composition *)
@@ -252,7 +252,7 @@ Theorem composition
       = map.both (fun (a : A) . g1 (f1 a)) (fun (b : B) . g2 (f2 b)) cp.
 Proof.
   intros A B C D E F f1 f2 g1 g2 cp.
-  match cp with | a | b end; simpl in |- *; quod idem est.
+  match cp with | a | b end; quod idem est.
 Qed.
 
 (* Coproduct.mapping.both.decomposition *)
@@ -262,7 +262,7 @@ Theorem decomposition
       map.both f g cp = map.left f (map.right g cp).
 Proof.
   intros A B C D f g cp.
-  match cp with | a | b end; simpl in |- *; quod idem est.
+  match cp with | a | b end; quod idem est.
 Qed.
 
 End both. (* Coproduct.mapping.both *)
@@ -277,7 +277,7 @@ Theorem identity
       copair Coproduct.left Coproduct.right cp = cp.
 Proof.
   intros A B cp.
-  match cp with | a | b end; simpl in |- *; quod idem est.
+  match cp with | a | b end; quod idem est.
 Qed.
 
 (* Coproduct.copairing.naturality *)
@@ -287,7 +287,7 @@ Theorem naturality
       h (copair f g cp) = copair (fun (a : A) . h (f a)) (fun (b : B) . h (g b)) cp.
 Proof.
   intros A B C D f g h cp.
-  match cp with | a | b end; simpl in |- *; quod idem est.
+  match cp with | a | b end; quod idem est.
 Qed.
 
 End copairing. (* Coproduct.copairing *)

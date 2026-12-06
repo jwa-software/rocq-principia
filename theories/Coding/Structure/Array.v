@@ -114,8 +114,7 @@ Lemma conversion
 Proof.
   intros A k a.
   match k with | | k' by IH end per Nat.induction.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
   - simpl in |- *.
     leibniz &IH in |- *.
     quod idem est.
@@ -134,19 +133,18 @@ Theorem conversion
 Proof.
   intros n A a.
   match &n with | | k end.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
   - lemma made
       : List.Fixed.convert.into.list (make (Nat0.Positive &k) &a)
         = List.Fixed.Plus.convert.into.list (make.nat &k &a).
     {
-      ipso (Identity.reflexivity _).
+      quod idem est.
     }
     lemma count
       : Nat0.Fast.convert.from.nat0 (Nat0.Positive &k)
         = Nat0.Fast.Positive (Nat.Fast.convert.from.nat &k).
     {
-      ipso (Identity.reflexivity _).
+      quod idem est.
     }
     leibniz &made, &count, (List.replication.specification (Nat.Fast.convert.from.nat &k) &a),
             (Nat.Fast.conversion.retraction &k) in |- *.
@@ -169,12 +167,11 @@ Proof.
   match k with | | k' by IH end per Nat.induction.
   - intros x i b.
     match &x with | a u end.
-    match &i with | | p end; simpl in |- *; quod idem est.
+    match &i with | | p end; quod idem est.
   - intros x i b.
     match &x with | a x' end.
     match &i with | | p end.
-    + simpl in |- *.
-      quod idem est.
+    + quod idem est.
     + simpl in |- *.
       ipso (&IH &x' (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) 1%nat0_fast) &b).
 Qed.
@@ -199,31 +196,23 @@ Proof.
     intros q.
     mutatis mutandis in |- *.
     match (Nat.Fast.convert.into.nat &q) with | | r end.
-    - simpl in |- *.
-      quod idem est.
-    - simpl in |- *.
-      simpl Nat.increment in |- *.
-      quod idem est.
+    - quod idem est.
+    - quod idem est.
   }
   match k with | | k' by IH end per Nat.induction.
   - intros x i j b ne.
     match &x with | a u end.
     match &i with | | p end; match &j with | | q end.
     + ex (&ne (Identity.reflexivity _)) quodlibet.
-    + simpl in |- *.
-      quod idem est.
-    + simpl in |- *.
-      quod idem est.
-    + simpl in |- *.
-      quod idem est.
+    + quod idem est.
+    + quod idem est.
+    + quod idem est.
   - intros x i j b ne.
     match &x with | a x' end.
     match &i with | | p end; match &j with | | q end.
     + ex (&ne (Identity.reflexivity _)) quodlibet.
-    + simpl in |- *.
-      quod idem est.
-    + simpl in |- *.
-      quod idem est.
+    + quod idem est.
+    + quod idem est.
     + simpl in |- *.
       lemma d
         : ~ (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) 1%nat0_fast
@@ -251,9 +240,7 @@ Theorem retrieval
 Proof.
   intros n A x i b.
   match &n with | | k end.
-  - simpl get, set, List.Fixed.convert.into.list in |- *.
-    simpl in |- *.
-    quod idem est.
+  - quod idem est.
   - simpl get, set, List.Fixed.convert.into.list in |- *.
     ipso (setting.plus.retrieval &k &x &i &b).
 Qed.
@@ -265,9 +252,7 @@ Theorem independence
 Proof.
   intros n A x i j b ne.
   match &n with | | k end.
-  - simpl get, set, List.Fixed.convert.into.list in |- *.
-    simpl in |- *.
-    quod idem est.
+  - quod idem est.
   - simpl get, set, List.Fixed.convert.into.list in |- *.
     ipso (setting.plus.independence &k &x &i &j &b &ne).
 Qed.

@@ -189,7 +189,6 @@ Theorem surjectivity
 Proof.
   intros A B p.
   match p with | a b end.
-  simpl in |- *.
   quod idem est.
 Qed.
 
@@ -203,7 +202,6 @@ Theorem involution
 Proof.
   intros A B p.
   match p with | a b end.
-  simpl in |- *.
   quod idem est.
 Qed.
 
@@ -219,7 +217,6 @@ Theorem identity
 Proof.
   intros A B p.
   match p with | a b end.
-  simpl in |- *.
   quod idem est.
 Qed.
 
@@ -230,7 +227,6 @@ Theorem composition
 Proof.
   intros A B C D f g p.
   match p with | a b end.
-  simpl in |- *.
   quod idem est.
 Qed.
 
@@ -244,7 +240,6 @@ Theorem identity
 Proof.
   intros A B p.
   match p with | a b end.
-  simpl in |- *.
   quod idem est.
 Qed.
 
@@ -255,7 +250,6 @@ Theorem composition
 Proof.
   intros A B C D f g p.
   match p with | a b end.
-  simpl in |- *.
   quod idem est.
 Qed.
 
@@ -268,7 +262,6 @@ Theorem commutativity
 Proof.
   intros A B C D f g p.
   match p with | a b end.
-  simpl in |- *.
   quod idem est.
 Qed.
 
@@ -281,7 +274,6 @@ Theorem identity
 Proof.
   intros A B p.
   match p with | a b end.
-  simpl in |- *.
   quod idem est.
 Qed.
 
@@ -293,7 +285,6 @@ Theorem composition
 Proof.
   intros A B C D E F f1 f2 g1 g2 p.
   match p with | a b end.
-  simpl in |- *.
   quod idem est.
 Qed.
 
@@ -305,7 +296,6 @@ Theorem decomposition
 Proof.
   intros A B C D f g p.
   match p with | a b end.
-  simpl in |- *.
   quod idem est.
 Qed.
 
@@ -323,8 +313,6 @@ Theorem uncurrying
       curry (uncurry f) a b = f a b.
 Proof.
   intros A B C f a b.
-  simpl curry in |- *.
-  simpl in |- *.
   quod idem est.
 Qed.
 
@@ -343,8 +331,6 @@ Theorem currying
 Proof.
   intros A B C f p.
   match p with | a b end.
-  simpl in |- *.
-  simpl curry in |- *.
   quod idem est.
 Qed.
 
@@ -594,12 +580,10 @@ Proof.
   simpl compare in |- *.
   leibniz (@Ordered.antisymmetry _ &compareA &ltA &CA &a1 &a2) in |- *.
   match (&compareA &a2 &a1) with | | | end.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
   - simpl in |- *.
     ipso (@Ordered.antisymmetry _ &compareB &ltB &CB &b1 &b2).
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
 Qed.
 
 (* Product.comparison.transitivity *)
@@ -631,12 +615,10 @@ Proof.
         @Ordered.transitivity _ &compareA &ltA &CA &a1 &a2 &a3
           (modus aequans &l12, &c12) (modus aequans &l23, &c23).
       leibniz (modus aequans &l13, &t) in |- *.
-      simpl in |- *.
       quod idem est.
     + let proof s23 := @Ordered.specification _ &compareA &ltA &CA &a2 &a3.
       match &s23 with | _ e23 end.
       leibniz <- (modus aequans &e23, &c23), &c12 in |- *.
-      simpl in |- *.
       quod idem est.
     + ex &h2 quodlibet.
   - let proof s12 := @Ordered.specification _ &compareA &ltA &CA &a1 &a2.

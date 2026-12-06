@@ -157,7 +157,6 @@ Proof.
     (unfolding (fun (b : &B) . b) (fun (a : &A) (k : &B -> &B) (b : &B) . k (&f b a)) &s) |- u.
   simpl in &u.
   leibniz &u, &e in |- *.
-  simpl in |- *.
   quod idem est.
 Qed.
 
@@ -173,7 +172,6 @@ Proof.
     (unfolding (fun (b : &B) . b) (fun (a : &A) (k : &B -> &B) (b : &B) . k (&f b a)) &s) |- u.
   simpl in &u.
   leibniz &u, &e in |- *.
-  simpl in |- *.
   quod idem est.
 Qed.
 

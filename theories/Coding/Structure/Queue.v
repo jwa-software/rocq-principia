@@ -131,9 +131,6 @@ Module empty. (* Queue.empty *)
 Theorem conversion : forall {A : Type}, convert.into.list (@empty A) = [].
 Proof.
   intros A.
-  simpl in |- *.
-  simpl List.reverse.fast in |- *.
-  simpl in |- *.
   quod idem est.
 Qed.
 
@@ -153,8 +150,7 @@ Proof.
     simpl in |- *.
     leibniz (List.concatenation.right.identity (List.reverse.fast &rear)) in |- *.
     quod idem est.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
 Qed.
 
 End balancing. (* Queue.balancing *)
@@ -199,8 +195,7 @@ Proof.
   match &front with | | a front' end.
   - simpl in |- *.
     match (List.reverse.fast &rear) with | | a front end.
-    + simpl in |- *.
-      quod idem est.
+    + quod idem est.
     + simpl in |- *.
       simpl List.reverse.fast in |- *.
       simpl in |- *.
@@ -214,7 +209,6 @@ Proof.
       := Identity.reflexivity _.
     leibniz &e in |- *.
     leibniz (balancing.conversion (Queue.introduction &front' &rear)) in |- *.
-    simpl in |- *.
     quod idem est.
 Qed.
 
@@ -230,10 +224,8 @@ Proof.
   intros A q.
   match &q with | front rear end.
   match &front with | | a front' end.
-  - simpl in |- *.
-    quod idem est.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
+  - quod idem est.
 Qed.
 
 End retrieval. (* Queue.retrieval *)
@@ -430,9 +422,6 @@ Module empty. (* Queue.DE.empty *)
 Theorem conversion : forall {A : Type}, convert.into.list (@empty A) = [].
 Proof.
   intros A.
-  simpl in |- *.
-  simpl List.reverse.fast in |- *.
-  simpl in |- *.
   quod idem est.
 Qed.
 
@@ -491,19 +480,15 @@ Proof.
   match &d with | f r end.
   match &f with | | a f1 end.
   - match &r with | | b r1 end.
-    + simpl in |- *.
-      quod idem est.
+    + quod idem est.
     + match &r1 with | | c r2 end.
-      * simpl in |- *.
-        quod idem est.
+      * quod idem est.
       * ipso (balancing.rear.conversion _ (&b :: &c :: &r2)).
   - match &f1 with | | a' f2 end.
-    + simpl in |- *.
-      quod idem est.
+    + quod idem est.
     + match &r with | | b r1 end.
       * ipso (balancing.front.conversion _ (&a :: &a' :: &f2)).
-      * simpl in |- *.
-        quod idem est.
+      * quod idem est.
 Qed.
 
 End balancing. (* Queue.DE.balancing *)
@@ -523,7 +508,6 @@ Proof.
     := Identity.reflexivity _.
   leibniz &e in |- *.
   leibniz (balancing.conversion (DE.introduction (&a :: &f) &r)) in |- *.
-  simpl in |- *.
   quod idem est.
 Qed.
 
@@ -581,8 +565,7 @@ Proof.
       := Identity.reflexivity _.
     leibniz &e, &e' in |- *.
     match (List.reverse.fast &r) with | | a f end.
-    + simpl in |- *.
-      quod idem est.
+    + quod idem est.
     + let proof g
         : Option.map (Product.map.second convert.into.list)
             (Some (&a, balance (DE.introduction &f [])))
@@ -601,7 +584,6 @@ Proof.
       := Identity.reflexivity _.
     leibniz &g in |- *.
     leibniz (balancing.conversion (DE.introduction &f' &r)) in |- *.
-    simpl in |- *.
     quod idem est.
 Qed.
 
@@ -634,8 +616,7 @@ Proof.
     leibniz &e, &e', &z, (List.concatenation.right.identity &f) in |- *.
     leibniz (List.reversal.fast.specification &f) in |- *.
     match (List.reverse &f) with | | a r end.
-    + simpl in |- *.
-      quod idem est.
+    + quod idem est.
     + let proof g
         : Option.map
             (Product.map.second (fun (d' : DE &A) . List.reverse (convert.into.list d')))
@@ -675,7 +656,6 @@ Proof.
       in |- *.
     leibniz (List.appending.reversal (List.reverse &r') &a) in |- *.
     leibniz (List.reversal.involution &r') in |- *.
-    simpl in |- *.
     quod idem est.
 Qed.
 
@@ -697,10 +677,8 @@ Proof.
   intros A d.
   match &d with | f r end.
   match &f with | | a f' end.
-  - simpl in |- *.
-    quod idem est.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
+  - quod idem est.
 Qed.
 
 End front. (* Queue.DE.retrieval.front *)
@@ -737,7 +715,6 @@ Proof.
         &f (List.append (List.reverse &r') &a))
       in |- *.
     leibniz (List.appending.reversal (List.reverse &r') &a) in |- *.
-    simpl in |- *.
     quod idem est.
 Qed.
 

@@ -657,7 +657,6 @@ Proof.
   intro n.
   simpl LessThan in |- *.
   exists &n.
-  simpl in |- *.
   quod idem est.
 Qed.
 
@@ -673,8 +672,7 @@ Proof.
   intros n.
   match n with | | p end; simpl in |- *.
   - quod idem est.
-  - simpl Nat.increment in |- *.
-    quod idem est.
+  - quod idem est.
 Qed.
 
 (* Nat0.incrementation.injectivity *)
@@ -706,8 +704,6 @@ Proof.
   match &n with | | p end; simpl in |- *.
   - quod idem est.
   - leibniz (Nat.addition.commutativity &p Nat.One) in |- *.
-    simpl Nat.increment in |- *.
-    simpl in |- *.
     quod idem est.
 Qed.
 
@@ -718,10 +714,8 @@ Proof.
   simpl ( _ < _ ) in |- *.
   match &n with | | p end.
   - exists Nat.One.
-    simpl in |- *.
     quod idem est.
   - exists (Nat.increment &p).
-    simpl in |- *.
     quod idem est.
 Qed.
 
@@ -741,20 +735,17 @@ Proof.
   |
   | l'
   end.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
   - match m with
     |
     | m'
     end.
-    + simpl in |- *.
-      quod idem est.
+    + quod idem est.
     + match n with
       |
       | n'
       end.
-      * simpl in |- *.
-        quod idem est.
+      * quod idem est.
       * simpl in |- *.
         leibniz (Nat.addition.associativity l' m' n') in |- *.
         quod idem est.
@@ -766,12 +757,9 @@ Theorem commutativity
 Proof.
   intros m n.
   match m with | | m' end; match n with | | n' end.
-  - simpl in |- *.
-    quod idem est.
-  - simpl in |- *.
-    quod idem est.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
+  - quod idem est.
+  - quod idem est.
   - simpl in |- *.
     leibniz (Nat.addition.commutativity m' n') in |- *.
     quod idem est.
@@ -783,7 +771,6 @@ Module left. (* Nat0.addition.left *)
 Theorem identity : forall (n : Nat0), 0 + n = n.
 Proof.
   intro n.
-  simpl in |- *.
   quod idem est.
 Qed.
 
@@ -1064,7 +1051,6 @@ Proof.
         exists (Nat.add &q &p).
         lemma sum : Positive (Nat.add &q &p) = Positive &q + Positive &p.
         {
-          simpl in |- *.
           quod idem est.
         }
         euclid &a + &b + Positive (Nat.add &q &p)
@@ -1093,12 +1079,9 @@ Theorem commutativity
 Proof.
   intros m n.
   match m with | | m' end; match n with | | n' end.
-  - simpl in |- *.
-    quod idem est.
-  - simpl in |- *.
-    quod idem est.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
+  - quod idem est.
+  - quod idem est.
   - simpl in |- *.
     leibniz (Nat.multiplication.commutativity m' n') in |- *.
     quod idem est.
@@ -1110,14 +1093,11 @@ Theorem associativity
 Proof.
   intros l m n.
   match l with | | l' end.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
   - match m with | | m' end.
-    + simpl in |- *.
-      quod idem est.
+    + quod idem est.
     + match n with | | n' end.
-      * simpl in |- *.
-        quod idem est.
+      * quod idem est.
       * simpl in |- *.
         leibniz (Nat.multiplication.associativity l' m' n') in |- *.
         quod idem est.
@@ -1129,10 +1109,8 @@ Theorem annihilation
 Proof.
   intros n.
   divide et impera.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
   - leibniz (multiplication.commutativity n 0) in |- *.
-    simpl in |- *.
     quod idem est.
 Qed.
 
@@ -1145,8 +1123,7 @@ Proof.
   - ipso (disjoin (refl 0), _).
   - match n with | | n' end.
     + ipso (disjoin _, (refl 0)).
-    + simpl in e.
-      ex e quodlibet.
+    + ex e quodlibet.
 Qed.
 
 (* Nat0.multiplication.interchange *)
@@ -1169,10 +1146,8 @@ Lemma identity : forall (n : Nat0), (+ Nat.One) * n = n.
 Proof.
   intros n.
   match n with | | n' end.
-  - simpl in |- *.
-    quod idem est.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
+  - quod idem est.
 Qed.
 
 (* Nat0.multiplication.left.commutativity *)
@@ -1193,14 +1168,11 @@ Proof.
   intros k m n h e.
   match &k with | | c end.
   - match &h with | d f end.
-    simpl in &f.
     ex &f quodlibet.
   - match &m with | | p end; match &n with | | q end.
     + quod idem est.
-    + simpl in &e.
-      ex &e quodlibet.
-    + simpl in &e.
-      ex &e quodlibet.
+    + ex &e quodlibet.
+    + ex &e quodlibet.
     + simpl in &e.
       let proof g := positive.injectivity &e.
       leibniz (Nat.multiplication.left.cancellation &g) in |- *.
@@ -1212,10 +1184,8 @@ Theorem doubling : forall (n : Nat0), (+ two) * n = n + n.
 Proof.
   intro n.
   match &n with | | q end.
-  - simpl in |- *.
-    quod idem est.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
+  - quod idem est.
 Qed.
 
 Module distributivity. (* Nat0.multiplication.left.distributivity *)
@@ -1232,20 +1202,17 @@ Proof.
   |
   | l'
   end.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
   - match m with
     |
     | m'
     end.
-    + simpl in |- *.
-      quod idem est.
+    + quod idem est.
     + match n with
       |
       | n'
       end.
-      * simpl in |- *.
-        quod idem est.
+      * quod idem est.
       * simpl in |- *.
         leibniz (Nat
           .multiplication
@@ -1279,7 +1246,6 @@ Proof.
   end.
   - simpl in e.
     leibniz e in |- *.
-    simpl in |- *.
     quod idem est.
   - simpl in e.
     leibniz e in |- *.
@@ -1300,15 +1266,12 @@ Proof.
   intros k m n l.
   match &k with | | c end.
   - match &l with | d e end.
-    simpl in &e.
     ex &e quodlibet.
   - match &m with | | p end; match &n with | | q end.
     + match &l with | d e end.
-      simpl in &e.
       ex &e quodlibet.
     + ipso (positive.order.positivity &q).
     + match &l with | d e end.
-      simpl in &e.
       ex &e quodlibet.
     + simpl mul in &l.
       let proof u := modus aequans (positive.order.embedding (&c * &p)%n (&c * &q)%n), &l.
@@ -1367,11 +1330,9 @@ Lemma identity : forall (m : Nat0), m * (+ Nat.One) = m.
 Proof.
   intros m.
   match m with | | m' end.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
   - simpl in |- *.
     leibniz (Nat.multiplication.commutativity m' Nat.One) in |- *.
-    simpl in |- *.
     quod idem est.
 Qed.
 
@@ -1429,7 +1390,6 @@ Proof.
       {
         simpl ( _ < _ ) in |- *.
         exists (k' * p)%n.
-        simpl in |- *.
         quod idem est.
       }
       ipso (disjoin _, facto).
@@ -1460,12 +1420,14 @@ Theorem addition
 Proof.
   intros x y z.
   divide et impera.
-  - ipso (multiplication
-            .left
-            .distributivity.over.addition x y z).
-  - ipso (multiplication
-            .right
-            .distributivity.over.addition x y z).
+  - let proof facto := multiplication
+      .left
+      .distributivity.over.addition x y z.
+    ipso facto.
+  - let proof facto := multiplication
+      .right
+      .distributivity.over.addition x y z.
+    ipso facto.
 Qed.
 
 End over. (* Nat0.multiplication.distributivity.over *)
@@ -1488,7 +1450,6 @@ Proof.
     intros x i j.
     match i with | | i' by IH end per Nat.induction.
     -
-      simpl in |- *.
       quod idem est.
     -
       simpl in |- *.
@@ -1498,22 +1459,16 @@ Proof.
   intros m a b.
   match &m with | | x end; match &a with | | p end; match &b with | | q end.
   -
-    simpl in |- *.
     quod idem est.
   -
-    simpl in |- *.
     quod idem est.
   -
-    simpl in |- *.
     quod idem est.
   -
-    simpl in |- *.
     quod idem est.
   -
-    simpl in |- *.
     quod idem est.
   -
-    simpl in |- *.
     quod idem est.
   -
     simpl in |- *.
@@ -1567,7 +1522,6 @@ Proof.
   symm in e1, e2.
   leibniz e2, e1 in |- *.
   leibniz (addition.associativity l (+ k1) (+ k2)) in |- *.
-  simpl in |- *.
   quod idem est.
 Qed.
 
@@ -1594,7 +1548,7 @@ Proof.
     match y with
     |
     | q
-    end; simpl in e; ex e quodlibet.
+    end; ex e quodlibet.
   }
   ipso (Accessible.introduction &below).
 Defined.
@@ -1616,10 +1570,10 @@ Proof.
     match &s with | k1 e1 end.
     match &h with | k2 e2 end.
     match &y with | | q end.
-    - match &z with | | z' end; simpl in &e1; ex &e1 quodlibet.
+    - match &z with | | z' end; ex &e1 quodlibet.
     - simpl in &e2.
       let proof falso := positive.injectivity &e2.
-      match &q with | | q' end; simpl in &falso; ex &falso quodlibet.
+      match &q with | | q' end; ex &falso quodlibet.
   }
   lemma narrowing
     : forall (z : Nat0) (y : Nat0) (p : Nat), z < y -> y < (+ Nat.Successor p) -> z < (+ p).
@@ -1630,7 +1584,7 @@ Proof.
     match &y with | | q end.
     - simpl ( _ < _ ) in &s.
       match &s with | k' e' end.
-      match &z with | | z' end; simpl in &e'; ex &e' quodlibet.
+      match &z with | | z' end; ex &e' quodlibet.
     - simpl in &e.
       let proof e := positive.injectivity &e.
       leibniz (Nat.addition.commutativity &q &k) in &e.
@@ -1775,7 +1729,6 @@ Proof.
     {
       simpl LessThan in |- *.
       exists &p.
-      simpl in |- *.
       quod idem est.
     }
     ipso (disjoin _, &facto).
@@ -1798,7 +1751,6 @@ Proof.
       exists &k'.
       lemma successor : (+ Nat.One) + (+ &k') = + (Nat.Successor &k').
       {
-        simpl in |- *.
         quod idem est.
       }
       leibniz (addition.associativity &m (+ Nat.One) (+ &k')), &successor in |- *.
@@ -1855,12 +1807,9 @@ Theorem antisymmetry
 Proof.
   intros m n.
   match m with | | m' end; match n with | | n' end.
-  - simpl in |- *.
-    quod idem est.
-  - simpl in |- *.
-    quod idem est.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
+  - quod idem est.
+  - quod idem est.
   - simpl in |- *.
     ipso (Nat.comparison.antisymmetry m' n').
 Qed.
@@ -1887,11 +1836,9 @@ Proof.
   - intro e.
     simpl ( _ < _ ) in |- *.
     exists n'.
-    simpl in |- *.
     quod idem est.
 
   - intro h.
-    simpl in |- *.
     quod idem est.
 
   - simpl in |- *.
@@ -1901,14 +1848,14 @@ Proof.
   - intro h.
     simpl ( _ < _ ) in h.
     match h with | k e end.
-    simpl in e.
     ex e quodlibet.
 
   - simpl in |- *.
     intro e.
-    ipso (modus aequans
-            (positive.order.embedding m' n'),
-            (Nat.comparison.strict.forward.specification e)).
+    let proof facto := modus aequans
+      (positive.order.embedding m' n'),
+      (Nat.comparison.strict.forward.specification e).
+    ipso facto.
 
   - intro h.
     simpl in |- *.
@@ -1931,8 +1878,8 @@ Proof.
   - intro e.
     match m with | | m' end ; match n with | | n' end.
     + quod idem est.
-    + simpl in e. ex e quodlibet.
-    + simpl in e. ex e quodlibet.
+    + ex e quodlibet.
+    + ex e quodlibet.
     + simpl in e.
       leibniz
         -> (Nat.comparison.equality.forward.specification e)
@@ -1943,8 +1890,7 @@ Proof.
     match n with
     |
     | n' end.
-    + simpl in |- *.
-      quod idem est.
+    + quod idem est.
     + simpl in |- *.
       ipso (Ordered.comparison.reflexivity n').
 Qed.
@@ -1958,10 +1904,12 @@ Theorem specification
 Proof.
   intros m n.
   divide et impera.
-  - ipso (comparison.strict.specification
-            m n).
-  - ipso (comparison.equality.specification
-            m n).
+  - let proof facto := comparison.strict.specification
+      m n.
+    ipso facto.
+  - let proof facto := comparison.equality.specification
+      m n.
+    ipso facto.
 Qed.
 
 Module right. (* Nat0.comparison.right *)
@@ -1995,14 +1943,12 @@ Proof.
   - lemma reversed : compare &b &a = Comparison.Less.
     {
       leibniz (comparison.antisymmetry &b &a), &k in |- *.
-      simpl in |- *.
       quod idem est.
     }
     match (comparison.specification &b &a) with | strict _ end.
     match (comparison.specification (&b * (+ &c)) (&a * (+ &c))) with | strict' _ end.
     let proof below := modus aequans &strict', (&scaled &b &a (modus aequans &strict, &reversed)).
     leibniz (comparison.antisymmetry (&a * (+ &c)) (&b * (+ &c))), &below in |- *.
-    simpl in |- *.
     quod idem est.
 Qed.
 
@@ -2025,7 +1971,7 @@ Lemma identity : forall (n : Nat0), max 0 n = n.
 Proof.
   intros n.
   simpl Ordered.max in |- *.
-  match n with | | n' end; simpl in |- *; quod idem est.
+  match n with | | n' end; quod idem est.
 Qed.
 
 End left. (* Nat0.maximum.left *)
@@ -2065,7 +2011,7 @@ Lemma annihilation : forall (n : Nat0), min 0 n = 0.
 Proof.
   intros n.
   simpl Ordered.min in |- *.
-  match n with | | n' end; simpl in |- *; quod idem est.
+  match n with | | n' end; quod idem est.
 Qed.
 
 Module distributivity. (* Nat0.minimum.left.distributivity *)
@@ -2161,22 +2107,20 @@ Proof.
   | m'
   end.
 
-  - simpl in |- *. quod idem est.
+  - quod idem est.
 
-  - simpl in |- *. quod idem est.
+  - quod idem est.
 
   - simpl in |- *.
     leibniz (Nat
               .subtraction
               .truncation (Closure.Reflexive.reflexivity n')) in |- *.
-    simpl in |- *.
     quod idem est.
 
   - simpl in |- *.
     leibniz (Nat
               .subtraction
               .inversion.addition m' n') in |- *.
-    simpl in |- *.
     quod idem est.
 Qed.
 
@@ -2199,11 +2143,9 @@ Proof.
     |
     | n'
     end.
-    + simpl in |- *.
-      quod idem est.
+    + quod idem est.
     + simpl in |- *.
       leibniz (Nat.subtraction.truncation (Closure.Reflexive.reflexivity n')) in |- *.
-      simpl in |- *.
       quod idem est.
 
   -
@@ -2216,14 +2158,13 @@ Proof.
     |
     | m'
     end.
-    + simpl in |- *. quod idem est.
+    + quod idem est.
     + simpl in |- *.
       leibniz (Nat
                 .subtraction
                 .truncation (disjoin
                               _,
                               (Nat.addition.order.extensivity m' k))) in |- *.
-      simpl in |- *.
       quod idem est.
 Qed.
 
@@ -2243,7 +2184,7 @@ Proof.
     leibniz (subtraction
               .saturating
               .truncation (Closure.Reflexive.reflexivity m)) in |- *.
-    match m with | | m' end; simpl in |- *; quod idem est.
+    match m with | | m' end; quod idem est.
   -
     simpl ( _ < _ ) in lt.
     match &lt with
@@ -2262,7 +2203,7 @@ Module right. (* Nat0.subtraction.saturating.right *)
 Theorem identity : forall (n : Nat0), sub.saturating n 0 = n.
 Proof.
   intros n.
-  match n with | | n' end; simpl in |- *; quod idem est.
+  match n with | | n' end; quod idem est.
 Qed.
 
 End right. (* Nat0.subtraction.saturating.right *)
@@ -2274,21 +2215,19 @@ Theorem cancellation
 Proof.
   intros k m n.
   match k with | | k' end.
-  - simpl in |- *. quod idem est.
+  - quod idem est.
   - match m with | | m' end; match n with | | n' end.
     + simpl in |- *.
       leibniz (Nat
                 .subtraction
                 .truncation
                   (Closure.Reflexive.reflexivity k')) in |- *.
-      simpl in |- *.
       quod idem est.
     + simpl in |- *.
       leibniz (Nat
                 .subtraction
                 .truncation
                   (disjoin _, (Nat.addition.order.extensivity k' n'))) in |- *.
-      simpl in |- *.
       quod idem est.
     + simpl in |- *.
       leibniz (Nat
@@ -2296,7 +2235,6 @@ Proof.
       leibniz (Nat
                 .subtraction
                 .inversion.addition m' k') in |- *.
-      simpl in |- *.
       quod idem est.
     + simpl in |- *.
       leibniz (Nat
@@ -2378,7 +2316,6 @@ Proof.
     (addition.right.order.extensivity m n)
   |- e.
   leibniz e in |- *.
-  simpl in |- *.
   quod idem est.
 Qed.
 
@@ -2433,12 +2370,10 @@ Proof.
     * quod idem est.
     * simpl ( _ < _ ) in |- *.
       exists Nat.One.
-      simpl in |- *.
       quod idem est.
     * quod idem est.
     * simpl ( _ < _ ) in |- *.
       exists d'.
-      simpl in |- *.
       quod idem est.
   - match IH with | e lt end.
     simpl in |- *.
@@ -2474,16 +2409,13 @@ Proof.
                 r)
       in |- *.
       leibniz e in |- *.
-      simpl in |- *.
       quod idem est.
     * simpl ( _ < _ ) in |- *.
       exists d.
-      simpl in |- *.
       quod idem est.
     * leibniz (incrementation.specification r) in |- *.
       leibniz (addition.left.commutativity (q * (+ d)) (+ Nat.One) r) in |- *.
       leibniz e in |- *.
-      simpl in |- *.
       quod idem est.
     * simpl ( _ < _ ) in lt.
       match &lt with | k ek end.
@@ -2624,9 +2556,7 @@ Theorem reconstruction
 Proof.
   intros n d.
   match n with | | p end.
-  - simpl divide, modulo, div in |- *.
-    simpl in |- *.
-    quod idem est.
+  - quod idem est.
   - ipso (division.nat.dividend.reconstruction p d).
 Qed.
 
@@ -2674,7 +2604,6 @@ Proof.
     - ex (&h (refl Nat.One)) quodlibet.
     - simpl Nat.LessThan in |- *.
       exists &m.
-      simpl in |- *.
       quod idem est.
   }
   let proof one := modus aequans (positive.order.embedding Nat.One &d), &beyond.
@@ -2706,7 +2635,6 @@ Proof.
   {
     simpl LessThan in |- *.
     exists &p.
-    simpl in |- *.
     quod idem est.
   }
   ipso (&shrinks (+ &p) &positive).
@@ -2725,7 +2653,6 @@ Proof.
   match n with | | p end.
   - simpl ( _ < _ ) in |- *.
     exists d.
-    simpl in |- *.
     quod idem est.
   - ipso (division.nat.remainder.boundedness p d).
 Qed.
@@ -2873,11 +2800,12 @@ Proof.
       lemma facto
       : ((+ &k) * (&n %. &d)) < (+ &k) * (+ &d).
       {
-        ipso (multiplication.left.order.strict.monotonicity
-                k
-                (n %. d)
-                (+ d)
-                bound).
+        let proof facto := multiplication.left.order.strict.monotonicity
+          k
+          (n %. d)
+          (+ d)
+          bound.
+        ipso facto.
       }
       ipso facto.
   }
@@ -2909,7 +2837,6 @@ Proof.
       ipso hk.
     - simpl ( _ < _ ) in |- *.
       exists d.
-      simpl in |- *.
       quod idem est.
   }
 
@@ -2929,7 +2856,6 @@ Proof.
   match (division.specification (&n /. &a) &b) with | e2 bound2 end.
   lemma product : (+ (&b * &a)%n) = (+ &b) * (+ &a).
   {
-    simpl in |- *.
     quod idem est.
   }
   lemma reconstruction
@@ -2968,8 +2894,9 @@ Proof.
     leibniz <- &ek in |- *.
     leibniz (multiplication.right.distributivity.over.addition
       (+ &a) ((&n /. &a) %. &b) (+ &k)) in |- *.
-    ipso (addition.order.strict.monotonicity
-      (((&n /. &a) %. &b) * (+ &a)) (&n %. &a) ((+ &k) * (+ &a)) &small).
+    let proof facto := addition.order.strict.monotonicity
+      (((&n /. &a) %. &b) * (+ &a)) (&n %. &a) ((+ &k) * (+ &a)) &small.
+    ipso facto.
   }
   match (division.uniqueness &n (&a * &b)%n ((&n /. &a) /. &b)
       ((((&n /. &a) %. &b) * (+ &a)) + (&n %. &a))
@@ -3088,8 +3015,9 @@ Proof.
     leibniz <- (addition.associativity ((&n /. &d) * (+ &d)) (&n %. &d) (+ Nat.One)), &e in |- *.
     quod idem est.
   }
-  ipso (division.uniqueness (&n + (+ Nat.One)) &d (&n /. &d) ((&n %. &d) + (+ Nat.One))
-          (conjoin &sum, &h)).
+  let proof facto := division.uniqueness (&n + (+ Nat.One)) &d (&n /. &d) ((&n %. &d) + (+ Nat.One))
+    (conjoin &sum, &h).
+  ipso facto.
 Qed.
 
 (* Reaching the divisor carries one into the quotient and leaves no
@@ -3122,11 +3050,11 @@ Proof.
   {
     simpl LessThan in |- *.
     exists &d.
-    simpl in |- *.
     quod idem est.
   }
-  ipso (division.uniqueness (&n + (+ Nat.One)) &d ((&n /. &d) + (+ Nat.One)) 0
-          (conjoin &sum, &positive)).
+  let proof facto := division.uniqueness (&n + (+ Nat.One)) &d ((&n /. &d) + (+ Nat.One)) 0
+    (conjoin &sum, &positive).
+  ipso facto.
 Qed.
 
 End succession. (* Nat0.division.succession *)
@@ -3252,8 +3180,7 @@ Proof.
   lemma witness : (0 * (+ &d)) + &n = &n /\ &n < + &d.
   {
     divide et impera.
-    - simpl in |- *.
-      quod idem est.
+    - quod idem est.
     - ipso &h.
   }
   match (division.uniqueness &n &d 0 &n &witness) with | _ facto end.
@@ -3400,7 +3327,6 @@ Proof.
     {
       simpl LessThan in |- *.
       exists &d.
-      simpl in |- *.
       quod idem est.
     }
     lemma sum : ((+ Nat.One) * (+ d)) + 0 = + d.
@@ -3434,8 +3360,6 @@ Proof.
       leibniz &self in |- *.
       match (multiplication.annihilation ((&n /. (&d * &k)%n) * (+ &k))) with | left _ end.
       leibniz &left in |- *.
-      simpl modulo in |- *.
-      simpl in |- *.
       quod idem est.
     }
     ipso &facto.
@@ -3446,8 +3370,9 @@ Proof.
     leibniz
       (addition.commutativity ((&n /. (&d * &k)%n) * (+ (&d * &k)%n)) (&n %. (&d * &k)%n))
       in |- *.
-    ipso (modulo.sum.right.invariance (&n %. (&d * &k)%n)
-            ((&n /. (&d * &k)%n) * (+ (&d * &k)%n)) &d &multiple).
+    let proof facto := modulo.sum.right.invariance (&n %. (&d * &k)%n)
+      ((&n /. (&d * &k)%n) * (+ (&d * &k)%n)) &d &multiple.
+    ipso facto.
   }
   leibniz &e in &facto.
   ipso &facto.
@@ -3499,14 +3424,12 @@ Proof.
     |
     | k'
     end.
-    + simpl in e2.
-      ex e2 quodlibet.
+    + ex e2 quodlibet.
     + match j with
       |
       | j'
       end.
-      * simpl in e2.
-        ex e2 quodlibet.
+      * ex e2 quodlibet.
       * simpl in e2.
 
         let proof e3
@@ -3551,7 +3474,6 @@ Proof.
   simpl Divides in |- *.
   exists 0.
   leibniz (multiplication.commutativity n 0) in |- *.
-  simpl in |- *.
   quod idem est.
 Qed.
 
@@ -3642,9 +3564,10 @@ Proof.
         let proof pos
           := addition.right.order.positivity n j.
         leibniz e4 in pos.
-        ipso (Falsum.elimination
-                (Divides (+ c) n)
-                (order.strict.irreflexivity 0 pos)).
+        let proof facto := Falsum.elimination
+          (Divides (+ c) n)
+          (order.strict.irreflexivity 0 pos).
+        ipso facto.
 Qed.
 
 End addition. (* Nat0.divisibility.addition *)
@@ -3725,7 +3648,6 @@ Proof.
         ipso hk.
       - simpl ( _ < _ ) in |- *.
         exists d.
-        simpl in |- *.
         quod idem est.
     }
     match (division.uniqueness n d k 0 witness) with | _ rest end.
@@ -3752,7 +3674,6 @@ Proof.
       simpl Divides in |- *.
       exists 0.
       leibniz z in |- *.
-      simpl in |- *.
       quod idem est.
     + intro h.
       simpl Divides in h.
@@ -3760,9 +3681,10 @@ Proof.
       simpl in hk.
       match (Ordered.comparison.equality.reflection n 0) with | _ back end.
       ipso (back (Identity.symmetry hk)).
-  - ipso (Biconditional.transitivity
-            (Ordered.comparison.equality.reflection (n %. p) 0)
-            (Biconditional.symmetry (divisibility.remainder n p))).
+  - let proof facto := Biconditional.transitivity
+      (Ordered.comparison.equality.reflection (n %. p) 0)
+      (Biconditional.symmetry (divisibility.remainder n p)).
+    ipso facto.
 Qed.
 
 (* Nat0.divisibility.bound *)
@@ -3773,7 +3695,7 @@ Proof.
   simpl Divides in h.
   match h with | k e end.
   match k with | | k' end.
-  - match d with | | p end; simpl in e; ex e quodlibet.
+  - match d with | | p end; ex e quodlibet.
   - leibniz <- e in |- *.
     leibniz (multiplication.commutativity d (+ k')) in |- *.
     ipso (multiplication.right.order.extensivity k' d).
@@ -3790,7 +3712,6 @@ Local Open Scope principia_product_scope.
 Theorem zero : forall (a : Nat0), gcd a 0 = a.
 Proof.
   intros a.
-  simpl in |- *.
   quod idem est.
 Qed.
 
@@ -3803,7 +3724,7 @@ Module fuel. (* Nat0.gcd.fuel *)
 Lemma zero : forall (f : Nat) (a : Nat0), Euclid.with'.fuel f a 0 = a.
 Proof.
   intros f a.
-  match f with | | f' end; simpl in |- *; quod idem est.
+  match f with | | f' end; quod idem est.
 Qed.
 
 (* Fuel [One] is only ever reached with nothing left to divide. *)
@@ -3828,8 +3749,7 @@ Proof.
     match &l with | k e end.
     match &x with | | x' end.
     + quod idem est.
-    + simpl in &e.
-      ex &e quodlibet.
+    + ex &e quodlibet.
 Qed.
 
 (* One step of Euclid keeps the second argument within the remaining fuel. *)
@@ -3850,7 +3770,6 @@ Proof.
   lemma sum : (+ f) + (+ Nat.One) = + (Nat.Successor f).
   {
     leibniz (addition.commutativity (+ &f) (+ Nat.One)) in |- *.
-    simpl in |- *.
     quod idem est.
   }
   leibniz <- &sum in &below.
@@ -3898,9 +3817,10 @@ Proof.
         quod idem est.
       *
         simpl in |- *.
-        ipso (&IH &g' (+ &q) (&a %. &q)
-                (fuel.bound (&a %. &q) &q &f' (division.remainder.boundedness &a &q) &hf)
-                (fuel.bound (&a %. &q) &q &g' (division.remainder.boundedness &a &q) &hg)).
+        let proof facto := &IH &g' (+ &q) (&a %. &q)
+          (fuel.bound (&a %. &q) &q &f' (division.remainder.boundedness &a &q) &hf)
+          (fuel.bound (&a %. &q) &q &g' (division.remainder.boundedness &a &q) &hg).
+        ipso facto.
 Qed.
 
 End fuel. (* Nat0.gcd.fuel *)
@@ -3914,12 +3834,12 @@ Proof.
   -
     lemma r : (&a %. Nat.One) = 0.
     {
-      ipso (fuel.exhaustion (&a %. Nat.One) Nat.One
-              (division.remainder.boundedness &a Nat.One)
-              (disjoin (refl _), _)).
+      let proof facto := fuel.exhaustion (&a %. Nat.One) Nat.One
+        (division.remainder.boundedness &a Nat.One)
+        (disjoin (refl _), _).
+      ipso facto.
     }
     leibniz &r in |- *.
-    simpl in |- *.
     quod idem est.
   -
     simpl in |- *.
@@ -3931,10 +3851,11 @@ Proof.
       simpl in |- *.
       let proof B := division.remainder.boundedness &a (Nat.Successor &q').
       leibniz &E in &B.
-      ipso (fuel.sufficiency &q' &r (+ Nat.Successor &q') (+ &r)
-              (fuel.bound (+ &r) (Nat.Successor &q') &q' &B
-                (disjoin (refl _), _))
-              (disjoin (refl _), _)).
+      let proof facto := fuel.sufficiency &q' &r (+ Nat.Successor &q') (+ &r)
+        (fuel.bound (+ &r) (Nat.Successor &q') &q' &B
+          (disjoin (refl _), _))
+        (disjoin (refl _), _).
+      ipso facto.
 Qed.
 
 (* Nat0.gcd.divisibility *)
@@ -4107,21 +4028,22 @@ Theorem commutativity
   : forall (a : Nat0) (b : Nat0), gcd a b = gcd b a.
 Proof.
   intros a b.
-  ipso (divisibility.antisymmetry
-          (gcd.universality
-            b a
-            (gcd a b)
-            (gcd
-              .right.divisibility a b)
-            (gcd
-              .left.divisibility  a b))
-          (gcd.universality
-            a b
-            (gcd b a)
-            (gcd
-              .right.divisibility b a)
-            (gcd
-              .left.divisibility  b a))).
+  let proof facto := divisibility.antisymmetry
+    (gcd.universality
+      b a
+      (gcd a b)
+      (gcd
+        .right.divisibility a b)
+      (gcd
+        .left.divisibility  a b))
+    (gcd.universality
+      a b
+      (gcd b a)
+      (gcd
+        .right.divisibility b a)
+      (gcd
+        .left.divisibility  b a)).
+  ipso facto.
 Qed.
 
 (* [c] divides [gcd a b] exactly when it divides both. *)
@@ -4203,7 +4125,6 @@ Proof.
   intros a q e.
   simpl gcd.nat in |- *.
   leibniz (gcd.recurrence a q), e, (gcd.zero (+ q)) in |- *.
-  simpl in |- *.
   quod idem est.
 Qed.
 
@@ -4410,7 +4331,7 @@ Theorem annihilation : forall (a : Nat0), lcm a 0 = 0.
 Proof.
   intros a.
   simpl lcm in |- *.
-  match &a with | | p end; simpl in |- *; quod idem est.
+  match &a with | | p end; quod idem est.
 Qed.
 
 (* Nat0.lcm.right.divisibility *)
@@ -4462,7 +4383,6 @@ Proof.
     match &ga with | w ew end.
     simpl in &ew.
     leibniz <- &ew in |- *.
-    simpl in |- *.
     quod idem est.
   - let proof gb := gcd.right.divisibility &a &b.
     leibniz &e in &gb.
@@ -4537,8 +4457,7 @@ Proof.
         simpl Divides in |- *.
         exists &w.
         match (&a * (&b /. &g) * &w) with | | q end.
-        - simpl in &ew.
-          ex &ew quodlibet.
+        - ex &ew quodlibet.
         - simpl in &ew.
           let proof qk := Nat.multiplication.left.cancellation (positive.injectivity &ew).
           leibniz &qk in |- *.
@@ -4556,8 +4475,7 @@ Proof.
   simpl lcm in |- *.
   match (gcd 0 &a) with | | g end.
   - quod idem est.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
 Qed.
 
 (* Nat0.lcm.left.divisibility *)
@@ -4586,8 +4504,7 @@ Proof.
   {
     intros k u v.
     match &k with | | p end.
-    - simpl in |- *.
-      quod idem est.
+    - quod idem est.
     - ipso (gcd.left.distributivity.multiplication &p &v &u).
   }
   lemma below : Divides (lcm (gcd &a &b) (gcd &a &c)) (gcd &a (lcm &b &c)).
@@ -4653,11 +4570,12 @@ End left. (* Nat0.lcm.left *)
 Theorem commutativity : forall (a : Nat0) (b : Nat0), lcm a b = lcm b a.
 Proof.
   intros a b.
-  ipso (divisibility.antisymmetry
-          (lcm.universality &a &b (lcm &b &a)
-            (lcm.right.divisibility &b &a) (lcm.left.divisibility &b &a))
-          (lcm.universality &b &a (lcm &a &b)
-            (lcm.right.divisibility &a &b) (lcm.left.divisibility &a &b))).
+  let proof facto := divisibility.antisymmetry
+    (lcm.universality &a &b (lcm &b &a)
+      (lcm.right.divisibility &b &a) (lcm.left.divisibility &b &a))
+    (lcm.universality &b &a (lcm &a &b)
+      (lcm.right.divisibility &a &b) (lcm.left.divisibility &a &b)).
+  ipso facto.
 Qed.
 
 (* [lcm a b] divides [c] exactly when both do. *)
@@ -4779,7 +4697,7 @@ Proof.
         ipso (back dv).
       * simpl ( _ < _ )%n in below.
         match below with | k ek end.
-        match e with | | e' end; simpl in ek; ex ek quodlibet.
+        match e with | | e' end; ex ek quodlibet.
   - simpl trial in |- *.
     divide et impera.
     + intro h.
@@ -4810,7 +4728,6 @@ Proof.
         | _ back
         end.
         leibniz (back dv) in |- *.
-        simpl in |- *.
         quod idem est.
       * match (Nat.order.discreteness e d') with | forth _ end.
         match IH with | _ back end.
@@ -4844,7 +4761,7 @@ Proof.
       match rest with | below _ end.
       simpl ( _ < _ ) in below.
       match below with | j ej end.
-      match k with | | q end; simpl in ej; ex ej quodlibet.
+      match k with | | q end; ex ej quodlibet.
   - match p with | | p' end.
     + simpl test.composite in |- *.
       divide et impera.
@@ -4870,7 +4787,6 @@ Proof.
            match k with | | q end.
            ++ simpl ( _ < _ ) in above.
               match above with | j ej end.
-              simpl in ej.
               ex ej quodlibet.
            ++ match q with | | e end.
               ** ex (order.strict.irreflexivity (+ Nat.One) above) quodlibet.
@@ -4880,7 +4796,7 @@ Proof.
                  let proof small := Nat.successor.order.monotonicity.inversion (forth below).
                  simpl ( _ < _ )%n in small.
                  match small with | j ej end.
-                 match e with | | e' end; simpl in ej; ex ej quodlibet.
+                 match e with | | e' end; ex ej quodlibet.
       * simpl test.composite in |- *.
         divide et impera.
         -- intro h.
@@ -4902,7 +4818,6 @@ Proof.
            {
              simpl ( _ < _ )%n in |- *.
              exists e.
-             simpl in |- *.
              quod idem est.
            }
            divide et impera.
@@ -4918,7 +4833,6 @@ Proof.
            match k with | | q end.
            ++ simpl ( _ < _ ) in above.
               match above with | j ej end.
-              simpl in ej.
               ex ej quodlibet.
            ++ match q with | | e end.
               ** ex (order.strict.irreflexivity (+ Nat.One) above) quodlibet.
@@ -4991,7 +4905,6 @@ Proof.
         }
         simpl LessThan in |- *.
         exists &p'.
-        simpl in |- *.
         quod idem est.
       * divide et impera.
         { leibniz <- &e, (multiplication.commutativity &d &k) in |- *.
@@ -5020,7 +4933,6 @@ Proof.
       match h with | above _ end.
       simpl ( _ < _ ) in above.
       match above with | k e end.
-      simpl in e.
       ex e quodlibet.
   - match p with | | p' end.
     + simpl test.prime in |- *.
@@ -5039,7 +4951,6 @@ Proof.
            divide et impera.
            ++ simpl ( _ < _ ) in |- *.
               exists Nat.One.
-              simpl in |- *.
               quod idem est.
            ++ intros k hk.
               match (divisibility.bound k two hk) with | same | below end.
@@ -5047,7 +4958,6 @@ Proof.
               ** match k with | | q end.
                  --- simpl Divides in hk.
                      match hk with | j ej end.
-                     simpl in ej.
                      ex ej quodlibet.
                  --- match q with | | e end.
                      +++ ipso (disjoin (refl (+ Nat.One)), _).
@@ -5059,20 +4969,18 @@ Proof.
                          let proof small := Nat.successor.order.monotonicity.inversion (forth below).
                          simpl ( _ < _ )%n in small.
                          match small with | j ej end.
-                         match e with | | e' end; simpl in ej; ex ej quodlibet.
+                         match e with | | e' end; ex ej quodlibet.
         -- intro h.
            quod idem est.
       * simpl test.prime in |- *.
         divide et impera.
         -- intro h.
            match (trial (+ (Nat.Successor (Nat.Successor d))) d) with | | end |- tried.
-           ++ simpl in h.
-              ex h quodlibet.
+           ++ ex h quodlibet.
            ++ simpl Prime in |- *.
               divide et impera.
               ** simpl ( _ < _ ) in |- *.
                  exists (Nat.Successor d).
-                 simpl in |- *.
                  quod idem est.
               ** intros k hk.
                  match (divisibility.bound k (Nat.Successor (Nat.Successor d)) hk) with
@@ -5082,7 +4990,6 @@ Proof.
                  --- match k with | | q end.
                      +++ simpl Divides in hk.
                          match hk with | j ej end.
-                         simpl in ej.
                          ex ej quodlibet.
                      +++ match q with | | e end.
                          *** ipso (disjoin (refl (+ Nat.One)), _).
@@ -5118,8 +5025,7 @@ Proof.
                  let proof strict := up bounded.
                  leibniz whole' in strict.
                  ex (Nat.order.strict.irreflexivity (Nat.Successor d) strict) quodlibet.
-           ++ simpl in |- *.
-              quod idem est.
+           ++ quod idem est.
 Qed.
 
 (* Nat0.primality.parity *)
@@ -5159,7 +5065,6 @@ Proof.
   match n with | | p end.
   - simpl ( _ < _ ) in above.
     match above with | j ej end.
-    simpl in ej.
     ex ej quodlibet.
   - match p with | | p' end.
     + ex (order.strict.irreflexivity (+ Nat.One) above) quodlibet.
@@ -5175,7 +5080,6 @@ Proof.
            {
              simpl test.prime in |- *.
              leibniz tried in |- *.
-             simpl in |- *.
              quod idem est.
            }
            match (primality.reflection (+ (Nat.Successor (Nat.Successor d)))) with
@@ -5198,7 +5102,6 @@ Proof.
     {
       simpl Even, Divides in |- *.
       exists 0.
-      simpl in |- *.
       quod idem est.
     }
     ipso (disjoin &side, _).
@@ -5207,7 +5110,6 @@ Proof.
       {
         simpl Odd in |- *.
         exists 0.
-        simpl in |- *.
         quod idem est.
       }
       ipso (disjoin _, &side).
@@ -5219,7 +5121,6 @@ Proof.
           simpl Odd in |- *.
           exists k.
           leibniz e, (addition.commutativity (+ &p') (+ Nat.One)) in |- *.
-          simpl in |- *.
           quod idem est.
         }
         ipso (disjoin _, &side).
@@ -5245,7 +5146,6 @@ Proof.
                         (+ Nat.One)
                         ((+ two) * k)) in |- *.
             leibniz e in |- *.
-            simpl in |- *.
             quod idem est.
           }
           ipso facto.
@@ -5350,7 +5250,6 @@ Proof.
         ipso hk.
       - simpl ( _ < _ ) in |- *.
         exists Nat.One.
-        simpl in |- *.
         quod idem est.
     }
     match (division.uniqueness n two k (+ Nat.One) witness) with
@@ -5393,14 +5292,12 @@ Module fibonacci. (* Nat0.fibonacci *)
 (* Nat0.fibonacci.zero *)
 Theorem zero : fibonacci 0 = 0.
 Proof.
-  simpl fibonacci in |- *.
   quod idem est.
 Qed.
 
 (* Nat0.fibonacci.one *)
 Theorem one : fibonacci (+ Nat.One) = + Nat.One.
 Proof.
-  simpl in |- *.
   quod idem est.
 Qed.
 
@@ -5410,8 +5307,7 @@ Theorem recurrence
 Proof.
   intros n.
   match n with | | p end.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
   - simpl in |- *.
     leibniz (addition.commutativity
                (Product.first (fibonacci_pair p))
@@ -5430,7 +5326,6 @@ Proof.
     {
       simpl ( _ < _ ) in |- *.
       exists Nat.One.
-      simpl in |- *.
       quod idem est.
     }
     ipso (disjoin _, &below).
@@ -5440,9 +5335,10 @@ Proof.
       simpl ( _ <= _ ) in |- *.
       ipso (disjoin (refl (+ Nat.One)), _).
     + simpl in |- *.
-      ipso (addition.right.order.extensivity
-              (Product.first (fibonacci_pair q))
-              (Product.second (fibonacci_pair q))).
+      let proof facto := addition.right.order.extensivity
+        (Product.first (fibonacci_pair q))
+        (Product.second (fibonacci_pair q)).
+      ipso facto.
 Qed.
 
 (* Nat0.fibonacci.coprimality *)
@@ -5468,14 +5364,14 @@ Proof.
       ipso (IH d (divisibility.addition.cancellation h1 h2) h1).
   }
   match n with | | p end.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
   - let proof g1 := gcd.left.divisibility (fibonacci (+ p)) (fibonacci (++ (+ p))).
     let proof g2 := gcd.right.divisibility (fibonacci (+ p)) (fibonacci (++ (+ p))).
     let proof unit := &core p (gcd (fibonacci (+ p)) (fibonacci (++ (+ p)))) g1 g2.
-    ipso (divisibility.antisymmetry
-            unit
-            (divisibility.bottom (gcd (fibonacci (+ p)) (fibonacci (++ (+ p)))))).
+    let proof facto := divisibility.antisymmetry
+      unit
+      (divisibility.bottom (gcd (fibonacci (+ p)) (fibonacci (++ (+ p))))).
+    ipso facto.
 Qed.
 
 (* Nat0.fibonacci.addition *)
@@ -5695,12 +5591,14 @@ Proof.
           let proof c1 := fibonacci.coprimality ((a /. q) * (+ q)).
           simpl Coprime in c1.
           leibniz c1 in g4.
-          ipso (divisibility.antisymmetry
-                  g4
-                  (divisibility.bottom (gcd d (fibonacci (++ ((a /. q) * (+ q))))))).
+          let proof facto := divisibility.antisymmetry
+            g4
+            (divisibility.bottom (gcd d (fibonacci (++ ((a /. q) * (+ q)))))).
+          ipso facto.
         }
-        ipso (gcd.multiplication.cancellation
-                d (fibonacci (++ ((a /. q) * (+ q)))) (fibonacci (++ r)) dq &unity).
+        let proof facto := gcd.multiplication.cancellation
+          d (fibonacci (++ ((a /. q) * (+ q)))) (fibonacci (++ r)) dq &unity.
+        ipso facto.
       }
       lemma dr : Divides d (fibonacci (a %. q)).
       {
@@ -5743,7 +5641,6 @@ Theorem retraction
   : forall (p : Nat), convert.into.nat (+ p) = Some p.
 Proof.
   intro p.
-  simpl convert.into.nat in |- *.
   quod idem est.
 Qed.
 
@@ -5755,8 +5652,7 @@ Proof.
   divide et impera.
   - intro e.
     match n with | Zero | Positive q end.
-    + simpl convert.into.nat in e.
-      ex e quodlibet.
+    + ex e quodlibet.
     + simpl convert.into.nat in e.
       let proof f := Option.some.injectivity e.
       leibniz f in |- *.
@@ -5775,11 +5671,9 @@ Proof.
   - intro e.
     match n with | Zero | Positive q end.
     + quod idem est.
-    + simpl convert.into.nat in e.
-      ex e quodlibet.
+    + ex e quodlibet.
   - intro e.
     leibniz e in |- *.
-    simpl convert.into.nat in |- *.
     quod idem est.
 Qed.
 
@@ -5795,13 +5689,11 @@ Proof.
   intro n.
   match &n with | | p end.
   -
-    simpl in |- *.
     quod idem est.
   -
     simpl successor in |- *.
     simpl in |- *.
     leibniz (Nat.addition.commutativity &p Nat.One) in |- *.
-    simpl in |- *.
     quod idem est.
 Qed.
 
@@ -5828,7 +5720,6 @@ Proof.
     {
       simpl LessThan in |- *.
       exists Nat.One.
-      simpl in |- *.
       quod idem est.
     }
     match (division.uniqueness (append.bit true &n) two &n (+ Nat.One)
@@ -5839,7 +5730,6 @@ Proof.
     lemma sum : &n * (+ two) + 0 = append.bit false &n.
     {
       leibniz (addition.right.identity (&n * (+ two))), &twice in |- *.
-      simpl append.bit in |- *.
       quod idem est.
     }
     match (division.uniqueness (append.bit false &n) two &n 0
@@ -5975,13 +5865,10 @@ Proof.
   intros n i.
   match &i with | | k end.
   -
-    simpl shift.right, halve, increment in |- *.
-    simpl in |- *.
     quod idem est.
   -
     simpl shift.right, halve, increment, Nat.increment in |- *.
     leibniz (division.iteration &n two (two ^ &k)%n) in |- *.
-    simpl in |- *.
     quod idem est.
 Qed.
 
@@ -5990,7 +5877,6 @@ Theorem quotient
   : forall (n : Nat0) (k : Nat), shift.right n (+ k) = n /. (two ^ k)%n.
 Proof.
   intros n k.
-  simpl shift.right in |- *.
   quod idem est.
 Qed.
 
@@ -6002,13 +5888,10 @@ Proof.
   intros n a b.
   match &a with | | p end; match &b with | | q end.
   -
-    simpl in |- *.
     quod idem est.
   -
-    simpl in |- *.
     quod idem est.
   -
-    simpl in |- *.
     quod idem est.
   -
     simpl in |- *.
@@ -6034,12 +5917,8 @@ Proof.
   simpl test.bit, shift.right in |- *.
   match &i with | | k end.
   -
-    simpl test.odd, modulo, div, Ordered.equal_to, compare in |- *.
-    simpl in |- *.
     quod idem est.
   -
-    simpl test.odd, divide, modulo, div, Ordered.equal_to, compare in |- *.
-    simpl in |- *.
     quod idem est.
 Qed.
 
@@ -6062,28 +5941,23 @@ Proof.
     {
       simpl LessThan in |- *.
       exists Nat.One.
-      simpl in |- *.
       quod idem est.
     }
     match (division.uniqueness (append.bit true &n) two &n (+ Nat.One)
       (conjoin &sum, &below))
     with | _ remainder end.
     leibniz &remainder in |- *.
-    simpl Ordered.equal_to, compare in |- *.
-    simpl in |- *.
     quod idem est.
   -
     lemma sum : &n * (+ two) + 0 = append.bit false &n.
     {
       leibniz (addition.right.identity (&n * (+ two))), &twice in |- *.
-      simpl append.bit in |- *.
       quod idem est.
     }
     match (division.uniqueness (append.bit false &n) two &n 0
       (conjoin &sum, (addition.right.order.positivity 0 two)))
     with | _ remainder end.
     leibniz &remainder in |- *.
-    simpl Ordered.equal_to, compare in |- *.
     quod idem est.
 Qed.
 
@@ -6115,14 +5989,13 @@ Qed.
 Local Lemma bitwise_and_right : forall (b : Bool), (b && false)%bool = (false && b)%bool.
 Proof.
   intro b.
-  match &b with | | end; simpl in |- *; quod idem est.
+  match &b with | | end; quod idem est.
 Qed.
 
 (* Nat0.bitwise_or_left *)
 Local Lemma bitwise_or_left : forall (c : Bool), (false || c)%bool = (true && c)%bool.
 Proof.
   intro c.
-  simpl in |- *.
   quod idem est.
 Qed.
 
@@ -6130,14 +6003,13 @@ Qed.
 Local Lemma bitwise_or_right : forall (b : Bool), (b || false)%bool = (true && b)%bool.
 Proof.
   intro b.
-  match &b with | | end; simpl in |- *; quod idem est.
+  match &b with | | end; quod idem est.
 Qed.
 
 (* Nat0.bitwise_xor_left *)
 Local Lemma bitwise_xor_left : forall (c : Bool), (false ^^ c)%bool = (true && c)%bool.
 Proof.
   intro c.
-  simpl in |- *.
   quod idem est.
 Qed.
 
@@ -6145,7 +6017,7 @@ Qed.
 Local Lemma bitwise_xor_right : forall (b : Bool), (b ^^ false)%bool = (true && b)%bool.
 Proof.
   intro b.
-  match &b with | | end; simpl in |- *; quod idem est.
+  match &b with | | end; quod idem est.
 Qed.
 
 Module appending. (* Nat0.appending *)
@@ -6175,7 +6047,7 @@ Proof.
       - quod idem est.
       - simpl in &f.
         let proof g := Nat.successor.injectivity &f.
-        match &p' with | One | Successor p'' end; simpl in &g; ex &g quodlibet.
+        match &p' with | One | Successor p'' end; ex &g quodlibet.
     }
     leibniz &one in &r |- *.
     simpl Ordered.equal_to, compare in |- *.
@@ -6231,7 +6103,7 @@ Proof.
     match &l with | k e end.
     simpl in &e.
     let proof f := positive.injectivity &e.
-    match &p with | One | Successor p' end; simpl in &f; ex &f quodlibet.
+    match &p with | One | Successor p' end; ex &f quodlibet.
 Qed.
 
 (* One step keeps the halved argument within the remaining fuel. *)
@@ -6247,7 +6119,6 @@ Proof.
     {
       simpl in |- *.
       leibniz (Nat.addition.commutativity &f Nat.One) in |- *.
-      simpl in |- *.
       quod idem est.
     }
     leibniz &facto in |- *.
@@ -6260,8 +6131,6 @@ Qed.
 (* Nat0.appending.fuel.halving *)
 Lemma halving : halve (+ Nat.One) = 0.
 Proof.
-  simpl halve, divide, div in |- *.
-  simpl in |- *.
   quod idem est.
 Qed.
 
@@ -6276,22 +6145,22 @@ Proof.
   -
     intros g m n hf hg.
     match &m with | | p end.
-    + match &g with | | g' end; simpl in |- *; quod idem est.
+    + match &g with | | g' end; quod idem est.
     + leibniz (appending.fuel.exhaustion &p &hf) in |- *.
       match &g with | | g' end.
       * quod idem est.
       * simpl in |- *.
         leibniz appending.fuel.halving in |- *.
-        match &g' with | | g'' end; simpl in |- *; quod idem est.
+        match &g' with | | g'' end; quod idem est.
   -
     intros g m n hf hg.
     match &m with | | p end.
-    + match &g with | | g' end; simpl in |- *; quod idem est.
+    + match &g with | | g' end; quod idem est.
     + match &g with | | g' end.
       * leibniz (appending.fuel.exhaustion &p &hg) in |- *.
         simpl in |- *.
         leibniz appending.fuel.halving in |- *.
-        match &f' with | | f'' end; simpl in |- *; quod idem est.
+        match &f' with | | f'' end; quod idem est.
       * simpl in |- *.
         leibniz
           (&IH &g' (halve (+ &p)) (halve &n)
@@ -6393,18 +6262,14 @@ Proof.
     simpl in |- *.
     leibniz (&left &c) in |- *.
     match &keep with | | end.
-    + simpl bitwise_rest, Bool.and in |- *.
-      quod idem est.
-    + simpl bitwise_rest, Bool.and in |- *.
-      simpl in |- *.
-      quod idem est.
+    + quod idem est.
+    + quod idem est.
   -
     lemma step
       : bitwise_with_fuel &op &keep (successor (+ &p)) (+ &p) (append.bit &c &n)
         = append.bit (&op (test.bit (+ &p) 0) (test.bit (append.bit &c &n) 0))
             (bitwise_with_fuel &op &keep &p (halve (+ &p)) (halve (append.bit &c &n))).
     {
-      simpl in |- *.
       quod idem est.
     }
     lemma reach : &m <= + &p.
@@ -6461,8 +6326,6 @@ Local Lemma bitwise_left_zero
       bitwise op keep 0 n = bitwise_rest keep n.
 Proof.
   intros op keep n.
-  simpl bitwise in |- *.
-  simpl in |- *.
   quod idem est.
 Qed.
 
@@ -6479,7 +6342,6 @@ Proof.
   -
     lemma zero : append.bit false 0 = 0.
     {
-      simpl in |- *.
       quod idem est.
     }
     lemma split
@@ -6493,11 +6355,8 @@ Proof.
     }
     leibniz &split, &IH, (&right &b) in |- *.
     match &keep with | | end.
-    + simpl bitwise_rest, Bool.and in |- *.
-      quod idem est.
-    + simpl bitwise_rest, Bool.and in |- *.
-      simpl in |- *.
-      quod idem est.
+    + quod idem est.
+    + quod idem est.
 Qed.
 
 (* Nat0.bitwise_commutativity *)
@@ -6550,8 +6409,7 @@ Proof.
       (bitwise_left_zero &op &keep &n), (bitwise_left_zero &op &keep (bitwise &op &keep &n &o))
       in |- *.
     match &keep with | | end.
-    + simpl bitwise_rest in |- *.
-      quod idem est.
+    + quod idem est.
     + simpl bitwise_rest in |- *.
       ipso (bitwise_left_zero &op false &o).
   -
@@ -6563,14 +6421,12 @@ Proof.
         (bitwise_left_zero &op &keep &o)
         in |- *.
       match &keep with | | end.
-      * simpl bitwise_rest in |- *.
-        quod idem est.
+      * quod idem est.
       * simpl bitwise_rest in |- *.
         leibniz
           (bitwise_left_zero &op false &o),
           (bitwise_right_zero &op false &left &right (append.bit &b &m'))
           in |- *.
-        simpl bitwise_rest in |- *.
         quod idem est.
     +
       match &o with | | d o' by _ end per appending.induction.
@@ -6581,11 +6437,9 @@ Proof.
           (bitwise_right_zero &op &keep &left &right (append.bit &c &n'))
           in |- *.
         match &keep with | | end.
-        -- simpl bitwise_rest in |- *.
-           quod idem est.
+        -- quod idem est.
         -- simpl bitwise_rest in |- *.
            leibniz (bitwise_right_zero &op false &left &right (append.bit &b &m')) in |- *.
-           simpl bitwise_rest in |- *.
            quod idem est.
       *
         leibniz
@@ -6611,7 +6465,7 @@ Proof.
   match &n with | | b n' by IH end per appending.induction.
   -
     leibniz (bitwise_left_zero &op &keep 0) in |- *.
-    match &keep with | | end; simpl bitwise_rest in |- *; quod idem est.
+    match &keep with | | end; quod idem est.
   -
     leibniz
       <- (appending.distributivity.over.every_operation &op &keep &left &b &b &n' &n')
@@ -6631,13 +6485,12 @@ Proof.
   match &n with | | b n' by IH end per appending.induction.
   -
     leibniz (bitwise_left_zero &op &keep 0) in |- *.
-    match &keep with | | end; simpl bitwise_rest in |- *; quod idem est.
+    match &keep with | | end; quod idem est.
   -
     leibniz
       <- (appending.distributivity.over.every_operation &op &keep &left &b &b &n' &n')
       in |- *.
     leibniz &IH, (&nilpotent &b) in |- *.
-    simpl in |- *.
     quod idem est.
 Qed.
 
@@ -7616,12 +7469,10 @@ Proof.
   intro n.
   match n with | | p end.
   -
-    simpl in |- *.
     quod idem est.
   -
     simpl in |- *.
     leibniz (Nat.Fast.conversion.incrementation &p) in |- *.
-    simpl Nat.increment in |- *.
     quod idem est.
 Qed.
 
@@ -7633,7 +7484,6 @@ Proof.
   intro n.
   match n with | | p end.
   -
-    simpl in |- *.
     quod idem est.
   -
     simpl Fast.successor, Fast.convert.into.nat0 in |- *.
@@ -7648,7 +7498,6 @@ Proof.
   intro n.
   match n with | | p end.
   -
-    simpl in |- *.
     quod idem est.
   -
     simpl in |- *.
@@ -7663,7 +7512,6 @@ Proof.
   intro n.
   match n with | | p end.
   -
-    simpl in |- *.
     quod idem est.
   -
     simpl in |- *.
@@ -7680,13 +7528,10 @@ Proof.
   intros m n.
   match m with | | p end; match n with | | q end.
   -
-    simpl in |- *.
     quod idem est.
   -
-    simpl in |- *.
     quod idem est.
   -
-    simpl in |- *.
     quod idem est.
   -
     let proof e := Nat.Fast.conversion.addition &p &q.
@@ -7704,13 +7549,10 @@ Proof.
   intros m n.
   match m with | | p end; match n with | | q end.
   -
-    simpl in |- *.
     quod idem est.
   -
-    simpl in |- *.
     quod idem est.
   -
-    simpl in |- *.
     quod idem est.
   -
     simpl in |- *.
@@ -7727,13 +7569,10 @@ Proof.
   intros m n.
   match n with | | q end; match m with | | p end.
   -
-    simpl in |- *.
     quod idem est.
   -
-    simpl in |- *.
     quod idem est.
   -
-    simpl in |- *.
     quod idem est.
   -
     simpl in |- *.
@@ -7749,13 +7588,10 @@ Proof.
   intros m n.
   match m with | | p end; match n with | | q end.
   -
-    simpl in |- *.
     quod idem est.
   -
-    simpl in |- *.
     quod idem est.
   -
-    simpl in |- *.
     quod idem est.
   -
     simpl in |- *.
@@ -7814,7 +7650,6 @@ Proof.
     lemma sum
       : (Nat0.Zero + Nat0.Zero)%n0 = Nat0.Zero.
     {
-      simpl in |- *.
       quod idem est.
     }
     modus aequans
@@ -7831,7 +7666,6 @@ Proof.
     {
       simpl Nat0.LessThan in |- *.
       exists (Nat.Fast.convert.into.nat &q).
-      simpl in |- *.
       quod idem est.
     }
     leibniz (Nat0.subtraction.truncation &below) in |- *.
@@ -7842,7 +7676,6 @@ Proof.
       : (Nat0.Zero + Nat0.Positive (Nat.Fast.convert.into.nat &p))%n0
         = Nat0.Positive (Nat.Fast.convert.into.nat &p).
     {
-      simpl in |- *.
       quod idem est.
     }
     modus aequans
@@ -7928,13 +7761,10 @@ Proof.
   intros m n.
   match m with | | p end; match n with | | q end.
   -
-    simpl in |- *.
     quod idem est.
   -
-    simpl in |- *.
     quod idem est.
   -
-    simpl in |- *.
     quod idem est.
   -
     simpl in |- *.
@@ -7947,14 +7777,12 @@ Proof.
       simpl in |- *.
       let proof le : (Nat.Fast.convert.into.nat &p <= Nat.Fast.convert.into.nat &q)%n := disjoin _, &h.
       leibniz (Nat.subtraction.truncation &le) in |- *.
-      simpl in |- *.
       quod idem est.
     +
       intro h.
       simpl in |- *.
       let proof le : (Nat.Fast.convert.into.nat &p <= Nat.Fast.convert.into.nat &q)%n := disjoin &h, _.
       leibniz (Nat.subtraction.truncation &le) in |- *.
-      simpl in |- *.
       quod idem est.
     +
       intro h.
@@ -7963,7 +7791,6 @@ Proof.
       leibniz (Nat.addition.commutativity (Nat.Fast.convert.into.nat &q) (Nat.Fast.convert.into.nat &d)) in |- *.
       leibniz (Nat.subtraction.inversion.addition (Nat.Fast.convert.into.nat &d) (Nat.Fast.convert.into.nat &q))
         in |- *.
-      simpl in |- *.
       quod idem est.
 Qed.
 
@@ -7995,7 +7822,6 @@ Proof.
     exists (Nat.Fast.convert.into.nat &k).
     leibniz <- &e in |- *.
     leibniz (conversion.addition &m (+ &k)) in |- *.
-    simpl in |- *.
     quod idem est.
   -
     intro h.
@@ -8052,19 +7878,14 @@ Proof.
   -
     match bit with | | end.
     +
-      simpl in |- *.
       quod idem est.
     +
-      simpl in |- *.
       quod idem est.
   -
     match bit with | | end.
     +
-      simpl in |- *.
-      simpl Nat.increment in |- *.
       quod idem est.
     +
-      simpl in |- *.
       quod idem est.
 Qed.
 
@@ -8076,14 +7897,10 @@ Proof.
   intro n.
   match n with | | p end.
   -
-    simpl Nat0.divide, Nat0.div in |- *.
-    simpl in |- *.
     quod idem est.
   -
     match p with | | p' | p' end.
     +
-      simpl Nat0.divide, Nat0.div in |- *.
-      simpl in |- *.
       quod idem est.
     +
       lemma witness
@@ -8096,12 +7913,10 @@ Proof.
           simpl in |- *.
           leibniz (Nat.multiplication.commutativity (Nat.Fast.convert.into.nat &p') two)
             in |- *.
-          simpl in |- *.
           quod idem est.
         -
           simpl Nat0.LessThan in |- *.
           exists two.
-          simpl in |- *.
           quod idem est.
       }
       match (Nat0.division.uniqueness
@@ -8122,12 +7937,10 @@ Proof.
           leibniz (Nat.multiplication.commutativity (Nat.Fast.convert.into.nat &p') two),
             (Nat.addition.commutativity (two * Nat.Fast.convert.into.nat &p')%n Nat.One)
             in |- *.
-          simpl in |- *.
           quod idem est.
         -
           simpl Nat0.LessThan in |- *.
           exists Nat.One.
-          simpl in |- *.
           quod idem est.
       }
       match (Nat0.division.uniqueness
@@ -8211,7 +8024,6 @@ Proof.
                 (two
                   ^ (Nat.Fast.convert.into.nat &p' + Nat.Fast.convert.into.nat &p'))%n))
         in |- *.
-      simpl in |- *.
       quod idem est.
   }
   intros n k.
@@ -8295,14 +8107,11 @@ Proof.
                  (Nat0.Positive (Nat.Fast.convert.into.nat &p'))
                  (Nat0.Positive (Nat.Fast.convert.into.nat &p')))))
         in |- *.
-      simpl in |- *.
       quod idem est.
   }
   intros n k.
   match k with | | p end.
   -
-    simpl shift.right in |- *.
-    simpl in |- *.
     quod idem est.
   -
     simpl shift.right in |- *.
@@ -8388,15 +8197,14 @@ Proof.
           quod idem est.
         +
           exists (&k' + Nat.Successor &k')%n.
-          simpl in |- *.
           quod idem est.
       }
-      ipso (Nat0.addition.order.strict.monotonicity
-        (convert.into.nat0 &r + convert.into.nat0 &r)%n0 Nat.One (k + k)%n0 &one).
+      let proof facto := Nat0.addition.order.strict.monotonicity
+        (convert.into.nat0 &r + convert.into.nat0 &r)%n0 Nat.One (k + k)%n0 &one.
+      ipso facto.
     -
       simpl Nat0.LessThan in |- *.
       exists (&k + &k)%n.
-      simpl in |- *.
       quod idem est.
   }
   simpl div.step in |- *.
@@ -8429,7 +8237,6 @@ Proof.
             : (Nat.Fast.convert.into.nat &d + Nat0.Zero = convert.into.nat0 (append.bit &bit &r))%n0.
           {
             leibniz &same in |- *.
-            simpl in |- *.
             quod idem est.
           }
           modus aequans
@@ -8485,8 +8292,9 @@ Proof.
       ipso &sum.
     +
       leibniz <- &f in &bound.
-      ipso (Nat0.addition.order.strict.cancellation
-        (Nat.Fast.convert.into.nat &d) (convert.into.nat0 &r') (Nat.Fast.convert.into.nat &d) &bound).
+      let proof facto := Nat0.addition.order.strict.cancellation
+        (Nat.Fast.convert.into.nat &d) (convert.into.nat0 &r') (Nat.Fast.convert.into.nat &d) &bound.
+      ipso facto.
 Qed.
 
 (* Nat0.Fast.conversion.division.specification *)
@@ -8510,7 +8318,6 @@ Proof.
     -
       simpl Nat0.LessThan in |- *.
       exists (Nat.Fast.convert.into.nat &d).
-      simpl in |- *.
       quod idem est.
   }
   match n with | | p end.
@@ -8523,12 +8330,10 @@ Proof.
     +
       lemma unfolding : div.nat.fast Nat.Fast.Unity &d = div.step true (0, 0) &d.
       {
-        simpl in |- *.
         quod idem est.
       }
       lemma appended : + Nat.Fast.Unity = append.bit true 0.
       {
-        simpl in |- *.
         quod idem est.
       }
       leibniz &unfolding, &appended in |- *.
@@ -8537,12 +8342,10 @@ Proof.
       lemma unfolding
         : div.nat.fast (&p' :: 0)%nat_fast &d = div.step false (div.nat.fast &p' &d) &d.
       {
-        simpl in |- *.
         quod idem est.
       }
       lemma appended : + (&p' :: 0)%nat_fast = append.bit false (+ &p').
       {
-        simpl in |- *.
         quod idem est.
       }
       leibniz &unfolding, &appended in |- *.
@@ -8551,12 +8354,10 @@ Proof.
       lemma unfolding
         : div.nat.fast (&p' :: 1)%nat_fast &d = div.step true (div.nat.fast &p' &d) &d.
       {
-        simpl in |- *.
         quod idem est.
       }
       lemma appended : + (&p' :: 1)%nat_fast = append.bit true (+ &p').
       {
-        simpl in |- *.
         quod idem est.
       }
       leibniz &unfolding, &appended in |- *.
@@ -8637,13 +8438,11 @@ Proof.
   intro fuel.
   lemma nothing : convert.into.nat0 0 = Nat0.Zero.
   {
-    simpl in |- *.
     quod idem est.
   }
   lemma magnitude : forall (p : Nat.Fast), convert.into.nat0 (+ p) = Nat.Fast.convert.into.nat p.
   {
     intro p.
-    simpl in |- *.
     quod idem est.
   }
   lemma odd
@@ -8662,7 +8461,6 @@ Proof.
     -
       lemma facto : convert.into.nat0 (Euclid.with'.fuel (&f :: 1)%nat_fast &a 0) = convert.into.nat0 &a.
       {
-        simpl in |- *.
         quod idem est.
       }
       leibniz &facto, &nothing in |- *.
@@ -8676,7 +8474,6 @@ Proof.
             | + r => Euclid.with'.fuel &f (+ r) ((+ &q) %. r)
             end.
       {
-        simpl in |- *.
         quod idem est.
       }
       leibniz &unfolding in |- *.
@@ -8766,7 +8563,6 @@ Proof.
             simpl in |- *.
             leibniz (Nat.addition.commutativity (Nat.Fast.convert.into.nat &f + Nat.Fast.convert.into.nat &f)%n Nat.One)
               in |- *.
-            simpl in |- *.
             quod idem est.
           }
           leibniz &twice in &below.
@@ -8822,7 +8618,6 @@ Proof.
     +
       lemma facto : convert.into.nat0 (Euclid.with'.fuel Nat.Fast.Unity &a 0) = convert.into.nat0 &a.
       {
-        simpl in |- *.
         quod idem est.
       }
       leibniz &facto, &nothing in |- *.
@@ -8830,7 +8625,6 @@ Proof.
     +
       lemma unfolding : Euclid.with'.fuel Nat.Fast.Unity &a (+ &q) = + &q.
       {
-        simpl in |- *.
         quod idem est.
       }
       leibniz &unfolding in |- *.
@@ -8838,7 +8632,6 @@ Proof.
         := Nat0.division.remainder.boundedness (convert.into.nat0 &a) (Nat.Fast.convert.into.nat &q).
       lemma unit : Nat.Fast.convert.into.nat Nat.Fast.Unity = Nat.One.
       {
-        simpl in |- *.
         quod idem est.
       }
       leibniz (&magnitude &q), &unit in &h.
@@ -8867,10 +8660,8 @@ Proof.
           let proof e := Nat0.positive.injectivity &e.
           match x with | | x' end.
           +
-            simpl in &e.
             ex &e quodlibet.
           +
-            simpl in &e.
             ex &e quodlibet.
       }
       let proof rec
@@ -8887,7 +8678,6 @@ Proof.
       exists Nat.One.
       simpl in |- *.
       leibniz (Nat.addition.commutativity (Nat.Fast.convert.into.nat &f + Nat.Fast.convert.into.nat &f)%n Nat.One) in |- *.
-      simpl in |- *.
       quod idem est.
     }
     lemma weaker : (convert.into.nat0 &b <= Nat.Fast.convert.into.nat (&f :: 1)%nat_fast)%n0.
@@ -8904,10 +8694,8 @@ Proof.
     {
       match b with | | q end.
       -
-        simpl in |- *.
         quod idem est.
       -
-        simpl in |- *.
         quod idem est.
     }
     leibniz &same in |- *.
@@ -8928,12 +8716,10 @@ Proof.
   -
     lemma facto : convert.into.nat0 (gcd &a 0) = convert.into.nat0 &a.
     {
-      simpl gcd in |- *.
       quod idem est.
     }
     lemma nothing : convert.into.nat0 0 = Nat0.Zero.
     {
-      simpl in |- *.
       quod idem est.
     }
     leibniz &facto, &nothing in |- *.
@@ -8944,7 +8730,6 @@ Proof.
       simpl Nat0.LessThanOrEqualTo in |- *.
       lemma same : convert.into.nat0 (+ &q) = Nat.Fast.convert.into.nat &q.
       {
-        simpl in |- *.
         quod idem est.
       }
       ipso (disjoin &same, _).
@@ -8962,7 +8747,6 @@ Proof.
   simpl coprime, Nat0.coprime in |- *.
   leibniz (conversion.comparison.equality (Fast.gcd &a &b) (+ Nat.Fast.Unity)),
           (conversion.gcd &a &b) in |- *.
-  simpl in |- *.
   quod idem est.
 Qed.
 
@@ -8995,7 +8779,6 @@ Proof.
   }
   lemma nothing : convert.into.nat0 0 = Nat0.Zero.
   {
-    simpl in |- *.
     quod idem est.
   }
   intro m.
@@ -9047,13 +8830,12 @@ Proof.
   lemma former : forall (n : Fast), convert.into.nat0 (0 && n) = Nat0.Zero.
   {
     intro n.
-    simpl in |- *.
     quod idem est.
   }
   lemma latter : forall (m : Fast), convert.into.nat0 (m && 0) = Nat0.Zero.
   {
     intro m.
-    match &m with | | p end; simpl in |- *; quod idem est.
+    match &m with | | p end; quod idem est.
   }
   lemma appended
     : forall (b : Bool) (c : Bool) (m : Fast) (n : Fast),
@@ -9061,7 +8843,7 @@ Proof.
   {
     intros b c m n.
     match &m with | | p end; match &n with | | q end; match &b with | | end;
-      match &c with | | end; simpl in |- *; quod idem est.
+      match &c with | | end; quod idem est.
   }
   ipso
     (every_operation Bool.and false Fast.and Nat0.bitwise_and_left Nat0.bitwise_and_right
@@ -9076,13 +8858,12 @@ Proof.
   lemma former : forall (n : Fast), convert.into.nat0 (0 || n) = convert.into.nat0 n.
   {
     intro n.
-    simpl in |- *.
     quod idem est.
   }
   lemma latter : forall (m : Fast), convert.into.nat0 (m || 0) = convert.into.nat0 m.
   {
     intro m.
-    match &m with | | p end; simpl in |- *; quod idem est.
+    match &m with | | p end; quod idem est.
   }
   lemma appended
     : forall (b : Bool) (c : Bool) (m : Fast) (n : Fast),
@@ -9090,7 +8871,7 @@ Proof.
   {
     intros b c m n.
     match &m with | | p end; match &n with | | q end; match &b with | | end;
-      match &c with | | end; simpl in |- *; quod idem est.
+      match &c with | | end; quod idem est.
   }
   ipso
     (every_operation Bool.or true Fast.or Nat0.bitwise_or_left Nat0.bitwise_or_right
@@ -9105,13 +8886,12 @@ Proof.
   lemma former : forall (n : Fast), convert.into.nat0 (0 ^^ n) = convert.into.nat0 n.
   {
     intro n.
-    simpl in |- *.
     quod idem est.
   }
   lemma latter : forall (m : Fast), convert.into.nat0 (m ^^ 0) = convert.into.nat0 m.
   {
     intro m.
-    match &m with | | p end; simpl in |- *; quod idem est.
+    match &m with | | p end; quod idem est.
   }
   lemma appended
     : forall (b : Bool) (c : Bool) (m : Fast) (n : Fast),
@@ -9119,7 +8899,7 @@ Proof.
   {
     intros b c m n.
     match &m with | | p end; match &n with | | q end; match &b with | | end;
-      match &c with | | end; simpl in |- *; quod idem est.
+      match &c with | | end; quod idem est.
   }
   ipso
     (every_operation Bool.xor true Fast.xor Nat0.bitwise_xor_left Nat0.bitwise_xor_right
@@ -9178,8 +8958,6 @@ Proof.
   intros n i.
   simpl test.bit in |- *.
   leibniz (&parity (shift.right &n &i)), (conversion.right.shifting &n &i) in |- *.
-  simpl Nat0.test.bit in |- *.
-  simpl in |- *.
   quod idem est.
 Qed.
 
@@ -9254,7 +9032,6 @@ Proof.
         convert.into.nat0 (+ p) = Nat0.Positive (Nat.Fast.convert.into.nat p).
   {
     intro p.
-    simpl in |- *.
     quod idem est.
   }
   lemma exhaustion
@@ -9385,7 +9162,6 @@ Proof.
   {
     intros a b.
     mutatis mutandis in |- *.
-    simpl in |- *.
     quod idem est.
   }
   lemma doubling
@@ -9394,7 +9170,6 @@ Proof.
         = (convert.into.nat0 (+ a) + convert.into.nat0 (+ a))%n0.
   {
     intro a.
-    simpl in |- *.
     quod idem est.
   }
   lemma oddness
@@ -9407,7 +9182,6 @@ Proof.
     simpl in |- *.
     leibniz (Nat.addition.commutativity
               (Nat.Fast.convert.into.nat &a + Nat.Fast.convert.into.nat &a)%n Nat.One) in |- *.
-    simpl in |- *.
     quod idem est.
   }
   lemma single
@@ -9431,7 +9205,6 @@ Proof.
               end
           end.
     {
-      simpl in |- *.
       quod idem est.
     }
     leibniz &unfolding in |- *.
@@ -9458,7 +9231,6 @@ Proof.
             simpl Nat0.LessThan in |- *.
             exists Nat.One.
             leibniz (&magnitude Nat.Fast.Unity) in |- *.
-            simpl Nat.Fast.convert.into.nat in |- *.
             quod idem est.
           }
           mutatis mutandis in &m.
@@ -9511,7 +9283,6 @@ Proof.
             | _ => Bool.or (trial &n (+ &q) &w') (trial &n (+ (&q + &w')%nat_fast) &w')
             end.
       {
-        simpl in |- *.
         quod idem est.
       }
       leibniz &unfolding, (&doubling &w') in |- *.
@@ -9547,7 +9318,6 @@ Proof.
             ipso (&raising _ _ _ &middle (modus aequans &first, (refl true))).
           --
             intro h.
-            simpl Bool.or in |- *.
             quod idem est.
         *
           simpl Bool.or in |- *.
@@ -9578,7 +9348,6 @@ Proof.
                     (trial &n (+ (&q + (&w' :: 0))%nat_fast) Nat.Fast.Unity))
             end.
       {
-        simpl in |- *.
         quod idem est.
       }
       leibniz &unfolding, (&oddness &w') in |- *.
@@ -9634,7 +9403,6 @@ Proof.
             ipso (&raising _ _ _ &middle (modus aequans &first, (refl true))).
           --
             intro h.
-            simpl Bool.or in |- *.
             quod idem est.
         *
           simpl Bool.or in |- *.
@@ -9643,8 +9411,9 @@ Proof.
             divide et impera.
             ++
               intro t.
-              ipso (&lowering _ _ _ (&extension _ _)
-                      (&raising _ _ _ &last (modus aequans &second, (refl true)))).
+              let proof facto := &lowering _ _ _ (&extension _ _)
+                (&raising _ _ _ &last (modus aequans &second, (refl true))).
+              ipso facto.
             ++
               intro h.
               quod idem est.
@@ -9681,17 +9450,14 @@ Proof.
     intro a.
     simpl Nat0.LessThan in |- *.
     exists (Nat.Fast.convert.into.nat &a).
-    simpl in |- *.
     quod idem est.
   }
   lemma one : Nat0.increment (Nat0.Zero + Nat0.Zero)%n0 = Nat0.Positive Nat.One.
   {
-    simpl in |- *.
     quod idem est.
   }
   match &n with | | p end.
   -
-    simpl in |- *.
     quod idem est.
   -
     lemma decision
@@ -9702,7 +9468,6 @@ Proof.
       intro above.
       lemma two : convert.into.nat0 (+ 10%nat_fast) = Nat0.Positive two.
       {
-        simpl in |- *.
         quod idem est.
       }
       let proof s := &specification &p 10%nat_fast.
@@ -9718,7 +9483,6 @@ Proof.
         {
           simpl Nat0.LessThan in |- *.
           exists Nat.One.
-          simpl in |- *.
           quod idem est.
         }
         let proof big := Closure.Reflexive.right.absorption &step &low.
@@ -9747,7 +9511,6 @@ Proof.
             leibniz &whole in &below.
             ex (Nat0.order.strict.irreflexivity _ &below) quodlibet.
         *
-          simpl Bool.negate in |- *.
           quod idem est.
       +
         lemma prime : Nat0.Prime (convert.into.nat0 (+ &p)).
@@ -9766,7 +9529,6 @@ Proof.
                 : (Nat0.Positive Nat.One + Nat0.Positive Nat.One)%n0
                   = Nat0.Positive two.
               {
-                simpl in |- *.
                 quod idem est.
               }
               leibniz &next in facto.
@@ -9798,7 +9560,6 @@ Proof.
         modus aequans (Nat0.primality.reflection _), &prime |- e.
         lemma truth : Bool.negate false = true.
         {
-          simpl in |- *.
           quod idem est.
         }
         leibniz &truth in |- *.
@@ -9806,14 +9567,12 @@ Proof.
     }
     match &p with | | p' | p' end.
     +
-      simpl in |- *.
       quod idem est.
     +
       lemma unfolding
         : test.prime (+ (&p' :: 0)%nat_fast)
           = Bool.negate (trial (+ (&p' :: 0)%nat_fast) (+ 10%nat_fast) (&p' :: 0)%nat_fast).
       {
-        simpl test.prime in |- *.
         quod idem est.
       }
       lemma above : (Nat0.Positive Nat.One < convert.into.nat0 (+ (&p' :: 0)%nat_fast))%n0.
@@ -9830,7 +9589,6 @@ Proof.
         : test.prime (+ (&p' :: 1)%nat_fast)
           = Bool.negate (trial (+ (&p' :: 1)%nat_fast) (+ 10%nat_fast) (&p' :: 1)%nat_fast).
       {
-        simpl test.prime in |- *.
         quod idem est.
       }
       lemma above : (Nat0.Positive Nat.One < convert.into.nat0 (+ (&p' :: 1)%nat_fast))%n0.
@@ -9858,8 +9616,9 @@ Proof.
   {
     leibniz (conversion.addition (&l + &m) &n), (conversion.addition &l &m),
             (conversion.addition &l (&m + &n)), (conversion.addition &m &n) in |- *.
-    ipso (Nat0.addition.associativity
-            (convert.into.nat0 &l) (convert.into.nat0 &m) (convert.into.nat0 &n)).
+    let proof facto := Nat0.addition.associativity
+      (convert.into.nat0 &l) (convert.into.nat0 &m) (convert.into.nat0 &n).
+    ipso facto.
   }
   ipso (conversion.injectivity &f).
 Qed.
@@ -9884,10 +9643,9 @@ Proof.
   intro n.
   divide et impera.
   -
-    simpl in |- *.
     quod idem est.
   -
-    match n with | | p end; simpl in |- *; quod idem est.
+    match n with | | p end; quod idem est.
 Qed.
 
 (* Nat0.Fast.addition.cancellativity *)
@@ -9947,8 +9705,9 @@ Proof.
     leibniz (conversion.multiplication (&l * &m) &n), (conversion.multiplication &l &m),
             (conversion.multiplication &l (&m * &n)), (conversion.multiplication &m &n)
       in |- *.
-    ipso (Nat0.multiplication.associativity
-            (convert.into.nat0 &l) (convert.into.nat0 &m) (convert.into.nat0 &n)).
+    let proof facto := Nat0.multiplication.associativity
+      (convert.into.nat0 &l) (convert.into.nat0 &m) (convert.into.nat0 &n).
+    ipso facto.
   }
   ipso (conversion.injectivity &f).
 Qed.
@@ -9961,8 +9720,9 @@ Proof.
   lemma f : convert.into.nat0 (&m * &n) = convert.into.nat0 (&n * &m).
   {
     leibniz (conversion.multiplication &m &n), (conversion.multiplication &n &m) in |- *.
-    ipso (Nat0.multiplication.commutativity
-            (convert.into.nat0 &m) (convert.into.nat0 &n)).
+    let proof facto := Nat0.multiplication.commutativity
+      (convert.into.nat0 &m) (convert.into.nat0 &n).
+    ipso facto.
   }
   ipso (conversion.injectivity &f).
 Qed.
@@ -9974,11 +9734,10 @@ Proof.
   intro n.
   divide et impera.
   -
-    match n with | | p end; simpl in |- *; quod idem est.
+    match n with | | p end; quod idem est.
   -
     match n with | | p end.
     +
-      simpl in |- *.
       quod idem est.
     +
       let proof i := Nat.Fast.multiplication.identity &p.
@@ -9995,10 +9754,9 @@ Proof.
   intro n.
   divide et impera.
   -
-    simpl in |- *.
     quod idem est.
   -
-    match n with | | p end; simpl in |- *; quod idem est.
+    match n with | | p end; quod idem est.
 Qed.
 
 (* Nat0.Fast.multiplication.integrality *)
@@ -10014,7 +9772,6 @@ Proof.
     +
       ipso (disjoin _, (refl 0)).
     +
-      simpl in e.
       ex e quodlibet.
 Qed.
 
@@ -10083,13 +9840,15 @@ Proof.
         (fun (x : Fast) . Accessible (<) x).
   {
     intros x recurse.
-    ipso (Accessible.introduction
-            (fun (y : Fast) (h : y < &x) .
-              &recurse y (Induced.introduction (modus aequans (conversion.order y &x), h)))).
+    let proof facto := Accessible.introduction
+      (fun (y : Fast) (h : y < &x) .
+        &recurse y (Induced.introduction (modus aequans (conversion.order y &x), h))).
+    ipso facto.
   }
-  ipso (Accessible.recursion &descent &n
-          (@WF.accessibility _ _ (WF.induced.preservation Nat0.LessThan convert.into.nat0
-            {| WF.accessibility := Nat0.order.strict.wellfoundedness |}) &n)).
+  let proof facto := Accessible.recursion &descent &n
+    (@WF.accessibility _ _ (WF.induced.preservation Nat0.LessThan convert.into.nat0
+      {| WF.accessibility := Nat0.order.strict.wellfoundedness |}) &n).
+  ipso facto.
 Defined.
 
 End strict. (* Nat0.Fast.order.strict *)
@@ -10175,8 +9934,9 @@ Local Lemma multiplication_left_order_monotonicity
 Proof.
   intros k x y h.
   mutatis mutandis in &h |- *.
-  ipso (Nat0.multiplication.left.order.monotonicity
-          (convert.into.nat0 &k) (convert.into.nat0 &x) (convert.into.nat0 &y) &h).
+  let proof facto := Nat0.multiplication.left.order.monotonicity
+    (convert.into.nat0 &k) (convert.into.nat0 &x) (convert.into.nat0 &y) &h.
+  ipso facto.
 Qed.
 
 (* From a root [q] of [n] with remainder [rho], [root.square.step] gives a
@@ -10199,26 +9959,29 @@ Proof.
   {
     intros w x y z.
     mutatis mutandis in |- *.
-    ipso (Nat0.multiplication.interchange
-            (convert.into.nat0 &w) (convert.into.nat0 &x) (convert.into.nat0 &y)
-            (convert.into.nat0 &z)).
+    let proof facto := Nat0.multiplication.interchange
+      (convert.into.nat0 &w) (convert.into.nat0 &x) (convert.into.nat0 &y)
+      (convert.into.nat0 &z).
+    ipso facto.
   }
   lemma addition_interchange
     : forall (w : Fast) (x : Fast) (y : Fast) (z : Fast), (w + x) + (y + z) = (w + y) + (x + z).
   {
     intros w x y z.
     mutatis mutandis in |- *.
-    ipso (Nat0.addition.interchange
-            (convert.into.nat0 &w) (convert.into.nat0 &x) (convert.into.nat0 &y)
-            (convert.into.nat0 &z)).
+    let proof facto := Nat0.addition.interchange
+      (convert.into.nat0 &w) (convert.into.nat0 &x) (convert.into.nat0 &y)
+      (convert.into.nat0 &z).
+    ipso facto.
   }
   lemma addition_order_cancellation
     : forall (k : Fast) (x : Fast) (y : Fast), k + x <= k + y -> x <= y.
   {
     intros k x y h.
     mutatis mutandis in &h |- *.
-    ipso (Nat0.addition.order.cancellation
-            (convert.into.nat0 &k) (convert.into.nat0 &x) (convert.into.nat0 &y) &h).
+    let proof facto := Nat0.addition.order.cancellation
+      (convert.into.nat0 &k) (convert.into.nat0 &x) (convert.into.nat0 &y) &h.
+    ipso facto.
   }
   lemma subtraction_saturating_specification
     : forall (x : Fast) (y : Fast), y <= x -> y + sub.saturating x y = x.
@@ -10232,9 +9995,10 @@ Proof.
   {
     intros w x y z h k.
     mutatis mutandis in &h, &k |- *.
-    ipso (Nat0.addition.order.accumulation
-            (convert.into.nat0 &w) (convert.into.nat0 &x) (convert.into.nat0 &y)
-            (convert.into.nat0 &z) &h &k).
+    let proof facto := Nat0.addition.order.accumulation
+      (convert.into.nat0 &w) (convert.into.nat0 &x) (convert.into.nat0 &y)
+      (convert.into.nat0 &z) &h &k.
+    ipso facto.
   }
   lemma unfolded
     : root.square.step (&q, &rho) &b
@@ -10248,13 +10012,13 @@ Proof.
                 ((+ 100%nat_fast) * &rho + &b) ((+ 100%nat_fast) * &q + (+ Nat.Fast.Unity)))
         end.
   {
-    ipso (refl _).
+    quod idem est.
   }
   leibniz &unfolded in &e.
   lemma square : ((+ 10%nat_fast) * &q) * ((+ 10%nat_fast) * &q) = (+ 100%nat_fast) * (&q * &q).
   {
     leibniz (&multiplication_interchange (+ 10%nat_fast) &q (+ 10%nat_fast) &q) in |- *.
-    ipso (refl _).
+    quod idem est.
   }
   lemma total
     : (+ 100%nat_fast) * (&q * &q) + ((+ 100%nat_fast) * &rho + &b) = (+ 100%nat_fast) * &n + &b.
@@ -10426,7 +10190,7 @@ Proof.
           {
             simpl LessThan in |- *.
             exists Nat.Fast.Unity.
-            ipso (refl _).
+            quod idem est.
           }
           ipso (conjoin (refl _), (Closure.Reflexive.inclusion _ _ &less)).
         * intros q rho e.
@@ -10453,7 +10217,7 @@ Proof.
             {
               simpl LessThan in |- *.
               exists 10%nat_fast.
-              ipso (refl _).
+              quod idem est.
             }
             ipso (Closure.Reflexive.inclusion _ _ &less).
           }
@@ -10474,7 +10238,7 @@ Proof.
             {
               simpl LessThan in |- *.
               exists Nat.Fast.Unity.
-              ipso (refl _).
+              quod idem est.
             }
             ipso (Closure.Reflexive.inclusion _ _ &less).
           }
@@ -10511,8 +10275,9 @@ Proof.
   {
     intros k x y h.
     mutatis mutandis in &h |- *.
-    ipso (Nat0.addition.order.monotonicity
-            (convert.into.nat0 &k) (convert.into.nat0 &x) (convert.into.nat0 &y) &h).
+    let proof facto := Nat0.addition.order.monotonicity
+      (convert.into.nat0 &k) (convert.into.nat0 &x) (convert.into.nat0 &y) &h.
+    ipso facto.
   }
   lemma addition_order_strict_monotonicity
     : forall (a : Fast) (b : Fast) (c : Fast) (d : Fast), a <= c -> b < d -> a + b < c + d.
@@ -10600,7 +10365,7 @@ Proof.
           {
             simpl LessThan in |- *.
             exists Nat.Fast.Unity.
-            ipso (refl _).
+            quod idem est.
           }
           let proof wider
             := &addition_order_strict_monotonicity
@@ -10643,9 +10408,9 @@ Proof.
   simpl Ordered.max in |- *.
   divide et impera.
   -
-    match n with | | p end; simpl in |- *; quod idem est.
+    match n with | | p end; quod idem est.
   -
-    match n with | | p end; simpl in |- *; quod idem est.
+    match n with | | p end; quod idem est.
 Qed.
 
 End maximum. (* Nat0.Fast.maximum *)
@@ -10661,7 +10426,6 @@ Theorem retraction
   : forall (p : Nat.Fast), convert.into.nat.fast (+ p) = Some p.
 Proof.
   intro p.
-  simpl convert.into.nat.fast in |- *.
   quod idem est.
 Qed.
 
@@ -10675,7 +10439,6 @@ Proof.
     intro e.
     match n with | | q end.
     +
-      simpl convert.into.nat.fast in &e.
       ex &e quodlibet.
     +
       simpl convert.into.nat.fast in &e.
@@ -10700,12 +10463,10 @@ Proof.
     +
       quod idem est.
     +
-      simpl convert.into.nat.fast in &e.
       ex &e quodlibet.
   -
     intro e.
     leibniz &e in |- *.
-    simpl convert.into.nat.fast in |- *.
     quod idem est.
 Qed.
 
@@ -10773,10 +10534,9 @@ Proof.
   intro n.
   divide et impera.
   -
-    simpl in |- *.
     quod idem est.
   -
-    match n with | | p end; simpl in |- *; quod idem est.
+    match n with | | p end; quod idem est.
 Qed.
 
 (* Nat0.Fast.disjunction.commutativity *)
@@ -10835,10 +10595,9 @@ Proof.
   intro n.
   divide et impera.
   -
-    simpl in |- *.
     quod idem est.
   -
-    match n with | | p end; simpl in |- *; quod idem est.
+    match n with | | p end; quod idem est.
 Qed.
 
 (* Nat0.Fast.sejunction.commutativity *)
@@ -10921,7 +10680,7 @@ Proof.
     (multiplication.associativity a (+ 10%nat_fast) (+ 1010%nat_fast)),
     (multiplication.associativity a (+ 1010%nat_fast) (+ 10%nat_fast))
     in |- *.
-  ipso (Identity.reflexivity _).
+  quod idem est.
 Qed.
 
 (* Nat0.Fast.dec.step.read *)
@@ -10943,7 +10702,7 @@ Proof.
     (multiplication.associativity a (+ 10%nat_fast) (+ 1010%nat_fast)),
     (multiplication.associativity a (+ 1010%nat_fast) (+ 10%nat_fast))
     in |- *.
-  ipso (Identity.reflexivity _).
+  quod idem est.
 Qed.
 
 (* Nat0.Fast.dec.step.written *)
@@ -10962,7 +10721,7 @@ Proof.
     (multiplication.associativity a (+ 10%nat_fast) (+ 1010%nat_fast)),
     (multiplication.associativity a (+ 1010%nat_fast) (+ 10%nat_fast))
     in |- *.
-  ipso (Identity.reflexivity _).
+  quod idem est.
 Qed.
 
 (* Nat0.Fast.dec.step.neither *)
@@ -10980,7 +10739,7 @@ Proof.
     (multiplication.associativity a (+ 10%nat_fast) (+ 1010%nat_fast)),
     (multiplication.associativity a (+ 1010%nat_fast) (+ 10%nat_fast))
     in |- *.
-  ipso (Identity.reflexivity _).
+  quod idem est.
 Qed.
 
 End step. (* Nat0.Fast.dec.step *)
@@ -11006,7 +10765,6 @@ Proof.
     | d' by IH | d' by IH | d' by IH | d' by IH | d' by IH
   end per Literal.DEC.Unsigned.induction.
   - intro a.
-    simpl in |- *.
     quod idem est.
   - intro a.
     simpl in |- *.
@@ -11146,21 +10904,17 @@ Theorem section : forall (n : Fast), convert.from.dec 0 (convert.into.dec n) = n
 Proof.
   intro n.
   match &n with | | p end.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
   - match &p with | | p' by IH | p' by IH end per Nat.Fast.induction.
-    + simpl in |- *.
-      quod idem est.
+    + quod idem est.
     + simpl in &IH |- *.
       let proof twice := dec.doubling false (Nat.Fast.convert.into.dec &p') 0.
       match (Nat.Fast.double.dec.with'.carry false (Nat.Fast.convert.into.dec &p')) with | o e end.
       leibniz &IH in &twice.
       match &o with | | end; simpl in &twice |- *.
       * leibniz &twice, (Nat.Fast.multiplication.commutativity &p' 10%nat_fast) in |- *.
-        simpl in |- *.
         quod idem est.
       * leibniz &twice, (Nat.Fast.multiplication.commutativity &p' 10%nat_fast) in |- *.
-        simpl in |- *.
         quod idem est.
     + simpl in &IH |- *.
       let proof twice := dec.doubling true (Nat.Fast.convert.into.dec &p') 0.
@@ -11168,9 +10922,9 @@ Proof.
       leibniz &IH in &twice.
       match &o with | | end; simpl in &twice |- *.
       * leibniz &twice, (Nat.Fast.multiplication.commutativity &p' 10%nat_fast) in |- *.
-        ipso (Identity.reflexivity (Positive (&p' :: 1)%nat_fast)).
+        quod idem est.
       * leibniz &twice, (Nat.Fast.multiplication.commutativity &p' 10%nat_fast) in |- *.
-        ipso (Identity.reflexivity (Positive (&p' :: 1)%nat_fast)).
+        quod idem est.
 Qed.
 
 End dec. (* Nat0.Fast.dec *)

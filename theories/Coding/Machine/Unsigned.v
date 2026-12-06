@@ -233,10 +233,12 @@ Lemma reflection
 Proof.
   intros x y h.
   match &h with | e | smaller end.
-  - ipso (modus aequans (W.order.specification &x &y),
-          (disjoin (W.conversion.injectivity &e), _)).
-  - ipso (modus aequans (W.order.specification &x &y),
-          (disjoin _, (modus aequans (W.order.strict.specification &x &y), &smaller))).
+  - let proof facto := modus aequans (W.order.specification &x &y),
+      (disjoin (W.conversion.injectivity &e), _).
+    ipso facto.
+  - let proof facto := modus aequans (W.order.specification &x &y),
+      (disjoin _, (modus aequans (W.order.strict.specification &x &y), &smaller)).
+    ipso facto.
 Qed.
 
 Module bound. (* Unsigned.Laws.bound *)
@@ -263,10 +265,11 @@ Proof.
           (Closure.Reflexive.left.absorption &s &bound))
       quodlibet.
   }
-  ipso (modus aequans
-          (Closure.Reflexive.negation
-            (W.convert.into.nat0.fast W.Max) (W.convert.into.nat0.fast &x)),
-          &above).
+  let proof facto := modus aequans
+    (Closure.Reflexive.negation
+      (W.convert.into.nat0.fast W.Max) (W.convert.into.nat0.fast &x)),
+    &above.
+  ipso facto.
 Qed.
 
 (* Unsigned.Laws.bound.lower *)
@@ -282,7 +285,7 @@ Proof.
       {
         simpl Nat0.Fast.LessThan in |- *.
         exists &p.
-        ipso (refl (Nat0.Fast.Positive &p)).
+        quod idem est.
       }
       ipso (disjoin _, &facto).
   }
@@ -383,10 +386,11 @@ Proof.
       < W.convert.into.nat0.fast x + W.convert.into.nat0.fast z)%nat0_fast.
   {
     mutatis mutandis in &g |- *.
-    ipso (Nat0.addition.order.strict.monotonicity
-            (Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &x))
-            (Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &y))
-            (Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &z)) &g).
+    let proof facto := Nat0.addition.order.strict.monotonicity
+      (Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &x))
+      (Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &y))
+      (Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &z)) &g.
+    ipso facto.
   }
   leibniz <- (overflow.addition.exactness &x &y &fy), <- (overflow.addition.exactness &x &z &fz)
     in &s.
@@ -425,9 +429,10 @@ Proof.
             (Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &y))
             (Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast (&x - &y))))
           in |- *.
-        ipso (Nat0.addition.right.order.extensivity
-                (Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast (&x - &y)))
-                (Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &y))).
+        let proof facto := Nat0.addition.right.order.extensivity
+          (Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast (&x - &y)))
+          (Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &y)).
+        ipso facto.
       }
       ipso (reflection &y &x &g).
     + intro h.
@@ -506,17 +511,15 @@ Proof.
     + intro e.
       ipso (modus aequans &strict, (refl Comparison.Less)).
     + intro h.
-      ipso (refl 0%bit).
+      quod idem est.
   - divide et impera.
     + intro e.
-      simpl in &e.
       ex &e quodlibet.
     + intro h.
       let proof l := modus aequans &strict, &h.
       ex &l quodlibet.
   - divide et impera.
     + intro e.
-      simpl in &e.
       ex &e quodlibet.
     + intro h.
       let proof l := modus aequans &strict, &h.
@@ -537,10 +540,11 @@ Proof.
   let proof h := modus aequans (overflow.multiplication.specification &x &y), &f.
   leibniz (W.conversion.multiplication &x &y) in |- *.
   mutatis mutandis in &h |- *.
-  ipso (Nat0.modulo.identity
-          (Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &x)
-            * Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &y))%n0
-          (Nat.Fast.convert.into.nat W.modulus) &h).
+  let proof facto := Nat0.modulo.identity
+    (Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &x)
+      * Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &y))%n0
+    (Nat.Fast.convert.into.nat W.modulus) &h.
+  ipso facto.
 Qed.
 
 (* Two clear flags make both products exact, and a positive factor keeps the
@@ -564,9 +568,10 @@ Proof.
     mutatis mutandis in &k, &g |- *.
     match (Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &x)) with | | p end.
     - ex (Nat0.order.strict.irreflexivity 0%n0 &k) quodlibet.
-    - ipso (Nat0.multiplication.left.order.strict.monotonicity &p
-              (Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &y))
-              (Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &z)) &g).
+    - let proof facto := Nat0.multiplication.left.order.strict.monotonicity &p
+        (Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &y))
+        (Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &z)) &g.
+      ipso facto.
   }
   leibniz
     <- (overflow.multiplication.exactness &x &y &fy),
@@ -604,9 +609,10 @@ Proof.
         (Nat0.addition.commutativity (Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast W.Max))
           (Nat0.Positive Nat.One))
         in |- *.
-      ipso (Nat0.addition.order.strict.monotonicity (Nat0.Positive Nat.One)
-              (Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &x))
-              (Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast W.Max)) &smaller).
+      let proof facto := Nat0.addition.order.strict.monotonicity (Nat0.Positive Nat.One)
+        (Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &x))
+        (Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast W.Max)) &smaller.
+      ipso facto.
     }
     let proof clear := modus aequans (overflow.addition.specification &x W.One), &below.
     let proof e := overflow.addition.exactness &x W.One &clear.
@@ -622,7 +628,7 @@ Proof.
   {
     simpl Nat0.Fast.LessThan in |- *.
     exists Nat.Fast.Unity.
-    ipso (refl (W.convert.into.nat0.fast &x + 1)%nat0_fast).
+    quod idem est.
   }
   leibniz <- (incrementation.exactness &x &h) in &g.
   ipso (modus aequans (W.order.strict.specification &x (&x + W.One)), &g).
@@ -649,9 +655,10 @@ Proof.
   lemma s : (W.convert.into.nat0.fast x + 1 <= W.convert.into.nat0.fast y)%nat0_fast.
   {
     mutatis mutandis in &g |- *.
-    ipso (Nat0.order.succession
-            (Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &x))
-            (Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &y)) &g).
+    let proof facto := Nat0.order.succession
+      (Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &x))
+      (Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &y)) &g.
+    ipso facto.
   }
   lemma raised : (W.convert.into.nat0.fast (x + W.One) <= W.convert.into.nat0.fast y)%nat0_fast.
   {
@@ -673,8 +680,9 @@ Proof.
     ipso &first.
   - let proof g := modus aequans (W.order.strict.specification &x (&x + W.One)), &first.
     let proof l := modus aequans (W.order.strict.specification (&x + W.One) &y), &smaller.
-    ipso (modus aequans (W.order.strict.specification &x &y),
-          (Nat0.Fast.order.strict.transitivity &g &l)).
+    let proof facto := modus aequans (W.order.strict.specification &x &y),
+      (Nat0.Fast.order.strict.transitivity &g &l).
+    ipso facto.
 Qed.
 
 End incrementation. (* Unsigned.Laws.incrementation *)
@@ -703,8 +711,10 @@ Proof.
   {
     leibniz W.conversion.one in |- *.
     mutatis mutandis in &above |- *.
-    ipso (Nat0.order.succession 0%n0 (Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &x))
-            &above).
+    let proof facto :=
+      Nat0.order.succession 0%n0 (Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &x))
+        &above.
+    ipso facto.
   }
   let proof clear :=
     modus aequans (overflow.subtraction.specification &x W.One), (reflection W.One &x &at_least).
@@ -725,7 +735,7 @@ Proof.
   {
     simpl Nat0.Fast.LessThan in |- *.
     exists Nat.Fast.Unity.
-    ipso (refl (W.convert.into.nat0.fast (&x - W.One) + 1)%nat0_fast).
+    quod idem est.
   }
   leibniz (decrementation.exactness &x &h) in &g.
   ipso (modus aequans (W.order.strict.specification (&x - W.One) &x), &g).
@@ -744,8 +754,9 @@ Proof.
   intros x y z h1 h2.
   let proof g1 := modus aequans (W.order.strict.specification &x &y), &h1.
   let proof g2 := modus aequans (W.order.strict.specification &y &z), &h2.
-  ipso (modus aequans (W.order.strict.specification &x &z),
-        (Nat0.Fast.order.strict.transitivity &g1 &g2)).
+  let proof facto := modus aequans (W.order.strict.specification &x &z),
+    (Nat0.Fast.order.strict.transitivity &g1 &g2).
+  ipso facto.
 Qed.
 
 End strict. (* Unsigned.Laws.order.strict *)

@@ -138,8 +138,7 @@ Proof.
     match &s with | p d end.
     match &p with | c k end.
     match &k with | | q end.
-    - simpl next in &e.
-      ex &e quodlibet.
+    - ex &e quodlibet.
     - simpl next in &e.
       let proof same := Option.some.injectivity &e.
       congru pi_2, &same |- later.
@@ -168,7 +167,6 @@ Proof.
         leibniz (Nat0.subtraction.saturating.truncation &short) in |- *.
         simpl Nat0.LessThan in |- *.
         exists (Nat.Fast.convert.into.nat &q).
-        simpl in |- *.
         quod idem est.
   }
   lemma reach
@@ -192,10 +190,11 @@ Proof.
                 s).
     {
       intros b recurse s r.
-      ipso (Accessible.introduction
-              (fun (y : A * Nat0.Fast * Nat.Fast)
-                   (h : forsome (a : A), next step s = Some (a, y)) .
-                recurse (pi_2 (pi_1 s)) r y (decrease y s h))).
+      let proof facto := Accessible.introduction
+        (fun (y : A * Nat0.Fast * Nat.Fast)
+             (h : forsome (a : A), next step s = Some (a, y)) .
+          recurse (pi_2 (pi_1 s)) r y (decrease y s h)).
+      ipso facto.
     }
     intros b a.
     ipso (Accessible.recursion &descent &b &a).
@@ -304,10 +303,11 @@ Proof.
     {
       intros k a.
       simpl advance in |- *.
-      ipso (congru (fun (f : A -> A) . f a),
-              (@Power.nat0.fast.conversion (&A -> &A)
-                (fun (f : &A -> &A) (g : &A -> &A) (y : &A) . f (g y)) (fun (y : &A) . y)
-                (Monoid.semigroup (T := &composition)) &step &k)).
+      let proof facto := congru (fun (f : A -> A) . f a),
+        (@Power.nat0.fast.conversion (&A -> &A)
+          (fun (f : &A -> &A) (g : &A -> &A) (y : &A) . f (g y)) (fun (y : &A) . y)
+          (Monoid.semigroup (T := &composition)) &step &k).
+      ipso facto.
     }
     intros m n a.
     leibniz
@@ -316,11 +316,12 @@ Proof.
       (&pointwise (&m + &n)%nat0_fast &a),
       (Nat0.Fast.conversion.addition &m &n)
       in |- *.
-    ipso (congru (fun (f : A -> A) . f a),
-            (@Power.nat0.exponent.addition (&A -> &A)
-              (fun (f : &A -> &A) (g : &A -> &A) (y : &A) . f (g y)) (fun (y : &A) . y)
-              &composition &step
-              (Nat0.Fast.convert.into.nat0 &m) (Nat0.Fast.convert.into.nat0 &n))).
+    let proof facto := congru (fun (f : A -> A) . f a),
+      (@Power.nat0.exponent.addition (&A -> &A)
+        (fun (f : &A -> &A) (g : &A -> &A) (y : &A) . f (g y)) (fun (y : &A) . y)
+        &composition &step
+        (Nat0.Fast.convert.into.nat0 &m) (Nat0.Fast.convert.into.nat0 &n)).
+    ipso facto.
   }
   lemma nothing : forall (a : Nat0), ~ (a < 0)%n0.
   {
@@ -329,14 +330,13 @@ Proof.
     intro h.
     simpl Nat0.LessThan in &h.
     match &h with | t e end.
-    match &a with | | q end; simpl in &e; ex &e quodlibet.
+    match &a with | | q end; ex &e quodlibet.
   }
   lemma positivity : forall (p : Nat.Fast), (0 < Nat0.Fast.Positive p)%nat0_fast.
   {
     intro p.
     simpl Nat0.Fast.LessThan in |- *.
     exists &p.
-    simpl in |- *.
     quod idem est.
   }
   lemma unity : forall (t : Nat), (Nat0.Positive Nat.One <= Nat0.Positive t)%n0.
@@ -348,7 +348,6 @@ Proof.
       {
         simpl Nat0.LessThan in |- *.
         exists &u.
-        simpl in |- *.
         quod idem est.
       }
       ipso (disjoin _, &below).
@@ -381,7 +380,6 @@ Proof.
       leibniz (Nat0.subtraction.saturating.truncation &short) in |- *.
       simpl Nat0.LessThan in |- *.
       exists (Nat.Fast.convert.into.nat &p).
-      simpl in |- *.
       quod idem est.
   }
   lemma succession
@@ -474,7 +472,6 @@ Proof.
         in |- *.
       divide et impera.
       + intro h.
-        simpl List.Contains in &h.
         ex &h quodlibet.
       + intro h.
         match &h with | j b end.
@@ -615,8 +612,9 @@ Proof.
       ipso (Biconditional.transitivity (Assert.disjunction _ _) (Disjunction.congruence &head &IH)).
   }
   simpl test.member in |- *.
-  ipso (Biconditional.transitivity
-          (&listed (convert.into.list &r)) (conversion.list.membership &x &r)).
+  let proof facto := Biconditional.transitivity
+    (&listed (convert.into.list &r)) (conversion.list.membership &x &r).
+  ipso facto.
 Qed.
 
 End membership. (* Range.membership *)
@@ -640,7 +638,7 @@ Theorem specification
       List.convert.from.iterator (Iterable.seed r) = convert.into.list r.
 Proof.
   intros A step steps compare r.
-  ipso (Identity.reflexivity _).
+  quod idem est.
 Qed.
 
 End iteration. (* Range.iteration *)
@@ -866,8 +864,9 @@ Proof.
       ipso (Biconditional.transitivity (Assert.disjunction _ _) (Disjunction.congruence &head &IH)).
   }
   simpl test.member in |- *.
-  ipso (Biconditional.transitivity
-          (&listed (convert.into.list &r)) (conversion.list.membership &x &r)).
+  let proof facto := Biconditional.transitivity
+    (&listed (convert.into.list &r)) (conversion.list.membership &x &r).
+  ipso facto.
 Qed.
 
 End membership. (* Range.Inclusive.membership *)
@@ -892,7 +891,7 @@ Theorem specification
       List.convert.from.iterator (Iterable.seed r) = convert.into.list r.
 Proof.
   intros A step steps compare r.
-  ipso (Identity.reflexivity _).
+  quod idem est.
 Qed.
 
 End iteration. (* Range.Inclusive.iteration *)

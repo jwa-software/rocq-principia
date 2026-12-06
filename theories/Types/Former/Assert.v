@@ -130,8 +130,7 @@ Proof.
     match &p with end.
     match &q with end.
     quod idem est.
-  - simpl Assert in &p.
-    ex &p quodlibet.
+  - ex &p quodlibet.
 Qed.
 
 Module guarding. (* Assert.guarding *)
@@ -145,8 +144,7 @@ Proof.
   - simpl guard in |- *.
     leibniz (uniqueness true &p I) in |- *.
     quod idem est.
-  - simpl Assert in &p.
-    ex &p quodlibet.
+  - ex &p quodlibet.
 Qed.
 
 (* Assert.guarding.inversion *)
@@ -159,8 +157,7 @@ Proof.
   - simpl guard in &h.
     exists I.
     ipso (Option.some.injectivity &h).
-  - simpl guard in &h.
-    ex &h quodlibet.
+  - ex &h quodlibet.
 Qed.
 
 End guarding. (* Assert.guarding *)

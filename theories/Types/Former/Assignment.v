@@ -81,7 +81,6 @@ Proof.
       (modus aequans (Comparable.reflection &k &k), (Identity.reflexivity &k)),
       (modus aequans (Comparable.reflection &v &v), (Identity.reflexivity &v))
       in |- *.
-    simpl in |- *.
     quod idem est.
 Qed.
 
@@ -127,7 +126,6 @@ Proof.
   intros K V C f k v.
   simpl select, store, key, value in |- *.
   leibniz (modus aequans (Comparable.reflection &k &k), (Identity.reflexivity &k)) in |- *.
-  simpl in |- *.
   quod idem est.
 Qed.
 
@@ -143,7 +141,7 @@ Proof.
   match (Comparable.equal_to &j &k) with | | end.
   - let proof e := modus aequans &r, (Identity.reflexivity true).
     ex (&h &e) quodlibet.
-  - ipso (Identity.reflexivity _).
+  - quod idem est.
 Qed.
 
 (* A second store at the same key absorbs the first. *)
@@ -154,7 +152,7 @@ Theorem absorption
 Proof.
   intros K V C f k a b j.
   simpl select, store, key, value in |- *.
-  match (Comparable.equal_to &j &k) with | | end; ipso (Identity.reflexivity _).
+  match (Comparable.equal_to &j &k) with | | end; quod idem est.
 Qed.
 
 (* Stores at two different keys can be made in either order. *)
@@ -176,9 +174,9 @@ Proof.
     let proof e2 := modus aequans &r2, (Identity.reflexivity true).
     leibniz &e1 in &e2.
     ex (&h &e2) quodlibet.
-  - ipso (Identity.reflexivity _).
-  - ipso (Identity.reflexivity _).
-  - ipso (Identity.reflexivity _).
+  - quod idem est.
+  - quod idem est.
+  - quod idem est.
 Qed.
 
 (* Storing at [k] the value already there changes nothing. *)
@@ -193,8 +191,8 @@ Proof.
   match (Comparable.equal_to &j &k) with | | end.
   - let proof e := modus aequans &r, (Identity.reflexivity true).
     leibniz &e in |- *.
-    ipso (Identity.reflexivity _).
-  - ipso (Identity.reflexivity _).
+    quod idem est.
+  - quod idem est.
 Qed.
 
 End McCarthy. (* Assignment.McCarthy *)

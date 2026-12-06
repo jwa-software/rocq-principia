@@ -136,7 +136,7 @@ Theorem identity
   : forall {A : Type} (o : Option A), map (fun (a : A) . a) o = o.
 Proof.
   intros A o.
-  match o with | | a end; simpl map in |- *; quod idem est.
+  match o with | | a end; quod idem est.
 Qed.
 
 (* Option.mapping.composition *)
@@ -145,7 +145,7 @@ Theorem composition
       map g (map f o) = map (fun (a : A) . g (f a)) o.
 Proof.
   intros A B C f g o.
-  match o with | | a end; simpl in |- *; quod idem est.
+  match o with | | a end; quod idem est.
 Qed.
 
 End mapping. (* Option.mapping *)
@@ -159,7 +159,6 @@ Theorem identity
   : forall {A : Type} {B : Type} (a : A) (f : A -> Option B), bind (Some a) f = f a.
 Proof.
   intros A B a f.
-  simpl bind in |- *.
   quod idem est.
 Qed.
 
@@ -172,7 +171,7 @@ Theorem identity
   : forall {A : Type} (o : Option A), bind o (fun (a : A) . Some a) = o.
 Proof.
   intros A o.
-  match o with | | a end; simpl bind in |- *; quod idem est.
+  match o with | | a end; quod idem est.
 Qed.
 
 End right. (* Option.binding.right *)
@@ -184,7 +183,7 @@ Theorem associativity
       bind (bind o f) g = bind o (fun (a : A) . bind (f a) g).
 Proof.
   intros A B C o f g.
-  match o with | | a end; simpl in |- *; quod idem est.
+  match o with | | a end; quod idem est.
 Qed.
 
 End binding. (* Option.binding *)
@@ -198,7 +197,6 @@ Theorem retraction
   : forall {A : Type} (d : A) (a : A), unwrap.or d (Some a) = a.
 Proof.
   intros A d a.
-  simpl unwrap.or in |- *.
   quod idem est.
 Qed.
 
@@ -207,7 +205,6 @@ Theorem fallback
   : forall {A : Type} (d : A), unwrap.or d None = d.
 Proof.
   intros A d.
-  simpl unwrap.or in |- *.
   quod idem est.
 Qed.
 
@@ -218,7 +215,6 @@ Theorem retraction
   : forall {A : Type} (a : A) (h : ~ (Some a = None)), unwrap (Some a) h = a.
 Proof.
   intros A a h.
-  simpl unwrap in |- *.
   quod idem est.
 Qed.
 
@@ -229,8 +225,7 @@ Proof.
   intros A o h.
   match o with | None | Some a end.
   - ex (h (refl None)) quodlibet.
-  - simpl unwrap in |- *.
-    quod idem est.
+  - quod idem est.
 Qed.
 
 (* The value does not depend on which proof of [~ (o = None)] is given. *)
@@ -242,8 +237,7 @@ Proof.
   intros A o h1 h2.
   match o with | None | Some a end.
   - ex (h1 (refl None)) quodlibet.
-  - simpl unwrap in |- *.
-    quod idem est.
+  - quod idem est.
 Qed.
 
 End unwrapping. (* Option.unwrapping *)
@@ -260,14 +254,12 @@ Proof.
   divide et impera.
   - intro h.
     match &o with | | a end.
-    + simpl in &h.
-      ex &h quodlibet.
+    + ex &h quodlibet.
     + exists &a.
       quod idem est.
   - intro h.
     match &h with | introduction a e end.
     leibniz &e in |- *.
-    simpl in |- *.
     quod idem est.
 Qed.
 
@@ -284,11 +276,9 @@ Proof.
   - intro h.
     match &o with | | a end.
     + quod idem est.
-    + simpl in &h.
-      ex &h quodlibet.
+    + ex &h quodlibet.
   - intro h.
     leibniz &h in |- *.
-    simpl in |- *.
     quod idem est.
 Qed.
 
@@ -328,7 +318,7 @@ Theorem identity
   : forall {A : Type} (op : A -> A -> A) (o : Option A), adjoin op None o = o.
 Proof.
   intros A op o.
-  ipso (Identity.reflexivity _).
+  quod idem est.
 Qed.
 
 End left. (* Option.adjoining.left *)
@@ -341,8 +331,8 @@ Theorem identity
 Proof.
   intros A op o.
   match &o with | | a end.
-  - ipso (Identity.reflexivity _).
-  - ipso (Identity.reflexivity _).
+  - quod idem est.
+  - quod idem est.
 Qed.
 
 End right. (* Option.adjoining.right *)
@@ -355,11 +345,11 @@ Theorem associativity
 Proof.
   intros A op S o1 o2 o3.
   match &o1 with | | a end.
-  - ipso (Identity.reflexivity _).
+  - quod idem est.
   - match &o2 with | | b end.
-    + ipso (Identity.reflexivity _).
+    + quod idem est.
     + match &o3 with | | c end.
-      * ipso (Identity.reflexivity _).
+      * quod idem est.
       * simpl adjoin in |- *.
         leibniz (Semi.Group.associativity &a &b &c) in |- *.
         quod idem est.
@@ -373,10 +363,10 @@ Proof.
   intros A op C o1 o2.
   match &o1 with | | a end.
   - match &o2 with | | b end.
-    + ipso (Identity.reflexivity _).
-    + ipso (Identity.reflexivity _).
+    + quod idem est.
+    + quod idem est.
   - match &o2 with | | b end.
-    + ipso (Identity.reflexivity _).
+    + quod idem est.
     + simpl adjoin in |- *.
       leibniz (Commutative.commutativity &a &b) in |- *.
       quod idem est.
@@ -388,7 +378,7 @@ Theorem idempotence
 Proof.
   intros A op D o.
   match &o with | | a end.
-  - ipso (Identity.reflexivity _).
+  - quod idem est.
   - simpl adjoin in |- *.
     leibniz (Idempotent.idempotence &a) in |- *.
     quod idem est.

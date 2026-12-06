@@ -443,28 +443,22 @@ Proof.
                 (Integer.magnitude.negative.injectivity &e)) in |- *.
       quod idem est.
     +
-      simpl convert.into.integer in &e.
       ex &e quodlibet.
     +
-      simpl convert.into.integer in &e.
       ex &e quodlibet.
   -
     match &y with | q | | q end.
     +
-      simpl convert.into.integer in &e.
       ex &e quodlibet.
     +
       quod idem est.
     +
-      simpl convert.into.integer in &e.
       ex &e quodlibet.
   -
     match &y with | q | | q end.
     +
-      simpl convert.into.integer in &e.
       ex &e quodlibet.
     +
-      simpl convert.into.integer in &e.
       ex &e quodlibet.
     +
       simpl convert.into.integer in &e.
@@ -483,24 +477,17 @@ Proof.
   -
     match &y with | q | | q end.
     + ipso (Nat.Fast.conversion.comparison &q &p).
-    + simpl in |- *.
-      quod idem est.
-    + simpl in |- *.
-      quod idem est.
+    + quod idem est.
+    + quod idem est.
   -
     match &y with | q | | q end.
-    + simpl in |- *.
-      quod idem est.
-    + simpl in |- *.
-      quod idem est.
-    + simpl in |- *.
-      quod idem est.
+    + quod idem est.
+    + quod idem est.
+    + quod idem est.
   -
     match &y with | q | | q end.
-    + simpl in |- *.
-      quod idem est.
-    + simpl in |- *.
-      quod idem est.
+    + quod idem est.
+    + quod idem est.
     + ipso (Nat.Fast.conversion.comparison &p &q).
 Qed.
 
@@ -576,9 +563,10 @@ Proof.
     +
       intro backward.
       symm in |- *.
-      ipso (modus aequans
-              (Integer.difference.nat.negative.specification
-                (Nat.Fast.convert.into.nat &p) (Nat.Fast.convert.into.nat &q) (Nat.Fast.convert.into.nat &d)), &backward).
+      let proof facto := modus aequans
+        (Integer.difference.nat.negative.specification
+          (Nat.Fast.convert.into.nat &p) (Nat.Fast.convert.into.nat &q) (Nat.Fast.convert.into.nat &d)), &backward.
+      ipso facto.
   -
     intro forward.
     match (Nat.Fast.difference &q &p) with | | | d end.
@@ -589,9 +577,10 @@ Proof.
     +
       intro backward.
       symm in |- *.
-      ipso (modus aequans
-              (Integer.difference.nat.zero.specification
-                (Nat.Fast.convert.into.nat &p) (Nat.Fast.convert.into.nat &q)), &forward).
+      let proof facto := modus aequans
+        (Integer.difference.nat.zero.specification
+          (Nat.Fast.convert.into.nat &p) (Nat.Fast.convert.into.nat &q)), &forward.
+      ipso facto.
     +
       intro backward.
       leibniz <- &forward in &backward.
@@ -601,9 +590,10 @@ Proof.
   -
     intros forward backward.
     symm in |- *.
-    ipso (modus aequans
-            (Integer.difference.nat.positive.specification
-              (Nat.Fast.convert.into.nat &p) (Nat.Fast.convert.into.nat &q) (Nat.Fast.convert.into.nat &d)), &forward).
+    let proof facto := modus aequans
+      (Integer.difference.nat.positive.specification
+        (Nat.Fast.convert.into.nat &p) (Nat.Fast.convert.into.nat &q) (Nat.Fast.convert.into.nat &d)), &forward.
+    ipso facto.
 Qed.
 
 (* Bin.Signed.conversion.negation *)
@@ -613,12 +603,9 @@ Theorem negation
 Proof.
   intro x.
   match &x with | p | | p end.
-  - simpl in |- *.
-    quod idem est.
-  - simpl in |- *.
-    quod idem est.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
+  - quod idem est.
+  - quod idem est.
 Qed.
 
 (* Bin.Signed.conversion.embedding *)
@@ -628,7 +615,7 @@ Theorem embedding
       = Integer.convert.from.nat0 (Nat0.Fast.convert.into.nat0 n).
 Proof.
   intro n.
-  match &n with | | p end; simpl in |- *; quod idem est.
+  match &n with | | p end; quod idem est.
 Qed.
 
 Module difference. (* Bin.Signed.conversion.difference *)
@@ -644,13 +631,10 @@ Proof.
   intros a b.
   match &a with | | p end.
   - match &b with | | q end.
-    + simpl in |- *.
-      quod idem est.
-    + simpl in |- *.
-      quod idem est.
+    + quod idem est.
+    + quod idem est.
   - match &b with | | q end.
-    + simpl in |- *.
-      quod idem est.
+    + quod idem est.
     + ipso (conversion.difference &p &q).
 Qed.
 
@@ -674,24 +658,19 @@ Proof.
       leibniz (Nat.Fast.conversion.addition &p &q) in |- *.
       quod idem est.
     +
-      simpl in |- *.
       quod idem est.
     +
       ipso (conversion.difference &q &p).
   -
     match &y with | q | | q end.
-    + simpl in |- *.
-      quod idem est.
-    + simpl in |- *.
-      quod idem est.
-    + simpl in |- *.
-      quod idem est.
+    + quod idem est.
+    + quod idem est.
+    + quod idem est.
   -
     match &y with | q | | q end.
     +
       ipso (conversion.difference &p &q).
     +
-      simpl in |- *.
       quod idem est.
     +
       simpl in |- *.
@@ -707,7 +686,6 @@ Proof.
   intros x y.
   simpl sub in |- *.
   leibniz (conversion.addition &x (negate &y)), (conversion.negation &y) in |- *.
-  simpl Integer.sub in |- *.
   quod idem est.
 Qed.
 
@@ -726,7 +704,6 @@ Proof.
     exists (Nat.Fast.convert.into.nat &k).
     leibniz <- &e in |- *.
     leibniz (conversion.addition &x (Positive &k)) in |- *.
-    simpl convert.into.integer in |- *.
     quod idem est.
   -
     intro h.
@@ -819,7 +796,6 @@ Proof.
       (conversion.embedding (p /. &d)%nat0_fast), &c in |- *.
     quod idem est.
   -
-    simpl in |- *.
     quod idem est.
   -
     let proof c
@@ -838,7 +814,7 @@ Theorem ramp
   : forall (x : Signed), Nat0.Fast.convert.into.nat0 (ramp x) = Integer.ramp (convert.into.integer x).
 Proof.
   intros x.
-  match &x with | Negative p | Zero | Positive p end; simpl in |- *; quod idem est.
+  match &x with | Negative p | Zero | Positive p end; quod idem est.
 Qed.
 
 (* Bin.Signed.conversion.magnitude *)
@@ -846,7 +822,7 @@ Theorem magnitude
   : forall (x : Signed), Nat0.Fast.convert.into.nat0 (abs x) = Integer.abs (convert.into.integer x).
 Proof.
   intros x.
-  match &x with | Negative p | Zero | Positive p end; simpl in |- *; quod idem est.
+  match &x with | Negative p | Zero | Positive p end; quod idem est.
 Qed.
 
 (* The number that [divide.floored] and [modulo.floored] divide is the one
@@ -884,7 +860,6 @@ Proof.
   simpl Nat0.Fast.convert.into.nat0 in |- *.
   lemma one : Nat.Fast.convert.into.nat Nat.Fast.Unity = Nat.One.
   {
-    simpl in |- *.
     quod idem est.
   }
   leibniz &one in |- *.
@@ -990,7 +965,7 @@ Module fast. (* Bin.Signed.narrowing.nat0.fast *)
 Theorem retraction : forall (n : Nat0.Fast), convert.into.nat0.fast (convert.from.nat0.fast n) = Some n.
 Proof.
   intro n.
-  match &n with | | p end; simpl in |- *; quod idem est.
+  match &n with | | p end; quod idem est.
 Qed.
 
 (* Bin.Signed.narrowing.nat0.fast.specification *)
@@ -1000,15 +975,12 @@ Proof.
   divide et impera.
   - intro e.
     match &x with | p | | p end.
-    + simpl in &e.
-      ex &e quodlibet.
+    + ex &e quodlibet.
     + simpl in &e.
       leibniz <- (Option.some.injectivity &e) in |- *.
-      simpl in |- *.
       quod idem est.
     + simpl in &e.
       leibniz <- (Option.some.injectivity &e) in |- *.
-      simpl in |- *.
       quod idem est.
   - intro e.
     leibniz &e in |- *.

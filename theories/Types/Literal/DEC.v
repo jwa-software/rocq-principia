@@ -431,14 +431,12 @@ Proof.
         (modus aequans (Signed.equality.reflection &s1 &s1), (Identity.reflexivity &s1)),
         (modus aequans (Unsigned.equality.reflection &d1 &d1), (Identity.reflexivity &d1))
         in |- *.
-      simpl in |- *.
       quod idem est.
     + leibniz
         (modus aequans (Signed.equality.reflection &s1 &s1), (Identity.reflexivity &s1)),
         (modus aequans (Unsigned.equality.reflection &d1 &d1), (Identity.reflexivity &d1)),
         (modus aequans (Signed.equality.reflection &x1 &x1), (Identity.reflexivity &x1))
         in |- *.
-      simpl in |- *.
       quod idem est.
 Qed.
 

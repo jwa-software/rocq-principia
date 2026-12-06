@@ -676,7 +676,6 @@ Proof.
       intros y r.
       simpl &R in &r.
       match &r with | a e end.
-      simpl in &e.
       ex &e quodlibet.
     }
     ipso (Accessible.introduction &below).

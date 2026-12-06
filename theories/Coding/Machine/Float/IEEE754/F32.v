@@ -67,7 +67,7 @@ Module maximum. (* F32.Format.exponent.maximum *)
 (* F32.Format.exponent.maximum.specification *)
 Theorem specification : exponent.maximum = bias.
 Proof.
-  ipso (refl exponent.maximum).
+  quod idem est.
 Qed.
 
 End maximum. (* F32.Format.exponent.maximum *)
@@ -77,7 +77,7 @@ Module minimum. (* F32.Format.exponent.minimum *)
 (* F32.Format.exponent.minimum.specification *)
 Theorem specification : exponent.minimum = (1 - exponent.maximum)%b.
 Proof.
-  ipso (refl exponent.minimum).
+  quod idem est.
 Qed.
 
 End minimum. (* F32.Format.exponent.minimum *)
@@ -121,7 +121,7 @@ Module precision. (* F32.Format.precision *)
 (* F32.Format.precision.specification *)
 Theorem specification : precision = (++ width.significand.trailing)%nat_fast.
 Proof.
-  ipso (refl precision).
+  quod idem est.
 Qed.
 
 End precision. (* F32.Format.precision *)
@@ -131,7 +131,7 @@ Module bias. (* F32.Format.bias *)
 (* F32.Format.bias.specification *)
 Theorem specification : (10 * (++ bias) = 10 ^ width.exponent)%nat_fast.
 Proof.
-  ipso (refl (10 ^ width.exponent)%nat_fast).
+  quod idem est.
 Qed.
 
 End bias. (* F32.Format.bias *)
@@ -142,7 +142,7 @@ Module modulus. (* F32.Format.modulus *)
 Theorem specification
   : modulus = (10 * 10 ^ width.exponent * 10 ^ width.significand.trailing)%nat_fast.
 Proof.
-  ipso (refl modulus).
+  quod idem est.
 Qed.
 
 End modulus. (* F32.Format.modulus *)

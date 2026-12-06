@@ -47,8 +47,7 @@ Theorem identity
 Proof.
   intros A op e M k.
   match k with | | k' by IH end per Nat.induction.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
   - simpl in |- *.
     leibniz &IH in |- *.
     match (Monoid.identity &e) with | l _ end.
@@ -64,8 +63,7 @@ Theorem addition
 Proof.
   intros A op Sg x a b.
   match a with | | a' by IH end per Nat.induction.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
   - simpl in |- *.
     leibniz (Semi.Group.associativity &x (nat &op &a' &x) (nat &op &b &x)), &IH in |- *.
     quod idem est.
@@ -79,7 +77,6 @@ Proof.
   intros A op Sg x a b.
   match b with | | b' by IH end per Nat.induction.
   - leibniz (Nat.multiplication.commutativity &a Nat.One) in |- *.
-    simpl in |- *.
     quod idem est.
   - leibniz (Nat.multiplication.commutativity &a (Nat.Successor &b')) in |- *.
     simpl in |- *.
@@ -97,8 +94,7 @@ Theorem distributivity
 Proof.
   intros A op Sg C x y a.
   match a with | | a' by IH end per Nat.induction.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
   - simpl in |- *.
     leibniz &IH in |- *.
     ipso (Commutative.interchange &x &y (nat &op &a' &x) (nat &op &a' &y)).
@@ -111,8 +107,7 @@ Theorem idempotence
 Proof.
   intros A op I x a.
   match a with | | a' by IH end per Nat.induction.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
   - simpl in |- *.
     leibniz &IH in |- *.
     ipso (Idempotent.idempotence &x).
@@ -139,8 +134,7 @@ Theorem specialization
 Proof.
   intros m k.
   match k with | | k' by IH end per Nat.induction.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
   - simpl in |- *.
     leibniz &IH in |- *.
     quod idem est.
@@ -170,8 +164,7 @@ Theorem conversion
 Proof.
   intros A op Sg x k.
   match k with | | k' by IH | k' by IH end per Nat.Fast.induction.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
   - simpl in |- *.
     simpl square in |- *.
     leibniz &IH in |- *.
@@ -194,8 +187,7 @@ Theorem idempotence
 Proof.
   intros A op I x k.
   match k with | | k' by IH | k' by IH end per Nat.Fast.induction.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
   - simpl in |- *.
     simpl square in |- *.
     leibniz &IH in |- *.
@@ -213,15 +205,12 @@ Theorem specialization
 Proof.
   intros m k.
   match k with | | k' by IH | k' by IH end per Nat.Fast.induction.
+  - quod idem est.
   - simpl in |- *.
+    leibniz &IH in |- *.
     quod idem est.
   - simpl in |- *.
     leibniz &IH in |- *.
-    simpl square, Nat.Fast.square in |- *.
-    quod idem est.
-  - simpl in |- *.
-    leibniz &IH in |- *.
-    simpl square, Nat.Fast.square in |- *.
     quod idem est.
 Qed.
 
@@ -325,7 +314,7 @@ Theorem support
 Proof.
   intros A op e I x a.
   match a with | | p end.
-  - ipso (Identity.reflexivity (nat0 &op &e Nat0.Zero &x)).
+  - quod idem est.
   - ipso (nat.idempotence &x &p).
 Qed.
 
@@ -340,17 +329,16 @@ Theorem replication
 Proof.
   intros A op e M x a.
   match a with | | p end.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
   - lemma power : nat0 &op &e (Nat0.Positive &p) &x = nat &op &p &x.
     {
-      ipso (Identity.reflexivity _).
+      quod idem est.
     }
     lemma count
       : Nat0.Fast.convert.from.nat0 (Nat0.Positive &p)
         = Nat0.Fast.Positive (Nat.Fast.convert.from.nat &p).
     {
-      ipso (Identity.reflexivity _).
+      quod idem est.
     }
     leibniz &power, &count, (List.replication.specification (Nat.Fast.convert.from.nat &p) &x),
             (Nat.Fast.conversion.retraction &p) in |- *.
@@ -364,17 +352,14 @@ Theorem specialization
 Proof.
   intros m k.
   match k with | | q end.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
   - simpl nat0, Nat0.power in |- *.
     match m with | | p end.
-    + match q with | | q' end; simpl in |- *; quod idem est.
+    + match q with | | q' end; quod idem est.
     + match q with | | q' by IH end per Nat.induction.
-      * simpl in |- *.
-        quod idem est.
+      * quod idem est.
       * simpl in |- *.
         leibniz &IH in |- *.
-        simpl in |- *.
         quod idem est.
 Qed.
 
@@ -422,7 +407,7 @@ Theorem support
 Proof.
   intros A op e I x a.
   match a with | | p end.
-  - ipso (Identity.reflexivity (fast &op &e Nat0.Fast.Zero &x)).
+  - quod idem est.
   - ipso (nat.fast.idempotence &x &p).
 Qed.
 
@@ -433,27 +418,23 @@ Theorem specialization
 Proof.
   intros m k.
   match k with | | q end.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
   - simpl fast, Nat0.Fast.power in |- *.
     match m with | | p end.
     + match q with | | q' by IH | q' by IH end per Nat.Fast.induction.
-      * simpl in |- *.
-        quod idem est.
+      * quod idem est.
       * simpl in |- *.
         leibniz &IH in |- *.
-        ipso (Identity.reflexivity _).
-      * simpl in |- *.
         quod idem est.
+      * quod idem est.
     + match q with | | q' by IH | q' by IH end per Nat.Fast.induction.
+      * quod idem est.
       * simpl in |- *.
+        leibniz &IH in |- *.
         quod idem est.
       * simpl in |- *.
         leibniz &IH in |- *.
-        ipso (Identity.reflexivity _).
-      * simpl in |- *.
-        leibniz &IH in |- *.
-        ipso (Identity.reflexivity _).
+        quod idem est.
 Qed.
 
 End fast. (* Power.nat0.fast *)

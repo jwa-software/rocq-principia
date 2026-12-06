@@ -228,8 +228,7 @@ Proof.
   match (Map.Sorted.tree.find &compare &u &t) with | | a end.
   - simpl in |- *.
     ipso (&z (&f &u)).
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
 Qed.
 
 Module emptiness. (* Bag.Sorted.emptiness *)
@@ -331,7 +330,6 @@ Proof.
   match (Ordered.equal_to &compare &a &u) with | | end |- c.
   - modus aequans (Ordered.comparison.equality.reflection &a &u), &c |- d.
     leibniz &d in |- *.
-    simpl Support.iverson in |- *.
     quod idem est.
   - simpl Support.iverson in |- *.
     mutatis mutandis in |- *.
@@ -947,8 +945,7 @@ Proof.
   extro &ps.
   intro ps.
   match &ps with | | q ps' by IH end per List.induction.
-  - simpl in |- *.
-    quod idem est.
+  - quod idem est.
   - let proof b
       : List.bind (&q :: &ps')
           (fun (p : Product &K Nat0.Fast) . List.replicate (Product.second p) (Product.first p))
@@ -972,7 +969,6 @@ Proof.
             (Ordered.equal_to &compare (Product.first &q) &u)
       := List.counting.replication _ (Product.second &q) (Product.first &q).
     leibniz &r in |- *.
-    simpl List.summation in |- *.
     quod idem est.
 Qed.
 
