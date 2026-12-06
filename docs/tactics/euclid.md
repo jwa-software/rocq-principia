@@ -1,0 +1,237 @@
+<!--
+SPDX-FileCopyrightText: Junzhe Wang <research@junzhewang.de>
+SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+-->
+
+# `euclid`
+
+`euclid` writes a derivation as a chain. The chain starts with a formula. Each step has a relation, the formula that it reaches, and the reason after `per`. Rocq has no tactic for this. The tactic has its name from the first common notion of Euclid ([Name](#name)).
+
+Back to [The tactic language](../tactic.md).
+
+---
+
+## Before and after
+
+```
+Local Open Scope principia_nat0_scope.
+
+Example rotating : forall (a : Nat0) (b : Nat0) (c : Nat0), (a + b) + c = c + (b + a).
+Proof.
+  intros a b c.
+```
+
+```
+  a, b, c : Nat0
+  ============================
+  Nat0.add (Nat0.add a b) c = Nat0.add c (Nat0.add b a)
+```
+
+Without `euclid`, the proof is two rewritings. The lines give the laws. They do not show the formulas between:
+
+```
+  leibniz (Nat0.addition.commutativity &a &b) in |- *.
+  leibniz (Nat0.addition.commutativity (&b + &a) &c) in |- *.
+  quod idem est.
+```
+
+With `euclid`, each formula is written, and its reason is after `per`:
+
+```
+  euclid (&a + &b) + &c
+    = (&b + &a) + &c   per Nat0.addition.commutativity &a &b
+    = &c + (&b + &a)   per Nat0.addition.commutativity (&b + &a) &c.
+```
+
+The chain states `(a + b) + c = c + (b + a)`. That is the goal, so the chain closes it.
+
+---
+
+## A step with `=`
+
+The reason of a step with `=` is an equation. `euclid` rewrites the formula before the step by the equation. The step holds when the result is the formula that the step writes.
+
+| Step | Formula before | Reason |
+|:---|:---|:---|
+| `= (&b + &a) + &c   per Nat0.addition.commutativity &a &b` | `(&a + &b) + &c` | The law proves `a + b = b + a`. `b + a` is written for `a + b`. |
+| `= &b   per &e` | `&a` | `e : b = a`. `euclid` reads the equation in the direction that gives the step. A step has no `->` and no `<-`. |
+| `= &c + (&b + &a)   per Nat0.addition.commutativity &a &b, Nat0.addition.commutativity (&b + &a) &c` | `(&a + &b) + &c` | Two reasons, with a comma. `euclid` uses them in the order of the line. |
+| `= Nat.Successor &n   per definitionem` | `(Nat.One + &n)%n` | `Nat.add 1 n` computes to `Nat.Successor n`. `definitionem` stands alone. |
+| `= Nat.Successor &n   per Identity.reflexivity (Nat.Successor &n)` | `(Nat.One + &n)%n` | One reason that proves the step itself, after computation. |
+
+`euclid` compares the formulas as they are written. It computes only for `definitionem` and for a reason that proves the whole step.
+
+---
+
+## A step with an order
+
+The relations are `<` and `<=`, or `>` and `>=`. The reason of the step is a proof of the step.
+
+```
+Example ordered : forall (a : Nat0) (b : Nat0) (c : Nat0) (d : Nat0), a = b -> b <= c -> c < d -> a < d.
+Proof.
+  intros a b c d e le lt.
+  euclid &a
+    =  &b   per &e
+    <= &c   per &le
+    <  &d   per &lt.
+Qed.
+```
+
+| The steps of the chain | The chain states |
+|:---|:---|
+| `=` only | `a = d` |
+| `=` and `<=` | `a <= d` |
+| At least one `<` | `a < d` |
+| `>`, `>=` and `=` | `a > d`, or `a >= d` when no step is `>` |
+
+- **A chain goes one way.** `<` and `<=` stand together. `>` and `>=` stand together. `=` stands with all of them.
+- **A chain that states `a < d` also closes the goal `a <= d`.**
+- **`euclid` reads the order from the reason.** The relation that the reason proves must have an instance of `Order.Partial.Strict`. The orders of `Nat0` and `Integer` have one, for example.
+
+---
+
+## A step with `->` or `<->`
+
+The formulas are propositions. The reason of the step is a proof of the step.
+
+```
+Example passed : forall (A : Prop) (B : Prop) (C : Prop), (A -> B) -> (B <-> C) -> A -> C.
+Proof.
+  intros A B C f g.
+  euclid &A
+    ->  &B   per &f
+    <-> &C   per &g.
+Qed.
+```
+
+| The steps of the chain | The chain states |
+|:---|:---|
+| `<->` only | `A <-> C` |
+| At least one `->` | `A -> C` |
+
+A chain that states `A <-> C` also closes the goal `A -> C`.
+
+A formula that contains one of the relations of a chain stands in parentheses. The first formula does not need them:
+
+```
+  euclid &m = &n
+    -> (&m <= &n)%n0   per &f
+    -> (&n = &n)       per &g.
+```
+
+---
+
+## The three forms
+
+**The chain alone closes the goal**, as in the examples above.
+
+**`|- <name>` at the end adds what the chain states to the context.** The goal does not change.
+
+```
+  n, u : Nat0
+  beyond : Nat0.LessThan n (Nat0.mul u u)
+  within : Nat0.LessThanOrEqualTo (Nat0.mul u u) n
+  ============================
+  Falsum
+```
+
+```
+  euclid &n
+    <  &u * &u   per &beyond
+    <= &n        per &within
+    |- loop.
+```
+
+```
+  n, u : Nat0
+  beyond : Nat0.LessThan n (Nat0.mul u u)
+  within : Nat0.LessThanOrEqualTo (Nat0.mul u u) n
+  loop : Nat0.LessThan n n
+  ============================
+  Falsum
+```
+
+**Inside a term, the chain is a proof of what it states.**
+
+```
+  let proof l : &a < &c := euclid &a
+    < &b   per &h
+    < &c   per &k.
+```
+
+```
+  ipso (euclid &a
+    < &b   per &h
+    < &c   per &k).
+```
+
+---
+
+## Errors
+
+A message gives the number of the step. The first step after the first formula is step 1.
+
+### Steps with `=`
+
+In the state `m, n : Nat`, `e : m = n`, with the goal `Nat.add m n = Nat.add n m`, unless the cause gives another state. Each chain starts with `euclid (&m + &n)%n`.
+
+| Step | Cause | Message |
+|:---|:---|:---|
+| `= (&n + &m)%n   per Nat.addition.associativity &m &n &n.` | The law proves `(m + n) + n = m + (n + n)`. `m + n` contains neither side | `euclid, step 1: (Nat.addition.associativity m n n) does not prove (Nat.add m n = Nat.add n m): neither side of (Nat.add (Nat.add m n) n = Nat.add m (Nat.add n n)) occurs in (Nat.add m n)` |
+| `= (&n + &m)%n   per &e, Nat.addition.commutativity &m &n.` | After `e`, the formula is `n + n`. It does not contain `m + n` or `n + m` | `euclid, step 1: the reasons e, (Nat.addition.commutativity m n) do not prove (Nat.add m n = Nat.add n m): neither side of (Nat.add m n = Nat.add n m) occurs in (Nat.add n n)` |
+| `= (&m + &n)%n   per Nat.addition.commutativity &m &n.` | The step writes the formula that is before it | `euclid, step 1: the formula (Nat.add m n) is the one before it` |
+| `= (&n + &m)%n   per Nat.addition.commutativity.` | The law has no arguments | `euclid, step 1: Nat.addition.commutativity proves (forall m n : Nat, Nat.add m n = Nat.add n m), a law still waiting for arguments; write Nat.addition.commutativity <arguments>` |
+| `= (&n + &m)%n   per definitionem.` | `m + n` does not compute to `n + m` | `euclid, step 1: (Nat.add m n) does not compute to (Nat.add n m)` |
+| `= (&n + &m)%n   per definitionem, &e.` | `definitionem` with a second reason | `euclid, step 1: definitionem stands alone, with no other reason` |
+| `= (&n + &m)%n   per &l.` | `l : Nat.LessThan m n` | `euclid, step 1: l proves (Nat.LessThan m n), which is not an equation` |
+| `= (&n + &n)%n   per &e.` | The step holds. The chain states `m + n = n + n`, and the goal is `m + n = n + m` | `euclid: the chain proves (Nat.add m n = Nat.add n n), but the goal is (Nat.add m n = Nat.add n m)` |
+| <code>= (&amp;n + &amp;m)%n   per Nat.addition.commutativity &amp;m &amp;n &#124;- e.</code> | `e` is in the context | `euclid: e is already in the context` |
+
+### Steps with an order or with `->`
+
+In the state `a, b, c : Nat0`, `lt : Nat0.LessThan a b`, `le : Nat0.LessThanOrEqualTo b c`, `gt : Nat0.LessThan a c`, with the goal `Nat0.LessThan a c`, unless the cause gives another state. These are `a < b`, `b <= c`, `c > a` and `a < c` as Rocq prints them. Each chain starts with `euclid &a`.
+
+| Steps | Cause | Message |
+|:---|:---|:---|
+| `< &b   per &lt` then `> &c   per &gt.` | `<` and `>` in one chain | `euclid, step 2: the step turns the chain around; > and >= stand together, and with no other relation but =` |
+| `<= &b   per &lt` then `<= &c   per &le.` | `lt` proves `a < b`, and the step writes `<=` | `euclid, step 1: lt proves (Nat0.LessThan a b), a strict order; write the step with < or >` |
+| `< &b   per &lt` then `< &c   per &le.` | `le` proves `b <= c`, and the step writes `<` | `euclid, step 2: le proves (Nat0.LessThanOrEqualTo b c), an order with equality; write the step with <= or >=` |
+| `<  &b   per &lt, &le` then `<= &c   per &le.` | Two reasons for a step with an order | `euclid, step 1: a step with an order takes one reason, the proof of the step, and lt, le is not one` |
+| `<  &b   per definitionem` then `<= &c   per &le.` | `definitionem` for a step with an order | `euclid, step 1: a step with an order takes one reason, the proof of the step, and definitionem is not one` |
+| `< &c   per &lt.` | `lt` proves `a < b`, and the step writes `a < c` | `euclid, step 1: lt proves (Nat0.LessThan a b), which is not a < c` |
+| `<= &b   per &e` then `<= &c   per &le.` | `e : a = b` | `euclid, step 1: e proves (a = b), an equation; write the step with =` |
+| `<= &b   per &h` then `<= &c   per &k.` | `h : a <= b`, `k : b <= c`. The chain states `a <= c`, and the goal is `a < c` | `euclid: the chain proves (Nat0.LessThanOrEqualTo a c), but the goal is (Nat0.LessThan a c)` |
+| `-> &b   per &lt.` | `a` and `b` are numbers | `euclid, step 1: -> stands between propositions, and the formulas here are of the type Nat0` |
+| `<-> &B   per &f` then `<-> &C   per &g.`, after `euclid &A` | `f : A -> B` | `euclid, step 1: f proves (A -> B), which is not (A <-> B)` |
+| `->  &B   per &f` then `<-> &C   per &g.`, after `euclid &A` | The chain states `A -> C`, and the goal is `A <-> C` | `euclid: the chain proves (A -> C), but the goal is (A <-> C)` |
+| `-> (&m <= &n)%n0   per &f` then `-> &n = &n   per &g.`, after `euclid &m = &n` | The formula `&n = &n` has no parentheses | `Syntax error: 'per' expected after [term level 98] (in [custom:Principia.Core.Notations.euclid_tail]).` |
+
+---
+
+## Limits
+
+- `euclid` finds no reason. Each step gives its own.
+- The chain must state the goal in the direction of the goal. A chain that states `a = c` does not close the goal `c = a`.
+- A relation with a symbol of its own gets its steps in the file that defines it. [`theories/Relation/Lattice.v`](../../theories/Relation/Lattice.v) does this for `[=` and `[[`.
+- `euclid`, `per` and `definitionem` are keywords. No variable, hypothesis or definition can have one of these names.
+
+---
+
+## Name
+
+Book I of Euclid's *Elements* (about 300 BC) starts with definitions, postulates and common notions. Euclid wrote in Greek. The first common notion:
+
+> Τὰ τῷ αὐτῷ ἴσα καὶ ἀλλήλοις ἐστὶν ἴσα.
+
+In the translation of T. L. Heath (1908):
+
+> Things which are equal to the same thing are also equal to one another.
+
+A chain uses this rule to join its steps. The first step states `a = b`. The second step states `b = c`. `a` and `c` are equal to the same thing, `b`, so the chain states `a = c`. Steps with an order or with `->` join in the same way: from `a < b` and `b <= c`, the chain states `a < c`.
+
+---
+
+## Grammar
+
+The header of [`theories/Core/Tactic/EUCLID.v`](../../theories/Core/Tactic/EUCLID.v).
