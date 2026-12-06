@@ -640,6 +640,14 @@ Proof.
   ipso hac.
 Qed.
 
+Example core_tactic_all_delivers_hypothetical_syllogism_short_with_a_law_of_implicit_arguments
+  : forall (A : Prop) (B : Prop) (C : Prop), (C -> A \/ B) -> C -> B \/ A.
+Proof.
+  intros A B C g.
+  let proof k := hs &g, Disjunction.commutativity.
+  ipso &k.
+Qed.
+
 Example core_tactic_all_delivers_simpl_definition
   : forall (A : Prop), ~ A -> ~ A -> A -> Falsum.
 Proof.
@@ -1311,6 +1319,7 @@ Example core_tactic_all_delivers_match_refusing
 Proof.
   intros A B C h.
   Fail match &h with | a [b c] end.
+  Fail match &h with | a bc d end.
   match &h with | a bc end.
   match &bc with | b c end.
   ipso &c.

@@ -16,7 +16,9 @@ From Ltac2 Require Array Constr Control Env Ident Ind Int List Message Std.
  * Case analysis on <H>, one goal per constructor of its type; the proof term
  * built is a [match] on <H>. The branch <bi> names the arguments of the i-th
  * constructor in order, each a name or [_], and may be empty; [with end]
- * leaves the names to Rocq. A branch may open with its constructor's name,
+ * leaves the names to Rocq. A branch with fewer names than its constructor
+ * has arguments leaves the others to Rocq, and one with more is refused. A
+ * branch may open with its constructor's name,
  * [| One | Successor n'], and then every branch does, in the order the type
  * declares them. [|- <E>] adds to each goal the equation <E> between <H> and
  * that goal's constructor. A branch takes one constructor apart and no more:
@@ -152,7 +154,43 @@ Ltac2 destruct_pattern (branch : match_item list) : Std.intro_pattern list :=
       end)
     branch.
 
-Ltac2 destruct_run (h : constr) (branches : match_item list list) (e : ident option) :=
+(* The number of arguments each constructor of the type of <h> takes, its
+ * parameters left out, in the declared order.
+ *)
+Ltac2 constructor_arities (h : constr) : int list :=
+  match Constr.Unsafe.kind (head_of (Std.eval_hnf (Constr.type h))) with
+  | Constr.Unsafe.Ind ind _ => Array.to_list (Ind.constructor_nargs (Ind.data ind))
+  | _ => []
+  end.
+
+(* Rocq takes a name too many with a warning and drops it; here it is
+ * refused. A wrong number of branches is left for Rocq to report.
+ *)
+Ltac2 refuse_surplus_names
+  (h : constr) (names : ident list) (branches : match_item list list) : unit :=
+  let arities := constructor_arities h in
+  if Int.equal (List.length branches) (List.length names) then
+    if Int.equal (List.length arities) (List.length names) then
+      List.iter
+        (fun p =>
+          match p with
+          | ((branch, c), n) =>
+              if Int.gt (List.length branch) n then
+                Local.refuse
+                  [Message.of_string "match: the branch of "; Message.of_ident c;
+                    Message.of_string " names ";
+                    Message.of_int (List.length branch);
+                    Message.of_string " where it takes ";
+                    Message.of_int n]
+              else ()
+          end)
+        (List.combine (List.combine branches names) arities)
+    else ()
+  else ().
+
+Ltac2 destruct_run
+  (h : constr) (names : ident list) (branches : match_item list list) (e : ident option) :=
+  refuse_surplus_names h names branches;
   let pattern :=
     match branches with
     | [] => None
@@ -356,7 +394,7 @@ Ltac2 match_run
     let names := constructor_names h in
     let branches := strip_constructors names branches in
     match elim with
-    | None => destruct_run h branches e
+    | None => destruct_run h names branches e
     | Some (i, motive) =>
         match e with
         | Some e =>

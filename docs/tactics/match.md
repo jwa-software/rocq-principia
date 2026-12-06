@@ -295,6 +295,7 @@ In the state `A, B : Prop`, `h : A \/ B`, with the goal `B \/ A`, unless the cau
 |:---|:---|:---|
 | <code>match &amp;h with &#124; a end.</code> | One branch, and `\/` has two constructors | `Expects a disjunctive pattern with 2 branches.` |
 | <code>match &amp;h with &#124; introduction_left a end.</code> | The same, with the name of the constructor | `match: one branch per constructor, 2 of them, not 1` |
+| <code>match &amp;h with &#124; a a' &#124; b end.</code> | The first branch has two names, and `introduction_left` has one argument | `match: the branch of introduction_left names 2 where it takes 1` |
 | <code>match &amp;h with &#124; introduction_right b &#124; introduction_left a end.</code> | The branches are not in the order of the constructors | `match: the branches follow the constructors in order, so this one opens with introduction_left, not introduction_right` |
 | <code>match &amp;h with &#124; introduction_left a &#124; b end.</code> | The first branch starts with the name of its constructor, so `match` reads `b` as the name of a constructor | `match: the branches follow the constructors in order, so this one opens with introduction_right, not b` |
 | <code>match &amp;h with &#124; introduction_left a &#124; _ end.</code> | The first branch starts with the name of its constructor, the second with `_` | `match: every branch opens with its constructor's name, or none does; this one needs introduction_right` |
@@ -327,7 +328,6 @@ In the state `n : Nat`, with the goal `n = n`, unless the cause gives another st
 ## Limits
 
 - A branch does not split an argument. Give the argument a name, and write a second `match` for it.
-- A branch with more names than its constructor has arguments is not an error. With `h : A \/ B`, `match &h with | a a' | b end.` gives Rocq's warning `Unused introduction pattern: a'`, and the two goals are the same as without `a'`.
 - A term that the hypotheses and the goal do not contain is not an error. With the goal `c = c`, `match (Bool.negate &b) with | | end.` gives the goal `c = c` twice.
 - In a proof, and in a file that imports the tactics, Ltac2's own `match ... with ... end` does not parse. This `match` is in its place.
 
