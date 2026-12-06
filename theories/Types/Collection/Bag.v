@@ -721,6 +721,9 @@ Proof.
       (Assert.specification (test.member &a &x)) (membership.specification &a &x)).
 Qed.
 
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Bag.Sorted.membership.reflection) :: known ().
+
 End membership. (* Bag.Sorted.membership *)
 
 Module distinct. (* Bag.Sorted.distinct *)

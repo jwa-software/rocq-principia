@@ -501,6 +501,9 @@ Proof.
       &q).
 Qed.
 
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Product.equality.reflection) :: known ().
+
 End equality. (* Product.equality *)
 
 (* A product tells its values apart when both components do. *)

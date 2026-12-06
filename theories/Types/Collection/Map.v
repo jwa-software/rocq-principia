@@ -1963,6 +1963,9 @@ Proof.
     ipso (modus aequans &r, (congru convert.into.avl, &e)).
 Qed.
 
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Map.Sorted.equality.reflection) :: known ().
+
 End equality. (* Map.Sorted.equality *)
 
 Module equivalence. (* Map.Sorted.equivalence *)
@@ -2089,6 +2092,9 @@ Proof.
   }
   ipso (Biconditional.transitivity &r &lists).
 Qed.
+
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Map.Sorted.equivalence.reflection) :: known ().
 
 End equivalence. (* Map.Sorted.equivalence *)
 
@@ -5236,6 +5242,9 @@ Proof.
   - intro c.
     ipso (modus aequans &r, (normalization.canonicity &zero &m1 &m2 &c)).
 Qed.
+
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Map.Sorted.Annotated.coincidence.reflection) :: known ().
 
 End coincidence. (* Map.Sorted.Annotated.coincidence *)
 

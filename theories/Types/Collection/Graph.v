@@ -1173,6 +1173,9 @@ Proof.
   ipso (Assert.specification (test.member &v &g)).
 Qed.
 
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Graph.Directed.membership.reflection) :: known ().
+
 End membership. (* Graph.Directed.membership *)
 
 Module adjacency. (* Graph.Directed.adjacency *)
@@ -1186,6 +1189,9 @@ Proof.
   simpl Edge in |- *.
   ipso (Assert.specification (test.edge &u &v &g)).
 Qed.
+
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Graph.Directed.adjacency.reflection) :: known ().
 
 End adjacency. (* Graph.Directed.adjacency *)
 
@@ -2076,6 +2082,9 @@ Proof.
           (modus aequans &all, (conjoin (refl true), &each)))).
 Qed.
 
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Graph.Directed.equivalence.reflection) :: known ().
+
 End equivalence. (* Graph.Directed.equivalence *)
 
 Module searching. (* Graph.Directed.searching *)
@@ -2592,6 +2601,9 @@ Proof.
         (modus aequans (Assert.specification (test.reachable &u &v &g)),
           (&along &u &v &path &start)).
 Qed.
+
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Graph.Directed.reachability.reflection) :: known ().
 
 End reachability. (* Graph.Directed.reachability *)
 
@@ -3455,6 +3467,9 @@ Proof.
     + intro a.
       ipso (modus aequans (Assert.specification true), (refl true)).
 Qed.
+
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Graph.Directed.acyclicity.reflection) :: known ().
 
 End acyclicity. (* Graph.Directed.acyclicity *)
 

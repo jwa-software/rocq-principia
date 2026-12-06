@@ -2944,6 +2944,9 @@ Proof.
   ipso facto.
 Qed.
 
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Integer.divisibility.reflection) :: known ().
+
 End divisibility. (* Integer.divisibility *)
 
 Module parity. (* Integer.parity *)
@@ -3014,10 +3017,7 @@ Proof.
         ipso (disjoin &side, _).
   - lemma side : Even 0.
     {
-      simpl Even in |- *.
-      simpl Divides in |- *.
-      exists 0.
-      quod idem est.
+      per reflexionem divisibility.reflection.
     }
     ipso (disjoin &side, _).
   - match p with | | p' by IH end per Nat.induction.
@@ -3104,6 +3104,9 @@ Proof.
     (Biconditional.symmetry (parity.even.magnitude n)).
   ipso facto.
 Qed.
+
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Integer.parity.even.reflection) :: known ().
 
 End even. (* Integer.parity.even *)
 
@@ -3225,6 +3228,9 @@ Proof.
   ipso facto.
 Qed.
 
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Integer.parity.odd.reflection) :: known ().
+
 End odd. (* Integer.parity.odd *)
 
 End parity. (* Integer.parity *)
@@ -3239,6 +3245,9 @@ Proof.
   simpl coprime, Coprime in |- *.
   ipso (Nat0.coprimality.reflection (abs a) (abs b)).
 Qed.
+
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Integer.coprimality.reflection) :: known ().
 
 End coprimality. (* Integer.coprimality *)
 

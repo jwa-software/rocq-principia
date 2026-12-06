@@ -5620,6 +5620,9 @@ Proof.
   ipso (equality.local.reflection Comparable.equal_to &l &all &m).
 Qed.
 
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@List.equality.reflection) :: known ().
+
 End equality. (* List.equality *)
 
 (* A list tells its values apart when its elements do. *)
@@ -6254,6 +6257,9 @@ Proof.
         (Disjunction.congruence (&head &b) &IH)).
 Qed.
 
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@List.Plus.membership.reflection) :: known ().
+
 End membership. (* List.Plus.membership *)
 
 Module reversal. (* List.Plus.reversal *)
@@ -6599,6 +6605,9 @@ Proof.
         &parts |- whole.
       ipso &whole.
 Qed.
+
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@List.Plus.equality.reflection) :: known ().
 
 End equality. (* List.Plus.equality *)
 
@@ -7229,6 +7238,9 @@ Proof.
   ipso (List.membership.reflection &a (convert.into.list &x)).
 Qed.
 
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@List.Fixed.membership.reflection) :: known ().
+
 End membership. (* List.Fixed.membership *)
 
 Module mapping. (* List.Fixed.mapping *)
@@ -7276,6 +7288,9 @@ Proof.
     leibniz &e in &h |- *.
     ipso (modus aequans &h, (Identity.reflexivity (convert.into.list &y))).
 Qed.
+
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@List.Fixed.equality.reflection) :: known ().
 
 End equality. (* List.Fixed.equality *)
 

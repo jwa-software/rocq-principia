@@ -1740,6 +1740,9 @@ Proof.
         ipso (modus aequans &r, (object.injectivity &e)).
 Qed.
 
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Json.equality.reflection) :: known ().
+
 End equality. (* Json.equality *)
 
 Module fuel. (* Json.fuel *)

@@ -84,6 +84,9 @@ Proof.
     quod idem est.
 Qed.
 
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Assignment.equality.reflection) :: known ().
+
 End equality. (* Assignment.equality *)
 
 (* Assignments can be told apart when their keys and their values can. *)

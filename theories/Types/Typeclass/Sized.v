@@ -62,6 +62,9 @@ Proof.
     ex e quodlibet.
 Qed.
 
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Sized.emptiness.reflection) :: known ().
+
 End emptiness. (* Sized.emptiness *)
 
 Module inhabitation. (* Sized.inhabitation *)
@@ -77,6 +80,9 @@ Proof.
   let proof c := Negation.congruence (emptiness.reflection x).
   ipso (Biconditional.transitivity n c).
 Qed.
+
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Sized.inhabitation.reflection) :: known ().
 
 End inhabitation. (* Sized.inhabitation *)
 

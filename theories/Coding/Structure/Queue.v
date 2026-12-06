@@ -242,6 +242,9 @@ Proof.
   ipso (List.membership.reflection &a (convert.into.list &q)).
 Qed.
 
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Queue.membership.reflection) :: known ().
+
 End membership. (* Queue.membership *)
 
 (* A queue walks as the list of its elements in the order [pop] takes them. *)
@@ -733,6 +736,9 @@ Proof.
   simpl test.member, Contains in |- *.
   ipso (List.membership.reflection &a (convert.into.list &d)).
 Qed.
+
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Queue.DE.membership.reflection) :: known ().
 
 End membership. (* Queue.DE.membership *)
 

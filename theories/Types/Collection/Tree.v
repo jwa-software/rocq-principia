@@ -661,6 +661,9 @@ Proof.
       ipso (modus aequans &c1, (conjoin &al, &h2)).
 Qed.
 
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Tree.Binary.quantification.all.reflection) :: known ().
+
 End all. (* Tree.Binary.quantification.all *)
 
 Module any. (* Tree.Binary.quantification.any *)
@@ -727,6 +730,9 @@ Proof.
             (Disjunction.congruence (&head &b) &IHr)))).
 Qed.
 
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Tree.Binary.membership.reflection) :: known ().
+
 End membership. (* Tree.Binary.membership *)
 
 Module equality. (* Tree.Binary.equality *)
@@ -775,6 +781,9 @@ Proof.
         &both_parts |- whole.
       ipso &whole.
 Qed.
+
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Tree.Binary.equality.reflection) :: known ().
 
 End equality. (* Tree.Binary.equality *)
 
@@ -1040,6 +1049,9 @@ Proof.
       modus aequans (Assert.conjunction _ _), (conjoin &ha, &h5) |- h4.
       ipso (modus aequans (Assert.conjunction _ _), (conjoin &hb, &h4)).
 Qed.
+
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Tree.Bst.order.reflection) :: known ().
 
 (* An ordered tree lists its elements in increasing order. *)
 (* Tree.Bst.order.sortedness *)
@@ -2238,6 +2250,9 @@ Proof.
       ipso (modus aequans (Assert.conjunction _ _), (conjoin &he, &w3)).
 Qed.
 
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Tree.Avl.measurement.reflection) :: known ().
+
 End measurement. (* Tree.Avl.measurement *)
 
 (* The laws of the rule [Balanced], under a noun of their own: [balance]
@@ -2327,6 +2342,9 @@ Proof.
       ipso (modus aequans (Assert.conjunction _ _), (conjoin &hr, &w3)).
 Qed.
 
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Tree.Avl.equilibrium.reflection) :: known ().
+
 End equilibrium. (* Tree.Avl.equilibrium *)
 
 Module order. (* Tree.Avl.order *)
@@ -2340,6 +2358,9 @@ Proof.
   intros A compare lt C t.
   ipso (Tree.Bst.order.reflection &C (convert.into.tree &t)).
 Qed.
+
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Tree.Avl.order.reflection) :: known ().
 
 End order. (* Tree.Avl.order *)
 
@@ -2375,6 +2396,9 @@ Proof.
     modus aequans (Assert.conjunction _ _), (conjoin &ab, &ao) |- w3.
     ipso (modus aequans (Assert.conjunction _ _), (conjoin &am, &w3)).
 Qed.
+
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Tree.Avl.validity.reflection) :: known ().
 
 End validity. (* Tree.Avl.validity *)
 
@@ -6172,6 +6196,9 @@ Proof.
       ipso &whole.
 Qed.
 
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Tree.Avl.equality.reflection) :: known ().
+
 End equality. (* Tree.Avl.equality *)
 
 (* A tree walks as the list of its elements in order, its heights left out. *)
@@ -6389,6 +6416,9 @@ Proof.
   simpl test.member, Contains in |- *.
   ipso (List.membership.reflection &a (convert.into.list &h)).
 Qed.
+
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Tree.Heap.membership.reflection) :: known ().
 
 End membership. (* Tree.Heap.membership *)
 
