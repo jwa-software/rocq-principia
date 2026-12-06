@@ -108,7 +108,7 @@ Example types_base_all_computes_kleene3_test_true_unknown
 - **Each file guards one umbrella.** `TypesAll.v` imports `Types.All` and nothing else, so it also shows that this one import brings every name its guards use.
 - **A guard is named after its file**, then `delivers` for a law, `computes` for a computation or `refuses` for a term that must not compile, which stands after `Fail`, then what it guards.
 - **The laws of `=` are written in full** in a guard, as `Identity.reflexivity`. The short forms `refl` and `trans` come with the tactics, which an umbrella of types does not bring.
-- **The tactics have files of their own.** `TacticAll.v` and `CoreTacticAll.v` use the tactics in proofs, and `Fail` marks a step that a tactic has to refuse.
+- **The tactics have files of their own.** `TacticAll.v` and `CoreTacticAll.v` use the tactics in proofs. A step that a tactic has to refuse is written `refuses "<message>" <tactic>`, with the helper of `test/Refusal.v`: the line passes only when the tactic fails with that message of its own. `Fail` stays where the error is not a message of the tactic, such as the type error that `ipso` passes on.
 
 **To add a guard**, write it in the file of the umbrella that has to deliver the name, then run `make`.
 
