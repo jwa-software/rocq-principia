@@ -156,7 +156,7 @@ try: tactic 1 closes the goal
 try: tactic 2 closes the goal
 ```
 
-`try? verbose ex &e quodlibet.` prints `try?: tactic 1 closes the goal` eleven times. It prints nothing for the goal that it leaves.
+`try? verbose ex &e quodlibet.` prints `try?: tactic 1 closes the goal` eleven times. For the goal that it leaves it prints `try?: no tactic of the list closes the goal`.
 
 A build prints these lines too. Write `verbose` to see what a line does, then remove it.
 
@@ -169,7 +169,7 @@ A build prints these lines too. Write `verbose` to see what a line does, then re
 | `try` | Prints nothing | Error |
 | `try?` | Prints nothing | The goal stays, no error |
 | `try verbose` | Prints `try: tactic <n> closes the goal` | Error |
-| `try? verbose` | Prints `try?: tactic <n> closes the goal` | The goal stays, no error, prints nothing |
+| `try? verbose` | Prints `try?: tactic <n> closes the goal` | The goal stays, no error. Prints `try?: no tactic of the list closes the goal` |
 
 ---
 

@@ -97,7 +97,7 @@ With `, sed fusius` after it, the tactic prints the item that closes the goal. T
 | `ut supra sed fusius.` | `n : Nat`, goal `Nat` | ``ut supra: `n : Nat` closes the goal`` |
 | `divide et impera; ut supra, sed fusius.` | `a : A`, `b : B`, goal `A /\ B` | ``ut supra: `a : A` closes the goal``, then ``ut supra: `b : B` closes the goal`` |
 | `ut supra? sed fusius.` | `e : m = n`, goal `n = m` | ``ut supra: `e : (m = n)` closes the goal`` |
-| `ut supra?, sed fusius.` | `a : A`, `f : A -> B`, goal `B` | Nothing. The goal stays. |
+| `ut supra?, sed fusius.` | `a : A`, `f : A -> B`, goal `B` | `ut supra: the context holds no proof of the goal`. The goal stays, and there is no error. |
 
 - Rocq prints a statement that is not one name in parentheses.
 - A line with `sed fusius` prints in every build. It is for the time of writing: the proof that is kept has `ut supra.`, or `ipso &first.` with the item named.

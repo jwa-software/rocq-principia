@@ -53,6 +53,7 @@ Each tactic has a page. A page shows the state before and after the tactic as Ro
 | [`ut supra`](tactics/ut-supra.md) | Close the goal with the first item of the context that proves it. |
 | [`quod idem est`](tactics/quod-idem-est.md) | Close a goal `a = b` when `a` and `b` compute to the same term. |
 | [`ex ... quodlibet`](tactics/ex-falso-quodlibet.md) | Close any goal with a proof of something impossible. |
+| [`quod est absurdum`](tactics/quod-est-absurdum.md) | Close any goal with the first item of the context that is impossible. |
 | [`try`](tactics/try.md) | Close the goal with the first tactic of a list that closes it. |
 | [`match`](tactics/match.md) | Split a proof into cases, one for each constructor. With `per`, an induction. |
 | [`divide et impera`](tactics/divide-et-impera.md) | Split a goal whose type has one constructor into one goal for each argument of it. |
@@ -90,6 +91,7 @@ Each tactic has a page. A page shows the state before and after the tactic as Ro
 | `left`, `right` | The terms [`disjoin a, _` and `disjoin _, b`](tactics/join.md) |
 | `exists w` | [`exists &w`](tactics/exists.md) |
 | `contradiction h`, `discriminate h` | [`ex &h quodlibet`](tactics/ex-falso-quodlibet.md) |
+| `contradiction`, `discriminate` | [`quod est absurdum`](tactics/quod-est-absurdum.md) |
 | `injection h as k` | [<code>exue &amp;h &#124;- k</code>](tactics/exue.md), one constructor at a line |
 | <code>destruct h as [a &#124; b] eqn:e</code> | [<code>match &amp;h with &#124; a &#124; b end &#124;- e</code>](tactics/match.md) |
 | <code>induction n as [&#124; n' IH] using Nat.induction</code> | [<code>match &amp;n with &#124; One &#124; Successor (n' by IH) end per Nat.induction</code>](tactics/match.md) |
