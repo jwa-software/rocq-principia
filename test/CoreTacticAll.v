@@ -1291,6 +1291,60 @@ Proof.
   ipso I.
 Qed.
 
+Example core_tactic_all_delivers_ut_supra
+  : forall (A : Prop) (B : Prop), A -> B -> A.
+Proof.
+  intros A B a b.
+  ut supra.
+Qed.
+
+Example core_tactic_all_delivers_ut_supra_on_an_equation_the_other_way_round
+  : forall (m : Nat) (n : Nat), m = n -> n = m.
+Proof.
+  intros m n e.
+  ut supra.
+Qed.
+
+Example core_tactic_all_delivers_ut_supra_on_a_statement_that_computes_to_the_goal
+  : forall (n : Nat),
+      Nat.Successor n = Nat.Successor n -> Nat.add Nat.One n = Nat.Successor n.
+Proof.
+  intros n h.
+  ut supra.
+Qed.
+
+Example core_tactic_all_delivers_ut_supra_on_each_goal
+  : forall (A : Prop) (B : Prop), A -> B -> A /\ B.
+Proof.
+  intros A B a b.
+  divide et impera; ut supra.
+Qed.
+
+Example core_tactic_all_delivers_ut_supra_refusing_a_goal_the_context_does_not_prove
+  : forall (A : Prop) (B : Prop), A -> (A -> B) -> B.
+Proof.
+  intros A B a f.
+  Fail ut supra.
+  ipso (&f &a).
+Qed.
+
+Example core_tactic_all_delivers_ut_supra_lenient
+  : forall (A : Prop) (B : Prop), A -> (A -> B) -> B.
+Proof.
+  intros A B a f.
+  ut supra?.
+  ut supra? sed fusius.
+  ut supra?, sed fusius.
+  ipso (&f &a).
+Qed.
+
+Example core_tactic_all_delivers_ut_supra_lenient_closing
+  : forall (A : Prop) (B : Prop), A -> B -> A.
+Proof.
+  intros A B a b.
+  ut supra?.
+Qed.
+
 Example core_tactic_all_delivers_lemma
   : forall (A : Prop) (B : Prop), A -> (A -> B) -> B.
 Proof.
