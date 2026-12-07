@@ -5,7 +5,14 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 # Changelog
 
-The releases 0.7.1 to 0.20.0 list their pull requests; each pull request's description lists its breaking changes, every name removed or renamed with what replaces it.
+The releases 0.7.1 to 0.21.0 list their pull requests; each pull request's description lists its breaking changes, every name removed or renamed with what replaces it.
+
+## 0.21.0 -- 2026-12-07
+
+- feat: add the remainder of the division toward zero, and the law that joins quotient and remainder (#275)
+- feat(tactic): add per reflexionem? and sed fusius, a goal left where it is refused and the law printed (#276)
+- ci: count a moved file at both of its paths when deciding to build (#277)
+- refactor!: write the rotations of every word once, and give every word the laws and instances of Byte (#278)
 
 ## 0.20.0 -- 2026-12-07
 
