@@ -2,8 +2,8 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-(* Languages as data: the terms of a language and the substitution of terms
- * for their variables.
+(* Languages as data: the terms of a language, the substitution of terms for
+ * their variables, and how the terms compute.
  *)
 
 (* A term is built from values of [Types], so a file that imports this
