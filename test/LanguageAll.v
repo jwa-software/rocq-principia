@@ -177,6 +177,10 @@ Example language_all_delivers_lambda_simple
   : Lambda.Simple
   := Lambda.Simple.Arrow (Lambda.Simple.Base 0%n0) (Lambda.Simple.Base 0%n0).
 
+Example language_all_delivers_lambda_simple_arrow_left_acyclicity
+  : forall (a : Lambda.Simple) (b : Lambda.Simple), ~ (Lambda.Simple.Arrow a b = a)
+  := Lambda.Simple.arrow.left.acyclicity.
+
 Example language_all_delivers_lambda_simple_typing
   : Lambda.Simple.Typing (fun (n : Nat0) . None)
       (Lambda.Abstraction
@@ -234,3 +238,10 @@ Example language_all_delivers_lambda_simple_typing_progress
       -> (forsome (b : Lambda), t = Lambda.Abstraction b)
          \/ (forsome (u : Lambda), Lambda.Step t u)
   := Lambda.Simple.typing.progress.
+
+Example language_all_delivers_lambda_simple_typing_self_application_untypability
+  : forall (c : Lambda.Simple.Context) (a : Lambda.Simple),
+      ~ Lambda.Simple.Typing c
+          (Lambda.Abstraction (Lambda.Application (Lambda.Index 0%n0) (Lambda.Index 0%n0)))
+          a
+  := Lambda.Simple.typing.self.application.untypability.

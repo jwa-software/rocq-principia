@@ -259,6 +259,20 @@ Proof.
       (Lambda.Index Nat0.Zero) (fun (j : Nat0) . rename Nat0.increment (&s j)) &n).
 Qed.
 
+(* A fact at every index follows from the fact at [0] and at every [n + 1]. *)
+(* Lambda.index_cases *)
+Local Lemma index_cases
+  : forall (P : Nat0 -> Prop),
+      P Nat0.Zero -> (forall (m : Nat0), P (Nat0.increment m)) -> forall (n : Nat0), P n.
+Proof.
+  intros P zero step n.
+  match &n with | | p end.
+  - ipso &zero.
+  - match &p with | | q end.
+    + ipso (&step Nat0.Zero).
+    + ipso (&step (Nat0.Positive &q)).
+Qed.
+
 Module renaming. (* Lambda.renaming *)
 
 (* Lambda.renaming.extensionality *)
@@ -412,12 +426,7 @@ Proof.
       lemma lifted
         : forall (n : Nat0), lift &z n = rename (Binding.De.Bruijn.lift &r) (lift &s n).
       {
-        intros n.
-        match &n with | | p end.
-        - quod idem est.
-        - match &p with | | q end.
-          + ipso (&step Nat0.Zero).
-          + ipso (&step (Nat0.Positive &q)).
+        ipso (index_cases _ (refl _) &step).
       }
       ipso
         (congru Lambda.Abstraction,
@@ -524,12 +533,7 @@ Proof.
       lemma lifted
         : forall (n : Nat0), lift &z n = lift &s (Binding.De.Bruijn.lift &r n).
       {
-        intros n.
-        match &n with | | p end.
-        - quod idem est.
-        - match &p with | | q end.
-          + ipso (&step Nat0.Zero).
-          + ipso (&step (Nat0.Positive &q)).
+        ipso (index_cases _ (refl _) &step).
       }
       ipso
         (congru Lambda.Abstraction,
@@ -592,12 +596,7 @@ Proof.
       lemma lifted
         : forall (n : Nat0), lift &z n = substitute (lift &s) (lift &s' n).
       {
-        intros n.
-        match &n with | | p end.
-        - quod idem est.
-        - match &p with | | q end.
-          + ipso (&step Nat0.Zero).
-          + ipso (&step (Nat0.Positive &q)).
+        ipso (index_cases _ (refl _) &step).
       }
       ipso (congru Lambda.Abstraction, (&IHb (lift &s) (lift &s') (lift &z) &lifted)).
   }
@@ -638,12 +637,7 @@ Proof.
         rename &r (Binding.De.Bruijn.extend &u Lambda.Index n)
         = Binding.De.Bruijn.extend (rename &r &u) Lambda.Index (Binding.De.Bruijn.lift &r n).
   {
-    intros n.
-    match &n with | | p end.
-    - quod idem est.
-    - match &p with | | q end.
-      + ipso (&step Nat0.Zero).
-      + ipso (&step (Nat0.Positive &q)).
+    ipso (index_cases _ (refl _) &step).
   }
   euclid rename &r (instantiate &u &b)
     = rename &r (substitute (Binding.De.Bruijn.extend &u Lambda.Index) &b)
@@ -717,12 +711,7 @@ Proof.
         substitute &s (Binding.De.Bruijn.extend &u Lambda.Index n)
         = substitute (Binding.De.Bruijn.extend (substitute &s &u) Lambda.Index) (lift &s n).
   {
-    intros n.
-    match &n with | | p end.
-    - quod idem est.
-    - match &p with | | q end.
-      + ipso (&step Nat0.Zero).
-      + ipso (&step (Nat0.Positive &q)).
+    ipso (index_cases _ (refl _) &step).
   }
   euclid substitute &s (instantiate &u &b)
     = substitute &s (substitute (Binding.De.Bruijn.extend &u Lambda.Index) &b)
@@ -864,7 +853,7 @@ Proof.
         (forall (n : Nat0), Parallel (z n) (z' n))
         -> forall (n : Nat0), Parallel (lift z n) (lift z' n).
   {
-    intros z z' k n.
+    intros z z' k.
     lemma step
       : forall (m : Nat0), Parallel (lift &z (Nat0.increment m)) (lift &z' (Nat0.increment m)).
     {
@@ -872,11 +861,7 @@ Proof.
       leibniz (lift_increment &z &m), (lift_increment &z' &m) in |- *.
       ipso (parallel.renaming Nat0.increment _ _ (&k &m)).
     }
-    match &n with | | p end.
-    - ipso (Parallel.index Nat0.Zero).
-    - match &p with | | q end.
-      + ipso (&step Nat0.Zero).
-      + ipso (&step (Nat0.Positive &q)).
+    ipso (index_cases _ (Parallel.index Nat0.Zero) &step).
   }
   lemma at_index
     : forall (n : Nat0) (z : Nat0 -> Lambda) (z' : Nat0 -> Lambda),
@@ -1371,7 +1356,47 @@ End Typing. (* Lambda.Simple.Typing *)
 
 Abbreviation Typing := Typing.T.
 
+Module arrow. (* Lambda.Simple.arrow *)
+
+Module left. (* Lambda.Simple.arrow.left *)
+
+(* Lambda.Simple.arrow.left.acyclicity *)
+Theorem acyclicity : forall (a : Simple) (b : Simple), ~ (Lambda.Simple.Arrow a b = a).
+Proof.
+  intros a.
+  match &a with | Base n | Arrow (a1 by IH1) (a2 by IH2) end per Lambda.Simple.induction.
+  - intros b e.
+    ex &e quodlibet.
+  - intros b e.
+    exue &e |- e1 e2.
+    ex (&IH1 &a2 &e1) quodlibet.
+Qed.
+
+End left. (* Lambda.Simple.arrow.left *)
+
+End arrow. (* Lambda.Simple.arrow *)
+
 Module typing. (* Lambda.Simple.typing *)
+
+(* A typing of an index reads its type off the context. *)
+(* Lambda.Simple.typing.index_inversion *)
+Local Lemma index_inversion
+  : forall (c : Context) (n : Nat0) (a : Simple),
+      Typing c (Lambda.Index n) a -> c n = Some a.
+Proof.
+  intros c n a h.
+  ipso
+    (Typing.induction
+      (fun (c' : Context) (x : Lambda) (d : Simple) .
+        match x with
+        | Lambda.Index m => c' m = Some d
+        | _              => Verum
+        end)
+      (fun (c' : Context) (m : Nat0) (d : Simple) (e : c' m = Some d) . e)
+      (fun (c' : Context) (g : Lambda) (v : Lambda) (e : Simple) (d : Simple) _ _ _ _ . I)
+      (fun (c' : Context) (t : Lambda) (e : Simple) (d : Simple) _ _ . I)
+      &c (Lambda.Index &n) &a &h).
+Qed.
 
 (* A typing of an application gives its function an arrow type that ends in
  * the type of the application.
@@ -1490,18 +1515,21 @@ Proof.
         in |- *.
       ipso (&k' &m &z &g).
     }
+    lemma zero
+      : forall (z : Simple),
+          Binding.De.Bruijn.extend (Some &a') &c' Nat0.Zero = Some z
+          -> Binding.De.Bruijn.extend (Some &a') &d' (Binding.De.Bruijn.lift &r' Nat0.Zero)
+             = Some z.
+    {
+      intros z g.
+      ipso &g.
+    }
     lemma lifted
       : forall (m : Nat0) (z : Simple),
           Binding.De.Bruijn.extend (Some &a') &c' m = Some z
           -> Binding.De.Bruijn.extend (Some &a') &d' (Binding.De.Bruijn.lift &r' m) = Some z.
     {
-      intros m.
-      match &m with | | q end.
-      - intros z g.
-        ipso &g.
-      - match &q with | | j end.
-        + ipso (&step Nat0.Zero).
-        + ipso (&step (Nat0.Positive &j)).
+      ipso (index_cases _ &zero &step).
     }
     ipso
       (Typing.abstraction _ _ _ _
@@ -1591,18 +1619,20 @@ Proof.
       leibniz (lift_increment &s' &m) in |- *.
       ipso (typing.weakening &d' (&s' &m) &z &a' (&k' &m &z &g)).
     }
+    lemma zero
+      : forall (z : Simple),
+          Binding.De.Bruijn.extend (Some &a') &c' Nat0.Zero = Some z
+          -> Typing (Binding.De.Bruijn.extend (Some &a') &d') (lift &s' Nat0.Zero) z.
+    {
+      intros z g.
+      ipso (Typing.index (Binding.De.Bruijn.extend (Some &a') &d') Nat0.Zero &z &g).
+    }
     lemma lifted
       : forall (m : Nat0) (z : Simple),
           Binding.De.Bruijn.extend (Some &a') &c' m = Some z
           -> Typing (Binding.De.Bruijn.extend (Some &a') &d') (lift &s' m) z.
     {
-      intros m.
-      match &m with | | q end.
-      - intros z g.
-        ipso (Typing.index (Binding.De.Bruijn.extend (Some &a') &d') Nat0.Zero &z &g).
-      - match &q with | | j end.
-        + ipso (&step Nat0.Zero).
-        + ipso (&step (Nat0.Positive &j)).
+      ipso (index_cases _ &zero &step).
     }
     ipso
       (Typing.abstraction _ _ _ _
@@ -1634,20 +1664,22 @@ Proof.
     leibniz (extension_increment &u Lambda.Index &m) in |- *.
     ipso (Typing.index &c &m &z &g).
   }
+  lemma zero
+    : forall (z : Simple),
+        Binding.De.Bruijn.extend (Some &a) &c Nat0.Zero = Some z
+        -> Typing &c (Binding.De.Bruijn.extend &u Lambda.Index Nat0.Zero) z.
+  {
+    intros z g.
+    let proof e := Option.some.injectivity &g.
+    leibniz <- &e in |- *.
+    ipso &k.
+  }
   lemma pointwise
     : forall (n : Nat0) (z : Simple),
         Binding.De.Bruijn.extend (Some &a) &c n = Some z
         -> Typing &c (Binding.De.Bruijn.extend &u Lambda.Index n) z.
   {
-    intros n.
-    match &n with | | q end.
-    - intros z g.
-      let proof e := Option.some.injectivity &g.
-      leibniz <- &e in |- *.
-      ipso &k.
-    - match &q with | | j end.
-      + ipso (&step Nat0.Zero).
-      + ipso (&step (Nat0.Positive &j)).
+    ipso (index_cases _ &zero &step).
   }
   ipso
     (typing.substitution
@@ -1812,6 +1844,41 @@ Proof.
       &at_index &at_application &at_abstraction
       (fun (n : Nat0) . None) &t &a &h (fun (n : Nat0) . refl _)).
 Qed.
+
+Module self. (* Lambda.Simple.typing.self *)
+
+Module application. (* Lambda.Simple.typing.self.application *)
+
+(* [fun x . x x] has no type: [x] would need some type [a] and the type
+ * [Arrow a b] at once.
+ *)
+(* Lambda.Simple.typing.self.application.untypability *)
+Theorem untypability
+  : forall (c : Context) (a : Simple),
+      ~ Typing c
+          (Lambda.Abstraction
+            (Lambda.Application (Lambda.Index Nat0.Zero) (Lambda.Index Nat0.Zero)))
+          a.
+Proof.
+  intros c a h.
+  let proof l :=
+    typing.abstraction_inversion
+      &c (Lambda.Application (Lambda.Index Nat0.Zero) (Lambda.Index Nat0.Zero)) &a &h.
+  match &a with | n | a1 a2 end.
+  - ex &l quodlibet.
+  - let proof i :=
+      typing.application_inversion _ (Lambda.Index Nat0.Zero) (Lambda.Index Nat0.Zero) &a2 &l.
+    match &i with | e j end.
+    match &j with | j1 j2 end.
+    let proof p := Option.some.injectivity (typing.index_inversion _ _ _ &j1).
+    let proof q := Option.some.injectivity (typing.index_inversion _ _ _ &j2).
+    leibniz <- &q in &p.
+    ex (arrow.left.acyclicity &a1 &a2 (symm &p)) quodlibet.
+Qed.
+
+End application. (* Lambda.Simple.typing.self.application *)
+
+End self. (* Lambda.Simple.typing.self *)
 
 End typing. (* Lambda.Simple.typing *)
 
