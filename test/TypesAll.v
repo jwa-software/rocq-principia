@@ -948,6 +948,76 @@ Example types_all_delivers_kleene3_weak_or_idempotent
   : forall (v : Kleene3), Kleene3.Weak.or v v = v
   := Idempotent.idempotence.
 
+Example types_all_computes_kleene3_strong_all
+  : Kleene3.Strong.all (Kleene3.true :: Kleene3.unknown :: Kleene3.false :: [])%list
+    = Kleene3.false
+  := Identity.reflexivity _.
+
+Example types_all_computes_kleene3_weak_all
+  : Kleene3.Weak.all (Kleene3.true :: Kleene3.unknown :: Kleene3.false :: [])%list
+    = Kleene3.unknown
+  := Identity.reflexivity _.
+
+Example types_all_computes_kleene3_strong_any
+  : Kleene3.Strong.any (Kleene3.false :: Kleene3.unknown :: Kleene3.true :: [])%list
+    = Kleene3.true
+  := Identity.reflexivity _.
+
+Example types_all_computes_kleene3_weak_any
+  : Kleene3.Weak.any (Kleene3.false :: Kleene3.unknown :: Kleene3.true :: [])%list
+    = Kleene3.unknown
+  := Identity.reflexivity _.
+
+Example types_all_delivers_kleene3_strong_all_distributivity_over_concatenation
+  : forall (l1 : List Kleene3) (l2 : List Kleene3),
+      Kleene3.Strong.all (l1 ++ l2)%list
+      = Kleene3.Strong.and (Kleene3.Strong.all l1) (Kleene3.Strong.all l2)
+  := Kleene3.Strong.all.distributivity.over.concatenation.
+
+Example types_all_delivers_kleene3_strong_all_truth_specification
+  : forall (l : List Kleene3),
+      Kleene3.Strong.all l = Kleene3.true <-> List.All (fun (v : Kleene3) . v = Kleene3.true) l
+  := Kleene3.Strong.all.truth.specification.
+
+Example types_all_delivers_kleene3_strong_all_falsity_specification
+  : forall (l : List Kleene3),
+      Kleene3.Strong.all l = Kleene3.false <-> List.Any (fun (v : Kleene3) . v = Kleene3.false) l
+  := Kleene3.Strong.all.falsity.specification.
+
+Example types_all_delivers_kleene3_weak_all_unknown_specification
+  : forall (l : List Kleene3),
+      Kleene3.Weak.all l = Kleene3.unknown
+      <-> List.Any (fun (v : Kleene3) . v = Kleene3.unknown) l
+  := Kleene3.Weak.all.unknown.specification.
+
+Example types_all_delivers_kleene3_strong_any_truth_specification
+  : forall (l : List Kleene3),
+      Kleene3.Strong.any l = Kleene3.true <-> List.Any (fun (v : Kleene3) . v = Kleene3.true) l
+  := Kleene3.Strong.any.truth.specification.
+
+Example types_all_delivers_kleene3_weak_any_unknown_specification
+  : forall (l : List Kleene3),
+      Kleene3.Weak.any l = Kleene3.unknown
+      <-> List.Any (fun (v : Kleene3) . v = Kleene3.unknown) l
+  := Kleene3.Weak.any.unknown.specification.
+
+Example types_all_delivers_kleene3_weak_any_de_morgan
+  : forall (l : List Kleene3),
+      Kleene3.negate (Kleene3.Weak.any l) = Kleene3.Weak.all (List.map Kleene3.negate l)
+  := Kleene3.Weak.any.De.Morgan.
+
+Example types_all_delivers_kleene3_strong_all_conversion
+  : forall (l : List Bool),
+      Kleene3.convert.from.bool (List.summation Bool.and true (fun (b : Bool) . b) l)
+      = Kleene3.Strong.all (List.map Kleene3.convert.from.bool l)
+  := Kleene3.Strong.all.conversion.
+
+Example types_all_delivers_kleene3_weak_all_information_monotonicity
+  : forall (X : Type) (f : X -> Kleene3) (g : X -> Kleene3) (l : List X),
+      List.All (fun (x : X) . (f x [= g x)%k3) l
+      -> (Kleene3.Weak.all (List.map f l) [= Kleene3.Weak.all (List.map g l))%k3
+  := @Kleene3.Weak.all.information.monotonicity.
+
 Example types_all_computes_power_nat
   : Power.nat Nat.max 5%n 3%n = 3%n
   := Identity.reflexivity _.

@@ -13,6 +13,7 @@ From Principia Require Export Types.Base.Bool.
 From Principia Require Export Types.Base.Comparison.
 From Principia Require Export Types.Base.Empty.
 From Principia Require Export Types.Base.Kleene3.
+From Principia Require Export Types.Base.Kleene3.Logic.
 From Principia Require Export Types.Base.Kleene3.Strong.
 From Principia Require Export Types.Base.Kleene3.Weak.
 From Principia Require Export Types.Base.Unit.

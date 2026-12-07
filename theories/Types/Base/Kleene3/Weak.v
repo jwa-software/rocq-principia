@@ -9,16 +9,19 @@ From Principia Require Import Algebra.Semi.Group.
 From Principia Require Import Core.All.
 From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Base.Kleene3.
+From Principia Require Import Types.Base.Kleene3.Logic.
 From Principia Require Import Types.Base.Kleene3.Strong.
+From Principia Require Import Types.Collection.List.
 
 Module Kleene3. (* Kleene3 *)
 
 Local Open Scope principia_kleene3_scope.
+Local Open Scope principia_list_scope.
 
 (* Kleene's weak logic: an [unknown] argument makes the result [unknown],
  * whatever the other argument is.
  *)
-Module Weak <: Kleene3.Connectives. (* Kleene3.Weak *)
+Module Weak <: Kleene3.Logic. (* Kleene3.Weak *)
 
 (* Kleene3.Weak.and *)
 (* [Kleene3 -> Kleene3 -> Kleene3] *)
@@ -74,6 +77,18 @@ Local Open Scope principia_kleene3_weak_scope.
 (* Kleene3.Weak.implies *)
 (* [Kleene3 -> Kleene3 -> Kleene3] *)
 Definition implies := fun (v1 : Kleene3) (v2 : Kleene3) . ! v1 || v2.
+
+(* The conjunction of the values of a list, [true] for the empty list. *)
+(* Kleene3.Weak.all *)
+(* [List Kleene3 -> Kleene3] *)
+Definition all := fun (l : List Kleene3) .
+  List.summation and Kleene3.true (fun (v : Kleene3) . v) l.
+
+(* The disjunction of the values of a list, [false] for the empty list. *)
+(* Kleene3.Weak.any *)
+(* [List Kleene3 -> Kleene3] *)
+Definition any := fun (l : List Kleene3) .
+  List.summation or Kleene3.false (fun (v : Kleene3) . v) l.
 
 Module negation. (* Kleene3.Weak.negation *)
 
@@ -592,6 +607,250 @@ Qed.
 End approximation. (* Kleene3.Weak.information.approximation *)
 
 End information. (* Kleene3.Weak.information *)
+
+Module all. (* Kleene3.Weak.all *)
+
+Module truth. (* Kleene3.Weak.all.truth *)
+
+(* Kleene3.Weak.all.truth.specification *)
+Theorem specification
+  : forall (l : List Kleene3),
+      all l = Kleene3.true <-> List.All (fun (v : Kleene3) . v = Kleene3.true) l.
+Proof.
+  intros l.
+  match &l with | | v l' by IH end per List.induction.
+  - divide et impera; intro h.
+    + ipso I.
+    + quod idem est.
+  - let proof c := conjunction.truth.specification &v (all &l').
+    divide et impera.
+    + intro e.
+      match (modus aequans &c, &e) with | a b end.
+      ipso (conjoin &a, (modus aequans &IH, &b)).
+    + intro h.
+      match &h with | a b end.
+      ipso (modus aequans &c, (conjoin &a, (modus aequans &IH, &b))).
+Qed.
+
+End truth. (* Kleene3.Weak.all.truth *)
+
+Module unknown. (* Kleene3.Weak.all.unknown *)
+
+(* An [unknown] decides the conjunction of a list, whatever the other values are. *)
+(* Kleene3.Weak.all.unknown.specification *)
+Theorem specification
+  : forall (l : List Kleene3),
+      all l = Kleene3.unknown <-> List.Any (fun (v : Kleene3) . v = Kleene3.unknown) l.
+Proof.
+  intros l.
+  match &l with | | v l' by IH end per List.induction.
+  - divide et impera; intro h.
+    + ex &h quodlibet.
+    + ex &h quodlibet.
+  - let proof c := conjunction.unknown.specification &v (all &l').
+    divide et impera.
+    + intro e.
+      match (modus aequans &c, &e) with | a | b end.
+      * ipso (disjoin &a, _).
+      * ipso (disjoin _, (modus aequans &IH, &b)).
+    + intro h.
+      match &h with | a | b end.
+      * ipso (modus aequans &c, (disjoin &a, _)).
+      * ipso (modus aequans &c, (disjoin _, (modus aequans &IH, &b))).
+Qed.
+
+End unknown. (* Kleene3.Weak.all.unknown *)
+
+Module distributivity. (* Kleene3.Weak.all.distributivity *)
+
+Module over. (* Kleene3.Weak.all.distributivity.over *)
+
+(* Kleene3.Weak.all.distributivity.over.concatenation *)
+Theorem concatenation
+  : forall (l1 : List Kleene3) (l2 : List Kleene3), all (l1 ++ l2) = all l1 && all l2.
+Proof.
+  intros l1 l2.
+  let proof m : Monoid and Kleene3.true :=
+    {| Monoid.semigroup := {| Semi.Group.associativity := conjunction.associativity |}
+     ; Monoid.identity  := conjunction.identity |}.
+  ipso (List.summation.concatenation (M := &m) (fun (v : Kleene3) . v) &l1 &l2).
+Qed.
+
+End over. (* Kleene3.Weak.all.distributivity.over *)
+
+End distributivity. (* Kleene3.Weak.all.distributivity *)
+
+Module De. (* Kleene3.Weak.all.De *)
+
+(* Kleene3.Weak.all.De.Morgan *)
+Theorem Morgan : forall (l : List Kleene3), ! (all l) = any (List.map Kleene3.negate l).
+Proof.
+  intros l.
+  match &l with | | v l' by IH end per List.induction.
+  - quod idem est.
+  - let proof c := negation.De.Morgan.conjunction &v (all &l').
+    leibniz &IH in &c.
+    ipso &c.
+Qed.
+
+End De. (* Kleene3.Weak.all.De *)
+
+(* Kleene3.Weak.all.conversion *)
+Theorem conversion
+  : forall (l : List Bool),
+      Kleene3.convert.from.bool (List.summation Bool.and Bool.true (fun (b : Bool) . b) l)
+      = all (List.map Kleene3.convert.from.bool l).
+Proof.
+  intros l.
+  match &l with | | b l' by IH end per List.induction.
+  - quod idem est.
+  - let proof c :=
+      conversion.conjunction &b (List.summation Bool.and Bool.true (fun (b : Bool) . b) &l').
+    leibniz &IH in &c.
+    ipso &c.
+Qed.
+
+Module information. (* Kleene3.Weak.all.information *)
+
+(* Kleene3.Weak.all.information.monotonicity *)
+Theorem monotonicity
+  : forall {X : Type} (f : X -> Kleene3) (g : X -> Kleene3) (l : List X),
+      List.All (fun (x : X) . f x [= g x) l -> all (List.map f l) [= all (List.map g l).
+Proof.
+  intros X f g l.
+  match &l with | | x l' by IH end per List.induction.
+  - intro h.
+    ipso (Kleene3.information.reflexivity Kleene3.true).
+  - intro h.
+    match &h with | a b end.
+    ipso (information.monotonicity.conjunction &a (&IH &b)).
+Qed.
+
+End information. (* Kleene3.Weak.all.information *)
+
+End all. (* Kleene3.Weak.all *)
+
+Module any. (* Kleene3.Weak.any *)
+
+Module falsity. (* Kleene3.Weak.any.falsity *)
+
+(* Kleene3.Weak.any.falsity.specification *)
+Theorem specification
+  : forall (l : List Kleene3),
+      any l = Kleene3.false <-> List.All (fun (v : Kleene3) . v = Kleene3.false) l.
+Proof.
+  intros l.
+  match &l with | | v l' by IH end per List.induction.
+  - divide et impera; intro h.
+    + ipso I.
+    + quod idem est.
+  - let proof c := disjunction.falsity.specification &v (any &l').
+    divide et impera.
+    + intro e.
+      match (modus aequans &c, &e) with | a b end.
+      ipso (conjoin &a, (modus aequans &IH, &b)).
+    + intro h.
+      match &h with | a b end.
+      ipso (modus aequans &c, (conjoin &a, (modus aequans &IH, &b))).
+Qed.
+
+End falsity. (* Kleene3.Weak.any.falsity *)
+
+Module unknown. (* Kleene3.Weak.any.unknown *)
+
+(* An [unknown] decides the disjunction of a list, whatever the other values are. *)
+(* Kleene3.Weak.any.unknown.specification *)
+Theorem specification
+  : forall (l : List Kleene3),
+      any l = Kleene3.unknown <-> List.Any (fun (v : Kleene3) . v = Kleene3.unknown) l.
+Proof.
+  intros l.
+  match &l with | | v l' by IH end per List.induction.
+  - divide et impera; intro h.
+    + ex &h quodlibet.
+    + ex &h quodlibet.
+  - let proof c := disjunction.unknown.specification &v (any &l').
+    divide et impera.
+    + intro e.
+      match (modus aequans &c, &e) with | a | b end.
+      * ipso (disjoin &a, _).
+      * ipso (disjoin _, (modus aequans &IH, &b)).
+    + intro h.
+      match &h with | a | b end.
+      * ipso (modus aequans &c, (disjoin &a, _)).
+      * ipso (modus aequans &c, (disjoin _, (modus aequans &IH, &b))).
+Qed.
+
+End unknown. (* Kleene3.Weak.any.unknown *)
+
+Module distributivity. (* Kleene3.Weak.any.distributivity *)
+
+Module over. (* Kleene3.Weak.any.distributivity.over *)
+
+(* Kleene3.Weak.any.distributivity.over.concatenation *)
+Theorem concatenation
+  : forall (l1 : List Kleene3) (l2 : List Kleene3), any (l1 ++ l2) = any l1 || any l2.
+Proof.
+  intros l1 l2.
+  let proof m : Monoid or Kleene3.false :=
+    {| Monoid.semigroup := {| Semi.Group.associativity := disjunction.associativity |}
+     ; Monoid.identity  := disjunction.identity |}.
+  ipso (List.summation.concatenation (M := &m) (fun (v : Kleene3) . v) &l1 &l2).
+Qed.
+
+End over. (* Kleene3.Weak.any.distributivity.over *)
+
+End distributivity. (* Kleene3.Weak.any.distributivity *)
+
+Module De. (* Kleene3.Weak.any.De *)
+
+(* Kleene3.Weak.any.De.Morgan *)
+Theorem Morgan : forall (l : List Kleene3), ! (any l) = all (List.map Kleene3.negate l).
+Proof.
+  intros l.
+  match &l with | | v l' by IH end per List.induction.
+  - quod idem est.
+  - let proof c := negation.De.Morgan.disjunction &v (any &l').
+    leibniz &IH in &c.
+    ipso &c.
+Qed.
+
+End De. (* Kleene3.Weak.any.De *)
+
+(* Kleene3.Weak.any.conversion *)
+Theorem conversion
+  : forall (l : List Bool),
+      Kleene3.convert.from.bool (List.summation Bool.or Bool.false (fun (b : Bool) . b) l)
+      = any (List.map Kleene3.convert.from.bool l).
+Proof.
+  intros l.
+  match &l with | | b l' by IH end per List.induction.
+  - quod idem est.
+  - let proof c :=
+      conversion.disjunction &b (List.summation Bool.or Bool.false (fun (b : Bool) . b) &l').
+    leibniz &IH in &c.
+    ipso &c.
+Qed.
+
+Module information. (* Kleene3.Weak.any.information *)
+
+(* Kleene3.Weak.any.information.monotonicity *)
+Theorem monotonicity
+  : forall {X : Type} (f : X -> Kleene3) (g : X -> Kleene3) (l : List X),
+      List.All (fun (x : X) . f x [= g x) l -> any (List.map f l) [= any (List.map g l).
+Proof.
+  intros X f g l.
+  match &l with | | x l' by IH end per List.induction.
+  - intro h.
+    ipso (Kleene3.information.reflexivity Kleene3.false).
+  - intro h.
+    match &h with | a b end.
+    ipso (information.monotonicity.disjunction &a (&IH &b)).
+Qed.
+
+End information. (* Kleene3.Weak.any.information *)
+
+End any. (* Kleene3.Weak.any *)
 
 End Weak. (* Kleene3.Weak *)
 
