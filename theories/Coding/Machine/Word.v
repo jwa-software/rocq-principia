@@ -1237,6 +1237,23 @@ Proof.
     ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
 Qed.
 
+(* Word.Laws.conjunction.idempotence *)
+Theorem idempotence : forall (x : W.T), x &. x = x.
+Proof.
+  intros x.
+  lemma bytes
+    : W.convert.into.bytes Endian.Big (&x &. &x) = W.convert.into.bytes Endian.Big &x.
+  {
+    leibniz
+      (W.conversion.bytes.conjunction Endian.Big &x &x),
+      (List.zipping.with'.diagonal Byte.and (fun (b : Byte) . b)
+        Byte.conjunction.idempotence (W.convert.into.bytes Endian.Big &x))
+      in |- *.
+    ipso (List.mapping.identity (W.convert.into.bytes Endian.Big &x)).
+  }
+  ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
+Qed.
+
 Module left. (* Word.Laws.conjunction.left *)
 
 Module distributivity. (* Word.Laws.conjunction.left.distributivity *)
@@ -1415,6 +1432,23 @@ Proof.
     ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
 Qed.
 
+(* Word.Laws.disjunction.idempotence *)
+Theorem idempotence : forall (x : W.T), x |. x = x.
+Proof.
+  intros x.
+  lemma bytes
+    : W.convert.into.bytes Endian.Big (&x |. &x) = W.convert.into.bytes Endian.Big &x.
+  {
+    leibniz
+      (W.conversion.bytes.disjunction Endian.Big &x &x),
+      (List.zipping.with'.diagonal Byte.or (fun (b : Byte) . b)
+        Byte.disjunction.idempotence (W.convert.into.bytes Endian.Big &x))
+      in |- *.
+    ipso (List.mapping.identity (W.convert.into.bytes Endian.Big &x)).
+  }
+  ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
+Qed.
+
 End disjunction. (* Word.Laws.disjunction *)
 
 Module sejunction. (* Word.Laws.sejunction *)
@@ -1517,6 +1551,14 @@ Proof.
         Byte.sejunction.irreflexivity (W.convert.into.bytes Endian.Big &x)).
   }
   ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
+Qed.
+
+(* Word.Laws.sejunction.inverse *)
+Theorem inverse
+  : forall (x : W.T), (x ^. x = W.Zero) /\ (x ^. x = W.Zero).
+Proof.
+  intros x.
+  divide et impera; ipso (sejunction.irreflexivity &x).
 Qed.
 
 End sejunction. (* Word.Laws.sejunction *)

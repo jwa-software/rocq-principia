@@ -1738,6 +1738,18 @@ Example coding_machine_all_delivers_w128_sejunction_irreflexivity
   : forall (x : Word.W128), (x ^. x)%w128 = Word.W128.Zero
   := Word.W128.sejunction.irreflexivity.
 
+Example coding_machine_all_delivers_w128_sejunction_inverse
+  : forall (x : Word.W128), (x ^. x)%w128 = Word.W128.Zero /\ (x ^. x)%w128 = Word.W128.Zero
+  := Word.W128.sejunction.inverse.
+
+Example coding_machine_all_delivers_w128_conjunction_idempotence
+  : forall (x : Word.W128), (x &. x)%w128 = x
+  := Word.W128.conjunction.idempotence.
+
+Example coding_machine_all_delivers_w128_disjunction_idempotence
+  : forall (x : Word.W128), (x |. x)%w128 = x
+  := Word.W128.disjunction.idempotence.
+
 Example coding_machine_all_computes_w64_equal_to
   : Word.W64.equal_to 0x0123456789ABCDEF 0x0123456789ABCDEF = true
     /\ Word.W64.equal_to 0x0123456789ABCDEF 0x0123456789ABCDEE = false
