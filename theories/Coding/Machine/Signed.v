@@ -766,6 +766,18 @@ Definition divide := fun (x : T) (y : T) .
   | Bin.Signed.Positive d => Some (convert.from.bin.signed (x /. d)%b)
   end.
 
+(* The remainder of [divide] through [Bin.Signed], with the sign of [x], [None]
+ * when [y] is zero; it is always below [y] in size, so it fits.
+ *)
+(* Signed.Laws.modulo *)
+(* [T -> T -> Option T] *)
+Definition modulo := fun (x : T) (y : T) .
+  match convert.into.bin.signed y with
+  | Bin.Signed.Negative d => Some (convert.from.bin.signed (x %. d)%b)
+  | Bin.Signed.Zero       => None
+  | Bin.Signed.Positive d => Some (convert.from.bin.signed (x %. d)%b)
+  end.
+
 (* Signed.Laws.LessThan *)
 (* [T -> T -> Prop] *)
 Definition LessThan := fun (x : T) (y : T) .
@@ -790,6 +802,8 @@ Local Notation "- x" := (negate x)
   (at level 35, right associativity, only parsing)
   : principia_signed_scope.
 Local Notation "x /. y" := (divide x y) (only parsing)
+  : principia_signed_scope.
+Local Notation "x %. y" := (modulo x y) (only parsing)
   : principia_signed_scope.
 Local Notation "x < y" := (LessThan x y) (only parsing)
   : principia_signed_scope.
@@ -2235,6 +2249,91 @@ Proof.
 Qed.
 
 End division. (* Signed.Laws.conversion.division *)
+
+Module modulo. (* Signed.Laws.conversion.modulo *)
+
+(* A remainder by a divisor no larger than [half] fits the width. *)
+(* Signed.Laws.conversion.modulo.remainder_fitting *)
+Local Lemma remainder_fitting
+  : forall (x : T) (d : Nat.Fast),
+      (d <= half)%nat0_fast
+      -> convert.into.bin.signed (convert.from.bin.signed (x %. d)%b) = (x %. d)%b.
+Proof.
+  intros x d h.
+  lemma origin : convert.into.bin.signed (convert.from.bin.signed 0%b) = 0%b.
+  {
+    lemma nothing : (0 < half)%nat0_fast.
+    {
+      simpl Nat0.Fast.LessThan in |- *.
+      exists half.
+      quod idem est.
+    }
+    let proof r := conversion.retraction.nonnegative 0%nat0_fast &nothing.
+    simpl Bin.Signed.convert.from.nat0.fast in &r.
+    ipso &r.
+  }
+  lemma under : forall (n : Nat0.Fast), ((n %. &d) < half)%nat0_fast.
+  {
+    intros n.
+    lemma smaller : ((&n %. &d) < Nat0.Fast.Positive &d)%nat0_fast.
+    {
+      mutatis mutandis in |- *.
+      ipso (Nat0.division.remainder.boundedness _ _).
+    }
+    ipso (Closure.Reflexive.right.absorption &smaller &h).
+  }
+  match (convert.into.bin.signed &x) with | Negative p | Zero | Positive p end |- t.
+  - simpl Bin.Signed.modulo in |- *.
+    let proof b := &under p.
+    match ((p %. &d)%nat0_fast) with | Zero | Positive q end |- f.
+    + simpl Bin.Signed.convert.from.nat0.fast, Bin.Signed.negate in |- *.
+      ipso &origin.
+    + simpl Bin.Signed.convert.from.nat0.fast, Bin.Signed.negate in |- *.
+      lemma bounded : (q <= half)%nat0_fast.
+      {
+        simpl Nat0.Fast.LessThanOrEqualTo in |- *.
+        ipso (disjoin _, &b).
+      }
+      ipso (conversion.retraction.negative &q &bounded).
+  - simpl Bin.Signed.modulo in |- *.
+    ipso &origin.
+  - simpl Bin.Signed.modulo in |- *.
+    ipso (conversion.retraction.nonnegative (p %. &d)%nat0_fast (&under p)).
+Qed.
+
+(* Signed.Laws.conversion.modulo.positive *)
+Theorem positive
+  : forall (x : T) (y : T) (d : Nat.Fast),
+      convert.into.bin.signed y = Bin.Signed.Positive d -> Option.map convert.into.bin.signed (x %. y)%signed = Some (x %. d)%b.
+Proof.
+  intros x y d e.
+  let proof r := conversion.boundedness.positive &y &d &e.
+  lemma bounded : (d <= half)%nat0_fast.
+  {
+    simpl Nat0.Fast.LessThanOrEqualTo in |- *.
+    ipso (disjoin _, &r).
+  }
+  simpl modulo in |- *.
+  leibniz &e in |- *.
+  simpl Option.map in |- *.
+  leibniz (remainder_fitting &x &d &bounded) in |- *.
+  quod idem est.
+Qed.
+
+(* Signed.Laws.conversion.modulo.negative *)
+Theorem negative
+  : forall (x : T) (y : T) (d : Nat.Fast),
+      convert.into.bin.signed y = Bin.Signed.Negative d -> Option.map convert.into.bin.signed (x %. y)%signed = Some (x %. d)%b.
+Proof.
+  intros x y d e.
+  simpl modulo in |- *.
+  leibniz &e in |- *.
+  simpl Option.map in |- *.
+  leibniz (remainder_fitting &x &d (conversion.boundedness.negative &y &d &e)) in |- *.
+  quod idem est.
+Qed.
+
+End modulo. (* Signed.Laws.conversion.modulo *)
 
 Module bits. (* Signed.Laws.conversion.bits *)
 

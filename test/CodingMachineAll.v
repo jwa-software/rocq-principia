@@ -1068,6 +1068,32 @@ Example coding_machine_all_computes_i8_division_by_zero
   : (100 /. 0)%i8 = None
   := Identity.reflexivity _.
 
+Example coding_machine_all_delivers_i8_modulo_positive
+  : forall (x : I8) (y : I8) (d : Nat.Fast),
+      I8.convert.into.bin.signed y = Bin.Signed.Positive d -> Option.map I8.convert.into.bin.signed (x %. y)%i8 = Some (x %. d)%b
+  := I8.conversion.modulo.positive.
+
+Example coding_machine_all_delivers_i8_modulo_negative
+  : forall (x : I8) (y : I8) (d : Nat.Fast),
+      I8.convert.into.bin.signed y = Bin.Signed.Negative d -> Option.map I8.convert.into.bin.signed (x %. y)%i8 = Some (x %. d)%b
+  := I8.conversion.modulo.negative.
+
+Example coding_machine_all_computes_i8_modulo
+  : ((-7) %. 2)%i8 = Some (-1)%i8
+  := Identity.reflexivity _.
+
+Example coding_machine_all_computes_i8_modulo_by_negative
+  : (7 %. (-2))%i8 = Some 1%i8
+  := Identity.reflexivity _.
+
+Example coding_machine_all_computes_i8_modulo_minimum
+  : ((-128) %. (-1))%i8 = Some 0%i8
+  := Identity.reflexivity _.
+
+Example coding_machine_all_computes_i8_modulo_by_zero
+  : (100 %. 0)%i8 = None
+  := Identity.reflexivity _.
+
 Example coding_machine_all_delivers_i8_distributivity
   : forall (x : I8) (y : I8) (z : I8),
       (x * (y + z) = (x * y) + (x * z) /\ (y + z) * x = (y * x) + (z * x))%i8
@@ -1936,6 +1962,32 @@ Example coding_machine_all_computes_i16_division_by_zero
   : (1000 /. 0)%i16 = None
   := Identity.reflexivity _.
 
+Example coding_machine_all_delivers_i16_modulo_positive
+  : forall (x : I16) (y : I16) (d : Nat.Fast),
+      I16.convert.into.bin.signed y = Bin.Signed.Positive d -> Option.map I16.convert.into.bin.signed (x %. y)%i16 = Some (x %. d)%b
+  := I16.conversion.modulo.positive.
+
+Example coding_machine_all_delivers_i16_modulo_negative
+  : forall (x : I16) (y : I16) (d : Nat.Fast),
+      I16.convert.into.bin.signed y = Bin.Signed.Negative d -> Option.map I16.convert.into.bin.signed (x %. y)%i16 = Some (x %. d)%b
+  := I16.conversion.modulo.negative.
+
+Example coding_machine_all_computes_i16_modulo
+  : ((-30000) %. 7)%i16 = Some (-5)%i16
+  := Identity.reflexivity _.
+
+Example coding_machine_all_computes_i16_modulo_by_negative
+  : (30000 %. (-7))%i16 = Some 5%i16
+  := Identity.reflexivity _.
+
+Example coding_machine_all_computes_i16_modulo_minimum
+  : ((-32768) %. (-1))%i16 = Some 0%i16
+  := Identity.reflexivity _.
+
+Example coding_machine_all_computes_i16_modulo_by_zero
+  : (1000 %. 0)%i16 = None
+  := Identity.reflexivity _.
+
 Example coding_machine_all_delivers_i16_distributivity
   : forall (x : I16) (y : I16) (z : I16),
       (x * (y + z) = (x * y) + (x * z) /\ (y + z) * x = (y * x) + (z * x))%i16
@@ -2299,6 +2351,32 @@ Example coding_machine_all_computes_i32_division_by_zero
   : (1000 /. 0)%i32 = None
   := Identity.reflexivity _.
 
+Example coding_machine_all_delivers_i32_modulo_positive
+  : forall (x : I32) (y : I32) (d : Nat.Fast),
+      I32.convert.into.bin.signed y = Bin.Signed.Positive d -> Option.map I32.convert.into.bin.signed (x %. y)%i32 = Some (x %. d)%b
+  := I32.conversion.modulo.positive.
+
+Example coding_machine_all_delivers_i32_modulo_negative
+  : forall (x : I32) (y : I32) (d : Nat.Fast),
+      I32.convert.into.bin.signed y = Bin.Signed.Negative d -> Option.map I32.convert.into.bin.signed (x %. y)%i32 = Some (x %. d)%b
+  := I32.conversion.modulo.negative.
+
+Example coding_machine_all_computes_i32_modulo
+  : ((-2000000000) %. 3)%i32 = Some (-2)%i32
+  := Identity.reflexivity _.
+
+Example coding_machine_all_computes_i32_modulo_by_negative
+  : (2000000000 %. (-3))%i32 = Some 2%i32
+  := Identity.reflexivity _.
+
+Example coding_machine_all_computes_i32_modulo_minimum
+  : ((-2147483648) %. (-1))%i32 = Some 0%i32
+  := Identity.reflexivity _.
+
+Example coding_machine_all_computes_i32_modulo_by_zero
+  : (1000 %. 0)%i32 = None
+  := Identity.reflexivity _.
+
 Example coding_machine_all_delivers_i32_distributivity
   : forall (x : I32) (y : I32) (z : I32),
       (x * (y + z) = (x * y) + (x * z) /\ (y + z) * x = (y * x) + (z * x))%i32
@@ -2660,6 +2738,32 @@ Example coding_machine_all_computes_i64_division_overflow
 
 Example coding_machine_all_computes_i64_division_by_zero
   : (1000 /. 0)%i64 = None
+  := Identity.reflexivity _.
+
+Example coding_machine_all_delivers_i64_modulo_positive
+  : forall (x : I64) (y : I64) (d : Nat.Fast),
+      I64.convert.into.bin.signed y = Bin.Signed.Positive d -> Option.map I64.convert.into.bin.signed (x %. y)%i64 = Some (x %. d)%b
+  := I64.conversion.modulo.positive.
+
+Example coding_machine_all_delivers_i64_modulo_negative
+  : forall (x : I64) (y : I64) (d : Nat.Fast),
+      I64.convert.into.bin.signed y = Bin.Signed.Negative d -> Option.map I64.convert.into.bin.signed (x %. y)%i64 = Some (x %. d)%b
+  := I64.conversion.modulo.negative.
+
+Example coding_machine_all_computes_i64_modulo
+  : ((-9000000000000000000) %. 7)%i64 = Some (-2)%i64
+  := Identity.reflexivity _.
+
+Example coding_machine_all_computes_i64_modulo_by_negative
+  : (9000000000000000000 %. (-7))%i64 = Some 2%i64
+  := Identity.reflexivity _.
+
+Example coding_machine_all_computes_i64_modulo_minimum
+  : ((-9223372036854775808) %. (-1))%i64 = Some 0%i64
+  := Identity.reflexivity _.
+
+Example coding_machine_all_computes_i64_modulo_by_zero
+  : (1000 %. 0)%i64 = None
   := Identity.reflexivity _.
 
 Example coding_machine_all_delivers_i64_distributivity
