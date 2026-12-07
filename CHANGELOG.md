@@ -5,7 +5,13 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 # Changelog
 
-The releases 0.7.1 to 0.19.7 list their pull requests; each pull request's description lists its breaking changes, every name removed or renamed with what replaces it.
+The releases 0.7.1 to 0.20.0 list their pull requests; each pull request's description lists its breaking changes, every name removed or renamed with what replaces it.
+
+## 0.20.0 -- 2026-12-07
+
+- refactor: state each repeated fact of a file once as a Local Lemma (#271)
+- feat(List): prove that insert, merge and both sorts keep the count of every element (#272)
+- refactor!: make the fixed-width integers as the floats are, through the number their bits are read as (#273)
 
 ## 0.19.7 -- 2026-12-06
 
