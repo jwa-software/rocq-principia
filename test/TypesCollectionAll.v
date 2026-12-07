@@ -2075,6 +2075,89 @@ Example types_collection_all_delivers_menge_sorted_difference_congruence
       Menge.Sorted.Equivalent (Menge.Sorted.difference s t) (Menge.Sorted.difference s' t')
   := Menge.Sorted.difference.congruence.
 
+Example types_collection_all_computes_menge_sorted_lookups
+  : Menge.Sorted.minimum
+      (Menge.Sorted.convert.from.list Nat0.compare (3%n0 :: 1%n0 :: 5%n0 :: [])%list)
+    = Some 1%n0
+    /\ Menge.Sorted.maximum
+        (Menge.Sorted.convert.from.list Nat0.compare (3%n0 :: 1%n0 :: 5%n0 :: [])%list)
+      = Some 5%n0
+    /\ Menge.Sorted.floor 4%n0
+        (Menge.Sorted.convert.from.list Nat0.compare (3%n0 :: 1%n0 :: 5%n0 :: [])%list)
+      = Some 3%n0
+    /\ Menge.Sorted.ceiling 4%n0
+        (Menge.Sorted.convert.from.list Nat0.compare (3%n0 :: 1%n0 :: 5%n0 :: [])%list)
+      = Some 5%n0
+    /\ Menge.Sorted.ceiling 6%n0
+        (Menge.Sorted.convert.from.list Nat0.compare (3%n0 :: 1%n0 :: 5%n0 :: [])%list)
+      = None
+  := conjoin (Identity.reflexivity _),
+      (conjoin (Identity.reflexivity _),
+        (conjoin (Identity.reflexivity _),
+          (conjoin (Identity.reflexivity _), (Identity.reflexivity _)))).
+
+Example types_collection_all_delivers_menge_sorted_minimum_absence_specification
+  : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
+      (C : Ordered compare lt) (s : Menge.Sorted compare),
+      Menge.Sorted.minimum s = None <-> (forall (a : A), Menge.Sorted.test.member a s = false)
+  := @Menge.Sorted.minimum.absence.specification.
+
+Example types_collection_all_delivers_menge_sorted_minimum_specification
+  : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
+      (C : Ordered compare lt) (a : A) (s : Menge.Sorted compare),
+      Menge.Sorted.minimum s = Some a
+      <-> Menge.Sorted.test.member a s = true
+          /\ (forall (b : A), Menge.Sorted.test.member b s = true -> Closure.Reflexive lt a b)
+  := @Menge.Sorted.minimum.specification.
+
+Example types_collection_all_delivers_menge_sorted_maximum_absence_specification
+  : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
+      (C : Ordered compare lt) (s : Menge.Sorted compare),
+      Menge.Sorted.maximum s = None <-> (forall (a : A), Menge.Sorted.test.member a s = false)
+  := @Menge.Sorted.maximum.absence.specification.
+
+Example types_collection_all_delivers_menge_sorted_maximum_specification
+  : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
+      (C : Ordered compare lt) (a : A) (s : Menge.Sorted compare),
+      Menge.Sorted.maximum s = Some a
+      <-> Menge.Sorted.test.member a s = true
+          /\ (forall (b : A), Menge.Sorted.test.member b s = true -> Closure.Reflexive lt b a)
+  := @Menge.Sorted.maximum.specification.
+
+Example types_collection_all_delivers_menge_sorted_floor_absence_specification
+  : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
+      (C : Ordered compare lt) (a : A) (s : Menge.Sorted compare),
+      Menge.Sorted.floor a s = None
+      <-> (forall (b : A), Menge.Sorted.test.member b s = true -> lt a b)
+  := @Menge.Sorted.floor.absence.specification.
+
+Example types_collection_all_delivers_menge_sorted_floor_specification
+  : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
+      (C : Ordered compare lt) (a : A) (b : A) (s : Menge.Sorted compare),
+      Menge.Sorted.floor a s = Some b
+      <-> Menge.Sorted.test.member b s = true
+          /\ Closure.Reflexive lt b a
+          /\ (forall (c : A),
+                lt b c -> Closure.Reflexive lt c a -> Menge.Sorted.test.member c s = false)
+  := @Menge.Sorted.floor.specification.
+
+Example types_collection_all_delivers_menge_sorted_ceiling_absence_specification
+  : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
+      (C : Ordered compare lt) (a : A) (s : Menge.Sorted compare),
+      Menge.Sorted.ceiling a s = None
+      <-> (forall (b : A), Menge.Sorted.test.member b s = true -> lt b a)
+  := @Menge.Sorted.ceiling.absence.specification.
+
+Example types_collection_all_delivers_menge_sorted_ceiling_specification
+  : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
+      (C : Ordered compare lt) (a : A) (b : A) (s : Menge.Sorted compare),
+      Menge.Sorted.ceiling a s = Some b
+      <-> Menge.Sorted.test.member b s = true
+          /\ Closure.Reflexive lt a b
+          /\ (forall (c : A),
+                lt c b -> Closure.Reflexive lt a c -> Menge.Sorted.test.member c s = false)
+  := @Menge.Sorted.ceiling.specification.
+
 Example types_collection_all_delivers_menge_predicate
   : forall (A : Type) (a : A) (s : A -> Prop),
       Menge.Predicate.Contains a s = s a
@@ -2965,6 +3048,119 @@ Example types_collection_all_delivers_tree_avl_mapping_extensionality
       (forall (a : A), f a = g a) -> Tree.Avl.map f t = Tree.Avl.map g t
   := @Tree.Avl.mapping.extensionality.
 
+Example types_collection_all_delivers_tree_avl_mapping_identity
+  : forall (A : Type) (t : Tree.Avl A), Tree.Avl.map (fun (a : A) . a) t = t
+  := @Tree.Avl.mapping.identity.
+
+Example types_collection_all_computes_tree_avl_minimum_maximum
+  : Tree.Avl.minimum
+      (Tree.Avl.insert Nat0.compare 5%n0
+        (Tree.Avl.insert Nat0.compare 1%n0 (Tree.Avl.insert Nat0.compare 3%n0 Tree.Avl.Leaf)))
+    = Some 1%n0
+    /\ Tree.Avl.maximum
+        (Tree.Avl.insert Nat0.compare 5%n0
+          (Tree.Avl.insert Nat0.compare 1%n0 (Tree.Avl.insert Nat0.compare 3%n0 Tree.Avl.Leaf)))
+      = Some 5%n0
+    /\ Tree.Avl.minimum (@Tree.Avl.Leaf Nat0) = None
+  := conjoin (Identity.reflexivity _), (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
+
+Example types_collection_all_computes_tree_avl_floor_ceiling
+  : Tree.Avl.floor Nat0.compare (fun (n : Nat0) . n) 4%n0
+      (Tree.Avl.insert Nat0.compare 5%n0
+        (Tree.Avl.insert Nat0.compare 1%n0 (Tree.Avl.insert Nat0.compare 3%n0 Tree.Avl.Leaf)))
+    = Some 3%n0
+    /\ Tree.Avl.ceiling Nat0.compare (fun (n : Nat0) . n) 4%n0
+        (Tree.Avl.insert Nat0.compare 5%n0
+          (Tree.Avl.insert Nat0.compare 1%n0 (Tree.Avl.insert Nat0.compare 3%n0 Tree.Avl.Leaf)))
+      = Some 5%n0
+    /\ Tree.Avl.floor Nat0.compare (fun (n : Nat0) . n) 0%n0
+        (Tree.Avl.insert Nat0.compare 5%n0
+          (Tree.Avl.insert Nat0.compare 1%n0 (Tree.Avl.insert Nat0.compare 3%n0 Tree.Avl.Leaf)))
+      = None
+  := conjoin (Identity.reflexivity _), (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
+
+Example types_collection_all_delivers_tree_avl_minimum_absence_specification
+  : forall (A : Type) (t : Tree.Avl A),
+      Tree.Avl.minimum t = None
+      <-> (forall (a : A), ~ Tree.Binary.Contains a (Tree.Avl.convert.into.tree t))
+  := @Tree.Avl.minimum.absence.specification.
+
+Example types_collection_all_delivers_tree_avl_minimum_specification
+  : forall (A : Type) (K : Type) (compare : K -> K -> Comparison) (lt : K -> K -> Prop),
+      Ordered compare lt ->
+      forall (key : A -> K) (a : A) (t : Tree.Avl A),
+        Tree.Avl.Ordered lt (Tree.Avl.map key t)
+        -> (Tree.Avl.minimum t = Some a
+            <-> Tree.Binary.Contains a (Tree.Avl.convert.into.tree t)
+                /\ (forall (b : A),
+                      Tree.Binary.Contains b (Tree.Avl.convert.into.tree t)
+                      -> Closure.Reflexive lt (key a) (key b)))
+  := @Tree.Avl.minimum.specification.
+
+Example types_collection_all_delivers_tree_avl_maximum_absence_specification
+  : forall (A : Type) (t : Tree.Avl A),
+      Tree.Avl.maximum t = None
+      <-> (forall (a : A), ~ Tree.Binary.Contains a (Tree.Avl.convert.into.tree t))
+  := @Tree.Avl.maximum.absence.specification.
+
+Example types_collection_all_delivers_tree_avl_maximum_specification
+  : forall (A : Type) (K : Type) (compare : K -> K -> Comparison) (lt : K -> K -> Prop),
+      Ordered compare lt ->
+      forall (key : A -> K) (a : A) (t : Tree.Avl A),
+        Tree.Avl.Ordered lt (Tree.Avl.map key t)
+        -> (Tree.Avl.maximum t = Some a
+            <-> Tree.Binary.Contains a (Tree.Avl.convert.into.tree t)
+                /\ (forall (b : A),
+                      Tree.Binary.Contains b (Tree.Avl.convert.into.tree t)
+                      -> Closure.Reflexive lt (key b) (key a)))
+  := @Tree.Avl.maximum.specification.
+
+Example types_collection_all_delivers_tree_avl_floor_absence_specification
+  : forall (A : Type) (K : Type) (compare : K -> K -> Comparison) (lt : K -> K -> Prop),
+      Ordered compare lt ->
+      forall (key : A -> K) (k : K) (t : Tree.Avl A),
+        Tree.Avl.Ordered lt (Tree.Avl.map key t)
+        -> (Tree.Avl.floor compare key k t = None
+            <-> (forall (a : A),
+                  Tree.Binary.Contains a (Tree.Avl.convert.into.tree t) -> lt k (key a)))
+  := @Tree.Avl.floor.absence.specification.
+
+Example types_collection_all_delivers_tree_avl_floor_specification
+  : forall (A : Type) (K : Type) (compare : K -> K -> Comparison) (lt : K -> K -> Prop),
+      Ordered compare lt ->
+      forall (key : A -> K) (k : K) (a : A) (t : Tree.Avl A),
+        Tree.Avl.Ordered lt (Tree.Avl.map key t)
+        -> (Tree.Avl.floor compare key k t = Some a
+            <-> Tree.Binary.Contains a (Tree.Avl.convert.into.tree t)
+                /\ Closure.Reflexive lt (key a) k
+                /\ (forall (b : A),
+                      Tree.Binary.Contains b (Tree.Avl.convert.into.tree t)
+                      -> lt (key a) (key b) -> ~ Closure.Reflexive lt (key b) k))
+  := @Tree.Avl.floor.specification.
+
+Example types_collection_all_delivers_tree_avl_ceiling_absence_specification
+  : forall (A : Type) (K : Type) (compare : K -> K -> Comparison) (lt : K -> K -> Prop),
+      Ordered compare lt ->
+      forall (key : A -> K) (k : K) (t : Tree.Avl A),
+        Tree.Avl.Ordered lt (Tree.Avl.map key t)
+        -> (Tree.Avl.ceiling compare key k t = None
+            <-> (forall (a : A),
+                  Tree.Binary.Contains a (Tree.Avl.convert.into.tree t) -> lt (key a) k))
+  := @Tree.Avl.ceiling.absence.specification.
+
+Example types_collection_all_delivers_tree_avl_ceiling_specification
+  : forall (A : Type) (K : Type) (compare : K -> K -> Comparison) (lt : K -> K -> Prop),
+      Ordered compare lt ->
+      forall (key : A -> K) (k : K) (a : A) (t : Tree.Avl A),
+        Tree.Avl.Ordered lt (Tree.Avl.map key t)
+        -> (Tree.Avl.ceiling compare key k t = Some a
+            <-> Tree.Binary.Contains a (Tree.Avl.convert.into.tree t)
+                /\ Closure.Reflexive lt k (key a)
+                /\ (forall (b : A),
+                      Tree.Binary.Contains b (Tree.Avl.convert.into.tree t)
+                      -> lt (key b) (key a) -> ~ Closure.Reflexive lt k (key b)))
+  := @Tree.Avl.ceiling.specification.
+
 Example types_collection_all_delivers_map_sorted_tree_mapping_projection
   : forall (K : Type) (V : Type) (W : Type) (f : V -> W) (t : Tree.Avl (Product K V)),
       Tree.Avl.map Product.first (Tree.Avl.map (Product.map.second f) t) = Tree.Avl.map Product.first t
@@ -3032,6 +3228,128 @@ Example types_collection_all_delivers_map_sorted_filtering_retrieval
       Map.Sorted.find k (Map.Sorted.filter p m) = Some v
       <-> Map.Sorted.find k m = Some v /\ p k v = true
   := @Map.Sorted.filtering.retrieval.
+
+Example types_collection_all_computes_map_sorted_lookups
+  : Map.Sorted.minimum
+      (Map.Sorted.convert.from.list Nat0.compare
+        (Product.introduction 3%n0 false
+          :: Product.introduction 1%n0 true
+          :: Product.introduction 5%n0 true
+          :: [])%list)
+    = Some (Product.introduction 1%n0 true)
+    /\ Map.Sorted.maximum
+        (Map.Sorted.convert.from.list Nat0.compare
+          (Product.introduction 3%n0 false
+            :: Product.introduction 1%n0 true
+            :: Product.introduction 5%n0 true
+            :: [])%list)
+      = Some (Product.introduction 5%n0 true)
+    /\ Map.Sorted.floor 4%n0
+        (Map.Sorted.convert.from.list Nat0.compare
+          (Product.introduction 3%n0 false
+            :: Product.introduction 1%n0 true
+            :: Product.introduction 5%n0 true
+            :: [])%list)
+      = Some (Product.introduction 3%n0 false)
+    /\ Map.Sorted.ceiling 4%n0
+        (Map.Sorted.convert.from.list Nat0.compare
+          (Product.introduction 3%n0 false
+            :: Product.introduction 1%n0 true
+            :: Product.introduction 5%n0 true
+            :: [])%list)
+      = Some (Product.introduction 5%n0 true)
+    /\ Map.Sorted.floor 0%n0
+        (Map.Sorted.convert.from.list Nat0.compare
+          (Product.introduction 3%n0 false
+            :: Product.introduction 1%n0 true
+            :: Product.introduction 5%n0 true
+            :: [])%list)
+      = None
+  := conjoin (Identity.reflexivity _),
+      (conjoin (Identity.reflexivity _),
+        (conjoin (Identity.reflexivity _),
+          (conjoin (Identity.reflexivity _), (Identity.reflexivity _)))).
+
+Example types_collection_all_computes_map_sorted_union
+  : Map.Sorted.convert.into.list
+      (Map.Sorted.union Bool.and
+        (Map.Sorted.convert.from.list Nat0.compare
+          (Product.introduction 1%n0 true :: Product.introduction 2%n0 true :: [])%list)
+        (Map.Sorted.convert.from.list Nat0.compare
+          (Product.introduction 2%n0 false :: Product.introduction 3%n0 true :: [])%list))
+    = (Product.introduction 1%n0 true
+        :: Product.introduction 2%n0 false
+        :: Product.introduction 3%n0 true
+        :: [])%list
+  := Identity.reflexivity _.
+
+Example types_collection_all_delivers_map_sorted_minimum_absence_specification
+  : forall (K : Type) (compare : K -> K -> Comparison) (V : Type) (lt : K -> K -> Prop)
+      (C : Ordered compare lt) (m : Map.Sorted compare V),
+      Map.Sorted.minimum m = None <-> (forall (k : K), Map.Sorted.find k m = None)
+  := @Map.Sorted.minimum.absence.specification.
+
+Example types_collection_all_delivers_map_sorted_minimum_specification
+  : forall (K : Type) (compare : K -> K -> Comparison) (V : Type) (lt : K -> K -> Prop)
+      (C : Ordered compare lt) (k : K) (v : V) (m : Map.Sorted compare V),
+      Map.Sorted.minimum m = Some (Product.introduction k v)
+      <-> Map.Sorted.find k m = Some v
+          /\ (forall (j : K) (w : V), Map.Sorted.find j m = Some w -> Closure.Reflexive lt k j)
+  := @Map.Sorted.minimum.specification.
+
+Example types_collection_all_delivers_map_sorted_maximum_absence_specification
+  : forall (K : Type) (compare : K -> K -> Comparison) (V : Type) (lt : K -> K -> Prop)
+      (C : Ordered compare lt) (m : Map.Sorted compare V),
+      Map.Sorted.maximum m = None <-> (forall (k : K), Map.Sorted.find k m = None)
+  := @Map.Sorted.maximum.absence.specification.
+
+Example types_collection_all_delivers_map_sorted_maximum_specification
+  : forall (K : Type) (compare : K -> K -> Comparison) (V : Type) (lt : K -> K -> Prop)
+      (C : Ordered compare lt) (k : K) (v : V) (m : Map.Sorted compare V),
+      Map.Sorted.maximum m = Some (Product.introduction k v)
+      <-> Map.Sorted.find k m = Some v
+          /\ (forall (j : K) (w : V), Map.Sorted.find j m = Some w -> Closure.Reflexive lt j k)
+  := @Map.Sorted.maximum.specification.
+
+Example types_collection_all_delivers_map_sorted_floor_absence_specification
+  : forall (K : Type) (compare : K -> K -> Comparison) (V : Type) (lt : K -> K -> Prop)
+      (C : Ordered compare lt) (k : K) (m : Map.Sorted compare V),
+      Map.Sorted.floor k m = None
+      <-> (forall (j : K) (w : V), Map.Sorted.find j m = Some w -> lt k j)
+  := @Map.Sorted.floor.absence.specification.
+
+Example types_collection_all_delivers_map_sorted_floor_specification
+  : forall (K : Type) (compare : K -> K -> Comparison) (V : Type) (lt : K -> K -> Prop)
+      (C : Ordered compare lt) (k : K) (k' : K) (v : V) (m : Map.Sorted compare V),
+      Map.Sorted.floor k m = Some (Product.introduction k' v)
+      <-> Map.Sorted.find k' m = Some v
+          /\ Closure.Reflexive lt k' k
+          /\ (forall (j : K), lt k' j -> Closure.Reflexive lt j k -> Map.Sorted.find j m = None)
+  := @Map.Sorted.floor.specification.
+
+Example types_collection_all_delivers_map_sorted_ceiling_absence_specification
+  : forall (K : Type) (compare : K -> K -> Comparison) (V : Type) (lt : K -> K -> Prop)
+      (C : Ordered compare lt) (k : K) (m : Map.Sorted compare V),
+      Map.Sorted.ceiling k m = None
+      <-> (forall (j : K) (w : V), Map.Sorted.find j m = Some w -> lt j k)
+  := @Map.Sorted.ceiling.absence.specification.
+
+Example types_collection_all_delivers_map_sorted_ceiling_specification
+  : forall (K : Type) (compare : K -> K -> Comparison) (V : Type) (lt : K -> K -> Prop)
+      (C : Ordered compare lt) (k : K) (k' : K) (v : V) (m : Map.Sorted compare V),
+      Map.Sorted.ceiling k m = Some (Product.introduction k' v)
+      <-> Map.Sorted.find k' m = Some v
+          /\ Closure.Reflexive lt k k'
+          /\ (forall (j : K), lt j k' -> Closure.Reflexive lt k j -> Map.Sorted.find j m = None)
+  := @Map.Sorted.ceiling.specification.
+
+Example types_collection_all_delivers_map_sorted_union_retrieval
+  : forall (K : Type) (compare : K -> K -> Comparison) (V : Type) (lt : K -> K -> Prop)
+      (C : Ordered compare lt) (f : V -> V -> V) (k : K) (m1 : Map.Sorted compare V)
+      (m2 : Map.Sorted compare V),
+      Map.Sorted.find k (Map.Sorted.union f m1 m2)
+      = Option.adjoin f (Map.Sorted.find k m1) (Map.Sorted.find k m2)
+  := @Map.Sorted.union.retrieval.
 
 Example types_collection_all_computes_list_summation
   : List.summation Nat0.add Nat0.Zero Nat0.increment (1%n0 :: 2%n0 :: 3%n0 :: [])%list = 9%n0

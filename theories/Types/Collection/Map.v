@@ -771,6 +771,46 @@ Definition find := fun {K : Type} {compare : K -> K -> Comparison} {V : Type} (k
                     (m : Sorted compare V) .
   tree.find compare k (convert.into.avl m).
 
+(* The pair with the smallest key; [None] on the empty map. *)
+(* Map.Sorted.minimum *)
+(* [forall {K : Type} {compare : K -> K -> Comparison} {V : Type},
+ *   Sorted compare V -> Option (Product K V)]
+ *)
+Definition minimum := fun {K : Type} {compare : K -> K -> Comparison} {V : Type}
+                       (m : Sorted compare V) .
+  Tree.Avl.minimum (convert.into.avl m).
+
+(* The pair with the greatest key; [None] on the empty map. *)
+(* Map.Sorted.maximum *)
+(* [forall {K : Type} {compare : K -> K -> Comparison} {V : Type},
+ *   Sorted compare V -> Option (Product K V)]
+ *)
+Definition maximum := fun {K : Type} {compare : K -> K -> Comparison} {V : Type}
+                       (m : Sorted compare V) .
+  Tree.Avl.maximum (convert.into.avl m).
+
+(* The pair whose key is the greatest at or below [k]; [None] where every key
+ * is above [k].
+ *)
+(* Map.Sorted.floor *)
+(* [forall {K : Type} {compare : K -> K -> Comparison} {V : Type},
+ *   K -> Sorted compare V -> Option (Product K V)]
+ *)
+Definition floor := fun {K : Type} {compare : K -> K -> Comparison} {V : Type} (k : K)
+                     (m : Sorted compare V) .
+  Tree.Avl.floor compare Product.first k (convert.into.avl m).
+
+(* The pair whose key is the least at or above [k]; [None] where every key is
+ * below [k].
+ *)
+(* Map.Sorted.ceiling *)
+(* [forall {K : Type} {compare : K -> K -> Comparison} {V : Type},
+ *   K -> Sorted compare V -> Option (Product K V)]
+ *)
+Definition ceiling := fun {K : Type} {compare : K -> K -> Comparison} {V : Type} (k : K)
+                       (m : Sorted compare V) .
+  Tree.Avl.ceiling compare Product.first k (convert.into.avl m).
+
 Module test. (* Map.Sorted.test *)
 
 (* Whether [find] finds a value at the key. *)
@@ -868,6 +908,27 @@ Definition filter
       | false => remove k acc
       end)
     m m.
+
+(* The keys of both maps; at a key of both, [f] merges the value in [m1] with
+ * the value in [m2].
+ *)
+(* Map.Sorted.union *)
+(* [forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop},
+ *   Ordered compare lt -> (V -> V -> V) -> Sorted compare V -> Sorted compare V
+ *   -> Sorted compare V]
+ *)
+Definition union
+  := fun {K : Type} {compare : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
+      {C : Ordered compare lt} (f : V -> V -> V) (m1 : Sorted compare V) (m2 : Sorted compare V) .
+  fold
+    (fun (acc : Sorted compare V) (k : K) (v2 : V) .
+      insert k
+        (match find k m1 with
+         | None    => v2
+         | Some v1 => f v1 v2
+         end)
+        acc)
+    m1 m2.
 
 (* The same tree inside: two maps of the same pairs in trees of two shapes
  * are two values.
@@ -1944,6 +2005,511 @@ Proof.
 Qed.
 
 End filtering. (* Map.Sorted.filtering *)
+
+Module minimum. (* Map.Sorted.minimum *)
+
+Module absence. (* Map.Sorted.minimum.absence *)
+
+(* Map.Sorted.minimum.absence.specification *)
+Theorem specification
+  : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
+      {C : Ordered compare lt} (m : Sorted compare V),
+      minimum m = None <-> (forall (k : K), find k m = None).
+Proof.
+  intros K compare V lt C m.
+  let proof o := Map.Sorted.order &m.
+  let proof search
+    := fun (j : &K) (w : &V) . tree.search.specification &C j w (convert.into.avl &m) &o.
+  let proof lookup := Tree.Avl.minimum.absence.specification (convert.into.avl &m).
+  divide et impera.
+  - intros e k.
+    modus aequans &lookup, &e |- empty.
+    match (find &k &m) with | None | Some v end |- found.
+    + quod idem est.
+    + let proof c := modus aequans (&search &k &v), &found.
+      ex (&empty (Product.introduction &k &v) &c) quodlibet.
+  - intro none.
+    lemma empty
+      : forall (b : Product &K &V),
+          ~ Tree.Binary.Contains b (Tree.Avl.convert.into.tree (convert.into.avl &m)).
+    {
+      intro b.
+      simpl (~ _) in |- *.
+      intro c.
+      match &b with | introduction j w end.
+      let proof found : find &j &m = Some &w
+        := modus aequans (&search &j &w), &c.
+      leibniz (&none &j) in &found.
+      ex &found quodlibet.
+    }
+    ipso (modus aequans &lookup, &empty).
+Qed.
+
+End absence. (* Map.Sorted.minimum.absence *)
+
+(* Map.Sorted.minimum.specification *)
+Theorem specification
+  : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
+      {C : Ordered compare lt} (k : K) (v : V) (m : Sorted compare V),
+      minimum m = Some (Product.introduction k v)
+      <-> find k m = Some v
+          /\ (forall (j : K) (w : V), find j m = Some w -> Closure.Reflexive lt k j).
+Proof.
+  intros K compare V lt C k v m.
+  let proof o := Map.Sorted.order &m.
+  let proof search
+    := fun (j : &K) (w : &V) . tree.search.specification &C j w (convert.into.avl &m) &o.
+  let proof lookup
+    := Tree.Avl.minimum.specification
+        &C Product.first (Product.introduction &k &v) (convert.into.avl &m) &o.
+  divide et impera.
+  - intro e.
+    modus aequans &lookup, &e |- d.
+    match &d with | c least end.
+    let proof found := modus aequans (&search &k &v), &c.
+    lemma least'
+      : forall (j : &K) (w : &V), find j &m = Some w -> Closure.Reflexive &lt &k j.
+    {
+      intros j w fj.
+      let proof cj := modus aequans (&search &j &w), &fj.
+      ipso (&least (Product.introduction &j &w) &cj).
+    }
+    ipso (conjoin &found, &least').
+  - intro d.
+    match &d with | found least end.
+    let proof c := modus aequans (&search &k &v), &found.
+    lemma least'
+      : forall (b : Product &K &V),
+          Tree.Binary.Contains b (Tree.Avl.convert.into.tree (convert.into.avl &m))
+          -> Closure.Reflexive &lt &k (Product.first b).
+    {
+      intros b cb.
+      match &b with | introduction j w end.
+      let proof fj := modus aequans (&search &j &w), &cb.
+      ipso (&least &j &w &fj).
+    }
+    ipso (modus aequans &lookup, (conjoin &c, &least')).
+Qed.
+
+End minimum. (* Map.Sorted.minimum *)
+
+Module maximum. (* Map.Sorted.maximum *)
+
+Module absence. (* Map.Sorted.maximum.absence *)
+
+(* Map.Sorted.maximum.absence.specification *)
+Theorem specification
+  : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
+      {C : Ordered compare lt} (m : Sorted compare V),
+      maximum m = None <-> (forall (k : K), find k m = None).
+Proof.
+  intros K compare V lt C m.
+  let proof o := Map.Sorted.order &m.
+  let proof search
+    := fun (j : &K) (w : &V) . tree.search.specification &C j w (convert.into.avl &m) &o.
+  let proof lookup := Tree.Avl.maximum.absence.specification (convert.into.avl &m).
+  divide et impera.
+  - intros e k.
+    modus aequans &lookup, &e |- empty.
+    match (find &k &m) with | None | Some v end |- found.
+    + quod idem est.
+    + let proof c := modus aequans (&search &k &v), &found.
+      ex (&empty (Product.introduction &k &v) &c) quodlibet.
+  - intro none.
+    lemma empty
+      : forall (b : Product &K &V),
+          ~ Tree.Binary.Contains b (Tree.Avl.convert.into.tree (convert.into.avl &m)).
+    {
+      intro b.
+      simpl (~ _) in |- *.
+      intro c.
+      match &b with | introduction j w end.
+      let proof found : find &j &m = Some &w
+        := modus aequans (&search &j &w), &c.
+      leibniz (&none &j) in &found.
+      ex &found quodlibet.
+    }
+    ipso (modus aequans &lookup, &empty).
+Qed.
+
+End absence. (* Map.Sorted.maximum.absence *)
+
+(* Map.Sorted.maximum.specification *)
+Theorem specification
+  : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
+      {C : Ordered compare lt} (k : K) (v : V) (m : Sorted compare V),
+      maximum m = Some (Product.introduction k v)
+      <-> find k m = Some v
+          /\ (forall (j : K) (w : V), find j m = Some w -> Closure.Reflexive lt j k).
+Proof.
+  intros K compare V lt C k v m.
+  let proof o := Map.Sorted.order &m.
+  let proof search
+    := fun (j : &K) (w : &V) . tree.search.specification &C j w (convert.into.avl &m) &o.
+  let proof lookup
+    := Tree.Avl.maximum.specification
+        &C Product.first (Product.introduction &k &v) (convert.into.avl &m) &o.
+  divide et impera.
+  - intro e.
+    modus aequans &lookup, &e |- d.
+    match &d with | c greatest end.
+    let proof found := modus aequans (&search &k &v), &c.
+    lemma greatest'
+      : forall (j : &K) (w : &V), find j &m = Some w -> Closure.Reflexive &lt j &k.
+    {
+      intros j w fj.
+      let proof cj := modus aequans (&search &j &w), &fj.
+      ipso (&greatest (Product.introduction &j &w) &cj).
+    }
+    ipso (conjoin &found, &greatest').
+  - intro d.
+    match &d with | found greatest end.
+    let proof c := modus aequans (&search &k &v), &found.
+    lemma greatest'
+      : forall (b : Product &K &V),
+          Tree.Binary.Contains b (Tree.Avl.convert.into.tree (convert.into.avl &m))
+          -> Closure.Reflexive &lt (Product.first b) &k.
+    {
+      intros b cb.
+      match &b with | introduction j w end.
+      let proof fj := modus aequans (&search &j &w), &cb.
+      ipso (&greatest &j &w &fj).
+    }
+    ipso (modus aequans &lookup, (conjoin &c, &greatest')).
+Qed.
+
+End maximum. (* Map.Sorted.maximum *)
+
+Module floor. (* Map.Sorted.floor *)
+
+Module absence. (* Map.Sorted.floor.absence *)
+
+(* Map.Sorted.floor.absence.specification *)
+Theorem specification
+  : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
+      {C : Ordered compare lt} (k : K) (m : Sorted compare V),
+      floor k m = None <-> (forall (j : K) (w : V), find j m = Some w -> lt k j).
+Proof.
+  intros K compare V lt C k m.
+  let proof o := Map.Sorted.order &m.
+  let proof search
+    := fun (j : &K) (w : &V) . tree.search.specification &C j w (convert.into.avl &m) &o.
+  let proof lookup
+    := Tree.Avl.floor.absence.specification &C Product.first &k (convert.into.avl &m) &o.
+  divide et impera.
+  - intros e j w fj.
+    modus aequans &lookup, &e |- above.
+    let proof cj := modus aequans (&search &j &w), &fj.
+    ipso (&above (Product.introduction &j &w) &cj).
+  - intro above.
+    lemma above'
+      : forall (b : Product &K &V),
+          Tree.Binary.Contains b (Tree.Avl.convert.into.tree (convert.into.avl &m))
+          -> &lt &k (Product.first b).
+    {
+      intros b cb.
+      match &b with | introduction j w end.
+      let proof fj := modus aequans (&search &j &w), &cb.
+      ipso (&above &j &w &fj).
+    }
+    ipso (modus aequans &lookup, &above').
+Qed.
+
+End absence. (* Map.Sorted.floor.absence *)
+
+(* Map.Sorted.floor.specification *)
+Theorem specification
+  : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
+      {C : Ordered compare lt} (k : K) (k' : K) (v : V) (m : Sorted compare V),
+      floor k m = Some (Product.introduction k' v)
+      <-> find k' m = Some v
+          /\ Closure.Reflexive lt k' k
+          /\ (forall (j : K), lt k' j -> Closure.Reflexive lt j k -> find j m = None).
+Proof.
+  intros K compare V lt C k k' v m.
+  let proof o := Map.Sorted.order &m.
+  let proof search
+    := fun (j : &K) (w : &V) . tree.search.specification &C j w (convert.into.avl &m) &o.
+  let proof lookup
+    := Tree.Avl.floor.specification
+        &C Product.first &k (Product.introduction &k' &v) (convert.into.avl &m) &o.
+  divide et impera.
+  - intro e.
+    modus aequans &lookup, &e |- d.
+    match &d with | c rest end.
+    match &rest with | below between end.
+    let proof found := modus aequans (&search &k' &v), &c.
+    lemma absent
+      : forall (j : &K), &lt &k' j -> Closure.Reflexive &lt j &k -> find j &m = None.
+    {
+      intros j g r.
+      match (find &j &m) with | None | Some w end |- fj.
+      - quod idem est.
+      - let proof cj := modus aequans (&search &j &w), &fj.
+        ex (&between (Product.introduction &j &w) &cj &g &r) quodlibet.
+    }
+    ipso (conjoin &found, (conjoin &below, &absent)).
+  - intro d.
+    match &d with | found rest end.
+    match &rest with | below absent end.
+    let proof c := modus aequans (&search &k' &v), &found.
+    lemma between
+      : forall (b : Product &K &V),
+          Tree.Binary.Contains b (Tree.Avl.convert.into.tree (convert.into.avl &m))
+          -> &lt &k' (Product.first b) -> ~ Closure.Reflexive &lt (Product.first b) &k.
+    {
+      intros b cb g.
+      match &b with | introduction j w end.
+      simpl (~ _) in |- *.
+      intro r.
+      let proof fj : find &j &m = Some &w
+        := modus aequans (&search &j &w), &cb.
+      leibniz (&absent &j &g &r) in &fj.
+      ex &fj quodlibet.
+    }
+    ipso (modus aequans &lookup, (conjoin &c, (conjoin &below, &between))).
+Qed.
+
+End floor. (* Map.Sorted.floor *)
+
+Module ceiling. (* Map.Sorted.ceiling *)
+
+Module absence. (* Map.Sorted.ceiling.absence *)
+
+(* Map.Sorted.ceiling.absence.specification *)
+Theorem specification
+  : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
+      {C : Ordered compare lt} (k : K) (m : Sorted compare V),
+      ceiling k m = None <-> (forall (j : K) (w : V), find j m = Some w -> lt j k).
+Proof.
+  intros K compare V lt C k m.
+  let proof o := Map.Sorted.order &m.
+  let proof search
+    := fun (j : &K) (w : &V) . tree.search.specification &C j w (convert.into.avl &m) &o.
+  let proof lookup
+    := Tree.Avl.ceiling.absence.specification &C Product.first &k (convert.into.avl &m) &o.
+  divide et impera.
+  - intros e j w fj.
+    modus aequans &lookup, &e |- below.
+    let proof cj := modus aequans (&search &j &w), &fj.
+    ipso (&below (Product.introduction &j &w) &cj).
+  - intro below.
+    lemma below'
+      : forall (b : Product &K &V),
+          Tree.Binary.Contains b (Tree.Avl.convert.into.tree (convert.into.avl &m))
+          -> &lt (Product.first b) &k.
+    {
+      intros b cb.
+      match &b with | introduction j w end.
+      let proof fj := modus aequans (&search &j &w), &cb.
+      ipso (&below &j &w &fj).
+    }
+    ipso (modus aequans &lookup, &below').
+Qed.
+
+End absence. (* Map.Sorted.ceiling.absence *)
+
+(* Map.Sorted.ceiling.specification *)
+Theorem specification
+  : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
+      {C : Ordered compare lt} (k : K) (k' : K) (v : V) (m : Sorted compare V),
+      ceiling k m = Some (Product.introduction k' v)
+      <-> find k' m = Some v
+          /\ Closure.Reflexive lt k k'
+          /\ (forall (j : K), lt j k' -> Closure.Reflexive lt k j -> find j m = None).
+Proof.
+  intros K compare V lt C k k' v m.
+  let proof o := Map.Sorted.order &m.
+  let proof search
+    := fun (j : &K) (w : &V) . tree.search.specification &C j w (convert.into.avl &m) &o.
+  let proof lookup
+    := Tree.Avl.ceiling.specification
+        &C Product.first &k (Product.introduction &k' &v) (convert.into.avl &m) &o.
+  divide et impera.
+  - intro e.
+    modus aequans &lookup, &e |- d.
+    match &d with | c rest end.
+    match &rest with | above between end.
+    let proof found := modus aequans (&search &k' &v), &c.
+    lemma absent
+      : forall (j : &K), &lt j &k' -> Closure.Reflexive &lt &k j -> find j &m = None.
+    {
+      intros j g r.
+      match (find &j &m) with | None | Some w end |- fj.
+      - quod idem est.
+      - let proof cj := modus aequans (&search &j &w), &fj.
+        ex (&between (Product.introduction &j &w) &cj &g &r) quodlibet.
+    }
+    ipso (conjoin &found, (conjoin &above, &absent)).
+  - intro d.
+    match &d with | found rest end.
+    match &rest with | above absent end.
+    let proof c := modus aequans (&search &k' &v), &found.
+    lemma between
+      : forall (b : Product &K &V),
+          Tree.Binary.Contains b (Tree.Avl.convert.into.tree (convert.into.avl &m))
+          -> &lt (Product.first b) &k' -> ~ Closure.Reflexive &lt &k (Product.first b).
+    {
+      intros b cb g.
+      match &b with | introduction j w end.
+      simpl (~ _) in |- *.
+      intro r.
+      let proof fj : find &j &m = Some &w
+        := modus aequans (&search &j &w), &cb.
+      leibniz (&absent &j &g &r) in &fj.
+      ex &fj quodlibet.
+    }
+    ipso (modus aequans &lookup, (conjoin &c, (conjoin &above, &between))).
+Qed.
+
+End ceiling. (* Map.Sorted.ceiling *)
+
+Module union. (* Map.Sorted.union *)
+
+(* The fold inserts at each key of [m2] the value merged from both maps, so
+ * the keys of [m2] are found with that value, every other key as in [m1].
+ *)
+(* Map.Sorted.union.retrieval *)
+Theorem retrieval
+  : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
+      {C : Ordered compare lt} (f : V -> V -> V) (k : K) (m1 : Sorted compare V)
+      (m2 : Sorted compare V),
+      find k (union f m1 m2) = Option.adjoin f (find k m1) (find k m2).
+Proof.
+  intros K compare V lt C f k m1 m2.
+  lemma unvisited
+    : forall (g : &K -> &V -> &V) (i : &K) (l : List (Product &K &V)) (acc : Sorted &compare &V),
+        (forall (w : &V), ~ (l contains_member (Product.introduction i w))%list)
+        -> find i
+            (List.fold.left
+              (fun (a : Sorted &compare &V) (p : Product &K &V) .
+                insert (Product.first p) (g (Product.first p) (Product.second p)) a)
+              acc l)
+          = find i acc.
+  {
+    intros g i l.
+    match &l with | | q l' by IH end per List.induction.
+    - intros acc h.
+      quod idem est.
+    - intros acc h.
+      match &q with | introduction j w end.
+      lemma ne : ~ (&i = &j).
+      {
+        simpl (~ _) in |- *.
+        intro e.
+        lemma c
+          : ((Product.introduction &j &w :: &l') contains_member (Product.introduction &i &w))%list.
+        {
+          simpl in |- *.
+          leibniz &e in |- *.
+          ipso (disjoin (Identity.reflexivity (Product.introduction &j &w)), _).
+        }
+        ex (&h &w &c) quodlibet.
+      }
+      lemma h' : forall (u : &V), ~ (&l' contains_member (Product.introduction &i u))%list.
+      {
+        intro u.
+        simpl (~ _) in |- *.
+        intro c.
+        lemma c'
+          : ((Product.introduction &j &w :: &l') contains_member (Product.introduction &i u))%list.
+        {
+          simpl in |- *.
+          ipso (disjoin _, &c).
+        }
+        ex (&h u &c') quodlibet.
+      }
+      let proof facto
+        := Identity.transitivity
+            (&IH (insert &j (&g &j &w) acc) &h')
+            (insertion.independence &i &j (&g &j &w) acc &ne).
+      ipso facto.
+  }
+  lemma visited
+    : forall (g : &K -> &V -> &V) (i : &K) (w : &V) (l : List (Product &K &V))
+        (acc : Sorted &compare &V),
+        List.Sorted
+          (fun (p : Product &K &V) (q : Product &K &V) .
+            Ordered.less_than &compare (Product.first p) (Product.first q))
+          l
+        -> (l contains_member (Product.introduction i w))%list
+        -> find i
+            (List.fold.left
+              (fun (a : Sorted &compare &V) (p : Product &K &V) .
+                insert (Product.first p) (g (Product.first p) (Product.second p)) a)
+              acc l)
+          = Some (g i w).
+  {
+    intros g i w l.
+    match &l with | | q l' by IH end per List.induction.
+    - intros acc s c.
+      ex &c quodlibet.
+    - intros acc s c.
+      match &q with | introduction j u end.
+      simpl in &s.
+      match &s with | below s' end.
+      simpl in &c.
+      match &c with | e | c' end.
+      + let proof ij := congru Product.first, &e.
+        let proof wu := congru Product.second, &e.
+        simpl in &ij, &wu.
+        leibniz &ij, &wu in |- *.
+        lemma none : forall (z : &V), ~ (&l' contains_member (Product.introduction &j z))%list.
+        {
+          intro z.
+          simpl (~ _) in |- *.
+          intro cz.
+          let proof b : Ordered.less_than &compare &j &j = true
+            := List.quantification.all.forward.specification &below (Product.introduction &j z) &cz.
+          let proof r := modus aequans (Ordered.order.strict.reflection &j &j), &b.
+          ex (Ordered.order.strict.irreflexivity &j &r) quodlibet.
+        }
+        let proof facto
+          := Identity.transitivity
+              (&unvisited &g &j &l' (insert &j (&g &j &u) acc) &none)
+              (insertion.retrieval &j (&g &j &u) acc).
+        ipso facto.
+      + ipso (&IH (insert &j (&g &j &u) acc) &s' &c').
+  }
+  let g : &K -> &V -> &V
+    := fun (j : &K) (v2 : &V) .
+        match find j &m1 with
+        | None    => v2
+        | Some v1 => &f v1 v2
+        end.
+  match (find &k &m2) with | None | Some w end |- found.
+  - lemma h
+      : forall (w : &V), ~ (convert.into.list &m2 contains_member (Product.introduction &k w))%list.
+    {
+      intro w.
+      simpl (~ _) in |- *.
+      intro c.
+      modus aequans (conversion.retrieval &k w &m2), &c |- e.
+      leibniz &found in &e.
+      ex &e quodlibet.
+    }
+    lemma kept : find &k (union &f &m1 &m2) = find &k &m1.
+    {
+      ipso (&unvisited &g &k (convert.into.list &m2) &m1 &h).
+    }
+    leibniz &kept in |- *.
+    match (find &k &m1) with | None | Some v1 end; quod idem est.
+  - modus aequans (conversion.retrieval &k &w &m2), &found |- c.
+    lemma merged
+      : find &k (union &f &m1 &m2)
+        = Some
+            (match find &k &m1 with
+             | None    => &w
+             | Some v1 => &f v1 &w
+             end).
+    {
+      ipso (&visited &g &k &w (convert.into.list &m2) &m1 (conversion.order &m2) &c).
+    }
+    leibniz &merged in |- *.
+    match (find &k &m1) with | None | Some v1 end; quod idem est.
+Qed.
+
+End union. (* Map.Sorted.union *)
 
 Module equality. (* Map.Sorted.equality *)
 

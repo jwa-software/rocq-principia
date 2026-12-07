@@ -11,6 +11,7 @@ From Principia Require Import Types.Base.Comparison.
 From Principia Require Import Types.Collection.List.
 From Principia Require Import Types.Collection.Tree.
 From Principia Require Import Types.Former.Assert.
+From Principia Require Import Types.Former.Option.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Container.
@@ -188,6 +189,34 @@ End test. (* Menge.Sorted.test *)
 (* [forall {A : Type} {compare : A -> A -> Comparison}, A -> Sorted compare -> Prop] *)
 Definition Contains := fun {A : Type} {compare : A -> A -> Comparison} (a : A) (s : Sorted compare) .
   test.member a s = true.
+
+(* The smallest element; [None] on the empty set. *)
+(* Menge.Sorted.minimum *)
+(* [forall {A : Type} {compare : A -> A -> Comparison}, Sorted compare -> Option A] *)
+Definition minimum := fun {A : Type} {compare : A -> A -> Comparison} (s : Sorted compare) .
+  Tree.Avl.minimum (convert.into.avl s).
+
+(* The greatest element; [None] on the empty set. *)
+(* Menge.Sorted.maximum *)
+(* [forall {A : Type} {compare : A -> A -> Comparison}, Sorted compare -> Option A] *)
+Definition maximum := fun {A : Type} {compare : A -> A -> Comparison} (s : Sorted compare) .
+  Tree.Avl.maximum (convert.into.avl s).
+
+(* The greatest element at or below [a]; [None] where every element is above
+ * [a].
+ *)
+(* Menge.Sorted.floor *)
+(* [forall {A : Type} {compare : A -> A -> Comparison}, A -> Sorted compare -> Option A] *)
+Definition floor := fun {A : Type} {compare : A -> A -> Comparison} (a : A) (s : Sorted compare) .
+  Tree.Avl.floor compare (fun (b : A) . b) a (convert.into.avl s).
+
+(* The least element at or above [a]; [None] where every element is below
+ * [a].
+ *)
+(* Menge.Sorted.ceiling *)
+(* [forall {A : Type} {compare : A -> A -> Comparison}, A -> Sorted compare -> Option A] *)
+Definition ceiling := fun {A : Type} {compare : A -> A -> Comparison} (a : A) (s : Sorted compare) .
+  Tree.Avl.ceiling compare (fun (b : A) . b) a (convert.into.avl s).
 
 (* The elements that pass [p], gathered into a set of their own. *)
 (* Menge.Sorted.filter *)
@@ -646,6 +675,390 @@ Qed.
 End list. (* Menge.Sorted.conversion.list *)
 
 End conversion. (* Menge.Sorted.conversion *)
+
+Module minimum. (* Menge.Sorted.minimum *)
+
+Module absence. (* Menge.Sorted.minimum.absence *)
+
+(* Menge.Sorted.minimum.absence.specification *)
+Theorem specification
+  : forall {A : Type} {compare : A -> A -> Comparison} {lt : A -> A -> Prop}
+      {C : Ordered compare lt} (s : Sorted compare),
+      minimum s = None <-> (forall (a : A), test.member a s = false).
+Proof.
+  intros A compare lt C s.
+  match &s with | introduction t p end.
+  let proof parts := Biconditional.forward.elimination (Tree.Avl.validity.reflection &C &t) &p.
+  match &parts with | m rest end.
+  match &rest with | bt o end.
+  let proof lookup := Tree.Avl.minimum.absence.specification &t.
+  divide et impera.
+  - intro e.
+    modus aequans &lookup, &e |- empty.
+    lemma facto : forall (a : &A), Tree.Avl.test.member &compare a &t = false.
+    {
+      intro a.
+      match (Tree.Avl.test.member &compare &a &t) with | | end |- found.
+      - let proof c := modus aequans (Tree.Avl.search.specification &C &a &t &o), &found.
+        ex (&empty &a &c) quodlibet.
+      - quod idem est.
+    }
+    ipso facto.
+  - intro none.
+    lemma empty : forall (a : &A), ~ Tree.Binary.Contains a (Tree.Avl.convert.into.tree &t).
+    {
+      intro a.
+      simpl (~ _) in |- *.
+      intro c.
+      let proof found : Tree.Avl.test.member &compare &a &t = true
+        := modus aequans (Tree.Avl.search.specification &C &a &t &o), &c.
+      let proof absent : Tree.Avl.test.member &compare &a &t = false := &none &a.
+      leibniz &absent in &found.
+      ex &found quodlibet.
+    }
+    ipso (modus aequans &lookup, &empty).
+Qed.
+
+End absence. (* Menge.Sorted.minimum.absence *)
+
+(* Menge.Sorted.minimum.specification *)
+Theorem specification
+  : forall {A : Type} {compare : A -> A -> Comparison} {lt : A -> A -> Prop}
+      {C : Ordered compare lt} (a : A) (s : Sorted compare),
+      minimum s = Some a
+      <-> test.member a s = true
+          /\ (forall (b : A), test.member b s = true -> Closure.Reflexive lt a b).
+Proof.
+  intros A compare lt C a s.
+  match &s with | introduction t p end.
+  let proof parts := Biconditional.forward.elimination (Tree.Avl.validity.reflection &C &t) &p.
+  match &parts with | m rest end.
+  match &rest with | bt o end.
+  lemma o' : Tree.Avl.Ordered &lt (Tree.Avl.map (fun (x : &A) . x) &t).
+  {
+    leibniz (Tree.Avl.mapping.identity &t) in |- *.
+    ipso &o.
+  }
+  let proof lookup := Tree.Avl.minimum.specification &C (fun (x : &A) . x) &a &t &o'.
+  divide et impera.
+  - intro e.
+    modus aequans &lookup, &e |- d.
+    match &d with | c least end.
+    let proof found := modus aequans (Tree.Avl.search.specification &C &a &t &o), &c.
+    lemma least'
+      : forall (b : &A), Tree.Avl.test.member &compare b &t = true -> Closure.Reflexive &lt &a b.
+    {
+      intros b fb.
+      let proof cb := modus aequans (Tree.Avl.search.specification &C &b &t &o), &fb.
+      ipso (&least &b &cb).
+    }
+    ipso (conjoin &found, &least').
+  - intro d.
+    match &d with | found least end.
+    let proof c := modus aequans (Tree.Avl.search.specification &C &a &t &o), &found.
+    lemma least'
+      : forall (b : &A),
+          Tree.Binary.Contains b (Tree.Avl.convert.into.tree &t) -> Closure.Reflexive &lt &a b.
+    {
+      intros b cb.
+      let proof fb := modus aequans (Tree.Avl.search.specification &C &b &t &o), &cb.
+      ipso (&least &b &fb).
+    }
+    ipso (modus aequans &lookup, (conjoin &c, &least')).
+Qed.
+
+End minimum. (* Menge.Sorted.minimum *)
+
+Module maximum. (* Menge.Sorted.maximum *)
+
+Module absence. (* Menge.Sorted.maximum.absence *)
+
+(* Menge.Sorted.maximum.absence.specification *)
+Theorem specification
+  : forall {A : Type} {compare : A -> A -> Comparison} {lt : A -> A -> Prop}
+      {C : Ordered compare lt} (s : Sorted compare),
+      maximum s = None <-> (forall (a : A), test.member a s = false).
+Proof.
+  intros A compare lt C s.
+  match &s with | introduction t p end.
+  let proof parts := Biconditional.forward.elimination (Tree.Avl.validity.reflection &C &t) &p.
+  match &parts with | m rest end.
+  match &rest with | bt o end.
+  let proof lookup := Tree.Avl.maximum.absence.specification &t.
+  divide et impera.
+  - intro e.
+    modus aequans &lookup, &e |- empty.
+    lemma facto : forall (a : &A), Tree.Avl.test.member &compare a &t = false.
+    {
+      intro a.
+      match (Tree.Avl.test.member &compare &a &t) with | | end |- found.
+      - let proof c := modus aequans (Tree.Avl.search.specification &C &a &t &o), &found.
+        ex (&empty &a &c) quodlibet.
+      - quod idem est.
+    }
+    ipso facto.
+  - intro none.
+    lemma empty : forall (a : &A), ~ Tree.Binary.Contains a (Tree.Avl.convert.into.tree &t).
+    {
+      intro a.
+      simpl (~ _) in |- *.
+      intro c.
+      let proof found : Tree.Avl.test.member &compare &a &t = true
+        := modus aequans (Tree.Avl.search.specification &C &a &t &o), &c.
+      let proof absent : Tree.Avl.test.member &compare &a &t = false := &none &a.
+      leibniz &absent in &found.
+      ex &found quodlibet.
+    }
+    ipso (modus aequans &lookup, &empty).
+Qed.
+
+End absence. (* Menge.Sorted.maximum.absence *)
+
+(* Menge.Sorted.maximum.specification *)
+Theorem specification
+  : forall {A : Type} {compare : A -> A -> Comparison} {lt : A -> A -> Prop}
+      {C : Ordered compare lt} (a : A) (s : Sorted compare),
+      maximum s = Some a
+      <-> test.member a s = true
+          /\ (forall (b : A), test.member b s = true -> Closure.Reflexive lt b a).
+Proof.
+  intros A compare lt C a s.
+  match &s with | introduction t p end.
+  let proof parts := Biconditional.forward.elimination (Tree.Avl.validity.reflection &C &t) &p.
+  match &parts with | m rest end.
+  match &rest with | bt o end.
+  lemma o' : Tree.Avl.Ordered &lt (Tree.Avl.map (fun (x : &A) . x) &t).
+  {
+    leibniz (Tree.Avl.mapping.identity &t) in |- *.
+    ipso &o.
+  }
+  let proof lookup := Tree.Avl.maximum.specification &C (fun (x : &A) . x) &a &t &o'.
+  divide et impera.
+  - intro e.
+    modus aequans &lookup, &e |- d.
+    match &d with | c greatest end.
+    let proof found := modus aequans (Tree.Avl.search.specification &C &a &t &o), &c.
+    lemma greatest'
+      : forall (b : &A), Tree.Avl.test.member &compare b &t = true -> Closure.Reflexive &lt b &a.
+    {
+      intros b fb.
+      let proof cb := modus aequans (Tree.Avl.search.specification &C &b &t &o), &fb.
+      ipso (&greatest &b &cb).
+    }
+    ipso (conjoin &found, &greatest').
+  - intro d.
+    match &d with | found greatest end.
+    let proof c := modus aequans (Tree.Avl.search.specification &C &a &t &o), &found.
+    lemma greatest'
+      : forall (b : &A),
+          Tree.Binary.Contains b (Tree.Avl.convert.into.tree &t) -> Closure.Reflexive &lt b &a.
+    {
+      intros b cb.
+      let proof fb := modus aequans (Tree.Avl.search.specification &C &b &t &o), &cb.
+      ipso (&greatest &b &fb).
+    }
+    ipso (modus aequans &lookup, (conjoin &c, &greatest')).
+Qed.
+
+End maximum. (* Menge.Sorted.maximum *)
+
+Module floor. (* Menge.Sorted.floor *)
+
+Module absence. (* Menge.Sorted.floor.absence *)
+
+(* Menge.Sorted.floor.absence.specification *)
+Theorem specification
+  : forall {A : Type} {compare : A -> A -> Comparison} {lt : A -> A -> Prop}
+      {C : Ordered compare lt} (a : A) (s : Sorted compare),
+      floor a s = None <-> (forall (b : A), test.member b s = true -> lt a b).
+Proof.
+  intros A compare lt C a s.
+  match &s with | introduction t p end.
+  let proof parts := Biconditional.forward.elimination (Tree.Avl.validity.reflection &C &t) &p.
+  match &parts with | m rest end.
+  match &rest with | bt o end.
+  lemma o' : Tree.Avl.Ordered &lt (Tree.Avl.map (fun (x : &A) . x) &t).
+  {
+    leibniz (Tree.Avl.mapping.identity &t) in |- *.
+    ipso &o.
+  }
+  let proof lookup := Tree.Avl.floor.absence.specification &C (fun (x : &A) . x) &a &t &o'.
+  divide et impera.
+  - intros e b fb.
+    modus aequans &lookup, &e |- above.
+    let proof cb := modus aequans (Tree.Avl.search.specification &C &b &t &o), &fb.
+    ipso (&above &b &cb).
+  - intro above.
+    lemma above'
+      : forall (b : &A), Tree.Binary.Contains b (Tree.Avl.convert.into.tree &t) -> &lt &a b.
+    {
+      intros b cb.
+      let proof fb := modus aequans (Tree.Avl.search.specification &C &b &t &o), &cb.
+      ipso (&above &b &fb).
+    }
+    ipso (modus aequans &lookup, &above').
+Qed.
+
+End absence. (* Menge.Sorted.floor.absence *)
+
+(* Menge.Sorted.floor.specification *)
+Theorem specification
+  : forall {A : Type} {compare : A -> A -> Comparison} {lt : A -> A -> Prop}
+      {C : Ordered compare lt} (a : A) (b : A) (s : Sorted compare),
+      floor a s = Some b
+      <-> test.member b s = true
+          /\ Closure.Reflexive lt b a
+          /\ (forall (c : A), lt b c -> Closure.Reflexive lt c a -> test.member c s = false).
+Proof.
+  intros A compare lt C a b s.
+  match &s with | introduction t p end.
+  let proof parts := Biconditional.forward.elimination (Tree.Avl.validity.reflection &C &t) &p.
+  match &parts with | m rest end.
+  match &rest with | bt o end.
+  lemma o' : Tree.Avl.Ordered &lt (Tree.Avl.map (fun (x : &A) . x) &t).
+  {
+    leibniz (Tree.Avl.mapping.identity &t) in |- *.
+    ipso &o.
+  }
+  let proof lookup := Tree.Avl.floor.specification &C (fun (x : &A) . x) &a &b &t &o'.
+  divide et impera.
+  - intro e.
+    modus aequans &lookup, &e |- d.
+    match &d with | cb rest2 end.
+    match &rest2 with | below between end.
+    let proof found := modus aequans (Tree.Avl.search.specification &C &b &t &o), &cb.
+    lemma absent
+      : forall (c : &A),
+          &lt &b c -> Closure.Reflexive &lt c &a -> Tree.Avl.test.member &compare c &t = false.
+    {
+      intros c g r.
+      match (Tree.Avl.test.member &compare &c &t) with | | end |- fc.
+      - let proof cc := modus aequans (Tree.Avl.search.specification &C &c &t &o), &fc.
+        ex (&between &c &cc &g &r) quodlibet.
+      - quod idem est.
+    }
+    ipso (conjoin &found, (conjoin &below, &absent)).
+  - intro d.
+    match &d with | found rest2 end.
+    match &rest2 with | below absent end.
+    let proof cb := modus aequans (Tree.Avl.search.specification &C &b &t &o), &found.
+    lemma between
+      : forall (c : &A),
+          Tree.Binary.Contains c (Tree.Avl.convert.into.tree &t)
+          -> &lt &b c -> ~ Closure.Reflexive &lt c &a.
+    {
+      intros c cc g.
+      simpl (~ _) in |- *.
+      intro r.
+      let proof fc : Tree.Avl.test.member &compare &c &t = true
+        := modus aequans (Tree.Avl.search.specification &C &c &t &o), &cc.
+      let proof none : Tree.Avl.test.member &compare &c &t = false := &absent &c &g &r.
+      leibniz &none in &fc.
+      ex &fc quodlibet.
+    }
+    ipso (modus aequans &lookup, (conjoin &cb, (conjoin &below, &between))).
+Qed.
+
+End floor. (* Menge.Sorted.floor *)
+
+Module ceiling. (* Menge.Sorted.ceiling *)
+
+Module absence. (* Menge.Sorted.ceiling.absence *)
+
+(* Menge.Sorted.ceiling.absence.specification *)
+Theorem specification
+  : forall {A : Type} {compare : A -> A -> Comparison} {lt : A -> A -> Prop}
+      {C : Ordered compare lt} (a : A) (s : Sorted compare),
+      ceiling a s = None <-> (forall (b : A), test.member b s = true -> lt b a).
+Proof.
+  intros A compare lt C a s.
+  match &s with | introduction t p end.
+  let proof parts := Biconditional.forward.elimination (Tree.Avl.validity.reflection &C &t) &p.
+  match &parts with | m rest end.
+  match &rest with | bt o end.
+  lemma o' : Tree.Avl.Ordered &lt (Tree.Avl.map (fun (x : &A) . x) &t).
+  {
+    leibniz (Tree.Avl.mapping.identity &t) in |- *.
+    ipso &o.
+  }
+  let proof lookup := Tree.Avl.ceiling.absence.specification &C (fun (x : &A) . x) &a &t &o'.
+  divide et impera.
+  - intros e b fb.
+    modus aequans &lookup, &e |- below.
+    let proof cb := modus aequans (Tree.Avl.search.specification &C &b &t &o), &fb.
+    ipso (&below &b &cb).
+  - intro below.
+    lemma below'
+      : forall (b : &A), Tree.Binary.Contains b (Tree.Avl.convert.into.tree &t) -> &lt b &a.
+    {
+      intros b cb.
+      let proof fb := modus aequans (Tree.Avl.search.specification &C &b &t &o), &cb.
+      ipso (&below &b &fb).
+    }
+    ipso (modus aequans &lookup, &below').
+Qed.
+
+End absence. (* Menge.Sorted.ceiling.absence *)
+
+(* Menge.Sorted.ceiling.specification *)
+Theorem specification
+  : forall {A : Type} {compare : A -> A -> Comparison} {lt : A -> A -> Prop}
+      {C : Ordered compare lt} (a : A) (b : A) (s : Sorted compare),
+      ceiling a s = Some b
+      <-> test.member b s = true
+          /\ Closure.Reflexive lt a b
+          /\ (forall (c : A), lt c b -> Closure.Reflexive lt a c -> test.member c s = false).
+Proof.
+  intros A compare lt C a b s.
+  match &s with | introduction t p end.
+  let proof parts := Biconditional.forward.elimination (Tree.Avl.validity.reflection &C &t) &p.
+  match &parts with | m rest end.
+  match &rest with | bt o end.
+  lemma o' : Tree.Avl.Ordered &lt (Tree.Avl.map (fun (x : &A) . x) &t).
+  {
+    leibniz (Tree.Avl.mapping.identity &t) in |- *.
+    ipso &o.
+  }
+  let proof lookup := Tree.Avl.ceiling.specification &C (fun (x : &A) . x) &a &b &t &o'.
+  divide et impera.
+  - intro e.
+    modus aequans &lookup, &e |- d.
+    match &d with | cb rest2 end.
+    match &rest2 with | above between end.
+    let proof found := modus aequans (Tree.Avl.search.specification &C &b &t &o), &cb.
+    lemma absent
+      : forall (c : &A),
+          &lt c &b -> Closure.Reflexive &lt &a c -> Tree.Avl.test.member &compare c &t = false.
+    {
+      intros c g r.
+      match (Tree.Avl.test.member &compare &c &t) with | | end |- fc.
+      - let proof cc := modus aequans (Tree.Avl.search.specification &C &c &t &o), &fc.
+        ex (&between &c &cc &g &r) quodlibet.
+      - quod idem est.
+    }
+    ipso (conjoin &found, (conjoin &above, &absent)).
+  - intro d.
+    match &d with | found rest2 end.
+    match &rest2 with | above absent end.
+    let proof cb := modus aequans (Tree.Avl.search.specification &C &b &t &o), &found.
+    lemma between
+      : forall (c : &A),
+          Tree.Binary.Contains c (Tree.Avl.convert.into.tree &t)
+          -> &lt c &b -> ~ Closure.Reflexive &lt &a c.
+    {
+      intros c cc g.
+      simpl (~ _) in |- *.
+      intro r.
+      let proof fc : Tree.Avl.test.member &compare &c &t = true
+        := modus aequans (Tree.Avl.search.specification &C &c &t &o), &cc.
+      let proof none : Tree.Avl.test.member &compare &c &t = false := &absent &c &g &r.
+      leibniz &none in &fc.
+      ex &fc quodlibet.
+    }
+    ipso (modus aequans &lookup, (conjoin &cb, (conjoin &above, &between))).
+Qed.
+
+End ceiling. (* Menge.Sorted.ceiling *)
 
 (* A law of [Nat0] stated for [Nat0.Fast], which the proofs below share. *)
 (* Menge.Sorted.incrementation_order_extensivity *)
