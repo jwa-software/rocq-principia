@@ -376,11 +376,11 @@ let () =
      && (not (Integer.Coq_test.even (integer (-7))))
      && Integer.coprime (integer (-8)) (integer 15));
   check
-    "Kleene3.and"
-    (Kleene3.coq_and Kleene3.Coq_unknown Kleene3.Coq_false = Kleene3.Coq_false);
+    "Kleene3.Strong.and"
+    (Kleene3.Strong.coq_and Kleene3.Coq_unknown Kleene3.Coq_false = Kleene3.Coq_false);
   check
-    "Kleene3.or"
-    (Kleene3.coq_or Kleene3.Coq_unknown Kleene3.Coq_true = Kleene3.Coq_true);
+    "Kleene3.Strong.or"
+    (Kleene3.Strong.coq_or Kleene3.Coq_unknown Kleene3.Coq_true = Kleene3.Coq_true);
   check "bool" (Bool.coq_and true false = false && Bool.coq_or false true = true);
   check
     "option"
