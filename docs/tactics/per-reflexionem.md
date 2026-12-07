@@ -124,6 +124,39 @@ So `true` is not the only value that a test can give. A law `Nat0.compare m n = 
 
 ---
 
+## `per reflexionem?`
+
+`per reflexionem?` closes the goal in the same way. Where `per reflexionem.` gives an error, the goal stays as it was, and there is no error.
+
+| Goal | After `per reflexionem?.` | Reason |
+|:---|:---|:---|
+| `Nat0.Prime 97` | The goal is closed. | The test computes to `true`. |
+| `Nat0.Prime 91` | The goal stays. | The statement is false. |
+| `Nat0.Prime n`, with `n : Nat0` in the context | The goal stays. | The test does not compute to `true` or to `false`. |
+| `Nat0.LessThan 3 5` | The goal stays. | No registered law reflects the goal. |
+| `(1%n0 :: [])%list = (1%n0 :: [])%list` | The goal stays. | More than one registered law reflects the goal. |
+
+After a `;`, the tactic treats each goal by itself: `divide et impera; per reflexionem?.` on `Nat0.Prime 5 /\ Nat0.Prime n` closes `Nat0.Prime 5` and leaves `Nat0.Prime n`.
+
+---
+
+## `sed fusius`
+
+With `, sed fusius` after it, the tactic prints the registered law that closes the goal. The comma can be left out.
+
+| Line | Goal | Rocq prints |
+|:---|:---|:---|
+| `per reflexionem, sed fusius.` | `Nat0.Prime 97` | ``per reflexionem: `Nat0.Fast.conversion.primality.reflection` closes the goal`` |
+| `per reflexionem sed fusius.` | `~ Nat0.Divides 7 90` | ``per reflexionem: `Nat0.divisibility.reflection` closes the goal`` |
+| `per reflexionem? sed fusius.` | `Nat0.Prime 91` | `per reflexionem: the statement is false`. The goal stays, and there is no error. |
+| `divide et impera; per reflexionem?, sed fusius.` | `Nat0.Prime 5 /\ Nat0.Prime n`, with `n : Nat0` in the context | ``per reflexionem: `Nat0.Fast.conversion.primality.reflection` closes the goal``, then `per reflexionem: the test does not compute to true or to false`. The second goal stays. |
+
+- For a goal that `per reflexionem?` leaves, the line is the error that `per reflexionem.` gives.
+- `per reflexionem <law>` has no `sed fusius`: the line already names the law.
+- A line with `sed fusius` prints in every build. It is for the time of writing: the proof that is kept has `per reflexionem.`, or the printed law named, as `per reflexionem Nat0.divisibility.reflection.`
+
+---
+
 ## A law of your own
 
 A statement joins the tactic in three steps. The example is a type with two values:
@@ -219,7 +252,7 @@ With a law named, the first three errors are the same.
 
 ## Name
 
-`per reflexionem` is Latin: "by reflection". `per` means "through" and "by means of". `reflexio` means "turning away or back" and "reflection".
+`per reflexionem` is Latin: "by reflection". `per` means "through" and "by means of". `reflexio` means "turning away or back" and "reflection". `sed fusius` is "but more fully": `sed` is "but", and `fusius` is the comparative of `fuse`, "in greater detail".
 
 ---
 
@@ -229,4 +262,4 @@ The header of [`theories/Core/Tactic/PER_REFLEXIONEM.v`](../../theories/Core/Tac
 
 ---
 
-*Last revision: 2026-12-06*
+*Last revision: 2026-12-07*

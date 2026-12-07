@@ -2699,6 +2699,25 @@ Proof.
   ipso &h.
 Qed.
 
+Example core_tactic_all_delivers_per_reflexionem_lenient
+  : Nat0.Prime 7%n0.
+Proof.
+  per reflexionem?.
+Qed.
+
+Example core_tactic_all_delivers_per_reflexionem_lenient_leaving_what_it_refuses
+  : forall (A : Prop) (n : Nat0),
+      A -> Nat0.Prime 6%n0 -> Nat0.Prime n
+      -> (A /\ Nat0.Prime 6%n0) /\ (Nat0.Prime n /\ (1%n0 :: [])%list = (1%n0 :: [])%list).
+Proof.
+  intros A n a s p.
+  divide et impera; divide et impera; per reflexionem?.
+  - ipso &a.
+  - ipso &s.
+  - ipso &p.
+  - quod idem est.
+Qed.
+
 Example core_tactic_all_delivers_per_reflexionem_with_a_law
   : Nat0.Prime 7%n0.
 Proof.
