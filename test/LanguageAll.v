@@ -136,6 +136,19 @@ Example language_all_delivers_lambda
   : Lambda
   := Lambda.Abstraction (Lambda.Abstraction (Lambda.Index 1%n0)).
 
+Example language_all_parses_lambda_abstraction
+  : lambda<{ lambda . lambda . 1 0 }>
+    = Lambda.Abstraction
+        (Lambda.Abstraction (Lambda.Application (Lambda.Index 1%n0) (Lambda.Index 0%n0)))
+  := Identity.reflexivity _.
+
+Example language_all_parses_lambda_application
+  : lambda<{ 2 1 (lambda . 0 0) }>
+    = Lambda.Application
+        (Lambda.Application (Lambda.Index 2%n0) (Lambda.Index 1%n0))
+        (Lambda.Abstraction (Lambda.Application (Lambda.Index 0%n0) (Lambda.Index 0%n0)))
+  := Identity.reflexivity _.
+
 Example language_all_computes_binding_de_bruijn_extend
   : Binding.De.Bruijn.extend 7%n0 (fun (n : Nat0) . n) 0%n0 = 7%n0
     /\ Binding.De.Bruijn.extend 7%n0 (fun (n : Nat0) . n) 3%n0 = 2%n0
@@ -304,6 +317,13 @@ Example language_all_delivers_lambda_reduction_confluence
 Example language_all_delivers_lambda_simple
   : Lambda.Simple
   := Lambda.Simple.Arrow (Lambda.Simple.Base 0%n0) (Lambda.Simple.Base 0%n0).
+
+Example language_all_parses_lambda_simple_arrow
+  : simple<{ (0 -> 1) -> 0 -> 1 }>
+    = Lambda.Simple.Arrow
+        (Lambda.Simple.Arrow (Lambda.Simple.Base 0%n0) (Lambda.Simple.Base 1%n0))
+        (Lambda.Simple.Arrow (Lambda.Simple.Base 0%n0) (Lambda.Simple.Base 1%n0))
+  := Identity.reflexivity _.
 
 Example language_all_delivers_lambda_simple_arrow_left_acyclicity
   : forall (a : Lambda.Simple) (b : Lambda.Simple), ~ (Lambda.Simple.Arrow a b = a)

@@ -13,6 +13,12 @@ From Principia Require Import Types.Number.Nat0.
 
 Local Unset Elimination Schemes.
 
+(* The grammar of a term written between [lambda<{] and [}>], and of a simple
+ * type written between [simple<{] and [}>].
+ *)
+Declare Custom Entry lambda.
+Declare Custom Entry lambda_type.
+
 Module Lambda. (* Lambda *)
 
 (* A term of the lambda calculus without types. [Index n] is the variable
@@ -27,6 +33,22 @@ Inductive T : Type :=
   | Abstraction : T -> T.
 
 Abbreviation Lambda := T.
+
+(* [fun x . fun y . x y] is written [lambda<{ lambda . lambda . 1 0 }>]: the body
+ * of [lambda .] reaches as far right as it can, and an application groups to
+ * the left. [lambda] becomes a keyword.
+ *)
+
+Notation "lambda<{ t }>" := t (t custom lambda at level 99).
+
+Notation "( t )" := t (in custom lambda at level 0, t custom lambda at level 99).
+
+Notation "n" := (Lambda.Index n%n0) (in custom lambda at level 0, n bigint).
+
+Notation "f u" := (Lambda.Application f u) (in custom lambda at level 10, left associativity).
+
+Notation "'lambda' '.' b" := (Lambda.Abstraction b)
+  (in custom lambda at level 90, b custom lambda at level 99).
 
 (* The eliminator that [match ... per] takes, written out. An application has
  * two subterms, so its step takes two hypotheses, each stated right after the
@@ -1587,6 +1609,19 @@ Inductive T : Type :=
 
 Abbreviation Simple := T.
 
+(* [(o -> o) -> o -> o] is written [simple<{ (0 -> 0) -> 0 -> 0 }>], each base
+ * type as its number.
+ *)
+
+Notation "simple<{ a }>" := a (a custom lambda_type at level 99).
+
+Notation "( a )" := a (in custom lambda_type at level 0, a custom lambda_type at level 99).
+
+Notation "n" := (Lambda.Simple.Base n%n0) (in custom lambda_type at level 0, n bigint).
+
+Notation "a -> b" := (Lambda.Simple.Arrow a b)
+  (in custom lambda_type at level 99, right associativity).
+
 (* The eliminator that [match ... per] takes, written out. *)
 (* Lambda.Simple.induction *)
 Definition induction
@@ -2534,5 +2569,8 @@ End Simple. (* Lambda.Simple *)
 Abbreviation Simple := Simple.T.
 
 End Lambda. (* Lambda *)
+
+Export (notations) Lambda.
+Export (notations) Lambda.Simple.
 
 Abbreviation Lambda := Lambda.T.
