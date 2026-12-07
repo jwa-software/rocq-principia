@@ -45,6 +45,16 @@ Example types_number_binary_all_delivers_bin_signed_division_computes
   : ((-1011) /. 11%nat_fast)%b = (-11)%b
   := Identity.reflexivity _.
 
+Example types_number_binary_all_delivers_bin_signed_modulo_computes
+  : ((-111) %. 11%nat_fast)%b = (-1)%b
+  := Identity.reflexivity _.
+
+Example types_number_binary_all_delivers_bin_signed_conversion_modulo
+  : forall (x : Bin.Signed) (d : Nat.Fast),
+      Bin.Signed.convert.into.integer (Bin.Signed.modulo x d)
+      = Integer.modulo (Bin.Signed.convert.into.integer x) (Nat.Fast.convert.into.nat d)
+  := Bin.Signed.conversion.modulo.
+
 Example types_number_binary_all_delivers_bin_signed_division_floored_computes
   : Bin.Signed.divide.floored (-111)%b 11%nat_fast = (-11)%b
   := Identity.reflexivity _.

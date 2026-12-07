@@ -256,12 +256,25 @@ Definition divide := fun (x : Integer) (d : Nat) .
   | + p => convert.from.nat0 (p /. d)%n0
   end.
 
-(* Written in parentheses, as [Nat0]'s is, so the dot that ends the token
- * never sits beside the one that ends a command. There is no [%.]: this
- * division has no remainder of its own, [divide.floored] has
- * [modulo.floored].
+(* Written in parentheses, as [Nat0]'s are, so the dot that ends the token
+ * never sits beside the one that ends a command.
  *)
 Notation "m /. n" := (divide m n) (only parsing)
+  : principia_integer_scope.
+
+(* The remainder of [/.], with the sign of [x]: [-7] by [3] is [-2] with
+ * remainder [-1].
+ *)
+(* Integer.modulo *)
+(* [Integer -> Nat -> Integer] *)
+Definition modulo := fun (x : Integer) (d : Nat) .
+  match x with
+  | - p => negate (convert.from.nat0 (p %. d)%n0)
+  | 0   => 0
+  | + p => convert.from.nat0 (p %. d)%n0
+  end.
+
+Notation "m %. n" := (modulo m n) (only parsing)
   : principia_integer_scope.
 
 (* The division that rounds down, so that its remainder is never negative:
@@ -2632,6 +2645,74 @@ Proof.
     }
     ipso facto.
 Qed.
+
+Module dividend. (* Integer.division.dividend *)
+
+(* Integer.division.dividend.reconstruction *)
+Theorem reconstruction
+  : forall (x : Integer) (d : Nat), ((x /. d) * (+ d)) + (x %. d) = x.
+Proof.
+  intros x d.
+  lemma embedded
+    : forall (q : Nat0) (r : Nat0),
+        (convert.from.nat0 q * (+ d)) + convert.from.nat0 r
+        = convert.from.nat0 ((q * Nat0.Positive d) + r)%n0.
+  {
+    intros q r.
+    match &q with | | q' end; match &r with | | r' end; quod idem est.
+  }
+  match &x with | p | | p end.
+  - let proof whole := Nat0.division.dividend.reconstruction (Nat0.Positive &p) &d.
+    euclid (((- &p) /. &d) * (+ &d)) + ((- &p) %. &d)
+      = (negate (convert.from.nat0 (p /. &d)%n0) * (+ &d))
+          + negate (convert.from.nat0 (p %. &d)%n0)
+          per definitionem
+      = negate (convert.from.nat0 (p /. &d)%n0 * (+ &d))
+          + negate (convert.from.nat0 (p %. &d)%n0)
+          per multiplication.left.negation (convert.from.nat0 (p /. &d)%n0) (+ &d)
+      = negate ((convert.from.nat0 (p /. &d)%n0 * (+ &d)) + convert.from.nat0 (p %. &d)%n0)
+          per negation.additivity
+                (convert.from.nat0 (p /. &d)%n0 * (+ &d)) (convert.from.nat0 (p %. &d)%n0)
+      = negate (convert.from.nat0 (((p /. &d) * Nat0.Positive &d) + (p %. &d))%n0)
+          per &embedded (p /. &d)%n0 (p %. &d)%n0
+      = negate (convert.from.nat0 (Nat0.Positive &p))
+          per &whole
+      = - &p
+          per definitionem.
+  - quod idem est.
+  - let proof whole := Nat0.division.dividend.reconstruction (Nat0.Positive &p) &d.
+    euclid (((+ &p) /. &d) * (+ &d)) + ((+ &p) %. &d)
+      = (convert.from.nat0 (p /. &d)%n0 * (+ &d)) + convert.from.nat0 (p %. &d)%n0
+          per definitionem
+      = convert.from.nat0 (((p /. &d) * Nat0.Positive &d) + (p %. &d))%n0
+          per &embedded (p /. &d)%n0 (p %. &d)%n0
+      = convert.from.nat0 (Nat0.Positive &p)
+          per &whole
+      = + &p
+          per definitionem.
+Qed.
+
+End dividend. (* Integer.division.dividend *)
+
+Module remainder. (* Integer.division.remainder *)
+
+(* Integer.division.remainder.magnitude *)
+Theorem magnitude
+  : forall (x : Integer) (d : Nat),
+      abs (x %. d) = (abs x %. d)%n0.
+Proof.
+  intros x d.
+  match &x with | p | | p end.
+  - simpl modulo, abs in |- *.
+    match (p %. d)%n0 with | | k end;
+      quod idem est.
+  - quod idem est.
+  - simpl modulo, abs in |- *.
+    match (p %. d)%n0 with | | k end;
+      quod idem est.
+Qed.
+
+End remainder. (* Integer.division.remainder *)
 
 Module floored. (* Integer.division.floored *)
 

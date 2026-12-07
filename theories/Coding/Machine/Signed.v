@@ -766,6 +766,18 @@ Definition divide := fun (x : T) (y : T) .
   | Bin.Signed.Positive d => Some (convert.from.bin.signed (x /. d)%b)
   end.
 
+(* The remainder of [divide] through [Bin.Signed], with the sign of [x], [None]
+ * when [y] is zero; it is always below [y] in size, so it fits.
+ *)
+(* Signed.Laws.modulo *)
+(* [T -> T -> Option T] *)
+Definition modulo := fun (x : T) (y : T) .
+  match convert.into.bin.signed y with
+  | Bin.Signed.Negative d => Some (convert.from.bin.signed (x %. d)%b)
+  | Bin.Signed.Zero       => None
+  | Bin.Signed.Positive d => Some (convert.from.bin.signed (x %. d)%b)
+  end.
+
 (* Signed.Laws.LessThan *)
 (* [T -> T -> Prop] *)
 Definition LessThan := fun (x : T) (y : T) .
@@ -790,6 +802,8 @@ Local Notation "- x" := (negate x)
   (at level 35, right associativity, only parsing)
   : principia_signed_scope.
 Local Notation "x /. y" := (divide x y) (only parsing)
+  : principia_signed_scope.
+Local Notation "x %. y" := (modulo x y) (only parsing)
   : principia_signed_scope.
 Local Notation "x < y" := (LessThan x y) (only parsing)
   : principia_signed_scope.
@@ -2236,6 +2250,91 @@ Qed.
 
 End division. (* Signed.Laws.conversion.division *)
 
+Module modulo. (* Signed.Laws.conversion.modulo *)
+
+(* A remainder by a divisor no larger than [half] fits the width. *)
+(* Signed.Laws.conversion.modulo.remainder_fitting *)
+Local Lemma remainder_fitting
+  : forall (x : T) (d : Nat.Fast),
+      (d <= half)%nat0_fast
+      -> convert.into.bin.signed (convert.from.bin.signed (x %. d)%b) = (x %. d)%b.
+Proof.
+  intros x d h.
+  lemma origin : convert.into.bin.signed (convert.from.bin.signed 0%b) = 0%b.
+  {
+    lemma nothing : (0 < half)%nat0_fast.
+    {
+      simpl Nat0.Fast.LessThan in |- *.
+      exists half.
+      quod idem est.
+    }
+    let proof r := conversion.retraction.nonnegative 0%nat0_fast &nothing.
+    simpl Bin.Signed.convert.from.nat0.fast in &r.
+    ipso &r.
+  }
+  lemma under : forall (n : Nat0.Fast), ((n %. &d) < half)%nat0_fast.
+  {
+    intros n.
+    lemma smaller : ((&n %. &d) < Nat0.Fast.Positive &d)%nat0_fast.
+    {
+      mutatis mutandis in |- *.
+      ipso (Nat0.division.remainder.boundedness _ _).
+    }
+    ipso (Closure.Reflexive.right.absorption &smaller &h).
+  }
+  match (convert.into.bin.signed &x) with | Negative p | Zero | Positive p end |- t.
+  - simpl Bin.Signed.modulo in |- *.
+    let proof b := &under p.
+    match ((p %. &d)%nat0_fast) with | Zero | Positive q end |- f.
+    + simpl Bin.Signed.convert.from.nat0.fast, Bin.Signed.negate in |- *.
+      ipso &origin.
+    + simpl Bin.Signed.convert.from.nat0.fast, Bin.Signed.negate in |- *.
+      lemma bounded : (q <= half)%nat0_fast.
+      {
+        simpl Nat0.Fast.LessThanOrEqualTo in |- *.
+        ipso (disjoin _, &b).
+      }
+      ipso (conversion.retraction.negative &q &bounded).
+  - simpl Bin.Signed.modulo in |- *.
+    ipso &origin.
+  - simpl Bin.Signed.modulo in |- *.
+    ipso (conversion.retraction.nonnegative (p %. &d)%nat0_fast (&under p)).
+Qed.
+
+(* Signed.Laws.conversion.modulo.positive *)
+Theorem positive
+  : forall (x : T) (y : T) (d : Nat.Fast),
+      convert.into.bin.signed y = Bin.Signed.Positive d -> Option.map convert.into.bin.signed (x %. y)%signed = Some (x %. d)%b.
+Proof.
+  intros x y d e.
+  let proof r := conversion.boundedness.positive &y &d &e.
+  lemma bounded : (d <= half)%nat0_fast.
+  {
+    simpl Nat0.Fast.LessThanOrEqualTo in |- *.
+    ipso (disjoin _, &r).
+  }
+  simpl modulo in |- *.
+  leibniz &e in |- *.
+  simpl Option.map in |- *.
+  leibniz (remainder_fitting &x &d &bounded) in |- *.
+  quod idem est.
+Qed.
+
+(* Signed.Laws.conversion.modulo.negative *)
+Theorem negative
+  : forall (x : T) (y : T) (d : Nat.Fast),
+      convert.into.bin.signed y = Bin.Signed.Negative d -> Option.map convert.into.bin.signed (x %. y)%signed = Some (x %. d)%b.
+Proof.
+  intros x y d e.
+  simpl modulo in |- *.
+  leibniz &e in |- *.
+  simpl Option.map in |- *.
+  leibniz (remainder_fitting &x &d (conversion.boundedness.negative &y &d &e)) in |- *.
+  quod idem est.
+Qed.
+
+End modulo. (* Signed.Laws.conversion.modulo *)
+
 Module bits. (* Signed.Laws.conversion.bits *)
 
 (* Signed.Laws.conversion.bits.retraction *)
@@ -3357,6 +3456,104 @@ Proof.
 Qed.
 
 End wrapping. (* Signed.Laws.wrapping *)
+
+Module division. (* Signed.Laws.division *)
+
+Module dividend. (* Signed.Laws.division.dividend *)
+
+(* Signed.Laws.division.dividend.reconstruction *)
+Theorem reconstruction
+  : forall (x : T) (y : T) (q : T) (r : T),
+      (x /. y)%signed = Some q -> (x %. y)%signed = Some r -> ((q * y) + r)%signed = x.
+Proof.
+  intros x y q r eq er.
+  let proof s := conversion.section &y.
+  match (convert.into.bin.signed &y) with | Negative d | Zero | Positive d end |- e.
+  - simpl divide in &eq.
+    leibniz &e in &eq.
+    let proof quotient := Option.some.injectivity &eq.
+    simpl modulo in &er.
+    leibniz &e in &er.
+    let proof remainder := Option.some.injectivity &er.
+    lemma whole
+      : forall (z : Bin.Signed) (m : Nat.Fast),
+          ((Bin.Signed.negate (z /. m) * Bin.Signed.negate (Bin.Signed.Positive m)) + (z %. m) = z)%b.
+    {
+      intros z m.
+      mutatis mutandis in |- *.
+      let a := Bin.Signed.convert.into.integer &z in |- *.
+      let n := Nat.Fast.convert.into.nat &m in |- *.
+      euclid ((Integer.negate (&a /. &n) * Integer.negate (Integer.Positive &n)) + (&a %. &n))%z
+        = (Integer.negate ((&a /. &n) * Integer.negate (Integer.Positive &n)) + (&a %. &n))%z
+            per Integer.multiplication.left.negation
+                  (&a /. &n)%z (Integer.negate (Integer.Positive &n))
+        = (Integer.negate (Integer.negate ((&a /. &n) * Integer.Positive &n)) + (&a %. &n))%z
+            per Integer.multiplication.right.negation (&a /. &n)%z (Integer.Positive &n)
+        = (((&a /. &n) * Integer.Positive &n) + (&a %. &n))%z
+            per Integer.negation.involution ((&a /. &n) * Integer.Positive &n)%z
+        = &a
+            per Integer.division.dividend.reconstruction &a &n.
+    }
+    euclid (&q * &y) + &r
+      = (convert.from.bin.signed (Bin.Signed.negate (x /. &d)%b)
+          * convert.from.bin.signed (Bin.Signed.Negative &d))
+        + convert.from.bin.signed (x %. &d)%b
+          per &quotient, &s, &remainder
+      = convert.from.bin.signed (Bin.Signed.negate (x /. &d) * Bin.Signed.Negative &d)%b
+        + convert.from.bin.signed (x %. &d)%b
+          per wrapping.multiplicativity (Bin.Signed.negate (x /. &d))%b (Bin.Signed.Negative &d)
+      = convert.from.bin.signed
+          ((Bin.Signed.negate (x /. &d) * Bin.Signed.Negative &d) + (x %. &d))%b
+          per wrapping.additivity
+                (Bin.Signed.negate (x /. &d) * Bin.Signed.Negative &d)%b
+                (x %. &d)%b
+      = convert.from.bin.signed
+          ((Bin.Signed.negate (x /. &d) * Bin.Signed.negate (Bin.Signed.Positive &d)) + (x %. &d))%b
+          per definitionem
+      = convert.from.bin.signed (convert.into.bin.signed &x)
+          per &whole (convert.into.bin.signed &x) &d
+      = &x
+          per conversion.section &x.
+  - lemma nothing : (x /. y)%signed = None.
+    {
+      simpl divide in |- *.
+      leibniz &e in |- *.
+      quod idem est.
+    }
+    leibniz &nothing in &eq.
+    ex &eq quodlibet.
+  - simpl divide in &eq.
+    leibniz &e in &eq.
+    let proof quotient := Option.some.injectivity &eq.
+    simpl modulo in &er.
+    leibniz &e in &er.
+    let proof remainder := Option.some.injectivity &er.
+    lemma whole
+      : forall (z : Bin.Signed) (m : Nat.Fast),
+          (((z /. m) * Bin.Signed.Positive m) + (z %. m) = z)%b.
+    {
+      intros z m.
+      mutatis mutandis in |- *.
+      ipso (Integer.division.dividend.reconstruction _ _).
+    }
+    euclid (&q * &y) + &r
+      = (convert.from.bin.signed (x /. &d)%b * convert.from.bin.signed (Bin.Signed.Positive &d))
+        + convert.from.bin.signed (x %. &d)%b
+          per &quotient, &s, &remainder
+      = convert.from.bin.signed ((x /. &d) * Bin.Signed.Positive &d)%b
+        + convert.from.bin.signed (x %. &d)%b
+          per wrapping.multiplicativity (x /. &d)%b (Bin.Signed.Positive &d)
+      = convert.from.bin.signed (((x /. &d) * Bin.Signed.Positive &d) + (x %. &d))%b
+          per wrapping.additivity ((x /. &d) * Bin.Signed.Positive &d)%b (x %. &d)%b
+      = convert.from.bin.signed (convert.into.bin.signed &x)
+          per &whole (convert.into.bin.signed &x) &d
+      = &x
+          per conversion.section &x.
+Qed.
+
+End dividend. (* Signed.Laws.division.dividend *)
+
+End division. (* Signed.Laws.division *)
 
 Module overflow. (* Signed.Laws.overflow *)
 

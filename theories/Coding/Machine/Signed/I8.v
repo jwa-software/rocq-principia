@@ -182,6 +182,8 @@ Notation "x * y" := (mul x y) (only parsing)
   : principia_i8_scope.
 Notation "x /. y" := (divide x y) (only parsing)
   : principia_i8_scope.
+Notation "x %. y" := (modulo x y) (only parsing)
+  : principia_i8_scope.
 Notation "x < y" := (LessThan x y) (only parsing)
   : principia_i8_scope.
 Notation "x <= y" := (LessThanOrEqualTo x y) (only parsing)
