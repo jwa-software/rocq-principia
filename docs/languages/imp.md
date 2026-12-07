@@ -399,7 +399,7 @@ Qed.
 
 ## What it does not say
 
-- **No memory but the locations.** There is no heap, no pointer and no allocation.
+- **No memory but the locations.** There is no heap, no pointer and no allocation; [Imp with pointers](pointer.md) adds them.
 - **No procedures.** A program is one command; nothing calls another.
 - **No errors.** Every expression has a value: there is no division, and an integer has no bound, so nothing overflows.
 - **Nothing about stopping.** The laws and the triples speak of the runs that stop; whether a program stops is not decided here.
