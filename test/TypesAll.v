@@ -932,12 +932,20 @@ Example types_all_delivers_nat0_fast_or_idempotent
   : forall (n : Nat0.Fast), Nat0.Fast.or n n = n
   := Idempotent.idempotence.
 
-Example types_all_delivers_kleene3_and_idempotent
-  : forall (v : Kleene3), Kleene3.and v v = v
+Example types_all_delivers_kleene3_strong_and_idempotent
+  : forall (v : Kleene3), Kleene3.Strong.and v v = v
   := Idempotent.idempotence.
 
-Example types_all_delivers_kleene3_or_idempotent
-  : forall (v : Kleene3), Kleene3.or v v = v
+Example types_all_delivers_kleene3_strong_or_idempotent
+  : forall (v : Kleene3), Kleene3.Strong.or v v = v
+  := Idempotent.idempotence.
+
+Example types_all_delivers_kleene3_weak_and_idempotent
+  : forall (v : Kleene3), Kleene3.Weak.and v v = v
+  := Idempotent.idempotence.
+
+Example types_all_delivers_kleene3_weak_or_idempotent
+  : forall (v : Kleene3), Kleene3.Weak.or v v = v
   := Idempotent.idempotence.
 
 Example types_all_computes_power_nat

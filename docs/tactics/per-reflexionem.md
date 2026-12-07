@@ -190,7 +190,7 @@ Theorem reflection : forall (s : Switch), lit s = true <-> Lit s.
 Proof.
   intros s.
   simpl Lit in |- *.
-  match &s with | | end; divide et impera; intro e; try quod idem est, ex &e quodlibet.
+  match &s with | | end; divide et impera; intro e; try [quod idem est | ex &e quodlibet].
 Qed.
 ```
 

@@ -6326,7 +6326,7 @@ Proof.
   intros A p l a r.
   simpl node in |- *.
   match (Nat0.Fast.compare (rank &l) (rank &r)) with | | | end;
-    try? ipso (conversion.counting &p &l &a &r (++ rank &r)).
+    try? [ipso (conversion.counting &p &l &a &r (++ rank &r))].
   leibniz (conversion.counting &p &r &a &l (++ rank &l)) in |- *.
   leibniz
     (Nat0.Fast.addition.commutativity

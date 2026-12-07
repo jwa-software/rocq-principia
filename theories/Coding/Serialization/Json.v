@@ -2071,7 +2071,7 @@ Lemma inexhaustibility
 Proof.
   intros A F m r e.
   match (read.digits &m) with | d' r' end.
-  match &d' with | | t | t | t | t | t | t | t | t | t | t end; try? ex &e quodlibet.
+  match &d' with | | t | t | t | t | t | t | t | t | t | t end; try? [ex &e quodlibet].
   match &m with | | d l' end.
   - ex (refusal.reason &e) quodlibet.
   - ex (refusal.reason &e) quodlibet.
@@ -2284,7 +2284,7 @@ Proof.
         end.
   {
     match (Nat.Fast.convert.into.dec &q) with | | d | d | d | d | d | d | d | d | d | d end;
-      try ex &positive quodlibet, quod idem est.
+      try [ex &positive quodlibet | quod idem est].
   }
   leibniz &unfolded, &digits in |- *.
   match (Nat.Fast.convert.into.dec &q) with | | d | d | d | d | d | d | d | d | d | d end.
@@ -2458,7 +2458,7 @@ Proof.
   intros p r.
   let proof positive := Nat.Fast.dec.leading.positivity &p.
   match (Nat.Fast.convert.into.dec &p) with | | d | d | d | d | d | d | d | d | d | d end;
-    try ex &positive quodlibet, quod idem est.
+    try [ex &positive quodlibet | quod idem est].
 Qed.
 
 (* A [0] is read as the magnitude 0. *)
@@ -2846,7 +2846,7 @@ Theorem inversion
       = Result.map (Product.map.first (fun (s : List Utf8) . c :: s)) (read.characters l).
 Proof.
   intros c l.
-  match &c with | x p | x y p | x y z p | x y z w p end; try? quod idem est.
+  match &c with | x p | x y p | x y z p | x y z w p end; try? [quod idem est].
   match &x with | b7 b6 b5 b4 b3 b2 b1 b0 end.
   match &b7 with | | end.
   - match &p with end.

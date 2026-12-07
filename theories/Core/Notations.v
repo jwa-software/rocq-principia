@@ -59,11 +59,19 @@ Delimit Scope principia_assignment_scope with assignment.
 Declare Scope principia_bool_scope.
 Delimit Scope principia_bool_scope with bool.
 
-(* The [Kleene3] operations, delimited but not opened, under the [Bool]
+(* The [Kleene3] negation and orders, delimited but not opened, under the [Bool]
  * spellings: a [Kleene3] is a truth value too, with one more value between.
  *)
 Declare Scope principia_kleene3_scope.
 Delimit Scope principia_kleene3_scope with k3.
+
+(* The connectives of [Kleene3.Strong], with the negation and the orders. *)
+Declare Scope principia_kleene3_strong_scope.
+Delimit Scope principia_kleene3_strong_scope with k3_strong.
+
+(* The connectives of [Kleene3.Weak], with the negation and the orders. *)
+Declare Scope principia_kleene3_weak_scope.
+Delimit Scope principia_kleene3_weak_scope with k3_weak.
 
 (* The [Bit] operations, delimited but not opened, each spelled with a dot
  * ([~.], [&.], [|.], [^.]) apart from the [Bool] ones: a bit is a binary

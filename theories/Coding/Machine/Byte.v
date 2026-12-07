@@ -1380,13 +1380,13 @@ Proof.
   intro n.
   match &n with | | p end.
   - quod idem est.
-  - match &p with | | p1 | p1 end; try? quod idem est;
-      match &p1 with | | p2 | p2 end; try? quod idem est;
-      match &p2 with | | p3 | p3 end; try? quod idem est;
-      match &p3 with | | p4 | p4 end; try? quod idem est;
-      match &p4 with | | p5 | p5 end; try? quod idem est;
-      match &p5 with | | p6 | p6 end; try? quod idem est;
-      match &p6 with | | p7 | p7 end; try? quod idem est;
+  - match &p with | | p1 | p1 end; try? [quod idem est];
+      match &p1 with | | p2 | p2 end; try? [quod idem est];
+      match &p2 with | | p3 | p3 end; try? [quod idem est];
+      match &p3 with | | p4 | p4 end; try? [quod idem est];
+      match &p4 with | | p5 | p5 end; try? [quod idem est];
+      match &p5 with | | p6 | p6 end; try? [quod idem est];
+      match &p6 with | | p7 | p7 end; try? [quod idem est];
       match &p7 with | | p8 | p8 end; quod idem est.
 Qed.
 

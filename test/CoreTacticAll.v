@@ -2571,14 +2571,14 @@ Example core_tactic_all_delivers_try_over_the_branches
 Proof.
   intros c e.
   match &c with | | | end; simpl Comparison.transpose in |- *;
-    try ex &e quodlibet, quod idem est.
+    try [ex &e quodlibet | quod idem est].
 Qed.
 
 Example core_tactic_all_delivers_try_with_a_sequence_over_the_branches
   : forall (c : Comparison), Comparison.transpose (Comparison.transpose c) = c.
 Proof.
   intro c.
-  match &c with | | | end; try (simpl Comparison.transpose in |- *; quod idem est).
+  match &c with | | | end; try [simpl Comparison.transpose in |- *; quod idem est].
 Qed.
 
 Example core_tactic_all_delivers_try_refusing_a_branch
@@ -2586,16 +2586,16 @@ Example core_tactic_all_delivers_try_refusing_a_branch
 Proof.
   intros c e.
   refuses "try: no tactic of the list closes the goal"
-    (match &c with | | | end; simpl Comparison.transpose in |- *; try ex &e quodlibet).
+    (match &c with | | | end; simpl Comparison.transpose in |- *; try [ex &e quodlibet]).
   match &c with | | | end; simpl Comparison.transpose in |- *;
-    try ex &e quodlibet, quod idem est.
+    try [ex &e quodlibet | quod idem est].
 Qed.
 
 Example core_tactic_all_delivers_try_lenient_leaving_a_branch
   : forall (c : Comparison), c = Comparison.Equal -> Comparison.transpose c = Comparison.Equal.
 Proof.
   intros c e.
-  match &c with | | | end; simpl Comparison.transpose in |- *; try? ex &e quodlibet.
+  match &c with | | | end; simpl Comparison.transpose in |- *; try? [ex &e quodlibet].
   quod idem est.
 Qed.
 
@@ -2603,7 +2603,7 @@ Example core_tactic_all_delivers_try_lenient_restoring_a_branch
   : forall (c : Comparison), c = Comparison.Equal -> Comparison.transpose c = Comparison.Equal.
 Proof.
   intros c e.
-  match &c with | | | end; try? simpl Comparison.transpose in |- *, ex &e quodlibet.
+  match &c with | | | end; try? [simpl Comparison.transpose in |- * | ex &e quodlibet].
   simpl Comparison.transpose in |- *.
   quod idem est.
 Qed.

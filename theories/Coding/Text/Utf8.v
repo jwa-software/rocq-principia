@@ -696,19 +696,19 @@ Proof.
     - match &x with | introduction b7 b6 b5 b4 b3 b2 b1 b0 end.
       match &y with | introduction y7 y6 y5 y4 y3 y2 y1 y0 end.
       match &b7 with | Zero | One end;
-        try? (simpl in &p; match &p with end);
+        try? [simpl in &p; match &p with end];
         match &b6 with | Zero | One end;
-        try? (simpl in &p; match &p with end);
+        try? [simpl in &p; match &p with end];
         match &b5 with | Zero | One end;
-        try? (simpl in &p; match &p with end);
+        try? [simpl in &p; match &p with end];
         match &b4 with | Zero | One end;
         match &b3 with | Zero | One end;
         match &b2 with | Zero | One end;
         match &b1 with | Zero | One end;
         match &b0 with | Zero | One end;
-        try? (simpl in &p; match &p with end);
+        try? [simpl in &p; match &p with end];
         match &y7 with | Zero | One end;
-        try? (simpl in &p; match &p with end);
+        try? [simpl in &p; match &p with end];
         match &y6 with | Zero | One end;
         simpl in &p;
         match &p with end;
@@ -848,9 +848,9 @@ Proof.
       match &y7 with | Zero | One end;
       match &y6 with | Zero | One end;
       match &y5 with | Zero | One end;
-      try? (simpl in &p; match &p with end);
+      try? [simpl in &p; match &p with end];
       match &z7 with | Zero | One end;
-      try? (simpl in &p; match &p with end);
+      try? [simpl in &p; match &p with end];
       match &z6 with | Zero | One end;
       simpl in &p;
       match &p with end;
@@ -876,13 +876,13 @@ Proof.
       match &y6 with | Zero | One end;
       match &y5 with | Zero | One end;
       match &y4 with | Zero | One end;
-      try? (simpl in &p; match &p with end);
+      try? [simpl in &p; match &p with end];
       match &z7 with | Zero | One end;
-      try? (simpl in &p; match &p with end);
+      try? [simpl in &p; match &p with end];
       match &z6 with | Zero | One end;
-      try? (simpl in &p; match &p with end);
+      try? [simpl in &p; match &p with end];
       match &w7 with | Zero | One end;
-      try? (simpl in &p; match &p with end);
+      try? [simpl in &p; match &p with end];
       match &w6 with | Zero | One end;
       simpl in &p;
       match &p with end;

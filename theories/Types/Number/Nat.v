@@ -1340,7 +1340,7 @@ Lemma identity : forall (n : Nat), max n 1 = n.
 Proof.
   intros n.
   simpl Ordered.max in |- *.
-  match (compare n 1) with | | | end |- c; try? quod idem est.
+  match (compare n 1) with | | | end |- c; try? [quod idem est].
   let proof lt := comparison.strict.forward.specification c.
   simpl ( _ < _ ) in lt.
   match &lt with | k e end.
