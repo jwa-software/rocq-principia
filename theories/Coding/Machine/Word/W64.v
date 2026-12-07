@@ -2,6 +2,12 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
+From Principia Require Import Algebra.Commutative.
+From Principia Require Import Algebra.Group.
+From Principia Require Import Algebra.Idempotent.
+From Principia Require Import Algebra.Monoid.
+From Principia Require Import Algebra.Ring.
+From Principia Require Import Algebra.Semi.Group.
 From Principia Require Import Coding.Machine.Bit.
 From Principia Require Import Coding.Machine.Byte.
 From Principia Require Import Coding.Machine.Endian.
@@ -1149,3 +1155,59 @@ Number Notation Word.W64.T Word.W64.convert.from.numeral Word.W64.convert.into.n
   : principia_w64_scope.
 
 Bind Scope principia_w64_scope with Word.W64.T.
+
+Instance W64_and_monoid
+  : Monoid Word.W64.and (Word.W64.flip Word.W64.Zero) :=
+  {| Monoid.semigroup :=
+      {| Semi.Group.associativity := Word.W64.conjunction.associativity |}
+   ; Monoid.identity := Word.W64.conjunction.identity |}.
+
+Instance W64_or_monoid
+  : Monoid Word.W64.or Word.W64.Zero :=
+  {| Monoid.semigroup :=
+      {| Semi.Group.associativity := Word.W64.disjunction.associativity |}
+   ; Monoid.identity := Word.W64.disjunction.identity |}.
+
+Instance W64_xor_monoid
+  : Monoid Word.W64.xor Word.W64.Zero :=
+  {| Monoid.semigroup :=
+      {| Semi.Group.associativity := Word.W64.sejunction.associativity |}
+   ; Monoid.identity := Word.W64.sejunction.identity |}.
+
+Instance W64_and_commutative
+  : Commutative Word.W64.and :=
+  {| Commutative.commutativity := Word.W64.conjunction.commutativity |}.
+
+Instance W64_or_commutative
+  : Commutative Word.W64.or :=
+  {| Commutative.commutativity := Word.W64.disjunction.commutativity |}.
+
+Instance W64_xor_commutative
+  : Commutative Word.W64.xor :=
+  {| Commutative.commutativity := Word.W64.sejunction.commutativity |}.
+
+Instance W64_and_idempotent
+  : Idempotent Word.W64.and :=
+  {| Idempotent.idempotence := Word.W64.conjunction.idempotence |}.
+
+Instance W64_or_idempotent
+  : Idempotent Word.W64.or :=
+  {| Idempotent.idempotence := Word.W64.disjunction.idempotence |}.
+
+Instance W64_xor_group
+  : Group Word.W64.xor Word.W64.Zero (fun (x : Word.W64) . x) :=
+  {| Group.monoid := W64_xor_monoid
+   ; Group.inverse := Word.W64.sejunction.inverse |}.
+
+Instance W64_xor_abelian_group
+  : Group.Abelian Word.W64.xor Word.W64.Zero (fun (x : Word.W64) . x) :=
+  {| Group.Abelian.group := W64_xor_group
+   ; Group.Abelian.commutative := W64_xor_commutative |}.
+
+Instance W64_ring
+  : Ring
+      Word.W64.xor Word.W64.Zero (fun (x : Word.W64) . x)
+      Word.W64.and (Word.W64.flip Word.W64.Zero) :=
+  {| Ring.abelian_group := W64_xor_abelian_group
+   ; Ring.monoid := W64_and_monoid
+   ; Ring.distributivity := Word.W64.conjunction.distributivity.over.sejunction |}.

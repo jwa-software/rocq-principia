@@ -2,6 +2,12 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
+From Principia Require Import Algebra.Commutative.
+From Principia Require Import Algebra.Group.
+From Principia Require Import Algebra.Idempotent.
+From Principia Require Import Algebra.Monoid.
+From Principia Require Import Algebra.Ring.
+From Principia Require Import Algebra.Semi.Group.
 From Principia Require Import Coding.Machine.Bit.
 From Principia Require Import Coding.Machine.Byte.
 From Principia Require Import Coding.Machine.Endian.
@@ -1585,3 +1591,59 @@ Number Notation Word.W128.T Word.W128.convert.from.numeral Word.W128.convert.int
   : principia_w128_scope.
 
 Bind Scope principia_w128_scope with Word.W128.T.
+
+Instance W128_and_monoid
+  : Monoid Word.W128.and (Word.W128.flip Word.W128.Zero) :=
+  {| Monoid.semigroup :=
+      {| Semi.Group.associativity := Word.W128.conjunction.associativity |}
+   ; Monoid.identity := Word.W128.conjunction.identity |}.
+
+Instance W128_or_monoid
+  : Monoid Word.W128.or Word.W128.Zero :=
+  {| Monoid.semigroup :=
+      {| Semi.Group.associativity := Word.W128.disjunction.associativity |}
+   ; Monoid.identity := Word.W128.disjunction.identity |}.
+
+Instance W128_xor_monoid
+  : Monoid Word.W128.xor Word.W128.Zero :=
+  {| Monoid.semigroup :=
+      {| Semi.Group.associativity := Word.W128.sejunction.associativity |}
+   ; Monoid.identity := Word.W128.sejunction.identity |}.
+
+Instance W128_and_commutative
+  : Commutative Word.W128.and :=
+  {| Commutative.commutativity := Word.W128.conjunction.commutativity |}.
+
+Instance W128_or_commutative
+  : Commutative Word.W128.or :=
+  {| Commutative.commutativity := Word.W128.disjunction.commutativity |}.
+
+Instance W128_xor_commutative
+  : Commutative Word.W128.xor :=
+  {| Commutative.commutativity := Word.W128.sejunction.commutativity |}.
+
+Instance W128_and_idempotent
+  : Idempotent Word.W128.and :=
+  {| Idempotent.idempotence := Word.W128.conjunction.idempotence |}.
+
+Instance W128_or_idempotent
+  : Idempotent Word.W128.or :=
+  {| Idempotent.idempotence := Word.W128.disjunction.idempotence |}.
+
+Instance W128_xor_group
+  : Group Word.W128.xor Word.W128.Zero (fun (x : Word.W128) . x) :=
+  {| Group.monoid := W128_xor_monoid
+   ; Group.inverse := Word.W128.sejunction.inverse |}.
+
+Instance W128_xor_abelian_group
+  : Group.Abelian Word.W128.xor Word.W128.Zero (fun (x : Word.W128) . x) :=
+  {| Group.Abelian.group := W128_xor_group
+   ; Group.Abelian.commutative := W128_xor_commutative |}.
+
+Instance W128_ring
+  : Ring
+      Word.W128.xor Word.W128.Zero (fun (x : Word.W128) . x)
+      Word.W128.and (Word.W128.flip Word.W128.Zero) :=
+  {| Ring.abelian_group := W128_xor_abelian_group
+   ; Ring.monoid := W128_and_monoid
+   ; Ring.distributivity := Word.W128.conjunction.distributivity.over.sejunction |}.
