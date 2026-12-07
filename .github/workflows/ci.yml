@@ -34,7 +34,9 @@ jobs:
             echo "build=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          files="$(git diff --name-only "origin/$BASE_REF...HEAD")"
+          # A moved file counts at both of its paths, so moving a source file
+          # under docs/ builds.
+          files="$(git diff --name-only --no-renames "origin/$BASE_REF...HEAD")"
           printf '%s\n' "$files"
           if printf '%s\n' "$files" | grep -qvE '^docs/|\.md$'; then
             echo "build=true" >> "$GITHUB_OUTPUT"
