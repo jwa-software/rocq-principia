@@ -3,7 +3,7 @@
  *)
 
 (* Languages as data: the terms of a language, the substitution of terms for
- * their variables, and how the terms compute.
+ * their variables, how the terms compute, and their types.
  *)
 
 (* A term is built from values of [Types], so a file that imports this

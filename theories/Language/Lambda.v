@@ -5,6 +5,7 @@
 From Principia Require Import Core.All.
 From Principia Require Import Language.Binding.
 From Principia Require Import Relation.Closure.
+From Principia Require Import Types.Former.Option.
 From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat0.
 
@@ -1273,6 +1274,550 @@ Proof.
 Qed.
 
 End reduction. (* Lambda.reduction *)
+
+Module Simple. (* Lambda.Simple *)
+
+(* A simple type: a base type, or the type of a function. [fun x . fun y . x y]
+ * has the type [(o -> o) -> o -> o], with [o] the base type 0, which is
+ * [Arrow (Arrow (Base 0) (Base 0)) (Arrow (Base 0) (Base 0))].
+ *)
+(* Lambda.Simple.T *)
+Inductive T : Type :=
+  | Base  : Nat0 -> T
+  | Arrow : T -> T -> T.
+
+Abbreviation Simple := T.
+
+(* The eliminator that [match ... per] takes, written out. *)
+(* Lambda.Simple.induction *)
+Definition induction
+  : forall (P : Simple -> Prop),
+      (forall (n : Nat0), P (Lambda.Simple.Base n)) ->
+      (forall (a : Simple), P a ->
+        forall (b : Simple), P b -> P (Lambda.Simple.Arrow a b)) ->
+      (forall (a : Simple), P a)
+  := fun (P : Simple -> Prop)
+      (base : forall (n : Nat0), P (Lambda.Simple.Base n))
+      (arrow : forall (a : Simple), P a ->
+        forall (b : Simple), P b -> P (Lambda.Simple.Arrow a b)) .
+      fix go (x : Simple) : P x :=
+        match x with
+        | Lambda.Simple.Base n    => base n
+        | Lambda.Simple.Arrow a b => arrow a (go a) b (go b)
+        end.
+
+(* The type of each index, [None] for an index without one. *)
+(* Lambda.Simple.Context *)
+(* [Type] *)
+Definition Context := Nat0 -> Option Simple.
+
+(* [Typing c t a]: the term [t] has the type [a] when each index [n] with
+ * [c n = Some b] has the type [b]. [fun x . x], which is
+ * [Abstraction (Index 0)], has the type [Arrow a a] for every [a];
+ * [fun x . x x] has no type.
+ *)
+Module Typing. (* Lambda.Simple.Typing *)
+
+(* Lambda.Simple.Typing.T *)
+Inductive T : Context -> Lambda -> Simple -> Prop :=
+  | index
+      : forall (c : Context) (n : Nat0) (a : Simple),
+          c n = Some a -> T c (Lambda.Index n) a
+  | application
+      : forall (c : Context) (f : Lambda) (u : Lambda) (a : Simple) (b : Simple),
+          T c f (Lambda.Simple.Arrow a b) -> T c u a -> T c (Lambda.Application f u) b
+  | abstraction
+      : forall (c : Context) (t : Lambda) (a : Simple) (b : Simple),
+          T (Binding.De.Bruijn.extend (Some a) c) t b
+          -> T c (Lambda.Abstraction t) (Lambda.Simple.Arrow a b).
+
+(* The eliminator that [match ... per] takes, written out. Each typing of a
+ * part is followed by the hypothesis about it.
+ *)
+(* Lambda.Simple.Typing.induction *)
+Definition induction
+  : forall (P : Context -> Lambda -> Simple -> Prop),
+      (forall (c : Context) (n : Nat0) (a : Simple),
+        c n = Some a -> P c (Lambda.Index n) a) ->
+      (forall (c : Context) (f : Lambda) (u : Lambda) (a : Simple) (b : Simple),
+        T c f (Lambda.Simple.Arrow a b) -> P c f (Lambda.Simple.Arrow a b) ->
+        T c u a -> P c u a -> P c (Lambda.Application f u) b) ->
+      (forall (c : Context) (t : Lambda) (a : Simple) (b : Simple),
+        T (Binding.De.Bruijn.extend (Some a) c) t b ->
+        P (Binding.De.Bruijn.extend (Some a) c) t b ->
+        P c (Lambda.Abstraction t) (Lambda.Simple.Arrow a b)) ->
+      forall (c : Context) (t : Lambda) (a : Simple), T c t a -> P c t a
+  := fun (P : Context -> Lambda -> Simple -> Prop)
+      (at_index : forall (c : Context) (n : Nat0) (a : Simple),
+        c n = Some a -> P c (Lambda.Index n) a)
+      (at_application
+        : forall (c : Context) (f : Lambda) (u : Lambda) (a : Simple) (b : Simple),
+            T c f (Lambda.Simple.Arrow a b) -> P c f (Lambda.Simple.Arrow a b) ->
+            T c u a -> P c u a -> P c (Lambda.Application f u) b)
+      (at_abstraction : forall (c : Context) (t : Lambda) (a : Simple) (b : Simple),
+        T (Binding.De.Bruijn.extend (Some a) c) t b ->
+        P (Binding.De.Bruijn.extend (Some a) c) t b ->
+        P c (Lambda.Abstraction t) (Lambda.Simple.Arrow a b)) .
+      fix go (c : Context) (t : Lambda) (a : Simple) (h : T c t a) {struct h} : P c t a :=
+        match h in T c' t' a' return P c' t' a' with
+        | index c n a e             => at_index c n a e
+        | application c f u a b p q =>
+            at_application c f u a b p (go c f (Lambda.Simple.Arrow a b) p) q (go c u a q)
+        | abstraction c t a b p     =>
+            at_abstraction c t a b p (go (Binding.De.Bruijn.extend (Some a) c) t b p)
+        end.
+
+End Typing. (* Lambda.Simple.Typing *)
+
+Abbreviation Typing := Typing.T.
+
+Module typing. (* Lambda.Simple.typing *)
+
+(* A typing of an application gives its function an arrow type that ends in
+ * the type of the application.
+ *)
+(* Lambda.Simple.typing.application_inversion *)
+Local Lemma application_inversion
+  : forall (c : Context) (f : Lambda) (u : Lambda) (b : Simple),
+      Typing c (Lambda.Application f u) b
+      -> forsome (a : Simple), Typing c f (Lambda.Simple.Arrow a b) /\ Typing c u a.
+Proof.
+  intros c f u b h.
+  ipso
+    (Typing.induction
+      (fun (c' : Context) (x : Lambda) (d : Simple) .
+        match x with
+        | Lambda.Application g v =>
+            forsome (a : Simple), Typing c' g (Lambda.Simple.Arrow a d) /\ Typing c' v a
+        | _ => Verum
+        end)
+      (fun (c' : Context) (m : Nat0) (d : Simple) _ . I)
+      (fun (c' : Context) (g : Lambda) (v : Lambda) (a : Simple) (d : Simple)
+          (p : Typing c' g (Lambda.Simple.Arrow a d)) _ (q : Typing c' v a) _ .
+        Exists.introduction a (conjoin p, q))
+      (fun (c' : Context) (t : Lambda) (a : Simple) (d : Simple) _ _ . I)
+      &c (Lambda.Application &f &u) &b &h).
+Qed.
+
+(* A typing of an abstraction is at an arrow type [Arrow a b], and types its
+ * body at [b] with [a] at the index [0]; a base type is impossible.
+ *)
+(* Lambda.Simple.typing.abstraction_inversion *)
+Local Lemma abstraction_inversion
+  : forall (c : Context) (t : Lambda) (d : Simple),
+      Typing c (Lambda.Abstraction t) d
+      -> match d with
+         | Lambda.Simple.Arrow a b => Typing (Binding.De.Bruijn.extend (Some a) c) t b
+         | Lambda.Simple.Base _    => Falsum
+         end.
+Proof.
+  intros c t d h.
+  ipso
+    (Typing.induction
+      (fun (c' : Context) (x : Lambda) (e : Simple) .
+        match x with
+        | Lambda.Abstraction t' =>
+            match e with
+            | Lambda.Simple.Arrow a b => Typing (Binding.De.Bruijn.extend (Some a) c') t' b
+            | Lambda.Simple.Base _    => Falsum
+            end
+        | _ => Verum
+        end)
+      (fun (c' : Context) (m : Nat0) (e : Simple) _ . I)
+      (fun (c' : Context) (g : Lambda) (v : Lambda) (a : Simple) (e : Simple) _ _ _ _ . I)
+      (fun (c' : Context) (t' : Lambda) (a : Simple) (b : Simple)
+          (p : Typing (Binding.De.Bruijn.extend (Some a) c') t' b) _ .
+        p)
+      &c (Lambda.Abstraction &t) &d &h).
+Qed.
+
+(* Lambda.Simple.typing.renaming *)
+Theorem renaming
+  : forall (r : Nat0 -> Nat0) (c : Context) (d : Context) (t : Lambda) (a : Simple),
+      (forall (n : Nat0) (b : Simple), c n = Some b -> d (r n) = Some b)
+      -> Typing c t a -> Typing d (rename r t) a.
+Proof.
+  intros r c d t a k h.
+  lemma at_index
+    : forall (c : Context) (n : Nat0) (a : Simple), c n = Some a
+        -> forall (r : Nat0 -> Nat0) (d : Context),
+             (forall (m : Nat0) (z : Simple), c m = Some z -> d (r m) = Some z)
+             -> Typing d (rename r (Lambda.Index n)) a.
+  {
+    intros c' n a' e r' d' k'.
+    ipso (Typing.index &d' (&r' &n) &a' (&k' &n &a' &e)).
+  }
+  lemma at_application
+    : forall (c : Context) (f : Lambda) (u : Lambda) (a : Simple) (b : Simple),
+        Typing c f (Lambda.Simple.Arrow a b)
+        -> (forall (r : Nat0 -> Nat0) (d : Context),
+              (forall (m : Nat0) (z : Simple), c m = Some z -> d (r m) = Some z)
+              -> Typing d (rename r f) (Lambda.Simple.Arrow a b))
+        -> Typing c u a
+        -> (forall (r : Nat0 -> Nat0) (d : Context),
+              (forall (m : Nat0) (z : Simple), c m = Some z -> d (r m) = Some z)
+              -> Typing d (rename r u) a)
+        -> forall (r : Nat0 -> Nat0) (d : Context),
+             (forall (m : Nat0) (z : Simple), c m = Some z -> d (r m) = Some z)
+             -> Typing d (rename r (Lambda.Application f u)) b.
+  {
+    intros c' f u a' b p IHf o IHu r' d' k'.
+    ipso (Typing.application _ _ _ _ _ (&IHf &r' &d' &k') (&IHu &r' &d' &k')).
+  }
+  lemma at_abstraction
+    : forall (c : Context) (t : Lambda) (a : Simple) (b : Simple),
+        Typing (Binding.De.Bruijn.extend (Some a) c) t b
+        -> (forall (r : Nat0 -> Nat0) (d : Context),
+              (forall (m : Nat0) (z : Simple),
+                Binding.De.Bruijn.extend (Some a) c m = Some z -> d (r m) = Some z)
+              -> Typing d (rename r t) b)
+        -> forall (r : Nat0 -> Nat0) (d : Context),
+             (forall (m : Nat0) (z : Simple), c m = Some z -> d (r m) = Some z)
+             -> Typing d (rename r (Lambda.Abstraction t)) (Lambda.Simple.Arrow a b).
+  {
+    intros c' t' a' b p IHt r' d' k'.
+    lemma step
+      : forall (m : Nat0) (z : Simple),
+          Binding.De.Bruijn.extend (Some &a') &c' (Nat0.increment m) = Some z
+          -> Binding.De.Bruijn.extend (Some &a') &d'
+               (Binding.De.Bruijn.lift &r' (Nat0.increment m))
+             = Some z.
+    {
+      intros m z g.
+      leibniz (extension_increment (Some &a') &c' &m) in &g.
+      leibniz
+        (renaming_lift_increment &r' &m), (extension_increment (Some &a') &d' (&r' &m))
+        in |- *.
+      ipso (&k' &m &z &g).
+    }
+    lemma lifted
+      : forall (m : Nat0) (z : Simple),
+          Binding.De.Bruijn.extend (Some &a') &c' m = Some z
+          -> Binding.De.Bruijn.extend (Some &a') &d' (Binding.De.Bruijn.lift &r' m) = Some z.
+    {
+      intros m.
+      match &m with | | q end.
+      - intros z g.
+        ipso &g.
+      - match &q with | | j end.
+        + ipso (&step Nat0.Zero).
+        + ipso (&step (Nat0.Positive &j)).
+    }
+    ipso
+      (Typing.abstraction _ _ _ _
+        (&IHt (Binding.De.Bruijn.lift &r') (Binding.De.Bruijn.extend (Some &a') &d') &lifted)).
+  }
+  ipso
+    (Typing.induction
+      (fun (c' : Context) (x : Lambda) (a' : Simple) .
+        forall (r' : Nat0 -> Nat0) (d' : Context),
+          (forall (m : Nat0) (z : Simple), c' m = Some z -> d' (r' m) = Some z)
+          -> Typing d' (rename r' x) a')
+      &at_index &at_application &at_abstraction &c &t &a &h &r &d &k).
+Qed.
+
+(* Lambda.Simple.typing.weakening *)
+Theorem weakening
+  : forall (c : Context) (t : Lambda) (a : Simple) (b : Simple),
+      Typing c t a
+      -> Typing (Binding.De.Bruijn.extend (Some b) c) (rename Nat0.increment t) a.
+Proof.
+  intros c t a b h.
+  lemma shifted
+    : forall (n : Nat0) (z : Simple),
+        &c n = Some z -> Binding.De.Bruijn.extend (Some &b) &c (Nat0.increment n) = Some z.
+  {
+    intros n z e.
+    leibniz (extension_increment (Some &b) &c &n) in |- *.
+    ipso &e.
+  }
+  ipso
+    (typing.renaming
+      Nat0.increment &c (Binding.De.Bruijn.extend (Some &b) &c) &t &a &shifted &h).
+Qed.
+
+(* Lambda.Simple.typing.substitution *)
+Theorem substitution
+  : forall (s : Nat0 -> Lambda) (c : Context) (d : Context) (t : Lambda) (a : Simple),
+      (forall (n : Nat0) (b : Simple), c n = Some b -> Typing d (s n) b)
+      -> Typing c t a -> Typing d (substitute s t) a.
+Proof.
+  intros s c d t a k h.
+  lemma at_index
+    : forall (c : Context) (n : Nat0) (a : Simple), c n = Some a
+        -> forall (s : Nat0 -> Lambda) (d : Context),
+             (forall (m : Nat0) (z : Simple), c m = Some z -> Typing d (s m) z)
+             -> Typing d (substitute s (Lambda.Index n)) a.
+  {
+    intros c' n a' e s' d' k'.
+    ipso (&k' &n &a' &e).
+  }
+  lemma at_application
+    : forall (c : Context) (f : Lambda) (u : Lambda) (a : Simple) (b : Simple),
+        Typing c f (Lambda.Simple.Arrow a b)
+        -> (forall (s : Nat0 -> Lambda) (d : Context),
+              (forall (m : Nat0) (z : Simple), c m = Some z -> Typing d (s m) z)
+              -> Typing d (substitute s f) (Lambda.Simple.Arrow a b))
+        -> Typing c u a
+        -> (forall (s : Nat0 -> Lambda) (d : Context),
+              (forall (m : Nat0) (z : Simple), c m = Some z -> Typing d (s m) z)
+              -> Typing d (substitute s u) a)
+        -> forall (s : Nat0 -> Lambda) (d : Context),
+             (forall (m : Nat0) (z : Simple), c m = Some z -> Typing d (s m) z)
+             -> Typing d (substitute s (Lambda.Application f u)) b.
+  {
+    intros c' f u a' b p IHf o IHu s' d' k'.
+    ipso (Typing.application _ _ _ _ _ (&IHf &s' &d' &k') (&IHu &s' &d' &k')).
+  }
+  lemma at_abstraction
+    : forall (c : Context) (t : Lambda) (a : Simple) (b : Simple),
+        Typing (Binding.De.Bruijn.extend (Some a) c) t b
+        -> (forall (s : Nat0 -> Lambda) (d : Context),
+              (forall (m : Nat0) (z : Simple),
+                Binding.De.Bruijn.extend (Some a) c m = Some z -> Typing d (s m) z)
+              -> Typing d (substitute s t) b)
+        -> forall (s : Nat0 -> Lambda) (d : Context),
+             (forall (m : Nat0) (z : Simple), c m = Some z -> Typing d (s m) z)
+             -> Typing d (substitute s (Lambda.Abstraction t)) (Lambda.Simple.Arrow a b).
+  {
+    intros c' t' a' b p IHt s' d' k'.
+    lemma step
+      : forall (m : Nat0) (z : Simple),
+          Binding.De.Bruijn.extend (Some &a') &c' (Nat0.increment m) = Some z
+          -> Typing (Binding.De.Bruijn.extend (Some &a') &d') (lift &s' (Nat0.increment m)) z.
+    {
+      intros m z g.
+      leibniz (extension_increment (Some &a') &c' &m) in &g.
+      leibniz (lift_increment &s' &m) in |- *.
+      ipso (typing.weakening &d' (&s' &m) &z &a' (&k' &m &z &g)).
+    }
+    lemma lifted
+      : forall (m : Nat0) (z : Simple),
+          Binding.De.Bruijn.extend (Some &a') &c' m = Some z
+          -> Typing (Binding.De.Bruijn.extend (Some &a') &d') (lift &s' m) z.
+    {
+      intros m.
+      match &m with | | q end.
+      - intros z g.
+        ipso (Typing.index (Binding.De.Bruijn.extend (Some &a') &d') Nat0.Zero &z &g).
+      - match &q with | | j end.
+        + ipso (&step Nat0.Zero).
+        + ipso (&step (Nat0.Positive &j)).
+    }
+    ipso
+      (Typing.abstraction _ _ _ _
+        (&IHt (lift &s') (Binding.De.Bruijn.extend (Some &a') &d') &lifted)).
+  }
+  ipso
+    (Typing.induction
+      (fun (c' : Context) (x : Lambda) (a' : Simple) .
+        forall (s' : Nat0 -> Lambda) (d' : Context),
+          (forall (m : Nat0) (z : Simple), c' m = Some z -> Typing d' (s' m) z)
+          -> Typing d' (substitute s' x) a')
+      &at_index &at_application &at_abstraction &c &t &a &h &s &d &k).
+Qed.
+
+(* Lambda.Simple.typing.instantiation *)
+Theorem instantiation
+  : forall (c : Context) (t : Lambda) (u : Lambda) (a : Simple) (b : Simple),
+      Typing (Binding.De.Bruijn.extend (Some a) c) t b -> Typing c u a
+      -> Typing c (instantiate u t) b.
+Proof.
+  intros c t u a b h k.
+  lemma step
+    : forall (m : Nat0) (z : Simple),
+        Binding.De.Bruijn.extend (Some &a) &c (Nat0.increment m) = Some z
+        -> Typing &c (Binding.De.Bruijn.extend &u Lambda.Index (Nat0.increment m)) z.
+  {
+    intros m z g.
+    leibniz (extension_increment (Some &a) &c &m) in &g.
+    leibniz (extension_increment &u Lambda.Index &m) in |- *.
+    ipso (Typing.index &c &m &z &g).
+  }
+  lemma pointwise
+    : forall (n : Nat0) (z : Simple),
+        Binding.De.Bruijn.extend (Some &a) &c n = Some z
+        -> Typing &c (Binding.De.Bruijn.extend &u Lambda.Index n) z.
+  {
+    intros n.
+    match &n with | | q end.
+    - intros z g.
+      let proof e := Option.some.injectivity &g.
+      leibniz <- &e in |- *.
+      ipso &k.
+    - match &q with | | j end.
+      + ipso (&step Nat0.Zero).
+      + ipso (&step (Nat0.Positive &j)).
+  }
+  ipso
+    (typing.substitution
+      (Binding.De.Bruijn.extend &u Lambda.Index) (Binding.De.Bruijn.extend (Some &a) &c) &c
+      &t &b &pointwise &h).
+Qed.
+
+Module preservation. (* Lambda.Simple.typing.preservation *)
+
+(* A step keeps the type of a term: subject reduction. *)
+(* Lambda.Simple.typing.preservation.step *)
+Theorem step
+  : forall (c : Context) (t : Lambda) (u : Lambda) (a : Simple),
+      Typing c t a -> Step t u -> Typing c u a.
+Proof.
+  intros c t u a h s.
+  lemma contracting
+    : forall (b : Lambda) (u : Lambda) (c : Context) (a : Simple),
+        Typing c (Lambda.Application (Lambda.Abstraction b) u) a
+        -> Typing c (instantiate u b) a.
+  {
+    intros b v c' a' k.
+    let proof i := typing.application_inversion &c' (Lambda.Abstraction &b) &v &a' &k.
+    match &i with | e j end.
+    match &j with | j1 j2 end.
+    let proof l := typing.abstraction_inversion &c' &b (Lambda.Simple.Arrow &e &a') &j1.
+    ipso (typing.instantiation &c' &b &v &e &a' &l &j2).
+  }
+  lemma in_function
+    : forall (f : Lambda) (f' : Lambda) (u : Lambda),
+        Step f f'
+        -> (forall (c : Context) (a : Simple), Typing c f a -> Typing c f' a)
+        -> forall (c : Context) (a : Simple),
+             Typing c (Lambda.Application f u) a -> Typing c (Lambda.Application f' u) a.
+  {
+    intros f f' v s' IH c' a' k.
+    let proof i := typing.application_inversion &c' &f &v &a' &k.
+    match &i with | e j end.
+    match &j with | j1 j2 end.
+    ipso (Typing.application &c' &f' &v &e &a' (&IH &c' (Lambda.Simple.Arrow &e &a') &j1) &j2).
+  }
+  lemma in_argument
+    : forall (f : Lambda) (u : Lambda) (u' : Lambda),
+        Step u u'
+        -> (forall (c : Context) (a : Simple), Typing c u a -> Typing c u' a)
+        -> forall (c : Context) (a : Simple),
+             Typing c (Lambda.Application f u) a -> Typing c (Lambda.Application f u') a.
+  {
+    intros f v v' s' IH c' a' k.
+    let proof i := typing.application_inversion &c' &f &v &a' &k.
+    match &i with | e j end.
+    match &j with | j1 j2 end.
+    ipso (Typing.application &c' &f &v' &e &a' &j1 (&IH &c' &e &j2)).
+  }
+  lemma in_body
+    : forall (b : Lambda) (b' : Lambda),
+        Step b b'
+        -> (forall (c : Context) (a : Simple), Typing c b a -> Typing c b' a)
+        -> forall (c : Context) (a : Simple),
+             Typing c (Lambda.Abstraction b) a -> Typing c (Lambda.Abstraction b') a.
+  {
+    intros b b' s' IH c' d k.
+    let proof l := typing.abstraction_inversion &c' &b &d &k.
+    match &d with | n | e z end.
+    - ex &l quodlibet.
+    - ipso
+        (Typing.abstraction &c' &b' &e &z
+          (&IH (Binding.De.Bruijn.extend (Some &e) &c') &z &l)).
+  }
+  ipso
+    (Step.induction
+      (fun (x : Lambda) (y : Lambda) .
+        forall (c' : Context) (a' : Simple), Typing c' x a' -> Typing c' y a')
+      &contracting &in_function &in_argument &in_body &t &u &s &c &a &h).
+Qed.
+
+(* Lambda.Simple.typing.preservation.reduction *)
+Theorem reduction
+  : forall (c : Context) (t : Lambda) (u : Lambda) (a : Simple),
+      Typing c t a -> Reduction t u -> Typing c u a.
+Proof.
+  intros c t u a h k.
+  simpl Reduction, Closure.Reflexive.T in &k.
+  match &k with | e | chain end.
+  - leibniz <- &e in |- *.
+    ipso &h.
+  - ipso
+      (Closure.Transitive.induction Lambda Step
+        (fun (x : Lambda) (y : Lambda) . Typing &c x &a -> Typing &c y &a)
+        (fun (x : Lambda) (y : Lambda) (s : Step x y) (g : Typing &c x &a) .
+          typing.preservation.step &c x y &a g s)
+        (fun (x : Lambda) (y : Lambda) (z : Lambda) (s : Step x y) _
+            (IH : Typing &c y &a -> Typing &c z &a) (g : Typing &c x &a) .
+          IH (typing.preservation.step &c x y &a g s))
+        &t &u &chain &h).
+Qed.
+
+End preservation. (* Lambda.Simple.typing.preservation *)
+
+(* A term with a type where no index has one, so a closed term, is an
+ * abstraction or takes a step.
+ *)
+(* Lambda.Simple.typing.progress *)
+Theorem progress
+  : forall (t : Lambda) (a : Simple),
+      Typing (fun (n : Nat0) . None) t a
+      -> (forsome (b : Lambda), t = Lambda.Abstraction b) \/ (forsome (u : Lambda), Step t u).
+Proof.
+  intros t a h.
+  lemma at_index
+    : forall (c : Context) (n : Nat0) (a : Simple), c n = Some a
+        -> (forall (m : Nat0), c m = None)
+        -> (forsome (b : Lambda), Lambda.Index n = Lambda.Abstraction b)
+           \/ (forsome (u : Lambda), Step (Lambda.Index n) u).
+  {
+    intros c n a' e k.
+    leibniz (&k &n) in &e.
+    ex &e quodlibet.
+  }
+  lemma at_application
+    : forall (c : Context) (f : Lambda) (u : Lambda) (a : Simple) (b : Simple),
+        Typing c f (Lambda.Simple.Arrow a b)
+        -> ((forall (m : Nat0), c m = None)
+            -> (forsome (g : Lambda), f = Lambda.Abstraction g)
+               \/ (forsome (f' : Lambda), Step f f'))
+        -> Typing c u a
+        -> ((forall (m : Nat0), c m = None)
+            -> (forsome (g : Lambda), u = Lambda.Abstraction g)
+               \/ (forsome (u' : Lambda), Step u u'))
+        -> (forall (m : Nat0), c m = None)
+        -> (forsome (g : Lambda), Lambda.Application f u = Lambda.Abstraction g)
+           \/ (forsome (v : Lambda), Step (Lambda.Application f u) v).
+  {
+    intros c f u a' b p IHf o IHu k.
+    match (&IHf &k) with | l | r end.
+    - match &l with | g e end.
+      leibniz &e in |- *.
+      ipso (disjoin _, (Exists.introduction (instantiate &u &g) (Step.contraction &g &u))).
+    - match &r with | f' s end.
+      ipso
+        (disjoin _,
+          (Exists.introduction (Lambda.Application &f' &u) (Step.function &f &f' &u &s))).
+  }
+  lemma at_abstraction
+    : forall (c : Context) (t : Lambda) (a : Simple) (b : Simple),
+        Typing (Binding.De.Bruijn.extend (Some a) c) t b
+        -> ((forall (m : Nat0), Binding.De.Bruijn.extend (Some a) c m = None)
+            -> (forsome (g : Lambda), t = Lambda.Abstraction g)
+               \/ (forsome (t' : Lambda), Step t t'))
+        -> (forall (m : Nat0), c m = None)
+        -> (forsome (g : Lambda), Lambda.Abstraction t = Lambda.Abstraction g)
+           \/ (forsome (v : Lambda), Step (Lambda.Abstraction t) v).
+  {
+    intros c t' a' b p IHt k.
+    ipso (disjoin (Exists.introduction &t' (refl (Lambda.Abstraction &t'))), _).
+  }
+  ipso
+    (Typing.induction
+      (fun (c : Context) (x : Lambda) (d : Simple) .
+        (forall (m : Nat0), c m = None)
+        -> (forsome (g : Lambda), x = Lambda.Abstraction g) \/ (forsome (y : Lambda), Step x y))
+      &at_index &at_application &at_abstraction
+      (fun (n : Nat0) . None) &t &a &h (fun (n : Nat0) . refl _)).
+Qed.
+
+End typing. (* Lambda.Simple.typing *)
+
+End Simple. (* Lambda.Simple *)
+
+Abbreviation Simple := Simple.T.
 
 End Lambda. (* Lambda *)
 

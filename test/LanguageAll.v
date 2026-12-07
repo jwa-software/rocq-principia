@@ -172,3 +172,65 @@ Example language_all_delivers_lambda_reduction_confluence
       Lambda.Reduction t u -> Lambda.Reduction t v
       -> forsome (w : Lambda), Lambda.Reduction u w /\ Lambda.Reduction v w
   := Lambda.reduction.confluence.
+
+Example language_all_delivers_lambda_simple
+  : Lambda.Simple
+  := Lambda.Simple.Arrow (Lambda.Simple.Base 0%n0) (Lambda.Simple.Base 0%n0).
+
+Example language_all_delivers_lambda_simple_typing
+  : Lambda.Simple.Typing (fun (n : Nat0) . None)
+      (Lambda.Abstraction
+        (Lambda.Abstraction (Lambda.Application (Lambda.Index 1%n0) (Lambda.Index 0%n0))))
+      (Lambda.Simple.Arrow
+        (Lambda.Simple.Arrow (Lambda.Simple.Base 0%n0) (Lambda.Simple.Base 0%n0))
+        (Lambda.Simple.Arrow (Lambda.Simple.Base 0%n0) (Lambda.Simple.Base 0%n0)))
+  := Lambda.Simple.Typing.abstraction _ _ _ _
+       (Lambda.Simple.Typing.abstraction _ _ _ _
+         (Lambda.Simple.Typing.application _ _ _ _ _
+           (Lambda.Simple.Typing.index _ 1%n0 _ (Identity.reflexivity _))
+           (Lambda.Simple.Typing.index _ 0%n0 _ (Identity.reflexivity _)))).
+
+Example language_all_delivers_lambda_simple_typing_renaming
+  : forall (r : Nat0 -> Nat0) (c : Lambda.Simple.Context) (d : Lambda.Simple.Context)
+      (t : Lambda) (a : Lambda.Simple),
+      (forall (n : Nat0) (b : Lambda.Simple), c n = Some b -> d (r n) = Some b)
+      -> Lambda.Simple.Typing c t a -> Lambda.Simple.Typing d (Lambda.rename r t) a
+  := Lambda.Simple.typing.renaming.
+
+Example language_all_delivers_lambda_simple_typing_weakening
+  : forall (c : Lambda.Simple.Context) (t : Lambda) (a : Lambda.Simple) (b : Lambda.Simple),
+      Lambda.Simple.Typing c t a
+      -> Lambda.Simple.Typing
+           (Binding.De.Bruijn.extend (Some b) c) (Lambda.rename Nat0.increment t) a
+  := Lambda.Simple.typing.weakening.
+
+Example language_all_delivers_lambda_simple_typing_substitution
+  : forall (s : Nat0 -> Lambda) (c : Lambda.Simple.Context) (d : Lambda.Simple.Context)
+      (t : Lambda) (a : Lambda.Simple),
+      (forall (n : Nat0) (b : Lambda.Simple), c n = Some b -> Lambda.Simple.Typing d (s n) b)
+      -> Lambda.Simple.Typing c t a -> Lambda.Simple.Typing d (Lambda.substitute s t) a
+  := Lambda.Simple.typing.substitution.
+
+Example language_all_delivers_lambda_simple_typing_instantiation
+  : forall (c : Lambda.Simple.Context) (t : Lambda) (u : Lambda)
+      (a : Lambda.Simple) (b : Lambda.Simple),
+      Lambda.Simple.Typing (Binding.De.Bruijn.extend (Some a) c) t b
+      -> Lambda.Simple.Typing c u a -> Lambda.Simple.Typing c (Lambda.instantiate u t) b
+  := Lambda.Simple.typing.instantiation.
+
+Example language_all_delivers_lambda_simple_typing_preservation_step
+  : forall (c : Lambda.Simple.Context) (t : Lambda) (u : Lambda) (a : Lambda.Simple),
+      Lambda.Simple.Typing c t a -> Lambda.Step t u -> Lambda.Simple.Typing c u a
+  := Lambda.Simple.typing.preservation.step.
+
+Example language_all_delivers_lambda_simple_typing_preservation_reduction
+  : forall (c : Lambda.Simple.Context) (t : Lambda) (u : Lambda) (a : Lambda.Simple),
+      Lambda.Simple.Typing c t a -> Lambda.Reduction t u -> Lambda.Simple.Typing c u a
+  := Lambda.Simple.typing.preservation.reduction.
+
+Example language_all_delivers_lambda_simple_typing_progress
+  : forall (t : Lambda) (a : Lambda.Simple),
+      Lambda.Simple.Typing (fun (n : Nat0) . None) t a
+      -> (forsome (b : Lambda), t = Lambda.Abstraction b)
+         \/ (forsome (u : Lambda), Lambda.Step t u)
+  := Lambda.Simple.typing.progress.
