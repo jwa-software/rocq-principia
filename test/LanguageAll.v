@@ -75,6 +75,22 @@ Example language_all_delivers_imp_hoare_soundness
       Imp.Hoare.Derivable p c q -> Imp.Hoare.Valid p c q
   := Imp.Hoare.soundness.
 
+Example language_all_delivers_imp_hoare_precondition_weakest_characterization
+  : forall (p : Imp.Assertion) (c : Imp) (q : Imp.Assertion),
+      Imp.Hoare.Valid p c q
+      <-> (forall (s : Imp.State), p s -> Imp.Hoare.Precondition.Weakest c q s)
+  := Imp.Hoare.precondition.weakest.characterization.
+
+Example language_all_delivers_imp_hoare_precondition_weakest_derivability
+  : forall (c : Imp) (q : Imp.Assertion),
+      Imp.Hoare.Derivable (Imp.Hoare.Precondition.Weakest c q) c q
+  := Imp.Hoare.precondition.weakest.derivability.
+
+Example language_all_delivers_imp_hoare_completeness
+  : forall (p : Imp.Assertion) (c : Imp) (q : Imp.Assertion),
+      Imp.Hoare.Valid p c q -> Imp.Hoare.Derivable p c q
+  := Imp.Hoare.completeness.
+
 Example language_all_delivers_imp_hoare_valid
   : ({{ fun (s : Imp.State) . s Nat0.Zero = 1%z }}
        imp<{ skip }>

@@ -894,6 +894,19 @@ End Derivable. (* Imp.Hoare.Derivable *)
 
 Abbreviation Derivable := Derivable.T.
 
+Module Precondition. (* Imp.Hoare.Precondition *)
+
+(* The states from which every run of [c] that stops ends where [q] holds:
+ * the weakest liberal precondition, which asks nothing of a run that never
+ * stops.
+ *)
+(* Imp.Hoare.Precondition.Weakest *)
+(* [Imp -> Assertion -> Assertion] *)
+Definition Weakest := fun (c : Imp) (q : Assertion) (s : State) .
+  forall (t : State), Execution c s t -> q t.
+
+End Precondition. (* Imp.Hoare.Precondition *)
+
 (* Every triple the rules give holds. *)
 (* Imp.Hoare.soundness *)
 Theorem soundness
@@ -1015,6 +1028,129 @@ Proof.
       (fun (p' : Assertion) (c' : Imp) (q' : Assertion) . ({{ p' }} c' {{ q' }}))
       &at_skip &at_assignment &at_composition &at_conditional &at_iteration &at_consequence
       &p &c &q &h.
+  ipso facto.
+Qed.
+
+Module precondition. (* Imp.Hoare.precondition *)
+
+Module weakest. (* Imp.Hoare.precondition.weakest *)
+
+(* A precondition makes a triple valid exactly when it implies the weakest one. *)
+(* Imp.Hoare.precondition.weakest.characterization *)
+Theorem characterization
+  : forall (p : Assertion) (c : Imp) (q : Assertion),
+      {{ p }} c {{ q }} <-> (forall (s : State), p s -> Precondition.Weakest c q s).
+Proof.
+  intros p c q.
+  divide et impera.
+  - intros h s g t k.
+    ipso (&h &s &t &g &k).
+  - intros h s t g k.
+    ipso (&h &s &g &t &k).
+Qed.
+
+(* The rules give every program and postcondition the weakest precondition. *)
+(* Imp.Hoare.precondition.weakest.derivability *)
+Theorem derivability
+  : forall (c : Imp) (q : Assertion), Derivable (Precondition.Weakest c q) c q.
+Proof.
+  intros c.
+  match &c with
+  | Skip
+  | Assignment x a
+  | Sequence (c1 by IH1) (c2 by IH2)
+  | Conditional b (c1 by IH1) (c2 by IH2)
+  | While b (c1 by IH)
+  end per Imp.induction.
+  - intros q.
+    let proof facto :=
+      Derivable.consequence _ _ _ _ _
+        (fun (s : State) (h : Precondition.Weakest Imp.Skip &q s) . h s (Execution.skip s))
+        (Derivable.skip &q)
+        (fun (s : State) (h : &q s) . h).
+    ipso facto.
+  - intros q.
+    let proof facto :=
+      Derivable.consequence _ _ _ _ _
+        (fun (s : State) (h : Precondition.Weakest (Imp.Assignment &x &a) &q s) .
+          h _ (Execution.assignment &x &a s))
+        (Derivable.assignment &q &x &a)
+        (fun (s : State) (h : &q s) . h).
+    ipso facto.
+  - intros q.
+    let proof facto :=
+      Derivable.consequence _ _ _ _ _
+        (fun (s : State) (h : Precondition.Weakest (Imp.Sequence &c1 &c2) &q s)
+            (t : State) (k : Execution &c1 s t) (u : State) (l : Execution &c2 t u) .
+          h u (Execution.sequence &c1 &c2 s t u k l))
+        (Derivable.composition _ _ _ _ _
+          (&IH1 (Precondition.Weakest &c2 &q)) (&IH2 &q))
+        (fun (s : State) (h : &q s) . h).
+    ipso facto.
+  - intros q.
+    let proof consequent :=
+      Derivable.consequence _ _ _ _ _
+        (fun (s : State)
+            (h : Precondition.Weakest (Imp.Conditional &b &c1 &c2) &q s
+                 /\ Imp.Boolean.evaluate &b s = true) .
+          match h with
+          | Conjunction.introduction g e =>
+              fun (t : State) (k : Execution &c1 s t) .
+                g t (Execution.consequent &b &c1 &c2 s t e k)
+          end)
+        (&IH1 &q)
+        (fun (s : State) (h : &q s) . h).
+    let proof alternative :=
+      Derivable.consequence _ _ _ _ _
+        (fun (s : State)
+            (h : Precondition.Weakest (Imp.Conditional &b &c1 &c2) &q s
+                 /\ Imp.Boolean.evaluate &b s = false) .
+          match h with
+          | Conjunction.introduction g e =>
+              fun (t : State) (k : Execution &c2 s t) .
+                g t (Execution.alternative &b &c1 &c2 s t e k)
+          end)
+        (&IH2 &q)
+        (fun (s : State) (h : &q s) . h).
+    ipso (Derivable.conditional _ _ _ _ _ &consequent &alternative).
+  - intros q.
+    let invariant := Precondition.Weakest (Imp.While &b &c1) &q.
+    let proof body :=
+      Derivable.consequence _ _ _ _ _
+        (fun (s : State) (h : &invariant s /\ Imp.Boolean.evaluate &b s = true) .
+          match h with
+          | Conjunction.introduction g e =>
+              fun (t : State) (k : Execution &c1 s t) (u : State)
+                  (l : Execution (Imp.While &b &c1) t u) .
+                g u (Execution.iteration &b &c1 s t u e k l)
+          end)
+        (&IH &invariant)
+        (fun (s : State) (h : &invariant s) . h).
+    let proof facto :=
+      Derivable.consequence _ _ _ _ _
+        (fun (s : State) (h : &invariant s) . h)
+        (Derivable.iteration _ _ _ &body)
+        (fun (s : State) (h : &invariant s /\ Imp.Boolean.evaluate &b s = false) .
+          match h with
+          | Conjunction.introduction g e => g s (Execution.exit &b &c1 s e)
+          end).
+    ipso facto.
+Qed.
+
+End weakest. (* Imp.Hoare.precondition.weakest *)
+
+End precondition. (* Imp.Hoare.precondition *)
+
+(* Every triple that holds is given by the rules. *)
+(* Imp.Hoare.completeness *)
+Theorem completeness
+  : forall (p : Assertion) (c : Imp) (q : Assertion), {{ p }} c {{ q }} -> Derivable p c q.
+Proof.
+  intros p c q h.
+  let proof w := modus aequans (precondition.weakest.characterization &p &c &q), &h.
+  let proof facto :=
+    Derivable.consequence _ _ _ _ _
+      &w (precondition.weakest.derivability &c &q) (fun (s : State) (g : &q s) . g).
   ipso facto.
 Qed.
 
