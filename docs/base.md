@@ -53,7 +53,8 @@ A base type is built from no other type: every constructor takes no argument, so
 
 - **The problem.** A `Bool` must be `true` or `false`. A value that is not known yet has no `Bool` to hold it: the answer of a computation that has not ended, or an SQL field that is `NULL`. A third value is needed, and the connectives must still give an answer when the known arguments decide it.
 - **The type.** `Kleene3` has `Kleene3.true`, `Kleene3.unknown` and `Kleene3.false`. The negation, the conversions and the two orders belong to the type, and their notations stand under `%k3`.
-- **The logic.** The connectives `and`, `or` and `implies` belong to a logic on these values. `Kleene3.Strong` is the strong three-valued logic of Kleene, also called K3. `Kleene3.Connectives` lists the laws that a logic on these values has, and Rocq checks `Kleene3.Strong` against it.
+- **The logics.** The connectives `and`, `or` and `implies` belong to a logic on these values, and there are two. `Kleene3.Strong` is the strong three-valued logic of Kleene, also called K3, and `Kleene3.Weak` is his weak one. `Kleene3.Connectives` lists the laws that both have, and Rocq checks each logic against it.
+- **The files.** `theories/Types/Base/Kleene3.v` holds the type and `Kleene3.Connectives`, `Kleene3/Strong.v` and `Kleene3/Weak.v` hold the two logics.
 - **The operations.** `Kleene3.negate`, `Kleene3.Strong.and` and `Kleene3.Strong.or`, written `!`, `&&` and `||` under `%k3_strong`, which also holds the orders, so one scope writes a whole formula. `!` swaps `true` and `false` and keeps `unknown`. `&&` takes the lesser of its arguments, and `||` the greater:
 
 | `&&` | `true` | `unknown` | `false` |
@@ -71,6 +72,36 @@ A base type is built from no other type: every constructor takes no argument, so
 - **A known argument can decide.** `(Kleene3.unknown && Kleene3.false)%k3_strong` is `Kleene3.false`, and `(Kleene3.unknown || Kleene3.true)%k3_strong` is `Kleene3.true`, whatever the unknown value turns out to be.
 - **Implication.** `Kleene3.Strong.implies v1 v2` is `(! v1 || v2)%k3_strong`, so `Kleene3.Strong.implies Kleene3.unknown Kleene3.unknown` is `Kleene3.unknown`, not `Kleene3.true`.
 - **What it does not have.** The excluded middle and the law of contradiction: `(Kleene3.unknown || ! Kleene3.unknown)%k3_strong` and `(Kleene3.unknown && ! Kleene3.unknown)%k3_strong` are both `Kleene3.unknown`. A law that holds for `Bool` holds for `Kleene3` only when it has no such case.
+
+### The weak logic
+
+`Kleene3.Weak.and` and `Kleene3.Weak.or`, written `&&` and `||` under `%k3_weak`, give `unknown` as soon as one argument is `unknown`. On the known values they are the connectives of `Bool`:
+
+| `&&` | `true` | `unknown` | `false` |
+|:---|:---|:---|:---|
+| **`true`** | `true` | `unknown` | `false` |
+| **`unknown`** | `unknown` | `unknown` | `unknown` |
+| **`false`** | `false` | `unknown` | `false` |
+
+| <code>&#124;&#124;</code> | `true` | `unknown` | `false` |
+|:---|:---|:---|:---|
+| **`true`** | `true` | `unknown` | `true` |
+| **`unknown`** | `unknown` | `unknown` | `unknown` |
+| **`false`** | `true` | `unknown` | `false` |
+
+The two logics give different results only where one argument is `unknown` and the other one decides in the strong logic:
+
+| Formula | Under `%k3_strong` | Under `%k3_weak` |
+|:---|:---|:---|
+| `Kleene3.unknown && Kleene3.false` | `Kleene3.false` | `Kleene3.unknown` |
+| `Kleene3.false && Kleene3.unknown` | `Kleene3.false` | `Kleene3.unknown` |
+| <code>Kleene3.unknown &#124;&#124; Kleene3.true</code> | `Kleene3.true` | `Kleene3.unknown` |
+| <code>Kleene3.true &#124;&#124; Kleene3.unknown</code> | `Kleene3.true` | `Kleene3.unknown` |
+
+- **What it keeps.** Every law of `Kleene3.Connectives`: associativity, distributivity, De Morgan, etc.
+- **What it loses.** Absorption: `(Kleene3.false && (Kleene3.false || Kleene3.unknown))%k3_weak` is `Kleene3.unknown`, not `Kleene3.false`. So `Kleene3.Weak.and` is not the minimum of the truth order, and the weak logic gives no lattice.
+- **`unknown` decides.** `Kleene3.Weak.conjunction.annihilation` says that `unknown && v` and `v && unknown` are `unknown`, and `Kleene3.Weak.conjunction.unknown.specification` that a conjunction is `unknown` exactly when an argument is. `Kleene3.Weak.disjunction` has the same two laws.
+- **The weak result is below the strong one** in the information order: `Kleene3.Weak.information.approximation.conjunction` says `(Kleene3.Weak.and v1 v2 [= Kleene3.Strong.and v1 v2)%k3`. Where the two results differ, the weak one is `unknown`.
 
 ### To and from Bool
 
