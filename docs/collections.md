@@ -96,6 +96,7 @@ Compute Bag.Sorted.count 1 b.                                (* 10%nat0_fast, tw
 - **The rules.** `Tree.Avl.Measured` states that every stored height is right, `Tree.Avl.Balanced` that the heights of two siblings are equal or one apart, and `Tree.Avl.Ordered` that the tree is a search tree. `Tree.Avl.test.valid` tests the three at once.
 - **The operations.** `Tree.Avl.insert` and `Tree.Avl.remove` rebalance by rotations on the way back up, and `Tree.Avl.test.member` follows one path. Each operation keeps each rule.
 - **Lookups by position.** `Tree.Avl.minimum` and `Tree.Avl.maximum` answer the first and the last element. `Tree.Avl.floor compare key k t` answers the element nearest to `k` from below, and `Tree.Avl.ceiling` the one nearest from above. `key` gives the part of an element that is compared, so a tree of pairs is searched by the first component of each pair.
+- **Joining and splitting.** `Tree.Avl.link l a r` builds one tree from the elements of `l`, then `a`, then the elements of `r`, whatever the heights of `l` and `r`: it walks down one side of the higher tree only. `Tree.Avl.split compare key k t` answers three parts: the elements whose key is below `k`, the element whose key is `k` if there is one, and the elements whose key is above `k`. It walks down the one path that `compare k` picks and joins the pieces with `link`.
 - **What it does not say.** That a tree keeps the rules by its type. A tree put together by hand may break them, so each law that needs a rule has it as a premise. `Menge.Sorted` and `Map.Sorted` carry the proof with the tree.
 
 ---
@@ -127,6 +128,7 @@ Compute Bag.Sorted.count 1 b.                                (* 10%nat0_fast, tw
 - **The operations.** `Map.Sorted.insert k v m` gives `k` the value `v`, in place of the value it had if it had one. `Map.Sorted.find k m` answers `Some` of the value, or `None` for a key the map does not hold. `Map.Sorted.remove`, `Map.Sorted.keys`, `Map.Sorted.map`, `Map.Sorted.filter`, etc., stand in the same file.
 - **Lookups by position.** `Map.Sorted.floor k m` is the pair whose key is the greatest at or below `k`, and `Map.Sorted.ceiling k m` the pair whose key is the least at or above `k`. `Map.Sorted.minimum m` and `Map.Sorted.maximum m` are the pairs at the two ends. Each answers `None` where no key fits.
 - **Union.** `Map.Sorted.union f m1 m2` holds the keys of both maps. At a key of both, `f` merges the value in `m1` with the value in `m2`; a key of one map keeps its value.
+- **Restriction.** `Map.Sorted.restrict i m` holds the pairs whose key lies in the `Interval` `i`, each end of which is closed, open or unbounded: with `i` the interval `Interval.introduction Nat0.compare (Interval.Bound.Closed 2) Interval.Bound.Unbounded`, it keeps the pairs from the key `2` up. It splits the tree at each end of `i`.
 - **What it does not say.** That two maps with the same pairs are equal, for the reason that holds of sets. `Map.Sorted.Equivalent m1 m2` states `forall k, find k m1 = find k m2`.
 
 ---
