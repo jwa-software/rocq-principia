@@ -17,7 +17,9 @@ From Principia Require Export Types.Former.Assert.
 From Principia Require Export Types.Former.Option.
 From Principia Require Export Types.Former.Product.
 From Principia Require Export Types.Number.Nat.
+From Principia Require Export Types.Number.Nat.Fast.
 From Principia Require Export Types.Number.Nat0.
+From Principia Require Export Types.Number.Nat0.Fast.
 From Principia Require Export Types.Typeclass.Ordered.
 
 (* The interfaces the collections answer to, which live with the other

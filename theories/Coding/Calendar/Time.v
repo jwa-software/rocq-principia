@@ -10,7 +10,9 @@ From Principia Require Import Types.Former.Option.
 From Principia Require Import Types.Number.Binary.Bin.
 From Principia Require Import Types.Number.Integer.
 From Principia Require Import Types.Number.Nat.
+From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
+From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.

@@ -66,9 +66,12 @@ Extraction "Principia.ml"
   Principia.Types.Former.Sigma.Sigma
   Principia.Types.Derived.Support.Support
   Principia.Types.Number.Nat.Nat
+  Principia.Types.Number.Nat.Fast.Nat
   Principia.Types.Number.Nat0.Nat0
+  Principia.Types.Number.Nat0.Fast.Nat0
   Principia.Types.Number.Integer.Integer
   Principia.Types.Number.Rational.Rational
+  Principia.Types.Number.Rational.Fast.Rational
   Principia.Types.Literal.DEC.Literal.DEC
   Principia.Types.Literal.HEX.Literal.HEX
   Principia.Types.Literal.Literal.Literal

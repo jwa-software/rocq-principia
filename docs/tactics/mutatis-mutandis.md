@@ -195,7 +195,7 @@ Ltac2 Set MUTATIS_MUTANDIS.laws as known :=
 | `constr:(@...)` | The name of a definition or a theorem, with `@` before it. |
 
 - The two lines stand after the theorems that they name. Each proof after them can use the tactic.
-- With `#[global]` before `Ltac2 Set`, the lines hold in every file that loads this one. [`theories/Types/Number/Nat.v`](../../theories/Types/Number/Nat.v) does this for `Nat.Fast`, at the end of its `Module conversion`.
+- With `#[global]` before `Ltac2 Set`, the lines hold in every file that loads this one. [`theories/Types/Number/Nat/Fast.v`](../../theories/Types/Number/Nat/Fast.v) does this for `Nat.Fast`, at the end of its `Module conversion`.
 - The tactic tries a law only at a term that has the head of the law's left side. The left side of `flipping` is `into (flip s)`, and its head is `into`.
 
 ### The tactic at work

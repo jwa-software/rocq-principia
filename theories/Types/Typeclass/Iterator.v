@@ -8,6 +8,7 @@ From Principia Require Export Relation.WF.
 From Principia Require Import Types.Former.Option.
 From Principia Require Import Types.Former.Product.
 From Principia Require Import Types.Number.Nat.
+From Principia Require Import Types.Number.Nat.Fast.
 
 Local Open Scope principia_product_scope.
 

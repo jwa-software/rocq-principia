@@ -18,6 +18,7 @@ From Principia Require Export Types.Former.Product.
 From Principia Require Export Types.Former.Result.
 From Principia Require Export Types.Number.Binary.Bin.
 From Principia Require Export Types.Number.Nat0.
+From Principia Require Export Types.Number.Nat0.Fast.
 From Principia Require Export Types.Typeclass.Comparable.
 
 From Principia Require Export Coding.Serialization.Json.

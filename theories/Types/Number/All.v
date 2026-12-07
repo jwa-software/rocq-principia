@@ -19,8 +19,11 @@ From Principia Require Export Types.Literal.Literal.
 From Principia Require Export Types.Number.Binary.All.
 From Principia Require Export Types.Number.Integer.
 From Principia Require Export Types.Number.Nat.
+From Principia Require Export Types.Number.Nat.Fast.
 From Principia Require Export Types.Number.Nat0.
+From Principia Require Export Types.Number.Nat0.Fast.
 From Principia Require Export Types.Number.Rational.
+From Principia Require Export Types.Number.Rational.Fast.
 
 (* A numeral with no [%] key is an [Integer] wherever no number type is
  * expected: [Nat], [Nat0] and [Integer] bind their scopes to themselves, and

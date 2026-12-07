@@ -10,7 +10,9 @@ From Principia Require Import Core.All.
 From Principia Require Import Types.Collection.List.
 From Principia Require Import Types.Derived.Support.
 From Principia Require Import Types.Number.Nat.
+From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
+From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Ordered.
 
 Import Nat.Fast.Bits.

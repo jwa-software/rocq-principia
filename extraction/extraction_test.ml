@@ -21,21 +21,21 @@ let int_of_nat0 = function
 (* The binary numbers carry their bits, lowest outermost. *)
 let rec bin k =
   if k = 1
-  then Nat.Fast.Unity
+  then Coq_Nat.Fast.Unity
   else if k mod 2 = 0
-  then Nat.Fast.AppendZero (bin (k / 2))
-  else Nat.Fast.AppendOne (bin (k / 2))
+  then Coq_Nat.Fast.AppendZero (bin (k / 2))
+  else Coq_Nat.Fast.AppendOne (bin (k / 2))
 ;;
 
 let rec int_of_bin = function
-  | Nat.Fast.Unity -> 1
-  | Nat.Fast.AppendZero b -> 2 * int_of_bin b
-  | Nat.Fast.AppendOne b -> (2 * int_of_bin b) + 1
+  | Coq_Nat.Fast.Unity -> 1
+  | Coq_Nat.Fast.AppendZero b -> 2 * int_of_bin b
+  | Coq_Nat.Fast.AppendOne b -> (2 * int_of_bin b) + 1
 ;;
 
 let int_of_bin0 = function
-  | Nat0.Fast.Zero -> 0
-  | Nat0.Fast.Positive p -> int_of_bin p
+  | Coq_Nat0.Fast.Zero -> 0
+  | Coq_Nat0.Fast.Positive p -> int_of_bin p
 ;;
 
 let signed_bin k =
@@ -67,8 +67,14 @@ let u8_flagged (flag, x) =
 let u8 k = U8.Coq_convert.Coq_from.Coq_bin.signed (signed_bin k)
 
 (* [2^n - 1] and [2^n] as [Nat.Fast] values, for numbers past OCaml's [int]. *)
-let rec ones n = if n = 1 then Nat.Fast.Unity else Nat.Fast.AppendOne (ones (n - 1))
-let rec power2 n = if n = 0 then Nat.Fast.Unity else Nat.Fast.AppendZero (power2 (n - 1))
+let rec ones n =
+  if n = 1 then Coq_Nat.Fast.Unity else Coq_Nat.Fast.AppendOne (ones (n - 1))
+;;
+
+let rec power2 n =
+  if n = 0 then Coq_Nat.Fast.Unity else Coq_Nat.Fast.AppendZero (power2 (n - 1))
+;;
+
 let date y m d = Date.make (bin y) m (bin d)
 
 let day_number y m d =
@@ -77,7 +83,7 @@ let day_number y m d =
   | None -> -1
 ;;
 
-let bin0 k = if k = 0 then Nat0.Fast.Zero else Nat0.Fast.Positive (bin k)
+let bin0 k = if k = 0 then Coq_Nat0.Fast.Zero else Coq_Nat0.Fast.Positive (bin k)
 
 (* A date as its year, month and day, the proof having been erased. *)
 let calendar x = int_of_bin (Date.year x), Date.month x, int_of_bin (Date.day x)
@@ -559,7 +565,7 @@ let () =
   (let flag, sum =
      I64.Coq_add.Coq_with'.overflow
        (I64.Coq_convert.Coq_from.Coq_bin.signed (Bin.Signed.Positive (ones 63)))
-       (I64.Coq_convert.Coq_from.Coq_bin.signed (Bin.Signed.Positive Nat.Fast.Unity))
+       (I64.Coq_convert.Coq_from.Coq_bin.signed (Bin.Signed.Positive Coq_Nat.Fast.Unity))
    in
    check
      "I64.add.with'.overflow 9223372036854775807 1"
@@ -568,8 +574,8 @@ let () =
   let flag, sum =
     I64.Coq_add.Coq_with'.overflow
       (I64.Coq_convert.Coq_from.Coq_bin.signed
-         (Bin.Signed.Positive (Nat.Fast.AppendZero (ones 62))))
-      (I64.Coq_convert.Coq_from.Coq_bin.signed (Bin.Signed.Positive Nat.Fast.Unity))
+         (Bin.Signed.Positive (Coq_Nat.Fast.AppendZero (ones 62))))
+      (I64.Coq_convert.Coq_from.Coq_bin.signed (Bin.Signed.Positive Coq_Nat.Fast.Unity))
   in
   check
     "I64.add.with'.overflow 9223372036854775806 1"
