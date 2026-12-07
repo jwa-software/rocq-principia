@@ -11,15 +11,15 @@ A machine stores a value in a fixed number of bits. `theories/Coding/Machine/` h
 |:---|:---|:---|
 | `Bit` | One binary digit | `0%bit`, `1%bit` |
 | `Byte` | Eight bits | Hexadecimal: `0xFF%byte` |
-| `Word.W16` to `Word.W128` | Bits, named by their width | Hexadecimal: `0x1234%w16` |
-| `U8` to `U64` | The bytes read as a number from 0 up | `200%u8`, `0xFF%u8` |
-| `I8` to `I64` | The bytes read in two's complement | `(-100)%i8` |
+| `Word.W8` to `Word.W128` | Bits, named by their width | Hexadecimal: `0x1234%w16` |
+| `U8` to `U64` | A word read as a number from 0 up | `200%u8`, `0xFF%u8` |
+| `I8` to `I64` | A word read in two's complement | `(-100)%i8` |
 | `F32`, `F64` | The floating-point numbers of IEEE 754 | Read from their bits |
 
 - **The problem.** A number in a proof has no largest value, and a number in a machine does: `200 + 100` does not fit in a byte. A statement about a program has to say what happens at that edge.
 - **Bits or number.** A `Byte` and a word are bits and have no arithmetic. A fixed-width integer is the same bits read as a number, and its arithmetic wraps.
 - **A literal too wide for its type is refused** when the file is compiled.
-- **The laws of a type stand in its file**, under the noun of each operation: `U8.addition.associativity` in `theories/Coding/Machine/Unsigned/U8.v`. `Search _ inside U8.addition.` lists the laws of one operation. The laws that every width has are proved once and stated with each width's own names.
+- **The laws of a type stand under its name**, under the noun of each operation: `U8.addition.associativity`. `Search _ inside U8.addition.` lists the laws of one operation. The laws are proved once for every width, in `theories/Coding/Machine/Unsigned.v`, `Signed.v` and `Word.v`, and each width states them with its own names.
 
 ```
 From Principia Require Import Coding.All.
@@ -41,10 +41,12 @@ Compute Word.W16.convert.into.bytes Endian.Little 0x1234%w16.
 
 - **A bit is a datum, not a truth value.** `Bit` and `Bool` are two types, crossed by `Bit.convert.from.bool` and `Bit.convert.into.bool`.
 - **The bitwise operations carry a dot**, `~.`, `&.`, `|.` and `^.`, apart from the `!`, `&&`, `||` and `^^` of `Bool`. They group as in C.
-- **A word is its bytes, the most significant first**: `0x1234%w16` is `Word.W16.introduction 0x12 0x34`. A decimal literal is refused, since a word is bits and not a number.
+- **A word is its bytes, the most significant first**: `0x1234%w16` is `Word.W16.introduction 0x12 0x34`. A decimal literal is refused, since a word is bits and not a number. `Word.W8` is the word of one byte: its values are those of `Byte`.
+- **A shift moves the bits and fills with zeros**: `Word.W16.shift.left` and `Word.W16.shift.right`. `Word.W16.shift.right.signed` fills with copies of the highest bit, which `Word.W16.bit.highest` gives.
+- **A word can be read as a number.** `Word.W16.convert.into.nat0.fast` reads the bits in base two and `Word.W16.convert.from.nat0.fast` writes the lowest bits of a number. The laws under `Word.W16.conversion.nat0.fast` state the shifts against that number.
 - **A byte order belongs to memory, not to a word.** `Word.W16.convert.into.bytes e` lays a word out as a list of bytes in the order `e`, `Endian.Little` or `Endian.Big`, and `convert.from.bytes e` reads such a list back, or answers `None` when its length is wrong.
 - **An architecture's names are aliases.** How wide a "word" is depends on the architecture, so `Word.ARM`, `Word.X86`, etc., give each width the name that architecture uses: `Word.X86.D`, the doubleword, is `Word.W32`.
-- **What they do not have.** Arithmetic. Reading bytes as a number is what the fixed-width integers do.
+- **What they do not have.** Arithmetic. Adding and multiplying the numbers that words are read as is what the fixed-width integers do.
 
 ---
 
@@ -52,6 +54,7 @@ Compute Word.W16.convert.into.bytes Endian.Little 0x1234%w16.
 
 What this section says of `U8` holds of every unsigned width, and what it says of `I8` of every signed one.
 
+- **An integer holds a word.** `U16.convert.into.bits` gives the `Word.W16` of a `U16`, and `U16.convert.from.bits` reads a word as one; `I16` has the same pair. A `U8` and an `I8` hold a `Word.W8`, so `I8.convert.from.bits (U8.convert.into.bits 255)` is `-1`.
 - **The arithmetic wraps.** `+`, `-` and `*` are taken modulo `U8.modulus`: `(200 + 100)%u8` is `44`, and `(127 + 1)%i8` is `-128`.
 - **A flag says when the result is exact.** `U8.add.with'.carry` returns the carry with the sum, and `I8.add.with'.overflow` the overflow, so a program that must not wrap can test it. A law named `specification`, under `overflow`, states when the flag is clear.
 - **Division answers an `Option`**, `None` for a divisor of `0`: `(200 /. 7)%u8` is `Some 28`. The signed division rounds toward zero: `((-7) /. 2)%i8` is `Some (-3)`.
@@ -75,4 +78,4 @@ What this section says of `U8` holds of every unsigned width, and what it says o
 
 ---
 
-*Last revision: 2026-12-05*
+*Last revision: 2026-12-07*

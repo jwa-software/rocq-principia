@@ -112,7 +112,7 @@ Example coding_text_all_delivers_ascii_ordered
   := Ordered.order.strict.trichotomy.
 
 Example coding_text_all_computes_ascii_convert_into_u8
-  : Ascii.convert.into.u8 "A"%ac = U8.convert.from.byte 0x41%byte
+  : Ascii.convert.into.u8 "A"%ac = U8.convert.from.bits 0x41%byte
   := Identity.reflexivity _.
 
 Example coding_text_all_computes_ascii_compare

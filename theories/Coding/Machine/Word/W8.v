@@ -1,0 +1,437 @@
+(* SPDX-FileCopyrightText: Junzhe Wang <research@junzhewang.de>
+ * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+ *)
+
+From Principia Require Import Coding.Machine.Bit.
+From Principia Require Import Coding.Machine.Byte.
+From Principia Require Import Coding.Machine.Endian.
+From Principia Require Import Coding.Machine.Word.
+From Principia Require Import Core.All.
+From Principia Require Import Types.Base.Bool.
+From Principia Require Import Types.Collection.List.
+From Principia Require Import Types.Former.Option.
+From Principia Require Import Types.Number.Nat.
+From Principia Require Import Types.Number.Nat0.
+
+Module Word. (* Word *)
+
+Module W8. (* Word.W8 *)
+
+(* Eight bits as a word, beside [Word.W16] to [Word.W128]. Its values are
+ * those of [Byte], and every operation that [Byte] has keeps its name here.
+ *)
+(* Word.W8.T *)
+Abbreviation T := Byte.T.
+
+Abbreviation W8 := T.
+
+(* Word.W8.Zero *)
+Abbreviation Zero := Byte.Zero.
+
+(* Word.W8.modulus *)
+Abbreviation modulus := Byte.modulus.
+
+(* Word.W8.flip *)
+Abbreviation flip := Byte.flip.
+
+(* Word.W8.and *)
+Abbreviation and := Byte.and.
+
+(* Word.W8.or *)
+Abbreviation or := Byte.or.
+
+(* Word.W8.xor *)
+Abbreviation xor := Byte.xor.
+
+Module bit := Byte.bit. (* Word.W8.bit *)
+
+Module rotate := Byte.rotate. (* Word.W8.rotate *)
+
+(* One place toward the most significant end, a [0] coming in at the other. *)
+(* Word.W8.double *)
+(* [W8 -> W8] *)
+Definition double := fun (x : W8) . Byte.append.bit Bit.Zero x.
+
+(* One place toward the least significant end, a [0] coming in at the other. *)
+(* Word.W8.halve *)
+(* [W8 -> W8] *)
+Definition halve := fun (x : W8) . Byte.prepend.bit Bit.Zero x.
+
+Module halve. (* Word.W8.halve *)
+
+(* One place toward the least significant end, the most significant bit kept
+ * where it is.
+ *)
+(* Word.W8.halve.signed *)
+(* [W8 -> W8] *)
+Definition signed := fun (x : W8) . Byte.prepend.bit (Byte.bit.highest x) x.
+
+End halve. (* Word.W8.halve *)
+
+Module convert. (* Word.W8.convert *)
+
+Module into. (* Word.W8.convert.into *)
+
+Module nat0 := Byte.convert.into.nat0. (* Word.W8.convert.into.nat0 *)
+
+(* The one byte, which every order lays out alike. *)
+(* Word.W8.convert.into.bytes *)
+(* [Endian -> W8 -> List Byte] *)
+Definition bytes := fun (e : Endian) (x : W8) . List.Cons x List.Nil.
+
+End into. (* Word.W8.convert.into *)
+
+Module from. (* Word.W8.convert.from *)
+
+Module nat0 := Byte.convert.from.nat0. (* Word.W8.convert.from.nat0 *)
+
+(* The byte of [l], or [None] for a list of any length but one. *)
+(* Word.W8.convert.from.bytes *)
+(* [Endian -> List Byte -> Option W8] *)
+Definition bytes := fun (e : Endian) (l : List Byte) .
+  match l with
+  | List.Cons x List.Nil => Some x
+  | _                    => None
+  end.
+
+End from. (* Word.W8.convert.from *)
+
+End convert. (* Word.W8.convert *)
+
+(* Word.W8.equal_to *)
+Abbreviation equal_to := Byte.equal_to.
+
+Module rotation := Byte.rotation. (* Word.W8.rotation *)
+
+(* [W8] as a [Word.Width]: its operations, each tied to its byte by
+ * computation. [Word.Laws] gives the laws of the operations from these.
+ *)
+Module Width <: Word.Width. (* Word.W8.Width *)
+
+(* Word.W8.Width.T *)
+Definition T := T.
+(* Word.W8.Width.bits *)
+Definition bits := 1000%nat_fast.
+(* Word.W8.Width.modulus *)
+Definition modulus := modulus.
+
+Module modulus. (* Word.W8.Width.modulus *)
+
+(* Word.W8.Width.modulus.specification *)
+Theorem specification
+  : Nat0.Fast.Positive modulus = Nat0.Fast.shift.left 1%nat0_fast (Nat0.Fast.Positive bits).
+Proof.
+  quod idem est.
+Qed.
+
+End modulus. (* Word.W8.Width.modulus *)
+
+(* Word.W8.Width.Zero *)
+Definition Zero := Zero.
+(* Word.W8.Width.flip *)
+Definition flip := flip.
+(* Word.W8.Width.and *)
+Definition and := and.
+(* Word.W8.Width.or *)
+Definition or := or.
+(* Word.W8.Width.xor *)
+Definition xor := xor.
+
+Module bit. (* Word.W8.Width.bit *)
+
+(* Word.W8.Width.bit.highest *)
+Definition highest := bit.highest.
+
+End bit. (* Word.W8.Width.bit *)
+
+Module rotate. (* Word.W8.Width.rotate *)
+
+(* Word.W8.Width.rotate.left *)
+Definition left := rotate.left.
+(* Word.W8.Width.rotate.right *)
+Definition right := rotate.right.
+
+End rotate. (* Word.W8.Width.rotate *)
+
+(* Word.W8.Width.double *)
+Definition double := double.
+(* Word.W8.Width.halve *)
+Definition halve := halve.
+
+Module halve. (* Word.W8.Width.halve *)
+
+(* Word.W8.Width.halve.signed *)
+Definition signed := halve.signed.
+
+End halve. (* Word.W8.Width.halve *)
+
+Module convert. (* Word.W8.Width.convert *)
+
+Module into. (* Word.W8.Width.convert.into *)
+
+(* Word.W8.Width.convert.into.bytes *)
+Definition bytes := convert.into.bytes.
+
+Module nat0. (* Word.W8.Width.convert.into.nat0 *)
+
+(* Word.W8.Width.convert.into.nat0.fast *)
+Definition fast := convert.into.nat0.fast.
+
+End nat0. (* Word.W8.Width.convert.into.nat0 *)
+
+End into. (* Word.W8.Width.convert.into *)
+
+Module from. (* Word.W8.Width.convert.from *)
+
+(* Word.W8.Width.convert.from.bytes *)
+Definition bytes := convert.from.bytes.
+
+Module nat0. (* Word.W8.Width.convert.from.nat0 *)
+
+(* Word.W8.Width.convert.from.nat0.fast *)
+Definition fast := convert.from.nat0.fast.
+
+End nat0. (* Word.W8.Width.convert.from.nat0 *)
+
+End from. (* Word.W8.Width.convert.from *)
+
+End convert. (* Word.W8.Width.convert *)
+
+(* Word.W8.Width.equal_to *)
+Definition equal_to := equal_to.
+
+Module conversion. (* Word.W8.Width.conversion *)
+
+Module bytes. (* Word.W8.Width.conversion.bytes *)
+
+(* Word.W8.Width.conversion.bytes.section *)
+Theorem section
+  : forall (e : Endian) (x : T), convert.from.bytes e (convert.into.bytes e x) = Some x.
+Proof.
+  intros e x.
+  quod idem est.
+Qed.
+
+(* Word.W8.Width.conversion.bytes.zero *)
+Theorem zero
+  : forall (e : Endian) (x : T),
+      convert.into.bytes e Zero = List.map (fun (b : Byte) . Byte.Zero) (convert.into.bytes e x).
+Proof.
+  intros e x.
+  quod idem est.
+Qed.
+
+(* Word.W8.Width.conversion.bytes.flipping *)
+Theorem flipping
+  : forall (e : Endian) (x : T),
+      convert.into.bytes e (flip x) = List.map Byte.flip (convert.into.bytes e x).
+Proof.
+  intros e x.
+  quod idem est.
+Qed.
+
+(* Word.W8.Width.conversion.bytes.conjunction *)
+Theorem conjunction
+  : forall (e : Endian) (x : T) (y : T),
+      convert.into.bytes e (and x y)
+      = List.zip.with' Byte.and (convert.into.bytes e x) (convert.into.bytes e y).
+Proof.
+  intros e x y.
+  quod idem est.
+Qed.
+
+(* Word.W8.Width.conversion.bytes.disjunction *)
+Theorem disjunction
+  : forall (e : Endian) (x : T) (y : T),
+      convert.into.bytes e (or x y)
+      = List.zip.with' Byte.or (convert.into.bytes e x) (convert.into.bytes e y).
+Proof.
+  intros e x y.
+  quod idem est.
+Qed.
+
+(* Word.W8.Width.conversion.bytes.sejunction *)
+Theorem sejunction
+  : forall (e : Endian) (x : T) (y : T),
+      convert.into.bytes e (xor x y)
+      = List.zip.with' Byte.xor (convert.into.bytes e x) (convert.into.bytes e y).
+Proof.
+  intros e x y.
+  quod idem est.
+Qed.
+
+(* Word.W8.Width.conversion.bytes.equality *)
+Theorem equality
+  : forall (x : T) (y : T),
+      equal_to x y
+      = List.equal_to Byte.equal_to
+          (convert.into.bytes Endian.Big x) (convert.into.bytes Endian.Big y).
+Proof.
+  intros x y.
+  match (Bool.conjunction.identity (Byte.equal_to &x &y)) with | _ right end.
+  ipso &right.
+Qed.
+
+End bytes. (* Word.W8.Width.conversion.bytes *)
+
+Module nat0. (* Word.W8.Width.conversion.nat0 *)
+
+Module fast. (* Word.W8.Width.conversion.nat0.fast *)
+
+(* Word.W8.Width.conversion.nat0.fast.boundedness *)
+Theorem boundedness
+  : forall (x : T), (convert.into.nat0.fast x < Nat0.Fast.Positive modulus)%nat0_fast.
+Proof.
+  intro x.
+  ipso (Byte.conversion.nat0.fast.boundedness &x).
+Qed.
+
+(* Word.W8.Width.conversion.nat0.fast.reduction *)
+Theorem reduction
+  : forall (n : Nat0.Fast),
+      convert.into.nat0.fast (convert.from.nat0.fast n) = (n %. modulus)%nat0_fast.
+Proof.
+  intro n.
+  ipso (Byte.conversion.nat0.fast.reduction &n).
+Qed.
+
+(* Word.W8.Width.conversion.nat0.fast.section *)
+Theorem section
+  : forall (x : T), convert.from.nat0.fast (convert.into.nat0.fast x) = x.
+Proof.
+  intro x.
+  ipso (Byte.conversion.nat0.fast.section &x).
+Qed.
+
+(* Word.W8.Width.conversion.nat0.fast.zero *)
+Theorem zero : convert.into.nat0.fast Zero = 0%nat0_fast.
+Proof.
+  quod idem est.
+Qed.
+
+(* Word.W8.Width.conversion.nat0.fast.doubling *)
+Theorem doubling
+  : forall (x : T),
+      (convert.into.nat0.fast (double x) = (10 * convert.into.nat0.fast x) %. modulus)%nat0_fast.
+Proof.
+  intro x.
+  lemma twice
+    : forall (n : Nat0.Fast), (10 * n)%nat0_fast = Nat0.Fast.append.bit Bool.false n.
+  {
+    intro n.
+    match &n with | | p end; quod idem est.
+  }
+  lemma unit : forall (n : Nat0.Fast), Nat0.Fast.Zero = (n %. Nat.Fast.Unity)%nat0_fast.
+  {
+    intro n.
+    mutatis mutandis in |- *.
+    let w := Nat0.Fast.convert.into.nat0 &n in |- *.
+    lemma sum : ((&w * Nat0.Positive Nat.One) + Nat0.Zero = &w)%n0.
+    {
+      leibniz
+        (Nat0.addition.right.identity (&w * Nat0.Positive Nat.One)%n0),
+        (Nat0.multiplication.right.identity &w)
+        in |- *.
+      quod idem est.
+    }
+    match
+      (Nat0.division.uniqueness &w Nat.One &w Nat0.Zero
+        (conjoin &sum, (Nat0.positive.order.positivity Nat.One)))
+      with | _ rest end.
+    ipso &rest.
+  }
+  leibniz (&twice (convert.into.nat0.fast &x)) in |- *.
+  let k0 := Nat.Fast.Unity.
+  ipso
+    (Byte.conversion.nat0.fast.doubling.propagation Nat0.Fast.Zero &x Bit.Zero _ &k0
+      (&unit
+        (Nat0.Fast.append.bit (Bit.convert.into.bool (Byte.bit.highest &x)) Nat0.Fast.Zero))).
+Qed.
+
+(* Word.W8.Width.conversion.nat0.fast.halving *)
+Theorem halving
+  : forall (x : T),
+      convert.into.nat0.fast (halve x) = Nat0.Fast.halve (convert.into.nat0.fast x).
+Proof.
+  intro x.
+  ipso (symm (Byte.conversion.nat0.fast.appending.halving Nat0.Fast.Zero &x)).
+Qed.
+
+Module highest. (* Word.W8.Width.conversion.nat0.fast.highest *)
+
+(* Word.W8.Width.conversion.nat0.fast.highest.clear *)
+Theorem clear
+  : forall (x : T),
+      bit.highest x = Bit.Zero ->
+      (convert.into.nat0.fast x < Nat0.Fast.halve (Nat0.Fast.Positive modulus))%nat0_fast.
+Proof.
+  intros x h.
+  ipso (Byte.conversion.nat0.fast.highest.clear &x &h).
+Qed.
+
+(* Word.W8.Width.conversion.nat0.fast.highest.set *)
+Theorem set
+  : forall (x : T),
+      bit.highest x = Bit.One ->
+      (Nat0.Fast.halve (Nat0.Fast.Positive modulus) <= convert.into.nat0.fast x)%nat0_fast.
+Proof.
+  intros x h.
+  ipso (Byte.conversion.nat0.fast.highest.set &x &h).
+Qed.
+
+End highest. (* Word.W8.Width.conversion.nat0.fast.highest *)
+
+Module halving. (* Word.W8.Width.conversion.nat0.fast.halving *)
+
+(* Word.W8.Width.conversion.nat0.fast.halving.signed *)
+Theorem signed
+  : forall (x : T),
+      (convert.into.nat0.fast (halve.signed x)
+        = Nat0.Fast.halve (convert.into.nat0.fast x)
+          + Bit.convert.into.nat0.fast (bit.highest x)
+            * Nat0.Fast.halve (Nat0.Fast.Positive modulus))%nat0_fast.
+Proof.
+  intro x.
+  leibniz <- (halving &x) in |- *.
+  ipso (Byte.conversion.nat0.fast.prepending (Byte.bit.highest &x) &x).
+Qed.
+
+End halving. (* Word.W8.Width.conversion.nat0.fast.halving *)
+
+End fast. (* Word.W8.Width.conversion.nat0.fast *)
+
+End nat0. (* Word.W8.Width.conversion.nat0 *)
+
+End conversion. (* Word.W8.Width.conversion *)
+
+Module rotation. (* Word.W8.Width.rotation *)
+
+Module left. (* Word.W8.Width.rotation.left *)
+
+(* Word.W8.Width.rotation.left.period *)
+Definition period := Byte.rotation.left.period.
+(* Word.W8.Width.rotation.left.inverse *)
+Definition inverse := Byte.rotation.left.inverse.
+
+End left. (* Word.W8.Width.rotation.left *)
+
+Module right. (* Word.W8.Width.rotation.right *)
+
+(* Word.W8.Width.rotation.right.period *)
+Definition period := Byte.rotation.right.period.
+(* Word.W8.Width.rotation.right.inverse *)
+Definition inverse := Byte.rotation.right.inverse.
+
+End right. (* Word.W8.Width.rotation.right *)
+
+End rotation. (* Word.W8.Width.rotation *)
+
+End Width. (* Word.W8.Width *)
+
+Include Word.Laws Width.
+
+End W8. (* Word.W8 *)
+
+Abbreviation W8 := W8.T.
+
+End Word. (* Word *)

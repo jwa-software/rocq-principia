@@ -14,10 +14,12 @@ From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Base.Comparison.
 From Principia Require Import Types.Collection.List.
 From Principia Require Import Types.Former.Option.
+From Principia Require Import Types.Former.Product.
 From Principia Require Import Types.Literal.Literal.
 From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
 
@@ -35,6 +37,11 @@ Abbreviation Byte := T.
 Definition Zero :=
   Byte.introduction
     0 0 0 0 0 0 0 0.
+
+(* The number of values, 256 (2^8), written in binary digits. *)
+(* Byte.modulus *)
+(* [Nat.Fast] *)
+Definition modulus := 100000000%nat_fast.
 
 (* Bit by bit, the most significant first. *)
 (* Byte.equal_to *)
@@ -184,89 +191,36 @@ Definition right := fun (x : Byte) (k : Nat0.Fast) .
 
 End rotate. (* Byte.rotate *)
 
-Module shift. (* Byte.shift *)
+Module bit. (* Byte.bit *)
 
-Module left. (* Byte.shift.left *)
-
-Module nat. (* Byte.shift.left.nat *)
-
-(* [k] places toward the most significant end, a [0] coming in at the
- * other, read off the bits of [k] as [rotate.left.nat.fast].
- *)
-(* Byte.shift.left.nat.fast *)
-(* [Byte -> Nat.Fast -> Byte] *)
-Fixpoint fast (x : Byte) (k : Nat.Fast) : Byte :=
-  let place := fun (y : Byte) .
-    match y with
-    | Byte.introduction y7 y6 y5 y4 y3 y2 y1 y0 =>
-        Byte.introduction y6 y5 y4 y3 y2 y1 y0 0
-    end in
-  match k with
-  | Nat.Fast.Unity         => place x
-  | Nat.Fast.AppendZero k' => fast (fast x k') k'
-  | Nat.Fast.AppendOne k'  => place (fast (fast x k') k')
+(* The most significant bit. *)
+(* Byte.bit.highest *)
+(* [Byte -> Bit] *)
+Definition highest := fun (x : Byte) .
+  match x with
+  | Byte.introduction x7 _ _ _ _ _ _ _ => x7
   end.
 
-End nat. (* Byte.shift.left.nat *)
-
-End left. (* Byte.shift.left *)
-
-Module right. (* Byte.shift.right *)
-
-Module nat. (* Byte.shift.right.nat *)
-
-(* [k] places toward the least significant end, a [0] coming in at the
- * other, read off the bits of [k]; [k :: 1] takes its one place first.
- *)
-(* Byte.shift.right.nat.fast *)
-(* [Byte -> Nat.Fast -> Byte] *)
-Fixpoint fast (x : Byte) (k : Nat.Fast) : Byte :=
-  let place := fun (y : Byte) .
-    match y with
-    | Byte.introduction y7 y6 y5 y4 y3 y2 y1 y0 =>
-        Byte.introduction 0 y7 y6 y5 y4 y3 y2 y1
-    end in
-  match k with
-  | Nat.Fast.Unity         => place x
-  | Nat.Fast.AppendZero k' => fast (fast x k') k'
-  | Nat.Fast.AppendOne k'  => fast (fast (place x) k') k'
+(* The least significant bit. *)
+(* Byte.bit.lowest *)
+(* [Byte -> Bit] *)
+Definition lowest := fun (x : Byte) .
+  match x with
+  | Byte.introduction _ _ _ _ _ _ _ x0 => x0
   end.
 
-End nat. (* Byte.shift.right.nat *)
-
-End right. (* Byte.shift.right *)
-
-(* From eight places on, [1000] in binary digits, every bit has left, so the
- * result is [Zero] without a step.
- *)
-(* Byte.shift.left *)
-(* [Byte -> Nat0.Fast -> Byte] *)
-Definition left := fun (x : Byte) (k : Nat0.Fast) .
-  match k with
-  | Nat0.Fast.Zero       => x
-  | Nat0.Fast.Positive n =>
-      match Nat.Fast.compare n 1000%nat_fast with
-      | Comparison.Less => left.nat.fast x n
-      | _               => Zero
-      end
-  end.
-
-(* As [shift.left], [Zero] from eight places on. *)
-(* Byte.shift.right *)
-(* [Byte -> Nat0.Fast -> Byte] *)
-Definition right := fun (x : Byte) (k : Nat0.Fast) .
-  match k with
-  | Nat0.Fast.Zero       => x
-  | Nat0.Fast.Positive n =>
-      match Nat.Fast.compare n 1000%nat_fast with
-      | Comparison.Less => right.nat.fast x n
-      | _               => Zero
-      end
-  end.
-
-End shift. (* Byte.shift *)
+End bit. (* Byte.bit *)
 
 Module append. (* Byte.append *)
+
+(* [x] with [c] written after its lowest bit, the highest bit dropped. *)
+(* Byte.append.bit *)
+(* [Bit -> Byte -> Byte] *)
+Definition bit := fun (c : Bit) (x : Byte) .
+  match x with
+  | Byte.introduction _ x6 x5 x4 x3 x2 x1 x0 =>
+      Byte.introduction x6 x5 x4 x3 x2 x1 x0 c
+  end.
 
 (* [x] with the four bits of a hexadecimal digit shifted in at the least
  * significant end, or [None] when that would push a 1 out at the other, so
@@ -281,7 +235,73 @@ Definition digit := fun (x : Option Byte) (d3 : Bit) (d2 : Bit) (d1 : Bit) (d0 :
   | _ => None
   end.
 
+Module nat0. (* Byte.append.nat0 *)
+
+(* [n] with the eight bits of [x] written after its lowest bit: 256 times
+ * [n], plus the value of [x].
+ *)
+(* Byte.append.nat0.fast *)
+(* [Nat0.Fast -> Byte -> Nat0.Fast] *)
+Definition fast := fun (n : Nat0.Fast) (x : Byte) .
+  match x with
+  | Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0 =>
+      Nat0.Fast.append.bit (Bit.convert.into.bool x0)
+        (Nat0.Fast.append.bit (Bit.convert.into.bool x1)
+          (Nat0.Fast.append.bit (Bit.convert.into.bool x2)
+            (Nat0.Fast.append.bit (Bit.convert.into.bool x3)
+              (Nat0.Fast.append.bit (Bit.convert.into.bool x4)
+                (Nat0.Fast.append.bit (Bit.convert.into.bool x5)
+                  (Nat0.Fast.append.bit (Bit.convert.into.bool x6)
+                    (Nat0.Fast.append.bit (Bit.convert.into.bool x7) n)))))))
+  end.
+
+End nat0. (* Byte.append.nat0 *)
+
 End append. (* Byte.append *)
+
+Module prepend. (* Byte.prepend *)
+
+(* [x] with [c] written before its highest bit, the lowest bit dropped. *)
+(* Byte.prepend.bit *)
+(* [Bit -> Byte -> Byte] *)
+Definition bit := fun (c : Bit) (x : Byte) .
+  match x with
+  | Byte.introduction x7 x6 x5 x4 x3 x2 x1 _ =>
+      Byte.introduction c x7 x6 x5 x4 x3 x2 x1
+  end.
+
+End prepend. (* Byte.prepend *)
+
+Module split. (* Byte.split *)
+
+Module nat0. (* Byte.split.nat0 *)
+
+(* The lowest eight bits of [n] as a byte, and [n] without them. *)
+(* Byte.split.nat0.fast *)
+(* [Nat0.Fast -> Product Byte Nat0.Fast] *)
+Definition fast := fun (n : Nat0.Fast) .
+  let lowest := fun (m : Nat0.Fast) .
+    match m with
+    | Nat0.Fast.Zero                             => Bit.Zero
+    | Nat0.Fast.Positive Nat.Fast.Unity          => Bit.One
+    | Nat0.Fast.Positive (Nat.Fast.AppendZero _) => Bit.Zero
+    | Nat0.Fast.Positive (Nat.Fast.AppendOne _)  => Bit.One
+    end in
+  let n1 := Nat0.Fast.halve n in
+  let n2 := Nat0.Fast.halve n1 in
+  let n3 := Nat0.Fast.halve n2 in
+  let n4 := Nat0.Fast.halve n3 in
+  let n5 := Nat0.Fast.halve n4 in
+  let n6 := Nat0.Fast.halve n5 in
+  let n7 := Nat0.Fast.halve n6 in
+  let n8 := Nat0.Fast.halve n7 in
+  (Byte.introduction
+    (lowest n7) (lowest n6) (lowest n5) (lowest n4) (lowest n3) (lowest n2) (lowest n1) (lowest n),
+    n8)%prod.
+
+End nat0. (* Byte.split.nat0 *)
+
+End split. (* Byte.split *)
 
 Module digit. (* Byte.digit *)
 
@@ -316,6 +336,15 @@ End digit. (* Byte.digit *)
 Module convert. (* Byte.convert *)
 
 Module into. (* Byte.convert.into *)
+
+Module nat0. (* Byte.convert.into.nat0 *)
+
+(* The value of [x], from 0 to 255. *)
+(* Byte.convert.into.nat0.fast *)
+(* [Byte -> Nat0.Fast] *)
+Definition fast := fun (x : Byte) . append.nat0.fast Nat0.Fast.Zero x.
+
+End nat0. (* Byte.convert.into.nat0 *)
 
 (* [x] as a literal of two hexadecimal digits. *)
 (* Byte.convert.into.numeral *)
@@ -598,6 +627,15 @@ End literal. (* Byte.convert.into.literal *)
 End into. (* Byte.convert.into *)
 
 Module from. (* Byte.convert.from *)
+
+Module nat0. (* Byte.convert.from.nat0 *)
+
+(* The lowest eight bits of [n]. *)
+(* Byte.convert.from.nat0.fast *)
+(* [Nat0.Fast -> Byte] *)
+Definition fast := fun (n : Nat0.Fast) . (pi_1 (split.nat0.fast n))%prod.
+
+End nat0. (* Byte.convert.from.nat0 *)
 
 (* [x] with the hexadecimal digits [h] appended, most significant first. *)
 (* Byte.convert.from.hex *)
@@ -1492,6 +1530,536 @@ End mapping. (* Byte.conversion.literal.byte.mapping *)
 End byte. (* Byte.conversion.literal.byte *)
 
 End literal. (* Byte.conversion.literal *)
+
+Module nat0. (* Byte.conversion.nat0 *)
+
+Module fast. (* Byte.conversion.nat0.fast *)
+
+(* Byte.conversion.nat0.fast.boundedness *)
+Theorem boundedness
+  : forall (x : Byte), (convert.into.nat0.fast x < modulus)%nat0_fast.
+Proof.
+  intro x.
+  match
+    (Nat0.Fast.comparison.specification (convert.into.nat0.fast &x) modulus)
+    with | strict _ end.
+  lemma less
+    : Nat0.Fast.compare (convert.into.nat0.fast &x) modulus = Comparison.Less.
+  {
+    match &x with | x7 x6 x5 x4 x3 x2 x1 x0 end.
+    match &x7 with | | end; match &x6 with | | end; match &x5 with | | end;
+      match &x4 with | | end; match &x3 with | | end; match &x2 with | | end;
+      match &x1 with | | end; match &x0 with | | end; quod idem est.
+  }
+  ipso (modus aequans &strict, &less).
+Qed.
+
+(* Byte.conversion.nat0.fast.section *)
+Theorem section
+  : forall (x : Byte), convert.from.nat0.fast (convert.into.nat0.fast x) = x.
+Proof.
+  intro x.
+  match &x with | x7 x6 x5 x4 x3 x2 x1 x0 end.
+  match &x7 with | | end; match &x6 with | | end; match &x5 with | | end;
+    match &x4 with | | end; match &x3 with | | end; match &x2 with | | end;
+    match &x1 with | | end; match &x0 with | | end; quod idem est.
+Qed.
+
+(* Byte.conversion.nat0.fast.appending *)
+Theorem appending
+  : forall (n : Nat0.Fast) (x : Byte),
+      append.nat0.fast n x = (n * modulus + convert.into.nat0.fast x)%nat0_fast.
+Proof.
+  intros n x.
+  leibniz (Nat0.Fast.multiplication.commutativity &n (Nat0.Fast.Positive modulus)) in |- *.
+  match &x with | x7 x6 x5 x4 x3 x2 x1 x0 end.
+  match &n with | | p end;
+    match &x7 with | | end; match &x6 with | | end; match &x5 with | | end;
+    match &x4 with | | end; match &x3 with | | end; match &x2 with | | end;
+    match &x1 with | | end; match &x0 with | | end; quod idem est.
+Qed.
+
+(* A number is its lowest byte written after the rest of it. *)
+(* Byte.conversion.nat0.fast.split_recomposition *)
+Local Lemma split_recomposition
+  : forall (n : Nat0.Fast),
+      (append.nat0.fast (pi_2 (split.nat0.fast n)) (pi_1 (split.nat0.fast n)))%prod = n.
+Proof.
+  intro n.
+  match &n with | | p end.
+  - quod idem est.
+  - match &p with | | p1 | p1 end; try? quod idem est;
+      match &p1 with | | p2 | p2 end; try? quod idem est;
+      match &p2 with | | p3 | p3 end; try? quod idem est;
+      match &p3 with | | p4 | p4 end; try? quod idem est;
+      match &p4 with | | p5 | p5 end; try? quod idem est;
+      match &p5 with | | p6 | p6 end; try? quod idem est;
+      match &p6 with | | p7 | p7 end; try? quod idem est;
+      match &p7 with | | p8 | p8 end; quod idem est.
+Qed.
+
+(* The rest of a number without its lowest byte is its quotient by 256, and
+ * the value of that byte its remainder.
+ *)
+(* Byte.conversion.nat0.fast.split_division *)
+Local Lemma split_division
+  : forall (n : Nat0.Fast),
+      ((n /. modulus) = pi_2 (split.nat0.fast n))%prod%nat0_fast
+      /\ ((n %. modulus) = convert.into.nat0.fast (convert.from.nat0.fast n))%nat0_fast.
+Proof.
+  intro n.
+  lemma witness
+    : ((pi_2 (split.nat0.fast &n))%prod * modulus
+        + convert.into.nat0.fast (convert.from.nat0.fast &n) = &n
+      /\ convert.into.nat0.fast (convert.from.nat0.fast &n) < modulus)%nat0_fast.
+  {
+    divide et impera.
+    - leibniz
+        <- (appending (pi_2 (split.nat0.fast &n))%prod (convert.from.nat0.fast &n))
+        in |- *.
+      ipso (split_recomposition &n).
+    - ipso (boundedness (convert.from.nat0.fast &n)).
+  }
+  match &witness with | sum below end.
+  mutatis mutandis in &sum, &below.
+  match (Nat0.division.uniqueness _ _ _ _ (conjoin &sum, &below)) with | quotient remainder end.
+  divide et impera.
+  - mutatis mutandis in |- *.
+    ipso &quotient.
+  - mutatis mutandis in |- *.
+    ipso &remainder.
+Qed.
+
+(* Byte.conversion.nat0.fast.reduction *)
+Theorem reduction
+  : forall (n : Nat0.Fast),
+      convert.into.nat0.fast (convert.from.nat0.fast n) = (n %. modulus)%nat0_fast.
+Proof.
+  intro n.
+  match (split_division &n) with | _ remainder end.
+  ipso &remainder.
+Qed.
+
+(* Byte.conversion.nat0.fast.splitting *)
+Theorem splitting
+  : forall (n : Nat0.Fast),
+      split.nat0.fast n = (convert.from.nat0.fast n, (n /. modulus)%nat0_fast)%prod.
+Proof.
+  intro n.
+  match (split_division &n) with | quotient _ end.
+  leibniz &quotient in |- *.
+  simpl convert.from.nat0.fast in |- *.
+  match (split.nat0.fast &n) with | b r end.
+  quod idem est.
+Qed.
+
+Module splitting. (* Byte.conversion.nat0.fast.splitting *)
+
+Module inversion. (* Byte.conversion.nat0.fast.splitting.inversion *)
+
+(* Byte.conversion.nat0.fast.splitting.inversion.appending *)
+Theorem appending
+  : forall (n : Nat0.Fast) (x : Byte), split.nat0.fast (append.nat0.fast n x) = (x, n)%prod.
+Proof.
+  intros n x.
+  match &x with | x7 x6 x5 x4 x3 x2 x1 x0 end.
+  match &n with | | p end;
+    match &x7 with | | end; match &x6 with | | end; match &x5 with | | end;
+    match &x4 with | | end; match &x3 with | | end; match &x2 with | | end;
+    match &x1 with | | end; match &x0 with | | end; quod idem est.
+Qed.
+
+End inversion. (* Byte.conversion.nat0.fast.splitting.inversion *)
+
+End splitting. (* Byte.conversion.nat0.fast.splitting *)
+
+(* A bit written after a number doubles the number and adds the bit; [10] is
+ * two in binary digits.
+ *)
+(* Byte.conversion.nat0.fast.bit_appending *)
+Local Lemma bit_appending
+  : forall (b : Bit) (n : Nat0.Fast),
+      Nat0.Fast.append.bit (Bit.convert.into.bool b) n
+      = (10 * n + Bit.convert.into.nat0.fast b)%nat0_fast.
+Proof.
+  intros b n.
+  match &b with | | end; match &n with | | p end; quod idem est.
+Qed.
+
+Module boundedness. (* Byte.conversion.nat0.fast.boundedness *)
+
+(* Byte.conversion.nat0.fast.boundedness.propagation *)
+Theorem propagation
+  : forall (m : Nat0.Fast) (k : Nat0.Fast) (x : Byte),
+      (m < k -> append.nat0.fast m x < k * modulus)%nat0_fast.
+Proof.
+  intros m k x h.
+  lemma step
+    : forall (g : Nat0.Fast) (n : Nat0.Fast) (b : Bit),
+        (g < n -> Nat0.Fast.append.bit (Bit.convert.into.bool b) g < 10 * n)%nat0_fast.
+  {
+    intros g n b e.
+    leibniz (bit_appending &b &g) in |- *.
+    ipso (Bit.conversion.binary.boundedness.propagation &g &n &b &e).
+  }
+  lemma shape
+    : (&k * modulus = 10 * (10 * (10 * (10 * (10 * (10 * (10 * (10 * &k))))))))%nat0_fast.
+  {
+    leibniz (Nat0.Fast.multiplication.commutativity &k (Nat0.Fast.Positive modulus)) in |- *.
+    match &k with | | q end; quod idem est.
+  }
+  leibniz &shape in |- *.
+  match &x with | x7 x6 x5 x4 x3 x2 x1 x0 end.
+  ipso
+    (&step _ _ &x0 (&step _ _ &x1 (&step _ _ &x2 (&step _ _ &x3
+      (&step _ _ &x4 (&step _ _ &x5 (&step _ _ &x6 (&step _ _ &x7 &h)))))))).
+Qed.
+
+Module lower. (* Byte.conversion.nat0.fast.boundedness.lower *)
+
+(* A lower bound of a number goes up one byte: if [m] is [k] or more, then
+ * [m] with a byte appended is [k * 256] or more.
+ *)
+(* Byte.conversion.nat0.fast.boundedness.lower.propagation *)
+Theorem propagation
+  : forall (m : Nat0.Fast) (k : Nat0.Fast) (x : Byte),
+      (k <= m -> k * modulus <= append.nat0.fast m x)%nat0_fast.
+Proof.
+  intros m k x h.
+  leibniz (conversion.nat0.fast.appending &m &x) in |- *.
+  mutatis mutandis in &h |- *.
+  let m' := Nat0.Fast.convert.into.nat0 &m in &h |- *.
+  let k' := Nat0.Fast.convert.into.nat0 &k in &h |- *.
+  let i := Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &x) in |- *.
+  let u := Nat0.Positive (Nat.Fast.convert.into.nat modulus) in |- *.
+  let proof scaled := Nat0.multiplication.left.order.monotonicity &u &k' &m' &h.
+  leibniz
+    (Nat0.multiplication.commutativity &u &k'),
+    (Nat0.multiplication.commutativity &u &m')
+    in &scaled.
+  let proof wide := Nat0.addition.right.order.extensivity &i (&m' * &u)%n0.
+  leibniz (Nat0.addition.commutativity &i (&m' * &u)%n0) in &wide.
+  ipso (Closure.Reflexive.transitivity _ _ _ &scaled &wide).
+Qed.
+
+End lower. (* Byte.conversion.nat0.fast.boundedness.lower *)
+
+End boundedness. (* Byte.conversion.nat0.fast.boundedness *)
+
+Module highest. (* Byte.conversion.nat0.fast.highest *)
+
+(* A byte whose highest bit is clear is below 128, [10000000] in binary
+ * digits.
+ *)
+(* Byte.conversion.nat0.fast.highest.clear *)
+Theorem clear
+  : forall (x : Byte),
+      bit.highest x = Bit.Zero -> (convert.into.nat0.fast x < 10000000)%nat0_fast.
+Proof.
+  intros x h.
+  match
+    (Nat0.Fast.comparison.specification (convert.into.nat0.fast &x) 10000000%nat0_fast)
+    with | strict _ end.
+  lemma less
+    : Nat0.Fast.compare (convert.into.nat0.fast &x) 10000000%nat0_fast = Comparison.Less.
+  {
+    match &x with | x7 x6 x5 x4 x3 x2 x1 x0 end.
+    match &x7 with | | end.
+    - match &x6 with | | end; match &x5 with | | end; match &x4 with | | end;
+        match &x3 with | | end; match &x2 with | | end; match &x1 with | | end;
+        match &x0 with | | end; quod idem est.
+    - ex &h quodlibet.
+  }
+  ipso (modus aequans &strict, &less).
+Qed.
+
+(* A byte whose highest bit is set is 128 or more. *)
+(* Byte.conversion.nat0.fast.highest.set *)
+Theorem set
+  : forall (x : Byte),
+      bit.highest x = Bit.One -> (10000000 <= convert.into.nat0.fast x)%nat0_fast.
+Proof.
+  intros x h.
+  match
+    (Nat0.Fast.comparison.specification (convert.into.nat0.fast &x) 10000000%nat0_fast)
+    with | strict _ end.
+  lemma above : ~ (convert.into.nat0.fast &x < 10000000)%nat0_fast.
+  {
+    simpl (~ _) in |- *.
+    intro l.
+    let proof e := modus aequans &strict, &l.
+    match &x with | x7 x6 x5 x4 x3 x2 x1 x0 end.
+    match &x7 with | | end.
+    - ex &h quodlibet.
+    - match &x6 with | | end; match &x5 with | | end; match &x4 with | | end;
+        match &x3 with | | end; match &x2 with | | end; match &x1 with | | end;
+        match &x0 with | | end; ex &e quodlibet.
+  }
+  ipso
+    (modus aequans
+      (Closure.Reflexive.negation (convert.into.nat0.fast &x) 10000000%nat0_fast), &above).
+Qed.
+
+End highest. (* Byte.conversion.nat0.fast.highest *)
+
+(* A bit written before the highest bit of a byte adds 128 when it is set. *)
+(* Byte.conversion.nat0.fast.prepending *)
+Theorem prepending
+  : forall (c : Bit) (x : Byte),
+      (convert.into.nat0.fast (prepend.bit c x)
+        = convert.into.nat0.fast (prepend.bit Bit.Zero x)
+          + Bit.convert.into.nat0.fast c * 10000000)%nat0_fast.
+Proof.
+  intros c x.
+  match &x with | x7 x6 x5 x4 x3 x2 x1 x0 end.
+  match &c with | | end; match &x7 with | | end; match &x6 with | | end;
+    match &x5 with | | end; match &x4 with | | end; match &x3 with | | end;
+    match &x2 with | | end; match &x1 with | | end; quod idem est.
+Qed.
+
+(* A number [c * p + t] with a byte appended is [c * (p * 256)] plus [t] with
+ * that byte appended.
+ *)
+(* Byte.conversion.nat0.fast.appending_decomposition *)
+Local Lemma appending_decomposition
+  : forall (v : Nat0.Fast) (c : Nat0.Fast) (p : Nat0.Fast) (t : Nat0.Fast) (x : Byte),
+      v = (c * p + t)%nat0_fast ->
+      append.nat0.fast v x = (c * (p * modulus) + append.nat0.fast t x)%nat0_fast.
+Proof.
+  intros v c p t x e.
+  match
+    (Nat0.Fast.multiplication.distributivity.over.addition
+      (Nat0.Fast.Positive modulus) (&c * &p)%nat0_fast &t)
+    with | _ spread end.
+  leibniz
+    &e,
+    (appending (&c * &p + &t)%nat0_fast &x),
+    (appending &t &x),
+    &spread,
+    (Nat0.Fast.multiplication.associativity &c &p (Nat0.Fast.Positive modulus)),
+    (Nat0.Fast.addition.associativity
+      (&c * (&p * modulus))%nat0_fast (&t * modulus)%nat0_fast (convert.into.nat0.fast &x))
+    in |- *.
+  quod idem est.
+Qed.
+
+Module appending. (* Byte.conversion.nat0.fast.appending *)
+
+(* Byte.conversion.nat0.fast.appending.injectivity *)
+Theorem injectivity
+  : forall (a : Nat0.Fast) (b : Nat0.Fast) (y : Byte) (z : Byte),
+      append.nat0.fast a y = append.nat0.fast b z -> a = b /\ y = z.
+Proof.
+  intros a b y z e.
+  congru split.nat0.fast, &e |- s.
+  leibniz
+    (splitting.inversion.appending &a &y),
+    (splitting.inversion.appending &b &z)
+    in &s.
+  divide et impera.
+  - ipso (congru Product.second, &s).
+  - ipso (congru Product.first, &s).
+Qed.
+
+(* Appending a byte keeps a remainder: the remainder by [k] with the byte
+ * appended is the remainder by [k * 256] of the number with it appended.
+ *)
+(* Byte.conversion.nat0.fast.appending.reduction *)
+Theorem reduction
+  : forall (r : Nat0.Fast) (k : Nat.Fast) (x : Byte),
+      (append.nat0.fast (r %. k) x
+        = append.nat0.fast r x %. (k * modulus)%nat_fast)%nat0_fast.
+Proof.
+  intros r k x.
+  lemma decomposed : &r = ((&r /. &k) * Nat0.Fast.Positive &k + (&r %. &k))%nat0_fast.
+  {
+    mutatis mutandis in |- *.
+    ipso (Nat0.division.dividend.reconstruction _ _).
+  }
+  let proof spread :=
+    appending_decomposition
+      &r (&r /. &k)%nat0_fast (Nat0.Fast.Positive &k) (&r %. &k)%nat0_fast &x &decomposed.
+  lemma remainder : (&r %. &k < Nat0.Fast.Positive &k)%nat0_fast.
+  {
+    mutatis mutandis in |- *.
+    ipso (Nat0.division.remainder.boundedness _ _).
+  }
+  lemma witness
+    : ((&r /. &k) * Nat0.Fast.Positive (&k * modulus)%nat_fast
+        + append.nat0.fast (&r %. &k) &x = append.nat0.fast &r &x
+      /\ append.nat0.fast (&r %. &k) &x
+          < Nat0.Fast.Positive (&k * modulus)%nat_fast)%nat0_fast.
+  {
+    divide et impera.
+    - ipso &spread.
+    - ipso (boundedness.propagation _ _ &x &remainder).
+  }
+  match &witness with | sum below end.
+  mutatis mutandis in &sum, &below.
+  match (Nat0.division.uniqueness _ _ _ _ (conjoin &sum, &below)) with | _ rest end.
+  mutatis mutandis in |- *.
+  ipso &rest.
+Qed.
+
+(* A number with a byte appended, doubled with a bit added: the byte takes
+ * the bit after its lowest, and its highest bit is added to the double of
+ * the number above.
+ *)
+(* Byte.conversion.nat0.fast.appending.doubling *)
+Theorem doubling
+  : forall (n : Nat0.Fast) (x : Byte) (c : Bit),
+      Nat0.Fast.append.bit (Bit.convert.into.bool c) (append.nat0.fast n x)
+      = append.nat0.fast
+          (Nat0.Fast.append.bit (Bit.convert.into.bool (bit.highest x)) n) (append.bit c x).
+Proof.
+  intros n x c.
+  match &x with | x7 x6 x5 x4 x3 x2 x1 x0 end.
+  match &n with | | p end; match &c with | | end;
+    match &x7 with | | end; match &x6 with | | end; match &x5 with | | end;
+    match &x4 with | | end; match &x3 with | | end; match &x2 with | | end;
+    match &x1 with | | end; match &x0 with | | end; quod idem est.
+Qed.
+
+(* A number with a byte appended, halved: the number above is halved, and
+ * its lowest bit is written before the highest bit of the byte.
+ *)
+(* Byte.conversion.nat0.fast.appending.halving *)
+Theorem halving
+  : forall (n : Nat0.Fast) (x : Byte),
+      Nat0.Fast.halve (append.nat0.fast n x)
+      = append.nat0.fast
+          (Nat0.Fast.halve n) (prepend.bit (bit.lowest (convert.from.nat0.fast n)) x).
+Proof.
+  intros n x.
+  match &x with | x7 x6 x5 x4 x3 x2 x1 x0 end.
+  match &n with | | p end.
+  - match &x7 with | | end; match &x6 with | | end; match &x5 with | | end;
+      match &x4 with | | end; match &x3 with | | end; match &x2 with | | end;
+      match &x1 with | | end; match &x0 with | | end; quod idem est.
+  - match &p with | | q | q end;
+      match &x7 with | | end; match &x6 with | | end; match &x5 with | | end;
+      match &x4 with | | end; match &x3 with | | end; match &x2 with | | end;
+      match &x1 with | | end; match &x0 with | | end; quod idem est.
+Qed.
+
+(* Appending a byte to [n + c] adds [c * 256] to the number with the byte
+ * appended to [n].
+ *)
+(* Byte.conversion.nat0.fast.appending.additivity *)
+Theorem additivity
+  : forall (n : Nat0.Fast) (c : Nat0.Fast) (x : Byte),
+      (append.nat0.fast (n + c) x = append.nat0.fast n x + c * modulus)%nat0_fast.
+Proof.
+  intros n c x.
+  leibniz
+    (conversion.nat0.fast.appending (&n + &c)%nat0_fast &x),
+    (conversion.nat0.fast.appending &n &x)
+    in |- *.
+  mutatis mutandis in |- *.
+  let n' := Nat0.Fast.convert.into.nat0 &n in |- *.
+  let c' := Nat0.Fast.convert.into.nat0 &c in |- *.
+  let i := Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &x) in |- *.
+  let u := Nat0.Positive (Nat.Fast.convert.into.nat modulus) in |- *.
+  leibniz
+    (Nat0.multiplication.right.distributivity.over.addition &u &n' &c'),
+    (Nat0.addition.associativity (&n' * &u)%n0 (&c' * &u)%n0 &i),
+    (Nat0.addition.commutativity (&c' * &u)%n0 &i),
+    <- (Nat0.addition.associativity (&n' * &u)%n0 &i (&c' * &u)%n0)
+    in |- *.
+  quod idem est.
+Qed.
+
+Module additivity. (* Byte.conversion.nat0.fast.appending.additivity *)
+
+(* One byte of a sum: if [t] is [n + c], then [t] with a byte appended is [n]
+ * with the byte appended, plus [c * 256].
+ *)
+(* Byte.conversion.nat0.fast.appending.additivity.propagation *)
+Theorem propagation
+  : forall (n : Nat0.Fast) (c : Nat0.Fast) (x : Byte) (t : Nat0.Fast),
+      t = (n + c)%nat0_fast ->
+      (append.nat0.fast t x = append.nat0.fast n x + c * modulus)%nat0_fast.
+Proof.
+  intros n c x t e.
+  leibniz &e in |- *.
+  ipso (conversion.nat0.fast.appending.additivity &n &c &x).
+Qed.
+
+End additivity. (* Byte.conversion.nat0.fast.appending.additivity *)
+
+End appending. (* Byte.conversion.nat0.fast.appending *)
+
+Module reduction. (* Byte.conversion.nat0.fast.reduction *)
+
+(* Byte.conversion.nat0.fast.reduction.propagation *)
+Theorem propagation
+  : forall (n : Nat0.Fast) (k : Nat.Fast),
+      (append.nat0.fast ((pi_2 (split.nat0.fast n))%prod %. k) (pi_1 (split.nat0.fast n))%prod
+        = n %. (k * modulus)%nat_fast)%nat0_fast.
+Proof.
+  intros n k.
+  let proof facto :=
+    appending.reduction
+      (pi_2 (split.nat0.fast &n))%prod &k (pi_1 (split.nat0.fast &n))%prod.
+  leibniz (split_recomposition &n) in &facto.
+  ipso &facto.
+Qed.
+
+End reduction. (* Byte.conversion.nat0.fast.reduction *)
+
+Module doubling. (* Byte.conversion.nat0.fast.doubling *)
+
+(* One byte of a doubling under a remainder: if [t] is the remainder by [k]
+ * of the double of the number above with the byte's highest bit added, then
+ * [t] with the byte appended, [c] written after its lowest bit, is the
+ * remainder by [k * 256] of the double of the whole with [c] added.
+ *)
+(* Byte.conversion.nat0.fast.doubling.propagation *)
+Theorem propagation
+  : forall (n : Nat0.Fast) (x : Byte) (c : Bit) (t : Nat0.Fast) (k : Nat.Fast),
+      t = (Nat0.Fast.append.bit (Bit.convert.into.bool (bit.highest x)) n %. k)%nat0_fast ->
+      append.nat0.fast t (append.bit c x)
+      = (Nat0.Fast.append.bit (Bit.convert.into.bool c) (append.nat0.fast n x)
+          %. (k * modulus)%nat_fast)%nat0_fast.
+Proof.
+  intros n x c t k e.
+  leibniz &e, (appending.doubling &n &x &c) in |- *.
+  ipso
+    (appending.reduction
+      (Nat0.Fast.append.bit (Bit.convert.into.bool (bit.highest &x)) &n) &k (append.bit &c &x)).
+Qed.
+
+End doubling. (* Byte.conversion.nat0.fast.doubling *)
+
+Module halving. (* Byte.conversion.nat0.fast.halving *)
+
+(* One byte of a halving: if [t] is the half of the number above, whose last
+ * byte is [y], then [t] with [x] appended, the lowest bit of [y] written
+ * before its highest, is the half of the whole.
+ *)
+(* Byte.conversion.nat0.fast.halving.propagation *)
+Theorem propagation
+  : forall (n : Nat0.Fast) (y : Byte) (x : Byte) (t : Nat0.Fast),
+      t = Nat0.Fast.halve (append.nat0.fast n y) ->
+      append.nat0.fast t (prepend.bit (bit.lowest y) x)
+      = Nat0.Fast.halve (append.nat0.fast (append.nat0.fast n y) x).
+Proof.
+  intros n y x t e.
+  lemma last : convert.from.nat0.fast (append.nat0.fast &n &y) = &y.
+  {
+    simpl convert.from.nat0.fast in |- *.
+    leibniz (splitting.inversion.appending &n &y) in |- *.
+    quod idem est.
+  }
+  leibniz &e, (appending.halving (append.nat0.fast &n &y) &x), &last in |- *.
+  quod idem est.
+Qed.
+
+End halving. (* Byte.conversion.nat0.fast.halving *)
+
+End fast. (* Byte.conversion.nat0.fast *)
+
+End nat0. (* Byte.conversion.nat0 *)
 
 End conversion. (* Byte.conversion *)
 

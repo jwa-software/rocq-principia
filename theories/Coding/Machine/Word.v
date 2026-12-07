@@ -2,14 +2,18 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
+From Principia Require Import Coding.Machine.Bit.
 From Principia Require Import Coding.Machine.Byte.
 From Principia Require Import Coding.Machine.Endian.
 From Principia Require Import Core.All.
 From Principia Require Import Types.Base.Bool.
+From Principia Require Import Types.Base.Comparison.
 From Principia Require Import Types.Collection.List.
 From Principia Require Import Types.Former.Option.
+From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Ordered.
 
 (* What a word of any width provides: its operations, its conversions to and
  * from bytes, and facts about them. Each [Parameter] is a field that every
@@ -27,7 +31,19 @@ Parameter Inline T : Type.
 
 (* The number of bits, after which a rotation comes back. *)
 (* Word.Width.bits *)
-Parameter Inline bits : Nat0.Fast.
+Parameter Inline bits : Nat.Fast.
+
+(* The number of values, two to the power of [bits]. *)
+(* Word.Width.modulus *)
+Parameter Inline modulus : Nat.Fast.
+
+Module modulus. (* Word.Width.modulus *)
+
+(* Word.Width.modulus.specification *)
+Parameter specification
+  : Nat0.Fast.Positive modulus = Nat0.Fast.shift.left 1%nat0_fast (Nat0.Fast.Positive bits).
+
+End modulus. (* Word.Width.modulus *)
 
 (* Word.Width.Zero *)
 Parameter Inline Zero : T.
@@ -40,6 +56,14 @@ Parameter Inline or : T -> T -> T.
 (* Word.Width.xor *)
 Parameter Inline xor : T -> T -> T.
 
+Module bit. (* Word.Width.bit *)
+
+(* The most significant bit. *)
+(* Word.Width.bit.highest *)
+Parameter Inline highest : T -> Bit.
+
+End bit. (* Word.Width.bit *)
+
 Module rotate. (* Word.Width.rotate *)
 
 (* Word.Width.rotate.left *)
@@ -49,14 +73,21 @@ Parameter Inline right : T -> Nat0.Fast -> T.
 
 End rotate. (* Word.Width.rotate *)
 
-Module shift. (* Word.Width.shift *)
+(* The bits moved one place to the left, a 0 at the lowest place. *)
+(* Word.Width.double *)
+Parameter Inline double : T -> T.
 
-(* Word.Width.shift.left *)
-Parameter Inline left : T -> Nat0.Fast -> T.
-(* Word.Width.shift.right *)
-Parameter Inline right : T -> Nat0.Fast -> T.
+(* The bits moved one place to the right, a 0 at the highest place. *)
+(* Word.Width.halve *)
+Parameter Inline halve : T -> T.
 
-End shift. (* Word.Width.shift *)
+Module halve. (* Word.Width.halve *)
+
+(* The bits moved one place to the right, the highest bit kept where it is. *)
+(* Word.Width.halve.signed *)
+Parameter Inline signed : T -> T.
+
+End halve. (* Word.Width.halve *)
 
 Module convert. (* Word.Width.convert *)
 
@@ -65,12 +96,28 @@ Module into. (* Word.Width.convert.into *)
 (* Word.Width.convert.into.bytes *)
 Parameter Inline bytes : Endian -> T -> List Byte.
 
+Module nat0. (* Word.Width.convert.into.nat0 *)
+
+(* The bits read as a number in base two, the most significant first. *)
+(* Word.Width.convert.into.nat0.fast *)
+Parameter Inline fast : T -> Nat0.Fast.
+
+End nat0. (* Word.Width.convert.into.nat0 *)
+
 End into. (* Word.Width.convert.into *)
 
 Module from. (* Word.Width.convert.from *)
 
 (* Word.Width.convert.from.bytes *)
 Parameter Inline bytes : Endian -> List Byte -> Option T.
+
+Module nat0. (* Word.Width.convert.from.nat0 *)
+
+(* The lowest [bits] bits of a number. *)
+(* Word.Width.convert.from.nat0.fast *)
+Parameter Inline fast : Nat0.Fast -> T.
+
+End nat0. (* Word.Width.convert.from.nat0 *)
 
 End from. (* Word.Width.convert.from *)
 
@@ -127,6 +174,69 @@ Parameter equality
 
 End bytes. (* Word.Width.conversion.bytes *)
 
+Module nat0. (* Word.Width.conversion.nat0 *)
+
+Module fast. (* Word.Width.conversion.nat0.fast *)
+
+(* Word.Width.conversion.nat0.fast.boundedness *)
+Parameter boundedness
+  : forall (x : T), (convert.into.nat0.fast x < Nat0.Fast.Positive modulus)%nat0_fast.
+
+(* Word.Width.conversion.nat0.fast.reduction *)
+Parameter reduction
+  : forall (n : Nat0.Fast),
+      convert.into.nat0.fast (convert.from.nat0.fast n) = (n %. modulus)%nat0_fast.
+
+(* Word.Width.conversion.nat0.fast.section *)
+Parameter section
+  : forall (x : T), convert.from.nat0.fast (convert.into.nat0.fast x) = x.
+
+(* Word.Width.conversion.nat0.fast.zero *)
+Parameter zero : convert.into.nat0.fast Zero = 0%nat0_fast.
+
+(* [10] is two in binary digits. *)
+(* Word.Width.conversion.nat0.fast.doubling *)
+Parameter doubling
+  : forall (x : T),
+      (convert.into.nat0.fast (double x) = (10 * convert.into.nat0.fast x) %. modulus)%nat0_fast.
+
+(* Word.Width.conversion.nat0.fast.halving *)
+Parameter halving
+  : forall (x : T),
+      convert.into.nat0.fast (halve x) = Nat0.Fast.halve (convert.into.nat0.fast x).
+
+Module highest. (* Word.Width.conversion.nat0.fast.highest *)
+
+(* Word.Width.conversion.nat0.fast.highest.clear *)
+Parameter clear
+  : forall (x : T),
+      bit.highest x = Bit.Zero ->
+      (convert.into.nat0.fast x < Nat0.Fast.halve (Nat0.Fast.Positive modulus))%nat0_fast.
+
+(* Word.Width.conversion.nat0.fast.highest.set *)
+Parameter set
+  : forall (x : T),
+      bit.highest x = Bit.One ->
+      (Nat0.Fast.halve (Nat0.Fast.Positive modulus) <= convert.into.nat0.fast x)%nat0_fast.
+
+End highest. (* Word.Width.conversion.nat0.fast.highest *)
+
+Module halving. (* Word.Width.conversion.nat0.fast.halving *)
+
+(* Word.Width.conversion.nat0.fast.halving.signed *)
+Parameter signed
+  : forall (x : T),
+      (convert.into.nat0.fast (halve.signed x)
+        = Nat0.Fast.halve (convert.into.nat0.fast x)
+          + Bit.convert.into.nat0.fast (bit.highest x)
+            * Nat0.Fast.halve (Nat0.Fast.Positive modulus))%nat0_fast.
+
+End halving. (* Word.Width.conversion.nat0.fast.halving *)
+
+End fast. (* Word.Width.conversion.nat0.fast *)
+
+End nat0. (* Word.Width.conversion.nat0 *)
+
 End conversion. (* Word.Width.conversion *)
 
 Module rotation. (* Word.Width.rotation *)
@@ -170,6 +280,124 @@ Local Notation "x ^. y" := (W.xor x y) (only parsing)
   : principia_word_scope.
 #[local] Bind Scope principia_word_scope with W.T.
 Local Open Scope principia_word_scope.
+
+Module modulus. (* Word.Laws.modulus *)
+
+(* The number of values is two to the power of the number of bits. *)
+(* Word.Laws.modulus.specification *)
+Theorem specification
+  : Nat0.Fast.Positive W.modulus
+    = Nat0.Fast.shift.left 1%nat0_fast (Nat0.Fast.Positive W.bits).
+Proof.
+  ipso W.modulus.specification.
+Qed.
+
+End modulus. (* Word.Laws.modulus *)
+
+Module shift. (* Word.Laws.shift *)
+
+Module left. (* Word.Laws.shift.left *)
+
+Module nat. (* Word.Laws.shift.left.nat *)
+
+(* [x] moved [k] places to the left, a 0 at each place it leaves: a shift by
+ * [2k'] is two shifts by [k'], and one by [2k' + 1] a shift by one more.
+ *)
+(* Word.Laws.shift.left.nat.fast *)
+(* [W.T -> Nat.Fast -> W.T] *)
+Fixpoint fast (x : W.T) (k : Nat.Fast) : W.T :=
+  match k with
+  | Nat.Fast.Unity         => W.double x
+  | Nat.Fast.AppendZero k' => fast (fast x k') k'
+  | Nat.Fast.AppendOne k'  => W.double (fast (fast x k') k')
+  end.
+
+End nat. (* Word.Laws.shift.left.nat *)
+
+End left. (* Word.Laws.shift.left *)
+
+Module right. (* Word.Laws.shift.right *)
+
+Module nat. (* Word.Laws.shift.right.nat *)
+
+(* [x] moved [k] places to the right, a 0 at each place it leaves. *)
+(* Word.Laws.shift.right.nat.fast *)
+(* [W.T -> Nat.Fast -> W.T] *)
+Fixpoint fast (x : W.T) (k : Nat.Fast) : W.T :=
+  match k with
+  | Nat.Fast.Unity         => W.halve x
+  | Nat.Fast.AppendZero k' => fast (fast x k') k'
+  | Nat.Fast.AppendOne k'  => fast (fast (W.halve x) k') k'
+  end.
+
+End nat. (* Word.Laws.shift.right.nat *)
+
+Module signed. (* Word.Laws.shift.right.signed *)
+
+Module nat. (* Word.Laws.shift.right.signed.nat *)
+
+(* [x] moved [k] places to the right, a copy of its highest bit at each
+ * place it leaves.
+ *)
+(* Word.Laws.shift.right.signed.nat.fast *)
+(* [W.T -> Nat.Fast -> W.T] *)
+Fixpoint fast (x : W.T) (k : Nat.Fast) : W.T :=
+  match k with
+  | Nat.Fast.Unity         => W.halve.signed x
+  | Nat.Fast.AppendZero k' => fast (fast x k') k'
+  | Nat.Fast.AppendOne k'  => fast (fast (W.halve.signed x) k') k'
+  end.
+
+End nat. (* Word.Laws.shift.right.signed.nat *)
+
+End signed. (* Word.Laws.shift.right.signed *)
+
+(* [x] moved [k] places to the right, its highest bit copied in; after
+ * [W.bits] places every bit is that copy, so a larger [k] moves by [W.bits].
+ *)
+(* Word.Laws.shift.right.signed *)
+(* [W.T -> Nat0.Fast -> W.T] *)
+Definition signed := fun (x : W.T) (k : Nat0.Fast) .
+  match k with
+  | Nat0.Fast.Zero       => x
+  | Nat0.Fast.Positive n =>
+      match Nat.Fast.compare n W.bits with
+      | Comparison.Less => signed.nat.fast x n
+      | _               => signed.nat.fast x W.bits
+      end
+  end.
+
+End right. (* Word.Laws.shift.right *)
+
+(* [x] moved [k] places to the left; a shift by [W.bits] or more leaves no
+ * bit of [x].
+ *)
+(* Word.Laws.shift.left *)
+(* [W.T -> Nat0.Fast -> W.T] *)
+Definition left := fun (x : W.T) (k : Nat0.Fast) .
+  match k with
+  | Nat0.Fast.Zero       => x
+  | Nat0.Fast.Positive n =>
+      match Nat.Fast.compare n W.bits with
+      | Comparison.Less => left.nat.fast x n
+      | _               => W.Zero
+      end
+  end.
+
+(* [x] moved [k] places to the right. *)
+(* Word.Laws.shift.right *)
+(* [W.T -> Nat0.Fast -> W.T] *)
+Definition right := fun (x : W.T) (k : Nat0.Fast) .
+  match k with
+  | Nat0.Fast.Zero       => x
+  | Nat0.Fast.Positive n =>
+      match Nat.Fast.compare n W.bits with
+      | Comparison.Less => right.nat.fast x n
+      | _               => W.Zero
+      end
+  end.
+
+End shift. (* Word.Laws.shift *)
 
 Module conversion. (* Word.Laws.conversion *)
 
@@ -261,6 +489,548 @@ Proof.
 Qed.
 
 End bytes. (* Word.Laws.conversion.bytes *)
+
+Module nat0. (* Word.Laws.conversion.nat0 *)
+
+Module fast. (* Word.Laws.conversion.nat0.fast *)
+
+(* The number a word is read as is below the number of its values. *)
+(* Word.Laws.conversion.nat0.fast.boundedness *)
+Theorem boundedness
+  : forall (x : W.T),
+      (W.convert.into.nat0.fast x < Nat0.Fast.Positive W.modulus)%nat0_fast.
+Proof.
+  intro x.
+  ipso (W.conversion.nat0.fast.boundedness &x).
+Qed.
+
+(* A number written as a word and read back is its remainder by the number
+ * of values.
+ *)
+(* Word.Laws.conversion.nat0.fast.reduction *)
+Theorem reduction
+  : forall (n : Nat0.Fast),
+      W.convert.into.nat0.fast (W.convert.from.nat0.fast n) = (n %. W.modulus)%nat0_fast.
+Proof.
+  intro n.
+  ipso (W.conversion.nat0.fast.reduction &n).
+Qed.
+
+(* A word read as a number and written back is unchanged. *)
+(* Word.Laws.conversion.nat0.fast.section *)
+Theorem section
+  : forall (x : W.T), W.convert.from.nat0.fast (W.convert.into.nat0.fast x) = x.
+Proof.
+  intro x.
+  ipso (W.conversion.nat0.fast.section &x).
+Qed.
+
+(* Word.Laws.conversion.nat0.fast.zero *)
+Theorem zero : W.convert.into.nat0.fast W.Zero = 0%nat0_fast.
+Proof.
+  ipso W.conversion.nat0.fast.zero.
+Qed.
+
+(* A shift by one place to the left doubles the number, modulo the number
+ * of values.
+ *)
+(* Word.Laws.conversion.nat0.fast.doubling *)
+Theorem doubling
+  : forall (x : W.T),
+      (W.convert.into.nat0.fast (W.double x)
+        = (10 * W.convert.into.nat0.fast x) %. W.modulus)%nat0_fast.
+Proof.
+  intro x.
+  ipso (W.conversion.nat0.fast.doubling &x).
+Qed.
+
+(* A shift by one place to the right halves the number. *)
+(* Word.Laws.conversion.nat0.fast.halving *)
+Theorem halving
+  : forall (x : W.T),
+      W.convert.into.nat0.fast (W.halve x) = Nat0.Fast.halve (W.convert.into.nat0.fast x).
+Proof.
+  intro x.
+  ipso (W.conversion.nat0.fast.halving &x).
+Qed.
+
+Module highest. (* Word.Laws.conversion.nat0.fast.highest *)
+
+(* A word whose highest bit is clear is read as a number below half the
+ * number of values.
+ *)
+(* Word.Laws.conversion.nat0.fast.highest.clear *)
+Theorem clear
+  : forall (x : W.T),
+      W.bit.highest x = Bit.Zero ->
+      (W.convert.into.nat0.fast x < Nat0.Fast.halve (Nat0.Fast.Positive W.modulus))%nat0_fast.
+Proof.
+  intros x h.
+  ipso (W.conversion.nat0.fast.highest.clear &x &h).
+Qed.
+
+(* A word whose highest bit is set is read as half the number of values or
+ * more.
+ *)
+(* Word.Laws.conversion.nat0.fast.highest.set *)
+Theorem set
+  : forall (x : W.T),
+      W.bit.highest x = Bit.One ->
+      (Nat0.Fast.halve (Nat0.Fast.Positive W.modulus) <= W.convert.into.nat0.fast x)%nat0_fast.
+Proof.
+  intros x h.
+  ipso (W.conversion.nat0.fast.highest.set &x &h).
+Qed.
+
+End highest. (* Word.Laws.conversion.nat0.fast.highest *)
+
+Module halving. (* Word.Laws.conversion.nat0.fast.halving *)
+
+(* A shift by one place to the right that keeps the highest bit halves the
+ * number and, when that bit is set, adds half the number of values.
+ *)
+(* Word.Laws.conversion.nat0.fast.halving.signed *)
+Theorem signed
+  : forall (x : W.T),
+      (W.convert.into.nat0.fast (W.halve.signed x)
+        = Nat0.Fast.halve (W.convert.into.nat0.fast x)
+          + Bit.convert.into.nat0.fast (W.bit.highest x)
+            * Nat0.Fast.halve (Nat0.Fast.Positive W.modulus))%nat0_fast.
+Proof.
+  intro x.
+  ipso (W.conversion.nat0.fast.halving.signed &x).
+Qed.
+
+End halving. (* Word.Laws.conversion.nat0.fast.halving *)
+
+Module shifting. (* Word.Laws.conversion.nat0.fast.shifting *)
+
+Local Abbreviation into := W.convert.into.nat0.fast (only parsing).
+
+(* A shift of the bits to the left is the shift of the number, modulo the
+ * number of values.
+ *)
+(* Word.Laws.conversion.nat0.fast.shifting.left *)
+Theorem left
+  : forall (x : W.T) (k : Nat0.Fast),
+      (into (shift.left x k) = Nat0.Fast.shift.left (into x) k %. W.modulus)%nat0_fast.
+Proof.
+  lemma additivity
+    : forall (v : Nat0.Fast) (i : Nat.Fast) (j : Nat.Fast),
+        Nat0.Fast.shift.left v (Nat0.Fast.Positive (i + j)%nat_fast)
+        = Nat0.Fast.shift.left
+            (Nat0.Fast.shift.left v (Nat0.Fast.Positive i)) (Nat0.Fast.Positive j).
+  {
+    intros v i j.
+    mutatis mutandis in |- *.
+    ipso
+      (Nat0.shifting.left.additivity
+        (Nat0.Fast.convert.into.nat0 &v)
+        (Nat0.Positive (Nat.Fast.convert.into.nat &i))
+        (Nat0.Positive (Nat.Fast.convert.into.nat &j))).
+  }
+  lemma absorbed
+    : forall (y : Nat0.Fast) (j : Nat0.Fast),
+        (Nat0.Fast.shift.left (y %. W.modulus) j %. W.modulus
+          = Nat0.Fast.shift.left y j %. W.modulus)%nat0_fast.
+  {
+    intros y j.
+    mutatis mutandis in |- *.
+    let u := Nat.Fast.convert.into.nat W.modulus in |- *.
+    leibniz
+      (Nat0.shifting.left.multiplication
+        (Nat0.Fast.convert.into.nat0 &y %. &u)%n0 (Nat0.Fast.convert.into.nat0 &j)),
+      (Nat0.modulo.product.left.absorption
+        (Nat0.Fast.convert.into.nat0 &y)
+        (Nat0.shift.left (Nat0.Positive Nat.One) (Nat0.Fast.convert.into.nat0 &j)) &u),
+      <- (Nat0.shifting.left.multiplication
+           (Nat0.Fast.convert.into.nat0 &y) (Nat0.Fast.convert.into.nat0 &j))
+      in |- *.
+    quod idem est.
+  }
+  lemma doubled : forall (v : Nat0.Fast), (Nat0.Fast.shift.left v 1 = 10 * v)%nat0_fast.
+  {
+    intros v.
+    match &v with | Zero | Positive p end; quod idem est.
+  }
+  lemma once
+    : forall (b : W.T),
+        (into (shift.left.nat.fast b Nat.Fast.Unity)
+          = Nat0.Fast.shift.left (into b) 1 %. W.modulus)%nat0_fast.
+  {
+    intros b.
+    lemma unfolding : shift.left.nat.fast &b Nat.Fast.Unity = W.double &b.
+    {
+      quod idem est.
+    }
+    leibniz &unfolding, (W.conversion.nat0.fast.doubling &b), (&doubled (into &b)) in |- *.
+    quod idem est.
+  }
+  lemma placed
+    : forall (n : Nat.Fast) (b : W.T),
+        (into (shift.left.nat.fast b n)
+          = Nat0.Fast.shift.left (into b) (Nat0.Fast.Positive n) %. W.modulus)%nat0_fast.
+  {
+    intro n.
+    match n with | Unity | AppendZero (n' by IH) | AppendOne (n' by IH) end per Nat.Fast.induction.
+    - ipso &once.
+    - intros b.
+      lemma unfolding
+        : shift.left.nat.fast &b (Nat.Fast.AppendZero &n')
+          = shift.left.nat.fast (shift.left.nat.fast &b &n') &n'.
+      {
+        quod idem est.
+      }
+      lemma twice
+        : forall (v : Nat0.Fast),
+            Nat0.Fast.shift.left v (Nat0.Fast.Positive (Nat.Fast.AppendZero &n'))
+            = Nat0.Fast.shift.left
+                (Nat0.Fast.shift.left v (Nat0.Fast.Positive &n')) (Nat0.Fast.Positive &n').
+      {
+        intros v.
+        quod idem est.
+      }
+      leibniz
+        &unfolding,
+        (&IH (shift.left.nat.fast &b &n')),
+        (&IH &b),
+        (&absorbed
+          (Nat0.Fast.shift.left (into &b) (Nat0.Fast.Positive &n')) (Nat0.Fast.Positive &n')),
+        (&twice (into &b))
+        in |- *.
+      quod idem est.
+    - intros b.
+      lemma unfolding
+        : shift.left.nat.fast &b (Nat.Fast.AppendOne &n')
+          = shift.left.nat.fast
+              (shift.left.nat.fast (shift.left.nat.fast &b &n') &n') Nat.Fast.Unity.
+      {
+        quod idem est.
+      }
+      lemma thrice
+        : forall (v : Nat0.Fast),
+            Nat0.Fast.shift.left v (Nat0.Fast.Positive (Nat.Fast.AppendOne &n'))
+            = Nat0.Fast.shift.left
+                (Nat0.Fast.shift.left
+                  (Nat0.Fast.shift.left v (Nat0.Fast.Positive &n')) (Nat0.Fast.Positive &n'))
+                1%nat0_fast.
+      {
+        intros v.
+        quod idem est.
+      }
+      leibniz
+        &unfolding,
+        (&once (shift.left.nat.fast (shift.left.nat.fast &b &n') &n')),
+        (&IH (shift.left.nat.fast &b &n')),
+        (&IH &b),
+        (&absorbed
+          (Nat0.Fast.shift.left (into &b) (Nat0.Fast.Positive &n')) (Nat0.Fast.Positive &n')),
+        (&absorbed
+          (Nat0.Fast.shift.left
+            (Nat0.Fast.shift.left (into &b) (Nat0.Fast.Positive &n'))
+            (Nat0.Fast.Positive &n'))
+          1%nat0_fast),
+        (&thrice (into &b))
+        in |- *.
+      quod idem est.
+  }
+  lemma multiple
+    : forall (v : Nat0.Fast),
+        (Nat0.Fast.shift.left v (Nat0.Fast.Positive W.bits) %. W.modulus = 0)%nat0_fast.
+  {
+    intros v.
+    let proof s := W.modulus.specification.
+    mutatis mutandis in &s |- *.
+    let u := Nat.Fast.convert.into.nat W.modulus in &s |- *.
+    let t := Nat0.Positive (Nat.Fast.convert.into.nat W.bits) in &s |- *.
+    let w := Nat0.Fast.convert.into.nat0 &v in |- *.
+    leibniz (Nat0.shifting.left.multiplication &w &t), <- &s in |- *.
+    match
+      (Nat0.division.uniqueness (&w * Nat0.Positive &u)%n0 &u &w Nat0.Zero
+        (conjoin (Nat0.addition.right.identity (&w * Nat0.Positive &u)%n0),
+          (Nat0.positive.order.positivity &u)))
+      with | _ rest end.
+    ipso &rest.
+  }
+  lemma emptied : forall (b : W.T), into (shift.left.nat.fast b W.bits) = 0%nat0_fast.
+  {
+    intros b.
+    leibniz (&placed W.bits &b), (&multiple (into &b)) in |- *.
+    quod idem est.
+  }
+  lemma vanishing
+    : forall (j : Nat0.Fast), (Nat0.Fast.shift.left 0 j %. W.modulus = 0)%nat0_fast.
+  {
+    intros j.
+    mutatis mutandis in |- *.
+    let u := Nat.Fast.convert.into.nat W.modulus in |- *.
+    match
+      (Nat0.division.uniqueness
+        (Nat0.shift.left Nat0.Zero (Nat0.Fast.convert.into.nat0 &j)) &u Nat0.Zero Nat0.Zero
+        (conjoin (Identity.reflexivity _), (Nat0.positive.order.positivity &u)))
+      with | _ rest end.
+    ipso &rest.
+  }
+  intros x k.
+  match &k with | Zero | Positive n end.
+  - lemma unchanged : shift.left &x 0%nat0_fast = &x.
+    {
+      quod idem est.
+    }
+    leibniz &unchanged in |- *.
+    simpl Nat0.Fast.shift.left in |- *.
+    let proof bound := W.conversion.nat0.fast.boundedness &x.
+    mutatis mutandis in &bound |- *.
+    ipso (symm (Nat0.modulo.identity _ _ &bound)).
+  - match (Nat.Fast.compare &n W.bits) with | | | end |- c.
+    + lemma reduced
+        : shift.left &x (Nat0.Fast.Positive &n) = shift.left.nat.fast &x &n.
+      {
+        simpl shift.left in |- *.
+        leibniz &c in |- *.
+        quod idem est.
+      }
+      leibniz &reduced in |- *.
+      ipso (&placed &n &x).
+    + lemma cleared : shift.left &x (Nat0.Fast.Positive &n) = W.Zero.
+      {
+        simpl shift.left in |- *.
+        leibniz &c in |- *.
+        quod idem est.
+      }
+      match (Nat.Fast.comparison.specification &n W.bits) with | _ equality end.
+      modus aequans &equality, &c |- e.
+      leibniz
+        &cleared, W.conversion.nat0.fast.zero, &e, <- (&placed W.bits &x), (&emptied &x)
+        in |- *.
+      quod idem est.
+    + lemma cleared : shift.left &x (Nat0.Fast.Positive &n) = W.Zero.
+      {
+        simpl shift.left in |- *.
+        leibniz &c in |- *.
+        quod idem est.
+      }
+      modus aequans (Ordered.comparison.strict.transposition.specification &n W.bits), &c
+        |- below.
+      simpl Nat.Fast.LessThan in &below.
+      match &below with | j e end.
+      leibniz
+        &cleared,
+        W.conversion.nat0.fast.zero,
+        <- &e,
+        (&additivity (into &x) W.bits &j),
+        <- (&absorbed
+              (Nat0.Fast.shift.left (into &x) (Nat0.Fast.Positive W.bits))
+              (Nat0.Fast.Positive &j)),
+        <- (&placed W.bits &x),
+        (&emptied &x),
+        (&vanishing (Nat0.Fast.Positive &j))
+        in |- *.
+      quod idem est.
+Qed.
+
+(* A shift of the bits to the right is the shift of the number. *)
+(* Word.Laws.conversion.nat0.fast.shifting.right *)
+Theorem right
+  : forall (x : W.T) (k : Nat0.Fast),
+      into (shift.right x k) = Nat0.Fast.shift.right (into x) k.
+Proof.
+  lemma additivity
+    : forall (v : Nat0.Fast) (i : Nat.Fast) (j : Nat.Fast),
+        Nat0.Fast.shift.right v (Nat0.Fast.Positive (i + j)%nat_fast)
+        = Nat0.Fast.shift.right
+            (Nat0.Fast.shift.right v (Nat0.Fast.Positive i)) (Nat0.Fast.Positive j).
+  {
+    intros v i j.
+    mutatis mutandis in |- *.
+    ipso
+      (Nat0.shifting.right.additivity
+        (Nat0.Fast.convert.into.nat0 &v)
+        (Nat0.Positive (Nat.Fast.convert.into.nat &i))
+        (Nat0.Positive (Nat.Fast.convert.into.nat &j))).
+  }
+  lemma halved
+    : forall (v : Nat0.Fast), Nat0.Fast.shift.right v 1%nat0_fast = Nat0.Fast.halve v.
+  {
+    intros v.
+    quod idem est.
+  }
+  lemma once
+    : forall (b : W.T),
+        into (shift.right.nat.fast b Nat.Fast.Unity)
+        = Nat0.Fast.shift.right (into b) 1%nat0_fast.
+  {
+    intros b.
+    lemma unfolding : shift.right.nat.fast &b Nat.Fast.Unity = W.halve &b.
+    {
+      quod idem est.
+    }
+    leibniz &unfolding, (W.conversion.nat0.fast.halving &b), (&halved (into &b)) in |- *.
+    quod idem est.
+  }
+  lemma placed
+    : forall (n : Nat.Fast) (b : W.T),
+        into (shift.right.nat.fast b n)
+        = Nat0.Fast.shift.right (into b) (Nat0.Fast.Positive n).
+  {
+    intro n.
+    match n with | Unity | AppendZero (n' by IH) | AppendOne (n' by IH) end per Nat.Fast.induction.
+    - ipso &once.
+    - intros b.
+      lemma unfolding
+        : shift.right.nat.fast &b (Nat.Fast.AppendZero &n')
+          = shift.right.nat.fast (shift.right.nat.fast &b &n') &n'.
+      {
+        quod idem est.
+      }
+      lemma twice
+        : forall (v : Nat0.Fast),
+            Nat0.Fast.shift.right v (Nat0.Fast.Positive (Nat.Fast.AppendZero &n'))
+            = Nat0.Fast.shift.right
+                (Nat0.Fast.shift.right v (Nat0.Fast.Positive &n')) (Nat0.Fast.Positive &n').
+      {
+        intros v.
+        quod idem est.
+      }
+      leibniz
+        &unfolding, (&IH (shift.right.nat.fast &b &n')), (&IH &b), (&twice (into &b))
+        in |- *.
+      quod idem est.
+    - intros b.
+      lemma unfolding
+        : shift.right.nat.fast &b (Nat.Fast.AppendOne &n')
+          = shift.right.nat.fast
+              (shift.right.nat.fast (shift.right.nat.fast &b Nat.Fast.Unity) &n') &n'.
+      {
+        quod idem est.
+      }
+      lemma thrice
+        : forall (v : Nat0.Fast),
+            Nat0.Fast.shift.right v (Nat0.Fast.Positive (Nat.Fast.AppendOne &n'))
+            = Nat0.Fast.shift.right
+                (Nat0.Fast.shift.right
+                  (Nat0.Fast.shift.right v 1%nat0_fast) (Nat0.Fast.Positive &n'))
+                (Nat0.Fast.Positive &n').
+      {
+        intros v.
+        quod idem est.
+      }
+      leibniz
+        &unfolding,
+        (&IH (shift.right.nat.fast (shift.right.nat.fast &b Nat.Fast.Unity) &n')),
+        (&IH (shift.right.nat.fast &b Nat.Fast.Unity)),
+        (&once &b),
+        (&thrice (into &b))
+        in |- *.
+      quod idem est.
+  }
+  lemma emptied : forall (b : W.T), into (shift.right.nat.fast b W.bits) = 0%nat0_fast.
+  {
+    intros b.
+    leibniz (&placed W.bits &b) in |- *.
+    let proof bound := W.conversion.nat0.fast.boundedness &b.
+    let proof s := W.modulus.specification.
+    mutatis mutandis in &bound, &s |- *.
+    let w := Nat0.Fast.convert.into.nat0 (into &b) in &bound |- *.
+    let u := Nat.Fast.convert.into.nat W.modulus in &bound, &s.
+    let t := Nat.Fast.convert.into.nat W.bits in &s |- *.
+    simpl Nat0.shift.left in &s.
+    simpl Nat0.shift.right in |- *.
+    simpl Nat0.power in &s.
+    let d := Nat.power (Nat.Successor Nat.One) &t in &s |- *.
+    leibniz (Nat0.multiplication.left.identity (Nat0.Positive &d)) in &s.
+    leibniz &s in &bound.
+    match
+      (Nat0.division.uniqueness &w &d Nat0.Zero &w
+        (conjoin (Nat0.addition.left.identity &w), &bound))
+      with | quotient _ end.
+    ipso &quotient.
+  }
+  lemma vanishing
+    : forall (j : Nat.Fast),
+        Nat0.Fast.shift.right 0%nat0_fast (Nat0.Fast.Positive j) = 0%nat0_fast.
+  {
+    intro j.
+    match j with | Unity | AppendZero (j' by IH) | AppendOne (j' by IH) end per Nat.Fast.induction.
+    - quod idem est.
+    - lemma twice
+        : Nat0.Fast.shift.right 0%nat0_fast (Nat0.Fast.Positive (Nat.Fast.AppendZero &j'))
+          = Nat0.Fast.shift.right
+              (Nat0.Fast.shift.right 0%nat0_fast (Nat0.Fast.Positive &j'))
+              (Nat0.Fast.Positive &j').
+      {
+        quod idem est.
+      }
+      leibniz &twice, &IH in |- *.
+      ipso &IH.
+    - lemma thrice
+        : Nat0.Fast.shift.right 0%nat0_fast (Nat0.Fast.Positive (Nat.Fast.AppendOne &j'))
+          = Nat0.Fast.shift.right
+              (Nat0.Fast.shift.right 0%nat0_fast (Nat0.Fast.Positive &j'))
+              (Nat0.Fast.Positive &j').
+      {
+        quod idem est.
+      }
+      leibniz &thrice, &IH in |- *.
+      ipso &IH.
+  }
+  intros x k.
+  match &k with | Zero | Positive n end.
+  - lemma unchanged : shift.right &x 0%nat0_fast = &x.
+    {
+      quod idem est.
+    }
+    leibniz &unchanged in |- *.
+    quod idem est.
+  - match (Nat.Fast.compare &n W.bits) with | | | end |- c.
+    + lemma reduced
+        : shift.right &x (Nat0.Fast.Positive &n) = shift.right.nat.fast &x &n.
+      {
+        simpl shift.right in |- *.
+        leibniz &c in |- *.
+        quod idem est.
+      }
+      leibniz &reduced in |- *.
+      ipso (&placed &n &x).
+    + lemma cleared : shift.right &x (Nat0.Fast.Positive &n) = W.Zero.
+      {
+        simpl shift.right in |- *.
+        leibniz &c in |- *.
+        quod idem est.
+      }
+      match (Nat.Fast.comparison.specification &n W.bits) with | _ equality end.
+      modus aequans &equality, &c |- e.
+      leibniz
+        &cleared, W.conversion.nat0.fast.zero, &e, <- (&placed W.bits &x), (&emptied &x)
+        in |- *.
+      quod idem est.
+    + lemma cleared : shift.right &x (Nat0.Fast.Positive &n) = W.Zero.
+      {
+        simpl shift.right in |- *.
+        leibniz &c in |- *.
+        quod idem est.
+      }
+      modus aequans (Ordered.comparison.strict.transposition.specification &n W.bits), &c
+        |- below.
+      simpl Nat.Fast.LessThan in &below.
+      match &below with | j e end.
+      leibniz
+        &cleared,
+        W.conversion.nat0.fast.zero,
+        <- &e,
+        (&additivity (into &x) W.bits &j),
+        <- (&placed W.bits &x),
+        (&emptied &x),
+        (&vanishing &j)
+        in |- *.
+      quod idem est.
+Qed.
+
+End shifting. (* Word.Laws.conversion.nat0.fast.shifting *)
+
+End fast. (* Word.Laws.conversion.nat0.fast *)
+
+End nat0. (* Word.Laws.conversion.nat0 *)
 
 End conversion. (* Word.Laws.conversion *)
 

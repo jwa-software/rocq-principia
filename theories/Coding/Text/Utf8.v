@@ -7,6 +7,7 @@ From Principia Require Import Algebra.Semi.Group.
 From Principia Require Import Coding.Machine.Bit.
 From Principia Require Import Coding.Machine.Byte.
 From Principia Require Import Coding.Machine.Unsigned.U32.
+From Principia Require Import Coding.Machine.Word.W32.
 From Principia Require Import Coding.Text.Ascii.
 From Principia Require Import Core.All.
 From Principia Require Import Types.Base.Bool.
@@ -157,37 +158,41 @@ Definition decode := fun (l : List Byte) .
   match l with
   | Byte.introduction _ a6 a5 a4 a3 a2 a1 a0 :: [] =>
       U32.introduction
-        (Byte.introduction 0 0 0 0 0 0 0 0)
-        (Byte.introduction 0 0 0 0 0 0 0 0)
-        (Byte.introduction 0 0 0 0 0 0 0 0)
-        (Byte.introduction 0 a6 a5 a4 a3 a2 a1 a0)
+        (Word.W32.introduction
+          (Byte.introduction 0 0 0 0 0 0 0 0)
+          (Byte.introduction 0 0 0 0 0 0 0 0)
+          (Byte.introduction 0 0 0 0 0 0 0 0)
+          (Byte.introduction 0 a6 a5 a4 a3 a2 a1 a0))
   | Byte.introduction _ _ _ a10 a9 a8 a7 a6
     :: Byte.introduction _ _ a5 a4 a3 a2 a1 a0
     :: [] =>
       U32.introduction
-        (Byte.introduction 0 0 0 0 0 0 0 0)
-        (Byte.introduction 0 0 0 0 0 0 0 0)
-        (Byte.introduction 0 0 0 0 0 a10 a9 a8)
-        (Byte.introduction a7 a6 a5 a4 a3 a2 a1 a0)
+        (Word.W32.introduction
+          (Byte.introduction 0 0 0 0 0 0 0 0)
+          (Byte.introduction 0 0 0 0 0 0 0 0)
+          (Byte.introduction 0 0 0 0 0 a10 a9 a8)
+          (Byte.introduction a7 a6 a5 a4 a3 a2 a1 a0))
   | Byte.introduction _ _ _ _ a15 a14 a13 a12
     :: Byte.introduction _ _ a11 a10 a9 a8 a7 a6
     :: Byte.introduction _ _ a5 a4 a3 a2 a1 a0
     :: [] =>
       U32.introduction
-        (Byte.introduction 0 0 0 0 0 0 0 0)
-        (Byte.introduction 0 0 0 0 0 0 0 0)
-        (Byte.introduction a15 a14 a13 a12 a11 a10 a9 a8)
-        (Byte.introduction a7 a6 a5 a4 a3 a2 a1 a0)
+        (Word.W32.introduction
+          (Byte.introduction 0 0 0 0 0 0 0 0)
+          (Byte.introduction 0 0 0 0 0 0 0 0)
+          (Byte.introduction a15 a14 a13 a12 a11 a10 a9 a8)
+          (Byte.introduction a7 a6 a5 a4 a3 a2 a1 a0))
   | Byte.introduction _ _ _ _ _ a20 a19 a18
     :: Byte.introduction _ _ a17 a16 a15 a14 a13 a12
     :: Byte.introduction _ _ a11 a10 a9 a8 a7 a6
     :: Byte.introduction _ _ a5 a4 a3 a2 a1 a0
     :: [] =>
       U32.introduction
-        (Byte.introduction 0 0 0 0 0 0 0 0)
-        (Byte.introduction 0 0 0 a20 a19 a18 a17 a16)
-        (Byte.introduction a15 a14 a13 a12 a11 a10 a9 a8)
-        (Byte.introduction a7 a6 a5 a4 a3 a2 a1 a0)
+        (Word.W32.introduction
+          (Byte.introduction 0 0 0 0 0 0 0 0)
+          (Byte.introduction 0 0 0 a20 a19 a18 a17 a16)
+          (Byte.introduction a15 a14 a13 a12 a11 a10 a9 a8)
+          (Byte.introduction a7 a6 a5 a4 a3 a2 a1 a0))
   | _ => U32.Zero
   end.
 
@@ -200,33 +205,37 @@ Definition decode := fun (l : List Byte) .
 Definition encode := fun (u : U32) .
   match u with
   | U32.introduction
-      (Byte.introduction 0 0 0 0 0 0 0 0)
-      (Byte.introduction 0 0 0 0 0 0 0 0)
-      (Byte.introduction 0 0 0 0 0 0 0 0)
-      (Byte.introduction 0 a6 a5 a4 a3 a2 a1 a0) =>
+      (Word.W32.introduction
+        (Byte.introduction 0 0 0 0 0 0 0 0)
+        (Byte.introduction 0 0 0 0 0 0 0 0)
+        (Byte.introduction 0 0 0 0 0 0 0 0)
+        (Byte.introduction 0 a6 a5 a4 a3 a2 a1 a0)) =>
       Byte.introduction 0 a6 a5 a4 a3 a2 a1 a0 :: []
   | U32.introduction
-      (Byte.introduction 0 0 0 0 0 0 0 0)
-      (Byte.introduction 0 0 0 0 0 0 0 0)
-      (Byte.introduction 0 0 0 0 0 a10 a9 a8)
-      (Byte.introduction a7 a6 a5 a4 a3 a2 a1 a0) =>
+      (Word.W32.introduction
+        (Byte.introduction 0 0 0 0 0 0 0 0)
+        (Byte.introduction 0 0 0 0 0 0 0 0)
+        (Byte.introduction 0 0 0 0 0 a10 a9 a8)
+        (Byte.introduction a7 a6 a5 a4 a3 a2 a1 a0)) =>
       Byte.introduction 1 1 0 a10 a9 a8 a7 a6
       :: Byte.introduction 1 0 a5 a4 a3 a2 a1 a0
       :: []
   | U32.introduction
-      (Byte.introduction 0 0 0 0 0 0 0 0)
-      (Byte.introduction 0 0 0 0 0 0 0 0)
-      (Byte.introduction a15 a14 a13 a12 a11 a10 a9 a8)
-      (Byte.introduction a7 a6 a5 a4 a3 a2 a1 a0) =>
+      (Word.W32.introduction
+        (Byte.introduction 0 0 0 0 0 0 0 0)
+        (Byte.introduction 0 0 0 0 0 0 0 0)
+        (Byte.introduction a15 a14 a13 a12 a11 a10 a9 a8)
+        (Byte.introduction a7 a6 a5 a4 a3 a2 a1 a0)) =>
       Byte.introduction 1 1 1 0 a15 a14 a13 a12
       :: Byte.introduction 1 0 a11 a10 a9 a8 a7 a6
       :: Byte.introduction 1 0 a5 a4 a3 a2 a1 a0
       :: []
   | U32.introduction
-      (Byte.introduction 0 0 0 0 0 0 0 0)
-      (Byte.introduction 0 0 0 a20 a19 a18 a17 a16)
-      (Byte.introduction a15 a14 a13 a12 a11 a10 a9 a8)
-      (Byte.introduction a7 a6 a5 a4 a3 a2 a1 a0) =>
+      (Word.W32.introduction
+        (Byte.introduction 0 0 0 0 0 0 0 0)
+        (Byte.introduction 0 0 0 a20 a19 a18 a17 a16)
+        (Byte.introduction a15 a14 a13 a12 a11 a10 a9 a8)
+        (Byte.introduction a7 a6 a5 a4 a3 a2 a1 a0)) =>
       Byte.introduction 1 1 1 1 0 a20 a19 a18
       :: Byte.introduction 1 0 a17 a16 a15 a14 a13 a12
       :: Byte.introduction 1 0 a11 a10 a9 a8 a7 a6
@@ -894,7 +903,8 @@ Proof.
       | _ :: _ => decode (encode &u)
       end = &u.
   {
-    match &u with | introduction b3 b2 b1 b0 end.
+    match &u with | introduction w end.
+    match &w with | introduction b3 b2 b1 b0 end.
     match &b3 with | introduction x31 x30 x29 x28 x27 x26 x25 x24 end.
     match &b2 with | introduction x23 x22 x21 x20 x19 x18 x17 x16 end.
     match &b1 with | introduction x15 x14 x13 x12 x11 x10 x9 x8 end.

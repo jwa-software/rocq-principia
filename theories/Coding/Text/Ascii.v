@@ -70,7 +70,7 @@ End literal. (* Ascii.convert.into.literal *)
 (* The character's code, from 0 to 255, as an unsigned byte. *)
 (* Ascii.convert.into.u8 *)
 (* [Ascii -> U8] *)
-Definition u8 := fun (c : Ascii) . U8.convert.from.byte (convert.into.byte c).
+Definition u8 := fun (c : Ascii) . U8.convert.from.bits (convert.into.byte c).
 
 End into. (* Ascii.convert.into *)
 
@@ -286,10 +286,10 @@ Theorem injectivity : forall {x : Ascii} {y : Ascii}, convert.into.u8 x = conver
 Proof.
   intros x y e.
   simpl convert.into.u8 in &e.
-  congru U8.convert.into.byte, &e |- f.
+  congru U8.convert.into.bits, &e |- f.
   leibniz
-    (U8.conversion.byte.retraction (convert.into.byte &x)),
-    (U8.conversion.byte.retraction (convert.into.byte &y))
+    (U8.conversion.bits.retraction (convert.into.byte &x)),
+    (U8.conversion.bits.retraction (convert.into.byte &y))
     in &f.
   congru convert.from.byte, &f |- g.
   leibniz (conversion.byte.section &x), (conversion.byte.section &y) in &g.

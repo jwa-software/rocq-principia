@@ -11,6 +11,7 @@ From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Base.Comparison.
 From Principia Require Import Types.Collection.List.
 From Principia Require Import Types.Former.Option.
+From Principia Require Import Types.Former.Product.
 From Principia Require Import Types.Literal.Literal.
 From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat0.
@@ -95,11 +96,31 @@ Definition zero := fun (x : W64) .
 
 End byte. (* Word.W64.byte *)
 
+Module bit. (* Word.W64.bit *)
+
+(* The most significant bit. *)
+(* Word.W64.bit.highest *)
+(* [W64 -> Bit] *)
+Definition highest := fun (x : W64) .
+  match x with
+  | Word.W64.introduction x7 _ _ _ _ _ _ _ => Byte.bit.highest x7
+  end.
+
+End bit. (* Word.W64.bit *)
+
 (* Word.W64.Zero *)
 (* [W64] *)
 Definition Zero :=
   Word.W64.introduction
     Byte.Zero Byte.Zero Byte.Zero Byte.Zero Byte.Zero Byte.Zero Byte.Zero Byte.Zero.
+
+(* The number of values, 18446744073709551616 (2^64), written in binary
+ * digits.
+ *)
+(* Word.W64.modulus *)
+(* [Nat.Fast] *)
+Definition modulus :=
+  10000000000000000000000000000000000000000000000000000000000000000%nat_fast.
 
 (* Word.W64.flip *)
 (* [W64 -> W64] *)
@@ -259,119 +280,86 @@ Definition right := fun (x : W64) (k : Nat0.Fast) .
 
 End rotate. (* Word.W64.rotate *)
 
-Module shift. (* Word.W64.shift *)
+(* One place toward the most significant end, a [0] coming in at the other. *)
+(* Word.W64.double *)
+(* [W64 -> W64] *)
+Definition double := fun (x : W64) .
+  match x with
+  | Word.W64.introduction
+      (Byte.introduction y63 y62 y61 y60 y59 y58 y57 y56)
+      (Byte.introduction y55 y54 y53 y52 y51 y50 y49 y48)
+      (Byte.introduction y47 y46 y45 y44 y43 y42 y41 y40)
+      (Byte.introduction y39 y38 y37 y36 y35 y34 y33 y32)
+      (Byte.introduction y31 y30 y29 y28 y27 y26 y25 y24)
+      (Byte.introduction y23 y22 y21 y20 y19 y18 y17 y16)
+      (Byte.introduction y15 y14 y13 y12 y11 y10 y9 y8)
+      (Byte.introduction y7 y6 y5 y4 y3 y2 y1 y0) =>
+      Word.W64.introduction
+        (Byte.introduction y62 y61 y60 y59 y58 y57 y56 y55)
+        (Byte.introduction y54 y53 y52 y51 y50 y49 y48 y47)
+        (Byte.introduction y46 y45 y44 y43 y42 y41 y40 y39)
+        (Byte.introduction y38 y37 y36 y35 y34 y33 y32 y31)
+        (Byte.introduction y30 y29 y28 y27 y26 y25 y24 y23)
+        (Byte.introduction y22 y21 y20 y19 y18 y17 y16 y15)
+        (Byte.introduction y14 y13 y12 y11 y10 y9 y8 y7)
+        (Byte.introduction y6 y5 y4 y3 y2 y1 y0 0)
+  end.
 
-Module left. (* Word.W64.shift.left *)
+(* One place toward the least significant end, a [0] coming in at the other. *)
+(* Word.W64.halve *)
+(* [W64 -> W64] *)
+Definition halve := fun (x : W64) .
+  match x with
+  | Word.W64.introduction
+      (Byte.introduction y63 y62 y61 y60 y59 y58 y57 y56)
+      (Byte.introduction y55 y54 y53 y52 y51 y50 y49 y48)
+      (Byte.introduction y47 y46 y45 y44 y43 y42 y41 y40)
+      (Byte.introduction y39 y38 y37 y36 y35 y34 y33 y32)
+      (Byte.introduction y31 y30 y29 y28 y27 y26 y25 y24)
+      (Byte.introduction y23 y22 y21 y20 y19 y18 y17 y16)
+      (Byte.introduction y15 y14 y13 y12 y11 y10 y9 y8)
+      (Byte.introduction y7 y6 y5 y4 y3 y2 y1 y0) =>
+      Word.W64.introduction
+        (Byte.introduction 0 y63 y62 y61 y60 y59 y58 y57)
+        (Byte.introduction y56 y55 y54 y53 y52 y51 y50 y49)
+        (Byte.introduction y48 y47 y46 y45 y44 y43 y42 y41)
+        (Byte.introduction y40 y39 y38 y37 y36 y35 y34 y33)
+        (Byte.introduction y32 y31 y30 y29 y28 y27 y26 y25)
+        (Byte.introduction y24 y23 y22 y21 y20 y19 y18 y17)
+        (Byte.introduction y16 y15 y14 y13 y12 y11 y10 y9)
+        (Byte.introduction y8 y7 y6 y5 y4 y3 y2 y1)
+  end.
 
-Module nat. (* Word.W64.shift.left.nat *)
+Module halve. (* Word.W64.halve *)
 
-(* [k] places toward the most significant end, a [0] coming in at the
- * other, read off the bits of [k] as [rotate.left.nat.fast].
+(* One place toward the least significant end, the most significant bit kept
+ * where it is.
  *)
-(* Word.W64.shift.left.nat.fast *)
-(* [W64 -> Nat.Fast -> W64] *)
-Fixpoint fast (x : W64) (k : Nat.Fast) : W64 :=
-  let place := fun (y : W64) .
-    match y with
-    | Word.W64.introduction
-        (Byte.introduction y63 y62 y61 y60 y59 y58 y57 y56)
-        (Byte.introduction y55 y54 y53 y52 y51 y50 y49 y48)
-        (Byte.introduction y47 y46 y45 y44 y43 y42 y41 y40)
-        (Byte.introduction y39 y38 y37 y36 y35 y34 y33 y32)
-        (Byte.introduction y31 y30 y29 y28 y27 y26 y25 y24)
-        (Byte.introduction y23 y22 y21 y20 y19 y18 y17 y16)
-        (Byte.introduction y15 y14 y13 y12 y11 y10 y9 y8)
-        (Byte.introduction y7 y6 y5 y4 y3 y2 y1 y0) =>
-        Word.W64.introduction
-          (Byte.introduction y62 y61 y60 y59 y58 y57 y56 y55)
-          (Byte.introduction y54 y53 y52 y51 y50 y49 y48 y47)
-          (Byte.introduction y46 y45 y44 y43 y42 y41 y40 y39)
-          (Byte.introduction y38 y37 y36 y35 y34 y33 y32 y31)
-          (Byte.introduction y30 y29 y28 y27 y26 y25 y24 y23)
-          (Byte.introduction y22 y21 y20 y19 y18 y17 y16 y15)
-          (Byte.introduction y14 y13 y12 y11 y10 y9 y8 y7)
-          (Byte.introduction y6 y5 y4 y3 y2 y1 y0 0)
-    end in
-  match k with
-  | Nat.Fast.Unity         => place x
-  | Nat.Fast.AppendZero k' => fast (fast x k') k'
-  | Nat.Fast.AppendOne k'  => place (fast (fast x k') k')
+(* Word.W64.halve.signed *)
+(* [W64 -> W64] *)
+Definition signed := fun (x : W64) .
+  match x with
+  | Word.W64.introduction
+      (Byte.introduction y63 y62 y61 y60 y59 y58 y57 y56)
+      (Byte.introduction y55 y54 y53 y52 y51 y50 y49 y48)
+      (Byte.introduction y47 y46 y45 y44 y43 y42 y41 y40)
+      (Byte.introduction y39 y38 y37 y36 y35 y34 y33 y32)
+      (Byte.introduction y31 y30 y29 y28 y27 y26 y25 y24)
+      (Byte.introduction y23 y22 y21 y20 y19 y18 y17 y16)
+      (Byte.introduction y15 y14 y13 y12 y11 y10 y9 y8)
+      (Byte.introduction y7 y6 y5 y4 y3 y2 y1 y0) =>
+      Word.W64.introduction
+        (Byte.introduction y63 y63 y62 y61 y60 y59 y58 y57)
+        (Byte.introduction y56 y55 y54 y53 y52 y51 y50 y49)
+        (Byte.introduction y48 y47 y46 y45 y44 y43 y42 y41)
+        (Byte.introduction y40 y39 y38 y37 y36 y35 y34 y33)
+        (Byte.introduction y32 y31 y30 y29 y28 y27 y26 y25)
+        (Byte.introduction y24 y23 y22 y21 y20 y19 y18 y17)
+        (Byte.introduction y16 y15 y14 y13 y12 y11 y10 y9)
+        (Byte.introduction y8 y7 y6 y5 y4 y3 y2 y1)
   end.
 
-End nat. (* Word.W64.shift.left.nat *)
-
-End left. (* Word.W64.shift.left *)
-
-Module right. (* Word.W64.shift.right *)
-
-Module nat. (* Word.W64.shift.right.nat *)
-
-(* [k] places toward the least significant end, a [0] coming in at the
- * other, read off the bits of [k]; [k :: 1] takes its one place first.
- *)
-(* Word.W64.shift.right.nat.fast *)
-(* [W64 -> Nat.Fast -> W64] *)
-Fixpoint fast (x : W64) (k : Nat.Fast) : W64 :=
-  let place := fun (y : W64) .
-    match y with
-    | Word.W64.introduction
-        (Byte.introduction y63 y62 y61 y60 y59 y58 y57 y56)
-        (Byte.introduction y55 y54 y53 y52 y51 y50 y49 y48)
-        (Byte.introduction y47 y46 y45 y44 y43 y42 y41 y40)
-        (Byte.introduction y39 y38 y37 y36 y35 y34 y33 y32)
-        (Byte.introduction y31 y30 y29 y28 y27 y26 y25 y24)
-        (Byte.introduction y23 y22 y21 y20 y19 y18 y17 y16)
-        (Byte.introduction y15 y14 y13 y12 y11 y10 y9 y8)
-        (Byte.introduction y7 y6 y5 y4 y3 y2 y1 y0) =>
-        Word.W64.introduction
-          (Byte.introduction 0 y63 y62 y61 y60 y59 y58 y57)
-          (Byte.introduction y56 y55 y54 y53 y52 y51 y50 y49)
-          (Byte.introduction y48 y47 y46 y45 y44 y43 y42 y41)
-          (Byte.introduction y40 y39 y38 y37 y36 y35 y34 y33)
-          (Byte.introduction y32 y31 y30 y29 y28 y27 y26 y25)
-          (Byte.introduction y24 y23 y22 y21 y20 y19 y18 y17)
-          (Byte.introduction y16 y15 y14 y13 y12 y11 y10 y9)
-          (Byte.introduction y8 y7 y6 y5 y4 y3 y2 y1)
-    end in
-  match k with
-  | Nat.Fast.Unity         => place x
-  | Nat.Fast.AppendZero k' => fast (fast x k') k'
-  | Nat.Fast.AppendOne k'  => fast (fast (place x) k') k'
-  end.
-
-End nat. (* Word.W64.shift.right.nat *)
-
-End right. (* Word.W64.shift.right *)
-
-(* From sixty-four places on, [1000000] in binary digits, every bit has left,
- * so the result is [Zero] without a step.
- *)
-(* Word.W64.shift.left *)
-(* [W64 -> Nat0.Fast -> W64] *)
-Definition left := fun (x : W64) (k : Nat0.Fast) .
-  match k with
-  | Nat0.Fast.Zero       => x
-  | Nat0.Fast.Positive n =>
-      match Nat.Fast.compare n 1000000%nat_fast with
-      | Comparison.Less => left.nat.fast x n
-      | _               => Zero
-      end
-  end.
-
-(* As [shift.left], [Zero] from sixty-four places on. *)
-(* Word.W64.shift.right *)
-(* [W64 -> Nat0.Fast -> W64] *)
-Definition right := fun (x : W64) (k : Nat0.Fast) .
-  match k with
-  | Nat0.Fast.Zero       => x
-  | Nat0.Fast.Positive n =>
-      match Nat.Fast.compare n 1000000%nat_fast with
-      | Comparison.Less => right.nat.fast x n
-      | _               => Zero
-      end
-  end.
-
-End shift. (* Word.W64.shift *)
+End halve. (* Word.W64.halve *)
 
 Module append. (* Word.W64.append *)
 
@@ -411,6 +399,24 @@ End append. (* Word.W64.append *)
 Module convert. (* Word.W64.convert *)
 
 Module into. (* Word.W64.convert.into *)
+
+Module nat0. (* Word.W64.convert.into.nat0 *)
+
+(* The bits read as a number in base two, the most significant first, from 0
+ * to 18446744073709551615.
+ *)
+(* Word.W64.convert.into.nat0.fast *)
+(* [W64 -> Nat0.Fast] *)
+Definition fast := fun (x : W64) .
+  match x with
+  | Word.W64.introduction x7 x6 x5 x4 x3 x2 x1 x0 =>
+      Byte.append.nat0.fast (Byte.append.nat0.fast (Byte.append.nat0.fast
+        (Byte.append.nat0.fast (Byte.append.nat0.fast (Byte.append.nat0.fast
+          (Byte.append.nat0.fast (Byte.append.nat0.fast Nat0.Fast.Zero x7) x6) x5) x4)
+        x3) x2) x1) x0
+  end.
+
+End nat0. (* Word.W64.convert.into.nat0 *)
 
 (* The eight bytes as the order [e] lays them out: the least significant
  * first when it is little-endian, the most significant first when it is big.
@@ -466,6 +472,25 @@ Definition numeral := fun (x : W64) .
 End into. (* Word.W64.convert.into *)
 
 Module from. (* Word.W64.convert.from *)
+
+Module nat0. (* Word.W64.convert.from.nat0 *)
+
+(* The lowest sixty-four bits of [n]. *)
+(* Word.W64.convert.from.nat0.fast *)
+(* [Nat0.Fast -> W64] *)
+Definition fast := fun (n : Nat0.Fast) .
+  (let s0 := Byte.split.nat0.fast n in
+   let s1 := Byte.split.nat0.fast (pi_2 s0) in
+   let s2 := Byte.split.nat0.fast (pi_2 s1) in
+   let s3 := Byte.split.nat0.fast (pi_2 s2) in
+   let s4 := Byte.split.nat0.fast (pi_2 s3) in
+   let s5 := Byte.split.nat0.fast (pi_2 s4) in
+   let s6 := Byte.split.nat0.fast (pi_2 s5) in
+   let s7 := Byte.split.nat0.fast (pi_2 s6) in
+   Word.W64.introduction
+     (pi_1 s7) (pi_1 s6) (pi_1 s5) (pi_1 s4) (pi_1 s3) (pi_1 s2) (pi_1 s1) (pi_1 s0))%prod.
+
+End nat0. (* Word.W64.convert.from.nat0 *)
 
 (* The double word the bytes of [l] spell in the order [e], or [None] for a
  * list of any length but eight.
@@ -707,7 +732,21 @@ Module Width <: Word.Width. (* Word.W64.Width *)
 (* Word.W64.Width.T *)
 Definition T := T.
 (* Word.W64.Width.bits *)
-Definition bits := 1000000%nat0_fast.
+Definition bits := 1000000%nat_fast.
+(* Word.W64.Width.modulus *)
+Definition modulus := modulus.
+
+Module modulus. (* Word.W64.Width.modulus *)
+
+(* Word.W64.Width.modulus.specification *)
+Theorem specification
+  : Nat0.Fast.Positive modulus = Nat0.Fast.shift.left 1%nat0_fast (Nat0.Fast.Positive bits).
+Proof.
+  quod idem est.
+Qed.
+
+End modulus. (* Word.W64.Width.modulus *)
+
 (* Word.W64.Width.Zero *)
 Definition Zero := Zero.
 (* Word.W64.Width.flip *)
@@ -719,6 +758,13 @@ Definition or := or.
 (* Word.W64.Width.xor *)
 Definition xor := xor.
 
+Module bit. (* Word.W64.Width.bit *)
+
+(* Word.W64.Width.bit.highest *)
+Definition highest := bit.highest.
+
+End bit. (* Word.W64.Width.bit *)
+
 Module rotate. (* Word.W64.Width.rotate *)
 
 (* Word.W64.Width.rotate.left *)
@@ -728,14 +774,17 @@ Definition right := rotate.right.
 
 End rotate. (* Word.W64.Width.rotate *)
 
-Module shift. (* Word.W64.Width.shift *)
+(* Word.W64.Width.double *)
+Definition double := double.
+(* Word.W64.Width.halve *)
+Definition halve := halve.
 
-(* Word.W64.Width.shift.left *)
-Definition left := shift.left.
-(* Word.W64.Width.shift.right *)
-Definition right := shift.right.
+Module halve. (* Word.W64.Width.halve *)
 
-End shift. (* Word.W64.Width.shift *)
+(* Word.W64.Width.halve.signed *)
+Definition signed := halve.signed.
+
+End halve. (* Word.W64.Width.halve *)
 
 Module convert. (* Word.W64.Width.convert *)
 
@@ -744,12 +793,26 @@ Module into. (* Word.W64.Width.convert.into *)
 (* Word.W64.Width.convert.into.bytes *)
 Definition bytes := convert.into.bytes.
 
+Module nat0. (* Word.W64.Width.convert.into.nat0 *)
+
+(* Word.W64.Width.convert.into.nat0.fast *)
+Definition fast := convert.into.nat0.fast.
+
+End nat0. (* Word.W64.Width.convert.into.nat0 *)
+
 End into. (* Word.W64.Width.convert.into *)
 
 Module from. (* Word.W64.Width.convert.from *)
 
 (* Word.W64.Width.convert.from.bytes *)
 Definition bytes := convert.from.bytes.
+
+Module nat0. (* Word.W64.Width.convert.from.nat0 *)
+
+(* Word.W64.Width.convert.from.nat0.fast *)
+Definition fast := convert.from.nat0.fast.
+
+End nat0. (* Word.W64.Width.convert.from.nat0 *)
 
 End from. (* Word.W64.Width.convert.from *)
 
@@ -839,6 +902,372 @@ Proof.
 Qed.
 
 End bytes. (* Word.W64.Width.conversion.bytes *)
+
+Module nat0. (* Word.W64.Width.conversion.nat0 *)
+
+Module fast. (* Word.W64.Width.conversion.nat0.fast *)
+
+(* Word.W64.Width.conversion.nat0.fast.boundedness *)
+Theorem boundedness
+  : forall (x : T), (convert.into.nat0.fast x < Nat0.Fast.Positive modulus)%nat0_fast.
+Proof.
+  intro x.
+  match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
+  lemma unity : (0 < 1)%nat0_fast.
+  {
+    simpl Nat0.Fast.LessThan in |- *.
+    exists Nat.Fast.Unity.
+    quod idem est.
+  }
+  ipso
+    (Byte.conversion.nat0.fast.boundedness.propagation _ _ &x0
+      (Byte.conversion.nat0.fast.boundedness.propagation _ _ &x1
+        (Byte.conversion.nat0.fast.boundedness.propagation _ _ &x2
+          (Byte.conversion.nat0.fast.boundedness.propagation _ _ &x3
+            (Byte.conversion.nat0.fast.boundedness.propagation _ _ &x4
+              (Byte.conversion.nat0.fast.boundedness.propagation _ _ &x5
+                (Byte.conversion.nat0.fast.boundedness.propagation _ _ &x6
+                  (Byte.conversion.nat0.fast.boundedness.propagation _ _ &x7 &unity)))))))).
+Qed.
+
+(* Word.W64.Width.conversion.nat0.fast.reduction *)
+Theorem reduction
+  : forall (n : Nat0.Fast),
+      convert.into.nat0.fast (convert.from.nat0.fast n) = (n %. modulus)%nat0_fast.
+Proof.
+  intro n.
+  lemma step
+    : forall (m : Nat0.Fast) (k : Nat.Fast) (t : Nat0.Fast),
+        t = ((pi_2 (Byte.split.nat0.fast m))%prod %. k)%nat0_fast ->
+        Byte.append.nat0.fast t (pi_1 (Byte.split.nat0.fast m))%prod
+        = (m %. (k * Byte.modulus)%nat_fast)%nat0_fast.
+  {
+    intros m k t e.
+    leibniz &e in |- *.
+    ipso (Byte.conversion.nat0.fast.reduction.propagation &m &k).
+  }
+  let r0 := (pi_2 (Byte.split.nat0.fast &n))%prod.
+  let r1 := (pi_2 (Byte.split.nat0.fast &r0))%prod.
+  let r2 := (pi_2 (Byte.split.nat0.fast &r1))%prod.
+  let r3 := (pi_2 (Byte.split.nat0.fast &r2))%prod.
+  let r4 := (pi_2 (Byte.split.nat0.fast &r3))%prod.
+  let r5 := (pi_2 (Byte.split.nat0.fast &r4))%prod.
+  let r6 := (pi_2 (Byte.split.nat0.fast &r5))%prod.
+  let k1 := Byte.modulus.
+  let k2 := (&k1 * Byte.modulus)%nat_fast.
+  let k3 := (&k2 * Byte.modulus)%nat_fast.
+  let k4 := (&k3 * Byte.modulus)%nat_fast.
+  let k5 := (&k4 * Byte.modulus)%nat_fast.
+  let k6 := (&k5 * Byte.modulus)%nat_fast.
+  let k7 := (&k6 * Byte.modulus)%nat_fast.
+  ipso
+    (&step &n &k7 _
+      (&step &r0 &k6 _
+        (&step &r1 &k5 _
+          (&step &r2 &k4 _
+            (&step &r3 &k3 _
+              (&step &r4 &k2 _
+                (&step &r5 &k1 _ (Byte.conversion.nat0.fast.reduction &r6)))))))).
+Qed.
+
+(* Word.W64.Width.conversion.nat0.fast.section *)
+Theorem section
+  : forall (x : T), convert.from.nat0.fast (convert.into.nat0.fast x) = x.
+Proof.
+  intro x.
+  lemma injective
+    : forall (u : T) (v : T), convert.into.nat0.fast u = convert.into.nat0.fast v -> u = v.
+  {
+    intros u v e.
+    match &u with | introduction u7 u6 u5 u4 u3 u2 u1 u0 end.
+    match &v with | introduction v7 v6 v5 v4 v3 v2 v1 v0 end.
+    simpl convert.into.nat0.fast, Word.W64.convert.into.nat0.fast in &e.
+    match (Byte.conversion.nat0.fast.appending.injectivity _ _ _ _&e) with | e1 q0 end.
+    match (Byte.conversion.nat0.fast.appending.injectivity _ _ _ _&e1) with | e2 q1 end.
+    match (Byte.conversion.nat0.fast.appending.injectivity _ _ _ _&e2) with | e3 q2 end.
+    match (Byte.conversion.nat0.fast.appending.injectivity _ _ _ _&e3) with | e4 q3 end.
+    match (Byte.conversion.nat0.fast.appending.injectivity _ _ _ _&e4) with | e5 q4 end.
+    match (Byte.conversion.nat0.fast.appending.injectivity _ _ _ _&e5) with | e6 q5 end.
+    match (Byte.conversion.nat0.fast.appending.injectivity _ _ _ _&e6) with | e7 q6 end.
+    match (Byte.conversion.nat0.fast.appending.injectivity _ _ _ _&e7) with | _ q7 end.
+    leibniz &q0, &q1, &q2, &q3, &q4, &q5, &q6, &q7 in |- *.
+    quod idem est.
+  }
+  lemma small
+    : forall (m : Nat0.Fast), (m < Nat0.Fast.Positive modulus -> m %. modulus = m)%nat0_fast.
+  {
+    intros m h.
+    mutatis mutandis in &h |- *.
+    ipso (Nat0.modulo.identity _ _ &h).
+  }
+  lemma fixed
+    : convert.into.nat0.fast (convert.from.nat0.fast (convert.into.nat0.fast &x))
+      = convert.into.nat0.fast &x.
+  {
+    leibniz
+      (reduction (convert.into.nat0.fast &x)),
+      (&small (convert.into.nat0.fast &x) (boundedness &x))
+      in |- *.
+    quod idem est.
+  }
+  ipso (&injective _ _ &fixed).
+Qed.
+
+(* Word.W64.Width.conversion.nat0.fast.zero *)
+Theorem zero : convert.into.nat0.fast Zero = 0%nat0_fast.
+Proof.
+  quod idem est.
+Qed.
+
+(* Word.W64.Width.conversion.nat0.fast.doubling *)
+Theorem doubling
+  : forall (x : T),
+      (convert.into.nat0.fast (double x) = (10 * convert.into.nat0.fast x) %. modulus)%nat0_fast.
+Proof.
+  intro x.
+  match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
+  lemma same
+    : double (Word.W64.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0)
+      = Word.W64.introduction
+          (Byte.append.bit (Byte.bit.highest &x6) &x7)
+          (Byte.append.bit (Byte.bit.highest &x5) &x6)
+          (Byte.append.bit (Byte.bit.highest &x4) &x5)
+          (Byte.append.bit (Byte.bit.highest &x3) &x4)
+          (Byte.append.bit (Byte.bit.highest &x2) &x3)
+          (Byte.append.bit (Byte.bit.highest &x1) &x2)
+          (Byte.append.bit (Byte.bit.highest &x0) &x1)
+          (Byte.append.bit Bit.Zero &x0).
+  {
+    match &x7 with | a7 a6 a5 a4 a3 a2 a1 a0 end.
+    match &x6 with | b7 b6 b5 b4 b3 b2 b1 b0 end.
+    match &x5 with | c7 c6 c5 c4 c3 c2 c1 c0 end.
+    match &x4 with | d7 d6 d5 d4 d3 d2 d1 d0 end.
+    match &x3 with | e7 e6 e5 e4 e3 e2 e1 e0 end.
+    match &x2 with | f7 f6 f5 f4 f3 f2 f1 f0 end.
+    match &x1 with | g7 g6 g5 g4 g3 g2 g1 g0 end.
+    match &x0 with | h7 h6 h5 h4 h3 h2 h1 h0 end.
+    quod idem est.
+  }
+  lemma twice
+    : forall (n : Nat0.Fast), (10 * n)%nat0_fast = Nat0.Fast.append.bit Bool.false n.
+  {
+    intro n.
+    match &n with | | p end; quod idem est.
+  }
+  lemma unit : forall (n : Nat0.Fast), Nat0.Fast.Zero = (n %. Nat.Fast.Unity)%nat0_fast.
+  {
+    intro n.
+    mutatis mutandis in |- *.
+    let w := Nat0.Fast.convert.into.nat0 &n in |- *.
+    lemma sum : ((&w * Nat0.Positive Nat.One) + Nat0.Zero = &w)%n0.
+    {
+      leibniz
+        (Nat0.addition.right.identity (&w * Nat0.Positive Nat.One)%n0),
+        (Nat0.multiplication.right.identity &w)
+        in |- *.
+      quod idem est.
+    }
+    match
+      (Nat0.division.uniqueness &w Nat.One &w Nat0.Zero
+        (conjoin &sum, (Nat0.positive.order.positivity Nat.One)))
+      with | _ rest end.
+    ipso &rest.
+  }
+  leibniz
+    &same,
+    (&twice
+      (convert.into.nat0.fast (Word.W64.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0)))
+    in |- *.
+  let k0 := Nat.Fast.Unity.
+  let k1 := (&k0 * Byte.modulus)%nat_fast.
+  let k2 := (&k1 * Byte.modulus)%nat_fast.
+  let k3 := (&k2 * Byte.modulus)%nat_fast.
+  let k4 := (&k3 * Byte.modulus)%nat_fast.
+  let k5 := (&k4 * Byte.modulus)%nat_fast.
+  let k6 := (&k5 * Byte.modulus)%nat_fast.
+  let k7 := (&k6 * Byte.modulus)%nat_fast.
+  let a1 := Byte.append.nat0.fast Nat0.Fast.Zero &x7.
+  let a2 := Byte.append.nat0.fast &a1 &x6.
+  let a3 := Byte.append.nat0.fast &a2 &x5.
+  let a4 := Byte.append.nat0.fast &a3 &x4.
+  let a5 := Byte.append.nat0.fast &a4 &x3.
+  let a6 := Byte.append.nat0.fast &a5 &x2.
+  let a7 := Byte.append.nat0.fast &a6 &x1.
+  let proof s7
+    := Byte.conversion.nat0.fast.doubling.propagation
+         Nat0.Fast.Zero &x7 (Byte.bit.highest &x6) _ &k0
+         (&unit
+           (Nat0.Fast.append.bit (Bit.convert.into.bool (Byte.bit.highest &x7)) Nat0.Fast.Zero)).
+  let proof s6
+    := Byte.conversion.nat0.fast.doubling.propagation &a1 &x6 (Byte.bit.highest &x5) _ &k1 &s7.
+  let proof s5
+    := Byte.conversion.nat0.fast.doubling.propagation &a2 &x5 (Byte.bit.highest &x4) _ &k2 &s6.
+  let proof s4
+    := Byte.conversion.nat0.fast.doubling.propagation &a3 &x4 (Byte.bit.highest &x3) _ &k3 &s5.
+  let proof s3
+    := Byte.conversion.nat0.fast.doubling.propagation &a4 &x3 (Byte.bit.highest &x2) _ &k4 &s4.
+  let proof s2
+    := Byte.conversion.nat0.fast.doubling.propagation &a5 &x2 (Byte.bit.highest &x1) _ &k5 &s3.
+  let proof s1
+    := Byte.conversion.nat0.fast.doubling.propagation &a6 &x1 (Byte.bit.highest &x0) _ &k6 &s2.
+  ipso (Byte.conversion.nat0.fast.doubling.propagation &a7 &x0 Bit.Zero _ &k7 &s1).
+Qed.
+
+(* Word.W64.Width.conversion.nat0.fast.halving *)
+Theorem halving
+  : forall (x : T),
+      convert.into.nat0.fast (halve x) = Nat0.Fast.halve (convert.into.nat0.fast x).
+Proof.
+  intro x.
+  match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
+  lemma same
+    : halve (Word.W64.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0)
+      = Word.W64.introduction
+          (Byte.prepend.bit Bit.Zero &x7)
+          (Byte.prepend.bit (Byte.bit.lowest &x7) &x6)
+          (Byte.prepend.bit (Byte.bit.lowest &x6) &x5)
+          (Byte.prepend.bit (Byte.bit.lowest &x5) &x4)
+          (Byte.prepend.bit (Byte.bit.lowest &x4) &x3)
+          (Byte.prepend.bit (Byte.bit.lowest &x3) &x2)
+          (Byte.prepend.bit (Byte.bit.lowest &x2) &x1)
+          (Byte.prepend.bit (Byte.bit.lowest &x1) &x0).
+  {
+    match &x7 with | a7 a6 a5 a4 a3 a2 a1 a0 end.
+    match &x6 with | b7 b6 b5 b4 b3 b2 b1 b0 end.
+    match &x5 with | c7 c6 c5 c4 c3 c2 c1 c0 end.
+    match &x4 with | d7 d6 d5 d4 d3 d2 d1 d0 end.
+    match &x3 with | e7 e6 e5 e4 e3 e2 e1 e0 end.
+    match &x2 with | f7 f6 f5 f4 f3 f2 f1 f0 end.
+    match &x1 with | g7 g6 g5 g4 g3 g2 g1 g0 end.
+    match &x0 with | h7 h6 h5 h4 h3 h2 h1 h0 end.
+    quod idem est.
+  }
+  leibniz &same in |- *.
+  let a1 := Byte.append.nat0.fast Nat0.Fast.Zero &x7.
+  let a2 := Byte.append.nat0.fast &a1 &x6.
+  let a3 := Byte.append.nat0.fast &a2 &x5.
+  let a4 := Byte.append.nat0.fast &a3 &x4.
+  let a5 := Byte.append.nat0.fast &a4 &x3.
+  let a6 := Byte.append.nat0.fast &a5 &x2.
+  let proof s6
+    := Byte.conversion.nat0.fast.halving.propagation Nat0.Fast.Zero &x7 &x6 _
+         (symm (Byte.conversion.nat0.fast.appending.halving Nat0.Fast.Zero &x7)).
+  let proof s5 := Byte.conversion.nat0.fast.halving.propagation &a1 &x6 &x5 _ &s6.
+  let proof s4 := Byte.conversion.nat0.fast.halving.propagation &a2 &x5 &x4 _ &s5.
+  let proof s3 := Byte.conversion.nat0.fast.halving.propagation &a3 &x4 &x3 _ &s4.
+  let proof s2 := Byte.conversion.nat0.fast.halving.propagation &a4 &x3 &x2 _ &s3.
+  let proof s1 := Byte.conversion.nat0.fast.halving.propagation &a5 &x2 &x1 _ &s2.
+  ipso (Byte.conversion.nat0.fast.halving.propagation &a6 &x1 &x0 _ &s1).
+Qed.
+
+Module highest. (* Word.W64.Width.conversion.nat0.fast.highest *)
+
+(* Word.W64.Width.conversion.nat0.fast.highest.clear *)
+Theorem clear
+  : forall (x : T),
+      bit.highest x = Bit.Zero ->
+      (convert.into.nat0.fast x < Nat0.Fast.halve (Nat0.Fast.Positive modulus))%nat0_fast.
+Proof.
+  intros x h.
+  match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
+  let proof s7 := Byte.conversion.nat0.fast.highest.clear &x7 &h.
+  let proof s6 := Byte.conversion.nat0.fast.boundedness.propagation _ _ &x6 &s7.
+  let proof s5 := Byte.conversion.nat0.fast.boundedness.propagation _ _ &x5 &s6.
+  let proof s4 := Byte.conversion.nat0.fast.boundedness.propagation _ _ &x4 &s5.
+  let proof s3 := Byte.conversion.nat0.fast.boundedness.propagation _ _ &x3 &s4.
+  let proof s2 := Byte.conversion.nat0.fast.boundedness.propagation _ _ &x2 &s3.
+  let proof s1 := Byte.conversion.nat0.fast.boundedness.propagation _ _ &x1 &s2.
+  ipso (Byte.conversion.nat0.fast.boundedness.propagation _ _ &x0 &s1).
+Qed.
+
+(* Word.W64.Width.conversion.nat0.fast.highest.set *)
+Theorem set
+  : forall (x : T),
+      bit.highest x = Bit.One ->
+      (Nat0.Fast.halve (Nat0.Fast.Positive modulus) <= convert.into.nat0.fast x)%nat0_fast.
+Proof.
+  intros x h.
+  match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
+  let proof s7 := Byte.conversion.nat0.fast.highest.set &x7 &h.
+  let proof s6 := Byte.conversion.nat0.fast.boundedness.lower.propagation _ _ &x6 &s7.
+  let proof s5 := Byte.conversion.nat0.fast.boundedness.lower.propagation _ _ &x5 &s6.
+  let proof s4 := Byte.conversion.nat0.fast.boundedness.lower.propagation _ _ &x4 &s5.
+  let proof s3 := Byte.conversion.nat0.fast.boundedness.lower.propagation _ _ &x3 &s4.
+  let proof s2 := Byte.conversion.nat0.fast.boundedness.lower.propagation _ _ &x2 &s3.
+  let proof s1 := Byte.conversion.nat0.fast.boundedness.lower.propagation _ _ &x1 &s2.
+  ipso (Byte.conversion.nat0.fast.boundedness.lower.propagation _ _ &x0 &s1).
+Qed.
+
+End highest. (* Word.W64.Width.conversion.nat0.fast.highest *)
+
+Module halving. (* Word.W64.Width.conversion.nat0.fast.halving *)
+
+(* Word.W64.Width.conversion.nat0.fast.halving.signed *)
+Theorem signed
+  : forall (x : T),
+      (convert.into.nat0.fast (halve.signed x)
+        = Nat0.Fast.halve (convert.into.nat0.fast x)
+          + Bit.convert.into.nat0.fast (bit.highest x)
+            * Nat0.Fast.halve (Nat0.Fast.Positive modulus))%nat0_fast.
+Proof.
+  intro x.
+  leibniz <- (halving &x) in |- *.
+  match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
+  let y6 := Byte.prepend.bit (Byte.bit.lowest &x7) &x6.
+  let y5 := Byte.prepend.bit (Byte.bit.lowest &x6) &x5.
+  let y4 := Byte.prepend.bit (Byte.bit.lowest &x5) &x4.
+  let y3 := Byte.prepend.bit (Byte.bit.lowest &x4) &x3.
+  let y2 := Byte.prepend.bit (Byte.bit.lowest &x3) &x2.
+  let y1 := Byte.prepend.bit (Byte.bit.lowest &x2) &x1.
+  let y0 := Byte.prepend.bit (Byte.bit.lowest &x1) &x0.
+  lemma same
+    : halve.signed (Word.W64.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0)
+      = Word.W64.introduction
+          (Byte.prepend.bit (Byte.bit.highest &x7) &x7) &y6 &y5 &y4 &y3 &y2 &y1 &y0.
+  {
+    match &x7 with | a7 a6 a5 a4 a3 a2 a1 a0 end.
+    match &x6 with | b7 b6 b5 b4 b3 b2 b1 b0 end.
+    match &x5 with | c7 c6 c5 c4 c3 c2 c1 c0 end.
+    match &x4 with | d7 d6 d5 d4 d3 d2 d1 d0 end.
+    match &x3 with | e7 e6 e5 e4 e3 e2 e1 e0 end.
+    match &x2 with | f7 f6 f5 f4 f3 f2 f1 f0 end.
+    match &x1 with | g7 g6 g5 g4 g3 g2 g1 g0 end.
+    match &x0 with | h7 h6 h5 h4 h3 h2 h1 h0 end.
+    quod idem est.
+  }
+  lemma halved
+    : halve (Word.W64.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0)
+      = Word.W64.introduction
+          (Byte.prepend.bit Bit.Zero &x7) &y6 &y5 &y4 &y3 &y2 &y1 &y0.
+  {
+    match &x7 with | a7 a6 a5 a4 a3 a2 a1 a0 end.
+    match &x6 with | b7 b6 b5 b4 b3 b2 b1 b0 end.
+    match &x5 with | c7 c6 c5 c4 c3 c2 c1 c0 end.
+    match &x4 with | d7 d6 d5 d4 d3 d2 d1 d0 end.
+    match &x3 with | e7 e6 e5 e4 e3 e2 e1 e0 end.
+    match &x2 with | f7 f6 f5 f4 f3 f2 f1 f0 end.
+    match &x1 with | g7 g6 g5 g4 g3 g2 g1 g0 end.
+    match &x0 with | h7 h6 h5 h4 h3 h2 h1 h0 end.
+    quod idem est.
+  }
+  leibniz &same, &halved in |- *.
+  let proof s7 := Byte.conversion.nat0.fast.prepending (Byte.bit.highest &x7) &x7.
+  let proof s6 := Byte.conversion.nat0.fast.appending.additivity.propagation _ _ &y6 _ &s7.
+  let proof s5 := Byte.conversion.nat0.fast.appending.additivity.propagation _ _ &y5 _ &s6.
+  let proof s4 := Byte.conversion.nat0.fast.appending.additivity.propagation _ _ &y4 _ &s5.
+  let proof s3 := Byte.conversion.nat0.fast.appending.additivity.propagation _ _ &y3 _ &s4.
+  let proof s2 := Byte.conversion.nat0.fast.appending.additivity.propagation _ _ &y2 _ &s3.
+  let proof s1 := Byte.conversion.nat0.fast.appending.additivity.propagation _ _ &y1 _ &s2.
+  let proof s0 := Byte.conversion.nat0.fast.appending.additivity.propagation _ _ &y0 _ &s1.
+  match &x7 with | a7 a6 a5 a4 a3 a2 a1 a0 end.
+  match &a7 with | | end; ipso &s0.
+Qed.
+
+End halving. (* Word.W64.Width.conversion.nat0.fast.halving *)
+
+End fast. (* Word.W64.Width.conversion.nat0.fast *)
+
+End nat0. (* Word.W64.Width.conversion.nat0 *)
 
 End conversion. (* Word.W64.Width.conversion *)
 

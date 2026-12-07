@@ -3,7 +3,7 @@
  *)
 
 (* A machine unit is a value of fixed width, the shape a machine stores and
- * moves: [Bit], [Byte], the words [Word.W16] to [Word.W128], the integers
+ * moves: [Bit], [Byte], the words [Word.W8] to [Word.W128], the integers
  * [U8] to [U64] and [I8] to [I64], which read one to eight [Byte]s as a
  * number, unsigned or in two's complement, and the floating-point numbers
  * [F32] and [F64], which read a [U32] or a [U64] as IEEE 754 does.
@@ -51,4 +51,5 @@ From Principia Require Export Coding.Machine.Word.W128.
 From Principia Require Export Coding.Machine.Word.W16.
 From Principia Require Export Coding.Machine.Word.W32.
 From Principia Require Export Coding.Machine.Word.W64.
+From Principia Require Export Coding.Machine.Word.W8.
 From Principia Require Export Coding.Machine.Word.X86.
