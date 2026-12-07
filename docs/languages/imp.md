@@ -306,6 +306,21 @@ Qed.
 
 In `body`, the two assignments name their expressions: Rocq has to know them before it can compare the precondition the rules give with the one `round` proves.
 
+**`Imp.Hoare.completeness`**: the rules give every triple that holds.
+
+```
+Imp.Hoare.completeness
+  : forall (p : Imp.Assertion) (c : Imp) (q : Imp.Assertion),
+      {{ p }} c {{ q }} -> Imp.Hoare.Derivable p c q
+```
+
+The proof goes through the weakest precondition, `Imp.Hoare.Precondition.Weakest c q`: the states from which every run of `c` that stops ends where `q` holds. It asks nothing of a run that never stops, so the textbooks also call it the weakest liberal precondition.
+
+- **`Imp.Hoare.precondition.weakest.characterization`**: a precondition makes a triple valid exactly when it implies the weakest one.
+- **`Imp.Hoare.precondition.weakest.derivability`**: the rules give `Derivable (Precondition.Weakest c q) c q` for every `c` and `q`. For a loop, the invariant is the weakest precondition of the loop itself.
+
+The rule of consequence joins the two. The completeness is relative, in Cook's sense: an assertion is any Rocq proposition, so the weakest precondition is always one, and the implications that the rule of consequence needs are left to proofs in Rocq.
+
 ## What it does not say
 
 - **No memory but the locations.** There is no heap, no pointer and no allocation.
