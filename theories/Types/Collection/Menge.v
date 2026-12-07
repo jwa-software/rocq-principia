@@ -10,6 +10,8 @@ From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Base.Comparison.
 From Principia Require Import Types.Collection.List.
 From Principia Require Import Types.Collection.Tree.
+From Principia Require Import Types.Collection.Tree.Avl.
+From Principia Require Import Types.Collection.Tree.Bst.
 From Principia Require Import Types.Former.Assert.
 From Principia Require Import Types.Former.Option.
 From Principia Require Import Types.Number.Nat0.

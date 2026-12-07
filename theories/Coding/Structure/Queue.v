@@ -4,7 +4,7 @@
 
 From Principia Require Import Core.All.
 From Principia Require Import Types.Collection.List.
-From Principia Require Import Types.Collection.Tree.
+From Principia Require Import Types.Collection.Tree.Heap.
 From Principia Require Import Types.Former.Assert.
 From Principia Require Import Types.Former.Option.
 From Principia Require Import Types.Former.Product.

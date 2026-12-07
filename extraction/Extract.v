@@ -90,6 +90,9 @@ Extraction "Principia.ml"
   Principia.Coding.Machine.Signed.I64.I64
   Principia.Types.Collection.List.List
   Principia.Types.Collection.Tree.Tree
+  Principia.Types.Collection.Tree.Bst.Tree
+  Principia.Types.Collection.Tree.Avl.Tree
+  Principia.Types.Collection.Tree.Heap.Tree
   Principia.Types.Collection.Menge.Menge
   Principia.Types.Collection.Map.Map
   Principia.Coding.Text.Ascii.Ascii
