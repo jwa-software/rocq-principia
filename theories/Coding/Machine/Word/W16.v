@@ -183,95 +183,31 @@ Definition right := fun (x : W16) (k : Nat0.Fast) .
 
 End rotate. (* Word.W16.rotate *)
 
-Module shift. (* Word.W16.shift *)
-
-Module left. (* Word.W16.shift.left *)
-
-Module nat. (* Word.W16.shift.left.nat *)
-
-(* [k] places toward the most significant end, a [0] coming in at the
- * other, read off the bits of [k] as [rotate.left.nat.fast].
- *)
-(* Word.W16.shift.left.nat.fast *)
-(* [W16 -> Nat.Fast -> W16] *)
-Fixpoint fast (x : W16) (k : Nat.Fast) : W16 :=
-  let place := fun (y : W16) .
-    match y with
-    | Word.W16.introduction
-        (Byte.introduction y15 y14 y13 y12 y11 y10 y9 y8)
-        (Byte.introduction y7 y6 y5 y4 y3 y2 y1 y0) =>
-        Word.W16.introduction
-          (Byte.introduction y14 y13 y12 y11 y10 y9 y8 y7)
-          (Byte.introduction y6 y5 y4 y3 y2 y1 y0 0)
-    end in
-  match k with
-  | Nat.Fast.Unity         => place x
-  | Nat.Fast.AppendZero k' => fast (fast x k') k'
-  | Nat.Fast.AppendOne k'  => place (fast (fast x k') k')
+(* One place toward the most significant end, a [0] coming in at the other. *)
+(* Word.W16.double *)
+(* [W16 -> W16] *)
+Definition double := fun (x : W16) .
+  match x with
+  | Word.W16.introduction
+      (Byte.introduction y15 y14 y13 y12 y11 y10 y9 y8)
+      (Byte.introduction y7 y6 y5 y4 y3 y2 y1 y0) =>
+      Word.W16.introduction
+        (Byte.introduction y14 y13 y12 y11 y10 y9 y8 y7)
+        (Byte.introduction y6 y5 y4 y3 y2 y1 y0 0)
   end.
 
-End nat. (* Word.W16.shift.left.nat *)
-
-End left. (* Word.W16.shift.left *)
-
-Module right. (* Word.W16.shift.right *)
-
-Module nat. (* Word.W16.shift.right.nat *)
-
-(* [k] places toward the least significant end, a [0] coming in at the
- * other, read off the bits of [k]; [k :: 1] takes its one place first.
- *)
-(* Word.W16.shift.right.nat.fast *)
-(* [W16 -> Nat.Fast -> W16] *)
-Fixpoint fast (x : W16) (k : Nat.Fast) : W16 :=
-  let place := fun (y : W16) .
-    match y with
-    | Word.W16.introduction
-        (Byte.introduction y15 y14 y13 y12 y11 y10 y9 y8)
-        (Byte.introduction y7 y6 y5 y4 y3 y2 y1 y0) =>
-        Word.W16.introduction
-          (Byte.introduction 0 y15 y14 y13 y12 y11 y10 y9)
-          (Byte.introduction y8 y7 y6 y5 y4 y3 y2 y1)
-    end in
-  match k with
-  | Nat.Fast.Unity         => place x
-  | Nat.Fast.AppendZero k' => fast (fast x k') k'
-  | Nat.Fast.AppendOne k'  => fast (fast (place x) k') k'
+(* One place toward the least significant end, a [0] coming in at the other. *)
+(* Word.W16.halve *)
+(* [W16 -> W16] *)
+Definition halve := fun (x : W16) .
+  match x with
+  | Word.W16.introduction
+      (Byte.introduction y15 y14 y13 y12 y11 y10 y9 y8)
+      (Byte.introduction y7 y6 y5 y4 y3 y2 y1 y0) =>
+      Word.W16.introduction
+        (Byte.introduction 0 y15 y14 y13 y12 y11 y10 y9)
+        (Byte.introduction y8 y7 y6 y5 y4 y3 y2 y1)
   end.
-
-End nat. (* Word.W16.shift.right.nat *)
-
-End right. (* Word.W16.shift.right *)
-
-(* From sixteen places on, [10000] in binary digits, every bit has left, so
- * the result is [Zero] without a step.
- *)
-(* Word.W16.shift.left *)
-(* [W16 -> Nat0.Fast -> W16] *)
-Definition left := fun (x : W16) (k : Nat0.Fast) .
-  match k with
-  | Nat0.Fast.Zero       => x
-  | Nat0.Fast.Positive n =>
-      match Nat.Fast.compare n 10000%nat_fast with
-      | Comparison.Less => left.nat.fast x n
-      | _               => Zero
-      end
-  end.
-
-(* As [shift.left], [Zero] from sixteen places on. *)
-(* Word.W16.shift.right *)
-(* [W16 -> Nat0.Fast -> W16] *)
-Definition right := fun (x : W16) (k : Nat0.Fast) .
-  match k with
-  | Nat0.Fast.Zero       => x
-  | Nat0.Fast.Positive n =>
-      match Nat.Fast.compare n 10000%nat_fast with
-      | Comparison.Less => right.nat.fast x n
-      | _               => Zero
-      end
-  end.
-
-End shift. (* Word.W16.shift *)
 
 Module append. (* Word.W16.append *)
 
@@ -578,9 +514,21 @@ Module Width <: Word.Width. (* Word.W16.Width *)
 (* Word.W16.Width.T *)
 Definition T := T.
 (* Word.W16.Width.bits *)
-Definition bits := 10000%nat0_fast.
+Definition bits := 10000%nat_fast.
 (* Word.W16.Width.modulus *)
 Definition modulus := modulus.
+
+Module modulus. (* Word.W16.Width.modulus *)
+
+(* Word.W16.Width.modulus.specification *)
+Theorem specification
+  : Nat0.Fast.Positive modulus = Nat0.Fast.shift.left 1%nat0_fast (Nat0.Fast.Positive bits).
+Proof.
+  quod idem est.
+Qed.
+
+End modulus. (* Word.W16.Width.modulus *)
+
 (* Word.W16.Width.Zero *)
 Definition Zero := Zero.
 (* Word.W16.Width.flip *)
@@ -601,14 +549,10 @@ Definition right := rotate.right.
 
 End rotate. (* Word.W16.Width.rotate *)
 
-Module shift. (* Word.W16.Width.shift *)
-
-(* Word.W16.Width.shift.left *)
-Definition left := shift.left.
-(* Word.W16.Width.shift.right *)
-Definition right := shift.right.
-
-End shift. (* Word.W16.Width.shift *)
+(* Word.W16.Width.double *)
+Definition double := double.
+(* Word.W16.Width.halve *)
+Definition halve := halve.
 
 Module convert. (* Word.W16.Width.convert *)
 
@@ -803,6 +747,88 @@ Proof.
     quod idem est.
   }
   ipso (&injective _ _ &fixed).
+Qed.
+
+(* Word.W16.Width.conversion.nat0.fast.zero *)
+Theorem zero : convert.into.nat0.fast Zero = 0%nat0_fast.
+Proof.
+  quod idem est.
+Qed.
+
+(* Word.W16.Width.conversion.nat0.fast.doubling *)
+Theorem doubling
+  : forall (x : T),
+      (convert.into.nat0.fast (double x) = (10 * convert.into.nat0.fast x) %. modulus)%nat0_fast.
+Proof.
+  intro x.
+  match &x with | introduction x1 x0 end.
+  lemma same
+    : double (Word.W16.introduction &x1 &x0)
+      = Word.W16.introduction
+          (Byte.append.bit (Byte.bit.highest &x0) &x1) (Byte.append.bit Bit.Zero &x0).
+  {
+    match &x1 with | a7 a6 a5 a4 a3 a2 a1 a0 end.
+    match &x0 with | b7 b6 b5 b4 b3 b2 b1 b0 end.
+    quod idem est.
+  }
+  lemma twice
+    : forall (n : Nat0.Fast), (10 * n)%nat0_fast = Nat0.Fast.append.bit Bool.false n.
+  {
+    intro n.
+    match &n with | | p end; quod idem est.
+  }
+  lemma unit : forall (n : Nat0.Fast), Nat0.Fast.Zero = (n %. Nat.Fast.Unity)%nat0_fast.
+  {
+    intro n.
+    mutatis mutandis in |- *.
+    let w := Nat0.Fast.convert.into.nat0 &n in |- *.
+    lemma sum : ((&w * Nat0.Positive Nat.One) + Nat0.Zero = &w)%n0.
+    {
+      leibniz
+        (Nat0.addition.right.identity (&w * Nat0.Positive Nat.One)%n0),
+        (Nat0.multiplication.right.identity &w)
+        in |- *.
+      quod idem est.
+    }
+    match
+      (Nat0.division.uniqueness &w Nat.One &w Nat0.Zero
+        (conjoin &sum, (Nat0.positive.order.positivity Nat.One)))
+      with | _ rest end.
+    ipso &rest.
+  }
+  leibniz &same, (&twice (convert.into.nat0.fast (Word.W16.introduction &x1 &x0))) in |- *.
+  let k0 := Nat.Fast.Unity.
+  let k1 := (&k0 * Byte.modulus)%nat_fast.
+  let a1 := Byte.append.nat0.fast Nat0.Fast.Zero &x1.
+  ipso
+    (Byte.conversion.nat0.fast.doubling.propagation &a1 &x0 Bit.Zero _ &k1
+      (Byte.conversion.nat0.fast.doubling.propagation
+        Nat0.Fast.Zero &x1 (Byte.bit.highest &x0) _ &k0
+        (&unit
+          (Nat0.Fast.append.bit
+            (Bit.convert.into.bool (Byte.bit.highest &x1)) Nat0.Fast.Zero)))).
+Qed.
+
+(* Word.W16.Width.conversion.nat0.fast.halving *)
+Theorem halving
+  : forall (x : T),
+      convert.into.nat0.fast (halve x) = Nat0.Fast.halve (convert.into.nat0.fast x).
+Proof.
+  intro x.
+  match &x with | introduction x1 x0 end.
+  lemma same
+    : halve (Word.W16.introduction &x1 &x0)
+      = Word.W16.introduction
+          (Byte.prepend.bit Bit.Zero &x1) (Byte.prepend.bit (Byte.bit.lowest &x1) &x0).
+  {
+    match &x1 with | a7 a6 a5 a4 a3 a2 a1 a0 end.
+    match &x0 with | b7 b6 b5 b4 b3 b2 b1 b0 end.
+    quod idem est.
+  }
+  leibniz &same in |- *.
+  ipso
+    (Byte.conversion.nat0.fast.halving.propagation Nat0.Fast.Zero &x1 &x0 _
+      (symm (Byte.conversion.nat0.fast.appending.halving Nat0.Fast.Zero &x1))).
 Qed.
 
 End fast. (* Word.W16.Width.conversion.nat0.fast *)
