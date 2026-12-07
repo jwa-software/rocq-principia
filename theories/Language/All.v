@@ -13,4 +13,6 @@ From Principia Require Export Types.All.
 
 From Principia Require Export Language.Binding.
 From Principia Require Export Language.Imp.
+From Principia Require Export Language.Imp.Pointer.
 From Principia Require Export Language.Lambda.
+From Principia Require Export Language.Memory.

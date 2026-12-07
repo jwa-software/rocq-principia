@@ -132,6 +132,86 @@ Example language_all_delivers_imp_reduction_execution
       Imp.Reduction (c, s)%prod (Imp.Skip, t)%prod -> Imp.Execution c s t
   := Imp.reduction.execution.
 
+Example language_all_computes_memory_heap_block
+  : Map.Sorted.find 6%z (Memory.Heap.block 5%z (List.Plus.Cons 7%z (List.Plus.One 8%z)))
+    = Some 8%z
+  := Identity.reflexivity _.
+
+Example language_all_computes_memory_heap_union
+  : Map.Sorted.find 6%z
+      (Memory.Heap.union
+        (Memory.Heap.block 5%z (List.Plus.One 7%z)) (Memory.Heap.block 6%z (List.Plus.One 8%z)))
+    = Some 8%z
+  := Identity.reflexivity _.
+
+Example language_all_delivers_memory_heap_disjointness_symmetry
+  : forall (h1 : Memory.Heap) (h2 : Memory.Heap),
+      Memory.Heap.Disjoint h1 h2 -> Memory.Heap.Disjoint h2 h1
+  := Memory.Heap.disjointness.symmetry.
+
+Example language_all_delivers_memory_heap_union_commutativity
+  : forall (h1 : Memory.Heap) (h2 : Memory.Heap),
+      Memory.Heap.Disjoint h1 h2
+      -> Map.Sorted.Equivalent (Memory.Heap.union h1 h2) (Memory.Heap.union h2 h1)
+  := Memory.Heap.union.commutativity.
+
+Example language_all_delivers_memory_heap_union_associativity
+  : forall (h1 : Memory.Heap) (h2 : Memory.Heap) (h3 : Memory.Heap),
+      Map.Sorted.Equivalent
+        (Memory.Heap.union (Memory.Heap.union h1 h2) h3)
+        (Memory.Heap.union h1 (Memory.Heap.union h2 h3))
+  := Memory.Heap.union.associativity.
+
+Example language_all_delivers_imp_pointer
+  : Imp.Pointer
+  := Imp.Pointer.Lookup 0%n0 (Imp.Arithmetic.Location 1%n0).
+
+Example language_all_computes_imp_pointer_address
+  : Imp.Pointer.address
+      (Imp.Pointer.Mutation (Imp.Arithmetic.Location 0%n0) (Imp.Arithmetic.Number 1%z))
+      (Assignment.McCarthy.store (fun (n : Nat0) . 0%z) [0%n0 := 5%z]%assignment)
+    = Some 5%z
+  := Identity.reflexivity _.
+
+Example language_all_delivers_imp_pointer_modifies
+  : Imp.Pointer.Modifies
+      (Imp.Pointer.Sequence
+        (Imp.Pointer.Mutation (Imp.Arithmetic.Location 0%n0) (Imp.Arithmetic.Number 1%z))
+        (Imp.Pointer.Lookup 1%n0 (Imp.Arithmetic.Location 0%n0)))
+      1%n0
+  := disjoin _, (Identity.reflexivity _).
+
+Example language_all_delivers_imp_pointer_execution
+  : forsome (t : Imp.State),
+      forsome (h : Memory.Heap),
+        Imp.Pointer.Execution
+          (Imp.Pointer.Sequence
+            (Imp.Pointer.Allocation 0%n0 (List.Plus.One (Imp.Arithmetic.Number 7%z)))
+            (Imp.Pointer.Lookup 1%n0 (Imp.Arithmetic.Location 0%n0)))
+          (fun (n : Nat0) . 0%z) Memory.Heap.empty (Imp.Pointer.Outcome.Normal t h)
+        /\ t 1%n0 = 7%z
+  := Exists.introduction _
+       (Exists.introduction _
+         (conjoin
+           (Imp.Pointer.Execution.sequence _ _ _ _ _ _ _
+             (Imp.Pointer.Execution.allocation
+               0%n0 (List.Plus.One (Imp.Arithmetic.Number 7%z)) (fun (n : Nat0) . 0%z)
+               Memory.Heap.empty 5%z (fun (a : Integer) . disjoin (Identity.reflexivity _), _))
+             (Imp.Pointer.Execution.lookup
+               1%n0 (Imp.Arithmetic.Location 0%n0)
+               (Assignment.McCarthy.store (fun (n : Nat0) . 0%z) [0%n0 := 5%z]%assignment)
+               (Memory.Heap.union Memory.Heap.empty (Memory.Heap.block 5%z (List.Plus.One 7%z)))
+               7%z (Identity.reflexivity _))),
+           (Identity.reflexivity _))).
+
+Example language_all_delivers_imp_pointer_execution_fault
+  : Imp.Pointer.Execution
+      (Imp.Pointer.Lookup 0%n0 (Imp.Arithmetic.Number 3%z))
+      (fun (n : Nat0) . 0%z) Memory.Heap.empty Imp.Pointer.Outcome.Fault
+  := Imp.Pointer.Execution.fault
+       (Imp.Pointer.Lookup 0%n0 (Imp.Arithmetic.Number 3%z)) (fun (n : Nat0) . 0%z)
+       Memory.Heap.empty 3%z (Identity.reflexivity _) (Identity.reflexivity _).
+
 Example language_all_delivers_lambda
   : Lambda
   := Lambda.Abstraction (Lambda.Abstraction (Lambda.Index 1%n0)).
