@@ -914,6 +914,11 @@ Example coding_machine_all_delivers_u8_modulo
       -> Option.map U8.convert.into.nat0.fast (x %. y)%u8 = Some (x %. d)%nat0_fast
   := U8.conversion.modulo.
 
+Example coding_machine_all_delivers_u8_division_dividend_reconstruction
+  : forall (x : U8) (y : U8) (q : U8) (r : U8),
+      (x /. y)%u8 = Some q -> (x %. y)%u8 = Some r -> ((q * y) + r)%u8 = x
+  := U8.division.dividend.reconstruction.
+
 Example coding_machine_all_delivers_u8_bin_signed_section
   : forall (x : U8), U8.convert.from.bin.signed (U8.convert.into.bin.signed x) = x
   := U8.conversion.bin.signed.section.
@@ -1093,6 +1098,11 @@ Example coding_machine_all_computes_i8_modulo_minimum
 Example coding_machine_all_computes_i8_modulo_by_zero
   : (100 %. 0)%i8 = None
   := Identity.reflexivity _.
+
+Example coding_machine_all_delivers_i8_division_dividend_reconstruction
+  : forall (x : I8) (y : I8) (q : I8) (r : I8),
+      (x /. y)%i8 = Some q -> (x %. y)%i8 = Some r -> ((q * y) + r)%i8 = x
+  := I8.division.dividend.reconstruction.
 
 Example coding_machine_all_delivers_i8_distributivity
   : forall (x : I8) (y : I8) (z : I8),
@@ -1831,6 +1841,11 @@ Example coding_machine_all_delivers_u16_modulo
       -> Option.map U16.convert.into.nat0.fast (x %. y)%u16 = Some (x %. d)%nat0_fast
   := U16.conversion.modulo.
 
+Example coding_machine_all_delivers_u16_division_dividend_reconstruction
+  : forall (x : U16) (y : U16) (q : U16) (r : U16),
+      (x /. y)%u16 = Some q -> (x %. y)%u16 = Some r -> ((q * y) + r)%u16 = x
+  := U16.division.dividend.reconstruction.
+
 Example coding_machine_all_delivers_u16_bin_signed_section
   : forall (x : U16), U16.convert.from.bin.signed (U16.convert.into.bin.signed x) = x
   := U16.conversion.bin.signed.section.
@@ -1987,6 +2002,11 @@ Example coding_machine_all_computes_i16_modulo_minimum
 Example coding_machine_all_computes_i16_modulo_by_zero
   : (1000 %. 0)%i16 = None
   := Identity.reflexivity _.
+
+Example coding_machine_all_delivers_i16_division_dividend_reconstruction
+  : forall (x : I16) (y : I16) (q : I16) (r : I16),
+      (x /. y)%i16 = Some q -> (x %. y)%i16 = Some r -> ((q * y) + r)%i16 = x
+  := I16.division.dividend.reconstruction.
 
 Example coding_machine_all_delivers_i16_distributivity
   : forall (x : I16) (y : I16) (z : I16),
@@ -2218,6 +2238,11 @@ Example coding_machine_all_delivers_u32_modulo
       -> Option.map U32.convert.into.nat0.fast (x %. y)%u32 = Some (x %. d)%nat0_fast
   := U32.conversion.modulo.
 
+Example coding_machine_all_delivers_u32_division_dividend_reconstruction
+  : forall (x : U32) (y : U32) (q : U32) (r : U32),
+      (x /. y)%u32 = Some q -> (x %. y)%u32 = Some r -> ((q * y) + r)%u32 = x
+  := U32.division.dividend.reconstruction.
+
 Example coding_machine_all_delivers_u32_bin_signed_section
   : forall (x : U32), U32.convert.from.bin.signed (U32.convert.into.bin.signed x) = x
   := U32.conversion.bin.signed.section.
@@ -2376,6 +2401,11 @@ Example coding_machine_all_computes_i32_modulo_minimum
 Example coding_machine_all_computes_i32_modulo_by_zero
   : (1000 %. 0)%i32 = None
   := Identity.reflexivity _.
+
+Example coding_machine_all_delivers_i32_division_dividend_reconstruction
+  : forall (x : I32) (y : I32) (q : I32) (r : I32),
+      (x /. y)%i32 = Some q -> (x %. y)%i32 = Some r -> ((q * y) + r)%i32 = x
+  := I32.division.dividend.reconstruction.
 
 Example coding_machine_all_delivers_i32_distributivity
   : forall (x : I32) (y : I32) (z : I32),
@@ -2604,6 +2634,11 @@ Example coding_machine_all_delivers_u64_modulo
       -> Option.map U64.convert.into.nat0.fast (x %. y)%u64 = Some (x %. d)%nat0_fast
   := U64.conversion.modulo.
 
+Example coding_machine_all_delivers_u64_division_dividend_reconstruction
+  : forall (x : U64) (y : U64) (q : U64) (r : U64),
+      (x /. y)%u64 = Some q -> (x %. y)%u64 = Some r -> ((q * y) + r)%u64 = x
+  := U64.division.dividend.reconstruction.
+
 Example coding_machine_all_delivers_u64_bin_signed_section
   : forall (x : U64), U64.convert.from.bin.signed (U64.convert.into.bin.signed x) = x
   := U64.conversion.bin.signed.section.
@@ -2765,6 +2800,11 @@ Example coding_machine_all_computes_i64_modulo_minimum
 Example coding_machine_all_computes_i64_modulo_by_zero
   : (1000 %. 0)%i64 = None
   := Identity.reflexivity _.
+
+Example coding_machine_all_delivers_i64_division_dividend_reconstruction
+  : forall (x : I64) (y : I64) (q : I64) (r : I64),
+      (x /. y)%i64 = Some q -> (x %. y)%i64 = Some r -> ((q * y) + r)%i64 = x
+  := I64.division.dividend.reconstruction.
 
 Example coding_machine_all_delivers_i64_distributivity
   : forall (x : I64) (y : I64) (z : I64),

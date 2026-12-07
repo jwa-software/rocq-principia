@@ -1723,4 +1723,76 @@ Qed.
 
 End comparison. (* Unsigned.Laws.comparison *)
 
+Module division. (* Unsigned.Laws.division *)
+
+Module dividend. (* Unsigned.Laws.division.dividend *)
+
+(* Unsigned.Laws.division.dividend.reconstruction *)
+Theorem reconstruction
+  : forall (x : T) (y : T) (q : T) (r : T),
+      (x /. y)%unsigned = Some q -> (x %. y)%unsigned = Some r -> ((q * y) + r)%unsigned = x.
+Proof.
+  intros x y q r eq er.
+  match (convert.into.nat0.fast &y) with | Zero | Positive d end |- e.
+  - lemma nothing : (x /. y)%unsigned = None.
+    {
+      simpl divide in |- *.
+      leibniz &e in |- *.
+      quod idem est.
+    }
+    leibniz &nothing in &eq.
+    ex &eq quodlibet.
+  - let proof dq := conversion.division &x &y &d &e.
+    leibniz &eq in &dq.
+    simpl Option.map in &dq.
+    let proof quotient := Option.some.injectivity &dq.
+    let proof dr := conversion.modulo &x &y &d &e.
+    leibniz &er in &dr.
+    simpl Option.map in &dr.
+    let proof remainder := Option.some.injectivity &dr.
+    lemma absorbed
+      : forall (a : Nat0.Fast) (b : Nat0.Fast) (m : Nat.Fast),
+          (((a %. m) + b) %. m = (a + b) %. m)%nat0_fast.
+    {
+      intros a b m.
+      mutatis mutandis in |- *.
+      ipso (Nat0.modulo.sum.left.absorption _ _ _).
+    }
+    lemma whole
+      : forall (n : Nat0.Fast) (m : Nat.Fast),
+          (((n /. m) * Nat0.Fast.Positive m) + (n %. m) = n)%nat0_fast.
+    {
+      intros n m.
+      mutatis mutandis in |- *.
+      ipso (Nat0.division.dividend.reconstruction _ _).
+    }
+    lemma facto : convert.into.nat0.fast ((q * y) + r)%unsigned = convert.into.nat0.fast x.
+    {
+      euclid convert.into.nat0.fast ((&q * &y) + &r)%unsigned
+        = ((convert.into.nat0.fast (&q * &y)%unsigned + convert.into.nat0.fast &r) %. modulus)%nat0_fast
+            per conversion.addition (&q * &y)%unsigned &r
+        = ((((convert.into.nat0.fast &q * convert.into.nat0.fast &y) %. modulus)
+              + convert.into.nat0.fast &r)
+            %. modulus)%nat0_fast
+            per conversion.multiplication &q &y
+        = (((convert.into.nat0.fast &q * convert.into.nat0.fast &y) + convert.into.nat0.fast &r)
+            %. modulus)%nat0_fast
+            per &absorbed
+                  (convert.into.nat0.fast &q * convert.into.nat0.fast &y)%nat0_fast
+                  (convert.into.nat0.fast &r) modulus
+        = ((((x /. &d) * Nat0.Fast.Positive &d) + (x %. &d)) %. modulus)%nat0_fast
+            per &quotient, &e, &remainder
+        = (convert.into.nat0.fast &x %. modulus)%nat0_fast
+            per &whole (convert.into.nat0.fast &x) &d
+        = convert.into.nat0.fast &x
+            per Modular.remainder.identity (convert.into.nat0.fast &x) modulus
+                  (conversion.boundedness &x).
+    }
+    ipso (conversion.injectivity facto).
+Qed.
+
+End dividend. (* Unsigned.Laws.division.dividend *)
+
+End division. (* Unsigned.Laws.division *)
+
 End Laws. (* Unsigned.Laws *)

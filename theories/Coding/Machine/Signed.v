@@ -3457,6 +3457,104 @@ Qed.
 
 End wrapping. (* Signed.Laws.wrapping *)
 
+Module division. (* Signed.Laws.division *)
+
+Module dividend. (* Signed.Laws.division.dividend *)
+
+(* Signed.Laws.division.dividend.reconstruction *)
+Theorem reconstruction
+  : forall (x : T) (y : T) (q : T) (r : T),
+      (x /. y)%signed = Some q -> (x %. y)%signed = Some r -> ((q * y) + r)%signed = x.
+Proof.
+  intros x y q r eq er.
+  let proof s := conversion.section &y.
+  match (convert.into.bin.signed &y) with | Negative d | Zero | Positive d end |- e.
+  - simpl divide in &eq.
+    leibniz &e in &eq.
+    let proof quotient := Option.some.injectivity &eq.
+    simpl modulo in &er.
+    leibniz &e in &er.
+    let proof remainder := Option.some.injectivity &er.
+    lemma whole
+      : forall (z : Bin.Signed) (m : Nat.Fast),
+          ((Bin.Signed.negate (z /. m) * Bin.Signed.negate (Bin.Signed.Positive m)) + (z %. m) = z)%b.
+    {
+      intros z m.
+      mutatis mutandis in |- *.
+      let a := Bin.Signed.convert.into.integer &z in |- *.
+      let n := Nat.Fast.convert.into.nat &m in |- *.
+      euclid ((Integer.negate (&a /. &n) * Integer.negate (Integer.Positive &n)) + (&a %. &n))%z
+        = (Integer.negate ((&a /. &n) * Integer.negate (Integer.Positive &n)) + (&a %. &n))%z
+            per Integer.multiplication.left.negation
+                  (&a /. &n)%z (Integer.negate (Integer.Positive &n))
+        = (Integer.negate (Integer.negate ((&a /. &n) * Integer.Positive &n)) + (&a %. &n))%z
+            per Integer.multiplication.right.negation (&a /. &n)%z (Integer.Positive &n)
+        = (((&a /. &n) * Integer.Positive &n) + (&a %. &n))%z
+            per Integer.negation.involution ((&a /. &n) * Integer.Positive &n)%z
+        = &a
+            per Integer.division.dividend.reconstruction &a &n.
+    }
+    euclid (&q * &y) + &r
+      = (convert.from.bin.signed (Bin.Signed.negate (x /. &d)%b)
+          * convert.from.bin.signed (Bin.Signed.Negative &d))
+        + convert.from.bin.signed (x %. &d)%b
+          per &quotient, &s, &remainder
+      = convert.from.bin.signed (Bin.Signed.negate (x /. &d) * Bin.Signed.Negative &d)%b
+        + convert.from.bin.signed (x %. &d)%b
+          per wrapping.multiplicativity (Bin.Signed.negate (x /. &d))%b (Bin.Signed.Negative &d)
+      = convert.from.bin.signed
+          ((Bin.Signed.negate (x /. &d) * Bin.Signed.Negative &d) + (x %. &d))%b
+          per wrapping.additivity
+                (Bin.Signed.negate (x /. &d) * Bin.Signed.Negative &d)%b
+                (x %. &d)%b
+      = convert.from.bin.signed
+          ((Bin.Signed.negate (x /. &d) * Bin.Signed.negate (Bin.Signed.Positive &d)) + (x %. &d))%b
+          per definitionem
+      = convert.from.bin.signed (convert.into.bin.signed &x)
+          per &whole (convert.into.bin.signed &x) &d
+      = &x
+          per conversion.section &x.
+  - lemma nothing : (x /. y)%signed = None.
+    {
+      simpl divide in |- *.
+      leibniz &e in |- *.
+      quod idem est.
+    }
+    leibniz &nothing in &eq.
+    ex &eq quodlibet.
+  - simpl divide in &eq.
+    leibniz &e in &eq.
+    let proof quotient := Option.some.injectivity &eq.
+    simpl modulo in &er.
+    leibniz &e in &er.
+    let proof remainder := Option.some.injectivity &er.
+    lemma whole
+      : forall (z : Bin.Signed) (m : Nat.Fast),
+          (((z /. m) * Bin.Signed.Positive m) + (z %. m) = z)%b.
+    {
+      intros z m.
+      mutatis mutandis in |- *.
+      ipso (Integer.division.dividend.reconstruction _ _).
+    }
+    euclid (&q * &y) + &r
+      = (convert.from.bin.signed (x /. &d)%b * convert.from.bin.signed (Bin.Signed.Positive &d))
+        + convert.from.bin.signed (x %. &d)%b
+          per &quotient, &s, &remainder
+      = convert.from.bin.signed ((x /. &d) * Bin.Signed.Positive &d)%b
+        + convert.from.bin.signed (x %. &d)%b
+          per wrapping.multiplicativity (x /. &d)%b (Bin.Signed.Positive &d)
+      = convert.from.bin.signed (((x /. &d) * Bin.Signed.Positive &d) + (x %. &d))%b
+          per wrapping.additivity ((x /. &d) * Bin.Signed.Positive &d)%b (x %. &d)%b
+      = convert.from.bin.signed (convert.into.bin.signed &x)
+          per &whole (convert.into.bin.signed &x) &d
+      = &x
+          per conversion.section &x.
+Qed.
+
+End dividend. (* Signed.Laws.division.dividend *)
+
+End division. (* Signed.Laws.division *)
+
 Module overflow. (* Signed.Laws.overflow *)
 
 Module addition. (* Signed.Laws.overflow.addition *)
