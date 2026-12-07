@@ -3057,6 +3057,12 @@ Example types_collection_all_delivers_list_summation_mapping
       = List.summation plus zero (fun (x : X) . g (phi x)) l
   := @List.summation.mapping.
 
+Example types_collection_all_delivers_list_summation_concatenation
+  : forall (g : Nat0 -> Nat0) (l1 : List Nat0) (l2 : List Nat0),
+      List.summation Nat0.add Nat0.Zero g (l1 ++ l2)%list
+      = Nat0.add (List.summation Nat0.add Nat0.Zero g l1) (List.summation Nat0.add Nat0.Zero g l2)
+  := List.summation.concatenation.
+
 Example types_collection_all_delivers_list_summation_additivity
   : forall (g1 : Nat0 -> Nat0) (g2 : Nat0 -> Nat0) (l : List Nat0),
       List.summation Nat0.add Nat0.Zero (fun (x : Nat0) . Nat0.add (g1 x) (g2 x)) l

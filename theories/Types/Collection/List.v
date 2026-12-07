@@ -5811,6 +5811,25 @@ Proof.
     ipso &z.
 Qed.
 
+(* List.summation.concatenation *)
+Theorem concatenation
+  : forall {X : Type} {A : Type} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
+      (g : X -> A) (l1 : List X) (l2 : List X),
+      summation plus zero g (l1 ++ l2)
+      = plus (summation plus zero g l1) (summation plus zero g l2).
+Proof.
+  intros X A plus zero M g l1 l2.
+  match &l1 with | | x l' by IH end per List.induction.
+  - simpl in |- *.
+    match (Monoid.identity (summation &plus &zero &g &l2)) with | z _ end.
+    ipso &z.
+  - simpl in |- *.
+    leibniz &IH in |- *.
+    ipso
+      (Semi.Group.associativity
+        (&g &x) (summation &plus &zero &g &l') (summation &plus &zero &g &l2)).
+Qed.
+
 (* List.summation.additivity *)
 Theorem additivity
   : forall {X : Type} {A : Type} {plus : A -> A -> A} {zero : A} {M : Monoid.Abelian plus zero}
