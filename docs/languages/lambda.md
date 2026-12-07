@@ -5,7 +5,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 # The lambda calculus
 
-`theories/Language/Lambda.v` holds `Lambda`, the terms of the lambda calculus without types, the substitution of terms for their variables, computation with its Church-Rosser theorem, and `Lambda.Simple`, the simple types with the laws that make them safe. `theories/Language/Binding.v` holds `Binding.De.Bruijn`, the part that is about variables alone. `From Principia Require Import Language.All` brings both.
+`theories/Language/Lambda.v` holds `Lambda`, the terms of the lambda calculus without types, the substitution of terms for their variables, computation with its Church-Rosser theorem, and `Lambda.Simple`, the simple types with the laws that make them safe and the proof that a term with a type stops computing. `theories/Language/Binding.v` holds `Binding.De.Bruijn`, the part that is about variables alone. `From Principia Require Import Language.All` brings both.
 
 Back to [Language](../language.md).
 
@@ -132,11 +132,36 @@ Example identity
 
 The proofs rest on `typing.substitution`: a substitution that puts a term of the right type for each index keeps the type of a term.
 
+## Strong normalization
+
+A term with a type always stops computing: every reduction from it ends, whatever redex each step contracts. `Lambda.Normalizing.Strong t` says this of `t`, and `Lambda.Simple.typing.normalization.strong` proves it for every term with a type:
+
+```
+Lambda.Simple.typing.normalization.strong
+  : forall (c : Context) (t : Lambda) (a : Simple), Typing c t a -> Lambda.Normalizing.Strong t
+```
+
+An induction on the typing alone does not prove it: the step from `(fun x . b) u` puts `u` into `b`, and the result can be larger than the term before. The proof follows Tait and proves a stronger statement, chosen by the type, `Lambda.Simple.Reducible a t`:
+
+| Type | `Reducible a t` holds when |
+|:---|:---|
+| `Base n` | `t` is strongly normalizing. |
+| `Arrow a b` | `t` applied to any term reducible at `a` is reducible at `b`. |
+
+The laws under `Lambda.Simple.reducibility`:
+
+- **`normalization`**: a reducible term is strongly normalizing.
+- **`step`**: a step from a reducible term ends at a reducible term.
+- **`neutrality`**: a term that is not an abstraction, `Lambda.Neutral t`, is reducible when every step from it ends at a reducible term.
+
+With them, every term with a type is reducible at its type, and so strongly normalizing.
+
 ## What it does not say
 
 - **No type in a term.** `Lambda` holds every term, with a type or without one; a type is a statement about a term, `Lambda.Simple.Typing`.
 - **Progress needs no types here.** Every closed term, with a type or without one, is an abstraction or takes a step, since the calculus has no constant that a term can stop on. `(fun x . x x) (fun x . x x)` takes a step, and has no type, since its part `fun x . x x` has none (`Lambda.Simple.typing.self.application.untypability`). The type gives `progress` only that the term is closed.
-- **No end.** Confluence does not say that a reduction stops: `(fun x . x x) (fun x . x x)` steps to itself for ever.
+- **No end for a term without a type.** `(fun x . x x) (fun x . x x)` steps to itself for ever; strong normalization holds only for a term with a type.
+- **No evaluator.** Strong normalization says that every reduction ends; no function here computes the normal form, and no law bounds the number of steps.
 
 ---
 

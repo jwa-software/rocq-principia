@@ -14,7 +14,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 | File | Holds | Guide |
 |:---|:---|:---|
 | `Language/Binding.v` | `Binding.De.Bruijn`: the variables as numbers, and the functions on those numbers that no one language owns | [The lambda calculus](languages/lambda.md) |
-| `Language/Lambda.v` | `Lambda`: the terms of the lambda calculus without types, their renaming and their substitution, how they compute, the Church-Rosser theorem, and the simple types with preservation and progress | [The lambda calculus](languages/lambda.md) |
+| `Language/Lambda.v` | `Lambda`: the terms of the lambda calculus without types, their renaming and their substitution, how they compute, the Church-Rosser theorem, and the simple types with preservation, progress and strong normalization | [The lambda calculus](languages/lambda.md) |
 
 ---
 
