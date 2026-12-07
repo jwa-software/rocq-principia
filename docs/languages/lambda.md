@@ -135,7 +135,7 @@ The proofs rest on `typing.substitution`: a substitution that puts a term of the
 ## What it does not say
 
 - **No type in a term.** `Lambda` holds every term, with a type or without one; a type is a statement about a term, `Lambda.Simple.Typing`.
-- **Progress needs no types here.** Every closed term, with a type or without one, is an abstraction or takes a step, since the calculus has no constant that a term can stop on. `(fun x . x x) (fun x . x x)` has no type and takes a step. The type gives `progress` only that the term is closed.
+- **Progress needs no types here.** Every closed term, with a type or without one, is an abstraction or takes a step, since the calculus has no constant that a term can stop on. `(fun x . x x) (fun x . x x)` takes a step, and has no type, since its part `fun x . x x` has none (`Lambda.Simple.typing.self.application.untypability`). The type gives `progress` only that the term is closed.
 - **No end.** Confluence does not say that a reduction stops: `(fun x . x x) (fun x . x x)` steps to itself for ever.
 
 ---
