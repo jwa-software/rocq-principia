@@ -47,17 +47,6 @@ Fixpoint block (a : Integer) (vs : List+ Integer) : Heap :=
   | List.Plus.Cons v vs' => Map.Sorted.insert a v (block (a + 1)%z vs')
   end.
 
-(* The value at [a] in [union h1 h2] is the one in [h1], else the one in [h2]. *)
-Local Lemma union_retrieval
-  : forall (h1 : Heap) (h2 : Heap) (a : Integer),
-      Map.Sorted.find a (union h1 h2)
-      = Option.adjoin (fun (v1 : Integer) (v2 : Integer) . v1)
-          (Map.Sorted.find a h1) (Map.Sorted.find a h2).
-Proof.
-  intros h1 h2 a.
-  ipso (Map.Sorted.union.retrieval (fun (v1 : Integer) (v2 : Integer) . v1) &a &h1 &h2).
-Qed.
-
 Module disjointness. (* Memory.Heap.disjointness *)
 
 (* Memory.Heap.disjointness.symmetry *)
@@ -74,6 +63,18 @@ End disjointness. (* Memory.Heap.disjointness *)
 
 Module union. (* Memory.Heap.union *)
 
+(* The value at [a] in [union h1 h2] is the one in [h1], else the one in [h2]. *)
+(* Memory.Heap.union.retrieval *)
+Theorem retrieval
+  : forall (h1 : Heap) (h2 : Heap) (a : Integer),
+      Map.Sorted.find a (union h1 h2)
+      = Option.adjoin (fun (v1 : Integer) (v2 : Integer) . v1)
+          (Map.Sorted.find a h1) (Map.Sorted.find a h2).
+Proof.
+  intros h1 h2 a.
+  ipso (Map.Sorted.union.retrieval (fun (v1 : Integer) (v2 : Integer) . v1) &a &h1 &h2).
+Qed.
+
 (* At an address of only one heap the value is that heap's, so the order of
  * two disjoint heaps does not matter.
  *)
@@ -86,7 +87,7 @@ Proof.
   simpl Map.Sorted.Equivalent in |- *.
   intro a.
   let proof n := &d &a.
-  leibniz (union_retrieval &h1 &h2 &a), (union_retrieval &h2 &h1 &a) in |- *.
+  leibniz (union.retrieval &h1 &h2 &a), (union.retrieval &h2 &h1 &a) in |- *.
   match (Map.Sorted.find &a &h1) with | | v1 end; match (Map.Sorted.find &a &h2) with | | v2 end;
     try? [quod idem est].
   (* Both heaps hold [a], which [n] excludes. *)
@@ -109,7 +110,7 @@ Proof.
         (Option.adjoin (fun (v1 : Integer) (v2 : Integer) . v1)
           (Map.Sorted.find &a &h1) (Map.Sorted.find &a &h2))
         (Map.Sorted.find &a &h3)
-      per union_retrieval (union &h1 &h2) &h3 &a, union_retrieval &h1 &h2 &a
+      per union.retrieval (union &h1 &h2) &h3 &a, union.retrieval &h1 &h2 &a
     = Option.adjoin (fun (v1 : Integer) (v2 : Integer) . v1)
         (Map.Sorted.find &a &h1)
         (Option.adjoin (fun (v1 : Integer) (v2 : Integer) . v1)
@@ -117,7 +118,7 @@ Proof.
       per Option.adjoining.associativity (S := &g)
             (Map.Sorted.find &a &h1) (Map.Sorted.find &a &h2) (Map.Sorted.find &a &h3)
     = Map.Sorted.find &a (union &h1 (union &h2 &h3))
-      per union_retrieval &h2 &h3 &a, union_retrieval &h1 (union &h2 &h3) &a.
+      per union.retrieval &h2 &h3 &a, union.retrieval &h1 (union &h2 &h3) &a.
 Qed.
 
 End union. (* Memory.Heap.union *)
