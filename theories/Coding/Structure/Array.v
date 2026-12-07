@@ -5,6 +5,7 @@
 From Principia Require Import Core.All.
 From Principia Require Import Types.Base.Unit.
 From Principia Require Import Types.Collection.List.
+From Principia Require Import Types.Collection.List.Fixed.
 From Principia Require Import Types.Former.Option.
 From Principia Require Import Types.Former.Product.
 From Principia Require Import Types.Number.Nat.

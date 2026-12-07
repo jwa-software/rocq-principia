@@ -289,16 +289,15 @@ Proof.
   {
     intros l' l h.
     match &h with | a e end.
-    match &l with | | b m end.
-    - ex &e quodlibet.
-    - simpl pop in &e.
-      let proof same := Option.some.injectivity &e.
-      congru pi_2, &same |- later.
-      simpl in &later.
-      leibniz <- &later in |- *.
-      simpl length in |- *.
-      mutatis mutandis in |- *.
-      ipso (Nat0.incrementation.order.extensivity _).
+    match &l with | | b m end; try? [quod est absurdum].
+    simpl pop in &e.
+    let proof same := Option.some.injectivity &e.
+    congru pi_2, &same |- later.
+    simpl in &later.
+    leibniz <- &later in |- *.
+    simpl length in |- *.
+    mutatis mutandis in |- *.
+    ipso (Nat0.incrementation.order.extensivity _).
   }
   lemma reach
     : forall (b : Nat0.Fast),
@@ -811,11 +810,10 @@ Theorem associativity
       (l1 ++ l2) ++ l3 = l1 ++ (l2 ++ l3).
 Proof.
   intros A l1 l2 l3.
-  match l1 with | | a l1' by IH end per List.induction.
-  - quod idem est.
-  - simpl in |- *.
-    leibniz IH in |- *.
-    quod idem est.
+  match l1 with | | a l1' by IH end per List.induction; try? [quod idem est].
+  simpl in |- *.
+  leibniz IH in |- *.
+  quod idem est.
 Qed.
 
 Module left. (* List.concatenation.left *)
@@ -835,11 +833,10 @@ Module right. (* List.concatenation.right *)
 Lemma identity : forall {A : Type} (l : List A), l ++ [] = l.
 Proof.
   intros A l.
-  match l with | | a l' by IH end per List.induction.
-  - quod idem est.
-  - simpl in |- *.
-    leibniz IH in |- *.
-    quod idem est.
+  match l with | | a l' by IH end per List.induction; try? [quod idem est].
+  simpl in |- *.
+  leibniz IH in |- *.
+  quod idem est.
 Qed.
 
 End right. (* List.concatenation.right *)
@@ -860,11 +857,10 @@ Theorem catamorphism
       l1 ++ l2 = fold.right Cons l2 l1.
 Proof.
   intros A l1 l2.
-  match l1 with | | a l1' by IH end per List.induction.
-  - quod idem est.
-  - simpl in |- *.
-    leibniz IH in |- *.
-    quod idem est.
+  match l1 with | | a l1' by IH end per List.induction; try? [quod idem est].
+  simpl in |- *.
+  leibniz IH in |- *.
+  quod idem est.
 Qed.
 
 (* [r] is a suffix of [l] when [l] is [p ++ r] for some [p]. *)
@@ -923,17 +919,16 @@ Theorem concatenation
       length (l1 ++ l2) = length l1 + length l2.
 Proof.
   intros A l1 l2.
-  match l1 with | | a l1' by IH end per List.induction.
-  - quod idem est.
-  - simpl in |- *.
-    leibniz IH in |- *.
-    mutatis mutandis in |- *.
-    let x := Nat0.Fast.convert.into.nat0 (length &l1') in |- *.
-    let y := Nat0.Fast.convert.into.nat0 (length &l2) in |- *.
-    leibniz (Nat0.incrementation.specification (&x + &y)%n0),
-            (Nat0.incrementation.specification &x),
-            (Nat0.addition.associativity Nat.One &x &y) in |- *.
-    quod idem est.
+  match l1 with | | a l1' by IH end per List.induction; try? [quod idem est].
+  simpl in |- *.
+  leibniz IH in |- *.
+  mutatis mutandis in |- *.
+  let x := Nat0.Fast.convert.into.nat0 (length &l1') in |- *.
+  let y := Nat0.Fast.convert.into.nat0 (length &l2) in |- *.
+  leibniz (Nat0.incrementation.specification (&x + &y)%n0),
+          (Nat0.incrementation.specification &x),
+          (Nat0.addition.associativity Nat.One &x &y) in |- *.
+  quod idem est.
 Qed.
 
 End over. (* List.length.additivity.over *)
@@ -949,11 +944,10 @@ Theorem catamorphism
                   l.
 Proof.
   intros A l.
-  match l with | | a l' by IH end per List.induction.
-  - quod idem est.
-  - simpl in |- *.
-    leibniz IH in |- *.
-    quod idem est.
+  match l with | | a l' by IH end per List.induction; try? [quod idem est].
+  simpl in |- *.
+  leibniz IH in |- *.
+  quod idem est.
 Qed.
 
 Module suffix. (* List.length.suffix *)
@@ -994,11 +988,10 @@ Theorem identity
   : forall {A : Type} (l : List A), map (fun a . a) l = l.
 Proof.
   intros A l.
-  match l with | | a l' by IH end per List.induction.
-  - quod idem est.
-  - simpl in |- *.
-    leibniz IH in |- *.
-    quod idem est.
+  match l with | | a l' by IH end per List.induction; try? [quod idem est].
+  simpl in |- *.
+  leibniz IH in |- *.
+  quod idem est.
 Qed.
 
 (* List.mapping.composition *)
@@ -1008,11 +1001,10 @@ Theorem composition
     map g (map f l) = map (fun a . g (f a)) l.
 Proof.
   intros A B C f g l.
-  match l with | | a l' by IH end per List.induction.
-  - quod idem est.
-  - simpl in |- *.
-    leibniz IH in |- *.
-    quod idem est.
+  match l with | | a l' by IH end per List.induction; try? [quod idem est].
+  simpl in |- *.
+  leibniz IH in |- *.
+  quod idem est.
 Qed.
 
 (* A function that undoes itself, mapped twice, gives the list back. *)
@@ -1023,11 +1015,10 @@ Theorem involution
       forall (l : List A), map f (map f l) = l.
 Proof.
   intros A f h l.
-  match l with | | a l' by IH end per List.induction.
-  - quod idem est.
-  - simpl in |- *.
-    leibniz (&h &a), IH in |- *.
-    quod idem est.
+  match l with | | a l' by IH end per List.induction; try? [quod idem est].
+  simpl in |- *.
+  leibniz (&h &a), IH in |- *.
+  quod idem est.
 Qed.
 
 Module distributivity. (* List.mapping.distributivity *)
@@ -1040,11 +1031,10 @@ Theorem concatenation
       map f (l1 ++ l2) = map f l1 ++ map f l2.
 Proof.
   intros A B f l1 l2.
-  match l1 with | | a l1' by IH end per List.induction.
-  - quod idem est.
-  - simpl in |- *.
-    leibniz IH in |- *.
-    quod idem est.
+  match l1 with | | a l1' by IH end per List.induction; try? [quod idem est].
+  simpl in |- *.
+  leibniz IH in |- *.
+  quod idem est.
 Qed.
 
 End over. (* List.mapping.distributivity.over *)
@@ -1060,11 +1050,10 @@ Theorem catamorphism
                   l.
 Proof.
   intros A B f l.
-  match l with | | a l' by IH end per List.induction.
-  - quod idem est.
-  - simpl in |- *.
-    leibniz IH in |- *.
-    quod idem est.
+  match l with | | a l' by IH end per List.induction; try? [quod idem est].
+  simpl in |- *.
+  leibniz IH in |- *.
+  quod idem est.
 Qed.
 
 Module preservation. (* List.mapping.preservation *)
@@ -1100,11 +1089,10 @@ Theorem length
       length (map f l) = length l.
 Proof.
   intros A B f l.
-  match l with | | a l' by IH end per List.induction.
-  - quod idem est.
-  - simpl in |- *.
-    leibniz IH in |- *.
-    quod idem est.
+  match l with | | a l' by IH end per List.induction; try? [quod idem est].
+  simpl in |- *.
+  leibniz IH in |- *.
+  quod idem est.
 Qed.
 
 End preservation. (* List.mapping.preservation *)
@@ -1170,11 +1158,10 @@ Theorem identity
   : forall {A : Type} (l : List A), bind l (fun (a : A) . a :: []) = l.
 Proof.
   intros A l.
-  match l with | | a l' by IH end per List.induction.
-  - quod idem est.
-  - simpl in |- *.
-    leibniz IH in |- *.
-    quod idem est.
+  match l with | | a l' by IH end per List.induction; try? [quod idem est].
+  simpl in |- *.
+  leibniz IH in |- *.
+  quod idem est.
 Qed.
 
 End right. (* List.binding.right *)
@@ -1189,12 +1176,11 @@ Theorem concatenation
       bind (l1 ++ l2) f = bind l1 f ++ bind l2 f.
 Proof.
   intros A B l1 l2 f.
-  match l1 with | | a l1' by IH end per List.induction.
-  - quod idem est.
-  - simpl in |- *.
-    leibniz IH in |- *.
-    leibniz (concatenation.associativity (&f &a) (bind &l1' &f) (bind &l2 &f)) in |- *.
-    quod idem est.
+  match l1 with | | a l1' by IH end per List.induction; try? [quod idem est].
+  simpl in |- *.
+  leibniz IH in |- *.
+  leibniz (concatenation.associativity (&f &a) (bind &l1' &f) (bind &l2 &f)) in |- *.
+  quod idem est.
 Qed.
 
 End over. (* List.binding.distributivity.over *)
@@ -1208,12 +1194,11 @@ Theorem associativity
       bind (bind l f) g = bind l (fun (a : A) . bind (f a) g).
 Proof.
   intros A B C l f g.
-  match l with | | a l' by IH end per List.induction.
-  - quod idem est.
-  - simpl in |- *.
-    leibniz (binding.distributivity.over.concatenation (&f &a) (bind &l' &f) &g) in |- *.
-    leibniz IH in |- *.
-    quod idem est.
+  match l with | | a l' by IH end per List.induction; try? [quod idem est].
+  simpl in |- *.
+  leibniz (binding.distributivity.over.concatenation (&f &a) (bind &l' &f) &g) in |- *.
+  leibniz IH in |- *.
+  quod idem est.
 Qed.
 
 (* List.binding.membership *)
@@ -1245,9 +1230,8 @@ Proof.
         + intro h.
           ipso (disjoin _, &h).
         + intro h.
-          match &h with | z | h' end.
-          * ex &z quodlibet.
-          * ipso &h'.
+          match &h with | z | h' end; try? [quod est absurdum].
+          ipso &h'.
       - simpl in |- *.
         divide et impera.
         + intro h.
@@ -1283,9 +1267,10 @@ Proof.
       match &m with | e | m' end.
       * leibniz &e in &n.
         ipso (modus aequans &split, (disjoin &n, _)).
-      * ipso
-          (modus aequans &split,
-            (disjoin _, (modus aequans &IH, (Exists.introduction &a' (conjoin &m', &n))))).
+      * let proof facto
+          := modus aequans &split,
+              (disjoin _, (modus aequans &IH, (Exists.introduction &a' (conjoin &m', &n)))).
+        ipso facto.
 Qed.
 
 End binding. (* List.binding *)
@@ -1304,11 +1289,10 @@ Theorem concatenation
       fold.right f z (l1 ++ l2) = fold.right f (fold.right f z l2) l1.
 Proof.
   intros A B f z l1 l2.
-  match l1 with | | a l1' by IH end per List.induction.
-  - quod idem est.
-  - simpl in |- *.
-    leibniz IH in |- *.
-    quod idem est.
+  match l1 with | | a l1' by IH end per List.induction; try? [quod idem est].
+  simpl in |- *.
+  leibniz IH in |- *.
+  quod idem est.
 Qed.
 
 End over. (* List.folding.right.composition.over *)
@@ -1430,9 +1414,8 @@ Proof.
   match l1 with | | b l1' by IH end per List.induction.
   - simpl in |- *.
     intro h.
-    match h with | f | h2 end.
-    + ex f quodlibet.
-    + ipso h2.
+    match h with | f | h2 end; try? [quod est absurdum].
+    ipso h2.
   - simpl in |- *.
     intro h.
     match h with | h1 | h2 end.
@@ -1475,11 +1458,10 @@ Theorem catamorphism
 Proof.
   intros A a l.
   simpl Container.Contains, List_container in |- *.
-  match l with | | b l' by IH end per List.induction.
-  - quod idem est.
-  - simpl in |- *.
-    leibniz IH in |- *.
-    quod idem est.
+  match l with | | b l' by IH end per List.induction; try? [quod idem est].
+  simpl in |- *.
+  leibniz IH in |- *.
+  quod idem est.
 Qed.
 
 (* List.membership.reflection *)
@@ -1491,7 +1473,9 @@ Proof.
   lemma head : forall (b : &A), Assert (Comparable.equal_to &a b) <-> &a = b.
   {
     intro b.
-    ipso (Biconditional.transitivity (Assert.specification _) (Comparable.reflection &a b)).
+    let proof facto
+      := Biconditional.transitivity (Assert.specification _) (Comparable.reflection &a b).
+    ipso facto.
   }
   simpl Container.Contains, List_container in |- *.
   match &l with | | b l' by IH end per List.induction.
@@ -1502,9 +1486,10 @@ Proof.
     + intro h.
       ex &h quodlibet.
   - simpl test.member, List.Contains in |- *.
-    ipso
-      (Biconditional.transitivity (Assert.disjunction _ _)
-        (Disjunction.congruence (&head &b) &IH)).
+    let proof facto
+      := Biconditional.transitivity (Assert.disjunction _ _)
+          (Disjunction.congruence (&head &b) &IH).
+    ipso facto.
 Qed.
 
 #[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
@@ -1544,14 +1529,13 @@ Theorem involution
   : forall {A : Type} (l : List A), reverse (reverse l) = l.
 Proof.
   intros A l.
-  match l with | | a l' by IH end per List.induction.
-  - quod idem est.
-  - simpl in |- *.
-    simpl append in |- *.
-    leibniz (reversal.antidistributivity.over.concatenation (reverse &l') (&a :: [])) in |- *.
-    simpl in |- *.
-    leibniz IH in |- *.
-    quod idem est.
+  match l with | | a l' by IH end per List.induction; try? [quod idem est].
+  simpl in |- *.
+  simpl append in |- *.
+  leibniz (reversal.antidistributivity.over.concatenation (reverse &l') (&a :: [])) in |- *.
+  simpl in |- *.
+  leibniz IH in |- *.
+  quod idem est.
 Qed.
 
 Module forward. (* List.reversal.forward *)
@@ -1573,9 +1557,8 @@ Proof.
     match (membership.forward.distributivity.over.concatenation h) with | h1 | h2 end.
     + ipso (disjoin _, (&IH &h1)).
     + simpl in h2.
-      match h2 with | e | f end.
-      * ipso (disjoin e, _).
-      * ex f quodlibet.
+      match h2 with | e | f end; try? [quod est absurdum].
+      ipso (disjoin e, _).
 Qed.
 
 End preservation. (* List.reversal.forward.preservation *)
@@ -1691,9 +1674,8 @@ Proof.
     match (membership.forward.distributivity.over.concatenation h) with | h1 | h2 end.
     + ipso (disjoin _, h1).
     + simpl in h2.
-      match h2 with | e | f end.
-      * ipso (disjoin e, _).
-      * ex f quodlibet.
+      match h2 with | e | f end; try? [quod est absurdum].
+      ipso (disjoin e, _).
   - intro h.
     lemma facto : &l contains_member &b \/ (&a :: []) contains_member &b.
     {
@@ -1733,14 +1715,13 @@ Theorem concatenation
       filter p (l1 ++ l2) = filter p l1 ++ filter p l2.
 Proof.
   intros A p l1 l2.
-  match l1 with | | b l1' by IH end per List.induction.
-  - quod idem est.
+  match l1 with | | b l1' by IH end per List.induction; try? [quod idem est].
+  simpl in |- *.
+  match (p b) with | | end.
   - simpl in |- *.
-    match (p b) with | | end.
-    + simpl in |- *.
-      leibniz IH in |- *.
-      quod idem est.
-    + ipso IH.
+    leibniz IH in |- *.
+    quod idem est.
+  - ipso IH.
 Qed.
 
 End over. (* List.filtering.distributivity.over *)
@@ -1760,11 +1741,10 @@ Theorem catamorphism
                     l.
 Proof.
   intros A p l.
-  match l with | | b l' by IH end per List.induction.
-  - quod idem est.
-  - simpl in |- *.
-    leibniz IH in |- *.
-    quod idem est.
+  match l with | | b l' by IH end per List.induction; try? [quod idem est].
+  simpl in |- *.
+  leibniz IH in |- *.
+  quod idem est.
 Qed.
 
 Module forward. (* List.filtering.forward *)
@@ -1965,8 +1945,10 @@ Theorem concatenation
 Proof.
   intros A P l1 l2.
   divide et impera.
-  - ipso (@quantification.all.forward.distributivity.over.concatenation  A P l1 l2).
-  - ipso (@quantification.all.backward.distributivity.over.concatenation A P l1 l2).
+  - let proof facto := @quantification.all.forward.distributivity.over.concatenation  A P l1 l2.
+    ipso facto.
+  - let proof facto := @quantification.all.backward.distributivity.over.concatenation A P l1 l2.
+    ipso facto.
 Qed.
 
 End over. (* List.quantification.all.distributivity.over *)
@@ -2006,11 +1988,10 @@ Theorem catamorphism
       All P l = fold.right (fun (a : A) (rest : Prop) . P a /\ rest) Verum l.
 Proof.
   intros A P l.
-  match l with | | a l' by IH end per List.induction.
-  - quod idem est.
-  - simpl in |- *.
-    leibniz IH in |- *.
-    quod idem est.
+  match l with | | a l' by IH end per List.induction; try? [quod idem est].
+  simpl in |- *.
+  leibniz IH in |- *.
+  quod idem est.
 Qed.
 
 End all. (* List.quantification.all *)
@@ -2089,9 +2070,8 @@ Proof.
   match l1 with | | b l1' by IH end per List.induction.
   - simpl in |- *.
     intro h.
-    match h with | f | h2 end.
-    + ex f quodlibet.
-    + ipso h2.
+    match h with | f | h2 end; try? [quod est absurdum].
+    ipso h2.
   - simpl in |- *.
     intro h.
     match h with | h1 | h2 end.
@@ -2145,8 +2125,10 @@ Theorem concatenation
 Proof.
   intros A P l1 l2.
   divide et impera.
-  - ipso (@quantification.any.forward.distributivity.over.concatenation  A P l1 l2).
-  - ipso (@quantification.any.backward.distributivity.over.concatenation A P l1 l2).
+  - let proof facto := @quantification.any.forward.distributivity.over.concatenation  A P l1 l2.
+    ipso facto.
+  - let proof facto := @quantification.any.backward.distributivity.over.concatenation A P l1 l2.
+    ipso facto.
 Qed.
 
 End over. (* List.quantification.any.distributivity.over *)
@@ -2170,11 +2152,10 @@ Theorem catamorphism
       Any P l = fold.right (fun (a : A) (rest : Prop) . P a \/ rest) Falsum l.
 Proof.
   intros A P l.
-  match l with | | a l' by IH end per List.induction.
-  - quod idem est.
-  - simpl in |- *.
-    leibniz IH in |- *.
-    quod idem est.
+  match l with | | a l' by IH end per List.induction; try? [quod idem est].
+  simpl in |- *.
+  leibniz IH in |- *.
+  quod idem est.
 Qed.
 
 End any. (* List.quantification.any *)
@@ -2500,14 +2481,13 @@ Theorem unzipping
       zip (Product.first (unzip l)) (Product.second (unzip l)) = l.
 Proof.
   intros A B l.
-  match l with | | p l' by IH end per List.induction.
-  - quod idem est.
-  - simpl in |- *.
-    simpl unzip in IH.
-    simpl in IH.
-    leibniz IH in |- *.
-    leibniz <- (Product.introduction.surjectivity p) in |- *.
-    quod idem est.
+  match l with | | p l' by IH end per List.induction; try? [quod idem est].
+  simpl in |- *.
+  simpl unzip in IH.
+  simpl in IH.
+  leibniz IH in |- *.
+  leibniz <- (Product.introduction.surjectivity p) in |- *.
+  quod idem est.
 Qed.
 
 End inversion. (* List.zipping.inversion *)
@@ -2523,13 +2503,12 @@ Proof.
   intros A B l1.
   match l1 with | | a l1' by IH end per List.induction.
   - intros l2.
-    match l2 with | | b l2' end.
-    + quod idem est.
-    + simpl in |- *.
-      mutatis mutandis in |- *.
-      leibniz (Nat0.minimum.left.annihilation
-                (++ Nat0.Fast.convert.into.nat0 (length l2'))%n0) in |- *.
-      quod idem est.
+    match l2 with | | b l2' end; try? [quod idem est].
+    simpl in |- *.
+    mutatis mutandis in |- *.
+    leibniz (Nat0.minimum.left.annihilation
+              (++ Nat0.Fast.convert.into.nat0 (length l2'))%n0) in |- *.
+    quod idem est.
   - intros l2.
     match l2 with | | b l2' end.
     + simpl in |- *.
@@ -2567,13 +2546,11 @@ Proof.
   - intros m n.
     quod idem est.
   - intros m n.
-    match m with | | b m' end.
-    + quod idem est.
-    + match n with | | c n' end.
-      * quod idem est.
-      * simpl in |- *.
-        leibniz (&h &a &b &c), (IH &m' &n') in |- *.
-        quod idem est.
+    match m with | | b m' end; try? [quod idem est].
+    match n with | | c n' end; try? [quod idem est].
+    simpl in |- *.
+    leibniz (&h &a &b &c), (IH &m' &n') in |- *.
+    quod idem est.
 Qed.
 
 (* List.zipping.with'.commutativity *)
@@ -2587,11 +2564,10 @@ Proof.
   - intros m.
     match m with | | b m' end; quod idem est.
   - intros m.
-    match m with | | b m' end.
-    + quod idem est.
-    + simpl in |- *.
-      leibniz (&h &a &b), (IH &m') in |- *.
-      quod idem est.
+    match m with | | b m' end; try? [quod idem est].
+    simpl in |- *.
+    leibniz (&h &a &b), (IH &m') in |- *.
+    quod idem est.
 Qed.
 
 (* [f] applied to each element and to that element under [g]. *)
@@ -2602,11 +2578,10 @@ Theorem diagonal
       forall (l : List A), zip.with' f l l = map g l.
 Proof.
   intros A B f g h l.
-  match l with | | a l' by IH end per List.induction.
-  - quod idem est.
-  - simpl in |- *.
-    leibniz (&h &a), IH in |- *.
-    quod idem est.
+  match l with | | a l' by IH end per List.induction; try? [quod idem est].
+  simpl in |- *.
+  leibniz (&h &a), IH in |- *.
+  quod idem est.
 Qed.
 
 Module left. (* List.zipping.with'.left *)
@@ -2621,11 +2596,10 @@ Theorem identity
       forall (l : List A), zip.with' f (map g l) l = l.
 Proof.
   intros A f g h l.
-  match l with | | a l' by IH end per List.induction.
-  - quod idem est.
-  - simpl in |- *.
-    leibniz (&h &a), IH in |- *.
-    quod idem est.
+  match l with | | a l' by IH end per List.induction; try? [quod idem est].
+  simpl in |- *.
+  leibniz (&h &a), IH in |- *.
+  quod idem est.
 Qed.
 
 (* List.zipping.with'.left.distributivity *)
@@ -2640,13 +2614,11 @@ Proof.
   - intros m n.
     quod idem est.
   - intros m n.
-    match m with | | b m' end.
-    + quod idem est.
-    + match n with | | c n' end.
-      * quod idem est.
-      * simpl in |- *.
-        leibniz (&h &a &b &c), (IH &m' &n') in |- *.
-        quod idem est.
+    match m with | | b m' end; try? [quod idem est].
+    match n with | | c n' end; try? [quod idem est].
+    simpl in |- *.
+    leibniz (&h &a &b &c), (IH &m' &n') in |- *.
+    quod idem est.
 Qed.
 
 End left. (* List.zipping.with'.left *)
@@ -2660,11 +2632,10 @@ Theorem identity
       forall (l : List A), zip.with' f l (map g l) = l.
 Proof.
   intros A f g h l.
-  match l with | | a l' by IH end per List.induction.
-  - quod idem est.
-  - simpl in |- *.
-    leibniz (&h &a), IH in |- *.
-    quod idem est.
+  match l with | | a l' by IH end per List.induction; try? [quod idem est].
+  simpl in |- *.
+  leibniz (&h &a), IH in |- *.
+  quod idem est.
 Qed.
 
 (* List.zipping.with'.right.distributivity *)
@@ -2681,11 +2652,10 @@ Proof.
   - intros n l.
     match n with | | c n' end.
     + match l with | | a l' end; quod idem est.
-    + match l with | | a l' end.
-      * quod idem est.
-      * simpl in |- *.
-        leibniz (&h &a &b &c), (IH &n' &l') in |- *.
-        quod idem est.
+    + match l with | | a l' end; try? [quod idem est].
+      simpl in |- *.
+      leibniz (&h &a &b &c), (IH &n' &l') in |- *.
+      quod idem est.
 Qed.
 
 End right. (* List.zipping.with'.right *)
@@ -2711,18 +2681,17 @@ Proof.
   intros A B l1.
   match l1 with | | a l1' by IH end per List.induction.
   - intros l2 e.
-    match l2 with | | b l2' end.
-    + quod idem est.
-    + simpl in e.
-      let proof e' := symm e.
-      mutatis mutandis in &e'.
-      let y := Nat0.Fast.convert.into.nat0 (length &l2') in &e'.
-      leibniz (Nat0.incrementation.specification &y) in e'.
-      leibniz (Nat0.addition.commutativity Nat.One &y) in e'.
-      let proof h := Nat0.addition.right.identity.absence &y Nat.One.
-      simpl (~ _) in h.
-      modus ponens h, e' |- f.
-      ex f quodlibet.
+    match l2 with | | b l2' end; try? [quod idem est].
+    simpl in e.
+    let proof e' := symm e.
+    mutatis mutandis in &e'.
+    let y := Nat0.Fast.convert.into.nat0 (length &l2') in &e'.
+    leibniz (Nat0.incrementation.specification &y) in e'.
+    leibniz (Nat0.addition.commutativity Nat.One &y) in e'.
+    let proof h := Nat0.addition.right.identity.absence &y Nat.One.
+    simpl (~ _) in h.
+    modus ponens h, e' |- f.
+    ex f quodlibet.
   - intros l2 e.
     match l2 with | | b l2' end.
     + simpl in e.
@@ -2766,17 +2735,29 @@ Theorem specification
       = (filter p l, filter (fun (a : A) . ! p a) l).
 Proof.
   intros A p l.
-  match l with | | a l' by IH end per List.induction.
-  - quod idem est.
-  - simpl in |- *.
-    leibniz IH in |- *.
-    match (p a) with | | end |- pa; quod idem est.
+  match l with | | a l' by IH end per List.induction; try? [quod idem est].
+  simpl in |- *.
+  leibniz IH in |- *.
+  match (p a) with | | end |- pa; quod idem est.
 Qed.
 
 End partitioning. (* List.partitioning *)
 
 (* The last law that spells a pair bare; a pair below takes the delimiter [%prod]. *)
 Local Close Scope principia_product_scope.
+
+(* A fact of [Nat0.Fast] that the proofs below share. *)
+(* List.incrementation_positivity *)
+Local Lemma incrementation_positivity
+  : forall (n : Nat0.Fast), forsome (q : Nat.Fast), ++ n = Nat0.Fast.Positive q.
+Proof.
+  intro n.
+  match &n with | | p end.
+  - exists Nat.Fast.Unity.
+    quod idem est.
+  - exists (Nat.Fast.increment &p).
+    quod idem est.
+Qed.
 
 Module indexing. (* List.indexing *)
 
@@ -2790,6 +2771,17 @@ Proof.
   leibniz (Nat0.incrementation.specification (Nat0.Fast.convert.into.nat0 &m)),
           (Nat0.incrementation.specification (Nat0.Fast.convert.into.nat0 &n)) in &lt.
   ipso (Nat0.addition.order.strict.cancellation Nat.One _ _ &lt).
+Qed.
+
+(* A fact of [Nat0.Fast] that the proofs below share. *)
+(* List.indexing.positive_predecessor *)
+Local Lemma positive_predecessor
+  : forall (q : Nat.Fast),
+      Nat0.Fast.Positive q = ++ Nat0.Fast.sub.saturating (Nat0.Fast.Positive q) 1.
+Proof.
+  intro q.
+  mutatis mutandis in |- *.
+  match (Nat.Fast.convert.into.nat &q) with | | r end; quod idem est.
 Qed.
 
 (* [nth] answers exactly for the indices below the length. Each step of the
@@ -2814,18 +2806,10 @@ Proof.
     match i with | | p end.
     + simpl in |- *.
       mutatis mutandis in |- *.
-      ipso (Nat0.incrementation.order.positivity (Nat0.Fast.convert.into.nat0 (length l'))).
-    + lemma step
-        : forall (q : Nat.Fast),
-            Nat0.Fast.Positive q = ++ Nat0.Fast.sub.saturating (Nat0.Fast.Positive q) 1.
-      {
-        intros q.
-        mutatis mutandis in |- *.
-        match (Nat.Fast.convert.into.nat &q) with | | r end.
-        - quod idem est.
-        - quod idem est.
-      }
-      lemma lift : forall (m : Nat0.Fast) (n : Nat0.Fast), m < n -> ++ m < ++ n.
+      let proof facto
+        := Nat0.incrementation.order.positivity (Nat0.Fast.convert.into.nat0 (length l')).
+      ipso facto.
+    + lemma lift : forall (m : Nat0.Fast) (n : Nat0.Fast), m < n -> ++ m < ++ n.
       {
         intros m n lt.
         mutatis mutandis in &lt |- *.
@@ -2835,7 +2819,7 @@ Proof.
       }
       simpl in h.
       let proof lt := IH _ h.
-      leibniz (&step &p) in |- *.
+      leibniz (positive_predecessor &p) in |- *.
       simpl in |- *.
       ipso (&lift _ _ &lt).
 Qed.
@@ -2865,17 +2849,7 @@ Proof.
     + simpl in |- *.
       exists b.
       quod idem est.
-    + lemma step
-        : forall (q : Nat.Fast),
-            Nat0.Fast.Positive q = ++ Nat0.Fast.sub.saturating (Nat0.Fast.Positive q) 1.
-      {
-        intros q.
-        mutatis mutandis in |- *.
-        match (Nat.Fast.convert.into.nat &q) with | | r end.
-        - quod idem est.
-        - quod idem est.
-      }
-      leibniz (&step &p) in &h.
+    + leibniz (positive_predecessor &p) in &h.
       simpl in h.
       let proof lt := incrementation_order_strict_cancellation _ _ &h.
       simpl in |- *.
@@ -2906,16 +2880,11 @@ Proof.
     mutatis mutandis in |- *.
     leibniz (Nat0.incrementation.specification (Nat0.Fast.convert.into.nat0 &i)),
             (Nat0.addition.commutativity Nat.One (Nat0.Fast.convert.into.nat0 &i)) in |- *.
-    ipso (Nat0.subtraction.saturating.inversion.addition (Nat0.Fast.convert.into.nat0 &i) Nat.One).
+    let proof facto
+      := Nat0.subtraction.saturating.inversion.addition (Nat0.Fast.convert.into.nat0 &i) Nat.One.
+    ipso facto.
   }
-  lemma positive : forsome (q : Nat.Fast), ++ &i = Nat0.Fast.Positive q.
-  {
-    match &i with | | p end.
-    - exists Nat.Fast.Unity.
-      quod idem est.
-    - exists (Nat.Fast.increment &p).
-      quod idem est.
-  }
+  let proof positive := incrementation_positivity &i.
   match &positive with | introduction q e end.
   leibniz &e in &back |- *.
   simpl in |- *.
@@ -2943,23 +2912,12 @@ Proof.
     modus ponens r, e |- f.
     ex f quodlibet.
   - intros i h.
-    match i with | | p end.
-    + quod idem est.
-    + lemma step
-        : forall (q : Nat.Fast),
-            Nat0.Fast.Positive q = ++ Nat0.Fast.sub.saturating (Nat0.Fast.Positive q) 1.
-      {
-        intros q.
-        mutatis mutandis in |- *.
-        match (Nat.Fast.convert.into.nat &q) with | | r end.
-        - quod idem est.
-        - quod idem est.
-      }
-      leibniz (&step &p) in &h.
-      simpl in h.
-      let proof lt := incrementation_order_strict_cancellation _ _ &h.
-      simpl in |- *.
-      ipso (IH _ lt).
+    match i with | | p end; try? [quod idem est].
+    leibniz (positive_predecessor &p) in &h.
+    simpl in h.
+    let proof lt := incrementation_order_strict_cancellation _ _ &h.
+    simpl in |- *.
+    ipso (IH _ lt).
 Qed.
 
 End left. (* List.indexing.left *)
@@ -2973,24 +2931,23 @@ Theorem translation
       nth (l1 ++ l2) (length l1 + i) = nth l2 i.
 Proof.
   intros A l1 l2 i.
-  match l1 with | | a l' by IH end per List.induction.
-  - quod idem est.
-  - lemma shift : (++ length &l') + &i = ++ (length &l' + &i).
-    {
-      mutatis mutandis in |- *.
-      let x := Nat0.Fast.convert.into.nat0 (length &l') in |- *.
-      let y := Nat0.Fast.convert.into.nat0 &i in |- *.
-      euclid ((++ &x) + &y)%n0
-        = (Nat.One + &x + &y)%n0     per Nat0.incrementation.specification &x
-        = (Nat.One + (&x + &y))%n0   per Nat0.addition.associativity (Nat0.Positive Nat.One) &x &y
-        = (++ (&x + &y))%n0          per Nat0.incrementation.specification (&x + &y)%n0.
-    }
-    lemma facto : nth (&a :: (&l' ++ &l2)) (++ length &l' + &i) = nth &l2 &i.
-    {
-      leibniz &shift, (indexing.increment a (l' ++ l2) (length l' + i)) in |- *.
-      ipso &IH.
-    }
-    ipso facto.
+  match l1 with | | a l' by IH end per List.induction; try? [quod idem est].
+  lemma shift : (++ length &l') + &i = ++ (length &l' + &i).
+  {
+    mutatis mutandis in |- *.
+    let x := Nat0.Fast.convert.into.nat0 (length &l') in |- *.
+    let y := Nat0.Fast.convert.into.nat0 &i in |- *.
+    euclid ((++ &x) + &y)%n0
+      = (Nat.One + &x + &y)%n0     per Nat0.incrementation.specification &x
+      = (Nat.One + (&x + &y))%n0   per Nat0.addition.associativity (Nat0.Positive Nat.One) &x &y
+      = (++ (&x + &y))%n0          per Nat0.incrementation.specification (&x + &y)%n0.
+  }
+  lemma facto : nth (&a :: (&l' ++ &l2)) (++ length &l' + &i) = nth &l2 &i.
+  {
+    leibniz &shift, (indexing.increment a (l' ++ l2) (length l' + i)) in |- *.
+    ipso &IH.
+  }
+  ipso facto.
 Qed.
 
 End right. (* List.indexing.right *)
@@ -3009,9 +2966,7 @@ Proof.
     {
       exists (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) 1).
       mutatis mutandis in |- *.
-      match (Nat.Fast.convert.into.nat &p) with | | r end.
-      - quod idem est.
-      - quod idem est.
+      match (Nat.Fast.convert.into.nat &p) with | | r end; quod idem est.
     }
     ipso (disjoin _, facto).
 Qed.
@@ -3029,16 +2984,11 @@ Proof.
     mutatis mutandis in |- *.
     leibniz (Nat0.incrementation.specification (Nat0.Fast.convert.into.nat0 &n)),
             (Nat0.addition.commutativity Nat.One (Nat0.Fast.convert.into.nat0 &n)) in |- *.
-    ipso (Nat0.subtraction.saturating.inversion.addition (Nat0.Fast.convert.into.nat0 &n) Nat.One).
+    let proof facto
+      := Nat0.subtraction.saturating.inversion.addition (Nat0.Fast.convert.into.nat0 &n) Nat.One.
+    ipso facto.
   }
-  lemma positive : forsome (q : Nat.Fast), ++ &n = Nat0.Fast.Positive q.
-  {
-    match &n with | | p end.
-    - exists Nat.Fast.Unity.
-      quod idem est.
-    - exists (Nat.Fast.increment &p).
-      quod idem est.
-  }
+  let proof positive := incrementation_positivity &n.
   match &positive with | introduction q e end.
   leibniz &e in &back |- *.
   simpl in |- *.
@@ -3088,14 +3038,13 @@ Qed.
 Theorem identity : forall {A : Type} (l : List A), take (List.length l) l = l.
 Proof.
   intros A l.
-  match l with | | a l' by IH end per List.induction.
-  - quod idem est.
-  - lemma facto : take (++ List.length &l') (&a :: &l') = &a :: &l'.
-    {
-      leibniz (taking.increment a l' (List.length l')), IH in |- *.
-      quod idem est.
-    }
-    ipso facto.
+  match l with | | a l' by IH end per List.induction; try? [quod idem est].
+  lemma facto : take (++ List.length &l') (&a :: &l') = &a :: &l'.
+  {
+    leibniz (taking.increment a l' (List.length l')), IH in |- *.
+    quod idem est.
+  }
+  ipso facto.
 Qed.
 
 End taking. (* List.taking *)
@@ -3116,17 +3065,11 @@ Proof.
       mutatis mutandis in |- *.
       leibniz (Nat0.incrementation.specification (Nat0.Fast.convert.into.nat0 &k)),
               (Nat0.addition.commutativity Nat.One (Nat0.Fast.convert.into.nat0 &k)) in |- *.
-      ipso
-        (Nat0.subtraction.saturating.inversion.addition (Nat0.Fast.convert.into.nat0 &k) Nat.One).
+      let proof facto
+        := Nat0.subtraction.saturating.inversion.addition (Nat0.Fast.convert.into.nat0 &k) Nat.One.
+      ipso facto.
     }
-    lemma positive : forsome (q : Nat.Fast), ++ &k = Nat0.Fast.Positive q.
-    {
-      match &k with | | p end.
-      - exists Nat.Fast.Unity.
-        quod idem est.
-      - exists (Nat.Fast.increment &p).
-        quod idem est.
-    }
+    let proof positive := incrementation_positivity &k.
     match &positive with | introduction q e end.
     leibniz &e in &back |- *.
     simpl in |- *.
@@ -3206,11 +3149,10 @@ Proof.
   - intros n.
     quod idem est.
   - intros n.
-    match n with | | p end.
-    + quod idem est.
-    + simpl in |- *.
-      leibniz (IH (Nat0.Fast.sub.saturating (Nat0.Fast.Positive p) 1)) in |- *.
-      quod idem est.
+    match n with | | p end; try? [quod idem est].
+    simpl in |- *.
+    leibniz (IH (Nat0.Fast.sub.saturating (Nat0.Fast.Positive p) 1)) in |- *.
+    quod idem est.
 Qed.
 
 End splitting. (* List.splitting *)
@@ -3229,11 +3171,10 @@ Proof.
         replicate.nat (m + k)%n &a = concat (replicate.nat m &a) (replicate.nat k &a).
   {
     intros m k.
-    match m with | | m' by IH end per Nat.induction.
-    - quod idem est.
-    - simpl in |- *.
-      leibniz &IH in |- *.
-      quod idem est.
+    match m with | | m' by IH end per Nat.induction; try? [quod idem est].
+    simpl in |- *.
+    leibniz &IH in |- *.
+    quod idem est.
   }
   simpl replicate in |- *.
   match q with | Unity | AppendZero (b by IH) | AppendOne (b by IH) end
@@ -3278,13 +3219,12 @@ Proof.
     mutatis mutandis in |- *.
     quod idem est.
   }
-  match n with | | p end.
+  match n with | | p end; try? [quod idem est].
+  simpl replicate in |- *.
+  match p with | Unity | AppendZero (p' by IH) | AppendOne (p' by IH) end per Nat.Fast.induction.
   - quod idem est.
-  - simpl replicate in |- *.
-    match p with | Unity | AppendZero (p' by IH) | AppendOne (p' by IH) end per Nat.Fast.induction.
-    + quod idem est.
-    + ipso (&even _ _ &IH).
-    + ipso (&odd _ _ &IH).
+  - ipso (&even _ _ &IH).
+  - ipso (&odd _ _ &IH).
 Qed.
 
 End replication. (* List.replication *)
@@ -3302,15 +3242,14 @@ Theorem concatenation
 Proof.
   intros l1 l2.
   simpl sum in |- *.
-  match l1 with | | a l1' by IH end per List.induction.
-  - quod idem est.
-  - simpl in |- *.
-    leibniz IH in |- *.
-    leibniz (Nat0.Fast.addition.associativity
-              a (fold.right Nat0.Fast.add Nat0.Fast.Zero l1')
-              (fold.right Nat0.Fast.add Nat0.Fast.Zero l2))
-      in |- *.
-    quod idem est.
+  match l1 with | | a l1' by IH end per List.induction; try? [quod idem est].
+  simpl in |- *.
+  leibniz IH in |- *.
+  leibniz (Nat0.Fast.addition.associativity
+            a (fold.right Nat0.Fast.add Nat0.Fast.Zero l1')
+            (fold.right Nat0.Fast.add Nat0.Fast.Zero l2))
+    in |- *.
+  quod idem est.
 Qed.
 
 End over. (* List.sum.additivity.over *)
@@ -3365,14 +3304,13 @@ Theorem specification
   : forall {A : Type} (p : A -> Bool) (l : List A), count p l = length (filter p l).
 Proof.
   intros A p l.
-  match l with | | a l' by IH end per List.induction.
-  - quod idem est.
+  match l with | | a l' by IH end per List.induction; try? [quod idem est].
+  simpl in |- *.
+  match (p a) with | | end.
   - simpl in |- *.
-    match (p a) with | | end.
-    + simpl in |- *.
-      leibniz IH in |- *.
-      quod idem est.
-    + ipso IH.
+    leibniz IH in |- *.
+    quod idem est.
+  - ipso IH.
 Qed.
 
 Module additivity. (* List.counting.additivity *)
@@ -3385,19 +3323,18 @@ Theorem concatenation
       count p (l1 ++ l2) = count p l1 + count p l2.
 Proof.
   intros A p l1 l2.
-  match &l1 with | | a l1' by IH end per List.induction.
-  - quod idem est.
-  - simpl in |- *.
-    match (&p &a) with | | end.
-    + leibniz &IH in |- *.
-      mutatis mutandis in |- *.
-      let x := Nat0.Fast.convert.into.nat0 (count &p &l1') in |- *.
-      let y := Nat0.Fast.convert.into.nat0 (count &p &l2) in |- *.
-      leibniz (Nat0.incrementation.specification (&x + &y)%n0),
-              (Nat0.incrementation.specification &x),
-              (Nat0.addition.associativity Nat.One &x &y) in |- *.
-      quod idem est.
-    + ipso &IH.
+  match &l1 with | | a l1' by IH end per List.induction; try? [quod idem est].
+  simpl in |- *.
+  match (&p &a) with | | end.
+  - leibniz &IH in |- *.
+    mutatis mutandis in |- *.
+    let x := Nat0.Fast.convert.into.nat0 (count &p &l1') in |- *.
+    let y := Nat0.Fast.convert.into.nat0 (count &p &l2) in |- *.
+    leibniz (Nat0.incrementation.specification (&x + &y)%n0),
+            (Nat0.incrementation.specification &x),
+            (Nat0.addition.associativity Nat.One &x &y) in |- *.
+    quod idem est.
+  - ipso &IH.
 Qed.
 
 End over. (* List.counting.additivity.over *)
@@ -3439,16 +3376,15 @@ Proof.
       mutatis mutandis in |- *.
       quod idem est.
     }
-    match &n with | | k end.
-    + quod idem est.
-    + simpl replicate in |- *.
-      match k with | Unity | AppendZero (k' by IH) | AppendOne (k' by IH) end
-        per Nat.Fast.induction.
-      * simpl in |- *.
-        leibniz &c in |- *.
-        quod idem est.
-      * ipso (&even _ _ &IH).
-      * ipso (&odd _ _ &IH).
+    match &n with | | k end; try? [quod idem est].
+    simpl replicate in |- *.
+    match k with | Unity | AppendZero (k' by IH) | AppendOne (k' by IH) end
+      per Nat.Fast.induction.
+    + simpl in |- *.
+      leibniz &c in |- *.
+      quod idem est.
+    + ipso (&even _ _ &IH).
+    + ipso (&odd _ _ &IH).
   - simpl Support.iverson in |- *.
     lemma even
       : forall (r : List A), count &p r = 0 -> count &p (r ++ r) = 0.
@@ -3466,16 +3402,15 @@ Proof.
       leibniz (counting.additivity.over.concatenation &p &r &r), &e in |- *.
       quod idem est.
     }
-    match &n with | | k end.
-    + quod idem est.
-    + simpl replicate in |- *.
-      match k with | Unity | AppendZero (k' by IH) | AppendOne (k' by IH) end
-        per Nat.Fast.induction.
-      * simpl in |- *.
-        leibniz &c in |- *.
-        quod idem est.
-      * ipso (&even _ &IH).
-      * ipso (&odd _ &IH).
+    match &n with | | k end; try? [quod idem est].
+    simpl replicate in |- *.
+    match k with | Unity | AppendZero (k' by IH) | AppendOne (k' by IH) end
+      per Nat.Fast.induction.
+    + simpl in |- *.
+      leibniz &c in |- *.
+      quod idem est.
+    + ipso (&even _ &IH).
+    + ipso (&odd _ &IH).
 Qed.
 
 Module zero. (* List.counting.zero *)
@@ -3550,12 +3485,15 @@ Proof.
     divide et impera.
     + lemma bm : All (fun (c : &A) . &le &b c = true) &m.
       {
-        ipso
-          (quantification.all.monotonicity
-            (fun (c : &A) (e : &le &a c = true) . &transitive &b &a c &ba e) &am).
+        let proof facto
+          := quantification.all.monotonicity
+              (fun (c : &A) (e : &le &a c = true) . &transitive &b &a c &ba e) &am.
+        ipso facto.
       }
       let proof bam : All (fun (c : &A) . &le &b c = true) (&a :: &m) := conjoin &ba, &bm.
-      ipso (quantification.all.backward.distributivity.over.concatenation (conjoin &bl, &bam)).
+      let proof facto
+        := quantification.all.backward.distributivity.over.concatenation (conjoin &bl, &bam).
+      ipso facto.
     + ipso (&IH &sl' &sm &al' &am).
 Qed.
 
@@ -3618,7 +3556,8 @@ Proof.
         match &m with | cb _ end.
         ipso (quantification.all.forward.specification &al b &cb).
       }
-      ipso (conjoin (quantification.all.backward.specification &below), (&IH &sl)).
+      let proof facto := conjoin (quantification.all.backward.specification &below), (&IH &sl).
+      ipso facto.
     + ipso (&IH &sl).
 Qed.
 
@@ -3639,15 +3578,14 @@ Proof.
   intros A lt irreflexive transitive l1.
   match &l1 with | | a l1' by IH end per List.induction.
   - intros l2 s1 s2 same.
-    match &l2 with | | b l2' end.
-    + quod idem est.
-    + lemma held : (&b :: &l2') contains_member &b.
-      {
-        simpl in |- *.
-        ipso (disjoin (Identity.reflexivity &b), _).
-      }
-      let proof c := modus aequans (&same &b), &held.
-      ex &c quodlibet.
+    match &l2 with | | b l2' end; try? [quod idem est].
+    lemma held : (&b :: &l2') contains_member &b.
+    {
+      simpl in |- *.
+      ipso (disjoin (Identity.reflexivity &b), _).
+    }
+    let proof c := modus aequans (&same &b), &held.
+    ex &c quodlibet.
   - intros l2 s1 s2 same.
     lemma held : (&a :: &l1') contains_member &a.
     {
@@ -3861,14 +3799,12 @@ Lemma length
       length (insert le a l) = ++ length l.
 Proof.
   intros A le a l.
-  match l with | | b l' by IH end per List.induction.
-  - quod idem est.
-  - simpl in |- *.
-    match (le a b) with | | end.
-    + quod idem est.
-    + simpl in |- *.
-      leibniz IH in |- *.
-      quod idem est.
+  match l with | | b l' by IH end per List.induction; try? [quod idem est].
+  simpl in |- *.
+  match (le a b) with | | end; try? [quod idem est].
+  simpl in |- *.
+  leibniz IH in |- *.
+  quod idem est.
 Qed.
 
 (* List.insertion.count *)
@@ -3877,15 +3813,13 @@ Lemma count
       count p (insert le a l) = count p (a :: l).
 Proof.
   intros A le p a l.
-  match &l with | | b l' by IH end per List.induction.
-  - quod idem est.
-  - simpl in |- *.
-    match (&le &a &b) with | | end.
-    + quod idem est.
-    + simpl in |- *.
-      leibniz &IH in |- *.
-      simpl in |- *.
-      match (&p &a) with | | end; match (&p &b) with | | end; quod idem est.
+  match &l with | | b l' by IH end per List.induction; try? [quod idem est].
+  simpl in |- *.
+  match (&le &a &b) with | | end; try? [quod idem est].
+  simpl in |- *.
+  leibniz &IH in |- *.
+  simpl in |- *.
+  match (&p &a) with | | end; match (&p &b) with | | end; quod idem est.
 Qed.
 
 End insertion. (* List.insertion *)
@@ -3906,9 +3840,8 @@ Proof.
     + intro h.
       ipso (disjoin _, &h).
     + intro h.
-      match &h with | f | h' end.
-      * ex &f quodlibet.
-      * ipso &h'.
+      match &h with | f | h' end; try? [quod est absurdum].
+      ipso &h'.
   - intros l2.
     match &l2 with | | c l2' by IH2 end per List.induction.
     + intros b.
@@ -3917,9 +3850,8 @@ Proof.
       * intro h.
         ipso (disjoin &h, _).
       * intro h.
-        match &h with | h' | f end.
-        -- ipso &h'.
-        -- ex &f quodlibet.
+        match &h with | h' | f end; try? [quod est absurdum].
+        ipso &h'.
     + intros b.
       simpl in |- *.
       match (&le &a &c) with | | end.
@@ -3991,7 +3923,8 @@ Proof.
         let y := Nat0.Fast.convert.into.nat0 (length &l2') in |- *.
         leibniz (Nat0.incrementation.specification (++ &x + &y)%n0),
                 (Nat0.incrementation.specification &y) in |- *.
-        ipso (Nat0.addition.left.commutativity (Nat0.Positive Nat.One) (++ &x)%n0 &y).
+        let proof facto := Nat0.addition.left.commutativity (Nat0.Positive Nat.One) (++ &x)%n0 &y.
+        ipso facto.
 Qed.
 
 (* List.merging.count *)
@@ -4080,7 +4013,9 @@ Proof.
             match &k2 with | k | k' end.
             + leibniz &k in |- *.
               ipso &e.
-            + ipso (&transitive &a &c &x &e (quantification.all.forward.specification &c2 &x &k')).
+            + let proof facto
+                := &transitive &a &c &x &e (quantification.all.forward.specification &c2 &x &k').
+              ipso facto.
         }
         let proof facto := conjoin
           (quantification.all.backward.specification &each),
@@ -4104,7 +4039,9 @@ Proof.
             match &k1 with | k | k' end.
             + leibniz &k in |- *.
               ipso &ca.
-            + ipso (&transitive &c &a &x &ca (quantification.all.forward.specification &a1 &x &k')).
+            + let proof facto
+                := &transitive &c &a &x &ca (quantification.all.forward.specification &a1 &x &k').
+              ipso facto.
           - ipso (quantification.all.forward.specification &c2 &x &k2).
         }
         let proof facto := conjoin
@@ -4185,7 +4122,8 @@ Proof.
       + ipso (disjoin e, _).
       + ipso (disjoin _, (IH h')).
     }
-    ipso (insertion.backward.membership &le &b &a (sort.insertion &le &l') facto).
+    let proof facto := insertion.backward.membership &le &b &a (sort.insertion &le &l') facto.
+    ipso facto.
 Qed.
 
 End preservation. (* List.sorting.insertion.backward.preservation *)
@@ -4211,12 +4149,11 @@ Theorem length
       length (sort.insertion le l) = length l.
 Proof.
   intros A le l.
-  match l with | | a l' by IH end per List.induction.
-  - quod idem est.
-  - simpl in |- *.
-    leibniz (insertion.length le a (sort.insertion le l')) in |- *.
-    leibniz IH in |- *.
-    quod idem est.
+  match l with | | a l' by IH end per List.induction; try? [quod idem est].
+  simpl in |- *.
+  leibniz (insertion.length le a (sort.insertion le l')) in |- *.
+  leibniz IH in |- *.
+  quod idem est.
 Qed.
 
 (* List.sorting.insertion.preservation.count *)
@@ -4225,13 +4162,12 @@ Theorem count
       count p (sort.insertion le l) = count p l.
 Proof.
   intros A le p l.
-  match &l with | | a l' by IH end per List.induction.
-  - quod idem est.
-  - simpl in |- *.
-    leibniz (insertion.count &le &p &a (sort.insertion &le &l')) in |- *.
-    simpl in |- *.
-    leibniz &IH in |- *.
-    quod idem est.
+  match &l with | | a l' by IH end per List.induction; try? [quod idem est].
+  simpl in |- *.
+  leibniz (insertion.count &le &p &a (sort.insertion &le &l')) in |- *.
+  simpl in |- *.
+  leibniz &IH in |- *.
+  quod idem est.
 Qed.
 
 End preservation. (* List.sorting.insertion.preservation *)
@@ -4241,6 +4177,31 @@ End insertion. (* List.sorting.insertion *)
 Module merge. (* List.sorting.merge *)
 
 Module push. (* List.sorting.merge.push *)
+
+(* A slot that holds a list merges it into the list pushed, which moves on to
+ * the next slot.
+ *)
+(* List.sorting.merge.push.push_unfolding *)
+Local Lemma push_unfolding
+  : forall {A : Type} (le : A -> A -> Bool) (l : List A) (d : A) (m' : List A)
+      (s : List (List A)),
+      fold.right (List.merge le) [] (sort.merge.push le l ((d :: m') :: s))
+      = fold.right (List.merge le) [] (sort.merge.push le (List.merge le l (d :: m')) s).
+Proof.
+  intros A le l d m' s.
+  quod idem est.
+Qed.
+
+(* Merging the slots from the right takes the first slot last. *)
+(* List.sorting.merge.push.fold_merging *)
+Local Lemma fold_merging
+  : forall {A : Type} (le : A -> A -> Bool) (m : List A) (s : List (List A)),
+      fold.right (List.merge le) [] (m :: s)
+      = List.merge le m (fold.right (List.merge le) [] s).
+Proof.
+  intros A le m s.
+  quod idem est.
+Qed.
 
 (* List.sorting.merge.push.membership *)
 Lemma membership
@@ -4272,9 +4233,11 @@ Proof.
         -- ipso (disjoin _, (modus aequans &r, (disjoin _, &k2))).
       * intro h.
         match &h with | h1 | h2 end.
-        -- ipso (modus aequans &p, (disjoin (modus aequans &q, (disjoin &h1, _)), _)).
+        -- let proof facto := modus aequans &p, (disjoin (modus aequans &q, (disjoin &h1, _)), _).
+           ipso facto.
         -- match (modus aequans &r, &h2) with | j1 | j2 end.
-          ++ ipso (modus aequans &p, (disjoin (modus aequans &q, (disjoin _, &j1)), _)).
+          ++ let proof facto := modus aequans &p, (disjoin (modus aequans &q, (disjoin _, &j1)), _).
+             ipso facto.
           ++ ipso (modus aequans &p, (disjoin _, &j2)).
 Qed.
 
@@ -4297,20 +4260,8 @@ Proof.
                 &le &l (fold.right (List.merge &le) [] &s'))
         in |- *.
       quod idem est.
-    + lemma unfolding
-        : fold.right (List.merge &le) [] (sort.merge.push &le &l ((&d :: &m') :: &s'))
-          = fold.right (List.merge &le) []
-              (sort.merge.push &le (List.merge &le &l (&d :: &m')) &s').
-      {
-        quod idem est.
-      }
-      lemma folding
-        : fold.right (List.merge &le) [] ((&d :: &m') :: &s')
-          = List.merge &le (&d :: &m') (fold.right (List.merge &le) [] &s').
-      {
-        quod idem est.
-      }
-      leibniz &unfolding, (&IH (List.merge &le &l (&d :: &m'))), &folding in |- *.
+    + leibniz (push_unfolding &le &l &d &m' &s'), (&IH (List.merge &le &l (&d :: &m'))),
+        (fold_merging &le (&d :: &m') &s') in |- *.
       leibniz (merging.length &le &l (&d :: &m')),
         (merging.length
           &le (&d :: &m') (fold.right (List.merge &le) [] &s'))
@@ -4338,20 +4289,8 @@ Proof.
     + simpl in |- *.
       leibniz (merging.count &le &p &l (fold.right (List.merge &le) [] &s')) in |- *.
       quod idem est.
-    + lemma unfolding
-        : fold.right (List.merge &le) [] (sort.merge.push &le &l ((&d :: &m') :: &s'))
-          = fold.right (List.merge &le) []
-              (sort.merge.push &le (List.merge &le &l (&d :: &m')) &s').
-      {
-        quod idem est.
-      }
-      lemma folding
-        : fold.right (List.merge &le) [] ((&d :: &m') :: &s')
-          = List.merge &le (&d :: &m') (fold.right (List.merge &le) [] &s').
-      {
-        quod idem est.
-      }
-      leibniz &unfolding, (&IH (List.merge &le &l (&d :: &m'))), &folding in |- *.
+    + leibniz (push_unfolding &le &l &d &m' &s'), (&IH (List.merge &le &l (&d :: &m'))),
+        (fold_merging &le (&d :: &m') &s') in |- *.
       leibniz (merging.count &le &p &l (&d :: &m')),
         (merging.count &le &p (&d :: &m') (fold.right (List.merge &le) [] &s'))
         in |- *.
@@ -4415,7 +4354,8 @@ Proof.
         simpl in |- *.
         ipso (conjoin I, I).
       }
-      ipso (sorting.merge.push.sortedness &total &transitive _ (&a :: []) &single &IH).
+      let proof facto := sorting.merge.push.sortedness &total &transitive _ (&a :: []) &single &IH.
+      ipso facto.
   }
   lemma collapse
     : forall (s : List (List &A)),
@@ -4458,10 +4398,9 @@ Proof.
               (&b :: []) &a),
             &h) with | k1 | k2 end.
     + simpl in &k1.
-      match &k1 with | e | f end.
-      * simpl in |- *.
-        ipso (disjoin &e, _).
-      * ex &f quodlibet.
+      match &k1 with | e | f end; try? [quod est absurdum].
+      simpl in |- *.
+      ipso (disjoin &e, _).
     + simpl in |- *.
       ipso (disjoin _, (&IH &k2)).
 Qed.
@@ -4518,6 +4457,20 @@ End backward. (* List.sorting.merge.backward *)
 
 Module preservation. (* List.sorting.merge.preservation *)
 
+(* The first element of the list goes in last, as a list of its own. *)
+(* List.sorting.merge.preservation.sort_unfolding *)
+Local Lemma sort_unfolding
+  : forall {A : Type} (le : A -> A -> Bool) (a : A) (l : List A),
+      fold.right (List.merge le) []
+        (fold.right (fun (x : A) (s : List (List A)) . sort.merge.push le (x :: []) s) [] (a :: l))
+      = fold.right (List.merge le) []
+          (sort.merge.push le (a :: [])
+            (fold.right (fun (x : A) (s : List (List A)) . sort.merge.push le (x :: []) s) [] l)).
+Proof.
+  intros A le a l.
+  quod idem est.
+Qed.
+
 (* List.sorting.merge.preservation.membership *)
 Theorem membership
   : forall {A : Type} (le : A -> A -> Bool) (a : A) (l : List A),
@@ -4536,33 +4489,23 @@ Theorem length
 Proof.
   intros A le l.
   simpl sort.merge in |- *.
-  match &l with | | a l' by IH end per List.induction.
-  - quod idem est.
-  - lemma unfolding
-      : fold.right (List.merge &le) []
-          (fold.right
-            (fun (x : &A) (s : List (List &A)) . sort.merge.push &le (x :: []) s) [] (&a :: &l'))
-        = fold.right (List.merge &le) []
-            (sort.merge.push &le (&a :: [])
-              (fold.right
-                (fun (x : &A) (s : List (List &A)) . sort.merge.push &le (x :: []) s) [] &l')).
-    {
-      quod idem est.
-    }
-    leibniz &unfolding in |- *.
-    leibniz (sorting.merge.push.length &le
-              (fold.right
-                (fun (x : &A) (s : List (List &A)) . sort.merge.push &le (x :: []) s) [] &l')
-              (&a :: []))
-      in |- *.
-    leibniz &IH in |- *.
-    lemma one : length (&a :: []) = 1.
-    { quod idem est. }
-    lemma cons : length (&a :: &l') = ++ length &l'.
-    { quod idem est. }
-    leibniz &one, &cons in |- *.
-    mutatis mutandis in |- *.
-    ipso (symm (Nat0.incrementation.specification (Nat0.Fast.convert.into.nat0 (length &l')))).
+  match &l with | | a l' by IH end per List.induction; try? [quod idem est].
+  leibniz (sort_unfolding &le &a &l') in |- *.
+  leibniz (sorting.merge.push.length &le
+            (fold.right
+              (fun (x : &A) (s : List (List &A)) . sort.merge.push &le (x :: []) s) [] &l')
+            (&a :: []))
+    in |- *.
+  leibniz &IH in |- *.
+  lemma one : length (&a :: []) = 1.
+  { quod idem est. }
+  lemma cons : length (&a :: &l') = ++ length &l'.
+  { quod idem est. }
+  leibniz &one, &cons in |- *.
+  mutatis mutandis in |- *.
+  let proof facto
+    := symm (Nat0.incrementation.specification (Nat0.Fast.convert.into.nat0 (length &l'))).
+  ipso facto.
 Qed.
 
 (* List.sorting.merge.preservation.count *)
@@ -4572,27 +4515,15 @@ Theorem count
 Proof.
   intros A le p l.
   simpl sort.merge in |- *.
-  match &l with | | a l' by IH end per List.induction.
-  - quod idem est.
-  - lemma unfolding
-      : fold.right (List.merge &le) []
-          (fold.right
-            (fun (x : &A) (s : List (List &A)) . sort.merge.push &le (x :: []) s) [] (&a :: &l'))
-        = fold.right (List.merge &le) []
-            (sort.merge.push &le (&a :: [])
-              (fold.right
-                (fun (x : &A) (s : List (List &A)) . sort.merge.push &le (x :: []) s) [] &l')).
-    {
-      quod idem est.
-    }
-    leibniz &unfolding in |- *.
-    leibniz (sorting.merge.push.count &le &p
-              (fold.right
-                (fun (x : &A) (s : List (List &A)) . sort.merge.push &le (x :: []) s) [] &l')
-              (&a :: []))
-      in |- *.
-    leibniz &IH in |- *.
-    ipso (counting.additivity.over.concatenation &p (&a :: []) &l').
+  match &l with | | a l' by IH end per List.induction; try? [quod idem est].
+  leibniz (sort_unfolding &le &a &l') in |- *.
+  leibniz (sorting.merge.push.count &le &p
+            (fold.right
+              (fun (x : &A) (s : List (List &A)) . sort.merge.push &le (x :: []) s) [] &l')
+            (&a :: []))
+    in |- *.
+  leibniz &IH in |- *.
+  ipso (counting.additivity.over.concatenation &p (&a :: []) &l').
 Qed.
 
 End preservation. (* List.sorting.merge.preservation *)
@@ -4636,7 +4567,8 @@ Proof.
   simpl range in |- *.
   leibniz (&walk (replicate (Nat0.Fast.sub.saturating &stop &start) Unit.introduction) &start)
     in |- *.
-  ipso (replication.length (Nat0.Fast.sub.saturating &stop &start) Unit.introduction).
+  let proof facto := replication.length (Nat0.Fast.sub.saturating &stop &start) Unit.introduction.
+  ipso facto.
 Qed.
 
 Module membership. (* List.enumeration.membership *)
@@ -4949,7 +4881,9 @@ Proof.
     let x := Nat0.Fast.convert.into.nat0 &n in &h |- *.
     leibniz (Nat0.incrementation.specification &x),
             (Nat0.addition.commutativity Nat.One &x) in &h.
-    ipso (modus aequans (Nat0.order.discreteness (Nat0.Fast.convert.into.nat0 &m) &x), &h).
+    let proof facto
+      := modus aequans (Nat0.order.discreteness (Nat0.Fast.convert.into.nat0 &m) &x), &h.
+    ipso facto.
   }
   lemma upper : forall (m : Nat0.Fast) (n : Nat0.Fast), m <= n -> m < ++ n.
   {
@@ -4958,7 +4892,9 @@ Proof.
     let x := Nat0.Fast.convert.into.nat0 &n in &h |- *.
     leibniz (Nat0.incrementation.specification &x),
             (Nat0.addition.commutativity Nat.One &x) in |- *.
-    ipso (modus aequans (Nat0.order.discreteness (Nat0.Fast.convert.into.nat0 &m) &x), &h).
+    let proof facto
+      := modus aequans (Nat0.order.discreteness (Nat0.Fast.convert.into.nat0 &m) &x), &h.
+    ipso facto.
   }
   leibniz (enumeration.inclusive.specification start stop) in |- *.
   divide et impera.
@@ -4972,7 +4908,9 @@ Proof.
     {
       ipso (conjoin low, (&upper _ _ high)).
     }
-    ipso (modus aequans (enumeration.membership.specification start (++ stop) i), bounds).
+    let proof facto
+      := modus aequans (enumeration.membership.specification start (++ stop) i), bounds.
+    ipso facto.
 Qed.
 
 End membership. (* List.enumeration.inclusive.membership *)
@@ -4996,9 +4934,7 @@ Lemma reflexivity
       forall (a : A), le a a = true.
 Proof.
   intros A le total a.
-  match (total a a) with | h | h end.
-  - ipso h.
-  - ipso h.
+  match (total a a) with | h | h end; ipso h.
 Qed.
 
 (* List.comparison.contraposition *)
@@ -5098,15 +5034,12 @@ Proof.
   - intros m.
     match m with | | b m' end; quod idem est.
   - intros m.
-    match m with | | b m' end.
-    + quod idem est.
-    + simpl in |- *.
-      leibniz (@Ordered.antisymmetry _ &compare lt &C &a &b) in |- *.
-      match (&compare &b &a) with | | | end.
-      * quod idem est.
-      * simpl in |- *.
-        ipso (IH &m').
-      * quod idem est.
+    match m with | | b m' end; try? [quod idem est].
+    simpl in |- *.
+    leibniz (@Ordered.antisymmetry _ &compare lt &C &a &b) in |- *.
+    match (&compare &b &a) with | | | end; try? [quod idem est].
+    simpl in |- *.
+    ipso (IH &m').
 Qed.
 
 (* List.comparison.transitivity *)
@@ -5119,44 +5052,37 @@ Proof.
   intros A compare lt C l.
   match l with | | a l' by IH end per List.induction.
   - intros m n h1 h2.
-    match n with | | c n' end.
-    + match m with | | b m' end.
-      * ex h2 quodlibet.
-      * ex h2 quodlibet.
-    + quod idem est.
+    match n with | | c n' end; try? [quod idem est].
+    match m with | | b m' end; ex h2 quodlibet.
   - intros m n h1 h2.
-    match m with | | b m' end.
-    + ex h1 quodlibet.
-    + match n with | | c n' end.
-      * ex h2 quodlibet.
-      * simpl LessThan in &h1, &h2 |- *.
-        simpl in &h1, &h2 |- *.
-        match (&compare &a &b) with | | | end |- ab.
-        -- match (&compare &b &c) with | | | end |- bc.
-          ++ let proof sab := @Ordered.specification _ &compare lt &C &a &b.
-              match &sab with | lab _ end.
-              let proof sbc := @Ordered.specification _ &compare lt &C &b &c.
-              match &sbc with | lbc _ end.
-              let proof sac := @Ordered.specification _ &compare lt &C &a &c.
-              match &sac with | lac _ end.
-              let proof t :=
-                @Ordered.transitivity _ &compare lt &C &a &b &c
-                  (modus aequans &lab, &ab) (modus aequans &lbc, &bc).
-              leibniz (modus aequans &lac, &t) in |- *.
-              quod idem est.
-          ++ let proof sbc := @Ordered.specification _ &compare lt &C &b &c.
-              match &sbc with | _ ebc end.
-              leibniz <- (modus aequans &ebc, &bc), &ab in |- *.
-              quod idem est.
-          ++ ex h2 quodlibet.
-        -- let proof sab := @Ordered.specification _ &compare lt &C &a &b.
-          match &sab with | _ eab end.
-          leibniz (modus aequans &eab, &ab) in |- *.
-          match (&compare &b &c) with | | | end.
-          ++ quod idem est.
-          ++ ipso (IH &m' &n' &h1 &h2).
-          ++ ex h2 quodlibet.
-        -- ex h1 quodlibet.
+    match m with | | b m' end; try? [quod est absurdum].
+    match n with | | c n' end; try? [quod est absurdum].
+    simpl LessThan in &h1, &h2 |- *.
+    simpl in &h1, &h2 |- *.
+    match (&compare &a &b) with | | | end |- ab.
+    +  match (&compare &b &c) with | | | end |- bc.
+      *  let proof sab := @Ordered.specification _ &compare lt &C &a &b.
+          match &sab with | lab _ end.
+          let proof sbc := @Ordered.specification _ &compare lt &C &b &c.
+          match &sbc with | lbc _ end.
+          let proof sac := @Ordered.specification _ &compare lt &C &a &c.
+          match &sac with | lac _ end.
+          let proof t :=
+            @Ordered.transitivity _ &compare lt &C &a &b &c
+              (modus aequans &lab, &ab) (modus aequans &lbc, &bc).
+          leibniz (modus aequans &lac, &t) in |- *.
+          quod idem est.
+      *  let proof sbc := @Ordered.specification _ &compare lt &C &b &c.
+          match &sbc with | _ ebc end.
+          leibniz <- (modus aequans &ebc, &bc), &ab in |- *.
+          quod idem est.
+      *  ex h2 quodlibet.
+    +  let proof sab := @Ordered.specification _ &compare lt &C &a &b.
+      match &sab with | _ eab end.
+      leibniz (modus aequans &eab, &ab) in |- *.
+      match (&compare &b &c) with | | | end; try? [quod idem est | quod est absurdum].
+      ipso (IH &m' &n' &h1 &h2).
+    +  ex h1 quodlibet.
 Qed.
 
 End comparison. (* List.comparison *)
@@ -5173,14 +5099,10 @@ Proof.
   intros A le l.
   divide et impera.
   - intro e.
-    match l with | | a l' end.
-    + quod idem est.
-    + simpl in e.
-      match (maximum le l') with | | m end.
-      * ex e quodlibet.
-      * match (le a m) with end.
-        -- ex e quodlibet.
-        -- ex e quodlibet.
+    match l with | | a l' end; try? [quod idem est].
+    simpl in e.
+    match (maximum le l') with | | m end; try? [quod est absurdum].
+    match (le a m) with end; ex e quodlibet.
   - intro e.
     leibniz e in |- *.
     quod idem est.
@@ -5270,14 +5192,10 @@ Proof.
   intros A le l.
   divide et impera.
   - intro e.
-    match l with | | a l' end.
-    + quod idem est.
-    + simpl in e.
-      match (minimum le l') with | | m end.
-      * ex e quodlibet.
-      * match (le a m) with end.
-        -- ex e quodlibet.
-        -- ex e quodlibet.
+    match l with | | a l' end; try? [quod idem est].
+    simpl in e.
+    match (minimum le l') with | | m end; try? [quod est absurdum].
+    match (le a m) with end; ex e quodlibet.
   - intro e.
     leibniz e in |- *.
     quod idem est.
@@ -5372,10 +5290,9 @@ Proof.
       ex e quodlibet.
   - divide et impera.
     + intro h.
-      match h with | e | f end.
-      * leibniz e in |- *.
-        quod idem est.
-      * ex f quodlibet.
+      match h with | e | f end; try? [quod est absurdum].
+      leibniz e in |- *.
+      quod idem est.
     + intro e.
       lemma same : &a = &b.
       {
@@ -5435,7 +5352,9 @@ Proof.
       leibniz (Iterator.folding.recurrence &f &y &x &a &x' &e),
               (conversion.iterator.recurrence &x &a &x' &e) in |- *.
       simpl in |- *.
-      ipso (&recurse &x' (Exists.introduction &a (refl (Some (&a, &x')%prod))) (&f &y &a)).
+      let proof facto
+        := &recurse &x' (Exists.introduction &a (refl (Some (&a, &x')%prod))) (&f &y &a).
+      ipso facto.
   }
   ipso (WF.recursion (W := Iterator.wf) &step &s &z).
 Qed.
@@ -5474,7 +5393,8 @@ Proof.
     leibniz (conversion.iterator.recurrence &x &a &x' &e) in |- *.
     leibniz <- (Nat0.incrementation.specification
                   (Nat0.Fast.convert.into.nat0 (length (convert.from.iterator &x')))) in |- *.
-    ipso (Nat0.Fast.conversion.incrementation (length (convert.from.iterator &x'))).
+    let proof facto := Nat0.Fast.conversion.incrementation (length (convert.from.iterator &x')).
+    ipso facto.
   }
   lemma doubling
     : forall (b : Nat.Fast),
@@ -5750,9 +5670,10 @@ Proof.
   intros A C l m.
   lemma all : All (fun (a : A) . forall (b : A), Comparable.equal_to a b = true <-> a = b) &l.
   {
-    ipso
-      (quantification.all.backward.specification
-        (fun (a : A) (c : Contains a &l) . Comparable.reflection a)).
+    let proof facto
+      := quantification.all.backward.specification
+          (fun (a : A) (c : Contains a &l) . Comparable.reflection a).
+    ipso facto.
   }
   ipso (equality.local.reflection Comparable.equal_to &l &all &m).
 Qed.
@@ -5805,12 +5726,11 @@ Theorem vanishing
       summation plus zero (fun (_ : X) . zero) l = zero.
 Proof.
   intros X A plus zero M l.
-  match &l with | | x l' by IH end per List.induction.
-  - quod idem est.
-  - simpl in |- *.
-    leibniz &IH in |- *.
-    match (Monoid.identity &zero) with | z _ end.
-    ipso &z.
+  match &l with | | x l' by IH end per List.induction; try? [quod idem est].
+  simpl in |- *.
+  leibniz &IH in |- *.
+  match (Monoid.identity &zero) with | z _ end.
+  ipso &z.
 Qed.
 
 (* List.summation.concatenation *)
@@ -5827,9 +5747,10 @@ Proof.
     ipso &z.
   - simpl in |- *.
     leibniz &IH in |- *.
-    ipso
-      (Semi.Group.associativity
-        (&g &x) (summation &plus &zero &g &l') (summation &plus &zero &g &l2)).
+    let proof facto
+      := Semi.Group.associativity
+          (&g &x) (summation &plus &zero &g &l') (summation &plus &zero &g &l2).
+    ipso facto.
 Qed.
 
 (* List.summation.additivity *)
@@ -5846,9 +5767,10 @@ Proof.
     ipso &z.
   - simpl in |- *.
     leibniz &IH in |- *.
-    ipso
-      (Commutative.interchange
-        (&g1 &x) (&g2 &x) (summation &plus &zero &g1 &l') (summation &plus &zero &g2 &l')).
+    let proof facto
+      := Commutative.interchange
+          (&g1 &x) (&g2 &x) (summation &plus &zero &g1 &l') (summation &plus &zero &g2 &l').
+    ipso facto.
 Qed.
 
 Module homogeneity. (* List.summation.homogeneity *)
@@ -5934,11 +5856,12 @@ Proof.
     ipso (summation.vanishing &l2).
   - simpl in |- *.
     leibniz &IH in |- *.
-    ipso
-      (Identity.symmetry
-        (summation.additivity
-          (fun (y : &Y) . &f &x y)
-          (fun (y : &Y) . summation &plus &zero (fun (x0 : &X) . &f x0 y) &l') &l2)).
+    let proof facto
+      := Identity.symmetry
+          (summation.additivity
+            (fun (y : &Y) . &f &x y)
+            (fun (y : &Y) . summation &plus &zero (fun (x0 : &X) . &f x0 y) &l') &l2).
+    ipso facto.
 Qed.
 
 (* List.summation.homomorphism *)
@@ -5965,11 +5888,10 @@ Theorem mapping
       summation plus zero g (map phi l) = summation plus zero (fun (x : X) . g (phi x)) l.
 Proof.
   intros X Y A plus zero g phi l.
-  match &l with | | x l' by IH end per List.induction.
-  - quod idem est.
-  - simpl in |- *.
-    leibniz &IH in |- *.
-    quod idem est.
+  match &l with | | x l' by IH end per List.induction; try? [quod idem est].
+  simpl in |- *.
+  leibniz &IH in |- *.
+  quod idem est.
 Qed.
 
 (* List.summation.rejection *)
@@ -5988,11 +5910,12 @@ Proof.
     leibniz (&h x &c) in |- *.
     quod idem est.
   }
-  ipso
-    (Identity.transitivity
-      (summation.extensionality &plus &zero
-        (fun (x : &X) . Support.iverson &zero (&g x) (&t x)) (fun (_ : &X) . &zero) &l &same)
-      (summation.vanishing &l)).
+  let proof facto
+    := Identity.transitivity
+        (summation.extensionality &plus &zero
+          (fun (x : &X) . Support.iverson &zero (&g x) (&t x)) (fun (_ : &X) . &zero) &l &same)
+        (summation.vanishing &l).
+  ipso facto.
 Qed.
 
 (* Of a list sorted strictly by [key], [t] picks the one element whose key is
@@ -6026,13 +5949,12 @@ Proof.
       {
         intros z cz.
         let proof az := quantification.all.forward.specification &ax z &cz.
-        match (&t z) with | | end |- d.
-        - let proof kz := modus aequans (&ht z), &d.
-          let proof lz
-            := modus aequans (Ordered.order.strict.reflection (&key &x) (&key z)), &az.
-          leibniz &e, &kz in &lz.
-          ex (Ordered.order.strict.irreflexivity &u &lz) quodlibet.
-        - quod idem est.
+        match (&t z) with | | end |- d; try? [quod idem est].
+        let proof kz := modus aequans (&ht z), &d.
+        let proof lz
+          := modus aequans (Ordered.order.strict.reflection (&key &x) (&key z)), &az.
+        leibniz &e, &kz in &lz.
+        ex (Ordered.order.strict.irreflexivity &u &lz) quodlibet.
       }
       leibniz (summation.rejection &t &g &l' &rest) in |- *.
       match (Monoid.identity (&g &x)) with | _ r end.
@@ -6040,13 +5962,12 @@ Proof.
     + let proof ay := quantification.all.forward.specification &ax &y &yl.
       lemma tx : &t &x = false.
       {
-        match (&t &x) with | | end |- d.
-        - let proof kx := modus aequans (&ht &x), &d.
-          let proof ly
-            := modus aequans (Ordered.order.strict.reflection (&key &x) (&key &y)), &ay.
-          leibniz &kx, &e in &ly.
-          ex (Ordered.order.strict.irreflexivity &u &ly) quodlibet.
-        - quod idem est.
+        match (&t &x) with | | end |- d; try? [quod idem est].
+        let proof kx := modus aequans (&ht &x), &d.
+        let proof ly
+          := modus aequans (Ordered.order.strict.reflection (&key &x) (&key &y)), &ay.
+        leibniz &kx, &e in &ly.
+        ex (Ordered.order.strict.irreflexivity &u &ly) quodlibet.
       }
       leibniz &tx, (&IH &sl &yl &e) in |- *.
       match (Monoid.identity (&g &y)) with | z _ end.
@@ -6060,11 +5981,10 @@ Theorem catamorphism
       = fold.right (fun (x : X) (acc : A) . plus (g x) acc) zero l.
 Proof.
   intros X A plus zero g l.
-  match &l with | | x l' by IH end per List.induction.
-  - quod idem est.
-  - simpl in |- *.
-    leibniz &IH in |- *.
-    quod idem est.
+  match &l with | | x l' by IH end per List.induction; try? [quod idem est].
+  simpl in |- *.
+  leibniz &IH in |- *.
+  quod idem est.
 Qed.
 
 (* [sum] and [product] are the summation of the elements themselves, under
@@ -6079,7 +5999,9 @@ Theorem sum
       summation Nat0.Fast.add Nat0.Fast.Zero (fun (x : Nat0.Fast) . x) l = List.sum l.
 Proof.
   intro l.
-  ipso (summation.catamorphism Nat0.Fast.add Nat0.Fast.Zero (fun (x : Nat0.Fast) . x) &l).
+  let proof facto
+    := summation.catamorphism Nat0.Fast.add Nat0.Fast.Zero (fun (x : Nat0.Fast) . x) &l.
+  ipso facto.
 Qed.
 
 (* List.summation.specialization.product *)
@@ -6095,1394 +6017,6 @@ End specialization. (* List.summation.specialization *)
 
 End summation. (* List.summation *)
 
-Module Plus. (* List.Plus *)
-
-(* A non-empty list: one element, or one element in front of a non-empty
- * list. It differs from [List] in one constructor: where a list ends with
- * [Nil], this ends with an element, so every value has a first element and
- * the operations that read one are total.
- *
- * The name is that of the Kleene plus. Over an alphabet [A], [A*] (the
- * Kleene star) is every word of zero letters or more, and [A+] every word
- * of one letter or more, the empty word left out. [List A] is the first,
- * so the type of the second is [List.Plus A], written [List+ A].
- *)
-(* List.Plus.T *)
-Inductive T (A : Type) : Type :=
-  | One  : A -> T A
-  | Cons : A -> T A -> T A.
-
-Arguments One  {A} a.
-Arguments Cons {A} a x.
-
-Abbreviation Plus := T.
-
-(* [List] gives the same token its own meaning in [principia_list_scope]; a scope
- * or a delimiter says which is meant.
- *)
-Notation "a :: x" := (Cons a x)
-  : principia_list_plus_scope.
-
-(* [ [a] ] is the list of that one element, so a literal ends where [List]'s
- * ends with [ [] ]: [ a :: b :: [c] ] against [ a :: b :: c :: [] ]. The
- * brackets are a closed token and take no level, as [ [] ] does not.
- *)
-Notation "[ a ]" := (One a)
-  : principia_list_plus_scope.
-
-(* Both scopes are open; this type's own, opened later, wins where a token is
- * in both, so the [List] readings below carry [%list].
- *)
-Local Open Scope principia_list_scope.
-Local Open Scope principia_list_plus_scope.
-
-(* The eliminator that [match ... per] takes, written out. *)
-(* List.Plus.induction *)
-Definition induction
-  : forall (A : Type) (P : Plus A -> Prop),
-      (forall (a : A), P (One a)) ->
-      (forall (a : A) (x : Plus A), P x -> P (Cons a x)) ->
-      (forall (x : Plus A), P x)
-  := fun (A : Type) (P : Plus A -> Prop)
-      (base : forall (a : A), P (One a))
-      (step : forall (a : A) (x : Plus A), P x -> P (Cons a x)) .
-      fix go (x : Plus A) : P x :=
-        match x with
-        | One a     => base a
-        | Cons a x' => step a x' (go x')
-        end.
-
-(* List.Plus.head *)
-(* [forall {A : Type}, Plus A -> A] *)
-Definition head := fun {A : Type} (x : Plus A) .
-  match x with
-  | One  a   => a
-  | Cons a _ => a
-  end.
-
-(* List.Plus.last *)
-(* [forall {A : Type}, Plus A -> A] *)
-Fixpoint last {A : Type} (x : Plus A) : A :=
-  match x with
-  | One  a    => a
-  | Cons _ x' => last x'
-  end.
-
-(* The count is a [Nat.Fast] rather than a [Nat0.Fast]: no value of this type
- * holds nothing, so the zero would name a case that cannot arise.
- *)
-(* List.Plus.length *)
-(* [forall {A : Type}, Plus A -> Nat.Fast] *)
-Fixpoint length {A : Type} (x : Plus A) : Nat.Fast :=
-  match x with
-  | One  _    => Nat.Fast.Unity
-  | Cons _ x' => Nat.Fast.increment (length x')
-  end.
-
-Module convert. (* List.Plus.convert *)
-
-Module into. (* List.Plus.convert.into *)
-
-(* The forgetful map into [List]: every operation of [List] is reachable
- * through it, and a law proved there transports along it.
- *)
-(* List.Plus.convert.into.list *)
-(* [forall {A : Type}, Plus A -> List A] *)
-Fixpoint list {A : Type} (x : Plus A) : List A :=
-  match x with
-  | One  a    => (a :: [])%list
-  | Cons a x' => (a :: list x')%list
-  end.
-
-End into. (* List.Plus.convert.into *)
-
-End convert. (* List.Plus.convert *)
-
-(* Joining two non-empty lists needs no empty case: the left one runs out
- * at an element, which is put in front of the right one.
- *)
-(* List.Plus.concat *)
-(* [forall {A : Type}, Plus A -> Plus A -> Plus A] *)
-Fixpoint concat {A : Type} (x : Plus A) (y : Plus A)
-  : Plus A :=
-  match x with
-  | One  a    => a :: y
-  | Cons a x' => a :: concat x' y
-  end.
-
-Notation "x ++ y" := (concat x y)
-  : principia_list_plus_scope.
-
-(* List.Plus.reverse *)
-(* [forall {A : Type}, Plus A -> Plus A] *)
-Fixpoint reverse {A : Type} (x : Plus A) : Plus A :=
-  match x with
-  | One  a    => One a
-  | Cons a x' => reverse x' ++ One a
-  end.
-
-(* Membership, defined by recursion into [Prop]: at [One b] there is one
- * element to be equal to, and at [Cons b x'] either that one or a member
- * of the rest.
- *)
-(* List.Plus.Contains *)
-(* [forall {A : Type}, A -> Plus A -> Prop] *)
-Fixpoint Contains {A : Type} (a : A) (x : Plus A) : Prop :=
-  match x with
-  | One  b    => a = b
-  | Cons b x' => a = b \/ Contains a x'
-  end.
-
-(* As for [List], the laws below read membership through [Container]. *)
-Instance List_Plus_container
-  : forall {A : Type}, Container (Plus A) A :=
-  fun (A : Type) . ({| Container.Contains := @Contains A |}).
-
-Local Open Scope principia_container_scope.
-
-(* List.Plus.map *)
-(* [forall {A : Type} {B : Type}, (A -> B) -> Plus A -> Plus B] *)
-Fixpoint map {A : Type} {B : Type} (f : A -> B) (x : Plus A)
-  : Plus B :=
-  match x with
-  | One  a    => One (f a)
-  | Cons a x' => f a :: map f x'
-  end.
-
-(* The greatest element under [le], with no [Option] around it: every value
- * of this type carries one. [le a b] answers whether [a] may precede [b],
- * as it does for [insert] and [sort.insertion].
- *)
-(* List.Plus.maximum *)
-(* [forall {A : Type}, (A -> A -> Bool) -> Plus A -> A] *)
-Fixpoint maximum {A : Type} (le : A -> A -> Bool) (x : Plus A) : A :=
-  match x with
-  | One  a    => a
-  | Cons a x' =>
-      match le a (maximum le x') with
-      | true  => maximum le x'
-      | false => a
-      end
-  end.
-
-(* List.Plus.minimum *)
-(* [forall {A : Type}, (A -> A -> Bool) -> Plus A -> A] *)
-Fixpoint minimum {A : Type} (le : A -> A -> Bool) (x : Plus A) : A :=
-  match x with
-  | One  a    => a
-  | Cons a x' =>
-      match le a (minimum le x') with
-      | true  => a
-      | false => minimum le x'
-      end
-  end.
-
-(* [x] and [y] are as long as each other, and [tester] passes each element of
- * [x] with the element of [y] at its place. [tester] is bound outside the
- * [fix], so the recursion carries the two lists only.
- *)
-(* List.Plus.equal_to *)
-(* [forall {A : Type}, (A -> A -> Bool) -> Plus A -> Plus A -> Bool] *)
-Definition equal_to := fun {A : Type} (tester : A -> A -> Bool) .
-  fix go (x : Plus A) (y : Plus A) : Bool :=
-    match x, y with
-    | One a,     One b     => tester a b
-    | Cons a x', Cons b y' => (tester a b && go x' y')%bool
-    | _,         _         => false
-    end.
-
-Module test. (* List.Plus.test *)
-
-(* Whether [a] is an element of [x], each element tested by [Comparable]. *)
-(* List.Plus.test.member *)
-(* [forall {A : Type} {C : Comparable A}, A -> Plus A -> Bool] *)
-Fixpoint member {A : Type} {C : Comparable A} (a : A) (x : Plus A) : Bool :=
-  match x with
-  | One  b    => Comparable.equal_to a b
-  | Cons b x' => (Comparable.equal_to a b || member a x')%bool
-  end.
-
-End test. (* List.Plus.test *)
-
-Module concatenation. (* List.Plus.concatenation *)
-
-(* List.Plus.concatenation.associativity *)
-Theorem associativity
-  : forall {A : Type} (x : Plus A) (y : Plus A)
-      (z : Plus A),
-      (x ++ y) ++ z = x ++ (y ++ z).
-Proof.
-  intros A x y z.
-  match x with | a | a x' by IH end per Plus.induction.
-  - quod idem est.
-  - simpl in |- *.
-    leibniz IH in |- *.
-    quod idem est.
-Qed.
-
-End concatenation. (* List.Plus.concatenation *)
-
-Module length. (* List.Plus.length *)
-
-Module additivity. (* List.Plus.length.additivity *)
-
-Module over. (* List.Plus.length.additivity.over *)
-
-(* List.Plus.length.additivity.over.concatenation *)
-Theorem concatenation
-  : forall {A : Type} (x : Plus A) (y : Plus A),
-      length (x ++ y) = (length x + length y)%nat_fast.
-Proof.
-  intros A x y.
-  match x with | a | a x' by IH end per Plus.induction.
-  - simpl in |- *.
-    mutatis mutandis in |- *.
-    quod idem est.
-  - simpl in |- *.
-    leibniz IH in |- *.
-    mutatis mutandis in |- *.
-    quod idem est.
-Qed.
-
-End over. (* List.Plus.length.additivity.over *)
-
-End additivity. (* List.Plus.length.additivity *)
-
-End length. (* List.Plus.length *)
-
-Module membership. (* List.Plus.membership *)
-
-Module distributivity. (* List.Plus.membership.distributivity *)
-
-Module over. (* List.Plus.membership.distributivity.over *)
-
-(* List.Plus.membership.distributivity.over.concatenation *)
-Theorem concatenation
-  : forall {A : Type} (a : A) (x : Plus A) (y : Plus A),
-      (x ++ y) contains_member a <-> x contains_member a \/ y contains_member a.
-Proof.
-  intros A a x y.
-  match x with | b | b x' by IH end per Plus.induction.
-  - simpl in |- *.
-    divide et impera.
-    + intro h.
-      ipso h.
-    + intro h.
-      ipso h.
-  - simpl in |- *.
-    divide et impera.
-    + intro h.
-      match h with | e | h' end.
-      * ipso (disjoin (disjoin e, _), _).
-      * modus aequans IH, h' |- d.
-        match d with | m | m end.
-        -- ipso (disjoin (disjoin _, m), _).
-        -- ipso (disjoin _, m).
-    + intro h.
-      match h with | c | m end.
-      * match c with | e | m end.
-        -- ipso (disjoin e, _).
-        -- modus aequans IH, (disjoin m, _) |- h'.
-          ipso (disjoin _, h').
-      * modus aequans IH, (disjoin _, m) |- h'.
-        ipso (disjoin _, h').
-Qed.
-
-End over. (* List.Plus.membership.distributivity.over *)
-
-End distributivity. (* List.Plus.membership.distributivity *)
-
-(* List.Plus.membership.reflection *)
-Theorem reflection
-  : forall {A : Type} {C : Comparable A} (a : A) (x : Plus A),
-      Assert (test.member a x) <-> x contains_member a.
-Proof.
-  intros A C a x.
-  lemma head : forall (b : &A), Assert (Comparable.equal_to &a b) <-> &a = b.
-  {
-    intro b.
-    ipso (Biconditional.transitivity (Assert.specification _) (Comparable.reflection &a b)).
-  }
-  simpl Container.Contains, List_Plus_container in |- *.
-  match &x with | b | b x' by IH end per Plus.induction.
-  - simpl test.member, Plus.Contains in |- *.
-    ipso (&head &b).
-  - simpl test.member, Plus.Contains in |- *.
-    ipso
-      (Biconditional.transitivity (Assert.disjunction _ _)
-        (Disjunction.congruence (&head &b) &IH)).
-Qed.
-
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@List.Plus.membership.reflection) :: known ().
-
-End membership. (* List.Plus.membership *)
-
-Module reversal. (* List.Plus.reversal *)
-
-Module antidistributivity. (* List.Plus.reversal.antidistributivity *)
-
-Module over. (* List.Plus.reversal.antidistributivity.over *)
-
-(* List.Plus.reversal.antidistributivity.over.concatenation *)
-Theorem concatenation
-  : forall {A : Type} (x : Plus A) (y : Plus A),
-      reverse (x ++ y) = reverse y ++ reverse x.
-Proof.
-  intros A x y.
-  match x with | a | a x' by IH end per Plus.induction.
-  - quod idem est.
-  - simpl in |- *.
-    leibniz IH in |- *.
-    ipso (concatenation.associativity (reverse y) (reverse x') [a]).
-Qed.
-
-End over. (* List.Plus.reversal.antidistributivity.over *)
-
-End antidistributivity. (* List.Plus.reversal.antidistributivity *)
-
-(* List.Plus.reversal.involution *)
-Theorem involution
-  : forall {A : Type} (x : Plus A), reverse (reverse x) = x.
-Proof.
-  intros A x.
-  match x with | a | a x' by IH end per Plus.induction.
-  - quod idem est.
-  - simpl in |- *.
-    leibniz (reversal.antidistributivity.over.concatenation (reverse x') [a]) in |- *.
-    simpl in |- *.
-    leibniz IH in |- *.
-    quod idem est.
-Qed.
-
-End reversal. (* List.Plus.reversal *)
-
-Module mapping. (* List.Plus.mapping *)
-
-(* List.Plus.mapping.identity *)
-Theorem identity
-  : forall (A : Type) (x : Plus A), map (fun (a : A) . a) x = x.
-Proof.
-  intros A x.
-  match x with | a | a x' by IH end per Plus.induction.
-  - quod idem est.
-  - simpl in |- *.
-    leibniz IH in |- *.
-    quod idem est.
-Qed.
-
-(* List.Plus.mapping.composition *)
-Theorem composition
-  : forall (A : Type) (B : Type) (C : Type) (f : A -> B) (g : B -> C)
-      (x : Plus A),
-      map g (map f x) = map (fun (a : A) . g (f a)) x.
-Proof.
-  intros A B C f g x.
-  match x with | a | a x' by IH end per Plus.induction.
-  - quod idem est.
-  - simpl in |- *.
-    leibniz IH in |- *.
-    quod idem est.
-Qed.
-
-Module preservation. (* List.Plus.mapping.preservation *)
-
-(* List.Plus.mapping.preservation.membership *)
-Theorem membership
-  : forall {A : Type} {B : Type} (f : A -> B) (a : A) (x : Plus A),
-      x contains_member a -> (map f x) contains_member f a.
-Proof.
-  intros A B f a x.
-  match x with | b | b x' by IH end per Plus.induction.
-  - simpl in |- *.
-    intro e.
-    leibniz e in |- *.
-    quod idem est.
-  - simpl in |- *.
-    intro h.
-    match h with | e | h' end.
-    + lemma facto : &f &a = &f &b.
-      {
-        leibniz e in |- *.
-        quod idem est.
-      }
-      ipso (disjoin facto, _).
-    + ipso (disjoin _, (IH h')).
-Qed.
-
-End preservation. (* List.Plus.mapping.preservation *)
-
-End mapping. (* List.Plus.mapping *)
-
-Module maximum. (* List.Plus.maximum *)
-
-(* Neither law below needs a premise that the list is non-empty, nor reads a
- * [Some]: what [List] states around an [Option] is stated here about the
- * element itself.
- *)
-(* List.Plus.maximum.bound *)
-Theorem bound
-  : forall {A : Type} {le : A -> A -> Bool},
-      (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
-      (forall (a : A) (b : A) (c : A),
-        le a b = true -> le b c = true -> le a c = true) ->
-      forall (x : Plus A) (a : A),
-        x contains_member a -> le a (maximum le x) = true.
-Proof.
-  intros A le total transitive x.
-  match x with | b | b x' by IH end per Plus.induction.
-  - intros a h.
-    simpl in |- *.
-    simpl in h.
-    leibniz h in |- *.
-    ipso (List.comparison.reflexivity total b).
-  - intros a h.
-    simpl in h.
-    simpl in |- *.
-    match (le b (maximum le x')) with end |- s.
-    + match h with | e | m end.
-      * leibniz e in |- *.
-        ipso s.
-      * ipso (IH a m).
-    + let proof ha := List.comparison.contraposition total s.
-      match h with | e | m end.
-      * leibniz e in |- *.
-        ipso (List.comparison.reflexivity total b).
-      * ipso (transitive a (maximum le x') b (IH a m) ha).
-Qed.
-
-(* List.Plus.maximum.membership *)
-Theorem membership
-  : forall {A : Type} (le : A -> A -> Bool) (x : Plus A),
-      x contains_member maximum le x.
-Proof.
-  intros A le x.
-  match x with | b | b x' by IH end per Plus.induction.
-  - quod idem est.
-  - simpl in |- *.
-    match (le b (maximum le x')) with end |- s.
-    + ipso (disjoin _, IH).
-    + ipso (disjoin (refl b), _).
-Qed.
-
-End maximum. (* List.Plus.maximum *)
-
-Module minimum. (* List.Plus.minimum *)
-
-(* List.Plus.minimum.bound *)
-Theorem bound
-  : forall {A : Type} {le : A -> A -> Bool},
-      (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
-      (forall (a : A) (b : A) (c : A),
-        le a b = true -> le b c = true -> le a c = true) ->
-      forall (x : Plus A) (a : A),
-        x contains_member a -> le (minimum le x) a = true.
-Proof.
-  intros A le total transitive x.
-  match x with | b | b x' by IH end per Plus.induction.
-  - intros a h.
-    simpl in |- *.
-    simpl in h.
-    leibniz h in |- *.
-    ipso (List.comparison.reflexivity total b).
-  - intros a h.
-    simpl in h.
-    simpl in |- *.
-    match (le b (minimum le x')) with end |- s.
-    + match h with | e | m end.
-      * leibniz e in |- *.
-        ipso (List.comparison.reflexivity total b).
-      * ipso (transitive b (minimum le x') a s (IH a m)).
-    + let proof ha := List.comparison.contraposition total s.
-      match h with | e | m end.
-      * leibniz e in |- *.
-        ipso ha.
-      * ipso (IH a m).
-Qed.
-
-(* List.Plus.minimum.membership *)
-Theorem membership
-  : forall {A : Type} (le : A -> A -> Bool) (x : Plus A),
-      x contains_member minimum le x.
-Proof.
-  intros A le x.
-  match x with | b | b x' by IH end per Plus.induction.
-  - quod idem est.
-  - simpl in |- *.
-    match (le b (minimum le x')) with end |- s.
-    + ipso (disjoin (refl b), _).
-    + ipso (disjoin _, IH).
-Qed.
-
-End minimum. (* List.Plus.minimum *)
-
-Module conversion. (* List.Plus.conversion *)
-
-(* The three laws below say that [convert.into.list] keeps the join, the
- * count and membership, so a statement about a [List.Plus] can be moved to
- * its list and a [List] law brought back.
- *)
-Module distributivity. (* List.Plus.conversion.distributivity *)
-
-Module over. (* List.Plus.conversion.distributivity.over *)
-
-(* List.Plus.conversion.distributivity.over.concatenation *)
-Theorem concatenation
-  : forall {A : Type} (x : Plus A) (y : Plus A),
-      convert.into.list (x ++ y) = List.concat (convert.into.list x) (convert.into.list y).
-Proof.
-  intros A x y.
-  match x with | a | a x' by IH end per Plus.induction.
-  - quod idem est.
-  - simpl in |- *.
-    leibniz IH in |- *.
-    quod idem est.
-Qed.
-
-End over. (* List.Plus.conversion.distributivity.over *)
-
-End distributivity. (* List.Plus.conversion.distributivity *)
-
-(* List.Plus.conversion.length *)
-Theorem length
-  : forall {A : Type} (x : Plus A),
-      List.length (convert.into.list x) = length x.
-Proof.
-  intros A x.
-  match x with | a | a x' by IH end per Plus.induction.
-  - quod idem est.
-  - simpl in |- *.
-    leibniz IH in |- *.
-    quod idem est.
-Qed.
-
-(* List.Plus.conversion.membership *)
-Theorem membership
-  : forall {A : Type} (a : A) (x : Plus A),
-      x contains_member a <-> List.Contains a (convert.into.list x).
-Proof.
-  intros A a x.
-  match x with | b | b x' by IH end per Plus.induction.
-  - simpl in |- *.
-    divide et impera.
-    + intro e.
-      ipso (disjoin e, _).
-    + intro h.
-      match h with | e | f end.
-      * ipso e.
-      * ex f quodlibet.
-  - simpl in |- *.
-    divide et impera.
-    + intro h.
-      match h with | e | m end.
-      * ipso (disjoin e, _).
-      * modus aequans IH, m |- m'.
-        ipso (disjoin _, m').
-    + intro h.
-      match h with | e | m end.
-      * ipso (disjoin e, _).
-      * modus aequans IH, m |- m'.
-        ipso (disjoin _, m').
-Qed.
-
-(* The [Option] that [List]'s extrema carry is about emptiness and nothing
- * else: on a list that came from here it is always a [Some], and what it
- * wraps is the answer this type gives outright.
- *)
-(* List.Plus.conversion.maximum *)
-Theorem maximum
-  : forall {A : Type} (le : A -> A -> Bool) (x : Plus A),
-      List.maximum le (convert.into.list x) = Some (maximum le x).
-Proof.
-  intros A le x.
-  match x with | a | a x' by IH end per Plus.induction.
-  - quod idem est.
-  - simpl in |- *.
-    leibniz IH in |- *.
-    simpl in |- *.
-    match (le a (maximum le x')) with end |- s; quod idem est.
-Qed.
-
-(* List.Plus.conversion.minimum *)
-Theorem minimum
-  : forall {A : Type} (le : A -> A -> Bool) (x : Plus A),
-      List.minimum le (convert.into.list x) = Some (minimum le x).
-Proof.
-  intros A le x.
-  match x with | a | a x' by IH end per Plus.induction.
-  - quod idem est.
-  - simpl in |- *.
-    leibniz IH in |- *.
-    simpl in |- *.
-    match (le a (minimum le x')) with end |- s; quod idem est.
-Qed.
-
-End conversion. (* List.Plus.conversion *)
-
-Module equality. (* List.Plus.equality *)
-
-(* List.Plus.equality.reflection *)
-Theorem reflection
-  : forall {A : Type} {C : Comparable A} (x : Plus A) (y : Plus A),
-      equal_to Comparable.equal_to x y = true <-> x = y.
-Proof.
-  intros A C x y.
-  divide et impera.
-  - extro &y.
-    match &x with | One a | Cons a (x' by IH) end per Plus.induction.
-    + intros y e.
-      match &y with | b | b y' end.
-      * simpl in &e.
-        let proof ra : Comparable.equal_to &a &b = true <-> &a = &b := Comparable.reflection &a &b.
-        leibniz (modus aequans &ra, &e) in |- *.
-        quod idem est.
-      * ex &e quodlibet.
-    + intros y e.
-      match &y with | b | b y' end.
-      * ex &e quodlibet.
-      * simpl in &e.
-        modus aequans (Bool.conjunction.truth.specification _ _), &e |- s.
-        match &s with | ea er end.
-        let proof ra : Comparable.equal_to &a &b = true <-> &a = &b := Comparable.reflection &a &b.
-        leibniz (modus aequans &ra, &ea), (&IH &y' &er) in |- *.
-        quod idem est.
-  - intro e.
-    leibniz <- &e in |- *.
-    rm &e.
-    match &x with | One a | Cons a (x' by IH) end per Plus.induction.
-    + let proof ra : Comparable.equal_to &a &a = true <-> &a = &a := Comparable.reflection &a &a.
-      ipso (modus aequans &ra, (Identity.reflexivity &a)).
-    + let proof ra : Comparable.equal_to &a &a = true <-> &a = &a := Comparable.reflection &a &a.
-      let proof ta := modus aequans &ra, (Identity.reflexivity &a).
-      let proof parts := conjoin &ta, &IH.
-      modus aequans
-        (Bool.conjunction.truth.specification
-          (Comparable.equal_to &a &a) (equal_to Comparable.equal_to &x' &x')),
-        &parts |- whole.
-      ipso &whole.
-Qed.
-
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@List.Plus.equality.reflection) :: known ().
-
-End equality. (* List.Plus.equality *)
-
-(* A non-empty list walks as the list it forgets into. *)
-Instance List_Plus_iterable
-  : forall {A : Type}, Iterable (Plus A) A :=
-  fun (A : Type) .
-    ({| Iterable.State := List A
-      ; Iterable.seed := fun (x : Plus A) . convert.into.list x
-      ; Iterable.iterator :=
-          {| Iterator.next := fun (l : List A) . List.pop l ; Iterator.wf := List.wf |} |}).
-
-Module iteration. (* List.Plus.iteration *)
-
-(* List.Plus.iteration.specification *)
-Theorem specification
-  : forall {A : Type} (x : Plus A),
-      List.convert.from.iterator (Iterable.seed x) = convert.into.list x.
-Proof.
-  intros A x.
-  ipso (List.conversion.iterator.identity (convert.into.list &x)).
-Qed.
-
-End iteration. (* List.Plus.iteration *)
-
-(* A list tells its values apart when its elements do. *)
-Instance List_Plus_comparable
-  : forall {A : Type} {C : Comparable A}, Comparable (Plus A) :=
-  fun (A : Type) (C : Comparable A) .
-    ({| Comparable.equal_to := equal_to Comparable.equal_to
-      ; Comparable.reflection := equality.reflection |}).
-
-End Plus. (* List.Plus *)
-
-Abbreviation Plus := Plus.T.
-
-(* [List+ A] is [List.Plus A], written as the Kleene plus of [List]. *)
-Notation "'List+'" := Plus.
-
-Module Heterogeneous. (* List.Heterogeneous *)
-
-(* A list whose every place has a type of its own, the one [types] gives it:
- * the n-ary product, a [Product] of the first element and the rest, ending in
- * [Unit].
- *)
-(* List.Heterogeneous.T *)
-(* [List Type -> Type] *)
-Fixpoint T (types : List Type) : Type :=
-  match types with
-  | []          => Unit
-  | A :: types' => Product A (T types')
-  end.
-
-Abbreviation Heterogeneous := T.
-
-(* Parsing only: the constructors are [Product]'s and [Unit]'s, which print by
- * their own notations everywhere else.
- *)
-Notation "[]" := Unit.introduction (only parsing)
-  : principia_list_heterogeneous_scope.
-
-Notation "a :: x" := (Product.introduction a x) (only parsing)
-  : principia_list_heterogeneous_scope.
-
-(* The type at place [i], counted from [Nat0.Zero]; past the end it is [Unit],
- * a place where [get] answers [None].
- *)
-(* List.Heterogeneous.Element *)
-(* [List Type -> Nat0 -> Type] *)
-Fixpoint Element (types : List Type) (i : Nat0) : Type :=
-  match types with
-  | []          => Unit
-  | A :: types' =>
-      match i with
-      | Nat0.Zero                        => A
-      | Nat0.Positive Nat.One            => Element types' Nat0.Zero
-      | Nat0.Positive (Nat.Successor i') => Element types' i'
-      end
-  end.
-
-(* The element at place [i], [None] past the end; the index is peeled as
- * [List.nth] peels it.
- *)
-(* List.Heterogeneous.get *)
-(* [forall {types : List Type},
- *    Heterogeneous types -> forall (i : Nat0), Option (Element types i)]
- *)
-Fixpoint get {types : List Type}
-  : Heterogeneous types -> forall (i : Nat0), Option (Element types i) :=
-  match types return Heterogeneous types -> forall (i : Nat0), Option (Element types i) with
-  | []          => fun (_ : Unit) (i : Nat0) . None
-  | A :: types' =>
-      fun (x : Product A (Heterogeneous types')) (i : Nat0) .
-        match x with
-        | Product.introduction a x' =>
-            match i return Option (Element (A :: types') i) with
-            | Nat0.Zero                        => Some a
-            | Nat0.Positive Nat.One            => get x' Nat0.Zero
-            | Nat0.Positive (Nat.Successor i') => get x' i'
-            end
-        end
-  end.
-
-(* List.Heterogeneous.concat *)
-(* [forall {types1 : List Type} {types2 : List Type},
- *    Heterogeneous types1 -> Heterogeneous types2 -> Heterogeneous (types1 ++ types2)]
- *)
-Fixpoint concat {types1 : List Type} {types2 : List Type}
-  : Heterogeneous types1 -> Heterogeneous types2 -> Heterogeneous (types1 ++ types2) :=
-  match types1 return
-    Heterogeneous types1 -> Heterogeneous types2 -> Heterogeneous (types1 ++ types2) with
-  | []           => fun (_ : Unit) (y : Heterogeneous types2) . y
-  | A :: types1' =>
-      fun (x : Product A (Heterogeneous types1')) (y : Heterogeneous types2) .
-        match x with
-        | Product.introduction a x' => Product.introduction a (concat x' y)
-        end
-  end.
-
-(* The inverse of [concat]: the first [length types1] places, and the rest. *)
-(* List.Heterogeneous.split *)
-(* [forall {types1 : List Type} {types2 : List Type},
- *    Heterogeneous (types1 ++ types2) -> Product (Heterogeneous types1) (Heterogeneous types2)]
- *)
-Fixpoint split {types1 : List Type} {types2 : List Type}
-  : Heterogeneous (types1 ++ types2) -> Product (Heterogeneous types1) (Heterogeneous types2) :=
-  match types1 return
-    Heterogeneous (types1 ++ types2) -> Product (Heterogeneous types1) (Heterogeneous types2) with
-  | []           => fun (z : Heterogeneous types2) . Product.introduction Unit.introduction z
-  | A :: types1' =>
-      fun (z : Product A (Heterogeneous (types1' ++ types2))) .
-        match z with
-        | Product.introduction a z' =>
-            match split (types1 := types1') (types2 := types2) z' with
-            | Product.introduction x y => Product.introduction (Product.introduction a x) y
-            end
-        end
-  end.
-
-Module convert. (* List.Heterogeneous.convert *)
-
-Module into. (* List.Heterogeneous.convert.into *)
-
-(* List.Heterogeneous.convert.into.product *)
-(* [forall {A : Type} {B : Type}, Heterogeneous (A :: B :: []) -> Product A B] *)
-Definition product
-  : forall {A : Type} {B : Type}, Heterogeneous (A :: B :: []) -> Product A B
-  := fun {A : Type} {B : Type} (x : Heterogeneous (A :: B :: [])) .
-       match x with
-       | Product.introduction a (Product.introduction b _) => Product.introduction a b
-       end.
-
-End into. (* List.Heterogeneous.convert.into *)
-
-Module from. (* List.Heterogeneous.convert.from *)
-
-(* List.Heterogeneous.convert.from.product *)
-(* [forall {A : Type} {B : Type}, Product A B -> Heterogeneous (A :: B :: [])] *)
-Definition product
-  : forall {A : Type} {B : Type}, Product A B -> Heterogeneous (A :: B :: [])
-  := fun {A : Type} {B : Type} (p : Product A B) .
-       match p with
-       | Product.introduction a b =>
-           Product.introduction a (Product.introduction b Unit.introduction)
-       end.
-
-End from. (* List.Heterogeneous.convert.from *)
-
-End convert. (* List.Heterogeneous.convert *)
-
-Module conversion. (* List.Heterogeneous.conversion *)
-
-Module product. (* List.Heterogeneous.conversion.product *)
-
-(* List.Heterogeneous.conversion.product.retraction *)
-Theorem retraction
-  : forall {A : Type} {B : Type} (p : Product A B),
-      convert.into.product (convert.from.product p) = p.
-Proof.
-  intros A B p.
-  match &p with | a b end.
-  quod idem est.
-Qed.
-
-(* List.Heterogeneous.conversion.product.section *)
-Theorem section
-  : forall {A : Type} {B : Type} (x : Heterogeneous (A :: B :: [])),
-      convert.from.product (convert.into.product x) = x.
-Proof.
-  intros A B x.
-  match &x with | a rest end.
-  match &rest with | b u end.
-  match &u with | end.
-  quod idem est.
-Qed.
-
-End product. (* List.Heterogeneous.conversion.product *)
-
-End conversion. (* List.Heterogeneous.conversion *)
-
-Module retrieval. (* List.Heterogeneous.retrieval *)
-
-(* List.Heterogeneous.retrieval.first *)
-Theorem first
-  : forall {A : Type} {types : List Type} (a : A) (x : Heterogeneous types),
-      get (types := A :: types) (Product.introduction a x) Nat0.Zero = Some a.
-Proof.
-  intros A types a x.
-  quod idem est.
-Qed.
-
-(* List.Heterogeneous.retrieval.boundary *)
-Theorem boundary
-  : forall {types : List Type} (x : Heterogeneous types),
-      get x (Nat0.Fast.convert.into.nat0 (length types)) = None.
-Proof.
-  intro types.
-  match types with | | A types' by IH end per List.induction.
-  - intro x.
-    quod idem est.
-  - intro x.
-    match &x with | a x' end.
-    lemma cons
-      : Nat0.Fast.convert.into.nat0 (length (&A :: &types'))
-        = Nat0.increment (Nat0.Fast.convert.into.nat0 (length &types')).
-    {
-      ipso (Nat0.Fast.conversion.incrementation (length &types')).
-    }
-    leibniz &cons in |- *.
-    match (Nat0.Fast.convert.into.nat0 (length &types')) with | | p end.
-    + simpl in |- *.
-      ipso (&IH &x').
-    + simpl in |- *.
-      ipso (&IH &x').
-Qed.
-
-End retrieval. (* List.Heterogeneous.retrieval *)
-
-Module concatenation. (* List.Heterogeneous.concatenation *)
-
-Module inversion. (* List.Heterogeneous.concatenation.inversion *)
-
-(* List.Heterogeneous.concatenation.inversion.splitting *)
-Theorem splitting
-  : forall {types1 : List Type} {types2 : List Type} (z : Heterogeneous (types1 ++ types2)),
-      concat (Product.first (split z)) (Product.second (split z)) = z.
-Proof.
-  intros types1 types2.
-  match types1 with | | A types1' by IH end per List.induction.
-  - intro z.
-    quod idem est.
-  - intro z.
-    match &z with | a z' end.
-    simpl in |- *.
-    let proof h := &IH &z'.
-    match (split (types1 := &types1') (types2 := &types2) &z') with | x y end.
-    simpl in &h |- *.
-    leibniz &h in |- *.
-    (* The two pairs differ only in how their second type is written,
-     * [Heterogeneous (types1' ++ types2)] against its unfolding.
-     *)
-    quod idem est.
-Qed.
-
-End inversion. (* List.Heterogeneous.concatenation.inversion *)
-
-End concatenation. (* List.Heterogeneous.concatenation *)
-
-Module splitting. (* List.Heterogeneous.splitting *)
-
-Module inversion. (* List.Heterogeneous.splitting.inversion *)
-
-(* List.Heterogeneous.splitting.inversion.concatenation *)
-Theorem concatenation
-  : forall {types1 : List Type} {types2 : List Type}
-      (x : Heterogeneous types1) (y : Heterogeneous types2),
-      split (concat x y) = Product.introduction x y.
-Proof.
-  intros types1 types2.
-  match types1 with | | A types1' by IH end per List.induction.
-  - intros x y.
-    match &x with | end.
-    quod idem est.
-  - intros x y.
-    match &x with | a x' end.
-    simpl in |- *.
-    leibniz (&IH &x' &y) in |- *.
-    quod idem est.
-Qed.
-
-End inversion. (* List.Heterogeneous.splitting.inversion *)
-
-End splitting. (* List.Heterogeneous.splitting *)
-
-End Heterogeneous. (* List.Heterogeneous *)
-
-Abbreviation Heterogeneous := Heterogeneous.T.
-
-Module Fixed. (* List.Fixed *)
-
-Module Plus. (* List.Fixed.Plus *)
-
-(* A list of exactly [k] elements of [A], [k] a [Nat] and so at least one:
- * [k] nested [Product]s of [A] ending in [Unit], the values a heterogeneous
- * list of [k] places of type [A] has. It is computed from [k] itself rather
- * than from a [List Type], which would put [A] a universe below [List]'s own
- * operations and leave no room for the instances of [Fixed]. The name is
- * that of [List.Plus]: one element or more.
- *)
-(* List.Fixed.Plus.T *)
-(* [Nat -> Type -> Type] *)
-Fixpoint T (k : Nat) (A : Type) : Type :=
-  match k with
-  | Nat.One          => Product A Unit
-  | Nat.Successor k' => Product A (T k' A)
-  end.
-
-Abbreviation Plus := T.
-
-(* List.Fixed.Plus.map *)
-(* [forall {A : Type} {B : Type}, (A -> B) -> forall {k : Nat}, Plus k A -> Plus k B] *)
-Fixpoint map {A : Type} {B : Type} (f : A -> B) {k : Nat} : Plus k A -> Plus k B :=
-  match k return Plus k A -> Plus k B with
-  | Nat.One          =>
-      fun (x : Product A Unit) .
-        match x with
-        | Product.introduction a u => Product.introduction (f a) u
-        end
-  | Nat.Successor k' =>
-      fun (x : Product A (Plus k' A)) .
-        match x with
-        | Product.introduction a x' => Product.introduction (f a) (map f (k := k') x')
-        end
-  end.
-
-Module convert. (* List.Fixed.Plus.convert *)
-
-Module into. (* List.Fixed.Plus.convert.into *)
-
-(* List.Fixed.Plus.convert.into.list *)
-(* [forall {A : Type} {k : Nat}, Plus k A -> List A] *)
-Fixpoint list {A : Type} {k : Nat} : Plus k A -> List A :=
-  match k return Plus k A -> List A with
-  | Nat.One          =>
-      fun (x : Product A Unit) .
-        match x with
-        | Product.introduction a _ => a :: []
-        end
-  | Nat.Successor k' =>
-      fun (x : Product A (Plus k' A)) .
-        match x with
-        | Product.introduction a x' => a :: list (k := k') x'
-        end
-  end.
-
-End into. (* List.Fixed.Plus.convert.into *)
-
-Module from. (* List.Fixed.Plus.convert.from *)
-
-(* The length is given, since a list of any other length has no answer. *)
-(* List.Fixed.Plus.convert.from.list *)
-(* [forall {A : Type} (k : Nat), List A -> Option (Plus k A)] *)
-Fixpoint list {A : Type} (k : Nat) (l : List A) : Option (Plus k A) :=
-  match k return Option (Plus k A) with
-  | Nat.One          =>
-      match l with
-      | a :: [] => Some (Product.introduction a Unit.introduction)
-      | _       => None
-      end
-  | Nat.Successor k' =>
-      match l with
-      | []      => None
-      | a :: l' => Option.map (Product.introduction a) (list k' l')
-      end
-  end.
-
-End from. (* List.Fixed.Plus.convert.from *)
-
-End convert. (* List.Fixed.Plus.convert *)
-
-Module conversion. (* List.Fixed.Plus.conversion *)
-
-Module list. (* List.Fixed.Plus.conversion.list *)
-
-(* List.Fixed.Plus.conversion.list.retraction *)
-Theorem retraction
-  : forall {A : Type} {k : Nat} (x : Plus k A), convert.from.list k (convert.into.list x) = Some x.
-Proof.
-  intros A k.
-  match k with | | k' by IH end per Nat.induction.
-  - intro x.
-    match &x with | a u end.
-    match &u with | end.
-    quod idem est.
-  - intro x.
-    match &x with | a x' end.
-    simpl in |- *.
-    leibniz (&IH &x') in |- *.
-    simpl in |- *.
-    (* The two pairs differ only in how their second type is written,
-     * [Plus k' A] against its unfolding.
-     *)
-    quod idem est.
-Qed.
-
-(* List.Fixed.Plus.conversion.list.length *)
-Theorem length
-  : forall {A : Type} {k : Nat} (x : Plus k A),
-      List.length (convert.into.list x) = Nat.Fast.convert.from.nat k.
-Proof.
-  intros A k.
-  match k with | | k' by IH end per Nat.induction.
-  - intro x.
-    match &x with | a u end.
-    quod idem est.
-  - intro x.
-    match &x with | a x' end.
-    simpl in |- *.
-    leibniz (&IH &x') in |- *.
-    quod idem est.
-Qed.
-
-(* List.Fixed.Plus.conversion.list.naturality *)
-Theorem naturality
-  : forall {A : Type} {B : Type} (f : A -> B) {k : Nat} (x : Plus k A),
-      convert.into.list (map f x) = List.map f (convert.into.list x).
-Proof.
-  intros A B f k.
-  match k with | | k' by IH end per Nat.induction.
-  - intro x.
-    match &x with | a u end.
-    quod idem est.
-  - intro x.
-    match &x with | a x' end.
-    simpl in |- *.
-    leibniz (&IH &x') in |- *.
-    quod idem est.
-Qed.
-
-End list. (* List.Fixed.Plus.conversion.list *)
-
-End conversion. (* List.Fixed.Plus.conversion *)
-
-(* A list of a fixed length walks as the list it converts into. *)
-Instance List_Fixed_Plus_iterable
-  : forall {k : Nat} {A : Type}, Iterable (Plus k A) A :=
-  fun (k : Nat) (A : Type) .
-    ({| Iterable.State := List A
-      ; Iterable.seed := fun (x : Plus k A) . convert.into.list x
-      ; Iterable.iterator :=
-          {| Iterator.next := fun (l : List A) . List.pop l ; Iterator.wf := List.wf |} |}).
-
-Module iteration. (* List.Fixed.Plus.iteration *)
-
-(* List.Fixed.Plus.iteration.specification *)
-Theorem specification
-  : forall {k : Nat} {A : Type} (x : Plus k A),
-      List.convert.from.iterator (Iterable.seed x) = convert.into.list x.
-Proof.
-  intros k A x.
-  ipso (List.conversion.iterator.identity (convert.into.list &x)).
-Qed.
-
-End iteration. (* List.Fixed.Plus.iteration *)
-
-End Plus. (* List.Fixed.Plus *)
-
-Abbreviation Plus := Plus.T.
-
-(* A list of exactly [n] elements, all of type [A]: [Unit] for none, else a
- * [Plus].
- *)
-(* List.Fixed.T *)
-(* [Nat0 -> Type -> Type] *)
-Definition T := fun (n : Nat0) (A : Type) .
-  match n with
-  | Nat0.Zero       => Unit
-  | Nat0.Positive k => Plus k A
-  end.
-
-Abbreviation Fixed := T.
-
-(* List.Fixed.map *)
-(* [forall {n : Nat0} {A : Type} {B : Type}, (A -> B) -> Fixed n A -> Fixed n B] *)
-Definition map
-  : forall {n : Nat0} {A : Type} {B : Type}, (A -> B) -> Fixed n A -> Fixed n B
-  := fun {n : Nat0} {A : Type} {B : Type} (f : A -> B) .
-       match n return Fixed n A -> Fixed n B with
-       | Nat0.Zero       => fun (x : Unit) . x
-       | Nat0.Positive k => Plus.map f (k := k)
-       end.
-
-Module convert. (* List.Fixed.convert *)
-
-Module into. (* List.Fixed.convert.into *)
-
-(* List.Fixed.convert.into.list *)
-(* [forall {n : Nat0} {A : Type}, Fixed n A -> List A] *)
-Definition list
-  : forall {n : Nat0} {A : Type}, Fixed n A -> List A
-  := fun {n : Nat0} {A : Type} .
-       match n return Fixed n A -> List A with
-       | Nat0.Zero       => fun (_ : Unit) . []
-       | Nat0.Positive k => Plus.convert.into.list (k := k)
-       end.
-
-End into. (* List.Fixed.convert.into *)
-
-Module from. (* List.Fixed.convert.from *)
-
-(* The length is given, since a list of any other length has no answer. *)
-(* List.Fixed.convert.from.list *)
-(* [forall (n : Nat0) {A : Type}, List A -> Option (Fixed n A)] *)
-Definition list
-  : forall (n : Nat0) {A : Type}, List A -> Option (Fixed n A)
-  := fun (n : Nat0) {A : Type} (l : List A) .
-       match n return Option (Fixed n A) with
-       | Nat0.Zero       =>
-           match l with
-           | [] => Some Unit.introduction
-           | _  => None
-           end
-       | Nat0.Positive k => Plus.convert.from.list k l
-       end.
-
-End from. (* List.Fixed.convert.from *)
-
-End convert. (* List.Fixed.convert *)
-
-(* List.Fixed.get *)
-(* [forall {n : Nat0} {A : Type}, Fixed n A -> Nat0.Fast -> Option A] *)
-Definition get := fun {n : Nat0} {A : Type} (x : Fixed n A) (i : Nat0.Fast) .
-  nth (convert.into.list x) i.
-
-(* List.Fixed.equal_to *)
-(* [forall {n : Nat0} {A : Type}, (A -> A -> Bool) -> Fixed n A -> Fixed n A -> Bool] *)
-Definition equal_to := fun {n : Nat0} {A : Type} (tester : A -> A -> Bool) (x : Fixed n A)
-                         (y : Fixed n A) .
-  List.equal_to tester (convert.into.list x) (convert.into.list y).
-
-(* [a] is an element of [x], read on the list of its elements. *)
-(* List.Fixed.Contains *)
-(* [forall {n : Nat0} {A : Type}, A -> Fixed n A -> Prop] *)
-Definition Contains := fun {n : Nat0} {A : Type} (a : A) (x : Fixed n A) .
-  List.Contains a (convert.into.list x).
-
-Module test. (* List.Fixed.test *)
-
-(* Whether [a] is an element of [x], read on the list of its elements. *)
-(* List.Fixed.test.member *)
-(* [forall {n : Nat0} {A : Type} {C : Comparable A}, A -> Fixed n A -> Bool] *)
-Definition member := fun {n : Nat0} {A : Type} {C : Comparable A} (a : A) (x : Fixed n A) .
-  List.test.member a (convert.into.list x).
-
-End test. (* List.Fixed.test *)
-
-Module conversion. (* List.Fixed.conversion *)
-
-Module list. (* List.Fixed.conversion.list *)
-
-(* List.Fixed.conversion.list.retraction *)
-Theorem retraction
-  : forall {n : Nat0} {A : Type} (x : Fixed n A),
-      convert.from.list n (convert.into.list x) = Some x.
-Proof.
-  intros n A x.
-  match &n with | | k end.
-  - match &x with | end.
-    simpl in |- *.
-    (* The two sides differ only in how the type under [Some] is written,
-     * [Fixed Nat0.Zero A] against [Unit].
-     *)
-    quod idem est.
-  - simpl in |- *.
-    ipso (Fixed.Plus.conversion.list.retraction &x).
-Qed.
-
-(* List.Fixed.conversion.list.length *)
-Theorem length
-  : forall {n : Nat0} {A : Type} (x : Fixed n A),
-      List.length (convert.into.list x) = Nat0.Fast.convert.from.nat0 n.
-Proof.
-  intros n A x.
-  match &n with | | k end.
-  - quod idem est.
-  - simpl in |- *.
-    ipso (Fixed.Plus.conversion.list.length &x).
-Qed.
-
-(* List.Fixed.conversion.list.injectivity *)
-Theorem injectivity
-  : forall {n : Nat0} {A : Type} (x : Fixed n A) (y : Fixed n A),
-      convert.into.list x = convert.into.list y -> x = y.
-Proof.
-  intros n A x y e.
-  let proof hx := Fixed.conversion.list.retraction &x.
-  let proof hy := Fixed.conversion.list.retraction &y.
-  leibniz &e in &hx.
-  leibniz &hy in &hx.
-  ipso (Option.some.injectivity &hx).
-Qed.
-
-(* List.Fixed.conversion.list.naturality *)
-Theorem naturality
-  : forall {n : Nat0} {A : Type} {B : Type} (f : A -> B) (x : Fixed n A),
-      convert.into.list (map f x) = List.map f (convert.into.list x).
-Proof.
-  intros n A B f x.
-  match &n with | | k end.
-  - quod idem est.
-  - simpl in |- *.
-    ipso (Fixed.Plus.conversion.list.naturality &f &x).
-Qed.
-
-End list. (* List.Fixed.conversion.list *)
-
-End conversion. (* List.Fixed.conversion *)
-
-Module membership. (* List.Fixed.membership *)
-
-(* List.Fixed.membership.reflection *)
-Theorem reflection
-  : forall {n : Nat0} {A : Type} {C : Comparable A} (a : A) (x : Fixed n A),
-      Assert (test.member a x) <-> Contains a x.
-Proof.
-  intros n A C a x.
-  simpl test.member, Contains in |- *.
-  ipso (List.membership.reflection &a (convert.into.list &x)).
-Qed.
-
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@List.Fixed.membership.reflection) :: known ().
-
-End membership. (* List.Fixed.membership *)
-
-Module mapping. (* List.Fixed.mapping *)
-
-(* List.Fixed.mapping.identity *)
-Theorem identity
-  : forall {n : Nat0} {A : Type} (x : Fixed n A), map (fun (a : A) . a) x = x.
-Proof.
-  intros n A x.
-  let proof h := Fixed.conversion.list.naturality (fun (a : A) . a) &x.
-  leibniz (List.mapping.identity (convert.into.list &x)) in &h.
-  ipso (Fixed.conversion.list.injectivity _ _ &h).
-Qed.
-
-(* List.Fixed.mapping.composition *)
-Theorem composition
-  : forall {n : Nat0} {A : Type} {B : Type} {C : Type} (f : A -> B) (g : B -> C)
-      (x : Fixed n A),
-      map g (map f x) = map (fun (a : A) . g (f a)) x.
-Proof.
-  intros n A B C f g x.
-  let proof h := Fixed.conversion.list.naturality &g (map &f &x).
-  leibniz (Fixed.conversion.list.naturality &f &x) in &h.
-  leibniz (List.mapping.composition &f &g (convert.into.list &x)) in &h.
-  leibniz <- (Fixed.conversion.list.naturality (fun (a : A) . &g (&f a)) &x) in &h.
-  ipso (Fixed.conversion.list.injectivity _ _ &h).
-Qed.
-
-End mapping. (* List.Fixed.mapping *)
-
-Module equality. (* List.Fixed.equality *)
-
-(* List.Fixed.equality.reflection *)
-Theorem reflection
-  : forall {n : Nat0} {A : Type} {C : Comparable A} (x : Fixed n A) (y : Fixed n A),
-      equal_to Comparable.equal_to x y = true <-> x = y.
-Proof.
-  intros n A C x y.
-  simpl equal_to in |- *.
-  let proof h := List.equality.reflection (convert.into.list &x) (convert.into.list &y).
-  divide et impera.
-  - intro t.
-    ipso (Fixed.conversion.list.injectivity &x &y (modus aequans &h, &t)).
-  - intro e.
-    leibniz &e in &h |- *.
-    ipso (modus aequans &h, (Identity.reflexivity (convert.into.list &y))).
-Qed.
-
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@List.Fixed.equality.reflection) :: known ().
-
-End equality. (* List.Fixed.equality *)
-
-(* A list of a fixed length walks as the list it converts into. *)
-Instance List_Fixed_iterable
-  : forall {n : Nat0} {A : Type}, Iterable (Fixed n A) A :=
-  fun (n : Nat0) (A : Type) .
-    ({| Iterable.State := List A
-      ; Iterable.seed := fun (x : Fixed n A) . convert.into.list x
-      ; Iterable.iterator :=
-          {| Iterator.next := fun (l : List A) . List.pop l ; Iterator.wf := List.wf |} |}).
-
-Module iteration. (* List.Fixed.iteration *)
-
-(* List.Fixed.iteration.specification *)
-Theorem specification
-  : forall {n : Nat0} {A : Type} (x : Fixed n A),
-      List.convert.from.iterator (Iterable.seed x) = convert.into.list x.
-Proof.
-  intros n A x.
-  ipso (List.conversion.iterator.identity (convert.into.list &x)).
-Qed.
-
-End iteration. (* List.Fixed.iteration *)
-
-(* A list of a fixed length tells its values apart when its elements do. *)
-Instance List_Fixed_comparable
-  : forall {n : Nat0} {A : Type} {C : Comparable A}, Comparable (Fixed n A) :=
-  fun (n : Nat0) (A : Type) (C : Comparable A) .
-    ({| Comparable.equal_to := equal_to Comparable.equal_to
-      ; Comparable.reflection := equality.reflection |}).
-
-End Fixed. (* List.Fixed *)
-
-Abbreviation Fixed := Fixed.T.
-
 End List. (* List *)
 
 Abbreviation List := List.T.
@@ -7491,29 +6025,15 @@ Existing Instance List.List_comparable.
 
 Existing Instance List.List_ordered.
 
-Existing Instance List.Plus.List_Plus_comparable.
-
-Existing Instance List.Fixed.List_Fixed_comparable.
-
 Existing Instance List.List_container.
 
-Existing Instance List.Plus.List_Plus_container.
-
 Existing Instance List.List_iterable.
-
-Existing Instance List.Plus.List_Plus_iterable.
-
-Existing Instance List.Fixed.List_Fixed_iterable.
-
-Existing Instance List.Fixed.Plus.List_Fixed_Plus_iterable.
 
 (* Only the notations are exported, not the constructors: [ [] ] and [::] are
  * the spellings a file that imports this one wants, while [Nil] and [Cons]
  * are the names a second container would collide with.
  *)
 Export (notations) List.
-Export (notations) List.Plus.
-Export (notations) List.Heterogeneous.
 
 (* The plugin behind [String Notation] finds the list type by this name and
  * builds a list by constructor position, so [Nil] stays the first
@@ -7546,46 +6066,3 @@ Instance List_monad
 Instance List_sized
   : forall {A : Type}, Sized (List A) :=
   fun (A : Type) . ({| Sized.cardinality := @List.length A |}).
-
-Instance List_Fixed_functor
-  : forall {n : Nat0}, Functor (List.Fixed n) :=
-  fun (n : Nat0) .
-    ({| Functor.map         := fun (A : Type) (B : Type) . @List.Fixed.map n A B
-      ; Functor.identity    := @List.Fixed.mapping.identity n
-      ; Functor.composition := @List.Fixed.mapping.composition n |}).
-
-(* The count is the length the type fixes, in binary. *)
-Instance List_Fixed_sized
-  : forall {n : Nat0} {A : Type}, Sized (List.Fixed n A) :=
-  fun (n : Nat0) (A : Type) .
-    ({| Sized.cardinality := fun (_ : List.Fixed n A) . Nat0.Fast.convert.from.nat0 n |}).
-
-Instance List_Fixed_container
-  : forall {n : Nat0} {A : Type}, Container (List.Fixed n A) A :=
-  fun (n : Nat0) (A : Type) .
-    ({| Container.Contains := @List.Fixed.Contains n A |}).
-
-(* Only a semigroup, where [List] is a monoid: the identity would be an empty
- * non-empty list.
- *)
-Instance List_Plus_concat_semigroup
-  : forall {A : Type}, Semi.Group (@List.Plus.concat A) :=
-  fun (A : Type) .
-    ({| Semi.Group.associativity := @List.Plus.concatenation.associativity A |}).
-
-Instance List_Plus_functor
-  : Functor List.Plus :=
-  {| Functor.map         := fun (A : Type) (B : Type) . List.Plus.map
-   ; Functor.identity    := @List.Plus.mapping.identity
-   ; Functor.composition := @List.Plus.mapping.composition |}.
-
-(* The count is a [Nat.Fast], which [Sized] takes as the positive case of a
- * [Nat0.Fast]: the class has to admit an empty container, this type
- * never is one.
- *)
-Instance List_Plus_sized
-  : forall {A : Type}, Sized (List+ A) :=
-  fun (A : Type) .
-    ({| Sized.cardinality :=
-          fun (x : List+ A) .
-            List.Plus.length x |}).

@@ -20,6 +20,9 @@ From Principia Require Export Coding.Machine.Unsigned.U8.
 From Principia Require Export Types.Base.Bool.
 From Principia Require Export Types.Base.Comparison.
 From Principia Require Export Types.Collection.List.
+From Principia Require Export Types.Collection.List.Fixed.
+From Principia Require Export Types.Collection.List.Heterogeneous.
+From Principia Require Export Types.Collection.List.Plus.
 From Principia Require Export Types.Former.Assert.
 From Principia Require Export Types.Former.Option.
 From Principia Require Export Types.Literal.Literal.

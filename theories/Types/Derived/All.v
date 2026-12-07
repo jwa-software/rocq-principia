@@ -15,6 +15,9 @@ From Principia Require Export Core.All.
 From Principia Require Export Algebra.All.
 From Principia Require Export Types.Base.Bool.
 From Principia Require Export Types.Collection.List.
+From Principia Require Export Types.Collection.List.Fixed.
+From Principia Require Export Types.Collection.List.Heterogeneous.
+From Principia Require Export Types.Collection.List.Plus.
 From Principia Require Export Types.Number.Nat.
 From Principia Require Export Types.Number.Nat.Fast.
 From Principia Require Export Types.Number.Nat0.

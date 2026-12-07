@@ -36,6 +36,9 @@ From Principia Require Export Types.Collection.Bag.
 From Principia Require Export Types.Collection.Graph.
 From Principia Require Export Types.Collection.Interval.
 From Principia Require Export Types.Collection.List.
+From Principia Require Export Types.Collection.List.Fixed.
+From Principia Require Export Types.Collection.List.Heterogeneous.
+From Principia Require Export Types.Collection.List.Plus.
 From Principia Require Export Types.Collection.Map.
 From Principia Require Export Types.Collection.Menge.
 From Principia Require Export Types.Collection.Range.

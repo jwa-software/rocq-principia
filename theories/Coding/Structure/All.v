@@ -16,6 +16,9 @@ From Principia Require Export Core.All.
 From Principia Require Export Types.Base.Bool.
 From Principia Require Export Types.Base.Unit.
 From Principia Require Export Types.Collection.List.
+From Principia Require Export Types.Collection.List.Fixed.
+From Principia Require Export Types.Collection.List.Heterogeneous.
+From Principia Require Export Types.Collection.List.Plus.
 From Principia Require Export Types.Collection.Tree.Heap.
 From Principia Require Export Types.Former.Option.
 From Principia Require Export Types.Former.Product.

@@ -5,6 +5,7 @@
 From Principia Require Import Algebra.Semi.Group.
 From Principia Require Import Core.All.
 From Principia Require Import Types.Collection.List.
+From Principia Require Import Types.Collection.List.Plus.
 From Principia Require Import Types.Collection.Map.
 From Principia Require Import Types.Former.Option.
 From Principia Require Import Types.Number.Integer.

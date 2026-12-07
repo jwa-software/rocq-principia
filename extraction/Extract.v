@@ -92,6 +92,9 @@ Extraction "Principia.ml"
   Principia.Coding.Machine.Signed.I32.I32
   Principia.Coding.Machine.Signed.I64.I64
   Principia.Types.Collection.List.List
+  Principia.Types.Collection.List.Plus.List
+  Principia.Types.Collection.List.Heterogeneous.List
+  Principia.Types.Collection.List.Fixed.List
   Principia.Types.Collection.Tree.Tree
   Principia.Types.Collection.Tree.Bst.Tree
   Principia.Types.Collection.Tree.Avl.Tree
