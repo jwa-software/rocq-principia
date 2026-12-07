@@ -5,7 +5,11 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 # Changelog
 
-The releases 0.7.1 to 0.21.0 list their pull requests; each pull request's description lists its breaking changes, every name removed or renamed with what replaces it.
+The releases 0.7.1 to 0.21.1 list their pull requests; each pull request's description lists its breaking changes, every name removed or renamed with what replaces it.
+
+## 0.21.1 -- 2026-12-07
+
+- feat(Language): add the lambda calculus with the Church-Rosser theorem, simple types and strong normalization (#280)
 
 ## 0.21.0 -- 2026-12-07
 
