@@ -254,6 +254,22 @@ Example language_all_delivers_imp_pointer_separation_frame
            (Imp.Pointer.Assertion.Conjunction.Separating q r)
   := Imp.Pointer.Separation.frame.
 
+Example language_all_delivers_imp_pointer_separation_derivable_mutation
+  : Imp.Pointer.Separation.Derivable
+      (fun (s : Imp.State) (h : Memory.Heap) .
+        forsome (v : Integer),
+          Imp.Pointer.Assertion.PointsTo
+            (Imp.Arithmetic.Number 5%z) (List.Plus.One (Imp.Arithmetic.Number v)) s h)
+      (Imp.Pointer.Mutation (Imp.Arithmetic.Number 5%z) (Imp.Arithmetic.Number 7%z))
+      (Imp.Pointer.Assertion.PointsTo
+        (Imp.Arithmetic.Number 5%z) (List.Plus.One (Imp.Arithmetic.Number 7%z)))
+  := Imp.Pointer.Separation.Derivable.mutation _ _.
+
+Example language_all_delivers_imp_pointer_separation_soundness
+  : forall (p : Imp.Pointer.Assertion) (c : Imp.Pointer) (q : Imp.Pointer.Assertion),
+      Imp.Pointer.Separation.Derivable p c q -> Imp.Pointer.Separation.Valid p c q
+  := Imp.Pointer.Separation.soundness.
+
 Example language_all_delivers_lambda
   : Lambda
   := Lambda.Abstraction (Lambda.Abstraction (Lambda.Index 1%n0)).

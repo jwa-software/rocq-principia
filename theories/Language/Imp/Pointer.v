@@ -629,6 +629,88 @@ Proof.
   ipso (conjoin &g1, (conjoin &d', &e4)).
 Qed.
 
+(* A heap equivalent to the one cell [a] holding [v] holds [v] at [a]. *)
+(* Imp.Pointer.points_to_retrieval *)
+Local Lemma points_to_retrieval
+  : forall (h : Memory.Heap) (a : Integer) (v : Integer),
+      Map.Sorted.Equivalent h (Map.Sorted.insert a v Memory.Heap.empty)
+      -> Map.Sorted.find a h = Some v.
+Proof.
+  intros h a v e.
+  ipso (trans (&e &a), (Map.Sorted.insertion.retrieval &a &v Memory.Heap.empty)).
+Qed.
+
+(* Writing [w] at [a] in a heap equivalent to [m] with [v] at [a] gives [m]
+ * with [w] at [a].
+ *)
+(* Imp.Pointer.insertion_overwriting *)
+Local Lemma insertion_overwriting
+  : forall (h : Memory.Heap) (m : Memory.Heap) (a : Integer) (v : Integer) (w : Integer),
+      Map.Sorted.Equivalent h (Map.Sorted.insert a v m)
+      -> Map.Sorted.Equivalent (Map.Sorted.insert a w h) (Map.Sorted.insert a w m).
+Proof.
+  intros h m a v w e.
+  simpl Map.Sorted.Equivalent in |- *.
+  intro b.
+  match (Ordered.equal_to Integer.compare &b &a) with | | end |- t.
+  - let proof q
+      := modus aequans
+           (Ordered.comparison.equality.reflection (compare := Integer.compare) &b &a), &t.
+    leibniz &q in |- *.
+    ipso (trans (Map.Sorted.insertion.retrieval &a &w &h),
+            (symm (Map.Sorted.insertion.retrieval &a &w &m))).
+  - let proof q
+      := modus aequans
+           (Ordered.comparison.equality.refutation (compare := Integer.compare) &b &a), &t.
+    euclid Map.Sorted.find &b (Map.Sorted.insert &a &w &h)
+      = Map.Sorted.find &b (Map.Sorted.insert &a &w &m)
+        per Map.Sorted.insertion.independence &b &a &w &h &q, &e &b,
+            Map.Sorted.insertion.independence &b &a &v &m &q,
+            Map.Sorted.insertion.independence &b &a &w &m &q.
+Qed.
+
+(* Freeing the one cell of a heap leaves no cell. *)
+(* Imp.Pointer.removal_emptiness *)
+Local Lemma removal_emptiness
+  : forall (h : Memory.Heap) (a : Integer) (v : Integer),
+      Map.Sorted.Equivalent h (Map.Sorted.insert a v Memory.Heap.empty)
+      -> Map.Sorted.Equivalent (Map.Sorted.remove a h) Memory.Heap.empty.
+Proof.
+  intros h a v e.
+  simpl Map.Sorted.Equivalent in |- *.
+  intro b.
+  match (Ordered.equal_to Integer.compare &b &a) with | | end |- t.
+  - let proof q
+      := modus aequans
+           (Ordered.comparison.equality.reflection (compare := Integer.compare) &b &a), &t.
+    leibniz &q in |- *.
+    ipso (Map.Sorted.removal.absence &a &h).
+  - let proof q
+      := modus aequans
+           (Ordered.comparison.equality.refutation (compare := Integer.compare) &b &a), &t.
+    euclid Map.Sorted.find &b (Map.Sorted.remove &a &h)
+      = Map.Sorted.find &b Memory.Heap.empty
+        per Map.Sorted.removal.independence &b &a &h &q, &e &b,
+            Map.Sorted.insertion.independence &b &a &v Memory.Heap.empty &q.
+Qed.
+
+(* A heap with no cell adds nothing to a union. *)
+(* Imp.Pointer.union_identity *)
+Local Lemma union_identity
+  : forall (h : Memory.Heap) (k : Memory.Heap),
+      Map.Sorted.Equivalent h Memory.Heap.empty
+      -> Map.Sorted.Equivalent (Memory.Heap.union h k) k.
+Proof.
+  intros h k e.
+  simpl Map.Sorted.Equivalent in |- *.
+  intro a.
+  euclid Map.Sorted.find &a (Memory.Heap.union &h &k)
+    = Option.adjoin (fun (v1 : Integer) (v2 : Integer) . v1)
+        (Map.Sorted.find &a Memory.Heap.empty) (Map.Sorted.find &a &k)
+      per Memory.Heap.union.retrieval &h &k &a, &e &a
+    = Map.Sorted.find &a &k per definitionem.
+Qed.
+
 (* A run changes no location outside those that [c] writes. *)
 (* Imp.Pointer.unmodified *)
 Local Lemma unmodified
@@ -1066,6 +1148,186 @@ Proof.
   ipso facto.
 Qed.
 
+(* What a run of each form of command is made of. *)
+(* Imp.Pointer.execution_inversion *)
+Local Lemma execution_inversion
+  : forall (c : Pointer) (s : Imp.State) (h : Memory.Heap) (o : Outcome),
+      Execution c s h o
+      -> match c with
+         | Imp.Pointer.Skip => o = Imp.Pointer.Outcome.Normal s h
+         | Imp.Pointer.Assignment x a =>
+             o = Imp.Pointer.Outcome.Normal
+                   (Assignment.McCarthy.store s [x := Imp.Arithmetic.evaluate a s]%assignment) h
+         | Imp.Pointer.Lookup x e =>
+             (forsome (v : Integer),
+                Map.Sorted.find (Imp.Arithmetic.evaluate e s) h = Some v
+                /\ o = Imp.Pointer.Outcome.Normal
+                         (Assignment.McCarthy.store s [x := v]%assignment) h)
+             \/ (Map.Sorted.find (Imp.Arithmetic.evaluate e s) h = None
+                 /\ o = Imp.Pointer.Outcome.Fault)
+         | Imp.Pointer.Mutation e e' =>
+             (forsome (v : Integer),
+                Map.Sorted.find (Imp.Arithmetic.evaluate e s) h = Some v
+                /\ o = Imp.Pointer.Outcome.Normal s
+                         (Map.Sorted.insert
+                           (Imp.Arithmetic.evaluate e s) (Imp.Arithmetic.evaluate e' s) h))
+             \/ (Map.Sorted.find (Imp.Arithmetic.evaluate e s) h = None
+                 /\ o = Imp.Pointer.Outcome.Fault)
+         | Imp.Pointer.Allocation x es =>
+             forsome (a : Integer),
+               Memory.Heap.Disjoint h
+                 (Memory.Heap.block a
+                   (List.Plus.map (fun (e : Imp.Arithmetic) . Imp.Arithmetic.evaluate e s) es))
+               /\ o = Imp.Pointer.Outcome.Normal
+                        (Assignment.McCarthy.store s [x := a]%assignment)
+                        (Memory.Heap.union h
+                          (Memory.Heap.block a
+                            (List.Plus.map
+                              (fun (e : Imp.Arithmetic) . Imp.Arithmetic.evaluate e s) es)))
+         | Imp.Pointer.Deallocation e =>
+             (forsome (v : Integer),
+                Map.Sorted.find (Imp.Arithmetic.evaluate e s) h = Some v
+                /\ o = Imp.Pointer.Outcome.Normal s
+                         (Map.Sorted.remove (Imp.Arithmetic.evaluate e s) h))
+             \/ (Map.Sorted.find (Imp.Arithmetic.evaluate e s) h = None
+                 /\ o = Imp.Pointer.Outcome.Fault)
+         | Imp.Pointer.Sequence c1 c2 =>
+             (forsome (t : Imp.State), forsome (k : Memory.Heap),
+                Execution c1 s h (Imp.Pointer.Outcome.Normal t k) /\ Execution c2 t k o)
+             \/ (Execution c1 s h Imp.Pointer.Outcome.Fault /\ o = Imp.Pointer.Outcome.Fault)
+         | Imp.Pointer.Conditional b c1 c2 =>
+             (Imp.Boolean.evaluate b s = true /\ Execution c1 s h o)
+             \/ (Imp.Boolean.evaluate b s = false /\ Execution c2 s h o)
+         | Imp.Pointer.While b c1 =>
+             (Imp.Boolean.evaluate b s = false /\ o = Imp.Pointer.Outcome.Normal s h)
+             \/ (Imp.Boolean.evaluate b s = true
+                 /\ Execution (Imp.Pointer.Sequence c1 (Imp.Pointer.While b c1)) s h o)
+         end.
+Proof.
+  intros c s h o r.
+  let P : Pointer -> Imp.State -> Memory.Heap -> Outcome -> Prop
+    := fun (c : Pointer) (s : Imp.State) (h : Memory.Heap) (o : Outcome) .
+         match c with
+         | Imp.Pointer.Skip => o = Imp.Pointer.Outcome.Normal s h
+         | Imp.Pointer.Assignment x a =>
+             o = Imp.Pointer.Outcome.Normal
+                   (Assignment.McCarthy.store s [x := Imp.Arithmetic.evaluate a s]%assignment) h
+         | Imp.Pointer.Lookup x e =>
+             (forsome (v : Integer),
+                Map.Sorted.find (Imp.Arithmetic.evaluate e s) h = Some v
+                /\ o = Imp.Pointer.Outcome.Normal
+                         (Assignment.McCarthy.store s [x := v]%assignment) h)
+             \/ (Map.Sorted.find (Imp.Arithmetic.evaluate e s) h = None
+                 /\ o = Imp.Pointer.Outcome.Fault)
+         | Imp.Pointer.Mutation e e' =>
+             (forsome (v : Integer),
+                Map.Sorted.find (Imp.Arithmetic.evaluate e s) h = Some v
+                /\ o = Imp.Pointer.Outcome.Normal s
+                         (Map.Sorted.insert
+                           (Imp.Arithmetic.evaluate e s) (Imp.Arithmetic.evaluate e' s) h))
+             \/ (Map.Sorted.find (Imp.Arithmetic.evaluate e s) h = None
+                 /\ o = Imp.Pointer.Outcome.Fault)
+         | Imp.Pointer.Allocation x es =>
+             forsome (a : Integer),
+               Memory.Heap.Disjoint h
+                 (Memory.Heap.block a
+                   (List.Plus.map (fun (e : Imp.Arithmetic) . Imp.Arithmetic.evaluate e s) es))
+               /\ o = Imp.Pointer.Outcome.Normal
+                        (Assignment.McCarthy.store s [x := a]%assignment)
+                        (Memory.Heap.union h
+                          (Memory.Heap.block a
+                            (List.Plus.map
+                              (fun (e : Imp.Arithmetic) . Imp.Arithmetic.evaluate e s) es)))
+         | Imp.Pointer.Deallocation e =>
+             (forsome (v : Integer),
+                Map.Sorted.find (Imp.Arithmetic.evaluate e s) h = Some v
+                /\ o = Imp.Pointer.Outcome.Normal s
+                         (Map.Sorted.remove (Imp.Arithmetic.evaluate e s) h))
+             \/ (Map.Sorted.find (Imp.Arithmetic.evaluate e s) h = None
+                 /\ o = Imp.Pointer.Outcome.Fault)
+         | Imp.Pointer.Sequence c1 c2 =>
+             (forsome (t : Imp.State), forsome (k : Memory.Heap),
+                Execution c1 s h (Imp.Pointer.Outcome.Normal t k) /\ Execution c2 t k o)
+             \/ (Execution c1 s h Imp.Pointer.Outcome.Fault /\ o = Imp.Pointer.Outcome.Fault)
+         | Imp.Pointer.Conditional b c1 c2 =>
+             (Imp.Boolean.evaluate b s = true /\ Execution c1 s h o)
+             \/ (Imp.Boolean.evaluate b s = false /\ Execution c2 s h o)
+         | Imp.Pointer.While b c1 =>
+             (Imp.Boolean.evaluate b s = false /\ o = Imp.Pointer.Outcome.Normal s h)
+             \/ (Imp.Boolean.evaluate b s = true
+                 /\ Execution (Imp.Pointer.Sequence c1 (Imp.Pointer.While b c1)) s h o)
+         end.
+  lemma at_fault
+    : forall (c : Pointer) (s : Imp.State) (h : Memory.Heap) (a : Integer),
+        Imp.Pointer.address c s = Some a -> Map.Sorted.find a h = None
+        -> &P c s h Imp.Pointer.Outcome.Fault.
+  {
+    intros c' s' h' a f n.
+    match &c' with
+    | Skip | Assignment y a' | Lookup y e | Mutation e e' | Allocation y es | Deallocation e
+    | Sequence c1 c2 | Conditional b c1 c2 | While b c1
+    end.
+    - quod est absurdum.
+    - quod est absurdum.
+    - let proof q := Option.some.injectivity &f.
+      leibniz <- &q in &n.
+      ipso (disjoin _, (conjoin &n, (refl _))).
+    - let proof q := Option.some.injectivity &f.
+      leibniz <- &q in &n.
+      ipso (disjoin _, (conjoin &n, (refl _))).
+    - quod est absurdum.
+    - let proof q := Option.some.injectivity &f.
+      leibniz <- &q in &n.
+      ipso (disjoin _, (conjoin &n, (refl _))).
+    - quod est absurdum.
+    - quod est absurdum.
+    - quod est absurdum.
+  }
+  let proof facto
+    := Imp.Pointer.Execution.induction &P
+         (fun (s : Imp.State) (h : Memory.Heap) . refl _)
+         (fun (x : Nat0) (a : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap) . refl _)
+         (fun (x : Nat0) (e : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap) (v : Integer)
+             (f : Map.Sorted.find (Imp.Arithmetic.evaluate e s) h = Some v) .
+           disjoin (Exists.introduction v (conjoin f, (refl _))), _)
+         (fun (e : Imp.Arithmetic) (e' : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap)
+             (v : Integer) (f : Map.Sorted.find (Imp.Arithmetic.evaluate e s) h = Some v) .
+           disjoin (Exists.introduction v (conjoin f, (refl _))), _)
+         (fun (x : Nat0) (es : List+ Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap)
+             (a : Integer)
+             (d : Memory.Heap.Disjoint h
+                    (Memory.Heap.block a
+                      (List.Plus.map
+                        (fun (e : Imp.Arithmetic) . Imp.Arithmetic.evaluate e s) es))) .
+           Exists.introduction a (conjoin d, (refl _)))
+         (fun (e : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap) (v : Integer)
+             (f : Map.Sorted.find (Imp.Arithmetic.evaluate e s) h = Some v) .
+           disjoin (Exists.introduction v (conjoin f, (refl _))), _)
+         &at_fault
+         (fun (c : Pointer) (d : Pointer) (s : Imp.State) (h : Memory.Heap) (t : Imp.State)
+             (k : Memory.Heap) (o : Outcome)
+             (p : Execution c s h (Imp.Pointer.Outcome.Normal t k)) _ (q : Execution d t k o) _ .
+           disjoin (Exists.introduction t (Exists.introduction k (conjoin p, q))), _)
+         (fun (c : Pointer) (d : Pointer) (s : Imp.State) (h : Memory.Heap)
+             (p : Execution c s h Imp.Pointer.Outcome.Fault) _ .
+           disjoin _, (conjoin p, (refl _)))
+         (fun (b : Imp.Boolean) (c : Pointer) (d : Pointer) (s : Imp.State) (h : Memory.Heap)
+             (o : Outcome) (e : Imp.Boolean.evaluate b s = true) (p : Execution c s h o) _ .
+           disjoin (conjoin e, p), _)
+         (fun (b : Imp.Boolean) (c : Pointer) (d : Pointer) (s : Imp.State) (h : Memory.Heap)
+             (o : Outcome) (e : Imp.Boolean.evaluate b s = false) (p : Execution d s h o) _ .
+           disjoin _, (conjoin e, p))
+         (fun (b : Imp.Boolean) (c : Pointer) (s : Imp.State) (h : Memory.Heap)
+             (e : Imp.Boolean.evaluate b s = false) .
+           disjoin (conjoin e, (refl _)), _)
+         (fun (b : Imp.Boolean) (c : Pointer) (s : Imp.State) (h : Memory.Heap) (o : Outcome)
+             (e : Imp.Boolean.evaluate b s = true)
+             (p : Execution (Imp.Pointer.Sequence c (Imp.Pointer.While b c)) s h o) _ .
+           disjoin _, (conjoin e, p))
+         &c &s &h &o &r.
+  ipso facto.
+Qed.
+
 (* A property of a state and a heap. *)
 (* Imp.Pointer.Assertion *)
 (* [Type] *)
@@ -1227,6 +1489,39 @@ End conjunction. (* Imp.Pointer.Assertion.conjunction *)
 
 End Assertion. (* Imp.Pointer.Assertion *)
 
+(* After the block [vs] is allocated at [a] into a heap with no cell, the
+ * location [x], which now holds [a], points to the block.
+ *)
+(* Imp.Pointer.points_to_allocation *)
+Local Lemma points_to_allocation
+  : forall (h : Memory.Heap) (s : Imp.State) (x : Nat0) (a : Integer) (vs : List+ Integer),
+      Map.Sorted.Equivalent h Memory.Heap.empty
+      -> Assertion.PointsTo
+           (Imp.Arithmetic.Location x) (List.Plus.map Imp.Arithmetic.Number vs)
+           (Assignment.McCarthy.store s [x := a]%assignment)
+           (Memory.Heap.union h (Memory.Heap.block a vs)).
+Proof.
+  intros h s x a vs e.
+  simpl Assertion.PointsTo in |- *.
+  let proof l
+    : Imp.Arithmetic.evaluate (Imp.Arithmetic.Location &x)
+        (Assignment.McCarthy.store &s [&x := &a]%assignment) = &a
+    := Assignment.McCarthy.inverse &s &x &a.
+  let proof m
+    : List.Plus.map
+        (fun (e' : Imp.Arithmetic) .
+          Imp.Arithmetic.evaluate e' (Assignment.McCarthy.store &s [&x := &a]%assignment))
+        (List.Plus.map Imp.Arithmetic.Number &vs)
+      = &vs
+    := trans (List.Plus.mapping.composition _ _ _ Imp.Arithmetic.Number
+                (fun (e' : Imp.Arithmetic) .
+                  Imp.Arithmetic.evaluate e' (Assignment.McCarthy.store &s [&x := &a]%assignment))
+                &vs),
+             (List.Plus.mapping.identity _ &vs).
+  leibniz &l, &m in |- *.
+  ipso (union_identity &h (Memory.Heap.block &a &vs) &e).
+Qed.
+
 (* Separation logic for Imp with pointers. *)
 Module Separation. (* Imp.Pointer.Separation *)
 
@@ -1278,6 +1573,645 @@ Proof.
       exists &k1.
       exists &h0.
       ipso (conjoin &d1, (conjoin &e1, (conjoin &qk, &rk))).
+Qed.
+
+(* A loop whose body keeps [p] does not fault from a state where [p] holds,
+ * and stops, if it stops, where [p] holds and the test fails. A run of the
+ * loop goes on as a run of its body followed by the loop, so the statement
+ * proved by induction covers both forms.
+ *)
+(* Imp.Pointer.Separation.loop *)
+Local Lemma loop
+  : forall (p : Assertion) (b : Imp.Boolean) (c : Pointer),
+      Valid (fun (s : Imp.State) (h : Memory.Heap) . p s h /\ Imp.Boolean.evaluate b s = true) c p
+      -> forall (s : Imp.State) (h : Memory.Heap) (o : Outcome),
+           Execution (Imp.Pointer.While b c) s h o -> p s h
+           -> match o with
+              | Imp.Pointer.Outcome.Normal t k => p t k /\ Imp.Boolean.evaluate b t = false
+              | Imp.Pointer.Outcome.Fault => Falsum
+              end.
+Proof.
+  intros p b c v s h o r g.
+  let P : Pointer -> Imp.State -> Memory.Heap -> Outcome -> Prop
+    := fun (x : Pointer) (s : Imp.State) (h : Memory.Heap) (o : Outcome) .
+         match x with
+         | Imp.Pointer.While b' c' =>
+             b' = &b -> c' = &c -> &p s h
+             -> match o with
+                | Imp.Pointer.Outcome.Normal t k => &p t k /\ Imp.Boolean.evaluate &b t = false
+                | Imp.Pointer.Outcome.Fault => Falsum
+                end
+         | Imp.Pointer.Sequence c1 d1 =>
+             c1 = &c -> d1 = Imp.Pointer.While &b &c -> &p s h -> Imp.Boolean.evaluate &b s = true
+             -> match o with
+                | Imp.Pointer.Outcome.Normal t k => &p t k /\ Imp.Boolean.evaluate &b t = false
+                | Imp.Pointer.Outcome.Fault => Falsum
+                end
+         | _ => Verum
+         end.
+  lemma at_fault
+    : forall (x : Pointer) (s : Imp.State) (h : Memory.Heap) (a : Integer),
+        Imp.Pointer.address x s = Some a -> Map.Sorted.find a h = None
+        -> &P x s h Imp.Pointer.Outcome.Fault.
+  {
+    intros x s' h' a f n.
+    match &x with
+    | Skip | Assignment y a' | Lookup y e | Mutation e e' | Allocation y es | Deallocation e
+    | Sequence c1 c2 | Conditional b' c1 c2 | While b' c1
+    end;
+      try [ipso I | quod est absurdum].
+  }
+  lemma at_sequence
+    : forall (c1 : Pointer) (d1 : Pointer) (s : Imp.State) (h : Memory.Heap) (t : Imp.State)
+        (k : Memory.Heap) (o : Outcome),
+        Execution c1 s h (Imp.Pointer.Outcome.Normal t k)
+        -> &P c1 s h (Imp.Pointer.Outcome.Normal t k)
+        -> Execution d1 t k o -> &P d1 t k o
+        -> &P (Imp.Pointer.Sequence c1 d1) s h o.
+  {
+    intros c1 d1 s' h' t k o' q1 IH1 q2 IH2 e1 e2 g' e.
+    leibniz &e1 in &q1.
+    leibniz &e2 in &IH2.
+    let proof w := &v &s' &h' (conjoin &g', &e).
+    match &w with | safe post end.
+    ipso (&IH2 (refl &b) (refl &c) (&post &t &k &q1)).
+  }
+  lemma at_interruption
+    : forall (c1 : Pointer) (d1 : Pointer) (s : Imp.State) (h : Memory.Heap),
+        Execution c1 s h Imp.Pointer.Outcome.Fault -> &P c1 s h Imp.Pointer.Outcome.Fault
+        -> &P (Imp.Pointer.Sequence c1 d1) s h Imp.Pointer.Outcome.Fault.
+  {
+    intros c1 d1 s' h' q IH e1 e2 g' e.
+    leibniz &e1 in &q.
+    let proof w := &v &s' &h' (conjoin &g', &e).
+    match &w with | safe post end.
+    ex (&safe &q) quodlibet.
+  }
+  lemma at_exit
+    : forall (b' : Imp.Boolean) (c' : Pointer) (s : Imp.State) (h : Memory.Heap),
+        Imp.Boolean.evaluate b' s = false
+        -> &P (Imp.Pointer.While b' c') s h (Imp.Pointer.Outcome.Normal s h).
+  {
+    intros b' c' s' h' f e1 e2 g'.
+    leibniz &e1 in &f.
+    ipso (conjoin &g', &f).
+  }
+  lemma at_iteration
+    : forall (b' : Imp.Boolean) (c' : Pointer) (s : Imp.State) (h : Memory.Heap) (o : Outcome),
+        Imp.Boolean.evaluate b' s = true
+        -> Execution (Imp.Pointer.Sequence c' (Imp.Pointer.While b' c')) s h o
+        -> &P (Imp.Pointer.Sequence c' (Imp.Pointer.While b' c')) s h o
+        -> &P (Imp.Pointer.While b' c') s h o.
+  {
+    intros b' c' s' h' o' f q IH e1 e2 g'.
+    leibniz &e1 in &f, &IH.
+    leibniz &e2 in &IH.
+    ipso (&IH (refl &c) (refl (Imp.Pointer.While &b &c)) &g' &f).
+  }
+  let proof facto
+    := Imp.Pointer.Execution.induction &P
+         (fun (s : Imp.State) (h : Memory.Heap) . I)
+         (fun (x : Nat0) (a : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap) . I)
+         (fun (x : Nat0) (e : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap) (w : Integer) _ . I)
+         (fun (e : Imp.Arithmetic) (e' : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap)
+             (w : Integer) _ .
+           I)
+         (fun (x : Nat0) (es : List+ Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap)
+             (a : Integer) _ .
+           I)
+         (fun (e : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap) (w : Integer) _ . I)
+         &at_fault &at_sequence &at_interruption
+         (fun (b' : Imp.Boolean) (c1 : Pointer) (c2 : Pointer) (s : Imp.State) (h : Memory.Heap)
+             (o : Outcome) _ _ _ .
+           I)
+         (fun (b' : Imp.Boolean) (c1 : Pointer) (c2 : Pointer) (s : Imp.State) (h : Memory.Heap)
+             (o : Outcome) _ _ _ .
+           I)
+         &at_exit &at_iteration
+         (Imp.Pointer.While &b &c) &s &h &o &r.
+  ipso (facto (refl &b) (refl &c) &g).
+Qed.
+
+(* The triples that the rules give: for each heap command a small axiom, whose
+ * precondition holds of the cells the command uses and no other, the rules of
+ * Hoare logic, and the frame rule. [a], [v] and [vs] in the axioms are values
+ * that the triple names.
+ *)
+Module Derivable. (* Imp.Pointer.Separation.Derivable *)
+
+(* Imp.Pointer.Separation.Derivable.T *)
+Inductive T : Assertion -> Pointer -> Assertion -> Prop :=
+  | skip : forall (p : Assertion), T p Imp.Pointer.Skip p
+  | assignment
+      : forall (q : Assertion) (x : Nat0) (a : Imp.Arithmetic),
+          T (fun (s : Imp.State) (h : Memory.Heap) .
+              q (Assignment.McCarthy.store s [x := Imp.Arithmetic.evaluate a s]%assignment) h)
+            (Imp.Pointer.Assignment x a) q
+  | lookup
+      : forall (x : Nat0) (e : Imp.Arithmetic) (a : Integer) (v : Integer),
+          T (fun (s : Imp.State) (h : Memory.Heap) .
+              Imp.Arithmetic.evaluate e s = a
+              /\ Assertion.PointsTo
+                   (Imp.Arithmetic.Number a) (List.Plus.One (Imp.Arithmetic.Number v)) s h)
+            (Imp.Pointer.Lookup x e)
+            (fun (s : Imp.State) (h : Memory.Heap) .
+              s x = v
+              /\ Assertion.PointsTo
+                   (Imp.Arithmetic.Number a) (List.Plus.One (Imp.Arithmetic.Number v)) s h)
+  | mutation
+      : forall (e : Imp.Arithmetic) (e' : Imp.Arithmetic),
+          T (fun (s : Imp.State) (h : Memory.Heap) .
+              forsome (v : Integer),
+                Assertion.PointsTo e (List.Plus.One (Imp.Arithmetic.Number v)) s h)
+            (Imp.Pointer.Mutation e e')
+            (Assertion.PointsTo e (List.Plus.One e'))
+  | allocation
+      : forall (x : Nat0) (es : List+ Imp.Arithmetic) (vs : List+ Integer),
+          T (fun (s : Imp.State) (h : Memory.Heap) .
+              Assertion.Empty s h
+              /\ List.Plus.map (fun (e : Imp.Arithmetic) . Imp.Arithmetic.evaluate e s) es = vs)
+            (Imp.Pointer.Allocation x es)
+            (Assertion.PointsTo
+              (Imp.Arithmetic.Location x) (List.Plus.map Imp.Arithmetic.Number vs))
+  | deallocation
+      : forall (e : Imp.Arithmetic),
+          T (fun (s : Imp.State) (h : Memory.Heap) .
+              forsome (v : Integer),
+                Assertion.PointsTo e (List.Plus.One (Imp.Arithmetic.Number v)) s h)
+            (Imp.Pointer.Deallocation e) Assertion.Empty
+  | composition
+      : forall (p : Assertion) (q : Assertion) (r : Assertion) (c : Pointer) (d : Pointer),
+          T p c q -> T q d r -> T p (Imp.Pointer.Sequence c d) r
+  | conditional
+      : forall (p : Assertion) (q : Assertion) (b : Imp.Boolean) (c : Pointer) (d : Pointer),
+          T (fun (s : Imp.State) (h : Memory.Heap) . p s h /\ Imp.Boolean.evaluate b s = true) c q
+          -> T (fun (s : Imp.State) (h : Memory.Heap) . p s h /\ Imp.Boolean.evaluate b s = false)
+               d q
+          -> T p (Imp.Pointer.Conditional b c d) q
+  | iteration
+      : forall (p : Assertion) (b : Imp.Boolean) (c : Pointer),
+          T (fun (s : Imp.State) (h : Memory.Heap) . p s h /\ Imp.Boolean.evaluate b s = true) c p
+          -> T p (Imp.Pointer.While b c)
+               (fun (s : Imp.State) (h : Memory.Heap) . p s h /\ Imp.Boolean.evaluate b s = false)
+  | consequence
+      : forall (p : Assertion) (p' : Assertion) (q : Assertion) (q' : Assertion) (c : Pointer),
+          (forall (s : Imp.State) (h : Memory.Heap), p' s h -> p s h) -> T p c q
+          -> (forall (s : Imp.State) (h : Memory.Heap), q s h -> q' s h) -> T p' c q'
+  | frame
+      : forall (p : Assertion) (q : Assertion) (r : Assertion) (c : Pointer),
+          T p c q -> Assertion.Independent r c
+          -> T (Assertion.Conjunction.Separating p r) c (Assertion.Conjunction.Separating q r).
+
+(* The eliminator that [match ... per] takes, written out. Each triple a rule
+ * takes is followed by the hypothesis about it.
+ *)
+(* Imp.Pointer.Separation.Derivable.induction *)
+Definition induction
+  : forall (P : Assertion -> Pointer -> Assertion -> Prop),
+      (forall (p : Assertion), P p Imp.Pointer.Skip p) ->
+      (forall (q : Assertion) (x : Nat0) (a : Imp.Arithmetic),
+        P (fun (s : Imp.State) (h : Memory.Heap) .
+            q (Assignment.McCarthy.store s [x := Imp.Arithmetic.evaluate a s]%assignment) h)
+          (Imp.Pointer.Assignment x a) q) ->
+      (forall (x : Nat0) (e : Imp.Arithmetic) (a : Integer) (v : Integer),
+        P (fun (s : Imp.State) (h : Memory.Heap) .
+            Imp.Arithmetic.evaluate e s = a
+            /\ Assertion.PointsTo
+                 (Imp.Arithmetic.Number a) (List.Plus.One (Imp.Arithmetic.Number v)) s h)
+          (Imp.Pointer.Lookup x e)
+          (fun (s : Imp.State) (h : Memory.Heap) .
+            s x = v
+            /\ Assertion.PointsTo
+                 (Imp.Arithmetic.Number a) (List.Plus.One (Imp.Arithmetic.Number v)) s h)) ->
+      (forall (e : Imp.Arithmetic) (e' : Imp.Arithmetic),
+        P (fun (s : Imp.State) (h : Memory.Heap) .
+            forsome (v : Integer),
+              Assertion.PointsTo e (List.Plus.One (Imp.Arithmetic.Number v)) s h)
+          (Imp.Pointer.Mutation e e')
+          (Assertion.PointsTo e (List.Plus.One e'))) ->
+      (forall (x : Nat0) (es : List+ Imp.Arithmetic) (vs : List+ Integer),
+        P (fun (s : Imp.State) (h : Memory.Heap) .
+            Assertion.Empty s h
+            /\ List.Plus.map (fun (e : Imp.Arithmetic) . Imp.Arithmetic.evaluate e s) es = vs)
+          (Imp.Pointer.Allocation x es)
+          (Assertion.PointsTo
+            (Imp.Arithmetic.Location x) (List.Plus.map Imp.Arithmetic.Number vs))) ->
+      (forall (e : Imp.Arithmetic),
+        P (fun (s : Imp.State) (h : Memory.Heap) .
+            forsome (v : Integer),
+              Assertion.PointsTo e (List.Plus.One (Imp.Arithmetic.Number v)) s h)
+          (Imp.Pointer.Deallocation e) Assertion.Empty) ->
+      (forall (p : Assertion) (q : Assertion) (r : Assertion) (c : Pointer) (d : Pointer),
+        T p c q -> P p c q -> T q d r -> P q d r -> P p (Imp.Pointer.Sequence c d) r) ->
+      (forall (p : Assertion) (q : Assertion) (b : Imp.Boolean) (c : Pointer) (d : Pointer),
+        T (fun (s : Imp.State) (h : Memory.Heap) . p s h /\ Imp.Boolean.evaluate b s = true) c q
+        -> P (fun (s : Imp.State) (h : Memory.Heap) . p s h /\ Imp.Boolean.evaluate b s = true)
+             c q
+        -> T (fun (s : Imp.State) (h : Memory.Heap) . p s h /\ Imp.Boolean.evaluate b s = false)
+             d q
+        -> P (fun (s : Imp.State) (h : Memory.Heap) . p s h /\ Imp.Boolean.evaluate b s = false)
+             d q
+        -> P p (Imp.Pointer.Conditional b c d) q) ->
+      (forall (p : Assertion) (b : Imp.Boolean) (c : Pointer),
+        T (fun (s : Imp.State) (h : Memory.Heap) . p s h /\ Imp.Boolean.evaluate b s = true) c p
+        -> P (fun (s : Imp.State) (h : Memory.Heap) . p s h /\ Imp.Boolean.evaluate b s = true)
+             c p
+        -> P p (Imp.Pointer.While b c)
+             (fun (s : Imp.State) (h : Memory.Heap) . p s h /\ Imp.Boolean.evaluate b s = false)) ->
+      (forall (p : Assertion) (p' : Assertion) (q : Assertion) (q' : Assertion) (c : Pointer),
+        (forall (s : Imp.State) (h : Memory.Heap), p' s h -> p s h) -> T p c q -> P p c q
+        -> (forall (s : Imp.State) (h : Memory.Heap), q s h -> q' s h) -> P p' c q') ->
+      (forall (p : Assertion) (q : Assertion) (r : Assertion) (c : Pointer),
+        T p c q -> P p c q -> Assertion.Independent r c
+        -> P (Assertion.Conjunction.Separating p r) c (Assertion.Conjunction.Separating q r)) ->
+      forall (p : Assertion) (c : Pointer) (q : Assertion), T p c q -> P p c q
+  := fun (P : Assertion -> Pointer -> Assertion -> Prop)
+      (at_skip : forall (p : Assertion), P p Imp.Pointer.Skip p)
+      (at_assignment : forall (q : Assertion) (x : Nat0) (a : Imp.Arithmetic),
+        P (fun (s : Imp.State) (h : Memory.Heap) .
+            q (Assignment.McCarthy.store s [x := Imp.Arithmetic.evaluate a s]%assignment) h)
+          (Imp.Pointer.Assignment x a) q)
+      (at_lookup : forall (x : Nat0) (e : Imp.Arithmetic) (a : Integer) (v : Integer),
+        P (fun (s : Imp.State) (h : Memory.Heap) .
+            Imp.Arithmetic.evaluate e s = a
+            /\ Assertion.PointsTo
+                 (Imp.Arithmetic.Number a) (List.Plus.One (Imp.Arithmetic.Number v)) s h)
+          (Imp.Pointer.Lookup x e)
+          (fun (s : Imp.State) (h : Memory.Heap) .
+            s x = v
+            /\ Assertion.PointsTo
+                 (Imp.Arithmetic.Number a) (List.Plus.One (Imp.Arithmetic.Number v)) s h))
+      (at_mutation : forall (e : Imp.Arithmetic) (e' : Imp.Arithmetic),
+        P (fun (s : Imp.State) (h : Memory.Heap) .
+            forsome (v : Integer),
+              Assertion.PointsTo e (List.Plus.One (Imp.Arithmetic.Number v)) s h)
+          (Imp.Pointer.Mutation e e')
+          (Assertion.PointsTo e (List.Plus.One e')))
+      (at_allocation : forall (x : Nat0) (es : List+ Imp.Arithmetic) (vs : List+ Integer),
+        P (fun (s : Imp.State) (h : Memory.Heap) .
+            Assertion.Empty s h
+            /\ List.Plus.map (fun (e : Imp.Arithmetic) . Imp.Arithmetic.evaluate e s) es = vs)
+          (Imp.Pointer.Allocation x es)
+          (Assertion.PointsTo
+            (Imp.Arithmetic.Location x) (List.Plus.map Imp.Arithmetic.Number vs)))
+      (at_deallocation : forall (e : Imp.Arithmetic),
+        P (fun (s : Imp.State) (h : Memory.Heap) .
+            forsome (v : Integer),
+              Assertion.PointsTo e (List.Plus.One (Imp.Arithmetic.Number v)) s h)
+          (Imp.Pointer.Deallocation e) Assertion.Empty)
+      (at_composition
+        : forall (p : Assertion) (q : Assertion) (r : Assertion) (c : Pointer) (d : Pointer),
+            T p c q -> P p c q -> T q d r -> P q d r -> P p (Imp.Pointer.Sequence c d) r)
+      (at_conditional
+        : forall (p : Assertion) (q : Assertion) (b : Imp.Boolean) (c : Pointer) (d : Pointer),
+            T (fun (s : Imp.State) (h : Memory.Heap) . p s h /\ Imp.Boolean.evaluate b s = true)
+              c q
+            -> P (fun (s : Imp.State) (h : Memory.Heap) . p s h /\ Imp.Boolean.evaluate b s = true)
+                 c q
+            -> T (fun (s : Imp.State) (h : Memory.Heap) .
+                   p s h /\ Imp.Boolean.evaluate b s = false)
+                 d q
+            -> P (fun (s : Imp.State) (h : Memory.Heap) . p s h /\ Imp.Boolean.evaluate b s = false)
+                 d q
+            -> P p (Imp.Pointer.Conditional b c d) q)
+      (at_iteration
+        : forall (p : Assertion) (b : Imp.Boolean) (c : Pointer),
+            T (fun (s : Imp.State) (h : Memory.Heap) . p s h /\ Imp.Boolean.evaluate b s = true)
+              c p
+            -> P (fun (s : Imp.State) (h : Memory.Heap) . p s h /\ Imp.Boolean.evaluate b s = true)
+                 c p
+            -> P p (Imp.Pointer.While b c)
+                 (fun (s : Imp.State) (h : Memory.Heap) .
+                   p s h /\ Imp.Boolean.evaluate b s = false))
+      (at_consequence
+        : forall (p : Assertion) (p' : Assertion) (q : Assertion) (q' : Assertion) (c : Pointer),
+            (forall (s : Imp.State) (h : Memory.Heap), p' s h -> p s h) -> T p c q -> P p c q
+            -> (forall (s : Imp.State) (h : Memory.Heap), q s h -> q' s h) -> P p' c q')
+      (at_frame
+        : forall (p : Assertion) (q : Assertion) (r : Assertion) (c : Pointer),
+            T p c q -> P p c q -> Assertion.Independent r c
+            -> P (Assertion.Conjunction.Separating p r) c
+                 (Assertion.Conjunction.Separating q r)) .
+      fix go (p : Assertion) (c : Pointer) (q : Assertion) (k : T p c q) {struct k}
+        : P p c q :=
+        match k in T p' c' q' return P p' c' q' with
+        | skip p                        => at_skip p
+        | assignment q x a              => at_assignment q x a
+        | lookup x e a v                => at_lookup x e a v
+        | mutation e e'                 => at_mutation e e'
+        | allocation x es vs            => at_allocation x es vs
+        | deallocation e                => at_deallocation e
+        | composition p q r c d l m     => at_composition p q r c d l (go p c q l) m (go q d r m)
+        | conditional p q b c d l m     =>
+            at_conditional p q b c d l (go _ c q l) m (go _ d q m)
+        | iteration p b c l             => at_iteration p b c l (go _ c p l)
+        | consequence p p' q q' c f l g => at_consequence p p' q q' c f l (go p c q l) g
+        | frame p q r c l i             => at_frame p q r c l (go p c q l) i
+        end.
+
+End Derivable. (* Imp.Pointer.Separation.Derivable *)
+
+Abbreviation Derivable := Derivable.T.
+
+(* Every triple the rules give is valid. *)
+(* Imp.Pointer.Separation.soundness *)
+Theorem soundness
+  : forall (p : Assertion) (c : Pointer) (q : Assertion), Derivable p c q -> Valid p c q.
+Proof.
+  intros p c q d.
+  lemma at_skip : forall (p : Assertion), Valid p Imp.Pointer.Skip p.
+  {
+    intros p' s h g.
+    divide et impera.
+    - intro f.
+      let proof i : Imp.Pointer.Outcome.Fault = Imp.Pointer.Outcome.Normal &s &h
+        := execution_inversion Imp.Pointer.Skip &s &h _ &f.
+      ex &i quodlibet.
+    - intros t k f.
+      let proof i : Imp.Pointer.Outcome.Normal &t &k = Imp.Pointer.Outcome.Normal &s &h
+        := execution_inversion Imp.Pointer.Skip &s &h _ &f.
+      exue &i |- et ek.
+      leibniz &et, &ek in |- *.
+      ipso &g.
+  }
+  lemma at_assignment
+    : forall (q : Assertion) (x : Nat0) (a : Imp.Arithmetic),
+        Valid
+          (fun (s : Imp.State) (h : Memory.Heap) .
+            q (Assignment.McCarthy.store s [x := Imp.Arithmetic.evaluate a s]%assignment) h)
+          (Imp.Pointer.Assignment x a) q.
+  {
+    intros q' x a s h g.
+    divide et impera.
+    - intro f.
+      let proof i
+        : Imp.Pointer.Outcome.Fault
+          = Imp.Pointer.Outcome.Normal
+              (Assignment.McCarthy.store &s [&x := Imp.Arithmetic.evaluate &a &s]%assignment) &h
+        := execution_inversion (Imp.Pointer.Assignment &x &a) &s &h _ &f.
+      ex &i quodlibet.
+    - intros t k f.
+      let proof i
+        : Imp.Pointer.Outcome.Normal &t &k
+          = Imp.Pointer.Outcome.Normal
+              (Assignment.McCarthy.store &s [&x := Imp.Arithmetic.evaluate &a &s]%assignment) &h
+        := execution_inversion (Imp.Pointer.Assignment &x &a) &s &h _ &f.
+      exue &i |- et ek.
+      leibniz &et, &ek in |- *.
+      ipso &g.
+  }
+  lemma at_lookup
+    : forall (x : Nat0) (e : Imp.Arithmetic) (a : Integer) (v : Integer),
+        Valid
+          (fun (s : Imp.State) (h : Memory.Heap) .
+            Imp.Arithmetic.evaluate e s = a
+            /\ Assertion.PointsTo
+                 (Imp.Arithmetic.Number a) (List.Plus.One (Imp.Arithmetic.Number v)) s h)
+          (Imp.Pointer.Lookup x e)
+          (fun (s : Imp.State) (h : Memory.Heap) .
+            s x = v
+            /\ Assertion.PointsTo
+                 (Imp.Arithmetic.Number a) (List.Plus.One (Imp.Arithmetic.Number v)) s h).
+  {
+    intros x e a v s h g.
+    match &g with | ea pt end.
+    let proof m := points_to_retrieval &h &a &v &pt.
+    leibniz <- &ea in &m.
+    divide et impera.
+    - intro f.
+      let proof i := execution_inversion (Imp.Pointer.Lookup &x &e) &s &h _ &f.
+      match &i with | i1 | i2 end.
+      + match &i1 with | w i3 end.
+        match &i3 with | m' e1 end.
+        ex &e1 quodlibet.
+      + match &i2 with | n e1 end.
+        leibniz &m in &n.
+        ex &n quodlibet.
+    - intros t k f.
+      let proof i := execution_inversion (Imp.Pointer.Lookup &x &e) &s &h _ &f.
+      match &i with | i1 | i2 end.
+      + match &i1 with | w i3 end.
+        match &i3 with | m' e1 end.
+        exue &e1 |- et ek.
+        leibniz &m in &m'.
+        let proof vw := Option.some.injectivity &m'.
+        leibniz <- &vw in &et.
+        leibniz &et, &ek in |- *.
+        ipso (conjoin (Assignment.McCarthy.inverse &s &x &v), &pt).
+      + match &i2 with | n e1 end.
+        ex &e1 quodlibet.
+  }
+  lemma at_mutation
+    : forall (e : Imp.Arithmetic) (e' : Imp.Arithmetic),
+        Valid
+          (fun (s : Imp.State) (h : Memory.Heap) .
+            forsome (v : Integer),
+              Assertion.PointsTo e (List.Plus.One (Imp.Arithmetic.Number v)) s h)
+          (Imp.Pointer.Mutation e e')
+          (Assertion.PointsTo e (List.Plus.One e')).
+  {
+    intros e e' s h g.
+    match &g with | v pt end.
+    let proof m := points_to_retrieval &h (Imp.Arithmetic.evaluate &e &s) &v &pt.
+    divide et impera.
+    - intro f.
+      let proof i := execution_inversion (Imp.Pointer.Mutation &e &e') &s &h _ &f.
+      match &i with | i1 | i2 end.
+      + match &i1 with | w i3 end.
+        match &i3 with | m' e1 end.
+        ex &e1 quodlibet.
+      + match &i2 with | n e1 end.
+        leibniz &m in &n.
+        ex &n quodlibet.
+    - intros t k f.
+      let proof i := execution_inversion (Imp.Pointer.Mutation &e &e') &s &h _ &f.
+      match &i with | i1 | i2 end.
+      + match &i1 with | w i3 end.
+        match &i3 with | m' e1 end.
+        exue &e1 |- et ek.
+        leibniz &et, &ek in |- *.
+        ipso (insertion_overwriting &h Memory.Heap.empty (Imp.Arithmetic.evaluate &e &s) &v
+                (Imp.Arithmetic.evaluate &e' &s) &pt).
+      + match &i2 with | n e1 end.
+        ex &e1 quodlibet.
+  }
+  lemma at_allocation
+    : forall (x : Nat0) (es : List+ Imp.Arithmetic) (vs : List+ Integer),
+        Valid
+          (fun (s : Imp.State) (h : Memory.Heap) .
+            Assertion.Empty s h
+            /\ List.Plus.map (fun (e : Imp.Arithmetic) . Imp.Arithmetic.evaluate e s) es = vs)
+          (Imp.Pointer.Allocation x es)
+          (Assertion.PointsTo
+            (Imp.Arithmetic.Location x) (List.Plus.map Imp.Arithmetic.Number vs)).
+  {
+    intros x es vs s h g.
+    match &g with | em ev end.
+    divide et impera.
+    - intro f.
+      let proof i := execution_inversion (Imp.Pointer.Allocation &x &es) &s &h _ &f.
+      match &i with | a i1 end.
+      match &i1 with | j e1 end.
+      ex &e1 quodlibet.
+    - intros t k f.
+      let proof i := execution_inversion (Imp.Pointer.Allocation &x &es) &s &h _ &f.
+      match &i with | a i1 end.
+      match &i1 with | j e1 end.
+      exue &e1 |- et ek.
+      leibniz &ev in &ek.
+      leibniz &et, &ek in |- *.
+      ipso (points_to_allocation &h &s &x &a &vs &em).
+  }
+  lemma at_deallocation
+    : forall (e : Imp.Arithmetic),
+        Valid
+          (fun (s : Imp.State) (h : Memory.Heap) .
+            forsome (v : Integer),
+              Assertion.PointsTo e (List.Plus.One (Imp.Arithmetic.Number v)) s h)
+          (Imp.Pointer.Deallocation e) Assertion.Empty.
+  {
+    intros e s h g.
+    match &g with | v pt end.
+    let proof m := points_to_retrieval &h (Imp.Arithmetic.evaluate &e &s) &v &pt.
+    divide et impera.
+    - intro f.
+      let proof i := execution_inversion (Imp.Pointer.Deallocation &e) &s &h _ &f.
+      match &i with | i1 | i2 end.
+      + match &i1 with | w i3 end.
+        match &i3 with | m' e1 end.
+        ex &e1 quodlibet.
+      + match &i2 with | n e1 end.
+        leibniz &m in &n.
+        ex &n quodlibet.
+    - intros t k f.
+      let proof i := execution_inversion (Imp.Pointer.Deallocation &e) &s &h _ &f.
+      match &i with | i1 | i2 end.
+      + match &i1 with | w i3 end.
+        match &i3 with | m' e1 end.
+        exue &e1 |- et ek.
+        leibniz &et, &ek in |- *.
+        ipso (removal_emptiness &h (Imp.Arithmetic.evaluate &e &s) &v &pt).
+      + match &i2 with | n e1 end.
+        ex &e1 quodlibet.
+  }
+  lemma at_composition
+    : forall (p : Assertion) (q : Assertion) (r : Assertion) (c : Pointer) (d : Pointer),
+        Derivable p c q -> Valid p c q -> Derivable q d r -> Valid q d r
+        -> Valid p (Imp.Pointer.Sequence c d) r.
+  {
+    intros p' q' r' c' d' k vc l vd s h g.
+    let proof wc := &vc &s &h &g.
+    match &wc with | safec postc end.
+    divide et impera.
+    - intro f.
+      let proof i := execution_inversion (Imp.Pointer.Sequence &c' &d') &s &h _ &f.
+      match &i with | i1 | i2 end.
+      + match &i1 with | t i3 end.
+        match &i3 with | k' i4 end.
+        match &i4 with | f1 f2 end.
+        let proof wd := &vd &t &k' (&postc &t &k' &f1).
+        match &wd with | safed postd end.
+        ex (&safed &f2) quodlibet.
+      + match &i2 with | f1 e1 end.
+        ex (&safec &f1) quodlibet.
+    - intros t k' f.
+      let proof i := execution_inversion (Imp.Pointer.Sequence &c' &d') &s &h _ &f.
+      match &i with | i1 | i2 end.
+      + match &i1 with | u i3 end.
+        match &i3 with | m i4 end.
+        match &i4 with | f1 f2 end.
+        let proof wd := &vd &u &m (&postc &u &m &f1).
+        match &wd with | safed postd end.
+        ipso (&postd &t &k' &f2).
+      + match &i2 with | f1 e1 end.
+        ex &e1 quodlibet.
+  }
+  lemma at_conditional
+    : forall (p : Assertion) (q : Assertion) (b : Imp.Boolean) (c : Pointer) (d : Pointer),
+        Derivable
+          (fun (s : Imp.State) (h : Memory.Heap) . p s h /\ Imp.Boolean.evaluate b s = true) c q
+        -> Valid
+             (fun (s : Imp.State) (h : Memory.Heap) . p s h /\ Imp.Boolean.evaluate b s = true)
+             c q
+        -> Derivable
+             (fun (s : Imp.State) (h : Memory.Heap) . p s h /\ Imp.Boolean.evaluate b s = false)
+             d q
+        -> Valid
+             (fun (s : Imp.State) (h : Memory.Heap) . p s h /\ Imp.Boolean.evaluate b s = false)
+             d q
+        -> Valid p (Imp.Pointer.Conditional b c d) q.
+  {
+    intros p' q' b c' d' k vc l vd s h g.
+    divide et impera.
+    - intro f.
+      let proof i := execution_inversion (Imp.Pointer.Conditional &b &c' &d') &s &h _ &f.
+      match &i with | i1 | i2 end.
+      + match &i1 with | e f1 end.
+        let proof w := &vc &s &h (conjoin &g, &e).
+        match &w with | safe post end.
+        ex (&safe &f1) quodlibet.
+      + match &i2 with | e f1 end.
+        let proof w := &vd &s &h (conjoin &g, &e).
+        match &w with | safe post end.
+        ex (&safe &f1) quodlibet.
+    - intros t k' f.
+      let proof i := execution_inversion (Imp.Pointer.Conditional &b &c' &d') &s &h _ &f.
+      match &i with | i1 | i2 end.
+      + match &i1 with | e f1 end.
+        let proof w := &vc &s &h (conjoin &g, &e).
+        match &w with | safe post end.
+        ipso (&post &t &k' &f1).
+      + match &i2 with | e f1 end.
+        let proof w := &vd &s &h (conjoin &g, &e).
+        match &w with | safe post end.
+        ipso (&post &t &k' &f1).
+  }
+  lemma at_iteration
+    : forall (p : Assertion) (b : Imp.Boolean) (c : Pointer),
+        Derivable
+          (fun (s : Imp.State) (h : Memory.Heap) . p s h /\ Imp.Boolean.evaluate b s = true) c p
+        -> Valid
+             (fun (s : Imp.State) (h : Memory.Heap) . p s h /\ Imp.Boolean.evaluate b s = true)
+             c p
+        -> Valid p (Imp.Pointer.While b c)
+             (fun (s : Imp.State) (h : Memory.Heap) . p s h /\ Imp.Boolean.evaluate b s = false).
+  {
+    intros p' b c' k v s h g.
+    divide et impera.
+    - intro f.
+      let proof z : Falsum := loop &p' &b &c' &v &s &h _ &f &g.
+      ex &z quodlibet.
+    - intros t k' f.
+      ipso (loop &p' &b &c' &v &s &h _ &f &g).
+  }
+  lemma at_consequence
+    : forall (p : Assertion) (p' : Assertion) (q : Assertion) (q' : Assertion) (c : Pointer),
+        (forall (s : Imp.State) (h : Memory.Heap), p' s h -> p s h) -> Derivable p c q
+        -> Valid p c q -> (forall (s : Imp.State) (h : Memory.Heap), q s h -> q' s h)
+        -> Valid p' c q'.
+  {
+    intros p1 p2 q1 q2 c' f k v l s h g.
+    let proof w := &v &s &h (&f &s &h &g).
+    match &w with | safe post end.
+    divide et impera.
+    - ipso &safe.
+    - intros t k' e.
+      ipso (&l &t &k' (&post &t &k' &e)).
+  }
+  lemma at_frame
+    : forall (p : Assertion) (q : Assertion) (r : Assertion) (c : Pointer),
+        Derivable p c q -> Valid p c q -> Assertion.Independent r c
+        -> Valid (Assertion.Conjunction.Separating p r) c (Assertion.Conjunction.Separating q r).
+  {
+    intros p' q' r' c' k v i.
+    ipso (Imp.Pointer.Separation.frame &p' &q' &r' &c' &v &i).
+  }
+  let proof facto
+    := Derivable.induction (fun (p : Assertion) (c : Pointer) (q : Assertion) . Valid p c q)
+         &at_skip &at_assignment &at_lookup &at_mutation &at_allocation &at_deallocation
+         &at_composition &at_conditional &at_iteration &at_consequence &at_frame
+         &p &c &q &d.
+  ipso facto.
 Qed.
 
 End Separation. (* Imp.Pointer.Separation *)
