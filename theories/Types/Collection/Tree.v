@@ -2181,6 +2181,154 @@ Fixpoint map {A : Type} {B : Type} (f : A -> B) (t : Avl A) : Avl B :=
   | Tree.Avl.Node l a r h => Tree.Avl.Node (map f l) (f a) (map f r) h
   end.
 
+(* The first element in order, the leftmost one; [None] on a leaf. *)
+(* Tree.Avl.minimum *)
+(* [forall {A : Type}, Avl A -> Option A] *)
+Fixpoint minimum {A : Type} (t : Avl A) : Option A :=
+  match t with
+  | Tree.Avl.Leaf         => None
+  | Tree.Avl.Node l a _ _ =>
+      match minimum l with
+      | None   => Some a
+      | Some m => Some m
+      end
+  end.
+
+(* The last element in order, the rightmost one; [None] on a leaf. *)
+(* Tree.Avl.maximum *)
+(* [forall {A : Type}, Avl A -> Option A] *)
+Fixpoint maximum {A : Type} (t : Avl A) : Option A :=
+  match t with
+  | Tree.Avl.Leaf         => None
+  | Tree.Avl.Node _ a r _ =>
+      match maximum r with
+      | None   => Some a
+      | Some m => Some m
+      end
+  end.
+
+(* The element whose key is the greatest at or below [k], found on the one
+ * path that [compare k] picks; [None] where every key is above [k].
+ *)
+(* Tree.Avl.floor *)
+(* [forall {A : Type} {K : Type}, (K -> K -> Comparison) -> (A -> K) -> K -> Avl A -> Option A] *)
+Fixpoint floor {A : Type} {K : Type} (compare : K -> K -> Comparison) (key : A -> K) (k : K)
+  (t : Avl A) : Option A :=
+  match t with
+  | Tree.Avl.Leaf         => None
+  | Tree.Avl.Node l b r _ =>
+      match compare k (key b) with
+      | Comparison.Less    => floor compare key k l
+      | Comparison.Equal   => Some b
+      | Comparison.Greater =>
+          match floor compare key k r with
+          | None   => Some b
+          | Some c => Some c
+          end
+      end
+  end.
+
+(* The element whose key is the least at or above [k], found on the one
+ * path that [compare k] picks; [None] where every key is below [k].
+ *)
+(* Tree.Avl.ceiling *)
+(* [forall {A : Type} {K : Type}, (K -> K -> Comparison) -> (A -> K) -> K -> Avl A -> Option A] *)
+Fixpoint ceiling {A : Type} {K : Type} (compare : K -> K -> Comparison) (key : A -> K) (k : K)
+  (t : Avl A) : Option A :=
+  match t with
+  | Tree.Avl.Leaf         => None
+  | Tree.Avl.Node l b r _ =>
+      match compare k (key b) with
+      | Comparison.Less    =>
+          match ceiling compare key k l with
+          | None   => Some b
+          | Some c => Some c
+          end
+      | Comparison.Equal   => Some b
+      | Comparison.Greater => ceiling compare key k r
+      end
+  end.
+
+Module link. (* Tree.Avl.link *)
+
+(* [l], then [a], then [r], for an [l] more than one level above [r]: the
+ * walk goes down the right side of [l] to a subtree no more than one level
+ * above [r], puts the node over it there, and rebalances each node on the
+ * way back up.
+ *)
+(* Tree.Avl.link.right *)
+(* [forall {A : Type}, Avl A -> A -> Avl A -> Avl A] *)
+Fixpoint right {A : Type} (l : Avl A) (a : A) (r : Avl A) : Avl A :=
+  match Nat0.Fast.compare (++ (height r)) (height l) with
+  | Comparison.Less    =>
+      match l with
+      | Tree.Avl.Leaf           => node l a r
+      | Tree.Avl.Node ll b lr _ => Tree.Avl.balance ll b (right lr a r)
+      end
+  | Comparison.Equal   => node l a r
+  | Comparison.Greater => node l a r
+  end.
+
+(* The mirror of [link.right], for an [r] more than one level above [l]. *)
+(* Tree.Avl.link.left *)
+(* [forall {A : Type}, Avl A -> A -> Avl A -> Avl A] *)
+Fixpoint left {A : Type} (l : Avl A) (a : A) (r : Avl A) : Avl A :=
+  match Nat0.Fast.compare (++ (height l)) (height r) with
+  | Comparison.Less    =>
+      match r with
+      | Tree.Avl.Leaf           => node l a r
+      | Tree.Avl.Node rl b rr _ => Tree.Avl.balance (left l a rl) b rr
+      end
+  | Comparison.Equal   => node l a r
+  | Comparison.Greater => node l a r
+  end.
+
+End link. (* Tree.Avl.link *)
+
+(* One tree of the elements of [l], then [a], then those of [r], whatever
+ * the heights of [l] and [r]: the walk goes down the higher of the two
+ * only, so it takes as many steps as the heights differ.
+ *)
+(* Tree.Avl.link *)
+(* [forall {A : Type}, Avl A -> A -> Avl A -> Avl A] *)
+Definition link := fun {A : Type} (l : Avl A) (a : A) (r : Avl A) .
+  match Nat0.Fast.compare (height l) (height r) with
+  | Comparison.Less    => link.left l a r
+  | Comparison.Equal   => link.right l a r
+  | Comparison.Greater => link.right l a r
+  end.
+
+(* The elements whose key is below [k], the element whose key is [k] if
+ * there is one, and the elements whose key is above [k]. The walk follows
+ * the one path that [compare k] picks and joins the pieces with [link] on
+ * the way back up.
+ *)
+(* Tree.Avl.split *)
+(* [forall {A : Type} {K : Type},
+ *   (K -> K -> Comparison) -> (A -> K) -> K -> Avl A
+ *   -> Product (Avl A) (Product (Option A) (Avl A))]
+ *)
+Fixpoint split {A : Type} {K : Type} (compare : K -> K -> Comparison) (key : A -> K) (k : K)
+  (t : Avl A) : Product (Avl A) (Product (Option A) (Avl A)) :=
+  match t with
+  | Tree.Avl.Leaf         =>
+      Product.introduction Tree.Avl.Leaf (Product.introduction None Tree.Avl.Leaf)
+  | Tree.Avl.Node l b r _ =>
+      match compare k (key b) with
+      | Comparison.Less    =>
+          match split compare key k l with
+          | Product.introduction below (Product.introduction middle above) =>
+              Product.introduction below (Product.introduction middle (link above b r))
+          end
+      | Comparison.Equal   => Product.introduction l (Product.introduction (Some b) r)
+      | Comparison.Greater =>
+          match split compare key k r with
+          | Product.introduction below (Product.introduction middle above) =>
+              Product.introduction (link l b below) (Product.introduction middle above)
+          end
+      end
+  end.
+
 Module construction. (* Tree.Avl.construction *)
 
 (* Tree.Avl.construction.measurement *)
@@ -5236,6 +5384,1043 @@ End preservation. (* Tree.Avl.joining.preservation *)
 
 End joining. (* Tree.Avl.joining *)
 
+(* Laws of [Nat0] stated for [Nat0.Fast], and facts on heights, which the
+ * laws of [link] share.
+ *)
+(* Tree.Avl.incrementation_order_discreteness *)
+Local Lemma incrementation_order_discreteness
+  : forall (m : Nat0.Fast) (n : Nat0.Fast), m < ++ n -> m <= n.
+Proof.
+  intros m n h.
+  mutatis mutandis in &h |- *.
+  let n' := Nat0.Fast.convert.into.nat0 &n in *.
+  let m' := Nat0.Fast.convert.into.nat0 &m in *.
+  leibniz
+    (Nat0.incrementation.specification &n'),
+    (Nat0.addition.commutativity (Nat0.Positive Nat.One) &n')
+    in &h.
+  ipso (modus aequans (Nat0.order.discreteness &m' &n'), &h).
+Qed.
+
+(* Tree.Avl.incrementation_order_twice *)
+Local Lemma incrementation_order_twice : forall (n : Nat0.Fast), n < ++ (++ n).
+Proof.
+  intros n.
+  ipso
+    (Ordered.transitivity &n (++ &n) (++ (++ &n))
+      (incrementation_order_extensivity &n) (incrementation_order_extensivity (++ &n))).
+Qed.
+
+(* Tree.Avl.maximum_incrementation *)
+Local Lemma maximum_incrementation
+  : forall (n : Nat0.Fast), Nat0.Fast.max (++ n) n = ++ n /\ Nat0.Fast.max n (++ n) = ++ n.
+Proof.
+  intros n.
+  lemma left : Nat0.Fast.max (++ &n) &n = ++ &n.
+  {
+    lemma r : Closure.Reflexive Nat0.Fast.LessThan &n (++ &n).
+    {
+      simpl Closure.Reflexive in |- *.
+      ipso (disjoin _, (incrementation_order_extensivity &n)).
+    }
+    ipso (modus aequans (Ordered.maximum.specification (++ &n) &n), &r).
+  }
+  lemma right : Nat0.Fast.max &n (++ &n) = ++ &n.
+  {
+    leibniz (Ordered.maximum.commutativity &n (++ &n)) in |- *.
+    ipso &left.
+  }
+  ipso (conjoin &left, &right).
+Qed.
+
+(* Tree.Avl.strict_decision *)
+Local Lemma strict_decision : forall (m : Nat0.Fast) (n : Nat0.Fast), m < n \/ ~ (m < n).
+Proof.
+  intros m n.
+  match (Nat0.Fast.compare &m &n) with | | | end |- c.
+  - ipso (disjoin (modus aequans (Ordered.comparison.strict.specification &m &n), &c), _).
+  - let proof e := modus aequans (Ordered.comparison.equality.specification &m &n), &c.
+    lemma n' : ~ (&m < &n).
+    {
+      simpl (~ _) in |- *.
+      intro g.
+      leibniz &e in &g.
+      ex (Ordered.order.strict.irreflexivity &n &g) quodlibet.
+    }
+    ipso (disjoin _, &n').
+  - let proof g' := modus aequans (Ordered.comparison.strict.transposition.specification &m &n), &c.
+    ipso (disjoin _, (Order.Partial.Strict.asymmetry &n &m &g')).
+Qed.
+
+(* Tree.Avl.zero_exclusion *)
+Local Lemma zero_exclusion : forall (n : Nat0.Fast), ~ (++ n < 0).
+Proof.
+  intros n.
+  simpl (~ _) in |- *.
+  intro g.
+  let proof z := Ordered.transitivity 0 (++ &n) 0 (incrementation_order_positivity &n) &g.
+  ex (Ordered.order.strict.irreflexivity 0 &z) quodlibet.
+Qed.
+
+(* What is not below [z] and not more than one above it is [z] or one above. *)
+(* Tree.Avl.closeness *)
+Local Lemma closeness
+  : forall (z : Nat0.Fast) (w : Nat0.Fast), z <= w -> ~ (++ z < w) -> w = z \/ w = ++ z.
+Proof.
+  intros z w le n.
+  match (Nat0.Fast.compare (++ &z) &w) with | | | end |- c.
+  - let proof g := modus aequans (Ordered.comparison.strict.specification (++ &z) &w), &c.
+    ex (&n &g) quodlibet.
+  - let proof e := modus aequans (Ordered.comparison.equality.specification (++ &z) &w), &c.
+    ipso (disjoin _, (symm &e)).
+  - let proof g
+      := modus aequans (Ordered.comparison.strict.transposition.specification (++ &z) &w), &c.
+    let proof wz := incrementation_order_discreteness &w &z &g.
+    simpl (_ <= _), Closure.Reflexive in &wz, &le.
+    match &wz with | e | s end.
+    + ipso (disjoin &e, _).
+    + match &le with | e' | s' end.
+      * ipso (disjoin (symm &e'), _).
+      * ex (Order.Partial.Strict.asymmetry &w &z &s &s') quodlibet.
+Qed.
+
+(* A tree more than one level above [z] whose root has the children [x] and
+ * [y], equal or one apart, has a [y] no lower than [z].
+ *)
+(* Tree.Avl.descent_bound *)
+Local Lemma descent_bound
+  : forall (x : Nat0.Fast) (y : Nat0.Fast) (z : Nat0.Fast),
+      x = y \/ x = ++ y \/ y = ++ x -> ++ z < ++ (Nat0.Fast.max x y) -> z <= y.
+Proof.
+  intros x y z rel g.
+  let proof g' := incrementation_order_discreteness (++ &z) (Nat0.Fast.max &x &y) &g.
+  lemma zm : &z < Nat0.Fast.max &x &y.
+  {
+    simpl (_ <= _), Closure.Reflexive in &g'.
+    match &g' with | e | s end.
+    - leibniz <- &e in |- *.
+      ipso (incrementation_order_extensivity &z).
+    - let proof zz := incrementation_order_extensivity &z.
+      ipso (Ordered.transitivity &z (++ &z) (Nat0.Fast.max &x &y) &zz &s).
+  }
+  simpl (_ <= _), Closure.Reflexive in |- *.
+  match &rel with | e | rel' end.
+  - leibniz &e, (Ordered.maximum.idempotence &y) in &zm.
+    ipso (disjoin _, &zm).
+  - match &rel' with | e | e end.
+    + leibniz &e in &zm.
+      match (maximum_incrementation &y) with | m1 m2 end.
+      leibniz &m1 in &zm.
+      let proof d := incrementation_order_discreteness &z &y &zm.
+      ipso &d.
+    + leibniz &e in &zm.
+      match (maximum_incrementation &x) with | m1 m2 end.
+      leibniz &m2 in &zm.
+      leibniz <- &e in &zm.
+      ipso (disjoin _, &zm).
+Qed.
+
+(* Heights two apart are none of equal and one apart. *)
+(* Tree.Avl.gap_exclusion *)
+Local Lemma gap_exclusion
+  : forall (m : Nat0.Fast) (n : Nat0.Fast),
+      m = ++ (++ n) -> m = n \/ m = ++ n \/ n = ++ m -> Falsum.
+Proof.
+  intros m n e rel.
+  match &rel with | f | rel' end.
+  - leibniz &f in &e.
+    ex (order_strict_distinction &n (++ (++ &n)) (incrementation_order_twice &n) &e) quodlibet.
+  - match &rel' with | f | f end.
+    + leibniz &f in &e.
+      let proof e' := incrementation_injectivity &n (++ &n) &e.
+      ex (order_strict_distinction &n (++ &n) (incrementation_order_extensivity &n) &e') quodlibet.
+    + leibniz &f in &e.
+      let proof three
+        := Ordered.transitivity &m (++ &m) (++ (++ (++ &m)))
+            (incrementation_order_extensivity &m) (incrementation_order_twice (++ &m)).
+      ex (order_strict_distinction &m (++ (++ (++ &m))) &three &e) quodlibet.
+Qed.
+
+(* Tree.Avl.node_height *)
+Local Lemma node_height
+  : forall {A : Type} (p : Avl A) (b : A) (q : Avl A),
+      height (node p b q) = ++ (Nat0.Fast.max (height p) (height q)).
+Proof.
+  intros A p b q.
+  quod idem est.
+Qed.
+
+(* Tree.Avl.balance_as_node *)
+Local Lemma balance_as_node
+  : forall {A : Type} (p : Avl A) (b : A) (q : Avl A),
+      height p = height q \/ height p = ++ (height q) \/ height q = ++ (height p)
+      -> Tree.Avl.balance p b q = node p b q.
+Proof.
+  intros A p b q rel.
+  simpl Tree.Avl.balance in |- *.
+  match (Nat0.Fast.equal_to (height &p) (++ (++ (height &q)))) with | | end |- t1.
+  - let proof e1
+      := modus aequans
+          (Ordered.comparison.equality.reflection (height &p) (++ (++ (height &q)))), &t1.
+    ex (gap_exclusion (height &p) (height &q) &e1 &rel) quodlibet.
+  - match (Nat0.Fast.equal_to (height &q) (++ (++ (height &p)))) with | | end |- t2.
+    + let proof e2
+        := modus aequans
+            (Ordered.comparison.equality.reflection (height &q) (++ (++ (height &p)))), &t2.
+      lemma flipped
+        : height &q = height &p \/ height &q = ++ (height &p) \/ height &p = ++ (height &q).
+      {
+        match &rel with | f | rel' end.
+        - ipso (disjoin (symm &f), _).
+        - match &rel' with | f | f end.
+          + ipso (disjoin _, (disjoin _, &f)).
+          + ipso (disjoin _, (disjoin &f, _)).
+      }
+      ex (gap_exclusion (height &q) (height &p) &e2 &flipped) quodlibet.
+    + quod idem est.
+Qed.
+
+(* Tree.Avl.balance_as_rotation_left *)
+Local Lemma balance_as_rotation_left
+  : forall {A : Type} (p : Avl A) (b : A) (q : Avl A),
+      height q = ++ (++ (height p)) -> Tree.Avl.balance p b q = rotate.left p b q.
+Proof.
+  intros A p b q e.
+  simpl Tree.Avl.balance in |- *.
+  match (Nat0.Fast.equal_to (height &p) (++ (++ (height &q)))) with | | end |- t1.
+  - let proof e1
+      := modus aequans
+          (Ordered.comparison.equality.reflection (height &p) (++ (++ (height &q)))), &t1.
+    let proof pq := incrementation_order_twice (height &q).
+    leibniz <- &e1 in &pq.
+    let proof qp := incrementation_order_twice (height &p).
+    leibniz <- &e in &qp.
+    ex (Order.Partial.Strict.asymmetry (height &q) (height &p) &pq &qp) quodlibet.
+  - match (Nat0.Fast.equal_to (height &q) (++ (++ (height &p)))) with | | end |- t2.
+    + quod idem est.
+    + let proof n
+        := modus aequans
+            (Ordered.comparison.equality.refutation (height &q) (++ (++ (height &p)))), &t2.
+      ex (&n &e) quodlibet.
+Qed.
+
+(* Tree.Avl.balance_as_rotation_right *)
+Local Lemma balance_as_rotation_right
+  : forall {A : Type} (p : Avl A) (b : A) (q : Avl A),
+      height p = ++ (++ (height q)) -> Tree.Avl.balance p b q = rotate.right p b q.
+Proof.
+  intros A p b q e.
+  simpl Tree.Avl.balance in |- *.
+  match (Nat0.Fast.equal_to (height &p) (++ (++ (height &q)))) with | | end |- t1.
+  - quod idem est.
+  - let proof n
+      := modus aequans
+          (Ordered.comparison.equality.refutation (height &p) (++ (++ (height &q)))), &t1.
+    ex (&n &e) quodlibet.
+Qed.
+
+(* [balance] over a [p] at most one away from [y] and a [q] at [y] or one
+ * above: the result is balanced, and as high as a node over [p] and a tree
+ * of height [y], or one higher.
+ *)
+(* Tree.Avl.rebalance_right *)
+Local Lemma rebalance_right
+  : forall {A : Type} (p : Avl A) (b : A) (q : Avl A) (y : Nat0.Fast),
+      Measured p -> Measured q -> Balanced p -> Balanced q ->
+      height p = y \/ height p = ++ y \/ y = ++ (height p) ->
+      height q = y \/ height q = ++ y ->
+      Balanced (Tree.Avl.balance p b q)
+      /\ (height (Tree.Avl.balance p b q) = ++ (Nat0.Fast.max (height p) y)
+          \/ height (Tree.Avl.balance p b q) = ++ (++ (Nat0.Fast.max (height p) y))).
+Proof.
+  intros A p b q y mp mq bp bq rp rq.
+  match (maximum_incrementation (height &p)) with | m1 m2 end.
+  match &rp with | e | rp' end.
+  - match &rq with | f | f end.
+    + let proof rel : height &p = height &q := trans &e, (symm &f).
+      let proof bal := balancing.balance &p &b &q &mp &mq &bp &bq (disjoin &rel, _).
+      lemma hb : height (Tree.Avl.balance &p &b &q) = ++ (Nat0.Fast.max (height &p) &y).
+      {
+        leibniz
+          (balance_as_node &p &b &q (disjoin &rel, _)), (node_height &p &b &q), &f
+          in |- *.
+        quod idem est.
+      }
+      ipso (conjoin &bal, (disjoin &hb, _)).
+    + lemma rel : height &q = ++ (height &p).
+      {
+        leibniz &f, <- &e in |- *.
+        quod idem est.
+      }
+      let proof bal
+        := balancing.balance &p &b &q &mp &mq &bp &bq (disjoin _, (disjoin _, (disjoin &rel, _))).
+      lemma hb : height (Tree.Avl.balance &p &b &q) = ++ (++ (Nat0.Fast.max (height &p) &y)).
+      {
+        leibniz
+          (balance_as_node &p &b &q (disjoin _, (disjoin _, &rel))), (node_height &p &b &q)
+          in |- *.
+        leibniz &rel, <- &e, &m2, (Ordered.maximum.idempotence (height &p)) in |- *.
+        quod idem est.
+      }
+      ipso (conjoin &bal, (disjoin _, &hb)).
+  - match &rp' with | e | e end.
+    + match &rq with | f | f end.
+      * lemma rel : height &p = ++ (height &q).
+        {
+          leibniz &e, &f in |- *.
+          quod idem est.
+        }
+        let proof bal := balancing.balance &p &b &q &mp &mq &bp &bq (disjoin _, (disjoin &rel, _)).
+        lemma hb : height (Tree.Avl.balance &p &b &q) = ++ (Nat0.Fast.max (height &p) &y).
+        {
+          leibniz
+            (balance_as_node &p &b &q (disjoin _, (disjoin &rel, _))), (node_height &p &b &q)
+            in |- *.
+          leibniz &f in |- *.
+          quod idem est.
+        }
+        ipso (conjoin &bal, (disjoin &hb, _)).
+      * let proof rel : height &p = height &q := trans &e, (symm &f).
+        let proof bal := balancing.balance &p &b &q &mp &mq &bp &bq (disjoin &rel, _).
+        lemma hb : height (Tree.Avl.balance &p &b &q) = ++ (Nat0.Fast.max (height &p) &y).
+        {
+          leibniz (balance_as_node &p &b &q (disjoin &rel, _)), (node_height &p &b &q) in |- *.
+          leibniz &e, &f, (Ordered.maximum.idempotence (++ &y)) in |- *.
+          match (maximum_incrementation &y) with | n1 n2 end.
+          leibniz &n1 in |- *.
+          quod idem est.
+        }
+        ipso (conjoin &bal, (disjoin &hb, _)).
+    + match &rq with | f | f end.
+      * let proof rel : height &q = ++ (height &p) := trans &f, &e.
+        let proof bal
+          := balancing.balance &p &b &q &mp &mq &bp &bq (disjoin _, (disjoin _, (disjoin &rel, _))).
+        lemma hb : height (Tree.Avl.balance &p &b &q) = ++ (Nat0.Fast.max (height &p) &y).
+        {
+          leibniz
+            (balance_as_node &p &b &q (disjoin _, (disjoin _, &rel))), (node_height &p &b &q)
+            in |- *.
+          leibniz &rel, &e in |- *.
+          quod idem est.
+        }
+        ipso (conjoin &bal, (disjoin &hb, _)).
+      * let proof gap : height &q = ++ (++ (height &p))
+          := trans &f, (congru Nat0.Fast.increment, &e).
+        let proof bal
+          := balancing.balance
+              &p &b &q &mp &mq &bp &bq (disjoin _, (disjoin _, (disjoin _, (disjoin _, &gap)))).
+        let proof growth := rotation.left.growth &p &b &q &mq &bq &gap.
+        leibniz (balance_as_rotation_left &p &b &q &gap), &e, &m2 in |- *.
+        leibniz (balance_as_rotation_left &p &b &q &gap) in &bal.
+        leibniz &gap in &growth.
+        ipso (conjoin &bal, &growth).
+Qed.
+
+(* The mirror of [rebalance_right], over a [q] at most one away from [y] and
+ * a [p] at [y] or one above.
+ *)
+(* Tree.Avl.rebalance_left *)
+Local Lemma rebalance_left
+  : forall {A : Type} (p : Avl A) (b : A) (q : Avl A) (y : Nat0.Fast),
+      Measured p -> Measured q -> Balanced p -> Balanced q ->
+      y = height q \/ y = ++ (height q) \/ height q = ++ y ->
+      height p = y \/ height p = ++ y ->
+      Balanced (Tree.Avl.balance p b q)
+      /\ (height (Tree.Avl.balance p b q) = ++ (Nat0.Fast.max y (height q))
+          \/ height (Tree.Avl.balance p b q) = ++ (++ (Nat0.Fast.max y (height q)))).
+Proof.
+  intros A p b q y mp mq bp bq rq rp.
+  match (maximum_incrementation (height &q)) with | m1 m2 end.
+  match &rq with | e | rq' end.
+  - match &rp with | f | f end.
+    + let proof rel : height &p = height &q := trans &f, &e.
+      let proof bal := balancing.balance &p &b &q &mp &mq &bp &bq (disjoin &rel, _).
+      lemma hb : height (Tree.Avl.balance &p &b &q) = ++ (Nat0.Fast.max &y (height &q)).
+      {
+        leibniz
+          (balance_as_node &p &b &q (disjoin &rel, _)), (node_height &p &b &q), &f
+          in |- *.
+        quod idem est.
+      }
+      ipso (conjoin &bal, (disjoin &hb, _)).
+    + lemma rel : height &p = ++ (height &q).
+      {
+        leibniz &f, &e in |- *.
+        quod idem est.
+      }
+      let proof bal := balancing.balance &p &b &q &mp &mq &bp &bq (disjoin _, (disjoin &rel, _)).
+      lemma hb : height (Tree.Avl.balance &p &b &q) = ++ (++ (Nat0.Fast.max &y (height &q))).
+      {
+        leibniz
+          (balance_as_node &p &b &q (disjoin _, (disjoin &rel, _))), (node_height &p &b &q)
+          in |- *.
+        leibniz &rel, &e, &m1, (Ordered.maximum.idempotence (height &q)) in |- *.
+        quod idem est.
+      }
+      ipso (conjoin &bal, (disjoin _, &hb)).
+  - match &rq' with | e | e end.
+    + match &rp with | f | f end.
+      * let proof rel : height &p = ++ (height &q) := trans &f, &e.
+        let proof bal := balancing.balance &p &b &q &mp &mq &bp &bq (disjoin _, (disjoin &rel, _)).
+        lemma hb : height (Tree.Avl.balance &p &b &q) = ++ (Nat0.Fast.max &y (height &q)).
+        {
+          leibniz
+            (balance_as_node &p &b &q (disjoin _, (disjoin &rel, _))), (node_height &p &b &q)
+            in |- *.
+          leibniz &f in |- *.
+          quod idem est.
+        }
+        ipso (conjoin &bal, (disjoin &hb, _)).
+      * let proof gap : height &p = ++ (++ (height &q))
+          := trans &f, (congru Nat0.Fast.increment, &e).
+        let proof bal
+          := balancing.balance
+              &p &b &q &mp &mq &bp &bq (disjoin _, (disjoin _, (disjoin _, (disjoin &gap, _)))).
+        let proof growth := rotation.right.growth &p &b &q &mp &bp &gap.
+        leibniz (balance_as_rotation_right &p &b &q &gap), &e, &m1 in |- *.
+        leibniz (balance_as_rotation_right &p &b &q &gap) in &bal.
+        leibniz &gap in &growth.
+        ipso (conjoin &bal, &growth).
+    + match &rp with | f | f end.
+      * lemma rel : height &q = ++ (height &p).
+        {
+          leibniz &e, &f in |- *.
+          quod idem est.
+        }
+        let proof bal
+          := balancing.balance &p &b &q &mp &mq &bp &bq (disjoin _, (disjoin _, (disjoin &rel, _))).
+        lemma hb : height (Tree.Avl.balance &p &b &q) = ++ (Nat0.Fast.max &y (height &q)).
+        {
+          leibniz
+            (balance_as_node &p &b &q (disjoin _, (disjoin _, &rel))), (node_height &p &b &q)
+            in |- *.
+          leibniz &f in |- *.
+          quod idem est.
+        }
+        ipso (conjoin &bal, (disjoin &hb, _)).
+      * let proof rel : height &p = height &q := trans &f, (symm &e).
+        let proof bal := balancing.balance &p &b &q &mp &mq &bp &bq (disjoin &rel, _).
+        lemma hb : height (Tree.Avl.balance &p &b &q) = ++ (Nat0.Fast.max &y (height &q)).
+        {
+          leibniz (balance_as_node &p &b &q (disjoin &rel, _)), (node_height &p &b &q) in |- *.
+          leibniz &f, &e, (Ordered.maximum.idempotence (++ &y)) in |- *.
+          match (maximum_incrementation &y) with | n1 n2 end.
+          leibniz &n2 in |- *.
+          quod idem est.
+        }
+        ipso (conjoin &bal, (disjoin &hb, _)).
+Qed.
+
+(* One step of [link.right] down a node, and its end. *)
+(* Tree.Avl.link_right_descent *)
+Local Lemma link_right_descent
+  : forall {A : Type} (ll : Avl A) (b : A) (lr : Avl A) (h : Nat0.Fast) (a : A) (r : Avl A),
+      ++ (height r) < h
+      -> link.right (Tree.Avl.Node ll b lr h) a r = Tree.Avl.balance ll b (link.right lr a r).
+Proof.
+  intros A ll b lr h a r g.
+  let proof c := modus aequans (Ordered.comparison.strict.specification (++ (height &r)) &h), &g.
+  simpl in |- *.
+  leibniz &c in |- *.
+  quod idem est.
+Qed.
+
+(* Tree.Avl.link_right_stop *)
+Local Lemma link_right_stop
+  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
+      ~ (++ (height r) < height l) -> link.right l a r = node l a r.
+Proof.
+  intros A l a r n.
+  match &l with | Leaf | Node ll b lr h end.
+  - simpl in |- *.
+    match (Nat0.Fast.compare (++ (height &r)) 0) with | | | end; quod idem est.
+  - simpl in |- *.
+    match (Nat0.Fast.compare (++ (height &r)) &h) with | | | end |- c.
+    + let proof g
+        := modus aequans (Ordered.comparison.strict.specification (++ (height &r)) &h), &c.
+      ex (&n &g) quodlibet.
+    + quod idem est.
+    + quod idem est.
+Qed.
+
+(* Tree.Avl.link_left_descent *)
+Local Lemma link_left_descent
+  : forall {A : Type} (l : Avl A) (a : A) (rl : Avl A) (b : A) (rr : Avl A) (h : Nat0.Fast),
+      ++ (height l) < h
+      -> link.left l a (Tree.Avl.Node rl b rr h) = Tree.Avl.balance (link.left l a rl) b rr.
+Proof.
+  intros A l a rl b rr h g.
+  let proof c := modus aequans (Ordered.comparison.strict.specification (++ (height &l)) &h), &g.
+  simpl in |- *.
+  leibniz &c in |- *.
+  quod idem est.
+Qed.
+
+(* Tree.Avl.link_left_stop *)
+Local Lemma link_left_stop
+  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
+      ~ (++ (height l) < height r) -> link.left l a r = node l a r.
+Proof.
+  intros A l a r n.
+  match &r with | Leaf | Node rl b rr h end.
+  - simpl in |- *.
+    match (Nat0.Fast.compare (++ (height &l)) 0) with | | | end; quod idem est.
+  - simpl in |- *.
+    match (Nat0.Fast.compare (++ (height &l)) &h) with | | | end |- c.
+    + let proof g
+        := modus aequans (Ordered.comparison.strict.specification (++ (height &l)) &h), &c.
+      ex (&n &g) quodlibet.
+    + quod idem est.
+    + quod idem est.
+Qed.
+
+(* A node where [link.right] stops: no rotation, one level above [l]. *)
+(* Tree.Avl.link_base_right *)
+Local Lemma link_base_right
+  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
+      Balanced l -> Balanced r -> height r <= height l -> ~ (++ (height r) < height l) ->
+      Balanced (node l a r)
+      /\ (height (node l a r) = height l \/ height (node l a r) = ++ (height l)).
+Proof.
+  intros A l a r bl br le n.
+  let proof rel := closeness (height &r) (height &l) &le &n.
+  lemma rel3 : height &l = height &r \/ height &l = ++ (height &r) \/ height &r = ++ (height &l).
+  {
+    match &rel with | e | e end.
+    - ipso (disjoin &e, _).
+    - ipso (disjoin _, (disjoin &e, _)).
+  }
+  lemma hn : height (node &l &a &r) = ++ (height &l).
+  {
+    let proof m := modus aequans (Ordered.maximum.specification (height &l) (height &r)), &le.
+    leibniz (node_height &l &a &r), &m in |- *.
+    quod idem est.
+  }
+  ipso (conjoin (conjoin &rel3, (conjoin &bl, &br)), (disjoin _, &hn)).
+Qed.
+
+(* Tree.Avl.link_base_left *)
+Local Lemma link_base_left
+  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
+      Balanced l -> Balanced r -> height l <= height r -> ~ (++ (height l) < height r) ->
+      Balanced (node l a r)
+      /\ (height (node l a r) = height r \/ height (node l a r) = ++ (height r)).
+Proof.
+  intros A l a r bl br le n.
+  let proof rel := closeness (height &l) (height &r) &le &n.
+  lemma rel3 : height &l = height &r \/ height &l = ++ (height &r) \/ height &r = ++ (height &l).
+  {
+    match &rel with | e | e end.
+    - ipso (disjoin (symm &e), _).
+    - ipso (disjoin _, (disjoin _, &e)).
+  }
+  lemma hn : height (node &l &a &r) = ++ (height &r).
+  {
+    let proof m := modus aequans (Ordered.maximum.specification (height &r) (height &l)), &le.
+    leibniz
+      (node_height &l &a &r), (Ordered.maximum.commutativity (height &l) (height &r)), &m
+      in |- *.
+    quod idem est.
+  }
+  ipso (conjoin (conjoin &rel3, (conjoin &bl, &br)), (disjoin _, &hn)).
+Qed.
+
+(* Three ways of grouping one disjunction, which the membership laws of
+ * [link] share.
+ *)
+(* Tree.Avl.regrouping *)
+Local Lemma regrouping
+  : forall (P : Prop) (Q : Prop) (R : Prop) (S : Prop) (T : Prop),
+      P \/ Q \/ (R \/ S \/ T) <-> (P \/ Q \/ R) \/ S \/ T.
+Proof.
+  intros P Q R S T.
+  divide et impera.
+  - intro d.
+    match &d with | p | d' end.
+    + ipso (disjoin (disjoin &p, _), _).
+    + match &d' with | q | d'' end.
+      * ipso (disjoin (disjoin _, (disjoin &q, _)), _).
+      * match &d'' with | r | rest end.
+        -- ipso (disjoin (disjoin _, (disjoin _, &r)), _).
+        -- ipso (disjoin _, &rest).
+  - intro d.
+    match &d with | d' | rest end.
+    + match &d' with | p | d'' end.
+      * ipso (disjoin &p, _).
+      * match &d'' with | q | r end.
+        -- ipso (disjoin _, (disjoin &q, _)).
+        -- ipso (disjoin _, (disjoin _, (disjoin &r, _))).
+    + ipso (disjoin _, (disjoin _, (disjoin _, &rest))).
+Qed.
+
+(* Tree.Avl.disjunction_last_congruence *)
+Local Lemma disjunction_last_congruence
+  : forall (P : Prop) (Q : Prop) (R : Prop) (R' : Prop),
+      (R <-> R') -> (P \/ Q \/ R <-> P \/ Q \/ R').
+Proof.
+  intros P Q R R' e.
+  divide et impera.
+  - intro d.
+    match &d with | p | d' end.
+    + ipso (disjoin &p, _).
+    + match &d' with | q | r end.
+      * ipso (disjoin _, (disjoin &q, _)).
+      * ipso (disjoin _, (disjoin _, (modus aequans &e, &r))).
+  - intro d.
+    match &d with | p | d' end.
+    + ipso (disjoin &p, _).
+    + match &d' with | q | r end.
+      * ipso (disjoin _, (disjoin &q, _)).
+      * ipso (disjoin _, (disjoin _, (modus aequans &e, &r))).
+Qed.
+
+(* Tree.Avl.disjunction_first_congruence *)
+Local Lemma disjunction_first_congruence
+  : forall (P : Prop) (P' : Prop) (Q : Prop) (R : Prop),
+      (P <-> P') -> (P \/ Q \/ R <-> P' \/ Q \/ R).
+Proof.
+  intros P P' Q R e.
+  divide et impera.
+  - intro d.
+    match &d with | p | d' end.
+    + ipso (disjoin (modus aequans &e, &p), _).
+    + ipso (disjoin _, &d').
+  - intro d.
+    match &d with | p | d' end.
+    + ipso (disjoin (modus aequans &e, &p), _).
+    + ipso (disjoin _, &d').
+Qed.
+
+Module linking. (* Tree.Avl.linking *)
+
+Module right. (* Tree.Avl.linking.right *)
+
+(* Tree.Avl.linking.right.membership *)
+Theorem membership
+  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A) (c : A),
+      Tree.Binary.Contains c (convert.into.tree (link.right l a r))
+      <-> Tree.Binary.Contains c (convert.into.tree (node l a r)).
+Proof.
+  intros A l a r c.
+  match &l with | Leaf | Node (ll by IHll) b (lr by IHlr) h end per Tree.Avl.induction.
+  - match (strict_decision (++ (height &r)) 0) with | g | n end.
+    + ex (zero_exclusion (height &r) &g) quodlibet.
+    + leibniz (link_right_stop Tree.Avl.Leaf &a &r &n) in |- *.
+      ipso (Biconditional.reflexivity _).
+  - match (strict_decision (++ (height &r)) &h) with | g | n end.
+    + leibniz (link_right_descent &ll &b &lr &h &a &r &g) in |- *.
+      let proof outer := balancing.membership &ll &b (link.right &lr &a &r) &c.
+      let proof middle
+        := disjunction_last_congruence
+            (Tree.Binary.Contains &c (convert.into.tree &ll)) (&c = &b) _ _ &IHlr.
+      let proof regrouped
+        := regrouping
+            (Tree.Binary.Contains &c (convert.into.tree &ll)) (&c = &b)
+            (Tree.Binary.Contains &c (convert.into.tree &lr)) (&c = &a)
+            (Tree.Binary.Contains &c (convert.into.tree &r)).
+      ipso (Biconditional.transitivity &outer (Biconditional.transitivity &middle &regrouped)).
+    + leibniz (link_right_stop (Tree.Avl.Node &ll &b &lr &h) &a &r &n) in |- *.
+      ipso (Biconditional.reflexivity _).
+Qed.
+
+(* Tree.Avl.linking.right.measurement *)
+Theorem measurement
+  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
+      Measured l -> Measured r -> Measured (link.right l a r).
+Proof.
+  intros A l a r.
+  match &l with | Leaf | Node (ll by IHll) b (lr by IHlr) h end per Tree.Avl.induction.
+  - intros ml mr.
+    match (strict_decision (++ (height &r)) 0) with | g | n end.
+    + ex (zero_exclusion (height &r) &g) quodlibet.
+    + leibniz (link_right_stop Tree.Avl.Leaf &a &r &n) in |- *.
+      ipso (construction.measurement Tree.Avl.Leaf &a &r &ml &mr).
+  - intros ml mr.
+    match (strict_decision (++ (height &r)) &h) with | g | n end.
+    + leibniz (link_right_descent &ll &b &lr &h &a &r &g) in |- *.
+      simpl in &ml.
+      match &ml with | mh rest end.
+      match &rest with | mll mlr end.
+      ipso (balancing.measurement &ll &b (link.right &lr &a &r) &mll (&IHlr &mlr &mr)).
+    + leibniz (link_right_stop (Tree.Avl.Node &ll &b &lr &h) &a &r &n) in |- *.
+      ipso (construction.measurement (Tree.Avl.Node &ll &b &lr &h) &a &r &ml &mr).
+Qed.
+
+(* [link.right] on an [l] no lower than [r] gives a balanced tree as high as
+ * [l] or one higher.
+ *)
+(* Tree.Avl.linking.right.invariance *)
+Lemma invariance
+  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
+      Measured l -> Measured r -> Balanced l -> Balanced r -> height r <= height l ->
+      Balanced (link.right l a r)
+      /\ (height (link.right l a r) = height l \/ height (link.right l a r) = ++ (height l)).
+Proof.
+  intros A l a r.
+  match &l with | Leaf | Node (ll by IHll) b (lr by IHlr) h end per Tree.Avl.induction.
+  - intros ml mr bl br le.
+    match (strict_decision (++ (height &r)) 0) with | g | n end.
+    + ex (zero_exclusion (height &r) &g) quodlibet.
+    + leibniz (link_right_stop Tree.Avl.Leaf &a &r &n) in |- *.
+      ipso (link_base_right Tree.Avl.Leaf &a &r &bl &br &le &n).
+  - intros ml mr bl br le.
+    match (strict_decision (++ (height &r)) &h) with | g | n end.
+    + leibniz (link_right_descent &ll &b &lr &h &a &r &g) in |- *.
+      simpl in &ml, &bl.
+      match &ml with | mh rest end.
+      match &rest with | mll mlr end.
+      match &bl with | rel rest' end.
+      match &rest' with | bll blr end.
+      leibniz &mh in &g |- *.
+      let proof zy := descent_bound (height &ll) (height &lr) (height &r) &rel &g.
+      let proof inner := &IHlr &mlr &mr &blr &br &zy.
+      match &inner with | bt ht end.
+      let proof mt := linking.right.measurement &lr &a &r &mlr &mr.
+      let proof facto
+        := rebalance_right &ll &b (link.right &lr &a &r) (height &lr) &mll &mt &bll &bt &rel &ht.
+      ipso facto.
+    + leibniz (link_right_stop (Tree.Avl.Node &ll &b &lr &h) &a &r &n) in |- *.
+      ipso (link_base_right (Tree.Avl.Node &ll &b &lr &h) &a &r &bl &br &le &n).
+Qed.
+
+(* Tree.Avl.linking.right.order *)
+Theorem order
+  : forall {A : Type} {lt : A -> A -> Prop},
+      (forall (x : A) (y : A) (z : A), lt x y -> lt y z -> lt x z) ->
+      forall (l : Avl A) (a : A) (r : Avl A),
+        Ordered lt (node l a r) -> Ordered lt (link.right l a r).
+Proof.
+  intros A lt transitive l a r.
+  match &l with | Leaf | Node (ll by IHll) b (lr by IHlr) h end per Tree.Avl.induction.
+  - intro o.
+    match (strict_decision (++ (height &r)) 0) with | g | n end.
+    + ex (zero_exclusion (height &r) &g) quodlibet.
+    + leibniz (link_right_stop Tree.Avl.Leaf &a &r &n) in |- *.
+      ipso &o.
+  - intro o.
+    match (strict_decision (++ (height &r)) &h) with | g | n end.
+    + leibniz (link_right_descent &ll &b &lr &h &a &r &g) in |- *.
+      simpl Tree.Avl.Ordered in &o.
+      simpl in &o.
+      match &o with | below rest end.
+      match &below with | below_ll rest1 end.
+      match &rest1 with | ba below_lr end.
+      match &rest with | above rest2 end.
+      match &rest2 with | ol orr end.
+      match &ol with | ll_b rest3 end.
+      match &rest3 with | b_lr rest4 end.
+      match &rest4 with | oll olr end.
+      lemma inner : Ordered &lt (node &lr &a &r).
+      {
+        ipso (conjoin &below_lr, (conjoin &above, (conjoin &olr, &orr))).
+      }
+      let proof ot := &IHlr &inner.
+      modus aequans (Tree.Binary.quantification.all.specification _ _), &b_lr |- b_lr'.
+      modus aequans (Tree.Binary.quantification.all.specification _ _), &above |- above'.
+      lemma after
+        : forall (c : &A),
+            Tree.Binary.Contains c (convert.into.tree (link.right &lr &a &r)) -> &lt &b c.
+      {
+        intros c m.
+        modus aequans (linking.right.membership &lr &a &r &c), &m |- m'.
+        simpl in &m'.
+        match &m' with | mlr | m'' end.
+        - ipso (&b_lr' &c &mlr).
+        - match &m'' with | e | mr end.
+          + leibniz &e in |- *.
+            ipso &ba.
+          + ipso (&transitive &b &a &c &ba (&above' &c &mr)).
+      }
+      let proof after' := modus aequans (Tree.Binary.quantification.all.specification _ _), &after.
+      let proof facto
+        := balancing.order
+            &transitive &ll &b (link.right &lr &a &r)
+            (conjoin &ll_b, (conjoin &after', (conjoin &oll, &ot))).
+      ipso facto.
+    + leibniz (link_right_stop (Tree.Avl.Node &ll &b &lr &h) &a &r &n) in |- *.
+      ipso &o.
+Qed.
+
+End right. (* Tree.Avl.linking.right *)
+
+Module left. (* Tree.Avl.linking.left *)
+
+(* Tree.Avl.linking.left.membership *)
+Theorem membership
+  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A) (c : A),
+      Tree.Binary.Contains c (convert.into.tree (link.left l a r))
+      <-> Tree.Binary.Contains c (convert.into.tree (node l a r)).
+Proof.
+  intros A l a r c.
+  match &r with | Leaf | Node (rl by IHrl) b (rr by IHrr) h end per Tree.Avl.induction.
+  - match (strict_decision (++ (height &l)) 0) with | g | n end.
+    + ex (zero_exclusion (height &l) &g) quodlibet.
+    + leibniz (link_left_stop &l &a Tree.Avl.Leaf &n) in |- *.
+      ipso (Biconditional.reflexivity _).
+  - match (strict_decision (++ (height &l)) &h) with | g | n end.
+    + leibniz (link_left_descent &l &a &rl &b &rr &h &g) in |- *.
+      let proof outer := balancing.membership (link.left &l &a &rl) &b &rr &c.
+      let proof middle
+        := disjunction_first_congruence
+            _ _ (&c = &b) (Tree.Binary.Contains &c (convert.into.tree &rr)) &IHrl.
+      let proof regrouped
+        := Biconditional.symmetry
+            (regrouping
+              (Tree.Binary.Contains &c (convert.into.tree &l)) (&c = &a)
+              (Tree.Binary.Contains &c (convert.into.tree &rl)) (&c = &b)
+              (Tree.Binary.Contains &c (convert.into.tree &rr))).
+      ipso (Biconditional.transitivity &outer (Biconditional.transitivity &middle &regrouped)).
+    + leibniz (link_left_stop &l &a (Tree.Avl.Node &rl &b &rr &h) &n) in |- *.
+      ipso (Biconditional.reflexivity _).
+Qed.
+
+(* Tree.Avl.linking.left.measurement *)
+Theorem measurement
+  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
+      Measured l -> Measured r -> Measured (link.left l a r).
+Proof.
+  intros A l a r.
+  match &r with | Leaf | Node (rl by IHrl) b (rr by IHrr) h end per Tree.Avl.induction.
+  - intros ml mr.
+    match (strict_decision (++ (height &l)) 0) with | g | n end.
+    + ex (zero_exclusion (height &l) &g) quodlibet.
+    + leibniz (link_left_stop &l &a Tree.Avl.Leaf &n) in |- *.
+      ipso (construction.measurement &l &a Tree.Avl.Leaf &ml &mr).
+  - intros ml mr.
+    match (strict_decision (++ (height &l)) &h) with | g | n end.
+    + leibniz (link_left_descent &l &a &rl &b &rr &h &g) in |- *.
+      simpl in &mr.
+      match &mr with | mh rest end.
+      match &rest with | mrl mrr end.
+      ipso (balancing.measurement (link.left &l &a &rl) &b &rr (&IHrl &ml &mrl) &mrr).
+    + leibniz (link_left_stop &l &a (Tree.Avl.Node &rl &b &rr &h) &n) in |- *.
+      ipso (construction.measurement &l &a (Tree.Avl.Node &rl &b &rr &h) &ml &mr).
+Qed.
+
+(* The mirror of [linking.right.invariance], on an [r] no lower than [l]. *)
+(* Tree.Avl.linking.left.invariance *)
+Lemma invariance
+  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
+      Measured l -> Measured r -> Balanced l -> Balanced r -> height l <= height r ->
+      Balanced (link.left l a r)
+      /\ (height (link.left l a r) = height r \/ height (link.left l a r) = ++ (height r)).
+Proof.
+  intros A l a r.
+  match &r with | Leaf | Node (rl by IHrl) b (rr by IHrr) h end per Tree.Avl.induction.
+  - intros ml mr bl br le.
+    match (strict_decision (++ (height &l)) 0) with | g | n end.
+    + ex (zero_exclusion (height &l) &g) quodlibet.
+    + leibniz (link_left_stop &l &a Tree.Avl.Leaf &n) in |- *.
+      ipso (link_base_left &l &a Tree.Avl.Leaf &bl &br &le &n).
+  - intros ml mr bl br le.
+    match (strict_decision (++ (height &l)) &h) with | g | n end.
+    + leibniz (link_left_descent &l &a &rl &b &rr &h &g) in |- *.
+      simpl in &mr, &br.
+      match &mr with | mh rest end.
+      match &rest with | mrl mrr end.
+      match &br with | rel rest' end.
+      match &rest' with | brl brr end.
+      leibniz &mh, (Ordered.maximum.commutativity (height &rl) (height &rr)) in &g.
+      lemma flipped
+        : height &rr = height &rl \/ height &rr = ++ (height &rl) \/ height &rl = ++ (height &rr).
+      {
+        match &rel with | e | rel' end.
+        - ipso (disjoin (symm &e), _).
+        - match &rel' with | e | e end.
+          + ipso (disjoin _, (disjoin _, &e)).
+          + ipso (disjoin _, (disjoin &e, _)).
+      }
+      let proof zy := descent_bound (height &rr) (height &rl) (height &l) &flipped &g.
+      let proof inner := &IHrl &ml &mrl &bl &brl &zy.
+      match &inner with | bt ht end.
+      let proof mt := linking.left.measurement &l &a &rl &ml &mrl.
+      leibniz &mh in |- *.
+      let proof facto
+        := rebalance_left (link.left &l &a &rl) &b &rr (height &rl) &mt &mrr &bt &brr &rel &ht.
+      ipso facto.
+    + leibniz (link_left_stop &l &a (Tree.Avl.Node &rl &b &rr &h) &n) in |- *.
+      ipso (link_base_left &l &a (Tree.Avl.Node &rl &b &rr &h) &bl &br &le &n).
+Qed.
+
+(* Tree.Avl.linking.left.order *)
+Theorem order
+  : forall {A : Type} {lt : A -> A -> Prop},
+      (forall (x : A) (y : A) (z : A), lt x y -> lt y z -> lt x z) ->
+      forall (l : Avl A) (a : A) (r : Avl A),
+        Ordered lt (node l a r) -> Ordered lt (link.left l a r).
+Proof.
+  intros A lt transitive l a r.
+  match &r with | Leaf | Node (rl by IHrl) b (rr by IHrr) h end per Tree.Avl.induction.
+  - intro o.
+    match (strict_decision (++ (height &l)) 0) with | g | n end.
+    + ex (zero_exclusion (height &l) &g) quodlibet.
+    + leibniz (link_left_stop &l &a Tree.Avl.Leaf &n) in |- *.
+      ipso &o.
+  - intro o.
+    match (strict_decision (++ (height &l)) &h) with | g | n end.
+    + leibniz (link_left_descent &l &a &rl &b &rr &h &g) in |- *.
+      simpl Tree.Avl.Ordered in &o.
+      simpl in &o.
+      match &o with | below rest end.
+      match &rest with | above rest1 end.
+      match &above with | above_rl rest2 end.
+      match &rest2 with | ab above_rr end.
+      match &rest1 with | ol orr end.
+      match &orr with | rl_b rest3 end.
+      match &rest3 with | b_rr rest4 end.
+      match &rest4 with | orl orr' end.
+      lemma inner : Ordered &lt (node &l &a &rl).
+      {
+        ipso (conjoin &below, (conjoin &above_rl, (conjoin &ol, &orl))).
+      }
+      let proof ot := &IHrl &inner.
+      modus aequans (Tree.Binary.quantification.all.specification _ _), &rl_b |- rl_b'.
+      modus aequans (Tree.Binary.quantification.all.specification _ _), &below |- below'.
+      lemma before
+        : forall (c : &A),
+            Tree.Binary.Contains c (convert.into.tree (link.left &l &a &rl)) -> &lt c &b.
+      {
+        intros c m.
+        modus aequans (linking.left.membership &l &a &rl &c), &m |- m'.
+        simpl in &m'.
+        match &m' with | ml | m'' end.
+        - ipso (&transitive &c &a &b (&below' &c &ml) &ab).
+        - match &m'' with | e | mrl end.
+          + leibniz &e in |- *.
+            ipso &ab.
+          + ipso (&rl_b' &c &mrl).
+      }
+      let proof before'
+        := modus aequans (Tree.Binary.quantification.all.specification _ _), &before.
+      let proof facto
+        := balancing.order
+            &transitive (link.left &l &a &rl) &b &rr
+            (conjoin &before', (conjoin &b_rr, (conjoin &ot, &orr'))).
+      ipso facto.
+    + leibniz (link_left_stop &l &a (Tree.Avl.Node &rl &b &rr &h) &n) in |- *.
+      ipso &o.
+Qed.
+
+End left. (* Tree.Avl.linking.left *)
+
+(* [link] is [link.left] or [link.right] by the heights, each of whose
+ * results is balanced and as high as the higher input or one higher.
+ *)
+(* Tree.Avl.linking.link_invariance *)
+Local Lemma link_invariance
+  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
+      Measured l -> Measured r -> Balanced l -> Balanced r ->
+      Balanced (link l a r)
+      /\ (height (link l a r) = Nat0.Fast.max (height l) (height r)
+          \/ height (link l a r) = ++ (Nat0.Fast.max (height l) (height r))).
+Proof.
+  intros A l a r ml mr bl br.
+  simpl link in |- *.
+  match (Nat0.Fast.compare (height &l) (height &r)) with | | | end |- c.
+  - let proof g
+      := modus aequans (Ordered.comparison.strict.specification (height &l) (height &r)), &c.
+    lemma le : height &l <= height &r.
+    {
+      simpl (_ <= _), Closure.Reflexive in |- *.
+      ipso (disjoin _, &g).
+    }
+    let proof m := modus aequans (Ordered.maximum.specification (height &r) (height &l)), &le.
+    leibniz (Ordered.maximum.commutativity (height &l) (height &r)), &m in |- *.
+    ipso (linking.left.invariance &l &a &r &ml &mr &bl &br &le).
+  - let proof e
+      := modus aequans (Ordered.comparison.equality.specification (height &l) (height &r)), &c.
+    lemma le : height &r <= height &l.
+    {
+      simpl (_ <= _), Closure.Reflexive in |- *.
+      ipso (disjoin (symm &e), _).
+    }
+    let proof m := modus aequans (Ordered.maximum.specification (height &l) (height &r)), &le.
+    leibniz &m in |- *.
+    ipso (linking.right.invariance &l &a &r &ml &mr &bl &br &le).
+  - let proof g
+      := modus aequans
+          (Ordered.comparison.strict.transposition.specification (height &l) (height &r)), &c.
+    lemma le : height &r <= height &l.
+    {
+      simpl (_ <= _), Closure.Reflexive in |- *.
+      ipso (disjoin _, &g).
+    }
+    let proof m := modus aequans (Ordered.maximum.specification (height &l) (height &r)), &le.
+    leibniz &m in |- *.
+    ipso (linking.right.invariance &l &a &r &ml &mr &bl &br &le).
+Qed.
+
+(* Tree.Avl.linking.membership *)
+Theorem membership
+  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A) (c : A),
+      Tree.Binary.Contains c (convert.into.tree (link l a r))
+      <-> Tree.Binary.Contains c (convert.into.tree (node l a r)).
+Proof.
+  intros A l a r c.
+  simpl link in |- *.
+  match (Nat0.Fast.compare (height &l) (height &r)) with | | | end.
+  - ipso (linking.left.membership &l &a &r &c).
+  - ipso (linking.right.membership &l &a &r &c).
+  - ipso (linking.right.membership &l &a &r &c).
+Qed.
+
+Module preservation. (* Tree.Avl.linking.preservation *)
+
+(* Tree.Avl.linking.preservation.order *)
+Theorem order
+  : forall {A : Type} {lt : A -> A -> Prop},
+      (forall (x : A) (y : A) (z : A), lt x y -> lt y z -> lt x z) ->
+      forall (l : Avl A) (a : A) (r : Avl A),
+        Ordered lt (node l a r) -> Ordered lt (link l a r).
+Proof.
+  intros A lt transitive l a r o.
+  simpl link in |- *.
+  match (Nat0.Fast.compare (height &l) (height &r)) with | | | end.
+  - ipso (linking.left.order &transitive &l &a &r &o).
+  - ipso (linking.right.order &transitive &l &a &r &o).
+  - ipso (linking.right.order &transitive &l &a &r &o).
+Qed.
+
+(* Tree.Avl.linking.preservation.measurement *)
+Theorem measurement
+  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
+      Measured l -> Measured r -> Measured (link l a r).
+Proof.
+  intros A l a r ml mr.
+  simpl link in |- *.
+  match (Nat0.Fast.compare (height &l) (height &r)) with | | | end.
+  - ipso (linking.left.measurement &l &a &r &ml &mr).
+  - ipso (linking.right.measurement &l &a &r &ml &mr).
+  - ipso (linking.right.measurement &l &a &r &ml &mr).
+Qed.
+
+(* Tree.Avl.linking.preservation.balance *)
+Theorem balance
+  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
+      Measured l -> Measured r -> Balanced l -> Balanced r -> Balanced (link l a r).
+Proof.
+  intros A l a r ml mr bl br.
+  match (linking.link_invariance &l &a &r &ml &mr &bl &br) with | bal h end.
+  ipso &bal.
+Qed.
+
+End preservation. (* Tree.Avl.linking.preservation *)
+
+(* As high as the higher of [l] and [r], or one higher. *)
+(* Tree.Avl.linking.height *)
+Theorem height
+  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
+      Measured l -> Measured r -> Balanced l -> Balanced r ->
+      height (link l a r) = Nat0.Fast.max (height l) (height r)
+      \/ height (link l a r) = ++ (Nat0.Fast.max (height l) (height r)).
+Proof.
+  intros A l a r ml mr bl br.
+  match (linking.link_invariance &l &a &r &ml &mr &bl &br) with | bal h end.
+  ipso &h.
+Qed.
+
+End linking. (* Tree.Avl.linking *)
+
 Module removal. (* Tree.Avl.removal *)
 
 (* Tree.Avl.removal.membership *)
@@ -5889,6 +7074,166 @@ Proof.
     ipso (mapping.commutation.balancing &f &l &m &r').
 Qed.
 
+(* [map] keeps every height, so [link.right] takes the same steps on the
+ * mapped trees.
+ *)
+(* Tree.Avl.mapping.commutation.link_right_mapping *)
+Local Lemma link_right_mapping
+  : forall {A : Type} {B : Type} (f : A -> B) (l : Avl A) (a : A) (r : Avl A),
+      map f (link.right l a r) = link.right (map f l) (f a) (map f r).
+Proof.
+  intros A B f l a r.
+  match &l with | Leaf | Node (ll by IHll) b (lr by IHlr) h end per Tree.Avl.induction.
+  - match (strict_decision (++ (height &r)) 0) with | g | n end.
+    + ex (zero_exclusion (height &r) &g) quodlibet.
+    + lemma n' : ~ (++ (height (map &f &r)) < height (map &f (@Tree.Avl.Leaf &A))).
+      {
+        leibniz (mapping.invariance.height &f &r) in |- *.
+        ipso &n.
+      }
+      leibniz
+        (link_right_stop Tree.Avl.Leaf &a &r &n),
+        (link_right_stop (map &f Tree.Avl.Leaf) (&f &a) (map &f &r) &n'),
+        (mapping.commutation.construction &f Tree.Avl.Leaf &a &r)
+        in |- *.
+      quod idem est.
+  - lemma shape
+      : map &f (Tree.Avl.Node &ll &b &lr &h) = Tree.Avl.Node (map &f &ll) (&f &b) (map &f &lr) &h.
+    {
+      quod idem est.
+    }
+    leibniz &shape in |- *.
+    match (strict_decision (++ (height &r)) &h) with | g | n end.
+    + lemma g' : ++ (height (map &f &r)) < &h.
+      {
+        leibniz (mapping.invariance.height &f &r) in |- *.
+        ipso &g.
+      }
+      leibniz
+        (link_right_descent &ll &b &lr &h &a &r &g),
+        (link_right_descent (map &f &ll) (&f &b) (map &f &lr) &h (&f &a) (map &f &r) &g'),
+        (mapping.commutation.balancing &f &ll &b (link.right &lr &a &r)),
+        &IHlr
+        in |- *.
+      quod idem est.
+    + lemma n'
+        : ~ (++ (height (map &f &r))
+              < height (Tree.Avl.Node (map &f &ll) (&f &b) (map &f &lr) &h)).
+      {
+        leibniz (mapping.invariance.height &f &r) in |- *.
+        ipso &n.
+      }
+      leibniz
+        (link_right_stop (Tree.Avl.Node &ll &b &lr &h) &a &r &n),
+        (link_right_stop
+          (Tree.Avl.Node (map &f &ll) (&f &b) (map &f &lr) &h) (&f &a) (map &f &r) &n'),
+        (mapping.commutation.construction &f (Tree.Avl.Node &ll &b &lr &h) &a &r),
+        &shape
+        in |- *.
+      quod idem est.
+Qed.
+
+(* Tree.Avl.mapping.commutation.link_left_mapping *)
+Local Lemma link_left_mapping
+  : forall {A : Type} {B : Type} (f : A -> B) (l : Avl A) (a : A) (r : Avl A),
+      map f (link.left l a r) = link.left (map f l) (f a) (map f r).
+Proof.
+  intros A B f l a r.
+  match &r with | Leaf | Node (rl by IHrl) b (rr by IHrr) h end per Tree.Avl.induction.
+  - match (strict_decision (++ (height &l)) 0) with | g | n end.
+    + ex (zero_exclusion (height &l) &g) quodlibet.
+    + lemma n' : ~ (++ (height (map &f &l)) < height (map &f (@Tree.Avl.Leaf &A))).
+      {
+        leibniz (mapping.invariance.height &f &l) in |- *.
+        ipso &n.
+      }
+      leibniz
+        (link_left_stop &l &a Tree.Avl.Leaf &n),
+        (link_left_stop (map &f &l) (&f &a) (map &f Tree.Avl.Leaf) &n'),
+        (mapping.commutation.construction &f &l &a Tree.Avl.Leaf)
+        in |- *.
+      quod idem est.
+  - lemma shape
+      : map &f (Tree.Avl.Node &rl &b &rr &h) = Tree.Avl.Node (map &f &rl) (&f &b) (map &f &rr) &h.
+    {
+      quod idem est.
+    }
+    leibniz &shape in |- *.
+    match (strict_decision (++ (height &l)) &h) with | g | n end.
+    + lemma g' : ++ (height (map &f &l)) < &h.
+      {
+        leibniz (mapping.invariance.height &f &l) in |- *.
+        ipso &g.
+      }
+      leibniz
+        (link_left_descent &l &a &rl &b &rr &h &g),
+        (link_left_descent (map &f &l) (&f &a) (map &f &rl) (&f &b) (map &f &rr) &h &g'),
+        (mapping.commutation.balancing &f (link.left &l &a &rl) &b &rr),
+        &IHrl
+        in |- *.
+      quod idem est.
+    + lemma n'
+        : ~ (++ (height (map &f &l))
+              < height (Tree.Avl.Node (map &f &rl) (&f &b) (map &f &rr) &h)).
+      {
+        leibniz (mapping.invariance.height &f &l) in |- *.
+        ipso &n.
+      }
+      leibniz
+        (link_left_stop &l &a (Tree.Avl.Node &rl &b &rr &h) &n),
+        (link_left_stop
+          (map &f &l) (&f &a) (Tree.Avl.Node (map &f &rl) (&f &b) (map &f &rr) &h) &n'),
+        (mapping.commutation.construction &f &l &a (Tree.Avl.Node &rl &b &rr &h)),
+        &shape
+        in |- *.
+      quod idem est.
+Qed.
+
+(* Tree.Avl.mapping.commutation.linking *)
+Theorem linking
+  : forall {A : Type} {B : Type} (f : A -> B) (l : Avl A) (a : A) (r : Avl A),
+      map f (link l a r) = link (map f l) (f a) (map f r).
+Proof.
+  intros A B f l a r.
+  simpl link in |- *.
+  leibniz (mapping.invariance.height &f &l), (mapping.invariance.height &f &r) in |- *.
+  match (Nat0.Fast.compare (height &l) (height &r)) with | | | end.
+  - ipso (link_left_mapping &f &l &a &r).
+  - ipso (link_right_mapping &f &l &a &r).
+  - ipso (link_right_mapping &f &l &a &r).
+Qed.
+
+(* [split] reads an element through [key], so the mapped tree is split
+ * through [key] after [f].
+ *)
+(* Tree.Avl.mapping.commutation.splitting *)
+Theorem splitting
+  : forall {A : Type} {B : Type} {K : Type} (compare : K -> K -> Comparison) (key : B -> K)
+      (f : A -> B) (k : K) (t : Avl A),
+      split compare key k (map f t)
+      = Product.map.both (map f) (Product.map.both (Option.map f) (map f))
+          (split compare (fun (a : A) . key (f a)) k t).
+Proof.
+  intros A B K compare key f k t.
+  match &t with | Leaf | Node (l by IHl) x (r by IHr) h end per Tree.Avl.induction.
+  - quod idem est.
+  - simpl in |- *.
+    match (&compare &k (&key (&f &x))) with | | | end.
+    + leibniz &IHl in |- *.
+      match (split &compare (fun (a : &A) . &key (&f a)) &k &l) with | introduction s1 rest end.
+      match &rest with | introduction mid s2 end.
+      simpl in |- *.
+      leibniz (mapping.commutation.linking &f &s2 &x &r) in |- *.
+      quod idem est.
+    + quod idem est.
+    + leibniz &IHr in |- *.
+      match (split &compare (fun (a : &A) . &key (&f a)) &k &r) with | introduction s1 rest end.
+      match &rest with | introduction mid s2 end.
+      simpl in |- *.
+      leibniz (mapping.commutation.linking &f &l &x &s1) in |- *.
+      quod idem est.
+Qed.
+
 Module conversion. (* Tree.Avl.mapping.commutation.conversion *)
 
 (* Tree.Avl.mapping.commutation.conversion.tree *)
@@ -5971,6 +7316,18 @@ Proof.
 Qed.
 
 End preservation. (* Tree.Avl.mapping.preservation *)
+
+(* Tree.Avl.mapping.identity *)
+Theorem identity
+  : forall {A : Type} (t : Avl A), map (fun (a : A) . a) t = t.
+Proof.
+  intros A t.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
+  - quod idem est.
+  - simpl in |- *.
+    leibniz &IHl, &IHr in |- *.
+    quod idem est.
+Qed.
 
 (* Tree.Avl.mapping.composition *)
 Theorem composition
@@ -6066,6 +7423,1296 @@ Qed.
   fun () => constr:(@Tree.Avl.equality.reflection) :: known ().
 
 End equality. (* Tree.Avl.equality *)
+
+(* The order of a tree read through [key], taken apart at its root, which the
+ * laws of the four lookups share.
+ *)
+(* Tree.Avl.order_decomposition *)
+Local Lemma order_decomposition
+  : forall {A : Type} {K : Type} {lt : K -> K -> Prop} (key : A -> K) (l : Avl A) (b : A)
+      (r : Avl A) (h : Nat0.Fast),
+      Ordered lt (map key (Tree.Avl.Node l b r h))
+      -> (forall (c : A), Tree.Binary.Contains c (convert.into.tree l) -> lt (key c) (key b))
+         /\ (forall (c : A), Tree.Binary.Contains c (convert.into.tree r) -> lt (key b) (key c))
+         /\ Ordered lt (map key l)
+         /\ Ordered lt (map key r).
+Proof.
+  intros A K lt key l b r h o.
+  simpl Tree.Avl.Ordered in &o.
+  simpl in &o.
+  match &o with | al rest end.
+  match &rest with | ar rest' end.
+  match &rest' with | ol or end.
+  modus aequans (Tree.Binary.quantification.all.specification _ _), &al |- below.
+  modus aequans (Tree.Binary.quantification.all.specification _ _), &ar |- above.
+  lemma left
+    : forall (c : &A), Tree.Binary.Contains c (convert.into.tree &l) -> &lt (&key c) (&key &b).
+  {
+    intros c m.
+    ipso (&below (&key c) (mapping.preservation.membership &key c &l &m)).
+  }
+  lemma right
+    : forall (c : &A), Tree.Binary.Contains c (convert.into.tree &r) -> &lt (&key &b) (&key c).
+  {
+    intros c m.
+    ipso (&above (&key c) (mapping.preservation.membership &key c &r &m)).
+  }
+  ipso (conjoin &left, (conjoin &right, (conjoin &ol, &or))).
+Qed.
+
+(* What is below [y] is not at or above it. *)
+(* Tree.Avl.closure_exclusion *)
+Local Lemma closure_exclusion
+  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop},
+      Ordered.T compare lt -> forall (x : K) (y : K), lt x y -> ~ Closure.Reflexive lt y x.
+Proof.
+  intros K compare lt C x y g.
+  simpl (~ _) in |- *.
+  simpl Closure.Reflexive in |- *.
+  intro d.
+  match &d with | e | g' end.
+  - leibniz &e in &g.
+    ex (Ordered.order.strict.irreflexivity &x &g) quodlibet.
+  - ex (Order.Partial.Strict.asymmetry &x &y &g &g') quodlibet.
+Qed.
+
+(* What is not at or below [x] is above it, [compare] deciding which. *)
+(* Tree.Avl.closure_complement *)
+Local Lemma closure_complement
+  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop},
+      Ordered.T compare lt -> forall (x : K) (y : K), ~ Closure.Reflexive lt y x -> lt x y.
+Proof.
+  intros K compare lt C x y n.
+  match (Ordered.order.strict.trichotomy &x &y) with | g | d end.
+  - ipso &g.
+  - lemma reflexive : Closure.Reflexive &lt &y &x.
+    {
+      simpl Closure.Reflexive in |- *.
+      match &d with | e | g end.
+      * ipso (disjoin (symm &e), _).
+      * ipso (disjoin _, &g).
+    }
+    ex (&n &reflexive) quodlibet.
+Qed.
+
+Module minimum. (* Tree.Avl.minimum *)
+
+Module absence. (* Tree.Avl.minimum.absence *)
+
+(* Tree.Avl.minimum.absence.specification *)
+Theorem specification
+  : forall {A : Type} (t : Avl A),
+      minimum t = None <-> (forall (a : A), ~ Tree.Binary.Contains a (convert.into.tree t)).
+Proof.
+  intros A t.
+  match &t with | Leaf | Node l x r h end.
+  - simpl in |- *.
+    divide et impera.
+    + intros e a.
+      simpl (~ _) in |- *.
+      intro m.
+      ex &m quodlibet.
+    + intro n.
+      quod idem est.
+  - simpl in |- *.
+    divide et impera.
+    + match (minimum &l) with | None | Some y end |- found.
+      * intro e.
+        ex &e quodlibet.
+      * intro e.
+        ex &e quodlibet.
+    + intro n.
+      ex (&n &x (disjoin _, (disjoin (refl &x), _))) quodlibet.
+Qed.
+
+End absence. (* Tree.Avl.minimum.absence *)
+
+(* Tree.Avl.minimum.specification *)
+Theorem specification
+  : forall {A : Type} {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop},
+      Ordered.T compare lt ->
+      forall (key : A -> K) (a : A) (t : Avl A),
+        Ordered lt (map key t)
+        -> (minimum t = Some a
+            <-> Tree.Binary.Contains a (convert.into.tree t)
+                /\ (forall (b : A),
+                      Tree.Binary.Contains b (convert.into.tree t)
+                      -> Closure.Reflexive lt (key a) (key b))).
+Proof.
+  intros A K compare lt C key a t.
+  extro &a.
+  match &t with | Leaf | Node (l by IHl) x (r by IHr) h end per Tree.Avl.induction.
+  - intros a o.
+    divide et impera.
+    + intro e.
+      ex &e quodlibet.
+    + intro d.
+      match &d with | m least end.
+      ex &m quodlibet.
+  - intros a o.
+    match (order_decomposition &key &l &x &r &h &o) with | below rest end.
+    match &rest with | above rest' end.
+    match &rest' with | ol or end.
+    simpl in |- *.
+    match (minimum &l) with | None | Some y end |- found.
+    + modus aequans (minimum.absence.specification &l), &found |- empty.
+      divide et impera.
+      * intro e.
+        let proof xa := Option.some.injectivity &e.
+        leibniz <- &xa in |- *.
+        lemma least
+          : forall (b : &A),
+              Tree.Binary.Contains b (convert.into.tree (Tree.Avl.Node &l &x &r &h))
+              -> Closure.Reflexive &lt (&key &x) (&key b).
+        {
+          intros b m.
+          simpl in &m.
+          simpl Closure.Reflexive in |- *.
+          match &m with | mb | m' end.
+          - ex (&empty &b &mb) quodlibet.
+          - match &m' with | same | mr end.
+            + leibniz &same in |- *.
+              ipso (disjoin (refl (&key &x)), _).
+            + ipso (disjoin _, (&above &b &mr)).
+        }
+        ipso (conjoin (disjoin _, (disjoin (refl &x), _)), &least).
+      * intro d.
+        match &d with | m least end.
+        match &m with | ml | m' end.
+        -- ex (&empty &a &ml) quodlibet.
+        -- match &m' with | same | mr end.
+          ++ leibniz &same in |- *.
+            quod idem est.
+          ++ let proof ax := &least &x (disjoin _, (disjoin (refl &x), _)).
+            ex (closure_exclusion &C (&key &x) (&key &a) (&above &a &mr) &ax) quodlibet.
+    + let proof inner := modus aequans (&IHl &y &ol), (refl (Some &y)).
+      match &inner with | my below' end.
+      divide et impera.
+      * intro e.
+        let proof ya := Option.some.injectivity &e.
+        leibniz <- &ya in |- *.
+        lemma least
+          : forall (b : &A),
+              Tree.Binary.Contains b (convert.into.tree (Tree.Avl.Node &l &x &r &h))
+              -> Closure.Reflexive &lt (&key &y) (&key b).
+        {
+          intros b m.
+          simpl in &m.
+          match &m with | mb | m' end.
+          - ipso (&below' &b &mb).
+          - simpl Closure.Reflexive in |- *.
+            match &m' with | same | mr end.
+            + leibniz &same in |- *.
+              ipso (disjoin _, (&below &y &my)).
+            + let proof yx := &below &y &my.
+              let proof xb := &above &b &mr.
+              let proof yb := Ordered.transitivity (&key &y) (&key &x) (&key &b) &yx &xb.
+              ipso (disjoin _, &yb).
+        }
+        ipso (conjoin (disjoin &my, _), &least).
+      * intro d.
+        match &d with | m least end.
+        match &m with | ml | m' end.
+        -- lemma inside
+            : forall (b : &A),
+                Tree.Binary.Contains b (convert.into.tree &l)
+                -> Closure.Reflexive &lt (&key &a) (&key b).
+          {
+            intros b mb.
+            ipso (&least &b (disjoin &mb, _)).
+          }
+          ipso (modus aequans (&IHl &a &ol), (conjoin &ml, &inside)).
+        -- match &m' with | same | mr end.
+          ++ leibniz &same in &least.
+            let proof xy := &least &y (disjoin &my, _).
+            ex (closure_exclusion &C (&key &y) (&key &x) (&below &y &my) &xy) quodlibet.
+          ++ let proof ay := &least &y (disjoin &my, _).
+            let proof ya
+              := Ordered.transitivity (&key &y) (&key &x) (&key &a) (&below &y &my) (&above &a &mr).
+            ex (closure_exclusion &C (&key &y) (&key &a) &ya &ay) quodlibet.
+Qed.
+
+End minimum. (* Tree.Avl.minimum *)
+
+Module maximum. (* Tree.Avl.maximum *)
+
+Module absence. (* Tree.Avl.maximum.absence *)
+
+(* Tree.Avl.maximum.absence.specification *)
+Theorem specification
+  : forall {A : Type} (t : Avl A),
+      maximum t = None <-> (forall (a : A), ~ Tree.Binary.Contains a (convert.into.tree t)).
+Proof.
+  intros A t.
+  match &t with | Leaf | Node l x r h end.
+  - simpl in |- *.
+    divide et impera.
+    + intros e a.
+      simpl (~ _) in |- *.
+      intro m.
+      ex &m quodlibet.
+    + intro n.
+      quod idem est.
+  - simpl in |- *.
+    divide et impera.
+    + match (maximum &r) with | None | Some y end |- found.
+      * intro e.
+        ex &e quodlibet.
+      * intro e.
+        ex &e quodlibet.
+    + intro n.
+      ex (&n &x (disjoin _, (disjoin (refl &x), _))) quodlibet.
+Qed.
+
+End absence. (* Tree.Avl.maximum.absence *)
+
+(* Tree.Avl.maximum.specification *)
+Theorem specification
+  : forall {A : Type} {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop},
+      Ordered.T compare lt ->
+      forall (key : A -> K) (a : A) (t : Avl A),
+        Ordered lt (map key t)
+        -> (maximum t = Some a
+            <-> Tree.Binary.Contains a (convert.into.tree t)
+                /\ (forall (b : A),
+                      Tree.Binary.Contains b (convert.into.tree t)
+                      -> Closure.Reflexive lt (key b) (key a))).
+Proof.
+  intros A K compare lt C key a t.
+  extro &a.
+  match &t with | Leaf | Node (l by IHl) x (r by IHr) h end per Tree.Avl.induction.
+  - intros a o.
+    divide et impera.
+    + intro e.
+      ex &e quodlibet.
+    + intro d.
+      match &d with | m greatest end.
+      ex &m quodlibet.
+  - intros a o.
+    match (order_decomposition &key &l &x &r &h &o) with | below rest end.
+    match &rest with | above rest' end.
+    match &rest' with | ol or end.
+    simpl in |- *.
+    match (maximum &r) with | None | Some y end |- found.
+    + modus aequans (maximum.absence.specification &r), &found |- empty.
+      divide et impera.
+      * intro e.
+        let proof xa := Option.some.injectivity &e.
+        leibniz <- &xa in |- *.
+        lemma greatest
+          : forall (b : &A),
+              Tree.Binary.Contains b (convert.into.tree (Tree.Avl.Node &l &x &r &h))
+              -> Closure.Reflexive &lt (&key b) (&key &x).
+        {
+          intros b m.
+          simpl in &m.
+          simpl Closure.Reflexive in |- *.
+          match &m with | mb | m' end.
+          - ipso (disjoin _, (&below &b &mb)).
+          - match &m' with | same | mr end.
+            + leibniz &same in |- *.
+              ipso (disjoin (refl (&key &x)), _).
+            + ex (&empty &b &mr) quodlibet.
+        }
+        ipso (conjoin (disjoin _, (disjoin (refl &x), _)), &greatest).
+      * intro d.
+        match &d with | m greatest end.
+        match &m with | ml | m' end.
+        -- let proof xa := &greatest &x (disjoin _, (disjoin (refl &x), _)).
+          ex (closure_exclusion &C (&key &a) (&key &x) (&below &a &ml) &xa) quodlibet.
+        -- match &m' with | same | mr end.
+          ++ leibniz &same in |- *.
+            quod idem est.
+          ++ ex (&empty &a &mr) quodlibet.
+    + let proof inner := modus aequans (&IHr &y &or), (refl (Some &y)).
+      match &inner with | my above' end.
+      divide et impera.
+      * intro e.
+        let proof ya := Option.some.injectivity &e.
+        leibniz <- &ya in |- *.
+        lemma greatest
+          : forall (b : &A),
+              Tree.Binary.Contains b (convert.into.tree (Tree.Avl.Node &l &x &r &h))
+              -> Closure.Reflexive &lt (&key b) (&key &y).
+        {
+          intros b m.
+          simpl in &m.
+          match &m with | mb | m' end.
+          - simpl Closure.Reflexive in |- *.
+            let proof by'
+              := Ordered.transitivity (&key &b) (&key &x) (&key &y) (&below &b &mb) (&above &y &my).
+            ipso (disjoin _, &by').
+          - match &m' with | same | mr end.
+            + simpl Closure.Reflexive in |- *.
+              leibniz &same in |- *.
+              ipso (disjoin _, (&above &y &my)).
+            + ipso (&above' &b &mr).
+        }
+        ipso (conjoin (disjoin _, (disjoin _, &my)), &greatest).
+      * intro d.
+        match &d with | m greatest end.
+        match &m with | ml | m' end.
+        -- let proof ya := &greatest &y (disjoin _, (disjoin _, &my)).
+          let proof ay
+            := Ordered.transitivity (&key &a) (&key &x) (&key &y) (&below &a &ml) (&above &y &my).
+          ex (closure_exclusion &C (&key &a) (&key &y) &ay &ya) quodlibet.
+        -- match &m' with | same | mr end.
+          ++ leibniz &same in &greatest.
+            let proof yx := &greatest &y (disjoin _, (disjoin _, &my)).
+            ex (closure_exclusion &C (&key &x) (&key &y) (&above &y &my) &yx) quodlibet.
+          ++ lemma inside
+              : forall (b : &A),
+                  Tree.Binary.Contains b (convert.into.tree &r)
+                  -> Closure.Reflexive &lt (&key b) (&key &a).
+            {
+              intros b mb.
+              ipso (&greatest &b (disjoin _, (disjoin _, &mb))).
+            }
+            ipso (modus aequans (&IHr &a &or), (conjoin &mr, &inside)).
+Qed.
+
+End maximum. (* Tree.Avl.maximum *)
+
+Module floor. (* Tree.Avl.floor *)
+
+Module absence. (* Tree.Avl.floor.absence *)
+
+(* Tree.Avl.floor.absence.specification *)
+Theorem specification
+  : forall {A : Type} {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop},
+      Ordered.T compare lt ->
+      forall (key : A -> K) (k : K) (t : Avl A),
+        Ordered lt (map key t)
+        -> (floor compare key k t = None
+            <-> (forall (a : A), Tree.Binary.Contains a (convert.into.tree t) -> lt k (key a))).
+Proof.
+  intros A K compare lt C key k t.
+  match &t with | Leaf | Node (l by IHl) x (r by IHr) h end per Tree.Avl.induction.
+  - intro o.
+    divide et impera.
+    + intros e a m.
+      ex &m quodlibet.
+    + intro above.
+      quod idem est.
+  - intro o.
+    match (order_decomposition &key &l &x &r &h &o) with | below rest end.
+    match &rest with | above rest' end.
+    match &rest' with | ol or end.
+    simpl in |- *.
+    match (&compare &k (&key &x)) with | | | end |- c.
+    + let proof kx := modus aequans (Ordered.comparison.strict.specification &k (&key &x)), &c.
+      divide et impera.
+      * intros e a m.
+        match &m with | ml | m' end.
+        -- modus aequans (&IHl &ol), &e |- every.
+          ipso (&every &a &ml).
+        -- match &m' with | same | mr end.
+          ++ leibniz &same in |- *.
+            ipso &kx.
+          ++ ipso (Ordered.transitivity &k (&key &x) (&key &a) &kx (&above &a &mr)).
+      * intro every.
+        lemma left
+          : forall (a : &A), Tree.Binary.Contains a (convert.into.tree &l) -> &lt &k (&key a).
+        {
+          intros a m.
+          ipso (&every &a (disjoin &m, _)).
+        }
+        ipso (modus aequans (&IHl &ol), &left).
+    + let proof kx := modus aequans (Ordered.comparison.equality.specification &k (&key &x)), &c.
+      divide et impera.
+      * intro e.
+        ex &e quodlibet.
+      * intro every.
+        let proof g := &every &x (disjoin _, (disjoin (refl &x), _)).
+        leibniz <- &kx in &g.
+        ex (Ordered.order.strict.irreflexivity &k &g) quodlibet.
+    + let proof xk
+        := modus aequans (Ordered.comparison.strict.transposition.specification &k (&key &x)), &c.
+      divide et impera.
+      * match (floor &compare &key &k &r) with | None | Some y end |- found.
+        -- intro e.
+          ex &e quodlibet.
+        -- intro e.
+          ex &e quodlibet.
+      * intro every.
+        let proof g := &every &x (disjoin _, (disjoin (refl &x), _)).
+        ex (Order.Partial.Strict.asymmetry &k (&key &x) &g &xk) quodlibet.
+Qed.
+
+End absence. (* Tree.Avl.floor.absence *)
+
+(* Tree.Avl.floor.specification *)
+Theorem specification
+  : forall {A : Type} {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop},
+      Ordered.T compare lt ->
+      forall (key : A -> K) (k : K) (a : A) (t : Avl A),
+        Ordered lt (map key t)
+        -> (floor compare key k t = Some a
+            <-> Tree.Binary.Contains a (convert.into.tree t)
+                /\ Closure.Reflexive lt (key a) k
+                /\ (forall (b : A),
+                      Tree.Binary.Contains b (convert.into.tree t)
+                      -> lt (key a) (key b) -> ~ Closure.Reflexive lt (key b) k)).
+Proof.
+  intros A K compare lt C key k a t.
+  match &t with | Leaf | Node (l by IHl) x (r by IHr) h end per Tree.Avl.induction.
+  - intro o.
+    divide et impera.
+    + intro e.
+      ex &e quodlibet.
+    + intro d.
+      match &d with | m rest end.
+      ex &m quodlibet.
+  - intro o.
+    match (order_decomposition &key &l &x &r &h &o) with | below rest end.
+    match &rest with | above rest' end.
+    match &rest' with | ol or end.
+    simpl in |- *.
+    match (&compare &k (&key &x)) with | | | end |- c.
+    + let proof kx := modus aequans (Ordered.comparison.strict.specification &k (&key &x)), &c.
+      divide et impera.
+      * intro e.
+        modus aequans (&IHl &ol), &e |- found.
+        match &found with | ml rest2 end.
+        match &rest2 with | ak between end.
+        lemma beyond
+          : forall (b : &A),
+              Tree.Binary.Contains b (convert.into.tree (Tree.Avl.Node &l &x &r &h))
+              -> &lt (&key &a) (&key b) -> ~ Closure.Reflexive &lt (&key b) &k.
+        {
+          intros b m g.
+          simpl in &m.
+          match &m with | mb | m' end.
+          - ipso (&between &b &mb &g).
+          - match &m' with | same | mb end.
+            + leibniz &same in |- *.
+              ipso (closure_exclusion &C &k (&key &x) &kx).
+            + let proof kb := Ordered.transitivity &k (&key &x) (&key &b) &kx (&above &b &mb).
+              ipso (closure_exclusion &C &k (&key &b) &kb).
+        }
+        ipso (conjoin (disjoin &ml, _), (conjoin &ak, &beyond)).
+      * intro d.
+        match &d with | m rest2 end.
+        match &rest2 with | ak between end.
+        match &m with | ml | m' end.
+        -- lemma inside
+            : forall (b : &A),
+                Tree.Binary.Contains b (convert.into.tree &l)
+                -> &lt (&key &a) (&key b) -> ~ Closure.Reflexive &lt (&key b) &k.
+          {
+            intros b mb g.
+            ipso (&between &b (disjoin &mb, _) &g).
+          }
+          ipso (modus aequans (&IHl &ol), (conjoin &ml, (conjoin &ak, &inside))).
+        -- match &m' with | same | mr end.
+          ++ leibniz &same in &ak.
+            ex (closure_exclusion &C &k (&key &x) &kx &ak) quodlibet.
+          ++ let proof ka := Ordered.transitivity &k (&key &x) (&key &a) &kx (&above &a &mr).
+            ex (closure_exclusion &C &k (&key &a) &ka &ak) quodlibet.
+    + let proof kx := modus aequans (Ordered.comparison.equality.specification &k (&key &x)), &c.
+      lemma xk : Closure.Reflexive &lt (&key &x) &k.
+      {
+        simpl Closure.Reflexive in |- *.
+        ipso (disjoin (symm &kx), _).
+      }
+      divide et impera.
+      * intro e.
+        let proof xa := Option.some.injectivity &e.
+        leibniz <- &xa in |- *.
+        lemma beyond
+          : forall (b : &A),
+              Tree.Binary.Contains b (convert.into.tree (Tree.Avl.Node &l &x &r &h))
+              -> &lt (&key &x) (&key b) -> ~ Closure.Reflexive &lt (&key b) &k.
+        {
+          intros b m g.
+          leibniz <- &kx in &g.
+          ipso (closure_exclusion &C &k (&key &b) &g).
+        }
+        ipso (conjoin (disjoin _, (disjoin (refl &x), _)), (conjoin &xk, &beyond)).
+      * intro d.
+        match &d with | m rest2 end.
+        match &rest2 with | ak between end.
+        match &m with | ml | m' end.
+        -- ex (&between &x (disjoin _, (disjoin (refl &x), _)) (&below &a &ml) &xk) quodlibet.
+        -- match &m' with | same | mr end.
+          ++ leibniz &same in |- *.
+            quod idem est.
+          ++ leibniz &kx in &ak.
+            ex (closure_exclusion &C (&key &x) (&key &a) (&above &a &mr) &ak) quodlibet.
+    + let proof xk
+        := modus aequans (Ordered.comparison.strict.transposition.specification &k (&key &x)), &c.
+      divide et impera.
+      * match (floor &compare &key &k &r) with | None | Some y end |- found.
+        -- intro e.
+          let proof xa := Option.some.injectivity &e.
+          leibniz <- &xa in |- *.
+          modus aequans (floor.absence.specification &C &key &k &r &or), &found |- higher.
+          lemma beyond
+            : forall (b : &A),
+                Tree.Binary.Contains b (convert.into.tree (Tree.Avl.Node &l &x &r &h))
+                -> &lt (&key &x) (&key b) -> ~ Closure.Reflexive &lt (&key b) &k.
+          {
+            intros b m g.
+            simpl in &m.
+            match &m with | mb | m' end.
+            - let proof bx := &below &b &mb.
+              ex (Order.Partial.Strict.asymmetry (&key &b) (&key &x) &bx &g) quodlibet.
+            - match &m' with | same | mr end.
+              + leibniz &same in &g.
+                ex (Ordered.order.strict.irreflexivity (&key &x) &g) quodlibet.
+              + ipso (closure_exclusion &C &k (&key &b) (&higher &b &mr)).
+          }
+          ipso (conjoin (disjoin _, (disjoin (refl &x), _)), (conjoin (disjoin _, &xk), &beyond)).
+        -- intro e.
+          modus aequans (&IHr &or), &e |- inner.
+          match &inner with | mr rest2 end.
+          match &rest2 with | ak between end.
+          lemma beyond
+            : forall (b : &A),
+                Tree.Binary.Contains b (convert.into.tree (Tree.Avl.Node &l &x &r &h))
+                -> &lt (&key &a) (&key b) -> ~ Closure.Reflexive &lt (&key b) &k.
+          {
+            intros b m g.
+            simpl in &m.
+            match &m with | mb | m' end.
+            - let proof bx := &below &b &mb.
+              let proof xa := &above &a &mr.
+              let proof under := Ordered.transitivity (&key &b) (&key &x) (&key &a) &bx &xa.
+              ex (Order.Partial.Strict.asymmetry (&key &a) (&key &b) &g &under) quodlibet.
+            - match &m' with | same | mb end.
+              + leibniz &same in &g.
+                let proof xa := &above &a &mr.
+                ex (Order.Partial.Strict.asymmetry (&key &a) (&key &x) &g &xa) quodlibet.
+              + ipso (&between &b &mb &g).
+          }
+          ipso (conjoin (disjoin _, (disjoin _, &mr)), (conjoin &ak, &beyond)).
+      * intro d.
+        match &d with | m rest2 end.
+        match &rest2 with | ak between end.
+        match &m with | ml | m' end.
+        -- let proof xk' := &between &x (disjoin _, (disjoin (refl &x), _)) (&below &a &ml).
+          ex (&xk' (disjoin _, &xk)) quodlibet.
+        -- match &m' with | same | mr end.
+          ++ leibniz &same in &between |- *.
+            lemma higher
+              : forall (b : &A), Tree.Binary.Contains b (convert.into.tree &r) -> &lt &k (&key b).
+            {
+              intros b mb.
+              let proof n := &between &b (disjoin _, (disjoin _, &mb)) (&above &b &mb).
+              ipso (closure_complement &C &k (&key &b) &n).
+            }
+            modus aequans (floor.absence.specification &C &key &k &r &or), &higher |- none.
+            leibniz &none in |- *.
+            quod idem est.
+          ++ lemma inside
+              : forall (b : &A),
+                  Tree.Binary.Contains b (convert.into.tree &r)
+                  -> &lt (&key &a) (&key b) -> ~ Closure.Reflexive &lt (&key b) &k.
+            {
+              intros b mb g.
+              ipso (&between &b (disjoin _, (disjoin _, &mb)) &g).
+            }
+            modus aequans (&IHr &or), (conjoin &mr, (conjoin &ak, &inside)) |- found.
+            leibniz &found in |- *.
+            quod idem est.
+Qed.
+
+End floor. (* Tree.Avl.floor *)
+
+Module ceiling. (* Tree.Avl.ceiling *)
+
+Module absence. (* Tree.Avl.ceiling.absence *)
+
+(* Tree.Avl.ceiling.absence.specification *)
+Theorem specification
+  : forall {A : Type} {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop},
+      Ordered.T compare lt ->
+      forall (key : A -> K) (k : K) (t : Avl A),
+        Ordered lt (map key t)
+        -> (ceiling compare key k t = None
+            <-> (forall (a : A), Tree.Binary.Contains a (convert.into.tree t) -> lt (key a) k)).
+Proof.
+  intros A K compare lt C key k t.
+  match &t with | Leaf | Node (l by IHl) x (r by IHr) h end per Tree.Avl.induction.
+  - intro o.
+    divide et impera.
+    + intros e a m.
+      ex &m quodlibet.
+    + intro below.
+      quod idem est.
+  - intro o.
+    match (order_decomposition &key &l &x &r &h &o) with | below rest end.
+    match &rest with | above rest' end.
+    match &rest' with | ol or end.
+    simpl in |- *.
+    match (&compare &k (&key &x)) with | | | end |- c.
+    + let proof kx := modus aequans (Ordered.comparison.strict.specification &k (&key &x)), &c.
+      divide et impera.
+      * match (ceiling &compare &key &k &l) with | None | Some y end |- found.
+        -- intro e.
+          ex &e quodlibet.
+        -- intro e.
+          ex &e quodlibet.
+      * intro every.
+        let proof g := &every &x (disjoin _, (disjoin (refl &x), _)).
+        ex (Order.Partial.Strict.asymmetry &k (&key &x) &kx &g) quodlibet.
+    + let proof kx := modus aequans (Ordered.comparison.equality.specification &k (&key &x)), &c.
+      divide et impera.
+      * intro e.
+        ex &e quodlibet.
+      * intro every.
+        let proof g := &every &x (disjoin _, (disjoin (refl &x), _)).
+        leibniz <- &kx in &g.
+        ex (Ordered.order.strict.irreflexivity &k &g) quodlibet.
+    + let proof xk
+        := modus aequans (Ordered.comparison.strict.transposition.specification &k (&key &x)), &c.
+      divide et impera.
+      * intros e a m.
+        match &m with | ml | m' end.
+        -- ipso (Ordered.transitivity (&key &a) (&key &x) &k (&below &a &ml) &xk).
+        -- match &m' with | same | mr end.
+          ++ leibniz &same in |- *.
+            ipso &xk.
+          ++ modus aequans (&IHr &or), &e |- every.
+            ipso (&every &a &mr).
+      * intro every.
+        lemma right
+          : forall (a : &A), Tree.Binary.Contains a (convert.into.tree &r) -> &lt (&key a) &k.
+        {
+          intros a m.
+          ipso (&every &a (disjoin _, (disjoin _, &m))).
+        }
+        ipso (modus aequans (&IHr &or), &right).
+Qed.
+
+End absence. (* Tree.Avl.ceiling.absence *)
+
+(* Tree.Avl.ceiling.specification *)
+Theorem specification
+  : forall {A : Type} {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop},
+      Ordered.T compare lt ->
+      forall (key : A -> K) (k : K) (a : A) (t : Avl A),
+        Ordered lt (map key t)
+        -> (ceiling compare key k t = Some a
+            <-> Tree.Binary.Contains a (convert.into.tree t)
+                /\ Closure.Reflexive lt k (key a)
+                /\ (forall (b : A),
+                      Tree.Binary.Contains b (convert.into.tree t)
+                      -> lt (key b) (key a) -> ~ Closure.Reflexive lt k (key b))).
+Proof.
+  intros A K compare lt C key k a t.
+  match &t with | Leaf | Node (l by IHl) x (r by IHr) h end per Tree.Avl.induction.
+  - intro o.
+    divide et impera.
+    + intro e.
+      ex &e quodlibet.
+    + intro d.
+      match &d with | m rest end.
+      ex &m quodlibet.
+  - intro o.
+    match (order_decomposition &key &l &x &r &h &o) with | below rest end.
+    match &rest with | above rest' end.
+    match &rest' with | ol or end.
+    simpl in |- *.
+    match (&compare &k (&key &x)) with | | | end |- c.
+    + let proof kx := modus aequans (Ordered.comparison.strict.specification &k (&key &x)), &c.
+      divide et impera.
+      * match (ceiling &compare &key &k &l) with | None | Some y end |- found.
+        -- intro e.
+          let proof xa := Option.some.injectivity &e.
+          leibniz <- &xa in |- *.
+          modus aequans (ceiling.absence.specification &C &key &k &l &ol), &found |- lower.
+          lemma beyond
+            : forall (b : &A),
+                Tree.Binary.Contains b (convert.into.tree (Tree.Avl.Node &l &x &r &h))
+                -> &lt (&key b) (&key &x) -> ~ Closure.Reflexive &lt &k (&key b).
+          {
+            intros b m g.
+            simpl in &m.
+            match &m with | mb | m' end.
+            - ipso (closure_exclusion &C (&key &b) &k (&lower &b &mb)).
+            - match &m' with | same | mr end.
+              + leibniz &same in &g.
+                ex (Ordered.order.strict.irreflexivity (&key &x) &g) quodlibet.
+              + let proof xb := &above &b &mr.
+                ex (Order.Partial.Strict.asymmetry (&key &x) (&key &b) &xb &g) quodlibet.
+          }
+          ipso (conjoin (disjoin _, (disjoin (refl &x), _)), (conjoin (disjoin _, &kx), &beyond)).
+        -- intro e.
+          modus aequans (&IHl &ol), &e |- inner.
+          match &inner with | ml rest2 end.
+          match &rest2 with | ak between end.
+          lemma beyond
+            : forall (b : &A),
+                Tree.Binary.Contains b (convert.into.tree (Tree.Avl.Node &l &x &r &h))
+                -> &lt (&key b) (&key &a) -> ~ Closure.Reflexive &lt &k (&key b).
+          {
+            intros b m g.
+            simpl in &m.
+            match &m with | mb | m' end.
+            - ipso (&between &b &mb &g).
+            - match &m' with | same | mb end.
+              + leibniz &same in &g.
+                let proof ax := &below &a &ml.
+                ex (Order.Partial.Strict.asymmetry (&key &x) (&key &a) &g &ax) quodlibet.
+              + let proof ax := &below &a &ml.
+                let proof xb := &above &b &mb.
+                let proof over := Ordered.transitivity (&key &a) (&key &x) (&key &b) &ax &xb.
+                ex (Order.Partial.Strict.asymmetry (&key &b) (&key &a) &g &over) quodlibet.
+          }
+          ipso (conjoin (disjoin &ml, _), (conjoin &ak, &beyond)).
+      * intro d.
+        match &d with | m rest2 end.
+        match &rest2 with | ak between end.
+        match &m with | ml | m' end.
+        -- lemma inside
+            : forall (b : &A),
+                Tree.Binary.Contains b (convert.into.tree &l)
+                -> &lt (&key b) (&key &a) -> ~ Closure.Reflexive &lt &k (&key b).
+          {
+            intros b mb g.
+            ipso (&between &b (disjoin &mb, _) &g).
+          }
+          modus aequans (&IHl &ol), (conjoin &ml, (conjoin &ak, &inside)) |- found.
+          leibniz &found in |- *.
+          quod idem est.
+        -- match &m' with | same | mr end.
+          ++ leibniz &same in &between |- *.
+            lemma lower
+              : forall (b : &A), Tree.Binary.Contains b (convert.into.tree &l) -> &lt (&key b) &k.
+            {
+              intros b mb.
+              let proof n := &between &b (disjoin &mb, _) (&below &b &mb).
+              ipso (closure_complement &C (&key &b) &k &n).
+            }
+            modus aequans (ceiling.absence.specification &C &key &k &l &ol), &lower |- none.
+            leibniz &none in |- *.
+            quod idem est.
+          ++ let proof kx' := &between &x (disjoin _, (disjoin (refl &x), _)) (&above &a &mr).
+            ex (&kx' (disjoin _, &kx)) quodlibet.
+    + let proof kx := modus aequans (Ordered.comparison.equality.specification &k (&key &x)), &c.
+      lemma kx' : Closure.Reflexive &lt &k (&key &x).
+      {
+        simpl Closure.Reflexive in |- *.
+        ipso (disjoin &kx, _).
+      }
+      divide et impera.
+      * intro e.
+        let proof xa := Option.some.injectivity &e.
+        leibniz <- &xa in |- *.
+        lemma beyond
+          : forall (b : &A),
+              Tree.Binary.Contains b (convert.into.tree (Tree.Avl.Node &l &x &r &h))
+              -> &lt (&key b) (&key &x) -> ~ Closure.Reflexive &lt &k (&key b).
+        {
+          intros b m g.
+          leibniz <- &kx in &g.
+          ipso (closure_exclusion &C (&key &b) &k &g).
+        }
+        ipso (conjoin (disjoin _, (disjoin (refl &x), _)), (conjoin &kx', &beyond)).
+      * intro d.
+        match &d with | m rest2 end.
+        match &rest2 with | ak between end.
+        match &m with | ml | m' end.
+        -- leibniz &kx in &ak.
+          ex (closure_exclusion &C (&key &a) (&key &x) (&below &a &ml) &ak) quodlibet.
+        -- match &m' with | same | mr end.
+          ++ leibniz &same in |- *.
+            quod idem est.
+          ++ ex (&between &x (disjoin _, (disjoin (refl &x), _)) (&above &a &mr) &kx') quodlibet.
+    + let proof xk
+        := modus aequans (Ordered.comparison.strict.transposition.specification &k (&key &x)), &c.
+      divide et impera.
+      * intro e.
+        modus aequans (&IHr &or), &e |- inner.
+        match &inner with | mr rest2 end.
+        match &rest2 with | ak between end.
+        lemma beyond
+          : forall (b : &A),
+              Tree.Binary.Contains b (convert.into.tree (Tree.Avl.Node &l &x &r &h))
+              -> &lt (&key b) (&key &a) -> ~ Closure.Reflexive &lt &k (&key b).
+        {
+          intros b m g.
+          simpl in &m.
+          match &m with | mb | m' end.
+          - let proof bk := Ordered.transitivity (&key &b) (&key &x) &k (&below &b &mb) &xk.
+            ipso (closure_exclusion &C (&key &b) &k &bk).
+          - match &m' with | same | mb end.
+            + leibniz &same in |- *.
+              ipso (closure_exclusion &C (&key &x) &k &xk).
+            + ipso (&between &b &mb &g).
+        }
+        ipso (conjoin (disjoin _, (disjoin _, &mr)), (conjoin &ak, &beyond)).
+      * intro d.
+        match &d with | m rest2 end.
+        match &rest2 with | ak between end.
+        match &m with | ml | m' end.
+        -- let proof ak' := Ordered.transitivity (&key &a) (&key &x) &k (&below &a &ml) &xk.
+          ex (closure_exclusion &C (&key &a) &k &ak' &ak) quodlibet.
+        -- match &m' with | same | mr end.
+          ++ leibniz &same in &ak.
+            ex (closure_exclusion &C (&key &x) &k &xk &ak) quodlibet.
+          ++ lemma inside
+              : forall (b : &A),
+                  Tree.Binary.Contains b (convert.into.tree &r)
+                  -> &lt (&key b) (&key &a) -> ~ Closure.Reflexive &lt &k (&key b).
+            {
+              intros b mb g.
+              ipso (&between &b (disjoin _, (disjoin _, &mb)) &g).
+            }
+            ipso (modus aequans (&IHr &or), (conjoin &mr, (conjoin &ak, &inside))).
+Qed.
+
+End ceiling. (* Tree.Avl.ceiling *)
+
+(* What holds of [f c] for every element [c] holds of every element of the
+ * mapped tree.
+ *)
+(* Tree.Avl.all_mapping *)
+Local Lemma all_mapping
+  : forall {A : Type} {B : Type} (f : A -> B) (P : B -> Prop) (t : Avl A),
+      (forall (c : A), Tree.Binary.Contains c (convert.into.tree t) -> P (f c))
+      -> Tree.Binary.All P (convert.into.tree (map f t)).
+Proof.
+  intros A B f P t.
+  match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per Tree.Avl.induction.
+  - intro every.
+    ipso I.
+  - intro every.
+    lemma left : forall (c : &A), Tree.Binary.Contains c (convert.into.tree &l) -> &P (&f c).
+    {
+      intros c m.
+      ipso (&every &c (disjoin &m, _)).
+    }
+    lemma right : forall (c : &A), Tree.Binary.Contains c (convert.into.tree &r) -> &P (&f c).
+    {
+      intros c m.
+      ipso (&every &c (disjoin _, (disjoin _, &m))).
+    }
+    let proof pb := &every &b (disjoin _, (disjoin (refl &b), _)).
+    ipso (conjoin (&IHl &left), (conjoin &pb, (&IHr &right))).
+Qed.
+
+Module splitting. (* Tree.Avl.splitting *)
+
+(* Tree.Avl.splitting.below *)
+Theorem below
+  : forall {A : Type} {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop},
+      Ordered.T compare lt ->
+      forall (key : A -> K) (k : K) (t : Avl A) (c : A),
+        Ordered lt (map key t)
+        -> (Tree.Binary.Contains c (convert.into.tree (Product.first (split compare key k t)))
+            <-> Tree.Binary.Contains c (convert.into.tree t) /\ lt (key c) k).
+Proof.
+  intros A K compare lt C key k t c.
+  match &t with | Leaf | Node (l by IHl) x (r by IHr) h end per Tree.Avl.induction.
+  - intro o.
+    divide et impera.
+    + intro m.
+      ex &m quodlibet.
+    + intro d.
+      match &d with | m g end.
+      ex &m quodlibet.
+  - intro o.
+    match (order_decomposition &key &l &x &r &h &o) with | below rest end.
+    match &rest with | above rest' end.
+    match &rest' with | ol or end.
+    simpl in |- *.
+    match (&compare &k (&key &x)) with | | | end |- cmp.
+    + let proof kx := modus aequans (Ordered.comparison.strict.specification &k (&key &x)), &cmp.
+      let proof ih := &IHl &ol.
+      match (split &compare &key &k &l) with | introduction s1 rest2 end.
+      match &rest2 with | introduction mid s2 end.
+      simpl in &ih |- *.
+      divide et impera.
+      * intro ms.
+        modus aequans &ih, &ms |- d.
+        match &d with | ml g end.
+        ipso (conjoin (disjoin &ml, _), &g).
+      * intro d.
+        match &d with | m g end.
+        match &m with | ml | m' end.
+        -- ipso (modus aequans &ih, (conjoin &ml, &g)).
+        -- match &m' with | e | mr end.
+          ++ leibniz &e in &g.
+            ex (Order.Partial.Strict.asymmetry (&key &x) &k &g &kx) quodlibet.
+          ++ let proof kc := Ordered.transitivity &k (&key &x) (&key &c) &kx (&above &c &mr).
+            ex (Order.Partial.Strict.asymmetry (&key &c) &k &g &kc) quodlibet.
+    + let proof kx := modus aequans (Ordered.comparison.equality.specification &k (&key &x)), &cmp.
+      divide et impera.
+      * intro ml.
+        let proof cx := &below &c &ml.
+        leibniz <- &kx in &cx.
+        ipso (conjoin (disjoin &ml, _), &cx).
+      * intro d.
+        match &d with | m g end.
+        match &m with | ml | m' end.
+        -- ipso &ml.
+        -- match &m' with | e | mr end.
+          ++ leibniz &e, &kx in &g.
+            ex (Ordered.order.strict.irreflexivity (&key &x) &g) quodlibet.
+          ++ leibniz &kx in &g.
+            ex (Order.Partial.Strict.asymmetry (&key &c) (&key &x) &g (&above &c &mr)) quodlibet.
+    + let proof xk
+        := modus aequans (Ordered.comparison.strict.transposition.specification &k (&key &x)), &cmp.
+      let proof ih := &IHr &or.
+      match (split &compare &key &k &r) with | introduction s1 rest2 end.
+      match &rest2 with | introduction mid s2 end.
+      simpl in &ih |- *.
+      let proof lm := linking.membership &l &x &s1 &c.
+      divide et impera.
+      * intro ml'.
+        modus aequans &lm, &ml' |- d.
+        simpl in &d.
+        match &d with | ml | d' end.
+        -- let proof ck := Ordered.transitivity (&key &c) (&key &x) &k (&below &c &ml) &xk.
+          ipso (conjoin (disjoin &ml, _), &ck).
+        -- match &d' with | e | ms end.
+          ++ leibniz &e in |- *.
+            ipso (conjoin (disjoin _, (disjoin (refl &x), _)), &xk).
+          ++ modus aequans &ih, &ms |- d''.
+            match &d'' with | mr g end.
+            ipso (conjoin (disjoin _, (disjoin _, &mr)), &g).
+      * intro d.
+        match &d with | m g end.
+        match &m with | ml | m' end.
+        -- ipso (Biconditional.backward.elimination &lm (disjoin &ml, _)).
+        -- match &m' with | e | mr end.
+          ++ ipso (Biconditional.backward.elimination &lm (disjoin _, (disjoin &e, _))).
+          ++ let proof ms := modus aequans &ih, (conjoin &mr, &g).
+            ipso (Biconditional.backward.elimination &lm (disjoin _, (disjoin _, &ms))).
+Qed.
+
+(* Tree.Avl.splitting.middle *)
+Theorem middle
+  : forall {A : Type} {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop},
+      Ordered.T compare lt ->
+      forall (key : A -> K) (k : K) (t : Avl A) (b : A),
+        Ordered lt (map key t)
+        -> (Product.first (Product.second (split compare key k t)) = Some b
+            <-> Tree.Binary.Contains b (convert.into.tree t) /\ key b = k).
+Proof.
+  intros A K compare lt C key k t b.
+  match &t with | Leaf | Node (l by IHl) x (r by IHr) h end per Tree.Avl.induction.
+  - intro o.
+    divide et impera.
+    + intro e.
+      ex &e quodlibet.
+    + intro d.
+      match &d with | m e end.
+      ex &m quodlibet.
+  - intro o.
+    match (order_decomposition &key &l &x &r &h &o) with | below rest end.
+    match &rest with | above rest' end.
+    match &rest' with | ol or end.
+    simpl in |- *.
+    match (&compare &k (&key &x)) with | | | end |- cmp.
+    + let proof kx := modus aequans (Ordered.comparison.strict.specification &k (&key &x)), &cmp.
+      let proof ih := &IHl &ol.
+      match (split &compare &key &k &l) with | introduction s1 rest2 end.
+      match &rest2 with | introduction mid s2 end.
+      simpl in &ih |- *.
+      divide et impera.
+      * intro e.
+        modus aequans &ih, &e |- d.
+        match &d with | ml f end.
+        ipso (conjoin (disjoin &ml, _), &f).
+      * intro d.
+        match &d with | m f end.
+        match &m with | ml | m' end.
+        -- ipso (modus aequans &ih, (conjoin &ml, &f)).
+        -- match &m' with | e | mr end.
+          ++ leibniz &e in &f.
+            leibniz &f in &kx.
+            ex (Ordered.order.strict.irreflexivity &k &kx) quodlibet.
+          ++ let proof xb := &above &b &mr.
+            leibniz &f in &xb.
+            ex (Order.Partial.Strict.asymmetry &k (&key &x) &kx &xb) quodlibet.
+    + let proof kx := modus aequans (Ordered.comparison.equality.specification &k (&key &x)), &cmp.
+      divide et impera.
+      * intro e.
+        let proof xb := Option.some.injectivity &e.
+        leibniz <- &xb in |- *.
+        ipso (conjoin (disjoin _, (disjoin (refl &x), _)), (symm &kx)).
+      * intro d.
+        match &d with | m f end.
+        match &m with | ml | m' end.
+        -- let proof bx := &below &b &ml.
+          leibniz &f, &kx in &bx.
+          ex (Ordered.order.strict.irreflexivity (&key &x) &bx) quodlibet.
+        -- match &m' with | e | mr end.
+          ++ leibniz &e in |- *.
+            quod idem est.
+          ++ let proof xb := &above &b &mr.
+            leibniz &f, &kx in &xb.
+            ex (Ordered.order.strict.irreflexivity (&key &x) &xb) quodlibet.
+    + let proof xk
+        := modus aequans (Ordered.comparison.strict.transposition.specification &k (&key &x)), &cmp.
+      let proof ih := &IHr &or.
+      match (split &compare &key &k &r) with | introduction s1 rest2 end.
+      match &rest2 with | introduction mid s2 end.
+      simpl in &ih |- *.
+      divide et impera.
+      * intro e.
+        modus aequans &ih, &e |- d.
+        match &d with | mr f end.
+        ipso (conjoin (disjoin _, (disjoin _, &mr)), &f).
+      * intro d.
+        match &d with | m f end.
+        match &m with | ml | m' end.
+        -- let proof bx := &below &b &ml.
+          leibniz &f in &bx.
+          ex (Order.Partial.Strict.asymmetry &k (&key &x) &bx &xk) quodlibet.
+        -- match &m' with | e | mr end.
+          ++ leibniz &e in &f.
+            leibniz &f in &xk.
+            ex (Ordered.order.strict.irreflexivity &k &xk) quodlibet.
+          ++ ipso (modus aequans &ih, (conjoin &mr, &f)).
+Qed.
+
+(* Tree.Avl.splitting.above *)
+Theorem above
+  : forall {A : Type} {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop},
+      Ordered.T compare lt ->
+      forall (key : A -> K) (k : K) (t : Avl A) (c : A),
+        Ordered lt (map key t)
+        -> (Tree.Binary.Contains c
+              (convert.into.tree (Product.second (Product.second (split compare key k t))))
+            <-> Tree.Binary.Contains c (convert.into.tree t) /\ lt k (key c)).
+Proof.
+  intros A K compare lt C key k t c.
+  match &t with | Leaf | Node (l by IHl) x (r by IHr) h end per Tree.Avl.induction.
+  - intro o.
+    divide et impera.
+    + intro m.
+      ex &m quodlibet.
+    + intro d.
+      match &d with | m g end.
+      ex &m quodlibet.
+  - intro o.
+    match (order_decomposition &key &l &x &r &h &o) with | below rest end.
+    match &rest with | above rest' end.
+    match &rest' with | ol or end.
+    simpl in |- *.
+    match (&compare &k (&key &x)) with | | | end |- cmp.
+    + let proof kx := modus aequans (Ordered.comparison.strict.specification &k (&key &x)), &cmp.
+      let proof ih := &IHl &ol.
+      match (split &compare &key &k &l) with | introduction s1 rest2 end.
+      match &rest2 with | introduction mid s2 end.
+      simpl in &ih |- *.
+      let proof lm := linking.membership &s2 &x &r &c.
+      divide et impera.
+      * intro ml'.
+        modus aequans &lm, &ml' |- d.
+        simpl in &d.
+        match &d with | ms | d' end.
+        -- modus aequans &ih, &ms |- d''.
+          match &d'' with | ml g end.
+          ipso (conjoin (disjoin &ml, _), &g).
+        -- match &d' with | e | mr end.
+          ++ leibniz &e in |- *.
+            ipso (conjoin (disjoin _, (disjoin (refl &x), _)), &kx).
+          ++ let proof kc := Ordered.transitivity &k (&key &x) (&key &c) &kx (&above &c &mr).
+            ipso (conjoin (disjoin _, (disjoin _, &mr)), &kc).
+      * intro d.
+        match &d with | m g end.
+        match &m with | ml | m' end.
+        -- let proof ms := modus aequans &ih, (conjoin &ml, &g).
+          ipso (Biconditional.backward.elimination &lm (disjoin &ms, _)).
+        -- match &m' with | e | mr end.
+          ++ ipso (Biconditional.backward.elimination &lm (disjoin _, (disjoin &e, _))).
+          ++ ipso (Biconditional.backward.elimination &lm (disjoin _, (disjoin _, &mr))).
+    + let proof kx := modus aequans (Ordered.comparison.equality.specification &k (&key &x)), &cmp.
+      divide et impera.
+      * intro mr.
+        let proof xc := &above &c &mr.
+        leibniz <- &kx in &xc.
+        ipso (conjoin (disjoin _, (disjoin _, &mr)), &xc).
+      * intro d.
+        match &d with | m g end.
+        match &m with | ml | m' end.
+        -- leibniz &kx in &g.
+          ex (Order.Partial.Strict.asymmetry (&key &c) (&key &x) (&below &c &ml) &g) quodlibet.
+        -- match &m' with | e | mr end.
+          ++ leibniz &e, &kx in &g.
+            ex (Ordered.order.strict.irreflexivity (&key &x) &g) quodlibet.
+          ++ ipso &mr.
+    + let proof xk
+        := modus aequans (Ordered.comparison.strict.transposition.specification &k (&key &x)), &cmp.
+      let proof ih := &IHr &or.
+      match (split &compare &key &k &r) with | introduction s1 rest2 end.
+      match &rest2 with | introduction mid s2 end.
+      simpl in &ih |- *.
+      divide et impera.
+      * intro ms.
+        modus aequans &ih, &ms |- d.
+        match &d with | mr g end.
+        ipso (conjoin (disjoin _, (disjoin _, &mr)), &g).
+      * intro d.
+        match &d with | m g end.
+        match &m with | ml | m' end.
+        -- let proof ck := Ordered.transitivity (&key &c) (&key &x) &k (&below &c &ml) &xk.
+          ex (Order.Partial.Strict.asymmetry (&key &c) &k &ck &g) quodlibet.
+        -- match &m' with | e | mr end.
+          ++ leibniz &e in &g.
+            ex (Order.Partial.Strict.asymmetry (&key &x) &k &xk &g) quodlibet.
+          ++ ipso (modus aequans &ih, (conjoin &mr, &g)).
+Qed.
+
+Module preservation. (* Tree.Avl.splitting.preservation *)
+
+(* Tree.Avl.splitting.preservation.measurement *)
+Theorem measurement
+  : forall {A : Type} {K : Type} (compare : K -> K -> Comparison) (key : A -> K) (k : K)
+      (t : Avl A),
+      Measured t
+      -> Measured (Product.first (split compare key k t))
+         /\ Measured (Product.second (Product.second (split compare key k t))).
+Proof.
+  intros A K compare key k t.
+  match &t with | Leaf | Node (l by IHl) x (r by IHr) h end per Tree.Avl.induction.
+  - intro mt.
+    ipso (conjoin I, I).
+  - intro mt.
+    simpl in &mt.
+    match &mt with | mh rest end.
+    match &rest with | ml mr end.
+    simpl in |- *.
+    match (&compare &k (&key &x)) with | | | end.
+    + let proof ih := &IHl &ml.
+      match (split &compare &key &k &l) with | introduction s1 rest2 end.
+      match &rest2 with | introduction mid s2 end.
+      simpl in &ih |- *.
+      match &ih with | m1 m2 end.
+      ipso (conjoin &m1, (linking.preservation.measurement &s2 &x &r &m2 &mr)).
+    + ipso (conjoin &ml, &mr).
+    + let proof ih := &IHr &mr.
+      match (split &compare &key &k &r) with | introduction s1 rest2 end.
+      match &rest2 with | introduction mid s2 end.
+      simpl in &ih |- *.
+      match &ih with | m1 m2 end.
+      ipso (conjoin (linking.preservation.measurement &l &x &s1 &ml &m1), &m2).
+Qed.
+
+(* Tree.Avl.splitting.preservation.balance *)
+Theorem balance
+  : forall {A : Type} {K : Type} (compare : K -> K -> Comparison) (key : A -> K) (k : K)
+      (t : Avl A),
+      Measured t -> Balanced t
+      -> Balanced (Product.first (split compare key k t))
+         /\ Balanced (Product.second (Product.second (split compare key k t))).
+Proof.
+  intros A K compare key k t.
+  match &t with | Leaf | Node (l by IHl) x (r by IHr) h end per Tree.Avl.induction.
+  - intros mt bt.
+    ipso (conjoin I, I).
+  - intros mt bt.
+    simpl in &mt, &bt.
+    match &mt with | mh rest end.
+    match &rest with | ml mr end.
+    match &bt with | rel rest' end.
+    match &rest' with | bl br end.
+    simpl in |- *.
+    match (&compare &k (&key &x)) with | | | end.
+    + let proof ih := &IHl &ml &bl.
+      let proof ms := splitting.preservation.measurement &compare &key &k &l &ml.
+      match (split &compare &key &k &l) with | introduction s1 rest2 end.
+      match &rest2 with | introduction mid s2 end.
+      simpl in &ih, &ms |- *.
+      match &ih with | b1 b2 end.
+      match &ms with | m1 m2 end.
+      ipso (conjoin &b1, (linking.preservation.balance &s2 &x &r &m2 &mr &b2 &br)).
+    + ipso (conjoin &bl, &br).
+    + let proof ih := &IHr &mr &br.
+      let proof ms := splitting.preservation.measurement &compare &key &k &r &mr.
+      match (split &compare &key &k &r) with | introduction s1 rest2 end.
+      match &rest2 with | introduction mid s2 end.
+      simpl in &ih, &ms |- *.
+      match &ih with | b1 b2 end.
+      match &ms with | m1 m2 end.
+      ipso (conjoin (linking.preservation.balance &l &x &s1 &ml &m1 &bl &b1), &b2).
+Qed.
+
+(* Tree.Avl.splitting.preservation.order *)
+Theorem order
+  : forall {A : Type} {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop},
+      Ordered.T compare lt ->
+      forall (key : A -> K) (k : K) (t : Avl A),
+        Ordered lt (map key t)
+        -> Ordered lt (map key (Product.first (split compare key k t)))
+           /\ Ordered lt (map key (Product.second (Product.second (split compare key k t)))).
+Proof.
+  intros A K compare lt C key k t.
+  let proof transitive : forall (x : &K) (y : &K) (z : &K), &lt x y -> &lt y z -> &lt x z
+    := Ordered.transitivity.
+  match &t with | Leaf | Node (l by IHl) x (r by IHr) h end per Tree.Avl.induction.
+  - intro o.
+    ipso (conjoin I, I).
+  - intro o.
+    match (order_decomposition &key &l &x &r &h &o) with | below rest end.
+    match &rest with | above rest' end.
+    match &rest' with | ol or end.
+    simpl in |- *.
+    match (&compare &k (&key &x)) with | | | end.
+    + let proof ih := &IHl &ol.
+      lemma sub
+        : forall (c : &A),
+            Tree.Binary.Contains c
+              (convert.into.tree (Product.second (Product.second (split &compare &key &k &l))))
+            -> Tree.Binary.Contains c (convert.into.tree &l).
+      {
+        intros c m.
+        modus aequans (splitting.above &C &key &k &l &c &ol), &m |- d.
+        match &d with | ml g end.
+        ipso &ml.
+      }
+      match (split &compare &key &k &l) with | introduction s1 rest2 end.
+      match &rest2 with | introduction mid s2 end.
+      simpl in &ih, &sub |- *.
+      match &ih with | o1 o2 end.
+      leibniz (mapping.commutation.linking &key &s2 &x &r) in |- *.
+      let proof left
+        := all_mapping &key (fun (y : &K) . &lt y (&key &x)) &s2
+            (fun (c : &A) (m : Tree.Binary.Contains c (convert.into.tree &s2)) .
+              &below c (&sub c &m)).
+      let proof right := all_mapping &key (fun (y : &K) . &lt (&key &x) y) &r &above.
+      let proof joined
+        := linking.preservation.order
+            &transitive (map &key &s2) (&key &x) (map &key &r)
+            (conjoin &left, (conjoin &right, (conjoin &o2, &or))).
+      ipso (conjoin &o1, &joined).
+    + ipso (conjoin &ol, &or).
+    + let proof ih := &IHr &or.
+      lemma sub
+        : forall (c : &A),
+            Tree.Binary.Contains c (convert.into.tree (Product.first (split &compare &key &k &r)))
+            -> Tree.Binary.Contains c (convert.into.tree &r).
+      {
+        intros c m.
+        modus aequans (splitting.below &C &key &k &r &c &or), &m |- d.
+        match &d with | mr g end.
+        ipso &mr.
+      }
+      match (split &compare &key &k &r) with | introduction s1 rest2 end.
+      match &rest2 with | introduction mid s2 end.
+      simpl in &ih, &sub |- *.
+      match &ih with | o1 o2 end.
+      leibniz (mapping.commutation.linking &key &l &x &s1) in |- *.
+      let proof left := all_mapping &key (fun (y : &K) . &lt y (&key &x)) &l &below.
+      let proof right
+        := all_mapping &key (fun (y : &K) . &lt (&key &x) y) &s1
+            (fun (c : &A) (m : Tree.Binary.Contains c (convert.into.tree &s1)) .
+              &above c (&sub c &m)).
+      let proof joined
+        := linking.preservation.order
+            &transitive (map &key &l) (&key &x) (map &key &s1)
+            (conjoin &left, (conjoin &right, (conjoin &ol, &o1))).
+      ipso (conjoin &joined, &o2).
+Qed.
+
+End preservation. (* Tree.Avl.splitting.preservation *)
+
+End splitting. (* Tree.Avl.splitting *)
 
 (* A tree walks as the list of its elements in order, its heights left out. *)
 Instance Tree_Avl_iterable

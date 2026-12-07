@@ -28,11 +28,13 @@ Compute List.sort.merge Nat0.less_than_or_equal_to l.        (* 1 :: 2 :: 3 :: [
 Definition s := Menge.Sorted.convert.from.list Nat0.compare l.
 Compute Menge.Sorted.convert.into.list s.                    (* 1 :: 2 :: 3 :: [] *)
 Compute Menge.Sorted.test.member 3 s.                        (* true *)
+Compute Menge.Sorted.floor 4 s.                              (* Some 3 *)
 
 Definition m : Map.Sorted Nat0.compare Bool :=
   Map.Sorted.insert 2 false (Map.Sorted.insert 1 true (Map.Sorted.empty Nat0.compare)).
 Compute Map.Sorted.find 2 m.                                 (* Some false *)
 Compute Map.Sorted.find 4 m.                                 (* None *)
+Compute Map.Sorted.floor 4 m.                                (* Some (2, false)%prod *)
 
 Definition b := Bag.Sorted.convert.from.list Nat0.compare (1 :: 2 :: 1 :: []).
 Compute Bag.Sorted.count 1 b.                                (* 10%nat0_fast, two *)
@@ -93,6 +95,8 @@ Compute Bag.Sorted.count 1 b.                                (* 10%nat0_fast, tw
 - **The type.** An AVL tree keeps the heights of the two subtrees of every node within one of each other. `Tree.Avl A` is a type of its own, since each node stores the height of the subtree there: `Tree.Avl.Node l a r h`.
 - **The rules.** `Tree.Avl.Measured` states that every stored height is right, `Tree.Avl.Balanced` that the heights of two siblings are equal or one apart, and `Tree.Avl.Ordered` that the tree is a search tree. `Tree.Avl.test.valid` tests the three at once.
 - **The operations.** `Tree.Avl.insert` and `Tree.Avl.remove` rebalance by rotations on the way back up, and `Tree.Avl.test.member` follows one path. Each operation keeps each rule.
+- **Lookups by position.** `Tree.Avl.minimum` and `Tree.Avl.maximum` answer the first and the last element. `Tree.Avl.floor compare key k t` answers the element nearest to `k` from below, and `Tree.Avl.ceiling` the one nearest from above. `key` gives the part of an element that is compared, so a tree of pairs is searched by the first component of each pair.
+- **Joining and splitting.** `Tree.Avl.link l a r` builds one tree from the elements of `l`, then `a`, then the elements of `r`, whatever the heights of `l` and `r`: it walks down one side of the higher tree only. `Tree.Avl.split compare key k t` answers three parts: the elements whose key is below `k`, the element whose key is `k` if there is one, and the elements whose key is above `k`. It walks down the one path that `compare k` picks and joins the pieces with `link`.
 - **What it does not say.** That a tree keeps the rules by its type. A tree put together by hand may break them, so each law that needs a rule has it as a premise. `Menge.Sorted` and `Map.Sorted` carry the proof with the tree.
 
 ---
@@ -111,6 +115,7 @@ Compute Bag.Sorted.count 1 b.                                (* 10%nat0_fast, tw
 - **The problem.** A set holds each element once, in no order of its own. A list that stands for a set has to be kept free of repeats by every operation, and a bare search tree has to be proved valid in every law.
 - **The type.** `Menge.Sorted compare` holds an AVL tree together with the proof that the tree is valid, so its laws need no premise about the tree. `Menge` is the word Georg Cantor used for a set; `Set` is a keyword of Rocq.
 - **The operations.** `Menge.Sorted.empty compare` is the set of nothing, `Menge.Sorted.insert a s` and `Menge.Sorted.remove a s` change one element, and `Menge.Sorted.test.member a s` searches. `Menge.Sorted.union`, `Menge.Sorted.intersection`, `Menge.Sorted.test.included`, etc., stand in the same file. `Menge.Sorted.convert.into.list` gives the elements in order.
+- **Lookups by position.** `Menge.Sorted.floor a s` is the greatest element at or below `a`, and `Menge.Sorted.ceiling a s` the least element at or above `a`. `Menge.Sorted.minimum s` and `Menge.Sorted.maximum s` are the two ends. Each answers `None` where no element fits, and each follows one path of the tree.
 - **What it does not say.** That two sets with the same elements are equal. `Comparable.equal_to` compares the trees, and two orders of insertion may give trees of two shapes. `Menge.Sorted.Equivalent s t` states that the elements are the same, and the inclusion of sets is a preorder for that reason: see [Lattice](lattice.md).
 - **A set with no tree.** `Menge.Predicate A` is a set given by the proposition its members satisfy, which may be infinite. It stands in the same file and is described in [Lattice](lattice.md#sets-given-by-a-predicate).
 
@@ -121,6 +126,9 @@ Compute Bag.Sorted.count 1 b.                                (* 10%nat0_fast, tw
 - **The problem.** A table gives a value for a key: the age of a person, the successors of a vertex. A list of pairs can hold a key twice and is searched from its head.
 - **The type.** `Map.Sorted compare V` holds an AVL tree of pairs, each a key and its value, together with the proof that the tree of the keys is valid: no key occurs twice.
 - **The operations.** `Map.Sorted.insert k v m` gives `k` the value `v`, in place of the value it had if it had one. `Map.Sorted.find k m` answers `Some` of the value, or `None` for a key the map does not hold. `Map.Sorted.remove`, `Map.Sorted.keys`, `Map.Sorted.map`, `Map.Sorted.filter`, etc., stand in the same file.
+- **Lookups by position.** `Map.Sorted.floor k m` is the pair whose key is the greatest at or below `k`, and `Map.Sorted.ceiling k m` the pair whose key is the least at or above `k`. `Map.Sorted.minimum m` and `Map.Sorted.maximum m` are the pairs at the two ends. Each answers `None` where no key fits.
+- **Union.** `Map.Sorted.union f m1 m2` holds the keys of both maps. At a key of both, `f` merges the value in `m1` with the value in `m2`; a key of one map keeps its value.
+- **Restriction.** `Map.Sorted.restrict i m` holds the pairs whose key lies in the `Interval` `i`, each end of which is closed, open or unbounded: with `i` the interval `Interval.introduction Nat0.compare (Interval.Bound.Closed 2) Interval.Bound.Unbounded`, it keeps the pairs from the key `2` up. It splits the tree at each end of `i`.
 - **What it does not say.** That two maps with the same pairs are equal, for the reason that holds of sets. `Map.Sorted.Equivalent m1 m2` states `forall k, find k m1 = find k m2`.
 
 ---
@@ -187,4 +195,4 @@ A class lets one name serve every collection that has an instance of it:
 
 ---
 
-*Last revision: 2026-12-05*
+*Last revision: 2026-12-07*
