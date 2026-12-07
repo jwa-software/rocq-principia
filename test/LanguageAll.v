@@ -91,6 +91,19 @@ Example language_all_delivers_imp_hoare_completeness
       Imp.Hoare.Valid p c q -> Imp.Hoare.Derivable p c q
   := Imp.Hoare.completeness.
 
+Example language_all_computes_imp_hoare_annotated_erase
+  : Imp.Hoare.Annotated.erase
+      (Imp.Hoare.Annotated.While
+        (fun (s : Imp.State) . Verum) (Imp.Boolean.Constant true) Imp.Hoare.Annotated.Skip)
+    = imp<{ while true do skip end }>
+  := Identity.reflexivity _.
+
+Example language_all_delivers_imp_hoare_annotated_conditions_soundness
+  : forall (c : Imp.Hoare.Annotated) (q : Imp.Assertion),
+      Imp.Hoare.Annotated.Conditions c q
+      -> Imp.Hoare.Derivable (Imp.Hoare.Annotated.Precondition c q) (Imp.Hoare.Annotated.erase c) q
+  := Imp.Hoare.Annotated.conditions.soundness.
+
 Example language_all_delivers_imp_hoare_valid
   : ({{ fun (s : Imp.State) . s Nat0.Zero = 1%z }}
        imp<{ skip }>

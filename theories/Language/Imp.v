@@ -1154,6 +1154,167 @@ Proof.
   ipso facto.
 Qed.
 
+Module Annotated. (* Imp.Hoare.Annotated *)
+
+(* A program whose loops carry their invariants, from which the precondition
+ * and the conditions to prove are computed.
+ *)
+(* Imp.Hoare.Annotated.T *)
+Inductive T : Type :=
+  | Skip        : T
+  | Assignment  : Nat0 -> Arithmetic -> T
+  | Sequence    : T -> T -> T
+  | Conditional : Boolean -> T -> T -> T
+  | While       : Assertion -> Boolean -> T -> T.
+
+Abbreviation Annotated := T.
+
+(* The eliminator that [match ... per] takes, written out. *)
+(* Imp.Hoare.Annotated.induction *)
+Definition induction
+  : forall (P : Annotated -> Prop),
+      P Imp.Hoare.Annotated.Skip ->
+      (forall (x : Nat0) (a : Arithmetic), P (Imp.Hoare.Annotated.Assignment x a)) ->
+      (forall (c : Annotated), P c -> forall (d : Annotated), P d ->
+        P (Imp.Hoare.Annotated.Sequence c d)) ->
+      (forall (b : Boolean) (c : Annotated), P c -> forall (d : Annotated), P d ->
+        P (Imp.Hoare.Annotated.Conditional b c d)) ->
+      (forall (i : Assertion) (b : Boolean) (c : Annotated), P c ->
+        P (Imp.Hoare.Annotated.While i b c)) ->
+      (forall (c : Annotated), P c)
+  := fun (P : Annotated -> Prop)
+      (at_skip : P Imp.Hoare.Annotated.Skip)
+      (at_assignment
+        : forall (x : Nat0) (a : Arithmetic), P (Imp.Hoare.Annotated.Assignment x a))
+      (at_sequence : forall (c : Annotated), P c -> forall (d : Annotated), P d ->
+        P (Imp.Hoare.Annotated.Sequence c d))
+      (at_conditional : forall (b : Boolean) (c : Annotated), P c -> forall (d : Annotated), P d ->
+        P (Imp.Hoare.Annotated.Conditional b c d))
+      (at_while : forall (i : Assertion) (b : Boolean) (c : Annotated), P c ->
+        P (Imp.Hoare.Annotated.While i b c)) .
+      fix go (e : Annotated) : P e :=
+        match e with
+        | Imp.Hoare.Annotated.Skip              => at_skip
+        | Imp.Hoare.Annotated.Assignment x a    => at_assignment x a
+        | Imp.Hoare.Annotated.Sequence c d      => at_sequence c (go c) d (go d)
+        | Imp.Hoare.Annotated.Conditional b c d => at_conditional b c (go c) d (go d)
+        | Imp.Hoare.Annotated.While i b c       => at_while i b c (go c)
+        end.
+
+(* The program without its invariants. *)
+(* Imp.Hoare.Annotated.erase *)
+(* [Annotated -> Imp] *)
+Fixpoint erase (c : Annotated) : Imp :=
+  match c with
+  | Imp.Hoare.Annotated.Skip              => Imp.Skip
+  | Imp.Hoare.Annotated.Assignment x a    => Imp.Assignment x a
+  | Imp.Hoare.Annotated.Sequence c d      => Imp.Sequence (erase c) (erase d)
+  | Imp.Hoare.Annotated.Conditional b c d => Imp.Conditional b (erase c) (erase d)
+  | Imp.Hoare.Annotated.While i b c       => Imp.While b (erase c)
+  end.
+
+(* The precondition the rules give [c] for [q], read backward; a loop's is its
+ * invariant.
+ *)
+(* Imp.Hoare.Annotated.Precondition *)
+(* [Annotated -> Assertion -> Assertion] *)
+Fixpoint Precondition (c : Annotated) (q : Assertion) : Assertion :=
+  match c with
+  | Imp.Hoare.Annotated.Skip              => q
+  | Imp.Hoare.Annotated.Assignment x a    =>
+      fun (s : State) .
+        q (Assignment.McCarthy.store s [x := Imp.Arithmetic.evaluate a s]%assignment)
+  | Imp.Hoare.Annotated.Sequence c d      => Precondition c (Precondition d q)
+  | Imp.Hoare.Annotated.Conditional b c d =>
+      fun (s : State) .
+        (Imp.Boolean.evaluate b s = true -> Precondition c q s)
+        /\ (Imp.Boolean.evaluate b s = false -> Precondition d q s)
+  | Imp.Hoare.Annotated.While i b c       => i
+  end.
+
+(* What is left to prove for [c] to reach [q] from its precondition: for each
+ * loop, that a turn keeps the invariant and that the invariant gives what
+ * follows the loop.
+ *)
+(* Imp.Hoare.Annotated.Conditions *)
+(* [Annotated -> Assertion -> Prop] *)
+Fixpoint Conditions (c : Annotated) (q : Assertion) : Prop :=
+  match c with
+  | Imp.Hoare.Annotated.Skip              => Verum
+  | Imp.Hoare.Annotated.Assignment x a    => Verum
+  | Imp.Hoare.Annotated.Sequence c d      => Conditions c (Precondition d q) /\ Conditions d q
+  | Imp.Hoare.Annotated.Conditional b c d => Conditions c q /\ Conditions d q
+  | Imp.Hoare.Annotated.While i b c       =>
+      (forall (s : State), i s /\ Imp.Boolean.evaluate b s = true -> Precondition c i s)
+      /\ Conditions c i
+      /\ (forall (s : State), i s /\ Imp.Boolean.evaluate b s = false -> q s)
+  end.
+
+Module conditions. (* Imp.Hoare.Annotated.conditions *)
+
+(* When the conditions hold, the rules give the computed precondition. *)
+(* Imp.Hoare.Annotated.conditions.soundness *)
+Theorem soundness
+  : forall (c : Annotated) (q : Assertion),
+      Conditions c q -> Derivable (Precondition c q) (erase c) q.
+Proof.
+  intros c.
+  match &c with
+  | Skip
+  | Assignment x a
+  | Sequence (c1 by IH1) (c2 by IH2)
+  | Conditional b (c1 by IH1) (c2 by IH2)
+  | While i b (c1 by IH)
+  end per Imp.Hoare.Annotated.induction.
+  - intros q h.
+    ipso (Derivable.skip &q).
+  - intros q h.
+    ipso (Derivable.assignment &q &x &a).
+  - intros q h.
+    match &h with | h1 h2 end.
+    ipso (Derivable.composition _ _ _ _ _ (&IH1 (Precondition &c2 &q) &h1) (&IH2 &q &h2)).
+  - intros q h.
+    match &h with | h1 h2 end.
+    let proof consequent :=
+      Derivable.consequence _ _ _ _ _
+        (fun (s : State)
+            (g : Precondition (Imp.Hoare.Annotated.Conditional &b &c1 &c2) &q s
+                 /\ Imp.Boolean.evaluate &b s = true) .
+          match g with
+          | Conjunction.introduction k e =>
+              match k with Conjunction.introduction l _ => l e end
+          end)
+        (&IH1 &q &h1)
+        (fun (s : State) (g : &q s) . g).
+    let proof alternative :=
+      Derivable.consequence _ _ _ _ _
+        (fun (s : State)
+            (g : Precondition (Imp.Hoare.Annotated.Conditional &b &c1 &c2) &q s
+                 /\ Imp.Boolean.evaluate &b s = false) .
+          match g with
+          | Conjunction.introduction k e =>
+              match k with Conjunction.introduction _ l => l e end
+          end)
+        (&IH2 &q &h2)
+        (fun (s : State) (g : &q s) . g).
+    ipso (Derivable.conditional _ _ _ _ _ &consequent &alternative).
+  - intros q h.
+    match &h with | h1 h' end.
+    match &h' with | h2 h3 end.
+    let proof body :=
+      Derivable.consequence _ _ _ _ _ &h1 (&IH &i &h2) (fun (s : State) (g : &i s) . g).
+    let proof facto :=
+      Derivable.consequence _ _ _ _ _
+        (fun (s : State) (g : &i s) . g) (Derivable.iteration _ _ _ &body) &h3.
+    ipso facto.
+Qed.
+
+End conditions. (* Imp.Hoare.Annotated.conditions *)
+
+End Annotated. (* Imp.Hoare.Annotated *)
+
+Abbreviation Annotated := Annotated.T.
+
 End Hoare. (* Imp.Hoare *)
 
 (* The notations stand after every definition that uses their words: [skip],
