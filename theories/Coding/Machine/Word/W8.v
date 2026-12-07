@@ -43,6 +43,8 @@ Abbreviation or := Byte.or.
 (* Word.W8.xor *)
 Abbreviation xor := Byte.xor.
 
+Module bit := Byte.bit. (* Word.W8.bit *)
+
 Module rotate := Byte.rotate. (* Word.W8.rotate *)
 
 (* One place toward the most significant end, a [0] coming in at the other. *)
@@ -54,6 +56,17 @@ Definition double := fun (x : W8) . Byte.append.bit Bit.Zero x.
 (* Word.W8.halve *)
 (* [W8 -> W8] *)
 Definition halve := fun (x : W8) . Byte.prepend.bit Bit.Zero x.
+
+Module halve. (* Word.W8.halve *)
+
+(* One place toward the least significant end, the most significant bit kept
+ * where it is.
+ *)
+(* Word.W8.halve.signed *)
+(* [W8 -> W8] *)
+Definition signed := fun (x : W8) . Byte.prepend.bit (Byte.bit.highest x) x.
+
+End halve. (* Word.W8.halve *)
 
 Module convert. (* Word.W8.convert *)
 
@@ -124,6 +137,13 @@ Definition or := or.
 (* Word.W8.Width.xor *)
 Definition xor := xor.
 
+Module bit. (* Word.W8.Width.bit *)
+
+(* Word.W8.Width.bit.highest *)
+Definition highest := bit.highest.
+
+End bit. (* Word.W8.Width.bit *)
+
 Module rotate. (* Word.W8.Width.rotate *)
 
 (* Word.W8.Width.rotate.left *)
@@ -137,6 +157,13 @@ End rotate. (* Word.W8.Width.rotate *)
 Definition double := double.
 (* Word.W8.Width.halve *)
 Definition halve := halve.
+
+Module halve. (* Word.W8.Width.halve *)
+
+(* Word.W8.Width.halve.signed *)
+Definition signed := halve.signed.
+
+End halve. (* Word.W8.Width.halve *)
 
 Module convert. (* Word.W8.Width.convert *)
 
@@ -329,6 +356,47 @@ Proof.
   intro x.
   ipso (symm (Byte.conversion.nat0.fast.appending.halving Nat0.Fast.Zero &x)).
 Qed.
+
+Module highest. (* Word.W8.Width.conversion.nat0.fast.highest *)
+
+(* Word.W8.Width.conversion.nat0.fast.highest.clear *)
+Theorem clear
+  : forall (x : T),
+      bit.highest x = Bit.Zero ->
+      (convert.into.nat0.fast x < Nat0.Fast.halve (Nat0.Fast.Positive modulus))%nat0_fast.
+Proof.
+  intros x h.
+  ipso (Byte.conversion.nat0.fast.highest.clear &x &h).
+Qed.
+
+(* Word.W8.Width.conversion.nat0.fast.highest.set *)
+Theorem set
+  : forall (x : T),
+      bit.highest x = Bit.One ->
+      (Nat0.Fast.halve (Nat0.Fast.Positive modulus) <= convert.into.nat0.fast x)%nat0_fast.
+Proof.
+  intros x h.
+  ipso (Byte.conversion.nat0.fast.highest.set &x &h).
+Qed.
+
+End highest. (* Word.W8.Width.conversion.nat0.fast.highest *)
+
+Module halving. (* Word.W8.Width.conversion.nat0.fast.halving *)
+
+(* Word.W8.Width.conversion.nat0.fast.halving.signed *)
+Theorem signed
+  : forall (x : T),
+      (convert.into.nat0.fast (halve.signed x)
+        = Nat0.Fast.halve (convert.into.nat0.fast x)
+          + Bit.convert.into.nat0.fast (bit.highest x)
+            * Nat0.Fast.halve (Nat0.Fast.Positive modulus))%nat0_fast.
+Proof.
+  intro x.
+  leibniz <- (halving &x) in |- *.
+  ipso (Byte.conversion.nat0.fast.prepending (Byte.bit.highest &x) &x).
+Qed.
+
+End halving. (* Word.W8.Width.conversion.nat0.fast.halving *)
 
 End fast. (* Word.W8.Width.conversion.nat0.fast *)
 

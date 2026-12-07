@@ -213,6 +213,40 @@ Example coding_machine_all_delivers_byte_conversion_nat0_fast_halving_propagatio
       = Nat0.Fast.halve (Byte.append.nat0.fast (Byte.append.nat0.fast n y) x)
   := Byte.conversion.nat0.fast.halving.propagation.
 
+Example coding_machine_all_delivers_byte_conversion_nat0_fast_highest_clear
+  : forall (x : Byte),
+      Byte.bit.highest x = Bit.Zero -> (Byte.convert.into.nat0.fast x < 10000000)%nat0_fast
+  := Byte.conversion.nat0.fast.highest.clear.
+
+Example coding_machine_all_delivers_byte_conversion_nat0_fast_highest_set
+  : forall (x : Byte),
+      Byte.bit.highest x = Bit.One -> (10000000 <= Byte.convert.into.nat0.fast x)%nat0_fast
+  := Byte.conversion.nat0.fast.highest.set.
+
+Example coding_machine_all_delivers_byte_conversion_nat0_fast_prepending
+  : forall (c : Bit) (x : Byte),
+      (Byte.convert.into.nat0.fast (Byte.prepend.bit c x)
+        = Byte.convert.into.nat0.fast (Byte.prepend.bit Bit.Zero x)
+          + Bit.convert.into.nat0.fast c * 10000000)%nat0_fast
+  := Byte.conversion.nat0.fast.prepending.
+
+Example coding_machine_all_delivers_byte_conversion_nat0_fast_appending_additivity
+  : forall (n : Nat0.Fast) (c : Nat0.Fast) (x : Byte),
+      (Byte.append.nat0.fast (n + c) x
+        = Byte.append.nat0.fast n x + c * Byte.modulus)%nat0_fast
+  := Byte.conversion.nat0.fast.appending.additivity.
+
+Example coding_machine_all_delivers_byte_conversion_nat0_fast_appending_additivity_propagation
+  : forall (n : Nat0.Fast) (c : Nat0.Fast) (x : Byte) (t : Nat0.Fast),
+      t = (n + c)%nat0_fast ->
+      (Byte.append.nat0.fast t x = Byte.append.nat0.fast n x + c * Byte.modulus)%nat0_fast
+  := Byte.conversion.nat0.fast.appending.additivity.propagation.
+
+Example coding_machine_all_delivers_byte_conversion_nat0_fast_boundedness_lower_propagation
+  : forall (m : Nat0.Fast) (k : Nat0.Fast) (x : Byte),
+      (k <= m -> k * Byte.modulus <= Byte.append.nat0.fast m x)%nat0_fast
+  := Byte.conversion.nat0.fast.boundedness.lower.propagation.
+
 Example coding_machine_all_delivers_w8
   : Word.W8 = Byte
   := Identity.reflexivity _.
@@ -271,6 +305,43 @@ Example coding_machine_all_delivers_w8_conversion_nat0_fast_shifting_right
       Word.W8.convert.into.nat0.fast (Word.W8.shift.right x k)
       = Nat0.Fast.shift.right (Word.W8.convert.into.nat0.fast x) k
   := Word.W8.conversion.nat0.fast.shifting.right.
+
+Example coding_machine_all_computes_w8_bit_highest
+  : Word.W8.bit.highest 0x80%byte = Bit.One /\ Word.W8.bit.highest 0x7F%byte = Bit.Zero
+  := Conjunction.introduction (Identity.reflexivity _) (Identity.reflexivity _).
+
+Example coding_machine_all_computes_w8_halve_signed
+  : Word.W8.halve.signed 0x81%byte = 0xC0%byte /\ Word.W8.halve.signed 0x41%byte = 0x20%byte
+  := Conjunction.introduction (Identity.reflexivity _) (Identity.reflexivity _).
+
+Example coding_machine_all_computes_w8_shift_right_signed
+  : Word.W8.shift.right.signed 0x90%byte 11%nat0_fast = 0xF2%byte
+    /\ Word.W8.shift.right.signed 0x90%byte 1000%nat0_fast = 0xFF%byte
+    /\ Word.W8.shift.right.signed 0x70%byte 1000%nat0_fast = 0x00%byte
+  := Conjunction.introduction (Identity.reflexivity _)
+       (Conjunction.introduction (Identity.reflexivity _) (Identity.reflexivity _)).
+
+Example coding_machine_all_delivers_w8_conversion_nat0_fast_highest_clear
+  : forall (x : Word.W8),
+      Word.W8.bit.highest x = Bit.Zero ->
+      (Word.W8.convert.into.nat0.fast x
+        < Nat0.Fast.halve (Nat0.Fast.Positive Word.W8.modulus))%nat0_fast
+  := Word.W8.conversion.nat0.fast.highest.clear.
+
+Example coding_machine_all_delivers_w8_conversion_nat0_fast_highest_set
+  : forall (x : Word.W8),
+      Word.W8.bit.highest x = Bit.One ->
+      (Nat0.Fast.halve (Nat0.Fast.Positive Word.W8.modulus)
+        <= Word.W8.convert.into.nat0.fast x)%nat0_fast
+  := Word.W8.conversion.nat0.fast.highest.set.
+
+Example coding_machine_all_delivers_w8_conversion_nat0_fast_halving_signed
+  : forall (x : Word.W8),
+      (Word.W8.convert.into.nat0.fast (Word.W8.halve.signed x)
+        = Nat0.Fast.halve (Word.W8.convert.into.nat0.fast x)
+          + Bit.convert.into.nat0.fast (Word.W8.bit.highest x)
+            * Nat0.Fast.halve (Nat0.Fast.Positive Word.W8.modulus))%nat0_fast
+  := Word.W8.conversion.nat0.fast.halving.signed.
 
 Example coding_machine_all_computes_w16_convert_into_nat0_fast
   : Word.W16.convert.into.nat0.fast 0x0102%w16 = 100000010%nat0_fast
@@ -337,6 +408,44 @@ Example coding_machine_all_delivers_w16_conversion_nat0_fast_shifting_right
       = Nat0.Fast.shift.right (Word.W16.convert.into.nat0.fast x) k
   := Word.W16.conversion.nat0.fast.shifting.right.
 
+Example coding_machine_all_computes_w16_bit_highest
+  : Word.W16.bit.highest 0x8000%w16 = Bit.One /\ Word.W16.bit.highest 0x7FFF%w16 = Bit.Zero
+  := Conjunction.introduction (Identity.reflexivity _) (Identity.reflexivity _).
+
+Example coding_machine_all_computes_w16_halve_signed
+  : Word.W16.halve.signed 0x8101%w16 = 0xC080%w16
+    /\ Word.W16.halve.signed 0x4101%w16 = 0x2080%w16
+  := Conjunction.introduction (Identity.reflexivity _) (Identity.reflexivity _).
+
+Example coding_machine_all_computes_w16_shift_right_signed
+  : Word.W16.shift.right.signed 0x9000%w16 101%nat0_fast = 0xFC80%w16
+    /\ Word.W16.shift.right.signed 0x9000%w16 10000%nat0_fast = 0xFFFF%w16
+    /\ Word.W16.shift.right.signed 0x7000%w16 10000%nat0_fast = 0x0000%w16
+  := Conjunction.introduction (Identity.reflexivity _)
+       (Conjunction.introduction (Identity.reflexivity _) (Identity.reflexivity _)).
+
+Example coding_machine_all_delivers_w16_conversion_nat0_fast_highest_clear
+  : forall (x : Word.W16),
+      Word.W16.bit.highest x = Bit.Zero ->
+      (Word.W16.convert.into.nat0.fast x
+        < Nat0.Fast.halve (Nat0.Fast.Positive Word.W16.modulus))%nat0_fast
+  := Word.W16.conversion.nat0.fast.highest.clear.
+
+Example coding_machine_all_delivers_w16_conversion_nat0_fast_highest_set
+  : forall (x : Word.W16),
+      Word.W16.bit.highest x = Bit.One ->
+      (Nat0.Fast.halve (Nat0.Fast.Positive Word.W16.modulus)
+        <= Word.W16.convert.into.nat0.fast x)%nat0_fast
+  := Word.W16.conversion.nat0.fast.highest.set.
+
+Example coding_machine_all_delivers_w16_conversion_nat0_fast_halving_signed
+  : forall (x : Word.W16),
+      (Word.W16.convert.into.nat0.fast (Word.W16.halve.signed x)
+        = Nat0.Fast.halve (Word.W16.convert.into.nat0.fast x)
+          + Bit.convert.into.nat0.fast (Word.W16.bit.highest x)
+            * Nat0.Fast.halve (Nat0.Fast.Positive Word.W16.modulus))%nat0_fast
+  := Word.W16.conversion.nat0.fast.halving.signed.
+
 Example coding_machine_all_computes_w32_convert_into_nat0_fast
   : Word.W32.convert.into.nat0.fast 0x00000102%w32 = 100000010%nat0_fast
   := Identity.reflexivity _.
@@ -402,6 +511,45 @@ Example coding_machine_all_delivers_w32_conversion_nat0_fast_shifting_right
       = Nat0.Fast.shift.right (Word.W32.convert.into.nat0.fast x) k
   := Word.W32.conversion.nat0.fast.shifting.right.
 
+Example coding_machine_all_computes_w32_bit_highest
+  : Word.W32.bit.highest 0x80000000%w32 = Bit.One
+    /\ Word.W32.bit.highest 0x7FFFFFFF%w32 = Bit.Zero
+  := Conjunction.introduction (Identity.reflexivity _) (Identity.reflexivity _).
+
+Example coding_machine_all_computes_w32_halve_signed
+  : Word.W32.halve.signed 0x81010101%w32 = 0xC0808080%w32
+    /\ Word.W32.halve.signed 0x41010101%w32 = 0x20808080%w32
+  := Conjunction.introduction (Identity.reflexivity _) (Identity.reflexivity _).
+
+Example coding_machine_all_computes_w32_shift_right_signed
+  : Word.W32.shift.right.signed 0x90000000%w32 1001%nat0_fast = 0xFFC80000%w32
+    /\ Word.W32.shift.right.signed 0x90000000%w32 100000%nat0_fast = 0xFFFFFFFF%w32
+    /\ Word.W32.shift.right.signed 0x70000000%w32 100000%nat0_fast = 0x00000000%w32
+  := Conjunction.introduction (Identity.reflexivity _)
+       (Conjunction.introduction (Identity.reflexivity _) (Identity.reflexivity _)).
+
+Example coding_machine_all_delivers_w32_conversion_nat0_fast_highest_clear
+  : forall (x : Word.W32),
+      Word.W32.bit.highest x = Bit.Zero ->
+      (Word.W32.convert.into.nat0.fast x
+        < Nat0.Fast.halve (Nat0.Fast.Positive Word.W32.modulus))%nat0_fast
+  := Word.W32.conversion.nat0.fast.highest.clear.
+
+Example coding_machine_all_delivers_w32_conversion_nat0_fast_highest_set
+  : forall (x : Word.W32),
+      Word.W32.bit.highest x = Bit.One ->
+      (Nat0.Fast.halve (Nat0.Fast.Positive Word.W32.modulus)
+        <= Word.W32.convert.into.nat0.fast x)%nat0_fast
+  := Word.W32.conversion.nat0.fast.highest.set.
+
+Example coding_machine_all_delivers_w32_conversion_nat0_fast_halving_signed
+  : forall (x : Word.W32),
+      (Word.W32.convert.into.nat0.fast (Word.W32.halve.signed x)
+        = Nat0.Fast.halve (Word.W32.convert.into.nat0.fast x)
+          + Bit.convert.into.nat0.fast (Word.W32.bit.highest x)
+            * Nat0.Fast.halve (Nat0.Fast.Positive Word.W32.modulus))%nat0_fast
+  := Word.W32.conversion.nat0.fast.halving.signed.
+
 Example coding_machine_all_computes_w64_convert_into_nat0_fast
   : Word.W64.convert.into.nat0.fast 0x0000000000000102%w64 = 100000010%nat0_fast
   := Identity.reflexivity _.
@@ -466,6 +614,48 @@ Example coding_machine_all_delivers_w64_conversion_nat0_fast_shifting_right
       Word.W64.convert.into.nat0.fast (Word.W64.shift.right x k)
       = Nat0.Fast.shift.right (Word.W64.convert.into.nat0.fast x) k
   := Word.W64.conversion.nat0.fast.shifting.right.
+
+Example coding_machine_all_computes_w64_bit_highest
+  : Word.W64.bit.highest 0x8000000000000000%w64 = Bit.One
+    /\ Word.W64.bit.highest 0x7FFFFFFFFFFFFFFF%w64 = Bit.Zero
+  := Conjunction.introduction (Identity.reflexivity _) (Identity.reflexivity _).
+
+Example coding_machine_all_computes_w64_halve_signed
+  : Word.W64.halve.signed 0x8101010101010101%w64 = 0xC080808080808080%w64
+    /\ Word.W64.halve.signed 0x4101010101010101%w64 = 0x2080808080808080%w64
+  := Conjunction.introduction (Identity.reflexivity _) (Identity.reflexivity _).
+
+Example coding_machine_all_computes_w64_shift_right_signed
+  : Word.W64.shift.right.signed 0x9000000000000000%w64 10001%nat0_fast
+    = 0xFFFFC80000000000%w64
+    /\ Word.W64.shift.right.signed 0x9000000000000000%w64 1000000%nat0_fast
+       = 0xFFFFFFFFFFFFFFFF%w64
+    /\ Word.W64.shift.right.signed 0x7000000000000000%w64 1000000%nat0_fast
+       = 0x0000000000000000%w64
+  := Conjunction.introduction (Identity.reflexivity _)
+       (Conjunction.introduction (Identity.reflexivity _) (Identity.reflexivity _)).
+
+Example coding_machine_all_delivers_w64_conversion_nat0_fast_highest_clear
+  : forall (x : Word.W64),
+      Word.W64.bit.highest x = Bit.Zero ->
+      (Word.W64.convert.into.nat0.fast x
+        < Nat0.Fast.halve (Nat0.Fast.Positive Word.W64.modulus))%nat0_fast
+  := Word.W64.conversion.nat0.fast.highest.clear.
+
+Example coding_machine_all_delivers_w64_conversion_nat0_fast_highest_set
+  : forall (x : Word.W64),
+      Word.W64.bit.highest x = Bit.One ->
+      (Nat0.Fast.halve (Nat0.Fast.Positive Word.W64.modulus)
+        <= Word.W64.convert.into.nat0.fast x)%nat0_fast
+  := Word.W64.conversion.nat0.fast.highest.set.
+
+Example coding_machine_all_delivers_w64_conversion_nat0_fast_halving_signed
+  : forall (x : Word.W64),
+      (Word.W64.convert.into.nat0.fast (Word.W64.halve.signed x)
+        = Nat0.Fast.halve (Word.W64.convert.into.nat0.fast x)
+          + Bit.convert.into.nat0.fast (Word.W64.bit.highest x)
+            * Nat0.Fast.halve (Nat0.Fast.Positive Word.W64.modulus))%nat0_fast
+  := Word.W64.conversion.nat0.fast.halving.signed.
 
 Example coding_machine_all_computes_w128_convert_into_nat0_fast
   : Word.W128.convert.into.nat0.fast 0x00000000000000000000000000000102%w128
@@ -536,6 +726,52 @@ Example coding_machine_all_delivers_w128_conversion_nat0_fast_shifting_right
       Word.W128.convert.into.nat0.fast (Word.W128.shift.right x k)
       = Nat0.Fast.shift.right (Word.W128.convert.into.nat0.fast x) k
   := Word.W128.conversion.nat0.fast.shifting.right.
+
+Example coding_machine_all_computes_w128_bit_highest
+  : Word.W128.bit.highest 0x80000000000000000000000000000000%w128 = Bit.One
+    /\ Word.W128.bit.highest 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF%w128 = Bit.Zero
+  := Conjunction.introduction (Identity.reflexivity _) (Identity.reflexivity _).
+
+Example coding_machine_all_computes_w128_halve_signed
+  : Word.W128.halve.signed 0x81010101010101010101010101010101%w128
+    = 0xC0808080808080808080808080808080%w128
+    /\ Word.W128.halve.signed 0x41010101010101010101010101010101%w128
+       = 0x20808080808080808080808080808080%w128
+  := Conjunction.introduction (Identity.reflexivity _) (Identity.reflexivity _).
+
+Example coding_machine_all_computes_w128_shift_right_signed
+  : Word.W128.shift.right.signed 0x90000000000000000000000000000000%w128 100001%nat0_fast
+    = 0xFFFFFFFFC80000000000000000000000%w128
+    /\ Word.W128.shift.right.signed 0x90000000000000000000000000000000%w128
+         10000000%nat0_fast
+       = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF%w128
+    /\ Word.W128.shift.right.signed 0x70000000000000000000000000000000%w128
+         10000000%nat0_fast
+       = 0x00000000000000000000000000000000%w128
+  := Conjunction.introduction (Identity.reflexivity _)
+       (Conjunction.introduction (Identity.reflexivity _) (Identity.reflexivity _)).
+
+Example coding_machine_all_delivers_w128_conversion_nat0_fast_highest_clear
+  : forall (x : Word.W128),
+      Word.W128.bit.highest x = Bit.Zero ->
+      (Word.W128.convert.into.nat0.fast x
+        < Nat0.Fast.halve (Nat0.Fast.Positive Word.W128.modulus))%nat0_fast
+  := Word.W128.conversion.nat0.fast.highest.clear.
+
+Example coding_machine_all_delivers_w128_conversion_nat0_fast_highest_set
+  : forall (x : Word.W128),
+      Word.W128.bit.highest x = Bit.One ->
+      (Nat0.Fast.halve (Nat0.Fast.Positive Word.W128.modulus)
+        <= Word.W128.convert.into.nat0.fast x)%nat0_fast
+  := Word.W128.conversion.nat0.fast.highest.set.
+
+Example coding_machine_all_delivers_w128_conversion_nat0_fast_halving_signed
+  : forall (x : Word.W128),
+      (Word.W128.convert.into.nat0.fast (Word.W128.halve.signed x)
+        = Nat0.Fast.halve (Word.W128.convert.into.nat0.fast x)
+          + Bit.convert.into.nat0.fast (Word.W128.bit.highest x)
+            * Nat0.Fast.halve (Nat0.Fast.Positive Word.W128.modulus))%nat0_fast
+  := Word.W128.conversion.nat0.fast.halving.signed.
 
 Example coding_machine_all_delivers_bit_binary_carry
   : forall (carry : Bit) (a : Bit) (b : Bit),

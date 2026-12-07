@@ -2,6 +2,7 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
+From Principia Require Import Coding.Machine.Bit.
 From Principia Require Import Coding.Machine.Byte.
 From Principia Require Import Coding.Machine.Endian.
 From Principia Require Import Core.All.
@@ -55,6 +56,14 @@ Parameter Inline or : T -> T -> T.
 (* Word.Width.xor *)
 Parameter Inline xor : T -> T -> T.
 
+Module bit. (* Word.Width.bit *)
+
+(* The most significant bit. *)
+(* Word.Width.bit.highest *)
+Parameter Inline highest : T -> Bit.
+
+End bit. (* Word.Width.bit *)
+
 Module rotate. (* Word.Width.rotate *)
 
 (* Word.Width.rotate.left *)
@@ -71,6 +80,14 @@ Parameter Inline double : T -> T.
 (* The bits moved one place to the right, a 0 at the highest place. *)
 (* Word.Width.halve *)
 Parameter Inline halve : T -> T.
+
+Module halve. (* Word.Width.halve *)
+
+(* The bits moved one place to the right, the highest bit kept where it is. *)
+(* Word.Width.halve.signed *)
+Parameter Inline signed : T -> T.
+
+End halve. (* Word.Width.halve *)
 
 Module convert. (* Word.Width.convert *)
 
@@ -188,6 +205,34 @@ Parameter halving
   : forall (x : T),
       convert.into.nat0.fast (halve x) = Nat0.Fast.halve (convert.into.nat0.fast x).
 
+Module highest. (* Word.Width.conversion.nat0.fast.highest *)
+
+(* Word.Width.conversion.nat0.fast.highest.clear *)
+Parameter clear
+  : forall (x : T),
+      bit.highest x = Bit.Zero ->
+      (convert.into.nat0.fast x < Nat0.Fast.halve (Nat0.Fast.Positive modulus))%nat0_fast.
+
+(* Word.Width.conversion.nat0.fast.highest.set *)
+Parameter set
+  : forall (x : T),
+      bit.highest x = Bit.One ->
+      (Nat0.Fast.halve (Nat0.Fast.Positive modulus) <= convert.into.nat0.fast x)%nat0_fast.
+
+End highest. (* Word.Width.conversion.nat0.fast.highest *)
+
+Module halving. (* Word.Width.conversion.nat0.fast.halving *)
+
+(* Word.Width.conversion.nat0.fast.halving.signed *)
+Parameter signed
+  : forall (x : T),
+      (convert.into.nat0.fast (halve.signed x)
+        = Nat0.Fast.halve (convert.into.nat0.fast x)
+          + Bit.convert.into.nat0.fast (bit.highest x)
+            * Nat0.Fast.halve (Nat0.Fast.Positive modulus))%nat0_fast.
+
+End halving. (* Word.Width.conversion.nat0.fast.halving *)
+
 End fast. (* Word.Width.conversion.nat0.fast *)
 
 End nat0. (* Word.Width.conversion.nat0 *)
@@ -286,6 +331,41 @@ Fixpoint fast (x : W.T) (k : Nat.Fast) : W.T :=
   end.
 
 End nat. (* Word.Laws.shift.right.nat *)
+
+Module signed. (* Word.Laws.shift.right.signed *)
+
+Module nat. (* Word.Laws.shift.right.signed.nat *)
+
+(* [x] moved [k] places to the right, a copy of its highest bit at each
+ * place it leaves.
+ *)
+(* Word.Laws.shift.right.signed.nat.fast *)
+(* [W.T -> Nat.Fast -> W.T] *)
+Fixpoint fast (x : W.T) (k : Nat.Fast) : W.T :=
+  match k with
+  | Nat.Fast.Unity         => W.halve.signed x
+  | Nat.Fast.AppendZero k' => fast (fast x k') k'
+  | Nat.Fast.AppendOne k'  => fast (fast (W.halve.signed x) k') k'
+  end.
+
+End nat. (* Word.Laws.shift.right.signed.nat *)
+
+End signed. (* Word.Laws.shift.right.signed *)
+
+(* [x] moved [k] places to the right, its highest bit copied in; after
+ * [W.bits] places every bit is that copy, so a larger [k] moves by [W.bits].
+ *)
+(* Word.Laws.shift.right.signed *)
+(* [W.T -> Nat0.Fast -> W.T] *)
+Definition signed := fun (x : W.T) (k : Nat0.Fast) .
+  match k with
+  | Nat0.Fast.Zero       => x
+  | Nat0.Fast.Positive n =>
+      match Nat.Fast.compare n W.bits with
+      | Comparison.Less => signed.nat.fast x n
+      | _               => signed.nat.fast x W.bits
+      end
+  end.
 
 End right. (* Word.Laws.shift.right *)
 
@@ -473,6 +553,55 @@ Proof.
   intro x.
   ipso (W.conversion.nat0.fast.halving &x).
 Qed.
+
+Module highest. (* Word.Laws.conversion.nat0.fast.highest *)
+
+(* A word whose highest bit is clear is read as a number below half the
+ * number of values.
+ *)
+(* Word.Laws.conversion.nat0.fast.highest.clear *)
+Theorem clear
+  : forall (x : W.T),
+      W.bit.highest x = Bit.Zero ->
+      (W.convert.into.nat0.fast x < Nat0.Fast.halve (Nat0.Fast.Positive W.modulus))%nat0_fast.
+Proof.
+  intros x h.
+  ipso (W.conversion.nat0.fast.highest.clear &x &h).
+Qed.
+
+(* A word whose highest bit is set is read as half the number of values or
+ * more.
+ *)
+(* Word.Laws.conversion.nat0.fast.highest.set *)
+Theorem set
+  : forall (x : W.T),
+      W.bit.highest x = Bit.One ->
+      (Nat0.Fast.halve (Nat0.Fast.Positive W.modulus) <= W.convert.into.nat0.fast x)%nat0_fast.
+Proof.
+  intros x h.
+  ipso (W.conversion.nat0.fast.highest.set &x &h).
+Qed.
+
+End highest. (* Word.Laws.conversion.nat0.fast.highest *)
+
+Module halving. (* Word.Laws.conversion.nat0.fast.halving *)
+
+(* A shift by one place to the right that keeps the highest bit halves the
+ * number and, when that bit is set, adds half the number of values.
+ *)
+(* Word.Laws.conversion.nat0.fast.halving.signed *)
+Theorem signed
+  : forall (x : W.T),
+      (W.convert.into.nat0.fast (W.halve.signed x)
+        = Nat0.Fast.halve (W.convert.into.nat0.fast x)
+          + Bit.convert.into.nat0.fast (W.bit.highest x)
+            * Nat0.Fast.halve (Nat0.Fast.Positive W.modulus))%nat0_fast.
+Proof.
+  intro x.
+  ipso (W.conversion.nat0.fast.halving.signed &x).
+Qed.
+
+End halving. (* Word.Laws.conversion.nat0.fast.halving *)
 
 Module shifting. (* Word.Laws.conversion.nat0.fast.shifting *)
 
