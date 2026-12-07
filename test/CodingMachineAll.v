@@ -69,7 +69,7 @@ Example coding_machine_all_delivers_byte_rotation_inverse
   := Byte.rotation.left.inverse.
 
 Example coding_machine_all_computes_byte_shift_right
-  : Byte.shift.right (Byte.flip Byte.Zero) 11%nat0_fast
+  : Word.W8.shift.right (Byte.flip Byte.Zero) 11%nat0_fast
       = Byte.introduction
           0 0 0 1 1 1 1 1
   := Identity.reflexivity _.
@@ -671,7 +671,7 @@ Example coding_machine_all_reads_byte_literal_zero
   := Identity.reflexivity _.
 
 Example coding_machine_all_reads_byte_literal_leading_zeros
-  : 0x00F0%byte = Byte.shift.left 0x0F 100%nat0_fast
+  : 0x00F0%byte = Word.W8.shift.left 0x0F 100%nat0_fast
   := Identity.reflexivity _.
 
 Fail Example coding_machine_all_refuses_byte_literal_decimal
@@ -702,13 +702,13 @@ Fail Example coding_machine_all_refuses_u8_literal_long
   : U8
   := 99999999999999999999%u8.
 
-Example coding_machine_all_delivers_u8_byte_retraction
-  : forall (b : Byte), U8.convert.into.byte (U8.convert.from.byte b) = b
-  := U8.conversion.byte.retraction.
+Example coding_machine_all_delivers_u8_bits_retraction
+  : forall (b : Byte), U8.convert.into.bits (U8.convert.from.bits b) = b
+  := U8.conversion.bits.retraction.
 
-Example coding_machine_all_delivers_u8_byte_section
-  : forall (x : U8), U8.convert.from.byte (U8.convert.into.byte x) = x
-  := U8.conversion.byte.section.
+Example coding_machine_all_delivers_u8_bits_section
+  : forall (x : U8), U8.convert.from.bits (U8.convert.into.bits x) = x
+  := U8.conversion.bits.section.
 
 Example coding_machine_all_delivers_coercion_u8_to_nat0_fast
   : forall (x : U8),
@@ -1313,7 +1313,7 @@ Proof.
 Qed.
 
 Example coding_machine_all_computes_byte_reinterpretation
-  : I8.convert.from.byte (U8.convert.into.byte 255) = (-1)%i8
+  : I8.convert.from.byte (U8.convert.into.bits 255) = (-1)%i8
   := Identity.reflexivity _.
 
 Example coding_machine_all_delivers_arm_names
@@ -1538,7 +1538,8 @@ Example coding_machine_all_computes_u16_convert_from_bin_signed
   := Identity.reflexivity _.
 
 Example coding_machine_all_reads_u16_literal_hexadecimal
-  : 0xFFFF%u16 = U16.introduction (Byte.flip Byte.Zero) (Byte.flip Byte.Zero)
+  : 0xFFFF%u16
+    = U16.introduction (Word.W16.introduction (Byte.flip Byte.Zero) (Byte.flip Byte.Zero))
   := Identity.reflexivity _.
 
 Example coding_machine_all_reads_u16_literal_arithmetic
@@ -1553,21 +1554,21 @@ Fail Example coding_machine_all_refuses_u16_literal_long
   : U16
   := 99999999999999999999%u16.
 
-Example coding_machine_all_computes_u16_convert_into_word_w16
-  : U16.convert.into.word.w16 0x1234 = 0x1234%w16
+Example coding_machine_all_computes_u16_convert_into_bits
+  : U16.convert.into.bits 0x1234 = 0x1234%w16
   := Identity.reflexivity _.
 
-Example coding_machine_all_computes_u16_convert_from_word_w16
-  : U16.convert.from.word.w16 0x1234%w16 = 0x1234%u16
+Example coding_machine_all_computes_u16_convert_from_bits
+  : U16.convert.from.bits 0x1234%w16 = 0x1234%u16
   := Identity.reflexivity _.
 
-Example coding_machine_all_delivers_u16_word_w16_retraction
-  : forall (w : Word.W16), U16.convert.into.word.w16 (U16.convert.from.word.w16 w) = w
-  := U16.conversion.word.w16.retraction.
+Example coding_machine_all_delivers_u16_bits_retraction
+  : forall (w : Word.W16), U16.convert.into.bits (U16.convert.from.bits w) = w
+  := U16.conversion.bits.retraction.
 
-Example coding_machine_all_delivers_u16_word_w16_section
-  : forall (x : U16), U16.convert.from.word.w16 (U16.convert.into.word.w16 x) = x
-  := U16.conversion.word.w16.section.
+Example coding_machine_all_delivers_u16_bits_section
+  : forall (x : U16), U16.convert.from.bits (U16.convert.into.bits x) = x
+  := U16.conversion.bits.section.
 
 Example coding_machine_all_delivers_coercion_u16_to_nat0_fast
   : forall (x : U16),
@@ -1713,7 +1714,7 @@ Proof.
 Qed.
 
 Example coding_machine_all_computes_w16_reinterpretation
-  : I16.convert.from.word.w16 (U16.convert.into.word.w16 65535) = (-1)%i16
+  : I16.convert.from.word.w16 (U16.convert.into.bits 65535) = (-1)%i16
   := Identity.reflexivity _.
 
 Example coding_machine_all_delivers_w32
@@ -1892,7 +1893,8 @@ Example coding_machine_all_computes_u32_convert_from_bin_signed
 Example coding_machine_all_reads_u32_literal_hexadecimal
   : 0xFFFFFFFF%u32
     = U32.introduction
-        (Byte.flip Byte.Zero) (Byte.flip Byte.Zero) (Byte.flip Byte.Zero) (Byte.flip Byte.Zero)
+        (Word.W32.introduction
+          (Byte.flip Byte.Zero) (Byte.flip Byte.Zero) (Byte.flip Byte.Zero) (Byte.flip Byte.Zero))
   := Identity.reflexivity _.
 
 Example coding_machine_all_reads_u32_literal_arithmetic
@@ -1907,21 +1909,21 @@ Fail Example coding_machine_all_refuses_u32_literal_long
   : U32
   := 99999999999999999999%u32.
 
-Example coding_machine_all_computes_u32_convert_into_word_w32
-  : U32.convert.into.word.w32 0x12345678 = 0x12345678%w32
+Example coding_machine_all_computes_u32_convert_into_bits
+  : U32.convert.into.bits 0x12345678 = 0x12345678%w32
   := Identity.reflexivity _.
 
-Example coding_machine_all_computes_u32_convert_from_word_w32
-  : U32.convert.from.word.w32 0x12345678%w32 = 0x12345678%u32
+Example coding_machine_all_computes_u32_convert_from_bits
+  : U32.convert.from.bits 0x12345678%w32 = 0x12345678%u32
   := Identity.reflexivity _.
 
-Example coding_machine_all_delivers_u32_word_w32_retraction
-  : forall (w : Word.W32), U32.convert.into.word.w32 (U32.convert.from.word.w32 w) = w
-  := U32.conversion.word.w32.retraction.
+Example coding_machine_all_delivers_u32_bits_retraction
+  : forall (w : Word.W32), U32.convert.into.bits (U32.convert.from.bits w) = w
+  := U32.conversion.bits.retraction.
 
-Example coding_machine_all_delivers_u32_word_w32_section
-  : forall (x : U32), U32.convert.from.word.w32 (U32.convert.into.word.w32 x) = x
-  := U32.conversion.word.w32.section.
+Example coding_machine_all_delivers_u32_bits_section
+  : forall (x : U32), U32.convert.from.bits (U32.convert.into.bits x) = x
+  := U32.conversion.bits.section.
 
 Example coding_machine_all_delivers_coercion_u32_to_nat0_fast
   : forall (x : U32),
@@ -2067,7 +2069,7 @@ Proof.
 Qed.
 
 Example coding_machine_all_computes_w32_reinterpretation
-  : I32.convert.from.word.w32 (U32.convert.into.word.w32 4294967295) = (-1)%i32
+  : I32.convert.from.word.w32 (U32.convert.into.bits 4294967295) = (-1)%i32
   := Identity.reflexivity _.
 
 Example coding_machine_all_delivers_w64
@@ -2243,8 +2245,9 @@ Example coding_machine_all_computes_u64_convert_from_bin_signed
 Example coding_machine_all_reads_u64_literal_hexadecimal
   : 0xFFFFFFFFFFFFFFFF%u64
     = U64.introduction
-        (Byte.flip Byte.Zero) (Byte.flip Byte.Zero) (Byte.flip Byte.Zero) (Byte.flip Byte.Zero)
-        (Byte.flip Byte.Zero) (Byte.flip Byte.Zero) (Byte.flip Byte.Zero) (Byte.flip Byte.Zero)
+        (Word.W64.introduction
+          (Byte.flip Byte.Zero) (Byte.flip Byte.Zero) (Byte.flip Byte.Zero) (Byte.flip Byte.Zero)
+          (Byte.flip Byte.Zero) (Byte.flip Byte.Zero) (Byte.flip Byte.Zero) (Byte.flip Byte.Zero))
   := Identity.reflexivity _.
 
 Example coding_machine_all_reads_u64_literal_arithmetic
@@ -2259,21 +2262,21 @@ Fail Example coding_machine_all_refuses_u64_literal_long
   : U64
   := 999999999999999999999999%u64.
 
-Example coding_machine_all_computes_u64_convert_into_word_w64
-  : U64.convert.into.word.w64 0x0123456789ABCDEF = 0x0123456789ABCDEF%w64
+Example coding_machine_all_computes_u64_convert_into_bits
+  : U64.convert.into.bits 0x0123456789ABCDEF = 0x0123456789ABCDEF%w64
   := Identity.reflexivity _.
 
-Example coding_machine_all_computes_u64_convert_from_word_w64
-  : U64.convert.from.word.w64 0x0123456789ABCDEF%w64 = 0x0123456789ABCDEF%u64
+Example coding_machine_all_computes_u64_convert_from_bits
+  : U64.convert.from.bits 0x0123456789ABCDEF%w64 = 0x0123456789ABCDEF%u64
   := Identity.reflexivity _.
 
-Example coding_machine_all_delivers_u64_word_w64_retraction
-  : forall (w : Word.W64), U64.convert.into.word.w64 (U64.convert.from.word.w64 w) = w
-  := U64.conversion.word.w64.retraction.
+Example coding_machine_all_delivers_u64_bits_retraction
+  : forall (w : Word.W64), U64.convert.into.bits (U64.convert.from.bits w) = w
+  := U64.conversion.bits.retraction.
 
-Example coding_machine_all_delivers_u64_word_w64_section
-  : forall (x : U64), U64.convert.from.word.w64 (U64.convert.into.word.w64 x) = x
-  := U64.conversion.word.w64.section.
+Example coding_machine_all_delivers_u64_bits_section
+  : forall (x : U64), U64.convert.from.bits (U64.convert.into.bits x) = x
+  := U64.conversion.bits.section.
 
 Example coding_machine_all_delivers_coercion_u64_to_nat0_fast
   : forall (x : U64),
@@ -2423,7 +2426,7 @@ Proof.
 Qed.
 
 Example coding_machine_all_computes_w64_reinterpretation
-  : I64.convert.from.word.w64 (U64.convert.into.word.w64 18446744073709551615) = (-1)%i64
+  : I64.convert.from.word.w64 (U64.convert.into.bits 18446744073709551615) = (-1)%i64
   := Identity.reflexivity _.
 
 Example coding_machine_all_delivers_w128
