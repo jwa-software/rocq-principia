@@ -9,7 +9,7 @@ A base type is built from no other type: every constructor takes no argument, so
 
 - **Each type lives in a module of its name.** The type is written by that name, `Bool`, and the constructors stand behind it: `Comparison.Less`, `Kleene3.unknown`.
 - **Only `Bool` gives its constructors bare.** `true` and `false` are `Bool.true` and `Bool.false`. Every other constructor is written with the prefix of its type, so a bare `true` is the one of `Bool`, beside `Kleene3.true`.
-- **The notations are in a scope of their own**, which is not opened: `(b1 && b2)%bool` for `Bool`, and `%k3` for `Kleene3`.
+- **The notations are in a scope of their own**, which is not opened: `(b1 && b2)%bool` for `Bool`, and `%k3` and `%k3_strong` for `Kleene3`.
 - **The laws of a type stand in its file**, under its name: those of `Bool` in `theories/Types/Base/Bool.v`, such as `Bool.conjunction.commutativity`. `Search _ inside Bool.` lists them.
 
 `From Principia Require Import Types.Base.All` brings the types and their notations.
@@ -52,8 +52,9 @@ A base type is built from no other type: every constructor takes no argument, so
 ## Kleene3
 
 - **The problem.** A `Bool` must be `true` or `false`. A value that is not known yet has no `Bool` to hold it: the answer of a computation that has not ended, or an SQL field that is `NULL`. A third value is needed, and the connectives must still give an answer when the known arguments decide it.
-- **The type.** `Kleene3` has `Kleene3.true`, `Kleene3.unknown` and `Kleene3.false`. This is the strong three-valued logic of Kleene, also called K3.
-- **The operations.** `Kleene3.negate`, `Kleene3.and` and `Kleene3.or`, written `!`, `&&` and `||` under `%k3`. `!` swaps `true` and `false` and keeps `unknown`. `&&` takes the lesser of its arguments, and `||` the greater:
+- **The type.** `Kleene3` has `Kleene3.true`, `Kleene3.unknown` and `Kleene3.false`. The negation, the conversions and the two orders belong to the type, and their notations stand under `%k3`.
+- **The logic.** The connectives `and`, `or` and `implies` belong to a logic on these values. `Kleene3.Strong` is the strong three-valued logic of Kleene, also called K3. `Kleene3.Connectives` lists the laws that a logic on these values has, and Rocq checks `Kleene3.Strong` against it.
+- **The operations.** `Kleene3.negate`, `Kleene3.Strong.and` and `Kleene3.Strong.or`, written `!`, `&&` and `||` under `%k3_strong`, which also holds the orders, so one scope writes a whole formula. `!` swaps `true` and `false` and keeps `unknown`. `&&` takes the lesser of its arguments, and `||` the greater:
 
 | `&&` | `true` | `unknown` | `false` |
 |:---|:---|:---|:---|
@@ -67,9 +68,9 @@ A base type is built from no other type: every constructor takes no argument, so
 | **`unknown`** | `true` | `unknown` | `unknown` |
 | **`false`** | `true` | `unknown` | `false` |
 
-- **A known argument can decide.** `(Kleene3.unknown && Kleene3.false)%k3` is `Kleene3.false`, and `(Kleene3.unknown || Kleene3.true)%k3` is `Kleene3.true`, whatever the unknown value turns out to be.
-- **Implication.** `Kleene3.implies v1 v2` is `(! v1 || v2)%k3`, so `Kleene3.implies Kleene3.unknown Kleene3.unknown` is `Kleene3.unknown`, not `Kleene3.true`.
-- **What it does not have.** The excluded middle and the law of contradiction: `(Kleene3.unknown || ! Kleene3.unknown)%k3` and `(Kleene3.unknown && ! Kleene3.unknown)%k3` are both `Kleene3.unknown`. A law that holds for `Bool` holds for `Kleene3` only when it has no such case.
+- **A known argument can decide.** `(Kleene3.unknown && Kleene3.false)%k3_strong` is `Kleene3.false`, and `(Kleene3.unknown || Kleene3.true)%k3_strong` is `Kleene3.true`, whatever the unknown value turns out to be.
+- **Implication.** `Kleene3.Strong.implies v1 v2` is `(! v1 || v2)%k3_strong`, so `Kleene3.Strong.implies Kleene3.unknown Kleene3.unknown` is `Kleene3.unknown`, not `Kleene3.true`.
+- **What it does not have.** The excluded middle and the law of contradiction: `(Kleene3.unknown || ! Kleene3.unknown)%k3_strong` and `(Kleene3.unknown && ! Kleene3.unknown)%k3_strong` are both `Kleene3.unknown`. A law that holds for `Bool` holds for `Kleene3` only when it has no such case.
 
 ### To and from Bool
 
@@ -93,10 +94,10 @@ A base type is built from no other type: every constructor takes no argument, so
    false
 ```
 
-- **The truth order** is `false < unknown < true`, written `<` and `<=` under `%k3`. `Kleene3.compare` decides it, so `Kleene3` is an ordered type, and in this order `&&` is the minimum and `||` the maximum.
+- **The truth order** is `false < unknown < true`, written `<` and `<=` under `%k3`. `Kleene3.compare` decides it, so `Kleene3` is an ordered type, and in this order `Kleene3.Strong.and` is the minimum and `Kleene3.Strong.or` the maximum.
 - **The information order**, written `v1 [= v2` under `%k3`, holds when `v1` is `unknown` or `v1` is `v2`: `unknown` carries no information, and `true` and `false` carry all of it. `true` and `false` are not comparable in it, so it is a partial order and not a total one.
 - **Every connective is monotone in the information order.** More information in the arguments never takes information from the result, which is why a known argument can decide.
 
 ---
 
-*Last revision: 2026-12-06*
+*Last revision: 2026-12-07*
