@@ -5,7 +5,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 # The lambda calculus
 
-`theories/Language/Lambda.v` holds `Lambda`, the terms of the lambda calculus without types, and the substitution of terms for their variables. `theories/Language/Binding.v` holds `Binding.De.Bruijn`, the part that is about variables alone. `From Principia Require Import Language.All` brings both.
+`theories/Language/Lambda.v` holds `Lambda`, the terms of the lambda calculus without types, the substitution of terms for their variables, and computation with its Church-Rosser theorem. `theories/Language/Binding.v` holds `Binding.De.Bruijn`, the part that is about variables alone. `From Principia Require Import Language.All` brings both.
 
 Back to [Language](../language.md).
 
@@ -61,10 +61,43 @@ The laws are stated for every renaming `r`, substitution `s` and term `t`, under
 - **`identity`**: `rename (fun n . n) t = t` and `substitute Index t = t`.
 - **`composition`**: two renamings, or two substitutions, done one after the other are one: `substitute s (substitute s' t) = substitute (fun n . substitute s (s' n)) t`. `renaming.composition.substitution` and `substitution.composition.renaming` do the same for a renaming and a substitution.
 
+## Computing
+
+A term computes by contracting a redex, an abstraction applied to an argument: `(fun . b) u` becomes `b` with `u` put for its variable `0`. That result is `Lambda.instantiate u b`.
+
+| Name | What it is |
+|:---|:---|
+| `Lambda.Step t u` | One contraction, anywhere in `t`: at the top, or inside a function, an argument or a body. |
+| `Lambda.Reduction t u` | Zero steps or more: `Closure.Reflexive (Closure.Transitive Step)`. |
+| `Lambda.Parallel t u` | Any of the redexes `t` has contracted at once, each in its own place. |
+| `Lambda.develop t` | Every redex of `t` contracted at once. |
+
+```
+From Principia Require Import Language.All.
+
+Compute Lambda.develop
+  (Lambda.Application
+    (Lambda.Abstraction (Lambda.Index 0%n0))
+    (Lambda.Application (Lambda.Abstraction (Lambda.Index 0%n0)) (Lambda.Index 0%n0))).
+(* Lambda.Index 0 *)
+```
+
+The term is `(fun x . x) ((fun y . y) z)`, with `z` the free variable `0`. It has two redexes, and `develop` contracts both.
+
+**The Church-Rosser theorem** is `Lambda.reduction.confluence`: two reductions from one term can always be joined again.
+
+```
+Lambda.reduction.confluence
+  : forall (t : Lambda) (u : Lambda) (v : Lambda),
+      Reduction t u -> Reduction t v -> forsome (w : Lambda), Reduction u w /\ Reduction v w
+```
+
+So the order in which a term is computed never decides where it can still go. A step can copy a redex, as in `(fun x . x x) ((fun y . y) z)`, so two single steps do not always join in one more step each. The proof follows Takahashi: a parallel step `Parallel t u` can always be followed by one to `develop t` (`parallel.triangle`), so two parallel steps always join (`parallel.diamond`); and `Step` lies between `Parallel` and `Reduction` (`parallel.inclusion`, `reduction.parallel`).
+
 ## What it does not say
 
-- **No computation.** Nothing here reduces a term: `(fun x . x) u` and `u` are two different values of `Lambda`.
 - **No types.** Every term is accepted, including one that applies a variable to itself.
+- **No end.** Confluence does not say that a reduction stops: `(fun x . x x) (fun x . x x)` steps to itself for ever.
 
 ---
 
