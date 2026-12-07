@@ -12,6 +12,7 @@
   Principia.Relation
   Principia.Types
   Principia.Coding
+  Principia.Language
   Principia.Axioms))
 
 ; Every compiled module checked again by rocqchk, proof by proof, and what
@@ -37,6 +38,7 @@
    Relation
    Types
    Coding
+   Language
    All)))
 
 (rule

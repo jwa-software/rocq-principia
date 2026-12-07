@@ -15,4 +15,5 @@
   Principia.Algebra
   Principia.Relation
   Principia.Types
-  Principia.Coding))
+  Principia.Coding
+  Principia.Language))

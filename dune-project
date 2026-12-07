@@ -16,7 +16,7 @@
  (name rocq-principia)
  (synopsis "A layered Rocq library of data structures, algebra, relations and tactics")
  (description
-  "Principia is a general-purpose Rocq library organised in layers, each a separate theory under the logical root Principia: Tactic, Core, Algebra, Relation, Types, Coding and Axioms. Clients import a layer with From Principia Require Import <Layer>.All, or everything but the axiom layer with From Principia Require Import All.")
+  "Principia is a general-purpose Rocq library organised in layers, each a separate theory under the logical root Principia: Tactic, Core, Algebra, Relation, Types, Coding, Language and Axioms. Clients import a layer with From Principia Require Import <Layer>.All, or everything but the axiom layer with From Principia Require Import All.")
  (depends
   (rocq-core (and (>= 9.3) (< 9.4~)))
   (ocamlformat (and :with-dev-setup (= 0.30.0))))

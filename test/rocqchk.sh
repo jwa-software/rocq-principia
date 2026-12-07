@@ -29,7 +29,7 @@ logical() {
 }
 
 paths=
-for layer in Tactic Core Algebra Relation Types Coding Axioms All; do
+for layer in Tactic Core Algebra Relation Types Coding Language Axioms All; do
   paths="$paths -R $theories/$layer $(logical "$layer")"
 done
 
