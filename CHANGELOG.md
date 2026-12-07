@@ -5,7 +5,11 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 # Changelog
 
-The releases 0.7.1 to 0.22.0 list their pull requests; each pull request's description lists its breaking changes, every name removed or renamed with what replaces it.
+The releases 0.7.1 to 0.23.0 list their pull requests; each pull request's description lists its breaking changes, every name removed or renamed with what replaces it.
+
+## 0.23.0 -- 2026-12-07
+
+- refactor!: make Kleene3 an interface with a strong and a weak logic, write the list of try in brackets, and let make run the whole check chain (#284)
 
 ## 0.22.0 -- 2026-12-07
 
