@@ -1,0 +1,16 @@
+; SPDX-FileCopyrightText: Junzhe Wang <research@junzhewang.de>
+; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+
+; The full dependency closure is listed, not only the direct dependencies,
+; so the position of this layer in the stack can be read off this file.
+
+(rocq.theory
+ (name Principia.Language)
+ (package rocq-principia)
+ (theories
+  Ltac2
+  Principia.Tactic
+  Principia.Core
+  Principia.Algebra
+  Principia.Relation
+  Principia.Types))

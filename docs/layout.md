@@ -23,6 +23,7 @@ Where the parts of the library are. The library lives under `theories/`, **one d
 | `Principia.Relation` | The properties of relations, orders, lattices and well-founded relations | Tactic, Core, Algebra |
 | `Principia.Types` | The types and their laws: numbers, collections, type formers, etc. | Tactic, Core, Algebra, Relation |
 | `Principia.Coding` | The encodings of values: numbers of fixed width, text, dates, JSON, etc. | Tactic, Core, Algebra, Relation, Types |
+| `Principia.Language` | Languages as data: the lambda calculus, its terms, their substitution, how they compute and their types | Tactic, Core, Algebra, Relation, Types |
 | `Principia.Axioms` | Classical logic | Tactic, Core, Algebra, Relation, Types |
 | `Principia` | The module `All`, which brings every layer but `Axioms`: `From Principia Require Import All` | Every layer but Axioms |
 
@@ -74,4 +75,4 @@ These directories stand beside `theories/` and are not part of the library: an o
 
 ---
 
-*Last revision: 2026-12-05*
+*Last revision: 2026-12-07*

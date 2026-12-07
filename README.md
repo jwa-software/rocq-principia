@@ -139,9 +139,10 @@ Principia is licensed under the **PolyForm Noncommercial License 1.0.0** ([`LICE
 - [Collections](docs/collections.md): lists, trees, sets, maps, etc.
 - [Type formers](docs/former.md): the types built from other types, such as pairs and choices, and from there `Option` and `Result`.
 - [Coding](docs/coding.md): the encodings of values, and from there the machine units, text, the calendar and JSON.
+- [Language](docs/language.md): languages as data, and from there the lambda calculus.
 - [Extraction](docs/extraction.md): the library extracted to OCaml.
 - [Development](docs/development.md): the maintenance commands and the test suite.
 
 ---
 
-*Last revision: 2026-12-06*
+*Last revision: 2026-12-07*

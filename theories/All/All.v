@@ -9,6 +9,7 @@
 From Principia Require Export Algebra.All.
 From Principia Require Export Coding.All.
 From Principia Require Export Core.All.
+From Principia Require Export Language.All.
 From Principia Require Export Relation.All.
 From Principia Require Export Tactic.All.
 From Principia Require Export Types.All.
