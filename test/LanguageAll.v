@@ -4,9 +4,150 @@
 
 From Principia Require Import Language.All.
 
+Example language_all_delivers_imp
+  : Imp
+  := Imp.Assignment 0%n0
+       (Imp.Arithmetic.Addition (Imp.Arithmetic.Location 0%n0) (Imp.Arithmetic.Number 1%z)).
+
+Example language_all_computes_imp_arithmetic_evaluate
+  : Imp.Arithmetic.evaluate
+      (Imp.Arithmetic.Addition (Imp.Arithmetic.Number 2%z) (Imp.Arithmetic.Location 0%n0))
+      (Assignment.McCarthy.store (fun (n : Nat0) . 0%z) [0%n0 := 3%z]%assignment)
+    = 5%z
+  := Identity.reflexivity _.
+
+Example language_all_computes_imp_boolean_evaluate
+  : Imp.Boolean.evaluate
+      (Imp.Boolean.LessOrEqual (Imp.Arithmetic.Location 0%n0) (Imp.Arithmetic.Number 2%z))
+      (Assignment.McCarthy.store (fun (n : Nat0) . 0%z) [0%n0 := 3%z]%assignment)
+    = false
+  := Identity.reflexivity _.
+
+Example language_all_delivers_imp_execution
+  : forsome (t : Imp.State),
+      Imp.Execution
+        (Imp.Sequence
+          (Imp.Assignment 0%n0 (Imp.Arithmetic.Number 1%z))
+          (Imp.Assignment 1%n0
+            (Imp.Arithmetic.Addition (Imp.Arithmetic.Location 0%n0) (Imp.Arithmetic.Number 1%z))))
+        (fun (n : Nat0) . 0%z) t
+      /\ t 1%n0 = 2%z
+  := Exists.introduction _
+       (conjoin
+         (Imp.Execution.sequence _ _ _ _ _
+           (Imp.Execution.assignment _ _ _) (Imp.Execution.assignment _ _ _)),
+         (Identity.reflexivity _)).
+
+Example language_all_parses_imp_assignment
+  : imp<{ #Nat0.Zero := #Nat0.Zero + 1 }>
+    = Imp.Assignment Nat0.Zero
+        (Imp.Arithmetic.Addition (Imp.Arithmetic.Location Nat0.Zero) (Imp.Arithmetic.Number 1%z))
+  := Identity.reflexivity _.
+
+Example language_all_parses_imp_while
+  : imp<{ while ~ #Nat0.Zero = 0 && true do #Nat0.Zero := #Nat0.Zero * 2 - 1 ; skip end }>
+    = Imp.While
+        (Imp.Boolean.Conjunction
+          (Imp.Boolean.Negation
+            (Imp.Boolean.Equal (Imp.Arithmetic.Location Nat0.Zero) (Imp.Arithmetic.Number 0%z)))
+          (Imp.Boolean.Constant true))
+        (Imp.Sequence
+          (Imp.Assignment Nat0.Zero
+            (Imp.Arithmetic.Subtraction
+              (Imp.Arithmetic.Multiplication
+                (Imp.Arithmetic.Location Nat0.Zero) (Imp.Arithmetic.Number 2%z))
+              (Imp.Arithmetic.Number 1%z)))
+          Imp.Skip)
+  := Identity.reflexivity _.
+
+Example language_all_parses_imp_conditional
+  : imp<{ if #Nat0.Zero <= 1 || false then skip else #Nat0.Zero := 0 end }>
+    = Imp.Conditional
+        (Imp.Boolean.Disjunction
+          (Imp.Boolean.LessOrEqual (Imp.Arithmetic.Location Nat0.Zero) (Imp.Arithmetic.Number 1%z))
+          (Imp.Boolean.Constant false))
+        Imp.Skip
+        (Imp.Assignment Nat0.Zero (Imp.Arithmetic.Number 0%z))
+  := Identity.reflexivity _.
+
+Example language_all_delivers_imp_hoare_soundness
+  : forall (p : Imp.Assertion) (c : Imp) (q : Imp.Assertion),
+      Imp.Hoare.Derivable p c q -> Imp.Hoare.Valid p c q
+  := Imp.Hoare.soundness.
+
+Example language_all_delivers_imp_hoare_precondition_weakest_characterization
+  : forall (p : Imp.Assertion) (c : Imp) (q : Imp.Assertion),
+      Imp.Hoare.Valid p c q
+      <-> (forall (s : Imp.State), p s -> Imp.Hoare.Precondition.Weakest c q s)
+  := Imp.Hoare.precondition.weakest.characterization.
+
+Example language_all_delivers_imp_hoare_precondition_weakest_derivability
+  : forall (c : Imp) (q : Imp.Assertion),
+      Imp.Hoare.Derivable (Imp.Hoare.Precondition.Weakest c q) c q
+  := Imp.Hoare.precondition.weakest.derivability.
+
+Example language_all_delivers_imp_hoare_completeness
+  : forall (p : Imp.Assertion) (c : Imp) (q : Imp.Assertion),
+      Imp.Hoare.Valid p c q -> Imp.Hoare.Derivable p c q
+  := Imp.Hoare.completeness.
+
+Example language_all_computes_imp_hoare_annotated_erase
+  : Imp.Hoare.Annotated.erase
+      (Imp.Hoare.Annotated.While
+        (fun (s : Imp.State) . Verum) (Imp.Boolean.Constant true) Imp.Hoare.Annotated.Skip)
+    = imp<{ while true do skip end }>
+  := Identity.reflexivity _.
+
+Example language_all_delivers_imp_hoare_annotated_conditions_soundness
+  : forall (c : Imp.Hoare.Annotated) (q : Imp.Assertion),
+      Imp.Hoare.Annotated.Conditions c q
+      -> Imp.Hoare.Derivable (Imp.Hoare.Annotated.Precondition c q) (Imp.Hoare.Annotated.erase c) q
+  := Imp.Hoare.Annotated.conditions.soundness.
+
+Example language_all_delivers_imp_hoare_valid
+  : ({{ fun (s : Imp.State) . s Nat0.Zero = 1%z }}
+       imp<{ skip }>
+     {{ fun (s : Imp.State) . s Nat0.Zero = 1%z }})%imp
+  := Imp.Hoare.soundness _ _ _ (Imp.Hoare.Derivable.skip _).
+
+Example language_all_delivers_imp_hoare_derivable_assignment
+  : Imp.Hoare.Derivable
+      (fun (s : Imp.State) . (s Nat0.Zero + 1 = 2)%z)
+      imp<{ #Nat0.Zero := #Nat0.Zero + 1 }>
+      (fun (s : Imp.State) . s Nat0.Zero = 2%z)
+  := Imp.Hoare.Derivable.assignment _ _ _.
+
+Example language_all_delivers_imp_execution_determinism
+  : forall (c : Imp) (s : Imp.State) (t : Imp.State) (u : Imp.State),
+      Imp.Execution c s t -> Imp.Execution c s u -> t = u
+  := Imp.execution.determinism.
+
+Example language_all_delivers_imp_execution_reduction
+  : forall (c : Imp) (s : Imp.State) (t : Imp.State),
+      Imp.Execution c s t -> Imp.Reduction (c, s)%prod (Imp.Skip, t)%prod
+  := Imp.execution.reduction.
+
+Example language_all_delivers_imp_reduction_execution
+  : forall (c : Imp) (s : Imp.State) (t : Imp.State),
+      Imp.Reduction (c, s)%prod (Imp.Skip, t)%prod -> Imp.Execution c s t
+  := Imp.reduction.execution.
+
 Example language_all_delivers_lambda
   : Lambda
   := Lambda.Abstraction (Lambda.Abstraction (Lambda.Index 1%n0)).
+
+Example language_all_parses_lambda_abstraction
+  : lambda<{ lambda . lambda . 1 0 }>
+    = Lambda.Abstraction
+        (Lambda.Abstraction (Lambda.Application (Lambda.Index 1%n0) (Lambda.Index 0%n0)))
+  := Identity.reflexivity _.
+
+Example language_all_parses_lambda_application
+  : lambda<{ 2 1 (lambda . 0 0) }>
+    = Lambda.Application
+        (Lambda.Application (Lambda.Index 2%n0) (Lambda.Index 1%n0))
+        (Lambda.Abstraction (Lambda.Application (Lambda.Index 0%n0) (Lambda.Index 0%n0)))
+  := Identity.reflexivity _.
 
 Example language_all_computes_binding_de_bruijn_extend
   : Binding.De.Bruijn.extend 7%n0 (fun (n : Nat0) . n) 0%n0 = 7%n0
@@ -176,6 +317,13 @@ Example language_all_delivers_lambda_reduction_confluence
 Example language_all_delivers_lambda_simple
   : Lambda.Simple
   := Lambda.Simple.Arrow (Lambda.Simple.Base 0%n0) (Lambda.Simple.Base 0%n0).
+
+Example language_all_parses_lambda_simple_arrow
+  : simple<{ (0 -> 1) -> 0 -> 1 }>
+    = Lambda.Simple.Arrow
+        (Lambda.Simple.Arrow (Lambda.Simple.Base 0%n0) (Lambda.Simple.Base 1%n0))
+        (Lambda.Simple.Arrow (Lambda.Simple.Base 0%n0) (Lambda.Simple.Base 1%n0))
+  := Identity.reflexivity _.
 
 Example language_all_delivers_lambda_simple_arrow_left_acyclicity
   : forall (a : Lambda.Simple) (b : Lambda.Simple), ~ (Lambda.Simple.Arrow a b = a)

@@ -29,6 +29,40 @@ A term of the lambda calculus is a variable, an application `f u`, or an abstrac
 - Two terms that differ only in the names of their bound variables are the same value, so no law has to rename.
 - An index larger than the number of binders around it is a free variable: in `Abstraction (Index 3)`, the `3` stands for the free variable `2`.
 
+## Notations
+
+A term can be written between `lambda<{` and `}>` with indices, as in the middle column above, with no space between `lambda` and `<{`. Each row is one form:
+
+| Notation | Textbook | `Lambda` |
+|:---|:---|:---|
+| `n` | a variable | `Index n` |
+| `f u` | `f u` | `Application f u` |
+| `lambda . b` | `fun x . b` | `Abstraction b` |
+
+- **An application groups to the left**: `2 1 0` is `(2 1) 0`.
+- **The body of `lambda .` reaches as far right as it can**: `lambda . 0 0` is `lambda . (0 0)`, so an abstraction applied to a term stands in parentheses, `(lambda . 0) 1`.
+
+The combinator `fun x . fun y . fun z . x z (y z)` with the notation and with the constructors. Rocq checks that the two are one value:
+
+```
+From Principia Require Import Language.All.
+
+Example s_combinator
+  : lambda<{ lambda . lambda . lambda . 2 0 (1 0) }>
+    = Lambda.Abstraction
+        (Lambda.Abstraction
+          (Lambda.Abstraction
+            (Lambda.Application
+              (Lambda.Application (Lambda.Index 2%n0) (Lambda.Index 0%n0))
+              (Lambda.Application (Lambda.Index 1%n0) (Lambda.Index 0%n0)))))
+  := Identity.reflexivity _.
+```
+
+Rocq also prints a term with the notation when the term holds no Rocq variable, as the result of `Compute` under [Computing](#computing) shows. The notations have these limits:
+
+- **Indices only.** A Rocq variable `t : Lambda` cannot stand between the brackets, so a law about any term is written with the constructors.
+- **A new keyword.** `lambda` is a keyword wherever `Lambda` is imported, so it cannot name a variable.
+
 ## Renaming and substitution
 
 | Operation | What it does |
@@ -75,11 +109,8 @@ A term computes by contracting a redex, an abstraction applied to an argument: `
 ```
 From Principia Require Import Language.All.
 
-Compute Lambda.develop
-  (Lambda.Application
-    (Lambda.Abstraction (Lambda.Index 0%n0))
-    (Lambda.Application (Lambda.Abstraction (Lambda.Index 0%n0)) (Lambda.Index 0%n0))).
-(* Lambda.Index 0 *)
+Compute Lambda.develop lambda<{ (lambda . 0) ((lambda . 0) 0) }>.
+(* lambda<{ 0 }> *)
 ```
 
 The term is `(fun x . x) ((fun y . y) z)`, with `z` the free variable `0`. It has two redexes, and `develop` contracts both.
@@ -96,13 +127,13 @@ So the order in which a term is computed never decides where it can still go. A 
 
 ## Types
 
-A simple type is a base type or the type of a function. `Lambda.Simple.Base n` is the base type numbered `n`, and `Lambda.Simple.Arrow a b` is the type of a function from `a` to `b`. With `o` for the base type `0`:
+A simple type is a base type or the type of a function. `Lambda.Simple.Base n` is the base type numbered `n`, and `Lambda.Simple.Arrow a b` is the type of a function from `a` to `b`. A type can be written between `simple<{` and `}>`, each base type as its number, and `->` groups to the right as in the textbook. With `o` for the base type `0`:
 
-| Textbook | `Lambda.Simple` |
-|:---|:---|
-| `o` | `Base 0` |
-| `o -> o` | `Arrow (Base 0) (Base 0)` |
-| `(o -> o) -> o -> o` | `Arrow (Arrow (Base 0) (Base 0)) (Arrow (Base 0) (Base 0))` |
+| Textbook | Notation | `Lambda.Simple` |
+|:---|:---|:---|
+| `o` | `simple<{ 0 }>` | `Base 0` |
+| `o -> o` | `simple<{ 0 -> 0 }>` | `Arrow (Base 0) (Base 0)` |
+| `(o -> o) -> o -> o` | `simple<{ (0 -> 0) -> 0 -> 0 }>` | `Arrow (Arrow (Base 0) (Base 0)) (Arrow (Base 0) (Base 0))` |
 
 A term does not carry its type. `Lambda.Simple.Typing c t a` says that the term `t` has the type `a`. The context `c : Lambda.Simple.Context` gives the type of each free index, or `None` for an index without one. `Typing` has three rules:
 
@@ -116,9 +147,7 @@ A term does not carry its type. `Lambda.Simple.Typing c t a` says that the term 
 From Principia Require Import Language.All.
 
 Example identity
-  : Lambda.Simple.Typing (fun (n : Nat0) . None)
-      (Lambda.Abstraction (Lambda.Index 0%n0))
-      (Lambda.Simple.Arrow (Lambda.Simple.Base 0%n0) (Lambda.Simple.Base 0%n0))
+  : Lambda.Simple.Typing (fun (n : Nat0) . None) lambda<{ lambda . 0 }> simple<{ 0 -> 0 }>
   := Lambda.Simple.Typing.abstraction _ _ _ _
        (Lambda.Simple.Typing.index _ 0%n0 _ (Identity.reflexivity _)).
 ```
