@@ -188,7 +188,7 @@ Imp.Hoare.soundness
 - `round`: one turn of the loop keeps it, since `(z + y) + (x - 1) * y = z + x * y`;
 - `finish`: when the loop stops, `X` is `0`, so `Z = m * n`.
 
-The rules put these three facts together:
+The setup and the three facts:
 
 ```
 From Principia Require Import Language.All.
@@ -208,6 +208,65 @@ Definition multiplication : Imp :=
     end
   }>.
 
+Definition invariant := fun (m : Integer) (n : Integer) (s : Imp.State) .
+  (s Z + s X * s Y = m * n)%z.
+
+Lemma start
+  : forall (m : Integer) (n : Integer) (s : Imp.State),
+      s X = m /\ s Y = n -> (0 + s X * s Y = m * n)%z.
+Proof.
+  intros m n s h.
+  match &h with | hx hy end.
+  leibniz &hx, &hy, (Integer.addition.left.identity (&m * &n)) in |- *.
+  quod idem est.
+Qed.
+
+Lemma round
+  : forall (m : Integer) (n : Integer) (s : Imp.State),
+      (s Z + s X * s Y = m * n)%z -> ((s Z + s Y) + (s X - 1) * s Y = m * n)%z.
+Proof.
+  intros m n s h.
+  euclid ((&s Z + &s Y) + (&s X - 1) * &s Y)%z
+    = ((&s Z + &s Y) + (&s X + Integer.negate 1) * &s Y)%z
+        per Integer.subtraction.specification (&s X) 1%z
+    = ((&s Z + &s Y) + (&s X * &s Y + Integer.negate 1 * &s Y))%z
+        per Integer.multiplication.right.distributivity.over.addition (&s Y) (&s X)
+              (Integer.negate 1%z)
+    = ((&s Z + &s Y) + (&s X * &s Y + Integer.negate (1 * &s Y)))%z
+        per Integer.multiplication.left.negation 1%z (&s Y)
+    = ((&s Z + &s Y) + (&s X * &s Y + Integer.negate (&s Y)))%z
+        per Integer.multiplication.left.identity (&s Y)
+    = (&s Z + (&s Y + (&s X * &s Y + Integer.negate (&s Y))))%z
+        per Integer.addition.associativity (&s Z) (&s Y) (&s X * &s Y + Integer.negate (&s Y))%z
+    = (&s Z + (&s X * &s Y + (&s Y + Integer.negate (&s Y))))%z
+        per Integer.addition.left.commutativity (&s Y) (&s X * &s Y)%z (Integer.negate (&s Y))
+    = (&s Z + (&s X * &s Y + 0))%z
+        per Integer.addition.right.inverse (&s Y)
+    = (&s Z + &s X * &s Y)%z
+        per Integer.addition.right.identity (&s X * &s Y)%z
+    = (&m * &n)%z
+        per &h.
+Qed.
+
+Lemma finish
+  : forall (m : Integer) (n : Integer) (s : Imp.State),
+      (s Z + s X * s Y = m * n)%z
+      -> Bool.negate (Integer.equal_to (s X) 0%z) = false
+      -> s Z = (m * n)%z.
+Proof.
+  intros m n s h f.
+  let proof g := congru Bool.negate, &f.
+  leibniz (Bool.negation.involution (Integer.equal_to (&s X) 0%z)) in &g.
+  let proof x0 := modus aequans (Ordered.comparison.equality.reflection (&s X) 0%z), &g.
+  leibniz &x0, (Integer.multiplication.left.annihilation (&s Y)),
+    (Integer.addition.right.identity (&s Z)) in &h.
+  ipso &h.
+Qed.
+```
+
+The rules put them together, in the same file:
+
+```
 Example multiplication_correct
   : forall (m : Integer) (n : Integer),
       {{ fun (s : Imp.State) . s X = m /\ s Y = n }}
@@ -215,89 +274,41 @@ Example multiplication_correct
       {{ fun (s : Imp.State) . s Z = (m * n)%z }}.
 Proof.
   intros m n.
-  let invariant := fun (s : Imp.State) . (s Z + s X * s Y = &m * &n)%z.
-  lemma start
-    : forall (s : Imp.State),
-        s X = &m /\ s Y = &n -> (0 + s X * s Y = &m * &n)%z.
-  {
-    intros s h.
-    match &h with | hx hy end.
-    leibniz &hx, &hy, (Integer.addition.left.identity (&m * &n)) in |- *.
-    quod idem est.
-  }
-  lemma round
-    : forall (s : Imp.State),
-        (s Z + s X * s Y = &m * &n)%z
-        -> ((s Z + s Y) + (s X - 1) * s Y = &m * &n)%z.
-  {
-    intros s h.
-    euclid ((s Z + s Y) + (s X - 1) * s Y)%z
-      = ((s Z + s Y) + (s X + Integer.negate 1) * s Y)%z
-          per Integer.subtraction.specification (s X) 1%z
-      = ((s Z + s Y) + (s X * s Y + Integer.negate 1 * s Y))%z
-          per Integer.multiplication.right.distributivity.over.addition (s Y) (s X)
-                (Integer.negate 1%z)
-      = ((s Z + s Y) + (s X * s Y + Integer.negate (1 * s Y)))%z
-          per Integer.multiplication.left.negation 1%z (s Y)
-      = ((s Z + s Y) + (s X * s Y + Integer.negate (s Y)))%z
-          per Integer.multiplication.left.identity (s Y)
-      = (s Z + (s Y + (s X * s Y + Integer.negate (s Y))))%z
-          per Integer.addition.associativity (s Z) (s Y) (s X * s Y + Integer.negate (s Y))%z
-      = (s Z + (s X * s Y + (s Y + Integer.negate (s Y))))%z
-          per Integer.addition.left.commutativity (s Y) (s X * s Y)%z (Integer.negate (s Y))
-      = (s Z + (s X * s Y + 0))%z
-          per Integer.addition.right.inverse (s Y)
-      = (s Z + s X * s Y)%z
-          per Integer.addition.right.identity (s X * s Y)%z
-      = (&m * &n)%z
-          per &h.
-  }
-  lemma finish
-    : forall (s : Imp.State),
-        (s Z + s X * s Y = &m * &n)%z
-        -> Bool.negate (Integer.equal_to (s X) 0%z) = false
-        -> s Z = (&m * &n)%z.
-  {
-    intros s h f.
-    let proof g := congru Bool.negate, &f.
-    leibniz (Bool.negation.involution (Integer.equal_to (&s X) 0%z)) in &g.
-    let proof x0 := modus aequans (Ordered.comparison.equality.reflection (&s X) 0%z), &g.
-    leibniz &x0, (Integer.multiplication.left.annihilation (&s Y)),
-      (Integer.addition.right.identity (&s Z)) in &h.
-    ipso &h.
-  }
   let test := Imp.Boolean.Negation
                 (Imp.Boolean.Equal (Imp.Arithmetic.Location X) (Imp.Arithmetic.Number 0%z)).
   let proof initialization
     : Imp.Hoare.Derivable
-        (fun (s : Imp.State) . s X = &m /\ s Y = &n) imp<{ #Z := 0 }> &invariant
+        (fun (s : Imp.State) . s X = &m /\ s Y = &n) imp<{ #Z := 0 }> (invariant &m &n)
     := Imp.Hoare.Derivable.consequence _ _ _ _ _
-         (fun (s : Imp.State) (h : s X = &m /\ s Y = &n) . &start s h)
-         (Imp.Hoare.Derivable.assignment &invariant Z (Imp.Arithmetic.Number 0%z))
-         (fun (s : Imp.State) (h : &invariant s) . h).
+         (fun (s : Imp.State) (h : s X = &m /\ s Y = &n) . start &m &n s h)
+         (Imp.Hoare.Derivable.assignment (invariant &m &n) Z (Imp.Arithmetic.Number 0%z))
+         (fun (s : Imp.State) (h : invariant &m &n s) . h).
   let proof body
     : Imp.Hoare.Derivable
-        (fun (s : Imp.State) . &invariant s /\ Imp.Boolean.evaluate &test s = true)
+        (fun (s : Imp.State) . invariant &m &n s /\ Imp.Boolean.evaluate &test s = true)
         imp<{ #Z := #Z + #Y ; #X := #X - 1 }>
-        &invariant
+        (invariant &m &n)
     := Imp.Hoare.Derivable.consequence _ _ _ _ _
-         (fun (s : Imp.State) (h : &invariant s /\ Imp.Boolean.evaluate &test s = true) .
-           match h with Conjunction.introduction a _ => &round s a end)
+         (fun (s : Imp.State)
+             (h : invariant &m &n s /\ Imp.Boolean.evaluate &test s = true) .
+           match h with Conjunction.introduction a _ => round &m &n s a end)
          (Imp.Hoare.Derivable.composition _ _ _ _ _
            (Imp.Hoare.Derivable.assignment _ Z
              (Imp.Arithmetic.Addition (Imp.Arithmetic.Location Z) (Imp.Arithmetic.Location Y)))
-           (Imp.Hoare.Derivable.assignment &invariant X
+           (Imp.Hoare.Derivable.assignment (invariant &m &n) X
              (Imp.Arithmetic.Subtraction
                (Imp.Arithmetic.Location X) (Imp.Arithmetic.Number 1%z))))
-         (fun (s : Imp.State) (h : &invariant s) . h).
+         (fun (s : Imp.State) (h : invariant &m &n s) . h).
   let proof loop
-    : Imp.Hoare.Derivable &invariant (Imp.While &test imp<{ #Z := #Z + #Y ; #X := #X - 1 }>)
+    : Imp.Hoare.Derivable
+        (invariant &m &n) (Imp.While &test imp<{ #Z := #Z + #Y ; #X := #X - 1 }>)
         (fun (s : Imp.State) . s Z = (&m * &n)%z)
     := Imp.Hoare.Derivable.consequence _ _ _ _ _
-         (fun (s : Imp.State) (h : &invariant s) . h)
-         (Imp.Hoare.Derivable.iteration &invariant &test _ &body)
-         (fun (s : Imp.State) (h : &invariant s /\ Imp.Boolean.evaluate &test s = false) .
-           match h with Conjunction.introduction a b => &finish s a b end).
+         (fun (s : Imp.State) (h : invariant &m &n s) . h)
+         (Imp.Hoare.Derivable.iteration (invariant &m &n) &test _ &body)
+         (fun (s : Imp.State)
+             (h : invariant &m &n s /\ Imp.Boolean.evaluate &test s = false) .
+           match h with Conjunction.introduction a b => finish &m &n s a b end).
   let proof facto :=
     Imp.Hoare.soundness _ _ _ (Imp.Hoare.Derivable.composition _ _ _ _ _ &initialization &loop).
   ipso facto.
@@ -320,6 +331,71 @@ The proof goes through the weakest precondition, `Imp.Hoare.Precondition.Weakest
 - **`Imp.Hoare.precondition.weakest.derivability`**: the rules give `Derivable (Precondition.Weakest c q) c q` for every `c` and `q`. For a loop, the invariant is the weakest precondition of the loop itself.
 
 The rule of consequence joins the two. The completeness is relative, in Cook's sense: an assertion is any Rocq proposition, so the weakest precondition is always one, and the implications that the rule of consequence needs are left to proofs in Rocq.
+
+## Verification conditions
+
+Most of the proof by the rules above only puts rules together, and which rule comes next follows from the program. Only the loop invariant needs a person. `Imp.Hoare.Annotated` is a program whose loops carry their invariants, with the constructors of `Imp` and `While i b c` for a loop with the invariant `i`. From it three functions compute the rest:
+
+| Function | What it gives |
+|:---|:---|
+| `Imp.Hoare.Annotated.erase c` | The program without its invariants. |
+| `Imp.Hoare.Annotated.Precondition c q` | The precondition the rules give `c` for `q`, read backward; a loop's is its invariant. |
+| `Imp.Hoare.Annotated.Conditions c q` | What is left to prove: for each loop, that a turn keeps the invariant, and that the invariant gives what follows the loop. |
+
+**`Imp.Hoare.Annotated.conditions.soundness`**: when the conditions hold, the rules give the computed precondition.
+
+```
+Imp.Hoare.Annotated.conditions.soundness
+  : forall (c : Imp.Hoare.Annotated) (q : Imp.Assertion),
+      Imp.Hoare.Annotated.Conditions c q
+      -> Imp.Hoare.Derivable (Imp.Hoare.Annotated.Precondition c q)
+           (Imp.Hoare.Annotated.erase c) q
+```
+
+The multiplication again, in the same file. The conditions are `round` and `finish`, and `start` gives the precondition; the rules are not named:
+
+```
+Definition annotated := fun (m : Integer) (n : Integer) .
+  Imp.Hoare.Annotated.Sequence
+    (Imp.Hoare.Annotated.Assignment Z (Imp.Arithmetic.Number 0%z))
+    (Imp.Hoare.Annotated.While (invariant m n)
+      (Imp.Boolean.Negation
+        (Imp.Boolean.Equal (Imp.Arithmetic.Location X) (Imp.Arithmetic.Number 0%z)))
+      (Imp.Hoare.Annotated.Sequence
+        (Imp.Hoare.Annotated.Assignment Z
+          (Imp.Arithmetic.Addition (Imp.Arithmetic.Location Z) (Imp.Arithmetic.Location Y)))
+        (Imp.Hoare.Annotated.Assignment X
+          (Imp.Arithmetic.Subtraction
+            (Imp.Arithmetic.Location X) (Imp.Arithmetic.Number 1%z))))).
+
+Example multiplication_correct_by_conditions
+  : forall (m : Integer) (n : Integer),
+      {{ fun (s : Imp.State) . s X = m /\ s Y = n }}
+        multiplication
+      {{ fun (s : Imp.State) . s Z = (m * n)%z }}.
+Proof.
+  intros m n.
+  let post := fun (s : Imp.State) . s Z = (&m * &n)%z.
+  let proof conditions
+    : Imp.Hoare.Annotated.Conditions (annotated &m &n) &post
+    := conjoin I,
+         (conjoin
+           (fun (s : Imp.State) h .
+             match h with Conjunction.introduction a _ => round &m &n s a end),
+           (conjoin (conjoin I, I),
+             (fun (s : Imp.State) h .
+               match h with Conjunction.introduction a b => finish &m &n s a b end))).
+  let proof facto :=
+    Imp.Hoare.soundness _ _ _
+      (Imp.Hoare.Derivable.consequence _ _ _ _ _
+        (fun (s : Imp.State) (h : s X = &m /\ s Y = &n) . start &m &n s h)
+        (Imp.Hoare.Annotated.conditions.soundness (annotated &m &n) &post &conditions)
+        (fun (s : Imp.State) (g : &post s) . g)).
+  ipso facto.
+Qed.
+```
+
+`Conditions` computes to a conjunction of the conditions, so the proof of `conditions` is the conditions themselves, in the order the program has them: `I` stands for a part that asks nothing, an assignment's.
 
 ## What it does not say
 
