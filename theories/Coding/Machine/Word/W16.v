@@ -324,7 +324,7 @@ Definition equal_to := fun (x : W16) (y : W16) .
 Local Open Scope principia_w16_scope.
 
 (* [W16] as a [Word.Width]: its operations, each tied to the bytes by
- * computation. [Word.Theory] gives the laws of the operations from these.
+ * computation. [Word.Model] gives the laws of the operations from these.
  *)
 Module Width <: Word.Width. (* Word.W16.Width *)
 
@@ -813,7 +813,7 @@ End rotation. (* Word.W16.Width.rotation *)
 
 End Width. (* Word.W16.Width *)
 
-Include Word.Theory Width.
+Include Word.Model Width.
 
 #[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
   fun () => constr:(@Word.W16.equality.reflection) :: known ().

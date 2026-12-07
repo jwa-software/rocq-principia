@@ -102,7 +102,7 @@ End convert. (* Word.W8.convert *)
 Abbreviation equal_to := Byte.equal_to.
 
 (* [W8] as a [Word.Width]: its operations, each tied to its byte by
- * computation. [Word.Theory] gives the laws of the operations from these.
+ * computation. [Word.Model] gives the laws of the operations from these.
  *)
 Module Width <: Word.Width. (* Word.W8.Width *)
 
@@ -459,7 +459,7 @@ End rotation. (* Word.W8.Width.rotation *)
 
 End Width. (* Word.W8.Width *)
 
-Include Word.Theory Width.
+Include Word.Model Width.
 
 End W8. (* Word.W8 *)
 

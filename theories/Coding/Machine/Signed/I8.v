@@ -39,7 +39,7 @@ Local Unset Elimination Schemes.
 Module I8. (* I8 *)
 
 (* Eight bits as a [Signed.Width]: every field is that of [Word.W8], and the
- * constants are closed computations. [Signed.Theory] gives the type, its
+ * constants are closed computations. [Signed.Model] gives the type, its
  * operations and their laws from these.
  *)
 Module Width <: Signed.Width. (* I8.Width *)
@@ -169,7 +169,7 @@ End conversion. (* I8.Width.conversion *)
 
 End Width. (* I8.Width *)
 
-Include Signed.Theory Width.
+Include Signed.Model Width.
 
 Abbreviation I8 := T.
 

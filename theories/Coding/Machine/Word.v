@@ -23,7 +23,7 @@ From Principia Require Import Types.Typeclass.Ordered.
  * are stated with its own operations, such as [Word.W32.and].
  *
  * Most facts say what an operation does to the bytes: [and x y] is [Byte.and]
- * byte by byte, and so on. A width proves them by computation, and [Theory]
+ * byte by byte, and so on. A width proves them by computation, and [Model]
  * turns them into the laws of the width.
  *)
 Module Type Width. (* Word.Width *)
@@ -287,7 +287,7 @@ End Width. (* Word.Width *)
 (* The laws of the bitwise operations, for every width, each proved from the
  * law of [Byte] in every byte.
  *)
-Module Theory (W : Width). (* Word.Theory *)
+Module Model (W : Width). (* Word.Model *)
 
 Local Notation "~. x" := (W.flip x) (only parsing)
   : principia_word_scope.
@@ -300,10 +300,10 @@ Local Notation "x ^. y" := (W.xor x y) (only parsing)
 #[local] Bind Scope principia_word_scope with W.T.
 Local Open Scope principia_word_scope.
 
-Module modulus. (* Word.Theory.modulus *)
+Module modulus. (* Word.Model.modulus *)
 
 (* The number of values is two to the power of the number of bits. *)
-(* Word.Theory.modulus.specification *)
+(* Word.Model.modulus.specification *)
 Theorem specification
   : Nat0.Fast.Positive W.modulus
     = Nat0.Fast.shift.left 1%nat0_fast (Nat0.Fast.Positive W.bits).
@@ -311,18 +311,18 @@ Proof.
   ipso W.modulus.specification.
 Qed.
 
-End modulus. (* Word.Theory.modulus *)
+End modulus. (* Word.Model.modulus *)
 
-Module shift. (* Word.Theory.shift *)
+Module shift. (* Word.Model.shift *)
 
-Module left. (* Word.Theory.shift.left *)
+Module left. (* Word.Model.shift.left *)
 
-Module nat. (* Word.Theory.shift.left.nat *)
+Module nat. (* Word.Model.shift.left.nat *)
 
 (* [x] moved [k] places to the left, a 0 at each place it leaves: a shift by
  * [2k'] is two shifts by [k'], and one by [2k' + 1] a shift by one more.
  *)
-(* Word.Theory.shift.left.nat.fast *)
+(* Word.Model.shift.left.nat.fast *)
 (* [W.T -> Nat.Fast -> W.T] *)
 Fixpoint fast (x : W.T) (k : Nat.Fast) : W.T :=
   match k with
@@ -331,16 +331,16 @@ Fixpoint fast (x : W.T) (k : Nat.Fast) : W.T :=
   | Nat.Fast.AppendOne k'  => W.double (fast (fast x k') k')
   end.
 
-End nat. (* Word.Theory.shift.left.nat *)
+End nat. (* Word.Model.shift.left.nat *)
 
-End left. (* Word.Theory.shift.left *)
+End left. (* Word.Model.shift.left *)
 
-Module right. (* Word.Theory.shift.right *)
+Module right. (* Word.Model.shift.right *)
 
-Module nat. (* Word.Theory.shift.right.nat *)
+Module nat. (* Word.Model.shift.right.nat *)
 
 (* [x] moved [k] places to the right, a 0 at each place it leaves. *)
-(* Word.Theory.shift.right.nat.fast *)
+(* Word.Model.shift.right.nat.fast *)
 (* [W.T -> Nat.Fast -> W.T] *)
 Fixpoint fast (x : W.T) (k : Nat.Fast) : W.T :=
   match k with
@@ -349,16 +349,16 @@ Fixpoint fast (x : W.T) (k : Nat.Fast) : W.T :=
   | Nat.Fast.AppendOne k'  => fast (fast (W.halve x) k') k'
   end.
 
-End nat. (* Word.Theory.shift.right.nat *)
+End nat. (* Word.Model.shift.right.nat *)
 
-Module signed. (* Word.Theory.shift.right.signed *)
+Module signed. (* Word.Model.shift.right.signed *)
 
-Module nat. (* Word.Theory.shift.right.signed.nat *)
+Module nat. (* Word.Model.shift.right.signed.nat *)
 
 (* [x] moved [k] places to the right, a copy of its highest bit at each
  * place it leaves.
  *)
-(* Word.Theory.shift.right.signed.nat.fast *)
+(* Word.Model.shift.right.signed.nat.fast *)
 (* [W.T -> Nat.Fast -> W.T] *)
 Fixpoint fast (x : W.T) (k : Nat.Fast) : W.T :=
   match k with
@@ -367,14 +367,14 @@ Fixpoint fast (x : W.T) (k : Nat.Fast) : W.T :=
   | Nat.Fast.AppendOne k'  => fast (fast (W.halve.signed x) k') k'
   end.
 
-End nat. (* Word.Theory.shift.right.signed.nat *)
+End nat. (* Word.Model.shift.right.signed.nat *)
 
-End signed. (* Word.Theory.shift.right.signed *)
+End signed. (* Word.Model.shift.right.signed *)
 
 (* [x] moved [k] places to the right, its highest bit copied in; after
  * [W.bits] places every bit is that copy, so a larger [k] moves by [W.bits].
  *)
-(* Word.Theory.shift.right.signed *)
+(* Word.Model.shift.right.signed *)
 (* [W.T -> Nat0.Fast -> W.T] *)
 Definition signed := fun (x : W.T) (k : Nat0.Fast) .
   match k with
@@ -386,12 +386,12 @@ Definition signed := fun (x : W.T) (k : Nat0.Fast) .
       end
   end.
 
-End right. (* Word.Theory.shift.right *)
+End right. (* Word.Model.shift.right *)
 
 (* [x] moved [k] places to the left; a shift by [W.bits] or more leaves no
  * bit of [x].
  *)
-(* Word.Theory.shift.left *)
+(* Word.Model.shift.left *)
 (* [W.T -> Nat0.Fast -> W.T] *)
 Definition left := fun (x : W.T) (k : Nat0.Fast) .
   match k with
@@ -404,7 +404,7 @@ Definition left := fun (x : W.T) (k : Nat0.Fast) .
   end.
 
 (* [x] moved [k] places to the right. *)
-(* Word.Theory.shift.right *)
+(* Word.Model.shift.right *)
 (* [W.T -> Nat0.Fast -> W.T] *)
 Definition right := fun (x : W.T) (k : Nat0.Fast) .
   match k with
@@ -416,23 +416,23 @@ Definition right := fun (x : W.T) (k : Nat0.Fast) .
       end
   end.
 
-End shift. (* Word.Theory.shift *)
+End shift. (* Word.Model.shift *)
 
-Module rotate. (* Word.Theory.rotate *)
+Module rotate. (* Word.Model.rotate *)
 
-Module left. (* Word.Theory.rotate.left *)
+Module left. (* Word.Model.rotate.left *)
 
-(* Word.Theory.rotate.left.once *)
+(* Word.Model.rotate.left.once *)
 (* [W.T -> W.T] *)
 Definition once := W.rotate.left.once.
 
-Module nat. (* Word.Theory.rotate.left.nat *)
+Module nat. (* Word.Model.rotate.left.nat *)
 
 (* [k] places toward the most significant end, each bit leaving there coming
  * back at the other, read off the bits of [k]: [k :: 0] rotates by [k]
  * twice, [k :: 1] twice and then one place.
  *)
-(* Word.Theory.rotate.left.nat.fast *)
+(* Word.Model.rotate.left.nat.fast *)
 (* [W.T -> Nat.Fast -> W.T] *)
 Fixpoint fast (x : W.T) (k : Nat.Fast) : W.T :=
   match k with
@@ -441,23 +441,23 @@ Fixpoint fast (x : W.T) (k : Nat.Fast) : W.T :=
   | Nat.Fast.AppendOne k'  => once (fast (fast x k') k')
   end.
 
-End nat. (* Word.Theory.rotate.left.nat *)
+End nat. (* Word.Model.rotate.left.nat *)
 
-End left. (* Word.Theory.rotate.left *)
+End left. (* Word.Model.rotate.left *)
 
-Module right. (* Word.Theory.rotate.right *)
+Module right. (* Word.Model.rotate.right *)
 
-(* Word.Theory.rotate.right.once *)
+(* Word.Model.rotate.right.once *)
 (* [W.T -> W.T] *)
 Definition once := W.rotate.right.once.
 
-Module nat. (* Word.Theory.rotate.right.nat *)
+Module nat. (* Word.Model.rotate.right.nat *)
 
 (* [k] places toward the least significant end, each bit leaving there
  * coming back at the other; [k :: 1] takes its one place first, the reverse
  * of [rotate.left.nat.fast], so that each undoes the other.
  *)
-(* Word.Theory.rotate.right.nat.fast *)
+(* Word.Model.rotate.right.nat.fast *)
 (* [W.T -> Nat.Fast -> W.T] *)
 Fixpoint fast (x : W.T) (k : Nat.Fast) : W.T :=
   match k with
@@ -466,14 +466,14 @@ Fixpoint fast (x : W.T) (k : Nat.Fast) : W.T :=
   | Nat.Fast.AppendOne k'  => fast (fast (once x) k') k'
   end.
 
-End nat. (* Word.Theory.rotate.right.nat *)
+End nat. (* Word.Model.rotate.right.nat *)
 
-End right. (* Word.Theory.rotate.right *)
+End right. (* Word.Model.rotate.right *)
 
 (* A rotation by [W.bits] places gives the word back, so [k] is taken modulo
  * [W.bits] first.
  *)
-(* Word.Theory.rotate.left *)
+(* Word.Model.rotate.left *)
 (* [W.T -> Nat0.Fast -> W.T] *)
 Definition left := fun (x : W.T) (k : Nat0.Fast) .
   match (k %. W.bits)%nat0_fast with
@@ -482,7 +482,7 @@ Definition left := fun (x : W.T) (k : Nat0.Fast) .
   end.
 
 (* As [rotate.left], [k] taken modulo [W.bits] first. *)
-(* Word.Theory.rotate.right *)
+(* Word.Model.rotate.right *)
 (* [W.T -> Nat0.Fast -> W.T] *)
 Definition right := fun (x : W.T) (k : Nat0.Fast) .
   match (k %. W.bits)%nat0_fast with
@@ -490,16 +490,16 @@ Definition right := fun (x : W.T) (k : Nat0.Fast) .
   | Nat0.Fast.Positive n => right.nat.fast x n
   end.
 
-End rotate. (* Word.Theory.rotate *)
+End rotate. (* Word.Model.rotate *)
 
-Module conversion. (* Word.Theory.conversion *)
+Module conversion. (* Word.Model.conversion *)
 
-Module bytes. (* Word.Theory.conversion.bytes *)
+Module bytes. (* Word.Model.conversion.bytes *)
 
 (* Laid out as bytes in either order and read back in the same order, a
  * word comes back unchanged.
  *)
-(* Word.Theory.conversion.bytes.section *)
+(* Word.Model.conversion.bytes.section *)
 Theorem section
   : forall (e : Endian) (x : W.T), W.convert.from.bytes e (W.convert.into.bytes e x) = Some x.
 Proof.
@@ -508,7 +508,7 @@ Proof.
 Qed.
 
 (* Two words laid out alike are one word. *)
-(* Word.Theory.conversion.bytes.injectivity *)
+(* Word.Model.conversion.bytes.injectivity *)
 Theorem injectivity
   : forall (e : Endian) (x : W.T) (y : W.T),
       W.convert.into.bytes e x = W.convert.into.bytes e y -> x = y.
@@ -521,7 +521,7 @@ Proof.
   ipso (Option.some.injectivity &sx).
 Qed.
 
-(* Word.Theory.conversion.bytes.zero *)
+(* Word.Model.conversion.bytes.zero *)
 Theorem zero
   : forall (e : Endian) (x : W.T),
       W.convert.into.bytes e W.Zero
@@ -531,7 +531,7 @@ Proof.
   ipso (W.conversion.bytes.zero &e &x).
 Qed.
 
-(* Word.Theory.conversion.bytes.flipping *)
+(* Word.Model.conversion.bytes.flipping *)
 Theorem flipping
   : forall (e : Endian) (x : W.T),
       W.convert.into.bytes e (~. x) = List.map Byte.flip (W.convert.into.bytes e x).
@@ -540,7 +540,7 @@ Proof.
   ipso (W.conversion.bytes.flipping &e &x).
 Qed.
 
-(* Word.Theory.conversion.bytes.conjunction *)
+(* Word.Model.conversion.bytes.conjunction *)
 Theorem conjunction
   : forall (e : Endian) (x : W.T) (y : W.T),
       W.convert.into.bytes e (x &. y)
@@ -550,7 +550,7 @@ Proof.
   ipso (W.conversion.bytes.conjunction &e &x &y).
 Qed.
 
-(* Word.Theory.conversion.bytes.disjunction *)
+(* Word.Model.conversion.bytes.disjunction *)
 Theorem disjunction
   : forall (e : Endian) (x : W.T) (y : W.T),
       W.convert.into.bytes e (x |. y)
@@ -560,7 +560,7 @@ Proof.
   ipso (W.conversion.bytes.disjunction &e &x &y).
 Qed.
 
-(* Word.Theory.conversion.bytes.sejunction *)
+(* Word.Model.conversion.bytes.sejunction *)
 Theorem sejunction
   : forall (e : Endian) (x : W.T) (y : W.T),
       W.convert.into.bytes e (x ^. y)
@@ -570,7 +570,7 @@ Proof.
   ipso (W.conversion.bytes.sejunction &e &x &y).
 Qed.
 
-(* Word.Theory.conversion.bytes.equality *)
+(* Word.Model.conversion.bytes.equality *)
 Theorem equality
   : forall (x : W.T) (y : W.T),
       W.equal_to x y
@@ -581,14 +581,14 @@ Proof.
   ipso (W.conversion.bytes.equality &x &y).
 Qed.
 
-End bytes. (* Word.Theory.conversion.bytes *)
+End bytes. (* Word.Model.conversion.bytes *)
 
-Module nat0. (* Word.Theory.conversion.nat0 *)
+Module nat0. (* Word.Model.conversion.nat0 *)
 
-Module fast. (* Word.Theory.conversion.nat0.fast *)
+Module fast. (* Word.Model.conversion.nat0.fast *)
 
 (* The number a word is read as is below the number of its values. *)
-(* Word.Theory.conversion.nat0.fast.boundedness *)
+(* Word.Model.conversion.nat0.fast.boundedness *)
 Theorem boundedness
   : forall (x : W.T),
       (W.convert.into.nat0.fast x < Nat0.Fast.Positive W.modulus)%nat0_fast.
@@ -600,7 +600,7 @@ Qed.
 (* A number written as a word and read back is its remainder by the number
  * of values.
  *)
-(* Word.Theory.conversion.nat0.fast.reduction *)
+(* Word.Model.conversion.nat0.fast.reduction *)
 Theorem reduction
   : forall (n : Nat0.Fast),
       W.convert.into.nat0.fast (W.convert.from.nat0.fast n) = (n %. W.modulus)%nat0_fast.
@@ -610,7 +610,7 @@ Proof.
 Qed.
 
 (* A word read as a number and written back is unchanged. *)
-(* Word.Theory.conversion.nat0.fast.section *)
+(* Word.Model.conversion.nat0.fast.section *)
 Theorem section
   : forall (x : W.T), W.convert.from.nat0.fast (W.convert.into.nat0.fast x) = x.
 Proof.
@@ -618,7 +618,7 @@ Proof.
   ipso (W.conversion.nat0.fast.section &x).
 Qed.
 
-(* Word.Theory.conversion.nat0.fast.zero *)
+(* Word.Model.conversion.nat0.fast.zero *)
 Theorem zero : W.convert.into.nat0.fast W.Zero = 0%nat0_fast.
 Proof.
   ipso W.conversion.nat0.fast.zero.
@@ -627,7 +627,7 @@ Qed.
 (* A shift by one place to the left doubles the number, modulo the number
  * of values.
  *)
-(* Word.Theory.conversion.nat0.fast.doubling *)
+(* Word.Model.conversion.nat0.fast.doubling *)
 Theorem doubling
   : forall (x : W.T),
       (W.convert.into.nat0.fast (W.double x)
@@ -638,7 +638,7 @@ Proof.
 Qed.
 
 (* A shift by one place to the right halves the number. *)
-(* Word.Theory.conversion.nat0.fast.halving *)
+(* Word.Model.conversion.nat0.fast.halving *)
 Theorem halving
   : forall (x : W.T),
       W.convert.into.nat0.fast (W.halve x) = Nat0.Fast.halve (W.convert.into.nat0.fast x).
@@ -647,12 +647,12 @@ Proof.
   ipso (W.conversion.nat0.fast.halving &x).
 Qed.
 
-Module highest. (* Word.Theory.conversion.nat0.fast.highest *)
+Module highest. (* Word.Model.conversion.nat0.fast.highest *)
 
 (* A word whose highest bit is clear is read as a number below half the
  * number of values.
  *)
-(* Word.Theory.conversion.nat0.fast.highest.clear *)
+(* Word.Model.conversion.nat0.fast.highest.clear *)
 Theorem clear
   : forall (x : W.T),
       W.bit.highest x = Bit.Zero ->
@@ -665,7 +665,7 @@ Qed.
 (* A word whose highest bit is set is read as half the number of values or
  * more.
  *)
-(* Word.Theory.conversion.nat0.fast.highest.set *)
+(* Word.Model.conversion.nat0.fast.highest.set *)
 Theorem set
   : forall (x : W.T),
       W.bit.highest x = Bit.One ->
@@ -675,14 +675,14 @@ Proof.
   ipso (W.conversion.nat0.fast.highest.set &x &h).
 Qed.
 
-End highest. (* Word.Theory.conversion.nat0.fast.highest *)
+End highest. (* Word.Model.conversion.nat0.fast.highest *)
 
-Module halving. (* Word.Theory.conversion.nat0.fast.halving *)
+Module halving. (* Word.Model.conversion.nat0.fast.halving *)
 
 (* A shift by one place to the right that keeps the highest bit halves the
  * number and, when that bit is set, adds half the number of values.
  *)
-(* Word.Theory.conversion.nat0.fast.halving.signed *)
+(* Word.Model.conversion.nat0.fast.halving.signed *)
 Theorem signed
   : forall (x : W.T),
       (W.convert.into.nat0.fast (W.halve.signed x)
@@ -694,16 +694,16 @@ Proof.
   ipso (W.conversion.nat0.fast.halving.signed &x).
 Qed.
 
-End halving. (* Word.Theory.conversion.nat0.fast.halving *)
+End halving. (* Word.Model.conversion.nat0.fast.halving *)
 
-Module shifting. (* Word.Theory.conversion.nat0.fast.shifting *)
+Module shifting. (* Word.Model.conversion.nat0.fast.shifting *)
 
 Local Abbreviation into := W.convert.into.nat0.fast (only parsing).
 
 (* A shift of the bits to the left is the shift of the number, modulo the
  * number of values.
  *)
-(* Word.Theory.conversion.nat0.fast.shifting.left *)
+(* Word.Model.conversion.nat0.fast.shifting.left *)
 Theorem left
   : forall (x : W.T) (k : Nat0.Fast),
       (into (shift.left x k) = Nat0.Fast.shift.left (into x) k %. W.modulus)%nat0_fast.
@@ -923,7 +923,7 @@ Proof.
 Qed.
 
 (* A shift of the bits to the right is the shift of the number. *)
-(* Word.Theory.conversion.nat0.fast.shifting.right *)
+(* Word.Model.conversion.nat0.fast.shifting.right *)
 Theorem right
   : forall (x : W.T) (k : Nat0.Fast),
       into (shift.right x k) = Nat0.Fast.shift.right (into x) k.
@@ -1119,17 +1119,17 @@ Proof.
       quod idem est.
 Qed.
 
-End shifting. (* Word.Theory.conversion.nat0.fast.shifting *)
+End shifting. (* Word.Model.conversion.nat0.fast.shifting *)
 
-End fast. (* Word.Theory.conversion.nat0.fast *)
+End fast. (* Word.Model.conversion.nat0.fast *)
 
-End nat0. (* Word.Theory.conversion.nat0 *)
+End nat0. (* Word.Model.conversion.nat0 *)
 
-End conversion. (* Word.Theory.conversion *)
+End conversion. (* Word.Model.conversion *)
 
-Module flipping. (* Word.Theory.flipping *)
+Module flipping. (* Word.Model.flipping *)
 
-(* Word.Theory.flipping.involution *)
+(* Word.Model.flipping.involution *)
 Theorem involution : forall (x : W.T), ~. ~. x = x.
 Proof.
   intros x.
@@ -1147,11 +1147,11 @@ Proof.
   ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
 Qed.
 
-End flipping. (* Word.Theory.flipping *)
+End flipping. (* Word.Model.flipping *)
 
-Module conjunction. (* Word.Theory.conjunction *)
+Module conjunction. (* Word.Model.conjunction *)
 
-(* Word.Theory.conjunction.associativity *)
+(* Word.Model.conjunction.associativity *)
 Theorem associativity
   : forall (x : W.T) (y : W.T) (z : W.T),
       (x &. y) &. z = x &. (y &. z).
@@ -1172,7 +1172,7 @@ Proof.
   ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
 Qed.
 
-(* Word.Theory.conjunction.commutativity *)
+(* Word.Model.conjunction.commutativity *)
 Theorem commutativity
   : forall (x : W.T) (y : W.T), x &. y = y &. x.
 Proof.
@@ -1189,7 +1189,7 @@ Proof.
   ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
 Qed.
 
-(* Word.Theory.conjunction.identity *)
+(* Word.Model.conjunction.identity *)
 Theorem identity
   : forall (x : W.T), (~. W.Zero &. x = x) /\ (x &. ~. W.Zero = x).
 Proof.
@@ -1239,7 +1239,7 @@ Proof.
     ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
 Qed.
 
-(* Word.Theory.conjunction.idempotence *)
+(* Word.Model.conjunction.idempotence *)
 Theorem idempotence : forall (x : W.T), x &. x = x.
 Proof.
   intros x.
@@ -1256,13 +1256,13 @@ Proof.
   ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
 Qed.
 
-Module left. (* Word.Theory.conjunction.left *)
+Module left. (* Word.Model.conjunction.left *)
 
-Module distributivity. (* Word.Theory.conjunction.left.distributivity *)
+Module distributivity. (* Word.Model.conjunction.left.distributivity *)
 
-Module over. (* Word.Theory.conjunction.left.distributivity.over *)
+Module over. (* Word.Model.conjunction.left.distributivity.over *)
 
-(* Word.Theory.conjunction.left.distributivity.over.sejunction *)
+(* Word.Model.conjunction.left.distributivity.over.sejunction *)
 Theorem sejunction
   : forall (x : W.T) (y : W.T) (z : W.T),
       x &. (y ^. z) = (x &. y) ^. (x &. z).
@@ -1286,19 +1286,19 @@ Proof.
   ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
 Qed.
 
-End over. (* Word.Theory.conjunction.left.distributivity.over *)
+End over. (* Word.Model.conjunction.left.distributivity.over *)
 
-End distributivity. (* Word.Theory.conjunction.left.distributivity *)
+End distributivity. (* Word.Model.conjunction.left.distributivity *)
 
-End left. (* Word.Theory.conjunction.left *)
+End left. (* Word.Model.conjunction.left *)
 
-Module right. (* Word.Theory.conjunction.right *)
+Module right. (* Word.Model.conjunction.right *)
 
-Module distributivity. (* Word.Theory.conjunction.right.distributivity *)
+Module distributivity. (* Word.Model.conjunction.right.distributivity *)
 
-Module over. (* Word.Theory.conjunction.right.distributivity.over *)
+Module over. (* Word.Model.conjunction.right.distributivity.over *)
 
-(* Word.Theory.conjunction.right.distributivity.over.sejunction *)
+(* Word.Model.conjunction.right.distributivity.over.sejunction *)
 Theorem sejunction
   : forall (x : W.T) (y : W.T) (z : W.T),
       (y ^. z) &. x = (y &. x) ^. (z &. x).
@@ -1322,17 +1322,17 @@ Proof.
   ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
 Qed.
 
-End over. (* Word.Theory.conjunction.right.distributivity.over *)
+End over. (* Word.Model.conjunction.right.distributivity.over *)
 
-End distributivity. (* Word.Theory.conjunction.right.distributivity *)
+End distributivity. (* Word.Model.conjunction.right.distributivity *)
 
-End right. (* Word.Theory.conjunction.right *)
+End right. (* Word.Model.conjunction.right *)
 
-Module distributivity. (* Word.Theory.conjunction.distributivity *)
+Module distributivity. (* Word.Model.conjunction.distributivity *)
 
-Module over. (* Word.Theory.conjunction.distributivity.over *)
+Module over. (* Word.Model.conjunction.distributivity.over *)
 
-(* Word.Theory.conjunction.distributivity.over.sejunction *)
+(* Word.Model.conjunction.distributivity.over.sejunction *)
 Theorem sejunction
   : forall (x : W.T) (y : W.T) (z : W.T),
       (x &. (y ^. z) = (x &. y) ^. (x &. z))
@@ -1344,15 +1344,15 @@ Proof.
   - ipso (conjunction.right.distributivity.over.sejunction &x &y &z).
 Qed.
 
-End over. (* Word.Theory.conjunction.distributivity.over *)
+End over. (* Word.Model.conjunction.distributivity.over *)
 
-End distributivity. (* Word.Theory.conjunction.distributivity *)
+End distributivity. (* Word.Model.conjunction.distributivity *)
 
-End conjunction. (* Word.Theory.conjunction *)
+End conjunction. (* Word.Model.conjunction *)
 
-Module disjunction. (* Word.Theory.disjunction *)
+Module disjunction. (* Word.Model.disjunction *)
 
-(* Word.Theory.disjunction.associativity *)
+(* Word.Model.disjunction.associativity *)
 Theorem associativity
   : forall (x : W.T) (y : W.T) (z : W.T),
       (x |. y) |. z = x |. (y |. z).
@@ -1373,7 +1373,7 @@ Proof.
   ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
 Qed.
 
-(* Word.Theory.disjunction.commutativity *)
+(* Word.Model.disjunction.commutativity *)
 Theorem commutativity
   : forall (x : W.T) (y : W.T), x |. y = y |. x.
 Proof.
@@ -1390,7 +1390,7 @@ Proof.
   ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
 Qed.
 
-(* Word.Theory.disjunction.identity *)
+(* Word.Model.disjunction.identity *)
 Theorem identity
   : forall (x : W.T), (W.Zero |. x = x) /\ (x |. W.Zero = x).
 Proof.
@@ -1434,7 +1434,7 @@ Proof.
     ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
 Qed.
 
-(* Word.Theory.disjunction.idempotence *)
+(* Word.Model.disjunction.idempotence *)
 Theorem idempotence : forall (x : W.T), x |. x = x.
 Proof.
   intros x.
@@ -1451,11 +1451,11 @@ Proof.
   ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
 Qed.
 
-End disjunction. (* Word.Theory.disjunction *)
+End disjunction. (* Word.Model.disjunction *)
 
-Module sejunction. (* Word.Theory.sejunction *)
+Module sejunction. (* Word.Model.sejunction *)
 
-(* Word.Theory.sejunction.associativity *)
+(* Word.Model.sejunction.associativity *)
 Theorem associativity
   : forall (x : W.T) (y : W.T) (z : W.T),
       (x ^. y) ^. z = x ^. (y ^. z).
@@ -1476,7 +1476,7 @@ Proof.
   ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
 Qed.
 
-(* Word.Theory.sejunction.commutativity *)
+(* Word.Model.sejunction.commutativity *)
 Theorem commutativity
   : forall (x : W.T) (y : W.T), x ^. y = y ^. x.
 Proof.
@@ -1493,7 +1493,7 @@ Proof.
   ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
 Qed.
 
-(* Word.Theory.sejunction.identity *)
+(* Word.Model.sejunction.identity *)
 Theorem identity
   : forall (x : W.T), (W.Zero ^. x = x) /\ (x ^. W.Zero = x).
 Proof.
@@ -1537,7 +1537,7 @@ Proof.
     ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
 Qed.
 
-(* Word.Theory.sejunction.irreflexivity *)
+(* Word.Model.sejunction.irreflexivity *)
 Theorem irreflexivity : forall (x : W.T), x ^. x = W.Zero.
 Proof.
   intros x.
@@ -1555,7 +1555,7 @@ Proof.
   ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
 Qed.
 
-(* Word.Theory.sejunction.inverse *)
+(* Word.Model.sejunction.inverse *)
 Theorem inverse
   : forall (x : W.T), (x ^. x = W.Zero) /\ (x ^. x = W.Zero).
 Proof.
@@ -1563,11 +1563,11 @@ Proof.
   divide et impera; ipso (sejunction.irreflexivity &x).
 Qed.
 
-End sejunction. (* Word.Theory.sejunction *)
+End sejunction. (* Word.Model.sejunction *)
 
-Module equality. (* Word.Theory.equality *)
+Module equality. (* Word.Model.equality *)
 
-(* Word.Theory.equality.reflection *)
+(* Word.Model.equality.reflection *)
 Theorem reflection
   : forall (x : W.T) (y : W.T), W.equal_to x y = true <-> x = y.
 Proof.
@@ -1593,12 +1593,12 @@ Proof.
     ipso (modus aequans &bytes, (Identity.reflexivity (W.convert.into.bytes Endian.Big &x))).
 Qed.
 
-End equality. (* Word.Theory.equality *)
+End equality. (* Word.Model.equality *)
 
-Module rotation. (* Word.Theory.rotation *)
+Module rotation. (* Word.Model.rotation *)
 
 (* A number leaves no remainder by itself. *)
-(* Word.Theory.rotation.remainder_vanishing *)
+(* Word.Model.rotation.remainder_vanishing *)
 Local Lemma remainder_vanishing
   : forall (m : Nat.Fast), (Nat0.Fast.Positive m %. m = 0)%nat0_fast.
 Proof.
@@ -1611,9 +1611,9 @@ Proof.
       (Nat0.divisibility.reflexivity (Nat0.Positive &d))).
 Qed.
 
-Module left. (* Word.Theory.rotation.left *)
+Module left. (* Word.Model.rotation.left *)
 
-(* Word.Theory.rotation.left.period *)
+(* Word.Model.rotation.left.period *)
 Theorem period : forall (x : W.T), rotate.left x W.bits = x.
 Proof.
   intros x.
@@ -1622,7 +1622,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Word.Theory.rotation.left.inverse *)
+(* Word.Model.rotation.left.inverse *)
 Theorem inverse
   : forall (x : W.T) (k : Nat0.Fast), rotate.right (rotate.left x k) k = x.
 Proof.
@@ -1673,11 +1673,11 @@ Proof.
   - ipso (&undone &n &x).
 Qed.
 
-End left. (* Word.Theory.rotation.left *)
+End left. (* Word.Model.rotation.left *)
 
-Module right. (* Word.Theory.rotation.right *)
+Module right. (* Word.Model.rotation.right *)
 
-(* Word.Theory.rotation.right.period *)
+(* Word.Model.rotation.right.period *)
 Theorem period : forall (x : W.T), rotate.right x W.bits = x.
 Proof.
   intros x.
@@ -1686,7 +1686,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Word.Theory.rotation.right.inverse *)
+(* Word.Model.rotation.right.inverse *)
 Theorem inverse
   : forall (x : W.T) (k : Nat0.Fast), rotate.left (rotate.right x k) k = x.
 Proof.
@@ -1737,8 +1737,8 @@ Proof.
   - ipso (&undone &n &x).
 Qed.
 
-End right. (* Word.Theory.rotation.right *)
+End right. (* Word.Model.rotation.right *)
 
-End rotation. (* Word.Theory.rotation *)
+End rotation. (* Word.Model.rotation *)
 
-End Theory. (* Word.Theory *)
+End Model. (* Word.Model *)

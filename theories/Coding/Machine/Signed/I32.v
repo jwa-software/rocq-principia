@@ -40,7 +40,7 @@ Local Unset Elimination Schemes.
 Module I32. (* I32 *)
 
 (* Thirty-two bits as a [Signed.Width]: every field is that of [Word.W32], and
- * the constants are closed computations. [Signed.Theory] gives the type, its
+ * the constants are closed computations. [Signed.Model] gives the type, its
  * operations and their laws from these.
  *)
 Module Width <: Signed.Width. (* I32.Width *)
@@ -170,7 +170,7 @@ End conversion. (* I32.Width.conversion *)
 
 End Width. (* I32.Width *)
 
-Include Signed.Theory Width.
+Include Signed.Model Width.
 
 Abbreviation I32 := T.
 

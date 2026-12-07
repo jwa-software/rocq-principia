@@ -374,125 +374,125 @@ End Width. (* Signed.Width *)
  * operations through the number its bits are read as, and their laws, for
  * every width.
  *)
-Module Theory (W : Width). (* Signed.Theory *)
+Module Model (W : Width). (* Signed.Model *)
 
-(* Signed.Theory.T *)
+(* Signed.Model.T *)
 Inductive T : Type :=
   | introduction : W.Bits -> T.
 
 (* The number of values, the arithmetic wrapping modulo it. *)
-(* Signed.Theory.modulus *)
+(* Signed.Model.modulus *)
 (* [Nat.Fast] *)
 Definition modulus := W.modulus.
 
 (* Half the number of values. *)
-(* Signed.Theory.half *)
+(* Signed.Model.half *)
 (* [Nat.Fast] *)
 Definition half := W.half.
 
 (* The number of values and a half more. *)
-(* Signed.Theory.beyond *)
+(* Signed.Model.beyond *)
 (* [Nat.Fast] *)
 Definition beyond := W.beyond.
 
-Module reinterpret. (* Signed.Theory.reinterpret *)
+Module reinterpret. (* Signed.Model.reinterpret *)
 
 (* The bits read as a number in base two, the most significant first, from 0
  * to one below the modulus. The arithmetic is proved through this value, and
  * [convert.into.bin.signed] takes the signed value from it.
  *)
-(* Signed.Theory.reinterpret.unsigned *)
+(* Signed.Model.reinterpret.unsigned *)
 (* [T -> Nat0.Fast] *)
 Definition unsigned := fun (x : T) .
   match x with
-  | Theory.introduction a => W.convert.into.nat0.fast a
+  | Model.introduction a => W.convert.into.nat0.fast a
   end.
 
-End reinterpret. (* Signed.Theory.reinterpret *)
+End reinterpret. (* Signed.Model.reinterpret *)
 
-Module bit. (* Signed.Theory.bit *)
+Module bit. (* Signed.Model.bit *)
 
 (* The top bit, [1] for a negative value. *)
-(* Signed.Theory.bit.sign *)
+(* Signed.Model.bit.sign *)
 (* [T -> Bit] *)
 Definition sign := fun (x : T) .
   match x with
-  | Theory.introduction a => W.bit.highest a
+  | Model.introduction a => W.bit.highest a
   end.
 
-End bit. (* Signed.Theory.bit *)
+End bit. (* Signed.Model.bit *)
 
-(* Signed.Theory.Zero *)
+(* Signed.Model.Zero *)
 (* [T] *)
-Definition Zero := Theory.introduction (W.convert.from.nat0.fast 0%nat0_fast).
+Definition Zero := Model.introduction (W.convert.from.nat0.fast 0%nat0_fast).
 
-(* Signed.Theory.One *)
+(* Signed.Model.One *)
 (* [T] *)
-Definition One := Theory.introduction (W.convert.from.nat0.fast 1%nat0_fast).
+Definition One := Model.introduction (W.convert.from.nat0.fast 1%nat0_fast).
 
 (* The least value, the negative of [half]: the top bit alone. *)
-(* Signed.Theory.Min *)
+(* Signed.Model.Min *)
 (* [T] *)
-Definition Min := Theory.introduction (W.convert.from.nat0.fast (Nat0.Fast.Positive half)).
+Definition Min := Model.introduction (W.convert.from.nat0.fast (Nat0.Fast.Positive half)).
 
 (* The greatest value, one below [half]: every bit but the top one. *)
-(* Signed.Theory.Max *)
+(* Signed.Model.Max *)
 (* [T] *)
 Definition Max :=
-  Theory.introduction
+  Model.introduction
     (W.convert.from.nat0.fast
       (Nat0.Fast.sub.saturating (Nat0.Fast.Positive half) 1%nat0_fast)).
 
-Module shift. (* Signed.Theory.shift *)
+Module shift. (* Signed.Model.shift *)
 
-(* Signed.Theory.shift.left *)
+(* Signed.Model.shift.left *)
 (* [T -> Nat0.Fast -> T] *)
 Definition left := fun (x : T) (k : Nat0.Fast) .
   match x with
-  | Theory.introduction a => Theory.introduction (W.shift.left a k)
+  | Model.introduction a => Model.introduction (W.shift.left a k)
   end.
 
 (* [k] places toward the least significant end, the sign bit copied in at the
  * other.
  *)
-(* Signed.Theory.shift.right *)
+(* Signed.Model.shift.right *)
 (* [T -> Nat0.Fast -> T] *)
 Definition right := fun (x : T) (k : Nat0.Fast) .
   match x with
-  | Theory.introduction a => Theory.introduction (W.shift.right a k)
+  | Model.introduction a => Model.introduction (W.shift.right a k)
   end.
 
-End shift. (* Signed.Theory.shift *)
+End shift. (* Signed.Model.shift *)
 
-Module append. (* Signed.Theory.append *)
+Module append. (* Signed.Model.append *)
 
 (* [x] with [b] written after its lowest bit, the highest bit dropped; [10]
  * is two in binary digits.
  *)
-(* Signed.Theory.append.bit *)
+(* Signed.Model.append.bit *)
 (* [Bit -> T -> T] *)
 Definition bit := fun (b : Bit) (x : T) .
   match x with
-  | Theory.introduction a =>
-      Theory.introduction
+  | Model.introduction a =>
+      Model.introduction
         (W.convert.from.nat0.fast
           (10 * W.convert.into.nat0.fast a + Bit.convert.into.nat0.fast b)%nat0_fast)
   end.
 
-End append. (* Signed.Theory.append *)
+End append. (* Signed.Model.append *)
 
-Module add. (* Signed.Theory.add *)
+Module add. (* Signed.Model.add *)
 
-Module with'. (* Signed.Theory.add.with' *)
+Module with'. (* Signed.Model.add.with' *)
 
 (* The carry out and the sum of [carried + x + y] read without a sign: the
  * carry is set when the sum of the numbers is not below the modulus.
  *)
-(* Signed.Theory.add.with'.carry *)
+(* Signed.Model.add.with'.carry *)
 (* [Bit -> T -> T -> Product Bit T] *)
 Definition carry := fun (carried : Bit) (x : T) (y : T) .
   match x, y with
-  | Theory.introduction a, Theory.introduction b =>
+  | Model.introduction a, Model.introduction b =>
       let sum :=
         (Bit.convert.into.nat0.fast carried
           + W.convert.into.nat0.fast a + W.convert.into.nat0.fast b)%nat0_fast in
@@ -501,14 +501,14 @@ Definition carry := fun (carried : Bit) (x : T) (y : T) .
         | Comparison.Equal   => 1%bit
         | Comparison.Greater => 1%bit
         end,
-        Theory.introduction (W.convert.from.nat0.fast sum))%prod
+        Model.introduction (W.convert.from.nat0.fast sum))%prod
   end.
 
 (* The overflow flag and the sum of [x + y]: the flag is set when [x] and [y]
  * have the same sign and the sum the other, the true sum lying outside the
  * range.
  *)
-(* Signed.Theory.add.with'.overflow *)
+(* Signed.Model.add.with'.overflow *)
 (* [T -> T -> Product Bit T] *)
 Definition overflow := fun (x : T) (y : T) .
   let flag :=
@@ -517,33 +517,33 @@ Definition overflow := fun (x : T) (y : T) .
       (Bit.xor (bit.sign (pi_2 (add.with'.carry 0 x y))%prod) (bit.sign x)) in
   (flag, pi_2 (add.with'.carry 0 x y))%prod.
 
-End with'. (* Signed.Theory.add.with' *)
+End with'. (* Signed.Model.add.with' *)
 
-End add. (* Signed.Theory.add *)
+End add. (* Signed.Model.add *)
 
-(* Signed.Theory.add *)
+(* Signed.Model.add *)
 (* [T -> T -> T] *)
 Definition add := fun (x : T) (y : T) .
   match x, y with
-  | Theory.introduction a, Theory.introduction b =>
-      Theory.introduction
+  | Model.introduction a, Model.introduction b =>
+      Model.introduction
         (W.convert.from.nat0.fast
           (W.convert.into.nat0.fast a + W.convert.into.nat0.fast b)%nat0_fast)
   end.
 
-Module sub. (* Signed.Theory.sub *)
+Module sub. (* Signed.Model.sub *)
 
-Module with'. (* Signed.Theory.sub.with' *)
+Module with'. (* Signed.Model.sub.with' *)
 
 (* The borrow out and the difference of [x - y - borrowed] read without a
  * sign: the borrow is set when the number of [x] is below what is taken from
  * it, and the modulus is lent to [x] before the subtraction.
  *)
-(* Signed.Theory.sub.with'.borrow *)
+(* Signed.Model.sub.with'.borrow *)
 (* [Bit -> T -> T -> Product Bit T] *)
 Definition borrow := fun (borrowed : Bit) (x : T) (y : T) .
   match x, y with
-  | Theory.introduction a, Theory.introduction b =>
+  | Model.introduction a, Model.introduction b =>
       let taken :=
         (Bit.convert.into.nat0.fast borrowed + W.convert.into.nat0.fast b)%nat0_fast in
       (match Nat0.Fast.compare (W.convert.into.nat0.fast a) taken with
@@ -551,7 +551,7 @@ Definition borrow := fun (borrowed : Bit) (x : T) (y : T) .
         | Comparison.Equal   => 0%bit
         | Comparison.Greater => 0%bit
         end,
-        Theory.introduction
+        Model.introduction
           (W.convert.from.nat0.fast
             (Nat0.Fast.sub.saturating
               (W.convert.into.nat0.fast a + Nat0.Fast.Positive modulus)%nat0_fast taken)))%prod
@@ -561,7 +561,7 @@ Definition borrow := fun (borrowed : Bit) (x : T) (y : T) .
  * and [y] have different signs and the difference has the sign of [y], the
  * true difference lying outside the range.
  *)
-(* Signed.Theory.sub.with'.overflow *)
+(* Signed.Model.sub.with'.overflow *)
 (* [T -> T -> Product Bit T] *)
 Definition overflow := fun (x : T) (y : T) .
   let flag :=
@@ -570,16 +570,16 @@ Definition overflow := fun (x : T) (y : T) .
       (Bit.xor (bit.sign (pi_2 (sub.with'.borrow 0 x y))%prod) (bit.sign x)) in
   (flag, pi_2 (sub.with'.borrow 0 x y))%prod.
 
-End with'. (* Signed.Theory.sub.with' *)
+End with'. (* Signed.Model.sub.with' *)
 
-End sub. (* Signed.Theory.sub *)
+End sub. (* Signed.Model.sub *)
 
-(* Signed.Theory.sub *)
+(* Signed.Model.sub *)
 (* [T -> T -> T] *)
 Definition sub := fun (x : T) (y : T) .
   match x, y with
-  | Theory.introduction a, Theory.introduction b =>
-      Theory.introduction
+  | Model.introduction a, Model.introduction b =>
+      Model.introduction
         (W.convert.from.nat0.fast
           (Nat0.Fast.sub.saturating
             (W.convert.into.nat0.fast a + Nat0.Fast.Positive modulus)%nat0_fast
@@ -587,47 +587,47 @@ Definition sub := fun (x : T) (y : T) .
   end.
 
 (* The two's complement: [x] taken from [Zero], wrapping. *)
-(* Signed.Theory.negate *)
+(* Signed.Model.negate *)
 (* [T -> T] *)
 Definition negate := fun (x : T) . sub Zero x.
 
-(* Signed.Theory.mul *)
+(* Signed.Model.mul *)
 (* [T -> T -> T] *)
 Definition mul := fun (x : T) (y : T) .
   match x, y with
-  | Theory.introduction a, Theory.introduction b =>
-      Theory.introduction
+  | Model.introduction a, Model.introduction b =>
+      Model.introduction
         (W.convert.from.nat0.fast
           (W.convert.into.nat0.fast a * W.convert.into.nat0.fast b)%nat0_fast)
   end.
 
-Module convert. (* Signed.Theory.convert *)
+Module convert. (* Signed.Model.convert *)
 
-Module into. (* Signed.Theory.convert.into *)
+Module into. (* Signed.Model.convert.into *)
 
-(* Signed.Theory.convert.into.bits *)
+(* Signed.Model.convert.into.bits *)
 (* [T -> W.Bits] *)
 Definition bits := fun (x : T) .
   match x with
-  | Theory.introduction a => a
+  | Model.introduction a => a
   end.
 
-Module bin. (* Signed.Theory.convert.into.bin *)
+Module bin. (* Signed.Model.convert.into.bin *)
 
 (* The value in two's complement: the unsigned value, less the modulus when
  * the sign bit is set.
  *)
-(* Signed.Theory.convert.into.bin.signed *)
+(* Signed.Model.convert.into.bin.signed *)
 (* [T -> Bin.Signed] *)
 Definition signed := fun (x : T) .
   Bin.Signed.sub.nat0.fast
     (reinterpret.unsigned x)
     (Nat0.Fast.Positive modulus * Bit.convert.into.nat0.fast (bit.sign x))%nat0_fast.
 
-End bin. (* Signed.Theory.convert.into.bin *)
+End bin. (* Signed.Model.convert.into.bin *)
 
 (* [x] as a literal, in decimal; zero prints as [0], not [-0]. *)
-(* Signed.Theory.convert.into.numeral *)
+(* Signed.Model.convert.into.numeral *)
 (* [T -> Literal.Signed] *)
 Definition numeral := fun (x : T) .
   match convert.into.bin.signed x with
@@ -643,30 +643,30 @@ Definition numeral := fun (x : T) .
         (Literal.DEC.Signed.Positive (Nat0.Fast.convert.into.dec (Nat0.Fast.Positive p)))
   end.
 
-End into. (* Signed.Theory.convert.into *)
+End into. (* Signed.Model.convert.into *)
 
-Module from. (* Signed.Theory.convert.from *)
+Module from. (* Signed.Model.convert.from *)
 
-(* Signed.Theory.convert.from.bits *)
+(* Signed.Model.convert.from.bits *)
 (* [W.Bits -> T] *)
-Definition bits := fun (a : W.Bits) . Theory.introduction a.
+Definition bits := fun (a : W.Bits) . Model.introduction a.
 
-Module nat. (* Signed.Theory.convert.from.nat *)
+Module nat. (* Signed.Model.convert.from.nat *)
 
 (* [p] modulo the modulus, read back in two's complement. *)
-(* Signed.Theory.convert.from.nat.fast *)
+(* Signed.Model.convert.from.nat.fast *)
 (* [Nat.Fast -> T] *)
 Definition fast := fun (p : Nat.Fast) .
-  Theory.introduction (W.convert.from.nat0.fast (Nat0.Fast.Positive p)).
+  Model.introduction (W.convert.from.nat0.fast (Nat0.Fast.Positive p)).
 
-End nat. (* Signed.Theory.convert.from.nat *)
+End nat. (* Signed.Model.convert.from.nat *)
 
-Module nat0. (* Signed.Theory.convert.from.nat0 *)
+Module nat0. (* Signed.Model.convert.from.nat0 *)
 
 (* [n] modulo the modulus. The case analysis comes first, so that the
  * conversion of a number that is a variable does not unfold into its bits.
  *)
-(* Signed.Theory.convert.from.nat0.fast *)
+(* Signed.Model.convert.from.nat0.fast *)
 (* [Nat0.Fast -> T] *)
 Definition fast := fun (n : Nat0.Fast) .
   match n with
@@ -674,26 +674,26 @@ Definition fast := fun (n : Nat0.Fast) .
   | Nat0.Fast.Positive p => convert.from.nat.fast p
   end.
 
-End nat0. (* Signed.Theory.convert.from.nat0 *)
+End nat0. (* Signed.Model.convert.from.nat0 *)
 
-Module bin. (* Signed.Theory.convert.from.bin *)
+Module bin. (* Signed.Model.convert.from.bin *)
 
 (* [z] modulo the modulus into the range: its positive part less its negative
  * part, wrapping.
  *)
-(* Signed.Theory.convert.from.bin.signed *)
+(* Signed.Model.convert.from.bin.signed *)
 (* [Bin.Signed -> T] *)
 Definition signed := fun (z : Bin.Signed) .
   add
     (convert.from.nat0.fast (Bin.Signed.ramp z))
     (negate (convert.from.nat0.fast (Bin.Signed.ramp (Bin.Signed.negate z)))).
 
-End bin. (* Signed.Theory.convert.from.bin *)
+End bin. (* Signed.Model.convert.from.bin *)
 
 (* A literal within the range, in decimal or hexadecimal, read in binary; any
  * wider is refused.
  *)
-(* Signed.Theory.convert.from.numeral *)
+(* Signed.Model.convert.from.numeral *)
 (* [Literal.Signed -> Option T] *)
 Definition numeral := fun (s : Literal.Signed) .
   let positive := fun (v : Nat0.Fast) .
@@ -719,9 +719,9 @@ Definition numeral := fun (s : Literal.Signed) .
       negative (Nat0.Fast.convert.from.hex 0%nat0_fast h)
   end.
 
-End from. (* Signed.Theory.convert.from *)
+End from. (* Signed.Model.convert.from *)
 
-End convert. (* Signed.Theory.convert *)
+End convert. (* Signed.Model.convert *)
 
 (* From here to the end of the module a [T] stands where a [Bin.Signed] is
  * expected, read as its value; the conversion is printed.
@@ -729,14 +729,14 @@ End convert. (* Signed.Theory.convert *)
 Local Coercion convert.into.bin.signed : T >-> Bin.Signed.
 Add Printing Coercion convert.into.bin.signed.
 
-Module mul. (* Signed.Theory.mul *)
+Module mul. (* Signed.Model.mul *)
 
-Module with'. (* Signed.Theory.mul.with' *)
+Module with'. (* Signed.Model.mul.with' *)
 
 (* The flag and the wrapped product: the flag is set when the product of the
  * signed values lies outside the range, below [Min] or above [Max].
  *)
-(* Signed.Theory.mul.with'.overflow *)
+(* Signed.Model.mul.with'.overflow *)
 (* [T -> T -> Product Bit T] *)
 Definition overflow := fun (x : T) (y : T) .
   (match Bin.Signed.compare (convert.into.bin.signed x * convert.into.bin.signed y)%b (convert.into.bin.signed Min) with
@@ -751,15 +751,15 @@ Definition overflow := fun (x : T) (y : T) .
     end,
     mul x y)%prod.
 
-End with'. (* Signed.Theory.mul.with' *)
+End with'. (* Signed.Model.mul.with' *)
 
-End mul. (* Signed.Theory.mul *)
+End mul. (* Signed.Model.mul *)
 
 (* The quotient through [Bin.Signed], toward zero, [None] when [y] is zero.
  * [Bin.Signed.divide] takes a positive divisor, so the divisor's sign is
  * matched here; [Min] over -1 wraps to itself.
  *)
-(* Signed.Theory.divide *)
+(* Signed.Model.divide *)
 (* [T -> T -> Option T] *)
 Definition divide := fun (x : T) (y : T) .
   match convert.into.bin.signed y with
@@ -771,7 +771,7 @@ Definition divide := fun (x : T) (y : T) .
 (* The remainder of [divide] through [Bin.Signed], with the sign of [x], [None]
  * when [y] is zero; it is always below [y] in size, so it fits.
  *)
-(* Signed.Theory.modulo *)
+(* Signed.Model.modulo *)
 (* [T -> T -> Option T] *)
 Definition modulo := fun (x : T) (y : T) .
   match convert.into.bin.signed y with
@@ -780,16 +780,16 @@ Definition modulo := fun (x : T) (y : T) .
   | Bin.Signed.Positive d => Some (convert.from.bin.signed (x %. d)%b)
   end.
 
-(* Signed.Theory.LessThan *)
+(* Signed.Model.LessThan *)
 (* [T -> T -> Prop] *)
 Definition LessThan := fun (x : T) (y : T) .
   (convert.into.bin.signed x < convert.into.bin.signed y)%b.
 
-(* Signed.Theory.LessThanOrEqualTo *)
+(* Signed.Model.LessThanOrEqualTo *)
 (* [T -> T -> Prop] *)
 Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
-(* Signed.Theory.compare *)
+(* Signed.Model.compare *)
 (* [T -> T -> Comparison] *)
 Definition compare := fun (x : T) (y : T) .
   Bin.Signed.compare (convert.into.bin.signed x) (convert.into.bin.signed y).
@@ -815,7 +815,7 @@ Local Notation "x <= y" := (LessThanOrEqualTo x y) (only parsing)
 Local Open Scope principia_signed_scope.
 
 (* [half] is below the modulus, twice [half]. *)
-(* Signed.Theory.half_boundedness *)
+(* Signed.Model.half_boundedness *)
 Local Lemma half_boundedness
   : (Nat0.Fast.Positive half < Nat0.Fast.Positive modulus)%nat0_fast.
 Proof.
@@ -824,7 +824,7 @@ Proof.
   ipso (symm (congru Nat0.Fast.Positive, W.modulus.specification)).
 Qed.
 
-(* Signed.Theory.half_doubling *)
+(* Signed.Model.half_doubling *)
 Local Lemma half_doubling
   : (Nat0.Fast.Positive half + Nat0.Fast.Positive half = Nat0.Fast.Positive modulus)%nat0_fast.
 Proof.
@@ -832,7 +832,7 @@ Proof.
 Qed.
 
 (* The modulus, taken once or not at all, leaves no remainder by itself. *)
-(* Signed.Theory.modulus_vanishing *)
+(* Signed.Model.modulus_vanishing *)
 Local Lemma modulus_vanishing
   : forall (c : Bit),
       ((Nat0.Fast.Positive modulus * Bit.convert.into.nat0.fast c) %. modulus = 0)%nat0_fast.
@@ -866,7 +866,7 @@ Proof.
 Qed.
 
 (* The modulus taken once is the modulus. *)
-(* Signed.Theory.modulus_unit *)
+(* Signed.Model.modulus_unit *)
 Local Lemma modulus_unit
   : (Nat0.Fast.Positive modulus * Bit.convert.into.nat0.fast 1%bit)%nat0_fast
     = Nat0.Fast.Positive modulus.
@@ -875,7 +875,7 @@ Proof.
   ipso &right.
 Qed.
 
-(* Signed.Theory.modulus_remainder *)
+(* Signed.Model.modulus_remainder *)
 Local Lemma modulus_remainder : (Nat0.Fast.Positive modulus %. modulus = 0)%nat0_fast.
 Proof.
   let proof vanished := modulus_vanishing 1%bit.
@@ -883,9 +883,9 @@ Proof.
   ipso &vanished.
 Qed.
 
-Module reinterpretation. (* Signed.Theory.reinterpretation *)
+Module reinterpretation. (* Signed.Model.reinterpretation *)
 
-(* Signed.Theory.reinterpretation.boundedness *)
+(* Signed.Model.reinterpretation.boundedness *)
 Theorem boundedness : forall (x : T), (reinterpret.unsigned x < modulus)%nat0_fast.
 Proof.
   intros x.
@@ -893,7 +893,7 @@ Proof.
   ipso (W.conversion.boundedness &a).
 Qed.
 
-(* Signed.Theory.reinterpretation.reduction *)
+(* Signed.Model.reinterpretation.reduction *)
 Theorem reduction
   : forall (n : Nat0.Fast),
       reinterpret.unsigned (convert.from.nat0.fast n) = (n %. modulus)%nat0_fast.
@@ -904,7 +904,7 @@ Proof.
   - ipso (W.conversion.reduction (Nat0.Fast.Positive &p)).
 Qed.
 
-(* Signed.Theory.reinterpretation.zero *)
+(* Signed.Model.reinterpretation.zero *)
 Theorem zero : reinterpret.unsigned Zero = 0%nat0_fast.
 Proof.
   let proof read := reinterpretation.reduction 0%nat0_fast.
@@ -914,7 +914,7 @@ Proof.
   ipso &read.
 Qed.
 
-(* Signed.Theory.reinterpretation.one *)
+(* Signed.Model.reinterpretation.one *)
 Theorem one : reinterpret.unsigned One = 1%nat0_fast.
 Proof.
   let proof read := reinterpretation.reduction 1%nat0_fast.
@@ -925,7 +925,7 @@ Proof.
   ipso &read.
 Qed.
 
-(* Signed.Theory.reinterpretation.injectivity *)
+(* Signed.Model.reinterpretation.injectivity *)
 Theorem injectivity
   : forall {x : T} {y : T}, reinterpret.unsigned x = reinterpret.unsigned y -> x = y.
 Proof.
@@ -946,7 +946,7 @@ Qed.
 (* The sum of the numbers is below twice the modulus, so it is its remainder,
  * plus the modulus where the carry is set.
  *)
-(* Signed.Theory.reinterpretation.carry *)
+(* Signed.Model.reinterpretation.carry *)
 Theorem carry
   : forall (carry : Bit) (x : T) (y : T),
       (Bit.convert.into.nat0.fast carry + reinterpret.unsigned x + reinterpret.unsigned y
@@ -1004,7 +1004,7 @@ Proof.
       (Nat0.Fast.Positive modulus)
       (Bit.convert.into.nat0.fast
         (pi_1
-          (add.with'.carry &carry (Theory.introduction &a) (Theory.introduction &b)))%prod))
+          (add.with'.carry &carry (Model.introduction &a) (Model.introduction &b)))%prod))
     in |- *.
   lemma read
     : forall (n : Nat0.Fast),
@@ -1017,7 +1017,7 @@ Proof.
   ipso &wrapped.
 Qed.
 
-(* Signed.Theory.reinterpretation.borrow *)
+(* Signed.Model.reinterpretation.borrow *)
 Theorem borrow
   : forall (borrow : Bit) (x : T) (y : T),
       (reinterpret.unsigned x
@@ -1059,9 +1059,9 @@ Proof.
       (Nat0.Fast.Positive modulus)
       (Bit.convert.into.nat0.fast
         (pi_1
-          (sub.with'.borrow &borrow (Theory.introduction &a) (Theory.introduction &b)))%prod)),
+          (sub.with'.borrow &borrow (Model.introduction &a) (Model.introduction &b)))%prod)),
     (Nat0.Fast.addition.commutativity
-      (reinterpret.unsigned (Theory.introduction &b)) (Bit.convert.into.nat0.fast &borrow))
+      (reinterpret.unsigned (Model.introduction &b)) (Bit.convert.into.nat0.fast &borrow))
     in |- *.
   lemma read
     : forall (n : Nat0.Fast),
@@ -1079,7 +1079,7 @@ Proof.
   ipso &wrapped.
 Qed.
 
-(* Signed.Theory.reinterpretation.addition *)
+(* Signed.Model.reinterpretation.addition *)
 Theorem addition
   : forall (x : T) (y : T),
       (reinterpret.unsigned (x + y)%signed
@@ -1093,7 +1093,7 @@ Proof.
       (W.convert.into.nat0.fast &a + W.convert.into.nat0.fast &b)%nat0_fast).
 Qed.
 
-(* Signed.Theory.reinterpretation.subtraction *)
+(* Signed.Model.reinterpretation.subtraction *)
 Theorem subtraction
   : forall (x : T) (y : T),
       ((reinterpret.unsigned (sub x y) + reinterpret.unsigned y) %. modulus
@@ -1141,7 +1141,7 @@ Proof.
   ipso facto.
 Qed.
 
-(* Signed.Theory.reinterpretation.negation *)
+(* Signed.Model.reinterpretation.negation *)
 Theorem negation
   : forall (x : T),
       ((reinterpret.unsigned (- x)%signed + reinterpret.unsigned x) %. modulus = 0)%nat0_fast.
@@ -1152,7 +1152,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Signed.Theory.reinterpretation.appending *)
+(* Signed.Model.reinterpretation.appending *)
 Theorem appending
   : forall (b : Bit) (x : T),
       (reinterpret.unsigned (append.bit b x)
@@ -1165,14 +1165,14 @@ Proof.
       (10 * W.convert.into.nat0.fast &a + Bit.convert.into.nat0.fast &b)%nat0_fast).
 Qed.
 
-(* Signed.Theory.reinterpretation.section *)
+(* Signed.Model.reinterpretation.section *)
 Theorem section : forall (x : T), convert.from.nat0.fast (reinterpret.unsigned x) = x.
 Proof.
   intros x.
   match &x with | introduction a end.
   lemma unfolded
     : forall (n : Nat0.Fast),
-        convert.from.nat0.fast n = Theory.introduction (W.convert.from.nat0.fast n).
+        convert.from.nat0.fast n = Model.introduction (W.convert.from.nat0.fast n).
   {
     intro n.
     match &n with | Zero | Positive p end; quod idem est.
@@ -1180,18 +1180,18 @@ Proof.
   ipso
     (trans
       (&unfolded (W.convert.into.nat0.fast &a)),
-      (congru Theory.introduction, (W.conversion.section &a))).
+      (congru Model.introduction, (W.conversion.section &a))).
 Qed.
 
-Module reduction. (* Signed.Theory.reinterpretation.reduction *)
+Module reduction. (* Signed.Model.reinterpretation.reduction *)
 
-(* Signed.Theory.reinterpretation.reduction.zero *)
+(* Signed.Model.reinterpretation.reduction.zero *)
 Theorem zero : convert.from.nat0.fast Nat0.Fast.Zero = Zero.
 Proof.
   quod idem est.
 Qed.
 
-(* Signed.Theory.reinterpretation.reduction.additivity *)
+(* Signed.Model.reinterpretation.reduction.additivity *)
 Theorem additivity
   : forall (m : Nat0.Fast) (n : Nat0.Fast),
       convert.from.nat0.fast (m + n)%nat0_fast = convert.from.nat0.fast m + convert.from.nat0.fast n.
@@ -1220,9 +1220,9 @@ Proof.
   ipso (reinterpretation.injectivity &facto).
 Qed.
 
-End reduction. (* Signed.Theory.reinterpretation.reduction *)
+End reduction. (* Signed.Model.reinterpretation.reduction *)
 
-(* Signed.Theory.reinterpretation.multiplication *)
+(* Signed.Model.reinterpretation.multiplication *)
 Theorem multiplication
   : forall (x : T) (y : T),
       (reinterpret.unsigned (x * y)%signed
@@ -1236,9 +1236,9 @@ Proof.
       (W.convert.into.nat0.fast &a * W.convert.into.nat0.fast &b)%nat0_fast).
 Qed.
 
-Module sign. (* Signed.Theory.reinterpretation.sign *)
+Module sign. (* Signed.Model.reinterpretation.sign *)
 
-(* Signed.Theory.reinterpretation.sign.clear *)
+(* Signed.Model.reinterpretation.sign.clear *)
 Theorem clear
   : forall (x : T), bit.sign x = 0%bit -> (reinterpret.unsigned x < half)%nat0_fast.
 Proof.
@@ -1247,7 +1247,7 @@ Proof.
   ipso (W.conversion.highest.clear &a &e).
 Qed.
 
-(* Signed.Theory.reinterpretation.sign.set *)
+(* Signed.Model.reinterpretation.sign.set *)
 Theorem set
   : forall (x : T), bit.sign x = 1%bit -> (half <= reinterpret.unsigned x)%nat0_fast.
 Proof.
@@ -1256,77 +1256,77 @@ Proof.
   ipso (W.conversion.highest.set &a &e).
 Qed.
 
-End sign. (* Signed.Theory.reinterpretation.sign *)
+End sign. (* Signed.Model.reinterpretation.sign *)
 
-End reinterpretation. (* Signed.Theory.reinterpretation *)
+End reinterpretation. (* Signed.Model.reinterpretation *)
 
 (* The values read without a sign as the residues modulo the modulus: the
  * laws of addition, subtraction and multiplication are read through them.
  *)
-Module Residue <: Modular.Width. (* Signed.Theory.Residue *)
+Module Residue <: Modular.Width. (* Signed.Model.Residue *)
 
-(* Signed.Theory.Residue.T *)
+(* Signed.Model.Residue.T *)
 Definition T := T.
-(* Signed.Theory.Residue.Zero *)
+(* Signed.Model.Residue.Zero *)
 Definition Zero := Zero.
-(* Signed.Theory.Residue.One *)
+(* Signed.Model.Residue.One *)
 Definition One := One.
 
-Module convert. (* Signed.Theory.Residue.convert *)
+Module convert. (* Signed.Model.Residue.convert *)
 
-Module into. (* Signed.Theory.Residue.convert.into *)
+Module into. (* Signed.Model.Residue.convert.into *)
 
-Module nat0. (* Signed.Theory.Residue.convert.into.nat0 *)
+Module nat0. (* Signed.Model.Residue.convert.into.nat0 *)
 
-(* Signed.Theory.Residue.convert.into.nat0.fast *)
+(* Signed.Model.Residue.convert.into.nat0.fast *)
 Definition fast := reinterpret.unsigned.
 
-End nat0. (* Signed.Theory.Residue.convert.into.nat0 *)
+End nat0. (* Signed.Model.Residue.convert.into.nat0 *)
 
-End into. (* Signed.Theory.Residue.convert.into *)
+End into. (* Signed.Model.Residue.convert.into *)
 
-End convert. (* Signed.Theory.Residue.convert *)
+End convert. (* Signed.Model.Residue.convert *)
 
-(* Signed.Theory.Residue.add *)
+(* Signed.Model.Residue.add *)
 Definition add := add.
-(* Signed.Theory.Residue.sub *)
+(* Signed.Model.Residue.sub *)
 Definition sub := sub.
-(* Signed.Theory.Residue.negate *)
+(* Signed.Model.Residue.negate *)
 Definition negate := negate.
-(* Signed.Theory.Residue.mul *)
+(* Signed.Model.Residue.mul *)
 Definition mul := mul.
-(* Signed.Theory.Residue.modulus *)
+(* Signed.Model.Residue.modulus *)
 Definition modulus := modulus.
 
-Module conversion. (* Signed.Theory.Residue.conversion *)
+Module conversion. (* Signed.Model.Residue.conversion *)
 
-(* Signed.Theory.Residue.conversion.zero *)
-Definition zero := Theory.reinterpretation.zero.
-(* Signed.Theory.Residue.conversion.one *)
-Definition one := Theory.reinterpretation.one.
-(* Signed.Theory.Residue.conversion.boundedness *)
-Definition boundedness := Theory.reinterpretation.boundedness.
-(* Signed.Theory.Residue.conversion.injectivity *)
-Definition injectivity := @Theory.reinterpretation.injectivity.
-(* Signed.Theory.Residue.conversion.addition *)
-Definition addition := Theory.reinterpretation.addition.
-(* Signed.Theory.Residue.conversion.subtraction *)
-Definition subtraction := Theory.reinterpretation.subtraction.
-(* Signed.Theory.Residue.conversion.negation *)
-Definition negation := Theory.reinterpretation.negation.
-(* Signed.Theory.Residue.conversion.multiplication *)
-Definition multiplication := Theory.reinterpretation.multiplication.
+(* Signed.Model.Residue.conversion.zero *)
+Definition zero := Model.reinterpretation.zero.
+(* Signed.Model.Residue.conversion.one *)
+Definition one := Model.reinterpretation.one.
+(* Signed.Model.Residue.conversion.boundedness *)
+Definition boundedness := Model.reinterpretation.boundedness.
+(* Signed.Model.Residue.conversion.injectivity *)
+Definition injectivity := @Model.reinterpretation.injectivity.
+(* Signed.Model.Residue.conversion.addition *)
+Definition addition := Model.reinterpretation.addition.
+(* Signed.Model.Residue.conversion.subtraction *)
+Definition subtraction := Model.reinterpretation.subtraction.
+(* Signed.Model.Residue.conversion.negation *)
+Definition negation := Model.reinterpretation.negation.
+(* Signed.Model.Residue.conversion.multiplication *)
+Definition multiplication := Model.reinterpretation.multiplication.
 
-End conversion. (* Signed.Theory.Residue.conversion *)
+End conversion. (* Signed.Model.Residue.conversion *)
 
-End Residue. (* Signed.Theory.Residue *)
+End Residue. (* Signed.Model.Residue *)
 
 Include Modular.Theory Residue.
 
-Module conversion. (* Signed.Theory.conversion *)
+Module conversion. (* Signed.Model.conversion *)
 
 (* Laws of [Integer] stated for [Bin.Signed], which the proofs below share. *)
-(* Signed.Theory.conversion.difference_nat0_additivity *)
+(* Signed.Model.conversion.difference_nat0_additivity *)
 Local Lemma difference_nat0_additivity
   : forall (a : Nat0.Fast) (b : Nat0.Fast) (c : Nat0.Fast) (d : Nat0.Fast),
       (Bin.Signed.sub.nat0.fast a b + Bin.Signed.sub.nat0.fast c d
@@ -1337,7 +1337,7 @@ Proof.
   ipso (Integer.difference.nat0.additivity _ _ _ _).
 Qed.
 
-(* Signed.Theory.conversion.difference_nat0_invariance *)
+(* Signed.Model.conversion.difference_nat0_invariance *)
 Local Lemma difference_nat0_invariance
   : forall (a : Nat0.Fast) (b : Nat0.Fast) (c : Nat0.Fast) (d : Nat0.Fast),
       (a + d = c + b)%nat0_fast -> Bin.Signed.sub.nat0.fast a b = Bin.Signed.sub.nat0.fast c d.
@@ -1348,7 +1348,7 @@ Proof.
 Qed.
 
 (* The bit pattern of [a - b] is that of [a] less that of [b]. *)
-(* Signed.Theory.conversion.difference *)
+(* Signed.Model.conversion.difference *)
 Lemma difference
   : forall (a : Nat0.Fast) (b : Nat0.Fast),
       convert.from.bin.signed (Bin.Signed.sub.nat0.fast a b)
@@ -1400,7 +1400,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Signed.Theory.conversion.section *)
+(* Signed.Model.conversion.section *)
 Theorem section : forall (x : T), convert.from.bin.signed (convert.into.bin.signed x) = x.
 Proof.
   intros x.
@@ -1439,7 +1439,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Signed.Theory.conversion.injectivity *)
+(* Signed.Model.conversion.injectivity *)
 Theorem injectivity : forall {x : T} {y : T}, convert.into.bin.signed x = convert.into.bin.signed y -> x = y.
 Proof.
   intros x y e.
@@ -1450,7 +1450,7 @@ Qed.
 (* Without an overflow, the sign bits of [x] and [y] sum to the carry out of
  * [x + y] and its sign bit.
  *)
-(* Signed.Theory.conversion.sign *)
+(* Signed.Model.conversion.sign *)
 Lemma sign
   : forall (x : T) (y : T),
       (pi_1 (add.with'.overflow x y))%prod = 0%bit ->
@@ -1548,7 +1548,7 @@ Proof.
         -- quod idem est.
 Qed.
 
-(* Signed.Theory.conversion.addition *)
+(* Signed.Model.conversion.addition *)
 Theorem addition
   : forall (x : T) (y : T),
       (pi_1 (add.with'.overflow x y))%prod = 0%bit ->
@@ -1613,7 +1613,7 @@ Qed.
 (* A difference from a number is twice the difference from its half with the
  * sign's share of [h] added, plus the remainder by two: [m] is twice [h].
  *)
-(* Signed.Theory.conversion.shift_halving *)
+(* Signed.Model.conversion.shift_halving *)
 Local Lemma shift_halving
   : forall (u : Nat0.Fast) (s : Bit) (h : Nat.Fast) (m : Nat.Fast),
       (Nat0.Fast.Positive h + Nat0.Fast.Positive h = Nat0.Fast.Positive m)%nat0_fast ->
@@ -1689,15 +1689,15 @@ Proof.
     ipso (difference_nat0_invariance _ _ _ _ &equal).
 Qed.
 
-Module shifting. (* Signed.Theory.conversion.shifting *)
+Module shifting. (* Signed.Model.conversion.shifting *)
 
-Module right. (* Signed.Theory.conversion.shifting.right *)
+Module right. (* Signed.Model.conversion.shifting.right *)
 
 (* A shift to the right by one place halves the value, rounding down: the
  * remainder by two is the bit that it drops, and the sign bit copied in keeps
  * the sign. [10] is two in binary digits.
  *)
-(* Signed.Theory.conversion.shifting.right.halving *)
+(* Signed.Model.conversion.shifting.right.halving *)
 Theorem halving
   : forall (x : T),
       convert.into.bin.signed x
@@ -1738,15 +1738,15 @@ Proof.
       (reinterpret.unsigned &x) (bit.sign &x) half modulus half_doubling).
 Qed.
 
-End right. (* Signed.Theory.conversion.shifting.right *)
+End right. (* Signed.Model.conversion.shifting.right *)
 
-End shifting. (* Signed.Theory.conversion.shifting *)
+End shifting. (* Signed.Model.conversion.shifting *)
 
-Module bin. (* Signed.Theory.conversion.bin *)
+Module bin. (* Signed.Model.conversion.bin *)
 
-Module signed. (* Signed.Theory.conversion.bin.signed *)
+Module signed. (* Signed.Model.conversion.bin.signed *)
 
-(* Signed.Theory.conversion.bin.signed.nonnegative *)
+(* Signed.Model.conversion.bin.signed.nonnegative *)
 Lemma nonnegative
   : forall (n : Nat0.Fast), convert.from.bin.signed (Bin.Signed.convert.from.nat0.fast n) = convert.from.nat0.fast n.
 Proof.
@@ -1772,7 +1772,7 @@ Proof.
     ipso &right.
 Qed.
 
-(* Signed.Theory.conversion.bin.signed.negative *)
+(* Signed.Model.conversion.bin.signed.negative *)
 Lemma negative : forall (p : Nat.Fast), convert.from.bin.signed (Bin.Signed.Negative p) = - convert.from.nat.fast p.
 Proof.
   intros p.
@@ -1791,13 +1791,13 @@ Proof.
   ipso &left.
 Qed.
 
-End signed. (* Signed.Theory.conversion.bin.signed *)
+End signed. (* Signed.Model.conversion.bin.signed *)
 
-End bin. (* Signed.Theory.conversion.bin *)
+End bin. (* Signed.Model.conversion.bin *)
 
-Module boundedness. (* Signed.Theory.conversion.boundedness *)
+Module boundedness. (* Signed.Model.conversion.boundedness *)
 
-(* Signed.Theory.conversion.boundedness.positive *)
+(* Signed.Model.conversion.boundedness.positive *)
 Theorem positive
   : forall (x : T) (p : Nat.Fast), convert.into.bin.signed x = Bin.Signed.Positive p -> (p < half)%nat0_fast.
 Proof.
@@ -1845,7 +1845,7 @@ Proof.
       quodlibet.
 Qed.
 
-(* Signed.Theory.conversion.boundedness.negative *)
+(* Signed.Model.conversion.boundedness.negative *)
 Theorem negative
   : forall (x : T) (p : Nat.Fast), convert.into.bin.signed x = Bin.Signed.Negative p -> (p <= half)%nat0_fast.
 Proof.
@@ -1910,11 +1910,11 @@ Proof.
         ex (Nat0.order.strict.irreflexivity _ &total) quodlibet.
 Qed.
 
-End boundedness. (* Signed.Theory.conversion.boundedness *)
+End boundedness. (* Signed.Model.conversion.boundedness *)
 
-Module retraction. (* Signed.Theory.conversion.retraction *)
+Module retraction. (* Signed.Model.conversion.retraction *)
 
-(* Signed.Theory.conversion.retraction.nonnegative *)
+(* Signed.Model.conversion.retraction.nonnegative *)
 Theorem nonnegative
   : forall (n : Nat0.Fast),
       (n < half)%nat0_fast
@@ -1952,7 +1952,7 @@ Proof.
   - quod idem est.
 Qed.
 
-(* Signed.Theory.conversion.retraction.negative *)
+(* Signed.Model.conversion.retraction.negative *)
 Theorem negative
   : forall (p : Nat.Fast),
       (p <= half)%nat0_fast -> convert.into.bin.signed (convert.from.bin.signed (Bin.Signed.Negative p)) = Bin.Signed.Negative p.
@@ -2072,11 +2072,11 @@ Proof.
   quod idem est.
 Qed.
 
-End retraction. (* Signed.Theory.conversion.retraction *)
+End retraction. (* Signed.Model.conversion.retraction *)
 
-Module division. (* Signed.Theory.conversion.division *)
+Module division. (* Signed.Model.conversion.division *)
 
-(* Signed.Theory.conversion.division.positive *)
+(* Signed.Model.conversion.division.positive *)
 Theorem positive
   : forall (x : T) (y : T) (d : Nat.Fast),
       convert.into.bin.signed y = Bin.Signed.Positive d -> Option.map convert.into.bin.signed (x /. y)%signed = Some (x /. d)%b.
@@ -2137,7 +2137,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Signed.Theory.conversion.division.negative *)
+(* Signed.Model.conversion.division.negative *)
 Theorem negative
   : forall (x : T) (y : T) (d : Nat.Fast),
       convert.into.bin.signed y = Bin.Signed.Negative d
@@ -2250,12 +2250,12 @@ Proof.
   quod idem est.
 Qed.
 
-End division. (* Signed.Theory.conversion.division *)
+End division. (* Signed.Model.conversion.division *)
 
-Module modulo. (* Signed.Theory.conversion.modulo *)
+Module modulo. (* Signed.Model.conversion.modulo *)
 
 (* A remainder by a divisor no larger than [half] fits the width. *)
-(* Signed.Theory.conversion.modulo.remainder_fitting *)
+(* Signed.Model.conversion.modulo.remainder_fitting *)
 Local Lemma remainder_fitting
   : forall (x : T) (d : Nat.Fast),
       (d <= half)%nat0_fast
@@ -2303,7 +2303,7 @@ Proof.
     ipso (conversion.retraction.nonnegative (p %. &d)%nat0_fast (&under p)).
 Qed.
 
-(* Signed.Theory.conversion.modulo.positive *)
+(* Signed.Model.conversion.modulo.positive *)
 Theorem positive
   : forall (x : T) (y : T) (d : Nat.Fast),
       convert.into.bin.signed y = Bin.Signed.Positive d -> Option.map convert.into.bin.signed (x %. y)%signed = Some (x %. d)%b.
@@ -2322,7 +2322,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Signed.Theory.conversion.modulo.negative *)
+(* Signed.Model.conversion.modulo.negative *)
 Theorem negative
   : forall (x : T) (y : T) (d : Nat.Fast),
       convert.into.bin.signed y = Bin.Signed.Negative d -> Option.map convert.into.bin.signed (x %. y)%signed = Some (x %. d)%b.
@@ -2335,18 +2335,18 @@ Proof.
   quod idem est.
 Qed.
 
-End modulo. (* Signed.Theory.conversion.modulo *)
+End modulo. (* Signed.Model.conversion.modulo *)
 
-Module bits. (* Signed.Theory.conversion.bits *)
+Module bits. (* Signed.Model.conversion.bits *)
 
-(* Signed.Theory.conversion.bits.retraction *)
+(* Signed.Model.conversion.bits.retraction *)
 Theorem retraction : forall (a : W.Bits), convert.into.bits (convert.from.bits a) = a.
 Proof.
   intros a.
   quod idem est.
 Qed.
 
-(* Signed.Theory.conversion.bits.section *)
+(* Signed.Model.conversion.bits.section *)
 Theorem section : forall (x : T), convert.from.bits (convert.into.bits x) = x.
 Proof.
   intros x.
@@ -2354,9 +2354,9 @@ Proof.
   quod idem est.
 Qed.
 
-End bits. (* Signed.Theory.conversion.bits *)
+End bits. (* Signed.Model.conversion.bits *)
 
-(* Signed.Theory.conversion.comparison *)
+(* Signed.Model.conversion.comparison *)
 Theorem comparison
   : forall (x : T) (y : T),
       compare x y = Bin.Signed.compare (convert.into.bin.signed x) (convert.into.bin.signed y).
@@ -2365,9 +2365,9 @@ Proof.
   quod idem est.
 Qed.
 
-Module forward. (* Signed.Theory.conversion.forward *)
+Module forward. (* Signed.Model.conversion.forward *)
 
-(* Signed.Theory.conversion.forward.specification *)
+(* Signed.Model.conversion.forward.specification *)
 Theorem specification
   : forall (x : T),
       convert.into.bin.signed x
@@ -2378,11 +2378,11 @@ Proof.
   quod idem est.
 Qed.
 
-End forward. (* Signed.Theory.conversion.forward *)
+End forward. (* Signed.Model.conversion.forward *)
 
-Module backward. (* Signed.Theory.conversion.backward *)
+Module backward. (* Signed.Model.conversion.backward *)
 
-(* Signed.Theory.conversion.backward.specification *)
+(* Signed.Model.conversion.backward.specification *)
 Theorem specification
   : forall (z : Bin.Signed),
       convert.from.bin.signed z
@@ -2393,15 +2393,15 @@ Proof.
   quod idem est.
 Qed.
 
-End backward. (* Signed.Theory.conversion.backward *)
+End backward. (* Signed.Model.conversion.backward *)
 
-End conversion. (* Signed.Theory.conversion *)
+End conversion. (* Signed.Model.conversion *)
 
-Module order. (* Signed.Theory.order *)
+Module order. (* Signed.Model.order *)
 
-Module strict. (* Signed.Theory.order.strict *)
+Module strict. (* Signed.Model.order.strict *)
 
-(* Signed.Theory.order.strict.specification *)
+(* Signed.Model.order.strict.specification *)
 Theorem specification
   : forall (x : T) (y : T),
       LessThan x y <-> Bin.Signed.LessThan (convert.into.bin.signed x) (convert.into.bin.signed y).
@@ -2414,7 +2414,7 @@ Proof.
     ipso &h.
 Qed.
 
-(* Signed.Theory.order.strict.transitivity *)
+(* Signed.Model.order.strict.transitivity *)
 Theorem transitivity
   : forall {x : T} {y : T} {z : T}, x < y -> y < z -> x < z.
 Proof.
@@ -2426,9 +2426,9 @@ Proof.
   ipso facto.
 Qed.
 
-End strict. (* Signed.Theory.order.strict *)
+End strict. (* Signed.Model.order.strict *)
 
-(* Signed.Theory.order.specification *)
+(* Signed.Model.order.specification *)
 Theorem specification : forall (x : T) (y : T), x <= y <-> x = y \/ x < y.
 Proof.
   intros x y.
@@ -2439,13 +2439,13 @@ Proof.
     ipso &h.
 Qed.
 
-End order. (* Signed.Theory.order *)
+End order. (* Signed.Model.order *)
 
-Module flag. (* Signed.Theory.flag *)
+Module flag. (* Signed.Model.flag *)
 
-Module addition. (* Signed.Theory.flag.addition *)
+Module addition. (* Signed.Model.flag.addition *)
 
-(* Signed.Theory.flag.addition.specification *)
+(* Signed.Model.flag.addition.specification *)
 Theorem specification
   : forall (x : T) (y : T),
       (pi_1 (add.with'.overflow x y))%prod
@@ -2458,11 +2458,11 @@ Proof.
   quod idem est.
 Qed.
 
-End addition. (* Signed.Theory.flag.addition *)
+End addition. (* Signed.Model.flag.addition *)
 
-Module subtraction. (* Signed.Theory.flag.subtraction *)
+Module subtraction. (* Signed.Model.flag.subtraction *)
 
-(* Signed.Theory.flag.subtraction.specification *)
+(* Signed.Model.flag.subtraction.specification *)
 Theorem specification
   : forall (x : T) (y : T),
       (pi_1 (sub.with'.overflow x y))%prod
@@ -2474,11 +2474,11 @@ Proof.
   quod idem est.
 Qed.
 
-End subtraction. (* Signed.Theory.flag.subtraction *)
+End subtraction. (* Signed.Model.flag.subtraction *)
 
-Module multiplication. (* Signed.Theory.flag.multiplication *)
+Module multiplication. (* Signed.Model.flag.multiplication *)
 
-(* Signed.Theory.flag.multiplication.specification *)
+(* Signed.Model.flag.multiplication.specification *)
 Theorem specification
   : forall (x : T) (y : T),
       mul.with'.overflow x y
@@ -2498,14 +2498,14 @@ Proof.
   quod idem est.
 Qed.
 
-End multiplication. (* Signed.Theory.flag.multiplication *)
+End multiplication. (* Signed.Model.flag.multiplication *)
 
-End flag. (* Signed.Theory.flag *)
+End flag. (* Signed.Model.flag *)
 
-Module minimum. (* Signed.Theory.minimum *)
+Module minimum. (* Signed.Model.minimum *)
 
 (* [Min] is read without a sign as [half], and its top bit is set. *)
-(* Signed.Theory.minimum.specification *)
+(* Signed.Model.minimum.specification *)
 Theorem specification : convert.into.bin.signed Min = Bin.Signed.Negative half.
 Proof.
   lemma value : reinterpret.unsigned Min = Nat0.Fast.Positive half.
@@ -2536,7 +2536,7 @@ Proof.
       0%nat0_fast (Nat0.Fast.Positive half) half_doubling).
 Qed.
 
-(* Signed.Theory.minimum.negation *)
+(* Signed.Model.minimum.negation *)
 Theorem negation : negate Min = Min.
 Proof.
   lemma value : reinterpret.unsigned Min = Nat0.Fast.Positive half.
@@ -2574,14 +2574,14 @@ Proof.
   quod idem est.
 Qed.
 
-End minimum. (* Signed.Theory.minimum *)
+End minimum. (* Signed.Model.minimum *)
 
-Module maximum. (* Signed.Theory.maximum *)
+Module maximum. (* Signed.Model.maximum *)
 
 (* [Max] is read without a sign as one below [half], and its top bit is
  * clear.
  *)
-(* Signed.Theory.maximum.reading *)
+(* Signed.Model.maximum.reading *)
 Local Lemma reading
   : convert.into.bin.signed Max
     = Bin.Signed.sub.nat0.fast
@@ -2621,7 +2621,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Signed.Theory.maximum.specification *)
+(* Signed.Model.maximum.specification *)
 Theorem specification : (convert.into.bin.signed Max + 1 = Bin.Signed.Positive half)%b.
 Proof.
   match (Modular.predecessor.specification half) with | below sum end.
@@ -2634,7 +2634,7 @@ Proof.
   ipso &joined.
 Qed.
 
-(* Signed.Theory.maximum.positivity *)
+(* Signed.Model.maximum.positivity *)
 Theorem positivity : (0 < convert.into.bin.signed Max)%b.
 Proof.
   match (Modular.predecessor.specification half) with | below sum end.
@@ -2650,11 +2650,11 @@ Proof.
     quod idem est.
 Qed.
 
-End maximum. (* Signed.Theory.maximum *)
+End maximum. (* Signed.Model.maximum *)
 
-Module one. (* Signed.Theory.one *)
+Module one. (* Signed.Model.one *)
 
-(* Signed.Theory.one.specification *)
+(* Signed.Model.one.specification *)
 Theorem specification : convert.into.bin.signed One = 1%b.
 Proof.
   lemma clear : bit.sign One = 0%bit.
@@ -2674,18 +2674,18 @@ Proof.
   quod idem est.
 Qed.
 
-End one. (* Signed.Theory.one *)
+End one. (* Signed.Model.one *)
 
-Module modulus. (* Signed.Theory.modulus *)
+Module modulus. (* Signed.Model.modulus *)
 
-(* Signed.Theory.modulus.specification *)
+(* Signed.Model.modulus.specification *)
 Theorem specification
   : (Bin.Signed.Positive modulus = Bin.Signed.Positive half + Bin.Signed.Positive half)%b.
 Proof.
   ipso (congru Bin.Signed.Positive, W.modulus.specification).
 Qed.
 
-(* Signed.Theory.modulus.wrapping *)
+(* Signed.Model.modulus.wrapping *)
 Theorem wrapping : convert.from.bin.signed (Bin.Signed.Positive modulus) = Zero.
 Proof.
   lemma vanishing : convert.from.nat0.fast (Nat0.Fast.Positive modulus) = Zero.
@@ -2706,21 +2706,21 @@ Proof.
   ipso &through.
 Qed.
 
-End modulus. (* Signed.Theory.modulus *)
+End modulus. (* Signed.Model.modulus *)
 
-Module beyond. (* Signed.Theory.beyond *)
+Module beyond. (* Signed.Model.beyond *)
 
-(* Signed.Theory.beyond.specification *)
+(* Signed.Model.beyond.specification *)
 Theorem specification
   : (Bin.Signed.Positive beyond = Bin.Signed.Positive modulus + Bin.Signed.Positive half)%b.
 Proof.
   ipso (congru Bin.Signed.Positive, W.beyond.specification).
 Qed.
 
-End beyond. (* Signed.Theory.beyond *)
+End beyond. (* Signed.Model.beyond *)
 
 (* A value is fixed by its [Bin.Signed] reading. *)
-(* Signed.Theory.injectivity *)
+(* Signed.Model.injectivity *)
 Lemma injectivity : forall {x : T} {y : T}, convert.into.bin.signed x = convert.into.bin.signed y -> x = y.
 Proof.
   intros x y e.
@@ -2729,7 +2729,7 @@ Proof.
 Qed.
 
 (* The least value is at most the greatest. *)
-(* Signed.Theory.ordered *)
+(* Signed.Model.ordered *)
 Lemma ordered : (Bin.Signed.Negative half <= convert.into.bin.signed Max)%b.
 Proof.
   let proof positive := maximum.positivity.
@@ -2738,7 +2738,7 @@ Proof.
 Qed.
 
 (* [- (- x)] is [- (- x) + (- x + x)], and the first two add up to zero. *)
-(* Signed.Theory.involution *)
+(* Signed.Model.involution *)
 Lemma involution : forall (x : T), (- (- x)) = x.
 Proof.
   intro x.
@@ -2754,7 +2754,7 @@ Proof.
 Qed.
 
 (* Both sides have the unsigned reading [(m * n) %. modulus]. *)
-(* Signed.Theory.multiplicativity *)
+(* Signed.Model.multiplicativity *)
 Lemma multiplicativity
   : forall (m : Nat0.Fast) (n : Nat0.Fast),
       convert.from.nat0.fast (m * n)%nat0_fast
@@ -2786,12 +2786,12 @@ Proof.
   ipso (reinterpretation.injectivity &facto).
 Qed.
 
-Module bound. (* Signed.Theory.bound *)
+Module bound. (* Signed.Model.bound *)
 
 (* The bounds of [conversion.boundedness.positive] and
  * [conversion.boundedness.negative], read in [Bin.Signed]'s order.
  *)
-(* Signed.Theory.bound.range *)
+(* Signed.Model.bound.range *)
 Theorem range
   : forall (x : T), (Bin.Signed.Negative half <= convert.into.bin.signed x /\ convert.into.bin.signed x <= convert.into.bin.signed Max)%b.
 Proof.
@@ -2842,7 +2842,7 @@ Proof.
       ipso (modus aequans (Integer.order.discreteness _ _), &facto).
 Qed.
 
-(* Signed.Theory.bound.lower *)
+(* Signed.Model.bound.lower *)
 Theorem lower : forall (x : T), Min <= x.
 Proof.
   intro x.
@@ -2862,7 +2862,7 @@ Proof.
     ipso (modus aequans (order.specification Min &x), (disjoin _, &facto)).
 Qed.
 
-(* Signed.Theory.bound.upper *)
+(* Signed.Model.bound.upper *)
 Theorem upper : forall (x : T), x <= Max.
 Proof.
   intro x.
@@ -2874,12 +2874,12 @@ Proof.
     ipso facto.
 Qed.
 
-End bound. (* Signed.Theory.bound *)
+End bound. (* Signed.Model.bound *)
 
-Module sign. (* Signed.Theory.sign *)
+Module sign. (* Signed.Model.sign *)
 
 (* A clear sign bit leaves the reading the unsigned value itself. *)
-(* Signed.Theory.sign.clear *)
+(* Signed.Model.sign.clear *)
 Theorem clear : forall (x : T), bit.sign x = 0%bit -> (0 <= convert.into.bin.signed x)%b.
 Proof.
   intros x s.
@@ -2901,7 +2901,7 @@ Proof.
 Qed.
 
 (* A set sign bit takes the modulus from an unsigned value below it. *)
-(* Signed.Theory.sign.set *)
+(* Signed.Model.sign.set *)
 Theorem set : forall (x : T), bit.sign x = 1%bit -> (convert.into.bin.signed x < 0)%b.
 Proof.
   intros x s.
@@ -2937,15 +2937,15 @@ Proof.
   ipso &shifted.
 Qed.
 
-End sign. (* Signed.Theory.sign *)
+End sign. (* Signed.Model.sign *)
 
-Module wrapping. (* Signed.Theory.wrapping *)
+Module wrapping. (* Signed.Model.wrapping *)
 
 (* [Bin.Signed.add] is the difference of the summed positive parts and the
  * summed negative parts, and [convert.from.bin.signed] carries a difference and
  * a sum over; what is left is regrouping the four parts.
  *)
-(* Signed.Theory.wrapping.additivity *)
+(* Signed.Model.wrapping.additivity *)
 Theorem additivity
   : forall (a : Bin.Signed) (b : Bin.Signed), convert.from.bin.signed (a + b)%b = convert.from.bin.signed a + convert.from.bin.signed b.
 Proof.
@@ -3008,7 +3008,7 @@ Qed.
 (* [convert.from.bin.signed a] plus [convert.from.bin.signed (- a)] is
  * [convert.from.bin.signed 0], so the second is the inverse of the first.
  *)
-(* Signed.Theory.wrapping.negation *)
+(* Signed.Model.wrapping.negation *)
 Theorem negation : forall (a : Bin.Signed), convert.from.bin.signed (Bin.Signed.negate a) = - convert.from.bin.signed a.
 Proof.
   intro a.
@@ -3043,7 +3043,7 @@ Proof.
   ipso &right_identity.
 Qed.
 
-(* Signed.Theory.wrapping.summation *)
+(* Signed.Model.wrapping.summation *)
 Theorem summation
   : forall (x : T) (y : T), x + y = convert.from.bin.signed (convert.into.bin.signed x + convert.into.bin.signed y)%b.
 Proof.
@@ -3056,7 +3056,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Signed.Theory.wrapping.difference *)
+(* Signed.Model.wrapping.difference *)
 Theorem difference
   : forall (x : T) (y : T), x - y = convert.from.bin.signed (convert.into.bin.signed x - convert.into.bin.signed y)%b.
 Proof.
@@ -3077,7 +3077,7 @@ Qed.
  * the signs out as [Bin.Signed.mul] does, and [convert.from.nat0.fast] is
  * multiplicative.
  *)
-(* Signed.Theory.wrapping.multiplicativity *)
+(* Signed.Model.wrapping.multiplicativity *)
 Theorem multiplicativity
   : forall (a : Bin.Signed) (b : Bin.Signed), convert.from.bin.signed (a * b)%b = convert.from.bin.signed a * convert.from.bin.signed b.
 Proof.
@@ -3220,7 +3220,7 @@ Qed.
 (* [conversion.retraction.nonnegative] and [conversion.retraction.negative]
  * together, their bounds read in [Bin.Signed]'s order.
  *)
-(* Signed.Theory.wrapping.retraction *)
+(* Signed.Model.wrapping.retraction *)
 Theorem retraction
   : forall (z : Bin.Signed),
       (Bin.Signed.Negative half <= z /\ z <= convert.into.bin.signed Max)%b -> convert.into.bin.signed (convert.from.bin.signed z) = z.
@@ -3283,7 +3283,7 @@ Qed.
  * modulus changes nothing that [convert.from.bin.signed] gives, and moves a
  * value just past either end back into range.
  *)
-(* Signed.Theory.wrapping.upper *)
+(* Signed.Model.wrapping.upper *)
 Theorem upper
   : forall (s : Bin.Signed),
       (convert.into.bin.signed Max < s /\ s < Bin.Signed.Positive beyond)%b
@@ -3373,7 +3373,7 @@ Proof.
   ipso (wrapping.retraction (&s - Bin.Signed.Positive modulus)%b (conjoin &low, &high)).
 Qed.
 
-(* Signed.Theory.wrapping.lower *)
+(* Signed.Model.wrapping.lower *)
 Theorem lower
   : forall (s : Bin.Signed),
       (s < Bin.Signed.Negative half /\ Bin.Signed.Negative beyond < s)%b
@@ -3457,13 +3457,13 @@ Proof.
   ipso (wrapping.retraction (&s + Bin.Signed.Positive modulus)%b (conjoin &low, &high)).
 Qed.
 
-End wrapping. (* Signed.Theory.wrapping *)
+End wrapping. (* Signed.Model.wrapping *)
 
-Module division. (* Signed.Theory.division *)
+Module division. (* Signed.Model.division *)
 
-Module dividend. (* Signed.Theory.division.dividend *)
+Module dividend. (* Signed.Model.division.dividend *)
 
-(* Signed.Theory.division.dividend.reconstruction *)
+(* Signed.Model.division.dividend.reconstruction *)
 Theorem reconstruction
   : forall (x : T) (y : T) (q : T) (r : T),
       (x /. y)%signed = Some q -> (x %. y)%signed = Some r -> ((q * y) + r)%signed = x.
@@ -3553,13 +3553,13 @@ Proof.
           per conversion.section &x.
 Qed.
 
-End dividend. (* Signed.Theory.division.dividend *)
+End dividend. (* Signed.Model.division.dividend *)
 
-End division. (* Signed.Theory.division *)
+End division. (* Signed.Model.division *)
 
-Module overflow. (* Signed.Theory.overflow *)
+Module overflow. (* Signed.Model.overflow *)
 
-Module addition. (* Signed.Theory.overflow.addition *)
+Module addition. (* Signed.Model.overflow.addition *)
 
 (* Clear flag: the sum is [convert.into.bin.signed (add x y)], which is in
  * range. Sum in range: [add x y] is [convert.from.bin.signed] of the
@@ -3567,7 +3567,7 @@ Module addition. (* Signed.Theory.overflow.addition *)
  * operands of one sign and a result of the other, which that equation rules
  * out.
  *)
-(* Signed.Theory.overflow.addition.specification *)
+(* Signed.Model.overflow.addition.specification *)
 Theorem specification
   : forall (x : T) (y : T),
       (pi_1 (add.with'.overflow x y))%prod = 0%bit
@@ -3626,7 +3626,7 @@ Qed.
  * one end by less than the modulus and [wrapping.upper] or [wrapping.lower]
  * brings it back.
  *)
-(* Signed.Theory.overflow.addition.wrapping *)
+(* Signed.Model.overflow.addition.wrapping *)
 Theorem wrapping
   : forall (x : T) (y : T),
       (pi_1 (add.with'.overflow x y))%prod = 1%bit
@@ -3743,7 +3743,7 @@ Qed.
 (* Two clear flags make both sums exact, and [Bin.Signed]'s addition keeps the
  * order.
  *)
-(* Signed.Theory.overflow.addition.monotonicity *)
+(* Signed.Model.overflow.addition.monotonicity *)
 Theorem monotonicity
   : forall (x : T) (y : T) (z : T),
       (pi_1 (add.with'.overflow x y))%prod = 0%bit
@@ -3763,9 +3763,9 @@ Proof.
   ipso (modus aequans (order.strict.specification (&x + &y) (&x + &z)), &s).
 Qed.
 
-End addition. (* Signed.Theory.overflow.addition *)
+End addition. (* Signed.Model.overflow.addition *)
 
-Module subtraction. (* Signed.Theory.overflow.subtraction *)
+Module subtraction. (* Signed.Model.overflow.subtraction *)
 
 (* Difference in range: [sub x y] is [convert.from.bin.signed] of the
  * [Bin.Signed] difference, so it is exact, and a set flag, which needs
@@ -3774,7 +3774,7 @@ Module subtraction. (* Signed.Theory.overflow.subtraction *)
  * modulus, the result wraps to the other sign, and the operands' signs are
  * forced, which sets the flag.
  *)
-(* Signed.Theory.overflow.subtraction.specification *)
+(* Signed.Model.overflow.subtraction.specification *)
 Theorem specification
   : forall (x : T) (y : T),
       (pi_1 (sub.with'.overflow x y))%prod = 0%bit
@@ -4130,7 +4130,7 @@ Proof.
 Qed.
 
 (* A clear flag puts the difference in range, where it is exact. *)
-(* Signed.Theory.overflow.subtraction.exactness *)
+(* Signed.Model.overflow.subtraction.exactness *)
 Theorem exactness
   : forall (x : T) (y : T),
       (pi_1 (sub.with'.overflow x y))%prod = 0%bit
@@ -4144,9 +4144,9 @@ Proof.
   ipso facto.
 Qed.
 
-Module left. (* Signed.Theory.overflow.subtraction.left *)
+Module left. (* Signed.Model.overflow.subtraction.left *)
 
-(* Signed.Theory.overflow.subtraction.left.monotonicity *)
+(* Signed.Model.overflow.subtraction.left.monotonicity *)
 Theorem monotonicity
   : forall (x : T) (y : T) (z : T),
       (pi_1 (sub.with'.overflow y x))%prod = 0%bit
@@ -4169,11 +4169,11 @@ Proof.
   ipso (modus aequans (order.strict.specification (&y - &x) (&z - &x)), &s).
 Qed.
 
-End left. (* Signed.Theory.overflow.subtraction.left *)
+End left. (* Signed.Model.overflow.subtraction.left *)
 
-Module right. (* Signed.Theory.overflow.subtraction.right *)
+Module right. (* Signed.Model.overflow.subtraction.right *)
 
-(* Signed.Theory.overflow.subtraction.right.antitonicity *)
+(* Signed.Model.overflow.subtraction.right.antitonicity *)
 Theorem antitonicity
   : forall (x : T) (y : T) (z : T),
       (pi_1 (sub.with'.overflow x z))%prod = 0%bit
@@ -4196,17 +4196,17 @@ Proof.
   ipso (modus aequans (order.strict.specification (&x - &z) (&x - &y)), &s).
 Qed.
 
-End right. (* Signed.Theory.overflow.subtraction.right *)
+End right. (* Signed.Model.overflow.subtraction.right *)
 
-End subtraction. (* Signed.Theory.overflow.subtraction *)
+End subtraction. (* Signed.Model.overflow.subtraction *)
 
-Module multiplication. (* Signed.Theory.overflow.multiplication *)
+Module multiplication. (* Signed.Model.overflow.multiplication *)
 
 (* The flag reads [Bin.Signed.compare] of the product against both ends of the
  * range: below the least or above the greatest sets it, anything between
  * clears it.
  *)
-(* Signed.Theory.overflow.multiplication.specification *)
+(* Signed.Model.overflow.multiplication.specification *)
 Theorem specification
   : forall (x : T) (y : T),
       (pi_1 (mul.with'.overflow x y))%prod = 0%bit
@@ -4271,7 +4271,7 @@ Qed.
 (* A clear flag puts the product in range, where [convert.from.bin.signed]
  * keeps it.
  *)
-(* Signed.Theory.overflow.multiplication.exactness *)
+(* Signed.Model.overflow.multiplication.exactness *)
 Theorem exactness
   : forall (x : T) (y : T),
       (pi_1 (mul.with'.overflow x y))%prod = 0%bit
@@ -4295,7 +4295,7 @@ Qed.
 (* Two clear flags make both products exact, and a positive factor keeps
  * [Bin.Signed]'s order.
  *)
-(* Signed.Theory.overflow.multiplication.monotonicity *)
+(* Signed.Model.overflow.multiplication.monotonicity *)
 Theorem monotonicity
   : forall (x : T) (y : T) (z : T),
       (pi_1 (mul.with'.overflow x y))%prod = 0%bit
@@ -4318,16 +4318,16 @@ Proof.
   ipso (modus aequans (order.strict.specification (&x * &y) (&x * &z)), &s).
 Qed.
 
-End multiplication. (* Signed.Theory.overflow.multiplication *)
+End multiplication. (* Signed.Model.overflow.multiplication *)
 
-End overflow. (* Signed.Theory.overflow *)
+End overflow. (* Signed.Model.overflow *)
 
-Module negation. (* Signed.Theory.negation *)
+Module negation. (* Signed.Model.negation *)
 
 (* [add (negate x) (negate y)] undoes [add x y], so it is the
  * inverse of [add x y].
  *)
-(* Signed.Theory.negation.additivity *)
+(* Signed.Model.negation.additivity *)
 Theorem additivity
   : forall (x : T) (y : T), (- (x + y)) = - x + - y.
 Proof.
@@ -4355,7 +4355,7 @@ Proof.
 Qed.
 
 (* The least value has no positive counterpart, so its negation wraps to it. *)
-(* Signed.Theory.negation.minimum *)
+(* Signed.Model.negation.minimum *)
 Theorem minimum : - Min = Min.
 Proof.
   ipso minimum.negation.
@@ -4364,7 +4364,7 @@ Qed.
 (* Away from [Min], the reading lies above the least, so its negation is in
  * range.
  *)
-(* Signed.Theory.negation.exactness *)
+(* Signed.Model.negation.exactness *)
 Theorem exactness
   : forall (x : T), ~ (x = Min) -> convert.into.bin.signed (- x) = Bin.Signed.negate (convert.into.bin.signed x).
 Proof.
@@ -4424,7 +4424,7 @@ Proof.
   ipso (wrapping.retraction (Bin.Signed.negate (convert.into.bin.signed &x)) (conjoin &negated_low, &negated_high)).
 Qed.
 
-(* Signed.Theory.negation.reversal *)
+(* Signed.Model.negation.reversal *)
 Theorem reversal
   : forall (x : T) (y : T),
       ~ (x = Min) -> ~ (y = Min)
@@ -4459,14 +4459,14 @@ Proof.
     ipso (modus aequans (order.strict.specification &x &y), &back).
 Qed.
 
-End negation. (* Signed.Theory.negation *)
+End negation. (* Signed.Model.negation *)
 
-Module incrementation. (* Signed.Theory.incrementation *)
+Module incrementation. (* Signed.Model.incrementation *)
 
 (* Away from [Max], the reading is below the greatest, so one more is in
  * range.
  *)
-(* Signed.Theory.incrementation.exactness *)
+(* Signed.Model.incrementation.exactness *)
 Theorem exactness
   : forall (x : T), ~ (x = Max) -> convert.into.bin.signed (x + One) = (convert.into.bin.signed x + 1)%b.
 Proof.
@@ -4501,7 +4501,7 @@ Proof.
   ipso (wrapping.retraction (convert.into.bin.signed &x + 1)%b (conjoin &raised_low, &raised_high)).
 Qed.
 
-(* Signed.Theory.incrementation.extensivity *)
+(* Signed.Model.incrementation.extensivity *)
 Theorem extensivity : forall (x : T), ~ (x = Max) -> x < x + One.
 Proof.
   intros x h.
@@ -4515,7 +4515,7 @@ Proof.
 Qed.
 
 (* [x < y] keeps [x] below [Max], so [x + 1] is exact and at most [y]. *)
-(* Signed.Theory.incrementation.specification *)
+(* Signed.Model.incrementation.specification *)
 Theorem specification
   : forall (x : T) (y : T), x < y -> x + One <= y.
 Proof.
@@ -4549,7 +4549,7 @@ Proof.
     ipso facto.
 Qed.
 
-(* Signed.Theory.incrementation.sufficiency *)
+(* Signed.Model.incrementation.sufficiency *)
 Theorem sufficiency
   : forall (x : T) (y : T),
       ~ (x = Max) -> x + One <= y -> x < y.
@@ -4566,12 +4566,12 @@ Proof.
     ipso facto.
 Qed.
 
-End incrementation. (* Signed.Theory.incrementation *)
+End incrementation. (* Signed.Model.incrementation *)
 
-Module decrementation. (* Signed.Theory.decrementation *)
+Module decrementation. (* Signed.Model.decrementation *)
 
 (* Away from [Min], the reading is above the least, so one less is in range. *)
-(* Signed.Theory.decrementation.exactness *)
+(* Signed.Model.decrementation.exactness *)
 Theorem exactness
   : forall (x : T), ~ (x = Min) -> convert.into.bin.signed (x - One) = (convert.into.bin.signed x - 1)%b.
 Proof.
@@ -4630,7 +4630,7 @@ Proof.
   ipso (wrapping.retraction (convert.into.bin.signed &x - 1)%b (conjoin &lowered_low, &lowered_high)).
 Qed.
 
-(* Signed.Theory.decrementation.extensivity *)
+(* Signed.Model.decrementation.extensivity *)
 Theorem extensivity : forall (x : T), ~ (x = Min) -> x - One < x.
 Proof.
   intros x h.
@@ -4643,11 +4643,11 @@ Proof.
   ipso (modus aequans (order.strict.specification (&x - One) &x), &g).
 Qed.
 
-End decrementation. (* Signed.Theory.decrementation *)
+End decrementation. (* Signed.Model.decrementation *)
 
-Module comparison. (* Signed.Theory.comparison *)
+Module comparison. (* Signed.Model.comparison *)
 
-(* Signed.Theory.comparison.specification *)
+(* Signed.Model.comparison.specification *)
 Theorem specification
   : forall (x : T) (y : T),
       (compare x y = Comparison.Less <-> x < y) /\ (compare x y = Comparison.Equal <-> x = y).
@@ -4669,7 +4669,7 @@ Proof.
       ipso (modus aequans &equality, (congru convert.into.bin.signed, &e)).
 Qed.
 
-(* Signed.Theory.comparison.antisymmetry *)
+(* Signed.Model.comparison.antisymmetry *)
 Theorem antisymmetry
   : forall (x : T) (y : T), compare x y = Comparison.transpose (compare y x).
 Proof.
@@ -4678,6 +4678,6 @@ Proof.
   ipso (Bin.Signed.comparison.antisymmetry (convert.into.bin.signed &x) (convert.into.bin.signed &y)).
 Qed.
 
-End comparison. (* Signed.Theory.comparison *)
+End comparison. (* Signed.Model.comparison *)
 
-End Theory. (* Signed.Theory *)
+End Model. (* Signed.Model *)

@@ -165,7 +165,7 @@ End conversion. (* F64.Format.conversion *)
 
 End Format. (* F64.Format *)
 
-Include IEEE754.Theory Format.
+Include IEEE754.Model Format.
 
 Abbreviation F64 := T.
 

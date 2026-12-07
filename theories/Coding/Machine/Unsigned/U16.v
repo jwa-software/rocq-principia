@@ -37,7 +37,7 @@ Local Unset Elimination Schemes.
 Module U16. (* U16 *)
 
 (* Sixteen bits as an [Unsigned.Width]: every field is that of [Word.W16].
- * [Unsigned.Theory] gives the type, its operations and their laws from these.
+ * [Unsigned.Model] gives the type, its operations and their laws from these.
  *)
 Module Width <: Unsigned.Width. (* U16.Width *)
 
@@ -112,7 +112,7 @@ End conversion. (* U16.Width.conversion *)
 
 End Width. (* U16.Width *)
 
-Include Unsigned.Theory Width.
+Include Unsigned.Model Width.
 
 Abbreviation U16 := T.
 
