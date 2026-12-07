@@ -39,7 +39,7 @@ Local Unset Elimination Schemes.
 Module I16. (* I16 *)
 
 (* Sixteen bits as a [Signed.Width]: every field is that of [Word.W16], and
- * the constants are closed computations. [Signed.Laws] gives the type, its
+ * the constants are closed computations. [Signed.Theory] gives the type, its
  * operations and their laws from these.
  *)
 Module Width <: Signed.Width. (* I16.Width *)
@@ -169,7 +169,7 @@ End conversion. (* I16.Width.conversion *)
 
 End Width. (* I16.Width *)
 
-Include Signed.Laws Width.
+Include Signed.Theory Width.
 
 Abbreviation I16 := T.
 

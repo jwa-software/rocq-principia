@@ -37,7 +37,7 @@ Local Unset Elimination Schemes.
 Module U8. (* U8 *)
 
 (* Eight bits as an [Unsigned.Width]: every field is that of [Word.W8].
- * [Unsigned.Laws] gives the type, its operations and their laws from these.
+ * [Unsigned.Theory] gives the type, its operations and their laws from these.
  *)
 Module Width <: Unsigned.Width. (* U8.Width *)
 
@@ -112,7 +112,7 @@ End conversion. (* U8.Width.conversion *)
 
 End Width. (* U8.Width *)
 
-Include Unsigned.Laws Width.
+Include Unsigned.Theory Width.
 
 Abbreviation U8 := T.
 

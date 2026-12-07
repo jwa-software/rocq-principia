@@ -123,7 +123,7 @@ Example types_base_all_computes_kleene3_test_true_unknown
 
 A new axiom or a proof left `Admitted` makes `make test` fail and show the difference. `test/rocqchk.sh` holds the command.
 
-**A law of a functor is checked again at each width that includes it**, such as `Signed.Laws` at `I64`, where the modulus is a number and no longer a parameter. A step that leaves the kernel to compare two closed numbers of that size, written in unary, then takes longer than anyone waits. State such a step for every number in a `lemma` of its own and apply it, as `Signed.Laws.sign.set` does with its `vanishing`.
+**A law of a functor is checked again at each width that includes it**, such as `Signed.Theory` at `I64`, where the modulus is a number and no longer a parameter. A step that leaves the kernel to compare two closed numbers of that size, written in unary, then takes longer than anyone waits. State such a step for every number in a `lemma` of its own and apply it, as `Signed.Theory.sign.set` does with its `vanishing`.
 
 ---
 

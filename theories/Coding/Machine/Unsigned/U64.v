@@ -38,7 +38,7 @@ Local Unset Elimination Schemes.
 Module U64. (* U64 *)
 
 (* Sixty-four bits as an [Unsigned.Width]: every field is that of [Word.W64].
- * [Unsigned.Laws] gives the type, its operations and their laws from these.
+ * [Unsigned.Theory] gives the type, its operations and their laws from these.
  *)
 Module Width <: Unsigned.Width. (* U64.Width *)
 
@@ -113,7 +113,7 @@ End conversion. (* U64.Width.conversion *)
 
 End Width. (* U64.Width *)
 
-Include Unsigned.Laws Width.
+Include Unsigned.Theory Width.
 
 Abbreviation U64 := T.
 

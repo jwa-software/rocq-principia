@@ -409,7 +409,7 @@ End Width. (* Modular.Width *)
 (* The laws of addition, subtraction and multiplication, each read through
  * [convert.into.nat0.fast] modulo [modulus].
  *)
-Module Laws (W : Width). (* Modular.Laws *)
+Module Theory (W : Width). (* Modular.Theory *)
 
 Local Notation "x + y" := (W.add x y) (only parsing)
   : principia_modular_scope.
@@ -423,9 +423,9 @@ Local Notation "x * y" := (W.mul x y) (only parsing)
 #[local] Bind Scope principia_modular_scope with W.T.
 Local Open Scope principia_modular_scope.
 
-Module addition. (* Modular.Laws.addition *)
+Module addition. (* Modular.Theory.addition *)
 
-(* Modular.Laws.addition.associativity *)
+(* Modular.Theory.addition.associativity *)
 Theorem associativity
   : forall (x : W.T) (y : W.T) (z : W.T), (x + y) + z = x + (y + z).
 Proof.
@@ -453,7 +453,7 @@ Proof.
   ipso (W.conversion.injectivity &facto).
 Qed.
 
-(* Modular.Laws.addition.commutativity *)
+(* Modular.Theory.addition.commutativity *)
 Theorem commutativity : forall (x : W.T) (y : W.T), x + y = y + x.
 Proof.
   intros x y.
@@ -469,7 +469,7 @@ Proof.
   ipso (W.conversion.injectivity &facto).
 Qed.
 
-(* Modular.Laws.addition.identity *)
+(* Modular.Theory.addition.identity *)
 Theorem identity : forall (x : W.T), (W.Zero + x = x) /\ (x + W.Zero = x).
 Proof.
   intros x.
@@ -494,7 +494,7 @@ Proof.
     ipso &left.
 Qed.
 
-(* Modular.Laws.addition.inverse *)
+(* Modular.Theory.addition.inverse *)
 Theorem inverse : forall (x : W.T), (- x + x = W.Zero) /\ (x + - x = W.Zero).
 Proof.
   intros x.
@@ -517,12 +517,12 @@ Proof.
     ipso &left.
 Qed.
 
-Module inversion. (* Modular.Laws.addition.inversion *)
+Module inversion. (* Modular.Theory.addition.inversion *)
 
 (* The subtraction ripples a borrow, so this is read through the values
  * modulo [W.modulus], as the other laws are.
  *)
-(* Modular.Laws.addition.inversion.subtraction *)
+(* Modular.Theory.addition.inversion.subtraction *)
 Theorem subtraction : forall (x : W.T) (y : W.T), (x - y) + y = x.
 Proof.
   intros x y.
@@ -534,14 +534,14 @@ Proof.
   ipso (W.conversion.injectivity &facto).
 Qed.
 
-End inversion. (* Modular.Laws.addition.inversion *)
+End inversion. (* Modular.Theory.addition.inversion *)
 
-End addition. (* Modular.Laws.addition *)
+End addition. (* Modular.Theory.addition *)
 
-Module subtraction. (* Modular.Laws.subtraction *)
+Module subtraction. (* Modular.Theory.subtraction *)
 
 (* Adding [- y] to both sides of [addition.inversion.subtraction]. *)
-(* Modular.Laws.subtraction.specification *)
+(* Modular.Theory.subtraction.specification *)
 Theorem specification : forall (x : W.T) (y : W.T), x - y = x + (- y).
 Proof.
   intros x y.
@@ -553,9 +553,9 @@ Proof.
   ipso &shifted.
 Qed.
 
-Module inversion. (* Modular.Laws.subtraction.inversion *)
+Module inversion. (* Modular.Theory.subtraction.inversion *)
 
-(* Modular.Laws.subtraction.inversion.addition *)
+(* Modular.Theory.subtraction.inversion.addition *)
 Theorem addition : forall (x : W.T) (y : W.T), (x + y) - y = x.
 Proof.
   intros x y.
@@ -570,11 +570,11 @@ Proof.
   quod idem est.
 Qed.
 
-End inversion. (* Modular.Laws.subtraction.inversion *)
+End inversion. (* Modular.Theory.subtraction.inversion *)
 
-Module right. (* Modular.Laws.subtraction.right *)
+Module right. (* Modular.Theory.subtraction.right *)
 
-(* Modular.Laws.subtraction.right.identity *)
+(* Modular.Theory.subtraction.right.identity *)
 Theorem identity : forall (x : W.T), x - W.Zero = x.
 Proof.
   intros x.
@@ -583,13 +583,13 @@ Proof.
   ipso (addition.inversion.subtraction &x W.Zero).
 Qed.
 
-End right. (* Modular.Laws.subtraction.right *)
+End right. (* Modular.Theory.subtraction.right *)
 
-End subtraction. (* Modular.Laws.subtraction *)
+End subtraction. (* Modular.Theory.subtraction *)
 
-Module multiplication. (* Modular.Laws.multiplication *)
+Module multiplication. (* Modular.Theory.multiplication *)
 
-(* Modular.Laws.multiplication.associativity *)
+(* Modular.Theory.multiplication.associativity *)
 Theorem associativity
   : forall (x : W.T) (y : W.T) (z : W.T), (x * y) * z = x * (y * z).
 Proof.
@@ -617,7 +617,7 @@ Proof.
   ipso (W.conversion.injectivity &facto).
 Qed.
 
-(* Modular.Laws.multiplication.commutativity *)
+(* Modular.Theory.multiplication.commutativity *)
 Theorem commutativity : forall (x : W.T) (y : W.T), x * y = y * x.
 Proof.
   intros x y.
@@ -633,7 +633,7 @@ Proof.
   ipso (W.conversion.injectivity &facto).
 Qed.
 
-(* Modular.Laws.multiplication.identity *)
+(* Modular.Theory.multiplication.identity *)
 Theorem identity : forall (x : W.T), (W.One * x = x) /\ (x * W.One = x).
 Proof.
   intros x.
@@ -658,7 +658,7 @@ Proof.
     ipso &left.
 Qed.
 
-(* Modular.Laws.multiplication.annihilation *)
+(* Modular.Theory.multiplication.annihilation *)
 Theorem annihilation : forall (x : W.T), (W.Zero * x = W.Zero) /\ (x * W.Zero = W.Zero).
 Proof.
   intros x.
@@ -685,13 +685,13 @@ Proof.
   - ipso &right.
 Qed.
 
-Module left. (* Modular.Laws.multiplication.left *)
+Module left. (* Modular.Theory.multiplication.left *)
 
-Module distributivity. (* Modular.Laws.multiplication.left.distributivity *)
+Module distributivity. (* Modular.Theory.multiplication.left.distributivity *)
 
-Module over. (* Modular.Laws.multiplication.left.distributivity.over *)
+Module over. (* Modular.Theory.multiplication.left.distributivity.over *)
 
-(* Modular.Laws.multiplication.left.distributivity.over.addition *)
+(* Modular.Theory.multiplication.left.distributivity.over.addition *)
 Theorem addition
   : forall (x : W.T) (y : W.T) (z : W.T), x * (y + z) = (x * y) + (x * z).
 Proof.
@@ -722,14 +722,14 @@ Proof.
   ipso (W.conversion.injectivity &facto).
 Qed.
 
-End over. (* Modular.Laws.multiplication.left.distributivity.over *)
+End over. (* Modular.Theory.multiplication.left.distributivity.over *)
 
-End distributivity. (* Modular.Laws.multiplication.left.distributivity *)
+End distributivity. (* Modular.Theory.multiplication.left.distributivity *)
 
 (* [(- x) * y + x * y] is [y * (- x + x)], which is zero, so [(- x) * y] is
  * the inverse of [x * y].
  *)
-(* Modular.Laws.multiplication.left.negation *)
+(* Modular.Theory.multiplication.left.negation *)
 Theorem negation : forall (x : W.T) (y : W.T), (- x) * y = - (x * y).
 Proof.
   intros x y.
@@ -754,15 +754,15 @@ Proof.
   ipso &l.
 Qed.
 
-End left. (* Modular.Laws.multiplication.left *)
+End left. (* Modular.Theory.multiplication.left *)
 
-Module right. (* Modular.Laws.multiplication.right *)
+Module right. (* Modular.Theory.multiplication.right *)
 
-Module distributivity. (* Modular.Laws.multiplication.right.distributivity *)
+Module distributivity. (* Modular.Theory.multiplication.right.distributivity *)
 
-Module over. (* Modular.Laws.multiplication.right.distributivity.over *)
+Module over. (* Modular.Theory.multiplication.right.distributivity.over *)
 
-(* Modular.Laws.multiplication.right.distributivity.over.addition *)
+(* Modular.Theory.multiplication.right.distributivity.over.addition *)
 Theorem addition
   : forall (x : W.T) (y : W.T) (z : W.T), (y + z) * x = (y * x) + (z * x).
 Proof.
@@ -775,11 +775,11 @@ Proof.
   ipso (multiplication.left.distributivity.over.addition &x &y &z).
 Qed.
 
-End over. (* Modular.Laws.multiplication.right.distributivity.over *)
+End over. (* Modular.Theory.multiplication.right.distributivity.over *)
 
-End distributivity. (* Modular.Laws.multiplication.right.distributivity *)
+End distributivity. (* Modular.Theory.multiplication.right.distributivity *)
 
-(* Modular.Laws.multiplication.right.negation *)
+(* Modular.Theory.multiplication.right.negation *)
 Theorem negation : forall (x : W.T) (y : W.T), x * (- y) = - (x * y).
 Proof.
   intros x y.
@@ -791,13 +791,13 @@ Proof.
   quod idem est.
 Qed.
 
-End right. (* Modular.Laws.multiplication.right *)
+End right. (* Modular.Theory.multiplication.right *)
 
-Module distributivity. (* Modular.Laws.multiplication.distributivity *)
+Module distributivity. (* Modular.Theory.multiplication.distributivity *)
 
-Module over. (* Modular.Laws.multiplication.distributivity.over *)
+Module over. (* Modular.Theory.multiplication.distributivity.over *)
 
-(* Modular.Laws.multiplication.distributivity.over.addition *)
+(* Modular.Theory.multiplication.distributivity.over.addition *)
 Theorem addition
   : forall (x : W.T) (y : W.T) (z : W.T),
       (x * (y + z) = (x * y) + (x * z)) /\ ((y + z) * x = (y * x) + (z * x)).
@@ -808,10 +808,10 @@ Proof.
   - ipso (multiplication.right.distributivity.over.addition &x &y &z).
 Qed.
 
-End over. (* Modular.Laws.multiplication.distributivity.over *)
+End over. (* Modular.Theory.multiplication.distributivity.over *)
 
-End distributivity. (* Modular.Laws.multiplication.distributivity *)
+End distributivity. (* Modular.Theory.multiplication.distributivity *)
 
-End multiplication. (* Modular.Laws.multiplication *)
+End multiplication. (* Modular.Theory.multiplication *)
 
-End Laws. (* Modular.Laws *)
+End Theory. (* Modular.Theory *)

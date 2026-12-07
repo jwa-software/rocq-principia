@@ -41,7 +41,7 @@ Local Unset Elimination Schemes.
 Module I64. (* I64 *)
 
 (* Sixty-four bits as a [Signed.Width]: every field is that of [Word.W64], and
- * the constants are closed computations. [Signed.Laws] gives the type, its
+ * the constants are closed computations. [Signed.Theory] gives the type, its
  * operations and their laws from these.
  *)
 Module Width <: Signed.Width. (* I64.Width *)
@@ -173,7 +173,7 @@ End conversion. (* I64.Width.conversion *)
 
 End Width. (* I64.Width *)
 
-Include Signed.Laws Width.
+Include Signed.Theory Width.
 
 Abbreviation I64 := T.
 

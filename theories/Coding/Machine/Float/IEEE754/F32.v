@@ -164,7 +164,7 @@ End conversion. (* F32.Format.conversion *)
 
 End Format. (* F32.Format *)
 
-Include IEEE754.Laws Format.
+Include IEEE754.Theory Format.
 
 Abbreviation F32 := T.
 

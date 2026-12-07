@@ -37,7 +37,7 @@ Local Unset Elimination Schemes.
 Module U32. (* U32 *)
 
 (* Thirty-two bits as an [Unsigned.Width]: every field is that of [Word.W32].
- * [Unsigned.Laws] gives the type, its operations and their laws from these.
+ * [Unsigned.Theory] gives the type, its operations and their laws from these.
  *)
 Module Width <: Unsigned.Width. (* U32.Width *)
 
@@ -112,7 +112,7 @@ End conversion. (* U32.Width.conversion *)
 
 End Width. (* U32.Width *)
 
-Include Unsigned.Laws Width.
+Include Unsigned.Theory Width.
 
 Abbreviation U32 := T.
 

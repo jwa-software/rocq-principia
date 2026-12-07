@@ -124,25 +124,25 @@ Delimit Scope principia_u64_scope with u64.
 Declare Scope principia_i64_scope.
 Delimit Scope principia_i64_scope with i64.
 
-(* The arithmetic of the width that [Signed.Laws] takes, delimited but not
+(* The arithmetic of the width that [Signed.Theory] takes, delimited but not
  * opened.
  *)
 Declare Scope principia_signed_scope.
 Delimit Scope principia_signed_scope with signed.
 
-(* The arithmetic of the width that [Modular.Laws] takes, delimited but not
+(* The arithmetic of the width that [Modular.Theory] takes, delimited but not
  * opened.
  *)
 Declare Scope principia_modular_scope.
 Delimit Scope principia_modular_scope with modular.
 
-(* The arithmetic of the width that [Unsigned.Laws] takes, delimited but not
+(* The arithmetic of the width that [Unsigned.Theory] takes, delimited but not
  * opened.
  *)
 Declare Scope principia_unsigned_scope.
 Delimit Scope principia_unsigned_scope with unsigned.
 
-(* The bitwise operations of the width that [Word.Laws] takes, delimited but
+(* The bitwise operations of the width that [Word.Theory] takes, delimited but
  * not opened.
  *)
 Declare Scope principia_word_scope.
