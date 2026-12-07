@@ -247,6 +247,50 @@ Example coding_machine_all_delivers_byte_conversion_nat0_fast_boundedness_lower_
       (k <= m -> k * Byte.modulus <= Byte.append.nat0.fast m x)%nat0_fast
   := Byte.conversion.nat0.fast.boundedness.lower.propagation.
 
+Example coding_machine_all_delivers_modular_remainder_identity
+  : forall (n : Nat0.Fast) (d : Nat.Fast),
+      (n < Nat0.Fast.Positive d)%nat0_fast -> (n %. d)%nat0_fast = n
+  := Modular.remainder.identity.
+
+Example coding_machine_all_delivers_modular_divisor_positivity
+  : forall (d : Nat.Fast), (0 < Nat0.Fast.Positive d)%nat0_fast
+  := Modular.divisor.positivity.
+
+Example coding_machine_all_delivers_modular_sum_wrapping
+  : forall (s : Nat0.Fast) (d : Nat.Fast),
+      (s < Nat0.Fast.Positive d + Nat0.Fast.Positive d)%nat0_fast ->
+      s
+      = (Bit.convert.into.nat0.fast
+           match Nat0.Fast.compare s (Nat0.Fast.Positive d) with
+           | Comparison.Less    => 0%bit
+           | Comparison.Equal   => 1%bit
+           | Comparison.Greater => 1%bit
+           end
+         * Nat0.Fast.Positive d
+         + s %. d)%nat0_fast
+  := Modular.sum.wrapping.
+
+Example coding_machine_all_delivers_modular_difference_wrapping
+  : forall (x : Nat0.Fast) (t : Nat0.Fast) (d : Nat.Fast),
+      (x < Nat0.Fast.Positive d)%nat0_fast ->
+      (t <= Nat0.Fast.Positive d)%nat0_fast ->
+      (x
+        + Bit.convert.into.nat0.fast
+            match Nat0.Fast.compare x t with
+            | Comparison.Less    => 1%bit
+            | Comparison.Equal   => 0%bit
+            | Comparison.Greater => 0%bit
+            end
+          * Nat0.Fast.Positive d
+        = t + Nat0.Fast.sub.saturating (x + Nat0.Fast.Positive d) t %. d)%nat0_fast
+  := Modular.difference.wrapping.
+
+Example coding_machine_all_delivers_modular_predecessor_specification
+  : forall (d : Nat.Fast),
+      (Nat0.Fast.sub.saturating (Nat0.Fast.Positive d) 1 < Nat0.Fast.Positive d
+       /\ Nat0.Fast.sub.saturating (Nat0.Fast.Positive d) 1 + 1 = Nat0.Fast.Positive d)%nat0_fast
+  := Modular.predecessor.specification.
+
 Example coding_machine_all_delivers_w8
   : Word.W8 = Byte
   := Identity.reflexivity _.
@@ -1533,13 +1577,21 @@ Fail Example coding_machine_all_refuses_i8_literal_small
   : I8
   := (-129)%i8.
 
-Example coding_machine_all_delivers_i8_byte_retraction
-  : forall (b : Byte), I8.convert.into.byte (I8.convert.from.byte b) = b
-  := I8.conversion.byte.retraction.
+Example coding_machine_all_delivers_i8_bits_retraction
+  : forall (b : Byte), I8.convert.into.bits (I8.convert.from.bits b) = b
+  := I8.conversion.bits.retraction.
 
-Example coding_machine_all_delivers_i8_byte_section
-  : forall (x : I8), I8.convert.from.byte (I8.convert.into.byte x) = x
-  := I8.conversion.byte.section.
+Example coding_machine_all_delivers_i8_bits_section
+  : forall (x : I8), I8.convert.from.bits (I8.convert.into.bits x) = x
+  := I8.conversion.bits.section.
+
+Example coding_machine_all_delivers_i8_conversion_shifting_right_halving
+  : forall (x : I8),
+      I8.convert.into.bin.signed x
+      = (10 * I8.convert.into.bin.signed (I8.shift.right x 1%nat0_fast)
+          + Bin.Signed.convert.from.nat0.fast
+              (I8.reinterpret.unsigned x %. 10%nat_fast)%nat0_fast)%b
+  := I8.conversion.shifting.right.halving.
 
 Example coding_machine_all_delivers_coercion_i8_to_bin_signed
   : forall (x : I8), Bin.Signed.negate x = Bin.Signed.negate (I8.convert.into.bin.signed x).
@@ -1549,7 +1601,7 @@ Proof.
 Qed.
 
 Example coding_machine_all_computes_byte_reinterpretation
-  : I8.convert.from.byte (U8.convert.into.bits 255) = (-1)%i8
+  : I8.convert.from.bits (U8.convert.into.bits 255) = (-1)%i8
   := Identity.reflexivity _.
 
 Example coding_machine_all_delivers_arm_names
@@ -1934,13 +1986,21 @@ Fail Example coding_machine_all_refuses_i16_literal_small
   : I16
   := (-32769)%i16.
 
-Example coding_machine_all_delivers_i16_word_w16_retraction
-  : forall (w : Word.W16), I16.convert.into.word.w16 (I16.convert.from.word.w16 w) = w
-  := I16.conversion.word.w16.retraction.
+Example coding_machine_all_delivers_i16_bits_retraction
+  : forall (w : Word.W16), I16.convert.into.bits (I16.convert.from.bits w) = w
+  := I16.conversion.bits.retraction.
 
-Example coding_machine_all_delivers_i16_word_w16_section
-  : forall (x : I16), I16.convert.from.word.w16 (I16.convert.into.word.w16 x) = x
-  := I16.conversion.word.w16.section.
+Example coding_machine_all_delivers_i16_bits_section
+  : forall (x : I16), I16.convert.from.bits (I16.convert.into.bits x) = x
+  := I16.conversion.bits.section.
+
+Example coding_machine_all_delivers_i16_conversion_shifting_right_halving
+  : forall (x : I16),
+      I16.convert.into.bin.signed x
+      = (10 * I16.convert.into.bin.signed (I16.shift.right x 1%nat0_fast)
+          + Bin.Signed.convert.from.nat0.fast
+              (I16.reinterpret.unsigned x %. 10%nat_fast)%nat0_fast)%b
+  := I16.conversion.shifting.right.halving.
 
 Example coding_machine_all_delivers_coercion_i16_to_bin_signed
   : forall (x : I16), Bin.Signed.negate x = Bin.Signed.negate (I16.convert.into.bin.signed x).
@@ -1950,7 +2010,7 @@ Proof.
 Qed.
 
 Example coding_machine_all_computes_w16_reinterpretation
-  : I16.convert.from.word.w16 (U16.convert.into.bits 65535) = (-1)%i16
+  : I16.convert.from.bits (U16.convert.into.bits 65535) = (-1)%i16
   := Identity.reflexivity _.
 
 Example coding_machine_all_delivers_w32
@@ -2289,13 +2349,21 @@ Fail Example coding_machine_all_refuses_i32_literal_small
   : I32
   := (-2147483649)%i32.
 
-Example coding_machine_all_delivers_i32_word_w32_retraction
-  : forall (w : Word.W32), I32.convert.into.word.w32 (I32.convert.from.word.w32 w) = w
-  := I32.conversion.word.w32.retraction.
+Example coding_machine_all_delivers_i32_bits_retraction
+  : forall (w : Word.W32), I32.convert.into.bits (I32.convert.from.bits w) = w
+  := I32.conversion.bits.retraction.
 
-Example coding_machine_all_delivers_i32_word_w32_section
-  : forall (x : I32), I32.convert.from.word.w32 (I32.convert.into.word.w32 x) = x
-  := I32.conversion.word.w32.section.
+Example coding_machine_all_delivers_i32_bits_section
+  : forall (x : I32), I32.convert.from.bits (I32.convert.into.bits x) = x
+  := I32.conversion.bits.section.
+
+Example coding_machine_all_delivers_i32_conversion_shifting_right_halving
+  : forall (x : I32),
+      I32.convert.into.bin.signed x
+      = (10 * I32.convert.into.bin.signed (I32.shift.right x 1%nat0_fast)
+          + Bin.Signed.convert.from.nat0.fast
+              (I32.reinterpret.unsigned x %. 10%nat_fast)%nat0_fast)%b
+  := I32.conversion.shifting.right.halving.
 
 Example coding_machine_all_delivers_coercion_i32_to_bin_signed
   : forall (x : I32), Bin.Signed.negate x = Bin.Signed.negate (I32.convert.into.bin.signed x).
@@ -2305,7 +2373,7 @@ Proof.
 Qed.
 
 Example coding_machine_all_computes_w32_reinterpretation
-  : I32.convert.from.word.w32 (U32.convert.into.bits 4294967295) = (-1)%i32
+  : I32.convert.from.bits (U32.convert.into.bits 4294967295) = (-1)%i32
   := Identity.reflexivity _.
 
 Example coding_machine_all_delivers_w64
@@ -2646,13 +2714,21 @@ Fail Example coding_machine_all_refuses_i64_literal_small
   : I64
   := (-9223372036854775809)%i64.
 
-Example coding_machine_all_delivers_i64_word_w64_retraction
-  : forall (w : Word.W64), I64.convert.into.word.w64 (I64.convert.from.word.w64 w) = w
-  := I64.conversion.word.w64.retraction.
+Example coding_machine_all_delivers_i64_bits_retraction
+  : forall (w : Word.W64), I64.convert.into.bits (I64.convert.from.bits w) = w
+  := I64.conversion.bits.retraction.
 
-Example coding_machine_all_delivers_i64_word_w64_section
-  : forall (x : I64), I64.convert.from.word.w64 (I64.convert.into.word.w64 x) = x
-  := I64.conversion.word.w64.section.
+Example coding_machine_all_delivers_i64_bits_section
+  : forall (x : I64), I64.convert.from.bits (I64.convert.into.bits x) = x
+  := I64.conversion.bits.section.
+
+Example coding_machine_all_delivers_i64_conversion_shifting_right_halving
+  : forall (x : I64),
+      I64.convert.into.bin.signed x
+      = (10 * I64.convert.into.bin.signed (I64.shift.right x 1%nat0_fast)
+          + Bin.Signed.convert.from.nat0.fast
+              (I64.reinterpret.unsigned x %. 10%nat_fast)%nat0_fast)%b
+  := I64.conversion.shifting.right.halving.
 
 Example coding_machine_all_delivers_coercion_i64_to_bin_signed
   : forall (x : I64), Bin.Signed.negate x = Bin.Signed.negate (I64.convert.into.bin.signed x).
@@ -2662,7 +2738,7 @@ Proof.
 Qed.
 
 Example coding_machine_all_computes_w64_reinterpretation
-  : I64.convert.from.word.w64 (U64.convert.into.bits 18446744073709551615) = (-1)%i64
+  : I64.convert.from.bits (U64.convert.into.bits 18446744073709551615) = (-1)%i64
   := Identity.reflexivity _.
 
 Example coding_machine_all_delivers_w128
