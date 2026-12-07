@@ -4,6 +4,55 @@
 
 From Principia Require Import Language.All.
 
+Example language_all_delivers_imp
+  : Imp
+  := Imp.Assignment 0%n0
+       (Imp.Arithmetic.Addition (Imp.Arithmetic.Location 0%n0) (Imp.Arithmetic.Number 1%z)).
+
+Example language_all_computes_imp_arithmetic_evaluate
+  : Imp.Arithmetic.evaluate
+      (Imp.Arithmetic.Addition (Imp.Arithmetic.Number 2%z) (Imp.Arithmetic.Location 0%n0))
+      (Assignment.McCarthy.store (fun (n : Nat0) . 0%z) [0%n0 := 3%z]%assignment)
+    = 5%z
+  := Identity.reflexivity _.
+
+Example language_all_computes_imp_boolean_evaluate
+  : Imp.Boolean.evaluate
+      (Imp.Boolean.LessOrEqual (Imp.Arithmetic.Location 0%n0) (Imp.Arithmetic.Number 2%z))
+      (Assignment.McCarthy.store (fun (n : Nat0) . 0%z) [0%n0 := 3%z]%assignment)
+    = false
+  := Identity.reflexivity _.
+
+Example language_all_delivers_imp_execution
+  : forsome (t : Imp.State),
+      Imp.Execution
+        (Imp.Sequence
+          (Imp.Assignment 0%n0 (Imp.Arithmetic.Number 1%z))
+          (Imp.Assignment 1%n0
+            (Imp.Arithmetic.Addition (Imp.Arithmetic.Location 0%n0) (Imp.Arithmetic.Number 1%z))))
+        (fun (n : Nat0) . 0%z) t
+      /\ t 1%n0 = 2%z
+  := Exists.introduction _
+       (conjoin
+         (Imp.Execution.sequence _ _ _ _ _
+           (Imp.Execution.assignment _ _ _) (Imp.Execution.assignment _ _ _)),
+         (Identity.reflexivity _)).
+
+Example language_all_delivers_imp_execution_determinism
+  : forall (c : Imp) (s : Imp.State) (t : Imp.State) (u : Imp.State),
+      Imp.Execution c s t -> Imp.Execution c s u -> t = u
+  := Imp.execution.determinism.
+
+Example language_all_delivers_imp_execution_reduction
+  : forall (c : Imp) (s : Imp.State) (t : Imp.State),
+      Imp.Execution c s t -> Imp.Reduction (c, s)%prod (Imp.Skip, t)%prod
+  := Imp.execution.reduction.
+
+Example language_all_delivers_imp_reduction_execution
+  : forall (c : Imp) (s : Imp.State) (t : Imp.State),
+      Imp.Reduction (c, s)%prod (Imp.Skip, t)%prod -> Imp.Execution c s t
+  := Imp.reduction.execution.
+
 Example language_all_delivers_lambda
   : Lambda
   := Lambda.Abstraction (Lambda.Abstraction (Lambda.Index 1%n0)).

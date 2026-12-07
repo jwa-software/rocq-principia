@@ -12,4 +12,5 @@
 From Principia Require Export Types.All.
 
 From Principia Require Export Language.Binding.
+From Principia Require Export Language.Imp.
 From Principia Require Export Language.Lambda.
