@@ -15,8 +15,15 @@ From Ltac2 Require Array Constr Control Fresh Int Message Std Unification.
 
 (* Per reflexionem: a statement proved by computing the test that decides it.
  *
- *   per reflexionem          the law is the registered one that fits the goal
- *   per reflexionem <law>    the law is <law>
+ *   per reflexionem                  the law is the registered one that fits
+ *                                    the goal
+ *   per reflexionem <law>            the law is <law>
+ *   per reflexionem?                 as [per reflexionem], and where it
+ *                                    refuses, the goal is left as it was,
+ *                                    with no error
+ *   per reflexionem, sed fusius      as [per reflexionem], and the law that
+ *   per reflexionem?, sed fusius     closes the goal is printed; the comma
+ *                                    may be left out
  *
  * A law of reflection is a biconditional with a test on its left side and
  * the statement that the test decides on its right side:
@@ -41,6 +48,11 @@ From Ltac2 Require Array Constr Control Fresh Int Message Std Unification.
  * put to arguments in parentheses, or a name of the context; a law that
  * takes a proof before its statement is written with that proof. The right
  * side of <law> may also be a statement that computes to the goal.
+ *
+ * [sed fusius] prints one line for each goal: the law that closes it, and
+ * for a goal that [per reflexionem?] leaves, the refusal it would give.
+ * Tactic notations, not term notations, so [sed] and [fusius] stay free as
+ * names.
  *)
 
 (* The registered laws. The file that proves a law adds it after the law
@@ -264,21 +276,32 @@ Ltac2 deny (instance : constr) (left : constr) :=
   | (Neither, _) => neither ()
   end.
 
+(* The line that [sed fusius] prints for the law of <instance>. *)
+Ltac2 closing (instance : constr) : message :=
+  Message.concat (says "per reflexionem: `")
+    (Message.concat (Message.of_constr (head instance)) (says "` closes the goal")).
+
 (* <candidates> gives the laws that reflect a statement; <none> is the
  * refusal when neither the goal nor the statement under its [~] has one.
+ * With <verbose>, the law that closes the goal is printed; the line is
+ * worded before the goal is closed and printed after.
  *)
-Ltac2 reflect (candidates : constr -> (constr * constr) list) (none : string) :=
+Ltac2 reflect (candidates : constr -> (constr * constr) list) (none : string) (verbose : bool) :=
   let goal := Control.goal () in
   let several () :=
     refuse "more than one registered law reflects the goal; name one" in
+  let closed (close : constr -> constr -> unit) (instance : constr) (left : constr) :=
+    let said := closing instance in
+    close instance left;
+    if verbose then Message.print said else () in
   match candidates goal with
-  | [(instance, left)] => affirm instance left
+  | [(instance, left)] => closed affirm instance left
   | _ :: _ :: _ => several ()
   | [] =>
       match negated goal with
       | Some statement =>
           match candidates statement with
-          | [(instance, left)] => deny instance left
+          | [(instance, left)] => closed deny instance left
           | _ :: _ :: _ => several ()
           | [] => refuse none
           end
@@ -286,9 +309,29 @@ Ltac2 reflect (candidates : constr -> (constr * constr) list) (none : string) :=
       end
   end.
 
-Ltac2 per_reflexionem () :=
+(* Where not <strict>, a refusal leaves the goal as it was, and with
+ * <verbose> it is printed.
+ *)
+Ltac2 per_reflexionem (strict : bool) (verbose : bool) :=
   Control.enter (fun () =>
-    reflect (registered (laws ())) "no registered law reflects the goal").
+    let attempt () :=
+      reflect (registered (laws ())) "no registered law reflects the goal" verbose in
+    if strict
+    then attempt ()
+    else
+      Control.once_plus attempt
+        (fun e =>
+          if verbose
+          then
+            match e with
+            | Tactic_failure said =>
+                match said with
+                | Some m => Message.print m
+                | None => Message.print (Message.of_exn e)
+                end
+            | _ => Message.print (Message.of_exn e)
+            end
+          else ())).
 
 (* The number of binders of <law>. The law is typed alone to count them and
  * that typing is undone, so that it leaves no hole behind.
@@ -322,10 +365,26 @@ Ltac2 per_reflexionem_by (law : preterm) :=
         | Some pair => [pair]
         | None => []
         end)
-      "the law does not reflect the goal").
+      "the law does not reflect the goal"
+      false).
 
 Ltac2 Notation "per" "reflexionem" :=
-  per_reflexionem ().
+  per_reflexionem true false.
 
 Ltac2 Notation "per" "reflexionem" law(preterm) :=
   per_reflexionem_by law.
+
+Ltac2 Notation "per" "reflexionem" "?" :=
+  per_reflexionem false false.
+
+Ltac2 Notation "per" "reflexionem" "," "sed" "fusius" :=
+  per_reflexionem true true.
+
+Ltac2 Notation "per" "reflexionem" "sed" "fusius" :=
+  per_reflexionem true true.
+
+Ltac2 Notation "per" "reflexionem" "?" "," "sed" "fusius" :=
+  per_reflexionem false true.
+
+Ltac2 Notation "per" "reflexionem" "?" "sed" "fusius" :=
+  per_reflexionem false true.
