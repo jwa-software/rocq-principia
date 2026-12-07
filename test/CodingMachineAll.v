@@ -65,8 +65,8 @@ Example coding_machine_all_delivers_byte_disjunction_idempotence
   := Byte.disjunction.idempotence.
 
 Example coding_machine_all_delivers_byte_rotation_inverse
-  : forall (x : Byte) (k : Nat0.Fast), Byte.rotate.right (Byte.rotate.left x k) k = x
-  := Byte.rotation.left.inverse.
+  : forall (x : Byte) (k : Nat0.Fast), Word.W8.rotate.right (Word.W8.rotate.left x k) k = x
+  := Word.W8.rotation.left.inverse.
 
 Example coding_machine_all_computes_byte_shift_right
   : Word.W8.shift.right (Byte.flip Byte.Zero) 11%nat0_fast
@@ -75,7 +75,7 @@ Example coding_machine_all_computes_byte_shift_right
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_byte_rotate_left
-  : Byte.rotate.left
+  : Word.W8.rotate.left
       (Byte.introduction
         1 0 0 0 0 0 0 1)
       1%nat0_fast

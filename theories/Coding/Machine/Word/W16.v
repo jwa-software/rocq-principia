@@ -110,91 +110,6 @@ Definition xor := fun (x : W16) (y : W16) .
 Notation "x ^. y" := (xor x y) (only parsing)
   : principia_w16_scope.
 
-Module rotate. (* Word.W16.rotate *)
-
-Module left. (* Word.W16.rotate.left *)
-
-Module nat. (* Word.W16.rotate.left.nat *)
-
-(* [k] places toward the most significant end, each bit leaving there coming
- * back at the other, read off the bits of [k]: [k :: 0] rotates by [k]
- * twice, [k :: 1] twice and then one place. The bit leaving the low byte at
- * its top enters the high byte at its bottom.
- *)
-(* Word.W16.rotate.left.nat.fast *)
-(* [W16 -> Nat.Fast -> W16] *)
-Fixpoint fast (x : W16) (k : Nat.Fast) : W16 :=
-  let place := fun (y : W16) .
-    match y with
-    | Word.W16.introduction
-        (Byte.introduction y15 y14 y13 y12 y11 y10 y9 y8)
-        (Byte.introduction y7 y6 y5 y4 y3 y2 y1 y0) =>
-        Word.W16.introduction
-          (Byte.introduction y14 y13 y12 y11 y10 y9 y8 y7)
-          (Byte.introduction y6 y5 y4 y3 y2 y1 y0 y15)
-    end in
-  match k with
-  | Nat.Fast.Unity         => place x
-  | Nat.Fast.AppendZero k' => fast (fast x k') k'
-  | Nat.Fast.AppendOne k'  => place (fast (fast x k') k')
-  end.
-
-End nat. (* Word.W16.rotate.left.nat *)
-
-End left. (* Word.W16.rotate.left *)
-
-Module right. (* Word.W16.rotate.right *)
-
-Module nat. (* Word.W16.rotate.right.nat *)
-
-(* [k] places toward the least significant end, each bit leaving there
- * coming back at the other; [k :: 1] takes its one place first, the reverse
- * of [rotate.left.nat.fast], so that each undoes the other.
- *)
-(* Word.W16.rotate.right.nat.fast *)
-(* [W16 -> Nat.Fast -> W16] *)
-Fixpoint fast (x : W16) (k : Nat.Fast) : W16 :=
-  let place := fun (y : W16) .
-    match y with
-    | Word.W16.introduction
-        (Byte.introduction y15 y14 y13 y12 y11 y10 y9 y8)
-        (Byte.introduction y7 y6 y5 y4 y3 y2 y1 y0) =>
-        Word.W16.introduction
-          (Byte.introduction y0 y15 y14 y13 y12 y11 y10 y9)
-          (Byte.introduction y8 y7 y6 y5 y4 y3 y2 y1)
-    end in
-  match k with
-  | Nat.Fast.Unity         => place x
-  | Nat.Fast.AppendZero k' => fast (fast x k') k'
-  | Nat.Fast.AppendOne k'  => fast (fast (place x) k') k'
-  end.
-
-End nat. (* Word.W16.rotate.right.nat *)
-
-End right. (* Word.W16.rotate.right *)
-
-(* A rotation by sixteen places gives the word back, so [k] is taken modulo
- * sixteen, [10000] in binary digits, first.
- *)
-(* Word.W16.rotate.left *)
-(* [W16 -> Nat0.Fast -> W16] *)
-Definition left := fun (x : W16) (k : Nat0.Fast) .
-  match (k %. 10000%nat_fast)%nat0_fast with
-  | Nat0.Fast.Zero       => x
-  | Nat0.Fast.Positive n => left.nat.fast x n
-  end.
-
-(* As [rotate.left], [k] taken modulo sixteen first. *)
-(* Word.W16.rotate.right *)
-(* [W16 -> Nat0.Fast -> W16] *)
-Definition right := fun (x : W16) (k : Nat0.Fast) .
-  match (k %. 10000%nat_fast)%nat0_fast with
-  | Nat0.Fast.Zero       => x
-  | Nat0.Fast.Positive n => right.nat.fast x n
-  end.
-
-End rotate. (* Word.W16.rotate *)
-
 (* One place toward the most significant end, a [0] coming in at the other. *)
 (* Word.W16.double *)
 (* [W16 -> W16] *)
@@ -400,145 +315,8 @@ Definition equal_to := fun (x : W16) (y : W16) .
 
 Local Open Scope principia_w16_scope.
 
-Module rotation. (* Word.W16.rotation *)
-
-Module left. (* Word.W16.rotation.left *)
-
-(* Word.W16.rotation.left.period *)
-Theorem period : forall (x : W16), rotate.left x 10000%nat0_fast = x.
-Proof.
-  intros x.
-  quod idem est.
-Qed.
-
-(* Word.W16.rotation.left.inverse *)
-Theorem inverse
-  : forall (x : W16) (k : Nat0.Fast), rotate.right (rotate.left x k) k = x.
-Proof.
-  lemma placed
-    : forall (y : W16),
-        rotate.right.nat.fast (rotate.left.nat.fast y Nat.Fast.Unity) Nat.Fast.Unity = y.
-  {
-    intros y.
-    match &y with | introduction b1 b0 end.
-    match &b1 with | introduction p7 p6 p5 p4 p3 p2 p1 p0 end.
-    match &b0 with | introduction q7 q6 q5 q4 q3 q2 q1 q0 end.
-    quod idem est.
-  }
-  lemma undone
-    : forall (n : Nat.Fast) (y : W16), rotate.right.nat.fast (rotate.left.nat.fast y n) n = y.
-  {
-    intro n.
-    match n with | Unity | AppendZero (n' by IH) | AppendOne (n' by IH) end per Nat.Fast.induction.
-    - ipso &placed.
-    - intros y.
-      simpl in |- *.
-      leibniz (&IH (rotate.left.nat.fast &y &n')), (&IH &y) in |- *.
-      quod idem est.
-    - intros y.
-      lemma unfolding
-        : rotate.right.nat.fast
-            (rotate.left.nat.fast &y (Nat.Fast.AppendOne &n')) (Nat.Fast.AppendOne &n')
-          = rotate.right.nat.fast
-              (rotate.right.nat.fast
-                (rotate.right.nat.fast
-                  (rotate.left.nat.fast
-                    (rotate.left.nat.fast (rotate.left.nat.fast &y &n') &n')
-                    Nat.Fast.Unity)
-                  Nat.Fast.Unity)
-                &n')
-              &n'.
-      {
-        quod idem est.
-      }
-      leibniz
-        &unfolding,
-        (&placed (rotate.left.nat.fast (rotate.left.nat.fast &y &n') &n')),
-        (&IH (rotate.left.nat.fast &y &n')),
-        (&IH &y)
-        in |- *.
-      quod idem est.
-  }
-  intros x k.
-  simpl rotate.left, rotate.right in |- *.
-  match ((&k %. 10000%nat_fast)%nat0_fast) with | Zero | Positive n end.
-  - quod idem est.
-  - ipso (&undone &n &x).
-Qed.
-
-End left. (* Word.W16.rotation.left *)
-
-Module right. (* Word.W16.rotation.right *)
-
-(* Word.W16.rotation.right.period *)
-Theorem period : forall (x : W16), rotate.right x 10000%nat0_fast = x.
-Proof.
-  intros x.
-  quod idem est.
-Qed.
-
-(* Word.W16.rotation.right.inverse *)
-Theorem inverse
-  : forall (x : W16) (k : Nat0.Fast), rotate.left (rotate.right x k) k = x.
-Proof.
-  lemma placed
-    : forall (y : W16),
-        rotate.left.nat.fast (rotate.right.nat.fast y Nat.Fast.Unity) Nat.Fast.Unity = y.
-  {
-    intros y.
-    match &y with | introduction b1 b0 end.
-    match &b1 with | introduction p7 p6 p5 p4 p3 p2 p1 p0 end.
-    match &b0 with | introduction q7 q6 q5 q4 q3 q2 q1 q0 end.
-    quod idem est.
-  }
-  lemma undone
-    : forall (n : Nat.Fast) (y : W16), rotate.left.nat.fast (rotate.right.nat.fast y n) n = y.
-  {
-    intro n.
-    match n with | Unity | AppendZero (n' by IH) | AppendOne (n' by IH) end per Nat.Fast.induction.
-    - ipso &placed.
-    - intros y.
-      simpl in |- *.
-      leibniz (&IH (rotate.right.nat.fast &y &n')), (&IH &y) in |- *.
-      quod idem est.
-    - intros y.
-      lemma unfolding
-        : rotate.left.nat.fast
-            (rotate.right.nat.fast &y (Nat.Fast.AppendOne &n')) (Nat.Fast.AppendOne &n')
-          = rotate.left.nat.fast
-              (rotate.left.nat.fast
-                (rotate.left.nat.fast
-                  (rotate.right.nat.fast
-                    (rotate.right.nat.fast (rotate.right.nat.fast &y Nat.Fast.Unity) &n')
-                    &n')
-                  &n')
-                &n')
-              Nat.Fast.Unity.
-      {
-        quod idem est.
-      }
-      leibniz
-        &unfolding,
-        (&IH (rotate.right.nat.fast (rotate.right.nat.fast &y Nat.Fast.Unity) &n')),
-        (&IH (rotate.right.nat.fast &y Nat.Fast.Unity)),
-        (&placed &y)
-        in |- *.
-      quod idem est.
-  }
-  intros x k.
-  simpl rotate.left, rotate.right in |- *.
-  match ((&k %. 10000%nat_fast)%nat0_fast) with | Zero | Positive n end.
-  - quod idem est.
-  - ipso (&undone &n &x).
-Qed.
-
-End right. (* Word.W16.rotation.right *)
-
-End rotation. (* Word.W16.rotation *)
-
 (* [W16] as a [Word.Width]: its operations, each tied to the bytes by
- * computation, and its rotation laws above. [Word.Laws] gives the laws of
- * the operations from these.
+ * computation. [Word.Laws] gives the laws of the operations from these.
  *)
 Module Width <: Word.Width. (* Word.W16.Width *)
 
@@ -580,10 +358,40 @@ End bit. (* Word.W16.Width.bit *)
 
 Module rotate. (* Word.W16.Width.rotate *)
 
-(* Word.W16.Width.rotate.left *)
-Definition left := rotate.left.
-(* Word.W16.Width.rotate.right *)
-Definition right := rotate.right.
+Module left. (* Word.W16.Width.rotate.left *)
+
+(* The bit leaving the low byte at its top enters the high byte at its
+ * bottom.
+ *)
+(* Word.W16.Width.rotate.left.once *)
+(* [W16 -> W16] *)
+Definition once := fun (x : W16) .
+  match x with
+  | Word.W16.introduction
+      (Byte.introduction y15 y14 y13 y12 y11 y10 y9 y8)
+      (Byte.introduction y7 y6 y5 y4 y3 y2 y1 y0) =>
+      Word.W16.introduction
+        (Byte.introduction y14 y13 y12 y11 y10 y9 y8 y7)
+        (Byte.introduction y6 y5 y4 y3 y2 y1 y0 y15)
+  end.
+
+End left. (* Word.W16.Width.rotate.left *)
+
+Module right. (* Word.W16.Width.rotate.right *)
+
+(* Word.W16.Width.rotate.right.once *)
+(* [W16 -> W16] *)
+Definition once := fun (x : W16) .
+  match x with
+  | Word.W16.introduction
+      (Byte.introduction y15 y14 y13 y12 y11 y10 y9 y8)
+      (Byte.introduction y7 y6 y5 y4 y3 y2 y1 y0) =>
+      Word.W16.introduction
+        (Byte.introduction y0 y15 y14 y13 y12 y11 y10 y9)
+        (Byte.introduction y8 y7 y6 y5 y4 y3 y2 y1)
+  end.
+
+End right. (* Word.W16.Width.rotate.right *)
 
 End rotate. (* Word.W16.Width.rotate *)
 
@@ -959,19 +767,37 @@ Module rotation. (* Word.W16.Width.rotation *)
 
 Module left. (* Word.W16.Width.rotation.left *)
 
-(* Word.W16.Width.rotation.left.period *)
-Definition period := Word.W16.rotation.left.period.
-(* Word.W16.Width.rotation.left.inverse *)
-Definition inverse := Word.W16.rotation.left.inverse.
+Module once. (* Word.W16.Width.rotation.left.once *)
+
+(* Word.W16.Width.rotation.left.once.inverse *)
+Theorem inverse : forall (x : W16), rotate.right.once (rotate.left.once x) = x.
+Proof.
+  intros x.
+  match &x with | introduction b1 b0 end.
+  match &b1 with | introduction p7 p6 p5 p4 p3 p2 p1 p0 end.
+  match &b0 with | introduction q7 q6 q5 q4 q3 q2 q1 q0 end.
+  quod idem est.
+Qed.
+
+End once. (* Word.W16.Width.rotation.left.once *)
 
 End left. (* Word.W16.Width.rotation.left *)
 
 Module right. (* Word.W16.Width.rotation.right *)
 
-(* Word.W16.Width.rotation.right.period *)
-Definition period := Word.W16.rotation.right.period.
-(* Word.W16.Width.rotation.right.inverse *)
-Definition inverse := Word.W16.rotation.right.inverse.
+Module once. (* Word.W16.Width.rotation.right.once *)
+
+(* Word.W16.Width.rotation.right.once.inverse *)
+Theorem inverse : forall (x : W16), rotate.left.once (rotate.right.once x) = x.
+Proof.
+  intros x.
+  match &x with | introduction b1 b0 end.
+  match &b1 with | introduction p7 p6 p5 p4 p3 p2 p1 p0 end.
+  match &b0 with | introduction q7 q6 q5 q4 q3 q2 q1 q0 end.
+  quod idem est.
+Qed.
+
+End once. (* Word.W16.Width.rotation.right.once *)
 
 End right. (* Word.W16.Width.rotation.right *)
 

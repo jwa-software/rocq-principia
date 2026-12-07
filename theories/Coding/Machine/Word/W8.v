@@ -45,8 +45,6 @@ Abbreviation xor := Byte.xor.
 
 Module bit := Byte.bit. (* Word.W8.bit *)
 
-Module rotate := Byte.rotate. (* Word.W8.rotate *)
-
 (* One place toward the most significant end, a [0] coming in at the other. *)
 (* Word.W8.double *)
 (* [W8 -> W8] *)
@@ -101,8 +99,6 @@ End convert. (* Word.W8.convert *)
 (* Word.W8.equal_to *)
 Abbreviation equal_to := Byte.equal_to.
 
-Module rotation := Byte.rotation. (* Word.W8.rotation *)
-
 (* [W8] as a [Word.Width]: its operations, each tied to its byte by
  * computation. [Word.Laws] gives the laws of the operations from these.
  *)
@@ -146,10 +142,29 @@ End bit. (* Word.W8.Width.bit *)
 
 Module rotate. (* Word.W8.Width.rotate *)
 
-(* Word.W8.Width.rotate.left *)
-Definition left := rotate.left.
-(* Word.W8.Width.rotate.right *)
-Definition right := rotate.right.
+Module left. (* Word.W8.Width.rotate.left *)
+
+(* Word.W8.Width.rotate.left.once *)
+(* [W8 -> W8] *)
+Definition once := fun (x : W8) .
+  match x with
+  | Byte.introduction y7 y6 y5 y4 y3 y2 y1 y0 =>
+      Byte.introduction y6 y5 y4 y3 y2 y1 y0 y7
+  end.
+
+End left. (* Word.W8.Width.rotate.left *)
+
+Module right. (* Word.W8.Width.rotate.right *)
+
+(* Word.W8.Width.rotate.right.once *)
+(* [W8 -> W8] *)
+Definition once := fun (x : W8) .
+  match x with
+  | Byte.introduction y7 y6 y5 y4 y3 y2 y1 y0 =>
+      Byte.introduction y0 y7 y6 y5 y4 y3 y2 y1
+  end.
+
+End right. (* Word.W8.Width.rotate.right *)
 
 End rotate. (* Word.W8.Width.rotate *)
 
@@ -408,19 +423,33 @@ Module rotation. (* Word.W8.Width.rotation *)
 
 Module left. (* Word.W8.Width.rotation.left *)
 
-(* Word.W8.Width.rotation.left.period *)
-Definition period := Byte.rotation.left.period.
-(* Word.W8.Width.rotation.left.inverse *)
-Definition inverse := Byte.rotation.left.inverse.
+Module once. (* Word.W8.Width.rotation.left.once *)
+
+(* Word.W8.Width.rotation.left.once.inverse *)
+Theorem inverse : forall (x : W8), rotate.right.once (rotate.left.once x) = x.
+Proof.
+  intros x.
+  match &x with | introduction y7 y6 y5 y4 y3 y2 y1 y0 end.
+  quod idem est.
+Qed.
+
+End once. (* Word.W8.Width.rotation.left.once *)
 
 End left. (* Word.W8.Width.rotation.left *)
 
 Module right. (* Word.W8.Width.rotation.right *)
 
-(* Word.W8.Width.rotation.right.period *)
-Definition period := Byte.rotation.right.period.
-(* Word.W8.Width.rotation.right.inverse *)
-Definition inverse := Byte.rotation.right.inverse.
+Module once. (* Word.W8.Width.rotation.right.once *)
+
+(* Word.W8.Width.rotation.right.once.inverse *)
+Theorem inverse : forall (x : W8), rotate.left.once (rotate.right.once x) = x.
+Proof.
+  intros x.
+  match &x with | introduction y7 y6 y5 y4 y3 y2 y1 y0 end.
+  quod idem est.
+Qed.
+
+End once. (* Word.W8.Width.rotation.right.once *)
 
 End right. (* Word.W8.Width.rotation.right *)
 

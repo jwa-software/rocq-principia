@@ -66,10 +66,25 @@ End bit. (* Word.Width.bit *)
 
 Module rotate. (* Word.Width.rotate *)
 
-(* Word.Width.rotate.left *)
-Parameter Inline left : T -> Nat0.Fast -> T.
-(* Word.Width.rotate.right *)
-Parameter Inline right : T -> Nat0.Fast -> T.
+Module left. (* Word.Width.rotate.left *)
+
+(* The bits moved one place to the left, the highest coming back at the
+ * lowest place.
+ *)
+(* Word.Width.rotate.left.once *)
+Parameter Inline once : T -> T.
+
+End left. (* Word.Width.rotate.left *)
+
+Module right. (* Word.Width.rotate.right *)
+
+(* The bits moved one place to the right, the lowest coming back at the
+ * highest place.
+ *)
+(* Word.Width.rotate.right.once *)
+Parameter Inline once : T -> T.
+
+End right. (* Word.Width.rotate.right *)
 
 End rotate. (* Word.Width.rotate *)
 
@@ -243,21 +258,23 @@ Module rotation. (* Word.Width.rotation *)
 
 Module left. (* Word.Width.rotation.left *)
 
-(* Word.Width.rotation.left.period *)
-Parameter period : forall (x : T), rotate.left x bits = x.
+Module once. (* Word.Width.rotation.left.once *)
 
-(* Word.Width.rotation.left.inverse *)
-Parameter inverse : forall (x : T) (k : Nat0.Fast), rotate.right (rotate.left x k) k = x.
+(* Word.Width.rotation.left.once.inverse *)
+Parameter inverse : forall (x : T), rotate.right.once (rotate.left.once x) = x.
+
+End once. (* Word.Width.rotation.left.once *)
 
 End left. (* Word.Width.rotation.left *)
 
 Module right. (* Word.Width.rotation.right *)
 
-(* Word.Width.rotation.right.period *)
-Parameter period : forall (x : T), rotate.right x bits = x.
+Module once. (* Word.Width.rotation.right.once *)
 
-(* Word.Width.rotation.right.inverse *)
-Parameter inverse : forall (x : T) (k : Nat0.Fast), rotate.left (rotate.right x k) k = x.
+(* Word.Width.rotation.right.once.inverse *)
+Parameter inverse : forall (x : T), rotate.left.once (rotate.right.once x) = x.
+
+End once. (* Word.Width.rotation.right.once *)
 
 End right. (* Word.Width.rotation.right *)
 
@@ -398,6 +415,80 @@ Definition right := fun (x : W.T) (k : Nat0.Fast) .
   end.
 
 End shift. (* Word.Laws.shift *)
+
+Module rotate. (* Word.Laws.rotate *)
+
+Module left. (* Word.Laws.rotate.left *)
+
+(* Word.Laws.rotate.left.once *)
+(* [W.T -> W.T] *)
+Definition once := W.rotate.left.once.
+
+Module nat. (* Word.Laws.rotate.left.nat *)
+
+(* [k] places toward the most significant end, each bit leaving there coming
+ * back at the other, read off the bits of [k]: [k :: 0] rotates by [k]
+ * twice, [k :: 1] twice and then one place.
+ *)
+(* Word.Laws.rotate.left.nat.fast *)
+(* [W.T -> Nat.Fast -> W.T] *)
+Fixpoint fast (x : W.T) (k : Nat.Fast) : W.T :=
+  match k with
+  | Nat.Fast.Unity         => once x
+  | Nat.Fast.AppendZero k' => fast (fast x k') k'
+  | Nat.Fast.AppendOne k'  => once (fast (fast x k') k')
+  end.
+
+End nat. (* Word.Laws.rotate.left.nat *)
+
+End left. (* Word.Laws.rotate.left *)
+
+Module right. (* Word.Laws.rotate.right *)
+
+(* Word.Laws.rotate.right.once *)
+(* [W.T -> W.T] *)
+Definition once := W.rotate.right.once.
+
+Module nat. (* Word.Laws.rotate.right.nat *)
+
+(* [k] places toward the least significant end, each bit leaving there
+ * coming back at the other; [k :: 1] takes its one place first, the reverse
+ * of [rotate.left.nat.fast], so that each undoes the other.
+ *)
+(* Word.Laws.rotate.right.nat.fast *)
+(* [W.T -> Nat.Fast -> W.T] *)
+Fixpoint fast (x : W.T) (k : Nat.Fast) : W.T :=
+  match k with
+  | Nat.Fast.Unity         => once x
+  | Nat.Fast.AppendZero k' => fast (fast x k') k'
+  | Nat.Fast.AppendOne k'  => fast (fast (once x) k') k'
+  end.
+
+End nat. (* Word.Laws.rotate.right.nat *)
+
+End right. (* Word.Laws.rotate.right *)
+
+(* A rotation by [W.bits] places gives the word back, so [k] is taken modulo
+ * [W.bits] first.
+ *)
+(* Word.Laws.rotate.left *)
+(* [W.T -> Nat0.Fast -> W.T] *)
+Definition left := fun (x : W.T) (k : Nat0.Fast) .
+  match (k %. W.bits)%nat0_fast with
+  | Nat0.Fast.Zero       => x
+  | Nat0.Fast.Positive n => left.nat.fast x n
+  end.
+
+(* As [rotate.left], [k] taken modulo [W.bits] first. *)
+(* Word.Laws.rotate.right *)
+(* [W.T -> Nat0.Fast -> W.T] *)
+Definition right := fun (x : W.T) (k : Nat0.Fast) .
+  match (k %. W.bits)%nat0_fast with
+  | Nat0.Fast.Zero       => x
+  | Nat0.Fast.Positive n => right.nat.fast x n
+  end.
+
+End rotate. (* Word.Laws.rotate *)
 
 Module conversion. (* Word.Laws.conversion *)
 
@@ -1459,5 +1550,151 @@ Proof.
 Qed.
 
 End equality. (* Word.Laws.equality *)
+
+Module rotation. (* Word.Laws.rotation *)
+
+(* A number leaves no remainder by itself. *)
+(* Word.Laws.rotation.remainder_vanishing *)
+Local Lemma remainder_vanishing
+  : forall (m : Nat.Fast), (Nat0.Fast.Positive m %. m = 0)%nat0_fast.
+Proof.
+  intros m.
+  mutatis mutandis in |- *.
+  let d := Nat.Fast.convert.into.nat &m in |- *.
+  ipso
+    (modus aequans
+      (Nat0.divisibility.remainder (Nat0.Positive &d) &d),
+      (Nat0.divisibility.reflexivity (Nat0.Positive &d))).
+Qed.
+
+Module left. (* Word.Laws.rotation.left *)
+
+(* Word.Laws.rotation.left.period *)
+Theorem period : forall (x : W.T), rotate.left x W.bits = x.
+Proof.
+  intros x.
+  simpl rotate.left in |- *.
+  leibniz (remainder_vanishing W.bits) in |- *.
+  quod idem est.
+Qed.
+
+(* Word.Laws.rotation.left.inverse *)
+Theorem inverse
+  : forall (x : W.T) (k : Nat0.Fast), rotate.right (rotate.left x k) k = x.
+Proof.
+  lemma placed
+    : forall (y : W.T),
+        rotate.right.nat.fast (rotate.left.nat.fast y Nat.Fast.Unity) Nat.Fast.Unity = y.
+  {
+    ipso W.rotation.left.once.inverse.
+  }
+  lemma undone
+    : forall (n : Nat.Fast) (y : W.T), rotate.right.nat.fast (rotate.left.nat.fast y n) n = y.
+  {
+    intro n.
+    match n with | Unity | AppendZero (n' by IH) | AppendOne (n' by IH) end per Nat.Fast.induction.
+    - ipso &placed.
+    - intros y.
+      simpl in |- *.
+      leibniz (&IH (rotate.left.nat.fast &y &n')), (&IH &y) in |- *.
+      quod idem est.
+    - intros y.
+      lemma unfolding
+        : rotate.right.nat.fast
+            (rotate.left.nat.fast &y (Nat.Fast.AppendOne &n')) (Nat.Fast.AppendOne &n')
+          = rotate.right.nat.fast
+              (rotate.right.nat.fast
+                (rotate.right.nat.fast
+                  (rotate.left.nat.fast
+                    (rotate.left.nat.fast (rotate.left.nat.fast &y &n') &n')
+                    Nat.Fast.Unity)
+                  Nat.Fast.Unity)
+                &n')
+              &n'.
+      {
+        quod idem est.
+      }
+      leibniz
+        &unfolding,
+        (&placed (rotate.left.nat.fast (rotate.left.nat.fast &y &n') &n')),
+        (&IH (rotate.left.nat.fast &y &n')),
+        (&IH &y)
+        in |- *.
+      quod idem est.
+  }
+  intros x k.
+  simpl rotate.left, rotate.right in |- *.
+  match ((&k %. W.bits)%nat0_fast) with | Zero | Positive n end.
+  - quod idem est.
+  - ipso (&undone &n &x).
+Qed.
+
+End left. (* Word.Laws.rotation.left *)
+
+Module right. (* Word.Laws.rotation.right *)
+
+(* Word.Laws.rotation.right.period *)
+Theorem period : forall (x : W.T), rotate.right x W.bits = x.
+Proof.
+  intros x.
+  simpl rotate.right in |- *.
+  leibniz (remainder_vanishing W.bits) in |- *.
+  quod idem est.
+Qed.
+
+(* Word.Laws.rotation.right.inverse *)
+Theorem inverse
+  : forall (x : W.T) (k : Nat0.Fast), rotate.left (rotate.right x k) k = x.
+Proof.
+  lemma placed
+    : forall (y : W.T),
+        rotate.left.nat.fast (rotate.right.nat.fast y Nat.Fast.Unity) Nat.Fast.Unity = y.
+  {
+    ipso W.rotation.right.once.inverse.
+  }
+  lemma undone
+    : forall (n : Nat.Fast) (y : W.T), rotate.left.nat.fast (rotate.right.nat.fast y n) n = y.
+  {
+    intro n.
+    match n with | Unity | AppendZero (n' by IH) | AppendOne (n' by IH) end per Nat.Fast.induction.
+    - ipso &placed.
+    - intros y.
+      simpl in |- *.
+      leibniz (&IH (rotate.right.nat.fast &y &n')), (&IH &y) in |- *.
+      quod idem est.
+    - intros y.
+      lemma unfolding
+        : rotate.left.nat.fast
+            (rotate.right.nat.fast &y (Nat.Fast.AppendOne &n')) (Nat.Fast.AppendOne &n')
+          = rotate.left.nat.fast
+              (rotate.left.nat.fast
+                (rotate.left.nat.fast
+                  (rotate.right.nat.fast
+                    (rotate.right.nat.fast (rotate.right.nat.fast &y Nat.Fast.Unity) &n')
+                    &n')
+                  &n')
+                &n')
+              Nat.Fast.Unity.
+      {
+        quod idem est.
+      }
+      leibniz
+        &unfolding,
+        (&IH (rotate.right.nat.fast (rotate.right.nat.fast &y Nat.Fast.Unity) &n')),
+        (&IH (rotate.right.nat.fast &y Nat.Fast.Unity)),
+        (&placed &y)
+        in |- *.
+      quod idem est.
+  }
+  intros x k.
+  simpl rotate.left, rotate.right in |- *.
+  match ((&k %. W.bits)%nat0_fast) with | Zero | Positive n end.
+  - quod idem est.
+  - ipso (&undone &n &x).
+Qed.
+
+End right. (* Word.Laws.rotation.right *)
+
+End rotation. (* Word.Laws.rotation *)
 
 End Laws. (* Word.Laws *)
