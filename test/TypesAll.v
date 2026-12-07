@@ -940,6 +940,14 @@ Example types_all_delivers_kleene3_strong_or_idempotent
   : forall (v : Kleene3), Kleene3.Strong.or v v = v
   := Idempotent.idempotence.
 
+Example types_all_delivers_kleene3_weak_and_idempotent
+  : forall (v : Kleene3), Kleene3.Weak.and v v = v
+  := Idempotent.idempotence.
+
+Example types_all_delivers_kleene3_weak_or_idempotent
+  : forall (v : Kleene3), Kleene3.Weak.or v v = v
+  := Idempotent.idempotence.
+
 Example types_all_computes_power_nat
   : Power.nat Nat.max 5%n 3%n = 3%n
   := Identity.reflexivity _.

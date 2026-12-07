@@ -309,6 +309,79 @@ Example types_base_all_computes_kleene3_test_not_false_unknown
   : Kleene3.test.not.false Kleene3.unknown = true
   := Identity.reflexivity _.
 
+Example types_base_all_computes_kleene3_weak_and_unknown_false
+  : (Kleene3.unknown && Kleene3.false)%k3_weak = Kleene3.unknown
+  := Identity.reflexivity _.
+
+Example types_base_all_computes_kleene3_weak_or_unknown_true
+  : (Kleene3.unknown || Kleene3.true)%k3_weak = Kleene3.unknown
+  := Identity.reflexivity _.
+
+Example types_base_all_computes_kleene3_weak_without_absorption
+  : (Kleene3.false && (Kleene3.false || Kleene3.unknown))%k3_weak = Kleene3.unknown
+  := Identity.reflexivity _.
+
+Example types_base_all_delivers_kleene3_weak_de_morgan
+  : forall (v1 : Kleene3) (v2 : Kleene3),
+      (! (v1 && v2))%k3_weak = (! v1 || ! v2)%k3_weak
+  := Kleene3.Weak.negation.De.Morgan.conjunction.
+
+Example types_base_all_delivers_kleene3_weak_kleene_condition
+  : forall (v1 : Kleene3) (v2 : Kleene3), (v1 && ! v1 <= v2 || ! v2)%k3_weak
+  := Kleene3.Weak.negation.Kleene.
+
+Example types_base_all_delivers_kleene3_weak_conjunction_annihilation
+  : forall (v : Kleene3),
+      (Kleene3.unknown && v)%k3_weak = Kleene3.unknown
+    /\ (v && Kleene3.unknown)%k3_weak = Kleene3.unknown
+  := Kleene3.Weak.conjunction.annihilation.
+
+Example types_base_all_delivers_kleene3_weak_disjunction_annihilation
+  : forall (v : Kleene3),
+      (Kleene3.unknown || v)%k3_weak = Kleene3.unknown
+    /\ (v || Kleene3.unknown)%k3_weak = Kleene3.unknown
+  := Kleene3.Weak.disjunction.annihilation.
+
+Example types_base_all_delivers_kleene3_weak_conjunction_unknown_specification
+  : forall (v1 : Kleene3) (v2 : Kleene3),
+      (v1 && v2)%k3_weak = Kleene3.unknown <-> v1 = Kleene3.unknown \/ v2 = Kleene3.unknown
+  := Kleene3.Weak.conjunction.unknown.specification.
+
+Example types_base_all_delivers_kleene3_weak_disjunction_unknown_specification
+  : forall (v1 : Kleene3) (v2 : Kleene3),
+      (v1 || v2)%k3_weak = Kleene3.unknown <-> v1 = Kleene3.unknown \/ v2 = Kleene3.unknown
+  := Kleene3.Weak.disjunction.unknown.specification.
+
+Example types_base_all_delivers_kleene3_weak_conjunction_truth_specification
+  : forall (v1 : Kleene3) (v2 : Kleene3),
+      (v1 && v2)%k3_weak = Kleene3.true <-> v1 = Kleene3.true /\ v2 = Kleene3.true
+  := Kleene3.Weak.conjunction.truth.specification.
+
+Example types_base_all_delivers_kleene3_weak_disjunction_falsity_specification
+  : forall (v1 : Kleene3) (v2 : Kleene3),
+      (v1 || v2)%k3_weak = Kleene3.false <-> v1 = Kleene3.false /\ v2 = Kleene3.false
+  := Kleene3.Weak.disjunction.falsity.specification.
+
+Example types_base_all_delivers_kleene3_weak_information_monotonicity_conjunction
+  : forall (v1 : Kleene3) (v1' : Kleene3) (v2 : Kleene3) (v2' : Kleene3),
+      (v1 [= v1')%k3 -> (v2 [= v2')%k3 -> (v1 && v2 [= v1' && v2')%k3_weak
+  := @Kleene3.Weak.information.monotonicity.conjunction.
+
+Example types_base_all_delivers_kleene3_weak_information_approximation_conjunction
+  : forall (v1 : Kleene3) (v2 : Kleene3),
+      (Kleene3.Weak.and v1 v2 [= Kleene3.Strong.and v1 v2)%k3
+  := Kleene3.Weak.information.approximation.conjunction.
+
+Example types_base_all_delivers_kleene3_weak_information_approximation_disjunction
+  : forall (v1 : Kleene3) (v2 : Kleene3),
+      (Kleene3.Weak.or v1 v2 [= Kleene3.Strong.or v1 v2)%k3
+  := Kleene3.Weak.information.approximation.disjunction.
+
+Example types_base_all_delivers_kleene3_weak_information_approximation_implication
+  : forall (v1 : Kleene3) (v2 : Kleene3),
+      (Kleene3.Weak.implies v1 v2 [= Kleene3.Strong.implies v1 v2)%k3
+  := Kleene3.Weak.information.approximation.implication.
+
 Example types_base_all_delivers_unit
   : Unit
   := Unit.introduction.

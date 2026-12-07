@@ -69,6 +69,10 @@ Delimit Scope principia_kleene3_scope with k3.
 Declare Scope principia_kleene3_strong_scope.
 Delimit Scope principia_kleene3_strong_scope with k3_strong.
 
+(* The connectives of [Kleene3.Weak], with the negation and the orders. *)
+Declare Scope principia_kleene3_weak_scope.
+Delimit Scope principia_kleene3_weak_scope with k3_weak.
+
 (* The [Bit] operations, delimited but not opened, each spelled with a dot
  * ([~.], [&.], [|.], [^.]) apart from the [Bool] ones: a bit is a binary
  * digit and a [Bool] a truth value.

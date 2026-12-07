@@ -377,10 +377,16 @@ let () =
      && Integer.coprime (integer (-8)) (integer 15));
   check
     "Kleene3.Strong.and"
-    (Kleene3.Strong.coq_and Kleene3.Coq_unknown Kleene3.Coq_false = Kleene3.Coq_false);
+    (Coq_Kleene3.Strong.coq_and Kleene3.Coq_unknown Kleene3.Coq_false = Kleene3.Coq_false);
   check
     "Kleene3.Strong.or"
-    (Kleene3.Strong.coq_or Kleene3.Coq_unknown Kleene3.Coq_true = Kleene3.Coq_true);
+    (Coq_Kleene3.Strong.coq_or Kleene3.Coq_unknown Kleene3.Coq_true = Kleene3.Coq_true);
+  check
+    "Kleene3.Weak.and"
+    (Coq0_Kleene3.Weak.coq_and Kleene3.Coq_unknown Kleene3.Coq_false = Kleene3.Coq_unknown);
+  check
+    "Kleene3.Weak.or"
+    (Coq0_Kleene3.Weak.coq_or Kleene3.Coq_unknown Kleene3.Coq_true = Kleene3.Coq_unknown);
   check "bool" (Bool.coq_and true false = false && Bool.coq_or false true = true);
   check
     "option"

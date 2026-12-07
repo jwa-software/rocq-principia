@@ -48,6 +48,8 @@ Extraction "Principia.ml"
   Principia.Types.Base.Comparison.Comparison
   Principia.Types.Base.Empty.Empty
   Principia.Types.Base.Kleene3.Kleene3
+  Principia.Types.Base.Kleene3.Strong.Kleene3.Strong
+  Principia.Types.Base.Kleene3.Weak.Kleene3.Weak
   Principia.Types.Base.Unit.Unit
   Principia.Coding.Calendar.Month.Month
   Principia.Coding.Calendar.Weekday.Weekday
