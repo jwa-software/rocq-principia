@@ -312,6 +312,21 @@ Definition divide := fun (x : Signed) (d : Nat.Fast) .
 Notation "x /. y" := (divide x y) (only parsing)
   : principia_bin_signed_scope.
 
+(* The remainder of [/.], with the sign of [x]: [-7] by [3] is [-2] with
+ * remainder [-1].
+ *)
+(* Bin.Signed.modulo *)
+(* [Signed -> Nat.Fast -> Signed] *)
+Definition modulo := fun (x : Signed) (d : Nat.Fast) .
+  match x with
+  | - p => negate (convert.from.nat0.fast (p %. d)%nat0_fast)
+  | 0   => 0
+  | + p => convert.from.nat0.fast (p %. d)%nat0_fast
+  end.
+
+Notation "x %. y" := (modulo x y) (only parsing)
+  : principia_bin_signed_scope.
+
 (* The division that rounds down, so that its remainder is never negative,
  * computed as [Integer.divide.floored] and [Integer.modulo.floored] are.
  *)
@@ -809,6 +824,38 @@ Proof.
     quod idem est.
 Qed.
 
+(* Bin.Signed.conversion.modulo *)
+Theorem modulo
+  : forall (x : Signed) (d : Nat.Fast),
+      convert.into.integer (x %. d) = (convert.into.integer x %. Nat.Fast.convert.into.nat d)%z.
+Proof.
+  intros x d.
+  match &x with | p | | p end.
+  -
+    let proof c
+      : Nat0.Fast.convert.into.nat0 (p %. &d)%nat0_fast
+        = (Nat.Fast.convert.into.nat &p %. Nat.Fast.convert.into.nat &d)%n0
+      := Nat0.Fast.conversion.modulo p &d.
+    simpl modulo in |- *.
+    simpl convert.into.integer at 2 in |- *.
+    simpl Integer.modulo in |- *.
+    leibniz (conversion.negation (convert.from.nat0.fast (p %. &d)%nat0_fast)),
+      (conversion.embedding (p %. &d)%nat0_fast), &c in |- *.
+    quod idem est.
+  -
+    quod idem est.
+  -
+    let proof c
+      : Nat0.Fast.convert.into.nat0 (p %. &d)%nat0_fast
+        = (Nat.Fast.convert.into.nat &p %. Nat.Fast.convert.into.nat &d)%n0
+      := Nat0.Fast.conversion.modulo p &d.
+    simpl modulo in |- *.
+    simpl convert.into.integer at 2 in |- *.
+    simpl Integer.modulo in |- *.
+    leibniz (conversion.embedding (p %. &d)%nat0_fast), &c in |- *.
+    quod idem est.
+Qed.
+
 (* Bin.Signed.conversion.ramp *)
 Theorem ramp
   : forall (x : Signed), Nat0.Fast.convert.into.nat0 (ramp x) = Integer.ramp (convert.into.integer x).
@@ -942,6 +989,7 @@ End modulo. (* Bin.Signed.conversion.modulo *)
     :: constr:(@Bin.Signed.conversion.multiplication)
     :: constr:(@Bin.Signed.conversion.division)
     :: constr:(@Bin.Signed.conversion.division.floored)
+    :: constr:(@Bin.Signed.conversion.modulo)
     :: constr:(@Bin.Signed.conversion.modulo.floored)
     :: constr:(@Bin.Signed.conversion.ramp)
     :: constr:(@Bin.Signed.conversion.magnitude)

@@ -427,6 +427,25 @@ Example types_number_all_delivers_integer_divide
       Integer.abs (Integer.divide x d) = Nat0.divide (Integer.abs x) d
   := Integer.division.magnitude.
 
+Example types_number_all_computes_integer_modulo
+  : (7 %. 3%n)%z = 1%z
+    /\ ((-7) %. 3%n)%z = (-1)%z
+    /\ ((-6) %. 3%n)%z = 0%z
+    /\ ((-1) %. 3%n)%z = (-1)%z
+  := conjoin (Identity.reflexivity _),
+     (conjoin (Identity.reflexivity _),
+      (conjoin (Identity.reflexivity _), (Identity.reflexivity _))).
+
+Example types_number_all_delivers_integer_division_dividend_reconstruction
+  : forall (x : Integer) (d : Nat),
+      ((x /. d) * Integer.Positive d + (x %. d))%z = x
+  := Integer.division.dividend.reconstruction.
+
+Example types_number_all_delivers_integer_division_remainder_magnitude
+  : forall (x : Integer) (d : Nat),
+      Integer.abs (Integer.modulo x d) = Nat0.modulo (Integer.abs x) d
+  := Integer.division.remainder.magnitude.
+
 Example types_number_all_computes_integer_divide_floored
   : Integer.divide.floored 7%z 3%n = 2%z
     /\ Integer.divide.floored (-6)%z 3%n = (-2)%z
