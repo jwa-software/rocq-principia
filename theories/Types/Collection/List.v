@@ -4033,11 +4033,11 @@ Proof.
         simpl in &h.
         leibniz &h in |- *.
         match (&p &a) with | | end; match (&p &c) with | | end;
-          try quod idem est, ipso (&left_incrementation _ _).
+          try [quod idem est | ipso (&left_incrementation _ _)].
       * simpl in &IH2 |- *.
         leibniz &IH2 in |- *.
         match (&p &a) with | | end; match (&p &c) with | | end;
-          try quod idem est, ipso (&right_incrementation _ _).
+          try [quod idem est | ipso (&right_incrementation _ _)].
 Qed.
 
 (* List.merging.sortedness *)

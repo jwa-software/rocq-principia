@@ -516,8 +516,8 @@ Proof.
   match &x1 with | introduction y1 m1 d1 a1 end.
   match &x2 with | introduction y2 m2 d2 a2 end.
   simpl compare, year, month, day in &h.
-  match (Nat.Fast.compare &y1 &y2) with | | | end |- cy; try? ex &h quodlibet.
-  match (Month.compare &m1 &m2) with | | | end |- cm; try? ex &h quodlibet.
+  match (Nat.Fast.compare &y1 &y2) with | | | end |- cy; try? [ex &h quodlibet].
+  match (Month.compare &m1 &m2) with | | | end |- cm; try? [ex &h quodlibet].
   match (Nat.Fast.comparison.specification &y1 &y2) with | _ year_equality end.
   match (Month.comparison.specification &m1 &m2) with | _ month_equality end.
   match (Nat.Fast.comparison.specification &d1 &d2) with | _ day_equality end.
@@ -2020,7 +2020,7 @@ Proof.
     leibniz &inverted in |- *.
     ipso &bounded.
   }
-  match (Nat0.Fast.compare (r /. d) 3) with | | | end |- c; try? ipso (disjoin &remainder, _).
+  match (Nat0.Fast.compare (r /. d) 3) with | | | end |- c; try? [ipso (disjoin &remainder, _)].
   lemma reversed : Nat0.Fast.compare 3 (r /. d) = Comparison.Less.
   {
     leibniz (Nat0.Fast.comparison.antisymmetry 3 (r /. d)), &c in |- *.

@@ -144,7 +144,7 @@ The injectivity law says that two values with the same conversion are the same v
 Theorem injectivity : forall {s : Switch} {t : Switch}, into s = into t -> s = t.
 Proof.
   intros s t e.
-  match &s with | | end; match &t with | | end; try quod idem est, ex &e quodlibet.
+  match &s with | | end; match &t with | | end; try [quod idem est | ex &e quodlibet].
 Qed.
 ```
 
@@ -307,4 +307,4 @@ The header of [`theories/Core/Tactic/MUTATIS_MUTANDIS.v`](../../theories/Core/Ta
 
 ---
 
-*Last revision: 2026-12-06*
+*Last revision: 2026-12-07*

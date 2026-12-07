@@ -2092,7 +2092,7 @@ Theorem identity : forall (c : Rational), Zero <= c -> abs c = c.
 Proof.
   intros c h.
   simpl abs in |- *.
-  match (compare &c Zero) with | | | end |- k; try? quod idem est.
+  match (compare &c Zero) with | | | end |- k; try? [quod idem est].
   match (comparison.specification &c Zero) with | strict _ end.
   let proof l := modus aequans &strict, &k.
   lemma loop : &c < &c.

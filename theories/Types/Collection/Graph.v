@@ -1961,7 +1961,7 @@ Proof.
   {
     intros b1 b2 h.
     match &b1 with | | end; match &b2 with | | end;
-      try quod idem est, ex (modus aequans &h, (refl true)) quodlibet.
+      try [quod idem est | ex (modus aequans &h, (refl true)) quodlibet].
   }
   simpl test.equivalent in |- *.
   let proof both

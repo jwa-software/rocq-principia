@@ -26,36 +26,36 @@ Example tactic_all_delivers_try
   : forall (A : Prop) (B : Prop) (_ : A) (_ : B), A.
 Proof.
   intros A B a b.
-  try ipso &b, ipso &a.
+  try [ipso &b | ipso &a].
 Qed.
 
 Example tactic_all_delivers_try_with_one_tactic
   : forall (A : Prop) (_ : A), A.
 Proof.
   intros A a.
-  try ipso &a.
+  try [ipso &a].
 Qed.
 
 Example tactic_all_delivers_try_in_parentheses
   : forall (A : Prop) (B : Prop) (_ : A) (_ : B), A.
 Proof.
   intros A B a b.
-  try (ipso &b), (ipso &a).
+  try [ipso &b | ipso &a].
 Qed.
 
 Example tactic_all_delivers_try_with_a_sequence
   : forall (A : Prop) (_ : A), A.
 Proof.
   intro A.
-  try (intro a; ipso &a).
+  try [intro a; ipso &a].
 Qed.
 
 Example tactic_all_delivers_try_refusing
   : forall (A : Prop) (B : Prop) (_ : A) (_ : B), A.
 Proof.
   intros A B a b.
-  refuses "try: no tactic of the list closes the goal" try ipso &b.
-  refuses "try: no tactic of the list closes the goal" try ipso &b, ipso &b.
+  refuses "try: no tactic of the list closes the goal" try [ipso &b].
+  refuses "try: no tactic of the list closes the goal" try [ipso &b | ipso &b].
   ipso &a.
 Qed.
 
@@ -63,7 +63,7 @@ Example tactic_all_delivers_try_refusing_a_tactic_that_leaves_the_goal
   : forall (A : Prop) (_ : A), A.
 Proof.
   intro A.
-  refuses "try: no tactic of the list closes the goal" try intro a.
+  refuses "try: no tactic of the list closes the goal" try [intro a].
   intro a.
   ipso &a.
 Qed.
@@ -72,15 +72,15 @@ Example tactic_all_delivers_try_lenient
   : forall (A : Prop) (B : Prop) (_ : A) (_ : B), A.
 Proof.
   intros A B a b.
-  try? ipso &b, ipso &a.
+  try? [ipso &b | ipso &a].
 Qed.
 
 Example tactic_all_delivers_try_lenient_leaving_the_goal
   : forall (A : Prop) (B : Prop) (_ : A) (_ : B), A.
 Proof.
   intros A B a b.
-  try? ipso &b.
-  try? ipso &b, ipso &b.
+  try? [ipso &b].
+  try? [ipso &b | ipso &b].
   ipso &a.
 Qed.
 
@@ -88,7 +88,7 @@ Example tactic_all_delivers_try_lenient_restoring_the_goal
   : forall (A : Prop) (_ : A), A.
 Proof.
   intro A.
-  try? intro a.
+  try? [intro a].
   intro a.
   ipso &a.
 Qed.
@@ -97,7 +97,7 @@ Example tactic_all_delivers_try_verbose_refusing
   : forall (A : Prop) (B : Prop) (_ : A) (_ : B), A.
 Proof.
   intros A B a b.
-  refuses "try: no tactic of the list closes the goal" try verbose ipso &b.
+  refuses "try: no tactic of the list closes the goal" try verbose [ipso &b].
   ipso &a.
 Qed.
 

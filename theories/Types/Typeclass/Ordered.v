@@ -189,7 +189,7 @@ Proof.
   simpl equal_to in |- *.
   divide et impera.
   - intro e.
-    match (compare m n) with | | | end |- c; try? ex e quodlibet.
+    match (compare m n) with | | | end |- c; try? [ex e quodlibet].
     match (Ordered.specification m n) with | _ s end.
     ipso (modus aequans s, c).
   - intro h.
@@ -527,7 +527,7 @@ Proof.
       ipso (disjoin (modus aequans s, c), _).
     + ipso (disjoin (symm e), _).
   - intro h.
-    match (compare m n) with | | | end |- c; try? quod idem est.
+    match (compare m n) with | | | end |- c; try? [quod idem est].
     match h with | e | lt1 end.
     + ipso e.
     + match (Ordered.specification m n) with | s _ end.
@@ -550,7 +550,7 @@ Proof.
   intros A compare lt C l r.
   simpl min in |- *.
   simpl Closure.Reflexive in |- *.
-  match (compare l r) with | | | end |- c; try? ipso (disjoin (refl l), _).
+  match (compare l r) with | | | end |- c; try? [ipso (disjoin (refl l), _)].
   ipso (disjoin _, (modus aequans
                       (comparison.strict.transposition.specification l r), c)).
 Qed.
@@ -709,7 +709,7 @@ Proof.
     + ipso (disjoin _, (modus aequans
                           (comparison.strict.transposition.specification m n), c)).
   - intro h.
-    match (compare m n) with | | | end |- c; try? quod idem est.
+    match (compare m n) with | | | end |- c; try? [quod idem est].
     match h with | e | gt end.
     + ipso e.
     + modus aequans (comparison.strict.transposition.specification m n), &gt |- e.
@@ -771,7 +771,7 @@ Proof.
   intros A compare lt C l r.
   simpl max in |- *.
   simpl Closure.Reflexive in |- *.
-  match (compare l r) with | | | end |- c; try? ipso (disjoin (refl l), _).
+  match (compare l r) with | | | end |- c; try? [ipso (disjoin (refl l), _)].
   match (Ordered.specification l r) with | s _ end.
   ipso (disjoin _, (modus aequans s, c)).
 Qed.

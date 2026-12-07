@@ -104,7 +104,7 @@ Each tactic has a page. A page shows the state before and after the tactic as Ro
 | `rename h into g`, `clear h` | [`mv &h g`, `rm &h`](tactics/mv-rm.md) |
 | `revert h`, `generalize dependent h` | [`extro &h`, `extros &h1 &h2`](tactics/extro.md) |
 | `symmetry in h`, `symmetry` | [`symm in &h`, <code>symm in &#124;- *</code>](tactics/equality.md) |
-| <code>solve [a &#124; b]</code>, <code>try solve [a &#124; b]</code> | [`try a, b`, `try? a, b`](tactics/try.md) |
+| <code>solve [a &#124; b]</code>, <code>try solve [a &#124; b]</code> | [<code>try [a &#124; b]</code>, <code>try? [a &#124; b]</code>](tactics/try.md) |
 
 Some tactics of Rocq have no counterpart, because a proof here names every fact it uses:
 
@@ -195,7 +195,7 @@ Example last
 Proof.
   intros m e.
   match &m with | | | | | | | | | | | | end; simpl Month.next in &e;
-    try ex &e quodlibet, quod idem est.
+    try [ex &e quodlibet | quod idem est].
 Qed.
 ```
 
@@ -253,4 +253,4 @@ The page of [`mutatis mutandis`](tactics/mutatis-mutandis.md) shows what moves a
 
 ---
 
-*Last revision: 2026-12-06*
+*Last revision: 2026-12-07*

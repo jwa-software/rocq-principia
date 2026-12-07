@@ -7,15 +7,14 @@ From Ltac2 Require Control Int Message.
 
 (* try: the goal is closed by the first tactic of a list that closes it.
  *
- *   try <t1>, <t2>, ...             an error when no tactic of the list
- *                                   closes the goal
- *   try [<t1> | <t2> | ...]         as [try], the list in brackets
- *   try? <t1>, <t2>, ...            the goal is left as it was, with no
- *                                   error, when none closes it
- *   try verbose <t1>, <t2>, ...     as [try], and a success prints which
- *                                   tactic it was
- *   try? verbose <t1>, <t2>, ...    as [try?], and each goal prints which
- *                                   tactic closed it, or that none did
+ *   try [<t1> | <t2> | ...]           an error when no tactic of the list
+ *                                     closes the goal
+ *   try? [<t1> | <t2> | ...]          the goal is left as it was, with no
+ *                                     error, when none closes it
+ *   try verbose [<t1> | <t2> | ...]   as [try], and a success prints which
+ *                                     tactic it was
+ *   try? verbose [<t1> | <t2> | ...]  as [try?], and each goal prints which
+ *                                     tactic closed it, or that none did
  *
  * The list holds one tactic or more, tried from the left; the first that
  * closes the goal is used and those after it are not run. A tactic closes
@@ -27,11 +26,9 @@ From Ltac2 Require Control Int Message.
  * analysis may be closed by different tactics of the list, and [try?] closes
  * those it can and leaves the others.
  *
- * A tactic of the list stands bare, [try ex &e quodlibet, quod idem est],
- * or in parentheses. It takes parentheses when it is a sequence,
- * [(simpl in |- *; quod idem est)], and when it ends in a list of its own
- * that commas separate. In brackets the tactics are separated by [|] and
- * none takes parentheses: [try [simpl in |- *; quod idem est | ex &e quodlibet]].
+ * The tactics of the list are separated by [|] and take no parentheses, a
+ * sequence and a tactic with commas of its own included:
+ * [try [simpl in |- *; quod idem est | euclid a = c per &e1, &e2]].
  *
  * The line a [verbose] form prints names the tactic by its place in the
  * list, [try: tactic 2 closes the goal], one line for each goal closed, in
@@ -82,17 +79,14 @@ Ltac2 try_tactic
   (name : string) (lenient : bool) (verbose : bool) (ts : (unit -> unit) list) : unit :=
   Control.enter (fun () => Control.once (fun () => try_first name lenient verbose 1 ts)).
 
-Ltac2 Notation "try" ts(list1(thunk(tactic(1)), ",")) :=
-  try_tactic "try" false false ts.
-
 Ltac2 Notation "try" "[" ts(list1(thunk(tactic(6)), "|")) "]" :=
   try_tactic "try" false false ts.
 
-Ltac2 Notation "try?" ts(list1(thunk(tactic(1)), ",")) :=
+Ltac2 Notation "try?" "[" ts(list1(thunk(tactic(6)), "|")) "]" :=
   try_tactic "try?" true false ts.
 
-Ltac2 Notation "try" "verbose" ts(list1(thunk(tactic(1)), ",")) :=
+Ltac2 Notation "try" "verbose" "[" ts(list1(thunk(tactic(6)), "|")) "]" :=
   try_tactic "try" false true ts.
 
-Ltac2 Notation "try?" "verbose" ts(list1(thunk(tactic(1)), ",")) :=
+Ltac2 Notation "try?" "verbose" "[" ts(list1(thunk(tactic(6)), "|")) "]" :=
   try_tactic "try?" true true ts.
