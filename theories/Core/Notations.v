@@ -238,6 +238,10 @@ Delimit Scope principia_container_scope with container.
 Declare Scope principia_lattice_scope.
 Delimit Scope principia_lattice_scope with lattice.
 
+(* The Hoare triples of [Imp]: [({{ p }} c {{ q }})%imp]. *)
+Declare Scope principia_imp_scope.
+Delimit Scope principia_imp_scope with imp.
+
 (* Precedence follows the textbook order, [~] tightest and [->] loosest with
   [forsome] beyond them, so a formula reads without parentheses; [_\/_] sits
   between [/\] and [\/] as [^^] sits between [&&] and [||], and [!] is to

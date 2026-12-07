@@ -205,10 +205,10 @@ Inductive T : Imp -> State -> State -> Prop :=
   | sequence
       : forall (c : Imp) (d : Imp) (s : State) (t : State) (u : State),
           T c s t -> T d t u -> T (Imp.Sequence c d) s u
-  | then'
+  | consequent
       : forall (b : Boolean) (c : Imp) (d : Imp) (s : State) (t : State),
           Imp.Boolean.evaluate b s = true -> T c s t -> T (Imp.Conditional b c d) s t
-  | else'
+  | alternative
       : forall (b : Boolean) (c : Imp) (d : Imp) (s : State) (t : State),
           Imp.Boolean.evaluate b s = false -> T d s t -> T (Imp.Conditional b c d) s t
   | exit
@@ -262,8 +262,8 @@ Definition induction
         | skip s                     => at_skip s
         | assignment x a s           => at_assignment x a s
         | sequence c d s t u p q     => at_sequence c d s t u p (go c s t p) q (go d t u q)
-        | then' b c d s t e p        => at_then b c d s t e p (go c s t p)
-        | else' b c d s t e p        => at_else b c d s t e p (go d s t p)
+        | consequent b c d s t e p   => at_then b c d s t e p (go c s t p)
+        | alternative b c d s t e p  => at_else b c d s t e p (go d s t p)
         | exit b c s e               => at_exit b c s e
         | iteration b c s t u e p q  =>
             at_iteration b c s t u e p (go c s t p) q (go (Imp.While b c) t u q)
@@ -290,10 +290,10 @@ Inductive T : Imp * State -> Imp * State -> Prop :=
       : forall (c : Imp) (c' : Imp) (d : Imp) (s : State) (s' : State),
           T (c, s) (c', s') -> T (Imp.Sequence c d, s) (Imp.Sequence c' d, s')
   | continuation : forall (d : Imp) (s : State), T (Imp.Sequence Imp.Skip d, s) (d, s)
-  | then'
+  | consequent
       : forall (b : Boolean) (c : Imp) (d : Imp) (s : State),
           Imp.Boolean.evaluate b s = true -> T (Imp.Conditional b c d, s) (c, s)
-  | else'
+  | alternative
       : forall (b : Boolean) (c : Imp) (d : Imp) (s : State),
           Imp.Boolean.evaluate b s = false -> T (Imp.Conditional b c d, s) (d, s)
   | unfolding
@@ -340,8 +340,8 @@ Definition induction
         | assignment x a s         => at_assignment x a s
         | sequence c c' d s s' p   => at_sequence c c' d s s' p (go (c, s) (c', s') p)
         | continuation d s         => at_continuation d s
-        | then' b c d s e          => at_then b c d s e
-        | else' b c d s e          => at_else b c d s e
+        | consequent b c d s e     => at_then b c d s e
+        | alternative b c d s e    => at_else b c d s e
         | unfolding b c s          => at_unfolding b c s
         end.
 
@@ -356,65 +356,6 @@ Local Open Scope principia_type_scope.
 (* [Imp * State -> Imp * State -> Prop] *)
 Definition Reduction := fun (x : Imp * State) (y : Imp * State) .
   Closure.Reflexive (Closure.Transitive Step) x y.
-
-(* The notations stand after every definition that uses their words: [skip],
- * [while] and [do] become keywords. A location is a global name, [#X] where
- * it is read and where it is written: [imp<{ #X := #X + 1 }>] is
- * [Assignment X (Addition (Location X) (Number 1))].
- *)
-
-Notation "imp<{ c }>" := c (c custom imp at level 99).
-
-Notation "( e )" := e
-  (in custom imp_expression at level 0, e custom imp_expression at level 99).
-
-Notation "n" := (Imp.Arithmetic.Number n%z) (in custom imp_expression at level 0, n bigint).
-
-Notation "# x" := (Imp.Arithmetic.Location x)
-  (in custom imp_expression at level 1, x global, format "# x").
-
-Notation "a + b" := (Imp.Arithmetic.Addition a b)
-  (in custom imp_expression at level 50, left associativity).
-
-Notation "a - b" := (Imp.Arithmetic.Subtraction a b)
-  (in custom imp_expression at level 50, left associativity).
-
-Notation "a * b" := (Imp.Arithmetic.Multiplication a b)
-  (in custom imp_expression at level 40, left associativity).
-
-Notation "'true'" := (Imp.Boolean.Constant true) (in custom imp_expression at level 0).
-
-Notation "'false'" := (Imp.Boolean.Constant false) (in custom imp_expression at level 0).
-
-Notation "a = b" := (Imp.Boolean.Equal a b)
-  (in custom imp_expression at level 70, no associativity).
-
-Notation "a <= b" := (Imp.Boolean.LessOrEqual a b)
-  (in custom imp_expression at level 70, no associativity).
-
-Notation "~ g" := (Imp.Boolean.Negation g)
-  (in custom imp_expression at level 75, right associativity).
-
-Notation "g && h" := (Imp.Boolean.Conjunction g h)
-  (in custom imp_expression at level 80, left associativity).
-
-Notation "g || h" := (Imp.Boolean.Disjunction g h)
-  (in custom imp_expression at level 85, left associativity).
-
-Notation "'skip'" := Imp.Skip (in custom imp at level 0).
-
-Notation "# x := a" := (Imp.Assignment x a)
-  (in custom imp at level 10, x global, a custom imp_expression at level 99,
-   no associativity, format "# x  :=  a").
-
-Notation "c ; d" := (Imp.Sequence c d) (in custom imp at level 90, right associativity).
-
-Notation "'if' g 'then' c 'else' d 'end'" := (Imp.Conditional g c d)
-  (in custom imp at level 0, g custom imp_expression at level 99, c custom imp at level 99,
-   d custom imp at level 99).
-
-Notation "'while' g 'do' c 'end'" := (Imp.While g c)
-  (in custom imp at level 0, g custom imp_expression at level 99, c custom imp at level 99).
 
 (* What a run of each form of command is made of. *)
 (* Imp.execution_inversion *)
@@ -659,7 +600,7 @@ Proof.
     intros b c' d s' t' e p IH.
     let proof facto :=
       Closure.Reflexive.transitivity _ (&c', &s') _
-        (&one _ _ (Step.then' &b &c' &d &s' &e)) &IH.
+        (&one _ _ (Step.consequent &b &c' &d &s' &e)) &IH.
     ipso facto.
   }
   lemma at_else
@@ -670,7 +611,7 @@ Proof.
     intros b c' d s' t' e p IH.
     let proof facto :=
       Closure.Reflexive.transitivity _ (&d, &s') _
-        (&one _ _ (Step.else' &b &c' &d &s' &e)) &IH.
+        (&one _ _ (Step.alternative &b &c' &d &s' &e)) &IH.
     ipso facto.
   }
   lemma at_exit
@@ -682,7 +623,7 @@ Proof.
       Closure.Reflexive.transitivity _
         (Imp.Conditional &b (Imp.Sequence &c' (Imp.While &b &c')) Imp.Skip, &s') _
         (&one _ _ (Step.unfolding &b &c' &s'))
-        (&one _ _ (Step.else' &b (Imp.Sequence &c' (Imp.While &b &c')) Imp.Skip &s' &e)).
+        (&one _ _ (Step.alternative &b (Imp.Sequence &c' (Imp.While &b &c')) Imp.Skip &s' &e)).
     ipso facto.
   }
   lemma at_iteration
@@ -702,7 +643,7 @@ Proof.
         (Imp.Conditional &b (Imp.Sequence &c' (Imp.While &b &c')) Imp.Skip, &s') _
         (&one _ _ (Step.unfolding &b &c' &s'))
         (Closure.Reflexive.transitivity _ (Imp.Sequence &c' (Imp.While &b &c'), &s') _
-          (&one _ _ (Step.then' &b (Imp.Sequence &c' (Imp.While &b &c')) Imp.Skip &s' &e))
+          (&one _ _ (Step.consequent &b (Imp.Sequence &c' (Imp.While &b &c')) Imp.Skip &s' &e))
           &body).
     ipso facto.
   }
@@ -787,10 +728,10 @@ Proof.
         Execution.sequence Imp.Skip d s s t (Execution.skip s) g)
       (fun (b : Boolean) (c : Imp) (d : Imp) (s : State) (e : Imp.Boolean.evaluate b s = true)
           (t : State) (g : Execution c s t) .
-        Execution.then' b c d s t e g)
+        Execution.consequent b c d s t e g)
       (fun (b : Boolean) (c : Imp) (d : Imp) (s : State) (e : Imp.Boolean.evaluate b s = false)
           (t : State) (g : Execution d s t) .
-        Execution.else' b c d s t e g)
+        Execution.alternative b c d s t e g)
       &at_unfolding
       &x &y &h.
   ipso facto.
@@ -827,8 +768,320 @@ Qed.
 
 End reduction. (* Imp.reduction *)
 
+(* A property of a state. *)
+(* Imp.Assertion *)
+(* [Type] *)
+Definition Assertion := State -> Prop.
+
+(* Hoare logic for Imp: the triples [{{ p }} c {{ q }}] and the rules that
+ * give them.
+ *)
+Module Hoare. (* Imp.Hoare *)
+
+(* [c], started in a state where [p] holds, stops, if it stops, in a state
+ * where [q] holds.
+ *)
+(* Imp.Hoare.Valid *)
+(* [Assertion -> Imp -> Assertion -> Prop] *)
+Definition Valid := fun (p : Assertion) (c : Imp) (q : Assertion) .
+  forall (s : State) (t : State), p s -> Execution c s t -> q t.
+
+Notation "{{ p }} c {{ q }}" := (Imp.Hoare.Valid p c q)
+  (at level 0, p at level 200, c at level 0, q at level 200) : principia_imp_scope.
+
+Local Open Scope principia_imp_scope.
+
+(* The triples the rules of Hoare logic give: a rule for each form of command,
+ * and the rule of consequence.
+ *)
+Module Derivable. (* Imp.Hoare.Derivable *)
+
+(* Imp.Hoare.Derivable.T *)
+Inductive T : Assertion -> Imp -> Assertion -> Prop :=
+  | skip : forall (p : Assertion), T p Imp.Skip p
+  | assignment
+      : forall (q : Assertion) (x : Nat0) (a : Arithmetic),
+          T (fun (s : State) .
+              q (Assignment.McCarthy.store s [x := Imp.Arithmetic.evaluate a s]%assignment))
+            (Imp.Assignment x a) q
+  | composition
+      : forall (p : Assertion) (q : Assertion) (r : Assertion) (c : Imp) (d : Imp),
+          T p c q -> T q d r -> T p (Imp.Sequence c d) r
+  | conditional
+      : forall (p : Assertion) (q : Assertion) (b : Boolean) (c : Imp) (d : Imp),
+          T (fun (s : State) . p s /\ Imp.Boolean.evaluate b s = true) c q
+          -> T (fun (s : State) . p s /\ Imp.Boolean.evaluate b s = false) d q
+          -> T p (Imp.Conditional b c d) q
+  | iteration
+      : forall (p : Assertion) (b : Boolean) (c : Imp),
+          T (fun (s : State) . p s /\ Imp.Boolean.evaluate b s = true) c p
+          -> T p (Imp.While b c) (fun (s : State) . p s /\ Imp.Boolean.evaluate b s = false)
+  | consequence
+      : forall (p : Assertion) (p' : Assertion) (q : Assertion) (q' : Assertion) (c : Imp),
+          (forall (s : State), p' s -> p s) -> T p c q
+          -> (forall (s : State), q s -> q' s) -> T p' c q'.
+
+(* The eliminator that [match ... per] takes, written out. Each triple a rule
+ * takes is followed by the hypothesis about it.
+ *)
+(* Imp.Hoare.Derivable.induction *)
+Definition induction
+  : forall (P : Assertion -> Imp -> Assertion -> Prop),
+      (forall (p : Assertion), P p Imp.Skip p) ->
+      (forall (q : Assertion) (x : Nat0) (a : Arithmetic),
+        P (fun (s : State) .
+            q (Assignment.McCarthy.store s [x := Imp.Arithmetic.evaluate a s]%assignment))
+          (Imp.Assignment x a) q) ->
+      (forall (p : Assertion) (q : Assertion) (r : Assertion) (c : Imp) (d : Imp),
+        T p c q -> P p c q -> T q d r -> P q d r -> P p (Imp.Sequence c d) r) ->
+      (forall (p : Assertion) (q : Assertion) (b : Boolean) (c : Imp) (d : Imp),
+        T (fun (s : State) . p s /\ Imp.Boolean.evaluate b s = true) c q
+        -> P (fun (s : State) . p s /\ Imp.Boolean.evaluate b s = true) c q
+        -> T (fun (s : State) . p s /\ Imp.Boolean.evaluate b s = false) d q
+        -> P (fun (s : State) . p s /\ Imp.Boolean.evaluate b s = false) d q
+        -> P p (Imp.Conditional b c d) q) ->
+      (forall (p : Assertion) (b : Boolean) (c : Imp),
+        T (fun (s : State) . p s /\ Imp.Boolean.evaluate b s = true) c p
+        -> P (fun (s : State) . p s /\ Imp.Boolean.evaluate b s = true) c p
+        -> P p (Imp.While b c) (fun (s : State) . p s /\ Imp.Boolean.evaluate b s = false)) ->
+      (forall (p : Assertion) (p' : Assertion) (q : Assertion) (q' : Assertion) (c : Imp),
+        (forall (s : State), p' s -> p s) -> T p c q -> P p c q
+        -> (forall (s : State), q s -> q' s) -> P p' c q') ->
+      forall (p : Assertion) (c : Imp) (q : Assertion), T p c q -> P p c q
+  := fun (P : Assertion -> Imp -> Assertion -> Prop)
+      (at_skip : forall (p : Assertion), P p Imp.Skip p)
+      (at_assignment : forall (q : Assertion) (x : Nat0) (a : Arithmetic),
+        P (fun (s : State) .
+            q (Assignment.McCarthy.store s [x := Imp.Arithmetic.evaluate a s]%assignment))
+          (Imp.Assignment x a) q)
+      (at_composition
+        : forall (p : Assertion) (q : Assertion) (r : Assertion) (c : Imp) (d : Imp),
+            T p c q -> P p c q -> T q d r -> P q d r -> P p (Imp.Sequence c d) r)
+      (at_conditional
+        : forall (p : Assertion) (q : Assertion) (b : Boolean) (c : Imp) (d : Imp),
+            T (fun (s : State) . p s /\ Imp.Boolean.evaluate b s = true) c q
+            -> P (fun (s : State) . p s /\ Imp.Boolean.evaluate b s = true) c q
+            -> T (fun (s : State) . p s /\ Imp.Boolean.evaluate b s = false) d q
+            -> P (fun (s : State) . p s /\ Imp.Boolean.evaluate b s = false) d q
+            -> P p (Imp.Conditional b c d) q)
+      (at_iteration
+        : forall (p : Assertion) (b : Boolean) (c : Imp),
+            T (fun (s : State) . p s /\ Imp.Boolean.evaluate b s = true) c p
+            -> P (fun (s : State) . p s /\ Imp.Boolean.evaluate b s = true) c p
+            -> P p (Imp.While b c)
+                 (fun (s : State) . p s /\ Imp.Boolean.evaluate b s = false))
+      (at_consequence
+        : forall (p : Assertion) (p' : Assertion) (q : Assertion) (q' : Assertion) (c : Imp),
+            (forall (s : State), p' s -> p s) -> T p c q -> P p c q
+            -> (forall (s : State), q s -> q' s) -> P p' c q') .
+      fix go (p : Assertion) (c : Imp) (q : Assertion) (h : T p c q) {struct h} : P p c q :=
+        match h in T p' c' q' return P p' c' q' with
+        | skip p                    => at_skip p
+        | assignment q x a          => at_assignment q x a
+        | composition p q r c d k l => at_composition p q r c d k (go p c q k) l (go q d r l)
+        | conditional p q b c d k l =>
+            at_conditional p q b c d
+              k (go (fun (s : State) . p s /\ Imp.Boolean.evaluate b s = true) c q k)
+              l (go (fun (s : State) . p s /\ Imp.Boolean.evaluate b s = false) d q l)
+        | iteration p b c k         =>
+            at_iteration p b c
+              k (go (fun (s : State) . p s /\ Imp.Boolean.evaluate b s = true) c p k)
+        | consequence p p' q q' c f k g =>
+            at_consequence p p' q q' c f k (go p c q k) g
+        end.
+
+End Derivable. (* Imp.Hoare.Derivable *)
+
+Abbreviation Derivable := Derivable.T.
+
+(* Every triple the rules give holds. *)
+(* Imp.Hoare.soundness *)
+Theorem soundness
+  : forall (p : Assertion) (c : Imp) (q : Assertion), Derivable p c q -> {{ p }} c {{ q }}.
+Proof.
+  intros p c q h.
+  (* A loop run from a state where [p] holds stops where [p] holds and the
+   * test fails, if its body keeps [p].
+   *)
+  lemma loop
+    : forall (p : Assertion) (x : Imp) (s : State) (t : State),
+        Execution x s t
+        -> match x with
+           | Imp.While b d =>
+               (forall (u : State) (v : State),
+                  p u /\ Imp.Boolean.evaluate b u = true -> Execution d u v -> p v)
+               -> p s -> p t /\ Imp.Boolean.evaluate b t = false
+           | _ => Verum
+           end.
+  {
+    intros r x s t k.
+    let proof facto :=
+      Execution.induction
+        (fun (y : Imp) (u : State) (v : State) .
+          match y with
+          | Imp.While b d =>
+              (forall (u' : State) (v' : State),
+                 &r u' /\ Imp.Boolean.evaluate b u' = true -> Execution d u' v' -> &r v')
+              -> &r u -> &r v /\ Imp.Boolean.evaluate b v = false
+          | _ => Verum
+          end)
+        (fun (u : State) . I)
+        (fun (y : Nat0) (a : Arithmetic) (u : State) . I)
+        (fun (c : Imp) (d : Imp) (u : State) (v : State) (w : State) _ _ _ _ . I)
+        (fun (b : Boolean) (c : Imp) (d : Imp) (u : State) (v : State) _ _ _ . I)
+        (fun (b : Boolean) (c : Imp) (d : Imp) (u : State) (v : State) _ _ _ . I)
+        (fun (b : Boolean) (d : Imp) (u : State) (e : Imp.Boolean.evaluate b u = false)
+            _ (g : &r u) .
+          conjoin g, e)
+        (fun (b : Boolean) (d : Imp) (u : State) (v : State) (w : State)
+            (e : Imp.Boolean.evaluate b u = true) (j : Execution d u v) _ _
+            (IH : (forall (u' : State) (v' : State),
+                     &r u' /\ Imp.Boolean.evaluate b u' = true -> Execution d u' v' -> &r v')
+                  -> &r v -> &r w /\ Imp.Boolean.evaluate b w = false)
+            (body : forall (u' : State) (v' : State),
+                      &r u' /\ Imp.Boolean.evaluate b u' = true -> Execution d u' v' -> &r v')
+            (g : &r u) .
+          IH body (body u v (conjoin g, e) j))
+        &x &s &t &k.
+    ipso facto.
+  }
+  lemma at_skip : forall (p : Assertion), {{ p }} Imp.Skip {{ p }}.
+  {
+    intros r s t g k.
+    let proof e : &t = &s := execution_inversion Imp.Skip &s &t &k.
+    leibniz &e in |- *.
+    ipso &g.
+  }
+  lemma at_assignment
+    : forall (q : Assertion) (x : Nat0) (a : Arithmetic),
+        {{ fun (s : State) .
+             q (Assignment.McCarthy.store s [x := Imp.Arithmetic.evaluate a s]%assignment) }}
+          (Imp.Assignment x a)
+        {{ q }}.
+  {
+    intros r x a s t g k.
+    let proof e
+      : &t = Assignment.McCarthy.store &s [&x := Imp.Arithmetic.evaluate &a &s]%assignment
+      := execution_inversion (Imp.Assignment &x &a) &s &t &k.
+    leibniz &e in |- *.
+    ipso &g.
+  }
+  lemma at_composition
+    : forall (p : Assertion) (q : Assertion) (r : Assertion) (c : Imp) (d : Imp),
+        Derivable p c q -> {{ p }} c {{ q }} -> Derivable q d r -> {{ q }} d {{ r }}
+        -> {{ p }} (Imp.Sequence c d) {{ r }}.
+  {
+    intros p' q' r c' d k IHc l IHd s t g j.
+    let proof i := execution_inversion (Imp.Sequence &c' &d) &s &t &j.
+    match &i with | w m end.
+    match &m with | m1 m2 end.
+    ipso (&IHd &w &t (&IHc &s &w &g &m1) &m2).
+  }
+  lemma at_conditional
+    : forall (p : Assertion) (q : Assertion) (b : Boolean) (c : Imp) (d : Imp),
+        Derivable (fun (s : State) . p s /\ Imp.Boolean.evaluate b s = true) c q
+        -> {{ fun (s : State) . p s /\ Imp.Boolean.evaluate b s = true }} c {{ q }}
+        -> Derivable (fun (s : State) . p s /\ Imp.Boolean.evaluate b s = false) d q
+        -> {{ fun (s : State) . p s /\ Imp.Boolean.evaluate b s = false }} d {{ q }}
+        -> {{ p }} (Imp.Conditional b c d) {{ q }}.
+  {
+    intros p' q' b c' d k IHc l IHd s t g j.
+    let proof i := execution_inversion (Imp.Conditional &b &c' &d) &s &t &j.
+    match &i with | i1 | i2 end.
+    - match &i1 with | e m end.
+      ipso (&IHc &s &t (conjoin &g, &e) &m).
+    - match &i2 with | e m end.
+      ipso (&IHd &s &t (conjoin &g, &e) &m).
+  }
+  lemma at_iteration
+    : forall (p : Assertion) (b : Boolean) (c : Imp),
+        Derivable (fun (s : State) . p s /\ Imp.Boolean.evaluate b s = true) c p
+        -> {{ fun (s : State) . p s /\ Imp.Boolean.evaluate b s = true }} c {{ p }}
+        -> {{ p }} (Imp.While b c) {{ fun (s : State) . p s /\ Imp.Boolean.evaluate b s = false }}.
+  {
+    intros p' b c' k IH s t g j.
+    ipso (&loop &p' (Imp.While &b &c') &s &t &j &IH &g).
+  }
+  lemma at_consequence
+    : forall (p : Assertion) (p' : Assertion) (q : Assertion) (q' : Assertion) (c : Imp),
+        (forall (s : State), p' s -> p s) -> Derivable p c q -> {{ p }} c {{ q }}
+        -> (forall (s : State), q s -> q' s) -> {{ p' }} c {{ q' }}.
+  {
+    intros p' p'' q' q'' c' f k IH l s t g j.
+    ipso (&l &t (&IH &s &t (&f &s &g) &j)).
+  }
+  let proof facto :=
+    Derivable.induction
+      (fun (p' : Assertion) (c' : Imp) (q' : Assertion) . ({{ p' }} c' {{ q' }}))
+      &at_skip &at_assignment &at_composition &at_conditional &at_iteration &at_consequence
+      &p &c &q &h.
+  ipso facto.
+Qed.
+
+End Hoare. (* Imp.Hoare *)
+
+(* The notations stand after every definition that uses their words: [skip],
+ * [while] and [do] become keywords. A location is a global name, [#X] where
+ * it is read and where it is written: [imp<{ #X := #X + 1 }>] is
+ * [Assignment X (Addition (Location X) (Number 1))].
+ *)
+
+Notation "imp<{ c }>" := c (c custom imp at level 99).
+
+Notation "( e )" := e
+  (in custom imp_expression at level 0, e custom imp_expression at level 99).
+
+Notation "n" := (Imp.Arithmetic.Number n%z) (in custom imp_expression at level 0, n bigint).
+
+Notation "# x" := (Imp.Arithmetic.Location x)
+  (in custom imp_expression at level 1, x global, format "# x").
+
+Notation "a + b" := (Imp.Arithmetic.Addition a b)
+  (in custom imp_expression at level 50, left associativity).
+
+Notation "a - b" := (Imp.Arithmetic.Subtraction a b)
+  (in custom imp_expression at level 50, left associativity).
+
+Notation "a * b" := (Imp.Arithmetic.Multiplication a b)
+  (in custom imp_expression at level 40, left associativity).
+
+Notation "'true'" := (Imp.Boolean.Constant true) (in custom imp_expression at level 0).
+
+Notation "'false'" := (Imp.Boolean.Constant false) (in custom imp_expression at level 0).
+
+Notation "a = b" := (Imp.Boolean.Equal a b)
+  (in custom imp_expression at level 70, no associativity).
+
+Notation "a <= b" := (Imp.Boolean.LessOrEqual a b)
+  (in custom imp_expression at level 70, no associativity).
+
+Notation "~ g" := (Imp.Boolean.Negation g)
+  (in custom imp_expression at level 75, right associativity).
+
+Notation "g && h" := (Imp.Boolean.Conjunction g h)
+  (in custom imp_expression at level 80, left associativity).
+
+Notation "g || h" := (Imp.Boolean.Disjunction g h)
+  (in custom imp_expression at level 85, left associativity).
+
+Notation "'skip'" := Imp.Skip (in custom imp at level 0).
+
+Notation "# x := a" := (Imp.Assignment x a)
+  (in custom imp at level 10, x global, a custom imp_expression at level 99,
+   no associativity, format "# x  :=  a").
+
+Notation "c ; d" := (Imp.Sequence c d) (in custom imp at level 90, right associativity).
+
+Notation "'if' g 'then' c 'else' d 'end'" := (Imp.Conditional g c d)
+  (in custom imp at level 0, g custom imp_expression at level 99, c custom imp at level 99,
+   d custom imp at level 99).
+
+Notation "'while' g 'do' c 'end'" := (Imp.While g c)
+  (in custom imp at level 0, g custom imp_expression at level 99, c custom imp at level 99).
+
 End Imp. (* Imp *)
 
 Export (notations) Imp.
+Export (notations) Imp.Hoare.
 
 Abbreviation Imp := Imp.T.

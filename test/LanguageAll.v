@@ -70,6 +70,24 @@ Example language_all_parses_imp_conditional
         (Imp.Assignment Nat0.Zero (Imp.Arithmetic.Number 0%z))
   := Identity.reflexivity _.
 
+Example language_all_delivers_imp_hoare_soundness
+  : forall (p : Imp.Assertion) (c : Imp) (q : Imp.Assertion),
+      Imp.Hoare.Derivable p c q -> Imp.Hoare.Valid p c q
+  := Imp.Hoare.soundness.
+
+Example language_all_delivers_imp_hoare_valid
+  : ({{ fun (s : Imp.State) . s Nat0.Zero = 1%z }}
+       imp<{ skip }>
+     {{ fun (s : Imp.State) . s Nat0.Zero = 1%z }})%imp
+  := Imp.Hoare.soundness _ _ _ (Imp.Hoare.Derivable.skip _).
+
+Example language_all_delivers_imp_hoare_derivable_assignment
+  : Imp.Hoare.Derivable
+      (fun (s : Imp.State) . (s Nat0.Zero + 1 = 2)%z)
+      imp<{ #Nat0.Zero := #Nat0.Zero + 1 }>
+      (fun (s : Imp.State) . s Nat0.Zero = 2%z)
+  := Imp.Hoare.Derivable.assignment _ _ _.
+
 Example language_all_delivers_imp_execution_determinism
   : forall (c : Imp) (s : Imp.State) (t : Imp.State) (u : Imp.State),
       Imp.Execution c s t -> Imp.Execution c s u -> t = u
