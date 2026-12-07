@@ -17,7 +17,7 @@ A program of an imperative language changes the values of its variables: `x := x
 
 ## Programs as values
 
-A variable is a location, named by a number: in the examples below, `x` is the location `0` and `y` the location `1`.
+A variable is a location, named by a number.
 
 | Textbook | `Imp` |
 |:---|:---|
@@ -33,6 +33,72 @@ The expressions have types of their own:
 |:---|:---|
 | `Imp.Arithmetic` | `Number`, `Location`, `Addition`, `Subtraction`, `Multiplication` |
 | `Imp.Boolean` | `Constant`, `Equal`, `LessOrEqual`, `Negation`, `Conjunction`, `Disjunction` |
+
+## Notations
+
+A program can be written between `imp<{` and `}>`, close to the textbook, with no space between `imp` and `<{`. The name in front says which language's grammar reads the program, so another language of the layer can have its own brackets the same way. Each row is one form, written three ways:
+
+| Notation | Textbook | Constructors |
+|:---|:---|:---|
+| `skip` | `skip` | `Skip` |
+| `#X := a` | `X := a` | `Assignment X a` |
+| `c ; d` | `c ; d` | `Sequence c d` |
+| `if g then c else d end` | `if g then c else d` | `Conditional g c d` |
+| `while g do c end` | `while g do c` | `While g c` |
+| `1` | `1` | `Number 1` |
+| `#X` | `X` | `Location X` |
+| `a + b`, `a - b`, `a * b` | `a + b`, `a - b`, `a * b` | `Addition a b`, `Subtraction a b`, `Multiplication a b` |
+| `true`, `false` | `true`, `false` | `Constant true`, `Constant false` |
+| `a = b`, `a <= b` | `a = b`, `a <= b` | `Equal a b`, `LessOrEqual a b` |
+| `~ g`, `g && h`, `g || h` | `not g`, `g and h`, `g or h` | `Negation g`, `Conjunction g h`, `Disjunction g h` |
+
+`*` binds tighter than `+` and `-`, these tighter than `=` and `<=`, and these tighter than `~`, `&&` and `||`, in that order.
+
+The factorial of `x` in the textbook:
+
+```
+y := 1 ;
+while not (x = 0) do
+  y := y * x ;
+  x := x - 1
+```
+
+The same program with the notations, and with the constructors. Rocq checks that the two are one value:
+
+```
+From Principia Require Import Language.All.
+
+Definition X : Nat0 := 0%n0.
+Definition Y : Nat0 := 1%n0.
+
+Example factorial
+  : imp<{
+      #Y := 1 ;
+      while ~ #X = 0 do
+        #Y := #Y * #X ;
+        #X := #X - 1
+      end
+    }>
+    = Imp.Sequence
+        (Imp.Assignment Y (Imp.Arithmetic.Number 1%z))
+        (Imp.While
+          (Imp.Boolean.Negation
+            (Imp.Boolean.Equal (Imp.Arithmetic.Location X) (Imp.Arithmetic.Number 0%z)))
+          (Imp.Sequence
+            (Imp.Assignment Y
+              (Imp.Arithmetic.Multiplication
+                (Imp.Arithmetic.Location Y) (Imp.Arithmetic.Location X)))
+            (Imp.Assignment X
+              (Imp.Arithmetic.Subtraction
+                (Imp.Arithmetic.Location X) (Imp.Arithmetic.Number 1%z)))))
+  := Identity.reflexivity _.
+```
+
+The notations have three limits:
+
+- **`#` on both sides.** A location is written `#X` where it is read and where it is written.
+- **A location is a global name**, such as `X` above. A bound variable `y` is printed as `#y`, but it cannot be written in a program; a law about any location is written with the constructors.
+- **Three new keywords.** `skip`, `while` and `do` are keywords wherever `Imp` is imported, so none of them can name a variable.
 
 ## The state
 
@@ -55,22 +121,20 @@ Compute Imp.Arithmetic.evaluate
 | `Imp.Step (c, s) (c', s')` | The small-step semantics: one step takes the command `c` in the state `s` to the command `c'` in the state `s'`. |
 | `Imp.Reduction (c, s) (c', s')` | Zero steps or more: `Closure.Reflexive (Closure.Transitive Step)`. |
 
-`Execution` is a relation, not a function, since a program may never stop: `while true do skip` has no state `t` with `Execution (While (Constant true) Skip) s t`. A step computes each expression it needs at once.
+`Execution` is a relation, not a function, since a program may never stop: `imp<{ while true do skip end }>` has no state `t` that it stops in. A step computes each expression it needs at once.
 
 The program `x := 1 ; y := x + 1`, started where every location holds `0`, stops with `y` at `2`:
 
 ```
 From Principia Require Import Language.All.
 
+Definition X : Nat0 := 0%n0.
+Definition Y : Nat0 := 1%n0.
+
 Example run
   : forsome (t : Imp.State),
-      Imp.Execution
-        (Imp.Sequence
-          (Imp.Assignment 0%n0 (Imp.Arithmetic.Number 1%z))
-          (Imp.Assignment 1%n0
-            (Imp.Arithmetic.Addition (Imp.Arithmetic.Location 0%n0) (Imp.Arithmetic.Number 1%z))))
-        (fun (n : Nat0) . 0%z) t
-      /\ t 1%n0 = 2%z
+      Imp.Execution imp<{ #X := 1 ; #Y := #X + 1 }> (fun (n : Nat0) . 0%z) t
+      /\ t Y = 2%z
   := Exists.introduction _
        (conjoin
          (Imp.Execution.sequence _ _ _ _ _
