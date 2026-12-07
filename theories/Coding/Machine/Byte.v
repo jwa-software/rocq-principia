@@ -19,6 +19,7 @@ From Principia Require Import Types.Literal.Literal.
 From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
 
@@ -1714,7 +1715,107 @@ Proof.
       (&step _ _ &x4 (&step _ _ &x5 (&step _ _ &x6 (&step _ _ &x7 &h)))))))).
 Qed.
 
+Module lower. (* Byte.conversion.nat0.fast.boundedness.lower *)
+
+(* A lower bound of a number goes up one byte: if [m] is [k] or more, then
+ * [m] with a byte appended is [k * 256] or more.
+ *)
+(* Byte.conversion.nat0.fast.boundedness.lower.propagation *)
+Theorem propagation
+  : forall (m : Nat0.Fast) (k : Nat0.Fast) (x : Byte),
+      (k <= m -> k * modulus <= append.nat0.fast m x)%nat0_fast.
+Proof.
+  intros m k x h.
+  leibniz (conversion.nat0.fast.appending &m &x) in |- *.
+  mutatis mutandis in &h |- *.
+  let m' := Nat0.Fast.convert.into.nat0 &m in &h |- *.
+  let k' := Nat0.Fast.convert.into.nat0 &k in &h |- *.
+  let i := Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &x) in |- *.
+  let u := Nat0.Positive (Nat.Fast.convert.into.nat modulus) in |- *.
+  let proof scaled := Nat0.multiplication.left.order.monotonicity &u &k' &m' &h.
+  leibniz
+    (Nat0.multiplication.commutativity &u &k'),
+    (Nat0.multiplication.commutativity &u &m')
+    in &scaled.
+  let proof wide := Nat0.addition.right.order.extensivity &i (&m' * &u)%n0.
+  leibniz (Nat0.addition.commutativity &i (&m' * &u)%n0) in &wide.
+  ipso (Closure.Reflexive.transitivity _ _ _ &scaled &wide).
+Qed.
+
+End lower. (* Byte.conversion.nat0.fast.boundedness.lower *)
+
 End boundedness. (* Byte.conversion.nat0.fast.boundedness *)
+
+Module highest. (* Byte.conversion.nat0.fast.highest *)
+
+(* A byte whose highest bit is clear is below 128, [10000000] in binary
+ * digits.
+ *)
+(* Byte.conversion.nat0.fast.highest.clear *)
+Theorem clear
+  : forall (x : Byte),
+      bit.highest x = Bit.Zero -> (convert.into.nat0.fast x < 10000000)%nat0_fast.
+Proof.
+  intros x h.
+  match
+    (Nat0.Fast.comparison.specification (convert.into.nat0.fast &x) 10000000%nat0_fast)
+    with | strict _ end.
+  lemma less
+    : Nat0.Fast.compare (convert.into.nat0.fast &x) 10000000%nat0_fast = Comparison.Less.
+  {
+    match &x with | x7 x6 x5 x4 x3 x2 x1 x0 end.
+    match &x7 with | | end.
+    - match &x6 with | | end; match &x5 with | | end; match &x4 with | | end;
+        match &x3 with | | end; match &x2 with | | end; match &x1 with | | end;
+        match &x0 with | | end; quod idem est.
+    - ex &h quodlibet.
+  }
+  ipso (modus aequans &strict, &less).
+Qed.
+
+(* A byte whose highest bit is set is 128 or more. *)
+(* Byte.conversion.nat0.fast.highest.set *)
+Theorem set
+  : forall (x : Byte),
+      bit.highest x = Bit.One -> (10000000 <= convert.into.nat0.fast x)%nat0_fast.
+Proof.
+  intros x h.
+  match
+    (Nat0.Fast.comparison.specification (convert.into.nat0.fast &x) 10000000%nat0_fast)
+    with | strict _ end.
+  lemma above : ~ (convert.into.nat0.fast &x < 10000000)%nat0_fast.
+  {
+    simpl (~ _) in |- *.
+    intro l.
+    let proof e := modus aequans &strict, &l.
+    match &x with | x7 x6 x5 x4 x3 x2 x1 x0 end.
+    match &x7 with | | end.
+    - ex &h quodlibet.
+    - match &x6 with | | end; match &x5 with | | end; match &x4 with | | end;
+        match &x3 with | | end; match &x2 with | | end; match &x1 with | | end;
+        match &x0 with | | end; ex &e quodlibet.
+  }
+  ipso
+    (modus aequans
+      (Closure.Reflexive.negation (convert.into.nat0.fast &x) 10000000%nat0_fast), &above).
+Qed.
+
+End highest. (* Byte.conversion.nat0.fast.highest *)
+
+(* A bit written before the highest bit of a byte adds 128 when it is set. *)
+(* Byte.conversion.nat0.fast.prepending *)
+Theorem prepending
+  : forall (c : Bit) (x : Byte),
+      (convert.into.nat0.fast (prepend.bit c x)
+        = convert.into.nat0.fast (prepend.bit Bit.Zero x)
+          + Bit.convert.into.nat0.fast c * 10000000)%nat0_fast.
+Proof.
+  intros c x.
+  match &x with | x7 x6 x5 x4 x3 x2 x1 x0 end.
+  match &c with | | end; match &x7 with | | end; match &x6 with | | end;
+    match &x5 with | | end; match &x4 with | | end; match &x3 with | | end;
+    match &x2 with | | end; match &x1 with | | end; quod idem est.
+Qed.
 
 (* A number [c * p + t] with a byte appended is [c * (p * 256)] plus [t] with
  * that byte appended.
@@ -1840,6 +1941,51 @@ Proof.
       match &x4 with | | end; match &x3 with | | end; match &x2 with | | end;
       match &x1 with | | end; match &x0 with | | end; quod idem est.
 Qed.
+
+(* Appending a byte to [n + c] adds [c * 256] to the number with the byte
+ * appended to [n].
+ *)
+(* Byte.conversion.nat0.fast.appending.additivity *)
+Theorem additivity
+  : forall (n : Nat0.Fast) (c : Nat0.Fast) (x : Byte),
+      (append.nat0.fast (n + c) x = append.nat0.fast n x + c * modulus)%nat0_fast.
+Proof.
+  intros n c x.
+  leibniz
+    (conversion.nat0.fast.appending (&n + &c)%nat0_fast &x),
+    (conversion.nat0.fast.appending &n &x)
+    in |- *.
+  mutatis mutandis in |- *.
+  let n' := Nat0.Fast.convert.into.nat0 &n in |- *.
+  let c' := Nat0.Fast.convert.into.nat0 &c in |- *.
+  let i := Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &x) in |- *.
+  let u := Nat0.Positive (Nat.Fast.convert.into.nat modulus) in |- *.
+  leibniz
+    (Nat0.multiplication.right.distributivity.over.addition &u &n' &c'),
+    (Nat0.addition.associativity (&n' * &u)%n0 (&c' * &u)%n0 &i),
+    (Nat0.addition.commutativity (&c' * &u)%n0 &i),
+    <- (Nat0.addition.associativity (&n' * &u)%n0 &i (&c' * &u)%n0)
+    in |- *.
+  quod idem est.
+Qed.
+
+Module additivity. (* Byte.conversion.nat0.fast.appending.additivity *)
+
+(* One byte of a sum: if [t] is [n + c], then [t] with a byte appended is [n]
+ * with the byte appended, plus [c * 256].
+ *)
+(* Byte.conversion.nat0.fast.appending.additivity.propagation *)
+Theorem propagation
+  : forall (n : Nat0.Fast) (c : Nat0.Fast) (x : Byte) (t : Nat0.Fast),
+      t = (n + c)%nat0_fast ->
+      (append.nat0.fast t x = append.nat0.fast n x + c * modulus)%nat0_fast.
+Proof.
+  intros n c x t e.
+  leibniz &e in |- *.
+  ipso (conversion.nat0.fast.appending.additivity &n &c &x).
+Qed.
+
+End additivity. (* Byte.conversion.nat0.fast.appending.additivity *)
 
 End appending. (* Byte.conversion.nat0.fast.appending *)
 
