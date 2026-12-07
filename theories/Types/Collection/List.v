@@ -47,12 +47,12 @@ Arguments Cons {A} & a l.
 
 Abbreviation List := T.
 
-(* The token is [[]] as one piece; [[ ]] with a space is not it. *)
+(* The token is [ [] ] as one piece; [ [ ] ] with a space is not it. *)
 Notation "[]" := Nil
   : principia_list_scope.
 
-(* [a :: l] puts one element in front; with [[]] it spells a list out:
- * [a :: b :: []].
+(* [a :: l] puts one element in front; with [ [] ] it spells a list out:
+ * [ a :: b :: [] ].
  *)
 Notation "a :: l" := (Cons a l)
   : principia_list_scope.
@@ -698,7 +698,7 @@ Fixpoint minimum {A : Type} (le : A -> A -> Bool) (l : List A) : Option A :=
       end
   end.
 
-(* Lexicographic: [[]] before any other list, then the heads by [compare], the
+(* Lexicographic: [ [] ] before any other list, then the heads by [compare], the
  * tails only when the heads are equal, so a proper prefix comes first.
  * [compare] is bound outside the [fix], which recurs as [go], so that the
  * comparison of the elements does not hide the name of the recursion.
@@ -6121,9 +6121,9 @@ Abbreviation Plus := T.
 Notation "a :: x" := (Cons a x)
   : principia_list_plus_scope.
 
-(* [[a]] is the list of that one element, so a literal ends where [List]'s
- * ends with [[]]: [a :: b :: [c]] against [a :: b :: c :: []]. The
- * brackets are a closed token and take no level, as [[]] does not.
+(* [ [a] ] is the list of that one element, so a literal ends where [List]'s
+ * ends with [ [] ]: [ a :: b :: [c] ] against [ a :: b :: c :: [] ]. The
+ * brackets are a closed token and take no level, as [ [] ] does not.
  *)
 Notation "[ a ]" := (One a)
   : principia_list_plus_scope.
@@ -7505,7 +7505,7 @@ Existing Instance List.Fixed.List_Fixed_iterable.
 
 Existing Instance List.Fixed.Plus.List_Fixed_Plus_iterable.
 
-(* Only the notations are exported, not the constructors: [[]] and [::] are
+(* Only the notations are exported, not the constructors: [ [] ] and [::] are
  * the spellings a file that imports this one wants, while [Nil] and [Cons]
  * are the names a second container would collide with.
  *)

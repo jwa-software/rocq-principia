@@ -28,7 +28,7 @@ Arguments Identity.introduction {A} x.
 Abbreviation Identity := T.
 
 (* [quod idem est] closes an equation of this type and no other goal. Set
- * [#[global]], since a plain [Ltac2 Set] inside a module holds only where
+ * [ #[global] ], since a plain [Ltac2 Set] inside a module holds only where
  * the module is imported, and the laws below and every file that imports
  * this one need it.
  *)

@@ -52,7 +52,7 @@ Definition StrictlyBelow :=
 Notation "a [[ b" := (StrictlyBelow a b) (only parsing)
   : principia_lattice_scope.
 
-(* A step of a chain of [euclid] that opens with [[=] or [[[]: the first step
+(* A step of a chain of [euclid] that opens with [ [= ] or [ [[ ]: the first step
  * of the chain, and a step after another.
  *)
 Notation "x [= y 'per' t" := (EUCLID.start x (EUCLID.Related Below) y t)
@@ -896,7 +896,7 @@ Export (notations) Lattice.
     {L : Lattice le meet join} .
     ({| Transitive.transitivity := Lattice.order.strict.transitivity |}).
 
-(* The laws by which [euclid] joins a step of [[=] with a step of [[[]. *)
+(* The laws by which [euclid] joins a step of [ [= ] with a step of [ [[ ]. *)
 #[global] Ltac2 Set EUCLID.joins as known := fun () =>
   (fun (p : constr) (q : constr) => constr:(Lattice.order.strict.left.absorption $p $q))
   :: (fun (p : constr) (q : constr) => constr:(Lattice.order.strict.right.absorption $p $q))

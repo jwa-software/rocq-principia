@@ -38,7 +38,7 @@ Local Unset Elimination Schemes.
  *   >  >=            the same two, the chain going down
  *   ->  <->          between propositions
  *   a relation that declares its steps where it is defined, as the order of
- *   a lattice does for [[=] and [[[]
+ *   a lattice does for [ [= ] and [ [[ ]
  *
  * A chain goes one way: [>] and [>=] stand together and with [=] alone. It
  * states [=] when every step does; over an order, the strict order when one
@@ -68,7 +68,7 @@ Local Unset Elimination Schemes.
  * Two steps of one relation join by its transitivity, found as an instance
  * of [Transitive]; [<] and [<=] join into [<], [->] and [<->] into [->],
  * and two relations of their own by a law their file adds to
- * [EUCLID.joins], as [[=] and [[[] join into [[[].
+ * [EUCLID.joins], as [ [= ] and [ [[ ] join into [ [[ ].
  *
  * No parentheses are needed: a formula ends at [per], a reason at the next
  * relation, [,] or [|-]. A formula that holds one of the relations above

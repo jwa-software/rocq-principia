@@ -972,7 +972,7 @@ End scaling. (* IEEE754.scaling *)
 Module exponent. (* IEEE754.exponent *)
 
 (* With [a < x <= 2a], [d < y <= 2d] and [s * y = t * x], the fraction
- * [t * a / (s * d)] lies in [[1/2, 1)] when [y * a < x * d] and in [[1, 2)]
+ * [t * a / (s * d)] lies in [ [1/2, 1) ] when [y * a < x * d] and in [ [1, 2) ]
  * otherwise.
  *)
 (* IEEE754.exponent.estimation *)

@@ -12,7 +12,7 @@ Local Open Scope principia_assignment_scope.
 
 Module Assignment. (* Assignment *)
 
-(* An assignment gives the key [k] the value [v], written [[k := v]]. *)
+(* An assignment gives the key [k] the value [v], written [ [k := v] ]. *)
 (* Assignment.T *)
 Inductive T (K : Type) (V : Type) : Type :=
   | introduction : K -> V -> T K V.
@@ -23,8 +23,8 @@ Abbreviation Assignment := T.
 
 Bind Scope principia_assignment_scope with T.
 
-(* No level on [k] or [v]: with one, this notation and [[ a ]] of [List.Plus]
- * would read the start [[ x] differently, and one of them would stop parsing.
+(* No level on [k] or [v]: with one, this notation and [ [ a ] ] of [List.Plus]
+ * would read the start [ [ x ] differently, and one of them would stop parsing.
  *)
 Notation "[ k := v ]" := (Assignment.introduction k v)
   : principia_assignment_scope.
@@ -108,7 +108,7 @@ Module McCarthy. (* Assignment.McCarthy *)
 (* [forall {K : Type} {V : Type}, (K -> V) -> K -> V] *)
 Definition select := fun {K : Type} {V : Type} (f : K -> V) (k : K) . f k.
 
-(* [store f [k := v]] is [f] with [v] at [k]. *)
+(* [ store f [k := v] ] is [f] with [v] at [k]. *)
 (* Assignment.McCarthy.store *)
 (* [forall {K : Type} {V : Type} {C : Comparable K},
  *    (K -> V) -> Assignment K V -> K -> V]
