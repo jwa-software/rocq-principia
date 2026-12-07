@@ -3,7 +3,11 @@
 
 # Build entry points for Principia.
 #
-#   make            build every theory and the test suite (default target)
+#   make            run the whole check chain, as make check: clean, build,
+#                   fmt-check, test and revision-check against main; it stops
+#                   at the first step that fails and prints one line when all
+#                   of them pass (default target)
+#   make build      build every theory and the test suite
 #   make test       run the tests that execute: the extracted OCaml, and
 #                   rocqchk, which checks every compiled proof again and
 #                   says what the library assumes
@@ -24,7 +28,20 @@
 # with `opam env`.
 OPAM_EXEC := opam exec --
 
-.PHONY: build test fmt fmt-check clean opam deps revision-check
+.PHONY: check build test fmt fmt-check clean opam deps revision-check
+
+.DEFAULT_GOAL := check
+
+# The commands are not echoed, so a run that passes prints only the last line;
+# the output of a step that fails is shown as it comes. The revision check is
+# made against main here; CI calls each target by itself.
+check:
+	@$(OPAM_EXEC) dune clean
+	@$(OPAM_EXEC) dune build
+	@$(OPAM_EXEC) dune build @fmt
+	@$(OPAM_EXEC) dune test
+	@sh scripts/last-revision.sh main
+	@echo "make: clean, build, fmt-check, test and revision-check against main passed"
 
 build:
 	$(OPAM_EXEC) dune build

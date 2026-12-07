@@ -39,7 +39,6 @@ The versions tested are `rocq-core` 9.3.0, `dune` 3.23.1 and `ocaml` 5.4.1. From
 
    ```
    make
-   make test
    ```
 
 ---
@@ -50,7 +49,8 @@ The versions tested are `rocq-core` 9.3.0, `dune` 3.23.1 and `ocaml` 5.4.1. From
 
 | Command | What it does |
 |:---|:---|
-| `make` | Compiles the library, the tests and the extraction to OCaml. It prints nothing on success. |
+| `make` | Runs every check in turn: `make clean`, `make build`, `make fmt-check`, `make test` and `make revision-check BASE=main`. It stops at the first that fails, with its output, and prints one line when all of them pass. |
+| `make build` | Compiles the library, the tests and the extraction to OCaml. It prints nothing on success. |
 | `make test` | Runs the extracted OCaml code on known values, has `rocqchk` check every proof again, and checks that no layer but `Axioms` holds an axiom. |
 | `opam exec -- dune build theories/Types` | Compiles one layer and the layers below it. |
 | `make clean` | Deletes `_build/`. |
@@ -76,7 +76,7 @@ The versions tested are `rocq-core` 9.3.0, `dune` 3.23.1 and `ocaml` 5.4.1. From
 - **`make fmt` never touches a `.v` file.**
 - **No `make` target needs `opam env`**, except `make deps`: each runs its command inside the switch through `opam exec`. `make revision-check` reads git and the documents only, and needs no switch.
 - **A document ends with a footer**: an empty line, the rule `---`, an empty line, and `*Last revision: YYYY-MM-DD*`, which shows in italics. A change to the text of a document changes the date in the same commit, to the day of that commit. The text is what stands above the footer.
-- **A pull request has to pass** `make`, `make test`, `make opam` with no change to the opam file, `make fmt-check`, and `make revision-check BASE=main`.
+- **A pull request has to pass** `make`, and `make opam` with no change to the opam file.
 
 ---
 
@@ -127,4 +127,4 @@ A new axiom or a proof left `Admitted` makes `make test` fail and show the diffe
 
 ---
 
-*Last revision: 2026-12-06*
+*Last revision: 2026-12-07*
