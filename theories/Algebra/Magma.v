@@ -19,7 +19,7 @@ End Magma. (* Magma *)
 
 Abbreviation Magma := Magma.T.
 
-(* Every operation is a magma. [#[global]], so that every file that builds a
+(* Every operation is a magma. [ #[global] ], so that every file that builds a
  * [Semi.Group] finds it and need not give the field by hand.
  *)
 #[global] Instance Operation_magma

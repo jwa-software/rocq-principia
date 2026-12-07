@@ -28,7 +28,7 @@ From Ltac2 Require Control Int Message.
  *
  * The tactics of the list are separated by [|] and take no parentheses, a
  * sequence and a tactic with commas of its own included:
- * [try [simpl in |- *; quod idem est | euclid a = c per &e1, &e2]].
+ * [ try [simpl in |- *; quod idem est | euclid a = c per &e1, &e2] ].
  *
  * The line a [verbose] form prints names the tactic by its place in the
  * list, [try: tactic 2 closes the goal], one line for each goal closed, in

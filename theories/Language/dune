@@ -1,8 +1,13 @@
 ; SPDX-FileCopyrightText: Junzhe Wang <research@junzhewang.de>
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
+; A subdirectory becomes a segment of the module path: Imp/Pointer.v
+; is the module Principia.Language.Imp.Pointer.
+
 ; The full dependency closure is listed, not only the direct dependencies,
 ; so the position of this layer in the stack can be read off this file.
+
+(include_subdirs qualified)
 
 (rocq.theory
  (name Principia.Language)

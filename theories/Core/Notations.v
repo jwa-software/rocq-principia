@@ -15,7 +15,7 @@ Delimit Scope principia_type_scope with principia_type.
 Bind Scope principia_type_scope with Sortclass.
 Open Scope principia_type_scope.
 
-(* The list notations, delimited but not opened: [[]] is
+(* The list notations, delimited but not opened: [ [] ] is
   the empty list and [++] is [List.concat] only where a file opens the
   scope or writes [(...)%list], so the same spellings stay free for other
   containers in scopes of their own. *)
@@ -31,7 +31,7 @@ Delimit Scope principia_list_scope with list.
 Declare Scope principia_list_plus_scope.
 Delimit Scope principia_list_plus_scope with list_plus.
 
-(* The same [::] and [[]] for the heterogeneous list, whose places each have
+(* The same [::] and [ [] ] for the heterogeneous list, whose places each have
  * a type of their own.
  *)
 Declare Scope principia_list_heterogeneous_scope.
@@ -43,7 +43,7 @@ Delimit Scope principia_list_heterogeneous_scope with list_heterogeneous.
 Declare Scope principia_product_scope.
 Delimit Scope principia_product_scope with prod.
 
-(* The assignment [[k := v]], delimited but not opened; [Assignment] binds
+(* The assignment [ [k := v] ], delimited but not opened; [Assignment] binds
  * it to its type, so an argument that takes an assignment needs no
  * delimiter. The brackets keep [:=] apart from the [: T :=] of a typed
  * definition, which a bare [k := v] would capture.
@@ -249,6 +249,12 @@ Delimit Scope principia_lattice_scope with lattice.
 (* The Hoare triples of [Imp]: [({{ p }} c {{ q }})%imp]. *)
 Declare Scope principia_imp_scope.
 Delimit Scope principia_imp_scope with imp.
+
+(* The triples and assertions of [Imp.Pointer]: [({{ p }} c {{ q }})%imp_pointer],
+ * [(p ** q)%imp_pointer].
+ *)
+Declare Scope principia_imp_pointer_scope.
+Delimit Scope principia_imp_pointer_scope with imp_pointer.
 
 (* Precedence follows the textbook order, [~] tightest and [->] loosest with
   [forsome] beyond them, so a formula reads without parentheses; [_\/_] sits
