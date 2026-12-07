@@ -144,6 +144,13 @@ Example language_all_computes_memory_heap_union
     = Some 8%z
   := Identity.reflexivity _.
 
+Example language_all_delivers_memory_heap_union_retrieval
+  : forall (h1 : Memory.Heap) (h2 : Memory.Heap) (a : Integer),
+      Map.Sorted.find a (Memory.Heap.union h1 h2)
+      = Option.adjoin (fun (v1 : Integer) (v2 : Integer) . v1)
+          (Map.Sorted.find a h1) (Map.Sorted.find a h2)
+  := Memory.Heap.union.retrieval.
+
 Example language_all_delivers_memory_heap_disjointness_symmetry
   : forall (h1 : Memory.Heap) (h2 : Memory.Heap),
       Memory.Heap.Disjoint h1 h2 -> Memory.Heap.Disjoint h2 h1
@@ -211,6 +218,41 @@ Example language_all_delivers_imp_pointer_execution_fault
   := Imp.Pointer.Execution.fault
        (Imp.Pointer.Lookup 0%n0 (Imp.Arithmetic.Number 3%z)) (fun (n : Nat0) . 0%z)
        Memory.Heap.empty 3%z (Identity.reflexivity _) (Identity.reflexivity _).
+
+Example language_all_delivers_imp_pointer_assertion_empty
+  : Imp.Pointer.Assertion.Empty (fun (n : Nat0) . 0%z) Memory.Heap.empty
+  := Map.Sorted.equivalence.reflexivity _.
+
+Example language_all_delivers_imp_pointer_assertion_points_to
+  : Imp.Pointer.Assertion.PointsTo
+      (Imp.Arithmetic.Number 5%z) (List.Plus.One (Imp.Arithmetic.Number 7%z))
+      (fun (n : Nat0) . 0%z) (Memory.Heap.block 5%z (List.Plus.One 7%z))
+  := Map.Sorted.equivalence.reflexivity _.
+
+Example language_all_delivers_imp_pointer_assertion_conjunction_separating_commutativity
+  : forall (p : Imp.Pointer.Assertion) (q : Imp.Pointer.Assertion) (s : Imp.State)
+      (h : Memory.Heap),
+      Imp.Pointer.Assertion.Conjunction.Separating p q s h
+      -> Imp.Pointer.Assertion.Conjunction.Separating q p s h
+  := Imp.Pointer.Assertion.conjunction.separating.commutativity.
+
+Example language_all_delivers_imp_pointer_assertion_conjunction_separating_associativity
+  : forall (p : Imp.Pointer.Assertion) (q : Imp.Pointer.Assertion) (r : Imp.Pointer.Assertion)
+      (s : Imp.State) (h : Memory.Heap),
+      Imp.Pointer.Assertion.Conjunction.Separating
+        (Imp.Pointer.Assertion.Conjunction.Separating p q) r s h
+      <-> Imp.Pointer.Assertion.Conjunction.Separating
+            p (Imp.Pointer.Assertion.Conjunction.Separating q r) s h
+  := Imp.Pointer.Assertion.conjunction.separating.associativity.
+
+Example language_all_delivers_imp_pointer_separation_frame
+  : forall (p : Imp.Pointer.Assertion) (q : Imp.Pointer.Assertion) (r : Imp.Pointer.Assertion)
+      (c : Imp.Pointer),
+      Imp.Pointer.Separation.Valid p c q -> Imp.Pointer.Assertion.Independent r c
+      -> Imp.Pointer.Separation.Valid
+           (Imp.Pointer.Assertion.Conjunction.Separating p r) c
+           (Imp.Pointer.Assertion.Conjunction.Separating q r)
+  := Imp.Pointer.Separation.frame.
 
 Example language_all_delivers_lambda
   : Lambda
