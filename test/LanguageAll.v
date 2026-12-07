@@ -38,6 +38,38 @@ Example language_all_delivers_imp_execution
            (Imp.Execution.assignment _ _ _) (Imp.Execution.assignment _ _ _)),
          (Identity.reflexivity _)).
 
+Example language_all_parses_imp_assignment
+  : imp<{ #Nat0.Zero := #Nat0.Zero + 1 }>
+    = Imp.Assignment Nat0.Zero
+        (Imp.Arithmetic.Addition (Imp.Arithmetic.Location Nat0.Zero) (Imp.Arithmetic.Number 1%z))
+  := Identity.reflexivity _.
+
+Example language_all_parses_imp_while
+  : imp<{ while ~ #Nat0.Zero = 0 && true do #Nat0.Zero := #Nat0.Zero * 2 - 1 ; skip end }>
+    = Imp.While
+        (Imp.Boolean.Conjunction
+          (Imp.Boolean.Negation
+            (Imp.Boolean.Equal (Imp.Arithmetic.Location Nat0.Zero) (Imp.Arithmetic.Number 0%z)))
+          (Imp.Boolean.Constant true))
+        (Imp.Sequence
+          (Imp.Assignment Nat0.Zero
+            (Imp.Arithmetic.Subtraction
+              (Imp.Arithmetic.Multiplication
+                (Imp.Arithmetic.Location Nat0.Zero) (Imp.Arithmetic.Number 2%z))
+              (Imp.Arithmetic.Number 1%z)))
+          Imp.Skip)
+  := Identity.reflexivity _.
+
+Example language_all_parses_imp_conditional
+  : imp<{ if #Nat0.Zero <= 1 || false then skip else #Nat0.Zero := 0 end }>
+    = Imp.Conditional
+        (Imp.Boolean.Disjunction
+          (Imp.Boolean.LessOrEqual (Imp.Arithmetic.Location Nat0.Zero) (Imp.Arithmetic.Number 1%z))
+          (Imp.Boolean.Constant false))
+        Imp.Skip
+        (Imp.Assignment Nat0.Zero (Imp.Arithmetic.Number 0%z))
+  := Identity.reflexivity _.
+
 Example language_all_delivers_imp_execution_determinism
   : forall (c : Imp) (s : Imp.State) (t : Imp.State) (u : Imp.State),
       Imp.Execution c s t -> Imp.Execution c s u -> t = u

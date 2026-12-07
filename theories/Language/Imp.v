@@ -15,6 +15,12 @@ Local Unset Elimination Schemes.
 
 Local Open Scope principia_product_scope.
 
+(* The grammar of a program written between [imp<{] and [}>]: [imp] reads the
+ * commands, [imp_expression] the expressions in them.
+ *)
+Declare Custom Entry imp.
+Declare Custom Entry imp_expression.
+
 Module Imp. (* Imp *)
 
 (* The state and the expressions stand before the commands, which name them. *)
@@ -351,6 +357,65 @@ Local Open Scope principia_type_scope.
 Definition Reduction := fun (x : Imp * State) (y : Imp * State) .
   Closure.Reflexive (Closure.Transitive Step) x y.
 
+(* The notations stand after every definition that uses their words: [skip],
+ * [while] and [do] become keywords. A location is a global name, [#X] where
+ * it is read and where it is written: [imp<{ #X := #X + 1 }>] is
+ * [Assignment X (Addition (Location X) (Number 1))].
+ *)
+
+Notation "imp<{ c }>" := c (c custom imp at level 99).
+
+Notation "( e )" := e
+  (in custom imp_expression at level 0, e custom imp_expression at level 99).
+
+Notation "n" := (Imp.Arithmetic.Number n%z) (in custom imp_expression at level 0, n bigint).
+
+Notation "# x" := (Imp.Arithmetic.Location x)
+  (in custom imp_expression at level 1, x global, format "# x").
+
+Notation "a + b" := (Imp.Arithmetic.Addition a b)
+  (in custom imp_expression at level 50, left associativity).
+
+Notation "a - b" := (Imp.Arithmetic.Subtraction a b)
+  (in custom imp_expression at level 50, left associativity).
+
+Notation "a * b" := (Imp.Arithmetic.Multiplication a b)
+  (in custom imp_expression at level 40, left associativity).
+
+Notation "'true'" := (Imp.Boolean.Constant true) (in custom imp_expression at level 0).
+
+Notation "'false'" := (Imp.Boolean.Constant false) (in custom imp_expression at level 0).
+
+Notation "a = b" := (Imp.Boolean.Equal a b)
+  (in custom imp_expression at level 70, no associativity).
+
+Notation "a <= b" := (Imp.Boolean.LessOrEqual a b)
+  (in custom imp_expression at level 70, no associativity).
+
+Notation "~ g" := (Imp.Boolean.Negation g)
+  (in custom imp_expression at level 75, right associativity).
+
+Notation "g && h" := (Imp.Boolean.Conjunction g h)
+  (in custom imp_expression at level 80, left associativity).
+
+Notation "g || h" := (Imp.Boolean.Disjunction g h)
+  (in custom imp_expression at level 85, left associativity).
+
+Notation "'skip'" := Imp.Skip (in custom imp at level 0).
+
+Notation "# x := a" := (Imp.Assignment x a)
+  (in custom imp at level 10, x global, a custom imp_expression at level 99,
+   no associativity, format "# x  :=  a").
+
+Notation "c ; d" := (Imp.Sequence c d) (in custom imp at level 90, right associativity).
+
+Notation "'if' g 'then' c 'else' d 'end'" := (Imp.Conditional g c d)
+  (in custom imp at level 0, g custom imp_expression at level 99, c custom imp at level 99,
+   d custom imp at level 99).
+
+Notation "'while' g 'do' c 'end'" := (Imp.While g c)
+  (in custom imp at level 0, g custom imp_expression at level 99, c custom imp at level 99).
+
 (* What a run of each form of command is made of. *)
 (* Imp.execution_inversion *)
 Local Lemma execution_inversion
@@ -371,8 +436,8 @@ Local Lemma execution_inversion
          end.
 Proof.
   intros c s u h.
-  ipso
-    (Execution.induction
+  let proof facto :=
+    Execution.induction
       (fun (c : Imp) (s : State) (u : State) .
         match c with
         | Imp.Skip               => u = s
@@ -404,7 +469,8 @@ Proof.
           (e : Imp.Boolean.evaluate b s = true) (p : Execution c s t) _
           (q : Execution (Imp.While b c) t u) _ .
         disjoin _, (conjoin e, (Exists.introduction t (conjoin p, q))))
-      &c &s &u &h).
+      &c &s &u &h.
+  ipso facto.
 Qed.
 
 Module execution. (* Imp.execution *)
@@ -509,12 +575,13 @@ Proof.
       leibniz <- &e' in &j2.
       ipso (&IHw &v &j2).
   }
-  ipso
-    (Execution.induction
+  let proof facto :=
+    Execution.induction
       (fun (c' : Imp) (s' : State) (t' : State) .
         forall (v : State), Execution c' s' v -> t' = v)
       &at_skip &at_assignment &at_sequence &at_then &at_else &at_exit &at_iteration
-      &c &s &t &h &u &k).
+      &c &s &t &h &u &k.
+  ipso facto.
 Qed.
 
 (* A reduction of [c] is one of [c ; d], with [d] waiting after it. *)
@@ -541,21 +608,21 @@ Proof.
   - exue &e |- e1 e2.
     leibniz <- &e1, <- &e2 in |- *.
     ipso (disjoin (refl _), _).
-  - ipso
-      (disjoin _,
-        (Closure.Transitive.induction (Imp * State) Step
-          (fun (x : Imp * State) (y : Imp * State) .
-            Closure.Transitive Step
-              (Imp.Sequence (Product.first x) &d, Product.second x)
-              (Imp.Sequence (Product.first y) &d, Product.second y))
-          (fun (x : Imp * State) (y : Imp * State) (k : Step x y) .
-            Closure.Transitive.inclusion _ _ (&lifted x y k))
-          (fun (x : Imp * State) (y : Imp * State) (z : Imp * State) (k : Step x y) _
-              (IH : Closure.Transitive Step
-                      (Imp.Sequence (Product.first y) &d, Product.second y)
-                      (Imp.Sequence (Product.first z) &d, Product.second z)) .
-            Closure.Transitive.extension Step _ _ _ (&lifted x y k) IH)
-          (&c, &s) (&c', &s') &chain)).
+  - let proof facto :=
+      Closure.Transitive.induction (Imp * State) Step
+        (fun (x : Imp * State) (y : Imp * State) .
+          Closure.Transitive Step
+            (Imp.Sequence (Product.first x) &d, Product.second x)
+            (Imp.Sequence (Product.first y) &d, Product.second y))
+        (fun (x : Imp * State) (y : Imp * State) (k : Step x y) .
+          Closure.Transitive.inclusion _ _ (&lifted x y k))
+        (fun (x : Imp * State) (y : Imp * State) (z : Imp * State) (k : Step x y) _
+            (IH : Closure.Transitive Step
+                    (Imp.Sequence (Product.first y) &d, Product.second y)
+                    (Imp.Sequence (Product.first z) &d, Product.second z)) .
+          Closure.Transitive.extension Step _ _ _ (&lifted x y k) IH)
+        (&c, &s) (&c', &s') &chain.
+    ipso (disjoin _, facto).
 Qed.
 
 (* A run gives a reduction to [Skip] with the state it stops in. *)
@@ -577,11 +644,12 @@ Proof.
         -> Reduction (Imp.Sequence c d, s) (Imp.Skip, u).
   {
     intros c' d s' t' u' p IHc q IHd.
-    ipso
-      (Closure.Reflexive.transitivity _ (Imp.Sequence Imp.Skip &d, &t') _
+    let proof facto :=
+      Closure.Reflexive.transitivity _ (Imp.Sequence Imp.Skip &d, &t') _
         (execution.sequence_reduction &c' Imp.Skip &d &s' &t' &IHc)
         (Closure.Reflexive.transitivity _ (&d, &t') _
-          (&one _ _ (Step.continuation &d &t')) &IHd)).
+          (&one _ _ (Step.continuation &d &t')) &IHd).
+    ipso facto.
   }
   lemma at_then
     : forall (b : Boolean) (c : Imp) (d : Imp) (s : State) (t : State),
@@ -589,9 +657,10 @@ Proof.
         -> Reduction (Imp.Conditional b c d, s) (Imp.Skip, t).
   {
     intros b c' d s' t' e p IH.
-    ipso
-      (Closure.Reflexive.transitivity _ (&c', &s') _
-        (&one _ _ (Step.then' &b &c' &d &s' &e)) &IH).
+    let proof facto :=
+      Closure.Reflexive.transitivity _ (&c', &s') _
+        (&one _ _ (Step.then' &b &c' &d &s' &e)) &IH.
+    ipso facto.
   }
   lemma at_else
     : forall (b : Boolean) (c : Imp) (d : Imp) (s : State) (t : State),
@@ -599,20 +668,22 @@ Proof.
         -> Reduction (Imp.Conditional b c d, s) (Imp.Skip, t).
   {
     intros b c' d s' t' e p IH.
-    ipso
-      (Closure.Reflexive.transitivity _ (&d, &s') _
-        (&one _ _ (Step.else' &b &c' &d &s' &e)) &IH).
+    let proof facto :=
+      Closure.Reflexive.transitivity _ (&d, &s') _
+        (&one _ _ (Step.else' &b &c' &d &s' &e)) &IH.
+    ipso facto.
   }
   lemma at_exit
     : forall (b : Boolean) (c : Imp) (s : State),
         Imp.Boolean.evaluate b s = false -> Reduction (Imp.While b c, s) (Imp.Skip, s).
   {
     intros b c' s' e.
-    ipso
-      (Closure.Reflexive.transitivity _
+    let proof facto :=
+      Closure.Reflexive.transitivity _
         (Imp.Conditional &b (Imp.Sequence &c' (Imp.While &b &c')) Imp.Skip, &s') _
         (&one _ _ (Step.unfolding &b &c' &s'))
-        (&one _ _ (Step.else' &b (Imp.Sequence &c' (Imp.While &b &c')) Imp.Skip &s' &e))).
+        (&one _ _ (Step.else' &b (Imp.Sequence &c' (Imp.While &b &c')) Imp.Skip &s' &e)).
+    ipso facto.
   }
   lemma at_iteration
     : forall (b : Boolean) (c : Imp) (s : State) (t : State) (u : State),
@@ -626,21 +697,23 @@ Proof.
     {
       ipso (&at_sequence &c' (Imp.While &b &c') &s' &t' &u' &p &IHc &q &IHw).
     }
-    ipso
-      (Closure.Reflexive.transitivity _
+    let proof facto :=
+      Closure.Reflexive.transitivity _
         (Imp.Conditional &b (Imp.Sequence &c' (Imp.While &b &c')) Imp.Skip, &s') _
         (&one _ _ (Step.unfolding &b &c' &s'))
         (Closure.Reflexive.transitivity _ (Imp.Sequence &c' (Imp.While &b &c'), &s') _
           (&one _ _ (Step.then' &b (Imp.Sequence &c' (Imp.While &b &c')) Imp.Skip &s' &e))
-          &body)).
+          &body).
+    ipso facto.
   }
-  ipso
-    (Execution.induction
+  let proof facto :=
+    Execution.induction
       (fun (c' : Imp) (s' : State) (t' : State) . Reduction (c', s') (Imp.Skip, t'))
       (fun (s' : State) . Closure.Reflexive.reflexivity (Imp.Skip, s'))
       (fun (x : Nat0) (a : Arithmetic) (s' : State) . &one _ _ (Step.assignment x a s'))
       &at_sequence &at_then &at_else &at_exit &at_iteration
-      &c &s &t &h).
+      &c &s &t &h.
+  ipso facto.
 Qed.
 
 End execution. (* Imp.execution *)
@@ -703,8 +776,8 @@ Proof.
       leibniz &l in |- *.
       ipso (Execution.exit &b &c &s &e).
   }
-  ipso
-    (Step.induction
+  let proof facto :=
+    Step.induction
       (fun (x : Imp * State) (y : Imp * State) .
         forall (t : State),
           Execution (Product.first y) (Product.second y) t
@@ -719,7 +792,8 @@ Proof.
           (t : State) (g : Execution d s t) .
         Execution.else' b c d s t e g)
       &at_unfolding
-      &x &y &h).
+      &x &y &h.
+  ipso facto.
 Qed.
 
 (* A reduction to [Skip] gives a run that stops in its state. *)
@@ -734,8 +808,8 @@ Proof.
   - exue &e |- e1 e2.
     leibniz &e1, &e2 in |- *.
     ipso (Execution.skip &t).
-  - ipso
-      (Closure.Transitive.induction (Imp * State) Step
+  - let proof facto :=
+      Closure.Transitive.induction (Imp * State) Step
         (fun (x : Imp * State) (y : Imp * State) .
           forall (t : State),
             Execution (Product.first y) (Product.second y) t
@@ -747,11 +821,14 @@ Proof.
                     -> Execution (Product.first y) (Product.second y) t)
             (t : State) (g : Execution (Product.first z) (Product.second z) t) .
           reduction.step_execution x y k t (IH t g))
-        (&c, &s) (Imp.Skip, &t) &chain &t (Execution.skip &t)).
+        (&c, &s) (Imp.Skip, &t) &chain &t (Execution.skip &t).
+    ipso facto.
 Qed.
 
 End reduction. (* Imp.reduction *)
 
 End Imp. (* Imp *)
+
+Export (notations) Imp.
 
 Abbreviation Imp := Imp.T.
