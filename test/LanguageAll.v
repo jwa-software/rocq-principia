@@ -245,3 +245,50 @@ Example language_all_delivers_lambda_simple_typing_self_application_untypability
           (Lambda.Abstraction (Lambda.Application (Lambda.Index 0%n0) (Lambda.Index 0%n0)))
           a
   := Lambda.Simple.typing.self.application.untypability.
+
+Example language_all_delivers_lambda_neutral
+  : Lambda.Neutral (Lambda.Application (Lambda.Index 0%n0) (Lambda.Index 1%n0))
+  := I.
+
+Example language_all_delivers_lambda_step_renaming
+  : forall (r : Nat0 -> Nat0) (t : Lambda) (u : Lambda),
+      Lambda.Step t u -> Lambda.Step (Lambda.rename r t) (Lambda.rename r u)
+  := Lambda.step.renaming.
+
+Example language_all_delivers_lambda_step_substitution
+  : forall (s : Nat0 -> Lambda) (t : Lambda) (u : Lambda),
+      Lambda.Step t u -> Lambda.Step (Lambda.substitute s t) (Lambda.substitute s u)
+  := Lambda.step.substitution.
+
+Example language_all_computes_lambda_simple_reducible
+  : Lambda.Simple.Reducible (Lambda.Simple.Base 0%n0) (Lambda.Index 0%n0)
+    = Lambda.Normalizing.Strong (Lambda.Index 0%n0)
+  := Identity.reflexivity _.
+
+Example language_all_delivers_lambda_simple_reducibility_step
+  : forall (a : Lambda.Simple) (t : Lambda) (u : Lambda),
+      Lambda.Simple.Reducible a t -> Lambda.Step t u -> Lambda.Simple.Reducible a u
+  := Lambda.Simple.reducibility.step.
+
+Example language_all_delivers_lambda_simple_reducibility_normalization
+  : forall (a : Lambda.Simple) (t : Lambda),
+      Lambda.Simple.Reducible a t -> Lambda.Normalizing.Strong t
+  := Lambda.Simple.reducibility.normalization.
+
+Example language_all_delivers_lambda_simple_reducibility_neutrality
+  : forall (a : Lambda.Simple) (t : Lambda),
+      Lambda.Neutral t
+      -> (forall (u : Lambda), Lambda.Step t u -> Lambda.Simple.Reducible a u)
+      -> Lambda.Simple.Reducible a t
+  := Lambda.Simple.reducibility.neutrality.
+
+Example language_all_delivers_lambda_simple_typing_normalization_strong
+  : forall (c : Lambda.Simple.Context) (t : Lambda) (a : Lambda.Simple),
+      Lambda.Simple.Typing c t a -> Lambda.Normalizing.Strong t
+  := Lambda.Simple.typing.normalization.strong.
+
+Example language_all_delivers_lambda_normalizing_strong
+  : Lambda.Normalizing.Strong (Lambda.Abstraction (Lambda.Index 0%n0))
+  := Lambda.Simple.typing.normalization.strong (fun (n : Nat0) . None) _ _
+       (Lambda.Simple.Typing.abstraction _ _ (Lambda.Simple.Base 0%n0) _
+         (Lambda.Simple.Typing.index _ 0%n0 _ (Identity.reflexivity _))).

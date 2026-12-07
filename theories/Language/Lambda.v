@@ -4,7 +4,9 @@
 
 From Principia Require Import Core.All.
 From Principia Require Import Language.Binding.
+From Principia Require Import Relation.Accessible.
 From Principia Require Import Relation.Closure.
+From Principia Require Import Relation.Induction.
 From Principia Require Import Types.Former.Option.
 From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat0.
@@ -223,6 +225,27 @@ Fixpoint develop (t : Lambda) : Lambda :=
       | _                    => Lambda.Application (develop f) (develop u)
       end
   | Lambda.Abstraction b   => Lambda.Abstraction (develop b)
+  end.
+
+Module Normalizing. (* Lambda.Normalizing *)
+
+(* Every reduction from [t] ends: no chain of steps from [t] goes on for ever. *)
+(* Lambda.Normalizing.Strong *)
+(* [Lambda -> Prop] *)
+Definition Strong := fun (t : Lambda) .
+  Accessible (fun (u : Lambda) (v : Lambda) . Step v u) t.
+
+End Normalizing. (* Lambda.Normalizing *)
+
+(* A term that is not an abstraction: applied to an argument, it makes no
+ * redex at the top.
+ *)
+(* Lambda.Neutral *)
+(* [Lambda -> Prop] *)
+Definition Neutral := fun (t : Lambda) .
+  match t with
+  | Lambda.Abstraction _ => Falsum
+  | _                    => Verum
   end.
 
 (* [extend] at an index one more than [n] reads its second argument at [n],
@@ -736,7 +759,277 @@ Proof.
         per definitionem.
 Qed.
 
+(* An instantiation after a lifted substitution is one substitution, with [u]
+ * at [0].
+ *)
+(* Lambda.instantiation.lifted_substitution *)
+Local Lemma lifted_substitution
+  : forall (s : Nat0 -> Lambda) (u : Lambda) (t : Lambda),
+      instantiate u (substitute (lift s) t) = substitute (Binding.De.Bruijn.extend u s) t.
+Proof.
+  intros s u t.
+  lemma back
+    : forall (k : Nat0),
+        Lambda.Index k = Binding.De.Bruijn.extend &u Lambda.Index (Nat0.increment k).
+  {
+    intros k.
+    ipso (extension_increment &u Lambda.Index &k).
+  }
+  lemma step
+    : forall (m : Nat0),
+        substitute (Binding.De.Bruijn.extend &u Lambda.Index) (lift &s (Nat0.increment m))
+        = Binding.De.Bruijn.extend &u &s (Nat0.increment m).
+  {
+    intros m.
+    euclid substitute (Binding.De.Bruijn.extend &u Lambda.Index) (lift &s (Nat0.increment &m))
+      = substitute (Binding.De.Bruijn.extend &u Lambda.Index) (rename Nat0.increment (&s &m))
+          per lift_increment &s &m
+      = substitute
+          (fun (k : Nat0) . Binding.De.Bruijn.extend &u Lambda.Index (Nat0.increment k))
+          (&s &m)
+          per substitution.composition.renaming
+                (Binding.De.Bruijn.extend &u Lambda.Index) Nat0.increment (&s &m)
+      = substitute Lambda.Index (&s &m)
+          per substitution.extensionality
+                Lambda.Index
+                (fun (k : Nat0) . Binding.De.Bruijn.extend &u Lambda.Index (Nat0.increment k))
+                &back (&s &m)
+      = &s &m
+          per substitution.identity (&s &m)
+      = Binding.De.Bruijn.extend &u &s (Nat0.increment &m)
+          per extension_increment &u &s &m.
+  }
+  lemma pointwise
+    : forall (n : Nat0),
+        substitute (Binding.De.Bruijn.extend &u Lambda.Index) (lift &s n)
+        = Binding.De.Bruijn.extend &u &s n.
+  {
+    ipso (index_cases _ (refl _) &step).
+  }
+  euclid instantiate &u (substitute (lift &s) &t)
+    = substitute (Binding.De.Bruijn.extend &u Lambda.Index) (substitute (lift &s) &t)
+        per definitionem
+    = substitute
+        (fun (n : Nat0) . substitute (Binding.De.Bruijn.extend &u Lambda.Index) (lift &s n)) &t
+        per substitution.composition (Binding.De.Bruijn.extend &u Lambda.Index) (lift &s) &t
+    = substitute (Binding.De.Bruijn.extend &u &s) &t
+        per substitution.extensionality
+              (fun (n : Nat0) . substitute (Binding.De.Bruijn.extend &u Lambda.Index) (lift &s n))
+              (Binding.De.Bruijn.extend &u &s)
+              &pointwise &t.
+Qed.
+
 End instantiation. (* Lambda.instantiation *)
+
+Module step. (* Lambda.step *)
+
+(* No step starts at an index. *)
+(* Lambda.step.from_index *)
+Local Lemma from_index : forall (n : Nat0) (u : Lambda), ~ Step (Lambda.Index n) u.
+Proof.
+  intros n u h.
+  ipso
+    (Step.induction
+      (fun (x : Lambda) (y : Lambda) .
+        match x with
+        | Lambda.Index _ => Falsum
+        | _              => Verum
+        end)
+      (fun (b : Lambda) (a : Lambda) . I)
+      (fun (f : Lambda) (f' : Lambda) (a : Lambda) _ _ . I)
+      (fun (f : Lambda) (a : Lambda) (a' : Lambda) _ _ . I)
+      (fun (b : Lambda) (b' : Lambda) _ _ . I)
+      (Lambda.Index &n) &u &h).
+Qed.
+
+(* A step from an application contracts it, or steps in its function, or
+ * steps in its argument.
+ *)
+(* Lambda.step.from_application *)
+Local Lemma from_application
+  : forall (f : Lambda) (u : Lambda) (v : Lambda),
+      Step (Lambda.Application f u) v
+      -> (forsome (b : Lambda), f = Lambda.Abstraction b /\ v = instantiate u b)
+         \/ (forsome (f' : Lambda), Step f f' /\ v = Lambda.Application f' u)
+         \/ (forsome (u' : Lambda), Step u u' /\ v = Lambda.Application f u').
+Proof.
+  intros f u v h.
+  ipso
+    (Step.induction
+      (fun (x : Lambda) (y : Lambda) .
+        match x with
+        | Lambda.Application g a =>
+            (forsome (b : Lambda), g = Lambda.Abstraction b /\ y = instantiate a b)
+            \/ (forsome (g' : Lambda), Step g g' /\ y = Lambda.Application g' a)
+            \/ (forsome (a' : Lambda), Step a a' /\ y = Lambda.Application g a')
+        | _ => Verum
+        end)
+      (fun (b : Lambda) (a : Lambda) .
+        disjoin (Exists.introduction b (conjoin (refl _), (refl _))), _)
+      (fun (g : Lambda) (g' : Lambda) (a : Lambda) (s : Step g g') _ .
+        disjoin _, (disjoin (Exists.introduction g' (conjoin s, (refl _))), _))
+      (fun (g : Lambda) (a : Lambda) (a' : Lambda) (s : Step a a') _ .
+        disjoin _, (disjoin _, (Exists.introduction a' (conjoin s, (refl _)))))
+      (fun (b : Lambda) (b' : Lambda) _ _ . I)
+      (Lambda.Application &f &u) &v &h).
+Qed.
+
+(* A step from an abstraction is a step in its body. *)
+(* Lambda.step.from_abstraction *)
+Local Lemma from_abstraction
+  : forall (b : Lambda) (v : Lambda),
+      Step (Lambda.Abstraction b) v
+      -> forsome (b' : Lambda), Step b b' /\ v = Lambda.Abstraction b'.
+Proof.
+  intros b v h.
+  ipso
+    (Step.induction
+      (fun (x : Lambda) (y : Lambda) .
+        match x with
+        | Lambda.Abstraction c => forsome (c' : Lambda), Step c c' /\ y = Lambda.Abstraction c'
+        | _                    => Verum
+        end)
+      (fun (c : Lambda) (a : Lambda) . I)
+      (fun (f : Lambda) (f' : Lambda) (a : Lambda) _ _ . I)
+      (fun (f : Lambda) (a : Lambda) (a' : Lambda) _ _ . I)
+      (fun (c : Lambda) (c' : Lambda) (s : Step c c') _ .
+        Exists.introduction c' (conjoin s, (refl _)))
+      (Lambda.Abstraction &b) &v &h).
+Qed.
+
+(* Lambda.step.renaming *)
+Theorem renaming
+  : forall (r : Nat0 -> Nat0) (t : Lambda) (u : Lambda),
+      Step t u -> Step (rename r t) (rename r u).
+Proof.
+  intros r t u h.
+  lemma contracting
+    : forall (b : Lambda) (a : Lambda) (r : Nat0 -> Nat0),
+        Step (rename r (Lambda.Application (Lambda.Abstraction b) a)) (rename r (instantiate a b)).
+  {
+    intros b a q.
+    leibniz (instantiation.renaming &q &a &b) in |- *.
+    ipso (Step.contraction (rename (Binding.De.Bruijn.lift &q) &b) (rename &q &a)).
+  }
+  ipso
+    (Step.induction
+      (fun (x : Lambda) (y : Lambda) . forall (q : Nat0 -> Nat0), Step (rename q x) (rename q y))
+      &contracting
+      (fun (f : Lambda) (f' : Lambda) (a : Lambda) _
+          (IH : forall (q : Nat0 -> Nat0), Step (rename q f) (rename q f'))
+          (q : Nat0 -> Nat0) .
+        Step.function (rename q f) (rename q f') (rename q a) (IH q))
+      (fun (f : Lambda) (a : Lambda) (a' : Lambda) _
+          (IH : forall (q : Nat0 -> Nat0), Step (rename q a) (rename q a'))
+          (q : Nat0 -> Nat0) .
+        Step.argument (rename q f) (rename q a) (rename q a') (IH q))
+      (fun (b : Lambda) (b' : Lambda) _
+          (IH : forall (q : Nat0 -> Nat0), Step (rename q b) (rename q b'))
+          (q : Nat0 -> Nat0) .
+        Step.body
+          (rename (Binding.De.Bruijn.lift q) b) (rename (Binding.De.Bruijn.lift q) b')
+          (IH (Binding.De.Bruijn.lift q)))
+      &t &u &h &r).
+Qed.
+
+(* Lambda.step.substitution *)
+Theorem substitution
+  : forall (s : Nat0 -> Lambda) (t : Lambda) (u : Lambda),
+      Step t u -> Step (substitute s t) (substitute s u).
+Proof.
+  intros s t u h.
+  lemma contracting
+    : forall (b : Lambda) (a : Lambda) (s : Nat0 -> Lambda),
+        Step
+          (substitute s (Lambda.Application (Lambda.Abstraction b) a))
+          (substitute s (instantiate a b)).
+  {
+    intros b a z.
+    leibniz (instantiation.substitution &z &a &b) in |- *.
+    ipso (Step.contraction (substitute (lift &z) &b) (substitute &z &a)).
+  }
+  ipso
+    (Step.induction
+      (fun (x : Lambda) (y : Lambda) .
+        forall (z : Nat0 -> Lambda), Step (substitute z x) (substitute z y))
+      &contracting
+      (fun (f : Lambda) (f' : Lambda) (a : Lambda) _
+          (IH : forall (z : Nat0 -> Lambda), Step (substitute z f) (substitute z f'))
+          (z : Nat0 -> Lambda) .
+        Step.function (substitute z f) (substitute z f') (substitute z a) (IH z))
+      (fun (f : Lambda) (a : Lambda) (a' : Lambda) _
+          (IH : forall (z : Nat0 -> Lambda), Step (substitute z a) (substitute z a'))
+          (z : Nat0 -> Lambda) .
+        Step.argument (substitute z f) (substitute z a) (substitute z a') (IH z))
+      (fun (b : Lambda) (b' : Lambda) _
+          (IH : forall (z : Nat0 -> Lambda), Step (substitute z b) (substitute z b'))
+          (z : Nat0 -> Lambda) .
+        Step.body (substitute (lift z) b) (substitute (lift z) b') (IH (lift z)))
+      &t &u &h &s).
+Qed.
+
+End step. (* Lambda.step *)
+
+Module normalization. (* Lambda.normalization *)
+
+(* A step from a strongly normalizing term ends at one. *)
+(* Lambda.normalization.strong_step *)
+Local Lemma strong_step
+  : forall (t : Lambda) (u : Lambda), Normalizing.Strong t -> Step t u -> Normalizing.Strong u.
+Proof.
+  intros t u h s.
+  ipso (Accessible.descend &h &s).
+Qed.
+
+(* An application is strongly normalizing only if its function is. *)
+(* Lambda.normalization.strong_function *)
+Local Lemma strong_function
+  : forall (t : Lambda) (u : Lambda),
+      Normalizing.Strong (Lambda.Application t u) -> Normalizing.Strong t.
+Proof.
+  intros t u h.
+  lemma descent
+    : Induction.Step (fun (y : Lambda) (x : Lambda) . Step x y)
+        (fun (x : Lambda) .
+          match x with
+          | Lambda.Application f _ => Normalizing.Strong f
+          | _                      => Verum
+          end).
+  {
+    intros x recurse.
+    match &x with | n | f v | b end.
+    - ipso I.
+    - ipso
+        (Accessible.introduction
+          (fun (f' : Lambda) (s : Step &f f') .
+            &recurse (Lambda.Application f' &v) (Step.function &f f' &v s))).
+    - ipso I.
+  }
+  ipso (Accessible.recursion &descent (Lambda.Application &t &u) &h).
+Qed.
+
+(* A term whose substitution is strongly normalizing is strongly normalizing. *)
+(* Lambda.normalization.strong_substitution *)
+Local Lemma strong_substitution
+  : forall (s : Nat0 -> Lambda) (t : Lambda),
+      Normalizing.Strong (substitute s t) -> Normalizing.Strong t.
+Proof.
+  intros s t h.
+  lemma descent
+    : Induction.Step (fun (y : Lambda) (x : Lambda) . Step x y)
+        (fun (x : Lambda) . forall (t : Lambda), substitute &s t = x -> Normalizing.Strong t).
+  {
+    intros x recurse t' e.
+    leibniz <- &e in &recurse.
+    ipso
+      (Accessible.introduction
+        (fun (t'' : Lambda) (k : Step &t' t'') .
+          &recurse (substitute &s t'') (step.substitution &s &t' t'' &k) t'' (refl _))).
+  }
+  ipso (Accessible.recursion &descent (substitute &s &t) &h &t (refl _)).
+Qed.
+
+End normalization. (* Lambda.normalization *)
 
 Module parallel. (* Lambda.parallel *)
 
@@ -1356,6 +1649,16 @@ End Typing. (* Lambda.Simple.Typing *)
 
 Abbreviation Typing := Typing.T.
 
+(* Tait's reducibility of a term at a type, defined by the type. *)
+(* Lambda.Simple.Reducible *)
+(* [Simple -> Lambda -> Prop] *)
+Fixpoint Reducible (a : Simple) (t : Lambda) : Prop :=
+  match a with
+  | Lambda.Simple.Base _    => Normalizing.Strong t
+  | Lambda.Simple.Arrow b c =>
+      forall (u : Lambda), Reducible b u -> Reducible c (Lambda.Application t u)
+  end.
+
 Module arrow. (* Lambda.Simple.arrow *)
 
 Module left. (* Lambda.Simple.arrow.left *)
@@ -1375,6 +1678,204 @@ Qed.
 End left. (* Lambda.Simple.arrow.left *)
 
 End arrow. (* Lambda.Simple.arrow *)
+
+Module reducibility. (* Lambda.Simple.reducibility *)
+
+(* Lambda.Simple.reducibility.step *)
+Theorem step
+  : forall (a : Simple) (t : Lambda) (u : Lambda), Reducible a t -> Step t u -> Reducible a u.
+Proof.
+  intros a.
+  match &a with | Base n | Arrow (b by IHb) (c by IHc) end per Lambda.Simple.induction.
+  - intros t u h s.
+    ipso (normalization.strong_step &t &u &h &s).
+  - intros t u h s v r.
+    ipso
+      (&IHc (Lambda.Application &t &v) (Lambda.Application &u &v) (&h &v &r)
+        (Step.function &t &u &v &s)).
+Qed.
+
+(* Reducibility gives strong normalization, and a neutral term whose steps
+ * all end at reducible terms is reducible; the two hold together, by the type.
+ *)
+(* Lambda.Simple.reducibility.normalization_neutrality *)
+Local Lemma normalization_neutrality
+  : forall (a : Simple),
+      (forall (t : Lambda), Reducible a t -> Normalizing.Strong t)
+      /\ (forall (t : Lambda),
+            Neutral t -> (forall (u : Lambda), Step t u -> Reducible a u) -> Reducible a t).
+Proof.
+  intros a.
+  match &a with | Base n | Arrow (b by IHb) (c by IHc) end per Lambda.Simple.induction.
+  - divide et impera.
+    + intros t h.
+      ipso &h.
+    + intros t g k.
+      ipso (Accessible.introduction &k).
+  - match &IHb with | normalizing_b neutral_b end.
+    match &IHc with | normalizing_c neutral_c end.
+    lemma none : forall (u : Lambda), Step (Lambda.Index Nat0.Zero) u -> Reducible &b u.
+    {
+      intros u s.
+      ex (step.from_index Nat0.Zero &u &s) quodlibet.
+    }
+    let proof zero := &neutral_b (Lambda.Index Nat0.Zero) I &none.
+    divide et impera.
+    + intros t h.
+      ipso
+        (normalization.strong_function &t (Lambda.Index Nat0.Zero)
+          (&normalizing_c _ (&h (Lambda.Index Nat0.Zero) &zero))).
+    + intros t g k v r.
+      lemma descent
+        : Induction.Step (fun (y : Lambda) (x : Lambda) . Step x y)
+            (fun (x : Lambda) . Reducible &b x -> Reducible &c (Lambda.Application &t x)).
+      {
+        intros x recurse q.
+        lemma reducts
+          : forall (w : Lambda), Step (Lambda.Application &t &x) w -> Reducible &c w.
+        {
+          intros w s.
+          let proof d := step.from_application &t &x &w &s.
+          match &d with | d1 | d2 end.
+          - match &d1 with | e j end.
+            match &j with | j1 j2 end.
+            leibniz &j1 in &g.
+            ex &g quodlibet.
+          - match &d2 with | d3 | d4 end.
+            + match &d3 with | t' j end.
+              match &j with | j1 j2 end.
+              leibniz &j2 in |- *.
+              ipso (&k &t' &j1 &x &q).
+            + match &d4 with | x' j end.
+              match &j with | j1 j2 end.
+              leibniz &j2 in |- *.
+              ipso (&recurse &x' &j1 (reducibility.step &b &x &x' &q &j1)).
+        }
+        ipso (&neutral_c (Lambda.Application &t &x) I &reducts).
+      }
+      ipso (Accessible.recursion &descent &v (&normalizing_b &v &r) &r).
+Qed.
+
+(* Lambda.Simple.reducibility.normalization *)
+Theorem normalization
+  : forall (a : Simple) (t : Lambda), Reducible a t -> Normalizing.Strong t.
+Proof.
+  intros a.
+  let proof j := reducibility.normalization_neutrality &a.
+  match &j with | j1 j2 end.
+  ipso &j1.
+Qed.
+
+(* Lambda.Simple.reducibility.neutrality *)
+Theorem neutrality
+  : forall (a : Simple) (t : Lambda),
+      Neutral t -> (forall (u : Lambda), Step t u -> Reducible a u) -> Reducible a t.
+Proof.
+  intros a.
+  let proof j := reducibility.normalization_neutrality &a.
+  match &j with | j1 j2 end.
+  ipso &j2.
+Qed.
+
+(* An index is reducible at every type. *)
+(* Lambda.Simple.reducibility.index_reducible *)
+Local Lemma index_reducible : forall (a : Simple) (n : Nat0), Reducible a (Lambda.Index n).
+Proof.
+  intros a n.
+  lemma none : forall (u : Lambda), Step (Lambda.Index &n) u -> Reducible &a u.
+  {
+    intros u s.
+    ex (step.from_index &n &u &s) quodlibet.
+  }
+  ipso (reducibility.neutrality &a (Lambda.Index &n) I &none).
+Qed.
+
+(* An abstraction is reducible at [Arrow a b] when its body, with any term
+ * reducible at [a] put for its index [0], is reducible at [b].
+ *)
+(* Lambda.Simple.reducibility.abstraction_reducible *)
+Local Lemma abstraction_reducible
+  : forall (a : Simple) (b : Simple) (t : Lambda),
+      (forall (u : Lambda), Reducible a u -> Reducible b (instantiate u t))
+      -> Reducible (Lambda.Simple.Arrow a b) (Lambda.Abstraction t).
+Proof.
+  intros a b t h.
+  lemma inner
+    : forall (t : Lambda),
+        (forall (t' : Lambda), Step t t'
+          -> (forall (u : Lambda), Reducible &a u -> Reducible &b (instantiate u t'))
+          -> forall (u : Lambda), Reducible &a u
+          -> Reducible &b (Lambda.Application (Lambda.Abstraction t') u))
+        -> (forall (u : Lambda), Reducible &a u -> Reducible &b (instantiate u t))
+        -> forall (u : Lambda), Normalizing.Strong u -> Reducible &a u
+        -> Reducible &b (Lambda.Application (Lambda.Abstraction t) u).
+  {
+    intros t' outer k u nu.
+    lemma descent
+      : Induction.Step (fun (y : Lambda) (x : Lambda) . Step x y)
+          (fun (x : Lambda) .
+            Reducible &a x -> Reducible &b (Lambda.Application (Lambda.Abstraction &t') x)).
+    {
+      intros x recurse q.
+      lemma reducts
+        : forall (w : Lambda),
+            Step (Lambda.Application (Lambda.Abstraction &t') &x) w -> Reducible &b w.
+      {
+        intros w s.
+        let proof d := step.from_application (Lambda.Abstraction &t') &x &w &s.
+        match &d with | d1 | d2 end.
+        - match &d1 with | e j end.
+          match &j with | j1 j2 end.
+          exue &j1 |- j3.
+          leibniz &j2, <- &j3 in |- *.
+          ipso (&k &x &q).
+        - match &d2 with | d3 | d4 end.
+          + match &d3 with | f' j end.
+            match &j with | j1 j2 end.
+            let proof l := step.from_abstraction &t' &f' &j1.
+            match &l with | t'' i end.
+            match &i with | i1 i2 end.
+            leibniz &j2, &i2 in |- *.
+            lemma later
+              : forall (v : Lambda), Reducible &a v -> Reducible &b (instantiate v &t'').
+            {
+              intros v r.
+              ipso
+                (reducibility.step &b (instantiate &v &t') (instantiate &v &t'') (&k &v &r)
+                  (step.substitution (Binding.De.Bruijn.extend &v Lambda.Index) &t' &t'' &i1)).
+            }
+            ipso (&outer &t'' &i1 &later &x &q).
+          + match &d4 with | x' j end.
+            match &j with | j1 j2 end.
+            leibniz &j2 in |- *.
+            ipso (&recurse &x' &j1 (reducibility.step &a &x &x' &q &j1)).
+      }
+      ipso (reducibility.neutrality &b (Lambda.Application (Lambda.Abstraction &t') &x) I &reducts).
+    }
+    ipso (Accessible.recursion &descent &u &nu).
+  }
+  lemma descent
+    : Induction.Step (fun (y : Lambda) (x : Lambda) . Step x y)
+        (fun (x : Lambda) .
+          (forall (u : Lambda), Reducible &a u -> Reducible &b (instantiate u x))
+          -> forall (u : Lambda), Reducible &a u
+          -> Reducible &b (Lambda.Application (Lambda.Abstraction x) u)).
+  {
+    intros x recurse k u r.
+    ipso (&inner &x &recurse &k &u (reducibility.normalization &a &u &r) &r).
+  }
+  lemma body : Normalizing.Strong &t.
+  {
+    let proof r := &h (Lambda.Index Nat0.Zero) (reducibility.index_reducible &a Nat0.Zero).
+    let proof n := reducibility.normalization &b _ &r.
+    ipso
+      (normalization.strong_substitution
+        (Binding.De.Bruijn.extend (Lambda.Index Nat0.Zero) Lambda.Index) &t &n).
+  }
+  ipso (Accessible.recursion &descent &t &body &h).
+Qed.
+
+End reducibility. (* Lambda.Simple.reducibility *)
 
 Module typing. (* Lambda.Simple.typing *)
 
@@ -1879,6 +2380,114 @@ Qed.
 End application. (* Lambda.Simple.typing.self.application *)
 
 End self. (* Lambda.Simple.typing.self *)
+
+(* A term of type [a] is reducible at [a] after a substitution that puts a
+ * term reducible at [b] for each index of type [b].
+ *)
+(* Lambda.Simple.typing.reducible_substitution *)
+Local Lemma reducible_substitution
+  : forall (c : Context) (t : Lambda) (a : Simple),
+      Typing c t a
+      -> forall (s : Nat0 -> Lambda),
+           (forall (n : Nat0) (b : Simple), c n = Some b -> Reducible b (s n))
+           -> Reducible a (substitute s t).
+Proof.
+  intros c t a h.
+  lemma at_index
+    : forall (c : Context) (n : Nat0) (a : Simple), c n = Some a
+        -> forall (s : Nat0 -> Lambda),
+             (forall (m : Nat0) (z : Simple), c m = Some z -> Reducible z (s m))
+             -> Reducible a (substitute s (Lambda.Index n)).
+  {
+    intros c' n a' e s k.
+    ipso (&k &n &a' &e).
+  }
+  lemma at_application
+    : forall (c : Context) (f : Lambda) (u : Lambda) (a : Simple) (b : Simple),
+        Typing c f (Lambda.Simple.Arrow a b)
+        -> (forall (s : Nat0 -> Lambda),
+              (forall (m : Nat0) (z : Simple), c m = Some z -> Reducible z (s m))
+              -> Reducible (Lambda.Simple.Arrow a b) (substitute s f))
+        -> Typing c u a
+        -> (forall (s : Nat0 -> Lambda),
+              (forall (m : Nat0) (z : Simple), c m = Some z -> Reducible z (s m))
+              -> Reducible a (substitute s u))
+        -> forall (s : Nat0 -> Lambda),
+             (forall (m : Nat0) (z : Simple), c m = Some z -> Reducible z (s m))
+             -> Reducible b (substitute s (Lambda.Application f u)).
+  {
+    intros c' f u a' b p IHf o IHu s k.
+    ipso (&IHf &s &k (substitute &s &u) (&IHu &s &k)).
+  }
+  lemma at_abstraction
+    : forall (c : Context) (t : Lambda) (a : Simple) (b : Simple),
+        Typing (Binding.De.Bruijn.extend (Some a) c) t b
+        -> (forall (s : Nat0 -> Lambda),
+              (forall (m : Nat0) (z : Simple),
+                Binding.De.Bruijn.extend (Some a) c m = Some z -> Reducible z (s m))
+              -> Reducible b (substitute s t))
+        -> forall (s : Nat0 -> Lambda),
+             (forall (m : Nat0) (z : Simple), c m = Some z -> Reducible z (s m))
+             -> Reducible (Lambda.Simple.Arrow a b) (substitute s (Lambda.Abstraction t)).
+  {
+    intros c' t' a' b p IHt s k.
+    lemma instances
+      : forall (u : Lambda), Reducible &a' u
+          -> Reducible &b (instantiate u (substitute (lift &s) &t')).
+    {
+      intros u r.
+      lemma zero
+        : forall (z : Simple),
+            Binding.De.Bruijn.extend (Some &a') &c' Nat0.Zero = Some z
+            -> Reducible z (Binding.De.Bruijn.extend &u &s Nat0.Zero).
+      {
+        intros z g.
+        let proof e := Option.some.injectivity &g.
+        leibniz <- &e in |- *.
+        ipso &r.
+      }
+      lemma step
+        : forall (m : Nat0) (z : Simple),
+            Binding.De.Bruijn.extend (Some &a') &c' (Nat0.increment m) = Some z
+            -> Reducible z (Binding.De.Bruijn.extend &u &s (Nat0.increment m)).
+      {
+        intros m z g.
+        leibniz (extension_increment (Some &a') &c' &m) in &g.
+        leibniz (extension_increment &u &s &m) in |- *.
+        ipso (&k &m &z &g).
+      }
+      leibniz (instantiation.lifted_substitution &s &u &t') in |- *.
+      ipso (&IHt (Binding.De.Bruijn.extend &u &s) (index_cases _ &zero &step)).
+    }
+    ipso (reducibility.abstraction_reducible &a' &b (substitute (lift &s) &t') &instances).
+  }
+  ipso
+    (Typing.induction
+      (fun (c' : Context) (x : Lambda) (a' : Simple) .
+        forall (s : Nat0 -> Lambda),
+          (forall (m : Nat0) (z : Simple), c' m = Some z -> Reducible z (s m))
+          -> Reducible a' (substitute s x))
+      &at_index &at_application &at_abstraction &c &t &a &h).
+Qed.
+
+Module normalization. (* Lambda.Simple.typing.normalization *)
+
+(* Every term with a type is strongly normalizing: no reduction from it goes on
+ * for ever.
+ *)
+(* Lambda.Simple.typing.normalization.strong *)
+Theorem strong
+  : forall (c : Context) (t : Lambda) (a : Simple), Typing c t a -> Normalizing.Strong t.
+Proof.
+  intros c t a h.
+  let proof r :=
+    typing.reducible_substitution &c &t &a &h Lambda.Index
+      (fun (n : Nat0) (b : Simple) _ . reducibility.index_reducible b n).
+  leibniz (substitution.identity &t) in &r.
+  ipso (reducibility.normalization &a &t &r).
+Qed.
+
+End normalization. (* Lambda.Simple.typing.normalization *)
 
 End typing. (* Lambda.Simple.typing *)
 
