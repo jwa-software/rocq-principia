@@ -175,7 +175,7 @@ A build prints these lines too. Write `verbose` to see what a line does, then re
 
 ## The list
 
-The list has one tactic or more, with commas between them. A tactic stands as it is or in parentheses.
+The list has one tactic or more, with commas between them, or in brackets with `|` between them. After a comma a tactic stands as it is or in parentheses.
 
 | Line | Rule |
 |:---|:---|
@@ -184,6 +184,7 @@ The list has one tactic or more, with commas between them. A tactic stands as it
 | `try (simpl Month.next in &e; ex &e quodlibet), quod idem est.` | A sequence with `;` stands in parentheses. |
 | `try (euclid a = c per &e1, &e2), quod idem est.` | `euclid` ends in a list of its own, with commas. When another tactic follows it, it stands in parentheses. |
 | `try euclid a = c per &e1, &e2.` | The same tactic at the end of the list needs no parentheses. |
+| `try [simpl Month.next in &e; ex &e quodlibet \| quod idem est].` | The list in brackets, `\|` between the tactics. No tactic needs parentheses, a sequence with `;` included. |
 
 ---
 
@@ -211,4 +212,4 @@ The header of [`theories/Tactic/TRY.v`](../../theories/Tactic/TRY.v).
 
 ---
 
-*Last revision: 2026-12-06*
+*Last revision: 2026-12-07*
