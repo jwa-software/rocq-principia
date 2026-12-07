@@ -11,6 +11,7 @@ From Principia Require Import Coding.Machine.Bit.
 From Principia Require Import Coding.Machine.Byte.
 From Principia Require Import Coding.Machine.Modular.
 From Principia Require Import Coding.Machine.Signed.
+From Principia Require Import Coding.Machine.Word.W8.
 From Principia Require Import Core.All.
 From Principia Require Import Types.Base.Comparison.
 From Principia Require Import Types.Former.Option.
@@ -111,7 +112,7 @@ Module shift. (* I8.shift *)
 (* [I8 -> Nat0.Fast -> I8] *)
 Definition left := fun (x : I8) (k : Nat0.Fast) .
   match x with
-  | I8.introduction b => I8.introduction (Byte.shift.left b k)
+  | I8.introduction b => I8.introduction (Word.W8.shift.left b k)
   end.
 
 Module right. (* I8.shift.right *)
