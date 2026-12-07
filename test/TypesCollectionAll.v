@@ -3161,6 +3161,205 @@ Example types_collection_all_delivers_tree_avl_ceiling_specification
                       -> lt (key b) (key a) -> ~ Closure.Reflexive lt k (key b)))
   := @Tree.Avl.ceiling.specification.
 
+Example types_collection_all_computes_tree_avl_link
+  : Tree.Binary.convert.into.list
+      (Tree.Avl.convert.into.tree
+        (Tree.Avl.link
+          (Menge.Sorted.convert.into.avl
+            (Menge.Sorted.convert.from.list Nat0.compare (1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: [])%list))
+          5%n0
+          Tree.Avl.Leaf))
+    = (1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: 5%n0 :: [])%list
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_tree_avl_split
+  : Tree.Binary.convert.into.list
+      (Tree.Avl.convert.into.tree
+        (Product.first
+          (Tree.Avl.split Nat0.compare (fun (n : Nat0) . n) 3%n0
+            (Menge.Sorted.convert.into.avl
+              (Menge.Sorted.convert.from.list Nat0.compare
+                (1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: 5%n0 :: [])%list)))))
+    = (1%n0 :: 2%n0 :: [])%list
+    /\ Product.first
+        (Product.second
+          (Tree.Avl.split Nat0.compare (fun (n : Nat0) . n) 3%n0
+            (Menge.Sorted.convert.into.avl
+              (Menge.Sorted.convert.from.list Nat0.compare
+                (1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: 5%n0 :: [])%list))))
+      = Some 3%n0
+    /\ Tree.Binary.convert.into.list
+        (Tree.Avl.convert.into.tree
+          (Product.second
+            (Product.second
+              (Tree.Avl.split Nat0.compare (fun (n : Nat0) . n) 3%n0
+                (Menge.Sorted.convert.into.avl
+                  (Menge.Sorted.convert.from.list Nat0.compare
+                    (1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: 5%n0 :: [])%list))))))
+      = (4%n0 :: 5%n0 :: [])%list
+  := conjoin (Identity.reflexivity _),
+      (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
+
+Example types_collection_all_delivers_tree_avl_linking_right_membership
+  : forall (A : Type) (l : Tree.Avl A) (a : A) (r : Tree.Avl A) (c : A),
+      Tree.Binary.Contains c (Tree.Avl.convert.into.tree (Tree.Avl.link.right l a r))
+      <-> Tree.Binary.Contains c (Tree.Avl.convert.into.tree (Tree.Avl.node l a r))
+  := @Tree.Avl.linking.right.membership.
+
+Example types_collection_all_delivers_tree_avl_linking_right_measurement
+  : forall (A : Type) (l : Tree.Avl A) (a : A) (r : Tree.Avl A),
+      Tree.Avl.Measured l -> Tree.Avl.Measured r -> Tree.Avl.Measured (Tree.Avl.link.right l a r)
+  := @Tree.Avl.linking.right.measurement.
+
+Example types_collection_all_delivers_tree_avl_linking_right_invariance
+  : forall (A : Type) (l : Tree.Avl A) (a : A) (r : Tree.Avl A),
+      Tree.Avl.Measured l -> Tree.Avl.Measured r -> Tree.Avl.Balanced l -> Tree.Avl.Balanced r
+      -> (Tree.Avl.height r <= Tree.Avl.height l)%nat0_fast
+      -> Tree.Avl.Balanced (Tree.Avl.link.right l a r)
+         /\ (Tree.Avl.height (Tree.Avl.link.right l a r) = Tree.Avl.height l
+             \/ Tree.Avl.height (Tree.Avl.link.right l a r)
+                = Nat0.Fast.increment (Tree.Avl.height l))
+  := @Tree.Avl.linking.right.invariance.
+
+Example types_collection_all_delivers_tree_avl_linking_right_order
+  : forall (A : Type) (lt : A -> A -> Prop),
+      (forall (x : A) (y : A) (z : A), lt x y -> lt y z -> lt x z) ->
+      forall (l : Tree.Avl A) (a : A) (r : Tree.Avl A),
+        Tree.Avl.Ordered lt (Tree.Avl.node l a r) -> Tree.Avl.Ordered lt (Tree.Avl.link.right l a r)
+  := @Tree.Avl.linking.right.order.
+
+Example types_collection_all_delivers_tree_avl_linking_left_membership
+  : forall (A : Type) (l : Tree.Avl A) (a : A) (r : Tree.Avl A) (c : A),
+      Tree.Binary.Contains c (Tree.Avl.convert.into.tree (Tree.Avl.link.left l a r))
+      <-> Tree.Binary.Contains c (Tree.Avl.convert.into.tree (Tree.Avl.node l a r))
+  := @Tree.Avl.linking.left.membership.
+
+Example types_collection_all_delivers_tree_avl_linking_left_measurement
+  : forall (A : Type) (l : Tree.Avl A) (a : A) (r : Tree.Avl A),
+      Tree.Avl.Measured l -> Tree.Avl.Measured r -> Tree.Avl.Measured (Tree.Avl.link.left l a r)
+  := @Tree.Avl.linking.left.measurement.
+
+Example types_collection_all_delivers_tree_avl_linking_left_invariance
+  : forall (A : Type) (l : Tree.Avl A) (a : A) (r : Tree.Avl A),
+      Tree.Avl.Measured l -> Tree.Avl.Measured r -> Tree.Avl.Balanced l -> Tree.Avl.Balanced r
+      -> (Tree.Avl.height l <= Tree.Avl.height r)%nat0_fast
+      -> Tree.Avl.Balanced (Tree.Avl.link.left l a r)
+         /\ (Tree.Avl.height (Tree.Avl.link.left l a r) = Tree.Avl.height r
+             \/ Tree.Avl.height (Tree.Avl.link.left l a r)
+                = Nat0.Fast.increment (Tree.Avl.height r))
+  := @Tree.Avl.linking.left.invariance.
+
+Example types_collection_all_delivers_tree_avl_linking_left_order
+  : forall (A : Type) (lt : A -> A -> Prop),
+      (forall (x : A) (y : A) (z : A), lt x y -> lt y z -> lt x z) ->
+      forall (l : Tree.Avl A) (a : A) (r : Tree.Avl A),
+        Tree.Avl.Ordered lt (Tree.Avl.node l a r) -> Tree.Avl.Ordered lt (Tree.Avl.link.left l a r)
+  := @Tree.Avl.linking.left.order.
+
+Example types_collection_all_delivers_tree_avl_linking_membership
+  : forall (A : Type) (l : Tree.Avl A) (a : A) (r : Tree.Avl A) (c : A),
+      Tree.Binary.Contains c (Tree.Avl.convert.into.tree (Tree.Avl.link l a r))
+      <-> Tree.Binary.Contains c (Tree.Avl.convert.into.tree (Tree.Avl.node l a r))
+  := @Tree.Avl.linking.membership.
+
+Example types_collection_all_delivers_tree_avl_linking_preservation_order
+  : forall (A : Type) (lt : A -> A -> Prop),
+      (forall (x : A) (y : A) (z : A), lt x y -> lt y z -> lt x z) ->
+      forall (l : Tree.Avl A) (a : A) (r : Tree.Avl A),
+        Tree.Avl.Ordered lt (Tree.Avl.node l a r) -> Tree.Avl.Ordered lt (Tree.Avl.link l a r)
+  := @Tree.Avl.linking.preservation.order.
+
+Example types_collection_all_delivers_tree_avl_linking_preservation_measurement
+  : forall (A : Type) (l : Tree.Avl A) (a : A) (r : Tree.Avl A),
+      Tree.Avl.Measured l -> Tree.Avl.Measured r -> Tree.Avl.Measured (Tree.Avl.link l a r)
+  := @Tree.Avl.linking.preservation.measurement.
+
+Example types_collection_all_delivers_tree_avl_linking_preservation_balance
+  : forall (A : Type) (l : Tree.Avl A) (a : A) (r : Tree.Avl A),
+      Tree.Avl.Measured l -> Tree.Avl.Measured r -> Tree.Avl.Balanced l -> Tree.Avl.Balanced r
+      -> Tree.Avl.Balanced (Tree.Avl.link l a r)
+  := @Tree.Avl.linking.preservation.balance.
+
+Example types_collection_all_delivers_tree_avl_linking_height
+  : forall (A : Type) (l : Tree.Avl A) (a : A) (r : Tree.Avl A),
+      Tree.Avl.Measured l -> Tree.Avl.Measured r -> Tree.Avl.Balanced l -> Tree.Avl.Balanced r
+      -> Tree.Avl.height (Tree.Avl.link l a r)
+         = Nat0.Fast.max (Tree.Avl.height l) (Tree.Avl.height r)
+         \/ Tree.Avl.height (Tree.Avl.link l a r)
+            = Nat0.Fast.increment (Nat0.Fast.max (Tree.Avl.height l) (Tree.Avl.height r))
+  := @Tree.Avl.linking.height.
+
+Example types_collection_all_delivers_tree_avl_mapping_commutation_linking
+  : forall (A : Type) (B : Type) (f : A -> B) (l : Tree.Avl A) (a : A) (r : Tree.Avl A),
+      Tree.Avl.map f (Tree.Avl.link l a r)
+      = Tree.Avl.link (Tree.Avl.map f l) (f a) (Tree.Avl.map f r)
+  := @Tree.Avl.mapping.commutation.linking.
+
+Example types_collection_all_delivers_tree_avl_mapping_commutation_splitting
+  : forall (A : Type) (B : Type) (K : Type) (compare : K -> K -> Comparison) (key : B -> K)
+      (f : A -> B) (k : K) (t : Tree.Avl A),
+      Tree.Avl.split compare key k (Tree.Avl.map f t)
+      = Product.map.both (Tree.Avl.map f) (Product.map.both (Option.map f) (Tree.Avl.map f))
+          (Tree.Avl.split compare (fun (a : A) . key (f a)) k t)
+  := @Tree.Avl.mapping.commutation.splitting.
+
+Example types_collection_all_delivers_tree_avl_splitting_below
+  : forall (A : Type) (K : Type) (compare : K -> K -> Comparison) (lt : K -> K -> Prop),
+      Ordered compare lt ->
+      forall (key : A -> K) (k : K) (t : Tree.Avl A) (c : A),
+        Tree.Avl.Ordered lt (Tree.Avl.map key t)
+        -> (Tree.Binary.Contains c
+              (Tree.Avl.convert.into.tree (Product.first (Tree.Avl.split compare key k t)))
+            <-> Tree.Binary.Contains c (Tree.Avl.convert.into.tree t) /\ lt (key c) k)
+  := @Tree.Avl.splitting.below.
+
+Example types_collection_all_delivers_tree_avl_splitting_middle
+  : forall (A : Type) (K : Type) (compare : K -> K -> Comparison) (lt : K -> K -> Prop),
+      Ordered compare lt ->
+      forall (key : A -> K) (k : K) (t : Tree.Avl A) (b : A),
+        Tree.Avl.Ordered lt (Tree.Avl.map key t)
+        -> (Product.first (Product.second (Tree.Avl.split compare key k t)) = Some b
+            <-> Tree.Binary.Contains b (Tree.Avl.convert.into.tree t) /\ key b = k)
+  := @Tree.Avl.splitting.middle.
+
+Example types_collection_all_delivers_tree_avl_splitting_above
+  : forall (A : Type) (K : Type) (compare : K -> K -> Comparison) (lt : K -> K -> Prop),
+      Ordered compare lt ->
+      forall (key : A -> K) (k : K) (t : Tree.Avl A) (c : A),
+        Tree.Avl.Ordered lt (Tree.Avl.map key t)
+        -> (Tree.Binary.Contains c
+              (Tree.Avl.convert.into.tree
+                (Product.second (Product.second (Tree.Avl.split compare key k t))))
+            <-> Tree.Binary.Contains c (Tree.Avl.convert.into.tree t) /\ lt k (key c))
+  := @Tree.Avl.splitting.above.
+
+Example types_collection_all_delivers_tree_avl_splitting_preservation_measurement
+  : forall (A : Type) (K : Type) (compare : K -> K -> Comparison) (key : A -> K) (k : K)
+      (t : Tree.Avl A),
+      Tree.Avl.Measured t
+      -> Tree.Avl.Measured (Product.first (Tree.Avl.split compare key k t))
+         /\ Tree.Avl.Measured (Product.second (Product.second (Tree.Avl.split compare key k t)))
+  := @Tree.Avl.splitting.preservation.measurement.
+
+Example types_collection_all_delivers_tree_avl_splitting_preservation_balance
+  : forall (A : Type) (K : Type) (compare : K -> K -> Comparison) (key : A -> K) (k : K)
+      (t : Tree.Avl A),
+      Tree.Avl.Measured t -> Tree.Avl.Balanced t
+      -> Tree.Avl.Balanced (Product.first (Tree.Avl.split compare key k t))
+         /\ Tree.Avl.Balanced (Product.second (Product.second (Tree.Avl.split compare key k t)))
+  := @Tree.Avl.splitting.preservation.balance.
+
+Example types_collection_all_delivers_tree_avl_splitting_preservation_order
+  : forall (A : Type) (K : Type) (compare : K -> K -> Comparison) (lt : K -> K -> Prop),
+      Ordered compare lt ->
+      forall (key : A -> K) (k : K) (t : Tree.Avl A),
+        Tree.Avl.Ordered lt (Tree.Avl.map key t)
+        -> Tree.Avl.Ordered lt (Tree.Avl.map key (Product.first (Tree.Avl.split compare key k t)))
+           /\ Tree.Avl.Ordered lt
+                (Tree.Avl.map key
+                  (Product.second (Product.second (Tree.Avl.split compare key k t))))
+  := @Tree.Avl.splitting.preservation.order.
+
 Example types_collection_all_delivers_map_sorted_tree_mapping_projection
   : forall (K : Type) (V : Type) (W : Type) (f : V -> W) (t : Tree.Avl (Product K V)),
       Tree.Avl.map Product.first (Tree.Avl.map (Product.map.second f) t) = Tree.Avl.map Product.first t
@@ -3350,6 +3549,46 @@ Example types_collection_all_delivers_map_sorted_union_retrieval
       Map.Sorted.find k (Map.Sorted.union f m1 m2)
       = Option.adjoin f (Map.Sorted.find k m1) (Map.Sorted.find k m2)
   := @Map.Sorted.union.retrieval.
+
+Example types_collection_all_computes_map_sorted_restrict
+  : Map.Sorted.convert.into.list
+      (Map.Sorted.restrict
+        (Interval.introduction Nat0.compare (Interval.Bound.Closed 2%n0) (Interval.Bound.Open 4%n0))
+        (Map.Sorted.convert.from.list Nat0.compare
+          (Product.introduction 1%n0 true
+            :: Product.introduction 2%n0 false
+            :: Product.introduction 3%n0 true
+            :: Product.introduction 4%n0 false
+            :: [])%list))
+    = (Product.introduction 2%n0 false :: Product.introduction 3%n0 true :: [])%list
+  := Identity.reflexivity _.
+
+Example types_collection_all_delivers_map_sorted_tree_restriction_validity
+  : forall (K : Type) (V : Type) (compare : K -> K -> Comparison) (lt : K -> K -> Prop),
+      Ordered compare lt ->
+      forall (i : Interval compare) (t : Tree.Avl (Product K V)),
+        Assert (Tree.Avl.test.valid compare (Tree.Avl.map Product.first t))
+        -> Assert
+            (Tree.Avl.test.valid compare
+              (Tree.Avl.map Product.first (Map.Sorted.tree.restrict compare i t)))
+  := @Map.Sorted.tree.restriction.validity.
+
+Example types_collection_all_delivers_map_sorted_tree_restriction_membership
+  : forall (K : Type) (V : Type) (compare : K -> K -> Comparison) (lt : K -> K -> Prop),
+      Ordered compare lt ->
+      forall (i : Interval compare) (t : Tree.Avl (Product K V)) (p : Product K V),
+        Tree.Avl.Ordered lt (Tree.Avl.map Product.first t) ->
+        (Tree.Binary.Contains p (Tree.Avl.convert.into.tree (Map.Sorted.tree.restrict compare i t))
+          <-> Tree.Binary.Contains p (Tree.Avl.convert.into.tree t)
+              /\ Interval.Contains (Product.first p) i)
+  := @Map.Sorted.tree.restriction.membership.
+
+Example types_collection_all_delivers_map_sorted_restriction_retrieval
+  : forall (K : Type) (compare : K -> K -> Comparison) (V : Type) (lt : K -> K -> Prop)
+      (C : Ordered compare lt) (i : Interval compare) (k : K) (v : V) (m : Map.Sorted compare V),
+      Map.Sorted.find k (Map.Sorted.restrict i m) = Some v
+      <-> Map.Sorted.find k m = Some v /\ Interval.Contains k i
+  := @Map.Sorted.restriction.retrieval.
 
 Example types_collection_all_computes_list_summation
   : List.summation Nat0.add Nat0.Zero Nat0.increment (1%n0 :: 2%n0 :: 3%n0 :: [])%list = 9%n0
