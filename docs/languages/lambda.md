@@ -5,7 +5,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 # The lambda calculus
 
-`theories/Language/Lambda.v` holds `Lambda`, the terms of the lambda calculus without types, the substitution of terms for their variables, and computation with its Church-Rosser theorem. `theories/Language/Binding.v` holds `Binding.De.Bruijn`, the part that is about variables alone. `From Principia Require Import Language.All` brings both.
+`theories/Language/Lambda.v` holds `Lambda`, the terms of the lambda calculus without types, the substitution of terms for their variables, computation with its Church-Rosser theorem, and `Lambda.Simple`, the simple types with the laws that make them safe. `theories/Language/Binding.v` holds `Binding.De.Bruijn`, the part that is about variables alone. `From Principia Require Import Language.All` brings both.
 
 Back to [Language](../language.md).
 
@@ -94,9 +94,48 @@ Lambda.reduction.confluence
 
 So the order in which a term is computed never decides where it can still go. A step can copy a redex, as in `(fun x . x x) ((fun y . y) z)`, so two single steps do not always join in one more step each. The proof follows Takahashi: a parallel step `Parallel t u` can always be followed by one to `develop t` (`parallel.triangle`), so two parallel steps always join (`parallel.diamond`); and `Step` lies between `Parallel` and `Reduction` (`parallel.inclusion`, `reduction.parallel`).
 
+## Types
+
+A simple type is a base type or the type of a function. `Lambda.Simple.Base n` is the base type numbered `n`, and `Lambda.Simple.Arrow a b` is the type of a function from `a` to `b`. With `o` for the base type `0`:
+
+| Textbook | `Lambda.Simple` |
+|:---|:---|
+| `o` | `Base 0` |
+| `o -> o` | `Arrow (Base 0) (Base 0)` |
+| `(o -> o) -> o -> o` | `Arrow (Arrow (Base 0) (Base 0)) (Arrow (Base 0) (Base 0))` |
+
+A term does not carry its type. `Lambda.Simple.Typing c t a` says that the term `t` has the type `a`. The context `c : Lambda.Simple.Context` gives the type of each free index, or `None` for an index without one. `Typing` has three rules:
+
+| Rule | `Typing c t a` holds when |
+|:---|:---|
+| `Typing.index` | `t` is `Index n` and `c n = Some a`. |
+| `Typing.application` | `t` is `Application f u`, `f` has the type `Arrow b a` and `u` has the type `b`. |
+| `Typing.abstraction` | `t` is `Abstraction u`, `a` is `Arrow a1 a2`, and `u` has the type `a2` in the context `Binding.De.Bruijn.extend (Some a1) c`, where its index `0` has the type `a1`. |
+
+```
+From Principia Require Import Language.All.
+
+Example identity
+  : Lambda.Simple.Typing (fun (n : Nat0) . None)
+      (Lambda.Abstraction (Lambda.Index 0%n0))
+      (Lambda.Simple.Arrow (Lambda.Simple.Base 0%n0) (Lambda.Simple.Base 0%n0))
+  := Lambda.Simple.Typing.abstraction _ _ _ _
+       (Lambda.Simple.Typing.index _ 0%n0 _ (Identity.reflexivity _)).
+```
+
+`fun x . x` has the type `o -> o`. Its body `Index 0` has the type `o`, since the abstraction gives its index `0` the type `o`.
+
+**Type safety** is two laws under `Lambda.Simple.typing`:
+
+- **`preservation.step`** and **`preservation.reduction`**: a step, or a reduction, keeps the type of a term. This is also called subject reduction.
+- **`progress`**: a term with a type in the context `fun n . None`, where no index has a type, is an abstraction or takes a step. A term with a type in that context is closed.
+
+The proofs rest on `typing.substitution`: a substitution that puts a term of the right type for each index keeps the type of a term.
+
 ## What it does not say
 
-- **No types.** Every term is accepted, including one that applies a variable to itself.
+- **No type in a term.** `Lambda` holds every term, with a type or without one; a type is a statement about a term, `Lambda.Simple.Typing`.
+- **Progress needs no types here.** Every closed term, with a type or without one, is an abstraction or takes a step, since the calculus has no constant that a term can stop on. `(fun x . x x) (fun x . x x)` has no type and takes a step. The type gives `progress` only that the term is closed.
 - **No end.** Confluence does not say that a reduction stops: `(fun x . x x) (fun x . x x)` steps to itself for ever.
 
 ---
