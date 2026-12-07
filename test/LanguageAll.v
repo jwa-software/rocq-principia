@@ -270,6 +270,417 @@ Example language_all_delivers_imp_pointer_separation_soundness
       Imp.Pointer.Separation.Derivable p c q -> Imp.Pointer.Separation.Valid p c q
   := Imp.Pointer.Separation.soundness.
 
+Example language_all_parses_imp_pointer_lookup
+  : pointer<{ #Nat0.Zero := [#Nat0.Zero + 1] }>
+    = Imp.Pointer.Lookup Nat0.Zero
+        (Imp.Arithmetic.Addition (Imp.Arithmetic.Location Nat0.Zero) (Imp.Arithmetic.Number 1%z))
+  := Identity.reflexivity _.
+
+Example language_all_parses_imp_pointer_allocation
+  : pointer<{ #Nat0.Zero := alloc (1, 2) ; [#Nat0.Zero] := 3 ; free #Nat0.Zero }>
+    = Imp.Pointer.Sequence
+        (Imp.Pointer.Allocation Nat0.Zero
+          (List.Plus.Cons (Imp.Arithmetic.Number 1%z) (List.Plus.One (Imp.Arithmetic.Number 2%z))))
+        (Imp.Pointer.Sequence
+          (Imp.Pointer.Mutation (Imp.Arithmetic.Location Nat0.Zero) (Imp.Arithmetic.Number 3%z))
+          (Imp.Pointer.Deallocation (Imp.Arithmetic.Location Nat0.Zero)))
+  := Identity.reflexivity _.
+
+Example language_all_derives_imp_pointer_swap
+  : forall (a : Integer) (b : Integer) (m : Integer) (n : Integer),
+      Imp.Pointer.Separation.Derivable
+        (fun (s : Imp.State) (h : Memory.Heap) .
+          s 0%n0 = a /\ s 1%n0 = b
+          /\ (Imp.Arithmetic.Number a |-> List.Plus.One (Imp.Arithmetic.Number m)
+              ** Imp.Arithmetic.Number b |-> List.Plus.One (Imp.Arithmetic.Number n))%imp_pointer
+               s h)
+        (Imp.Pointer.Sequence
+          (Imp.Pointer.Lookup 2%n0 (Imp.Arithmetic.Location 0%n0))
+          (Imp.Pointer.Sequence
+            (Imp.Pointer.Lookup 3%n0 (Imp.Arithmetic.Location 1%n0))
+            (Imp.Pointer.Sequence
+              (Imp.Pointer.Mutation (Imp.Arithmetic.Location 0%n0) (Imp.Arithmetic.Location 3%n0))
+              (Imp.Pointer.Mutation
+                (Imp.Arithmetic.Location 1%n0) (Imp.Arithmetic.Location 2%n0)))))
+        (Imp.Arithmetic.Number a |-> List.Plus.One (Imp.Arithmetic.Number n)
+         ** Imp.Arithmetic.Number b |-> List.Plus.One (Imp.Arithmetic.Number m))%imp_pointer.
+Proof.
+  intros a b m n.
+  let am : Imp.Pointer.Assertion
+    := (Imp.Arithmetic.Number &a |-> List.Plus.One (Imp.Arithmetic.Number &m))%imp_pointer.
+  let an : Imp.Pointer.Assertion
+    := (Imp.Arithmetic.Number &a |-> List.Plus.One (Imp.Arithmetic.Number &n))%imp_pointer.
+  let bn : Imp.Pointer.Assertion
+    := (Imp.Arithmetic.Number &b |-> List.Plus.One (Imp.Arithmetic.Number &n))%imp_pointer.
+  let bm : Imp.Pointer.Assertion
+    := (Imp.Arithmetic.Number &b |-> List.Plus.One (Imp.Arithmetic.Number &m))%imp_pointer.
+  lemma n02 : ~ (0%n0 = 2%n0).
+  {
+    intro q.
+    ex &q quodlibet.
+  }
+  lemma n12 : ~ (1%n0 = 2%n0).
+  {
+    intro q.
+    ex &q quodlibet.
+  }
+  lemma n03 : ~ (0%n0 = 3%n0).
+  {
+    intro q.
+    ex &q quodlibet.
+  }
+  lemma n13 : ~ (1%n0 = 3%n0).
+  {
+    intro q.
+    ex &q quodlibet.
+  }
+  lemma n23 : ~ (2%n0 = 3%n0).
+  {
+    intro q.
+    ex &q quodlibet.
+  }
+  lemma d1
+    : Imp.Pointer.Separation.Derivable
+        (fun (s : Imp.State) (h : Memory.Heap) .
+          s 0%n0 = &a /\ s 1%n0 = &b /\ (&am ** &bn)%imp_pointer s h)
+        (Imp.Pointer.Lookup 2%n0 (Imp.Arithmetic.Location 0%n0))
+        (fun (s : Imp.State) (h : Memory.Heap) .
+          s 0%n0 = &a /\ s 1%n0 = &b /\ s 2%n0 = &m /\ (&am ** &bn)%imp_pointer s h).
+  {
+    let r : Imp.Pointer.Assertion
+      := fun (s : Imp.State) (h : Memory.Heap) . s 0%n0 = &a /\ s 1%n0 = &b /\ &bn s h.
+    lemma i
+      : Imp.Pointer.Assertion.Independent &r
+          (Imp.Pointer.Lookup 2%n0 (Imp.Arithmetic.Location 0%n0)).
+    {
+      intros s t h f g.
+      match &g with | g0 g1 end.
+      match &g1 with | g2 g3 end.
+      ipso (conjoin (trans (symm (&f 0%n0 &n02)), &g0),
+              (conjoin (trans (symm (&f 1%n0 &n12)), &g2), &g3)).
+    }
+    lemma pre
+      : forall (s : Imp.State) (h : Memory.Heap),
+          s 0%n0 = &a /\ s 1%n0 = &b /\ (&am ** &bn)%imp_pointer s h
+          -> ((fun (s : Imp.State) (h : Memory.Heap) .
+                Imp.Arithmetic.evaluate (Imp.Arithmetic.Location 0%n0) s = &a /\ &am s h)
+              ** &r)%imp_pointer s h.
+    {
+      intros s h g.
+      match &g with | g0 g1 end.
+      match &g1 with | g2 g3 end.
+      simpl Imp.Pointer.Assertion.Conjunction.Separating in &g3 |- *.
+      match &g3 with | h1 k1 end.
+      match &k1 with | h2 k2 end.
+      match &k2 with | j k3 end.
+      match &k3 with | e k4 end.
+      match &k4 with | x y end.
+      exists &h1.
+      exists &h2.
+      ipso (conjoin &j,
+              (conjoin &e, (conjoin (conjoin &g0, &x), (conjoin &g0, (conjoin &g2, &y))))).
+    }
+    lemma post
+      : forall (s : Imp.State) (h : Memory.Heap),
+          ((fun (s : Imp.State) (h : Memory.Heap) . s 2%n0 = &m /\ &am s h) ** &r)%imp_pointer s h
+          -> s 0%n0 = &a /\ s 1%n0 = &b /\ s 2%n0 = &m /\ (&am ** &bn)%imp_pointer s h.
+    {
+      intros s h g.
+      simpl Imp.Pointer.Assertion.Conjunction.Separating in &g |- *.
+      match &g with | h1 k1 end.
+      match &k1 with | h2 k2 end.
+      match &k2 with | j k3 end.
+      match &k3 with | e k4 end.
+      match &k4 with | x y end.
+      match &x with | x0 x1 end.
+      match &y with | y0 y1 end.
+      match &y1 with | y2 y3 end.
+      ipso (conjoin &y0, (conjoin &y2, (conjoin &x0,
+              (Exists.introduction &h1
+                (Exists.introduction &h2 (conjoin &j, (conjoin &e, (conjoin &x1, &y3)))))))).
+    }
+    ipso (Imp.Pointer.Separation.Derivable.consequence _ _ _ _ _ &pre
+            (Imp.Pointer.Separation.Derivable.frame _ _ &r _
+              (Imp.Pointer.Separation.Derivable.lookup 2%n0 (Imp.Arithmetic.Location 0%n0) &a &m)
+              &i)
+            &post).
+  }
+  lemma d2
+    : Imp.Pointer.Separation.Derivable
+        (fun (s : Imp.State) (h : Memory.Heap) .
+          s 0%n0 = &a /\ s 1%n0 = &b /\ s 2%n0 = &m /\ (&am ** &bn)%imp_pointer s h)
+        (Imp.Pointer.Lookup 3%n0 (Imp.Arithmetic.Location 1%n0))
+        (fun (s : Imp.State) (h : Memory.Heap) .
+          s 0%n0 = &a /\ s 1%n0 = &b /\ s 2%n0 = &m /\ s 3%n0 = &n
+          /\ (&am ** &bn)%imp_pointer s h).
+  {
+    let r : Imp.Pointer.Assertion
+      := fun (s : Imp.State) (h : Memory.Heap) .
+           s 0%n0 = &a /\ s 1%n0 = &b /\ s 2%n0 = &m /\ &am s h.
+    lemma i
+      : Imp.Pointer.Assertion.Independent &r
+          (Imp.Pointer.Lookup 3%n0 (Imp.Arithmetic.Location 1%n0)).
+    {
+      intros s t h f g.
+      match &g with | g0 g1 end.
+      match &g1 with | g2 g3 end.
+      match &g3 with | g4 g5 end.
+      ipso (conjoin (trans (symm (&f 0%n0 &n03)), &g0),
+              (conjoin (trans (symm (&f 1%n0 &n13)), &g2),
+                (conjoin (trans (symm (&f 2%n0 &n23)), &g4), &g5))).
+    }
+    lemma pre
+      : forall (s : Imp.State) (h : Memory.Heap),
+          s 0%n0 = &a /\ s 1%n0 = &b /\ s 2%n0 = &m /\ (&am ** &bn)%imp_pointer s h
+          -> ((fun (s : Imp.State) (h : Memory.Heap) .
+                Imp.Arithmetic.evaluate (Imp.Arithmetic.Location 1%n0) s = &b /\ &bn s h)
+              ** &r)%imp_pointer s h.
+    {
+      intros s h g.
+      match &g with | g0 g1 end.
+      match &g1 with | g2 g3 end.
+      match &g3 with | g4 g5 end.
+      let proof g6
+        := Imp.Pointer.Assertion.conjunction.separating.commutativity &am &bn &s &h &g5.
+      simpl Imp.Pointer.Assertion.Conjunction.Separating in &g6 |- *.
+      match &g6 with | h1 k1 end.
+      match &k1 with | h2 k2 end.
+      match &k2 with | j k3 end.
+      match &k3 with | e k4 end.
+      match &k4 with | x y end.
+      exists &h1.
+      exists &h2.
+      ipso (conjoin &j,
+              (conjoin &e,
+                (conjoin (conjoin &g2, &x), (conjoin &g0, (conjoin &g2, (conjoin &g4, &y)))))).
+    }
+    lemma post
+      : forall (s : Imp.State) (h : Memory.Heap),
+          ((fun (s : Imp.State) (h : Memory.Heap) . s 3%n0 = &n /\ &bn s h) ** &r)%imp_pointer s h
+          -> s 0%n0 = &a /\ s 1%n0 = &b /\ s 2%n0 = &m /\ s 3%n0 = &n
+             /\ (&am ** &bn)%imp_pointer s h.
+    {
+      intros s h g.
+      simpl Imp.Pointer.Assertion.Conjunction.Separating in &g.
+      match &g with | h1 k1 end.
+      match &k1 with | h2 k2 end.
+      match &k2 with | j k3 end.
+      match &k3 with | e k4 end.
+      match &k4 with | x y end.
+      match &x with | x0 x1 end.
+      match &y with | y0 y1 end.
+      match &y1 with | y2 y3 end.
+      match &y3 with | y4 y5 end.
+      let proof ba : (&bn ** &am)%imp_pointer &s &h
+        := Exists.introduction &h1
+             (Exists.introduction &h2 (conjoin &j, (conjoin &e, (conjoin &x1, &y5)))).
+      let proof ab := Imp.Pointer.Assertion.conjunction.separating.commutativity &bn &am &s &h &ba.
+      ipso (conjoin &y0, (conjoin &y2, (conjoin &y4, (conjoin &x0, &ab)))).
+    }
+    ipso (Imp.Pointer.Separation.Derivable.consequence _ _ _ _ _ &pre
+            (Imp.Pointer.Separation.Derivable.frame _ _ &r _
+              (Imp.Pointer.Separation.Derivable.lookup 3%n0 (Imp.Arithmetic.Location 1%n0) &b &n)
+              &i)
+            &post).
+  }
+  lemma d3
+    : Imp.Pointer.Separation.Derivable
+        (fun (s : Imp.State) (h : Memory.Heap) .
+          s 0%n0 = &a /\ s 1%n0 = &b /\ s 2%n0 = &m /\ s 3%n0 = &n
+          /\ (&am ** &bn)%imp_pointer s h)
+        (Imp.Pointer.Mutation (Imp.Arithmetic.Location 0%n0) (Imp.Arithmetic.Location 3%n0))
+        (fun (s : Imp.State) (h : Memory.Heap) .
+          s 0%n0 = &a /\ s 1%n0 = &b /\ s 2%n0 = &m /\ s 3%n0 = &n
+          /\ (&an ** &bn)%imp_pointer s h).
+  {
+    let r : Imp.Pointer.Assertion
+      := fun (s : Imp.State) (h : Memory.Heap) .
+           s 0%n0 = &a /\ s 1%n0 = &b /\ s 2%n0 = &m /\ s 3%n0 = &n /\ &bn s h.
+    lemma i
+      : Imp.Pointer.Assertion.Independent &r
+          (Imp.Pointer.Mutation (Imp.Arithmetic.Location 0%n0) (Imp.Arithmetic.Location 3%n0)).
+    {
+      intros s t h f g.
+      match &g with | g0 g1 end.
+      match &g1 with | g2 g3 end.
+      match &g3 with | g4 g5 end.
+      match &g5 with | g6 g7 end.
+      let proof none : forall (z : Nat0), Falsum -> Falsum := fun (z : Nat0) (q : Falsum) . q.
+      ipso (conjoin (trans (symm (&f 0%n0 (&none 0%n0))), &g0),
+              (conjoin (trans (symm (&f 1%n0 (&none 1%n0))), &g2),
+                (conjoin (trans (symm (&f 2%n0 (&none 2%n0))), &g4),
+                  (conjoin (trans (symm (&f 3%n0 (&none 3%n0))), &g6), &g7)))).
+    }
+    lemma pre
+      : forall (s : Imp.State) (h : Memory.Heap),
+          s 0%n0 = &a /\ s 1%n0 = &b /\ s 2%n0 = &m /\ s 3%n0 = &n
+          /\ (&am ** &bn)%imp_pointer s h
+          -> ((fun (s : Imp.State) (h : Memory.Heap) .
+                forsome (v : Integer),
+                  (Imp.Arithmetic.Location 0%n0
+                   |-> List.Plus.One (Imp.Arithmetic.Number v))%imp_pointer s h)
+              ** &r)%imp_pointer s h.
+    {
+      intros s h g.
+      match &g with | g0 g1 end.
+      match &g1 with | g2 g3 end.
+      match &g3 with | g4 g5 end.
+      match &g5 with | g6 g7 end.
+      simpl Imp.Pointer.Assertion.Conjunction.Separating in &g7 |- *.
+      match &g7 with | h1 k1 end.
+      match &k1 with | h2 k2 end.
+      match &k2 with | j k3 end.
+      match &k3 with | e k4 end.
+      match &k4 with | x y end.
+      lemma x' : Map.Sorted.Equivalent &h1 (Memory.Heap.block (&s 0%n0) (List.Plus.One &m)).
+      {
+        leibniz &g0 in |- *.
+        ipso &x.
+      }
+      exists &h1.
+      exists &h2.
+      ipso (conjoin &j,
+              (conjoin &e,
+                (conjoin (Exists.introduction &m &x'),
+                  (conjoin &g0, (conjoin &g2, (conjoin &g4, (conjoin &g6, &y))))))).
+    }
+    lemma post
+      : forall (s : Imp.State) (h : Memory.Heap),
+          ((Imp.Arithmetic.Location 0%n0 |-> List.Plus.One (Imp.Arithmetic.Location 3%n0))
+           ** &r)%imp_pointer s h
+          -> s 0%n0 = &a /\ s 1%n0 = &b /\ s 2%n0 = &m /\ s 3%n0 = &n
+             /\ (&an ** &bn)%imp_pointer s h.
+    {
+      intros s h g.
+      simpl Imp.Pointer.Assertion.Conjunction.Separating in &g.
+      match &g with | h1 k1 end.
+      match &k1 with | h2 k2 end.
+      match &k2 with | j k3 end.
+      match &k3 with | e k4 end.
+      match &k4 with | x y end.
+      match &y with | y0 y1 end.
+      match &y1 with | y2 y3 end.
+      match &y3 with | y4 y5 end.
+      match &y5 with | y6 y7 end.
+      lemma x' : Map.Sorted.Equivalent &h1 (Memory.Heap.block &a (List.Plus.One &n)).
+      {
+        leibniz <- &y0, <- &y6 in |- *.
+        ipso &x.
+      }
+      let proof ab : (&an ** &bn)%imp_pointer &s &h
+        := Exists.introduction &h1
+             (Exists.introduction &h2 (conjoin &j, (conjoin &e, (conjoin &x', &y7)))).
+      ipso (conjoin &y0, (conjoin &y2, (conjoin &y4, (conjoin &y6, &ab)))).
+    }
+    ipso (Imp.Pointer.Separation.Derivable.consequence _ _ _ _ _ &pre
+            (Imp.Pointer.Separation.Derivable.frame _ _ &r _
+              (Imp.Pointer.Separation.Derivable.mutation
+                (Imp.Arithmetic.Location 0%n0) (Imp.Arithmetic.Location 3%n0))
+              &i)
+            &post).
+  }
+  lemma d4
+    : Imp.Pointer.Separation.Derivable
+        (fun (s : Imp.State) (h : Memory.Heap) .
+          s 0%n0 = &a /\ s 1%n0 = &b /\ s 2%n0 = &m /\ s 3%n0 = &n
+          /\ (&an ** &bn)%imp_pointer s h)
+        (Imp.Pointer.Mutation (Imp.Arithmetic.Location 1%n0) (Imp.Arithmetic.Location 2%n0))
+        (&an ** &bm)%imp_pointer.
+  {
+    let r : Imp.Pointer.Assertion
+      := fun (s : Imp.State) (h : Memory.Heap) .
+           s 0%n0 = &a /\ s 1%n0 = &b /\ s 2%n0 = &m /\ s 3%n0 = &n /\ &an s h.
+    lemma i
+      : Imp.Pointer.Assertion.Independent &r
+          (Imp.Pointer.Mutation (Imp.Arithmetic.Location 1%n0) (Imp.Arithmetic.Location 2%n0)).
+    {
+      intros s t h f g.
+      match &g with | g0 g1 end.
+      match &g1 with | g2 g3 end.
+      match &g3 with | g4 g5 end.
+      match &g5 with | g6 g7 end.
+      let proof none : forall (z : Nat0), Falsum -> Falsum := fun (z : Nat0) (q : Falsum) . q.
+      ipso (conjoin (trans (symm (&f 0%n0 (&none 0%n0))), &g0),
+              (conjoin (trans (symm (&f 1%n0 (&none 1%n0))), &g2),
+                (conjoin (trans (symm (&f 2%n0 (&none 2%n0))), &g4),
+                  (conjoin (trans (symm (&f 3%n0 (&none 3%n0))), &g6), &g7)))).
+    }
+    lemma pre
+      : forall (s : Imp.State) (h : Memory.Heap),
+          s 0%n0 = &a /\ s 1%n0 = &b /\ s 2%n0 = &m /\ s 3%n0 = &n
+          /\ (&an ** &bn)%imp_pointer s h
+          -> ((fun (s : Imp.State) (h : Memory.Heap) .
+                forsome (v : Integer),
+                  (Imp.Arithmetic.Location 1%n0
+                   |-> List.Plus.One (Imp.Arithmetic.Number v))%imp_pointer s h)
+              ** &r)%imp_pointer s h.
+    {
+      intros s h g.
+      match &g with | g0 g1 end.
+      match &g1 with | g2 g3 end.
+      match &g3 with | g4 g5 end.
+      match &g5 with | g6 g7 end.
+      let proof g8
+        := Imp.Pointer.Assertion.conjunction.separating.commutativity &an &bn &s &h &g7.
+      simpl Imp.Pointer.Assertion.Conjunction.Separating in &g8 |- *.
+      match &g8 with | h1 k1 end.
+      match &k1 with | h2 k2 end.
+      match &k2 with | j k3 end.
+      match &k3 with | e k4 end.
+      match &k4 with | x y end.
+      lemma x' : Map.Sorted.Equivalent &h1 (Memory.Heap.block (&s 1%n0) (List.Plus.One &n)).
+      {
+        leibniz &g2 in |- *.
+        ipso &x.
+      }
+      exists &h1.
+      exists &h2.
+      ipso (conjoin &j,
+              (conjoin &e,
+                (conjoin (Exists.introduction &n &x'),
+                  (conjoin &g0, (conjoin &g2, (conjoin &g4, (conjoin &g6, &y))))))).
+    }
+    lemma post
+      : forall (s : Imp.State) (h : Memory.Heap),
+          ((Imp.Arithmetic.Location 1%n0 |-> List.Plus.One (Imp.Arithmetic.Location 2%n0))
+           ** &r)%imp_pointer s h
+          -> (&an ** &bm)%imp_pointer s h.
+    {
+      intros s h g.
+      simpl Imp.Pointer.Assertion.Conjunction.Separating in &g.
+      match &g with | h1 k1 end.
+      match &k1 with | h2 k2 end.
+      match &k2 with | j k3 end.
+      match &k3 with | e k4 end.
+      match &k4 with | x y end.
+      match &y with | y0 y1 end.
+      match &y1 with | y2 y3 end.
+      match &y3 with | y4 y5 end.
+      match &y5 with | y6 y7 end.
+      lemma x' : Map.Sorted.Equivalent &h1 (Memory.Heap.block &b (List.Plus.One &m)).
+      {
+        leibniz <- &y2, <- &y4 in |- *.
+        ipso &x.
+      }
+      let proof ba : (&bm ** &an)%imp_pointer &s &h
+        := Exists.introduction &h1
+             (Exists.introduction &h2 (conjoin &j, (conjoin &e, (conjoin &x', &y7)))).
+      ipso (Imp.Pointer.Assertion.conjunction.separating.commutativity &bm &an &s &h &ba).
+    }
+    ipso (Imp.Pointer.Separation.Derivable.consequence _ _ _ _ _ &pre
+            (Imp.Pointer.Separation.Derivable.frame _ _ &r _
+              (Imp.Pointer.Separation.Derivable.mutation
+                (Imp.Arithmetic.Location 1%n0) (Imp.Arithmetic.Location 2%n0))
+              &i)
+            &post).
+  }
+  let proof facto
+    := Imp.Pointer.Separation.Derivable.composition _ _ _ _ _ &d1
+         (Imp.Pointer.Separation.Derivable.composition _ _ _ _ _ &d2
+           (Imp.Pointer.Separation.Derivable.composition _ _ _ _ _ &d3 &d4)).
+  ipso facto.
+Qed.
+
 Example language_all_delivers_lambda
   : Lambda
   := Lambda.Abstraction (Lambda.Abstraction (Lambda.Index 1%n0)).

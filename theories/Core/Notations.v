@@ -250,6 +250,12 @@ Delimit Scope principia_lattice_scope with lattice.
 Declare Scope principia_imp_scope.
 Delimit Scope principia_imp_scope with imp.
 
+(* The triples and assertions of [Imp.Pointer]: [({{ p }} c {{ q }})%imp_pointer],
+ * [(p ** q)%imp_pointer].
+ *)
+Declare Scope principia_imp_pointer_scope.
+Delimit Scope principia_imp_pointer_scope with imp_pointer.
+
 (* Precedence follows the textbook order, [~] tightest and [->] loosest with
   [forsome] beyond them, so a formula reads without parentheses; [_\/_] sits
   between [/\] and [\/] as [^^] sits between [&&] and [||], and [!] is to

@@ -16,6 +16,13 @@ From Principia Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
 
+(* The grammar of a program written between [pointer<{] and [}>]:
+ * [imp_pointer] reads the commands, [imp_expression] the expressions in
+ * them, and [imp_pointer_cells] the values that an allocation stores.
+ *)
+Declare Custom Entry imp_pointer.
+Declare Custom Entry imp_pointer_cells.
+
 Module Imp. (* Imp *)
 
 (* Imp with pointers, the language of separation logic (Reynolds): beside the
@@ -1352,6 +1359,10 @@ Definition PointsTo : Imp.Arithmetic -> List+ Imp.Arithmetic -> Assertion
       (Memory.Heap.block (Imp.Arithmetic.evaluate e s)
         (List.Plus.map (fun (e' : Imp.Arithmetic) . Imp.Arithmetic.evaluate e' s) es)).
 
+Notation "e |-> es" := (Assertion.PointsTo e es)
+  (at level 30, no associativity)
+  : principia_imp_pointer_scope.
+
 Module Conjunction. (* Imp.Pointer.Assertion.Conjunction *)
 
 (* [p] holds of one part of the heap and [q] of the rest, the two parts
@@ -1366,6 +1377,10 @@ Definition Separating : Assertion -> Assertion -> Assertion
       /\ p s h1 /\ q s h2.
 
 End Conjunction. (* Imp.Pointer.Assertion.Conjunction *)
+
+Notation "p ** q" := (Assertion.Conjunction.Separating p q)
+  (at level 40, left associativity)
+  : principia_imp_pointer_scope.
 
 (* [r] cannot tell apart two states that agree outside the locations that [c]
  * writes.
@@ -1536,6 +1551,10 @@ Definition Valid := fun (p : Assertion) (c : Pointer) (q : Assertion) .
     -> ~ Execution c s h Imp.Pointer.Outcome.Fault
        /\ forall (t : Imp.State) (k : Memory.Heap),
             Execution c s h (Imp.Pointer.Outcome.Normal t k) -> q t k.
+
+Notation "{{ p }} c {{ q }}" := (Imp.Pointer.Separation.Valid p c q)
+  (at level 0, p at level 200, c at level 0, q at level 200)
+  : principia_imp_pointer_scope.
 
 (* The frame rule: a valid triple stays valid with [r] joined to both sides by
  * the separating conjunction, when [r] reads no location that [c] writes.
@@ -2216,8 +2235,65 @@ Qed.
 
 End Separation. (* Imp.Pointer.Separation *)
 
+(* The notations stand after every definition that uses their words: [alloc]
+ * and [free] become keywords. A location is a global name, [#X] where it is
+ * read and where it is written: [ pointer<{ #X := [#X + 1] }> ] is
+ * [Lookup X (Addition (Location X) (Number 1))].
+ *)
+
+Notation "pointer<{ c }>" := c (c custom imp_pointer at level 99).
+
+Notation "e" := (List.Plus.One e)
+  (in custom imp_pointer_cells at level 1, e custom imp_expression at level 99).
+
+Notation "e , es" := (List.Plus.Cons e es)
+  (in custom imp_pointer_cells at level 1, e custom imp_expression at level 99,
+   es custom imp_pointer_cells at level 1).
+
+Notation "'skip'" := Imp.Pointer.Skip (in custom imp_pointer at level 0).
+
+Notation "# x := a" := (Imp.Pointer.Assignment x a)
+  (in custom imp_pointer at level 10, x global, a custom imp_expression at level 99,
+   no associativity, format "# x  :=  a").
+
+(* At the level of the assignment, whose beginning [# x :=] it shares, so that
+ * one rule reads both.
+ *)
+#[warnings="-closed-notation-not-level-0"]
+Notation "# x := [ e ]" := (Imp.Pointer.Lookup x e)
+  (in custom imp_pointer at level 10, x global, e custom imp_expression at level 99,
+   no associativity, format "# x  :=  [ e ]").
+
+Notation "[ e ] := e'" := (Imp.Pointer.Mutation e e')
+  (in custom imp_pointer at level 10, e custom imp_expression at level 99,
+   e' custom imp_expression at level 99, no associativity, format "[ e ]  :=  e'").
+
+(* At the level of the assignment, for the same reason as the lookup. *)
+#[warnings="-closed-notation-not-level-0"]
+Notation "# x := 'alloc' ( es )" := (Imp.Pointer.Allocation x es)
+  (in custom imp_pointer at level 10, x global, es custom imp_pointer_cells at level 1,
+   no associativity, format "# x  :=  'alloc'  ( es )").
+
+Notation "'free' e" := (Imp.Pointer.Deallocation e)
+  (in custom imp_pointer at level 10, e custom imp_expression at level 99).
+
+Notation "c ; d" := (Imp.Pointer.Sequence c d)
+  (in custom imp_pointer at level 90, right associativity).
+
+Notation "'if' g 'then' c 'else' d 'end'" := (Imp.Pointer.Conditional g c d)
+  (in custom imp_pointer at level 0, g custom imp_expression at level 99,
+   c custom imp_pointer at level 99, d custom imp_pointer at level 99).
+
+Notation "'while' g 'do' c 'end'" := (Imp.Pointer.While g c)
+  (in custom imp_pointer at level 0, g custom imp_expression at level 99,
+   c custom imp_pointer at level 99).
+
 End Pointer. (* Imp.Pointer *)
 
 Abbreviation Pointer := Pointer.T.
 
 End Imp. (* Imp *)
+
+Export (notations) Imp.Pointer.
+Export (notations) Imp.Pointer.Assertion.
+Export (notations) Imp.Pointer.Separation.
