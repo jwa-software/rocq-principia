@@ -12,6 +12,7 @@ From Principia Require Import Types.Former.Option.
 From Principia Require Import Types.Former.Product.
 From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat0.
+From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Container.
@@ -214,18 +215,22 @@ Proof.
         leibniz (Nat0.addition.commutativity &sl &sr) in |- *.
         ipso (Nat0.addition.right.order.extensivity &sr &sl).
       }
-      ipso (Closure.Reflexive.transitivity &hl &sl (&sl + &sr)%n0 &IHl &summand).
+      let proof facto := Closure.Reflexive.transitivity &hl &sl (&sl + &sr)%n0 &IHl &summand.
+      ipso facto.
     }
     lemma rightward : (&hr <= &sl + &sr)%n0.
     {
       let proof summand := Nat0.addition.right.order.extensivity &sl &sr.
-      ipso (Closure.Reflexive.transitivity &hr &sr (&sl + &sr)%n0 &IHr &summand).
+      let proof facto := Closure.Reflexive.transitivity &hr &sr (&sl + &sr)%n0 &IHr &summand.
+      ipso facto.
     }
     let proof together :=
       Ordered.maximum.universality (&sl + &sr)%n0 &hl &hr &leftward &rightward.
     leibniz (Nat0.incrementation.specification (Nat0.max &hl &hr)),
             (Nat0.incrementation.specification (&sl + &sr)%n0) in |- *.
-    ipso (Nat0.addition.order.monotonicity Nat.One (Nat0.max &hl &hr) (&sl + &sr)%n0 &together).
+    let proof facto
+      := Nat0.addition.order.monotonicity Nat.One (Nat0.max &hl &hr) (&sl + &sr)%n0 &together.
+    ipso facto.
 Qed.
 
 End height. (* Tree.Binary.height *)
@@ -237,11 +242,11 @@ Theorem identity
   : forall (A : Type) (t : Binary A), map (fun (a : A) . a) t = t.
 Proof.
   intros A t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
-  - quod idem est.
-  - simpl in |- *.
-    leibniz &IHl, &IHr in |- *.
-    quod idem est.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
+    try? [quod idem est].
+  simpl in |- *.
+  leibniz &IHl, &IHr in |- *.
+  quod idem est.
 Qed.
 
 (* Tree.Binary.mapping.composition *)
@@ -251,11 +256,11 @@ Theorem composition
       map g (map f t) = map (fun (a : A) . g (f a)) t.
 Proof.
   intros A B C f g t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
-  - quod idem est.
-  - simpl in |- *.
-    leibniz &IHl, &IHr in |- *.
-    quod idem est.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
+    try? [quod idem est].
+  simpl in |- *.
+  leibniz &IHl, &IHr in |- *.
+  quod idem est.
 Qed.
 
 Module preservation. (* Tree.Binary.mapping.preservation *)
@@ -266,11 +271,11 @@ Theorem size
       size (map f t) = size t.
 Proof.
   intros A B f t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
-  - quod idem est.
-  - simpl in |- *.
-    leibniz &IHl, &IHr in |- *.
-    quod idem est.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
+    try? [quod idem est].
+  simpl in |- *.
+  leibniz &IHl, &IHr in |- *.
+  quod idem est.
 Qed.
 
 (* Tree.Binary.mapping.preservation.height *)
@@ -279,11 +284,11 @@ Theorem height
       height (map f t) = height t.
 Proof.
   intros A B f t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
-  - quod idem est.
-  - simpl in |- *.
-    leibniz &IHl, &IHr in |- *.
-    quod idem est.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
+    try? [quod idem est].
+  simpl in |- *.
+  leibniz &IHl, &IHr in |- *.
+  quod idem est.
 Qed.
 
 (* One direction only: where [f] sends two elements to one, [f a] is a
@@ -326,11 +331,11 @@ Theorem involution
   : forall {A : Type} (t : Binary A), mirror (mirror t) = t.
 Proof.
   intros A t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
-  - quod idem est.
-  - simpl in |- *.
-    leibniz &IHl, &IHr in |- *.
-    quod idem est.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
+    try? [quod idem est].
+  simpl in |- *.
+  leibniz &IHl, &IHr in |- *.
+  quod idem est.
 Qed.
 
 Module preservation. (* Tree.Binary.mirroring.preservation *)
@@ -340,12 +345,12 @@ Theorem size
   : forall {A : Type} (t : Binary A), size (mirror t) = size t.
 Proof.
   intros A t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
-  - quod idem est.
-  - simpl in |- *.
-    leibniz &IHl, &IHr in |- *.
-    leibniz (Nat0.Fast.addition.commutativity (size &r) (size &l)) in |- *.
-    quod idem est.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
+    try? [quod idem est].
+  simpl in |- *.
+  leibniz &IHl, &IHr in |- *.
+  leibniz (Nat0.Fast.addition.commutativity (size &r) (size &l)) in |- *.
+  quod idem est.
 Qed.
 
 (* Tree.Binary.mirroring.preservation.height *)
@@ -353,12 +358,12 @@ Theorem height
   : forall {A : Type} (t : Binary A), height (mirror t) = height t.
 Proof.
   intros A t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
-  - quod idem est.
-  - simpl in |- *.
-    leibniz &IHl, &IHr in |- *.
-    leibniz (Ordered.maximum.commutativity (height &r) (height &l)) in |- *.
-    quod idem est.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
+    try? [quod idem est].
+  simpl in |- *.
+  leibniz &IHl, &IHr in |- *.
+  leibniz (Ordered.maximum.commutativity (height &r) (height &l)) in |- *.
+  quod idem est.
 Qed.
 
 (* Tree.Binary.mirroring.preservation.membership *)
@@ -406,20 +411,20 @@ Theorem size
   : forall {A : Type} (t : Binary A), List.length (convert.into.list t) = size t.
 Proof.
   intros A t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
-  - quod idem est.
-  - simpl in |- *.
-    leibniz (List.length.additivity.over.concatenation (convert.into.list &l) (&a :: convert.into.list &r))
-      in |- *.
-    simpl in |- *.
-    leibniz &IHl, &IHr in |- *.
-    mutatis mutandis in |- *.
-    let sl := Nat0.Fast.convert.into.nat0 (size &l) in |- *.
-    let sr := Nat0.Fast.convert.into.nat0 (size &r) in |- *.
-    leibniz (Nat0.incrementation.specification &sr),
-            (Nat0.incrementation.specification (&sl + &sr)%n0),
-            (Nat0.addition.left.commutativity &sl Nat.One &sr) in |- *.
-    quod idem est.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
+    try? [quod idem est].
+  simpl in |- *.
+  leibniz (List.length.additivity.over.concatenation (convert.into.list &l) (&a :: convert.into.list &r))
+    in |- *.
+  simpl in |- *.
+  leibniz &IHl, &IHr in |- *.
+  mutatis mutandis in |- *.
+  let sl := Nat0.Fast.convert.into.nat0 (size &l) in |- *.
+  let sr := Nat0.Fast.convert.into.nat0 (size &r) in |- *.
+  leibniz (Nat0.incrementation.specification &sr),
+          (Nat0.incrementation.specification (&sl + &sr)%n0),
+          (Nat0.addition.left.commutativity &sl Nat.One &sr) in |- *.
+  quod idem est.
 Qed.
 
 (* Tree.Binary.conversion.mapping *)
@@ -428,13 +433,13 @@ Theorem mapping
       convert.into.list (map f t) = List.map f (convert.into.list t).
 Proof.
   intros A B f t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
-  - quod idem est.
-  - simpl in |- *.
-    leibniz &IHl, &IHr in |- *.
-    leibniz (List.mapping.distributivity.over.concatenation &f (convert.into.list &l) (&a :: convert.into.list &r))
-      in |- *.
-    quod idem est.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
+    try? [quod idem est].
+  simpl in |- *.
+  leibniz &IHl, &IHr in |- *.
+  leibniz (List.mapping.distributivity.over.concatenation &f (convert.into.list &l) (&a :: convert.into.list &r))
+    in |- *.
+  quod idem est.
 Qed.
 
 (* Tree.Binary.conversion.mirroring *)
@@ -443,19 +448,19 @@ Theorem mirroring
       convert.into.list (mirror t) = List.reverse (convert.into.list t).
 Proof.
   intros A t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
-  - quod idem est.
-  - simpl in |- *.
-    leibniz &IHl, &IHr in |- *.
-    leibniz (List.reversal.antidistributivity.over.concatenation (convert.into.list &l) (&a :: convert.into.list &r))
-      in |- *.
-    simpl in |- *.
-    simpl List.append in |- *.
-    leibniz
-      (List.concatenation.associativity
-        (List.reverse (convert.into.list &r)) (&a :: []) (List.reverse (convert.into.list &l)))
-      in |- *.
-    quod idem est.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
+    try? [quod idem est].
+  simpl in |- *.
+  leibniz &IHl, &IHr in |- *.
+  leibniz (List.reversal.antidistributivity.over.concatenation (convert.into.list &l) (&a :: convert.into.list &r))
+    in |- *.
+  simpl in |- *.
+  simpl List.append in |- *.
+  leibniz
+    (List.concatenation.associativity
+      (List.reverse (convert.into.list &r)) (&a :: []) (List.reverse (convert.into.list &l)))
+    in |- *.
+  quod idem est.
 Qed.
 
 (* Tree.Binary.conversion.membership *)
@@ -635,7 +640,9 @@ Proof.
       match &h1 with | hl h' end.
       modus aequans &c2, &h' |- h2.
       match &h2 with | ha hr end.
-      ipso (conjoin (modus aequans &IHl, &hl), (conjoin &ha, (modus aequans &IHr, &hr))).
+      let proof facto
+        := conjoin (modus aequans &IHl, &hl), (conjoin &ha, (modus aequans &IHr, &hr)).
+      ipso facto.
     + intro h.
       match &h with | hl h' end.
       match &h' with | ha hr end.
@@ -697,7 +704,9 @@ Proof.
   lemma head : forall (b : &A), Assert (Comparable.equal_to &a b) <-> &a = b.
   {
     intro b.
-    ipso (Biconditional.transitivity (Assert.specification _) (Comparable.reflection &a b)).
+    let proof facto
+      := Biconditional.transitivity (Assert.specification _) (Comparable.reflection &a b).
+    ipso facto.
   }
   match &t with | Leaf | Node (l by IHl) b (r by IHr) end per Tree.Binary.induction.
   - simpl in |- *.
@@ -743,22 +752,22 @@ Proof.
   - intro e.
     leibniz <- &e in |- *.
     rm &e.
-    match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
-    + quod idem est.
-    + let proof ra : Comparable.equal_to &a &a = true <-> &a = &a := Comparable.reflection &a &a.
-      let proof ta := modus aequans &ra, (Identity.reflexivity &a).
-      let proof right_part := conjoin &ta, &IHr.
-      modus aequans
-        (Bool.conjunction.truth.specification
-          (Comparable.equal_to &a &a) (equal_to Comparable.equal_to &r &r)),
-        &right_part |- right_test.
-      let proof both_parts := conjoin &IHl, &right_test.
-      modus aequans
-        (Bool.conjunction.truth.specification
-          (equal_to Comparable.equal_to &l &l)
-          (Bool.and (Comparable.equal_to &a &a) (equal_to Comparable.equal_to &r &r))),
-        &both_parts |- whole.
-      ipso &whole.
+    match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
+      try? [quod idem est].
+    let proof ra : Comparable.equal_to &a &a = true <-> &a = &a := Comparable.reflection &a &a.
+    let proof ta := modus aequans &ra, (Identity.reflexivity &a).
+    let proof right_part := conjoin &ta, &IHr.
+    modus aequans
+      (Bool.conjunction.truth.specification
+        (Comparable.equal_to &a &a) (equal_to Comparable.equal_to &r &r)),
+      &right_part |- right_test.
+    let proof both_parts := conjoin &IHl, &right_test.
+    modus aequans
+      (Bool.conjunction.truth.specification
+        (equal_to Comparable.equal_to &l &l)
+        (Bool.and (Comparable.equal_to &a &a) (equal_to Comparable.equal_to &r &r))),
+      &both_parts |- whole.
+    ipso &whole.
 Qed.
 
 #[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=

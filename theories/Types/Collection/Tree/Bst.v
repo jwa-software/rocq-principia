@@ -191,7 +191,8 @@ Proof.
     - simpl in |- *.
       divide et impera.
       + intro v.
-        ipso (modus aequans (Ordered.comparison.strict.specification &x &y), &c).
+        let proof facto := modus aequans (Ordered.comparison.strict.specification &x &y), &c.
+        ipso facto.
       + intro h.
         ipso I.
     - simpl in |- *.

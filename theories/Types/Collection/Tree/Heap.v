@@ -12,6 +12,7 @@ From Principia Require Import Types.Former.Option.
 From Principia Require Import Types.Former.Product.
 From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat0.
+From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Container.
@@ -495,9 +496,12 @@ Proof.
       match &q2' with | pa2 pr2 end.
       match (&le &a1 &a2) with | | end |- c.
       * leibniz (merging.left.specification &le &l1 &a1 &r1 &k1 &l2 &a2 &r2 &k2 &c) in |- *.
-        ipso (Heap.construction.quantification &P &l1 &a1 _ &pl1 &pa1 (&IH1 _ &pr1 &p2)).
+        let proof facto
+          := Heap.construction.quantification &P &l1 &a1 _ &pl1 &pa1 (&IH1 _ &pr1 &p2).
+        ipso facto.
       * leibniz (merging.right.specification &le &l1 &a1 &r1 &k1 &l2 &a2 &r2 &k2 &c) in |- *.
-        ipso (Heap.construction.quantification &P &l2 &a2 _ &pl2 &pa2 (&IH2 &p1 &pr2)).
+        let proof facto := Heap.construction.quantification &P &l2 &a2 _ &pl2 &pa2 (&IH2 &p1 &pr2).
+        ipso facto.
 Qed.
 
 (* Tree.Heap.Min.merging.preservation.order *)
@@ -679,7 +683,8 @@ Theorem rank
 Proof.
   intros A le a h g.
   simpl push in |- *.
-  ipso (merging.preservation.rank &le _ _ (Heap.construction.rank Leaf &a Leaf I I) &g).
+  let proof facto := merging.preservation.rank &le _ _ (Heap.construction.rank Leaf &a Leaf I I) &g.
+  ipso facto.
 Qed.
 
 End preservation. (* Tree.Heap.Min.pushing.preservation *)
@@ -836,7 +841,9 @@ Theorem order
       Ordered le l -> Ordered le r -> Ordered le (node l a r).
 Proof.
   intros A le l a r al ar sl sr.
-  ipso (@Min.construction.order &A (fun (x : &A) (y : &A) . &le y x) &l &a &r &al &ar &sl &sr).
+  let proof facto
+    := @Min.construction.order &A (fun (x : &A) (y : &A) . &le y x) &l &a &r &al &ar &sl &sr.
+  ipso facto.
 Qed.
 
 End construction. (* Tree.Heap.Max.construction *)
@@ -955,7 +962,9 @@ Theorem rank
       Ranked h1 -> Ranked h2 -> Ranked (merge le h1 h2).
 Proof.
   intros A le h1 h2 g1 g2.
-  ipso (Min.merging.preservation.rank (fun (x : &A) (y : &A) . &le y x) &h1 &h2 &g1 &g2).
+  let proof facto
+    := Min.merging.preservation.rank (fun (x : &A) (y : &A) . &le y x) &h1 &h2 &g1 &g2.
+  ipso facto.
 Qed.
 
 End preservation. (* Tree.Heap.Max.merging.preservation *)
@@ -999,7 +1008,8 @@ Theorem rank
       Ranked h -> Ranked (push le a h).
 Proof.
   intros A le a h g.
-  ipso (Min.pushing.preservation.rank (fun (x : &A) (y : &A) . &le y x) &a &h &g).
+  let proof facto := Min.pushing.preservation.rank (fun (x : &A) (y : &A) . &le y x) &a &h &g.
+  ipso facto.
 Qed.
 
 End preservation. (* Tree.Heap.Max.pushing.preservation *)
@@ -1043,7 +1053,9 @@ Theorem rank
       Ranked h -> pop le h = Some (a, h') -> Ranked h'.
 Proof.
   intros A le h a h' g e.
-  ipso (Min.popping.preservation.rank (fun (x : &A) (y : &A) . &le y x) &h &a &h' &g &e).
+  let proof facto
+    := Min.popping.preservation.rank (fun (x : &A) (y : &A) . &le y x) &h &a &h' &g &e.
+  ipso facto.
 Qed.
 
 End preservation. (* Tree.Heap.Max.popping.preservation *)
@@ -1054,7 +1066,8 @@ Theorem maximality
       Ordered le h -> pop le h = Some (a, h') -> All (fun (b : A) . le b a = true) h'.
 Proof.
   intros A le h a h' s e.
-  ipso (@Min.popping.minimality &A (fun (x : &A) (y : &A) . &le y x) &h &a &h' &s &e).
+  let proof facto := @Min.popping.minimality &A (fun (x : &A) (y : &A) . &le y x) &h &a &h' &s &e.
+  ipso facto.
 Qed.
 
 (* Tree.Heap.Max.popping.counting *)

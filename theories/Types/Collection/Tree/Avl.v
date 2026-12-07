@@ -14,6 +14,7 @@ From Principia Require Import Types.Former.Option.
 From Principia Require Import Types.Former.Product.
 From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat0.
+From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Container.
@@ -740,13 +741,13 @@ Proof.
   intros A compare lt C a t.
   lemma same : test.member &compare &a &t = Tree.Bst.test.member &compare &a (convert.into.tree &t).
   {
-    match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per Tree.Avl.induction.
+    match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per Tree.Avl.induction;
+      try? [quod idem est].
+    simpl in |- *.
+    match (&compare &a &b) with | | | end |- c.
+    - ipso &IHl.
     - quod idem est.
-    - simpl in |- *.
-      match (&compare &a &b) with | | | end |- c.
-      + ipso &IHl.
-      + quod idem est.
-      + ipso &IHr.
+    - ipso &IHr.
   }
   intro o.
   leibniz &same in |- *.
@@ -847,48 +848,46 @@ Lemma sequence
 Proof.
   intros A l a r.
   simpl rotate.right in |- *.
-  match &l with | Leaf | Node ll c lr hl end.
-  - quod idem est.
-  - match (Nat0.Fast.equal_to (height &lr) (++ (height &ll))) with | | end |- t.
-    + match &lr with | Leaf | Node lrl d lrr hlr end.
-      * quod idem est.
-      * simpl node in |- *.
-        simpl in |- *.
-        leibniz
-          (List.concatenation.associativity
-            (Tree.Binary.convert.into.list (convert.into.tree &ll))
-            (List.Cons &c (Tree.Binary.convert.into.list (convert.into.tree &lrl)))
-            (List.Cons &d
-              (List.concat
-                (Tree.Binary.convert.into.list (convert.into.tree &lrr))
-                (List.Cons &a (Tree.Binary.convert.into.list (convert.into.tree &r))))))
-          in |- *.
-        leibniz
-          (List.concatenation.associativity
-            (Tree.Binary.convert.into.list (convert.into.tree &ll))
-            (List.Cons &c
-              (List.concat
-                (Tree.Binary.convert.into.list (convert.into.tree &lrl))
-                (List.Cons &d (Tree.Binary.convert.into.list (convert.into.tree &lrr)))))
-            (List.Cons &a (Tree.Binary.convert.into.list (convert.into.tree &r))))
-          in |- *.
-        simpl in |- *.
-        leibniz
-          (List.concatenation.associativity
+  match &l with | Leaf | Node ll c lr hl end; try? [quod idem est].
+  match (Nat0.Fast.equal_to (height &lr) (++ (height &ll))) with | | end |- t.
+  - match &lr with | Leaf | Node lrl d lrr hlr end; try? [quod idem est].
+    simpl node in |- *.
+    simpl in |- *.
+    leibniz
+      (List.concatenation.associativity
+        (Tree.Binary.convert.into.list (convert.into.tree &ll))
+        (List.Cons &c (Tree.Binary.convert.into.list (convert.into.tree &lrl)))
+        (List.Cons &d
+          (List.concat
+            (Tree.Binary.convert.into.list (convert.into.tree &lrr))
+            (List.Cons &a (Tree.Binary.convert.into.list (convert.into.tree &r))))))
+      in |- *.
+    leibniz
+      (List.concatenation.associativity
+        (Tree.Binary.convert.into.list (convert.into.tree &ll))
+        (List.Cons &c
+          (List.concat
             (Tree.Binary.convert.into.list (convert.into.tree &lrl))
-            (List.Cons &d (Tree.Binary.convert.into.list (convert.into.tree &lrr)))
-            (List.Cons &a (Tree.Binary.convert.into.list (convert.into.tree &r))))
-          in |- *.
-        quod idem est.
-    + simpl node in |- *.
-      simpl in |- *.
-      leibniz
-        (List.concatenation.associativity
-          (Tree.Binary.convert.into.list (convert.into.tree &ll))
-          (List.Cons &c (Tree.Binary.convert.into.list (convert.into.tree &lr)))
-          (List.Cons &a (Tree.Binary.convert.into.list (convert.into.tree &r))))
-        in |- *.
-      quod idem est.
+            (List.Cons &d (Tree.Binary.convert.into.list (convert.into.tree &lrr)))))
+        (List.Cons &a (Tree.Binary.convert.into.list (convert.into.tree &r))))
+      in |- *.
+    simpl in |- *.
+    leibniz
+      (List.concatenation.associativity
+        (Tree.Binary.convert.into.list (convert.into.tree &lrl))
+        (List.Cons &d (Tree.Binary.convert.into.list (convert.into.tree &lrr)))
+        (List.Cons &a (Tree.Binary.convert.into.list (convert.into.tree &r))))
+      in |- *.
+    quod idem est.
+  - simpl node in |- *.
+    simpl in |- *.
+    leibniz
+      (List.concatenation.associativity
+        (Tree.Binary.convert.into.list (convert.into.tree &ll))
+        (List.Cons &c (Tree.Binary.convert.into.list (convert.into.tree &lr)))
+        (List.Cons &a (Tree.Binary.convert.into.list (convert.into.tree &r))))
+      in |- *.
+    quod idem est.
 Qed.
 
 (* Tree.Avl.rotation.right.membership *)
@@ -1294,38 +1293,36 @@ Lemma sequence
 Proof.
   intros A l a r.
   simpl rotate.left in |- *.
-  match &r with | Leaf | Node rl c rr hr end.
-  - quod idem est.
-  - match (Nat0.Fast.equal_to (height &rl) (++ (height &rr))) with | | end |- t.
-    + match &rl with | Leaf | Node rll d rlr hrl end.
-      * quod idem est.
-      * simpl node in |- *.
-        simpl in |- *.
-        leibniz
-          (List.concatenation.associativity
-            (Tree.Binary.convert.into.list (convert.into.tree &l))
-            (List.Cons &a (Tree.Binary.convert.into.list (convert.into.tree &rll)))
-            (List.Cons &d
-              (List.concat
-                (Tree.Binary.convert.into.list (convert.into.tree &rlr))
-                (List.Cons &c (Tree.Binary.convert.into.list (convert.into.tree &rr))))))
-          in |- *.
-        leibniz
-          (List.concatenation.associativity
-            (Tree.Binary.convert.into.list (convert.into.tree &rll))
-            (List.Cons &d (Tree.Binary.convert.into.list (convert.into.tree &rlr)))
-            (List.Cons &c (Tree.Binary.convert.into.list (convert.into.tree &rr))))
-          in |- *.
-        quod idem est.
-    + simpl node in |- *.
-      simpl in |- *.
-      leibniz
-        (List.concatenation.associativity
-          (Tree.Binary.convert.into.list (convert.into.tree &l))
-          (List.Cons &a (Tree.Binary.convert.into.list (convert.into.tree &rl)))
-          (List.Cons &c (Tree.Binary.convert.into.list (convert.into.tree &rr))))
-        in |- *.
-      quod idem est.
+  match &r with | Leaf | Node rl c rr hr end; try? [quod idem est].
+  match (Nat0.Fast.equal_to (height &rl) (++ (height &rr))) with | | end |- t.
+  - match &rl with | Leaf | Node rll d rlr hrl end; try? [quod idem est].
+    simpl node in |- *.
+    simpl in |- *.
+    leibniz
+      (List.concatenation.associativity
+        (Tree.Binary.convert.into.list (convert.into.tree &l))
+        (List.Cons &a (Tree.Binary.convert.into.list (convert.into.tree &rll)))
+        (List.Cons &d
+          (List.concat
+            (Tree.Binary.convert.into.list (convert.into.tree &rlr))
+            (List.Cons &c (Tree.Binary.convert.into.list (convert.into.tree &rr))))))
+      in |- *.
+    leibniz
+      (List.concatenation.associativity
+        (Tree.Binary.convert.into.list (convert.into.tree &rll))
+        (List.Cons &d (Tree.Binary.convert.into.list (convert.into.tree &rlr)))
+        (List.Cons &c (Tree.Binary.convert.into.list (convert.into.tree &rr))))
+      in |- *.
+    quod idem est.
+  - simpl node in |- *.
+    simpl in |- *.
+    leibniz
+      (List.concatenation.associativity
+        (Tree.Binary.convert.into.list (convert.into.tree &l))
+        (List.Cons &a (Tree.Binary.convert.into.list (convert.into.tree &rl)))
+        (List.Cons &c (Tree.Binary.convert.into.list (convert.into.tree &rr))))
+      in |- *.
+    quod idem est.
 Qed.
 
 (* Tree.Avl.rotation.left.membership *)
@@ -1828,9 +1825,9 @@ Proof.
   simpl Tree.Avl.balance in |- *.
   match (Nat0.Fast.equal_to (height &l) (++ (++ (height &r)))) with | | end |- t1.
   - ipso (rotation.right.size &l &a &r).
-  - match (Nat0.Fast.equal_to (height &r) (++ (++ (height &l)))) with | | end |- t2.
-    + ipso (rotation.left.size &l &a &r).
-    + quod idem est.
+  - match (Nat0.Fast.equal_to (height &r) (++ (++ (height &l)))) with | | end |- t2;
+      try? [quod idem est].
+    ipso (rotation.left.size &l &a &r).
 Qed.
 
 Module shrinkage. (* Tree.Avl.balancing.shrinkage *)
@@ -2339,7 +2336,8 @@ Proof.
             * ipso (disjoin (trans &k, (symm &q)), _).
       }
       divide et impera.
-      * ipso (balancing.balance (insert &compare &a &l) &b &r &ml' &mr &bl' &br &near).
+      * let proof facto := balancing.balance (insert &compare &a &l) &b &r &ml' &mr &bl' &br &near.
+        ipso facto.
       * leibniz &e in |- *.
         simpl balance in |- *.
         match (Nat0.Fast.equal_to (height (insert &compare &a &l)) (++ (++ (height &r)))) with | | end |- t1.
@@ -2366,7 +2364,9 @@ Proof.
                 --- leibniz &q in |- *.
                     leibniz (maximum_incrementation_left (height &r)) in |- *.
                     leibniz <- &e1 in |- *.
-                    ipso (rotation.right.growth (insert &compare &a &l) &b &r &ml' &bl' &e1).
+                    let proof facto
+                      := rotation.right.growth (insert &compare &a &l) &b &r &ml' &bl' &e1.
+                    ipso facto.
               ** match &g with | k | k end.
                 --- leibniz &k, &q in &e1.
                     ex (order_strict_distinction _ _ (incrementation_order_thrice _) &e1) quodlibet.
@@ -2477,7 +2477,8 @@ Proof.
               ipso (disjoin _, (disjoin _, (disjoin _, (disjoin _, &k)))).
       }
       divide et impera.
-      * ipso (balancing.balance &l &b (insert &compare &a &r) &ml &mr' &bl &br' &near).
+      * let proof facto := balancing.balance &l &b (insert &compare &a &r) &ml &mr' &bl &br' &near.
+        ipso facto.
       * leibniz &e in |- *.
         simpl balance in |- *.
         match (Nat0.Fast.equal_to (height &l) (++ (++ (height (insert &compare &a &r))))) with | | end |- t1.
@@ -2557,7 +2558,9 @@ Proof.
                           in |- *.
                         leibniz (maximum_incrementation_left (height &l)) in |- *.
                         leibniz <- &e2 in |- *.
-                        ipso (rotation.left.growth &l &b (insert &compare &a &r) &mr' &br' &e2).
+                        let proof facto
+                          := rotation.left.growth &l &b (insert &compare &a &r) &mr' &br' &e2.
+                        ipso facto.
           ++ simpl node in |- *.
               simpl in |- *.
               match &rel with | q | rel' end.
@@ -3358,8 +3361,7 @@ Proof.
       let proof m1 := maximum_incrementation_left &y.
       let proof m2 := maximum_incrementation_right &y.
       leibniz &m1 in &zm.
-      let proof d := incrementation_order_discreteness &z &y &zm.
-      ipso &d.
+      ipso (incrementation_order_discreteness &z &y &zm).
     + leibniz &e in &zm.
       let proof m1 := maximum_incrementation_left &x.
       let proof m2 := maximum_incrementation_right &x.
@@ -3411,21 +3413,21 @@ Proof.
       := modus aequans
           (Ordered.comparison.equality.reflection (height &p) (++ (++ (height &q)))), &t1.
     ex (gap_exclusion (height &p) (height &q) &e1 &rel) quodlibet.
-  - match (Nat0.Fast.equal_to (height &q) (++ (++ (height &p)))) with | | end |- t2.
-    + let proof e2
-        := modus aequans
-            (Ordered.comparison.equality.reflection (height &q) (++ (++ (height &p)))), &t2.
-      lemma flipped
-        : height &q = height &p \/ height &q = ++ (height &p) \/ height &p = ++ (height &q).
-      {
-        match &rel with | f | rel' end.
-        - ipso (disjoin (symm &f), _).
-        - match &rel' with | f | f end.
-          + ipso (disjoin _, (disjoin _, &f)).
-          + ipso (disjoin _, (disjoin &f, _)).
-      }
-      ex (gap_exclusion (height &q) (height &p) &e2 &flipped) quodlibet.
-    + quod idem est.
+  - match (Nat0.Fast.equal_to (height &q) (++ (++ (height &p)))) with | | end |- t2;
+      try? [quod idem est].
+    let proof e2
+      := modus aequans
+          (Ordered.comparison.equality.reflection (height &q) (++ (++ (height &p)))), &t2.
+    lemma flipped
+      : height &q = height &p \/ height &q = ++ (height &p) \/ height &p = ++ (height &q).
+    {
+      match &rel with | f | rel' end.
+      - ipso (disjoin (symm &f), _).
+      - match &rel' with | f | f end.
+        + ipso (disjoin _, (disjoin _, &f)).
+        + ipso (disjoin _, (disjoin &f, _)).
+    }
+    ex (gap_exclusion (height &q) (height &p) &e2 &flipped) quodlibet.
 Qed.
 
 (* Tree.Avl.balance_as_rotation_left *)
@@ -3444,12 +3446,12 @@ Proof.
     let proof qp := incrementation_order_twice (height &p).
     leibniz <- &e in &qp.
     ex (Order.Partial.Strict.asymmetry (height &q) (height &p) &pq &qp) quodlibet.
-  - match (Nat0.Fast.equal_to (height &q) (++ (++ (height &p)))) with | | end |- t2.
-    + quod idem est.
-    + let proof n
-        := modus aequans
-            (Ordered.comparison.equality.refutation (height &q) (++ (++ (height &p)))), &t2.
-      ex (&n &e) quodlibet.
+  - match (Nat0.Fast.equal_to (height &q) (++ (++ (height &p)))) with | | end |- t2;
+      try? [quod idem est].
+    let proof n
+      := modus aequans
+          (Ordered.comparison.equality.refutation (height &q) (++ (++ (height &p)))), &t2.
+    ex (&n &e) quodlibet.
 Qed.
 
 (* Tree.Avl.balance_as_rotation_right *)
@@ -3459,12 +3461,12 @@ Local Lemma balance_as_rotation_right
 Proof.
   intros A p b q e.
   simpl Tree.Avl.balance in |- *.
-  match (Nat0.Fast.equal_to (height &p) (++ (++ (height &q)))) with | | end |- t1.
-  - quod idem est.
-  - let proof n
-      := modus aequans
-          (Ordered.comparison.equality.refutation (height &p) (++ (++ (height &q)))), &t1.
-    ex (&n &e) quodlibet.
+  match (Nat0.Fast.equal_to (height &p) (++ (++ (height &q)))) with | | end |- t1;
+    try? [quod idem est].
+  let proof n
+    := modus aequans
+        (Ordered.comparison.equality.refutation (height &p) (++ (++ (height &q)))), &t1.
+  ex (&n &e) quodlibet.
 Qed.
 
 (* [balance] over a [p] at most one away from [y] and a [q] at [y] or one
@@ -3687,12 +3689,10 @@ Proof.
   - simpl in |- *.
     match (Nat0.Fast.compare (++ (height &r)) 0) with | | | end; quod idem est.
   - simpl in |- *.
-    match (Nat0.Fast.compare (++ (height &r)) &h) with | | | end |- c.
-    + let proof g
-        := modus aequans (Ordered.comparison.strict.specification (++ (height &r)) &h), &c.
-      ex (&n &g) quodlibet.
-    + quod idem est.
-    + quod idem est.
+    match (Nat0.Fast.compare (++ (height &r)) &h) with | | | end |- c; try? [quod idem est].
+    let proof g
+      := modus aequans (Ordered.comparison.strict.specification (++ (height &r)) &h), &c.
+    ex (&n &g) quodlibet.
 Qed.
 
 (* Tree.Avl.link_left_descent *)
@@ -3718,12 +3718,10 @@ Proof.
   - simpl in |- *.
     match (Nat0.Fast.compare (++ (height &l)) 0) with | | | end; quod idem est.
   - simpl in |- *.
-    match (Nat0.Fast.compare (++ (height &l)) &h) with | | | end |- c.
-    + let proof g
-        := modus aequans (Ordered.comparison.strict.specification (++ (height &l)) &h), &c.
-      ex (&n &g) quodlibet.
-    + quod idem est.
-    + quod idem est.
+    match (Nat0.Fast.compare (++ (height &l)) &h) with | | | end |- c; try? [quod idem est].
+    let proof g
+      := modus aequans (Ordered.comparison.strict.specification (++ (height &l)) &h), &c.
+    ex (&n &g) quodlibet.
 Qed.
 
 (* A node where [link.right] stops: no rotation, one level above [l]. *)
@@ -3870,7 +3868,9 @@ Proof.
             (Tree.Binary.Contains &c (convert.into.tree &ll)) (&c = &b)
             (Tree.Binary.Contains &c (convert.into.tree &lr)) (&c = &a)
             (Tree.Binary.Contains &c (convert.into.tree &r)).
-      ipso (Biconditional.transitivity &outer (Biconditional.transitivity &middle &regrouped)).
+      let proof facto
+        := Biconditional.transitivity &outer (Biconditional.transitivity &middle &regrouped).
+      ipso facto.
     + leibniz (link_right_stop (Tree.Avl.Node &ll &b &lr &h) &a &r &n) in |- *.
       ipso (Biconditional.reflexivity _).
 Qed.
@@ -3893,9 +3893,11 @@ Proof.
       simpl in &ml.
       match &ml with | mh rest end.
       match &rest with | mll mlr end.
-      ipso (balancing.measurement &ll &b (link.right &lr &a &r) &mll (&IHlr &mlr &mr)).
+      let proof facto := balancing.measurement &ll &b (link.right &lr &a &r) &mll (&IHlr &mlr &mr).
+      ipso facto.
     + leibniz (link_right_stop (Tree.Avl.Node &ll &b &lr &h) &a &r &n) in |- *.
-      ipso (construction.measurement (Tree.Avl.Node &ll &b &lr &h) &a &r &ml &mr).
+      let proof facto := construction.measurement (Tree.Avl.Node &ll &b &lr &h) &a &r &ml &mr.
+      ipso facto.
 Qed.
 
 (* [link.right] on an [l] no lower than [r] gives a balanced tree as high as
@@ -4021,7 +4023,9 @@ Proof.
               (Tree.Binary.Contains &c (convert.into.tree &l)) (&c = &a)
               (Tree.Binary.Contains &c (convert.into.tree &rl)) (&c = &b)
               (Tree.Binary.Contains &c (convert.into.tree &rr))).
-      ipso (Biconditional.transitivity &outer (Biconditional.transitivity &middle &regrouped)).
+      let proof facto
+        := Biconditional.transitivity &outer (Biconditional.transitivity &middle &regrouped).
+      ipso facto.
     + leibniz (link_left_stop &l &a (Tree.Avl.Node &rl &b &rr &h) &n) in |- *.
       ipso (Biconditional.reflexivity _).
 Qed.
@@ -4044,9 +4048,11 @@ Proof.
       simpl in &mr.
       match &mr with | mh rest end.
       match &rest with | mrl mrr end.
-      ipso (balancing.measurement (link.left &l &a &rl) &b &rr (&IHrl &ml &mrl) &mrr).
+      let proof facto := balancing.measurement (link.left &l &a &rl) &b &rr (&IHrl &ml &mrl) &mrr.
+      ipso facto.
     + leibniz (link_left_stop &l &a (Tree.Avl.Node &rl &b &rr &h) &n) in |- *.
-      ipso (construction.measurement &l &a (Tree.Avl.Node &rl &b &rr &h) &ml &mr).
+      let proof facto := construction.measurement &l &a (Tree.Avl.Node &rl &b &rr &h) &ml &mr.
+      ipso facto.
 Qed.
 
 (* The mirror of [linking.right.invariance], on an [r] no lower than [l]. *)
@@ -4606,9 +4612,12 @@ Proof.
               ipso (disjoin _, (disjoin _, (disjoin _, (disjoin _, &q)))).
       }
       divide et impera.
-      * ipso (balancing.balance (remove &compare &a &l) &c &r &ml' &mr &bl' &br &near).
+      * let proof facto := balancing.balance (remove &compare &a &l) &c &r &ml' &mr &bl' &br &near.
+        ipso facto.
       * leibniz &e in |- *.
-        ipso (balancing.shrinkage.left (remove &compare &a &l) &c &r (height &l) &mr &br &rel &g).
+        let proof facto
+          := balancing.shrinkage.left (remove &compare &a &l) &c &r (height &l) &mr &br &rel &g.
+        ipso facto.
     (* [a] is [c]: the node goes, and its two subtrees are joined. *)
     + divide et impera.
       * ipso (joining.preservation.balance &l &r &ml &mr &bl &br &rel).
@@ -4625,7 +4634,8 @@ Proof.
         -- match &p with | m r' end.
           let proof inv := popping.minimum.preservation.invariance &r &m &r' &mr &br &found.
           match &inv with | br' g end.
-          ipso (balancing.shrinkage.right &l &m &r' (height &r) &ml &bl &rel &g).
+          let proof facto := balancing.shrinkage.right &l &m &r' (height &r) &ml &bl &rel &g.
+          ipso facto.
     (* [a] is removed from the right subtree. *)
     + modus ponens &IHr, &mr |- IHr'.
       modus ponens &IHr', &br |- ih.
@@ -4653,9 +4663,12 @@ Proof.
             * ipso (disjoin (symm (incrementation_injectivity _ _ (trans &k', &q))), _).
       }
       divide et impera.
-      * ipso (balancing.balance &l &c (remove &compare &a &r) &ml &mr' &bl &br' &near).
+      * let proof facto := balancing.balance &l &c (remove &compare &a &r) &ml &mr' &bl &br' &near.
+        ipso facto.
       * leibniz &e in |- *.
-        ipso (balancing.shrinkage.right &l &c (remove &compare &a &r) (height &r) &ml &bl &rel &g).
+        let proof facto
+          := balancing.shrinkage.right &l &c (remove &compare &a &r) (height &r) &ml &bl &rel &g.
+        ipso facto.
 Qed.
 
 (* Tree.Avl.removal.preservation.balance *)
@@ -4898,16 +4911,15 @@ Theorem minimum
       pop.minimum (map f t) = Option.map (Product.map.both f (map f)) (pop.minimum t).
 Proof.
   intros A B f t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
-  - quod idem est.
-  - simpl in |- *.
-    leibniz &IHl in |- *.
-    match (pop.minimum &l) with | | p end.
-    + quod idem est.
-    + match &p with | introduction m l' end.
-      simpl in |- *.
-      leibniz (mapping.commutation.balancing &f &l' &a &r) in |- *.
-      quod idem est.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction;
+    try? [quod idem est].
+  simpl in |- *.
+  leibniz &IHl in |- *.
+  match (pop.minimum &l) with | | p end; try? [quod idem est].
+  match &p with | introduction m l' end.
+  simpl in |- *.
+  leibniz (mapping.commutation.balancing &f &l' &a &r) in |- *.
+  quod idem est.
 Qed.
 
 End popping. (* Tree.Avl.mapping.commutation.popping *)
@@ -4920,11 +4932,10 @@ Proof.
   intros A B f l r.
   simpl join in |- *.
   leibniz (mapping.commutation.popping.minimum &f &r) in |- *.
-  match (pop.minimum &r) with | | p end.
-  - quod idem est.
-  - match &p with | introduction m r' end.
-    simpl in |- *.
-    ipso (mapping.commutation.balancing &f &l &m &r').
+  match (pop.minimum &r) with | | p end; try? [quod idem est].
+  match &p with | introduction m r' end.
+  simpl in |- *.
+  ipso (mapping.commutation.balancing &f &l &m &r').
 Qed.
 
 (* [map] keeps every height, so [link.right] takes the same steps on the
@@ -5068,23 +5079,23 @@ Theorem splitting
           (split compare (fun (a : A) . key (f a)) k t).
 Proof.
   intros A B K compare key f k t.
-  match &t with | Leaf | Node (l by IHl) x (r by IHr) h end per Tree.Avl.induction.
+  match &t with | Leaf | Node (l by IHl) x (r by IHr) h end per Tree.Avl.induction;
+    try? [quod idem est].
+  simpl in |- *.
+  match (&compare &k (&key (&f &x))) with | | | end.
+  - leibniz &IHl in |- *.
+    match (split &compare (fun (a : &A) . &key (&f a)) &k &l) with | introduction s1 rest end.
+    match &rest with | introduction mid s2 end.
+    simpl in |- *.
+    leibniz (mapping.commutation.linking &f &s2 &x &r) in |- *.
+    quod idem est.
   - quod idem est.
-  - simpl in |- *.
-    match (&compare &k (&key (&f &x))) with | | | end.
-    + leibniz &IHl in |- *.
-      match (split &compare (fun (a : &A) . &key (&f a)) &k &l) with | introduction s1 rest end.
-      match &rest with | introduction mid s2 end.
-      simpl in |- *.
-      leibniz (mapping.commutation.linking &f &s2 &x &r) in |- *.
-      quod idem est.
-    + quod idem est.
-    + leibniz &IHr in |- *.
-      match (split &compare (fun (a : &A) . &key (&f a)) &k &r) with | introduction s1 rest end.
-      match &rest with | introduction mid s2 end.
-      simpl in |- *.
-      leibniz (mapping.commutation.linking &f &l &x &s1) in |- *.
-      quod idem est.
+  - leibniz &IHr in |- *.
+    match (split &compare (fun (a : &A) . &key (&f a)) &k &r) with | introduction s1 rest end.
+    match &rest with | introduction mid s2 end.
+    simpl in |- *.
+    leibniz (mapping.commutation.linking &f &l &x &s1) in |- *.
+    quod idem est.
 Qed.
 
 Module conversion. (* Tree.Avl.mapping.commutation.conversion *)
@@ -5095,11 +5106,11 @@ Theorem tree
       convert.into.tree (map f t) = Tree.Binary.map f (convert.into.tree t).
 Proof.
   intros A B f t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
-  - quod idem est.
-  - simpl in |- *.
-    leibniz &IHl, &IHr in |- *.
-    quod idem est.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction;
+    try? [quod idem est].
+  simpl in |- *.
+  leibniz &IHl, &IHr in |- *.
+  quod idem est.
 Qed.
 
 End conversion. (* Tree.Avl.mapping.commutation.conversion *)
@@ -5165,7 +5176,8 @@ Theorem membership
 Proof.
   intros A B f a t c.
   leibniz (mapping.commutation.conversion.tree &f &t) in |- *.
-  ipso (Tree.Binary.mapping.preservation.membership &f &a (convert.into.tree &t) &c).
+  let proof facto := Tree.Binary.mapping.preservation.membership &f &a (convert.into.tree &t) &c.
+  ipso facto.
 Qed.
 
 End preservation. (* Tree.Avl.mapping.preservation *)
@@ -5175,11 +5187,11 @@ Theorem identity
   : forall {A : Type} (t : Avl A), map (fun (a : A) . a) t = t.
 Proof.
   intros A t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
-  - quod idem est.
-  - simpl in |- *.
-    leibniz &IHl, &IHr in |- *.
-    quod idem est.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction;
+    try? [quod idem est].
+  simpl in |- *.
+  leibniz &IHl, &IHr in |- *.
+  quod idem est.
 Qed.
 
 (* Tree.Avl.mapping.composition *)
@@ -5188,11 +5200,11 @@ Theorem composition
       map g (map f t) = map (fun (a : A) . g (f a)) t.
 Proof.
   intros A B C f g t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
-  - quod idem est.
-  - simpl in |- *.
-    leibniz &IHl, &IHr in |- *.
-    quod idem est.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction;
+    try? [quod idem est].
+  simpl in |- *.
+  leibniz &IHl, &IHr in |- *.
+  quod idem est.
 Qed.
 
 (* Tree.Avl.mapping.extensionality *)
@@ -5201,11 +5213,11 @@ Theorem extensionality
       (forall (a : A), f a = g a) -> map f t = map g t.
 Proof.
   intros A B f g t e.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
-  - quod idem est.
-  - simpl in |- *.
-    leibniz &IHl, &IHr, (&e &a) in |- *.
-    quod idem est.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction;
+    try? [quod idem est].
+  simpl in |- *.
+  leibniz &IHl, &IHr, (&e &a) in |- *.
+  quod idem est.
 Qed.
 
 End mapping. (* Tree.Avl.mapping *)
@@ -5243,31 +5255,31 @@ Proof.
   - intro e.
     leibniz <- &e in |- *.
     rm &e.
-    match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
-    + quod idem est.
-    + let proof ra : Comparable.equal_to &a &a = true <-> &a = &a := Comparable.reflection &a &a.
-      let proof ta := modus aequans &ra, (Identity.reflexivity &a).
-      let proof rh : Nat0.Fast.equal_to &h &h = true <-> &h = &h
-        := Ordered.comparison.equality.reflection &h &h.
-      let proof th := modus aequans &rh, (Identity.reflexivity &h).
-      let proof part3 := conjoin &IHr, &th.
-      modus aequans
-        (Bool.conjunction.truth.specification (equal_to Comparable.equal_to &r &r) (Nat0.Fast.equal_to &h &h)),
-        &part3 |- test3.
-      let proof part2 := conjoin &ta, &test3.
-      modus aequans
-        (Bool.conjunction.truth.specification
-          (Comparable.equal_to &a &a) (Bool.and (equal_to Comparable.equal_to &r &r) (Nat0.Fast.equal_to &h &h))),
-        &part2 |- test2.
-      let proof part1 := conjoin &IHl, &test2.
-      modus aequans
-        (Bool.conjunction.truth.specification
-          (equal_to Comparable.equal_to &l &l)
-          (Bool.and
-            (Comparable.equal_to &a &a)
-            (Bool.and (equal_to Comparable.equal_to &r &r) (Nat0.Fast.equal_to &h &h)))),
-        &part1 |- whole.
-      ipso &whole.
+    match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction;
+      try? [quod idem est].
+    let proof ra : Comparable.equal_to &a &a = true <-> &a = &a := Comparable.reflection &a &a.
+    let proof ta := modus aequans &ra, (Identity.reflexivity &a).
+    let proof rh : Nat0.Fast.equal_to &h &h = true <-> &h = &h
+      := Ordered.comparison.equality.reflection &h &h.
+    let proof th := modus aequans &rh, (Identity.reflexivity &h).
+    let proof part3 := conjoin &IHr, &th.
+    modus aequans
+      (Bool.conjunction.truth.specification (equal_to Comparable.equal_to &r &r) (Nat0.Fast.equal_to &h &h)),
+      &part3 |- test3.
+    let proof part2 := conjoin &ta, &test3.
+    modus aequans
+      (Bool.conjunction.truth.specification
+        (Comparable.equal_to &a &a) (Bool.and (equal_to Comparable.equal_to &r &r) (Nat0.Fast.equal_to &h &h))),
+      &part2 |- test2.
+    let proof part1 := conjoin &IHl, &test2.
+    modus aequans
+      (Bool.conjunction.truth.specification
+        (equal_to Comparable.equal_to &l &l)
+        (Bool.and
+          (Comparable.equal_to &a &a)
+          (Bool.and (equal_to Comparable.equal_to &r &r) (Nat0.Fast.equal_to &h &h)))),
+      &part1 |- whole.
+    ipso &whole.
 Qed.
 
 #[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
@@ -5652,7 +5664,8 @@ Proof.
         -- match &m' with | same | mr end.
           ++ leibniz &same in |- *.
             ipso &kx.
-          ++ ipso (Ordered.transitivity &k (&key &x) (&key &a) &kx (&above &a &mr)).
+          ++ let proof facto := Ordered.transitivity &k (&key &x) (&key &a) &kx (&above &a &mr).
+             ipso facto.
       * intro every.
         lemma left
           : forall (a : &A), Tree.Binary.Contains a (convert.into.tree &l) -> &lt &k (&key a).
@@ -5743,7 +5756,8 @@ Proof.
             intros b mb g.
             ipso (&between &b (disjoin &mb, _) &g).
           }
-          ipso (modus aequans (&IHl &ol), (conjoin &ml, (conjoin &ak, &inside))).
+          let proof facto := modus aequans (&IHl &ol), (conjoin &ml, (conjoin &ak, &inside)).
+          ipso facto.
         -- match &m' with | same | mr end.
           ++ leibniz &same in &ak.
             ex (closure_exclusion &C &k (&key &x) &kx &ak) quodlibet.
@@ -5906,7 +5920,8 @@ Proof.
       divide et impera.
       * intros e a m.
         match &m with | ml | m' end.
-        -- ipso (Ordered.transitivity (&key &a) (&key &x) &k (&below &a &ml) &xk).
+        -- let proof facto := Ordered.transitivity (&key &a) (&key &x) &k (&below &a &ml) &xk.
+           ipso facto.
         -- match &m' with | same | mr end.
           ++ leibniz &same in |- *.
             ipso &xk.
@@ -6097,7 +6112,8 @@ Proof.
               intros b mb g.
               ipso (&between &b (disjoin _, (disjoin _, &mb)) &g).
             }
-            ipso (modus aequans (&IHr &or), (conjoin &mr, (conjoin &ak, &inside))).
+            let proof facto := modus aequans (&IHr &or), (conjoin &mr, (conjoin &ak, &inside)).
+            ipso facto.
 Qed.
 
 End ceiling. (* Tree.Avl.ceiling *)
@@ -6215,9 +6231,11 @@ Proof.
         match &m with | ml | m' end.
         -- ipso (Biconditional.backward.elimination &lm (disjoin &ml, _)).
         -- match &m' with | e | mr end.
-          ++ ipso (Biconditional.backward.elimination &lm (disjoin _, (disjoin &e, _))).
+          ++ let proof facto := Biconditional.backward.elimination &lm (disjoin _, (disjoin &e, _)).
+             ipso facto.
           ++ let proof ms := modus aequans &ih, (conjoin &mr, &g).
-            ipso (Biconditional.backward.elimination &lm (disjoin _, (disjoin _, &ms))).
+            let proof facto := Biconditional.backward.elimination &lm (disjoin _, (disjoin _, &ms)).
+            ipso facto.
 Qed.
 
 (* Tree.Avl.splitting.middle *)
@@ -6357,8 +6375,11 @@ Proof.
         -- let proof ms := modus aequans &ih, (conjoin &ml, &g).
           ipso (Biconditional.backward.elimination &lm (disjoin &ms, _)).
         -- match &m' with | e | mr end.
-          ++ ipso (Biconditional.backward.elimination &lm (disjoin _, (disjoin &e, _))).
-          ++ ipso (Biconditional.backward.elimination &lm (disjoin _, (disjoin _, &mr))).
+          ++ let proof facto := Biconditional.backward.elimination &lm (disjoin _, (disjoin &e, _)).
+             ipso facto.
+          ++ let proof facto
+               := Biconditional.backward.elimination &lm (disjoin _, (disjoin _, &mr)).
+             ipso facto.
     + let proof kx := modus aequans (Ordered.comparison.equality.specification &k (&key &x)), &cmp.
       divide et impera.
       * intro mr.
@@ -6458,7 +6479,8 @@ Proof.
       simpl in &ih, &ms |- *.
       match &ih with | b1 b2 end.
       match &ms with | m1 m2 end.
-      ipso (conjoin &b1, (linking.preservation.balance &s2 &x &r &m2 &mr &b2 &br)).
+      let proof facto := conjoin &b1, (linking.preservation.balance &s2 &x &r &m2 &mr &b2 &br).
+      ipso facto.
     + ipso (conjoin &bl, &br).
     + let proof ih := &IHr &mr &br.
       let proof ms := splitting.preservation.measurement &compare &key &k &r &mr.
@@ -6467,7 +6489,8 @@ Proof.
       simpl in &ih, &ms |- *.
       match &ih with | b1 b2 end.
       match &ms with | m1 m2 end.
-      ipso (conjoin (linking.preservation.balance &l &x &s1 &ml &m1 &bl &b1), &b2).
+      let proof facto := conjoin (linking.preservation.balance &l &x &s1 &ml &m1 &bl &b1), &b2.
+      ipso facto.
 Qed.
 
 (* Tree.Avl.splitting.preservation.order *)
@@ -6569,7 +6592,9 @@ Theorem specification
       = Tree.Binary.convert.into.list (convert.into.tree t).
 Proof.
   intros A t.
-  ipso (List.conversion.iterator.identity (Tree.Binary.convert.into.list (convert.into.tree &t))).
+  let proof facto
+    := List.conversion.iterator.identity (Tree.Binary.convert.into.list (convert.into.tree &t)).
+  ipso facto.
 Qed.
 
 End iteration. (* Tree.Avl.iteration *)
