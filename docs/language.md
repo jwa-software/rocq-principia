@@ -13,7 +13,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 | File | Holds | Guide |
 |:---|:---|:---|
-| `Language/Imp.v` | `Imp`: the small imperative language of the textbooks, its state, and its big-step and small-step semantics, shown to agree | [Imp](languages/imp.md) |
+| `Language/Imp.v` | `Imp`: the small imperative language of the textbooks, its state, its big-step and small-step semantics, shown to agree, and Hoare logic, shown sound | [Imp](languages/imp.md) |
 | `Language/Binding.v` | `Binding.De.Bruijn`: the variables as numbers, and the functions on those numbers that no one language owns | [The lambda calculus](languages/lambda.md) |
 | `Language/Lambda.v` | `Lambda`: the terms of the lambda calculus without types, their renaming and their substitution, how they compute, the Church-Rosser theorem, and the simple types with preservation, progress and strong normalization | [The lambda calculus](languages/lambda.md) |
 

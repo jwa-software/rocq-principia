@@ -5,7 +5,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 # Imp
 
-`theories/Language/Imp.v` holds `Imp`, the small imperative language of the textbooks (Winskel's IMP): its programs as values, the state they change, and two ways to say how a program runs, which agree. `From Principia Require Import Language.All` brings it.
+`theories/Language/Imp.v` holds `Imp`, the small imperative language of the textbooks (Winskel's IMP): its programs as values, the state they change, two ways to say how a program runs, which agree, and Hoare logic, which proves what a program does for every input. `From Principia Require Import Language.All` brings it.
 
 Back to [Language](../language.md).
 
@@ -157,12 +157,162 @@ Imp.reduction.execution
       Imp.Reduction (c, s) (Imp.Skip, t) -> Imp.Execution c s t
 ```
 
+## Hoare logic
+
+A triple `{{ p }} c {{ q }}` says: `c`, started in a state where `p` holds, stops, if it stops, in a state where `q` holds. It is `Imp.Hoare.Valid p c q`. `p` and `q` are assertions, `Imp.Assertion`: properties of a state, such as `fun s . s X = 0`. The notation stands in `principia_imp_scope`: open it with `Local Open Scope principia_imp_scope.`, or write `({{ p }} c {{ q }})%imp`.
+
+To prove a triple for every input without looking at the runs, `Imp.Hoare.Derivable` gives a rule for each form of command, after Hoare (1969), and the rule of consequence:
+
+| Constructor | Textbook rule |
+|:---|:---|
+| `skip` | `{p} skip {p}` |
+| `assignment` | `{q[x := a]} x := a {q}` |
+| `composition` | from `{p} c {q}` and `{q} d {r}`: `{p} c ; d {r}` |
+| `conditional` | from `{p and b} c {q}` and `{p and not b} d {q}`: `{p} if b then c else d {q}` |
+| `iteration` | from `{p and b} c {p}`: `{p} while b do c {p and not b}` |
+| `consequence` | from `p' -> p`, `{p} c {q}` and `q -> q'`: `{p'} c {q'}` |
+
+In `assignment`, `q[x := a]` is `q` read in the state after the assignment: `fun s . q (Assignment.McCarthy.store s [x := Imp.Arithmetic.evaluate a s])`. In `iteration`, `p` is the loop invariant: it holds before each turn of the loop and after it.
+
+**`Imp.Hoare.soundness`**: every triple the rules give holds.
+
+```
+Imp.Hoare.soundness
+  : forall (p : Imp.Assertion) (c : Imp) (q : Imp.Assertion),
+      Imp.Hoare.Derivable p c q -> {{ p }} c {{ q }}
+```
+
+**An example.** The program below multiplies `X` by `Y` into `Z` by repeated addition. Its invariant is `Z + X * Y = m * n`, with `m` and `n` the values `X` and `Y` start with:
+
+- `start`: after `#Z := 0`, the invariant holds, since `0 + m * n = m * n`;
+- `round`: one turn of the loop keeps it, since `(z + y) + (x - 1) * y = z + x * y`;
+- `finish`: when the loop stops, `X` is `0`, so `Z = m * n`.
+
+The rules put these three facts together:
+
+```
+From Principia Require Import Language.All.
+
+Local Open Scope principia_imp_scope.
+
+Definition X : Nat0 := 0%n0.
+Definition Y : Nat0 := 1%n0.
+Definition Z : Nat0 := 2%n0.
+
+Definition multiplication : Imp :=
+  imp<{
+    #Z := 0 ;
+    while ~ #X = 0 do
+      #Z := #Z + #Y ;
+      #X := #X - 1
+    end
+  }>.
+
+Example multiplication_correct
+  : forall (m : Integer) (n : Integer),
+      {{ fun (s : Imp.State) . s X = m /\ s Y = n }}
+        multiplication
+      {{ fun (s : Imp.State) . s Z = (m * n)%z }}.
+Proof.
+  intros m n.
+  let invariant := fun (s : Imp.State) . (s Z + s X * s Y = &m * &n)%z.
+  lemma start
+    : forall (s : Imp.State),
+        s X = &m /\ s Y = &n -> (0 + s X * s Y = &m * &n)%z.
+  {
+    intros s h.
+    match &h with | hx hy end.
+    leibniz &hx, &hy, (Integer.addition.left.identity (&m * &n)) in |- *.
+    quod idem est.
+  }
+  lemma round
+    : forall (s : Imp.State),
+        (s Z + s X * s Y = &m * &n)%z
+        -> ((s Z + s Y) + (s X - 1) * s Y = &m * &n)%z.
+  {
+    intros s h.
+    euclid ((s Z + s Y) + (s X - 1) * s Y)%z
+      = ((s Z + s Y) + (s X + Integer.negate 1) * s Y)%z
+          per Integer.subtraction.specification (s X) 1%z
+      = ((s Z + s Y) + (s X * s Y + Integer.negate 1 * s Y))%z
+          per Integer.multiplication.right.distributivity.over.addition (s Y) (s X)
+                (Integer.negate 1%z)
+      = ((s Z + s Y) + (s X * s Y + Integer.negate (1 * s Y)))%z
+          per Integer.multiplication.left.negation 1%z (s Y)
+      = ((s Z + s Y) + (s X * s Y + Integer.negate (s Y)))%z
+          per Integer.multiplication.left.identity (s Y)
+      = (s Z + (s Y + (s X * s Y + Integer.negate (s Y))))%z
+          per Integer.addition.associativity (s Z) (s Y) (s X * s Y + Integer.negate (s Y))%z
+      = (s Z + (s X * s Y + (s Y + Integer.negate (s Y))))%z
+          per Integer.addition.left.commutativity (s Y) (s X * s Y)%z (Integer.negate (s Y))
+      = (s Z + (s X * s Y + 0))%z
+          per Integer.addition.right.inverse (s Y)
+      = (s Z + s X * s Y)%z
+          per Integer.addition.right.identity (s X * s Y)%z
+      = (&m * &n)%z
+          per &h.
+  }
+  lemma finish
+    : forall (s : Imp.State),
+        (s Z + s X * s Y = &m * &n)%z
+        -> Bool.negate (Integer.equal_to (s X) 0%z) = false
+        -> s Z = (&m * &n)%z.
+  {
+    intros s h f.
+    let proof g := congru Bool.negate, &f.
+    leibniz (Bool.negation.involution (Integer.equal_to (&s X) 0%z)) in &g.
+    let proof x0 := modus aequans (Ordered.comparison.equality.reflection (&s X) 0%z), &g.
+    leibniz &x0, (Integer.multiplication.left.annihilation (&s Y)),
+      (Integer.addition.right.identity (&s Z)) in &h.
+    ipso &h.
+  }
+  let test := Imp.Boolean.Negation
+                (Imp.Boolean.Equal (Imp.Arithmetic.Location X) (Imp.Arithmetic.Number 0%z)).
+  let proof initialization
+    : Imp.Hoare.Derivable
+        (fun (s : Imp.State) . s X = &m /\ s Y = &n) imp<{ #Z := 0 }> &invariant
+    := Imp.Hoare.Derivable.consequence _ _ _ _ _
+         (fun (s : Imp.State) (h : s X = &m /\ s Y = &n) . &start s h)
+         (Imp.Hoare.Derivable.assignment &invariant Z (Imp.Arithmetic.Number 0%z))
+         (fun (s : Imp.State) (h : &invariant s) . h).
+  let proof body
+    : Imp.Hoare.Derivable
+        (fun (s : Imp.State) . &invariant s /\ Imp.Boolean.evaluate &test s = true)
+        imp<{ #Z := #Z + #Y ; #X := #X - 1 }>
+        &invariant
+    := Imp.Hoare.Derivable.consequence _ _ _ _ _
+         (fun (s : Imp.State) (h : &invariant s /\ Imp.Boolean.evaluate &test s = true) .
+           match h with Conjunction.introduction a _ => &round s a end)
+         (Imp.Hoare.Derivable.composition _ _ _ _ _
+           (Imp.Hoare.Derivable.assignment _ Z
+             (Imp.Arithmetic.Addition (Imp.Arithmetic.Location Z) (Imp.Arithmetic.Location Y)))
+           (Imp.Hoare.Derivable.assignment &invariant X
+             (Imp.Arithmetic.Subtraction
+               (Imp.Arithmetic.Location X) (Imp.Arithmetic.Number 1%z))))
+         (fun (s : Imp.State) (h : &invariant s) . h).
+  let proof loop
+    : Imp.Hoare.Derivable &invariant (Imp.While &test imp<{ #Z := #Z + #Y ; #X := #X - 1 }>)
+        (fun (s : Imp.State) . s Z = (&m * &n)%z)
+    := Imp.Hoare.Derivable.consequence _ _ _ _ _
+         (fun (s : Imp.State) (h : &invariant s) . h)
+         (Imp.Hoare.Derivable.iteration &invariant &test _ &body)
+         (fun (s : Imp.State) (h : &invariant s /\ Imp.Boolean.evaluate &test s = false) .
+           match h with Conjunction.introduction a b => &finish s a b end).
+  let proof facto :=
+    Imp.Hoare.soundness _ _ _ (Imp.Hoare.Derivable.composition _ _ _ _ _ &initialization &loop).
+  ipso facto.
+Qed.
+```
+
+In `body`, the two assignments name their expressions: Rocq has to know them before it can compare the precondition the rules give with the one `round` proves.
+
 ## What it does not say
 
 - **No memory but the locations.** There is no heap, no pointer and no allocation.
 - **No procedures.** A program is one command; nothing calls another.
 - **No errors.** Every expression has a value: there is no division, and an integer has no bound, so nothing overflows.
-- **Nothing about stopping.** The laws speak of the runs that stop; whether a program stops is not decided here.
+- **Nothing about stopping.** The laws and the triples speak of the runs that stop; whether a program stops is not decided here.
+- **Assertions are Rocq propositions.** An assertion is any `State -> Prop`, not a formula of a language of its own.
 
 ---
 
