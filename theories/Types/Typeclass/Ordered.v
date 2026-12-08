@@ -342,6 +342,35 @@ Proof.
   quod idem est.
 Qed.
 
+(* An order embedding [f], [lt m n] exactly when [f m] is below [f n], keeps the answer of
+ * [less_than].
+ *)
+(* Ordered.Law.order.strict.embedding *)
+Theorem embedding
+  : forall {A : Type}
+      {EA : Comparable A}
+      {ltA : A -> A -> Prop}
+      {OA : Ordered ltA}
+      {B : Type}
+      {EB : Comparable B}
+      {ltB : B -> B -> Prop}
+      {OB : Ordered ltB}
+      (f : A -> B),
+    (forall (m : A) (n : A), ltA m n <-> ltB (f m) (f n)) ->
+    forall (m : A) (n : A), Ordered.less_than m n = Ordered.less_than (f m) (f n).
+Proof.
+  intros A EA ltA OA B EB ltB OB f h m n.
+  match (Ordered.less_than &m &n) with | true | false end |- c.
+  - let proof l := modus aequans (&h &m &n), (modus aequans (Ordered.reflection &m &n), &c).
+    ipso (modus aequans (Ordered.reflection (&f &m) (&f &n)), &l).
+  - match (Ordered.less_than (&f &m) (&f &n)) with | true | false end |- d; try? [quod idem est].
+    let proof l
+      := modus aequans (&h &m &n), (modus aequans (Ordered.reflection (&f &m) (&f &n)), &d).
+    let proof t := modus aequans (Ordered.reflection &m &n), &l.
+    leibniz &c in &t.
+    ex &t quodlibet.
+Qed.
+
 End strict. (* Ordered.Law.order.strict *)
 
 (* Ordered.Law.order.reflection *)
@@ -623,6 +652,27 @@ Proof.
   match (Ordered.less_than &n &n) with | | end; quod idem est.
 Qed.
 
+(* An order embedding [f] carries [min] over. *)
+(* Ordered.Law.minimum.embedding *)
+Theorem embedding
+  : forall {A : Type}
+      {EA : Comparable A}
+      {ltA : A -> A -> Prop}
+      {OA : Ordered ltA}
+      {B : Type}
+      {EB : Comparable B}
+      {ltB : B -> B -> Prop}
+      {OB : Ordered ltB}
+      (f : A -> B),
+    (forall (m : A) (n : A), ltA m n <-> ltB (f m) (f n)) ->
+    forall (m : A) (n : A), f (min m n) = min (f m) (f n).
+Proof.
+  intros A EA ltA OA B EB ltB OB f h m n.
+  simpl min in |- *.
+  leibniz (order.strict.embedding &f &h &n &m) in |- *.
+  match (Ordered.less_than (&f &n) (&f &m)) with | true | false end; quod idem est.
+Qed.
+
 End minimum. (* Ordered.Law.minimum *)
 
 Module maximum. (* Ordered.Law.maximum *)
@@ -862,6 +912,27 @@ Proof.
   intros A E lt O n.
   simpl max in |- *.
   match (Ordered.less_than &n &n) with | | end; quod idem est.
+Qed.
+
+(* An order embedding [f] carries [max] over. *)
+(* Ordered.Law.maximum.embedding *)
+Theorem embedding
+  : forall {A : Type}
+      {EA : Comparable A}
+      {ltA : A -> A -> Prop}
+      {OA : Ordered ltA}
+      {B : Type}
+      {EB : Comparable B}
+      {ltB : B -> B -> Prop}
+      {OB : Ordered ltB}
+      (f : A -> B),
+    (forall (m : A) (n : A), ltA m n <-> ltB (f m) (f n)) ->
+    forall (m : A) (n : A), f (max m n) = max (f m) (f n).
+Proof.
+  intros A EA ltA OA B EB ltB OB f h m n.
+  simpl max in |- *.
+  leibniz (order.strict.embedding &f &h &m &n) in |- *.
+  match (Ordered.less_than (&f &m) (&f &n)) with | true | false end; quod idem est.
 Qed.
 
 End maximum. (* Ordered.Law.maximum *)
