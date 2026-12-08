@@ -1670,6 +1670,37 @@ Example types_collection_all_computes_menge_sorted_convert_into_list
     = (1%n0 :: 2%n0 :: 3%n0 :: [])%list
   := Identity.reflexivity _.
 
+Example types_collection_all_computes_menge_sorted_empty_notation
+  : Menge.Sorted.empty Nat0.compare = ({})%menge
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_menge_sorted_literal
+  : Menge.Sorted.convert.into.list (compare := Nat0.compare) { 3%n0, 1%n0, 3%n0 }
+    = (1%n0 :: 3%n0 :: [])%list
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_menge_sorted_operation_notations
+  : Menge.Sorted.convert.into.list (compare := Nat0.compare) ({ 1%n0, 2%n0 } ++ { 2%n0, 3%n0 })
+    = (1%n0 :: 2%n0 :: 3%n0 :: [])%list
+    /\ Menge.Sorted.convert.into.list (compare := Nat0.compare)
+        ({ 1%n0, 2%n0 } ** { 2%n0, 3%n0 })
+        = (2%n0 :: [])%list
+    /\ Menge.Sorted.convert.into.list (compare := Nat0.compare)
+        ({ 1%n0, 2%n0 } -- { 2%n0, 3%n0 })
+        = (1%n0 :: [])%list
+  := conjoin (Identity.reflexivity _),
+      (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
+
+Example types_collection_all_computes_menge_sorted_operation_words
+  : Menge.Sorted.union (compare := Nat0.compare) { 1%n0, 2%n0 } { 2%n0, 3%n0 }
+    = ({ 1%n0, 2%n0 } \union { 2%n0, 3%n0 })%menge
+    /\ Menge.Sorted.intersection (compare := Nat0.compare) { 1%n0, 2%n0 } { 2%n0, 3%n0 }
+        = ({ 1%n0, 2%n0 } \intersection { 2%n0, 3%n0 })%menge
+    /\ Menge.Sorted.difference (compare := Nat0.compare) { 1%n0, 2%n0 } { 2%n0, 3%n0 }
+        = ({ 1%n0, 2%n0 } \difference { 2%n0, 3%n0 })%menge
+  := conjoin (Identity.reflexivity _),
+      (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
+
 Example types_collection_all_computes_menge_sorted_test_member
   : Menge.Sorted.test.member 3%n0
       (Menge.Sorted.insert 2%n0
@@ -4239,6 +4270,49 @@ Example types_collection_all_delivers_interval_allen_relation_converse
       Interval.Allen.Proper i -> Interval.Allen.Proper j
       -> Interval.Allen.relate j i = Interval.Allen.converse (Interval.Allen.relate i j)
   := Interval.Allen.Law.relation.converse Nat0.Nat0_ordered.
+
+Example types_collection_all_computes_interval_allen_compare
+  : Interval.Allen.compare Interval.Allen.before Interval.Allen.after = Comparison.Less
+    /\ Interval.Allen.compare Interval.Allen.equals Interval.Allen.equals = Comparison.Equal
+    /\ Interval.Allen.compare Interval.Allen.met_by Interval.Allen.meets = Comparison.Greater
+  := conjoin (Identity.reflexivity _),
+      (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
+
+Example types_collection_all_delivers_interval_allen_ordered
+  : Ordered Interval.Allen.compare Interval.Allen.LessThan
+  := _.
+
+Example types_collection_all_delivers_interval_allen_order_strict_transitivity
+  : forall (r : Interval.Allen) (s : Interval.Allen) (t : Interval.Allen),
+      Interval.Allen.LessThan r s -> Interval.Allen.LessThan s t -> Interval.Allen.LessThan r t
+  := @Interval.Allen.Law.order.strict.transitivity.
+
+Example types_collection_all_delivers_interval_allen_comparison_specification
+  : forall (r : Interval.Allen) (s : Interval.Allen),
+      (Interval.Allen.compare r s = Comparison.Less <-> Interval.Allen.LessThan r s)
+      /\ (Interval.Allen.compare r s = Comparison.Equal <-> r = s)
+  := Interval.Allen.Law.comparison.specification.
+
+Example types_collection_all_delivers_interval_allen_comparison_antisymmetry
+  : forall (r : Interval.Allen) (s : Interval.Allen),
+      Interval.Allen.compare r s = Comparison.transpose (Interval.Allen.compare s r)
+  := Interval.Allen.Law.comparison.antisymmetry.
+
+Example types_collection_all_computes_interval_allen_compose
+  : Interval.Allen.compose Interval.Allen.meets Interval.Allen.meets
+    = ({ Interval.Allen.before })%menge
+    /\ Menge.Sorted.convert.into.list
+        (Interval.Allen.compose Interval.Allen.overlaps Interval.Allen.overlaps)
+        = (Interval.Allen.before :: Interval.Allen.meets :: Interval.Allen.overlaps :: [])%list
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Example types_collection_all_computes_interval_allen_compose_membership
+  : (Interval.Allen.compose Interval.Allen.during Interval.Allen.contains
+      contains_member Interval.Allen.equals)%container
+    /\ Menge.Sorted.test.member Interval.Allen.after
+        (Interval.Allen.compose Interval.Allen.before Interval.Allen.before)
+        = false
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Example types_collection_all_range
   : Range Nat0.Fast.increment

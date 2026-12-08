@@ -3,12 +3,21 @@
  *)
 
 From Principia Require Import Core.All.
+From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Base.Comparison.
 From Principia Require Import Types.Collection.Interval.
+From Principia Require Import Types.Collection.List.
+From Principia Require Import Types.Collection.Menge.
 From Principia Require Import Types.Former.Extended.
+From Principia Require Import Types.Number.Nat.
+From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
+
+Local Open Scope principia_list_scope.
+
+Local Open Scope principia_menge_scope.
 
 Module Interval. (* Interval *)
 
@@ -90,6 +99,57 @@ Definition converse := fun (r : Allen) .
   | Allen.after         => Allen.before
   end.
 
+(* Interval.Allen.equal_to *)
+(* [Allen -> Allen -> Bool] *)
+Definition equal_to := fun (r : Allen) (s : Allen) .
+  match r, s with
+  | Allen.before,        Allen.before        => true
+  | Allen.meets,         Allen.meets         => true
+  | Allen.overlaps,      Allen.overlaps      => true
+  | Allen.starts,        Allen.starts        => true
+  | Allen.during,        Allen.during        => true
+  | Allen.finishes,      Allen.finishes      => true
+  | Allen.equals,        Allen.equals        => true
+  | Allen.finished_by,   Allen.finished_by   => true
+  | Allen.contains,      Allen.contains      => true
+  | Allen.started_by,    Allen.started_by    => true
+  | Allen.overlapped_by, Allen.overlapped_by => true
+  | Allen.met_by,        Allen.met_by        => true
+  | Allen.after,         Allen.after         => true
+  | _,                   _                   => false
+  end.
+
+(* The place of [r] among the constructors, [before] at zero and [after] at twelve. *)
+(* Interval.Allen.index *)
+(* [Allen -> Nat0] *)
+Local Definition index := fun (r : Allen) .
+  match r with
+  | Allen.before        => 0%n0
+  | Allen.meets         => 1%n0
+  | Allen.overlaps      => 2%n0
+  | Allen.starts        => 3%n0
+  | Allen.during        => 4%n0
+  | Allen.finishes      => 5%n0
+  | Allen.equals        => 6%n0
+  | Allen.finished_by   => 7%n0
+  | Allen.contains      => 8%n0
+  | Allen.started_by    => 9%n0
+  | Allen.overlapped_by => 10%n0
+  | Allen.met_by        => 11%n0
+  | Allen.after         => 12%n0
+  end.
+
+(* The order of the constructors, [before] first and [after] last. *)
+(* Interval.Allen.compare *)
+(* [Allen -> Allen -> Comparison] *)
+Definition compare := fun (r : Allen) (s : Allen) .
+  Nat0.compare (index r) (index s).
+
+(* Interval.Allen.LessThan *)
+(* [Allen -> Allen -> Prop] *)
+Definition LessThan := fun (r : Allen) (s : Allen) .
+  (index r < index s)%n0.
+
 (* An interval whose start lies strictly before its finish: the intervals that Allen's
  * relations are defined on.
  *)
@@ -138,8 +198,10 @@ Definition relate := fun {A : Type} {compare : A -> A -> Comparison}
 Definition Holds := fun {A : Type} {compare : A -> A -> Comparison}
                     (r : Allen) (i : Interval compare) (j : Interval compare) .
   match r with
-  | Allen.before        => Extended.LessThan compare (Interval.finish i) (Interval.start j)
-  | Allen.meets         => Interval.finish i = Interval.start j
+  | Allen.before        =>
+      Extended.LessThan compare (Interval.finish i) (Interval.start j)
+  | Allen.meets         =>
+      Interval.finish i = Interval.start j
   | Allen.overlaps      =>
       Extended.LessThan compare (Interval.start i) (Interval.start j)
       /\ Extended.LessThan compare (Interval.start j) (Interval.finish i)
@@ -169,11 +231,531 @@ Definition Holds := fun {A : Type} {compare : A -> A -> Comparison}
       Extended.LessThan compare (Interval.start j) (Interval.start i)
       /\ Extended.LessThan compare (Interval.start i) (Interval.finish j)
       /\ Extended.LessThan compare (Interval.finish j) (Interval.finish i)
-  | Allen.met_by        => Interval.finish j = Interval.start i
-  | Allen.after         => Extended.LessThan compare (Interval.finish j) (Interval.start i)
+  | Allen.met_by        =>
+      Interval.finish j = Interval.start i
+  | Allen.after         =>
+      Extended.LessThan compare (Interval.finish j) (Interval.start i)
   end.
 
-Module Law. (* Interval.Allen.Law *)
+Module Law1. (* Interval.Allen.Law *)
+
+(* Interval.Allen.Law.index_injectivity *)
+Local Lemma index_injectivity
+  : forall (r : Allen) (s : Allen), index r = index s -> r = s.
+Proof.
+  intros r s e.
+  match &r with
+  | before | meets | overlaps | starts | during | finishes | equals
+  | finished_by | contains | started_by | overlapped_by | met_by | after
+  end;
+    match &s with
+    | before | meets | overlaps | starts | during | finishes | equals
+    | finished_by | contains | started_by | overlapped_by | met_by | after
+    end;
+    try [quod idem est | ex &e quodlibet].
+Qed.
+
+Module order. (* Interval.Allen.Law.order *)
+
+Module strict. (* Interval.Allen.Law.order.strict *)
+
+(* Interval.Allen.Law.order.strict.transitivity *)
+Theorem transitivity
+  : forall {r : Allen} {s : Allen} {t : Allen}, LessThan r s -> LessThan s t -> LessThan r t.
+Proof.
+  intros r s t h1 h2.
+  simpl LessThan in &h1, &h2 |- *.
+  ipso (Nat0.Law.order.strict.transitivity &h1 &h2).
+Qed.
+
+End strict. (* Interval.Allen.Law.order.strict *)
+
+End order. (* Interval.Allen.Law.order *)
+
+Module comparison. (* Interval.Allen.Law.comparison *)
+
+(* Interval.Allen.Law.comparison.specification *)
+Theorem specification
+  : forall (r : Allen) (s : Allen),
+      (compare r s = Comparison.Less <-> LessThan r s)
+      /\ (compare r s = Comparison.Equal <-> r = s).
+Proof.
+  intros r s.
+  simpl compare, LessThan in |- *.
+  let proof n := Nat0.Law.comparison.specification (index &r) (index &s).
+  match &n with | strict equality end.
+  divide et impera.
+  - ipso &strict.
+  - divide et impera.
+    + intro c.
+      ipso (index_injectivity &r &s (modus aequans &equality, &c)).
+    + intro e.
+      ipso (modus aequans &equality, (congru index, &e)).
+Qed.
+
+(* Interval.Allen.Law.comparison.antisymmetry *)
+Theorem antisymmetry
+  : forall (r : Allen) (s : Allen), compare r s = Comparison.transpose (compare s r).
+Proof.
+  intros r s.
+  simpl compare in |- *.
+  ipso (Nat0.Law.comparison.antisymmetry (index &r) (index &s)).
+Qed.
+
+End comparison. (* Interval.Allen.Law.comparison *)
+
+End Law1. (* Interval.Allen.Law *)
+Import Law1.
+
+Instance Interval_Allen_ordered
+  : Ordered compare LessThan :=
+  {| Ordered.transitivity := @Interval.Allen.Law1.order.strict.transitivity
+   ; Ordered.specification := Interval.Allen.Law1.comparison.specification
+   ; Ordered.antisymmetry := Interval.Allen.Law1.comparison.antisymmetry |}.
+
+(* Allen's composition table: [compose r s] is the set of the relations [t] such that some
+ * [i], [j] and [k] have [i] in relation [r] to [j], [j] in relation [s] to [k], and [i] in
+ * relation [t] to [k].
+ *)
+(* Interval.Allen.compose *)
+(* [Allen -> Allen -> Menge.Sorted compare] *)
+Definition compose : Allen -> Allen -> Menge.Sorted compare := fun (r : Allen) (s : Allen) .
+  match r with
+  | Allen.before        =>
+      match s with
+      | Allen.before        =>
+          { Allen.before }
+      | Allen.meets         =>
+          { Allen.before }
+      | Allen.overlaps      =>
+          { Allen.before }
+      | Allen.starts        =>
+          { Allen.before }
+      | Allen.during        =>
+          { Allen.before, Allen.meets, Allen.overlaps, Allen.starts, Allen.during }
+      | Allen.finishes      =>
+          { Allen.before, Allen.meets, Allen.overlaps, Allen.starts, Allen.during }
+      | Allen.equals        =>
+          { Allen.before }
+      | Allen.finished_by   =>
+          { Allen.before }
+      | Allen.contains      =>
+          { Allen.before }
+      | Allen.started_by    =>
+          { Allen.before }
+      | Allen.overlapped_by =>
+          { Allen.before, Allen.meets, Allen.overlaps, Allen.starts, Allen.during }
+      | Allen.met_by        =>
+          { Allen.before, Allen.meets, Allen.overlaps, Allen.starts, Allen.during }
+      | Allen.after         =>
+          { Allen.before, Allen.meets, Allen.overlaps, Allen.starts, Allen.during, Allen.finishes,
+            Allen.equals, Allen.finished_by, Allen.contains, Allen.started_by, Allen.overlapped_by,
+            Allen.met_by, Allen.after }
+      end
+  | Allen.meets         =>
+      match s with
+      | Allen.before        =>
+          { Allen.before }
+      | Allen.meets         =>
+          { Allen.before }
+      | Allen.overlaps      =>
+          { Allen.before }
+      | Allen.starts        =>
+          { Allen.meets }
+      | Allen.during        =>
+          { Allen.overlaps, Allen.starts, Allen.during }
+      | Allen.finishes      =>
+          { Allen.overlaps, Allen.starts, Allen.during }
+      | Allen.equals        =>
+          { Allen.meets }
+      | Allen.finished_by   =>
+          { Allen.before }
+      | Allen.contains      =>
+          { Allen.before }
+      | Allen.started_by    =>
+          { Allen.meets }
+      | Allen.overlapped_by =>
+          { Allen.overlaps, Allen.starts, Allen.during }
+      | Allen.met_by        =>
+          { Allen.finishes, Allen.equals, Allen.finished_by }
+      | Allen.after         =>
+          { Allen.contains, Allen.started_by, Allen.overlapped_by, Allen.met_by, Allen.after }
+      end
+  | Allen.overlaps      =>
+      match s with
+      | Allen.before        =>
+          { Allen.before }
+      | Allen.meets         =>
+          { Allen.before }
+      | Allen.overlaps      =>
+          { Allen.before, Allen.meets, Allen.overlaps }
+      | Allen.starts        =>
+          { Allen.overlaps }
+      | Allen.during        =>
+          { Allen.overlaps, Allen.starts, Allen.during }
+      | Allen.finishes      =>
+          { Allen.overlaps, Allen.starts, Allen.during }
+      | Allen.equals        =>
+          { Allen.overlaps }
+      | Allen.finished_by   =>
+          { Allen.before, Allen.meets, Allen.overlaps }
+      | Allen.contains      =>
+          { Allen.before, Allen.meets, Allen.overlaps, Allen.finished_by, Allen.contains }
+      | Allen.started_by    =>
+          { Allen.overlaps, Allen.finished_by, Allen.contains }
+      | Allen.overlapped_by =>
+          { Allen.overlaps, Allen.starts, Allen.during, Allen.finishes, Allen.equals,
+            Allen.finished_by, Allen.contains, Allen.started_by, Allen.overlapped_by }
+      | Allen.met_by        =>
+          { Allen.contains, Allen.started_by, Allen.overlapped_by }
+      | Allen.after         =>
+          { Allen.contains, Allen.started_by, Allen.overlapped_by, Allen.met_by, Allen.after }
+      end
+  | Allen.starts        =>
+      match s with
+      | Allen.before        =>
+          { Allen.before }
+      | Allen.meets         =>
+          { Allen.before }
+      | Allen.overlaps      =>
+          { Allen.before, Allen.meets, Allen.overlaps }
+      | Allen.starts        =>
+          { Allen.starts }
+      | Allen.during        =>
+          { Allen.during }
+      | Allen.finishes      =>
+          { Allen.during }
+      | Allen.equals        =>
+          { Allen.starts }
+      | Allen.finished_by   =>
+          { Allen.before, Allen.meets, Allen.overlaps }
+      | Allen.contains      =>
+          { Allen.before, Allen.meets, Allen.overlaps, Allen.finished_by, Allen.contains }
+      | Allen.started_by    =>
+          { Allen.starts, Allen.equals, Allen.started_by }
+      | Allen.overlapped_by =>
+          { Allen.during, Allen.finishes, Allen.overlapped_by }
+      | Allen.met_by        =>
+          { Allen.met_by }
+      | Allen.after         =>
+          { Allen.after }
+      end
+  | Allen.during        =>
+      match s with
+      | Allen.before        =>
+          { Allen.before }
+      | Allen.meets         =>
+          { Allen.before }
+      | Allen.overlaps      =>
+          { Allen.before, Allen.meets, Allen.overlaps, Allen.starts, Allen.during }
+      | Allen.starts        =>
+          { Allen.during }
+      | Allen.during        =>
+          { Allen.during }
+      | Allen.finishes      =>
+          { Allen.during }
+      | Allen.equals        =>
+          { Allen.during }
+      | Allen.finished_by   =>
+          { Allen.before, Allen.meets, Allen.overlaps, Allen.starts, Allen.during }
+      | Allen.contains      =>
+          { Allen.before, Allen.meets, Allen.overlaps, Allen.starts, Allen.during, Allen.finishes,
+            Allen.equals, Allen.finished_by, Allen.contains, Allen.started_by, Allen.overlapped_by,
+            Allen.met_by, Allen.after }
+      | Allen.started_by    =>
+          { Allen.during, Allen.finishes, Allen.overlapped_by, Allen.met_by, Allen.after }
+      | Allen.overlapped_by =>
+          { Allen.during, Allen.finishes, Allen.overlapped_by, Allen.met_by, Allen.after }
+      | Allen.met_by        =>
+          { Allen.after }
+      | Allen.after         =>
+          { Allen.after }
+      end
+  | Allen.finishes      =>
+      match s with
+      | Allen.before        =>
+          { Allen.before }
+      | Allen.meets         =>
+          { Allen.meets }
+      | Allen.overlaps      =>
+          { Allen.overlaps, Allen.starts, Allen.during }
+      | Allen.starts        =>
+          { Allen.during }
+      | Allen.during        =>
+          { Allen.during }
+      | Allen.finishes      =>
+          { Allen.finishes }
+      | Allen.equals        =>
+          { Allen.finishes }
+      | Allen.finished_by   =>
+          { Allen.finishes, Allen.equals, Allen.finished_by }
+      | Allen.contains      =>
+          { Allen.contains, Allen.started_by, Allen.overlapped_by, Allen.met_by, Allen.after }
+      | Allen.started_by    =>
+          { Allen.overlapped_by, Allen.met_by, Allen.after }
+      | Allen.overlapped_by =>
+          { Allen.overlapped_by, Allen.met_by, Allen.after }
+      | Allen.met_by        =>
+          { Allen.after }
+      | Allen.after         =>
+          { Allen.after }
+      end
+  | Allen.equals        =>
+      match s with
+      | Allen.before        =>
+          { Allen.before }
+      | Allen.meets         =>
+          { Allen.meets }
+      | Allen.overlaps      =>
+          { Allen.overlaps }
+      | Allen.starts        =>
+          { Allen.starts }
+      | Allen.during        =>
+          { Allen.during }
+      | Allen.finishes      =>
+          { Allen.finishes }
+      | Allen.equals        =>
+          { Allen.equals }
+      | Allen.finished_by   =>
+          { Allen.finished_by }
+      | Allen.contains      =>
+          { Allen.contains }
+      | Allen.started_by    =>
+          { Allen.started_by }
+      | Allen.overlapped_by =>
+          { Allen.overlapped_by }
+      | Allen.met_by        =>
+          { Allen.met_by }
+      | Allen.after         =>
+          { Allen.after }
+      end
+  | Allen.finished_by   =>
+      match s with
+      | Allen.before        =>
+          { Allen.before }
+      | Allen.meets         =>
+          { Allen.meets }
+      | Allen.overlaps      =>
+          { Allen.overlaps }
+      | Allen.starts        =>
+          { Allen.overlaps }
+      | Allen.during        =>
+          { Allen.overlaps, Allen.starts, Allen.during }
+      | Allen.finishes      =>
+          { Allen.finishes, Allen.equals, Allen.finished_by }
+      | Allen.equals        =>
+          { Allen.finished_by }
+      | Allen.finished_by   =>
+          { Allen.finished_by }
+      | Allen.contains      =>
+          { Allen.contains }
+      | Allen.started_by    =>
+          { Allen.contains }
+      | Allen.overlapped_by =>
+          { Allen.contains, Allen.started_by, Allen.overlapped_by }
+      | Allen.met_by        =>
+          { Allen.contains, Allen.started_by, Allen.overlapped_by }
+      | Allen.after         =>
+          { Allen.contains, Allen.started_by, Allen.overlapped_by, Allen.met_by, Allen.after }
+      end
+  | Allen.contains      =>
+      match s with
+      | Allen.before        =>
+          { Allen.before, Allen.meets, Allen.overlaps, Allen.finished_by, Allen.contains }
+      | Allen.meets         =>
+          { Allen.overlaps, Allen.finished_by, Allen.contains }
+      | Allen.overlaps      =>
+          { Allen.overlaps, Allen.finished_by, Allen.contains }
+      | Allen.starts        =>
+          { Allen.overlaps, Allen.finished_by, Allen.contains }
+      | Allen.during        =>
+          { Allen.overlaps, Allen.starts, Allen.during, Allen.finishes, Allen.equals,
+            Allen.finished_by, Allen.contains, Allen.started_by, Allen.overlapped_by }
+      | Allen.finishes      =>
+          { Allen.contains, Allen.started_by, Allen.overlapped_by }
+      | Allen.equals        =>
+          { Allen.contains }
+      | Allen.finished_by   =>
+          { Allen.contains }
+      | Allen.contains      =>
+          { Allen.contains }
+      | Allen.started_by    =>
+          { Allen.contains }
+      | Allen.overlapped_by =>
+          { Allen.contains, Allen.started_by, Allen.overlapped_by }
+      | Allen.met_by        =>
+          { Allen.contains, Allen.started_by, Allen.overlapped_by }
+      | Allen.after         =>
+          { Allen.contains, Allen.started_by, Allen.overlapped_by, Allen.met_by, Allen.after }
+      end
+  | Allen.started_by    =>
+      match s with
+      | Allen.before        =>
+          { Allen.before, Allen.meets, Allen.overlaps, Allen.finished_by, Allen.contains }
+      | Allen.meets         =>
+          { Allen.overlaps, Allen.finished_by, Allen.contains }
+      | Allen.overlaps      =>
+          { Allen.overlaps, Allen.finished_by, Allen.contains }
+      | Allen.starts        =>
+          { Allen.starts, Allen.equals, Allen.started_by }
+      | Allen.during        =>
+          { Allen.during, Allen.finishes, Allen.overlapped_by }
+      | Allen.finishes      =>
+          { Allen.overlapped_by }
+      | Allen.equals        =>
+          { Allen.started_by }
+      | Allen.finished_by   =>
+          { Allen.contains }
+      | Allen.contains      =>
+          { Allen.contains }
+      | Allen.started_by    =>
+          { Allen.started_by }
+      | Allen.overlapped_by =>
+          { Allen.overlapped_by }
+      | Allen.met_by        =>
+          { Allen.met_by }
+      | Allen.after         =>
+          { Allen.after }
+      end
+  | Allen.overlapped_by =>
+      match s with
+      | Allen.before        =>
+          { Allen.before, Allen.meets, Allen.overlaps, Allen.finished_by, Allen.contains }
+      | Allen.meets         =>
+          { Allen.overlaps, Allen.finished_by, Allen.contains }
+      | Allen.overlaps      =>
+          { Allen.overlaps, Allen.starts, Allen.during, Allen.finishes, Allen.equals,
+            Allen.finished_by, Allen.contains, Allen.started_by, Allen.overlapped_by }
+      | Allen.starts        =>
+          { Allen.during, Allen.finishes, Allen.overlapped_by }
+      | Allen.during        =>
+          { Allen.during, Allen.finishes, Allen.overlapped_by }
+      | Allen.finishes      =>
+          { Allen.overlapped_by }
+      | Allen.equals        =>
+          { Allen.overlapped_by }
+      | Allen.finished_by   =>
+          { Allen.contains, Allen.started_by, Allen.overlapped_by }
+      | Allen.contains      =>
+          { Allen.contains, Allen.started_by, Allen.overlapped_by, Allen.met_by, Allen.after }
+      | Allen.started_by    =>
+          { Allen.overlapped_by, Allen.met_by, Allen.after }
+      | Allen.overlapped_by =>
+          { Allen.overlapped_by, Allen.met_by, Allen.after }
+      | Allen.met_by        =>
+          { Allen.after }
+      | Allen.after         =>
+          { Allen.after }
+      end
+  | Allen.met_by        =>
+      match s with
+      | Allen.before        =>
+          { Allen.before, Allen.meets, Allen.overlaps, Allen.finished_by, Allen.contains }
+      | Allen.meets         =>
+          { Allen.starts, Allen.equals, Allen.started_by }
+      | Allen.overlaps      =>
+          { Allen.during, Allen.finishes, Allen.overlapped_by }
+      | Allen.starts        =>
+          { Allen.during, Allen.finishes, Allen.overlapped_by }
+      | Allen.during        =>
+          { Allen.during, Allen.finishes, Allen.overlapped_by }
+      | Allen.finishes      =>
+          { Allen.met_by }
+      | Allen.equals        =>
+          { Allen.met_by }
+      | Allen.finished_by   =>
+          { Allen.met_by }
+      | Allen.contains      =>
+          { Allen.after }
+      | Allen.started_by    =>
+          { Allen.after }
+      | Allen.overlapped_by =>
+          { Allen.after }
+      | Allen.met_by        =>
+          { Allen.after }
+      | Allen.after         =>
+          { Allen.after }
+      end
+  | Allen.after         =>
+      match s with
+      | Allen.before        =>
+          { Allen.before, Allen.meets, Allen.overlaps, Allen.starts, Allen.during, Allen.finishes,
+            Allen.equals, Allen.finished_by, Allen.contains, Allen.started_by, Allen.overlapped_by,
+            Allen.met_by, Allen.after }
+      | Allen.meets         =>
+          { Allen.during, Allen.finishes, Allen.overlapped_by, Allen.met_by, Allen.after }
+      | Allen.overlaps      =>
+          { Allen.during, Allen.finishes, Allen.overlapped_by, Allen.met_by, Allen.after }
+      | Allen.starts        =>
+          { Allen.during, Allen.finishes, Allen.overlapped_by, Allen.met_by, Allen.after }
+      | Allen.during        =>
+          { Allen.during, Allen.finishes, Allen.overlapped_by, Allen.met_by, Allen.after }
+      | Allen.finishes      =>
+          { Allen.after }
+      | Allen.equals        =>
+          { Allen.after }
+      | Allen.finished_by   =>
+          { Allen.after }
+      | Allen.contains      =>
+          { Allen.after }
+      | Allen.started_by    =>
+          { Allen.after }
+      | Allen.overlapped_by =>
+          { Allen.after }
+      | Allen.met_by        =>
+          { Allen.after }
+      | Allen.after         =>
+          { Allen.after }
+      end
+  end.
+
+(* The definitions that the laws of [compose] are proved by: the ends of three intervals are
+ * replaced by their ranks, and every order of six ranks is checked by computation.
+ *)
+Module composition. (* Interval.Allen.composition *)
+
+(* How many of the points [ps] lie strictly below [x]. *)
+(* Interval.Allen.composition.rank *)
+(* [forall {A : Type}, (A -> A -> Comparison) -> Extended A -> List (Extended A) -> Nat0] *)
+Local Fixpoint rank {A : Type} (compare : A -> A -> Comparison) (x : Extended A)
+  (ps : List (Extended A)) : Nat0 :=
+  match ps with
+  | []       => 0%n0
+  | p :: ps' =>
+      match Extended.compare compare p x with
+      | Comparison.Less => (++ rank compare x ps')%n0
+      | _               => rank compare x ps'
+      end
+  end.
+
+(* The ranks a point can take among the elements of [l]: from zero to their number. *)
+(* Interval.Allen.composition.ranks *)
+(* [forall {B : Type}, List B -> List Nat0] *)
+Local Fixpoint ranks {B : Type} (l : List B) : List Nat0 :=
+  match l with
+  | []      => 0%n0 :: []
+  | _ :: l' => 0%n0 :: List.map (fun (n : Nat0) . (++ n)%n0) (ranks l')
+  end.
+
+(* The six ends of three intervals. *)
+(* Interval.Allen.composition.ends *)
+(* [forall {A : Type} {compare : A -> A -> Comparison},
+ *    Interval compare -> Interval compare -> Interval compare -> List (Extended A)]
+ *)
+Local Definition ends := fun {A : Type} {compare : A -> A -> Comparison}
+                          (i : Interval compare) (j : Interval compare) (k : Interval compare) .
+  Interval.start i :: Interval.finish i :: Interval.start j :: Interval.finish j
+  :: Interval.start k :: Interval.finish k :: [].
+
+(* The interval of [Nat0] closed at [m] and at [n]. *)
+(* Interval.Allen.composition.span *)
+(* [Nat0 -> Nat0 -> Interval Nat0.compare] *)
+Local Definition span := fun (m : Nat0) (n : Nat0) .
+  Interval.introduction Nat0.compare (Interval.Endpoint.Closed m) (Interval.Endpoint.Closed n).
+
+End composition. (* Interval.Allen.composition *)
+
+Module Law2. (* Interval.Allen.Law *)
 
 (* The four turns between a comparison and the order or the equality it decides,
  * shared by the two directions of [relation.specification].
@@ -412,10 +994,210 @@ Qed.
 
 End relation. (* Interval.Allen.Law.relation *)
 
-End Law. (* Interval.Allen.Law *)
+Module composition. (* Interval.Allen.Law.composition *)
+
+(* Interval.Allen.Law.composition.increment_order *)
+Local Lemma increment_order
+  : forall (a : Nat0) (b : Nat0), (a <= b)%n0 -> (++ a <= ++ b)%n0.
+Proof.
+  intros a b h.
+  leibniz (Nat0.Law.incrementation.specification &a), (Nat0.Law.incrementation.specification &b)
+    in |- *.
+  ipso (Nat0.Law.addition.order.monotonicity (Nat0.Positive Nat.One) &a &b &h).
+Qed.
+
+(* Interval.Allen.Law.composition.increment_strict *)
+Local Lemma increment_strict
+  : forall (a : Nat0) (b : Nat0), (a < b)%n0 -> (++ a < ++ b)%n0.
+Proof.
+  intros a b h.
+  leibniz (Nat0.Law.incrementation.specification &a), (Nat0.Law.incrementation.specification &b)
+    in |- *.
+  ipso (Nat0.Law.addition.order.strict.monotonicity (Nat0.Positive Nat.One) &a &b &h).
+Qed.
+
+(* Interval.Allen.Law.composition.increment_lift *)
+Local Lemma increment_lift
+  : forall (a : Nat0) (b : Nat0), (a <= b)%n0 -> (a < ++ b)%n0.
+Proof.
+  intros a b h.
+  let proof s := Nat0.Law.incrementation.order.extensivity &b.
+  simpl Nat0.LessThanOrEqualTo, Closure.Reflexive in &h.
+  match &h with | e | l end.
+  - leibniz &e in |- *.
+    ipso &s.
+  - ipso (Nat0.Law.order.strict.transitivity &l &s).
+Qed.
+
+(* Interval.Allen.Law.composition.rank_monotonicity *)
+Local Lemma rank_monotonicity
+  : forall {A : Type} {compare : A -> A -> Comparison} {lt : A -> A -> Prop},
+      Ordered compare lt ->
+      forall (ps : List (Extended A)) (x : Extended A) (y : Extended A),
+        Extended.compare compare x y = Comparison.Less
+        -> (composition.rank compare x ps <= composition.rank compare y ps)%n0.
+Proof.
+  intros A compare lt C ps x y h.
+  match &ps with | Nil | Cons p (ps' by IH) end per List.induction.
+  - simpl composition.rank in |- *.
+    disj (refl 0%n0).
+  - simpl composition.rank in |- *.
+    match (Extended.compare &compare &p &x) with | Less | Equal | Greater end |- c.
+    + let proof py : Extended.compare &compare &p &y = Comparison.Less :=
+        Extended.Law.comparison.transitivity &C &p &x &y &c &h.
+      leibniz &py in |- *.
+      ipso (increment_order _ _ &IH).
+    + match (Extended.compare &compare &p &y) with | Less | Equal | Greater end.
+      * disj _, (increment_lift _ _ &IH).
+      * ipso &IH.
+      * ipso &IH.
+    + match (Extended.compare &compare &p &y) with | Less | Equal | Greater end.
+      * disj _, (increment_lift _ _ &IH).
+      * ipso &IH.
+      * ipso &IH.
+Qed.
+
+(* Interval.Allen.Law.composition.rank_strictness *)
+Local Lemma rank_strictness
+  : forall {A : Type} {compare : A -> A -> Comparison} {lt : A -> A -> Prop},
+      Ordered compare lt ->
+      forall (ps : List (Extended A)) (x : Extended A) (y : Extended A),
+        Extended.compare compare x y = Comparison.Less -> List.Contains x ps
+        -> (composition.rank compare x ps < composition.rank compare y ps)%n0.
+Proof.
+  intros A compare lt C ps x y h.
+  match &ps with | Nil | Cons p (ps' by IH) end per List.induction.
+  - intro m.
+    simpl List.Contains in &m.
+    ex &m quodlibet.
+  - intro m.
+    simpl List.Contains in &m.
+    simpl composition.rank in |- *.
+    match &m with | e | m' end.
+    + leibniz <- &e in |- *.
+      leibniz (coincidence &C &x &x (refl &x)), &h in |- *.
+      ipso (increment_lift _ _ (rank_monotonicity &C &ps' &x &y &h)).
+    + let proof l := IH &m'.
+      let proof s := Nat0.Law.incrementation.order.extensivity (composition.rank &compare &y &ps').
+      match (Extended.compare &compare &p &x) with | Less | Equal | Greater end |- c.
+      * let proof py : Extended.compare &compare &p &y = Comparison.Less :=
+          Extended.Law.comparison.transitivity &C &p &x &y &c &h.
+        leibniz &py in |- *.
+        ipso (increment_strict _ _ &l).
+      * match (Extended.compare &compare &p &y) with | Less | Equal | Greater end.
+        -- ipso (Nat0.Law.order.strict.transitivity &l &s).
+        -- ipso &l.
+        -- ipso &l.
+      * match (Extended.compare &compare &p &y) with | Less | Equal | Greater end.
+        -- ipso (Nat0.Law.order.strict.transitivity &l &s).
+        -- ipso &l.
+        -- ipso &l.
+Qed.
+
+(* Interval.Allen.Law.composition.rank_preservation *)
+Local Lemma rank_preservation
+  : forall {A : Type} {compare : A -> A -> Comparison} {lt : A -> A -> Prop},
+      Ordered compare lt ->
+      forall (ps : List (Extended A)) (x : Extended A) (y : Extended A),
+        List.Contains x ps -> List.Contains y ps
+        -> Nat0.compare (composition.rank compare x ps) (composition.rank compare y ps)
+          = Extended.compare compare x y.
+Proof.
+  intros A compare lt C ps x y mx my.
+  match (Extended.compare &compare &x &y) with | Less | Equal | Greater end |- c.
+  - let proof s :=
+      Ordered.Law.comparison.strict.specification
+        (composition.rank &compare &x &ps) (composition.rank &compare &y &ps).
+    ipso (modus aequans &s, (rank_strictness &C &ps &x &y &c &mx)).
+  - leibniz (identification &C &x &y &c) in |- *.
+    ipso (Ordered.Law.comparison.reflexivity (composition.rank &compare &y &ps)).
+  - let proof s :=
+      Ordered.Law.comparison.strict.transposition.specification
+        (composition.rank &compare &x &ps) (composition.rank &compare &y &ps).
+    ipso (modus aequans &s, (rank_strictness &C &ps &y &x (inversion &C &x &y &c) &my)).
+Qed.
+
+(* Interval.Allen.Law.composition.ranks_widening *)
+Local Lemma ranks_widening
+  : forall {B : Type} (q : B) (l : List B) (n : Nat0),
+      List.Contains n (composition.ranks l) -> List.Contains n (composition.ranks (q :: l)).
+Proof.
+  intros B q l.
+  match &l with | Nil | Cons q' (l' by IH) end per List.induction.
+  - intros n h.
+    simpl composition.ranks, List.Contains in &h.
+    match &h with | e | f end.
+    + ipso (disjoin &e, _).
+    + ex &f quodlibet.
+  - intros n h.
+    let proof h'
+      : &n = 0%n0
+        \/ List.Contains &n (List.map (fun (m : Nat0) . (++ m)%n0) (composition.ranks &l'))
+      := &h.
+    match &h' with | e | g end.
+    + ipso (disjoin &e, _).
+    + let proof s :=
+        List.Law.mapping.membership.specification
+          (fun (m : Nat0) . (++ m)%n0) &n (composition.ranks &l').
+      modus aequans &s, &g |- w.
+      match &w with | m d end.
+      match &d with | dm e end.
+      leibniz &e in |- *.
+      let proof facto :=
+        List.Law.mapping.preservation.membership
+          (fun (m : Nat0) . (++ m)%n0) &m (composition.ranks (&q' :: &l')) (IH &m &dm).
+      ipso (disjoin _, facto).
+Qed.
+
+(* Interval.Allen.Law.composition.rank_boundedness *)
+Local Lemma rank_boundedness
+  : forall {A : Type} {compare : A -> A -> Comparison} (ps : List (Extended A)) (x : Extended A),
+      List.Contains (composition.rank compare x ps) (composition.ranks ps).
+Proof.
+  intros A compare ps x.
+  match &ps with | Nil | Cons p (ps' by IH) end per List.induction.
+  - ipso (disjoin (refl 0%n0), _).
+  - simpl composition.rank in |- *.
+    match (Extended.compare &compare &p &x) with | Less | Equal | Greater end.
+    + let proof facto :=
+        List.Law.mapping.preservation.membership
+          (fun (m : Nat0) . (++ m)%n0) _ (composition.ranks &ps') &IH.
+      ipso (disjoin _, facto).
+    + ipso (ranks_widening &p &ps' _ &IH).
+    + ipso (ranks_widening &p &ps' _ &IH).
+Qed.
+
+(* Interval.Allen.Law.composition.transfer *)
+Local Lemma transfer
+  : forall {A : Type} {compare : A -> A -> Comparison} {B : Type} {order : B -> B -> Comparison}
+      (i : Interval compare) (j : Interval compare) (i' : Interval order) (j' : Interval order),
+      Extended.compare order (Interval.finish i') (Interval.start j')
+        = Extended.compare compare (Interval.finish i) (Interval.start j)
+      -> Extended.compare order (Interval.finish j') (Interval.start i')
+        = Extended.compare compare (Interval.finish j) (Interval.start i)
+      -> Extended.compare order (Interval.start i') (Interval.start j')
+        = Extended.compare compare (Interval.start i) (Interval.start j)
+      -> Extended.compare order (Interval.finish i') (Interval.finish j')
+        = Extended.compare compare (Interval.finish i) (Interval.finish j)
+      -> relate i' j' = relate i j.
+Proof.
+  intros A compare B order i j i' j' h1 h2 h3 h4.
+  simpl relate in |- *.
+  leibniz &h1, &h2, &h3, &h4 in |- *.
+  quod idem est.
+Qed.
+
+End composition. (* Interval.Allen.Law.composition *)
+
+End Law2. (* Interval.Allen.Law *)
+Import Law2.
+
+Module Law := Law1 <+ Law2. (* Interval.Allen.Law *)
 
 End Allen. (* Interval.Allen *)
 
 Abbreviation Allen := Allen.T.
 
 End Interval. (* Interval *)
+
+Existing Instance Interval.Allen.Interval_Allen_ordered.
