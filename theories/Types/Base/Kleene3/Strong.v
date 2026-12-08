@@ -309,7 +309,7 @@ Proof.
   - simpl in |- *.
     divide et impera.
     + intro e.
-      ipso (disjoin _, &e).
+      disj _, &e.
     + intro h.
       match &h with | e | e end.
       * ex &e quodlibet.
@@ -489,7 +489,7 @@ Proof.
   - simpl in |- *.
     divide et impera.
     + intro e.
-      ipso (disjoin _, &e).
+      disj _, &e.
     + intro h.
       match &h with | e | e end.
       * ex &e quodlibet.
@@ -763,7 +763,7 @@ Proof.
     divide et impera.
     + intro e.
       match (modus aequans &c, &e) with | a | b end.
-      * ipso (disjoin &a, _).
+      * disj &a, _.
       * ipso (disjoin _, (modus aequans &IH, &b)).
     + intro h.
       match &h with | a | b end.
@@ -861,7 +861,7 @@ Proof.
     divide et impera.
     + intro e.
       match (modus aequans &c, &e) with | a | b end.
-      * ipso (disjoin &a, _).
+      * disj &a, _.
       * ipso (disjoin _, (modus aequans &IH, &b)).
     + intro h.
       match &h with | a | b end.

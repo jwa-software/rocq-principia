@@ -1617,7 +1617,7 @@ Proof.
     simpl ( _ < _ ) in &h.
     match &h with | k e end.
     match &k with | One | Successor j end.
-    + ipso (disjoin &e, _).
+    + disj &e, _.
     + lemma facto : (&x + (+ Nat.One)) + (+ &j) = &y.
       {
         leibniz (addition.associativity &x (+ Nat.One) (+ &j)) in |- *.
@@ -1629,7 +1629,7 @@ Proof.
         exists &j.
         ipso facto.
       }
-      ipso (disjoin _, &later).
+      disj _, &later.
   - intro h.
     match &h with | e | later end.
     + leibniz <- &e in |- *.
@@ -3046,7 +3046,7 @@ Proof.
         exists (- Nat.One).
         quod idem est.
       }
-      ipso (disjoin _, &side).
+      disj _, &side.
     + match IH with | ev | od end.
       * lemma side : Odd (- (Nat.Successor &p')).
         {
@@ -3074,7 +3074,7 @@ Proof.
           }
           ipso facto.
         }
-        ipso (disjoin _, &side).
+        disj _, &side.
       * lemma side : Even (- (Nat.Successor &p')).
         {
           simpl Odd in od.
@@ -3097,12 +3097,12 @@ Proof.
           leibniz (Nat.Law.addition.commutativity p' Nat.One) in |- *.
           quod idem est.
         }
-        ipso (disjoin &side, _).
+        disj &side, _.
   - lemma side : Even 0.
     {
       per reflexionem divisibility.reflection.
     }
-    ipso (disjoin &side, _).
+    disj &side, _.
   - match p with | | p' by IH end per Nat.induction.
     + lemma side : Odd (+ Nat.One).
       {
@@ -3110,7 +3110,7 @@ Proof.
         exists 0.
         quod idem est.
       }
-      ipso (disjoin _, &side).
+      disj _, &side.
     + match IH with | ev | od end.
       * lemma side : Odd (+ (Nat.Successor &p')).
         {
@@ -3124,7 +3124,7 @@ Proof.
           leibniz (Nat.Law.addition.commutativity p' Nat.One) in |- *.
           quod idem est.
         }
-        ipso (disjoin _, &side).
+        disj _, &side.
       * lemma side : Even (+ (Nat.Successor &p')).
         {
           simpl Odd in od.
@@ -3149,7 +3149,7 @@ Proof.
           }
           ipso facto.
         }
-        ipso (disjoin &side, _).
+        disj &side, _.
 Qed.
 
 Module even. (* Integer.Law.parity.even *)

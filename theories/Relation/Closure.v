@@ -41,7 +41,7 @@ Theorem inclusion
       R x y -> Reflexive R x y.
 Proof.
   intros A R x y h.
-  ipso (disjoin _, &h).
+  disj _, &h.
 Qed.
 
 (* Closure.Reflexive.Law.transitivity *)
@@ -56,7 +56,7 @@ Proof.
     ipso &h2.
   - match &h2 with | e2 | below2 end.
     + leibniz &e2 in &below1.
-      ipso (disjoin _, &below1).
+      disj _, &below1.
     + ipso (disjoin _, (Transitive.transitivity &l &m &n &below1 &below2)).
 Qed.
 
@@ -148,7 +148,7 @@ Proof.
     + ex (&h &below) quodlibet.
     + match &rest with | e | above end.
       * ipso (disjoin (Identity.symmetry &e), _).
-      * ipso (disjoin _, &above).
+      * disj _, &above.
   - intro h.
     simpl (~ _) in |- *.
     intro below.

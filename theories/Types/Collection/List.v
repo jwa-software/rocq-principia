@@ -811,7 +811,7 @@ Theorem injectivity
 Proof.
   intros A a b l m e.
   exue &e |- head tail.
-  ipso (conjoin &head, &tail).
+  conj &head, &tail.
 Qed.
 
 End cons. (* List.Law.cons *)
@@ -1093,7 +1093,7 @@ Proof.
         leibniz e in |- *.
         quod idem est.
       }
-      ipso (disjoin &side, _).
+      disj &side, _.
     + ipso (disjoin _, (&IH &h')).
 Qed.
 
@@ -1242,7 +1242,7 @@ Proof.
       - simpl in |- *.
         divide et impera.
         + intro h.
-          ipso (disjoin _, &h).
+          disj _, &h.
         + intro h.
           match &h with | z | h' end; try? [quod est absurdum].
           ipso &h'.
@@ -1254,11 +1254,11 @@ Proof.
           * modus aequans &IHc, &h' |- d.
             match &d with | x | y end.
             -- ipso (disjoin (disjoin _, &x), _).
-            -- ipso (disjoin _, &y).
+            -- disj _, &y.
         + intro h.
           match &h with | x | y end.
           * match &x with | e | x' end.
-            -- ipso (disjoin &e, _).
+            -- disj &e, _.
             -- ipso (disjoin _, (modus aequans &IHc, (disjoin &x', _))).
           * ipso (disjoin _, (modus aequans &IHc, (disjoin _, &y))).
     }
@@ -1603,7 +1603,7 @@ Proof.
           simpl in |- *.
           ipso (disjoin e, _).
         }
-        ipso (disjoin _, &singleton).
+        disj _, &singleton.
       + ipso (disjoin (&IH &h'), _).
     }
     ipso (membership.backward.distributivity.over.concatenation facto).
@@ -1699,7 +1699,7 @@ Proof.
           simpl in |- *.
           ipso (disjoin e, _).
         }
-        ipso (disjoin _, &singleton).
+        disj _, &singleton.
       + ipso (disjoin h', _).
     }
     ipso (membership.backward.distributivity.over.concatenation facto).
@@ -2122,7 +2122,7 @@ Proof.
     + lemma witness : forsome (x : &A), &l' contains_member x /\ &P x.
       {
         exists &a.
-        ipso (conjoin &ha'', &pa).
+        conj &ha'', &pa.
       }
       ipso (disjoin _, (&IH &witness)).
 Qed.
@@ -2983,7 +2983,7 @@ Proof.
       mutatis mutandis in |- *.
       match (Nat.Fast.convert.into.nat &p) with | | r end; quod idem est.
     }
-    ipso (disjoin _, facto).
+    disj _, facto.
 Qed.
 
 Module taking. (* List.Law.taking *)
@@ -3490,7 +3490,7 @@ Proof.
   match &l with | | b l' by IH end per List.induction.
   - intros sl sm al am.
     simpl in |- *.
-    ipso (conjoin &am, &sm).
+    conj &am, &sm.
   - intros sl sm al am.
     let proof sl0 := simpl &sl.
     match &sl0 with | bl sl' end.
@@ -3643,7 +3643,7 @@ Proof.
           lemma c1 : (&a :: &l1') contains_member x.
           {
             simpl in |- *.
-            ipso (disjoin _, &c).
+            disj _, &c.
           }
           let proof c2 := modus aequans (&same x), &c1.
           simpl in &c2.
@@ -3658,7 +3658,7 @@ Proof.
           lemma c1 : (&b :: &l2') contains_member x.
           {
             simpl in |- *.
-            ipso (disjoin _, &c).
+            disj _, &c.
           }
           let proof c2 := modus aequans (&same x), &c1.
           simpl in &c2.
@@ -3853,7 +3853,7 @@ Proof.
     simpl in |- *.
     divide et impera.
     + intro h.
-      ipso (disjoin _, &h).
+      disj _, &h.
     + intro h.
       match &h with | f | h' end; try? [quod est absurdum].
       ipso &h'.
@@ -3863,7 +3863,7 @@ Proof.
       simpl in |- *.
       divide et impera.
       * intro h.
-        ipso (disjoin &h, _).
+        disj &h, _.
       * intro h.
         match &h with | h' | f end; try? [quod est absurdum].
         ipso &h'.
@@ -3880,13 +3880,13 @@ Proof.
           ++
             match (modus aequans &m, &h') with | k1 | k2 end.
             ** ipso (disjoin (disjoin _, &k1), _).
-            ** ipso (disjoin _, &k2).
+            ** disj _, &k2.
         --
           intro h.
           match &h with | h1 | h2 end.
           ++
             match &h1 with | e | h1' end.
-            ** ipso (disjoin &e, _).
+            ** disj &e, _.
             ** ipso (disjoin _, (modus aequans &m, (disjoin &h1', _))).
           ++ ipso (disjoin _, (modus aequans &m, (disjoin _, &h2))).
       * simpl in |- *.
@@ -3898,7 +3898,7 @@ Proof.
           ++ ipso (disjoin _, (disjoin &e, _)).
           ++
             match (modus aequans &m, &h') with | k1 | k2 end.
-            ** ipso (disjoin &k1, _).
+            ** disj &k1, _.
             ** ipso (disjoin _, (disjoin _, &k2)).
         --
           intro h.
@@ -3906,7 +3906,7 @@ Proof.
           ++ ipso (disjoin _, (modus aequans &m, (disjoin &h1, _))).
           ++
             match &h2 with | e | h2' end.
-            ** ipso (disjoin &e, _).
+            ** disj &e, _.
             ** ipso (disjoin _, (modus aequans &m, (disjoin _, &h2'))).
 Qed.
 
@@ -4252,7 +4252,7 @@ Proof.
         match (modus aequans &p, &h) with | k1 | k2 end.
         --
           match (modus aequans &q, &k1) with | j1 | j2 end.
-          ++ ipso (disjoin &j1, _).
+          ++ disj &j1, _.
           ++ ipso (disjoin _, (modus aequans &r, (disjoin &j2, _))).
         -- ipso (disjoin _, (modus aequans &r, (disjoin _, &k2))).
       * intro h.
@@ -4346,7 +4346,7 @@ Proof.
     match &all' with | sm rest end.
     match &m with | | d m' end.
     + simpl in |- *.
-      ipso (conjoin &sl, &rest).
+      conj &sl, &rest.
     + simpl in |- *.
       let proof facto := conjoin
         I,
@@ -4427,7 +4427,7 @@ Proof.
     + simpl in &k1.
       match &k1 with | e | f end; try? [quod est absurdum].
       simpl in |- *.
-      ipso (disjoin &e, _).
+      disj &e, _.
     + simpl in |- *.
       ipso (disjoin _, (&IH &k2)).
 Qed.
@@ -4464,9 +4464,9 @@ Proof.
       + lemma single : (&b :: []) contains_member &a.
         {
           simpl in |- *.
-          ipso (disjoin &e, _).
+          disj &e, _.
         }
-        ipso (disjoin &single, _).
+        disj &single, _.
       + ipso (disjoin _, (&IH &h')).
     }
     let proof facto := modus aequans
@@ -5337,7 +5337,7 @@ Proof.
         leibniz &s in |- *.
         quod idem est.
       }
-      ipso (disjoin &same, _).
+      disj &same, _.
 Qed.
 
 End option. (* List.Law.conversion.option *)
@@ -5848,7 +5848,7 @@ Proof.
       lemma c' : (&x :: &l') contains_member y.
       {
         simpl in |- *.
-        ipso (disjoin _, &c).
+        disj _, &c.
       }
       ipso (&h y &c').
     }

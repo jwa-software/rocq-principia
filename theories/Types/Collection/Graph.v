@@ -1355,7 +1355,7 @@ Proof.
       modus aequans &m, &h |- d.
       match &d with | ye | found end.
       * ipso (disjoin (conjoin (refl &u), &ye), _).
-      * ipso (disjoin _, &found).
+      * disj _, &found.
     + intro h.
       match &h with | both | found end.
       * match &both with | _ ye end.
@@ -1369,7 +1369,7 @@ Proof.
     leibniz &kept in |- *.
     divide et impera.
     + intro h.
-      ipso (disjoin _, &h).
+      disj _, &h.
     + intro h.
       match &h with | both | found end.
       * match &both with | xu _ end.
@@ -1770,7 +1770,7 @@ Proof.
       simpl in |- *.
       divide et impera.
       + intro h.
-        ipso (disjoin _, &h).
+        disj _, &h.
       + intro h.
         match &h with | z | h' end.
         * ex &z quodlibet.
@@ -1792,7 +1792,7 @@ Proof.
             match &both with | xa yc end.
             leibniz &xa, &yc in |- *.
             ipso (disjoin (disjoin (refl _), _), _).
-          -- ipso (disjoin _, &old).
+          -- disj _, &old.
       + intro h.
         match &h with | front | old end.
         * match &front with | e | later end.
@@ -1959,7 +1959,7 @@ Proof.
           {
             simpl Container.Contains, List.List_container, List.Contains in |- *.
             simpl Container.Contains, List.List_container in &c.
-            ipso (disjoin _, &c).
+            disj _, &c.
           }
           ipso (&all &u &inl).
         }
@@ -2421,12 +2421,12 @@ Proof.
           intros w y z f.
           let proof d := &closed &w &y &z &f.
           match &d with | inside | c end.
-          - ipso (disjoin &inside, _).
+          - disj &inside, _.
           - simpl Container.Contains, List.List_container, List.Contains in &c.
             match &c with | same | later end.
             + leibniz &same in |- *.
-              ipso (disjoin &e, _).
-            + ipso (disjoin _, &later).
+              disj &e, _.
+            + disj _, &later.
         }
         let proof all := &IH _ (Law1.measure.skipping &g &x &rest &s) &closed'.
         match &all with | kept rest' end.
@@ -2682,7 +2682,7 @@ Proof.
       match &h with | inside f end.
       exists &u.
       divide et impera.
-      * ipso (disjoin _, &inside).
+      * disj _, &inside.
       * ipso &f.
 Qed.
 
@@ -2704,7 +2704,7 @@ Proof.
     + intro e.
       match (&IH &e) with | inside free end.
       divide et impera.
-      * ipso (disjoin _, &inside).
+      * disj _, &inside.
       * ipso &free.
     + intro e.
       let proof same := Option.Law.some.injectivity &e.
@@ -4048,7 +4048,7 @@ Proof.
   intros K compare lt C g c.
   match &c with | | q c' by IH end per List.induction.
   - intros N T v p e.
-    ipso (disjoin &e, _).
+    disj &e, _.
   - intros N T v p e.
     lemma shift
       : (&c' contains_member &p /\ List.head &p = Some &v /\ Contains &v &g
@@ -4062,14 +4062,14 @@ Proof.
     }
     match &q with | | y s end.
     + match (&IH &N &T &v &p &e) with | old | new end.
-      * ipso (disjoin &old, _).
+      * disj &old, _.
       * ipso (disjoin _, (&shift &new)).
     + leibniz (layering.admitting.step &g &y &s &c' &N &T) in &e.
       match (Map.Sorted.test.member &y &g) with | | end |- m.
       * match (Map.Sorted.test.member &y &T) with | | end |- n.
         --
           match (&IH &N &T &v &p &e) with | old | new end.
-          ++ ipso (disjoin &old, _).
+          ++ disj &old, _.
           ++ ipso (disjoin _, (&shift &new)).
         --
           match (&IH ((&y :: &s) :: &N)%list (Map.Sorted.insert &y (&y :: &s)%list &T) &v &p &e)
@@ -4089,7 +4089,7 @@ Proof.
             **
               let proof other := modus aequans (Ordered.Law.comparison.equality.refutation &v &y), &f.
               leibniz (Map.Sorted.Law.insertion.independence &v &y (&y :: &s)%list &T &other) in &old.
-              ipso (disjoin &old, _).
+              disj &old, _.
           ++
             match &new with | inside rest end.
             match &rest with | hd rest' end.
@@ -4110,7 +4110,7 @@ Proof.
             }
             ipso (disjoin _, (&shift (conjoin &inside, (conjoin &hd, (conjoin &cv, &nv'))))).
       * match (&IH &N &T &v &p &e) with | old | new end.
-        -- ipso (disjoin &old, _).
+        -- disj &old, _.
         -- ipso (disjoin _, (&shift &new)).
 Qed.
 
@@ -4148,11 +4148,11 @@ Proof.
   intros K compare lt C g c.
   match &c with | | q0 c' by IH end per List.induction.
   - intros N T q h.
-    ipso (disjoin &h, _).
+    disj &h, _.
   - intros N T q h.
     match &q0 with | | y s end.
     + match (&IH &N &T &q &h) with | old | new end.
-      * ipso (disjoin &old, _).
+      * disj &old, _.
       * match &new with | inside rest end.
         ipso (disjoin _, (conjoin (disjoin _, &inside), &rest)).
     + leibniz (layering.admitting.step &g &y &s &c' &N &T) in &h |- *.
@@ -4160,7 +4160,7 @@ Proof.
       * match (Map.Sorted.test.member &y &T) with | | end |- n.
         --
           match (&IH &N &T &q &h) with | old | new end.
-          ++ ipso (disjoin &old, _).
+          ++ disj &old, _.
           ++
             match &new with | inside rest end.
             ipso (disjoin _, (conjoin (disjoin _, &inside), &rest)).
@@ -4180,7 +4180,7 @@ Proof.
                   (conjoin (disjoin (refl _), _),
                     (Exists.introduction &y
                       (conjoin (refl _), (conjoin &m, (conjoin &found, &n)))))).
-            ** ipso (disjoin &older, _).
+            ** disj &older, _.
           ++
             match &new with | inside rest end.
             match &rest with | introduction v h' end.
@@ -4194,7 +4194,7 @@ Proof.
                 (conjoin (disjoin _, &inside),
                   (Exists.introduction &v (conjoin &hd, (conjoin &cv, (conjoin &fv, &nv')))))).
       * match (&IH &N &T &q &h) with | old | new end.
-        -- ipso (disjoin &old, _).
+        -- disj &old, _.
         --
           match &new with | inside rest end.
           ipso (disjoin _, (conjoin (disjoin _, &inside), &rest)).
@@ -4551,7 +4551,7 @@ Proof.
     match &rest'' with | fv _ end.
     divide et impera.
     + exists &v.
-      ipso (conjoin &hd, &fv).
+      conj &hd, &fv.
     + match (layering.candidacy &g &F &q &inside) with | introduction q0 h0 end.
       match &h0 with | inq h1 end.
       match &h1 with | introduction y h2 end.
@@ -5306,7 +5306,7 @@ Proof.
       match &rest with | second third end.
       divide et impera.
       * match &first with | same | inside end.
-        -- ipso (disjoin &same, _).
+        -- disj &same, _.
         --
           match &inside with | ins rest' end.
           ipso (disjoin _, (conjoin (disjoin _, &ins), &rest')).
@@ -5328,7 +5328,7 @@ Proof.
           divide et impera.
           ++
             match &first with | same | inside end.
-            ** ipso (disjoin &same, _).
+            ** disj &same, _.
             **
               match &inside with | ins rest' end.
               ipso (disjoin _, (conjoin (disjoin _, &ins), &rest')).
@@ -5381,7 +5381,7 @@ Proof.
         divide et impera.
         --
           match &first with | same | inside end.
-          ++ ipso (disjoin &same, _).
+          ++ disj &same, _.
           ++
             match &inside with | ins rest' end.
             ipso (disjoin _, (conjoin (disjoin _, &ins), &rest')).
@@ -5439,7 +5439,7 @@ Proof.
       match &rest with | second third end.
       divide et impera.
       * match &first with | same | inside end.
-        -- ipso (disjoin &same, _).
+        -- disj &same, _.
         -- ipso (disjoin _, (disjoin _, &inside)).
       * divide et impera.
         -- ipso &second.

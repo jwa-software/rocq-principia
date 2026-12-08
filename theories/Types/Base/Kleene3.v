@@ -564,7 +564,7 @@ Proof.
   intros v1 v2 v3 h1 h2.
   simpl (_ [= _) in &h1, &h2 |- *.
   match &h1 with | a1 | e1 end.
-  - ipso (disjoin &a1, _).
+  - disj &a1, _.
   - leibniz &e1 in |- *.
     ipso &h2.
 Qed.

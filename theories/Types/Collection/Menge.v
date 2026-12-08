@@ -335,7 +335,7 @@ Proof.
       modus aequans &after, &h |- h1.
       modus aequans &added, &h1 |- h2.
       match &h2 with | e | inside end.
-      + ipso (disjoin &e, _).
+      + disj &e, _.
       + ipso (disjoin _, (modus aequans &before, &inside)).
     - intro h.
       match &h with | e | found end.
@@ -431,7 +431,7 @@ Proof.
     simpl in |- *.
     divide et impera.
     + intro c.
-      ipso (disjoin &c, _).
+      disj &c, _.
     + intro d.
       match &d with | c | f end.
       * ipso &c.
@@ -452,7 +452,7 @@ Proof.
       * modus aequans &m, &c1 |- e.
         match &e with | e1 | e2 end.
         -- ipso (disjoin _, (disjoin &e1, _)).
-        -- ipso (disjoin &e2, _).
+        -- disj &e2, _.
       * ipso (disjoin _, (disjoin _, &c2)).
     + intro d.
       match &d with | c0 | d' end.
@@ -767,7 +767,7 @@ Proof.
       let proof cb := modus aequans (Tree.Avl.Law.search.specification &C &b &t &o), &fb.
       ipso (&least &b &cb).
     }
-    ipso (conjoin &found, &least').
+    conj &found, &least'.
   - intro d.
     match &d with | found least end.
     let proof c := modus aequans (Tree.Avl.Law.search.specification &C &a &t &o), &found.
@@ -860,7 +860,7 @@ Proof.
       let proof cb := modus aequans (Tree.Avl.Law.search.specification &C &b &t &o), &fb.
       ipso (&greatest &b &cb).
     }
-    ipso (conjoin &found, &greatest').
+    conj &found, &greatest'.
   - intro d.
     match &d with | found greatest end.
     let proof c := modus aequans (Tree.Avl.Law.search.specification &C &a &t &o), &found.
@@ -1253,7 +1253,7 @@ Proof.
   - intro c.
     modus aequans &g, &c |- d.
     match &d with | cs | m end.
-    + ipso (disjoin &cs, _).
+    + disj &cs, _.
     + ipso (disjoin _, (modus aequans &held, &m)).
   - intro d.
     match &d with | cs | ct end.
@@ -1570,7 +1570,7 @@ Proof.
           intros x f.
           ex &f quodlibet.
         }
-        ipso (conjoin &e, &none).
+        conj &e, &none.
       + intro h.
         match &h with | e _ end.
         ipso &e.
@@ -1598,7 +1598,7 @@ Proof.
             ipso &ta.
           - ipso (&rest &x &mk).
         }
-        ipso (conjoin &e, &every).
+        conj &e, &every.
       + intro h.
         match &h with | e every end.
         let proof ta := &every &a (disjoin (refl &a), _).
@@ -1811,7 +1811,7 @@ Proof.
       leibniz <- (&h &x) in &m.
       ipso &m.
     }
-    ipso (conjoin &st, &ts).
+    conj &st, &ts.
   - intro e.
     match &e with | st ts end.
     intro a.

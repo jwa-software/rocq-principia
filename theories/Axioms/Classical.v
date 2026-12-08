@@ -70,8 +70,8 @@ Proof.
       intro b.
       ipso (&h (conjoin &a, &b)).
     }
-    ipso (disjoin _, &nb).
-  - ipso (disjoin &na, _).
+    disj _, &nb.
+  - disj &na, _.
 Qed.
 
 (* De Morgan for [forall]: if not every [x] satisfies [P], some [x] fails it. *)
@@ -117,7 +117,7 @@ Proof.
   - intro h.
     match (excluded.middle &A) with | a | na end.
     + ipso (disjoin _, (&h &a)).
-    + ipso (disjoin &na, _).
+    + disj &na, _.
   - intro h.
     intro a.
     match &h with | na | b end.

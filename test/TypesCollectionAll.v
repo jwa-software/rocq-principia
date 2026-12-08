@@ -2243,7 +2243,7 @@ Proof.
     intros n h.
     simpl Menge.Predicate.union, Menge.Predicate.Contains in &h |- *.
     match &h with | z | successor end.
-    - ipso (disjoin &z, _).
+    - disj &z, _.
     - match &successor with | m both end.
       match &both with | ms e end.
       ipso (disjoin _, (Exists.introduction &m (conjoin (&st &m &ms), &e))).

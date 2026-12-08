@@ -235,7 +235,7 @@ Proof.
     + intro d.
       match &d with | f | d' end; try? [quod est absurdum].
       match &d' with | e | f end; try? [quod est absurdum].
-      ipso (disjoin &e, _).
+      disj &e, _.
     + intro d.
       match &d with | e | c end.
       * ipso (disjoin _, (disjoin &e, _)).
@@ -266,7 +266,7 @@ Proof.
         --
           modus aequans &il, &ci |- z.
           match &z with | e | w end.
-          ++ ipso (disjoin &e, _).
+          ++ disj &e, _.
           ++
             match &w with | cl ne end.
             ipso (disjoin _, (conjoin (disjoin &cl, _), &ne)).
@@ -324,7 +324,7 @@ Proof.
           ipso (disjoin _, (conjoin (disjoin &cl, _), &ne)).
         --
           match &x' with | e | cr end.
-          ++ ipso (disjoin &e, _).
+          ++ disj &e, _.
           ++
             lemma ne : ~ (Product.first &p = &k).
             {
@@ -342,7 +342,7 @@ Proof.
         --
           match &w with | d ne end.
           match &d with | cl | d' end.
-          ++ ipso (disjoin &cl, _).
+          ++ disj &cl, _.
           ++
             match &d' with | eb | cr end.
             ** ex (&ne (congru Product.first, &eb)) quodlibet.
@@ -384,7 +384,7 @@ Proof.
           ++
             modus aequans &ir, &ci |- z.
             match &z with | e | w end.
-            ** ipso (disjoin &e, _).
+            ** disj &e, _.
             **
               match &w with | cr ne end.
               ipso (disjoin _, (conjoin (disjoin _, (disjoin _, &cr)), &ne)).
@@ -839,7 +839,7 @@ Proof.
       simpl in &sm', &sb'.
       match &sm' with | m1 m2 end.
       match &sb' with | b1 b2 end.
-      ipso (conjoin &m2, &b2).
+      conj &m2, &b2.
     }
     match &mid with | None | Some q end.
     + simpl in |- *.
@@ -858,7 +858,7 @@ Proof.
           lemma le : Closure.Reflexive &lt &a (Product.first &p).
           {
             simpl Closure.Reflexive in |- *.
-            ipso (disjoin _, &g).
+            disj _, &g.
           }
           ipso (conjoin &mu, (modus aequans &closed, &le)).
         - intro d.
@@ -901,7 +901,7 @@ Proof.
         let proof b2'
           := Tree.Avl.Law.insertion.preservation.balance
               &compare &kq (Tree.Avl.map Product.first &s2) &m2 &b2.
-        ipso (conjoin &m2', &b2').
+        conj &m2', &b2'.
       }
       lemma members
         : forall (p : Product &K &V),
@@ -924,14 +924,14 @@ Proof.
             }
             let proof inf
               := modus aequans (Interval.Bound.Law.inferiority.closed.specification &a &kq), &le.
-            ipso (conjoin &qu, &inf).
+            conj &qu, &inf.
           + match &d' with | ms ne end.
             modus aequans (&sa &p), &ms |- d''.
             match &d'' with | mu g end.
             lemma le : Closure.Reflexive &lt &a (Product.first &p).
             {
               simpl Closure.Reflexive in |- *.
-              ipso (disjoin _, &g).
+              disj _, &g.
             }
             ipso (conjoin &mu, (modus aequans &closed, &le)).
         - intro d.
@@ -991,7 +991,7 @@ Proof.
       simpl in &sm', &sb'.
       match &sm' with | m1 m2 end.
       match &sb' with | b1 b2 end.
-      ipso (conjoin &m2, &b2).
+      conj &m2, &b2.
     }
     lemma members
       : forall (p : Product &K &V),
@@ -1023,7 +1023,7 @@ Proof.
       - intro m.
         let proof inf
           := Interval.Bound.Law.inferiority.unbounded.universality &compare (Product.first &p).
-        ipso (conjoin &m, &inf).
+        conj &m, &inf.
       - intro d.
         match &d with | m inf end.
         ipso &m.
@@ -1035,7 +1035,7 @@ Proof.
           /\ Tree.Avl.Balanced (Tree.Avl.map Product.first &u).
     {
       intros mu bu.
-      ipso (conjoin &mu, &bu).
+      conj &mu, &bu.
     }
     ipso (conjoin &o, (conjoin &shape, &members)).
 Qed.
@@ -1107,7 +1107,7 @@ Proof.
       simpl in &sm', &sb'.
       match &sm' with | m1 m2 end.
       match &sb' with | b1 b2 end.
-      ipso (conjoin &m1, &b1).
+      conj &m1, &b1.
     }
     match &mid with | None | Some q end.
     + simpl in |- *.
@@ -1126,7 +1126,7 @@ Proof.
           lemma le : Closure.Reflexive &lt (Product.first &p) &c.
           {
             simpl Closure.Reflexive in |- *.
-            ipso (disjoin _, &g).
+            disj _, &g.
           }
           ipso (conjoin &mu, (modus aequans &closed, &le)).
         - intro d.
@@ -1169,7 +1169,7 @@ Proof.
         let proof b1'
           := Tree.Avl.Law.insertion.preservation.balance
               &compare &kq (Tree.Avl.map Product.first &s1) &m1 &b1.
-        ipso (conjoin &m1', &b1').
+        conj &m1', &b1'.
       }
       lemma members
         : forall (p : Product &K &V),
@@ -1188,18 +1188,18 @@ Proof.
             lemma le : Closure.Reflexive &lt &kq &c.
             {
               simpl Closure.Reflexive in |- *.
-              ipso (disjoin &qa, _).
+              disj &qa, _.
             }
             let proof sup
               := modus aequans (Interval.Bound.Law.superiority.closed.specification &c &kq), &le.
-            ipso (conjoin &qu, &sup).
+            conj &qu, &sup.
           + match &d' with | ms ne end.
             modus aequans (&sb &p), &ms |- d''.
             match &d'' with | mu g end.
             lemma le : Closure.Reflexive &lt (Product.first &p) &c.
             {
               simpl Closure.Reflexive in |- *.
-              ipso (disjoin _, &g).
+              disj _, &g.
             }
             ipso (conjoin &mu, (modus aequans &closed, &le)).
         - intro d.
@@ -1259,7 +1259,7 @@ Proof.
       simpl in &sm', &sb'.
       match &sm' with | m1 m2 end.
       match &sb' with | b1 b2 end.
-      ipso (conjoin &m1, &b1).
+      conj &m1, &b1.
     }
     lemma members
       : forall (p : Product &K &V),
@@ -1291,7 +1291,7 @@ Proof.
       - intro m.
         let proof sup
           := Interval.Bound.Law.superiority.unbounded.universality &compare (Product.first &p).
-        ipso (conjoin &m, &sup).
+        conj &m, &sup.
       - intro d.
         match &d with | m sup end.
         ipso &m.
@@ -1303,7 +1303,7 @@ Proof.
           /\ Tree.Avl.Balanced (Tree.Avl.map Product.first &u).
     {
       intros mu bu.
-      ipso (conjoin &mu, &bu).
+      conj &mu, &bu.
     }
     ipso (conjoin &o, (conjoin &shape, &members)).
 Qed.
@@ -1831,7 +1831,7 @@ Proof.
     leibniz (insertion.independence &j &k &v &m &different) in |- *.
     divide et impera.
     + intro h.
-      ipso (disjoin _, &h).
+      disj _, &h.
     + intro h.
       match &h with | same | found end.
       * ex (&different &same) quodlibet.
@@ -1980,7 +1980,7 @@ Proof.
       lemma c' : ((Product.introduction &j &w :: &l') contains_member (Product.introduction &k v))%list.
       {
         simpl in |- *.
-        ipso (disjoin _, &c).
+        disj _, &c.
       }
       ex (&h v &c') quodlibet.
     }
@@ -2124,7 +2124,7 @@ Proof.
     leibniz (removal.independence &j &k &m &different) in |- *.
     divide et impera.
     + intro h.
-      ipso (conjoin &h, &different).
+      conj &h, &different.
     + intro h.
       match &h with | found _ end.
       ipso &found.
@@ -2615,7 +2615,7 @@ Proof.
           intros w x.
           ex &x quodlibet.
         }
-        ipso (conjoin &f, &none).
+        conj &f, &none.
       + intro h.
         match &h with | f _ end.
         ipso &f.
@@ -2641,7 +2641,7 @@ Proof.
               ipso &c.
             - ipso (&rest &w &mk).
           }
-          ipso (conjoin &fa, &every).
+          conj &fa, &every.
         * intro h.
           match &h with | fa every end.
           lemma rest
@@ -2690,7 +2690,7 @@ Proof.
                 ex (&nkj &kj) quodlibet.
               - ipso (&rest &w &mk).
             }
-            ipso (conjoin &fa, &every).
+            conj &fa, &every.
           --
             intro h.
             match &h with | fa every end.
@@ -2831,7 +2831,7 @@ Proof.
       let proof cj := modus aequans (&search &j &w), &fj.
       ipso (&least (Product.introduction &j &w) &cj).
     }
-    ipso (conjoin &found, &least').
+    conj &found, &least'.
   - intro d.
     match &d with | found least end.
     let proof c := modus aequans (&search &k &v), &found.
@@ -2900,7 +2900,7 @@ Proof.
       let proof cj := modus aequans (&search &j &w), &fj.
       ipso (&greatest (Product.introduction &j &w) &cj).
     }
-    ipso (conjoin &found, &greatest').
+    conj &found, &greatest'.
   - intro d.
     match &d with | found greatest end.
     let proof c := modus aequans (&search &k &v), &found.
@@ -3152,7 +3152,7 @@ Proof.
           : ((Product.introduction &j &w :: &l') contains_member (Product.introduction &i u))%list.
         {
           simpl in |- *.
-          ipso (disjoin _, &c).
+          disj _, &c.
         }
         ex (&h u &c') quodlibet.
       }

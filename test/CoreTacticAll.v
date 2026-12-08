@@ -120,7 +120,7 @@ Example core_tactic_all_delivers_de_morgan_in_two_hypotheses
 Proof.
   intros A B C D h k.
   de morgan in &h, &k.
-  ipso (conjoin &h, &k).
+  conj &h, &k.
 Qed.
 
 Example core_tactic_all_delivers_de_morgan_in_existential_hypothesis
@@ -224,7 +224,7 @@ Example core_tactic_all_delivers_dni_in_two_hypotheses
 Proof.
   intros A B a b.
   dni in &a, &b.
-  ipso (conjoin &a, &b).
+  conj &a, &b.
 Qed.
 
 Example core_tactic_all_delivers_tnr_in_hypothesis
@@ -260,7 +260,7 @@ Example core_tactic_all_delivers_tnr_in_two_hypotheses
 Proof.
   intros A B nnna nnnb.
   tnr in &nnna, &nnnb.
-  ipso (conjoin &nnna, &nnnb).
+  conj &nnna, &nnnb.
 Qed.
 
 Example core_tactic_all_delivers_tnr_in_refusing_a_double_negation
@@ -556,7 +556,7 @@ Example core_tactic_all_delivers_leibniz_either_hypotheses
 Proof.
   intros A P Q x y e p q.
   leibniz? &e in &p, &q.
-  ipso (conjoin &p, &q).
+  conj &p, &q.
 Qed.
 
 Example core_tactic_all_delivers_leibniz_either_list
@@ -1232,7 +1232,7 @@ Example core_tactic_all_delivers_exue_an_equation_for_each_argument
 Proof.
   intros a b l m e.
   exue &e |- head tail.
-  ipso (conjoin &head, &tail).
+  conj &head, &tail.
 Qed.
 
 Example core_tactic_all_delivers_exue_on_equal_arguments
@@ -1574,8 +1574,8 @@ Example core_tactic_all_delivers_match
 Proof.
   intros A B h.
   match &h with | a | b end.
-  - ipso (disjoin _, &a).
-  - ipso (disjoin &b, _).
+  - disj _, &a.
+  - disj &b, _.
 Qed.
 
 Example core_tactic_all_delivers_match_named
@@ -2005,28 +2005,28 @@ Example core_tactic_all_delivers_disjoin
   : forall (A : Prop) (B : Prop), A -> A \/ B.
 Proof.
   intros A B a.
-  ipso (disjoin &a, _).
+  disj &a, _.
 Qed.
 
 Example core_tactic_all_delivers_disjoin_right
   : forall (A : Prop) (B : Prop), B -> A \/ B.
 Proof.
   intros A B b.
-  ipso (disjoin _, &b).
+  disj _, &b.
 Qed.
 
 Example core_tactic_all_delivers_sejoin
   : forall (A : Prop) (B : Prop), A -> ~ B -> A _\/_ B.
 Proof.
   intros A B a nb.
-  ipso (sejoin &a, &nb).
+  sej &a, &nb.
 Qed.
 
 Example core_tactic_all_delivers_sejoin_right
   : forall (A : Prop) (B : Prop), ~ A -> B -> A _\/_ B.
 Proof.
   intros A B na b.
-  ipso (sejoin &na, &b).
+  sej &na, &b.
 Qed.
 
 Example core_tactic_all_delivers_sejoin_turnstile
@@ -2051,7 +2051,7 @@ Example core_tactic_all_delivers_abjoin
   : forall (A : Prop) (B : Prop), A -> ~ B -> A -/> B.
 Proof.
   intros A B a nb.
-  ipso (abjoin &a, &nb).
+  abj &a, &nb.
 Qed.
 
 Example core_tactic_all_delivers_abjoin_turnstile
@@ -2060,6 +2060,176 @@ Proof.
   intros A B a nb.
   abjoin &a, &nb |- s.
   ipso &s.
+Qed.
+
+Example core_tactic_all_delivers_conj
+  : forall (A : Prop) (B : Prop), A -> B -> A /\ B.
+Proof.
+  intros A B a b.
+  conj &a, &b.
+Qed.
+
+Example core_tactic_all_delivers_conj_flipped
+  : forall (m : Nat0) (n : Nat0), n = m -> m = n /\ n = m.
+Proof.
+  intros m n e.
+  conj &e, &e.
+Qed.
+
+Example core_tactic_all_delivers_conj_through_its_head
+  : forall (A : Prop) (B : Prop), A -> B -> (fun (P : Prop) . P /\ B) A.
+Proof.
+  intros A B a b.
+  conj &a, &b.
+Qed.
+
+Example core_tactic_all_delivers_conj_refusing
+  : forall (A : Prop) (B : Prop), A -> B -> A \/ B.
+Proof.
+  intros A B a b.
+  refuses "conj: the goal is not a conjunction" conj &a, &b.
+  disj &a.
+Qed.
+
+Example core_tactic_all_delivers_conj_lenient
+  : forall (A : Prop) (B : Prop), A -> B -> A /\ B.
+Proof.
+  intros A B a b.
+  Fail conj &b, &a.
+  conj? &b, &a.
+  conj? &a, &b.
+Qed.
+
+Example core_tactic_all_delivers_disj
+  : forall (A : Prop) (B : Prop), B -> A \/ B.
+Proof.
+  intros A B b.
+  disj &b.
+Qed.
+
+Example core_tactic_all_delivers_disj_left_first
+  : forall (A : Prop), A -> A \/ A.
+Proof.
+  intros A a.
+  disj &a.
+Qed.
+
+Example core_tactic_all_delivers_disj_flipped
+  : forall (A : Prop) (m : Nat0) (n : Nat0), n = m -> A \/ ~ ~ (m = n).
+Proof.
+  intros A m n e.
+  disj (dni &e).
+Qed.
+
+Example core_tactic_all_delivers_disj_left
+  : forall (A : Prop) (B : Prop), A -> A \/ B.
+Proof.
+  intros A B a.
+  disj &a, _.
+Qed.
+
+Example core_tactic_all_delivers_disj_right
+  : forall (A : Prop) (B : Prop), B -> A \/ B.
+Proof.
+  intros A B b.
+  disj _, &b.
+Qed.
+
+Example core_tactic_all_delivers_disj_refusing
+  : forall (A : Prop) (B : Prop) (C : Prop), A -> C -> A \/ B.
+Proof.
+  intros A B C a c.
+  refuses "disj: the proof fits neither side of the disjunction" disj &c.
+  Fail disj _, &a.
+  Fail disj &c, _.
+  disj &a, _.
+Qed.
+
+Example core_tactic_all_delivers_disj_lenient
+  : forall (A : Prop) (B : Prop) (C : Prop), A -> C -> A \/ B.
+Proof.
+  intros A B C a c.
+  disj? &c.
+  disj? _, &a.
+  disj? &c, _.
+  disj? &a, _.
+Qed.
+
+Example core_tactic_all_delivers_disj_lenient_after_a_case_analysis
+  : forall (A : Prop) (B : Prop), A \/ B -> B \/ A.
+Proof.
+  intros A B h.
+  match &h with | a | b end; disj? _, &a; disj &b, _.
+Qed.
+
+Example core_tactic_all_delivers_sej
+  : forall (A : Prop) (B : Prop), A -> ~ B -> A _\/_ B.
+Proof.
+  intros A B a nb.
+  sej &a, &nb.
+Qed.
+
+Example core_tactic_all_delivers_sej_right
+  : forall (A : Prop) (B : Prop), ~ A -> B -> A _\/_ B.
+Proof.
+  intros A B na b.
+  sej &na, &b.
+Qed.
+
+Example core_tactic_all_delivers_sej_flipped
+  : forall (A : Prop) (m : Nat0) (n : Nat0), ~ A -> n = m -> A _\/_ m = n.
+Proof.
+  intros A m n na e.
+  sej &na, &e.
+Qed.
+
+Example core_tactic_all_delivers_sej_refusing
+  : forall (A : Prop) (B : Prop), A -> B -> ~ B -> A _\/_ B.
+Proof.
+  intros A B a b nb.
+  refuses "sej: the two proofs fit neither introduction of the sejunction" sej &a, &b.
+  sej? &a, &b.
+  sej &a, &nb.
+Qed.
+
+Example core_tactic_all_delivers_abj
+  : forall (A : Prop) (B : Prop), A -> ~ B -> A -/> B.
+Proof.
+  intros A B a nb.
+  abj &a, &nb.
+Qed.
+
+Example core_tactic_all_delivers_abj_flipped
+  : forall (A : Prop) (m : Nat0) (n : Nat0), A -> ~ (n = m) -> A -/> m = n.
+Proof.
+  intros A m n a ne.
+  abj &a, &ne.
+Qed.
+
+Example core_tactic_all_delivers_abj_refusing
+  : forall (A : Prop) (B : Prop), A -> ~ B -> A -/> B.
+Proof.
+  intros A B a nb.
+  Fail abj &nb, &a.
+  abj? &nb, &a.
+  abj &a, &nb.
+Qed.
+
+Example core_tactic_all_delivers_junctions_refusing_another_goal
+  : forall (A : Prop) (B : Prop), A -> B -> A /\ B.
+Proof.
+  intros A B a b.
+  refuses "disj: the goal is not a disjunction" disj &a.
+  refuses "sej: the goal is not a sejunction" sej &a, &b.
+  refuses "abj: the goal is not an abjunction" abj &a, &b.
+  conj &a, &b.
+Qed.
+
+Example core_tactic_all_keeps_the_closing_junctions_free_as_names
+  : forall (conj : Prop) (disj : Prop) (sej : Prop) (abj : Prop), conj -> conj.
+Proof.
+  intros conj disj sej abj c.
+  ipso &c.
 Qed.
 
 Example core_tactic_all_delivers_mutatis_mutandis_in_the_goal
@@ -2090,7 +2260,7 @@ Proof.
   intros a b h.
   mutatis mutandis in &h |- *.
   simpl Nat.LessThanOrEqualTo in |- *.
-  ipso (disjoin _, &h).
+  disj _, &h.
 Qed.
 
 Example core_tactic_all_delivers_mutatis_mutandis_through_several_operations

@@ -141,7 +141,7 @@ The messages are Rocq's.
 
 - `divide et impera` moves the premises of the goal into the context, with names that Rocq selects. On the goal `A -> B -> A /\ B` it gives `H : A` and `H0 : B`, and the goals `A` and `B`. Write `intros` first to state the names.
 - `divide et impera` closes a goal `n = n`. An equation has one constructor, and that constructor has no argument.
-- `divide et impera` works on the goal. To prove `A /\ B` in one line from `a : A` and `b : B`, write the term: `ipso (conjoin &a, &b).` ([`conjoin`](join.md)).
+- `divide et impera` works on the goal. To prove `A /\ B` in one line from `a : A` and `b : B`, write `conj &a, &b.` ([`conj`](join.md)).
 
 ---
 
@@ -151,4 +151,4 @@ The header of [`theories/Tactic/DIVIDE_ET_IMPERA.v`](../../theories/Tactic/DIVID
 
 ---
 
-*Last revision: 2026-12-06*
+*Last revision: 2026-12-08*

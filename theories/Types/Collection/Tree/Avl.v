@@ -1798,7 +1798,7 @@ Proof.
       : height &l = height &r \/ height &l = ++ (height &r) \/ height &r = ++ (height &l).
       {
         match &near with | e | n1 end.
-        - ipso (disjoin &e, _).
+        - disj &e, _.
         - match &n1 with | e | n2 end.
           + ipso (disjoin _, (disjoin &e, _)).
           + match &n2 with | e | n3 end.
@@ -1964,7 +1964,7 @@ Proof.
             leibniz &q in &gr.
             match &gr with | u | u end.
             ** ipso (disjoin _, (congru Nat0.Fast.increment, &u)).
-            ** ipso (disjoin &u, _).
+            ** disj &u, _.
     + simpl node in |- *.
       simpl in |- *.
       match &rel with | q | rel' end.
@@ -2046,7 +2046,7 @@ Proof.
           leibniz &q in &gr.
           match &gr with | u | u end.
           ++ ipso (disjoin _, (congru Nat0.Fast.increment, &u)).
-          ++ ipso (disjoin &u, _).
+          ++ disj &u, _.
       * match &g with | k | k end.
         --
           leibniz &k, &q in &e1.
@@ -2162,7 +2162,7 @@ Proof.
     + intro h.
       match &h with | f | h' end; try? [quod est absurdum].
       match &h' with | e | f end; try? [quod est absurdum].
-      ipso (disjoin &e, _).
+      disj &e, _.
     + intro h.
       match &h with | e | f end; try? [quod est absurdum].
       ipso (disjoin _, (disjoin &e, _)).
@@ -2185,17 +2185,17 @@ Proof.
           match &h with | m | rest end.
           + modus aequans &IHl, &m |- found.
             match &found with | e | m' end.
-            * ipso (disjoin &e, _).
+            * disj &e, _.
             * ipso (disjoin _, (disjoin &m', _)).
           + ipso (disjoin _, (disjoin _, &rest)).
         - intro h.
           match &h with | e | h' end.
           + modus aequans &IHl, (disjoin &e, _) |- m.
-            ipso (disjoin &m, _).
+            disj &m, _.
           + match &h' with | m | rest end.
             * modus aequans &IHl, (disjoin _, &m) |- m'.
-              ipso (disjoin &m', _).
-            * ipso (disjoin _, &rest).
+              disj &m', _.
+            * disj _, &rest.
       }
       ipso (Biconditional.Law.transitivity &bm &shift).
     (* [a] is [c], already in the tree: [b = a] is [b = c]. *)
@@ -2203,7 +2203,7 @@ Proof.
       simpl in |- *.
       divide et impera.
       * intro h.
-        ipso (disjoin _, &h).
+        disj _, &h.
       * intro h.
         match &h with | e | present end.
         --
@@ -2230,14 +2230,14 @@ Proof.
             * ipso (disjoin _, (disjoin _, (disjoin &e, _))).
             * modus aequans &IHr, &m |- found.
               match &found with | e | m' end.
-              -- ipso (disjoin &e, _).
+              -- disj &e, _.
               -- ipso (disjoin _, (disjoin _, (disjoin _, &m'))).
         - intro h.
           match &h with | e | h1 end.
           + modus aequans &IHr, (disjoin &e, _) |- m.
             ipso (disjoin _, (disjoin _, &m)).
           + match &h1 with | m | h2 end.
-            * ipso (disjoin &m, _).
+            * disj &m, _.
             * match &h2 with | e | m end.
               -- ipso (disjoin _, (disjoin &e, _)).
               --
@@ -2863,7 +2863,7 @@ Proof.
         match &h with | f | h' end; try? [quod est absurdum].
         ipso &h'.
       * intro h.
-        ipso (disjoin _, &h).
+        disj _, &h.
     + match &p with | m' l' end.
       intros e b.
       match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with | mm nr end.
@@ -2879,25 +2879,25 @@ Proof.
         --
           modus aequans &spec, &inside |- d.
           match &d with | least | kept end.
-          ++ ipso (disjoin &least, _).
+          ++ disj &least, _.
           ++
             modus aequans &bm, (disjoin &kept, _) |- now.
-            ipso (disjoin _, &now).
+            disj _, &now.
         --
           modus aequans &bm, (disjoin _, &others) |- now.
-          ipso (disjoin _, &now).
+          disj _, &now.
       * intro h.
         match &h with | least | h' end.
         --
           modus aequans &spec, (disjoin &least, _) |- inside.
-          ipso (disjoin &inside, _).
+          disj &inside, _.
         --
           modus aequans &bm, &h' |- h''.
           match &h'' with | kept | others end.
           ++
             modus aequans &spec, (disjoin _, &kept) |- inside.
-            ipso (disjoin &inside, _).
-          ++ ipso (disjoin _, &others).
+            disj &inside, _.
+          ++ disj _, &others.
 Qed.
 
 (* Transitivity is the one property of [lt] this law reads, so it takes
@@ -3216,7 +3216,7 @@ Proof.
     simpl in |- *.
     divide et impera.
     + intro h.
-      ipso (disjoin &h, _).
+      disj &h, _.
     + intro h.
       match &h with | m | f end; try? [quod est absurdum].
       ipso &m.
@@ -3229,7 +3229,7 @@ Proof.
     + intro h.
       modus aequans &bm, &h |- h'.
       match &h' with | inside | rest end.
-      * ipso (disjoin &inside, _).
+      * disj &inside, _.
       * ipso (disjoin _, (modus aequans &spec, &rest)).
     + intro h.
       match &h with | inside | beyond end.
@@ -3413,7 +3413,7 @@ Proof.
       leibniz &e in &g.
       ex (Ordered.Law.order.strict.irreflexivity &n &g) quodlibet.
     }
-    ipso (disjoin _, &n').
+    disj _, &n'.
   - let proof g' := modus aequans (Ordered.Law.comparison.strict.transposition.specification &m &n), &c.
     ipso (disjoin _, (Order.Partial.Strict.Law.asymmetry &n &m &g')).
 Qed.
@@ -3444,7 +3444,7 @@ Proof.
     let proof wz := incrementation_order_discreteness &w &z &g.
     simpl (_ <= _), Closure.Reflexive in &wz, &le.
     match &wz with | e | s end.
-    + ipso (disjoin &e, _).
+    + disj &e, _.
     + match &le with | e' | s' end.
       * ipso (disjoin (symm &e'), _).
       * ex (Order.Partial.Strict.Law.asymmetry &w &z &s &s') quodlibet.
@@ -3472,7 +3472,7 @@ Proof.
   simpl (_ <= _), Closure.Reflexive in |- *.
   match &rel with | e | rel' end.
   - leibniz &e, (Ordered.Law.maximum.idempotence &y) in &zm.
-    ipso (disjoin _, &zm).
+    disj _, &zm.
   - match &rel' with | e | e end.
     + leibniz &e in &zm.
       let proof m1 := maximum_incrementation_left &y.
@@ -3484,7 +3484,7 @@ Proof.
       let proof m2 := maximum_incrementation_right &x.
       leibniz &m2 in &zm.
       leibniz <- &e in &zm.
-      ipso (disjoin _, &zm).
+      disj _, &zm.
 Qed.
 
 (* Heights two apart are none of equal and one apart. *)
@@ -3682,7 +3682,7 @@ Proof.
         leibniz (balance_as_rotation_left &p &b &q &gap), &e, &m2 in |- *.
         leibniz (balance_as_rotation_left &p &b &q &gap) in &bal.
         leibniz &gap in &growth.
-        ipso (conjoin &bal, &growth).
+        conj &bal, &growth.
 Qed.
 
 (* The mirror of [rebalance_right], over a [q] at most one away from [y] and
@@ -3750,7 +3750,7 @@ Proof.
         leibniz (balance_as_rotation_right &p &b &q &gap), &e, &m1 in |- *.
         leibniz (balance_as_rotation_right &p &b &q &gap) in &bal.
         leibniz &gap in &growth.
-        ipso (conjoin &bal, &growth).
+        conj &bal, &growth.
     + match &rp with | f | f end.
       * lemma rel : height &q = ++ (height &p).
         {
@@ -3854,7 +3854,7 @@ Proof.
   lemma rel3 : height &l = height &r \/ height &l = ++ (height &r) \/ height &r = ++ (height &l).
   {
     match &rel with | e | e end.
-    - ipso (disjoin &e, _).
+    - disj &e, _.
     - ipso (disjoin _, (disjoin &e, _)).
   }
   lemma hn : height (node &l &a &r) = ++ (height &l).
@@ -3909,11 +3909,11 @@ Proof.
       * ipso (disjoin (disjoin _, (disjoin &q, _)), _).
       * match &d'' with | r | rest end.
         -- ipso (disjoin (disjoin _, (disjoin _, &r)), _).
-        -- ipso (disjoin _, &rest).
+        -- disj _, &rest.
   - intro d.
     match &d with | d' | rest end.
     + match &d' with | p | d'' end.
-      * ipso (disjoin &p, _).
+      * disj &p, _.
       * match &d'' with | q | r end.
         -- ipso (disjoin _, (disjoin &q, _)).
         -- ipso (disjoin _, (disjoin _, (disjoin &r, _))).
@@ -3929,13 +3929,13 @@ Proof.
   divide et impera.
   - intro d.
     match &d with | p | d' end.
-    + ipso (disjoin &p, _).
+    + disj &p, _.
     + match &d' with | q | r end.
       * ipso (disjoin _, (disjoin &q, _)).
       * ipso (disjoin _, (disjoin _, (modus aequans &e, &r))).
   - intro d.
     match &d with | p | d' end.
-    + ipso (disjoin &p, _).
+    + disj &p, _.
     + match &d' with | q | r end.
       * ipso (disjoin _, (disjoin &q, _)).
       * ipso (disjoin _, (disjoin _, (modus aequans &e, &r))).
@@ -3951,11 +3951,11 @@ Proof.
   - intro d.
     match &d with | p | d' end.
     + ipso (disjoin (modus aequans &e, &p), _).
-    + ipso (disjoin _, &d').
+    + disj _, &d'.
   - intro d.
     match &d with | p | d' end.
     + ipso (disjoin (modus aequans &e, &p), _).
-    + ipso (disjoin _, &d').
+    + disj _, &d'.
 Qed.
 
 Module linking. (* Tree.Avl.Law.linking *)
@@ -4297,7 +4297,7 @@ Proof.
     lemma le : height &l <= height &r.
     {
       simpl (_ <= _), Closure.Reflexive in |- *.
-      ipso (disjoin _, &g).
+      disj _, &g.
     }
     let proof m := modus aequans (Ordered.Law.maximum.specification (height &r) (height &l)), &le.
     leibniz (Ordered.Law.maximum.commutativity (height &l) (height &r)), &m in |- *.
@@ -4318,7 +4318,7 @@ Proof.
     lemma le : height &r <= height &l.
     {
       simpl (_ <= _), Closure.Reflexive in |- *.
-      ipso (disjoin _, &g).
+      disj _, &g.
     }
     let proof m := modus aequans (Ordered.Law.maximum.specification (height &l) (height &r)), &le.
     leibniz &m in |- *.
@@ -4478,8 +4478,8 @@ Proof.
           match &h with | present differs end.
           match &present with | m | rest end.
           + modus aequans &left, (conjoin &m, &differs) |- kept.
-            ipso (disjoin &kept, _).
-          + ipso (disjoin _, &rest).
+            disj &kept, _.
+          + disj _, &rest.
       }
       ipso (Biconditional.Law.transitivity &bm &shift).
     (* [a] is [c]: the node goes, and its two subtrees are joined. *)
@@ -4564,7 +4564,7 @@ Proof.
         - intro h.
           match &h with | present differs end.
           match &present with | m | rest end.
-          + ipso (disjoin &m, _).
+          + disj &m, _.
           + match &rest with | e | m end.
             * ipso (disjoin _, (disjoin &e, _)).
             * modus aequans &right, (conjoin &m, &differs) |- kept.
@@ -5476,7 +5476,7 @@ Proof.
       simpl Closure.Reflexive in |- *.
       match &d with | e | g end.
       * ipso (disjoin (symm &e), _).
-      * ipso (disjoin _, &g).
+      * disj _, &g.
     }
     ex (&n &reflexive) quodlibet.
 Qed.
@@ -5592,7 +5592,7 @@ Proof.
             + let proof yx := &below &y &my.
               let proof xb := &above &b &mr.
               let proof yb := Ordered.transitivity (&key &y) (&key &x) (&key &b) &yx &xb.
-              ipso (disjoin _, &yb).
+              disj _, &yb.
         }
         ipso (conjoin (disjoin &my, _), &least).
       * intro d.
@@ -5729,7 +5729,7 @@ Proof.
           - simpl Closure.Reflexive in |- *.
             let proof by'
               := Ordered.transitivity (&key &b) (&key &x) (&key &y) (&below &b &mb) (&above &y &my).
-            ipso (disjoin _, &by').
+            disj _, &by'.
           - match &m' with | same | mr end.
             + simpl Closure.Reflexive in |- *.
               leibniz &same in |- *.
@@ -6210,7 +6210,7 @@ Proof.
       lemma kx' : Closure.Reflexive &lt &k (&key &x).
       {
         simpl Closure.Reflexive in |- *.
-        ipso (disjoin &kx, _).
+        disj &kx, _.
       }
       divide et impera.
       * intro e.
@@ -6651,7 +6651,7 @@ Proof.
       simpl in &ih |- *.
       match &ih with | m1 m2 end.
       ipso (conjoin &m1, (linking.preservation.measurement &s2 &x &r &m2 &mr)).
-    + ipso (conjoin &ml, &mr).
+    + conj &ml, &mr.
     + let proof ih := &IHr &mr.
       match (split &compare &key &k &r) with | introduction s1 rest2 end.
       match &rest2 with | introduction mid s2 end.
@@ -6689,7 +6689,7 @@ Proof.
       match &ms with | m1 m2 end.
       let proof facto := conjoin &b1, (linking.preservation.balance &s2 &x &r &m2 &mr &b2 &br).
       ipso facto.
-    + ipso (conjoin &bl, &br).
+    + conj &bl, &br.
     + let proof ih := &IHr &mr &br.
       let proof ms := splitting.preservation.measurement &compare &key &k &r &mr.
       match (split &compare &key &k &r) with | introduction s1 rest2 end.
@@ -6748,8 +6748,8 @@ Proof.
         := linking.preservation.order
             &transitive (map &key &s2) (&key &x) (map &key &r)
             (conjoin &left, (conjoin &right, (conjoin &o2, &or))).
-      ipso (conjoin &o1, &joined).
-    + ipso (conjoin &ol, &or).
+      conj &o1, &joined.
+    + conj &ol, &or.
     + let proof ih := &IHr &or.
       lemma sub
         : forall (c : &A),
@@ -6775,7 +6775,7 @@ Proof.
         := linking.preservation.order
             &transitive (map &key &l) (&key &x) (map &key &s1)
             (conjoin &left, (conjoin &right, (conjoin &ol, &o1))).
-      ipso (conjoin &joined, &o2).
+      conj &joined, &o2.
 Qed.
 
 End preservation. (* Tree.Avl.Law.splitting.preservation *)

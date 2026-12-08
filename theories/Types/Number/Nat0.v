@@ -902,7 +902,7 @@ Proof.
       exists m'.
       ipso (addition.commutativity n (+ m')).
     }
-    ipso (disjoin _, facto).
+    disj _, facto.
 Qed.
 
 (* Nat0.Law.addition.right.order.positivity *)
@@ -1065,7 +1065,7 @@ Proof.
           = &d + &c                                 per &ep
           = &c + &d                                 per addition.commutativity &d &c.
       }
-      ipso (disjoin _, &strict).
+      disj _, &strict.
 Qed.
 
 End order. (* Nat0.Law.addition.order *)
@@ -1356,7 +1356,7 @@ Proof.
         exists (k' * p)%n.
         quod idem est.
       }
-      ipso (disjoin _, facto).
+      disj _, facto.
 Qed.
 
 End order. (* Nat0.Law.multiplication.right.order *)
@@ -1525,7 +1525,7 @@ Proof.
           in e.
         ipso (addition.right.cancellation e).
       }
-      ipso (disjoin _, facto).
+      disj _, facto.
   - intro h.
     simpl ( _ <= _ ) in h.
     simpl ( _ < _ )  in |- *.
@@ -1601,7 +1601,7 @@ Proof.
       exists &p.
       quod idem est.
     }
-    ipso (disjoin _, &facto).
+    disj _, &facto.
 Qed.
 
 (* A gap of one closes the order, a wider gap leaves [m + 1] below [n]. *)
@@ -1614,7 +1614,7 @@ Proof.
   match &h with | k e end.
   simpl ( _ <= _ ) in |- *.
   match &k with | One | Successor k' end.
-  - ipso (disjoin &e, _).
+  - disj &e, _.
   - lemma facto : &m + (+ Nat.One) < &n.
     {
       simpl LessThan in |- *.
@@ -1626,7 +1626,7 @@ Proof.
       leibniz (addition.associativity &m (+ Nat.One) (+ &k')), &successor in |- *.
       ipso &e.
     }
-    ipso (disjoin _, &facto).
+    disj _, &facto.
 Qed.
 
 Module positional. (* Nat0.Law.order.positional *)
@@ -2202,9 +2202,9 @@ Proof.
   - intro z.
     match (compare &m &n) with | | | end |- c.
     + modus aequans (comparison.strict.specification &m &n), &c |- l.
-      ipso (disjoin _, &l).
+      disj _, &l.
     + modus aequans (comparison.equality.specification &m &n), &c |- e.
-      ipso (disjoin &e, _).
+      disj &e, _.
     + let proof t := comparison.antisymmetry &n &m.
       leibniz &c in &t.
       simpl in &t.
@@ -2519,7 +2519,7 @@ Proof.
     ipso &padded.
   - match &padded with | same | below' end.
     + leibniz &same in &below.
-      ipso (disjoin _, &below).
+      disj _, &below.
     + ipso (disjoin _, (order.strict.transitivity &below &below')).
 Qed.
 
@@ -2879,9 +2879,9 @@ Proof.
     let proof f := Closure.Reflexive.Law.left.absorption &h &next.
     let proof g := &lowered &m (&q + (+ Nat.One)) &f.
     match (Ordered.Law.order.strict.trichotomy &m &q) with | smaller | rest end.
-    + ipso (disjoin _, &smaller).
+    + disj _, &smaller.
     + match &rest with | same | greater end.
-      * ipso (disjoin &same, _).
+      * disj &same, _.
       * let proof s := order.succession &q &m &greater.
         ex (order.strict.irreflexivity &m (Closure.Reflexive.Law.right.absorption &g &s))
           quodlibet.
@@ -4783,7 +4783,7 @@ Proof.
           {
             match &rest3 with | same' | greater end.
             - ipso (disjoin (symm &same'), _).
-            - ipso (disjoin _, &greater).
+            - disj _, &greater.
           }
           lemma reached : d * d <= n.
           {
@@ -4990,7 +4990,7 @@ Proof.
         {
           per reflexionem primality.reflection.
         }
-        ipso (disjoin &side, _).
+        disj &side, _.
       * match (trial (+ (Nat.Successor (Nat.Successor d))) d) with | | end |- tried.
         --
           match (compositeness.reflection (+ (Nat.Successor (Nat.Successor d)))) with
@@ -5022,7 +5022,7 @@ Proof.
     {
       per reflexionem divisibility.reflection.
     }
-    ipso (disjoin &side, _).
+    disj &side, _.
   - match p with | | p' by IH end per Nat.induction.
     + lemma side : Odd (+ Nat.One).
       {
@@ -5030,7 +5030,7 @@ Proof.
         exists 0.
         quod idem est.
       }
-      ipso (disjoin _, &side).
+      disj _, &side.
     + match IH with | even | odd end.
       * lemma side : Odd (+ Nat.Successor &p').
         {
@@ -5041,7 +5041,7 @@ Proof.
           leibniz e, (addition.commutativity (+ &p') (+ Nat.One)) in |- *.
           quod idem est.
         }
-        ipso (disjoin _, &side).
+        disj _, &side.
       * lemma side : Even (+ Nat.Successor &p').
         {
           simpl Odd in odd.
@@ -5068,7 +5068,7 @@ Proof.
           }
           ipso facto.
         }
-        ipso (disjoin &side, _).
+        disj &side, _.
 Qed.
 
 Module even. (* Nat0.Law.parity.even *)
@@ -5245,7 +5245,7 @@ Proof.
       exists Nat.One.
       quod idem est.
     }
-    ipso (disjoin _, &below).
+    disj _, &below.
   - simpl in |- *.
     match p with | | q end.
     + simpl in |- *.

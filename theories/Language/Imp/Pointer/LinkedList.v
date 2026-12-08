@@ -179,7 +179,7 @@ Proof.
     simpl Imp.Pointer.Assertion.LinkedList in &l |- *.
   - match &l with | z m end.
     leibniz <- &q in |- *.
-    ipso (conjoin &z, &m).
+    conj &z, &m.
   - match &l with | n k end.
     match &k with | j b end.
     simpl Imp.Pointer.Assertion.Conjunction.Separating in &b |- *.

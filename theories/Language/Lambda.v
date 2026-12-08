@@ -1421,7 +1421,7 @@ Proof.
             (IH : Closure.Transitive Step (&F b) (&F d)) .
           Closure.Transitive.extension Step (&F a) (&F b) (&F d) (&c a b s) IH)
         &x &y &chain.
-    ipso (disjoin _, facto).
+    disj _, facto.
 Qed.
 
 Module congruence. (* Lambda.Law.reduction.congruence *)

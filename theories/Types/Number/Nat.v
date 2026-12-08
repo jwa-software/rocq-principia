@@ -752,7 +752,7 @@ Proof.
       exists n'.
       quod idem est.
     }
-    ipso (disjoin facto, _).
+    disj facto, _.
   -
     lemma facto : 1 < Successor &m'.
     {
@@ -802,7 +802,7 @@ Proof.
         exists k'.
         ipso (successor.injectivity e).
       }
-      ipso (disjoin _, &below).
+      disj _, &below.
   - intro h.
     simpl ( _ <= _ ) in h.
     simpl ( _ < _ ) in |- *.
@@ -1297,7 +1297,7 @@ Proof.
       leibniz e in b.
       ex b quodlibet.
     }
-    ipso (disjoin _, facto).
+    disj _, facto.
   - ipso (disjoin (comparison.equality.forward.specification e), _).
   - lemma facto : ~ (&m = &n).
     {
@@ -1307,7 +1307,7 @@ Proof.
       leibniz e in b.
       ex b quodlibet.
     }
-    ipso (disjoin _, facto).
+    disj _, facto.
 Qed.
 
 (* Nat.Law.equality.uniqueness *)

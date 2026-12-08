@@ -59,6 +59,7 @@ Each tactic has a page. A page shows the state before and after the tactic as Ro
 | [`match`](tactics/match.md) | Split a proof into cases, one for each constructor. With `per`, an induction. |
 | [`divide et impera`](tactics/divide-et-impera.md) | Split a goal whose type has one constructor into one goal for each argument of it. |
 | [`exists`](tactics/exists.md) | Prove a goal `forsome x, P x` by a value for `x`. |
+| [`conj`, `disj`, `sej`, `abj`](tactics/join.md) | Close a goal with a connective by proofs about its sides. |
 
 **Statements**
 
@@ -89,7 +90,7 @@ Each tactic has a page. A page shows the state before and after the tactic as Ro
 | `exact h` | [`ipso &h`](tactics/ipso.md) |
 | `reflexivity` | [`quod idem est`](tactics/quod-idem-est.md) |
 | `split` | [`divide et impera`](tactics/divide-et-impera.md) |
-| `left`, `right` | The terms [`disjoin a, _` and `disjoin _, b`](tactics/join.md) |
+| `left`, `right` | [`disj &a, _` and `disj _, &b`](tactics/join.md), which also close the goal |
 | `exists w` | [`exists &w`](tactics/exists.md) |
 | `contradiction h`, `discriminate h` | [`ex &h quodlibet`](tactics/ex-falso-quodlibet.md) |
 | `contradiction`, `discriminate` | [`quod est absurdum`](tactics/quod-est-absurdum.md) |
@@ -152,9 +153,10 @@ The laws of `=` and the introductions of the connectives are written the same wa
 
 **A rule is a term or a tactic.** Bare, it is a term, which stands where its conclusion is wanted: `ipso (modus tollens &f, &nb)`. Followed by `|- <p>`, it is a tactic that adds the conclusion to the context under the name `<p>`. The page of each rule shows the two forms.
 
-**An equation may be given the other way round.** `ipso` and the second premise of every modus also take an equation flipped, beneath any number of `~`:
+**An equation may be given the other way round.** `ipso`, the second premise of every modus and each side of `conj`, `disj`, `sej` and `abj` also take an equation flipped, beneath any number of `~`:
 
 - with `e : a = b`, `ipso &e` closes `b = a`;
+- with `e : a = b` and `c : C`, `conj &e, &c` closes `b = a /\ C`;
 - with `h : b = a -> P`, `modus ponens &h, &e` proves `P`;
 - with `n : ~ (a = b)`, `ipso &n` closes `~ (b = a)`.
 
