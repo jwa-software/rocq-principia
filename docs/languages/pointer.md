@@ -44,7 +44,7 @@ Separation logic (Reynolds, O'Hearn) splits the heap instead:
 ```
 From Principia Require Import Language.All.
 
-Compute Map.Sorted.find 6%z (Memory.Heap.block 5%z (List.Plus.Cons 7%z (List.Plus.One 8%z))).
+Compute Map.Sorted.find 6%z (Memory.Heap.block 5%z (7%z :: [8%z])%list_plus).
 (* Some 8 *)
 ```
 
@@ -72,7 +72,7 @@ Example pair
   : pointer<{ #X := alloc (1, 2) ; #Y := [#X + 1] ; free #X }>
     = Imp.Pointer.Sequence
         (Imp.Pointer.Allocation X
-          (List.Plus.Cons (Imp.Arithmetic.Number 1%z) (List.Plus.One (Imp.Arithmetic.Number 2%z))))
+          (Imp.Arithmetic.Number 1%z :: [Imp.Arithmetic.Number 2%z])%list_plus)
         (Imp.Pointer.Sequence
           (Imp.Pointer.Lookup Y
             (Imp.Arithmetic.Addition (Imp.Arithmetic.Location X) (Imp.Arithmetic.Number 1%z)))
@@ -109,12 +109,12 @@ Example run
          (conjoin
            (Imp.Pointer.Execution.sequence _ _ _ _ _ _ _
              (Imp.Pointer.Execution.allocation
-               X (List.Plus.One (Imp.Arithmetic.Number 7%z)) (fun (n : Nat0) . 0%z)
+               X [Imp.Arithmetic.Number 7%z]%list_plus (fun (n : Nat0) . 0%z)
                Memory.Heap.empty 5%z (fun (a : Integer) . disjoin (Identity.reflexivity _), _))
              (Imp.Pointer.Execution.lookup
                Y (Imp.Arithmetic.Location X)
                (Assignment.McCarthy.store (fun (n : Nat0) . 0%z) [X := 5%z]%assignment)
-               (Memory.Heap.union Memory.Heap.empty (Memory.Heap.block 5%z (List.Plus.One 7%z)))
+               (Memory.Heap.union Memory.Heap.empty (Memory.Heap.block 5%z [7%z]%list_plus))
                7%z (Identity.reflexivity _))),
            (Identity.reflexivity _))).
 ```
@@ -143,8 +143,8 @@ Example fault
 
 ```
 Example cell
-  : (Imp.Arithmetic.Number 5%z |-> List.Plus.One (Imp.Arithmetic.Number 7%z))%imp_pointer
-      (fun (n : Nat0) . 0%z) (Memory.Heap.block 5%z (List.Plus.One 7%z))
+  : (Imp.Arithmetic.Number 5%z |-> [Imp.Arithmetic.Number 7%z]%list_plus)%imp_pointer
+      (fun (n : Nat0) . 0%z) (Memory.Heap.block 5%z [7%z]%list_plus)
   := Map.Sorted.Law.equivalence.reflexivity _.
 ```
 
@@ -175,14 +175,12 @@ The triple `{{ p }} c {{ q }}` is `Imp.Pointer.Separation.Valid p c q`: `c`, sta
 Imp.Pointer.Separation.Law.frame
   : forall (p : Imp.Pointer.Assertion) (q : Imp.Pointer.Assertion) (r : Imp.Pointer.Assertion)
       (c : Imp.Pointer),
-      Imp.Pointer.Separation.Valid p c q -> Imp.Pointer.Assertion.Independent r c
-      -> Imp.Pointer.Separation.Valid
-           (Imp.Pointer.Assertion.Conjunction.Separating p r) c
-           (Imp.Pointer.Assertion.Conjunction.Separating q r)
+      ({{ p }} c {{ q }})%imp_pointer -> Imp.Pointer.Assertion.Independent r c
+      -> ({{ p ** r }} c {{ q ** r }})%imp_pointer
 
 Imp.Pointer.Separation.Law.soundness
   : forall (p : Imp.Pointer.Assertion) (c : Imp.Pointer) (q : Imp.Pointer.Assertion),
-      Imp.Pointer.Separation.Derivable p c q -> Imp.Pointer.Separation.Valid p c q
+      Imp.Pointer.Separation.Derivable p c q -> ({{ p }} c {{ q }})%imp_pointer
 ```
 
 ## An example: swapping two cells
