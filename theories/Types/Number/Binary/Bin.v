@@ -1275,36 +1275,21 @@ Instance Bin_Signed_ordered
  *)
 #[global] Ltac2 Set MUTATIS_MUTANDIS.laws as known :=
   fun () =>
-    constr:((Comparable.Law.equality.injection Bin.Signed.convert.into.integer
-              (@Bin.Signed.Law.conversion.injectivity)
-            : forall (x : Bin.Signed) (y : Bin.Signed),
-                Comparable.equal_to x y
-                = Comparable.equal_to
-                    (Bin.Signed.convert.into.integer x) (Bin.Signed.convert.into.integer y)))
-    :: constr:((Ordered.Law.order.strict.embedding Bin.Signed.convert.into.integer
-                  Bin.Signed.Law.conversion.order
-                : forall (x : Bin.Signed) (y : Bin.Signed),
-                    Ordered.less_than x y
-                    = Ordered.less_than
-                        (Bin.Signed.convert.into.integer x) (Bin.Signed.convert.into.integer y)))
-    :: constr:((Ordered.Law.minimum.embedding Bin.Signed.convert.into.integer
-                  Bin.Signed.Law.conversion.order
-                : forall (x : Bin.Signed) (y : Bin.Signed),
-                    Bin.Signed.convert.into.integer (Ordered.min x y)
-                    = Ordered.min
-                        (Bin.Signed.convert.into.integer x) (Bin.Signed.convert.into.integer y)))
-    :: constr:((Ordered.Law.maximum.embedding Bin.Signed.convert.into.integer
-                  Bin.Signed.Law.conversion.order
-                : forall (x : Bin.Signed) (y : Bin.Signed),
-                    Bin.Signed.convert.into.integer (Ordered.max x y)
-                    = Ordered.max
-                        (Bin.Signed.convert.into.integer x) (Bin.Signed.convert.into.integer y)))
-    :: constr:((Ordered.Law.comparison.embedding Bin.Signed.convert.into.integer
-                  Bin.Signed.Law.conversion.order
-                : forall (x : Bin.Signed) (y : Bin.Signed),
-                    Ordered.compare x y
-                    = Ordered.compare
-                        (Bin.Signed.convert.into.integer x) (Bin.Signed.convert.into.integer y)))
+    constr:(Comparable.Law.equality.injection
+              (CA := Bin_Signed_comparable) (CB := Integer.Integer_comparable)
+              Bin.Signed.convert.into.integer (@Bin.Signed.Law.conversion.injectivity))
+    :: constr:(Ordered.Law.order.strict.embedding
+                  (OA := Bin_Signed_ordered) (OB := Integer.Integer_ordered)
+                  Bin.Signed.convert.into.integer Bin.Signed.Law.conversion.order)
+    :: constr:(Ordered.Law.minimum.embedding
+                  (OA := Bin_Signed_ordered) (OB := Integer.Integer_ordered)
+                  Bin.Signed.convert.into.integer Bin.Signed.Law.conversion.order)
+    :: constr:(Ordered.Law.maximum.embedding
+                  (OA := Bin_Signed_ordered) (OB := Integer.Integer_ordered)
+                  Bin.Signed.convert.into.integer Bin.Signed.Law.conversion.order)
+    :: constr:(Ordered.Law.comparison.embedding
+                  (OA := Bin_Signed_ordered) (OB := Integer.Integer_ordered)
+                  Bin.Signed.convert.into.integer Bin.Signed.Law.conversion.order)
     :: known ().
 
 Instance Bin_Signed_add_monoid

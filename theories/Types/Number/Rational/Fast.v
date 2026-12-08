@@ -1142,41 +1142,21 @@ Instance Rational_Fast_ordered
  *)
 #[global] Ltac2 Set MUTATIS_MUTANDIS.laws as known :=
   fun () =>
-    constr:((Comparable.Law.equality.injection Rational.Fast.convert.into.rational
-              (@Rational.Fast.Law.conversion.injectivity)
-            : forall (x : Rational.Fast) (y : Rational.Fast),
-                Comparable.equal_to x y
-                = Comparable.equal_to
-                    (Rational.Fast.convert.into.rational x)
-                    (Rational.Fast.convert.into.rational y)))
-    :: constr:((Ordered.Law.order.strict.embedding Rational.Fast.convert.into.rational
-                  Rational.Fast.Law.conversion.order
-                : forall (x : Rational.Fast) (y : Rational.Fast),
-                    Ordered.less_than x y
-                    = Ordered.less_than
-                        (Rational.Fast.convert.into.rational x)
-                        (Rational.Fast.convert.into.rational y)))
-    :: constr:((Ordered.Law.minimum.embedding Rational.Fast.convert.into.rational
-                  Rational.Fast.Law.conversion.order
-                : forall (x : Rational.Fast) (y : Rational.Fast),
-                    Rational.Fast.convert.into.rational (Ordered.min x y)
-                    = Ordered.min
-                        (Rational.Fast.convert.into.rational x)
-                        (Rational.Fast.convert.into.rational y)))
-    :: constr:((Ordered.Law.maximum.embedding Rational.Fast.convert.into.rational
-                  Rational.Fast.Law.conversion.order
-                : forall (x : Rational.Fast) (y : Rational.Fast),
-                    Rational.Fast.convert.into.rational (Ordered.max x y)
-                    = Ordered.max
-                        (Rational.Fast.convert.into.rational x)
-                        (Rational.Fast.convert.into.rational y)))
-    :: constr:((Ordered.Law.comparison.embedding Rational.Fast.convert.into.rational
-                  Rational.Fast.Law.conversion.order
-                : forall (x : Rational.Fast) (y : Rational.Fast),
-                    Ordered.compare x y
-                    = Ordered.compare
-                        (Rational.Fast.convert.into.rational x)
-                        (Rational.Fast.convert.into.rational y)))
+    constr:(Comparable.Law.equality.injection
+              (CA := Rational_Fast_comparable) (CB := Rational_comparable)
+              Rational.Fast.convert.into.rational (@Rational.Fast.Law.conversion.injectivity))
+    :: constr:(Ordered.Law.order.strict.embedding
+                  (OA := Rational_Fast_ordered) (OB := Rational_ordered)
+                  Rational.Fast.convert.into.rational Rational.Fast.Law.conversion.order)
+    :: constr:(Ordered.Law.minimum.embedding
+                  (OA := Rational_Fast_ordered) (OB := Rational_ordered)
+                  Rational.Fast.convert.into.rational Rational.Fast.Law.conversion.order)
+    :: constr:(Ordered.Law.maximum.embedding
+                  (OA := Rational_Fast_ordered) (OB := Rational_ordered)
+                  Rational.Fast.convert.into.rational Rational.Fast.Law.conversion.order)
+    :: constr:(Ordered.Law.comparison.embedding
+                  (OA := Rational_Fast_ordered) (OB := Rational_ordered)
+                  Rational.Fast.convert.into.rational Rational.Fast.Law.conversion.order)
     :: known ().
 
 Instance Rational_Fast_add_monoid : Monoid Rational.Fast.add Rational.Fast.Zero :=

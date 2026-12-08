@@ -2029,28 +2029,21 @@ Instance Nat_Fast_ordered
  *)
 #[global] Ltac2 Set MUTATIS_MUTANDIS.laws as known :=
   fun () =>
-    constr:((Comparable.Law.equality.injection convert.into.nat
-              (@Nat.Fast.Law1.conversion.injectivity)
-            : forall (a : Fast) (b : Fast),
-                Comparable.equal_to a b
-                = Comparable.equal_to (convert.into.nat a) (convert.into.nat b)))
-    :: constr:((Ordered.Law.order.strict.embedding convert.into.nat
-                  Nat.Fast.Law1.conversion.order
-                : forall (a : Fast) (b : Fast),
-                    Ordered.less_than a b
-                    = Ordered.less_than (convert.into.nat a) (convert.into.nat b)))
-    :: constr:((Ordered.Law.minimum.embedding convert.into.nat Nat.Fast.Law1.conversion.order
-                : forall (a : Fast) (b : Fast),
-                    convert.into.nat (Ordered.min a b)
-                    = Ordered.min (convert.into.nat a) (convert.into.nat b)))
-    :: constr:((Ordered.Law.maximum.embedding convert.into.nat Nat.Fast.Law1.conversion.order
-                : forall (a : Fast) (b : Fast),
-                    convert.into.nat (Ordered.max a b)
-                    = Ordered.max (convert.into.nat a) (convert.into.nat b)))
-    :: constr:((Ordered.Law.comparison.embedding convert.into.nat Nat.Fast.Law1.conversion.order
-                : forall (a : Fast) (b : Fast),
-                    Ordered.compare a b
-                    = Ordered.compare (convert.into.nat a) (convert.into.nat b)))
+    constr:(Comparable.Law.equality.injection
+              (CA := Nat_Fast_comparable) (CB := Nat.Nat_comparable)
+              convert.into.nat (@Nat.Fast.Law1.conversion.injectivity))
+    :: constr:(Ordered.Law.order.strict.embedding
+                  (OA := Nat_Fast_ordered) (OB := Nat.Nat_ordered)
+                  convert.into.nat Nat.Fast.Law1.conversion.order)
+    :: constr:(Ordered.Law.minimum.embedding
+                  (OA := Nat_Fast_ordered) (OB := Nat.Nat_ordered)
+                  convert.into.nat Nat.Fast.Law1.conversion.order)
+    :: constr:(Ordered.Law.maximum.embedding
+                  (OA := Nat_Fast_ordered) (OB := Nat.Nat_ordered)
+                  convert.into.nat Nat.Fast.Law1.conversion.order)
+    :: constr:(Ordered.Law.comparison.embedding
+                  (OA := Nat_Fast_ordered) (OB := Nat.Nat_ordered)
+                  convert.into.nat Nat.Fast.Law1.conversion.order)
     :: known ().
 
 Module Law2. (* Nat.Fast.Law *)
