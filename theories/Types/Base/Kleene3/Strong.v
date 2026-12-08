@@ -92,13 +92,15 @@ Definition all := fun (l : List Kleene3) .
 Definition any := fun (l : List Kleene3) .
   List.summation or Kleene3.false (fun (v : Kleene3) . v) l.
 
-Module negation. (* Kleene3.Strong.negation *)
+Module Law. (* Kleene3.Strong.Law *)
 
-Module De. (* Kleene3.Strong.negation.De *)
+Module negation. (* Kleene3.Strong.Law.negation *)
 
-Module Morgan. (* Kleene3.Strong.negation.De.Morgan *)
+Module De. (* Kleene3.Strong.Law.negation.De *)
 
-(* Kleene3.Strong.negation.De.Morgan.conjunction *)
+Module Morgan. (* Kleene3.Strong.Law.negation.De.Morgan *)
+
+(* Kleene3.Strong.Law.negation.De.Morgan.conjunction *)
 Theorem conjunction
   : forall (v1 : Kleene3) (v2 : Kleene3), ! (v1 && v2) = ! v1 || ! v2.
 Proof.
@@ -106,7 +108,7 @@ Proof.
   match v1 with | | | end; match v2 with | | | end; quod idem est.
 Qed.
 
-(* Kleene3.Strong.negation.De.Morgan.disjunction *)
+(* Kleene3.Strong.Law.negation.De.Morgan.disjunction *)
 Theorem disjunction
   : forall (v1 : Kleene3) (v2 : Kleene3), ! (v1 || v2) = ! v1 && ! v2.
 Proof.
@@ -114,16 +116,16 @@ Proof.
   match v1 with | | | end; match v2 with | | | end; quod idem est.
 Qed.
 
-End Morgan. (* Kleene3.Strong.negation.De.Morgan *)
+End Morgan. (* Kleene3.Strong.Law.negation.De.Morgan *)
 
-End De. (* Kleene3.Strong.negation.De *)
+End De. (* Kleene3.Strong.Law.negation.De *)
 
 (* [v1 && ! v1] can only be either [false] or [unknown], and [v2 || ! v2]
  * can only be either [true] or [unknown]; therefore the first is never
  * above the second in the truth order.
  *)
-(* Kleene3.Strong.negation.Kleene *)
-Theorem Kleene : forall (v1 : Kleene3) (v2 : Kleene3), v1 && ! v1 <= v2 || ! v2.
+(* Kleene3.Strong.Law.negation.normality *)
+Theorem normality : forall (v1 : Kleene3) (v2 : Kleene3), v1 && ! v1 <= v2 || ! v2.
 Proof.
   intros v1 v2.
   match &v1 with | | | end; match &v2 with | | | end; simpl (_ <= _) in |- *;
@@ -131,11 +133,11 @@ Proof.
     try [ipso (disjoin _, I) | ipso (disjoin (refl Kleene3.unknown), _)].
 Qed.
 
-End negation. (* Kleene3.Strong.negation *)
+End negation. (* Kleene3.Strong.Law.negation *)
 
-Module conjunction. (* Kleene3.Strong.conjunction *)
+Module conjunction. (* Kleene3.Strong.Law.conjunction *)
 
-(* Kleene3.Strong.conjunction.associativity *)
+(* Kleene3.Strong.Law.conjunction.associativity *)
 Theorem associativity
   : forall (v1 : Kleene3) (v2 : Kleene3) (v3 : Kleene3),
       (v1 && v2) && v3 = v1 && (v2 && v3).
@@ -144,7 +146,7 @@ Proof.
   match v1 with | | | end; match v2 with | | | end; match v3 with | | | end; quod idem est.
 Qed.
 
-(* Kleene3.Strong.conjunction.commutativity *)
+(* Kleene3.Strong.Law.conjunction.commutativity *)
 Theorem commutativity
   : forall (v1 : Kleene3) (v2 : Kleene3), v1 && v2 = v2 && v1.
 Proof.
@@ -152,7 +154,7 @@ Proof.
   match v1 with | | | end; match v2 with | | | end; quod idem est.
 Qed.
 
-(* Kleene3.Strong.conjunction.identity *)
+(* Kleene3.Strong.Law.conjunction.identity *)
 Theorem identity
   : forall (v : Kleene3), (Kleene3.true && v = v) /\ (v && Kleene3.true = v).
 Proof.
@@ -163,14 +165,14 @@ Proof.
     quod idem est.
 Qed.
 
-(* Kleene3.Strong.conjunction.idempotence *)
+(* Kleene3.Strong.Law.conjunction.idempotence *)
 Theorem idempotence : forall (v : Kleene3), v && v = v.
 Proof.
   intros v.
   match v with | | | end; quod idem est.
 Qed.
 
-(* Kleene3.Strong.conjunction.absorption *)
+(* Kleene3.Strong.Law.conjunction.absorption *)
 Theorem absorption
   : forall (v1 : Kleene3) (v2 : Kleene3), v1 && (v1 || v2) = v1.
 Proof.
@@ -178,13 +180,13 @@ Proof.
   match v1 with | | | end; match v2 with | | | end; quod idem est.
 Qed.
 
-Module left. (* Kleene3.Strong.conjunction.left *)
+Module left. (* Kleene3.Strong.Law.conjunction.left *)
 
-Module distributivity. (* Kleene3.Strong.conjunction.left.distributivity *)
+Module distributivity. (* Kleene3.Strong.Law.conjunction.left.distributivity *)
 
-Module over. (* Kleene3.Strong.conjunction.left.distributivity.over *)
+Module over. (* Kleene3.Strong.Law.conjunction.left.distributivity.over *)
 
-(* Kleene3.Strong.conjunction.left.distributivity.over.disjunction *)
+(* Kleene3.Strong.Law.conjunction.left.distributivity.over.disjunction *)
 Theorem disjunction
   : forall (v1 : Kleene3) (v2 : Kleene3) (v3 : Kleene3),
       v1 && (v2 || v3) = (v1 && v2) || (v1 && v3).
@@ -193,19 +195,19 @@ Proof.
   match v1 with | | | end; match v2 with | | | end; match v3 with | | | end; quod idem est.
 Qed.
 
-End over. (* Kleene3.Strong.conjunction.left.distributivity.over *)
+End over. (* Kleene3.Strong.Law.conjunction.left.distributivity.over *)
 
-End distributivity. (* Kleene3.Strong.conjunction.left.distributivity *)
+End distributivity. (* Kleene3.Strong.Law.conjunction.left.distributivity *)
 
-End left. (* Kleene3.Strong.conjunction.left *)
+End left. (* Kleene3.Strong.Law.conjunction.left *)
 
-Module right. (* Kleene3.Strong.conjunction.right *)
+Module right. (* Kleene3.Strong.Law.conjunction.right *)
 
-Module distributivity. (* Kleene3.Strong.conjunction.right.distributivity *)
+Module distributivity. (* Kleene3.Strong.Law.conjunction.right.distributivity *)
 
-Module over. (* Kleene3.Strong.conjunction.right.distributivity.over *)
+Module over. (* Kleene3.Strong.Law.conjunction.right.distributivity.over *)
 
-(* Kleene3.Strong.conjunction.right.distributivity.over.disjunction *)
+(* Kleene3.Strong.Law.conjunction.right.distributivity.over.disjunction *)
 Theorem disjunction
   : forall (v1 : Kleene3) (v2 : Kleene3) (v3 : Kleene3),
       (v2 || v3) && v1 = (v2 && v1) || (v3 && v1).
@@ -214,17 +216,17 @@ Proof.
   match v1 with | | | end; match v2 with | | | end; match v3 with | | | end; quod idem est.
 Qed.
 
-End over. (* Kleene3.Strong.conjunction.right.distributivity.over *)
+End over. (* Kleene3.Strong.Law.conjunction.right.distributivity.over *)
 
-End distributivity. (* Kleene3.Strong.conjunction.right.distributivity *)
+End distributivity. (* Kleene3.Strong.Law.conjunction.right.distributivity *)
 
-End right. (* Kleene3.Strong.conjunction.right *)
+End right. (* Kleene3.Strong.Law.conjunction.right *)
 
-Module distributivity. (* Kleene3.Strong.conjunction.distributivity *)
+Module distributivity. (* Kleene3.Strong.Law.conjunction.distributivity *)
 
-Module over. (* Kleene3.Strong.conjunction.distributivity.over *)
+Module over. (* Kleene3.Strong.Law.conjunction.distributivity.over *)
 
-(* Kleene3.Strong.conjunction.distributivity.over.disjunction *)
+(* Kleene3.Strong.Law.conjunction.distributivity.over.disjunction *)
 Theorem disjunction
   : forall (v1 : Kleene3) (v2 : Kleene3) (v3 : Kleene3),
       (v1 && (v2 || v3) = (v1 && v2) || (v1 && v3))
@@ -236,11 +238,11 @@ Proof.
   - ipso (conjunction.right.distributivity.over.disjunction v1 v2 v3).
 Qed.
 
-End over. (* Kleene3.Strong.conjunction.distributivity.over *)
+End over. (* Kleene3.Strong.Law.conjunction.distributivity.over *)
 
-End distributivity. (* Kleene3.Strong.conjunction.distributivity *)
+End distributivity. (* Kleene3.Strong.Law.conjunction.distributivity *)
 
-(* Kleene3.Strong.conjunction.minimum *)
+(* Kleene3.Strong.Law.conjunction.minimum *)
 Theorem minimum
   : forall (v1 : Kleene3) (v2 : Kleene3), v1 && v2 = Ordered.min Kleene3.compare v1 v2.
 Proof.
@@ -249,12 +251,12 @@ Proof.
   match &v1 with | | | end; match &v2 with | | | end; quod idem est.
 Qed.
 
-Module truth. (* Kleene3.Strong.conjunction.truth *)
+Module truth. (* Kleene3.Strong.Law.conjunction.truth *)
 
 (* [true && v2] and [false && v2] reduce by themselves, so only [unknown]
  * is split on [v2].
  *)
-(* Kleene3.Strong.conjunction.truth.specification *)
+(* Kleene3.Strong.Law.conjunction.truth.specification *)
 Theorem specification
   : forall (v1 : Kleene3) (v2 : Kleene3),
       v1 && v2 = Kleene3.true <-> v1 = Kleene3.true /\ v2 = Kleene3.true.
@@ -293,11 +295,11 @@ Proof.
       ex e quodlibet.
 Qed.
 
-End truth. (* Kleene3.Strong.conjunction.truth *)
+End truth. (* Kleene3.Strong.Law.conjunction.truth *)
 
-Module falsity. (* Kleene3.Strong.conjunction.falsity *)
+Module falsity. (* Kleene3.Strong.Law.conjunction.falsity *)
 
-(* Kleene3.Strong.conjunction.falsity.specification *)
+(* Kleene3.Strong.Law.conjunction.falsity.specification *)
 Theorem specification
   : forall (v1 : Kleene3) (v2 : Kleene3),
       v1 && v2 = Kleene3.false <-> v1 = Kleene3.false \/ v2 = Kleene3.false.
@@ -333,13 +335,13 @@ Proof.
       quod idem est.
 Qed.
 
-End falsity. (* Kleene3.Strong.conjunction.falsity *)
+End falsity. (* Kleene3.Strong.Law.conjunction.falsity *)
 
-End conjunction. (* Kleene3.Strong.conjunction *)
+End conjunction. (* Kleene3.Strong.Law.conjunction *)
 
-Module disjunction. (* Kleene3.Strong.disjunction *)
+Module disjunction. (* Kleene3.Strong.Law.disjunction *)
 
-(* Kleene3.Strong.disjunction.associativity *)
+(* Kleene3.Strong.Law.disjunction.associativity *)
 Theorem associativity
   : forall (v1 : Kleene3) (v2 : Kleene3) (v3 : Kleene3),
       (v1 || v2) || v3 = v1 || (v2 || v3).
@@ -348,7 +350,7 @@ Proof.
   match v1 with | | | end; match v2 with | | | end; match v3 with | | | end; quod idem est.
 Qed.
 
-(* Kleene3.Strong.disjunction.commutativity *)
+(* Kleene3.Strong.Law.disjunction.commutativity *)
 Theorem commutativity
   : forall (v1 : Kleene3) (v2 : Kleene3), v1 || v2 = v2 || v1.
 Proof.
@@ -356,7 +358,7 @@ Proof.
   match v1 with | | | end; match v2 with | | | end; quod idem est.
 Qed.
 
-(* Kleene3.Strong.disjunction.identity *)
+(* Kleene3.Strong.Law.disjunction.identity *)
 Theorem identity
   : forall (v : Kleene3), (Kleene3.false || v = v) /\ (v || Kleene3.false = v).
 Proof.
@@ -367,14 +369,14 @@ Proof.
     quod idem est.
 Qed.
 
-(* Kleene3.Strong.disjunction.idempotence *)
+(* Kleene3.Strong.Law.disjunction.idempotence *)
 Theorem idempotence : forall (v : Kleene3), v || v = v.
 Proof.
   intros v.
   match v with | | | end; quod idem est.
 Qed.
 
-(* Kleene3.Strong.disjunction.absorption *)
+(* Kleene3.Strong.Law.disjunction.absorption *)
 Theorem absorption
   : forall (v1 : Kleene3) (v2 : Kleene3), v1 || (v1 && v2) = v1.
 Proof.
@@ -382,13 +384,13 @@ Proof.
   match v1 with | | | end; match v2 with | | | end; quod idem est.
 Qed.
 
-Module left. (* Kleene3.Strong.disjunction.left *)
+Module left. (* Kleene3.Strong.Law.disjunction.left *)
 
-Module distributivity. (* Kleene3.Strong.disjunction.left.distributivity *)
+Module distributivity. (* Kleene3.Strong.Law.disjunction.left.distributivity *)
 
-Module over. (* Kleene3.Strong.disjunction.left.distributivity.over *)
+Module over. (* Kleene3.Strong.Law.disjunction.left.distributivity.over *)
 
-(* Kleene3.Strong.disjunction.left.distributivity.over.conjunction *)
+(* Kleene3.Strong.Law.disjunction.left.distributivity.over.conjunction *)
 Theorem conjunction
   : forall (v1 : Kleene3) (v2 : Kleene3) (v3 : Kleene3),
       v1 || (v2 && v3) = (v1 || v2) && (v1 || v3).
@@ -397,19 +399,19 @@ Proof.
   match v1 with | | | end; match v2 with | | | end; match v3 with | | | end; quod idem est.
 Qed.
 
-End over. (* Kleene3.Strong.disjunction.left.distributivity.over *)
+End over. (* Kleene3.Strong.Law.disjunction.left.distributivity.over *)
 
-End distributivity. (* Kleene3.Strong.disjunction.left.distributivity *)
+End distributivity. (* Kleene3.Strong.Law.disjunction.left.distributivity *)
 
-End left. (* Kleene3.Strong.disjunction.left *)
+End left. (* Kleene3.Strong.Law.disjunction.left *)
 
-Module right. (* Kleene3.Strong.disjunction.right *)
+Module right. (* Kleene3.Strong.Law.disjunction.right *)
 
-Module distributivity. (* Kleene3.Strong.disjunction.right.distributivity *)
+Module distributivity. (* Kleene3.Strong.Law.disjunction.right.distributivity *)
 
-Module over. (* Kleene3.Strong.disjunction.right.distributivity.over *)
+Module over. (* Kleene3.Strong.Law.disjunction.right.distributivity.over *)
 
-(* Kleene3.Strong.disjunction.right.distributivity.over.conjunction *)
+(* Kleene3.Strong.Law.disjunction.right.distributivity.over.conjunction *)
 Theorem conjunction
   : forall (v1 : Kleene3) (v2 : Kleene3) (v3 : Kleene3),
       (v2 && v3) || v1 = (v2 || v1) && (v3 || v1).
@@ -418,17 +420,17 @@ Proof.
   match v1 with | | | end; match v2 with | | | end; match v3 with | | | end; quod idem est.
 Qed.
 
-End over. (* Kleene3.Strong.disjunction.right.distributivity.over *)
+End over. (* Kleene3.Strong.Law.disjunction.right.distributivity.over *)
 
-End distributivity. (* Kleene3.Strong.disjunction.right.distributivity *)
+End distributivity. (* Kleene3.Strong.Law.disjunction.right.distributivity *)
 
-End right. (* Kleene3.Strong.disjunction.right *)
+End right. (* Kleene3.Strong.Law.disjunction.right *)
 
-Module distributivity. (* Kleene3.Strong.disjunction.distributivity *)
+Module distributivity. (* Kleene3.Strong.Law.disjunction.distributivity *)
 
-Module over. (* Kleene3.Strong.disjunction.distributivity.over *)
+Module over. (* Kleene3.Strong.Law.disjunction.distributivity.over *)
 
-(* Kleene3.Strong.disjunction.distributivity.over.conjunction *)
+(* Kleene3.Strong.Law.disjunction.distributivity.over.conjunction *)
 Theorem conjunction
   : forall (v1 : Kleene3) (v2 : Kleene3) (v3 : Kleene3),
       (v1 || (v2 && v3) = (v1 || v2) && (v1 || v3))
@@ -440,11 +442,11 @@ Proof.
   - ipso (disjunction.right.distributivity.over.conjunction v1 v2 v3).
 Qed.
 
-End over. (* Kleene3.Strong.disjunction.distributivity.over *)
+End over. (* Kleene3.Strong.Law.disjunction.distributivity.over *)
 
-End distributivity. (* Kleene3.Strong.disjunction.distributivity *)
+End distributivity. (* Kleene3.Strong.Law.disjunction.distributivity *)
 
-(* Kleene3.Strong.disjunction.maximum *)
+(* Kleene3.Strong.Law.disjunction.maximum *)
 Theorem maximum
   : forall (v1 : Kleene3) (v2 : Kleene3), v1 || v2 = Ordered.max Kleene3.compare v1 v2.
 Proof.
@@ -453,12 +455,12 @@ Proof.
   match &v1 with | | | end; match &v2 with | | | end; quod idem est.
 Qed.
 
-Module truth. (* Kleene3.Strong.disjunction.truth *)
+Module truth. (* Kleene3.Strong.Law.disjunction.truth *)
 
 (* [true || v2] and [false || v2] reduce by themselves, so only [unknown]
  * is split on [v2].
  *)
-(* Kleene3.Strong.disjunction.truth.specification *)
+(* Kleene3.Strong.Law.disjunction.truth.specification *)
 Theorem specification
   : forall (v1 : Kleene3) (v2 : Kleene3),
       v1 || v2 = Kleene3.true <-> v1 = Kleene3.true \/ v2 = Kleene3.true.
@@ -494,11 +496,11 @@ Proof.
       * ipso &e.
 Qed.
 
-End truth. (* Kleene3.Strong.disjunction.truth *)
+End truth. (* Kleene3.Strong.Law.disjunction.truth *)
 
-Module falsity. (* Kleene3.Strong.disjunction.falsity *)
+Module falsity. (* Kleene3.Strong.Law.disjunction.falsity *)
 
-(* Kleene3.Strong.disjunction.falsity.specification *)
+(* Kleene3.Strong.Law.disjunction.falsity.specification *)
 Theorem specification
   : forall (v1 : Kleene3) (v2 : Kleene3),
       v1 || v2 = Kleene3.false <-> v1 = Kleene3.false /\ v2 = Kleene3.false.
@@ -537,13 +539,13 @@ Proof.
       ipso &e.
 Qed.
 
-End falsity. (* Kleene3.Strong.disjunction.falsity *)
+End falsity. (* Kleene3.Strong.Law.disjunction.falsity *)
 
-End disjunction. (* Kleene3.Strong.disjunction *)
+End disjunction. (* Kleene3.Strong.Law.disjunction *)
 
-Module implication. (* Kleene3.Strong.implication *)
+Module implication. (* Kleene3.Strong.Law.implication *)
 
-(* Kleene3.Strong.implication.contraposition *)
+(* Kleene3.Strong.Law.implication.contraposition *)
 Theorem contraposition
   : forall (v1 : Kleene3) (v2 : Kleene3), implies v1 v2 = implies (! v2) (! v1).
 Proof.
@@ -552,11 +554,11 @@ Proof.
   match v1 with | | | end; match v2 with | | | end; quod idem est.
 Qed.
 
-End implication. (* Kleene3.Strong.implication *)
+End implication. (* Kleene3.Strong.Law.implication *)
 
-Module conversion. (* Kleene3.Strong.conversion *)
+Module conversion. (* Kleene3.Strong.Law.conversion *)
 
-(* Kleene3.Strong.conversion.conjunction *)
+(* Kleene3.Strong.Law.conversion.conjunction *)
 Theorem conjunction
   : forall (b1 : Bool) (b2 : Bool),
       Kleene3.convert.from.bool (Bool.and b1 b2)
@@ -566,7 +568,7 @@ Proof.
   match b1 with | | end; match b2 with | | end; quod idem est.
 Qed.
 
-(* Kleene3.Strong.conversion.disjunction *)
+(* Kleene3.Strong.Law.conversion.disjunction *)
 Theorem disjunction
   : forall (b1 : Bool) (b2 : Bool),
       Kleene3.convert.from.bool (Bool.or b1 b2)
@@ -576,7 +578,7 @@ Proof.
   match b1 with | | end; match b2 with | | end; quod idem est.
 Qed.
 
-(* Kleene3.Strong.conversion.implication *)
+(* Kleene3.Strong.Law.conversion.implication *)
 Theorem implication
   : forall (b1 : Bool) (b2 : Bool),
       Kleene3.convert.from.bool (Bool.or (Bool.negate b1) b2)
@@ -587,13 +589,13 @@ Proof.
   match b1 with | | end; match b2 with | | end; quod idem est.
 Qed.
 
-End conversion. (* Kleene3.Strong.conversion *)
+End conversion. (* Kleene3.Strong.Law.conversion *)
 
-Module testing. (* Kleene3.Strong.testing *)
+Module testing. (* Kleene3.Strong.Law.testing *)
 
-Module truth. (* Kleene3.Strong.testing.truth *)
+Module truth. (* Kleene3.Strong.Law.testing.truth *)
 
-(* Kleene3.Strong.testing.truth.conjunction *)
+(* Kleene3.Strong.Law.testing.truth.conjunction *)
 Theorem conjunction
   : forall (v1 : Kleene3) (v2 : Kleene3),
       Kleene3.test.true (v1 && v2) = Bool.and (Kleene3.test.true v1) (Kleene3.test.true v2).
@@ -602,7 +604,7 @@ Proof.
   match &v1 with | | | end; match &v2 with | | | end; quod idem est.
 Qed.
 
-(* Kleene3.Strong.testing.truth.disjunction *)
+(* Kleene3.Strong.Law.testing.truth.disjunction *)
 Theorem disjunction
   : forall (v1 : Kleene3) (v2 : Kleene3),
       Kleene3.test.true (v1 || v2) = Bool.or (Kleene3.test.true v1) (Kleene3.test.true v2).
@@ -611,11 +613,11 @@ Proof.
   match &v1 with | | | end; match &v2 with | | | end; quod idem est.
 Qed.
 
-End truth. (* Kleene3.Strong.testing.truth *)
+End truth. (* Kleene3.Strong.Law.testing.truth *)
 
-Module falsity. (* Kleene3.Strong.testing.falsity *)
+Module falsity. (* Kleene3.Strong.Law.testing.falsity *)
 
-(* Kleene3.Strong.testing.falsity.conjunction *)
+(* Kleene3.Strong.Law.testing.falsity.conjunction *)
 Theorem conjunction
   : forall (v1 : Kleene3) (v2 : Kleene3),
       Kleene3.test.not.false (v1 && v2)
@@ -625,7 +627,7 @@ Proof.
   match &v1 with | | | end; match &v2 with | | | end; quod idem est.
 Qed.
 
-(* Kleene3.Strong.testing.falsity.disjunction *)
+(* Kleene3.Strong.Law.testing.falsity.disjunction *)
 Theorem disjunction
   : forall (v1 : Kleene3) (v2 : Kleene3),
       Kleene3.test.not.false (v1 || v2)
@@ -635,15 +637,15 @@ Proof.
   match &v1 with | | | end; match &v2 with | | | end; quod idem est.
 Qed.
 
-End falsity. (* Kleene3.Strong.testing.falsity *)
+End falsity. (* Kleene3.Strong.Law.testing.falsity *)
 
-End testing. (* Kleene3.Strong.testing *)
+End testing. (* Kleene3.Strong.Law.testing *)
 
-Module information. (* Kleene3.Strong.information *)
+Module information. (* Kleene3.Strong.Law.information *)
 
-Module monotonicity. (* Kleene3.Strong.information.monotonicity *)
+Module monotonicity. (* Kleene3.Strong.Law.information.monotonicity *)
 
-(* Kleene3.Strong.information.monotonicity.conjunction *)
+(* Kleene3.Strong.Law.information.monotonicity.conjunction *)
 Theorem conjunction
   : forall {v1 : Kleene3} {v1' : Kleene3} {v2 : Kleene3} {v2' : Kleene3},
       v1 [= v1' -> v2 [= v2' -> v1 && v2 [= v1' && v2'.
@@ -673,7 +675,7 @@ Proof.
     ipso (disjoin _, (refl (&v1' && &v2'))).
 Qed.
 
-(* Kleene3.Strong.information.monotonicity.disjunction *)
+(* Kleene3.Strong.Law.information.monotonicity.disjunction *)
 Theorem disjunction
   : forall {v1 : Kleene3} {v1' : Kleene3} {v2 : Kleene3} {v2' : Kleene3},
       v1 [= v1' -> v2 [= v2' -> v1 || v2 [= v1' || v2'.
@@ -703,7 +705,7 @@ Proof.
     ipso (disjoin _, (refl (&v1' || &v2'))).
 Qed.
 
-(* Kleene3.Strong.information.monotonicity.implication *)
+(* Kleene3.Strong.Law.information.monotonicity.implication *)
 Theorem implication
   : forall {v1 : Kleene3} {v1' : Kleene3} {v2 : Kleene3} {v2' : Kleene3},
       v1 [= v1' -> v2 [= v2' -> implies v1 v2 [= implies v1' v2'.
@@ -714,15 +716,15 @@ Proof.
     (information.monotonicity.disjunction (Kleene3.information.monotonicity.negation &h1) &h2).
 Qed.
 
-End monotonicity. (* Kleene3.Strong.information.monotonicity *)
+End monotonicity. (* Kleene3.Strong.Law.information.monotonicity *)
 
-End information. (* Kleene3.Strong.information *)
+End information. (* Kleene3.Strong.Law.information *)
 
-Module all. (* Kleene3.Strong.all *)
+Module all. (* Kleene3.Strong.Law.all *)
 
-Module truth. (* Kleene3.Strong.all.truth *)
+Module truth. (* Kleene3.Strong.Law.all.truth *)
 
-(* Kleene3.Strong.all.truth.specification *)
+(* Kleene3.Strong.Law.all.truth.specification *)
 Theorem specification
   : forall (l : List Kleene3),
       all l = Kleene3.true <-> List.All (fun (v : Kleene3) . v = Kleene3.true) l.
@@ -742,12 +744,12 @@ Proof.
       ipso (modus aequans &c, (conjoin &a, (modus aequans &IH, &b))).
 Qed.
 
-End truth. (* Kleene3.Strong.all.truth *)
+End truth. (* Kleene3.Strong.Law.all.truth *)
 
-Module falsity. (* Kleene3.Strong.all.falsity *)
+Module falsity. (* Kleene3.Strong.Law.all.falsity *)
 
 (* A [false] decides the conjunction of a list, whatever the other values are. *)
-(* Kleene3.Strong.all.falsity.specification *)
+(* Kleene3.Strong.Law.all.falsity.specification *)
 Theorem specification
   : forall (l : List Kleene3),
       all l = Kleene3.false <-> List.Any (fun (v : Kleene3) . v = Kleene3.false) l.
@@ -769,13 +771,13 @@ Proof.
       * ipso (modus aequans &c, (disjoin _, (modus aequans &IH, &b))).
 Qed.
 
-End falsity. (* Kleene3.Strong.all.falsity *)
+End falsity. (* Kleene3.Strong.Law.all.falsity *)
 
-Module distributivity. (* Kleene3.Strong.all.distributivity *)
+Module distributivity. (* Kleene3.Strong.Law.all.distributivity *)
 
-Module over. (* Kleene3.Strong.all.distributivity.over *)
+Module over. (* Kleene3.Strong.Law.all.distributivity.over *)
 
-(* Kleene3.Strong.all.distributivity.over.concatenation *)
+(* Kleene3.Strong.Law.all.distributivity.over.concatenation *)
 Theorem concatenation
   : forall (l1 : List Kleene3) (l2 : List Kleene3), all (l1 ++ l2) = all l1 && all l2.
 Proof.
@@ -786,13 +788,13 @@ Proof.
   ipso (List.summation.concatenation (M := &m) (fun (v : Kleene3) . v) &l1 &l2).
 Qed.
 
-End over. (* Kleene3.Strong.all.distributivity.over *)
+End over. (* Kleene3.Strong.Law.all.distributivity.over *)
 
-End distributivity. (* Kleene3.Strong.all.distributivity *)
+End distributivity. (* Kleene3.Strong.Law.all.distributivity *)
 
-Module De. (* Kleene3.Strong.all.De *)
+Module De. (* Kleene3.Strong.Law.all.De *)
 
-(* Kleene3.Strong.all.De.Morgan *)
+(* Kleene3.Strong.Law.all.De.Morgan *)
 Theorem Morgan : forall (l : List Kleene3), ! (all l) = any (List.map Kleene3.negate l).
 Proof.
   intros l.
@@ -803,9 +805,9 @@ Proof.
     ipso &c.
 Qed.
 
-End De. (* Kleene3.Strong.all.De *)
+End De. (* Kleene3.Strong.Law.all.De *)
 
-(* Kleene3.Strong.all.conversion *)
+(* Kleene3.Strong.Law.all.conversion *)
 Theorem conversion
   : forall (l : List Bool),
       Kleene3.convert.from.bool (List.summation Bool.and Bool.true (fun (b : Bool) . b) l)
@@ -820,9 +822,9 @@ Proof.
     ipso &c.
 Qed.
 
-Module information. (* Kleene3.Strong.all.information *)
+Module information. (* Kleene3.Strong.Law.all.information *)
 
-(* Kleene3.Strong.all.information.monotonicity *)
+(* Kleene3.Strong.Law.all.information.monotonicity *)
 Theorem monotonicity
   : forall {X : Type} (f : X -> Kleene3) (g : X -> Kleene3) (l : List X),
       List.All (fun (x : X) . f x [= g x) l -> all (List.map f l) [= all (List.map g l).
@@ -836,16 +838,16 @@ Proof.
     ipso (information.monotonicity.conjunction &a (&IH &b)).
 Qed.
 
-End information. (* Kleene3.Strong.all.information *)
+End information. (* Kleene3.Strong.Law.all.information *)
 
-End all. (* Kleene3.Strong.all *)
+End all. (* Kleene3.Strong.Law.all *)
 
-Module any. (* Kleene3.Strong.any *)
+Module any. (* Kleene3.Strong.Law.any *)
 
-Module truth. (* Kleene3.Strong.any.truth *)
+Module truth. (* Kleene3.Strong.Law.any.truth *)
 
 (* A [true] decides the disjunction of a list, whatever the other values are. *)
-(* Kleene3.Strong.any.truth.specification *)
+(* Kleene3.Strong.Law.any.truth.specification *)
 Theorem specification
   : forall (l : List Kleene3),
       any l = Kleene3.true <-> List.Any (fun (v : Kleene3) . v = Kleene3.true) l.
@@ -867,11 +869,11 @@ Proof.
       * ipso (modus aequans &c, (disjoin _, (modus aequans &IH, &b))).
 Qed.
 
-End truth. (* Kleene3.Strong.any.truth *)
+End truth. (* Kleene3.Strong.Law.any.truth *)
 
-Module falsity. (* Kleene3.Strong.any.falsity *)
+Module falsity. (* Kleene3.Strong.Law.any.falsity *)
 
-(* Kleene3.Strong.any.falsity.specification *)
+(* Kleene3.Strong.Law.any.falsity.specification *)
 Theorem specification
   : forall (l : List Kleene3),
       any l = Kleene3.false <-> List.All (fun (v : Kleene3) . v = Kleene3.false) l.
@@ -891,13 +893,13 @@ Proof.
       ipso (modus aequans &c, (conjoin &a, (modus aequans &IH, &b))).
 Qed.
 
-End falsity. (* Kleene3.Strong.any.falsity *)
+End falsity. (* Kleene3.Strong.Law.any.falsity *)
 
-Module distributivity. (* Kleene3.Strong.any.distributivity *)
+Module distributivity. (* Kleene3.Strong.Law.any.distributivity *)
 
-Module over. (* Kleene3.Strong.any.distributivity.over *)
+Module over. (* Kleene3.Strong.Law.any.distributivity.over *)
 
-(* Kleene3.Strong.any.distributivity.over.concatenation *)
+(* Kleene3.Strong.Law.any.distributivity.over.concatenation *)
 Theorem concatenation
   : forall (l1 : List Kleene3) (l2 : List Kleene3), any (l1 ++ l2) = any l1 || any l2.
 Proof.
@@ -908,13 +910,13 @@ Proof.
   ipso (List.summation.concatenation (M := &m) (fun (v : Kleene3) . v) &l1 &l2).
 Qed.
 
-End over. (* Kleene3.Strong.any.distributivity.over *)
+End over. (* Kleene3.Strong.Law.any.distributivity.over *)
 
-End distributivity. (* Kleene3.Strong.any.distributivity *)
+End distributivity. (* Kleene3.Strong.Law.any.distributivity *)
 
-Module De. (* Kleene3.Strong.any.De *)
+Module De. (* Kleene3.Strong.Law.any.De *)
 
-(* Kleene3.Strong.any.De.Morgan *)
+(* Kleene3.Strong.Law.any.De.Morgan *)
 Theorem Morgan : forall (l : List Kleene3), ! (any l) = all (List.map Kleene3.negate l).
 Proof.
   intros l.
@@ -925,9 +927,9 @@ Proof.
     ipso &c.
 Qed.
 
-End De. (* Kleene3.Strong.any.De *)
+End De. (* Kleene3.Strong.Law.any.De *)
 
-(* Kleene3.Strong.any.conversion *)
+(* Kleene3.Strong.Law.any.conversion *)
 Theorem conversion
   : forall (l : List Bool),
       Kleene3.convert.from.bool (List.summation Bool.or Bool.false (fun (b : Bool) . b) l)
@@ -942,9 +944,9 @@ Proof.
     ipso &c.
 Qed.
 
-Module information. (* Kleene3.Strong.any.information *)
+Module information. (* Kleene3.Strong.Law.any.information *)
 
-(* Kleene3.Strong.any.information.monotonicity *)
+(* Kleene3.Strong.Law.any.information.monotonicity *)
 Theorem monotonicity
   : forall {X : Type} (f : X -> Kleene3) (g : X -> Kleene3) (l : List X),
       List.All (fun (x : X) . f x [= g x) l -> any (List.map f l) [= any (List.map g l).
@@ -958,9 +960,11 @@ Proof.
     ipso (information.monotonicity.disjunction &a (&IH &b)).
 Qed.
 
-End information. (* Kleene3.Strong.any.information *)
+End information. (* Kleene3.Strong.Law.any.information *)
 
-End any. (* Kleene3.Strong.any *)
+End any. (* Kleene3.Strong.Law.any *)
+
+End Law. (* Kleene3.Strong.Law *)
 
 End Strong. (* Kleene3.Strong *)
 
@@ -971,27 +975,27 @@ Export (notations) Kleene3.Strong.
 Instance Kleene3_strong_and_monoid
   : Monoid Kleene3.Strong.and Kleene3.true :=
   {| Monoid.semigroup      :=
-      {| Semi.Group.associativity := Kleene3.Strong.conjunction.associativity |}
-   ; Monoid.identity       := Kleene3.Strong.conjunction.identity |}.
+      {| Semi.Group.associativity := Kleene3.Strong.Law.conjunction.associativity |}
+   ; Monoid.identity       := Kleene3.Strong.Law.conjunction.identity |}.
 
 Instance Kleene3_strong_or_monoid
   : Monoid Kleene3.Strong.or Kleene3.false :=
   {| Monoid.semigroup      :=
-      {| Semi.Group.associativity := Kleene3.Strong.disjunction.associativity |}
-   ; Monoid.identity       := Kleene3.Strong.disjunction.identity |}.
+      {| Semi.Group.associativity := Kleene3.Strong.Law.disjunction.associativity |}
+   ; Monoid.identity       := Kleene3.Strong.Law.disjunction.identity |}.
 
 Instance Kleene3_strong_and_commutative
   : Commutative Kleene3.Strong.and :=
-  {| Commutative.commutativity := Kleene3.Strong.conjunction.commutativity |}.
+  {| Commutative.commutativity := Kleene3.Strong.Law.conjunction.commutativity |}.
 
 Instance Kleene3_strong_or_commutative
   : Commutative Kleene3.Strong.or :=
-  {| Commutative.commutativity := Kleene3.Strong.disjunction.commutativity |}.
+  {| Commutative.commutativity := Kleene3.Strong.Law.disjunction.commutativity |}.
 
 Instance Kleene3_strong_and_idempotent
   : Idempotent Kleene3.Strong.and :=
-  {| Idempotent.idempotence := Kleene3.Strong.conjunction.idempotence |}.
+  {| Idempotent.idempotence := Kleene3.Strong.Law.conjunction.idempotence |}.
 
 Instance Kleene3_strong_or_idempotent
   : Idempotent Kleene3.Strong.or :=
-  {| Idempotent.idempotence := Kleene3.Strong.disjunction.idempotence |}.
+  {| Idempotent.idempotence := Kleene3.Strong.Law.disjunction.idempotence |}.

@@ -251,9 +251,20 @@ Fixpoint member {A : Type} {C : Comparable A} (a : A) (x : Plus A) : Bool :=
 
 End test. (* List.Plus.test *)
 
-Module concatenation. (* List.Plus.concatenation *)
+(* A non-empty list walks as the list it forgets into. *)
+Instance List_Plus_iterable
+  : forall {A : Type}, Iterable (Plus A) A :=
+  fun (A : Type) .
+    ({| Iterable.State := List A
+      ; Iterable.seed := fun (x : Plus A) . convert.into.list x
+      ; Iterable.iterator :=
+          {| Iterator.next := fun (l : List A) . List.pop l ; Iterator.wf := List.wf |} |}).
 
-(* List.Plus.concatenation.associativity *)
+Module Law. (* List.Plus.Law *)
+
+Module concatenation. (* List.Plus.Law.concatenation *)
+
+(* List.Plus.Law.concatenation.associativity *)
 Theorem associativity
   : forall {A : Type} (x : Plus A) (y : Plus A)
       (z : Plus A),
@@ -266,15 +277,15 @@ Proof.
   quod idem est.
 Qed.
 
-End concatenation. (* List.Plus.concatenation *)
+End concatenation. (* List.Plus.Law.concatenation *)
 
-Module length. (* List.Plus.length *)
+Module length. (* List.Plus.Law.length *)
 
-Module additivity. (* List.Plus.length.additivity *)
+Module additivity. (* List.Plus.Law.length.additivity *)
 
-Module over. (* List.Plus.length.additivity.over *)
+Module over. (* List.Plus.Law.length.additivity.over *)
 
-(* List.Plus.length.additivity.over.concatenation *)
+(* List.Plus.Law.length.additivity.over.concatenation *)
 Theorem concatenation
   : forall {A : Type} (x : Plus A) (y : Plus A),
       length (x ++ y) = (length x + length y)%nat_fast.
@@ -290,19 +301,19 @@ Proof.
     quod idem est.
 Qed.
 
-End over. (* List.Plus.length.additivity.over *)
+End over. (* List.Plus.Law.length.additivity.over *)
 
-End additivity. (* List.Plus.length.additivity *)
+End additivity. (* List.Plus.Law.length.additivity *)
 
-End length. (* List.Plus.length *)
+End length. (* List.Plus.Law.length *)
 
-Module membership. (* List.Plus.membership *)
+Module membership. (* List.Plus.Law.membership *)
 
-Module distributivity. (* List.Plus.membership.distributivity *)
+Module distributivity. (* List.Plus.Law.membership.distributivity *)
 
-Module over. (* List.Plus.membership.distributivity.over *)
+Module over. (* List.Plus.Law.membership.distributivity.over *)
 
-(* List.Plus.membership.distributivity.over.concatenation *)
+(* List.Plus.Law.membership.distributivity.over.concatenation *)
 Theorem concatenation
   : forall {A : Type} (a : A) (x : Plus A) (y : Plus A),
       (x ++ y) contains_member a <-> x contains_member a \/ y contains_member a.
@@ -334,11 +345,11 @@ Proof.
         ipso (disjoin _, h').
 Qed.
 
-End over. (* List.Plus.membership.distributivity.over *)
+End over. (* List.Plus.Law.membership.distributivity.over *)
 
-End distributivity. (* List.Plus.membership.distributivity *)
+End distributivity. (* List.Plus.Law.membership.distributivity *)
 
-(* List.Plus.membership.reflection *)
+(* List.Plus.Law.membership.reflection *)
 Theorem reflection
   : forall {A : Type} {C : Comparable A} (a : A) (x : Plus A),
       Assert (test.member a x) <-> x contains_member a.
@@ -363,17 +374,17 @@ Proof.
 Qed.
 
 #[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@List.Plus.membership.reflection) :: known ().
+  fun () => constr:(@List.Plus.Law.membership.reflection) :: known ().
 
-End membership. (* List.Plus.membership *)
+End membership. (* List.Plus.Law.membership *)
 
-Module reversal. (* List.Plus.reversal *)
+Module reversal. (* List.Plus.Law.reversal *)
 
-Module antidistributivity. (* List.Plus.reversal.antidistributivity *)
+Module antidistributivity. (* List.Plus.Law.reversal.antidistributivity *)
 
-Module over. (* List.Plus.reversal.antidistributivity.over *)
+Module over. (* List.Plus.Law.reversal.antidistributivity.over *)
 
-(* List.Plus.reversal.antidistributivity.over.concatenation *)
+(* List.Plus.Law.reversal.antidistributivity.over.concatenation *)
 Theorem concatenation
   : forall {A : Type} (x : Plus A) (y : Plus A),
       reverse (x ++ y) = reverse y ++ reverse x.
@@ -385,11 +396,11 @@ Proof.
   ipso (concatenation.associativity (reverse y) (reverse x') [a]).
 Qed.
 
-End over. (* List.Plus.reversal.antidistributivity.over *)
+End over. (* List.Plus.Law.reversal.antidistributivity.over *)
 
-End antidistributivity. (* List.Plus.reversal.antidistributivity *)
+End antidistributivity. (* List.Plus.Law.reversal.antidistributivity *)
 
-(* List.Plus.reversal.involution *)
+(* List.Plus.Law.reversal.involution *)
 Theorem involution
   : forall {A : Type} (x : Plus A), reverse (reverse x) = x.
 Proof.
@@ -402,11 +413,11 @@ Proof.
   quod idem est.
 Qed.
 
-End reversal. (* List.Plus.reversal *)
+End reversal. (* List.Plus.Law.reversal *)
 
-Module mapping. (* List.Plus.mapping *)
+Module mapping. (* List.Plus.Law.mapping *)
 
-(* List.Plus.mapping.identity *)
+(* List.Plus.Law.mapping.identity *)
 Theorem identity
   : forall (A : Type) (x : Plus A), map (fun (a : A) . a) x = x.
 Proof.
@@ -417,7 +428,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* List.Plus.mapping.composition *)
+(* List.Plus.Law.mapping.composition *)
 Theorem composition
   : forall (A : Type) (B : Type) (C : Type) (f : A -> B) (g : B -> C)
       (x : Plus A),
@@ -430,9 +441,9 @@ Proof.
   quod idem est.
 Qed.
 
-Module preservation. (* List.Plus.mapping.preservation *)
+Module preservation. (* List.Plus.Law.mapping.preservation *)
 
-(* List.Plus.mapping.preservation.membership *)
+(* List.Plus.Law.mapping.preservation.membership *)
 Theorem membership
   : forall {A : Type} {B : Type} (f : A -> B) (a : A) (x : Plus A),
       x contains_member a -> (map f x) contains_member f a.
@@ -455,17 +466,17 @@ Proof.
     + ipso (disjoin _, (IH h')).
 Qed.
 
-End preservation. (* List.Plus.mapping.preservation *)
+End preservation. (* List.Plus.Law.mapping.preservation *)
 
-End mapping. (* List.Plus.mapping *)
+End mapping. (* List.Plus.Law.mapping *)
 
-Module maximum. (* List.Plus.maximum *)
+Module maximum. (* List.Plus.Law.maximum *)
 
 (* Neither law below needs a premise that the list is non-empty, nor reads a
  * [Some]: what [List] states around an [Option] is stated here about the
  * element itself.
  *)
-(* List.Plus.maximum.bound *)
+(* List.Plus.Law.maximum.bound *)
 Theorem bound
   : forall {A : Type} {le : A -> A -> Bool},
       (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
@@ -496,7 +507,7 @@ Proof.
       * ipso (transitive a (maximum le x') b (IH a m) ha).
 Qed.
 
-(* List.Plus.maximum.membership *)
+(* List.Plus.Law.maximum.membership *)
 Theorem membership
   : forall {A : Type} (le : A -> A -> Bool) (x : Plus A),
       x contains_member maximum le x.
@@ -509,11 +520,11 @@ Proof.
   - ipso (disjoin (refl b), _).
 Qed.
 
-End maximum. (* List.Plus.maximum *)
+End maximum. (* List.Plus.Law.maximum *)
 
-Module minimum. (* List.Plus.minimum *)
+Module minimum. (* List.Plus.Law.minimum *)
 
-(* List.Plus.minimum.bound *)
+(* List.Plus.Law.minimum.bound *)
 Theorem bound
   : forall {A : Type} {le : A -> A -> Bool},
       (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
@@ -544,7 +555,7 @@ Proof.
       * ipso (IH a m).
 Qed.
 
-(* List.Plus.minimum.membership *)
+(* List.Plus.Law.minimum.membership *)
 Theorem membership
   : forall {A : Type} (le : A -> A -> Bool) (x : Plus A),
       x contains_member minimum le x.
@@ -557,19 +568,19 @@ Proof.
   - ipso (disjoin _, IH).
 Qed.
 
-End minimum. (* List.Plus.minimum *)
+End minimum. (* List.Plus.Law.minimum *)
 
-Module conversion. (* List.Plus.conversion *)
+Module conversion. (* List.Plus.Law.conversion *)
 
 (* The three laws below say that [convert.into.list] keeps the join, the
  * count and membership, so a statement about a [List.Plus] can be moved to
  * its list and a [List] law brought back.
  *)
-Module distributivity. (* List.Plus.conversion.distributivity *)
+Module distributivity. (* List.Plus.Law.conversion.distributivity *)
 
-Module over. (* List.Plus.conversion.distributivity.over *)
+Module over. (* List.Plus.Law.conversion.distributivity.over *)
 
-(* List.Plus.conversion.distributivity.over.concatenation *)
+(* List.Plus.Law.conversion.distributivity.over.concatenation *)
 Theorem concatenation
   : forall {A : Type} (x : Plus A) (y : Plus A),
       convert.into.list (x ++ y) = List.concat (convert.into.list x) (convert.into.list y).
@@ -581,11 +592,11 @@ Proof.
   quod idem est.
 Qed.
 
-End over. (* List.Plus.conversion.distributivity.over *)
+End over. (* List.Plus.Law.conversion.distributivity.over *)
 
-End distributivity. (* List.Plus.conversion.distributivity *)
+End distributivity. (* List.Plus.Law.conversion.distributivity *)
 
-(* List.Plus.conversion.length *)
+(* List.Plus.Law.conversion.length *)
 Theorem length
   : forall {A : Type} (x : Plus A),
       List.length (convert.into.list x) = length x.
@@ -597,7 +608,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* List.Plus.conversion.membership *)
+(* List.Plus.Law.conversion.membership *)
 Theorem membership
   : forall {A : Type} (a : A) (x : Plus A),
       x contains_member a <-> List.Contains a (convert.into.list x).
@@ -629,7 +640,7 @@ Qed.
  * else: on a list that came from here it is always a [Some], and what it
  * wraps is the answer this type gives outright.
  *)
-(* List.Plus.conversion.maximum *)
+(* List.Plus.Law.conversion.maximum *)
 Theorem maximum
   : forall {A : Type} (le : A -> A -> Bool) (x : Plus A),
       List.maximum le (convert.into.list x) = Some (maximum le x).
@@ -642,7 +653,7 @@ Proof.
   match (le a (maximum le x')) with end |- s; quod idem est.
 Qed.
 
-(* List.Plus.conversion.minimum *)
+(* List.Plus.Law.conversion.minimum *)
 Theorem minimum
   : forall {A : Type} (le : A -> A -> Bool) (x : Plus A),
       List.minimum le (convert.into.list x) = Some (minimum le x).
@@ -655,11 +666,11 @@ Proof.
   match (le a (minimum le x')) with end |- s; quod idem est.
 Qed.
 
-End conversion. (* List.Plus.conversion *)
+End conversion. (* List.Plus.Law.conversion *)
 
-Module equality. (* List.Plus.equality *)
+Module equality. (* List.Plus.Law.equality *)
 
-(* List.Plus.equality.reflection *)
+(* List.Plus.Law.equality.reflection *)
 Theorem reflection
   : forall {A : Type} {C : Comparable A} (x : Plus A) (y : Plus A),
       equal_to Comparable.equal_to x y = true <-> x = y.
@@ -699,22 +710,13 @@ Proof.
 Qed.
 
 #[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@List.Plus.equality.reflection) :: known ().
+  fun () => constr:(@List.Plus.Law.equality.reflection) :: known ().
 
-End equality. (* List.Plus.equality *)
+End equality. (* List.Plus.Law.equality *)
 
-(* A non-empty list walks as the list it forgets into. *)
-Instance List_Plus_iterable
-  : forall {A : Type}, Iterable (Plus A) A :=
-  fun (A : Type) .
-    ({| Iterable.State := List A
-      ; Iterable.seed := fun (x : Plus A) . convert.into.list x
-      ; Iterable.iterator :=
-          {| Iterator.next := fun (l : List A) . List.pop l ; Iterator.wf := List.wf |} |}).
+Module iteration. (* List.Plus.Law.iteration *)
 
-Module iteration. (* List.Plus.iteration *)
-
-(* List.Plus.iteration.specification *)
+(* List.Plus.Law.iteration.specification *)
 Theorem specification
   : forall {A : Type} (x : Plus A),
       List.convert.from.iterator (Iterable.seed x) = convert.into.list x.
@@ -723,14 +725,16 @@ Proof.
   ipso (List.conversion.iterator.identity (convert.into.list &x)).
 Qed.
 
-End iteration. (* List.Plus.iteration *)
+End iteration. (* List.Plus.Law.iteration *)
+
+End Law. (* List.Plus.Law *)
 
 (* A list tells its values apart when its elements do. *)
 Instance List_Plus_comparable
   : forall {A : Type} {C : Comparable A}, Comparable (Plus A) :=
   fun (A : Type) (C : Comparable A) .
     ({| Comparable.equal_to := equal_to Comparable.equal_to
-      ; Comparable.reflection := equality.reflection |}).
+      ; Comparable.reflection := List.Plus.Law.equality.reflection |}).
 
 End Plus. (* List.Plus *)
 
@@ -756,13 +760,13 @@ Export (notations) List.Plus.
 Instance List_Plus_concat_semigroup
   : forall {A : Type}, Semi.Group (@List.Plus.concat A) :=
   fun (A : Type) .
-    ({| Semi.Group.associativity := @List.Plus.concatenation.associativity A |}).
+    ({| Semi.Group.associativity := @List.Plus.Law.concatenation.associativity A |}).
 
 Instance List_Plus_functor
   : Functor List.Plus :=
   {| Functor.map         := fun (A : Type) (B : Type) . List.Plus.map
-   ; Functor.identity    := @List.Plus.mapping.identity
-   ; Functor.composition := @List.Plus.mapping.composition |}.
+   ; Functor.identity    := @List.Plus.Law.mapping.identity
+   ; Functor.composition := @List.Plus.Law.mapping.composition |}.
 
 (* The count is a [Nat.Fast], which [Sized] takes as the positive case of a
  * [Nat0.Fast]: the class has to admit an empty container, this type
