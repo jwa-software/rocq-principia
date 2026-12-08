@@ -424,9 +424,15 @@ Notation "'(<)'" := LessThan (only parsing)
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
   : principia_utf8_scope.
 
-(* Utf8.compare *)
-(* [Utf8 -> Utf8 -> Comparison] *)
-Definition compare := fun (x : Utf8) (y : Utf8) . U32.compare (convert.into.u32 x) (convert.into.u32 y).
+(* Utf8.equal_to *)
+(* [Utf8 -> Utf8 -> Bool] *)
+Definition equal_to := fun (x : Utf8) (y : Utf8) .
+  Comparable.equal_to (convert.into.u32 x) (convert.into.u32 y).
+
+(* Utf8.less_than *)
+(* [Utf8 -> Utf8 -> Bool] *)
+Definition less_than := fun (x : Utf8) (y : Utf8) .
+  Ordered.less_than (convert.into.u32 x) (convert.into.u32 y).
 
 
 Module test. (* Utf8.test *)
@@ -438,8 +444,8 @@ Module bytes := bytes. (* Utf8.test.bytes *)
 (* [Utf8 -> Bool] *)
 Definition digit := fun (c : Utf8) .
   Bool.and
-    (Ordered.comparison.less_than_or_equal_to compare (Utf8.OneByte 0x30%byte I) c)
-    (Ordered.comparison.less_than_or_equal_to compare c (Utf8.OneByte 0x39%byte I)).
+    (Bool.negate (less_than c (Utf8.OneByte 0x30%byte I)))
+    (Bool.negate (less_than (Utf8.OneByte 0x39%byte I) c)).
 
 (* The letters of the English alphabet, [A] to [Z] in either case; other
  * alphabets have letters of their own.
@@ -451,16 +457,16 @@ Module en. (* Utf8.test.en *)
 (* [Utf8 -> Bool] *)
 Definition upper := fun (c : Utf8) .
   Bool.and
-    (Ordered.comparison.less_than_or_equal_to compare (Utf8.OneByte 0x41%byte I) c)
-    (Ordered.comparison.less_than_or_equal_to compare c (Utf8.OneByte 0x5a%byte I)).
+    (Bool.negate (less_than c (Utf8.OneByte 0x41%byte I)))
+    (Bool.negate (less_than (Utf8.OneByte 0x5a%byte I) c)).
 
 (* The lower case letters [a] to [z], U+0061 to U+007A. *)
 (* Utf8.test.en.lower *)
 (* [Utf8 -> Bool] *)
 Definition lower := fun (c : Utf8) .
   Bool.and
-    (Ordered.comparison.less_than_or_equal_to compare (Utf8.OneByte 0x61%byte I) c)
-    (Ordered.comparison.less_than_or_equal_to compare c (Utf8.OneByte 0x7a%byte I)).
+    (Bool.negate (less_than c (Utf8.OneByte 0x61%byte I)))
+    (Bool.negate (less_than (Utf8.OneByte 0x7a%byte I) c)).
 
 (* The ASCII letters of either case; no other letter is one of them. *)
 (* Utf8.test.en.letter *)
@@ -476,10 +482,10 @@ End en. (* Utf8.test.en *)
 (* [Utf8 -> Bool] *)
 Definition whitespace := fun (c : Utf8) .
   Bool.or
-    (Ordered.comparison.equal_to compare c (Utf8.OneByte 0x20%byte I))
+    (equal_to c (Utf8.OneByte 0x20%byte I))
     (Bool.and
-      (Ordered.comparison.less_than_or_equal_to compare (Utf8.OneByte 0x09%byte I) c)
-      (Ordered.comparison.less_than_or_equal_to compare c (Utf8.OneByte 0x0d%byte I))).
+      (Bool.negate (less_than c (Utf8.OneByte 0x09%byte I)))
+      (Bool.negate (less_than (Utf8.OneByte 0x0d%byte I) c))).
 
 Module c0. (* Utf8.test.c0 *)
 
@@ -994,6 +1000,23 @@ End u32. (* Utf8.Law.conversion.u32 *)
 
 End conversion. (* Utf8.conversion *)
 
+Module equality. (* Utf8.Law.equality *)
+
+(* Utf8.Law.equality.reflection *)
+Theorem reflection : forall (x : Utf8) (y : Utf8), equal_to x y = true <-> x = y.
+Proof.
+  intros x y.
+  simpl equal_to in |- *.
+  let proof r := Comparable.reflection (convert.into.u32 &x) (convert.into.u32 &y).
+  divide et impera.
+  - intro c.
+    ipso (conversion.u32.injectivity (modus aequans &r, &c)).
+  - intro e.
+    ipso (modus aequans &r, (congru convert.into.u32, &e)).
+Qed.
+
+End equality. (* Utf8.Law.equality *)
+
 Module order. (* Utf8.order *)
 
 Module strict. (* Utf8.Law.order.strict *)
@@ -1007,54 +1030,57 @@ Proof.
   ipso (U32.Law.order.strict.transitivity &h1 &h2).
 Qed.
 
+
+(* Utf8.Law.order.strict.irreflexivity *)
+Theorem irreflexivity : forall (x : Utf8), ~ (x < x).
+Proof.
+  intro x.
+  simpl LessThan in |- *.
+  ipso (U32.Law.order.strict.irreflexivity (convert.into.u32 &x)).
+Qed.
+
+(* Utf8.Law.order.strict.trichotomy *)
+Theorem trichotomy : forall (x : Utf8) (y : Utf8), x < y \/ x = y \/ y < x.
+Proof.
+  intros x y.
+  let proof t := U32.Law.order.strict.trichotomy (convert.into.u32 &x) (convert.into.u32 &y).
+  match &t : Disjunction with | introduction_left less | introduction_right rest end.
+  - disj &less, _.
+  - match &rest : Disjunction with | introduction_left equal | introduction_right greater end.
+    + ipso (disjoin _, (disjoin (conversion.u32.injectivity &equal), _)).
+    + ipso (disjoin _, (disjoin _, &greater)).
+Qed.
+
+(* Utf8.Law.order.strict.reflection *)
+Theorem reflection : forall (x : Utf8) (y : Utf8), less_than x y = true <-> x < y.
+Proof.
+  intros x y.
+  simpl less_than, LessThan in |- *.
+  ipso (Ordered.reflection (convert.into.u32 &x) (convert.into.u32 &y)).
+Qed.
+
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Utf8.Law1.order.strict.reflection) :: known ().
+
 End strict. (* Utf8.Law.order.strict *)
 
 End order. (* Utf8.order *)
-
-Module comparison. (* Utf8.comparison *)
-
-(* Utf8.Law.comparison.specification *)
-Theorem specification
-  : forall (x : Utf8) (y : Utf8),
-      (compare x y = Comparison.Less <-> x < y) /\ (compare x y = Comparison.Equal <-> x = y).
-Proof.
-  intros x y.
-  simpl compare, LessThan in |- *.
-  let proof s := U32.Law.comparison.specification (convert.into.u32 &x) (convert.into.u32 &y).
-  match &s with | strict equality end.
-  divide et impera.
-  - ipso &strict.
-  - divide et impera.
-    + intro c.
-      ipso (conversion.u32.injectivity (modus aequans &equality, &c)).
-    + intro e.
-      ipso (modus aequans &equality, (congru convert.into.u32, &e)).
-Qed.
-
-(* Utf8.Law.comparison.antisymmetry *)
-Theorem antisymmetry
-  : forall (x : Utf8) (y : Utf8), compare x y = Comparison.transpose (compare y x).
-Proof.
-  intros x y.
-  simpl compare in |- *.
-  ipso (U32.Law.comparison.antisymmetry (convert.into.u32 &x) (convert.into.u32 &y)).
-Qed.
-
-End comparison. (* Utf8.comparison *)
 
 End Law1. (* Utf8.Law *)
 Import Law1.
 
 Instance Utf8_comparable
   : Comparable Utf8 :=
-  Ordered.comparison.comparable comparison.specification.
+  {| Comparable.equal_to   := equal_to
+   ; Comparable.reflection := equality.reflection |}.
 
 Instance Utf8_ordered
   : Ordered (<) :=
-  Ordered.comparison.ordered
-    (@order.strict.transitivity)
-    comparison.specification
-    comparison.antisymmetry.
+  {| Ordered.less_than     := less_than
+   ; Ordered.reflection    := order.strict.reflection
+   ; Ordered.irreflexivity := order.strict.irreflexivity
+   ; Ordered.transitivity  := @order.strict.transitivity
+   ; Ordered.trichotomy    := order.strict.trichotomy |}.
 
 Module Law2. (* Utf8.Law *)
 
@@ -1183,18 +1209,16 @@ Proof.
       (Utf8.OneByte 0x09%byte I) (Utf8.OneByte 0x0d%byte I) &c.
   simpl test.whitespace in |- *.
   simpl Bool.or in |- *.
-  match (Comparable.equal_to &c (Utf8.OneByte 0x20%byte I)) with | | end |- e.
+  match (equal_to &c (Utf8.OneByte 0x20%byte I)) with | | end |- e.
   - let proof s :=
-      Comparable.reflection
-        (lt := LessThan) &c (Utf8.OneByte 0x20%byte I).
+      equality.reflection &c (Utf8.OneByte 0x20%byte I).
     divide et impera.
     + intro t.
       ipso (disjoin (modus aequans &s, &e), _).
     + intro d.
       quod idem est.
   - let proof s :=
-      Comparable.reflection
-        (lt := LessThan) &c (Utf8.OneByte 0x20%byte I).
+      equality.reflection &c (Utf8.OneByte 0x20%byte I).
     divide et impera.
     + intro t.
       ipso (disjoin _, (modus aequans &r, &t)).
@@ -1675,15 +1699,20 @@ Definition substring := fun (s : String) (start : Nat0.Fast) (len : Nat0.Fast) .
 (* Strings are ordered lexicographically by their characters' codes, a
  * proper prefix first.
  *)
-(* Utf8.String.compare *)
-(* [String -> String -> Comparison] *)
-Definition compare := fun (s : String) (t : String) .
-  List.compare Utf8.compare (convert.into.list s) (convert.into.list t).
+(* Utf8.String.equal_to *)
+(* [String -> String -> Bool] *)
+Definition equal_to := fun (s : String) (t : String) .
+  Comparable.equal_to (convert.into.list s) (convert.into.list t).
+
+(* Utf8.String.less_than *)
+(* [String -> String -> Bool] *)
+Definition less_than := fun (s : String) (t : String) .
+  Ordered.less_than (convert.into.list s) (convert.into.list t).
 
 (* Utf8.String.LessThan *)
 (* [String -> String -> Prop] *)
 Definition LessThan := fun (s : String) (t : String) .
-  List.LessThan Utf8.compare (convert.into.list s) (convert.into.list t).
+  List.LessThan Utf8.LessThan (convert.into.list s) (convert.into.list t).
 
 Notation "s < t" := (LessThan s t) (only parsing)
   : principia_utf8_string_scope.
@@ -2308,6 +2337,27 @@ Qed.
 
 End substring. (* Utf8.String.substring *)
 
+Module equality. (* Utf8.String.Law.equality *)
+
+(* Utf8.String.Law.equality.reflection *)
+Theorem reflection : forall (s : String) (t : String), equal_to s t = true <-> s = t.
+Proof.
+  intros s t.
+  match &s with | introduction l end.
+  match &t with | introduction m end.
+  simpl equal_to, convert.into.list in |- *.
+  let proof r := Comparable.reflection &l &m.
+  divide et impera.
+  - intro e.
+    ipso (congru Utf8.String.introduction, (modus aequans &r, &e)).
+  - intro e.
+    congru convert.into.list, &e |- e'.
+    simpl in &e'.
+    ipso (modus aequans &r, &e').
+Qed.
+
+End equality. (* Utf8.String.Law.equality *)
+
 Module order. (* Utf8.String.order *)
 
 Module strict. (* Utf8.String.Law.order.strict *)
@@ -2318,49 +2368,48 @@ Theorem transitivity
 Proof.
   intros s t u h1 h2.
   simpl LessThan in &h1, &h2 |- *.
-  ipso
-    (List.Law.comparison.transitivity Utf8.Utf8_ordered
-      (convert.into.list &s) (convert.into.list &t) (convert.into.list &u) &h1 &h2).
+  ipso (Ordered.transitivity _ _ _ &h1 &h2).
 Qed.
 
-End strict. (* Utf8.String.Law.order.strict *)
 
-End order. (* Utf8.String.order *)
+(* Utf8.String.Law.order.strict.irreflexivity *)
+Theorem irreflexivity : forall (s : String), ~ (LessThan s s).
+Proof.
+  intro s.
+  simpl LessThan in |- *.
+  ipso (Ordered.irreflexivity _).
+Qed.
 
-Module comparison. (* Utf8.String.comparison *)
-
-(* Utf8.String.Law.comparison.specification *)
-Theorem specification
-  : forall (s : String) (t : String),
-      (compare s t = Comparison.Less <-> (s < t)%utf8) /\ (compare s t = Comparison.Equal <-> s = t).
+(* Utf8.String.Law.order.strict.trichotomy *)
+Theorem trichotomy : forall (s : String) (t : String), LessThan s t \/ s = t \/ LessThan t s.
 Proof.
   intros s t.
   match &s with | introduction l end.
   match &t with | introduction m end.
-  simpl compare, LessThan, convert.into.list in |- *.
-  let proof x := List.Law.comparison.specification Utf8.Utf8_ordered &l &m.
-  match &x with | strict equality end.
-  divide et impera.
-  - ipso &strict.
-  - divide et impera.
-    + intro e.
-      ipso (congru Utf8.String.introduction, (modus aequans &equality, &e)).
-    + intro e.
-      congru convert.into.list, &e |- e'.
-      simpl in &e'.
-      ipso (modus aequans &equality, &e').
+  simpl LessThan, convert.into.list in |- *.
+  match (Ordered.trichotomy &l &m) : Disjunction with
+  | introduction_left less | introduction_right rest
+  end.
+  - disj &less, _.
+  - match &rest : Disjunction with | introduction_left same | introduction_right greater end.
+    + disj _, (disjoin (congru Utf8.String.introduction, &same), _).
+    + disj _, (disjoin _, &greater).
 Qed.
 
-(* Utf8.String.Law.comparison.antisymmetry *)
-Theorem antisymmetry
-  : forall (s : String) (t : String), compare s t = Comparison.transpose (compare t s).
+(* Utf8.String.Law.order.strict.reflection *)
+Theorem reflection : forall (s : String) (t : String), less_than s t = true <-> LessThan s t.
 Proof.
   intros s t.
-  simpl compare in |- *.
-  ipso (List.Law.comparison.antisymmetry Utf8.Utf8_ordered (convert.into.list &s) (convert.into.list &t)).
+  simpl less_than, LessThan in |- *.
+  ipso (Ordered.reflection _ _).
 Qed.
 
-End comparison. (* Utf8.String.comparison *)
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Utf8.String.Law.order.strict.reflection) :: known ().
+
+End strict. (* Utf8.String.Law.order.strict *)
+
+End order. (* Utf8.String.order *)
 
 Module iteration. (* Utf8.String.iteration *)
 
@@ -2377,15 +2426,17 @@ End iteration. (* Utf8.String.iteration *)
 End Law. (* Utf8.String.Law *)
 
 Instance Utf8_String_comparable
-  : Comparable Utf8.String :=
-  Ordered.comparison.comparable Utf8.String.Law.comparison.specification.
+  : Comparable String :=
+  {| Comparable.equal_to   := equal_to
+   ; Comparable.reflection := Utf8.String.Law.equality.reflection |}.
 
 Instance Utf8_String_ordered
   : Ordered LessThan :=
-  Ordered.comparison.ordered
-    (@Utf8.String.Law.order.strict.transitivity)
-    Utf8.String.Law.comparison.specification
-    Utf8.String.Law.comparison.antisymmetry.
+  {| Ordered.less_than     := less_than
+   ; Ordered.reflection    := Utf8.String.Law.order.strict.reflection
+   ; Ordered.irreflexivity := Utf8.String.Law.order.strict.irreflexivity
+   ; Ordered.transitivity  := @Utf8.String.Law.order.strict.transitivity
+   ; Ordered.trichotomy    := Utf8.String.Law.order.strict.trichotomy |}.
 
 End String. (* Utf8.String *)
 

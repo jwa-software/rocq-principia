@@ -3,6 +3,7 @@
  *)
 
 From Principia Require Import Core.All.
+From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Base.Comparison.
 From Principia Require Import Types.Former.Option.
 From Principia Require Import Types.Number.Nat.
@@ -159,11 +160,16 @@ Definition prev := fun (w : Weekday) .
   | Sunday    => Saturday
   end.
 
+(* Weekday.equal_to *)
+(* [Weekday -> Weekday -> Bool] *)
+Definition equal_to := fun (w1 : Weekday) (w2 : Weekday) .
+  Comparable.equal_to (convert.into.nat.fast w1) (convert.into.nat.fast w2).
+
 (* The order of the week, [Monday] first, read off the weekdays' places. *)
-(* Weekday.compare *)
-(* [Weekday -> Weekday -> Comparison] *)
-Definition compare := fun (w1 : Weekday) (w2 : Weekday) .
-  Nat.Fast.compare (convert.into.nat.fast w1) (convert.into.nat.fast w2).
+(* Weekday.less_than *)
+(* [Weekday -> Weekday -> Bool] *)
+Definition less_than := fun (w1 : Weekday) (w2 : Weekday) .
+  Ordered.less_than (convert.into.nat.fast w1) (convert.into.nat.fast w2).
 
 
 (* Weekday.LessThan *)
@@ -374,6 +380,23 @@ End backward. (* Weekday.Law.succession.backward *)
 
 End succession. (* Weekday.Law.succession *)
 
+Module equality. (* Weekday.Law.equality *)
+
+(* Weekday.Law.equality.reflection *)
+Theorem reflection : forall (w1 : Weekday) (w2 : Weekday), equal_to w1 w2 = true <-> w1 = w2.
+Proof.
+  intros w1 w2.
+  simpl equal_to in |- *.
+  let proof r := Comparable.reflection (convert.into.nat.fast &w1) (convert.into.nat.fast &w2).
+  divide et impera.
+  - intro c.
+    ipso (conversion.nat.fast.injectivity (modus aequans &r, &c)).
+  - intro e.
+    ipso (modus aequans &r, (congru convert.into.nat.fast, &e)).
+Qed.
+
+End equality. (* Weekday.Law.equality *)
+
 Module order. (* Weekday.Law.order *)
 
 Module strict. (* Weekday.Law.order.strict *)
@@ -388,54 +411,58 @@ Proof.
   ipso (Nat.Fast.Law.order.strict.transitivity &h1 &h2).
 Qed.
 
+
+(* Weekday.Law.order.strict.irreflexivity *)
+Theorem irreflexivity : forall (w : Weekday), ~ (LessThan w w).
+Proof.
+  intro w.
+  simpl LessThan in |- *.
+  ipso (Nat.Fast.Law.order.strict.irreflexivity (convert.into.nat.fast &w)).
+Qed.
+
+(* Weekday.Law.order.strict.trichotomy *)
+Theorem trichotomy
+  : forall (w1 : Weekday) (w2 : Weekday), LessThan w1 w2 \/ w1 = w2 \/ LessThan w2 w1.
+Proof.
+  intros w1 w2.
+  let proof t
+    := Nat.Fast.Law.order.strict.trichotomy (convert.into.nat.fast &w1) (convert.into.nat.fast &w2).
+  match &t : Disjunction with | introduction_left less | introduction_right rest end.
+  - disj &less, _.
+  - match &rest : Disjunction with | introduction_left equal | introduction_right greater end.
+    + ipso (disjoin _, (disjoin (conversion.nat.fast.injectivity &equal), _)).
+    + ipso (disjoin _, (disjoin _, &greater)).
+Qed.
+
+(* Weekday.Law.order.strict.reflection *)
+Theorem reflection : forall (w1 : Weekday) (w2 : Weekday), less_than w1 w2 = true <-> LessThan w1 w2.
+Proof.
+  intros w1 w2.
+  simpl less_than, LessThan in |- *.
+  ipso (Ordered.reflection (convert.into.nat.fast &w1) (convert.into.nat.fast &w2)).
+Qed.
+
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Weekday.Law.order.strict.reflection) :: known ().
+
 End strict. (* Weekday.Law.order.strict *)
 
 End order. (* Weekday.Law.order *)
-
-Module comparison. (* Weekday.Law.comparison *)
-
-(* Weekday.Law.comparison.specification *)
-Theorem specification
-  : forall (w1 : Weekday) (w2 : Weekday),
-      (compare w1 w2 = Comparison.Less <-> LessThan w1 w2)
-      /\ (compare w1 w2 = Comparison.Equal <-> w1 = w2).
-Proof.
-  intros w1 w2.
-  simpl compare, LessThan in |- *.
-  let proof s := Nat.Fast.Law.comparison.specification (convert.into.nat.fast &w1) (convert.into.nat.fast &w2).
-  match &s with | strict equality end.
-  divide et impera.
-  - ipso &strict.
-  - divide et impera.
-    + intro c.
-      ipso (conversion.nat.fast.injectivity (modus aequans &equality, &c)).
-    + intro e.
-      ipso (modus aequans &equality, (congru convert.into.nat.fast, &e)).
-Qed.
-
-(* Weekday.Law.comparison.antisymmetry *)
-Theorem antisymmetry
-  : forall (w1 : Weekday) (w2 : Weekday), compare w1 w2 = Comparison.transpose (compare w2 w1).
-Proof.
-  intros w1 w2.
-  simpl compare in |- *.
-  ipso (Nat.Fast.Law.comparison.antisymmetry (convert.into.nat.fast &w1) (convert.into.nat.fast &w2)).
-Qed.
-
-End comparison. (* Weekday.Law.comparison *)
 
 End Law. (* Weekday.Law *)
 
 Instance Weekday_comparable
   : Comparable Weekday :=
-  Ordered.comparison.comparable Weekday.Law.comparison.specification.
+  {| Comparable.equal_to   := equal_to
+   ; Comparable.reflection := Weekday.Law.equality.reflection |}.
 
 Instance Weekday_ordered
   : Ordered LessThan :=
-  Ordered.comparison.ordered
-    (@Weekday.Law.order.strict.transitivity)
-    Weekday.Law.comparison.specification
-    Weekday.Law.comparison.antisymmetry.
+  {| Ordered.less_than     := less_than
+   ; Ordered.reflection    := Weekday.Law.order.strict.reflection
+   ; Ordered.irreflexivity := Weekday.Law.order.strict.irreflexivity
+   ; Ordered.transitivity  := @Weekday.Law.order.strict.transitivity
+   ; Ordered.trichotomy    := Weekday.Law.order.strict.trichotomy |}.
 
 End Weekday. (* Weekday *)
 

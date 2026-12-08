@@ -13,6 +13,7 @@ From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
+From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
@@ -180,11 +181,16 @@ Definition make := fun (h : Nat0.Fast) (m : Nat0.Fast) (s : Nat0.Fast) (ns : Nat
 (* [Time] *)
 Definition midnight : Time := Time.introduction 0%nat0_fast I.
 
+(* Time.equal_to *)
+(* [Time -> Time -> Bool] *)
+Definition equal_to := fun (x1 : Time) (x2 : Time) .
+  Comparable.equal_to (convert.into.nanoseconds x1) (convert.into.nanoseconds x2).
+
 (* The order of time within the day. *)
-(* Time.compare *)
-(* [Time -> Time -> Comparison] *)
-Definition compare := fun (x1 : Time) (x2 : Time) .
-  Nat0.Fast.compare (convert.into.nanoseconds x1) (convert.into.nanoseconds x2).
+(* Time.less_than *)
+(* [Time -> Time -> Bool] *)
+Definition less_than := fun (x1 : Time) (x2 : Time) .
+  Ordered.less_than (convert.into.nanoseconds x1) (convert.into.nanoseconds x2).
 
 
 (* [x1] comes before [x2] in the day. *)
@@ -596,6 +602,23 @@ Qed.
 
 End making. (* Time.Law.making *)
 
+Module equality. (* Time.Law.equality *)
+
+(* Time.Law.equality.reflection *)
+Theorem reflection : forall (x1 : Time) (x2 : Time), equal_to x1 x2 = true <-> x1 = x2.
+Proof.
+  intros x1 x2.
+  simpl equal_to in |- *.
+  let proof r := Comparable.reflection (convert.into.nanoseconds &x1) (convert.into.nanoseconds &x2).
+  divide et impera.
+  - intro c.
+    ipso (extensionality &x1 &x2 (modus aequans &r, &c)).
+  - intro e.
+    ipso (modus aequans &r, (congru convert.into.nanoseconds, &e)).
+Qed.
+
+End equality. (* Time.Law.equality *)
+
 Module order. (* Time.Law.order *)
 
 Module strict. (* Time.Law.order.strict *)
@@ -610,59 +633,57 @@ Proof.
   ipso (Nat0.Fast.Law.order.strict.transitivity &h1 &h2).
 Qed.
 
+
+(* Time.Law.order.strict.irreflexivity *)
+Theorem irreflexivity : forall (x : Time), ~ (LessThan x x).
+Proof.
+  intro x.
+  simpl LessThan in |- *.
+  ipso (Nat0.Fast.Law.order.strict.irreflexivity (convert.into.nanoseconds &x)).
+Qed.
+
+(* Time.Law.order.strict.trichotomy *)
+Theorem trichotomy
+  : forall (x1 : Time) (x2 : Time), LessThan x1 x2 \/ x1 = x2 \/ LessThan x2 x1.
+Proof.
+  intros x1 x2.
+  let proof t := Nat0.Fast.Law.order.strict.trichotomy (convert.into.nanoseconds &x1) (convert.into.nanoseconds &x2).
+  match &t : Disjunction with | introduction_left less | introduction_right rest end.
+  - disj &less, _.
+  - match &rest : Disjunction with | introduction_left equal | introduction_right greater end.
+    + ipso (disjoin _, (disjoin (extensionality &x1 &x2 &equal), _)).
+    + ipso (disjoin _, (disjoin _, &greater)).
+Qed.
+
+(* Time.Law.order.strict.reflection *)
+Theorem reflection : forall (x1 : Time) (x2 : Time), less_than x1 x2 = true <-> LessThan x1 x2.
+Proof.
+  intros x1 x2.
+  simpl less_than, LessThan in |- *.
+  ipso (Ordered.reflection (convert.into.nanoseconds &x1) (convert.into.nanoseconds &x2)).
+Qed.
+
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Time.Law.order.strict.reflection) :: known ().
+
 End strict. (* Time.Law.order.strict *)
 
 End order. (* Time.Law.order *)
-
-Module comparison. (* Time.Law.comparison *)
-
-(* Time.Law.comparison.specification *)
-Theorem specification
-  : forall (x1 : Time) (x2 : Time),
-      (compare x1 x2 = Comparison.Less <-> (x1 < x2)%time)
-      /\ (compare x1 x2 = Comparison.Equal <-> x1 = x2).
-Proof.
-  intros x1 x2.
-  simpl compare, LessThan in |- *.
-  let proof s :=
-    Nat0.Fast.Law.comparison.specification
-      (convert.into.nanoseconds &x1) (convert.into.nanoseconds &x2).
-  match &s with | strict equality end.
-  divide et impera.
-  - ipso &strict.
-  - divide et impera.
-    + intro c.
-      ipso (extensionality &x1 &x2 (modus aequans &equality, &c)).
-    + intro e.
-      ipso (modus aequans &equality, (congru convert.into.nanoseconds, &e)).
-Qed.
-
-(* Time.Law.comparison.antisymmetry *)
-Theorem antisymmetry
-  : forall (x1 : Time) (x2 : Time),
-      compare x1 x2 = Comparison.transpose (compare x2 x1).
-Proof.
-  intros x1 x2.
-  simpl compare in |- *.
-  let proof facto := Nat0.Fast.Law.comparison.antisymmetry
-    (convert.into.nanoseconds &x1) (convert.into.nanoseconds &x2).
-  ipso facto.
-Qed.
-
-End comparison. (* Time.Law.comparison *)
 
 End Law. (* Time.Law *)
 
 Instance Time_comparable
   : Comparable Time :=
-  Ordered.comparison.comparable Time.Law.comparison.specification.
+  {| Comparable.equal_to   := equal_to
+   ; Comparable.reflection := Time.Law.equality.reflection |}.
 
 Instance Time_ordered
   : Ordered LessThan :=
-  Ordered.comparison.ordered
-    (@Time.Law.order.strict.transitivity)
-    Time.Law.comparison.specification
-    Time.Law.comparison.antisymmetry.
+  {| Ordered.less_than     := less_than
+   ; Ordered.reflection    := Time.Law.order.strict.reflection
+   ; Ordered.irreflexivity := Time.Law.order.strict.irreflexivity
+   ; Ordered.transitivity  := @Time.Law.order.strict.transitivity
+   ; Ordered.trichotomy    := Time.Law.order.strict.trichotomy |}.
 
 (* A moment as the nanoseconds from 1970-01-01 00:00 to it, negative before
  * it; every day has the same length, so there is no leap second.
@@ -709,10 +730,15 @@ Definition day := fun (u : Unix) .
 Definition make := fun (d : Bin.Signed) (t : Time) .
   Unix.introduction ((d * nanoseconds.in'.day) + Time.convert.into.nanoseconds t)%b.
 
-(* Time.Unix.compare *)
-(* [Unix -> Unix -> Comparison] *)
-Definition compare := fun (u1 : Unix) (u2 : Unix) .
-  Bin.Signed.compare (convert.into.nanoseconds u1) (convert.into.nanoseconds u2).
+(* Time.Unix.equal_to *)
+(* [Unix -> Unix -> Bool] *)
+Definition equal_to := fun (u1 : Unix) (u2 : Unix) .
+  Comparable.equal_to (convert.into.nanoseconds u1) (convert.into.nanoseconds u2).
+
+(* Time.Unix.less_than *)
+(* [Unix -> Unix -> Bool] *)
+Definition less_than := fun (u1 : Unix) (u2 : Unix) .
+  Ordered.less_than (convert.into.nanoseconds u1) (convert.into.nanoseconds u2).
 
 
 (* [u1] comes before [u2]. *)
@@ -853,6 +879,23 @@ Qed.
 
 End making. (* Time.Unix.Law.making *)
 
+Module equality. (* Time.Unix.Law.equality *)
+
+(* Time.Unix.Law.equality.reflection *)
+Theorem reflection : forall (u1 : Unix) (u2 : Unix), equal_to u1 u2 = true <-> u1 = u2.
+Proof.
+  intros u1 u2.
+  simpl equal_to in |- *.
+  let proof r := Comparable.reflection (convert.into.nanoseconds &u1) (convert.into.nanoseconds &u2).
+  divide et impera.
+  - intro c.
+    ipso (extensionality &u1 &u2 (modus aequans &r, &c)).
+  - intro e.
+    ipso (modus aequans &r, (congru convert.into.nanoseconds, &e)).
+Qed.
+
+End equality. (* Time.Unix.Law.equality *)
+
 Module order. (* Time.Unix.Law.order *)
 
 Module strict. (* Time.Unix.Law.order.strict *)
@@ -867,46 +910,42 @@ Proof.
   ipso (Bin.Signed.Law.order.strict.transitivity &h1 &h2).
 Qed.
 
+
+(* Time.Unix.Law.order.strict.irreflexivity *)
+Theorem irreflexivity : forall (u : Unix), ~ (LessThan u u).
+Proof.
+  intro u.
+  simpl LessThan in |- *.
+  ipso (Bin.Signed.Law.order.strict.irreflexivity (convert.into.nanoseconds &u)).
+Qed.
+
+(* Time.Unix.Law.order.strict.trichotomy *)
+Theorem trichotomy
+  : forall (u1 : Unix) (u2 : Unix), LessThan u1 u2 \/ u1 = u2 \/ LessThan u2 u1.
+Proof.
+  intros u1 u2.
+  let proof t := Bin.Signed.Law.order.strict.trichotomy (convert.into.nanoseconds &u1) (convert.into.nanoseconds &u2).
+  match &t : Disjunction with | introduction_left less | introduction_right rest end.
+  - disj &less, _.
+  - match &rest : Disjunction with | introduction_left equal | introduction_right greater end.
+    + ipso (disjoin _, (disjoin (extensionality &u1 &u2 &equal), _)).
+    + ipso (disjoin _, (disjoin _, &greater)).
+Qed.
+
+(* Time.Unix.Law.order.strict.reflection *)
+Theorem reflection : forall (u1 : Unix) (u2 : Unix), less_than u1 u2 = true <-> LessThan u1 u2.
+Proof.
+  intros u1 u2.
+  simpl less_than, LessThan in |- *.
+  ipso (Ordered.reflection (convert.into.nanoseconds &u1) (convert.into.nanoseconds &u2)).
+Qed.
+
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Time.Unix.Law2.order.strict.reflection) :: known ().
+
 End strict. (* Time.Unix.Law.order.strict *)
 
 End order. (* Time.Unix.Law.order *)
-
-Module comparison. (* Time.Unix.Law.comparison *)
-
-(* Time.Unix.Law.comparison.specification *)
-Theorem specification
-  : forall (u1 : Unix) (u2 : Unix),
-      (compare u1 u2 = Comparison.Less <-> (u1 < u2)%unix)
-      /\ (compare u1 u2 = Comparison.Equal <-> u1 = u2).
-Proof.
-  intros u1 u2.
-  simpl compare, LessThan in |- *.
-  let proof s :=
-    Bin.Signed.Law.comparison.specification
-      (convert.into.nanoseconds &u1) (convert.into.nanoseconds &u2).
-  match &s with | strict equality end.
-  divide et impera.
-  - ipso &strict.
-  - divide et impera.
-    + intro c.
-      ipso (extensionality &u1 &u2 (modus aequans &equality, &c)).
-    + intro e.
-      ipso (modus aequans &equality, (congru convert.into.nanoseconds, &e)).
-Qed.
-
-(* Time.Unix.Law.comparison.antisymmetry *)
-Theorem antisymmetry
-  : forall (u1 : Unix) (u2 : Unix),
-      compare u1 u2 = Comparison.transpose (compare u2 u1).
-Proof.
-  intros u1 u2.
-  simpl compare in |- *.
-  let proof facto := Bin.Signed.Law.comparison.antisymmetry
-    (convert.into.nanoseconds &u1) (convert.into.nanoseconds &u2).
-  ipso facto.
-Qed.
-
-End comparison. (* Time.Unix.Law.comparison *)
 
 End Law2. (* Time.Unix.Law *)
 Import Law2.
@@ -914,15 +953,17 @@ Import Law2.
 Module Law := Law1 <+ Law2. (* Time.Unix.Law *)
 
 Instance Time_Unix_comparable
-  : Comparable Time.Unix :=
-  Ordered.comparison.comparable Time.Unix.Law.comparison.specification.
+  : Comparable Unix :=
+  {| Comparable.equal_to   := equal_to
+   ; Comparable.reflection := Time.Unix.Law.equality.reflection |}.
 
 Instance Time_Unix_ordered
   : Ordered LessThan :=
-  Ordered.comparison.ordered
-    (@Time.Unix.Law.order.strict.transitivity)
-    Time.Unix.Law.comparison.specification
-    Time.Unix.Law.comparison.antisymmetry.
+  {| Ordered.less_than     := less_than
+   ; Ordered.reflection    := Time.Unix.Law.order.strict.reflection
+   ; Ordered.irreflexivity := Time.Unix.Law.order.strict.irreflexivity
+   ; Ordered.transitivity  := @Time.Unix.Law.order.strict.transitivity
+   ; Ordered.trichotomy    := Time.Unix.Law.order.strict.trichotomy |}.
 
 End Unix. (* Time.Unix *)
 

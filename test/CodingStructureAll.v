@@ -3,6 +3,8 @@
  *)
 
 From Principia Require Import Coding.Structure.All.
+From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Ordered.
 
 Example coding_structure_all_delivers_tuple
   : Tuple (Nat0 :: Bool :: [])%list

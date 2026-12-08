@@ -3,6 +3,8 @@
  *)
 
 From Principia Require Import Coding.Text.All.
+From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Ordered.
 
 Example coding_text_all_delivers_literal_byte
   : Literal.Byte
@@ -96,16 +98,13 @@ Example coding_text_all_delivers_ascii_order_transitivity
   : forall (x : Ascii) (y : Ascii) (z : Ascii), (x < y)%ac -> (y < z)%ac -> (x < z)%ac
   := @Ascii.Law.order.strict.transitivity.
 
-Example coding_text_all_delivers_ascii_comparison_specification
-  : forall (x : Ascii) (y : Ascii),
-      (Ascii.compare x y = Comparison.Less <-> (x < y)%ac)
-      /\ (Ascii.compare x y = Comparison.Equal <-> x = y)
-  := Ascii.Law.comparison.specification.
+Example coding_text_all_delivers_ascii_order_strict_reflection
+  : forall (x : Ascii) (y : Ascii), Ascii.less_than x y = true <-> (x < y)%ac
+  := Ascii.Law.order.strict.reflection.
 
-Example coding_text_all_delivers_ascii_comparison_antisymmetry
-  : forall (x : Ascii) (y : Ascii),
-      Ascii.compare x y = Comparison.transpose (Ascii.compare y x)
-  := Ascii.Law.comparison.antisymmetry.
+Example coding_text_all_delivers_ascii_equality_reflection
+  : forall (x : Ascii) (y : Ascii), Ascii.equal_to x y = true <-> x = y
+  := Ascii.Law.equality.reflection.
 
 Example coding_text_all_delivers_ascii_ordered
   : forall (x : Ascii) (y : Ascii), (x < y)%ac \/ x = y \/ (y < x)%ac
@@ -116,9 +115,9 @@ Example coding_text_all_computes_ascii_convert_into_u8
   := Identity.reflexivity _.
 
 Example coding_text_all_computes_ascii_compare
-  : Ascii.compare "A"%ac "a"%ac = Comparison.Less
-    /\ Ascii.compare "a"%ac "a"%ac = Comparison.Equal
-    /\ Ascii.compare "b"%ac "a"%ac = Comparison.Greater
+  : Ordered.compare "A"%ac "a"%ac = Comparison.Less
+    /\ Ordered.compare "a"%ac "a"%ac = Comparison.Equal
+    /\ Ordered.compare "b"%ac "a"%ac = Comparison.Greater
   := conjoin (Identity.reflexivity _), (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
 
 Example coding_text_all_computes_ascii_min
@@ -341,16 +340,13 @@ Example coding_text_all_delivers_ascii_string_order_transitivity
   : forall (s : Ascii.String) (t : Ascii.String) (u : Ascii.String), (s < t -> t < u -> s < u)%a
   := @Ascii.String.Law.order.strict.transitivity.
 
-Example coding_text_all_delivers_ascii_string_comparison_specification
-  : forall (s : Ascii.String) (t : Ascii.String),
-      (Ascii.String.compare s t = Comparison.Less <-> (s < t)%a)
-      /\ (Ascii.String.compare s t = Comparison.Equal <-> s = t)
-  := Ascii.String.Law.comparison.specification.
+Example coding_text_all_delivers_ascii_string_order_strict_reflection
+  : forall (s : Ascii.String) (t : Ascii.String), Ascii.String.less_than s t = true <-> (s < t)%a
+  := Ascii.String.Law.order.strict.reflection.
 
-Example coding_text_all_delivers_ascii_string_comparison_antisymmetry
-  : forall (s : Ascii.String) (t : Ascii.String),
-      Ascii.String.compare s t = Comparison.transpose (Ascii.String.compare t s)
-  := Ascii.String.Law.comparison.antisymmetry.
+Example coding_text_all_delivers_ascii_string_equality_reflection
+  : forall (s : Ascii.String) (t : Ascii.String), Ascii.String.equal_to s t = true <-> s = t
+  := Ascii.String.Law.equality.reflection.
 
 Example coding_text_all_delivers_ascii_string_ordered
   : forall (s : Ascii.String) (t : Ascii.String),
@@ -358,11 +354,11 @@ Example coding_text_all_delivers_ascii_string_ordered
   := Ordered.trichotomy.
 
 Example coding_text_all_computes_ascii_string_compare
-  : Ascii.String.compare "Apple"%a "apple"%a = Comparison.Less
-    /\ Ascii.String.compare "apple"%a "apply"%a = Comparison.Less
-    /\ Ascii.String.compare "app"%a "apple"%a = Comparison.Less
-    /\ Ascii.String.compare "apple"%a "apple"%a = Comparison.Equal
-    /\ Ascii.String.compare "b"%a "apple"%a = Comparison.Greater
+  : Ordered.compare "Apple"%a "apple"%a = Comparison.Less
+    /\ Ordered.compare "apple"%a "apply"%a = Comparison.Less
+    /\ Ordered.compare "app"%a "apple"%a = Comparison.Less
+    /\ Ordered.compare "apple"%a "apple"%a = Comparison.Equal
+    /\ Ordered.compare "b"%a "apple"%a = Comparison.Greater
   := conjoin (Identity.reflexivity _),
       (conjoin (Identity.reflexivity _),
         (conjoin (Identity.reflexivity _),
@@ -770,24 +766,22 @@ Example coding_text_all_delivers_utf8_order_transitivity
   : forall (x : Utf8) (y : Utf8) (z : Utf8), (x < y)%utf8c -> (y < z)%utf8c -> (x < z)%utf8c
   := @Utf8.Law.order.strict.transitivity.
 
-Example coding_text_all_delivers_utf8_comparison_specification
-  : forall (x : Utf8) (y : Utf8),
-      (Utf8.compare x y = Comparison.Less <-> (x < y)%utf8c)
-      /\ (Utf8.compare x y = Comparison.Equal <-> x = y)
-  := Utf8.Law.comparison.specification.
+Example coding_text_all_delivers_utf8_order_strict_reflection
+  : forall (x : Utf8) (y : Utf8), Utf8.less_than x y = true <-> (x < y)%utf8c
+  := Utf8.Law.order.strict.reflection.
 
-Example coding_text_all_delivers_utf8_comparison_antisymmetry
-  : forall (x : Utf8) (y : Utf8), Utf8.compare x y = Comparison.transpose (Utf8.compare y x)
-  := Utf8.Law.comparison.antisymmetry.
+Example coding_text_all_delivers_utf8_equality_reflection
+  : forall (x : Utf8) (y : Utf8), Utf8.equal_to x y = true <-> x = y
+  := Utf8.Law.equality.reflection.
 
 Example coding_text_all_delivers_utf8_ordered
   : forall (x : Utf8) (y : Utf8), (x < y)%utf8c \/ x = y \/ (y < x)%utf8c
   := Ordered.trichotomy.
 
 Example coding_text_all_computes_utf8_compare
-  : Utf8.compare "A"%utf8c "a"%utf8c = Comparison.Less
-    /\ Utf8.compare "a"%utf8c "a"%utf8c = Comparison.Equal
-    /\ Utf8.compare (Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte I) "a"%utf8c = Comparison.Greater
+  : Ordered.compare "A"%utf8c "a"%utf8c = Comparison.Less
+    /\ Ordered.compare "a"%utf8c "a"%utf8c = Comparison.Equal
+    /\ Ordered.compare (Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte I) "a"%utf8c = Comparison.Greater
   := conjoin (Identity.reflexivity _), (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
 
 Example coding_text_all_computes_utf8_min
@@ -973,26 +967,23 @@ Example coding_text_all_delivers_utf8_string_order_transitivity
   : forall (s : Utf8.String) (t : Utf8.String) (u : Utf8.String), (s < t -> t < u -> s < u)%utf8
   := @Utf8.String.Law.order.strict.transitivity.
 
-Example coding_text_all_delivers_utf8_string_comparison_specification
-  : forall (s : Utf8.String) (t : Utf8.String),
-      (Utf8.String.compare s t = Comparison.Less <-> (s < t)%utf8)
-      /\ (Utf8.String.compare s t = Comparison.Equal <-> s = t)
-  := Utf8.String.Law.comparison.specification.
+Example coding_text_all_delivers_utf8_string_order_strict_reflection
+  : forall (s : Utf8.String) (t : Utf8.String), Utf8.String.less_than s t = true <-> (s < t)%utf8
+  := Utf8.String.Law.order.strict.reflection.
 
-Example coding_text_all_delivers_utf8_string_comparison_antisymmetry
-  : forall (s : Utf8.String) (t : Utf8.String),
-      Utf8.String.compare s t = Comparison.transpose (Utf8.String.compare t s)
-  := Utf8.String.Law.comparison.antisymmetry.
+Example coding_text_all_delivers_utf8_string_equality_reflection
+  : forall (s : Utf8.String) (t : Utf8.String), Utf8.String.equal_to s t = true <-> s = t
+  := Utf8.String.Law.equality.reflection.
 
 Example coding_text_all_delivers_utf8_string_ordered
   : forall (s : Utf8.String) (t : Utf8.String), (s < t)%utf8 \/ s = t \/ (t < s)%utf8
   := Ordered.trichotomy.
 
 Example coding_text_all_computes_utf8_string_compare
-  : Utf8.String.compare "Apple"%utf8 "apple"%utf8 = Comparison.Less
-    /\ Utf8.String.compare "app"%utf8 "apple"%utf8 = Comparison.Less
-    /\ Utf8.String.compare "apple"%utf8 "apple"%utf8 = Comparison.Equal
-    /\ Utf8.String.compare
+  : Ordered.compare "Apple"%utf8 "apple"%utf8 = Comparison.Less
+    /\ Ordered.compare "app"%utf8 "apple"%utf8 = Comparison.Less
+    /\ Ordered.compare "apple"%utf8 "apple"%utf8 = Comparison.Equal
+    /\ Ordered.compare
         (Utf8.String.convert.from.list (Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte I :: [])%list)
         "z"%utf8
         = Comparison.Greater

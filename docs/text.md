@@ -27,7 +27,7 @@ Compute Ascii.String.get "abc" 1%nat0_fast_decimal.           (* Some "b"%ac *)
 Compute Ascii.String.substring "Hello, World" 7%nat0_fast_decimal 5%nat0_fast_decimal.
                                                               (* "World"%a *)
 Compute Ascii.String.case.en.upper "Hello, World".            (* "HELLO, WORLD"%a *)
-Compute Ascii.String.compare "Apple" "apple".                 (* Comparison.Less *)
+Compute Ordered.compare "Apple"%a "apple"%a.                  (* Comparison.Less *)
 Compute Ascii.String.test.member "b"%ac "abc"%a.              (* true *)
 Compute Ascii.String.convert.from.dec (Nat0.Fast.convert.into.dec 1100%nat0_fast).
                                                               (* "12"%a *)

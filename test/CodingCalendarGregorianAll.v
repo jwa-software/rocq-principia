@@ -8,6 +8,8 @@
  * [CodingCalendarAll.v].
  *)
 From Principia Require Import Coding.Calendar.Gregorian.All.
+From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Ordered.
 
 Local Open Scope principia_nat_fast_decimal_scope.
 
@@ -29,19 +31,21 @@ Example coding_calendar_gregorian_all_delivers_date_order_notation
   := Date.Law.number.order.
 
 Example coding_calendar_gregorian_all_computes_date_less_than_or_equal_to
-  : (Date.introduction 1970 Month.January 1 I <= Date.introduction 2000 Month.January 1 I)%date
-  := Disjunction.introduction_right (Identity.reflexivity _).
+  : Ordered.less_than_or_equal_to
+      (Date.introduction 1970 Month.January 1 I) (Date.introduction 2000 Month.January 1 I)
+    = true
+  := Identity.reflexivity _.
 
 Example coding_calendar_gregorian_all_computes_date_day_number
   : Date.day.number (Date.introduction 1970 Month.January 1 I) = 719162%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Example coding_calendar_gregorian_all_delivers_date_ordered
-  : Ordered Date.compare Date.LessThan
+  : Ordered Date.LessThan
   := _.
 
 Example coding_calendar_gregorian_all_delivers_iso_week_date_ordered
-  : Ordered IsoWeekDate.compare IsoWeekDate.LessThan
+  : Ordered IsoWeekDate.LessThan
   := _.
 
 Example coding_calendar_gregorian_all_delivers_iso_week_date_conversion_date_retraction

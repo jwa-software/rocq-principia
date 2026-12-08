@@ -1526,14 +1526,14 @@ Qed.
 Theorem projection
   : forall (name : Utf8.String) (l : List (Utf8.String \Product Json)),
       member name (Json.Object l)
-      = Map.Sorted.find name (Map.Sorted.convert.from.list Utf8.String.compare l).
+      = Map.Sorted.find name (Map.Sorted.convert.from.list l).
 Proof.
   intros name l.
   let ins
-    := fun (m : Map.Sorted Utf8.String.compare Json) (p : Utf8.String \Product Json) .
+    := fun (m : Map.Sorted Utf8.String Json) (p : Utf8.String \Product Json) .
         Map.Sorted.insert (Product.first p) (Product.second p) m.
   lemma general
-    : forall (k : List (Utf8.String \Product Json)) (m0 : Map.Sorted Utf8.String.compare Json),
+    : forall (k : List (Utf8.String \Product Json)) (m0 : Map.Sorted Utf8.String Json),
         Map.Sorted.find &name (List.fold.left &ins m0 k)
         = match member &name (Json.Object k) with
           | Some v => Some v
@@ -1591,8 +1591,8 @@ Proof.
   simpl Map.Sorted.convert.from.list in |- *.
   let &ins in |- *.
   leibniz
-    (&general &l (Map.Sorted.empty Utf8.String.compare)),
-    (Map.Sorted.Law.emptiness Utf8.String.compare Json &name)
+    (&general &l (Map.Sorted.empty : Map.Sorted Utf8.String Json)),
+    (Map.Sorted.Law.emptiness Json &name)
     in |- *.
   match (member &name (Json.Object &l)) with | | v end.
   - quod idem est.
@@ -1606,7 +1606,7 @@ Theorem retrieval
 Proof.
   intros name l v.
   leibniz (member.projection &name (List.append &l (&name \product &v))) in |- *.
-  ipso (Map.Sorted.Law.conversion.list.retrieval Utf8.String.compare &l &name &v).
+  ipso (Map.Sorted.Law.conversion.list.retrieval &l &name &v).
 Qed.
 
 (* Json.Law.member.independence *)
@@ -1618,7 +1618,7 @@ Theorem independence
 Proof.
   intros name l p ne.
   leibniz (member.projection &name (List.append &l &p)), (member.projection &name &l) in |- *.
-  ipso (Map.Sorted.Law.conversion.list.independence Utf8.String.compare &l &p &name &ne).
+  ipso (Map.Sorted.Law.conversion.list.independence &l &p &name &ne).
 Qed.
 
 End member. (* Json.Law.member *)

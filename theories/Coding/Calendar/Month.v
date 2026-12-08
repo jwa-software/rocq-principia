@@ -3,6 +3,7 @@
  *)
 
 From Principia Require Import Core.All.
+From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Base.Comparison.
 From Principia Require Import Types.Former.Option.
 From Principia Require Import Types.Number.Nat.
@@ -194,11 +195,16 @@ Definition prev := fun (m : Month) .
   | December  => November
   end.
 
+(* Month.equal_to *)
+(* [Month -> Month -> Bool] *)
+Definition equal_to := fun (m1 : Month) (m2 : Month) .
+  Comparable.equal_to (convert.into.nat.fast m1) (convert.into.nat.fast m2).
+
 (* The order of the year, read off the months' places. *)
-(* Month.compare *)
-(* [Month -> Month -> Comparison] *)
-Definition compare := fun (m1 : Month) (m2 : Month) .
-  Nat.Fast.compare (convert.into.nat.fast m1) (convert.into.nat.fast m2).
+(* Month.less_than *)
+(* [Month -> Month -> Bool] *)
+Definition less_than := fun (m1 : Month) (m2 : Month) .
+  Ordered.less_than (convert.into.nat.fast m1) (convert.into.nat.fast m2).
 
 
 (* Month.LessThan *)
@@ -483,6 +489,23 @@ End backward. (* Month.Law.succession.backward *)
 
 End succession. (* Month.Law.succession *)
 
+Module equality. (* Month.Law.equality *)
+
+(* Month.Law.equality.reflection *)
+Theorem reflection : forall (m1 : Month) (m2 : Month), equal_to m1 m2 = true <-> m1 = m2.
+Proof.
+  intros m1 m2.
+  simpl equal_to in |- *.
+  let proof r := Comparable.reflection (convert.into.nat.fast &m1) (convert.into.nat.fast &m2).
+  divide et impera.
+  - intro c.
+    ipso (conversion.nat.fast.injectivity (modus aequans &r, &c)).
+  - intro e.
+    ipso (modus aequans &r, (congru convert.into.nat.fast, &e)).
+Qed.
+
+End equality. (* Month.Law.equality *)
+
 Module order. (* Month.Law.order *)
 
 Module strict. (* Month.Law.order.strict *)
@@ -497,54 +520,58 @@ Proof.
   ipso (Nat.Fast.Law.order.strict.transitivity &h1 &h2).
 Qed.
 
+
+(* Month.Law.order.strict.irreflexivity *)
+Theorem irreflexivity : forall (m : Month), ~ (LessThan m m).
+Proof.
+  intro m.
+  simpl LessThan in |- *.
+  ipso (Nat.Fast.Law.order.strict.irreflexivity (convert.into.nat.fast &m)).
+Qed.
+
+(* Month.Law.order.strict.trichotomy *)
+Theorem trichotomy
+  : forall (m1 : Month) (m2 : Month), LessThan m1 m2 \/ m1 = m2 \/ LessThan m2 m1.
+Proof.
+  intros m1 m2.
+  let proof t
+    := Nat.Fast.Law.order.strict.trichotomy (convert.into.nat.fast &m1) (convert.into.nat.fast &m2).
+  match &t : Disjunction with | introduction_left less | introduction_right rest end.
+  - disj &less, _.
+  - match &rest : Disjunction with | introduction_left equal | introduction_right greater end.
+    + ipso (disjoin _, (disjoin (conversion.nat.fast.injectivity &equal), _)).
+    + ipso (disjoin _, (disjoin _, &greater)).
+Qed.
+
+(* Month.Law.order.strict.reflection *)
+Theorem reflection : forall (m1 : Month) (m2 : Month), less_than m1 m2 = true <-> LessThan m1 m2.
+Proof.
+  intros m1 m2.
+  simpl less_than, LessThan in |- *.
+  ipso (Ordered.reflection (convert.into.nat.fast &m1) (convert.into.nat.fast &m2)).
+Qed.
+
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Month.Law.order.strict.reflection) :: known ().
+
 End strict. (* Month.Law.order.strict *)
 
 End order. (* Month.Law.order *)
-
-Module comparison. (* Month.Law.comparison *)
-
-(* Month.Law.comparison.specification *)
-Theorem specification
-  : forall (m1 : Month) (m2 : Month),
-      (compare m1 m2 = Comparison.Less <-> LessThan m1 m2)
-      /\ (compare m1 m2 = Comparison.Equal <-> m1 = m2).
-Proof.
-  intros m1 m2.
-  simpl compare, LessThan in |- *.
-  let proof s := Nat.Fast.Law.comparison.specification (convert.into.nat.fast &m1) (convert.into.nat.fast &m2).
-  match &s with | strict equality end.
-  divide et impera.
-  - ipso &strict.
-  - divide et impera.
-    + intro c.
-      ipso (conversion.nat.fast.injectivity (modus aequans &equality, &c)).
-    + intro e.
-      ipso (modus aequans &equality, (congru convert.into.nat.fast, &e)).
-Qed.
-
-(* Month.Law.comparison.antisymmetry *)
-Theorem antisymmetry
-  : forall (m1 : Month) (m2 : Month), compare m1 m2 = Comparison.transpose (compare m2 m1).
-Proof.
-  intros m1 m2.
-  simpl compare in |- *.
-  ipso (Nat.Fast.Law.comparison.antisymmetry (convert.into.nat.fast &m1) (convert.into.nat.fast &m2)).
-Qed.
-
-End comparison. (* Month.Law.comparison *)
 
 End Law. (* Month.Law *)
 
 Instance Month_comparable
   : Comparable Month :=
-  Ordered.comparison.comparable Month.Law.comparison.specification.
+  {| Comparable.equal_to   := equal_to
+   ; Comparable.reflection := Month.Law.equality.reflection |}.
 
 Instance Month_ordered
   : Ordered LessThan :=
-  Ordered.comparison.ordered
-    (@Month.Law.order.strict.transitivity)
-    Month.Law.comparison.specification
-    Month.Law.comparison.antisymmetry.
+  {| Ordered.less_than     := less_than
+   ; Ordered.reflection    := Month.Law.order.strict.reflection
+   ; Ordered.irreflexivity := Month.Law.order.strict.irreflexivity
+   ; Ordered.transitivity  := @Month.Law.order.strict.transitivity
+   ; Ordered.trichotomy    := Month.Law.order.strict.trichotomy |}.
 
 End Month. (* Month *)
 

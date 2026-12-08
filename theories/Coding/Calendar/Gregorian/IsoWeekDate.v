@@ -79,7 +79,7 @@ Module test. (* IsoWeekDate.test *)
  *)
 (* IsoWeekDate.test.valid *)
 (* [Year -> Week -> Bool] *)
-Definition valid := fun (y : Year) (w : Week) . Ordered.less_than_or_equal_to w (weeks.in'.year y).
+Definition valid := fun (y : Year) (w : Week) . Ordered.less_than_or_equal_to (w : Nat0.Fast) (weeks.in'.year y).
 
 End test. (* IsoWeekDate.test *)
 
@@ -260,7 +260,7 @@ Proof.
   let q := Date.day.number (year's.january.fourth y) /. Weekday.days.in'.week in |- *.
   lemma positive : 0%nat0_fast < Weekday.days.in'.week.
   {
-    match (Nat0.Fast.Law.comparison.specification 0%nat0_fast Weekday.days.in'.week) with | strict _ end.
+    match (Ordered.Law.comparison.specification 0%nat0_fast Weekday.days.in'.week) with | strict _ end.
     ipso (modus aequans &strict, (Identity.reflexivity Comparison.Less)).
   }
   match (Nat0.Fast.Law.addition.identity (&q * Weekday.days.in'.week)) with | _ vanishing end.
@@ -323,10 +323,10 @@ Module year. (* IsoWeekDate.Law.year *)
 (* IsoWeekDate.Law.year.week_comparison_less *)
 Local Lemma week_comparison_less
   : forall (s : Nat0.Fast),
-      Nat0.Fast.compare s Weekday.days.in'.week = Comparison.Less -> s < Weekday.days.in'.week.
+      Ordered.compare s Weekday.days.in'.week = Comparison.Less -> s < Weekday.days.in'.week.
 Proof.
   intros s c.
-  match (Nat0.Fast.Law.comparison.specification &s Weekday.days.in'.week) with | strict _ end.
+  match (Ordered.Law.comparison.specification &s Weekday.days.in'.week) with | strict _ end.
   ipso (modus aequans &strict, &c).
 Qed.
 
@@ -394,7 +394,7 @@ Proof.
   intros y w h.
   lemma positive : 0%nat0_fast < Weekday.days.in'.week.
   {
-    match (Nat0.Fast.Law.comparison.specification 0%nat0_fast Weekday.days.in'.week) with | strict _ end.
+    match (Ordered.Law.comparison.specification 0%nat0_fast Weekday.days.in'.week) with | strict _ end.
     ipso (modus aequans &strict, (Identity.reflexivity Comparison.Less)).
   }
   simpl weeks.in'.year in |- *.
@@ -1111,11 +1111,16 @@ End from. (* IsoWeekDate.convert.from *)
 
 End convert. (* IsoWeekDate.convert *)
 
+(* IsoWeekDate.equal_to *)
+(* [IsoWeekDate -> IsoWeekDate -> Bool] *)
+Definition equal_to := fun (x1 : IsoWeekDate) (x2 : IsoWeekDate) .
+  Comparable.equal_to (convert.into.date x1) (convert.into.date x2).
+
 (* The order of the dates the two stand for. *)
-(* IsoWeekDate.compare *)
-(* [IsoWeekDate -> IsoWeekDate -> Comparison] *)
-Definition compare := fun (x1 : IsoWeekDate) (x2 : IsoWeekDate) .
-  Date.compare (convert.into.date x1) (convert.into.date x2).
+(* IsoWeekDate.less_than *)
+(* [IsoWeekDate -> IsoWeekDate -> Bool] *)
+Definition less_than := fun (x1 : IsoWeekDate) (x2 : IsoWeekDate) .
+  Ordered.less_than (convert.into.date x1) (convert.into.date x2).
 
 
 (* IsoWeekDate.LessThan *)
@@ -1212,9 +1217,9 @@ Proof.
   match &x with | introduction y w d p end.
   lemma place : Weekday.convert.into.nat0.fast d < Weekday.days.in'.week.
   {
-    match (Nat0.Fast.Law.comparison.specification (Weekday.convert.into.nat0.fast &d) Weekday.days.in'.week)
+    match (Ordered.Law.comparison.specification (Weekday.convert.into.nat0.fast &d) Weekday.days.in'.week)
       with | strict _ end.
-    lemma facto : Nat0.Fast.compare (Weekday.convert.into.nat0.fast d) Weekday.days.in'.week = Comparison.Less.
+    lemma facto : Ordered.compare (Weekday.convert.into.nat0.fast d) Weekday.days.in'.week = Comparison.Less.
     {
       match &d with
       | Monday | Tuesday | Wednesday | Thursday | Friday | Saturday | Sunday
@@ -1437,6 +1442,23 @@ End agreement. (* IsoWeekDate.Law.weekday.agreement *)
 
 End weekday. (* IsoWeekDate.Law.weekday *)
 
+Module equality. (* IsoWeekDate.Law.equality *)
+
+(* IsoWeekDate.Law.equality.reflection *)
+Theorem reflection : forall (x1 : IsoWeekDate) (x2 : IsoWeekDate), equal_to x1 x2 = true <-> x1 = x2.
+Proof.
+  intros x1 x2.
+  simpl equal_to in |- *.
+  let proof r := Comparable.reflection (convert.into.date &x1) (convert.into.date &x2).
+  divide et impera.
+  - intro c.
+    ipso (conversion.date.injectivity (modus aequans &r, &c)).
+  - intro e.
+    ipso (modus aequans &r, (congru convert.into.date, &e)).
+Qed.
+
+End equality. (* IsoWeekDate.Law.equality *)
+
 Module order. (* IsoWeekDate.Law.order *)
 
 Module strict. (* IsoWeekDate.Law.order.strict *)
@@ -1451,42 +1473,42 @@ Proof.
   ipso (Date.Law.order.strict.transitivity &h1 &h2).
 Qed.
 
+
+(* IsoWeekDate.Law.order.strict.irreflexivity *)
+Theorem irreflexivity : forall (x : IsoWeekDate), ~ (LessThan x x).
+Proof.
+  intro x.
+  simpl LessThan in |- *.
+  ipso (Date.Law.order.strict.irreflexivity (convert.into.date &x)).
+Qed.
+
+(* IsoWeekDate.Law.order.strict.trichotomy *)
+Theorem trichotomy
+  : forall (x1 : IsoWeekDate) (x2 : IsoWeekDate), LessThan x1 x2 \/ x1 = x2 \/ LessThan x2 x1.
+Proof.
+  intros x1 x2.
+  let proof t := Date.Law.order.strict.trichotomy (convert.into.date &x1) (convert.into.date &x2).
+  match &t : Disjunction with | introduction_left less | introduction_right rest end.
+  - disj &less, _.
+  - match &rest : Disjunction with | introduction_left equal | introduction_right greater end.
+    + ipso (disjoin _, (disjoin (conversion.date.injectivity &equal), _)).
+    + ipso (disjoin _, (disjoin _, &greater)).
+Qed.
+
+(* IsoWeekDate.Law.order.strict.reflection *)
+Theorem reflection : forall (x1 : IsoWeekDate) (x2 : IsoWeekDate), less_than x1 x2 = true <-> LessThan x1 x2.
+Proof.
+  intros x1 x2.
+  simpl less_than, LessThan in |- *.
+  ipso (Ordered.reflection (convert.into.date &x1) (convert.into.date &x2)).
+Qed.
+
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@IsoWeekDate.Law2.order.strict.reflection) :: known ().
+
 End strict. (* IsoWeekDate.Law.order.strict *)
 
 End order. (* IsoWeekDate.Law.order *)
-
-Module comparison. (* IsoWeekDate.Law.comparison *)
-
-(* IsoWeekDate.Law.comparison.specification *)
-Theorem specification
-  : forall (x1 : IsoWeekDate) (x2 : IsoWeekDate),
-      (compare x1 x2 = Comparison.Less <-> LessThan x1 x2)
-      /\ (compare x1 x2 = Comparison.Equal <-> x1 = x2).
-Proof.
-  intros x1 x2.
-  simpl compare, LessThan in |- *.
-  let proof s := Date.Law.comparison.specification (convert.into.date &x1) (convert.into.date &x2).
-  match &s with | strict equality end.
-  divide et impera.
-  - ipso &strict.
-  - divide et impera.
-    + intro c.
-      ipso (conversion.date.injectivity (modus aequans &equality, &c)).
-    + intro e.
-      ipso (modus aequans &equality, (congru convert.into.date, &e)).
-Qed.
-
-(* IsoWeekDate.Law.comparison.antisymmetry *)
-Theorem antisymmetry
-  : forall (x1 : IsoWeekDate) (x2 : IsoWeekDate),
-      compare x1 x2 = Comparison.transpose (compare x2 x1).
-Proof.
-  intros x1 x2.
-  simpl compare in |- *.
-  ipso (Date.Law.antisymmetry (convert.into.date &x1) (convert.into.date &x2)).
-Qed.
-
-End comparison. (* IsoWeekDate.Law.comparison *)
 
 End Law2. (* IsoWeekDate.Law *)
 Import Law2.
@@ -1495,14 +1517,16 @@ Module Law := Law1 <+ Law2. (* IsoWeekDate.Law *)
 
 Instance IsoWeekDate_comparable
   : Comparable IsoWeekDate :=
-  Ordered.comparison.comparable IsoWeekDate.Law.comparison.specification.
+  {| Comparable.equal_to   := equal_to
+   ; Comparable.reflection := IsoWeekDate.Law.equality.reflection |}.
 
 Instance IsoWeekDate_ordered
   : Ordered LessThan :=
-  Ordered.comparison.ordered
-    (@IsoWeekDate.Law.order.strict.transitivity)
-    IsoWeekDate.Law.comparison.specification
-    IsoWeekDate.Law.comparison.antisymmetry.
+  {| Ordered.less_than     := less_than
+   ; Ordered.reflection    := IsoWeekDate.Law.order.strict.reflection
+   ; Ordered.irreflexivity := IsoWeekDate.Law.order.strict.irreflexivity
+   ; Ordered.transitivity  := @IsoWeekDate.Law.order.strict.transitivity
+   ; Ordered.trichotomy    := IsoWeekDate.Law.order.strict.trichotomy |}.
 
 End IsoWeekDate. (* IsoWeekDate *)
 
