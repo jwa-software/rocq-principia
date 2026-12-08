@@ -706,23 +706,6 @@ Proof.
             Map.Sorted.Law.insertion.independence &b &a &v Memory.Heap.empty &q.
 Qed.
 
-(* A heap with no cell adds nothing to a union. *)
-(* Imp.Pointer.Law.union_identity *)
-Local Lemma union_identity
-  : forall (h : Memory.Heap) (k : Memory.Heap),
-      Map.Sorted.Equivalent h Memory.Heap.empty
-      -> Map.Sorted.Equivalent (Memory.Heap.union h k) k.
-Proof.
-  intros h k e.
-  simpl Map.Sorted.Equivalent in |- *.
-  intro a.
-  euclid Map.Sorted.find &a (Memory.Heap.union &h &k)
-    = Option.adjoin (fun (v1 : Integer) (v2 : Integer) . v1)
-        (Map.Sorted.find &a Memory.Heap.empty) (Map.Sorted.find &a &k)
-      per Memory.Heap.Law.union.retrieval &h &k &a, &e &a
-    = Map.Sorted.find &a &k per definitionem.
-Qed.
-
 (* A run changes no location outside those that [c] writes. *)
 (* Imp.Pointer.Law.unmodified *)
 Local Lemma unmodified
@@ -1568,7 +1551,7 @@ Proof.
           &vs),
         (List.Plus.Law.mapping.identity _ &vs).
   leibniz &l, &m in |- *.
-  ipso (Law1.union_identity &h (Memory.Heap.block &a &vs) &e).
+  ipso (Memory.Heap.Law.union.left.identity &h (Memory.Heap.block &a &vs) &e).
 Qed.
 
 End Law2. (* Imp.Pointer.Law *)

@@ -6,10 +6,14 @@ From Principia Require Import Core.All.
 From Principia Require Import Language.Imp.
 From Principia Require Import Language.Imp.Pointer.
 From Principia Require Import Language.Memory.
+From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Collection.List.
 From Principia Require Import Types.Collection.List.Plus.
 From Principia Require Import Types.Collection.Map.
+From Principia Require Import Types.Former.Assignment.
 From Principia Require Import Types.Number.Integer.
+From Principia Require Import Types.Number.Nat0.
+From Principia Require Import Types.Typeclass.Ordered.
 
 Local Open Scope principia_imp_pointer_scope.
 
@@ -161,11 +165,867 @@ Proof.
       ipso facto.
 Qed.
 
+(* Imp.Pointer.Assertion.Law.linkage.transfer *)
+Theorem transfer
+  : forall (vs : List Integer) (e : Imp.Arithmetic) (e' : Imp.Arithmetic) (s : Imp.State)
+      (t : Imp.State) (h : Memory.Heap),
+      Imp.Arithmetic.evaluate e s = Imp.Arithmetic.evaluate e' t
+      -> Imp.Pointer.Assertion.LinkedList vs e s h
+      -> Imp.Pointer.Assertion.LinkedList vs e' t h.
+Proof.
+  intros vs.
+  match &vs with | Nil | Cons v (vs' by IH) end per List.induction;
+    intros e e' s t h q l;
+    simpl Imp.Pointer.Assertion.LinkedList in &l |- *.
+  - match &l with | z m end.
+    leibniz <- &q in |- *.
+    ipso (conjoin &z, &m).
+  - match &l with | n k end.
+    match &k with | j b end.
+    simpl Imp.Pointer.Assertion.Conjunction.Separating in &b |- *.
+    match &b with | h1 b1 end.
+    match &b1 with | h2 b2 end.
+    match &b2 with | d b3 end.
+    match &b3 with | f b4 end.
+    match &b4 with | a c end.
+    match &c with | h3 c1 end.
+    match &c1 with | h4 c2 end.
+    match &c2 with | d' c3 end.
+    match &c3 with | f' c4 end.
+    match &c4 with | a' r end.
+    let proof r' := &IH (Imp.Arithmetic.Number &j) (Imp.Arithmetic.Number &j) &s &t &h4
+        (Identity.reflexivity &j) &r.
+    simpl Imp.Pointer.Assertion.PointsTo in &a, &a' |- *.
+    let proof q1
+      : Imp.Arithmetic.evaluate (Imp.Arithmetic.Addition &e (Imp.Arithmetic.Number 1%z)) &s
+        = Imp.Arithmetic.evaluate (Imp.Arithmetic.Addition &e' (Imp.Arithmetic.Number 1%z)) &t
+      := congru (fun (x : Integer) . (x + 1)%z), &q.
+    leibniz <- &q1, <- &q in |- *.
+    divide et impera.
+    + ipso &n.
+    + exists &j.
+      exists &h1.
+      exists &h2.
+      divide et impera; try? [ipso &d].
+      divide et impera; try? [ipso &f].
+      divide et impera; try? [ipso &a].
+      exists &h3.
+      exists &h4.
+      let proof facto := conjoin &d', (conjoin &f', (conjoin &a', &r')).
+      ipso facto.
+Qed.
+
 End linkage. (* Imp.Pointer.Assertion.Law.linkage *)
 
 End Law. (* Imp.Pointer.Assertion.Law *)
 
 End Assertion. (* Imp.Pointer.Assertion *)
+
+(* Reverses in place the linked list that starts at the location [i]: [j] holds
+ * the part reversed so far and [k] the next node.
+ *)
+(* Imp.Pointer.reverse *)
+(* [Nat0 -> Nat0 -> Nat0 -> Imp.Pointer] *)
+Definition reverse := fun (i : Nat0) (j : Nat0) (k : Nat0) .
+  Imp.Pointer.Sequence
+    (Imp.Pointer.Assignment j (Imp.Arithmetic.Number 0%z))
+    (Imp.Pointer.While
+      (Imp.Boolean.Negation
+        (Imp.Boolean.Equal (Imp.Arithmetic.Location i) (Imp.Arithmetic.Number 0%z)))
+      (Imp.Pointer.Sequence
+        (Imp.Pointer.Lookup k
+          (Imp.Arithmetic.Addition (Imp.Arithmetic.Location i) (Imp.Arithmetic.Number 1%z)))
+        (Imp.Pointer.Sequence
+          (Imp.Pointer.Mutation
+            (Imp.Arithmetic.Addition (Imp.Arithmetic.Location i) (Imp.Arithmetic.Number 1%z))
+            (Imp.Arithmetic.Location j))
+          (Imp.Pointer.Sequence
+            (Imp.Pointer.Assignment j (Imp.Arithmetic.Location i))
+            (Imp.Pointer.Assignment i (Imp.Arithmetic.Location k)))))).
+
+Module Separation. (* Imp.Pointer.Separation *)
+
+Module reversal. (* Imp.Pointer.Separation.reversal *)
+
+(* The invariant of the loop of [reverse]: the list at [i], not yet reversed, and
+ * the list at [j], reversed so far, together give the reverse of [vs].
+ *)
+(* Imp.Pointer.Separation.reversal.invariant *)
+(* [Nat0 -> Nat0 -> List Integer -> Imp.State -> Memory.Heap -> Prop] *)
+Local Definition invariant
+  := fun (i : Nat0) (j : Nat0) (vs : List Integer) (s : Imp.State) (h : Memory.Heap) .
+    forsome (us : List Integer), forsome (ws : List Integer),
+      List.reverse vs = (List.reverse us ++ ws)%list
+      /\ (Imp.Pointer.Assertion.LinkedList us (Imp.Arithmetic.Location i)
+          ** Imp.Pointer.Assertion.LinkedList ws (Imp.Arithmetic.Location j)) s h.
+
+End reversal. (* Imp.Pointer.Separation.reversal *)
+
+Module Law. (* Imp.Pointer.Separation.Law *)
+
+Module reversal. (* Imp.Pointer.Separation.Law.reversal *)
+
+(* Two parts of a separating conjunction trade places past a third. *)
+(* Imp.Pointer.Separation.Law.reversal.exchange *)
+Local Lemma exchange
+  : forall (p : Imp.Pointer.Assertion) (q : Imp.Pointer.Assertion) (r : Imp.Pointer.Assertion)
+      (s : Imp.State) (h : Memory.Heap),
+      (p ** (q ** r)) s h -> (q ** (p ** r)) s h.
+Proof.
+  intros p q r s h g.
+  let proof a := Imp.Pointer.Assertion.Law.conjunction.separating.associativity &p &q &r &s &h.
+  let proof b := Imp.Pointer.Assertion.Law.conjunction.separating.associativity &q &p &r &s &h.
+  modus aequans &a, &g |- g'.
+  let proof g''
+    := Imp.Pointer.Assertion.Law.conjunction.separating.monotonicity _ _ _ _ _
+        (Imp.Pointer.Assertion.Law.conjunction.separating.commutativity &p &q &s) &g'.
+  ipso (modus aequans &b, &g'').
+Qed.
+
+(* The right part of a separating conjunction may be weakened, as the left one. *)
+(* Imp.Pointer.Separation.Law.reversal.right_monotonicity *)
+Local Lemma right_monotonicity
+  : forall (p : Imp.Pointer.Assertion) (q : Imp.Pointer.Assertion) (q' : Imp.Pointer.Assertion)
+      (s : Imp.State) (h : Memory.Heap),
+      (forall (k : Memory.Heap), q s k -> q' s k) -> (p ** q) s h -> (p ** q') s h.
+Proof.
+  intros p q q' s h f g.
+  let proof g1 := Imp.Pointer.Assertion.Law.conjunction.separating.commutativity &p &q &s &h &g.
+  let proof g2
+    := Imp.Pointer.Assertion.Law.conjunction.separating.monotonicity &q &q' &p &s &h &f &g1.
+  ipso (Imp.Pointer.Assertion.Law.conjunction.separating.commutativity &q' &p &s &h &g2).
+Qed.
+
+(* A separating conjunction moves to another state and to other parts when each of
+ * its parts does.
+ *)
+(* Imp.Pointer.Separation.Law.reversal.transformation *)
+Local Lemma transformation
+  : forall (p : Imp.Pointer.Assertion) (q : Imp.Pointer.Assertion) (p' : Imp.Pointer.Assertion)
+      (q' : Imp.Pointer.Assertion) (s : Imp.State) (t : Imp.State) (h : Memory.Heap),
+      (forall (k : Memory.Heap), p s k -> p' t k) -> (forall (k : Memory.Heap), q s k -> q' t k)
+      -> (p ** q) s h -> (p' ** q') t h.
+Proof.
+  intros p q p' q' s t h f f' g.
+  simpl Imp.Pointer.Assertion.Conjunction.Separating in &g |- *.
+  match &g with | h1 g1 end.
+  match &g1 with | h2 g2 end.
+  match &g2 with | d g3 end.
+  match &g3 with | e g4 end.
+  match &g4 with | a b end.
+  exists &h1.
+  exists &h2.
+  let proof facto := conjoin &d, (conjoin &e, (conjoin (&f &h1 &a), (&f' &h2 &b))).
+  ipso facto.
+Qed.
+
+(* Before the loop, the list at [i] is the part not yet reversed and an empty list
+ * at [j] the part reversed.
+ *)
+(* Imp.Pointer.Separation.Law.reversal.entry *)
+Local Lemma entry
+  : forall (i : Nat0) (j : Nat0) (vs : List Integer),
+      ~ (i = j)
+      -> forall (s : Imp.State) (h : Memory.Heap),
+        Imp.Pointer.Assertion.LinkedList vs (Imp.Arithmetic.Location i) s h
+      -> Imp.Pointer.Separation.reversal.invariant i j vs
+          (Assignment.McCarthy.store s [j := 0%z]%assignment) h.
+Proof.
+  intros i j vs ij s h l.
+  simpl Imp.Pointer.Separation.reversal.invariant in |- *.
+  exists &vs.
+  exists []%list.
+  divide et impera.
+  - ipso (symm (List.Law.concatenation.right.identity (List.reverse &vs))).
+  - simpl Imp.Pointer.Assertion.Conjunction.Separating in |- *.
+    exists &h.
+    exists Memory.Heap.empty.
+    lemma d : Memory.Heap.Disjoint &h Memory.Heap.empty.
+    {
+      simpl Memory.Heap.Disjoint in |- *.
+      intro a.
+      ipso (disjoin _, (Identity.reflexivity _)).
+    }
+    let proof e
+      := Map.Sorted.Law.equivalence.symmetry _ _
+          (Map.Sorted.Law.equivalence.transitivity _ _ _
+            (Memory.Heap.Law.union.commutativity &h Memory.Heap.empty &d)
+            (Memory.Heap.Law.union.left.identity Memory.Heap.empty &h
+              (Map.Sorted.Law.equivalence.reflexivity _))).
+    let proof si
+      : Imp.Arithmetic.evaluate (Imp.Arithmetic.Location &i) &s
+        = Imp.Arithmetic.evaluate (Imp.Arithmetic.Location &i)
+            (Assignment.McCarthy.store &s [&j := 0%z]%assignment)
+      := symm (Assignment.McCarthy.Law.preservation &s &j 0%z &i &ij).
+    let proof l'
+      := Imp.Pointer.Assertion.Law.linkage.transfer &vs _ _ &s _ &h &si &l.
+    let proof sj
+      : Imp.Arithmetic.evaluate (Imp.Arithmetic.Location &j)
+          (Assignment.McCarthy.store &s [&j := 0%z]%assignment)
+        = 0%z
+      := Assignment.McCarthy.Law.inverse &s &j 0%z.
+    let proof facto
+      := conjoin &d,
+          (conjoin &e,
+            (conjoin &l',
+              (conjoin &sj, (Map.Sorted.Law.equivalence.reflexivity Memory.Heap.empty)))).
+    ipso facto.
+Qed.
+
+(* When the loop stops, the list at [j] is the reverse of [vs]. *)
+(* Imp.Pointer.Separation.Law.reversal.exit *)
+Local Lemma exit
+  : forall (i : Nat0) (j : Nat0) (vs : List Integer) (s : Imp.State) (h : Memory.Heap),
+      Imp.Pointer.Separation.reversal.invariant i j vs s h
+      /\ Imp.Boolean.evaluate
+          (Imp.Boolean.Negation
+            (Imp.Boolean.Equal (Imp.Arithmetic.Location i) (Imp.Arithmetic.Number 0%z)))
+          s
+          = false
+      -> Imp.Pointer.Assertion.LinkedList (List.reverse vs) (Imp.Arithmetic.Location j) s h.
+Proof.
+  intros i j vs s h g.
+  match &g with | v b end.
+  simpl Imp.Pointer.Separation.reversal.invariant in &v.
+  match &v with | us v1 end.
+  match &v1 with | ws v2 end.
+  match &v2 with | r x end.
+  lemma z : Imp.Arithmetic.evaluate (Imp.Arithmetic.Location &i) &s = 0%z.
+  {
+    lemma b'
+      : Bool.negate
+          (Integer.equal_to (Imp.Arithmetic.evaluate (Imp.Arithmetic.Location &i) &s) 0%z)
+        = false.
+    {
+      ipso &b.
+    }
+    match (Integer.equal_to (Imp.Arithmetic.evaluate (Imp.Arithmetic.Location &i) &s) 0%z)
+      with | | end |- c.
+    - ipso (modus aequans (Ordered.Law.comparison.equality.reflection _ _), &c).
+    - ex &b' quodlibet.
+  }
+  simpl Imp.Pointer.Assertion.Conjunction.Separating in &x.
+  match &x with | h1 x1 end.
+  match &x1 with | h2 x2 end.
+  match &x2 with | d x3 end.
+  match &x3 with | e x4 end.
+  match &x4 with | a c end.
+  let proof t := Imp.Pointer.Assertion.Law.linkage.termination &us _ &s &h1 &z &a.
+  match &t with | u m end.
+  leibniz &u in &r.
+  let proof q
+    := Map.Sorted.Law.equivalence.symmetry _ _
+        (Map.Sorted.Law.equivalence.transitivity _ _ _
+          &e (Memory.Heap.Law.union.left.identity &h1 &h2 &m)).
+  leibniz &r in |- *.
+  ipso (Imp.Pointer.Assertion.Law.linkage.congruence &ws _ &s &h2 &h &q &c).
+Qed.
+
+(* While the loop runs, the list at [i] has a first node, at the address [p]. *)
+(* Imp.Pointer.Separation.Law.reversal.opening *)
+Local Lemma opening
+  : forall (i : Nat0) (j : Nat0) (vs : List Integer) (s : Imp.State) (h : Memory.Heap),
+      Imp.Pointer.Separation.reversal.invariant i j vs s h
+      /\ Imp.Boolean.evaluate
+          (Imp.Boolean.Negation
+            (Imp.Boolean.Equal (Imp.Arithmetic.Location i) (Imp.Arithmetic.Number 0%z)))
+          s
+          = true
+      -> forsome (a : Integer), forsome (us : List Integer), forsome (ws : List Integer),
+          forsome (n : Integer), forsome (p : Integer), forsome (w : Integer),
+          forsome (f : List.reverse vs = (List.reverse (a :: us) ++ ws)%list),
+          forsome (z : ~ (p = 0%z)),
+            s i = p /\ s j = w
+            /\ (Imp.Arithmetic.Number p |-> [Imp.Arithmetic.Number a]%list_plus
+                ** (Imp.Arithmetic.Number (p + 1)%z |-> [Imp.Arithmetic.Number n]%list_plus
+                    ** (Imp.Pointer.Assertion.LinkedList us (Imp.Arithmetic.Number n)
+                        ** Imp.Pointer.Assertion.LinkedList ws (Imp.Arithmetic.Number w))))
+                s h.
+Proof.
+  intros i j vs s h g.
+  match &g with | v b end.
+  simpl Imp.Pointer.Separation.reversal.invariant in &v.
+  match &v with | us v1 end.
+  match &v1 with | ws v2 end.
+  match &v2 with | r x end.
+  lemma nz : ~ (Imp.Arithmetic.evaluate (Imp.Arithmetic.Location &i) &s = 0%z).
+  {
+    lemma b'
+      : Bool.negate
+          (Integer.equal_to (Imp.Arithmetic.evaluate (Imp.Arithmetic.Location &i) &s) 0%z)
+        = true.
+    {
+      ipso &b.
+    }
+    match (Integer.equal_to (Imp.Arithmetic.evaluate (Imp.Arithmetic.Location &i) &s) 0%z)
+      with | | end |- c.
+    - ex &b' quodlibet.
+    - ipso (modus aequans (Ordered.Law.comparison.equality.refutation _ _), &c).
+  }
+  simpl Imp.Pointer.Assertion.Conjunction.Separating in &x.
+  match &x with | h1 x1 end.
+  match &x1 with | h2 x2 end.
+  match &x2 with | d x3 end.
+  match &x3 with | e x4 end.
+  match &x4 with | l1 l2 end.
+  let proof k := Imp.Pointer.Assertion.Law.linkage.continuation &us _ &s &h1 &nz &l1.
+  match &k with | a k1 end.
+  match &k1 with | us' k2 end.
+  match &k2 with | n k3 end.
+  match &k3 with | u y end.
+  leibniz &u in &r.
+  let proof l2' := Imp.Pointer.Assertion.Law.linkage.invariance &ws _ &s &s &h2 &l2.
+  lemma big
+    : ((Imp.Arithmetic.Number (&s &i) |-> [Imp.Arithmetic.Number &a]%list_plus
+        ** (Imp.Arithmetic.Number (&s &i + 1)%z |-> [Imp.Arithmetic.Number &n]%list_plus
+            ** Imp.Pointer.Assertion.LinkedList &us' (Imp.Arithmetic.Number &n)))
+      ** Imp.Pointer.Assertion.LinkedList &ws (Imp.Arithmetic.Number (&s &j)))
+      &s &h.
+  {
+    simpl Imp.Pointer.Assertion.Conjunction.Separating in |- *.
+    exists &h1.
+    exists &h2.
+    let proof facto := conjoin &d, (conjoin &e, (conjoin &y, &l2')).
+    ipso facto.
+  }
+  modus aequans (Imp.Pointer.Assertion.Law.conjunction.separating.associativity _ _ _ _ _), &big
+    |- big1.
+  let proof big2
+    := reversal.right_monotonicity _ _ _ &s &h
+        (fun (k' : Memory.Heap) .
+          Biconditional.Law.forward.elimination
+            (Imp.Pointer.Assertion.Law.conjunction.separating.associativity _ _ _ &s k'))
+        &big1.
+  exists &a.
+  exists &us'.
+  exists &ws.
+  exists &n.
+  exists (&s &i).
+  exists (&s &j).
+  exists &r.
+  exists &nz.
+  let proof facto
+    := conjoin (Identity.reflexivity (&s &i)), (conjoin (Identity.reflexivity (&s &j)), &big2).
+  ipso facto.
+Qed.
+
+(* One turn of the loop moves the first node of the list at [i] to the front of the
+ * list at [j].
+ *)
+(* Imp.Pointer.Separation.Law.reversal.step *)
+Local Lemma step
+  : forall (i : Nat0) (j : Nat0) (k : Nat0) (vs : List Integer) (a : Integer)
+      (us : List Integer) (ws : List Integer) (n : Integer) (p : Integer) (w : Integer),
+      ~ (i = j) -> ~ (j = k) -> ~ (i = k)
+      -> List.reverse vs = (List.reverse (a :: us) ++ ws)%list -> ~ (p = 0%z)
+      -> Imp.Pointer.Separation.Derivable
+          (fun (s : Imp.State) (h : Memory.Heap) .
+            s i = p /\ s j = w
+            /\ (Imp.Arithmetic.Number p |-> [Imp.Arithmetic.Number a]%list_plus
+                ** (Imp.Arithmetic.Number (p + 1)%z |-> [Imp.Arithmetic.Number n]%list_plus
+                    ** (Imp.Pointer.Assertion.LinkedList us (Imp.Arithmetic.Number n)
+                        ** Imp.Pointer.Assertion.LinkedList ws (Imp.Arithmetic.Number w))))
+                s h)
+          (Imp.Pointer.Sequence
+            (Imp.Pointer.Lookup k
+              (Imp.Arithmetic.Addition (Imp.Arithmetic.Location i) (Imp.Arithmetic.Number 1%z)))
+            (Imp.Pointer.Sequence
+              (Imp.Pointer.Mutation
+                (Imp.Arithmetic.Addition (Imp.Arithmetic.Location i) (Imp.Arithmetic.Number 1%z))
+                (Imp.Arithmetic.Location j))
+              (Imp.Pointer.Sequence
+                (Imp.Pointer.Assignment j (Imp.Arithmetic.Location i))
+                (Imp.Pointer.Assignment i (Imp.Arithmetic.Location k)))))
+          (Imp.Pointer.Separation.reversal.invariant i j vs).
+Proof.
+  intros i j k vs a us ws n p w ij jk ik f z.
+  let e1 : Imp.Arithmetic
+    := Imp.Arithmetic.Addition (Imp.Arithmetic.Location &i) (Imp.Arithmetic.Number 1%z).
+  let pa : Imp.Pointer.Assertion
+    := (Imp.Arithmetic.Number &p |-> [Imp.Arithmetic.Number &a]%list_plus).
+  let pn : Imp.Pointer.Assertion
+    := (Imp.Arithmetic.Number (&p + 1)%z |-> [Imp.Arithmetic.Number &n]%list_plus).
+  let pw : Imp.Pointer.Assertion
+    := (Imp.Arithmetic.Number (&p + 1)%z |-> [Imp.Arithmetic.Number &w]%list_plus).
+  let lu : Imp.Pointer.Assertion
+    := Imp.Pointer.Assertion.LinkedList &us (Imp.Arithmetic.Number &n).
+  let lw : Imp.Pointer.Assertion
+    := Imp.Pointer.Assertion.LinkedList &ws (Imp.Arithmetic.Number &w).
+  lemma fu : forall (s : Imp.State) (t : Imp.State) (m : Memory.Heap), &lu s m -> &lu t m.
+  {
+    intros s t m y.
+    let proof facto
+      := Imp.Pointer.Assertion.Law.linkage.transfer &us
+          (Imp.Arithmetic.Number &n) (Imp.Arithmetic.Number &n) &s &t &m
+          (Identity.reflexivity &n) &y.
+    ipso facto.
+  }
+  lemma fw : forall (s : Imp.State) (t : Imp.State) (m : Memory.Heap), &lw s m -> &lw t m.
+  {
+    intros s t m y.
+    let proof facto
+      := Imp.Pointer.Assertion.Law.linkage.transfer &ws
+          (Imp.Arithmetic.Number &w) (Imp.Arithmetic.Number &w) &s &t &m
+          (Identity.reflexivity &w) &y.
+    ipso facto.
+  }
+  lemma fixed
+    : forall (s : Imp.State) (t : Imp.State) (m : Memory.Heap),
+        (&pa ** (&lu ** &lw)) s m -> (&pa ** (&lu ** &lw)) t m.
+  {
+    intros s t m x.
+    lemma fa : forall (m' : Memory.Heap), &pa &s m' -> &pa &t m'.
+    {
+      intros m' y.
+      ipso &y.
+    }
+    lemma fuw : forall (m' : Memory.Heap), (&lu ** &lw) &s m' -> (&lu ** &lw) &t m'.
+    {
+      intros m' y.
+      ipso (reversal.transformation _ _ _ _ &s &t &m' (&fu &s &t) (&fw &s &t) &y).
+    }
+    ipso (reversal.transformation _ _ _ _ &s &t &m &fa &fuw &x).
+  }
+  lemma d1
+    : Imp.Pointer.Separation.Derivable
+        (fun (s : Imp.State) (h : Memory.Heap) .
+          s &i = &p /\ s &j = &w /\ (&pa ** (&pn ** (&lu ** &lw))) s h)
+        (Imp.Pointer.Lookup &k &e1)
+        (fun (s : Imp.State) (h : Memory.Heap) .
+          s &i = &p /\ s &j = &w /\ s &k = &n /\ (&pn ** (&pa ** (&lu ** &lw))) s h).
+  {
+    let r : Imp.Pointer.Assertion
+      := fun (s : Imp.State) (h : Memory.Heap) .
+          s &i = &p /\ s &j = &w /\ (&pa ** (&lu ** &lw)) s h.
+    lemma independent : Imp.Pointer.Assertion.Independent &r (Imp.Pointer.Lookup &k &e1).
+    {
+      intros s t m g x.
+      match &x with | si x1 end.
+      match &x1 with | sj x2 end.
+      let proof facto
+        := conjoin (trans (symm (&g &i &ik)), &si),
+            (conjoin (trans (symm (&g &j &jk)), &sj), (&fixed &s &t &m &x2)).
+      ipso facto.
+    }
+    lemma pre
+      : forall (s : Imp.State) (h : Memory.Heap),
+          s &i = &p /\ s &j = &w /\ (&pa ** (&pn ** (&lu ** &lw))) s h
+          -> ((fun (s' : Imp.State) (h' : Memory.Heap) .
+                Imp.Arithmetic.evaluate &e1 s' = (&p + 1)%z
+                /\ (Imp.Arithmetic.Number (&p + 1)%z |-> [Imp.Arithmetic.Number &n]%list_plus)
+                    s' h')
+              ** &r) s h.
+    {
+      intros s h g.
+      match &g with | si g1 end.
+      match &g1 with | sj x end.
+      let proof q
+        : Imp.Arithmetic.evaluate &e1 &s = (&p + 1)%z
+        := congru (fun (y : Integer) . (y + 1)%z), &si.
+      let proof x1 := reversal.exchange _ _ _ &s &h &x.
+      simpl Imp.Pointer.Assertion.Conjunction.Separating in &x1 |- *.
+      match &x1 with | h1 x2 end.
+      match &x2 with | h2 x3 end.
+      match &x3 with | d x4 end.
+      match &x4 with | e x5 end.
+      match &x5 with | b c end.
+      exists &h1.
+      exists &h2.
+      let proof facto
+        := conjoin &d, (conjoin &e, (conjoin (conjoin &q, &b), (conjoin &si, (conjoin &sj, &c)))).
+      ipso facto.
+    }
+    lemma post
+      : forall (s : Imp.State) (h : Memory.Heap),
+          ((fun (s' : Imp.State) (h' : Memory.Heap) .
+              s' &k = &n
+              /\ (Imp.Arithmetic.Number (&p + 1)%z |-> [Imp.Arithmetic.Number &n]%list_plus) s' h')
+            ** &r) s h
+          -> s &i = &p /\ s &j = &w /\ s &k = &n /\ (&pn ** (&pa ** (&lu ** &lw))) s h.
+    {
+      intros s h g.
+      simpl Imp.Pointer.Assertion.Conjunction.Separating in &g.
+      match &g with | h1 g1 end.
+      match &g1 with | h2 g2 end.
+      match &g2 with | d g3 end.
+      match &g3 with | e g4 end.
+      match &g4 with | x y end.
+      match &x with | sk b end.
+      match &y with | si y1 end.
+      match &y1 with | sj c end.
+      lemma heap : (&pn ** (&pa ** (&lu ** &lw))) &s &h.
+      {
+        simpl Imp.Pointer.Assertion.Conjunction.Separating in |- *.
+        exists &h1.
+        exists &h2.
+        let proof facto := conjoin &d, (conjoin &e, (conjoin &b, &c)).
+        ipso facto.
+      }
+      let proof facto := conjoin &si, (conjoin &sj, (conjoin &sk, &heap)).
+      ipso facto.
+    }
+    let proof facto
+      := Imp.Pointer.Separation.Derivable.consequence _ _ _ _ _ &pre
+          (Imp.Pointer.Separation.Derivable.frame _ _ &r _
+            (Imp.Pointer.Separation.Derivable.lookup &k &e1 (&p + 1)%z &n) &independent)
+          &post.
+    ipso facto.
+  }
+  lemma d2
+    : Imp.Pointer.Separation.Derivable
+        (fun (s : Imp.State) (h : Memory.Heap) .
+          s &i = &p /\ s &j = &w /\ s &k = &n /\ (&pn ** (&pa ** (&lu ** &lw))) s h)
+        (Imp.Pointer.Mutation &e1 (Imp.Arithmetic.Location &j))
+        (fun (s : Imp.State) (h : Memory.Heap) .
+          s &i = &p /\ s &j = &w /\ s &k = &n /\ (&pw ** (&pa ** (&lu ** &lw))) s h).
+  {
+    let r : Imp.Pointer.Assertion
+      := fun (s : Imp.State) (h : Memory.Heap) .
+          s &i = &p /\ s &j = &w /\ s &k = &n /\ (&pa ** (&lu ** &lw)) s h.
+    lemma independent
+      : Imp.Pointer.Assertion.Independent &r
+          (Imp.Pointer.Mutation &e1 (Imp.Arithmetic.Location &j)).
+    {
+      intros s t m g x.
+      match &x with | si x1 end.
+      match &x1 with | sj x2 end.
+      match &x2 with | sk x3 end.
+      let proof none : ~ Falsum := fun (q : Falsum) . q.
+      let proof facto
+        := conjoin (trans (symm (&g &i &none)), &si),
+            (conjoin (trans (symm (&g &j &none)), &sj),
+              (conjoin (trans (symm (&g &k &none)), &sk), (&fixed &s &t &m &x3))).
+      ipso facto.
+    }
+    lemma pre
+      : forall (s : Imp.State) (h : Memory.Heap),
+          s &i = &p /\ s &j = &w /\ s &k = &n /\ (&pn ** (&pa ** (&lu ** &lw))) s h
+          -> ((fun (s' : Imp.State) (h' : Memory.Heap) .
+                forsome (v : Integer), (&e1 |-> [Imp.Arithmetic.Number v]%list_plus) s' h')
+              ** &r) s h.
+    {
+      intros s h g.
+      match &g with | si g1 end.
+      match &g1 with | sj g2 end.
+      match &g2 with | sk x end.
+      let proof q
+        : Imp.Arithmetic.evaluate &e1 &s = (&p + 1)%z
+        := congru (fun (y : Integer) . (y + 1)%z), &si.
+      simpl Imp.Pointer.Assertion.Conjunction.Separating in &x |- *.
+      match &x with | h1 x1 end.
+      match &x1 with | h2 x2 end.
+      match &x2 with | d x3 end.
+      match &x3 with | e x4 end.
+      match &x4 with | b c end.
+      lemma b'
+        : forsome (v : Integer), (&e1 |-> [Imp.Arithmetic.Number v]%list_plus) &s &h1.
+      {
+        exists &n.
+        lemma b''
+          : Map.Sorted.Equivalent &h1
+              (Memory.Heap.block (Imp.Arithmetic.evaluate &e1 &s) [&n]%list_plus).
+        {
+          leibniz &q in |- *.
+          ipso &b.
+        }
+        ipso &b''.
+      }
+      exists &h1.
+      exists &h2.
+      let proof facto
+        := conjoin &d,
+            (conjoin &e, (conjoin &b', (conjoin &si, (conjoin &sj, (conjoin &sk, &c))))).
+      ipso facto.
+    }
+    lemma post
+      : forall (s : Imp.State) (h : Memory.Heap),
+          ((&e1 |-> [Imp.Arithmetic.Location &j]%list_plus) ** &r) s h
+          -> s &i = &p /\ s &j = &w /\ s &k = &n /\ (&pw ** (&pa ** (&lu ** &lw))) s h.
+    {
+      intros s h g.
+      simpl Imp.Pointer.Assertion.Conjunction.Separating in &g.
+      match &g with | h1 g1 end.
+      match &g1 with | h2 g2 end.
+      match &g2 with | d g3 end.
+      match &g3 with | e g4 end.
+      match &g4 with | x y end.
+      match &y with | si y1 end.
+      match &y1 with | sj y2 end.
+      match &y2 with | sk c end.
+      let proof q
+        : Imp.Arithmetic.evaluate &e1 &s = (&p + 1)%z
+        := congru (fun (y : Integer) . (y + 1)%z), &si.
+      lemma x'
+        : Map.Sorted.Equivalent &h1
+            (Memory.Heap.block (Imp.Arithmetic.evaluate &e1 &s) [&s &j]%list_plus).
+      {
+        ipso &x.
+      }
+      leibniz &q, &sj in &x'.
+      lemma heap : (&pw ** (&pa ** (&lu ** &lw))) &s &h.
+      {
+        simpl Imp.Pointer.Assertion.Conjunction.Separating in |- *.
+        exists &h1.
+        exists &h2.
+        let proof facto := conjoin &d, (conjoin &e, (conjoin &x', &c)).
+        ipso facto.
+      }
+      let proof facto := conjoin &si, (conjoin &sj, (conjoin &sk, &heap)).
+      ipso facto.
+    }
+    let proof facto
+      := Imp.Pointer.Separation.Derivable.consequence _ _ _ _ _ &pre
+          (Imp.Pointer.Separation.Derivable.frame _ _ &r _
+            (Imp.Pointer.Separation.Derivable.mutation &e1 (Imp.Arithmetic.Location &j))
+            &independent)
+          &post.
+    ipso facto.
+  }
+  lemma d34
+    : Imp.Pointer.Separation.Derivable
+        (fun (s : Imp.State) (h : Memory.Heap) .
+          s &i = &p /\ s &j = &w /\ s &k = &n /\ (&pw ** (&pa ** (&lu ** &lw))) s h)
+        (Imp.Pointer.Sequence
+          (Imp.Pointer.Assignment &j (Imp.Arithmetic.Location &i))
+          (Imp.Pointer.Assignment &i (Imp.Arithmetic.Location &k)))
+        (Imp.Pointer.Separation.reversal.invariant &i &j &vs).
+  {
+    lemma pre
+      : forall (s : Imp.State) (h : Memory.Heap),
+          s &i = &p /\ s &j = &w /\ s &k = &n /\ (&pw ** (&pa ** (&lu ** &lw))) s h
+          -> Imp.Pointer.Separation.reversal.invariant &i &j &vs
+              (Assignment.McCarthy.store
+                (Assignment.McCarthy.store s [&j := s &i]%assignment)
+                [&i := Assignment.McCarthy.store s [&j := s &i]%assignment &k]%assignment)
+              h.
+    {
+      intros s h g.
+      match &g with | si g1 end.
+      match &g1 with | sj g2 end.
+      match &g2 with | sk x end.
+      let s1 : Imp.State := Assignment.McCarthy.store &s [&j := &s &i]%assignment.
+      let s2 : Imp.State := Assignment.McCarthy.store &s1 [&i := &s1 &k]%assignment.
+      let proof kj : ~ (&k = &j) := fun (q : &k = &j) . &jk (symm &q).
+      let proof ji : ~ (&j = &i) := fun (q : &j = &i) . &ij (symm &q).
+      let proof ti
+        : Imp.Arithmetic.evaluate (Imp.Arithmetic.Location &i)
+            &s2
+          = &n
+        := trans
+            (Assignment.McCarthy.Law.inverse &s1 &i (&s1 &k)),
+            (trans (Assignment.McCarthy.Law.preservation &s &j (&s &i) &k &kj), &sk).
+      let proof tj
+        : Imp.Arithmetic.evaluate (Imp.Arithmetic.Location &j)
+            &s2
+          = &p
+        := trans
+            (Assignment.McCarthy.Law.preservation &s1 &i (&s1 &k) &j &ji),
+            (trans (Assignment.McCarthy.Law.inverse &s &j (&s &i)), &si).
+      simpl Imp.Pointer.Separation.reversal.invariant in |- *.
+      exists &us.
+      exists (&a :: &ws)%list.
+      divide et impera.
+      - let proof facto
+          := trans &f,
+              (trans
+                (congru (fun (l : List Integer) . (l ++ &ws)%list),
+                  (List.Law.appending.specification (List.reverse &us) &a)),
+                (List.Law.concatenation.associativity (List.reverse &us) (&a :: [])%list &ws)).
+        ipso facto.
+      - let proof x1 := reversal.exchange _ _ _ &s &h &x.
+        let proof x2
+          := reversal.right_monotonicity _ _ _ &s &h
+              (fun (m : Memory.Heap) . reversal.exchange &pw &lu &lw &s m) &x1.
+        let proof x3 := reversal.exchange _ _ _ &s &h &x2.
+        lemma fl
+          : forall (m : Memory.Heap),
+              &lu &s m
+              -> Imp.Pointer.Assertion.LinkedList &us (Imp.Arithmetic.Location &i)
+                  &s2
+                  m.
+        {
+          intros m y.
+          let proof facto
+            := Imp.Pointer.Assertion.Law.linkage.transfer &us
+                (Imp.Arithmetic.Number &n) (Imp.Arithmetic.Location &i) &s _ &m (symm &ti) &y.
+          ipso facto.
+        }
+        lemma fr
+          : forall (m : Memory.Heap),
+              (&pa ** (&pw ** &lw)) &s m
+              -> Imp.Pointer.Assertion.LinkedList (&a :: &ws)%list (Imp.Arithmetic.Location &j)
+                  &s2
+                  m.
+        {
+          intros m y.
+          let e2 : Imp.Arithmetic
+            := Imp.Arithmetic.Addition (Imp.Arithmetic.Location &j) (Imp.Arithmetic.Number 1%z).
+          simpl Imp.Pointer.Assertion.LinkedList in |- *.
+          divide et impera.
+          - leibniz &tj in |- *.
+            ipso &z.
+          - exists &w.
+            let proof q1
+              : Imp.Arithmetic.evaluate
+                  &e2
+                  &s2
+                = (&p + 1)%z
+              := congru (fun (y : Integer) . (y + 1)%z), &tj.
+            lemma fa
+              : forall (m' : Memory.Heap),
+                  &pa &s m'
+                  -> (Imp.Arithmetic.Location &j |-> [Imp.Arithmetic.Number &a]%list_plus)
+                      &s2
+                      m'.
+            {
+              intros m' y'.
+              lemma y''
+                : Map.Sorted.Equivalent &m'
+                    (Memory.Heap.block
+                      (Imp.Arithmetic.evaluate (Imp.Arithmetic.Location &j)
+                        &s2)
+                      [&a]%list_plus).
+              {
+                leibniz &tj in |- *.
+                ipso &y'.
+              }
+              ipso &y''.
+            }
+            lemma fp
+              : forall (m' : Memory.Heap),
+                  &pw &s m'
+                  -> (&e2
+                      |-> [Imp.Arithmetic.Number &w]%list_plus)
+                      &s2
+                      m'.
+            {
+              intros m' y'.
+              lemma y''
+                : Map.Sorted.Equivalent &m'
+                    (Memory.Heap.block
+                      (Imp.Arithmetic.evaluate
+                        &e2
+                        &s2)
+                      [&w]%list_plus).
+              {
+                leibniz &q1 in |- *.
+                ipso &y'.
+              }
+              ipso &y''.
+            }
+            let proof facto
+              := reversal.transformation _ _ _ _ &s _ &m &fa
+                  (fun (m' : Memory.Heap) .
+                    reversal.transformation _ _ _ _ &s _ m' &fp (&fw &s _))
+                  &y.
+            ipso facto.
+        }
+        let proof facto := reversal.transformation _ _ _ _ &s _ &h &fl &fr &x3.
+        ipso facto.
+    }
+    let proof facto
+      := Imp.Pointer.Separation.Derivable.consequence _ _ _ _ _ &pre
+          (Imp.Pointer.Separation.Derivable.composition _ _ _ _ _
+            (Imp.Pointer.Separation.Derivable.assignment _ &j (Imp.Arithmetic.Location &i))
+            (Imp.Pointer.Separation.Derivable.assignment _ &i (Imp.Arithmetic.Location &k)))
+          (fun (s : Imp.State) (h : Memory.Heap)
+              (g : Imp.Pointer.Separation.reversal.invariant &i &j &vs s h) .
+            g).
+    ipso facto.
+  }
+  let proof facto
+    := Imp.Pointer.Separation.Derivable.composition _ _ _ _ _ &d1
+        (Imp.Pointer.Separation.Derivable.composition _ _ _ _ _ &d2 &d34).
+  ipso facto.
+Qed.
+
+(* Imp.Pointer.Separation.Law.reversal.derivability *)
+Theorem derivability
+  : forall (i : Nat0) (j : Nat0) (k : Nat0) (vs : List Integer),
+      ~ (i = j) -> ~ (j = k) -> ~ (i = k)
+      -> Imp.Pointer.Separation.Derivable
+          (Imp.Pointer.Assertion.LinkedList vs (Imp.Arithmetic.Location i))
+          (Imp.Pointer.reverse i j k)
+          (Imp.Pointer.Assertion.LinkedList (List.reverse vs) (Imp.Arithmetic.Location j)).
+Proof.
+  intros i j k vs ij jk ik.
+  lemma loop
+    : Imp.Pointer.Separation.Derivable
+        (fun (s : Imp.State) (h : Memory.Heap) .
+          Imp.Pointer.Separation.reversal.invariant &i &j &vs s h
+          /\ Imp.Boolean.evaluate
+              (Imp.Boolean.Negation
+                (Imp.Boolean.Equal (Imp.Arithmetic.Location &i) (Imp.Arithmetic.Number 0%z)))
+              s
+              = true)
+        (Imp.Pointer.Sequence
+          (Imp.Pointer.Lookup &k
+            (Imp.Arithmetic.Addition (Imp.Arithmetic.Location &i) (Imp.Arithmetic.Number 1%z)))
+          (Imp.Pointer.Sequence
+            (Imp.Pointer.Mutation
+              (Imp.Arithmetic.Addition (Imp.Arithmetic.Location &i) (Imp.Arithmetic.Number 1%z))
+              (Imp.Arithmetic.Location &j))
+            (Imp.Pointer.Sequence
+              (Imp.Pointer.Assignment &j (Imp.Arithmetic.Location &i))
+              (Imp.Pointer.Assignment &i (Imp.Arithmetic.Location &k)))))
+        (Imp.Pointer.Separation.reversal.invariant &i &j &vs).
+  {
+    let proof d
+      := Imp.Pointer.Separation.Derivable.existential _ _ _ (fun (a : Integer) .
+          Imp.Pointer.Separation.Derivable.existential _ _ _ (fun (us : List Integer) .
+            Imp.Pointer.Separation.Derivable.existential _ _ _ (fun (ws : List Integer) .
+              Imp.Pointer.Separation.Derivable.existential _ _ _ (fun (n : Integer) .
+                Imp.Pointer.Separation.Derivable.existential _ _ _ (fun (p : Integer) .
+                  Imp.Pointer.Separation.Derivable.existential _ _ _ (fun (w : Integer) .
+                    Imp.Pointer.Separation.Derivable.existential _ _ _
+                      (fun (f : List.reverse &vs = (List.reverse (a :: us) ++ ws)%list) .
+                        Imp.Pointer.Separation.Derivable.existential _ _ _
+                          (fun (z : ~ (p = 0%z)) .
+                            reversal.step &i &j &k &vs a us ws n p w &ij &jk &ik f z)))))))).
+    let proof facto
+      := Imp.Pointer.Separation.Derivable.consequence _ _ _ _ _ (reversal.opening &i &j &vs) &d
+          (fun (s : Imp.State) (h : Memory.Heap)
+              (g : Imp.Pointer.Separation.reversal.invariant &i &j &vs s h) .
+            g).
+    ipso facto.
+  }
+  let proof d0
+    := Imp.Pointer.Separation.Derivable.consequence _ _ _ _ _ (reversal.entry &i &j &vs &ij)
+        (Imp.Pointer.Separation.Derivable.assignment
+          (Imp.Pointer.Separation.reversal.invariant &i &j &vs) &j (Imp.Arithmetic.Number 0%z))
+        (fun (s : Imp.State) (h : Memory.Heap)
+            (g : Imp.Pointer.Separation.reversal.invariant &i &j &vs s h) .
+          g).
+  let proof d1
+    := Imp.Pointer.Separation.Derivable.consequence _ _ _ _ _
+        (fun (s : Imp.State) (h : Memory.Heap)
+            (g : Imp.Pointer.Separation.reversal.invariant &i &j &vs s h) .
+          g)
+        (Imp.Pointer.Separation.Derivable.iteration _ _ _ &loop) (reversal.exit &i &j &vs).
+  let proof facto := Imp.Pointer.Separation.Derivable.composition _ _ _ _ _ &d0 &d1.
+  ipso facto.
+Qed.
+
+(* Imp.Pointer.Separation.Law.reversal.validity *)
+Theorem validity
+  : forall (i : Nat0) (j : Nat0) (k : Nat0) (vs : List Integer),
+      ~ (i = j) -> ~ (j = k) -> ~ (i = k)
+      -> {{ Imp.Pointer.Assertion.LinkedList vs (Imp.Arithmetic.Location i) }}
+          (Imp.Pointer.reverse i j k)
+        {{ Imp.Pointer.Assertion.LinkedList (List.reverse vs) (Imp.Arithmetic.Location j) }}.
+Proof.
+  intros i j k vs ij jk ik.
+  let proof facto
+    := Imp.Pointer.Separation.Law.soundness _ _ _
+        (reversal.derivability &i &j &k &vs &ij &jk &ik).
+  ipso facto.
+Qed.
+
+End reversal. (* Imp.Pointer.Separation.Law.reversal *)
+
+End Law. (* Imp.Pointer.Separation.Law *)
+
+End Separation. (* Imp.Pointer.Separation *)
 
 End Pointer. (* Imp.Pointer *)
 
