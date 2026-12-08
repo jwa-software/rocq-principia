@@ -29,7 +29,7 @@ Separation logic (Reynolds, O'Hearn) splits the heap instead:
 
 ## The heap
 
-`Memory.Heap` is `Map.Sorted Integer.compare Integer`: finitely many cells, each an address that holds an integer.
+`Memory.Heap` is `Map.Sorted Integer Integer`: finitely many cells, each an address that holds an integer.
 
 | Name | What it is |
 |:---|:---|

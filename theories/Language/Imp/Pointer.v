@@ -13,6 +13,7 @@ From Principia Require Import Types.Former.Assignment.
 From Principia Require Import Types.Former.Option.
 From Principia Require Import Types.Number.Integer.
 From Principia Require Import Types.Number.Nat0.
+From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
@@ -509,7 +510,7 @@ Proof.
   divide et impera.
   - simpl Memory.Heap.Disjoint in |- *.
     intro b.
-    match (Ordered.equal_to Integer.compare &b &a) with | | end |- t.
+    match (Comparable.equal_to &b &a) with | | end |- t.
     + let proof q
         := modus aequans
             (Comparable.reflection &b &a), &t.
@@ -522,7 +523,7 @@ Proof.
       ipso (&d &b).
   - simpl Map.Sorted.Equivalent in |- *.
     intro b.
-    match (Ordered.equal_to Integer.compare &b &a) with | | end |- t.
+    match (Comparable.equal_to &b &a) with | | end |- t.
     + let proof q
         := modus aequans
             (Comparable.reflection &b &a), &t.
@@ -569,7 +570,7 @@ Proof.
   divide et impera.
   - simpl Memory.Heap.Disjoint in |- *.
     intro b.
-    match (Ordered.equal_to Integer.compare &b &a) with | | end |- t.
+    match (Comparable.equal_to &b &a) with | | end |- t.
     + let proof q
         := modus aequans
             (Comparable.reflection &b &a), &t.
@@ -582,7 +583,7 @@ Proof.
       ipso (&d &b).
   - simpl Map.Sorted.Equivalent in |- *.
     intro b.
-    match (Ordered.equal_to Integer.compare &b &a) with | | end |- t.
+    match (Comparable.equal_to &b &a) with | | end |- t.
     + let proof q
         := modus aequans
             (Comparable.reflection &b &a), &t.
@@ -664,7 +665,7 @@ Proof.
   intros h m a v w e.
   simpl Map.Sorted.Equivalent in |- *.
   intro b.
-  match (Ordered.equal_to Integer.compare &b &a) with | | end |- t.
+  match (Comparable.equal_to &b &a) with | | end |- t.
   - let proof q
       := modus aequans
           (Comparable.reflection &b &a), &t.
@@ -691,7 +692,7 @@ Proof.
   intros h a v e.
   simpl Map.Sorted.Equivalent in |- *.
   intro b.
-  match (Ordered.equal_to Integer.compare &b &a) with | | end |- t.
+  match (Comparable.equal_to &b &a) with | | end |- t.
   - let proof q
       := modus aequans
           (Comparable.reflection &b &a), &t.

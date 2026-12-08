@@ -769,37 +769,29 @@ Example types_all_delivers_ordered_max_idempotent
       Idempotent.idempotence.
 
 Example types_all_delivers_ordered_min_semigroup_commutative
-  : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
-      (c : Ordered compare lt),
-      Semi.Group (Ordered.comparison.min compare) /\ Commutative (Ordered.comparison.min compare)
-  := fun (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
-      (c : Ordered compare lt) .
+  : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt),
+      Semi.Group (@Ordered.min A E lt O) /\ Commutative (@Ordered.min A E lt O)
+  := fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) .
       conjoin _, _.
 
 Example types_all_delivers_ordered_max_semigroup_commutative
-  : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
-      (c : Ordered compare lt),
-      Semi.Group (Ordered.comparison.max compare) /\ Commutative (Ordered.comparison.max compare)
-  := fun (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
-      (c : Ordered compare lt) .
+  : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt),
+      Semi.Group (@Ordered.max A E lt O) /\ Commutative (@Ordered.max A E lt O)
+  := fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) .
       conjoin _, _.
 
 Example types_all_delivers_option_adjoin_ordered_min
-  : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
-      (c : Ordered compare lt),
-      Monoid.Abelian (Option.adjoin (Ordered.comparison.min compare)) None
-      /\ Idempotent (Option.adjoin (Ordered.comparison.min compare))
-  := fun (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
-      (c : Ordered compare lt) .
+  : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt),
+      Monoid.Abelian (Option.adjoin (@Ordered.min A E lt O)) None
+      /\ Idempotent (Option.adjoin (@Ordered.min A E lt O))
+  := fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) .
       conjoin _, _.
 
 Example types_all_delivers_option_adjoin_ordered_max
-  : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
-      (c : Ordered compare lt),
-      Monoid.Abelian (Option.adjoin (Ordered.comparison.max compare)) None
-      /\ Idempotent (Option.adjoin (Ordered.comparison.max compare))
-  := fun (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
-      (c : Ordered compare lt) .
+  : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt),
+      Monoid.Abelian (Option.adjoin (@Ordered.max A E lt O)) None
+      /\ Idempotent (Option.adjoin (@Ordered.max A E lt O))
+  := fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) .
       conjoin _, _.
 
 Example types_all_delivers_option_adjoin_rational_add
@@ -813,11 +805,9 @@ Example types_all_computes_option_adjoin
   := conjoin (Identity.reflexivity _), (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
 
 Example types_all_delivers_ordered_min_max_lattice
-  : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop),
-      Ordered compare lt
-      -> Lattice (Closure.Reflexive lt) (Ordered.comparison.min compare) (Ordered.comparison.max compare)
-  := fun (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
-      (c : Ordered compare lt) .
+  : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt),
+      Lattice (Closure.Reflexive lt) (@Ordered.min A E lt O) (@Ordered.max A E lt O)
+  := fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) .
       Ordered_min_max_lattice.
 
 Example types_all_delivers_nat0_lattice
@@ -837,11 +827,9 @@ Example types_all_delivers_nat0_lattice_divisibility
         (Lattice.Law.meeting.absorption (L := Nat0.Law.lattice.divisibility) a b).
 
 Example types_all_delivers_ordered_min_max_distributive_lattice
-  : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop),
-      Ordered compare lt
-      -> Lattice.Distributive (Closure.Reflexive lt) (Ordered.comparison.min compare) (Ordered.comparison.max compare)
-  := fun (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
-      (c : Ordered compare lt) .
+  : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt),
+      Lattice.Distributive (Closure.Reflexive lt) (@Ordered.min A E lt O) (@Ordered.max A E lt O)
+  := fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) .
       _.
 
 Example types_all_delivers_nat0_min_max_bounded_below_lattice
