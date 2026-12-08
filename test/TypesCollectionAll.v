@@ -4163,6 +4163,83 @@ Example types_collection_all_delivers_interval_membership_reflection
       Assert (Interval.test.member x i) <-> Interval.Contains x i
   := @Interval.Law.membership.reflection.
 
+Example types_collection_all_computes_interval_start_finish
+  : Interval.start
+      (Interval.introduction Nat0.compare
+        (Interval.Endpoint.Closed 2%n0) (Interval.Endpoint.Open +inf))
+    = Finite 2%n0
+    /\ Interval.finish
+        (Interval.introduction Nat0.compare
+          (Interval.Endpoint.Closed 2%n0) (Interval.Endpoint.Open +inf))
+        = +inf
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Example types_collection_all_delivers_interval_allen_induction
+  : forall (P : Interval.Allen -> Prop),
+      P Interval.Allen.before -> P Interval.Allen.meets -> P Interval.Allen.overlaps
+      -> P Interval.Allen.starts -> P Interval.Allen.during -> P Interval.Allen.finishes
+      -> P Interval.Allen.equals -> P Interval.Allen.finished_by -> P Interval.Allen.contains
+      -> P Interval.Allen.started_by -> P Interval.Allen.overlapped_by -> P Interval.Allen.met_by
+      -> P Interval.Allen.after
+      -> forall (r : Interval.Allen), P r
+  := Interval.Allen.induction.
+
+Example types_collection_all_computes_interval_allen_converse
+  : Interval.Allen.converse Interval.Allen.meets = Interval.Allen.met_by
+    /\ Interval.Allen.converse Interval.Allen.equals = Interval.Allen.equals
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Example types_collection_all_computes_interval_allen_relate_meets
+  : Interval.Allen.relate
+      (Interval.introduction Nat0.compare
+        (Interval.Endpoint.Closed 0%n0) (Interval.Endpoint.Closed 1%n0))
+      (Interval.introduction Nat0.compare
+        (Interval.Endpoint.Closed 1%n0) (Interval.Endpoint.Closed 2%n0))
+    = Interval.Allen.meets
+    /\ Interval.Allen.relate
+        (Interval.introduction Nat0.compare
+          (Interval.Endpoint.Closed 0%n0) (Interval.Endpoint.Open (Finite 1%n0)))
+        (Interval.introduction Nat0.compare
+          (Interval.Endpoint.Closed 1%n0) (Interval.Endpoint.Closed 2%n0))
+        = Interval.Allen.meets
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Example types_collection_all_computes_interval_allen_relate_equals
+  : Interval.Allen.relate
+      (Interval.introduction Nat0.compare
+        (Interval.Endpoint.Closed 0%n0) (Interval.Endpoint.Closed 1%n0))
+      (Interval.introduction Nat0.compare
+        (Interval.Endpoint.Closed 0%n0) (Interval.Endpoint.Open (Finite 1%n0)))
+    = Interval.Allen.equals
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_interval_allen_relate_infinite_end
+  : Interval.Allen.relate
+      (Interval.introduction Nat0.compare
+        (Interval.Endpoint.Closed 2%n0) (Interval.Endpoint.Open +inf))
+      (Interval.introduction Nat0.compare
+        (Interval.Endpoint.Closed 5%n0) (Interval.Endpoint.Closed 9%n0))
+    = Interval.Allen.contains
+    /\ Interval.Allen.relate
+        (Interval.introduction Nat0.compare
+          (Interval.Endpoint.Closed 5%n0) (Interval.Endpoint.Closed 9%n0))
+        (Interval.introduction Nat0.compare
+          (Interval.Endpoint.Open -inf) (Interval.Endpoint.Open +inf))
+        = Interval.Allen.during
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Example types_collection_all_delivers_interval_allen_relation_specification
+  : forall (r : Interval.Allen) (i : Interval Nat0.compare) (j : Interval Nat0.compare),
+      Interval.Allen.Proper i -> Interval.Allen.Proper j
+      -> (Interval.Allen.Holds r i j <-> Interval.Allen.relate i j = r)
+  := Interval.Allen.Law.relation.specification Nat0.Nat0_ordered.
+
+Example types_collection_all_delivers_interval_allen_relation_converse
+  : forall (i : Interval Nat0.compare) (j : Interval Nat0.compare),
+      Interval.Allen.Proper i -> Interval.Allen.Proper j
+      -> Interval.Allen.relate j i = Interval.Allen.converse (Interval.Allen.relate i j)
+  := Interval.Allen.Law.relation.converse Nat0.Nat0_ordered.
+
 Example types_collection_all_range
   : Range Nat0.Fast.increment
       (fun (a : Nat0.Fast) (b : Nat0.Fast) . Nat0.Fast.sub.saturating b a) Nat0.Fast.compare
