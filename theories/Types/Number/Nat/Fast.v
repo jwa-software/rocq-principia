@@ -2024,8 +2024,8 @@ Instance Nat_Fast_ordered
    ; Ordered.transitivity  := @order.strict.transitivity
    ; Ordered.trichotomy    := order.strict.trichotomy |}.
 
-(* The tests, [min] and [max] as the instances above write them, moved into [Nat] by
- * [mutatis mutandis] along [convert.into.nat], an order embedding.
+(* The tests, [compare], [min] and [max] as the instances above write them, moved into
+ * [Nat] by [mutatis mutandis] along [convert.into.nat], an order embedding.
  *)
 #[global] Ltac2 Set MUTATIS_MUTANDIS.laws as known :=
   fun () =>
@@ -2047,6 +2047,10 @@ Instance Nat_Fast_ordered
                 : forall (a : Fast) (b : Fast),
                     convert.into.nat (Ordered.max a b)
                     = Ordered.max (convert.into.nat a) (convert.into.nat b)))
+    :: constr:((Ordered.Law.comparison.embedding convert.into.nat Nat.Fast.Law1.conversion.order
+                : forall (a : Fast) (b : Fast),
+                    Ordered.compare a b
+                    = Ordered.compare (convert.into.nat a) (convert.into.nat b)))
     :: known ().
 
 Module Law2. (* Nat.Fast.Law *)

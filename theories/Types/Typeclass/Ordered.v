@@ -277,6 +277,35 @@ Qed.
 
 End equality. (* Ordered.Law.comparison.equality *)
 
+(* An order embedding [f], [lt m n] exactly when [f m] is below [f n], keeps the answer of
+ * [compare].
+ *)
+(* Ordered.Law.comparison.embedding *)
+Theorem embedding
+  : forall {A : Type}
+      {EA : Comparable A}
+      {ltA : A -> A -> Prop}
+      {OA : Ordered ltA}
+      {B : Type}
+      {EB : Comparable B}
+      {ltB : B -> B -> Prop}
+      {OB : Ordered ltB}
+      (f : A -> B),
+    (forall (m : A) (n : A), ltA m n <-> ltB (f m) (f n)) ->
+    forall (m : A) (n : A), compare m n = compare (f m) (f n).
+Proof.
+  intros A EA ltA OA B EB ltB OB f h m n.
+  match (compare &m &n) with | Less | Equal | Greater end |- c.
+  - let proof l := modus aequans (comparison.strict.specification &m &n), &c.
+    let proof l' := modus aequans (&h &m &n), &l.
+    ipso (modus aequans (comparison.strict.specification (&f &m) (&f &n)), &l').
+  - leibniz (modus aequans (comparison.equality.specification &m &n), &c) in |- *.
+    ipso (comparison.reflexivity (&f &n)).
+  - let proof g := modus aequans (comparison.strict.transposition.specification &m &n), &c.
+    let proof g' := modus aequans (&h &n &m), &g.
+    ipso (modus aequans (comparison.strict.transposition.specification (&f &m) (&f &n)), &g').
+Qed.
+
 End comparison. (* Ordered.Law.comparison *)
 
 Module order. (* Ordered.Law.order *)

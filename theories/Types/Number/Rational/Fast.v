@@ -1137,8 +1137,8 @@ Instance Rational_Fast_ordered
    ; Ordered.transitivity  := Rational.Fast.Law.order.strict.transitivity
    ; Ordered.trichotomy    := Rational.Fast.Law.order.strict.trichotomy |}.
 
-(* The tests, [min] and [max] as the instances above write them, moved into [Rational] by
- * [mutatis mutandis] along [convert.into.rational], an order embedding.
+(* The tests, [compare], [min] and [max] as the instances above write them, moved into
+ * [Rational] by [mutatis mutandis] along [convert.into.rational], an order embedding.
  *)
 #[global] Ltac2 Set MUTATIS_MUTANDIS.laws as known :=
   fun () =>
@@ -1168,6 +1168,13 @@ Instance Rational_Fast_ordered
                 : forall (x : Rational.Fast) (y : Rational.Fast),
                     Rational.Fast.convert.into.rational (Ordered.max x y)
                     = Ordered.max
+                        (Rational.Fast.convert.into.rational x)
+                        (Rational.Fast.convert.into.rational y)))
+    :: constr:((Ordered.Law.comparison.embedding Rational.Fast.convert.into.rational
+                  Rational.Fast.Law.conversion.order
+                : forall (x : Rational.Fast) (y : Rational.Fast),
+                    Ordered.compare x y
+                    = Ordered.compare
                         (Rational.Fast.convert.into.rational x)
                         (Rational.Fast.convert.into.rational y)))
     :: known ().

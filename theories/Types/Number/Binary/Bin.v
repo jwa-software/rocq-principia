@@ -1270,8 +1270,8 @@ Instance Bin_Signed_ordered
    ; Ordered.transitivity  := @Bin.Signed.Law.order.strict.transitivity
    ; Ordered.trichotomy    := Bin.Signed.Law.order.strict.trichotomy |}.
 
-(* The tests, [min] and [max] as the instances above write them, moved into [Integer] by
- * [mutatis mutandis] along [convert.into.integer], an order embedding.
+(* The tests, [compare], [min] and [max] as the instances above write them, moved into
+ * [Integer] by [mutatis mutandis] along [convert.into.integer], an order embedding.
  *)
 #[global] Ltac2 Set MUTATIS_MUTANDIS.laws as known :=
   fun () =>
@@ -1298,6 +1298,12 @@ Instance Bin_Signed_ordered
                 : forall (x : Bin.Signed) (y : Bin.Signed),
                     Bin.Signed.convert.into.integer (Ordered.max x y)
                     = Ordered.max
+                        (Bin.Signed.convert.into.integer x) (Bin.Signed.convert.into.integer y)))
+    :: constr:((Ordered.Law.comparison.embedding Bin.Signed.convert.into.integer
+                  Bin.Signed.Law.conversion.order
+                : forall (x : Bin.Signed) (y : Bin.Signed),
+                    Ordered.compare x y
+                    = Ordered.compare
                         (Bin.Signed.convert.into.integer x) (Bin.Signed.convert.into.integer y)))
     :: known ().
 
