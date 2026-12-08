@@ -72,9 +72,6 @@ Proof.
           (Identity.reflexivity &h1)).
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Literal.Unsigned.Law.equality.reflection) :: known ().
-
 End equality. (* Literal.Unsigned.Law.equality *)
 
 End Law. (* Literal.Unsigned.Law *)
@@ -135,9 +132,6 @@ Proof.
         (modus aequans (Literal.HEX.Signed.Law.equality.reflection &h1 &h1),
           (Identity.reflexivity &h1)).
 Qed.
-
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Literal.Signed.Law.equality.reflection) :: known ().
 
 End equality. (* Literal.Signed.Law.equality *)
 
@@ -200,9 +194,6 @@ Proof.
         (modus aequans (Literal.HEX.Fractional.Law.equality.reflection &h1 &h1),
           (Identity.reflexivity &h1)).
 Qed.
-
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Literal.Fractional.Law.equality.reflection) :: known ().
 
 End equality. (* Literal.Fractional.Law.equality *)
 
@@ -1175,9 +1166,6 @@ Proof.
         (Identity.reflexivity (convert.into.hex &b1))).
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Literal.Byte.Law.equality.reflection) :: known ().
-
 End equality. (* Literal.Byte.Law.equality *)
 
 End Law. (* Literal.Byte.Law *)
@@ -1198,14 +1186,14 @@ Existing Instance Literal.Signed.Signed_comparable.
 Existing Instance Literal.Fractional.Fractional_comparable.
 Existing Instance Literal.Byte.Literal_Byte_comparable.
 
-Register Literal.Unsigned.T               as num.num_uint.type.
-Register Literal.Signed.T                 as num.num_int.type.
-Register Literal.Fractional.T             as num.number.type.
+Register Literal.Unsigned               as num.num_uint.type.
+Register Literal.Signed                 as num.num_int.type.
+Register Literal.Fractional             as num.number.type.
 
 (* The plugin finds the byte type of a string literal by this name. *)
-Register Literal.Byte.T as core.byte.type.
+Register Literal.Byte as core.byte.type.
 
-Number Notation Literal.Byte.T Literal.Byte.convert.from.numeral Literal.Byte.convert.into.numeral
+Number Notation Literal.Byte Literal.Byte.convert.from.numeral Literal.Byte.convert.into.numeral
   : principia_literal_byte_scope.
 
-Bind Scope principia_literal_byte_scope with Literal.Byte.T.
+Bind Scope principia_literal_byte_scope with Literal.Byte.

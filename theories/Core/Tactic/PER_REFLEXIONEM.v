@@ -86,7 +86,7 @@ Ltac2 is_constructor (c : constr) : bool :=
 Ltac2 sides (t : constr) : (constr * constr) option :=
   match Constr.Unsafe.kind t with
   | Constr.Unsafe.App f args =>
-      if Constr.equal f constr:(@Biconditional.T)
+      if Constr.equal f constr:(@Biconditional)
       then Some (Array.get args 0, Array.get args 1)
       else None
   | _ => None
@@ -143,7 +143,7 @@ Ltac2 rec applied (law : preterm) (n : int) : preterm :=
 Ltac2 reflecting (law : preterm) (n : int) (statement : constr) : (constr * constr) option :=
   Control.once_plus
     (fun () =>
-      let t := open_constr:(Biconditional.T _ $statement) in
+      let t := open_constr:(Biconditional _ $statement) in
       let instance :=
         Constr.Pretype.pretype
           Constr.Pretype.Flags.open_constr_flags_with_tc
@@ -202,7 +202,7 @@ Ltac2 computed (left : constr) : verdict * constr :=
     else if Constr.equal v constr:(Falsum) then (Fails, v) else (Neither, v) in
   match Constr.Unsafe.kind left with
   | Constr.Unsafe.App f args =>
-      if Constr.equal f constr:(@Identity.T)
+      if Constr.equal f constr:(@Identity)
       then
         let x := weak_head (Array.get args 1) in
         let y := weak_head (Array.get args 2) in
@@ -239,7 +239,7 @@ Ltac2 affirm (instance : constr) (left : constr) :=
   let proof :=
     match Constr.Unsafe.kind left with
     | Constr.Unsafe.App f args =>
-        if Constr.equal f constr:(@Identity.T)
+        if Constr.equal f constr:(@Identity)
         then
           let y := Array.get args 2 in
           constr:(Identity.reflexivity $y)

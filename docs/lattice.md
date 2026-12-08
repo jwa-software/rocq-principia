@@ -7,7 +7,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 A lattice is an order in which any two values have a greatest value below both, their **meet**, and a least value above both, their **join**. `theories/Relation/Lattice.v` states it as a class over a preorder, read under `Lattice`, with the bounded, the distributive and the complete lattices beside it.
 
-- **The order, the meet and the join are parameters.** A class names them; it does not compute them. So one type can carry two lattices: `Nat0` is a lattice under `<=` with `Nat0.min` and `Nat0.max`, and under `Nat0.Divides` with `Nat0.gcd` and `Nat0.lcm`.
+- **The order, the meet and the join are parameters.** A class names them; it does not compute them. So one type can carry two lattices: `Nat0` is a lattice under `<=` with `Ordered.min` and `Ordered.max`, and under `Nat0.Divides` with `Nat0.gcd` and `Nat0.lcm`.
 - **A class is a proposition, and its fields are its laws.** A field is written behind the name of its class: `Lattice.infimum`, `Lattice.Bounded.Below.bottom`.
 - **The laws that follow from a class stand in that file**, in its module `Law`. `Search _ inside Lattice.` lists them, and `Print Instances Lattice.` lists the lattices the library declares.
 
@@ -33,7 +33,7 @@ A lattice is an order in which any two values have a greatest value below both, 
 - **`[=` is the order.** `(a [= b)%lattice` is `le a b` of the lattice found for the type of `a`: on `Nat0` it is `a <= b`, and on `Bool` it is `a = true -> b = true`.
 - **`[[` is the strict order.** `(a [[ b)%lattice` is `a [= b /\ ~ (b [= a)`.
 - **The scope is delimited, not opened.** Both live under the key `%lattice`, so they never take the place of another notation.
-- **`meet`, `join` and `Equivalent` have no notation.** They are written by name: `Nat0.min`, `Bool.and`, `Lattice.Equivalent a b`.
+- **`meet`, `join` and `Equivalent` have no notation.** They are written by name: `Ordered.min`, `Bool.and`, `Lattice.Equivalent a b`.
 
 ---
 
@@ -66,9 +66,9 @@ Definition absorption_of_divisors
         (Lattice.Law.meeting.absorption (L := Nat0.Law.lattice.divisibility) a b).
 
 Definition absorption_of_numbers
-  : forall (m : Nat0) (n : Nat0), Nat0.min m (Nat0.max m n) = m
+  : forall (m : Nat0) (n : Nat0), Ordered.min m (Ordered.max m n) = m
   := fun (m : Nat0) (n : Nat0) .
-      Lattice.Law.equivalence.antisymmetry (Nat0.min m (Nat0.max m n)) m
+      Lattice.Law.equivalence.antisymmetry (Ordered.min m (Ordered.max m n)) m
         (Lattice.Law.meeting.absorption m n).
 ```
 
@@ -89,7 +89,7 @@ Definition absorption_of_numbers
 
 ## Lattice.Distributive
 
-- **The problem.** `Bool.and a (Bool.or b c)` is `Bool.or (Bool.and a b) (Bool.and a c)`, and `Nat0.min a (Nat0.max b c)` is `Nat0.max (Nat0.min a b) (Nat0.min a c)`. Not every lattice has this law, so it is a class of its own.
+- **The problem.** `Bool.and a (Bool.or b c)` is `Bool.or (Bool.and a b) (Bool.and a c)`, and `Ordered.min a (Ordered.max b c)` is `Ordered.max (Ordered.min a b) (Ordered.min a c)`. Not every lattice has this law, so it is a class of its own.
 - **The class.** `Lattice.Distributive le meet join` holds `Lattice le meet join` and adds `Lattice.Distributive.distributivity`: `Lattice.Equivalent (meet a (join b c)) (join (meet a b) (meet a c))`. That `join` distributes over `meet` is proved from it, so an instance gives one law and gets both.
 - **What it does not say.** That the lattice is bounded. `Nat0` under `<=` is distributive and has no greatest number: the two kinds are independent.
 

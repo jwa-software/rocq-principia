@@ -168,7 +168,7 @@ Ltac2 check_preterms (who : string) (ps : preterm list) :=
  * the whole application typed at once, so one premise may fix another's
  * implicit arguments. Typeclass inference then runs as well, which
  * [open_constr:] leaves out; without it an instance argument such as
- * [{C : Ordered compare lt}] stays a hole, and every argument it fixes
+ * [{O : Ordered lt}] stays a hole, and every argument it fixes
  * with it.
  *)
 Ltac2 elaborate (p : preterm) : constr :=

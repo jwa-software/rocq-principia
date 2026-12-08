@@ -819,9 +819,6 @@ End Width. (* Word.W16.Width *)
 
 Include Word.Model Width.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Word.W16.Law.equality.reflection) :: known ().
-
 Instance W16_comparable
   : Comparable T :=
   {| Comparable.equal_to := equal_to
@@ -841,10 +838,10 @@ Export (notations) Word.W16.
  * prints back the same way, in four digits: [0x1234%w16] has the high byte
  * [0x12] and the low byte [0x34].
  *)
-Number Notation Word.W16.T Word.W16.convert.from.numeral Word.W16.convert.into.numeral
+Number Notation Word.W16 Word.W16.convert.from.numeral Word.W16.convert.into.numeral
   : principia_w16_scope.
 
-Bind Scope principia_w16_scope with Word.W16.T.
+Bind Scope principia_w16_scope with Word.W16.
 
 Instance W16_and_monoid
   : Monoid Word.W16.and (Word.W16.flip Word.W16.Zero) :=

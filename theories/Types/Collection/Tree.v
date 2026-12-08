@@ -77,7 +77,7 @@ Fixpoint size {A : Type} (t : Binary A) : Nat0.Fast :=
 Fixpoint height {A : Type} (t : Binary A) : Nat0.Fast :=
   match t with
   | Leaf       => Nat0.Fast.Zero
-  | Node l _ r => ++ (Nat0.Fast.max (height l) (height r))
+  | Node l _ r => ++ (Ordered.max (height l) (height r))
   end.
 
 Module convert. (* Tree.Binary.convert *)
@@ -237,10 +237,10 @@ Proof.
     }
     let proof together :=
       Ordered.Law.maximum.universality (&sl + &sr)%n0 &hl &hr &leftward &rightward.
-    leibniz (Nat0.Law.incrementation.specification (Nat0.max &hl &hr)),
+    leibniz (Nat0.Law.incrementation.specification (Ordered.max &hl &hr)),
             (Nat0.Law.incrementation.specification (&sl + &sr)%n0) in |- *.
     let proof facto
-      := Nat0.Law.addition.order.monotonicity Nat.One (Nat0.max &hl &hr) (&sl + &sr)%n0 &together.
+      := Nat0.Law.addition.order.monotonicity Nat.One (Ordered.max &hl &hr) (&sl + &sr)%n0 &together.
     ipso facto.
 Qed.
 
@@ -783,9 +783,6 @@ Proof.
       &both_parts |- whole.
     ipso &whole.
 Qed.
-
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Tree.Binary.Law.equality.reflection) :: known ().
 
 End equality. (* Tree.Binary.Law.equality *)
 

@@ -7,6 +7,8 @@
  *)
 From Principia Require Import Relation.Lattice.
 From Principia Require Import Types.Base.All.
+From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Ordered.
 
 Example types_base_all_delivers_bool
   : Bool
@@ -121,7 +123,7 @@ Example types_base_all_delivers_kleene3_conversion_exclusion
   := Kleene3.Law.conversion.exclusion.
 
 Example types_base_all_delivers_kleene3_compare
-  : Kleene3.compare Kleene3.unknown Kleene3.true = Comparison.Less
+  : Ordered.compare Kleene3.unknown Kleene3.true = Comparison.Less
   := Identity.reflexivity Comparison.Less.
 
 Example types_base_all_delivers_kleene3_truth_order
@@ -142,24 +144,24 @@ Example types_base_all_delivers_kleene3_truth_top
   := Kleene3.Law.truth.top.
 
 Example types_base_all_delivers_kleene3_min_max_bounded_lattice
-  : Lattice.Bounded Kleene3.TruthLessThanOrEqualTo Kleene3.min Kleene3.max
+  : Lattice.Bounded Kleene3.TruthLessThanOrEqualTo Ordered.min Ordered.max
       Kleene3.false Kleene3.true
   := _.
 
 Example types_base_all_delivers_kleene3_lattice_meeting_right_identity
-  : forall (v : Kleene3), Lattice.Equivalent (Kleene3.min v Kleene3.true) v
+  : forall (v : Kleene3), Lattice.Equivalent (Ordered.min v Kleene3.true) v
   := Lattice.Bounded.Above.Law.meeting.right.identity.
 
 Example types_base_all_delivers_kleene3_lattice_joining_right_identity
-  : forall (v : Kleene3), Lattice.Equivalent (Kleene3.max v Kleene3.false) v
+  : forall (v : Kleene3), Lattice.Equivalent (Ordered.max v Kleene3.false) v
   := Lattice.Bounded.Below.Law.joining.right.identity.
 
 Example types_base_all_delivers_kleene3_strong_conjunction_minimum
-  : forall (v1 : Kleene3) (v2 : Kleene3), (v1 && v2)%k3_strong = Kleene3.min v1 v2
+  : forall (v1 : Kleene3) (v2 : Kleene3), (v1 && v2)%k3_strong = Ordered.min v1 v2
   := Kleene3.Strong.Law.conjunction.minimum.
 
 Example types_base_all_delivers_kleene3_strong_disjunction_maximum
-  : forall (v1 : Kleene3) (v2 : Kleene3), (v1 || v2)%k3_strong = Kleene3.max v1 v2
+  : forall (v1 : Kleene3) (v2 : Kleene3), (v1 || v2)%k3_strong = Ordered.max v1 v2
   := Kleene3.Strong.Law.disjunction.maximum.
 
 Example types_base_all_delivers_kleene3_strong_kleene_condition

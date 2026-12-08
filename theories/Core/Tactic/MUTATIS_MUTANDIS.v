@@ -69,11 +69,11 @@ Ltac2 left_side (equation : bool) (law : constr) : (constr * int * constr) optio
       | Constr.Unsafe.App head args =>
           if equation
           then
-            if Constr.equal head constr:(@Identity.T)
+            if Constr.equal head constr:(@Identity)
             then Some (law, n, Array.get args 1)
             else None
           else
-            if Constr.equal head constr:(@Biconditional.T)
+            if Constr.equal head constr:(@Biconditional)
             then Some (law, n, Array.get args 0)
             else None
       | _ => None
@@ -348,7 +348,7 @@ Ltac2 rec moved (s : constr) : (constr * constr * constr) option :=
                   constr:(Negation.Law.contraposition $forth))
         | None => None
         end
-      else if Constr.equal head constr:(@Identity.T)
+      else if Constr.equal head constr:(@Identity)
       then
         let a := Array.get args 0 in
         let x := Array.get args 1 in
@@ -364,7 +364,7 @@ Ltac2 rec moved (s : constr) : (constr * constr * constr) option :=
                   end)
                 (conversions ()) with
         | Some (into, injectivity) =>
-            let s' := constr:(Identity.T ($into $x) ($into $y)) in
+            let s' := constr:(Identity ($into $x) ($into $y)) in
             Some (s',
                   constr:(fun (e : $s) => Identity.congruence $into e),
                   constr:(fun (e : $s') => $injectivity $x $y e))

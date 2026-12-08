@@ -179,143 +179,131 @@ let ints l = Stdlib.List.map int_of_nat0 l
 let check name ok = if not ok then failwith ("extraction test failed: " ^ name)
 
 let () =
-  let compare = Nat0.compare in
+  let e = Nat0.coq_Nat0_comparable in
+  let o = Nat0.coq_Nat0_ordered in
   let s =
     Menge.Sorted.insert
-      compare
+      e
+      o
       (nat0 2)
       (Menge.Sorted.insert
-         compare
+         e
+         o
          (nat0 3)
-         (Menge.Sorted.insert compare (nat0 1) (Menge.Sorted.empty compare)))
+         (Menge.Sorted.insert e o (nat0 1) (Menge.Sorted.empty e o)))
   in
   check
     "Menge.Sorted.convert.into.list"
-    (ints (Menge.Sorted.Coq_convert.Coq_into.list compare s) = [ 1; 2; 3 ]);
-  check "Menge.Sorted.test.member" (Menge.Sorted.Coq_test.member compare (nat0 2) s);
+    (ints (Menge.Sorted.Coq_convert.Coq_into.list e o s) = [ 1; 2; 3 ]);
+  check "Menge.Sorted.test.member" (Menge.Sorted.Coq_test.member e o (nat0 2) s);
   check
     "Menge.Sorted.test.member, absent"
-    (not (Menge.Sorted.Coq_test.member compare (nat0 4) s));
-  let t = Menge.Sorted.remove compare (nat0 2) s in
+    (not (Menge.Sorted.Coq_test.member e o (nat0 4) s));
+  let t = Menge.Sorted.remove e o (nat0 2) s in
   check
     "Menge.Sorted.remove"
-    (ints (Menge.Sorted.Coq_convert.Coq_into.list compare t) = [ 1; 3 ]);
-  check "Menge.Sorted.size" (int_of_bin0 (Menge.Sorted.size compare t) = 2);
-  let u =
-    Menge.Sorted.Coq_convert.Coq_from.list compare [ nat0 3; nat0 1; nat0 3; nat0 2 ]
-  in
+    (ints (Menge.Sorted.Coq_convert.Coq_into.list e o t) = [ 1; 3 ]);
+  check "Menge.Sorted.size" (int_of_bin0 (Menge.Sorted.size e o t) = 2);
+  let u = Menge.Sorted.Coq_convert.Coq_from.list e o [ nat0 3; nat0 1; nat0 3; nat0 2 ] in
   check
     "Menge.Sorted.convert.from.list"
-    (ints (Menge.Sorted.Coq_convert.Coq_into.list compare u) = [ 1; 2; 3 ]);
-  check
-    "Menge.Sorted.fold"
-    (int_of_nat0 (Menge.Sorted.fold compare Nat0.add (nat0 0) u) = 6);
-  let v = Menge.Sorted.Coq_convert.Coq_from.list compare [ nat0 3; nat0 4 ] in
+    (ints (Menge.Sorted.Coq_convert.Coq_into.list e o u) = [ 1; 2; 3 ]);
+  check "Menge.Sorted.fold" (int_of_nat0 (Menge.Sorted.fold e o Nat0.add (nat0 0) u) = 6);
+  let v = Menge.Sorted.Coq_convert.Coq_from.list e o [ nat0 3; nat0 4 ] in
   check
     "Menge.Sorted.union"
-    (ints
-       (Menge.Sorted.Coq_convert.Coq_into.list compare (Menge.Sorted.union compare u v))
+    (ints (Menge.Sorted.Coq_convert.Coq_into.list e o (Menge.Sorted.union e o u v))
      = [ 1; 2; 3; 4 ]);
   check
     "Menge.Sorted.intersection"
-    (ints
-       (Menge.Sorted.Coq_convert.Coq_into.list
-          compare
-          (Menge.Sorted.intersection compare u v))
+    (ints (Menge.Sorted.Coq_convert.Coq_into.list e o (Menge.Sorted.intersection e o u v))
      = [ 3 ]);
   check
     "Menge.Sorted.difference"
-    (ints
-       (Menge.Sorted.Coq_convert.Coq_into.list
-          compare
-          (Menge.Sorted.difference compare u v))
+    (ints (Menge.Sorted.Coq_convert.Coq_into.list e o (Menge.Sorted.difference e o u v))
      = [ 1; 2 ]);
-  check "Menge.Sorted.test.included" (Menge.Sorted.Coq_test.included compare t u);
-  check
-    "Menge.Sorted.test.included, not"
-    (not (Menge.Sorted.Coq_test.included compare v u));
+  check "Menge.Sorted.test.included" (Menge.Sorted.Coq_test.included e o t u);
+  check "Menge.Sorted.test.included, not" (not (Menge.Sorted.Coq_test.included e o v u));
   let m =
     Map.Sorted.insert
-      compare
+      e
+      o
       (nat0 2)
       false
       (Map.Sorted.insert
-         compare
+         e
+         o
          (nat0 3)
          true
          (Map.Sorted.insert
-            compare
+            e
+            o
             (nat0 1)
             true
-            (Map.Sorted.insert compare (nat0 2) true (Map.Sorted.empty compare))))
+            (Map.Sorted.insert e o (nat0 2) true (Map.Sorted.empty e o))))
   in
   let pairs m =
     Stdlib.List.map
       (fun (k, v) -> int_of_nat0 k, v)
-      (Map.Sorted.Coq_convert.Coq_into.list compare m)
+      (Map.Sorted.Coq_convert.Coq_into.list e o m)
   in
   check "Map.Sorted.convert.into.list" (pairs m = [ 1, true; 2, false; 3, true ]);
-  check "Map.Sorted.find" (Map.Sorted.find compare (nat0 2) m = Some false);
-  check "Map.Sorted.find, absent" (Map.Sorted.find compare (nat0 4) m = None);
-  check "Map.Sorted.test.member" (Map.Sorted.Coq_test.member compare (nat0 3) m);
-  check
-    "Map.Sorted.test.member, absent"
-    (not (Map.Sorted.Coq_test.member compare (nat0 4) m));
-  let n = Map.Sorted.remove compare (nat0 2) m in
+  check "Map.Sorted.find" (Map.Sorted.find e o (nat0 2) m = Some false);
+  check "Map.Sorted.find, absent" (Map.Sorted.find e o (nat0 4) m = None);
+  check "Map.Sorted.test.member" (Map.Sorted.Coq_test.member e o (nat0 3) m);
+  check "Map.Sorted.test.member, absent" (not (Map.Sorted.Coq_test.member e o (nat0 4) m));
+  let n = Map.Sorted.remove e o (nat0 2) m in
   check "Map.Sorted.remove" (pairs n = [ 1, true; 3, true ]);
-  check "Map.Sorted.size" (int_of_bin0 (Map.Sorted.size compare n) = 2);
-  check "Map.Sorted.keys" (ints (Map.Sorted.keys compare m) = [ 1; 2; 3 ]);
-  check "Map.Sorted.values" (Map.Sorted.values compare m = [ true; false; true ]);
+  check "Map.Sorted.size" (int_of_bin0 (Map.Sorted.size e o n) = 2);
+  check "Map.Sorted.keys" (ints (Map.Sorted.keys e o m) = [ 1; 2; 3 ]);
+  check "Map.Sorted.values" (Map.Sorted.values e o m = [ true; false; true ]);
   check
     "Map.Sorted.fold"
-    (int_of_nat0 (Map.Sorted.fold compare (fun acc k _ -> Nat0.add acc k) (nat0 0) m) = 6);
-  let negated = Map.Sorted.map compare not m in
-  check "Map.Sorted.map" (Map.Sorted.find compare (nat0 2) negated = Some true);
-  check "Map.Sorted.map, the keys" (ints (Map.Sorted.keys compare negated) = [ 1; 2; 3 ]);
+    (int_of_nat0 (Map.Sorted.fold e o (fun acc k _ -> Nat0.add acc k) (nat0 0) m) = 6);
+  let negated = Map.Sorted.map e o not m in
+  check "Map.Sorted.map" (Map.Sorted.find e o (nat0 2) negated = Some true);
+  check "Map.Sorted.map, the keys" (ints (Map.Sorted.keys e o negated) = [ 1; 2; 3 ]);
   check
     "Map.Sorted.map, the values"
-    (Map.Sorted.values compare negated = [ false; true; false ]);
-  check "Map.Sorted.map, the size" (int_of_bin0 (Map.Sorted.size compare negated) = 3);
-  let kept = Map.Sorted.filter compare (fun _ b -> b) negated in
-  check "Map.Sorted.filter" (ints (Map.Sorted.keys compare kept) = [ 2 ]);
+    (Map.Sorted.values e o negated = [ false; true; false ]);
+  check "Map.Sorted.map, the size" (int_of_bin0 (Map.Sorted.size e o negated) = 3);
+  let kept = Map.Sorted.filter e o (fun _ b -> b) negated in
+  check "Map.Sorted.filter" (ints (Map.Sorted.keys e o kept) = [ 2 ]);
   let counts =
     Map.Sorted.Coq_convert.Coq_from.list
-      compare
+      e
+      o
       [ nat0 1, nat0 3; nat0 2, nat0 5; nat0 3, nat0 7 ]
   in
   let numbers m =
     Stdlib.List.map
       (fun (k, v) -> int_of_nat0 k, int_of_nat0 v)
-      (Map.Sorted.Coq_convert.Coq_into.list compare m)
+      (Map.Sorted.Coq_convert.Coq_into.list e o m)
   in
   check
     "Map.Sorted.Annotated.annotation"
-    (int_of_nat0 (Coq_Map.Sorted.Annotated.annotation compare (nat0 0) (nat0 2) counts)
-     = 5
-     && int_of_nat0 (Coq_Map.Sorted.Annotated.annotation compare (nat0 0) (nat0 4) counts)
-        = 0);
+    (int_of_nat0 (Coq_Map.Sorted.Annotated.annotation e o (nat0 0) (nat0 2) counts) = 5
+     && int_of_nat0 (Coq_Map.Sorted.Annotated.annotation e o (nat0 0) (nat0 4) counts) = 0
+    );
   let parity k = Nat0.modulo k (Nat.Successor Nat.One) in
   let by_parity =
-    Coq_Map.Sorted.Annotated.Coq_push.forward
-      compare
-      Nat0.add
-      (nat0 0)
-      compare
-      parity
-      counts
+    Coq_Map.Sorted.Annotated.Coq_push.forward e o Nat0.add (nat0 0) e o parity counts
   in
   check "Map.Sorted.Annotated.push.forward" (numbers by_parity = [ 0, 5; 1, 10 ]);
   check
     "Map.Sorted.Annotated.sum"
-    (int_of_nat0 (Coq_Map.Sorted.Annotated.sum compare Nat0.add (nat0 0) by_parity) = 15);
+    (int_of_nat0 (Coq_Map.Sorted.Annotated.sum e o Nat0.add (nat0 0) by_parity) = 15);
   let by_sum =
     Coq_Map.Sorted.Annotated.convolve
-      compare
-      compare
+      e
+      o
+      e
+      o
       Nat0.add
       (nat0 0)
       Nat0.mul
-      compare
+      e
+      o
       Nat0.add
       counts
       counts
@@ -323,28 +311,29 @@ let () =
   check
     "Map.Sorted.Annotated.convolve"
     (numbers by_sum = [ 2, 9; 3, 30; 4, 67; 5, 70; 6, 49 ]
-     && int_of_nat0 (Coq_Map.Sorted.Annotated.sum compare Nat0.add (nat0 0) by_sum) = 225
-    );
+     && int_of_nat0 (Coq_Map.Sorted.Annotated.sum e o Nat0.add (nat0 0) by_sum) = 225);
   let with_zero =
     Coq_Map.Sorted.Annotated.add
-      compare
+      e
+      o
       Nat0.add
       (nat0 0)
       counts
-      (Coq_Map.Sorted.Annotated.singleton compare (nat0 4) (nat0 0))
+      (Coq_Map.Sorted.Annotated.singleton e o (nat0 4) (nat0 0))
   in
-  let tester = Ordered.equal_to compare in
+  let tester = e in
   check
     "Map.Sorted.Annotated.normalize"
     (numbers with_zero = [ 1, 3; 2, 5; 3, 7; 4, 0 ]
-     && numbers (Coq_Map.Sorted.Annotated.normalize compare tester (nat0 0) with_zero)
+     && numbers (Coq_Map.Sorted.Annotated.normalize e o tester (nat0 0) with_zero)
         = [ 1, 3; 2, 5; 3, 7 ]);
   check
     "Map.Sorted.Annotated.test.coincident"
-    (Coq_Map.Sorted.Annotated.Coq_test.coincident compare tester (nat0 0) counts with_zero
+    (Coq_Map.Sorted.Annotated.Coq_test.coincident e o tester (nat0 0) counts with_zero
      && not
           (Coq_Map.Sorted.Annotated.Coq_test.coincident
-             compare
+             e
+             o
              tester
              (nat0 0)
              counts
@@ -653,16 +642,28 @@ let () =
     (match Json.coq_object j with
      | None -> check "Json.object" false
      | Some l ->
-       let m = Map.Sorted.Coq_convert.Coq_from.list Utf8.String.compare l in
+       let m =
+         Map.Sorted.Coq_convert.Coq_from.list
+           Utf8.String.coq_Utf8_String_comparable
+           Utf8.String.coq_Utf8_String_ordered
+           l
+       in
        check
          "Map.Sorted.convert.from.list"
          (Stdlib.List.map
             (fun (k, _) -> string_of_utf8_string k)
-            (Map.Sorted.Coq_convert.Coq_into.list Utf8.String.compare m)
+            (Map.Sorted.Coq_convert.Coq_into.list
+               Utf8.String.coq_Utf8_String_comparable
+               Utf8.String.coq_Utf8_String_ordered
+               m)
           = [ "a"; "b" ]);
        check
          "Map.Sorted.convert.from.list, the later value"
-         (Map.Sorted.find Utf8.String.compare (utf8_string "b") m
+         (Map.Sorted.find
+            Utf8.String.coq_Utf8_String_comparable
+            Utf8.String.coq_Utf8_String_ordered
+            (utf8_string "b")
+            m
           = Some (Json.Boolean false)))
 ;;
 

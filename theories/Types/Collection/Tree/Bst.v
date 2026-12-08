@@ -47,51 +47,47 @@ Fixpoint Ordered {A : Type} (lt : A -> A -> Prop) (t : Tree.Binary A) : Prop :=
 
 Module test. (* Tree.Bst.test *)
 
-(* The test that a tree is ordered by [compare], answered as a [Bool]: at every
- * node each element of the left subtree compares [Less] with the node's, and
- * the node's compares [Less] with each element of the right subtree.
+(* The test that a tree is ordered, answered as a [Bool]: at every node each element of the
+ * left subtree is less than the node's, and the node's is less than each element of the
+ * right subtree.
  *)
 (* Tree.Bst.test.ordered *)
-(* [forall {A : Type}, (A -> A -> Comparison) -> Tree.Binary A -> Bool] *)
-Fixpoint ordered {A : Type} (compare : A -> A -> Comparison) (t : Tree.Binary A) : Bool :=
+(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
+ *    Ordered.Ordered lt -> Tree.Binary A -> Bool]
+ *)
+Fixpoint ordered {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered.Ordered lt}
+  (t : Tree.Binary A) : Bool :=
   match t with
   | Tree.Binary.Leaf       => true
   | Tree.Binary.Node l a r =>
       Bool.and
         (Tree.Binary.all
-          (fun (b : A) .
-            match compare b a with
-            | Comparison.Less    => true
-            | Comparison.Equal   => false
-            | Comparison.Greater => false
-            end)
+          (fun (b : A) . Ordered.less_than b a)
           l)
         (Bool.and
           (Tree.Binary.all
-            (fun (b : A) .
-              match compare a b with
-              | Comparison.Less    => true
-              | Comparison.Equal   => false
-              | Comparison.Greater => false
-              end)
+            (fun (b : A) . Ordered.less_than a b)
             r)
-          (Bool.and (ordered compare l) (ordered compare r)))
+          (Bool.and (ordered l) (ordered r)))
   end.
 
-(* [compare a b] picks one subtree at each node, so the search follows one path
+(* [Ordered.compare a b] picks one subtree at each node, so the search follows one path
  * and never reads the other subtree. Its answer is the tree's membership
  * only where the tree is [Ordered].
  *)
 (* Tree.Bst.test.member *)
-(* [forall {A : Type}, (A -> A -> Comparison) -> A -> Tree.Binary A -> Bool] *)
-Fixpoint member {A : Type} (compare : A -> A -> Comparison) (a : A) (t : Tree.Binary A) : Bool :=
+(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
+ *    Ordered.Ordered lt -> A -> Tree.Binary A -> Bool]
+ *)
+Fixpoint member {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered.Ordered lt}
+  (a : A) (t : Tree.Binary A) : Bool :=
   match t with
   | Tree.Binary.Leaf       => false
   | Tree.Binary.Node l b r =>
-      match compare a b with
-      | Comparison.Less    => member compare a l
+      match Ordered.compare a b with
+      | Comparison.Less    => member a l
       | Comparison.Equal   => true
-      | Comparison.Greater => member compare a r
+      | Comparison.Greater => member a r
       end
   end.
 
@@ -102,16 +98,19 @@ End test. (* Tree.Bst.test *)
  * tree holds each element once.
  *)
 (* Tree.Bst.insert *)
-(* [forall {A : Type}, (A -> A -> Comparison) -> A -> Tree.Binary A -> Tree.Binary A] *)
-Fixpoint insert {A : Type} (compare : A -> A -> Comparison) (a : A) (t : Tree.Binary A)
+(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
+ *    Ordered.Ordered lt -> A -> Tree.Binary A -> Tree.Binary A]
+ *)
+Fixpoint insert {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered.Ordered lt}
+  (a : A) (t : Tree.Binary A)
   : Tree.Binary A :=
   match t with
   | Tree.Binary.Leaf       => Tree.Binary.Node Tree.Binary.Leaf a Tree.Binary.Leaf
   | Tree.Binary.Node l b r =>
-      match compare a b with
-      | Comparison.Less    => Tree.Binary.Node (insert compare a l) b r
+      match Ordered.compare a b with
+      | Comparison.Less    => Tree.Binary.Node (insert a l) b r
       | Comparison.Equal   => Tree.Binary.Node l b r
-      | Comparison.Greater => Tree.Binary.Node l b (insert compare a r)
+      | Comparison.Greater => Tree.Binary.Node l b (insert a r)
       end
   end.
 
@@ -151,16 +150,19 @@ Definition join := fun {A : Type} (l : Tree.Binary A) (r : Tree.Binary A) .
  * goes and its two subtrees are joined.
  *)
 (* Tree.Bst.remove *)
-(* [forall {A : Type}, (A -> A -> Comparison) -> A -> Tree.Binary A -> Tree.Binary A] *)
-Fixpoint remove {A : Type} (compare : A -> A -> Comparison) (a : A) (t : Tree.Binary A)
+(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
+ *    Ordered.Ordered lt -> A -> Tree.Binary A -> Tree.Binary A]
+ *)
+Fixpoint remove {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered.Ordered lt}
+  (a : A) (t : Tree.Binary A)
   : Tree.Binary A :=
   match t with
   | Tree.Binary.Leaf       => Tree.Binary.Leaf
   | Tree.Binary.Node l b r =>
-      match compare a b with
-      | Comparison.Less    => Tree.Binary.Node (remove compare a l) b r
+      match Ordered.compare a b with
+      | Comparison.Less    => Tree.Binary.Node (remove a l) b r
       | Comparison.Equal   => join l r
-      | Comparison.Greater => Tree.Binary.Node l b (remove compare a r)
+      | Comparison.Greater => Tree.Binary.Node l b (remove a r)
       end
   end.
 
@@ -170,45 +172,14 @@ Module order. (* Tree.Bst.Law.order *)
 
 (* Tree.Bst.Law.order.reflection *)
 Theorem reflection
-  : forall {A : Type} {compare : A -> A -> Comparison} {lt : A -> A -> Prop},
-      Ordered.T compare lt ->
-      forall (t : Tree.Binary A), Assert (test.ordered compare t) <-> Ordered lt t.
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered.Ordered lt}
+      (t : Tree.Binary A), Assert (test.ordered t) <-> Ordered lt t.
 Proof.
-  intros A compare lt C t.
-  (* The test at each node answers [true] exactly for [Less], which is [lt]. *)
-  lemma equal
-    : forall (x : &A) (y : &A),
-        Assert
-          (match &compare x y with
-           | Comparison.Less    => true
-           | Comparison.Equal   => false
-           | Comparison.Greater => false
-           end)
-        <-> &lt x y.
+  intros A E lt O t.
+  lemma equal : forall (x : &A) (y : &A), Assert (Ordered.less_than x y) <-> &lt x y.
   {
     intros x y.
-    match (&compare &x &y) with | | | end |- c.
-    - simpl in |- *.
-      divide et impera.
-      + intro v.
-        let proof facto := modus aequans (Ordered.Law.comparison.strict.specification &x &y), &c.
-        ipso facto.
-      + intro h.
-        ipso I.
-    - simpl in |- *.
-      divide et impera.
-      + quod est absurdum.
-      + intro h.
-        modus aequans (Ordered.Law.comparison.equality.specification &x &y), &c |- e.
-        leibniz &e in &h.
-        ex (Ordered.Law.order.strict.irreflexivity &y &h) quodlibet.
-    - simpl in |- *.
-      divide et impera.
-      + quod est absurdum.
-      + intro h.
-        modus aequans
-          (Ordered.Law.comparison.strict.transposition.specification &x &y), &c |- yx.
-        ex (Order.Partial.Strict.Law.asymmetry &x &y &h &yx) quodlibet.
+    ipso (Biconditional.Law.transitivity (Assert.Law.specification _) (Ordered.reflection &x &y)).
   }
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
   - simpl in |- *.
@@ -258,23 +229,22 @@ Qed.
 (* An ordered tree lists its elements in increasing order. *)
 (* Tree.Bst.Law.order.sortedness *)
 Theorem sortedness
-  : forall {A : Type} {compare : A -> A -> Comparison} {lt : A -> A -> Prop},
-      Ordered.T compare lt ->
-      forall (t : Tree.Binary A),
-        Ordered lt t -> List.Sorted (Ordered.less_than compare) (Tree.Binary.convert.into.list t).
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered.Ordered lt}
+      (t : Tree.Binary A),
+        Ordered lt t -> List.Sorted Ordered.less_than (Tree.Binary.convert.into.list t).
 Proof.
-  intros A compare lt C t.
+  intros A E lt O t.
   lemma transitive
     : forall (a : &A) (b : &A) (c : &A),
-        Ordered.less_than &compare a b = true -> Ordered.less_than &compare b c = true ->
-        Ordered.less_than &compare a c = true.
+        Ordered.less_than a b = true -> Ordered.less_than b c = true ->
+        Ordered.less_than a c = true.
   {
     intros a b c ab bc.
-    modus aequans (Ordered.Law.order.strict.reflection &a &b), &ab |- ab'.
-    modus aequans (Ordered.Law.order.strict.reflection &b &c), &bc |- bc'.
+    modus aequans (Ordered.reflection &a &b), &ab |- ab'.
+    modus aequans (Ordered.reflection &b &c), &bc |- bc'.
     let proof facto
       := modus aequans
-          (Ordered.Law.order.strict.reflection &a &c), (Ordered.transitivity &a &b &c &ab' &bc').
+          (Ordered.reflection &a &c), (Ordered.transitivity &a &b &c &ab' &bc').
     ipso facto.
   }
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
@@ -290,28 +260,28 @@ Proof.
     modus aequans (Tree.Binary.Law.conversion.all _ _), &ar |- ar'.
     lemma below
       : List.All
-          (fun (x : &A) . Ordered.less_than &compare x &a = true) (Tree.Binary.convert.into.list &l).
+          (fun (x : &A) . Ordered.less_than x &a = true) (Tree.Binary.convert.into.list &l).
     {
       let proof facto
         := List.Law.quantification.all.monotonicity
-            (fun (x : &A) (h : &lt x &a) . modus aequans (Ordered.Law.order.strict.reflection x &a), h)
+            (fun (x : &A) (h : &lt x &a) . modus aequans (Ordered.reflection x &a), h)
             &al'.
       ipso facto.
     }
     lemma above
       : List.All
-          (fun (x : &A) . Ordered.less_than &compare &a x = true) (Tree.Binary.convert.into.list &r).
+          (fun (x : &A) . Ordered.less_than &a x = true) (Tree.Binary.convert.into.list &r).
     {
       let proof facto
         := List.Law.quantification.all.monotonicity
-            (fun (x : &A) (h : &lt &a x) . modus aequans (Ordered.Law.order.strict.reflection &a x), h)
+            (fun (x : &A) (h : &lt &a x) . modus aequans (Ordered.reflection &a x), h)
             &ar'.
       ipso facto.
     }
     simpl in |- *.
     let proof facto
       := List.Law.sortedness.concatenation
-          (Ordered.less_than &compare) &transitive (Tree.Binary.convert.into.list &l) &a
+          (Ordered.less_than) &transitive (Tree.Binary.convert.into.list &l) &a
           (Tree.Binary.convert.into.list &r) (&IHl &ol) (&IHr &or) &below &above.
     ipso facto.
 Qed.
@@ -322,12 +292,11 @@ Module search. (* Tree.Bst.Law.search *)
 
 (* Tree.Bst.Law.search.specification *)
 Theorem specification
-  : forall {A : Type} {compare : A -> A -> Comparison} {lt : A -> A -> Prop},
-      Ordered.T compare lt ->
-      forall (a : A) (t : Tree.Binary A),
-        Ordered lt t -> (test.member compare a t = true <-> Tree.Binary.Contains a t).
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered.Ordered lt}
+      (a : A) (t : Tree.Binary A),
+        Ordered lt t -> (test.member a t = true <-> Tree.Binary.Contains a t).
 Proof.
-  intros A compare lt C a t.
+  intros A E lt O a t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) end per Tree.Binary.induction.
   - intro o.
     simpl in |- *.
@@ -343,7 +312,7 @@ Proof.
     modus ponens &IHl, &lower |- left.
     modus ponens &IHr, &upper |- right.
     simpl in |- *.
-    match (&compare &a &b) with | | | end |- c.
+    match (Ordered.compare &a &b) with | Less | Equal | Greater end |- c.
     (* [a] is below [b]: it is in the left subtree or nowhere. *)
     + modus aequans (Ordered.Law.comparison.strict.specification &a &b), &c |- ab.
       divide et impera.
@@ -357,7 +326,7 @@ Proof.
           match &h' with | e | m end.
           ++
             leibniz &e in &ab.
-            ex (Ordered.Law.order.strict.irreflexivity &b &ab) quodlibet.
+            ex (Ordered.irreflexivity &b &ab) quodlibet.
           ++
             modus aequans
               (Tree.Binary.Law.quantification.all.specification (fun (x : &A) . &lt &b x) &r),
@@ -392,7 +361,7 @@ Proof.
           match &h' with | e | m end.
           ++
             leibniz &e in &ba.
-            ex (Ordered.Law.order.strict.irreflexivity &b &ba) quodlibet.
+            ex (Ordered.irreflexivity &b &ba) quodlibet.
           ++ ipso (modus aequans &right, &m).
 Qed.
 
@@ -405,12 +374,11 @@ Module insertion. (* Tree.Bst.Law.insertion *)
  *)
 (* Tree.Bst.Law.insertion.all *)
 Theorem all
-  : forall {A : Type} {compare : A -> A -> Comparison} {lt : A -> A -> Prop},
-      Ordered.T compare lt ->
-      forall (P : A -> Prop) (a : A) (t : Tree.Binary A),
-        Tree.Binary.All P (insert compare a t) <-> P a /\ Tree.Binary.All P t.
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered.Ordered lt}
+      (P : A -> Prop) (a : A) (t : Tree.Binary A),
+        Tree.Binary.All P (insert a t) <-> P a /\ Tree.Binary.All P t.
 Proof.
-  intros A compare lt C P a t.
+  intros A E lt O P a t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) end per Tree.Binary.induction.
   - simpl in |- *.
     divide et impera.
@@ -422,7 +390,7 @@ Proof.
       match &h with | pa v end.
       ipso (conjoin I, (conjoin &pa, I)).
   - simpl in |- *.
-    match (&compare &a &b) with | | | end |- c.
+    match (Ordered.compare &a &b) with | Less | Equal | Greater end |- c.
     + simpl in |- *.
       divide et impera.
       * intro h.
@@ -472,12 +440,11 @@ Qed.
  *)
 (* Tree.Bst.Law.insertion.membership *)
 Theorem membership
-  : forall {A : Type} {compare : A -> A -> Comparison} {lt : A -> A -> Prop},
-      Ordered.T compare lt ->
-      forall (a : A) (b : A) (t : Tree.Binary A),
-        Tree.Binary.Contains b (insert compare a t) <-> b = a \/ Tree.Binary.Contains b t.
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered.Ordered lt}
+      (a : A) (b : A) (t : Tree.Binary A),
+        Tree.Binary.Contains b (insert a t) <-> b = a \/ Tree.Binary.Contains b t.
 Proof.
-  intros A compare lt C a b t.
+  intros A E lt O a b t.
   match &t with | Leaf | Node (l by IHl) c (r by IHr) end per Tree.Binary.induction.
   - simpl in |- *.
     divide et impera.
@@ -489,7 +456,7 @@ Proof.
       match &h with | e | f end; try? [quod est absurdum].
       ipso (disjoin _, (disjoin &e, _)).
   - simpl in |- *.
-    match (&compare &a &c) with | | | end |- k.
+    match (Ordered.compare &a &c) with | Less | Equal | Greater end |- k.
     + simpl in |- *.
       divide et impera.
       * intro h.
@@ -554,11 +521,10 @@ Qed.
 
 (* Tree.Bst.Law.insertion.preservation *)
 Theorem preservation
-  : forall {A : Type} {compare : A -> A -> Comparison} {lt : A -> A -> Prop},
-      Ordered.T compare lt ->
-      forall (a : A) (t : Tree.Binary A), Ordered lt t -> Ordered lt (insert compare a t).
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered.Ordered lt}
+      (a : A) (t : Tree.Binary A), Ordered lt t -> Ordered lt (insert a t).
 Proof.
-  intros A compare lt C a t.
+  intros A E lt O a t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) end per Tree.Binary.induction.
   - intro o.
     simpl in |- *.
@@ -569,14 +535,14 @@ Proof.
     match &o1 with | above o2 end.
     match &o2 with | lower upper end.
     simpl in |- *.
-    match (&compare &a &b) with | | | end |- c.
+    match (Ordered.compare &a &b) with | Less | Equal | Greater end |- c.
     (* [a] goes into the left subtree, and is below [b] as all of it is. *)
     + modus aequans (Ordered.Law.comparison.strict.specification &a &b), &c |- ab.
       simpl in |- *.
       let proof spec
-        : Tree.Binary.All (fun (x : &A) . &lt x &b) (insert &compare &a &l)
+        : Tree.Binary.All (fun (x : &A) . &lt x &b) (insert &a &l)
           <-> &lt &a &b /\ Tree.Binary.All (fun (x : &A) . &lt x &b) &l
-        := insertion.all &C (fun (x : &A) . &lt x &b) &a &l.
+        := insertion.all (fun (x : &A) . &lt x &b) &a &l.
       modus aequans &spec, (conjoin &ab, &below) |- inserted.
       modus ponens &IHl, &lower |- kept.
       ipso (conjoin &inserted, (conjoin &above, (conjoin &kept, &upper))).
@@ -587,9 +553,9 @@ Proof.
         (Ordered.Law.comparison.strict.transposition.specification &a &b), &c |- ba.
       simpl in |- *.
       let proof spec
-        : Tree.Binary.All (fun (x : &A) . &lt &b x) (insert &compare &a &r)
+        : Tree.Binary.All (fun (x : &A) . &lt &b x) (insert &a &r)
           <-> &lt &b &a /\ Tree.Binary.All (fun (x : &A) . &lt &b x) &r
-        := insertion.all &C (fun (x : &A) . &lt &b x) &a &r.
+        := insertion.all (fun (x : &A) . &lt &b x) &a &r.
       modus aequans &spec, (conjoin &ba, &above) |- inserted.
       modus ponens &IHr, &upper |- kept.
       ipso (conjoin &below, (conjoin &inserted, (conjoin &lower, &kept))).
@@ -862,13 +828,12 @@ Module removal. (* Tree.Bst.Law.removal *)
 
 (* Tree.Bst.Law.removal.membership *)
 Theorem membership
-  : forall {A : Type} {compare : A -> A -> Comparison} {lt : A -> A -> Prop},
-      Ordered.T compare lt ->
-      forall (a : A) (b : A) (t : Tree.Binary A),
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered.Ordered lt}
+      (a : A) (b : A) (t : Tree.Binary A),
         Ordered lt t ->
-        (Tree.Binary.Contains b (remove compare a t) <-> Tree.Binary.Contains b t /\ ~ (b = a)).
+        (Tree.Binary.Contains b (remove a t) <-> Tree.Binary.Contains b t /\ ~ (b = a)).
 Proof.
-  intros A compare lt C a b t.
+  intros A E lt O a b t.
   match &t with | Leaf | Node (l by IHl) c (r by IHr) end per Tree.Binary.induction.
   - intro o.
     simpl in |- *.
@@ -891,7 +856,7 @@ Proof.
       (Tree.Binary.Law.quantification.all.specification (fun (x : &A) . &lt &c x) &r), &above
       |- over.
     simpl in |- *.
-    match (&compare &a &c) with | | | end |- k.
+    match (Ordered.compare &a &c) with | Less | Equal | Greater end |- k.
     (* [a] is below [c]: it is removed from the left subtree. *)
     + modus aequans (Ordered.Law.comparison.strict.specification &a &c), &k |- ac.
       simpl in |- *.
@@ -911,7 +876,7 @@ Proof.
               intro ba.
               leibniz <- &ba in &ac.
               leibniz &e in &ac.
-              ex (Ordered.Law.order.strict.irreflexivity &c &ac) quodlibet.
+              ex (Ordered.irreflexivity &c &ac) quodlibet.
             }
             ipso (conjoin (disjoin _, (disjoin &e, _)), &differs).
           ++
@@ -946,7 +911,7 @@ Proof.
             let proof bc : &lt &b &c := &under &b &m.
             leibniz &ba in &bc.
             leibniz &ac in &bc.
-            ex (Ordered.Law.order.strict.irreflexivity &c &bc) quodlibet.
+            ex (Ordered.irreflexivity &c &bc) quodlibet.
           }
           ipso (conjoin (disjoin &m, _), &differs).
         --
@@ -957,7 +922,7 @@ Proof.
             let proof cb : &lt &c &b := &over &b &m.
             leibniz &ba in &cb.
             leibniz &ac in &cb.
-            ex (Ordered.Law.order.strict.irreflexivity &c &cb) quodlibet.
+            ex (Ordered.irreflexivity &c &cb) quodlibet.
           }
           ipso (conjoin (disjoin _, (disjoin _, &m)), &differs).
       * intro h.
@@ -996,7 +961,7 @@ Proof.
               intro ba.
               leibniz <- &ba in &ca.
               leibniz &e in &ca.
-              ex (Ordered.Law.order.strict.irreflexivity &c &ca) quodlibet.
+              ex (Ordered.irreflexivity &c &ca) quodlibet.
             }
             ipso (conjoin (disjoin _, (disjoin &e, _)), &differs).
           ++
@@ -1017,11 +982,10 @@ Qed.
 
 (* Tree.Bst.Law.removal.preservation *)
 Theorem preservation
-  : forall {A : Type} {compare : A -> A -> Comparison} {lt : A -> A -> Prop},
-      Ordered.T compare lt ->
-      forall (a : A) (t : Tree.Binary A), Ordered lt t -> Ordered lt (remove compare a t).
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered.Ordered lt}
+      (a : A) (t : Tree.Binary A), Ordered lt t -> Ordered lt (remove a t).
 Proof.
-  intros A compare lt C a t.
+  intros A E lt O a t.
   match &t with | Leaf | Node (l by IHl) c (r by IHr) end per Tree.Binary.induction.
   - intro o.
     simpl in |- *.
@@ -1032,25 +996,25 @@ Proof.
     match &o1 with | above o2 end.
     match &o2 with | lower upper end.
     simpl in |- *.
-    match (&compare &a &c) with | | | end |- k.
+    match (Ordered.compare &a &c) with | Less | Equal | Greater end |- k.
     (* What is left of the left subtree was in it, so it is still below [c]. *)
     + simpl in |- *.
       modus ponens &IHl, &lower |- kept.
       modus aequans
         (Tree.Binary.Law.quantification.all.specification (fun (x : &A) . &lt x &c) &l), &below
         |- under.
-      lemma every : forall (x : &A), Tree.Binary.Contains x (remove &compare &a &l) -> &lt x &c.
+      lemma every : forall (x : &A), Tree.Binary.Contains x (remove &a &l) -> &lt x &c.
       {
         intros x member.
-        modus aequans (removal.membership &C &a &x &l &lower), &member |- both.
+        modus aequans (removal.membership &a &x &l &lower), &member |- both.
         match &both with | inside differs end.
         ipso (&under &x &inside).
       }
       let proof after
-        : Tree.Binary.All (fun (x : &A) . &lt x &c) (remove &compare &a &l)
-          <-> (forall (x : &A), Tree.Binary.Contains x (remove &compare &a &l) -> &lt x &c)
+        : Tree.Binary.All (fun (x : &A) . &lt x &c) (remove &a &l)
+          <-> (forall (x : &A), Tree.Binary.Contains x (remove &a &l) -> &lt x &c)
         := Tree.Binary.Law.quantification.all.specification
-          (fun (x : &A) . &lt x &c) (remove &compare &a &l).
+          (fun (x : &A) . &lt x &c) (remove &a &l).
       modus aequans &after, &every |- smaller.
       ipso (conjoin &smaller, (conjoin &above, (conjoin &kept, &upper))).
     + let proof facto
@@ -1064,18 +1028,18 @@ Proof.
       modus aequans
         (Tree.Binary.Law.quantification.all.specification (fun (x : &A) . &lt &c x) &r), &above
         |- over.
-      lemma every : forall (x : &A), Tree.Binary.Contains x (remove &compare &a &r) -> &lt &c x.
+      lemma every : forall (x : &A), Tree.Binary.Contains x (remove &a &r) -> &lt &c x.
       {
         intros x member.
-        modus aequans (removal.membership &C &a &x &r &upper), &member |- both.
+        modus aequans (removal.membership &a &x &r &upper), &member |- both.
         match &both with | inside differs end.
         ipso (&over &x &inside).
       }
       let proof after
-        : Tree.Binary.All (fun (x : &A) . &lt &c x) (remove &compare &a &r)
-          <-> (forall (x : &A), Tree.Binary.Contains x (remove &compare &a &r) -> &lt &c x)
+        : Tree.Binary.All (fun (x : &A) . &lt &c x) (remove &a &r)
+          <-> (forall (x : &A), Tree.Binary.Contains x (remove &a &r) -> &lt &c x)
         := Tree.Binary.Law.quantification.all.specification
-          (fun (x : &A) . &lt &c x) (remove &compare &a &r).
+          (fun (x : &A) . &lt &c x) (remove &a &r).
       modus aequans &after, &every |- larger.
       ipso (conjoin &below, (conjoin &larger, (conjoin &lower, &kept))).
 Qed.

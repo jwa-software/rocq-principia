@@ -3,6 +3,8 @@
  *)
 
 From Principia Require Import Coding.Machine.All.
+From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Ordered.
 
 Example coding_machine_all_delivers_bit
   : Bit
@@ -261,7 +263,7 @@ Example coding_machine_all_delivers_modular_sum_wrapping
       (s < Nat0.Fast.Positive d + Nat0.Fast.Positive d)%nat0_fast ->
       s
       = (Bit.convert.into.nat0.fast
-          match Nat0.Fast.compare s (Nat0.Fast.Positive d) with
+          match Ordered.compare s (Nat0.Fast.Positive d) with
           | Comparison.Less    => 0%bit
           | Comparison.Equal   => 1%bit
           | Comparison.Greater => 1%bit
@@ -276,7 +278,7 @@ Example coding_machine_all_delivers_modular_difference_wrapping
       (t <= Nat0.Fast.Positive d)%nat0_fast ->
       (x
         + Bit.convert.into.nat0.fast
-            match Nat0.Fast.compare x t with
+            match Ordered.compare x t with
             | Comparison.Less    => 1%bit
             | Comparison.Equal   => 0%bit
             | Comparison.Greater => 0%bit
@@ -899,7 +901,7 @@ Example coding_machine_all_computes_u8_carry_out
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_u8_comparison
-  : U8.compare 0 1 = Comparison.Less
+  : Ordered.compare 0%u8 1%u8 = Comparison.Less
   := Identity.reflexivity _.
 
 Example coding_machine_all_delivers_u8_division
@@ -1594,7 +1596,7 @@ Example coding_machine_all_computes_i8_negation
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_i8_signed_comparison
-  : I8.compare (-1) 1 = Comparison.Less
+  : Ordered.compare (-1)%i8 1%i8 = Comparison.Less
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_i8_arithmetic_shift
@@ -1838,7 +1840,7 @@ Example coding_machine_all_computes_u16_carry_out
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_u16_comparison
-  : U16.compare 255 256 = Comparison.Less
+  : Ordered.compare 255%u16 256%u16 = Comparison.Less
   := Identity.reflexivity _.
 
 Example coding_machine_all_delivers_u16_division
@@ -2051,7 +2053,7 @@ Example coding_machine_all_computes_i16_negation
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_i16_signed_comparison
-  : I16.compare (-1) 1 = Comparison.Less
+  : Ordered.compare (-1)%i16 1%i16 = Comparison.Less
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_i16_arithmetic_shift
@@ -2235,7 +2237,7 @@ Example coding_machine_all_computes_u32_carry_out
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_u32_comparison
-  : U32.compare 65535 65536 = Comparison.Less
+  : Ordered.compare 65535%u32 65536%u32 = Comparison.Less
   := Identity.reflexivity _.
 
 Example coding_machine_all_delivers_u32_division
@@ -2450,7 +2452,7 @@ Example coding_machine_all_computes_i32_negation
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_i32_signed_comparison
-  : I32.compare (-1) 1 = Comparison.Less
+  : Ordered.compare (-1)%i32 1%i32 = Comparison.Less
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_i32_arithmetic_shift
@@ -2631,7 +2633,7 @@ Example coding_machine_all_computes_u64_carry_out
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_u64_comparison
-  : U64.compare 4294967295 4294967296 = Comparison.Less
+  : Ordered.compare 4294967295%u64 4294967296%u64 = Comparison.Less
   := Identity.reflexivity _.
 
 Example coding_machine_all_delivers_u64_division
@@ -2851,7 +2853,7 @@ Example coding_machine_all_computes_i64_negation
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_i64_signed_comparison
-  : I64.compare (-1) 1 = Comparison.Less
+  : Ordered.compare (-1)%i64 1%i64 = Comparison.Less
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_i64_arithmetic_shift
@@ -2951,35 +2953,35 @@ Fail Example coding_machine_all_refuses_w128_literal_large
 
 Example coding_machine_all_delivers_u8_ordered
   : forall (x : U8) (y : U8), (x < y)%u8 \/ x = y \/ (y < x)%u8
-  := Ordered.Law.order.strict.trichotomy.
+  := Ordered.trichotomy.
 
 Example coding_machine_all_delivers_u16_ordered
   : forall (x : U16) (y : U16), (x < y)%u16 \/ x = y \/ (y < x)%u16
-  := Ordered.Law.order.strict.trichotomy.
+  := Ordered.trichotomy.
 
 Example coding_machine_all_delivers_u32_ordered
   : forall (x : U32) (y : U32), (x < y)%u32 \/ x = y \/ (y < x)%u32
-  := Ordered.Law.order.strict.trichotomy.
+  := Ordered.trichotomy.
 
 Example coding_machine_all_delivers_u64_ordered
   : forall (x : U64) (y : U64), (x < y)%u64 \/ x = y \/ (y < x)%u64
-  := Ordered.Law.order.strict.trichotomy.
+  := Ordered.trichotomy.
 
 Example coding_machine_all_delivers_i8_ordered
   : forall (x : I8) (y : I8), (x < y)%i8 \/ x = y \/ (y < x)%i8
-  := Ordered.Law.order.strict.trichotomy.
+  := Ordered.trichotomy.
 
 Example coding_machine_all_delivers_i16_ordered
   : forall (x : I16) (y : I16), (x < y)%i16 \/ x = y \/ (y < x)%i16
-  := Ordered.Law.order.strict.trichotomy.
+  := Ordered.trichotomy.
 
 Example coding_machine_all_delivers_i32_ordered
   : forall (x : I32) (y : I32), (x < y)%i32 \/ x = y \/ (y < x)%i32
-  := Ordered.Law.order.strict.trichotomy.
+  := Ordered.trichotomy.
 
 Example coding_machine_all_delivers_i64_ordered
   : forall (x : I64) (y : I64), (x < y)%i64 \/ x = y \/ (y < x)%i64
-  := Ordered.Law.order.strict.trichotomy.
+  := Ordered.trichotomy.
 
 Example coding_machine_all_computes_u8_subtraction
   : (3 - 5)%u8 = U8.negate 2%u8 /\ ((10 - 3) - 2)%u8 = 5%u8
@@ -3405,61 +3407,61 @@ Example coding_machine_all_computes_f64_root_square_zero
 
 Example coding_machine_all_delivers_f32_ordered
   : forall (x : F32) (y : F32), F32.totalOrder.LessThan x y \/ x = y \/ F32.totalOrder.LessThan y x
-  := Ordered.Law.order.strict.trichotomy.
+  := Ordered.trichotomy.
 
 Example coding_machine_all_delivers_f64_ordered
   : forall (x : F64) (y : F64), F64.totalOrder.LessThan x y \/ x = y \/ F64.totalOrder.LessThan y x
-  := Ordered.Law.order.strict.trichotomy.
+  := Ordered.trichotomy.
 
-Example coding_machine_all_computes_f32_compare_totalOrder_zero
-  : F32.compare.totalOrder F32.zero.negative F32.zero.positive = Comparison.Less
+Example coding_machine_all_computes_f32_totalOrder_zero
+  : Ordered.compare F32.zero.negative F32.zero.positive = Comparison.Less
   := Identity.reflexivity _.
 
-Example coding_machine_all_computes_f32_compare_totalOrder_nan
-  : F32.compare.totalOrder F32.infinity.positive F32.nan.quiet = Comparison.Less
-    /\ F32.compare.totalOrder
+Example coding_machine_all_computes_f32_totalOrder_nan
+  : Ordered.compare F32.infinity.positive F32.nan.quiet = Comparison.Less
+    /\ Ordered.compare
         (F32.convert.from.bits 0xFFC00000%u32) F32.infinity.negative
         = Comparison.Less
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
-Example coding_machine_all_computes_f32_compare_totalOrder_numbers
-  : F32.compare.totalOrder
+Example coding_machine_all_computes_f32_totalOrder_numbers
+  : Ordered.compare
       (F32.convert.from.bits 0x3F800000%u32) (F32.convert.from.bits 0x40000000%u32)
       = Comparison.Less
-    /\ F32.compare.totalOrder
+    /\ Ordered.compare
         (F32.convert.from.bits 0xC0000000%u32) (F32.convert.from.bits 0xBF800000%u32)
         = Comparison.Less
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
-Example coding_machine_all_computes_f64_compare_totalOrder_zero
-  : F64.compare.totalOrder F64.zero.negative F64.zero.positive = Comparison.Less
+Example coding_machine_all_computes_f64_totalOrder_zero
+  : Ordered.compare F64.zero.negative F64.zero.positive = Comparison.Less
   := Identity.reflexivity _.
 
-Example coding_machine_all_computes_f32_compare_numeric
-  : F32.compare.numeric F32.zero.negative F32.zero.positive = Some Comparison.Equal
-    /\ F32.compare.numeric F32.nan.quiet F32.nan.quiet = None
-    /\ F32.compare.numeric
+Example coding_machine_all_computes_f32_numeric_compare
+  : F32.numeric.compare F32.zero.negative F32.zero.positive = Some Comparison.Equal
+    /\ F32.numeric.compare F32.nan.quiet F32.nan.quiet = None
+    /\ F32.numeric.compare
         (F32.convert.from.bits 0x40000000%u32) (F32.convert.from.bits 0x3F800000%u32)
         = Some Comparison.Greater
   := conjoin (Identity.reflexivity _), (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
 
-Example coding_machine_all_computes_f64_compare_numeric
-  : F64.compare.numeric F64.infinity.negative F64.zero.positive = Some Comparison.Less
+Example coding_machine_all_computes_f64_numeric_compare
+  : F64.numeric.compare F64.infinity.negative F64.zero.positive = Some Comparison.Less
   := Identity.reflexivity _.
 
 Example coding_machine_all_delivers_f32_comparison_totalOrder_agreement
-  : forall (x : F32) (y : F32) (qx : Rational.Rational.T) (qy : Rational.Rational.T),
+  : forall (x : F32) (y : F32) (qx : Rational.Rational) (qy : Rational.Rational),
       F32.convert.into.rational x = Some qx
       -> F32.convert.into.rational y = Some qy
       -> Rational.Rational.LessThan qx qy
-      -> F32.compare.totalOrder x y = Comparison.Less
+      -> F32.totalOrder.LessThan x y
   := F32.Law.comparison.totalOrder.agreement.
 
 Example coding_machine_all_delivers_f32_comparison_totalOrder_monotonicity
-  : forall (x : F32) (y : F32) (qx : Rational.Rational.T) (qy : Rational.Rational.T),
+  : forall (x : F32) (y : F32) (qx : Rational.Rational) (qy : Rational.Rational),
       F32.convert.into.rational x = Some qx
       -> F32.convert.into.rational y = Some qy
-      -> F32.compare.totalOrder x y = Comparison.Less
+      -> F32.totalOrder.LessThan x y
       -> Rational.Rational.LessThan qx qy \/ (F32.test.zero x = true /\ F32.test.zero y = true)
   := F32.Law.comparison.totalOrder.monotonicity.
 
@@ -3467,47 +3469,47 @@ Example coding_machine_all_delivers_f32_comparison_totalOrder_nan_positive
   : forall (x : F32),
       F32.test.nan x = true
       -> F32.test.sign.minus x = false
-      -> F32.compare.totalOrder F32.infinity.positive x = Comparison.Less
+      -> F32.totalOrder.LessThan F32.infinity.positive x
   := F32.Law.comparison.totalOrder.nan.positive.
 
 Example coding_machine_all_delivers_f64_comparison_totalOrder_nan_negative
   : forall (x : F64),
       F64.test.nan x = true
       -> F64.test.sign.minus x = true
-      -> F64.compare.totalOrder x F64.infinity.negative = Comparison.Less
+      -> F64.totalOrder.LessThan x F64.infinity.negative
   := F64.Law.comparison.totalOrder.nan.negative.
 
 Example coding_machine_all_delivers_f32_comparison_numeric_agreement
-  : forall (x : F32) (y : F32) (qx : Rational.Rational.T) (qy : Rational.Rational.T),
+  : forall (x : F32) (y : F32) (qx : Rational.Rational) (qy : Rational.Rational),
       F32.convert.into.rational x = Some qx
       -> F32.convert.into.rational y = Some qy
-      -> F32.compare.numeric x y = Some (Rational.Rational.compare qx qy)
+      -> F32.numeric.compare x y = Some (Ordered.compare qx qy)
   := F32.Law.comparison.numeric.agreement.
 
 Example coding_machine_all_delivers_f64_comparison_numeric_nan
   : forall (x : F64) (y : F64),
-      F64.test.nan x = true \/ F64.test.nan y = true -> F64.compare.numeric x y = None
+      F64.test.nan x = true \/ F64.test.nan y = true -> F64.numeric.compare x y = None
   := F64.Law.comparison.numeric.nan.
 
 Example coding_machine_all_delivers_f32_comparison_numeric_reflexivity
-  : forall (x : F32), F32.test.nan x = false -> F32.compare.numeric x x = Some Comparison.Equal
+  : forall (x : F32), F32.test.nan x = false -> F32.numeric.compare x x = Some Comparison.Equal
   := F32.Law.comparison.numeric.reflexivity.
 
 Example coding_machine_all_delivers_f64_comparison_numeric_antisymmetry
   : forall (x : F64) (y : F64),
-      F64.compare.numeric x y = Option.map Comparison.transpose (F64.compare.numeric y x)
+      F64.numeric.compare x y = Option.map Comparison.transpose (F64.numeric.compare y x)
   := F64.Law.comparison.numeric.antisymmetry.
 
 Example coding_machine_all_delivers_f32_comparison_numeric_infinity_positive
   : forall (x : F32),
       F32.test.nan x = false
       -> x = F32.infinity.positive
-        \/ F32.compare.numeric x F32.infinity.positive = Some Comparison.Less
+        \/ F32.numeric.compare x F32.infinity.positive = Some Comparison.Less
   := F32.Law.comparison.numeric.infinity.positive.
 
 Example coding_machine_all_delivers_f64_comparison_numeric_infinity_negative
   : forall (x : F64),
       F64.test.nan x = false
       -> x = F64.infinity.negative
-        \/ F64.compare.numeric F64.infinity.negative x = Some Comparison.Less
+        \/ F64.numeric.compare F64.infinity.negative x = Some Comparison.Less
   := F64.Law.comparison.numeric.infinity.negative.

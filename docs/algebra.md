@@ -56,7 +56,7 @@ Definition neutrality_of_strings
 
 - **The problem.** A sum of three numbers needs no parentheses: `(2 + 3) + 4` and `2 + (3 + 4)` are both `9`. A proof that regroups a sum, a product or a concatenation needs that fact, under one name for every operation.
 - **The class.** `Semi.Group op` has one field, `Semi.Group.associativity x y z`: `op (op x y) z = op x (op y z)`. It holds `Magma op`, which states no law: every operation is a magma, by the instance `Operation_magma`.
-- **What it does not say.** That some value changes nothing. `Nat` starts at `1`, so no `Nat` added to `5` gives `5`, and an identity of `Nat0.min` would have to be at least every number. These two operations are semigroups and not monoids.
+- **What it does not say.** That some value changes nothing. `Nat` starts at `1`, so no `Nat` added to `5` gives `5`, and an identity of `Ordered.min` would have to be at least every number. These two operations are semigroups and not monoids.
 
 ---
 
@@ -152,7 +152,7 @@ Definition neutrality_of_strings
 
 - **The problem.** The shortest route through a graph adds the lengths along a path and keeps the smaller of two paths. `min` and `+` follow the laws of a semiring, with `min` as the sum and `+` as the product, except that the sum has no zero: no number is larger than every other.
 - **The type.** `Tropical.Semi.Ring A` is `A` and one more value, `Tropical.Semi.Ring.Infinity`, beside `Tropical.Semi.Ring.Finite a`. It is a type, not a class, and it is built for any `A`.
-- **The operations.** `Tropical.Semi.Ring.add min x y` is `min` on two finite values, and `Infinity` changes nothing: `add Nat0.min (Finite 3) (Finite 5)` is `Finite 3`. `Tropical.Semi.Ring.mul plus x y` is `plus` on two finite values, and `Infinity` when either is: `mul Nat0.add (Finite 3) (Finite 5)` is `Finite 8`.
+- **The operations.** `Tropical.Semi.Ring.add min x y` is `min` on two finite values, and `Infinity` changes nothing: `add Ordered.min (Finite 3) (Finite 5)` is `Finite 3`. `Tropical.Semi.Ring.mul plus x y` is `plus` on two finite values, and `Infinity` when either is: `mul Nat0.add (Finite 3) (Finite 5)` is `Finite 8`.
 - **When it is a semiring.** `Tropical_Semi_Ring_semiring d` gives `Semi.Ring (add min) Infinity (mul plus) (Finite zero)` from a `Semi.Group min`, a `Commutative min`, a `Monoid.Abelian plus zero`, and `d`, the law that `plus` distributes over `min`: `plus a (min b c) = min (plus a b) (plus a c)`. `d` is an argument, not a class, so a type gives its own instance from it. The idempotent, the conical and the integral semiring come the same way, as `Tropical_Semi_Ring_idempotent_semiring d`, etc.
 - **In a file.** Inside `Module Tropical`, the name `Semi.Ring` is `Tropical.Semi.Ring`, so the instances are declared after it. A file that writes `Import Tropical` loses the short name of the class the same way.
 

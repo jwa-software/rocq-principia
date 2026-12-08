@@ -23,7 +23,7 @@ From Ltac2 Require Control Message.
 
 Ltac2 close (a : preterm) (b : preterm) :=
   Local.check_preterms "sej" [a; b];
-  let (l, r) := Auxiliary.junction_sides "sej" "a sejunction" constr:(@Sejunction.T) in
+  let (l, r) := Auxiliary.junction_sides "sej" "a sejunction" constr:(@Sejunction) in
   Control.once_plus
     (fun () =>
       Auxiliary.close_holes

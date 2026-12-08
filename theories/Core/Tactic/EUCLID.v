@@ -436,7 +436,7 @@ Ltac2 proof_of_step (j : constr) (statement : constr) : constr option :=
  *)
 Ltac2 equal_step
   (index : int) (ty : constr) (left : constr) (right : constr) (reasons : reason list) : constr :=
-  let statement := constr:(@Identity.T $ty $left $right) in
+  let statement := constr:(@Identity $ty $left $right) in
   match reasons with
   | [Computation] =>
       let p := constr:(@Identity.reflexivity $ty $left) in
@@ -482,12 +482,12 @@ Ltac2 Type link :=
 (* The relation of a link as a function of two formulas, and its proof. *)
 Ltac2 relation_of (l : link) : constr :=
   match l with
-  | Same _ => constr:(@Identity.T)
+  | Same _ => constr:(@Identity)
   | Strict s _ => s
   | Weak _ r _ => r
   | Named r _ => r
   | Implied _ => constr:(fun (a : Prop) (b : Prop) . forall (_ : a), b)
-  | Equated _ => constr:(@Biconditional.T)
+  | Equated _ => constr:(@Biconditional)
   end.
 
 Ltac2 proof_of (l : link) : constr :=
@@ -836,7 +836,7 @@ Ltac2 derive (c : constr) : constr * constr * (constr * constr) option :=
             | Biconditional =>
                 upward (fun () =>
                   propositions index "<->";
-                  Equated (proved_step index constr:(@Biconditional.T $current $next) reasons))
+                  Equated (proved_step index constr:(@Biconditional $current $next) reasons))
             end in
           go (Int.add index 1) next way' known' rest
     end in
@@ -848,7 +848,7 @@ Ltac2 derive (c : constr) : constr * constr * (constr * constr) option :=
     end in
   match known with
   | None => malformed c
-  | Some (Same e) => (constr:(@Identity.T $ty $first $final), e, None)
+  | Some (Same e) => (constr:(@Identity $ty $first $final), e, None)
   | Some (Strict s p) =>
       let weaker :=
         match orders () with
@@ -863,7 +863,7 @@ Ltac2 derive (c : constr) : constr * constr * (constr * constr) option :=
   | Some (Named r p) => (constr:($r $first $final), p, None)
   | Some (Implied p) => (constr:(forall (_ : $first), $final), p, None)
   | Some (Equated p) =>
-      (constr:(@Biconditional.T $first $final), p,
+      (constr:(@Biconditional $first $final), p,
         Some (constr:(forall (_ : $first), $final),
               constr:(@Biconditional.Law.forward.elimination $first $final $p)))
   end.

@@ -13,7 +13,7 @@ From Principia Require Import Coding.Machine.Modular.
 From Principia Require Import Coding.Machine.Signed.
 From Principia Require Import Coding.Machine.Word.W64.
 From Principia Require Import Core.All.
-From Principia Require Import Types.Base.Comparison.
+From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Former.Option.
 From Principia Require Import Types.Former.Product.
 From Principia Require Import Types.Literal.Literal.
@@ -106,10 +106,8 @@ Module half. (* I64.Width.Law.half *)
 (* I64.Width.Law.half.exceedance *)
 Theorem exceedance : (1 < Nat0.Fast.Positive half)%nat0_fast.
 Proof.
-  match
-    (Nat0.Fast.Law.comparison.specification 1%nat0_fast (Nat0.Fast.Positive half))
-    with | strict _ end.
-  ipso (modus aequans &strict, (refl Comparison.Less)).
+  let proof strict := Ordered.reflection 1%nat0_fast (Nat0.Fast.Positive half).
+  ipso (modus aequans &strict, (refl true)).
 Qed.
 
 End half. (* I64.Width.Law.half *)
@@ -207,6 +205,9 @@ End Width. (* I64.Width *)
 
 Include Signed.Model Width.
 
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@I64.Law.order.strict.reflection) :: known ().
+
 Abbreviation I64 := T.
 
 Notation "x + y" := (add x y) (only parsing)
@@ -235,34 +236,21 @@ Notation "'(<)'" := LessThan (only parsing)
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
   : principia_i64_scope.
 
-(* [I64 -> I64 -> Bool] *)
-Abbreviation equal_to := (Ordered.equal_to compare).
-
-(* [I64 -> I64 -> Bool] *)
-Abbreviation less_than_or_equal_to := (Ordered.less_than_or_equal_to compare).
-
-(* [I64 -> I64 -> Bool] *)
-Abbreviation less_than := (Ordered.less_than compare).
-
-(* [I64 -> I64 -> Bool] *)
-Abbreviation greater_than_or_equal_to := (Ordered.greater_than_or_equal_to compare).
-
-(* [I64 -> I64 -> Bool] *)
-Abbreviation greater_than := (Ordered.greater_than compare).
-
-(* [I64 -> I64 -> I64] *)
-Abbreviation min := (Ordered.min compare).
-
-(* [I64 -> I64 -> I64] *)
-Abbreviation max := (Ordered.max compare).
 
 Local Open Scope principia_i64_scope.
 
+Instance I64_comparable
+  : Comparable I64 :=
+  {| Comparable.equal_to   := equal_to
+   ; Comparable.reflection := I64.Law.equality.reflection |}.
+
 Instance I64_ordered
-  : Ordered compare (<) :=
-  {| Ordered.transitivity := @I64.Law.order.strict.transitivity
-   ; Ordered.specification := I64.Law.comparison.specification
-   ; Ordered.antisymmetry := I64.Law.comparison.antisymmetry |}.
+  : Ordered (<) :=
+  {| Ordered.less_than     := less_than
+   ; Ordered.reflection    := I64.Law.order.strict.reflection
+   ; Ordered.irreflexivity := I64.Law.order.strict.irreflexivity
+   ; Ordered.transitivity  := @I64.Law.order.strict.transitivity
+   ; Ordered.trichotomy    := I64.Law.order.strict.trichotomy |}.
 
 End I64. (* I64 *)
 
@@ -274,10 +262,10 @@ Export (notations) I64.
  * scope, [100%i64], [(-100)%i64] or [0x7F%i64], and a closed one prints
  * in decimal.
  *)
-Number Notation I64.T I64.convert.from.numeral I64.convert.into.numeral
+Number Notation I64 I64.convert.from.numeral I64.convert.into.numeral
   : principia_i64_scope.
 
-Bind Scope principia_i64_scope with I64.T.
+Bind Scope principia_i64_scope with I64.
 
 (* An [I64] stands wherever a [Bin.Signed] is expected, read as its value in
  * two's complement; the conversion is printed where it happened.
@@ -285,6 +273,7 @@ Bind Scope principia_i64_scope with I64.T.
 Coercion I64.convert.into.bin.signed : I64 >-> Bin.Signed.
 Add Printing Coercion I64.convert.into.bin.signed.
 
+Existing Instance I64.I64_comparable.
 Existing Instance I64.I64_ordered.
 
 Instance I64_add_monoid

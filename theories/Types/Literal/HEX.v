@@ -560,9 +560,6 @@ Proof.
     + ipso &IH.
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Literal.HEX.Unsigned.Law.equality.reflection) :: known ().
-
 End equality. (* Literal.HEX.Unsigned.Law.equality *)
 
 End Law. (* Literal.HEX.Unsigned.Law *)
@@ -620,9 +617,6 @@ Proof.
     + ipso (modus aequans (Unsigned.Law.equality.reflection &d1 &d1), (Identity.reflexivity &d1)).
     + ipso (modus aequans (Unsigned.Law.equality.reflection &d1 &d1), (Identity.reflexivity &d1)).
 Qed.
-
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Literal.HEX.Signed.Law.equality.reflection) :: known ().
 
 End equality. (* Literal.HEX.Signed.Law.equality *)
 
@@ -708,9 +702,6 @@ Proof.
       quod idem est.
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Literal.HEX.Fractional.Law.equality.reflection) :: known ().
-
 End equality. (* Literal.HEX.Fractional.Law.equality *)
 
 End Law. (* Literal.HEX.Fractional.Law *)
@@ -732,6 +723,6 @@ Existing Instance Literal.HEX.Unsigned.Unsigned_comparable.
 Existing Instance Literal.HEX.Signed.Signed_comparable.
 Existing Instance Literal.HEX.Fractional.Fractional_comparable.
 
-Register Literal.HEX.Unsigned.T     as num.hexadecimal_uint.type.
-Register Literal.HEX.Signed.T     as num.hexadecimal_int.type.
-Register Literal.HEX.Fractional.T as num.hexadecimal.type.
+Register Literal.HEX.Unsigned     as num.hexadecimal_uint.type.
+Register Literal.HEX.Signed     as num.hexadecimal_int.type.
+Register Literal.HEX.Fractional as num.hexadecimal.type.

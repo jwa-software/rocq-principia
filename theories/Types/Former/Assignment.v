@@ -193,9 +193,6 @@ Proof.
     quod idem est.
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Assignment.Law.equality.reflection) :: known ().
-
 End equality. (* Assignment.Law.equality *)
 
 End Law. (* Assignment.Law *)

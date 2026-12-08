@@ -371,7 +371,7 @@ Definition signed := fun (x : W.T) (k : Nat0.Fast) .
   match k with
   | Nat0.Fast.Zero       => x
   | Nat0.Fast.Positive n =>
-      match Nat.Fast.compare n W.bits with
+      match Ordered.compare n W.bits with
       | Comparison.Less => signed.nat.fast x n
       | _               => signed.nat.fast x W.bits
       end
@@ -388,7 +388,7 @@ Definition left := fun (x : W.T) (k : Nat0.Fast) .
   match k with
   | Nat0.Fast.Zero       => x
   | Nat0.Fast.Positive n =>
-      match Nat.Fast.compare n W.bits with
+      match Ordered.compare n W.bits with
       | Comparison.Less => left.nat.fast x n
       | _               => W.Zero
       end
@@ -401,7 +401,7 @@ Definition right := fun (x : W.T) (k : Nat0.Fast) .
   match k with
   | Nat0.Fast.Zero       => x
   | Nat0.Fast.Positive n =>
-      match Nat.Fast.compare n W.bits with
+      match Ordered.compare n W.bits with
       | Comparison.Less => right.nat.fast x n
       | _               => W.Zero
       end
@@ -881,7 +881,7 @@ Proof.
     let proof bound := W.Law.conversion.nat0.fast.boundedness &x.
     mutatis mutandis in &bound |- *.
     ipso (symm (Nat0.Law.modulo.identity _ _ &bound)).
-  - match (Nat.Fast.compare &n W.bits) with | | | end |- c.
+  - match (Ordered.compare &n W.bits) with | Less | Equal | Greater end |- c.
     + lemma reduced
         : shift.left &x (Nat0.Fast.Positive &n) = shift.left.nat.fast &x &n.
       {
@@ -897,7 +897,9 @@ Proof.
         leibniz &c in |- *.
         quod idem est.
       }
-      match (Nat.Fast.Law.comparison.specification &n W.bits) with | _ equality end.
+      match (Ordered.Law.comparison.specification &n W.bits) : Conjunction with
+      | introduction _ equality
+      end.
       modus aequans &equality, &c |- e.
       leibniz
         &cleared, W.Law.conversion.nat0.fast.zero, &e, <- (&placed W.bits &x), (&emptied &x)
@@ -1081,7 +1083,7 @@ Proof.
     }
     leibniz &unchanged in |- *.
     quod idem est.
-  - match (Nat.Fast.compare &n W.bits) with | | | end |- c.
+  - match (Ordered.compare &n W.bits) with | Less | Equal | Greater end |- c.
     + lemma reduced
         : shift.right &x (Nat0.Fast.Positive &n) = shift.right.nat.fast &x &n.
       {
@@ -1097,7 +1099,9 @@ Proof.
         leibniz &c in |- *.
         quod idem est.
       }
-      match (Nat.Fast.Law.comparison.specification &n W.bits) with | _ equality end.
+      match (Ordered.Law.comparison.specification &n W.bits) : Conjunction with
+      | introduction _ equality
+      end.
       modus aequans &equality, &c |- e.
       leibniz
         &cleared, W.Law.conversion.nat0.fast.zero, &e, <- (&placed W.bits &x), (&emptied &x)

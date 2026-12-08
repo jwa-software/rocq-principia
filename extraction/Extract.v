@@ -32,15 +32,15 @@ Extraction Language OCaml.
  * catch. [Result] takes its value type first and its error type second, as
  * OCaml's [('a, 'e) result] does.
  *)
-Extract Inductive Principia.Types.Base.Bool.Bool.T       => "bool"   [ "true" "false" ].
-Extract Inductive Principia.Types.Former.Option.Option.T        => "option" [ "None" "Some" ].
-Extract Inductive Principia.Types.Former.Product.Product.T      => "( * )"  [ "(,)" ].
-Extract Inductive Principia.Types.Former.Result.Result.T        => "result" [ "Ok" "Error" ].
-Extract Inductive Principia.Types.Collection.List.List.T => "list"   [ "[]" "(::)" ].
+Extract Inductive Principia.Types.Base.Bool.Bool       => "bool"   [ "true" "false" ].
+Extract Inductive Principia.Types.Former.Option.Option        => "option" [ "None" "Some" ].
+Extract Inductive Principia.Types.Former.Product.Product      => "( * )"  [ "(,)" ].
+Extract Inductive Principia.Types.Former.Result.Result        => "result" [ "Ok" "Error" ].
+Extract Inductive Principia.Types.Collection.List.List => "list"   [ "[]" "(::)" ].
 
 (* Every module of [Types] and [Coding] that computes, and [Tropical] of
  * [Algebra], into one file [Principia.ml]: the proofs are erased, so
- * [Menge.Sorted.T] and [Map.Sorted.T] become the [Tree.Avl.T] each holds.
+ * [Menge.Sorted] and [Map.Sorted] become the [Tree.Avl] each holds.
  *)
 Extraction "Principia.ml"
   Principia.Algebra.Tropical.Tropical

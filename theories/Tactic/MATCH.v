@@ -12,6 +12,7 @@ From Ltac2 Require Array Constr Control Env Ident Ind Int List Message Std.
  * match <H> with | <b1> | ... end |- <E>      destruct <H> as [...] eqn:<E>
  * match <H> with | ... end per <I>            induction <H> as [...] using <I>
  * match <H> with | ... end per <I> for <P>    induction <H> as [...] using <I> with (P := <P>)
+ * match <H> : <T> with ...                    any form above, <T> the type of <H>
  *
  * Case analysis on <H>, one goal per constructor of its type; the proof term
  * built is a [match] on <H>. The branch <bi> names the arguments of the i-th
@@ -37,7 +38,12 @@ From Ltac2 Require Array Constr Control Env Ident Ind Int List Message Std.
  *   | Successor (n' by IH)
  *   end per Nat.induction.
  *
- * <H> is a [constr], a term at level 8, so an application is parenthesised.
+ * [: <T>] states the type whose constructors the branches name, as
+ * [match &h : Exists with | introduction k e end]; <T> is refused unless it
+ * computes to that inductive type, applied or not.
+ *
+ * <H> and <T> are each a [constr], a term at level 8, so an application is
+ * parenthesised.
  * Declared at level 5 beside Ltac2's own [match <v> with <branches> end],
  * which it shadows: in a proof, and in any file importing this one, Ltac2's
  * [match] no longer parses.
@@ -386,11 +392,49 @@ Ltac2 induction_run
       Std.indcl_in := None }]
     (Some (el, bindings)).
 
+(* The inductive type a term computes to, applied or not. *)
+Ltac2 inductive_of (t : constr) : inductive option :=
+  match Constr.Unsafe.kind (head_of (Std.eval_hnf t)) with
+  | Constr.Unsafe.Ind ind _ => Some ind
+  | _ => None
+  end.
+
+Ltac2 type_verdict (h : constr) (t : constr) : message option :=
+  match inductive_of t with
+  | Some written =>
+      match inductive_of (Constr.type h) with
+      | Some actual =>
+          if Ind.equal written actual then None
+          else Some (Message.of_string "match: the term is not of the type written")
+      | None => Some (Message.of_string "match: the term is not of the type written")
+      end
+  | None => Some (Message.of_string "match: the type written is not an inductive type")
+  end.
+
+Ltac2 Type exn ::= [ Typed (message option) ].
+
+(* <T> is read and checked in a branch that is then undone, so that the evars
+ * it leaves, such as the implicit argument of [Exists], stay out of the proof.
+ *)
+Ltac2 check_type (h : constr) (t : unit -> constr) : unit :=
+  Control.plus
+    (fun () => Control.zero (Typed (type_verdict h (t ()))))
+    (fun e =>
+      match e with
+      | Typed None => ()
+      | Typed (Some m) => Local.refuse [m]
+      | _ => Control.zero e
+      end).
+
 Ltac2 match_run
-  (h : unit -> constr) (branches : match_item list list)
+  (h : unit -> constr) (t : (unit -> constr) option) (branches : match_item list list)
   (elim : ((unit -> constr) * (unit -> constr) option) option) (e : ident option) :=
   Control.enter (fun () =>
     let h := Local.checked "match" h in
+    match t with
+    | Some t => check_type h t
+    | None => ()
+    end;
     let names := constructor_names h in
     let branches := strip_constructors names branches in
     match elim with
@@ -413,8 +457,8 @@ Ltac2 match_run
         end
     end).
 
-Ltac2 Notation "match" h(thunk(constr)) "with"
+Ltac2 Notation "match" h(thunk(constr)) t(opt(seq(":", thunk(open_constr)))) "with"
   branches(list0(seq("|", list0(match_item)))) "end"
   i(opt(seq("per", thunk(constr), opt(seq("for", thunk(constr))))))
   e(opt(seq("|-", ident))) : 5 :=
-  match_run h branches i e.
+  match_run h t branches i e.

@@ -307,9 +307,6 @@ Proof.
       ipso (modus aequans &r, (some.injectivity &e)).
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Option.Law.equality.reflection) :: known ().
-
 End equality. (* Option.Law.equality *)
 
 Module adjoining. (* Option.Law.adjoining *)
@@ -414,7 +411,7 @@ Abbreviation Some := Option.Some.
  * to refuse a literal. The plugin finds [Option] by this name and tells [Some]
  * from [None] by their arguments, not their order.
  *)
-Register Option.T as core.option.type.
+Register Option as core.option.type.
 
 Instance Option_functor
   : Functor Option :=

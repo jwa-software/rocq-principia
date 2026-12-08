@@ -105,7 +105,9 @@ Theorem conjunction
   : forall (v1 : Kleene3) (v2 : Kleene3), ! (v1 && v2) = ! v1 || ! v2.
 Proof.
   intros v1 v2.
-  match v1 with | | | end; match v2 with | | | end; quod idem est.
+  match v1 with | true | unknown | false end;
+    match v2 with | true | unknown | false end;
+    quod idem est.
 Qed.
 
 (* Kleene3.Strong.Law.negation.De.Morgan.disjunction *)
@@ -113,7 +115,9 @@ Theorem disjunction
   : forall (v1 : Kleene3) (v2 : Kleene3), ! (v1 || v2) = ! v1 && ! v2.
 Proof.
   intros v1 v2.
-  match v1 with | | | end; match v2 with | | | end; quod idem est.
+  match v1 with | true | unknown | false end;
+    match v2 with | true | unknown | false end;
+    quod idem est.
 Qed.
 
 End Morgan. (* Kleene3.Strong.Law.negation.De.Morgan *)
@@ -128,7 +132,9 @@ End De. (* Kleene3.Strong.Law.negation.De *)
 Theorem normality : forall (v1 : Kleene3) (v2 : Kleene3), v1 && ! v1 <= v2 || ! v2.
 Proof.
   intros v1 v2.
-  match &v1 with | | | end; match &v2 with | | | end; simpl (_ <= _) in |- *;
+  match &v1 with | true | unknown | false end;
+    match &v2 with | true | unknown | false end;
+    simpl (_ <= _) in |- *;
     simpl in |- *;
     try [ipso (disjoin _, I) | ipso (disjoin (refl Kleene3.unknown), _)].
 Qed.
@@ -143,7 +149,9 @@ Theorem associativity
       (v1 && v2) && v3 = v1 && (v2 && v3).
 Proof.
   intros v1 v2 v3.
-  match v1 with | | | end; match v2 with | | | end; match v3 with | | | end; quod idem est.
+  match v1 with | true | unknown | false end;
+    match v2 with | true | unknown | false end;
+    match v3 with | true | unknown | false end; quod idem est.
 Qed.
 
 (* Kleene3.Strong.Law.conjunction.commutativity *)
@@ -151,7 +159,9 @@ Theorem commutativity
   : forall (v1 : Kleene3) (v2 : Kleene3), v1 && v2 = v2 && v1.
 Proof.
   intros v1 v2.
-  match v1 with | | | end; match v2 with | | | end; quod idem est.
+  match v1 with | true | unknown | false end;
+    match v2 with | true | unknown | false end;
+    quod idem est.
 Qed.
 
 (* Kleene3.Strong.Law.conjunction.identity *)
@@ -169,7 +179,7 @@ Qed.
 Theorem idempotence : forall (v : Kleene3), v && v = v.
 Proof.
   intros v.
-  match v with | | | end; quod idem est.
+  match v with | true | unknown | false end; quod idem est.
 Qed.
 
 (* Kleene3.Strong.Law.conjunction.absorption *)
@@ -177,7 +187,9 @@ Theorem absorption
   : forall (v1 : Kleene3) (v2 : Kleene3), v1 && (v1 || v2) = v1.
 Proof.
   intros v1 v2.
-  match v1 with | | | end; match v2 with | | | end; quod idem est.
+  match v1 with | true | unknown | false end;
+    match v2 with | true | unknown | false end;
+    quod idem est.
 Qed.
 
 Module left. (* Kleene3.Strong.Law.conjunction.left *)
@@ -192,7 +204,9 @@ Theorem disjunction
       v1 && (v2 || v3) = (v1 && v2) || (v1 && v3).
 Proof.
   intros v1 v2 v3.
-  match v1 with | | | end; match v2 with | | | end; match v3 with | | | end; quod idem est.
+  match v1 with | true | unknown | false end;
+    match v2 with | true | unknown | false end;
+    match v3 with | true | unknown | false end; quod idem est.
 Qed.
 
 End over. (* Kleene3.Strong.Law.conjunction.left.distributivity.over *)
@@ -213,7 +227,9 @@ Theorem disjunction
       (v2 || v3) && v1 = (v2 && v1) || (v3 && v1).
 Proof.
   intros v1 v2 v3.
-  match v1 with | | | end; match v2 with | | | end; match v3 with | | | end; quod idem est.
+  match v1 with | true | unknown | false end;
+    match v2 with | true | unknown | false end;
+    match v3 with | true | unknown | false end; quod idem est.
 Qed.
 
 End over. (* Kleene3.Strong.Law.conjunction.right.distributivity.over *)
@@ -244,11 +260,12 @@ End distributivity. (* Kleene3.Strong.Law.conjunction.distributivity *)
 
 (* Kleene3.Strong.Law.conjunction.minimum *)
 Theorem minimum
-  : forall (v1 : Kleene3) (v2 : Kleene3), v1 && v2 = Ordered.min Kleene3.compare v1 v2.
+  : forall (v1 : Kleene3) (v2 : Kleene3), v1 && v2 = Ordered.min v1 v2.
 Proof.
   intros v1 v2.
-  simpl Ordered.min in |- *.
-  match &v1 with | | | end; match &v2 with | | | end; quod idem est.
+  match &v1 with | true | unknown | false end;
+    match &v2 with | true | unknown | false end;
+    quod idem est.
 Qed.
 
 Module truth. (* Kleene3.Strong.Law.conjunction.truth *)
@@ -262,32 +279,32 @@ Theorem specification
       v1 && v2 = Kleene3.true <-> v1 = Kleene3.true /\ v2 = Kleene3.true.
 Proof.
   intros v1 v2.
-  match v1 with | | | end.
+  match v1 with | true | unknown | false end.
   - simpl in |- *.
     divide et impera.
     + intro e.
       ipso (conjoin (refl Kleene3.true), &e).
     + intro h.
-      match &h with | _ e end.
+      match &h : Conjunction with | introduction _ e end.
       ipso &e.
-  - match v2 with | | | end; simpl in |- *; divide et impera.
+  - match v2 with | true | unknown | false end; simpl in |- *; divide et impera.
     + quod est absurdum.
     + intro h.
-      match h with | e _ end.
+      match h : Conjunction with | introduction e _ end.
       ex e quodlibet.
     + quod est absurdum.
     + intro h.
-      match h with | e _ end.
+      match h : Conjunction with | introduction e _ end.
       ex e quodlibet.
     + quod est absurdum.
     + intro h.
-      match h with | e _ end.
+      match h : Conjunction with | introduction e _ end.
       ex e quodlibet.
   - simpl in |- *.
     divide et impera.
     + quod est absurdum.
     + intro h.
-      match h with | e _ end.
+      match h : Conjunction with | introduction e _ end.
       ex e quodlibet.
 Qed.
 
@@ -301,22 +318,24 @@ Theorem specification
       v1 && v2 = Kleene3.false <-> v1 = Kleene3.false \/ v2 = Kleene3.false.
 Proof.
   intros v1 v2.
-  match &v1 with | | | end.
+  match &v1 with | true | unknown | false end.
   - simpl in |- *.
     divide et impera.
     + intro e.
       disj _, &e.
     + intro h.
-      match &h with | e | e end.
+      match &h : Disjunction with | introduction_left e | introduction_right e end.
       * ex &e quodlibet.
       * ipso &e.
-  - match &v2 with | | | end; simpl in |- *; divide et impera.
+  - match &v2 with | true | unknown | false end; simpl in |- *; divide et impera.
     + quod est absurdum.
     + intro h.
-      match &h with | e | e end; ex &e quodlibet.
+      match &h : Disjunction with | introduction_left e | introduction_right e end;
+        ex &e quodlibet.
     + quod est absurdum.
     + intro h.
-      match &h with | e | e end; ex &e quodlibet.
+      match &h : Disjunction with | introduction_left e | introduction_right e end;
+        ex &e quodlibet.
     + intro e.
       ipso (disjoin _, (refl Kleene3.false)).
     + intro h.
@@ -341,7 +360,9 @@ Theorem associativity
       (v1 || v2) || v3 = v1 || (v2 || v3).
 Proof.
   intros v1 v2 v3.
-  match v1 with | | | end; match v2 with | | | end; match v3 with | | | end; quod idem est.
+  match v1 with | true | unknown | false end;
+    match v2 with | true | unknown | false end;
+    match v3 with | true | unknown | false end; quod idem est.
 Qed.
 
 (* Kleene3.Strong.Law.disjunction.commutativity *)
@@ -349,7 +370,9 @@ Theorem commutativity
   : forall (v1 : Kleene3) (v2 : Kleene3), v1 || v2 = v2 || v1.
 Proof.
   intros v1 v2.
-  match v1 with | | | end; match v2 with | | | end; quod idem est.
+  match v1 with | true | unknown | false end;
+    match v2 with | true | unknown | false end;
+    quod idem est.
 Qed.
 
 (* Kleene3.Strong.Law.disjunction.identity *)
@@ -367,7 +390,7 @@ Qed.
 Theorem idempotence : forall (v : Kleene3), v || v = v.
 Proof.
   intros v.
-  match v with | | | end; quod idem est.
+  match v with | true | unknown | false end; quod idem est.
 Qed.
 
 (* Kleene3.Strong.Law.disjunction.absorption *)
@@ -375,7 +398,9 @@ Theorem absorption
   : forall (v1 : Kleene3) (v2 : Kleene3), v1 || (v1 && v2) = v1.
 Proof.
   intros v1 v2.
-  match v1 with | | | end; match v2 with | | | end; quod idem est.
+  match v1 with | true | unknown | false end;
+    match v2 with | true | unknown | false end;
+    quod idem est.
 Qed.
 
 Module left. (* Kleene3.Strong.Law.disjunction.left *)
@@ -390,7 +415,9 @@ Theorem conjunction
       v1 || (v2 && v3) = (v1 || v2) && (v1 || v3).
 Proof.
   intros v1 v2 v3.
-  match v1 with | | | end; match v2 with | | | end; match v3 with | | | end; quod idem est.
+  match v1 with | true | unknown | false end;
+    match v2 with | true | unknown | false end;
+    match v3 with | true | unknown | false end; quod idem est.
 Qed.
 
 End over. (* Kleene3.Strong.Law.disjunction.left.distributivity.over *)
@@ -411,7 +438,9 @@ Theorem conjunction
       (v2 && v3) || v1 = (v2 || v1) && (v3 || v1).
 Proof.
   intros v1 v2 v3.
-  match v1 with | | | end; match v2 with | | | end; match v3 with | | | end; quod idem est.
+  match v1 with | true | unknown | false end;
+    match v2 with | true | unknown | false end;
+    match v3 with | true | unknown | false end; quod idem est.
 Qed.
 
 End over. (* Kleene3.Strong.Law.disjunction.right.distributivity.over *)
@@ -442,11 +471,12 @@ End distributivity. (* Kleene3.Strong.Law.disjunction.distributivity *)
 
 (* Kleene3.Strong.Law.disjunction.maximum *)
 Theorem maximum
-  : forall (v1 : Kleene3) (v2 : Kleene3), v1 || v2 = Ordered.max Kleene3.compare v1 v2.
+  : forall (v1 : Kleene3) (v2 : Kleene3), v1 || v2 = Ordered.max v1 v2.
 Proof.
   intros v1 v2.
-  simpl Ordered.max in |- *.
-  match &v1 with | | | end; match &v2 with | | | end; quod idem est.
+  match &v1 with | true | unknown | false end;
+    match &v2 with | true | unknown | false end;
+    quod idem est.
 Qed.
 
 Module truth. (* Kleene3.Strong.Law.disjunction.truth *)
@@ -460,30 +490,32 @@ Theorem specification
       v1 || v2 = Kleene3.true <-> v1 = Kleene3.true \/ v2 = Kleene3.true.
 Proof.
   intros v1 v2.
-  match &v1 with | | | end.
+  match &v1 with | true | unknown | false end.
   - simpl in |- *.
     divide et impera.
     + intro e.
       ipso (disjoin (refl Kleene3.true), _).
     + intro h.
       quod idem est.
-  - match &v2 with | | | end; simpl in |- *; divide et impera.
+  - match &v2 with | true | unknown | false end; simpl in |- *; divide et impera.
     + intro e.
       ipso (disjoin _, (refl Kleene3.true)).
     + intro h.
       quod idem est.
     + quod est absurdum.
     + intro h.
-      match &h with | e | e end; ex &e quodlibet.
+      match &h : Disjunction with | introduction_left e | introduction_right e end;
+        ex &e quodlibet.
     + quod est absurdum.
     + intro h.
-      match &h with | e | e end; ex &e quodlibet.
+      match &h : Disjunction with | introduction_left e | introduction_right e end;
+        ex &e quodlibet.
   - simpl in |- *.
     divide et impera.
     + intro e.
       disj _, &e.
     + intro h.
-      match &h with | e | e end.
+      match &h : Disjunction with | introduction_left e | introduction_right e end.
       * ex &e quodlibet.
       * ipso &e.
 Qed.
@@ -498,32 +530,32 @@ Theorem specification
       v1 || v2 = Kleene3.false <-> v1 = Kleene3.false /\ v2 = Kleene3.false.
 Proof.
   intros v1 v2.
-  match &v1 with | | | end.
+  match &v1 with | true | unknown | false end.
   - simpl in |- *.
     divide et impera.
     + quod est absurdum.
     + intro h.
-      match &h with | e _ end.
+      match &h : Conjunction with | introduction e _ end.
       ex &e quodlibet.
-  - match &v2 with | | | end; simpl in |- *; divide et impera.
+  - match &v2 with | true | unknown | false end; simpl in |- *; divide et impera.
     + quod est absurdum.
     + intro h.
-      match &h with | e _ end.
-      ex &e quodlibet.
-    + quod est absurdum.
-    + intro h.
-      match &h with | e _ end.
+      match &h : Conjunction with | introduction e _ end.
       ex &e quodlibet.
     + quod est absurdum.
     + intro h.
-      match &h with | e _ end.
+      match &h : Conjunction with | introduction e _ end.
+      ex &e quodlibet.
+    + quod est absurdum.
+    + intro h.
+      match &h : Conjunction with | introduction e _ end.
       ex &e quodlibet.
   - simpl in |- *.
     divide et impera.
     + intro e.
       ipso (conjoin (refl Kleene3.false), &e).
     + intro h.
-      match &h with | _ e end.
+      match &h : Conjunction with | introduction _ e end.
       ipso &e.
 Qed.
 
@@ -539,7 +571,9 @@ Theorem contraposition
 Proof.
   intros v1 v2.
   simpl implies in |- *.
-  match v1 with | | | end; match v2 with | | | end; quod idem est.
+  match v1 with | true | unknown | false end;
+    match v2 with | true | unknown | false end;
+    quod idem est.
 Qed.
 
 End implication. (* Kleene3.Strong.Law.implication *)
@@ -553,7 +587,7 @@ Theorem conjunction
       = Kleene3.convert.from.bool b1 && Kleene3.convert.from.bool b2.
 Proof.
   intros b1 b2.
-  match b1 with | | end; match b2 with | | end; quod idem est.
+  match b1 with | true | false end; match b2 with | true | false end; quod idem est.
 Qed.
 
 (* Kleene3.Strong.Law.conversion.disjunction *)
@@ -563,7 +597,7 @@ Theorem disjunction
       = Kleene3.convert.from.bool b1 || Kleene3.convert.from.bool b2.
 Proof.
   intros b1 b2.
-  match b1 with | | end; match b2 with | | end; quod idem est.
+  match b1 with | true | false end; match b2 with | true | false end; quod idem est.
 Qed.
 
 (* Kleene3.Strong.Law.conversion.implication *)
@@ -574,7 +608,7 @@ Theorem implication
 Proof.
   intros b1 b2.
   simpl implies in |- *.
-  match b1 with | | end; match b2 with | | end; quod idem est.
+  match b1 with | true | false end; match b2 with | true | false end; quod idem est.
 Qed.
 
 End conversion. (* Kleene3.Strong.Law.conversion *)
@@ -589,7 +623,9 @@ Theorem conjunction
       Kleene3.test.true (v1 && v2) = Bool.and (Kleene3.test.true v1) (Kleene3.test.true v2).
 Proof.
   intros v1 v2.
-  match &v1 with | | | end; match &v2 with | | | end; quod idem est.
+  match &v1 with | true | unknown | false end;
+    match &v2 with | true | unknown | false end;
+    quod idem est.
 Qed.
 
 (* Kleene3.Strong.Law.testing.truth.disjunction *)
@@ -598,7 +634,9 @@ Theorem disjunction
       Kleene3.test.true (v1 || v2) = Bool.or (Kleene3.test.true v1) (Kleene3.test.true v2).
 Proof.
   intros v1 v2.
-  match &v1 with | | | end; match &v2 with | | | end; quod idem est.
+  match &v1 with | true | unknown | false end;
+    match &v2 with | true | unknown | false end;
+    quod idem est.
 Qed.
 
 End truth. (* Kleene3.Strong.Law.testing.truth *)
@@ -612,7 +650,9 @@ Theorem conjunction
       = Bool.and (Kleene3.test.not.false v1) (Kleene3.test.not.false v2).
 Proof.
   intros v1 v2.
-  match &v1 with | | | end; match &v2 with | | | end; quod idem est.
+  match &v1 with | true | unknown | false end;
+    match &v2 with | true | unknown | false end;
+    quod idem est.
 Qed.
 
 (* Kleene3.Strong.Law.testing.falsity.disjunction *)
@@ -622,7 +662,9 @@ Theorem disjunction
       = Bool.or (Kleene3.test.not.false v1) (Kleene3.test.not.false v2).
 Proof.
   intros v1 v2.
-  match &v1 with | | | end; match &v2 with | | | end; quod idem est.
+  match &v1 with | true | unknown | false end;
+    match &v2 with | true | unknown | false end;
+    quod idem est.
 Qed.
 
 End falsity. (* Kleene3.Strong.Law.testing.falsity *)
@@ -640,19 +682,21 @@ Theorem conjunction
 Proof.
   intros v1 v1' v2 v2' h1 h2.
   simpl (_ [= _) in &h1, &h2 |- *.
-  match &h1 with | a1 | e1 end; match &h2 with | a2 | e2 end.
+  match &h1 : Disjunction with | introduction_left a1 | introduction_right e1 end;
+    match &h2 : Disjunction with | introduction_left a2 | introduction_right e2 end.
   - leibniz &a1, &a2 in |- *.
     simpl in |- *.
     ipso (disjoin (refl Kleene3.unknown), _).
   - leibniz &a1, &e2 in |- *.
-    match &v2' with | | | end.
+    match &v2' with | true | unknown | false end.
     + simpl in |- *.
       ipso (disjoin (refl Kleene3.unknown), _).
     + simpl in |- *.
       ipso (disjoin (refl Kleene3.unknown), _).
-    + match &v1' with | | | end; simpl in |- *; ipso (disjoin _, (refl Kleene3.false)).
+    + match &v1' with | true | unknown | false end; simpl in |- *;
+        ipso (disjoin _, (refl Kleene3.false)).
   - leibniz &e1, &a2 in |- *.
-    match &v1' with | | | end.
+    match &v1' with | true | unknown | false end.
     + simpl in |- *.
       ipso (disjoin (refl Kleene3.unknown), _).
     + simpl in |- *.
@@ -670,19 +714,21 @@ Theorem disjunction
 Proof.
   intros v1 v1' v2 v2' h1 h2.
   simpl (_ [= _) in &h1, &h2 |- *.
-  match &h1 with | a1 | e1 end; match &h2 with | a2 | e2 end.
+  match &h1 : Disjunction with | introduction_left a1 | introduction_right e1 end;
+    match &h2 : Disjunction with | introduction_left a2 | introduction_right e2 end.
   - leibniz &a1, &a2 in |- *.
     simpl in |- *.
     ipso (disjoin (refl Kleene3.unknown), _).
   - leibniz &a1, &e2 in |- *.
-    match &v2' with | | | end.
-    + match &v1' with | | | end; simpl in |- *; ipso (disjoin _, (refl Kleene3.true)).
+    match &v2' with | true | unknown | false end.
+    + match &v1' with | true | unknown | false end; simpl in |- *;
+        ipso (disjoin _, (refl Kleene3.true)).
     + simpl in |- *.
       ipso (disjoin (refl Kleene3.unknown), _).
     + simpl in |- *.
       ipso (disjoin (refl Kleene3.unknown), _).
   - leibniz &e1, &a2 in |- *.
-    match &v1' with | | | end.
+    match &v1' with | true | unknown | false end.
     + simpl in |- *.
       ipso (disjoin _, (refl Kleene3.true)).
     + simpl in |- *.
@@ -718,17 +764,17 @@ Theorem specification
       all l = Kleene3.true <-> List.All (fun (v : Kleene3) . v = Kleene3.true) l.
 Proof.
   intros l.
-  match &l with | | v l' by IH end per List.induction.
+  match &l with | Nil | Cons v (l' by IH) end per List.induction.
   - divide et impera; intro h.
     + ipso I.
     + quod idem est.
   - let proof c := conjunction.truth.specification &v (all &l').
     divide et impera.
     + intro e.
-      match (modus aequans &c, &e) with | a b end.
+      match (modus aequans &c, &e) : Conjunction with | introduction a b end.
       ipso (conjoin &a, (modus aequans &IH, &b)).
     + intro h.
-      match &h with | a b end.
+      match &h : Conjunction with | introduction a b end.
       ipso (modus aequans &c, (conjoin &a, (modus aequans &IH, &b))).
 Qed.
 
@@ -743,18 +789,20 @@ Theorem specification
       all l = Kleene3.false <-> List.Any (fun (v : Kleene3) . v = Kleene3.false) l.
 Proof.
   intros l.
-  match &l with | | v l' by IH end per List.induction.
+  match &l with | Nil | Cons v (l' by IH) end per List.induction.
   - divide et impera; intro h.
     + ex &h quodlibet.
     + ex &h quodlibet.
   - let proof c := conjunction.falsity.specification &v (all &l').
     divide et impera.
     + intro e.
-      match (modus aequans &c, &e) with | a | b end.
+      match (modus aequans &c, &e) : Disjunction with
+      | introduction_left a | introduction_right b
+      end.
       * disj &a, _.
       * ipso (disjoin _, (modus aequans &IH, &b)).
     + intro h.
-      match &h with | a | b end.
+      match &h : Disjunction with | introduction_left a | introduction_right b end.
       * ipso (modus aequans &c, (disjoin &a, _)).
       * ipso (modus aequans &c, (disjoin _, (modus aequans &IH, &b))).
 Qed.
@@ -786,7 +834,7 @@ Module De. (* Kleene3.Strong.Law.all.De *)
 Theorem Morgan : forall (l : List Kleene3), ! (all l) = any (List.map Kleene3.negate l).
 Proof.
   intros l.
-  match &l with | | v l' by IH end per List.induction.
+  match &l with | Nil | Cons v (l' by IH) end per List.induction.
   - quod idem est.
   - let proof c := negation.De.Morgan.conjunction &v (all &l').
     leibniz &IH in &c.
@@ -802,7 +850,7 @@ Theorem conversion
       = all (List.map Kleene3.convert.from.bool l).
 Proof.
   intros l.
-  match &l with | | b l' by IH end per List.induction.
+  match &l with | Nil | Cons b (l' by IH) end per List.induction.
   - quod idem est.
   - let proof c :=
       conversion.conjunction &b (List.summation Bool.and Bool.true (fun (b : Bool) . b) &l').
@@ -818,11 +866,11 @@ Theorem monotonicity
       List.All (fun (x : X) . f x [= g x) l -> all (List.map f l) [= all (List.map g l).
 Proof.
   intros X f g l.
-  match &l with | | x l' by IH end per List.induction.
+  match &l with | Nil | Cons x (l' by IH) end per List.induction.
   - intro h.
     ipso (Kleene3.Law.information.reflexivity Kleene3.true).
   - intro h.
-    match &h with | a b end.
+    match &h : Conjunction with | introduction a b end.
     ipso (information.monotonicity.conjunction &a (&IH &b)).
 Qed.
 
@@ -841,18 +889,20 @@ Theorem specification
       any l = Kleene3.true <-> List.Any (fun (v : Kleene3) . v = Kleene3.true) l.
 Proof.
   intros l.
-  match &l with | | v l' by IH end per List.induction.
+  match &l with | Nil | Cons v (l' by IH) end per List.induction.
   - divide et impera; intro h.
     + ex &h quodlibet.
     + ex &h quodlibet.
   - let proof c := disjunction.truth.specification &v (any &l').
     divide et impera.
     + intro e.
-      match (modus aequans &c, &e) with | a | b end.
+      match (modus aequans &c, &e) : Disjunction with
+      | introduction_left a | introduction_right b
+      end.
       * disj &a, _.
       * ipso (disjoin _, (modus aequans &IH, &b)).
     + intro h.
-      match &h with | a | b end.
+      match &h : Disjunction with | introduction_left a | introduction_right b end.
       * ipso (modus aequans &c, (disjoin &a, _)).
       * ipso (modus aequans &c, (disjoin _, (modus aequans &IH, &b))).
 Qed.
@@ -867,17 +917,17 @@ Theorem specification
       any l = Kleene3.false <-> List.All (fun (v : Kleene3) . v = Kleene3.false) l.
 Proof.
   intros l.
-  match &l with | | v l' by IH end per List.induction.
+  match &l with | Nil | Cons v (l' by IH) end per List.induction.
   - divide et impera; intro h.
     + ipso I.
     + quod idem est.
   - let proof c := disjunction.falsity.specification &v (any &l').
     divide et impera.
     + intro e.
-      match (modus aequans &c, &e) with | a b end.
+      match (modus aequans &c, &e) : Conjunction with | introduction a b end.
       ipso (conjoin &a, (modus aequans &IH, &b)).
     + intro h.
-      match &h with | a b end.
+      match &h : Conjunction with | introduction a b end.
       ipso (modus aequans &c, (conjoin &a, (modus aequans &IH, &b))).
 Qed.
 
@@ -908,7 +958,7 @@ Module De. (* Kleene3.Strong.Law.any.De *)
 Theorem Morgan : forall (l : List Kleene3), ! (any l) = all (List.map Kleene3.negate l).
 Proof.
   intros l.
-  match &l with | | v l' by IH end per List.induction.
+  match &l with | Nil | Cons v (l' by IH) end per List.induction.
   - quod idem est.
   - let proof c := negation.De.Morgan.disjunction &v (any &l').
     leibniz &IH in &c.
@@ -924,7 +974,7 @@ Theorem conversion
       = any (List.map Kleene3.convert.from.bool l).
 Proof.
   intros l.
-  match &l with | | b l' by IH end per List.induction.
+  match &l with | Nil | Cons b (l' by IH) end per List.induction.
   - quod idem est.
   - let proof c :=
       conversion.disjunction &b (List.summation Bool.or Bool.false (fun (b : Bool) . b) &l').
@@ -940,11 +990,11 @@ Theorem monotonicity
       List.All (fun (x : X) . f x [= g x) l -> any (List.map f l) [= any (List.map g l).
 Proof.
   intros X f g l.
-  match &l with | | x l' by IH end per List.induction.
+  match &l with | Nil | Cons x (l' by IH) end per List.induction.
   - intro h.
     ipso (Kleene3.Law.information.reflexivity Kleene3.false).
   - intro h.
-    match &h with | a b end.
+    match &h : Conjunction with | introduction a b end.
     ipso (information.monotonicity.disjunction &a (&IH &b)).
 Qed.
 

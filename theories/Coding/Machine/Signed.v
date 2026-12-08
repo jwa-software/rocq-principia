@@ -5,6 +5,7 @@
 From Principia Require Import Coding.Machine.Bit.
 From Principia Require Import Coding.Machine.Modular.
 From Principia Require Import Core.All.
+From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Base.Comparison.
 From Principia Require Import Types.Former.Option.
 From Principia Require Import Types.Former.Product.
@@ -15,6 +16,7 @@ From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
+From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Ordered.
 
 Import Nat.Fast.Bits.
@@ -500,7 +502,7 @@ Definition carry := fun (carried : Bit) (x : T) (y : T) .
       let sum :=
         (Bit.convert.into.nat0.fast carried
           + W.convert.into.nat0.fast a + W.convert.into.nat0.fast b)%nat0_fast in
-      (match Nat0.Fast.compare sum (Nat0.Fast.Positive modulus) with
+      (match Ordered.compare sum (Nat0.Fast.Positive modulus) with
        | Comparison.Less    => 0%bit
        | Comparison.Equal   => 1%bit
        | Comparison.Greater => 1%bit
@@ -549,7 +551,7 @@ Definition borrow := fun (borrowed : Bit) (x : T) (y : T) .
   | Model.introduction a, Model.introduction b =>
       let taken :=
         (Bit.convert.into.nat0.fast borrowed + W.convert.into.nat0.fast b)%nat0_fast in
-      (match Nat0.Fast.compare (W.convert.into.nat0.fast a) taken with
+      (match Ordered.compare (W.convert.into.nat0.fast a) taken with
        | Comparison.Less    => 1%bit
        | Comparison.Equal   => 0%bit
        | Comparison.Greater => 0%bit
@@ -700,13 +702,13 @@ End bin. (* Signed.Model.convert.from.bin *)
 (* [Literal.Signed -> Option T] *)
 Definition numeral := fun (s : Literal.Signed) .
   let positive := fun (v : Nat0.Fast) .
-    match Nat0.Fast.compare v (Nat0.Fast.Positive half) with
+    match Ordered.compare v (Nat0.Fast.Positive half) with
     | Comparison.Less    => Some (convert.from.nat0.fast v)
     | Comparison.Equal   => None
     | Comparison.Greater => None
     end in
   let negative := fun (v : Nat0.Fast) .
-    match Nat0.Fast.compare v (Nat0.Fast.Positive half) with
+    match Ordered.compare v (Nat0.Fast.Positive half) with
     | Comparison.Less    => Some (negate (convert.from.nat0.fast v))
     | Comparison.Equal   => Some (negate (convert.from.nat0.fast v))
     | Comparison.Greater => None
@@ -742,11 +744,11 @@ Module with'. (* Signed.Model.mul.with' *)
 (* Signed.Model.mul.with'.overflow *)
 (* [T -> T -> Product Bit T] *)
 Definition overflow := fun (x : T) (y : T) .
-  (match Bin.Signed.compare (convert.into.bin.signed x * convert.into.bin.signed y)%b (convert.into.bin.signed Min) with
+  (match Ordered.compare (convert.into.bin.signed x * convert.into.bin.signed y)%b (convert.into.bin.signed Min) with
    | Comparison.Less    => 1%bit
    | Comparison.Equal   => 0%bit
    | Comparison.Greater =>
-    match Bin.Signed.compare (convert.into.bin.signed x * convert.into.bin.signed y)%b (convert.into.bin.signed Max) with
+    match Ordered.compare (convert.into.bin.signed x * convert.into.bin.signed y)%b (convert.into.bin.signed Max) with
     | Comparison.Less    => 0%bit
     | Comparison.Equal   => 0%bit
     | Comparison.Greater => 1%bit
@@ -792,10 +794,15 @@ Definition LessThan := fun (x : T) (y : T) .
 (* [T -> T -> Prop] *)
 Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
-(* Signed.Model.compare *)
-(* [T -> T -> Comparison] *)
-Definition compare := fun (x : T) (y : T) .
-  Bin.Signed.compare (convert.into.bin.signed x) (convert.into.bin.signed y).
+(* Signed.Model.equal_to *)
+(* [T -> T -> Bool] *)
+Definition equal_to := fun (x : T) (y : T) .
+  Comparable.equal_to (convert.into.bin.signed x) (convert.into.bin.signed y).
+
+(* Signed.Model.less_than *)
+(* [T -> T -> Bool] *)
+Definition less_than := fun (x : T) (y : T) .
+  Ordered.less_than (convert.into.bin.signed x) (convert.into.bin.signed y).
 
 Local Notation "x + y" := (add x y) (only parsing)
   : principia_signed_scope.
@@ -1945,7 +1952,7 @@ Proof.
     simpl Bin.Signed.ramp, Bin.Signed.negate in &sp.
     match (Nat0.Fast.Law.addition.identity modulus) with | left _ end.
     leibniz &left in &sp.
-    match (Ordered.Law.order.strict.trichotomy (Nat0.Fast.Positive p) (Nat0.Fast.Positive half)) with
+    match (Ordered.trichotomy (Nat0.Fast.Positive p) (Nat0.Fast.Positive half)) with
     | below | rest end.
     + simpl Nat0.Fast.LessThanOrEqualTo in |- *.
       disj _, &below.
@@ -2422,14 +2429,27 @@ Qed.
 
 End bits. (* Signed.Model.Law.conversion.bits *)
 
-(* Signed.Model.Law.conversion.comparison *)
-Theorem comparison
+Module comparison. (* Signed.Model.Law.conversion.comparison *)
+
+(* Signed.Model.Law.conversion.comparison.equality *)
+Theorem equality
   : forall (x : T) (y : T),
-      compare x y = Bin.Signed.compare (convert.into.bin.signed x) (convert.into.bin.signed y).
+      equal_to x y = Comparable.equal_to (convert.into.bin.signed x) (convert.into.bin.signed y).
 Proof.
   intros x y.
   quod idem est.
 Qed.
+
+(* Signed.Model.Law.conversion.comparison.strict *)
+Theorem strict
+  : forall (x : T) (y : T),
+      less_than x y = Ordered.less_than (convert.into.bin.signed x) (convert.into.bin.signed y).
+Proof.
+  intros x y.
+  quod idem est.
+Qed.
+
+End comparison. (* Signed.Model.Law.conversion.comparison *)
 
 Module forward. (* Signed.Model.Law.conversion.forward *)
 
@@ -2463,6 +2483,23 @@ End backward. (* Signed.Model.Law.conversion.backward *)
 
 End conversion. (* Signed.Model.Law.conversion *)
 
+Module equality. (* Signed.Model.Law.equality *)
+
+(* Signed.Model.Law.equality.reflection *)
+Theorem reflection : forall (x : T) (y : T), equal_to x y = true <-> x = y.
+Proof.
+  intros x y.
+  leibniz (conversion.comparison.equality &x &y) in |- *.
+  let proof r := Comparable.reflection (convert.into.bin.signed &x) (convert.into.bin.signed &y).
+  divide et impera.
+  - intro c.
+    ipso (conversion.injectivity (modus aequans &r, &c)).
+  - intro e.
+    ipso (modus aequans &r, (congru convert.into.bin.signed, &e)).
+Qed.
+
+End equality. (* Signed.Model.Law.equality *)
+
 Module order. (* Signed.Model.Law.order *)
 
 Module strict. (* Signed.Model.Law.order.strict *)
@@ -2489,6 +2526,43 @@ Proof.
   let proof facto := modus aequans (order.strict.specification &x &z),
     (Bin.Signed.Law.order.strict.transitivity &g1 &g2).
   ipso facto.
+Qed.
+
+(* Signed.Model.Law.order.strict.irreflexivity *)
+Theorem irreflexivity : forall (x : T), ~ (x < x).
+Proof.
+  intro x.
+  simpl (~ _) in |- *.
+  intro h.
+  let proof g := modus aequans (order.strict.specification &x &x), &h.
+  ex (Bin.Signed.Law.order.strict.irreflexivity (convert.into.bin.signed &x) &g) quodlibet.
+Qed.
+
+(* Signed.Model.Law.order.strict.trichotomy *)
+Theorem trichotomy : forall (x : T) (y : T), (x < y) \/ (x = y) \/ (y < x).
+Proof.
+  intros x y.
+  let proof t
+    := Bin.Signed.Law.order.strict.trichotomy
+      (convert.into.bin.signed &x) (convert.into.bin.signed &y).
+  match &t : Disjunction with | introduction_left less | introduction_right rest end.
+  - disj (modus aequans (order.strict.specification &x &y), &less), _.
+  - match &rest : Disjunction with | introduction_left equal | introduction_right greater end.
+    + ipso (disjoin _, (disjoin (conversion.injectivity &equal), _)).
+    + ipso (disjoin _, (disjoin _, (modus aequans (order.strict.specification &y &x), &greater))).
+Qed.
+
+(* Signed.Model.Law.order.strict.reflection *)
+Theorem reflection : forall (x : T) (y : T), less_than x y = true <-> x < y.
+Proof.
+  intros x y.
+  leibniz (conversion.comparison.strict &x &y) in |- *.
+  let proof r := Ordered.reflection (convert.into.bin.signed &x) (convert.into.bin.signed &y).
+  divide et impera.
+  - intro c.
+    ipso (modus aequans (order.strict.specification &x &y), (modus aequans &r, &c)).
+  - intro h.
+    ipso (modus aequans &r, (modus aequans (order.strict.specification &x &y), &h)).
 Qed.
 
 End strict. (* Signed.Model.Law.order.strict *)
@@ -2546,11 +2620,11 @@ Module multiplication. (* Signed.Model.Law.flag.multiplication *)
 Theorem specification
   : forall (x : T) (y : T),
       mul.with'.overflow x y
-      = (match Bin.Signed.compare (convert.into.bin.signed x * convert.into.bin.signed y)%b (convert.into.bin.signed Min) with
+      = (match Ordered.compare (convert.into.bin.signed x * convert.into.bin.signed y)%b (convert.into.bin.signed Min) with
          | Comparison.Less    => 1%bit
          | Comparison.Equal   => 0%bit
          | Comparison.Greater =>
-            match Bin.Signed.compare (convert.into.bin.signed x * convert.into.bin.signed y)%b (convert.into.bin.signed Max) with
+            match Ordered.compare (convert.into.bin.signed x * convert.into.bin.signed y)%b (convert.into.bin.signed Max) with
             | Comparison.Less    => 0%bit
             | Comparison.Equal   => 0%bit
             | Comparison.Greater => 1%bit
@@ -3771,7 +3845,7 @@ Proof.
       in &reversed.
     ipso &reversed.
   }
-  match (Ordered.Law.order.strict.trichotomy (convert.into.bin.signed Max) (convert.into.bin.signed &x + convert.into.bin.signed &y)%b)
+  match (Ordered.trichotomy (convert.into.bin.signed Max) (convert.into.bin.signed &x + convert.into.bin.signed &y)%b)
     with | above | rest end.
   - let proof below := Closure.Reflexive.Law.left.absorption &top &sum_below.
     ipso (disjoin (wrapping.upper (convert.into.bin.signed &x + convert.into.bin.signed &y)%b (conjoin &above, &below)), _).
@@ -3784,7 +3858,7 @@ Proof.
         ipso (conjoin ordered, (disjoin (refl (convert.into.bin.signed Max)), _)).
       }
       ex (&outside &inside) quodlibet.
-    + match (Ordered.Law.order.strict.trichotomy (convert.into.bin.signed &x + convert.into.bin.signed &y)%b (Bin.Signed.Negative half))
+    + match (Ordered.trichotomy (convert.into.bin.signed &x + convert.into.bin.signed &y)%b (Bin.Signed.Negative half))
         with | beneath | remainder end.
       * let proof above := Closure.Reflexive.Law.right.absorption &sum_above &bottom.
         ipso (disjoin _, (wrapping.lower (convert.into.bin.signed &x + convert.into.bin.signed &y)%b (conjoin &beneath, &above))).
@@ -3946,7 +4020,7 @@ Proof.
       mutatis mutandis in &low_x, &above_y |- *.
       ipso (Integer.Law.addition.order.accumulation _ _ _ _ &low_x &above_y).
     }
-    match (Ordered.Law.order.strict.trichotomy (convert.into.bin.signed Max) (convert.into.bin.signed &x - convert.into.bin.signed &y)%b)
+    match (Ordered.trichotomy (convert.into.bin.signed Max) (convert.into.bin.signed &x - convert.into.bin.signed &y)%b)
       with | above | rest end.
     + (* Past the greatest: the result wraps below 0, [x] is nonnegative, [y]
        * negative.
@@ -3979,7 +4053,7 @@ Proof.
         ipso &lowered.
       }
       match (bit.sign (&x - &y)) with | Zero | One end |- sr.
-      * ex (Ordered.Law.order.strict.irreflexivity 0%b
+      * ex (Ordered.irreflexivity 0%b
               (Closure.Reflexive.Law.left.absorption
                 (sign.clear (&x - &y) &sr) &negative))
           quodlibet.
@@ -4004,7 +4078,7 @@ Proof.
                 in &sum.
               ipso &sum.
             }
-            ex (Ordered.Law.order.strict.irreflexivity (convert.into.bin.signed Max)
+            ex (Ordered.irreflexivity (convert.into.bin.signed Max)
                   (Closure.Reflexive.Law.right.absorption &above &small))
               quodlibet.
           ++
@@ -4028,7 +4102,7 @@ Proof.
               in &shrunk.
             ipso (modus aequans (Integer.Law.order.discreteness _ _), &shrunk).
           }
-          ex (Ordered.Law.order.strict.irreflexivity (convert.into.bin.signed Max)
+          ex (Ordered.irreflexivity (convert.into.bin.signed Max)
                 (Closure.Reflexive.Law.right.absorption &above &small))
             quodlibet.
     + match &rest with | same | under end.
@@ -4040,7 +4114,7 @@ Proof.
           ipso (conjoin ordered, (disjoin (refl (convert.into.bin.signed Max)), _)).
         }
         ipso &inside.
-      * match (Ordered.Law.order.strict.trichotomy (convert.into.bin.signed &x - convert.into.bin.signed &y)%b
+      * match (Ordered.trichotomy (convert.into.bin.signed &x - convert.into.bin.signed &y)%b
                 (Bin.Signed.Negative half))
           with | beneath | remainder end.
         --
@@ -4089,7 +4163,7 @@ Proof.
                   in &grown.
                 ipso &grown.
               }
-              ex (Ordered.Law.order.strict.irreflexivity (Bin.Signed.Negative half)
+              ex (Ordered.irreflexivity (Bin.Signed.Negative half)
                     (Bin.Signed.Law.order.strict.transitivity &negated_below
                         (Closure.Reflexive.Law.left.absorption &large &beneath)))
                 quodlibet.
@@ -4118,11 +4192,11 @@ Proof.
                   {
                     ipso (Closure.Reflexive.Law.left.absorption &low_x &grown).
                   }
-                  ex (Ordered.Law.order.strict.irreflexivity (Bin.Signed.Negative half)
+                  ex (Ordered.irreflexivity (Bin.Signed.Negative half)
                         (Bin.Signed.Law.order.strict.transitivity &large &beneath))
                     quodlibet.
           ++
-            ex (Ordered.Law.order.strict.irreflexivity 0%b
+            ex (Ordered.irreflexivity 0%b
                 (Closure.Reflexive.Law.left.absorption &nonnegative
                     (sign.set (&x - &y) &sr)))
               quodlibet.
@@ -4172,7 +4246,7 @@ Proof.
           mutatis mutandis in &clear, &positive |- *.
           ipso (Integer.Law.addition.order.mixed.monotonicity _ _ _ _ &clear &positive).
         }
-        ex (Ordered.Law.order.strict.irreflexivity 0%b (Bin.Signed.Law.order.strict.transitivity &grown &negative))
+        ex (Ordered.irreflexivity 0%b (Bin.Signed.Law.order.strict.transitivity &grown &negative))
           quodlibet.
       * (* [x] negative, [y] nonnegative, a nonnegative difference. *)
         let proof nonnegative := sign.clear (&x - &y) &sr.
@@ -4196,7 +4270,7 @@ Proof.
             in &shrunk.
           ipso &shrunk.
         }
-        ex (Ordered.Law.order.strict.irreflexivity 0%b
+        ex (Ordered.irreflexivity 0%b
               (Closure.Reflexive.Law.left.absorption &nonnegative &negative))
           quodlibet.
       * ex &f quodlibet.
@@ -4277,7 +4351,7 @@ End subtraction. (* Signed.Model.Law.overflow.subtraction *)
 
 Module multiplication. (* Signed.Model.Law.overflow.multiplication *)
 
-(* The flag reads [Bin.Signed.compare] of the product against both ends of the
+(* The flag reads [Ordered.compare] of the product against both ends of the
  * range: below the least or above the greatest sets it, anything between
  * clears it.
  *)
@@ -4291,24 +4365,24 @@ Proof.
   intros x y.
   leibniz (flag.multiplication.specification &x &y), minimum.specification in |- *.
   let proof low :=
-    Bin.Signed.Law.comparison.specification (convert.into.bin.signed &x * convert.into.bin.signed &y)%b (Bin.Signed.Negative half).
+    Ordered.Law.comparison.specification (convert.into.bin.signed &x * convert.into.bin.signed &y)%b (Bin.Signed.Negative half).
   match &low with | below equal end.
   let proof above :=
     Ordered.Law.comparison.strict.transposition.specification
       (convert.into.bin.signed &x * convert.into.bin.signed &y)%b (Bin.Signed.Negative half).
-  let proof high := Bin.Signed.Law.comparison.specification (convert.into.bin.signed &x * convert.into.bin.signed &y)%b (convert.into.bin.signed Max).
+  let proof high := Ordered.Law.comparison.specification (convert.into.bin.signed &x * convert.into.bin.signed &y)%b (convert.into.bin.signed Max).
   match &high with | under top end.
   let proof past :=
     Ordered.Law.comparison.strict.transposition.specification
       (convert.into.bin.signed &x * convert.into.bin.signed &y)%b (convert.into.bin.signed Max).
-  match (Bin.Signed.compare (convert.into.bin.signed &x * convert.into.bin.signed &y)%b (Bin.Signed.Negative half))
+  match (Ordered.compare (convert.into.bin.signed &x * convert.into.bin.signed &y)%b (Bin.Signed.Negative half))
     with | Less | Equal | Greater end |- c.
   - divide et impera.
     + quod est absurdum.
     + intro r.
       match &r with | l _ end.
       let proof s := modus aequans &below, (refl Comparison.Less).
-      ex (Ordered.Law.order.strict.irreflexivity (Bin.Signed.Negative half)
+      ex (Ordered.irreflexivity (Bin.Signed.Negative half)
             (Closure.Reflexive.Law.left.absorption &l &s))
         quodlibet.
   - divide et impera.
@@ -4319,7 +4393,7 @@ Proof.
     + intro r.
       quod idem est.
   - let proof g := modus aequans &above, (refl Comparison.Greater).
-    match (Bin.Signed.compare (convert.into.bin.signed &x * convert.into.bin.signed &y)%b (convert.into.bin.signed Max))
+    match (Ordered.compare (convert.into.bin.signed &x * convert.into.bin.signed &y)%b (convert.into.bin.signed Max))
       with | Less | Equal | Greater end |- d.
     + divide et impera.
       * intro e.
@@ -4336,7 +4410,7 @@ Proof.
       * intro r.
         match &r with | _ h end.
         let proof m := modus aequans &past, (refl Comparison.Greater).
-        ex (Ordered.Law.order.strict.irreflexivity (convert.into.bin.signed Max)
+        ex (Ordered.irreflexivity (convert.into.bin.signed Max)
               (Closure.Reflexive.Law.right.absorption &m &h))
           quodlibet.
 Qed.
@@ -4600,7 +4674,7 @@ Proof.
     intro e.
     leibniz &e in &g.
     match (bound.range &y) with | _ high end.
-    ex (Ordered.Law.order.strict.irreflexivity (convert.into.bin.signed Max)
+    ex (Ordered.irreflexivity (convert.into.bin.signed Max)
           (Closure.Reflexive.Law.right.absorption &g &high))
       quodlibet.
   }
@@ -4717,41 +4791,6 @@ Proof.
 Qed.
 
 End decrementation. (* Signed.Model.Law.decrementation *)
-
-Module comparison. (* Signed.Model.Law.comparison *)
-
-(* Signed.Model.Law.comparison.specification *)
-Theorem specification
-  : forall (x : T) (y : T),
-      (compare x y = Comparison.Less <-> x < y) /\ (compare x y = Comparison.Equal <-> x = y).
-Proof.
-  intros x y.
-  leibniz (conversion.comparison &x &y) in |- *.
-  let proof s := Bin.Signed.Law.comparison.specification (convert.into.bin.signed &x) (convert.into.bin.signed &y).
-  match &s with | strict equality end.
-  divide et impera.
-  - divide et impera.
-    + intro c.
-      ipso (modus aequans (order.strict.specification &x &y), (modus aequans &strict, &c)).
-    + intro h.
-      ipso (modus aequans &strict, (modus aequans (order.strict.specification &x &y), &h)).
-  - divide et impera.
-    + intro c.
-      ipso (injectivity (modus aequans &equality, &c)).
-    + intro e.
-      ipso (modus aequans &equality, (congru convert.into.bin.signed, &e)).
-Qed.
-
-(* Signed.Model.Law.comparison.antisymmetry *)
-Theorem antisymmetry
-  : forall (x : T) (y : T), compare x y = Comparison.transpose (compare y x).
-Proof.
-  intros x y.
-  leibniz (conversion.comparison &x &y), (conversion.comparison &y &x) in |- *.
-  ipso (Bin.Signed.Law.comparison.antisymmetry (convert.into.bin.signed &x) (convert.into.bin.signed &y)).
-Qed.
-
-End comparison. (* Signed.Model.Law.comparison *)
 
 End Law2. (* Signed.Model.Law *)
 Import Law2.

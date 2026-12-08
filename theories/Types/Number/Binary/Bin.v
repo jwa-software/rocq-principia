@@ -391,54 +391,58 @@ Notation "'(<)'" := LessThan (only parsing)
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
   : principia_bin_signed_scope.
 
-(* Between two negatives the order reverses, the larger magnitude being the
- * smaller number, so those two arguments reach [Nat.Fast.compare] the other way
- * round.
- *)
-(* Bin.Signed.compare *)
-(* [Signed -> Signed -> Comparison] *)
-Definition compare := fun (x : Signed) (y : Signed) .
+(* Bin.Signed.equal_to *)
+(* [Signed -> Signed -> Bool] *)
+Definition equal_to := fun (x : Signed) (y : Signed) .
   match x with
   | - p =>
       match y with
-      | - q => Nat.Fast.compare q p
-      | 0   => Comparison.Less
-      | + _ => Comparison.Less
+      | - q => Comparable.equal_to p q
+      | 0   => false
+      | + _ => false
       end
   | 0 =>
       match y with
-      | - _ => Comparison.Greater
-      | 0   => Comparison.Equal
-      | + _ => Comparison.Less
+      | - _ => false
+      | 0   => true
+      | + _ => false
       end
   | + p =>
       match y with
-      | - _ => Comparison.Greater
-      | 0   => Comparison.Greater
-      | + q => Nat.Fast.compare p q
+      | - _ => false
+      | 0   => false
+      | + q => Comparable.equal_to p q
       end
   end.
 
+(* Between two negatives the order reverses, the larger magnitude being the
+ * smaller number, so those two arguments reach [Ordered.less_than] the other way
+ * round.
+ *)
+(* Bin.Signed.less_than *)
 (* [Signed -> Signed -> Bool] *)
-Abbreviation equal_to := (Ordered.equal_to compare).
+Definition less_than := fun (x : Signed) (y : Signed) .
+  match x with
+  | - p =>
+      match y with
+      | - q => Ordered.less_than q p
+      | 0   => true
+      | + _ => true
+      end
+  | 0 =>
+      match y with
+      | - _ => false
+      | 0   => false
+      | + _ => true
+      end
+  | + p =>
+      match y with
+      | - _ => false
+      | 0   => false
+      | + q => Ordered.less_than p q
+      end
+  end.
 
-(* [Signed -> Signed -> Bool] *)
-Abbreviation less_than_or_equal_to := (Ordered.less_than_or_equal_to compare).
-
-(* [Signed -> Signed -> Bool] *)
-Abbreviation less_than := (Ordered.less_than compare).
-
-(* [Signed -> Signed -> Bool] *)
-Abbreviation greater_than_or_equal_to := (Ordered.greater_than_or_equal_to compare).
-
-(* [Signed -> Signed -> Bool] *)
-Abbreviation greater_than := (Ordered.greater_than compare).
-
-(* [Signed -> Signed -> Signed] *)
-Abbreviation min := (Ordered.min compare).
-
-(* [Signed -> Signed -> Signed] *)
-Abbreviation max := (Ordered.max compare).
 
 Module Law. (* Bin.Signed.Law *)
 
@@ -486,70 +490,53 @@ Proof.
       quod idem est.
 Qed.
 
-(* Bin.Signed.Law.conversion.comparison *)
-Theorem comparison
-  : forall (x : Signed) (y : Signed),
-      compare x y = Integer.compare (convert.into.integer x) (convert.into.integer y).
-Proof.
-  intros x y.
-  match &x with | p | | p end.
-  -
-    match &y with | q | | q end.
-    + ipso (Nat.Fast.Law.conversion.comparison &q &p).
-    + quod idem est.
-    + quod idem est.
-  -
-    match &y with | q | | q end.
-    + quod idem est.
-    + quod idem est.
-    + quod idem est.
-  -
-    match &y with | q | | q end.
-    + quod idem est.
-    + quod idem est.
-    + ipso (Nat.Fast.Law.conversion.comparison &p &q).
-Qed.
-
 Module comparison. (* Bin.Signed.Law.conversion.comparison *)
 
 (* Bin.Signed.Law.conversion.comparison.equality *)
 Theorem equality
   : forall (x : Signed) (y : Signed),
-      equal_to x y = Integer.equal_to (convert.into.integer x) (convert.into.integer y).
+      equal_to x y = Comparable.equal_to (convert.into.integer x) (convert.into.integer y).
 Proof.
   intros x y.
-  simpl Ordered.equal_to in |- *.
-  leibniz (conversion.comparison &x &y) in |- *.
-  quod idem est.
+  let proof r
+    := Comparable.Law.equality.injection Nat.Fast.convert.into.nat
+        (@Nat.Fast.Law.conversion.injectivity).
+  match &x with | Negative p | Zero | Positive p end;
+    match &y with | Negative q | Zero | Positive q end.
+  - ipso (&r &p &q).
+  - quod idem est.
+  - quod idem est.
+  - quod idem est.
+  - quod idem est.
+  - quod idem est.
+  - quod idem est.
+  - quod idem est.
+  - ipso (&r &p &q).
+Qed.
+
+(* Bin.Signed.Law.conversion.comparison.strict *)
+Theorem strict
+  : forall (x : Signed) (y : Signed),
+      less_than x y = Ordered.less_than (convert.into.integer x) (convert.into.integer y).
+Proof.
+  intros x y.
+  let proof r
+    := Ordered.Law.order.strict.embedding Nat.Fast.convert.into.nat
+        Nat.Fast.Law.conversion.order.
+  match &x with | Negative p | Zero | Positive p end;
+    match &y with | Negative q | Zero | Positive q end.
+  - ipso (&r &q &p).
+  - quod idem est.
+  - quod idem est.
+  - quod idem est.
+  - quod idem est.
+  - quod idem est.
+  - quod idem est.
+  - quod idem est.
+  - ipso (&r &p &q).
 Qed.
 
 End comparison. (* Bin.Signed.Law.conversion.comparison *)
-
-(* Bin.Signed.Law.conversion.minimum *)
-Theorem minimum
-  : forall (x : Signed) (y : Signed),
-      convert.into.integer (min x y)
-      = Integer.min (convert.into.integer x) (convert.into.integer y).
-Proof.
-  intros x y.
-  simpl Ordered.min in |- *.
-  leibniz (conversion.comparison &x &y) in |- *.
-  match (Integer.compare (convert.into.integer &x) (convert.into.integer &y)) with | | | end;
-    quod idem est.
-Qed.
-
-(* Bin.Signed.Law.conversion.maximum *)
-Theorem maximum
-  : forall (x : Signed) (y : Signed),
-      convert.into.integer (max x y)
-      = Integer.max (convert.into.integer x) (convert.into.integer y).
-Proof.
-  intros x y.
-  simpl Ordered.max in |- *.
-  leibniz (conversion.comparison &x &y) in |- *.
-  match (Integer.compare (convert.into.integer &x) (convert.into.integer &y)) with | | | end;
-    quod idem est.
-Qed.
 
 (* Of the nine pairs of [Nat.Fast.difference] outcomes, a [Greater] in the first answers alone.
  * Four of the remaining six cannot arise: [Less] facing [Less] or [Equal] either way
@@ -997,10 +984,8 @@ End modulo. (* Bin.Signed.Law.conversion.modulo *)
     :: constr:(@Bin.Signed.Law.conversion.modulo.floored)
     :: constr:(@Bin.Signed.Law.conversion.ramp)
     :: constr:(@Bin.Signed.Law.conversion.magnitude)
-    :: constr:(@Bin.Signed.Law.conversion.comparison)
     :: constr:(@Bin.Signed.Law.conversion.comparison.equality)
-    :: constr:(@Bin.Signed.Law.conversion.minimum)
-    :: constr:(@Bin.Signed.Law.conversion.maximum)
+    :: constr:(@Bin.Signed.Law.conversion.comparison.strict)
     :: constr:(@Bin.Signed.Law.conversion.order)
     :: constr:(@Bin.Signed.Law.conversion.reflexive.order)
     :: known ().
@@ -1106,6 +1091,42 @@ Proof.
   ipso (Integer.Law.order.strict.transitivity &h1 &h2).
 Qed.
 
+(* Bin.Signed.Law.order.strict.irreflexivity *)
+Theorem irreflexivity : forall (x : Signed), ~ (x < x).
+Proof.
+  intro x.
+  mutatis mutandis in |- *.
+  ipso (Integer.Law.order.strict.irreflexivity (convert.into.integer &x)).
+Qed.
+
+(* Bin.Signed.Law.order.strict.trichotomy *)
+Theorem trichotomy
+  : forall (x : Signed) (y : Signed), (x < y) \/ (x = y) \/ (y < x).
+Proof.
+  intros x y.
+  let proof t
+    := Integer.Law.order.strict.trichotomy (convert.into.integer &x) (convert.into.integer &y).
+  match &t : Disjunction with | introduction_left less | introduction_right rest end.
+  - disj (modus aequans (conversion.order &x &y), &less), _.
+  - match &rest : Disjunction with | introduction_left equal | introduction_right greater end.
+    + ipso (disjoin _, (disjoin (conversion.injectivity &equal), _)).
+    + ipso (disjoin _, (disjoin _, (modus aequans (conversion.order &y &x), &greater))).
+Qed.
+
+(* Bin.Signed.Law.order.strict.reflection *)
+Theorem reflection
+  : forall (x : Signed) (y : Signed), less_than x y = true <-> x < y.
+Proof.
+  intros x y.
+  leibniz (conversion.comparison.strict &x &y) in |- *.
+  let proof r := Ordered.reflection (convert.into.integer &x) (convert.into.integer &y).
+  divide et impera.
+  - intro c.
+    ipso (modus aequans (conversion.order &x &y), (modus aequans &r, &c)).
+  - intro h.
+    ipso (modus aequans &r, (modus aequans (conversion.order &x &y), &h)).
+Qed.
+
 End strict. (* Bin.Signed.Law.order.strict *)
 
 End order. (* Bin.Signed.Law.order *)
@@ -1166,44 +1187,23 @@ End distributivity. (* Bin.Signed.Law.multiplication.distributivity *)
 
 End multiplication. (* Bin.Signed.Law.multiplication *)
 
-Module comparison. (* Bin.Signed.Law.comparison *)
+Module equality. (* Bin.Signed.Law.equality *)
 
-(* Bin.Signed.Law.comparison.antisymmetry *)
-Theorem antisymmetry
-  : forall (x : Signed) (y : Signed),
-      compare x y = Comparison.transpose (compare y x).
+(* Bin.Signed.Law.equality.reflection *)
+Theorem reflection
+  : forall (x : Signed) (y : Signed), equal_to x y = true <-> x = y.
 Proof.
   intros x y.
-  mutatis mutandis in |- *.
-  ipso (Integer.Law.comparison.antisymmetry _ _).
-Qed.
-
-(* Bin.Signed.Law.comparison.specification *)
-Theorem specification
-  : forall (x : Signed) (y : Signed),
-      (compare x y = Comparison.Less <-> x < y) /\ (compare x y = Comparison.Equal <-> x = y).
-Proof.
-  intros x y.
-  let proof s := Integer.Law.comparison.specification (convert.into.integer &x) (convert.into.integer &y).
-  match &s with | strict equality end.
+  leibniz (conversion.comparison.equality &x &y) in |- *.
+  let proof r := Comparable.reflection (convert.into.integer &x) (convert.into.integer &y).
   divide et impera.
-  - divide et impera.
-    + intro c.
-      mutatis mutandis in &c |- *.
-      ipso (modus aequans &strict, &c).
-    + intro h.
-      mutatis mutandis in &h |- *.
-      ipso (modus aequans &strict, &h).
-  - divide et impera.
-    + intro c.
-      mutatis mutandis in &c |- *.
-      ipso (modus aequans &equality, &c).
-    + intro e.
-      mutatis mutandis in &e |- *.
-      ipso (modus aequans &equality, &e).
+  - intro e.
+    ipso (conversion.injectivity (modus aequans &r, &e)).
+  - intro e.
+    ipso (modus aequans &r, (congru convert.into.integer, &e)).
 Qed.
 
-End comparison. (* Bin.Signed.Law.comparison *)
+End equality. (* Bin.Signed.Law.equality *)
 
 End Law. (* Bin.Signed.Law *)
 
@@ -1231,7 +1231,7 @@ Notation "- x" := (Bin.Signed.negate x)
  * [1011%b] for eleven and [(-1011)%b] for minus eleven, and a
  * closed one prints that way; a literal with any other digit is refused.
  *)
-Number Notation Bin.Signed.T Bin.Signed.convert.from.numeral Bin.Signed.convert.into.numeral
+Number Notation Bin.Signed Bin.Signed.convert.from.numeral Bin.Signed.convert.into.numeral
   : principia_bin_signed_scope.
 
 (* A [Nat.Fast] stands wherever a [Bin.Signed] is expected, read as its [Positive],
@@ -1254,11 +1254,43 @@ Instance Bin_Signed_magnitude_well_founded
   WF.induced.preservation (<)%nat0_fast Bin.Signed.abs
     Nat0_Fast_less_than_well_founded.
 
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Bin.Signed.Law.order.strict.reflection) :: known ().
+
+Instance Bin_Signed_comparable
+  : Comparable Bin.Signed :=
+  {| Comparable.equal_to   := Bin.Signed.equal_to
+   ; Comparable.reflection := Bin.Signed.Law.equality.reflection |}.
+
 Instance Bin_Signed_ordered
-  : Ordered Bin.Signed.compare (<)%b :=
-  {| Ordered.transitivity  := @Bin.Signed.Law.order.strict.transitivity
-   ; Ordered.specification := Bin.Signed.Law.comparison.specification
-   ; Ordered.antisymmetry  := Bin.Signed.Law.comparison.antisymmetry |}.
+  : Ordered (<)%b :=
+  {| Ordered.less_than     := Bin.Signed.less_than
+   ; Ordered.reflection    := Bin.Signed.Law.order.strict.reflection
+   ; Ordered.irreflexivity := Bin.Signed.Law.order.strict.irreflexivity
+   ; Ordered.transitivity  := @Bin.Signed.Law.order.strict.transitivity
+   ; Ordered.trichotomy    := Bin.Signed.Law.order.strict.trichotomy |}.
+
+(* The tests, [compare], [min] and [max] as the instances above write them, moved into
+ * [Integer] by [mutatis mutandis] along [convert.into.integer], an order embedding.
+ *)
+#[global] Ltac2 Set MUTATIS_MUTANDIS.laws as known :=
+  fun () =>
+    constr:(Comparable.Law.equality.injection
+              (CA := Bin_Signed_comparable) (CB := Integer.Integer_comparable)
+              Bin.Signed.convert.into.integer (@Bin.Signed.Law.conversion.injectivity))
+    :: constr:(Ordered.Law.order.strict.embedding
+                  (OA := Bin_Signed_ordered) (OB := Integer.Integer_ordered)
+                  Bin.Signed.convert.into.integer Bin.Signed.Law.conversion.order)
+    :: constr:(Ordered.Law.minimum.embedding
+                  (OA := Bin_Signed_ordered) (OB := Integer.Integer_ordered)
+                  Bin.Signed.convert.into.integer Bin.Signed.Law.conversion.order)
+    :: constr:(Ordered.Law.maximum.embedding
+                  (OA := Bin_Signed_ordered) (OB := Integer.Integer_ordered)
+                  Bin.Signed.convert.into.integer Bin.Signed.Law.conversion.order)
+    :: constr:(Ordered.Law.comparison.embedding
+                  (OA := Bin_Signed_ordered) (OB := Integer.Integer_ordered)
+                  Bin.Signed.convert.into.integer Bin.Signed.Law.conversion.order)
+    :: known ().
 
 Instance Bin_Signed_add_monoid
   : Monoid Bin.Signed.add Bin.Signed.Zero :=

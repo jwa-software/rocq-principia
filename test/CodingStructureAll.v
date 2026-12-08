@@ -3,6 +3,8 @@
  *)
 
 From Principia Require Import Coding.Structure.All.
+From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Ordered.
 
 Example coding_structure_all_delivers_tuple
   : Tuple (Nat0 :: Bool :: [])%list
@@ -194,9 +196,9 @@ Example coding_structure_all_delivers_queue_priority_is_the_heap
 
 Example coding_structure_all_computes_queue_priority_max
   : Queue.Priority.top
-      (Queue.Priority.Max.push Nat0.less_than_or_equal_to 2%n0
-        (Queue.Priority.Max.push Nat0.less_than_or_equal_to 3%n0
-          (Queue.Priority.Max.push Nat0.less_than_or_equal_to 1%n0 Queue.Priority.empty)))
+      (Queue.Priority.Max.push Ordered.less_than_or_equal_to 2%n0
+        (Queue.Priority.Max.push Ordered.less_than_or_equal_to 3%n0
+          (Queue.Priority.Max.push Ordered.less_than_or_equal_to 1%n0 Queue.Priority.empty)))
     = Some 3%n0
   := Identity.reflexivity _.
 
@@ -218,7 +220,7 @@ Example coding_structure_all_computes_queue_test_member
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Example coding_structure_all_delivers_queue_membership_reflection
-  : forall (A : Type) (C : Comparable.Comparable.T A) (a : A) (q : Queue A),
+  : forall (A : Type) (C : Comparable.Comparable A) (a : A) (q : Queue A),
       Assert.Assert (Queue.test.member a q) <-> Queue.Contains a q
   := @Queue.Law.membership.reflection.
 
@@ -241,11 +243,11 @@ Example coding_structure_all_computes_queue_priority_test_member
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Example coding_structure_all_delivers_queue_priority_membership_reflection
-  : forall (A : Type) (C : Comparable.Comparable.T A) (a : A) (h : Queue.Priority A),
+  : forall (A : Type) (C : Comparable.Comparable A) (a : A) (h : Queue.Priority A),
       Assert.Assert (Queue.Priority.test.member a h) <-> Queue.Priority.Contains a h
   := @Queue.Priority.Law.membership.reflection.
 
 Example coding_structure_all_delivers_queue_de_membership_reflection
-  : forall (A : Type) (C : Comparable.Comparable.T A) (a : A) (d : Queue.DE A),
+  : forall (A : Type) (C : Comparable.Comparable A) (a : A) (d : Queue.DE A),
       Assert.Assert (Queue.DE.test.member a d) <-> Queue.DE.Contains a d
   := @Queue.DE.Law.membership.reflection.

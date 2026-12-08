@@ -150,6 +150,9 @@ End Width. (* U32.Width *)
 
 Include Unsigned.Model Width.
 
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@U32.Law.order.strict.reflection) :: known ().
+
 Abbreviation U32 := T.
 
 Notation "x + y" := (add x y) (only parsing)
@@ -178,34 +181,21 @@ Notation "'(<)'" := LessThan (only parsing)
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
   : principia_u32_scope.
 
-(* [U32 -> U32 -> Bool] *)
-Abbreviation equal_to := (Ordered.equal_to compare).
-
-(* [U32 -> U32 -> Bool] *)
-Abbreviation less_than_or_equal_to := (Ordered.less_than_or_equal_to compare).
-
-(* [U32 -> U32 -> Bool] *)
-Abbreviation less_than := (Ordered.less_than compare).
-
-(* [U32 -> U32 -> Bool] *)
-Abbreviation greater_than_or_equal_to := (Ordered.greater_than_or_equal_to compare).
-
-(* [U32 -> U32 -> Bool] *)
-Abbreviation greater_than := (Ordered.greater_than compare).
-
-(* [U32 -> U32 -> U32] *)
-Abbreviation min := (Ordered.min compare).
-
-(* [U32 -> U32 -> U32] *)
-Abbreviation max := (Ordered.max compare).
 
 Local Open Scope principia_u32_scope.
 
+Instance U32_comparable
+  : Comparable U32 :=
+  {| Comparable.equal_to   := equal_to
+   ; Comparable.reflection := U32.Law.equality.reflection |}.
+
 Instance U32_ordered
-  : Ordered compare (<) :=
-  {| Ordered.transitivity := @U32.Law.order.strict.transitivity
-   ; Ordered.specification := U32.Law.comparison.specification
-   ; Ordered.antisymmetry := U32.Law.comparison.antisymmetry |}.
+  : Ordered (<) :=
+  {| Ordered.less_than     := less_than
+   ; Ordered.reflection    := U32.Law.order.strict.reflection
+   ; Ordered.irreflexivity := U32.Law.order.strict.irreflexivity
+   ; Ordered.transitivity  := @U32.Law.order.strict.transitivity
+   ; Ordered.trichotomy    := U32.Law.order.strict.trichotomy |}.
 
 End U32. (* U32 *)
 
@@ -216,10 +206,10 @@ Export (notations) U32.
 (* A number of the type is written in decimal or hexadecimal under its
  * scope, [200%u32] or [0xFF%u32], and a closed one prints in decimal.
  *)
-Number Notation U32.T U32.convert.from.numeral U32.convert.into.numeral
+Number Notation U32 U32.convert.from.numeral U32.convert.into.numeral
   : principia_u32_scope.
 
-Bind Scope principia_u32_scope with U32.T.
+Bind Scope principia_u32_scope with U32.
 
 (* A [U32] stands wherever a [Nat0.Fast] is expected, read as its value; the
  * conversion is printed where it happened.
@@ -227,6 +217,7 @@ Bind Scope principia_u32_scope with U32.T.
 Coercion U32.convert.into.nat0.fast : U32 >-> Nat0.Fast.
 Add Printing Coercion U32.convert.into.nat0.fast.
 
+Existing Instance U32.U32_comparable.
 Existing Instance U32.U32_ordered.
 
 Instance U32_add_monoid

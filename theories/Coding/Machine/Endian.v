@@ -45,9 +45,6 @@ Proof.
   - divide et impera; intro e; quod idem est.
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Endian.Law.equality.reflection) :: known ().
-
 End equality. (* Endian.Law.equality *)
 
 End Law. (* Endian.Law *)

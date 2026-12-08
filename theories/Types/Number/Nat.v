@@ -13,7 +13,6 @@ From Principia Require Import Relation.Induced.
 From Principia Require Import Relation.Induction.
 From Principia Require Import Relation.WF.
 From Principia Require Import Types.Base.Bool.
-From Principia Require Import Types.Base.Comparison.
 From Principia Require Import Types.Former.Option.
 From Principia Require Import Types.Former.Product.
 From Principia Require Import Types.Literal.Literal.
@@ -123,36 +122,26 @@ Fixpoint power (m : Nat) (n : Nat) : Nat :=
 Notation "m ^ n" := (power m n) (only parsing)
   : principia_nat_scope.
 
-(* Nat.compare *)
-(* [Nat -> Nat -> Comparison] *)
-Fixpoint compare (m : Nat) (n : Nat) : Comparison :=
+(* Nat.equal_to *)
+(* [Nat -> Nat -> Bool] *)
+Fixpoint equal_to (m : Nat) (n : Nat) : Bool :=
   match m, n with
-  | 1, 1       => Comparison.Equal
-  | 1, S _     => Comparison.Less
-  | S _, 1     => Comparison.Greater
-  | S m', S n' => compare m' n'
+  | 1, 1       => true
+  | 1, S _     => false
+  | S _, 1     => false
+  | S m', S n' => equal_to m' n'
   end.
 
+(* Nat.less_than *)
 (* [Nat -> Nat -> Bool] *)
-Abbreviation equal_to := (Ordered.equal_to compare).
+Fixpoint less_than (m : Nat) (n : Nat) : Bool :=
+  match m, n with
+  | 1, 1       => false
+  | 1, S _     => true
+  | S _, 1     => false
+  | S m', S n' => less_than m' n'
+  end.
 
-(* [Nat -> Nat -> Bool] *)
-Abbreviation less_than_or_equal_to := (Ordered.less_than_or_equal_to compare).
-
-(* [Nat -> Nat -> Bool] *)
-Abbreviation less_than := (Ordered.less_than compare).
-
-(* [Nat -> Nat -> Bool] *)
-Abbreviation greater_than_or_equal_to := (Ordered.greater_than_or_equal_to compare).
-
-(* [Nat -> Nat -> Bool] *)
-Abbreviation greater_than := (Ordered.greater_than compare).
-
-(* [Nat -> Nat -> Nat] *)
-Abbreviation min := (Ordered.min compare).
-
-(* [Nat -> Nat -> Nat] *)
-Abbreviation max := (Ordered.max compare).
 
 (* Nat.sub *)
 (* [Nat -> Nat -> Option Nat] *)
@@ -435,7 +424,7 @@ End from. (* Nat.convert.from *)
 
 End convert. (* Nat.convert *)
 
-Module Law. (* Nat.Law *)
+Module Law1. (* Nat.Law *)
 
 Module successor. (* Nat.Law.successor *)
 
@@ -462,7 +451,7 @@ Theorem monotonicity
 Proof.
   intros m n h.
   simpl ( _ < _ ) in h.
-  match h with | k e end.
+  match h : Exists with | introduction k e end.
   simpl ( _ < _ ) in |- *.
   exists k.
   simpl in |- *.
@@ -478,7 +467,7 @@ Lemma inversion
 Proof.
   intros m n h.
   simpl ( _ < _ ) in h.
-  match h with | k e end.
+  match h : Exists with | introduction k e end.
   simpl in e.
   let proof e' := successor.injectivity e.
   simpl ( _ < _ ) in |- *.
@@ -499,7 +488,7 @@ Theorem associativity
   : forall (l : Nat) (m : Nat) (n : Nat), (l + m) + n = l + (m + n).
 Proof.
   intros l m n.
-  match l with | | l' by IH end per Nat.induction; try? [quod idem est].
+  match l with | One | Successor (l' by IH) end per Nat.induction; try? [quod idem est].
   simpl in |- *.
   leibniz IH in |- *.
   quod idem est.
@@ -509,10 +498,10 @@ Qed.
 Theorem commutativity : forall (m : Nat) (n : Nat), m + n = n + m.
 Proof.
   intros m n.
-  match &m with | | m' by IH end per Nat.induction.
+  match &m with | One | Successor (m' by IH) end per Nat.induction.
   -
     simpl in |- *.
-    match &n with | | n' by IH2 end per Nat.induction; try? [quod idem est].
+    match &n with | One | Successor (n' by IH2) end per Nat.induction; try? [quod idem est].
     simpl in |- *.
     leibniz (symm IH2) in |- *.
     quod idem est.
@@ -520,7 +509,7 @@ Proof.
     simpl in |- *.
     leibniz IH in |- *.
     rm IH.
-    match &n with | | n' by IH2 end per Nat.induction; try? [quod idem est].
+    match &n with | One | Successor (n' by IH2) end per Nat.induction; try? [quod idem est].
     simpl in |- *.
     leibniz (symm IH2) in |- *.
     quod idem est.
@@ -532,7 +521,7 @@ Module identity. (* Nat.Law.addition.identity *)
 Theorem absence : forall (k : Nat) (n : Nat), ~ (k + n = n).
 Proof.
   intros k n.
-  match &n with | | n' by IH end per Nat.induction.
+  match &n with | One | Successor (n' by IH) end per Nat.induction.
   -
     simpl (~ _) in |- *.
     intro e.
@@ -558,7 +547,7 @@ Theorem cancellation
   : forall {m : Nat} {n : Nat} {k : Nat}, m + n = m + k -> n = k.
 Proof.
   intros m n k.
-  match &m with | | m' by IH end per Nat.induction.
+  match &m with | One | Successor (m' by IH) end per Nat.induction.
   - simpl in |- *.
     intro e.
     ipso (successor.injectivity e).
@@ -670,7 +659,7 @@ Theorem monotonicity
 Proof.
   intros k m n h.
   simpl ( _ < _ ) in h.
-  match h with | d e end.
+  match h : Exists with | introduction d e end.
   simpl ( _ < _ ) in |- *.
   exists d.
   leibniz (addition.associativity k m d) in |- *.
@@ -694,7 +683,7 @@ Proof.
   intros n h.
   simpl ( _ < _ ) in h.
 
-  match &h with | k e end.
+  match &h : Exists with | introduction k e end.
   leibniz (addition.commutativity n k) in e.
 
   let proof i := addition.identity.absence k n.
@@ -714,9 +703,9 @@ Proof.
 
   simpl ( _ < _ ) in h1, h2.
 
-  match &h1 with | k1 e1 end.
+  match &h1 : Exists with | introduction k1 e1 end.
 
-  match &h2 with | k2 e2 end.
+  match &h2 : Exists with | introduction k2 e2 end.
 
   simpl ( _ < _ ) in |- *.
 
@@ -738,8 +727,8 @@ Theorem trichotomy
   : forall (m : Nat) (n : Nat), (m < n) \/ (m = n) \/ (n < m).
 Proof.
   intro m.
-  match m with | | m' by IH end per Nat.induction;
-  intro n; match n with | | n' end.
+  match m with | One | Successor (m' by IH) end per Nat.induction;
+  intro n; match n with | One | Successor n' end.
   -
     let proof id
       : 1 = 1
@@ -763,11 +752,11 @@ Proof.
     ipso (disjoin _, (disjoin _, facto)).
   -
     let proof t := IH n'.
-    match t with | lt | rest end.
+    match t : Disjunction with | introduction_left lt | introduction_right rest end.
     +
       ipso (disjoin (successor.order.monotonicity &lt), _).
     +
-      match rest with | eq | gt end.
+      match rest : Disjunction with | introduction_left eq | introduction_right gt end.
       *
         lemma facto : Successor &m' = Successor &n'.
         {
@@ -777,6 +766,38 @@ Proof.
         ipso (disjoin _, (disjoin facto, _)).
       *
         ipso (disjoin _, (disjoin _, (successor.order.monotonicity &gt))).
+Qed.
+
+(* Nat.Law.order.strict.reflection *)
+Theorem reflection
+  : forall (m : Nat) (n : Nat), less_than m n = true <-> m < n.
+Proof.
+  intro m.
+  match &m with | One | Successor (m' by IH) end per Nat.induction;
+  intro n; match &n with | One | Successor n' end; simpl less_than in |- *.
+  - divide et impera.
+    + quod est absurdum.
+    + intro h.
+      ex (order.strict.irreflexivity 1 &h) quodlibet.
+  - divide et impera.
+    + intro e.
+      simpl ( _ < _ ) in |- *.
+      exists &n'.
+      quod idem est.
+    + intro h.
+      quod idem est.
+  - divide et impera.
+    + quod est absurdum.
+    + intro h.
+      simpl ( _ < _ ) in &h.
+      match &h : Exists with | introduction k e end.
+      ex &e quodlibet.
+  - divide et impera.
+    + intro e.
+      let proof less := modus aequans (&IH &n'), &e.
+      ipso (successor.order.monotonicity &less).
+    + intro h.
+      ipso (modus aequans (&IH &n'), (successor.order.monotonicity.inversion &h)).
 Qed.
 
 End strict. (* Nat.Law.order.strict *)
@@ -789,9 +810,9 @@ Proof.
   divide et impera.
   - intro h.
     simpl ( _ < _ ) in h.
-    match h with | k e end.
+    match h : Exists with | introduction k e end.
     simpl ( _ <= _ ) in |- *.
-    match k with | | k' end.
+    match k with | One | Successor k' end.
     + leibniz (addition.commutativity m 1) in e.
       simpl in e.
       ipso (disjoin (successor.injectivity e), _).
@@ -806,13 +827,13 @@ Proof.
   - intro h.
     simpl ( _ <= _ ) in h.
     simpl ( _ < _ ) in |- *.
-    match h with | e | lt end.
+    match h : Disjunction with | introduction_left e | introduction_right lt end.
     + exists 1.
       leibniz e in |- *.
       leibniz (addition.commutativity n 1) in |- *.
       quod idem est.
     + simpl ( _ < _ ) in lt.
-      match &lt with | k e end.
+      match &lt : Exists with | introduction k e end.
       exists (S k).
       leibniz (addition.right.successor m k) in |- *.
       leibniz e in |- *.
@@ -827,11 +848,11 @@ Module multiplication. (* Nat.Law.multiplication *)
 Theorem commutativity : forall (m : Nat) (n : Nat), m * n = n * m.
 Proof.
   intros m n.
-  match m with | | m' by IH end
+  match m with | One | Successor (m' by IH) end
       per Nat.induction;
       simpl in |- *.
   -
-    match n with | | n' by IH2 end
+    match n with | One | Successor (n' by IH2) end
         per Nat.induction;
         simpl in |- *.
     +
@@ -844,7 +865,7 @@ Proof.
   -
     leibniz IH in |- *.
     rm IH.
-    match n with | | n' by IH2 end
+    match n with | One | Successor (n' by IH2) end
         per Nat.induction;
         simpl in |- *.
     +
@@ -877,7 +898,8 @@ Theorem addition
       l * (m + n) = (l * m) + (l * n).
 Proof.
   intros l m n.
-  match l with | | l' by IH end per Nat.induction; simpl in |- *; try? [quod idem est].
+  match l with | One | Successor (l' by IH) end per Nat.induction; simpl in |- *;
+    try? [quod idem est].
   leibniz IH in |- *.
   leibniz (addition.associativity m n ((l' * m) + (l' * n))) in |- *.
   leibniz (addition.left.commutativity n (l' * m) (l' * n))  in |- *.
@@ -894,7 +916,8 @@ Lemma commutativity
   : forall (l : Nat) (m : Nat) (n : Nat), l * (m * n) = m * (l * n).
 Proof.
   intros l m n.
-  match l with | | l' by IH end per Nat.induction; simpl in |- *; try? [quod idem est].
+  match l with | One | Successor (l' by IH) end per Nat.induction; simpl in |- *;
+    try? [quod idem est].
   leibniz IH in |- *.
   leibniz (multiplication.left.distributivity.over.addition m n (l' * n)) in |- *.
   quod idem est.
@@ -909,7 +932,7 @@ Theorem monotonicity
 Proof.
   intros k m n h.
   simpl ( _ < _ ) in h.
-  match h with | d e end.
+  match h : Exists with | introduction d e end.
   simpl ( _ < _ ) in |- *.
   exists (k * d).
   let proof dist := symm
@@ -927,7 +950,7 @@ Theorem cancellation
 Proof.
   intros m n k e.
   let proof t := order.strict.trichotomy n k.
-  match t with | lt | rest end.
+  match t : Disjunction with | introduction_left lt | introduction_right rest end.
   - let proof lt'
       := multiplication.left.order.monotonicity m n k &lt.
     let proof i
@@ -936,7 +959,7 @@ Proof.
     leibniz e in lt'.
     modus ponens i, lt' |- falso.
     ex falso quodlibet.
-  - match rest with | eq | gt end.
+  - match rest : Disjunction with | introduction_left eq | introduction_right gt end.
     + ipso &eq.
     + let proof gt' := multiplication.left.order.monotonicity m k n &gt.
       leibniz e in gt'.
@@ -1010,7 +1033,8 @@ Theorem associativity
     (l * m) * n = l * (m * n).
 Proof.
   intros l m n.
-  match l with | | l' by IH end per Nat.induction; simpl in |- *; try? [quod idem est].
+  match l with | One | Successor (l' by IH) end per Nat.induction; simpl in |- *;
+    try? [quod idem est].
   leibniz (multiplication.right.distributivity.over.addition n m (l' * m)) in |- *.
   leibniz IH in |- *.
   quod idem est.
@@ -1033,12 +1057,12 @@ Theorem factorization
   : forall {k : Nat} {j : Nat}, k * j = 1 -> k = 1 /\ j = 1.
 Proof.
   intros k j e.
-  match k with | | k' end; simpl in e.
+  match k with | One | Successor k' end; simpl in e.
   - divide et impera; try? [quod idem est].
     ipso e.
   - match j with
-    |
-    | j' end; ex e quodlibet.
+    | One
+    | Successor j' end; ex e quodlibet.
 Qed.
 
 End identity. (* Nat.Law.multiplication.identity *)
@@ -1111,201 +1135,40 @@ End order. (* Nat.Law.exponentiation.order *)
 
 End exponentiation. (* Nat.Law.exponentiation *)
 
-Module comparison. (* Nat.Law.comparison *)
-
-Module strict. (* Nat.Law.comparison.strict *)
-
-Module forward. (* Nat.Law.comparison.strict.forward *)
-
-(* Nat.Law.comparison.strict.forward.specification *)
-Lemma specification
-  : forall {m : Nat} {n : Nat}, compare m n = Comparison.Less -> m < n.
-Proof.
-  intros m.
-  match m with
-  |
-  | m' by IH
-  end per Nat.induction; intro n;
-  match n with
-  |
-  | n' end;
-  simpl in |- *; intro e.
-  -
-    ex e quodlibet.
-  -
-    simpl ( _ < _ ) in |- *.
-    exists n'.
-    quod idem est.
-  -
-    ex e quodlibet.
-  -
-    ipso (successor.order.monotonicity (IH n' e)).
-Qed.
-
-End forward. (* Nat.Law.comparison.strict.forward *)
-
-Module backward. (* Nat.Law.comparison.strict.backward *)
-
-(* Nat.Law.comparison.strict.backward.specification *)
-Lemma specification
-  : forall {m : Nat} {n : Nat}, m < n -> compare m n = Comparison.Less.
-Proof.
-  intros m.
-  match m with | | m' by IH end per Nat.induction; intro n;
-  match n with | | n' end; intro h; simpl in |- *.
-  +
-    let proof i := order.strict.irreflexivity 1.
-    simpl (~ _) in i.
-    modus ponens i, h |- f.
-    ex f quodlibet.
-  +
-    quod idem est.
-  +
-    simpl ( _ < _ ) in h.
-    match h with | k e end.
-    ex e quodlibet.
-  +
-    ipso (IH n' (successor.order.monotonicity.inversion h)).
-Qed.
-
-End backward. (* Nat.Law.comparison.strict.backward *)
-
-End strict. (* Nat.Law.comparison.strict *)
-
-Module equality. (* Nat.Law.comparison.equality *)
-
-Module forward. (* Nat.Law.comparison.equality.forward *)
-
-(* Nat.Law.comparison.equality.forward.specification *)
-Lemma specification
-  : forall {m : Nat} {n : Nat}, compare m n = Comparison.Equal -> m = n.
-Proof.
-  intros m.
-  match m with | | m' by IH end per Nat.induction; intro n;
-  match n with | | n' end; intro e; simpl in e; try? [quod idem est | quod est absurdum].
-  leibniz (IH n' e) in |- *.
-  quod idem est.
-Qed.
-
-End forward. (* Nat.Law.comparison.equality.forward *)
-
-Module backward. (* Nat.Law.comparison.equality.backward *)
-
-(* Nat.Law.comparison.equality.backward.specification *)
-Lemma specification
-  : forall {m : Nat} {n : Nat}, m = n -> compare m n = Comparison.Equal.
-Proof.
-  intros m n e.
-  leibniz e in |- *.
-  rm e.
-  match n with | | n' by IH end per Nat.induction; try? [quod idem est].
-  simpl in |- *.
-  ipso IH.
-Qed.
-
-End backward. (* Nat.Law.comparison.equality.backward *)
-
-End equality. (* Nat.Law.comparison.equality *)
-
-(* Nat.Law.comparison.specification *)
-Theorem specification
-  : forall (m : Nat) (n : Nat),
-      (compare m n = Comparison.Less <-> m < n) /\ (compare m n = Comparison.Equal <-> m = n).
-Proof.
-  intros m n.
-  divide et impera; divide et impera.
-  - ipso (@comparison.strict.forward.specification    m n).
-  - ipso (@comparison.strict.backward.specification   m n).
-  - ipso (@comparison.equality.forward.specification  m n).
-  - ipso (@comparison.equality.backward.specification m n).
-Qed.
-
-(* Nat.Law.comparison.antisymmetry *)
-Theorem antisymmetry
-  : forall (m : Nat) (n : Nat), compare m n = Comparison.transpose (compare n m).
-Proof.
-  intros m.
-  match m with | | m' by IH end per Nat.induction;
-      intros n;
-  match n with | | n' end;
-      simpl in |- *.
-  - quod idem est.
-  - quod idem est.
-  - quod idem est.
-  - ipso (IH n').
-Qed.
-
-Module maximum. (* Nat.Law.comparison.maximum *)
-
-Module right. (* Nat.Law.comparison.maximum.right *)
-
-(* Nat.Law.comparison.maximum.right.identity *)
-Lemma identity : forall (n : Nat), max n 1 = n.
-Proof.
-  intros n.
-  simpl Ordered.max in |- *.
-  match (compare n 1) with | | | end |- c; try? [quod idem est].
-  let proof lt := comparison.strict.forward.specification c.
-  simpl ( _ < _ ) in lt.
-  match &lt with | k e end.
-  match n with
-  |
-  | n' end; ex e quodlibet.
-Qed.
-
-End right. (* Nat.Law.comparison.maximum.right *)
-
-Module left. (* Nat.Law.comparison.maximum.left *)
-
-(* Nat.Law.comparison.maximum.left.identity *)
-Lemma identity : forall (n : Nat), max 1 n = n.
-Proof.
-  intros n.
-  simpl Ordered.max in |- *.
-  match n with | | n' end; quod idem est.
-Qed.
-
-End left. (* Nat.Law.comparison.maximum.left *)
-
-(* Nat.Law.comparison.maximum.identity *)
-Theorem identity
-  : forall (n : Nat), (max 1 n = n) /\ (max n 1 = n).
-Proof.
-  intros n.
-  divide et impera.
-  - ipso (comparison.maximum.left.identity  n).
-  - ipso (comparison.maximum.right.identity n).
-Qed.
-
-End maximum. (* Nat.Law.comparison.maximum *)
-
-End comparison. (* Nat.Law.comparison *)
-
 Module equality. (* Nat.Law.equality *)
+
+(* Nat.Law.equality.reflection *)
+Theorem reflection
+  : forall (m : Nat) (n : Nat), equal_to m n = true <-> m = n.
+Proof.
+  intro m.
+  match &m with | One | Successor (m' by IH) end per Nat.induction;
+  intro n; match &n with | One | Successor n' end; simpl equal_to in |- *.
+  - divide et impera; intro e; quod idem est.
+  - divide et impera; quod est absurdum.
+  - divide et impera; quod est absurdum.
+  - divide et impera.
+    + intro e.
+      leibniz (modus aequans (&IH &n'), &e) in |- *.
+      quod idem est.
+    + intro e.
+      ipso (modus aequans (&IH &n'), (successor.injectivity &e)).
+Qed.
 
 (* Nat.Law.equality.decidability *)
 Theorem decidability
   : forall (m : Nat) (n : Nat), m = n \/ ~ (m = n).
 Proof.
   intros m n.
-  match (compare m n) with | | | end |- e.
+  match (equal_to &m &n) with | true | false end |- e.
+  - ipso (disjoin (modus aequans (equality.reflection &m &n), &e), _).
   - lemma facto : ~ (&m = &n).
     {
       simpl (~ _) in |- *.
       intro h.
-      let proof b := comparison.equality.backward.specification h.
-      leibniz e in b.
-      ex b quodlibet.
-    }
-    disj _, facto.
-  - ipso (disjoin (comparison.equality.forward.specification e), _).
-  - lemma facto : ~ (&m = &n).
-    {
-      simpl (~ _) in |- *.
-      intro h.
-      let proof b := comparison.equality.backward.specification h.
-      leibniz e in b.
-      ex b quodlibet.
+      let proof b := modus aequans (equality.reflection &m &n), &h.
+      leibniz &e in &b.
+      ex &b quodlibet.
     }
     disj _, facto.
 Qed.
@@ -1328,22 +1191,22 @@ Theorem truncation
 Proof.
   intros m n h.
   simpl ( _ <= _ ) in h.
-  match h with | e | lt end.
+  match h : Disjunction with | introduction_left e | introduction_right lt end.
   -
     leibniz e in |- *.
     rm e.
-    match n with | | n' by IH end
+    match n with | One | Successor (n' by IH) end
         per Nat.induction;
         simpl in |- *.
     + quod idem est.
     + ipso IH.
   -
     simpl ( _ < _ ) in lt.
-    match &lt with | k e end.
+    match &lt : Exists with | introduction k e end.
     let proof e' := symm e.
     leibniz e' in |- *.
     rm e e'.
-    match m with | | m' by IH end
+    match m with | One | Successor (m' by IH) end
         per Nat.induction;
         simpl in |- *.
     + quod idem est.
@@ -1357,7 +1220,7 @@ Theorem addition
   : forall (m : Nat) (n : Nat), sub (m + n) n = Some m.
 Proof.
   intros m n.
-  match n with | | n' by IH end per Nat.induction.
+  match n with | One | Successor (n' by IH) end per Nat.induction.
   - leibniz (addition.commutativity m 1) in |- *.
     quod idem est.
   - leibniz (addition.commutativity m (S n')) in |- *.
@@ -1373,7 +1236,8 @@ Theorem cancellation
   : forall (k : Nat) (m : Nat) (n : Nat), sub (k + m) (k + n) = sub m n.
 Proof.
   intros k m n.
-  match k with | | k' by IH end per Nat.induction; simpl in |- *; try? [quod idem est].
+  match k with | One | Successor (k' by IH) end per Nat.induction; simpl in |- *;
+    try? [quod idem est].
   ipso IH.
 Qed.
 
@@ -1384,15 +1248,15 @@ Lemma specification
   : forall {m : Nat} {n : Nat} {k : Nat}, sub m n = Some k -> n + k = m.
 Proof.
   intros m.
-  match &m with | | m' by IH end per Nat.induction.
+  match &m with | One | Successor (m' by IH) end per Nat.induction.
   -
     quod est absurdum.
   -
     intros n k.
     simpl in |- *.
     match n with
-    |
-    | n' end.
+    | One
+    | Successor n' end.
     +
       intro e.
       let proof e' := Option.Law.some.injectivity e.
@@ -1464,7 +1328,7 @@ Theorem specification
 Proof.
   intros m n h.
   simpl ( _ < _ ) in h.
-  match &h with | k e end.
+  match &h : Exists with | introduction k e end.
   simpl sub.saturating in |- *.
   leibniz (subtraction.backward.specification e) in |- *.
   simpl in |- *.
@@ -1475,7 +1339,43 @@ End saturating. (* Nat.Law.subtraction.saturating *)
 
 End subtraction. (* Nat.Law.subtraction *)
 
-End Law. (* Nat.Law *)
+End Law1. (* Nat.Law *)
+Import Law1.
+
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Nat.Law1.order.strict.reflection) :: known ().
+
+Instance Nat_comparable
+  : Comparable Nat :=
+  {| Comparable.equal_to   := equal_to
+   ; Comparable.reflection := equality.reflection |}.
+
+Instance Nat_ordered
+  : Ordered (<) :=
+  {| Ordered.less_than     := less_than
+   ; Ordered.reflection    := order.strict.reflection
+   ; Ordered.irreflexivity := order.strict.irreflexivity
+   ; Ordered.transitivity  := @order.strict.transitivity
+   ; Ordered.trichotomy    := order.strict.trichotomy |}.
+
+Module Law2. (* Nat.Law *)
+
+Module maximum. (* Nat.Law.maximum *)
+
+(* Nat.Law.maximum.identity *)
+Theorem identity
+  : forall (n : Nat), (Ordered.max 1 n = n) /\ (Ordered.max n 1 = n).
+Proof.
+  intros n.
+  match &n with | One | Successor n' end; divide et impera; quod idem est.
+Qed.
+
+End maximum. (* Nat.Law.maximum *)
+
+End Law2. (* Nat.Law *)
+Import Law2.
+
+Module Law := Law1 <+ Law2. (* Nat.Law *)
 
 Module order. (* Nat.order *)
 
@@ -1494,15 +1394,15 @@ Proof.
   lemma empty : forall (y : Nat), y < 1 -> Falsum.
   {
     intros y h.
-    match &h with | k e end.
-    match &y with | | y' end; ex &e quodlibet.
+    match &h : Exists with | introduction k e end.
+    match &y with | One | Successor y' end; ex &e quodlibet.
   }
   lemma narrowing : forall (z : Nat) (y : Nat) (n : Nat), z < y -> y < Successor n -> z < n.
   {
     intros z y n s h.
-    match &h with | k e end.
+    match &h : Exists with | introduction k e end.
     leibniz (Nat.Law.addition.commutativity &y &k) in &e.
-    match &k with | | k' end.
+    match &k with | One | Successor k' end.
     - simpl in &e.
       let proof e' := Nat.Law.successor.injectivity &e.
       leibniz &e' in &s.
@@ -1521,7 +1421,7 @@ Proof.
   lemma below : forall (n : Nat) (y : Nat), y < n -> Accessible (<) y.
   {
     intro n.
-    match &n with | | n' by IH end per Nat.induction.
+    match &n with | One | Successor (n' by IH) end per Nat.induction.
     - intros y h.
       ipso (match &empty &y &h return Accessible (<) &y with end).
     - intros y h.
@@ -1549,20 +1449,17 @@ Export (notations) Nat.
  * refused. A literal is built in full, one constructor per unit, so one of
  * 5000 or more draws a warning.
  *)
-Number Notation Nat.T Nat.convert.from.numeral Nat.convert.into.numeral (warning after 5000)
+Number Notation Nat Nat.convert.from.numeral Nat.convert.into.numeral (warning after 5000)
   : principia_nat_scope.
 
-Bind Scope principia_nat_scope with Nat.T.
+Bind Scope principia_nat_scope with Nat.
 
 Instance Nat_less_than_well_founded
   : WF (<)%n :=
   {| WF.accessibility := Nat.order.strict.wellfoundedness |}.
 
-Instance Nat_ordered
-  : Ordered Nat.compare (<)%n :=
-  {| Ordered.transitivity  := @Nat.Law.order.strict.transitivity
-   ; Ordered.specification := Nat.Law.comparison.specification
-   ; Ordered.antisymmetry  := Nat.Law.comparison.antisymmetry |}.
+Existing Instance Nat.Nat_comparable.
+Existing Instance Nat.Nat_ordered.
 
 Instance Nat_add_semigroup
   : Semi.Group Nat.add :=
@@ -1591,19 +1488,19 @@ Instance Nat_mul_commutative
   {| Commutative.commutativity := Nat.Law.multiplication.commutativity |}.
 
 Instance Nat_min_semigroup
-  : Semi.Group Nat.min :=
+  : Semi.Group Ordered.min :=
   {| Semi.Group.associativity := Ordered.Law.minimum.associativity |}.
 
 Instance Nat_max_monoid
-  : Monoid Nat.max Nat.One :=
+  : Monoid Ordered.max Nat.One :=
   {| Monoid.semigroup :=
       {| Semi.Group.associativity := Ordered.Law.maximum.associativity |}
-   ; Monoid.identity := Nat.Law.comparison.maximum.identity |}.
+   ; Monoid.identity := Nat.Law.maximum.identity |}.
 
 Instance Nat_min_commutative
-  : Commutative Nat.min :=
+  : Commutative Ordered.min :=
   {| Commutative.commutativity := Ordered.Law.minimum.commutativity |}.
 
 Instance Nat_max_commutative
-  : Commutative Nat.max :=
+  : Commutative Ordered.max :=
   {| Commutative.commutativity := Ordered.Law.maximum.commutativity |}.

@@ -16,6 +16,8 @@ Class T (A : Type) : Type :=
     : forall (a : A) (b : A),
       equal_to a b = true <-> a = b }.
 
+Arguments equal_to : simpl never.
+
 Abbreviation Comparable := T.
 
 Module Law. (* Comparable.Law *)
@@ -70,6 +72,25 @@ Proof.
     let proof t := modus aequans &forth, &ba.
     ex &t quodlibet.
   - quod idem est.
+Qed.
+
+(* An injective [f] keeps the answer of [equal_to]. *)
+(* Comparable.Law.equality.injection *)
+Theorem injection
+  : forall {A : Type} {CA : Comparable A} {B : Type} {CB : Comparable B} (f : A -> B),
+      (forall (a : A) (b : A), f a = f b -> a = b) ->
+      forall (a : A) (b : A), Comparable.equal_to a b = Comparable.equal_to (f a) (f b).
+Proof.
+  intros A CA B CB f h a b.
+  match (Comparable.equal_to &a &b) with | true | false end |- c.
+  - let proof e := modus aequans (Comparable.reflection &a &b), &c.
+    ipso (modus aequans (Comparable.reflection (&f &a) (&f &b)), (congru &f, &e)).
+  - match (Comparable.equal_to (&f &a) (&f &b)) with | true | false end |- d;
+      try? [quod idem est].
+    let proof e := &h &a &b (modus aequans (Comparable.reflection (&f &a) (&f &b)), &d).
+    let proof t := modus aequans (Comparable.reflection &a &b), &e.
+    leibniz &c in &t.
+    ex &t quodlibet.
 Qed.
 
 End equality. (* Comparable.Law.equality *)

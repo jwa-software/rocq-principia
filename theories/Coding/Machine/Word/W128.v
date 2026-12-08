@@ -1570,9 +1570,6 @@ End Width. (* Word.W128.Width *)
 
 Include Word.Model Width.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Word.W128.Law.equality.reflection) :: known ().
-
 Instance W128_comparable
   : Comparable T :=
   {| Comparable.equal_to := equal_to
@@ -1593,10 +1590,10 @@ Export (notations) Word.W128.
  * [0x000102030405060708090A0B0C0D0E0F%w128] has the most significant byte
  * [0x00] and the least significant [0x0F].
  *)
-Number Notation Word.W128.T Word.W128.convert.from.numeral Word.W128.convert.into.numeral
+Number Notation Word.W128 Word.W128.convert.from.numeral Word.W128.convert.into.numeral
   : principia_w128_scope.
 
-Bind Scope principia_w128_scope with Word.W128.T.
+Bind Scope principia_w128_scope with Word.W128.
 
 Instance W128_and_monoid
   : Monoid Word.W128.and (Word.W128.flip Word.W128.Zero) :=

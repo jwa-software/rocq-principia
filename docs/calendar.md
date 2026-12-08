@@ -52,7 +52,7 @@ Compute Time.Unix.day (Time.Unix.introduction (-1)%b).                (* day -1 
 - **The leap rule.** A year divisible by 4 is a leap year, except a year divisible by 100 that is not divisible by 400. `Date.test.leap` computes it.
 - **A date and its day number.** `Date.day.number x` is the number of days from 0001-01-01 to `x`, and `Date.convert.from.days n` is the date of day number `n`. The two undo each other, so a question about dates can be asked about numbers.
 - **The weekday.** `Date.weekday x` reads the remainder of the day number by 7: 0001-01-01 was a Monday.
-- **The order.** `Date.compare` compares by year, then month, then day, which is the order of the day numbers. `(x1 < x2)%date` and `<=` are written under the key `%date`.
+- **The order.** `Ordered.compare` orders dates by year, then month, then day, which is the order of the day numbers. `(x1 < x2)%date` and `<=` are written under the key `%date`.
 - **Days after and before.** `Date.add.days x k` is the date `k` days after `x`. `Date.sub.days x k` is the date `k` days before it, and answers `None` before 0001-01-01. `Date.between.days x1 x2` is the signed number of days from one to the other.
 - **Months and years after.** `Date.add.months x k` and `Date.add.years x k` move the month or the year, and hold the day at the length of the month they land in: one month after January 31 is the last day of February.
 - **The Unix day.** `Date.convert.into.unix.day x` is the number of days from 1970-01-01 to `x`, negative before it, and `Date.convert.from.unix.day` goes back.

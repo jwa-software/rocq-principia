@@ -706,9 +706,6 @@ Proof.
       ipso &whole.
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@List.Plus.Law.equality.reflection) :: known ().
-
 End equality. (* List.Plus.Law.equality *)
 
 Module iteration. (* List.Plus.Law.iteration *)

@@ -262,8 +262,8 @@ Instance Closure_Transitive_transitive
  *)
 #[global] Ltac2 Set EUCLID.orders := fun () =>
   Some {
-    EUCLID.strict_order := constr:(@Order.Partial.Strict.T);
-    EUCLID.closure := constr:(@Closure.Reflexive.T);
+    EUCLID.strict_order := constr:(@Order.Partial.Strict);
+    EUCLID.closure := constr:(@Closure.Reflexive);
     EUCLID.closed_transitivity := constr:(@Closure.Reflexive.Law.transitivity);
     EUCLID.left_absorption := constr:(@Closure.Reflexive.Law.left.absorption);
     EUCLID.right_absorption := constr:(@Closure.Reflexive.Law.right.absorption);

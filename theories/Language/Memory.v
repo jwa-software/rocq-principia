@@ -18,14 +18,14 @@ Module Heap. (* Memory.Heap *)
 
 (* Memory.Heap.T *)
 (* [Type] *)
-Definition T := Map.Sorted Integer.compare Integer.
+Definition T := Map.Sorted Integer Integer.
 
 Abbreviation Heap := T.
 
 (* The heap of no cell. *)
 (* Memory.Heap.empty *)
 (* [Heap] *)
-Definition empty : Heap := Map.Sorted.empty Integer.compare.
+Definition empty : Heap := Map.Sorted.empty.
 
 (* No address is a cell of both heaps. *)
 (* Memory.Heap.Disjoint *)

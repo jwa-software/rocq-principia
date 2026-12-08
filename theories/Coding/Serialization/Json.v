@@ -218,7 +218,7 @@ Definition member := fun (name : Utf8.String) (j : Json) .
           match later with
           | Some _ => later
           | None   =>
-              match Utf8.String.equal_to name (Product.first p) with
+              match Comparable.equal_to name (Product.first p) with
               | true  => Some (Product.second p)
               | false => None
               end
@@ -305,11 +305,11 @@ Fixpoint equal_to (j : Json) (k : Json) : Bool :=
   match j, k with
   | Json.Null,         Json.Null         => true
   | Json.Boolean b1,   Json.Boolean b2   => Bool.equal_to b1 b2
-  | Json.Number m1 x1, Json.Number m2 x2 => (Bin.Signed.equal_to m1 m2 && Bin.Signed.equal_to x1 x2)%bool
-  | Json.String s1,    Json.String s2    => Utf8.String.equal_to s1 s2
+  | Json.Number m1 x1, Json.Number m2 x2 => (Comparable.equal_to m1 m2 && Comparable.equal_to x1 x2)%bool
+  | Json.String s1,    Json.String s2    => Comparable.equal_to s1 s2
   | Json.Array l1,     Json.Array l2     => List.equal_to equal_to l1 l2
   | Json.Object l1,    Json.Object l2    =>
-      List.equal_to (Product.equal_to (Utf8.String.equal_to \product equal_to)) l1 l2
+      List.equal_to (Product.equal_to (Comparable.equal_to \product equal_to)) l1 l2
   | _,                 _                 => false
   end.
 
@@ -552,7 +552,7 @@ Fixpoint literal (w : List Utf8) (l : List Utf8)
       match l with
       | []      => Result.Error (Error.UnexpectedEnd \product [])
       | c :: l' =>
-          match Utf8.equal_to c x with
+          match Comparable.equal_to c x with
           | true  => literal w' l'
           | false => Result.Error (Error.UnexpectedCharacter \product (c :: l'))
           end
@@ -766,8 +766,8 @@ Fixpoint characters (l : List Utf8)
             | None     => Result.Error (Error.LoneSurrogate \product l)
             | Some low =>
                 match
-                  (Nat0.Fast.less_than_or_equal_to 1101110000000000%nat0_fast low
-                  && Nat0.Fast.less_than_or_equal_to low 1101111111111111%nat0_fast)%bool
+                  (Ordered.less_than_or_equal_to 1101110000000000%nat0_fast low
+                  && Ordered.less_than_or_equal_to low 1101111111111111%nat0_fast)%bool
                 with
                 | false => Result.Error (Error.LoneSurrogate \product l)
                 | true  =>
@@ -809,8 +809,8 @@ Fixpoint characters (l : List Utf8)
                               | None      => Result.Error (Error.InvalidEscape \product (c :: l'))
                               | Some high =>
                                   match
-                                    (Nat0.Fast.less_than_or_equal_to 1101100000000000%nat0_fast high
-                                      && Nat0.Fast.less_than_or_equal_to high 1101101111111111%nat0_fast)%bool
+                                    (Ordered.less_than_or_equal_to 1101100000000000%nat0_fast high
+                                      && Ordered.less_than_or_equal_to high 1101101111111111%nat0_fast)%bool
                                   with
                                   | false => unit high l'''
                                   | true  => pair high l'''
@@ -1526,14 +1526,14 @@ Qed.
 Theorem projection
   : forall (name : Utf8.String) (l : List (Utf8.String \Product Json)),
       member name (Json.Object l)
-      = Map.Sorted.find name (Map.Sorted.convert.from.list Utf8.String.compare l).
+      = Map.Sorted.find name (Map.Sorted.convert.from.list l).
 Proof.
   intros name l.
   let ins
-    := fun (m : Map.Sorted Utf8.String.compare Json) (p : Utf8.String \Product Json) .
+    := fun (m : Map.Sorted Utf8.String Json) (p : Utf8.String \Product Json) .
         Map.Sorted.insert (Product.first p) (Product.second p) m.
   lemma general
-    : forall (k : List (Utf8.String \Product Json)) (m0 : Map.Sorted Utf8.String.compare Json),
+    : forall (k : List (Utf8.String \Product Json)) (m0 : Map.Sorted Utf8.String Json),
         Map.Sorted.find &name (List.fold.left &ins m0 k)
         = match member &name (Json.Object k) with
           | Some v => Some v
@@ -1556,7 +1556,7 @@ Proof.
           = match member &name (Json.Object &k') with
             | Some v => Some v
             | None   =>
-                match Utf8.String.equal_to &name (Product.first &p) with
+                match Comparable.equal_to &name (Product.first &p) with
                 | true  => Some (Product.second &p)
                 | false => None
                 end
@@ -1574,15 +1574,15 @@ Proof.
       }
       leibniz &cons in |- *.
       match (member &name (Json.Object &k')) with | | v end.
-      + match (Utf8.String.equal_to &name (Product.first &p)) with | | end |- q.
+      + match (Comparable.equal_to &name (Product.first &p)) with | | end |- q.
         * let proof q'
             := modus aequans
-                (Ordered.Law.comparison.equality.reflection &name (Product.first &p)), &q.
+                (Comparable.reflection &name (Product.first &p)), &q.
           leibniz &q' in |- *.
           ipso (Map.Sorted.Law.insertion.retrieval (Product.first &p) (Product.second &p) &m0).
         * let proof ne
             := modus aequans
-                (Ordered.Law.comparison.equality.refutation &name (Product.first &p)), &q.
+                (Comparable.Law.equality.refutation &name (Product.first &p)), &q.
           ipso
             (Map.Sorted.Law.insertion.independence
               &name (Product.first &p) (Product.second &p) &m0 &ne).
@@ -1591,8 +1591,8 @@ Proof.
   simpl Map.Sorted.convert.from.list in |- *.
   let &ins in |- *.
   leibniz
-    (&general &l (Map.Sorted.empty Utf8.String.compare)),
-    (Map.Sorted.Law.emptiness Utf8.String.compare Json &name)
+    (&general &l (Map.Sorted.empty : Map.Sorted Utf8.String Json)),
+    (Map.Sorted.Law.emptiness Json &name)
     in |- *.
   match (member &name (Json.Object &l)) with | | v end.
   - quod idem est.
@@ -1606,7 +1606,7 @@ Theorem retrieval
 Proof.
   intros name l v.
   leibniz (member.projection &name (List.append &l (&name \product &v))) in |- *.
-  ipso (Map.Sorted.Law.conversion.list.retrieval Utf8.String.compare &l &name &v).
+  ipso (Map.Sorted.Law.conversion.list.retrieval &l &name &v).
 Qed.
 
 (* Json.Law.member.independence *)
@@ -1618,7 +1618,7 @@ Theorem independence
 Proof.
   intros name l p ne.
   leibniz (member.projection &name (List.append &l &p)), (member.projection &name &l) in |- *.
-  ipso (Map.Sorted.Law.conversion.list.independence Utf8.String.compare &l &p &name &ne).
+  ipso (Map.Sorted.Law.conversion.list.independence &l &p &name &ne).
 Qed.
 
 End member. (* Json.Law.member *)
@@ -1725,11 +1725,11 @@ Proof.
     match &k with | | b' | significand' exponent' | s' | l' | l' end; simpl in |- *.
     + divide et impera; intro e; ex &e quodlibet.
     + divide et impera; intro e; ex &e quodlibet.
-    + let proof rm : Bin.Signed.equal_to &significand &significand' = true <-> &significand = &significand'
-        := Ordered.Law.comparison.equality.reflection &significand &significand'.
-      let proof rx : Bin.Signed.equal_to &exponent &exponent' = true <-> &exponent = &exponent'
-        := Ordered.Law.comparison.equality.reflection &exponent &exponent'.
-      match (Bin.Signed.equal_to &significand &significand') with | | end.
+    + let proof rm : Comparable.equal_to &significand &significand' = true <-> &significand = &significand'
+        := Comparable.reflection &significand &significand'.
+      let proof rx : Comparable.equal_to &exponent &exponent' = true <-> &exponent = &exponent'
+        := Comparable.reflection &exponent &exponent'.
+      match (Comparable.equal_to &significand &significand') with | | end.
       * simpl in |- *.
         let proof em := modus aequans &rm, (Identity.reflexivity true).
         divide et impera.
@@ -1759,8 +1759,8 @@ Proof.
     + divide et impera; intro e; ex &e quodlibet.
     + divide et impera; intro e; ex &e quodlibet.
     + divide et impera; intro e; ex &e quodlibet.
-    + let proof rs : Utf8.String.equal_to &s &s' = true <-> &s = &s'
-        := Ordered.Law.comparison.equality.reflection &s &s'.
+    + let proof rs : Comparable.equal_to &s &s' = true <-> &s = &s'
+        := Comparable.reflection &s &s'.
       divide et impera.
       * intro e.
         leibniz (modus aequans &rs, &e) in |- *.
@@ -1794,7 +1794,7 @@ Proof.
         : List.All
             (fun (p : Utf8.String \Product Json) .
               forall (q : Utf8.String \Product Json),
-                Product.equal_to (Utf8.String.equal_to \product equal_to) p q = true <-> p = q)
+                Product.equal_to (Comparable.equal_to \product equal_to) p q = true <-> p = q)
             &l.
       {
         ipso
@@ -1802,14 +1802,14 @@ Proof.
             (fun (p : Utf8.String \Product Json)
               (h : forall (k : Json),
                       equal_to (Product.second p) k = true <-> Product.second p = k) .
-              Product.Law.equality.local.reflection (Utf8.String.equal_to \product equal_to) p
+              Product.Law.equality.local.reflection (Comparable.equal_to \product equal_to) p
                 (fun (n : Utf8.String) .
-                  Ordered.Law.comparison.equality.reflection (Product.first p) n)
+                  Comparable.reflection (Product.first p) n)
                 h)
             &all).
       }
       let proof r
-        := List.Law.equality.local.reflection (Product.equal_to (Utf8.String.equal_to \product equal_to)) &l &members &l'.
+        := List.Law.equality.local.reflection (Product.equal_to (Comparable.equal_to \product equal_to)) &l &members &l'.
       divide et impera.
       * intro e.
         leibniz (modus aequans &r, &e) in |- *.
@@ -1978,7 +1978,7 @@ Proof.
     match &l with | | c l' end.
     + ex &e quodlibet.
     + simpl in &e.
-      match (Utf8.equal_to &c &x) with | | end.
+      match (Comparable.equal_to &c &x) with | | end.
       * match (&IH &l' &r &e) with | introduction p e' end.
         exists (&c :: &p).
         simpl in |- *.
@@ -1999,7 +1999,7 @@ Proof.
     match &l with | | c l' end.
     + ex (refusal.reason &e) quodlibet.
     + simpl in &e.
-      match (Utf8.equal_to &c &x) with | | end.
+      match (Comparable.equal_to &c &x) with | | end.
       * ipso (&IH &l' &r &e).
       * ex (refusal.reason &e) quodlibet.
 Qed.
@@ -3071,8 +3071,8 @@ Proof.
             { ex &e quodlibet. }
             match (unescape.code.unit &h3 &h2 &h1 &h0) with | | high end.
             { ex &e quodlibet. }
-            match ((Nat0.Fast.less_than_or_equal_to 1101100000000000%nat0_fast &high
-                    && Nat0.Fast.less_than_or_equal_to &high 1101101111111111%nat0_fast)%bool)
+            match ((Ordered.less_than_or_equal_to 1101100000000000%nat0_fast &high
+                    && Ordered.less_than_or_equal_to &high 1101101111111111%nat0_fast)%bool)
             with | | end.
             **
               match &l5 with | | b l6 end.
@@ -3091,8 +3091,8 @@ Proof.
               { match (unescape.code.unit &k3 &k2 &k1 &k0) with | | low end.
                 { ex &e quodlibet. }
                 match
-                  ((Nat0.Fast.less_than_or_equal_to 1101110000000000%nat0_fast &low
-                    && Nat0.Fast.less_than_or_equal_to &low 1101111111111111%nat0_fast)%bool)
+                  ((Ordered.less_than_or_equal_to 1101110000000000%nat0_fast &low
+                    && Ordered.less_than_or_equal_to &low 1101111111111111%nat0_fast)%bool)
                 with | | end.
                 { match
                     (reading.characters.consumption.decoding _ _ &l11 &cs &r
@@ -3258,8 +3258,8 @@ Proof.
             { ex (refusal.reason &e) quodlibet. }
             match (unescape.code.unit &h3 &h2 &h1 &h0) with | | high end.
             { ex (refusal.reason &e) quodlibet. }
-            match ((Nat0.Fast.less_than_or_equal_to 1101100000000000%nat0_fast &high
-                    && Nat0.Fast.less_than_or_equal_to &high 1101101111111111%nat0_fast)%bool)
+            match ((Ordered.less_than_or_equal_to 1101100000000000%nat0_fast &high
+                    && Ordered.less_than_or_equal_to &high 1101101111111111%nat0_fast)%bool)
             with | | end.
             **
               match &l5 with | | b l6 end.
@@ -3278,8 +3278,8 @@ Proof.
               { match (unescape.code.unit &k3 &k2 &k1 &k0) with | | low end.
                 { ex (refusal.reason &e) quodlibet. }
                 match
-                  ((Nat0.Fast.less_than_or_equal_to 1101110000000000%nat0_fast &low
-                    && Nat0.Fast.less_than_or_equal_to &low 1101111111111111%nat0_fast)%bool)
+                  ((Ordered.less_than_or_equal_to 1101110000000000%nat0_fast &low
+                    && Ordered.less_than_or_equal_to &low 1101111111111111%nat0_fast)%bool)
                 with | | end.
                 { ipso
                     (reading.characters.inexhaustibility.decoding _ _ &l11 &r
@@ -5244,9 +5244,6 @@ End measure. (* Json.Law.measure *)
 
 End Law1. (* Json.Law *)
 Import Law1.
-
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Json.Law1.equality.reflection) :: known ().
 
 
 Module descend. (* Json.descend *)

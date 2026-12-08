@@ -150,6 +150,9 @@ End Width. (* U16.Width *)
 
 Include Unsigned.Model Width.
 
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@U16.Law.order.strict.reflection) :: known ().
+
 Abbreviation U16 := T.
 
 Notation "x + y" := (add x y) (only parsing)
@@ -178,34 +181,21 @@ Notation "'(<)'" := LessThan (only parsing)
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
   : principia_u16_scope.
 
-(* [U16 -> U16 -> Bool] *)
-Abbreviation equal_to := (Ordered.equal_to compare).
-
-(* [U16 -> U16 -> Bool] *)
-Abbreviation less_than_or_equal_to := (Ordered.less_than_or_equal_to compare).
-
-(* [U16 -> U16 -> Bool] *)
-Abbreviation less_than := (Ordered.less_than compare).
-
-(* [U16 -> U16 -> Bool] *)
-Abbreviation greater_than_or_equal_to := (Ordered.greater_than_or_equal_to compare).
-
-(* [U16 -> U16 -> Bool] *)
-Abbreviation greater_than := (Ordered.greater_than compare).
-
-(* [U16 -> U16 -> U16] *)
-Abbreviation min := (Ordered.min compare).
-
-(* [U16 -> U16 -> U16] *)
-Abbreviation max := (Ordered.max compare).
 
 Local Open Scope principia_u16_scope.
 
+Instance U16_comparable
+  : Comparable U16 :=
+  {| Comparable.equal_to   := equal_to
+   ; Comparable.reflection := U16.Law.equality.reflection |}.
+
 Instance U16_ordered
-  : Ordered compare (<) :=
-  {| Ordered.transitivity := @U16.Law.order.strict.transitivity
-   ; Ordered.specification := U16.Law.comparison.specification
-   ; Ordered.antisymmetry := U16.Law.comparison.antisymmetry |}.
+  : Ordered (<) :=
+  {| Ordered.less_than     := less_than
+   ; Ordered.reflection    := U16.Law.order.strict.reflection
+   ; Ordered.irreflexivity := U16.Law.order.strict.irreflexivity
+   ; Ordered.transitivity  := @U16.Law.order.strict.transitivity
+   ; Ordered.trichotomy    := U16.Law.order.strict.trichotomy |}.
 
 End U16. (* U16 *)
 
@@ -216,10 +206,10 @@ Export (notations) U16.
 (* A number of the type is written in decimal or hexadecimal under its
  * scope, [200%u16] or [0xFF%u16], and a closed one prints in decimal.
  *)
-Number Notation U16.T U16.convert.from.numeral U16.convert.into.numeral
+Number Notation U16 U16.convert.from.numeral U16.convert.into.numeral
   : principia_u16_scope.
 
-Bind Scope principia_u16_scope with U16.T.
+Bind Scope principia_u16_scope with U16.
 
 (* A [U16] stands wherever a [Nat0.Fast] is expected, read as its value; the
  * conversion is printed where it happened.
@@ -227,6 +217,7 @@ Bind Scope principia_u16_scope with U16.T.
 Coercion U16.convert.into.nat0.fast : U16 >-> Nat0.Fast.
 Add Printing Coercion U16.convert.into.nat0.fast.
 
+Existing Instance U16.U16_comparable.
 Existing Instance U16.U16_ordered.
 
 Instance U16_add_monoid

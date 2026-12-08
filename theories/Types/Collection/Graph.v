@@ -22,6 +22,7 @@ From Principia Require Import Types.Former.Product.
 From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
+From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Sized.
@@ -35,51 +36,54 @@ Module Graph. (* Graph *)
 Module Directed. (* Graph.Directed *)
 
 (* Graph.Directed.T *)
-(* [forall {K : Type}, (K -> K -> Comparison) -> Type] *)
-Definition T := fun {K : Type} (compare : K -> K -> Comparison) .
-  Map.Sorted compare (Menge.Sorted compare).
+(* [forall (K : Type) {E : Comparable K} {lt : K -> K -> Prop}, Ordered lt -> Type] *)
+Definition T := fun (K : Type) {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} .
+  Map.Sorted K (Menge.Sorted K).
 
 Abbreviation Directed := T.
 
 (* The graph with no vertex. *)
 (* Graph.Directed.empty *)
-(* [forall {K : Type} (compare : K -> K -> Comparison), Directed compare] *)
-Definition empty := fun {K : Type} (compare : K -> K -> Comparison) .
-  @Map.Sorted.empty K compare (Menge.Sorted compare).
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *   Ordered lt -> Directed K]
+ *)
+Definition empty := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} .
+  @Map.Sorted.empty K E lt O (Menge.Sorted K).
 
 (* The successors of [u], the ends of the edges from it; the empty set where
  * [u] is not a vertex.
  *)
 (* Graph.Directed.successors *)
-(* [forall {K : Type} {compare : K -> K -> Comparison},
- *   K -> Directed compare -> Menge.Sorted compare]
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *   Ordered lt -> K -> Directed K -> Menge.Sorted K]
  *)
-Definition successors := fun {K : Type} {compare : K -> K -> Comparison} (u : K)
-                          (g : Directed compare) .
-  Option.unwrap.or (Menge.Sorted.empty compare) (Map.Sorted.find u g).
+Definition successors
+  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (u : K)
+      (g : Directed K) .
+  Option.unwrap.or Menge.Sorted.empty (Map.Sorted.find u g).
 
 Module insert. (* Graph.Directed.insert *)
 
 (* [v] as a vertex, with its successors where it is one already. *)
 (* Graph.Directed.insert.vertex *)
-(* [forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop},
- *   Ordered compare lt -> K -> Directed compare -> Directed compare]
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *   Ordered lt -> K -> Directed K -> Directed K]
  *)
 Definition vertex
-  := fun {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (v : K) (g : Directed compare) .
+  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (v : K)
+      (g : Directed K) .
   Map.Sorted.insert v (successors v g) g.
 
 (* The edge from [u] to [v], both ends inserted as vertices, so that every
  * successor stays a vertex.
  *)
 (* Graph.Directed.insert.edge *)
-(* [forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop},
- *   Ordered compare lt -> K -> K -> Directed compare -> Directed compare]
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *   Ordered lt -> K -> K -> Directed K -> Directed K]
  *)
 Definition edge
-  := fun {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (u : K) (v : K) (g : Directed compare) .
+  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (u : K) (v : K)
+      (g : Directed K) .
   Map.Sorted.insert u (Menge.Sorted.insert v (successors u (vertex v g))) (vertex v g).
 
 End insert. (* Graph.Directed.insert *)
@@ -88,24 +92,24 @@ Module remove. (* Graph.Directed.remove *)
 
 (* [v] and every edge from or to it. *)
 (* Graph.Directed.remove.vertex *)
-(* [forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop},
- *   Ordered compare lt -> K -> Directed compare -> Directed compare]
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *   Ordered lt -> K -> Directed K -> Directed K]
  *)
 Definition vertex
-  := fun {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (v : K) (g : Directed compare) .
+  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (v : K)
+      (g : Directed K) .
   Map.Sorted.map (Menge.Sorted.remove v) (Map.Sorted.remove v g).
 
 (* The edge from [u] to [v]; both stay vertices, and a [u] that is no vertex
  * is not made one.
  *)
 (* Graph.Directed.remove.edge *)
-(* [forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop},
- *   Ordered compare lt -> K -> K -> Directed compare -> Directed compare]
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *   Ordered lt -> K -> K -> Directed K -> Directed K]
  *)
 Definition edge
-  := fun {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (u : K) (v : K) (g : Directed compare) .
+  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (u : K) (v : K)
+      (g : Directed K) .
   match Map.Sorted.find u g with
   | None   => g
   | Some s => Map.Sorted.insert u (Menge.Sorted.remove v s) g
@@ -115,16 +119,22 @@ End remove. (* Graph.Directed.remove *)
 
 (* The vertices in increasing order. *)
 (* Graph.Directed.vertices *)
-(* [forall {K : Type} {compare : K -> K -> Comparison}, Directed compare -> List K] *)
-Definition vertices := fun {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) .
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *   Ordered lt -> Directed K -> List K]
+ *)
+Definition vertices
+  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (g : Directed K) .
   Map.Sorted.keys g.
 
 (* The edges as pairs, those from a smaller vertex first, and from one vertex in
  * the order of their ends.
  *)
 (* Graph.Directed.edges *)
-(* [forall {K : Type} {compare : K -> K -> Comparison}, Directed compare -> List (Product K K)] *)
-Definition edges := fun {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) .
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *   Ordered lt -> Directed K -> List (Product K K)]
+ *)
+Definition edges
+  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (g : Directed K) .
   List.bind (vertices g)
     (fun (u : K) .
       List.map (Product.introduction u) (Menge.Sorted.convert.into.list (successors u g))).
@@ -133,14 +143,20 @@ Module count. (* Graph.Directed.count *)
 
 (* The number of vertices, called the order of the graph in graph theory. *)
 (* Graph.Directed.count.vertices *)
-(* [forall {K : Type} {compare : K -> K -> Comparison}, Directed compare -> Nat0.Fast] *)
-Definition vertices := fun {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) .
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *   Ordered lt -> Directed K -> Nat0.Fast]
+ *)
+Definition vertices
+  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (g : Directed K) .
   Map.Sorted.size g.
 
 (* The number of edges, called the size of the graph in graph theory. *)
 (* Graph.Directed.count.edges *)
-(* [forall {K : Type} {compare : K -> K -> Comparison}, Directed compare -> Nat0.Fast] *)
-Definition edges := fun {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) .
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *   Ordered lt -> Directed K -> Nat0.Fast]
+ *)
+Definition edges
+  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (g : Directed K) .
   List.length (Graph.Directed.edges g).
 
 End count. (* Graph.Directed.count *)
@@ -151,16 +167,16 @@ Module from. (* Graph.Directed.convert.from *)
 
 (* The edges of [l] inserted from the left, with their ends as vertices. *)
 (* Graph.Directed.convert.from.list *)
-(* [forall {K : Type} (compare : K -> K -> Comparison) {lt : K -> K -> Prop},
- *   Ordered compare lt -> List (Product K K) -> Directed compare]
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *   Ordered lt -> List (Product K K) -> Directed K]
  *)
 Definition list
-  := fun {K : Type} (compare : K -> K -> Comparison) {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (l : List (Product K K)) .
+  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
+      (l : List (Product K K)) .
   List.fold.left
-    (fun (g : Directed compare) (p : Product K K) .
+    (fun (g : Directed K) (p : Product K K) .
       insert.edge (Product.first p) (Product.second p) g)
-    (empty compare) l.
+    empty l.
 
 End from. (* Graph.Directed.convert.from *)
 
@@ -168,22 +184,23 @@ End convert. (* Graph.Directed.convert *)
 
 (* The vertices of [g] that [s] does not hold, counted. *)
 (* Graph.Directed.unvisited *)
-(* [forall {K : Type} {compare : K -> K -> Comparison},
- *   Directed compare -> Menge.Sorted compare -> Nat0]
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *   Ordered lt -> Directed K -> Menge.Sorted K -> Nat0]
  *)
-Local Definition unvisited := fun {K : Type} {compare : K -> K -> Comparison}
-                                (g : Directed compare) (s : Menge.Sorted compare) .
+Local Definition unvisited
+  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
+      (g : Directed K) (s : Menge.Sorted K) .
   Nat0.Fast.convert.into.nat0
     (List.count (fun (v : K) . Bool.negate (Menge.Sorted.test.member v s)) (vertices g)).
 
 (* What every step of the search lowers. *)
 (* Graph.Directed.measure *)
-(* [forall {K : Type} {compare : K -> K -> Comparison},
- *   Directed compare -> Product (List K) (Menge.Sorted compare) -> Nat0]
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *   Ordered lt -> Directed K -> Product (List K) (Menge.Sorted K) -> Nat0]
  *)
-Local Definition measure := fun {K : Type} {compare : K -> K -> Comparison}
-                              (g : Directed compare)
-                              (p : Product (List K) (Menge.Sorted compare)) .
+Local Definition measure := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
+                              (g : Directed K)
+                              (p : Product (List K) (Menge.Sorted K)) .
   (Nat0.increment (Nat0.increment (Nat0.Fast.convert.into.nat0 (count.edges g)))
     * unvisited g (Product.second p)
   + Nat0.Fast.convert.into.nat0 (List.length (Product.first p)))%n0.
@@ -194,12 +211,13 @@ Module measure. (* Graph.Directed.Law.measure *)
 
 (* Graph.Directed.Law.measure.skipping *)
 Local Lemma skipping
-  : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (x : K)
-      (rest : List K) (s : Menge.Sorted compare),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (g : Directed K)
+      (x : K)
+      (rest : List K) (s : Menge.Sorted K),
       Induced (<)%n0 (measure g) (rest \product s)
         ((List.Cons x rest) \product s).
 Proof.
-  intros K compare g x rest s.
+  intros K E lt O g x rest s.
   lemma less
     : (measure &g (&rest \product &s)
       < measure &g ((List.Cons &x &rest) \product &s))%n0.
@@ -220,16 +238,16 @@ Qed.
  *)
 (* Graph.Directed.Law.measure.visiting *)
 Local Lemma visiting
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (g : Directed compare) (x : K) (rest : List K)
-      (s : Menge.Sorted compare),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (g : Directed K) (x : K) (rest : List K)
+      (s : Menge.Sorted K),
       Menge.Sorted.test.member x s = false ->
       Induced (<)%n0 (measure g)
         ((List.concat (Menge.Sorted.convert.into.list (successors x g)) rest) \product
           (Menge.Sorted.insert x s))
         ((List.Cons x rest) \product s).
 Proof.
-  intros K compare lt C g x rest s e.
+  intros K E lt O g x rest s e.
   lemma increasing
     : forall (m : Nat0) (n : Nat0), (m < n)%n0 -> (Nat0.increment m < Nat0.increment n)%n0.
   {
@@ -498,7 +516,7 @@ Proof.
             (Nat0.Law.order.strict.transitivity
               (Nat0.Law.incrementation.order.extensivity _) (Nat0.Law.incrementation.order.extensivity _)).
       ipso (&strict _ _ _ _ _ &fewer &small).
-    - lemma none : successors &x &g = Menge.Sorted.empty &compare.
+    - lemma none : successors &x &g = Menge.Sorted.empty.
       {
         simpl Map.Sorted.test.member in &f.
         simpl successors in |- *.
@@ -525,43 +543,43 @@ Import Law1.
 
 (* One step of the depth-first search. *)
 (* Graph.Directed.explore *)
-(* [forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop},
- *   Ordered compare lt -> forall (g : Directed compare),
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *   Ordered lt -> forall (g : Directed K),
  *   Induction.Step (Induced (<)%n0 (measure g))
- *     (fun (_ : Product (List K) (Menge.Sorted compare)) . Menge.Sorted compare)]
+ *     (fun (_ : Product (List K) (Menge.Sorted K)) . Menge.Sorted K)]
  *)
 Local Definition explore
-  := fun {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
-      (g : Directed compare) (p : Product (List K) (Menge.Sorted compare))
+  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
+      (g : Directed K) (p : Product (List K) (Menge.Sorted K))
       (recurse
-        : forall (q : Product (List K) (Menge.Sorted compare)),
-            Induced (<)%n0 (measure g) q p -> Menge.Sorted compare) .
+        : forall (q : Product (List K) (Menge.Sorted K)),
+            Induced (<)%n0 (measure g) q p -> Menge.Sorted K) .
   match p as p0
     return
-      (forall (q : Product (List K) (Menge.Sorted compare)),
-        Induced (<)%n0 (measure g) q p0 -> Menge.Sorted compare)
-      -> Menge.Sorted compare
+      (forall (q : Product (List K) (Menge.Sorted K)),
+        Induced (<)%n0 (measure g) q p0 -> Menge.Sorted K)
+      -> Menge.Sorted K
   with
   | todo \product s =>
       match todo as t0
         return
-          (forall (q : Product (List K) (Menge.Sorted compare)),
-            Induced (<)%n0 (measure g) q (t0 \product s) -> Menge.Sorted compare)
-          -> Menge.Sorted compare
+          (forall (q : Product (List K) (Menge.Sorted K)),
+            Induced (<)%n0 (measure g) q (t0 \product s) -> Menge.Sorted K)
+          -> Menge.Sorted K
       with
       | List.Nil =>
           fun (_
-            : forall (q : Product (List K) (Menge.Sorted compare)),
+            : forall (q : Product (List K) (Menge.Sorted K)),
                 Induced (<)%n0 (measure g) q (List.Nil \product s)
-                -> Menge.Sorted compare) .
+                -> Menge.Sorted K) .
             s
       | List.Cons x rest =>
           fun (recurse'
-            : forall (q : Product (List K) (Menge.Sorted compare)),
+            : forall (q : Product (List K) (Menge.Sorted K)),
                 Induced (<)%n0 (measure g) q ((List.Cons x rest) \product s)
-                -> Menge.Sorted compare) .
+                -> Menge.Sorted K) .
             match Menge.Sorted.test.member x s as b
-              return Menge.Sorted.test.member x s = b -> Menge.Sorted compare
+              return Menge.Sorted.test.member x s = b -> Menge.Sorted K
             with
             | true  =>
                 fun (_ : Menge.Sorted.test.member x s = true) .
@@ -578,15 +596,15 @@ Local Definition explore
 
 (* The search from a state to its end: the visited vertices then. *)
 (* Graph.Directed.search *)
-(* [forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop},
- *   Ordered compare lt -> Directed compare ->
- *   Product (List K) (Menge.Sorted compare) -> Menge.Sorted compare]
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *   Ordered lt -> Directed K ->
+ *   Product (List K) (Menge.Sorted K) -> Menge.Sorted K]
  *)
 Local Definition search
-  := fun {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
-      (g : Directed compare) (p : Product (List K) (Menge.Sorted compare)) .
-  @WF.recursion (Product (List K) (Menge.Sorted compare)) (Induced (<)%n0 (measure g))
-    (fun (_ : Product (List K) (Menge.Sorted compare)) . Menge.Sorted compare)
+  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
+      (g : Directed K) (p : Product (List K) (Menge.Sorted K)) .
+  @WF.recursion (Product (List K) (Menge.Sorted K)) (Induced (<)%n0 (measure g))
+    (fun (_ : Product (List K) (Menge.Sorted K)) . Menge.Sorted K)
     (WF.induced.preservation (<)%n0 (measure g) Nat0_less_than_well_founded)
     (explore g) p.
 
@@ -594,18 +612,21 @@ Local Definition search
  * search.
  *)
 (* Graph.Directed.reachable *)
-(* [forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop},
- *   Ordered compare lt -> K -> Directed compare -> Menge.Sorted compare]
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *   Ordered lt -> K -> Directed K -> Menge.Sorted K]
  *)
 Definition reachable
-  := fun {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
-      (u : K) (g : Directed compare) .
-  search g ((List.Cons u List.Nil) \product (Menge.Sorted.empty compare)).
+  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
+      (u : K) (g : Directed K) .
+  search g ((List.Cons u List.Nil) \product Menge.Sorted.empty).
 
 (* Whether a vertex of [l] has an edge to [v]. *)
 (* Graph.Directed.entered *)
-(* [forall {K : Type} {compare : K -> K -> Comparison}, Directed compare -> K -> List K -> Bool] *)
-Local Fixpoint entered {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (v : K)
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *   Ordered lt -> Directed K -> K -> List K -> Bool]
+ *)
+Local Fixpoint entered {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
+  (g : Directed K) (v : K)
   (l : List K) : Bool :=
   match l with
   | List.Nil       => false
@@ -618,10 +639,11 @@ Local Fixpoint entered {K : Type} {compare : K -> K -> Comparison} (g : Directed
 
 (* The first vertex of [c] that no vertex of [l] has an edge to. *)
 (* Graph.Directed.source *)
-(* [forall {K : Type} {compare : K -> K -> Comparison},
- *   Directed compare -> List K -> List K -> Option K]
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *   Ordered lt -> Directed K -> List K -> List K -> Option K]
  *)
-Local Fixpoint source {K : Type} {compare : K -> K -> Comparison} (g : Directed compare)
+Local Fixpoint source {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
+  (g : Directed K)
   (l : List K) (c : List K) : Option K :=
   match c with
   | List.Nil       => None
@@ -634,9 +656,12 @@ Local Fixpoint source {K : Type} {compare : K -> K -> Comparison} (g : Directed 
 
 (* The vertices of [l] other than [s]. *)
 (* Graph.Directed.others *)
-(* [forall {K : Type}, (K -> K -> Comparison) -> K -> List K -> List K] *)
-Local Definition others := fun {K : Type} (compare : K -> K -> Comparison) (s : K) (l : List K) .
-  List.filter (fun (v : K) . Bool.negate (Ordered.equal_to compare v s)) l.
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *   Ordered lt -> K -> List K -> List K]
+ *)
+Local Definition others
+  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (s : K) (l : List K) .
+  List.filter (fun (v : K) . Bool.negate (Comparable.equal_to v s)) l.
 
 (* The empty list where [l] is empty, [None] otherwise. *)
 (* Graph.Directed.finish *)
@@ -652,11 +677,12 @@ Local Definition finish := fun {K : Type} (l : List K) .
  * source, or where [fuel] runs out.
  *)
 (* Graph.Directed.arrange *)
-(* [forall {K : Type} {compare : K -> K -> Comparison},
- *   Directed compare -> Nat0 -> List K -> Option (List K)]
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *   Ordered lt -> Directed K -> Nat0 -> List K -> Option (List K)]
  *)
 Local Definition arrange
-  := fun {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (fuel : Nat0)
+  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (g : Directed K)
+      (fuel : Nat0)
       (l : List K) .
   match fuel with
   | Nat0.Zero       => finish l
@@ -670,8 +696,8 @@ Local Definition arrange
             | Some s =>
                 match
                   match fuel with
-                  | Nat.One             => finish (others compare s l)
-                  | Nat.Successor fuel' => go fuel' (others compare s l)
+                  | Nat.One             => finish (others s l)
+                  | Nat.Successor fuel' => go fuel' (others s l)
                   end
                 with
                 | None       => None
@@ -707,8 +733,11 @@ Module sort. (* Graph.Directed.sort *)
  * edge to.
  *)
 (* Graph.Directed.sort.topological *)
-(* [forall {K : Type} {compare : K -> K -> Comparison}, Directed compare -> Option (List K)] *)
-Definition topological := fun {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) .
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *   Ordered lt -> Directed K -> Option (List K)]
+ *)
+Definition topological
+  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (g : Directed K) .
   arrange g (Nat0.Fast.convert.into.nat0 (count.vertices g)) (vertices g).
 
 End sort. (* Graph.Directed.sort *)
@@ -717,11 +746,11 @@ End sort. (* Graph.Directed.sort *)
  * vertex it ends at.
  *)
 (* Graph.Directed.candidates *)
-(* [forall {K : Type} {compare : K -> K -> Comparison},
- *   Directed compare -> List (List K) -> List (List K)]
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *   Ordered lt -> Directed K -> List (List K) -> List (List K)]
  *)
 Local Definition candidates
-  := fun {K : Type} {compare : K -> K -> Comparison} (g : Directed compare)
+  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (g : Directed K)
       (frontier : List (List K)) .
   List.bind frontier
     (fun (p : List K) .
@@ -736,14 +765,14 @@ Local Definition candidates
  * into [table] and onto [next]; the first walk to reach a vertex is kept.
  *)
 (* Graph.Directed.admit *)
-(* [forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop},
- *   Ordered compare lt -> Directed compare -> List (List K) -> List (List K) ->
- *   Map.Sorted compare (List K) -> Product (List (List K)) (Map.Sorted compare (List K))]
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *   Ordered lt -> Directed K -> List (List K) -> List (List K) ->
+ *   Map.Sorted K (List K) -> Product (List (List K)) (Map.Sorted K (List K))]
  *)
-Local Fixpoint admit {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-  {C : Ordered compare lt} (g : Directed compare) (c : List (List K)) (next : List (List K))
-  (table : Map.Sorted compare (List K))
-  : Product (List (List K)) (Map.Sorted compare (List K)) :=
+Local Fixpoint admit {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
+  (g : Directed K) (c : List (List K)) (next : List (List K))
+  (table : Map.Sorted K (List K))
+  : Product (List (List K)) (Map.Sorted K (List K)) :=
   match c with
   | List.Nil       => (next \product table)
   | List.Cons q c' =>
@@ -765,19 +794,19 @@ Local Fixpoint admit {K : Type} {compare : K -> K -> Comparison} {lt : K -> K ->
  * layers.
  *)
 (* Graph.Directed.layers *)
-(* [forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop},
- *   Ordered compare lt -> Directed compare -> Nat0 -> List (List K) ->
- *   Map.Sorted compare (List K) -> Map.Sorted compare (List K)]
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *   Ordered lt -> Directed K -> Nat0 -> List (List K) ->
+ *   Map.Sorted K (List K) -> Map.Sorted K (List K)]
  *)
 Local Definition layers
-  := fun {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
-      (g : Directed compare) (fuel : Nat0) (frontier : List (List K))
-      (table : Map.Sorted compare (List K)) .
+  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
+      (g : Directed K) (fuel : Nat0) (frontier : List (List K))
+      (table : Map.Sorted K (List K)) .
   match fuel with
   | Nat0.Zero       => table
   | Nat0.Positive p =>
-      (fix go (fuel : Nat) (frontier : List (List K)) (table : Map.Sorted compare (List K))
-          {struct fuel} : Map.Sorted compare (List K) :=
+      (fix go (fuel : Nat) (frontier : List (List K)) (table : Map.Sorted K (List K))
+          {struct fuel} : Map.Sorted K (List K) :=
         match frontier with
         | List.Nil      => table
         | List.Cons _ _ =>
@@ -795,18 +824,18 @@ Local Definition layers
  * read backward.
  *)
 (* Graph.Directed.reached *)
-(* [forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop},
- *   Ordered compare lt -> K -> Directed compare -> Map.Sorted compare (List K)]
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *   Ordered lt -> K -> Directed K -> Map.Sorted K (List K)]
  *)
 Local Definition reached
-  := fun {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
-      (u : K) (g : Directed compare) .
+  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
+      (u : K) (g : Directed K) .
   match Map.Sorted.test.member u g with
-  | false => Map.Sorted.empty compare
+  | false => Map.Sorted.empty
   | true  =>
       layers g (Nat0.Fast.convert.into.nat0 (count.vertices g))
         (List.Cons (List.Cons u List.Nil) List.Nil)
-        (Map.Sorted.insert u (List.Cons u List.Nil) (Map.Sorted.empty compare))
+        (Map.Sorted.insert u (List.Cons u List.Nil) Map.Sorted.empty)
   end.
 
 (* The number of edges of a walk with the vertices of [p]. *)
@@ -822,12 +851,12 @@ Local Definition stretch := fun {K : Type} (p : List K) .
  * found by a breadth-first search, one layer of vertices at a time.
  *)
 (* Graph.Directed.distances *)
-(* [forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop},
- *   Ordered compare lt -> K -> Directed compare -> Map.Sorted compare Nat0.Fast]
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *   Ordered lt -> K -> Directed K -> Map.Sorted K Nat0.Fast]
  *)
 Definition distances
-  := fun {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
-      (u : K) (g : Directed compare) .
+  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
+      (u : K) (g : Directed K) .
   Map.Sorted.map stretch (reached u g).
 
 (* Whether [a] has no more elements than [b]. *)
@@ -847,10 +876,11 @@ Local Fixpoint fits {K : Type} (a : List K) (b : List K) : Bool :=
  * to [v]; [best] where no such walk is longer.
  *)
 (* Graph.Directed.feeder *)
-(* [forall {K : Type} {compare : K -> K -> Comparison},
- *   Directed compare -> K -> List (List K) -> List K -> List K]
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *   Ordered lt -> Directed K -> K -> List (List K) -> List K -> List K]
  *)
-Local Fixpoint feeder {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (v : K)
+Local Fixpoint feeder {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
+  (g : Directed K) (v : K)
   (done : List (List K)) (best : List K) : List K :=
   match done with
   | List.Nil          => best
@@ -873,10 +903,11 @@ Local Fixpoint feeder {K : Type} {compare : K -> K -> Comparison} (g : Directed 
  * backward, put before [done].
  *)
 (* Graph.Directed.chain *)
-(* [forall {K : Type} {compare : K -> K -> Comparison},
- *   Directed compare -> List K -> List (List K) -> List (List K)]
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *   Ordered lt -> Directed K -> List K -> List (List K) -> List (List K)]
  *)
-Local Fixpoint chain {K : Type} {compare : K -> K -> Comparison} (g : Directed compare)
+Local Fixpoint chain {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
+  (g : Directed K)
   (order : List K) (done : List (List K)) : List (List K) :=
   match order with
   | List.Nil          => done
@@ -903,12 +934,12 @@ Module path. (* Graph.Directed.path *)
  * found by the breadth-first search of [distances].
  *)
 (* Graph.Directed.path.shortest *)
-(* [forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop},
- *   Ordered compare lt -> K -> K -> Directed compare -> Option (List K)]
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *   Ordered lt -> K -> K -> Directed K -> Option (List K)]
  *)
 Definition shortest
-  := fun {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
-      (u : K) (v : K) (g : Directed compare) .
+  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
+      (u : K) (v : K) (g : Directed K) .
   Option.map List.reverse (Map.Sorted.find v (reached u g)).
 
 (* A walk with the most edges, the critical path of [g], [None] exactly where
@@ -916,8 +947,11 @@ Definition shortest
  * the longest walk to it.
  *)
 (* Graph.Directed.path.longest *)
-(* [forall {K : Type} {compare : K -> K -> Comparison}, Directed compare -> Option (List K)] *)
-Definition longest := fun {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) .
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *   Ordered lt -> Directed K -> Option (List K)]
+ *)
+Definition longest
+  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (g : Directed K) .
   match sort.topological g with
   | None       => None
   | Some order => Some (List.reverse (tallest (chain g order List.Nil) List.Nil))
@@ -929,26 +963,33 @@ Module test. (* Graph.Directed.test *)
 
 (* Whether [v] is a vertex of [g]. *)
 (* Graph.Directed.test.member *)
-(* [forall {K : Type} {compare : K -> K -> Comparison}, K -> Directed compare -> Bool] *)
-Definition member := fun {K : Type} {compare : K -> K -> Comparison} (v : K)
-                      (g : Directed compare) .
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *   Ordered lt -> K -> Directed K -> Bool]
+ *)
+Definition member
+  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (v : K)
+      (g : Directed K) .
   Map.Sorted.test.member v g.
 
 (* Whether [g] has the edge from [u] to [v]. *)
 (* Graph.Directed.test.edge *)
-(* [forall {K : Type} {compare : K -> K -> Comparison}, K -> K -> Directed compare -> Bool] *)
-Definition edge := fun {K : Type} {compare : K -> K -> Comparison} (u : K) (v : K)
-                    (g : Directed compare) .
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *   Ordered lt -> K -> K -> Directed K -> Bool]
+ *)
+Definition edge
+  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (u : K) (v : K)
+      (g : Directed K) .
   Menge.Sorted.test.member v (successors u g).
 
 (* Whether two graphs have the same vertices and the same edges. *)
 (* Graph.Directed.test.equivalent *)
-(* [forall {K : Type} {compare : K -> K -> Comparison},
- *   Directed compare -> Directed compare -> Bool]
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *   Ordered lt -> Directed K -> Directed K -> Bool]
  *)
-Definition equivalent := fun {K : Type} {compare : K -> K -> Comparison} (g1 : Directed compare)
-                          (g2 : Directed compare) .
-  (List.equal_to (Ordered.equal_to compare) (vertices g1) (vertices g2)
+Definition equivalent
+  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (g1 : Directed K)
+      (g2 : Directed K) .
+  (List.equal_to (Comparable.equal_to) (vertices g1) (vertices g2)
   && List.fold.left
       (fun (b : Bool) (u : K) .
         b && Menge.Sorted.test.equivalent (successors u g1) (successors u g2))
@@ -956,54 +997,72 @@ Definition equivalent := fun {K : Type} {compare : K -> K -> Comparison} (g1 : D
 
 (* Whether [v] is reached from [u], found by a depth-first search. *)
 (* Graph.Directed.test.reachable *)
-(* [forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop},
- *   Ordered compare lt -> K -> K -> Directed compare -> Bool]
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *   Ordered lt -> K -> K -> Directed K -> Bool]
  *)
 Definition reachable
-  := fun {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
-      (u : K) (v : K) (g : Directed compare) .
+  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
+      (u : K) (v : K) (g : Directed K) .
   Menge.Sorted.test.member v (Graph.Directed.reachable u g).
 
 (* Whether [g] has no cycle, found by its topological sort. *)
 (* Graph.Directed.test.acyclic *)
-(* [forall {K : Type} {compare : K -> K -> Comparison}, Directed compare -> Bool] *)
-Definition acyclic := fun {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) .
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *   Ordered lt -> Directed K -> Bool]
+ *)
+Definition acyclic
+  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (g : Directed K) .
   Option.test.some (sort.topological g).
 
 End test. (* Graph.Directed.test *)
 
 (* [v] is a vertex of [g]. *)
 (* Graph.Directed.Contains *)
-(* [forall {K : Type} {compare : K -> K -> Comparison}, K -> Directed compare -> Prop] *)
-Definition Contains := fun {K : Type} {compare : K -> K -> Comparison} (v : K)
-                        (g : Directed compare) .
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *   Ordered lt -> K -> Directed K -> Prop]
+ *)
+Definition Contains
+  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (v : K)
+      (g : Directed K) .
   test.member v g = true.
 
 (* [g] has the edge from [u] to [v]. *)
 (* Graph.Directed.Edge *)
-(* [forall {K : Type} {compare : K -> K -> Comparison}, K -> K -> Directed compare -> Prop] *)
-Definition Edge := fun {K : Type} {compare : K -> K -> Comparison} (u : K) (v : K)
-                    (g : Directed compare) .
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *   Ordered lt -> K -> K -> Directed K -> Prop]
+ *)
+Definition Edge
+  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (u : K) (v : K)
+      (g : Directed K) .
   test.edge u v g = true.
 
 (* [v] is reached from [u] by zero or more edges. *)
 (* Graph.Directed.Reachable *)
-(* [forall {K : Type} {compare : K -> K -> Comparison}, K -> K -> Directed compare -> Prop] *)
-Definition Reachable := fun {K : Type} {compare : K -> K -> Comparison} (u : K) (v : K)
-                          (g : Directed compare) .
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *   Ordered lt -> K -> K -> Directed K -> Prop]
+ *)
+Definition Reachable
+  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (u : K) (v : K)
+      (g : Directed K) .
   Closure.Reflexive (Closure.Transitive (fun (x : K) (y : K) . Edge x y g)) u v.
 
 (* No vertex is reached from itself by one edge or more. *)
 (* Graph.Directed.Acyclic *)
-(* [forall {K : Type} {compare : K -> K -> Comparison}, Directed compare -> Prop] *)
-Definition Acyclic := fun {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) .
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *   Ordered lt -> Directed K -> Prop]
+ *)
+Definition Acyclic
+  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (g : Directed K) .
   forall (v : K), ~ Closure.Transitive (fun (x : K) (y : K) . Edge x y g) v v.
 
 (* [l] holds every vertex of [g] once, each before its successors. *)
 (* Graph.Directed.Topological *)
-(* [forall {K : Type} {compare : K -> K -> Comparison}, List K -> Directed compare -> Prop] *)
-Definition Topological := fun {K : Type} {compare : K -> K -> Comparison} (l : List K)
-                            (g : Directed compare) .
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *   Ordered lt -> List K -> Directed K -> Prop]
+ *)
+Definition Topological
+  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (l : List K)
+      (g : Directed K) .
   (forall (v : K), v \in l <-> Contains v g)
   /\ (forall (l1 : List K) (v : K) (l2 : List K),
         l = (l1 ++ v :: l2)%list ->
@@ -1012,8 +1071,11 @@ Definition Topological := fun {K : Type} {compare : K -> K -> Comparison} (l : L
 
 (* Every vertex of [l] is a vertex of [g], with an edge to the next one. *)
 (* Graph.Directed.Walk *)
-(* [forall {K : Type} {compare : K -> K -> Comparison}, List K -> Directed compare -> Prop] *)
-Fixpoint Walk {K : Type} {compare : K -> K -> Comparison} (l : List K) (g : Directed compare)
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *   Ordered lt -> List K -> Directed K -> Prop]
+ *)
+Fixpoint Walk {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
+  (l : List K) (g : Directed K)
   : Prop :=
   match l with
   | List.Nil       => Verum
@@ -1028,9 +1090,12 @@ Fixpoint Walk {K : Type} {compare : K -> K -> Comparison} (l : List K) (g : Dire
 
 (* [r], read backward, is a walk of [g]. *)
 (* Graph.Directed.Back *)
-(* [forall {K : Type} {compare : K -> K -> Comparison}, List K -> Directed compare -> Prop] *)
-Local Fixpoint Back {K : Type} {compare : K -> K -> Comparison} (r : List K)
-  (g : Directed compare) : Prop :=
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *   Ordered lt -> List K -> Directed K -> Prop]
+ *)
+Local Fixpoint Back {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
+  (r : List K)
+  (g : Directed K) : Prop :=
   match r with
   | List.Nil       => Verum
   | List.Cons v r' =>
@@ -1057,23 +1122,25 @@ Local Fixpoint bottom {K : Type} (r : List K) : Option K :=
 
 (* Every entry of [T] is a walk from [u] to its key, read backward. *)
 (* Graph.Directed.Sound *)
-(* [forall {K : Type} {compare : K -> K -> Comparison},
- *   K -> Directed compare -> Map.Sorted compare (List K) -> Prop]
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *   Ordered lt -> K -> Directed K -> Map.Sorted K (List K) -> Prop]
  *)
 Local Definition Sound
-  := fun {K : Type} {compare : K -> K -> Comparison} (u : K) (g : Directed compare)
-      (T : Map.Sorted compare (List K)) .
+  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (u : K)
+      (g : Directed K)
+      (T : Map.Sorted K (List K)) .
   forall (v : K) (p : List K),
     Map.Sorted.find v T = Some p -> List.head p = Some v /\ Back p g /\ bottom p = Some u.
 
 (* No walk from [u] to a key of [T] is shorter than the entry of the key. *)
 (* Graph.Directed.Least *)
-(* [forall {K : Type} {compare : K -> K -> Comparison},
- *   K -> Directed compare -> Map.Sorted compare (List K) -> Prop]
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *   Ordered lt -> K -> Directed K -> Map.Sorted K (List K) -> Prop]
  *)
 Local Definition Least
-  := fun {K : Type} {compare : K -> K -> Comparison} (u : K) (g : Directed compare)
-      (T : Map.Sorted compare (List K)) .
+  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (u : K)
+      (g : Directed K)
+      (T : Map.Sorted K (List K)) .
   forall (v : K) (p : List K),
     Map.Sorted.find v T = Some p ->
     forall (r : List K),
@@ -1084,12 +1151,12 @@ Local Definition Least
  * vertices.
  *)
 (* Graph.Directed.Front *)
-(* [forall {K : Type} {compare : K -> K -> Comparison},
- *   List (List K) -> Map.Sorted compare (List K) -> Nat0 -> Prop]
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *   Ordered lt -> List (List K) -> Map.Sorted K (List K) -> Nat0 -> Prop]
  *)
 Local Definition Front
-  := fun {K : Type} {compare : K -> K -> Comparison} (F : List (List K))
-      (T : Map.Sorted compare (List K)) (k : Nat0) .
+  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (F : List (List K))
+      (T : Map.Sorted K (List K)) (k : Nat0) .
   forall (q : List K),
     q \in F ->
     (forsome (v : K), List.head q = Some v /\ Map.Sorted.find v T = Some q) /\ Bounded q k.
@@ -1098,12 +1165,13 @@ Local Definition Front
  * [T].
  *)
 (* Graph.Directed.Near *)
-(* [forall {K : Type} {compare : K -> K -> Comparison},
- *   K -> Directed compare -> Map.Sorted compare (List K) -> Nat0 -> Prop]
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *   Ordered lt -> K -> Directed K -> Map.Sorted K (List K) -> Nat0 -> Prop]
  *)
 Local Definition Near
-  := fun {K : Type} {compare : K -> K -> Comparison} (u : K) (g : Directed compare)
-      (T : Map.Sorted compare (List K)) (k : Nat0) .
+  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (u : K)
+      (g : Directed K)
+      (T : Map.Sorted K (List K)) (k : Nat0) .
   forall (r : List K) (v : K),
     Back r g -> List.head r = Some v -> bottom r = Some u -> Bounded r k ->
     Map.Sorted.test.member v T = true.
@@ -1112,12 +1180,12 @@ Local Definition Near
  * walk of [F].
  *)
 (* Graph.Directed.Open *)
-(* [forall {K : Type} {compare : K -> K -> Comparison},
- *   Directed compare -> List (List K) -> Map.Sorted compare (List K) -> Prop]
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *   Ordered lt -> Directed K -> List (List K) -> Map.Sorted K (List K) -> Prop]
  *)
 Local Definition Open
-  := fun {K : Type} {compare : K -> K -> Comparison} (g : Directed compare)
-      (F : List (List K)) (T : Map.Sorted compare (List K)) .
+  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (g : Directed K)
+      (F : List (List K)) (T : Map.Sorted K (List K)) .
   forall (v : K) (p : List K) (y : K),
     Map.Sorted.find v T = Some p -> Edge v y g -> Contains y g ->
     Map.Sorted.test.member y T = true
@@ -1125,41 +1193,45 @@ Local Definition Open
 
 (* A vertex that a key of [T] has an edge to is a key too. *)
 (* Graph.Directed.Closed *)
-(* [forall {K : Type} {compare : K -> K -> Comparison},
- *   Directed compare -> Map.Sorted compare (List K) -> Prop]
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *   Ordered lt -> Directed K -> Map.Sorted K (List K) -> Prop]
  *)
 Local Definition Closed
-  := fun {K : Type} {compare : K -> K -> Comparison} (g : Directed compare)
-      (T : Map.Sorted compare (List K)) .
+  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (g : Directed K)
+      (T : Map.Sorted K (List K)) .
   forall (v : K) (p : List K) (y : K),
     Map.Sorted.find v T = Some p -> Edge v y g -> Contains y g ->
     Map.Sorted.test.member y T = true.
 
 (* The vertices of [g] that are no keys of [T]. *)
 (* Graph.Directed.unreached *)
-(* [forall {K : Type} {compare : K -> K -> Comparison},
- *   Directed compare -> Map.Sorted compare (List K) -> List K]
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *   Ordered lt -> Directed K -> Map.Sorted K (List K) -> List K]
  *)
 Local Definition unreached
-  := fun {K : Type} {compare : K -> K -> Comparison} (g : Directed compare)
-      (T : Map.Sorted compare (List K)) .
+  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (g : Directed K)
+      (T : Map.Sorted K (List K)) .
   List.filter (fun (v : K) . Bool.negate (Map.Sorted.test.member v T)) (vertices g).
 
 (* Every successor is a vertex: the operations keep it, but a map written by
  * hand need not have it.
  *)
 (* Graph.Directed.Valid *)
-(* [forall {K : Type} {compare : K -> K -> Comparison}, Directed compare -> Prop] *)
-Definition Valid := fun {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) .
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *   Ordered lt -> Directed K -> Prop]
+ *)
+Definition Valid
+  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (g : Directed K) .
   forall (u : K) (v : K), Edge u v g -> Contains v g.
 
 (* The same vertices and the same edges, whatever the shapes of the trees. *)
 (* Graph.Directed.Equivalent *)
-(* [forall {K : Type} {compare : K -> K -> Comparison},
- *   Directed compare -> Directed compare -> Prop]
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *   Ordered lt -> Directed K -> Directed K -> Prop]
  *)
-Definition Equivalent := fun {K : Type} {compare : K -> K -> Comparison} (g1 : Directed compare)
-                          (g2 : Directed compare) .
+Definition Equivalent
+  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (g1 : Directed K)
+      (g2 : Directed K) .
   (forall (v : K), test.member v g1 = test.member v g2)
   /\ (forall (u : K) (v : K), test.edge u v g1 = test.edge u v g2).
 
@@ -1169,10 +1241,11 @@ Module membership. (* Graph.Directed.Law.membership *)
 
 (* Graph.Directed.Law.membership.reflection *)
 Theorem reflection
-  : forall {K : Type} {compare : K -> K -> Comparison} (v : K) (g : Directed compare),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (v : K)
+      (g : Directed K),
       Assert (test.member v g) <-> Contains v g.
 Proof.
-  intros K compare v g.
+  intros K E lt O v g.
   simpl Contains in |- *.
   ipso (Assert.Law.specification (test.member &v &g)).
 Qed.
@@ -1183,10 +1256,11 @@ Module adjacency. (* Graph.Directed.Law.adjacency *)
 
 (* Graph.Directed.Law.adjacency.reflection *)
 Theorem reflection
-  : forall {K : Type} {compare : K -> K -> Comparison} (u : K) (v : K) (g : Directed compare),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (u : K) (v : K)
+      (g : Directed K),
       Assert (test.edge u v g) <-> Edge u v g.
 Proof.
-  intros K compare u v g.
+  intros K E lt O u v g.
   simpl Edge in |- *.
   ipso (Assert.Law.specification (test.edge &u &v &g)).
 Qed.
@@ -1197,33 +1271,34 @@ Module emptiness. (* Graph.Directed.Law.emptiness *)
 
 (* Graph.Directed.Law.emptiness.membership *)
 Theorem membership
-  : forall {K : Type} (compare : K -> K -> Comparison) (v : K),
-      test.member v (empty compare) = false.
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (v : K),
+      test.member v empty = false.
 Proof.
-  intros K compare v.
+  intros K E lt O v.
   simpl test.member, Map.Sorted.test.member, empty in |- *.
-  leibniz (Map.Sorted.Law.emptiness &compare (Menge.Sorted &compare) &v) in |- *.
+  leibniz (Map.Sorted.Law.emptiness (Menge.Sorted &K) &v) in |- *.
   quod idem est.
 Qed.
 
 (* Graph.Directed.Law.emptiness.adjacency *)
 Theorem adjacency
-  : forall {K : Type} (compare : K -> K -> Comparison) (u : K) (v : K),
-      test.edge u v (empty compare) = false.
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (u : K) (v : K),
+      test.edge u v empty = false.
 Proof.
-  intros K compare u v.
+  intros K E lt O u v.
   simpl test.edge, successors, empty in |- *.
-  leibniz (Map.Sorted.Law.emptiness &compare (Menge.Sorted &compare) &u) in |- *.
+  leibniz (Map.Sorted.Law.emptiness (Menge.Sorted &K) &u) in |- *.
   simpl Option.unwrap.or in |- *.
-  ipso (Menge.Sorted.Law.emptiness &compare &v).
+  ipso (Menge.Sorted.Law.emptiness &v).
 Qed.
 
 (* Graph.Directed.Law.emptiness.validity *)
-Theorem validity : forall {K : Type} (compare : K -> K -> Comparison), Valid (empty compare).
+Theorem validity
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}, Valid empty.
 Proof.
-  intros K compare u v h.
+  intros K E lt O u v h.
   simpl Edge in &h.
-  leibniz (emptiness.adjacency &compare &u &v) in &h.
+  leibniz (emptiness.adjacency &u &v) in &h.
   ex &h quodlibet.
 Qed.
 
@@ -1235,11 +1310,11 @@ Module vertex. (* Graph.Directed.Law.insertion.vertex *)
 
 (* Graph.Directed.Law.insertion.vertex.membership *)
 Theorem membership
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (v : K) (x : K) (g : Directed compare),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (v : K) (x : K) (g : Directed K),
       test.member x (insert.vertex v g) = true <-> x = v \/ test.member x g = true.
 Proof.
-  intros K compare lt C v x g.
+  intros K E lt O v x g.
   simpl test.member, insert.vertex in |- *.
   ipso (Map.Sorted.Law.insertion.membership &x &v (successors &v &g) &g).
 Qed.
@@ -1247,37 +1322,37 @@ Qed.
 (* The successors of every vertex stay as they are. *)
 (* Graph.Directed.Law.insertion.vertex.adjacency *)
 Theorem adjacency
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (v : K) (x : K) (y : K) (g : Directed compare),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (v : K) (x : K) (y : K) (g : Directed K),
       test.edge x y (insert.vertex v g) = test.edge x y g.
 Proof.
-  intros K compare lt C v x y g.
+  intros K E lt O v x y g.
   simpl test.edge, insert.vertex in |- *.
-  match (Bool.Law.dichotomy (Ordered.equal_to &compare &x &v)) with | e | n end.
-  - let proof same := modus aequans (Ordered.Law.comparison.equality.reflection &x &v), &e.
+  match (Bool.Law.dichotomy (Comparable.equal_to &x &v)) with | e | n end.
+  - let proof same := modus aequans (Comparable.reflection &x &v), &e.
     leibniz &same in |- *.
     simpl successors in |- *.
     leibniz
       (Map.Sorted.Law.insertion.retrieval &v
-        (Option.unwrap.or (Menge.Sorted.empty &compare) (Map.Sorted.find &v &g)) &g)
+        (Option.unwrap.or Menge.Sorted.empty (Map.Sorted.find &v &g)) &g)
       in |- *.
     quod idem est.
-  - let proof different := modus aequans (Ordered.Law.comparison.equality.refutation &x &v), &n.
+  - let proof different := modus aequans (Comparable.Law.equality.refutation &x &v), &n.
     simpl successors in |- *.
     leibniz
       (Map.Sorted.Law.insertion.independence &x &v
-        (Option.unwrap.or (Menge.Sorted.empty &compare) (Map.Sorted.find &v &g)) &g &different)
+        (Option.unwrap.or Menge.Sorted.empty (Map.Sorted.find &v &g)) &g &different)
       in |- *.
     quod idem est.
 Qed.
 
 (* Graph.Directed.Law.insertion.vertex.validity *)
 Theorem validity
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (v : K) (g : Directed compare),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (v : K) (g : Directed K),
       Valid g -> Valid (insert.vertex v g).
 Proof.
-  intros K compare lt C v g valid x y h.
+  intros K E lt O v g valid x y h.
   simpl Edge in &h.
   leibniz (insertion.vertex.adjacency &v &x &y &g) in &h.
   let proof inside : Contains &y &g := &valid &x &y &h.
@@ -1291,11 +1366,11 @@ Module edge. (* Graph.Directed.Law.insertion.edge *)
 
 (* Graph.Directed.Law.insertion.edge.membership *)
 Theorem membership
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (u : K) (v : K) (x : K) (g : Directed compare),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (u : K) (v : K) (x : K) (g : Directed K),
       test.member x (insert.edge u v g) = true <-> x = u \/ x = v \/ test.member x g = true.
 Proof.
-  intros K compare lt C u v x g.
+  intros K E lt O u v x g.
   simpl test.member, insert.edge in |- *.
   ipso
     (Biconditional.Law.transitivity
@@ -1307,13 +1382,13 @@ Qed.
 
 (* Graph.Directed.Law.insertion.edge.adjacency *)
 Theorem adjacency
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (u : K) (v : K) (x : K) (y : K) (g : Directed compare),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (u : K) (v : K) (x : K) (y : K) (g : Directed K),
       test.edge x y (insert.edge u v g) = true <-> (x = u /\ y = v) \/ test.edge x y g = true.
 Proof.
-  intros K compare lt C u v x y g.
+  intros K E lt O u v x y g.
   lemma here
-    : forall (w : &K) (s : Menge.Sorted &compare) (m : Directed &compare),
+    : forall (w : &K) (s : Menge.Sorted &K) (m : Directed &K),
         successors w (Map.Sorted.insert w s m) = s.
   {
     intros w s m.
@@ -1322,7 +1397,7 @@ Proof.
     quod idem est.
   }
   lemma there
-    : forall (w : &K) (z : &K) (s : Menge.Sorted &compare) (m : Directed &compare),
+    : forall (w : &K) (z : &K) (s : Menge.Sorted &K) (m : Directed &K),
         ~ (w = z) -> successors w (Map.Sorted.insert z s m) = successors w m.
   {
     intros w z s m d.
@@ -1333,8 +1408,8 @@ Proof.
   let proof kept := insertion.vertex.adjacency &v &x &y &g.
   simpl test.edge in &kept.
   simpl test.edge, insert.edge in |- *.
-  match (Bool.Law.dichotomy (Ordered.equal_to &compare &x &u)) with | e | n end.
-  - let proof same := modus aequans (Ordered.Law.comparison.equality.reflection &x &u), &e.
+  match (Bool.Law.dichotomy (Comparable.equal_to &x &u)) with | e | n end.
+  - let proof same := modus aequans (Comparable.reflection &x &u), &e.
     leibniz &same in |- *.
     leibniz &same in &kept.
     leibniz
@@ -1354,7 +1429,7 @@ Proof.
       * match &both with | _ ye end.
         ipso (modus aequans &m, (disjoin &ye, _)).
       * ipso (modus aequans &m, (disjoin _, &found)).
-  - let proof different := modus aequans (Ordered.Law.comparison.equality.refutation &x &u), &n.
+  - let proof different := modus aequans (Comparable.Law.equality.refutation &x &u), &n.
     leibniz
       (&there &x &u (Menge.Sorted.insert &v (successors &u (insert.vertex &v &g)))
         (insert.vertex &v &g) &different)
@@ -1372,11 +1447,11 @@ Qed.
 
 (* Graph.Directed.Law.insertion.edge.validity *)
 Theorem validity
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (u : K) (v : K) (g : Directed compare),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (u : K) (v : K) (g : Directed K),
       Valid g -> Valid (insert.edge u v g).
 Proof.
-  intros K compare lt C u v g valid x y h.
+  intros K E lt O u v g valid x y h.
   simpl Edge in &h.
   modus aequans (insertion.edge.adjacency &u &v &x &y &g), &h |- d.
   simpl Contains in |- *.
@@ -1397,11 +1472,11 @@ Module vertex. (* Graph.Directed.Law.removal.vertex *)
 
 (* Graph.Directed.Law.removal.vertex.membership *)
 Theorem membership
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (v : K) (x : K) (g : Directed compare),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (v : K) (x : K) (g : Directed K),
       test.member x (remove.vertex v g) = true <-> test.member x g = true /\ ~ (x = v).
 Proof.
-  intros K compare lt C v x g.
+  intros K E lt O v x g.
   simpl test.member, remove.vertex in |- *.
   leibniz (Map.Sorted.Law.mapping.membership (Menge.Sorted.remove &v) &x (Map.Sorted.remove &v &g))
     in |- *.
@@ -1410,31 +1485,31 @@ Qed.
 
 (* Graph.Directed.Law.removal.vertex.adjacency *)
 Theorem adjacency
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (v : K) (x : K) (y : K) (g : Directed compare),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (v : K) (x : K) (y : K) (g : Directed K),
       test.edge x y (remove.vertex v g) = true
       <-> test.edge x y g = true /\ ~ (x = v) /\ ~ (y = v).
 Proof.
-  intros K compare lt C v x y g.
+  intros K E lt O v x y g.
   simpl test.edge, remove.vertex, successors in |- *.
   leibniz (Map.Sorted.Law.mapping.search (Menge.Sorted.remove &v) &x (Map.Sorted.remove &v &g)) in |- *.
-  match (Bool.Law.dichotomy (Ordered.equal_to &compare &x &v)) with | e | n end.
-  - let proof same := modus aequans (Ordered.Law.comparison.equality.reflection &x &v), &e.
+  match (Bool.Law.dichotomy (Comparable.equal_to &x &v)) with | e | n end.
+  - let proof same := modus aequans (Comparable.reflection &x &v), &e.
     leibniz &same in |- *.
     leibniz (Map.Sorted.Law.removal.absence &v &g) in |- *.
     simpl Option.map, Option.unwrap.or in |- *.
-    leibniz (Menge.Sorted.Law.emptiness &compare &y) in |- *.
+    leibniz (Menge.Sorted.Law.emptiness &y) in |- *.
     divide et impera.
     + quod est absurdum.
     + intro h.
       match &h with | _ rest end.
       match &rest with | xv _ end.
       ex (&xv (refl &v)) quodlibet.
-  - let proof different := modus aequans (Ordered.Law.comparison.equality.refutation &x &v), &n.
+  - let proof different := modus aequans (Comparable.Law.equality.refutation &x &v), &n.
     leibniz (Map.Sorted.Law.removal.independence &x &v &g &different) in |- *.
     match (Map.Sorted.find &x &g) with | | s end.
     + simpl Option.map, Option.unwrap.or in |- *.
-      leibniz (Menge.Sorted.Law.emptiness &compare &y) in |- *.
+      leibniz (Menge.Sorted.Law.emptiness &y) in |- *.
       divide et impera.
       * quod est absurdum.
       * intro h.
@@ -1455,11 +1530,11 @@ Qed.
 
 (* Graph.Directed.Law.removal.vertex.validity *)
 Theorem validity
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (v : K) (g : Directed compare),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (v : K) (g : Directed K),
       Valid g -> Valid (remove.vertex v g).
 Proof.
-  intros K compare lt C v g valid x y h.
+  intros K E lt O v g valid x y h.
   simpl Edge in &h.
   modus aequans (removal.vertex.adjacency &v &x &y &g), &h |- p.
   match &p with | found rest end.
@@ -1475,21 +1550,21 @@ Module edge. (* Graph.Directed.Law.removal.edge *)
 
 (* Graph.Directed.Law.removal.edge.membership *)
 Theorem membership
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (u : K) (v : K) (x : K) (g : Directed compare),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (u : K) (v : K) (x : K) (g : Directed K),
       test.member x (remove.edge u v g) = test.member x g.
 Proof.
-  intros K compare lt C u v x g.
+  intros K E lt O u v x g.
   simpl test.member, remove.edge in |- *.
   match (Map.Sorted.find &u &g) with | | s end |- f.
   - quod idem est.
-  - match (Bool.Law.dichotomy (Ordered.equal_to &compare &x &u)) with | e | n end.
-    + let proof same := modus aequans (Ordered.Law.comparison.equality.reflection &x &u), &e.
+  - match (Bool.Law.dichotomy (Comparable.equal_to &x &u)) with | e | n end.
+    + let proof same := modus aequans (Comparable.reflection &x &u), &e.
       leibniz &same in |- *.
       simpl Map.Sorted.test.member in |- *.
       leibniz (Map.Sorted.Law.insertion.retrieval &u (Menge.Sorted.remove &v &s) &g), &f in |- *.
       quod idem est.
-    + let proof different := modus aequans (Ordered.Law.comparison.equality.refutation &x &u), &n.
+    + let proof different := modus aequans (Comparable.Law.equality.refutation &x &u), &n.
       simpl Map.Sorted.test.member in |- *.
       leibniz (Map.Sorted.Law.insertion.independence &x &u (Menge.Sorted.remove &v &s) &g &different)
         in |- *.
@@ -1498,13 +1573,13 @@ Qed.
 
 (* Graph.Directed.Law.removal.edge.adjacency *)
 Theorem adjacency
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (u : K) (v : K) (x : K) (y : K) (g : Directed compare),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (u : K) (v : K) (x : K) (y : K) (g : Directed K),
       test.edge x y (remove.edge u v g) = true <-> test.edge x y g = true /\ ~ (x = u /\ y = v).
 Proof.
-  intros K compare lt C u v x y g.
+  intros K E lt O u v x y g.
   lemma here
-    : forall (w : &K) (s : Menge.Sorted &compare) (m : Directed &compare),
+    : forall (w : &K) (s : Menge.Sorted &K) (m : Directed &K),
         successors w (Map.Sorted.insert w s m) = s.
   {
     intros w s m.
@@ -1513,7 +1588,7 @@ Proof.
     quod idem est.
   }
   lemma there
-    : forall (w : &K) (z : &K) (s : Menge.Sorted &compare) (m : Directed &compare),
+    : forall (w : &K) (z : &K) (s : Menge.Sorted &K) (m : Directed &K),
         ~ (w = z) -> successors w (Map.Sorted.insert z s m) = successors w m.
   {
     intros w z s m d.
@@ -1534,13 +1609,13 @@ Proof.
         simpl successors in &h.
         leibniz &f in &h.
         simpl Option.unwrap.or in &h.
-        leibniz (Menge.Sorted.Law.emptiness &compare &y) in &h.
+        leibniz (Menge.Sorted.Law.emptiness &y) in &h.
         ex &h quodlibet.
     + intro h.
       match &h with | found _ end.
       ipso &found.
-  - match (Bool.Law.dichotomy (Ordered.equal_to &compare &x &u)) with | e | n end.
-    + let proof same := modus aequans (Ordered.Law.comparison.equality.reflection &x &u), &e.
+  - match (Bool.Law.dichotomy (Comparable.equal_to &x &u)) with | e | n end.
+    + let proof same := modus aequans (Comparable.reflection &x &u), &e.
       leibniz &same in |- *.
       leibniz (&here &u (Menge.Sorted.remove &v &s) &g) in |- *.
       lemma at' : successors &u &g = &s.
@@ -1571,7 +1646,7 @@ Proof.
           ex (&other (conjoin (refl &u), &ye)) quodlibet.
         }
         ipso (modus aequans &r, (conjoin &found, &yv)).
-    + let proof different := modus aequans (Ordered.Law.comparison.equality.refutation &x &u), &n.
+    + let proof different := modus aequans (Comparable.Law.equality.refutation &x &u), &n.
       leibniz (&there &x &u (Menge.Sorted.remove &v &s) &g &different) in |- *.
       divide et impera.
       * intro h.
@@ -1589,11 +1664,11 @@ Qed.
 
 (* Graph.Directed.Law.removal.edge.validity *)
 Theorem validity
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (u : K) (v : K) (g : Directed compare),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (u : K) (v : K) (g : Directed K),
       Valid g -> Valid (remove.edge u v g).
 Proof.
-  intros K compare lt C u v g valid x y h.
+  intros K E lt O u v g valid x y h.
   simpl Edge in &h.
   modus aequans (removal.edge.adjacency &u &v &x &y &g), &h |- p.
   match &p with | found _ end.
@@ -1611,11 +1686,11 @@ Module vertices. (* Graph.Directed.Law.vertices *)
 
 (* Graph.Directed.Law.vertices.membership *)
 Theorem membership
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (v : K) (g : Directed compare),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (v : K) (g : Directed K),
       test.member v g = true <-> v \in vertices g.
 Proof.
-  intros K compare lt C v g.
+  intros K E lt O v g.
   ipso (Map.Sorted.Law.keys.membership &v &g).
 Qed.
 
@@ -1625,11 +1700,11 @@ Module edges. (* Graph.Directed.Law.edges *)
 
 (* Graph.Directed.Law.edges.adjacency *)
 Theorem adjacency
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (u : K) (v : K) (g : Directed compare),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (u : K) (v : K) (g : Directed K),
       test.edge u v g = true <-> (u \product v) \in edges g.
 Proof.
-  intros K compare lt C u v g.
+  intros K E lt O u v g.
   simpl edges in |- *.
   let proof b
     := List.Law.binding.membership (vertices &g)
@@ -1644,7 +1719,7 @@ Proof.
       simpl test.edge, successors in &h.
       match (Map.Sorted.find &u &g) with | | s end.
       - simpl Option.unwrap.or in &h.
-        leibniz (Menge.Sorted.Law.emptiness &compare &v) in &h.
+        leibniz (Menge.Sorted.Law.emptiness &v) in &h.
         ex &h quodlibet.
       - quod idem est.
     }
@@ -1677,21 +1752,21 @@ Module vertices. (* Graph.Directed.Law.counting.vertices *)
 
 (* Graph.Directed.Law.counting.vertices.specification *)
 Theorem specification
-  : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (g : Directed K),
       count.vertices g = List.length (vertices g).
 Proof.
-  intros K compare g.
+  intros K E lt O g.
   simpl count.vertices, vertices in |- *.
   ipso (symm (Map.Sorted.Law.keys.length &g)).
 Qed.
 
 (* Graph.Directed.Law.counting.vertices.emptiness *)
 Theorem emptiness
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (g : Directed compare),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (g : Directed K),
       count.vertices g = Nat0.Fast.Zero <-> forall (v : K), test.member v g = false.
 Proof.
-  intros K compare lt C g.
+  intros K E lt O g.
   leibniz (counting.vertices.specification &g) in |- *.
   lemma listed : forall (v : &K), test.member v &g = true <-> v \in vertices &g.
   {
@@ -1738,17 +1813,17 @@ Module list. (* Graph.Directed.Law.conversion.list *)
 
 (* Graph.Directed.Law.conversion.list.adjacency *)
 Theorem adjacency
-  : forall {K : Type} (compare : K -> K -> Comparison) {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (l : List (Product K K)) (x : K) (y : K),
-      test.edge x y (convert.from.list compare l) = true
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (l : List (Product K K)) (x : K) (y : K),
+      test.edge x y (convert.from.list l) = true
       <-> (x \product y) \in l.
 Proof.
-  intros K compare lt C l x y.
+  intros K E lt O l x y.
   lemma folded
-    : forall (l' : List (Product &K &K)) (g0 : Directed &compare),
+    : forall (l' : List (Product &K &K)) (g0 : Directed &K),
         test.edge &x &y
           (List.fold.left
-            (fun (g : Directed &compare) (p : Product &K &K) .
+            (fun (g : Directed &K) (p : Product &K &K) .
               insert.edge (Product.first p) (Product.second p) g)
             g0 l')
         = true
@@ -1796,8 +1871,8 @@ Proof.
         * ipso (modus aequans &step, (disjoin _, (modus aequans &added, (disjoin _, &old)))).
   }
   simpl convert.from.list in |- *.
-  let proof f := &folded &l (empty &compare).
-  leibniz (emptiness.adjacency &compare &x &y) in &f.
+  let proof f := &folded &l empty.
+  leibniz (emptiness.adjacency &x &y) in &f.
   divide et impera.
   - intro h.
     modus aequans &f, &h |- d.
@@ -1810,17 +1885,17 @@ Qed.
 
 (* Graph.Directed.Law.conversion.list.validity *)
 Theorem validity
-  : forall {K : Type} (compare : K -> K -> Comparison) {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (l : List (Product K K)),
-      Valid (convert.from.list compare l).
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (l : List (Product K K)),
+      Valid (convert.from.list l).
 Proof.
-  intros K compare lt C l.
+  intros K E lt O l.
   lemma folded
-    : forall (l' : List (Product &K &K)) (g0 : Directed &compare),
+    : forall (l' : List (Product &K &K)) (g0 : Directed &K),
         Valid g0
         -> Valid
             (List.fold.left
-              (fun (g : Directed &compare) (p : Product &K &K) .
+              (fun (g : Directed &K) (p : Product &K &K) .
                 insert.edge (Product.first p) (Product.second p) g)
               g0 l').
   {
@@ -1834,7 +1909,7 @@ Proof.
           (insertion.edge.validity (Product.first &p) (Product.second &p) &g0 &valid)).
   }
   simpl convert.from.list in |- *.
-  ipso (&folded &l (empty &compare) (emptiness.validity &compare)).
+  ipso (&folded &l empty (emptiness.validity)).
 Qed.
 
 End list. (* Graph.Directed.Law.conversion.list *)
@@ -1845,9 +1920,10 @@ Module equivalence. (* Graph.Directed.Law.equivalence *)
 
 (* Graph.Directed.Law.equivalence.reflexivity *)
 Theorem reflexivity
-  : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare), Equivalent g g.
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
+      (g : Directed K), Equivalent g g.
 Proof.
-  intros K compare g.
+  intros K E lt O g.
   simpl Equivalent in |- *.
   divide et impera.
   - intro v.
@@ -1858,11 +1934,11 @@ Qed.
 
 (* Graph.Directed.Law.equivalence.symmetry *)
 Theorem symmetry
-  : forall {K : Type} {compare : K -> K -> Comparison}
-      (g1 : Directed compare) (g2 : Directed compare),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
+      (g1 : Directed K) (g2 : Directed K),
       Equivalent g1 g2 -> Equivalent g2 g1.
 Proof.
-  intros K compare g1 g2 h.
+  intros K E lt O g1 g2 h.
   simpl Equivalent in &h |- *.
   match &h with | m e end.
   divide et impera.
@@ -1874,11 +1950,11 @@ Qed.
 
 (* Graph.Directed.Law.equivalence.transitivity *)
 Theorem transitivity
-  : forall {K : Type} {compare : K -> K -> Comparison}
-      (g1 : Directed compare) (g2 : Directed compare) (g3 : Directed compare),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
+      (g1 : Directed K) (g2 : Directed K) (g3 : Directed K),
       Equivalent g1 g2 -> Equivalent g2 g3 -> Equivalent g1 g3.
 Proof.
-  intros K compare g1 g2 g3 h12 h23.
+  intros K E lt O g1 g2 g3 h12 h23.
   simpl Equivalent in &h12, &h23 |- *.
   match &h12 with | m12 e12 end.
   match &h23 with | m23 e23 end.
@@ -1892,11 +1968,11 @@ Qed.
 (* Two graphs of the same vertices list them alike, the lists being sorted. *)
 (* Graph.Directed.Law.equivalence.reflection *)
 Theorem reflection
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (g1 : Directed compare) (g2 : Directed compare),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (g1 : Directed K) (g2 : Directed K),
       test.equivalent g1 g2 = true <-> Equivalent g1 g2.
 Proof.
-  intros K compare lt C g1 g2.
+  intros K E lt O g1 g2.
   lemma folded
     : forall (p : &K -> Bool) (l : List &K) (a : Bool),
         List.fold.left (fun (b : Bool) (u : &K) . (b && p u)%bool) a l = true
@@ -1964,7 +2040,7 @@ Proof.
   simpl test.equivalent in |- *.
   let proof both
     := Bool.Law.conjunction.truth.specification
-        (List.equal_to (Ordered.equal_to &compare) (vertices &g1) (vertices &g2))
+        (List.equal_to (Comparable.equal_to) (vertices &g1) (vertices &g2))
         (List.fold.left
           (fun (b : Bool) (u : &K) .
             (b && Menge.Sorted.test.equivalent (successors u &g1) (successors u &g2))%bool)
@@ -2009,8 +2085,8 @@ Proof.
           - ipso &f2.
         }
         lemma none
-          : forall (g : Directed &compare),
-              test.member &u g = false -> successors &u g = Menge.Sorted.empty &compare.
+          : forall (g : Directed &K),
+              test.member &u g = false -> successors &u g = Menge.Sorted.empty.
         {
           intros g z.
           simpl test.member, Map.Sorted.test.member in &z.
@@ -2027,7 +2103,7 @@ Proof.
     match &h with | m e end.
     lemma listed : vertices &g1 = vertices &g2.
     {
-      lemma irreflexive : forall (a : &K), Ordered.less_than &compare a a = false.
+      lemma irreflexive : forall (a : &K), Ordered.less_than a a = false.
       {
         intro a.
         lemma le : Closure.Reflexive &lt &a &a.
@@ -2039,15 +2115,15 @@ Proof.
       }
       lemma transitive
         : forall (a : &K) (b : &K) (c : &K),
-            Ordered.less_than &compare a b = true ->
-            Ordered.less_than &compare b c = true ->
-            Ordered.less_than &compare a c = true.
+            Ordered.less_than a b = true ->
+            Ordered.less_than b c = true ->
+            Ordered.less_than a c = true.
       {
         intros a b c ab bc.
-        let proof ab' := modus aequans (Ordered.Law.order.strict.reflection &a &b), &ab.
-        let proof bc' := modus aequans (Ordered.Law.order.strict.reflection &b &c), &bc.
+        let proof ab' := modus aequans (Ordered.reflection &a &b), &ab.
+        let proof bc' := modus aequans (Ordered.reflection &b &c), &bc.
         ipso
-          (modus aequans (Ordered.Law.order.strict.reflection &a &c),
+          (modus aequans (Ordered.reflection &a &c),
             (Ordered.transitivity &a &b &c &ab' &bc')).
       }
       lemma members
@@ -2060,7 +2136,7 @@ Proof.
         ipso (Biconditional.Law.transitivity (Biconditional.Law.symmetry &m1) &m2).
       }
       ipso
-        (List.Law.sortedness.uniqueness (Ordered.less_than &compare) &irreflexive &transitive
+        (List.Law.sortedness.uniqueness (Ordered.less_than) &irreflexive &transitive
           (vertices &g1) (vertices &g2) (Map.Sorted.Law.keys.order &g1) (Map.Sorted.Law.keys.order &g2)
           &members).
     }
@@ -2086,18 +2162,18 @@ Module searching. (* Graph.Directed.Law.searching *)
 
 (* Graph.Directed.Law.searching.extensionality *)
 Local Lemma extensionality
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (g : Directed compare),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (g : Directed K),
       Induction.Step.Extensional (explore g).
 Proof.
-  intros K compare lt C g p f1 f2 h.
+  intros K E lt O g p f1 f2 h.
   match &p with | introduction todo s end.
   match &todo with | | x rest end.
   - quod idem est.
   - simpl explore in |- *.
     lemma both
       : forall (b : Bool) (q : Menge.Sorted.test.member &x &s = b),
-          match b as b' return Menge.Sorted.test.member &x &s = b' -> Menge.Sorted &compare with
+          match b as b' return Menge.Sorted.test.member &x &s = b' -> Menge.Sorted &K with
           | true  =>
               fun (_ : Menge.Sorted.test.member &x &s = true) .
                 &f1 (&rest \product &s) (Law1.measure.skipping &g &x &rest &s)
@@ -2108,7 +2184,7 @@ Proof.
                     (Menge.Sorted.insert &x &s))
                   (Law1.measure.visiting &g &x &rest &s e)
           end q
-          = match b as b' return Menge.Sorted.test.member &x &s = b' -> Menge.Sorted &compare with
+          = match b as b' return Menge.Sorted.test.member &x &s = b' -> Menge.Sorted &K with
             | true  =>
                 fun (_ : Menge.Sorted.test.member &x &s = true) .
                   &f2 (&rest \product &s) (Law1.measure.skipping &g &x &rest &s)
@@ -2130,15 +2206,15 @@ Qed.
 
 (* Graph.Directed.Law.searching.unfolding *)
 Local Lemma unfolding
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (g : Directed compare) (p : Product (List K) (Menge.Sorted compare)),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (g : Directed K) (p : Product (List K) (Menge.Sorted K)),
       search g p
       = explore g p
-          (fun (q : Product (List K) (Menge.Sorted compare))
+          (fun (q : Product (List K) (Menge.Sorted K))
               (_ : Induced (<)%n0 (measure g) q p) .
             search g q).
 Proof.
-  intros K compare lt C g p.
+  intros K E lt O g p.
   ipso
     (WF.Law.recursion.unfolding
       (W := WF.induced.preservation (<)%n0 (measure &g) Nat0_less_than_well_founded)
@@ -2147,30 +2223,30 @@ Qed.
 
 (* Graph.Directed.Law.searching.ending *)
 Local Lemma ending
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (g : Directed compare) (s : Menge.Sorted compare),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (g : Directed K) (s : Menge.Sorted K),
       search g (List.Nil \product s) = s.
 Proof.
-  intros K compare lt C g s.
+  intros K E lt O g s.
   leibniz (searching.unfolding &g (List.Nil \product &s)) in |- *.
   quod idem est.
 Qed.
 
 (* Graph.Directed.Law.searching.skipping *)
 Local Lemma skipping
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (g : Directed compare) (x : K) (rest : List K)
-      (s : Menge.Sorted compare),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (g : Directed K) (x : K) (rest : List K)
+      (s : Menge.Sorted K),
       Menge.Sorted.test.member x s = true ->
       search g ((List.Cons x rest) \product s) = search g (rest \product s).
 Proof.
-  intros K compare lt C g x rest s t.
+  intros K E lt O g x rest s t.
   leibniz (searching.unfolding &g ((List.Cons &x &rest) \product &s)) in |- *.
   simpl explore in |- *.
   lemma convoy
     : forall (b : Bool) (q : Menge.Sorted.test.member &x &s = b),
         b = true ->
-        match b as b' return Menge.Sorted.test.member &x &s = b' -> Menge.Sorted &compare with
+        match b as b' return Menge.Sorted.test.member &x &s = b' -> Menge.Sorted &K with
         | true  => fun (_ : Menge.Sorted.test.member &x &s = true) .
             search &g (&rest \product &s)
         | false => fun (_ : Menge.Sorted.test.member &x &s = false) .
@@ -2190,22 +2266,22 @@ Qed.
 
 (* Graph.Directed.Law.searching.visiting *)
 Local Lemma visiting
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (g : Directed compare) (x : K) (rest : List K)
-      (s : Menge.Sorted compare),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (g : Directed K) (x : K) (rest : List K)
+      (s : Menge.Sorted K),
       Menge.Sorted.test.member x s = false ->
       search g ((List.Cons x rest) \product s)
       = search g
           ((List.concat (Menge.Sorted.convert.into.list (successors x g)) rest) \product
             (Menge.Sorted.insert x s)).
 Proof.
-  intros K compare lt C g x rest s f.
+  intros K E lt O g x rest s f.
   leibniz (searching.unfolding &g ((List.Cons &x &rest) \product &s)) in |- *.
   simpl explore in |- *.
   lemma convoy
     : forall (b : Bool) (q : Menge.Sorted.test.member &x &s = b),
         b = false ->
-        match b as b' return Menge.Sorted.test.member &x &s = b' -> Menge.Sorted &compare with
+        match b as b' return Menge.Sorted.test.member &x &s = b' -> Menge.Sorted &K with
         | true  => fun (_ : Menge.Sorted.test.member &x &s = true) .
             search &g (&rest \product &s)
         | false => fun (_ : Menge.Sorted.test.member &x &s = false) .
@@ -2228,11 +2304,12 @@ Qed.
 (* A vertex reached from a reached one by an edge is reached. *)
 (* Graph.Directed.Law.searching.extension *)
 Local Lemma extension
-  : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (u : K) (x : K)
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (g : Directed K)
+      (u : K) (x : K)
       (w : K),
       Reachable u x g -> Edge x w g -> Reachable u w g.
 Proof.
-  intros K compare g u x w r e.
+  intros K E lt O g u x w r e.
   simpl Reachable in &r |- *.
   match &r with | same | path end.
   - leibniz &same in |- *.
@@ -2247,17 +2324,17 @@ Qed.
  *)
 (* Graph.Directed.Law.searching.soundness *)
 Local Lemma soundness
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (g : Directed compare) (u : K)
-      (p : Product (List K) (Menge.Sorted compare)),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (g : Directed K) (u : K)
+      (p : Product (List K) (Menge.Sorted K)),
       (forall (v : K), Menge.Sorted.test.member v (Product.second p) = true -> Reachable u v g) ->
       (forall (v : K), v \in Product.first p -> Reachable u v g) ->
       forall (v : K), Menge.Sorted.test.member v (search g p) = true -> Reachable u v g.
 Proof.
-  intros K compare lt C g u p.
+  intros K E lt O g u p.
   lemma step
-    : forall (q : Product (List &K) (Menge.Sorted &compare)),
-        (forall (q' : Product (List &K) (Menge.Sorted &compare)),
+    : forall (q : Product (List &K) (Menge.Sorted &K)),
+        (forall (q' : Product (List &K) (Menge.Sorted &K)),
           Induced (<)%n0 (measure &g) q' q ->
           (forall (v : &K),
             Menge.Sorted.test.member v (Product.second q') = true -> Reachable &u v &g) ->
@@ -2312,8 +2389,8 @@ Proof.
         ipso (&IH _ (Law1.measure.visiting &g &x &rest &s &e) &visited' &listed' &v &m).
   }
   ipso
-    (@WF.recursion (Product (List &K) (Menge.Sorted &compare)) (Induced (<)%n0 (measure &g))
-      (fun (q : Product (List &K) (Menge.Sorted &compare)) .
+    (@WF.recursion (Product (List &K) (Menge.Sorted &K)) (Induced (<)%n0 (measure &g))
+      (fun (q : Product (List &K) (Menge.Sorted &K)) .
         (forall (v : &K),
           Menge.Sorted.test.member v (Product.second q) = true -> Reachable &u v &g) ->
         (forall (v : &K), v \in Product.first q -> Reachable &u v &g) ->
@@ -2328,9 +2405,9 @@ Qed.
  *)
 (* Graph.Directed.Law.searching.completeness *)
 Local Lemma completeness
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (g : Directed compare)
-      (p : Product (List K) (Menge.Sorted compare)),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (g : Directed K)
+      (p : Product (List K) (Menge.Sorted K)),
       (forall (w : K) (y : K),
         Menge.Sorted.test.member w (Product.second p) = true -> Edge w y g ->
         Menge.Sorted.test.member y (Product.second p) = true
@@ -2344,10 +2421,10 @@ Local Lemma completeness
             Menge.Sorted.test.member w (search g p) = true -> Edge w y g ->
             Menge.Sorted.test.member y (search g p) = true).
 Proof.
-  intros K compare lt C g p.
+  intros K E lt O g p.
   lemma step
-    : forall (q : Product (List &K) (Menge.Sorted &compare)),
-        (forall (q' : Product (List &K) (Menge.Sorted &compare)),
+    : forall (q : Product (List &K) (Menge.Sorted &K)),
+        (forall (q' : Product (List &K) (Menge.Sorted &K)),
           Induced (<)%n0 (measure &g) q' q ->
           (forall (w : &K) (y : &K),
             Menge.Sorted.test.member w (Product.second q') = true -> Edge w y &g ->
@@ -2480,8 +2557,8 @@ Proof.
           -- ipso &closure.
   }
   ipso
-    (@WF.recursion (Product (List &K) (Menge.Sorted &compare)) (Induced (<)%n0 (measure &g))
-      (fun (q : Product (List &K) (Menge.Sorted &compare)) .
+    (@WF.recursion (Product (List &K) (Menge.Sorted &K)) (Induced (<)%n0 (measure &g))
+      (fun (q : Product (List &K) (Menge.Sorted &K)) .
         (forall (w : &K) (y : &K),
           Menge.Sorted.test.member w (Product.second q) = true -> Edge w y &g ->
           Menge.Sorted.test.member y (Product.second q) = true
@@ -2505,16 +2582,16 @@ Module reachability. (* Graph.Directed.Law.reachability *)
 
 (* Graph.Directed.Law.reachability.reflection *)
 Theorem reflection
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (u : K) (v : K) (g : Directed compare),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (u : K) (v : K) (g : Directed K),
       Assert (test.reachable u v g) <-> Reachable u v g.
 Proof.
-  intros K compare lt C u v g.
+  intros K E lt O u v g.
   lemma nothing
-    : forall (w : &K), Menge.Sorted.test.member w (Menge.Sorted.empty &compare) = true -> Falsum.
+    : forall (w : &K), Menge.Sorted.test.member w Menge.Sorted.empty = true -> Falsum.
   {
     intros w z.
-    leibniz (Menge.Sorted.Law.emptiness &compare &w) in &z.
+    leibniz (Menge.Sorted.Law.emptiness &w) in &z.
     ex &z quodlibet.
   }
   divide et impera.
@@ -2522,7 +2599,7 @@ Proof.
     let proof m := modus aequans (Assert.Law.specification (test.reachable &u &v &g)), &h.
     lemma visited
       : forall (w : &K),
-          Menge.Sorted.test.member w (Menge.Sorted.empty &compare) = true -> Reachable &u w &g.
+          Menge.Sorted.test.member w Menge.Sorted.empty = true -> Reachable &u w &g.
     {
       intros w z.
       ex (&nothing &w &z) quodlibet.
@@ -2539,13 +2616,13 @@ Proof.
     }
     ipso
       (searching.soundness &g &u
-        ((List.Cons &u List.Nil) \product (Menge.Sorted.empty &compare))
+        ((List.Cons &u List.Nil) \product Menge.Sorted.empty)
         &visited &listed &v &m).
   - intro r.
     lemma closed
       : forall (w : &K) (y : &K),
-          Menge.Sorted.test.member w (Menge.Sorted.empty &compare) = true -> Edge w y &g ->
-          Menge.Sorted.test.member y (Menge.Sorted.empty &compare) = true
+          Menge.Sorted.test.member w Menge.Sorted.empty = true -> Edge w y &g ->
+          Menge.Sorted.test.member y Menge.Sorted.empty = true
           \/ y \in (List.Cons &u List.Nil).
     {
       intros w y z f.
@@ -2553,7 +2630,7 @@ Proof.
     }
     let proof all
       := searching.completeness &g
-          ((List.Cons &u List.Nil) \product (Menge.Sorted.empty &compare)) &closed.
+          ((List.Cons &u List.Nil) \product Menge.Sorted.empty) &closed.
     match &all with | _ rest end.
     match &rest with | listed closure end.
     lemma start : Menge.Sorted.test.member &u (reachable &u &g) = true.
@@ -2596,15 +2673,16 @@ Module arranging. (* Graph.Directed.Law.arranging *)
 
 (* Graph.Directed.Law.arranging.origin *)
 Local Lemma origin
-  : forall {K : Type} {compare : K -> K -> Comparison} (u : K) (v : K) (g : Directed compare),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (u : K) (v : K)
+      (g : Directed K),
       Edge u v g -> Contains u g.
 Proof.
-  intros K compare u v g h.
+  intros K E lt O u v g h.
   simpl Contains, test.member, Map.Sorted.test.member in |- *.
   simpl Edge, test.edge, successors in &h.
   match (Map.Sorted.find &u &g) with | | s end.
   - simpl Option.unwrap.or in &h.
-    leibniz (Menge.Sorted.Law.emptiness &compare &v) in &h.
+    leibniz (Menge.Sorted.Law.emptiness &v) in &h.
     ex &h quodlibet.
   - quod idem est.
 Qed.
@@ -2613,11 +2691,12 @@ Module entering. (* Graph.Directed.Law.arranging.entering *)
 
 (* Graph.Directed.Law.arranging.entering.absence *)
 Local Lemma absence
-  : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (v : K)
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (g : Directed K)
+      (v : K)
       (l : List K),
       entered g v l = false -> forall (u : K), u \in l -> ~ Edge u v g.
 Proof.
-  intros K compare g v l.
+  intros K E lt O g v l.
   match &l with | | x l' by IH end per List.induction.
   - quod est absurdum.
   - simpl entered in |- *.
@@ -2635,11 +2714,12 @@ Qed.
 
 (* Graph.Directed.Law.arranging.entering.presence *)
 Local Lemma presence
-  : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (v : K)
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (g : Directed K)
+      (v : K)
       (l : List K),
       entered g v l = true -> forsome (u : K), u \in l /\ Edge u v g.
 Proof.
-  intros K compare g v l.
+  intros K E lt O g v l.
   match &l with | | x l' by IH end per List.induction.
   - simpl entered in |- *.
     quod est absurdum.
@@ -2664,11 +2744,12 @@ End entering. (* Graph.Directed.Law.arranging.entering *)
 
 (* Graph.Directed.Law.arranging.selection *)
 Local Lemma selection
-  : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (l : List K)
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (g : Directed K)
+      (l : List K)
       (c : List K) (s : K),
       source g l c = Some s -> s \in c /\ entered g s l = false.
 Proof.
-  intros K compare g l c s.
+  intros K E lt O g l c s.
   match &c with | | v c' by IH end per List.induction.
   - simpl source in |- *.
     quod est absurdum.
@@ -2689,11 +2770,12 @@ Qed.
 
 (* Graph.Directed.Law.arranging.exhaustion *)
 Local Lemma exhaustion
-  : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (l : List K)
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (g : Directed K)
+      (l : List K)
       (c : List K),
       source g l c = None -> forall (v : K), v \in c -> entered g v l = true.
 Proof.
-  intros K compare g l c.
+  intros K E lt O g l c.
   match &c with | | w c' by IH end per List.induction.
   - quod est absurdum.
   - simpl source in |- *.
@@ -2708,32 +2790,32 @@ Qed.
 
 (* Graph.Directed.Law.arranging.exclusion *)
 Local Lemma exclusion
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (s : K) (l : List K) (v : K),
-      v \in others compare s l <-> v \in l /\ ~ (v = s).
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (s : K) (l : List K) (v : K),
+      v \in others s l <-> v \in l /\ ~ (v = s).
 Proof.
-  intros K compare lt C s l v.
+  intros K E lt O s l v.
   simpl others in |- *.
   let proof f
     := List.Law.filtering.specification
-        (fun (w : &K) . Bool.negate (Ordered.equal_to &compare w &s)) &v &l.
+        (fun (w : &K) . Bool.negate (Comparable.equal_to w &s)) &v &l.
   divide et impera.
   - intro h.
     modus aequans &f, &h |- d.
     match &d with | inside kept end.
-    let proof kept' : Bool.negate (Ordered.equal_to &compare &v &s) = true := &kept.
+    let proof kept' : Bool.negate (Comparable.equal_to &v &s) = true := &kept.
     divide et impera.
     + ipso &inside.
-    + match (Ordered.equal_to &compare &v &s) with | | end |- q.
+    + match (Comparable.equal_to &v &s) with | true | false end |- q.
       * ex &kept' quodlibet.
-      * ipso (modus aequans (Ordered.Law.comparison.equality.refutation &v &s), &q).
+      * ipso (modus aequans (Comparable.Law.equality.refutation &v &s), &q).
   - intro h.
     match &h with | inside other end.
-    lemma q : Ordered.equal_to &compare &v &s = false.
+    lemma q : Comparable.equal_to &v &s = false.
     {
-      ipso (modus aequans (Ordered.Law.comparison.equality.refutation &v &s), &other).
+      ipso (modus aequans (Comparable.Law.equality.refutation &v &s), &other).
     }
-    lemma kept : Bool.negate (Ordered.equal_to &compare &v &s) = true.
+    lemma kept : Bool.negate (Comparable.equal_to &v &s) = true.
     {
       leibniz &q in |- *.
       quod idem est.
@@ -2807,30 +2889,30 @@ Qed.
 (* [x :: l] without one of its vertices is bounded where [l] is. *)
 (* Graph.Directed.Law.arranging.bounding.strictness *)
 Local Lemma strictness
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (s : K) (l : List K) (x : K) (fuel : Nat0),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (s : K) (l : List K) (x : K) (fuel : Nat0),
       s \in (x :: l)%list -> Bounded l fuel ->
-      Bounded (others compare s (x :: l)%list) fuel.
+      Bounded (others s (x :: l)%list) fuel.
 Proof.
-  intros K compare lt C s l.
+  intros K E lt O s l.
   match &l with | | y l' by IH end per List.induction.
   - intros x fuel c b.
     simpl others, List.filter in |- *.
-    match (Ordered.equal_to &compare &x &s) with | | end |- q.
+    match (Comparable.equal_to &x &s) with | true | false end |- q.
     + ipso I.
     + match &c with | same | z end.
-      * let proof other := modus aequans (Ordered.Law.comparison.equality.refutation &x &s), &q.
+      * let proof other := modus aequans (Comparable.Law.equality.refutation &x &s), &q.
         ex (&other (symm &same)) quodlibet.
       * ex &z quodlibet.
   - intros x fuel c b.
     simpl others, List.filter in |- *.
-    match (Ordered.equal_to &compare &x &s) with | | end |- q.
+    match (Comparable.equal_to &x &s) with | true | false end |- q.
     + ipso
         (arranging.bounding.filtering
-          (fun (v : &K) . Bool.negate (Ordered.equal_to &compare v &s)) (&y :: &l')%list &fuel
+          (fun (v : &K) . Bool.negate (Comparable.equal_to v &s)) (&y :: &l')%list &fuel
           &b).
     + match &c with | same | later end.
-      * let proof other := modus aequans (Ordered.Law.comparison.equality.refutation &x &s), &q.
+      * let proof other := modus aequans (Comparable.Law.equality.refutation &x &s), &q.
         ex (&other (symm &same)) quodlibet.
       * match &fuel with | | r end.
         -- ex &b quodlibet.
@@ -2872,10 +2954,11 @@ Module stepping. (* Graph.Directed.Law.arranging.stepping *)
 
 (* Graph.Directed.Law.arranging.stepping.emptiness *)
 Local Lemma emptiness
-  : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (fuel : Nat0),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (g : Directed K)
+      (fuel : Nat0),
       arrange g fuel (@List.Nil K) = Some List.Nil.
 Proof.
-  intros K compare g fuel.
+  intros K E lt O g fuel.
   match &fuel with | | p end.
   - quod idem est.
   - match &p with | | p' end.
@@ -2885,37 +2968,39 @@ Qed.
 
 (* Graph.Directed.Law.arranging.stepping.last *)
 Local Lemma last
-  : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (x : K)
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (g : Directed K)
+      (x : K)
       (l : List K),
       arrange g (Nat0.Positive Nat.One) (x :: l)%list
       = match source g (x :: l)%list (x :: l)%list with
         | None   => None
         | Some s =>
-            match finish (others compare s (x :: l)%list) with
+            match finish (others s (x :: l)%list) with
             | None       => None
             | Some order => Some (s :: order)%list
             end
         end.
 Proof.
-  intros K compare g x l.
+  intros K E lt O g x l.
   quod idem est.
 Qed.
 
 (* Graph.Directed.Law.arranging.stepping.next *)
 Local Lemma next
-  : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (fuel : Nat)
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (g : Directed K)
+      (fuel : Nat)
       (x : K) (l : List K),
       arrange g (Nat0.Positive (Nat.Successor fuel)) (x :: l)%list
       = match source g (x :: l)%list (x :: l)%list with
         | None   => None
         | Some s =>
-            match arrange g (Nat0.Positive fuel) (others compare s (x :: l)%list) with
+            match arrange g (Nat0.Positive fuel) (others s (x :: l)%list) with
             | None       => None
             | Some order => Some (s :: order)%list
             end
         end.
 Proof.
-  intros K compare g fuel x l.
+  intros K E lt O g fuel x l.
   quod idem est.
 Qed.
 
@@ -2923,14 +3008,14 @@ End stepping. (* Graph.Directed.Law.arranging.stepping *)
 
 (* Graph.Directed.Law.arranging.emptiness *)
 Local Lemma emptiness
-  : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (g : Directed K),
       (forall (v : K), v \in @List.Nil K <-> v \in @List.Nil K)
       /\ (forall (l1 : List K) (v : K) (l2 : List K),
             @List.Nil K = (l1 ++ v :: l2)%list ->
             ~ (v \in l2)
             /\ (forall (u : K), u \in (v :: l2)%list -> ~ Edge u v g)).
 Proof.
-  intros K compare g.
+  intros K E lt O g.
   divide et impera.
   - intro v.
     divide et impera.
@@ -2948,13 +3033,13 @@ Qed.
 (* [s] followed by what is left of [l] without [s] holds what [l] holds. *)
 (* Graph.Directed.Law.arranging.covering *)
 Local Lemma covering
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (s : K) (rest : List K) (l : List K),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (s : K) (rest : List K) (l : List K),
       s \in l ->
-      (forall (v : K), v \in rest <-> v \in others compare s l) ->
+      (forall (v : K), v \in rest <-> v \in others s l) ->
       forall (v : K), v \in (s :: rest)%list <-> v \in l.
 Proof.
-  intros K compare lt C s rest l inside covered v.
+  intros K E lt O s rest l inside covered v.
   divide et impera.
   - intro h.
     match &h with | same | later end.
@@ -2964,9 +3049,9 @@ Proof.
       match (modus aequans (arranging.exclusion &s &l &v), &o) with | i _ end.
       ipso &i.
   - intro h.
-    match (Bool.Law.dichotomy (Ordered.equal_to &compare &v &s)) with | q | q end.
-    + ipso (disjoin (modus aequans (Ordered.Law.comparison.equality.reflection &v &s), &q), _).
-    + let proof other := modus aequans (Ordered.Law.comparison.equality.refutation &v &s), &q.
+    match (Bool.Law.dichotomy (Comparable.equal_to &v &s)) with | q | q end.
+    + ipso (disjoin (modus aequans (Comparable.reflection &v &s), &q), _).
+    + let proof other := modus aequans (Comparable.Law.equality.refutation &v &s), &q.
       let proof o := modus aequans (arranging.exclusion &s &l &v), (conjoin &h, &other).
       ipso (disjoin _, (modus aequans (&covered &v), &o)).
 Qed.
@@ -2976,10 +3061,10 @@ Qed.
  *)
 (* Graph.Directed.Law.arranging.ordering *)
 Local Lemma ordering
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (g : Directed compare) (s : K) (rest : List K) (l : List K),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (g : Directed K) (s : K) (rest : List K) (l : List K),
       (forall (u : K), u \in l -> ~ Edge u s g) ->
-      (forall (v : K), v \in rest <-> v \in others compare s l) ->
+      (forall (v : K), v \in rest <-> v \in others s l) ->
       (forall (v : K), v \in (s :: rest)%list <-> v \in l) ->
       (forall (l1 : List K) (v : K) (l2 : List K),
         rest = (l1 ++ v :: l2)%list ->
@@ -2990,7 +3075,7 @@ Local Lemma ordering
         ~ (v \in l2)
         /\ (forall (u : K), u \in (v :: l2)%list -> ~ Edge u v g).
 Proof.
-  intros K compare lt C g s rest l blocked covered coverage ordered l1 v l2.
+  intros K E lt O g s rest l blocked covered coverage ordered l1 v l2.
   match &l1 with | | y l1' end.
   - simpl List.concat in |- *.
     intro e.
@@ -3016,10 +3101,10 @@ Qed.
  *)
 (* Graph.Directed.Law.arranging.placing *)
 Local Lemma placing
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (g : Directed compare) (l : List K) (s : K) (rest : List K),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (g : Directed K) (l : List K) (s : K) (rest : List K),
       source g l l = Some s ->
-      (forall (v : K), v \in rest <-> v \in others compare s l) ->
+      (forall (v : K), v \in rest <-> v \in others s l) ->
       (forall (l1 : List K) (v : K) (l2 : List K),
         rest = (l1 ++ v :: l2)%list ->
         ~ (v \in l2)
@@ -3030,7 +3115,7 @@ Local Lemma placing
             ~ (v \in l2)
             /\ (forall (u : K), u \in (v :: l2)%list -> ~ Edge u v g)).
 Proof.
-  intros K compare lt C g l s rest choice covered ordered.
+  intros K E lt O g l s rest choice covered ordered.
   match (arranging.selection &g &l &l &s &choice) with | inside free end.
   let proof blocked := arranging.entering.absence &g &s &l &free.
   let proof coverage := arranging.covering &s &rest &l &inside &covered.
@@ -3044,8 +3129,8 @@ Qed.
  *)
 (* Graph.Directed.Law.arranging.soundness *)
 Local Lemma soundness
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (g : Directed compare) (fuel : Nat0) (l : List K)
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (g : Directed K) (fuel : Nat0) (l : List K)
       (order : List K),
       arrange g fuel l = Some order ->
       (forall (v : K), v \in order <-> v \in l)
@@ -3054,7 +3139,7 @@ Local Lemma soundness
             ~ (v \in l2)
             /\ (forall (u : K), u \in (v :: l2)%list -> ~ Edge u v g)).
 Proof.
-  intros K compare lt C g fuel.
+  intros K E lt O g fuel.
   match &fuel with | | p end.
   - intros l order.
     match &l with | | x l' end.
@@ -3077,20 +3162,20 @@ Proof.
         --
           quod est absurdum.
         --
-          match (finish (others &compare &s (&x :: &l')%list)) with | | rest end |- r.
+          match (finish (others &s (&x :: &l')%list)) with | | rest end |- r.
           ++
             quod est absurdum.
           ++
             intro e.
             leibniz <- (Option.Law.some.injectivity &e) in |- *.
-            match (arranging.finishing.emptiness (others &compare &s (&x :: &l')%list) &rest &r)
+            match (arranging.finishing.emptiness (others &s (&x :: &l')%list) &rest &r)
               with | none empty end.
             leibniz &empty in |- *.
             match (arranging.emptiness &g) with | _ ordered end.
             lemma covered
               : forall (v : &K),
                   v \in @List.Nil &K
-                  <-> v \in others &compare &s (&x :: &l')%list.
+                  <-> v \in others &s (&x :: &l')%list.
             {
               intro v.
               leibniz &none in |- *.
@@ -3111,14 +3196,14 @@ Proof.
         --
           quod est absurdum.
         --
-          match (arrange &g (Nat0.Positive &q) (others &compare &s (&x :: &l')%list))
+          match (arrange &g (Nat0.Positive &q) (others &s (&x :: &l')%list))
           with | | rest end |- r.
           ++
             quod est absurdum.
           ++
             intro e.
             leibniz <- (Option.Law.some.injectivity &e) in |- *.
-            match (&IH (others &compare &s (&x :: &l')%list) &rest &r) with | covered ordered end.
+            match (&IH (others &s (&x :: &l')%list) &rest &r) with | covered ordered end.
             ipso (arranging.placing &g (&x :: &l')%list &s &rest &choice &covered &ordered).
 Qed.
 
@@ -3127,14 +3212,15 @@ Qed.
  *)
 (* Graph.Directed.Law.arranging.cycle *)
 Local Lemma cycle
-  : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (l : List K),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (g : Directed K)
+      (l : List K),
       (forsome (w : K), w \in l) ->
       (forall (m : K), m \in l ->
         forsome (u : K),
           u \in l /\ Closure.Transitive (fun (x : K) (y : K) . Edge x y g) u m) ->
       forsome (v : K), Closure.Transitive (fun (x : K) (y : K) . Edge x y g) v v.
 Proof.
-  intros K compare g l.
+  intros K E lt O g l.
   match &l with | | x l' by IH end per List.induction.
   - intros w all.
     match &w with | introduction w' inside end.
@@ -3170,11 +3256,12 @@ Qed.
 (* Where no vertex of [x :: l] is a source of it, [g] has a cycle. *)
 (* Graph.Directed.Law.arranging.stuck *)
 Local Lemma stuck
-  : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (x : K)
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (g : Directed K)
+      (x : K)
       (l : List K),
       Acyclic g -> source g (x :: l)%list (x :: l)%list = None -> Falsum.
 Proof.
-  intros K compare g x l a choice.
+  intros K E lt O g x l a choice.
   let proof none := arranging.exhaustion &g (&x :: &l)%list (&x :: &l)%list &choice.
   lemma all
     : forall (m : &K), m \in (&x :: &l)%list ->
@@ -3201,11 +3288,11 @@ Qed.
  *)
 (* Graph.Directed.Law.arranging.completeness *)
 Local Lemma completeness
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (g : Directed compare) (fuel : Nat0) (l : List K),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (g : Directed K) (fuel : Nat0) (l : List K),
       Acyclic g -> Bounded l fuel -> arrange g fuel l = None -> Falsum.
 Proof.
-  intros K compare lt C g fuel.
+  intros K E lt O g fuel.
   match &fuel with | | p end.
   - intros l a b e.
     ipso (arranging.finishing.boundedness &l &b &e).
@@ -3220,13 +3307,13 @@ Proof.
           intro e.
           ipso (arranging.stuck &g &x &l' &a &choice).
         --
-          match (finish (others &compare &s (&x :: &l')%list)) with | | rest end |- r.
+          match (finish (others &s (&x :: &l')%list)) with | | rest end |- r.
           ++
             intro e.
             match (arranging.selection &g (&x :: &l')%list (&x :: &l')%list &s &choice)
               with | inside _ end.
             ipso
-              (arranging.finishing.boundedness (others &compare &s (&x :: &l')%list)
+              (arranging.finishing.boundedness (others &s (&x :: &l')%list)
                 (arranging.bounding.strictness &s &l' &x Nat0.Zero &inside &b) &r).
           ++
             quod est absurdum.
@@ -3240,14 +3327,14 @@ Proof.
           intro e.
           ipso (arranging.stuck &g &x &l' &a &choice).
         --
-          match (arrange &g (Nat0.Positive &q) (others &compare &s (&x :: &l')%list))
+          match (arrange &g (Nat0.Positive &q) (others &s (&x :: &l')%list))
           with | | rest end |- r.
           ++
             intro e.
             match (arranging.selection &g (&x :: &l')%list (&x :: &l')%list &s &choice)
               with | inside _ end.
             ipso
-              (&IH (others &compare &s (&x :: &l')%list) &a
+              (&IH (others &s (&x :: &l')%list) &a
                 (arranging.bounding.strictness &s &l' &x (Nat0.Positive &q) &inside &b) &r).
           ++
             quod est absurdum.
@@ -3256,10 +3343,11 @@ Qed.
 (* A graph with a topological order has no cycle. *)
 (* Graph.Directed.Law.arranging.acyclicity *)
 Local Lemma acyclicity
-  : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (order : List K),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (g : Directed K)
+      (order : List K),
       Topological order g -> Acyclic g.
 Proof.
-  intros K compare g order h.
+  intros K E lt O g order h.
   match &h with | covered ordered end.
   lemma split
     : forall (a : &K) (l : List &K),
@@ -3380,11 +3468,11 @@ Module topological. (* Graph.Directed.Law.sorting.topological *)
 
 (* Graph.Directed.Law.sorting.topological.soundness *)
 Theorem soundness
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (g : Directed compare) (l : List K),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (g : Directed K) (l : List K),
       sort.topological g = Some l -> Topological l g.
 Proof.
-  intros K compare lt C g l e.
+  intros K E lt O g l e.
   match
     (arranging.soundness &g (Nat0.Fast.convert.into.nat0 (count.vertices &g)) (vertices &g) &l &e)
     with | covered ordered end.
@@ -3401,11 +3489,11 @@ Qed.
 
 (* Graph.Directed.Law.sorting.topological.failure *)
 Theorem failure
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (g : Directed compare),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (g : Directed K),
       sort.topological g = None <-> ~ Acyclic g.
 Proof.
-  intros K compare lt C g.
+  intros K E lt O g.
   divide et impera.
   - intro e.
     simpl (~ _) in |- *.
@@ -3432,11 +3520,11 @@ Module acyclicity. (* Graph.Directed.Law.acyclicity *)
 
 (* Graph.Directed.Law.acyclicity.reflection *)
 Theorem reflection
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (g : Directed compare),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (g : Directed K),
       Assert (test.acyclic g) <-> Acyclic g.
 Proof.
-  intros K compare lt C g.
+  intros K E lt O g.
   simpl test.acyclic, Option.test.some in |- *.
   match (sort.topological &g) with | | l end |- e.
   - divide et impera.
@@ -3492,7 +3580,8 @@ Qed.
 
 (* Graph.Directed.Law.walking.extension *)
 Local Lemma extension
-  : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (r : List K) (x : K),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (g : Directed K)
+      (r : List K) (x : K),
       Back (r ++ x :: [])%list g
       <-> Back r g /\ Contains x g
           /\ (match bottom r with
@@ -3500,7 +3589,7 @@ Local Lemma extension
               | Some w => Edge x w g
               end).
 Proof.
-  intros K compare g r x.
+  intros K E lt O g r x.
   match &r with | | v r' by IH end per List.induction.
   - divide et impera.
     + intro h.
@@ -3539,10 +3628,11 @@ Qed.
 
 (* Graph.Directed.Law.walking.reversal *)
 Local Lemma reversal
-  : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (l : List K),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (g : Directed K)
+      (l : List K),
       Walk l g <-> Back (List.reverse l) g.
 Proof.
-  intros K compare g l.
+  intros K E lt O g l.
   match &l with | | x l' by IH end per List.induction.
   - divide et impera.
     + intro h.
@@ -3610,13 +3700,14 @@ Qed.
 (* A walk read backward, turned around, is a walk from its bottom to its head. *)
 (* Graph.Directed.Law.walking.forward *)
 Local Lemma forward
-  : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (p : List K)
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (g : Directed K)
+      (p : List K)
       (u : K) (v : K),
       Back p g -> List.head p = Some v -> bottom p = Some u ->
       Walk (List.reverse p) g /\ List.head (List.reverse p) = Some u
       /\ List.last (List.reverse p) = Some v.
 Proof.
-  intros K compare g p u v b hp bp.
+  intros K E lt O g p u v b hp bp.
   divide et impera.
   - lemma b' : Back (List.reverse (List.reverse &p)) &g.
     {
@@ -3636,13 +3727,14 @@ Qed.
 (* A walk turned around is a walk read backward, from its last vertex to its first. *)
 (* Graph.Directed.Law.walking.backward *)
 Local Lemma backward
-  : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (l : List K)
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (g : Directed K)
+      (l : List K)
       (u : K) (v : K),
       Walk l g -> List.head l = Some u -> List.last l = Some v ->
       Back (List.reverse l) g /\ List.head (List.reverse l) = Some v
       /\ bottom (List.reverse l) = Some u.
 Proof.
-  intros K compare g l u v w hl ll.
+  intros K E lt O g l u v w hl ll.
   divide et impera.
   - ipso (modus aequans (walking.reversal &g &l), &w).
   - divide et impera.
@@ -3889,11 +3981,11 @@ End bounding. (* Graph.Directed.Law.layering.bounding *)
 
 (* Graph.Directed.Law.layering.membership *)
 Local Lemma membership
-  : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} (k : K)
-      (m : Map.Sorted compare V),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type} (k : K)
+      (m : Map.Sorted K V),
       Map.Sorted.test.member k m = true <-> forsome (v : V), Map.Sorted.find k m = Some v.
 Proof.
-  intros K compare V k m.
+  intros K E lt O V k m.
   simpl Map.Sorted.test.member in |- *.
   match (Map.Sorted.find &k &m) with | | v end |- e.
   - divide et impera.
@@ -3913,9 +4005,9 @@ Module admitting. (* Graph.Directed.Law.layering.admitting *)
 
 (* Graph.Directed.Law.layering.admitting.step *)
 Local Lemma step
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (g : Directed compare) (y : K) (s : List K)
-      (c : List (List K)) (N : List (List K)) (T : Map.Sorted compare (List K)),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (g : Directed K) (y : K) (s : List K)
+      (c : List (List K)) (N : List (List K)) (T : Map.Sorted K (List K)),
       admit g ((y :: s) :: c)%list N T
       = match Map.Sorted.test.member y g with
         | true  =>
@@ -3926,38 +4018,38 @@ Local Lemma step
         | false => admit g c N T
         end.
 Proof.
-  intros K compare lt C g y s c N T.
+  intros K E lt O g y s c N T.
   quod idem est.
 Qed.
 
 (* Graph.Directed.Law.layering.admitting.insertion *)
 Local Lemma insertion
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (T : Map.Sorted compare (List K)) (y : K) (q : List K) (v : K)
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (T : Map.Sorted K (List K)) (y : K) (q : List K) (v : K)
       (p : List K),
       Map.Sorted.test.member y T = false -> Map.Sorted.find v T = Some p ->
       Map.Sorted.find v (Map.Sorted.insert y q T) = Some p.
 Proof.
-  intros K compare lt C T y q v p n e.
-  match (Bool.Law.dichotomy (Ordered.equal_to &compare &v &y)) with | t | f end.
-  - let proof same := modus aequans (Ordered.Law.comparison.equality.reflection &v &y), &t.
+  intros K E lt O T y q v p n e.
+  match (Bool.Law.dichotomy (Comparable.equal_to &v &y)) with | t | f end.
+  - let proof same := modus aequans (Comparable.reflection &v &y), &t.
     leibniz &same in &e.
     let proof mem := modus aequans (layering.membership &y &T), (Exists.introduction &p &e).
     leibniz &n in &mem.
     ex &mem quodlibet.
-  - let proof other := modus aequans (Ordered.Law.comparison.equality.refutation &v &y), &f.
+  - let proof other := modus aequans (Comparable.Law.equality.refutation &v &y), &f.
     leibniz (Map.Sorted.Law.insertion.independence &v &y &q &T &other) in |- *.
     ipso &e.
 Qed.
 
 (* Graph.Directed.Law.layering.admitting.persistence *)
 Local Lemma persistence
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (g : Directed compare) (c : List (List K)) (N : List (List K))
-      (T : Map.Sorted compare (List K)) (v : K) (p : List K),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (g : Directed K) (c : List (List K)) (N : List (List K))
+      (T : Map.Sorted K (List K)) (v : K) (p : List K),
       Map.Sorted.find v T = Some p -> Map.Sorted.find v (Product.second (admit g c N T)) = Some p.
 Proof.
-  intros K compare lt C g c.
+  intros K E lt O g c.
   match &c with | | q c' by IH end per List.induction.
   - ut supra.
   - intros N T v p e.
@@ -3976,13 +4068,13 @@ Qed.
 
 (* Graph.Directed.Law.layering.admitting.keeping *)
 Local Lemma keeping
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (g : Directed compare) (c : List (List K)) (N : List (List K))
-      (T : Map.Sorted compare (List K)) (v : K),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (g : Directed K) (c : List (List K)) (N : List (List K))
+      (T : Map.Sorted K (List K)) (v : K),
       Map.Sorted.test.member v T = true ->
       Map.Sorted.test.member v (Product.second (admit g c N T)) = true.
 Proof.
-  intros K compare lt C g c N T v h.
+  intros K E lt O g c N T v h.
   match (modus aequans (layering.membership &v &T), &h) with | introduction p e end.
   ipso
     (modus aequans (layering.membership &v (Product.second (admit &g &c &N &T))),
@@ -3991,15 +4083,15 @@ Qed.
 
 (* Graph.Directed.Law.layering.admitting.origin *)
 Local Lemma origin
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (g : Directed compare) (c : List (List K)) (N : List (List K))
-      (T : Map.Sorted compare (List K)) (v : K) (p : List K),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (g : Directed K) (c : List (List K)) (N : List (List K))
+      (T : Map.Sorted K (List K)) (v : K) (p : List K),
       Map.Sorted.find v (Product.second (admit g c N T)) = Some p ->
       Map.Sorted.find v T = Some p
       \/ (p \in c /\ List.head p = Some v /\ Contains v g
           /\ Map.Sorted.test.member v T = false).
 Proof.
-  intros K compare lt C g c.
+  intros K E lt O g c.
   match &c with | | q c' by IH end per List.induction.
   - intros N T v p e.
     disj &e, _.
@@ -4029,9 +4121,9 @@ Proof.
           match (&IH ((&y :: &s) :: &N)%list (Map.Sorted.insert &y (&y :: &s)%list &T) &v &p &e)
           with | old | new end.
           ++
-            match (Bool.Law.dichotomy (Ordered.equal_to &compare &v &y)) with | t | f end.
+            match (Bool.Law.dichotomy (Comparable.equal_to &v &y)) with | t | f end.
             **
-              let proof same := modus aequans (Ordered.Law.comparison.equality.reflection &v &y), &t.
+              let proof same := modus aequans (Comparable.reflection &v &y), &t.
               leibniz &same in &old |- *.
               leibniz (Map.Sorted.Law.insertion.retrieval &y (&y :: &s)%list &T) in &old.
               let proof pe := Option.Law.some.injectivity &old.
@@ -4041,7 +4133,7 @@ Proof.
                   (conjoin (disjoin (refl _), _),
                     (conjoin (refl _), (conjoin &m, &n)))).
             **
-              let proof other := modus aequans (Ordered.Law.comparison.equality.refutation &v &y), &f.
+              let proof other := modus aequans (Comparable.Law.equality.refutation &v &y), &f.
               leibniz (Map.Sorted.Law.insertion.independence &v &y (&y :: &s)%list &T &other) in &old.
               disj &old, _.
           ++
@@ -4070,12 +4162,12 @@ Qed.
 
 (* Graph.Directed.Law.layering.admitting.absence *)
 Local Lemma absence
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (T : Map.Sorted compare (List K)) (y : K) (q : List K) (v : K),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (T : Map.Sorted K (List K)) (y : K) (q : List K) (v : K),
       Map.Sorted.test.member v (Map.Sorted.insert y q T) = false ->
       Map.Sorted.test.member v T = false.
 Proof.
-  intros K compare lt C T y q v h.
+  intros K E lt O T y q v h.
   match (Bool.Law.dichotomy (Map.Sorted.test.member &v &T)) with | t | f end.
   - lemma both : Map.Sorted.test.member &v (Map.Sorted.insert &y &q &T) = true.
     {
@@ -4088,9 +4180,9 @@ Qed.
 
 (* Graph.Directed.Law.layering.admitting.frontier *)
 Local Lemma frontier
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (g : Directed compare) (c : List (List K)) (N : List (List K))
-      (T : Map.Sorted compare (List K)) (q : List K),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (g : Directed K) (c : List (List K)) (N : List (List K))
+      (T : Map.Sorted K (List K)) (q : List K),
       q \in Product.first (admit g c N T) ->
       q \in N
       \/ (q \in c
@@ -4099,7 +4191,7 @@ Local Lemma frontier
                 /\ Map.Sorted.find v (Product.second (admit g c N T)) = Some q
                 /\ Map.Sorted.test.member v T = false).
 Proof.
-  intros K compare lt C g c.
+  intros K E lt O g c.
   match &c with | | q0 c' by IH end per List.induction.
   - intros N T q h.
     disj &h, _.
@@ -4156,13 +4248,13 @@ Qed.
 
 (* Graph.Directed.Law.layering.admitting.coverage *)
 Local Lemma coverage
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (g : Directed compare) (c : List (List K)) (N : List (List K))
-      (T : Map.Sorted compare (List K)) (q : List K) (y : K),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (g : Directed K) (c : List (List K)) (N : List (List K))
+      (T : Map.Sorted K (List K)) (q : List K) (y : K),
       q \in c -> List.head q = Some y -> Contains y g ->
       Map.Sorted.test.member y (Product.second (admit g c N T)) = true.
 Proof.
-  intros K compare lt C g c.
+  intros K E lt O g c.
   match &c with | | q0 c' by IH end per List.induction.
   - quod est absurdum.
   - intros N T q y h hd cy.
@@ -4212,12 +4304,12 @@ Qed.
 
 (* Graph.Directed.Law.layering.admitting.retention *)
 Local Lemma retention
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (g : Directed compare) (c : List (List K)) (N : List (List K))
-      (T : Map.Sorted compare (List K)) (q : List K),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (g : Directed K) (c : List (List K)) (N : List (List K))
+      (T : Map.Sorted K (List K)) (q : List K),
       q \in N -> q \in Product.first (admit g c N T).
 Proof.
-  intros K compare lt C g c.
+  intros K E lt O g c.
   match &c with | | q0 c' by IH end per List.induction.
   - ut supra.
   - intros N T q h.
@@ -4236,13 +4328,13 @@ Qed.
 
 (* Graph.Directed.Law.layering.admitting.queue *)
 Local Lemma queue
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (g : Directed compare) (c : List (List K)) (N : List (List K))
-      (T : Map.Sorted compare (List K)) (v : K) (p : List K),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (g : Directed K) (c : List (List K)) (N : List (List K))
+      (T : Map.Sorted K (List K)) (v : K) (p : List K),
       Map.Sorted.find v (Product.second (admit g c N T)) = Some p ->
       Map.Sorted.test.member v T = false -> p \in Product.first (admit g c N T).
 Proof.
-  intros K compare lt C g c.
+  intros K E lt O g c.
   match &c with | | q0 c' by IH end per List.induction.
   - intros N T v p e n.
     let proof mem := modus aequans (layering.membership &v &T), (Exists.introduction &p &e).
@@ -4256,9 +4348,9 @@ Proof.
       * match (Map.Sorted.test.member &y &T) with | | end |- ny.
         -- ipso (&IH &N &T &v &p &e &n).
         --
-          match (Bool.Law.dichotomy (Ordered.equal_to &compare &v &y)) with | t | f end.
+          match (Bool.Law.dichotomy (Comparable.equal_to &v &y)) with | t | f end.
           ++
-            let proof same := modus aequans (Ordered.Law.comparison.equality.reflection &v &y), &t.
+            let proof same := modus aequans (Comparable.reflection &v &y), &t.
             leibniz &same in &e.
             let proof found
               := layering.admitting.persistence &g &c' ((&y :: &s) :: &N)%list
@@ -4271,7 +4363,7 @@ Proof.
               (layering.admitting.retention &g &c' ((&y :: &s) :: &N)%list
                 (Map.Sorted.insert &y (&y :: &s)%list &T) (&y :: &s)%list (disjoin (refl _), _)).
           ++
-            let proof other := modus aequans (Ordered.Law.comparison.equality.refutation &v &y), &f.
+            let proof other := modus aequans (Comparable.Law.equality.refutation &v &y), &f.
             lemma n' : Map.Sorted.test.member &v (Map.Sorted.insert &y (&y :: &s)%list &T) = false.
             {
               match (Bool.Law.dichotomy
@@ -4294,15 +4386,15 @@ End admitting. (* Graph.Directed.Law.layering.admitting *)
 
 (* Graph.Directed.Law.layering.candidacy *)
 Local Lemma candidacy
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (g : Directed compare) (F : List (List K)) (p : List K),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (g : Directed K) (F : List (List K)) (p : List K),
       p \in candidates g F ->
       forsome (q : List K),
         q \in F
         /\ forsome (y : K),
             p = (y :: q)%list /\ forsome (x : K), List.head q = Some x /\ Edge x y g.
 Proof.
-  intros K compare lt C g F p h.
+  intros K E lt O g F p h.
   simpl candidates in &h.
   modus aequans
     (List.Law.binding.membership &F
@@ -4339,13 +4431,13 @@ Qed.
 
 (* Graph.Directed.Law.layering.offering *)
 Local Lemma offering
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (g : Directed compare) (F : List (List K)) (q : List K) (x : K)
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (g : Directed K) (F : List (List K)) (q : List K) (x : K)
       (y : K),
       q \in F -> List.head q = Some x -> Edge x y g ->
       (y :: q)%list \in candidates g F.
 Proof.
-  intros K compare lt C g F q x y inside hd f.
+  intros K E lt O g F q x y inside hd f.
   simpl candidates in |- *.
   match &q with | | x' s end.
   - ex &hd quodlibet.
@@ -4374,16 +4466,16 @@ Qed.
 (* A walk of a new entry is a walk of [F] extended by one vertex. *)
 (* Graph.Directed.Law.layering.novelty *)
 Local Lemma novelty
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (g : Directed compare) (F : List (List K))
-      (T : Map.Sorted compare (List K)) (v : K) (p : List K),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (g : Directed K) (F : List (List K))
+      (T : Map.Sorted K (List K)) (v : K) (p : List K),
       Map.Sorted.find v (Product.second (admit g (candidates g F) List.Nil T)) = Some p ->
       Map.Sorted.test.member v T = false ->
       forsome (q : List K),
         q \in F /\ p = (v :: q)%list
         /\ forsome (x : K), List.head q = Some x /\ Edge x v g.
 Proof.
-  intros K compare lt C g F T v p e n.
+  intros K E lt O g F T v p e n.
   match (layering.admitting.origin &g (candidates &g &F) List.Nil &T &v &p &e) with | old | new end.
   - let proof mem := modus aequans (layering.membership &v &T), (Exists.introduction &p &old).
     leibniz &n in &mem.
@@ -4405,13 +4497,13 @@ Module growth. (* Graph.Directed.Law.layering.growth *)
 
 (* Graph.Directed.Law.layering.growth.soundness *)
 Local Lemma soundness
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (u : K) (g : Directed compare) (F : List (List K))
-      (T : Map.Sorted compare (List K)) (j : Nat),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (u : K) (g : Directed K) (F : List (List K))
+      (T : Map.Sorted K (List K)) (j : Nat),
       Sound u g T -> Front F T (Nat0.Positive j) ->
       Sound u g (Product.second (admit g (candidates g F) List.Nil T)).
 Proof.
-  intros K compare lt C u g F T j s f.
+  intros K E lt O u g F T j s f.
   simpl Sound in |- *.
   intros v p e.
   match (Bool.Law.dichotomy (Map.Sorted.test.member &v &T)) with | t | n end.
@@ -4449,13 +4541,13 @@ Qed.
 
 (* Graph.Directed.Law.layering.growth.leastness *)
 Local Lemma leastness
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (u : K) (g : Directed compare) (F : List (List K))
-      (T : Map.Sorted compare (List K)) (j : Nat),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (u : K) (g : Directed K) (F : List (List K))
+      (T : Map.Sorted K (List K)) (j : Nat),
       Least u g T -> Front F T (Nat0.Positive j) -> Near u g T (Nat0.Positive j) ->
       Least u g (Product.second (admit g (candidates g F) List.Nil T)).
 Proof.
-  intros K compare lt C u g F T j l f near.
+  intros K E lt O u g F T j l f near.
   simpl Least in |- *.
   intros v p e r br hr botr n bound.
   match (Bool.Law.dichotomy (Map.Sorted.test.member &v &T)) with | t | nv end.
@@ -4484,14 +4576,14 @@ Qed.
 
 (* Graph.Directed.Law.layering.growth.front *)
 Local Lemma front
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (g : Directed compare) (F : List (List K))
-      (T : Map.Sorted compare (List K)) (j : Nat),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (g : Directed K) (F : List (List K))
+      (T : Map.Sorted K (List K)) (j : Nat),
       Front F T (Nat0.Positive j) ->
       Front (Product.first (admit g (candidates g F) List.Nil T))
         (Product.second (admit g (candidates g F) List.Nil T)) (Nat0.Positive (Nat.Successor j)).
 Proof.
-  intros K compare lt C g F T j f.
+  intros K E lt O g F T j f.
   simpl Front in |- *.
   intros q h.
   match (layering.admitting.frontier &g (candidates &g &F) List.Nil &T &q &h) with | old | new end.
@@ -4515,14 +4607,14 @@ Qed.
 
 (* Graph.Directed.Law.layering.growth.nearness *)
 Local Lemma nearness
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (u : K) (g : Directed compare) (F : List (List K))
-      (T : Map.Sorted compare (List K)) (j : Nat),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (u : K) (g : Directed K) (F : List (List K))
+      (T : Map.Sorted K (List K)) (j : Nat),
       Near u g T (Nat0.Positive j) -> Open g F T ->
       Near u g (Product.second (admit g (candidates g F) List.Nil T))
         (Nat0.Positive (Nat.Successor j)).
 Proof.
-  intros K compare lt C u g F T j near open.
+  intros K E lt O u g F T j near open.
   simpl Near in |- *.
   intros r v br hr botr bound.
   match &r with | | v' r' end.
@@ -4551,14 +4643,14 @@ Qed.
 
 (* Graph.Directed.Law.layering.growth.openness *)
 Local Lemma openness
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (g : Directed compare) (F : List (List K))
-      (T : Map.Sorted compare (List K)),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (g : Directed K) (F : List (List K))
+      (T : Map.Sorted K (List K)),
       Open g F T ->
       Open g (Product.first (admit g (candidates g F) List.Nil T))
         (Product.second (admit g (candidates g F) List.Nil T)).
 Proof.
-  intros K compare lt C g F T open.
+  intros K E lt O g F T open.
   simpl Open in |- *.
   intros v p y e f cy.
   match (Bool.Law.dichotomy (Map.Sorted.test.member &v &T)) with | t | nv end.
@@ -4586,14 +4678,14 @@ End growth. (* Graph.Directed.Law.layering.growth *)
 (* A layer that adds a vertex leaves one vertex fewer unreached. *)
 (* Graph.Directed.Law.layering.shrinkage *)
 Local Lemma shrinkage
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (g : Directed compare) (F : List (List K))
-      (T : Map.Sorted compare (List K)) (q : List K) (n : Nat0),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (g : Directed K) (F : List (List K))
+      (T : Map.Sorted K (List K)) (q : List K) (n : Nat0),
       Bounded (unreached g T) (Nat0.increment n) ->
       q \in Product.first (admit g (candidates g F) List.Nil T) ->
       Bounded (unreached g (Product.second (admit g (candidates g F) List.Nil T))) n.
 Proof.
-  intros K compare lt C g F T q n b inq.
+  intros K E lt O g F T q n b inq.
   match (layering.admitting.frontier &g (candidates &g &F) List.Nil &T &q &inq)
     with | none | new end.
   - ex &none quodlibet.
@@ -4649,11 +4741,11 @@ Module unfolding. (* Graph.Directed.Law.layering.unfolding *)
 
 (* Graph.Directed.Law.layering.unfolding.emptiness *)
 Local Lemma emptiness
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (g : Directed compare) (p : Nat) (T : Map.Sorted compare (List K)),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (g : Directed K) (p : Nat) (T : Map.Sorted K (List K)),
       layers g (Nat0.Positive p) List.Nil T = T.
 Proof.
-  intros K compare lt C g p T.
+  intros K E lt O g p T.
   match &p with | | p' end.
   - quod idem est.
   - quod idem est.
@@ -4661,27 +4753,27 @@ Qed.
 
 (* Graph.Directed.Law.layering.unfolding.last *)
 Local Lemma last
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (g : Directed compare) (q : List K) (F : List (List K))
-      (T : Map.Sorted compare (List K)),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (g : Directed K) (q : List K) (F : List (List K))
+      (T : Map.Sorted K (List K)),
       layers g (Nat0.Positive Nat.One) (q :: F)%list T
       = Product.second (admit g (candidates g (q :: F)%list) List.Nil T).
 Proof.
-  intros K compare lt C g q F T.
+  intros K E lt O g q F T.
   quod idem est.
 Qed.
 
 (* Graph.Directed.Law.layering.unfolding.next *)
 Local Lemma next
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (g : Directed compare) (p : Nat) (q : List K)
-      (F : List (List K)) (T : Map.Sorted compare (List K)),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (g : Directed K) (p : Nat) (q : List K)
+      (F : List (List K)) (T : Map.Sorted K (List K)),
       layers g (Nat0.Positive (Nat.Successor p)) (q :: F)%list T
       = match admit g (candidates g (q :: F)%list) List.Nil T with
         | N \product T' => layers g (Nat0.Positive p) N T'
         end.
 Proof.
-  intros K compare lt C g p q F T.
+  intros K E lt O g p q F T.
   quod idem est.
 Qed.
 
@@ -4692,9 +4784,9 @@ End unfolding. (* Graph.Directed.Law.layering.unfolding *)
  *)
 (* Graph.Directed.Law.layering.loop *)
 Local Lemma loop
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (u : K) (g : Directed compare) (p : Nat) (F : List (List K))
-      (T : Map.Sorted compare (List K)) (j : Nat),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (u : K) (g : Directed K) (p : Nat) (F : List (List K))
+      (T : Map.Sorted K (List K)) (j : Nat),
       Sound u g T -> Least u g T -> Front F T (Nat0.Positive j) -> Near u g T (Nat0.Positive j) ->
       Open g F T ->
       (forall (q : List K), q \in F -> Bounded (unreached g T) (Nat0.Positive p)) ->
@@ -4704,7 +4796,7 @@ Local Lemma loop
             Map.Sorted.test.member v T = true ->
             Map.Sorted.test.member v (layers g (Nat0.Positive p) F T) = true).
 Proof.
-  intros K compare lt C u g p.
+  intros K E lt O u g p.
   match &p with | | p' by IH end per Nat.induction.
   - intros F T j s l f near open fuel.
     match &F with | | q0 F' end.
@@ -4834,21 +4926,21 @@ Qed.
 
 (* Graph.Directed.Law.layering.beginning *)
 Local Lemma beginning
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (u : K) (v : K) (p : List K),
-      Map.Sorted.find v (Map.Sorted.insert u (u :: [])%list (Map.Sorted.empty compare)) = Some p ->
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (u : K) (v : K) (p : List K),
+      Map.Sorted.find v (Map.Sorted.insert u (u :: [])%list Map.Sorted.empty) = Some p ->
       v = u /\ p = (u :: [])%list.
 Proof.
-  intros K compare lt C u v p e.
-  match (Bool.Law.dichotomy (Ordered.equal_to &compare &v &u)) with | t | f end.
-  - let proof same := modus aequans (Ordered.Law.comparison.equality.reflection &v &u), &t.
+  intros K E lt O u v p e.
+  match (Bool.Law.dichotomy (Comparable.equal_to &v &u)) with | t | f end.
+  - let proof same := modus aequans (Comparable.reflection &v &u), &t.
     leibniz &same in &e |- *.
-    leibniz (Map.Sorted.Law.insertion.retrieval &u (&u :: [])%list (Map.Sorted.empty &compare)) in &e.
+    leibniz (Map.Sorted.Law.insertion.retrieval &u (&u :: [])%list Map.Sorted.empty) in &e.
     ipso (conjoin (refl &u), (symm (Option.Law.some.injectivity &e))).
-  - let proof other := modus aequans (Ordered.Law.comparison.equality.refutation &v &u), &f.
+  - let proof other := modus aequans (Comparable.Law.equality.refutation &v &u), &f.
     leibniz
-      (Map.Sorted.Law.insertion.independence &v &u (&u :: [])%list (Map.Sorted.empty &compare) &other),
-      (Map.Sorted.Law.emptiness &compare (List &K) &v)
+      (Map.Sorted.Law.insertion.independence &v &u (&u :: [])%list Map.Sorted.empty &other),
+      (Map.Sorted.Law.emptiness (List &K) &v)
       in &e.
     ex &e quodlibet.
 Qed.
@@ -4856,12 +4948,12 @@ Qed.
 (* What the breadth-first search from [u] ends with. *)
 (* Graph.Directed.Law.layering.result *)
 Local Lemma result
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (u : K) (g : Directed compare),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (u : K) (g : Directed K),
       Sound u g (reached u g) /\ Least u g (reached u g) /\ Closed g (reached u g)
       /\ (Contains u g -> Map.Sorted.test.member u (reached u g) = true).
 Proof.
-  intros K compare lt C u g.
+  intros K E lt O u g.
   simpl reached in |- *.
   match (Map.Sorted.test.member &u &g) with | | end |- m.
   - lemma start : Bounded (vertices &g) (Nat0.Fast.convert.into.nat0 (count.vertices &g)).
@@ -4875,7 +4967,7 @@ Proof.
     }
     match (Nat0.Fast.convert.into.nat0 (count.vertices &g)) with | | p end |- ev.
     + ex (layering.bounding.emptiness (vertices &g) &u &start &inu) quodlibet.
-    + lemma s0 : Sound &u &g (Map.Sorted.insert &u (&u :: [])%list (Map.Sorted.empty &compare)).
+    + lemma s0 : Sound &u &g (Map.Sorted.insert &u (&u :: [])%list Map.Sorted.empty).
       {
         simpl Sound in |- *.
         intros v p0 e.
@@ -4883,7 +4975,7 @@ Proof.
         leibniz &vu, &pu in |- *.
         ipso (conjoin (refl _), (conjoin (conjoin &m, (conjoin I, I)), (refl _))).
       }
-      lemma l0 : Least &u &g (Map.Sorted.insert &u (&u :: [])%list (Map.Sorted.empty &compare)).
+      lemma l0 : Least &u &g (Map.Sorted.insert &u (&u :: [])%list Map.Sorted.empty).
       {
         simpl Least in |- *.
         intros v p0 e r br hr botr n b.
@@ -4897,7 +4989,7 @@ Proof.
       }
       lemma f0
         : Front ((&u :: []) :: [])%list
-            (Map.Sorted.insert &u (&u :: [])%list (Map.Sorted.empty &compare))
+            (Map.Sorted.insert &u (&u :: [])%list Map.Sorted.empty)
             (Nat0.Positive Nat.One).
       {
         simpl Front in |- *.
@@ -4908,12 +5000,12 @@ Proof.
           + exists &u.
             ipso
               (conjoin (refl _),
-                (Map.Sorted.Law.insertion.retrieval &u (&u :: [])%list (Map.Sorted.empty &compare))).
+                (Map.Sorted.Law.insertion.retrieval &u (&u :: [])%list Map.Sorted.empty)).
           + ipso I.
         - ex &none quodlibet.
       }
       lemma n0
-        : Near &u &g (Map.Sorted.insert &u (&u :: [])%list (Map.Sorted.empty &compare))
+        : Near &u &g (Map.Sorted.insert &u (&u :: [])%list Map.Sorted.empty)
             (Nat0.Positive Nat.One).
       {
         simpl Near in |- *.
@@ -4927,13 +5019,13 @@ Proof.
             leibniz &xu in |- *.
             ipso
               (modus aequans
-                (Map.Sorted.Law.insertion.membership &u &u (&u :: [])%list (Map.Sorted.empty &compare)),
+                (Map.Sorted.Law.insertion.membership &u &u (&u :: [])%list Map.Sorted.empty),
                 (disjoin (refl &u), _)).
           + ex &b quodlibet.
       }
       lemma o0
         : Open &g ((&u :: []) :: [])%list
-            (Map.Sorted.insert &u (&u :: [])%list (Map.Sorted.empty &compare)).
+            (Map.Sorted.insert &u (&u :: [])%list Map.Sorted.empty).
       {
         simpl Open in |- *.
         intros v p0 y e e' cy.
@@ -4947,7 +5039,7 @@ Proof.
         : forall (q : List &K),
             q \in ((&u :: []) :: [])%list ->
             Bounded
-              (unreached &g (Map.Sorted.insert &u (&u :: [])%list (Map.Sorted.empty &compare)))
+              (unreached &g (Map.Sorted.insert &u (&u :: [])%list Map.Sorted.empty))
               (Nat0.Positive &p).
       {
         intros q inq.
@@ -4956,23 +5048,23 @@ Proof.
             (fun (x : &K) .
               Bool.negate
                 (Map.Sorted.test.member x
-                  (Map.Sorted.insert &u (&u :: [])%list (Map.Sorted.empty &compare))))
+                  (Map.Sorted.insert &u (&u :: [])%list Map.Sorted.empty)))
             (vertices &g) (Nat0.Positive &p) &start).
       }
       match (layering.loop &u &g &p ((&u :: []) :: [])%list
-              (Map.Sorted.insert &u (&u :: [])%list (Map.Sorted.empty &compare)) Nat.One
+              (Map.Sorted.insert &u (&u :: [])%list Map.Sorted.empty) Nat.One
               &s0 &l0 &f0 &n0 &o0 &fuel0)
         with | s rest end.
       match &rest with | l rest' end.
       match &rest' with | closed keep end.
       lemma inside
         : Map.Sorted.test.member &u
-            (Map.Sorted.insert &u (&u :: [])%list (Map.Sorted.empty &compare))
+            (Map.Sorted.insert &u (&u :: [])%list Map.Sorted.empty)
           = true.
       {
         ipso
           (modus aequans
-            (Map.Sorted.Law.insertion.membership &u &u (&u :: [])%list (Map.Sorted.empty &compare)),
+            (Map.Sorted.Law.insertion.membership &u &u (&u :: [])%list Map.Sorted.empty),
             (disjoin (refl &u), _)).
       }
       ipso
@@ -4980,10 +5072,10 @@ Proof.
           (conjoin &l, (conjoin &closed, (fun (_ : Contains &u &g) . &keep &u &inside)))).
   - lemma nothing
       : forall (v : &K) (p : List &K),
-          Map.Sorted.find v (Map.Sorted.empty &compare) = Some p -> Falsum.
+          Map.Sorted.find v Map.Sorted.empty = Some p -> Falsum.
     {
       intros v p e.
-      leibniz (Map.Sorted.Law.emptiness &compare (List &K) v) in &e.
+      leibniz (Map.Sorted.Law.emptiness (List &K) v) in &e.
       ex &e quodlibet.
     }
     divide et impera.
@@ -5009,13 +5101,14 @@ Qed.
 (* In a closed table holding [u], every walk from [u] ends at a key. *)
 (* Graph.Directed.Law.layering.completeness *)
 Local Lemma completeness
-  : forall {K : Type} {compare : K -> K -> Comparison} (u : K) (g : Directed compare)
-      (T : Map.Sorted compare (List K)),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (u : K)
+      (g : Directed K)
+      (T : Map.Sorted K (List K)),
       Closed g T -> (Contains u g -> Map.Sorted.test.member u T = true) ->
       forall (r : List K) (v : K),
         Back r g -> List.head r = Some v -> bottom r = Some u -> Map.Sorted.test.member v T = true.
 Proof.
-  intros K compare u g T closed start r.
+  intros K E lt O u g T closed start r.
   match &r with | | x r' by IH end per List.induction.
   - quod est absurdum.
   - intros v b hr br.
@@ -5038,14 +5131,14 @@ Module distances. (* Graph.Directed.Law.distances *)
 
 (* Graph.Directed.Law.distances.soundness *)
 Theorem soundness
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (u : K) (v : K) (g : Directed compare) (d : Nat0.Fast),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (u : K) (v : K) (g : Directed K) (d : Nat0.Fast),
       Map.Sorted.find v (distances u g) = Some d ->
       forsome (l : List K),
         Walk l g /\ List.head l = Some u /\ List.last l = Some v
         /\ List.length l = (++ d)%nat0_fast.
 Proof.
-  intros K compare lt C u v g d e.
+  intros K E lt O u v g d e.
   simpl distances in &e.
   leibniz (Map.Sorted.Law.mapping.search stretch &v (reached &u &g)) in &e.
   match (layering.result &u &g) with | sound _ end.
@@ -5075,14 +5168,14 @@ Qed.
 
 (* Graph.Directed.Law.distances.minimality *)
 Theorem minimality
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (u : K) (v : K) (g : Directed compare) (d : Nat0.Fast)
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (u : K) (v : K) (g : Directed K) (d : Nat0.Fast)
       (l : List K),
       Map.Sorted.find v (distances u g) = Some d ->
       Walk l g -> List.head l = Some u -> List.last l = Some v ->
       (d < List.length l)%nat0_fast.
 Proof.
-  intros K compare lt C u v g d l e w hl ll.
+  intros K E lt O u v g d l e w hl ll.
   simpl distances in &e.
   leibniz (Map.Sorted.Law.mapping.search stretch &v (reached &u &g)) in &e.
   match (layering.result &u &g) with | sound rest end.
@@ -5125,12 +5218,12 @@ Qed.
 
 (* Graph.Directed.Law.distances.failure *)
 Theorem failure
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (u : K) (v : K) (g : Directed compare),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (u : K) (v : K) (g : Directed K),
       Map.Sorted.find v (distances u g) = None
       <-> ~ (forsome (l : List K), Walk l g /\ List.head l = Some u /\ List.last l = Some v).
 Proof.
-  intros K compare lt C u v g.
+  intros K E lt O u v g.
   simpl distances in |- *.
   leibniz (Map.Sorted.Law.mapping.search stretch &v (reached &u &g)) in |- *.
   match (layering.result &u &g) with | sound rest end.
@@ -5206,7 +5299,8 @@ End fitting. (* Graph.Directed.Law.lengthening.fitting *)
 
 (* Graph.Directed.Law.lengthening.stepping *)
 Local Lemma stepping
-  : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (v : K) (x : K)
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (g : Directed K)
+      (v : K) (x : K)
       (s : List K) (done : List (List K)) (best : List K),
       feeder g v ((x :: s) :: done)%list best
       = match Menge.Sorted.test.member v (successors x g) with
@@ -5218,7 +5312,7 @@ Local Lemma stepping
             end
         end.
 Proof.
-  intros K compare g v x s done best.
+  intros K E lt O g v x s done best.
   quod idem est.
 Qed.
 
@@ -5227,7 +5321,8 @@ Qed.
  *)
 (* Graph.Directed.Law.lengthening.feeding *)
 Local Lemma feeding
-  : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (v : K)
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (g : Directed K)
+      (v : K)
       (done : List (List K)) (best : List K),
       (feeder g v done best = best
         \/ (feeder g v done best \in done
@@ -5237,7 +5332,7 @@ Local Lemma feeding
             q \in done -> List.head q = Some x -> Edge x v g ->
             forall (n : Nat0), Bounded (feeder g v done best) n -> Bounded q n).
 Proof.
-  intros K compare g v done.
+  intros K E lt O g v done.
   match &done with | | q0 done' by IH end per List.induction.
   - intro best.
     divide et impera.
@@ -5421,11 +5516,12 @@ Qed.
 (* In a topological order, a vertex with an edge to [b] stands before [b]. *)
 (* Graph.Directed.Law.lengthening.precedence *)
 Local Lemma precedence
-  : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (order : List K)
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (g : Directed K)
+      (order : List K)
       (a : K) (b : K) (l1 : List K) (l2 : List K),
       Topological order g -> Edge a b g -> order = (l1 ++ b :: l2)%list -> a \in l1.
 Proof.
-  intros K compare g order a b l1 l2 h f e.
+  intros K E lt O g order a b l1 l2 h f e.
   match &h with | covered ordered end.
   let proof inside := modus aequans (&covered &a), (arranging.origin &a &b &g &f).
   leibniz &e in &inside.
@@ -5442,7 +5538,8 @@ Qed.
  *)
 (* Graph.Directed.Law.lengthening.chaining *)
 Local Lemma chaining
-  : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (order : List K)
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (g : Directed K)
+      (order : List K)
       (rest : List K) (P : List K) (D : List (List K)),
       Topological order g -> order = (P ++ rest)%list ->
       (forall (q : List K), q \in D -> Back q g) ->
@@ -5461,7 +5558,7 @@ Local Lemma chaining
               Back r g -> List.head r = List.head q ->
               forall (n : Nat0), Bounded q n -> Bounded r n).
 Proof.
-  intros K compare g order rest.
+  intros K E lt O g order rest.
   match &rest with | | v rest' by IH end per List.induction.
   - intros P D t e backs entries longest.
     divide et impera.
@@ -5590,12 +5687,12 @@ Module shortest. (* Graph.Directed.Law.paths.shortest *)
 
 (* Graph.Directed.Law.paths.shortest.soundness *)
 Theorem soundness
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (u : K) (v : K) (g : Directed compare) (l : List K),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (u : K) (v : K) (g : Directed K) (l : List K),
       path.shortest u v g = Some l ->
       Walk l g /\ List.head l = Some u /\ List.last l = Some v.
 Proof.
-  intros K compare lt C u v g l e.
+  intros K E lt O u v g l e.
   simpl path.shortest in &e.
   match (layering.result &u &g) with | sound _ end.
   match (Map.Sorted.find &v (reached &u &g)) with | | p end |- f.
@@ -5609,14 +5706,14 @@ Qed.
 
 (* Graph.Directed.Law.paths.shortest.minimality *)
 Theorem minimality
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (u : K) (v : K) (g : Directed compare) (l : List K)
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (u : K) (v : K) (g : Directed K) (l : List K)
       (l' : List K),
       path.shortest u v g = Some l ->
       Walk l' g -> List.head l' = Some u -> List.last l' = Some v ->
       (List.length l <= List.length l')%nat0_fast.
 Proof.
-  intros K compare lt C u v g l l' e w hl ll.
+  intros K E lt O u v g l l' e w hl ll.
   simpl path.shortest in &e.
   match (layering.result &u &g) with | _ rest end.
   match &rest with | least _ end.
@@ -5642,12 +5739,12 @@ Qed.
 
 (* Graph.Directed.Law.paths.shortest.failure *)
 Theorem failure
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (u : K) (v : K) (g : Directed compare),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (u : K) (v : K) (g : Directed K),
       path.shortest u v g = None
       <-> ~ (forsome (l : List K), Walk l g /\ List.head l = Some u /\ List.last l = Some v).
 Proof.
-  intros K compare lt C u v g.
+  intros K E lt O u v g.
   lemma same : path.shortest &u &v &g = None <-> Map.Sorted.find &v (distances &u &g) = None.
   {
     simpl path.shortest, distances in |- *.
@@ -5678,7 +5775,8 @@ Module longest. (* Graph.Directed.Law.paths.longest *)
 (* What [chain] answers along a topological order, from no walk at all. *)
 (* Graph.Directed.Law.paths.longest.start *)
 Local Lemma start
-  : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (order : List K),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (g : Directed K)
+      (order : List K),
       Topological order g ->
       (forall (q : List K), q \in chain g order List.Nil -> Back q g)
       /\ (forall (x : K), x \in order ->
@@ -5689,7 +5787,7 @@ Local Lemma start
               Back r g -> List.head r = List.head q ->
               forall (n : Nat0), Bounded q n -> Bounded r n).
 Proof.
-  intros K compare g order t.
+  intros K E lt O g order t.
   lemma backs : forall (q : List &K), q \in @List.Nil (List &K) -> Back q &g.
   {
     quod est absurdum.
@@ -5716,11 +5814,11 @@ Qed.
 
 (* Graph.Directed.Law.paths.longest.soundness *)
 Theorem soundness
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (g : Directed compare) (l : List K),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (g : Directed K) (l : List K),
       path.longest g = Some l -> Walk l g.
 Proof.
-  intros K compare lt C g l e.
+  intros K E lt O g l e.
   simpl path.longest in &e.
   match (sort.topological &g) with | | order end |- s.
   - let proof e' : @None (List &K) = Some &l := &e.
@@ -5750,11 +5848,11 @@ Qed.
 
 (* Graph.Directed.Law.paths.longest.maximality *)
 Theorem maximality
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (g : Directed compare) (l : List K) (l' : List K),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (g : Directed K) (l : List K) (l' : List K),
       path.longest g = Some l -> Walk l' g -> (List.length l' <= List.length l)%nat0_fast.
 Proof.
-  intros K compare lt C g l l' e w.
+  intros K E lt O g l l' e w.
   simpl path.longest in &e.
   match (sort.topological &g) with | | order end |- s.
   - let proof e' : @None (List &K) = Some &l := &e.
@@ -5830,11 +5928,11 @@ Qed.
 
 (* Graph.Directed.Law.paths.longest.failure *)
 Theorem failure
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (g : Directed compare),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (g : Directed K),
       path.longest g = None <-> ~ Acyclic g.
 Proof.
-  intros K compare lt C g.
+  intros K E lt O g.
   lemma same : path.longest &g = None <-> sort.topological &g = None.
   {
     simpl path.longest in |- *.
@@ -5889,23 +5987,25 @@ Abbreviation Directed := Directed.T.
 End Graph. (* Graph *)
 
 (* A graph finds the instances of a graph, not those of the map it is. *)
-#[export] Typeclasses Opaque Graph.Directed.T.
+#[export] Typeclasses Opaque Graph.Directed.
 
 (* A graph contains its vertices, and counts them. *)
 Instance Graph_Directed_sized
-  : forall {K : Type} {compare : K -> K -> Comparison}, Sized (Graph.Directed compare) :=
-  fun (K : Type) (compare : K -> K -> Comparison) .
-    ({| Sized.cardinality := @Graph.Directed.count.vertices K compare |}).
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt}, Sized (Graph.Directed K) :=
+  fun (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) .
+    ({| Sized.cardinality := @Graph.Directed.count.vertices K E lt O |}).
 
 Instance Graph_Directed_container
-  : forall {K : Type} {compare : K -> K -> Comparison}, Container (Graph.Directed compare) K :=
-  fun (K : Type) (compare : K -> K -> Comparison) .
-    ({| Container.Contains := @Graph.Directed.Contains K compare |}).
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt}, Container (Graph.Directed K) K :=
+  fun (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) .
+    ({| Container.Contains := @Graph.Directed.Contains K E lt O |}).
 
 Instance Graph_Directed_Equivalent_equivalence
-  : forall {K : Type} {compare : K -> K -> Comparison},
-      Equivalence (@Graph.Directed.Equivalent K compare) :=
-  fun {K : Type} {compare : K -> K -> Comparison} .
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt},
+      Equivalence (@Graph.Directed.Equivalent K E lt O) :=
+  fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} .
     ({| Equivalence.reflexivity :=
           {| Reflexive.reflexivity := Graph.Directed.Law.equivalence.reflexivity |}
       ; Equivalence.symmetry :=

@@ -14,20 +14,16 @@ Example types_typeclass_all_delivers_container_classes
       (_ : Container C A) (_ : Sized C) . I.
 
 Example types_typeclass_all_delivers_order_classes
-  : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop),
-      Ordered compare lt -> Comparable A -> Verum
-  := fun (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
-      (_ : Ordered compare lt) (_ : Comparable A) . I.
+  : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop), Ordered lt -> Verum
+  := fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (_ : Ordered lt) . I.
 
 Example types_typeclass_all_delivers_comparison_reflection
-  : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
-      (C : Ordered compare lt) (m : A) (n : A),
-      Ordered.equal_to compare m n = true <-> m = n
-  := fun (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
-      (C : Ordered compare lt) . Ordered.Law.comparison.equality.reflection.
+  : forall (A : Type) (E : Comparable A) (m : A) (n : A),
+      Comparable.equal_to m n = true <-> m = n
+  := fun (A : Type) (E : Comparable A) . Comparable.reflection.
 
 Example types_typeclass_all_computes_nat0_equal_to
-  : Ordered.equal_to Nat0.compare Nat0.Zero Nat0.Zero = true
+  : Comparable.equal_to Nat0.Zero Nat0.Zero = true
   := Identity.reflexivity _.
 
 Example types_typeclass_all_delivers_bool_comparable

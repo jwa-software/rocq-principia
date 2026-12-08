@@ -308,9 +308,6 @@ Proof.
     + ipso &IH.
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Literal.DEC.Unsigned.Law.equality.reflection) :: known ().
-
 End equality. (* Literal.DEC.Unsigned.Law.equality *)
 
 End Law. (* Literal.DEC.Unsigned.Law *)
@@ -368,9 +365,6 @@ Proof.
     + ipso (modus aequans (Unsigned.Law.equality.reflection &d1 &d1), (Identity.reflexivity &d1)).
     + ipso (modus aequans (Unsigned.Law.equality.reflection &d1 &d1), (Identity.reflexivity &d1)).
 Qed.
-
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Literal.DEC.Signed.Law.equality.reflection) :: known ().
 
 End equality. (* Literal.DEC.Signed.Law.equality *)
 
@@ -456,9 +450,6 @@ Proof.
       quod idem est.
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Literal.DEC.Fractional.Law.equality.reflection) :: known ().
-
 End equality. (* Literal.DEC.Fractional.Law.equality *)
 
 End Law. (* Literal.DEC.Fractional.Law *)
@@ -480,6 +471,6 @@ Existing Instance Literal.DEC.Unsigned.Unsigned_comparable.
 Existing Instance Literal.DEC.Signed.Signed_comparable.
 Existing Instance Literal.DEC.Fractional.Fractional_comparable.
 
-Register Literal.DEC.Unsigned.T   as num.uint.type.
-Register Literal.DEC.Signed.T     as num.int.type.
-Register Literal.DEC.Fractional.T as num.decimal.type.
+Register Literal.DEC.Unsigned   as num.uint.type.
+Register Literal.DEC.Signed     as num.int.type.
+Register Literal.DEC.Fractional as num.decimal.type.

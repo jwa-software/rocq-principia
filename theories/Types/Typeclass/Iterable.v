@@ -17,7 +17,7 @@ Class T (C : Type) (A : Type) : Type :=
   ; seed
     : C -> State
   ; iterator
-    :: Iterator.T State A }.
+    :: Iterator State A }.
 
 Abbreviation Iterable := T.
 
