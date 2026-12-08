@@ -328,28 +328,23 @@ Proof.
     := (Imp.Arithmetic.Number &b |-> [Imp.Arithmetic.Number &m]%list_plus)%imp_pointer.
   lemma n02 : ~ (0%n0 = 2%n0).
   {
-    intro q.
-    ex &q quodlibet.
+    quod est absurdum.
   }
   lemma n12 : ~ (1%n0 = 2%n0).
   {
-    intro q.
-    ex &q quodlibet.
+    quod est absurdum.
   }
   lemma n03 : ~ (0%n0 = 3%n0).
   {
-    intro q.
-    ex &q quodlibet.
+    quod est absurdum.
   }
   lemma n13 : ~ (1%n0 = 3%n0).
   {
-    intro q.
-    ex &q quodlibet.
+    quod est absurdum.
   }
   lemma n23 : ~ (2%n0 = 3%n0).
   {
-    intro q.
-    ex &q quodlibet.
+    quod est absurdum.
   }
   lemma d1
     : Imp.Pointer.Separation.Derivable
@@ -768,18 +763,15 @@ Example language_all_derives_imp_pointer_reverse
 Proof.
   lemma n01 : ~ (0%n0 = 1%n0).
   {
-    intro q.
-    ex &q quodlibet.
+    quod est absurdum.
   }
   lemma n12 : ~ (1%n0 = 2%n0).
   {
-    intro q.
-    ex &q quodlibet.
+    quod est absurdum.
   }
   lemma n02 : ~ (0%n0 = 2%n0).
   {
-    intro q.
-    ex &q quodlibet.
+    quod est absurdum.
   }
   let proof facto
     := Imp.Pointer.Separation.Law.reversal.derivability 0%n0 1%n0 2%n0

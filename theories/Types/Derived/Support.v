@@ -65,8 +65,7 @@ Proof.
   let proof r := Comparable.Law.equality.refutation &x &zero.
   match (Comparable.equal_to &x &zero) with | | end; simpl in |- *.
   - divide et impera.
-    + intro e.
-      ex &e quodlibet.
+    + quod est absurdum.
     + intro n.
       let proof t := modus aequans &r, &n.
       ex &t quodlibet.
@@ -95,8 +94,7 @@ Proof.
     + intro e.
       quod idem est.
   - divide et impera.
-    + intro e.
-      ex &e quodlibet.
+    + quod est absurdum.
     + intro h.
       let proof t := modus aequans &r, &h.
       ex &t quodlibet.

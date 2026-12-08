@@ -576,8 +576,7 @@ Proof.
     intros s t m x.
     lemma fa : forall (m' : Memory.Heap), &pa &s m' -> &pa &t m'.
     {
-      intros m' y.
-      ipso &y.
+      ut supra.
     }
     lemma fuw : forall (m' : Memory.Heap), (&lu ** &lw) &s m' -> (&lu ** &lw) &t m'.
     {

@@ -106,13 +106,9 @@ Proof.
   match &b with | Closed a | Open e end.
   - simpl test.inferior, Inferior, Ordered.less_than_or_equal_to in |- *.
     match (&compare &a &x) with | | | end; simpl in |- *; divide et impera; intro h.
-    + simpl (~ _) in |- *.
-      intro e.
-      ex &e quodlibet.
+    + quod est absurdum.
     + ipso I.
-    + simpl (~ _) in |- *.
-      intro e.
-      ex &e quodlibet.
+    + quod est absurdum.
     + ipso I.
     + ex &h quodlibet.
     + ipso (&h (refl Comparison.Greater)).
@@ -149,17 +145,11 @@ Proof.
   - divide et impera.
     + intro n.
       ipso (disjoin _, (modus aequans (Ordered.Law.comparison.strict.specification &a &x), &c)).
-    + intro h.
-      simpl (~ _) in |- *.
-      intro e.
-      ex &e quodlibet.
+    + quod est absurdum.
   - divide et impera.
     + intro n.
       ipso (disjoin (modus aequans (Ordered.Law.comparison.equality.specification &a &x), &c), _).
-    + intro h.
-      simpl (~ _) in |- *.
-      intro e.
-      ex &e quodlibet.
+    + quod est absurdum.
   - divide et impera.
     + intro n.
       ex (&n (refl Comparison.Greater)) quodlibet.
@@ -215,8 +205,7 @@ Theorem exclusion
 Proof.
   intros A compare x.
   simpl Inferior, Extended.compare, (~ _) in |- *.
-  intro e.
-  ex &e quodlibet.
+  quod est absurdum.
 Qed.
 
 End positive. (* Interval.Endpoint.Law.inferiority.positive *)
@@ -317,8 +306,7 @@ Theorem exclusion
 Proof.
   intros A compare x.
   simpl Superior, Extended.compare, (~ _) in |- *.
-  intro falso.
-  ex falso quodlibet.
+  quod est absurdum.
 Qed.
 
 End negative. (* Interval.Endpoint.Law.superiority.negative *)

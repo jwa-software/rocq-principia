@@ -192,17 +192,13 @@ Module distinctness. (* Bit.Law.distinctness *)
 (* Bit.Law.distinctness.forward *)
 Theorem forward : ~ (Zero = One).
 Proof.
-  simpl (~ _) in |- *.
-  intro e.
-  ex e quodlibet.
+  quod est absurdum.
 Qed.
 
 (* Bit.Law.distinctness.backward *)
 Theorem backward : ~ (One = Zero).
 Proof.
-  simpl (~ _) in |- *.
-  intro e.
-  ex e quodlibet.
+  quod est absurdum.
 Qed.
 
 End distinctness. (* Bit.Law.distinctness *)

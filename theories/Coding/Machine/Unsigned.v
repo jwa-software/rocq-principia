@@ -1082,8 +1082,7 @@ Theorem specification
 Proof.
   intros x y.
   divide et impera.
-  - intro h.
-    ipso &h.
+  - ut supra.
   - intro h.
     ipso &h.
 Qed.
@@ -1107,8 +1106,7 @@ Theorem specification : forall (x : T) (y : T), x <= y <-> x = y \/ x < y.
 Proof.
   intros x y.
   divide et impera.
-  - intro h.
-    ipso &h.
+  - ut supra.
   - intro h.
     ipso &h.
 Qed.
@@ -1342,8 +1340,7 @@ Proof.
     match (Nat0.Fast.Law.multiplication.identity (Nat0.Fast.Positive modulus)) with | _ r end.
     leibniz &r in &t.
     divide et impera.
-    + intro e.
-      ex &e quodlibet.
+    + quod est absurdum.
     + intro h.
       mutatis mutandis in &t, &h.
       let proof at_least :=
@@ -1451,8 +1448,7 @@ Proof.
     match (Nat0.Fast.Law.multiplication.identity (Nat0.Fast.Positive modulus)) with | _ r end.
     leibniz &r in &t.
     divide et impera.
-    + intro e.
-      ex &e quodlibet.
+    + quod est absurdum.
     + intro h.
       let proof le := preservation &y &x &h.
       let proof lt := conversion.boundedness (&x - &y).
@@ -1520,14 +1516,12 @@ Proof.
     + intro h.
       quod idem est.
   - divide et impera.
-    + intro e.
-      ex &e quodlibet.
+    + quod est absurdum.
     + intro h.
       let proof l := modus aequans &strict, &h.
       ex &l quodlibet.
   - divide et impera.
-    + intro e.
-      ex &e quodlibet.
+    + quod est absurdum.
     + intro h.
       let proof l := modus aequans &strict, &h.
       ex &l quodlibet.

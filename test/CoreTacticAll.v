@@ -1433,6 +1433,70 @@ Proof.
   ut supra?.
 Qed.
 
+Example core_tactic_all_delivers_ut_supra_on_a_premise_of_the_goal
+  : forall (A : Prop) (B : Prop), A -> B -> A.
+Proof.
+  ut supra.
+Qed.
+
+Example core_tactic_all_delivers_ut_supra_on_an_item_once_the_premises_are_moved
+  : forall (A : Prop) (B : Prop), A -> B -> A.
+Proof.
+  intros A B a.
+  ut supra.
+Qed.
+
+Example core_tactic_all_delivers_ut_supra_on_the_premise_of_a_negation
+  : forall (A : Prop), Falsum -> ~ A.
+Proof.
+  ut supra.
+Qed.
+
+Example core_tactic_all_delivers_ut_supra_refusing_with_the_premises_taken_back
+  : forall (A : Prop) (B : Prop), A -> (A -> B) -> B.
+Proof.
+  refuses "ut supra: the context holds no proof of the goal" ut supra.
+  intros A B a f.
+  ipso (&f &a).
+Qed.
+
+Example core_tactic_all_delivers_ut_supra_lenient_with_the_premises_taken_back
+  : forall (A : Prop) (B : Prop), A -> (A -> B) -> B.
+Proof.
+  ut supra?.
+  intros A B a f.
+  ipso (&f &a).
+Qed.
+
+Example core_tactic_all_delivers_quod_est_absurdum_on_a_premise_of_the_goal
+  : forall (A : Prop), Nat.Successor Nat.One = Nat.One -> A.
+Proof.
+  quod est absurdum.
+Qed.
+
+Example core_tactic_all_delivers_quod_est_absurdum_on_a_negation
+  : ~ (Nat.Successor Nat.One = Nat.One).
+Proof.
+  quod est absurdum.
+Qed.
+
+Example core_tactic_all_delivers_quod_est_absurdum_refusing_with_the_premises_taken_back
+  : forall (A : Prop) (B : Prop), A -> ~ A -> B.
+Proof.
+  refuses "quod est absurdum: the context holds no absurdity" quod est absurdum.
+  intros A B a n.
+  let proof falso := &n &a.
+  quod est absurdum.
+Qed.
+
+Example core_tactic_all_delivers_quod_est_absurdum_lenient_with_the_premises_taken_back
+  : forall (A : Prop), A -> A.
+Proof.
+  quod est absurdum?.
+  intros A a.
+  ipso &a.
+Qed.
+
 Example core_tactic_all_delivers_lemma
   : forall (A : Prop) (B : Prop), A -> (A -> B) -> B.
 Proof.

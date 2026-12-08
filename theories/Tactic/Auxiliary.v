@@ -448,3 +448,38 @@ Ltac2 rec close_by_first
             (fun _ => close_by_first close line none strict verbose rest)
       end
   end.
+
+(* The goal closed as [close_by_first] closes it; failing that, the next premise of the goal
+ * moved into the context, as [intro] moves it, and the items tried again, until no premise is
+ * left. A premise at a time, since a premise moved in may be what a later item proves.
+ *)
+Ltac2 rec close_by_first_after_premises
+  (close : constr -> unit) (line : ident -> constr -> message) (none : message)
+  (verbose : bool) : unit :=
+  Control.once_plus
+    (fun () => close_by_first close line none true verbose (Control.hyps ()))
+    (fun e =>
+      if Control.once_plus (fun () => Std.intro None None; true) (fun _ => false)
+      then close_by_first_after_premises close line none verbose
+      else Control.zero e).
+
+(* The goal closed from the context as [close_by_first_after_premises] closes it, <premise>
+ * wording the line of [sed fusius] for a premise moved in. When it is not closed, the premises
+ * are taken back out.
+ *)
+Ltac2 close_by_first_or_premises
+  (close : constr -> unit) (line : ident -> constr -> message)
+  (premise : ident -> constr -> message) (none : message) (strict : bool) (verbose : bool)
+  : unit :=
+  let before := List.map (fun item => match item with | (x, _, _) => x end) (Control.hyps ()) in
+  let worded :=
+    fun (x : ident) (t : constr) =>
+      if List.mem Ident.equal x before then line x t else premise x t in
+  Control.once_plus
+    (fun () => close_by_first_after_premises close worded none verbose)
+    (fun _ =>
+      if strict
+      then Control.zero (Tactic_failure (Some none))
+      else if verbose
+      then Message.print none
+      else ()).

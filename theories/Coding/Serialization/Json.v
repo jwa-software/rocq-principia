@@ -1721,8 +1721,7 @@ Proof.
       * simpl in |- *.
         divide et impera.
         --
-          intro e.
-          ex &e quodlibet.
+          quod est absurdum.
         --
           intro e.
           match (number.injectivity &e) with | em _ end.
@@ -1971,8 +1970,7 @@ Theorem inexhaustibility
 Proof.
   intro w.
   match &w with | | x w' by IH end per List.induction.
-  - intros l r e.
-    ex &e quodlibet.
+  - quod est absurdum.
   - intros l r e.
     match &l with | | c l' end.
     + ex (refusal.reason &e) quodlibet.
@@ -4004,8 +4002,7 @@ Proof.
       * ex &e quodlibet.
       * ex &e quodlibet.
     + divide et impera.
-      * intros l vs r e.
-        ex &e quodlibet.
+      * quod est absurdum.
       * intros l ms r e.
         ex &e quodlibet.
   }
@@ -5044,8 +5041,7 @@ Lemma refusal
 Proof.
   intros A l w.
   simpl Suffix in |- *.
-  intros v r e.
-  ex &e quodlibet.
+  quod est absurdum.
 Qed.
 
 (* Json.Law.suffix.acceptance *)

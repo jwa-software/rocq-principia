@@ -970,8 +970,7 @@ Proof.
     + intro e.
       quod idem est.
   - divide et impera.
-    + intro e.
-      ex &e quodlibet.
+    + quod est absurdum.
     + intro e.
       ex &e quodlibet.
 Qed.
@@ -4396,8 +4395,7 @@ Proof.
       }
       ipso (number.injectivity &facto).
     +
-      intro e.
-      ex &e quodlibet.
+      quod est absurdum.
   -
     intro e.
     leibniz <- &e in |- *.
@@ -4417,8 +4415,7 @@ Proof.
     }
     divide et impera.
     +
-      intro e.
-      ex &e quodlibet.
+      quod est absurdum.
     +
       intro h.
       match &below with | same | smaller end.
@@ -4620,8 +4617,7 @@ Proof.
     simpl convert.from.unix.day in |- *.
     match (Bin.Signed.convert.into.nat0.fast (&u + day.number epoch.unix)%b) with | | n end |- e.
     +
-      intro h.
-      ex &h quodlibet.
+      quod est absurdum.
     +
       intro h.
       let proof same := Option.Law.some.injectivity &h.
@@ -4689,8 +4685,7 @@ Proof.
   divide et impera.
   - simpl LessThan in |- *.
     divide et impera.
-    + intro c.
-      ipso &c.
+    + ut supra.
     + intro c.
       ipso &c.
   - divide et impera.

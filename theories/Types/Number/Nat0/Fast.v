@@ -2395,8 +2395,7 @@ Proof.
     intros a b h.
     divide et impera.
     -
-      intro f.
-      ex &f quodlibet.
+      quod est absurdum.
     -
       intro r.
       match &r with | d hd end.
@@ -2596,8 +2595,7 @@ Proof.
       +
         divide et impera.
         *
-          intro t.
-          ex &t quodlibet.
+          quod est absurdum.
         *
           intro h.
           match &h with | d hd end.

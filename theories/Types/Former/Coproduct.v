@@ -127,10 +127,7 @@ Theorem distinctness
   : forall {A : Type} {B : Type} (a : A) (b : B),
       ~ (Coproduct.left a = Coproduct.right b).
 Proof.
-  intros A B a b.
-  simpl (~ _) in |- *.
-  intro e.
-  ex e quodlibet.
+  quod est absurdum.
 Qed.
 
 Module left. (* Coproduct.left *)

@@ -1606,8 +1606,7 @@ Proof.
       + intro e.
         lemma none : forall (x : &A), Falsum -> test.member x &t = true.
         {
-          intros x f.
-          ex &f quodlibet.
+          quod est absurdum.
         }
         conj &e, &none.
       + intro h.
@@ -1675,8 +1674,7 @@ Theorem reflexivity
 Proof.
   intros A compare s.
   simpl Included in |- *.
-  intros a c.
-  ipso &c.
+  ut supra.
 Qed.
 
 (* Menge.Sorted.Law.inclusion.transitivity *)
@@ -2011,8 +2009,7 @@ Theorem reflexivity : forall {A : Type} (s : Predicate A), Included s s.
 Proof.
   intros A s.
   simpl Included in |- *.
-  intros a m.
-  ipso &m.
+  ut supra.
 Qed.
 
 (* Menge.Predicate.Law.inclusion.transitivity *)

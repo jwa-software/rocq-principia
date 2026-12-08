@@ -2475,8 +2475,7 @@ Theorem specification
 Proof.
   intros x y.
   divide et impera.
-  - intro h.
-    ipso &h.
+  - ut supra.
   - intro h.
     ipso &h.
 Qed.
@@ -2500,8 +2499,7 @@ Theorem specification : forall (x : T) (y : T), x <= y <-> x = y \/ x < y.
 Proof.
   intros x y.
   divide et impera.
-  - intro h.
-    ipso &h.
+  - ut supra.
   - intro h.
     ipso &h.
 Qed.
@@ -4307,8 +4305,7 @@ Proof.
   match (Bin.Signed.compare (convert.into.bin.signed &x * convert.into.bin.signed &y)%b (Bin.Signed.Negative half))
     with | Less | Equal | Greater end |- c.
   - divide et impera.
-    + intro e.
-      ex &e quodlibet.
+    + quod est absurdum.
     + intro r.
       match &r with | l _ end.
       let proof s := modus aequans &below, (refl Comparison.Less).
@@ -4336,8 +4333,7 @@ Proof.
       * intro r.
         quod idem est.
     + divide et impera.
-      * intro e.
-        ex &e quodlibet.
+      * quod est absurdum.
       * intro r.
         match &r with | _ h end.
         let proof m := modus aequans &past, (refl Comparison.Greater).

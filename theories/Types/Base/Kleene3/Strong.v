@@ -271,25 +271,21 @@ Proof.
       match &h with | _ e end.
       ipso &e.
   - match v2 with | | | end; simpl in |- *; divide et impera.
-    + intro e.
-      ex e quodlibet.
+    + quod est absurdum.
     + intro h.
       match h with | e _ end.
       ex e quodlibet.
-    + intro e.
-      ex e quodlibet.
+    + quod est absurdum.
     + intro h.
       match h with | e _ end.
       ex e quodlibet.
-    + intro e.
-      ex e quodlibet.
+    + quod est absurdum.
     + intro h.
       match h with | e _ end.
       ex e quodlibet.
   - simpl in |- *.
     divide et impera.
-    + intro e.
-      ex e quodlibet.
+    + quod est absurdum.
     + intro h.
       match h with | e _ end.
       ex e quodlibet.
@@ -315,12 +311,10 @@ Proof.
       * ex &e quodlibet.
       * ipso &e.
   - match &v2 with | | | end; simpl in |- *; divide et impera.
-    + intro e.
-      ex &e quodlibet.
+    + quod est absurdum.
     + intro h.
       match &h with | e | e end; ex &e quodlibet.
-    + intro e.
-      ex &e quodlibet.
+    + quod est absurdum.
     + intro h.
       match &h with | e | e end; ex &e quodlibet.
     + intro e.
@@ -478,12 +472,10 @@ Proof.
       ipso (disjoin _, (refl Kleene3.true)).
     + intro h.
       quod idem est.
-    + intro e.
-      ex &e quodlibet.
+    + quod est absurdum.
     + intro h.
       match &h with | e | e end; ex &e quodlibet.
-    + intro e.
-      ex &e quodlibet.
+    + quod est absurdum.
     + intro h.
       match &h with | e | e end; ex &e quodlibet.
   - simpl in |- *.
@@ -509,24 +501,20 @@ Proof.
   match &v1 with | | | end.
   - simpl in |- *.
     divide et impera.
-    + intro e.
-      ex &e quodlibet.
+    + quod est absurdum.
     + intro h.
       match &h with | e _ end.
       ex &e quodlibet.
   - match &v2 with | | | end; simpl in |- *; divide et impera.
-    + intro e.
-      ex &e quodlibet.
+    + quod est absurdum.
     + intro h.
       match &h with | e _ end.
       ex &e quodlibet.
-    + intro e.
-      ex &e quodlibet.
+    + quod est absurdum.
     + intro h.
       match &h with | e _ end.
       ex &e quodlibet.
-    + intro e.
-      ex &e quodlibet.
+    + quod est absurdum.
     + intro h.
       match &h with | e _ end.
       ex &e quodlibet.

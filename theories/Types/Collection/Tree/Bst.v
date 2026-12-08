@@ -199,16 +199,14 @@ Proof.
         ipso I.
     - simpl in |- *.
       divide et impera.
-      + intro f.
-        ex &f quodlibet.
+      + quod est absurdum.
       + intro h.
         modus aequans (Ordered.Law.comparison.equality.specification &x &y), &c |- e.
         leibniz &e in &h.
         ex (Ordered.Law.order.strict.irreflexivity &y &h) quodlibet.
     - simpl in |- *.
       divide et impera.
-      + intro f.
-        ex &f quodlibet.
+      + quod est absurdum.
       + intro h.
         modus aequans
           (Ordered.Law.comparison.strict.transposition.specification &x &y), &c |- yx.
@@ -336,8 +334,7 @@ Proof.
   - intro o.
     simpl in |- *.
     divide et impera.
-    + intro e.
-      ex &e quodlibet.
+    + quod est absurdum.
     + intro f.
       ex &f quodlibet.
   - intro o.
@@ -619,11 +616,9 @@ Proof.
       quod idem est.
     + simpl in |- *.
       match (pop.minimum &l) with | None | Some p end |- found.
-      * intro e.
-        ex &e quodlibet.
+      * quod est absurdum.
       * match &p with | m l' end.
-        intro e.
-        ex &e quodlibet.
+        quod est absurdum.
   - intro e.
     leibniz &e in |- *.
     quod idem est.
@@ -642,8 +637,7 @@ Theorem membership
 Proof.
   intros A t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
-  - intros m rest e b.
-    ex &e quodlibet.
+  - quod est absurdum.
   - intros m rest.
     simpl in |- *.
     match (pop.minimum &l) with | None | Some p end |- found.
@@ -700,8 +694,7 @@ Theorem minimality
 Proof.
   intros A lt transitive t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
-  - intros m rest o e.
-    ex &e quodlibet.
+  - quod est absurdum.
   - intros m rest o.
     simpl in &o.
     match &o with | below o1 end.
@@ -750,8 +743,7 @@ Theorem preservation
 Proof.
   intros A lt t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
-  - intros m rest o e.
-    ex &e quodlibet.
+  - quod est absurdum.
   - intros m rest o.
     simpl in &o.
     match &o with | below o1 end.
@@ -883,8 +875,7 @@ Proof.
   - intro o.
     simpl in |- *.
     divide et impera.
-    + intro f.
-      ex &f quodlibet.
+    + quod est absurdum.
     + intro h.
       match &h with | f differs end.
       ex &f quodlibet.

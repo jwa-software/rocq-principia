@@ -50,10 +50,10 @@ Each tactic has a page. A page shows the state before and after the tactic as Ro
 | Tactic | What it does |
 |:---|:---|
 | [`ipso`](tactics/ipso.md) | Close the goal with a proof of it. |
-| [`ut supra`](tactics/ut-supra.md) | Close the goal with the first item of the context that proves it. |
+| [`ut supra`](tactics/ut-supra.md) | Close the goal with the first item of the context that proves it, the premises of the goal included. |
 | [`quod idem est`](tactics/quod-idem-est.md) | Close a goal `a = b` when `a` and `b` compute to the same term. |
 | [`ex ... quodlibet`](tactics/ex-falso-quodlibet.md) | Close any goal with a proof of something impossible. |
-| [`quod est absurdum`](tactics/quod-est-absurdum.md) | Close any goal with the first item of the context that is impossible. |
+| [`quod est absurdum`](tactics/quod-est-absurdum.md) | Close any goal with the first item of the context that is impossible, the premises of the goal included. |
 | [`per reflexionem`](tactics/per-reflexionem.md) | Close a goal by computing the test that decides it. |
 | [`try`](tactics/try.md) | Close the goal with the first tactic of a list that closes it. |
 | [`match`](tactics/match.md) | Split a proof into cases, one for each constructor. With `per`, an induction. |

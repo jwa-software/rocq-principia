@@ -466,8 +466,7 @@ Proof.
   {
     intro l.
     match &l with | | p l' by IH end per List.induction.
-    - intros acc c.
-      ipso &c.
+    - ut supra.
     - intros acc c.
       let proof facto
         := &IH
@@ -836,10 +835,7 @@ Proof.
         : forall (w : &V),
             ~ (@List.Nil (Product &K &V) contains_member Product.introduction &k2 w)%list.
       {
-        intro w.
-        simpl (~ _) in |- *.
-        intro c.
-        ex &c quodlibet.
+        quod est absurdum.
       }
       let proof v0 := &h3 &k2 &v2 (disjoin (refl _), _) &none.
       leibniz &v0 in |- *.
@@ -850,8 +846,7 @@ Proof.
             (@List.Nil (Product &K &V) contains_member Product.introduction k a)%list ->
             (&l2' contains_member Product.introduction k b)%list -> a = b.
       {
-        intros k a b ca.
-        ex &ca quodlibet.
+        quod est absurdum.
       }
       lemma h2'
         : forall (k : &K) (v : &V),
@@ -859,8 +854,7 @@ Proof.
             (forall (w : &V), ~ (&l2' contains_member Product.introduction k w)%list) ->
             v = &zeroV.
       {
-        intros k v ca.
-        ex &ca quodlibet.
+        quod est absurdum.
       }
       lemma h3'
         : forall (k : &K) (v : &V),
@@ -881,10 +875,7 @@ Proof.
         : forall (w : &V),
             ~ (@List.Nil (Product &K &V) contains_member Product.introduction &k1 w)%list.
       {
-        intro w.
-        simpl (~ _) in |- *.
-        intro c.
-        ex &c quodlibet.
+        quod est absurdum.
       }
       let proof v0 := &h2 &k1 &v1 (disjoin (refl _), _) &none.
       leibniz &v0 in |- *.
@@ -895,8 +886,7 @@ Proof.
             (&l1' contains_member Product.introduction k a)%list ->
             (@List.Nil (Product &K &V) contains_member Product.introduction k b)%list -> a = b.
       {
-        intros k a b ca cb.
-        ex &cb quodlibet.
+        quod est absurdum.
       }
       lemma h2'
         : forall (k : &K) (v : &V),
@@ -914,8 +904,7 @@ Proof.
             (forall (w : &V), ~ (&l1' contains_member Product.introduction k w)%list) ->
             v = &zeroV.
       {
-        intros k v cb.
-        ex &cb quodlibet.
+        quod est absurdum.
       }
       ipso (&IH1 List.Nil &z &s1' &s2 &h1' &h2' &h3').
     + intros z s1 s2 h1 h2 h3.
@@ -2140,8 +2129,7 @@ Proof.
   {
     intro L.
     match &L with | | j L' by IH end per List.induction.
-    - intro c.
-      ex &c quodlibet.
+    - quod est absurdum.
     - intro c.
       simpl Container.Contains, List.List_container, List.Contains in &c.
       simpl List.summation in |- *.

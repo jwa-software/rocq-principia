@@ -485,8 +485,7 @@ Proof.
           (Identity.reflexivity _))
         in |- *.
       divide et impera.
-      + intro h.
-        ex &h quodlibet.
+      + quod est absurdum.
       + intro h.
         match &h with | j b end.
         match &b with | below _ end.
@@ -594,8 +593,7 @@ Proof.
     match &l with | | y l' by IH end per List.induction.
     - simpl in |- *.
       divide et impera.
-      + intro h.
-        ex &h quodlibet.
+      + quod est absurdum.
       + intro h.
         ex &h quodlibet.
     - lemma head : Assert (Ordered.equal_to &compare &x &y) <-> &x = &y.
@@ -605,8 +603,7 @@ Proof.
         match (&compare &x &y) with | | | end |- c.
         - simpl in |- *.
           divide et impera.
-          + intro h.
-            ex &h quodlibet.
+          + quod est absurdum.
           + intro e.
             let proof w := modus aequans &q, &e.
             ex &w quodlibet.
@@ -618,8 +615,7 @@ Proof.
             ipso I.
         - simpl in |- *.
           divide et impera.
-          + intro h.
-            ex &h quodlibet.
+          + quod est absurdum.
           + intro e.
             let proof w := modus aequans &q, &e.
             ex &w quodlibet.
@@ -851,8 +847,7 @@ Proof.
     match &l with | | y l' by IH end per List.induction.
     - simpl in |- *.
       divide et impera.
-      + intro h.
-        ex &h quodlibet.
+      + quod est absurdum.
       + intro h.
         ex &h quodlibet.
     - lemma head : Assert (Ordered.equal_to &compare &x &y) <-> &x = &y.
@@ -862,8 +857,7 @@ Proof.
         match (&compare &x &y) with | | | end |- c.
         - simpl in |- *.
           divide et impera.
-          + intro h.
-            ex &h quodlibet.
+          + quod est absurdum.
           + intro e.
             let proof w := modus aequans &q, &e.
             ex &w quodlibet.
@@ -875,8 +869,7 @@ Proof.
             ipso I.
         - simpl in |- *.
           divide et impera.
-          + intro h.
-            ex &h quodlibet.
+          + quod est absurdum.
           + intro e.
             let proof w := modus aequans &q, &e.
             ex &w quodlibet.

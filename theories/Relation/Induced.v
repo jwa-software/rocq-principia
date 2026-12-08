@@ -29,8 +29,7 @@ Theorem introduction
   : forall {A : Type} {B : Type} {R : B -> B -> Prop} {f : A -> B} {y : A} {x : A},
       R (f y) (f x) -> Induced R f y x.
 Proof.
-  intros A B R f y x h.
-  ipso h.
+  ut supra.
 Qed.
 
 (* Induced.Law.elimination *)
@@ -38,8 +37,7 @@ Theorem elimination
   : forall {A : Type} {B : Type} {R : B -> B -> Prop} {f : A -> B} {y : A} {x : A},
       Induced R f y x -> R (f y) (f x).
 Proof.
-  intros A B R f y x h.
-  ipso h.
+  ut supra.
 Qed.
 
 (* Each property below passes from [R] to [Induced R f], since a law of

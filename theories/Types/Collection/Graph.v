@@ -346,8 +346,7 @@ Proof.
   {
     intros p p' l w imp.
     match &l with | | a l' by IH end per List.induction.
-    - intros c pw pw'.
-      ex &c quodlibet.
+    - quod est absurdum.
     - intros c pw pw'.
       let proof cp
         : List.count &p (List.Cons &a &l')
@@ -399,8 +398,7 @@ Proof.
   {
     intros l f y.
     match &l with | | a l' by IH end per List.induction.
-    - intro c.
-      ex &c quodlibet.
+    - quod est absurdum.
     - intro c.
       let proof bd
         : List.bind (List.Cons &a &l') &f = List.concat (&f &a) (List.bind &l' &f)
@@ -1432,8 +1430,7 @@ Proof.
     simpl Option.map, Option.unwrap.or in |- *.
     leibniz (Menge.Sorted.Law.emptiness &compare &y) in |- *.
     divide et impera.
-    + intro h.
-      ex &h quodlibet.
+    + quod est absurdum.
     + intro h.
       match &h with | _ rest end.
       match &rest with | xv _ end.
@@ -1444,8 +1441,7 @@ Proof.
     + simpl Option.map, Option.unwrap.or in |- *.
       leibniz (Menge.Sorted.Law.emptiness &compare &y) in |- *.
       divide et impera.
-      * intro h.
-        ex &h quodlibet.
+      * quod est absurdum.
       * intro h.
         match &h with | f _ end.
         ex &f quodlibet.
@@ -1835,9 +1831,7 @@ Proof.
   {
     intro l'.
     match &l' with | | p l'' by IH end per List.induction.
-    - intros g0 valid.
-      simpl List.fold.left in |- *.
-      ipso &valid.
+    - ut supra.
     - intros g0 valid.
       simpl List.fold.left in |- *.
       ipso
@@ -1921,8 +1915,7 @@ Proof.
       + intro h.
         divide et impera.
         * ipso &h.
-        * intros u c.
-          ex &c quodlibet.
+        * quod est absurdum.
       + intro h.
         match &h with | ha _ end.
         ipso &ha.
@@ -2401,11 +2394,9 @@ Proof.
     match &todo with | | x rest end.
     - leibniz (searching.ending &g &s) in |- *.
       divide et impera.
-      + intros v z.
-        ipso &z.
+      + ut supra.
       + divide et impera.
-        * intros v c.
-          ex &c quodlibet.
+        * quod est absurdum.
         * intros w y z e.
           let proof d := &closed &w &y &z &e.
           match &d with | inside | c end.
@@ -2642,12 +2633,10 @@ Local Lemma absence
 Proof.
   intros K compare g v l.
   match &l with | | x l' by IH end per List.induction.
-  - intros e u c.
-    ex &c quodlibet.
+  - quod est absurdum.
   - simpl entered in |- *.
     match (Menge.Sorted.test.member &v (successors &x &g)) with | | end |- m.
-    + intro e.
-      ex &e quodlibet.
+    + quod est absurdum.
     + intros e u c.
       match &c with | same | later end.
       * leibniz &same in |- *.
@@ -2667,8 +2656,7 @@ Proof.
   intros K compare g v l.
   match &l with | | x l' by IH end per List.induction.
   - simpl entered in |- *.
-    intro e.
-    ex &e quodlibet.
+    quod est absurdum.
   - simpl entered in |- *.
     match (Menge.Sorted.test.member &v (successors &x &g)) with | | end |- m.
     + intro e.
@@ -2697,8 +2685,7 @@ Proof.
   intros K compare g l c s.
   match &c with | | v c' by IH end per List.induction.
   - simpl source in |- *.
-    intro e.
-    ex &e quodlibet.
+    quod est absurdum.
   - simpl source in |- *.
     match (entered &g &v &l) with | | end |- n.
     + intro e.
@@ -2722,8 +2709,7 @@ Local Lemma exhaustion
 Proof.
   intros K compare g l c.
   match &c with | | w c' by IH end per List.induction.
-  - intros e v inside.
-    ex &inside quodlibet.
+  - quod est absurdum.
   - simpl source in |- *.
     match (entered &g &w &l) with | | end |- n.
     + intros e v inside.
@@ -2731,8 +2717,7 @@ Proof.
       * leibniz &same in |- *.
         ipso &n.
       * ipso (&IH &e &v &later).
-    + intro e.
-      ex &e quodlibet.
+    + quod est absurdum.
 Qed.
 
 (* Graph.Directed.Law.arranging.exclusion *)
@@ -2963,18 +2948,15 @@ Proof.
   divide et impera.
   - intro v.
     divide et impera.
-    + intro h.
-      ipso &h.
+    + ut supra.
     + intro h.
       ipso &h.
   - intros l1 v l2.
     match &l1 with | | y l1' end.
     + simpl List.concat in |- *.
-      intro e.
-      ex &e quodlibet.
+      quod est absurdum.
     + simpl List.concat in |- *.
-      intro e.
-      ex &e quodlibet.
+      quod est absurdum.
 Qed.
 
 (* [s] followed by what is left of [l] without [s] holds what [l] holds. *)
@@ -3107,13 +3089,11 @@ Proof.
       * leibniz (arranging.stepping.last &g &x &l') in |- *.
         match (source &g (&x :: &l')%list (&x :: &l')%list) with | | s end |- choice.
         --
-          intro e.
-          ex &e quodlibet.
+          quod est absurdum.
         --
           match (finish (others &compare &s (&x :: &l')%list)) with | | rest end |- r.
           ++
-            intro e.
-            ex &e quodlibet.
+            quod est absurdum.
           ++
             intro e.
             leibniz <- (Option.Law.some.injectivity &e) in |- *.
@@ -3129,8 +3109,7 @@ Proof.
               intro v.
               leibniz &none in |- *.
               divide et impera.
-              - intro h.
-                ipso &h.
+              - ut supra.
               - intro h.
                 ipso &h.
             }
@@ -3144,14 +3123,12 @@ Proof.
       * leibniz (arranging.stepping.next &g &q &x &l') in |- *.
         match (source &g (&x :: &l')%list (&x :: &l')%list) with | | s end |- choice.
         --
-          intro e.
-          ex &e quodlibet.
+          quod est absurdum.
         --
           match (arrange &g (Nat0.Positive &q) (others &compare &s (&x :: &l')%list))
           with | | rest end |- r.
           ++
-            intro e.
-            ex &e quodlibet.
+            quod est absurdum.
           ++
             intro e.
             leibniz <- (Option.Law.some.injectivity &e) in |- *.
@@ -3250,8 +3227,7 @@ Proof.
     + intros l a b.
       match &l with | | x l' end.
       * leibniz (arranging.stepping.emptiness &g (Nat0.Positive Nat.One)) in |- *.
-        intro e.
-        ex &e quodlibet.
+        quod est absurdum.
       * leibniz (arranging.stepping.last &g &x &l') in |- *.
         match (source &g (&x :: &l')%list (&x :: &l')%list) with | | s end |- choice.
         --
@@ -3267,13 +3243,11 @@ Proof.
               (arranging.finishing.boundedness (others &compare &s (&x :: &l')%list)
                 (arranging.bounding.strictness &s &l' &x Nat0.Zero &inside &b) &r).
           ++
-            intro e.
-            ex &e quodlibet.
+            quod est absurdum.
     + intros l a b.
       match &l with | | x l' end.
       * leibniz (arranging.stepping.emptiness &g (Nat0.Positive (Nat.Successor &q))) in |- *.
-        intro e.
-        ex &e quodlibet.
+        quod est absurdum.
       * leibniz (arranging.stepping.next &g &q &x &l') in |- *.
         match (source &g (&x :: &l')%list (&x :: &l')%list) with | | s end |- choice.
         --
@@ -3290,8 +3264,7 @@ Proof.
               (&IH (others &compare &s (&x :: &l')%list) &a
                 (arranging.bounding.strictness &s &l' &x (Nat0.Positive &q) &inside &b) &r).
           ++
-            intro e.
-            ex &e quodlibet.
+            quod est absurdum.
 Qed.
 
 (* A graph with a topological order has no cycle. *)
@@ -3308,8 +3281,7 @@ Proof.
   {
     intros a l.
     match &l with | | y l' by IH end per List.induction.
-    - intro c.
-      ex &c quodlibet.
+    - quod est absurdum.
     - intro c.
       match &c with | same | later end.
       + exists (@List.Nil &K), &l'.
@@ -3482,8 +3454,7 @@ Proof.
   simpl test.acyclic, Option.test.some in |- *.
   match (sort.topological &g) with | | l end |- e.
   - divide et impera.
-    + intro h.
-      ex &h quodlibet.
+    + quod est absurdum.
     + intro a.
       let proof n := modus aequans (sorting.topological.failure &g), &e.
       ex (&n &a) quodlibet.
@@ -3813,8 +3784,7 @@ Local Lemma shrinking
 Proof.
   intros K q q' l y.
   match &l with | | x l' by IH end per List.induction.
-  - intros n s c.
-    ex &c quodlibet.
+  - quod est absurdum.
   - intros n s c qy q'y h.
     simpl List.filter in &h |- *.
     match (Bool.Law.dichotomy (&q' &x)) with | t' | f' end.
@@ -3941,8 +3911,7 @@ Proof.
   simpl Map.Sorted.test.member in |- *.
   match (Map.Sorted.find &k &m) with | | v end |- e.
   - divide et impera.
-    + intro h.
-      ex &h quodlibet.
+    + quod est absurdum.
     + intro h.
       match &h with | introduction v' e' end.
       ex &e' quodlibet.
@@ -4004,8 +3973,7 @@ Local Lemma persistence
 Proof.
   intros K compare lt C g c.
   match &c with | | q c' by IH end per List.induction.
-  - intros N T v p e.
-    ipso &e.
+  - ut supra.
   - intros N T v p e.
     match &q with | | y s end.
     + ipso (&IH &N &T &v &p &e).
@@ -4210,8 +4178,7 @@ Local Lemma coverage
 Proof.
   intros K compare lt C g c.
   match &c with | | q0 c' by IH end per List.induction.
-  - intros N T q y h.
-    ex &h quodlibet.
+  - quod est absurdum.
   - intros N T q y h hd cy.
     match &q0 with | | z s end.
     + match &h with | same | later end.
@@ -4266,8 +4233,7 @@ Local Lemma retention
 Proof.
   intros K compare lt C g c.
   match &c with | | q0 c' by IH end per List.induction.
-  - intros N T q h.
-    ipso &h.
+  - ut supra.
   - intros N T q h.
     match &q0 with | | y s end.
     + ipso (&IH &N &T &q &h).
@@ -5067,8 +5033,7 @@ Local Lemma completeness
 Proof.
   intros K compare u g T closed start r.
   match &r with | | x r' by IH end per List.induction.
-  - intros v b hr.
-    ex &hr quodlibet.
+  - quod est absurdum.
   - intros v b hr br.
     let proof xv := Option.Law.some.injectivity &hr.
     leibniz <- &xv in |- *.
@@ -5207,8 +5172,7 @@ Proof.
     + intro n.
       quod idem est.
   - divide et impera.
-    + intro e.
-      ex &e quodlibet.
+    + quod est absurdum.
     + intro n.
       match (&sound &v &p &f) with | hp rest3 end.
       match &rest3 with | bp botp end.
@@ -5247,8 +5211,7 @@ Local Lemma totality
 Proof.
   intros K a.
   match &a with | | x a' by IH end per List.induction.
-  - intros b h.
-    ex &h quodlibet.
+  - quod est absurdum.
   - intros b h.
     match &b with | | y b' end.
     + quod idem est.
@@ -5296,8 +5259,7 @@ Proof.
     divide et impera.
     + ipso (disjoin (refl &best), _).
     + divide et impera.
-      * intros n h.
-        ipso &h.
+      * ut supra.
       * intros q x inq.
         ex &inq quodlibet.
   - intro best.
@@ -5419,8 +5381,7 @@ Proof.
     divide et impera.
     + ipso (disjoin (refl &best), _).
     + divide et impera.
-      * intros n h.
-        ipso &h.
+      * ut supra.
       * intros q inq.
         ex &inq quodlibet.
   - intro best.
@@ -5715,8 +5676,7 @@ Proof.
       + intro h.
         quod idem est.
     - divide et impera.
-      + intro h.
-        ex &h quodlibet.
+      + quod est absurdum.
       + intro h.
         ex &h quodlibet.
   }
@@ -5748,16 +5708,14 @@ Proof.
   intros K compare g order t.
   lemma backs : forall (q : List &K), @List.Nil (List &K) contains_member q -> Back q &g.
   {
-    intros q inq.
-    ex &inq quodlibet.
+    quod est absurdum.
   }
   lemma entries
     : forall (x : &K),
         @List.Nil &K contains_member x ->
         forsome (q : List &K), @List.Nil (List &K) contains_member q /\ List.head q = Some x.
   {
-    intros x inx.
-    ex &inx quodlibet.
+    quod est absurdum.
   }
   lemma longest
     : forall (q : List &K),
@@ -5765,8 +5723,7 @@ Proof.
         forall (r : List &K),
           Back r &g -> List.head r = List.head q -> forall (n : Nat0), Bounded q n -> Bounded r n.
   {
-    intros q inq.
-    ex &inq quodlibet.
+    quod est absurdum.
   }
   ipso
     (lengthening.chaining &g &order &order List.Nil List.Nil &t (Identity.reflexivity _) &backs
@@ -5908,8 +5865,7 @@ Proof.
         let proof h' : Some (List.reverse (tallest (chain &g &order List.Nil) List.Nil)) = None
           := &h.
         ex &h' quodlibet.
-      + intro h.
-        ex &h quodlibet.
+      + quod est absurdum.
   }
   divide et impera.
   - intro e.

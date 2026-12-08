@@ -61,8 +61,7 @@ Proof.
     ipso I.
   - intro h.
     ex h quodlibet.
-  - intro e.
-    ex e quodlibet.
+  - quod est absurdum.
 Qed.
 
 #[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=

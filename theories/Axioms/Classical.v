@@ -179,8 +179,7 @@ Proof.
       + intros _ a member truth.
         leibniz &truth in &member.
         ex (&low &member) quodlibet.
-      + intros _ ft.
-        ex &ft quodlibet.
+      + quod est absurdum.
   }
   ipso
     ({| Lattice.Complete.lattice := Bool_and_or_lattice
@@ -221,10 +220,7 @@ Proof.
   }
   lemma positivity : forall (p : Nat), ~ (Nat0.Positive p = Nat0.Zero).
   {
-    intro p.
-    simpl (~ _) in |- *.
-    intro e.
-    ex &e quodlibet.
+    quod est absurdum.
   }
   lemma nonzero
     : forall (d : Nat0) (p : Nat), Nat0.Divides d (Nat0.Positive p) -> ~ (d = Nat0.Zero).
