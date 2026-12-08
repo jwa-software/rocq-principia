@@ -753,19 +753,15 @@ Example types_all_delivers_nat0_tropical_integral_semiring
   := Semi.Ring.Integral.integrality.
 
 Example types_all_delivers_ordered_min_idempotent
-  : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
-      (c : Ordered compare lt) (x : A),
-      Ordered.min compare x x = x
-  := fun (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
-      (c : Ordered compare lt) .
+  : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) (x : A),
+      Ordered.min x x = x
+  := fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) .
       Idempotent.idempotence.
 
 Example types_all_delivers_ordered_max_idempotent
-  : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
-      (c : Ordered compare lt) (x : A),
-      Ordered.max compare x x = x
-  := fun (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
-      (c : Ordered compare lt) .
+  : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) (x : A),
+      Ordered.max x x = x
+  := fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) .
       Idempotent.idempotence.
 
 Example types_all_delivers_ordered_min_semigroup_commutative
@@ -1256,20 +1252,16 @@ Example types_all_delivers_monad_associativity
   := fun (F : Type -> Type) (t : Monad F) . Monad.associativity.
 
 Example types_all_delivers_ordered_transitivity
-  : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
-      (c : Ordered compare lt) (l : A) (m : A) (n : A),
+  : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) (l : A) (m : A) (n : A),
       lt l m -> lt m n -> lt l n
-  := fun (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
-      (c : Ordered compare lt) .
+  := fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) .
       Ordered.transitivity.
 
-Example types_all_delivers_ordered_specification
-  : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
-      (c : Ordered compare lt) (m : A) (n : A),
-      (compare m n = Comparison.Less <-> lt m n) /\ (compare m n = Comparison.Equal <-> m = n)
-  := fun (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
-      (c : Ordered compare lt) .
-      Ordered.specification.
+Example types_all_delivers_ordered_comparison_specification
+  : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) (m : A) (n : A),
+      (Ordered.compare m n = Comparison.Less <-> lt m n) /\ (Ordered.compare m n = Comparison.Equal <-> m = n)
+  := fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) .
+      Ordered.Law.comparison.specification.
 
 Example types_all_delivers_ordered_antisymmetry
   : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) (m : A) (n : A),

@@ -7,6 +7,8 @@
  *)
 From Principia Require Import Relation.Lattice.
 From Principia Require Import Types.Base.All.
+From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Ordered.
 
 Example types_base_all_delivers_bool
   : Bool

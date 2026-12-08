@@ -50,9 +50,6 @@ Proof.
   quod est absurdum.
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Empty.Law.equality.reflection) :: known ().
-
 End equality. (* Empty.Law.equality *)
 
 End Law. (* Empty.Law *)

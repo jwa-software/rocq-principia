@@ -321,9 +321,6 @@ Proof.
       ipso (modus aequans &r, (right.injectivity &e)).
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Coproduct.Law.equality.reflection) :: known ().
-
 End equality. (* Coproduct.Law.equality *)
 
 End Law. (* Coproduct.Law *)

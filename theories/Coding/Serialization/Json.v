@@ -5245,9 +5245,6 @@ End measure. (* Json.Law.measure *)
 End Law1. (* Json.Law *)
 Import Law1.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Json.Law1.equality.reflection) :: known ().
-
 
 Module descend. (* Json.descend *)
 

@@ -94,9 +94,6 @@ Proof.
   - divide et impera; intro e; quod idem est.
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Comparison.Law.equality.reflection) :: known ().
-
 End equality. (* Comparison.Law.equality *)
 
 End Law. (* Comparison.Law *)

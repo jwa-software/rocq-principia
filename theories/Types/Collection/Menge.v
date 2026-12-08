@@ -1768,9 +1768,6 @@ Proof.
     ipso (modus aequans &r, (congru convert.into.avl, &e)).
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Menge.Sorted.Law.equality.reflection) :: known ().
-
 End equality. (* Menge.Sorted.Law.equality *)
 
 Module equivalence. (* Menge.Sorted.Law.equivalence *)

@@ -784,9 +784,6 @@ Proof.
     ipso &whole.
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Tree.Binary.Law.equality.reflection) :: known ().
-
 End equality. (* Tree.Binary.Law.equality *)
 
 Module iteration. (* Tree.Binary.Law.iteration *)

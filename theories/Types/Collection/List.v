@@ -5686,9 +5686,6 @@ Proof.
   ipso (equality.local.reflection Comparable.equal_to &l &all &m).
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@List.Law.equality.reflection) :: known ().
-
 End equality. (* List.Law.equality *)
 
 Module summation. (* List.Law.summation *)

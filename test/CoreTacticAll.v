@@ -2949,7 +2949,6 @@ Proof.
   - ipso &a.
   - ipso &s.
   - ipso &p.
-  - quod idem est.
 Qed.
 
 Example core_tactic_all_delivers_per_reflexionem_with_a_law
@@ -2983,7 +2982,7 @@ Qed.
 Example core_tactic_all_delivers_per_reflexionem_with_a_law_of_a_class
   : (3 < 5)%n0 /\ ~ (5 < 3)%n0.
 Proof.
-  divide et impera; per reflexionem Ordered.reflection.
+  divide et impera; per reflexionem (Ordered.reflection (A := Nat0)).
 Qed.
 
 Example core_tactic_all_delivers_per_reflexionem_with_a_law_stated_in_another_form
@@ -3047,11 +3046,11 @@ Proof.
 Qed.
 
 Example core_tactic_all_delivers_per_reflexionem_refusing_a_goal_with_two_registered_laws
-  : (1%n0 :: [])%list = (1%n0 :: [])%list.
+  : Sized.cardinality ([] : List Nat0)%list = 0%nat0_fast.
 Proof.
   refuses "per reflexionem: more than one registered law reflects the goal; name one"
     per reflexionem.
-  per reflexionem List.Law.equality.reflection.
+  per reflexionem Sized.Law.emptiness.reflection.
 Qed.
 
 Module strict.

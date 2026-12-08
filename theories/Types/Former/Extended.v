@@ -165,9 +165,6 @@ Proof.
     ipso (modus aequans &r, (finite.injectivity &e)).
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Extended.Law1.equality.reflection) :: known ().
-
 End equality. (* Extended.Law.equality *)
 
 Module order. (* Extended.Law.order *)

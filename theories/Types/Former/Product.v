@@ -508,9 +508,6 @@ Proof.
       &q).
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Product.Law.equality.reflection) :: known ().
-
 End equality. (* Product.Law.equality *)
 
 Module order. (* Product.Law.order *)

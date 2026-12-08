@@ -5419,9 +5419,6 @@ Proof.
     ipso &whole.
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Tree.Avl.Law.equality.reflection) :: known ().
-
 End equality. (* Tree.Avl.Law.equality *)
 
 (* The order of a tree read through [key], taken apart at its root, which the

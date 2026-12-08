@@ -72,9 +72,6 @@ Proof.
           (Identity.reflexivity &h1)).
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Literal.Unsigned.Law.equality.reflection) :: known ().
-
 End equality. (* Literal.Unsigned.Law.equality *)
 
 End Law. (* Literal.Unsigned.Law *)
@@ -135,9 +132,6 @@ Proof.
         (modus aequans (Literal.HEX.Signed.Law.equality.reflection &h1 &h1),
           (Identity.reflexivity &h1)).
 Qed.
-
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Literal.Signed.Law.equality.reflection) :: known ().
 
 End equality. (* Literal.Signed.Law.equality *)
 
@@ -200,9 +194,6 @@ Proof.
         (modus aequans (Literal.HEX.Fractional.Law.equality.reflection &h1 &h1),
           (Identity.reflexivity &h1)).
 Qed.
-
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Literal.Fractional.Law.equality.reflection) :: known ().
 
 End equality. (* Literal.Fractional.Law.equality *)
 
@@ -1174,9 +1165,6 @@ Proof.
       (modus aequans (Literal.HEX.Unsigned.Law.equality.reflection (convert.into.hex &b1) (convert.into.hex &b1)),
         (Identity.reflexivity (convert.into.hex &b1))).
 Qed.
-
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Literal.Byte.Law.equality.reflection) :: known ().
 
 End equality. (* Literal.Byte.Law.equality *)
 

@@ -307,9 +307,6 @@ Proof.
       ipso (modus aequans &r, (some.injectivity &e)).
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Option.Law.equality.reflection) :: known ().
-
 End equality. (* Option.Law.equality *)
 
 Module adjoining. (* Option.Law.adjoining *)

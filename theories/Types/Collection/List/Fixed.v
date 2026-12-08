@@ -435,9 +435,6 @@ Proof.
     ipso (modus aequans &h, (Identity.reflexivity (convert.into.list &y))).
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@List.Fixed.Law.equality.reflection) :: known ().
-
 End equality. (* List.Fixed.Law.equality *)
 
 Module iteration. (* List.Fixed.Law.iteration *)

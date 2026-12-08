@@ -3572,9 +3572,6 @@ End Law2. (* Map.Sorted.Law *)
 Import Law2.
 
 #[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Map.Sorted.Law2.equality.reflection) :: known ().
-
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
   fun () => constr:(@Map.Sorted.Law2.equivalence.reflection) :: known ().
 
 Module Law := Law1 <+ Law2. (* Map.Sorted.Law *)

@@ -1135,9 +1135,6 @@ End Width. (* Word.W64.Width *)
 
 Include Word.Model Width.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Word.W64.Law.equality.reflection) :: known ().
-
 Instance W64_comparable
   : Comparable T :=
   {| Comparable.equal_to := equal_to

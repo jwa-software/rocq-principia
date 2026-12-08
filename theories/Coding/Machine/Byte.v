@@ -1907,9 +1907,6 @@ Proof.
     quod idem est.
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Byte.Law.equality.reflection) :: known ().
-
 End equality. (* Byte.Law.equality *)
 
 End Law. (* Byte.Law *)
