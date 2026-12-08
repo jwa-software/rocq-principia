@@ -71,6 +71,21 @@ If one branch starts with the name of its constructor, every branch does.
 
 ---
 
+## `: <T>`
+
+`: <T>` after the term states its type. A branch names a constructor by its short name, and many types share a short name: `introduction` is the constructor of `Exists`, `Conjunction`, `Product` and other types. `: <T>` says which type the constructors belong to. `<T>` is the name of the type, with or without its arguments. `: <T>` is optional: write it where the names of the constructors do not tell the type, and leave it out where they do, as in `| One | Successor n'`.
+
+| Line | The term | Result |
+|:---|:---|:---|
+| <code>match &amp;h : Exists with &#124; introduction w p end.</code> | `h : forsome n : Nat, P n` | One goal, with `w : Nat` and `p : P w`. |
+| <code>match &amp;h : Disjunction with &#124; introduction_left a &#124; introduction_right b end.</code> | `h : A \/ B` | Two goals. The first has `a : A`, the second has `b : B`. |
+| <code>match &amp;b : Bool with &#124; true &#124; false end &#124;- e.</code> | `b : Bool` | Two goals. The first has `e : b = true`, the second has `e : b = false`. |
+| <code>match &amp;n : Nat with &#124; One &#124; Successor (n' by IH) end per Nat.induction.</code> | `n : Nat` | The two goals of an induction on `n`. |
+
+A line with `: <T>` gives the same goals as the line without it. When `<T>` is not the type of the term, `match` refuses the line.
+
+---
+
 ## A variable
 
 The state before. `e` uses `b`, and the goal uses `b`:
@@ -299,6 +314,8 @@ In the state `A, B : Prop`, `h : A \/ B`, with the goal `B \/ A`, unless the cau
 | <code>match &amp;h with &#124; introduction_right b &#124; introduction_left a end.</code> | The branches are not in the order of the constructors | `match: the branches follow the constructors in order, so this one opens with introduction_left, not introduction_right` |
 | <code>match &amp;h with &#124; introduction_left a &#124; b end.</code> | The first branch starts with the name of its constructor, so `match` reads `b` as the name of a constructor | `match: the branches follow the constructors in order, so this one opens with introduction_right, not b` |
 | <code>match &amp;h with &#124; introduction_left a &#124; _ end.</code> | The first branch starts with the name of its constructor, the second with `_` | `match: every branch opens with its constructor's name, or none does; this one needs introduction_right` |
+| <code>match &amp;h : Conjunction with &#124; a b end.</code> | `h` is a disjunction, not a conjunction | `match: the term is not of the type written` |
+| <code>match &amp;h : Nat.LessThan with &#124; a &#124; b end.</code> | `Nat.LessThan` is a relation, not an inductive type | `match: the type written is not an inductive type` |
 | <code>match &amp;h with &#124; A &#124; b end.</code> | `A` is in the context | `A is already used.` |
 | <code>match &amp;h with &#124; a &#124; b end &#124;- h.</code> | `h` is in the context | `h is already used.` |
 | <code>match &amp;k with &#124; a &#124; b end.</code> | `k` is not in the context | `Hypothesis "k" not found` |
