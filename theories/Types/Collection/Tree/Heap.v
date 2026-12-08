@@ -76,7 +76,7 @@ Definition rank := fun {A : Type} (h : Heap A) .
 (* Tree.Heap.node *)
 (* [forall {A : Type}, Heap A -> A -> Heap A -> Heap A] *)
 Definition node := fun {A : Type} (l : Heap A) (a : A) (r : Heap A) .
-  match Nat0.Fast.compare (rank l) (rank r) with
+  match Ordered.compare (rank l) (rank r) with
   | Comparison.Less    => Tree.Heap.Node r a l (++ rank l)
   | Comparison.Equal   => Tree.Heap.Node l a r (++ rank r)
   | Comparison.Greater => Tree.Heap.Node l a r (++ rank r)
@@ -239,7 +239,7 @@ Theorem quantification
 Proof.
   intros A P l a r pl pa pr.
   simpl node in |- *.
-  match (Nat0.Fast.compare (rank &l) (rank &r)) with | | | end.
+  match (Ordered.compare (rank &l) (rank &r)) with | Less | Equal | Greater end.
   - simpl in |- *.
     ipso (conjoin &pr, (conjoin &pa, &pl)).
   - simpl in |- *.
@@ -257,7 +257,7 @@ Theorem counting
 Proof.
   intros A p l a r.
   simpl node in |- *.
-  match (Nat0.Fast.compare (rank &l) (rank &r)) with | | | end;
+  match (Ordered.compare (rank &l) (rank &r)) with | Less | Equal | Greater end;
     try? [ipso (conversion.counting &p &l &a &r (++ rank &r))].
   leibniz (conversion.counting &p &r &a &l (++ rank &l)) in |- *.
   leibniz
@@ -284,14 +284,14 @@ Theorem rank
 Proof.
   intros A l a r rl rr.
   simpl node in |- *.
-  match (Nat0.Fast.compare (rank &l) (rank &r)) with | | | end |- c.
+  match (Ordered.compare (rank &l) (rank &r)) with | Less | Equal | Greater end |- c.
   - modus aequans (Ordered.Law.comparison.strict.specification (rank &l) (rank &r)), &c |- lt.
     simpl in |- *.
     ipso (conjoin (refl _), (conjoin (disjoin _, &lt), (conjoin &rr, &rl))).
   - modus aequans (Ordered.Law.comparison.equality.specification (rank &l) (rank &r)), &c |- e.
     simpl in |- *.
     ipso (conjoin (refl _), (conjoin (disjoin (symm &e), _), (conjoin &rl, &rr))).
-  - let proof t := Nat0.Fast.Law.comparison.antisymmetry (rank &r) (rank &l).
+  - let proof t := Ordered.Law.comparison.antisymmetry (rank &r) (rank &l).
     leibniz &c in &t.
     simpl in &t.
     modus aequans (Ordered.Law.comparison.strict.specification (rank &r) (rank &l)), &t |- lt.
@@ -380,7 +380,7 @@ Theorem order
 Proof.
   intros A le l a r al ar sl sr.
   simpl node in |- *.
-  match (Nat0.Fast.compare (rank &l) (rank &r)) with | | | end.
+  match (Ordered.compare (rank &l) (rank &r)) with | Less | Equal | Greater end.
   - simpl in |- *.
     ipso (conjoin &ar, (conjoin &al, (conjoin &sr, &sl))).
   - simpl in |- *.

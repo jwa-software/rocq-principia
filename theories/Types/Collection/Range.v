@@ -19,6 +19,7 @@ From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
+From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Iterator.
@@ -31,66 +32,65 @@ Local Open Scope principia_bool_scope.
 Module Range. (* Range *)
 
 (* The values from [inferior] up to [superior], [superior] left out, one in every [stride]
- * [step]s. [steps a b] counts the [step]s from [a] to [b], and [compare] is the order that
- * membership reads; the type fixes all three, so two ranges of one type walk alike.
+ * [step]s. [steps a b] counts the [step]s from [a] to [b]; the type fixes both, so two
+ * ranges of one type walk alike.
  *)
 (* Range.T *)
-Inductive T {A : Type} (step : A -> A) (steps : A -> A -> Nat0.Fast) (compare : A -> A -> Comparison)
-  : Type :=
-  | introduction : A -> A -> Nat.Fast -> T step steps compare.
+Inductive T {A : Type} {E : Comparable A} (step : A -> A) (steps : A -> A -> Nat0.Fast) : Type :=
+  | introduction : A -> A -> Nat.Fast -> T step steps.
 
-Arguments introduction {A} step steps compare inferior superior stride.
+Arguments introduction {A} {E} step steps inferior superior stride.
 
 Abbreviation Range := T.
 
 (* The eliminator that [match ... per] takes, written out. *)
 (* Range.induction *)
 Definition induction
-  : forall (A : Type) (step : A -> A) (steps : A -> A -> Nat0.Fast)
-      (compare : A -> A -> Comparison) (P : Range step steps compare -> Prop),
+  : forall (A : Type) (E : Comparable A) (step : A -> A) (steps : A -> A -> Nat0.Fast)
+      (P : Range step steps -> Prop),
       (forall (inferior : A) (superior : A) (stride : Nat.Fast),
-        P (Range.introduction step steps compare inferior superior stride)) ->
-      forall (r : Range step steps compare), P r
-  := fun (A : Type) (step : A -> A) (steps : A -> A -> Nat0.Fast)
-      (compare : A -> A -> Comparison) (P : Range step steps compare -> Prop)
+        P (Range.introduction step steps inferior superior stride)) ->
+      forall (r : Range step steps), P r
+  := fun (A : Type) (E : Comparable A) (step : A -> A) (steps : A -> A -> Nat0.Fast)
+      (P : Range step steps -> Prop)
       (form : forall (inferior : A) (superior : A) (stride : Nat.Fast),
-        P (Range.introduction step steps compare inferior superior stride))
-      (r : Range step steps compare) .
+        P (Range.introduction step steps inferior superior stride))
+      (r : Range step steps) .
       match r with
-      | Range.introduction _ _ _ inferior superior stride => form inferior superior stride
+      | Range.introduction _ _ inferior superior stride => form inferior superior stride
       end.
 
 (* Range.inferior *)
-(* [forall {A : Type} {step : A -> A} {steps : A -> A -> Nat0.Fast}
- *    {compare : A -> A -> Comparison}, Range step steps compare -> A]
+(* [forall {A : Type} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast},
+ *    Range step steps -> A]
  *)
 Definition inferior :=
-  fun {A : Type} {step : A -> A} {steps : A -> A -> Nat0.Fast} {compare : A -> A -> Comparison}
-    (r : Range step steps compare) .
+  fun {A : Type} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast}
+    (r : Range step steps) .
     match r with
-    | Range.introduction _ _ _ a _ _ => a
+    | Range.introduction _ _ a _ _ => a
     end.
 
 (* Range.superior *)
-(* [forall {A : Type} {step : A -> A} {steps : A -> A -> Nat0.Fast}
- *    {compare : A -> A -> Comparison}, Range step steps compare -> A]
+(* [forall {A : Type} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast},
+ *    Range step steps -> A]
  *)
 Definition superior :=
-  fun {A : Type} {step : A -> A} {steps : A -> A -> Nat0.Fast} {compare : A -> A -> Comparison}
-    (r : Range step steps compare) .
+  fun {A : Type} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast}
+    (r : Range step steps) .
     match r with
-    | Range.introduction _ _ _ _ b _ => b
+    | Range.introduction _ _ _ b _ => b
     end.
 
 (* Range.stride *)
-(* [forall {A : Type} {step : A -> A} {steps : A -> A -> Nat0.Fast}
- *    {compare : A -> A -> Comparison}, Range step steps compare -> Nat.Fast]
+(* [forall {A : Type} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast},
+ *    Range step steps -> Nat.Fast]
  *)
 Definition stride :=
-  fun {A : Type} {step : A -> A} {steps : A -> A -> Nat0.Fast} {compare : A -> A -> Comparison}
-    (r : Range step steps compare) .
+  fun {A : Type} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast}
+    (r : Range step steps) .
     match r with
-    | Range.introduction _ _ _ _ _ s => s
+    | Range.introduction _ _ _ _ s => s
     end.
 
 (* [step] taken [n] times from [a]: the [n]-th power of [step] under composition, which
@@ -228,12 +228,12 @@ Module into. (* Range.convert.into *)
 
 (* The elements in the order the walk gives them. *)
 (* Range.convert.into.list *)
-(* [forall {A : Type} {step : A -> A} {steps : A -> A -> Nat0.Fast}
- *    {compare : A -> A -> Comparison}, Range step steps compare -> List A]
+(* [forall {A : Type} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast},
+ *    Range step steps -> List A]
  *)
 Definition list :=
-  fun {A : Type} {step : A -> A} {steps : A -> A -> Nat0.Fast} {compare : A -> A -> Comparison}
-    (r : Range step steps compare) .
+  fun {A : Type} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast}
+    (r : Range step steps) .
     List.convert.from.iterator (I := iterator step)
       (((inferior r) \product (steps (inferior r) (superior r))) \product (stride r)).
 
@@ -245,39 +245,39 @@ End convert. (* Range.convert *)
  * [steps inferior superior].
  *)
 (* Range.Contains *)
-(* [forall {A : Type} {step : A -> A} {steps : A -> A -> Nat0.Fast}
- *    {compare : A -> A -> Comparison}, A -> Range step steps compare -> Prop]
+(* [forall {A : Type} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast},
+ *    A -> Range step steps -> Prop]
  *)
 Definition Contains :=
-  fun {A : Type} {step : A -> A} {steps : A -> A -> Nat0.Fast} {compare : A -> A -> Comparison}
-    (x : A) (r : Range step steps compare) .
+  fun {A : Type} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast}
+    (x : A) (r : Range step steps) .
     forsome (j : Nat0.Fast),
       (j * Nat0.Fast.Positive (stride r) < steps (inferior r) (superior r))%nat0_fast
       /\ x = advance step (j * Nat0.Fast.Positive (stride r))%nat0_fast (inferior r).
 
 Module test. (* Range.test *)
 
-(* Whether [x] is among the elements, each compared with [x] by [compare]. *)
+(* Whether [x] is among the elements, each tested against [x] by [Comparable]. *)
 (* Range.test.member *)
-(* [forall {A : Type} {step : A -> A} {steps : A -> A -> Nat0.Fast}
- *    {compare : A -> A -> Comparison}, A -> Range step steps compare -> Bool]
+(* [forall {A : Type} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast},
+ *    A -> Range step steps -> Bool]
  *)
 Definition member :=
-  fun {A : Type} {step : A -> A} {steps : A -> A -> Nat0.Fast} {compare : A -> A -> Comparison}
-    (x : A) (r : Range step steps compare) .
-    List.fold.right (fun (y : A) (b : Bool) . Ordered.equal_to compare x y || b) false
+  fun {A : Type} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast}
+    (x : A) (r : Range step steps) .
+    List.fold.right (fun (y : A) (b : Bool) . Comparable.equal_to x y || b) false
       (convert.into.list r).
 
 End test. (* Range.test *)
 
 (* A range starts its walk at [inferior], with all its [step]s left. *)
 Instance Range_iterable
-  : forall {A : Type} {step : A -> A} {steps : A -> A -> Nat0.Fast}
-      {compare : A -> A -> Comparison}, Iterable (Range step steps compare) A :=
-  fun (A : Type) (step : A -> A) (steps : A -> A -> Nat0.Fast) (compare : A -> A -> Comparison) .
+  : forall {A : Type} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast},
+      Iterable (Range step steps) A :=
+  fun (A : Type) (E : Comparable A) (step : A -> A) (steps : A -> A -> Nat0.Fast) .
     ({| Iterable.State := A \Product Nat0.Fast \Product Nat.Fast
       ; Iterable.seed :=
-          fun (r : Range step steps compare) . (((inferior r) \product (steps (inferior r) (superior r))) \product (stride r))
+          fun (r : Range step steps) . (((inferior r) \product (steps (inferior r) (superior r))) \product (stride r))
       ; Iterable.iterator := iterator step |}).
 
 Module Law. (* Range.Law *)
@@ -566,11 +566,11 @@ Module list. (* Range.Law.conversion.list *)
 
 (* Range.Law.conversion.list.membership *)
 Theorem membership
-  : forall {A : Type} {step : A -> A} {steps : A -> A -> Nat0.Fast}
-      {compare : A -> A -> Comparison} (x : A) (r : Range step steps compare),
+  : forall {A : Type} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast}
+      (x : A) (r : Range step steps),
       List.Contains x (convert.into.list r) <-> Contains x r.
 Proof.
-  intros A step steps compare x r.
+  intros A E step steps x r.
   match &r with | introduction a b d end.
   simpl convert.into.list, Contains, inferior, superior, stride in |- *.
   ipso (conversion.iterator.membership &step &x (&steps &a &b) &a &d).
@@ -584,15 +584,14 @@ Module membership. (* Range.Law.membership *)
 
 (* Range.Law.membership.reflection *)
 Theorem reflection
-  : forall {A : Type} {step : A -> A} {steps : A -> A -> Nat0.Fast}
-      {compare : A -> A -> Comparison} (x : A) (r : Range step steps compare),
-      (forall (y : A) (z : A), compare y z = Comparison.Equal <-> y = z) ->
+  : forall {A : Type} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast}
+      (x : A) (r : Range step steps),
       Assert (test.member x r) <-> Contains x r.
 Proof.
-  intros A step steps compare x r equality.
+  intros A E step steps x r.
   lemma listed
     : forall (l : List &A),
-        Assert (List.fold.right (fun (y : &A) (b : Bool) . Ordered.equal_to &compare &x y || b) false l)
+        Assert (List.fold.right (fun (y : &A) (b : Bool) . Comparable.equal_to &x y || b) false l)
         <-> List.Contains &x l.
   {
     intro l.
@@ -602,29 +601,11 @@ Proof.
       + quod est absurdum.
       + intro h.
         ex &h quodlibet.
-    - lemma head : Assert (Ordered.equal_to &compare &x &y) <-> &x = &y.
+    - lemma head : Assert (Comparable.equal_to &x &y) <-> &x = &y.
       {
-        let proof q := &equality &x &y.
-        simpl Ordered.equal_to in |- *.
-        match (&compare &x &y) with | | | end |- c.
-        - simpl in |- *.
-          divide et impera.
-          + quod est absurdum.
-          + intro e.
-            let proof w := modus aequans &q, &e.
-            ex &w quodlibet.
-        - simpl in |- *.
-          divide et impera.
-          + intro h.
-            ipso (modus aequans &q, (refl Comparison.Equal)).
-          + intro e.
-            ipso I.
-        - simpl in |- *.
-          divide et impera.
-          + quod est absurdum.
-          + intro e.
-            let proof w := modus aequans &q, &e.
-            ex &w quodlibet.
+        let proof facto
+          := Biconditional.Law.transitivity (Assert.Law.specification _) (Comparable.reflection &x &y).
+        ipso facto.
       }
       simpl List.fold.right, List.Contains in |- *.
       ipso (Biconditional.Law.transitivity (Assert.Law.disjunction _ _) (Disjunction.Law.congruence &head &IH)).
@@ -641,11 +622,11 @@ Module iteration. (* Range.Law.iteration *)
 
 (* Range.Law.iteration.specification *)
 Theorem specification
-  : forall {A : Type} {step : A -> A} {steps : A -> A -> Nat0.Fast}
-      {compare : A -> A -> Comparison} (r : Range step steps compare),
+  : forall {A : Type} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast}
+      (r : Range step steps),
       List.convert.from.iterator (Iterable.seed r) = convert.into.list r.
 Proof.
-  intros A step steps compare r.
+  intros A E step steps r.
   quod idem est.
 Qed.
 
@@ -653,68 +634,67 @@ End iteration. (* Range.Law.iteration *)
 
 End Law. (* Range.Law *)
 
-(* The values from [inferior] up to [superior], [superior] included; [step], [steps], [compare]
- * and [stride] read as for [Range], and the walk is [Range]'s with one step more.
+(* The values from [inferior] up to [superior], [superior] included; [step], [steps] and
+ * [stride] read as for [Range], and the walk is [Range]'s with one step more.
  *)
 Module Inclusive. (* Range.Inclusive *)
 
 (* Range.Inclusive.T *)
-Inductive T {A : Type} (step : A -> A) (steps : A -> A -> Nat0.Fast) (compare : A -> A -> Comparison)
-  : Type :=
-  | introduction : A -> A -> Nat.Fast -> T step steps compare.
+Inductive T {A : Type} {E : Comparable A} (step : A -> A) (steps : A -> A -> Nat0.Fast) : Type :=
+  | introduction : A -> A -> Nat.Fast -> T step steps.
 
-Arguments introduction {A} step steps compare inferior superior stride.
+Arguments introduction {A} {E} step steps inferior superior stride.
 
 Abbreviation Inclusive := T.
 
 (* The eliminator that [match ... per] takes, written out. *)
 (* Range.Inclusive.induction *)
 Definition induction
-  : forall (A : Type) (step : A -> A) (steps : A -> A -> Nat0.Fast)
-      (compare : A -> A -> Comparison) (P : Inclusive step steps compare -> Prop),
+  : forall (A : Type) (E : Comparable A) (step : A -> A) (steps : A -> A -> Nat0.Fast)
+      (P : Inclusive step steps -> Prop),
       (forall (inferior : A) (superior : A) (stride : Nat.Fast),
-        P (Inclusive.introduction step steps compare inferior superior stride)) ->
-      forall (r : Inclusive step steps compare), P r
-  := fun (A : Type) (step : A -> A) (steps : A -> A -> Nat0.Fast)
-      (compare : A -> A -> Comparison) (P : Inclusive step steps compare -> Prop)
+        P (Inclusive.introduction step steps inferior superior stride)) ->
+      forall (r : Inclusive step steps), P r
+  := fun (A : Type) (E : Comparable A) (step : A -> A) (steps : A -> A -> Nat0.Fast)
+      (P : Inclusive step steps -> Prop)
       (form : forall (inferior : A) (superior : A) (stride : Nat.Fast),
-        P (Inclusive.introduction step steps compare inferior superior stride))
-      (r : Inclusive step steps compare) .
+        P (Inclusive.introduction step steps inferior superior stride))
+      (r : Inclusive step steps) .
       match r with
-      | Inclusive.introduction _ _ _ inferior superior stride => form inferior superior stride
+      | Inclusive.introduction _ _ inferior superior stride => form inferior superior stride
       end.
 
 (* Range.Inclusive.inferior *)
-(* [forall {A : Type} {step : A -> A} {steps : A -> A -> Nat0.Fast}
- *    {compare : A -> A -> Comparison}, Inclusive step steps compare -> A]
+(* [forall {A : Type} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast},
+ *    Inclusive step steps -> A]
  *)
 Definition inferior :=
-  fun {A : Type} {step : A -> A} {steps : A -> A -> Nat0.Fast} {compare : A -> A -> Comparison}
-    (r : Inclusive step steps compare) .
+  fun {A : Type} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast}
+    (r : Inclusive step steps) .
     match r with
-    | Inclusive.introduction _ _ _ a _ _ => a
+    | Inclusive.introduction _ _ a _ _ => a
     end.
 
 (* Range.Inclusive.superior *)
-(* [forall {A : Type} {step : A -> A} {steps : A -> A -> Nat0.Fast}
- *    {compare : A -> A -> Comparison}, Inclusive step steps compare -> A]
+(* [forall {A : Type} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast},
+ *    Inclusive step steps -> A]
  *)
 Definition superior :=
-  fun {A : Type} {step : A -> A} {steps : A -> A -> Nat0.Fast} {compare : A -> A -> Comparison}
-    (r : Inclusive step steps compare) .
+  fun {A : Type} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast}
+    (r : Inclusive step steps) .
     match r with
-    | Inclusive.introduction _ _ _ _ b _ => b
+    | Inclusive.introduction _ _ _ b _ => b
     end.
 
 (* Range.Inclusive.stride *)
-(* [forall {A : Type} {step : A -> A} {steps : A -> A -> Nat0.Fast}
- *    {compare : A -> A -> Comparison}, Inclusive step steps compare -> Nat.Fast]
+(* [forall {A : Type} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast},
+ *    Inclusive step steps -> Nat.Fast]
  *)
 Definition stride :=
-  fun {A : Type} {step : A -> A} {steps : A -> A -> Nat0.Fast} {compare : A -> A -> Comparison}
-    (r : Inclusive step steps compare) .
+  fun {A : Type} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast}
+    (r : Inclusive step steps) .
     match r with
-    | Inclusive.introduction _ _ _ _ _ s => s
+    | Inclusive.introduction _ _ _ _ s => s
     end.
 
 Module convert. (* Range.Inclusive.convert *)
@@ -725,12 +705,12 @@ Module into. (* Range.Inclusive.convert.into *)
  * lands on it.
  *)
 (* Range.Inclusive.convert.into.list *)
-(* [forall {A : Type} {step : A -> A} {steps : A -> A -> Nat0.Fast}
- *    {compare : A -> A -> Comparison}, Inclusive step steps compare -> List A]
+(* [forall {A : Type} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast},
+ *    Inclusive step steps -> List A]
  *)
 Definition list :=
-  fun {A : Type} {step : A -> A} {steps : A -> A -> Nat0.Fast} {compare : A -> A -> Comparison}
-    (r : Inclusive step steps compare) .
+  fun {A : Type} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast}
+    (r : Inclusive step steps) .
     List.convert.from.iterator (I := Range.iterator step)
       (((inferior r) \product (steps (inferior r) (superior r) + 1)%nat0_fast) \product (stride r)).
 
@@ -742,39 +722,39 @@ End convert. (* Range.Inclusive.convert *)
  * [steps inferior superior].
  *)
 (* Range.Inclusive.Contains *)
-(* [forall {A : Type} {step : A -> A} {steps : A -> A -> Nat0.Fast}
- *    {compare : A -> A -> Comparison}, A -> Inclusive step steps compare -> Prop]
+(* [forall {A : Type} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast},
+ *    A -> Inclusive step steps -> Prop]
  *)
 Definition Contains :=
-  fun {A : Type} {step : A -> A} {steps : A -> A -> Nat0.Fast} {compare : A -> A -> Comparison}
-    (x : A) (r : Inclusive step steps compare) .
+  fun {A : Type} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast}
+    (x : A) (r : Inclusive step steps) .
     forsome (j : Nat0.Fast),
       (j * Nat0.Fast.Positive (stride r) <= steps (inferior r) (superior r))%nat0_fast
       /\ x = Range.advance step (j * Nat0.Fast.Positive (stride r))%nat0_fast (inferior r).
 
 Module test. (* Range.Inclusive.test *)
 
-(* Whether [x] is among the elements, each compared with [x] by [compare]. *)
+(* Whether [x] is among the elements, each tested against [x] by [Comparable]. *)
 (* Range.Inclusive.test.member *)
-(* [forall {A : Type} {step : A -> A} {steps : A -> A -> Nat0.Fast}
- *    {compare : A -> A -> Comparison}, A -> Inclusive step steps compare -> Bool]
+(* [forall {A : Type} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast},
+ *    A -> Inclusive step steps -> Bool]
  *)
 Definition member :=
-  fun {A : Type} {step : A -> A} {steps : A -> A -> Nat0.Fast} {compare : A -> A -> Comparison}
-    (x : A) (r : Inclusive step steps compare) .
-    List.fold.right (fun (y : A) (b : Bool) . Ordered.equal_to compare x y || b) false
+  fun {A : Type} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast}
+    (x : A) (r : Inclusive step steps) .
+    List.fold.right (fun (y : A) (b : Bool) . Comparable.equal_to x y || b) false
       (convert.into.list r).
 
 End test. (* Range.Inclusive.test *)
 
 (* An inclusive range takes one step more, so that [superior] is given too. *)
 Instance Range_Inclusive_iterable
-  : forall {A : Type} {step : A -> A} {steps : A -> A -> Nat0.Fast}
-      {compare : A -> A -> Comparison}, Iterable (Inclusive step steps compare) A :=
-  fun (A : Type) (step : A -> A) (steps : A -> A -> Nat0.Fast) (compare : A -> A -> Comparison) .
+  : forall {A : Type} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast},
+      Iterable (Inclusive step steps) A :=
+  fun (A : Type) (E : Comparable A) (step : A -> A) (steps : A -> A -> Nat0.Fast) .
     ({| Iterable.State := A \Product Nat0.Fast \Product Nat.Fast
       ; Iterable.seed :=
-          fun (r : Inclusive step steps compare) .
+          fun (r : Inclusive step steps) .
             (((inferior r) \product (steps (inferior r) (superior r) + 1)%nat0_fast) \product
               (stride r))
       ; Iterable.iterator := Range.iterator step |}).
@@ -788,11 +768,11 @@ Module list. (* Range.Inclusive.Law.conversion.list *)
 (* [Range]'s walk with one step more: below [steps + 1] is at most [steps]. *)
 (* Range.Inclusive.Law.conversion.list.membership *)
 Theorem membership
-  : forall {A : Type} {step : A -> A} {steps : A -> A -> Nat0.Fast}
-      {compare : A -> A -> Comparison} (x : A) (r : Inclusive step steps compare),
+  : forall {A : Type} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast}
+      (x : A) (r : Inclusive step steps),
       List.Contains x (convert.into.list r) <-> Contains x r.
 Proof.
-  intros A step steps compare x r.
+  intros A E step steps x r.
   match &r with | introduction a b d end.
   simpl convert.into.list, Contains, inferior, superior, stride in |- *.
   lemma discrete
@@ -839,15 +819,14 @@ Module membership. (* Range.Inclusive.Law.membership *)
 
 (* Range.Inclusive.Law.membership.reflection *)
 Theorem reflection
-  : forall {A : Type} {step : A -> A} {steps : A -> A -> Nat0.Fast}
-      {compare : A -> A -> Comparison} (x : A) (r : Inclusive step steps compare),
-      (forall (y : A) (z : A), compare y z = Comparison.Equal <-> y = z) ->
+  : forall {A : Type} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast}
+      (x : A) (r : Inclusive step steps),
       Assert (test.member x r) <-> Contains x r.
 Proof.
-  intros A step steps compare x r equality.
+  intros A E step steps x r.
   lemma listed
     : forall (l : List &A),
-        Assert (List.fold.right (fun (y : &A) (b : Bool) . Ordered.equal_to &compare &x y || b) false l)
+        Assert (List.fold.right (fun (y : &A) (b : Bool) . Comparable.equal_to &x y || b) false l)
         <-> List.Contains &x l.
   {
     intro l.
@@ -857,29 +836,11 @@ Proof.
       + quod est absurdum.
       + intro h.
         ex &h quodlibet.
-    - lemma head : Assert (Ordered.equal_to &compare &x &y) <-> &x = &y.
+    - lemma head : Assert (Comparable.equal_to &x &y) <-> &x = &y.
       {
-        let proof q := &equality &x &y.
-        simpl Ordered.equal_to in |- *.
-        match (&compare &x &y) with | | | end |- c.
-        - simpl in |- *.
-          divide et impera.
-          + quod est absurdum.
-          + intro e.
-            let proof w := modus aequans &q, &e.
-            ex &w quodlibet.
-        - simpl in |- *.
-          divide et impera.
-          + intro h.
-            ipso (modus aequans &q, (refl Comparison.Equal)).
-          + intro e.
-            ipso I.
-        - simpl in |- *.
-          divide et impera.
-          + quod est absurdum.
-          + intro e.
-            let proof w := modus aequans &q, &e.
-            ex &w quodlibet.
+        let proof facto
+          := Biconditional.Law.transitivity (Assert.Law.specification _) (Comparable.reflection &x &y).
+        ipso facto.
       }
       simpl List.fold.right, List.Contains in |- *.
       ipso (Biconditional.Law.transitivity (Assert.Law.disjunction _ _) (Disjunction.Law.congruence &head &IH)).
@@ -896,11 +857,11 @@ Module iteration. (* Range.Inclusive.Law.iteration *)
 
 (* Range.Inclusive.Law.iteration.specification *)
 Theorem specification
-  : forall {A : Type} {step : A -> A} {steps : A -> A -> Nat0.Fast}
-      {compare : A -> A -> Comparison} (r : Inclusive step steps compare),
+  : forall {A : Type} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast}
+      (r : Inclusive step steps),
       List.convert.from.iterator (Iterable.seed r) = convert.into.list r.
 Proof.
-  intros A step steps compare r.
+  intros A E step steps r.
   quod idem est.
 Qed.
 
@@ -917,16 +878,16 @@ End Range. (* Range *)
 Abbreviation Range := Range.T.
 
 Instance Range_container
-  : forall {A : Type} {step : A -> A} {steps : A -> A -> Nat0.Fast}
-      {compare : A -> A -> Comparison}, Container (Range step steps compare) A :=
-  fun (A : Type) (step : A -> A) (steps : A -> A -> Nat0.Fast) (compare : A -> A -> Comparison) .
-    ({| Container.Contains := @Range.Contains A step steps compare |}).
+  : forall {A : Type} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast},
+      Container (Range step steps) A :=
+  fun (A : Type) (E : Comparable A) (step : A -> A) (steps : A -> A -> Nat0.Fast) .
+    ({| Container.Contains := @Range.Contains A E step steps |}).
 
 Instance Range_Inclusive_container
-  : forall {A : Type} {step : A -> A} {steps : A -> A -> Nat0.Fast}
-      {compare : A -> A -> Comparison}, Container (Range.Inclusive step steps compare) A :=
-  fun (A : Type) (step : A -> A) (steps : A -> A -> Nat0.Fast) (compare : A -> A -> Comparison) .
-    ({| Container.Contains := @Range.Inclusive.Contains A step steps compare |}).
+  : forall {A : Type} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast},
+      Container (Range.Inclusive step steps) A :=
+  fun (A : Type) (E : Comparable A) (step : A -> A) (steps : A -> A -> Nat0.Fast) .
+    ({| Container.Contains := @Range.Inclusive.Contains A E step steps |}).
 
 Existing Instance Range.Range_iterable.
 

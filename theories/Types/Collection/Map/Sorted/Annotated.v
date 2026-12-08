@@ -38,9 +38,12 @@ Module Annotated. (* Map.Sorted.Annotated *)
 
 (* The value at [k], read as [zero] where [m] holds none. *)
 (* Map.Sorted.Annotated.annotation *)
-(* [forall {K : Type} {compare : K -> K -> Comparison} {A : Type}, A -> K -> Sorted compare A -> A] *)
-Definition annotation := fun {K : Type} {compare : K -> K -> Comparison} {A : Type}
-                          (zero : A) (k : K) (m : Map.Sorted compare A) .
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *   Ordered lt -> forall {A : Type}, A -> K -> Sorted K A -> A]
+ *)
+Definition annotation
+  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {A : Type}
+      (zero : A) (k : K) (m : Map.Sorted K A) .
   match Map.Sorted.find k m with
   | None   => zero
   | Some a => a
@@ -48,32 +51,34 @@ Definition annotation := fun {K : Type} {compare : K -> K -> Comparison} {A : Ty
 
 (* The same annotation at every key. *)
 (* Map.Sorted.Annotated.Coincident *)
-(* [forall {K : Type} {compare : K -> K -> Comparison} {A : Type},
- *   A -> Sorted compare A -> Sorted compare A -> Prop]
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *   Ordered lt -> forall {A : Type}, A -> Sorted K A -> Sorted K A -> Prop]
  *)
-Definition Coincident := fun {K : Type} {compare : K -> K -> Comparison} {A : Type}
-                          (zero : A) (m1 : Map.Sorted compare A) (m2 : Map.Sorted compare A) .
+Definition Coincident
+  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {A : Type}
+      (zero : A) (m1 : Map.Sorted K A) (m2 : Map.Sorted K A) .
   forall (k : K), annotation zero k m1 = annotation zero k m2.
 
 (* [a] at [k], [zero] elsewhere. *)
 (* Map.Sorted.Annotated.singleton *)
-(* [forall {K : Type} (compare : K -> K -> Comparison) {A : Type} {lt : K -> K -> Prop},
- *   Ordered compare lt -> K -> A -> Sorted compare A]
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *   Ordered lt -> forall {A : Type}, K -> A -> Sorted K A]
  *)
 Definition singleton
-  := fun {K : Type} (compare : K -> K -> Comparison) {A : Type} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (k : K) (a : A) .
-  Map.Sorted.insert k a (Map.Sorted.empty compare).
+  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {A : Type} (k : K)
+      (a : A) .
+  Map.Sorted.insert k a Map.Sorted.empty.
 
 (* [g] applied to every annotation. A key not held stays not held, so the
  * laws ask that [g zero] be the [zero] of the target.
  *)
 (* Map.Sorted.Annotated.map *)
-(* [forall {K : Type} {compare : K -> K -> Comparison} {A : Type} {B : Type},
- *   (A -> B) -> Sorted compare A -> Sorted compare B]
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *   Ordered lt -> forall {A : Type} {B : Type}, (A -> B) -> Sorted K A -> Sorted K B]
  *)
-Definition map := fun {K : Type} {compare : K -> K -> Comparison} {A : Type} {B : Type}
-                  (g : A -> B) (m : Map.Sorted compare A) .
+Definition map
+  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {A : Type} {B : Type}
+      (g : A -> B) (m : Map.Sorted K A) .
   Map.Sorted.map g m.
 
 Module tree. (* Map.Sorted.Annotated.tree *)
@@ -118,29 +123,30 @@ Qed.
 
 (* Map.Sorted.Annotated.Law.tree.revaluation.validity *)
 Theorem validity
-  : forall {K : Type} {V : Type} {W : Type} (compare : K -> K -> Comparison) (g : K -> V -> W)
+  : forall {K : Type} {V : Type} {W : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} (g : K -> V -> W)
       (t : Tree.Avl (Product K V)),
-      Assert (Tree.Avl.test.valid compare (Tree.Avl.map Product.first t)) ->
-      Assert (Tree.Avl.test.valid compare (Tree.Avl.map Product.first (Tree.Avl.map (revalue g) t))).
+      Assert (Tree.Avl.test.valid (Tree.Avl.map Product.first t)) ->
+      Assert (Tree.Avl.test.valid (Tree.Avl.map Product.first (Tree.Avl.map (revalue g) t))).
 Proof.
-  intros K V W compare g t p.
+  intros K V W E lt O g t p.
   leibniz (revaluation.projection &g &t) in |- *.
   ipso &p.
 Qed.
 
 (* Map.Sorted.Annotated.Law.tree.revaluation.search *)
 Theorem search
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {V : Type} {W : Type} (g : K -> V -> W) (k : K) (t : Tree.Avl (Product K V)),
-      Map.Sorted.tree.find compare k (Tree.Avl.map (revalue g) t)
-      = Option.map (g k) (Map.Sorted.tree.find compare k t).
+      Map.Sorted.tree.find k (Tree.Avl.map (revalue g) t)
+      = Option.map (g k) (Map.Sorted.tree.find k t).
 Proof.
-  intros K compare lt C V W g k t.
+  intros K E lt O V W g k t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per Tree.Avl.induction;
     try? [quod idem est].
   match &b with | introduction bk bv end.
   simpl in |- *.
-  match (&compare &k &bk) with | | | end |- c.
+  match (Ordered.compare &k &bk) with | Less | Equal | Greater end |- c.
   - ipso &IHl.
   - let proof e := modus aequans (Ordered.Law.comparison.equality.specification &k &bk), &c.
     leibniz &e in |- *.
@@ -159,56 +165,58 @@ Import Law1.
  * mapped in place: the keys do not change, so neither does the proof.
  *)
 (* Map.Sorted.Annotated.scale *)
-(* [forall {K : Type} {compare : K -> K -> Comparison} {A : Type},
- *   (A -> A -> A) -> (K -> A) -> Sorted compare A -> Sorted compare A]
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *   Ordered lt -> forall {A : Type}, (A -> A -> A) -> (K -> A) -> Sorted K A -> Sorted K A]
  *)
-Definition scale := fun {K : Type} {compare : K -> K -> Comparison} {A : Type}
-                    (times : A -> A -> A) (f : K -> A) (m : Map.Sorted compare A) .
+Definition scale
+  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {A : Type}
+      (times : A -> A -> A) (f : K -> A) (m : Map.Sorted K A) .
   match m with
   | Map.Sorted.introduction t p =>
       Map.Sorted.introduction
         (Tree.Avl.map (tree.revalue (fun (k : K) (a : A) . times (f k) a)) t)
-        (tree.revaluation.validity compare (fun (k : K) (a : A) . times (f k) a) t p)
+        (tree.revaluation.validity (fun (k : K) (a : A) . times (f k) a) t p)
   end.
 
 (* The sum of the annotations, in the order of the keys. *)
 (* Map.Sorted.Annotated.sum *)
-(* [forall {K : Type} {compare : K -> K -> Comparison} {A : Type},
- *   (A -> A -> A) -> A -> Sorted compare A -> A]
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *   Ordered lt -> forall {A : Type}, (A -> A -> A) -> A -> Sorted K A -> A]
  *)
-Definition sum := fun {K : Type} {compare : K -> K -> Comparison} {A : Type}
-                  (plus : A -> A -> A) (zero : A) (m : Map.Sorted compare A) .
+Definition sum
+  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {A : Type}
+      (plus : A -> A -> A) (zero : A) (m : Map.Sorted K A) .
   Map.Sorted.fold (fun (acc : A) (_ : K) (a : A) . plus acc a) zero m.
 
 (* [h k] receives [g k v] for each pair [k \product v] of [m], added to what [init]
  * and the pairs before already put there.
  *)
 (* Map.Sorted.Annotated.accumulate *)
-(* [forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {A : Type}
- *   {K' : Type} {compare' : K' -> K' -> Comparison} {lt' : K' -> K' -> Prop},
- *   Ordered compare' lt' -> (A -> A -> A) -> A -> (K -> K') -> (K -> V -> A) ->
- *   Sorted compare V -> Sorted compare' A -> Sorted compare' A]
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+ *   {A : Type}
+ *   {K' : Type} {E' : Comparable K'} {lt' : K' -> K' -> Prop},
+ *   Ordered lt' -> (A -> A -> A) -> A -> (K -> K') -> (K -> V -> A) ->
+ *   Sorted K V -> Sorted K' A -> Sorted K' A]
  *)
 Definition accumulate
-  := fun {K : Type} {compare : K -> K -> Comparison} {V : Type} {A : Type}
-      {K' : Type} {compare' : K' -> K' -> Comparison} {lt' : K' -> K' -> Prop}
-      {C' : Ordered compare' lt'}
+  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type} {A : Type}
+      {K' : Type} {E' : Comparable K'} {lt' : K' -> K' -> Prop} {O' : Ordered lt'}
       (plus : A -> A -> A) (zero : A) (h : K -> K') (g : K -> V -> A)
-      (m : Map.Sorted compare V) (init : Map.Sorted compare' A) .
+      (m : Map.Sorted K V) (init : Map.Sorted K' A) .
   Map.Sorted.fold
-    (fun (acc : Map.Sorted compare' A) (k : K) (v : V) .
+    (fun (acc : Map.Sorted K' A) (k : K) (v : V) .
       Map.Sorted.insert (h k) (plus (annotation zero (h k) acc) (g k v)) acc)
     init m.
 
 (* The pointwise sum: [m2] accumulated into [m1], each key at itself. *)
 (* Map.Sorted.Annotated.add *)
-(* [forall {K : Type} {compare : K -> K -> Comparison} {A : Type} {lt : K -> K -> Prop},
- *   Ordered compare lt -> (A -> A -> A) -> A -> Sorted compare A -> Sorted compare A -> Sorted compare A]
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *   Ordered lt -> forall {A : Type}, (A -> A -> A) -> A -> Sorted K A -> Sorted K A -> Sorted K A]
  *)
 Definition add
-  := fun {K : Type} {compare : K -> K -> Comparison} {A : Type} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} (plus : A -> A -> A) (zero : A)
-      (m1 : Map.Sorted compare A) (m2 : Map.Sorted compare A) .
+  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {A : Type}
+      (plus : A -> A -> A) (zero : A)
+      (m1 : Map.Sorted K A) (m2 : Map.Sorted K A) .
   accumulate plus zero (fun (k : K) . k) (fun (_ : K) (a : A) . a) m2 m1.
 
 Module push. (* Map.Sorted.Annotated.push *)
@@ -217,15 +225,17 @@ Module push. (* Map.Sorted.Annotated.push *)
  * [k] that [h] sends there.
  *)
 (* Map.Sorted.Annotated.push.forward *)
-(* [forall {K : Type} {compare : K -> K -> Comparison} {A : Type}, (A -> A -> A) -> A ->
- *   forall {K' : Type} (compare' : K' -> K' -> Comparison) {lt' : K' -> K' -> Prop},
- *   Ordered compare' lt' -> (K -> K') -> Sorted compare A -> Sorted compare' A]
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *   Ordered lt -> forall {A : Type}, (A -> A -> A) -> A ->
+ *   forall {K' : Type} {E' : Comparable K'} {lt' : K' -> K' -> Prop},
+ *   Ordered lt' -> (K -> K') -> Sorted K A -> Sorted K' A]
  *)
 Definition forward
-  := fun {K : Type} {compare : K -> K -> Comparison} {A : Type} (plus : A -> A -> A) (zero : A)
-      {K' : Type} (compare' : K' -> K' -> Comparison) {lt' : K' -> K' -> Prop}
-      {C' : Ordered compare' lt'} (h : K -> K') (m : Map.Sorted compare A) .
-  accumulate plus zero h (fun (_ : K) (a : A) . a) m (Map.Sorted.empty compare').
+  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {A : Type}
+      (plus : A -> A -> A) (zero : A)
+      {K' : Type} {E' : Comparable K'} {lt' : K' -> K' -> Prop} {O' : Ordered lt'} (h : K -> K')
+      (m : Map.Sorted K A) .
+  accumulate plus zero h (fun (_ : K) (a : A) . a) m Map.Sorted.empty.
 
 End push. (* Map.Sorted.Annotated.push *)
 
@@ -233,36 +243,39 @@ End push. (* Map.Sorted.Annotated.push *)
  * [h k1 k2].
  *)
 (* Map.Sorted.Annotated.convolve *)
-(* [forall {K1 : Type} {compare1 : K1 -> K1 -> Comparison} {K2 : Type}
- *   {compare2 : K2 -> K2 -> Comparison} {A : Type}, (A -> A -> A) -> A -> (A -> A -> A) ->
- *   forall {K' : Type} (compare' : K' -> K' -> Comparison) {lt' : K' -> K' -> Prop},
- *   Ordered compare' lt' -> (K1 -> K2 -> K') -> Sorted compare1 A -> Sorted compare2 A -> Sorted compare' A]
+(* [forall {K1 : Type} {E1 : Comparable K1} {lt1 : K1 -> K1 -> Prop} {O1 : Ordered lt1} {K2 : Type}
+ *   {E2 : Comparable K2} {lt2 : K2 -> K2 -> Prop},
+ *   Ordered lt2 -> forall {A : Type}, (A -> A -> A) -> A -> (A -> A -> A) ->
+ *   forall {K' : Type} {E' : Comparable K'} {lt' : K' -> K' -> Prop},
+ *   Ordered lt' -> (K1 -> K2 -> K') -> Sorted K1 A -> Sorted K2 A -> Sorted K' A]
  *)
 Definition convolve
-  := fun {K1 : Type} {compare1 : K1 -> K1 -> Comparison} {K2 : Type}
-      {compare2 : K2 -> K2 -> Comparison} {A : Type} (plus : A -> A -> A) (zero : A)
-      (times : A -> A -> A) {K' : Type} (compare' : K' -> K' -> Comparison)
-      {lt' : K' -> K' -> Prop} {C' : Ordered compare' lt'} (h : K1 -> K2 -> K')
-      (m1 : Map.Sorted compare1 A) (m2 : Map.Sorted compare2 A) .
+  := fun {K1 : Type} {E1 : Comparable K1} {lt1 : K1 -> K1 -> Prop} {O1 : Ordered lt1} {K2 : Type}
+      {E2 : Comparable K2} {lt2 : K2 -> K2 -> Prop} {O2 : Ordered lt2} {A : Type}
+      (plus : A -> A -> A) (zero : A)
+      (times : A -> A -> A) {K' : Type} {E' : Comparable K'} {lt' : K' -> K' -> Prop}
+      {O' : Ordered lt'}
+      (h : K1 -> K2 -> K')
+      (m1 : Map.Sorted K1 A) (m2 : Map.Sorted K2 A) .
   Map.Sorted.fold
-    (fun (acc : Map.Sorted compare' A) (k1 : K1) (a : A) .
+    (fun (acc : Map.Sorted K' A) (k1 : K1) (a : A) .
       accumulate plus zero (h k1) (fun (_ : K2) (b : A) . times a b) m2 acc)
-    (Map.Sorted.empty compare') m1.
+    Map.Sorted.empty m1.
 
 (* The pairs whose value is not [zero], built again into a map in the order
  * of their keys. Two coinciding maps keep the same pairs, and one sorted
  * list always builds the same tree, so their normal forms are equal.
  *)
 (* Map.Sorted.Annotated.normalize *)
-(* [forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop},
- *   Ordered compare lt -> forall {A : Type},
- *   Comparable A -> A -> Sorted compare A -> Sorted compare A]
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *   Ordered lt -> forall {A : Type},
+ *   Comparable A -> A -> Sorted K A -> Sorted K A]
  *)
 Definition normalize
-  := fun {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
+  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {A : Type} {D : Comparable A} (zero : A)
-      (m : Map.Sorted compare A) .
-  Map.Sorted.convert.from.list compare
+      (m : Map.Sorted K A) .
+  Map.Sorted.convert.from.list
     (List.filter (fun (p : Product K A) . Support.test zero (Product.second p))
       (Map.Sorted.convert.into.list m)).
 
@@ -272,15 +285,15 @@ Module test. (* Map.Sorted.Annotated.test *)
  * the keys and of the values.
  *)
 (* Map.Sorted.Annotated.test.coincident *)
-(* [forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop},
- *   Ordered compare lt -> forall {A : Type},
- *   Comparable A -> A -> Sorted compare A -> Sorted compare A -> Bool]
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *   Ordered lt -> forall {A : Type},
+ *   Comparable A -> A -> Sorted K A -> Sorted K A -> Bool]
  *)
 Definition coincident
-  := fun {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
+  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {A : Type} {D : Comparable A} (zero : A)
-      (m1 : Map.Sorted compare A) (m2 : Map.Sorted compare A) .
-  Map.Sorted.equal_to (Product.equal_to ((Ordered.comparison.equal_to compare) \product Comparable.equal_to))
+      (m1 : Map.Sorted K A) (m2 : Map.Sorted K A) .
+  Map.Sorted.equal_to (Product.equal_to ((Comparable.equal_to) \product Comparable.equal_to))
     (normalize zero m1) (normalize zero m2).
 
 End test. (* Map.Sorted.Annotated.test *)
@@ -291,24 +304,25 @@ Module annotation. (* Map.Sorted.Annotated.Law.annotation *)
 
 (* Map.Sorted.Annotated.Law.annotation.emptiness *)
 Theorem emptiness
-  : forall {K : Type} (compare : K -> K -> Comparison) {A : Type} (zero : A) (k : K),
-      annotation zero k (Map.Sorted.empty compare) = zero.
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {A : Type}
+      (zero : A) (k : K),
+      annotation zero k Map.Sorted.empty = zero.
 Proof.
-  intros K compare A zero k.
+  intros K E lt O A zero k.
   simpl annotation in |- *.
-  leibniz (Map.Sorted.Law.emptiness &compare &A &k) in |- *.
+  leibniz (Map.Sorted.Law.emptiness &A &k) in |- *.
   quod idem est.
 Qed.
 
 (* Map.Sorted.Annotated.Law.annotation.insertion *)
 Theorem insertion
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
-      {A : Type} (zero : A) (k : K) (a : A) (u : K) (m : Map.Sorted compare A),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
+      {A : Type} (zero : A) (k : K) (a : A) (u : K) (m : Map.Sorted K A),
       annotation zero u (Map.Sorted.insert k a m)
-      = Support.iverson (annotation zero u m) a (Ordered.equal_to compare k u).
+      = Support.iverson (annotation zero u m) a (Comparable.equal_to k u).
 Proof.
-  intros K compare lt C A zero k a u m.
-  match (Ordered.equal_to &compare &k &u) with | | end |- c.
+  intros K E lt O A zero k a u m.
+  match (Comparable.equal_to &k &u) with | true | false end |- c.
   - let proof e := modus aequans (Comparable.reflection &k &u), &c.
     leibniz &e in |- *.
     simpl annotation in |- *.
@@ -328,20 +342,20 @@ Qed.
  *)
 (* Map.Sorted.Annotated.Law.annotation.expansion *)
 Theorem expansion
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {A : Type} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
-      (u : K) (m : Map.Sorted compare A),
+      (u : K) (m : Map.Sorted K A),
       annotation zero u m
       = List.summation plus zero
           (fun (p : Product K A) .
-            Support.iverson zero (Product.second p) (Ordered.equal_to compare (Product.first p) u))
+            Support.iverson zero (Product.second p) (Comparable.equal_to (Product.first p) u))
           (Map.Sorted.convert.into.list m).
 Proof.
-  intros K compare lt C A plus zero M u m.
+  intros K E lt O A plus zero M u m.
   let proof s := Map.Sorted.Law.conversion.order &m.
   lemma ht
     : forall (p : Product &K &A),
-        Ordered.equal_to &compare (Product.first p) &u = true <-> Product.first p = &u.
+        Comparable.equal_to (Product.first p) &u = true <-> Product.first p = &u.
   {
     intro p.
     ipso (Comparable.reflection (Product.first p) &u).
@@ -350,12 +364,12 @@ Proof.
   match (Map.Sorted.find &u &m) with | | v end |- f.
   - lemma none
       : forall (p : Product &K &A), (p \in Map.Sorted.convert.into.list &m)%list ->
-          Ordered.equal_to &compare (Product.first p) &u = false.
+          Comparable.equal_to (Product.first p) &u = false.
     {
       intros p cp.
       match &p with | introduction k v end.
       simpl Product.first in |- *.
-      match (Ordered.equal_to &compare &k &u) with | | end |- d; try? [quod idem est].
+      match (Comparable.equal_to &k &u) with | true | false end |- d; try? [quod idem est].
       let proof e := modus aequans (Comparable.reflection &k &u), &d.
       leibniz &e in &cp.
       let proof found := modus aequans (Map.Sorted.Law.conversion.retrieval &u &v &m), &cp.
@@ -365,14 +379,14 @@ Proof.
     let proof facto
       := Identity.symmetry
           (List.Law.summation.rejection
-            (fun (p : Product &K &A) . Ordered.equal_to &compare (Product.first p) &u)
+            (fun (p : Product &K &A) . Comparable.equal_to (Product.first p) &u)
             Product.second (Map.Sorted.convert.into.list &m) &none).
     ipso facto.
   - let proof cp := modus aequans (Map.Sorted.Law.conversion.retrieval &u &v &m), &f.
     let proof facto
       := Identity.symmetry
           (List.Law.summation.selection Product.first &u
-            (fun (p : Product &K &A) . Ordered.equal_to &compare (Product.first p) &u)
+            (fun (p : Product &K &A) . Comparable.equal_to (Product.first p) &u)
             Product.second (Map.Sorted.convert.into.list &m) (&u \product &v) &ht &s &cp
             (Identity.reflexivity &u)).
     ipso facto.
@@ -384,14 +398,14 @@ Module singleton. (* Map.Sorted.Annotated.Law.singleton *)
 
 (* Map.Sorted.Annotated.Law.singleton.specification *)
 Theorem specification
-  : forall {K : Type} (compare : K -> K -> Comparison) {lt : K -> K -> Prop} {C : Ordered compare lt}
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {A : Type} (zero : A) (k : K) (a : A) (u : K),
-      annotation zero u (singleton compare k a) = Support.iverson zero a (Ordered.equal_to compare k u).
+      annotation zero u (singleton k a) = Support.iverson zero a (Comparable.equal_to k u).
 Proof.
-  intros K compare lt C A zero k a u.
+  intros K E lt O A zero k a u.
   simpl singleton in |- *.
-  leibniz (annotation.insertion &zero &k &a &u (Map.Sorted.empty &compare)) in |- *.
-  leibniz (annotation.emptiness &compare &zero &u) in |- *.
+  leibniz (annotation.insertion &zero &k &a &u Map.Sorted.empty) in |- *.
+  leibniz (annotation.emptiness &zero &u) in |- *.
   quod idem est.
 Qed.
 
@@ -401,14 +415,14 @@ Module membership. (* Map.Sorted.Annotated.Law.membership *)
 
 (* Map.Sorted.Annotated.Law.membership.insertion *)
 Theorem insertion
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
-      {A : Type} (j : K) (k : K) (a : A) (m : Map.Sorted compare A),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
+      {A : Type} (j : K) (k : K) (a : A) (m : Map.Sorted K A),
       j = k \/ Map.Sorted.test.member j m = true ->
       Map.Sorted.test.member j (Map.Sorted.insert k a m) = true.
 Proof.
-  intros K compare lt C A j k a m h.
+  intros K E lt O A j k a m h.
   simpl Map.Sorted.test.member in |- *.
-  match (Ordered.equal_to &compare &j &k) with | | end |- c.
+  match (Comparable.equal_to &j &k) with | true | false end |- c.
   - let proof e := modus aequans (Comparable.reflection &j &k), &c.
     leibniz &e in |- *.
     leibniz (Map.Sorted.Law.insertion.retrieval &k &a &m) in |- *.
@@ -423,38 +437,39 @@ Qed.
 
 (* Map.Sorted.Annotated.Law.membership.scaling *)
 Theorem scaling
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
-      {A : Type} (times : A -> A -> A) (f : K -> A) (k : K) (m : Map.Sorted compare A),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
+      {A : Type} (times : A -> A -> A) (f : K -> A) (k : K) (m : Map.Sorted K A),
       Map.Sorted.test.member k (scale times f m) = Map.Sorted.test.member k m.
 Proof.
-  intros K compare lt C A times f k m.
+  intros K E lt O A times f k m.
   match &m with | introduction t p end.
   simpl Map.Sorted.test.member, Map.Sorted.find, scale, Map.Sorted.convert.into.avl in |- *.
   leibniz
     (tree.revaluation.search (fun (k0 : &K) (a : &A) . &times (&f k0) a) &k &t)
     in |- *.
-  match (Map.Sorted.tree.find &compare &k &t) with | | a end; quod idem est.
+  match (Map.Sorted.tree.find &k &t) with | | a end; quod idem est.
 Qed.
 
 (* Map.Sorted.Annotated.Law.membership.accumulation *)
 Theorem accumulation
-  : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {A : Type}
-      {K' : Type} {compare' : K' -> K' -> Comparison} {lt' : K' -> K' -> Prop}
-      {C' : Ordered compare' lt'} (plus : A -> A -> A) (zero : A) (h : K -> K') (g : K -> V -> A)
-      (m : Map.Sorted compare V) (init : Map.Sorted compare' A)
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+      {A : Type}
+      {K' : Type} {E' : Comparable K'} {lt' : K' -> K' -> Prop}
+      {O' : Ordered lt'} (plus : A -> A -> A) (zero : A) (h : K -> K') (g : K -> V -> A)
+      (m : Map.Sorted K V) (init : Map.Sorted K' A)
       (u : K'),
       Map.Sorted.test.member u init = true
       \/ (forsome (p : Product K V),
             (p \in Map.Sorted.convert.into.list m)%list /\ h (Product.first p) = u) ->
       Map.Sorted.test.member u (accumulate plus zero h g m init) = true.
 Proof.
-  intros K compare V A K' compare' lt' C' plus zero h g m init u hu.
+  intros K E lt O V A K' E' lt' O' plus zero h g m init u hu.
   lemma kept
-    : forall (l : List (Product &K &V)) (acc : Map.Sorted &compare' &A),
+    : forall (l : List (Product &K &V)) (acc : Map.Sorted &K' &A),
         Map.Sorted.test.member &u acc = true ->
         Map.Sorted.test.member &u
           (List.fold.left
-            (fun (acc0 : Map.Sorted &compare' &A) (p : Product &K &V) .
+            (fun (acc0 : Map.Sorted &K' &A) (p : Product &K &V) .
               Map.Sorted.insert (&h (Product.first p))
                 (&plus (annotation &zero (&h (Product.first p)) acc0)
                   (&g (Product.first p) (Product.second p)))
@@ -479,11 +494,11 @@ Proof.
       ipso facto.
   }
   lemma added
-    : forall (l : List (Product &K &V)) (acc : Map.Sorted &compare' &A),
+    : forall (l : List (Product &K &V)) (acc : Map.Sorted &K' &A),
         (forsome (p : Product &K &V), (p \in l)%list /\ &h (Product.first p) = &u) ->
         Map.Sorted.test.member &u
           (List.fold.left
-            (fun (acc0 : Map.Sorted &compare' &A) (p : Product &K &V) .
+            (fun (acc0 : Map.Sorted &K' &A) (p : Product &K &V) .
               Map.Sorted.insert (&h (Product.first p))
                 (&plus (annotation &zero (&h (Product.first p)) acc0)
                   (&g (Product.first p) (Product.second p)))
@@ -536,13 +551,13 @@ Qed.
 
 (* Map.Sorted.Annotated.Law.membership.addition *)
 Theorem addition
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
-      {A : Type} (plus : A -> A -> A) (zero : A) (m1 : Map.Sorted compare A)
-      (m2 : Map.Sorted compare A) (k : K),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
+      {A : Type} (plus : A -> A -> A) (zero : A) (m1 : Map.Sorted K A)
+      (m2 : Map.Sorted K A) (k : K),
       Map.Sorted.test.member k m1 = true \/ Map.Sorted.test.member k m2 = true ->
       Map.Sorted.test.member k (add plus zero m1 m2) = true.
 Proof.
-  intros K compare lt C A plus zero m1 m2 k h.
+  intros K E lt O A plus zero m1 m2 k h.
   match &h with | c1 | c2 end.
   - let proof facto
       := membership.accumulation &plus &zero (fun (j : &K) . j) (fun (_ : &K) (a : &A) . a)
@@ -571,18 +586,18 @@ Module scaling. (* Map.Sorted.Annotated.Law.scaling *)
 
 (* Map.Sorted.Annotated.Law.scaling.specification *)
 Theorem specification
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {A : Type} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
-      {S : Semi.Ring plus zero times one} (f : K -> A) (k : K) (m : Map.Sorted compare A),
+      {S : Semi.Ring plus zero times one} (f : K -> A) (k : K) (m : Map.Sorted K A),
       annotation zero k (scale times f m) = times (f k) (annotation zero k m).
 Proof.
-  intros K compare lt C A plus zero times one S f k m.
+  intros K E lt O A plus zero times one S f k m.
   match &m with | introduction t p end.
   simpl annotation, scale, Map.Sorted.find, Map.Sorted.convert.into.avl in |- *.
   leibniz
     (tree.revaluation.search (fun (k0 : &K) (a : &A) . &times (&f k0) a) &k &t)
     in |- *.
-  match (Map.Sorted.tree.find &compare &k &t) with | | a end; try? [quod idem est].
+  match (Map.Sorted.tree.find &k &t) with | | a end; try? [quod idem est].
   simpl in |- *.
   match (Semi.Ring.annihilation (&f &k)) with | _ r end.
   ipso &r.
@@ -590,13 +605,13 @@ Qed.
 
 (* Map.Sorted.Annotated.Law.scaling.congruence *)
 Theorem congruence
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {A : Type} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
-      {S : Semi.Ring plus zero times one} (f : K -> A) (m1 : Map.Sorted compare A)
-      (m2 : Map.Sorted compare A),
+      {S : Semi.Ring plus zero times one} (f : K -> A) (m1 : Map.Sorted K A)
+      (m2 : Map.Sorted K A),
       Coincident zero m1 m2 -> Coincident zero (scale times f m1) (scale times f m2).
 Proof.
-  intros K compare lt C A plus zero times one S f m1 m2 h.
+  intros K E lt O A plus zero times one S f m1 m2 h.
   simpl Coincident in &h |- *.
   intro k.
   leibniz (scaling.specification &f &k &m1), (scaling.specification &f &k &m2), (&h &k) in |- *.
@@ -605,13 +620,13 @@ Qed.
 
 (* Map.Sorted.Annotated.Law.scaling.extensionality *)
 Theorem extensionality
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {A : Type} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
-      {S : Semi.Ring plus zero times one} (f : K -> A) (g : K -> A) (m : Map.Sorted compare A),
+      {S : Semi.Ring plus zero times one} (f : K -> A) (g : K -> A) (m : Map.Sorted K A),
       (forall (k : K), f k = g k \/ annotation zero k m = zero) ->
       Coincident zero (scale times f m) (scale times g m).
 Proof.
-  intros K compare lt C A plus zero times one S f g m h.
+  intros K E lt O A plus zero times one S f g m h.
   simpl Coincident in |- *.
   intro k.
   leibniz (scaling.specification &f &k &m), (scaling.specification &g &k &m) in |- *.
@@ -626,13 +641,14 @@ Qed.
 
 (* Map.Sorted.Annotated.Law.scaling.conversion *)
 Theorem conversion
-  : forall {K : Type} {compare : K -> K -> Comparison} {A : Type} (times : A -> A -> A) (f : K -> A)
-      (m : Map.Sorted compare A),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {A : Type}
+      (times : A -> A -> A) (f : K -> A)
+      (m : Map.Sorted K A),
       Map.Sorted.convert.into.list (scale times f m)
       = List.map (tree.revalue (fun (k : K) (a : A) . times (f k) a))
           (Map.Sorted.convert.into.list m).
 Proof.
-  intros K compare A times f m.
+  intros K E lt O A times f m.
   match &m with | introduction t p end.
   simpl Map.Sorted.convert.into.list, scale, Map.Sorted.convert.into.avl in |- *.
   leibniz
@@ -650,32 +666,33 @@ Module accumulation. (* Map.Sorted.Annotated.Law.accumulation *)
 
 (* Map.Sorted.Annotated.Law.accumulation.specification *)
 Theorem specification
-  : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {A : Type}
-      {K' : Type} {compare' : K' -> K' -> Comparison} {lt' : K' -> K' -> Prop}
-      {C' : Ordered compare' lt'} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
-      (h : K -> K') (g : K -> V -> A) (m : Map.Sorted compare V) (init : Map.Sorted compare' A)
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+      {A : Type}
+      {K' : Type} {E' : Comparable K'} {lt' : K' -> K' -> Prop}
+      {O' : Ordered lt'} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
+      (h : K -> K') (g : K -> V -> A) (m : Map.Sorted K V) (init : Map.Sorted K' A)
       (u : K'),
       annotation zero u (accumulate plus zero h g m init)
       = plus (annotation zero u init)
           (List.summation plus zero
             (fun (p : Product K V) .
               Support.iverson zero (g (Product.first p) (Product.second p))
-                (Ordered.equal_to compare' (h (Product.first p)) u))
+                (Comparable.equal_to (h (Product.first p)) u))
             (Map.Sorted.convert.into.list m)).
 Proof.
-  intros K compare V A K' compare' lt' C' plus zero M h g m init u.
+  intros K E lt O V A K' E' lt' O' plus zero M h g m init u.
   lemma step
-    : forall (acc : Map.Sorted &compare' &A) (k : &K) (v : &V),
+    : forall (acc : Map.Sorted &K' &A) (k : &K) (v : &V),
         annotation &zero &u
           (Map.Sorted.insert (&h k) (&plus (annotation &zero (&h k) acc) (&g k v)) acc)
         = &plus (annotation &zero &u acc)
-            (Support.iverson &zero (&g k v) (Ordered.equal_to &compare' (&h k) &u)).
+            (Support.iverson &zero (&g k v) (Comparable.equal_to (&h k) &u)).
   {
     intros acc k v.
     leibniz
       (annotation.insertion &zero (&h k) (&plus (annotation &zero (&h k) acc) (&g k v)) &u acc)
       in |- *.
-    match (Ordered.equal_to &compare' (&h k) &u) with | | end |- c.
+    match (Comparable.equal_to (&h k) &u) with | true | false end |- c.
     - let proof e := modus aequans (Comparable.reflection (&h k) &u), &c.
       simpl Support.iverson in |- *.
       leibniz &e in |- *.
@@ -685,10 +702,10 @@ Proof.
       ipso &r.
   }
   lemma general
-    : forall (l : List (Product &K &V)) (acc : Map.Sorted &compare' &A),
+    : forall (l : List (Product &K &V)) (acc : Map.Sorted &K' &A),
         annotation &zero &u
           (List.fold.left
-            (fun (acc0 : Map.Sorted &compare' &A) (p : Product &K &V) .
+            (fun (acc0 : Map.Sorted &K' &A) (p : Product &K &V) .
               Map.Sorted.insert (&h (Product.first p))
                 (&plus (annotation &zero (&h (Product.first p)) acc0)
                   (&g (Product.first p) (Product.second p)))
@@ -698,7 +715,7 @@ Proof.
             (List.summation &plus &zero
               (fun (p : Product &K &V) .
                 Support.iverson &zero (&g (Product.first p) (Product.second p))
-                  (Ordered.equal_to &compare' (&h (Product.first p)) &u))
+                  (Comparable.equal_to (&h (Product.first p)) &u))
               l).
   {
     intro l.
@@ -723,22 +740,22 @@ Qed.
 (* In a list ordered by its keys, the head's key is below every later key. *)
 (* Map.Sorted.Annotated.Law.accumulation.ordering *)
 Local Lemma ordering
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} {V : Type} (p : Product K V) (l : List (Product K V))
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} {V : Type} (p : Product K V) (l : List (Product K V))
       (q : Product K V),
       List.Sorted
         (fun (a : Product K V) (b : Product K V) .
-          Ordered.less_than compare (Product.first a) (Product.first b))
+          Ordered.less_than (Product.first a) (Product.first b))
         (p :: l)%list ->
       (q \in l)%list -> lt (Product.first p) (Product.first q).
 Proof.
-  intros K compare lt C V p l q s c.
+  intros K E lt O V p l q s c.
   match &s with | a _ end.
   let proof r
     := modus aequans
         (List.Law.quantification.all.specification
           (fun (b : Product &K &V) .
-            Ordered.less_than &compare (Product.first &p) (Product.first b) = true)
+            Ordered.less_than (Product.first &p) (Product.first b) = true)
           &l),
         &a.
   let proof facto
@@ -750,16 +767,16 @@ Qed.
 (* A key below the head's key of a list ordered by its keys is no key of it. *)
 (* Map.Sorted.Annotated.Law.accumulation.absence *)
 Local Lemma absence
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} {V : Type} (k : K) (p : Product K V) (l : List (Product K V)),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} {V : Type} (k : K) (p : Product K V) (l : List (Product K V)),
       List.Sorted
         (fun (a : Product K V) (b : Product K V) .
-          Ordered.less_than compare (Product.first a) (Product.first b))
+          Ordered.less_than (Product.first a) (Product.first b))
         (p :: l)%list ->
       lt k (Product.first p) ->
       forall (w : V), ~ ((k \product w) \in (p :: l)%list)%list.
 Proof.
-  intros K compare lt C V k p l s below w.
+  intros K E lt O V k p l s below w.
   simpl (~ _) in |- *.
   intro c.
   match &c with | same | later end.
@@ -797,18 +814,18 @@ Qed.
  *)
 (* Map.Sorted.Annotated.Law.accumulation.merging *)
 Local Lemma merging
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} {V : Type} (zeroV : V) {A : Type} {plus : A -> A -> A} {zero : A}
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} {V : Type} (zeroV : V) {A : Type} {plus : A -> A -> A} {zero : A}
       {M : Monoid plus zero} (f : Product K V -> A) (l1 : List (Product K V))
       (l2 : List (Product K V)),
       (forall (k : K), f (k \product zeroV) = zero) ->
       List.Sorted
         (fun (a : Product K V) (b : Product K V) .
-          Ordered.less_than compare (Product.first a) (Product.first b))
+          Ordered.less_than (Product.first a) (Product.first b))
         l1 ->
       List.Sorted
         (fun (a : Product K V) (b : Product K V) .
-          Ordered.less_than compare (Product.first a) (Product.first b))
+          Ordered.less_than (Product.first a) (Product.first b))
         l2 ->
       (forall (k : K) (v1 : V) (v2 : V),
         ((k \product v1) \in l1)%list ->
@@ -821,7 +838,7 @@ Local Lemma merging
         (forall (w : V), ~ ((k \product w) \in l1)%list) -> v = zeroV) ->
       List.summation plus zero f l1 = List.summation plus zero f l2.
 Proof.
-  intros K compare lt C V zeroV A plus zero M f l1.
+  intros K E lt O V zeroV A plus zero M f l1.
   match &l1 with | | p1 l1' by IH1 end per List.induction.
   - intro l2.
     match &l2 with | | p2 l2' by IH2 end per List.induction.
@@ -911,7 +928,7 @@ Proof.
       match &s1c with | _ s1' end.
       let proof s2c := &s2.
       match &s2c with | _ s2' end.
-      match (&compare &k1 &k2) with | | | end |- c.
+      match (Ordered.compare &k1 &k2) with | Less | Equal | Greater end |- c.
       * let proof below := modus aequans (Ordered.Law.comparison.strict.specification &k1 &k2), &c.
         let proof miss
           := accumulation.absence &k1 (&k2 \product &v2) &l2' &s2 &below.
@@ -1094,12 +1111,12 @@ Qed.
 (* A key at a pair of the map's list is annotated with the pair's value. *)
 (* Map.Sorted.Annotated.Law.accumulation.retrieval *)
 Local Lemma retrieval
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} {V : Type} (zeroV : V) (m : Map.Sorted compare V) (k : K) (v : V),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} {V : Type} (zeroV : V) (m : Map.Sorted K V) (k : K) (v : V),
       ((k \product v) \in Map.Sorted.convert.into.list m)%list ->
       annotation zeroV k m = v.
 Proof.
-  intros K compare lt C V zeroV m k v c.
+  intros K E lt O V zeroV m k v c.
   simpl annotation in |- *.
   leibniz (modus aequans (Map.Sorted.Law.conversion.retrieval &k &v &m), &c) in |- *.
   quod idem est.
@@ -1108,13 +1125,13 @@ Qed.
 (* A key at no pair of the map's list is annotated [zeroV]. *)
 (* Map.Sorted.Annotated.Law.accumulation.vacancy *)
 Local Lemma vacancy
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} {V : Type} (zeroV : V) (m : Map.Sorted compare V) (k : K),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} {V : Type} (zeroV : V) (m : Map.Sorted K V) (k : K),
       (forall (w : V),
         ~ ((k \product w) \in Map.Sorted.convert.into.list m)%list) ->
       annotation zeroV k m = zeroV.
 Proof.
-  intros K compare lt C V zeroV m k n.
+  intros K E lt O V zeroV m k n.
   simpl annotation in |- *.
   match (Map.Sorted.find &k &m) with | | w end |- f; try? [quod idem est].
   ex (&n &w (modus aequans (Map.Sorted.Law.conversion.retrieval &k &w &m), &f)) quodlibet.
@@ -1125,19 +1142,20 @@ Qed.
  *)
 (* Map.Sorted.Annotated.Law.accumulation.pairing *)
 Local Lemma pairing
-  : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} (a : K -> V) (L : List K),
-      List.Sorted (Ordered.comparison.less_than compare) L ->
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+      (a : K -> V) (L : List K),
+      List.Sorted (Ordered.less_than) L ->
       List.Sorted
         (fun (p : Product K V) (q : Product K V) .
-          Ordered.less_than compare (Product.first p) (Product.first q))
+          Ordered.less_than (Product.first p) (Product.first q))
         (List.map (fun (k : K) . (k \product (a k))) L).
 Proof.
-  intros K compare V a L.
+  intros K E lt O V a L.
   lemma all
     : forall (x : &K) (l : List &K),
-        List.All (fun (b : &K) . Ordered.less_than &compare x b = true) l ->
+        List.All (fun (b : &K) . Ordered.less_than x b = true) l ->
         List.All
-          (fun (q : Product &K &V) . Ordered.less_than &compare x (Product.first q) = true)
+          (fun (q : Product &K &V) . Ordered.less_than x (Product.first q) = true)
           (List.map (fun (k : &K) . (k \product (&a k))) l).
   {
     intros x l.
@@ -1161,16 +1179,16 @@ Qed.
  *)
 (* Map.Sorted.Annotated.Law.accumulation.coincidence *)
 Local Lemma coincidence
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} {V : Type} (zeroV : V) {A : Type} {plus : A -> A -> A} {zero : A}
-      {M : Monoid plus zero} (f : Product K V -> A) (m1 : Map.Sorted compare V)
-      (m2 : Map.Sorted compare V),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} {V : Type} (zeroV : V) {A : Type} {plus : A -> A -> A} {zero : A}
+      {M : Monoid plus zero} (f : Product K V -> A) (m1 : Map.Sorted K V)
+      (m2 : Map.Sorted K V),
       (forall (k : K), f (k \product zeroV) = zero) ->
       Coincident zeroV m1 m2 ->
       List.summation plus zero f (Map.Sorted.convert.into.list m1)
       = List.summation plus zero f (Map.Sorted.convert.into.list m2).
 Proof.
-  intros K compare lt C V zeroV A plus zero M f m1 m2 z e.
+  intros K E lt O V zeroV A plus zero M f m1 m2 z e.
   simpl Coincident in &e.
   let proof value := accumulation.retrieval &zeroV.
   let proof vacancy := accumulation.vacancy &zeroV.
@@ -1215,18 +1233,18 @@ Qed.
 (* [accumulate] respects [Coincident] where [g] sends [zeroV] to [zero]. *)
 (* Map.Sorted.Annotated.Law.accumulation.congruence *)
 Theorem congruence
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} {V : Type} (zeroV : V)
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} {V : Type} (zeroV : V)
       {A : Type} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
-      {K' : Type} {compare' : K' -> K' -> Comparison} {lt' : K' -> K' -> Prop}
-      {C' : Ordered compare' lt'}
+      {K' : Type} {E' : Comparable K'} {lt' : K' -> K' -> Prop}
+      {O' : Ordered lt'}
       (h : K -> K') (g : K -> V -> A)
-      (m1 : Map.Sorted compare V) (m2 : Map.Sorted compare V) (init : Map.Sorted compare' A),
+      (m1 : Map.Sorted K V) (m2 : Map.Sorted K V) (init : Map.Sorted K' A),
       (forall (k : K), g k zeroV = zero) ->
       Coincident zeroV m1 m2 ->
       Coincident zero (accumulate plus zero h g m1 init) (accumulate plus zero h g m2 init).
 Proof.
-  intros K compare lt C V zeroV A plus zero M K' compare' lt' C' h g m1 m2 init z e.
+  intros K E lt O V zeroV A plus zero M K' E' lt' O' h g m1 m2 init z e.
   simpl Coincident in |- *.
   intro u.
   leibniz
@@ -1236,16 +1254,16 @@ Proof.
     : forall (k : &K),
         (fun (p : Product &K &V) .
           Support.iverson &zero (&g (Product.first p) (Product.second p))
-            (Ordered.equal_to &compare' (&h (Product.first p)) &u))
+            (Comparable.equal_to (&h (Product.first p)) &u))
           (k \product &zeroV)
         = &zero.
   {
     intro k.
     lemma reduced
-      : Support.iverson &zero (&g k &zeroV) (Ordered.equal_to &compare' (&h k) &u) = &zero.
+      : Support.iverson &zero (&g k &zeroV) (Comparable.equal_to (&h k) &u) = &zero.
     {
       leibniz (&z k) in |- *.
-      match (Ordered.equal_to &compare' (&h k) &u) with | | end; quod idem est.
+      match (Comparable.equal_to (&h k) &u) with | true | false end; quod idem est.
     }
     ipso &reduced.
   }
@@ -1253,7 +1271,7 @@ Proof.
     (accumulation.coincidence &zeroV
       (fun (p : Product &K &V) .
         Support.iverson &zero (&g (Product.first p) (Product.second p))
-          (Ordered.equal_to &compare' (&h (Product.first p)) &u))
+          (Comparable.equal_to (&h (Product.first p)) &u))
       &m1 &m2 &z' &e)
     in |- *.
   quod idem est.
@@ -1265,12 +1283,12 @@ Module addition. (* Map.Sorted.Annotated.Law.addition *)
 
 (* Map.Sorted.Annotated.Law.addition.specification *)
 Theorem specification
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {A : Type} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
-      (m1 : Map.Sorted compare A) (m2 : Map.Sorted compare A) (u : K),
+      (m1 : Map.Sorted K A) (m2 : Map.Sorted K A) (u : K),
       annotation zero u (add plus zero m1 m2) = plus (annotation zero u m1) (annotation zero u m2).
 Proof.
-  intros K compare lt C A plus zero M m1 m2 u.
+  intros K E lt O A plus zero M m1 m2 u.
   leibniz (annotation.expansion (plus := &plus) &u &m2) in |- *.
   let proof facto
     := accumulation.specification (plus := &plus)
@@ -1280,14 +1298,14 @@ Qed.
 
 (* Map.Sorted.Annotated.Law.addition.congruence *)
 Theorem congruence
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {A : Type} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
-      (m1 : Map.Sorted compare A) (m1' : Map.Sorted compare A) (m2 : Map.Sorted compare A)
-      (m2' : Map.Sorted compare A),
+      (m1 : Map.Sorted K A) (m1' : Map.Sorted K A) (m2 : Map.Sorted K A)
+      (m2' : Map.Sorted K A),
       Coincident zero m1 m1' -> Coincident zero m2 m2' ->
       Coincident zero (add plus zero m1 m2) (add plus zero m1' m2').
 Proof.
-  intros K compare lt C A plus zero M m1 m1' m2 m2' h1 h2.
+  intros K E lt O A plus zero M m1 m1' m2 m2' h1 h2.
   simpl Coincident in &h1, &h2 |- *.
   intro k.
   leibniz
@@ -1299,13 +1317,13 @@ Qed.
 (* A key of [m1] is among the keys of [add plus zero m1 m2]. *)
 (* Map.Sorted.Annotated.Law.addition.left_inclusion *)
 Local Lemma left_inclusion
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} {A : Type} (plus : A -> A -> A) (zero : A)
-      (m1 : Map.Sorted compare A) (m2 : Map.Sorted compare A) (k : K),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} {A : Type} (plus : A -> A -> A) (zero : A)
+      (m1 : Map.Sorted K A) (m2 : Map.Sorted K A) (k : K),
       Map.Sorted.test.member k m1 = true ->
       (k \in Map.Sorted.keys (add plus zero m1 m2))%list.
 Proof.
-  intros K compare lt C A plus zero m1 m2 k c.
+  intros K E lt O A plus zero m1 m2 k c.
   let proof facto
     := modus aequans (Map.Sorted.Law.keys.membership &k (add &plus &zero &m1 &m2)),
         (membership.addition &plus &zero &m1 &m2 &k (disjoin &c, _)).
@@ -1315,13 +1333,13 @@ Qed.
 (* A key of [m2] is among the keys of [add plus zero m1 m2]. *)
 (* Map.Sorted.Annotated.Law.addition.right_inclusion *)
 Local Lemma right_inclusion
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered compare lt} {A : Type} (plus : A -> A -> A) (zero : A)
-      (m1 : Map.Sorted compare A) (m2 : Map.Sorted compare A) (k : K),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
+      {O : Ordered lt} {A : Type} (plus : A -> A -> A) (zero : A)
+      (m1 : Map.Sorted K A) (m2 : Map.Sorted K A) (k : K),
       Map.Sorted.test.member k m2 = true ->
       (k \in Map.Sorted.keys (add plus zero m1 m2))%list.
 Proof.
-  intros K compare lt C A plus zero m1 m2 k c.
+  intros K E lt O A plus zero m1 m2 k c.
   let proof facto
     := modus aequans (Map.Sorted.Law.keys.membership &k (add &plus &zero &m1 &m2)),
         (membership.addition &plus &zero &m1 &m2 &k (disjoin _, &c)).
@@ -1334,11 +1352,12 @@ Module sum. (* Map.Sorted.Annotated.Law.sum *)
 
 (* Map.Sorted.Annotated.Law.sum.expansion *)
 Theorem expansion
-  : forall {K : Type} {compare : K -> K -> Comparison} {A : Type} {plus : A -> A -> A} {zero : A}
-      {M : Monoid plus zero} (m : Map.Sorted compare A),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {A : Type}
+      {plus : A -> A -> A} {zero : A}
+      {M : Monoid plus zero} (m : Map.Sorted K A),
       sum plus zero m = List.summation plus zero Product.second (Map.Sorted.convert.into.list m).
 Proof.
-  intros K compare A plus zero M m.
+  intros K E lt O A plus zero M m.
   match (Monoid.identity (List.summation &plus &zero Product.second (Map.Sorted.convert.into.list &m)))
     with | z _ end.
   let proof facto
@@ -1352,14 +1371,14 @@ Qed.
  *)
 (* Map.Sorted.Annotated.Law.sum.representation *)
 Theorem representation
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {A : Type} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
-      (m : Map.Sorted compare A) (L : List K),
-      List.Sorted (Ordered.comparison.less_than compare) L ->
+      (m : Map.Sorted K A) (L : List K),
+      List.Sorted (Ordered.less_than) L ->
       (forall (k : K), Map.Sorted.test.member k m = true -> (k \in L)%list) ->
       sum plus zero m = List.summation plus zero (fun (k : K) . annotation zero k m) L.
 Proof.
-  intros K compare lt C A plus zero M m L sL hL.
+  intros K E lt O A plus zero M m L sL hL.
   lemma origin
     : forall (k : &K) (b : &A),
         ((k \product b)
@@ -1436,20 +1455,22 @@ Qed.
 
 (* Map.Sorted.Annotated.Law.sum.emptiness *)
 Theorem emptiness
-  : forall {K : Type} (compare : K -> K -> Comparison) {A : Type} (plus : A -> A -> A) (zero : A),
-      sum plus zero (Map.Sorted.empty compare) = zero.
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {A : Type}
+      (plus : A -> A -> A) (zero : A),
+      sum plus zero Map.Sorted.empty = zero.
 Proof.
-  intros K compare A plus zero.
+  intros K E lt O A plus zero.
   quod idem est.
 Qed.
 
 (* Map.Sorted.Annotated.Law.sum.values *)
 Theorem values
-  : forall {K : Type} {compare : K -> K -> Comparison} {A : Type} {plus : A -> A -> A} {zero : A}
-      {M : Monoid plus zero} (m : Map.Sorted compare A),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {A : Type}
+      {plus : A -> A -> A} {zero : A}
+      {M : Monoid plus zero} (m : Map.Sorted K A),
       sum plus zero m = List.summation plus zero (fun (a : A) . a) (Map.Sorted.values m).
 Proof.
-  intros K compare A plus zero M m.
+  intros K E lt O A plus zero M m.
   let proof facto
     := Identity.transitivity
         (sum.expansion &m)
@@ -1461,13 +1482,14 @@ Qed.
 
 (* Map.Sorted.Annotated.Law.sum.scaling *)
 Theorem scaling
-  : forall {K : Type} {compare : K -> K -> Comparison} {A : Type} {plus : A -> A -> A} {zero : A}
-      {M : Monoid plus zero} (times : A -> A -> A) (f : K -> A) (m : Map.Sorted compare A),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {A : Type}
+      {plus : A -> A -> A} {zero : A}
+      {M : Monoid plus zero} (times : A -> A -> A) (f : K -> A) (m : Map.Sorted K A),
       sum plus zero (scale times f m)
       = List.summation plus zero (fun (p : Product K A) . times (f (Product.first p)) (Product.second p))
           (Map.Sorted.convert.into.list m).
 Proof.
-  intros K compare A plus zero M times f m.
+  intros K E lt O A plus zero M times f m.
   leibniz (sum.expansion (scale &times &f &m)) in |- *.
   leibniz (scaling.conversion &times &f &m) in |- *.
   let proof facto
@@ -1479,12 +1501,12 @@ Qed.
 (* The two lists of pairs differ only by pairs that hold [zero]. *)
 (* Map.Sorted.Annotated.Law.sum.congruence *)
 Theorem congruence
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {A : Type} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
-      (m1 : Map.Sorted compare A) (m2 : Map.Sorted compare A),
+      (m1 : Map.Sorted K A) (m2 : Map.Sorted K A),
       Coincident zero m1 m2 -> sum plus zero m1 = sum plus zero m2.
 Proof.
-  intros K compare lt C A plus zero M m1 m2 h.
+  intros K E lt O A plus zero M m1 m2 h.
   leibniz (sum.expansion &m1), (sum.expansion &m2) in |- *.
   let proof facto
     := accumulation.coincidence &zero Product.second &m1 &m2
@@ -1494,12 +1516,12 @@ Qed.
 
 (* Map.Sorted.Annotated.Law.sum.additivity *)
 Theorem additivity
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {A : Type} {plus : A -> A -> A} {zero : A} {M : Monoid.Abelian plus zero}
-      (m1 : Map.Sorted compare A) (m2 : Map.Sorted compare A),
+      (m1 : Map.Sorted K A) (m2 : Map.Sorted K A),
       sum plus zero (add plus zero m1 m2) = plus (sum plus zero m1) (sum plus zero m2).
 Proof.
-  intros K compare lt C A plus zero M m1 m2.
+  intros K E lt O A plus zero M m1 m2.
   let proof sL := Map.Sorted.Law.keys.order (add &plus &zero &m1 &m2).
   let proof in1 := addition.left_inclusion &plus &zero &m1 &m2.
   let proof in2 := addition.right_inclusion &plus &zero &m1 &m2.
@@ -1540,12 +1562,13 @@ Qed.
 
 (* Map.Sorted.Annotated.Law.sum.homogeneity *)
 Theorem homogeneity
-  : forall {K : Type} {compare : K -> K -> Comparison} {A : Type} {plus : A -> A -> A} {zero : A}
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {A : Type}
+      {plus : A -> A -> A} {zero : A}
       {times : A -> A -> A} {one : A} {S : Semi.Ring plus zero times one} (a : A)
-      (m : Map.Sorted compare A),
+      (m : Map.Sorted K A),
       sum plus zero (scale times (fun (_ : K) . a) m) = times a (sum plus zero m).
 Proof.
-  intros K compare A plus zero times one S a m.
+  intros K E lt O A plus zero times one S a m.
   leibniz (sum.expansion (plus := &plus) &m) in |- *.
   let proof facto
     := Identity.transitivity
@@ -1556,15 +1579,16 @@ Qed.
 
 (* Map.Sorted.Annotated.Law.sum.splitting *)
 Theorem splitting
-  : forall {K : Type} {compare : K -> K -> Comparison} {A : Type} {plus : A -> A -> A} {zero : A}
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {A : Type}
+      {plus : A -> A -> A} {zero : A}
       {times : A -> A -> A} {one : A} {S : Semi.Ring plus zero times one} (p : K -> Bool)
-      (m : Map.Sorted compare A),
+      (m : Map.Sorted K A),
       sum plus zero m
       = plus (sum plus zero (scale times (fun (k : K) . Support.iverson zero one (p k)) m))
           (sum plus zero
             (scale times (fun (k : K) . Support.iverson zero one (Bool.negate (p k))) m)).
 Proof.
-  intros K compare A plus zero times one S p m.
+  intros K E lt O A plus zero times one S p m.
   lemma point
     : forall (q : Product &K &A),
         (q \in Map.Sorted.convert.into.list &m)%list ->
@@ -1618,13 +1642,13 @@ Qed.
  *)
 (* Map.Sorted.Annotated.Law.sum.insertion *)
 Theorem insertion
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {A : Type} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
-      {S : Semi.Ring plus zero times one} (f : K -> A) (u : K) (w : A) (acc : Map.Sorted compare A),
+      {S : Semi.Ring plus zero times one} (f : K -> A) (u : K) (w : A) (acc : Map.Sorted K A),
       sum plus zero (scale times f (Map.Sorted.insert u (plus (annotation zero u acc) w) acc))
       = plus (sum plus zero (scale times f acc)) (times (f u) w).
 Proof.
-  intros K compare lt C A plus zero times one S f u w acc.
+  intros K E lt O A plus zero times one S f u w acc.
   let proof sL
     := Map.Sorted.Law.keys.order (Map.Sorted.insert &u (&plus (annotation &zero &u &acc) &w) &acc).
   lemma inN
@@ -1680,7 +1704,7 @@ Proof.
         annotation &zero k
           (scale &times &f (Map.Sorted.insert &u (&plus (annotation &zero &u &acc) &w) &acc))
         = &plus (annotation &zero k (scale &times &f &acc))
-            (Support.iverson &zero (&times (&f k) &w) (Ordered.equal_to &compare &u k)).
+            (Support.iverson &zero (&times (&f k) &w) (Comparable.equal_to &u k)).
   {
     intros k _.
     leibniz
@@ -1689,7 +1713,7 @@ Proof.
       (scaling.specification (plus := &plus) &f k &acc)
       in |- *.
     leibniz (annotation.insertion &zero &u (&plus (annotation &zero &u &acc) &w) k &acc) in |- *.
-    match (Ordered.equal_to &compare &u k) with | | end |- c.
+    match (Comparable.equal_to &u k) with | true | false end |- c.
     - let proof e := modus aequans (Comparable.reflection &u k), &c.
       simpl Support.iverson in |- *.
       leibniz &e in |- *.
@@ -1700,7 +1724,7 @@ Proof.
       | _ r end.
       ipso &r.
   }
-  lemma ht : forall (k : &K), Ordered.equal_to &compare &u k = true <-> k = &u.
+  lemma ht : forall (k : &K), Comparable.equal_to &u k = true <-> k = &u.
   {
     intro k.
     let proof r := Comparable.reflection &u k.
@@ -1712,13 +1736,13 @@ Proof.
   }
   lemma sel
     : List.summation &plus &zero
-        (fun (k : &K) . Support.iverson &zero (&times (&f k) &w) (Ordered.equal_to &compare &u k))
+        (fun (k : &K) . Support.iverson &zero (&times (&f k) &w) (Comparable.equal_to &u k))
         (Map.Sorted.keys (Map.Sorted.insert &u (&plus (annotation &zero &u &acc) &w) &acc))
       = &times (&f &u) &w.
   {
     let proof facto
       := List.Law.summation.selection (plus := &plus) (fun (j : &K) . j) &u
-          (fun (k : &K) . Ordered.equal_to &compare &u k) (fun (k : &K) . &times (&f k) &w)
+          (fun (k : &K) . Comparable.equal_to &u k) (fun (k : &K) . &times (&f k) &w)
           (Map.Sorted.keys (Map.Sorted.insert &u (&plus (annotation &zero &u &acc) &w) &acc))
           &u &ht &sL &inu (Identity.reflexivity &u).
     ipso facto.
@@ -1742,13 +1766,13 @@ Proof.
                 (scale &times &f (Map.Sorted.insert &u (&plus (annotation &zero &u &acc) &w) &acc)))
             (fun (k : &K) .
               &plus (annotation &zero k (scale &times &f &acc))
-                (Support.iverson &zero (&times (&f k) &w) (Ordered.equal_to &compare &u k)))
+                (Support.iverson &zero (&times (&f k) &w) (Comparable.equal_to &u k)))
             (Map.Sorted.keys (Map.Sorted.insert &u (&plus (annotation &zero &u &acc) &w) &acc))
             &point)
           (List.Law.summation.additivity
             (fun (k : &K) . annotation &zero k (scale &times &f &acc))
             (fun (k : &K) .
-              Support.iverson &zero (&times (&f k) &w) (Ordered.equal_to &compare &u k))
+              Support.iverson &zero (&times (&f k) &w) (Comparable.equal_to &u k))
             (Map.Sorted.keys (Map.Sorted.insert &u (&plus (annotation &zero &u &acc) &w) &acc)))).
   ipso facto.
 Qed.
@@ -1758,11 +1782,12 @@ Qed.
  *)
 (* Map.Sorted.Annotated.Law.sum.weighting *)
 Theorem weighting
-  : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {A : Type}
-      {K' : Type} {compare' : K' -> K' -> Comparison} {lt' : K' -> K' -> Prop}
-      {C' : Ordered compare' lt'} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+      {A : Type}
+      {K' : Type} {E' : Comparable K'} {lt' : K' -> K' -> Prop}
+      {O' : Ordered lt'} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
       {S : Semi.Ring plus zero times one} (f : K' -> A) (h : K -> K') (g : K -> V -> A)
-      (m : Map.Sorted compare V) (init : Map.Sorted compare' A),
+      (m : Map.Sorted K V) (init : Map.Sorted K' A),
       sum plus zero (scale times f (accumulate plus zero h g m init))
       = plus (sum plus zero (scale times f init))
           (List.summation plus zero
@@ -1770,13 +1795,13 @@ Theorem weighting
               times (f (h (Product.first p))) (g (Product.first p) (Product.second p)))
             (Map.Sorted.convert.into.list m)).
 Proof.
-  intros K compare V A K' compare' lt' C' plus zero times one S f h g m init.
+  intros K E lt O V A K' E' lt' O' plus zero times one S f h g m init.
   lemma general
-    : forall (l : List (Product &K &V)) (acc : Map.Sorted &compare' &A),
+    : forall (l : List (Product &K &V)) (acc : Map.Sorted &K' &A),
         sum &plus &zero
           (scale &times &f
             (List.fold.left
-              (fun (acc0 : Map.Sorted &compare' &A) (p : Product &K &V) .
+              (fun (acc0 : Map.Sorted &K' &A) (p : Product &K &V) .
                 Map.Sorted.insert (&h (Product.first p))
                   (&plus (annotation &zero (&h (Product.first p)) acc0)
                     (&g (Product.first p) (Product.second p)))
@@ -1814,12 +1839,13 @@ Qed.
 (* Scaling every annotation by [one] leaves the sum unchanged. *)
 (* Map.Sorted.Annotated.Law.sum.neutrality *)
 Local Lemma neutrality
-  : forall {K : Type} {compare : K -> K -> Comparison} {A : Type} {plus : A -> A -> A} {zero : A}
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {A : Type}
+      {plus : A -> A -> A} {zero : A}
       {times : A -> A -> A} {one : A} {S : Semi.Ring plus zero times one}
-      (m : Map.Sorted compare A),
+      (m : Map.Sorted K A),
       sum plus zero (scale times (fun (_ : K) . one) m) = sum plus zero m.
 Proof.
-  intros K compare A plus zero times one S m.
+  intros K E lt O A plus zero times one S m.
   leibniz (sum.homogeneity &one &m) in |- *.
   match (Monoid.identity (op := &times) (sum &plus &zero &m)) with | o _ end.
   ipso &o.
@@ -1827,21 +1853,21 @@ Qed.
 
 (* Map.Sorted.Annotated.Law.sum.invariance *)
 Theorem invariance
-  : forall {K : Type} {compare : K -> K -> Comparison} {A : Type}
-      {K' : Type} {compare' : K' -> K' -> Comparison} {lt' : K' -> K' -> Prop}
-      {C' : Ordered compare' lt'} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
-      {S : Semi.Ring plus zero times one} (h : K -> K') (m : Map.Sorted compare A),
-      sum plus zero (push.forward plus zero compare' h m) = sum plus zero m.
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {A : Type}
+      {K' : Type} {E' : Comparable K'} {lt' : K' -> K' -> Prop}
+      {O' : Ordered lt'} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
+      {S : Semi.Ring plus zero times one} (h : K -> K') (m : Map.Sorted K A),
+      sum plus zero (push.forward plus zero h m) = sum plus zero m.
 Proof.
-  intros K compare A K' compare' lt' C' plus zero times one S h m.
+  intros K E lt O A K' E' lt' O' plus zero times one S h m.
   leibniz
-    <- (sum.neutrality (push.forward &plus &zero &compare' &h &m)),
+    <- (sum.neutrality (push.forward &plus &zero &h &m)),
     <- (sum.neutrality &m)
     in |- *.
   simpl push.forward in |- *.
   leibniz
     (sum.weighting (plus := &plus) (fun (_ : &K') . &one) &h (fun (_ : &K) (a : &A) . a) &m
-      (Map.Sorted.empty &compare'))
+      Map.Sorted.empty)
     in |- *.
   match
     (Monoid.identity (op := &plus)
@@ -1857,16 +1883,16 @@ Qed.
 
 (* Map.Sorted.Annotated.Law.sum.multiplicativity *)
 Theorem multiplicativity
-  : forall {K1 : Type} {compare1 : K1 -> K1 -> Comparison} {K2 : Type}
-      {compare2 : K2 -> K2 -> Comparison} {A : Type}
-      {K' : Type} {compare' : K' -> K' -> Comparison} {lt' : K' -> K' -> Prop}
-      {C' : Ordered compare' lt'} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
-      {S : Semi.Ring plus zero times one} (h : K1 -> K2 -> K') (m1 : Map.Sorted compare1 A)
-      (m2 : Map.Sorted compare2 A),
-      sum plus zero (convolve plus zero times compare' h m1 m2)
+  : forall {K1 : Type} {E1 : Comparable K1} {lt1 : K1 -> K1 -> Prop} {O1 : Ordered lt1} {K2 : Type}
+      {E2 : Comparable K2} {lt2 : K2 -> K2 -> Prop} {O2 : Ordered lt2} {A : Type}
+      {K' : Type} {E' : Comparable K'} {lt' : K' -> K' -> Prop}
+      {O' : Ordered lt'} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
+      {S : Semi.Ring plus zero times one} (h : K1 -> K2 -> K') (m1 : Map.Sorted K1 A)
+      (m2 : Map.Sorted K2 A),
+      sum plus zero (convolve plus zero times h m1 m2)
       = times (sum plus zero m1) (sum plus zero m2).
 Proof.
-  intros K1 compare1 K2 compare2 A K' compare' lt' C' plus zero times one S h m1 m2.
+  intros K1 E1 lt1 O1 K2 E2 lt2 O2 A K' E' lt' O' plus zero times one S h m1 m2.
   lemma inner
     : forall (a : &A),
         List.summation &plus &zero
@@ -1895,7 +1921,7 @@ Proof.
     ipso facto.
   }
   lemma step
-    : forall (k1 : &K1) (a : &A) (acc : Map.Sorted &compare' &A),
+    : forall (k1 : &K1) (a : &A) (acc : Map.Sorted &K' &A),
         sum &plus &zero
           (accumulate &plus &zero (&h k1) (fun (_ : &K2) (b : &A) . &times a b) &m2 acc)
         = &plus (sum &plus &zero acc) (&times a (sum &plus &zero &m2)).
@@ -1915,10 +1941,10 @@ Proof.
     ipso facto.
   }
   lemma general
-    : forall (l : List (Product &K1 &A)) (acc : Map.Sorted &compare' &A),
+    : forall (l : List (Product &K1 &A)) (acc : Map.Sorted &K' &A),
         sum &plus &zero
           (List.fold.left
-            (fun (acc0 : Map.Sorted &compare' &A) (p : Product &K1 &A) .
+            (fun (acc0 : Map.Sorted &K' &A) (p : Product &K1 &A) .
               accumulate &plus &zero (&h (Product.first p))
                 (fun (_ : &K2) (b : &A) . &times (Product.second p) b) &m2 acc0)
             acc l)
@@ -1941,13 +1967,13 @@ Proof.
       ipso facto.
   }
   lemma whole
-    : sum &plus &zero (convolve &plus &zero &times &compare' &h &m1 &m2)
+    : sum &plus &zero (convolve &plus &zero &times &h &m1 &m2)
       = &plus &zero
           (List.summation &plus &zero
             (fun (p : Product &K1 &A) . &times (Product.second p) (sum &plus &zero &m2))
             (Map.Sorted.convert.into.list &m1)).
   {
-    let proof facto := &general (Map.Sorted.convert.into.list &m1) (Map.Sorted.empty &compare').
+    let proof facto := &general (Map.Sorted.convert.into.list &m1) Map.Sorted.empty.
     ipso facto.
   }
   leibniz &whole in |- *.
@@ -1973,13 +1999,13 @@ Module weighting. (* Map.Sorted.Annotated.Law.sum.weighting *)
  *)
 (* Map.Sorted.Annotated.Law.sum.weighting.convolution *)
 Theorem convolution
-  : forall {K1 : Type} {compare1 : K1 -> K1 -> Comparison} {K2 : Type}
-      {compare2 : K2 -> K2 -> Comparison} {A : Type}
-      {K' : Type} {compare' : K' -> K' -> Comparison} {lt' : K' -> K' -> Prop}
-      {C' : Ordered compare' lt'} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
+  : forall {K1 : Type} {E1 : Comparable K1} {lt1 : K1 -> K1 -> Prop} {O1 : Ordered lt1} {K2 : Type}
+      {E2 : Comparable K2} {lt2 : K2 -> K2 -> Prop} {O2 : Ordered lt2} {A : Type}
+      {K' : Type} {E' : Comparable K'} {lt' : K' -> K' -> Prop}
+      {O' : Ordered lt'} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
       {S : Semi.Ring plus zero times one} (f : K' -> A) (h : K1 -> K2 -> K')
-      (m1 : Map.Sorted compare1 A) (m2 : Map.Sorted compare2 A),
-      sum plus zero (scale times f (convolve plus zero times compare' h m1 m2))
+      (m1 : Map.Sorted K1 A) (m2 : Map.Sorted K2 A),
+      sum plus zero (scale times f (convolve plus zero times h m1 m2))
       = List.summation plus zero
           (fun (p1 : Product K1 A) .
             List.summation plus zero
@@ -1989,13 +2015,13 @@ Theorem convolution
               (Map.Sorted.convert.into.list m2))
           (Map.Sorted.convert.into.list m1).
 Proof.
-  intros K1 compare1 K2 compare2 A K' compare' lt' C' plus zero times one S f h m1 m2.
+  intros K1 E1 lt1 O1 K2 E2 lt2 O2 A K' E' lt' O' plus zero times one S f h m1 m2.
   lemma general
-    : forall (l : List (Product &K1 &A)) (acc : Map.Sorted &compare' &A),
+    : forall (l : List (Product &K1 &A)) (acc : Map.Sorted &K' &A),
         sum &plus &zero
           (scale &times &f
             (List.fold.left
-              (fun (acc0 : Map.Sorted &compare' &A) (p : Product &K1 &A) .
+              (fun (acc0 : Map.Sorted &K' &A) (p : Product &K1 &A) .
                 accumulate &plus &zero (&h (Product.first p))
                   (fun (_ : &K2) (b : &A) . &times (Product.second p) b) &m2 acc0)
               acc l))
@@ -2027,7 +2053,7 @@ Proof.
       ipso facto.
   }
   lemma whole
-    : sum &plus &zero (scale &times &f (convolve &plus &zero &times &compare' &h &m1 &m2))
+    : sum &plus &zero (scale &times &f (convolve &plus &zero &times &h &m1 &m2))
       = &plus &zero
           (List.summation &plus &zero
             (fun (p1 : Product &K1 &A) .
@@ -2038,7 +2064,7 @@ Proof.
                 (Map.Sorted.convert.into.list &m2))
             (Map.Sorted.convert.into.list &m1)).
   {
-    let proof facto := &general (Map.Sorted.convert.into.list &m1) (Map.Sorted.empty &compare').
+    let proof facto := &general (Map.Sorted.convert.into.list &m1) Map.Sorted.empty.
     ipso facto.
   }
   leibniz &whole in |- *.
@@ -2063,15 +2089,15 @@ End weighting. (* Map.Sorted.Annotated.Law.sum.weighting *)
  *)
 (* Map.Sorted.Annotated.Law.sum.monotonicity *)
 Theorem monotonicity
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {A : Type} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero} (R : A -> A -> Prop)
-      (m1 : Map.Sorted compare A) (m2 : Map.Sorted compare A),
+      (m1 : Map.Sorted K A) (m2 : Map.Sorted K A),
       R zero zero ->
       (forall (a : A) (b : A) (c : A) (d : A), R a c -> R b d -> R (plus a b) (plus c d)) ->
       (forall (k : K), R (annotation zero k m1) (annotation zero k m2)) ->
       R (sum plus zero m1) (sum plus zero m2).
 Proof.
-  intros K compare lt C A plus zero M R m1 m2 base step h.
+  intros K E lt O A plus zero M R m1 m2 base step h.
   let proof sL := Map.Sorted.Law.keys.order (add &plus &zero &m1 &m2).
   let proof in1 := addition.left_inclusion &plus &zero &m1 &m2.
   let proof in2 := addition.right_inclusion &plus &zero &m1 &m2.
@@ -2104,15 +2130,15 @@ Qed.
  *)
 (* Map.Sorted.Annotated.Law.sum.bound *)
 Theorem bound
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {A : Type} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero} (R : A -> A -> Prop)
-      (m : Map.Sorted compare A) (k : K),
+      (m : Map.Sorted K A) (k : K),
       (forall (a : A), R a a) ->
       (forall (a : A), R zero a) ->
       (forall (a : A) (b : A) (c : A) (d : A), R a c -> R b d -> R (plus a b) (plus c d)) ->
       R (annotation zero k m) (sum plus zero m).
 Proof.
-  intros K compare lt C A plus zero M R m k reflexive bottom step.
+  intros K E lt O A plus zero M R m k reflexive bottom step.
   lemma bounded
     : forall (L : List &K), (&k \in L)%list ->
         &R (annotation &zero &k &m)
@@ -2170,11 +2196,12 @@ Module mapping. (* Map.Sorted.Annotated.Law.mapping *)
 
 (* Map.Sorted.Annotated.Law.mapping.specification *)
 Theorem specification
-  : forall {K : Type} {compare : K -> K -> Comparison} {A : Type} {B : Type} (zero : A) (zero' : B)
-      (g : A -> B) (k : K) (m : Map.Sorted compare A),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {A : Type}
+      {B : Type} (zero : A) (zero' : B)
+      (g : A -> B) (k : K) (m : Map.Sorted K A),
       g zero = zero' -> annotation zero' k (map g m) = g (annotation zero k m).
 Proof.
-  intros K compare A B zero zero' g k m e.
+  intros K E lt O A B zero zero' g k m e.
   simpl annotation, map in |- *.
   leibniz (Map.Sorted.Law.mapping.search &g &k &m) in |- *.
   match (Map.Sorted.find &k &m) with | | a end; try? [quod idem est].
@@ -2184,11 +2211,12 @@ Qed.
 
 (* Map.Sorted.Annotated.Law.mapping.congruence *)
 Theorem congruence
-  : forall {K : Type} {compare : K -> K -> Comparison} {A : Type} {B : Type} (zero : A) (zero' : B)
-      (g : A -> B) (m1 : Map.Sorted compare A) (m2 : Map.Sorted compare A),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {A : Type}
+      {B : Type} (zero : A) (zero' : B)
+      (g : A -> B) (m1 : Map.Sorted K A) (m2 : Map.Sorted K A),
       g zero = zero' -> Coincident zero m1 m2 -> Coincident zero' (map g m1) (map g m2).
 Proof.
-  intros K compare A B zero zero' g m1 m2 e h.
+  intros K E lt O A B zero zero' g m1 m2 e h.
   simpl Coincident in &h |- *.
   intro k.
   euclid annotation &zero' &k (map &g &m1)
@@ -2199,15 +2227,16 @@ Qed.
 
 (* Map.Sorted.Annotated.Law.mapping.homomorphism *)
 Theorem homomorphism
-  : forall {K : Type} {compare : K -> K -> Comparison} {A : Type} {B : Type}
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {A : Type}
+      {B : Type}
       {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
       {S : Semi.Ring plus zero times one}
       {plus' : B -> B -> B} {zero' : B} {times' : B -> B -> B} {one' : B}
-      {S' : Semi.Ring plus' zero' times' one'} (f : A -> B) (m : Map.Sorted compare A),
+      {S' : Semi.Ring plus' zero' times' one'} (f : A -> B) (m : Map.Sorted K A),
       Semi.Ring.Homomorphism plus zero times one plus' zero' times' one' f ->
       sum plus' zero' (map f m) = f (sum plus zero m).
 Proof.
-  intros K compare A B plus zero times one S plus' zero' times' one' S' f m H.
+  intros K E lt O A B plus zero times one S plus' zero' times' one' S' f m H.
   match &H with | ha _ end.
   leibniz
     (sum.values (plus := &plus') (map &f &m)), (sum.values (plus := &plus) &m)
@@ -2230,23 +2259,23 @@ Module forward. (* Map.Sorted.Annotated.Law.pushing.forward *)
 
 (* Map.Sorted.Annotated.Law.pushing.forward.specification *)
 Theorem specification
-  : forall {K : Type} {compare : K -> K -> Comparison} {A : Type}
-      {K' : Type} {compare' : K' -> K' -> Comparison} {lt' : K' -> K' -> Prop}
-      {C' : Ordered compare' lt'} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
-      {S : Semi.Ring plus zero times one} (h : K -> K') (m : Map.Sorted compare A) (u : K'),
-      annotation zero u (push.forward plus zero compare' h m)
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {A : Type}
+      {K' : Type} {E' : Comparable K'} {lt' : K' -> K' -> Prop}
+      {O' : Ordered lt'} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
+      {S : Semi.Ring plus zero times one} (h : K -> K') (m : Map.Sorted K A) (u : K'),
+      annotation zero u (push.forward plus zero h m)
       = sum plus zero
-          (scale times (fun (k : K) . Support.iverson zero one (Ordered.equal_to compare' (h k) u)) m).
+          (scale times (fun (k : K) . Support.iverson zero one (Comparable.equal_to (h k) u)) m).
 Proof.
-  intros K compare A K' compare' lt' C' plus zero times one S h m u.
+  intros K E lt O A K' E' lt' O' plus zero times one S h m u.
   lemma point
     : forall (p : Product &K &A), (p \in Map.Sorted.convert.into.list &m)%list ->
-        Support.iverson &zero (Product.second p) (Ordered.equal_to &compare' (&h (Product.first p)) &u)
-        = &times (Support.iverson &zero &one (Ordered.equal_to &compare' (&h (Product.first p)) &u))
+        Support.iverson &zero (Product.second p) (Comparable.equal_to (&h (Product.first p)) &u)
+        = &times (Support.iverson &zero &one (Comparable.equal_to (&h (Product.first p)) &u))
             (Product.second p).
   {
     intros p _.
-    match (Ordered.equal_to &compare' (&h (Product.first p)) &u) with | | end.
+    match (Comparable.equal_to (&h (Product.first p)) &u) with | true | false end.
     - simpl Support.iverson in |- *.
       match (Monoid.identity (op := &times) (Product.second p)) with | o _ end.
       ipso &o.
@@ -2255,24 +2284,24 @@ Proof.
       ipso &z.
   }
   lemma e
-    : annotation &zero &u (push.forward &plus &zero &compare' &h &m)
+    : annotation &zero &u (push.forward &plus &zero &h &m)
       = List.summation &plus &zero
           (fun (p : Product &K &A) .
-            Support.iverson &zero (Product.second p) (Ordered.equal_to &compare' (&h (Product.first p)) &u))
+            Support.iverson &zero (Product.second p) (Comparable.equal_to (&h (Product.first p)) &u))
           (Map.Sorted.convert.into.list &m).
   {
     simpl push.forward in |- *.
     leibniz
       (accumulation.specification (plus := &plus) &h (fun (_ : &K) (a : &A) . a) &m
-        (Map.Sorted.empty &compare') &u)
+        Map.Sorted.empty &u)
       in |- *.
-    leibniz (annotation.emptiness &compare' &zero &u) in |- *.
+    leibniz (annotation.emptiness &zero &u) in |- *.
     match
       (Monoid.identity (op := &plus)
         (List.summation &plus &zero
           (fun (p : Product &K &A) .
             Support.iverson &zero (Product.second p)
-              (Ordered.equal_to &compare' (&h (Product.first p)) &u))
+              (Comparable.equal_to (&h (Product.first p)) &u))
           (Map.Sorted.convert.into.list &m)))
       with | z _ end.
     ipso &z.
@@ -2282,65 +2311,65 @@ Proof.
     := Identity.transitivity
         (List.Law.summation.extensionality &plus &zero
           (fun (p : Product &K &A) .
-            Support.iverson &zero (Product.second p) (Ordered.equal_to &compare' (&h (Product.first p)) &u))
+            Support.iverson &zero (Product.second p) (Comparable.equal_to (&h (Product.first p)) &u))
           (fun (p : Product &K &A) .
             &times
-              (Support.iverson &zero &one (Ordered.equal_to &compare' (&h (Product.first p)) &u))
+              (Support.iverson &zero &one (Comparable.equal_to (&h (Product.first p)) &u))
               (Product.second p))
           (Map.Sorted.convert.into.list &m) &point)
         (Identity.symmetry
           (sum.scaling (plus := &plus) &times
-            (fun (k : &K) . Support.iverson &zero &one (Ordered.equal_to &compare' (&h k) &u)) &m)).
+            (fun (k : &K) . Support.iverson &zero &one (Comparable.equal_to (&h k) &u)) &m)).
   ipso facto.
 Qed.
 
 (* [push.forward] is an [accumulate] that keeps each value as it is. *)
 (* Map.Sorted.Annotated.Law.pushing.forward.congruence *)
 Theorem congruence
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
-      {A : Type} {K' : Type} {compare' : K' -> K' -> Comparison} {lt' : K' -> K' -> Prop}
-      {C' : Ordered compare' lt'} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
-      (h : K -> K') (m1 : Map.Sorted compare A) (m2 : Map.Sorted compare A),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
+      {A : Type} {K' : Type} {E' : Comparable K'} {lt' : K' -> K' -> Prop}
+      {O' : Ordered lt'} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
+      (h : K -> K') (m1 : Map.Sorted K A) (m2 : Map.Sorted K A),
       Coincident zero m1 m2 ->
-      Coincident zero (push.forward plus zero compare' h m1) (push.forward plus zero compare' h m2).
+      Coincident zero (push.forward plus zero h m1) (push.forward plus zero h m2).
 Proof.
-  intros K compare lt C A K' compare' lt' C' plus zero M h m1 m2 c.
+  intros K E lt O A K' E' lt' O' plus zero M h m1 m2 c.
   let proof facto
     := accumulation.congruence &zero &h (fun (_ : &K) (a : &A) . a) &m1 &m2
-        (Map.Sorted.empty &compare') (fun (k : &K) . Identity.reflexivity &zero) &c.
+        Map.Sorted.empty (fun (k : &K) . Identity.reflexivity &zero) &c.
   ipso facto.
 Qed.
 
 (* Map.Sorted.Annotated.Law.pushing.forward.composition *)
 Theorem composition
-  : forall {K : Type} {compare : K -> K -> Comparison} {A : Type}
-      {K1 : Type} {compare1 : K1 -> K1 -> Comparison} {lt1 : K1 -> K1 -> Prop}
-      {C1 : Ordered compare1 lt1} {K2 : Type} {compare2 : K2 -> K2 -> Comparison}
-      {lt2 : K2 -> K2 -> Prop} {C2 : Ordered compare2 lt2}
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {A : Type}
+      {K1 : Type} {E1 : Comparable K1} {lt1 : K1 -> K1 -> Prop}
+      {O1 : Ordered lt1} {K2 : Type} {E2 : Comparable K2}
+      {lt2 : K2 -> K2 -> Prop} {O2 : Ordered lt2}
       {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
-      {S : Semi.Ring plus zero times one} (h1 : K -> K1) (h2 : K1 -> K2) (m : Map.Sorted compare A),
+      {S : Semi.Ring plus zero times one} (h1 : K -> K1) (h2 : K1 -> K2) (m : Map.Sorted K A),
       Coincident zero
-        (push.forward plus zero compare2 h2 (push.forward plus zero compare1 h1 m))
-        (push.forward plus zero compare2 (fun (k : K) . h2 (h1 k)) m).
+        (push.forward plus zero h2 (push.forward plus zero h1 m))
+        (push.forward plus zero (fun (k : K) . h2 (h1 k)) m).
 Proof.
-  intros K compare A K1 compare1 lt1 C1 K2 compare2 lt2 C2 plus zero times one S h1 h2 m.
+  intros K E lt O A K1 E1 lt1 O1 K2 E2 lt2 O2 plus zero times one S h1 h2 m.
   simpl Coincident in |- *.
   intro w.
   leibniz
-    (pushing.forward.specification (times := &times) &h2 (push.forward &plus &zero &compare1 &h1 &m) &w),
+    (pushing.forward.specification (times := &times) &h2 (push.forward &plus &zero &h1 &m) &w),
     (pushing.forward.specification (times := &times) (fun (k : &K) . &h2 (&h1 k)) &m &w)
     in |- *.
   simpl push.forward in |- *.
   leibniz
     (sum.weighting (plus := &plus)
-      (fun (k1 : &K1) . Support.iverson &zero &one (Ordered.equal_to &compare2 (&h2 k1) &w)) &h1
-      (fun (_ : &K) (a : &A) . a) &m (Map.Sorted.empty &compare1))
+      (fun (k1 : &K1) . Support.iverson &zero &one (Comparable.equal_to (&h2 k1) &w)) &h1
+      (fun (_ : &K) (a : &A) . a) &m Map.Sorted.empty)
     in |- *.
   match
     (Monoid.identity (op := &plus)
       (List.summation &plus &zero
         (fun (p : Product &K &A) .
-          &times (Support.iverson &zero &one (Ordered.equal_to &compare2 (&h2 (&h1 (Product.first p))) &w))
+          &times (Support.iverson &zero &one (Comparable.equal_to (&h2 (&h1 (Product.first p))) &w))
             (Product.second p))
         (Map.Sorted.convert.into.list &m)))
     with | z _ end.
@@ -2349,27 +2378,27 @@ Proof.
         (Identity.symmetry
           (sum.scaling (plus := &plus) &times
             (fun (k : &K) .
-              Support.iverson &zero &one (Ordered.equal_to &compare2 (&h2 (&h1 k)) &w))
+              Support.iverson &zero &one (Comparable.equal_to (&h2 (&h1 k)) &w))
             &m)).
   ipso facto.
 Qed.
 
 (* Map.Sorted.Annotated.Law.pushing.forward.extensionality *)
 Theorem extensionality
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
-      {A : Type} {K' : Type} {compare' : K' -> K' -> Comparison} {lt' : K' -> K' -> Prop}
-      {C' : Ordered compare' lt'} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
-      {S : Semi.Ring plus zero times one} (h1 : K -> K') (h2 : K -> K') (m : Map.Sorted compare A),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
+      {A : Type} {K' : Type} {E' : Comparable K'} {lt' : K' -> K' -> Prop}
+      {O' : Ordered lt'} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
+      {S : Semi.Ring plus zero times one} (h1 : K -> K') (h2 : K -> K') (m : Map.Sorted K A),
       (forall (k : K), h1 k = h2 k \/ annotation zero k m = zero) ->
-      Coincident zero (push.forward plus zero compare' h1 m) (push.forward plus zero compare' h2 m).
+      Coincident zero (push.forward plus zero h1 m) (push.forward plus zero h2 m).
 Proof.
-  intros K compare lt C A K' compare' lt' C' plus zero times one S h1 h2 m h.
+  intros K E lt O A K' E' lt' O' plus zero times one S h1 h2 m h.
   simpl Coincident in |- *.
   intro u.
   lemma weights
     : forall (k : &K),
-        Support.iverson &zero &one (Ordered.equal_to &compare' (&h1 k) &u)
-        = Support.iverson &zero &one (Ordered.equal_to &compare' (&h2 k) &u)
+        Support.iverson &zero &one (Comparable.equal_to (&h1 k) &u)
+        = Support.iverson &zero &one (Comparable.equal_to (&h2 k) &u)
         \/ annotation &zero k &m = &zero.
   {
     intro k.
@@ -2385,8 +2414,8 @@ Proof.
   let proof facto
     := sum.congruence _ _
         (scaling.extensionality
-          (fun (k : &K) . Support.iverson &zero &one (Ordered.equal_to &compare' (&h1 k) &u))
-          (fun (k : &K) . Support.iverson &zero &one (Ordered.equal_to &compare' (&h2 k) &u))
+          (fun (k : &K) . Support.iverson &zero &one (Comparable.equal_to (&h1 k) &u))
+          (fun (k : &K) . Support.iverson &zero &one (Comparable.equal_to (&h2 k) &u))
           &m &weights).
   ipso facto.
 Qed.
@@ -2396,39 +2425,39 @@ Qed.
  *)
 (* Map.Sorted.Annotated.Law.pushing.forward.monotonicity *)
 Theorem monotonicity
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
-      {A : Type} {K' : Type} {compare' : K' -> K' -> Comparison} {lt' : K' -> K' -> Prop}
-      {C' : Ordered compare' lt'} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
+      {A : Type} {K' : Type} {E' : Comparable K'} {lt' : K' -> K' -> Prop}
+      {O' : Ordered lt'} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
       {S : Semi.Ring plus zero times one} (R : A -> A -> Prop) (h : K -> K')
-      (m1 : Map.Sorted compare A) (m2 : Map.Sorted compare A) (u : K'),
+      (m1 : Map.Sorted K A) (m2 : Map.Sorted K A) (u : K'),
       R zero zero ->
       (forall (a : A) (b : A) (c : A) (d : A), R a c -> R b d -> R (plus a b) (plus c d)) ->
       (forall (k : K), R (annotation zero k m1) (annotation zero k m2)) ->
-      R (annotation zero u (push.forward plus zero compare' h m1))
-        (annotation zero u (push.forward plus zero compare' h m2)).
+      R (annotation zero u (push.forward plus zero h m1))
+        (annotation zero u (push.forward plus zero h m2)).
 Proof.
-  intros K compare lt C A K' compare' lt' C' plus zero times one S R h m1 m2 u base step below.
+  intros K E lt O A K' E' lt' O' plus zero times one S R h m1 m2 u base step below.
   lemma weighted
     : forall (k : &K),
         &R
           (annotation &zero k
             (scale &times
-              (fun (j : &K) . Support.iverson &zero &one (Ordered.equal_to &compare' (&h j) &u))
+              (fun (j : &K) . Support.iverson &zero &one (Comparable.equal_to (&h j) &u))
               &m1))
           (annotation &zero k
             (scale &times
-              (fun (j : &K) . Support.iverson &zero &one (Ordered.equal_to &compare' (&h j) &u))
+              (fun (j : &K) . Support.iverson &zero &one (Comparable.equal_to (&h j) &u))
               &m2)).
   {
     intro k.
     leibniz
       (scaling.specification
-        (fun (j : &K) . Support.iverson &zero &one (Ordered.equal_to &compare' (&h j) &u)) &k &m1),
+        (fun (j : &K) . Support.iverson &zero &one (Comparable.equal_to (&h j) &u)) &k &m1),
       (scaling.specification
-        (fun (j : &K) . Support.iverson &zero &one (Ordered.equal_to &compare' (&h j) &u)) &k &m2)
+        (fun (j : &K) . Support.iverson &zero &one (Comparable.equal_to (&h j) &u)) &k &m2)
       in |- *.
     simpl in |- *.
-    match (Ordered.equal_to &compare' (&h &k) &u) with | | end.
+    match (Comparable.equal_to (&h &k) &u) with | true | false end.
     - simpl Support.iverson in |- *.
       match (Monoid.identity (op := &times) (annotation &zero &k &m1)) with | o1 _ end.
       match (Monoid.identity (op := &times) (annotation &zero &k &m2)) with | o2 _ end.
@@ -2452,31 +2481,31 @@ Qed.
  *)
 (* Map.Sorted.Annotated.Law.pushing.forward.inversion *)
 Theorem inversion
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
-      {A : Type} {K' : Type} {compare' : K' -> K' -> Comparison} {lt' : K' -> K' -> Prop}
-      {C' : Ordered compare' lt'} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
-      {S : Semi.Ring plus zero times one} (h : K -> K') (g : K' -> K) (m : Map.Sorted compare A)
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
+      {A : Type} {K' : Type} {E' : Comparable K'} {lt' : K' -> K' -> Prop}
+      {O' : Ordered lt'} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
+      {S : Semi.Ring plus zero times one} (h : K -> K') (g : K' -> K) (m : Map.Sorted K A)
       (u : K'),
       (forall (k : K), g (h k) = k \/ annotation zero k m = zero) ->
-      annotation zero u (push.forward plus zero compare' h m)
-      = Support.iverson zero (annotation zero (g u) m) (Ordered.equal_to compare' (h (g u)) u).
+      annotation zero u (push.forward plus zero h m)
+      = Support.iverson zero (annotation zero (g u) m) (Comparable.equal_to (h (g u)) u).
 Proof.
-  intros K compare lt C A K' compare' lt' C' plus zero times one S h g m u inverse.
+  intros K E lt O A K' E' lt' O' plus zero times one S h g m u inverse.
   lemma weights
     : forall (k : &K),
-        Support.iverson &zero &one (Ordered.equal_to &compare' (&h k) &u)
+        Support.iverson &zero &one (Comparable.equal_to (&h k) &u)
         = Support.iverson &zero
-            (Support.iverson &zero &one (Ordered.equal_to &compare' (&h (&g &u)) &u))
-            (Ordered.equal_to &compare k (&g &u))
+            (Support.iverson &zero &one (Comparable.equal_to (&h (&g &u)) &u))
+            (Comparable.equal_to k (&g &u))
         \/ annotation &zero k &m = &zero.
   {
     intro k.
     match (&inverse &k) with | e | z end.
-    - match (Ordered.equal_to &compare &k (&g &u)) with | | end |- d.
+    - match (Comparable.equal_to &k (&g &u)) with | true | false end |- d.
       + let proof ek := modus aequans (Comparable.reflection &k (&g &u)), &d.
         leibniz &ek in |- *.
         ipso (disjoin (refl _), _).
-      + match (Ordered.equal_to &compare' (&h &k) &u) with | | end |- d'.
+      + match (Comparable.equal_to (&h &k) &u) with | true | false end |- d'.
         * let proof hk := modus aequans (Comparable.reflection (&h &k) &u), &d'.
           leibniz &hk in &e.
           match (Comparable.reflection &k (&g &u)) with | _ back end.
@@ -2489,23 +2518,23 @@ Proof.
   lemma moved
     : sum &plus &zero
         (scale &times
-          (fun (k : &K) . Support.iverson &zero &one (Ordered.equal_to &compare' (&h k) &u)) &m)
+          (fun (k : &K) . Support.iverson &zero &one (Comparable.equal_to (&h k) &u)) &m)
       = sum &plus &zero
           (scale &times
             (fun (k : &K) .
               Support.iverson &zero
-                (Support.iverson &zero &one (Ordered.equal_to &compare' (&h (&g &u)) &u))
-                (Ordered.equal_to &compare k (&g &u)))
+                (Support.iverson &zero &one (Comparable.equal_to (&h (&g &u)) &u))
+                (Comparable.equal_to k (&g &u)))
             &m).
   {
     let proof facto
       := sum.congruence _ _
           (scaling.extensionality
-            (fun (k : &K) . Support.iverson &zero &one (Ordered.equal_to &compare' (&h k) &u))
+            (fun (k : &K) . Support.iverson &zero &one (Comparable.equal_to (&h k) &u))
             (fun (k : &K) .
               Support.iverson &zero
-                (Support.iverson &zero &one (Ordered.equal_to &compare' (&h (&g &u)) &u))
-                (Ordered.equal_to &compare k (&g &u)))
+                (Support.iverson &zero &one (Comparable.equal_to (&h (&g &u)) &u))
+                (Comparable.equal_to k (&g &u)))
             &m &weights).
     ipso facto.
   }
@@ -2513,19 +2542,20 @@ Proof.
     : forall (p : Product &K &A), (p \in Map.Sorted.convert.into.list &m)%list ->
         &times
           (Support.iverson &zero
-            (Support.iverson &zero &one (Ordered.equal_to &compare' (&h (&g &u)) &u))
-            (Ordered.equal_to &compare (Product.first p) (&g &u)))
+            (Support.iverson &zero &one (Comparable.equal_to (&h (&g &u)) &u))
+            (Comparable.equal_to (Product.first p) (&g &u)))
           (Product.second p)
-        = &times (Support.iverson &zero &one (Ordered.equal_to &compare' (&h (&g &u)) &u))
+        = &times (Support.iverson &zero &one (Comparable.equal_to (&h (&g &u)) &u))
             (Support.iverson &zero (Product.second p)
-              (Ordered.equal_to &compare (Product.first p) (&g &u))).
+              (Comparable.equal_to (Product.first p) (&g &u))).
   {
     intros p _.
-    match (Ordered.equal_to &compare (Product.first &p) (&g &u)) with | | end; try? [quod idem est].
+    match (Comparable.equal_to (Product.first &p) (&g &u)) with | true | false end;
+      try? [quod idem est].
     match (Semi.Ring.annihilation (Product.second &p)) with | zl _ end.
     match
       (Semi.Ring.annihilation
-        (Support.iverson &zero &one (Ordered.equal_to &compare' (&h (&g &u)) &u)))
+        (Support.iverson &zero &one (Comparable.equal_to (&h (&g &u)) &u)))
       with | _ zr end.
     ipso (Identity.transitivity &zl (Identity.symmetry &zr)).
   }
@@ -2534,27 +2564,27 @@ Proof.
         (scale &times
           (fun (k : &K) .
             Support.iverson &zero
-              (Support.iverson &zero &one (Ordered.equal_to &compare' (&h (&g &u)) &u))
-              (Ordered.equal_to &compare k (&g &u)))
+              (Support.iverson &zero &one (Comparable.equal_to (&h (&g &u)) &u))
+              (Comparable.equal_to k (&g &u)))
           &m)
-      = &times (Support.iverson &zero &one (Ordered.equal_to &compare' (&h (&g &u)) &u))
+      = &times (Support.iverson &zero &one (Comparable.equal_to (&h (&g &u)) &u))
           (annotation &zero (&g &u) &m).
   {
     leibniz
       (sum.scaling (plus := &plus) &times
         (fun (k : &K) .
           Support.iverson &zero
-            (Support.iverson &zero &one (Ordered.equal_to &compare' (&h (&g &u)) &u))
-            (Ordered.equal_to &compare k (&g &u)))
+            (Support.iverson &zero &one (Comparable.equal_to (&h (&g &u)) &u))
+            (Comparable.equal_to k (&g &u)))
         &m),
       (annotation.expansion (plus := &plus) (&g &u) &m)
       in |- *.
     leibniz
       <- (List.Law.summation.homogeneity.left
-          (Support.iverson &zero &one (Ordered.equal_to &compare' (&h (&g &u)) &u))
+          (Support.iverson &zero &one (Comparable.equal_to (&h (&g &u)) &u))
           (fun (p : Product &K &A) .
             Support.iverson &zero (Product.second p)
-              (Ordered.equal_to &compare (Product.first p) (&g &u)))
+              (Comparable.equal_to (Product.first p) (&g &u)))
           (Map.Sorted.convert.into.list &m))
       in |- *.
     let proof facto
@@ -2562,18 +2592,18 @@ Proof.
           (fun (p : Product &K &A) .
             &times
               (Support.iverson &zero
-                (Support.iverson &zero &one (Ordered.equal_to &compare' (&h (&g &u)) &u))
-                (Ordered.equal_to &compare (Product.first p) (&g &u)))
+                (Support.iverson &zero &one (Comparable.equal_to (&h (&g &u)) &u))
+                (Comparable.equal_to (Product.first p) (&g &u)))
               (Product.second p))
           (fun (p : Product &K &A) .
-            &times (Support.iverson &zero &one (Ordered.equal_to &compare' (&h (&g &u)) &u))
+            &times (Support.iverson &zero &one (Comparable.equal_to (&h (&g &u)) &u))
               (Support.iverson &zero (Product.second p)
-                (Ordered.equal_to &compare (Product.first p) (&g &u))))
+                (Comparable.equal_to (Product.first p) (&g &u))))
           (Map.Sorted.convert.into.list &m) &point.
     ipso facto.
   }
   leibniz (pushing.forward.specification (times := &times) &h &m &u), &moved, &selection in |- *.
-  match (Ordered.equal_to &compare' (&h (&g &u)) &u) with | | end.
+  match (Comparable.equal_to (&h (&g &u)) &u) with | true | false end.
   - match (Monoid.identity (op := &times) (annotation &zero (&g &u) &m)) with | o _ end.
     ipso &o.
   - match (Semi.Ring.annihilation (annotation &zero (&g &u) &m)) with | z _ end.
@@ -2592,25 +2622,25 @@ Module convolution. (* Map.Sorted.Annotated.Law.convolution *)
  *)
 (* Map.Sorted.Annotated.Law.convolution.specification *)
 Theorem specification
-  : forall {K1 : Type} {compare1 : K1 -> K1 -> Comparison} {K2 : Type}
-      {compare2 : K2 -> K2 -> Comparison} {A : Type}
-      {K' : Type} {compare' : K' -> K' -> Comparison} {lt' : K' -> K' -> Prop}
-      {C' : Ordered compare' lt'} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
-      {S : Semi.Ring plus zero times one} (h : K1 -> K2 -> K') (m1 : Map.Sorted compare1 A)
-      (m2 : Map.Sorted compare2 A) (u : K'),
-      annotation zero u (convolve plus zero times compare' h m1 m2)
+  : forall {K1 : Type} {E1 : Comparable K1} {lt1 : K1 -> K1 -> Prop} {O1 : Ordered lt1} {K2 : Type}
+      {E2 : Comparable K2} {lt2 : K2 -> K2 -> Prop} {O2 : Ordered lt2} {A : Type}
+      {K' : Type} {E' : Comparable K'} {lt' : K' -> K' -> Prop}
+      {O' : Ordered lt'} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
+      {S : Semi.Ring plus zero times one} (h : K1 -> K2 -> K') (m1 : Map.Sorted K1 A)
+      (m2 : Map.Sorted K2 A) (u : K'),
+      annotation zero u (convolve plus zero times h m1 m2)
       = sum plus zero
           (scale times
             (fun (k2 : K2) .
-              annotation zero u (push.forward plus zero compare' (fun (k1 : K1) . h k1 k2) m1))
+              annotation zero u (push.forward plus zero (fun (k1 : K1) . h k1 k2) m1))
             m2).
 Proof.
-  intros K1 compare1 K2 compare2 A K' compare' lt' C' plus zero times one S h m1 m2 u.
+  intros K1 E1 lt1 O1 K2 E2 lt2 O2 A K' E' lt' O' plus zero times one S h m1 m2 u.
   lemma general
-    : forall (l : List (Product &K1 &A)) (acc : Map.Sorted &compare' &A),
+    : forall (l : List (Product &K1 &A)) (acc : Map.Sorted &K' &A),
         annotation &zero &u
           (List.fold.left
-            (fun (acc0 : Map.Sorted &compare' &A) (p : Product &K1 &A) .
+            (fun (acc0 : Map.Sorted &K' &A) (p : Product &K1 &A) .
               accumulate &plus &zero (&h (Product.first p))
                 (fun (_ : &K2) (b : &A) . &times (Product.second p) b) &m2 acc0)
             acc l)
@@ -2620,7 +2650,7 @@ Proof.
                 List.summation &plus &zero
                   (fun (p2 : Product &K2 &A) .
                     Support.iverson &zero (&times (Product.second p1) (Product.second p2))
-                      (Ordered.equal_to &compare' (&h (Product.first p1) (Product.first p2)) &u))
+                      (Comparable.equal_to (&h (Product.first p1) (Product.first p2)) &u))
                   (Map.Sorted.convert.into.list &m2))
               l).
   {
@@ -2642,18 +2672,18 @@ Proof.
       ipso facto.
   }
   lemma lhs
-    : annotation &zero &u (convolve &plus &zero &times &compare' &h &m1 &m2)
+    : annotation &zero &u (convolve &plus &zero &times &h &m1 &m2)
       = List.summation &plus &zero
           (fun (p1 : Product &K1 &A) .
             List.summation &plus &zero
               (fun (p2 : Product &K2 &A) .
                 Support.iverson &zero (&times (Product.second p1) (Product.second p2))
-                  (Ordered.equal_to &compare' (&h (Product.first p1) (Product.first p2)) &u))
+                  (Comparable.equal_to (&h (Product.first p1) (Product.first p2)) &u))
               (Map.Sorted.convert.into.list &m2))
           (Map.Sorted.convert.into.list &m1).
   {
-    let proof g := &general (Map.Sorted.convert.into.list &m1) (Map.Sorted.empty &compare').
-    leibniz (annotation.emptiness &compare' &zero &u) in &g.
+    let proof g := &general (Map.Sorted.convert.into.list &m1) Map.Sorted.empty.
+    leibniz (annotation.emptiness &zero &u) in &g.
     match
       (Monoid.identity (op := &plus)
         (List.summation &plus &zero
@@ -2661,7 +2691,7 @@ Proof.
             List.summation &plus &zero
               (fun (p2 : Product &K2 &A) .
                 Support.iverson &zero (&times (Product.second p1) (Product.second p2))
-                  (Ordered.equal_to &compare' (&h (Product.first p1) (Product.first p2)) &u))
+                  (Comparable.equal_to (&h (Product.first p1) (Product.first p2)) &u))
               (Map.Sorted.convert.into.list &m2))
           (Map.Sorted.convert.into.list &m1)))
       with | z _ end.
@@ -2686,10 +2716,10 @@ Proof.
   }
   lemma inner
     : forall (k2 : &K2),
-        annotation &zero &u (push.forward &plus &zero &compare' (fun (k1 : &K1) . &h k1 k2) &m1)
+        annotation &zero &u (push.forward &plus &zero (fun (k1 : &K1) . &h k1 k2) &m1)
         = List.summation &plus &zero
             (fun (p1 : Product &K1 &A) .
-              &times (Support.iverson &zero &one (Ordered.equal_to &compare' (&h (Product.first p1) k2) &u))
+              &times (Support.iverson &zero &one (Comparable.equal_to (&h (Product.first p1) k2) &u))
                 (Product.second p1))
             (Map.Sorted.convert.into.list &m1).
   {
@@ -2699,7 +2729,7 @@ Proof.
           (pushing.forward.specification (times := &times) (fun (k1 : &K1) . &h k1 k2) &m1 &u)
           (sum.scaling (plus := &plus) &times
             (fun (k1 : &K1) .
-              Support.iverson &zero &one (Ordered.equal_to &compare' ((fun (k0 : &K1) . &h k0 k2) k1) &u))
+              Support.iverson &zero &one (Comparable.equal_to ((fun (k0 : &K1) . &h k0 k2) k1) &u))
             &m1).
     ipso facto.
   }
@@ -2707,12 +2737,12 @@ Proof.
     : forall (p2 : Product &K2 &A), (p2 \in Map.Sorted.convert.into.list &m2)%list ->
         &times
           (annotation &zero &u
-            (push.forward &plus &zero &compare' (fun (k1 : &K1) . &h k1 (Product.first p2)) &m1))
+            (push.forward &plus &zero (fun (k1 : &K1) . &h k1 (Product.first p2)) &m1))
           (Product.second p2)
         = List.summation &plus &zero
             (fun (p1 : Product &K1 &A) .
               Support.iverson &zero (&times (Product.second p1) (Product.second p2))
-                (Ordered.equal_to &compare' (&h (Product.first p1) (Product.first p2)) &u))
+                (Comparable.equal_to (&h (Product.first p1) (Product.first p2)) &u))
             (Map.Sorted.convert.into.list &m1).
   {
     intros p2 _.
@@ -2722,7 +2752,7 @@ Proof.
           (fun (p1 : Product &K1 &A) .
             &times
               (Support.iverson &zero &one
-                (Ordered.equal_to &compare' (&h (Product.first p1) (Product.first p2)) &u))
+                (Comparable.equal_to (&h (Product.first p1) (Product.first p2)) &u))
               (Product.second p1))
           (Map.Sorted.convert.into.list &m1))
       in |- *.
@@ -2731,16 +2761,16 @@ Proof.
           &times
             (&times
               (Support.iverson &zero &one
-                (Ordered.equal_to &compare' (&h (Product.first p1) (Product.first p2)) &u))
+                (Comparable.equal_to (&h (Product.first p1) (Product.first p2)) &u))
               (Product.second p1))
             (Product.second p2)
           = Support.iverson &zero (&times (Product.second p1) (Product.second p2))
-              (Ordered.equal_to &compare' (&h (Product.first p1) (Product.first p2)) &u).
+              (Comparable.equal_to (&h (Product.first p1) (Product.first p2)) &u).
     {
       intros p1 _.
       let proof facto
         := &cell (Product.second p1) (Product.second p2)
-            (Ordered.equal_to &compare' (&h (Product.first p1) (Product.first p2)) &u).
+            (Comparable.equal_to (&h (Product.first p1) (Product.first p2)) &u).
       ipso facto.
     }
     let proof facto
@@ -2749,12 +2779,12 @@ Proof.
             &times
               (&times
                 (Support.iverson &zero &one
-                  (Ordered.equal_to &compare' (&h (Product.first p1) (Product.first p2)) &u))
+                  (Comparable.equal_to (&h (Product.first p1) (Product.first p2)) &u))
                 (Product.second p1))
               (Product.second p2))
           (fun (p1 : Product &K1 &A) .
             Support.iverson &zero (&times (Product.second p1) (Product.second p2))
-              (Ordered.equal_to &compare' (&h (Product.first p1) (Product.first p2)) &u))
+              (Comparable.equal_to (&h (Product.first p1) (Product.first p2)) &u))
           (Map.Sorted.convert.into.list &m1) &each.
     ipso facto.
   }
@@ -2762,7 +2792,7 @@ Proof.
   leibniz
     (sum.scaling (plus := &plus) &times
       (fun (k2 : &K2) .
-        annotation &zero &u (push.forward &plus &zero &compare' (fun (k1 : &K1) . &h k1 k2) &m1))
+        annotation &zero &u (push.forward &plus &zero (fun (k1 : &K1) . &h k1 k2) &m1))
       &m2)
     in |- *.
   let proof facto
@@ -2770,20 +2800,20 @@ Proof.
         (List.Law.summation.interchange
           (fun (p1 : Product &K1 &A) (p2 : Product &K2 &A) .
             Support.iverson &zero (&times (Product.second p1) (Product.second p2))
-              (Ordered.equal_to &compare' (&h (Product.first p1) (Product.first p2)) &u))
+              (Comparable.equal_to (&h (Product.first p1) (Product.first p2)) &u))
           (Map.Sorted.convert.into.list &m1) (Map.Sorted.convert.into.list &m2))
         (Identity.symmetry
           (List.Law.summation.extensionality &plus &zero
             (fun (p2 : Product &K2 &A) .
               &times
                 (annotation &zero &u
-                  (push.forward &plus &zero &compare' (fun (k1 : &K1) . &h k1 (Product.first p2)) &m1))
+                  (push.forward &plus &zero (fun (k1 : &K1) . &h k1 (Product.first p2)) &m1))
                 (Product.second p2))
             (fun (p2 : Product &K2 &A) .
               List.summation &plus &zero
                 (fun (p1 : Product &K1 &A) .
                   Support.iverson &zero (&times (Product.second p1) (Product.second p2))
-                    (Ordered.equal_to &compare' (&h (Product.first p1) (Product.first p2)) &u))
+                    (Comparable.equal_to (&h (Product.first p1) (Product.first p2)) &u))
                 (Map.Sorted.convert.into.list &m1))
             (Map.Sorted.convert.into.list &m2) &point)).
   ipso facto.
@@ -2791,18 +2821,18 @@ Qed.
 
 (* Map.Sorted.Annotated.Law.convolution.congruence *)
 Theorem congruence
-  : forall {K1 : Type} {compare1 : K1 -> K1 -> Comparison} {lt1 : K1 -> K1 -> Prop}
-      {C1 : Ordered compare1 lt1} {K2 : Type} {compare2 : K2 -> K2 -> Comparison}
-      {lt2 : K2 -> K2 -> Prop} {C2 : Ordered compare2 lt2} {A : Type}
-      {K' : Type} {compare' : K' -> K' -> Comparison} {lt' : K' -> K' -> Prop}
-      {C' : Ordered compare' lt'} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
-      {S : Semi.Ring plus zero times one} (h : K1 -> K2 -> K') (m1 : Map.Sorted compare1 A)
-      (m1' : Map.Sorted compare1 A) (m2 : Map.Sorted compare2 A) (m2' : Map.Sorted compare2 A),
+  : forall {K1 : Type} {E1 : Comparable K1} {lt1 : K1 -> K1 -> Prop}
+      {O1 : Ordered lt1} {K2 : Type} {E2 : Comparable K2}
+      {lt2 : K2 -> K2 -> Prop} {O2 : Ordered lt2} {A : Type}
+      {K' : Type} {E' : Comparable K'} {lt' : K' -> K' -> Prop}
+      {O' : Ordered lt'} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
+      {S : Semi.Ring plus zero times one} (h : K1 -> K2 -> K') (m1 : Map.Sorted K1 A)
+      (m1' : Map.Sorted K1 A) (m2 : Map.Sorted K2 A) (m2' : Map.Sorted K2 A),
       Coincident zero m1 m1' -> Coincident zero m2 m2' ->
-      Coincident zero (convolve plus zero times compare' h m1 m2)
-        (convolve plus zero times compare' h m1' m2').
+      Coincident zero (convolve plus zero times h m1 m2)
+        (convolve plus zero times h m1' m2').
 Proof.
-  intros K1 compare1 lt1 C1 K2 compare2 lt2 C2 A K' compare' lt' C' plus zero times one S h m1 m1' m2 m2' c1 c2.
+  intros K1 E1 lt1 O1 K2 E2 lt2 O2 A K' E' lt' O' plus zero times one S h m1 m1' m2 m2' c1 c2.
   simpl Coincident in |- *.
   intro u.
   leibniz
@@ -2813,11 +2843,11 @@ Proof.
     : forall (p : Product &K2 &A), (p \in Map.Sorted.convert.into.list &m2')%list ->
         &times
           (annotation &zero &u
-            (push.forward &plus &zero &compare' (fun (k1 : &K1) . &h k1 (Product.first p)) &m1))
+            (push.forward &plus &zero (fun (k1 : &K1) . &h k1 (Product.first p)) &m1))
           (Product.second p)
         = &times
             (annotation &zero &u
-              (push.forward &plus &zero &compare' (fun (k1 : &K1) . &h k1 (Product.first p)) &m1'))
+              (push.forward &plus &zero (fun (k1 : &K1) . &h k1 (Product.first p)) &m1'))
             (Product.second p).
   {
     intros p _.
@@ -2832,42 +2862,42 @@ Proof.
           (scale &times
             (fun (k2 : &K2) .
               annotation &zero &u
-                (push.forward &plus &zero &compare' (fun (k1 : &K1) . &h k1 k2) &m1))
+                (push.forward &plus &zero (fun (k1 : &K1) . &h k1 k2) &m1))
             &m2)
           (scale &times
             (fun (k2 : &K2) .
               annotation &zero &u
-                (push.forward &plus &zero &compare' (fun (k1 : &K1) . &h k1 k2) &m1))
+                (push.forward &plus &zero (fun (k1 : &K1) . &h k1 k2) &m1))
             &m2')
           (scaling.congruence
             (fun (k2 : &K2) .
               annotation &zero &u
-                (push.forward &plus &zero &compare' (fun (k1 : &K1) . &h k1 k2) &m1))
+                (push.forward &plus &zero (fun (k1 : &K1) . &h k1 k2) &m1))
             &m2 &m2' &c2))
         (Identity.transitivity
           (sum.scaling (plus := &plus) &times
             (fun (k2 : &K2) .
               annotation &zero &u
-                (push.forward &plus &zero &compare' (fun (k1 : &K1) . &h k1 k2) &m1))
+                (push.forward &plus &zero (fun (k1 : &K1) . &h k1 k2) &m1))
             &m2')
           (Identity.transitivity
             (List.Law.summation.extensionality &plus &zero
               (fun (p : Product &K2 &A) .
                 &times
                   (annotation &zero &u
-                    (push.forward &plus &zero &compare' (fun (k1 : &K1) . &h k1 (Product.first p)) &m1))
+                    (push.forward &plus &zero (fun (k1 : &K1) . &h k1 (Product.first p)) &m1))
                   (Product.second p))
               (fun (p : Product &K2 &A) .
                 &times
                   (annotation &zero &u
-                    (push.forward &plus &zero &compare' (fun (k1 : &K1) . &h k1 (Product.first p)) &m1'))
+                    (push.forward &plus &zero (fun (k1 : &K1) . &h k1 (Product.first p)) &m1'))
                   (Product.second p))
               (Map.Sorted.convert.into.list &m2') &same)
             (Identity.symmetry
               (sum.scaling (plus := &plus) &times
                 (fun (k2 : &K2) .
                   annotation &zero &u
-                    (push.forward &plus &zero &compare' (fun (k1 : &K1) . &h k1 k2) &m1'))
+                    (push.forward &plus &zero (fun (k1 : &K1) . &h k1 k2) &m1'))
                 &m2')))).
   ipso facto.
 Qed.
@@ -2881,15 +2911,15 @@ Module normalization. (* Map.Sorted.Annotated.Law.normalization *)
  *)
 (* Map.Sorted.Annotated.Law.normalization.membership *)
 Theorem membership
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {A : Type} {D : Comparable A} (zero : A)
-      (m : Map.Sorted compare A) (k : K) (v : A),
+      (m : Map.Sorted K A) (k : K) (v : A),
       ((k \product v)
         \in List.filter (fun (p : Product K A) . Support.test zero (Product.second p))
           (Map.Sorted.convert.into.list m))%list
       <-> annotation zero k m = v /\ Support.test zero v = true.
 Proof.
-  intros K compare lt C A D zero m k v.
+  intros K E lt O A D zero m k v.
   let proof f
     := List.Law.filtering.specification
         (fun (p : Product &K &A) . Support.test &zero (Product.second p))
@@ -2931,17 +2961,17 @@ Qed.
 
 (* Map.Sorted.Annotated.Law.normalization.presence *)
 Theorem presence
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {A : Type} {D : Comparable A} (zero : A)
-      (m : Map.Sorted compare A) (k : K),
+      (m : Map.Sorted K A) (k : K),
       Support.test zero (annotation zero k m) = true ->
       Map.Sorted.find k (normalize zero m) = Some (annotation zero k m).
 Proof.
-  intros K compare lt C A D zero m k t.
+  intros K E lt O A D zero m k t.
   let proof s
     := List.Law.sortedness.filtering
         (fun (p : Product &K &A) (q : Product &K &A) .
-          Ordered.less_than &compare (Product.first p) (Product.first q))
+          Ordered.less_than (Product.first p) (Product.first q))
         (fun (p : Product &K &A) . Support.test &zero (Product.second p))
         (Map.Sorted.convert.into.list &m) (Map.Sorted.Law.conversion.order &m).
   let proof c
@@ -2949,7 +2979,7 @@ Proof.
         (conjoin (Identity.reflexivity (annotation &zero &k &m)), &t).
   let proof facto
     := Map.Sorted.Law.insertion.iteration.presence
-        &k (annotation &zero &k &m) (Map.Sorted.empty &compare)
+        &k (annotation &zero &k &m) Map.Sorted.empty
         (List.filter (fun (p : Product &K &A) . Support.test &zero (Product.second p))
           (Map.Sorted.convert.into.list &m))
         &s &c.
@@ -2958,13 +2988,13 @@ Qed.
 
 (* Map.Sorted.Annotated.Law.normalization.absence *)
 Theorem absence
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {A : Type} {D : Comparable A} (zero : A)
-      (m : Map.Sorted compare A) (k : K),
+      (m : Map.Sorted K A) (k : K),
       Support.test zero (annotation zero k m) = false ->
       Map.Sorted.find k (normalize zero m) = None.
 Proof.
-  intros K compare lt C A D zero m k t.
+  intros K E lt O A D zero m k t.
   lemma none
     : forall (v : &A),
         ~ ((&k \product v)
@@ -2980,22 +3010,22 @@ Proof.
   }
   let proof facto
     := Identity.transitivity
-        (Map.Sorted.Law.insertion.iteration.absence &k (Map.Sorted.empty &compare)
+        (Map.Sorted.Law.insertion.iteration.absence &k Map.Sorted.empty
           (List.filter (fun (p : Product &K &A) . Support.test &zero (Product.second p))
             (Map.Sorted.convert.into.list &m))
           &none)
-        (Map.Sorted.Law.emptiness &compare &A &k).
+        (Map.Sorted.Law.emptiness &A &k).
   ipso facto.
 Qed.
 
 (* Map.Sorted.Annotated.Law.normalization.coincidence *)
 Theorem coincidence
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {A : Type} {D : Comparable A} (zero : A)
-      (m : Map.Sorted compare A),
+      (m : Map.Sorted K A),
       Coincident zero (normalize zero m) m.
 Proof.
-  intros K compare lt C A D zero m.
+  intros K E lt O A D zero m.
   simpl Coincident in |- *.
   intro k.
   match (Support.test &zero (annotation &zero &k &m)) with | | end |- t.
@@ -3012,12 +3042,12 @@ Qed.
 
 (* Map.Sorted.Annotated.Law.normalization.support *)
 Theorem support
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {A : Type} {D : Comparable A} (zero : A)
-      (m : Map.Sorted compare A) (k : K),
+      (m : Map.Sorted K A) (k : K),
       Map.Sorted.test.member k (normalize zero m) = Support.test zero (annotation zero k m).
 Proof.
-  intros K compare lt C A D zero m k.
+  intros K E lt O A D zero m k.
   match (Support.test &zero (annotation &zero &k &m)) with | | end |- t.
   - simpl Map.Sorted.test.member in |- *.
     leibniz (normalization.presence &zero &m &k &t) in |- *.
@@ -3033,12 +3063,12 @@ Qed.
  *)
 (* Map.Sorted.Annotated.Law.normalization.canonicity *)
 Theorem canonicity
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {A : Type} {D : Comparable A} (zero : A)
-      (m1 : Map.Sorted compare A) (m2 : Map.Sorted compare A),
+      (m1 : Map.Sorted K A) (m2 : Map.Sorted K A),
       Coincident zero m1 m2 -> normalize zero m1 = normalize zero m2.
 Proof.
-  intros K compare lt C A D zero m1 m2 h.
+  intros K E lt O A D zero m1 m2 h.
   simpl Coincident in &h.
   lemma same
     : forall (p : Product &K &A),
@@ -3062,7 +3092,7 @@ Proof.
       ipso (modus aequans &r1, (conjoin &a, &t)).
   }
   lemma irreflexive
-    : forall (p : Product &K &A), Ordered.less_than &compare (Product.first p) (Product.first p) = false.
+    : forall (p : Product &K &A), Ordered.less_than (Product.first p) (Product.first p) = false.
   {
     intro p.
     lemma le : Closure.Reflexive &lt (Product.first p) (Product.first p).
@@ -3077,9 +3107,9 @@ Proof.
   }
   lemma transitive
     : forall (p : Product &K &A) (q : Product &K &A) (r : Product &K &A),
-        Ordered.less_than &compare (Product.first p) (Product.first q) = true ->
-        Ordered.less_than &compare (Product.first q) (Product.first r) = true ->
-        Ordered.less_than &compare (Product.first p) (Product.first r) = true.
+        Ordered.less_than (Product.first p) (Product.first q) = true ->
+        Ordered.less_than (Product.first q) (Product.first r) = true ->
+        Ordered.less_than (Product.first p) (Product.first r) = true.
   {
     intros p q r pq qr.
     let proof pq' := modus aequans (Ordered.reflection (Product.first p) (Product.first q)), &pq.
@@ -3092,7 +3122,7 @@ Proof.
   let proof lists
     := List.Law.sortedness.uniqueness
         (fun (p : Product &K &A) (q : Product &K &A) .
-          Ordered.less_than &compare (Product.first p) (Product.first q))
+          Ordered.less_than (Product.first p) (Product.first q))
         &irreflexive &transitive
         (List.filter (fun (q : Product &K &A) . Support.test &zero (Product.second q))
           (Map.Sorted.convert.into.list &m1))
@@ -3100,26 +3130,26 @@ Proof.
           (Map.Sorted.convert.into.list &m2))
         (List.Law.sortedness.filtering
           (fun (p : Product &K &A) (q : Product &K &A) .
-            Ordered.less_than &compare (Product.first p) (Product.first q))
+            Ordered.less_than (Product.first p) (Product.first q))
           (fun (q : Product &K &A) . Support.test &zero (Product.second q))
           (Map.Sorted.convert.into.list &m1) (Map.Sorted.Law.conversion.order &m1))
         (List.Law.sortedness.filtering
           (fun (p : Product &K &A) (q : Product &K &A) .
-            Ordered.less_than &compare (Product.first p) (Product.first q))
+            Ordered.less_than (Product.first p) (Product.first q))
           (fun (q : Product &K &A) . Support.test &zero (Product.second q))
           (Map.Sorted.convert.into.list &m2) (Map.Sorted.Law.conversion.order &m2))
         &same.
-  ipso (congru (Map.Sorted.convert.from.list &compare), &lists).
+  ipso (congru (Map.Sorted.convert.from.list), &lists).
 Qed.
 
 (* Map.Sorted.Annotated.Law.normalization.idempotence *)
 Theorem idempotence
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {A : Type} {D : Comparable A} (zero : A)
-      (m : Map.Sorted compare A),
+      (m : Map.Sorted K A),
       normalize zero (normalize zero m) = normalize zero m.
 Proof.
-  intros K compare lt C A D zero m.
+  intros K E lt O A D zero m.
   let proof facto
     := normalization.canonicity &zero (normalize &zero &m) &m (normalization.coincidence &zero &m).
   ipso facto.
@@ -3131,11 +3161,12 @@ Module coincidence. (* Map.Sorted.Annotated.Law.coincidence *)
 
 (* Map.Sorted.Annotated.Law.coincidence.reflexivity *)
 Theorem reflexivity
-  : forall {K : Type} {compare : K -> K -> Comparison} {A : Type} (zero : A)
-      (m : Map.Sorted compare A),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {A : Type}
+      (zero : A)
+      (m : Map.Sorted K A),
       Coincident zero m m.
 Proof.
-  intros K compare A zero m.
+  intros K E lt O A zero m.
   simpl Coincident in |- *.
   intro k.
   quod idem est.
@@ -3143,11 +3174,12 @@ Qed.
 
 (* Map.Sorted.Annotated.Law.coincidence.symmetry *)
 Theorem symmetry
-  : forall {K : Type} {compare : K -> K -> Comparison} {A : Type} (zero : A)
-      (m1 : Map.Sorted compare A) (m2 : Map.Sorted compare A),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {A : Type}
+      (zero : A)
+      (m1 : Map.Sorted K A) (m2 : Map.Sorted K A),
       Coincident zero m1 m2 -> Coincident zero m2 m1.
 Proof.
-  intros K compare A zero m1 m2 h.
+  intros K E lt O A zero m1 m2 h.
   simpl Coincident in &h |- *.
   intro k.
   ipso (&h &k).
@@ -3155,11 +3187,12 @@ Qed.
 
 (* Map.Sorted.Annotated.Law.coincidence.transitivity *)
 Theorem transitivity
-  : forall {K : Type} {compare : K -> K -> Comparison} {A : Type} (zero : A)
-      (m1 : Map.Sorted compare A) (m2 : Map.Sorted compare A) (m3 : Map.Sorted compare A),
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {A : Type}
+      (zero : A)
+      (m1 : Map.Sorted K A) (m2 : Map.Sorted K A) (m3 : Map.Sorted K A),
       Coincident zero m1 m2 -> Coincident zero m2 m3 -> Coincident zero m1 m3.
 Proof.
-  intros K compare A zero m1 m2 m3 h12 h23.
+  intros K E lt O A zero m1 m2 m3 h12 h23.
   simpl Coincident in &h12, &h23 |- *.
   intro k.
   ipso (Identity.transitivity (&h12 &k) (&h23 &k)).
@@ -3167,12 +3200,12 @@ Qed.
 
 (* Map.Sorted.Annotated.Law.coincidence.reflection *)
 Theorem reflection
-  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {A : Type} {D : Comparable A} (zero : A)
-      (m1 : Map.Sorted compare A) (m2 : Map.Sorted compare A),
+      (m1 : Map.Sorted K A) (m2 : Map.Sorted K A),
       test.coincident zero m1 m2 = true <-> Coincident zero m1 m2.
 Proof.
-  intros K compare lt C A D zero m1 m2.
+  intros K E lt O A D zero m1 m2.
   simpl test.coincident in |- *.
   let proof r
     := Map.Sorted.Law.equality.reflection (normalize &zero &m1) (normalize &zero &m2).
@@ -3207,9 +3240,10 @@ End Sorted. (* Map.Sorted *)
 End Map. (* Map *)
 
 Instance Map_Sorted_Annotated_Coincident_equivalence
-  : forall {K : Type} {compare : K -> K -> Comparison} {A : Type} (zero : A),
-      Equivalence (@Map.Sorted.Annotated.Coincident K compare A zero) :=
-  fun {K : Type} {compare : K -> K -> Comparison} {A : Type} (zero : A) .
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {A : Type}
+      (zero : A),
+      Equivalence (@Map.Sorted.Annotated.Coincident K E lt O A zero) :=
+  fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {A : Type} (zero : A) .
     ({| Equivalence.reflexivity :=
           {| Reflexive.reflexivity := Map.Sorted.Annotated.Law.coincidence.reflexivity zero |}
       ; Equivalence.symmetry :=

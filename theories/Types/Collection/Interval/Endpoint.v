@@ -7,6 +7,7 @@ From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Base.Comparison.
 From Principia Require Import Types.Former.Assert.
 From Principia Require Import Types.Former.Extended.
+From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
@@ -49,46 +50,54 @@ Definition induction
       | Endpoint.Open e   => open e
       end.
 
-(* The inferior end [b] admits [x], in the order of [compare]: [x] is at least [a] for
- * [Closed a], and [Finite x] is greater than [e] for [Open e].
+(* The inferior end [b] admits [x], in the order [lt]: [x] is not below [a] for [Closed a],
+ * and [Finite x] is above [e] for [Open e].
  *)
 (* Interval.Endpoint.Inferior *)
-(* [forall {A : Type}, (A -> A -> Comparison) -> Endpoint A -> A -> Prop] *)
-Definition Inferior := fun {A : Type} (compare : A -> A -> Comparison) (b : Endpoint A) (x : A) .
+(* [forall {A : Type}, (A -> A -> Prop) -> Endpoint A -> A -> Prop] *)
+Definition Inferior := fun {A : Type} (lt : A -> A -> Prop) (b : Endpoint A) (x : A) .
   match b with
-  | Endpoint.Closed a => ~ (compare a x = Comparison.Greater)
-  | Endpoint.Open   e => Extended.compare compare e (Finite x) = Comparison.Less
+  | Endpoint.Closed a => ~ (lt x a)
+  | Endpoint.Open   e => Extended.LessThan lt e (Finite x)
   end.
 
-(* The superior end [b] admits [x], in the order of [compare]: [x] is at most [c] for
- * [Closed c], and [Finite x] is less than [e] for [Open e].
+(* The superior end [b] admits [x], in the order [lt]: [x] is not above [c] for [Closed c],
+ * and [Finite x] is below [e] for [Open e].
  *)
 (* Interval.Endpoint.Superior *)
-(* [forall {A : Type}, (A -> A -> Comparison) -> Endpoint A -> A -> Prop] *)
-Definition Superior := fun {A : Type} (compare : A -> A -> Comparison) (b : Endpoint A) (x : A) .
+(* [forall {A : Type}, (A -> A -> Prop) -> Endpoint A -> A -> Prop] *)
+Definition Superior := fun {A : Type} (lt : A -> A -> Prop) (b : Endpoint A) (x : A) .
   match b with
-  | Endpoint.Closed c => ~ (compare x c = Comparison.Greater)
-  | Endpoint.Open   e => Extended.compare compare (Finite x) e = Comparison.Less
+  | Endpoint.Closed c => ~ (lt c x)
+  | Endpoint.Open   e => Extended.LessThan lt (Finite x) e
   end.
 
 Module test. (* Interval.Endpoint.test *)
 
 (* Whether the inferior end [b] admits [x]. *)
 (* Interval.Endpoint.test.inferior *)
-(* [forall {A : Type}, (A -> A -> Comparison) -> Endpoint A -> A -> Bool] *)
-Definition inferior := fun {A : Type} (compare : A -> A -> Comparison) (b : Endpoint A) (x : A) .
+(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
+ *    Ordered lt -> Endpoint A -> A -> Bool]
+ *)
+Definition inferior
+  := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+      (b : Endpoint A) (x : A) .
   match b with
-  | Endpoint.Closed a => Ordered.less_than_or_equal_to compare a x
-  | Endpoint.Open   e => Ordered.less_than (Extended.compare compare) e (Finite x)
+  | Endpoint.Closed a => Ordered.less_than_or_equal_to a x
+  | Endpoint.Open   e => Ordered.less_than e (Finite x)
   end.
 
 (* Whether the superior end [b] admits [x]. *)
 (* Interval.Endpoint.test.superior *)
-(* [forall {A : Type}, (A -> A -> Comparison) -> Endpoint A -> A -> Bool] *)
-Definition superior := fun {A : Type} (compare : A -> A -> Comparison) (b : Endpoint A) (x : A) .
+(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
+ *    Ordered lt -> Endpoint A -> A -> Bool]
+ *)
+Definition superior
+  := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+      (b : Endpoint A) (x : A) .
   match b with
-  | Endpoint.Closed c => Ordered.less_than_or_equal_to compare x c
-  | Endpoint.Open   e => Ordered.less_than (Extended.compare compare) (Finite x) e
+  | Endpoint.Closed c => Ordered.less_than_or_equal_to x c
+  | Endpoint.Open   e => Ordered.less_than (Finite x) e
   end.
 
 End test. (* Interval.Endpoint.test *)
@@ -99,30 +108,30 @@ Module inferiority. (* Interval.Endpoint.Law.inferiority *)
 
 (* Interval.Endpoint.Law.inferiority.reflection *)
 Theorem reflection
-  : forall {A : Type} (compare : A -> A -> Comparison) (b : Endpoint A) (x : A),
-      Assert (test.inferior compare b x) <-> Inferior compare b x.
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+      (b : Endpoint A) (x : A),
+      Assert (test.inferior b x) <-> Inferior lt b x.
 Proof.
-  intros A compare b x.
+  intros A E lt O b x.
   match &b with | Closed a | Open e end.
   - simpl test.inferior, Inferior, Ordered.less_than_or_equal_to in |- *.
-    match (&compare &a &x) with | | | end; simpl in |- *; divide et impera; intro h.
-    + quod est absurdum.
-    + ipso I.
-    + quod est absurdum.
-    + ipso I.
-    + ex &h quodlibet.
-    + ipso (&h (refl Comparison.Greater)).
-  - simpl test.inferior, Inferior, Ordered.less_than in |- *.
-    match (Extended.compare &compare &e (Finite &x)) with | Less | Equal | Greater end;
+    match (Ordered.less_than &x &a) with | true | false end |- c;
       simpl in |- *;
-      divide et impera;
-      intro h.
-    + quod idem est.
-    + ipso I.
-    + ex &h quodlibet.
-    + ex &h quodlibet.
-    + ex &h quodlibet.
-    + ex &h quodlibet.
+      divide et impera.
+    + quod est absurdum.
+    + intro n.
+      ex (&n (modus aequans (Ordered.reflection &x &a), &c)) quodlibet.
+    + intros v l.
+      let proof t := modus aequans (Ordered.reflection &x &a), &l.
+      leibniz &c in &t.
+      ex &t quodlibet.
+    + intro n.
+      ipso I.
+  - simpl test.inferior, Inferior in |- *.
+    let proof facto
+      := Biconditional.Law.transitivity (Assert.Law.specification _)
+          (Ordered.reflection &e (Finite &x)).
+    ipso facto.
 Qed.
 
 #[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
@@ -132,34 +141,25 @@ Module closed. (* Interval.Endpoint.Law.inferiority.closed *)
 
 (* Interval.Endpoint.Law.inferiority.closed.specification *)
 Theorem specification
-  : forall {A : Type}
-      {compare : A -> A -> Comparison}
-      {lt : A -> A -> Prop}
-      {C : Ordered compare lt}
-      (a : A) (x : A),
-    Inferior compare (Endpoint.Closed a) x <-> Closure.Reflexive lt a x.
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (a : A) (x : A),
+      Inferior lt (Endpoint.Closed a) x <-> Closure.Reflexive lt a x.
 Proof.
-  intros A compare lt C a x.
-  simpl Inferior, Closure.Reflexive in |- *.
-  match (&compare &a &x) with | | | end |- c.
-  - divide et impera.
-    + intro n.
-      ipso (disjoin _, (modus aequans (Ordered.Law.comparison.strict.specification &a &x), &c)).
-    + quod est absurdum.
-  - divide et impera.
-    + intro n.
-      ipso (disjoin (modus aequans (Ordered.Law.comparison.equality.specification &a &x), &c), _).
-    + quod est absurdum.
-  - divide et impera.
-    + intro n.
-      ex (&n (refl Comparison.Greater)) quodlibet.
-    + intro h.
-      match &h with | e | l end.
-      * leibniz &e, (Ordered.Law.comparison.reflexivity &x) in &c.
-        ex &c quodlibet.
-      * modus aequans (Ordered.Law.comparison.strict.specification &a &x), &l |- d.
-        leibniz &c in &d.
-        ex &d quodlibet.
+  intros A E lt O a x.
+  simpl Inferior in |- *.
+  divide et impera.
+  - intro n.
+    match (Ordered.trichotomy &a &x) : Disjunction with
+    | introduction_left l | introduction_right rest
+    end.
+    + disj _, &l.
+    + match &rest : Disjunction with | introduction_left e | introduction_right g end.
+      * disj &e, _.
+      * ex (&n &g) quodlibet.
+  - intros h l.
+    match &h : Disjunction with | introduction_left e | introduction_right g end.
+    + leibniz &e in &l.
+      ex (Ordered.irreflexivity &x &l) quodlibet.
+    + ex (Ordered.irreflexivity &a (Ordered.transitivity &a &x &a &g &l)) quodlibet.
 Qed.
 
 End closed. (* Interval.Endpoint.Law.inferiority.closed *)
@@ -168,16 +168,12 @@ Module open. (* Interval.Endpoint.Law.inferiority.open *)
 
 (* Interval.Endpoint.Law.inferiority.open.specification *)
 Theorem specification
-  : forall {A : Type}
-      {compare : A -> A -> Comparison}
-      {lt : A -> A -> Prop}
-      {C : Ordered compare lt}
-      (a : A) (x : A),
-    Inferior compare (Endpoint.Open (Finite a)) x <-> lt a x.
+  : forall {A : Type} (lt : A -> A -> Prop) (a : A) (x : A),
+      Inferior lt (Endpoint.Open (Finite a)) x <-> lt a x.
 Proof.
-  intros A compare lt C a x.
-  simpl Inferior, Extended.compare in |- *.
-  ipso (Ordered.Law.comparison.strict.specification &a &x).
+  intros A lt a x.
+  simpl Inferior in |- *.
+  ipso (Extended.Law.order.embedding &lt &a &x).
 Qed.
 
 End open. (* Interval.Endpoint.Law.inferiority.open *)
@@ -186,12 +182,12 @@ Module negative. (* Interval.Endpoint.Law.inferiority.negative *)
 
 (* Interval.Endpoint.Law.inferiority.negative.universality *)
 Theorem universality
-  : forall {A : Type} (compare : A -> A -> Comparison) (x : A),
-      Inferior compare (Endpoint.Open -inf) x.
+  : forall {A : Type} (lt : A -> A -> Prop) (x : A),
+      Inferior lt (Endpoint.Open -inf) x.
 Proof.
-  intros A compare x.
-  simpl Inferior, Extended.compare in |- *.
-  quod idem est.
+  intros A lt x.
+  simpl Inferior, Extended.LessThan in |- *.
+  ipso I.
 Qed.
 
 End negative. (* Interval.Endpoint.Law.inferiority.negative *)
@@ -200,11 +196,11 @@ Module positive. (* Interval.Endpoint.Law.inferiority.positive *)
 
 (* Interval.Endpoint.Law.inferiority.positive.exclusion *)
 Theorem exclusion
-  : forall {A : Type} (compare : A -> A -> Comparison) (x : A),
-      ~ Inferior compare (Endpoint.Open +inf) x.
+  : forall {A : Type} (lt : A -> A -> Prop) (x : A),
+      ~ Inferior lt (Endpoint.Open +inf) x.
 Proof.
-  intros A compare x.
-  simpl Inferior, Extended.compare, (~ _) in |- *.
+  intros A lt x.
+  simpl Inferior, Extended.LessThan, (~ _) in |- *.
   quod est absurdum.
 Qed.
 
@@ -212,31 +208,26 @@ End positive. (* Interval.Endpoint.Law.inferiority.positive *)
 
 End inferiority. (* Interval.Endpoint.Law.inferiority *)
 
-(* [Superior compare (Closed c) x] is [Inferior compare (Closed x) c]. *)
+(* [Superior lt (Closed c) x] is [Inferior lt (Closed x) c]. *)
 Module superiority. (* Interval.Endpoint.Law.superiority *)
 
 (* Interval.Endpoint.Law.superiority.reflection *)
 Theorem reflection
-  : forall {A : Type} (compare : A -> A -> Comparison) (b : Endpoint A) (x : A),
-      Assert (test.superior compare b x) <-> Superior compare b x.
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+      (b : Endpoint A) (x : A),
+      Assert (test.superior b x) <-> Superior lt b x.
 Proof.
-  intros A compare b x.
+  intros A E lt O b x.
   match &b with | Closed c | Open e end.
   - simpl test.superior, Superior in |- *.
-    let proof r := inferiority.reflection &compare (Endpoint.Closed &x) &c.
+    let proof r := inferiority.reflection (Endpoint.Closed &x) &c.
     simpl test.inferior, Inferior in &r.
     ipso &r.
-  - simpl test.superior, Superior, Ordered.less_than in |- *.
-    match (Extended.compare &compare (Finite &x) &e) with | Less | Equal | Greater end;
-      simpl in |- *;
-      divide et impera;
-      intro h.
-    + quod idem est.
-    + ipso I.
-    + ex &h quodlibet.
-    + ex &h quodlibet.
-    + ex &h quodlibet.
-    + ex &h quodlibet.
+  - simpl test.superior, Superior in |- *.
+    let proof facto
+      := Biconditional.Law.transitivity (Assert.Law.specification _)
+          (Ordered.reflection (Finite &x) &e).
+    ipso facto.
 Qed.
 
 #[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
@@ -246,16 +237,12 @@ Module closed. (* Interval.Endpoint.Law.superiority.closed *)
 
 (* Interval.Endpoint.Law.superiority.closed.specification *)
 Theorem specification
-  : forall {A : Type}
-      {compare : A -> A -> Comparison}
-      {lt : A -> A -> Prop}
-      {C : Ordered compare lt}
-      (c : A) (x : A),
-    Superior compare (Endpoint.Closed c) x <-> Closure.Reflexive lt x c.
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (c : A) (x : A),
+      Superior lt (Endpoint.Closed c) x <-> Closure.Reflexive lt x c.
 Proof.
-  intros A compare lt C c x.
+  intros A E lt O c x.
   simpl Superior in |- *.
-  lemma facto : Inferior &compare (Endpoint.Closed &x) &c <-> Closure.Reflexive &lt &x &c.
+  lemma facto : Inferior &lt (Endpoint.Closed &x) &c <-> Closure.Reflexive &lt &x &c.
   {
     ipso (inferiority.closed.specification &x &c).
   }
@@ -269,16 +256,12 @@ Module open. (* Interval.Endpoint.Law.superiority.open *)
 
 (* Interval.Endpoint.Law.superiority.open.specification *)
 Theorem specification
-  : forall {A : Type}
-      {compare : A -> A -> Comparison}
-      {lt : A -> A -> Prop}
-      {C : Ordered compare lt}
-      (c : A) (x : A),
-    Superior compare (Endpoint.Open (Finite c)) x <-> lt x c.
+  : forall {A : Type} (lt : A -> A -> Prop) (c : A) (x : A),
+      Superior lt (Endpoint.Open (Finite c)) x <-> lt x c.
 Proof.
-  intros A compare lt C c x.
-  simpl Superior, Extended.compare in |- *.
-  ipso (Ordered.Law.comparison.strict.specification &x &c).
+  intros A lt c x.
+  simpl Superior in |- *.
+  ipso (Extended.Law.order.embedding &lt &x &c).
 Qed.
 
 End open. (* Interval.Endpoint.Law.superiority.open *)
@@ -287,12 +270,12 @@ Module positive. (* Interval.Endpoint.Law.superiority.positive *)
 
 (* Interval.Endpoint.Law.superiority.positive.universality *)
 Theorem universality
-  : forall {A : Type} (compare : A -> A -> Comparison) (x : A),
-      Superior compare (Endpoint.Open +inf) x.
+  : forall {A : Type} (lt : A -> A -> Prop) (x : A),
+      Superior lt (Endpoint.Open +inf) x.
 Proof.
-  intros A compare x.
-  simpl Superior, Extended.compare in |- *.
-  quod idem est.
+  intros A lt x.
+  simpl Superior, Extended.LessThan in |- *.
+  ipso I.
 Qed.
 
 End positive. (* Interval.Endpoint.Law.superiority.positive *)
@@ -301,11 +284,11 @@ Module negative. (* Interval.Endpoint.Law.superiority.negative *)
 
 (* Interval.Endpoint.Law.superiority.negative.exclusion *)
 Theorem exclusion
-  : forall {A : Type} (compare : A -> A -> Comparison) (x : A),
-      ~ Superior compare (Endpoint.Open -inf) x.
+  : forall {A : Type} (lt : A -> A -> Prop) (x : A),
+      ~ Superior lt (Endpoint.Open -inf) x.
 Proof.
-  intros A compare x.
-  simpl Superior, Extended.compare, (~ _) in |- *.
+  intros A lt x.
+  simpl Superior, Extended.LessThan, (~ _) in |- *.
   quod est absurdum.
 Qed.
 

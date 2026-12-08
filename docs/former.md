@@ -80,7 +80,7 @@ Compute Assignment.McCarthy.store constant [true := false] false.  (* true *)
 
 - **The problem.** An interval may run without end on one side, as the dates from today on do. Its end on that side has to be a value below or above every value of the type.
 - **The type.** `Extended A` holds each value `a` of `A` as `Finite a`, and two more values: `-inf` below every other value and `+inf` above every other value. `Finite` is written bare, as `Some` is. `-inf` and `+inf` are written so in every scope, patterns included.
-- **The order.** `Extended.compare compare` compares two finite values by `compare`, and puts `-inf` first and `+inf` last. Where `compare` is an `Ordered` order, the instance `Extended_ordered` makes `Extended.compare compare` one too, so every law of `Ordered` holds for it. `Finite` keeps the order of the type and adds no other (`Extended.Law.order.embedding`).
+- **The order.** `Extended.less_than` puts `-inf` first and `+inf` last, and orders two finite values as the type does. Where the type is `Ordered`, the instance `Extended_ordered` makes `Extended A` `Ordered` too, so every law of `Ordered` holds for it. `Finite` keeps the order of the type and adds no other (`Extended.Law.order.embedding`).
 - **The structures of the two ends.** `+inf` is the identity of `min` and `-inf` the identity of `max`, so each is a commutative monoid. Under the order, `-inf` is the bottom and `+inf` the top of the lattice of `min` and `max`, a bounded lattice. `Search _ inside Extended.Law.` lists the laws.
 - **Without an order.** `Extended.map f` applies `f` to a finite value and leaves the infinities, which makes `Extended` a `Functor`. Extended values can be told apart where the values of the type can (`Comparable`).
 - **What it does not say.** Arithmetic. `Extended` adds the two infinities to the order of a type, and `-inf + +inf` has no value.
@@ -88,9 +88,9 @@ Compute Assignment.McCarthy.store constant [true := false] false.  (* true *)
 ```
 From Principia Require Import Types.All.
 
-Compute Extended.compare Nat0.compare -inf (Finite 0%n0).          (* Comparison.Less *)
-Compute Extended.compare Nat0.compare (Finite 3%n0) +inf.          (* Comparison.Less *)
-Compute Extended.compare Nat0.compare (Finite 5%n0) (Finite 2%n0). (* Comparison.Greater *)
+Compute Ordered.compare -inf (Finite 0%n0).          (* Comparison.Less *)
+Compute Ordered.compare (Finite 3%n0) +inf.          (* Comparison.Less *)
+Compute Ordered.compare (Finite 5%n0) (Finite 2%n0). (* Comparison.Greater *)
 
 Definition depth : Extended Nat0 -> Nat0 :=
   fun (e : Extended Nat0) . match e with | -inf => 0%n0 | Finite n => n | +inf => 100%n0 end.

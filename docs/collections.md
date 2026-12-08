@@ -9,7 +9,7 @@ A collection holds several values of one type: a list, a tree, a set, a map. `th
 
 - **Membership is a proposition and a test.** Every collection states `<Type>.Contains a c`, and decides it with `<Type>.test.member`, which answers a `Bool`. One notation serves them all: `a \in c`, and `a \notin c` for its negation. `c \ni a` and `c \notni a` read the same, with the collection first.
 - **A count or a position is a binary number**, a `Nat0.Fast`, so that no count is walked one unit at a time: `List.length`, `List.nth`.
-- **An order is given by the user.** A sorted collection takes a `compare` as part of its type, `Menge.Sorted Nat0.compare`, and a sort takes a test `le`.
+- **An order is the element type's.** A sorted collection reads the `Ordered` instance of the type of its elements or keys, `Menge.Sorted Nat0`, and a sort takes a test `le`.
 - **The laws of a type stand in its file**, in its module `Law`, under the noun of each operation: `List.Law.concatenation.associativity` in `theories/Types/Collection/List.v`. `Search _ inside List.Law.concatenation.` lists the laws of one operation.
 
 ```
@@ -25,19 +25,19 @@ Compute List.fold.right Nat0.add 0 l.                        (* 6 *)
 Compute List.head l.                                         (* Some 3 *)
 Compute List.sort.merge Ordered.less_than_or_equal_to l.        (* 1 :: 2 :: 3 :: [] *)
 
-Definition s := Menge.Sorted.convert.from.list Nat0.compare l.
+Definition s := Menge.Sorted.convert.from.list l.
 Compute Menge.Sorted.convert.into.list s.                    (* 1 :: 2 :: 3 :: [] *)
 Compute Menge.Sorted.convert.into.list (s ++ { 5, 4 }).      (* 1 :: 2 :: 3 :: 4 :: 5 :: [] *)
 Compute Menge.Sorted.test.member 3 s.                        (* true *)
 Compute Menge.Sorted.floor 4 s.                              (* Some 3 *)
 
-Definition m : Map.Sorted Nat0.compare Bool :=
-  Map.Sorted.insert 2 false (Map.Sorted.insert 1 true (Map.Sorted.empty Nat0.compare)).
+Definition m : Map.Sorted Nat0 Bool :=
+  Map.Sorted.insert 2 false (Map.Sorted.insert 1 true Map.Sorted.empty).
 Compute Map.Sorted.find 2 m.                                 (* Some false *)
 Compute Map.Sorted.find 4 m.                                 (* None *)
 Compute Map.Sorted.floor 4 m.                                (* Some (2 \product false) *)
 
-Definition b := Bag.Sorted.convert.from.list Nat0.compare (1 :: 2 :: 1 :: []).
+Definition b := Bag.Sorted.convert.from.list (1 :: 2 :: 1 :: []).
 Compute Bag.Sorted.count 1 b.                                (* 10%nat0_fast, two *)
 ```
 
@@ -85,7 +85,7 @@ Compute Bag.Sorted.count 1 b.                                (* 10%nat0_fast, tw
 
 - **The problem.** To find an element in a plain tree, a search may have to visit every node. Where the elements stand in order, it follows one path.
 - **The rule.** A search tree is a `Tree.Binary` in which, at every node, the left subtree holds what is below the element and the right subtree what is above it. `Tree.Bst` adds no type: it states the rule as the proposition `Tree.Bst.Ordered lt t`, and tests it with `Tree.Bst.test.ordered`.
-- **The operations.** `Tree.Bst.test.member compare a t` searches, `Tree.Bst.insert compare a t` puts an element at its place, and `Tree.Bst.remove compare a t` takes one out. Each takes the comparison as an argument.
+- **The operations.** `Tree.Bst.test.member a t` searches, `Tree.Bst.insert a t` puts an element at its place, and `Tree.Bst.remove a t` takes one out. Each reads the order from the `Ordered` instance of the elements.
 - **What it does not say.** That a tree keeps the rule, or stays low. A `Tree.Binary` put together by hand need not be ordered, so each law that needs the rule has it as a premise. And elements inserted in increasing order make a chain, in which a search goes through every element; `Tree.Avl` keeps its trees balanced.
 
 ---
@@ -96,8 +96,8 @@ Compute Bag.Sorted.count 1 b.                                (* 10%nat0_fast, tw
 - **The type.** An AVL tree keeps the heights of the two subtrees of every node within one of each other. `Tree.Avl A` is a type of its own, since each node stores the height of the subtree there: `Tree.Avl.Node l a r h`.
 - **The rules.** `Tree.Avl.Measured` states that every stored height is right, `Tree.Avl.Balanced` that the heights of two siblings are equal or one apart, and `Tree.Avl.Ordered` that the tree is a search tree. `Tree.Avl.test.valid` tests the three at once.
 - **The operations.** `Tree.Avl.insert` and `Tree.Avl.remove` rebalance by rotations on the way back up, and `Tree.Avl.test.member` follows one path. Each operation keeps each rule.
-- **Lookups by position.** `Tree.Avl.minimum` and `Tree.Avl.maximum` answer the first and the last element. `Tree.Avl.floor compare key k t` answers the element nearest to `k` from below, and `Tree.Avl.ceiling` the one nearest from above. `key` gives the part of an element that is compared, so a tree of pairs is searched by the first component of each pair.
-- **Joining and splitting.** `Tree.Avl.link l a r` builds one tree from the elements of `l`, then `a`, then the elements of `r`, whatever the heights of `l` and `r`: it walks down one side of the higher tree only. `Tree.Avl.split compare key k t` answers three parts: the elements whose key is below `k`, the element whose key is `k` if there is one, and the elements whose key is above `k`. It walks down the one path that `compare k` picks and joins the pieces with `link`.
+- **Lookups by position.** `Tree.Avl.minimum` and `Tree.Avl.maximum` answer the first and the last element. `Tree.Avl.floor key k t` answers the element nearest to `k` from below, and `Tree.Avl.ceiling` the one nearest from above. `key` gives the part of an element that is compared, so a tree of pairs is searched by the first component of each pair.
+- **Joining and splitting.** `Tree.Avl.link l a r` builds one tree from the elements of `l`, then `a`, then the elements of `r`, whatever the heights of `l` and `r`: it walks down one side of the higher tree only. `Tree.Avl.split key k t` answers three parts: the elements whose key is below `k`, the element whose key is `k` if there is one, and the elements whose key is above `k`. It walks down the one path that `compare k` picks and joins the pieces with `link`.
 - **What it does not say.** That a tree keeps the rules by its type. A tree put together by hand may break them, so each law that needs a rule has it as a premise. `Menge.Sorted` and `Map.Sorted` carry the proof with the tree.
 
 ---
@@ -114,8 +114,8 @@ Compute Bag.Sorted.count 1 b.                                (* 10%nat0_fast, tw
 ## Menge.Sorted
 
 - **The problem.** A set holds each element once, in no order of its own. A list that stands for a set has to be kept free of repeats by every operation, and a bare search tree has to be proved valid in every law.
-- **The type.** `Menge.Sorted compare` holds an AVL tree together with the proof that the tree is valid, so its laws need no premise about the tree. `Menge` is the word Georg Cantor used for a set; `Set` is a keyword of Rocq.
-- **The operations.** `Menge.Sorted.empty compare` is the set of nothing, `Menge.Sorted.insert a s` and `Menge.Sorted.remove a s` change one element, and `Menge.Sorted.test.member a s` searches. `Menge.Sorted.union`, `Menge.Sorted.intersection`, `Menge.Sorted.test.included`, etc., stand in the same file. `Menge.Sorted.convert.into.list` gives the elements in order.
+- **The type.** `Menge.Sorted A` holds an AVL tree together with the proof that the tree is valid, so its laws need no premise about the tree. `Menge` is the word Georg Cantor used for a set; `Set` is a keyword of Rocq.
+- **The operations.** `Menge.Sorted.empty` is the set of nothing, `Menge.Sorted.insert a s` and `Menge.Sorted.remove a s` change one element, and `Menge.Sorted.test.member a s` searches. `Menge.Sorted.union`, `Menge.Sorted.intersection`, `Menge.Sorted.test.included`, etc., stand in the same file. `Menge.Sorted.convert.into.list` gives the elements in order.
 - **Writing a set.** The scope `%menge` gives a set notations of its own. `{}` is the empty set, and `{ 3, 1, 3 }` is the set of `1` and `3`. `s ++ t` is the union, `s ** t` the intersection and `s -- t` the difference. The words `s \union t`, `s \intersection t` and `s \difference t` mean the same, and Rocq prints the symbols. Where a set is expected, the notations need no `%menge`, and the order of the set comes from the expected type: `Definition s : Menge.Sorted Nat0.compare := { 3, 1, 2 }.`
 - **Lookups by position.** `Menge.Sorted.floor a s` is the greatest element at or below `a`, and `Menge.Sorted.ceiling a s` the least element at or above `a`. `Menge.Sorted.minimum s` and `Menge.Sorted.maximum s` are the two ends. Each answers `None` where no element fits, and each follows one path of the tree.
 - **What it does not say.** That two sets with the same elements are equal. `Comparable.equal_to` compares the trees, and two orders of insertion may give trees of two shapes. `Menge.Sorted.Equivalent s t` states that the elements are the same, and the inclusion of sets is a preorder for that reason: see [Lattice](lattice.md).
@@ -126,11 +126,11 @@ Compute Bag.Sorted.count 1 b.                                (* 10%nat0_fast, tw
 ## Map.Sorted
 
 - **The problem.** A table gives a value for a key: the age of a person, the successors of a vertex. A list of pairs can hold a key twice and is searched from its head.
-- **The type.** `Map.Sorted compare V` holds an AVL tree of pairs, each a key and its value, together with the proof that the tree of the keys is valid: no key occurs twice.
+- **The type.** `Map.Sorted K V` holds an AVL tree of pairs, each a key and its value, together with the proof that the tree of the keys is valid: no key occurs twice.
 - **The operations.** `Map.Sorted.insert k v m` gives `k` the value `v`, in place of the value it had if it had one. `Map.Sorted.find k m` answers `Some` of the value, or `None` for a key the map does not hold. `Map.Sorted.remove`, `Map.Sorted.keys`, `Map.Sorted.map`, `Map.Sorted.filter`, etc., stand in the same file.
 - **Lookups by position.** `Map.Sorted.floor k m` is the pair whose key is the greatest at or below `k`, and `Map.Sorted.ceiling k m` the pair whose key is the least at or above `k`. `Map.Sorted.minimum m` and `Map.Sorted.maximum m` are the pairs at the two ends. Each answers `None` where no key fits.
 - **Union.** `Map.Sorted.union f m1 m2` holds the keys of both maps. At a key of both, `f` merges the value in `m1` with the value in `m2`; a key of one map keeps its value.
-- **Restriction.** `Map.Sorted.restrict i m` holds the pairs whose key lies in the `Interval` `i`: with `i` the interval `Interval.introduction Nat0.compare (Interval.Endpoint.Closed 2) (Interval.Endpoint.Open +inf)`, it keeps the pairs from the key `2` up. It splits the tree at each finite end of `i`.
+- **Restriction.** `Map.Sorted.restrict i m` holds the pairs whose key lies in the `Interval` `i`: with `i` the interval `Interval.introduction (Interval.Endpoint.Closed 2) (Interval.Endpoint.Open +inf)`, it keeps the pairs from the key `2` up. It splits the tree at each finite end of `i`.
 - **What it does not say.** That two maps with the same pairs are equal, for the reason that holds of sets. `Map.Sorted.Equivalent m1 m2` states `forall k, find k m1 = find k m2`.
 
 ---
@@ -138,7 +138,7 @@ Compute Bag.Sorted.count 1 b.                                (* 10%nat0_fast, tw
 ## Map.Sorted.Annotated
 
 - **The problem.** A map whose values are numbers is often read as a function on every key: how many times a word occurs, with zero for a word that never does. The map holds only the keys that matter, and the reading has to say what the others are.
-- **The reading.** `Map.Sorted.Annotated` adds no type. It reads a `Map.Sorted compare A` whose values lie in a semiring: the value at a key is its annotation, and a key the map does not hold is annotated with `zero`. `Map.Sorted.Annotated.annotation zero k m` reads one key.
+- **The reading.** `Map.Sorted.Annotated` adds no type. It reads a `Map.Sorted K A` whose values lie in a semiring: the value at a key is its annotation, and a key the map does not hold is annotated with `zero`. `Map.Sorted.Annotated.annotation zero k m` reads one key.
 - **The operations.** `Map.Sorted.Annotated.add` adds two maps key by key, and `Map.Sorted.Annotated.sum` adds the annotations of one. The operations of the semiring are arguments, written `plus`, `zero`, `times` and `one`.
 - **What it does not say.** That two maps that read the same are equal: one may hold a key at `zero` that the other leaves out. `Map.Sorted.Annotated.Coincident` states that they read the same, and `Map.Sorted.Annotated.normalize` drops the keys at `zero`.
 
@@ -147,7 +147,7 @@ Compute Bag.Sorted.count 1 b.                                (* 10%nat0_fast, tw
 ## Bag.Sorted
 
 - **The problem.** A set forgets how often an element occurs, and a list remembers an order nobody asked for. Counting needs the first without the second.
-- **The type.** A bag, or multiset, holds each element some number of times. `Bag.Sorted compare` is a `Map.Sorted compare Nat0.Fast` read as annotated: the value at an element is its count.
+- **The type.** A bag, or multiset, holds each element some number of times. `Bag.Sorted K` is a `Map.Sorted K Nat0.Fast` read as annotated: the value at an element is its count.
 - **The operations.** `Bag.Sorted.count a x` is how many times `a` occurs, `0` for an element the bag does not hold. `Bag.Sorted.insert` adds one occurrence and `Bag.Sorted.remove` takes one away. Every operation is stated by what it does to the counts.
 - **What it does not say.** That its join is its union. `Bag.Sorted.union` adds the counts, and `Bag.Sorted.supremum` takes the greater one: see [Lattice](lattice.md).
 
@@ -156,7 +156,7 @@ Compute Bag.Sorted.count 1 b.                                (* 10%nat0_fast, tw
 ## Graph.Directed
 
 - **The problem.** Things that depend on each other, tasks, modules, places joined by roads, are vertices with edges between them, and the questions asked are about paths: what is reached from here, in which order to go, how far it is.
-- **The type.** `Graph.Directed compare` holds a `Map.Sorted` from each vertex to the `Menge.Sorted` of its successors. An edge from `u` to `v` is not one from `v` to `u`.
+- **The type.** `Graph.Directed K` holds a `Map.Sorted` from each vertex to the `Menge.Sorted` of its successors. An edge from `u` to `v` is not one from `v` to `u`.
 - **The operations.** `Graph.Directed.insert.vertex` and `Graph.Directed.insert.edge` build a graph, and `Graph.Directed.convert.from.list` builds one from a list of edges. `Graph.Directed.Reachable u v g` states that `v` is reached from `u`. `Graph.Directed.sort.topological g` orders the vertices so that every edge goes forward, and answers `None` where there is a cycle. `Graph.Directed.path.shortest u v g` answers the vertices of a shortest path. `Graph.Directed.distances`, `Graph.Directed.path.longest`, etc., stand in the same file.
 - **What it does not say.** That two graphs with the same vertices and edges are equal, for the reason that holds of maps: `Graph.Directed.Equivalent` states it. Nor anything of weights on the edges.
 
@@ -164,8 +164,8 @@ Compute Bag.Sorted.count 1 b.                                (* 10%nat0_fast, tw
 
 ## Interval and Range
 
-- **`Interval compare`** holds the values between two ends. A closed end, `Interval.Endpoint.Closed a`, holds the value `a`. An open end, `Interval.Endpoint.Open e`, stops short of `e`, a point of [`Extended`](former.md#extended) that may be `-inf` or `+inf`, so an end at an infinity is always open. `Interval.introduction Nat0.compare (Interval.Endpoint.Closed 2) (Interval.Endpoint.Open (Finite 5))` holds `2` and not `5`, and with `Interval.Endpoint.Open +inf` as its superior end it holds every value from `2` up. It tests membership, `Interval.test.member`, and is not walked, since it knows no step from one value to the next. `Interval.start i` and `Interval.finish i` are the points at which its ends lie, `-inf` and `+inf` included. `Interval.Bounded i` states that both are values of the type.
-- **`Range step steps compare`** is the interval that is walked: it holds the values from its `inferior` end up to its `superior` end, that end left out, one in every `stride` steps, where `step` gives the value after another. `Range.Inclusive` includes the upper end. `Range.convert.into.list` is the walk.
+- **`Interval A`** holds the values between two ends. A closed end, `Interval.Endpoint.Closed a`, holds the value `a`. An open end, `Interval.Endpoint.Open e`, stops short of `e`, a point of [`Extended`](former.md#extended) that may be `-inf` or `+inf`, so an end at an infinity is always open. `Interval.introduction (Interval.Endpoint.Closed 2) (Interval.Endpoint.Open (Finite 5))` holds `2` and not `5`, and with `Interval.Endpoint.Open +inf` as its superior end it holds every value from `2` up. It tests membership, `Interval.test.member`, and is not walked, since it knows no step from one value to the next. `Interval.start i` and `Interval.finish i` are the points at which its ends lie, `-inf` and `+inf` included. `Interval.Bounded i` states that both are values of the type.
+- **`Range step steps`** is the interval that is walked: it holds the values from its `inferior` end up to its `superior` end, that end left out, one in every `stride` steps, where `step` gives the value after another. `Range.Inclusive` includes the upper end. `Range.convert.into.list` is the walk.
 
 ---
 
@@ -175,7 +175,7 @@ Compute Bag.Sorted.count 1 b.                                (* 10%nat0_fast, tw
 - **The type.** `Interval.Allen` has a constructor for each relation of Allen's interval algebra, named as Allen names it: `before`, `meets`, `overlaps`, `starts`, `during`, `finishes`, `equals`, and the converses `after`, `met_by`, `overlapped_by`, `started_by`, `contains`, `finished_by`. `Interval.Allen.converse r` is the relation `r` read the other way.
 - **Reading the relation.** `Interval.Allen.relate i j` is the relation in which `i` stands to `j`, read off comparisons of their ends. For `i` closed at `8` and `12` and `j` closed at `12` and `13`, it is `Interval.Allen.meets`. `Interval.Allen.Holds r i j` states Allen's condition for `r` on the ends. Between two proper intervals, whose start lies before their finish (`Interval.Allen.Proper`), `Holds` is true of the relation that `relate` gives and of no other.
 - **The composition table.** `Interval.Allen.compose r s` is the set of the relations that `i` can have to `k` when `i` stands in relation `r` to `j` and `j` in relation `s` to `k`. It is a `Menge.Sorted`: for `meets` and `during` it is `{ Interval.Allen.overlaps, Interval.Allen.starts, Interval.Allen.during }`. The laws prove the table right in both directions. Three proper intervals always have a relation from the table, and each relation in the table is had by some three intervals, wherever six points of the type stand in a row. `Search _ inside Interval.Allen.Law.` lists the laws.
-- **What it does not say.** Whether an end is open or closed. A relation reads only the point at which an end lies, so the interval closed at `0` and open at `1` meets the interval closed at `1` and `2`, as the interval closed at `0` and `1` does. The laws say nothing of an interval that is not proper, such as a single point. `Interval.Allen.compare` orders the relations as they are declared, so that a set of relations can be kept, and means nothing more.
+- **What it does not say.** Whether an end is open or closed. A relation reads only the point at which an end lies, so the interval closed at `0` and open at `1` meets the interval closed at `1` and `2`, as the interval closed at `0` and `1` does. The laws say nothing of an interval that is not proper, such as a single point. `Interval.Allen.less_than` orders the relations as they are declared, so that a set of relations can be kept, and means nothing more.
 
 ---
 
@@ -201,7 +201,7 @@ A class lets one name serve every collection that has an instance of it:
 | `Functor F` | One change applied to every element | `Functor.map Nat0.increment (Some 1)` is `Some 2` |
 | `Monad F` | Steps chained, each of which may fail | `Monad.bind`, `Monad.unit` |
 
-- **`Sized` and `Container` are classes over the collection's own type**, so that a type whose parameters do not show its elements, such as `Menge.Sorted compare`, has an instance too.
+- **`Sized` and `Container` are classes over the collection's own type**, so that a type whose parameters do not show its elements, such as `Range step steps`, has an instance too.
 - **`Functor` and `Monad` are classes over a container `F : Type -> Type`**, such as `List` and `Option`, and each states its laws as fields.
 - **What they do not say.** `Sized` and `Container` state no law: a count alone, or a relation alone, constrains nothing. And a `Functor` does not say how many elements there are, or in which order.
 
