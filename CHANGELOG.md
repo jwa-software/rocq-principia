@@ -5,7 +5,11 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 # Changelog
 
-The releases 0.7.1 to 0.24.1 list their pull requests; each pull request's description lists its breaking changes, every name removed or renamed with what replaces it.
+The releases 0.7.1 to 0.24.2 list their pull requests; each pull request's description lists its breaking changes, every name removed or renamed with what replaces it.
+
+## 0.24.2 -- 2026-12-08
+
+- feat(Core): add conj, disj, sej and abj, which close a goal of a junction (#293)
 
 ## 0.24.1 -- 2026-12-08
 
