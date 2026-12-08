@@ -340,6 +340,32 @@ Ltac2 join (who : string) (a : preterm) (b : preterm) (built : unit -> constr)
     (Local.check_preterms who [a; b];
       Std.specialize (built (), Std.NoBindings) (Some p))).
 
+(* The two sides of the goal, a junction [<head> A B] once the head of the goal
+ * is computed, so that a definition standing for a junction is one; any other
+ * goal is refused, naming <noun>.
+ *)
+Ltac2 junction_sides (who : string) (noun : string) (head : constr) : constr * constr :=
+  let refuse () :=
+    Local.refuse [Message.of_string who; Message.of_string ": the goal is not ";
+                  Message.of_string noun] in
+  match Constr.Unsafe.kind (Std.eval_hnf (Control.goal ())) with
+  | Constr.Unsafe.App h args =>
+      if Constr.equal h head
+      then
+        if Int.equal (Array.length args) 2
+        then (Array.get args 0, Array.get args 1)
+        else refuse ()
+      else refuse ()
+  | _ => refuse ()
+  end.
+
+(* The goal refined by <built>, whose holes become goals in their order, each
+ * closed by <close> with the proof that <proofs> gives for it.
+ *)
+Ltac2 close_holes (built : unit -> constr) (close : preterm -> unit) (proofs : preterm list) :=
+  Control.refine built;
+  Control.dispatch (List.map (fun p => fun () => close p) proofs).
+
 (* Tries each branch in turn and keeps the first that succeeds; a later
  * failure does not come back to try the next, as [Control.plus] alone
  * would. When none succeeds, [refusal] says why.
