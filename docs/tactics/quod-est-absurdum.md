@@ -5,7 +5,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 # `quod est absurdum`
 
-`quod est absurdum` closes any goal with an item of the context that proves something impossible. It tries the items from the top of the context to its bottom, each as `ex ... quodlibet` takes it, and uses the first that closes the goal. In Rocq: `contradiction` and `discriminate`, with no hypothesis named. The [name](#name) is Latin for "which is absurd".
+`quod est absurdum` closes any goal with an item of the context that proves something impossible. It tries the items from the top of the context to its bottom, each as `ex ... quodlibet` takes it, and uses the first that closes the goal. When no item is impossible, it moves the premises of the goal into the context and tries again. In Rocq: `contradiction` and `discriminate`, with no hypothesis named, after one `intro` for each premise of the goal. The [name](#name) is Latin for "which is absurd".
 
 Back to [The tactic language](../tactic.md).
 
@@ -62,6 +62,26 @@ goal 2 is:
 
 ---
 
+## The premises of the goal
+
+When no item of the context is impossible, `quod est absurdum` moves every premise of the goal into the context, as `intro` moves it, and tries the items again. The premises come last.
+
+```
+Example different : ~ (1%n = 2%n).
+Proof.
+```
+
+```
+  ============================
+  ~ 1%n = 2%n
+```
+
+After `quod est absurdum.` the goal is closed. The goal `~ 1%n = 2%n` computes to `1%n = 2%n -> Falsum`, so `quod est absurdum` moves the premise `H : 1%n = 2%n` into the context, and that premise is impossible.
+
+When no item is impossible then either, the premises go back out of the context, and the goal stays as it was.
+
+---
+
 ## What it takes
 
 | Context | Item used | Reason |
@@ -71,6 +91,8 @@ goal 2 is:
 | `e : 5%n = 6%n` | `e` | The constructors differ below the head. |
 | `h : Assert false` | `h` | `Assert false` computes to `Falsum`. |
 | `e : 1%n = 2%n`, `f : Falsum` | `e` | Both are impossible. `e` stands above `f`. |
+| An empty context, goal `forall A : Prop, Falsum -> A` | The premise `H : Falsum` | No item is impossible, so the premises of the goal go into the context. |
+| An empty context, goal `~ 1%n = 2%n` | The premise `H : 1%n = 2%n` | `~ 1%n = 2%n` computes to `1%n = 2%n -> Falsum`. |
 
 ---
 
@@ -99,11 +121,13 @@ Of `a : A` and `n : ~ A`, neither is impossible by itself:
 
 `quod est absurdum.` now closes the goal, by `falso`.
 
+The same holds for the premises of a goal. Of the goal `forall A B : Prop, A -> ~ A -> B`, `quod est absurdum` moves the premises into the context, finds no impossible item, and takes them back out.
+
 ---
 
 ## `quod est absurdum?`
 
-`quod est absurdum?` closes the goal in the same way. When no item is impossible, the goal stays as it was, and there is no error.
+`quod est absurdum?` closes the goal in the same way. When no item is impossible, the goal stays as it was, and there is no error. Premises that it moved into the context go back out.
 
 ```
 Example december : forall (m : Month), Month.next m = Month.January -> m = Month.December.
@@ -131,6 +155,7 @@ With `, sed fusius` after it, the tactic prints one line for each goal. The comm
 | `quod est absurdum, sed fusius.` | `e : 1%n = 2%n`, `f : Falsum` | ``quod est absurdum: `e : (1%n = 2%n)` is absurd`` |
 | `quod est absurdum sed fusius.` | `a : A`, `f : Falsum` | ``quod est absurdum: `f : Falsum` is absurd`` |
 | `quod est absurdum sed fusius.` | `h : Assert false` | ``quod est absurdum: `h : (Assert false)` is absurd`` |
+| `quod est absurdum, sed fusius.` | An empty context, goal `~ 1%n = 2%n` | ``quod est absurdum: the premise `H : (1%n = 2%n)` is absurd`` |
 | <code>match &amp;h with &#124; e &#124; f end; quod est absurdum sed fusius.</code> | `h : 1%n = 2%n \/ Falsum` | ``quod est absurdum: `e : (1%n = 2%n)` is absurd``, then ``quod est absurdum: `f : Falsum` is absurd`` |
 | `quod est absurdum? sed fusius.` | `a : A`, `f : A -> B` | `quod est absurdum: the context holds no absurdity`. The goal stays, and there is no error. |
 
@@ -145,6 +170,7 @@ With `, sed fusius` after it, the tactic prints one line for each goal. The comm
 |:---|:---|:---|
 | `quod est absurdum.` | `a : A` | `quod est absurdum: the context holds no absurdity` |
 | `quod est absurdum.` | `a : A`, `n : ~ A` | `quod est absurdum: the context holds no absurdity` |
+| `quod est absurdum.` | An empty context, goal `forall A B : Prop, A -> ~ A -> B` | `quod est absurdum: the context holds no absurdity`. The premises go back out of the context. |
 | `quod est absurdum, sed fusius.` | `a : A` | `quod est absurdum: the context holds no absurdity` |
 
 ---
@@ -169,4 +195,4 @@ The header of [`theories/Tactic/QUOD_EST_ABSURDUM.v`](../../theories/Tactic/QUOD
 
 ---
 
-*Last revision: 2026-12-06*
+*Last revision: 2026-12-08*
