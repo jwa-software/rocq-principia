@@ -114,10 +114,12 @@ Definition weekday := fun (x : IsoWeekDate) .
   | IsoWeekDate.introduction _ _ d _ => d
   end.
 
+Module Law1. (* IsoWeekDate.Law *)
+
 (* Two proofs of one validity are equal, so an ISO week date is its year,
  * week and weekday.
  *)
-(* IsoWeekDate.extensionality *)
+(* IsoWeekDate.Law.extensionality *)
 Theorem extensionality
   : forall (x1 : IsoWeekDate) (x2 : IsoWeekDate),
       year x1 = year x2 -> week x1 = week x2 -> weekday x1 = weekday x2 -> x1 = x2.
@@ -132,13 +134,13 @@ Proof.
   match &ew with | end.
   match &ed with | end.
   intro a2.
-  leibniz (Assert.uniqueness _ &a1 &a2) in |- *.
+  leibniz (Assert.Law.uniqueness _ &a1 &a2) in |- *.
   quod idem est.
 Qed.
 
-Module january. (* IsoWeekDate.january *)
+Module january. (* IsoWeekDate.Law.january *)
 
-(* IsoWeekDate.january.decomposition *)
+(* IsoWeekDate.Law.january.decomposition *)
 Theorem decomposition
   : forall (y : Year), Date.day.number (year's.january.fourth y) = Date.days.before.year y + 3.
 Proof.
@@ -153,7 +155,7 @@ Proof.
       quod idem est.
     }
     leibniz &start in |- *.
-    match (Nat0.Fast.addition.identity (Date.days.before.year &y)) with | _ vanishing end.
+    match (Nat0.Fast.Law.addition.identity (Date.days.before.year &y)) with | _ vanishing end.
     leibniz &vanishing in |- *.
     quod idem est.
   }
@@ -161,7 +163,7 @@ Proof.
 Qed.
 
 (* January 4 of the next year is a year's length later. *)
-(* IsoWeekDate.january.succession *)
+(* IsoWeekDate.Law.january.succession *)
 Theorem succession
   : forall (y : Year),
       Date.day.number (year's.january.fourth (y + 1)%nat_fast) = Date.day.number (year's.january.fourth y) + Date.days.in'.year y.
@@ -170,21 +172,21 @@ Proof.
   leibniz
     (january.decomposition (y + 1)%nat_fast),
     (january.decomposition &y),
-    (Date.year.succession &y)
+    (Date.Law.year.succession &y)
     in |- *.
   euclid (Date.days.before.year &y + Date.days.in'.year &y) + 3
     = Date.days.before.year &y + (Date.days.in'.year &y + 3)
-        per Nat0.Fast.addition.associativity (Date.days.before.year &y) (Date.days.in'.year &y) 3
+        per Nat0.Fast.Law.addition.associativity (Date.days.before.year &y) (Date.days.in'.year &y) 3
     = Date.days.before.year &y + (3 + Date.days.in'.year &y)
-        per Nat0.Fast.addition.commutativity (Date.days.in'.year &y) 3
+        per Nat0.Fast.Law.addition.commutativity (Date.days.in'.year &y) 3
     = (Date.days.before.year &y + 3) + Date.days.in'.year &y
-        per Nat0.Fast.addition.associativity (Date.days.before.year &y) 3 (Date.days.in'.year &y).
+        per Nat0.Fast.Law.addition.associativity (Date.days.before.year &y) 3 (Date.days.in'.year &y).
 Qed.
 
 (* January 4 is three days after January 1, so its place in its week is that
  * of January 1 moved on three times.
  *)
-(* IsoWeekDate.january.weekday *)
+(* IsoWeekDate.Law.january.weekday *)
 Theorem weekday
   : forall (y : Year),
       Date.day.number (year's.january.fourth y) %. Weekday.days.in'.week
@@ -197,34 +199,34 @@ Proof.
   {
     leibniz (january.decomposition &y) in |- *.
     leibniz
-      (Nat0.Fast.addition.associativity (Date.days.before.year &y + 1) 1 1),
-      (Nat0.Fast.addition.associativity (Date.days.before.year &y) 1 (1 + 1))
+      (Nat0.Fast.Law.addition.associativity (Date.days.before.year &y + 1) 1 1),
+      (Nat0.Fast.Law.addition.associativity (Date.days.before.year &y) 1 (1 + 1))
       in |- *.
     quod idem est.
   }
-  leibniz <- (Date.weekdays.specification (Date.day.number (year's.january.fourth &y))) in |- *.
+  leibniz <- (Date.Law.weekdays.specification (Date.day.number (year's.january.fourth &y))) in |- *.
   leibniz &steps in |- *.
   euclid Weekday.convert.into.nat0.fast
           (Date.weekday.of'.day.number (Date.days.before.year &y + 1 + 1 + 1))
     = Weekday.convert.into.nat0.fast (Weekday.next
           (Date.weekday.of'.day.number (Date.days.before.year &y + 1 + 1)))
-        per Date.weekdays.succession (Date.days.before.year &y + 1 + 1)
+        per Date.Law.weekdays.succession (Date.days.before.year &y + 1 + 1)
     = Weekday.convert.into.nat0.fast (Weekday.next (Weekday.next
           (Date.weekday.of'.day.number (Date.days.before.year &y + 1))))
-        per Date.weekdays.succession (Date.days.before.year &y + 1)
+        per Date.Law.weekdays.succession (Date.days.before.year &y + 1)
     = Weekday.convert.into.nat0.fast (Weekday.next (Weekday.next (Weekday.next
           (Date.weekday.of'.day.number (Date.days.before.year &y)))))
-        per Date.weekdays.succession (Date.days.before.year &y).
+        per Date.Law.weekdays.succession (Date.days.before.year &y).
 Qed.
 
-End january. (* IsoWeekDate.january *)
+End january. (* IsoWeekDate.Law.january *)
 
-Module start. (* IsoWeekDate.start *)
+Module start. (* IsoWeekDate.Law.start *)
 
 (* The start of week 1 is January 4 with its remainder by 7 taken away, so it
  * is the whole weeks of January 4.
  *)
-(* IsoWeekDate.start.decomposition *)
+(* IsoWeekDate.Law.start.decomposition *)
 Theorem decomposition
   : forall (y : Year),
       year's.start y
@@ -236,13 +238,13 @@ Proof.
         (Weekday.convert.into.nat0.fast (Date.weekday.of'.day.number (Date.day.number (year's.january.fourth y))))
       = (Date.day.number (year's.january.fourth y) /. Weekday.days.in'.week) * Weekday.days.in'.week.
   {
-    leibniz (Date.weekdays.specification (Date.day.number (year's.january.fourth &y))) in |- *.
+    leibniz (Date.Law.weekdays.specification (Date.day.number (year's.january.fourth &y))) in |- *.
     mutatis mutandis in |- *.
     let n := Nat0.Fast.convert.into.nat0 (Date.day.number (year's.january.fourth &y)) in |- *.
     let w := Nat.Fast.convert.into.nat Weekday.days.in'.week in |- *.
-    match (Nat0.division.specification &n &w) with | e _ end.
+    match (Nat0.Law.division.specification &n &w) with | e _ end.
     let proof f :=
-      Nat0.subtraction.saturating.inversion.addition
+      Nat0.Law.subtraction.saturating.inversion.addition
         ((&n /. &w) * Nat0.Positive &w)%n0 (&n %. &w)%n0.
     leibniz &e in &f.
     ipso &f.
@@ -250,7 +252,7 @@ Proof.
   ipso facto.
 Qed.
 
-(* IsoWeekDate.start.weekday *)
+(* IsoWeekDate.Law.start.weekday *)
 Theorem weekday : forall (y : Year), Date.weekday.of'.day.number (year's.start y) = Weekday.Monday.
 Proof.
   intro y.
@@ -258,14 +260,14 @@ Proof.
   let q := Date.day.number (year's.january.fourth y) /. Weekday.days.in'.week in |- *.
   lemma positive : 0%nat0_fast < Weekday.days.in'.week.
   {
-    match (Nat0.Fast.comparison.specification 0%nat0_fast Weekday.days.in'.week) with | strict _ end.
+    match (Nat0.Fast.Law.comparison.specification 0%nat0_fast Weekday.days.in'.week) with | strict _ end.
     ipso (modus aequans &strict, (Identity.reflexivity Comparison.Less)).
   }
-  match (Nat0.Fast.addition.identity (&q * Weekday.days.in'.week)) with | _ vanishing end.
+  match (Nat0.Fast.Law.addition.identity (&q * Weekday.days.in'.week)) with | _ vanishing end.
   lemma remainder : (&q * Weekday.days.in'.week) %. Weekday.days.in'.week = 0%nat0_fast.
   {
     mutatis mutandis in &vanishing, &positive |- *.
-    match (Nat0.division.uniqueness _ _ _ _ (conjoin &vanishing, &positive)) with | _ facto end.
+    match (Nat0.Law.division.uniqueness _ _ _ _ (conjoin &vanishing, &positive)) with | _ facto end.
     ipso &facto.
   }
   simpl Date.weekday.of'.day.number in |- *.
@@ -274,7 +276,7 @@ Proof.
 Qed.
 
 (* January 4 lies in the week that week 1 starts. *)
-(* IsoWeekDate.start.boundedness *)
+(* IsoWeekDate.Law.start.boundedness *)
 Theorem boundedness
   : forall (y : Year),
       year's.start y <= Date.day.number (year's.january.fourth y)
@@ -287,7 +289,7 @@ Proof.
   {
     intros m d.
     mutatis mutandis in |- *.
-    match (Nat0.division.specification (Nat0.Fast.convert.into.nat0 &m) (Nat.Fast.convert.into.nat &d))
+    match (Nat0.Law.division.specification (Nat0.Fast.convert.into.nat0 &m) (Nat.Fast.convert.into.nat &d))
     with | facto _ end.
     ipso &facto.
   }
@@ -296,7 +298,7 @@ Proof.
   {
     intros m d.
     mutatis mutandis in |- *.
-    match (Nat0.division.specification (Nat0.Fast.convert.into.nat0 &m) (Nat.Fast.convert.into.nat &d))
+    match (Nat0.Law.division.specification (Nat0.Fast.convert.into.nat0 &m) (Nat.Fast.convert.into.nat &d))
     with | _ facto end.
     ipso &facto.
   }
@@ -306,35 +308,35 @@ Proof.
   let r := Date.day.number (year's.january.fourth y) %. Weekday.days.in'.week in &e, &below.
   leibniz <- &e in |- *.
   divide et impera.
-  - leibniz (Nat0.Fast.addition.commutativity (&q * Weekday.days.in'.week) &r) in |- *.
+  - leibniz (Nat0.Fast.Law.addition.commutativity (&q * Weekday.days.in'.week) &r) in |- *.
     mutatis mutandis in |- *.
-    ipso (Nat0.addition.right.order.extensivity _ _).
+    ipso (Nat0.Law.addition.right.order.extensivity _ _).
   - mutatis mutandis in &below |- *.
-    ipso (Nat0.addition.order.strict.monotonicity _ _ _ &below).
+    ipso (Nat0.Law.addition.order.strict.monotonicity _ _ _ &below).
 Qed.
 
-End start. (* IsoWeekDate.start *)
+End start. (* IsoWeekDate.Law.start *)
 
-Module year. (* IsoWeekDate.year *)
+Module year. (* IsoWeekDate.Law.year *)
 
 (* A fact of the length of a week that the proofs below share. *)
-(* IsoWeekDate.year.week_comparison_less *)
+(* IsoWeekDate.Law.year.week_comparison_less *)
 Local Lemma week_comparison_less
   : forall (s : Nat0.Fast),
       Nat0.Fast.compare s Weekday.days.in'.week = Comparison.Less -> s < Weekday.days.in'.week.
 Proof.
   intros s c.
-  match (Nat0.Fast.comparison.specification &s Weekday.days.in'.week) with | strict _ end.
+  match (Nat0.Fast.Law.comparison.specification &s Weekday.days.in'.week) with | strict _ end.
   ipso (modus aequans &strict, &c).
 Qed.
 
-Module length. (* IsoWeekDate.year.length *)
+Module length. (* IsoWeekDate.Law.year.length *)
 
 (* January 4 of the next year is a year's length later; a remainder [r] of
  * January 4 by 7 and a length [l] whose sum is [w] weeks and [s] days, [s]
  * under 7, put the next January 4 [w] whole weeks further.
  *)
-(* IsoWeekDate.year.length.quotient *)
+(* IsoWeekDate.Law.year.length.quotient *)
 Lemma quotient
   : forall (y : Year) (w : Nat0.Fast) (s : Nat0.Fast) {r : Nat0.Fast} {l : Nat.Fast},
       Date.day.number (year's.january.fourth y) %. Weekday.days.in'.week = r
@@ -351,7 +353,7 @@ Proof.
       = Date.day.number (year's.january.fourth y).
   {
     mutatis mutandis in |- *.
-    match (Nat0.division.specification
+    match (Nat0.Law.division.specification
             (Nat0.Fast.convert.into.nat0 (Date.day.number (year's.january.fourth &y)))
             (Nat.Fast.convert.into.nat Weekday.days.in'.week))
     with | facto _ end.
@@ -364,25 +366,25 @@ Proof.
   {
     leibniz (january.succession &y), &length in |- *.
     leibniz <- &e in |- *.
-    match (Nat0.Fast.multiplication.distributivity.over.addition Weekday.days.in'.week &q &w)
+    match (Nat0.Fast.Law.multiplication.distributivity.over.addition Weekday.days.in'.week &q &w)
       with | _ distributed end.
     leibniz &distributed in |- *.
     leibniz
-      (Nat0.Fast.addition.associativity (&q * Weekday.days.in'.week) (&w * Weekday.days.in'.week) &s),
-      (Nat0.Fast.addition.associativity (&q * Weekday.days.in'.week) &r l)
+      (Nat0.Fast.Law.addition.associativity (&q * Weekday.days.in'.week) (&w * Weekday.days.in'.week) &s),
+      (Nat0.Fast.Law.addition.associativity (&q * Weekday.days.in'.week) &r l)
       in |- *.
     leibniz &counted in |- *.
     quod idem est.
   }
   mutatis mutandis in &whole, &below |- *.
-  match (Nat0.division.uniqueness _ _ _ _ (conjoin &whole, &below)) with | facto _ end.
+  match (Nat0.Law.division.uniqueness _ _ _ _ (conjoin &whole, &below)) with | facto _ end.
   ipso &facto.
 Qed.
 
 (* The starts of week 1 are the whole weeks of the two January 4ths, so
  * their distance is the difference of those weeks.
  *)
-(* IsoWeekDate.year.length.count *)
+(* IsoWeekDate.Law.year.length.count *)
 Lemma count
   : forall (y : Year) (w : Nat0.Fast),
       Date.day.number (year's.january.fourth (y + 1)%nat_fast) /. Weekday.days.in'.week
@@ -392,13 +394,13 @@ Proof.
   intros y w h.
   lemma positive : 0%nat0_fast < Weekday.days.in'.week.
   {
-    match (Nat0.Fast.comparison.specification 0%nat0_fast Weekday.days.in'.week) with | strict _ end.
+    match (Nat0.Fast.Law.comparison.specification 0%nat0_fast Weekday.days.in'.week) with | strict _ end.
     ipso (modus aequans &strict, (Identity.reflexivity Comparison.Less)).
   }
   simpl weeks.in'.year in |- *.
   leibniz (start.decomposition (&y + 1)%nat_fast), (start.decomposition &y), &h in |- *.
   let q := Date.day.number (year's.january.fourth y) /. Weekday.days.in'.week in |- *.
-  match (Nat0.Fast.multiplication.distributivity.over.addition Weekday.days.in'.week &q &w)
+  match (Nat0.Fast.Law.multiplication.distributivity.over.addition Weekday.days.in'.week &q &w)
     with | _ distributed end.
   lemma inverted
     : Nat0.Fast.sub.saturating
@@ -406,16 +408,16 @@ Proof.
       = &w * Weekday.days.in'.week.
   {
     mutatis mutandis in |- *.
-    ipso (Nat0.subtraction.saturating.inversion.addition _ _).
+    ipso (Nat0.Law.subtraction.saturating.inversion.addition _ _).
   }
   leibniz
     &distributed,
-    (Nat0.Fast.addition.commutativity (&q * Weekday.days.in'.week) (&w * Weekday.days.in'.week)),
+    (Nat0.Fast.Law.addition.commutativity (&q * Weekday.days.in'.week) (&w * Weekday.days.in'.week)),
     &inverted
     in |- *.
-  match (Nat0.Fast.addition.identity (&w * Weekday.days.in'.week)) with | _ vanishing end.
+  match (Nat0.Fast.Law.addition.identity (&w * Weekday.days.in'.week)) with | _ vanishing end.
   mutatis mutandis in &vanishing, &positive |- *.
-  match (Nat0.division.uniqueness _ _ _ _ (conjoin &vanishing, &positive)) with | facto _ end.
+  match (Nat0.Law.division.uniqueness _ _ _ _ (conjoin &vanishing, &positive)) with | facto _ end.
   ipso &facto.
 Qed.
 
@@ -423,7 +425,7 @@ Qed.
  * each of the fourteen cases puts the next January 4 52 or 53 whole weeks
  * further.
  *)
-(* IsoWeekDate.year.length.tabulation *)
+(* IsoWeekDate.Law.year.length.tabulation *)
 Lemma tabulation
   : forall (y : Year),
       Date.day.number (year's.january.fourth (y + 1)%nat_fast) /. Weekday.days.in'.week
@@ -434,7 +436,7 @@ Proof.
   intro y.
   let proof weekday := january.weekday &y.
   extro &weekday.
-  match (Date.year.length.dichotomy &y) with | common | leap end.
+  match (Date.Law.year.length.dichotomy &y) with | common | leap end.
   -
     match (Date.weekday.of'.day.number (Date.days.before.year &y)) with
     | Monday | Tuesday | Wednesday | Thursday | Friday | Saturday | Sunday
@@ -473,7 +475,7 @@ Proof.
                       (week_comparison_less 4 (Identity.reflexivity _))), _).
 Qed.
 
-(* IsoWeekDate.year.length.dichotomy *)
+(* IsoWeekDate.Law.year.length.dichotomy *)
 Theorem dichotomy : forall (y : Year), weeks.in'.year y = 52 \/ weeks.in'.year y = 53.
 Proof.
   intro y.
@@ -486,7 +488,7 @@ Qed.
  * whose January 1 is a Wednesday: each of the fourteen cases of
  * [tabulation] is checked.
  *)
-(* IsoWeekDate.year.length.specification *)
+(* IsoWeekDate.Law.year.length.specification *)
 Theorem specification
   : forall (y : Year),
       weeks.in'.year y = 53
@@ -499,18 +501,18 @@ Proof.
   {
     simpl (~ _) in |- *.
     intro e.
-    let proof f := Option.some.injectivity (congru Nat0.Fast.convert.into.nat.fast, &e).
+    let proof f := Option.Law.some.injectivity (congru Nat0.Fast.convert.into.nat.fast, &e).
     ex &f quodlibet.
   }
   let proof weekday := january.weekday &y.
   extro &weekday.
-  match (Date.year.length.dichotomy &y) with | common | leap end.
+  match (Date.Law.year.length.dichotomy &y) with | common | leap end.
   -
     lemma ordinary : ~ (Date.test.leap y = true).
     {
       simpl (~ _) in |- *.
       intro l.
-      let proof f := modus aequans (Date.year.length.specification &y), &l.
+      let proof f := modus aequans (Date.Law.year.length.specification &y), &l.
       leibniz &common in &f.
       ex &f quodlibet.
     }
@@ -600,7 +602,7 @@ Proof.
   -
     lemma leap_year : Date.test.leap y = true.
     {
-      ipso (modus aequans (Date.year.length.specification &y), &leap).
+      ipso (modus aequans (Date.Law.year.length.specification &y), &leap).
     }
     match (Date.weekday.of'.day.number (Date.days.before.year &y)) with
     | Monday | Tuesday | Wednesday | Thursday | Friday | Saturday | Sunday
@@ -684,7 +686,7 @@ Proof.
 Qed.
 
 (* The whole weeks before January 4 grow by the weeks of the year. *)
-(* IsoWeekDate.year.length.carry *)
+(* IsoWeekDate.Law.year.length.carry *)
 Theorem carry
   : forall (y : Year),
       Date.day.number (year's.january.fourth (y + 1)%nat_fast) /. Weekday.days.in'.week
@@ -698,12 +700,12 @@ Proof.
     ipso &long.
 Qed.
 
-End length. (* IsoWeekDate.year.length *)
+End length. (* IsoWeekDate.Law.year.length *)
 
 (* The next ISO year starts its weeks later by the number of weeks of this
  * one.
  *)
-(* IsoWeekDate.year.succession *)
+(* IsoWeekDate.Law.year.succession *)
 Theorem succession
   : forall (y : Year),
       year's.start (y + 1)%nat_fast = year's.start y + weeks.in'.year y * Weekday.days.in'.week.
@@ -712,36 +714,36 @@ Proof.
   leibniz
     (start.decomposition (&y + 1)%nat_fast), (start.decomposition &y), (year.length.carry &y)
     in |- *.
-  match (Nat0.Fast.multiplication.distributivity.over.addition
+  match (Nat0.Fast.Law.multiplication.distributivity.over.addition
           Weekday.days.in'.week
           (Date.day.number (year's.january.fourth &y) /. Weekday.days.in'.week) (weeks.in'.year &y))
     with | _ distributed end.
   ipso &distributed.
 Qed.
 
-End year. (* IsoWeekDate.year *)
+End year. (* IsoWeekDate.Law.year *)
 
 (* A fact of the length of a week that the proofs below share. *)
-(* IsoWeekDate.week_multiplication_succession *)
+(* IsoWeekDate.Law.week_multiplication_succession *)
 Local Lemma week_multiplication_succession
   : forall (m : Nat0.Fast),
       (m + 1) * Weekday.days.in'.week = m * Weekday.days.in'.week + Weekday.days.in'.week.
 Proof.
   intro m.
-  match (Nat0.Fast.multiplication.distributivity.over.addition Weekday.days.in'.week &m 1)
+  match (Nat0.Fast.Law.multiplication.distributivity.over.addition Weekday.days.in'.week &m 1)
     with | _ distributed end.
-  match (Nat0.Fast.multiplication.identity Weekday.days.in'.week) with | one _ end.
+  match (Nat0.Fast.Law.multiplication.identity Weekday.days.in'.week) with | one _ end.
   leibniz &distributed, &one in |- *.
   quod idem est.
 Qed.
 
-Module week. (* IsoWeekDate.week *)
+Module week. (* IsoWeekDate.Law.week *)
 
 (* Week [k], counted from the week of 0001-01-01, belongs to the ISO year of
  * its Thursday: the Thursday lies in that year, so January 4 of the year is
  * no later than the week, and January 4 of the next year is after it.
  *)
-(* IsoWeekDate.week.boundedness *)
+(* IsoWeekDate.Law.week.boundedness *)
 Theorem boundedness
   : forall (k : Nat0.Fast),
       let y :=
@@ -755,17 +757,17 @@ Proof.
   {
     quod idem est.
   }
-  match (Date.number.boundedness
+  match (Date.Law.number.boundedness
           (Date.convert.from.days (&k * Weekday.days.in'.week + Weekday.convert.into.nat0.fast Weekday.Thursday)))
     with | low high end.
   let &y in &low, &high.
   leibniz
-    (Date.number.retraction (&k * Weekday.days.in'.week + Weekday.convert.into.nat0.fast Weekday.Thursday)),
+    (Date.Law.number.retraction (&k * Weekday.days.in'.week + Weekday.convert.into.nat0.fast Weekday.Thursday)),
     &thursday
     in &low, &high.
   divide et impera.
   -
-    match (Ordered.order.strict.trichotomy
+    match (Ordered.Law.order.strict.trichotomy
             &k (Date.day.number (year's.january.fourth &y) /. Weekday.days.in'.week))
       with | smaller | rest end.
     +
@@ -773,17 +775,17 @@ Proof.
       {
         mutatis mutandis in &smaller |- *.
         ipso
-          (modus aequans (Nat0.division.characterization _ _ _), (Nat0.order.succession _ _ &smaller)).
+          (modus aequans (Nat0.Law.division.characterization _ _ _), (Nat0.Law.order.succession _ _ &smaller)).
       }
       leibniz (january.decomposition &y), (week_multiplication_succession &k) in &t.
       lemma u : 3 + Date.days.before.year y <= 3 + (&k * Weekday.days.in'.week + 3).
       {
         mutatis mutandis in &low |- *.
-        ipso (Nat0.addition.order.monotonicity _ _ _ &low).
+        ipso (Nat0.Law.addition.order.monotonicity _ _ _ &low).
       }
       leibniz
-        (Nat0.Fast.addition.commutativity 3 (Date.days.before.year &y)),
-        (Nat0.Fast.addition.commutativity 3 (&k * Weekday.days.in'.week + 3))
+        (Nat0.Fast.Law.addition.commutativity 3 (Date.days.before.year &y)),
+        (Nat0.Fast.Law.addition.commutativity 3 (&k * Weekday.days.in'.week + 3))
         in &u.
       lemma short
         : &k * Weekday.days.in'.week + 3 + 3 < &k * Weekday.days.in'.week + Weekday.days.in'.week.
@@ -791,8 +793,8 @@ Proof.
         simpl Nat0.Fast.LessThan in |- *.
         exists Nat.Fast.Unity.
         leibniz
-          (Nat0.Fast.addition.associativity (&k * Weekday.days.in'.week + 3) 3 1),
-          (Nat0.Fast.addition.associativity (&k * Weekday.days.in'.week) 3 (3 + 1))
+          (Nat0.Fast.Law.addition.associativity (&k * Weekday.days.in'.week + 3) 3 1),
+          (Nat0.Fast.Law.addition.associativity (&k * Weekday.days.in'.week) 3 (3 + 1))
           in |- *.
         quod idem est.
       }
@@ -802,7 +804,7 @@ Proof.
         <  &k * Weekday.days.in'.week + Weekday.days.in'.week         per &short
         |- g.
       mutatis mutandis in &g.
-      ex (Nat0.order.strict.irreflexivity _ &g) quodlibet.
+      ex (Nat0.Law.order.strict.irreflexivity _ &g) quodlibet.
     +
       match &rest with | same | greater end.
       * ipso (disjoin (symm &same), _).
@@ -811,25 +813,25 @@ Proof.
     lemma s : &k * Weekday.days.in'.week + 3 + 1 <= Date.days.before.year (y + 1)%nat_fast.
     {
       mutatis mutandis in &high |- *.
-      ipso (Nat0.order.succession _ _ &high).
+      ipso (Nat0.Law.order.succession _ _ &high).
     }
     lemma u
       : 3 + (&k * Weekday.days.in'.week + 3 + 1) <= 3 + Date.days.before.year (y + 1)%nat_fast.
     {
       mutatis mutandis in &s |- *.
-      ipso (Nat0.addition.order.monotonicity _ _ _ &s).
+      ipso (Nat0.Law.addition.order.monotonicity _ _ _ &s).
     }
     leibniz
-      (Nat0.Fast.addition.commutativity 3 (&k * Weekday.days.in'.week + 3 + 1)),
-      (Nat0.Fast.addition.commutativity 3 (Date.days.before.year (&y + 1)%nat_fast))
+      (Nat0.Fast.Law.addition.commutativity 3 (&k * Weekday.days.in'.week + 3 + 1)),
+      (Nat0.Fast.Law.addition.commutativity 3 (Date.days.before.year (&y + 1)%nat_fast))
       in &u.
     lemma level
       : &k * Weekday.days.in'.week + 3 + 1 + 3 = (&k + 1) * Weekday.days.in'.week.
     {
       leibniz (week_multiplication_succession &k) in |- *.
       leibniz
-        (Nat0.Fast.addition.associativity (&k * Weekday.days.in'.week + 3) 1 3),
-        (Nat0.Fast.addition.associativity (&k * Weekday.days.in'.week) 3 (1 + 3))
+        (Nat0.Fast.Law.addition.associativity (&k * Weekday.days.in'.week + 3) 1 3),
+        (Nat0.Fast.Law.addition.associativity (&k * Weekday.days.in'.week) 3 (1 + 3))
         in |- *.
       quod idem est.
     }
@@ -838,7 +840,7 @@ Proof.
       : &k + 1 <= Date.day.number (year's.january.fourth (y + 1)%nat_fast) /. Weekday.days.in'.week.
     {
       mutatis mutandis in &u |- *.
-      ipso (modus aequans (Nat0.division.characterization _ _ _), &u).
+      ipso (modus aequans (Nat0.Law.division.characterization _ _ _), &u).
     }
     lemma step : &k < &k + 1.
     {
@@ -846,13 +848,13 @@ Proof.
       exists Nat.Fast.Unity.
       quod idem est.
     }
-    ipso (Closure.Reflexive.right.absorption &step &q).
+    ipso (Closure.Reflexive.Law.right.absorption &step &q).
 Qed.
 
 (* The converse of [boundedness]: a week between the whole weeks of
  * January 4 of [y] and of [y + 1] has its Thursday in [y].
  *)
-(* IsoWeekDate.week.location *)
+(* IsoWeekDate.Law.week.location *)
 Theorem location
   : forall (y : Year) (k : Nat0.Fast),
       Date.day.number (year's.january.fourth y) /. Weekday.days.in'.week <= k
@@ -875,7 +877,7 @@ Proof.
         = Date.day.number (year's.january.fourth y).
     {
       mutatis mutandis in |- *.
-      match (Nat0.division.specification
+      match (Nat0.Law.division.specification
               (Nat0.Fast.convert.into.nat0 (Date.day.number (year's.january.fourth &y)))
               (Nat.Fast.convert.into.nat Weekday.days.in'.week))
       with | facto _ end.
@@ -886,7 +888,7 @@ Proof.
         < Nat0.Fast.Positive Weekday.days.in'.week.
     {
       mutatis mutandis in |- *.
-      match (Nat0.division.specification
+      match (Nat0.Law.division.specification
               (Nat0.Fast.convert.into.nat0 (Date.day.number (year's.january.fourth &y)))
               (Nat.Fast.convert.into.nat Weekday.days.in'.week))
       with | _ facto end.
@@ -900,42 +902,42 @@ Proof.
     {
       leibniz <- &e in |- *.
       mutatis mutandis in &below |- *.
-      ipso (Nat0.addition.order.strict.monotonicity _ _ _ &below).
+      ipso (Nat0.Law.addition.order.strict.monotonicity _ _ _ &below).
     }
     lemma s
       : Date.days.before.year y + 3 + 1 <= &a * Weekday.days.in'.week + Weekday.days.in'.week.
     {
       mutatis mutandis in &inside |- *.
-      ipso (Nat0.order.succession _ _ &inside).
+      ipso (Nat0.Law.order.succession _ _ &inside).
     }
     lemma wide
       : &a * Weekday.days.in'.week + Weekday.days.in'.week
         = &a * Weekday.days.in'.week + 3 + 3 + 1.
     {
       leibniz
-        (Nat0.Fast.addition.associativity (&a * Weekday.days.in'.week + 3) 3 1),
-        (Nat0.Fast.addition.associativity (&a * Weekday.days.in'.week) 3 (3 + 1))
+        (Nat0.Fast.Law.addition.associativity (&a * Weekday.days.in'.week + 3) 3 1),
+        (Nat0.Fast.Law.addition.associativity (&a * Weekday.days.in'.week) 3 (3 + 1))
         in |- *.
       quod idem est.
     }
     leibniz &wide in &s.
     leibniz
-      (Nat0.Fast.addition.commutativity (Date.days.before.year &y + 3) 1),
-      (Nat0.Fast.addition.commutativity (&a * Weekday.days.in'.week + 3 + 3) 1)
+      (Nat0.Fast.Law.addition.commutativity (Date.days.before.year &y + 3) 1),
+      (Nat0.Fast.Law.addition.commutativity (&a * Weekday.days.in'.week + 3 + 3) 1)
       in &s.
     lemma c1 : Date.days.before.year y + 3 <= &a * Weekday.days.in'.week + 3 + 3.
     {
       mutatis mutandis in &s |- *.
-      ipso (Nat0.addition.order.cancellation _ _ _ &s).
+      ipso (Nat0.Law.addition.order.cancellation _ _ _ &s).
     }
     leibniz
-      (Nat0.Fast.addition.commutativity (Date.days.before.year &y) 3),
-      (Nat0.Fast.addition.commutativity (&a * Weekday.days.in'.week + 3) 3)
+      (Nat0.Fast.Law.addition.commutativity (Date.days.before.year &y) 3),
+      (Nat0.Fast.Law.addition.commutativity (&a * Weekday.days.in'.week + 3) 3)
       in &c1.
     lemma c2 : Date.days.before.year y <= &a * Weekday.days.in'.week + 3.
     {
       mutatis mutandis in &c1 |- *.
-      ipso (Nat0.addition.order.cancellation _ _ _ &c1).
+      ipso (Nat0.Law.addition.order.cancellation _ _ _ &c1).
     }
     lemma multiple : &a * Weekday.days.in'.week <= &k * Weekday.days.in'.week.
     {
@@ -943,33 +945,33 @@ Proof.
       - leibniz &same in |- *.
         ipso (disjoin (Identity.reflexivity (&k * Weekday.days.in'.week)), _).
       - leibniz
-          (Nat0.Fast.multiplication.commutativity &a Weekday.days.in'.week),
-          (Nat0.Fast.multiplication.commutativity &k Weekday.days.in'.week)
+          (Nat0.Fast.Law.multiplication.commutativity &a Weekday.days.in'.week),
+          (Nat0.Fast.Law.multiplication.commutativity &k Weekday.days.in'.week)
           in |- *.
         lemma strict : Weekday.days.in'.week * &a < Weekday.days.in'.week * &k.
         {
           mutatis mutandis in &smaller |- *.
-          ipso (Nat0.multiplication.left.order.strict.monotonicity _ _ _ &smaller).
+          ipso (Nat0.Law.multiplication.left.order.strict.monotonicity _ _ _ &smaller).
         }
         ipso (disjoin _, &strict).
     }
     lemma m3 : 3 + &a * Weekday.days.in'.week <= 3 + &k * Weekday.days.in'.week.
     {
       mutatis mutandis in &multiple |- *.
-      ipso (Nat0.addition.order.monotonicity _ _ _ &multiple).
+      ipso (Nat0.Law.addition.order.monotonicity _ _ _ &multiple).
     }
     leibniz
-      (Nat0.Fast.addition.commutativity 3 (&a * Weekday.days.in'.week)),
-      (Nat0.Fast.addition.commutativity 3 (&k * Weekday.days.in'.week))
+      (Nat0.Fast.Law.addition.commutativity 3 (&a * Weekday.days.in'.week)),
+      (Nat0.Fast.Law.addition.commutativity 3 (&k * Weekday.days.in'.week))
       in &m3.
-    ipso (Closure.Reflexive.transitivity _ _ _ &c2 &m3).
+    ipso (Closure.Reflexive.Law.transitivity _ _ _ &c2 &m3).
   -
     lemma t
       : (&k + 1) * Weekday.days.in'.week <= Date.day.number (year's.january.fourth (y + 1)%nat_fast).
     {
       mutatis mutandis in &upper |- *.
       ipso
-        (modus aequans (Nat0.division.characterization _ _ _), (Nat0.order.succession _ _ &upper)).
+        (modus aequans (Nat0.Law.division.characterization _ _ _), (Nat0.Law.order.succession _ _ &upper)).
     }
     leibniz (january.decomposition (&y + 1)%nat_fast), (week_multiplication_succession &k) in &t.
     lemma level
@@ -977,20 +979,20 @@ Proof.
         = &k * Weekday.days.in'.week + 3 + 1 + 3.
     {
       leibniz
-        (Nat0.Fast.addition.associativity (&k * Weekday.days.in'.week + 3) 1 3),
-        (Nat0.Fast.addition.associativity (&k * Weekday.days.in'.week) 3 (1 + 3))
+        (Nat0.Fast.Law.addition.associativity (&k * Weekday.days.in'.week + 3) 1 3),
+        (Nat0.Fast.Law.addition.associativity (&k * Weekday.days.in'.week) 3 (1 + 3))
         in |- *.
       quod idem est.
     }
     leibniz &level in &t.
     leibniz
-      (Nat0.Fast.addition.commutativity (&k * Weekday.days.in'.week + 3 + 1) 3),
-      (Nat0.Fast.addition.commutativity (Date.days.before.year (&y + 1)%nat_fast) 3)
+      (Nat0.Fast.Law.addition.commutativity (&k * Weekday.days.in'.week + 3 + 1) 3),
+      (Nat0.Fast.Law.addition.commutativity (Date.days.before.year (&y + 1)%nat_fast) 3)
       in &t.
     lemma c : &k * Weekday.days.in'.week + 3 + 1 <= Date.days.before.year (y + 1)%nat_fast.
     {
       mutatis mutandis in &t |- *.
-      ipso (Nat0.addition.order.cancellation _ _ _ &t).
+      ipso (Nat0.Law.addition.order.cancellation _ _ _ &t).
     }
     lemma step : &k * Weekday.days.in'.week + 3 < &k * Weekday.days.in'.week + 3 + 1.
     {
@@ -998,13 +1000,13 @@ Proof.
       exists Nat.Fast.Unity.
       quod idem est.
     }
-    ipso (Closure.Reflexive.right.absorption &step &c).
+    ipso (Closure.Reflexive.Law.right.absorption &step &c).
 Qed.
 
 (* The week's place in its ISO year is at most the weeks of that year, by
  * [boundedness] and [year.length.carry].
  *)
-(* IsoWeekDate.week.validity *)
+(* IsoWeekDate.Law.week.validity *)
 Theorem validity
   : forall (k : Nat0.Fast),
       let y :=
@@ -1023,15 +1025,15 @@ Proof.
   lemma restored : &a + Nat0.Fast.sub.saturating &k &a = &k.
   {
     mutatis mutandis in &lower |- *.
-    ipso (Nat0.subtraction.saturating.specification &lower).
+    ipso (Nat0.Law.subtraction.saturating.specification &lower).
   }
   leibniz <- &restored in &upper.
   lemma inner : Nat0.Fast.sub.saturating &k &a < weeks.in'.year &y.
   {
     simpl Nat0.Fast.LessThan in &upper |- *.
     match &upper with | j e end.
-    leibniz (Nat0.Fast.addition.associativity &a (Nat0.Fast.sub.saturating &k &a) (Nat0.Fast.Positive &j)) in &e.
-    match (Nat0.Fast.addition.cancellativity
+    leibniz (Nat0.Fast.Law.addition.associativity &a (Nat0.Fast.sub.saturating &k &a) (Nat0.Fast.Positive &j)) in &e.
+    match (Nat0.Fast.Law.addition.cancellativity
             &a (Nat0.Fast.sub.saturating &k &a + Nat0.Fast.Positive &j) (weeks.in'.year &y))
       with | cancel _ end.
     exists &j.
@@ -1042,21 +1044,24 @@ Proof.
   {
     mutatis mutandis in &inner |- *.
     leibniz
-      (Nat0.successor.specification
+      (Nat0.Law.successor.specification
         (Nat0.sub.saturating (Nat0.Fast.convert.into.nat0 &k) (Nat0.Fast.convert.into.nat0 &a)))
       in |- *.
-    ipso (Nat0.order.succession _ _ &inner).
+    ipso (Nat0.Law.order.succession _ _ &inner).
   }
   simpl test.valid in |- *.
   let proof checked :=
     modus aequans
-      (Ordered.order.reflection
+      (Ordered.Law.order.reflection
         (Nat0.Fast.Positive (Nat0.Fast.successor (Nat0.Fast.sub.saturating &k &a))) (weeks.in'.year &y)),
       &fits.
-  ipso (modus aequans (Assert.specification _), &checked).
+  ipso (modus aequans (Assert.Law.specification _), &checked).
 Qed.
 
-End week. (* IsoWeekDate.week *)
+End week. (* IsoWeekDate.Law.week *)
+
+End Law1. (* IsoWeekDate.Law *)
+Import Law1.
 
 Module convert. (* IsoWeekDate.convert *)
 
@@ -1127,14 +1132,16 @@ Abbreviation max := (Ordered.max compare).
 Definition LessThan := fun (x1 : IsoWeekDate) (x2 : IsoWeekDate) .
   (convert.into.date x1 < convert.into.date x2)%date.
 
-Module conversion. (* IsoWeekDate.conversion *)
+Module Law2. (* IsoWeekDate.Law *)
 
-Module date. (* IsoWeekDate.conversion.date *)
+Module conversion. (* IsoWeekDate.Law.conversion *)
+
+Module date. (* IsoWeekDate.Law.conversion.date *)
 
 (* The start of the ISO year and the whole weeks after it give back the whole
  * weeks of the day number, and the weekday its remainder by 7.
  *)
-(* IsoWeekDate.conversion.date.retraction *)
+(* IsoWeekDate.Law.conversion.date.retraction *)
 Theorem retraction : forall (d : Date), convert.into.date (convert.from.date d) = d.
 Proof.
   intro d.
@@ -1165,22 +1172,22 @@ Proof.
     {
       mutatis mutandis in |- *.
       leibniz
-        (Nat0.successor.specification
+        (Nat0.Law.successor.specification
           (Nat0.sub.saturating (Nat0.Fast.convert.into.nat0 &k) (Nat0.Fast.convert.into.nat0 &a)))
         in |- *.
-      ipso (Nat0.subtraction.saturating.inversion.addition _ _).
+      ipso (Nat0.Law.subtraction.saturating.inversion.addition _ _).
     }
     leibniz &back in |- *.
     simpl Date.weekday in |- *.
-    leibniz (Date.weekdays.specification (Date.day.number &d)) in |- *.
-    match (Nat0.Fast.multiplication.distributivity.over.addition
+    leibniz (Date.Law.weekdays.specification (Date.day.number &d)) in |- *.
+    match (Nat0.Fast.Law.multiplication.distributivity.over.addition
             Weekday.days.in'.week &a (Nat0.Fast.sub.saturating &k &a))
       with | _ distributed end.
     leibniz <- &distributed in |- *.
     lemma restored : &a + Nat0.Fast.sub.saturating &k &a = &k.
     {
       mutatis mutandis in &lower |- *.
-      ipso (Nat0.subtraction.saturating.specification &lower).
+      ipso (Nat0.Law.subtraction.saturating.specification &lower).
     }
     leibniz &restored in |- *.
     lemma e
@@ -1189,7 +1196,7 @@ Proof.
         = Date.day.number d.
     {
       mutatis mutandis in |- *.
-      match (Nat0.division.specification
+      match (Nat0.Law.division.specification
               (Nat0.Fast.convert.into.nat0 (Date.day.number &d))
               (Nat.Fast.convert.into.nat Weekday.days.in'.week))
       with | facto _ end.
@@ -1197,7 +1204,7 @@ Proof.
     }
     let &k in &e.
     leibniz &e in |- *.
-    ipso (Date.number.section &d).
+    ipso (Date.Law.number.section &d).
   }
   ipso facto.
 Qed.
@@ -1207,14 +1214,14 @@ Qed.
  * weeks of the two January 4ths around [x], its Thursday lies in the year of
  * [x], and every part of [x] comes back.
  *)
-(* IsoWeekDate.conversion.date.section *)
+(* IsoWeekDate.Law.conversion.date.section *)
 Theorem section : forall (x : IsoWeekDate), convert.from.date (convert.into.date x) = x.
 Proof.
   intro x.
   match &x with | introduction y w d p end.
   lemma place : Weekday.convert.into.nat0.fast d < Weekday.days.in'.week.
   {
-    match (Nat0.Fast.comparison.specification (Weekday.convert.into.nat0.fast &d) Weekday.days.in'.week)
+    match (Nat0.Fast.Law.comparison.specification (Weekday.convert.into.nat0.fast &d) Weekday.days.in'.week)
       with | strict _ end.
     lemma facto : Nat0.Fast.compare (Weekday.convert.into.nat0.fast d) Weekday.days.in'.week = Comparison.Less.
     {
@@ -1226,16 +1233,16 @@ Proof.
   }
   lemma within : Nat0.Fast.Positive w <= weeks.in'.year y.
   {
-    let proof checked := modus aequans (Assert.specification _), &p.
+    let proof checked := modus aequans (Assert.Law.specification _), &p.
     simpl test.valid in &checked.
     let proof facto :=
-      modus aequans (Ordered.order.reflection (Nat0.Fast.Positive &w) (weeks.in'.year &y)),
+      modus aequans (Ordered.Law.order.reflection (Nat0.Fast.Positive &w) (weeks.in'.year &y)),
         &checked.
     ipso facto.
   }
   lemma restored : Nat0.Fast.sub.saturating w 1 + 1 = Nat0.Fast.Positive w.
   {
-    let proof r := Date.year.antecedence.restoration w.
+    let proof r := Date.Law.year.antecedence.restoration w.
     simpl Date.years.before in &r.
     ipso &r.
   }
@@ -1244,7 +1251,7 @@ Proof.
     : Date.day.number (convert.into.date X)
       = year's.start y + Nat0.Fast.sub.saturating w 1 * Weekday.days.in'.week + Weekday.convert.into.nat0.fast d.
   {
-    let proof facto := Date.number.retraction
+    let proof facto := Date.Law.number.retraction
       (year's.start &y + Nat0.Fast.sub.saturating w 1 * Weekday.days.in'.week
         + Weekday.convert.into.nat0.fast &d).
     ipso facto.
@@ -1256,7 +1263,7 @@ Proof.
         + Weekday.convert.into.nat0.fast d.
   {
     leibniz (start.decomposition &y) in |- *.
-    match (Nat0.Fast.multiplication.distributivity.over.addition
+    match (Nat0.Fast.Law.multiplication.distributivity.over.addition
             Weekday.days.in'.week
             (Date.day.number (year's.january.fourth &y) /. Weekday.days.in'.week) (Nat0.Fast.sub.saturating w 1))
       with | _ distributed end.
@@ -1270,7 +1277,7 @@ Proof.
   {
     intros q v r h.
     mutatis mutandis in &h.
-    match (Nat0.division.uniqueness _ _ (Nat0.Fast.convert.into.nat0 &q) _ (conjoin (refl _), &h))
+    match (Nat0.Law.division.uniqueness _ _ (Nat0.Fast.convert.into.nat0 &q) _ (conjoin (refl _), &h))
     with | quotient remainder end.
     divide et impera.
     - mutatis mutandis in |- *.
@@ -1289,12 +1296,12 @@ Proof.
   {
     leibniz (year.length.carry &y) in |- *.
     leibniz
-      (Nat0.Fast.addition.associativity
+      (Nat0.Fast.Law.addition.associativity
         (Date.day.number (year's.january.fourth &y) /. Weekday.days.in'.week) (Nat0.Fast.sub.saturating w 1) 1),
       &restored
       in |- *.
     mutatis mutandis in &within |- *.
-    ipso (Nat0.addition.order.monotonicity _ _ _ &within).
+    ipso (Nat0.Law.addition.order.monotonicity _ _ _ &within).
   }
   lemma step
     : Date.day.number (year's.january.fourth y) /. Weekday.days.in'.week + Nat0.Fast.sub.saturating w 1
@@ -1304,35 +1311,35 @@ Proof.
     exists Nat.Fast.Unity.
     quod idem est.
   }
-  let proof upper := Closure.Reflexive.right.absorption &step &next.
+  let proof upper := Closure.Reflexive.Law.right.absorption &step &next.
   lemma lower
     : Date.day.number (year's.january.fourth y) /. Weekday.days.in'.week
       <= Date.day.number (year's.january.fourth y) /. Weekday.days.in'.week + Nat0.Fast.sub.saturating w 1.
   {
     leibniz
-      (Nat0.Fast.addition.commutativity
+      (Nat0.Fast.Law.addition.commutativity
         (Date.day.number (year's.january.fourth &y) /. Weekday.days.in'.week) (Nat0.Fast.sub.saturating w 1))
       in |- *.
     mutatis mutandis in |- *.
-    ipso (Nat0.addition.right.order.extensivity _ _).
+    ipso (Nat0.Law.addition.right.order.extensivity _ _).
   }
   match (week.location &y
           (Date.day.number (year's.january.fourth &y) /. Weekday.days.in'.week + Nat0.Fast.sub.saturating w 1)
           &lower &upper)
     with | low high end.
-  match (Date.number.boundedness
+  match (Date.Law.number.boundedness
           (Date.convert.from.days
               ((Date.day.number (year's.january.fourth &y) /. Weekday.days.in'.week + Nat0.Fast.sub.saturating w 1)
                 * Weekday.days.in'.week
                 + Weekday.convert.into.nat0.fast Weekday.Thursday)))
     with | own_low own_high end.
   leibniz
-    (Date.number.retraction
+    (Date.Law.number.retraction
       ((Date.day.number (year's.january.fourth &y) /. Weekday.days.in'.week + Nat0.Fast.sub.saturating w 1)
           * Weekday.days.in'.week
         + Weekday.convert.into.nat0.fast Weekday.Thursday))
     in &own_low, &own_high.
-  let proof found := Date.year.uniqueness &own_low &own_high &low &high.
+  let proof found := Date.Law.year.uniqueness &own_low &own_high &low &high.
   lemma same_year : year (convert.from.date (convert.into.date X)) = year X.
   {
     lemma facto
@@ -1372,14 +1379,14 @@ Proof.
           = Nat0.Fast.sub.saturating w 1.
       {
         mutatis mutandis in |- *.
-        ipso (Nat0.subtraction.saturating.inversion.addition _ _).
+        ipso (Nat0.Law.subtraction.saturating.inversion.addition _ _).
       }
       leibniz
-        (Nat0.Fast.addition.commutativity
+        (Nat0.Fast.Law.addition.commutativity
           (Date.day.number (year's.january.fourth &y) /. Weekday.days.in'.week) (Nat0.Fast.sub.saturating w 1)),
         &inverted
         in |- *.
-      let proof s := Date.year.antecedence.section w.
+      let proof s := Date.Law.year.antecedence.section w.
       simpl Date.years.before in &s.
       ipso &s.
     }
@@ -1391,7 +1398,7 @@ Proof.
     {
       leibniz &retracted in |- *.
       simpl Date.weekday.of'.day.number in |- *.
-      leibniz &remainder, (Weekday.conversion.nat0.fast.retraction &d) in |- *.
+      leibniz &remainder, (Weekday.Law.conversion.nat0.fast.retraction &d) in |- *.
       quod idem est.
     }
     ipso facto.
@@ -1399,7 +1406,7 @@ Proof.
   ipso (extensionality (convert.from.date (convert.into.date &X)) &X &same_year &same_week &same_weekday).
 Qed.
 
-(* IsoWeekDate.conversion.date.injectivity *)
+(* IsoWeekDate.Law.conversion.date.injectivity *)
 Theorem injectivity
   : forall {x1 : IsoWeekDate} {x2 : IsoWeekDate}, convert.into.date x1 = convert.into.date x2 -> x1 = x2.
 Proof.
@@ -1409,16 +1416,16 @@ Proof.
   ipso &f.
 Qed.
 
-End date. (* IsoWeekDate.conversion.date *)
+End date. (* IsoWeekDate.Law.conversion.date *)
 
-End conversion. (* IsoWeekDate.conversion *)
+End conversion. (* IsoWeekDate.Law.conversion *)
 
-Module weekday. (* IsoWeekDate.weekday *)
+Module weekday. (* IsoWeekDate.Law.weekday *)
 
-Module agreement. (* IsoWeekDate.weekday.agreement *)
+Module agreement. (* IsoWeekDate.Law.weekday.agreement *)
 
 (* [convert.from.date] takes the date's weekday as it is. *)
-(* IsoWeekDate.weekday.agreement.forward *)
+(* IsoWeekDate.Law.weekday.agreement.forward *)
 Theorem forward : forall (d : Date), weekday (convert.from.date d) = Date.weekday d.
 Proof.
   intro d.
@@ -1428,38 +1435,38 @@ Qed.
 (* By [conversion.date.section], the weekday of [x] is that of the date
  * [convert.into.date x] read back.
  *)
-(* IsoWeekDate.weekday.agreement.backward *)
+(* IsoWeekDate.Law.weekday.agreement.backward *)
 Theorem backward : forall (x : IsoWeekDate), Date.weekday (convert.into.date x) = weekday x.
 Proof.
   intro x.
   ipso (congru weekday, (conversion.date.section &x)).
 Qed.
 
-End agreement. (* IsoWeekDate.weekday.agreement *)
+End agreement. (* IsoWeekDate.Law.weekday.agreement *)
 
-End weekday. (* IsoWeekDate.weekday *)
+End weekday. (* IsoWeekDate.Law.weekday *)
 
-Module order. (* IsoWeekDate.order *)
+Module order. (* IsoWeekDate.Law.order *)
 
-Module strict. (* IsoWeekDate.order.strict *)
+Module strict. (* IsoWeekDate.Law.order.strict *)
 
-(* IsoWeekDate.order.strict.transitivity *)
+(* IsoWeekDate.Law.order.strict.transitivity *)
 Theorem transitivity
   : forall {x1 : IsoWeekDate} {x2 : IsoWeekDate} {x3 : IsoWeekDate},
       LessThan x1 x2 -> LessThan x2 x3 -> LessThan x1 x3.
 Proof.
   intros x1 x2 x3 h1 h2.
   simpl LessThan in &h1, &h2 |- *.
-  ipso (Date.order.strict.transitivity &h1 &h2).
+  ipso (Date.Law.order.strict.transitivity &h1 &h2).
 Qed.
 
-End strict. (* IsoWeekDate.order.strict *)
+End strict. (* IsoWeekDate.Law.order.strict *)
 
-End order. (* IsoWeekDate.order *)
+End order. (* IsoWeekDate.Law.order *)
 
-Module comparison. (* IsoWeekDate.comparison *)
+Module comparison. (* IsoWeekDate.Law.comparison *)
 
-(* IsoWeekDate.comparison.specification *)
+(* IsoWeekDate.Law.comparison.specification *)
 Theorem specification
   : forall (x1 : IsoWeekDate) (x2 : IsoWeekDate),
       (compare x1 x2 = Comparison.Less <-> LessThan x1 x2)
@@ -1467,7 +1474,7 @@ Theorem specification
 Proof.
   intros x1 x2.
   simpl compare, LessThan in |- *.
-  let proof s := Date.comparison.specification (convert.into.date &x1) (convert.into.date &x2).
+  let proof s := Date.Law.comparison.specification (convert.into.date &x1) (convert.into.date &x2).
   match &s with | strict equality end.
   divide et impera.
   - ipso &strict.
@@ -1478,23 +1485,28 @@ Proof.
       ipso (modus aequans &equality, (congru convert.into.date, &e)).
 Qed.
 
-(* IsoWeekDate.comparison.antisymmetry *)
+(* IsoWeekDate.Law.comparison.antisymmetry *)
 Theorem antisymmetry
   : forall (x1 : IsoWeekDate) (x2 : IsoWeekDate),
       compare x1 x2 = Comparison.transpose (compare x2 x1).
 Proof.
   intros x1 x2.
   simpl compare in |- *.
-  ipso (Date.antisymmetry (convert.into.date &x1) (convert.into.date &x2)).
+  ipso (Date.Law.antisymmetry (convert.into.date &x1) (convert.into.date &x2)).
 Qed.
 
-End comparison. (* IsoWeekDate.comparison *)
+End comparison. (* IsoWeekDate.Law.comparison *)
+
+End Law2. (* IsoWeekDate.Law *)
+Import Law2.
+
+Module Law := Law1 <+ Law2. (* IsoWeekDate.Law *)
 
 Instance IsoWeekDate_ordered
   : Ordered compare LessThan :=
-  {| Ordered.transitivity := @order.strict.transitivity
-   ; Ordered.specification := comparison.specification
-   ; Ordered.antisymmetry := comparison.antisymmetry |}.
+  {| Ordered.transitivity := @IsoWeekDate.Law.order.strict.transitivity
+   ; Ordered.specification := IsoWeekDate.Law.comparison.specification
+   ; Ordered.antisymmetry := IsoWeekDate.Law.comparison.antisymmetry |}.
 
 End IsoWeekDate. (* IsoWeekDate *)
 

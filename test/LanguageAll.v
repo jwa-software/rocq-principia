@@ -73,23 +73,23 @@ Example language_all_parses_imp_conditional
 Example language_all_delivers_imp_hoare_soundness
   : forall (p : Imp.Assertion) (c : Imp) (q : Imp.Assertion),
       Imp.Hoare.Derivable p c q -> Imp.Hoare.Valid p c q
-  := Imp.Hoare.soundness.
+  := Imp.Hoare.Law.soundness.
 
 Example language_all_delivers_imp_hoare_precondition_weakest_characterization
   : forall (p : Imp.Assertion) (c : Imp) (q : Imp.Assertion),
       Imp.Hoare.Valid p c q
       <-> (forall (s : Imp.State), p s -> Imp.Hoare.Precondition.Weakest c q s)
-  := Imp.Hoare.precondition.weakest.characterization.
+  := Imp.Hoare.Law.precondition.weakest.characterization.
 
 Example language_all_delivers_imp_hoare_precondition_weakest_derivability
   : forall (c : Imp) (q : Imp.Assertion),
       Imp.Hoare.Derivable (Imp.Hoare.Precondition.Weakest c q) c q
-  := Imp.Hoare.precondition.weakest.derivability.
+  := Imp.Hoare.Law.precondition.weakest.derivability.
 
 Example language_all_delivers_imp_hoare_completeness
   : forall (p : Imp.Assertion) (c : Imp) (q : Imp.Assertion),
       Imp.Hoare.Valid p c q -> Imp.Hoare.Derivable p c q
-  := Imp.Hoare.completeness.
+  := Imp.Hoare.Law.completeness.
 
 Example language_all_computes_imp_hoare_annotated_erase
   : Imp.Hoare.Annotated.erase
@@ -102,13 +102,13 @@ Example language_all_delivers_imp_hoare_annotated_conditions_soundness
   : forall (c : Imp.Hoare.Annotated) (q : Imp.Assertion),
       Imp.Hoare.Annotated.Conditions c q
       -> Imp.Hoare.Derivable (Imp.Hoare.Annotated.Precondition c q) (Imp.Hoare.Annotated.erase c) q
-  := Imp.Hoare.Annotated.conditions.soundness.
+  := Imp.Hoare.Annotated.Law.conditions.soundness.
 
 Example language_all_delivers_imp_hoare_valid
   : ({{ fun (s : Imp.State) . s Nat0.Zero = 1%z }}
        imp<{ skip }>
      {{ fun (s : Imp.State) . s Nat0.Zero = 1%z }})%imp
-  := Imp.Hoare.soundness _ _ _ (Imp.Hoare.Derivable.skip _).
+  := Imp.Hoare.Law.soundness _ _ _ (Imp.Hoare.Derivable.skip _).
 
 Example language_all_delivers_imp_hoare_derivable_assignment
   : Imp.Hoare.Derivable
@@ -120,17 +120,17 @@ Example language_all_delivers_imp_hoare_derivable_assignment
 Example language_all_delivers_imp_execution_determinism
   : forall (c : Imp) (s : Imp.State) (t : Imp.State) (u : Imp.State),
       Imp.Execution c s t -> Imp.Execution c s u -> t = u
-  := Imp.execution.determinism.
+  := Imp.Law.execution.determinism.
 
 Example language_all_delivers_imp_execution_reduction
   : forall (c : Imp) (s : Imp.State) (t : Imp.State),
       Imp.Execution c s t -> Imp.Reduction (c, s)%prod (Imp.Skip, t)%prod
-  := Imp.execution.reduction.
+  := Imp.Law.execution.reduction.
 
 Example language_all_delivers_imp_reduction_execution
   : forall (c : Imp) (s : Imp.State) (t : Imp.State),
       Imp.Reduction (c, s)%prod (Imp.Skip, t)%prod -> Imp.Execution c s t
-  := Imp.reduction.execution.
+  := Imp.Law.reduction.execution.
 
 Example language_all_computes_memory_heap_block
   : Map.Sorted.find 6%z (Memory.Heap.block 5%z (List.Plus.Cons 7%z (List.Plus.One 8%z)))
@@ -149,25 +149,25 @@ Example language_all_delivers_memory_heap_union_retrieval
       Map.Sorted.find a (Memory.Heap.union h1 h2)
       = Option.adjoin (fun (v1 : Integer) (v2 : Integer) . v1)
           (Map.Sorted.find a h1) (Map.Sorted.find a h2)
-  := Memory.Heap.union.retrieval.
+  := Memory.Heap.Law.union.retrieval.
 
 Example language_all_delivers_memory_heap_disjointness_symmetry
   : forall (h1 : Memory.Heap) (h2 : Memory.Heap),
       Memory.Heap.Disjoint h1 h2 -> Memory.Heap.Disjoint h2 h1
-  := Memory.Heap.disjointness.symmetry.
+  := Memory.Heap.Law.disjointness.symmetry.
 
 Example language_all_delivers_memory_heap_union_commutativity
   : forall (h1 : Memory.Heap) (h2 : Memory.Heap),
       Memory.Heap.Disjoint h1 h2
       -> Map.Sorted.Equivalent (Memory.Heap.union h1 h2) (Memory.Heap.union h2 h1)
-  := Memory.Heap.union.commutativity.
+  := Memory.Heap.Law.union.commutativity.
 
 Example language_all_delivers_memory_heap_union_associativity
   : forall (h1 : Memory.Heap) (h2 : Memory.Heap) (h3 : Memory.Heap),
       Map.Sorted.Equivalent
         (Memory.Heap.union (Memory.Heap.union h1 h2) h3)
         (Memory.Heap.union h1 (Memory.Heap.union h2 h3))
-  := Memory.Heap.union.associativity.
+  := Memory.Heap.Law.union.associativity.
 
 Example language_all_delivers_imp_pointer
   : Imp.Pointer
@@ -221,20 +221,20 @@ Example language_all_delivers_imp_pointer_execution_fault
 
 Example language_all_delivers_imp_pointer_assertion_empty
   : Imp.Pointer.Assertion.Empty (fun (n : Nat0) . 0%z) Memory.Heap.empty
-  := Map.Sorted.equivalence.reflexivity _.
+  := Map.Sorted.Law.equivalence.reflexivity _.
 
 Example language_all_delivers_imp_pointer_assertion_points_to
   : Imp.Pointer.Assertion.PointsTo
       (Imp.Arithmetic.Number 5%z) (List.Plus.One (Imp.Arithmetic.Number 7%z))
       (fun (n : Nat0) . 0%z) (Memory.Heap.block 5%z (List.Plus.One 7%z))
-  := Map.Sorted.equivalence.reflexivity _.
+  := Map.Sorted.Law.equivalence.reflexivity _.
 
 Example language_all_delivers_imp_pointer_assertion_conjunction_separating_commutativity
   : forall (p : Imp.Pointer.Assertion) (q : Imp.Pointer.Assertion) (s : Imp.State)
       (h : Memory.Heap),
       Imp.Pointer.Assertion.Conjunction.Separating p q s h
       -> Imp.Pointer.Assertion.Conjunction.Separating q p s h
-  := Imp.Pointer.Assertion.conjunction.separating.commutativity.
+  := Imp.Pointer.Assertion.Law.conjunction.separating.commutativity.
 
 Example language_all_delivers_imp_pointer_assertion_conjunction_separating_associativity
   : forall (p : Imp.Pointer.Assertion) (q : Imp.Pointer.Assertion) (r : Imp.Pointer.Assertion)
@@ -243,7 +243,7 @@ Example language_all_delivers_imp_pointer_assertion_conjunction_separating_assoc
         (Imp.Pointer.Assertion.Conjunction.Separating p q) r s h
       <-> Imp.Pointer.Assertion.Conjunction.Separating
             p (Imp.Pointer.Assertion.Conjunction.Separating q r) s h
-  := Imp.Pointer.Assertion.conjunction.separating.associativity.
+  := Imp.Pointer.Assertion.Law.conjunction.separating.associativity.
 
 Example language_all_delivers_imp_pointer_separation_frame
   : forall (p : Imp.Pointer.Assertion) (q : Imp.Pointer.Assertion) (r : Imp.Pointer.Assertion)
@@ -252,7 +252,7 @@ Example language_all_delivers_imp_pointer_separation_frame
       -> Imp.Pointer.Separation.Valid
            (Imp.Pointer.Assertion.Conjunction.Separating p r) c
            (Imp.Pointer.Assertion.Conjunction.Separating q r)
-  := Imp.Pointer.Separation.frame.
+  := Imp.Pointer.Separation.Law.frame.
 
 Example language_all_delivers_imp_pointer_separation_derivable_mutation
   : Imp.Pointer.Separation.Derivable
@@ -268,7 +268,7 @@ Example language_all_delivers_imp_pointer_separation_derivable_mutation
 Example language_all_delivers_imp_pointer_separation_soundness
   : forall (p : Imp.Pointer.Assertion) (c : Imp.Pointer) (q : Imp.Pointer.Assertion),
       Imp.Pointer.Separation.Derivable p c q -> Imp.Pointer.Separation.Valid p c q
-  := Imp.Pointer.Separation.soundness.
+  := Imp.Pointer.Separation.Law.soundness.
 
 Example language_all_parses_imp_pointer_lookup
   : pointer<{ #Nat0.Zero := [#Nat0.Zero + 1] }>
@@ -441,7 +441,7 @@ Proof.
       match &g1 with | g2 g3 end.
       match &g3 with | g4 g5 end.
       let proof g6
-        := Imp.Pointer.Assertion.conjunction.separating.commutativity &am &bn &s &h &g5.
+        := Imp.Pointer.Assertion.Law.conjunction.separating.commutativity &am &bn &s &h &g5.
       simpl Imp.Pointer.Assertion.Conjunction.Separating in &g6 |- *.
       match &g6 with | h1 k1 end.
       match &k1 with | h2 k2 end.
@@ -474,7 +474,7 @@ Proof.
       let proof ba : (&bn ** &am)%imp_pointer &s &h
         := Exists.introduction &h1
              (Exists.introduction &h2 (conjoin &j, (conjoin &e, (conjoin &x1, &y5)))).
-      let proof ab := Imp.Pointer.Assertion.conjunction.separating.commutativity &bn &am &s &h &ba.
+      let proof ab := Imp.Pointer.Assertion.Law.conjunction.separating.commutativity &bn &am &s &h &ba.
       ipso (conjoin &y0, (conjoin &y2, (conjoin &y4, (conjoin &x0, &ab)))).
     }
     ipso (Imp.Pointer.Separation.Derivable.consequence _ _ _ _ _ &pre
@@ -621,7 +621,7 @@ Proof.
       match &g3 with | g4 g5 end.
       match &g5 with | g6 g7 end.
       let proof g8
-        := Imp.Pointer.Assertion.conjunction.separating.commutativity &an &bn &s &h &g7.
+        := Imp.Pointer.Assertion.Law.conjunction.separating.commutativity &an &bn &s &h &g7.
       simpl Imp.Pointer.Assertion.Conjunction.Separating in &g8 |- *.
       match &g8 with | h1 k1 end.
       match &k1 with | h2 k2 end.
@@ -665,7 +665,7 @@ Proof.
       let proof ba : (&bm ** &an)%imp_pointer &s &h
         := Exists.introduction &h1
              (Exists.introduction &h2 (conjoin &j, (conjoin &e, (conjoin &x', &y7)))).
-      ipso (Imp.Pointer.Assertion.conjunction.separating.commutativity &bm &an &s &h &ba).
+      ipso (Imp.Pointer.Assertion.Law.conjunction.separating.commutativity &bm &an &s &h &ba).
     }
     ipso (Imp.Pointer.Separation.Derivable.consequence _ _ _ _ _ &pre
             (Imp.Pointer.Separation.Derivable.frame _ _ &r _
@@ -730,43 +730,43 @@ Example language_all_delivers_lambda_renaming_extensionality
   : forall (r : Nat0 -> Nat0) (r' : Nat0 -> Nat0),
       (forall (n : Nat0), r n = r' n)
       -> forall (t : Lambda), Lambda.rename r t = Lambda.rename r' t
-  := Lambda.renaming.extensionality.
+  := Lambda.Law.renaming.extensionality.
 
 Example language_all_delivers_lambda_renaming_identity
   : forall (t : Lambda), Lambda.rename (fun (n : Nat0) . n) t = t
-  := Lambda.renaming.identity.
+  := Lambda.Law.renaming.identity.
 
 Example language_all_delivers_lambda_renaming_composition
   : forall (r : Nat0 -> Nat0) (r' : Nat0 -> Nat0) (t : Lambda),
       Lambda.rename r (Lambda.rename r' t) = Lambda.rename (fun (n : Nat0) . r (r' n)) t
-  := Lambda.renaming.composition.
+  := Lambda.Law.renaming.composition.
 
 Example language_all_delivers_lambda_renaming_composition_substitution
   : forall (r : Nat0 -> Nat0) (s : Nat0 -> Lambda) (t : Lambda),
       Lambda.rename r (Lambda.substitute s t)
       = Lambda.substitute (fun (n : Nat0) . Lambda.rename r (s n)) t
-  := Lambda.renaming.composition.substitution.
+  := Lambda.Law.renaming.composition.substitution.
 
 Example language_all_delivers_lambda_substitution_extensionality
   : forall (s : Nat0 -> Lambda) (s' : Nat0 -> Lambda),
       (forall (n : Nat0), s n = s' n)
       -> forall (t : Lambda), Lambda.substitute s t = Lambda.substitute s' t
-  := Lambda.substitution.extensionality.
+  := Lambda.Law.substitution.extensionality.
 
 Example language_all_delivers_lambda_substitution_identity
   : forall (t : Lambda), Lambda.substitute Lambda.Index t = t
-  := Lambda.substitution.identity.
+  := Lambda.Law.substitution.identity.
 
 Example language_all_delivers_lambda_substitution_composition_renaming
   : forall (s : Nat0 -> Lambda) (r : Nat0 -> Nat0) (t : Lambda),
       Lambda.substitute s (Lambda.rename r t) = Lambda.substitute (fun (n : Nat0) . s (r n)) t
-  := Lambda.substitution.composition.renaming.
+  := Lambda.Law.substitution.composition.renaming.
 
 Example language_all_delivers_lambda_substitution_composition
   : forall (s : Nat0 -> Lambda) (s' : Nat0 -> Lambda) (t : Lambda),
       Lambda.substitute s (Lambda.substitute s' t)
       = Lambda.substitute (fun (n : Nat0) . Lambda.substitute s (s' n)) t
-  := Lambda.substitution.composition.
+  := Lambda.Law.substitution.composition.
 
 Example language_all_computes_lambda_instantiate
   : Lambda.instantiate (Lambda.Index 7%n0)
@@ -792,76 +792,76 @@ Example language_all_delivers_lambda_instantiation_renaming
   : forall (r : Nat0 -> Nat0) (u : Lambda) (b : Lambda),
       Lambda.rename r (Lambda.instantiate u b)
       = Lambda.instantiate (Lambda.rename r u) (Lambda.rename (Binding.De.Bruijn.lift r) b)
-  := Lambda.instantiation.renaming.
+  := Lambda.Law.instantiation.renaming.
 
 Example language_all_delivers_lambda_instantiation_substitution
   : forall (s : Nat0 -> Lambda) (u : Lambda) (b : Lambda),
       Lambda.substitute s (Lambda.instantiate u b)
       = Lambda.instantiate (Lambda.substitute s u) (Lambda.substitute (Lambda.lift s) b)
-  := Lambda.instantiation.substitution.
+  := Lambda.Law.instantiation.substitution.
 
 Example language_all_delivers_lambda_parallel_reflexivity
   : forall (t : Lambda), Lambda.Parallel t t
-  := Lambda.parallel.reflexivity.
+  := Lambda.Law.parallel.reflexivity.
 
 Example language_all_delivers_lambda_parallel_inclusion
   : forall (t : Lambda) (u : Lambda), Lambda.Step t u -> Lambda.Parallel t u
-  := Lambda.parallel.inclusion.
+  := Lambda.Law.parallel.inclusion.
 
 Example language_all_delivers_lambda_parallel_renaming
   : forall (r : Nat0 -> Nat0) (t : Lambda) (t' : Lambda),
       Lambda.Parallel t t' -> Lambda.Parallel (Lambda.rename r t) (Lambda.rename r t')
-  := Lambda.parallel.renaming.
+  := Lambda.Law.parallel.renaming.
 
 Example language_all_delivers_lambda_parallel_substitution
   : forall (s : Nat0 -> Lambda) (s' : Nat0 -> Lambda) (t : Lambda) (t' : Lambda),
       Lambda.Parallel t t' -> (forall (n : Nat0), Lambda.Parallel (s n) (s' n))
       -> Lambda.Parallel (Lambda.substitute s t) (Lambda.substitute s' t')
-  := Lambda.parallel.substitution.
+  := Lambda.Law.parallel.substitution.
 
 Example language_all_delivers_lambda_parallel_triangle
   : forall (t : Lambda) (u : Lambda), Lambda.Parallel t u -> Lambda.Parallel u (Lambda.develop t)
-  := Lambda.parallel.triangle.
+  := Lambda.Law.parallel.triangle.
 
 Example language_all_delivers_lambda_parallel_diamond
   : forall (t : Lambda) (u : Lambda) (v : Lambda),
       Lambda.Parallel t u -> Lambda.Parallel t v
       -> forsome (w : Lambda), Lambda.Parallel u w /\ Lambda.Parallel v w
-  := Lambda.parallel.diamond.
+  := Lambda.Law.parallel.diamond.
 
 Example language_all_delivers_lambda_reduction_reflexivity
   : forall (t : Lambda), Lambda.Reduction t t
-  := Lambda.reduction.reflexivity.
+  := Lambda.Law.reduction.reflexivity.
 
 Example language_all_delivers_lambda_reduction_inclusion
   : forall (t : Lambda) (u : Lambda), Lambda.Step t u -> Lambda.Reduction t u
-  := Lambda.reduction.inclusion.
+  := Lambda.Law.reduction.inclusion.
 
 Example language_all_delivers_lambda_reduction_transitivity
   : forall (t : Lambda) (u : Lambda) (v : Lambda),
       Lambda.Reduction t u -> Lambda.Reduction u v -> Lambda.Reduction t v
-  := Lambda.reduction.transitivity.
+  := Lambda.Law.reduction.transitivity.
 
 Example language_all_delivers_lambda_reduction_congruence_application
   : forall (f : Lambda) (f' : Lambda) (u : Lambda) (u' : Lambda),
       Lambda.Reduction f f' -> Lambda.Reduction u u'
       -> Lambda.Reduction (Lambda.Application f u) (Lambda.Application f' u')
-  := Lambda.reduction.congruence.application.
+  := Lambda.Law.reduction.congruence.application.
 
 Example language_all_delivers_lambda_reduction_congruence_abstraction
   : forall (b : Lambda) (b' : Lambda),
       Lambda.Reduction b b' -> Lambda.Reduction (Lambda.Abstraction b) (Lambda.Abstraction b')
-  := Lambda.reduction.congruence.abstraction.
+  := Lambda.Law.reduction.congruence.abstraction.
 
 Example language_all_delivers_lambda_reduction_parallel
   : forall (t : Lambda) (u : Lambda), Lambda.Parallel t u -> Lambda.Reduction t u
-  := Lambda.reduction.parallel.
+  := Lambda.Law.reduction.parallel.
 
 Example language_all_delivers_lambda_reduction_confluence
   : forall (t : Lambda) (u : Lambda) (v : Lambda),
       Lambda.Reduction t u -> Lambda.Reduction t v
       -> forsome (w : Lambda), Lambda.Reduction u w /\ Lambda.Reduction v w
-  := Lambda.reduction.confluence.
+  := Lambda.Law.reduction.confluence.
 
 Example language_all_delivers_lambda_simple
   : Lambda.Simple
@@ -876,7 +876,7 @@ Example language_all_parses_lambda_simple_arrow
 
 Example language_all_delivers_lambda_simple_arrow_left_acyclicity
   : forall (a : Lambda.Simple) (b : Lambda.Simple), ~ (Lambda.Simple.Arrow a b = a)
-  := Lambda.Simple.arrow.left.acyclicity.
+  := Lambda.Simple.Law.arrow.left.acyclicity.
 
 Example language_all_delivers_lambda_simple_typing
   : Lambda.Simple.Typing (fun (n : Nat0) . None)
@@ -896,52 +896,52 @@ Example language_all_delivers_lambda_simple_typing_renaming
       (t : Lambda) (a : Lambda.Simple),
       (forall (n : Nat0) (b : Lambda.Simple), c n = Some b -> d (r n) = Some b)
       -> Lambda.Simple.Typing c t a -> Lambda.Simple.Typing d (Lambda.rename r t) a
-  := Lambda.Simple.typing.renaming.
+  := Lambda.Simple.Law.typing.renaming.
 
 Example language_all_delivers_lambda_simple_typing_weakening
   : forall (c : Lambda.Simple.Context) (t : Lambda) (a : Lambda.Simple) (b : Lambda.Simple),
       Lambda.Simple.Typing c t a
       -> Lambda.Simple.Typing
            (Binding.De.Bruijn.extend (Some b) c) (Lambda.rename Nat0.increment t) a
-  := Lambda.Simple.typing.weakening.
+  := Lambda.Simple.Law.typing.weakening.
 
 Example language_all_delivers_lambda_simple_typing_substitution
   : forall (s : Nat0 -> Lambda) (c : Lambda.Simple.Context) (d : Lambda.Simple.Context)
       (t : Lambda) (a : Lambda.Simple),
       (forall (n : Nat0) (b : Lambda.Simple), c n = Some b -> Lambda.Simple.Typing d (s n) b)
       -> Lambda.Simple.Typing c t a -> Lambda.Simple.Typing d (Lambda.substitute s t) a
-  := Lambda.Simple.typing.substitution.
+  := Lambda.Simple.Law.typing.substitution.
 
 Example language_all_delivers_lambda_simple_typing_instantiation
   : forall (c : Lambda.Simple.Context) (t : Lambda) (u : Lambda)
       (a : Lambda.Simple) (b : Lambda.Simple),
       Lambda.Simple.Typing (Binding.De.Bruijn.extend (Some a) c) t b
       -> Lambda.Simple.Typing c u a -> Lambda.Simple.Typing c (Lambda.instantiate u t) b
-  := Lambda.Simple.typing.instantiation.
+  := Lambda.Simple.Law.typing.instantiation.
 
 Example language_all_delivers_lambda_simple_typing_preservation_step
   : forall (c : Lambda.Simple.Context) (t : Lambda) (u : Lambda) (a : Lambda.Simple),
       Lambda.Simple.Typing c t a -> Lambda.Step t u -> Lambda.Simple.Typing c u a
-  := Lambda.Simple.typing.preservation.step.
+  := Lambda.Simple.Law.typing.preservation.step.
 
 Example language_all_delivers_lambda_simple_typing_preservation_reduction
   : forall (c : Lambda.Simple.Context) (t : Lambda) (u : Lambda) (a : Lambda.Simple),
       Lambda.Simple.Typing c t a -> Lambda.Reduction t u -> Lambda.Simple.Typing c u a
-  := Lambda.Simple.typing.preservation.reduction.
+  := Lambda.Simple.Law.typing.preservation.reduction.
 
 Example language_all_delivers_lambda_simple_typing_progress
   : forall (t : Lambda) (a : Lambda.Simple),
       Lambda.Simple.Typing (fun (n : Nat0) . None) t a
       -> (forsome (b : Lambda), t = Lambda.Abstraction b)
          \/ (forsome (u : Lambda), Lambda.Step t u)
-  := Lambda.Simple.typing.progress.
+  := Lambda.Simple.Law.typing.progress.
 
 Example language_all_delivers_lambda_simple_typing_self_application_untypability
   : forall (c : Lambda.Simple.Context) (a : Lambda.Simple),
       ~ Lambda.Simple.Typing c
           (Lambda.Abstraction (Lambda.Application (Lambda.Index 0%n0) (Lambda.Index 0%n0)))
           a
-  := Lambda.Simple.typing.self.application.untypability.
+  := Lambda.Simple.Law.typing.self.application.untypability.
 
 Example language_all_delivers_lambda_neutral
   : Lambda.Neutral (Lambda.Application (Lambda.Index 0%n0) (Lambda.Index 1%n0))
@@ -950,12 +950,12 @@ Example language_all_delivers_lambda_neutral
 Example language_all_delivers_lambda_step_renaming
   : forall (r : Nat0 -> Nat0) (t : Lambda) (u : Lambda),
       Lambda.Step t u -> Lambda.Step (Lambda.rename r t) (Lambda.rename r u)
-  := Lambda.step.renaming.
+  := Lambda.Law.step.renaming.
 
 Example language_all_delivers_lambda_step_substitution
   : forall (s : Nat0 -> Lambda) (t : Lambda) (u : Lambda),
       Lambda.Step t u -> Lambda.Step (Lambda.substitute s t) (Lambda.substitute s u)
-  := Lambda.step.substitution.
+  := Lambda.Law.step.substitution.
 
 Example language_all_computes_lambda_simple_reducible
   : Lambda.Simple.Reducible (Lambda.Simple.Base 0%n0) (Lambda.Index 0%n0)
@@ -965,27 +965,27 @@ Example language_all_computes_lambda_simple_reducible
 Example language_all_delivers_lambda_simple_reducibility_step
   : forall (a : Lambda.Simple) (t : Lambda) (u : Lambda),
       Lambda.Simple.Reducible a t -> Lambda.Step t u -> Lambda.Simple.Reducible a u
-  := Lambda.Simple.reducibility.step.
+  := Lambda.Simple.Law.reducibility.step.
 
 Example language_all_delivers_lambda_simple_reducibility_normalization
   : forall (a : Lambda.Simple) (t : Lambda),
       Lambda.Simple.Reducible a t -> Lambda.Normalizing.Strong t
-  := Lambda.Simple.reducibility.normalization.
+  := Lambda.Simple.Law.reducibility.normalization.
 
 Example language_all_delivers_lambda_simple_reducibility_neutrality
   : forall (a : Lambda.Simple) (t : Lambda),
       Lambda.Neutral t
       -> (forall (u : Lambda), Lambda.Step t u -> Lambda.Simple.Reducible a u)
       -> Lambda.Simple.Reducible a t
-  := Lambda.Simple.reducibility.neutrality.
+  := Lambda.Simple.Law.reducibility.neutrality.
 
 Example language_all_delivers_lambda_simple_typing_normalization_strong
   : forall (c : Lambda.Simple.Context) (t : Lambda) (a : Lambda.Simple),
       Lambda.Simple.Typing c t a -> Lambda.Normalizing.Strong t
-  := Lambda.Simple.typing.normalization.strong.
+  := Lambda.Simple.Law.typing.normalization.strong.
 
 Example language_all_delivers_lambda_normalizing_strong
   : Lambda.Normalizing.Strong (Lambda.Abstraction (Lambda.Index 0%n0))
-  := Lambda.Simple.typing.normalization.strong (fun (n : Nat0) . None) _ _
+  := Lambda.Simple.Law.typing.normalization.strong (fun (n : Nat0) . None) _ _
        (Lambda.Simple.Typing.abstraction _ _ (Lambda.Simple.Base 0%n0) _
          (Lambda.Simple.Typing.index _ 0%n0 _ (Identity.reflexivity _))).

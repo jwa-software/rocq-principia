@@ -54,39 +54,6 @@ Definition half := 10000000000000000000000000000000%nat_fast.
 (* I32.Width.beyond *)
 Definition beyond := 110000000000000000000000000000000%nat_fast.
 
-Module half. (* I32.Width.half *)
-
-(* I32.Width.half.exceedance *)
-Theorem exceedance : (1 < Nat0.Fast.Positive half)%nat0_fast.
-Proof.
-  match
-    (Nat0.Fast.comparison.specification 1%nat0_fast (Nat0.Fast.Positive half))
-    with | strict _ end.
-  ipso (modus aequans &strict, (refl Comparison.Less)).
-Qed.
-
-End half. (* I32.Width.half *)
-
-Module modulus. (* I32.Width.modulus *)
-
-(* I32.Width.modulus.specification *)
-Theorem specification : modulus = (half + half)%nat_fast.
-Proof.
-  quod idem est.
-Qed.
-
-End modulus. (* I32.Width.modulus *)
-
-Module beyond. (* I32.Width.beyond *)
-
-(* I32.Width.beyond.specification *)
-Theorem specification : beyond = (modulus + half)%nat_fast.
-Proof.
-  quod idem est.
-Qed.
-
-End beyond. (* I32.Width.beyond *)
-
 Module bit. (* I32.Width.bit *)
 
 (* I32.Width.bit.highest *)
@@ -129,29 +96,92 @@ Definition right := Word.W32.shift.right.signed.
 
 End shift. (* I32.Width.shift *)
 
-Module conversion. (* I32.Width.conversion *)
+Module Law. (* I32.Width.Law *)
 
-(* I32.Width.conversion.boundedness *)
-Definition boundedness := Word.W32.conversion.nat0.fast.boundedness.
-(* I32.Width.conversion.reduction *)
-Definition reduction := Word.W32.conversion.nat0.fast.reduction.
-(* I32.Width.conversion.section *)
-Definition section := Word.W32.conversion.nat0.fast.section.
+Module half. (* I32.Width.Law.half *)
 
-Module highest. (* I32.Width.conversion.highest *)
+(* I32.Width.Law.half.exceedance *)
+Theorem exceedance : (1 < Nat0.Fast.Positive half)%nat0_fast.
+Proof.
+  match
+    (Nat0.Fast.Law.comparison.specification 1%nat0_fast (Nat0.Fast.Positive half))
+    with | strict _ end.
+  ipso (modus aequans &strict, (refl Comparison.Less)).
+Qed.
 
-(* I32.Width.conversion.highest.clear *)
-Definition clear := Word.W32.conversion.nat0.fast.highest.clear.
-(* I32.Width.conversion.highest.set *)
-Definition set := Word.W32.conversion.nat0.fast.highest.set.
+End half. (* I32.Width.Law.half *)
 
-End highest. (* I32.Width.conversion.highest *)
+Module modulus. (* I32.Width.Law.modulus *)
 
-Module shifting. (* I32.Width.conversion.shifting *)
+(* I32.Width.Law.modulus.specification *)
+Theorem specification : modulus = (half + half)%nat_fast.
+Proof.
+  quod idem est.
+Qed.
 
-Module right. (* I32.Width.conversion.shifting.right *)
+End modulus. (* I32.Width.Law.modulus *)
 
-(* I32.Width.conversion.shifting.right.halving *)
+Module beyond. (* I32.Width.Law.beyond *)
+
+(* I32.Width.Law.beyond.specification *)
+Theorem specification : beyond = (modulus + half)%nat_fast.
+Proof.
+  quod idem est.
+Qed.
+
+End beyond. (* I32.Width.Law.beyond *)
+
+Module conversion. (* I32.Width.Law.conversion *)
+
+(* I32.Width.Law.conversion.boundedness *)
+Theorem boundedness
+  : forall (x : Bits), (convert.into.nat0.fast x < Nat0.Fast.Positive modulus)%nat0_fast.
+Proof.
+  ipso Word.W32.Law.conversion.nat0.fast.boundedness.
+Qed.
+
+(* I32.Width.Law.conversion.reduction *)
+Theorem reduction
+  : forall (n : Nat0.Fast),
+      convert.into.nat0.fast (convert.from.nat0.fast n) = (n %. modulus)%nat0_fast.
+Proof.
+  ipso Word.W32.Law.conversion.nat0.fast.reduction.
+Qed.
+
+(* I32.Width.Law.conversion.section *)
+Theorem section
+  : forall (x : Bits), convert.from.nat0.fast (convert.into.nat0.fast x) = x.
+Proof.
+  ipso Word.W32.Law.conversion.nat0.fast.section.
+Qed.
+
+Module highest. (* I32.Width.Law.conversion.highest *)
+
+(* I32.Width.Law.conversion.highest.clear *)
+Theorem clear
+  : forall (x : Bits),
+      bit.highest x = Bit.Zero ->
+      (convert.into.nat0.fast x < Nat0.Fast.Positive half)%nat0_fast.
+Proof.
+  ipso Word.W32.Law.conversion.nat0.fast.highest.clear.
+Qed.
+
+(* I32.Width.Law.conversion.highest.set *)
+Theorem set
+  : forall (x : Bits),
+      bit.highest x = Bit.One ->
+      (Nat0.Fast.Positive half <= convert.into.nat0.fast x)%nat0_fast.
+Proof.
+  ipso Word.W32.Law.conversion.nat0.fast.highest.set.
+Qed.
+
+End highest. (* I32.Width.Law.conversion.highest *)
+
+Module shifting. (* I32.Width.Law.conversion.shifting *)
+
+Module right. (* I32.Width.Law.conversion.shifting.right *)
+
+(* I32.Width.Law.conversion.shifting.right.halving *)
 Theorem halving
   : forall (x : Bits),
       (convert.into.nat0.fast (shift.right x 1)
@@ -159,14 +189,16 @@ Theorem halving
           + Bit.convert.into.nat0.fast (bit.highest x) * Nat0.Fast.Positive half)%nat0_fast.
 Proof.
   intro x.
-  ipso (Word.W32.conversion.nat0.fast.halving.signed &x).
+  ipso (Word.W32.Law.conversion.nat0.fast.halving.signed &x).
 Qed.
 
-End right. (* I32.Width.conversion.shifting.right *)
+End right. (* I32.Width.Law.conversion.shifting.right *)
 
-End shifting. (* I32.Width.conversion.shifting *)
+End shifting. (* I32.Width.Law.conversion.shifting *)
 
-End conversion. (* I32.Width.conversion *)
+End conversion. (* I32.Width.Law.conversion *)
+
+End Law. (* I32.Width.Law *)
 
 End Width. (* I32.Width *)
 
@@ -225,9 +257,9 @@ Local Open Scope principia_i32_scope.
 
 Instance I32_ordered
   : Ordered compare (<) :=
-  {| Ordered.transitivity := @order.strict.transitivity
-   ; Ordered.specification := comparison.specification
-   ; Ordered.antisymmetry := comparison.antisymmetry |}.
+  {| Ordered.transitivity := @I32.Law.order.strict.transitivity
+   ; Ordered.specification := I32.Law.comparison.specification
+   ; Ordered.antisymmetry := I32.Law.comparison.antisymmetry |}.
 
 End I32. (* I32 *)
 
@@ -255,27 +287,27 @@ Existing Instance I32.I32_ordered.
 Instance I32_add_monoid
   : Monoid I32.add I32.Zero :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := I32.addition.associativity |}
-   ; Monoid.identity := I32.addition.identity |}.
+      {| Semi.Group.associativity := I32.Law.addition.associativity |}
+   ; Monoid.identity := I32.Law.addition.identity |}.
 
 Instance I32_mul_monoid
   : Monoid I32.mul I32.One :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := I32.multiplication.associativity |}
-   ; Monoid.identity := I32.multiplication.identity |}.
+      {| Semi.Group.associativity := I32.Law.multiplication.associativity |}
+   ; Monoid.identity := I32.Law.multiplication.identity |}.
 
 Instance I32_add_commutative
   : Commutative I32.add :=
-  {| Commutative.commutativity := I32.addition.commutativity |}.
+  {| Commutative.commutativity := I32.Law.addition.commutativity |}.
 
 Instance I32_mul_commutative
   : Commutative I32.mul :=
-  {| Commutative.commutativity := I32.multiplication.commutativity |}.
+  {| Commutative.commutativity := I32.Law.multiplication.commutativity |}.
 
 Instance I32_add_group
   : Group I32.add I32.Zero I32.negate :=
   {| Group.monoid := I32_add_monoid
-   ; Group.inverse := I32.addition.inverse |}.
+   ; Group.inverse := I32.Law.addition.inverse |}.
 
 Instance I32_add_abelian_group
   : Group.Abelian I32.add I32.Zero I32.negate :=
@@ -286,4 +318,4 @@ Instance I32_ring
   : Ring I32.add I32.Zero I32.negate I32.mul I32.One :=
   {| Ring.abelian_group := I32_add_abelian_group
    ; Ring.monoid := I32_mul_monoid
-   ; Ring.distributivity := I32.multiplication.distributivity.over.addition |}.
+   ; Ring.distributivity := I32.Law.multiplication.distributivity.over.addition |}.

@@ -137,7 +137,7 @@ A message that does not start with the name of a rule is Rocq's.
 | <code>de morgan in &#124;- *.</code> | The goal is `~ (forall n : Nat, P n)` | `de morgan: a goal ~ (forall x, P x) is left alone, since forsome x, ~ P x may not be provable where it is` |
 | <code>de morgan in &#124;- *.</code> | The goal is `A \/ B` | `de morgan: expects a goal of the shape ~ (A \/ B) or ~ (forsome x, P x)` |
 | <code>dni in &#124;- *.</code> | The goal is `A` | `dni: expects a goal of the shape ~ ~ A` |
-| `ipso (dni &a).` | `a : A`, and the goal is `~ ~ B` | `The term "Negation.double.introduction a" has type "~ ~ A" while it is expected to have type "~ ~ B" (cannot unify "A" and "B").` |
+| `ipso (dni &a).` | `a : A`, and the goal is `~ ~ B` | `The term "Negation.Law.double.introduction a" has type "~ ~ A" while it is expected to have type "~ ~ B" (cannot unify "A" and "B").` |
 | <code>dni &amp;a &#124;- a.</code> | `a` is in the context | `a is already used.` |
 | `tnr in &h.` | `h : ~ ~ A` | <code>tnr: expects ~ ~ ~ A, since ~ ~ A &#124;- A in general is not constructive</code> |
 | <code>tnr &amp;h &#124;- a.</code> | `h : ~ ~ A` | `The term "h" has type "~ ~ A" while it is expected to have type "~ ~ ~ ?A".` |
@@ -167,4 +167,4 @@ The headers of [`DNI.v`](../../theories/Core/Tactic/DNI.v), [`TNR.v`](../../theo
 
 ---
 
-*Last revision: 2026-12-06*
+*Last revision: 2026-12-08*

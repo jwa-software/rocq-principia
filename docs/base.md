@@ -10,7 +10,7 @@ A base type is built from no other type: every constructor takes no argument, so
 - **Each type lives in a module of its name.** The type is written by that name, `Bool`, and the constructors stand behind it: `Comparison.Less`, `Kleene3.unknown`.
 - **Only `Bool` gives its constructors bare.** `true` and `false` are `Bool.true` and `Bool.false`. Every other constructor is written with the prefix of its type, so a bare `true` is the one of `Bool`, beside `Kleene3.true`.
 - **The notations are in a scope of their own**, which is not opened: `(b1 && b2)%bool` for `Bool`, and `%k3` and `%k3_strong` for `Kleene3`.
-- **The laws of a type stand in its file**, under its name: those of `Bool` in `theories/Types/Base/Bool.v`, such as `Bool.conjunction.commutativity`. `Search _ inside Bool.` lists them.
+- **The laws of a type stand in its file**, in its module `Law`: those of `Bool` in `theories/Types/Base/Bool.v`, such as `Bool.Law.conjunction.commutativity`. `Search _ inside Bool.Law.` lists them.
 
 `From Principia Require Import Types.Base.All` brings the types and their notations.
 
@@ -100,8 +100,8 @@ The two logics give different results only where one argument is `unknown` and t
 
 - **What it keeps.** Every law of `Kleene3.Logic`: associativity, distributivity, De Morgan, etc.
 - **What it loses.** Absorption: `(Kleene3.false && (Kleene3.false || Kleene3.unknown))%k3_weak` is `Kleene3.unknown`, not `Kleene3.false`. So `Kleene3.Weak.and` is not the minimum of the truth order, and the weak logic gives no lattice.
-- **`unknown` decides.** `Kleene3.Weak.conjunction.annihilation` says that `unknown && v` and `v && unknown` are `unknown`, and `Kleene3.Weak.conjunction.unknown.specification` that a conjunction is `unknown` exactly when an argument is. `Kleene3.Weak.disjunction` has the same two laws.
-- **The weak result is below the strong one** in the information order: `Kleene3.Weak.information.approximation.conjunction` says `(Kleene3.Weak.and v1 v2 [= Kleene3.Strong.and v1 v2)%k3`. Where the two results differ, the weak one is `unknown`.
+- **`unknown` decides.** `Kleene3.Weak.Law.conjunction.annihilation` says that `unknown && v` and `v && unknown` are `unknown`, and `Kleene3.Weak.Law.conjunction.unknown.specification` that a conjunction is `unknown` exactly when an argument is. `Kleene3.Weak.Law.disjunction` has the same two laws.
+- **The weak result is below the strong one** in the information order: `Kleene3.Weak.Law.information.approximation.conjunction` says `(Kleene3.Weak.and v1 v2 [= Kleene3.Strong.and v1 v2)%k3`. Where the two results differ, the weak one is `unknown`.
 
 ### All and any
 
@@ -114,7 +114,7 @@ Each logic folds a list of values into one: `all` is the conjunction of the valu
 | `unknown`, `false` | `false` | `unknown` | `unknown` | `unknown` |
 | none | `true` | `true` | `false` | `false` |
 
-- **What decides.** In the strong logic one `false` decides `all` and one `true` decides `any`: `Kleene3.Strong.all.falsity.specification`, `Kleene3.Strong.any.truth.specification`. In the weak logic one `unknown` decides both: `Kleene3.Weak.all.unknown.specification`, `Kleene3.Weak.any.unknown.specification`.
+- **What decides.** In the strong logic one `false` decides `all` and one `true` decides `any`: `Kleene3.Strong.Law.all.falsity.specification`, `Kleene3.Strong.Law.any.truth.specification`. In the weak logic one `unknown` decides both: `Kleene3.Weak.Law.all.unknown.specification`, `Kleene3.Weak.Law.any.unknown.specification`.
 - **The laws of both logics** stand in `Kleene3.Logic`, under `all` and `any`: when the result is `true` or `false`, the result of a concatenation, De Morgan, the conversion from `Bool`, and the monotonicity in the information order.
 
 ### To and from Bool
@@ -145,4 +145,4 @@ Each logic folds a list of values into one: `all` is the conjunction of the valu
 
 ---
 
-*Last revision: 2026-12-07*
+*Last revision: 2026-12-08*

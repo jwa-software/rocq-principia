@@ -440,12 +440,14 @@ Abbreviation min := (Ordered.min compare).
 (* [Signed -> Signed -> Signed] *)
 Abbreviation max := (Ordered.max compare).
 
+Module Law. (* Bin.Signed.Law *)
+
 (* The laws state this type against [Integer] through [convert.into.integer].
  * The signed laws are proved there, so agreement carries them.
  *)
-Module conversion. (* Bin.Signed.conversion *)
+Module conversion. (* Bin.Signed.Law.conversion *)
 
-(* Bin.Signed.conversion.injectivity *)
+(* Bin.Signed.Law.conversion.injectivity *)
 Theorem injectivity
   : forall {x : Signed} {y : Signed},
       convert.into.integer x = convert.into.integer y -> x = y.
@@ -456,8 +458,8 @@ Proof.
     match &y with | q | | q end.
     +
       simpl convert.into.integer in &e.
-      leibniz (Nat.Fast.conversion.injectivity
-                (Integer.magnitude.negative.injectivity &e)) in |- *.
+      leibniz (Nat.Fast.Law.conversion.injectivity
+                (Integer.Law.magnitude.negative.injectivity &e)) in |- *.
       quod idem est.
     +
       ex &e quodlibet.
@@ -479,12 +481,12 @@ Proof.
       ex &e quodlibet.
     +
       simpl convert.into.integer in &e.
-      leibniz (Nat.Fast.conversion.injectivity
-                (Integer.magnitude.positive.injectivity &e)) in |- *.
+      leibniz (Nat.Fast.Law.conversion.injectivity
+                (Integer.Law.magnitude.positive.injectivity &e)) in |- *.
       quod idem est.
 Qed.
 
-(* Bin.Signed.conversion.comparison *)
+(* Bin.Signed.Law.conversion.comparison *)
 Theorem comparison
   : forall (x : Signed) (y : Signed),
       compare x y = Integer.compare (convert.into.integer x) (convert.into.integer y).
@@ -493,7 +495,7 @@ Proof.
   match &x with | p | | p end.
   -
     match &y with | q | | q end.
-    + ipso (Nat.Fast.conversion.comparison &q &p).
+    + ipso (Nat.Fast.Law.conversion.comparison &q &p).
     + quod idem est.
     + quod idem est.
   -
@@ -505,12 +507,12 @@ Proof.
     match &y with | q | | q end.
     + quod idem est.
     + quod idem est.
-    + ipso (Nat.Fast.conversion.comparison &p &q).
+    + ipso (Nat.Fast.Law.conversion.comparison &p &q).
 Qed.
 
-Module comparison. (* Bin.Signed.conversion.comparison *)
+Module comparison. (* Bin.Signed.Law.conversion.comparison *)
 
-(* Bin.Signed.conversion.comparison.equality *)
+(* Bin.Signed.Law.conversion.comparison.equality *)
 Theorem equality
   : forall (x : Signed) (y : Signed),
       equal_to x y = Integer.equal_to (convert.into.integer x) (convert.into.integer y).
@@ -521,9 +523,9 @@ Proof.
   quod idem est.
 Qed.
 
-End comparison. (* Bin.Signed.conversion.comparison *)
+End comparison. (* Bin.Signed.Law.conversion.comparison *)
 
-(* Bin.Signed.conversion.minimum *)
+(* Bin.Signed.Law.conversion.minimum *)
 Theorem minimum
   : forall (x : Signed) (y : Signed),
       convert.into.integer (min x y)
@@ -536,7 +538,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* Bin.Signed.conversion.maximum *)
+(* Bin.Signed.Law.conversion.maximum *)
 Theorem maximum
   : forall (x : Signed) (y : Signed),
       convert.into.integer (max x y)
@@ -554,7 +556,7 @@ Qed.
  * contradicts the order on [Nat], and [Equal] facing [Greater] would need [p + d] to
  * equal [p] in [Nat], which no [Nat.Fast] permits.
  *)
-(* Bin.Signed.conversion.difference *)
+(* Bin.Signed.Law.conversion.difference *)
 Theorem difference
   : forall (p : Nat.Fast) (q : Nat.Fast),
       convert.into.integer (sub.nat.fast p q)
@@ -562,8 +564,8 @@ Theorem difference
 Proof.
   intros p q.
   simpl sub.nat.fast in |- *.
-  let proof forward := Nat.Fast.conversion.difference &p &q.
-  let proof backward := Nat.Fast.conversion.difference &q &p.
+  let proof forward := Nat.Fast.Law.conversion.difference &p &q.
+  let proof backward := Nat.Fast.Law.conversion.difference &q &p.
   extros &forward &backward.
   match (Nat.Fast.difference &p &q) with | | | d end.
   -
@@ -571,17 +573,17 @@ Proof.
     match (Nat.Fast.difference &q &p) with | | | d end.
     +
       intro backward.
-      ex (Nat.order.strict.irreflexivity (Nat.Fast.convert.into.nat &p)
-            (Nat.order.strict.transitivity &forward &backward)) quodlibet.
+      ex (Nat.Law.order.strict.irreflexivity (Nat.Fast.convert.into.nat &p)
+            (Nat.Law.order.strict.transitivity &forward &backward)) quodlibet.
     +
       intro backward.
       leibniz &backward in &forward.
-      ex (Nat.order.strict.irreflexivity (Nat.Fast.convert.into.nat &p) &forward) quodlibet.
+      ex (Nat.Law.order.strict.irreflexivity (Nat.Fast.convert.into.nat &p) &forward) quodlibet.
     +
       intro backward.
       symm in |- *.
       let proof facto := modus aequans
-        (Integer.difference.nat.negative.specification
+        (Integer.Law.difference.nat.negative.specification
           (Nat.Fast.convert.into.nat &p) (Nat.Fast.convert.into.nat &q) (Nat.Fast.convert.into.nat &d)), &backward.
       ipso facto.
   -
@@ -590,30 +592,30 @@ Proof.
     +
       intro backward.
       leibniz &forward in &backward.
-      ex (Nat.order.strict.irreflexivity (Nat.Fast.convert.into.nat &q) &backward) quodlibet.
+      ex (Nat.Law.order.strict.irreflexivity (Nat.Fast.convert.into.nat &q) &backward) quodlibet.
     +
       intro backward.
       symm in |- *.
       let proof facto := modus aequans
-        (Integer.difference.nat.zero.specification
+        (Integer.Law.difference.nat.zero.specification
           (Nat.Fast.convert.into.nat &p) (Nat.Fast.convert.into.nat &q)), &forward.
       ipso facto.
     +
       intro backward.
       leibniz <- &forward in &backward.
-      let proof below := Nat.addition.order.extensivity (Nat.Fast.convert.into.nat &p) (Nat.Fast.convert.into.nat &d).
+      let proof below := Nat.Law.addition.order.extensivity (Nat.Fast.convert.into.nat &p) (Nat.Fast.convert.into.nat &d).
       leibniz &backward in &below.
-      ex (Nat.order.strict.irreflexivity (Nat.Fast.convert.into.nat &p) &below) quodlibet.
+      ex (Nat.Law.order.strict.irreflexivity (Nat.Fast.convert.into.nat &p) &below) quodlibet.
   -
     intros forward backward.
     symm in |- *.
     let proof facto := modus aequans
-      (Integer.difference.nat.positive.specification
+      (Integer.Law.difference.nat.positive.specification
         (Nat.Fast.convert.into.nat &p) (Nat.Fast.convert.into.nat &q) (Nat.Fast.convert.into.nat &d)), &forward.
     ipso facto.
 Qed.
 
-(* Bin.Signed.conversion.negation *)
+(* Bin.Signed.Law.conversion.negation *)
 Theorem negation
   : forall (x : Signed),
       convert.into.integer (negate x) = Integer.negate (convert.into.integer x).
@@ -625,7 +627,7 @@ Proof.
   - quod idem est.
 Qed.
 
-(* Bin.Signed.conversion.embedding *)
+(* Bin.Signed.Law.conversion.embedding *)
 Theorem embedding
   : forall (n : Nat0.Fast),
       convert.into.integer (convert.from.nat0.fast n)
@@ -635,10 +637,10 @@ Proof.
   match &n with | | p end; quod idem est.
 Qed.
 
-Module difference. (* Bin.Signed.conversion.difference *)
+Module difference. (* Bin.Signed.Law.conversion.difference *)
 
 (* [difference] with the zero cases added. *)
-(* Bin.Signed.conversion.difference.extension *)
+(* Bin.Signed.Law.conversion.difference.extension *)
 Theorem extension
   : forall (a : Nat0.Fast) (b : Nat0.Fast),
       convert.into.integer (sub.nat0.fast a b)
@@ -655,9 +657,9 @@ Proof.
     + ipso (conversion.difference &p &q).
 Qed.
 
-End difference. (* Bin.Signed.conversion.difference *)
+End difference. (* Bin.Signed.Law.conversion.difference *)
 
-(* Bin.Signed.conversion.addition *)
+(* Bin.Signed.Law.conversion.addition *)
 Theorem addition
   : forall (x : Signed) (y : Signed),
       convert.into.integer (x + y) = Integer.add (convert.into.integer x) (convert.into.integer y).
@@ -672,7 +674,7 @@ Proof.
     match &y with | q | | q end.
     +
       simpl in |- *.
-      leibniz (Nat.Fast.conversion.addition &p &q) in |- *.
+      leibniz (Nat.Fast.Law.conversion.addition &p &q) in |- *.
       quod idem est.
     +
       quod idem est.
@@ -691,11 +693,11 @@ Proof.
       quod idem est.
     +
       simpl in |- *.
-      leibniz (Nat.Fast.conversion.addition &p &q) in |- *.
+      leibniz (Nat.Fast.Law.conversion.addition &p &q) in |- *.
       quod idem est.
 Qed.
 
-(* Bin.Signed.conversion.subtraction *)
+(* Bin.Signed.Law.conversion.subtraction *)
 Theorem subtraction
   : forall (x : Signed) (y : Signed),
       convert.into.integer (x - y) = Integer.sub (convert.into.integer x) (convert.into.integer y).
@@ -706,7 +708,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Bin.Signed.conversion.order *)
+(* Bin.Signed.Law.conversion.order *)
 Theorem order
   : forall (x : Signed) (y : Signed),
       LessThan x y <-> Integer.LessThan (convert.into.integer x) (convert.into.integer y).
@@ -732,15 +734,15 @@ Proof.
     {
       leibniz (conversion.addition &x (Positive (Nat.Fast.convert.from.nat &j))) in |- *.
       simpl convert.into.integer in |- *.
-      leibniz (Nat.Fast.conversion.retraction &j) in |- *.
+      leibniz (Nat.Fast.Law.conversion.retraction &j) in |- *.
       ipso &e.
     }
     ipso (conversion.injectivity &f).
 Qed.
 
-Module reflexive. (* Bin.Signed.conversion.reflexive *)
+Module reflexive. (* Bin.Signed.Law.conversion.reflexive *)
 
-(* Bin.Signed.conversion.reflexive.order *)
+(* Bin.Signed.Law.conversion.reflexive.order *)
 Theorem order
   : forall (x : Signed) (y : Signed),
       LessThanOrEqualTo x y
@@ -761,9 +763,9 @@ Proof.
     + ipso (disjoin _, (modus aequans (conversion.order &x &y), &l)).
 Qed.
 
-End reflexive. (* Bin.Signed.conversion.reflexive *)
+End reflexive. (* Bin.Signed.Law.conversion.reflexive *)
 
-(* Bin.Signed.conversion.multiplication *)
+(* Bin.Signed.Law.conversion.multiplication *)
 Theorem multiplication
   : forall (x : Signed) (y : Signed),
       convert.into.integer (x * y) = Integer.mul (convert.into.integer x) (convert.into.integer y).
@@ -771,12 +773,12 @@ Proof.
   intros x y.
   match &x with | p | | p end; match &y with | q | | q end; simpl in |- *.
   -
-    leibniz (Nat.Fast.conversion.multiplication &p &q) in |- *.
+    leibniz (Nat.Fast.Law.conversion.multiplication &p &q) in |- *.
     quod idem est.
   -
     quod idem est.
   -
-    leibniz (Nat.Fast.conversion.multiplication &p &q) in |- *.
+    leibniz (Nat.Fast.Law.conversion.multiplication &p &q) in |- *.
     quod idem est.
   -
     quod idem est.
@@ -785,16 +787,16 @@ Proof.
   -
     quod idem est.
   -
-    leibniz (Nat.Fast.conversion.multiplication &p &q) in |- *.
+    leibniz (Nat.Fast.Law.conversion.multiplication &p &q) in |- *.
     quod idem est.
   -
     quod idem est.
   -
-    leibniz (Nat.Fast.conversion.multiplication &p &q) in |- *.
+    leibniz (Nat.Fast.Law.conversion.multiplication &p &q) in |- *.
     quod idem est.
 Qed.
 
-(* Bin.Signed.conversion.division *)
+(* Bin.Signed.Law.conversion.division *)
 Theorem division
   : forall (x : Signed) (d : Nat.Fast),
       convert.into.integer (x /. d) = (convert.into.integer x /. Nat.Fast.convert.into.nat d)%z.
@@ -805,7 +807,7 @@ Proof.
     let proof c
       : Nat0.Fast.convert.into.nat0 (p /. &d)%nat0_fast
         = (Nat.Fast.convert.into.nat &p /. Nat.Fast.convert.into.nat &d)%n0
-      := Nat0.Fast.conversion.division p &d.
+      := Nat0.Fast.Law.conversion.division p &d.
     simpl divide in |- *.
     simpl convert.into.integer at 2 in |- *.
     simpl Integer.divide in |- *.
@@ -818,7 +820,7 @@ Proof.
     let proof c
       : Nat0.Fast.convert.into.nat0 (p /. &d)%nat0_fast
         = (Nat.Fast.convert.into.nat &p /. Nat.Fast.convert.into.nat &d)%n0
-      := Nat0.Fast.conversion.division p &d.
+      := Nat0.Fast.Law.conversion.division p &d.
     simpl divide in |- *.
     simpl convert.into.integer at 2 in |- *.
     simpl Integer.divide in |- *.
@@ -826,7 +828,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* Bin.Signed.conversion.modulo *)
+(* Bin.Signed.Law.conversion.modulo *)
 Theorem modulo
   : forall (x : Signed) (d : Nat.Fast),
       convert.into.integer (x %. d) = (convert.into.integer x %. Nat.Fast.convert.into.nat d)%z.
@@ -837,7 +839,7 @@ Proof.
     let proof c
       : Nat0.Fast.convert.into.nat0 (p %. &d)%nat0_fast
         = (Nat.Fast.convert.into.nat &p %. Nat.Fast.convert.into.nat &d)%n0
-      := Nat0.Fast.conversion.modulo p &d.
+      := Nat0.Fast.Law.conversion.modulo p &d.
     simpl modulo in |- *.
     simpl convert.into.integer at 2 in |- *.
     simpl Integer.modulo in |- *.
@@ -850,7 +852,7 @@ Proof.
     let proof c
       : Nat0.Fast.convert.into.nat0 (p %. &d)%nat0_fast
         = (Nat.Fast.convert.into.nat &p %. Nat.Fast.convert.into.nat &d)%n0
-      := Nat0.Fast.conversion.modulo p &d.
+      := Nat0.Fast.Law.conversion.modulo p &d.
     simpl modulo in |- *.
     simpl convert.into.integer at 2 in |- *.
     simpl Integer.modulo in |- *.
@@ -858,7 +860,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* Bin.Signed.conversion.ramp *)
+(* Bin.Signed.Law.conversion.ramp *)
 Theorem ramp
   : forall (x : Signed), Nat0.Fast.convert.into.nat0 (ramp x) = Integer.ramp (convert.into.integer x).
 Proof.
@@ -866,7 +868,7 @@ Proof.
   match &x with | Negative p | Zero | Positive p end; quod idem est.
 Qed.
 
-(* Bin.Signed.conversion.magnitude *)
+(* Bin.Signed.Law.conversion.magnitude *)
 Theorem magnitude
   : forall (x : Signed), Nat0.Fast.convert.into.nat0 (abs x) = Integer.abs (convert.into.integer x).
 Proof.
@@ -877,7 +879,7 @@ Qed.
 (* The number that [divide.floored] and [modulo.floored] divide is the one
  * [Integer]'s divide.
  *)
-(* Bin.Signed.conversion.floored_dividend *)
+(* Bin.Signed.Law.conversion.floored_dividend *)
 Local Lemma floored_dividend
   : forall (x : Signed) (d : Nat.Fast),
       Nat0.Fast.convert.into.nat0
@@ -892,15 +894,15 @@ Local Lemma floored_dividend
 Proof.
   intros x d.
   leibniz
-    (Nat0.Fast.conversion.addition
+    (Nat0.Fast.Law.conversion.addition
       (Signed.ramp &x)
       (Signed.ramp (negate &x)
         * Nat0.Fast.sub.saturating
             (Nat0.Fast.Positive &d) (Nat0.Fast.Positive Nat.Fast.Unity))%nat0_fast),
-    (Nat0.Fast.conversion.multiplication
+    (Nat0.Fast.Law.conversion.multiplication
       (Signed.ramp (negate &x))
       (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &d) (Nat0.Fast.Positive Nat.Fast.Unity))),
-    (Nat0.Fast.conversion.subtraction.saturating
+    (Nat0.Fast.Law.conversion.subtraction.saturating
       (Nat0.Fast.Positive &d) (Nat0.Fast.Positive Nat.Fast.Unity)),
     (conversion.ramp (negate &x)),
     (conversion.ramp &x),
@@ -915,9 +917,9 @@ Proof.
   quod idem est.
 Qed.
 
-Module division. (* Bin.Signed.conversion.division *)
+Module division. (* Bin.Signed.Law.conversion.division *)
 
-(* Bin.Signed.conversion.division.floored *)
+(* Bin.Signed.Law.conversion.division.floored *)
 Theorem floored
   : forall (x : Signed) (d : Nat.Fast),
       convert.into.integer (divide.floored x d)
@@ -933,7 +935,7 @@ Proof.
                   (Nat0.Fast.Positive &d) (Nat0.Fast.Positive Nat.Fast.Unity)))
         /. &d)%nat0_fast
       (Signed.ramp (negate &x))),
-    (Nat0.Fast.conversion.division
+    (Nat0.Fast.Law.conversion.division
       (Signed.ramp &x
         + (Signed.ramp (negate &x)
             * Nat0.Fast.sub.saturating
@@ -946,11 +948,11 @@ Proof.
   quod idem est.
 Qed.
 
-End division. (* Bin.Signed.conversion.division *)
+End division. (* Bin.Signed.Law.conversion.division *)
 
-Module modulo. (* Bin.Signed.conversion.modulo *)
+Module modulo. (* Bin.Signed.Law.conversion.modulo *)
 
-(* Bin.Signed.conversion.modulo.floored *)
+(* Bin.Signed.Law.conversion.modulo.floored *)
 Theorem floored
   : forall (x : Signed) (d : Nat.Fast),
       Nat0.Fast.convert.into.nat0 (modulo.floored x d)
@@ -959,7 +961,7 @@ Proof.
   intros x d.
   simpl modulo.floored, Integer.modulo.floored in |- *.
   leibniz
-    (Nat0.Fast.conversion.modulo
+    (Nat0.Fast.Law.conversion.modulo
       (Signed.ramp &x
         + (Signed.ramp (negate &x)
             * Nat0.Fast.sub.saturating
@@ -970,55 +972,55 @@ Proof.
   quod idem est.
 Qed.
 
-End modulo. (* Bin.Signed.conversion.modulo *)
+End modulo. (* Bin.Signed.Law.conversion.modulo *)
 
 (* The laws [mutatis mutandis] reads: from here on a statement of this type is
  * moved into [Integer] and proved by [Integer]'s laws.
  *)
 #[global] Ltac2 Set MUTATIS_MUTANDIS.conversions as known :=
   fun () =>
-    (constr:(@Bin.Signed.convert.into.integer), constr:(@Bin.Signed.conversion.injectivity))
+    (constr:(@Bin.Signed.convert.into.integer), constr:(@Bin.Signed.Law.conversion.injectivity))
     :: known ().
 
 #[global] Ltac2 Set MUTATIS_MUTANDIS.laws as known :=
   fun () =>
-    constr:(@Bin.Signed.conversion.negation)
-    :: constr:(@Bin.Signed.conversion.embedding)
-    :: constr:(@Bin.Signed.conversion.difference)
-    :: constr:(@Bin.Signed.conversion.difference.extension)
-    :: constr:(@Bin.Signed.conversion.addition)
-    :: constr:(@Bin.Signed.conversion.subtraction)
-    :: constr:(@Bin.Signed.conversion.multiplication)
-    :: constr:(@Bin.Signed.conversion.division)
-    :: constr:(@Bin.Signed.conversion.division.floored)
-    :: constr:(@Bin.Signed.conversion.modulo)
-    :: constr:(@Bin.Signed.conversion.modulo.floored)
-    :: constr:(@Bin.Signed.conversion.ramp)
-    :: constr:(@Bin.Signed.conversion.magnitude)
-    :: constr:(@Bin.Signed.conversion.comparison)
-    :: constr:(@Bin.Signed.conversion.comparison.equality)
-    :: constr:(@Bin.Signed.conversion.minimum)
-    :: constr:(@Bin.Signed.conversion.maximum)
-    :: constr:(@Bin.Signed.conversion.order)
-    :: constr:(@Bin.Signed.conversion.reflexive.order)
+    constr:(@Bin.Signed.Law.conversion.negation)
+    :: constr:(@Bin.Signed.Law.conversion.embedding)
+    :: constr:(@Bin.Signed.Law.conversion.difference)
+    :: constr:(@Bin.Signed.Law.conversion.difference.extension)
+    :: constr:(@Bin.Signed.Law.conversion.addition)
+    :: constr:(@Bin.Signed.Law.conversion.subtraction)
+    :: constr:(@Bin.Signed.Law.conversion.multiplication)
+    :: constr:(@Bin.Signed.Law.conversion.division)
+    :: constr:(@Bin.Signed.Law.conversion.division.floored)
+    :: constr:(@Bin.Signed.Law.conversion.modulo)
+    :: constr:(@Bin.Signed.Law.conversion.modulo.floored)
+    :: constr:(@Bin.Signed.Law.conversion.ramp)
+    :: constr:(@Bin.Signed.Law.conversion.magnitude)
+    :: constr:(@Bin.Signed.Law.conversion.comparison)
+    :: constr:(@Bin.Signed.Law.conversion.comparison.equality)
+    :: constr:(@Bin.Signed.Law.conversion.minimum)
+    :: constr:(@Bin.Signed.Law.conversion.maximum)
+    :: constr:(@Bin.Signed.Law.conversion.order)
+    :: constr:(@Bin.Signed.Law.conversion.reflexive.order)
     :: known ().
 
-End conversion. (* Bin.Signed.conversion *)
+End conversion. (* Bin.Signed.Law.conversion *)
 
-Module narrowing. (* Bin.Signed.narrowing *)
+Module narrowing. (* Bin.Signed.Law.narrowing *)
 
-Module nat0. (* Bin.Signed.narrowing.nat0 *)
+Module nat0. (* Bin.Signed.Law.narrowing.nat0 *)
 
-Module fast. (* Bin.Signed.narrowing.nat0.fast *)
+Module fast. (* Bin.Signed.Law.narrowing.nat0.fast *)
 
-(* Bin.Signed.narrowing.nat0.fast.retraction *)
+(* Bin.Signed.Law.narrowing.nat0.fast.retraction *)
 Theorem retraction : forall (n : Nat0.Fast), convert.into.nat0.fast (convert.from.nat0.fast n) = Some n.
 Proof.
   intro n.
   match &n with | | p end; quod idem est.
 Qed.
 
-(* Bin.Signed.narrowing.nat0.fast.specification *)
+(* Bin.Signed.Law.narrowing.nat0.fast.specification *)
 Theorem specification : forall (x : Signed) (n : Nat0.Fast), convert.into.nat0.fast x = Some n <-> x = convert.from.nat0.fast n.
 Proof.
   intros x n.
@@ -1027,125 +1029,125 @@ Proof.
     match &x with | p | | p end.
     + ex &e quodlibet.
     + simpl in &e.
-      leibniz <- (Option.some.injectivity &e) in |- *.
+      leibniz <- (Option.Law.some.injectivity &e) in |- *.
       quod idem est.
     + simpl in &e.
-      leibniz <- (Option.some.injectivity &e) in |- *.
+      leibniz <- (Option.Law.some.injectivity &e) in |- *.
       quod idem est.
   - intro e.
     leibniz &e in |- *.
     ipso (narrowing.nat0.fast.retraction &n).
 Qed.
 
-End fast. (* Bin.Signed.narrowing.nat0.fast *)
+End fast. (* Bin.Signed.Law.narrowing.nat0.fast *)
 
-End nat0. (* Bin.Signed.narrowing.nat0 *)
+End nat0. (* Bin.Signed.Law.narrowing.nat0 *)
 
-End narrowing. (* Bin.Signed.narrowing *)
+End narrowing. (* Bin.Signed.Law.narrowing *)
 
-Module addition. (* Bin.Signed.addition *)
+Module addition. (* Bin.Signed.Law.addition *)
 
-(* Bin.Signed.addition.associativity *)
+(* Bin.Signed.Law.addition.associativity *)
 Theorem associativity
   : forall (x : Signed) (y : Signed) (z : Signed),
       (x + y) + z = x + (y + z).
 Proof.
   intros x y z.
   mutatis mutandis in |- *.
-  ipso (Integer.addition.associativity _ _ _).
+  ipso (Integer.Law.addition.associativity _ _ _).
 Qed.
 
-(* Bin.Signed.addition.commutativity *)
+(* Bin.Signed.Law.addition.commutativity *)
 Theorem commutativity
   : forall (x : Signed) (y : Signed), x + y = y + x.
 Proof.
   intros x y.
   mutatis mutandis in |- *.
-  ipso (Integer.addition.commutativity _ _).
+  ipso (Integer.Law.addition.commutativity _ _).
 Qed.
 
-(* Bin.Signed.addition.identity *)
+(* Bin.Signed.Law.addition.identity *)
 Theorem identity
   : forall (x : Signed), (0 + x = x) /\ (x + 0 = x).
 Proof.
   intro x.
   divide et impera.
   - mutatis mutandis in |- *.
-    ipso (Integer.addition.left.identity _).
+    ipso (Integer.Law.addition.left.identity _).
   - mutatis mutandis in |- *.
-    ipso (Integer.addition.right.identity _).
+    ipso (Integer.Law.addition.right.identity _).
 Qed.
 
-(* Bin.Signed.addition.inverse *)
+(* Bin.Signed.Law.addition.inverse *)
 Theorem inverse
   : forall (x : Signed), (negate x + x = 0) /\ (x + negate x = 0).
 Proof.
   intro x.
   divide et impera.
   - mutatis mutandis in |- *.
-    ipso (Integer.addition.left.inverse _).
+    ipso (Integer.Law.addition.left.inverse _).
   - mutatis mutandis in |- *.
-    ipso (Integer.addition.right.inverse _).
+    ipso (Integer.Law.addition.right.inverse _).
 Qed.
 
-End addition. (* Bin.Signed.addition *)
+End addition. (* Bin.Signed.Law.addition *)
 
-Module order. (* Bin.Signed.order *)
+Module order. (* Bin.Signed.Law.order *)
 
-Module strict. (* Bin.Signed.order.strict *)
+Module strict. (* Bin.Signed.Law.order.strict *)
 
-(* Bin.Signed.order.strict.transitivity *)
+(* Bin.Signed.Law.order.strict.transitivity *)
 Theorem transitivity
   : forall {x : Signed} {y : Signed} {z : Signed},
       x < y -> y < z -> x < z.
 Proof.
   intros x y z h1 h2.
   mutatis mutandis in &h1, &h2 |- *.
-  ipso (Integer.order.strict.transitivity &h1 &h2).
+  ipso (Integer.Law.order.strict.transitivity &h1 &h2).
 Qed.
 
-End strict. (* Bin.Signed.order.strict *)
+End strict. (* Bin.Signed.Law.order.strict *)
 
-End order. (* Bin.Signed.order *)
+End order. (* Bin.Signed.Law.order *)
 
-Module multiplication. (* Bin.Signed.multiplication *)
+Module multiplication. (* Bin.Signed.Law.multiplication *)
 
-(* Bin.Signed.multiplication.commutativity *)
+(* Bin.Signed.Law.multiplication.commutativity *)
 Theorem commutativity
   : forall (x : Signed) (y : Signed), x * y = y * x.
 Proof.
   intros x y.
   mutatis mutandis in |- *.
-  ipso (Integer.multiplication.commutativity _ _).
+  ipso (Integer.Law.multiplication.commutativity _ _).
 Qed.
 
-(* Bin.Signed.multiplication.associativity *)
+(* Bin.Signed.Law.multiplication.associativity *)
 Theorem associativity
   : forall (x : Signed) (y : Signed) (z : Signed),
       (x * y) * z = x * (y * z).
 Proof.
   intros x y z.
   mutatis mutandis in |- *.
-  ipso (Integer.multiplication.associativity _ _ _).
+  ipso (Integer.Law.multiplication.associativity _ _ _).
 Qed.
 
-(* Bin.Signed.multiplication.identity *)
+(* Bin.Signed.Law.multiplication.identity *)
 Theorem identity
   : forall (x : Signed), ((+ Nat.Fast.Unity) * x = x) /\ (x * (+ Nat.Fast.Unity) = x).
 Proof.
   intro x.
   divide et impera.
   - mutatis mutandis in |- *.
-    ipso (Integer.multiplication.left.identity _).
+    ipso (Integer.Law.multiplication.left.identity _).
   - mutatis mutandis in |- *.
-    ipso (Integer.multiplication.right.identity _).
+    ipso (Integer.Law.multiplication.right.identity _).
 Qed.
 
-Module distributivity. (* Bin.Signed.multiplication.distributivity *)
+Module distributivity. (* Bin.Signed.Law.multiplication.distributivity *)
 
-Module over. (* Bin.Signed.multiplication.distributivity.over *)
+Module over. (* Bin.Signed.Law.multiplication.distributivity.over *)
 
-(* Bin.Signed.multiplication.distributivity.over.addition *)
+(* Bin.Signed.Law.multiplication.distributivity.over.addition *)
 Theorem addition
   : forall (x : Signed) (y : Signed) (z : Signed),
       (x * (y + z) = (x * y) + (x * z)) /\ ((y + z) * x = (y * x) + (z * x)).
@@ -1153,36 +1155,36 @@ Proof.
   intros x y z.
   divide et impera.
   - mutatis mutandis in |- *.
-    ipso (Integer.multiplication.left.distributivity.over.addition _ _ _).
+    ipso (Integer.Law.multiplication.left.distributivity.over.addition _ _ _).
   - mutatis mutandis in |- *.
-    ipso (Integer.multiplication.right.distributivity.over.addition _ _ _).
+    ipso (Integer.Law.multiplication.right.distributivity.over.addition _ _ _).
 Qed.
 
-End over. (* Bin.Signed.multiplication.distributivity.over *)
+End over. (* Bin.Signed.Law.multiplication.distributivity.over *)
 
-End distributivity. (* Bin.Signed.multiplication.distributivity *)
+End distributivity. (* Bin.Signed.Law.multiplication.distributivity *)
 
-End multiplication. (* Bin.Signed.multiplication *)
+End multiplication. (* Bin.Signed.Law.multiplication *)
 
-Module comparison. (* Bin.Signed.comparison *)
+Module comparison. (* Bin.Signed.Law.comparison *)
 
-(* Bin.Signed.comparison.antisymmetry *)
+(* Bin.Signed.Law.comparison.antisymmetry *)
 Theorem antisymmetry
   : forall (x : Signed) (y : Signed),
       compare x y = Comparison.transpose (compare y x).
 Proof.
   intros x y.
   mutatis mutandis in |- *.
-  ipso (Integer.comparison.antisymmetry _ _).
+  ipso (Integer.Law.comparison.antisymmetry _ _).
 Qed.
 
-(* Bin.Signed.comparison.specification *)
+(* Bin.Signed.Law.comparison.specification *)
 Theorem specification
   : forall (x : Signed) (y : Signed),
       (compare x y = Comparison.Less <-> x < y) /\ (compare x y = Comparison.Equal <-> x = y).
 Proof.
   intros x y.
-  let proof s := Integer.comparison.specification (convert.into.integer &x) (convert.into.integer &y).
+  let proof s := Integer.Law.comparison.specification (convert.into.integer &x) (convert.into.integer &y).
   match &s with | strict equality end.
   divide et impera.
   - divide et impera.
@@ -1201,7 +1203,9 @@ Proof.
       ipso (modus aequans &equality, &e).
 Qed.
 
-End comparison. (* Bin.Signed.comparison *)
+End comparison. (* Bin.Signed.Law.comparison *)
+
+End Law. (* Bin.Signed.Law *)
 
 End Signed. (* Bin.Signed *)
 
@@ -1252,18 +1256,18 @@ Instance Bin_Signed_magnitude_well_founded
 
 Instance Bin_Signed_ordered
   : Ordered Bin.Signed.compare (<)%b :=
-  {| Ordered.transitivity  := @Bin.Signed.order.strict.transitivity
-   ; Ordered.specification := Bin.Signed.comparison.specification
-   ; Ordered.antisymmetry  := Bin.Signed.comparison.antisymmetry |}.
+  {| Ordered.transitivity  := @Bin.Signed.Law.order.strict.transitivity
+   ; Ordered.specification := Bin.Signed.Law.comparison.specification
+   ; Ordered.antisymmetry  := Bin.Signed.Law.comparison.antisymmetry |}.
 
 Instance Bin_Signed_add_monoid
   : Monoid Bin.Signed.add Bin.Signed.Zero :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := Bin.Signed.addition.associativity |}
-   ; Monoid.identity := Bin.Signed.addition.identity |}.
+      {| Semi.Group.associativity := Bin.Signed.Law.addition.associativity |}
+   ; Monoid.identity := Bin.Signed.Law.addition.identity |}.
 
 Instance Bin_Signed_add_commutative : Commutative Bin.Signed.add :=
-  {| Commutative.commutativity := Bin.Signed.addition.commutativity |}.
+  {| Commutative.commutativity := Bin.Signed.Law.addition.commutativity |}.
 
 (* What the signed type buys over [Nat0.Fast]: every value has an inverse,
  * so the additive monoid becomes a group.
@@ -1271,7 +1275,7 @@ Instance Bin_Signed_add_commutative : Commutative Bin.Signed.add :=
 Instance Bin_Signed_add_group
   : Group Bin.Signed.add Bin.Signed.Zero Bin.Signed.negate :=
   {| Group.monoid  := Bin_Signed_add_monoid
-   ; Group.inverse := Bin.Signed.addition.inverse |}.
+   ; Group.inverse := Bin.Signed.Law.addition.inverse |}.
 
 Instance Bin_Signed_add_abelian_group
   : Group.Abelian Bin.Signed.add Bin.Signed.Zero Bin.Signed.negate :=
@@ -1281,15 +1285,15 @@ Instance Bin_Signed_add_abelian_group
 Instance Bin_Signed_mul_monoid
   : Monoid Bin.Signed.mul Nat.Fast.Unity :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := Bin.Signed.multiplication.associativity |}
-   ; Monoid.identity := Bin.Signed.multiplication.identity |}.
+      {| Semi.Group.associativity := Bin.Signed.Law.multiplication.associativity |}
+   ; Monoid.identity := Bin.Signed.Law.multiplication.identity |}.
 
 Instance Bin_Signed_mul_commutative : Commutative Bin.Signed.mul :=
-  {| Commutative.commutativity := Bin.Signed.multiplication.commutativity |}.
+  {| Commutative.commutativity := Bin.Signed.Law.multiplication.commutativity |}.
 
 Instance Bin_Signed_ring
   : Ring Bin.Signed.add Bin.Signed.Zero Bin.Signed.negate Bin.Signed.mul
       Nat.Fast.Unity :=
   {| Ring.abelian_group  := Bin_Signed_add_abelian_group
    ; Ring.monoid         := Bin_Signed_mul_monoid
-   ; Ring.distributivity := Bin.Signed.multiplication.distributivity.over.addition |}.
+   ; Ring.distributivity := Bin.Signed.Law.multiplication.distributivity.over.addition |}.

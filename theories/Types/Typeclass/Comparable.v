@@ -18,9 +18,11 @@ Class T (A : Type) : Type :=
 
 Abbreviation Comparable := T.
 
-Module equality. (* Comparable.equality *)
+Module Law. (* Comparable.Law *)
 
-(* Comparable.equality.reflexivity *)
+Module equality. (* Comparable.Law.equality *)
+
+(* Comparable.Law.equality.reflexivity *)
 Theorem reflexivity
   : forall {A : Type} {C : Comparable A} (a : A),
       Comparable.equal_to a a = true.
@@ -29,7 +31,7 @@ Proof.
   ipso (modus aequans (Comparable.reflection &a &a), (Identity.reflexivity &a)).
 Qed.
 
-(* Comparable.equality.refutation *)
+(* Comparable.Law.equality.refutation *)
 Theorem refutation
   : forall {A : Type} {C : Comparable A} (a : A) (b : A),
       Comparable.equal_to a b = false <-> ~ (a = b).
@@ -52,7 +54,7 @@ Proof.
       quod idem est.
 Qed.
 
-(* Comparable.equality.symmetry *)
+(* Comparable.Law.equality.symmetry *)
 Theorem symmetry
   : forall {A : Type} {C : Comparable A} (a : A) (b : A),
       Comparable.equal_to a b = Comparable.equal_to b a.
@@ -71,7 +73,9 @@ Proof.
   - quod idem est.
 Qed.
 
-End equality. (* Comparable.equality *)
+End equality. (* Comparable.Law.equality *)
+
+End Law. (* Comparable.Law *)
 
 End Comparable. (* Comparable *)
 
@@ -81,4 +85,4 @@ Abbreviation Comparable := Comparable.T.
 #[export] Instance Bool_comparable
   : Comparable Bool :=
   {| Comparable.equal_to := Bool.equal_to
-   ; Comparable.reflection := Bool.equality.reflection |}.
+   ; Comparable.reflection := Bool.Law.equality.reflection |}.

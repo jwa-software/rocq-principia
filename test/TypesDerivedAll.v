@@ -13,7 +13,7 @@ Example types_derived_all_computes_power_nat0
 
 Example types_derived_all_delivers_power_specialization
   : forall (m : Nat0) (k : Nat0), Power.nat0 Nat0.mul (Nat0.Positive Nat.One) k m = Nat0.power m k
-  := Power.nat0.specialization.
+  := Power.Law.nat0.specialization.
 
 Example types_derived_all_computes_support
   : Support.test 0%n0 5%n0 = true /\ Support.indicator 0%n0 1%n0 5%n0 = 1%n0
@@ -26,4 +26,4 @@ Example types_derived_all_delivers_support_homomorphism
       ~ (one = zero) ->
       Semi.Ring.Homomorphism add zero mul one Bool.or false Bool.and true
         (@Support.test A C zero)
-  := @Support.testing.homomorphism.
+  := @Support.Law.testing.homomorphism.

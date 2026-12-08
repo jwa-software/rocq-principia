@@ -126,40 +126,40 @@ Example algebra_all_delivers_semiring_distributivity
 Example algebra_all_delivers_semigroup_reassociation
   : forall (A : Type) (op : A -> A -> A) (s : Semi.Group op) (w : A) (x : A) (y : A) (z : A),
       op (op w x) (op y z) = op w (op (op x y) z)
-  := fun (A : Type) (op : A -> A -> A) (s : Semi.Group op) . Semi.Group.reassociation.
+  := fun (A : Type) (op : A -> A -> A) (s : Semi.Group op) . Semi.Group.Law.reassociation.
 
 Example algebra_all_delivers_commutative_left_commutativity
   : forall (A : Type) (op : A -> A -> A) (s : Semi.Group op) (c : Commutative op)
       (x : A) (y : A) (z : A),
       op x (op y z) = op y (op x z)
   := fun (A : Type) (op : A -> A -> A) (s : Semi.Group op) (c : Commutative op) .
-      Commutative.left.commutativity.
+      Commutative.Law.left.commutativity.
 
 Example algebra_all_delivers_commutative_right_commutativity
   : forall (A : Type) (op : A -> A -> A) (s : Semi.Group op) (c : Commutative op)
       (x : A) (y : A) (z : A),
       op (op x y) z = op (op x z) y
   := fun (A : Type) (op : A -> A -> A) (s : Semi.Group op) (c : Commutative op) .
-      Commutative.right.commutativity.
+      Commutative.Law.right.commutativity.
 
 Example algebra_all_delivers_commutative_interchange
   : forall (A : Type) (op : A -> A -> A) (e : A) (m : Monoid.Abelian op e)
       (w : A) (x : A) (y : A) (z : A),
       op (op w x) (op y z) = op (op w y) (op x z)
   := fun (A : Type) (op : A -> A -> A) (e : A) (m : Monoid.Abelian op e) .
-      Commutative.interchange.
+      Commutative.Law.interchange.
 
 Example algebra_all_delivers_monoid_identity_uniqueness_left
   : forall (A : Type) (op : A -> A -> A) (e : A) (m : Monoid op e) (e' : A),
       (forall (x : A), op e' x = x) -> e' = e
   := fun (A : Type) (op : A -> A -> A) (e : A) (m : Monoid op e) .
-      Monoid.identity.uniqueness.left.
+      Monoid.Law.identity.uniqueness.left.
 
 Example algebra_all_delivers_monoid_identity_uniqueness_right
   : forall (A : Type) (op : A -> A -> A) (e : A) (m : Monoid op e) (e' : A),
       (forall (x : A), op x e' = x) -> e' = e
   := fun (A : Type) (op : A -> A -> A) (e : A) (m : Monoid op e) .
-      Monoid.identity.uniqueness.right.
+      Monoid.Law.identity.uniqueness.right.
 
 Example algebra_all_delivers_monoid_identity_criterion_left
   : forall (A : Type) (op : A -> A -> A) (e : A) (m : Monoid op e) (c : Cancellative op)
@@ -167,7 +167,7 @@ Example algebra_all_delivers_monoid_identity_criterion_left
       op y x = x -> y = e
   := fun (A : Type) (op : A -> A -> A) (e : A) (m : Monoid op e) (c : Cancellative op)
       (x : A) (y : A) .
-      Monoid.identity.criterion.left.
+      Monoid.Law.identity.criterion.left.
 
 Example algebra_all_delivers_monoid_identity_criterion_right
   : forall (A : Type) (op : A -> A -> A) (e : A) (m : Monoid op e) (c : Cancellative op)
@@ -175,7 +175,7 @@ Example algebra_all_delivers_monoid_identity_criterion_right
       op x y = x -> y = e
   := fun (A : Type) (op : A -> A -> A) (e : A) (m : Monoid op e) (c : Cancellative op)
       (x : A) (y : A) .
-      Monoid.identity.criterion.right.
+      Monoid.Law.identity.criterion.right.
 
 Example algebra_all_delivers_monoid_identity_criterion_idempotence
   : forall (A : Type) (op : A -> A -> A) (e : A) (m : Monoid op e) (c : Cancellative op)
@@ -183,119 +183,119 @@ Example algebra_all_delivers_monoid_identity_criterion_idempotence
       op x x = x -> x = e
   := fun (A : Type) (op : A -> A -> A) (e : A) (m : Monoid op e) (c : Cancellative op)
       (x : A) .
-      Monoid.identity.criterion.idempotence.
+      Monoid.Law.identity.criterion.idempotence.
 
 Example algebra_all_delivers_monoid_inverse_agreement
   : forall (A : Type) (op : A -> A -> A) (e : A) (m : Monoid op e) (x : A) (y : A) (z : A),
       op y x = e -> op x z = e -> y = z
   := fun (A : Type) (op : A -> A -> A) (e : A) (m : Monoid op e) (x : A) (y : A) (z : A) .
-      Monoid.inverse.agreement.
+      Monoid.Law.inverse.agreement.
 
 Example algebra_all_delivers_group_inversion_left_outer
   : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) (x : A) (y : A),
       op (i x) (op x y) = y
   := fun (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) .
-      Group.inversion.left.outer.
+      Group.Law.inversion.left.outer.
 
 Example algebra_all_delivers_group_inversion_left_inner
   : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) (x : A) (y : A),
       op x (op (i x) y) = y
   := fun (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) .
-      Group.inversion.left.inner.
+      Group.Law.inversion.left.inner.
 
 Example algebra_all_delivers_group_inversion_right_outer
   : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) (x : A) (y : A),
       op (op y x) (i x) = y
   := fun (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) .
-      Group.inversion.right.outer.
+      Group.Law.inversion.right.outer.
 
 Example algebra_all_delivers_group_inversion_right_inner
   : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) (x : A) (y : A),
       op (op y (i x)) x = y
   := fun (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) .
-      Group.inversion.right.inner.
+      Group.Law.inversion.right.inner.
 
 Example algebra_all_delivers_group_cancellativity
   : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i)
       (x : A) (y : A) (z : A),
       (op x y = op x z -> y = z) /\ (op x y = op z y -> x = z)
   := fun (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) .
-      Group.cancellativity.
+      Group.Law.cancellativity.
 
 Example algebra_all_delivers_group_cancellative
   : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) (x : A),
       op x x = x -> x = e
   := fun (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) (x : A) .
-      Monoid.identity.criterion.idempotence.
+      Monoid.Law.identity.criterion.idempotence.
 
 Example algebra_all_delivers_group_solution_left
   : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i)
       (a : A) (x : A) (b : A),
       op a x = b <-> x = op (i a) b
   := fun (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) .
-      Group.solution.left.
+      Group.Law.solution.left.
 
 Example algebra_all_delivers_group_solution_right
   : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i)
       (a : A) (x : A) (b : A),
       op x a = b <-> x = op b (i a)
   := fun (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) .
-      Group.solution.right.
+      Group.Law.solution.right.
 
 Example algebra_all_delivers_group_inversion_uniqueness_left
   : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) (x : A) (y : A),
       op x y = e -> x = i y
   := fun (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) (x : A) (y : A) .
-      Group.inversion.uniqueness.left.
+      Group.Law.inversion.uniqueness.left.
 
 Example algebra_all_delivers_group_inversion_uniqueness_right
   : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) (x : A) (y : A),
       op x y = e -> y = i x
   := fun (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) (x : A) (y : A) .
-      Group.inversion.uniqueness.right.
+      Group.Law.inversion.uniqueness.right.
 
 Example algebra_all_delivers_group_inversion_symmetry
   : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) (x : A) (y : A),
       op x y = e <-> op y x = e
   := fun (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) .
-      Group.inversion.symmetry.
+      Group.Law.inversion.symmetry.
 
 Example algebra_all_delivers_group_inversion_involution
   : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) (x : A),
       i (i x) = x
   := fun (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) .
-      Group.inversion.involution.
+      Group.Law.inversion.involution.
 
 Example algebra_all_delivers_group_inversion_identity
   : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i),
       i e = e
   := fun (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) .
-      Group.inversion.identity.
+      Group.Law.inversion.identity.
 
 Example algebra_all_delivers_group_inversion_injectivity
   : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) (x : A) (y : A),
       i x = i y -> x = y
   := fun (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) (x : A) (y : A) .
-      Group.inversion.injectivity.
+      Group.Law.inversion.injectivity.
 
 Example algebra_all_delivers_group_inversion_triviality
   : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) (x : A),
       i x = e <-> x = e
   := fun (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) .
-      Group.inversion.triviality.
+      Group.Law.inversion.triviality.
 
 Example algebra_all_delivers_group_inversion_reversal
   : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) (x : A) (y : A),
       i (op x y) = op (i y) (i x)
   := fun (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) .
-      Group.inversion.reversal.
+      Group.Law.inversion.reversal.
 
 Example algebra_all_delivers_abelian_group_inversion_homomorphism
   : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group.Abelian op e i)
       (x : A) (y : A),
       i (op x y) = op (i x) (i y)
   := fun (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group.Abelian op e i) .
-      Group.Abelian.inversion.homomorphism.
+      Group.Abelian.Law.inversion.homomorphism.
 
 Example algebra_all_delivers_abelian_group_abelian_monoid
   : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group.Abelian op e i),
@@ -308,7 +308,7 @@ Example algebra_all_delivers_semiring_expansion
       mul (add w x) (add y z) = add (add (mul w y) (mul w z)) (add (mul x y) (mul x z))
   := fun (A : Type) (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A)
       (s : Semi.Ring add zero mul one) .
-      Semi.Ring.expansion.
+      Semi.Ring.Law.expansion.
 
 Example algebra_all_delivers_idempotent_idempotence
   : forall (A : Type) (op : A -> A -> A) (i : Idempotent op) (x : A), op x x = x
@@ -331,7 +331,7 @@ Example algebra_all_delivers_semiring_homomorphism_identity
   : forall (A : Type) (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A),
       Semi.Ring.Homomorphism add zero mul one add zero mul one (fun (x : A) . x)
   := fun (A : Type) (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A) .
-      Semi.Ring.Homomorphism.identity.
+      Semi.Ring.Homomorphism.Law.identity.
 
 Example algebra_all_delivers_semiring_homomorphism_composition
   : forall (A : Type) (B : Type) (C : Type)
@@ -347,7 +347,7 @@ Example algebra_all_delivers_semiring_homomorphism_composition
       (add' : B -> B -> B) (zero' : B) (mul' : B -> B -> B) (one' : B)
       (add'' : C -> C -> C) (zero'' : C) (mul'' : C -> C -> C) (one'' : C)
       (f : A -> B) (g : B -> C) .
-      Semi.Ring.Homomorphism.composition.
+      Semi.Ring.Homomorphism.Law.composition.
 
 Example algebra_all_delivers_semiring_conical_semiring
   : forall (A : Type) (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A),
@@ -386,7 +386,7 @@ Example algebra_all_delivers_ring_semiring
       mul (add w x) (add y z) = add (add (mul w y) (mul w z)) (add (mul x y) (mul x z))
   := fun (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
       (mul : A -> A -> A) (one : A) (r : Ring add zero negate mul one) .
-      Semi.Ring.expansion.
+      Semi.Ring.Law.expansion.
 
 Example algebra_all_delivers_ring_annihilation
   : forall (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
@@ -394,7 +394,7 @@ Example algebra_all_delivers_ring_annihilation
       mul zero x = zero /\ mul x zero = zero
   := fun (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
       (mul : A -> A -> A) (one : A) (r : Ring add zero negate mul one) .
-      Ring.annihilation.
+      Ring.Law.annihilation.
 
 Example algebra_all_delivers_ring_triviality
   : forall (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
@@ -402,7 +402,7 @@ Example algebra_all_delivers_ring_triviality
       one = zero -> x = zero
   := fun (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
       (mul : A -> A -> A) (one : A) (r : Ring add zero negate mul one) .
-      Ring.triviality.
+      Ring.Law.triviality.
 
 Example algebra_all_delivers_ring_multiplication_left_negation
   : forall (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
@@ -410,7 +410,7 @@ Example algebra_all_delivers_ring_multiplication_left_negation
       mul (negate x) y = negate (mul x y)
   := fun (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
       (mul : A -> A -> A) (one : A) (r : Ring add zero negate mul one) .
-      Ring.multiplication.left.negation.
+      Ring.Law.multiplication.left.negation.
 
 Example algebra_all_delivers_ring_multiplication_right_negation
   : forall (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
@@ -418,7 +418,7 @@ Example algebra_all_delivers_ring_multiplication_right_negation
       mul x (negate y) = negate (mul x y)
   := fun (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
       (mul : A -> A -> A) (one : A) (r : Ring add zero negate mul one) .
-      Ring.multiplication.right.negation.
+      Ring.Law.multiplication.right.negation.
 
 Example algebra_all_delivers_ring_multiplication_distributivity_over_difference
   : forall (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
@@ -428,7 +428,7 @@ Example algebra_all_delivers_ring_multiplication_distributivity_over_difference
       /\ mul (add y (negate z)) x = add (mul y x) (negate (mul z x))
   := fun (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
       (mul : A -> A -> A) (one : A) (r : Ring add zero negate mul one) .
-      Ring.multiplication.distributivity.over.difference.
+      Ring.Law.multiplication.distributivity.over.difference.
 
 Example algebra_all_delivers_ring_multiplication_negation_double
   : forall (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
@@ -436,7 +436,7 @@ Example algebra_all_delivers_ring_multiplication_negation_double
       mul (negate x) (negate y) = mul x y
   := fun (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
       (mul : A -> A -> A) (one : A) (r : Ring add zero negate mul one) .
-      Ring.multiplication.negation.double.
+      Ring.Law.multiplication.negation.double.
 
 Example algebra_all_delivers_ring_multiplication_negation_identity
   : forall (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
@@ -444,7 +444,7 @@ Example algebra_all_delivers_ring_multiplication_negation_identity
       mul (negate one) (negate one) = one
   := fun (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
       (mul : A -> A -> A) (one : A) (r : Ring add zero negate mul one) .
-      Ring.multiplication.negation.identity.
+      Ring.Law.multiplication.negation.identity.
 
 Example algebra_all_delivers_ring_negation_specification_left
   : forall (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
@@ -452,7 +452,7 @@ Example algebra_all_delivers_ring_negation_specification_left
       negate x = mul (negate one) x
   := fun (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
       (mul : A -> A -> A) (one : A) (r : Ring add zero negate mul one) .
-      Ring.negation.specification.left.
+      Ring.Law.negation.specification.left.
 
 Example algebra_all_delivers_ring_negation_specification_right
   : forall (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
@@ -460,7 +460,7 @@ Example algebra_all_delivers_ring_negation_specification_right
       negate x = mul x (negate one)
   := fun (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
       (mul : A -> A -> A) (one : A) (r : Ring add zero negate mul one) .
-      Ring.negation.specification.right.
+      Ring.Law.negation.specification.right.
 
 Example algebra_all_delivers_tropical_semiring
   : forall (A : Type) (min : A -> A -> A) (plus : A -> A -> A) (zero : A),
@@ -489,10 +489,10 @@ Example algebra_all_delivers_tropical_addition_conicality
   : forall (A : Type) (min : A -> A -> A) (x : Tropical.Semi.Ring A) (y : Tropical.Semi.Ring A),
       Tropical.Semi.Ring.add min x y = Tropical.Semi.Ring.Infinity
       -> x = Tropical.Semi.Ring.Infinity /\ y = Tropical.Semi.Ring.Infinity
-  := fun (A : Type) (min : A -> A -> A) . Tropical.Semi.Ring.addition.conicality.
+  := fun (A : Type) (min : A -> A -> A) . Tropical.Semi.Ring.Law.addition.conicality.
 
 Example algebra_all_delivers_tropical_multiplication_integrality
   : forall (A : Type) (plus : A -> A -> A) (x : Tropical.Semi.Ring A) (y : Tropical.Semi.Ring A),
       Tropical.Semi.Ring.mul plus x y = Tropical.Semi.Ring.Infinity
       -> x = Tropical.Semi.Ring.Infinity \/ y = Tropical.Semi.Ring.Infinity
-  := fun (A : Type) (plus : A -> A -> A) . Tropical.Semi.Ring.multiplication.integrality.
+  := fun (A : Type) (plus : A -> A -> A) . Tropical.Semi.Ring.Law.multiplication.integrality.

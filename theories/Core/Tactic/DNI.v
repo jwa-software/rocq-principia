@@ -25,14 +25,14 @@ From Ltac2 Require Constr Control List Message Std.
  *)
 
 (* The level is reserved in [Core.Notations]; only the meaning belongs here. *)
-Notation "'dni' H" := (Negation.double.introduction H)
+Notation "'dni' H" := (Negation.Law.double.introduction H)
   (only parsing).
 
 Ltac2 Notation "dni" h(preterm) "|-" p(intropattern) :=
   Control.enter (fun () =>
     Local.check_preterm "dni" h;
     Std.specialize
-      (Local.elaborate preterm:(Negation.double.introduction $preterm:h), Std.NoBindings) (Some p)).
+      (Local.elaborate preterm:(Negation.Law.double.introduction $preterm:h), Std.NoBindings) (Some p)).
 
 (* In place, adding nothing; <hypotheses> is a comma-separated list of names,
  * one or more:
@@ -47,12 +47,12 @@ Ltac2 Notation "dni" h(preterm) "|-" p(intropattern) :=
  *)
 Ltac2 dni_in_hypothesis (h : ident) :=
   let p := Control.hyp h in
-  Auxiliary.replace_hypothesis h constr:(Negation.double.introduction $p).
+  Auxiliary.replace_hypothesis h constr:(Negation.Law.double.introduction $p).
 
 Ltac2 dni_in_goal () :=
   lazy_match! goal with
   | [ |- ~ ~ ?a ] =>
-      Control.refine (fun () => open_constr:(Negation.double.introduction (_ : $a)))
+      Control.refine (fun () => open_constr:(Negation.Law.double.introduction (_ : $a)))
   | [ |- _ ] => Local.refuse [Message.of_string "dni: expects a goal of the shape ~ ~ A"]
   end.
 

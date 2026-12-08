@@ -57,39 +57,6 @@ Definition half :=
 Definition beyond :=
   11000000000000000000000000000000000000000000000000000000000000000%nat_fast.
 
-Module half. (* I64.Width.half *)
-
-(* I64.Width.half.exceedance *)
-Theorem exceedance : (1 < Nat0.Fast.Positive half)%nat0_fast.
-Proof.
-  match
-    (Nat0.Fast.comparison.specification 1%nat0_fast (Nat0.Fast.Positive half))
-    with | strict _ end.
-  ipso (modus aequans &strict, (refl Comparison.Less)).
-Qed.
-
-End half. (* I64.Width.half *)
-
-Module modulus. (* I64.Width.modulus *)
-
-(* I64.Width.modulus.specification *)
-Theorem specification : modulus = (half + half)%nat_fast.
-Proof.
-  quod idem est.
-Qed.
-
-End modulus. (* I64.Width.modulus *)
-
-Module beyond. (* I64.Width.beyond *)
-
-(* I64.Width.beyond.specification *)
-Theorem specification : beyond = (modulus + half)%nat_fast.
-Proof.
-  quod idem est.
-Qed.
-
-End beyond. (* I64.Width.beyond *)
-
 Module bit. (* I64.Width.bit *)
 
 (* I64.Width.bit.highest *)
@@ -132,29 +99,92 @@ Definition right := Word.W64.shift.right.signed.
 
 End shift. (* I64.Width.shift *)
 
-Module conversion. (* I64.Width.conversion *)
+Module Law. (* I64.Width.Law *)
 
-(* I64.Width.conversion.boundedness *)
-Definition boundedness := Word.W64.conversion.nat0.fast.boundedness.
-(* I64.Width.conversion.reduction *)
-Definition reduction := Word.W64.conversion.nat0.fast.reduction.
-(* I64.Width.conversion.section *)
-Definition section := Word.W64.conversion.nat0.fast.section.
+Module half. (* I64.Width.Law.half *)
 
-Module highest. (* I64.Width.conversion.highest *)
+(* I64.Width.Law.half.exceedance *)
+Theorem exceedance : (1 < Nat0.Fast.Positive half)%nat0_fast.
+Proof.
+  match
+    (Nat0.Fast.Law.comparison.specification 1%nat0_fast (Nat0.Fast.Positive half))
+    with | strict _ end.
+  ipso (modus aequans &strict, (refl Comparison.Less)).
+Qed.
 
-(* I64.Width.conversion.highest.clear *)
-Definition clear := Word.W64.conversion.nat0.fast.highest.clear.
-(* I64.Width.conversion.highest.set *)
-Definition set := Word.W64.conversion.nat0.fast.highest.set.
+End half. (* I64.Width.Law.half *)
 
-End highest. (* I64.Width.conversion.highest *)
+Module modulus. (* I64.Width.Law.modulus *)
 
-Module shifting. (* I64.Width.conversion.shifting *)
+(* I64.Width.Law.modulus.specification *)
+Theorem specification : modulus = (half + half)%nat_fast.
+Proof.
+  quod idem est.
+Qed.
 
-Module right. (* I64.Width.conversion.shifting.right *)
+End modulus. (* I64.Width.Law.modulus *)
 
-(* I64.Width.conversion.shifting.right.halving *)
+Module beyond. (* I64.Width.Law.beyond *)
+
+(* I64.Width.Law.beyond.specification *)
+Theorem specification : beyond = (modulus + half)%nat_fast.
+Proof.
+  quod idem est.
+Qed.
+
+End beyond. (* I64.Width.Law.beyond *)
+
+Module conversion. (* I64.Width.Law.conversion *)
+
+(* I64.Width.Law.conversion.boundedness *)
+Theorem boundedness
+  : forall (x : Bits), (convert.into.nat0.fast x < Nat0.Fast.Positive modulus)%nat0_fast.
+Proof.
+  ipso Word.W64.Law.conversion.nat0.fast.boundedness.
+Qed.
+
+(* I64.Width.Law.conversion.reduction *)
+Theorem reduction
+  : forall (n : Nat0.Fast),
+      convert.into.nat0.fast (convert.from.nat0.fast n) = (n %. modulus)%nat0_fast.
+Proof.
+  ipso Word.W64.Law.conversion.nat0.fast.reduction.
+Qed.
+
+(* I64.Width.Law.conversion.section *)
+Theorem section
+  : forall (x : Bits), convert.from.nat0.fast (convert.into.nat0.fast x) = x.
+Proof.
+  ipso Word.W64.Law.conversion.nat0.fast.section.
+Qed.
+
+Module highest. (* I64.Width.Law.conversion.highest *)
+
+(* I64.Width.Law.conversion.highest.clear *)
+Theorem clear
+  : forall (x : Bits),
+      bit.highest x = Bit.Zero ->
+      (convert.into.nat0.fast x < Nat0.Fast.Positive half)%nat0_fast.
+Proof.
+  ipso Word.W64.Law.conversion.nat0.fast.highest.clear.
+Qed.
+
+(* I64.Width.Law.conversion.highest.set *)
+Theorem set
+  : forall (x : Bits),
+      bit.highest x = Bit.One ->
+      (Nat0.Fast.Positive half <= convert.into.nat0.fast x)%nat0_fast.
+Proof.
+  ipso Word.W64.Law.conversion.nat0.fast.highest.set.
+Qed.
+
+End highest. (* I64.Width.Law.conversion.highest *)
+
+Module shifting. (* I64.Width.Law.conversion.shifting *)
+
+Module right. (* I64.Width.Law.conversion.shifting.right *)
+
+(* I64.Width.Law.conversion.shifting.right.halving *)
 Theorem halving
   : forall (x : Bits),
       (convert.into.nat0.fast (shift.right x 1)
@@ -162,14 +192,16 @@ Theorem halving
           + Bit.convert.into.nat0.fast (bit.highest x) * Nat0.Fast.Positive half)%nat0_fast.
 Proof.
   intro x.
-  ipso (Word.W64.conversion.nat0.fast.halving.signed &x).
+  ipso (Word.W64.Law.conversion.nat0.fast.halving.signed &x).
 Qed.
 
-End right. (* I64.Width.conversion.shifting.right *)
+End right. (* I64.Width.Law.conversion.shifting.right *)
 
-End shifting. (* I64.Width.conversion.shifting *)
+End shifting. (* I64.Width.Law.conversion.shifting *)
 
-End conversion. (* I64.Width.conversion *)
+End conversion. (* I64.Width.Law.conversion *)
+
+End Law. (* I64.Width.Law *)
 
 End Width. (* I64.Width *)
 
@@ -228,9 +260,9 @@ Local Open Scope principia_i64_scope.
 
 Instance I64_ordered
   : Ordered compare (<) :=
-  {| Ordered.transitivity := @order.strict.transitivity
-   ; Ordered.specification := comparison.specification
-   ; Ordered.antisymmetry := comparison.antisymmetry |}.
+  {| Ordered.transitivity := @I64.Law.order.strict.transitivity
+   ; Ordered.specification := I64.Law.comparison.specification
+   ; Ordered.antisymmetry := I64.Law.comparison.antisymmetry |}.
 
 End I64. (* I64 *)
 
@@ -258,27 +290,27 @@ Existing Instance I64.I64_ordered.
 Instance I64_add_monoid
   : Monoid I64.add I64.Zero :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := I64.addition.associativity |}
-   ; Monoid.identity := I64.addition.identity |}.
+      {| Semi.Group.associativity := I64.Law.addition.associativity |}
+   ; Monoid.identity := I64.Law.addition.identity |}.
 
 Instance I64_mul_monoid
   : Monoid I64.mul I64.One :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := I64.multiplication.associativity |}
-   ; Monoid.identity := I64.multiplication.identity |}.
+      {| Semi.Group.associativity := I64.Law.multiplication.associativity |}
+   ; Monoid.identity := I64.Law.multiplication.identity |}.
 
 Instance I64_add_commutative
   : Commutative I64.add :=
-  {| Commutative.commutativity := I64.addition.commutativity |}.
+  {| Commutative.commutativity := I64.Law.addition.commutativity |}.
 
 Instance I64_mul_commutative
   : Commutative I64.mul :=
-  {| Commutative.commutativity := I64.multiplication.commutativity |}.
+  {| Commutative.commutativity := I64.Law.multiplication.commutativity |}.
 
 Instance I64_add_group
   : Group I64.add I64.Zero I64.negate :=
   {| Group.monoid := I64_add_monoid
-   ; Group.inverse := I64.addition.inverse |}.
+   ; Group.inverse := I64.Law.addition.inverse |}.
 
 Instance I64_add_abelian_group
   : Group.Abelian I64.add I64.Zero I64.negate :=
@@ -289,4 +321,4 @@ Instance I64_ring
   : Ring I64.add I64.Zero I64.negate I64.mul I64.One :=
   {| Ring.abelian_group := I64_add_abelian_group
    ; Ring.monoid := I64_mul_monoid
-   ; Ring.distributivity := I64.multiplication.distributivity.over.addition |}.
+   ; Ring.distributivity := I64.Law.multiplication.distributivity.over.addition |}.

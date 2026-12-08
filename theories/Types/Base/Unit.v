@@ -33,18 +33,20 @@ Definition induction
 (* [Unit -> Unit -> Bool] *)
 Definition equal_to := fun (u1 : Unit) (u2 : Unit) . true.
 
+Module Law. (* Unit.Law *)
+
 (* Every element is [Unit.introduction]. Rocq does not compute this for an
  * [Inductive], so it is proved.
  *)
-(* Unit.surjectivity *)
+(* Unit.Law.surjectivity *)
 Theorem surjectivity : forall (u : Unit), u = Unit.introduction.
 Proof.
   intros u. match u with end. quod idem est.
 Qed.
 
-Module equality. (* Unit.equality *)
+Module equality. (* Unit.Law.equality *)
 
-(* Unit.equality.reflection *)
+(* Unit.Law.equality.reflection *)
 Theorem reflection
   : forall (u1 : Unit) (u2 : Unit), equal_to u1 u2 = true <-> u1 = u2.
 Proof.
@@ -54,14 +56,16 @@ Proof.
 Qed.
 
 #[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Unit.equality.reflection) :: known ().
+  fun () => constr:(@Unit.Law.equality.reflection) :: known ().
 
-End equality. (* Unit.equality *)
+End equality. (* Unit.Law.equality *)
+
+End Law. (* Unit.Law *)
 
 Instance Unit_comparable
   : Comparable T :=
   {| Comparable.equal_to := equal_to
-   ; Comparable.reflection := equality.reflection |}.
+   ; Comparable.reflection := Unit.Law.equality.reflection |}.
 
 End Unit. (* Unit *)
 

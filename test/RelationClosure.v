@@ -20,47 +20,47 @@ Example relation_closure_delivers_order_classes
 
 Example relation_closure_delivers_reflexivity
   : forall (A : Type) (R : A -> A -> Prop) (x : A), Closure.Reflexive R x x
-  := fun (A : Type) (R : A -> A -> Prop) . Closure.Reflexive.reflexivity.
+  := fun (A : Type) (R : A -> A -> Prop) . Closure.Reflexive.Law.reflexivity.
 
 Example relation_closure_delivers_inclusion
   : forall (A : Type) (R : A -> A -> Prop) (x : A) (y : A), R x y -> Closure.Reflexive R x y
-  := fun (A : Type) (R : A -> A -> Prop) . Closure.Reflexive.inclusion.
+  := fun (A : Type) (R : A -> A -> Prop) . Closure.Reflexive.Law.inclusion.
 
 Example relation_closure_delivers_transitivity
   : forall (A : Type) (R : A -> A -> Prop) (t : Transitive R) (l : A) (m : A) (n : A),
       Closure.Reflexive R l m -> Closure.Reflexive R m n -> Closure.Reflexive R l n
   := fun (A : Type) (R : A -> A -> Prop) (t : Transitive R) .
-      Closure.Reflexive.transitivity.
+      Closure.Reflexive.Law.transitivity.
 
 Example relation_closure_delivers_left_absorption
   : forall (A : Type) (R : A -> A -> Prop) (t : Transitive R) (l : A) (m : A) (n : A),
       Closure.Reflexive R l m -> R m n -> R l n
   := fun (A : Type) (R : A -> A -> Prop) (t : Transitive R) (l : A) (m : A) (n : A) .
-      Closure.Reflexive.left.absorption.
+      Closure.Reflexive.Law.left.absorption.
 
 Example relation_closure_delivers_right_absorption
   : forall (A : Type) (R : A -> A -> Prop) (t : Transitive R) (l : A) (m : A) (n : A),
       R l m -> Closure.Reflexive R m n -> R l n
   := fun (A : Type) (R : A -> A -> Prop) (t : Transitive R) (l : A) (m : A) (n : A) .
-      Closure.Reflexive.right.absorption.
+      Closure.Reflexive.Law.right.absorption.
 
 Example relation_closure_delivers_antisymmetry
   : forall (A : Type) (R : A -> A -> Prop) (s : Order.Partial.Strict R) (m : A) (n : A),
       Closure.Reflexive R m n -> Closure.Reflexive R n m -> m = n
   := fun (A : Type) (R : A -> A -> Prop) (s : Order.Partial.Strict R) .
-      Closure.Reflexive.antisymmetry.
+      Closure.Reflexive.Law.antisymmetry.
 
 Example relation_closure_delivers_totality
   : forall (A : Type) (R : A -> A -> Prop) (t : Trichotomous R) (m : A) (n : A),
       Closure.Reflexive R m n \/ Closure.Reflexive R n m
   := fun (A : Type) (R : A -> A -> Prop) (t : Trichotomous R) .
-      Closure.Reflexive.totality.
+      Closure.Reflexive.Law.totality.
 
 Example relation_closure_delivers_negation
   : forall (A : Type) (R : A -> A -> Prop) (s : Order.Total.Strict R) (m : A) (n : A),
       ~ R m n <-> Closure.Reflexive R n m
   := fun (A : Type) (R : A -> A -> Prop) (s : Order.Total.Strict R) .
-      Closure.Reflexive.negation.
+      Closure.Reflexive.Law.negation.
 
 Example relation_closure_delivers_partial_order
   : forall (A : Type) (R : A -> A -> Prop) (s : Order.Partial.Strict R),
@@ -90,7 +90,7 @@ Example relation_closure_delivers_total_order_totality
 
 Example relation_closure_delivers_transitive_inclusion
   : forall (A : Type) (R : A -> A -> Prop) (x : A) (y : A), R x y -> Closure.Transitive R x y
-  := @Closure.Transitive.inclusion.
+  := @Closure.Transitive.Law.inclusion.
 
 Example relation_closure_delivers_transitive_extension
   : forall (A : Type) (R : A -> A -> Prop) (x : A) (y : A) (z : A),

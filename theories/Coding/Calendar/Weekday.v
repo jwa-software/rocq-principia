@@ -191,13 +191,15 @@ Abbreviation max := (Ordered.max compare).
 Definition LessThan := fun (w1 : Weekday) (w2 : Weekday) .
   (convert.into.nat.fast w1 < convert.into.nat.fast w2)%nat_fast.
 
-Module conversion. (* Weekday.conversion *)
+Module Law. (* Weekday.Law *)
 
-Module nat. (* Weekday.conversion.nat *)
+Module conversion. (* Weekday.Law.conversion *)
 
-Module fast. (* Weekday.conversion.nat.fast *)
+Module nat. (* Weekday.Law.conversion.nat *)
 
-(* Weekday.conversion.nat.fast.retraction *)
+Module fast. (* Weekday.Law.conversion.nat.fast *)
+
+(* Weekday.Law.conversion.nat.fast.retraction *)
 Theorem retraction : forall (w : Weekday), convert.from.nat.fast (convert.into.nat.fast w) = Some w.
 Proof.
   intro w.
@@ -209,7 +211,7 @@ Qed.
 (* Every [n] that [convert.from.nat.fast] does not map to a weekday is refused within
  * three bits, so the case analysis on [n] ends there.
  *)
-(* Weekday.conversion.nat.fast.specification *)
+(* Weekday.Law.conversion.nat.fast.specification *)
 Theorem specification
   : forall (n : Nat.Fast) (w : Weekday), convert.from.nat.fast n = Some w <-> convert.into.nat.fast w = n.
 Proof.
@@ -218,37 +220,37 @@ Proof.
   - intro e.
     match &n with | Unity | AppendZero n1 | AppendOne n1 end.
     + simpl in &e.
-      leibniz <- (Option.some.injectivity &e) in |- *.
+      leibniz <- (Option.Law.some.injectivity &e) in |- *.
       quod idem est.
     + match &n1 with | Unity | AppendZero n2 | AppendOne n2 end.
       * simpl in &e.
-        leibniz <- (Option.some.injectivity &e) in |- *.
+        leibniz <- (Option.Law.some.injectivity &e) in |- *.
         quod idem est.
       * match &n2 with | Unity | AppendZero n3 | AppendOne n3 end.
         -- simpl in &e.
-          leibniz <- (Option.some.injectivity &e) in |- *.
+          leibniz <- (Option.Law.some.injectivity &e) in |- *.
           quod idem est.
         -- ex &e quodlibet.
         -- ex &e quodlibet.
       * match &n2 with | Unity | AppendZero n3 | AppendOne n3 end.
         -- simpl in &e.
-          leibniz <- (Option.some.injectivity &e) in |- *.
+          leibniz <- (Option.Law.some.injectivity &e) in |- *.
           quod idem est.
         -- ex &e quodlibet.
         -- ex &e quodlibet.
     + match &n1 with | Unity | AppendZero n2 | AppendOne n2 end.
       * simpl in &e.
-        leibniz <- (Option.some.injectivity &e) in |- *.
+        leibniz <- (Option.Law.some.injectivity &e) in |- *.
         quod idem est.
       * match &n2 with | Unity | AppendZero n3 | AppendOne n3 end.
         -- simpl in &e.
-          leibniz <- (Option.some.injectivity &e) in |- *.
+          leibniz <- (Option.Law.some.injectivity &e) in |- *.
           quod idem est.
         -- ex &e quodlibet.
         -- ex &e quodlibet.
       * match &n2 with | Unity | AppendZero n3 | AppendOne n3 end.
         -- simpl in &e.
-          leibniz <- (Option.some.injectivity &e) in |- *.
+          leibniz <- (Option.Law.some.injectivity &e) in |- *.
           quod idem est.
         -- ex &e quodlibet.
         -- ex &e quodlibet.
@@ -257,25 +259,25 @@ Proof.
     ipso (conversion.nat.fast.retraction &w).
 Qed.
 
-(* Weekday.conversion.nat.fast.injectivity *)
+(* Weekday.Law.conversion.nat.fast.injectivity *)
 Theorem injectivity
   : forall {w1 : Weekday} {w2 : Weekday}, convert.into.nat.fast w1 = convert.into.nat.fast w2 -> w1 = w2.
 Proof.
   intros w1 w2 e.
   congru convert.from.nat.fast, &e |- f.
   leibniz (conversion.nat.fast.retraction &w1), (conversion.nat.fast.retraction &w2) in &f.
-  ipso (Option.some.injectivity &f).
+  ipso (Option.Law.some.injectivity &f).
 Qed.
 
-End fast. (* Weekday.conversion.nat.fast *)
+End fast. (* Weekday.Law.conversion.nat.fast *)
 
-End nat. (* Weekday.conversion.nat *)
+End nat. (* Weekday.Law.conversion.nat *)
 
-Module nat0. (* Weekday.conversion.nat0 *)
+Module nat0. (* Weekday.Law.conversion.nat0 *)
 
-Module fast. (* Weekday.conversion.nat0.fast *)
+Module fast. (* Weekday.Law.conversion.nat0.fast *)
 
-(* Weekday.conversion.nat0.fast.retraction *)
+(* Weekday.Law.conversion.nat0.fast.retraction *)
 Theorem retraction : forall (w : Weekday), convert.from.nat0.fast (convert.into.nat0.fast w) = Some w.
 Proof.
   intro w.
@@ -287,7 +289,7 @@ Qed.
 (* Every [k] that [convert.from.nat0.fast] does not map to a weekday is refused within
  * three bits, so the case analysis on [k] ends there.
  *)
-(* Weekday.conversion.nat0.fast.specification *)
+(* Weekday.Law.conversion.nat0.fast.specification *)
 Theorem specification
   : forall (k : Nat0.Fast) (w : Weekday), convert.from.nat0.fast k = Some w <-> convert.into.nat0.fast w = k.
 Proof.
@@ -296,35 +298,35 @@ Proof.
   - intro e.
     match &k with | | p end.
     + simpl in &e.
-      leibniz <- (Option.some.injectivity &e) in |- *.
+      leibniz <- (Option.Law.some.injectivity &e) in |- *.
       quod idem est.
     + match &p with | Unity | AppendZero p1 | AppendOne p1 end.
       * simpl in &e.
-        leibniz <- (Option.some.injectivity &e) in |- *.
+        leibniz <- (Option.Law.some.injectivity &e) in |- *.
         quod idem est.
       * match &p1 with | Unity | AppendZero p2 | AppendOne p2 end.
         -- simpl in &e.
-          leibniz <- (Option.some.injectivity &e) in |- *.
+          leibniz <- (Option.Law.some.injectivity &e) in |- *.
           quod idem est.
         -- match &p2 with | Unity | AppendZero p3 | AppendOne p3 end.
           ++ simpl in &e.
-              leibniz <- (Option.some.injectivity &e) in |- *.
+              leibniz <- (Option.Law.some.injectivity &e) in |- *.
               quod idem est.
           ++ ex &e quodlibet.
           ++ ex &e quodlibet.
         -- match &p2 with | Unity | AppendZero p3 | AppendOne p3 end.
           ++ simpl in &e.
-              leibniz <- (Option.some.injectivity &e) in |- *.
+              leibniz <- (Option.Law.some.injectivity &e) in |- *.
               quod idem est.
           ++ ex &e quodlibet.
           ++ ex &e quodlibet.
       * match &p1 with | Unity | AppendZero p2 | AppendOne p2 end.
         -- simpl in &e.
-          leibniz <- (Option.some.injectivity &e) in |- *.
+          leibniz <- (Option.Law.some.injectivity &e) in |- *.
           quod idem est.
         -- match &p2 with | Unity | AppendZero p3 | AppendOne p3 end.
           ++ simpl in &e.
-              leibniz <- (Option.some.injectivity &e) in |- *.
+              leibniz <- (Option.Law.some.injectivity &e) in |- *.
               quod idem est.
           ++ ex &e quodlibet.
           ++ ex &e quodlibet.
@@ -334,27 +336,27 @@ Proof.
     ipso (conversion.nat0.fast.retraction &w).
 Qed.
 
-(* Weekday.conversion.nat0.fast.injectivity *)
+(* Weekday.Law.conversion.nat0.fast.injectivity *)
 Theorem injectivity
   : forall {w1 : Weekday} {w2 : Weekday}, convert.into.nat0.fast w1 = convert.into.nat0.fast w2 -> w1 = w2.
 Proof.
   intros w1 w2 e.
   congru convert.from.nat0.fast, &e |- f.
   leibniz (conversion.nat0.fast.retraction &w1), (conversion.nat0.fast.retraction &w2) in &f.
-  ipso (Option.some.injectivity &f).
+  ipso (Option.Law.some.injectivity &f).
 Qed.
 
-End fast. (* Weekday.conversion.nat0.fast *)
+End fast. (* Weekday.Law.conversion.nat0.fast *)
 
-End nat0. (* Weekday.conversion.nat0 *)
+End nat0. (* Weekday.Law.conversion.nat0 *)
 
-End conversion. (* Weekday.conversion *)
+End conversion. (* Weekday.Law.conversion *)
 
-Module succession. (* Weekday.succession *)
+Module succession. (* Weekday.Law.succession *)
 
-Module forward. (* Weekday.succession.forward *)
+Module forward. (* Weekday.Law.succession.forward *)
 
-(* Weekday.succession.forward.inverse *)
+(* Weekday.Law.succession.forward.inverse *)
 Theorem inverse : forall (w : Weekday), prev (next w) = w.
 Proof.
   intro w.
@@ -363,11 +365,11 @@ Proof.
   end; quod idem est.
 Qed.
 
-End forward. (* Weekday.succession.forward *)
+End forward. (* Weekday.Law.succession.forward *)
 
-Module backward. (* Weekday.succession.backward *)
+Module backward. (* Weekday.Law.succession.backward *)
 
-(* Weekday.succession.backward.inverse *)
+(* Weekday.Law.succession.backward.inverse *)
 Theorem inverse : forall (w : Weekday), next (prev w) = w.
 Proof.
   intro w.
@@ -376,31 +378,31 @@ Proof.
   end; quod idem est.
 Qed.
 
-End backward. (* Weekday.succession.backward *)
+End backward. (* Weekday.Law.succession.backward *)
 
-End succession. (* Weekday.succession *)
+End succession. (* Weekday.Law.succession *)
 
-Module order. (* Weekday.order *)
+Module order. (* Weekday.Law.order *)
 
-Module strict. (* Weekday.order.strict *)
+Module strict. (* Weekday.Law.order.strict *)
 
-(* Weekday.order.strict.transitivity *)
+(* Weekday.Law.order.strict.transitivity *)
 Theorem transitivity
   : forall {w1 : Weekday} {w2 : Weekday} {w3 : Weekday},
       LessThan w1 w2 -> LessThan w2 w3 -> LessThan w1 w3.
 Proof.
   intros w1 w2 w3 h1 h2.
   simpl LessThan in &h1, &h2 |- *.
-  ipso (Nat.Fast.order.strict.transitivity &h1 &h2).
+  ipso (Nat.Fast.Law.order.strict.transitivity &h1 &h2).
 Qed.
 
-End strict. (* Weekday.order.strict *)
+End strict. (* Weekday.Law.order.strict *)
 
-End order. (* Weekday.order *)
+End order. (* Weekday.Law.order *)
 
-Module comparison. (* Weekday.comparison *)
+Module comparison. (* Weekday.Law.comparison *)
 
-(* Weekday.comparison.specification *)
+(* Weekday.Law.comparison.specification *)
 Theorem specification
   : forall (w1 : Weekday) (w2 : Weekday),
       (compare w1 w2 = Comparison.Less <-> LessThan w1 w2)
@@ -408,7 +410,7 @@ Theorem specification
 Proof.
   intros w1 w2.
   simpl compare, LessThan in |- *.
-  let proof s := Nat.Fast.comparison.specification (convert.into.nat.fast &w1) (convert.into.nat.fast &w2).
+  let proof s := Nat.Fast.Law.comparison.specification (convert.into.nat.fast &w1) (convert.into.nat.fast &w2).
   match &s with | strict equality end.
   divide et impera.
   - ipso &strict.
@@ -419,22 +421,24 @@ Proof.
       ipso (modus aequans &equality, (congru convert.into.nat.fast, &e)).
 Qed.
 
-(* Weekday.comparison.antisymmetry *)
+(* Weekday.Law.comparison.antisymmetry *)
 Theorem antisymmetry
   : forall (w1 : Weekday) (w2 : Weekday), compare w1 w2 = Comparison.transpose (compare w2 w1).
 Proof.
   intros w1 w2.
   simpl compare in |- *.
-  ipso (Nat.Fast.comparison.antisymmetry (convert.into.nat.fast &w1) (convert.into.nat.fast &w2)).
+  ipso (Nat.Fast.Law.comparison.antisymmetry (convert.into.nat.fast &w1) (convert.into.nat.fast &w2)).
 Qed.
 
-End comparison. (* Weekday.comparison *)
+End comparison. (* Weekday.Law.comparison *)
+
+End Law. (* Weekday.Law *)
 
 Instance Weekday_ordered
   : Ordered compare LessThan :=
-  {| Ordered.transitivity := @order.strict.transitivity
-   ; Ordered.specification := comparison.specification
-   ; Ordered.antisymmetry := comparison.antisymmetry |}.
+  {| Ordered.transitivity := @Weekday.Law.order.strict.transitivity
+   ; Ordered.specification := Weekday.Law.comparison.specification
+   ; Ordered.antisymmetry := Weekday.Law.comparison.antisymmetry |}.
 
 End Weekday. (* Weekday *)
 

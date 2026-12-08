@@ -28,15 +28,15 @@ Local Lemma low_low_exclusion
       (a < h -> b < h -> a + b = (h + h) + s -> Falsum)%n0.
 Proof.
   intros a b s h la lb e.
-  let proof first := Nat0.addition.order.strict.monotonicity &a &b &h &lb.
-  let proof second := Nat0.addition.order.strict.monotonicity &h &a &h &la.
-  leibniz (Nat0.addition.commutativity &h &a) in &second.
-  let proof below := Nat0.order.strict.transitivity &first &second.
+  let proof first := Nat0.Law.addition.order.strict.monotonicity &a &b &h &lb.
+  let proof second := Nat0.Law.addition.order.strict.monotonicity &h &a &h &la.
+  leibniz (Nat0.Law.addition.commutativity &h &a) in &second.
+  let proof below := Nat0.Law.order.strict.transitivity &first &second.
   leibniz &e in &below.
-  let proof wide := Nat0.addition.right.order.extensivity &s (&h + &h)%n0.
-  leibniz (Nat0.addition.commutativity &s (&h + &h)%n0) in &wide.
+  let proof wide := Nat0.Law.addition.right.order.extensivity &s (&h + &h)%n0.
+  leibniz (Nat0.Law.addition.commutativity &s (&h + &h)%n0) in &wide.
   ex
-    (Nat0.order.strict.irreflexivity _ (Closure.Reflexive.left.absorption &wide &below))
+    (Nat0.Law.order.strict.irreflexivity _ (Closure.Reflexive.Law.left.absorption &wide &below))
     quodlibet.
 Qed.
 
@@ -47,11 +47,11 @@ Local Lemma high_low_exclusion
       (h <= b -> s < h -> a + b = s -> Falsum)%n0.
 Proof.
   intros a b s h hb ls e.
-  let proof wide := Nat0.addition.right.order.extensivity &a &b.
+  let proof wide := Nat0.Law.addition.right.order.extensivity &a &b.
   leibniz &e in &wide.
-  let proof small := Closure.Reflexive.left.absorption &wide &ls.
+  let proof small := Closure.Reflexive.Law.left.absorption &wide &ls.
   ex
-    (Nat0.order.strict.irreflexivity _ (Closure.Reflexive.right.absorption &small &hb))
+    (Nat0.Law.order.strict.irreflexivity _ (Closure.Reflexive.Law.right.absorption &small &hb))
     quodlibet.
 Qed.
 
@@ -64,17 +64,17 @@ Local Lemma low_high_exclusion
       (a < h -> b < h + h -> h <= s -> a + b = (h + h) + s -> Falsum)%n0.
 Proof.
   intros a b s h la lb above e.
-  let proof first := Nat0.addition.order.strict.monotonicity &b &a &h &la.
+  let proof first := Nat0.Law.addition.order.strict.monotonicity &b &a &h &la.
   leibniz
-    (Nat0.addition.commutativity &b &a),
-    (Nat0.addition.commutativity &b &h)
+    (Nat0.Law.addition.commutativity &b &a),
+    (Nat0.Law.addition.commutativity &b &h)
     in &first.
-  let proof second := Nat0.addition.order.strict.monotonicity &h &b (&h + &h)%n0 &lb.
-  let proof below := Nat0.order.strict.transitivity &first &second.
-  leibniz &e, (Nat0.addition.commutativity &h (&h + &h)%n0) in &below.
-  let proof wide := Nat0.addition.order.monotonicity (&h + &h)%n0 &h &s &above.
+  let proof second := Nat0.Law.addition.order.strict.monotonicity &h &b (&h + &h)%n0 &lb.
+  let proof below := Nat0.Law.order.strict.transitivity &first &second.
+  leibniz &e, (Nat0.Law.addition.commutativity &h (&h + &h)%n0) in &below.
+  let proof wide := Nat0.Law.addition.order.monotonicity (&h + &h)%n0 &h &s &above.
   ex
-    (Nat0.order.strict.irreflexivity _ (Closure.Reflexive.left.absorption &wide &below))
+    (Nat0.Law.order.strict.irreflexivity _ (Closure.Reflexive.Law.left.absorption &wide &below))
     quodlibet.
 Qed.
 
@@ -85,10 +85,10 @@ Local Lemma high_high_exclusion
       (h <= a -> h <= b -> s < h + h -> a + b = s -> Falsum)%n0.
 Proof.
   intros a b s h ha hb ls e.
-  let proof wide := Nat0.addition.order.accumulation &h &h &a &b &ha &hb.
+  let proof wide := Nat0.Law.addition.order.accumulation &h &h &a &b &ha &hb.
   leibniz &e in &wide.
   ex
-    (Nat0.order.strict.irreflexivity _ (Closure.Reflexive.left.absorption &wide &ls))
+    (Nat0.Law.order.strict.irreflexivity _ (Closure.Reflexive.Law.left.absorption &wide &ls))
     quodlibet.
 Qed.
 
@@ -100,7 +100,7 @@ Local Lemma subtraction_vanishing : forall (n : Integer), (n - n)%z = Integer.Ze
 Proof.
   intro n.
   simpl Integer.sub in |- *.
-  ipso (Integer.addition.right.inverse &n).
+  ipso (Integer.Law.addition.right.inverse &n).
 Qed.
 
 (* Twice a value is the value added to itself; [10] is two in binary digits. *)
@@ -116,8 +116,8 @@ Proof.
   }
   leibniz
     &two,
-    (Integer.multiplication.right.distributivity.over.addition &w 1%z 1%z),
-    (Integer.multiplication.left.identity &w)
+    (Integer.Law.multiplication.right.distributivity.over.addition &w 1%z 1%z),
+    (Integer.Law.multiplication.left.identity &w)
     in |- *.
   quod idem est.
 Qed.
@@ -131,13 +131,13 @@ Proof.
   intro u.
   mutatis mutandis in |- *.
   let w := Nat0.Fast.convert.into.nat0 &u in |- *.
-  match (Nat0.division.specification &w (Nat.append.bit Bool.false Nat.One)) with
+  match (Nat0.Law.division.specification &w (Nat.append.bit Bool.false Nat.One)) with
   | sum _ end.
   lemma twice
     : forall (n : Nat0), (n * Nat0.Positive (Nat.append.bit Bool.false Nat.One) = n + n)%n0.
   {
     intro n.
-    ipso (Nat0.multiplication.right.doubling &n).
+    ipso (Nat0.Law.multiplication.right.doubling &n).
   }
   leibniz (&twice (&w /. Nat.append.bit Bool.false Nat.One)%n0) in &sum.
   ipso &sum.
@@ -153,19 +153,19 @@ Proof.
   lemma paired : ((&q + &h) + (&q + &h) = (&q + &q) + (&h + &h))%n0.
   {
     leibniz
-      (Nat0.addition.associativity &q &h (&q + &h)%n0),
-      (Nat0.addition.left.commutativity &h &q &h),
-      <- (Nat0.addition.associativity &q &q (&h + &h)%n0)
+      (Nat0.Law.addition.associativity &q &h (&q + &h)%n0),
+      (Nat0.Law.addition.left.commutativity &h &q &h),
+      <- (Nat0.Law.addition.associativity &q &q (&h + &h)%n0)
       in |- *.
     quod idem est.
   }
   leibniz
-    (Nat0.addition.right.identity ((&h + &h) + (&h + &h))%n0),
+    (Nat0.Law.addition.right.identity ((&h + &h) + (&h + &h))%n0),
     &paired,
-    (Nat0.addition.associativity (&q + &q)%n0 (&h + &h)%n0 &r),
-    (Nat0.addition.commutativity (&h + &h)%n0 &r),
-    <- (Nat0.addition.associativity (&q + &q)%n0 &r (&h + &h)%n0),
-    (Nat0.addition.associativity ((&q + &q) + &r)%n0 (&h + &h)%n0 (&h + &h)%n0)
+    (Nat0.Law.addition.associativity (&q + &q)%n0 (&h + &h)%n0 &r),
+    (Nat0.Law.addition.commutativity (&h + &h)%n0 &r),
+    <- (Nat0.Law.addition.associativity (&q + &q)%n0 &r (&h + &h)%n0),
+    (Nat0.Law.addition.associativity ((&q + &q) + &r)%n0 (&h + &h)%n0 (&h + &h)%n0)
     in |- *.
   quod idem est.
 Qed.
@@ -182,19 +182,19 @@ Proof.
   intros u v d e small big.
   lemma shape : &v = Nat0.Fast.halve &u.
   {
-    match (Nat0.Fast.addition.identity (Nat0.Fast.halve &u)) with | _ right end.
+    match (Nat0.Fast.Law.addition.identity (Nat0.Fast.halve &u)) with | _ right end.
     leibniz &e in |- *.
     ipso &right.
   }
   mutatis mutandis in &shape, &small, &big.
   let proof bound
     : (Nat0.halve (Nat0.Fast.convert.into.nat0 &u) <= Nat0.Fast.convert.into.nat0 &u)%n0
-    := Nat0.division.quotient.boundedness
+    := Nat0.Law.division.quotient.boundedness
          (Nat0.Fast.convert.into.nat0 &u) (Nat.append.bit Bool.false Nat.One).
   leibniz <- &shape in &bound.
-  let proof below := Closure.Reflexive.left.absorption &bound &small.
+  let proof below := Closure.Reflexive.Law.left.absorption &bound &small.
   ex
-    (Nat0.order.strict.irreflexivity _ (Closure.Reflexive.right.absorption &below &big))
+    (Nat0.Law.order.strict.irreflexivity _ (Closure.Reflexive.Law.right.absorption &below &big))
     quodlibet.
 Qed.
 
@@ -213,12 +213,12 @@ Proof.
   }
   mutatis mutandis in &shape, &small.
   let proof wide
-    := Nat0.addition.right.order.extensivity
+    := Nat0.Law.addition.right.order.extensivity
          (Nat0.halve (Nat0.Fast.convert.into.nat0 &u))
          (Nat0.Positive (Nat.Fast.convert.into.nat &d)).
   leibniz <- &shape in &wide.
   ex
-    (Nat0.order.strict.irreflexivity _ (Closure.Reflexive.left.absorption &wide &small))
+    (Nat0.Law.order.strict.irreflexivity _ (Closure.Reflexive.Law.left.absorption &wide &small))
     quodlibet.
 Qed.
 
@@ -254,27 +254,6 @@ Parameter Inline half : Nat.Fast.
 (* The number of values and a half more. *)
 (* Signed.Width.beyond *)
 Parameter Inline beyond : Nat.Fast.
-
-Module half. (* Signed.Width.half *)
-
-(* Signed.Width.half.exceedance *)
-Parameter exceedance : (1 < Nat0.Fast.Positive half)%nat0_fast.
-
-End half. (* Signed.Width.half *)
-
-Module modulus. (* Signed.Width.modulus *)
-
-(* Signed.Width.modulus.specification *)
-Parameter specification : modulus = (half + half)%nat_fast.
-
-End modulus. (* Signed.Width.modulus *)
-
-Module beyond. (* Signed.Width.beyond *)
-
-(* Signed.Width.beyond.specification *)
-Parameter specification : beyond = (modulus + half)%nat_fast.
-
-End beyond. (* Signed.Width.beyond *)
 
 Module bit. (* Signed.Width.bit *)
 
@@ -320,53 +299,78 @@ Parameter Inline right : Bits -> Nat0.Fast -> Bits.
 
 End shift. (* Signed.Width.shift *)
 
-Module conversion. (* Signed.Width.conversion *)
+Module Law. (* Signed.Width.Law *)
 
-(* Signed.Width.conversion.boundedness *)
+Module half. (* Signed.Width.Law.half *)
+
+(* Signed.Width.Law.half.exceedance *)
+Parameter exceedance : (1 < Nat0.Fast.Positive half)%nat0_fast.
+
+End half. (* Signed.Width.Law.half *)
+
+Module modulus. (* Signed.Width.Law.modulus *)
+
+(* Signed.Width.Law.modulus.specification *)
+Parameter specification : modulus = (half + half)%nat_fast.
+
+End modulus. (* Signed.Width.Law.modulus *)
+
+Module beyond. (* Signed.Width.Law.beyond *)
+
+(* Signed.Width.Law.beyond.specification *)
+Parameter specification : beyond = (modulus + half)%nat_fast.
+
+End beyond. (* Signed.Width.Law.beyond *)
+
+Module conversion. (* Signed.Width.Law.conversion *)
+
+(* Signed.Width.Law.conversion.boundedness *)
 Parameter boundedness
   : forall (x : Bits), (convert.into.nat0.fast x < Nat0.Fast.Positive modulus)%nat0_fast.
 
-(* Signed.Width.conversion.reduction *)
+(* Signed.Width.Law.conversion.reduction *)
 Parameter reduction
   : forall (n : Nat0.Fast),
       convert.into.nat0.fast (convert.from.nat0.fast n) = (n %. modulus)%nat0_fast.
 
-(* Signed.Width.conversion.section *)
+(* Signed.Width.Law.conversion.section *)
 Parameter section
   : forall (x : Bits), convert.from.nat0.fast (convert.into.nat0.fast x) = x.
 
-Module highest. (* Signed.Width.conversion.highest *)
+Module highest. (* Signed.Width.Law.conversion.highest *)
 
-(* Signed.Width.conversion.highest.clear *)
+(* Signed.Width.Law.conversion.highest.clear *)
 Parameter clear
   : forall (x : Bits),
       bit.highest x = Bit.Zero ->
       (convert.into.nat0.fast x < Nat0.Fast.Positive half)%nat0_fast.
 
-(* Signed.Width.conversion.highest.set *)
+(* Signed.Width.Law.conversion.highest.set *)
 Parameter set
   : forall (x : Bits),
       bit.highest x = Bit.One ->
       (Nat0.Fast.Positive half <= convert.into.nat0.fast x)%nat0_fast.
 
-End highest. (* Signed.Width.conversion.highest *)
+End highest. (* Signed.Width.Law.conversion.highest *)
 
-Module shifting. (* Signed.Width.conversion.shifting *)
+Module shifting. (* Signed.Width.Law.conversion.shifting *)
 
-Module right. (* Signed.Width.conversion.shifting.right *)
+Module right. (* Signed.Width.Law.conversion.shifting.right *)
 
-(* Signed.Width.conversion.shifting.right.halving *)
+(* Signed.Width.Law.conversion.shifting.right.halving *)
 Parameter halving
   : forall (x : Bits),
       (convert.into.nat0.fast (shift.right x 1)
         = Nat0.Fast.halve (convert.into.nat0.fast x)
           + Bit.convert.into.nat0.fast (bit.highest x) * Nat0.Fast.Positive half)%nat0_fast.
 
-End right. (* Signed.Width.conversion.shifting.right *)
+End right. (* Signed.Width.Law.conversion.shifting.right *)
 
-End shifting. (* Signed.Width.conversion.shifting *)
+End shifting. (* Signed.Width.Law.conversion.shifting *)
 
-End conversion. (* Signed.Width.conversion *)
+End conversion. (* Signed.Width.Law.conversion *)
+
+End Law. (* Signed.Width.Law *)
 
 End Width. (* Signed.Width *)
 
@@ -815,24 +819,26 @@ Local Notation "x <= y" := (LessThanOrEqualTo x y) (only parsing)
 Local Open Scope principia_signed_scope.
 
 (* [half] is below the modulus, twice [half]. *)
-(* Signed.Model.half_boundedness *)
+Module Law1. (* Signed.Model.Law *)
+
+(* Signed.Model.Law.half_boundedness *)
 Local Lemma half_boundedness
   : (Nat0.Fast.Positive half < Nat0.Fast.Positive modulus)%nat0_fast.
 Proof.
   simpl Nat0.Fast.LessThan in |- *.
   exists half.
-  ipso (symm (congru Nat0.Fast.Positive, W.modulus.specification)).
+  ipso (symm (congru Nat0.Fast.Positive, W.Law.modulus.specification)).
 Qed.
 
-(* Signed.Model.half_doubling *)
+(* Signed.Model.Law.half_doubling *)
 Local Lemma half_doubling
   : (Nat0.Fast.Positive half + Nat0.Fast.Positive half = Nat0.Fast.Positive modulus)%nat0_fast.
 Proof.
-  ipso (symm (congru Nat0.Fast.Positive, W.modulus.specification)).
+  ipso (symm (congru Nat0.Fast.Positive, W.Law.modulus.specification)).
 Qed.
 
 (* The modulus, taken once or not at all, leaves no remainder by itself. *)
-(* Signed.Model.modulus_vanishing *)
+(* Signed.Model.Law.modulus_vanishing *)
 Local Lemma modulus_vanishing
   : forall (c : Bit),
       ((Nat0.Fast.Positive modulus * Bit.convert.into.nat0.fast c) %. modulus = 0)%nat0_fast.
@@ -840,8 +846,8 @@ Proof.
   intro c.
   match &c with | Zero | One end.
   - ipso
-      (Modular.remainder.identity 0%nat0_fast modulus (Modular.divisor.positivity modulus)).
-  - match (Nat0.Fast.multiplication.identity (Nat0.Fast.Positive modulus)) with | _ right end.
+      (Modular.Law.remainder.identity 0%nat0_fast modulus (Modular.Law.divisor.positivity modulus)).
+  - match (Nat0.Fast.Law.multiplication.identity (Nat0.Fast.Positive modulus)) with | _ right end.
     lemma shape
       : (Nat0.Fast.Positive modulus * Bit.convert.into.nat0.fast 1%bit)%nat0_fast
         = Nat0.Fast.Positive modulus.
@@ -854,28 +860,28 @@ Proof.
     lemma sum : ((Nat0.Positive Nat.One * Nat0.Positive &u) + Nat0.Zero = Nat0.Positive &u)%n0.
     {
       leibniz
-        (Nat0.multiplication.left.identity (Nat0.Positive &u)),
-        (Nat0.addition.right.identity (Nat0.Positive &u))
+        (Nat0.Law.multiplication.left.identity (Nat0.Positive &u)),
+        (Nat0.Law.addition.right.identity (Nat0.Positive &u))
         in |- *.
       quod idem est.
     }
     match
-      (Nat0.division.uniqueness _ _ _ _ (conjoin &sum, (Nat0.positive.order.positivity &u)))
+      (Nat0.Law.division.uniqueness _ _ _ _ (conjoin &sum, (Nat0.Law.positive.order.positivity &u)))
       with | _ rest end.
     ipso &rest.
 Qed.
 
 (* The modulus taken once is the modulus. *)
-(* Signed.Model.modulus_unit *)
+(* Signed.Model.Law.modulus_unit *)
 Local Lemma modulus_unit
   : (Nat0.Fast.Positive modulus * Bit.convert.into.nat0.fast 1%bit)%nat0_fast
     = Nat0.Fast.Positive modulus.
 Proof.
-  match (Nat0.Fast.multiplication.identity (Nat0.Fast.Positive modulus)) with | _ right end.
+  match (Nat0.Fast.Law.multiplication.identity (Nat0.Fast.Positive modulus)) with | _ right end.
   ipso &right.
 Qed.
 
-(* Signed.Model.modulus_remainder *)
+(* Signed.Model.Law.modulus_remainder *)
 Local Lemma modulus_remainder : (Nat0.Fast.Positive modulus %. modulus = 0)%nat0_fast.
 Proof.
   let proof vanished := modulus_vanishing 1%bit.
@@ -883,49 +889,49 @@ Proof.
   ipso &vanished.
 Qed.
 
-Module reinterpretation. (* Signed.Model.reinterpretation *)
+Module reinterpretation. (* Signed.Model.Law.reinterpretation *)
 
-(* Signed.Model.reinterpretation.boundedness *)
+(* Signed.Model.Law.reinterpretation.boundedness *)
 Theorem boundedness : forall (x : T), (reinterpret.unsigned x < modulus)%nat0_fast.
 Proof.
   intros x.
   match &x with | introduction a end.
-  ipso (W.conversion.boundedness &a).
+  ipso (W.Law.conversion.boundedness &a).
 Qed.
 
-(* Signed.Model.reinterpretation.reduction *)
+(* Signed.Model.Law.reinterpretation.reduction *)
 Theorem reduction
   : forall (n : Nat0.Fast),
       reinterpret.unsigned (convert.from.nat0.fast n) = (n %. modulus)%nat0_fast.
 Proof.
   intros n.
   match &n with | Zero | Positive p end.
-  - ipso (W.conversion.reduction 0%nat0_fast).
-  - ipso (W.conversion.reduction (Nat0.Fast.Positive &p)).
+  - ipso (W.Law.conversion.reduction 0%nat0_fast).
+  - ipso (W.Law.conversion.reduction (Nat0.Fast.Positive &p)).
 Qed.
 
-(* Signed.Model.reinterpretation.zero *)
+(* Signed.Model.Law.reinterpretation.zero *)
 Theorem zero : reinterpret.unsigned Zero = 0%nat0_fast.
 Proof.
   let proof read := reinterpretation.reduction 0%nat0_fast.
   leibniz
-    (Modular.remainder.identity 0%nat0_fast modulus (Modular.divisor.positivity modulus))
+    (Modular.Law.remainder.identity 0%nat0_fast modulus (Modular.Law.divisor.positivity modulus))
     in &read.
   ipso &read.
 Qed.
 
-(* Signed.Model.reinterpretation.one *)
+(* Signed.Model.Law.reinterpretation.one *)
 Theorem one : reinterpret.unsigned One = 1%nat0_fast.
 Proof.
   let proof read := reinterpretation.reduction 1%nat0_fast.
   leibniz
-    (Modular.remainder.identity 1%nat0_fast modulus
-      (Nat0.Fast.order.strict.transitivity W.half.exceedance half_boundedness))
+    (Modular.Law.remainder.identity 1%nat0_fast modulus
+      (Nat0.Fast.Law.order.strict.transitivity W.Law.half.exceedance half_boundedness))
     in &read.
   ipso &read.
 Qed.
 
-(* Signed.Model.reinterpretation.injectivity *)
+(* Signed.Model.Law.reinterpretation.injectivity *)
 Theorem injectivity
   : forall {x : T} {y : T}, reinterpret.unsigned x = reinterpret.unsigned y -> x = y.
 Proof.
@@ -938,7 +944,7 @@ Proof.
   {
     ipso (congru W.convert.from.nat0.fast, &e).
   }
-  leibniz (W.conversion.section &a), (W.conversion.section &b) in &same.
+  leibniz (W.Law.conversion.section &a), (W.Law.conversion.section &b) in &same.
   leibniz &same in |- *.
   quod idem est.
 Qed.
@@ -946,7 +952,7 @@ Qed.
 (* The sum of the numbers is below twice the modulus, so it is its remainder,
  * plus the modulus where the carry is set.
  *)
-(* Signed.Model.reinterpretation.carry *)
+(* Signed.Model.Law.reinterpretation.carry *)
 Theorem carry
   : forall (carry : Bit) (x : T) (y : T),
       (Bit.convert.into.nat0.fast carry + reinterpret.unsigned x + reinterpret.unsigned y
@@ -967,13 +973,13 @@ Proof.
           (c + m <= k)%n0 -> (n < k)%n0 -> (c + m + n < k + k)%n0.
     {
       intros c m n k le less.
-      let proof first := Nat0.addition.order.strict.monotonicity (&c + &m)%n0 &n &k &less.
-      let proof second := Nat0.addition.order.monotonicity &k (&c + &m)%n0 &k &le.
-      leibniz (Nat0.addition.commutativity &k (&c + &m)%n0) in &second.
-      ipso (Closure.Reflexive.right.absorption &first &second).
+      let proof first := Nat0.Law.addition.order.strict.monotonicity (&c + &m)%n0 &n &k &less.
+      let proof second := Nat0.Law.addition.order.monotonicity &k (&c + &m)%n0 &k &le.
+      leibniz (Nat0.Law.addition.commutativity &k (&c + &m)%n0) in &second.
+      ipso (Closure.Reflexive.Law.right.absorption &first &second).
     }
-    let proof left := W.conversion.boundedness &a.
-    let proof right := W.conversion.boundedness &b.
+    let proof left := W.Law.conversion.boundedness &a.
+    let proof right := W.Law.conversion.boundedness &b.
     lemma least
       : (Bit.convert.into.nat0.fast &carry + &u <= Nat0.Fast.Positive modulus)%nat0_fast.
     {
@@ -983,9 +989,9 @@ Proof.
           : (1 + W.convert.into.nat0.fast &a <= Nat0.Fast.Positive modulus)%nat0_fast.
         {
           mutatis mutandis in &left |- *.
-          let proof next := Nat0.order.succession _ _ &left.
+          let proof next := Nat0.Law.order.succession _ _ &left.
           leibniz
-            (Nat0.addition.commutativity
+            (Nat0.Law.addition.commutativity
               (Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &a))
               (Nat0.Positive Nat.One))
             in &next.
@@ -997,10 +1003,10 @@ Proof.
     ipso (&unary _ _ _ _ &least &right).
   }
   let proof wrapped
-    := Modular.sum.wrapping
+    := Modular.Law.sum.wrapping
          (Bit.convert.into.nat0.fast &carry + &u + &v)%nat0_fast modulus &below.
   leibniz
-    (Nat0.Fast.multiplication.commutativity
+    (Nat0.Fast.Law.multiplication.commutativity
       (Nat0.Fast.Positive modulus)
       (Bit.convert.into.nat0.fast
         (pi_1
@@ -1011,13 +1017,13 @@ Proof.
         W.convert.into.nat0.fast (W.convert.from.nat0.fast n) = (n %. modulus)%nat0_fast.
   {
     intro n.
-    ipso (W.conversion.reduction &n).
+    ipso (W.Law.conversion.reduction &n).
   }
   leibniz <- (&read (Bit.convert.into.nat0.fast &carry + &u + &v)%nat0_fast) in &wrapped.
   ipso &wrapped.
 Qed.
 
-(* Signed.Model.reinterpretation.borrow *)
+(* Signed.Model.Law.reinterpretation.borrow *)
 Theorem borrow
   : forall (borrow : Bit) (x : T) (y : T),
       (reinterpret.unsigned x
@@ -1030,8 +1036,8 @@ Proof.
   match &y with | introduction b end.
   let u := W.convert.into.nat0.fast &a.
   let v := W.convert.into.nat0.fast &b.
-  let proof left := W.conversion.boundedness &a.
-  let proof right := W.conversion.boundedness &b.
+  let proof left := W.Law.conversion.boundedness &a.
+  let proof right := W.Law.conversion.boundedness &b.
   lemma least
     : (Bit.convert.into.nat0.fast &borrow + &v <= Nat0.Fast.Positive modulus)%nat0_fast.
   {
@@ -1041,9 +1047,9 @@ Proof.
         : (1 + W.convert.into.nat0.fast &b <= Nat0.Fast.Positive modulus)%nat0_fast.
       {
         mutatis mutandis in &right |- *.
-        let proof next := Nat0.order.succession _ _ &right.
+        let proof next := Nat0.Law.order.succession _ _ &right.
         leibniz
-          (Nat0.addition.commutativity
+          (Nat0.Law.addition.commutativity
             (Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &b))
             (Nat0.Positive Nat.One))
           in &next.
@@ -1052,15 +1058,15 @@ Proof.
       ipso facto.
   }
   let proof wrapped
-    := Modular.difference.wrapping
+    := Modular.Law.difference.wrapping
          &u (Bit.convert.into.nat0.fast &borrow + &v)%nat0_fast modulus &left &least.
   leibniz
-    (Nat0.Fast.multiplication.commutativity
+    (Nat0.Fast.Law.multiplication.commutativity
       (Nat0.Fast.Positive modulus)
       (Bit.convert.into.nat0.fast
         (pi_1
           (sub.with'.borrow &borrow (Model.introduction &a) (Model.introduction &b)))%prod)),
-    (Nat0.Fast.addition.commutativity
+    (Nat0.Fast.Law.addition.commutativity
       (reinterpret.unsigned (Model.introduction &b)) (Bit.convert.into.nat0.fast &borrow))
     in |- *.
   lemma read
@@ -1068,7 +1074,7 @@ Proof.
         W.convert.into.nat0.fast (W.convert.from.nat0.fast n) = (n %. modulus)%nat0_fast.
   {
     intro n.
-    ipso (W.conversion.reduction &n).
+    ipso (W.Law.conversion.reduction &n).
   }
   leibniz
     <- (&read
@@ -1079,7 +1085,7 @@ Proof.
   ipso &wrapped.
 Qed.
 
-(* Signed.Model.reinterpretation.addition *)
+(* Signed.Model.Law.reinterpretation.addition *)
 Theorem addition
   : forall (x : T) (y : T),
       (reinterpret.unsigned (x + y)%signed
@@ -1089,11 +1095,11 @@ Proof.
   match &x with | introduction a end.
   match &y with | introduction b end.
   ipso
-    (W.conversion.reduction
+    (W.Law.conversion.reduction
       (W.convert.into.nat0.fast &a + W.convert.into.nat0.fast &b)%nat0_fast).
 Qed.
 
-(* Signed.Model.reinterpretation.subtraction *)
+(* Signed.Model.Law.reinterpretation.subtraction *)
 Theorem subtraction
   : forall (x : T) (y : T),
       ((reinterpret.unsigned (sub x y) + reinterpret.unsigned y) %. modulus
@@ -1115,20 +1121,20 @@ Proof.
     divide et impera.
     - leibniz
         &difference,
-        (Nat0.Fast.multiplication.commutativity
+        (Nat0.Fast.Law.multiplication.commutativity
           (Bit.convert.into.nat0.fast (pi_1 (sub.with'.borrow 0 &x &y))%prod)
           modulus),
-        (Nat0.Fast.addition.commutativity
+        (Nat0.Fast.Law.addition.commutativity
           (modulus
             * Bit.convert.into.nat0.fast (pi_1 (sub.with'.borrow 0 &x &y))%prod)%nat0_fast
           (reinterpret.unsigned &x)),
         (reinterpretation.borrow 0 &x &y),
-        (Nat0.Fast.addition.commutativity
+        (Nat0.Fast.Law.addition.commutativity
           (reinterpret.unsigned &y) (Bit.convert.into.nat0.fast 0))
         in |- *.
       simpl in |- *.
       leibniz
-        (Nat0.Fast.addition.commutativity
+        (Nat0.Fast.Law.addition.commutativity
           (reinterpret.unsigned &y)
           (reinterpret.unsigned (pi_2 (sub.with'.borrow 0 &x &y))%prod))
         in |- *.
@@ -1137,11 +1143,11 @@ Proof.
   }
   match &witness with | sum below end.
   mutatis mutandis in &sum, &below |- *.
-  match (Nat0.division.uniqueness _ _ _ _ (conjoin &sum, &below)) with | _ facto end.
+  match (Nat0.Law.division.uniqueness _ _ _ _ (conjoin &sum, &below)) with | _ facto end.
   ipso facto.
 Qed.
 
-(* Signed.Model.reinterpretation.negation *)
+(* Signed.Model.Law.reinterpretation.negation *)
 Theorem negation
   : forall (x : T),
       ((reinterpret.unsigned (- x)%signed + reinterpret.unsigned x) %. modulus = 0)%nat0_fast.
@@ -1152,7 +1158,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Signed.Model.reinterpretation.appending *)
+(* Signed.Model.Law.reinterpretation.appending *)
 Theorem appending
   : forall (b : Bit) (x : T),
       (reinterpret.unsigned (append.bit b x)
@@ -1161,11 +1167,11 @@ Proof.
   intros b x.
   match &x with | introduction a end.
   ipso
-    (W.conversion.reduction
+    (W.Law.conversion.reduction
       (10 * W.convert.into.nat0.fast &a + Bit.convert.into.nat0.fast &b)%nat0_fast).
 Qed.
 
-(* Signed.Model.reinterpretation.section *)
+(* Signed.Model.Law.reinterpretation.section *)
 Theorem section : forall (x : T), convert.from.nat0.fast (reinterpret.unsigned x) = x.
 Proof.
   intros x.
@@ -1180,18 +1186,18 @@ Proof.
   ipso
     (trans
       (&unfolded (W.convert.into.nat0.fast &a)),
-      (congru Model.introduction, (W.conversion.section &a))).
+      (congru Model.introduction, (W.Law.conversion.section &a))).
 Qed.
 
-Module reduction. (* Signed.Model.reinterpretation.reduction *)
+Module reduction. (* Signed.Model.Law.reinterpretation.reduction *)
 
-(* Signed.Model.reinterpretation.reduction.zero *)
+(* Signed.Model.Law.reinterpretation.reduction.zero *)
 Theorem zero : convert.from.nat0.fast Nat0.Fast.Zero = Zero.
 Proof.
   quod idem est.
 Qed.
 
-(* Signed.Model.reinterpretation.reduction.additivity *)
+(* Signed.Model.Law.reinterpretation.reduction.additivity *)
 Theorem additivity
   : forall (m : Nat0.Fast) (n : Nat0.Fast),
       convert.from.nat0.fast (m + n)%nat0_fast = convert.from.nat0.fast m + convert.from.nat0.fast n.
@@ -1212,17 +1218,17 @@ Proof.
     let m' := Nat0.Fast.convert.into.nat0 &m in |- *.
     let n' := Nat0.Fast.convert.into.nat0 &n in |- *.
     leibniz
-      (Nat0.modulo.sum.left.absorption &m' (&n' %. &u)%n0 &u),
-      (Nat0.modulo.sum.right.absorption &m' &n' &u)
+      (Nat0.Law.modulo.sum.left.absorption &m' (&n' %. &u)%n0 &u),
+      (Nat0.Law.modulo.sum.right.absorption &m' &n' &u)
       in |- *.
     quod idem est.
   }
   ipso (reinterpretation.injectivity &facto).
 Qed.
 
-End reduction. (* Signed.Model.reinterpretation.reduction *)
+End reduction. (* Signed.Model.Law.reinterpretation.reduction *)
 
-(* Signed.Model.reinterpretation.multiplication *)
+(* Signed.Model.Law.reinterpretation.multiplication *)
 Theorem multiplication
   : forall (x : T) (y : T),
       (reinterpret.unsigned (x * y)%signed
@@ -1232,33 +1238,36 @@ Proof.
   match &x with | introduction a end.
   match &y with | introduction b end.
   ipso
-    (W.conversion.reduction
+    (W.Law.conversion.reduction
       (W.convert.into.nat0.fast &a * W.convert.into.nat0.fast &b)%nat0_fast).
 Qed.
 
-Module sign. (* Signed.Model.reinterpretation.sign *)
+Module sign. (* Signed.Model.Law.reinterpretation.sign *)
 
-(* Signed.Model.reinterpretation.sign.clear *)
+(* Signed.Model.Law.reinterpretation.sign.clear *)
 Theorem clear
   : forall (x : T), bit.sign x = 0%bit -> (reinterpret.unsigned x < half)%nat0_fast.
 Proof.
   intros x e.
   match &x with | introduction a end.
-  ipso (W.conversion.highest.clear &a &e).
+  ipso (W.Law.conversion.highest.clear &a &e).
 Qed.
 
-(* Signed.Model.reinterpretation.sign.set *)
+(* Signed.Model.Law.reinterpretation.sign.set *)
 Theorem set
   : forall (x : T), bit.sign x = 1%bit -> (half <= reinterpret.unsigned x)%nat0_fast.
 Proof.
   intros x e.
   match &x with | introduction a end.
-  ipso (W.conversion.highest.set &a &e).
+  ipso (W.Law.conversion.highest.set &a &e).
 Qed.
 
-End sign. (* Signed.Model.reinterpretation.sign *)
+End sign. (* Signed.Model.Law.reinterpretation.sign *)
 
-End reinterpretation. (* Signed.Model.reinterpretation *)
+End reinterpretation. (* Signed.Model.Law.reinterpretation *)
+
+End Law1. (* Signed.Model.Law *)
+Import Law1.
 
 (* The values read without a sign as the residues modulo the modulus: the
  * laws of addition, subtraction and multiplication are read through them.
@@ -1298,35 +1307,87 @@ Definition mul := mul.
 (* Signed.Model.Residue.modulus *)
 Definition modulus := modulus.
 
-Module conversion. (* Signed.Model.Residue.conversion *)
+Module Law. (* Signed.Model.Residue.Law *)
 
-(* Signed.Model.Residue.conversion.zero *)
-Definition zero := Model.reinterpretation.zero.
-(* Signed.Model.Residue.conversion.one *)
-Definition one := Model.reinterpretation.one.
-(* Signed.Model.Residue.conversion.boundedness *)
-Definition boundedness := Model.reinterpretation.boundedness.
-(* Signed.Model.Residue.conversion.injectivity *)
-Definition injectivity := @Model.reinterpretation.injectivity.
-(* Signed.Model.Residue.conversion.addition *)
-Definition addition := Model.reinterpretation.addition.
-(* Signed.Model.Residue.conversion.subtraction *)
-Definition subtraction := Model.reinterpretation.subtraction.
-(* Signed.Model.Residue.conversion.negation *)
-Definition negation := Model.reinterpretation.negation.
-(* Signed.Model.Residue.conversion.multiplication *)
-Definition multiplication := Model.reinterpretation.multiplication.
+Module conversion. (* Signed.Model.Residue.Law.conversion *)
 
-End conversion. (* Signed.Model.Residue.conversion *)
+(* Signed.Model.Residue.Law.conversion.zero *)
+Theorem zero
+  : convert.into.nat0.fast Zero = 0%nat0_fast.
+Proof.
+  ipso Model.Law1.reinterpretation.zero.
+Qed.
+
+(* Signed.Model.Residue.Law.conversion.one *)
+Theorem one
+  : convert.into.nat0.fast One = 1%nat0_fast.
+Proof.
+  ipso Model.Law1.reinterpretation.one.
+Qed.
+
+(* Signed.Model.Residue.Law.conversion.boundedness *)
+Theorem boundedness
+  : forall (x : T), (convert.into.nat0.fast x < Nat0.Fast.Positive modulus)%nat0_fast.
+Proof.
+  ipso Model.Law1.reinterpretation.boundedness.
+Qed.
+
+(* Signed.Model.Residue.Law.conversion.injectivity *)
+Theorem injectivity
+  : forall {x : T} {y : T}, convert.into.nat0.fast x = convert.into.nat0.fast y -> x = y.
+Proof.
+  ipso (@Model.Law1.reinterpretation.injectivity).
+Qed.
+
+(* Signed.Model.Residue.Law.conversion.addition *)
+Theorem addition
+  : forall (x : T) (y : T),
+      (convert.into.nat0.fast (add x y)
+        = (convert.into.nat0.fast x + convert.into.nat0.fast y) %. modulus)%nat0_fast.
+Proof.
+  ipso Model.Law1.reinterpretation.addition.
+Qed.
+
+(* Signed.Model.Residue.Law.conversion.subtraction *)
+Theorem subtraction
+  : forall (x : T) (y : T),
+      ((convert.into.nat0.fast (sub x y) + convert.into.nat0.fast y) %. modulus
+        = convert.into.nat0.fast x)%nat0_fast.
+Proof.
+  ipso Model.Law1.reinterpretation.subtraction.
+Qed.
+
+(* Signed.Model.Residue.Law.conversion.negation *)
+Theorem negation
+  : forall (x : T),
+      ((convert.into.nat0.fast (negate x) + convert.into.nat0.fast x) %. modulus = 0)%nat0_fast.
+Proof.
+  ipso Model.Law1.reinterpretation.negation.
+Qed.
+
+(* Signed.Model.Residue.Law.conversion.multiplication *)
+Theorem multiplication
+  : forall (x : T) (y : T),
+      (convert.into.nat0.fast (mul x y)
+        = (convert.into.nat0.fast x * convert.into.nat0.fast y) %. modulus)%nat0_fast.
+Proof.
+  ipso Model.Law1.reinterpretation.multiplication.
+Qed.
+
+End conversion. (* Signed.Model.Residue.Law.conversion *)
+
+End Law. (* Signed.Model.Residue.Law *)
 
 End Residue. (* Signed.Model.Residue *)
 
-Include Modular.Theory Residue.
+Module Law2. (* Signed.Model.Law *)
 
-Module conversion. (* Signed.Model.conversion *)
+Include Modular.Law.arithmetic Residue.
+
+Module conversion. (* Signed.Model.Law.conversion *)
 
 (* Laws of [Integer] stated for [Bin.Signed], which the proofs below share. *)
-(* Signed.Model.conversion.difference_nat0_additivity *)
+(* Signed.Model.Law.conversion.difference_nat0_additivity *)
 Local Lemma difference_nat0_additivity
   : forall (a : Nat0.Fast) (b : Nat0.Fast) (c : Nat0.Fast) (d : Nat0.Fast),
       (Bin.Signed.sub.nat0.fast a b + Bin.Signed.sub.nat0.fast c d
@@ -1334,21 +1395,21 @@ Local Lemma difference_nat0_additivity
 Proof.
   intros m n i j.
   mutatis mutandis in |- *.
-  ipso (Integer.difference.nat0.additivity _ _ _ _).
+  ipso (Integer.Law.difference.nat0.additivity _ _ _ _).
 Qed.
 
-(* Signed.Model.conversion.difference_nat0_invariance *)
+(* Signed.Model.Law.conversion.difference_nat0_invariance *)
 Local Lemma difference_nat0_invariance
   : forall (a : Nat0.Fast) (b : Nat0.Fast) (c : Nat0.Fast) (d : Nat0.Fast),
       (a + d = c + b)%nat0_fast -> Bin.Signed.sub.nat0.fast a b = Bin.Signed.sub.nat0.fast c d.
 Proof.
   intros m n i j equal.
   mutatis mutandis in &equal |- *.
-  ipso (Integer.difference.nat0.invariance &equal).
+  ipso (Integer.Law.difference.nat0.invariance &equal).
 Qed.
 
 (* The bit pattern of [a - b] is that of [a] less that of [b]. *)
-(* Signed.Model.conversion.difference *)
+(* Signed.Model.Law.conversion.difference *)
 Lemma difference
   : forall (a : Nat0.Fast) (b : Nat0.Fast),
       convert.from.bin.signed (Bin.Signed.sub.nat0.fast a b)
@@ -1360,7 +1421,7 @@ Proof.
       = Bin.Signed.ramp (Bin.Signed.negate (Bin.Signed.sub.nat0.fast a b)) + a)%nat0_fast.
   {
     mutatis mutandis in |- *.
-    ipso (Integer.difference.nat0.specification _ _).
+    ipso (Integer.Law.difference.nat0.specification _ _).
   }
   let proof e := congru convert.from.nat0.fast, &balanced.
   leibniz
@@ -1400,7 +1461,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Signed.Model.conversion.section *)
+(* Signed.Model.Law.conversion.section *)
 Theorem section : forall (x : T), convert.from.bin.signed (convert.into.bin.signed x) = x.
 Proof.
   intros x.
@@ -1416,7 +1477,7 @@ Proof.
         (reinterpretation.reduction (modulus * Bit.convert.into.nat0.fast (bit.sign &x))%nat0_fast),
         reinterpretation.zero
         in |- *.
-      ipso (modulus_vanishing (bit.sign &x)).
+      ipso (Law1.modulus_vanishing (bit.sign &x)).
     }
     ipso (reinterpretation.injectivity &facto).
   }
@@ -1439,7 +1500,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Signed.Model.conversion.injectivity *)
+(* Signed.Model.Law.conversion.injectivity *)
 Theorem injectivity : forall {x : T} {y : T}, convert.into.bin.signed x = convert.into.bin.signed y -> x = y.
 Proof.
   intros x y e.
@@ -1450,7 +1511,7 @@ Qed.
 (* Without an overflow, the sign bits of [x] and [y] sum to the carry out of
  * [x + y] and its sign bit.
  *)
-(* Signed.Model.conversion.sign *)
+(* Signed.Model.Law.conversion.sign *)
 Lemma sign
   : forall (x : T) (y : T),
       (pi_1 (add.with'.overflow x y))%prod = 0%bit ->
@@ -1483,7 +1544,7 @@ Proof.
   let proof bx := reinterpretation.boundedness &x.
   let proof bz := reinterpretation.boundedness &y.
   let proof bs := reinterpretation.boundedness (&x + &y)%signed.
-  leibniz <- half_doubling in &bx, &bz, &bs.
+  leibniz <- Law1.half_doubling in &bx, &bz, &bs.
   match (pi_1 (add.with'.carry 0 &x &y))%prod with | Zero | One end |- ec.
   - let proof a0
       : (reinterpret.unsigned &x + reinterpret.unsigned &y
@@ -1505,7 +1566,7 @@ Proof.
         -- let proof high := reinterpretation.sign.set &x &sx.
            let proof low := reinterpretation.sign.clear (&x + &y)%signed &ss.
            leibniz
-             (Nat0.Fast.addition.commutativity
+             (Nat0.Fast.Law.addition.commutativity
                (reinterpret.unsigned &x) (reinterpret.unsigned &y))
              in &a0.
            mutatis mutandis in &high, &low, &a0.
@@ -1517,7 +1578,7 @@ Proof.
            let proof right := reinterpretation.sign.set &y &sy.
            mutatis mutandis in &left, &right, &bs, &a0.
            ex (high_high_exclusion _ _ _ _ &left &right &bs &a0) quodlibet.
-  - leibniz modulus_unit, <- half_doubling in &a.
+  - leibniz Law1.modulus_unit, <- Law1.half_doubling in &a.
     match (bit.sign &x) with | Zero | One end |- sx.
     + match (bit.sign &y) with | Zero | One end |- sy.
       * match (bit.sign (&x + &y)%signed) with | Zero | One end |- ss.
@@ -1538,7 +1599,7 @@ Proof.
         -- let proof low := reinterpretation.sign.clear &y &sy.
            let proof high := reinterpretation.sign.set (&x + &y)%signed &ss.
            leibniz
-             (Nat0.Fast.addition.commutativity
+             (Nat0.Fast.Law.addition.commutativity
                (reinterpret.unsigned &x) (reinterpret.unsigned &y))
              in &a.
            mutatis mutandis in &low, &bx, &high, &a.
@@ -1548,7 +1609,7 @@ Proof.
         -- quod idem est.
 Qed.
 
-(* Signed.Model.conversion.addition *)
+(* Signed.Model.Law.conversion.addition *)
 Theorem addition
   : forall (x : T) (y : T),
       (pi_1 (add.with'.overflow x y))%prod = 0%bit ->
@@ -1575,11 +1636,11 @@ Proof.
         = (reinterpret.unsigned &x + reinterpret.unsigned &y)
           + modulus * Bit.convert.into.nat0.fast (bit.sign (&x + &y)%signed))%nat0_fast.
   {
-    match (Nat0.Fast.multiplication.distributivity.over.addition
+    match (Nat0.Fast.Law.multiplication.distributivity.over.addition
             modulus
             (Bit.convert.into.nat0.fast (bit.sign &x)) (Bit.convert.into.nat0.fast (bit.sign &y)))
     with | signs _ end.
-    match (Nat0.Fast.multiplication.distributivity.over.addition
+    match (Nat0.Fast.Law.multiplication.distributivity.over.addition
             modulus
             (Bit.convert.into.nat0.fast (pi_1 (add.with'.carry 0 &x &y))%prod)
             (Bit.convert.into.nat0.fast (bit.sign (&x + &y)%signed)))
@@ -1588,12 +1649,12 @@ Proof.
       <- &signs,
       &t,
       &carries,
-      <- (Nat0.Fast.addition.associativity
+      <- (Nat0.Fast.Law.addition.associativity
         (reinterpret.unsigned (&x + &y)%signed)
         (modulus
           * Bit.convert.into.nat0.fast (pi_1 (add.with'.carry 0 &x &y))%prod)%nat0_fast
         (modulus * Bit.convert.into.nat0.fast (bit.sign (&x + &y)%signed))%nat0_fast),
-      (Nat0.Fast.addition.commutativity
+      (Nat0.Fast.Law.addition.commutativity
         (reinterpret.unsigned (&x + &y)%signed)
         (modulus
           * Bit.convert.into.nat0.fast (pi_1 (add.with'.carry 0 &x &y))%prod)%nat0_fast),
@@ -1613,7 +1674,7 @@ Qed.
 (* A difference from a number is twice the difference from its half with the
  * sign's share of [h] added, plus the remainder by two: [m] is twice [h].
  *)
-(* Signed.Model.conversion.shift_halving *)
+(* Signed.Model.Law.conversion.shift_halving *)
 Local Lemma shift_halving
   : forall (u : Nat0.Fast) (s : Bit) (h : Nat.Fast) (m : Nat.Fast),
       (Nat0.Fast.Positive h + Nat0.Fast.Positive h = Nat0.Fast.Positive m)%nat0_fast ->
@@ -1637,10 +1698,10 @@ Proof.
       (difference_nat0_additivity
         (&a + &a)%nat0_fast (&b + &b)%nat0_fast (&u %. 10%nat_fast)%nat0_fast 0%nat0_fast)
       in |- *.
-    match (Nat0.Fast.addition.identity &u) with | _ whole end.
-    match (Nat0.Fast.addition.identity (Nat0.Fast.halve &u)) with | _ half end.
+    match (Nat0.Fast.Law.addition.identity &u) with | _ whole end.
+    match (Nat0.Fast.Law.addition.identity (Nat0.Fast.halve &u)) with | _ half end.
     match
-      (Nat0.Fast.addition.identity
+      (Nat0.Fast.Law.addition.identity
         (Nat0.Fast.halve &u + Nat0.Fast.halve &u + &u %. 10%nat_fast)%nat0_fast)
       with | _ sum end.
     lemma equal
@@ -1655,7 +1716,7 @@ Proof.
       : (Nat0.Fast.Positive &m * Bit.convert.into.nat0.fast 1%bit)%nat0_fast
         = Nat0.Fast.Positive &m.
     {
-      match (Nat0.Fast.multiplication.identity (Nat0.Fast.Positive &m)) with | _ right end.
+      match (Nat0.Fast.Law.multiplication.identity (Nat0.Fast.Positive &m)) with | _ right end.
       ipso &right.
     }
     leibniz &unit in |- *.
@@ -1689,15 +1750,15 @@ Proof.
     ipso (difference_nat0_invariance _ _ _ _ &equal).
 Qed.
 
-Module shifting. (* Signed.Model.conversion.shifting *)
+Module shifting. (* Signed.Model.Law.conversion.shifting *)
 
-Module right. (* Signed.Model.conversion.shifting.right *)
+Module right. (* Signed.Model.Law.conversion.shifting.right *)
 
 (* A shift to the right by one place halves the value, rounding down: the
  * remainder by two is the bit that it drops, and the sign bit copied in keeps
  * the sign. [10] is two in binary digits.
  *)
-(* Signed.Model.conversion.shifting.right.halving *)
+(* Signed.Model.Law.conversion.shifting.right.halving *)
 Theorem halving
   : forall (x : T),
       convert.into.bin.signed x
@@ -1712,7 +1773,7 @@ Proof.
           + Bit.convert.into.nat0.fast (bit.sign &x) * Nat0.Fast.Positive half)%nat0_fast.
   {
     match &x with | introduction a end.
-    ipso (W.conversion.shifting.right.halving &a).
+    ipso (W.Law.conversion.shifting.right.halving &a).
   }
   lemma kept : bit.sign (shift.right &x 1%nat0_fast) = bit.sign &x.
   {
@@ -1735,18 +1796,18 @@ Proof.
   leibniz &kept, &number in |- *.
   ipso
     (conversion.shift_halving
-      (reinterpret.unsigned &x) (bit.sign &x) half modulus half_doubling).
+      (reinterpret.unsigned &x) (bit.sign &x) half modulus Law1.half_doubling).
 Qed.
 
-End right. (* Signed.Model.conversion.shifting.right *)
+End right. (* Signed.Model.Law.conversion.shifting.right *)
 
-End shifting. (* Signed.Model.conversion.shifting *)
+End shifting. (* Signed.Model.Law.conversion.shifting *)
 
-Module bin. (* Signed.Model.conversion.bin *)
+Module bin. (* Signed.Model.Law.conversion.bin *)
 
-Module signed. (* Signed.Model.conversion.bin.signed *)
+Module signed. (* Signed.Model.Law.conversion.bin.signed *)
 
-(* Signed.Model.conversion.bin.signed.nonnegative *)
+(* Signed.Model.Law.conversion.bin.signed.nonnegative *)
 Lemma nonnegative
   : forall (n : Nat0.Fast), convert.from.bin.signed (Bin.Signed.convert.from.nat0.fast n) = convert.from.nat0.fast n.
 Proof.
@@ -1772,7 +1833,7 @@ Proof.
     ipso &right.
 Qed.
 
-(* Signed.Model.conversion.bin.signed.negative *)
+(* Signed.Model.Law.conversion.bin.signed.negative *)
 Lemma negative : forall (p : Nat.Fast), convert.from.bin.signed (Bin.Signed.Negative p) = - convert.from.nat.fast p.
 Proof.
   intros p.
@@ -1791,13 +1852,13 @@ Proof.
   ipso &left.
 Qed.
 
-End signed. (* Signed.Model.conversion.bin.signed *)
+End signed. (* Signed.Model.Law.conversion.bin.signed *)
 
-End bin. (* Signed.Model.conversion.bin *)
+End bin. (* Signed.Model.Law.conversion.bin *)
 
-Module boundedness. (* Signed.Model.conversion.boundedness *)
+Module boundedness. (* Signed.Model.Law.conversion.boundedness *)
 
-(* Signed.Model.conversion.boundedness.positive *)
+(* Signed.Model.Law.conversion.boundedness.positive *)
 Theorem positive
   : forall (x : T) (p : Nat.Fast), convert.into.bin.signed x = Bin.Signed.Positive p -> (p < half)%nat0_fast.
 Proof.
@@ -1819,7 +1880,7 @@ Proof.
       ipso &small.
   - lemma whole : (modulus * Bit.convert.into.nat0.fast 1 = modulus)%nat0_fast.
     {
-      ipso modulus_unit.
+      ipso Law1.modulus_unit.
     }
     leibniz &whole in &e.
     lemma sp
@@ -1829,23 +1890,23 @@ Proof.
           + reinterpret.unsigned x)%nat0_fast.
     {
       mutatis mutandis in |- *.
-      ipso (Integer.difference.nat0.specification _ _).
+      ipso (Integer.Law.difference.nat0.specification _ _).
     }
     leibniz &e in &sp.
     simpl Bin.Signed.ramp, Bin.Signed.negate in &sp.
-    match (Nat0.Fast.addition.identity (reinterpret.unsigned &x)) with | left _ end.
+    match (Nat0.Fast.Law.addition.identity (reinterpret.unsigned &x)) with | left _ end.
     leibniz &left in &sp.
     let proof bound := reinterpretation.boundedness &x.
     leibniz <- &sp in &bound.
     mutatis mutandis in &bound.
     ex
-      (Nat0.order.strict.irreflexivity _
-        (Closure.Reflexive.left.absorption
-          (Nat0.addition.right.order.extensivity _ _) &bound))
+      (Nat0.Law.order.strict.irreflexivity _
+        (Closure.Reflexive.Law.left.absorption
+          (Nat0.Law.addition.right.order.extensivity _ _) &bound))
       quodlibet.
 Qed.
 
-(* Signed.Model.conversion.boundedness.negative *)
+(* Signed.Model.Law.conversion.boundedness.negative *)
 Theorem negative
   : forall (x : T) (p : Nat.Fast), convert.into.bin.signed x = Bin.Signed.Negative p -> (p <= half)%nat0_fast.
 Proof.
@@ -1862,7 +1923,7 @@ Proof.
     + ex &e quodlibet.
   - lemma whole : (modulus * Bit.convert.into.nat0.fast 1 = modulus)%nat0_fast.
     {
-      ipso modulus_unit.
+      ipso Law1.modulus_unit.
     }
     leibniz &whole in &e.
     let proof big := reinterpretation.sign.set &x &s.
@@ -1873,13 +1934,13 @@ Proof.
           + reinterpret.unsigned x)%nat0_fast.
     {
       mutatis mutandis in |- *.
-      ipso (Integer.difference.nat0.specification _ _).
+      ipso (Integer.Law.difference.nat0.specification _ _).
     }
     leibniz &e in &sp.
     simpl Bin.Signed.ramp, Bin.Signed.negate in &sp.
-    match (Nat0.Fast.addition.identity modulus) with | left _ end.
+    match (Nat0.Fast.Law.addition.identity modulus) with | left _ end.
     leibniz &left in &sp.
-    match (Ordered.order.strict.trichotomy (Nat0.Fast.Positive p) (Nat0.Fast.Positive half)) with
+    match (Ordered.Law.order.strict.trichotomy (Nat0.Fast.Positive p) (Nat0.Fast.Positive half)) with
     | below | rest end.
     + simpl Nat0.Fast.LessThanOrEqualTo in |- *.
       ipso (disjoin _, &below).
@@ -1888,33 +1949,33 @@ Proof.
         ipso (disjoin &same, _).
       * lemma double : (half + half = modulus)%nat0_fast.
         {
-          ipso half_doubling.
+          ipso Law1.half_doubling.
         }
         lemma total : (half + half < p + reinterpret.unsigned &x)%nat0_fast.
         {
           lemma step : (half + half < half + p)%nat0_fast.
           {
             mutatis mutandis in &above |- *.
-            ipso (Nat0.addition.order.strict.monotonicity _ _ _ &above).
+            ipso (Nat0.Law.addition.order.strict.monotonicity _ _ _ &above).
           }
           lemma widen : (half + p <= p + reinterpret.unsigned &x)%nat0_fast.
           {
-            leibniz (Nat0.Fast.addition.commutativity (Nat0.Fast.Positive half) p) in |- *.
+            leibniz (Nat0.Fast.Law.addition.commutativity (Nat0.Fast.Positive half) p) in |- *.
             mutatis mutandis in &big |- *.
-            ipso (Nat0.addition.order.monotonicity _ _ _ &big).
+            ipso (Nat0.Law.addition.order.monotonicity _ _ _ &big).
           }
-          ipso (Closure.Reflexive.right.absorption &step &widen).
+          ipso (Closure.Reflexive.Law.right.absorption &step &widen).
         }
         leibniz &double, <- &sp in &total.
         mutatis mutandis in &total.
-        ex (Nat0.order.strict.irreflexivity _ &total) quodlibet.
+        ex (Nat0.Law.order.strict.irreflexivity _ &total) quodlibet.
 Qed.
 
-End boundedness. (* Signed.Model.conversion.boundedness *)
+End boundedness. (* Signed.Model.Law.conversion.boundedness *)
 
-Module retraction. (* Signed.Model.conversion.retraction *)
+Module retraction. (* Signed.Model.Law.conversion.retraction *)
 
-(* Signed.Model.conversion.retraction.nonnegative *)
+(* Signed.Model.Law.conversion.retraction.nonnegative *)
 Theorem nonnegative
   : forall (n : Nat0.Fast),
       (n < half)%nat0_fast
@@ -1923,14 +1984,14 @@ Proof.
   intros n h.
   lemma under : (half < modulus)%nat0_fast.
   {
-    ipso half_boundedness.
+    ipso Law1.half_boundedness.
   }
   lemma value : reinterpret.unsigned (convert.from.nat0.fast &n) = &n.
   {
     leibniz (reinterpretation.reduction &n) in |- *.
-    let proof bound := Nat0.Fast.order.strict.transitivity &h &under.
+    let proof bound := Nat0.Fast.Law.order.strict.transitivity &h &under.
     mutatis mutandis in &bound |- *.
-    ipso (Nat0.modulo.identity _ _ &bound).
+    ipso (Nat0.Law.modulo.identity _ _ &bound).
   }
   lemma sign : bit.sign (convert.from.nat0.fast &n) = 0%bit.
   {
@@ -1940,8 +2001,8 @@ Proof.
       leibniz &value in &big.
       mutatis mutandis in &big, &h.
       ex
-        (Nat0.order.strict.irreflexivity _
-          (Closure.Reflexive.left.absorption &big &h))
+        (Nat0.Law.order.strict.irreflexivity _
+          (Closure.Reflexive.Law.left.absorption &big &h))
         quodlibet.
   }
   leibniz (conversion.bin.signed.nonnegative &n) in |- *.
@@ -1952,7 +2013,7 @@ Proof.
   - quod idem est.
 Qed.
 
-(* Signed.Model.conversion.retraction.negative *)
+(* Signed.Model.Law.conversion.retraction.negative *)
 Theorem negative
   : forall (p : Nat.Fast),
       (p <= half)%nat0_fast -> convert.into.bin.signed (convert.from.bin.signed (Bin.Signed.Negative p)) = Bin.Signed.Negative p.
@@ -1961,14 +2022,14 @@ Proof.
   leibniz (conversion.bin.signed.negative &p) in |- *.
   lemma under : (half < modulus)%nat0_fast.
   {
-    ipso half_boundedness.
+    ipso Law1.half_boundedness.
   }
   lemma below : (p < modulus)%nat0_fast.
   {
     match &h with | same | smaller end.
     - leibniz &same in |- *.
       ipso &under.
-    - ipso (Nat0.Fast.order.strict.transitivity &smaller &under).
+    - ipso (Nat0.Fast.Law.order.strict.transitivity &smaller &under).
   }
   let proof pbelow := &below.
   match &below with | k ek end.
@@ -1976,7 +2037,7 @@ Proof.
   {
     simpl Nat0.Fast.LessThan in |- *.
     exists &p.
-    leibniz (Nat0.Fast.addition.commutativity k p) in |- *.
+    leibniz (Nat0.Fast.Law.addition.commutativity k p) in |- *.
     ipso &ek.
   }
   lemma valuek : reinterpret.unsigned (convert.from.nat.fast &k) = k.
@@ -1987,7 +2048,7 @@ Proof.
     }
     leibniz &through, (reinterpretation.reduction k) in |- *.
     mutatis mutandis in &kbelow |- *.
-    ipso (Nat0.modulo.identity _ _ &kbelow).
+    ipso (Nat0.Law.modulo.identity _ _ &kbelow).
   }
   lemma valuep : reinterpret.unsigned (convert.from.nat.fast &p) = p.
   {
@@ -1997,7 +2058,7 @@ Proof.
     }
     leibniz &through, (reinterpretation.reduction p) in |- *.
     mutatis mutandis in &pbelow |- *.
-    ipso (Nat0.modulo.identity _ _ &pbelow).
+    ipso (Nat0.Law.modulo.identity _ _ &pbelow).
   }
   lemma sum : convert.from.nat.fast &k + convert.from.nat.fast &p = Zero.
   {
@@ -2006,10 +2067,10 @@ Proof.
       leibniz
         (reinterpretation.addition (convert.from.nat.fast &k) (convert.from.nat.fast &p)),
         &valuek, &valuep, reinterpretation.zero,
-        (Nat0.Fast.addition.commutativity k p),
+        (Nat0.Fast.Law.addition.commutativity k p),
         &ek
         in |- *.
-      ipso modulus_remainder.
+      ipso Law1.modulus_remainder.
     }
     ipso (reinterpretation.injectivity &facto).
   }
@@ -2030,7 +2091,7 @@ Proof.
   leibniz &complement in |- *.
   lemma double : (half + half = modulus)%nat0_fast.
   {
-    ipso half_doubling.
+    ipso Law1.half_doubling.
   }
   lemma sign : bit.sign (convert.from.nat.fast &k) = 1%bit.
   {
@@ -2042,29 +2103,29 @@ Proof.
         lemma step : (p + k < p + half)%nat0_fast.
         {
           mutatis mutandis in &small |- *.
-          ipso (Nat0.addition.order.strict.monotonicity _ _ _ &small).
+          ipso (Nat0.Law.addition.order.strict.monotonicity _ _ _ &small).
         }
         lemma widen : (p + half <= half + half)%nat0_fast.
         {
-          leibniz (Nat0.Fast.addition.commutativity p (Nat0.Fast.Positive half)) in |- *.
+          leibniz (Nat0.Fast.Law.addition.commutativity p (Nat0.Fast.Positive half)) in |- *.
           mutatis mutandis in &h |- *.
-          ipso (Nat0.addition.order.monotonicity _ _ _ &h).
+          ipso (Nat0.Law.addition.order.monotonicity _ _ _ &h).
         }
-        ipso (Closure.Reflexive.right.absorption &step &widen).
+        ipso (Closure.Reflexive.Law.right.absorption &step &widen).
       }
       leibniz &ek, &double in &total.
       mutatis mutandis in &total.
-      ex (Nat0.order.strict.irreflexivity _ &total) quodlibet.
+      ex (Nat0.Law.order.strict.irreflexivity _ &total) quodlibet.
     - quod idem est.
   }
   lemma whole : (modulus * Bit.convert.into.nat0.fast 1 = modulus)%nat0_fast.
   {
-    ipso modulus_unit.
+    ipso Law1.modulus_unit.
   }
   lemma swap : (k + p = 0 + modulus)%nat0_fast.
   {
-    match (Nat0.Fast.addition.identity modulus) with | left _ end.
-    leibniz (Nat0.Fast.addition.commutativity k p), &ek, &left in |- *.
+    match (Nat0.Fast.Law.addition.identity modulus) with | left _ end.
+    leibniz (Nat0.Fast.Law.addition.commutativity k p), &ek, &left in |- *.
     quod idem est.
   }
   simpl convert.into.bin.signed in |- *.
@@ -2072,11 +2133,11 @@ Proof.
   quod idem est.
 Qed.
 
-End retraction. (* Signed.Model.conversion.retraction *)
+End retraction. (* Signed.Model.Law.conversion.retraction *)
 
-Module division. (* Signed.Model.conversion.division *)
+Module division. (* Signed.Model.Law.conversion.division *)
 
-(* Signed.Model.conversion.division.positive *)
+(* Signed.Model.Law.conversion.division.positive *)
 Theorem positive
   : forall (x : T) (y : T) (d : Nat.Fast),
       convert.into.bin.signed y = Bin.Signed.Positive d -> Option.map convert.into.bin.signed (x /. y)%signed = Some (x /. d)%b.
@@ -2101,7 +2162,7 @@ Proof.
       lemma b : ((p /. &d) <= p)%nat0_fast.
       {
         mutatis mutandis in |- *.
-        ipso (Nat0.division.quotient.boundedness _ _).
+        ipso (Nat0.Law.division.quotient.boundedness _ _).
       }
       simpl Bin.Signed.divide in |- *.
       match ((p /. &d)%nat0_fast) with | Zero | Positive q end |- f.
@@ -2114,7 +2175,7 @@ Proof.
           - leibniz &same in &b.
             ipso &b.
           - simpl Nat0.Fast.LessThanOrEqualTo in |- *.
-            ipso (disjoin _, (Closure.Reflexive.left.absorption &b &smaller)).
+            ipso (disjoin _, (Closure.Reflexive.Law.left.absorption &b &smaller)).
         }
         ipso (conversion.retraction.negative &q &bounded).
     - simpl Bin.Signed.divide in |- *.
@@ -2123,12 +2184,12 @@ Proof.
       lemma b : ((p /. &d) <= p)%nat0_fast.
       {
         mutatis mutandis in |- *.
-        ipso (Nat0.division.quotient.boundedness _ _).
+        ipso (Nat0.Law.division.quotient.boundedness _ _).
       }
       simpl Bin.Signed.divide in |- *.
       ipso
         (conversion.retraction.nonnegative (p /. &d)%nat0_fast
-          (Closure.Reflexive.left.absorption &b &r)).
+          (Closure.Reflexive.Law.left.absorption &b &r)).
   }
   simpl divide in |- *.
   leibniz &e in |- *.
@@ -2137,7 +2198,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Signed.Model.conversion.division.negative *)
+(* Signed.Model.Law.conversion.division.negative *)
 Theorem negative
   : forall (x : T) (y : T) (d : Nat.Fast),
       convert.into.bin.signed y = Bin.Signed.Negative d
@@ -2167,7 +2228,7 @@ Proof.
         - match &d with | Unity | AppendZero d' | AppendOne d' end.
           + let proof g := congru Nat0.Fast.convert.into.nat.fast, &same.
             simpl Nat0.Fast.convert.into.nat.fast in &g.
-            let proof k := Option.some.injectivity &g.
+            let proof k := Option.Law.some.injectivity &g.
             leibniz &k in &h.
             ex
               (&h
@@ -2185,12 +2246,12 @@ Proof.
                 leibniz &k in |- *.
                 quod idem est.
               }
-              let proof j := Nat.Fast.conversion.injectivity &both.
+              let proof j := Nat.Fast.Law.conversion.injectivity &both.
               ex &j quodlibet.
             }
             leibniz <- &same in |- *.
             mutatis mutandis in |- *.
-            ipso (Nat0.division.quotient.strict.boundedness _ _ &differ).
+            ipso (Nat0.Law.division.quotient.strict.boundedness _ _ &differ).
           + lemma differ : ~ (Nat.Fast.convert.into.nat (&d' :: 1)%nat_fast = Nat.One).
             {
               intro k.
@@ -2201,16 +2262,16 @@ Proof.
                 leibniz &k in |- *.
                 quod idem est.
               }
-              let proof j := Nat.Fast.conversion.injectivity &both.
+              let proof j := Nat.Fast.Law.conversion.injectivity &both.
               ex &j quodlibet.
             }
             leibniz <- &same in |- *.
             mutatis mutandis in |- *.
-            ipso (Nat0.division.quotient.strict.boundedness _ _ &differ).
+            ipso (Nat0.Law.division.quotient.strict.boundedness _ _ &differ).
         - mutatis mutandis in &smaller |- *.
           ipso
-            (Closure.Reflexive.left.absorption
-              (Nat0.division.quotient.boundedness _ _) &smaller).
+            (Closure.Reflexive.Law.left.absorption
+              (Nat0.Law.division.quotient.boundedness _ _) &smaller).
       }
       simpl Bin.Signed.divide in |- *.
       lemma involution
@@ -2219,7 +2280,7 @@ Proof.
           = Bin.Signed.convert.from.nat0.fast (p /. d)%nat0_fast.
       {
         mutatis mutandis in |- *.
-        ipso (Integer.negation.involution _).
+        ipso (Integer.Law.negation.involution _).
       }
       leibniz &involution in |- *.
       ipso (conversion.retraction.nonnegative (p /. &d)%nat0_fast &below).
@@ -2229,7 +2290,7 @@ Proof.
       lemma b : ((p /. &d) <= p)%nat0_fast.
       {
         mutatis mutandis in |- *.
-        ipso (Nat0.division.quotient.boundedness _ _).
+        ipso (Nat0.Law.division.quotient.boundedness _ _).
       }
       simpl Bin.Signed.divide in |- *.
       match ((p /. &d)%nat0_fast) with | Zero | Positive q end |- f.
@@ -2239,7 +2300,7 @@ Proof.
         lemma bounded : (q <= half)%nat0_fast.
         {
           simpl Nat0.Fast.LessThanOrEqualTo in |- *.
-          ipso (disjoin _, (Closure.Reflexive.left.absorption &b &r)).
+          ipso (disjoin _, (Closure.Reflexive.Law.left.absorption &b &r)).
         }
         ipso (conversion.retraction.negative &q &bounded).
   }
@@ -2250,12 +2311,12 @@ Proof.
   quod idem est.
 Qed.
 
-End division. (* Signed.Model.conversion.division *)
+End division. (* Signed.Model.Law.conversion.division *)
 
-Module modulo. (* Signed.Model.conversion.modulo *)
+Module modulo. (* Signed.Model.Law.conversion.modulo *)
 
 (* A remainder by a divisor no larger than [half] fits the width. *)
-(* Signed.Model.conversion.modulo.remainder_fitting *)
+(* Signed.Model.Law.conversion.modulo.remainder_fitting *)
 Local Lemma remainder_fitting
   : forall (x : T) (d : Nat.Fast),
       (d <= half)%nat0_fast
@@ -2280,9 +2341,9 @@ Proof.
     lemma smaller : ((&n %. &d) < Nat0.Fast.Positive &d)%nat0_fast.
     {
       mutatis mutandis in |- *.
-      ipso (Nat0.division.remainder.boundedness _ _).
+      ipso (Nat0.Law.division.remainder.boundedness _ _).
     }
-    ipso (Closure.Reflexive.right.absorption &smaller &h).
+    ipso (Closure.Reflexive.Law.right.absorption &smaller &h).
   }
   match (convert.into.bin.signed &x) with | Negative p | Zero | Positive p end |- t.
   - simpl Bin.Signed.modulo in |- *.
@@ -2303,7 +2364,7 @@ Proof.
     ipso (conversion.retraction.nonnegative (p %. &d)%nat0_fast (&under p)).
 Qed.
 
-(* Signed.Model.conversion.modulo.positive *)
+(* Signed.Model.Law.conversion.modulo.positive *)
 Theorem positive
   : forall (x : T) (y : T) (d : Nat.Fast),
       convert.into.bin.signed y = Bin.Signed.Positive d -> Option.map convert.into.bin.signed (x %. y)%signed = Some (x %. d)%b.
@@ -2322,7 +2383,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Signed.Model.conversion.modulo.negative *)
+(* Signed.Model.Law.conversion.modulo.negative *)
 Theorem negative
   : forall (x : T) (y : T) (d : Nat.Fast),
       convert.into.bin.signed y = Bin.Signed.Negative d -> Option.map convert.into.bin.signed (x %. y)%signed = Some (x %. d)%b.
@@ -2335,18 +2396,18 @@ Proof.
   quod idem est.
 Qed.
 
-End modulo. (* Signed.Model.conversion.modulo *)
+End modulo. (* Signed.Model.Law.conversion.modulo *)
 
-Module bits. (* Signed.Model.conversion.bits *)
+Module bits. (* Signed.Model.Law.conversion.bits *)
 
-(* Signed.Model.conversion.bits.retraction *)
+(* Signed.Model.Law.conversion.bits.retraction *)
 Theorem retraction : forall (a : W.Bits), convert.into.bits (convert.from.bits a) = a.
 Proof.
   intros a.
   quod idem est.
 Qed.
 
-(* Signed.Model.conversion.bits.section *)
+(* Signed.Model.Law.conversion.bits.section *)
 Theorem section : forall (x : T), convert.from.bits (convert.into.bits x) = x.
 Proof.
   intros x.
@@ -2354,9 +2415,9 @@ Proof.
   quod idem est.
 Qed.
 
-End bits. (* Signed.Model.conversion.bits *)
+End bits. (* Signed.Model.Law.conversion.bits *)
 
-(* Signed.Model.conversion.comparison *)
+(* Signed.Model.Law.conversion.comparison *)
 Theorem comparison
   : forall (x : T) (y : T),
       compare x y = Bin.Signed.compare (convert.into.bin.signed x) (convert.into.bin.signed y).
@@ -2365,9 +2426,9 @@ Proof.
   quod idem est.
 Qed.
 
-Module forward. (* Signed.Model.conversion.forward *)
+Module forward. (* Signed.Model.Law.conversion.forward *)
 
-(* Signed.Model.conversion.forward.specification *)
+(* Signed.Model.Law.conversion.forward.specification *)
 Theorem specification
   : forall (x : T),
       convert.into.bin.signed x
@@ -2378,11 +2439,11 @@ Proof.
   quod idem est.
 Qed.
 
-End forward. (* Signed.Model.conversion.forward *)
+End forward. (* Signed.Model.Law.conversion.forward *)
 
-Module backward. (* Signed.Model.conversion.backward *)
+Module backward. (* Signed.Model.Law.conversion.backward *)
 
-(* Signed.Model.conversion.backward.specification *)
+(* Signed.Model.Law.conversion.backward.specification *)
 Theorem specification
   : forall (z : Bin.Signed),
       convert.from.bin.signed z
@@ -2393,15 +2454,15 @@ Proof.
   quod idem est.
 Qed.
 
-End backward. (* Signed.Model.conversion.backward *)
+End backward. (* Signed.Model.Law.conversion.backward *)
 
-End conversion. (* Signed.Model.conversion *)
+End conversion. (* Signed.Model.Law.conversion *)
 
-Module order. (* Signed.Model.order *)
+Module order. (* Signed.Model.Law.order *)
 
-Module strict. (* Signed.Model.order.strict *)
+Module strict. (* Signed.Model.Law.order.strict *)
 
-(* Signed.Model.order.strict.specification *)
+(* Signed.Model.Law.order.strict.specification *)
 Theorem specification
   : forall (x : T) (y : T),
       LessThan x y <-> Bin.Signed.LessThan (convert.into.bin.signed x) (convert.into.bin.signed y).
@@ -2414,7 +2475,7 @@ Proof.
     ipso &h.
 Qed.
 
-(* Signed.Model.order.strict.transitivity *)
+(* Signed.Model.Law.order.strict.transitivity *)
 Theorem transitivity
   : forall {x : T} {y : T} {z : T}, x < y -> y < z -> x < z.
 Proof.
@@ -2422,13 +2483,13 @@ Proof.
   let proof g1 := modus aequans (order.strict.specification &x &y), &h1.
   let proof g2 := modus aequans (order.strict.specification &y &z), &h2.
   let proof facto := modus aequans (order.strict.specification &x &z),
-    (Bin.Signed.order.strict.transitivity &g1 &g2).
+    (Bin.Signed.Law.order.strict.transitivity &g1 &g2).
   ipso facto.
 Qed.
 
-End strict. (* Signed.Model.order.strict *)
+End strict. (* Signed.Model.Law.order.strict *)
 
-(* Signed.Model.order.specification *)
+(* Signed.Model.Law.order.specification *)
 Theorem specification : forall (x : T) (y : T), x <= y <-> x = y \/ x < y.
 Proof.
   intros x y.
@@ -2439,13 +2500,13 @@ Proof.
     ipso &h.
 Qed.
 
-End order. (* Signed.Model.order *)
+End order. (* Signed.Model.Law.order *)
 
-Module flag. (* Signed.Model.flag *)
+Module flag. (* Signed.Model.Law.flag *)
 
-Module addition. (* Signed.Model.flag.addition *)
+Module addition. (* Signed.Model.Law.flag.addition *)
 
-(* Signed.Model.flag.addition.specification *)
+(* Signed.Model.Law.flag.addition.specification *)
 Theorem specification
   : forall (x : T) (y : T),
       (pi_1 (add.with'.overflow x y))%prod
@@ -2458,11 +2519,11 @@ Proof.
   quod idem est.
 Qed.
 
-End addition. (* Signed.Model.flag.addition *)
+End addition. (* Signed.Model.Law.flag.addition *)
 
-Module subtraction. (* Signed.Model.flag.subtraction *)
+Module subtraction. (* Signed.Model.Law.flag.subtraction *)
 
-(* Signed.Model.flag.subtraction.specification *)
+(* Signed.Model.Law.flag.subtraction.specification *)
 Theorem specification
   : forall (x : T) (y : T),
       (pi_1 (sub.with'.overflow x y))%prod
@@ -2474,11 +2535,11 @@ Proof.
   quod idem est.
 Qed.
 
-End subtraction. (* Signed.Model.flag.subtraction *)
+End subtraction. (* Signed.Model.Law.flag.subtraction *)
 
-Module multiplication. (* Signed.Model.flag.multiplication *)
+Module multiplication. (* Signed.Model.Law.flag.multiplication *)
 
-(* Signed.Model.flag.multiplication.specification *)
+(* Signed.Model.Law.flag.multiplication.specification *)
 Theorem specification
   : forall (x : T) (y : T),
       mul.with'.overflow x y
@@ -2498,14 +2559,14 @@ Proof.
   quod idem est.
 Qed.
 
-End multiplication. (* Signed.Model.flag.multiplication *)
+End multiplication. (* Signed.Model.Law.flag.multiplication *)
 
-End flag. (* Signed.Model.flag *)
+End flag. (* Signed.Model.Law.flag *)
 
-Module minimum. (* Signed.Model.minimum *)
+Module minimum. (* Signed.Model.Law.minimum *)
 
 (* [Min] is read without a sign as [half], and its top bit is set. *)
-(* Signed.Model.minimum.specification *)
+(* Signed.Model.Law.minimum.specification *)
 Theorem specification : convert.into.bin.signed Min = Bin.Signed.Negative half.
 Proof.
   lemma value : reinterpret.unsigned Min = Nat0.Fast.Positive half.
@@ -2513,9 +2574,9 @@ Proof.
     let proof read
       : W.convert.into.nat0.fast (W.convert.from.nat0.fast (Nat0.Fast.Positive half))
         = (Nat0.Fast.Positive half %. modulus)%nat0_fast
-      := W.conversion.reduction (Nat0.Fast.Positive half).
+      := W.Law.conversion.reduction (Nat0.Fast.Positive half).
     leibniz
-      (Modular.remainder.identity (Nat0.Fast.Positive half) modulus half_boundedness)
+      (Modular.Law.remainder.identity (Nat0.Fast.Positive half) modulus Law1.half_boundedness)
       in &read.
     ipso &read.
   }
@@ -2525,18 +2586,18 @@ Proof.
     - let proof small := reinterpretation.sign.clear Min &s.
       leibniz &value in &small.
       mutatis mutandis in &small.
-      ex (Nat0.order.strict.irreflexivity _ &small) quodlibet.
+      ex (Nat0.Law.order.strict.irreflexivity _ &small) quodlibet.
     - quod idem est.
   }
   simpl convert.into.bin.signed in |- *.
-  leibniz &value, &top, modulus_unit in |- *.
+  leibniz &value, &top, Law1.modulus_unit in |- *.
   ipso
     (conversion.difference_nat0_invariance
       (Nat0.Fast.Positive half) (Nat0.Fast.Positive modulus)
-      0%nat0_fast (Nat0.Fast.Positive half) half_doubling).
+      0%nat0_fast (Nat0.Fast.Positive half) Law1.half_doubling).
 Qed.
 
-(* Signed.Model.minimum.negation *)
+(* Signed.Model.Law.minimum.negation *)
 Theorem negation : negate Min = Min.
 Proof.
   lemma value : reinterpret.unsigned Min = Nat0.Fast.Positive half.
@@ -2544,9 +2605,9 @@ Proof.
     let proof read
       : W.convert.into.nat0.fast (W.convert.from.nat0.fast (Nat0.Fast.Positive half))
         = (Nat0.Fast.Positive half %. modulus)%nat0_fast
-      := W.conversion.reduction (Nat0.Fast.Positive half).
+      := W.Law.conversion.reduction (Nat0.Fast.Positive half).
     leibniz
-      (Modular.remainder.identity (Nat0.Fast.Positive half) modulus half_boundedness)
+      (Modular.Law.remainder.identity (Nat0.Fast.Positive half) modulus Law1.half_boundedness)
       in &read.
     ipso &read.
   }
@@ -2555,9 +2616,9 @@ Proof.
     lemma facto : reinterpret.unsigned (Min + Min) = reinterpret.unsigned Zero.
     {
       leibniz
-        (reinterpretation.addition Min Min), &value, half_doubling, reinterpretation.zero
+        (reinterpretation.addition Min Min), &value, Law1.half_doubling, reinterpretation.zero
         in |- *.
-      ipso modulus_remainder.
+      ipso Law1.modulus_remainder.
     }
     ipso (reinterpretation.injectivity &facto).
   }
@@ -2574,20 +2635,20 @@ Proof.
   quod idem est.
 Qed.
 
-End minimum. (* Signed.Model.minimum *)
+End minimum. (* Signed.Model.Law.minimum *)
 
-Module maximum. (* Signed.Model.maximum *)
+Module maximum. (* Signed.Model.Law.maximum *)
 
 (* [Max] is read without a sign as one below [half], and its top bit is
  * clear.
  *)
-(* Signed.Model.maximum.reading *)
+(* Signed.Model.Law.maximum.reading *)
 Local Lemma reading
   : convert.into.bin.signed Max
     = Bin.Signed.sub.nat0.fast
         (Nat0.Fast.sub.saturating (Nat0.Fast.Positive half) 1%nat0_fast) 0%nat0_fast.
 Proof.
-  match (Modular.predecessor.specification half) with | below sum end.
+  match (Modular.Law.predecessor.specification half) with | below sum end.
   lemma value
     : reinterpret.unsigned Max
       = Nat0.Fast.sub.saturating (Nat0.Fast.Positive half) 1%nat0_fast.
@@ -2597,11 +2658,11 @@ Proof.
           (W.convert.from.nat0.fast
             (Nat0.Fast.sub.saturating (Nat0.Fast.Positive half) 1%nat0_fast))
         = (Nat0.Fast.sub.saturating (Nat0.Fast.Positive half) 1 %. modulus)%nat0_fast
-      := W.conversion.reduction
+      := W.Law.conversion.reduction
            (Nat0.Fast.sub.saturating (Nat0.Fast.Positive half) 1%nat0_fast).
     leibniz
-      (Modular.remainder.identity _ modulus
-        (Nat0.Fast.order.strict.transitivity &below half_boundedness))
+      (Modular.Law.remainder.identity _ modulus
+        (Nat0.Fast.Law.order.strict.transitivity &below Law1.half_boundedness))
       in &read.
     ipso &read.
   }
@@ -2613,7 +2674,7 @@ Proof.
       leibniz &value in &big.
       mutatis mutandis in &big, &below.
       ex
-        (Nat0.order.strict.irreflexivity _ (Closure.Reflexive.right.absorption &below &big))
+        (Nat0.Law.order.strict.irreflexivity _ (Closure.Reflexive.Law.right.absorption &below &big))
         quodlibet.
   }
   simpl convert.into.bin.signed in |- *.
@@ -2621,10 +2682,10 @@ Proof.
   quod idem est.
 Qed.
 
-(* Signed.Model.maximum.specification *)
+(* Signed.Model.Law.maximum.specification *)
 Theorem specification : (convert.into.bin.signed Max + 1 = Bin.Signed.Positive half)%b.
 Proof.
-  match (Modular.predecessor.specification half) with | below sum end.
+  match (Modular.Law.predecessor.specification half) with | below sum end.
   let proof joined
     := conversion.difference_nat0_additivity
          (Nat0.Fast.sub.saturating (Nat0.Fast.Positive half) 1%nat0_fast) 0%nat0_fast
@@ -2634,27 +2695,27 @@ Proof.
   ipso &joined.
 Qed.
 
-(* Signed.Model.maximum.positivity *)
+(* Signed.Model.Law.maximum.positivity *)
 Theorem positivity : (0 < convert.into.bin.signed Max)%b.
 Proof.
-  match (Modular.predecessor.specification half) with | below sum end.
+  match (Modular.Law.predecessor.specification half) with | below sum end.
   leibniz maximum.reading in |- *.
   match (Nat0.Fast.sub.saturating (Nat0.Fast.Positive half) 1%nat0_fast) with
   | Zero | Positive q end |- e.
-  - let proof one : (1 < Nat0.Fast.Positive half)%nat0_fast := W.half.exceedance.
+  - let proof one : (1 < Nat0.Fast.Positive half)%nat0_fast := W.Law.half.exceedance.
     leibniz <- &sum in &one.
     mutatis mutandis in &one.
-    ex (Nat0.order.strict.irreflexivity _ &one) quodlibet.
+    ex (Nat0.Law.order.strict.irreflexivity _ &one) quodlibet.
   - simpl Bin.Signed.LessThan in |- *.
     exists &q.
     quod idem est.
 Qed.
 
-End maximum. (* Signed.Model.maximum *)
+End maximum. (* Signed.Model.Law.maximum *)
 
-Module one. (* Signed.Model.one *)
+Module one. (* Signed.Model.Law.one *)
 
-(* Signed.Model.one.specification *)
+(* Signed.Model.Law.one.specification *)
 Theorem specification : convert.into.bin.signed One = 1%b.
 Proof.
   lemma clear : bit.sign One = 0%bit.
@@ -2662,11 +2723,11 @@ Proof.
     match (bit.sign One) with | Zero | One end |- s.
     - quod idem est.
     - let proof big := reinterpretation.sign.set One &s.
-      let proof small := W.half.exceedance.
+      let proof small := W.Law.half.exceedance.
       leibniz reinterpretation.one in &big.
       mutatis mutandis in &big, &small.
       ex
-        (Nat0.order.strict.irreflexivity _ (Closure.Reflexive.right.absorption &small &big))
+        (Nat0.Law.order.strict.irreflexivity _ (Closure.Reflexive.Law.right.absorption &small &big))
         quodlibet.
   }
   simpl convert.into.bin.signed in |- *.
@@ -2674,18 +2735,18 @@ Proof.
   quod idem est.
 Qed.
 
-End one. (* Signed.Model.one *)
+End one. (* Signed.Model.Law.one *)
 
-Module modulus. (* Signed.Model.modulus *)
+Module modulus. (* Signed.Model.Law.modulus *)
 
-(* Signed.Model.modulus.specification *)
+(* Signed.Model.Law.modulus.specification *)
 Theorem specification
   : (Bin.Signed.Positive modulus = Bin.Signed.Positive half + Bin.Signed.Positive half)%b.
 Proof.
-  ipso (congru Bin.Signed.Positive, W.modulus.specification).
+  ipso (congru Bin.Signed.Positive, W.Law.modulus.specification).
 Qed.
 
-(* Signed.Model.modulus.wrapping *)
+(* Signed.Model.Law.modulus.wrapping *)
 Theorem wrapping : convert.from.bin.signed (Bin.Signed.Positive modulus) = Zero.
 Proof.
   lemma vanishing : convert.from.nat0.fast (Nat0.Fast.Positive modulus) = Zero.
@@ -2697,7 +2758,7 @@ Proof.
       leibniz
         (reinterpretation.reduction (Nat0.Fast.Positive modulus)), reinterpretation.zero
         in |- *.
-      ipso modulus_remainder.
+      ipso Law1.modulus_remainder.
     }
     ipso (reinterpretation.injectivity &facto).
   }
@@ -2706,21 +2767,21 @@ Proof.
   ipso &through.
 Qed.
 
-End modulus. (* Signed.Model.modulus *)
+End modulus. (* Signed.Model.Law.modulus *)
 
-Module beyond. (* Signed.Model.beyond *)
+Module beyond. (* Signed.Model.Law.beyond *)
 
-(* Signed.Model.beyond.specification *)
+(* Signed.Model.Law.beyond.specification *)
 Theorem specification
   : (Bin.Signed.Positive beyond = Bin.Signed.Positive modulus + Bin.Signed.Positive half)%b.
 Proof.
-  ipso (congru Bin.Signed.Positive, W.beyond.specification).
+  ipso (congru Bin.Signed.Positive, W.Law.beyond.specification).
 Qed.
 
-End beyond. (* Signed.Model.beyond *)
+End beyond. (* Signed.Model.Law.beyond *)
 
 (* A value is fixed by its [Bin.Signed] reading. *)
-(* Signed.Model.injectivity *)
+(* Signed.Model.Law.injectivity *)
 Lemma injectivity : forall {x : T} {y : T}, convert.into.bin.signed x = convert.into.bin.signed y -> x = y.
 Proof.
   intros x y e.
@@ -2729,16 +2790,16 @@ Proof.
 Qed.
 
 (* The least value is at most the greatest. *)
-(* Signed.Model.ordered *)
+(* Signed.Model.Law.ordered *)
 Lemma ordered : (Bin.Signed.Negative half <= convert.into.bin.signed Max)%b.
 Proof.
   let proof positive := maximum.positivity.
   mutatis mutandis in &positive |- *.
-  ipso (disjoin _, (Integer.order.strict.transitivity (Integer.order.sign.negativity _) &positive)).
+  ipso (disjoin _, (Integer.Law.order.strict.transitivity (Integer.Law.order.sign.negativity _) &positive)).
 Qed.
 
 (* [- (- x)] is [- (- x) + (- x + x)], and the first two add up to zero. *)
-(* Signed.Model.involution *)
+(* Signed.Model.Law.involution *)
 Lemma involution : forall (x : T), (- (- x)) = x.
 Proof.
   intro x.
@@ -2754,7 +2815,7 @@ Proof.
 Qed.
 
 (* Both sides have the unsigned reading [(m * n) %. modulus]. *)
-(* Signed.Model.multiplicativity *)
+(* Signed.Model.Law.multiplicativity *)
 Lemma multiplicativity
   : forall (m : Nat0.Fast) (n : Nat0.Fast),
       convert.from.nat0.fast (m * n)%nat0_fast
@@ -2773,11 +2834,11 @@ Proof.
       in |- *.
     mutatis mutandis in |- *.
     leibniz
-      (Nat0.modulo.product.left.absorption
+      (Nat0.Law.modulo.product.left.absorption
         (Nat0.Fast.convert.into.nat0 &m)
         (Nat0.Fast.convert.into.nat0 &n %. Nat.Fast.convert.into.nat modulus)%n0
         (Nat.Fast.convert.into.nat modulus)),
-      (Nat0.modulo.product.right.absorption
+      (Nat0.Law.modulo.product.right.absorption
         (Nat0.Fast.convert.into.nat0 &m) (Nat0.Fast.convert.into.nat0 &n)
         (Nat.Fast.convert.into.nat modulus))
       in |- *.
@@ -2786,12 +2847,12 @@ Proof.
   ipso (reinterpretation.injectivity &facto).
 Qed.
 
-Module bound. (* Signed.Model.bound *)
+Module bound. (* Signed.Model.Law.bound *)
 
 (* The bounds of [conversion.boundedness.positive] and
  * [conversion.boundedness.negative], read in [Bin.Signed]'s order.
  *)
-(* Signed.Model.bound.range *)
+(* Signed.Model.Law.bound.range *)
 Theorem range
   : forall (x : T), (Bin.Signed.Negative half <= convert.into.bin.signed x /\ convert.into.bin.signed x <= convert.into.bin.signed Max)%b.
 Proof.
@@ -2814,35 +2875,35 @@ Proof.
       * lemma facto : (Bin.Signed.Negative half < Bin.Signed.Negative p)%b.
         {
           mutatis mutandis in &smaller |- *.
-          let proof lifted := modus aequans (Integer.order.embedding.preservation _ _), &smaller.
-          ipso (modus aequans (Integer.order.negation.strict.reversal _ _), &lifted).
+          let proof lifted := modus aequans (Integer.Law.order.embedding.preservation _ _), &smaller.
+          ipso (modus aequans (Integer.Law.order.negation.strict.reversal _ _), &lifted).
         }
         ipso (disjoin _, &facto).
     + let proof positive := maximum.positivity.
       mutatis mutandis in &positive |- *.
       ipso (disjoin _,
-            (Integer.order.strict.transitivity (Integer.order.sign.negativity _) &positive)).
+            (Integer.Law.order.strict.transitivity (Integer.Law.order.sign.negativity _) &positive)).
   - divide et impera.
     + mutatis mutandis in |- *.
-      ipso (disjoin _, (Integer.order.sign.negativity _)).
+      ipso (disjoin _, (Integer.Law.order.sign.negativity _)).
     + ipso (disjoin _, maximum.positivity).
   - let proof b := conversion.boundedness.positive &x &p &e.
     divide et impera.
     + mutatis mutandis in |- *.
       ipso (disjoin _,
-            (Integer.order.strict.transitivity
-              (Integer.order.sign.negativity _) (Integer.order.sign.positivity _))).
+            (Integer.Law.order.strict.transitivity
+              (Integer.Law.order.sign.negativity _) (Integer.Law.order.sign.positivity _))).
     + lemma facto : (Bin.Signed.Positive p < convert.into.bin.signed Max + 1)%b.
       {
         leibniz maximum.specification in |- *.
         mutatis mutandis in &b |- *.
-        ipso (modus aequans (Integer.order.embedding.preservation _ _), &b).
+        ipso (modus aequans (Integer.Law.order.embedding.preservation _ _), &b).
       }
       mutatis mutandis in &facto |- *.
-      ipso (modus aequans (Integer.order.discreteness _ _), &facto).
+      ipso (modus aequans (Integer.Law.order.discreteness _ _), &facto).
 Qed.
 
-(* Signed.Model.bound.lower *)
+(* Signed.Model.Law.bound.lower *)
 Theorem lower : forall (x : T), Min <= x.
 Proof.
   intro x.
@@ -2862,7 +2923,7 @@ Proof.
     ipso (modus aequans (order.specification Min &x), (disjoin _, &facto)).
 Qed.
 
-(* Signed.Model.bound.upper *)
+(* Signed.Model.Law.bound.upper *)
 Theorem upper : forall (x : T), x <= Max.
 Proof.
   intro x.
@@ -2874,12 +2935,12 @@ Proof.
     ipso facto.
 Qed.
 
-End bound. (* Signed.Model.bound *)
+End bound. (* Signed.Model.Law.bound *)
 
-Module sign. (* Signed.Model.sign *)
+Module sign. (* Signed.Model.Law.sign *)
 
 (* A clear sign bit leaves the reading the unsigned value itself. *)
-(* Signed.Model.sign.clear *)
+(* Signed.Model.Law.sign.clear *)
 Theorem clear : forall (x : T), bit.sign x = 0%bit -> (0 <= convert.into.bin.signed x)%b.
 Proof.
   intros x s.
@@ -2897,11 +2958,11 @@ Proof.
   }
   leibniz &facto in |- *.
   mutatis mutandis in |- *.
-  ipso (Integer.order.embedding.nonnegativity _).
+  ipso (Integer.Law.order.embedding.nonnegativity _).
 Qed.
 
 (* A set sign bit takes the modulus from an unsigned value below it. *)
-(* Signed.Model.sign.set *)
+(* Signed.Model.Law.sign.set *)
 Theorem set : forall (x : T), bit.sign x = 1%bit -> (convert.into.bin.signed x < 0)%b.
 Proof.
   intros x s.
@@ -2910,7 +2971,7 @@ Proof.
     : (Nat0.Fast.Positive modulus * Bit.convert.into.nat0.fast 1
       = Nat0.Fast.Positive modulus)%nat0_fast.
   {
-    match (Nat0.Fast.multiplication.identity (Nat0.Fast.Positive modulus)) with | _ r end.
+    match (Nat0.Fast.Law.multiplication.identity (Nat0.Fast.Positive modulus)) with | _ r end.
     ipso &r.
   }
   leibniz &whole in |- *.
@@ -2926,9 +2987,9 @@ Proof.
   leibniz (&split (reinterpret.unsigned &x) (Nat0.Fast.Positive modulus)) in |- *.
   let proof bound := reinterpretation.boundedness &x.
   mutatis mutandis in &bound |- *.
-  let proof lifted := modus aequans (Integer.order.embedding.preservation _ _), &bound.
+  let proof lifted := modus aequans (Integer.Law.order.embedding.preservation _ _), &bound.
   let proof shifted :=
-    Integer.order.subtraction.left.monotonicity
+    Integer.Law.order.subtraction.left.monotonicity
       (Integer.convert.from.nat0 (Nat0.Positive (Nat.Fast.convert.into.nat modulus))) _ _ &lifted.
   leibniz
     (subtraction_vanishing
@@ -2937,15 +2998,15 @@ Proof.
   ipso &shifted.
 Qed.
 
-End sign. (* Signed.Model.sign *)
+End sign. (* Signed.Model.Law.sign *)
 
-Module wrapping. (* Signed.Model.wrapping *)
+Module wrapping. (* Signed.Model.Law.wrapping *)
 
 (* [Bin.Signed.add] is the difference of the summed positive parts and the
  * summed negative parts, and [convert.from.bin.signed] carries a difference and
  * a sum over; what is left is regrouping the four parts.
  *)
-(* Signed.Model.wrapping.additivity *)
+(* Signed.Model.Law.wrapping.additivity *)
 Theorem additivity
   : forall (a : Bin.Signed) (b : Bin.Signed), convert.from.bin.signed (a + b)%b = convert.from.bin.signed a + convert.from.bin.signed b.
 Proof.
@@ -3008,13 +3069,13 @@ Qed.
 (* [convert.from.bin.signed a] plus [convert.from.bin.signed (- a)] is
  * [convert.from.bin.signed 0], so the second is the inverse of the first.
  *)
-(* Signed.Model.wrapping.negation *)
+(* Signed.Model.Law.wrapping.negation *)
 Theorem negation : forall (a : Bin.Signed), convert.from.bin.signed (Bin.Signed.negate a) = - convert.from.bin.signed a.
 Proof.
   intro a.
   lemma zero : convert.from.bin.signed a + convert.from.bin.signed (Bin.Signed.negate a) = Zero.
   {
-    match (Bin.Signed.addition.inverse &a) with | _ cancel end.
+    match (Bin.Signed.Law.addition.inverse &a) with | _ cancel end.
     leibniz
       <- (wrapping.additivity &a (Bin.Signed.negate &a)),
       &cancel,
@@ -3043,7 +3104,7 @@ Proof.
   ipso &right_identity.
 Qed.
 
-(* Signed.Model.wrapping.summation *)
+(* Signed.Model.Law.wrapping.summation *)
 Theorem summation
   : forall (x : T) (y : T), x + y = convert.from.bin.signed (convert.into.bin.signed x + convert.into.bin.signed y)%b.
 Proof.
@@ -3056,7 +3117,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Signed.Model.wrapping.difference *)
+(* Signed.Model.Law.wrapping.difference *)
 Theorem difference
   : forall (x : T) (y : T), x - y = convert.from.bin.signed (convert.into.bin.signed x - convert.into.bin.signed y)%b.
 Proof.
@@ -3077,7 +3138,7 @@ Qed.
  * the signs out as [Bin.Signed.mul] does, and [convert.from.nat0.fast] is
  * multiplicative.
  *)
-(* Signed.Model.wrapping.multiplicativity *)
+(* Signed.Model.Law.wrapping.multiplicativity *)
 Theorem multiplicativity
   : forall (a : Bin.Signed) (b : Bin.Signed), convert.from.bin.signed (a * b)%b = convert.from.bin.signed a * convert.from.bin.signed b.
 Proof.
@@ -3220,7 +3281,7 @@ Qed.
 (* [conversion.retraction.nonnegative] and [conversion.retraction.negative]
  * together, their bounds read in [Bin.Signed]'s order.
  *)
-(* Signed.Model.wrapping.retraction *)
+(* Signed.Model.Law.wrapping.retraction *)
 Theorem retraction
   : forall (z : Bin.Signed),
       (Bin.Signed.Negative half <= z /\ z <= convert.into.bin.signed Max)%b -> convert.into.bin.signed (convert.from.bin.signed z) = z.
@@ -3244,10 +3305,10 @@ Proof.
         leibniz &facto in |- *.
         ipso (disjoin (refl (Nat0.Fast.Positive &p)), _).
       + mutatis mutandis in &smaller |- *.
-        let proof reversed := modus aequans (Integer.order.negation.strict.reversal _ _), &smaller.
+        let proof reversed := modus aequans (Integer.Law.order.negation.strict.reversal _ _), &smaller.
         ipso (disjoin _,
                 (modus aequans
-                  (Integer.order.embedding.preservation
+                  (Integer.Law.order.embedding.preservation
                     (Nat0.Positive (Nat.Fast.convert.into.nat &p))
                     (Nat0.Positive (Nat.Fast.convert.into.nat half))),
                   &reversed)).
@@ -3266,11 +3327,11 @@ Proof.
       {
         leibniz <- maximum.specification in |- *.
         mutatis mutandis in &high |- *.
-        ipso (modus aequans (Integer.order.discreteness _ _), &high).
+        ipso (modus aequans (Integer.Law.order.discreteness _ _), &high).
       }
       mutatis mutandis in &lifted |- *.
       let proof facto := modus aequans
-        (Integer.order.embedding.preservation
+        (Integer.Law.order.embedding.preservation
           (Nat0.Positive (Nat.Fast.convert.into.nat &p))
           (Nat0.Positive (Nat.Fast.convert.into.nat half))),
         &lifted.
@@ -3283,7 +3344,7 @@ Qed.
  * modulus changes nothing that [convert.from.bin.signed] gives, and moves a
  * value just past either end back into range.
  *)
-(* Signed.Model.wrapping.upper *)
+(* Signed.Model.Law.wrapping.upper *)
 Theorem upper
   : forall (s : Bin.Signed),
       (convert.into.bin.signed Max < s /\ s < Bin.Signed.Positive beyond)%b
@@ -3317,11 +3378,11 @@ Proof.
     mutatis mutandis in |- *.
     let h := Integer.Positive (Nat.Fast.convert.into.nat half) in |- *.
     leibniz
-      (Integer.subtraction.specification &h (&h + &h)%z),
-      (Integer.negation.additivity &h &h),
-      <- (Integer.addition.associativity &h (Integer.negate &h) (Integer.negate &h)),
-      (Integer.addition.right.inverse &h),
-      (Integer.addition.left.identity (Integer.negate &h))
+      (Integer.Law.subtraction.specification &h (&h + &h)%z),
+      (Integer.Law.negation.additivity &h &h),
+      <- (Integer.Law.addition.associativity &h (Integer.negate &h) (Integer.negate &h)),
+      (Integer.Law.addition.right.inverse &h),
+      (Integer.Law.addition.left.identity (Integer.negate &h))
       in |- *.
     quod idem est.
   }
@@ -3330,7 +3391,7 @@ Proof.
     lemma least : (convert.into.bin.signed Max + 1 <= s)%b.
     {
       mutatis mutandis in &above |- *.
-      ipso (modus aequans (Integer.order.incrementation.specification _ _), &above).
+      ipso (modus aequans (Integer.Law.order.incrementation.specification _ _), &above).
     }
     leibniz maximum.specification in &least.
     match &least with | same | smaller end.
@@ -3341,7 +3402,7 @@ Proof.
           < s - Bin.Signed.Positive modulus)%b.
       {
         mutatis mutandis in &smaller |- *.
-        ipso (Integer.order.subtraction.left.monotonicity _ _ _ &smaller).
+        ipso (Integer.Law.order.subtraction.left.monotonicity _ _ _ &smaller).
       }
       leibniz &folded in &lowered.
       ipso (disjoin _, &lowered).
@@ -3351,10 +3412,10 @@ Proof.
   {
     leibniz
       beyond.specification,
-      (Bin.Signed.addition.commutativity (Bin.Signed.Positive modulus) (Bin.Signed.Positive half))
+      (Bin.Signed.Law.addition.commutativity (Bin.Signed.Positive modulus) (Bin.Signed.Positive half))
       in |- *.
     mutatis mutandis in |- *.
-    ipso (Integer.subtraction.inversion.addition _ _).
+    ipso (Integer.Law.subtraction.inversion.addition _ _).
   }
   lemma high : (s - Bin.Signed.Positive modulus <= convert.into.bin.signed Max)%b.
   {
@@ -3363,17 +3424,17 @@ Proof.
         < Bin.Signed.Positive beyond - Bin.Signed.Positive modulus)%b.
     {
       mutatis mutandis in &below |- *.
-      ipso (Integer.order.subtraction.left.monotonicity _ _ _ &below).
+      ipso (Integer.Law.order.subtraction.left.monotonicity _ _ _ &below).
     }
     leibniz &restored, <- maximum.specification in &lowered.
     mutatis mutandis in &lowered |- *.
-    ipso (modus aequans (Integer.order.discreteness _ _), &lowered).
+    ipso (modus aequans (Integer.Law.order.discreteness _ _), &lowered).
   }
   leibniz &shifted in |- *.
   ipso (wrapping.retraction (&s - Bin.Signed.Positive modulus)%b (conjoin &low, &high)).
 Qed.
 
-(* Signed.Model.wrapping.lower *)
+(* Signed.Model.Law.wrapping.lower *)
 Theorem lower
   : forall (s : Bin.Signed),
       (s < Bin.Signed.Negative half /\ Bin.Signed.Negative beyond < s)%b
@@ -3396,11 +3457,11 @@ Proof.
     let m := Integer.Positive (Nat.Fast.convert.into.nat modulus) in |- *.
     let h := Integer.Positive (Nat.Fast.convert.into.nat half) in |- *.
     leibniz
-      (Integer.negation.additivity &m &h),
-      (Integer.addition.commutativity (Integer.negate &m) (Integer.negate &h)),
-      (Integer.addition.associativity (Integer.negate &h) (Integer.negate &m) &m),
-      (Integer.addition.left.inverse &m),
-      (Integer.addition.right.identity (Integer.negate &h))
+      (Integer.Law.negation.additivity &m &h),
+      (Integer.Law.addition.commutativity (Integer.negate &m) (Integer.negate &h)),
+      (Integer.Law.addition.associativity (Integer.negate &h) (Integer.negate &m) &m),
+      (Integer.Law.addition.left.inverse &m),
+      (Integer.Law.addition.right.identity (Integer.negate &h))
       in |- *.
     quod idem est.
   }
@@ -3411,11 +3472,11 @@ Proof.
         < Bin.Signed.Positive modulus + s)%b.
     {
       mutatis mutandis in &above |- *.
-      ipso (Integer.addition.order.strict.monotonicity _ _ _ &above).
+      ipso (Integer.Law.addition.order.strict.monotonicity _ _ _ &above).
     }
     leibniz
-      (Bin.Signed.addition.commutativity (Bin.Signed.Positive modulus) (Bin.Signed.negate (Bin.Signed.Positive beyond))),
-      (Bin.Signed.addition.commutativity (Bin.Signed.Positive modulus) &s),
+      (Bin.Signed.Law.addition.commutativity (Bin.Signed.Positive modulus) (Bin.Signed.negate (Bin.Signed.Positive beyond))),
+      (Bin.Signed.Law.addition.commutativity (Bin.Signed.Positive modulus) &s),
       &folded
       in &raised.
     ipso (disjoin _, &raised).
@@ -3424,11 +3485,11 @@ Proof.
   lemma unfolded
     : (Bin.Signed.negate (Bin.Signed.Positive half) + Bin.Signed.Positive modulus = Bin.Signed.Positive half)%b.
   {
-    match (Bin.Signed.addition.inverse (Bin.Signed.Positive half)) with | cancel _ end.
-    match (Bin.Signed.addition.identity (Bin.Signed.Positive half)) with | vanishing _ end.
+    match (Bin.Signed.Law.addition.inverse (Bin.Signed.Positive half)) with | cancel _ end.
+    match (Bin.Signed.Law.addition.identity (Bin.Signed.Positive half)) with | vanishing _ end.
     leibniz
       modulus.specification,
-      <- (Bin.Signed.addition.associativity (Bin.Signed.negate (Bin.Signed.Positive half)) (Bin.Signed.Positive half)
+      <- (Bin.Signed.Law.addition.associativity (Bin.Signed.negate (Bin.Signed.Positive half)) (Bin.Signed.Positive half)
             (Bin.Signed.Positive half)),
       &cancel,
       &vanishing
@@ -3442,28 +3503,28 @@ Proof.
         < Bin.Signed.Positive modulus + Bin.Signed.negate (Bin.Signed.Positive half))%b.
     {
       mutatis mutandis in &below |- *.
-      ipso (Integer.addition.order.strict.monotonicity _ _ _ &below).
+      ipso (Integer.Law.addition.order.strict.monotonicity _ _ _ &below).
     }
     leibniz
-      (Bin.Signed.addition.commutativity (Bin.Signed.Positive modulus) &s),
-      (Bin.Signed.addition.commutativity (Bin.Signed.Positive modulus) (Bin.Signed.negate (Bin.Signed.Positive half))),
+      (Bin.Signed.Law.addition.commutativity (Bin.Signed.Positive modulus) &s),
+      (Bin.Signed.Law.addition.commutativity (Bin.Signed.Positive modulus) (Bin.Signed.negate (Bin.Signed.Positive half))),
       &unfolded,
       <- maximum.specification
       in &raised.
     mutatis mutandis in &raised |- *.
-    ipso (modus aequans (Integer.order.discreteness _ _), &raised).
+    ipso (modus aequans (Integer.Law.order.discreteness _ _), &raised).
   }
   leibniz &shifted in |- *.
   ipso (wrapping.retraction (&s + Bin.Signed.Positive modulus)%b (conjoin &low, &high)).
 Qed.
 
-End wrapping. (* Signed.Model.wrapping *)
+End wrapping. (* Signed.Model.Law.wrapping *)
 
-Module division. (* Signed.Model.division *)
+Module division. (* Signed.Model.Law.division *)
 
-Module dividend. (* Signed.Model.division.dividend *)
+Module dividend. (* Signed.Model.Law.division.dividend *)
 
-(* Signed.Model.division.dividend.reconstruction *)
+(* Signed.Model.Law.division.dividend.reconstruction *)
 Theorem reconstruction
   : forall (x : T) (y : T) (q : T) (r : T),
       (x /. y)%signed = Some q -> (x %. y)%signed = Some r -> ((q * y) + r)%signed = x.
@@ -3473,10 +3534,10 @@ Proof.
   match (convert.into.bin.signed &y) with | Negative d | Zero | Positive d end |- e.
   - simpl divide in &eq.
     leibniz &e in &eq.
-    let proof quotient := Option.some.injectivity &eq.
+    let proof quotient := Option.Law.some.injectivity &eq.
     simpl modulo in &er.
     leibniz &e in &er.
-    let proof remainder := Option.some.injectivity &er.
+    let proof remainder := Option.Law.some.injectivity &er.
     lemma whole
       : forall (z : Bin.Signed) (m : Nat.Fast),
           ((Bin.Signed.negate (z /. m) * Bin.Signed.negate (Bin.Signed.Positive m)) + (z %. m) = z)%b.
@@ -3487,14 +3548,14 @@ Proof.
       let n := Nat.Fast.convert.into.nat &m in |- *.
       euclid ((Integer.negate (&a /. &n) * Integer.negate (Integer.Positive &n)) + (&a %. &n))%z
         = (Integer.negate ((&a /. &n) * Integer.negate (Integer.Positive &n)) + (&a %. &n))%z
-            per Integer.multiplication.left.negation
+            per Integer.Law.multiplication.left.negation
                   (&a /. &n)%z (Integer.negate (Integer.Positive &n))
         = (Integer.negate (Integer.negate ((&a /. &n) * Integer.Positive &n)) + (&a %. &n))%z
-            per Integer.multiplication.right.negation (&a /. &n)%z (Integer.Positive &n)
+            per Integer.Law.multiplication.right.negation (&a /. &n)%z (Integer.Positive &n)
         = (((&a /. &n) * Integer.Positive &n) + (&a %. &n))%z
-            per Integer.negation.involution ((&a /. &n) * Integer.Positive &n)%z
+            per Integer.Law.negation.involution ((&a /. &n) * Integer.Positive &n)%z
         = &a
-            per Integer.division.dividend.reconstruction &a &n.
+            per Integer.Law.division.dividend.reconstruction &a &n.
     }
     euclid (&q * &y) + &r
       = (convert.from.bin.signed (Bin.Signed.negate (x /. &d)%b)
@@ -3526,17 +3587,17 @@ Proof.
     ex &eq quodlibet.
   - simpl divide in &eq.
     leibniz &e in &eq.
-    let proof quotient := Option.some.injectivity &eq.
+    let proof quotient := Option.Law.some.injectivity &eq.
     simpl modulo in &er.
     leibniz &e in &er.
-    let proof remainder := Option.some.injectivity &er.
+    let proof remainder := Option.Law.some.injectivity &er.
     lemma whole
       : forall (z : Bin.Signed) (m : Nat.Fast),
           (((z /. m) * Bin.Signed.Positive m) + (z %. m) = z)%b.
     {
       intros z m.
       mutatis mutandis in |- *.
-      ipso (Integer.division.dividend.reconstruction _ _).
+      ipso (Integer.Law.division.dividend.reconstruction _ _).
     }
     euclid (&q * &y) + &r
       = (convert.from.bin.signed (x /. &d)%b * convert.from.bin.signed (Bin.Signed.Positive &d))
@@ -3553,13 +3614,13 @@ Proof.
           per conversion.section &x.
 Qed.
 
-End dividend. (* Signed.Model.division.dividend *)
+End dividend. (* Signed.Model.Law.division.dividend *)
 
-End division. (* Signed.Model.division *)
+End division. (* Signed.Model.Law.division *)
 
-Module overflow. (* Signed.Model.overflow *)
+Module overflow. (* Signed.Model.Law.overflow *)
 
-Module addition. (* Signed.Model.overflow.addition *)
+Module addition. (* Signed.Model.Law.overflow.addition *)
 
 (* Clear flag: the sum is [convert.into.bin.signed (add x y)], which is in
  * range. Sum in range: [add x y] is [convert.from.bin.signed] of the
@@ -3567,7 +3628,7 @@ Module addition. (* Signed.Model.overflow.addition *)
  * operands of one sign and a result of the other, which that equation rules
  * out.
  *)
-(* Signed.Model.overflow.addition.specification *)
+(* Signed.Model.Law.overflow.addition.specification *)
 Theorem specification
   : forall (x : T) (y : T),
       (pi_1 (add.with'.overflow x y))%prod = 0%bit
@@ -3598,9 +3659,9 @@ Proof.
         let proof negative := sign.set (&x + &y) &sxy.
         leibniz &same in &negative.
         mutatis mutandis in &cx, &cy, &negative.
-        let proof nonnegative := Integer.addition.order.accumulation _ _ _ _ &cx &cy.
-        ex (Integer.order.strict.irreflexivity Integer.Zero
-              (Closure.Reflexive.left.absorption &nonnegative &negative))
+        let proof nonnegative := Integer.Law.addition.order.accumulation _ _ _ _ &cx &cy.
+        ex (Integer.Law.order.strict.irreflexivity Integer.Zero
+              (Closure.Reflexive.Law.left.absorption &nonnegative &negative))
           quodlibet.
       * ex &f quodlibet.
       * ex &f quodlibet.
@@ -3613,10 +3674,10 @@ Proof.
         leibniz &same in &nonnegative.
         mutatis mutandis in &nx, &ny, &nonnegative.
         let proof negative :=
-          Integer.addition.order.mixed.monotonicity _ _ Integer.Zero Integer.Zero
-            (Closure.Reflexive.inclusion _ Integer.Zero &nx) &ny.
-        ex (Integer.order.strict.irreflexivity Integer.Zero
-              (Closure.Reflexive.left.absorption &nonnegative &negative))
+          Integer.Law.addition.order.mixed.monotonicity _ _ Integer.Zero Integer.Zero
+            (Closure.Reflexive.Law.inclusion _ Integer.Zero &nx) &ny.
+        ex (Integer.Law.order.strict.irreflexivity Integer.Zero
+              (Closure.Reflexive.Law.left.absorption &nonnegative &negative))
           quodlibet.
       * ex &f quodlibet.
 Qed.
@@ -3626,7 +3687,7 @@ Qed.
  * one end by less than the modulus and [wrapping.upper] or [wrapping.lower]
  * brings it back.
  *)
-(* Signed.Model.overflow.addition.wrapping *)
+(* Signed.Model.Law.overflow.addition.wrapping *)
 Theorem wrapping
   : forall (x : T) (y : T),
       (pi_1 (add.with'.overflow x y))%prod = 1%bit
@@ -3651,14 +3712,14 @@ Proof.
       <= convert.into.bin.signed Max + convert.into.bin.signed Max)%b.
   {
     mutatis mutandis in &high_x, &high_y |- *.
-    ipso (Integer.addition.order.accumulation _ _ _ _ &high_x &high_y).
+    ipso (Integer.Law.addition.order.accumulation _ _ _ _ &high_x &high_y).
   }
   lemma bottom
     : (Bin.Signed.Negative half + Bin.Signed.Negative half
       <= convert.into.bin.signed x + convert.into.bin.signed y)%b.
   {
     mutatis mutandis in &low_x, &low_y |- *.
-    ipso (Integer.addition.order.accumulation _ _ _ _ &low_x &low_y).
+    ipso (Integer.Law.addition.order.accumulation _ _ _ _ &low_x &low_y).
   }
   leibniz (wrapping.summation &x &y) in |- *.
   (* [convert.into.bin.signed Max] is below [half], so twice it is below
@@ -3668,7 +3729,7 @@ Proof.
     : (convert.into.bin.signed Max < convert.into.bin.signed Max + 1)%b.
   {
     mutatis mutandis in |- *.
-    ipso (Integer.order.incrementation.extensivity _).
+    ipso (Integer.Law.order.incrementation.extensivity _).
   }
   leibniz maximum.specification in &max_below.
   lemma max_at_most : (convert.into.bin.signed Max <= Bin.Signed.Positive half)%b.
@@ -3688,28 +3749,28 @@ Proof.
         < Bin.Signed.Positive half + Bin.Signed.Positive half)%b.
     {
       mutatis mutandis in &max_at_most, &max_below |- *.
-      ipso (Integer.addition.order.mixed.monotonicity _ _ _ _ &max_at_most &max_below).
+      ipso (Integer.Law.addition.order.mixed.monotonicity _ _ _ _ &max_at_most &max_below).
     }
     leibniz <- modulus.specification in &doubled.
-    ipso (Bin.Signed.order.strict.transitivity &doubled &modulus_below).
+    ipso (Bin.Signed.Law.order.strict.transitivity &doubled &modulus_below).
   }
   lemma sum_above : (Bin.Signed.Negative beyond < Bin.Signed.Negative half + Bin.Signed.Negative half)%b.
   {
     let proof spec := modulus.specification.
     mutatis mutandis in &spec, &modulus_below |- *.
     let proof reversed :=
-      modus aequans (Integer.order.negation.strict.reversal _ _), &modulus_below.
+      modus aequans (Integer.Law.order.negation.strict.reversal _ _), &modulus_below.
     leibniz
       &spec,
-      (Integer.negation.additivity
+      (Integer.Law.negation.additivity
         (Integer.Positive (Nat.Fast.convert.into.nat half))
         (Integer.Positive (Nat.Fast.convert.into.nat half)))
       in &reversed.
     ipso &reversed.
   }
-  match (Ordered.order.strict.trichotomy (convert.into.bin.signed Max) (convert.into.bin.signed &x + convert.into.bin.signed &y)%b)
+  match (Ordered.Law.order.strict.trichotomy (convert.into.bin.signed Max) (convert.into.bin.signed &x + convert.into.bin.signed &y)%b)
     with | above | rest end.
-  - let proof below := Closure.Reflexive.left.absorption &top &sum_below.
+  - let proof below := Closure.Reflexive.Law.left.absorption &top &sum_below.
     ipso (disjoin (wrapping.upper (convert.into.bin.signed &x + convert.into.bin.signed &y)%b (conjoin &above, &below)), _).
   - match &rest with | same | under end.
     + lemma inside
@@ -3720,9 +3781,9 @@ Proof.
         ipso (conjoin ordered, (disjoin (refl (convert.into.bin.signed Max)), _)).
       }
       ex (&outside &inside) quodlibet.
-    + match (Ordered.order.strict.trichotomy (convert.into.bin.signed &x + convert.into.bin.signed &y)%b (Bin.Signed.Negative half))
+    + match (Ordered.Law.order.strict.trichotomy (convert.into.bin.signed &x + convert.into.bin.signed &y)%b (Bin.Signed.Negative half))
         with | beneath | remainder end.
-      * let proof above := Closure.Reflexive.right.absorption &sum_above &bottom.
+      * let proof above := Closure.Reflexive.Law.right.absorption &sum_above &bottom.
         ipso (disjoin _, (wrapping.lower (convert.into.bin.signed &x + convert.into.bin.signed &y)%b (conjoin &beneath, &above))).
       * lemma inside
           : (Bin.Signed.Negative half <= convert.into.bin.signed x + convert.into.bin.signed y
@@ -3743,7 +3804,7 @@ Qed.
 (* Two clear flags make both sums exact, and [Bin.Signed]'s addition keeps the
  * order.
  *)
-(* Signed.Model.overflow.addition.monotonicity *)
+(* Signed.Model.Law.overflow.addition.monotonicity *)
 Theorem monotonicity
   : forall (x : T) (y : T) (z : T),
       (pi_1 (add.with'.overflow x y))%prod = 0%bit
@@ -3757,15 +3818,15 @@ Proof.
       < convert.into.bin.signed x + convert.into.bin.signed z)%b.
   {
     mutatis mutandis in &g |- *.
-    ipso (Integer.addition.order.strict.monotonicity _ _ _ &g).
+    ipso (Integer.Law.addition.order.strict.monotonicity _ _ _ &g).
   }
   leibniz <- (conversion.addition &x &y &fy), <- (conversion.addition &x &z &fz) in &s.
   ipso (modus aequans (order.strict.specification (&x + &y) (&x + &z)), &s).
 Qed.
 
-End addition. (* Signed.Model.overflow.addition *)
+End addition. (* Signed.Model.Law.overflow.addition *)
 
-Module subtraction. (* Signed.Model.overflow.subtraction *)
+Module subtraction. (* Signed.Model.Law.overflow.subtraction *)
 
 (* Difference in range: [sub x y] is [convert.from.bin.signed] of the
  * [Bin.Signed] difference, so it is exact, and a set flag, which needs
@@ -3774,7 +3835,7 @@ Module subtraction. (* Signed.Model.overflow.subtraction *)
  * modulus, the result wraps to the other sign, and the operands' signs are
  * forced, which sets the flag.
  *)
-(* Signed.Model.overflow.subtraction.specification *)
+(* Signed.Model.Law.overflow.subtraction.specification *)
 Theorem specification
   : forall (x : T) (y : T),
       (pi_1 (sub.with'.overflow x y))%prod = 0%bit
@@ -3787,14 +3848,14 @@ Proof.
   lemma below_y : (Bin.Signed.negate (convert.into.bin.signed y) <= Bin.Signed.Positive half)%b.
   {
     mutatis mutandis in &low_y |- *.
-    ipso (Integer.order.negation.reversal _ _ &low_y).
+    ipso (Integer.Law.order.negation.reversal _ _ &low_y).
   }
   lemma above_y
     : (Bin.Signed.negate (convert.into.bin.signed Max)
       <= Bin.Signed.negate (convert.into.bin.signed y))%b.
   {
     mutatis mutandis in &high_y |- *.
-    ipso (Integer.order.negation.reversal _ _ &high_y).
+    ipso (Integer.Law.order.negation.reversal _ _ &high_y).
   }
   (* The ends of the range against [half], [modulus] and [beyond], from
    * [convert.into.bin.signed Max < half], [modulus = half + half] and
@@ -3804,7 +3865,7 @@ Proof.
     : (convert.into.bin.signed Max < convert.into.bin.signed Max + 1)%b.
   {
     mutatis mutandis in |- *.
-    ipso (Integer.order.incrementation.extensivity _).
+    ipso (Integer.Law.order.incrementation.extensivity _).
   }
   leibniz maximum.specification in &max_below.
   lemma modulus_below : (Bin.Signed.Positive modulus < Bin.Signed.Positive beyond)%b.
@@ -3816,7 +3877,7 @@ Proof.
   lemma negated_below : (Bin.Signed.Negative half < Bin.Signed.negate (convert.into.bin.signed Max))%b.
   {
     mutatis mutandis in &max_below |- *.
-    ipso (modus aequans (Integer.order.negation.strict.reversal _ _), &max_below).
+    ipso (modus aequans (Integer.Law.order.negation.strict.reversal _ _), &max_below).
   }
   lemma sum_below : (convert.into.bin.signed Max + Bin.Signed.Positive half < Bin.Signed.Positive beyond)%b.
   {
@@ -3825,21 +3886,21 @@ Proof.
         < Bin.Signed.Positive half + Bin.Signed.Positive half)%b.
     {
       mutatis mutandis in &max_below |- *.
-      ipso (Integer.addition.order.strict.monotonicity _ _ _ &max_below).
+      ipso (Integer.Law.addition.order.strict.monotonicity _ _ _ &max_below).
     }
     leibniz
-      (Bin.Signed.addition.commutativity (Bin.Signed.Positive half) (convert.into.bin.signed Max)),
+      (Bin.Signed.Law.addition.commutativity (Bin.Signed.Positive half) (convert.into.bin.signed Max)),
       <- modulus.specification
       in &raised.
-    ipso (Bin.Signed.order.strict.transitivity &raised &modulus_below).
+    ipso (Bin.Signed.Law.order.strict.transitivity &raised &modulus_below).
   }
   lemma sum_successor
     : ((convert.into.bin.signed Max + Bin.Signed.Positive half) + 1 = Bin.Signed.Positive modulus)%b.
   {
     leibniz
-      (Bin.Signed.addition.associativity (convert.into.bin.signed Max) (Bin.Signed.Positive half) 1%b),
-      (Bin.Signed.addition.commutativity (Bin.Signed.Positive half) 1%b),
-      <- (Bin.Signed.addition.associativity (convert.into.bin.signed Max) 1%b (Bin.Signed.Positive half)),
+      (Bin.Signed.Law.addition.associativity (convert.into.bin.signed Max) (Bin.Signed.Positive half) 1%b),
+      (Bin.Signed.Law.addition.commutativity (Bin.Signed.Positive half) 1%b),
+      <- (Bin.Signed.Law.addition.associativity (convert.into.bin.signed Max) 1%b (Bin.Signed.Positive half)),
       maximum.specification,
       <- modulus.specification
       in |- *.
@@ -3851,11 +3912,11 @@ Proof.
     leibniz modulus.specification in |- *.
     mutatis mutandis in &negated_below |- *.
     leibniz
-      (Integer.negation.additivity
+      (Integer.Law.negation.additivity
         (Integer.Positive (Nat.Fast.convert.into.nat half))
         (Integer.Positive (Nat.Fast.convert.into.nat half)))
       in |- *.
-    ipso (Integer.addition.order.strict.monotonicity _ _ _ &negated_below).
+    ipso (Integer.Law.addition.order.strict.monotonicity _ _ _ &negated_below).
   }
   lemma beyond_above
     : (Bin.Signed.Negative beyond < Bin.Signed.Negative half + Bin.Signed.negate (convert.into.bin.signed Max))%b.
@@ -3865,29 +3926,29 @@ Proof.
         < Bin.Signed.negate (Bin.Signed.Positive modulus))%b.
     {
       mutatis mutandis in &modulus_below |- *.
-      ipso (modus aequans (Integer.order.negation.strict.reversal _ _), &modulus_below).
+      ipso (modus aequans (Integer.Law.order.negation.strict.reversal _ _), &modulus_below).
     }
-    ipso (Bin.Signed.order.strict.transitivity &reversed &halves_above).
+    ipso (Bin.Signed.Law.order.strict.transitivity &reversed &halves_above).
   }
   divide et impera.
   - intro f.
     lemma top : (convert.into.bin.signed x - convert.into.bin.signed y <= convert.into.bin.signed Max + Bin.Signed.Positive half)%b.
     {
       mutatis mutandis in &high_x, &below_y |- *.
-      ipso (Integer.addition.order.accumulation _ _ _ _ &high_x &below_y).
+      ipso (Integer.Law.addition.order.accumulation _ _ _ _ &high_x &below_y).
     }
     lemma bottom
       : (Bin.Signed.Negative half + Bin.Signed.negate (convert.into.bin.signed Max) <= convert.into.bin.signed x - convert.into.bin.signed y)%b.
     {
       mutatis mutandis in &low_x, &above_y |- *.
-      ipso (Integer.addition.order.accumulation _ _ _ _ &low_x &above_y).
+      ipso (Integer.Law.addition.order.accumulation _ _ _ _ &low_x &above_y).
     }
-    match (Ordered.order.strict.trichotomy (convert.into.bin.signed Max) (convert.into.bin.signed &x - convert.into.bin.signed &y)%b)
+    match (Ordered.Law.order.strict.trichotomy (convert.into.bin.signed Max) (convert.into.bin.signed &x - convert.into.bin.signed &y)%b)
       with | above | rest end.
     + (* Past the greatest: the result wraps below 0, [x] is nonnegative, [y]
        * negative.
        *)
-      let proof below := Closure.Reflexive.left.absorption &top &sum_below.
+      let proof below := Closure.Reflexive.Law.left.absorption &top &sum_below.
       lemma wrapped
         : convert.into.bin.signed (x - y) = (convert.into.bin.signed x - convert.into.bin.signed y - Bin.Signed.Positive modulus)%b.
       {
@@ -3901,13 +3962,13 @@ Proof.
             < (convert.into.bin.signed Max + Bin.Signed.Positive half) + 1)%b.
         {
           mutatis mutandis in &top |- *.
-          ipso (modus aequans (Integer.order.discreteness _ _), &top).
+          ipso (modus aequans (Integer.Law.order.discreteness _ _), &top).
         }
         leibniz &sum_successor in &under.
         leibniz &wrapped in |- *.
         mutatis mutandis in &under |- *.
         let proof lowered :=
-          Integer.order.subtraction.left.monotonicity
+          Integer.Law.order.subtraction.left.monotonicity
             (Integer.Positive (Nat.Fast.convert.into.nat modulus)) _ _ &under.
         leibniz
           (subtraction_vanishing (Integer.Positive (Nat.Fast.convert.into.nat modulus)))
@@ -3915,8 +3976,8 @@ Proof.
         ipso &lowered.
       }
       match (bit.sign (&x - &y)) with | Zero | One end |- sr.
-      * ex (Ordered.order.strict.irreflexivity 0%b
-              (Closure.Reflexive.left.absorption
+      * ex (Ordered.Law.order.strict.irreflexivity 0%b
+              (Closure.Reflexive.Law.left.absorption
                 (sign.clear (&x - &y) &sr) &negative))
           quodlibet.
       * match (bit.sign &x) with | Zero | One end |- sx.
@@ -3929,17 +3990,17 @@ Proof.
                   : (Integer.negate (Bin.Signed.convert.into.integer (convert.into.bin.signed y))
                     <= Integer.Zero)%z.
                 {
-                  ipso (Integer.order.negation.reversal _ _ &clear).
+                  ipso (Integer.Law.order.negation.reversal _ _ &clear).
                 }
-                let proof sum := Integer.addition.order.accumulation _ _ _ _ &high_x &nonpositive.
+                let proof sum := Integer.Law.addition.order.accumulation _ _ _ _ &high_x &nonpositive.
                 leibniz
-                  (Integer.addition.right.identity
+                  (Integer.Law.addition.right.identity
                     (Bin.Signed.convert.into.integer (convert.into.bin.signed Max)))
                   in &sum.
                 ipso &sum.
               }
-              ex (Ordered.order.strict.irreflexivity (convert.into.bin.signed Max)
-                    (Closure.Reflexive.right.absorption &above &small))
+              ex (Ordered.Law.order.strict.irreflexivity (convert.into.bin.signed Max)
+                    (Closure.Reflexive.Law.right.absorption &above &small))
                 quodlibet.
           ++ leibniz (flag.subtraction.specification &x &y), &sx, &sy, &sr in &f.
               ex &f quodlibet.
@@ -3949,19 +4010,19 @@ Proof.
             let proof spec := maximum.specification.
             mutatis mutandis in &below_y, &negative, &spec |- *.
             let proof shrunk :=
-              Integer.addition.order.mixed.monotonicity _ _ _ _ &below_y &negative.
+              Integer.Law.addition.order.mixed.monotonicity _ _ _ _ &below_y &negative.
             leibniz
-              (Integer.addition.commutativity
+              (Integer.Law.addition.commutativity
                 (Integer.negate (Bin.Signed.convert.into.integer (convert.into.bin.signed &y)))
                 (Bin.Signed.convert.into.integer (convert.into.bin.signed &x))),
-              (Integer.addition.right.identity
+              (Integer.Law.addition.right.identity
                 (Integer.Positive (Nat.Fast.convert.into.nat half))),
               <- &spec
               in &shrunk.
-            ipso (modus aequans (Integer.order.discreteness _ _), &shrunk).
+            ipso (modus aequans (Integer.Law.order.discreteness _ _), &shrunk).
           }
-          ex (Ordered.order.strict.irreflexivity (convert.into.bin.signed Max)
-                (Closure.Reflexive.right.absorption &above &small))
+          ex (Ordered.Law.order.strict.irreflexivity (convert.into.bin.signed Max)
+                (Closure.Reflexive.Law.right.absorption &above &small))
             quodlibet.
     + match &rest with | same | under end.
       * lemma inside
@@ -3972,13 +4033,13 @@ Proof.
           ipso (conjoin ordered, (disjoin (refl (convert.into.bin.signed Max)), _)).
         }
         ipso &inside.
-      * match (Ordered.order.strict.trichotomy (convert.into.bin.signed &x - convert.into.bin.signed &y)%b
+      * match (Ordered.Law.order.strict.trichotomy (convert.into.bin.signed &x - convert.into.bin.signed &y)%b
                 (Bin.Signed.Negative half))
           with | beneath | remainder end.
         -- (* Below the least: the result wraps above 0, [x] is negative, [y]
             * nonnegative.
             *)
-          let proof above := Closure.Reflexive.right.absorption &beyond_above &bottom.
+          let proof above := Closure.Reflexive.Law.right.absorption &beyond_above &bottom.
           lemma wrapped
             : convert.into.bin.signed (x - y) = (convert.into.bin.signed x - convert.into.bin.signed y + Bin.Signed.Positive modulus)%b.
           {
@@ -3987,7 +4048,7 @@ Proof.
           }
           lemma nonnegative : (0 <= convert.into.bin.signed (x - y))%b.
           {
-            let proof over := Closure.Reflexive.right.absorption &halves_above &bottom.
+            let proof over := Closure.Reflexive.Law.right.absorption &halves_above &bottom.
             leibniz &wrapped in |- *.
             lemma raised
               : (Bin.Signed.Positive modulus + Bin.Signed.negate (Bin.Signed.Positive modulus)
@@ -3995,12 +4056,12 @@ Proof.
                   + (convert.into.bin.signed x - convert.into.bin.signed y))%b.
             {
               mutatis mutandis in &over |- *.
-              ipso (Integer.addition.order.strict.monotonicity _ _ _ &over).
+              ipso (Integer.Law.addition.order.strict.monotonicity _ _ _ &over).
             }
-            match (Bin.Signed.addition.inverse (Bin.Signed.Positive modulus)) with | _ cancel end.
+            match (Bin.Signed.Law.addition.inverse (Bin.Signed.Positive modulus)) with | _ cancel end.
             leibniz
               &cancel,
-              (Bin.Signed.addition.commutativity (Bin.Signed.Positive modulus) (convert.into.bin.signed &x - convert.into.bin.signed &y)%b)
+              (Bin.Signed.Law.addition.commutativity (Bin.Signed.Positive modulus) (convert.into.bin.signed &x - convert.into.bin.signed &y)%b)
               in &raised.
             ipso (disjoin _, &raised).
           }
@@ -4010,17 +4071,17 @@ Proof.
                 {
                   let proof clear := sign.clear &x &sx.
                   mutatis mutandis in &clear, &above_y |- *.
-                  let proof grown := Integer.addition.order.accumulation _ _ _ _ &clear &above_y.
+                  let proof grown := Integer.Law.addition.order.accumulation _ _ _ _ &clear &above_y.
                   leibniz
-                    (Integer.addition.left.identity
+                    (Integer.Law.addition.left.identity
                       (Integer.negate
                         (Bin.Signed.convert.into.integer (convert.into.bin.signed Max))))
                     in &grown.
                   ipso &grown.
                 }
-                ex (Ordered.order.strict.irreflexivity (Bin.Signed.Negative half)
-                      (Bin.Signed.order.strict.transitivity &negated_below
-                          (Closure.Reflexive.left.absorption &large &beneath)))
+                ex (Ordered.Law.order.strict.irreflexivity (Bin.Signed.Negative half)
+                      (Bin.Signed.Law.order.strict.transitivity &negated_below
+                          (Closure.Reflexive.Law.left.absorption &large &beneath)))
                   quodlibet.
               ** match (bit.sign &y) with | Zero | One end |- sy.
                 --- leibniz (flag.subtraction.specification &x &y), &sx, &sy, &sr in &f.
@@ -4029,7 +4090,7 @@ Proof.
                     {
                       let proof negative := sign.set &y &sy.
                       mutatis mutandis in &negative |- *.
-                      ipso (modus aequans (Integer.order.negation.strict.reversal _ _), &negative).
+                      ipso (modus aequans (Integer.Law.order.negation.strict.reversal _ _), &negative).
                     }
                     lemma grown
                       : (convert.into.bin.signed x + 0
@@ -4037,20 +4098,20 @@ Proof.
                           + Bin.Signed.negate (convert.into.bin.signed y))%b.
                     {
                       mutatis mutandis in &positive |- *.
-                      ipso (Integer.addition.order.strict.monotonicity _ _ _ &positive).
+                      ipso (Integer.Law.addition.order.strict.monotonicity _ _ _ &positive).
                     }
-                    match (Bin.Signed.addition.identity (convert.into.bin.signed &x))
+                    match (Bin.Signed.Law.addition.identity (convert.into.bin.signed &x))
                       with | _ vanishing end.
                     leibniz &vanishing in &grown.
                     lemma large : (Bin.Signed.Negative half < convert.into.bin.signed x - convert.into.bin.signed y)%b.
                     {
-                      ipso (Closure.Reflexive.left.absorption &low_x &grown).
+                      ipso (Closure.Reflexive.Law.left.absorption &low_x &grown).
                     }
-                    ex (Ordered.order.strict.irreflexivity (Bin.Signed.Negative half)
-                          (Bin.Signed.order.strict.transitivity &large &beneath))
+                    ex (Ordered.Law.order.strict.irreflexivity (Bin.Signed.Negative half)
+                          (Bin.Signed.Law.order.strict.transitivity &large &beneath))
                       quodlibet.
-          ++ ex (Ordered.order.strict.irreflexivity 0%b
-                  (Closure.Reflexive.left.absorption &nonnegative
+          ++ ex (Ordered.Law.order.strict.irreflexivity 0%b
+                  (Closure.Reflexive.Law.left.absorption &nonnegative
                       (sign.set (&x - &y) &sr)))
                 quodlibet.
         -- lemma inside
@@ -4089,15 +4150,15 @@ Proof.
         {
           let proof negative := sign.set &y &sy.
           mutatis mutandis in &negative |- *.
-          ipso (modus aequans (Integer.order.negation.strict.reversal _ _), &negative).
+          ipso (modus aequans (Integer.Law.order.negation.strict.reversal _ _), &negative).
         }
         lemma grown : (0 < convert.into.bin.signed x - convert.into.bin.signed y)%b.
         {
           let proof clear := sign.clear &x &sx.
           mutatis mutandis in &clear, &positive |- *.
-          ipso (Integer.addition.order.mixed.monotonicity _ _ _ _ &clear &positive).
+          ipso (Integer.Law.addition.order.mixed.monotonicity _ _ _ _ &clear &positive).
         }
-        ex (Ordered.order.strict.irreflexivity 0%b (Bin.Signed.order.strict.transitivity &grown &negative))
+        ex (Ordered.Law.order.strict.irreflexivity 0%b (Bin.Signed.Law.order.strict.transitivity &grown &negative))
           quodlibet.
       * (* [x] negative, [y] nonnegative, a nonnegative difference. *)
         let proof nonnegative := sign.clear (&x - &y) &sr.
@@ -4111,18 +4172,18 @@ Proof.
             : (Integer.negate (Bin.Signed.convert.into.integer (convert.into.bin.signed y))
               <= Integer.Zero)%z.
           {
-            ipso (Integer.order.negation.reversal _ _ &clear).
+            ipso (Integer.Law.order.negation.reversal _ _ &clear).
           }
-          let proof shrunk := Integer.addition.order.mixed.monotonicity _ _ _ _ &nonpositive &below.
+          let proof shrunk := Integer.Law.addition.order.mixed.monotonicity _ _ _ _ &nonpositive &below.
           leibniz
-            (Integer.addition.commutativity
+            (Integer.Law.addition.commutativity
               (Integer.negate (Bin.Signed.convert.into.integer (convert.into.bin.signed &y)))
               (Bin.Signed.convert.into.integer (convert.into.bin.signed &x)))
             in &shrunk.
           ipso &shrunk.
         }
-        ex (Ordered.order.strict.irreflexivity 0%b
-              (Closure.Reflexive.left.absorption &nonnegative &negative))
+        ex (Ordered.Law.order.strict.irreflexivity 0%b
+              (Closure.Reflexive.Law.left.absorption &nonnegative &negative))
           quodlibet.
       * ex &f quodlibet.
       * ex &f quodlibet.
@@ -4130,7 +4191,7 @@ Proof.
 Qed.
 
 (* A clear flag puts the difference in range, where it is exact. *)
-(* Signed.Model.overflow.subtraction.exactness *)
+(* Signed.Model.Law.overflow.subtraction.exactness *)
 Theorem exactness
   : forall (x : T) (y : T),
       (pi_1 (sub.with'.overflow x y))%prod = 0%bit
@@ -4144,9 +4205,9 @@ Proof.
   ipso facto.
 Qed.
 
-Module left. (* Signed.Model.overflow.subtraction.left *)
+Module left. (* Signed.Model.Law.overflow.subtraction.left *)
 
-(* Signed.Model.overflow.subtraction.left.monotonicity *)
+(* Signed.Model.Law.overflow.subtraction.left.monotonicity *)
 Theorem monotonicity
   : forall (x : T) (y : T) (z : T),
       (pi_1 (sub.with'.overflow y x))%prod = 0%bit
@@ -4160,7 +4221,7 @@ Proof.
       < convert.into.bin.signed z - convert.into.bin.signed x)%b.
   {
     mutatis mutandis in &g |- *.
-    ipso (Integer.order.subtraction.left.monotonicity _ _ _ &g).
+    ipso (Integer.Law.order.subtraction.left.monotonicity _ _ _ &g).
   }
   leibniz
     <- (overflow.subtraction.exactness &y &x &fy),
@@ -4169,11 +4230,11 @@ Proof.
   ipso (modus aequans (order.strict.specification (&y - &x) (&z - &x)), &s).
 Qed.
 
-End left. (* Signed.Model.overflow.subtraction.left *)
+End left. (* Signed.Model.Law.overflow.subtraction.left *)
 
-Module right. (* Signed.Model.overflow.subtraction.right *)
+Module right. (* Signed.Model.Law.overflow.subtraction.right *)
 
-(* Signed.Model.overflow.subtraction.right.antitonicity *)
+(* Signed.Model.Law.overflow.subtraction.right.antitonicity *)
 Theorem antitonicity
   : forall (x : T) (y : T) (z : T),
       (pi_1 (sub.with'.overflow x z))%prod = 0%bit
@@ -4187,7 +4248,7 @@ Proof.
       < convert.into.bin.signed x - convert.into.bin.signed y)%b.
   {
     mutatis mutandis in &g |- *.
-    ipso (Integer.order.subtraction.right.antitonicity _ _ _ &g).
+    ipso (Integer.Law.order.subtraction.right.antitonicity _ _ _ &g).
   }
   leibniz
     <- (overflow.subtraction.exactness &x &z &fz),
@@ -4196,17 +4257,17 @@ Proof.
   ipso (modus aequans (order.strict.specification (&x - &z) (&x - &y)), &s).
 Qed.
 
-End right. (* Signed.Model.overflow.subtraction.right *)
+End right. (* Signed.Model.Law.overflow.subtraction.right *)
 
-End subtraction. (* Signed.Model.overflow.subtraction *)
+End subtraction. (* Signed.Model.Law.overflow.subtraction *)
 
-Module multiplication. (* Signed.Model.overflow.multiplication *)
+Module multiplication. (* Signed.Model.Law.overflow.multiplication *)
 
 (* The flag reads [Bin.Signed.compare] of the product against both ends of the
  * range: below the least or above the greatest sets it, anything between
  * clears it.
  *)
-(* Signed.Model.overflow.multiplication.specification *)
+(* Signed.Model.Law.overflow.multiplication.specification *)
 Theorem specification
   : forall (x : T) (y : T),
       (pi_1 (mul.with'.overflow x y))%prod = 0%bit
@@ -4216,15 +4277,15 @@ Proof.
   intros x y.
   leibniz (flag.multiplication.specification &x &y), minimum.specification in |- *.
   let proof low :=
-    Bin.Signed.comparison.specification (convert.into.bin.signed &x * convert.into.bin.signed &y)%b (Bin.Signed.Negative half).
+    Bin.Signed.Law.comparison.specification (convert.into.bin.signed &x * convert.into.bin.signed &y)%b (Bin.Signed.Negative half).
   match &low with | below equal end.
   let proof above :=
-    Ordered.comparison.strict.transposition.specification
+    Ordered.Law.comparison.strict.transposition.specification
       (convert.into.bin.signed &x * convert.into.bin.signed &y)%b (Bin.Signed.Negative half).
-  let proof high := Bin.Signed.comparison.specification (convert.into.bin.signed &x * convert.into.bin.signed &y)%b (convert.into.bin.signed Max).
+  let proof high := Bin.Signed.Law.comparison.specification (convert.into.bin.signed &x * convert.into.bin.signed &y)%b (convert.into.bin.signed Max).
   match &high with | under top end.
   let proof past :=
-    Ordered.comparison.strict.transposition.specification
+    Ordered.Law.comparison.strict.transposition.specification
       (convert.into.bin.signed &x * convert.into.bin.signed &y)%b (convert.into.bin.signed Max).
   match (Bin.Signed.compare (convert.into.bin.signed &x * convert.into.bin.signed &y)%b (Bin.Signed.Negative half))
     with | Less | Equal | Greater end |- c.
@@ -4234,8 +4295,8 @@ Proof.
     + intro r.
       match &r with | l _ end.
       let proof s := modus aequans &below, (refl Comparison.Less).
-      ex (Ordered.order.strict.irreflexivity (Bin.Signed.Negative half)
-            (Closure.Reflexive.left.absorption &l &s))
+      ex (Ordered.Law.order.strict.irreflexivity (Bin.Signed.Negative half)
+            (Closure.Reflexive.Law.left.absorption &l &s))
         quodlibet.
   - divide et impera.
     + intro e.
@@ -4263,15 +4324,15 @@ Proof.
       * intro r.
         match &r with | _ h end.
         let proof m := modus aequans &past, (refl Comparison.Greater).
-        ex (Ordered.order.strict.irreflexivity (convert.into.bin.signed Max)
-              (Closure.Reflexive.right.absorption &m &h))
+        ex (Ordered.Law.order.strict.irreflexivity (convert.into.bin.signed Max)
+              (Closure.Reflexive.Law.right.absorption &m &h))
           quodlibet.
 Qed.
 
 (* A clear flag puts the product in range, where [convert.from.bin.signed]
  * keeps it.
  *)
-(* Signed.Model.overflow.multiplication.exactness *)
+(* Signed.Model.Law.overflow.multiplication.exactness *)
 Theorem exactness
   : forall (x : T) (y : T),
       (pi_1 (mul.with'.overflow x y))%prod = 0%bit
@@ -4295,7 +4356,7 @@ Qed.
 (* Two clear flags make both products exact, and a positive factor keeps
  * [Bin.Signed]'s order.
  *)
-(* Signed.Model.overflow.multiplication.monotonicity *)
+(* Signed.Model.Law.overflow.multiplication.monotonicity *)
 Theorem monotonicity
   : forall (x : T) (y : T) (z : T),
       (pi_1 (mul.with'.overflow x y))%prod = 0%bit
@@ -4309,7 +4370,7 @@ Proof.
       < convert.into.bin.signed x * convert.into.bin.signed z)%b.
   {
     mutatis mutandis in &hx, &g |- *.
-    ipso (Integer.multiplication.left.order.strict.monotonicity _ _ _ &hx &g).
+    ipso (Integer.Law.multiplication.left.order.strict.monotonicity _ _ _ &hx &g).
   }
   leibniz
     <- (overflow.multiplication.exactness &x &y &fy),
@@ -4318,16 +4379,16 @@ Proof.
   ipso (modus aequans (order.strict.specification (&x * &y) (&x * &z)), &s).
 Qed.
 
-End multiplication. (* Signed.Model.overflow.multiplication *)
+End multiplication. (* Signed.Model.Law.overflow.multiplication *)
 
-End overflow. (* Signed.Model.overflow *)
+End overflow. (* Signed.Model.Law.overflow *)
 
-Module negation. (* Signed.Model.negation *)
+Module negation. (* Signed.Model.Law.negation *)
 
 (* [add (negate x) (negate y)] undoes [add x y], so it is the
  * inverse of [add x y].
  *)
-(* Signed.Model.negation.additivity *)
+(* Signed.Model.Law.negation.additivity *)
 Theorem additivity
   : forall (x : T) (y : T), (- (x + y)) = - x + - y.
 Proof.
@@ -4355,7 +4416,7 @@ Proof.
 Qed.
 
 (* The least value has no positive counterpart, so its negation wraps to it. *)
-(* Signed.Model.negation.minimum *)
+(* Signed.Model.Law.negation.minimum *)
 Theorem minimum : - Min = Min.
 Proof.
   ipso minimum.negation.
@@ -4364,7 +4425,7 @@ Qed.
 (* Away from [Min], the reading lies above the least, so its negation is in
  * range.
  *)
-(* Signed.Model.negation.exactness *)
+(* Signed.Model.Law.negation.exactness *)
 Theorem exactness
   : forall (x : T), ~ (x = Min) -> convert.into.bin.signed (- x) = Bin.Signed.negate (convert.into.bin.signed x).
 Proof.
@@ -4393,38 +4454,38 @@ Proof.
       : (convert.into.bin.signed Max < convert.into.bin.signed Max + 1)%b.
     {
       mutatis mutandis in |- *.
-      ipso (Integer.order.incrementation.extensivity _).
+      ipso (Integer.Law.order.incrementation.extensivity _).
     }
     leibniz maximum.specification in &max_below.
     lemma negated_below : (Bin.Signed.Negative half < Bin.Signed.negate (convert.into.bin.signed Max))%b.
     {
       mutatis mutandis in &max_below |- *.
-      ipso (modus aequans (Integer.order.negation.strict.reversal _ _), &max_below).
+      ipso (modus aequans (Integer.Law.order.negation.strict.reversal _ _), &max_below).
     }
     lemma reversed
       : (Bin.Signed.negate (convert.into.bin.signed Max)
         <= Bin.Signed.negate (convert.into.bin.signed x))%b.
     {
       mutatis mutandis in &high |- *.
-      ipso (Integer.order.negation.reversal _ _ &high).
+      ipso (Integer.Law.order.negation.reversal _ _ &high).
     }
-    ipso (disjoin _, (Closure.Reflexive.right.absorption &negated_below &reversed)).
+    ipso (disjoin _, (Closure.Reflexive.Law.right.absorption &negated_below &reversed)).
   }
   lemma negated_high : (Bin.Signed.negate (convert.into.bin.signed x) <= convert.into.bin.signed Max)%b.
   {
     lemma reversed : (Bin.Signed.negate (convert.into.bin.signed x) < Bin.Signed.Positive half)%b.
     {
       mutatis mutandis in &above |- *.
-      ipso (modus aequans (Integer.order.negation.strict.reversal _ _), &above).
+      ipso (modus aequans (Integer.Law.order.negation.strict.reversal _ _), &above).
     }
     leibniz <- maximum.specification in &reversed.
     mutatis mutandis in &reversed |- *.
-    ipso (modus aequans (Integer.order.discreteness _ _), &reversed).
+    ipso (modus aequans (Integer.Law.order.discreteness _ _), &reversed).
   }
   ipso (wrapping.retraction (Bin.Signed.negate (convert.into.bin.signed &x)) (conjoin &negated_low, &negated_high)).
 Qed.
 
-(* Signed.Model.negation.reversal *)
+(* Signed.Model.Law.negation.reversal *)
 Theorem reversal
   : forall (x : T) (y : T),
       ~ (x = Min) -> ~ (y = Min)
@@ -4439,7 +4500,7 @@ Proof.
         < Bin.Signed.negate (convert.into.bin.signed x))%b.
     {
       mutatis mutandis in &g |- *.
-      ipso (modus aequans (Integer.order.negation.strict.reversal _ _), &g).
+      ipso (modus aequans (Integer.Law.order.negation.strict.reversal _ _), &g).
     }
     leibniz <- (negation.exactness &x &hx), <- (negation.exactness &y &hy) in &r.
     ipso (modus aequans (order.strict.specification (- &y) (- &x)), &r).
@@ -4450,7 +4511,7 @@ Proof.
     {
       mutatis mutandis in &g |- *.
       let proof facto := modus aequans
-        (Integer.order.negation.strict.reversal
+        (Integer.Law.order.negation.strict.reversal
           (Bin.Signed.convert.into.integer (convert.into.bin.signed &x))
           (Bin.Signed.convert.into.integer (convert.into.bin.signed &y))),
         &g.
@@ -4459,14 +4520,14 @@ Proof.
     ipso (modus aequans (order.strict.specification &x &y), &back).
 Qed.
 
-End negation. (* Signed.Model.negation *)
+End negation. (* Signed.Model.Law.negation *)
 
-Module incrementation. (* Signed.Model.incrementation *)
+Module incrementation. (* Signed.Model.Law.incrementation *)
 
 (* Away from [Max], the reading is below the greatest, so one more is in
  * range.
  *)
-(* Signed.Model.incrementation.exactness *)
+(* Signed.Model.Law.incrementation.exactness *)
 Theorem exactness
   : forall (x : T), ~ (x = Max) -> convert.into.bin.signed (x + One) = (convert.into.bin.signed x + 1)%b.
 Proof.
@@ -4489,33 +4550,33 @@ Proof.
     lemma raised : (convert.into.bin.signed x < convert.into.bin.signed x + 1)%b.
     {
       mutatis mutandis in |- *.
-      ipso (Integer.order.incrementation.extensivity _).
+      ipso (Integer.Law.order.incrementation.extensivity _).
     }
-    ipso (disjoin _, (Closure.Reflexive.left.absorption &low &raised)).
+    ipso (disjoin _, (Closure.Reflexive.Law.left.absorption &low &raised)).
   }
   lemma raised_high : (convert.into.bin.signed x + 1 <= convert.into.bin.signed Max)%b.
   {
     mutatis mutandis in &below |- *.
-    ipso (modus aequans (Integer.order.incrementation.specification _ _), &below).
+    ipso (modus aequans (Integer.Law.order.incrementation.specification _ _), &below).
   }
   ipso (wrapping.retraction (convert.into.bin.signed &x + 1)%b (conjoin &raised_low, &raised_high)).
 Qed.
 
-(* Signed.Model.incrementation.extensivity *)
+(* Signed.Model.Law.incrementation.extensivity *)
 Theorem extensivity : forall (x : T), ~ (x = Max) -> x < x + One.
 Proof.
   intros x h.
   lemma g : (convert.into.bin.signed x < convert.into.bin.signed x + 1)%b.
   {
     mutatis mutandis in |- *.
-    ipso (Integer.order.incrementation.extensivity _).
+    ipso (Integer.Law.order.incrementation.extensivity _).
   }
   leibniz <- (incrementation.exactness &x &h) in &g.
   ipso (modus aequans (order.strict.specification &x (&x + One)), &g).
 Qed.
 
 (* [x < y] keeps [x] below [Max], so [x + 1] is exact and at most [y]. *)
-(* Signed.Model.incrementation.specification *)
+(* Signed.Model.Law.incrementation.specification *)
 Theorem specification
   : forall (x : T) (y : T), x < y -> x + One <= y.
 Proof.
@@ -4527,14 +4588,14 @@ Proof.
     intro e.
     leibniz &e in &g.
     match (bound.range &y) with | _ high end.
-    ex (Ordered.order.strict.irreflexivity (convert.into.bin.signed Max)
-          (Closure.Reflexive.right.absorption &g &high))
+    ex (Ordered.Law.order.strict.irreflexivity (convert.into.bin.signed Max)
+          (Closure.Reflexive.Law.right.absorption &g &high))
       quodlibet.
   }
   lemma step : (convert.into.bin.signed x + 1 <= convert.into.bin.signed y)%b.
   {
     mutatis mutandis in &g |- *.
-    ipso (modus aequans (Integer.order.incrementation.specification _ _), &g).
+    ipso (modus aequans (Integer.Law.order.incrementation.specification _ _), &g).
   }
   match &step with | same | smaller end.
   - lemma e : convert.into.bin.signed (x + One) = convert.into.bin.signed y.
@@ -4549,7 +4610,7 @@ Proof.
     ipso facto.
 Qed.
 
-(* Signed.Model.incrementation.sufficiency *)
+(* Signed.Model.Law.incrementation.sufficiency *)
 Theorem sufficiency
   : forall (x : T) (y : T),
       ~ (x = Max) -> x + One <= y -> x < y.
@@ -4562,16 +4623,16 @@ Proof.
   - let proof g := modus aequans (order.strict.specification &x (&x + One)), &first.
     let proof l := modus aequans (order.strict.specification (&x + One) &y), &smaller.
     let proof facto := modus aequans (order.strict.specification &x &y),
-      (Bin.Signed.order.strict.transitivity &g &l).
+      (Bin.Signed.Law.order.strict.transitivity &g &l).
     ipso facto.
 Qed.
 
-End incrementation. (* Signed.Model.incrementation *)
+End incrementation. (* Signed.Model.Law.incrementation *)
 
-Module decrementation. (* Signed.Model.decrementation *)
+Module decrementation. (* Signed.Model.Law.decrementation *)
 
 (* Away from [Min], the reading is above the least, so one less is in range. *)
-(* Signed.Model.decrementation.exactness *)
+(* Signed.Model.Law.decrementation.exactness *)
 Theorem exactness
   : forall (x : T), ~ (x = Min) -> convert.into.bin.signed (x - One) = (convert.into.bin.signed x - 1)%b.
 Proof.
@@ -4599,12 +4660,12 @@ Proof.
     lemma least : (Bin.Signed.Negative half + 1 <= convert.into.bin.signed x)%b.
     {
       mutatis mutandis in &above |- *.
-      ipso (modus aequans (Integer.order.incrementation.specification _ _), &above).
+      ipso (modus aequans (Integer.Law.order.incrementation.specification _ _), &above).
     }
     lemma restored : (Bin.Signed.Negative half + 1 - 1 = Bin.Signed.Negative half)%b.
     {
       mutatis mutandis in |- *.
-      ipso (Integer.subtraction.inversion.addition _ _).
+      ipso (Integer.Law.subtraction.inversion.addition _ _).
     }
     match &least with | same | smaller end.
     - leibniz <- &same, &restored in |- *.
@@ -4613,7 +4674,7 @@ Proof.
         : (Bin.Signed.Negative half + 1 - 1 < convert.into.bin.signed x - 1)%b.
       {
         mutatis mutandis in &smaller |- *.
-        ipso (Integer.order.subtraction.left.monotonicity _ _ _ &smaller).
+        ipso (Integer.Law.order.subtraction.left.monotonicity _ _ _ &smaller).
       }
       leibniz &restored in &lowered.
       ipso (disjoin _, &lowered).
@@ -4623,38 +4684,38 @@ Proof.
     lemma lowered : (convert.into.bin.signed x - 1 < convert.into.bin.signed x)%b.
     {
       mutatis mutandis in |- *.
-      ipso (Integer.order.decrementation.extensivity _).
+      ipso (Integer.Law.order.decrementation.extensivity _).
     }
-    ipso (disjoin _, (Closure.Reflexive.right.absorption &lowered &high)).
+    ipso (disjoin _, (Closure.Reflexive.Law.right.absorption &lowered &high)).
   }
   ipso (wrapping.retraction (convert.into.bin.signed &x - 1)%b (conjoin &lowered_low, &lowered_high)).
 Qed.
 
-(* Signed.Model.decrementation.extensivity *)
+(* Signed.Model.Law.decrementation.extensivity *)
 Theorem extensivity : forall (x : T), ~ (x = Min) -> x - One < x.
 Proof.
   intros x h.
   lemma g : (convert.into.bin.signed x - 1 < convert.into.bin.signed x)%b.
   {
     mutatis mutandis in |- *.
-    ipso (Integer.order.decrementation.extensivity _).
+    ipso (Integer.Law.order.decrementation.extensivity _).
   }
   leibniz <- (decrementation.exactness &x &h) in &g.
   ipso (modus aequans (order.strict.specification (&x - One) &x), &g).
 Qed.
 
-End decrementation. (* Signed.Model.decrementation *)
+End decrementation. (* Signed.Model.Law.decrementation *)
 
-Module comparison. (* Signed.Model.comparison *)
+Module comparison. (* Signed.Model.Law.comparison *)
 
-(* Signed.Model.comparison.specification *)
+(* Signed.Model.Law.comparison.specification *)
 Theorem specification
   : forall (x : T) (y : T),
       (compare x y = Comparison.Less <-> x < y) /\ (compare x y = Comparison.Equal <-> x = y).
 Proof.
   intros x y.
   leibniz (conversion.comparison &x &y) in |- *.
-  let proof s := Bin.Signed.comparison.specification (convert.into.bin.signed &x) (convert.into.bin.signed &y).
+  let proof s := Bin.Signed.Law.comparison.specification (convert.into.bin.signed &x) (convert.into.bin.signed &y).
   match &s with | strict equality end.
   divide et impera.
   - divide et impera.
@@ -4669,15 +4730,20 @@ Proof.
       ipso (modus aequans &equality, (congru convert.into.bin.signed, &e)).
 Qed.
 
-(* Signed.Model.comparison.antisymmetry *)
+(* Signed.Model.Law.comparison.antisymmetry *)
 Theorem antisymmetry
   : forall (x : T) (y : T), compare x y = Comparison.transpose (compare y x).
 Proof.
   intros x y.
   leibniz (conversion.comparison &x &y), (conversion.comparison &y &x) in |- *.
-  ipso (Bin.Signed.comparison.antisymmetry (convert.into.bin.signed &x) (convert.into.bin.signed &y)).
+  ipso (Bin.Signed.Law.comparison.antisymmetry (convert.into.bin.signed &x) (convert.into.bin.signed &y)).
 Qed.
 
-End comparison. (* Signed.Model.comparison *)
+End comparison. (* Signed.Model.Law.comparison *)
+
+End Law2. (* Signed.Model.Law *)
+Import Law2.
+
+Module Law := Law1 <+ Law2. (* Signed.Model.Law *)
 
 End Model. (* Signed.Model *)

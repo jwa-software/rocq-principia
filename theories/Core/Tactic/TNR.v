@@ -27,14 +27,14 @@ From Ltac2 Require Constr Control List Message Std.
  * Shaped like [dni]: a term when bare, a tactic with [|- <p>].
  * Nothing anywhere may be named [tnr].
  *)
-Notation "'tnr' H" := (Negation.triple.reduction H)
+Notation "'tnr' H" := (Negation.Law.triple.reduction H)
   (only parsing).
 
 Ltac2 Notation "tnr" h(preterm) "|-" p(intropattern) :=
   Control.enter (fun () =>
     Local.check_preterm "tnr" h;
     Std.specialize
-      (Local.elaborate preterm:(Negation.triple.reduction $preterm:h), Std.NoBindings) (Some p)).
+      (Local.elaborate preterm:(Negation.Law.triple.reduction $preterm:h), Std.NoBindings) (Some p)).
 
 (* In place, adding nothing:
  *
@@ -48,7 +48,7 @@ Ltac2 Notation "tnr" h(preterm) "|-" p(intropattern) :=
 Ltac2 tnr_in_hypothesis (h : ident) :=
   let p := Control.hyp h in
   lazy_match! Constr.type p with
-  | ~ ~ ~ _ => Auxiliary.replace_hypothesis h constr:(Negation.triple.reduction $p)
+  | ~ ~ ~ _ => Auxiliary.replace_hypothesis h constr:(Negation.Law.triple.reduction $p)
   | _ =>
       Local.refuse [Message.of_string "tnr: expects ~ ~ ~ A,";
                     Message.of_string " since ~ ~ A |- A in general is not constructive"]
@@ -57,7 +57,7 @@ Ltac2 tnr_in_hypothesis (h : ident) :=
 Ltac2 tnr_in_goal () :=
   lazy_match! goal with
   | [ |- ~ ?a ] =>
-      Control.refine (fun () => open_constr:(Negation.triple.reduction (_ : ~ ~ ~ $a)))
+      Control.refine (fun () => open_constr:(Negation.Law.triple.reduction (_ : ~ ~ ~ $a)))
   | [ |- _ ] => Local.refuse [Message.of_string "tnr: expects a goal of the shape ~ A"]
   end.
 

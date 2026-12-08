@@ -114,9 +114,11 @@ Definition adjoin := fun {A : Type} (op : A -> A -> A) (o1 : Option A) (o2 : Opt
       end
   end.
 
-Module some. (* Option.some *)
+Module Law. (* Option.Law *)
 
-(* Option.some.injectivity *)
+Module some. (* Option.Law.some *)
+
+(* Option.Law.some.injectivity *)
 Theorem injectivity
   : forall {A : Type} {a : A} {b : A}, Some a = Some b -> a = b.
 Proof.
@@ -125,11 +127,11 @@ Proof.
   ipso facto.
 Qed.
 
-End some. (* Option.some *)
+End some. (* Option.Law.some *)
 
-Module mapping. (* Option.mapping *)
+Module mapping. (* Option.Law.mapping *)
 
-(* Option.mapping.identity *)
+(* Option.Law.mapping.identity *)
 Theorem identity
   : forall {A : Type} (o : Option A), map (fun (a : A) . a) o = o.
 Proof.
@@ -137,7 +139,7 @@ Proof.
   match o with | | a end; quod idem est.
 Qed.
 
-(* Option.mapping.composition *)
+(* Option.Law.mapping.composition *)
 Theorem composition
   : forall {A : Type} {B : Type} {C : Type} (f : A -> B) (g : B -> C) (o : Option A),
       map g (map f o) = map (fun (a : A) . g (f a)) o.
@@ -146,13 +148,13 @@ Proof.
   match o with | | a end; quod idem est.
 Qed.
 
-End mapping. (* Option.mapping *)
+End mapping. (* Option.Law.mapping *)
 
-Module binding. (* Option.binding *)
+Module binding. (* Option.Law.binding *)
 
-Module left. (* Option.binding.left *)
+Module left. (* Option.Law.binding.left *)
 
-(* Option.binding.left.identity *)
+(* Option.Law.binding.left.identity *)
 Theorem identity
   : forall {A : Type} {B : Type} (a : A) (f : A -> Option B), bind (Some a) f = f a.
 Proof.
@@ -160,11 +162,11 @@ Proof.
   quod idem est.
 Qed.
 
-End left. (* Option.binding.left *)
+End left. (* Option.Law.binding.left *)
 
-Module right. (* Option.binding.right *)
+Module right. (* Option.Law.binding.right *)
 
-(* Option.binding.right.identity *)
+(* Option.Law.binding.right.identity *)
 Theorem identity
   : forall {A : Type} (o : Option A), bind o (fun (a : A) . Some a) = o.
 Proof.
@@ -172,9 +174,9 @@ Proof.
   match o with | | a end; quod idem est.
 Qed.
 
-End right. (* Option.binding.right *)
+End right. (* Option.Law.binding.right *)
 
-(* Option.binding.associativity *)
+(* Option.Law.binding.associativity *)
 Theorem associativity
   : forall {A : Type} {B : Type} {C : Type} (o : Option A) (f : A -> Option B)
       (g : B -> Option C),
@@ -184,13 +186,13 @@ Proof.
   match o with | | a end; quod idem est.
 Qed.
 
-End binding. (* Option.binding *)
+End binding. (* Option.Law.binding *)
 
-Module unwrapping. (* Option.unwrapping *)
+Module unwrapping. (* Option.Law.unwrapping *)
 
-Module or. (* Option.unwrapping.or *)
+Module or. (* Option.Law.unwrapping.or *)
 
-(* Option.unwrapping.or.retraction *)
+(* Option.Law.unwrapping.or.retraction *)
 Theorem retraction
   : forall {A : Type} (d : A) (a : A), unwrap.or d (Some a) = a.
 Proof.
@@ -198,7 +200,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Option.unwrapping.or.fallback *)
+(* Option.Law.unwrapping.or.fallback *)
 Theorem fallback
   : forall {A : Type} (d : A), unwrap.or d None = d.
 Proof.
@@ -206,9 +208,9 @@ Proof.
   quod idem est.
 Qed.
 
-End or. (* Option.unwrapping.or *)
+End or. (* Option.Law.unwrapping.or *)
 
-(* Option.unwrapping.retraction *)
+(* Option.Law.unwrapping.retraction *)
 Theorem retraction
   : forall {A : Type} (a : A) (h : ~ (Some a = None)), unwrap (Some a) h = a.
 Proof.
@@ -216,7 +218,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Option.unwrapping.restoration *)
+(* Option.Law.unwrapping.restoration *)
 Theorem restoration
   : forall {A : Type} (o : Option A) (h : ~ (o = None)), Some (unwrap o h) = o.
 Proof.
@@ -227,7 +229,7 @@ Proof.
 Qed.
 
 (* The value does not depend on which proof of [~ (o = None)] is given. *)
-(* Option.unwrapping.irrelevance *)
+(* Option.Law.unwrapping.irrelevance *)
 Theorem irrelevance
   : forall {A : Type} (o : Option A) (h1 : ~ (o = None)) (h2 : ~ (o = None)),
       unwrap o h1 = unwrap o h2.
@@ -238,13 +240,13 @@ Proof.
   - quod idem est.
 Qed.
 
-End unwrapping. (* Option.unwrapping *)
+End unwrapping. (* Option.Law.unwrapping *)
 
-Module classification. (* Option.classification *)
+Module classification. (* Option.Law.classification *)
 
-Module some. (* Option.classification.some *)
+Module some. (* Option.Law.classification.some *)
 
-(* Option.classification.some.specification *)
+(* Option.Law.classification.some.specification *)
 Theorem specification
   : forall {A : Type} (o : Option A), test.some o = true <-> forsome (a : A), o = Some a.
 Proof.
@@ -261,11 +263,11 @@ Proof.
     quod idem est.
 Qed.
 
-End some. (* Option.classification.some *)
+End some. (* Option.Law.classification.some *)
 
-Module none. (* Option.classification.none *)
+Module none. (* Option.Law.classification.none *)
 
-(* Option.classification.none.specification *)
+(* Option.Law.classification.none.specification *)
 Theorem specification
   : forall {A : Type} (o : Option A), test.none o = true <-> o = None.
 Proof.
@@ -280,13 +282,13 @@ Proof.
     quod idem est.
 Qed.
 
-End none. (* Option.classification.none *)
+End none. (* Option.Law.classification.none *)
 
-End classification. (* Option.classification *)
+End classification. (* Option.Law.classification *)
 
-Module equality. (* Option.equality *)
+Module equality. (* Option.Law.equality *)
 
-(* Option.equality.reflection *)
+(* Option.Law.equality.reflection *)
 Theorem reflection
   : forall {A : Type} {C : Comparable A} (o1 : Option A) (o2 : Option A),
       equal_to Comparable.equal_to o1 o2 = true <-> o1 = o2.
@@ -306,15 +308,15 @@ Proof.
 Qed.
 
 #[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Option.equality.reflection) :: known ().
+  fun () => constr:(@Option.Law.equality.reflection) :: known ().
 
-End equality. (* Option.equality *)
+End equality. (* Option.Law.equality *)
 
-Module adjoining. (* Option.adjoining *)
+Module adjoining. (* Option.Law.adjoining *)
 
-Module left. (* Option.adjoining.left *)
+Module left. (* Option.Law.adjoining.left *)
 
-(* Option.adjoining.left.identity *)
+(* Option.Law.adjoining.left.identity *)
 Theorem identity
   : forall {A : Type} (op : A -> A -> A) (o : Option A), adjoin op None o = o.
 Proof.
@@ -322,11 +324,11 @@ Proof.
   quod idem est.
 Qed.
 
-End left. (* Option.adjoining.left *)
+End left. (* Option.Law.adjoining.left *)
 
-Module right. (* Option.adjoining.right *)
+Module right. (* Option.Law.adjoining.right *)
 
-(* Option.adjoining.right.identity *)
+(* Option.Law.adjoining.right.identity *)
 Theorem identity
   : forall {A : Type} (op : A -> A -> A) (o : Option A), adjoin op o None = o.
 Proof.
@@ -336,9 +338,9 @@ Proof.
   - quod idem est.
 Qed.
 
-End right. (* Option.adjoining.right *)
+End right. (* Option.Law.adjoining.right *)
 
-(* Option.adjoining.associativity *)
+(* Option.Law.adjoining.associativity *)
 Theorem associativity
   : forall {A : Type} {op : A -> A -> A} {S : Semi.Group op}
       (o1 : Option A) (o2 : Option A) (o3 : Option A),
@@ -356,7 +358,7 @@ Proof.
         quod idem est.
 Qed.
 
-(* Option.adjoining.commutativity *)
+(* Option.Law.adjoining.commutativity *)
 Theorem commutativity
   : forall {A : Type} {op : A -> A -> A} {C : Commutative op} (o1 : Option A) (o2 : Option A),
       adjoin op o1 o2 = adjoin op o2 o1.
@@ -373,7 +375,7 @@ Proof.
       quod idem est.
 Qed.
 
-(* Option.adjoining.idempotence *)
+(* Option.Law.adjoining.idempotence *)
 Theorem idempotence
   : forall {A : Type} {op : A -> A -> A} {D : Idempotent op} (o : Option A), adjoin op o o = o.
 Proof.
@@ -385,14 +387,16 @@ Proof.
     quod idem est.
 Qed.
 
-End adjoining. (* Option.adjoining *)
+End adjoining. (* Option.Law.adjoining *)
+
+End Law. (* Option.Law *)
 
 (* An option tells its values apart when the values it holds do. *)
 Instance Option_comparable
   : forall {A : Type} {C : Comparable A}, Comparable (Option A) :=
   fun (A : Type) (C : Comparable A) .
     ({| Comparable.equal_to := equal_to Comparable.equal_to
-      ; Comparable.reflection := equality.reflection |}).
+      ; Comparable.reflection := Option.Law.equality.reflection |}).
 
 End Option. (* Option *)
 
@@ -415,8 +419,8 @@ Register Option.T as core.option.type.
 Instance Option_functor
   : Functor Option :=
   {| Functor.map         := fun (A : Type) (B : Type) . Option.map
-   ; Functor.identity    := @Option.mapping.identity
-   ; Functor.composition := @Option.mapping.composition |}.
+   ; Functor.identity    := @Option.Law.mapping.identity
+   ; Functor.composition := @Option.Law.mapping.composition |}.
 
 Instance Option_monad
   : Monad Option :=
@@ -424,24 +428,24 @@ Instance Option_monad
    ; Monad.bind          := fun (A : Type) (B : Type) . Option.bind
    ; Monad.identity      :=
        fun (A : Type) (B : Type) (a : A) (f : A -> Option B) (o : Option A) .
-         conjoin (Option.binding.left.identity a f), (Option.binding.right.identity o)
-   ; Monad.associativity := @Option.binding.associativity |}.
+         conjoin (Option.Law.binding.left.identity a f), (Option.Law.binding.right.identity o)
+   ; Monad.associativity := @Option.Law.binding.associativity |}.
 
 (* An associative operation with [None] adjoined is a monoid. *)
 Instance Option_adjoin_monoid
   : forall {A : Type} {op : A -> A -> A} {S : Semi.Group op}, Monoid (Option.adjoin op) None :=
   fun (A : Type) (op : A -> A -> A) (S : Semi.Group op) .
     ({| Monoid.semigroup :=
-          {| Semi.Group.associativity := @Option.adjoining.associativity A op S |}
+          {| Semi.Group.associativity := @Option.Law.adjoining.associativity A op S |}
       ; Monoid.identity :=
           fun (o : Option A) .
-            conjoin (Option.adjoining.left.identity op o),
-              (Option.adjoining.right.identity op o) |}).
+            conjoin (Option.Law.adjoining.left.identity op o),
+              (Option.Law.adjoining.right.identity op o) |}).
 
 Instance Option_adjoin_commutative
   : forall {A : Type} {op : A -> A -> A} {C : Commutative op}, Commutative (Option.adjoin op) :=
   fun (A : Type) (op : A -> A -> A) (C : Commutative op) .
-    ({| Commutative.commutativity := @Option.adjoining.commutativity A op C |}).
+    ({| Commutative.commutativity := @Option.Law.adjoining.commutativity A op C |}).
 
 Instance Option_adjoin_abelian_monoid
   : forall {A : Type} {op : A -> A -> A} {S : Semi.Group op} {C : Commutative op},
@@ -453,4 +457,4 @@ Instance Option_adjoin_abelian_monoid
 Instance Option_adjoin_idempotent
   : forall {A : Type} {op : A -> A -> A} {D : Idempotent op}, Idempotent (Option.adjoin op) :=
   fun (A : Type) (op : A -> A -> A) (D : Idempotent op) .
-    ({| Idempotent.idempotence := @Option.adjoining.idempotence A op D |}).
+    ({| Idempotent.idempotence := @Option.Law.adjoining.idempotence A op D |}).

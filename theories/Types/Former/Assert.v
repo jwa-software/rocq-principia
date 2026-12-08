@@ -39,7 +39,9 @@ Definition guard := fun {X : Type} (b : Bool) (f : Assert b -> X) .
   | false => fun (_ : Assert false -> X) . None
   end f.
 
-(* Assert.conjunction *)
+Module Law. (* Assert.Law *)
+
+(* Assert.Law.conjunction *)
 Theorem conjunction
   : forall (b1 : Bool) (b2 : Bool),
       Assert (b1 && b2) <-> Assert b1 /\ Assert b2.
@@ -59,7 +61,7 @@ Proof.
     ipso h.
 Qed.
 
-(* Assert.disjunction *)
+(* Assert.Law.disjunction *)
 Theorem disjunction
   : forall (b1 : Bool) (b2 : Bool),
       Assert (b1 || b2) <-> Assert b1 \/ Assert b2.
@@ -76,7 +78,7 @@ Proof.
   - match h with | h1 | h2 end; ut supra.
 Qed.
 
-(* Assert.sejunction *)
+(* Assert.Law.sejunction *)
 Theorem sejunction
   : forall (b1 : Bool) (b2 : Bool),
       Assert (b1 ^^ b2) <-> Assert b1 _\/_ Assert b2.
@@ -93,7 +95,7 @@ Proof.
   - match h with | f _ | _ f end; ipso f.
 Qed.
 
-(* Assert.negation *)
+(* Assert.Law.negation *)
 Theorem negation
   : forall (b : Bool), Assert (! b) <-> ~ Assert b.
 Proof.
@@ -107,7 +109,7 @@ Proof.
   - ipso I.
 Qed.
 
-(* Assert.specification *)
+(* Assert.Law.specification *)
 Theorem specification : forall (b : Bool), Assert b <-> b = true.
 Proof.
   intros b.
@@ -119,7 +121,7 @@ Proof.
 Qed.
 
 (* Two proofs of one [Assert b] are equal: [Verum] has one, [Falsum] none. *)
-(* Assert.uniqueness *)
+(* Assert.Law.uniqueness *)
 Theorem uniqueness : forall (b : Bool) (p : Assert b) (q : Assert b), p = q.
 Proof.
   intros b p q.
@@ -131,9 +133,9 @@ Proof.
   - ex &p quodlibet.
 Qed.
 
-Module guarding. (* Assert.guarding *)
+Module guarding. (* Assert.Law.guarding *)
 
-(* Assert.guarding.evaluation *)
+(* Assert.Law.guarding.evaluation *)
 Theorem evaluation
   : forall {X : Type} (b : Bool) (f : Assert b -> X) (p : Assert b), guard b f = Some (f p).
 Proof.
@@ -145,7 +147,7 @@ Proof.
   - ex &p quodlibet.
 Qed.
 
-(* Assert.guarding.inversion *)
+(* Assert.Law.guarding.inversion *)
 Theorem inversion
   : forall {X : Type} (b : Bool) (f : Assert b -> X) (x : X),
       guard b f = Some x -> forsome (p : Assert b), f p = x.
@@ -154,10 +156,12 @@ Proof.
   match &b with | | end.
   - simpl guard in &h.
     exists I.
-    ipso (Option.some.injectivity &h).
+    ipso (Option.Law.some.injectivity &h).
   - ex &h quodlibet.
 Qed.
 
-End guarding. (* Assert.guarding *)
+End guarding. (* Assert.Law.guarding *)
+
+End Law. (* Assert.Law *)
 
 End Assert. (* Assert *)

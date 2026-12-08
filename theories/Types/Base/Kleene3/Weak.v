@@ -566,7 +566,7 @@ Proof.
   intros v1 v1' v2 v2' h1 h2.
   simpl implies in |- *.
   ipso
-    (information.monotonicity.disjunction (Kleene3.information.monotonicity.negation &h1) &h2).
+    (information.monotonicity.disjunction (Kleene3.Law.information.monotonicity.negation &h1) &h2).
 Qed.
 
 End monotonicity. (* Kleene3.Weak.Law.information.monotonicity *)
@@ -675,7 +675,7 @@ Proof.
   let proof m : Monoid and Kleene3.true :=
     {| Monoid.semigroup := {| Semi.Group.associativity := conjunction.associativity |}
      ; Monoid.identity  := conjunction.identity |}.
-  ipso (List.summation.concatenation (M := &m) (fun (v : Kleene3) . v) &l1 &l2).
+  ipso (List.Law.summation.concatenation (M := &m) (fun (v : Kleene3) . v) &l1 &l2).
 Qed.
 
 End over. (* Kleene3.Weak.Law.all.distributivity.over *)
@@ -722,7 +722,7 @@ Proof.
   intros X f g l.
   match &l with | | x l' by IH end per List.induction.
   - intro h.
-    ipso (Kleene3.information.reflexivity Kleene3.true).
+    ipso (Kleene3.Law.information.reflexivity Kleene3.true).
   - intro h.
     match &h with | a b end.
     ipso (information.monotonicity.conjunction &a (&IH &b)).
@@ -797,7 +797,7 @@ Proof.
   let proof m : Monoid or Kleene3.false :=
     {| Monoid.semigroup := {| Semi.Group.associativity := disjunction.associativity |}
      ; Monoid.identity  := disjunction.identity |}.
-  ipso (List.summation.concatenation (M := &m) (fun (v : Kleene3) . v) &l1 &l2).
+  ipso (List.Law.summation.concatenation (M := &m) (fun (v : Kleene3) . v) &l1 &l2).
 Qed.
 
 End over. (* Kleene3.Weak.Law.any.distributivity.over *)
@@ -844,7 +844,7 @@ Proof.
   intros X f g l.
   match &l with | | x l' by IH end per List.induction.
   - intro h.
-    ipso (Kleene3.information.reflexivity Kleene3.false).
+    ipso (Kleene3.Law.information.reflexivity Kleene3.false).
   - intro h.
     match &h with | a b end.
     ipso (information.monotonicity.disjunction &a (&IH &b)).

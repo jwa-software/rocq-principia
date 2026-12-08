@@ -10,7 +10,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 - **A class is about an operation, not about a type.** `Monoid Nat0.add Nat0.Zero` and `Monoid Nat0.mul Nat.One` are two instances on the one type `Nat0`.
 - **A class is a proposition, and its fields are its laws.** A field is written behind the name of its class and gives the law for the operation of the goal: `Monoid.identity x`, `Group.inverse x`.
 - **A class gives the fields of the classes it holds.** With a `Group` in hand, `Monoid.identity` and `Semi.Group.associativity` are found without being asked for.
-- **The laws that follow from the fields stand in the file of the class**, under its name: those of `Monoid` in `theories/Algebra/Monoid.v`. `Search _ inside Monoid.` lists them.
+- **The laws that follow from the fields stand in the file of the class**, in its module `Law`: those of `Monoid` in `theories/Algebra/Monoid.v`. `Search _ inside Monoid.Law.` lists them.
 - **An instance is named after its type, its operation and its class**, and comes with the file of its type: `Nat0_add_monoid` with `Nat0`. `Print Instances Monoid.` lists the instances of a class.
 
 `From Principia Require Import Algebra.All` brings the classes. Each section below gives the problem a class answers, its fields, and what it does not give. The examples are written under the key of their number type, `%n0` for `Nat0` and `%z` for `Integer`.
@@ -143,7 +143,7 @@ Definition neutrality_of_strings
 
 - **The problem.** With negative numbers, every sum can be undone, and the two operations still work together: `Integer` adds, negates and multiplies.
 - **The class.** `Ring add zero negate mul one` holds `Group.Abelian add zero negate` and `Monoid mul one`, and adds the field `Ring.distributivity x y z`, the same two equations as `Semi.Ring.distributivity`.
-- **Every ring is a semiring**, by the instance `Ring_semiring`, so the laws of `Semi.Ring` hold in every ring. That zero annihilates is not a field of `Ring`: it is proved, as `Ring.annihilation`.
+- **Every ring is a semiring**, by the instance `Ring_semiring`, so the laws of `Semi.Ring` hold in every ring. That zero annihilates is not a field of `Ring`: it is proved, as `Ring.Law.annihilation`.
 - **What it does not say.** That a product can be undone: no `Integer` is half of `1`. That the factors change places.
 
 ---
@@ -188,4 +188,4 @@ The laws stand in `theories/Types/Derived/Support.v`. A map whose values lie in 
 
 ---
 
-*Last revision: 2026-12-05*
+*Last revision: 2026-12-08*

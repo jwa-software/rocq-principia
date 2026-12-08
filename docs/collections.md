@@ -10,7 +10,7 @@ A collection holds several values of one type: a list, a tree, a set, a map. `th
 - **Membership is a proposition and a test.** Every collection states `<Type>.Contains a c`, and decides it with `<Type>.test.member`, which answers a `Bool`. One notation serves them all: `(c contains_member a)%container`.
 - **A count or a position is a binary number**, a `Nat0.Fast`, so that no count is walked one unit at a time: `List.length`, `List.nth`.
 - **An order is given by the user.** A sorted collection takes a `compare` as part of its type, `Menge.Sorted Nat0.compare`, and a sort takes a test `le`.
-- **The laws of a type stand in its file**, under the noun of each operation: `List.concatenation.associativity` in `theories/Types/Collection/List.v`. `Search _ inside List.concatenation.` lists the laws of one operation.
+- **The laws of a type stand in its file**, in its module `Law`, under the noun of each operation: `List.Law.concatenation.associativity` in `theories/Types/Collection/List.v`. `Search _ inside List.Law.concatenation.` lists the laws of one operation.
 
 ```
 From Principia Require Import Coding.All.
@@ -195,4 +195,4 @@ A class lets one name serve every collection that has an instance of it:
 
 ---
 
-*Last revision: 2026-12-07*
+*Last revision: 2026-12-08*

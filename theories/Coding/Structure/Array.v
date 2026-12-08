@@ -34,12 +34,6 @@ Module Plus := List.Fixed.Plus. (* Array.Plus *)
 
 Module convert := List.Fixed.convert. (* Array.convert *)
 
-Module conversion := List.Fixed.conversion. (* Array.conversion *)
-
-Module mapping := List.Fixed.mapping. (* Array.mapping *)
-
-Module equality := List.Fixed.equality. (* Array.equality *)
-
 Module make. (* Array.make *)
 
 (* Array.make.nat *)
@@ -106,11 +100,19 @@ Definition set
        | Nat0.Positive k => set.plus (k := k)
        end.
 
-Module making. (* Array.making *)
+Module Law. (* Array.Law *)
 
-Module nat. (* Array.making.nat *)
+Module conversion := List.Fixed.Law.conversion. (* Array.Law.conversion *)
 
-(* Array.making.nat.conversion *)
+Module mapping := List.Fixed.Law.mapping. (* Array.Law.mapping *)
+
+Module equality := List.Fixed.Law.equality. (* Array.Law.equality *)
+
+Module making. (* Array.Law.making *)
+
+Module nat. (* Array.Law.making.nat *)
+
+(* Array.Law.making.nat.conversion *)
 Lemma conversion
   : forall {A : Type} (k : Nat) (a : A),
       List.Fixed.Plus.convert.into.list (make.nat k a) = List.replicate.nat k a.
@@ -123,12 +125,12 @@ Proof.
     quod idem est.
 Qed.
 
-End nat. (* Array.making.nat *)
+End nat. (* Array.Law.making.nat *)
 
-(* [List.replication.specification] turns [List.replicate] into
+(* [List.Law.replication.specification] turns [List.replicate] into
  * [List.replicate.nat], which [making.nat.conversion] is stated with.
  *)
-(* Array.making.conversion *)
+(* Array.Law.making.conversion *)
 Theorem conversion
   : forall (n : Nat0) {A : Type} (a : A),
       List.Fixed.convert.into.list (make n a)
@@ -149,18 +151,18 @@ Proof.
     {
       quod idem est.
     }
-    leibniz &made, &count, (List.replication.specification (Nat.Fast.convert.from.nat &k) &a),
-            (Nat.Fast.conversion.retraction &k) in |- *.
+    leibniz &made, &count, (List.Law.replication.specification (Nat.Fast.convert.from.nat &k) &a),
+            (Nat.Fast.Law.conversion.retraction &k) in |- *.
     ipso (making.nat.conversion &k &a).
 Qed.
 
-End making. (* Array.making *)
+End making. (* Array.Law.making *)
 
-Module setting. (* Array.setting *)
+Module setting. (* Array.Law.setting *)
 
-Module plus. (* Array.setting.plus *)
+Module plus. (* Array.Law.setting.plus *)
 
-(* Array.setting.plus.retrieval *)
+(* Array.Law.setting.plus.retrieval *)
 Lemma retrieval
   : forall {A : Type} (k : Nat) (x : List.Fixed.Plus k A) (i : Nat0.Fast) (b : A),
       List.nth (List.Fixed.Plus.convert.into.list (set.plus x i b)) i
@@ -182,7 +184,7 @@ Qed.
 (* A positive place is one more than what is left of it after one step, so
  * two distinct places stay distinct after the step.
  *)
-(* Array.setting.plus.independence *)
+(* Array.Law.setting.plus.independence *)
 Lemma independence
   : forall {A : Type} (k : Nat) (x : List.Fixed.Plus k A) (i : Nat0.Fast) (j : Nat0.Fast)
       (b : A),
@@ -234,9 +236,9 @@ Proof.
           (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &q) 1%nat0_fast) &b &d).
 Qed.
 
-End plus. (* Array.setting.plus *)
+End plus. (* Array.Law.setting.plus *)
 
-(* Array.setting.retrieval *)
+(* Array.Law.setting.retrieval *)
 Theorem retrieval
   : forall {n : Nat0} {A : Type} (x : Array n A) (i : Nat0.Fast) (b : A),
       get (set x i b) i = Option.map (fun (_ : A) . b) (get x i).
@@ -248,7 +250,7 @@ Proof.
     ipso (setting.plus.retrieval &k &x &i &b).
 Qed.
 
-(* Array.setting.independence *)
+(* Array.Law.setting.independence *)
 Theorem independence
   : forall {n : Nat0} {A : Type} (x : Array n A) (i : Nat0.Fast) (j : Nat0.Fast) (b : A),
       ~ (i = j) -> get (set x i b) j = get x j.
@@ -260,7 +262,9 @@ Proof.
     ipso (setting.plus.independence &k &x &i &j &b &ne).
 Qed.
 
-End setting. (* Array.setting *)
+End setting. (* Array.Law.setting *)
+
+End Law. (* Array.Law *)
 
 End Array. (* Array *)
 

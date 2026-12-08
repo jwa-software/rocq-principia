@@ -28,14 +28,6 @@ Abbreviation split := List.Heterogeneous.split.
 
 Module convert := List.Heterogeneous.convert. (* Tuple.convert *)
 
-Module conversion := List.Heterogeneous.conversion. (* Tuple.conversion *)
-
-Module retrieval := List.Heterogeneous.retrieval. (* Tuple.retrieval *)
-
-Module concatenation := List.Heterogeneous.concatenation. (* Tuple.concatenation *)
-
-Module splitting := List.Heterogeneous.splitting. (* Tuple.splitting *)
-
 (* Tuple.first *)
 (* [forall {A : Type} {types : List Type}, Tuple (A :: types) -> A] *)
 Definition first := fun {A : Type} {types : List Type} (x : Tuple (A :: types)%list) .
@@ -50,9 +42,19 @@ Definition rest := fun {A : Type} {types : List Type} (x : Tuple (A :: types)%li
   | Product.introduction _ x' => x'
   end.
 
-Module projection. (* Tuple.projection *)
+Module Law. (* Tuple.Law *)
 
-(* Tuple.projection.first *)
+Module conversion := List.Heterogeneous.Law.conversion. (* Tuple.Law.conversion *)
+
+Module retrieval := List.Heterogeneous.Law.retrieval. (* Tuple.Law.retrieval *)
+
+Module concatenation := List.Heterogeneous.Law.concatenation. (* Tuple.Law.concatenation *)
+
+Module splitting := List.Heterogeneous.Law.splitting. (* Tuple.Law.splitting *)
+
+Module projection. (* Tuple.Law.projection *)
+
+(* Tuple.Law.projection.first *)
 Theorem first
   : forall {A : Type} {types : List Type} (a : A) (x : Tuple types),
       Tuple.first (types := types) (Product.introduction a x) = a.
@@ -61,7 +63,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Tuple.projection.rest *)
+(* Tuple.Law.projection.rest *)
 Theorem rest
   : forall {A : Type} {types : List Type} (a : A) (x : Tuple types),
       Tuple.rest (A := A) (Product.introduction a x) = x.
@@ -71,7 +73,7 @@ Proof.
 Qed.
 
 (* A tuple of one place or more is its first element in front of the rest. *)
-(* Tuple.projection.surjectivity *)
+(* Tuple.Law.projection.surjectivity *)
 Theorem surjectivity
   : forall {A : Type} {types : List Type} (x : Tuple (A :: types)%list),
       Product.introduction (Tuple.first x) (Tuple.rest x) = x.
@@ -85,7 +87,9 @@ Proof.
   quod idem est.
 Qed.
 
-End projection. (* Tuple.projection *)
+End projection. (* Tuple.Law.projection *)
+
+End Law. (* Tuple.Law *)
 
 End Tuple. (* Tuple *)
 

@@ -8,7 +8,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 `theories/Coding/Serialization/Json.v` holds `Json`, a value of JSON as [RFC 8259](https://www.rfc-editor.org/rfc/rfc8259) describes it, the generator that writes it as JSON text, and the parser that reads it back. `From Principia Require Import Coding.All` brings it.
 
 - **The problem.** A program exchanges its values as text. A proof about such a program has to know that the text it writes is read back as the same value, and what a reader does with a text that is no JSON at all.
-- **The laws stand in that file**, under `Json`. `Search _ inside Json.` lists them.
+- **The laws stand in that file**, in `Json.Law`. `Search _ inside Json.Law.` lists them.
 
 ```
 From Principia Require Import Coding.All.
@@ -59,10 +59,10 @@ Compute Json.convert.from.utf8.string "[1,]"%utf8.
 - **Strict to the grammar.** A text that the grammar of RFC 8259 does not produce is refused: an empty text, a comma before a closing bracket, a leading zero, etc.
 - **A number is read exactly as written.** `1.50` is `Json.Number 150 (-2)`, not `Json.Number 15 (-1)`.
 - **A refusal says why and where.** The reason is a `Json.Error`, such as `Json.Error.UnexpectedEnd` or `Json.Error.UnexpectedCharacter`, and the position is the number of characters before the point where the reading stopped.
-- **Two parsers, one answer.** `Json.convert.from.utf8.string` reads by a well-founded descent on the text, and `Json.convert.from.utf8.string.fast` runs on fuel, which computes faster in Rocq. `Json.conversion.utf8.string.agreement` states that they give every text the same answer.
-- **What is written is read back.** `Json.conversion.utf8.string.section` states `convert.from.utf8.string (convert.into.utf8.string v) = Result.Ok v` for every value `v`.
+- **Two parsers, one answer.** `Json.convert.from.utf8.string` reads by a well-founded descent on the text, and `Json.convert.from.utf8.string.fast` runs on fuel, which computes faster in Rocq. `Json.Law.conversion.utf8.string.agreement` states that they give every text the same answer.
+- **What is written is read back.** `Json.Law.conversion.utf8.string.section` states `convert.from.utf8.string (convert.into.utf8.string v) = Result.Ok v` for every value `v`.
 - **What it does not say.** That the text of a value read from a text is that text. A parser drops whitespace, so reading and then writing gives a text that may differ from the first.
 
 ---
 
-*Last revision: 2026-12-05*
+*Last revision: 2026-12-08*

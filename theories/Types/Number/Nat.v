@@ -435,9 +435,11 @@ End from. (* Nat.convert.from *)
 
 End convert. (* Nat.convert *)
 
-Module successor. (* Nat.successor *)
+Module Law. (* Nat.Law *)
 
-(* Nat.successor.injectivity *)
+Module successor. (* Nat.Law.successor *)
+
+(* Nat.Law.successor.injectivity *)
 Lemma injectivity
   : forall {m : Nat} {n : Nat}, S m = S n -> m = n.
 Proof.
@@ -446,14 +448,14 @@ Proof.
   ipso facto.
 Qed.
 
-Module order. (* Nat.successor.order *)
+Module order. (* Nat.Law.successor.order *)
 
 (* "Strict" names the order preserved, not a direction: a strictly monotone
  * function carries [<] to [<] (equality excluded), a monotone one [<=] to
  * [<=]. The reversed [>] is [<] read from the other side and needs no law
  * of its own.
  *)
-(* Nat.successor.order.monotonicity *)
+(* Nat.Law.successor.order.monotonicity *)
 Theorem monotonicity
   : forall {m : Nat} {n : Nat},
       m < n -> S m < S n.
@@ -468,9 +470,9 @@ Proof.
   quod idem est.
 Qed.
 
-Module monotonicity. (* Nat.successor.order.monotonicity *)
+Module monotonicity. (* Nat.Law.successor.order.monotonicity *)
 
-(* Nat.successor.order.monotonicity.inversion *)
+(* Nat.Law.successor.order.monotonicity.inversion *)
 Lemma inversion
   : forall {m : Nat} {n : Nat}, S m < S n -> m < n.
 Proof.
@@ -484,15 +486,15 @@ Proof.
   ipso &e'.
 Qed.
 
-End monotonicity. (* Nat.successor.order.monotonicity *)
+End monotonicity. (* Nat.Law.successor.order.monotonicity *)
 
-End order. (* Nat.successor.order *)
+End order. (* Nat.Law.successor.order *)
 
-End successor. (* Nat.successor *)
+End successor. (* Nat.Law.successor *)
 
-Module addition. (* Nat.addition *)
+Module addition. (* Nat.Law.addition *)
 
-(* Nat.addition.associativity *)
+(* Nat.Law.addition.associativity *)
 Theorem associativity
   : forall (l : Nat) (m : Nat) (n : Nat), (l + m) + n = l + (m + n).
 Proof.
@@ -503,7 +505,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Nat.addition.commutativity *)
+(* Nat.Law.addition.commutativity *)
 Theorem commutativity : forall (m : Nat) (n : Nat), m + n = n + m.
 Proof.
   intros m n.
@@ -524,9 +526,9 @@ Proof.
     quod idem est.
 Qed.
 
-Module identity. (* Nat.addition.identity *)
+Module identity. (* Nat.Law.addition.identity *)
 
-(* Nat.addition.identity.absence *)
+(* Nat.Law.addition.identity.absence *)
 Theorem absence : forall (k : Nat) (n : Nat), ~ (k + n = n).
 Proof.
   intros k n.
@@ -547,11 +549,11 @@ Proof.
     ipso (modus ponens IH, e').
 Qed.
 
-End identity. (* Nat.addition.identity *)
+End identity. (* Nat.Law.addition.identity *)
 
-Module left. (* Nat.addition.left *)
+Module left. (* Nat.Law.addition.left *)
 
-(* Nat.addition.left.cancellation *)
+(* Nat.Law.addition.left.cancellation *)
 Theorem cancellation
   : forall {m : Nat} {n : Nat} {k : Nat}, m + n = m + k -> n = k.
 Proof.
@@ -566,7 +568,7 @@ Proof.
     ipso (modus ponens IH, e').
 Qed.
 
-(* Nat.addition.left.commutativity *)
+(* Nat.Law.addition.left.commutativity *)
 Lemma commutativity
   : forall (l : Nat) (m : Nat) (n : Nat), l + (m + n) = m + (l + n).
 Proof.
@@ -577,11 +579,11 @@ Proof.
   quod idem est.
 Qed.
 
-End left. (* Nat.addition.left *)
+End left. (* Nat.Law.addition.left *)
 
-Module right. (* Nat.addition.right *)
+Module right. (* Nat.Law.addition.right *)
 
-(* Nat.addition.right.cancellation *)
+(* Nat.Law.addition.right.cancellation *)
 Theorem cancellation
   : forall {m : Nat} {n : Nat} {k : Nat}, m + n = k + n -> m = k.
 Proof.
@@ -591,7 +593,7 @@ Proof.
   ipso (addition.left.cancellation e).
 Qed.
 
-(* Nat.addition.right.commutativity *)
+(* Nat.Law.addition.right.commutativity *)
 Lemma commutativity
   : forall (l : Nat) (m : Nat) (n : Nat), (l + m) + n = (l + n) + m.
 Proof.
@@ -605,7 +607,7 @@ Qed.
 (* A successor on the right comes out, as one on the left does by the
  * definition of [add].
  *)
-(* Nat.addition.right.successor *)
+(* Nat.Law.addition.right.successor *)
 Theorem successor
   : forall (m : Nat) (n : Nat), m + S n = S (m + n).
 Proof.
@@ -616,9 +618,9 @@ Proof.
   quod idem est.
 Qed.
 
-End right. (* Nat.addition.right *)
+End right. (* Nat.Law.addition.right *)
 
-(* Nat.addition.successor *)
+(* Nat.Law.addition.successor *)
 Theorem successor
   : forall (m : Nat) (n : Nat), S m + S n = S (S (m + n)).
 Proof.
@@ -628,7 +630,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Nat.addition.interchange *)
+(* Nat.Law.addition.interchange *)
 Theorem interchange
   : forall (a : Nat) (b : Nat) (c : Nat) (d : Nat),
       (a + b) + (c + d) = (a + c) + (b + d).
@@ -640,7 +642,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Nat.addition.cancellativity *)
+(* Nat.Law.addition.cancellativity *)
 Theorem cancellativity
   : forall (m : Nat) (n : Nat) (k : Nat),
     (m + n = m + k -> n = k) /\ (m + n = k + n -> m = k).
@@ -651,9 +653,9 @@ Proof.
   - ipso (@addition.right.cancellation m n k).
 Qed.
 
-Module order. (* Nat.addition.order *)
+Module order. (* Nat.Law.addition.order *)
 
-(* Nat.addition.order.extensivity *)
+(* Nat.Law.addition.order.extensivity *)
 Theorem extensivity : forall (m : Nat) (k : Nat), m < m + k.
 Proof.
   intros m k.
@@ -662,7 +664,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Nat.addition.order.monotonicity *)
+(* Nat.Law.addition.order.monotonicity *)
 Theorem monotonicity
   : forall (k : Nat) (m : Nat) (n : Nat), m < n -> k + m < k + n.
 Proof.
@@ -676,15 +678,15 @@ Proof.
   quod idem est.
 Qed.
 
-End order. (* Nat.addition.order *)
+End order. (* Nat.Law.addition.order *)
 
-End addition. (* Nat.addition *)
+End addition. (* Nat.Law.addition *)
 
-Module order. (* Nat.order *)
+Module order. (* Nat.Law.order *)
 
-Module strict. (* Nat.order.strict *)
+Module strict. (* Nat.Law.order.strict *)
 
-(* Nat.order.strict.irreflexivity *)
+(* Nat.Law.order.strict.irreflexivity *)
 Theorem irreflexivity : forall (n : Nat), ~ (n < n).
 Proof.
   simpl (~ _) in |- *.
@@ -703,7 +705,7 @@ Proof.
   ex falso quodlibet.
 Qed.
 
-(* Nat.order.strict.transitivity *)
+(* Nat.Law.order.strict.transitivity *)
 Theorem transitivity
   : forall {l : Nat} {m : Nat} {n : Nat},
       l < m -> m < n -> l < n.
@@ -729,9 +731,9 @@ Qed.
 (* Trichotomy, "cut in three": for any [m] and [n], exactly one of
  * [m < n], [m = n], [n < m] holds. This theorem is the "at
  * least one" half; "at most one" is [order.strict.irreflexivity] with
- * [Order.Partial.Strict.asymmetry].
+ * [Order.Partial.Strict.Law.asymmetry].
  *)
-(* Nat.order.strict.trichotomy *)
+(* Nat.Law.order.strict.trichotomy *)
 Theorem trichotomy
   : forall (m : Nat) (n : Nat), (m < n) \/ (m = n) \/ (n < m).
 Proof.
@@ -777,62 +779,9 @@ Proof.
         ipso (disjoin _, (disjoin _, (successor.order.monotonicity &gt))).
 Qed.
 
-(* Descending from [n] cannot go on for ever, since [One] has nothing below
- * it and each step down lands on a smaller [Nat]. Every
- * [Accessible.introduction] is built outright, never carried along an
- * equation that a lemma proves, and the proof ends in [Defined]: a descent on
- * [<] then reduces in Rocq, the facts about [<] it passes on being only ever
- * handed along, never taken apart.
- *)
-(* Nat.order.strict.wellfoundedness *)
-Theorem wellfoundedness : forall (n : Nat), Accessible (<) n.
-Proof.
-  lemma empty : forall (y : Nat), y < 1 -> Falsum.
-  {
-    intros y h.
-    match &h with | k e end.
-    match &y with | | y' end; ex &e quodlibet.
-  }
-  lemma narrowing : forall (z : Nat) (y : Nat) (n : Nat), z < y -> y < Successor n -> z < n.
-  {
-    intros z y n s h.
-    match &h with | k e end.
-    leibniz (addition.commutativity &y &k) in &e.
-    match &k with | | k' end.
-    - simpl in &e.
-      let proof e' := successor.injectivity &e.
-      leibniz &e' in &s.
-      ipso &s.
-    - simpl in &e.
-      let proof e' := successor.injectivity &e.
-      lemma smaller : &y < &n.
-      {
-        simpl ( _ < _ ) in |- *.
-        exists &k'.
-        leibniz (addition.commutativity &y &k') in |- *.
-        ipso &e'.
-      }
-      ipso (order.strict.transitivity &s &smaller).
-  }
-  lemma below : forall (n : Nat) (y : Nat), y < n -> Accessible (<) y.
-  {
-    intro n.
-    match &n with | | n' by IH end per Nat.induction.
-    - intros y h.
-      ipso (match &empty &y &h return Accessible (<) &y with end).
-    - intros y h.
-      let proof facto
-        := Accessible.introduction
-            (fun (z : Nat) (s : z < &y) . &IH z (&narrowing z &y &n' s &h)).
-      ipso facto.
-  }
-  intros n.
-  ipso (Accessible.introduction (fun (z : Nat) (s : z < &n) . &below &n z s)).
-Defined.
+End strict. (* Nat.Law.order.strict *)
 
-End strict. (* Nat.order.strict *)
-
-(* Nat.order.discreteness *)
+(* Nat.Law.order.discreteness *)
 Theorem discreteness
   : forall (m : Nat) (n : Nat), m < S n <-> m <= n.
 Proof.
@@ -870,11 +819,11 @@ Proof.
       quod idem est.
 Qed.
 
-End order. (* Nat.order *)
+End order. (* Nat.Law.order *)
 
-Module multiplication. (* Nat.multiplication *)
+Module multiplication. (* Nat.Law.multiplication *)
 
-(* Nat.multiplication.commutativity *)
+(* Nat.Law.multiplication.commutativity *)
 Theorem commutativity : forall (m : Nat) (n : Nat), m * n = n * m.
 Proof.
   intros m n.
@@ -909,20 +858,20 @@ Proof.
       quod idem est.
 Qed.
 
-Module left. (* Nat.multiplication.left *)
+Module left. (* Nat.Law.multiplication.left *)
 
-(* Nat.multiplication.left.identity *)
+(* Nat.Law.multiplication.left.identity *)
 Theorem identity : forall (n : Nat), 1 * n = n.
 Proof.
   intro n.
   quod idem est.
 Qed.
 
-Module distributivity. (* Nat.multiplication.left.distributivity *)
+Module distributivity. (* Nat.Law.multiplication.left.distributivity *)
 
-Module over. (* Nat.multiplication.left.distributivity.over *)
+Module over. (* Nat.Law.multiplication.left.distributivity.over *)
 
-(* Nat.multiplication.left.distributivity.over.addition *)
+(* Nat.Law.multiplication.left.distributivity.over.addition *)
 Theorem addition
   : forall (l : Nat) (m : Nat) (n : Nat),
       l * (m + n) = (l * m) + (l * n).
@@ -936,11 +885,11 @@ Proof.
   quod idem est.
 Qed.
 
-End over. (* Nat.multiplication.left.distributivity.over *)
+End over. (* Nat.Law.multiplication.left.distributivity.over *)
 
-End distributivity. (* Nat.multiplication.left.distributivity *)
+End distributivity. (* Nat.Law.multiplication.left.distributivity *)
 
-(* Nat.multiplication.left.commutativity *)
+(* Nat.Law.multiplication.left.commutativity *)
 Lemma commutativity
   : forall (l : Nat) (m : Nat) (n : Nat), l * (m * n) = m * (l * n).
 Proof.
@@ -951,9 +900,9 @@ Proof.
   quod idem est.
 Qed.
 
-Module order. (* Nat.multiplication.left.order *)
+Module order. (* Nat.Law.multiplication.left.order *)
 
-(* Nat.multiplication.left.order.monotonicity *)
+(* Nat.Law.multiplication.left.order.monotonicity *)
 Theorem monotonicity
   : forall (k : Nat) (m : Nat) (n : Nat),
       m < n -> k * m < k * n.
@@ -970,9 +919,9 @@ Proof.
   quod idem est.
 Qed.
 
-End order. (* Nat.multiplication.left.order *)
+End order. (* Nat.Law.multiplication.left.order *)
 
-(* Nat.multiplication.left.cancellation *)
+(* Nat.Law.multiplication.left.cancellation *)
 Theorem cancellation
   : forall {m : Nat} {n : Nat} {k : Nat}, m * n = m * k -> n = k.
 Proof.
@@ -997,11 +946,11 @@ Proof.
       ex falso quodlibet.
 Qed.
 
-End left. (* Nat.multiplication.left *)
+End left. (* Nat.Law.multiplication.left *)
 
-Module right. (* Nat.multiplication.right *)
+Module right. (* Nat.Law.multiplication.right *)
 
-(* Nat.multiplication.right.identity *)
+(* Nat.Law.multiplication.right.identity *)
 Theorem identity : forall (n : Nat), n * 1 = n.
 Proof.
   intro n.
@@ -1009,11 +958,11 @@ Proof.
   ipso (multiplication.left.identity &n).
 Qed.
 
-Module distributivity. (* Nat.multiplication.right.distributivity *)
+Module distributivity. (* Nat.Law.multiplication.right.distributivity *)
 
-Module over. (* Nat.multiplication.right.distributivity.over *)
+Module over. (* Nat.Law.multiplication.right.distributivity.over *)
 
-(* Nat.multiplication.right.distributivity.over.addition *)
+(* Nat.Law.multiplication.right.distributivity.over.addition *)
 Theorem addition
   : forall (l : Nat) (m : Nat) (n : Nat),
       (m + n) * l = (m * l) + (n * l).
@@ -1026,11 +975,11 @@ Proof.
   quod idem est.
 Qed.
 
-End over. (* Nat.multiplication.right.distributivity.over *)
+End over. (* Nat.Law.multiplication.right.distributivity.over *)
 
-End distributivity. (* Nat.multiplication.right.distributivity *)
+End distributivity. (* Nat.Law.multiplication.right.distributivity *)
 
-(* Nat.multiplication.right.cancellation *)
+(* Nat.Law.multiplication.right.cancellation *)
 Theorem cancellation
   : forall {m : Nat} {n : Nat} {k : Nat}, m * n = k * n -> m = k.
 Proof.
@@ -1040,7 +989,7 @@ Proof.
   ipso (multiplication.left.cancellation e).
 Qed.
 
-(* Nat.multiplication.right.commutativity *)
+(* Nat.Law.multiplication.right.commutativity *)
 Lemma commutativity
   : forall (l : Nat) (m : Nat) (n : Nat), (l * m) * n = (l * n) * m.
 Proof.
@@ -1053,9 +1002,9 @@ Proof.
   quod idem est.
 Qed.
 
-End right. (* Nat.multiplication.right *)
+End right. (* Nat.Law.multiplication.right *)
 
-(* Nat.multiplication.associativity *)
+(* Nat.Law.multiplication.associativity *)
 Theorem associativity
   : forall (l : Nat) (m : Nat) (n : Nat),
     (l * m) * n = l * (m * n).
@@ -1067,7 +1016,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Nat.multiplication.identity *)
+(* Nat.Law.multiplication.identity *)
 Theorem identity
   : forall (n : Nat), (1 * n = n) /\ (n * 1 = n).
 Proof.
@@ -1077,9 +1026,9 @@ Proof.
   - ipso (multiplication.right.identity &n).
 Qed.
 
-Module identity. (* Nat.multiplication.identity *)
+Module identity. (* Nat.Law.multiplication.identity *)
 
-(* Nat.multiplication.identity.factorization *)
+(* Nat.Law.multiplication.identity.factorization *)
 Theorem factorization
   : forall {k : Nat} {j : Nat}, k * j = 1 -> k = 1 /\ j = 1.
 Proof.
@@ -1092,13 +1041,13 @@ Proof.
     | j' end; ex e quodlibet.
 Qed.
 
-End identity. (* Nat.multiplication.identity *)
+End identity. (* Nat.Law.multiplication.identity *)
 
-Module distributivity. (* Nat.multiplication.distributivity *)
+Module distributivity. (* Nat.Law.multiplication.distributivity *)
 
-Module over. (* Nat.multiplication.distributivity.over *)
+Module over. (* Nat.Law.multiplication.distributivity.over *)
 
-(* Nat.multiplication.distributivity.over.addition *)
+(* Nat.Law.multiplication.distributivity.over.addition *)
 Theorem addition
   : forall (a : Nat) (b : Nat) (c : Nat) (d : Nat),
       (a + b) * (c + d) = ((a * c) + (a * d)) + ((b * c) + (b * d)).
@@ -1110,11 +1059,11 @@ Proof.
   quod idem est.
 Qed.
 
-End over. (* Nat.multiplication.distributivity.over *)
+End over. (* Nat.Law.multiplication.distributivity.over *)
 
-End distributivity. (* Nat.multiplication.distributivity *)
+End distributivity. (* Nat.Law.multiplication.distributivity *)
 
-(* Nat.multiplication.cancellativity *)
+(* Nat.Law.multiplication.cancellativity *)
 Theorem cancellativity
   : forall (m : Nat) (n : Nat) (k : Nat),
       (m * n = m * k -> n = k)
@@ -1126,13 +1075,13 @@ Proof.
   - ipso (@multiplication.right.cancellation m n k).
 Qed.
 
-End multiplication. (* Nat.multiplication *)
+End multiplication. (* Nat.Law.multiplication *)
 
-Module exponentiation. (* Nat.exponentiation *)
+Module exponentiation. (* Nat.Law.exponentiation *)
 
-Module order. (* Nat.exponentiation.order *)
+Module order. (* Nat.Law.exponentiation.order *)
 
-(* Nat.exponentiation.order.extensivity *)
+(* Nat.Law.exponentiation.order.extensivity *)
 Theorem extensivity : forall (m : Nat) (n : Nat), m <= m ^ n.
 Proof.
   intros m n.
@@ -1142,7 +1091,7 @@ Proof.
     let proof unit := multiplication.right.identity &x.
     match &y with | One | Successor y' end.
     - leibniz &unit in |- *.
-      ipso (Closure.Reflexive.reflexivity &x).
+      ipso (Closure.Reflexive.Law.reflexivity &x).
     - lemma above : Nat.One < Nat.Successor &y'.
       {
         simpl LessThan in |- *.
@@ -1151,24 +1100,24 @@ Proof.
       }
       let proof g := multiplication.left.order.monotonicity &x _ _ &above.
       leibniz &unit in &g.
-      ipso (Closure.Reflexive.inclusion _ _ &g).
+      ipso (Closure.Reflexive.Law.inclusion _ _ &g).
   }
   match &n with | One | Successor n' end.
-  - ipso (Closure.Reflexive.reflexivity &m).
+  - ipso (Closure.Reflexive.Law.reflexivity &m).
   - ipso (&wider &m (&m ^ &n')).
 Qed.
 
-End order. (* Nat.exponentiation.order *)
+End order. (* Nat.Law.exponentiation.order *)
 
-End exponentiation. (* Nat.exponentiation *)
+End exponentiation. (* Nat.Law.exponentiation *)
 
-Module comparison. (* Nat.comparison *)
+Module comparison. (* Nat.Law.comparison *)
 
-Module strict. (* Nat.comparison.strict *)
+Module strict. (* Nat.Law.comparison.strict *)
 
-Module forward. (* Nat.comparison.strict.forward *)
+Module forward. (* Nat.Law.comparison.strict.forward *)
 
-(* Nat.comparison.strict.forward.specification *)
+(* Nat.Law.comparison.strict.forward.specification *)
 Lemma specification
   : forall {m : Nat} {n : Nat}, compare m n = Comparison.Less -> m < n.
 Proof.
@@ -1193,11 +1142,11 @@ Proof.
     ipso (successor.order.monotonicity (IH n' e)).
 Qed.
 
-End forward. (* Nat.comparison.strict.forward *)
+End forward. (* Nat.Law.comparison.strict.forward *)
 
-Module backward. (* Nat.comparison.strict.backward *)
+Module backward. (* Nat.Law.comparison.strict.backward *)
 
-(* Nat.comparison.strict.backward.specification *)
+(* Nat.Law.comparison.strict.backward.specification *)
 Lemma specification
   : forall {m : Nat} {n : Nat}, m < n -> compare m n = Comparison.Less.
 Proof.
@@ -1219,15 +1168,15 @@ Proof.
     ipso (IH n' (successor.order.monotonicity.inversion h)).
 Qed.
 
-End backward. (* Nat.comparison.strict.backward *)
+End backward. (* Nat.Law.comparison.strict.backward *)
 
-End strict. (* Nat.comparison.strict *)
+End strict. (* Nat.Law.comparison.strict *)
 
-Module equality. (* Nat.comparison.equality *)
+Module equality. (* Nat.Law.comparison.equality *)
 
-Module forward. (* Nat.comparison.equality.forward *)
+Module forward. (* Nat.Law.comparison.equality.forward *)
 
-(* Nat.comparison.equality.forward.specification *)
+(* Nat.Law.comparison.equality.forward.specification *)
 Lemma specification
   : forall {m : Nat} {n : Nat}, compare m n = Comparison.Equal -> m = n.
 Proof.
@@ -1238,11 +1187,11 @@ Proof.
   quod idem est.
 Qed.
 
-End forward. (* Nat.comparison.equality.forward *)
+End forward. (* Nat.Law.comparison.equality.forward *)
 
-Module backward. (* Nat.comparison.equality.backward *)
+Module backward. (* Nat.Law.comparison.equality.backward *)
 
-(* Nat.comparison.equality.backward.specification *)
+(* Nat.Law.comparison.equality.backward.specification *)
 Lemma specification
   : forall {m : Nat} {n : Nat}, m = n -> compare m n = Comparison.Equal.
 Proof.
@@ -1254,11 +1203,11 @@ Proof.
   ipso IH.
 Qed.
 
-End backward. (* Nat.comparison.equality.backward *)
+End backward. (* Nat.Law.comparison.equality.backward *)
 
-End equality. (* Nat.comparison.equality *)
+End equality. (* Nat.Law.comparison.equality *)
 
-(* Nat.comparison.specification *)
+(* Nat.Law.comparison.specification *)
 Theorem specification
   : forall (m : Nat) (n : Nat),
       (compare m n = Comparison.Less <-> m < n) /\ (compare m n = Comparison.Equal <-> m = n).
@@ -1271,7 +1220,7 @@ Proof.
   - ipso (@comparison.equality.backward.specification m n).
 Qed.
 
-(* Nat.comparison.antisymmetry *)
+(* Nat.Law.comparison.antisymmetry *)
 Theorem antisymmetry
   : forall (m : Nat) (n : Nat), compare m n = Comparison.transpose (compare n m).
 Proof.
@@ -1286,11 +1235,11 @@ Proof.
   - ipso (IH n').
 Qed.
 
-Module maximum. (* Nat.comparison.maximum *)
+Module maximum. (* Nat.Law.comparison.maximum *)
 
-Module right. (* Nat.comparison.maximum.right *)
+Module right. (* Nat.Law.comparison.maximum.right *)
 
-(* Nat.comparison.maximum.right.identity *)
+(* Nat.Law.comparison.maximum.right.identity *)
 Lemma identity : forall (n : Nat), max n 1 = n.
 Proof.
   intros n.
@@ -1304,11 +1253,11 @@ Proof.
   | n' end; ex e quodlibet.
 Qed.
 
-End right. (* Nat.comparison.maximum.right *)
+End right. (* Nat.Law.comparison.maximum.right *)
 
-Module left. (* Nat.comparison.maximum.left *)
+Module left. (* Nat.Law.comparison.maximum.left *)
 
-(* Nat.comparison.maximum.left.identity *)
+(* Nat.Law.comparison.maximum.left.identity *)
 Lemma identity : forall (n : Nat), max 1 n = n.
 Proof.
   intros n.
@@ -1316,9 +1265,9 @@ Proof.
   match n with | | n' end; quod idem est.
 Qed.
 
-End left. (* Nat.comparison.maximum.left *)
+End left. (* Nat.Law.comparison.maximum.left *)
 
-(* Nat.comparison.maximum.identity *)
+(* Nat.Law.comparison.maximum.identity *)
 Theorem identity
   : forall (n : Nat), (max 1 n = n) /\ (max n 1 = n).
 Proof.
@@ -1328,13 +1277,13 @@ Proof.
   - ipso (comparison.maximum.right.identity n).
 Qed.
 
-End maximum. (* Nat.comparison.maximum *)
+End maximum. (* Nat.Law.comparison.maximum *)
 
-End comparison. (* Nat.comparison *)
+End comparison. (* Nat.Law.comparison *)
 
-Module equality. (* Nat.equality *)
+Module equality. (* Nat.Law.equality *)
 
-(* Nat.equality.decidability *)
+(* Nat.Law.equality.decidability *)
 Theorem decidability
   : forall (m : Nat) (n : Nat), m = n \/ ~ (m = n).
 Proof.
@@ -1361,19 +1310,19 @@ Proof.
     ipso (disjoin _, facto).
 Qed.
 
-(* Nat.equality.uniqueness *)
+(* Nat.Law.equality.uniqueness *)
 Theorem uniqueness
   : forall (m : Nat) (n : Nat) (p : m = n) (q : m = n), p = q.
 Proof.
   intros m n p q.
-  ipso (Identity.Hedberg.uniqueness equality.decidability m n p q).
+  ipso (Identity.Law.Hedberg.uniqueness equality.decidability m n p q).
 Qed.
 
-End equality. (* Nat.equality *)
+End equality. (* Nat.Law.equality *)
 
-Module subtraction. (* Nat.subtraction *)
+Module subtraction. (* Nat.Law.subtraction *)
 
-(* Nat.subtraction.truncation *)
+(* Nat.Law.subtraction.truncation *)
 Theorem truncation
   : forall {m : Nat} {n : Nat}, m <= n -> sub m n = None.
 Proof.
@@ -1401,9 +1350,9 @@ Proof.
     + ipso IH.
 Qed.
 
-Module inversion. (* Nat.subtraction.inversion *)
+Module inversion. (* Nat.Law.subtraction.inversion *)
 
-(* Nat.subtraction.inversion.addition *)
+(* Nat.Law.subtraction.inversion.addition *)
 Theorem addition
   : forall (m : Nat) (n : Nat), sub (m + n) n = Some m.
 Proof.
@@ -1417,9 +1366,9 @@ Proof.
     ipso IH.
 Qed.
 
-End inversion. (* Nat.subtraction.inversion *)
+End inversion. (* Nat.Law.subtraction.inversion *)
 
-(* Nat.subtraction.cancellation *)
+(* Nat.Law.subtraction.cancellation *)
 Theorem cancellation
   : forall (k : Nat) (m : Nat) (n : Nat), sub (k + m) (k + n) = sub m n.
 Proof.
@@ -1428,9 +1377,9 @@ Proof.
   ipso IH.
 Qed.
 
-Module forward. (* Nat.subtraction.forward *)
+Module forward. (* Nat.Law.subtraction.forward *)
 
-(* Nat.subtraction.forward.specification *)
+(* Nat.Law.subtraction.forward.specification *)
 Lemma specification
   : forall {m : Nat} {n : Nat} {k : Nat}, sub m n = Some k -> n + k = m.
 Proof.
@@ -1447,7 +1396,7 @@ Proof.
     | n' end.
     +
       intro e.
-      let proof e' := Option.some.injectivity e.
+      let proof e' := Option.Law.some.injectivity e.
       leibniz e' in |- *.
       quod idem est.
     +
@@ -1457,11 +1406,11 @@ Proof.
       quod idem est.
 Qed.
 
-End forward. (* Nat.subtraction.forward *)
+End forward. (* Nat.Law.subtraction.forward *)
 
-Module backward. (* Nat.subtraction.backward *)
+Module backward. (* Nat.Law.subtraction.backward *)
 
-(* Nat.subtraction.backward.specification *)
+(* Nat.Law.subtraction.backward.specification *)
 Lemma specification
   : forall {m : Nat} {n : Nat} {k : Nat}, n + k = m -> sub m n = Some k.
 Proof.
@@ -1472,9 +1421,9 @@ Proof.
   ipso (subtraction.inversion.addition k n).
 Qed.
 
-End backward. (* Nat.subtraction.backward *)
+End backward. (* Nat.Law.subtraction.backward *)
 
-(* Nat.subtraction.specification *)
+(* Nat.Law.subtraction.specification *)
 Theorem specification
   : forall (m : Nat) (n : Nat) (k : Nat), sub m n = Some k <-> n + k = m.
 Proof.
@@ -1484,9 +1433,9 @@ Proof.
   - ipso (@subtraction.backward.specification m n k).
 Qed.
 
-Module saturating. (* Nat.subtraction.saturating *)
+Module saturating. (* Nat.Law.subtraction.saturating *)
 
-(* Nat.subtraction.saturating.truncation *)
+(* Nat.Law.subtraction.saturating.truncation *)
 Theorem truncation
   : forall {m : Nat} {n : Nat}, m <= n -> sub.saturating m n = 1.
 Proof.
@@ -1496,9 +1445,9 @@ Proof.
   quod idem est.
 Qed.
 
-Module inversion. (* Nat.subtraction.saturating.inversion *)
+Module inversion. (* Nat.Law.subtraction.saturating.inversion *)
 
-(* Nat.subtraction.saturating.inversion.addition *)
+(* Nat.Law.subtraction.saturating.inversion.addition *)
 Theorem addition
   : forall (m : Nat) (n : Nat), sub.saturating (m + n) n = m.
 Proof.
@@ -1508,9 +1457,9 @@ Proof.
   quod idem est.
 Qed.
 
-End inversion. (* Nat.subtraction.saturating.inversion *)
+End inversion. (* Nat.Law.subtraction.saturating.inversion *)
 
-(* Nat.subtraction.saturating.specification *)
+(* Nat.Law.subtraction.saturating.specification *)
 Theorem specification
   : forall {m : Nat} {n : Nat}, n < m -> n + sub.saturating m n = m.
 Proof.
@@ -1523,9 +1472,72 @@ Proof.
   ipso e.
 Qed.
 
-End saturating. (* Nat.subtraction.saturating *)
+End saturating. (* Nat.Law.subtraction.saturating *)
 
-End subtraction. (* Nat.subtraction *)
+End subtraction. (* Nat.Law.subtraction *)
+
+End Law. (* Nat.Law *)
+
+Module order. (* Nat.order *)
+
+Module strict. (* Nat.order.strict *)
+
+(* Descending from [n] cannot go on for ever, since [One] has nothing below
+ * it and each step down lands on a smaller [Nat]. Every
+ * [Accessible.introduction] is built outright, never carried along an
+ * equation that a lemma proves, and the proof ends in [Defined]: a descent on
+ * [<] then reduces in Rocq, the facts about [<] it passes on being only ever
+ * handed along, never taken apart.
+ *)
+(* Nat.order.strict.wellfoundedness *)
+Theorem wellfoundedness : forall (n : Nat), Accessible (<) n.
+Proof.
+  lemma empty : forall (y : Nat), y < 1 -> Falsum.
+  {
+    intros y h.
+    match &h with | k e end.
+    match &y with | | y' end; ex &e quodlibet.
+  }
+  lemma narrowing : forall (z : Nat) (y : Nat) (n : Nat), z < y -> y < Successor n -> z < n.
+  {
+    intros z y n s h.
+    match &h with | k e end.
+    leibniz (Nat.Law.addition.commutativity &y &k) in &e.
+    match &k with | | k' end.
+    - simpl in &e.
+      let proof e' := Nat.Law.successor.injectivity &e.
+      leibniz &e' in &s.
+      ipso &s.
+    - simpl in &e.
+      let proof e' := Nat.Law.successor.injectivity &e.
+      lemma smaller : &y < &n.
+      {
+        simpl ( _ < _ ) in |- *.
+        exists &k'.
+        leibniz (Nat.Law.addition.commutativity &y &k') in |- *.
+        ipso &e'.
+      }
+      ipso (Nat.Law.order.strict.transitivity &s &smaller).
+  }
+  lemma below : forall (n : Nat) (y : Nat), y < n -> Accessible (<) y.
+  {
+    intro n.
+    match &n with | | n' by IH end per Nat.induction.
+    - intros y h.
+      ipso (match &empty &y &h return Accessible (<) &y with end).
+    - intros y h.
+      let proof facto
+        := Accessible.introduction
+            (fun (z : Nat) (s : z < &y) . &IH z (&narrowing z &y &n' s &h)).
+      ipso facto.
+  }
+  intros n.
+  ipso (Accessible.introduction (fun (z : Nat) (s : z < &n) . &below &n z s)).
+Defined.
+
+End strict. (* Nat.order.strict *)
+
+End order. (* Nat.order *)
 
 End Nat. (* Nat *)
 
@@ -1549,50 +1561,50 @@ Instance Nat_less_than_well_founded
 
 Instance Nat_ordered
   : Ordered Nat.compare (<)%n :=
-  {| Ordered.transitivity  := @Nat.order.strict.transitivity
-   ; Ordered.specification := Nat.comparison.specification
-   ; Ordered.antisymmetry  := Nat.comparison.antisymmetry |}.
+  {| Ordered.transitivity  := @Nat.Law.order.strict.transitivity
+   ; Ordered.specification := Nat.Law.comparison.specification
+   ; Ordered.antisymmetry  := Nat.Law.comparison.antisymmetry |}.
 
 Instance Nat_add_semigroup
   : Semi.Group Nat.add :=
-  {| Semi.Group.associativity := Nat.addition.associativity |}.
+  {| Semi.Group.associativity := Nat.Law.addition.associativity |}.
 
 Instance Nat_add_cancellative
   : Cancellative Nat.add :=
-  {| Cancellative.cancellativity := Nat.addition.cancellativity |}.
+  {| Cancellative.cancellativity := Nat.Law.addition.cancellativity |}.
 
 Instance Nat_mul_cancellative
   : Cancellative Nat.mul :=
-  {| Cancellative.cancellativity := Nat.multiplication.cancellativity |}.
+  {| Cancellative.cancellativity := Nat.Law.multiplication.cancellativity |}.
 
 Instance Nat_mul_monoid
   : Monoid Nat.mul Nat.One :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := Nat.multiplication.associativity |}
-   ; Monoid.identity := Nat.multiplication.identity |}.
+      {| Semi.Group.associativity := Nat.Law.multiplication.associativity |}
+   ; Monoid.identity := Nat.Law.multiplication.identity |}.
 
 Instance Nat_add_commutative
   : Commutative Nat.add :=
-  {| Commutative.commutativity := Nat.addition.commutativity |}.
+  {| Commutative.commutativity := Nat.Law.addition.commutativity |}.
 
 Instance Nat_mul_commutative
   : Commutative Nat.mul :=
-  {| Commutative.commutativity := Nat.multiplication.commutativity |}.
+  {| Commutative.commutativity := Nat.Law.multiplication.commutativity |}.
 
 Instance Nat_min_semigroup
   : Semi.Group Nat.min :=
-  {| Semi.Group.associativity := Ordered.minimum.associativity |}.
+  {| Semi.Group.associativity := Ordered.Law.minimum.associativity |}.
 
 Instance Nat_max_monoid
   : Monoid Nat.max Nat.One :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := Ordered.maximum.associativity |}
-   ; Monoid.identity := Nat.comparison.maximum.identity |}.
+      {| Semi.Group.associativity := Ordered.Law.maximum.associativity |}
+   ; Monoid.identity := Nat.Law.comparison.maximum.identity |}.
 
 Instance Nat_min_commutative
   : Commutative Nat.min :=
-  {| Commutative.commutativity := Ordered.minimum.commutativity |}.
+  {| Commutative.commutativity := Ordered.Law.minimum.commutativity |}.
 
 Instance Nat_max_commutative
   : Commutative Nat.max :=
-  {| Commutative.commutativity := Ordered.maximum.commutativity |}.
+  {| Commutative.commutativity := Ordered.Law.maximum.commutativity |}.

@@ -70,12 +70,14 @@ Definition Zero := Rational.Fast.introduction Bin.Signed.Zero Nat.Fast.Unity I.
 Definition One :=
   Rational.Fast.introduction (Bin.Signed.Positive Nat.Fast.Unity) Nat.Fast.Unity I.
 
-Module making. (* Rational.Fast.making *)
+Module Law1. (* Rational.Fast.Law *)
+
+Module making. (* Rational.Fast.Law.making *)
 
 (* What [make] builds is in lowest terms: [n] and [d] divided by their greatest common
  * divisor [g] share no divisor but one.
  *)
-(* Rational.Fast.making.irreducibility *)
+(* Rational.Fast.Law.making.irreducibility *)
 Theorem irreducibility
   : forall (n : Bin.Signed) (d : Nat.Fast) (g : Nat.Fast) (d' : Nat.Fast),
       Nat0.Fast.gcd (Bin.Signed.abs n) (Nat0.Fast.Positive d) = Nat0.Fast.Positive g ->
@@ -84,38 +86,38 @@ Theorem irreducibility
 Proof.
   intros n d g d' eg ed.
   congru Nat0.Fast.convert.into.nat0, &eg |- cg.
-  leibniz (Nat0.Fast.conversion.gcd (Bin.Signed.abs &n) (Nat0.Fast.Positive &d)),
-          (Bin.Signed.conversion.magnitude &n) in &cg.
+  leibniz (Nat0.Fast.Law.conversion.gcd (Bin.Signed.abs &n) (Nat0.Fast.Positive &d)),
+          (Bin.Signed.Law.conversion.magnitude &n) in &cg.
   simpl Nat0.Fast.convert.into.nat0 in &cg.
-  leibniz (Nat0.gcd.nat.specification
+  leibniz (Nat0.Law.gcd.nat.specification
             (Nat.Fast.convert.into.nat &d) (Integer.abs (Bin.Signed.convert.into.integer &n)))
           in &cg.
-  let proof common := Nat0.positive.injectivity &cg.
+  let proof common := Nat0.Law.positive.injectivity &cg.
   congru Nat0.Fast.convert.into.nat0, &ed |- cd.
-  leibniz (Nat0.Fast.conversion.division (Nat0.Fast.Positive &d) &g) in &cd.
+  leibniz (Nat0.Fast.Law.conversion.division (Nat0.Fast.Positive &d) &g) in &cd.
   simpl Nat0.Fast.convert.into.nat0 in &cd.
   let proof exact
-    := Nat0.divide.nat.exact.specification
+    := Nat0.Law.divide.nat.exact.specification
          (Nat.Fast.convert.into.nat &d)
          (Nat0.gcd.nat (Integer.abs (Bin.Signed.convert.into.integer &n))
            (Nat.Fast.convert.into.nat &d))
-         (Nat0.gcd.nat.right.divisibility
+         (Nat0.Law.gcd.nat.right.divisibility
            (Integer.abs (Bin.Signed.convert.into.integer &n)) (Nat.Fast.convert.into.nat &d)).
   leibniz <- &common in &cd.
   leibniz &cd in &exact.
-  let proof quotient := Nat0.positive.injectivity &exact.
+  let proof quotient := Nat0.Law.positive.injectivity &exact.
   let proof lowest
-    := Integer.division.exhaustiveness
+    := Integer.Law.division.exhaustiveness
          (Bin.Signed.convert.into.integer &n) (Nat.Fast.convert.into.nat &d).
   leibniz &quotient in &lowest.
   leibniz &common in &lowest.
   lemma truth
     : Nat0.Fast.coprime (Bin.Signed.abs (&n /. &g)%b) (Nat0.Fast.Positive &d') = true.
   {
-    leibniz (Nat0.Fast.conversion.coprime
+    leibniz (Nat0.Fast.Law.conversion.coprime
               (Bin.Signed.abs (&n /. &g)%b) (Nat0.Fast.Positive &d')),
-            (Bin.Signed.conversion.magnitude (&n /. &g)%b),
-            (Bin.Signed.conversion.division &n &g) in |- *.
+            (Bin.Signed.Law.conversion.magnitude (&n /. &g)%b),
+            (Bin.Signed.Law.conversion.division &n &g) in |- *.
     simpl Nat0.Fast.convert.into.nat0 in |- *.
     lemma coprime
       : Nat0.Coprime
@@ -123,19 +125,23 @@ Proof.
           (Nat0.Positive (Nat.Fast.convert.into.nat &d')).
     {
       simpl Nat0.Coprime in |- *.
-      leibniz (Nat0.gcd.nat.specification
+      leibniz (Nat0.Law.gcd.nat.specification
                 (Nat.Fast.convert.into.nat &d')
                 (Integer.abs
                   (Bin.Signed.convert.into.integer &n /. Nat.Fast.convert.into.nat &g)%z)),
               &lowest in |- *.
       quod idem est.
     }
-    ipso (modus aequans (Nat0.coprimality.reflection _ _), &coprime).
+    ipso (modus aequans (Nat0.Law.coprimality.reflection _ _), &coprime).
   }
-  ipso (modus aequans (Assert.specification _), &truth).
+  ipso (modus aequans (Assert.Law.specification _), &truth).
 Qed.
 
-End making. (* Rational.Fast.making *)
+End making. (* Rational.Fast.Law.making *)
+
+End Law1. (* Rational.Fast.Law *)
+Import Law1.
+
 
 (* [n] over [d], both divided by their greatest common divisor [g]. Both [g] and [d] divided
  * by [g] are positive, as [d] is, so the two [Zero] branches are never taken. The proof is
@@ -423,11 +429,13 @@ End from. (* Rational.Fast.convert.from *)
 
 End convert. (* Rational.Fast.convert *)
 
+Module Law2. (* Rational.Fast.Law *)
+
 (* The laws state this type against [Rational] through [convert.into.rational]. *)
-Module conversion. (* Rational.Fast.conversion *)
+Module conversion. (* Rational.Fast.Law.conversion *)
 
 (* The numerator and the denominator of [x], converted, are in lowest terms. *)
-(* Rational.Fast.conversion.lowest *)
+(* Rational.Fast.Law.conversion.lowest *)
 Local Lemma lowest
   : forall (x : Fast),
       Nat0.gcd.nat (Integer.abs (Bin.Signed.convert.into.integer (Fast.numerator x)))
@@ -437,19 +445,19 @@ Proof.
   intro x.
   match &x with | n d p end.
   simpl Fast.numerator, Fast.denominator in |- *.
-  modus aequans (Assert.specification _), &p |- truth.
-  leibniz (Nat0.Fast.conversion.coprime (Bin.Signed.abs &n) (Nat0.Fast.Positive &d)),
-          (Bin.Signed.conversion.magnitude &n) in &truth.
+  modus aequans (Assert.Law.specification _), &p |- truth.
+  leibniz (Nat0.Fast.Law.conversion.coprime (Bin.Signed.abs &n) (Nat0.Fast.Positive &d)),
+          (Bin.Signed.Law.conversion.magnitude &n) in &truth.
   simpl Nat0.Fast.convert.into.nat0 in &truth.
-  modus aequans (Nat0.coprimality.reflection _ _), &truth |- coprime.
+  modus aequans (Nat0.Law.coprimality.reflection _ _), &truth |- coprime.
   simpl Nat0.Coprime in &coprime.
-  leibniz (Nat0.gcd.nat.specification
+  leibniz (Nat0.Law.gcd.nat.specification
             (Nat.Fast.convert.into.nat &d) (Integer.abs (Bin.Signed.convert.into.integer &n)))
           in &coprime.
-  ipso (Nat0.positive.injectivity &coprime).
+  ipso (Nat0.Law.positive.injectivity &coprime).
 Qed.
 
-(* Rational.Fast.conversion.numerator *)
+(* Rational.Fast.Law.conversion.numerator *)
 Theorem numerator
   : forall (x : Fast),
       Bin.Signed.convert.into.integer (numerator x)
@@ -457,7 +465,7 @@ Theorem numerator
 Proof.
   intro x.
   let proof retraction
-    := Rational.making.retraction
+    := Rational.Law.making.retraction
          (Rational.introduction
            (Bin.Signed.convert.into.integer (Fast.numerator &x))
            (Nat.Fast.convert.into.nat (Fast.denominator &x)) (conversion.lowest &x)).
@@ -467,7 +475,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Rational.Fast.conversion.denominator *)
+(* Rational.Fast.Law.conversion.denominator *)
 Theorem denominator
   : forall (x : Fast),
       Nat.Fast.convert.into.nat (denominator x)
@@ -475,7 +483,7 @@ Theorem denominator
 Proof.
   intro x.
   let proof retraction
-    := Rational.making.retraction
+    := Rational.Law.making.retraction
          (Rational.introduction
            (Bin.Signed.convert.into.integer (Fast.numerator &x))
            (Nat.Fast.convert.into.nat (Fast.denominator &x)) (conversion.lowest &x)).
@@ -485,7 +493,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Rational.Fast.conversion.injectivity *)
+(* Rational.Fast.Law.conversion.injectivity *)
 Theorem injectivity
   : forall {x : Fast} {y : Fast}, convert.into.rational x = convert.into.rational y -> x = y.
 Proof.
@@ -494,19 +502,19 @@ Proof.
   congru Rational.denominator, &e |- ed.
   leibniz <- (conversion.numerator &x), <- (conversion.numerator &y) in &en.
   leibniz <- (conversion.denominator &x), <- (conversion.denominator &y) in &ed.
-  let proof sn := Bin.Signed.conversion.injectivity &en.
-  let proof sd := Nat.Fast.conversion.injectivity &ed.
+  let proof sn := Bin.Signed.Law.conversion.injectivity &en.
+  let proof sd := Nat.Fast.Law.conversion.injectivity &ed.
   match &x with | n1 d1 p1 end.
   match &y with | n2 d2 p2 end.
   simpl Fast.numerator in &sn.
   simpl Fast.denominator in &sd.
   match &sn with end.
   match &sd with end.
-  leibniz (Assert.uniqueness _ &p1 &p2) in |- *.
+  leibniz (Assert.Law.uniqueness _ &p1 &p2) in |- *.
   quod idem est.
 Qed.
 
-(* Rational.Fast.conversion.making *)
+(* Rational.Fast.Law.conversion.making *)
 Theorem making
   : forall (n : Bin.Signed) (d : Nat.Fast),
       convert.into.rational (make n d)
@@ -544,7 +552,7 @@ Proof.
                           with
                           | true  => fun (_ : Assert true) . I
                           | false => fun (p : Assert false) . p
-                          end (Rational.Fast.making.irreducibility &n &d g d' eg' ed))
+                          end (making.irreducibility &n &d g d' eg' ed))
                  end (Identity.reflexivity (Nat0.Fast.Positive &d /. g)%nat0_fast)
            end eg)
         = Rational.make (Bin.Signed.convert.into.integer &n) (Nat.Fast.convert.into.nat &d).
@@ -552,24 +560,24 @@ Proof.
   intro c.
   match &c with | | g end; intro eg.
   - congru Nat0.Fast.convert.into.nat0, &eg |- cg.
-    leibniz (Nat0.Fast.conversion.gcd (Bin.Signed.abs &n) (Nat0.Fast.Positive &d)),
-            (Bin.Signed.conversion.magnitude &n) in &cg.
+    leibniz (Nat0.Fast.Law.conversion.gcd (Bin.Signed.abs &n) (Nat0.Fast.Positive &d)),
+            (Bin.Signed.Law.conversion.magnitude &n) in &cg.
     simpl Nat0.Fast.convert.into.nat0 in &cg.
-    leibniz (Nat0.gcd.nat.specification
+    leibniz (Nat0.Law.gcd.nat.specification
               (Nat.Fast.convert.into.nat &d) (Integer.abs (Bin.Signed.convert.into.integer &n)))
             in &cg.
     ex &cg quodlibet.
   - congru Nat0.Fast.convert.into.nat0, &eg |- cg.
-    leibniz (Nat0.Fast.conversion.gcd (Bin.Signed.abs &n) (Nat0.Fast.Positive &d)),
-            (Bin.Signed.conversion.magnitude &n) in &cg.
+    leibniz (Nat0.Fast.Law.conversion.gcd (Bin.Signed.abs &n) (Nat0.Fast.Positive &d)),
+            (Bin.Signed.Law.conversion.magnitude &n) in &cg.
     simpl Nat0.Fast.convert.into.nat0 in &cg.
     let proof below
-      := Nat0.gcd.right.divisibility
+      := Nat0.Law.gcd.right.divisibility
            (Integer.abs (Bin.Signed.convert.into.integer &n))
            (Nat0.Positive (Nat.Fast.convert.into.nat &d)).
     leibniz &cg in &below.
     let proof above
-      := Nat0.gcd.left.divisibility
+      := Nat0.Law.gcd.left.divisibility
            (Integer.abs (Bin.Signed.convert.into.integer &n))
            (Nat0.Positive (Nat.Fast.convert.into.nat &d)).
     leibniz &cg in &above.
@@ -590,42 +598,42 @@ Proof.
                       with
                       | true  => fun (_ : Assert true) . I
                       | false => fun (p : Assert false) . p
-                      end (Rational.Fast.making.irreducibility &n &d &g d' &eg ed'))
+                      end (making.irreducibility &n &d &g d' &eg ed'))
              end ed)
           = Rational.make (Bin.Signed.convert.into.integer &n) (Nat.Fast.convert.into.nat &d).
     {
     intro c.
     match &c with | | d' end; intro ed.
     + congru Nat0.Fast.convert.into.nat0, &ed |- cd.
-      leibniz (Nat0.Fast.conversion.division (Nat0.Fast.Positive &d) &g) in &cd.
+      leibniz (Nat0.Fast.Law.conversion.division (Nat0.Fast.Positive &d) &g) in &cd.
       simpl Nat0.Fast.convert.into.nat0 in &cd.
       let proof f
-        := Nat0.division.nat.quotient.positivity
+        := Nat0.Law.division.nat.quotient.positivity
              (Nat.Fast.convert.into.nat &d) (Nat.Fast.convert.into.nat &g) &below &cd.
       ex &f quodlibet.
     + congru Nat0.Fast.convert.into.nat0, &ed |- cd.
-      leibniz (Nat0.Fast.conversion.division (Nat0.Fast.Positive &d) &g) in &cd.
+      leibniz (Nat0.Fast.Law.conversion.division (Nat0.Fast.Positive &d) &g) in &cd.
       simpl Nat0.Fast.convert.into.nat0 in &cd.
       simpl convert.into.rational in |- *.
       simpl Fast.numerator, Fast.denominator in |- *.
-      leibniz (Bin.Signed.conversion.division &n &g) in |- *.
+      leibniz (Bin.Signed.Law.conversion.division &n &g) in |- *.
       let proof whole
-        := Nat0.division.exactness
+        := Nat0.Law.division.exactness
              (Nat0.Positive (Nat.Fast.convert.into.nat &d)) (Nat.Fast.convert.into.nat &g)
              &below.
       leibniz &cd in &whole.
       simpl Nat0.mul in &whole.
-      let proof product := Nat0.positive.injectivity &whole.
-      leibniz (Nat.multiplication.commutativity
+      let proof product := Nat0.Law.positive.injectivity &whole.
+      leibniz (Nat.Law.multiplication.commutativity
                 (Nat.Fast.convert.into.nat &d') (Nat.Fast.convert.into.nat &g)) in &product.
       let proof part
-        := Integer.division.exactness
+        := Integer.Law.division.exactness
              (Bin.Signed.convert.into.integer &n) (Nat.Fast.convert.into.nat &g) &above.
-      leibniz (Integer.multiplication.commutativity
+      leibniz (Integer.Law.multiplication.commutativity
                 (Bin.Signed.convert.into.integer &n /. Nat.Fast.convert.into.nat &g)%z
                 (Integer.Positive (Nat.Fast.convert.into.nat &g))) in &part.
       let proof scaling
-        := Rational.making.invariance
+        := Rational.Law.making.invariance
              (Bin.Signed.convert.into.integer &n /. Nat.Fast.convert.into.nat &g)%z
              (Nat.Fast.convert.into.nat &d')
              (Nat.Fast.convert.into.nat &g).
@@ -637,7 +645,7 @@ Proof.
   ipso (&outer _ (Identity.reflexivity _)).
 Qed.
 
-(* Rational.Fast.conversion.embedding *)
+(* Rational.Fast.Law.conversion.embedding *)
 Theorem embedding
   : forall (n : Bin.Signed),
       convert.into.rational (convert.from.bin.signed n)
@@ -648,19 +656,19 @@ Proof.
   ipso (conversion.making &n Nat.Fast.Unity).
 Qed.
 
-(* Rational.Fast.conversion.zero *)
+(* Rational.Fast.Law.conversion.zero *)
 Theorem zero : convert.into.rational Zero = Rational.Zero.
 Proof.
-  ipso (Rational.making.retraction Rational.Zero).
+  ipso (Rational.Law.making.retraction Rational.Zero).
 Qed.
 
-(* Rational.Fast.conversion.one *)
+(* Rational.Fast.Law.conversion.one *)
 Theorem one : convert.into.rational One = Rational.One.
 Proof.
-  ipso (Rational.making.retraction Rational.One).
+  ipso (Rational.Law.making.retraction Rational.One).
 Qed.
 
-(* Rational.Fast.conversion.negation *)
+(* Rational.Fast.Law.conversion.negation *)
 Theorem negation
   : forall (x : Fast),
       convert.into.rational (negate x) = Rational.negate (convert.into.rational x).
@@ -668,15 +676,15 @@ Proof.
   intro x.
   simpl negate in |- *.
   leibniz (conversion.making (Bin.Signed.negate (Fast.numerator &x)) (Fast.denominator &x)),
-          (Bin.Signed.conversion.negation (Fast.numerator &x)) in |- *.
+          (Bin.Signed.Law.conversion.negation (Fast.numerator &x)) in |- *.
   simpl convert.into.rational in |- *.
-  leibniz (Rational.making.negation.homomorphism
+  leibniz (Rational.Law.making.negation.homomorphism
             (Bin.Signed.convert.into.integer (Fast.numerator &x))
             (Nat.Fast.convert.into.nat (Fast.denominator &x))) in |- *.
   quod idem est.
 Qed.
 
-(* Rational.Fast.conversion.addition *)
+(* Rational.Fast.Law.conversion.addition *)
 Theorem addition
   : forall (x : Fast) (y : Fast),
       convert.into.rational (add x y)
@@ -688,17 +696,17 @@ Proof.
             (Fast.numerator &x * Bin.Signed.Positive (Fast.denominator &y)
               + Fast.numerator &y * Bin.Signed.Positive (Fast.denominator &x))%b
             (Nat.Fast.mul (Fast.denominator &x) (Fast.denominator &y))),
-          (Bin.Signed.conversion.addition
+          (Bin.Signed.Law.conversion.addition
             (Fast.numerator &x * Bin.Signed.Positive (Fast.denominator &y))%b
             (Fast.numerator &y * Bin.Signed.Positive (Fast.denominator &x))%b),
-          (Bin.Signed.conversion.multiplication
+          (Bin.Signed.Law.conversion.multiplication
             (Fast.numerator &x) (Bin.Signed.Positive (Fast.denominator &y))),
-          (Bin.Signed.conversion.multiplication
+          (Bin.Signed.Law.conversion.multiplication
             (Fast.numerator &y) (Bin.Signed.Positive (Fast.denominator &x))),
-          (Nat.Fast.conversion.multiplication (Fast.denominator &x) (Fast.denominator &y))
+          (Nat.Fast.Law.conversion.multiplication (Fast.denominator &x) (Fast.denominator &y))
           in |- *.
   simpl convert.into.rational in |- *.
-  leibniz (Rational.making.addition.homomorphism
+  leibniz (Rational.Law.making.addition.homomorphism
             (Bin.Signed.convert.into.integer (Fast.numerator &x))
             (Nat.Fast.convert.into.nat (Fast.denominator &x))
             (Bin.Signed.convert.into.integer (Fast.numerator &y))
@@ -709,7 +717,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Rational.Fast.conversion.subtraction *)
+(* Rational.Fast.Law.conversion.subtraction *)
 Theorem subtraction
   : forall (x : Fast) (y : Fast),
       convert.into.rational (sub x y)
@@ -721,7 +729,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Rational.Fast.conversion.multiplication *)
+(* Rational.Fast.Law.conversion.multiplication *)
 Theorem multiplication
   : forall (x : Fast) (y : Fast),
       convert.into.rational (mul x y)
@@ -732,11 +740,11 @@ Proof.
   leibniz (conversion.making
             (Fast.numerator &x * Fast.numerator &y)%b
             (Nat.Fast.mul (Fast.denominator &x) (Fast.denominator &y))),
-          (Bin.Signed.conversion.multiplication (Fast.numerator &x) (Fast.numerator &y)),
-          (Nat.Fast.conversion.multiplication (Fast.denominator &x) (Fast.denominator &y))
+          (Bin.Signed.Law.conversion.multiplication (Fast.numerator &x) (Fast.numerator &y)),
+          (Nat.Fast.Law.conversion.multiplication (Fast.denominator &x) (Fast.denominator &y))
           in |- *.
   simpl convert.into.rational in |- *.
-  leibniz (Rational.making.multiplication.homomorphism
+  leibniz (Rational.Law.making.multiplication.homomorphism
             (Bin.Signed.convert.into.integer (Fast.numerator &x))
             (Nat.Fast.convert.into.nat (Fast.denominator &x))
             (Bin.Signed.convert.into.integer (Fast.numerator &y))
@@ -744,7 +752,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Rational.Fast.conversion.inverse *)
+(* Rational.Fast.Law.conversion.inverse *)
 Theorem inverse
   : forall (x : Fast),
       Option.map convert.into.rational (inverse x) = Rational.inverse (convert.into.rational x).
@@ -763,7 +771,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* Rational.Fast.conversion.comparison *)
+(* Rational.Fast.Law.conversion.comparison *)
 Theorem comparison
   : forall (x : Fast) (y : Fast),
       compare x y = Rational.compare (convert.into.rational x) (convert.into.rational y).
@@ -772,19 +780,19 @@ Proof.
   simpl compare, Rational.compare in |- *.
   leibniz <- (conversion.numerator &x), <- (conversion.numerator &y),
           <- (conversion.denominator &x), <- (conversion.denominator &y) in |- *.
-  leibniz (Bin.Signed.conversion.comparison
+  leibniz (Bin.Signed.Law.conversion.comparison
             (Fast.numerator &x * Bin.Signed.Positive (Fast.denominator &y))%b
             (Fast.numerator &y * Bin.Signed.Positive (Fast.denominator &x))%b),
-          (Bin.Signed.conversion.multiplication
+          (Bin.Signed.Law.conversion.multiplication
             (Fast.numerator &x) (Bin.Signed.Positive (Fast.denominator &y))),
-          (Bin.Signed.conversion.multiplication
+          (Bin.Signed.Law.conversion.multiplication
             (Fast.numerator &y) (Bin.Signed.Positive (Fast.denominator &x))) in |- *.
   quod idem est.
 Qed.
 
-Module comparison. (* Rational.Fast.conversion.comparison *)
+Module comparison. (* Rational.Fast.Law.conversion.comparison *)
 
-(* Rational.Fast.conversion.comparison.equality *)
+(* Rational.Fast.Law.conversion.comparison.equality *)
 Theorem equality
   : forall (x : Fast) (y : Fast),
       equal_to x y
@@ -796,9 +804,9 @@ Proof.
   quod idem est.
 Qed.
 
-End comparison. (* Rational.Fast.conversion.comparison *)
+End comparison. (* Rational.Fast.Law.conversion.comparison *)
 
-(* Rational.Fast.conversion.minimum *)
+(* Rational.Fast.Law.conversion.minimum *)
 Theorem minimum
   : forall (x : Fast) (y : Fast),
       convert.into.rational (min x y)
@@ -811,7 +819,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* Rational.Fast.conversion.maximum *)
+(* Rational.Fast.Law.conversion.maximum *)
 Theorem maximum
   : forall (x : Fast) (y : Fast),
       convert.into.rational (max x y)
@@ -824,7 +832,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* Rational.Fast.conversion.order *)
+(* Rational.Fast.Law.conversion.order *)
 Theorem order
   : forall (x : Fast) (y : Fast),
       LessThan x y <-> Rational.LessThan (convert.into.rational x) (convert.into.rational y).
@@ -834,19 +842,19 @@ Proof.
   leibniz <- (conversion.numerator &x), <- (conversion.numerator &y),
           <- (conversion.denominator &x), <- (conversion.denominator &y) in |- *.
   let proof b
-    := Bin.Signed.conversion.order
+    := Bin.Signed.Law.conversion.order
          (Fast.numerator &x * Bin.Signed.Positive (Fast.denominator &y))%b
          (Fast.numerator &y * Bin.Signed.Positive (Fast.denominator &x))%b.
-  leibniz (Bin.Signed.conversion.multiplication
+  leibniz (Bin.Signed.Law.conversion.multiplication
             (Fast.numerator &x) (Bin.Signed.Positive (Fast.denominator &y))),
-          (Bin.Signed.conversion.multiplication
+          (Bin.Signed.Law.conversion.multiplication
             (Fast.numerator &y) (Bin.Signed.Positive (Fast.denominator &x))) in &b.
   ipso &b.
 Qed.
 
-Module reflexive. (* Rational.Fast.conversion.reflexive *)
+Module reflexive. (* Rational.Fast.Law.conversion.reflexive *)
 
-(* Rational.Fast.conversion.reflexive.order *)
+(* Rational.Fast.Law.conversion.reflexive.order *)
 Theorem order
   : forall (x : Fast) (y : Fast),
       LessThanOrEqualTo x y
@@ -867,38 +875,37 @@ Proof.
     + ipso (disjoin _, (modus aequans (conversion.order &x &y), &l)).
 Qed.
 
-End reflexive. (* Rational.Fast.conversion.reflexive *)
+End reflexive. (* Rational.Fast.Law.conversion.reflexive *)
+
+End conversion. (* Rational.Fast.Law.conversion *)
 
 (* The laws [mutatis mutandis] reads: from here on a statement of this type is moved into
  * [Rational] and proved by [Rational]'s laws.
  *)
-#[global] Ltac2 Set MUTATIS_MUTANDIS.conversions as known :=
+#[local] Ltac2 Set MUTATIS_MUTANDIS.conversions as known :=
   fun () =>
-    (constr:(@Rational.Fast.convert.into.rational), constr:(@Rational.Fast.conversion.injectivity))
+    (constr:(@Rational.Fast.convert.into.rational), constr:(@Rational.Fast.Law2.conversion.injectivity))
     :: known ().
-
-#[global] Ltac2 Set MUTATIS_MUTANDIS.laws as known :=
+#[local] Ltac2 Set MUTATIS_MUTANDIS.laws as known :=
   fun () =>
-    constr:(@Rational.Fast.conversion.numerator)
-    :: constr:(@Rational.Fast.conversion.denominator)
-    :: constr:(@Rational.Fast.conversion.making)
-    :: constr:(@Rational.Fast.conversion.embedding)
-    :: constr:(@Rational.Fast.conversion.zero)
-    :: constr:(@Rational.Fast.conversion.one)
-    :: constr:(@Rational.Fast.conversion.negation)
-    :: constr:(@Rational.Fast.conversion.addition)
-    :: constr:(@Rational.Fast.conversion.subtraction)
-    :: constr:(@Rational.Fast.conversion.multiplication)
-    :: constr:(@Rational.Fast.conversion.inverse)
-    :: constr:(@Rational.Fast.conversion.comparison)
-    :: constr:(@Rational.Fast.conversion.comparison.equality)
-    :: constr:(@Rational.Fast.conversion.minimum)
-    :: constr:(@Rational.Fast.conversion.maximum)
-    :: constr:(@Rational.Fast.conversion.order)
-    :: constr:(@Rational.Fast.conversion.reflexive.order)
+    constr:(@Rational.Fast.Law2.conversion.numerator)
+    :: constr:(@Rational.Fast.Law2.conversion.denominator)
+    :: constr:(@Rational.Fast.Law2.conversion.making)
+    :: constr:(@Rational.Fast.Law2.conversion.embedding)
+    :: constr:(@Rational.Fast.Law2.conversion.zero)
+    :: constr:(@Rational.Fast.Law2.conversion.one)
+    :: constr:(@Rational.Fast.Law2.conversion.negation)
+    :: constr:(@Rational.Fast.Law2.conversion.addition)
+    :: constr:(@Rational.Fast.Law2.conversion.subtraction)
+    :: constr:(@Rational.Fast.Law2.conversion.multiplication)
+    :: constr:(@Rational.Fast.Law2.conversion.inverse)
+    :: constr:(@Rational.Fast.Law2.conversion.comparison)
+    :: constr:(@Rational.Fast.Law2.conversion.comparison.equality)
+    :: constr:(@Rational.Fast.Law2.conversion.minimum)
+    :: constr:(@Rational.Fast.Law2.conversion.maximum)
+    :: constr:(@Rational.Fast.Law2.conversion.order)
+    :: constr:(@Rational.Fast.Law2.conversion.reflexive.order)
     :: known ().
-
-End conversion. (* Rational.Fast.conversion *)
 
 Local Open Scope principia_rational_fast_scope.
 
@@ -906,89 +913,89 @@ Local Open Scope principia_rational_fast_scope.
  * [mutatis mutandis] and proved there.
  *)
 
-Module addition. (* Rational.Fast.addition *)
+Module addition. (* Rational.Fast.Law.addition *)
 
-(* Rational.Fast.addition.associativity *)
+(* Rational.Fast.Law.addition.associativity *)
 Theorem associativity
   : forall (x : Fast) (y : Fast) (z : Fast), (x + y) + z = x + (y + z).
 Proof.
   intros x y z.
   mutatis mutandis in |- *.
-  ipso (Rational.addition.associativity _ _ _).
+  ipso (Rational.Law.addition.associativity _ _ _).
 Qed.
 
-(* Rational.Fast.addition.commutativity *)
+(* Rational.Fast.Law.addition.commutativity *)
 Theorem commutativity
   : forall (x : Fast) (y : Fast), x + y = y + x.
 Proof.
   intros x y.
   mutatis mutandis in |- *.
-  ipso (Rational.addition.commutativity _ _).
+  ipso (Rational.Law.addition.commutativity _ _).
 Qed.
 
-(* Rational.Fast.addition.identity *)
+(* Rational.Fast.Law.addition.identity *)
 Theorem identity
   : forall (x : Fast), (Zero + x = x) /\ (x + Zero = x).
 Proof.
   intro x.
   divide et impera.
   - mutatis mutandis in |- *.
-    ipso (Rational.addition.left.identity _).
+    ipso (Rational.Law.addition.left.identity _).
   - mutatis mutandis in |- *.
-    ipso (Rational.addition.right.identity _).
+    ipso (Rational.Law.addition.right.identity _).
 Qed.
 
-(* Rational.Fast.addition.inverse *)
+(* Rational.Fast.Law.addition.inverse *)
 Theorem inverse
   : forall (x : Fast), ((- x) + x = Zero) /\ (x + (- x) = Zero).
 Proof.
   intro x.
   divide et impera.
   - mutatis mutandis in |- *.
-    ipso (Rational.addition.left.inverse _).
+    ipso (Rational.Law.addition.left.inverse _).
   - mutatis mutandis in |- *.
-    ipso (Rational.addition.right.inverse _).
+    ipso (Rational.Law.addition.right.inverse _).
 Qed.
 
-End addition. (* Rational.Fast.addition *)
+End addition. (* Rational.Fast.Law.addition *)
 
-Module multiplication. (* Rational.Fast.multiplication *)
+Module multiplication. (* Rational.Fast.Law.multiplication *)
 
-(* Rational.Fast.multiplication.associativity *)
+(* Rational.Fast.Law.multiplication.associativity *)
 Theorem associativity
   : forall (x : Fast) (y : Fast) (z : Fast), (x * y) * z = x * (y * z).
 Proof.
   intros x y z.
   mutatis mutandis in |- *.
-  ipso (Rational.multiplication.associativity _ _ _).
+  ipso (Rational.Law.multiplication.associativity _ _ _).
 Qed.
 
-(* Rational.Fast.multiplication.commutativity *)
+(* Rational.Fast.Law.multiplication.commutativity *)
 Theorem commutativity
   : forall (x : Fast) (y : Fast), x * y = y * x.
 Proof.
   intros x y.
   mutatis mutandis in |- *.
-  ipso (Rational.multiplication.commutativity _ _).
+  ipso (Rational.Law.multiplication.commutativity _ _).
 Qed.
 
-(* Rational.Fast.multiplication.identity *)
+(* Rational.Fast.Law.multiplication.identity *)
 Theorem identity
   : forall (x : Fast), (One * x = x) /\ (x * One = x).
 Proof.
   intro x.
   divide et impera.
   - mutatis mutandis in |- *.
-    ipso (Rational.multiplication.left.identity _).
+    ipso (Rational.Law.multiplication.left.identity _).
   - mutatis mutandis in |- *.
-    ipso (Rational.multiplication.right.identity _).
+    ipso (Rational.Law.multiplication.right.identity _).
 Qed.
 
-Module distributivity. (* Rational.Fast.multiplication.distributivity *)
+Module distributivity. (* Rational.Fast.Law.multiplication.distributivity *)
 
-Module over. (* Rational.Fast.multiplication.distributivity.over *)
+Module over. (* Rational.Fast.Law.multiplication.distributivity.over *)
 
-(* Rational.Fast.multiplication.distributivity.over.addition *)
+(* Rational.Fast.Law.multiplication.distributivity.over.addition *)
 Theorem addition
   : forall (x : Fast) (y : Fast) (z : Fast),
       (x * (y + z) = (x * y) + (x * z)) /\ ((y + z) * x = (y * x) + (z * x)).
@@ -996,44 +1003,44 @@ Proof.
   intros x y z.
   divide et impera.
   - mutatis mutandis in |- *.
-    ipso (Rational.multiplication.left.distributivity.over.addition _ _ _).
+    ipso (Rational.Law.multiplication.left.distributivity.over.addition _ _ _).
   - mutatis mutandis in |- *.
-    ipso (Rational.multiplication.right.distributivity.over.addition _ _ _).
+    ipso (Rational.Law.multiplication.right.distributivity.over.addition _ _ _).
 Qed.
 
-End over. (* Rational.Fast.multiplication.distributivity.over *)
+End over. (* Rational.Fast.Law.multiplication.distributivity.over *)
 
-End distributivity. (* Rational.Fast.multiplication.distributivity *)
+End distributivity. (* Rational.Fast.Law.multiplication.distributivity *)
 
-End multiplication. (* Rational.Fast.multiplication *)
+End multiplication. (* Rational.Fast.Law.multiplication *)
 
-Module order. (* Rational.Fast.order *)
+Module order. (* Rational.Fast.Law.order *)
 
-Module strict. (* Rational.Fast.order.strict *)
+Module strict. (* Rational.Fast.Law.order.strict *)
 
-(* Rational.Fast.order.strict.transitivity *)
+(* Rational.Fast.Law.order.strict.transitivity *)
 Theorem transitivity
   : forall (x : Fast) (y : Fast) (z : Fast), x < y -> y < z -> x < z.
 Proof.
   intros x y z h1 h2.
   mutatis mutandis in &h1, &h2 |- *.
-  ipso (Rational.order.strict.transitivity _ _ _ &h1 &h2).
+  ipso (Rational.Law.order.strict.transitivity _ _ _ &h1 &h2).
 Qed.
 
-End strict. (* Rational.Fast.order.strict *)
+End strict. (* Rational.Fast.Law.order.strict *)
 
-End order. (* Rational.Fast.order *)
+End order. (* Rational.Fast.Law.order *)
 
-Module comparison. (* Rational.Fast.comparison *)
+Module comparison. (* Rational.Fast.Law.comparison *)
 
-(* Rational.Fast.comparison.specification *)
+(* Rational.Fast.Law.comparison.specification *)
 Theorem specification
   : forall (x : Fast) (y : Fast),
       (compare x y = Comparison.Less <-> x < y) /\ (compare x y = Comparison.Equal <-> x = y).
 Proof.
   intros x y.
   let proof s
-    := Rational.comparison.specification (convert.into.rational &x) (convert.into.rational &y).
+    := Rational.Law.comparison.specification (convert.into.rational &x) (convert.into.rational &y).
   match &s with | strict equality end.
   divide et impera.
   - divide et impera.
@@ -1052,18 +1059,49 @@ Proof.
       ipso (modus aequans &equality, &e).
 Qed.
 
-(* Rational.Fast.comparison.antisymmetry *)
+(* Rational.Fast.Law.comparison.antisymmetry *)
 Theorem antisymmetry
   : forall (x : Fast) (y : Fast), compare x y = Comparison.transpose (compare y x).
 Proof.
   intros x y.
   leibniz (conversion.comparison &x &y), (conversion.comparison &y &x) in |- *.
-  ipso (Rational.comparison.antisymmetry _ _).
+  ipso (Rational.Law.comparison.antisymmetry _ _).
 Qed.
 
-End comparison. (* Rational.Fast.comparison *)
+End comparison. (* Rational.Fast.Law.comparison *)
 
 Local Close Scope principia_rational_fast_scope.
+
+End Law2. (* Rational.Fast.Law *)
+Import Law2.
+
+#[global] Ltac2 Set MUTATIS_MUTANDIS.conversions as known :=
+  fun () =>
+    (constr:(@Rational.Fast.convert.into.rational), constr:(@Rational.Fast.Law2.conversion.injectivity))
+    :: known ().
+
+#[global] Ltac2 Set MUTATIS_MUTANDIS.laws as known :=
+  fun () =>
+    constr:(@Rational.Fast.Law2.conversion.numerator)
+    :: constr:(@Rational.Fast.Law2.conversion.denominator)
+    :: constr:(@Rational.Fast.Law2.conversion.making)
+    :: constr:(@Rational.Fast.Law2.conversion.embedding)
+    :: constr:(@Rational.Fast.Law2.conversion.zero)
+    :: constr:(@Rational.Fast.Law2.conversion.one)
+    :: constr:(@Rational.Fast.Law2.conversion.negation)
+    :: constr:(@Rational.Fast.Law2.conversion.addition)
+    :: constr:(@Rational.Fast.Law2.conversion.subtraction)
+    :: constr:(@Rational.Fast.Law2.conversion.multiplication)
+    :: constr:(@Rational.Fast.Law2.conversion.inverse)
+    :: constr:(@Rational.Fast.Law2.conversion.comparison)
+    :: constr:(@Rational.Fast.Law2.conversion.comparison.equality)
+    :: constr:(@Rational.Fast.Law2.conversion.minimum)
+    :: constr:(@Rational.Fast.Law2.conversion.maximum)
+    :: constr:(@Rational.Fast.Law2.conversion.order)
+    :: constr:(@Rational.Fast.Law2.conversion.reflexive.order)
+    :: known ().
+
+Module Law := Law1 <+ Law2. (* Rational.Fast.Law *)
 
 End Fast. (* Rational.Fast *)
 
@@ -1082,30 +1120,30 @@ Number Notation Rational.Fast.T Rational.Fast.convert.from.numeral
 
 Instance Rational_Fast_ordered
   : Ordered Rational.Fast.compare (<)%q_fast :=
-  {| Ordered.transitivity  := Rational.Fast.order.strict.transitivity
-   ; Ordered.specification := Rational.Fast.comparison.specification
-   ; Ordered.antisymmetry  := Rational.Fast.comparison.antisymmetry |}.
+  {| Ordered.transitivity  := Rational.Fast.Law.order.strict.transitivity
+   ; Ordered.specification := Rational.Fast.Law.comparison.specification
+   ; Ordered.antisymmetry  := Rational.Fast.Law.comparison.antisymmetry |}.
 
 Instance Rational_Fast_add_monoid : Monoid Rational.Fast.add Rational.Fast.Zero :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := Rational.Fast.addition.associativity |}
-   ; Monoid.identity := Rational.Fast.addition.identity |}.
+      {| Semi.Group.associativity := Rational.Fast.Law.addition.associativity |}
+   ; Monoid.identity := Rational.Fast.Law.addition.identity |}.
 
 Instance Rational_Fast_add_commutative : Commutative Rational.Fast.add :=
-  {| Commutative.commutativity := Rational.Fast.addition.commutativity |}.
+  {| Commutative.commutativity := Rational.Fast.Law.addition.commutativity |}.
 
 Instance Rational_Fast_mul_monoid : Monoid Rational.Fast.mul Rational.Fast.One :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := Rational.Fast.multiplication.associativity |}
-   ; Monoid.identity := Rational.Fast.multiplication.identity |}.
+      {| Semi.Group.associativity := Rational.Fast.Law.multiplication.associativity |}
+   ; Monoid.identity := Rational.Fast.Law.multiplication.identity |}.
 
 Instance Rational_Fast_mul_commutative : Commutative Rational.Fast.mul :=
-  {| Commutative.commutativity := Rational.Fast.multiplication.commutativity |}.
+  {| Commutative.commutativity := Rational.Fast.Law.multiplication.commutativity |}.
 
 Instance Rational_Fast_add_group
   : Group Rational.Fast.add Rational.Fast.Zero Rational.Fast.negate :=
   {| Group.monoid  := Rational_Fast_add_monoid
-   ; Group.inverse := Rational.Fast.addition.inverse |}.
+   ; Group.inverse := Rational.Fast.Law.addition.inverse |}.
 
 Instance Rational_Fast_add_abelian_group
   : Group.Abelian Rational.Fast.add Rational.Fast.Zero Rational.Fast.negate :=
@@ -1118,4 +1156,4 @@ Instance Rational_Fast_ring
   {| Ring.abelian_group  := Rational_Fast_add_abelian_group
    ; Ring.monoid         := Rational_Fast_mul_monoid
    ; Ring.distributivity :=
-      Rational.Fast.multiplication.distributivity.over.addition |}.
+      Rational.Fast.Law.multiplication.distributivity.over.addition |}.

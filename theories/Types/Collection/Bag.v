@@ -209,10 +209,21 @@ End from. (* Bag.Sorted.convert.from *)
 
 End convert. (* Bag.Sorted.convert *)
 
+(* A bag walks as the list of its elements, each as many times as it occurs. *)
+Instance Bag_Sorted_iterable
+  : forall {K : Type} {compare : K -> K -> Comparison}, Iterable (Sorted compare) K :=
+  fun (K : Type) (compare : K -> K -> Comparison) .
+    ({| Iterable.State := List K
+      ; Iterable.seed := fun (x : Sorted compare) . convert.into.list x
+      ; Iterable.iterator :=
+          {| Iterator.next := fun (l : List K) . List.pop l ; Iterator.wf := List.wf |} |}).
+
+Module Law. (* Bag.Sorted.Law *)
+
 (* [scale] reads each count through [times], so a count of zero stays zero
  * where [times] keeps zero at zero.
  *)
-(* Bag.Sorted.scaling *)
+(* Bag.Sorted.Law.scaling *)
 Lemma scaling
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
       (times : Nat0.Fast -> Nat0.Fast -> Nat0.Fast) (f : K -> Nat0.Fast) (u : K) (x : Sorted compare),
@@ -224,7 +235,7 @@ Proof.
   simpl count, Map.Sorted.Annotated.annotation, Map.Sorted.Annotated.scale, Map.Sorted.find,
     Map.Sorted.convert.into.avl in |- *.
   leibniz
-    (Map.Sorted.Annotated.tree.revaluation.search
+    (Map.Sorted.Annotated.Law.tree.revaluation.search
       (fun (k0 : &K) (a : Nat0.Fast) . &times (&f k0) a) &u &t)
     in |- *.
   match (Map.Sorted.tree.find &compare &u &t) with | | a end.
@@ -233,21 +244,21 @@ Proof.
   - quod idem est.
 Qed.
 
-Module emptiness. (* Bag.Sorted.emptiness *)
+Module emptiness. (* Bag.Sorted.Law.emptiness *)
 
-(* Bag.Sorted.emptiness.specification *)
+(* Bag.Sorted.Law.emptiness.specification *)
 Theorem specification
   : forall {K : Type} (compare : K -> K -> Comparison) (u : K), count u (empty compare) = Nat0.Fast.Zero.
 Proof.
   intros K compare u.
-  ipso (Map.Sorted.Annotated.annotation.emptiness &compare Nat0.Fast.Zero &u).
+  ipso (Map.Sorted.Annotated.Law.annotation.emptiness &compare Nat0.Fast.Zero &u).
 Qed.
 
-End emptiness. (* Bag.Sorted.emptiness *)
+End emptiness. (* Bag.Sorted.Law.emptiness *)
 
-Module singleton. (* Bag.Sorted.singleton *)
+Module singleton. (* Bag.Sorted.Law.singleton *)
 
-(* Bag.Sorted.singleton.specification *)
+(* Bag.Sorted.Law.singleton.specification *)
 Theorem specification
   : forall {K : Type} (compare : K -> K -> Comparison) {lt : K -> K -> Prop} {C : Ordered compare lt}
       (a : K) (u : K),
@@ -255,14 +266,14 @@ Theorem specification
       = Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (Ordered.equal_to compare a u).
 Proof.
   intros K compare lt C a u.
-  ipso (Map.Sorted.Annotated.singleton.specification &compare Nat0.Fast.Zero &a (Nat0.Fast.Positive Nat.Fast.Unity) &u).
+  ipso (Map.Sorted.Annotated.Law.singleton.specification &compare Nat0.Fast.Zero &a (Nat0.Fast.Positive Nat.Fast.Unity) &u).
 Qed.
 
-End singleton. (* Bag.Sorted.singleton *)
+End singleton. (* Bag.Sorted.Law.singleton *)
 
-Module insertion. (* Bag.Sorted.insertion *)
+Module insertion. (* Bag.Sorted.Law.insertion *)
 
-(* Bag.Sorted.insertion.specification *)
+(* Bag.Sorted.Law.insertion.specification *)
 Theorem specification
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
       (a : K) (x : Sorted compare) (u : K),
@@ -273,23 +284,23 @@ Proof.
   let proof e
     : count &u (insert &a &x)
       = Support.iverson (count &u &x) (++ count &a &x) (Ordered.equal_to &compare &a &u)
-    := Map.Sorted.Annotated.annotation.insertion Nat0.Fast.Zero &a (++ count &a &x) &u &x.
+    := Map.Sorted.Annotated.Law.annotation.insertion Nat0.Fast.Zero &a (++ count &a &x) &u &x.
   leibniz &e in |- *.
   match (Ordered.equal_to &compare &a &u) with | | end |- c.
-  - modus aequans (Ordered.comparison.equality.reflection &a &u), &c |- d.
+  - modus aequans (Ordered.Law.comparison.equality.reflection &a &u), &c |- d.
     leibniz &d in |- *.
     simpl Support.iverson in |- *.
     mutatis mutandis in |- *.
     let n := Nat0.Fast.convert.into.nat0 (count &u &x) in |- *.
-    leibniz (Nat0.incrementation.specification &n),
-            (Nat0.addition.commutativity Nat.One &n) in |- *.
+    leibniz (Nat0.Law.incrementation.specification &n),
+            (Nat0.Law.addition.commutativity Nat.One &n) in |- *.
     quod idem est.
   - simpl Support.iverson in |- *.
-    match (Nat0.Fast.addition.identity (count &u &x)) with | _ r end.
+    match (Nat0.Fast.Law.addition.identity (count &u &x)) with | _ r end.
     ipso &r.
 Qed.
 
-(* Bag.Sorted.insertion.congruence *)
+(* Bag.Sorted.Law.insertion.congruence *)
 Theorem congruence
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
       (a : K) (x : Sorted compare) (x' : Sorted compare),
@@ -308,11 +319,11 @@ Proof.
   ipso &g.
 Qed.
 
-End insertion. (* Bag.Sorted.insertion *)
+End insertion. (* Bag.Sorted.Law.insertion *)
 
-Module removal. (* Bag.Sorted.removal *)
+Module removal. (* Bag.Sorted.Law.removal *)
 
-(* Bag.Sorted.removal.specification *)
+(* Bag.Sorted.Law.removal.specification *)
 Theorem specification
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
       (a : K) (x : Sorted compare) (u : K),
@@ -326,19 +337,19 @@ Proof.
       = Support.iverson (count &u &x)
           (Nat0.Fast.sub.saturating (count &a &x) (Nat0.Fast.Positive Nat.Fast.Unity))
           (Ordered.equal_to &compare &a &u)
-    := Map.Sorted.Annotated.annotation.insertion Nat0.Fast.Zero &a
+    := Map.Sorted.Annotated.Law.annotation.insertion Nat0.Fast.Zero &a
          (Nat0.Fast.sub.saturating (count &a &x) (Nat0.Fast.Positive Nat.Fast.Unity)) &u &x.
   leibniz &e in |- *.
   match (Ordered.equal_to &compare &a &u) with | | end |- c.
-  - modus aequans (Ordered.comparison.equality.reflection &a &u), &c |- d.
+  - modus aequans (Ordered.Law.comparison.equality.reflection &a &u), &c |- d.
     leibniz &d in |- *.
     quod idem est.
   - simpl Support.iverson in |- *.
     mutatis mutandis in |- *.
-    ipso (Nat0.subtraction.saturating.right.identity (Nat0.Fast.convert.into.nat0 (count &u &x))).
+    ipso (Nat0.Law.subtraction.saturating.right.identity (Nat0.Fast.convert.into.nat0 (count &u &x))).
 Qed.
 
-(* Bag.Sorted.removal.congruence *)
+(* Bag.Sorted.Law.removal.congruence *)
 Theorem congruence
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
       (a : K) (x : Sorted compare) (x' : Sorted compare),
@@ -357,21 +368,21 @@ Proof.
   ipso &g.
 Qed.
 
-End removal. (* Bag.Sorted.removal *)
+End removal. (* Bag.Sorted.Law.removal *)
 
-Module union. (* Bag.Sorted.union *)
+Module union. (* Bag.Sorted.Law.union *)
 
-(* Bag.Sorted.union.specification *)
+(* Bag.Sorted.Law.union.specification *)
 Theorem specification
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
       (x : Sorted compare) (y : Sorted compare) (u : K),
       count u (union x y) = count u x + count u y.
 Proof.
   intros K compare lt C x y u.
-  ipso (@Map.Sorted.Annotated.addition.specification &K &compare &lt &C Nat0.Fast Nat0.Fast.add Nat0.Fast.Zero _ &x &y &u).
+  ipso (@Map.Sorted.Annotated.Law.addition.specification &K &compare &lt &C Nat0.Fast Nat0.Fast.add Nat0.Fast.Zero _ &x &y &u).
 Qed.
 
-(* Bag.Sorted.union.congruence *)
+(* Bag.Sorted.Law.union.congruence *)
 Theorem congruence
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
       (x : Sorted compare) (x' : Sorted compare) (y : Sorted compare) (y' : Sorted compare),
@@ -381,15 +392,15 @@ Theorem congruence
 Proof.
   intros K compare lt C x x' y y' hx hy.
   ipso
-    (@Map.Sorted.Annotated.addition.congruence &K &compare &lt &C Nat0.Fast Nat0.Fast.add Nat0.Fast.Zero _
+    (@Map.Sorted.Annotated.Law.addition.congruence &K &compare &lt &C Nat0.Fast Nat0.Fast.add Nat0.Fast.Zero _
       &x &x' &y &y' &hx &hy).
 Qed.
 
-End union. (* Bag.Sorted.union *)
+End union. (* Bag.Sorted.Law.union *)
 
-Module intersection. (* Bag.Sorted.intersection *)
+Module intersection. (* Bag.Sorted.Law.intersection *)
 
-(* Bag.Sorted.intersection.specification *)
+(* Bag.Sorted.Law.intersection.specification *)
 Theorem specification
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
       (x : Sorted compare) (y : Sorted compare) (u : K),
@@ -400,14 +411,14 @@ Proof.
   {
     intros c.
     mutatis mutandis in |- *.
-    ipso (Nat0.minimum.left.annihilation _).
+    ipso (Nat0.Law.minimum.left.annihilation _).
   }
   ipso
     (scaling (fun (c : Nat0.Fast) (n : Nat0.Fast) . Nat0.Fast.min n c) (fun (k : &K) . count k &y)
       &u &x &annihilation).
 Qed.
 
-(* Bag.Sorted.intersection.congruence *)
+(* Bag.Sorted.Law.intersection.congruence *)
 Theorem congruence
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
       (x : Sorted compare) (x' : Sorted compare) (y : Sorted compare) (y' : Sorted compare),
@@ -430,7 +441,7 @@ Proof.
   ipso &g.
 Qed.
 
-(* Bag.Sorted.intersection.infimum *)
+(* Bag.Sorted.Law.intersection.infimum *)
 Theorem infimum
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
       (x : Sorted compare) (y : Sorted compare) (z : Sorted compare),
@@ -445,27 +456,27 @@ Proof.
       let proof b := &h &u.
       leibniz (intersection.specification &x &y &u) in &b.
       ipso
-        (Closure.Reflexive.transitivity _ _ _ &b
-          (Ordered.minimum.left.projection (count &u &x) (count &u &y))).
+        (Closure.Reflexive.Law.transitivity _ _ _ &b
+          (Ordered.Law.minimum.left.projection (count &u &x) (count &u &y))).
     + intro u.
       let proof b := &h &u.
       leibniz (intersection.specification &x &y &u) in &b.
       ipso
-        (Closure.Reflexive.transitivity _ _ _ &b
-          (Ordered.minimum.right.projection (count &u &x) (count &u &y))).
+        (Closure.Reflexive.Law.transitivity _ _ _ &b
+          (Ordered.Law.minimum.right.projection (count &u &x) (count &u &y))).
   - intro h.
     match &h with | zx zy end.
     intro u.
     leibniz (intersection.specification &x &y &u) in |- *.
     ipso
-      (Ordered.minimum.universality (count &u &z) (count &u &x) (count &u &y) (&zx &u) (&zy &u)).
+      (Ordered.Law.minimum.universality (count &u &z) (count &u &x) (count &u &y) (&zx &u) (&zy &u)).
 Qed.
 
-End intersection. (* Bag.Sorted.intersection *)
+End intersection. (* Bag.Sorted.Law.intersection *)
 
-Module supremum. (* Bag.Sorted.supremum *)
+Module supremum. (* Bag.Sorted.Law.supremum *)
 
-(* Bag.Sorted.supremum.specification *)
+(* Bag.Sorted.Law.supremum.specification *)
 Theorem specification
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
       (x : Sorted compare) (y : Sorted compare) (u : K),
@@ -473,11 +484,11 @@ Theorem specification
 Proof.
   intros K compare lt C x y u.
   ipso
-    (@Map.Sorted.Annotated.addition.specification
+    (@Map.Sorted.Annotated.Law.addition.specification
       &K &compare &lt &C Nat0.Fast Nat0.Fast.max Nat0.Fast.Zero _ &x &y &u).
 Qed.
 
-(* Bag.Sorted.supremum.congruence *)
+(* Bag.Sorted.Law.supremum.congruence *)
 Theorem congruence
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
       (x : Sorted compare) (x' : Sorted compare) (y : Sorted compare) (y' : Sorted compare),
@@ -500,7 +511,7 @@ Proof.
   ipso &g.
 Qed.
 
-(* Bag.Sorted.supremum.characterization *)
+(* Bag.Sorted.Law.supremum.characterization *)
 Theorem characterization
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
       (x : Sorted compare) (y : Sorted compare) (z : Sorted compare),
@@ -515,28 +526,28 @@ Proof.
       let proof b := &h &u.
       leibniz (supremum.specification &x &y &u) in &b.
       ipso
-        (Closure.Reflexive.transitivity _ _ _
-          (Ordered.maximum.left.injection (count &u &x) (count &u &y)) &b).
+        (Closure.Reflexive.Law.transitivity _ _ _
+          (Ordered.Law.maximum.left.injection (count &u &x) (count &u &y)) &b).
     + intro u.
       let proof b := &h &u.
       leibniz (supremum.specification &x &y &u) in &b.
       ipso
-        (Closure.Reflexive.transitivity _ _ _
-          (Ordered.maximum.right.injection (count &u &x) (count &u &y)) &b).
+        (Closure.Reflexive.Law.transitivity _ _ _
+          (Ordered.Law.maximum.right.injection (count &u &x) (count &u &y)) &b).
   - intro h.
     match &h with | xz yz end.
     intro u.
     leibniz (supremum.specification &x &y &u) in |- *.
     ipso
-      (Ordered.maximum.universality (count &u &z) (count &u &x) (count &u &y) (&xz &u) (&yz &u)).
+      (Ordered.Law.maximum.universality (count &u &z) (count &u &x) (count &u &y) (&xz &u) (&yz &u)).
 Qed.
 
-Module left. (* Bag.Sorted.supremum.left *)
+Module left. (* Bag.Sorted.Law.supremum.left *)
 
-Module distributivity. (* Bag.Sorted.supremum.left.distributivity *)
+Module distributivity. (* Bag.Sorted.Law.supremum.left.distributivity *)
 
 (* Count by count, this is [min] distributing over [max] in [Nat0.Fast]. *)
-(* Bag.Sorted.supremum.left.distributivity.intersection *)
+(* Bag.Sorted.Law.supremum.left.distributivity.intersection *)
 Local Lemma intersection
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
       (x : Sorted compare) (y : Sorted compare) (z : Sorted compare),
@@ -555,7 +566,7 @@ Proof.
       (intersection.specification &x &z &u)
       in |- *.
     let proof d :=
-      Lattice.Distributive.meeting.left.distributivity.over.joining
+      Lattice.Distributive.Law.meeting.left.distributivity.over.joining
         (count &u &x) (count &u &y) (count &u &z).
     simpl Lattice.Equivalent in &d.
     match &d with | forth _ end.
@@ -569,22 +580,22 @@ Proof.
       (intersection.specification &x &z &u)
       in |- *.
     let proof d :=
-      Lattice.Distributive.meeting.left.distributivity.over.joining
+      Lattice.Distributive.Law.meeting.left.distributivity.over.joining
         (count &u &x) (count &u &y) (count &u &z).
     simpl Lattice.Equivalent in &d.
     match &d with | _ back end.
     ipso &back.
 Qed.
 
-End distributivity. (* Bag.Sorted.supremum.left.distributivity *)
+End distributivity. (* Bag.Sorted.Law.supremum.left.distributivity *)
 
-End left. (* Bag.Sorted.supremum.left *)
+End left. (* Bag.Sorted.Law.supremum.left *)
 
-End supremum. (* Bag.Sorted.supremum *)
+End supremum. (* Bag.Sorted.Law.supremum *)
 
-Module difference. (* Bag.Sorted.difference *)
+Module difference. (* Bag.Sorted.Law.difference *)
 
-(* Bag.Sorted.difference.specification *)
+(* Bag.Sorted.Law.difference.specification *)
 Theorem specification
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
       (x : Sorted compare) (y : Sorted compare) (u : K),
@@ -595,14 +606,14 @@ Proof.
   {
     intros c.
     mutatis mutandis in |- *.
-    ipso (Nat0.subtraction.saturating.truncation (Nat0.order.bottom _)).
+    ipso (Nat0.Law.subtraction.saturating.truncation (Nat0.Law.order.bottom _)).
   }
   ipso
     (scaling (fun (c : Nat0.Fast) (n : Nat0.Fast) . Nat0.Fast.sub.saturating n c)
       (fun (k : &K) . count k &y) &u &x &floor).
 Qed.
 
-(* Bag.Sorted.difference.congruence *)
+(* Bag.Sorted.Law.difference.congruence *)
 Theorem congruence
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
       (x : Sorted compare) (x' : Sorted compare) (y : Sorted compare) (y' : Sorted compare),
@@ -625,11 +636,11 @@ Proof.
   ipso &g.
 Qed.
 
-End difference. (* Bag.Sorted.difference *)
+End difference. (* Bag.Sorted.Law.difference *)
 
-Module inclusion. (* Bag.Sorted.inclusion *)
+Module inclusion. (* Bag.Sorted.Law.inclusion *)
 
-(* Bag.Sorted.inclusion.reflection *)
+(* Bag.Sorted.Law.inclusion.reflection *)
 Theorem reflection
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
       (x : Sorted compare) (y : Sorted compare),
@@ -639,7 +650,7 @@ Proof.
   let proof r
     : test.included &x &y = true
       <-> Map.Sorted.Annotated.Coincident Nat0.Fast.Zero (difference &x &y) (empty &compare)
-    := Map.Sorted.Annotated.coincidence.reflection Nat0.Fast.Zero (difference &x &y) (empty &compare).
+    := Map.Sorted.Annotated.Law.coincidence.reflection Nat0.Fast.Zero (difference &x &y) (empty &compare).
   divide et impera.
   - intros i a.
     modus aequans &r, &i |- k.
@@ -647,7 +658,7 @@ Proof.
     let proof e : count &a (difference &x &y) = count &a (empty &compare) := &k &a.
     leibniz (difference.specification &x &y &a), (emptiness.specification &compare &a) in &e.
     mutatis mutandis in &e |- *.
-    ipso (modus aequans (Nat0.subtraction.saturating.zero.specification _ _), &e).
+    ipso (modus aequans (Nat0.Law.subtraction.saturating.zero.specification _ _), &e).
   - intro l.
     lemma k : Map.Sorted.Annotated.Coincident Nat0.Fast.Zero (difference &x &y) (empty &compare).
     {
@@ -658,24 +669,24 @@ Proof.
         leibniz (difference.specification &x &y &a), (emptiness.specification &compare &a) in |- *.
         let proof h := &l &a.
         mutatis mutandis in &h |- *.
-        ipso (Nat0.subtraction.saturating.truncation &h).
+        ipso (Nat0.Law.subtraction.saturating.truncation &h).
       }
       ipso &g.
     }
     ipso (modus aequans &r, &k).
 Qed.
 
-(* Bag.Sorted.inclusion.reflexivity *)
+(* Bag.Sorted.Law.inclusion.reflexivity *)
 Theorem reflexivity
   : forall {K : Type} {compare : K -> K -> Comparison} (x : Sorted compare), Included x x.
 Proof.
   intros K compare x.
   simpl Included in |- *.
   intro a.
-  ipso (Closure.Reflexive.reflexivity (count &a &x)).
+  ipso (Closure.Reflexive.Law.reflexivity (count &a &x)).
 Qed.
 
-(* Bag.Sorted.inclusion.transitivity *)
+(* Bag.Sorted.Law.inclusion.transitivity *)
 Theorem transitivity
   : forall {K : Type} {compare : K -> K -> Comparison} (x : Sorted compare) (y : Sorted compare)
       (z : Sorted compare),
@@ -684,10 +695,10 @@ Proof.
   intros K compare x y z xy yz.
   simpl Included in &xy, &yz |- *.
   intro a.
-  ipso (Closure.Reflexive.transitivity _ _ _ (&xy &a) (&yz &a)).
+  ipso (Closure.Reflexive.Law.transitivity _ _ _ (&xy &a) (&yz &a)).
 Qed.
 
-(* Bag.Sorted.inclusion.bottom *)
+(* Bag.Sorted.Law.inclusion.bottom *)
 Theorem bottom
   : forall {K : Type} {compare : K -> K -> Comparison} (x : Sorted compare), Included (empty compare) x.
 Proof.
@@ -696,41 +707,41 @@ Proof.
   intro a.
   leibniz (emptiness.specification &compare &a) in |- *.
   mutatis mutandis in |- *.
-  ipso (Nat0.order.bottom (Nat0.Fast.convert.into.nat0 (count &a &x))).
+  ipso (Nat0.Law.order.bottom (Nat0.Fast.convert.into.nat0 (count &a &x))).
 Qed.
 
-End inclusion. (* Bag.Sorted.inclusion *)
+End inclusion. (* Bag.Sorted.Law.inclusion *)
 
-Module membership. (* Bag.Sorted.membership *)
+Module membership. (* Bag.Sorted.Law.membership *)
 
-(* Bag.Sorted.membership.specification *)
+(* Bag.Sorted.Law.membership.specification *)
 Theorem specification
   : forall {K : Type} {compare : K -> K -> Comparison} (a : K) (x : Sorted compare),
       test.member a x = true <-> ~ (count a x = Nat0.Fast.Zero).
 Proof.
   intros K compare a x.
-  ipso (Support.testing.reflection Nat0.Fast.Zero (count &a &x)).
+  ipso (Support.Law.testing.reflection Nat0.Fast.Zero (count &a &x)).
 Qed.
 
-(* Bag.Sorted.membership.reflection *)
+(* Bag.Sorted.Law.membership.reflection *)
 Theorem reflection
   : forall {K : Type} {compare : K -> K -> Comparison} (a : K) (x : Sorted compare),
       Assert (test.member a x) <-> Contains a x.
 Proof.
   intros K compare a x.
   ipso
-    (Biconditional.transitivity
-      (Assert.specification (test.member &a &x)) (membership.specification &a &x)).
+    (Biconditional.Law.transitivity
+      (Assert.Law.specification (test.member &a &x)) (membership.specification &a &x)).
 Qed.
 
 #[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Bag.Sorted.membership.reflection) :: known ().
+  fun () => constr:(@Bag.Sorted.Law.membership.reflection) :: known ().
 
-End membership. (* Bag.Sorted.membership *)
+End membership. (* Bag.Sorted.Law.membership *)
 
-Module distinct. (* Bag.Sorted.distinct *)
+Module distinct. (* Bag.Sorted.Law.distinct *)
 
-(* Bag.Sorted.distinct.specification *)
+(* Bag.Sorted.Law.distinct.specification *)
 Theorem specification
   : forall {K : Type} {compare : K -> K -> Comparison} (x : Sorted compare) (u : K),
       count u (distinct x)
@@ -738,13 +749,13 @@ Theorem specification
 Proof.
   intros K compare x u.
   ipso
-    (Map.Sorted.Annotated.mapping.specification Nat0.Fast.Zero Nat0.Fast.Zero
+    (Map.Sorted.Annotated.Law.mapping.specification Nat0.Fast.Zero Nat0.Fast.Zero
       (fun (n : Nat0.Fast) .
         Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (Support.test Nat0.Fast.Zero n))
       &u &x (Identity.reflexivity Nat0.Fast.Zero)).
 Qed.
 
-(* Bag.Sorted.distinct.congruence *)
+(* Bag.Sorted.Law.distinct.congruence *)
 Theorem congruence
   : forall {K : Type} {compare : K -> K -> Comparison} (x : Sorted compare) (x' : Sorted compare),
       Map.Sorted.Annotated.Coincident Nat0.Fast.Zero x x' ->
@@ -752,17 +763,17 @@ Theorem congruence
 Proof.
   intros K compare x x' h.
   ipso
-    (Map.Sorted.Annotated.mapping.congruence Nat0.Fast.Zero Nat0.Fast.Zero
+    (Map.Sorted.Annotated.Law.mapping.congruence Nat0.Fast.Zero Nat0.Fast.Zero
       (fun (n : Nat0.Fast) .
         Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (Support.test Nat0.Fast.Zero n))
       &x &x' (Identity.reflexivity Nat0.Fast.Zero) &h).
 Qed.
 
-End distinct. (* Bag.Sorted.distinct *)
+End distinct. (* Bag.Sorted.Law.distinct *)
 
-Module filtering. (* Bag.Sorted.filtering *)
+Module filtering. (* Bag.Sorted.Law.filtering *)
 
-(* Bag.Sorted.filtering.specification *)
+(* Bag.Sorted.Law.filtering.specification *)
 Theorem specification
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
       (p : K -> Bool) (x : Sorted compare) (u : K),
@@ -779,14 +790,14 @@ Proof.
   leibniz &e in |- *.
   match (&p &u) with | | end.
   - simpl Support.iverson in |- *.
-    match (Nat0.Fast.multiplication.identity (count &u &x)) with | _ r end.
+    match (Nat0.Fast.Law.multiplication.identity (count &u &x)) with | _ r end.
     ipso &r.
   - simpl Support.iverson in |- *.
-    match (Nat0.Fast.multiplication.annihilation (count &u &x)) with | _ r end.
+    match (Nat0.Fast.Law.multiplication.annihilation (count &u &x)) with | _ r end.
     ipso &r.
 Qed.
 
-(* Bag.Sorted.filtering.congruence *)
+(* Bag.Sorted.Law.filtering.congruence *)
 Theorem congruence
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
       (p : K -> Bool) (x : Sorted compare) (x' : Sorted compare),
@@ -805,29 +816,29 @@ Proof.
   ipso &g.
 Qed.
 
-End filtering. (* Bag.Sorted.filtering *)
+End filtering. (* Bag.Sorted.Law.filtering *)
 
-Module size. (* Bag.Sorted.size *)
+Module size. (* Bag.Sorted.Law.size *)
 
-(* Bag.Sorted.size.emptiness *)
+(* Bag.Sorted.Law.size.emptiness *)
 Theorem emptiness
   : forall {K : Type} (compare : K -> K -> Comparison), size (empty compare) = Nat0.Fast.Zero.
 Proof.
   intros K compare.
-  ipso (Map.Sorted.Annotated.sum.emptiness &compare Nat0.Fast.add Nat0.Fast.Zero).
+  ipso (Map.Sorted.Annotated.Law.sum.emptiness &compare Nat0.Fast.add Nat0.Fast.Zero).
 Qed.
 
-(* Bag.Sorted.size.additivity *)
+(* Bag.Sorted.Law.size.additivity *)
 Theorem additivity
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
       (x : Sorted compare) (y : Sorted compare),
       size (union x y) = size x + size y.
 Proof.
   intros K compare lt C x y.
-  ipso (@Map.Sorted.Annotated.sum.additivity &K &compare &lt &C Nat0.Fast Nat0.Fast.add Nat0.Fast.Zero _ &x &y).
+  ipso (@Map.Sorted.Annotated.Law.sum.additivity &K &compare &lt &C Nat0.Fast Nat0.Fast.add Nat0.Fast.Zero _ &x &y).
 Qed.
 
-(* Bag.Sorted.size.insertion *)
+(* Bag.Sorted.Law.size.insertion *)
 Theorem insertion
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
       (a : K) (x : Sorted compare),
@@ -849,31 +860,31 @@ Proof.
         (union.specification (singleton &compare &a) &x &u),
         (singleton.specification &compare &a &u)
         in |- *.
-      ipso (Nat0.Fast.addition.commutativity _ _).
+      ipso (Nat0.Fast.Law.addition.commutativity _ _).
     }
     ipso &g.
   }
   let proof s : size (insert &a &x) = size (union (singleton &compare &a) &x)
-    := @Map.Sorted.Annotated.sum.congruence
+    := @Map.Sorted.Annotated.Law.sum.congruence
          &K &compare &lt &C Nat0.Fast Nat0.Fast.add Nat0.Fast.Zero _ _ _ &k.
   leibniz &s, (size.additivity (singleton &compare &a) &x) in |- *.
   let proof o : size (singleton &compare &a) = Nat0.Fast.Positive Nat.Fast.Unity
     := Identity.reflexivity _.
   leibniz &o in |- *.
   mutatis mutandis in |- *.
-  ipso (symm (Nat0.incrementation.specification (Nat0.Fast.convert.into.nat0 (size &x)))).
+  ipso (symm (Nat0.Law.incrementation.specification (Nat0.Fast.convert.into.nat0 (size &x)))).
 Qed.
 
-End size. (* Bag.Sorted.size *)
+End size. (* Bag.Sorted.Law.size *)
 
-Module conversion. (* Bag.Sorted.conversion *)
+Module conversion. (* Bag.Sorted.Law.conversion *)
 
-Module from. (* Bag.Sorted.conversion.from *)
+Module from. (* Bag.Sorted.Law.conversion.from *)
 
 (* Inserting the elements of [l] into [x] adds their count to the count in
  * [x].
  *)
-(* Bag.Sorted.conversion.from.accumulation *)
+(* Bag.Sorted.Law.conversion.from.accumulation *)
 Lemma accumulation
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
       (u : K) (l : List K) (x : Sorted compare),
@@ -884,7 +895,7 @@ Proof.
   match &l with | | a l' by IH end per List.induction.
   - intro x.
     simpl List.fold.left, List.count in |- *.
-    match (Nat0.Fast.addition.identity (count &u &x)) with | _ r end.
+    match (Nat0.Fast.Law.addition.identity (count &u &x)) with | _ r end.
     ipso &r.
   - intro x.
     let proof f
@@ -895,20 +906,20 @@ Proof.
       : List.count (fun (b : &K) . Ordered.equal_to &compare b &u) (&a :: &l')
         = List.count (fun (b : &K) . Ordered.equal_to &compare b &u) (&a :: [])
           + List.count (fun (b : &K) . Ordered.equal_to &compare b &u) &l'
-      := List.counting.additivity.over.concatenation _ (&a :: []) &l'.
+      := List.Law.counting.additivity.over.concatenation _ (&a :: []) &l'.
     let proof s
       : List.count (fun (b : &K) . Ordered.equal_to &compare b &u) (&a :: [])
         = Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (Ordered.equal_to &compare &a &u)
-      := List.counting.replication _ (Nat0.Fast.Positive Nat.Fast.Unity) &a.
+      := List.Law.counting.replication _ (Nat0.Fast.Positive Nat.Fast.Unity) &a.
     leibniz &f, (&IH (insert &a &x)), (insertion.specification &a &x &u), &e, &s in |- *.
     ipso
-      (Nat0.Fast.addition.associativity
+      (Nat0.Fast.Law.addition.associativity
         (count &u &x)
         (Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (Ordered.equal_to &compare &a &u))
         (List.count (fun (b : &K) . Ordered.equal_to &compare b &u) &l')).
 Qed.
 
-(* Bag.Sorted.conversion.from.specification *)
+(* Bag.Sorted.Law.conversion.from.specification *)
 Theorem specification
   : forall {K : Type} (compare : K -> K -> Comparison) {lt : K -> K -> Prop} {C : Ordered compare lt}
       (l : List K) (u : K),
@@ -919,16 +930,16 @@ Proof.
   leibniz
     (conversion.from.accumulation &u &l (empty &compare)), (emptiness.specification &compare &u)
     in |- *.
-  match (Nat0.Fast.addition.identity (List.count (fun (b : &K) . Ordered.equal_to &compare b &u) &l))
+  match (Nat0.Fast.Law.addition.identity (List.count (fun (b : &K) . Ordered.equal_to &compare b &u) &l))
     with | z _ end.
   ipso &z.
 Qed.
 
-End from. (* Bag.Sorted.conversion.from *)
+End from. (* Bag.Sorted.Law.conversion.from *)
 
-Module into. (* Bag.Sorted.conversion.into *)
+Module into. (* Bag.Sorted.Law.conversion.into *)
 
-(* Bag.Sorted.conversion.into.specification *)
+(* Bag.Sorted.Law.conversion.into.specification *)
 Theorem specification
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
       (x : Sorted compare) (u : K),
@@ -942,7 +953,7 @@ Proof.
             Support.iverson Nat0.Fast.Zero (Product.second p)
               (Ordered.equal_to &compare (Product.first p) &u))
           (Map.Sorted.convert.into.list &x)
-    := @Map.Sorted.Annotated.annotation.expansion &K &compare &lt &C Nat0.Fast Nat0.Fast.add Nat0.Fast.Zero _ &u &x.
+    := @Map.Sorted.Annotated.Law.annotation.expansion &K &compare &lt &C Nat0.Fast Nat0.Fast.add Nat0.Fast.Zero _ &u &x.
   leibniz &e in |- *.
   simpl convert.into.list in |- *.
   let ps := Map.Sorted.convert.into.list &x in |- *.
@@ -960,7 +971,7 @@ Proof.
       := Identity.reflexivity _.
     leibniz &b in |- *.
     leibniz
-      (List.counting.additivity.over.concatenation
+      (List.Law.counting.additivity.over.concatenation
         (fun (b : &K) . Ordered.equal_to &compare b &u)
         (List.replicate (Product.second &q) (Product.first &q))
         (List.bind &ps'
@@ -972,36 +983,29 @@ Proof.
           (List.replicate (Product.second &q) (Product.first &q))
         = Support.iverson Nat0.Fast.Zero (Product.second &q)
             (Ordered.equal_to &compare (Product.first &q) &u)
-      := List.counting.replication _ (Product.second &q) (Product.first &q).
+      := List.Law.counting.replication _ (Product.second &q) (Product.first &q).
     leibniz &r in |- *.
     quod idem est.
 Qed.
 
-End into. (* Bag.Sorted.conversion.into *)
+End into. (* Bag.Sorted.Law.conversion.into *)
 
-End conversion. (* Bag.Sorted.conversion *)
+End conversion. (* Bag.Sorted.Law.conversion *)
 
-(* A bag walks as the list of its elements, each as many times as it occurs. *)
-Instance Bag_Sorted_iterable
-  : forall {K : Type} {compare : K -> K -> Comparison}, Iterable (Sorted compare) K :=
-  fun (K : Type) (compare : K -> K -> Comparison) .
-    ({| Iterable.State := List K
-      ; Iterable.seed := fun (x : Sorted compare) . convert.into.list x
-      ; Iterable.iterator :=
-          {| Iterator.next := fun (l : List K) . List.pop l ; Iterator.wf := List.wf |} |}).
+Module iteration. (* Bag.Sorted.Law.iteration *)
 
-Module iteration. (* Bag.Sorted.iteration *)
-
-(* Bag.Sorted.iteration.specification *)
+(* Bag.Sorted.Law.iteration.specification *)
 Theorem specification
   : forall {K : Type} {compare : K -> K -> Comparison} (x : Sorted compare),
       List.convert.from.iterator (Iterable.seed x) = convert.into.list x.
 Proof.
   intros K compare x.
-  ipso (List.conversion.iterator.identity (convert.into.list &x)).
+  ipso (List.Law.conversion.iterator.identity (convert.into.list &x)).
 Qed.
 
-End iteration. (* Bag.Sorted.iteration *)
+End iteration. (* Bag.Sorted.Law.iteration *)
+
+End Law. (* Bag.Sorted.Law *)
 
 End Sorted. (* Bag.Sorted *)
 
@@ -1037,11 +1041,11 @@ Instance Bag_Sorted_container
   fun (K : Type) (compare : K -> K -> Comparison) (lt : K -> K -> Prop) (C : Ordered compare lt) .
     ({| Lattice.pre :=
           {| Order.Pre.reflexivity :=
-              {| Reflexive.reflexivity := Bag.Sorted.inclusion.reflexivity |}
+              {| Reflexive.reflexivity := Bag.Sorted.Law.inclusion.reflexivity |}
           ; Order.Pre.transitivity :=
-              {| Transitive.transitivity := Bag.Sorted.inclusion.transitivity |} |}
-      ; Lattice.infimum := @Bag.Sorted.intersection.infimum K compare lt C
-      ; Lattice.supremum := Bag.Sorted.supremum.characterization |}).
+              {| Transitive.transitivity := Bag.Sorted.Law.inclusion.transitivity |} |}
+      ; Lattice.infimum := @Bag.Sorted.Law.intersection.infimum K compare lt C
+      ; Lattice.supremum := Bag.Sorted.Law.supremum.characterization |}).
 
 (* The empty bag is included in every bag. *)
 #[export] Instance Bag_Sorted_intersection_supremum_bounded_below_lattice
@@ -1050,7 +1054,7 @@ Instance Bag_Sorted_container
         (@Bag.Sorted.supremum K compare lt C) (Bag.Sorted.empty compare) :=
   fun (K : Type) (compare : K -> K -> Comparison) (lt : K -> K -> Prop) (C : Ordered compare lt) .
     ({| Lattice.Bounded.Below.lattice := Bag_Sorted_intersection_supremum_lattice
-      ; Lattice.Bounded.Below.bottom := Bag.Sorted.inclusion.bottom |}).
+      ; Lattice.Bounded.Below.bottom := Bag.Sorted.Law.inclusion.bottom |}).
 
 #[export] Instance Bag_Sorted_intersection_supremum_distributive_lattice
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt},
@@ -1059,4 +1063,4 @@ Instance Bag_Sorted_container
   fun (K : Type) (compare : K -> K -> Comparison) (lt : K -> K -> Prop) (C : Ordered compare lt) .
     ({| Lattice.Distributive.lattice := Bag_Sorted_intersection_supremum_lattice
       ; Lattice.Distributive.distributivity :=
-          @Bag.Sorted.supremum.left.distributivity.intersection K compare lt C |}).
+          @Bag.Sorted.Law.supremum.left.distributivity.intersection K compare lt C |}).

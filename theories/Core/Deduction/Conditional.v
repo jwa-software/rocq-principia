@@ -12,11 +12,13 @@ Notation "A -> B" := (forall (_ : A), B)
   : principia_type_scope.
 
 (* No type is declared for [->], so the module carries the connective's
- * name by itself; its laws read [Conditional.transitivity].
+ * name by itself; its laws read [Conditional.Law.transitivity].
  *)
 Module Conditional. (* Conditional *)
 
-(* Conditional.reflexivity *)
+Module Law. (* Conditional.Law *)
+
+(* Conditional.Law.reflexivity *)
 Theorem reflexivity : forall {A : Prop}, A -> A.
 Proof.
   intro A.
@@ -24,7 +26,7 @@ Proof.
   ipso a.
 Qed.
 
-(* Conditional.transitivity *)
+(* Conditional.Law.transitivity *)
 Theorem transitivity
   : forall {A : Prop} {B : Prop} {C : Prop}, (A -> B) -> (B -> C) -> (A -> C).
 Proof.
@@ -41,7 +43,7 @@ Qed.
  * about [->]: weakening, contraction and exchange.
  *)
 
-(* Conditional.weakening *)
+(* Conditional.Law.weakening *)
 Theorem weakening : forall {A : Prop} {B : Prop}, A -> B -> A.
 Proof.
   intros A B.
@@ -50,7 +52,7 @@ Proof.
   ipso a.
 Qed.
 
-(* Conditional.contraction *)
+(* Conditional.Law.contraction *)
 Theorem contraction
   : forall {A : Prop} {B : Prop}, (A -> A -> B) -> A -> B.
 Proof.
@@ -61,7 +63,7 @@ Proof.
 Qed.
 
 (* Its own converse: applying it twice restores the order. *)
-(* Conditional.exchange *)
+(* Conditional.Law.exchange *)
 Theorem exchange
   : forall {A : Prop} {B : Prop} {C : Prop}, (A -> B -> C) -> B -> A -> C.
 Proof.
@@ -72,10 +74,12 @@ Proof.
   ipso (f a b).
 Qed.
 
+End Law. (* Conditional.Law *)
+
 (* Two laws of [->] are stated higher up, each in a second module of this
  * name in the lowest file that knows both connectives:
- * [Conditional.congruence] in [Core.Deduction.Biconditional] and
- * [Conditional.exclusion.abjunction] in [Core.Deduction.Abjunction].
+ * [Conditional.Law.congruence] in [Core.Deduction.Biconditional] and
+ * [Conditional.Law.exclusion.abjunction] in [Core.Deduction.Abjunction].
  *)
 
 End Conditional. (* Conditional *)

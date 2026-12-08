@@ -48,13 +48,6 @@ Definition bits := 10000%nat_fast.
 (* U16.Width.modulus *)
 Definition modulus := Word.W16.modulus.
 
-Module modulus. (* U16.Width.modulus *)
-
-(* U16.Width.modulus.specification *)
-Definition specification := Word.W16.modulus.specification.
-
-End modulus. (* U16.Width.modulus *)
-
 Module convert. (* U16.Width.convert *)
 
 Module into. (* U16.Width.convert.into *)
@@ -90,25 +83,68 @@ Definition right := Word.W16.shift.right.
 
 End shift. (* U16.Width.shift *)
 
-Module conversion. (* U16.Width.conversion *)
+Module Law. (* U16.Width.Law *)
 
-(* U16.Width.conversion.boundedness *)
-Definition boundedness := Word.W16.conversion.nat0.fast.boundedness.
-(* U16.Width.conversion.reduction *)
-Definition reduction := Word.W16.conversion.nat0.fast.reduction.
-(* U16.Width.conversion.section *)
-Definition section := Word.W16.conversion.nat0.fast.section.
+Module modulus. (* U16.Width.Law.modulus *)
 
-Module shifting. (* U16.Width.conversion.shifting *)
+(* U16.Width.Law.modulus.specification *)
+Theorem specification
+  : Nat0.Fast.Positive modulus = Nat0.Fast.shift.left 1%nat0_fast (Nat0.Fast.Positive bits).
+Proof.
+  ipso Word.W16.Law.modulus.specification.
+Qed.
 
-(* U16.Width.conversion.shifting.left *)
-Definition left := Word.W16.conversion.nat0.fast.shifting.left.
-(* U16.Width.conversion.shifting.right *)
-Definition right := Word.W16.conversion.nat0.fast.shifting.right.
+End modulus. (* U16.Width.Law.modulus *)
 
-End shifting. (* U16.Width.conversion.shifting *)
+Module conversion. (* U16.Width.Law.conversion *)
 
-End conversion. (* U16.Width.conversion *)
+(* U16.Width.Law.conversion.boundedness *)
+Theorem boundedness
+  : forall (x : Bits), (convert.into.nat0.fast x < Nat0.Fast.Positive modulus)%nat0_fast.
+Proof.
+  ipso Word.W16.Law.conversion.nat0.fast.boundedness.
+Qed.
+
+(* U16.Width.Law.conversion.reduction *)
+Theorem reduction
+  : forall (n : Nat0.Fast),
+      convert.into.nat0.fast (convert.from.nat0.fast n) = (n %. modulus)%nat0_fast.
+Proof.
+  ipso Word.W16.Law.conversion.nat0.fast.reduction.
+Qed.
+
+(* U16.Width.Law.conversion.section *)
+Theorem section
+  : forall (x : Bits), convert.from.nat0.fast (convert.into.nat0.fast x) = x.
+Proof.
+  ipso Word.W16.Law.conversion.nat0.fast.section.
+Qed.
+
+Module shifting. (* U16.Width.Law.conversion.shifting *)
+
+(* U16.Width.Law.conversion.shifting.left *)
+Theorem left
+  : forall (x : Bits) (k : Nat0.Fast),
+      (convert.into.nat0.fast (shift.left x k)
+        = Nat0.Fast.shift.left (convert.into.nat0.fast x) k %. modulus)%nat0_fast.
+Proof.
+  ipso Word.W16.Law.conversion.nat0.fast.shifting.left.
+Qed.
+
+(* U16.Width.Law.conversion.shifting.right *)
+Theorem right
+  : forall (x : Bits) (k : Nat0.Fast),
+      convert.into.nat0.fast (shift.right x k)
+      = Nat0.Fast.shift.right (convert.into.nat0.fast x) k.
+Proof.
+  ipso Word.W16.Law.conversion.nat0.fast.shifting.right.
+Qed.
+
+End shifting. (* U16.Width.Law.conversion.shifting *)
+
+End conversion. (* U16.Width.Law.conversion *)
+
+End Law. (* U16.Width.Law *)
 
 End Width. (* U16.Width *)
 
@@ -167,9 +203,9 @@ Local Open Scope principia_u16_scope.
 
 Instance U16_ordered
   : Ordered compare (<) :=
-  {| Ordered.transitivity := @order.strict.transitivity
-   ; Ordered.specification := comparison.specification
-   ; Ordered.antisymmetry := comparison.antisymmetry |}.
+  {| Ordered.transitivity := @U16.Law.order.strict.transitivity
+   ; Ordered.specification := U16.Law.comparison.specification
+   ; Ordered.antisymmetry := U16.Law.comparison.antisymmetry |}.
 
 End U16. (* U16 *)
 
@@ -196,27 +232,27 @@ Existing Instance U16.U16_ordered.
 Instance U16_add_monoid
   : Monoid U16.add U16.Zero :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := U16.addition.associativity |}
-   ; Monoid.identity := U16.addition.identity |}.
+      {| Semi.Group.associativity := U16.Law.addition.associativity |}
+   ; Monoid.identity := U16.Law.addition.identity |}.
 
 Instance U16_mul_monoid
   : Monoid U16.mul U16.One :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := U16.multiplication.associativity |}
-   ; Monoid.identity := U16.multiplication.identity |}.
+      {| Semi.Group.associativity := U16.Law.multiplication.associativity |}
+   ; Monoid.identity := U16.Law.multiplication.identity |}.
 
 Instance U16_add_commutative
   : Commutative U16.add :=
-  {| Commutative.commutativity := U16.addition.commutativity |}.
+  {| Commutative.commutativity := U16.Law.addition.commutativity |}.
 
 Instance U16_mul_commutative
   : Commutative U16.mul :=
-  {| Commutative.commutativity := U16.multiplication.commutativity |}.
+  {| Commutative.commutativity := U16.Law.multiplication.commutativity |}.
 
 Instance U16_add_group
   : Group U16.add U16.Zero U16.negate :=
   {| Group.monoid := U16_add_monoid
-   ; Group.inverse := U16.addition.inverse |}.
+   ; Group.inverse := U16.Law.addition.inverse |}.
 
 Instance U16_add_abelian_group
   : Group.Abelian U16.add U16.Zero U16.negate :=
@@ -227,4 +263,4 @@ Instance U16_ring
   : Ring U16.add U16.Zero U16.negate U16.mul U16.One :=
   {| Ring.abelian_group := U16_add_abelian_group
    ; Ring.monoid := U16_mul_monoid
-   ; Ring.distributivity := U16.multiplication.distributivity.over.addition |}.
+   ; Ring.distributivity := U16.Law.multiplication.distributivity.over.addition |}.

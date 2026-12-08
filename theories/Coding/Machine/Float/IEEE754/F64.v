@@ -65,26 +65,6 @@ Definition maximum := 1111111111%b.
 (* [Bin.Signed] *)
 Definition minimum := (-1111111110)%b.
 
-Module maximum. (* F64.Format.exponent.maximum *)
-
-(* F64.Format.exponent.maximum.specification *)
-Theorem specification : exponent.maximum = bias.
-Proof.
-  quod idem est.
-Qed.
-
-End maximum. (* F64.Format.exponent.maximum *)
-
-Module minimum. (* F64.Format.exponent.minimum *)
-
-(* F64.Format.exponent.minimum.specification *)
-Theorem specification : exponent.minimum = (1 - exponent.maximum)%b.
-Proof.
-  quod idem est.
-Qed.
-
-End minimum. (* F64.Format.exponent.minimum *)
-
 End exponent. (* F64.Format.exponent *)
 
 Module convert. (* F64.Format.convert *)
@@ -119,49 +99,90 @@ End convert. (* F64.Format.convert *)
 (* [Nat.Fast] *)
 Definition modulus := U64.modulus.
 
-Module precision. (* F64.Format.precision *)
+Module Law. (* F64.Format.Law *)
 
-(* F64.Format.precision.specification *)
+Module exponent. (* F64.Format.Law.exponent *)
+
+Module maximum. (* F64.Format.Law.exponent.maximum *)
+
+(* F64.Format.Law.exponent.maximum.specification *)
+Theorem specification : exponent.maximum = bias.
+Proof.
+  quod idem est.
+Qed.
+
+End maximum. (* F64.Format.Law.exponent.maximum *)
+
+Module minimum. (* F64.Format.Law.exponent.minimum *)
+
+(* F64.Format.Law.exponent.minimum.specification *)
+Theorem specification : exponent.minimum = (1 - exponent.maximum)%b.
+Proof.
+  quod idem est.
+Qed.
+
+End minimum. (* F64.Format.Law.exponent.minimum *)
+
+End exponent. (* F64.Format.Law.exponent *)
+
+Module precision. (* F64.Format.Law.precision *)
+
+(* F64.Format.Law.precision.specification *)
 Theorem specification : precision = (++ width.significand.trailing)%nat_fast.
 Proof.
   quod idem est.
 Qed.
 
-End precision. (* F64.Format.precision *)
+End precision. (* F64.Format.Law.precision *)
 
-Module bias. (* F64.Format.bias *)
+Module bias. (* F64.Format.Law.bias *)
 
-(* F64.Format.bias.specification *)
+(* F64.Format.Law.bias.specification *)
 Theorem specification : (10 * (++ bias) = 10 ^ width.exponent)%nat_fast.
 Proof.
   quod idem est.
 Qed.
 
-End bias. (* F64.Format.bias *)
+End bias. (* F64.Format.Law.bias *)
 
-Module modulus. (* F64.Format.modulus *)
+Module modulus. (* F64.Format.Law.modulus *)
 
-(* F64.Format.modulus.specification *)
+(* F64.Format.Law.modulus.specification *)
 Theorem specification
   : modulus = (10 * 10 ^ width.exponent * 10 ^ width.significand.trailing)%nat_fast.
 Proof.
   quod idem est.
 Qed.
 
-End modulus. (* F64.Format.modulus *)
+End modulus. (* F64.Format.Law.modulus *)
 
-Module conversion. (* F64.Format.conversion *)
+Module conversion. (* F64.Format.Law.conversion *)
 
-(* F64.Format.conversion.boundedness *)
-Definition boundedness := U64.conversion.boundedness.
+(* F64.Format.Law.conversion.boundedness *)
+Theorem boundedness
+  : forall (x : Bits), (convert.into.nat0.fast x < Nat0.Fast.Positive modulus)%nat0_fast.
+Proof.
+  ipso U64.Law.conversion.boundedness.
+Qed.
 
-(* F64.Format.conversion.reduction *)
-Definition reduction := U64.conversion.reduction.
+(* F64.Format.Law.conversion.reduction *)
+Theorem reduction
+  : forall (n : Nat0.Fast),
+      convert.into.nat0.fast (convert.from.nat0.fast n) = (n %. modulus)%nat0_fast.
+Proof.
+  ipso U64.Law.conversion.reduction.
+Qed.
 
-(* F64.Format.conversion.section *)
-Definition section := U64.conversion.section.
+(* F64.Format.Law.conversion.section *)
+Theorem section
+  : forall (x : Bits), convert.from.nat0.fast (convert.into.nat0.fast x) = x.
+Proof.
+  ipso U64.Law.conversion.section.
+Qed.
 
-End conversion. (* F64.Format.conversion *)
+End conversion. (* F64.Format.Law.conversion *)
+
+End Law. (* F64.Format.Law *)
 
 End Format. (* F64.Format *)
 
@@ -171,9 +192,9 @@ Abbreviation F64 := T.
 
 Instance F64_ordered
   : Ordered compare.totalOrder totalOrder.LessThan :=
-  {| Ordered.transitivity  := comparison.totalOrder.transitivity
-   ; Ordered.specification := comparison.totalOrder.specification
-   ; Ordered.antisymmetry  := comparison.totalOrder.antisymmetry |}.
+  {| Ordered.transitivity  := F64.Law.comparison.totalOrder.transitivity
+   ; Ordered.specification := F64.Law.comparison.totalOrder.specification
+   ; Ordered.antisymmetry  := F64.Law.comparison.totalOrder.antisymmetry |}.
 
 End F64. (* F64 *)
 

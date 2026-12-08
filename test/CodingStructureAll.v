@@ -20,12 +20,12 @@ Example coding_structure_all_delivers_tuple_get
 Example coding_structure_all_delivers_tuple_shared_law
   : forall (types1 : List Type) (types2 : List Type) (x : Tuple types1) (y : Tuple types2),
       Tuple.split (Tuple.concat x y) = Product.introduction x y
-  := @Tuple.splitting.inversion.concatenation.
+  := @Tuple.Law.splitting.inversion.concatenation.
 
 Example coding_structure_all_delivers_tuple_projection
   : forall (A : Type) (types : List Type) (x : Tuple (A :: types)%list),
       Product.introduction (Tuple.first x) (Tuple.rest x) = x
-  := @Tuple.projection.surjectivity.
+  := @Tuple.Law.projection.surjectivity.
 
 Example coding_structure_all_delivers_array
   : Array (Nat0.Positive (Nat.Successor Nat.One)) Nat0
@@ -38,22 +38,22 @@ Example coding_structure_all_delivers_array_is_the_fixed_list
 Example coding_structure_all_delivers_array_making
   : forall (n : Nat0) (A : Type) (a : A),
       Array.convert.into.list (Array.make n a) = List.replicate (Nat0.Fast.convert.from.nat0 n) a
-  := @Array.making.conversion.
+  := @Array.Law.making.conversion.
 
 Example coding_structure_all_delivers_array_setting_retrieval
   : forall (n : Nat0) (A : Type) (x : Array n A) (i : Nat0.Fast) (b : A),
       Array.get (Array.set x i b) i = Option.map (fun (_ : A) . b) (Array.get x i)
-  := @Array.setting.retrieval.
+  := @Array.Law.setting.retrieval.
 
 Example coding_structure_all_delivers_array_setting_independence
   : forall (n : Nat0) (A : Type) (x : Array n A) (i : Nat0.Fast) (j : Nat0.Fast) (b : A),
       ~ (i = j) -> Array.get (Array.set x i b) j = Array.get x j
-  := @Array.setting.independence.
+  := @Array.Law.setting.independence.
 
 Example coding_structure_all_delivers_array_shared_law
   : forall (n : Nat0) (A : Type) (x : Array n A),
       Array.convert.from.list n (Array.convert.into.list x) = Some x
-  := @Array.conversion.list.retraction.
+  := @Array.Law.conversion.list.retraction.
 
 Example coding_structure_all_delivers_stack_is_the_list
   : forall (A : Type), Stack A = List A
@@ -66,7 +66,7 @@ Example coding_structure_all_computes_stack
 Example coding_structure_all_delivers_stack_popping_inversion_pushing
   : forall (A : Type) (a : A) (s : Stack A),
       Stack.pop (Stack.push a s) = Some (Product.introduction a s)
-  := @Stack.popping.inversion.pushing.
+  := @Stack.Law.popping.inversion.pushing.
 
 Example coding_structure_all_computes_queue_pop
   : Option.map Product.first
@@ -83,7 +83,7 @@ Example coding_structure_all_delivers_queue_popping_conversion
   : forall (A : Type) (q : Queue A),
       Option.map (Product.map.second Queue.convert.into.list) (Queue.pop q)
       = List.pop (Queue.convert.into.list q)
-  := @Queue.popping.conversion.
+  := @Queue.Law.popping.conversion.
 
 Example coding_structure_all_delivers_queue_contains
   : forall (A : Type) (a : A) (q : Queue A),
@@ -108,7 +108,7 @@ Example coding_structure_all_computes_queue_iterable
 Example coding_structure_all_delivers_queue_iteration_specification
   : forall (A : Type) (q : Queue A),
       List.convert.from.iterator (Iterable.seed q) = Queue.convert.into.list q
-  := @Queue.iteration.specification.
+  := @Queue.Law.iteration.specification.
 
 Example coding_structure_all_delivers_queue_membership_notation
   : (Queue.push 2%n0 (Queue.push 1%n0 Queue.empty) contains_member 2%n0)%container.
@@ -144,12 +144,12 @@ Example coding_structure_all_delivers_queue_de_pushing_front_conversion
   : forall (A : Type) (a : A) (d : Queue.DE A),
       Queue.DE.convert.into.list (Queue.DE.push.front a d)
       = (a :: Queue.DE.convert.into.list d)%list
-  := @Queue.DE.pushing.front.conversion.
+  := @Queue.DE.Law.pushing.front.conversion.
 
 Example coding_structure_all_delivers_queue_de_retrieval_rear_conversion
   : forall (A : Type) (d : Queue.DE A),
       Queue.DE.top.rear d = List.last (Queue.DE.convert.into.list d)
-  := @Queue.DE.retrieval.rear.conversion.
+  := @Queue.DE.Law.retrieval.rear.conversion.
 
 Example coding_structure_all_delivers_queue_de_contains
   : forall (A : Type) (a : A) (d : Queue.DE A),
@@ -178,7 +178,7 @@ Example coding_structure_all_computes_queue_de_iterable
 Example coding_structure_all_delivers_queue_de_iteration_specification
   : forall (A : Type) (d : Queue.DE A),
       List.convert.from.iterator (Iterable.seed d) = Queue.DE.convert.into.list d
-  := @Queue.DE.iteration.specification.
+  := @Queue.DE.Law.iteration.specification.
 
 Example coding_structure_all_delivers_queue_de_membership_notation
   : (Queue.DE.push.rear 2%n0 (Queue.DE.push.front 1%n0 Queue.DE.empty)
@@ -207,7 +207,7 @@ Example coding_structure_all_delivers_queue_priority_shared_law
       forall (h : Queue.Priority A) (m : A),
         Queue.Priority.Min.Ordered le h -> Queue.Priority.top h = Some m
         -> Queue.Priority.All (fun (b : A) . le m b = true) h
-  := @Tree.Heap.Min.top.minimality.
+  := @Tree.Heap.Min.Law.top.minimality.
 
 Example coding_structure_all_computes_queue_test_member
   : Queue.test.member (C := Comparable.Bool_comparable) Bool.false
@@ -221,7 +221,7 @@ Example coding_structure_all_computes_queue_test_member
 Example coding_structure_all_delivers_queue_membership_reflection
   : forall (A : Type) (C : Comparable.Comparable.T A) (a : A) (q : Queue A),
       Assert.Assert (Queue.test.member a q) <-> Queue.Contains a q
-  := @Queue.membership.reflection.
+  := @Queue.Law.membership.reflection.
 
 Example coding_structure_all_computes_queue_de_test_member
   : Queue.DE.test.member (C := Comparable.Bool_comparable) Bool.false
@@ -244,9 +244,9 @@ Example coding_structure_all_computes_queue_priority_test_member
 Example coding_structure_all_delivers_queue_priority_membership_reflection
   : forall (A : Type) (C : Comparable.Comparable.T A) (a : A) (h : Queue.Priority A),
       Assert.Assert (Queue.Priority.test.member a h) <-> Queue.Priority.Contains a h
-  := @Queue.Priority.membership.reflection.
+  := @Queue.Priority.Law.membership.reflection.
 
 Example coding_structure_all_delivers_queue_de_membership_reflection
   : forall (A : Type) (C : Comparable.Comparable.T A) (a : A) (d : Queue.DE A),
       Assert.Assert (Queue.DE.test.member a d) <-> Queue.DE.Contains a d
-  := @Queue.DE.membership.reflection.
+  := @Queue.DE.Law.membership.reflection.

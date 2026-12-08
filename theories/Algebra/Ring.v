@@ -25,11 +25,13 @@ Class T {A : Type}
 
 Abbreviation Ring := T.
 
+Module Law. (* Ring.Law *)
+
 (* The field of [Semi.Ring], so that every ring is an instance of it:
  * [mul zero x] is [mul (add zero zero) x], twice itself, and the only
  * value that is twice itself in a group is its identity.
  *)
-(* Ring.annihilation *)
+(* Ring.Law.annihilation *)
 Theorem annihilation
   : forall {A : Type} {add : A -> A -> A} {zero : A} {negate : A -> A}
       {mul : A -> A -> A} {one : A} {R : Ring add zero negate mul one} (x : A),
@@ -41,12 +43,12 @@ Proof.
   leibniz &z in l.
   leibniz &z in r.
   divide et impera.
-  - ipso (Monoid.identity.criterion.idempotence (Identity.symmetry &r)).
-  - ipso (Monoid.identity.criterion.idempotence (Identity.symmetry &l)).
+  - ipso (Monoid.Law.identity.criterion.idempotence (Identity.symmetry &r)).
+  - ipso (Monoid.Law.identity.criterion.idempotence (Identity.symmetry &l)).
 Qed.
 
 (* [x] is [mul one x], which is [mul zero x], which is [zero]. *)
-(* Ring.triviality *)
+(* Ring.Law.triviality *)
 Theorem triviality
   : forall {A : Type} {add : A -> A -> A} {zero : A} {negate : A -> A}
       {mul : A -> A -> A} {one : A} {R : Ring add zero negate mul one} (x : A),
@@ -59,14 +61,14 @@ Proof.
   ipso &a.
 Qed.
 
-Module multiplication. (* Ring.multiplication *)
+Module multiplication. (* Ring.Law.multiplication *)
 
-Module left. (* Ring.multiplication.left *)
+Module left. (* Ring.Law.multiplication.left *)
 
 (* [add (mul x y) (mul (negate x) y)] is [mul zero y], so the second
  * summand is the inverse of the first.
  *)
-(* Ring.multiplication.left.negation *)
+(* Ring.Law.multiplication.left.negation *)
 Theorem negation
   : forall {A : Type} {add : A -> A -> A} {zero : A} {negate : A -> A}
       {mul : A -> A -> A} {one : A} {R : Ring add zero negate mul one} (x : A) (y : A),
@@ -83,14 +85,14 @@ Proof.
       = &mul &zero &y                    per &i
       = &zero                            per &a.
   }
-  ipso (Group.inversion.uniqueness.right &sum).
+  ipso (Group.Law.inversion.uniqueness.right &sum).
 Qed.
 
-End left. (* Ring.multiplication.left *)
+End left. (* Ring.Law.multiplication.left *)
 
-Module right. (* Ring.multiplication.right *)
+Module right. (* Ring.Law.multiplication.right *)
 
-(* Ring.multiplication.right.negation *)
+(* Ring.Law.multiplication.right.negation *)
 Theorem negation
   : forall {A : Type} {add : A -> A -> A} {zero : A} {negate : A -> A}
       {mul : A -> A -> A} {one : A} {R : Ring add zero negate mul one} (x : A) (y : A),
@@ -107,19 +109,19 @@ Proof.
       = &mul &x &zero                    per &i
       = &zero                            per &a.
   }
-  ipso (Group.inversion.uniqueness.right &sum).
+  ipso (Group.Law.inversion.uniqueness.right &sum).
 Qed.
 
-End right. (* Ring.multiplication.right *)
+End right. (* Ring.Law.multiplication.right *)
 
-Module distributivity. (* Ring.multiplication.distributivity *)
+Module distributivity. (* Ring.Law.multiplication.distributivity *)
 
-Module over. (* Ring.multiplication.distributivity.over *)
+Module over. (* Ring.Law.multiplication.distributivity.over *)
 
 (* Both sides in one law, as [distributivity] has them: each side needs the
  * negation law of the other.
  *)
-(* Ring.multiplication.distributivity.over.difference *)
+(* Ring.Law.multiplication.distributivity.over.difference *)
 Theorem difference
   : forall {A : Type} {add : A -> A -> A} {zero : A} {negate : A -> A}
       {mul : A -> A -> A} {one : A} {R : Ring add zero negate mul one}
@@ -136,13 +138,13 @@ Proof.
     quod idem est.
 Qed.
 
-End over. (* Ring.multiplication.distributivity.over *)
+End over. (* Ring.Law.multiplication.distributivity.over *)
 
-End distributivity. (* Ring.multiplication.distributivity *)
+End distributivity. (* Ring.Law.multiplication.distributivity *)
 
-Module negation. (* Ring.multiplication.negation *)
+Module negation. (* Ring.Law.multiplication.negation *)
 
-(* Ring.multiplication.negation.double *)
+(* Ring.Law.multiplication.negation.double *)
 Theorem double
   : forall {A : Type} {add : A -> A -> A} {zero : A} {negate : A -> A}
       {mul : A -> A -> A} {one : A} {R : Ring add zero negate mul one} (x : A) (y : A),
@@ -153,10 +155,10 @@ Proof.
     = &negate (&mul &x (&negate &y))   per multiplication.left.negation &x (&negate &y)
     = &negate (&negate (&mul &x &y))   per multiplication.right.negation &x &y
     = &mul &x &y
-        per Group.inversion.involution (op := &add) (&mul &x &y).
+        per Group.Law.inversion.involution (op := &add) (&mul &x &y).
 Qed.
 
-(* Ring.multiplication.negation.identity *)
+(* Ring.Law.multiplication.negation.identity *)
 Theorem identity
   : forall {A : Type} {add : A -> A -> A} {zero : A} {negate : A -> A}
       {mul : A -> A -> A} {one : A} {R : Ring add zero negate mul one},
@@ -168,15 +170,15 @@ Proof.
   ipso &l.
 Qed.
 
-End negation. (* Ring.multiplication.negation *)
+End negation. (* Ring.Law.multiplication.negation *)
 
-End multiplication. (* Ring.multiplication *)
+End multiplication. (* Ring.Law.multiplication *)
 
-Module negation. (* Ring.negation *)
+Module negation. (* Ring.Law.negation *)
 
-Module specification. (* Ring.negation.specification *)
+Module specification. (* Ring.Law.negation.specification *)
 
-(* Ring.negation.specification.left *)
+(* Ring.Law.negation.specification.left *)
 Theorem left
   : forall {A : Type} {add : A -> A -> A} {zero : A} {negate : A -> A}
       {mul : A -> A -> A} {one : A} {R : Ring add zero negate mul one} (x : A),
@@ -189,7 +191,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Ring.negation.specification.right *)
+(* Ring.Law.negation.specification.right *)
 Theorem right
   : forall {A : Type} {add : A -> A -> A} {zero : A} {negate : A -> A}
       {mul : A -> A -> A} {one : A} {R : Ring add zero negate mul one} (x : A),
@@ -202,9 +204,11 @@ Proof.
   quod idem est.
 Qed.
 
-End specification. (* Ring.negation.specification *)
+End specification. (* Ring.Law.negation.specification *)
 
-End negation. (* Ring.negation *)
+End negation. (* Ring.Law.negation *)
+
+End Law. (* Ring.Law *)
 
 End Ring. (* Ring *)
 
@@ -222,4 +226,4 @@ Instance Ring_semiring
     ({| Semi.Ring.abelian_monoid := Group_Abelian_abelian_monoid Ring.abelian_group
       ; Semi.Ring.monoid         := Ring.monoid
       ; Semi.Ring.distributivity := Ring.distributivity
-      ; Semi.Ring.annihilation   := Ring.annihilation |}).
+      ; Semi.Ring.annihilation   := Ring.Law.annihilation |}).

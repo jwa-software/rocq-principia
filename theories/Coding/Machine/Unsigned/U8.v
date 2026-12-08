@@ -91,7 +91,7 @@ Module modulus. (* U8.Width.Law.modulus *)
 Theorem specification
   : Nat0.Fast.Positive modulus = Nat0.Fast.shift.left 1%nat0_fast (Nat0.Fast.Positive bits).
 Proof.
-  ipso Word.W8.modulus.specification.
+  ipso Word.W8.Law.modulus.specification.
 Qed.
 
 End modulus. (* U8.Width.Law.modulus *)
@@ -102,7 +102,7 @@ Module conversion. (* U8.Width.Law.conversion *)
 Theorem boundedness
   : forall (x : Bits), (convert.into.nat0.fast x < Nat0.Fast.Positive modulus)%nat0_fast.
 Proof.
-  ipso Word.W8.conversion.nat0.fast.boundedness.
+  ipso Word.W8.Law.conversion.nat0.fast.boundedness.
 Qed.
 
 (* U8.Width.Law.conversion.reduction *)
@@ -110,14 +110,14 @@ Theorem reduction
   : forall (n : Nat0.Fast),
       convert.into.nat0.fast (convert.from.nat0.fast n) = (n %. modulus)%nat0_fast.
 Proof.
-  ipso Word.W8.conversion.nat0.fast.reduction.
+  ipso Word.W8.Law.conversion.nat0.fast.reduction.
 Qed.
 
 (* U8.Width.Law.conversion.section *)
 Theorem section
   : forall (x : Bits), convert.from.nat0.fast (convert.into.nat0.fast x) = x.
 Proof.
-  ipso Word.W8.conversion.nat0.fast.section.
+  ipso Word.W8.Law.conversion.nat0.fast.section.
 Qed.
 
 Module shifting. (* U8.Width.Law.conversion.shifting *)
@@ -128,7 +128,7 @@ Theorem left
       (convert.into.nat0.fast (shift.left x k)
         = Nat0.Fast.shift.left (convert.into.nat0.fast x) k %. modulus)%nat0_fast.
 Proof.
-  ipso Word.W8.conversion.nat0.fast.shifting.left.
+  ipso Word.W8.Law.conversion.nat0.fast.shifting.left.
 Qed.
 
 (* U8.Width.Law.conversion.shifting.right *)
@@ -137,7 +137,7 @@ Theorem right
       convert.into.nat0.fast (shift.right x k)
       = Nat0.Fast.shift.right (convert.into.nat0.fast x) k.
 Proof.
-  ipso Word.W8.conversion.nat0.fast.shifting.right.
+  ipso Word.W8.Law.conversion.nat0.fast.shifting.right.
 Qed.
 
 End shifting. (* U8.Width.Law.conversion.shifting *)

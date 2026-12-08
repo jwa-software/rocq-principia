@@ -21,14 +21,16 @@ Notation "~ A" := (Negation A)
 
 Module Negation. (* Negation *)
 
-Module De. (* Negation.De *)
+Module Law. (* Negation.Law *)
 
-Module Morgan. (* Negation.De.Morgan *)
+Module De. (* Negation.Law.De *)
+
+Module Morgan. (* Negation.Law.De.Morgan *)
 
 (* De Morgan: the negation of a disjunction is the conjunction of the
  * negations, in both directions.
  *)
-(* Negation.De.Morgan.disjunction *)
+(* Negation.Law.De.Morgan.disjunction *)
 Theorem disjunction
   : forall (A : Prop) (B : Prop), ~ (A \/ B) <-> ~ A /\ ~ B.
 Proof.
@@ -53,7 +55,7 @@ Qed.
  * [~ (A /\ B)] alone there is no telling which of [A] and [B] fails, so the
  * converse is not constructive.
  *)
-(* Negation.De.Morgan.conjunction *)
+(* Negation.Law.De.Morgan.conjunction *)
 Theorem conjunction
   : forall {A : Prop} {B : Prop}, ~ A \/ ~ B -> ~ (A /\ B).
 Proof.
@@ -70,7 +72,7 @@ Qed.
 (* De Morgan for [forsome], the disjunction over every [x]: no [x] satisfies
  * [P] exactly when each [x] fails it, in both directions.
  *)
-(* Negation.De.Morgan.existential *)
+(* Negation.Law.De.Morgan.existential *)
 Theorem existential
   : forall (A : Type) (P : A -> Prop), ~ (forsome (x : A), P x) <-> forall (x : A), ~ P x.
 Proof.
@@ -87,18 +89,18 @@ Proof.
     ipso (h x p).
 Qed.
 
-End Morgan. (* Negation.De.Morgan *)
+End Morgan. (* Negation.Law.De.Morgan *)
 
-End De. (* Negation.De *)
+End De. (* Negation.Law.De *)
 
 (* [left] and [right] say which side of the connective the second premise
  * speaks of, the first premise being the whole connective either way.
  *)
-Module elimination. (* Negation.elimination *)
+Module elimination. (* Negation.Law.elimination *)
 
-Module left. (* Negation.elimination.left *)
+Module left. (* Negation.Law.elimination.left *)
 
-(* Negation.elimination.left.disjunction *)
+(* Negation.Law.elimination.left.disjunction *)
 Theorem disjunction
   : forall {A : Prop} {B : Prop}, A \/ B -> ~ A -> B.
 Proof.
@@ -118,11 +120,11 @@ Proof.
   - ipso b.
 Qed.
 
-End left. (* Negation.elimination.left *)
+End left. (* Negation.Law.elimination.left *)
 
-Module right. (* Negation.elimination.right *)
+Module right. (* Negation.Law.elimination.right *)
 
-(* Negation.elimination.right.disjunction *)
+(* Negation.Law.elimination.right.disjunction *)
 Theorem disjunction
   : forall {A : Prop} {B : Prop}, A \/ B -> ~ B -> A.
 Proof.
@@ -141,15 +143,15 @@ Proof.
     ex f quodlibet.
 Qed.
 
-End right. (* Negation.elimination.right *)
+End right. (* Negation.Law.elimination.right *)
 
-End elimination. (* Negation.elimination *)
+End elimination. (* Negation.Law.elimination *)
 
-Module exclusion. (* Negation.exclusion *)
+Module exclusion. (* Negation.Law.exclusion *)
 
-Module left. (* Negation.exclusion.left *)
+Module left. (* Negation.Law.exclusion.left *)
 
-(* Negation.exclusion.left.conjunction *)
+(* Negation.Law.exclusion.left.conjunction *)
 Theorem conjunction
   : forall {A : Prop} {B : Prop}, ~ (A /\ B) -> A -> ~ B.
 Proof.
@@ -166,11 +168,11 @@ Proof.
   ipso (h (conjoin a, b)).
 Qed.
 
-End left. (* Negation.exclusion.left *)
+End left. (* Negation.Law.exclusion.left *)
 
-Module right. (* Negation.exclusion.right *)
+Module right. (* Negation.Law.exclusion.right *)
 
-(* Negation.exclusion.right.conjunction *)
+(* Negation.Law.exclusion.right.conjunction *)
 Theorem conjunction
   : forall {A : Prop} {B : Prop}, ~ (A /\ B) -> B -> ~ A.
 Proof.
@@ -187,13 +189,13 @@ Proof.
   ipso (h (conjoin a, b)).
 Qed.
 
-End right. (* Negation.exclusion.right *)
+End right. (* Negation.Law.exclusion.right *)
 
-End exclusion. (* Negation.exclusion *)
+End exclusion. (* Negation.Law.exclusion *)
 
-Module double. (* Negation.double *)
+Module double. (* Negation.Law.double *)
 
-(* Negation.double.introduction *)
+(* Negation.Law.double.introduction *)
 Theorem introduction : forall {A : Prop}, A -> ~ ~ A.
 Proof.
   intro A.
@@ -203,11 +205,11 @@ Proof.
   ipso (not_a a).
 Qed.
 
-End double. (* Negation.double *)
+End double. (* Negation.Law.double *)
 
-Module triple. (* Negation.triple *)
+Module triple. (* Negation.Law.triple *)
 
-(* Negation.triple.reduction *)
+(* Negation.Law.triple.reduction *)
 Theorem reduction : forall {A : Prop}, ~ ~ ~ A -> ~ A.
 Proof.
   intro A.
@@ -229,9 +231,9 @@ Proof.
   ipso (not_not_not_a not_not_a).
 Qed.
 
-End triple. (* Negation.triple *)
+End triple. (* Negation.Law.triple *)
 
-(* Negation.contraposition *)
+(* Negation.Law.contraposition *)
 Theorem contraposition
   : forall {A : Prop} {B : Prop}, (A -> B) -> ~ B -> ~ A.
 Proof.
@@ -255,7 +257,7 @@ Proof.
   ipso facto.
 Qed.
 
-(* Negation.congruence *)
+(* Negation.Law.congruence *)
 Theorem congruence
   : forall {A1 : Prop} {A2 : Prop}, (A1 <-> A2) -> (~ A1 <-> ~ A2).
 Proof.
@@ -297,5 +299,7 @@ Proof.
 
     ipso facto.
 Qed.
+
+End Law. (* Negation.Law *)
 
 End Negation. (* Negation *)

@@ -11,7 +11,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 - **A class is about a relation, not about a type.** `<` and `<=` on `Nat0` are two relations, with different properties.
 - **A class is a proposition, and its field is its law.** A field is written behind the name of its class and gives the law for the relation of the goal: `Transitive.transitivity l m n`, `Total.totality m n`.
 - **A single property has no instance of its own.** Each is held by a larger class: `Equivalence` for `=` and `<->`, the classes of [Order](order.md) for the `<` and `<=` of an ordered type, and the preorder of a [Lattice](lattice.md) for its order. A proof still asks for one property alone: `Transitive.transitivity` at `<` on `Nat0` is found through them.
-- **The laws that follow from a class stand in its file**, under its name: those of `WF`, the well-founded relations, in `theories/Relation/WF.v`. `Search _ inside WF.` lists them.
+- **The laws that follow from a class stand in its file**, in its module `Law`: those of `WF`, the well-founded relations, in `theories/Relation/WF.v`. `Search _ inside WF.Law.` lists them.
 
 `From Principia Require Import Relation.All` brings the classes, and with them the orders of [Order](order.md) and the lattices of [Lattice](lattice.md), which are built from them. Each section below gives the problem a class answers, its field, and what it does not give. The examples are in `Nat0`, under the key `%n0`.
 
@@ -119,7 +119,7 @@ Definition meeting_of_propositions
 - **The problem.** Rocq accepts a recursive function only when each call goes to a part of its argument. Euclid's algorithm goes from `(a, b)` to `(b, a %. b)`: the remainder is smaller than `b`, and is no part of it. "Smaller" has to be a reason to stop, and it is one exactly when no descent goes on for ever. From any `Nat0`, every descent `... < 2 < 5 < 9` ends at `0` or before; on `Integer`, `... < -3 < -2 < -1` never ends.
 - **The class.** `WF` stands for well-founded. `WF R`, read "`R` is well-founded", has one field, `WF.accessibility`: every `x` is `Accessible R x`. Here `R y x` reads "`y` is below `x`", and `x` is accessible when every `y` below it is, which a value with nothing below it is for free. The library declares it for `<` on the natural numbers, and for the order of magnitudes on the signed ones.
 - **In a definition.** `WF.recursion step x` builds a function from one step. The step, of type `Induction.Step R P`, answers at `x` from the answers below `x`: `forall x, (forall y, R y x -> P y) -> P x`. For Euclid's algorithm the step would answer `a` where `b` is `0`, and ask at `(b, a %. b)` otherwise.
-- **In a proof.** `WF.recursion.unfolding` turns a recursion into one step and the recursion below it, for a step that is `Induction.Step.Extensional`: one that gives the same answer whenever the answers below are the same.
+- **In a proof.** `WF.Law.recursion.unfolding` turns a recursion into one step and the recursion below it, for a step that is `Induction.Step.Extensional`: one that gives the same answer whenever the answers below are the same.
 - **What it does not say.** That a recursion on it computes. That depends on how the proof of accessibility is written, as below.
 
 ### Carrying a relation along a function
@@ -144,4 +144,4 @@ The orders and the lattices are relations with several of these properties at on
 
 ---
 
-*Last revision: 2026-12-05*
+*Last revision: 2026-12-08*

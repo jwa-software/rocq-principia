@@ -96,9 +96,11 @@ Definition max := fun {A : Type} (compare : A -> A -> Comparison) (m : A) (n : A
   | Comparison.Greater => m
   end.
 
-Module comparison. (* Ordered.comparison *)
+Module Law1. (* Ordered.Law *)
 
-(* Ordered.comparison.reflexivity *)
+Module comparison. (* Ordered.Law.comparison *)
+
+(* Ordered.Law.comparison.reflexivity *)
 Theorem reflexivity
   : forall {A : Type}
       {compare : A -> A -> Comparison}
@@ -112,9 +114,9 @@ Proof.
   ipso (modus aequans s, (refl n)).
 Qed.
 
-Module strict. (* Ordered.comparison.strict *)
+Module strict. (* Ordered.Law.comparison.strict *)
 
-(* Ordered.comparison.strict.specification *)
+(* Ordered.Law.comparison.strict.specification *)
 Theorem specification
   : forall {A : Type}
       {compare : A -> A -> Comparison}
@@ -128,10 +130,10 @@ Proof.
   ipso s.
 Qed.
 
-Module transposition. (* Ordered.comparison.strict.transposition *)
+Module transposition. (* Ordered.Law.comparison.strict.transposition *)
 
 (* [Comparison.Greater] is [Comparison.Less] read from the other side. *)
-(* Ordered.comparison.strict.transposition.specification *)
+(* Ordered.Law.comparison.strict.transposition.specification *)
 Theorem specification
   : forall {A : Type}
       {compare : A -> A -> Comparison}
@@ -156,13 +158,13 @@ Proof.
     quod idem est.
 Qed.
 
-End transposition. (* Ordered.comparison.strict.transposition *)
+End transposition. (* Ordered.Law.comparison.strict.transposition *)
 
-End strict. (* Ordered.comparison.strict *)
+End strict. (* Ordered.Law.comparison.strict *)
 
-Module equality. (* Ordered.comparison.equality *)
+Module equality. (* Ordered.Law.comparison.equality *)
 
-(* Ordered.comparison.equality.specification *)
+(* Ordered.Law.comparison.equality.specification *)
 Theorem specification
   : forall {A : Type}
       {compare : A -> A -> Comparison}
@@ -176,7 +178,7 @@ Proof.
   ipso s.
 Qed.
 
-(* Ordered.comparison.equality.reflection *)
+(* Ordered.Law.comparison.equality.reflection *)
 Theorem reflection
   : forall {A : Type}
       {compare : A -> A -> Comparison}
@@ -198,10 +200,7 @@ Proof.
     quod idem est.
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Ordered.comparison.equality.reflection) :: known ().
-
-(* Ordered.comparison.equality.refutation *)
+(* Ordered.Law.comparison.equality.refutation *)
 Theorem refutation
   : forall {A : Type}
       {compare : A -> A -> Comparison}
@@ -237,15 +236,15 @@ Proof.
       quod idem est.
 Qed.
 
-End equality. (* Ordered.comparison.equality *)
+End equality. (* Ordered.Law.comparison.equality *)
 
-End comparison. (* Ordered.comparison *)
+End comparison. (* Ordered.Law.comparison *)
 
-Module order. (* Ordered.order *)
+Module order. (* Ordered.Law.order *)
 
-Module strict. (* Ordered.order.strict *)
+Module strict. (* Ordered.Law.order.strict *)
 
-(* Ordered.order.strict.irreflexivity *)
+(* Ordered.Law.order.strict.irreflexivity *)
 Theorem irreflexivity
   : forall {A : Type}
       {compare : A -> A -> Comparison}
@@ -262,7 +261,7 @@ Proof.
   ex c quodlibet.
 Qed.
 
-(* Ordered.order.strict.trichotomy *)
+(* Ordered.Law.order.strict.trichotomy *)
 Theorem trichotomy
   : forall {A : Type}
       {compare : A -> A -> Comparison}
@@ -283,7 +282,7 @@ Proof.
     ipso (disjoin _, (disjoin _, h)).
 Qed.
 
-(* Ordered.order.strict.reflection *)
+(* Ordered.Law.order.strict.reflection *)
 Theorem reflection
   : forall {A : Type}
       {compare : A -> A -> Comparison}
@@ -316,7 +315,7 @@ Proof.
       ex (order.strict.irreflexivity &m (Ordered.transitivity &m &n &m &h &reversed)) quodlibet.
 Qed.
 
-(* Ordered.order.strict.refutation *)
+(* Ordered.Law.order.strict.refutation *)
 Theorem refutation
   : forall {A : Type}
       {compare : A -> A -> Comparison}
@@ -352,7 +351,7 @@ Proof.
 Qed.
 
 (* [m] is less than [n] exactly when [n] is not less than or equal to [m]. *)
-(* Ordered.order.strict.complement *)
+(* Ordered.Law.order.strict.complement *)
 Theorem complement
   : forall {A : Type}
       {compare : A -> A -> Comparison}
@@ -367,7 +366,7 @@ Proof.
   match (compare &m &n) with | | | end; quod idem est.
 Qed.
 
-(* Ordered.order.strict.transposition *)
+(* Ordered.Law.order.strict.transposition *)
 Theorem transposition
   : forall {A : Type}
       {compare : A -> A -> Comparison}
@@ -382,9 +381,9 @@ Proof.
   match (compare &m &n) with | | | end; quod idem est.
 Qed.
 
-End strict. (* Ordered.order.strict *)
+End strict. (* Ordered.Law.order.strict *)
 
-(* Ordered.order.reflection *)
+(* Ordered.Law.order.reflection *)
 Theorem reflection
   : forall {A : Type}
       {compare : A -> A -> Comparison}
@@ -424,10 +423,7 @@ Proof.
         ex c quodlibet.
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Ordered.order.reflection) :: known ().
-
-(* Ordered.order.refutation *)
+(* Ordered.Law.order.refutation *)
 Theorem refutation
   : forall {A : Type}
       {compare : A -> A -> Comparison}
@@ -459,7 +455,7 @@ Proof.
       quod idem est.
 Qed.
 
-(* Ordered.order.transposition *)
+(* Ordered.Law.order.transposition *)
 Theorem transposition
   : forall {A : Type}
       {compare : A -> A -> Comparison}
@@ -474,7 +470,16 @@ Proof.
   match (compare &m &n) with | | | end; quod idem est.
 Qed.
 
-End order. (* Ordered.order *)
+End order. (* Ordered.Law.order *)
+
+End Law1. (* Ordered.Law *)
+Import Law1.
+
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Ordered.Law1.comparison.equality.reflection) :: known ().
+
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Ordered.Law1.order.reflection) :: known ().
 
 (* [lt] is a strict total order. Declared ahead of [minimum] and [maximum],
  * whose proofs need them; the [<=] of [lt] is then an [Order.Total] by
@@ -504,9 +509,11 @@ Context
 
 End Strict.
 
-Module minimum. (* Ordered.minimum *)
+Module Law2. (* Ordered.Law *)
 
-(* Ordered.minimum.specification *)
+Module minimum. (* Ordered.Law.minimum *)
+
+(* Ordered.Law.minimum.specification *)
 Theorem specification
   : forall {A : Type}
       {compare : A -> A -> Comparison}
@@ -536,9 +543,9 @@ Proof.
       ex c quodlibet.
 Qed.
 
-Module left. (* Ordered.minimum.left *)
+Module left. (* Ordered.Law.minimum.left *)
 
-(* Ordered.minimum.left.projection *)
+(* Ordered.Law.minimum.left.projection *)
 Lemma projection
   : forall {A : Type}
       {compare : A -> A -> Comparison}
@@ -555,11 +562,11 @@ Proof.
                       (comparison.strict.transposition.specification l r), c)).
 Qed.
 
-End left. (* Ordered.minimum.left *)
+End left. (* Ordered.Law.minimum.left *)
 
-Module right. (* Ordered.minimum.right *)
+Module right. (* Ordered.Law.minimum.right *)
 
-(* Ordered.minimum.right.projection *)
+(* Ordered.Law.minimum.right.projection *)
 Lemma projection
   : forall {A : Type}
       {compare : A -> A -> Comparison}
@@ -579,9 +586,9 @@ Proof.
   - ipso (disjoin (refl r), _).
 Qed.
 
-End right. (* Ordered.minimum.right *)
+End right. (* Ordered.Law.minimum.right *)
 
-(* Ordered.minimum.universality *)
+(* Ordered.Law.minimum.universality *)
 Theorem universality
   : forall {A : Type}
       {compare : A -> A -> Comparison}
@@ -595,7 +602,7 @@ Proof.
   match (c m n) with | | | end; ut supra.
 Qed.
 
-(* Ordered.minimum.commutativity *)
+(* Ordered.Law.minimum.commutativity *)
 Theorem commutativity
   : forall {A : Type}
       {compare : A -> A -> Comparison}
@@ -605,7 +612,7 @@ Theorem commutativity
     min compare m n = min compare n m.
 Proof.
   intros A c lt C m n.
-  let proof facto := Closure.Reflexive.antisymmetry (min c m n) (min c n m)
+  let proof facto := Closure.Reflexive.Law.antisymmetry (min c m n) (min c n m)
     (minimum.universality
       (min c m n) n m
       (minimum.right.projection m n) (minimum.left.projection m n))
@@ -615,7 +622,7 @@ Proof.
   ipso facto.
 Qed.
 
-(* Ordered.minimum.associativity *)
+(* Ordered.Law.minimum.associativity *)
 Theorem associativity
   : forall {A : Type}
       {compare : A -> A -> Comparison}
@@ -661,14 +668,14 @@ Proof.
       &below_n.
     ipso facto.
   }
-  let proof facto := Closure.Reflexive.antisymmetry
+  let proof facto := Closure.Reflexive.Law.antisymmetry
     (min c (min c l m) n)
     (min c l (min c m n))
     &forth &back.
   ipso facto.
 Qed.
 
-(* Ordered.minimum.idempotence *)
+(* Ordered.Law.minimum.idempotence *)
 Theorem idempotence
   : forall {A : Type}
       {compare : A -> A -> Comparison}
@@ -683,11 +690,11 @@ Proof.
   quod idem est.
 Qed.
 
-End minimum. (* Ordered.minimum *)
+End minimum. (* Ordered.Law.minimum *)
 
-Module maximum. (* Ordered.maximum *)
+Module maximum. (* Ordered.Law.maximum *)
 
-(* Ordered.maximum.specification *)
+(* Ordered.Law.maximum.specification *)
 Theorem specification
   : forall {A : Type}
       {compare : A -> A -> Comparison}
@@ -717,9 +724,9 @@ Proof.
       ex c quodlibet.
 Qed.
 
-Module right. (* Ordered.maximum.right *)
+Module right. (* Ordered.Law.maximum.right *)
 
-(* Ordered.maximum.right.injection *)
+(* Ordered.Law.maximum.right.injection *)
 Lemma injection
   : forall {A : Type}
       {compare : A -> A -> Comparison}
@@ -740,9 +747,9 @@ Proof.
                         (comparison.strict.transposition.specification l r), c)).
 Qed.
 
-End right. (* Ordered.maximum.right *)
+End right. (* Ordered.Law.maximum.right *)
 
-(* Ordered.maximum.universality *)
+(* Ordered.Law.maximum.universality *)
 Theorem universality
   : forall {A : Type}
       {compare : A -> A -> Comparison}
@@ -757,9 +764,9 @@ Proof.
   match (c m n) with | | | end; ut supra.
 Qed.
 
-Module left. (* Ordered.maximum.left *)
+Module left. (* Ordered.Law.maximum.left *)
 
-(* Ordered.maximum.left.injection *)
+(* Ordered.Law.maximum.left.injection *)
 Lemma injection
   : forall {A : Type}
       {compare : A -> A -> Comparison}
@@ -776,10 +783,10 @@ Proof.
   ipso (disjoin _, (modus aequans s, c)).
 Qed.
 
-Module distributivity. (* Ordered.maximum.left.distributivity *)
+Module distributivity. (* Ordered.Law.maximum.left.distributivity *)
 
 (* By the two cases [b <= c] and [c <= b], where [max b c] is below [c] or below [b]. *)
-(* Ordered.maximum.left.distributivity.minimum *)
+(* Ordered.Law.maximum.left.distributivity.minimum *)
 Local Lemma minimum
   : forall {A : Type}
       {compare : A -> A -> Comparison}
@@ -793,9 +800,9 @@ Proof.
     : Closure.Reflexive &lt (min &compare &a (max &compare &b &c))
         (max &compare (min &compare &a &b) (min &compare &a &c)).
   {
-    match (Closure.Reflexive.totality &b &c) with | bc | cb end.
+    match (Closure.Reflexive.Law.totality &b &c) with | bc | cb end.
     - let proof top : Closure.Reflexive &lt (max &compare &b &c) &c :=
-        maximum.universality &c &b &c &bc (Closure.Reflexive.reflexivity &c).
+        maximum.universality &c &b &c &bc (Closure.Reflexive.Law.reflexivity &c).
       let proof narrowed := euclid min &compare &a (max &compare &b &c)
         <= max &compare &b &c   per minimum.right.projection &a (max &compare &b &c)
         <= &c                   per &top.
@@ -807,7 +814,7 @@ Proof.
         <= max &compare (min &compare &a &b) (min &compare &a &c)
              per maximum.right.injection (min &compare &a &b) (min &compare &a &c).
     - let proof top : Closure.Reflexive &lt (max &compare &b &c) &b :=
-        maximum.universality &b &b &c (Closure.Reflexive.reflexivity &b) &cb.
+        maximum.universality &b &b &c (Closure.Reflexive.Law.reflexivity &b) &cb.
       let proof narrowed := euclid min &compare &a (max &compare &b &c)
         <= max &compare &b &c   per minimum.right.projection &a (max &compare &b &c)
         <= &b                   per &top.
@@ -836,14 +843,14 @@ Proof.
         (minimum.universality (min &compare &a &c) &a (max &compare &b &c)
           (minimum.left.projection &a &c) &within_c)).
   }
-  ipso (Closure.Reflexive.antisymmetry _ _ &forth &back).
+  ipso (Closure.Reflexive.Law.antisymmetry _ _ &forth &back).
 Qed.
 
-End distributivity. (* Ordered.maximum.left.distributivity *)
+End distributivity. (* Ordered.Law.maximum.left.distributivity *)
 
-End left. (* Ordered.maximum.left *)
+End left. (* Ordered.Law.maximum.left *)
 
-(* Ordered.maximum.commutativity *)
+(* Ordered.Law.maximum.commutativity *)
 Theorem commutativity
   : forall {A : Type}
       {compare : A -> A -> Comparison}
@@ -853,7 +860,7 @@ Theorem commutativity
     max compare m n = max compare n m.
 Proof.
   intros A c lt C m n.
-  let proof facto := Closure.Reflexive.antisymmetry (max c m n) (max c n m)
+  let proof facto := Closure.Reflexive.Law.antisymmetry (max c m n) (max c n m)
     (maximum.universality
       (max c n m) m n
       (maximum.right.injection n m) (maximum.left.injection n m))
@@ -863,7 +870,7 @@ Proof.
   ipso facto.
 Qed.
 
-(* Ordered.maximum.associativity *)
+(* Ordered.Law.maximum.associativity *)
 Theorem associativity
   : forall {A : Type}
       {compare : A -> A -> Comparison}
@@ -910,14 +917,14 @@ Proof.
         (maximum.right.injection (max c l m) n)).
     ipso facto.
   }
-  let proof facto := Closure.Reflexive.antisymmetry
+  let proof facto := Closure.Reflexive.Law.antisymmetry
     (max c (max c l m) n)
     (max c l (max c m n))
     &forth &back.
   ipso facto.
 Qed.
 
-(* Ordered.maximum.idempotence *)
+(* Ordered.Law.maximum.idempotence *)
 Theorem idempotence
   : forall {A : Type}
       {compare : A -> A -> Comparison}
@@ -932,7 +939,12 @@ Proof.
   quod idem est.
 Qed.
 
-End maximum. (* Ordered.maximum *)
+End maximum. (* Ordered.Law.maximum *)
+
+End Law2. (* Ordered.Law *)
+Import Law2.
+
+Module Law := Law1 <+ Law2. (* Ordered.Law *)
 
 End Ordered. (* Ordered *)
 
@@ -953,34 +965,34 @@ Context
 #[export] Instance Ordered_comparable
   : Comparable A :=
   {| Comparable.equal_to := Ordered.equal_to compare
-   ; Comparable.reflection := Ordered.comparison.equality.reflection |}.
+   ; Comparable.reflection := Ordered.Law.comparison.equality.reflection |}.
 
 (* [min] and [max] of every ordered type, such as [Nat0.min], which is
  * [Ordered.min Nat0.compare].
  *)
 #[export] Instance Ordered_min_idempotent
   : Idempotent (Ordered.min compare) :=
-  {| Idempotent.idempotence := Ordered.minimum.idempotence |}.
+  {| Idempotent.idempotence := Ordered.Law.minimum.idempotence |}.
 
 #[export] Instance Ordered_max_idempotent
   : Idempotent (Ordered.max compare) :=
-  {| Idempotent.idempotence := Ordered.maximum.idempotence |}.
+  {| Idempotent.idempotence := Ordered.Law.maximum.idempotence |}.
 
 #[export] Instance Ordered_min_semigroup
   : Semi.Group (Ordered.min compare) :=
-  {| Semi.Group.associativity := Ordered.minimum.associativity |}.
+  {| Semi.Group.associativity := Ordered.Law.minimum.associativity |}.
 
 #[export] Instance Ordered_max_semigroup
   : Semi.Group (Ordered.max compare) :=
-  {| Semi.Group.associativity := Ordered.maximum.associativity |}.
+  {| Semi.Group.associativity := Ordered.Law.maximum.associativity |}.
 
 #[export] Instance Ordered_min_commutative
   : Commutative (Ordered.min compare) :=
-  {| Commutative.commutativity := Ordered.minimum.commutativity |}.
+  {| Commutative.commutativity := Ordered.Law.minimum.commutativity |}.
 
 #[export] Instance Ordered_max_commutative
   : Commutative (Ordered.max compare) :=
-  {| Commutative.commutativity := Ordered.maximum.commutativity |}.
+  {| Commutative.commutativity := Ordered.Law.maximum.commutativity |}.
 
 (* Under the [<=] of [lt], [min] is the greatest lower bound and [max] the least upper bound. *)
 #[export] Instance Ordered_min_max_lattice
@@ -991,23 +1003,23 @@ Context
         Biconditional.introduction
           (fun (h : Closure.Reflexive lt c (Ordered.min compare a b)) .
             conjoin
-              (Closure.Reflexive.transitivity c (Ordered.min compare a b) a h
-                (Ordered.minimum.left.projection a b)),
-              (Closure.Reflexive.transitivity c (Ordered.min compare a b) b h
-                (Ordered.minimum.right.projection a b)))
-          (Biconditional.backward.elimination
-            (Conjunction.currying _ _ _) (Ordered.minimum.universality c a b))
+              (Closure.Reflexive.Law.transitivity c (Ordered.min compare a b) a h
+                (Ordered.Law.minimum.left.projection a b)),
+              (Closure.Reflexive.Law.transitivity c (Ordered.min compare a b) b h
+                (Ordered.Law.minimum.right.projection a b)))
+          (Biconditional.Law.backward.elimination
+            (Conjunction.Law.currying _ _ _) (Ordered.Law.minimum.universality c a b))
   ; Lattice.supremum :=
       fun (a : A) (b : A) (c : A) .
         Biconditional.introduction
           (fun (h : Closure.Reflexive lt (Ordered.max compare a b) c) .
             conjoin
-              (Closure.Reflexive.transitivity a (Ordered.max compare a b) c
-                (Ordered.maximum.left.injection a b) h),
-              (Closure.Reflexive.transitivity b (Ordered.max compare a b) c
-                (Ordered.maximum.right.injection a b) h))
-          (Biconditional.backward.elimination
-            (Conjunction.currying _ _ _) (Ordered.maximum.universality c a b)) |}.
+              (Closure.Reflexive.Law.transitivity a (Ordered.max compare a b) c
+                (Ordered.Law.maximum.left.injection a b) h),
+              (Closure.Reflexive.Law.transitivity b (Ordered.max compare a b) c
+                (Ordered.Law.maximum.right.injection a b) h))
+          (Biconditional.Law.backward.elimination
+            (Conjunction.Law.currying _ _ _) (Ordered.Law.maximum.universality c a b)) |}.
 
 (* The [min] of every ordered type distributes over its [max]. *)
 #[export] Instance Ordered_min_max_distributive_lattice
@@ -1017,7 +1029,7 @@ Context
       fun (a : A) (b : A) (c : A) .
         Identity.Leibniz
           (fun (d : A) . Lattice.Equivalent (Ordered.min compare a (Ordered.max compare b c)) d)
-          (Ordered.maximum.left.distributivity.minimum a b c)
-          (Lattice.equivalence.reflexivity (Ordered.min compare a (Ordered.max compare b c))) |}.
+          (Ordered.Law.maximum.left.distributivity.minimum a b c)
+          (Lattice.Law.equivalence.reflexivity (Ordered.min compare a (Ordered.max compare b c))) |}.
 
 End Orders.

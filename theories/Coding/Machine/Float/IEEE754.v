@@ -104,20 +104,6 @@ Parameter Inline maximum : Bin.Signed.
 (* IEEE754.Format.exponent.minimum *)
 Parameter Inline minimum : Bin.Signed.
 
-Module maximum. (* IEEE754.Format.exponent.maximum *)
-
-(* IEEE754.Format.exponent.maximum.specification *)
-Parameter specification : exponent.maximum = bias.
-
-End maximum. (* IEEE754.Format.exponent.maximum *)
-
-Module minimum. (* IEEE754.Format.exponent.minimum *)
-
-(* IEEE754.Format.exponent.minimum.specification *)
-Parameter specification : exponent.minimum = (1 - exponent.maximum)%b.
-
-End minimum. (* IEEE754.Format.exponent.minimum *)
-
 End exponent. (* IEEE754.Format.exponent *)
 
 Module convert. (* IEEE754.Format.convert *)
@@ -150,46 +136,68 @@ End convert. (* IEEE754.Format.convert *)
 (* IEEE754.Format.modulus *)
 Parameter Inline modulus : Nat.Fast.
 
-Module precision. (* IEEE754.Format.precision *)
+Module Law. (* IEEE754.Format.Law *)
 
-(* IEEE754.Format.precision.specification *)
+Module exponent. (* IEEE754.Format.Law.exponent *)
+
+Module maximum. (* IEEE754.Format.Law.exponent.maximum *)
+
+(* IEEE754.Format.Law.exponent.maximum.specification *)
+Parameter specification : exponent.maximum = bias.
+
+End maximum. (* IEEE754.Format.Law.exponent.maximum *)
+
+Module minimum. (* IEEE754.Format.Law.exponent.minimum *)
+
+(* IEEE754.Format.Law.exponent.minimum.specification *)
+Parameter specification : exponent.minimum = (1 - exponent.maximum)%b.
+
+End minimum. (* IEEE754.Format.Law.exponent.minimum *)
+
+End exponent. (* IEEE754.Format.Law.exponent *)
+
+Module precision. (* IEEE754.Format.Law.precision *)
+
+(* IEEE754.Format.Law.precision.specification *)
 Parameter specification : precision = (++ width.significand.trailing)%nat_fast.
 
-End precision. (* IEEE754.Format.precision *)
+End precision. (* IEEE754.Format.Law.precision *)
 
-Module bias. (* IEEE754.Format.bias *)
+Module bias. (* IEEE754.Format.Law.bias *)
 
 (* Twice one more than the bias is [2^w]. *)
-(* IEEE754.Format.bias.specification *)
+(* IEEE754.Format.Law.bias.specification *)
 Parameter specification : (10 * (++ bias) = 10 ^ width.exponent)%nat_fast.
 
-End bias. (* IEEE754.Format.bias *)
+End bias. (* IEEE754.Format.Law.bias *)
 
-Module modulus. (* IEEE754.Format.modulus *)
+Module modulus. (* IEEE754.Format.Law.modulus *)
 
 (* A sign bit, [w] exponent bits and [t] trailing significand bits. *)
-(* IEEE754.Format.modulus.specification *)
+(* IEEE754.Format.Law.modulus.specification *)
 Parameter specification
   : modulus = (10 * 10 ^ width.exponent * 10 ^ width.significand.trailing)%nat_fast.
 
-End modulus. (* IEEE754.Format.modulus *)
+End modulus. (* IEEE754.Format.Law.modulus *)
 
-Module conversion. (* IEEE754.Format.conversion *)
+Module conversion. (* IEEE754.Format.Law.conversion *)
 
-(* IEEE754.Format.conversion.boundedness *)
+(* IEEE754.Format.Law.conversion.boundedness *)
 Parameter boundedness
   : forall (x : Bits), (convert.into.nat0.fast x < Nat0.Fast.Positive modulus)%nat0_fast.
 
-(* IEEE754.Format.conversion.reduction *)
+(* IEEE754.Format.Law.conversion.reduction *)
 Parameter reduction
   : forall (n : Nat0.Fast),
       convert.into.nat0.fast (convert.from.nat0.fast n) = (n %. modulus)%nat0_fast.
 
-(* IEEE754.Format.conversion.section *)
+(* IEEE754.Format.Law.conversion.section *)
 Parameter section
   : forall (x : Bits), convert.from.nat0.fast (convert.into.nat0.fast x) = x.
 
-End conversion. (* IEEE754.Format.conversion *)
+End conversion. (* IEEE754.Format.Law.conversion *)
+
+End Law. (* IEEE754.Format.Law *)
 
 End Format. (* IEEE754.Format *)
 
@@ -225,7 +233,7 @@ Local Lemma nat_fast_incrementation_specification
 Proof.
   intro b.
   mutatis mutandis in |- *.
-  leibniz (Nat.addition.commutativity (Nat.Fast.convert.into.nat &b) Nat.One) in |- *.
+  leibniz (Nat.Law.addition.commutativity (Nat.Fast.convert.into.nat &b) Nat.One) in |- *.
   quod idem est.
 Qed.
 
@@ -253,7 +261,7 @@ Local Lemma nat_fast_exponentiation_order_extensivity
 Proof.
   intros b r.
   mutatis mutandis in |- *.
-  let proof facto := Nat.exponentiation.order.extensivity
+  let proof facto := Nat.Law.exponentiation.order.extensivity
     (Nat.Fast.convert.into.nat &b) (Nat.Fast.convert.into.nat &r).
   ipso facto.
 Qed.
@@ -265,7 +273,7 @@ Local Lemma positive_injectivity
 Proof.
   intros x y e.
   mutatis mutandis in &e |- *.
-  ipso (Nat0.positive.injectivity &e).
+  ipso (Nat0.Law.positive.injectivity &e).
 Qed.
 
 (* IEEE754.positive_order_positivity *)
@@ -274,7 +282,7 @@ Local Lemma positive_order_positivity
 Proof.
   intro x.
   mutatis mutandis in |- *.
-  ipso (Nat0.positive.order.positivity (Nat.Fast.convert.into.nat &x)).
+  ipso (Nat0.Law.positive.order.positivity (Nat.Fast.convert.into.nat &x)).
 Qed.
 
 (* IEEE754.incrementation_specification *)
@@ -284,8 +292,8 @@ Proof.
   intro n.
   mutatis mutandis in |- *.
   leibniz
-    (Nat0.incrementation.specification (Nat0.Fast.convert.into.nat0 &n)),
-    (Nat0.addition.commutativity (Nat0.Positive Nat.One) (Nat0.Fast.convert.into.nat0 &n))
+    (Nat0.Law.incrementation.specification (Nat0.Fast.convert.into.nat0 &n)),
+    (Nat0.Law.addition.commutativity (Nat0.Positive Nat.One) (Nat0.Fast.convert.into.nat0 &n))
     in |- *.
   quod idem est.
 Qed.
@@ -295,7 +303,7 @@ Local Lemma incrementation_order_positivity : forall (n : Nat0.Fast), (0 < ++ n)
 Proof.
   intro n.
   mutatis mutandis in |- *.
-  ipso (Nat0.incrementation.order.positivity (Nat0.Fast.convert.into.nat0 &n)).
+  ipso (Nat0.Law.incrementation.order.positivity (Nat0.Fast.convert.into.nat0 &n)).
 Qed.
 
 (* IEEE754.addition_right_order_extensivity *)
@@ -304,7 +312,7 @@ Local Lemma addition_right_order_extensivity
 Proof.
   intros m n.
   mutatis mutandis in |- *.
-  let proof facto := Nat0.addition.right.order.extensivity
+  let proof facto := Nat0.Law.addition.right.order.extensivity
     (Nat0.Fast.convert.into.nat0 &m) (Nat0.Fast.convert.into.nat0 &n).
   ipso facto.
 Qed.
@@ -315,7 +323,7 @@ Local Lemma addition_order_monotonicity
 Proof.
   intros k m n h.
   mutatis mutandis in &h |- *.
-  let proof facto := Nat0.addition.order.monotonicity
+  let proof facto := Nat0.Law.addition.order.monotonicity
     (Nat0.Fast.convert.into.nat0 &k) (Nat0.Fast.convert.into.nat0 &m)
     (Nat0.Fast.convert.into.nat0 &n) &h.
   ipso facto.
@@ -327,7 +335,7 @@ Local Lemma addition_order_cancellation
 Proof.
   intros k m n h.
   mutatis mutandis in &h |- *.
-  let proof facto := Nat0.addition.order.cancellation
+  let proof facto := Nat0.Law.addition.order.cancellation
     (Nat0.Fast.convert.into.nat0 &k) (Nat0.Fast.convert.into.nat0 &m)
     (Nat0.Fast.convert.into.nat0 &n) &h.
   ipso facto.
@@ -340,7 +348,7 @@ Local Lemma addition_order_accumulation
 Proof.
   intros a b c d h k.
   mutatis mutandis in &h, &k |- *.
-  let proof facto := Nat0.addition.order.accumulation
+  let proof facto := Nat0.Law.addition.order.accumulation
     (Nat0.Fast.convert.into.nat0 &a) (Nat0.Fast.convert.into.nat0 &b)
     (Nat0.Fast.convert.into.nat0 &c) (Nat0.Fast.convert.into.nat0 &d) &h &k.
   ipso facto.
@@ -354,20 +362,20 @@ Proof.
   intros a b c d h k.
   mutatis mutandis in &h, &k |- *.
   let proof right
-    := Nat0.addition.order.strict.monotonicity
+    := Nat0.Law.addition.order.strict.monotonicity
         (Nat0.Fast.convert.into.nat0 &a) (Nat0.Fast.convert.into.nat0 &b)
         (Nat0.Fast.convert.into.nat0 &d) &k.
   let proof left
-    := Nat0.addition.order.monotonicity
+    := Nat0.Law.addition.order.monotonicity
         (Nat0.Fast.convert.into.nat0 &d) (Nat0.Fast.convert.into.nat0 &a)
         (Nat0.Fast.convert.into.nat0 &c) &h.
   leibniz
-    (Nat0.addition.commutativity
+    (Nat0.Law.addition.commutativity
       (Nat0.Fast.convert.into.nat0 &d) (Nat0.Fast.convert.into.nat0 &a)),
-    (Nat0.addition.commutativity
+    (Nat0.Law.addition.commutativity
       (Nat0.Fast.convert.into.nat0 &d) (Nat0.Fast.convert.into.nat0 &c))
     in &left.
-  ipso (Closure.Reflexive.right.absorption &right &left).
+  ipso (Closure.Reflexive.Law.right.absorption &right &left).
 Qed.
 
 (* IEEE754.order_strict_irreflexivity *)
@@ -375,7 +383,7 @@ Local Lemma order_strict_irreflexivity : forall (n : Nat0.Fast), ~ (n < n)%nat0_
 Proof.
   intro n.
   mutatis mutandis in |- *.
-  ipso (Nat0.order.strict.irreflexivity (Nat0.Fast.convert.into.nat0 &n)).
+  ipso (Nat0.Law.order.strict.irreflexivity (Nat0.Fast.convert.into.nat0 &n)).
 Qed.
 
 (* IEEE754.order_succession *)
@@ -385,7 +393,7 @@ Local Lemma order_succession
 Proof.
   intros m n h.
   mutatis mutandis in &h |- *.
-  let proof facto := Nat0.order.succession
+  let proof facto := Nat0.Law.order.succession
     (Nat0.Fast.convert.into.nat0 &m) (Nat0.Fast.convert.into.nat0 &n) &h.
   ipso facto.
 Qed.
@@ -397,7 +405,7 @@ Local Lemma subtraction_saturating_specification
 Proof.
   intros m n h.
   mutatis mutandis in &h |- *.
-  ipso (Nat0.subtraction.saturating.specification &h).
+  ipso (Nat0.Law.subtraction.saturating.specification &h).
 Qed.
 
 (* IEEE754.subtraction_saturating_inversion_addition *)
@@ -406,7 +414,7 @@ Local Lemma subtraction_saturating_inversion_addition
 Proof.
   intros m n.
   mutatis mutandis in |- *.
-  let proof facto := Nat0.subtraction.saturating.inversion.addition
+  let proof facto := Nat0.Law.subtraction.saturating.inversion.addition
     (Nat0.Fast.convert.into.nat0 &m) (Nat0.Fast.convert.into.nat0 &n).
   ipso facto.
 Qed.
@@ -418,7 +426,7 @@ Local Lemma multiplication_interchange
 Proof.
   intros a b c d.
   mutatis mutandis in |- *.
-  let proof facto := Nat0.multiplication.interchange
+  let proof facto := Nat0.Law.multiplication.interchange
     (Nat0.Fast.convert.into.nat0 &a) (Nat0.Fast.convert.into.nat0 &b)
     (Nat0.Fast.convert.into.nat0 &c) (Nat0.Fast.convert.into.nat0 &d).
   ipso facto.
@@ -430,7 +438,7 @@ Local Lemma multiplication_left_doubling
 Proof.
   intro n.
   mutatis mutandis in |- *.
-  ipso (Nat0.multiplication.left.doubling (Nat0.Fast.convert.into.nat0 &n)).
+  ipso (Nat0.Law.multiplication.left.doubling (Nat0.Fast.convert.into.nat0 &n)).
 Qed.
 
 (* IEEE754.multiplication_left_cancellation *)
@@ -440,7 +448,7 @@ Local Lemma multiplication_left_cancellation
 Proof.
   intros k m n h e.
   mutatis mutandis in &h, &e |- *.
-  let proof facto := Nat0.multiplication.left.cancellation
+  let proof facto := Nat0.Law.multiplication.left.cancellation
     (Nat0.Fast.convert.into.nat0 &k) (Nat0.Fast.convert.into.nat0 &m)
     (Nat0.Fast.convert.into.nat0 &n) &h &e.
   ipso facto.
@@ -452,7 +460,7 @@ Local Lemma multiplication_left_order_monotonicity
 Proof.
   intros k m n h.
   mutatis mutandis in &h |- *.
-  let proof facto := Nat0.multiplication.left.order.monotonicity
+  let proof facto := Nat0.Law.multiplication.left.order.monotonicity
     (Nat0.Fast.convert.into.nat0 &k) (Nat0.Fast.convert.into.nat0 &m)
     (Nat0.Fast.convert.into.nat0 &n) &h.
   ipso facto.
@@ -465,7 +473,7 @@ Local Lemma multiplication_left_order_cancellation
 Proof.
   intros k m n h l.
   mutatis mutandis in &h, &l |- *.
-  let proof facto := Nat0.multiplication.left.order.cancellation
+  let proof facto := Nat0.Law.multiplication.left.order.cancellation
     (Nat0.Fast.convert.into.nat0 &k) (Nat0.Fast.convert.into.nat0 &m)
     (Nat0.Fast.convert.into.nat0 &n) &h &l.
   ipso facto.
@@ -479,9 +487,9 @@ Proof.
   intros k m n h l.
   match &k with | | c end.
   - mutatis mutandis in &h.
-    ex (Nat0.order.strict.irreflexivity _ &h) quodlibet.
+    ex (Nat0.Law.order.strict.irreflexivity _ &h) quodlibet.
   - mutatis mutandis in &l |- *.
-    let proof facto := Nat0.multiplication.left.order.strict.monotonicity
+    let proof facto := Nat0.Law.multiplication.left.order.strict.monotonicity
       (Nat.Fast.convert.into.nat &c) (Nat0.Fast.convert.into.nat0 &m)
       (Nat0.Fast.convert.into.nat0 &n) &l.
     ipso facto.
@@ -493,7 +501,7 @@ Local Lemma multiplication_left_order_strict_cancellation
 Proof.
   intros k m n l.
   mutatis mutandis in &l |- *.
-  let proof facto := Nat0.multiplication.left.order.strict.cancellation
+  let proof facto := Nat0.Law.multiplication.left.order.strict.cancellation
     (Nat0.Fast.convert.into.nat0 &k) (Nat0.Fast.convert.into.nat0 &m)
     (Nat0.Fast.convert.into.nat0 &n) &l.
   ipso facto.
@@ -507,7 +515,7 @@ Local Lemma division_specification
 Proof.
   intros n d.
   match
-    (Nat0.division.specification (Nat0.Fast.convert.into.nat0 &n) (Nat.Fast.convert.into.nat &d))
+    (Nat0.Law.division.specification (Nat0.Fast.convert.into.nat0 &n) (Nat.Fast.convert.into.nat &d))
     with | e l end.
   divide et impera.
   - mutatis mutandis in |- *.
@@ -526,7 +534,7 @@ Proof.
   match &h with | e l end.
   mutatis mutandis in &e, &l.
   match
-    (Nat0.division.uniqueness
+    (Nat0.Law.division.uniqueness
       (Nat0.Fast.convert.into.nat0 &n) (Nat.Fast.convert.into.nat &d)
       (Nat0.Fast.convert.into.nat0 &m) (Nat0.Fast.convert.into.nat0 &r) (conjoin &e, &l))
     with | q s end.
@@ -547,7 +555,7 @@ Proof.
   - intro h.
     mutatis mutandis in &h |- *.
     let proof facto := modus aequans
-      (Nat0.division.characterization
+      (Nat0.Law.division.characterization
         (Nat0.Fast.convert.into.nat0 &m) (Nat0.Fast.convert.into.nat0 &n)
         (Nat.Fast.convert.into.nat &d)),
       &h.
@@ -555,7 +563,7 @@ Proof.
   - intro h.
     mutatis mutandis in &h |- *.
     let proof facto := modus aequans
-      (Nat0.division.characterization
+      (Nat0.Law.division.characterization
         (Nat0.Fast.convert.into.nat0 &m) (Nat0.Fast.convert.into.nat0 &n)
         (Nat.Fast.convert.into.nat &d)),
       &h.
@@ -568,7 +576,7 @@ Local Lemma signed_addition_left_identity : forall (x : Bin.Signed), (0 + x = x)
 Proof.
   intro x.
   mutatis mutandis in |- *.
-  ipso (Integer.addition.left.identity (Bin.Signed.convert.into.integer &x)).
+  ipso (Integer.Law.addition.left.identity (Bin.Signed.convert.into.integer &x)).
 Qed.
 
 (* IEEE754.signed_addition_inversion_subtraction *)
@@ -577,7 +585,7 @@ Local Lemma signed_addition_inversion_subtraction
 Proof.
   intros x y.
   mutatis mutandis in |- *.
-  let proof facto := Integer.addition.inversion.subtraction
+  let proof facto := Integer.Law.addition.inversion.subtraction
     (Bin.Signed.convert.into.integer &x) (Bin.Signed.convert.into.integer &y).
   ipso facto.
 Qed.
@@ -588,7 +596,7 @@ Local Lemma signed_addition_order_monotonicity
 Proof.
   intros x y z h.
   mutatis mutandis in &h |- *.
-  let proof facto := Integer.addition.order.monotonicity
+  let proof facto := Integer.Law.addition.order.monotonicity
     (Bin.Signed.convert.into.integer &x) (Bin.Signed.convert.into.integer &y)
     (Bin.Signed.convert.into.integer &z) &h.
   ipso facto.
@@ -600,7 +608,7 @@ Local Lemma signed_subtraction_specification
 Proof.
   intros x y.
   mutatis mutandis in |- *.
-  let proof facto := Integer.subtraction.specification
+  let proof facto := Integer.Law.subtraction.specification
     (Bin.Signed.convert.into.integer &x) (Bin.Signed.convert.into.integer &y).
   ipso facto.
 Qed.
@@ -611,7 +619,7 @@ Local Lemma signed_subtraction_inversion_addition
 Proof.
   intros x y.
   mutatis mutandis in |- *.
-  let proof facto := Integer.subtraction.inversion.addition
+  let proof facto := Integer.Law.subtraction.inversion.addition
     (Bin.Signed.convert.into.integer &x) (Bin.Signed.convert.into.integer &y).
   ipso facto.
 Qed.
@@ -622,7 +630,7 @@ Local Lemma signed_subtraction_anticommutativity
 Proof.
   intros x y.
   mutatis mutandis in |- *.
-  let proof facto := Integer.subtraction.anticommutativity
+  let proof facto := Integer.Law.subtraction.anticommutativity
     (Bin.Signed.convert.into.integer &x) (Bin.Signed.convert.into.integer &y).
   ipso facto.
 Qed.
@@ -632,7 +640,7 @@ Local Lemma signed_order_strict_irreflexivity : forall (x : Bin.Signed), ~ (x < 
 Proof.
   intro x.
   mutatis mutandis in |- *.
-  ipso (Integer.order.strict.irreflexivity (Bin.Signed.convert.into.integer &x)).
+  ipso (Integer.Law.order.strict.irreflexivity (Bin.Signed.convert.into.integer &x)).
 Qed.
 
 (* IEEE754.signed_order_sign_positivity *)
@@ -640,7 +648,7 @@ Local Lemma signed_order_sign_positivity : forall (p : Nat.Fast), (0 < Bin.Signe
 Proof.
   intro p.
   mutatis mutandis in |- *.
-  ipso (Integer.order.sign.positivity (Nat.Fast.convert.into.nat &p)).
+  ipso (Integer.Law.order.sign.positivity (Nat.Fast.convert.into.nat &p)).
 Qed.
 
 (* IEEE754.signed_order_sign_negativity *)
@@ -648,7 +656,7 @@ Local Lemma signed_order_sign_negativity : forall (p : Nat.Fast), (Bin.Signed.Ne
 Proof.
   intro p.
   mutatis mutandis in |- *.
-  ipso (Integer.order.sign.negativity (Nat.Fast.convert.into.nat &p)).
+  ipso (Integer.Law.order.sign.negativity (Nat.Fast.convert.into.nat &p)).
 Qed.
 
 (* IEEE754.signed_order_discreteness *)
@@ -661,14 +669,14 @@ Proof.
   - intro h.
     mutatis mutandis in &h |- *.
     let proof facto := modus aequans
-      (Integer.order.discreteness
+      (Integer.Law.order.discreteness
         (Bin.Signed.convert.into.integer &x) (Bin.Signed.convert.into.integer &y)),
       &h.
     ipso facto.
   - intro h.
     mutatis mutandis in &h |- *.
     let proof facto := modus aequans
-      (Integer.order.discreteness
+      (Integer.Law.order.discreteness
         (Bin.Signed.convert.into.integer &x) (Bin.Signed.convert.into.integer &y)),
       &h.
     ipso facto.
@@ -684,14 +692,14 @@ Proof.
   - intro h.
     mutatis mutandis in &h |- *.
     let proof facto := modus aequans
-      (Integer.order.incrementation.specification
+      (Integer.Law.order.incrementation.specification
         (Bin.Signed.convert.into.integer &x) (Bin.Signed.convert.into.integer &y)),
       &h.
     ipso facto.
   - intro h.
     mutatis mutandis in &h |- *.
     let proof facto := modus aequans
-      (Integer.order.incrementation.specification
+      (Integer.Law.order.incrementation.specification
         (Bin.Signed.convert.into.integer &x) (Bin.Signed.convert.into.integer &y)),
       &h.
     ipso facto.
@@ -706,14 +714,14 @@ Proof.
   - intro h.
     mutatis mutandis in &h |- *.
     let proof facto := modus aequans
-      (Integer.order.subtraction.positivity
+      (Integer.Law.order.subtraction.positivity
         (Bin.Signed.convert.into.integer &x) (Bin.Signed.convert.into.integer &y)),
       &h.
     ipso facto.
   - intro h.
     mutatis mutandis in &h |- *.
     let proof facto := modus aequans
-      (Integer.order.subtraction.positivity
+      (Integer.Law.order.subtraction.positivity
         (Bin.Signed.convert.into.integer &x) (Bin.Signed.convert.into.integer &y)),
       &h.
     ipso facto.
@@ -728,14 +736,14 @@ Proof.
   - intro h.
     mutatis mutandis in &h |- *.
     let proof facto := modus aequans
-      (Integer.order.subtraction.nonnegativity
+      (Integer.Law.order.subtraction.nonnegativity
         (Bin.Signed.convert.into.integer &x) (Bin.Signed.convert.into.integer &y)),
       &h.
     ipso facto.
   - intro h.
     mutatis mutandis in &h |- *.
     let proof facto := modus aequans
-      (Integer.order.subtraction.nonnegativity
+      (Integer.Law.order.subtraction.nonnegativity
         (Bin.Signed.convert.into.integer &x) (Bin.Signed.convert.into.integer &y)),
       &h.
     ipso facto.
@@ -747,7 +755,7 @@ Local Lemma signed_order_subtraction_left_monotonicity
 Proof.
   intros x y z h.
   mutatis mutandis in &h |- *.
-  let proof facto := Integer.order.subtraction.left.monotonicity
+  let proof facto := Integer.Law.order.subtraction.left.monotonicity
     (Bin.Signed.convert.into.integer &x) (Bin.Signed.convert.into.integer &y)
     (Bin.Signed.convert.into.integer &z) &h.
   ipso facto.
@@ -764,14 +772,14 @@ Proof.
   - intro h.
     mutatis mutandis in &h |- *.
     let proof facto := modus aequans
-      (Integer.order.embedding.preservation
+      (Integer.Law.order.embedding.preservation
         (Nat0.Fast.convert.into.nat0 &m) (Nat0.Fast.convert.into.nat0 &n)),
       &h.
     ipso facto.
   - intro h.
     mutatis mutandis in &h |- *.
     let proof facto := modus aequans
-      (Integer.order.embedding.preservation
+      (Integer.Law.order.embedding.preservation
         (Nat0.Fast.convert.into.nat0 &m) (Nat0.Fast.convert.into.nat0 &n)),
       &h.
     ipso facto.
@@ -784,7 +792,7 @@ Local Lemma signed_comparison_right_translation
 Proof.
   intros x y z.
   mutatis mutandis in |- *.
-  let proof facto := Integer.comparison.right.translation
+  let proof facto := Integer.Law.comparison.right.translation
     (Bin.Signed.convert.into.integer &x) (Bin.Signed.convert.into.integer &y)
     (Bin.Signed.convert.into.integer &z).
   ipso facto.
@@ -865,7 +873,7 @@ Proof.
   {
     intros a b.
     mutatis mutandis in |- *.
-    let proof facto := Integer.difference.nat0.specification
+    let proof facto := Integer.Law.difference.nat0.specification
       (Nat0.Fast.convert.into.nat0 &a) (Nat0.Fast.convert.into.nat0 &b).
     ipso facto.
   }
@@ -875,7 +883,7 @@ Proof.
   {
     intros b i j.
     mutatis mutandis in |- *.
-    let proof facto := Nat0.exponentiation.addition.homomorphism
+    let proof facto := Nat0.Law.exponentiation.addition.homomorphism
       (Nat0.Fast.convert.into.nat0 &b) (Nat0.Fast.convert.into.nat0 &i)
       (Nat0.Fast.convert.into.nat0 &j).
     ipso facto.
@@ -938,7 +946,7 @@ Proof.
   lemma negation : Bin.Signed.negate (x - y)%b = (y - x)%b.
   {
     mutatis mutandis in |- *.
-    ipso (Integer.subtraction.anticommutativity _ _).
+    ipso (Integer.Law.subtraction.anticommutativity _ _).
   }
   let proof a := scaling.addition (x - y)%b (Bin.Signed.Positive &y).
   leibniz (signed_addition_inversion_subtraction x y), &negation in &a.
@@ -946,10 +954,10 @@ Proof.
     : (10 ^ &x * (scale (y - x)%b * Nat.Fast.Unity)
       = scale (x - y)%b * 10 ^ &y)%nat_fast
     := &a.
-  match (Nat.Fast.multiplication.identity (scale (y - x)%b)) with | _ right end.
+  match (Nat.Fast.Law.multiplication.identity (scale (y - x)%b)) with | _ right end.
   leibniz &right in &b.
   leibniz
-    (Nat.Fast.multiplication.commutativity (scale (y - x)%b) (10 ^ &x)%nat_fast), &b
+    (Nat.Fast.Law.multiplication.commutativity (scale (y - x)%b) (10 ^ &x)%nat_fast), &b
     in |- *.
   quod idem est.
 Qed.
@@ -962,8 +970,8 @@ Proof.
   match &j with | r | | r end.
   - mutatis mutandis in &h.
     ex
-      (Integer.order.strict.irreflexivity _
-        (Closure.Reflexive.left.absorption &h (Integer.order.sign.negativity _)))
+      (Integer.Law.order.strict.irreflexivity _
+        (Closure.Reflexive.Law.left.absorption &h (Integer.Law.order.sign.negativity _)))
       quodlibet.
   - quod idem est.
   - quod idem est.
@@ -996,7 +1004,7 @@ Proof.
   {
     intros a b c.
     mutatis mutandis in |- *.
-    let proof facto := Nat0.multiplication.left.commutativity
+    let proof facto := Nat0.Law.multiplication.left.commutativity
       (Nat0.Fast.convert.into.nat0 &a) (Nat0.Fast.convert.into.nat0 &b)
       (Nat0.Fast.convert.into.nat0 &c).
     ipso facto.
@@ -1011,11 +1019,11 @@ Proof.
   {
     intro z.
     leibniz
-      <- (Nat0.Fast.multiplication.associativity
+      <- (Nat0.Fast.Law.multiplication.associativity
         (Nat0.Fast.Positive &y) (Nat0.Fast.Positive &s) &z),
-      (Nat0.Fast.multiplication.commutativity (Nat0.Fast.Positive &y) (Nat0.Fast.Positive &s)),
+      (Nat0.Fast.Law.multiplication.commutativity (Nat0.Fast.Positive &y) (Nat0.Fast.Positive &s)),
       &identity,
-      (Nat0.Fast.multiplication.associativity (Nat0.Fast.Positive &t) (Nat0.Fast.Positive &x) &z)
+      (Nat0.Fast.Law.multiplication.associativity (Nat0.Fast.Positive &t) (Nat0.Fast.Positive &x) &z)
       in |- *.
     quod idem est.
   }
@@ -1042,8 +1050,8 @@ Proof.
         let proof first
           := multiplication_left_order_monotonicity (Nat0.Fast.Positive &d) _ _ &a_above.
         leibniz
-          (Nat0.Fast.multiplication.commutativity (Nat0.Fast.Positive &d) (Nat0.Fast.Positive &x)),
-          (Nat0.Fast.multiplication.commutativity
+          (Nat0.Fast.Law.multiplication.commutativity (Nat0.Fast.Positive &d) (Nat0.Fast.Positive &x)),
+          (Nat0.Fast.Law.multiplication.commutativity
             (Nat0.Fast.Positive &d)
             (Nat0.Fast.Positive 10%nat_fast * Nat0.Fast.Positive &a)%nat0_fast)
           in &first.
@@ -1052,13 +1060,13 @@ Proof.
             (Nat0.Fast.Positive 10%nat_fast * Nat0.Fast.Positive &a)%nat0_fast _ _
             (positive_order_positivity (10 * &a)%nat_fast) &d_below.
         leibniz
-          (Nat0.Fast.multiplication.associativity
+          (Nat0.Fast.Law.multiplication.associativity
             (Nat0.Fast.Positive 10%nat_fast) (Nat0.Fast.Positive &a) (Nat0.Fast.Positive &y)),
-          (Nat0.Fast.multiplication.commutativity (Nat0.Fast.Positive &a) (Nat0.Fast.Positive &y))
+          (Nat0.Fast.Law.multiplication.commutativity (Nat0.Fast.Positive &a) (Nat0.Fast.Positive &y))
           in &second.
         ipso
           (multiplication_left_order_monotonicity (Nat0.Fast.Positive &t) _ _
-            (Closure.Reflexive.inclusion _ _ (Closure.Reflexive.left.absorption &first &second))).
+            (Closure.Reflexive.Law.inclusion _ _ (Closure.Reflexive.Law.left.absorption &first &second))).
       }
       ipso (multiplication_left_order_cancellation _ _ _ &positive_y &raised).
     + lemma raised
@@ -1112,13 +1120,13 @@ Proof.
         let proof second
           := multiplication_left_order_monotonicity (Nat0.Fast.Positive &x) _ _ &d_above.
         leibniz
-          (Nat0.Fast.multiplication.commutativity (Nat0.Fast.Positive &x) (Nat0.Fast.Positive &y)),
+          (Nat0.Fast.Law.multiplication.commutativity (Nat0.Fast.Positive &x) (Nat0.Fast.Positive &y)),
           (&multiplication_left_commutativity
             (Nat0.Fast.Positive &x) (Nat0.Fast.Positive 10%nat_fast) (Nat0.Fast.Positive &d))
           in &second.
         ipso
           (multiplication_left_order_strict_monotonicity (Nat0.Fast.Positive &t) _ _
-            &positive_t (Closure.Reflexive.right.absorption &first &second)).
+            &positive_t (Closure.Reflexive.Law.right.absorption &first &second)).
       }
       ipso (multiplication_left_order_strict_cancellation _ _ _ &raised).
 Qed.
@@ -1138,7 +1146,7 @@ Proof.
   match &u with | | p end.
   - quod idem est.
   - simpl in |- *.
-    leibniz (Nat.Fast.conversion.multiplication &p &v) in |- *.
+    leibniz (Nat.Fast.Law.conversion.multiplication &p &v) in |- *.
     quod idem est.
 Qed.
 
@@ -1149,7 +1157,7 @@ Local Lemma comparison
       = Nat0.Fast.compare x y.
 Proof.
   intros x y.
-  leibniz (Nat0.Fast.conversion.comparison &x &y) in |- *.
+  leibniz (Nat0.Fast.Law.conversion.comparison &x &y) in |- *.
   match &x with | | p end; match &y with | | q end; quod idem est.
 Qed.
 
@@ -1162,14 +1170,14 @@ Local Lemma equality
 Proof.
   intros u v u' v'.
   let proof c :=
-    Rational.making.characterisation
+    Rational.Law.making.characterisation
       (Nat0.Fast.convert.into.nat0 &u) (Nat.Fast.convert.into.nat &v)
       (Nat0.Fast.convert.into.nat0 &u') (Nat.Fast.convert.into.nat &v').
   leibniz (fraction.embedding &u &v'), (fraction.embedding &u' &v) in &c.
   divide et impera.
   - intro h.
     let proof i := modus aequans &c, &h.
-    ipso (Nat0.Fast.conversion.injectivity (Integer.embedding.injectivity &i)).
+    ipso (Nat0.Fast.Law.conversion.injectivity (Integer.Law.embedding.injectivity &i)).
   - intro h.
     lemma facto
       : Integer.convert.from.nat0
@@ -1192,16 +1200,16 @@ Local Lemma order
 Proof.
   intros u v u' v'.
   let proof c :=
-    Rational.making.order.strict.characterisation
+    Rational.Law.making.order.strict.characterisation
       (Nat0.Fast.convert.into.nat0 &u) (Nat.Fast.convert.into.nat &v)
       (Nat0.Fast.convert.into.nat0 &u') (Nat.Fast.convert.into.nat &v').
   leibniz (fraction.embedding &u &v'), (fraction.embedding &u' &v) in &c.
   let proof i :=
-    Ordered.comparison.strict.specification (compare := Integer.compare)
+    Ordered.Law.comparison.strict.specification (compare := Integer.compare)
       (Nat0.Fast.convert.into.nat0 (&u * Nat0.Fast.Positive &v')%nat0_fast)
       (Nat0.Fast.convert.into.nat0 (&u' * Nat0.Fast.Positive &v)%nat0_fast).
   let proof n :=
-    Ordered.comparison.strict.specification (compare := Nat0.Fast.compare)
+    Ordered.Law.comparison.strict.specification (compare := Nat0.Fast.compare)
       (&u * Nat0.Fast.Positive &v')%nat0_fast (&u' * Nat0.Fast.Positive &v)%nat0_fast.
   leibniz
     (fraction.comparison
@@ -1349,16 +1357,16 @@ Proof.
           * (Nat0.Fast.Positive (scale &t) * Nat0.Fast.Positive (scale &g)))%nat0_fast
       := &a.
     leibniz
-      (Nat0.Fast.multiplication.commutativity
+      (Nat0.Fast.Law.multiplication.commutativity
         (Nat0.Fast.Positive (scale (Bin.Signed.negate &t)))
         (Nat0.Fast.Positive (scale (Bin.Signed.negate &g))))
       in &b.
     leibniz
       &b,
-      (Nat0.Fast.multiplication.commutativity
+      (Nat0.Fast.Law.multiplication.commutativity
         (Nat0.Fast.Positive (scale &g) * Nat0.Fast.Positive (scale &t))%nat0_fast
         (Nat0.Fast.Positive (scale (Bin.Signed.negate (&t + &g)%b)))),
-      (Nat0.Fast.multiplication.commutativity
+      (Nat0.Fast.Law.multiplication.commutativity
         (Nat0.Fast.Positive (scale &g)) (Nat0.Fast.Positive (scale &t)))
       in |- *.
     quod idem est.
@@ -1372,7 +1380,7 @@ Proof.
           * Nat0.Fast.Positive &d))%nat0_fast.
   {
     leibniz
-      <- (Nat0.Fast.multiplication.associativity
+      <- (Nat0.Fast.Law.multiplication.associativity
         (Nat0.Fast.Positive (scale (Bin.Signed.negate &g)))
         (Nat0.Fast.Positive (scale (Bin.Signed.negate &t)))
         (Nat0.Fast.Positive &d)),
@@ -1381,7 +1389,7 @@ Proof.
         (Nat0.Fast.Positive (scale (Bin.Signed.negate &g))
           * Nat0.Fast.Positive (scale (Bin.Signed.negate &t)))%nat0_fast
         (Nat0.Fast.Positive &d)),
-      <- (Nat0.Fast.multiplication.associativity
+      <- (Nat0.Fast.Law.multiplication.associativity
         (Nat0.Fast.Positive (scale &g)) (Nat0.Fast.Positive (scale &t)) &n),
       (multiplication_interchange
         (Nat0.Fast.Positive (scale &g) * Nat0.Fast.Positive (scale &t))%nat0_fast &n
@@ -1400,7 +1408,7 @@ Local Lemma zero
 Proof.
   intros s d e.
   match &s with | | end.
-  - ipso (Rational.making.annihilation _).
+  - ipso (Rational.Law.making.annihilation _).
   - lemma facto
       : Rational.negate
           (Rational.make
@@ -1408,10 +1416,10 @@ Proof.
         = Rational.Zero.
     {
       leibniz
-        (Rational.making.annihilation
+        (Rational.Law.making.annihilation
           (Nat.Fast.convert.into.nat (scale (Bin.Signed.negate &e) * &d)%nat_fast))
         in |- *.
-      ipso (Rational.making.annihilation Nat.One).
+      ipso (Rational.Law.making.annihilation Nat.One).
     }
     ipso &facto.
 Qed.
@@ -1432,7 +1440,7 @@ Proof.
   let proof g
     : (Rational.make Integer.Zero Nat.One < value 0%bit a &d &e)%q
     := modus aequans &f, &p.
-  leibniz (Rational.making.annihilation Nat.One) in &g.
+  leibniz (Rational.Law.making.annihilation Nat.One) in &g.
   ipso &g.
 Qed.
 
@@ -1442,12 +1450,12 @@ Local Lemma negativity
 Proof.
   intros a d e.
   let proof g
-    := Rational.addition.order.strict.monotonicity
+    := Rational.Law.addition.order.strict.monotonicity
       (Rational.negate (value 0%bit a &d &e)) Rational.Zero (value 0%bit a &d &e)
       (value.positivity &a &d &e).
   leibniz
-    (Rational.addition.right.identity (Rational.negate (value 0%bit a &d &e))),
-    (Rational.addition.left.inverse (value 0%bit a &d &e))
+    (Rational.Law.addition.right.identity (Rational.negate (value 0%bit a &d &e))),
+    (Rational.Law.addition.left.inverse (value 0%bit a &d &e))
     in &g.
   ipso &g.
 Qed.
@@ -1466,14 +1474,14 @@ Proof.
   - let proof p := value.positivity &a1 &d1 &e1.
     leibniz &h in &p.
     ex
-      (Ordered.order.strict.irreflexivity (compare := Rational.compare) _
-        (Rational.order.strict.transitivity _ _ _ &p (value.negativity &a2 &d2 &e2)))
+      (Ordered.Law.order.strict.irreflexivity (compare := Rational.compare) _
+        (Rational.Law.order.strict.transitivity _ _ _ &p (value.negativity &a2 &d2 &e2)))
       quodlibet.
   - let proof p := value.negativity &a1 &d1 &e1.
     leibniz &h in &p.
     ex
-      (Ordered.order.strict.irreflexivity (compare := Rational.compare) _
-        (Rational.order.strict.transitivity _ _ _ (value.positivity &a2 &d2 &e2) &p))
+      (Ordered.Law.order.strict.irreflexivity (compare := Rational.compare) _
+        (Rational.Law.order.strict.transitivity _ _ _ (value.positivity &a2 &d2 &e2) &p))
       quodlibet.
   - divide et impera.
     + quod idem est.
@@ -1485,13 +1493,13 @@ Proof.
           = Rational.add (value 0%bit a2 &d2 &e2) (Rational.negate (value 0%bit a1 &d1 &e1)).
       {
         leibniz
-          (Rational.addition.right.inverse (value 0%bit a1 &d1 &e1)),
+          (Rational.Law.addition.right.inverse (value 0%bit a1 &d1 &e1)),
           &n,
-          (Rational.addition.right.inverse (value 0%bit a2 &d2 &e2))
+          (Rational.Law.addition.right.inverse (value 0%bit a2 &d2 &e2))
           in |- *.
         quod idem est.
       }
-      ipso (Rational.addition.right.cancellation _ _ _ &facto).
+      ipso (Rational.Law.addition.right.cancellation _ _ _ &facto).
 Qed.
 
 (* IEEE754.value.monotonicity *)
@@ -1504,7 +1512,7 @@ Proof.
   {
     intro x.
     mutatis mutandis in |- *.
-    ipso (Integer.addition.right.inverse (Bin.Signed.convert.into.integer &x)).
+    ipso (Integer.Law.addition.right.inverse (Bin.Signed.convert.into.integer &x)).
   }
   intros u v h.
   let proof s := value.scaling 1%nat0_fast Nat.Fast.Unity (v - u)%b &u.
@@ -1521,14 +1529,14 @@ Proof.
     match ((&v - &u)%b) with | r | | r end.
     + ex
         (signed_order_strict_irreflexivity _
-          (Bin.Signed.order.strict.transitivity &p (signed_order_sign_negativity &r)))
+          (Bin.Signed.Law.order.strict.transitivity &p (signed_order_sign_negativity &r)))
         quodlibet.
     + ex (signed_order_strict_irreflexivity _ &p) quodlibet.
     + let proof one
         : (Nat0.Fast.Positive Nat.Fast.Unity <= Nat0.Fast.Positive (10 ^ &r)%nat_fast)%nat0_fast
         := order_succession _ _ (positive_order_positivity (10 ^ &r)%nat_fast).
       simpl Nat0.Fast.LessThanOrEqualTo, Closure.Reflexive.T in &one.
-      match (Nat0.Fast.multiplication.identity (Nat0.Fast.Positive (10 ^ &r)%nat_fast))
+      match (Nat0.Fast.Law.multiplication.identity (Nat0.Fast.Positive (10 ^ &r)%nat_fast))
         with | _ unit end.
       match &one with | equal | below end.
       * lemma facto
@@ -1602,7 +1610,7 @@ Proof.
     {
       leibniz <- (signed_subtraction_anticommutativity (Nat.Fast.length d) (Nat.Fast.length a)) in |- *.
       ipso
-        (Group.inversion.left.inner (op := Bin.Signed.add)
+        (Group.Law.inversion.left.inner (op := Bin.Signed.add)
           (Nat.Fast.length d - Nat.Fast.length a)%b &e).
     }
     leibniz &sum in &s.
@@ -1626,11 +1634,11 @@ Proof.
     intros x y l.
     match &l with | same | less end.
     - leibniz &same in |- *.
-      ipso (Closure.Reflexive.reflexivity _).
-    - ipso (Closure.Reflexive.inclusion _ _ (&lifted _ _ &less)).
+      ipso (Closure.Reflexive.Law.reflexivity _).
+    - ipso (Closure.Reflexive.Law.inclusion _ _ (&lifted _ _ &less)).
   }
-  match (Nat.Fast.length.boundedness &a) with | a_below' a_above' end.
-  match (Nat.Fast.length.boundedness &d) with | d_below' d_above' end.
+  match (Nat.Fast.Law.length.boundedness &a) with | a_below' a_above' end.
+  match (Nat.Fast.Law.length.boundedness &d) with | d_below' d_above' end.
   let proof a_below := &lifted _ _ &a_below'.
   let proof a_above := &kept _ _ &a_above'.
   let proof d_below := &lifted _ _ &d_below'.
@@ -1648,7 +1656,7 @@ Proof.
       &identity &a_below &a_above &d_below &d_above)
     with | short long end.
   match
-    (Nat0.Fast.multiplication.identity
+    (Nat0.Fast.Law.multiplication.identity
       (Nat0.Fast.Positive (scale (Nat.Fast.length d - Nat.Fast.length a)%b) * a)%nat0_fast)
     with | _ unit end.
   match
@@ -1657,7 +1665,7 @@ Proof.
   - leibniz &h in |- *.
     let proof less
       := modus aequans
-        (Ordered.order.strict.reflection (compare := Nat0.Fast.compare)
+        (Ordered.Law.order.strict.reflection (compare := Nat0.Fast.compare)
           (10 ^ Nat.Fast.length &d * &a)%nat_fast (10 ^ Nat.Fast.length &a * &d)%nat_fast),
         &c.
     match (&short &less) with | lower upper end.
@@ -1671,7 +1679,7 @@ Proof.
             = (Bin.Signed.negate 1 + (Nat.Fast.length a - Nat.Fast.length d + e))%b.
         {
           simpl Bin.Signed.sub at 3 in |- *.
-          ipso (Bin.Signed.addition.commutativity _ _).
+          ipso (Bin.Signed.Law.addition.commutativity _ _).
         }
         leibniz &turned in |- *.
         ipso
@@ -1689,7 +1697,7 @@ Proof.
               * Nat0.Fast.Positive 10%nat_fast)%nat0_fast.
         {
           leibniz
-            (Nat0.Fast.multiplication.commutativity
+            (Nat0.Fast.Law.multiplication.commutativity
               (Nat0.Fast.Positive (scale (Nat.Fast.length d - Nat.Fast.length a)%b) * a)%nat0_fast
               (Nat0.Fast.Positive 10%nat_fast))
             in |- *.
@@ -1711,7 +1719,7 @@ Proof.
               * Nat0.Fast.Positive 10%nat_fast)%nat0_fast.
         {
           leibniz
-            (Nat0.Fast.multiplication.commutativity
+            (Nat0.Fast.Law.multiplication.commutativity
               (Nat0.Fast.Positive (scale (Nat.Fast.length d - Nat.Fast.length a)%b) * a)%nat0_fast
               (Nat0.Fast.Positive 10%nat_fast))
             in |- *.
@@ -1750,7 +1758,7 @@ Proof.
   - leibniz &h in |- *.
     let proof more
       := modus aequans
-        (Ordered.order.strict.refutation (compare := Nat0.Fast.compare)
+        (Ordered.Law.order.strict.refutation (compare := Nat0.Fast.compare)
           (10 ^ Nat.Fast.length &d * &a)%nat_fast (10 ^ Nat.Fast.length &a * &d)%nat_fast),
         &c.
     match (&long &more) with | lower upper end.
@@ -1799,7 +1807,7 @@ Proof.
           = value 0%bit 10%nat0_fast Nat.Fast.Unity (Nat.Fast.length a - Nat.Fast.length d + e)%b.
       {
         leibniz
-          (Bin.Signed.addition.commutativity (Nat.Fast.length a - Nat.Fast.length d + e)%b 1%b)
+          (Bin.Signed.Law.addition.commutativity (Nat.Fast.length a - Nat.Fast.length d + e)%b 1%b)
           in |- *.
         ipso
           (value.scaling
@@ -1846,12 +1854,12 @@ Proof.
     intros A B h ua lb.
     let proof step := modus aequans (signed_order_incrementation_specification &A &B), &h.
     let proof rise := value.monotonicity _ _ &step.
-    let proof m := Closure.Reflexive.right.absorption &ua &rise.
+    let proof m := Closure.Reflexive.Law.right.absorption &ua &rise.
     ipso
-      (Ordered.order.strict.irreflexivity (compare := Rational.compare) _
-        (Closure.Reflexive.left.absorption &lb &m)).
+      (Ordered.Law.order.strict.irreflexivity (compare := Rational.compare) _
+        (Closure.Reflexive.Law.left.absorption &lb &m)).
   }
-  match (Ordered.order.strict.trichotomy (compare := Bin.Signed.compare) &E &E') with | less |
+  match (Ordered.Law.order.strict.trichotomy (compare := Bin.Signed.compare) &E &E') with | less |
     rest end.
   - ex (&apart _ _ &less &u &l') quodlibet.
   - match &rest with | same | greater end.
@@ -1876,7 +1884,7 @@ Proof.
     {
       quod idem est.
     }
-    leibniz &facto, (Group.inversion.involution (op := Rational.add) (value 0%bit &n &d &e))
+    leibniz &facto, (Group.Law.inversion.involution (op := Rational.add) (value 0%bit &n &d &e))
       in |- *.
     quod idem est.
 Qed.
@@ -1896,11 +1904,11 @@ Proof.
           = Nat0.Fast.convert.into.nat0 (p + q)%nat0_fast.
     {
       intros p q.
-      leibniz (Nat0.Fast.conversion.addition &p &q) in |- *.
+      leibniz (Nat0.Fast.Law.conversion.addition &p &q) in |- *.
       match &p with | | x end; match &q with | | y end; quod idem est.
     }
     let proof h
-      := Rational.making.addition.homomorphism
+      := Rational.Law.making.addition.homomorphism
         (Nat0.Fast.convert.into.nat0 (Nat0.Fast.Positive (scale &g) * &u)%nat0_fast)
         (Nat.Fast.convert.into.nat (scale (Bin.Signed.negate &g) * &v)%nat_fast)
         (Nat0.Fast.convert.into.nat0 (Nat0.Fast.Positive (scale &g) * &u')%nat0_fast)
@@ -1917,7 +1925,7 @@ Proof.
           * Nat0.Fast.Positive (scale (Bin.Signed.negate &g) * &v)%nat_fast)%nat0_fast
         (Nat0.Fast.Positive (scale &g) * &u'
           * Nat0.Fast.Positive (scale (Bin.Signed.negate &g) * &v)%nat_fast)%nat0_fast),
-      <- (Nat.Fast.conversion.multiplication
+      <- (Nat.Fast.Law.conversion.multiplication
         (scale (Bin.Signed.negate &g) * &v)%nat_fast (scale (Bin.Signed.negate &g) * &v)%nat_fast)
       in &h.
     let proof h
@@ -1943,18 +1951,18 @@ Proof.
             * Nat0.Fast.Positive (scale (Bin.Signed.negate &g) * &v)%nat_fast))%nat0_fast.
     {
       match
-        (Nat0.Fast.multiplication.distributivity.over.addition
+        (Nat0.Fast.Law.multiplication.distributivity.over.addition
           (Nat0.Fast.Positive (scale (Bin.Signed.negate &g) * &v)%nat_fast)
           (Nat0.Fast.Positive (scale &g) * &u)%nat0_fast
           (Nat0.Fast.Positive (scale &g) * &u')%nat0_fast)
         with | _ right end.
       match
-        (Nat0.Fast.multiplication.distributivity.over.addition
+        (Nat0.Fast.Law.multiplication.distributivity.over.addition
           (Nat0.Fast.Positive (scale &g)) &u &u')
         with | left _ end.
       leibniz
         <- &right, <- &left,
-        (Nat0.Fast.multiplication.associativity
+        (Nat0.Fast.Law.multiplication.associativity
           (Nat0.Fast.Positive (scale &g) * (&u + &u'))%nat0_fast
           (Nat0.Fast.Positive (scale (Bin.Signed.negate &g) * &v)%nat_fast)
           (Nat0.Fast.Positive (scale (Bin.Signed.negate &g) * &v)%nat_fast))
@@ -1980,7 +1988,7 @@ Proof.
         = Rational.negate (value 0%bit &u &v &g + value 0%bit &u' &v &g)%q.
     {
       leibniz
-        (Group.Abelian.inversion.homomorphism (op := Rational.add)
+        (Group.Abelian.Law.inversion.homomorphism (op := Rational.add)
           (value 0%bit &u &v &g) (value 0%bit &u' &v &g))
         in |- *.
       quod idem est.
@@ -1999,10 +2007,10 @@ Proof.
   intros s u u' c v g h.
   leibniz
     (combination.negation &s &u' &v &g), &h, <- (combination.sum &s &u' &c &v &g),
-    <- (Rational.subtraction.specification
+    <- (Rational.Law.subtraction.specification
       (value &s &u' &v &g + value &s &c &v &g)%q (value &s &u' &v &g)),
-    (Rational.addition.commutativity (value &s &u' &v &g) (value &s &c &v &g)),
-    (Rational.subtraction.inversion.addition (value &s &c &v &g) (value &s &u' &v &g))
+    (Rational.Law.addition.commutativity (value &s &u' &v &g) (value &s &c &v &g)),
+    (Rational.Law.subtraction.inversion.addition (value &s &c &v &g) (value &s &u' &v &g))
     in |- *.
   quod idem est.
 Qed.
@@ -2022,16 +2030,16 @@ Proof.
     intros s a b.
     match (Nat0.Fast.less_than &a &b) with | | end |- c.
     - let proof lt
-        := modus aequans (Ordered.order.strict.reflection (compare := Nat0.Fast.compare) _ _), &c.
+        := modus aequans (Ordered.Law.order.strict.reflection (compare := Nat0.Fast.compare) _ _), &c.
       let proof back
-        := subtraction_saturating_specification _ _ (Closure.Reflexive.inclusion _ _ &lt).
+        := subtraction_saturating_specification _ _ (Closure.Reflexive.Law.inclusion _ _ &lt).
       exists (~. &s)%bit, (Nat0.Fast.sub.saturating &b &a).
       leibniz
-        (Rational.addition.commutativity (value &s &a &v &g) (value (~. &s)%bit &b &v &g))
+        (Rational.Law.addition.commutativity (value &s &a &v &g) (value (~. &s)%bit &b &v &g))
         in |- *.
       lemma flip : value &s &a &v &g = value (~. ~. &s)%bit &a &v &g.
       {
-        leibniz (Bit.flipping.involution &s) in |- *.
+        leibniz (Bit.Law.flipping.involution &s) in |- *.
         quod idem est.
       }
       leibniz &flip in |- *.
@@ -2039,7 +2047,7 @@ Proof.
         (combination.cancellation
           (~. &s)%bit &b &a (Nat0.Fast.sub.saturating &b &a) &v &g (symm &back)).
     - let proof le
-        := modus aequans (Ordered.order.strict.refutation (compare := Nat0.Fast.compare) _ _), &c.
+        := modus aequans (Ordered.Law.order.strict.refutation (compare := Nat0.Fast.compare) _ _), &c.
       let proof back := subtraction_saturating_specification _ _ &le.
       exists &s, (Nat0.Fast.sub.saturating &a &b).
       ipso (combination.cancellation &s &a &b (Nat0.Fast.sub.saturating &a &b) &v &g (symm &back)).
@@ -2077,11 +2085,11 @@ Proof.
       - quod idem est.
       - quod idem est.
       - simpl in |- *.
-        leibniz (Nat.Fast.conversion.multiplication &p &r) in |- *.
+        leibniz (Nat.Fast.Law.conversion.multiplication &p &r) in |- *.
         quod idem est.
     }
     let proof h
-      := Rational.making.multiplication.homomorphism
+      := Rational.Law.making.multiplication.homomorphism
         (Nat0.Fast.convert.into.nat0 (Nat0.Fast.Positive (scale &e1) * &n1)%nat0_fast)
         (Nat.Fast.convert.into.nat (scale (Bin.Signed.negate &e1) * &d1)%nat_fast)
         (Nat0.Fast.convert.into.nat0 (Nat0.Fast.Positive (scale &e2) * &n2)%nat0_fast)
@@ -2090,7 +2098,7 @@ Proof.
       (integer
         (Nat0.Fast.Positive (scale &e1) * &n1)%nat0_fast
         (Nat0.Fast.Positive (scale &e2) * &n2)%nat0_fast),
-      <- (Nat.Fast.conversion.multiplication
+      <- (Nat.Fast.Law.conversion.multiplication
         (scale (Bin.Signed.negate &e1) * &d1)%nat_fast
         (scale (Bin.Signed.negate &e2) * &d2)%nat_fast)
       in &h.
@@ -2111,7 +2119,7 @@ Proof.
         := &a.
       leibniz
         &b,
-        (Nat0.Fast.multiplication.commutativity
+        (Nat0.Fast.Law.multiplication.commutativity
           (Nat0.Fast.Positive (scale &e1) * Nat0.Fast.Positive (scale &e2))%nat0_fast
           (Nat0.Fast.Positive (scale (Bin.Signed.negate (&e1 + &e2)%b))))
         in |- *.
@@ -2162,7 +2170,7 @@ Proof.
     }
     leibniz
       &facto,
-      (Ring.multiplication.right.negation (mul := Rational.mul)
+      (Ring.Law.multiplication.right.negation (mul := Rational.mul)
         (value 0%bit &n1 &d1 &e1) (value 0%bit &n2 &d2 &e2)),
       &magnitude
       in |- *.
@@ -2173,7 +2181,7 @@ Proof.
     }
     leibniz
       &facto,
-      (Ring.multiplication.left.negation (mul := Rational.mul)
+      (Ring.Law.multiplication.left.negation (mul := Rational.mul)
         (value 0%bit &n1 &d1 &e1) (value 0%bit &n2 &d2 &e2)),
       &magnitude
       in |- *.
@@ -2188,11 +2196,11 @@ Proof.
     }
     leibniz
       &facto1, &facto2,
-      (Ring.multiplication.left.negation (mul := Rational.mul)
+      (Ring.Law.multiplication.left.negation (mul := Rational.mul)
         (value 0%bit &n1 &d1 &e1) (Rational.negate (value 0%bit &n2 &d2 &e2))),
-      (Ring.multiplication.right.negation (mul := Rational.mul)
+      (Ring.Law.multiplication.right.negation (mul := Rational.mul)
         (value 0%bit &n1 &d1 &e1) (value 0%bit &n2 &d2 &e2)),
-      (Group.inversion.involution (op := Rational.add)
+      (Group.Law.inversion.involution (op := Rational.add)
         (value 0%bit &n1 &d1 &e1 * value 0%bit &n2 &d2 &e2)%q),
       &magnitude
       in |- *.
@@ -2211,10 +2219,10 @@ Proof.
   match &s with | | end.
   - let proof p := value.positivity &a &d &e.
     leibniz &h in &p.
-    ipso (Ordered.order.strict.irreflexivity (compare := Rational.compare) _ &p).
+    ipso (Ordered.Law.order.strict.irreflexivity (compare := Rational.compare) _ &p).
   - let proof p := value.negativity &a &d &e.
     leibniz &h in &p.
-    ipso (Ordered.order.strict.irreflexivity (compare := Rational.compare) _ &p).
+    ipso (Ordered.Law.order.strict.irreflexivity (compare := Rational.compare) _ &p).
 Qed.
 
 End combination. (* IEEE754.combination *)
@@ -2231,8 +2239,8 @@ Proof.
   intros u v g.
   match &u with | | p end.
   - leibniz (value.zero 0%bit &v &g) in |- *.
-    ipso (Closure.Reflexive.reflexivity _).
-  - ipso (Closure.Reflexive.inclusion _ _ (value.positivity &p &v &g)).
+    ipso (Closure.Reflexive.Law.reflexivity _).
+  - ipso (Closure.Reflexive.Law.inclusion _ _ (value.positivity &p &v &g)).
 Qed.
 
 (* IEEE754.distance.forward *)
@@ -2248,13 +2256,13 @@ Proof.
   {
     leibniz
       <- (combination.sum 0%bit &u' &c &v &g),
-      (Rational.addition.commutativity (value 0%bit &u' &v &g) (value 0%bit &c &v &g))
+      (Rational.Law.addition.commutativity (value 0%bit &u' &v &g) (value 0%bit &c &v &g))
       in |- *.
-    ipso (Rational.subtraction.inversion.addition (value 0%bit &c &v &g) (value 0%bit &u' &v &g)).
+    ipso (Rational.Law.subtraction.inversion.addition (value 0%bit &c &v &g) (value 0%bit &u' &v &g)).
   }
   match &s with | | end.
   - leibniz &base in |- *.
-    ipso (Rational.magnitude.identity _ (distance.nonnegativity &c &v &g)).
+    ipso (Rational.Law.magnitude.identity _ (distance.nonnegativity &c &v &g)).
   - lemma turned
       : (value 1%bit (&u' + &c)%nat0_fast &v &g - value 1%bit &u' &v &g)%q
         = Rational.negate
@@ -2266,12 +2274,12 @@ Proof.
           = Rational.negate (value 0%bit (&u' + &c)%nat0_fast &v &g - value 0%bit &u' &v &g)%q.
       {
         leibniz
-          (Rational.subtraction.specification
+          (Rational.Law.subtraction.specification
             (Rational.negate (value 0%bit (&u' + &c)%nat0_fast &v &g))
             (Rational.negate (value 0%bit &u' &v &g))),
-          (Rational.subtraction.specification
+          (Rational.Law.subtraction.specification
             (value 0%bit (&u' + &c)%nat0_fast &v &g) (value 0%bit &u' &v &g)),
-          (Group.Abelian.inversion.homomorphism (op := Rational.add)
+          (Group.Abelian.Law.inversion.homomorphism (op := Rational.add)
             (value 0%bit (&u' + &c)%nat0_fast &v &g) (Rational.negate (value 0%bit &u' &v &g)))
           in |- *.
         quod idem est.
@@ -2280,11 +2288,11 @@ Proof.
     }
     leibniz
       &turned,
-      (Rational.negation.magnitude
+      (Rational.Law.negation.magnitude
         (value 0%bit (&u' + &c)%nat0_fast &v &g - value 0%bit &u' &v &g)%q),
       &base
       in |- *.
-    ipso (Rational.magnitude.identity _ (distance.nonnegativity &c &v &g)).
+    ipso (Rational.Law.magnitude.identity _ (distance.nonnegativity &c &v &g)).
 Qed.
 
 (* IEEE754.distance.backward *)
@@ -2295,8 +2303,8 @@ Local Lemma backward
 Proof.
   intros s u u' c v g h.
   leibniz
-    <- (Rational.subtraction.anticommutativity (value &s &u' &v &g) (value &s &u &v &g)),
-    (Rational.negation.magnitude (value &s &u &v &g - value &s &u' &v &g)%q)
+    <- (Rational.Law.subtraction.anticommutativity (value &s &u' &v &g) (value &s &u &v &g)),
+    (Rational.Law.negation.magnitude (value &s &u &v &g - value &s &u' &v &g)%q)
     in |- *.
   ipso (distance.forward &s &u &u' &c &v &g &h).
 Qed.
@@ -2317,16 +2325,16 @@ Proof.
           = (value 0%bit &u &v &g + value 0%bit &u' &v &g)%q.
       {
         leibniz
-          (Rational.subtraction.specification
+          (Rational.Law.subtraction.specification
             (value 0%bit &u &v &g) (Rational.negate (value 0%bit &u' &v &g))),
-          (Group.inversion.involution (op := Rational.add) (value 0%bit &u' &v &g))
+          (Group.Law.inversion.involution (op := Rational.add) (value 0%bit &u' &v &g))
           in |- *.
         quod idem est.
       }
       ipso &facto.
     }
     leibniz &turned, (combination.sum 0%bit &u &u' &v &g) in |- *.
-    ipso (Rational.magnitude.identity _ (distance.nonnegativity _ &v &g)).
+    ipso (Rational.Law.magnitude.identity _ (distance.nonnegativity _ &v &g)).
   - lemma turned
       : (value 1%bit &u &v &g - value (Bit.flip 1%bit) &u' &v &g)%q
         = Rational.negate (value 0%bit &u &v &g + value 0%bit &u' &v &g)%q.
@@ -2336,9 +2344,9 @@ Proof.
           = Rational.negate (value 0%bit &u &v &g + value 0%bit &u' &v &g)%q.
       {
         leibniz
-          (Rational.subtraction.specification
+          (Rational.Law.subtraction.specification
             (Rational.negate (value 0%bit &u &v &g)) (value 0%bit &u' &v &g)),
-          (Group.Abelian.inversion.homomorphism (op := Rational.add)
+          (Group.Abelian.Law.inversion.homomorphism (op := Rational.add)
             (value 0%bit &u &v &g) (value 0%bit &u' &v &g))
           in |- *.
         quod idem est.
@@ -2347,10 +2355,10 @@ Proof.
     }
     leibniz
       &turned,
-      (Rational.negation.magnitude (value 0%bit &u &v &g + value 0%bit &u' &v &g)%q),
+      (Rational.Law.negation.magnitude (value 0%bit &u &v &g + value 0%bit &u' &v &g)%q),
       (combination.sum 0%bit &u &u' &v &g)
       in |- *.
-    ipso (Rational.magnitude.identity _ (distance.nonnegativity _ &v &g)).
+    ipso (Rational.Law.magnitude.identity _ (distance.nonnegativity _ &v &g)).
 Qed.
 
 (* IEEE754.distance.order *)
@@ -2368,8 +2376,8 @@ Proof.
       := multiplication_left_order_strict_monotonicity
         (Nat0.Fast.Positive &v) _ _ (positive_order_positivity &v) &less.
     leibniz
-      (Nat0.Fast.multiplication.commutativity (Nat0.Fast.Positive &v) &c),
-      (Nat0.Fast.multiplication.commutativity (Nat0.Fast.Positive &v) &c')
+      (Nat0.Fast.Law.multiplication.commutativity (Nat0.Fast.Positive &v) &c),
+      (Nat0.Fast.Law.multiplication.commutativity (Nat0.Fast.Positive &v) &c')
       in &l.
     ipso (disjoin _, (modus aequans (value.order &c &v &c' &v &g), &l)).
 Qed.
@@ -2382,8 +2390,8 @@ Proof.
   intros c c' v g h.
   let proof l := modus aequans (value.equality &c &v &c' &v &g), &h.
   leibniz
-    (Nat0.Fast.multiplication.commutativity &c (Nat0.Fast.Positive &v)),
-    (Nat0.Fast.multiplication.commutativity &c' (Nat0.Fast.Positive &v))
+    (Nat0.Fast.Law.multiplication.commutativity &c (Nat0.Fast.Positive &v)),
+    (Nat0.Fast.Law.multiplication.commutativity &c' (Nat0.Fast.Positive &v))
     in &l.
   ipso (multiplication_left_cancellation _ _ _ (positive_order_positivity &v) &l).
 Qed.
@@ -2417,8 +2425,8 @@ Proof.
         = (&n * Nat0.Fast.Positive &c) * Nat0.Fast.Positive &v)%nat0_fast.
     {
       leibniz
-        (Nat0.Fast.multiplication.associativity &n (Nat0.Fast.Positive &c) (Nat0.Fast.Positive &v)),
-        (Nat0.Fast.multiplication.commutativity (Nat0.Fast.Positive &c) (Nat0.Fast.Positive &v))
+        (Nat0.Fast.Law.multiplication.associativity &n (Nat0.Fast.Positive &c) (Nat0.Fast.Positive &v)),
+        (Nat0.Fast.Law.multiplication.commutativity (Nat0.Fast.Positive &c) (Nat0.Fast.Positive &v))
         in |- *.
       quod idem est.
     }
@@ -2440,9 +2448,9 @@ Local Lemma magnitude
 Proof.
   intros s u v g.
   match &s with | | end.
-  - ipso (Rational.magnitude.identity _ (distance.nonnegativity &u &v &g)).
-  - let proof n := Rational.negation.magnitude (value 0%bit &u &v &g).
-    leibniz (Rational.magnitude.identity _ (distance.nonnegativity &u &v &g)) in &n.
+  - ipso (Rational.Law.magnitude.identity _ (distance.nonnegativity &u &v &g)).
+  - let proof n := Rational.Law.negation.magnitude (value 0%bit &u &v &g).
+    leibniz (Rational.Law.magnitude.identity _ (distance.nonnegativity &u &v &g)) in &n.
     ipso &n.
 Qed.
 
@@ -2477,21 +2485,21 @@ Proof.
             * Nat.Fast.convert.into.nat Nat.Fast.Unity)%z
           (Nat.Fast.convert.into.nat (scale (Bin.Signed.negate &g) * &v)%nat_fast
             * Nat.Fast.convert.into.nat (10 ^ &c * Nat.Fast.Unity)%nat_fast)%n
-    := Rational.making.multiplication.homomorphism
+    := Rational.Law.making.multiplication.homomorphism
       (Nat0.Fast.convert.into.nat0 (Nat0.Fast.Positive (scale &g) * &u)%nat0_fast)
       (Nat.Fast.convert.into.nat (scale (Bin.Signed.negate &g) * &v)%nat_fast)
       (Nat0.Fast.convert.into.nat0 (Nat0.Fast.Positive Nat.Fast.Unity * 1%nat0_fast)%nat0_fast)
       (Nat.Fast.convert.into.nat (10 ^ &c * Nat.Fast.Unity)%nat_fast).
-  match (Nat.Fast.multiplication.identity (10 ^ &c)%nat_fast) with | _ cunit end.
-  match (Nat0.Fast.multiplication.identity (Nat0.Fast.Positive (scale &g) * &u)%nat0_fast)
+  match (Nat.Fast.Law.multiplication.identity (10 ^ &c)%nat_fast) with | _ cunit end.
+  match (Nat0.Fast.Law.multiplication.identity (Nat0.Fast.Positive (scale &g) * &u)%nat0_fast)
     with | _ uunit end.
   leibniz
     (fraction.embedding (Nat0.Fast.Positive (scale &g) * &u)%nat0_fast Nat.Fast.Unity),
     &uunit,
-    <- (Nat.Fast.conversion.multiplication
+    <- (Nat.Fast.Law.conversion.multiplication
       (scale (Bin.Signed.negate &g) * &v)%nat_fast (10 ^ &c * Nat.Fast.Unity)%nat_fast),
     &cunit,
-    (Nat.Fast.multiplication.associativity (scale (Bin.Signed.negate &g)) &v (10 ^ &c)%nat_fast)
+    (Nat.Fast.Law.multiplication.associativity (scale (Bin.Signed.negate &g)) &v (10 ^ &c)%nat_fast)
     in &h.
   leibniz &h in |- *.
   quod idem est.
@@ -2541,13 +2549,13 @@ Proof.
       &r)%nat0_fast.
   {
     match
-      (Nat0.Fast.multiplication.distributivity.over.addition
+      (Nat0.Fast.Law.multiplication.distributivity.over.addition
         (Nat0.Fast.Positive &t) (&q * Nat0.Fast.Positive &y)%nat0_fast &r)
       with | left _ end.
     simpl &X in |- *.
     leibniz
       &left,
-      <- (Nat0.Fast.multiplication.associativity (Nat0.Fast.Positive &t) &q (Nat0.Fast.Positive &y))
+      <- (Nat0.Fast.Law.multiplication.associativity (Nat0.Fast.Positive &t) &q (Nat0.Fast.Positive &y))
       in |- *.
     quod idem est.
   }
@@ -2563,21 +2571,21 @@ Proof.
       = &X + Nat0.Fast.Positive &t * Nat0.Fast.Positive &r')%nat0_fast.
   {
     match
-      (Nat0.Fast.multiplication.distributivity.over.addition
+      (Nat0.Fast.Law.multiplication.distributivity.over.addition
         (Nat0.Fast.Positive &y) &q (Nat0.Fast.Positive Nat.Fast.Unity))
       with | _ right end.
     match
-      (Nat0.Fast.multiplication.distributivity.over.addition
+      (Nat0.Fast.Law.multiplication.distributivity.over.addition
         (Nat0.Fast.Positive &t) (&q * Nat0.Fast.Positive &y + &r)%nat0_fast
         (Nat0.Fast.Positive &r'))
       with | left _ end.
-    match (Nat0.Fast.multiplication.identity (Nat0.Fast.Positive &y)) with | one _ end.
+    match (Nat0.Fast.Law.multiplication.identity (Nat0.Fast.Positive &y)) with | one _ end.
     simpl &X in |- *.
     leibniz
-      (Nat0.Fast.multiplication.associativity
+      (Nat0.Fast.Law.multiplication.associativity
         (Nat0.Fast.Positive &t) (++ &q)%nat0_fast (Nat0.Fast.Positive &y)),
       (incrementation_specification &q), &right, &one, <- &left,
-      (Nat0.Fast.addition.associativity
+      (Nat0.Fast.Law.addition.associativity
         (&q * Nat0.Fast.Positive &y)%nat0_fast &r (Nat0.Fast.Positive &r')),
       &split
       in |- *.
@@ -2587,7 +2595,7 @@ Proof.
     : forall (n : Nat0.Fast) (c : Nat0.Fast), n = (c + n)%nat0_fast -> c = 0%nat0_fast.
   {
     intros n c h.
-    match (Nat0.Fast.addition.cancellativity 0%nat0_fast &n &c) with | _ right end.
+    match (Nat0.Fast.Law.addition.cancellativity 0%nat0_fast &n &c) with | _ right end.
     ipso (symm (&right &h)).
   }
   lemma unit
@@ -2595,7 +2603,7 @@ Proof.
         (n * Nat0.Fast.Positive c)%nat0_fast = 0%nat0_fast -> n = 0%nat0_fast.
   {
     intros n c h.
-    match (Nat0.Fast.multiplication.integrality _ _ &h) with | z | p end.
+    match (Nat0.Fast.Law.multiplication.integrality _ _ &h) with | z | p end.
     - ipso &z.
     - ex &p quodlibet.
   }
@@ -2632,11 +2640,11 @@ Proof.
               + (&j * Nat0.Fast.Positive &y + Nat0.Fast.Positive &t * &r))%nat0_fast.
         {
           match
-            (Nat0.Fast.multiplication.distributivity.over.addition (Nat0.Fast.Positive &y) &w &j)
+            (Nat0.Fast.Law.multiplication.distributivity.over.addition (Nat0.Fast.Positive &y) &w &j)
             with | _ right end.
           leibniz
             &low, <- &hj, &right,
-            (Nat0.Fast.addition.associativity
+            (Nat0.Fast.Law.addition.associativity
               (&w * Nat0.Fast.Positive &y)%nat0_fast (&j * Nat0.Fast.Positive &y)%nat0_fast
               (Nat0.Fast.Positive &t * &r)%nat0_fast)
             in |- *.
@@ -2654,7 +2662,7 @@ Proof.
         --  intro e.
             let proof c := distance.equality _ _ _ _ &e.
             let proof jz := &unit _ _ (&zero _ _ &c).
-            match (Nat0.Fast.addition.identity &w) with | _ wz end.
+            match (Nat0.Fast.Law.addition.identity &w) with | _ wz end.
             leibniz &jz, &wz, <- &mq in &hj.
             ipso (disjoin (conjoin (refl _), &hj), _).
       * let proof hj := subtraction_saturating_specification _ _ &hw.
@@ -2666,12 +2674,12 @@ Proof.
               &y))%nat0_fast.
         {
           match
-            (Nat0.Fast.multiplication.distributivity.over.addition
+            (Nat0.Fast.Law.multiplication.distributivity.over.addition
               (Nat0.Fast.Positive &y) (Nat0.Fast.Positive &t * ++ &q)%nat0_fast &j)
             with | _ right end.
           leibniz
             <- &hj, &right, &high,
-            (Nat0.Fast.addition.associativity
+            (Nat0.Fast.Law.addition.associativity
               &X (Nat0.Fast.Positive &t * Nat0.Fast.Positive &r')%nat0_fast
               (&j * Nat0.Fast.Positive &y)%nat0_fast)
             in |- *.
@@ -2687,26 +2695,26 @@ Proof.
             (&j * Nat0.Fast.Positive &y)%nat0_fast (Nat0.Fast.Positive &t * Nat0.Fast.Positive
               &r')%nat0_fast.
         leibniz
-          (Nat0.Fast.addition.commutativity
+          (Nat0.Fast.Law.addition.commutativity
             (&j * Nat0.Fast.Positive &y)%nat0_fast (Nat0.Fast.Positive &t * Nat0.Fast.Positive
               &r')%nat0_fast)
           in &up.
         let proof tr := multiplication_left_order_monotonicity (Nat0.Fast.Positive &t) _
           _ &rr.
         divide et impera.
-        --  ipso (distance.order _ _ &y &g (Closure.Reflexive.transitivity _ _ _ &tr &up)).
+        --  ipso (distance.order _ _ &y &g (Closure.Reflexive.Law.transitivity _ _ _ &tr &up)).
         --  intro e.
             let proof c := distance.equality _ _ _ _ &e.
             simpl Nat0.Fast.LessThanOrEqualTo, Closure.Reflexive.T in &rr.
             match &rr with | tie | less end.
             ++  leibniz &tie in &c.
                 leibniz
-                  (Nat0.Fast.addition.commutativity
+                  (Nat0.Fast.Law.addition.commutativity
                     (Nat0.Fast.Positive &t * Nat0.Fast.Positive &r')%nat0_fast
                     (&j * Nat0.Fast.Positive &y)%nat0_fast)
                   in &c.
                 let proof jz := &unit _ _ (&zero _ _ &c).
-                match (Nat0.Fast.addition.identity (Nat0.Fast.Positive &t * ++ &q)%nat0_fast)
+                match (Nat0.Fast.Law.addition.identity (Nat0.Fast.Positive &t * ++ &q)%nat0_fast)
                   with | _ wz end.
                 leibniz &jz, &wz in &hj.
                 ipso (disjoin _, (disjoin _, (conjoin &tie, (disjoin _, (symm &hj))))).
@@ -2715,33 +2723,33 @@ Proof.
                     (Nat0.Fast.Positive &t) _ _ &tpos &less.
                 leibniz &c in &l.
                 ex
-                  (order_strict_irreflexivity _ (Closure.Reflexive.right.absorption &l
+                  (order_strict_irreflexivity _ (Closure.Reflexive.Law.right.absorption &l
                     &up))
                   quodlibet.
     + leibniz &opp in |- *.
       leibniz (distance.opposite &s &X (&w * Nat0.Fast.Positive &y)%nat0_fast &y &g) in |- *.
       let proof up
         := addition_right_order_extensivity (&w * Nat0.Fast.Positive &y)%nat0_fast &X.
-      leibniz (Nat0.Fast.addition.commutativity (&w * Nat0.Fast.Positive &y)%nat0_fast &X) in &up.
+      leibniz (Nat0.Fast.Law.addition.commutativity (&w * Nat0.Fast.Positive &y)%nat0_fast &X) in &up.
       divide et impera.
-      * ipso (distance.order _ _ &y &g (Closure.Reflexive.transitivity _ _ _ &below &up)).
+      * ipso (distance.order _ _ &y &g (Closure.Reflexive.Law.transitivity _ _ _ &below &up)).
       * intro e.
         let proof c := distance.equality _ _ _ _ &e.
         leibniz &low in &c.
         leibniz
-          (Nat0.Fast.addition.associativity
+          (Nat0.Fast.Law.addition.associativity
             (Nat0.Fast.Positive &t * &q * Nat0.Fast.Positive &y)%nat0_fast
             (Nat0.Fast.Positive &t * &r)%nat0_fast (&w * Nat0.Fast.Positive &y)%nat0_fast),
-          (Nat0.Fast.addition.commutativity
+          (Nat0.Fast.Law.addition.commutativity
             (Nat0.Fast.Positive &t * &r)%nat0_fast (&w * Nat0.Fast.Positive &y)%nat0_fast),
-          <- (Nat0.Fast.addition.associativity
+          <- (Nat0.Fast.Law.addition.associativity
             (Nat0.Fast.Positive &t * &q * Nat0.Fast.Positive &y)%nat0_fast
             (&w * Nat0.Fast.Positive &y)%nat0_fast (Nat0.Fast.Positive &t * &r)%nat0_fast)
           in &c.
-        match (Nat0.Fast.addition.conicality _ _ (&zero _ _ &c)) with | qz wz end.
+        match (Nat0.Fast.Law.addition.conicality _ _ (&zero _ _ &c)) with | qz wz end.
         let proof wz := &unit _ _ &wz.
         let proof qz := &unit _ _ &qz.
-        match (Nat0.Fast.multiplication.integrality _ _ &qz) with | tz | qz' end.
+        match (Nat0.Fast.Law.multiplication.integrality _ _ &qz) with | tz | qz' end.
         --  ex &tz quodlibet.
         --  leibniz <- &mq in &qz'.
             ipso (disjoin _, (disjoin (conjoin &wz, &qz'), _)).
@@ -2770,11 +2778,11 @@ Proof.
               + (&j * Nat0.Fast.Positive &y + Nat0.Fast.Positive &t * &r))%nat0_fast.
         {
           match
-            (Nat0.Fast.multiplication.distributivity.over.addition (Nat0.Fast.Positive &y) &w &j)
+            (Nat0.Fast.Law.multiplication.distributivity.over.addition (Nat0.Fast.Positive &y) &w &j)
             with | _ right end.
           leibniz
             &low, <- &hj, &right,
-            (Nat0.Fast.addition.associativity
+            (Nat0.Fast.Law.addition.associativity
               (&w * Nat0.Fast.Positive &y)%nat0_fast (&j * Nat0.Fast.Positive &y)%nat0_fast
               (Nat0.Fast.Positive &t * &r)%nat0_fast)
             in |- *.
@@ -2788,20 +2796,20 @@ Proof.
           := addition_right_order_extensivity (&j * Nat0.Fast.Positive &y)%nat0_fast
             (Nat0.Fast.Positive &t * &r)%nat0_fast.
         divide et impera.
-        --  ipso (distance.order _ _ &y &g (Closure.Reflexive.transitivity _ _ _ &tr &ext)).
+        --  ipso (distance.order _ _ &y &g (Closure.Reflexive.Law.transitivity _ _ _ &tr &ext)).
         --  intro e.
             let proof c := distance.equality _ _ _ _ &e.
             simpl Nat0.Fast.LessThanOrEqualTo, Closure.Reflexive.T in &rr.
             match &rr with | tie | less end.
             ++  leibniz <- &tie in &c.
                 let proof jz := &unit _ _ (&zero _ _ &c).
-                match (Nat0.Fast.addition.identity &w) with | _ wz end.
+                match (Nat0.Fast.Law.addition.identity &w) with | _ wz end.
                 leibniz &jz, &wz in &hj.
                 ipso (disjoin _, (disjoin _, (conjoin (symm &tie), (disjoin &hj, _)))).
             ++  let proof l
                   := multiplication_left_order_strict_monotonicity
                     (Nat0.Fast.Positive &t) _ _ &tpos &less.
-                let proof l' := Closure.Reflexive.right.absorption &l &ext.
+                let proof l' := Closure.Reflexive.Law.right.absorption &l &ext.
                 leibniz <- &c in &l'.
                 ex (order_strict_irreflexivity _ &l') quodlibet.
       * let proof hj := subtraction_saturating_specification _ _ &hw.
@@ -2813,12 +2821,12 @@ Proof.
               &y))%nat0_fast.
         {
           match
-            (Nat0.Fast.multiplication.distributivity.over.addition
+            (Nat0.Fast.Law.multiplication.distributivity.over.addition
               (Nat0.Fast.Positive &y) (Nat0.Fast.Positive &t * ++ &q)%nat0_fast &j)
             with | _ right end.
           leibniz
             <- &hj, &right, &high,
-            (Nat0.Fast.addition.associativity
+            (Nat0.Fast.Law.addition.associativity
               &X (Nat0.Fast.Positive &t * Nat0.Fast.Positive &r')%nat0_fast
               (&j * Nat0.Fast.Positive &y)%nat0_fast)
             in |- *.
@@ -2834,7 +2842,7 @@ Proof.
             (&j * Nat0.Fast.Positive &y)%nat0_fast (Nat0.Fast.Positive &t * Nat0.Fast.Positive
               &r')%nat0_fast.
         leibniz
-          (Nat0.Fast.addition.commutativity
+          (Nat0.Fast.Law.addition.commutativity
             (&j * Nat0.Fast.Positive &y)%nat0_fast (Nat0.Fast.Positive &t * Nat0.Fast.Positive
               &r')%nat0_fast)
           in &up.
@@ -2843,12 +2851,12 @@ Proof.
         --  intro e.
             let proof c := distance.equality _ _ _ _ &e.
             leibniz
-              (Nat0.Fast.addition.commutativity
+              (Nat0.Fast.Law.addition.commutativity
                 (Nat0.Fast.Positive &t * Nat0.Fast.Positive &r')%nat0_fast
                 (&j * Nat0.Fast.Positive &y)%nat0_fast)
               in &c.
             let proof jz := &unit _ _ (&zero _ _ &c).
-            match (Nat0.Fast.addition.identity (Nat0.Fast.Positive &t * ++ &q)%nat0_fast)
+            match (Nat0.Fast.Law.addition.identity (Nat0.Fast.Positive &t * ++ &q)%nat0_fast)
               with | _ wz end.
             leibniz &jz, &wz, <- &mq in &hj.
             ipso (disjoin (conjoin (refl _), (symm &hj)), _).
@@ -2856,27 +2864,27 @@ Proof.
       leibniz (distance.opposite &s &X (&w * Nat0.Fast.Positive &y)%nat0_fast &y &g) in |- *.
       let proof upw
         := addition_right_order_extensivity (&w * Nat0.Fast.Positive &y)%nat0_fast &X.
-      leibniz (Nat0.Fast.addition.commutativity (&w * Nat0.Fast.Positive &y)%nat0_fast &X) in &upw.
-      let proof chain := Closure.Reflexive.transitivity _ _ _ &below &upw.
+      leibniz (Nat0.Fast.Law.addition.commutativity (&w * Nat0.Fast.Positive &y)%nat0_fast &X) in &upw.
+      let proof chain := Closure.Reflexive.Law.transitivity _ _ _ &below &upw.
       divide et impera.
-      * ipso (distance.order _ _ &y &g (Closure.Reflexive.transitivity _ _ _ &tr &chain)).
+      * ipso (distance.order _ _ &y &g (Closure.Reflexive.Law.transitivity _ _ _ &tr &chain)).
       * intro e.
         let proof c := distance.equality _ _ _ _ &e.
         let proof a1 := &tr.
         leibniz &c in &a1.
-        let proof eq1 := Closure.Reflexive.antisymmetry _ _ &chain &a1.
+        let proof eq1 := Closure.Reflexive.Law.antisymmetry _ _ &chain &a1.
         let proof tie := multiplication_left_cancellation _ _ _ &tpos (trans &c, (symm &eq1)).
         let proof a2 := &upw.
         leibniz <- &eq1 in &a2.
-        let proof xr := Closure.Reflexive.antisymmetry _ _ &a2 &below.
+        let proof xr := Closure.Reflexive.Law.antisymmetry _ _ &a2 &below.
         let proof c' := &eq1.
         leibniz <- &xr in &c'.
-        leibniz (Nat0.Fast.addition.commutativity &X (&w * Nat0.Fast.Positive &y)%nat0_fast) in &c'.
+        leibniz (Nat0.Fast.Law.addition.commutativity &X (&w * Nat0.Fast.Positive &y)%nat0_fast) in &c'.
         let proof wz := &unit _ _ (&zero _ _ &c').
         let proof d := &low.
         leibniz <- &xr in &d.
         let proof qz := &unit _ _ (&zero _ _ &d).
-        match (Nat0.Fast.multiplication.integrality _ _ &qz) with | tz | qz' end.
+        match (Nat0.Fast.Law.multiplication.integrality _ _ &qz) with | tz | qz' end.
         --  ex &tz quodlibet.
         --  leibniz &qz' in |- *.
             ipso (disjoin _, (disjoin _, (conjoin (symm &tie), (disjoin &wz, _)))).
@@ -2900,8 +2908,8 @@ Proof.
   lemma lift : forall (x : Rational) (y : Rational) (z : Rational), (x < y)%q -> (x + z < y + z)%q.
   {
     intros x y z h.
-    let proof s := Rational.addition.order.strict.monotonicity &z &x &y &h.
-    leibniz (Rational.addition.commutativity &z &x), (Rational.addition.commutativity &z &y) in &s.
+    let proof s := Rational.Law.addition.order.strict.monotonicity &z &x &y &h.
+    leibniz (Rational.Law.addition.commutativity &z &x), (Rational.Law.addition.commutativity &z &y) in &s.
     ipso &s.
   }
   lemma shift
@@ -2911,124 +2919,124 @@ Proof.
     simpl Rational.LessThanOrEqualTo, Closure.Reflexive in &h.
     match &h with | same | less end.
     - leibniz &same in |- *.
-      ipso (Closure.Reflexive.reflexivity _).
-    - ipso (Closure.Reflexive.inclusion _ _ (&lift &x &y &z &less)).
+      ipso (Closure.Reflexive.Law.reflexivity _).
+    - ipso (Closure.Reflexive.Law.inclusion _ _ (&lift &x &y &z &less)).
   }
   divide et impera.
   - intro below.
-    match (Ordered.order.strict.trichotomy (compare := Rational.compare) &c &r)
+    match (Ordered.Law.order.strict.trichotomy (compare := Rational.compare) &c &r)
       with | cr | rest end.
     + leibniz
-        <- (Rational.subtraction.anticommutativity &c &r),
-        (Rational.negation.magnitude (&r - &c)%q),
-        (Rational.magnitude.identity (&r - &c)%q
-          (Closure.Reflexive.inclusion _ _
-            (modus aequans (Rational.order.subtraction.positivity &c &r), &cr)))
+        <- (Rational.Law.subtraction.anticommutativity &c &r),
+        (Rational.Law.negation.magnitude (&r - &c)%q),
+        (Rational.Law.magnitude.identity (&r - &c)%q
+          (Closure.Reflexive.Law.inclusion _ _
+            (modus aequans (Rational.Law.order.subtraction.positivity &c &r), &cr)))
         in &near.
-      match (Ordered.order.strict.trichotomy (compare := Rational.compare) &c &w)
+      match (Ordered.Law.order.strict.trichotomy (compare := Rational.compare) &c &w)
         with | cw | rest' end.
       * leibniz
-          <- (Rational.subtraction.anticommutativity &c &w),
-          (Rational.negation.magnitude (&w - &c)%q),
-          (Rational.magnitude.identity (&w - &c)%q
-            (Closure.Reflexive.inclusion _ _
-              (modus aequans (Rational.order.subtraction.positivity &c &w), &cw)))
+          <- (Rational.Law.subtraction.anticommutativity &c &w),
+          (Rational.Law.negation.magnitude (&w - &c)%q),
+          (Rational.Law.magnitude.identity (&w - &c)%q
+            (Closure.Reflexive.Law.inclusion _ _
+              (modus aequans (Rational.Law.order.subtraction.positivity &c &w), &cw)))
           in &near.
-        let proof d := Rational.order.subtraction.left.monotonicity &w &r &c &below.
+        let proof d := Rational.Law.order.subtraction.left.monotonicity &w &r &c &below.
         ex
-          (Ordered.order.strict.irreflexivity (compare := Rational.compare) _
-            (Closure.Reflexive.left.absorption &near &d))
+          (Ordered.Law.order.strict.irreflexivity (compare := Rational.compare) _
+            (Closure.Reflexive.Law.left.absorption &near &d))
           quodlibet.
       * match &rest' with | cw | wc end.
         --  leibniz
               <- &cw,
-              (Rational.subtraction.specification &c &c),
-              (Rational.addition.right.inverse &c),
-              (Rational.magnitude.identity Rational.Zero (Closure.Reflexive.reflexivity _))
+              (Rational.Law.subtraction.specification &c &c),
+              (Rational.Law.addition.right.inverse &c),
+              (Rational.Law.magnitude.identity Rational.Zero (Closure.Reflexive.Law.reflexivity _))
               in &near.
-            let proof p := modus aequans (Rational.order.subtraction.positivity &c &r), &cr.
+            let proof p := modus aequans (Rational.Law.order.subtraction.positivity &c &r), &cr.
             ex
-              (Ordered.order.strict.irreflexivity (compare := Rational.compare) _
-                (Closure.Reflexive.left.absorption &near &p))
+              (Ordered.Law.order.strict.irreflexivity (compare := Rational.compare) _
+                (Closure.Reflexive.Law.left.absorption &near &p))
               quodlibet.
         --  leibniz
-              (Rational.magnitude.identity (&c - &w)%q
-                (Closure.Reflexive.inclusion _ _
-                  (modus aequans (Rational.order.subtraction.positivity &w &c), &wc)))
+              (Rational.Law.magnitude.identity (&c - &w)%q
+                (Closure.Reflexive.Law.inclusion _ _
+                  (modus aequans (Rational.Law.order.subtraction.positivity &w &c), &wc)))
               in &near.
             let proof s := &shift _ _ (&c + &w)%q &near.
             leibniz
-              <- (Rational.addition.associativity (&r - &c)%q &c &w),
-              (Rational.addition.inversion.subtraction &r &c),
-              (Rational.addition.commutativity &c &w),
-              <- (Rational.addition.associativity (&c - &w)%q &w &c),
-              (Rational.addition.inversion.subtraction &c &w)
+              <- (Rational.Law.addition.associativity (&r - &c)%q &c &w),
+              (Rational.Law.addition.inversion.subtraction &r &c),
+              (Rational.Law.addition.commutativity &c &w),
+              <- (Rational.Law.addition.associativity (&c - &w)%q &w &c),
+              (Rational.Law.addition.inversion.subtraction &c &w)
               in &s.
             ipso &s.
     + match &rest with | cr | rc end.
       * leibniz <- &cr in &below |- *.
-        let proof s := Rational.addition.order.strict.monotonicity &c &w &c &below.
-        ipso (Closure.Reflexive.inclusion _ _ &s).
-      * let proof wc := Rational.order.strict.transitivity _ _ _ &below &rc.
-        let proof s1 := Rational.addition.order.strict.monotonicity &r &w &c &wc.
+        let proof s := Rational.Law.addition.order.strict.monotonicity &c &w &c &below.
+        ipso (Closure.Reflexive.Law.inclusion _ _ &s).
+      * let proof wc := Rational.Law.order.strict.transitivity _ _ _ &below &rc.
+        let proof s1 := Rational.Law.addition.order.strict.monotonicity &r &w &c &wc.
         let proof s2 := &lift &r &c &c &rc.
-        ipso (Closure.Reflexive.inclusion _ _ (Rational.order.strict.transitivity _ _ _ &s1 &s2)).
+        ipso (Closure.Reflexive.Law.inclusion _ _ (Rational.Law.order.strict.transitivity _ _ _ &s1 &s2)).
   - intro above.
-    match (Ordered.order.strict.trichotomy (compare := Rational.compare) &c &r)
+    match (Ordered.Law.order.strict.trichotomy (compare := Rational.compare) &c &r)
       with | cr | rest end.
-    + let proof cw := Rational.order.strict.transitivity _ _ _ &cr &above.
+    + let proof cw := Rational.Law.order.strict.transitivity _ _ _ &cr &above.
       let proof s1 := &lift &c &r &c &cr.
-      let proof s2 := Rational.addition.order.strict.monotonicity &r &c &w &cw.
-      ipso (Closure.Reflexive.inclusion _ _ (Rational.order.strict.transitivity _ _ _ &s1 &s2)).
+      let proof s2 := Rational.Law.addition.order.strict.monotonicity &r &c &w &cw.
+      ipso (Closure.Reflexive.Law.inclusion _ _ (Rational.Law.order.strict.transitivity _ _ _ &s1 &s2)).
     + match &rest with | cr | rc end.
       * leibniz <- &cr in &above |- *.
-        let proof s := Rational.addition.order.strict.monotonicity &c &c &w &above.
-        ipso (Closure.Reflexive.inclusion _ _ &s).
+        let proof s := Rational.Law.addition.order.strict.monotonicity &c &c &w &above.
+        ipso (Closure.Reflexive.Law.inclusion _ _ &s).
       * leibniz
-          (Rational.magnitude.identity (&c - &r)%q
-            (Closure.Reflexive.inclusion _ _
-              (modus aequans (Rational.order.subtraction.positivity &r &c), &rc)))
+          (Rational.Law.magnitude.identity (&c - &r)%q
+            (Closure.Reflexive.Law.inclusion _ _
+              (modus aequans (Rational.Law.order.subtraction.positivity &r &c), &rc)))
           in &near.
-        match (Ordered.order.strict.trichotomy (compare := Rational.compare) &c &w)
+        match (Ordered.Law.order.strict.trichotomy (compare := Rational.compare) &c &w)
           with | cw | rest' end.
         --  leibniz
-              <- (Rational.subtraction.anticommutativity &c &w),
-              (Rational.negation.magnitude (&w - &c)%q),
-              (Rational.magnitude.identity (&w - &c)%q
-                (Closure.Reflexive.inclusion _ _
-                  (modus aequans (Rational.order.subtraction.positivity &c &w), &cw)))
+              <- (Rational.Law.subtraction.anticommutativity &c &w),
+              (Rational.Law.negation.magnitude (&w - &c)%q),
+              (Rational.Law.magnitude.identity (&w - &c)%q
+                (Closure.Reflexive.Law.inclusion _ _
+                  (modus aequans (Rational.Law.order.subtraction.positivity &c &w), &cw)))
               in &near.
             let proof s := &shift _ _ (&r + &c)%q &near.
             leibniz
-              <- (Rational.addition.associativity (&c - &r)%q &r &c),
-              (Rational.addition.inversion.subtraction &c &r),
-              (Rational.addition.commutativity &r &c),
-              <- (Rational.addition.associativity (&w - &c)%q &c &r),
-              (Rational.addition.inversion.subtraction &w &c),
-              (Rational.addition.commutativity &w &r)
+              <- (Rational.Law.addition.associativity (&c - &r)%q &r &c),
+              (Rational.Law.addition.inversion.subtraction &c &r),
+              (Rational.Law.addition.commutativity &r &c),
+              <- (Rational.Law.addition.associativity (&w - &c)%q &c &r),
+              (Rational.Law.addition.inversion.subtraction &w &c),
+              (Rational.Law.addition.commutativity &w &r)
               in &s.
             ipso &s.
         --  match &rest' with | cw | wc end.
             ++  leibniz
                   <- &cw,
-                  (Rational.subtraction.specification &c &c),
-                  (Rational.addition.right.inverse &c),
-                  (Rational.magnitude.identity Rational.Zero (Closure.Reflexive.reflexivity _))
+                  (Rational.Law.subtraction.specification &c &c),
+                  (Rational.Law.addition.right.inverse &c),
+                  (Rational.Law.magnitude.identity Rational.Zero (Closure.Reflexive.Law.reflexivity _))
                   in &near.
-                let proof p := modus aequans (Rational.order.subtraction.positivity &r &c), &rc.
+                let proof p := modus aequans (Rational.Law.order.subtraction.positivity &r &c), &rc.
                 ex
-                  (Ordered.order.strict.irreflexivity (compare := Rational.compare) _
-                    (Closure.Reflexive.left.absorption &near &p))
+                  (Ordered.Law.order.strict.irreflexivity (compare := Rational.compare) _
+                    (Closure.Reflexive.Law.left.absorption &near &p))
                   quodlibet.
             ++  leibniz
-                  (Rational.magnitude.identity (&c - &w)%q
-                    (Closure.Reflexive.inclusion _ _
-                      (modus aequans (Rational.order.subtraction.positivity &w &c), &wc)))
+                  (Rational.Law.magnitude.identity (&c - &w)%q
+                    (Closure.Reflexive.Law.inclusion _ _
+                      (modus aequans (Rational.Law.order.subtraction.positivity &w &c), &wc)))
                   in &near.
-                let proof d := Rational.order.subtraction.right.antitonicity &r &w &c &above.
+                let proof d := Rational.Law.order.subtraction.right.antitonicity &r &w &c &above.
                 ex
-                  (Ordered.order.strict.irreflexivity (compare := Rational.compare) _
-                    (Closure.Reflexive.left.absorption &near &d))
+                  (Ordered.Law.order.strict.irreflexivity (compare := Rational.compare) _
+                    (Closure.Reflexive.Law.left.absorption &near &d))
                   quodlibet.
 Qed.
 
@@ -3829,13 +3837,15 @@ Definition square := fun (m : Rounding) (x : T) .
 
 End root. (* IEEE754.Model.root *)
 
-Module precision. (* IEEE754.Model.precision *)
+Module Law. (* IEEE754.Model.Law *)
 
-(* IEEE754.Model.precision.doubling *)
+Module precision. (* IEEE754.Model.Law.precision *)
+
+(* IEEE754.Model.Law.precision.doubling *)
 Local Lemma doubling
   : (10 ^ F.precision = (10 ^ F.width.significand.trailing) :: 0)%nat_fast.
 Proof.
-  leibniz F.precision.specification in |- *.
+  leibniz F.Law.precision.specification in |- *.
   (* Stated for every [t], so that no step computes with the width itself. *)
   lemma general : forall (t : Nat.Fast), (10 ^ (++ t) = (10 ^ t) :: 0)%nat_fast.
   {
@@ -3853,23 +3863,23 @@ Proof.
       }
       leibniz
         &appended,
-        (Nat.Fast.conversion.exponentiation 10%nat_fast (++ &t)%nat_fast),
-        (Nat.Fast.conversion.exponentiation 10%nat_fast &t),
-        (Nat.Fast.conversion.incrementation &t)
+        (Nat.Fast.Law.conversion.exponentiation 10%nat_fast (++ &t)%nat_fast),
+        (Nat.Fast.Law.conversion.exponentiation 10%nat_fast &t),
+        (Nat.Fast.Law.conversion.incrementation &t)
         in |- *.
       quod idem est.
     }
-    ipso (Nat.Fast.conversion.injectivity &facto).
+    ipso (Nat.Fast.Law.conversion.injectivity &facto).
   }
   ipso (&general F.width.significand.trailing).
 Qed.
 
-End precision. (* IEEE754.Model.precision *)
+End precision. (* IEEE754.Model.Law.precision *)
 
-Module assembly. (* IEEE754.Model.assembly *)
+Module assembly. (* IEEE754.Model.Law.assembly *)
 
 (* Below [2^w] and [2^t] the fields are read back as they were written. *)
-(* IEEE754.Model.assembly.retraction *)
+(* IEEE754.Model.Law.assembly.retraction *)
 Local Lemma retraction
   : forall (s : Bit) (exponent : Nat0.Fast) (trailing : Nat0.Fast),
       (exponent < (10 ^ F.width.exponent)%nat_fast)%nat0_fast
@@ -3883,7 +3893,7 @@ Proof.
   {
     intros n d h.
     mutatis mutandis in &h |- *.
-    let proof facto := Nat0.modulo.identity
+    let proof facto := Nat0.Law.modulo.identity
       (Nat0.Fast.convert.into.nat0 &n) (Nat.Fast.convert.into.nat &d) &h.
     ipso facto.
   }
@@ -3893,7 +3903,7 @@ Proof.
   {
     intros k q b r h l.
     mutatis mutandis in &h, &l |- *.
-    let proof facto := Nat0.order.positional.boundedness
+    let proof facto := Nat0.Law.order.positional.boundedness
       (Nat0.Fast.convert.into.nat0 &k) (Nat0.Fast.convert.into.nat0 &q)
       (Nat0.Fast.convert.into.nat0 &b) (Nat0.Fast.convert.into.nat0 &r) &h &l.
     ipso facto.
@@ -3915,7 +3925,7 @@ Proof.
   {
     match &s with | | end.
     - simpl in |- *.
-      ipso (Nat0.Fast.order.strict.transitivity &h &twice).
+      ipso (Nat0.Fast.Law.order.strict.transitivity &h &twice).
     - simpl in |- *.
       let proof sum :=
         addition_order_strict_monotonicity
@@ -3933,11 +3943,11 @@ Proof.
       + &trailing
       < F.modulus)%nat0_fast.
   {
-    leibniz F.modulus.specification in |- *.
+    leibniz F.Law.modulus.specification in |- *.
     leibniz
-      (Nat.Fast.multiplication.commutativity
+      (Nat.Fast.Law.multiplication.commutativity
         (10 * 10 ^ F.width.exponent)%nat_fast (10 ^ F.width.significand.trailing)%nat_fast),
-      (Nat0.Fast.multiplication.commutativity
+      (Nat0.Fast.Law.multiplication.commutativity
         (Bit.convert.into.nat0.fast &s * (10 ^ F.width.exponent)%nat_fast + &exponent)%nat0_fast
         (Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast))
       in |- *.
@@ -3949,7 +3959,7 @@ Proof.
         &trailing &high &k).
   }
   let proof r :=
-    F.conversion.reduction
+    F.Law.conversion.reduction
       ((Bit.convert.into.nat0.fast &s * (10 ^ F.width.exponent)%nat_fast + &exponent)
           * (10 ^ F.width.significand.trailing)%nat_fast
         + &trailing)%nat0_fast.
@@ -3992,7 +4002,7 @@ Qed.
 (* The bits are below [2 * 2^w * 2^t], so what lies above the exponent field
  * is 0 or 1, the sign bit.
  *)
-(* IEEE754.Model.assembly.section *)
+(* IEEE754.Model.Law.assembly.section *)
 Local Lemma section
   : forall (x : F.Bits),
       assemble (field.sign x) (field.exponent x) (field.significand.trailing x) = x.
@@ -4005,16 +4015,16 @@ Proof.
     mutatis mutandis in &h |- *.
     let proof below
       := modus aequans
-          (Nat0.order.discreteness (Nat0.Fast.convert.into.nat0 &n) Nat0.Zero), &h.
+          (Nat0.Law.order.discreteness (Nat0.Fast.convert.into.nat0 &n) Nat0.Zero), &h.
     match &below with | same | less end.
     - ipso &same.
     - match &less with | k e end.
-      match (Nat0.addition.conicality _ _ &e) with | _ f end.
+      match (Nat0.Law.addition.conicality _ _ &e) with | _ f end.
       ex &f quodlibet.
   }
   intro x.
-  let proof bound := F.conversion.boundedness &x.
-  leibniz F.modulus.specification in &bound.
+  let proof bound := F.Law.conversion.boundedness &x.
+  leibniz F.Law.modulus.specification in &bound.
   lemma narrow
     : ~ (Nat0.Fast.Positive 10%nat_fast
         <= (F.convert.into.nat0.fast &x /. (10 ^ F.width.significand.trailing)%nat_fast)
@@ -4039,7 +4049,7 @@ Proof.
     ex (order_strict_irreflexivity
           (Nat0.Fast.Positive
             (10 * 10 ^ F.width.exponent * 10 ^ F.width.significand.trailing)%nat_fast)
-          (Closure.Reflexive.left.absorption &n &bound))
+          (Closure.Reflexive.Law.left.absorption &n &bound))
       quodlibet.
   }
   lemma cases
@@ -4049,7 +4059,7 @@ Proof.
           /. (10 ^ F.width.exponent)%nat_fast = Nat0.Fast.Positive Nat.Fast.Unity)%nat0_fast.
   {
     match
-      (Ordered.order.strict.trichotomy
+      (Ordered.Law.order.strict.trichotomy
         ((F.convert.into.nat0.fast &x /. (10 ^ F.width.significand.trailing)%nat_fast)
           /. (10 ^ F.width.exponent)%nat_fast)%nat0_fast
         (Nat0.Fast.Positive Nat.Fast.Unity))
@@ -4095,17 +4105,17 @@ Proof.
       (F.convert.into.nat0.fast &x) (10 ^ F.width.significand.trailing)%nat_fast)
     with | whole _ end.
   leibniz &whole in |- *.
-  ipso (F.conversion.section &x).
+  ipso (F.Law.conversion.section &x).
 Qed.
 
-End assembly. (* IEEE754.Model.assembly *)
+End assembly. (* IEEE754.Model.Law.assembly *)
 
 (* The exponent [e] of a normal value and its biased exponent [e + t + bias]
  * meet the bounds at the same places.
  *)
-Module biasing. (* IEEE754.Model.biasing *)
+Module biasing. (* IEEE754.Model.Law.biasing *)
 
-(* IEEE754.Model.biasing.minimum *)
+(* IEEE754.Model.Law.biasing.minimum *)
 Local Lemma minimum
   : forall (e : Bin.Signed),
       Bin.Signed.less_than_or_equal_to
@@ -4125,14 +4135,14 @@ Proof.
           (&e + F.width.significand.trailing)%b
           F.bias),
     (signed_addition_inversion_subtraction F.exponent.minimum F.width.significand.trailing),
-    F.exponent.minimum.specification,
-    F.exponent.maximum.specification,
+    F.Law.exponent.minimum.specification,
+    F.Law.exponent.maximum.specification,
     (signed_addition_inversion_subtraction 1%b F.bias)
     in |- *.
   quod idem est.
 Qed.
 
-(* IEEE754.Model.biasing.maximum *)
+(* IEEE754.Model.Law.biasing.maximum *)
 Local Lemma maximum
   : forall (e : Bin.Signed),
       Bin.Signed.less_than_or_equal_to
@@ -4158,26 +4168,26 @@ Proof.
             + F.width.significand.trailing)%b
           F.bias),
     (signed_addition_inversion_subtraction F.exponent.maximum F.width.significand.trailing),
-    F.exponent.maximum.specification,
+    F.Law.exponent.maximum.specification,
     &twice
     in |- *.
   quod idem est.
 Qed.
 
-End biasing. (* IEEE754.Model.biasing *)
+End biasing. (* IEEE754.Model.Law.biasing *)
 
-Module conversion. (* IEEE754.Model.conversion *)
+Module conversion. (* IEEE754.Model.Law.conversion *)
 
-Module bits. (* IEEE754.Model.conversion.bits *)
+Module bits. (* IEEE754.Model.Law.conversion.bits *)
 
-(* IEEE754.Model.conversion.bits.retraction *)
+(* IEEE754.Model.Law.conversion.bits.retraction *)
 Theorem retraction : forall (b : F.Bits), convert.into.bits (convert.from.bits b) = b.
 Proof.
   intro b.
   quod idem est.
 Qed.
 
-(* IEEE754.Model.conversion.bits.section *)
+(* IEEE754.Model.Law.conversion.bits.section *)
 Theorem section : forall (x : T), convert.from.bits (convert.into.bits x) = x.
 Proof.
   intro x.
@@ -4185,11 +4195,11 @@ Proof.
   quod idem est.
 Qed.
 
-End bits. (* IEEE754.Model.conversion.bits *)
+End bits. (* IEEE754.Model.Law.conversion.bits *)
 
-Module representation. (* IEEE754.Model.conversion.representation *)
+Module representation. (* IEEE754.Model.Law.conversion.representation *)
 
-(* IEEE754.Model.conversion.representation.reading *)
+(* IEEE754.Model.Law.conversion.representation.reading *)
 Local Lemma reading
   : forall (s : Bit) (exponent : Nat0.Fast) (trailing : Nat0.Fast),
       (exponent < (10 ^ F.width.exponent)%nat_fast)%nat0_fast
@@ -4207,7 +4217,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* IEEE754.Model.conversion.representation.decoding *)
+(* IEEE754.Model.Law.conversion.representation.decoding *)
 Local Lemma decoding
   : forall (s : Bit) (exponent : Nat0.Fast) (trailing : Nat0.Fast),
       (exponent < (10 ^ F.width.exponent)%nat_fast)%nat0_fast
@@ -4227,7 +4237,7 @@ Proof.
         simpl Representation.test.bounds.normal in |- *.
         leibniz
           (modus aequans
-            (Ordered.order.refutation (compare := Nat0.Fast.compare)
+            (Ordered.Law.order.refutation (compare := Nat0.Fast.compare)
               (Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast)
               (Nat0.Fast.Positive &r)),
             &k)
@@ -4242,12 +4252,12 @@ Proof.
         simpl Representation.test.bounds.subnormal in |- *.
         leibniz
           (modus aequans
-            (Ordered.order.strict.reflection (compare := Nat0.Fast.compare)
+            (Ordered.Law.order.strict.reflection (compare := Nat0.Fast.compare)
               (Nat0.Fast.Positive &r)
               (Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast)),
             &k),
           (modus aequans
-            (Ordered.comparison.equality.reflection (compare := Bin.Signed.compare)
+            (Ordered.Law.comparison.equality.reflection (compare := Bin.Signed.compare)
               (F.exponent.minimum - F.width.significand.trailing)%b
               (F.exponent.minimum - F.width.significand.trailing)%b),
             (refl (F.exponent.minimum - F.width.significand.trailing)%b))
@@ -4268,7 +4278,7 @@ Proof.
       }
       simpl decode in |- *.
       leibniz
-        (Assert.guarding.evaluation _
+        (Assert.Law.guarding.evaluation _
           (Representation.Finite
             &s (Nat0.Fast.Positive &r) (F.exponent.minimum - F.width.significand.trailing)%b)
           &a)
@@ -4290,7 +4300,7 @@ Proof.
             (disjoin (refl (Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast)), _)
             &k.
         leibniz
-          (Nat0.Fast.addition.commutativity
+          (Nat0.Fast.Law.addition.commutativity
             (Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast) &trailing)
           in &m.
         let proof sum
@@ -4310,7 +4320,7 @@ Proof.
       let proof below
         : (Bin.Signed.Positive &q < Bin.Signed.Positive (F.bias :: 0)%nat_fast + 1)%b
         := modus aequans
-          (Ordered.comparison.strict.specification (compare := Bin.Signed.compare)
+          (Ordered.Law.comparison.strict.specification (compare := Bin.Signed.compare)
             (Bin.Signed.Positive &q) (Bin.Signed.Positive (F.bias :: 1)%nat_fast)),
           &c.
       let proof top
@@ -4335,22 +4345,22 @@ Proof.
             (Bin.Signed.Positive &q - F.bias)%b F.width.significand.trailing),
           (signed_addition_inversion_subtraction (Bin.Signed.Positive &q) F.bias),
           (modus aequans
-            (Ordered.order.reflection (compare := Nat0.Fast.compare)
+            (Ordered.Law.order.reflection (compare := Nat0.Fast.compare)
               (Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast)
               (&trailing + (10 ^ F.width.significand.trailing)%nat_fast)%nat0_fast),
             (addition_right_order_extensivity
               &trailing (Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast))),
           (modus aequans
-            (Ordered.order.strict.reflection (compare := Nat0.Fast.compare)
+            (Ordered.Law.order.strict.reflection (compare := Nat0.Fast.compare)
               (&trailing + (10 ^ F.width.significand.trailing)%nat_fast)%nat0_fast
               (Nat0.Fast.Positive (10 ^ F.precision)%nat_fast)),
             &above),
           (modus aequans
-            (Ordered.order.reflection (compare := Bin.Signed.compare)
+            (Ordered.Law.order.reflection (compare := Bin.Signed.compare)
               1%b (Bin.Signed.Positive &q)),
             &one),
           (modus aequans
-            (Ordered.order.reflection (compare := Bin.Signed.compare)
+            (Ordered.Law.order.reflection (compare := Bin.Signed.compare)
               (Bin.Signed.Positive &q) (Bin.Signed.Positive (F.bias :: 0)%nat_fast)),
             &top)
           in |- *.
@@ -4411,7 +4421,7 @@ Proof.
       }
       leibniz
         &facto,
-        (Assert.guarding.evaluation _
+        (Assert.Law.guarding.evaluation _
           (Representation.Finite
             &s
             (&trailing + (10 ^ F.width.significand.trailing)%nat_fast)%nat0_fast
@@ -4430,7 +4440,7 @@ Proof.
       quod idem est.
     + let proof same
         := modus aequans
-          (Ordered.comparison.equality.specification (compare := Nat.Fast.compare)
+          (Ordered.Law.comparison.equality.specification (compare := Nat.Fast.compare)
             &q (F.bias :: 1)%nat_fast),
           &c.
       match &trailing with | | r end.
@@ -4448,7 +4458,7 @@ Proof.
           simpl Representation.test.bounds.payload in |- *.
           leibniz
             (modus aequans
-              (Ordered.order.strict.reflection (compare := Nat0.Fast.compare)
+              (Ordered.Law.order.strict.reflection (compare := Nat0.Fast.compare)
                 (Nat0.Fast.Positive &r)
                 (Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast)),
               &k)
@@ -4473,32 +4483,32 @@ Proof.
         }
         leibniz
           &facto,
-          (Assert.guarding.evaluation _ (Representation.NaN &s (Nat0.Fast.Positive &r)) &a),
+          (Assert.Law.guarding.evaluation _ (Representation.NaN &s (Nat0.Fast.Positive &r)) &a),
           &same
           in |- *.
         quod idem est.
     + lemma reversed : Nat.Fast.compare (F.bias :: 1)%nat_fast &q = Comparison.Less.
       {
-        leibniz (Nat.Fast.comparison.antisymmetry (F.bias :: 1)%nat_fast &q), &c in |- *.
+        leibniz (Nat.Fast.Law.comparison.antisymmetry (F.bias :: 1)%nat_fast &q), &c in |- *.
         quod idem est.
       }
       let proof above
         : (Nat0.Fast.Positive (F.bias :: 1)%nat_fast < Nat0.Fast.Positive &q)%nat0_fast
         := modus aequans
-          (Ordered.comparison.strict.specification (compare := Nat0.Fast.compare)
+          (Ordered.Law.comparison.strict.specification (compare := Nat0.Fast.compare)
             (Nat0.Fast.Positive (F.bias :: 1)%nat_fast) (Nat0.Fast.Positive &q)),
           &reversed.
       let proof next
         : (Nat0.Fast.Positive (10 * (++ F.bias))%nat_fast <= Nat0.Fast.Positive &q)%nat0_fast
         := order_succession _ _ &above.
-      leibniz <- F.bias.specification in &h.
+      leibniz <- F.Law.bias.specification in &h.
       ex (order_strict_irreflexivity
             (Nat0.Fast.Positive (10 * (++ F.bias))%nat_fast)
-            (Closure.Reflexive.left.absorption &next &h))
+            (Closure.Reflexive.Law.left.absorption &next &h))
         quodlibet.
 Qed.
 
-(* IEEE754.Model.conversion.representation.retraction *)
+(* IEEE754.Model.Law.conversion.representation.retraction *)
 Theorem retraction
   : forall (r : Representation), convert.into.representation (convert.from.representation r) = r.
 Proof.
@@ -4518,7 +4528,7 @@ Proof.
   lemma all_ones
     : (Nat0.Fast.Positive (F.bias :: 1)%nat_fast < (10 ^ F.width.exponent)%nat_fast)%nat0_fast.
   {
-    leibniz <- F.bias.specification in |- *.
+    leibniz <- F.Law.bias.specification in |- *.
     simpl Nat0.Fast.LessThan in |- *.
     exists Nat.Fast.Unity.
     quod idem est.
@@ -4537,19 +4547,19 @@ Proof.
       in |- *.
     simpl decode in |- *.
     leibniz
-      (Ordered.comparison.reflexivity (compare := Nat.Fast.compare) (F.bias :: 1)%nat_fast)
+      (Ordered.Law.comparison.reflexivity (compare := Nat.Fast.compare) (F.bias :: 1)%nat_fast)
       in |- *.
     quod idem est.
   - let proof t
       : (Nat0.Fast.less_than 0%nat0_fast &payload
         && Nat0.Fast.less_than &payload (10 ^ F.width.significand.trailing)%nat_fast)%bool
         = true
-      := modus aequans (Assert.specification (Representation.test.bounds.payload &payload)), &a.
-    modus aequans (Bool.conjunction.truth.specification _ _), &t |- parts.
+      := modus aequans (Assert.Law.specification (Representation.test.bounds.payload &payload)), &a.
+    modus aequans (Bool.Law.conjunction.truth.specification _ _), &t |- parts.
     match &parts with | positive small end.
     let proof below
       := modus aequans
-        (Ordered.order.strict.reflection (compare := Nat0.Fast.compare)
+        (Ordered.Law.order.strict.reflection (compare := Nat0.Fast.compare)
           &payload (Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast)),
         &small.
     match &payload with | | p end.
@@ -4569,13 +4579,13 @@ Proof.
       {
         simpl decode in |- *.
         leibniz
-          (Ordered.comparison.reflexivity (compare := Nat.Fast.compare) (F.bias :: 1)%nat_fast)
+          (Ordered.Law.comparison.reflexivity (compare := Nat.Fast.compare) (F.bias :: 1)%nat_fast)
           in |- *.
         quod idem est.
       }
       leibniz
         &facto,
-        (Assert.guarding.evaluation _ (Representation.NaN &s (Nat0.Fast.Positive &p)) &a)
+        (Assert.Law.guarding.evaluation _ (Representation.NaN &s (Nat0.Fast.Positive &p)) &a)
         in |- *.
       quod idem est.
   - lemma cases
@@ -4601,22 +4611,22 @@ Proof.
       }
       let proof t := &n.
       simpl Representation.test.bounds.normal in &t.
-      modus aequans (Bool.conjunction.truth.specification _ _), &t |- t1.
+      modus aequans (Bool.Law.conjunction.truth.specification _ _), &t |- t1.
       match &t1 with | t2 upper end.
-      modus aequans (Bool.conjunction.truth.specification _ _), &t2 |- t3.
+      modus aequans (Bool.Law.conjunction.truth.specification _ _), &t2 |- t3.
       match &t3 with | t4 lower end.
-      modus aequans (Bool.conjunction.truth.specification _ _), &t4 |- t5.
+      modus aequans (Bool.Law.conjunction.truth.specification _ _), &t4 |- t5.
       match &t5 with | wide narrow end.
       leibniz (biasing.minimum &e) in &lower.
       leibniz (biasing.maximum &e) in &upper.
       let proof least
         := modus aequans
-          (Ordered.order.reflection (compare := Nat0.Fast.compare)
+          (Ordered.Law.order.reflection (compare := Nat0.Fast.compare)
             (Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast) &m),
           &wide.
       let proof most
         := modus aequans
-          (Ordered.order.strict.reflection (compare := Nat0.Fast.compare)
+          (Ordered.Law.order.strict.reflection (compare := Nat0.Fast.compare)
             &m (Nat0.Fast.Positive (10 ^ F.precision)%nat_fast)),
           &narrow.
       let proof whole := subtraction_saturating_specification _ _ &least.
@@ -4642,7 +4652,7 @@ Proof.
           with | | end |- f.
         - let proof g
             := modus aequans
-              (Ordered.order.reflection (compare := Nat0.Fast.compare)
+              (Ordered.Law.order.reflection (compare := Nat0.Fast.compare)
                 (Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast)
                 (Nat0.Fast.sub.saturating &m (10 ^ F.width.significand.trailing)%nat_fast)),
               &f.
@@ -4655,11 +4665,11 @@ Proof.
           ex (order_strict_irreflexivity
                 (Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast
                   + Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast)%nat0_fast
-                (Closure.Reflexive.left.absorption &raised &sum))
+                (Closure.Reflexive.Law.left.absorption &raised &sum))
             quodlibet.
         - ipso
             (modus aequans
-              (Ordered.order.refutation (compare := Nat0.Fast.compare)
+              (Ordered.Law.order.refutation (compare := Nat0.Fast.compare)
                 (Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast)
                 (Nat0.Fast.sub.saturating &m (10 ^ F.width.significand.trailing)%nat_fast)),
               &f).
@@ -4671,7 +4681,7 @@ Proof.
         ex &f quodlibet.
       * let proof top
           := modus aequans
-            (Ordered.order.reflection (compare := Bin.Signed.compare)
+            (Ordered.Law.order.reflection (compare := Bin.Signed.compare)
               (Bin.Signed.Positive &q) (Bin.Signed.Positive (F.bias :: 0)%nat_fast)),
             &upper.
         let proof below
@@ -4683,16 +4693,16 @@ Proof.
         let proof c
           : Nat.Fast.compare &q (F.bias :: 1)%nat_fast = Comparison.Less
           := modus aequans
-            (Ordered.comparison.strict.specification (compare := Bin.Signed.compare)
+            (Ordered.Law.comparison.strict.specification (compare := Bin.Signed.compare)
               (Bin.Signed.Positive &q) (Bin.Signed.Positive (F.bias :: 1)%nat_fast)),
             &below.
         let proof below_all_ones
           : (Nat0.Fast.Positive &q < Nat0.Fast.Positive (F.bias :: 1)%nat_fast)%nat0_fast
           := modus aequans
-            (Ordered.comparison.strict.specification (compare := Nat0.Fast.compare)
+            (Ordered.Law.comparison.strict.specification (compare := Nat0.Fast.compare)
               (Nat0.Fast.Positive &q) (Nat0.Fast.Positive (F.bias :: 1)%nat_fast)),
             &c.
-        let proof fits := Nat0.Fast.order.strict.transitivity &below_all_ones &all_ones.
+        let proof fits := Nat0.Fast.Law.order.strict.transitivity &below_all_ones &all_ones.
         leibniz &back in |- *.
         simpl Bin.Signed.convert.into.nat0.fast, Option.unwrap.or in |- *.
         leibniz
@@ -4723,7 +4733,7 @@ Proof.
         }
         leibniz
           &facto,
-          (Nat0.Fast.addition.commutativity
+          (Nat0.Fast.Law.addition.commutativity
             (Nat0.Fast.sub.saturating &m (10 ^ F.width.significand.trailing)%nat_fast)
             (Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast)),
           &whole,
@@ -4731,7 +4741,7 @@ Proof.
           (signed_subtraction_inversion_addition
             (&e + F.width.significand.trailing)%b F.bias),
           (signed_subtraction_inversion_addition &e F.width.significand.trailing),
-          (Assert.guarding.evaluation _ (Representation.Finite &s &m &e) &a)
+          (Assert.Law.guarding.evaluation _ (Representation.Finite &s &m &e) &a)
           in |- *.
         quod idem est.
     + lemma back
@@ -4744,24 +4754,24 @@ Proof.
       }
       let proof either
         := modus aequans
-          (Assert.specification
+          (Assert.Law.specification
             (Representation.test.bounds.normal &m &e || Representation.test.bounds.subnormal &m &e)%bool),
           &a.
       leibniz &n in &either.
       let proof t : Representation.test.bounds.subnormal &m &e = true := &either.
       simpl Representation.test.bounds.subnormal in &t.
-      modus aequans (Bool.conjunction.truth.specification _ _), &t |- t1.
+      modus aequans (Bool.Law.conjunction.truth.specification _ _), &t |- t1.
       match &t1 with | t2 same end.
-      modus aequans (Bool.conjunction.truth.specification _ _), &t2 |- t3.
+      modus aequans (Bool.Law.conjunction.truth.specification _ _), &t2 |- t3.
       match &t3 with | positive small end.
       let proof exponent
         := modus aequans
-          (Ordered.comparison.equality.reflection (compare := Bin.Signed.compare)
+          (Ordered.Law.comparison.equality.reflection (compare := Bin.Signed.compare)
             &e (F.exponent.minimum - F.width.significand.trailing)%b),
           &same.
       let proof below
         := modus aequans
-          (Ordered.order.strict.reflection (compare := Nat0.Fast.compare)
+          (Ordered.Law.order.strict.reflection (compare := Nat0.Fast.compare)
             &m (Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast)),
           &small.
       match &m with | | p end.
@@ -4775,12 +4785,12 @@ Proof.
         simpl decode in |- *.
         leibniz
           <- &exponent,
-          (Assert.guarding.evaluation _ (Representation.Finite &s (Nat0.Fast.Positive &p) &e) &a)
+          (Assert.Law.guarding.evaluation _ (Representation.Finite &s (Nat0.Fast.Positive &p) &e) &a)
           in |- *.
         quod idem est.
 Qed.
 
-(* IEEE754.Model.conversion.representation.section *)
+(* IEEE754.Model.Law.conversion.representation.section *)
 Theorem section
   : forall (x : T), convert.from.representation (convert.into.representation x) = x.
 Proof.
@@ -4805,7 +4815,7 @@ Proof.
 Qed.
 
 (* Two numbers of one representation are one number. *)
-(* IEEE754.Model.conversion.representation.injectivity *)
+(* IEEE754.Model.Law.conversion.representation.injectivity *)
 Theorem injectivity
   : forall (x : T) (y : T), convert.into.representation x = convert.into.representation y -> x = y.
 Proof.
@@ -4815,16 +4825,16 @@ Proof.
   ipso &f.
 Qed.
 
-End representation. (* IEEE754.Model.conversion.representation *)
+End representation. (* IEEE754.Model.Law.conversion.representation *)
 
-End conversion. (* IEEE754.Model.conversion *)
+End conversion. (* IEEE754.Model.Law.conversion *)
 
 (* Each class names the representations it is read from. *)
-Module classification. (* IEEE754.Model.classification *)
+Module classification. (* IEEE754.Model.Law.classification *)
 
-Module zero. (* IEEE754.Model.classification.zero *)
+Module zero. (* IEEE754.Model.Law.classification.zero *)
 
-(* IEEE754.Model.classification.zero.positive *)
+(* IEEE754.Model.Law.classification.zero.positive *)
 Theorem positive
   : forall (x : T),
       classify x = Classification.PositiveZero
@@ -4839,9 +4849,9 @@ Proof.
       *quod idem est.
       * ex &h quodlibet.
     + match &s with | | end; ex &h quodlibet.
-    + match (Bool.dichotomy (Representation.test.quiet &p)) with | q | q end;
+    + match (Bool.Law.dichotomy (Representation.test.quiet &p)) with | q | q end;
         leibniz &q in &h; ex &h quodlibet.
-    + match (Bool.dichotomy (Representation.test.bounds.normal &m &e)) with | n | n end;
+    + match (Bool.Law.dichotomy (Representation.test.bounds.normal &m &e)) with | n | n end;
         leibniz &n in &h; match &s with | | end; ex &h quodlibet.
   - intro r.
     simpl classify in |- *.
@@ -4849,7 +4859,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* IEEE754.Model.classification.zero.negative *)
+(* IEEE754.Model.Law.classification.zero.negative *)
 Theorem negative
   : forall (x : T),
       classify x = Classification.NegativeZero
@@ -4864,9 +4874,9 @@ Proof.
       *ex &h quodlibet.
       * quod idem est.
     + match &s with | | end; ex &h quodlibet.
-    + match (Bool.dichotomy (Representation.test.quiet &p)) with | q | q end;
+    + match (Bool.Law.dichotomy (Representation.test.quiet &p)) with | q | q end;
         leibniz &q in &h; ex &h quodlibet.
-    + match (Bool.dichotomy (Representation.test.bounds.normal &m &e)) with | n | n end;
+    + match (Bool.Law.dichotomy (Representation.test.bounds.normal &m &e)) with | n | n end;
         leibniz &n in &h; match &s with | | end; ex &h quodlibet.
   - intro r.
     simpl classify in |- *.
@@ -4874,11 +4884,11 @@ Proof.
     quod idem est.
 Qed.
 
-End zero. (* IEEE754.Model.classification.zero *)
+End zero. (* IEEE754.Model.Law.classification.zero *)
 
-Module infinity. (* IEEE754.Model.classification.infinity *)
+Module infinity. (* IEEE754.Model.Law.classification.infinity *)
 
-(* IEEE754.Model.classification.infinity.positive *)
+(* IEEE754.Model.Law.classification.infinity.positive *)
 Theorem positive
   : forall (x : T),
       classify x = Classification.PositiveInfinity
@@ -4893,9 +4903,9 @@ Proof.
     + match &s with | | end.
       *quod idem est.
       * ex &h quodlibet.
-    + match (Bool.dichotomy (Representation.test.quiet &p)) with | q | q end;
+    + match (Bool.Law.dichotomy (Representation.test.quiet &p)) with | q | q end;
         leibniz &q in &h; ex &h quodlibet.
-    + match (Bool.dichotomy (Representation.test.bounds.normal &m &e)) with | n | n end;
+    + match (Bool.Law.dichotomy (Representation.test.bounds.normal &m &e)) with | n | n end;
         leibniz &n in &h; match &s with | | end; ex &h quodlibet.
   - intro r.
     simpl classify in |- *.
@@ -4903,7 +4913,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* IEEE754.Model.classification.infinity.negative *)
+(* IEEE754.Model.Law.classification.infinity.negative *)
 Theorem negative
   : forall (x : T),
       classify x = Classification.NegativeInfinity
@@ -4918,9 +4928,9 @@ Proof.
     + match &s with | | end.
       *ex &h quodlibet.
       * quod idem est.
-    + match (Bool.dichotomy (Representation.test.quiet &p)) with | q | q end;
+    + match (Bool.Law.dichotomy (Representation.test.quiet &p)) with | q | q end;
         leibniz &q in &h; ex &h quodlibet.
-    + match (Bool.dichotomy (Representation.test.bounds.normal &m &e)) with | n | n end;
+    + match (Bool.Law.dichotomy (Representation.test.bounds.normal &m &e)) with | n | n end;
         leibniz &n in &h; match &s with | | end; ex &h quodlibet.
   - intro r.
     simpl classify in |- *.
@@ -4928,11 +4938,11 @@ Proof.
     quod idem est.
 Qed.
 
-End infinity. (* IEEE754.Model.classification.infinity *)
+End infinity. (* IEEE754.Model.Law.classification.infinity *)
 
-Module nan. (* IEEE754.Model.classification.nan *)
+Module nan. (* IEEE754.Model.Law.classification.nan *)
 
-(* IEEE754.Model.classification.nan.quiet *)
+(* IEEE754.Model.Law.classification.nan.quiet *)
 Theorem quiet
   : forall (x : T),
       classify x = Classification.QuietNaN
@@ -4947,12 +4957,12 @@ Proof.
     match (convert.into.representation &x) with | s | s | s p a | s m e a end.
     + match &s with | | end; ex &h quodlibet.
     + match &s with | | end; ex &h quodlibet.
-    + match (Bool.dichotomy (Representation.test.quiet &p)) with | q | q end.
+    + match (Bool.Law.dichotomy (Representation.test.quiet &p)) with | q | q end.
       * exists &s, &p, &a.
         ipso (conjoin (refl (Representation.NaN &s &p &a)), &q).
       * leibniz &q in &h.
         ex &h quodlibet.
-    + match (Bool.dichotomy (Representation.test.bounds.normal &m &e)) with | n | n end;
+    + match (Bool.Law.dichotomy (Representation.test.bounds.normal &m &e)) with | n | n end;
         leibniz &n in &h; match &s with | | end; ex &h quodlibet.
   - intro w.
     match &w with | s w1 end.
@@ -4974,7 +4984,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* IEEE754.Model.classification.nan.signaling *)
+(* IEEE754.Model.Law.classification.nan.signaling *)
 Theorem signaling
   : forall (x : T),
       classify x = Classification.SignalingNaN
@@ -4989,12 +4999,12 @@ Proof.
     match (convert.into.representation &x) with | s | s | s p a | s m e a end.
     + match &s with | | end; ex &h quodlibet.
     + match &s with | | end; ex &h quodlibet.
-    + match (Bool.dichotomy (Representation.test.quiet &p)) with | q | q end.
+    + match (Bool.Law.dichotomy (Representation.test.quiet &p)) with | q | q end.
       * leibniz &q in &h.
         ex &h quodlibet.
       * exists &s, &p, &a.
         ipso (conjoin (refl (Representation.NaN &s &p &a)), &q).
-    + match (Bool.dichotomy (Representation.test.bounds.normal &m &e)) with | n | n end;
+    + match (Bool.Law.dichotomy (Representation.test.bounds.normal &m &e)) with | n | n end;
         leibniz &n in &h; match &s with | | end; ex &h quodlibet.
   - intro w.
     match &w with | s w1 end.
@@ -5016,11 +5026,11 @@ Proof.
     quod idem est.
 Qed.
 
-End nan. (* IEEE754.Model.classification.nan *)
+End nan. (* IEEE754.Model.Law.classification.nan *)
 
-Module normal. (* IEEE754.Model.classification.normal *)
+Module normal. (* IEEE754.Model.Law.classification.normal *)
 
-(* IEEE754.Model.classification.normal.positive *)
+(* IEEE754.Model.Law.classification.normal.positive *)
 Theorem positive
   : forall (x : T),
       classify x = Classification.PositiveNormal
@@ -5036,9 +5046,9 @@ Proof.
     match (convert.into.representation &x) with | s | s | s p a | s m e a end.
     + match &s with | | end; ex &h quodlibet.
     + match &s with | | end; ex &h quodlibet.
-    + match (Bool.dichotomy (Representation.test.quiet &p)) with | q | q end;
+    + match (Bool.Law.dichotomy (Representation.test.quiet &p)) with | q | q end;
         leibniz &q in &h; ex &h quodlibet.
-    + match (Bool.dichotomy (Representation.test.bounds.normal &m &e)) with | n | n end;
+    + match (Bool.Law.dichotomy (Representation.test.bounds.normal &m &e)) with | n | n end;
         leibniz &n in &h; match &s with | | end.
       * exists &m, &e, &a.
         ipso (conjoin (refl (Representation.Finite 0%bit &m &e &a)), &n).
@@ -5065,7 +5075,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* IEEE754.Model.classification.normal.negative *)
+(* IEEE754.Model.Law.classification.normal.negative *)
 Theorem negative
   : forall (x : T),
       classify x = Classification.NegativeNormal
@@ -5081,9 +5091,9 @@ Proof.
     match (convert.into.representation &x) with | s | s | s p a | s m e a end.
     + match &s with | | end; ex &h quodlibet.
     + match &s with | | end; ex &h quodlibet.
-    + match (Bool.dichotomy (Representation.test.quiet &p)) with | q | q end;
+    + match (Bool.Law.dichotomy (Representation.test.quiet &p)) with | q | q end;
         leibniz &q in &h; ex &h quodlibet.
-    + match (Bool.dichotomy (Representation.test.bounds.normal &m &e)) with | n | n end;
+    + match (Bool.Law.dichotomy (Representation.test.bounds.normal &m &e)) with | n | n end;
         leibniz &n in &h; match &s with | | end.
       * ex &h quodlibet.
       * exists &m, &e, &a.
@@ -5110,11 +5120,11 @@ Proof.
     quod idem est.
 Qed.
 
-End normal. (* IEEE754.Model.classification.normal *)
+End normal. (* IEEE754.Model.Law.classification.normal *)
 
-Module subnormal. (* IEEE754.Model.classification.subnormal *)
+Module subnormal. (* IEEE754.Model.Law.classification.subnormal *)
 
-(* IEEE754.Model.classification.subnormal.positive *)
+(* IEEE754.Model.Law.classification.subnormal.positive *)
 Theorem positive
   : forall (x : T),
       classify x = Classification.PositiveSubnormal
@@ -5130,9 +5140,9 @@ Proof.
     match (convert.into.representation &x) with | s | s | s p a | s m e a end.
     + match &s with | | end; ex &h quodlibet.
     + match &s with | | end; ex &h quodlibet.
-    + match (Bool.dichotomy (Representation.test.quiet &p)) with | q | q end;
+    + match (Bool.Law.dichotomy (Representation.test.quiet &p)) with | q | q end;
         leibniz &q in &h; ex &h quodlibet.
-    + match (Bool.dichotomy (Representation.test.bounds.normal &m &e)) with | n | n end;
+    + match (Bool.Law.dichotomy (Representation.test.bounds.normal &m &e)) with | n | n end;
         leibniz &n in &h; match &s with | | end.
       * ex &h quodlibet.
       * ex &h quodlibet.
@@ -5159,7 +5169,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* IEEE754.Model.classification.subnormal.negative *)
+(* IEEE754.Model.Law.classification.subnormal.negative *)
 Theorem negative
   : forall (x : T),
       classify x = Classification.NegativeSubnormal
@@ -5175,9 +5185,9 @@ Proof.
     match (convert.into.representation &x) with | s | s | s p a | s m e a end.
     + match &s with | | end; ex &h quodlibet.
     + match &s with | | end; ex &h quodlibet.
-    + match (Bool.dichotomy (Representation.test.quiet &p)) with | q | q end;
+    + match (Bool.Law.dichotomy (Representation.test.quiet &p)) with | q | q end;
         leibniz &q in &h; ex &h quodlibet.
-    + match (Bool.dichotomy (Representation.test.bounds.normal &m &e)) with | n | n end;
+    + match (Bool.Law.dichotomy (Representation.test.bounds.normal &m &e)) with | n | n end;
         leibniz &n in &h; match &s with | | end.
       * ex &h quodlibet.
       * ex &h quodlibet.
@@ -5204,15 +5214,15 @@ Proof.
     quod idem est.
 Qed.
 
-End subnormal. (* IEEE754.Model.classification.subnormal *)
+End subnormal. (* IEEE754.Model.Law.classification.subnormal *)
 
-End classification. (* IEEE754.Model.classification *)
+End classification. (* IEEE754.Model.Law.classification *)
 
-Module narrowing. (* IEEE754.Model.narrowing *)
+Module narrowing. (* IEEE754.Model.Law.narrowing *)
 
-Module rational. (* IEEE754.Model.narrowing.rational *)
+Module rational. (* IEEE754.Model.Law.narrowing.rational *)
 
-(* IEEE754.Model.narrowing.rational.failure *)
+(* IEEE754.Model.Law.narrowing.rational.failure *)
 Theorem failure : forall (x : T), convert.into.rational x = None <-> test.finite x = false.
 Proof.
   intro x.
@@ -5220,14 +5230,14 @@ Proof.
   match (convert.into.representation &x) with | s | s | s p a | s m e a end.
   - match &s with | | end; divide et impera; intro h; ex &h quodlibet.
   - match &s with | | end; divide et impera; intro h; quod idem est.
-  - match (Bool.dichotomy (Representation.test.quiet &p)) with | q | q end;
+  - match (Bool.Law.dichotomy (Representation.test.quiet &p)) with | q | q end;
       leibniz &q in |- *; simpl in |- *; divide et impera; intro h; quod idem est.
-  - match (Bool.dichotomy (Representation.test.bounds.normal &m &e)) with | n | n end;
+  - match (Bool.Law.dichotomy (Representation.test.bounds.normal &m &e)) with | n | n end;
       leibniz &n in |- *; match &s with | | end;
       divide et impera; intro h; ex &h quodlibet.
 Qed.
 
-(* IEEE754.Model.narrowing.rational.finite *)
+(* IEEE754.Model.Law.narrowing.rational.finite *)
 Theorem finite
   : forall (x : T) (s : Bit) (m : Nat0.Fast) (e : Bin.Signed)
       (a : Assert (Representation.test.bounds.normal m e || Representation.test.bounds.subnormal m e)%bool),
@@ -5238,20 +5248,20 @@ Proof.
   simpl convert.into.rational, value in |- *.
   leibniz &r in |- *.
   match &e with | k | | k end.
-  - match (Nat.Fast.multiplication.identity (10 ^ &k)%nat_fast) with | _ right end.
+  - match (Nat.Fast.Law.multiplication.identity (10 ^ &k)%nat_fast) with | _ right end.
     simpl scale, Bin.Signed.negate in |- *.
     leibniz &right in |- *.
     match &m with | | q end; match &s with | | end; quod idem est.
   - match &m with | | q end; match &s with | | end; quod idem est.
   - simpl scale, Bin.Signed.negate in |- *.
     leibniz
-      (Nat0.Fast.multiplication.commutativity
+      (Nat0.Fast.Law.multiplication.commutativity
         (Nat0.Fast.Positive (10 ^ &k)%nat_fast) &m)
       in |- *.
     match &s with | | end; quod idem est.
 Qed.
 
-(* IEEE754.Model.narrowing.rational.zero *)
+(* IEEE754.Model.Law.narrowing.rational.zero *)
 Theorem zero
   : forall (x : T) (s : Bit),
       convert.into.representation x = Representation.Zero s
@@ -5263,11 +5273,11 @@ Proof.
   quod idem est.
 Qed.
 
-End rational. (* IEEE754.Model.narrowing.rational *)
+End rational. (* IEEE754.Model.Law.narrowing.rational *)
 
-End narrowing. (* IEEE754.Model.narrowing *)
+End narrowing. (* IEEE754.Model.Law.narrowing *)
 
-(* IEEE754.Model.guarding *)
+(* IEEE754.Model.Law.guarding *)
 Local Lemma guarding
   : forall {X : Type} (x : X) (b : Bool) (f : Assert b -> X),
       Option.unwrap.or x (Assert.guard b f) = x
@@ -5282,10 +5292,10 @@ Qed.
 (* The laws both modes satisfy, each stated once for any [f] that is one of
  * them.
  *)
-Module rounding. (* IEEE754.Model.rounding *)
+Module rounding. (* IEEE754.Model.Law.rounding *)
 
 (* Every value [round.representation] gives carries the sign [s]. *)
-(* IEEE754.Model.rounding.representation *)
+(* IEEE754.Model.Law.rounding.representation *)
 Local Lemma representation
   : forall (s : Bit) (m : Nat0.Fast) (k : Bin.Signed),
       test.sign.minus (convert.from.representation (round.representation s m k))
@@ -5330,7 +5340,7 @@ Proof.
     + quod idem est.
 Qed.
 
-(* IEEE754.Model.rounding.signing *)
+(* IEEE754.Model.Law.rounding.signing *)
 Local Lemma signing
   : forall (up : Nat0.Fast -> Bool) (s : Bit) (a : Nat.Fast) (d : Nat.Fast) (e : Bin.Signed),
       test.sign.minus (convert.from.representation (round.nearest up s a d e))
@@ -5341,18 +5351,18 @@ Proof.
   ipso (rounding.representation &s _ _).
 Qed.
 
-(* IEEE754.Model.rounding.precision *)
+(* IEEE754.Model.Law.rounding.precision *)
 Local Lemma precision
   : (F.width.significand.trailing + 1)%b = Bin.Signed.Positive F.precision.
 Proof.
-  leibniz F.precision.specification, (nat_fast_incrementation_specification F.width.significand.trailing) in |- *.
+  leibniz F.Law.precision.specification, (nat_fast_incrementation_specification F.width.significand.trailing) in |- *.
   quod idem est.
 Qed.
 
 (* The quantum is [p] bits below the leading one, or the least exponent
  * above that.
  *)
-(* IEEE754.Model.rounding.quantum *)
+(* IEEE754.Model.Law.rounding.quantum *)
 Local Lemma quantum
   : forall (a : Nat.Fast) (d : Nat.Fast) (e : Bin.Signed),
       (round.quantum a d e = (round.exponent a d e - F.width.significand.trailing)%b
@@ -5375,14 +5385,14 @@ Proof.
         (conjoin
           (refl _),
           (modus aequans
-            (Ordered.comparison.strict.specification (compare := Bin.Signed.compare) _ _), &c))).
+            (Ordered.Law.comparison.strict.specification (compare := Bin.Signed.compare) _ _), &c))).
   - let proof same
       := modus aequans
-        (Ordered.comparison.equality.specification (compare := Bin.Signed.compare) _ _), &c.
+        (Ordered.Law.comparison.equality.specification (compare := Bin.Signed.compare) _ _), &c.
     ipso (disjoin (conjoin (refl _), (disjoin (symm &same), _)), _).
   - let proof greater
       := modus aequans
-        (Ordered.comparison.strict.transposition.specification (compare := Bin.Signed.compare) _ _),
+        (Ordered.Law.comparison.strict.transposition.specification (compare := Bin.Signed.compare) _ _),
         &c.
     ipso (disjoin (conjoin (refl _), (disjoin _, &greater)), _).
 Qed.
@@ -5390,7 +5400,7 @@ Qed.
 (* At the quantum [k] the value is [x / y * 2^k] with [x / y] below [2^p],
  * and at least [2^(p - 1)] unless [k] is the least exponent.
  *)
-(* IEEE754.Model.rounding.range *)
+(* IEEE754.Model.Law.rounding.range *)
 Local Lemma range
   : forall (a : Nat.Fast) (d : Nat.Fast) (e : Bin.Signed),
       ((Nat0.Fast.Positive (scale (e - round.quantum a d e)%b) * a)
@@ -5415,11 +5425,11 @@ Proof.
     in &lower, &upper |- *.
   let proof x := &x.
   let proof y := &y.
-  match (Nat0.Fast.multiplication.identity &x) with | _ xunit end.
-  match (Nat0.Fast.multiplication.identity (Nat0.Fast.Positive (10 ^ F.precision)%nat_fast))
+  match (Nat0.Fast.Law.multiplication.identity &x) with | _ xunit end.
+  match (Nat0.Fast.Law.multiplication.identity (Nat0.Fast.Positive (10 ^ F.precision)%nat_fast))
     with | _ punit end.
   match
-    (Nat0.Fast.multiplication.identity
+    (Nat0.Fast.Law.multiplication.identity
       (Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast))
     with | _ tunit end.
   match (rounding.quantum &a &d &e) with | normal | subnormal end.
@@ -5429,7 +5439,7 @@ Proof.
         1%nat0_fast Nat.Fast.Unity F.width.significand.trailing (round.quantum &a &d &e).
     leibniz
       &k,
-      (Bin.Signed.addition.commutativity
+      (Bin.Signed.Law.addition.commutativity
         F.width.significand.trailing
         (round.exponent &a &d &e - F.width.significand.trailing)%b),
       (signed_addition_inversion_subtraction
@@ -5440,10 +5450,10 @@ Proof.
         = (round.exponent &a &d &e + 1)%b.
     {
       leibniz
-        (Bin.Signed.addition.commutativity
+        (Bin.Signed.Law.addition.commutativity
           F.precision (round.exponent &a &d &e - F.width.significand.trailing)%b),
         <- rounding.precision,
-        <- (Bin.Signed.addition.associativity
+        <- (Bin.Signed.Law.addition.associativity
           (round.exponent &a &d &e - F.width.significand.trailing)%b
           F.width.significand.trailing 1%b),
         (signed_addition_inversion_subtraction
@@ -5493,11 +5503,11 @@ Proof.
       let proof shifted
         := signed_addition_order_monotonicity F.width.significand.trailing _ _ &step.
       leibniz
-        <- (Bin.Signed.addition.associativity
+        <- (Bin.Signed.Law.addition.associativity
           F.width.significand.trailing
           (round.exponent &a &d &e - F.width.significand.trailing)%b
           (Bin.Signed.Positive Nat.Fast.Unity)),
-        (Bin.Signed.addition.commutativity
+        (Bin.Signed.Law.addition.commutativity
           F.width.significand.trailing
           (round.exponent &a &d &e - F.width.significand.trailing)%b),
         (signed_addition_inversion_subtraction
@@ -5509,7 +5519,7 @@ Proof.
         := value.scaling
           1%nat0_fast Nat.Fast.Unity F.width.significand.trailing (round.quantum &a &d &e).
       leibniz &at_k in &rising.
-      let proof below := Closure.Reflexive.right.absorption &upper &rising.
+      let proof below := Closure.Reflexive.Law.right.absorption &upper &rising.
       let proof u
         : (&x * Nat0.Fast.Positive Nat.Fast.Unity
           < (Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast * 1%nat0_fast)
@@ -5520,7 +5530,7 @@ Proof.
         : (Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast
           < Nat0.Fast.Positive (10 ^ F.precision)%nat_fast)%nat0_fast.
       {
-        leibniz F.precision.specification, (nat_fast_exponentiation_doubling F.width.significand.trailing) in |- *.
+        leibniz F.Law.precision.specification, (nat_fast_exponentiation_doubling F.width.significand.trailing) in |- *.
         simpl Nat0.Fast.LessThan in |- *.
         exists (10 ^ F.width.significand.trailing)%nat_fast.
         let proof two := nat_fast_addition_doubling (10 ^ F.width.significand.trailing)%nat_fast.
@@ -5530,29 +5540,29 @@ Proof.
         := multiplication_left_order_strict_monotonicity
           (Nat0.Fast.Positive &y) _ _ (positive_order_positivity &y) &twice.
       leibniz
-        (Nat0.Fast.multiplication.commutativity
+        (Nat0.Fast.Law.multiplication.commutativity
           (Nat0.Fast.Positive &y)
           (Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast)),
-        (Nat0.Fast.multiplication.commutativity
+        (Nat0.Fast.Law.multiplication.commutativity
           (Nat0.Fast.Positive &y) (Nat0.Fast.Positive (10 ^ F.precision)%nat_fast))
         in &wider.
-      ipso (Nat0.Fast.order.strict.transitivity &u &wider).
+      ipso (Nat0.Fast.Law.order.strict.transitivity &u &wider).
     + ipso (disjoin &k, _).
 Qed.
 
 (* [2^p] is twice [2^(p - 1)]. *)
-(* IEEE754.Model.rounding.binade *)
+(* IEEE754.Model.Law.rounding.binade *)
 Local Lemma binade
   : (Nat0.Fast.Positive (10 ^ F.precision)%nat_fast
     = Nat0.Fast.Positive 10%nat_fast
       * Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast)%nat0_fast.
 Proof.
-  leibniz F.precision.specification, (nat_fast_exponentiation_doubling F.width.significand.trailing) in |- *.
+  leibniz F.Law.precision.specification, (nat_fast_exponentiation_doubling F.width.significand.trailing) in |- *.
   quod idem est.
 Qed.
 
 (* The least exponent is at most the largest. *)
-(* IEEE754.Model.rounding.span *)
+(* IEEE754.Model.Law.rounding.span *)
 Local Lemma span
   : (F.exponent.minimum - F.width.significand.trailing
     <= F.exponent.maximum - F.width.significand.trailing)%b.
@@ -5562,24 +5572,24 @@ Proof.
   {
     intros x y z h.
     mutatis mutandis in &h |- *.
-    let proof facto := Integer.addition.order.strict.monotonicity
+    let proof facto := Integer.Law.addition.order.strict.monotonicity
       (Bin.Signed.convert.into.integer &x) (Bin.Signed.convert.into.integer &y)
       (Bin.Signed.convert.into.integer &z) &h.
     ipso facto.
   }
   lemma order : (F.exponent.minimum <= F.exponent.maximum)%b.
   {
-    leibniz F.exponent.minimum.specification, F.exponent.maximum.specification in |- *.
+    leibniz F.Law.exponent.minimum.specification, F.Law.exponent.maximum.specification in |- *.
     simpl Bin.Signed.LessThanOrEqualTo, Closure.Reflexive.T in |- *.
     match
-      (Ordered.order.strict.trichotomy (compare := Bin.Signed.compare) (1 - F.bias)%b F.bias)
+      (Ordered.Law.order.strict.trichotomy (compare := Bin.Signed.compare) (1 - F.bias)%b F.bias)
       with | less | rest end.
     - ipso (disjoin _, &less).
     - match &rest with | same | greater end.
       + ipso (disjoin &same, _).
       + let proof g := &signed_addition_order_strict_monotonicity F.bias _ _ &greater.
         leibniz
-          (Bin.Signed.addition.commutativity F.bias (1 - F.bias)%b),
+          (Bin.Signed.Law.addition.commutativity F.bias (1 - F.bias)%b),
           (signed_addition_inversion_subtraction 1%b F.bias)
           in &g.
         let proof one
@@ -5598,7 +5608,7 @@ Proof.
         * let proof b
             : (1 < F.bias + F.bias)%b
             := modus aequans (signed_order_embedding_preservation _ _), &below.
-          ex (signed_order_strict_irreflexivity _ (Bin.Signed.order.strict.transitivity &g &b))
+          ex (signed_order_strict_irreflexivity _ (Bin.Signed.Law.order.strict.transitivity &g &b))
             quodlibet.
   }
   simpl Bin.Signed.LessThanOrEqualTo, Closure.Reflexive.T in &order |- *.
@@ -5611,7 +5621,7 @@ Qed.
 (* What the assertion of a finite representation says of its significand
  * and exponent.
  *)
-(* IEEE754.Model.rounding.unpacking *)
+(* IEEE754.Model.Law.rounding.unpacking *)
 Local Lemma unpacking
   : forall (m : Nat0.Fast) (e : Bin.Signed),
       Assert (Representation.test.bounds.normal m e || Representation.test.bounds.subnormal m e)%bool
@@ -5623,7 +5633,7 @@ Local Lemma unpacking
           \/ e = (F.exponent.minimum - F.width.significand.trailing)%b).
 Proof.
   intros m e h.
-  modus aequans (Assert.disjunction _ _), &h |- cases.
+  modus aequans (Assert.Law.disjunction _ _), &h |- cases.
   lemma below
     : (Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast
       < Nat0.Fast.Positive (10 ^ F.precision)%nat_fast)%nat0_fast.
@@ -5636,52 +5646,52 @@ Proof.
   }
   match &cases with | normal | subnormal end.
   - simpl Representation.test.bounds.normal in &normal.
-    modus aequans (Assert.conjunction _ _), &normal |- n1.
+    modus aequans (Assert.Law.conjunction _ _), &normal |- n1.
     match &n1 with | n2 top end.
-    modus aequans (Assert.conjunction _ _), &n2 |- n3.
+    modus aequans (Assert.Law.conjunction _ _), &n2 |- n3.
     match &n3 with | n4 bottom end.
-    modus aequans (Assert.conjunction _ _), &n4 |- n5.
+    modus aequans (Assert.Law.conjunction _ _), &n4 |- n5.
     match &n5 with | wide narrow end.
-    modus aequans (Assert.specification _), &wide |- wide'.
-    modus aequans (Assert.specification _), &narrow |- narrow'.
-    modus aequans (Assert.specification _), &bottom |- bottom'.
-    modus aequans (Assert.specification _), &top |- top'.
-    modus aequans (Ordered.order.reflection (compare := Nat0.Fast.compare) _ _), &wide' |- w.
+    modus aequans (Assert.Law.specification _), &wide |- wide'.
+    modus aequans (Assert.Law.specification _), &narrow |- narrow'.
+    modus aequans (Assert.Law.specification _), &bottom |- bottom'.
+    modus aequans (Assert.Law.specification _), &top |- top'.
+    modus aequans (Ordered.Law.order.reflection (compare := Nat0.Fast.compare) _ _), &wide' |- w.
     modus aequans
-      (Ordered.order.strict.reflection (compare := Nat0.Fast.compare) _ _), &narrow' |- n.
-    modus aequans (Ordered.order.reflection (compare := Bin.Signed.compare) _ _), &bottom' |- b.
-    modus aequans (Ordered.order.reflection (compare := Bin.Signed.compare) _ _), &top' |- t.
+      (Ordered.Law.order.strict.reflection (compare := Nat0.Fast.compare) _ _), &narrow' |- n.
+    modus aequans (Ordered.Law.order.reflection (compare := Bin.Signed.compare) _ _), &bottom' |- b.
+    modus aequans (Ordered.Law.order.reflection (compare := Bin.Signed.compare) _ _), &top' |- t.
     ipso
       (conjoin
-        (Closure.Reflexive.right.absorption (positive_order_positivity _) &w),
+        (Closure.Reflexive.Law.right.absorption (positive_order_positivity _) &w),
         (conjoin &n, (conjoin &b, (conjoin &t, (disjoin &w, _))))).
   - simpl Representation.test.bounds.subnormal in &subnormal.
-    modus aequans (Assert.conjunction _ _), &subnormal |- s1.
+    modus aequans (Assert.Law.conjunction _ _), &subnormal |- s1.
     match &s1 with | s2 same end.
-    modus aequans (Assert.conjunction _ _), &s2 |- s3.
+    modus aequans (Assert.Law.conjunction _ _), &s2 |- s3.
     match &s3 with | positive narrow end.
-    modus aequans (Assert.specification _), &positive |- positive'.
-    modus aequans (Assert.specification _), &narrow |- narrow'.
-    modus aequans (Assert.specification _), &same |- same'.
+    modus aequans (Assert.Law.specification _), &positive |- positive'.
+    modus aequans (Assert.Law.specification _), &narrow |- narrow'.
+    modus aequans (Assert.Law.specification _), &same |- same'.
     modus aequans
-      (Ordered.order.strict.reflection (compare := Nat0.Fast.compare) _ _), &positive' |- p.
+      (Ordered.Law.order.strict.reflection (compare := Nat0.Fast.compare) _ _), &positive' |- p.
     modus aequans
-      (Ordered.order.strict.reflection (compare := Nat0.Fast.compare) _ _), &narrow' |- n.
+      (Ordered.Law.order.strict.reflection (compare := Nat0.Fast.compare) _ _), &narrow' |- n.
     modus aequans
-      (Ordered.comparison.equality.reflection (compare := Bin.Signed.compare) _ _), &same' |- q.
+      (Ordered.Law.comparison.equality.reflection (compare := Bin.Signed.compare) _ _), &same' |- q.
     leibniz &q in |- *.
     ipso
       (conjoin
         &p,
         (conjoin
-          (Nat0.Fast.order.strict.transitivity &n &below),
+          (Nat0.Fast.Law.order.strict.transitivity &n &below),
           (conjoin
-            (Closure.Reflexive.reflexivity _),
+            (Closure.Reflexive.Law.reflexivity _),
             (conjoin rounding.span, (disjoin _, (refl _)))))).
 Qed.
 
 (* The quantum is never below the least exponent. *)
-(* IEEE754.Model.rounding.floor *)
+(* IEEE754.Model.Law.rounding.floor *)
 Local Lemma floor
   : forall (a : Nat.Fast) (d : Nat.Fast) (e : Bin.Signed),
       (F.exponent.minimum - F.width.significand.trailing <= round.quantum a d e)%b.
@@ -5693,11 +5703,11 @@ Proof.
     ipso &bound.
   - match &subnormal with | k _ end.
     leibniz &k in |- *.
-    ipso (Closure.Reflexive.reflexivity _).
+    ipso (Closure.Reflexive.Law.reflexivity _).
 Qed.
 
 (* A significand and exponent that pass the test are encoded as they are. *)
-(* IEEE754.Model.rounding.encoding *)
+(* IEEE754.Model.Law.rounding.encoding *)
 Local Lemma encoding
   : forall (s : Bit) (m : Nat0.Fast) (k : Bin.Signed)
       (h : Assert (Representation.test.bounds.normal m k || Representation.test.bounds.subnormal m k)%bool),
@@ -5710,12 +5720,12 @@ Proof.
   match &rest2 with | top _ end.
   let proof lt
     := modus aequans
-      (Ordered.order.strict.reflection (compare := Nat0.Fast.compare)
+      (Ordered.Law.order.strict.reflection (compare := Nat0.Fast.compare)
         &m (Nat0.Fast.Positive (10 ^ F.precision)%nat_fast)),
       &narrow.
   let proof le
     := modus aequans
-      (Ordered.order.reflection (compare := Bin.Signed.compare)
+      (Ordered.Law.order.reflection (compare := Bin.Signed.compare)
         &k (F.exponent.maximum - F.width.significand.trailing)%b),
       &top.
   lemma unfolded
@@ -5744,7 +5754,7 @@ Proof.
   match &m with | | mm end.
   - ex (order_strict_irreflexivity _ &positive) quodlibet.
   - leibniz
-      (Assert.guarding.evaluation _ (Representation.Finite &s (Nat0.Fast.Positive &mm) &k) &h)
+      (Assert.Law.guarding.evaluation _ (Representation.Finite &s (Nat0.Fast.Positive &mm) &k) &h)
       in |- *.
     quod idem est.
 Qed.
@@ -5752,7 +5762,7 @@ Qed.
 (* A positive significand past the largest exponent is an infinity, carried
  * or not.
  *)
-(* IEEE754.Model.rounding.infinity *)
+(* IEEE754.Model.Law.rounding.infinity *)
 Local Lemma infinity
   : forall (s : Bit) (m : Nat0.Fast) (k : Bin.Signed),
       (0 < m)%nat0_fast
@@ -5766,7 +5776,7 @@ Proof.
   {
     intro x.
     mutatis mutandis in |- *.
-    ipso (Integer.order.incrementation.extensivity (Bin.Signed.convert.into.integer &x)).
+    ipso (Integer.Law.order.incrementation.extensivity (Bin.Signed.convert.into.integer &x)).
   }
   intros s m k p h c.
   match (Nat0.Fast.less_than &m (Nat0.Fast.Positive (10 ^ F.precision)%nat_fast))
@@ -5796,11 +5806,11 @@ Proof.
       * leibniz &equal in &lt.
         let proof l
           := modus aequans
-            (Ordered.order.strict.reflection (compare := Nat0.Fast.compare) _ _), &lt.
+            (Ordered.Law.order.strict.reflection (compare := Nat0.Fast.compare) _ _), &lt.
         ex (order_strict_irreflexivity _ &l) quodlibet.
       * let proof le
           := modus aequans
-            (Ordered.order.refutation (compare := Bin.Signed.compare)
+            (Ordered.Law.order.refutation (compare := Bin.Signed.compare)
               &k (F.exponent.maximum - F.width.significand.trailing)%b),
             &above.
         leibniz &unfolded, &le in |- *.
@@ -5831,10 +5841,10 @@ Proof.
       quod idem est.
     }
     let proof next
-      := Closure.Reflexive.left.absorption &h (&signed_order_incrementation_extensivity &k).
+      := Closure.Reflexive.Law.left.absorption &h (&signed_order_incrementation_extensivity &k).
     let proof le
       := modus aequans
-        (Ordered.order.refutation (compare := Bin.Signed.compare)
+        (Ordered.Law.order.refutation (compare := Bin.Signed.compare)
           (&k + 1)%b (F.exponent.maximum - F.width.significand.trailing)%b),
         &next.
     leibniz &unfolded, &le in |- *.
@@ -5844,7 +5854,7 @@ Qed.
 (* The exponent [emax - p] of the threshold is one below the largest
  * exponent of a least significant bit.
  *)
-(* IEEE754.Model.rounding.halfway *)
+(* IEEE754.Model.Law.rounding.halfway *)
 Local Lemma halfway
   : (F.exponent.maximum - F.precision)%b
     = (Bin.Signed.negate 1 + (F.exponent.maximum - F.width.significand.trailing))%b.
@@ -5855,7 +5865,7 @@ Proof.
   {
     intros x y.
     mutatis mutandis in |- *.
-    let proof facto := Integer.negation.additivity
+    let proof facto := Integer.Law.negation.additivity
       (Bin.Signed.convert.into.integer &x) (Bin.Signed.convert.into.integer &y).
     ipso facto.
   }
@@ -5864,10 +5874,10 @@ Proof.
     (signed_subtraction_specification
       F.exponent.maximum (F.width.significand.trailing + 1)%b),
     (&signed_negation_additivity F.width.significand.trailing 1%b),
-    <- (Bin.Signed.addition.associativity
+    <- (Bin.Signed.Law.addition.associativity
       F.exponent.maximum (Bin.Signed.negate F.width.significand.trailing)
       (Bin.Signed.negate 1%b)),
-    (Bin.Signed.addition.commutativity
+    (Bin.Signed.Law.addition.commutativity
       (F.exponent.maximum + Bin.Signed.negate F.width.significand.trailing)%b
       (Bin.Signed.negate 1%b)),
     <- (signed_subtraction_specification F.exponent.maximum F.width.significand.trailing)
@@ -5878,7 +5888,7 @@ Qed.
 (* The numerator [2^(p + 1) - 1] of the threshold, one below [2 * 2^p] and
  * at least [2^p].
  *)
-(* IEEE754.Model.rounding.threshold *)
+(* IEEE754.Model.Law.rounding.threshold *)
 Local Lemma threshold
   : (1%nat0_fast
       + Nat0.Fast.sub.saturating (Nat0.Fast.Positive ((10 ^ F.precision) :: 0)%nat_fast) 1%nat0_fast
@@ -5898,7 +5908,7 @@ Proof.
       := order_succession _ _ (positive_order_positivity (10 ^ F.precision)%nat_fast).
     let proof sum
       := addition_order_accumulation _ _ _ _
-        &low (Closure.Reflexive.reflexivity (Nat0.Fast.Positive (10 ^ F.precision)%nat_fast)).
+        &low (Closure.Reflexive.Law.reflexivity (Nat0.Fast.Positive (10 ^ F.precision)%nat_fast)).
     let proof two
       : (Nat0.Fast.Positive (10 ^ F.precision)%nat_fast
           + Nat0.Fast.Positive (10 ^ F.precision)%nat_fast
@@ -5911,7 +5921,7 @@ Qed.
 (* A value at or past the threshold [(2^(p + 1) - 1) * 2^(emax - p)] rounds
  * to the infinity of its sign, at a tie rule that goes up from [2^p - 1].
  *)
-(* IEEE754.Model.rounding.saturation *)
+(* IEEE754.Model.Law.rounding.saturation *)
 Local Lemma saturation
   : forall (up : Nat0.Fast -> Bool),
       (forall (q : Nat0.Fast),
@@ -5928,7 +5938,7 @@ Proof.
   {
     intro x.
     mutatis mutandis in |- *.
-    ipso (Integer.addition.left.inverse (Bin.Signed.convert.into.integer &x)).
+    ipso (Integer.Law.addition.left.inverse (Bin.Signed.convert.into.integer &x)).
   }
   intros up tie s a d e h.
   simpl round.nearest in |- *.
@@ -5971,7 +5981,7 @@ Proof.
   let q := (Nat0.Fast.Positive &x /. &y)%nat0_fast in &whole |- *.
   let rr := (Nat0.Fast.Positive &x %. &y)%nat0_fast in &whole, &small |- *.
   match
-    (Ordered.order.strict.trichotomy (compare := Bin.Signed.compare)
+    (Ordered.Law.order.strict.trichotomy (compare := Bin.Signed.compare)
       &k (F.exponent.maximum - F.width.significand.trailing)%b)
     with | before | rest end.
   - lemma below : (&k <= F.exponent.maximum - F.precision)%b.
@@ -5984,8 +5994,8 @@ Proof.
       let proof shifted
         := signed_addition_order_monotonicity (Bin.Signed.negate 1%b) _ _ &step.
       leibniz
-        (Bin.Signed.addition.commutativity &k (Bin.Signed.Positive Nat.Fast.Unity)),
-        <- (Bin.Signed.addition.associativity
+        (Bin.Signed.Law.addition.commutativity &k (Bin.Signed.Positive Nat.Fast.Unity)),
+        <- (Bin.Signed.Law.addition.associativity
           (Bin.Signed.negate 1%b) (Bin.Signed.Positive Nat.Fast.Unity) &k),
         (&signed_addition_left_inverse (Bin.Signed.Positive Nat.Fast.Unity)),
         (signed_addition_left_identity &k),
@@ -6009,26 +6019,26 @@ Proof.
         (positive_order_positivity (scale ((F.exponent.maximum - F.precision) - &k)%b)).
     let proof grown
       := multiplication_left_order_monotonicity &T _ _ &one.
-    match (Nat0.Fast.multiplication.identity &T) with | _ tunit end.
+    match (Nat0.Fast.Law.multiplication.identity &T) with | _ tunit end.
     leibniz
       &tunit,
-      (Nat0.Fast.multiplication.commutativity
+      (Nat0.Fast.Law.multiplication.commutativity
         &T (Nat0.Fast.Positive (scale ((F.exponent.maximum - F.precision) - &k)%b)))
       in &grown.
     let proof chain
-      := Closure.Reflexive.transitivity _ _ _
+      := Closure.Reflexive.Law.transitivity _ _ _
         (multiplication_left_order_monotonicity (Nat0.Fast.Positive &y) _ _ &wide)
         (multiplication_left_order_monotonicity (Nat0.Fast.Positive &y) _ _ &grown).
     leibniz
-      (Nat0.Fast.multiplication.commutativity
+      (Nat0.Fast.Law.multiplication.commutativity
         (Nat0.Fast.Positive &y) (Nat0.Fast.Positive (10 ^ F.precision)%nat_fast)),
-      (Nat0.Fast.multiplication.commutativity
+      (Nat0.Fast.Law.multiplication.commutativity
         (Nat0.Fast.Positive &y)
         (Nat0.Fast.Positive (scale ((F.exponent.maximum - F.precision) - &k)%b)
           * &T)%nat0_fast)
       in &chain.
-    let proof past := Closure.Reflexive.right.absorption &upper &chain.
-    match (Nat0.Fast.multiplication.identity (Nat0.Fast.Positive &x)) with | _ xunit end.
+    let proof past := Closure.Reflexive.Law.right.absorption &upper &chain.
+    match (Nat0.Fast.Law.multiplication.identity (Nat0.Fast.Positive &x)) with | _ xunit end.
     simpl Rational.LessThanOrEqualTo, Closure.Reflexive.T in &h.
     match &h with | same | less end.
     + let proof l
@@ -6046,18 +6056,18 @@ Proof.
         := modus aequans (value.order _ _ _ _ _), &less.
       leibniz &xunit in &l.
       ex
-        (order_strict_irreflexivity _ (Nat0.Fast.order.strict.transitivity &past &l))
+        (order_strict_irreflexivity _ (Nat0.Fast.Law.order.strict.transitivity &past &l))
         quodlibet.
   - match &rest with | same | after end.
     + lemma top : (F.exponent.maximum - F.width.significand.trailing <= &k)%b.
       {
         leibniz &same in |- *.
-        ipso (Closure.Reflexive.reflexivity _).
+        ipso (Closure.Reflexive.Law.reflexivity _).
       }
       leibniz rounding.halfway, <- &same in &h.
       let proof th := value.scaling &T Nat.Fast.Unity (Bin.Signed.negate 1%b) &k.
       leibniz &th in &h.
-      match (Nat0.Fast.multiplication.identity &T) with | tleft _ end.
+      match (Nat0.Fast.Law.multiplication.identity &T) with | tleft _ end.
       lemma hB
         : (&T * Nat0.Fast.Positive &y
           <= Nat0.Fast.Positive &x * Nat0.Fast.Positive 10%nat_fast)%nat0_fast.
@@ -6080,12 +6090,12 @@ Proof.
       }
       let proof extended
         := addition_right_order_extensivity &rr (&q * Nat0.Fast.Positive &y)%nat0_fast.
-      leibniz (Nat0.Fast.addition.commutativity &rr (&q * Nat0.Fast.Positive &y)%nat0_fast), &whole
+      leibniz (Nat0.Fast.Law.addition.commutativity &rr (&q * Nat0.Fast.Positive &y)%nat0_fast), &whole
         in &extended.
-      let proof qlow := Closure.Reflexive.left.absorption &extended &upper.
+      let proof qlow := Closure.Reflexive.Law.left.absorption &extended &upper.
       leibniz
-        (Nat0.Fast.multiplication.commutativity &q (Nat0.Fast.Positive &y)),
-        (Nat0.Fast.multiplication.commutativity
+        (Nat0.Fast.Law.multiplication.commutativity &q (Nat0.Fast.Positive &y)),
+        (Nat0.Fast.Law.multiplication.commutativity
           (Nat0.Fast.Positive (10 ^ F.precision)%nat_fast) (Nat0.Fast.Positive &y))
         in &qlow.
       let proof qlt := multiplication_left_order_strict_cancellation _ _ _ &qlow.
@@ -6093,9 +6103,9 @@ Proof.
         : ((++ &q) * Nat0.Fast.Positive &y
           = &q * Nat0.Fast.Positive &y + Nat0.Fast.Positive &y)%nat0_fast.
       {
-        match (Nat0.Fast.multiplication.distributivity.over.addition
+        match (Nat0.Fast.Law.multiplication.distributivity.over.addition
           (Nat0.Fast.Positive &y) &q (Nat0.Fast.Positive Nat.Fast.Unity)) with | _ right end.
-        match (Nat0.Fast.multiplication.identity (Nat0.Fast.Positive &y)) with | yleft _ end.
+        match (Nat0.Fast.Law.multiplication.identity (Nat0.Fast.Positive &y)) with | yleft _ end.
         leibniz (incrementation_specification &q), &right, &yleft in |- *.
         quod idem est.
       }
@@ -6103,35 +6113,35 @@ Proof.
         := addition_order_strict_monotonicity
           (&q * Nat0.Fast.Positive &y)%nat0_fast &rr
           (&q * Nat0.Fast.Positive &y)%nat0_fast (Nat0.Fast.Positive &y)
-          (Closure.Reflexive.reflexivity _) &small.
+          (Closure.Reflexive.Law.reflexivity _) &small.
       leibniz &whole, <- &stepped in &shy.
       let proof doubled
         := multiplication_left_order_strict_monotonicity
           (Nat0.Fast.Positive 10%nat_fast) _ _ (positive_order_positivity 10%nat_fast) &shy.
       leibniz
-        <- (Nat0.Fast.multiplication.associativity
+        <- (Nat0.Fast.Law.multiplication.associativity
           (Nat0.Fast.Positive 10%nat_fast) (++ &q)%nat0_fast (Nat0.Fast.Positive &y))
         in &doubled.
       let proof hB' := &hB.
       leibniz
-        (Nat0.Fast.multiplication.commutativity
+        (Nat0.Fast.Law.multiplication.commutativity
           (Nat0.Fast.Positive &x) (Nat0.Fast.Positive 10%nat_fast))
         in &hB'.
-      let proof tq := Closure.Reflexive.left.absorption &hB' &doubled.
+      let proof tq := Closure.Reflexive.Law.left.absorption &hB' &doubled.
       leibniz
-        (Nat0.Fast.multiplication.commutativity &T (Nat0.Fast.Positive &y)),
-        (Nat0.Fast.multiplication.commutativity
+        (Nat0.Fast.Law.multiplication.commutativity &T (Nat0.Fast.Positive &y)),
+        (Nat0.Fast.Law.multiplication.commutativity
           (Nat0.Fast.Positive 10%nat_fast * (++ &q))%nat0_fast (Nat0.Fast.Positive &y))
         in &tq.
       let proof tlt := multiplication_left_order_strict_cancellation _ _ _ &tq.
       let proof tsucc := order_succession _ _ &tlt.
-      leibniz (Nat0.Fast.addition.commutativity &T (Nat0.Fast.Positive Nat.Fast.Unity)), &succeeded
+      leibniz (Nat0.Fast.Law.addition.commutativity &T (Nat0.Fast.Positive Nat.Fast.Unity)), &succeeded
         in &tsucc.
       let proof plow
         := multiplication_left_order_cancellation _ _ _ (positive_order_positivity 10%nat_fast) &tsucc.
       let proof phigh := order_succession _ _ &qlt.
       leibniz <- (incrementation_specification &q) in &phigh.
-      let proof carry := Closure.Reflexive.antisymmetry _ _ &phigh &plow.
+      let proof carry := Closure.Reflexive.Law.antisymmetry _ _ &phigh &plow.
       lemma tvalue
         : &T = (Nat0.Fast.Positive 10%nat_fast * &q + Nat0.Fast.Positive Nat.Fast.Unity)%nat0_fast.
       {
@@ -6141,7 +6151,7 @@ Proof.
               + Nat0.Fast.Positive Nat.Fast.Unity)%nat0_fast.
         {
           leibniz
-            (Nat0.Fast.addition.associativity
+            (Nat0.Fast.Law.addition.associativity
               (Nat0.Fast.Positive 10%nat_fast * &q)%nat0_fast
               (Nat0.Fast.Positive Nat.Fast.Unity) (Nat0.Fast.Positive Nat.Fast.Unity))
             in |- *.
@@ -6149,18 +6159,18 @@ Proof.
         }
         let proof s1 := &succeeded.
         match
-          (Nat0.Fast.multiplication.distributivity.over.addition
+          (Nat0.Fast.Law.multiplication.distributivity.over.addition
             (Nat0.Fast.Positive 10%nat_fast) &q (Nat0.Fast.Positive Nat.Fast.Unity))
           with | left _ end.
-        match (Nat0.Fast.multiplication.identity (Nat0.Fast.Positive 10%nat_fast))
+        match (Nat0.Fast.Law.multiplication.identity (Nat0.Fast.Positive 10%nat_fast))
           with | _ tright end.
         leibniz <- &carry, (incrementation_specification &q), &left, &tright, &ones in &s1.
         leibniz
-          (Nat0.Fast.addition.commutativity
+          (Nat0.Fast.Law.addition.commutativity
             (Nat0.Fast.Positive 10%nat_fast * &q + Nat0.Fast.Positive Nat.Fast.Unity)%nat0_fast
             (Nat0.Fast.Positive Nat.Fast.Unity))
           in &s1.
-        match (Nat0.Fast.addition.cancellativity (Nat0.Fast.Positive Nat.Fast.Unity) &T
+        match (Nat0.Fast.Law.addition.cancellativity (Nat0.Fast.Positive Nat.Fast.Unity) &T
           (Nat0.Fast.Positive 10%nat_fast * &q + Nat0.Fast.Positive Nat.Fast.Unity)%nat0_fast)
           with | cancel _ end.
         ipso (&cancel &s1).
@@ -6168,17 +6178,17 @@ Proof.
       lemma remainder : (Nat0.Fast.Positive &y <= &rr + &rr)%nat0_fast.
       {
         let proof hB'' := &hB'.
-        match (Nat0.Fast.multiplication.distributivity.over.addition
+        match (Nat0.Fast.Law.multiplication.distributivity.over.addition
           (Nat0.Fast.Positive &y) (Nat0.Fast.Positive 10%nat_fast * &q)%nat0_fast
           (Nat0.Fast.Positive Nat.Fast.Unity)) with | _ right end.
-        match (Nat0.Fast.multiplication.identity (Nat0.Fast.Positive &y)) with | yleft _ end.
+        match (Nat0.Fast.Law.multiplication.identity (Nat0.Fast.Positive &y)) with | yleft _ end.
         match
-          (Nat0.Fast.multiplication.distributivity.over.addition
+          (Nat0.Fast.Law.multiplication.distributivity.over.addition
             (Nat0.Fast.Positive 10%nat_fast) (&q * Nat0.Fast.Positive &y)%nat0_fast &rr)
           with | left _ end.
         leibniz
           &tvalue, &right, &yleft, <- &whole, &left,
-          (Nat0.Fast.multiplication.associativity
+          (Nat0.Fast.Law.multiplication.associativity
             (Nat0.Fast.Positive 10%nat_fast) &q (Nat0.Fast.Positive &y)),
           (multiplication_left_doubling &rr)
           in &hB''.
@@ -6187,9 +6197,9 @@ Proof.
       match (Nat0.Fast.compare (&rr + &rr)%nat0_fast (Nat0.Fast.Positive &y)) with | | | end |- c.
       * let proof l
           := modus aequans
-            (Ordered.comparison.strict.specification (compare := Nat0.Fast.compare) _ _), &c.
+            (Ordered.Law.comparison.strict.specification (compare := Nat0.Fast.compare) _ _), &c.
         ex
-          (order_strict_irreflexivity _ (Closure.Reflexive.left.absorption &remainder &l))
+          (order_strict_irreflexivity _ (Closure.Reflexive.Law.left.absorption &remainder &l))
           quodlibet.
       * leibniz (&tie &q &carry), &carry in |- *.
         ipso
@@ -6199,16 +6209,16 @@ Proof.
         ipso
           (rounding.infinity &s (Nat0.Fast.Positive (10 ^ F.precision)%nat_fast) &k
             (positive_order_positivity _) &top (disjoin (refl _), _)).
-    + let proof past := Closure.Reflexive.left.absorption rounding.span &after.
+    + let proof past := Closure.Reflexive.Law.left.absorption rounding.span &after.
       match &lower with | least | low end.
       * leibniz &least in &past.
         ex (signed_order_strict_irreflexivity _ &past) quodlibet.
       * let proof qbound
           := modus aequans (division_characterization _ (Nat0.Fast.Positive &x) &y), &low.
         let proof qpos
-          := Closure.Reflexive.right.absorption
+          := Closure.Reflexive.Law.right.absorption
             (positive_order_positivity (10 ^ F.width.significand.trailing)%nat_fast) &qbound.
-        let proof top := Closure.Reflexive.inclusion _ _ &after.
+        let proof top := Closure.Reflexive.Law.inclusion _ _ &after.
         match (Nat0.Fast.compare (&rr + &rr)%nat0_fast (Nat0.Fast.Positive &y)) with | | | end.
         --  ipso (rounding.infinity &s &q &k &qpos &top (disjoin _, &after)).
         --  match (&up &q) with | | end.
@@ -6224,7 +6234,7 @@ Qed.
 (* The integer [2^p - 1] below [2^p] is odd, so the rule of [ties.even] goes
  * up from it.
  *)
-(* IEEE754.Model.rounding.oddness *)
+(* IEEE754.Model.Law.rounding.oddness *)
 Local Lemma oddness
   : forall (q : Nat0.Fast),
       (++ q)%nat0_fast = Nat0.Fast.Positive (10 ^ F.precision)%nat_fast
@@ -6260,7 +6270,7 @@ Qed.
 (* A value that a finite number has is rounded, at any tie rule, to a
  * finite number of that value.
  *)
-(* IEEE754.Model.rounding.exactness *)
+(* IEEE754.Model.Law.rounding.exactness *)
 Local Lemma exactness
   : forall (up : Nat0.Fast -> Bool) (s : Bit) (a : Nat.Fast) (d : Nat.Fast) (e : Bin.Signed)
       (x : T),
@@ -6272,14 +6282,14 @@ Proof.
   match (convert.into.representation &x) with | sx | sx | sx p ap | sx m ex ax end |- r.
   - let proof z := narrowing.rational.zero &x &sx &r.
     leibniz &z in &v.
-    let proof w := Option.some.injectivity &v.
+    let proof w := Option.Law.some.injectivity &v.
     match &s with | | end.
     + let proof p := value.positivity &a &d &e.
       leibniz <- &w in &p.
-      ex (Ordered.order.strict.irreflexivity (compare := Rational.compare) _ &p) quodlibet.
+      ex (Ordered.Law.order.strict.irreflexivity (compare := Rational.compare) _ &p) quodlibet.
     + let proof p := value.negativity &a &d &e.
       leibniz <- &w in &p.
-      ex (Ordered.order.strict.irreflexivity (compare := Rational.compare) _ &p) quodlibet.
+      ex (Ordered.Law.order.strict.irreflexivity (compare := Rational.compare) _ &p) quodlibet.
   - simpl convert.into.rational in &v.
     leibniz &r in &v.
     ex &v quodlibet.
@@ -6288,7 +6298,7 @@ Proof.
     ex &v quodlibet.
   - let proof f := narrowing.rational.finite &x &sx &m &ex &ax &r.
     leibniz &f in &v.
-    let proof w := Option.some.injectivity &v.
+    let proof w := Option.Law.some.injectivity &v.
     match (rounding.unpacking &m &ex &ax) with | positive rest end.
     match &rest with | narrow rest1 end.
     match &rest1 with | bottom rest2 end.
@@ -6314,7 +6324,7 @@ Proof.
         in &same, &upper, &lower.
       let den := (scale (Bin.Signed.negate (e - k)%b) * &d)%nat_fast
         in &same, &upper, &lower.
-      match (Nat0.Fast.multiplication.identity &num) with | _ unit end.
+      match (Nat0.Fast.Law.multiplication.identity &num) with | _ unit end.
       lemma exponent
         : &ex = &k /\ (&num = Nat0.Fast.Positive &mm * Nat0.Fast.Positive &den)%nat0_fast.
       {
@@ -6325,7 +6335,7 @@ Proof.
             : (Nat0.Fast.Positive &mm * Nat0.Fast.Positive &den
               = &num * Nat0.Fast.Positive (10 ^ &j * Nat.Fast.Unity)%nat_fast)%nat0_fast
             := &same.
-          match (Nat.Fast.multiplication.identity (10 ^ &j)%nat_fast) with | _ junit end.
+          match (Nat.Fast.Law.multiplication.identity (10 ^ &j)%nat_fast) with | _ junit end.
           leibniz &junit in &same.
           lemma flip : (&k - &ex)%b = Bin.Signed.Positive &j.
           {
@@ -6335,7 +6345,7 @@ Proof.
           let proof gap := signed_order_sign_positivity &j.
           leibniz <- &flip in &gap.
           let proof later := modus aequans (signed_order_subtraction_positivity &ex &k), &gap.
-          let proof above := Closure.Reflexive.left.absorption &bottom &later.
+          let proof above := Closure.Reflexive.Law.left.absorption &bottom &later.
           match &lower with | least | wide end.
           + leibniz &least in &above.
             ex (signed_order_strict_irreflexivity _ &above) quodlibet.
@@ -6343,17 +6353,17 @@ Proof.
               := multiplication_left_order_monotonicity
                 (Nat0.Fast.Positive (10 ^ &j)%nat_fast) _ _ &wide.
             leibniz
-              (Nat0.Fast.multiplication.commutativity (Nat0.Fast.Positive (10 ^ &j)%nat_fast) &num),
+              (Nat0.Fast.Law.multiplication.commutativity (Nat0.Fast.Positive (10 ^ &j)%nat_fast) &num),
               <- &same,
-              <- (Nat0.Fast.multiplication.associativity
+              <- (Nat0.Fast.Law.multiplication.associativity
                 (Nat0.Fast.Positive (10 ^ &j)%nat_fast)
                 (Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast)
                 (Nat0.Fast.Positive &den)),
-              (Nat0.Fast.multiplication.commutativity
+              (Nat0.Fast.Law.multiplication.commutativity
                 (Nat0.Fast.Positive (10 ^ &j)%nat_fast
                   * Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast)%nat0_fast
                 (Nat0.Fast.Positive &den)),
-              (Nat0.Fast.multiplication.commutativity
+              (Nat0.Fast.Law.multiplication.commutativity
                 (Nat0.Fast.Positive &mm) (Nat0.Fast.Positive &den))
               in &raised.
             let proof bound
@@ -6365,7 +6375,7 @@ Proof.
               match (nat_fast_exponentiation_order_extensivity 10%nat_fast &j)
                 with | level | rise end.
               - leibniz <- &level in |- *.
-                ipso (Closure.Reflexive.reflexivity _).
+                ipso (Closure.Reflexive.Law.reflexivity _).
               - match &rise with | witness reached end.
                 lemma risen
                   : (Nat0.Fast.Positive 10%nat_fast
@@ -6375,24 +6385,24 @@ Proof.
                   exists &witness.
                   ipso (congru Nat0.Fast.Positive, &reached).
                 }
-                ipso (Closure.Reflexive.inclusion _ _ &risen).
+                ipso (Closure.Reflexive.Law.inclusion _ _ &risen).
             }
             let proof wider
               := multiplication_left_order_monotonicity
                 (Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast) _ _ &powered.
             leibniz
-              (Nat0.Fast.multiplication.commutativity
+              (Nat0.Fast.Law.multiplication.commutativity
                 (Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast)
                 (Nat0.Fast.Positive 10%nat_fast)),
               <- rounding.binade,
-              (Nat0.Fast.multiplication.commutativity
+              (Nat0.Fast.Law.multiplication.commutativity
                 (Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast)
                 (Nat0.Fast.Positive (10 ^ &j)%nat_fast))
               in &wider.
-            let proof most := Closure.Reflexive.transitivity _ _ _ &wider &bound.
+            let proof most := Closure.Reflexive.Law.transitivity _ _ _ &wider &bound.
             ex
               (order_strict_irreflexivity _
-                (Closure.Reflexive.left.absorption &most &narrow))
+                (Closure.Reflexive.Law.left.absorption &most &narrow))
               quodlibet.
         - let proof same
             : (Nat0.Fast.Positive &mm * Nat0.Fast.Positive &den
@@ -6423,7 +6433,7 @@ Proof.
               match (nat_fast_exponentiation_order_extensivity 10%nat_fast &j)
                 with | level | rise end.
               - leibniz <- &level in |- *.
-                ipso (Closure.Reflexive.reflexivity _).
+                ipso (Closure.Reflexive.Law.reflexivity _).
               - match &rise with | witness reached end.
                 lemma risen
                   : (Nat0.Fast.Positive 10%nat_fast
@@ -6433,40 +6443,40 @@ Proof.
                   exists &witness.
                   ipso (congru Nat0.Fast.Positive, &reached).
                 }
-                ipso (Closure.Reflexive.inclusion _ _ &risen).
+                ipso (Closure.Reflexive.Law.inclusion _ _ &risen).
             }
             let proof second
               := multiplication_left_order_monotonicity
                 (Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast) _ _ &powered.
             leibniz
-              (Nat0.Fast.multiplication.commutativity
+              (Nat0.Fast.Law.multiplication.commutativity
                 (Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast)
                 (Nat0.Fast.Positive 10%nat_fast)),
               <- rounding.binade,
-              (Nat0.Fast.multiplication.commutativity
+              (Nat0.Fast.Law.multiplication.commutativity
                 (Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast)
                 (Nat0.Fast.Positive (10 ^ &j)%nat_fast))
               in &second.
-            let proof most := Closure.Reflexive.transitivity _ _ _ &second &first.
+            let proof most := Closure.Reflexive.Law.transitivity _ _ _ &second &first.
             let proof scaled
               := multiplication_left_order_monotonicity
                 (Nat0.Fast.Positive &den) _ _ &most.
             leibniz
-              (Nat0.Fast.multiplication.commutativity
+              (Nat0.Fast.Law.multiplication.commutativity
                 (Nat0.Fast.Positive &den) (Nat0.Fast.Positive (10 ^ F.precision)%nat_fast)),
-              (Nat0.Fast.multiplication.commutativity
+              (Nat0.Fast.Law.multiplication.commutativity
                 (Nat0.Fast.Positive &den)
                 (Nat0.Fast.Positive (10 ^ &j)%nat_fast * Nat0.Fast.Positive &mm)%nat0_fast),
               &same
               in &scaled.
             ex
               (order_strict_irreflexivity _
-                (Closure.Reflexive.left.absorption &scaled &upper))
+                (Closure.Reflexive.Law.left.absorption &scaled &upper))
               quodlibet.
           + leibniz &least in &earlier.
             ex
               (signed_order_strict_irreflexivity _
-                (Closure.Reflexive.left.absorption &floor &earlier))
+                (Closure.Reflexive.Law.left.absorption &floor &earlier))
               quodlibet.
       }
       match &exponent with | at_k divided end.
@@ -6496,7 +6506,7 @@ Qed.
 (* A finite value [convert.from.representation] gives back is the value of its
  * significand at its exponent, the carry changing nothing.
  *)
-(* IEEE754.Model.rounding.reading *)
+(* IEEE754.Model.Law.rounding.reading *)
 Local Lemma reading
   : forall (s : Bit) (m : Nat0.Fast) (k : Bin.Signed) (r : Rational),
       (m <= Nat0.Fast.Positive (10 ^ F.precision)%nat_fast)%nat0_fast
@@ -6535,7 +6545,7 @@ Proof.
         &e,
         (narrowing.rational.finite _ &s &m' &k' &p (conversion.representation.retraction _))
         in &g.
-      ipso (symm (Option.some.injectivity &g)).
+      ipso (symm (Option.Law.some.injectivity &g)).
   }
   match (Nat0.Fast.less_than &m (Nat0.Fast.Positive (10 ^ F.precision)%nat_fast))
     with | | end |- lt.
@@ -6568,7 +6578,7 @@ Proof.
         := &v.
       leibniz (narrowing.rational.zero _ &s (conversion.representation.retraction _)) in &v.
       leibniz (value.zero &s Nat.Fast.Unity &k) in |- *.
-      ipso (symm (Option.some.injectivity &v)).
+      ipso (symm (Option.Law.some.injectivity &v)).
     + match
         (Bin.Signed.less_than_or_equal_to
           &k (F.exponent.maximum - F.width.significand.trailing)%b)
@@ -6582,10 +6592,10 @@ Proof.
         ex &v quodlibet.
   - let proof top
       := modus aequans
-        (Ordered.order.strict.refutation (compare := Nat0.Fast.compare)
+        (Ordered.Law.order.strict.refutation (compare := Nat0.Fast.compare)
           &m (Nat0.Fast.Positive (10 ^ F.precision)%nat_fast)),
         &lt.
-    let proof em := Closure.Reflexive.antisymmetry _ _ &h &top.
+    let proof em := Closure.Reflexive.Law.antisymmetry _ _ &h &top.
     lemma unfolded
       : round.representation &s &m &k
         = match
@@ -6618,7 +6628,7 @@ Proof.
       with | | end |- c.
     + leibniz (&guarded _ _ &v) in |- *.
       leibniz
-        &em, (Bin.Signed.addition.commutativity &k 1%b),
+        &em, (Bin.Signed.Law.addition.commutativity &k 1%b),
         (distance.rescaling
           &s (Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast) Nat.Fast.Unity
           1%b &k),
@@ -6637,7 +6647,7 @@ Qed.
  * divisor: down when the remainder is at most [r'], up when at least, and at
  * a tie as [up] says.
  *)
-(* IEEE754.Model.rounding.choice *)
+(* IEEE754.Model.Law.rounding.choice *)
 Local Lemma choice
   : forall (up : Nat0.Fast -> Bool) (x : Nat.Fast) (y : Nat.Fast) (r' : Nat.Fast),
       ((x %. y) + Nat0.Fast.Positive r' = Nat0.Fast.Positive y)%nat0_fast
@@ -6655,7 +6665,7 @@ Proof.
   match (Nat0.Fast.compare (&R + &R)%nat0_fast (Nat0.Fast.Positive &y)) with | | | end |- c.
   - let proof l
       := modus aequans
-        (Ordered.comparison.strict.specification (compare := Nat0.Fast.compare) _ _), &c.
+        (Ordered.Law.comparison.strict.specification (compare := Nat0.Fast.compare) _ _), &c.
     leibniz <- &h in &l.
     lemma no : &R = Nat0.Fast.Positive &r' -> &up &Q = false.
     {
@@ -6668,24 +6678,24 @@ Proof.
         (conjoin
           (refl _),
           (conjoin
-            (addition_order_cancellation _ _ _ (Closure.Reflexive.inclusion _ _ &l)),
+            (addition_order_cancellation _ _ _ (Closure.Reflexive.Law.inclusion _ _ &l)),
             &no)),
         _).
   - let proof e
       := modus aequans
-        (Ordered.comparison.equality.specification (compare := Nat0.Fast.compare) _ _), &c.
+        (Ordered.Law.comparison.equality.specification (compare := Nat0.Fast.compare) _ _), &c.
     leibniz <- &h in &e.
-    match (Nat0.Fast.addition.cancellativity &R &R (Nat0.Fast.Positive &r')) with | left _ end.
+    match (Nat0.Fast.Law.addition.cancellativity &R &R (Nat0.Fast.Positive &r')) with | left _ end.
     let proof tie := &left &e.
     lemma ge : (Nat0.Fast.Positive &r' <= &R)%nat0_fast.
     {
       leibniz &tie in |- *.
-      ipso (Closure.Reflexive.reflexivity _).
+      ipso (Closure.Reflexive.Law.reflexivity _).
     }
     lemma le : (&R <= Nat0.Fast.Positive &r')%nat0_fast.
     {
       leibniz &tie in |- *.
-      ipso (Closure.Reflexive.reflexivity _).
+      ipso (Closure.Reflexive.Law.reflexivity _).
     }
     match (&up &Q) with | | end |- u.
     + ipso
@@ -6698,7 +6708,7 @@ Proof.
             _).
   - let proof l
       := modus aequans
-        (Ordered.comparison.strict.transposition.specification (compare := Nat0.Fast.compare) _ _),
+        (Ordered.Law.comparison.strict.transposition.specification (compare := Nat0.Fast.compare) _ _),
         &c.
     leibniz <- &h in &l.
     lemma no : &R = Nat0.Fast.Positive &r' -> &up &Q = true.
@@ -6713,12 +6723,12 @@ Proof.
         (conjoin
           (refl _),
           (conjoin
-            (addition_order_cancellation _ _ _ (Closure.Reflexive.inclusion _ _ &l)),
+            (addition_order_cancellation _ _ _ (Closure.Reflexive.Law.inclusion _ _ &l)),
             &no))).
 Qed.
 
 (* The rounded quotient at the quantum is at most [2^p]. *)
-(* IEEE754.Model.rounding.ceiling *)
+(* IEEE754.Model.Law.rounding.ceiling *)
 Local Lemma ceiling
   : forall (up : Nat0.Fast -> Bool) (a : Nat.Fast) (d : Nat.Fast) (e : Bin.Signed),
       (round.quotient up a d (e - round.quantum a d e)%b
@@ -6743,30 +6753,30 @@ Proof.
       (Nat0.Fast.Positive &x %. &y)%nat0_fast ((Nat0.Fast.Positive &x /. &y) * Nat0.Fast.Positive
         &y)%nat0_fast.
   leibniz
-    (Nat0.Fast.addition.commutativity
+    (Nat0.Fast.Law.addition.commutativity
       (Nat0.Fast.Positive &x %. &y)%nat0_fast ((Nat0.Fast.Positive &x /. &y) * Nat0.Fast.Positive
         &y)%nat0_fast),
     &whole
     in &extended.
-  let proof qlow := Closure.Reflexive.left.absorption &extended &upper.
+  let proof qlow := Closure.Reflexive.Law.left.absorption &extended &upper.
   leibniz
-    (Nat0.Fast.multiplication.commutativity
+    (Nat0.Fast.Law.multiplication.commutativity
       (Nat0.Fast.Positive &x /. &y)%nat0_fast (Nat0.Fast.Positive &y)),
-    (Nat0.Fast.multiplication.commutativity
+    (Nat0.Fast.Law.multiplication.commutativity
       (Nat0.Fast.Positive (10 ^ F.precision)%nat_fast) (Nat0.Fast.Positive &y))
     in &qlow.
   let proof qlt := multiplication_left_order_strict_cancellation _ _ _ &qlow.
   match (rounding.choice &up &x &y &r' &hr) with | lo | hi end.
   - match &lo with | m1 _ end.
     leibniz &m1 in |- *.
-    ipso (Closure.Reflexive.inclusion _ _ &qlt).
+    ipso (Closure.Reflexive.Law.inclusion _ _ &qlt).
   - match &hi with | m1 _ end.
     leibniz &m1, (incrementation_specification (Nat0.Fast.Positive &x /. &y)%nat0_fast) in |- *.
     ipso (order_succession _ _ &qlt).
 Qed.
 
 (* The value of a finite result is the rounded quotient at the quantum. *)
-(* IEEE754.Model.rounding.result *)
+(* IEEE754.Model.Law.rounding.result *)
 Local Lemma result
   : forall (up : Nat0.Fast -> Bool) (s : Bit) (a : Nat.Fast) (d : Nat.Fast) (e : Bin.Signed)
       (r : Rational),
@@ -6783,7 +6793,7 @@ Qed.
 (* Every finite value is a significand below [2^p] at an exponent no lower
  * than the least, normal unless at the least.
  *)
-(* IEEE754.Model.rounding.finiteness *)
+(* IEEE754.Model.Law.rounding.finiteness *)
 Local Lemma finiteness
   : forall (z : T) (w : Rational),
       convert.into.rational z = Some w
@@ -6804,10 +6814,10 @@ Proof.
       in |- *.
     ipso
       (conjoin
-        (symm (Option.some.injectivity &h)),
+        (symm (Option.Law.some.injectivity &h)),
         (conjoin
           (positive_order_positivity _),
-          (conjoin (Closure.Reflexive.reflexivity _), (disjoin _, (refl _))))).
+          (conjoin (Closure.Reflexive.Law.reflexivity _), (disjoin _, (refl _))))).
   - simpl convert.into.rational in &h.
     leibniz &rr in &h.
     ex &h quodlibet.
@@ -6822,7 +6832,7 @@ Proof.
     match &rest2 with | _ kind end.
     exists &sz, &m, &ez.
     ipso
-      (conjoin (symm (Option.some.injectivity &h)), (conjoin &narrow, (conjoin &bottom, &kind))).
+      (conjoin (symm (Option.Law.some.injectivity &h)), (conjoin &narrow, (conjoin &bottom, &kind))).
 Qed.
 
 (* The result of any tie rule is no farther from the exact value than any
@@ -6830,7 +6840,7 @@ Qed.
  * halfway, the rule having decided, between the two neighbours at the
  * quantum, one of which the finite value then is.
  *)
-(* IEEE754.Model.rounding.proximity *)
+(* IEEE754.Model.Law.rounding.proximity *)
 Local Lemma proximity
   : forall (up : Nat0.Fast -> Bool) (s : Bit) (a : Nat.Fast) (d : Nat.Fast) (e : Bin.Signed)
       (z : T) (r : Rational) (w : Rational),
@@ -6943,13 +6953,13 @@ Proof.
         /\ value 0%bit (++ &Q)%nat0_fast Nat.Fast.Unity &k
           = value 0%bit (Nat0.Fast.Positive &t * ++ &Q)%nat0_fast Nat.Fast.Unity &g.
   {
-    match (Ordered.order.strict.trichotomy (compare := Bin.Signed.compare) &ez &k)
+    match (Ordered.Law.order.strict.trichotomy (compare := Bin.Signed.compare) &ez &k)
       with | before | rest end.
     - let proof gap0 := modus aequans (signed_order_subtraction_positivity &ez &k), &before.
       match ((&k - &ez)%b) with | j | | j end |- c.
       + ex
           (signed_order_strict_irreflexivity _
-            (Bin.Signed.order.strict.transitivity &gap0 (signed_order_sign_negativity &j)))
+            (Bin.Signed.Law.order.strict.transitivity &gap0 (signed_order_sign_negativity &j)))
           quodlibet.
       + ex (signed_order_strict_irreflexivity _ &gap0) quodlibet.
       + lemma move
@@ -6967,7 +6977,7 @@ Proof.
         lemma qb : (Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast <=
           &Q)%nat0_fast.
         {
-          let proof past := Closure.Reflexive.left.absorption &bottom &before.
+          let proof past := Closure.Reflexive.Law.left.absorption &bottom &before.
           match &lower with | least | wide end.
           - leibniz &least in &past.
             ex (signed_order_strict_irreflexivity _ &past) quodlibet.
@@ -6978,7 +6988,7 @@ Proof.
         {
           match (nat_fast_exponentiation_order_extensivity 10%nat_fast &j) with | level | rise end.
           - leibniz <- &level in |- *.
-            ipso (Closure.Reflexive.reflexivity _).
+            ipso (Closure.Reflexive.Law.reflexivity _).
           - match &rise with | witness reached end.
             lemma risen
               : (Nat0.Fast.Positive 10%nat_fast < Nat0.Fast.Positive (10 ^ &j)%nat_fast)%nat0_fast.
@@ -6987,24 +6997,24 @@ Proof.
               exists &witness.
               ipso (congru Nat0.Fast.Positive, &reached).
             }
-            ipso (Closure.Reflexive.inclusion _ _ &risen).
+            ipso (Closure.Reflexive.Law.inclusion _ _ &risen).
         }
         let proof two
           := multiplication_left_order_monotonicity
             (Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast) _ _ &powered.
         leibniz
-          (Nat0.Fast.multiplication.commutativity
+          (Nat0.Fast.Law.multiplication.commutativity
             (Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast)
             (Nat0.Fast.Positive 10%nat_fast)),
           <- rounding.binade,
-          (Nat0.Fast.multiplication.commutativity
+          (Nat0.Fast.Law.multiplication.commutativity
             (Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast)
             (Nat0.Fast.Positive (10 ^ &j)%nat_fast))
           in &two.
         let proof three
           := multiplication_left_order_monotonicity
             (Nat0.Fast.Positive (10 ^ &j)%nat_fast) _ _ &qb.
-        let proof chain := Closure.Reflexive.transitivity _ _ _ &two &three.
+        let proof chain := Closure.Reflexive.Law.transitivity _ _ _ &two &three.
         divide et impera.
         * leibniz &whole in |- *.
           ipso (&move &s (Nat0.Fast.Positive &x) &y).
@@ -7016,8 +7026,8 @@ Proof.
           --  divide et impera.
               ++  ipso (distance.expansion &sz &mz Nat.Fast.Unity &ez &y).
               ++  divide et impera.
-                  **  ipso (disjoin (Closure.Reflexive.inclusion _ _
-                      (Closure.Reflexive.right.absorption &narrow &chain)), _).
+                  **  ipso (disjoin (Closure.Reflexive.Law.inclusion _ _
+                      (Closure.Reflexive.Law.right.absorption &narrow &chain)), _).
                   **  divide et impera.
                       --- ipso (&move 0%bit &Q Nat.Fast.Unity).
                       --- ipso (&move 0%bit (++ &Q)%nat0_fast Nat.Fast.Unity).
@@ -7025,16 +7035,16 @@ Proof.
       {
         match &rest with | same | after end.
         - leibniz &same in |- *.
-          ipso (Closure.Reflexive.reflexivity _).
-        - ipso (Closure.Reflexive.inclusion _ _ &after).
+          ipso (Closure.Reflexive.Law.reflexivity _).
+        - ipso (Closure.Reflexive.Law.inclusion _ _ &after).
       }
       let proof nn := modus aequans (signed_order_subtraction_nonnegativity _ _), &kle.
       exists &k, Nat.Fast.Unity, (Nat0.Fast.Positive (scale (&ez - &k)%b) * &mz)%nat0_fast.
-      match (Nat0.Fast.multiplication.identity (&Q * Nat0.Fast.Positive &y + &R)%nat0_fast)
+      match (Nat0.Fast.Law.multiplication.identity (&Q * Nat0.Fast.Positive &y + &R)%nat0_fast)
         with | one_q _ end.
-      match (Nat0.Fast.multiplication.identity &m) with | one_m _ end.
-      match (Nat0.Fast.multiplication.identity &Q) with | one_low _ end.
-      match (Nat0.Fast.multiplication.identity (++ &Q)%nat0_fast) with | one_high _ end.
+      match (Nat0.Fast.Law.multiplication.identity &m) with | one_m _ end.
+      match (Nat0.Fast.Law.multiplication.identity &Q) with | one_low _ end.
+      match (Nat0.Fast.Law.multiplication.identity (++ &Q)%nat0_fast) with | one_high _ end.
       divide et impera.
       + leibniz &one_q, &whole in |- *.
         quod idem est.
@@ -7054,13 +7064,13 @@ Proof.
           --  divide et impera.
               ++  leibniz &one_low, &one_high in |- *.
                   match
-                    (Ordered.order.strict.trichotomy (compare := Nat0.Fast.compare)
+                    (Ordered.Law.order.strict.trichotomy (compare := Nat0.Fast.compare)
                       (Nat0.Fast.Positive (scale (&ez - &k)%b) * &mz)%nat0_fast &Q)
                     with | less | rest' end.
-                  **  ipso (disjoin (Closure.Reflexive.inclusion _ _ &less), _).
+                  **  ipso (disjoin (Closure.Reflexive.Law.inclusion _ _ &less), _).
                   **  match &rest' with | same | more end.
                       --- leibniz &same in |- *.
-                          ipso (disjoin (Closure.Reflexive.reflexivity _), _).
+                          ipso (disjoin (Closure.Reflexive.Law.reflexivity _), _).
                       --- let proof s1 := order_succession _ _ &more.
                           leibniz <- (incrementation_specification &Q) in &s1.
                           ipso (disjoin _, &s1).
@@ -7129,7 +7139,7 @@ Proof.
 Qed.
 
 (* An exact zero rounds to [+0] whatever its sign. *)
-(* IEEE754.Model.rounding.zero *)
+(* IEEE754.Model.Law.rounding.zero *)
 Theorem zero
   : forall (m : Rounding) (s : Bit) (d : Nat.Fast) (e : Bin.Signed),
       round m s 0%nat0_fast d e = zero.positive.
@@ -7141,7 +7151,7 @@ Qed.
 (* A value that is not zero keeps its sign, also when it rounds to zero or
  * overflows.
  *)
-(* IEEE754.Model.rounding.sign *)
+(* IEEE754.Model.Law.rounding.sign *)
 Theorem sign
   : forall (m : Rounding) (s : Bit) (a : Nat.Fast) (d : Nat.Fast) (e : Bin.Signed),
       test.sign.minus (round m s a d e) = Bit.convert.into.bool s.
@@ -7155,7 +7165,7 @@ Qed.
 (* A value that a finite number already has is returned unchanged, the sign
  * of zero aside.
  *)
-(* IEEE754.Model.rounding.representability *)
+(* IEEE754.Model.Law.rounding.representability *)
 Theorem representability
   : forall (m : Rounding) (s : Bit) (n : Nat0.Fast) (d : Nat.Fast) (e : Bin.Signed) (x : T),
       convert.into.rational x = Some (value s n d e)
@@ -7173,7 +7183,7 @@ Qed.
 (* A value at or past [(2^(p + 1) - 1) * 2^(emax - p)], which is
  * [2^emax * (2 - 2^-p)], rounds to the infinity of its sign.
  *)
-(* IEEE754.Model.rounding.overflow *)
+(* IEEE754.Model.Law.rounding.overflow *)
 Theorem overflow
   : forall (m : Rounding) (s : Bit) (n : Nat0.Fast) (d : Nat.Fast) (e : Bin.Signed),
       (value 0%bit
@@ -7193,13 +7203,13 @@ Proof.
       with | | r end |- c.
     + ex
         (order_strict_irreflexivity _
-          (Closure.Reflexive.right.absorption
+          (Closure.Reflexive.Law.right.absorption
             (positive_order_positivity (10 ^ F.precision)%nat_fast) &wide))
         quodlibet.
     + let proof p := value.positivity &r Nat.Fast.Unity (F.exponent.maximum - F.precision)%b.
       ex
-        (Ordered.order.strict.irreflexivity (compare := Rational.compare) _
-          (Closure.Reflexive.right.absorption &p &t))
+        (Ordered.Law.order.strict.irreflexivity (compare := Rational.compare) _
+          (Closure.Reflexive.Law.right.absorption &p &t))
         quodlibet.
   - match &m with | | end.
     + ipso
@@ -7215,7 +7225,7 @@ Proof.
             &s &a &d &e &t)).
 Qed.
 
-(* IEEE754.Model.rounding.null *)
+(* IEEE754.Model.Law.rounding.null *)
 Local Lemma null
   : forall (m : Rounding) (s : Bit) (d : Nat.Fast) (e : Bin.Signed) (r : Rational),
       convert.into.rational (round m s 0%nat0_fast d e) = Some r -> r = Rational.Zero.
@@ -7225,10 +7235,10 @@ Proof.
     (rounding.zero &m &s &d &e),
     (narrowing.rational.zero zero.positive 0%bit (conversion.representation.retraction _))
     in &v.
-  ipso (symm (Option.some.injectivity &v)).
+  ipso (symm (Option.Law.some.injectivity &v)).
 Qed.
 
-(* IEEE754.Model.rounding.encoded *)
+(* IEEE754.Model.Law.rounding.encoded *)
 Local Lemma encoded
   : forall (r : Representation) (s : Bit) (m : Nat0.Fast) (e : Bin.Signed)
       (a : Assert (Representation.test.bounds.normal m e || Representation.test.bounds.subnormal m e)%bool),
@@ -7243,7 +7253,7 @@ Qed.
 (* The significand of a finite result is the rounded quotient, or [2^(p - 1)]
  * when that carried.
  *)
-(* IEEE754.Model.rounding.significand *)
+(* IEEE754.Model.Law.rounding.significand *)
 Local Lemma significand
   : forall (s : Bit) (m0 : Nat0.Fast) (k : Bin.Signed) (s' : Bit) (m : Nat0.Fast) (e' : Bin.Signed)
       (a : Assert (Representation.test.bounds.normal m e' || Representation.test.bounds.subnormal m e')%bool),
@@ -7355,7 +7365,7 @@ Proof.
 Qed.
 
 (* Every power [2^b] is even. *)
-(* IEEE754.Model.rounding.evenness *)
+(* IEEE754.Model.Law.rounding.evenness *)
 Local Lemma evenness
   : forall (b : Nat.Fast),
       forsome (h : Nat0.Fast),
@@ -7375,14 +7385,14 @@ Proof.
     }
     leibniz &square, &e0 in |- *.
     ipso
-      (Nat0.Fast.multiplication.associativity
+      (Nat0.Fast.Law.multiplication.associativity
         (Nat0.Fast.Positive 10%nat_fast) &h0 (Nat0.Fast.Positive 10%nat_fast * &h0)%nat0_fast).
   - exists (Nat0.Fast.Positive (10 ^ &c * 10 ^ &c)%nat_fast).
     quod idem est.
 Qed.
 
 (* The rule of [ties.even] leaves an even integer, zero aside. *)
-(* IEEE754.Model.rounding.balance *)
+(* IEEE754.Model.Law.rounding.balance *)
 Local Lemma balance
   : forall (q : Nat0.Fast) (m : Nat0.Fast),
       (m = q
@@ -7443,7 +7453,7 @@ Proof.
 Qed.
 
 (* The result, when finite, is a finite value nearest to the exact value. *)
-(* IEEE754.Model.rounding.nearest *)
+(* IEEE754.Model.Law.rounding.nearest *)
 Theorem nearest
   : forall (m : Rounding) (s : Bit) (n : Nat0.Fast) (d : Nat.Fast) (e : Bin.Signed) (z : T)
       (r : Rational) (w : Rational),
@@ -7455,14 +7465,14 @@ Proof.
   match &n with | | a end.
   - leibniz
       (rounding.null &m &s &d &e &r &hr), (value.zero &s &d &e),
-      (Rational.subtraction.specification Rational.Zero Rational.Zero),
-      (Rational.addition.right.inverse Rational.Zero),
-      (Rational.magnitude.identity Rational.Zero (Closure.Reflexive.reflexivity _)),
-      (Rational.subtraction.specification Rational.Zero &w),
-      (Rational.addition.left.identity (Rational.negate &w)),
-      (Rational.negation.magnitude &w)
+      (Rational.Law.subtraction.specification Rational.Zero Rational.Zero),
+      (Rational.Law.addition.right.inverse Rational.Zero),
+      (Rational.Law.magnitude.identity Rational.Zero (Closure.Reflexive.Law.reflexivity _)),
+      (Rational.Law.subtraction.specification Rational.Zero &w),
+      (Rational.Law.addition.left.identity (Rational.negate &w)),
+      (Rational.Law.negation.magnitude &w)
       in |- *.
-    ipso (Rational.magnitude.nonnegativity &w).
+    ipso (Rational.Law.magnitude.nonnegativity &w).
   - match &m with | | end.
     + match (rounding.proximity _ &s &a &d &e &z &r &w &hr &hw) with | near _ end.
       ipso &near.
@@ -7473,7 +7483,7 @@ Qed.
 (* In the normal range the result of any tie rule is within [|q| * 2^-p] of
  * the exact value [q].
  *)
-(* IEEE754.Model.rounding.bound *)
+(* IEEE754.Model.Law.rounding.bound *)
 Local Lemma bound
   : forall (up : Nat0.Fast -> Bool) (s : Bit) (a : Nat.Fast) (d : Nat.Fast) (e : Bin.Signed)
       (r : Rational),
@@ -7511,7 +7521,7 @@ Proof.
       &k.
     leibniz
       (signed_addition_inversion_subtraction &e &k),
-      <- (Nat.Fast.multiplication.associativity
+      <- (Nat.Fast.Law.multiplication.associativity
         (scale (Bin.Signed.negate (&e - &k)%b)) &d (10 ^ F.precision)%nat_fast)
       in &t.
     ipso &t.
@@ -7538,7 +7548,7 @@ Proof.
   {
     match &lower with | least | wide end.
     - match
-        (Ordered.order.strict.trichotomy (compare := Nat0.Fast.compare)
+        (Ordered.Law.order.strict.trichotomy (compare := Nat0.Fast.compare)
           (Nat0.Fast.Positive &x)
           (Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast * Nat0.Fast.Positive
             &y)%nat0_fast)
@@ -7547,7 +7557,7 @@ Proof.
           := distance.rescaling 0%bit 1%nat0_fast Nat.Fast.Unity F.width.significand.trailing &k.
         leibniz
           &least,
-          (Bin.Signed.addition.commutativity
+          (Bin.Signed.Law.addition.commutativity
             F.width.significand.trailing (F.exponent.minimum -
               F.width.significand.trailing)%b),
           (signed_addition_inversion_subtraction F.exponent.minimum
@@ -7555,9 +7565,9 @@ Proof.
           in &t.
         leibniz &least in &hn.
         leibniz &t in &hn.
-        match (Nat0.Fast.multiplication.identity (Nat0.Fast.Positive &x)) with | _ xunit end.
+        match (Nat0.Fast.Law.multiplication.identity (Nat0.Fast.Positive &x)) with | _ xunit end.
         match
-          (Nat0.Fast.multiplication.identity
+          (Nat0.Fast.Law.multiplication.identity
             (Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast))
           with | _ tunit end.
         lemma l
@@ -7578,13 +7588,13 @@ Proof.
               (F.exponent.minimum - F.width.significand.trailing)%b),
             &l.
         ex
-          (Ordered.order.strict.irreflexivity (compare := Rational.compare) _
-            (Closure.Reflexive.left.absorption &hn &l'))
+          (Ordered.Law.order.strict.irreflexivity (compare := Rational.compare) _
+            (Closure.Reflexive.Law.left.absorption &hn &l'))
           quodlibet.
       + match &rest with | same | greater end.
         * leibniz &same in |- *.
-          ipso (Closure.Reflexive.reflexivity _).
-        * ipso (Closure.Reflexive.inclusion _ _ &greater).
+          ipso (Closure.Reflexive.Law.reflexivity _).
+        * ipso (Closure.Reflexive.Law.inclusion _ _ &greater).
     - ipso &wide.
   }
   lemma finish
@@ -7598,27 +7608,27 @@ Proof.
     let proof one
       := multiplication_left_order_monotonicity
         (Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast) _ _ &h.
-    let proof two := Closure.Reflexive.transitivity _ _ _ &one &normal.
+    let proof two := Closure.Reflexive.Law.transitivity _ _ _ &one &normal.
     leibniz
-      <- (Nat0.Fast.multiplication.associativity
+      <- (Nat0.Fast.Law.multiplication.associativity
         (Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast)
         (Nat0.Fast.Positive 10%nat_fast) &c),
-      (Nat0.Fast.multiplication.commutativity
+      (Nat0.Fast.Law.multiplication.commutativity
         (Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast)
         (Nat0.Fast.Positive 10%nat_fast)),
       <- rounding.binade,
-      (Nat0.Fast.multiplication.commutativity (Nat0.Fast.Positive (10 ^ F.precision)%nat_fast) &c)
+      (Nat0.Fast.Law.multiplication.commutativity (Nat0.Fast.Positive (10 ^ F.precision)%nat_fast) &c)
       in &two.
     let proof three
       := multiplication_left_order_monotonicity (Nat0.Fast.Positive &y) _ _ &two.
     leibniz
-      (Nat0.Fast.multiplication.commutativity
+      (Nat0.Fast.Law.multiplication.commutativity
         (Nat0.Fast.Positive &y) (&c * Nat0.Fast.Positive (10 ^ F.precision)%nat_fast)%nat0_fast),
-      (Nat0.Fast.multiplication.associativity
+      (Nat0.Fast.Law.multiplication.associativity
         &c (Nat0.Fast.Positive (10 ^ F.precision)%nat_fast) (Nat0.Fast.Positive &y)),
-      (Nat0.Fast.multiplication.commutativity
+      (Nat0.Fast.Law.multiplication.commutativity
         (Nat0.Fast.Positive (10 ^ F.precision)%nat_fast) (Nat0.Fast.Positive &y)),
-      (Nat0.Fast.multiplication.commutativity (Nat0.Fast.Positive &y) (Nat0.Fast.Positive &x))
+      (Nat0.Fast.Law.multiplication.commutativity (Nat0.Fast.Positive &y) (Nat0.Fast.Positive &x))
       in &three.
     ipso (distance.comparison _ _ _ _ _ &three).
   }
@@ -7659,18 +7669,18 @@ Proof.
         = Nat0.Fast.Positive &x + Nat0.Fast.Positive &r')%nat0_fast.
     {
       match
-        (Nat0.Fast.multiplication.distributivity.over.addition
+        (Nat0.Fast.Law.multiplication.distributivity.over.addition
           (Nat0.Fast.Positive &y) (Nat0.Fast.Positive &x /. &y)%nat0_fast
           (Nat0.Fast.Positive Nat.Fast.Unity))
         with | _ right end.
-      match (Nat0.Fast.multiplication.identity (Nat0.Fast.Positive &y)) with | one _ end.
+      match (Nat0.Fast.Law.multiplication.identity (Nat0.Fast.Positive &y)) with | one _ end.
       let proof w2
         : (((Nat0.Fast.Positive &x /. &y) * Nat0.Fast.Positive &y + (Nat0.Fast.Positive &x %. &y))
             + Nat0.Fast.Positive &r'
           = Nat0.Fast.Positive &x + Nat0.Fast.Positive &r')%nat0_fast
         := congru (fun (n : Nat0.Fast) . (n + Nat0.Fast.Positive &r')%nat0_fast), &whole.
       leibniz
-        (Nat0.Fast.addition.associativity
+        (Nat0.Fast.Law.addition.associativity
           ((Nat0.Fast.Positive &x /. &y) * Nat0.Fast.Positive &y)%nat0_fast
           (Nat0.Fast.Positive &x %. &y)%nat0_fast (Nat0.Fast.Positive &r')),
         &hr'
@@ -7685,7 +7695,7 @@ Proof.
       in |- *.
     let proof c
       := addition_order_accumulation _ _ _ _ &rr
-        (Closure.Reflexive.reflexivity (Nat0.Fast.Positive &r')).
+        (Closure.Reflexive.Law.reflexivity (Nat0.Fast.Positive &r')).
     leibniz &hr' in &c.
     ipso (&finish _ &c).
 Qed.
@@ -7693,7 +7703,7 @@ Qed.
 (* In the normal range the result is within [|q| * 2^-p] of the exact value
  * [q].
  *)
-(* IEEE754.Model.rounding.error *)
+(* IEEE754.Model.Law.rounding.error *)
 Theorem error
   : forall (m : Rounding) (s : Bit) (n : Nat0.Fast) (d : Nat.Fast) (e : Bin.Signed) (r : Rational),
       (value 0%bit 1%nat0_fast Nat.Fast.Unity F.exponent.minimum <= Rational.abs (value s n d e))%q
@@ -7706,11 +7716,11 @@ Proof.
   match &n with | | a end.
   - leibniz
       (value.zero &s &d &e),
-      (Rational.magnitude.identity Rational.Zero (Closure.Reflexive.reflexivity _))
+      (Rational.Law.magnitude.identity Rational.Zero (Closure.Reflexive.Law.reflexivity _))
       in &hn.
     ex
-      (Ordered.order.strict.irreflexivity (compare := Rational.compare) _
-        (Closure.Reflexive.right.absorption
+      (Ordered.Law.order.strict.irreflexivity (compare := Rational.compare) _
+        (Closure.Reflexive.Law.right.absorption
           (value.positivity Nat.Fast.Unity Nat.Fast.Unity F.exponent.minimum) &hn))
       quodlibet.
   - match &m with | | end.
@@ -7719,7 +7729,7 @@ Proof.
 Qed.
 
 (* Two fractions of one value round to one integer. *)
-(* IEEE754.Model.rounding.proportion *)
+(* IEEE754.Model.Law.rounding.proportion *)
 Local Lemma proportion
   : forall (up : Nat0.Fast -> Bool) (x1 : Nat.Fast) (y1 : Nat.Fast) (x2 : Nat.Fast) (y2 : Nat.Fast),
       (Nat0.Fast.Positive x1 * Nat0.Fast.Positive y2
@@ -7734,7 +7744,7 @@ Proof.
   {
     intros a b c.
     mutatis mutandis in |- *.
-    let proof facto := Nat0.comparison.right.scaling
+    let proof facto := Nat0.Law.comparison.right.scaling
       (Nat0.Fast.convert.into.nat0 &a) (Nat0.Fast.convert.into.nat0 &b)
       (Nat.Fast.convert.into.nat &c).
     ipso facto.
@@ -7748,14 +7758,14 @@ Proof.
       = Nat0.Fast.Positive &x1 * Nat0.Fast.Positive &y2)%nat0_fast
     := congru (fun (n : Nat0.Fast) . (n * Nat0.Fast.Positive &y2)%nat0_fast), &w1.
   match
-    (Nat0.Fast.multiplication.distributivity.over.addition
+    (Nat0.Fast.Law.multiplication.distributivity.over.addition
       (Nat0.Fast.Positive &y2)
       ((Nat0.Fast.Positive &x1 /. &y1) * Nat0.Fast.Positive &y1)%nat0_fast
       (Nat0.Fast.Positive &x1 %. &y1)%nat0_fast)
     with | _ right1 end.
   leibniz
     &right1,
-    (Nat0.Fast.multiplication.associativity
+    (Nat0.Fast.Law.multiplication.associativity
       (Nat0.Fast.Positive &x1 /. &y1)%nat0_fast (Nat0.Fast.Positive &y1) (Nat0.Fast.Positive &y2))
     in &d1.
   let proof d2
@@ -7764,31 +7774,31 @@ Proof.
       = Nat0.Fast.Positive &x2 * Nat0.Fast.Positive &y1)%nat0_fast
     := congru (fun (n : Nat0.Fast) . (n * Nat0.Fast.Positive &y1)%nat0_fast), &w2.
   match
-    (Nat0.Fast.multiplication.distributivity.over.addition
+    (Nat0.Fast.Law.multiplication.distributivity.over.addition
       (Nat0.Fast.Positive &y1)
       ((Nat0.Fast.Positive &x2 /. &y2) * Nat0.Fast.Positive &y2)%nat0_fast
       (Nat0.Fast.Positive &x2 %. &y2)%nat0_fast)
     with | _ right2 end.
   leibniz
     &right2,
-    (Nat0.Fast.multiplication.associativity
+    (Nat0.Fast.Law.multiplication.associativity
       (Nat0.Fast.Positive &x2 /. &y2)%nat0_fast (Nat0.Fast.Positive &y2) (Nat0.Fast.Positive &y1)),
-    (Nat0.Fast.multiplication.commutativity (Nat0.Fast.Positive &y2) (Nat0.Fast.Positive &y1)),
+    (Nat0.Fast.Law.multiplication.commutativity (Nat0.Fast.Positive &y2) (Nat0.Fast.Positive &y1)),
     <- &h
     in &d2.
   let proof b1
     := multiplication_left_order_strict_monotonicity
       (Nat0.Fast.Positive &y2) _ _ (positive_order_positivity &y2) &s1.
   leibniz
-    (Nat0.Fast.multiplication.commutativity
+    (Nat0.Fast.Law.multiplication.commutativity
       (Nat0.Fast.Positive &y2) (Nat0.Fast.Positive &x1 %. &y1)%nat0_fast),
-    (Nat0.Fast.multiplication.commutativity (Nat0.Fast.Positive &y2) (Nat0.Fast.Positive &y1))
+    (Nat0.Fast.Law.multiplication.commutativity (Nat0.Fast.Positive &y2) (Nat0.Fast.Positive &y1))
     in &b1.
   let proof b2
     := multiplication_left_order_strict_monotonicity
       (Nat0.Fast.Positive &y1) _ _ (positive_order_positivity &y1) &s2.
   leibniz
-    (Nat0.Fast.multiplication.commutativity
+    (Nat0.Fast.Law.multiplication.commutativity
       (Nat0.Fast.Positive &y1) (Nat0.Fast.Positive &x2 %. &y2)%nat0_fast)
     in &b2.
   match
@@ -7824,18 +7834,18 @@ Proof.
         (Nat0.Fast.Positive &y2) &y1)
       in |- *.
     match
-      (Nat0.Fast.multiplication.distributivity.over.addition
+      (Nat0.Fast.Law.multiplication.distributivity.over.addition
         (Nat0.Fast.Positive &y2)
         (Nat0.Fast.Positive &x1 %. &y1)%nat0_fast (Nat0.Fast.Positive &x1 %. &y1)%nat0_fast)
       with | _ e1 end.
     match
-      (Nat0.Fast.multiplication.distributivity.over.addition
+      (Nat0.Fast.Law.multiplication.distributivity.over.addition
         (Nat0.Fast.Positive &y1)
         (Nat0.Fast.Positive &x2 %. &y2)%nat0_fast (Nat0.Fast.Positive &x2 %. &y2)%nat0_fast)
       with | _ e2 end.
     leibniz
       &e1, &e2, &re,
-      (Nat0.Fast.multiplication.commutativity (Nat0.Fast.Positive &y1) (Nat0.Fast.Positive &y2))
+      (Nat0.Fast.Law.multiplication.commutativity (Nat0.Fast.Positive &y1) (Nat0.Fast.Positive &y2))
       in |- *.
     quod idem est.
   }
@@ -7845,7 +7855,7 @@ Proof.
 Qed.
 
 (* One value rounds alike however it is written. *)
-(* IEEE754.Model.rounding.coincidence *)
+(* IEEE754.Model.Law.rounding.coincidence *)
 Local Lemma coincidence
   : forall (up : Nat0.Fast -> Bool) (s1 : Bit) (n1 : Nat0.Fast) (d1 : Nat.Fast) (e1 : Bin.Signed)
       (s2 : Bit) (n2 : Nat0.Fast) (d2 : Nat.Fast) (e2 : Bin.Signed),
@@ -7861,10 +7871,10 @@ Proof.
     match &s with | | end.
     - let proof p := value.positivity &a &d &e.
       leibniz <- &z in &p.
-      ipso (Ordered.order.strict.irreflexivity (compare := Rational.compare) _ &p).
+      ipso (Ordered.Law.order.strict.irreflexivity (compare := Rational.compare) _ &p).
     - let proof p := value.negativity &a &d &e.
       leibniz <- &z in &p.
-      ipso (Ordered.order.strict.irreflexivity (compare := Rational.compare) _ &p).
+      ipso (Ordered.Law.order.strict.irreflexivity (compare := Rational.compare) _ &p).
   }
   match &n1 with | | a1 end; match &n2 with | | a2 end.
   - quod idem est.
@@ -7910,7 +7920,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* IEEE754.Model.rounding.monotonicity *)
+(* IEEE754.Model.Law.rounding.monotonicity *)
 Theorem monotonicity
   : forall (m : Rounding) (s1 : Bit) (n1 : Nat0.Fast) (d1 : Nat.Fast) (e1 : Bin.Signed)
       (s2 : Bit) (n2 : Nat0.Fast) (d2 : Nat.Fast) (e2 : Bin.Signed) (r1 : Rational)
@@ -7924,7 +7934,7 @@ Proof.
   let proof N1 := rounding.nearest &m &s1 &n1 &d1 &e1 (round &m &s2 &n2 &d2 &e2) &r1 &r2 &h1 &h2.
   let proof N2 := rounding.nearest &m &s2 &n2 &d2 &e2 (round &m &s1 &n1 &d1 &e1) &r2 &r1 &h2 &h1.
   simpl Rational.LessThanOrEqualTo, Closure.Reflexive.T in |- *.
-  match (Ordered.order.strict.trichotomy (compare := Rational.compare) &r1 &r2) with | less | rest
+  match (Ordered.Law.order.strict.trichotomy (compare := Rational.compare) &r1 &r2) with | less | rest
     end.
   - ipso (disjoin _, &less).
   - match &rest with | same | greater end.
@@ -7942,121 +7952,121 @@ Proof.
               &qe)).
           }
           leibniz &eqf, &h2 in &h1.
-          let proof rr := Option.some.injectivity &h1.
+          let proof rr := Option.Law.some.injectivity &h1.
           leibniz &rr in &greater.
-          ipso (Ordered.order.strict.irreflexivity (compare := Rational.compare) _ &greater).
+          ipso (Ordered.Law.order.strict.irreflexivity (compare := Rational.compare) _ &greater).
         - let q1 := value &s1 &n1 &d1 &e1 in &ql, &N1.
           let q2 := value &s2 &n2 &d2 &e2 in &ql, &N2.
-          match (Ordered.order.strict.trichotomy (compare := Rational.compare) &q1 &r2)
+          match (Ordered.Law.order.strict.trichotomy (compare := Rational.compare) &q1 &r2)
             with | a1 | arest end.
-          + let proof qr1 := Rational.order.strict.transitivity _ _ _ &a1 &greater.
+          + let proof qr1 := Rational.Law.order.strict.transitivity _ _ _ &a1 &greater.
             leibniz
-              <- (Rational.subtraction.anticommutativity &q1 &r1),
-              (Rational.negation.magnitude (&r1 - &q1)%q),
-              (Rational.magnitude.identity (&r1 - &q1)%q
-                (Closure.Reflexive.inclusion _ _
-                  (modus aequans (Rational.order.subtraction.positivity &q1 &r1), &qr1))),
-              <- (Rational.subtraction.anticommutativity &q1 &r2),
-              (Rational.negation.magnitude (&r2 - &q1)%q),
-              (Rational.magnitude.identity (&r2 - &q1)%q
-                (Closure.Reflexive.inclusion _ _
-                  (modus aequans (Rational.order.subtraction.positivity &q1 &r2), &a1)))
+              <- (Rational.Law.subtraction.anticommutativity &q1 &r1),
+              (Rational.Law.negation.magnitude (&r1 - &q1)%q),
+              (Rational.Law.magnitude.identity (&r1 - &q1)%q
+                (Closure.Reflexive.Law.inclusion _ _
+                  (modus aequans (Rational.Law.order.subtraction.positivity &q1 &r1), &qr1))),
+              <- (Rational.Law.subtraction.anticommutativity &q1 &r2),
+              (Rational.Law.negation.magnitude (&r2 - &q1)%q),
+              (Rational.Law.magnitude.identity (&r2 - &q1)%q
+                (Closure.Reflexive.Law.inclusion _ _
+                  (modus aequans (Rational.Law.order.subtraction.positivity &q1 &r2), &a1)))
               in &N1.
-            let proof d := Rational.order.subtraction.left.monotonicity _ _ &q1 &greater.
+            let proof d := Rational.Law.order.subtraction.left.monotonicity _ _ &q1 &greater.
             ipso
-              (Ordered.order.strict.irreflexivity (compare := Rational.compare) _
-                (Closure.Reflexive.left.absorption &N1 &d)).
+              (Ordered.Law.order.strict.irreflexivity (compare := Rational.compare) _
+                (Closure.Reflexive.Law.left.absorption &N1 &d)).
           + match &arest with | aq | a2 end.
             * leibniz &aq in &N1.
               leibniz
-                <- (Rational.subtraction.anticommutativity &r2 &r1),
-                (Rational.negation.magnitude (&r1 - &r2)%q),
-                (Rational.magnitude.identity (&r1 - &r2)%q
-                  (Closure.Reflexive.inclusion _ _
-                    (modus aequans (Rational.order.subtraction.positivity &r2 &r1), &greater))),
-                (Rational.subtraction.specification &r2 &r2),
-                (Rational.addition.right.inverse &r2),
-                (Rational.magnitude.identity Rational.Zero (Closure.Reflexive.reflexivity _))
+                <- (Rational.Law.subtraction.anticommutativity &r2 &r1),
+                (Rational.Law.negation.magnitude (&r1 - &r2)%q),
+                (Rational.Law.magnitude.identity (&r1 - &r2)%q
+                  (Closure.Reflexive.Law.inclusion _ _
+                    (modus aequans (Rational.Law.order.subtraction.positivity &r2 &r1), &greater))),
+                (Rational.Law.subtraction.specification &r2 &r2),
+                (Rational.Law.addition.right.inverse &r2),
+                (Rational.Law.magnitude.identity Rational.Zero (Closure.Reflexive.Law.reflexivity _))
                 in &N1.
               let proof p
-                := modus aequans (Rational.order.subtraction.positivity &r2 &r1), &greater.
+                := modus aequans (Rational.Law.order.subtraction.positivity &r2 &r1), &greater.
               ipso
-                (Ordered.order.strict.irreflexivity (compare := Rational.compare) _
-                  (Closure.Reflexive.left.absorption &N1 &p)).
-            * match (Ordered.order.strict.trichotomy (compare := Rational.compare) &r1 &q2)
+                (Ordered.Law.order.strict.irreflexivity (compare := Rational.compare) _
+                  (Closure.Reflexive.Law.left.absorption &N1 &p)).
+            * match (Ordered.Law.order.strict.trichotomy (compare := Rational.compare) &r1 &q2)
                 with | b1 | brest end.
-              --  let proof r2q2 := Rational.order.strict.transitivity _ _ _ &greater &b1.
+              --  let proof r2q2 := Rational.Law.order.strict.transitivity _ _ _ &greater &b1.
                   leibniz
-                    (Rational.magnitude.identity (&q2 - &r2)%q
-                      (Closure.Reflexive.inclusion _ _
-                        (modus aequans (Rational.order.subtraction.positivity &r2 &q2), &r2q2))),
-                    (Rational.magnitude.identity (&q2 - &r1)%q
-                      (Closure.Reflexive.inclusion _ _
-                        (modus aequans (Rational.order.subtraction.positivity &r1 &q2), &b1)))
+                    (Rational.Law.magnitude.identity (&q2 - &r2)%q
+                      (Closure.Reflexive.Law.inclusion _ _
+                        (modus aequans (Rational.Law.order.subtraction.positivity &r2 &q2), &r2q2))),
+                    (Rational.Law.magnitude.identity (&q2 - &r1)%q
+                      (Closure.Reflexive.Law.inclusion _ _
+                        (modus aequans (Rational.Law.order.subtraction.positivity &r1 &q2), &b1)))
                     in &N2.
-                  let proof d := Rational.order.subtraction.right.antitonicity _ _ &q2 &greater.
+                  let proof d := Rational.Law.order.subtraction.right.antitonicity _ _ &q2 &greater.
                   ipso
-                    (Ordered.order.strict.irreflexivity (compare := Rational.compare) _
-                      (Closure.Reflexive.left.absorption &N2 &d)).
+                    (Ordered.Law.order.strict.irreflexivity (compare := Rational.compare) _
+                      (Closure.Reflexive.Law.left.absorption &N2 &d)).
               --  match &brest with | bq | b2 end.
                   ++  leibniz <- &bq in &N2.
                       leibniz
-                        (Rational.magnitude.identity (&r1 - &r2)%q
-                          (Closure.Reflexive.inclusion _ _
+                        (Rational.Law.magnitude.identity (&r1 - &r2)%q
+                          (Closure.Reflexive.Law.inclusion _ _
                             (modus aequans
-                              (Rational.order.subtraction.positivity &r2 &r1), &greater))),
-                        (Rational.subtraction.specification &r1 &r1),
-                        (Rational.addition.right.inverse &r1),
-                        (Rational.magnitude.identity
-                          Rational.Zero (Closure.Reflexive.reflexivity _))
+                              (Rational.Law.order.subtraction.positivity &r2 &r1), &greater))),
+                        (Rational.Law.subtraction.specification &r1 &r1),
+                        (Rational.Law.addition.right.inverse &r1),
+                        (Rational.Law.magnitude.identity
+                          Rational.Zero (Closure.Reflexive.Law.reflexivity _))
                         in &N2.
                       let proof p
-                        := modus aequans (Rational.order.subtraction.positivity &r2 &r1), &greater.
+                        := modus aequans (Rational.Law.order.subtraction.positivity &r2 &r1), &greater.
                       ipso
-                        (Ordered.order.strict.irreflexivity (compare := Rational.compare) _
-                          (Closure.Reflexive.left.absorption &N2 &p)).
-                  ++  let proof q1r1 := Rational.order.strict.transitivity _ _ _ &ql &b2.
-                      let proof r2q2 := Rational.order.strict.transitivity _ _ _ &a2 &ql.
+                        (Ordered.Law.order.strict.irreflexivity (compare := Rational.compare) _
+                          (Closure.Reflexive.Law.left.absorption &N2 &p)).
+                  ++  let proof q1r1 := Rational.Law.order.strict.transitivity _ _ _ &ql &b2.
+                      let proof r2q2 := Rational.Law.order.strict.transitivity _ _ _ &a2 &ql.
                       leibniz
-                        <- (Rational.subtraction.anticommutativity &q1 &r1),
-                        (Rational.negation.magnitude (&r1 - &q1)%q),
-                        (Rational.magnitude.identity (&r1 - &q1)%q
-                          (Closure.Reflexive.inclusion _ _
+                        <- (Rational.Law.subtraction.anticommutativity &q1 &r1),
+                        (Rational.Law.negation.magnitude (&r1 - &q1)%q),
+                        (Rational.Law.magnitude.identity (&r1 - &q1)%q
+                          (Closure.Reflexive.Law.inclusion _ _
                             (modus aequans
-                              (Rational.order.subtraction.positivity &q1 &r1), &q1r1))),
-                        (Rational.magnitude.identity (&q1 - &r2)%q
-                          (Closure.Reflexive.inclusion _ _
-                            (modus aequans (Rational.order.subtraction.positivity &r2 &q1), &a2)))
+                              (Rational.Law.order.subtraction.positivity &q1 &r1), &q1r1))),
+                        (Rational.Law.magnitude.identity (&q1 - &r2)%q
+                          (Closure.Reflexive.Law.inclusion _ _
+                            (modus aequans (Rational.Law.order.subtraction.positivity &r2 &q1), &a2)))
                         in &N1.
                       leibniz
-                        (Rational.magnitude.identity (&q2 - &r2)%q
-                          (Closure.Reflexive.inclusion _ _
+                        (Rational.Law.magnitude.identity (&q2 - &r2)%q
+                          (Closure.Reflexive.Law.inclusion _ _
                             (modus aequans
-                              (Rational.order.subtraction.positivity &r2 &q2), &r2q2))),
-                        <- (Rational.subtraction.anticommutativity &q2 &r1),
-                        (Rational.negation.magnitude (&r1 - &q2)%q),
-                        (Rational.magnitude.identity (&r1 - &q2)%q
-                          (Closure.Reflexive.inclusion _ _
-                            (modus aequans (Rational.order.subtraction.positivity &q2 &r1), &b2)))
+                              (Rational.Law.order.subtraction.positivity &r2 &q2), &r2q2))),
+                        <- (Rational.Law.subtraction.anticommutativity &q2 &r1),
+                        (Rational.Law.negation.magnitude (&r1 - &q2)%q),
+                        (Rational.Law.magnitude.identity (&r1 - &q2)%q
+                          (Closure.Reflexive.Law.inclusion _ _
+                            (modus aequans (Rational.Law.order.subtraction.positivity &q2 &r1), &b2)))
                         in &N2.
-                      let proof x1 := Rational.order.subtraction.left.monotonicity _ _ &r2 &ql.
-                      let proof x2 := Rational.order.subtraction.right.antitonicity _ _ &r1 &ql.
-                      let proof c1 := Closure.Reflexive.left.absorption &N1 &x1.
-                      let proof c2 := Closure.Reflexive.right.absorption &c1 &N2.
-                      let proof c3 := Rational.order.strict.transitivity _ _ _ &c2 &x2.
-                      ipso (Ordered.order.strict.irreflexivity (compare := Rational.compare) _ &c3).
+                      let proof x1 := Rational.Law.order.subtraction.left.monotonicity _ _ &r2 &ql.
+                      let proof x2 := Rational.Law.order.subtraction.right.antitonicity _ _ &r1 &ql.
+                      let proof c1 := Closure.Reflexive.Law.left.absorption &N1 &x1.
+                      let proof c2 := Closure.Reflexive.Law.right.absorption &c1 &N2.
+                      let proof c3 := Rational.Law.order.strict.transitivity _ _ _ &c2 &x2.
+                      ipso (Ordered.Law.order.strict.irreflexivity (compare := Rational.compare) _ &c3).
       }
       ex &absurd quodlibet.
 Qed.
 
-Module ties. (* IEEE754.Model.rounding.ties *)
+Module ties. (* IEEE754.Model.Law.rounding.ties *)
 
-Module even. (* IEEE754.Model.rounding.ties.even *)
+Module even. (* IEEE754.Model.Law.rounding.ties.even *)
 
 (* At a tie, a value as near as the result and not its value, the
  * significand of the result is even.
  *)
-(* IEEE754.Model.rounding.ties.even.parity *)
+(* IEEE754.Model.Law.rounding.ties.even.parity *)
 Theorem parity
   : forall (s : Bit) (n : Nat0.Fast) (d : Nat.Fast) (e : Bin.Signed) (z : T) (r : Rational)
       (w : Rational) (s' : Bit) (m : Nat0.Fast) (e' : Bin.Signed)
@@ -8092,12 +8102,12 @@ Proof.
         ipso &e0.
 Qed.
 
-End even. (* IEEE754.Model.rounding.ties.even *)
+End even. (* IEEE754.Model.Law.rounding.ties.even *)
 
-Module away. (* IEEE754.Model.rounding.ties.away *)
+Module away. (* IEEE754.Model.Law.rounding.ties.away *)
 
 (* At a tie, every value as near as the result is of no larger magnitude. *)
-(* IEEE754.Model.rounding.ties.away.magnitude *)
+(* IEEE754.Model.Law.rounding.ties.away.magnitude *)
 Theorem magnitude
   : forall (s : Bit) (n : Nat0.Fast) (d : Nat.Fast) (e : Bin.Signed) (z : T) (r : Rational)
       (w : Rational),
@@ -8110,26 +8120,26 @@ Proof.
   {
     intro n.
     mutatis mutandis in |- *.
-    ipso (Nat0.incrementation.order.extensivity (Nat0.Fast.convert.into.nat0 &n)).
+    ipso (Nat0.Law.incrementation.order.extensivity (Nat0.Fast.convert.into.nat0 &n)).
   }
   intros s n d e z r w hr hw h.
   match &n with | | a end.
   - let proof rz := rounding.null Rounding.TiesToAway &s &d &e &r &hr.
     leibniz
       &rz, (value.zero &s &d &e),
-      (Rational.subtraction.specification Rational.Zero Rational.Zero),
-      (Rational.addition.right.inverse Rational.Zero),
-      (Rational.magnitude.identity Rational.Zero (Closure.Reflexive.reflexivity _)),
-      (Rational.subtraction.specification Rational.Zero &w),
-      (Rational.addition.left.identity (Rational.negate &w)),
-      (Rational.negation.magnitude &w)
+      (Rational.Law.subtraction.specification Rational.Zero Rational.Zero),
+      (Rational.Law.addition.right.inverse Rational.Zero),
+      (Rational.Law.magnitude.identity Rational.Zero (Closure.Reflexive.Law.reflexivity _)),
+      (Rational.Law.subtraction.specification Rational.Zero &w),
+      (Rational.Law.addition.left.identity (Rational.negate &w)),
+      (Rational.Law.negation.magnitude &w)
       in &h.
     leibniz &rz, <- &h in |- *.
-    ipso (Closure.Reflexive.reflexivity _).
+    ipso (Closure.Reflexive.Law.reflexivity _).
   - match (rounding.proximity _ &s &a &d &e &z &r &w &hr &hw) with | _ eqcase end.
     match (&eqcase &h) with | same | tie end.
     + leibniz &same in |- *.
-      ipso (Closure.Reflexive.reflexivity _).
+      ipso (Closure.Reflexive.Law.reflexivity _).
     + match &tie with | decided which end.
       match &decided with | down | up end.
       * match &down with | _ f0 end.
@@ -8144,21 +8154,21 @@ Proof.
         --  leibniz &lw in |- *.
             ipso
               (distance.order _ _ Nat.Fast.Unity _
-                (Closure.Reflexive.inclusion _ _ (&incrementation_order_extensivity _))).
+                (Closure.Reflexive.Law.inclusion _ _ (&incrementation_order_extensivity _))).
         --  leibniz &hw' in |- *.
-            ipso (Closure.Reflexive.reflexivity _).
+            ipso (Closure.Reflexive.Law.reflexivity _).
 Qed.
 
-End away. (* IEEE754.Model.rounding.ties.away *)
+End away. (* IEEE754.Model.Law.rounding.ties.away *)
 
-End ties. (* IEEE754.Model.rounding.ties *)
+End ties. (* IEEE754.Model.Law.rounding.ties *)
 
-End rounding. (* IEEE754.Model.rounding *)
+End rounding. (* IEEE754.Model.Law.rounding *)
 
 (* Each test read off the kind of the representation. *)
-Module testing. (* IEEE754.Model.testing *)
+Module testing. (* IEEE754.Model.Law.testing *)
 
-(* IEEE754.Model.testing.nan *)
+(* IEEE754.Model.Law.testing.nan *)
 Local Lemma nan
   : forall (x : T),
       test.nan x
@@ -8176,7 +8186,7 @@ Proof.
   - match (Representation.test.bounds.normal &n &e) with | | end; match &s with | | end; quod idem est.
 Qed.
 
-(* IEEE754.Model.testing.infinite *)
+(* IEEE754.Model.Law.testing.infinite *)
 Local Lemma infinite
   : forall (x : T),
       test.infinite x
@@ -8194,7 +8204,7 @@ Proof.
   - match (Representation.test.bounds.normal &n &e) with | | end; match &s with | | end; quod idem est.
 Qed.
 
-(* IEEE754.Model.testing.zero *)
+(* IEEE754.Model.Law.testing.zero *)
 Local Lemma zero
   : forall (x : T),
       test.zero x
@@ -8212,7 +8222,7 @@ Proof.
   - match (Representation.test.bounds.normal &n &e) with | | end; match &s with | | end; quod idem est.
 Qed.
 
-(* IEEE754.Model.testing.finite *)
+(* IEEE754.Model.Law.testing.finite *)
 Local Lemma finite
   : forall (x : T),
       test.finite x
@@ -8231,12 +8241,12 @@ Proof.
   - match (Representation.test.bounds.normal &n &e) with | | end; match &s with | | end; quod idem est.
 Qed.
 
-End testing. (* IEEE754.Model.testing *)
+End testing. (* IEEE754.Model.Law.testing *)
 
 (* Laws of [negate]. *)
-Module negation. (* IEEE754.Model.negation *)
+Module negation. (* IEEE754.Model.Law.negation *)
 
-(* IEEE754.Model.negation.representation *)
+(* IEEE754.Model.Law.negation.representation *)
 Local Lemma representation
   : forall (x : T),
       convert.into.representation (negate x)
@@ -8252,7 +8262,7 @@ Proof.
   ipso (conversion.representation.retraction _).
 Qed.
 
-(* IEEE754.Model.negation.involution *)
+(* IEEE754.Model.Law.negation.involution *)
 Theorem involution : forall (x : T), negate (negate x) = x.
 Proof.
   intro x.
@@ -8260,7 +8270,7 @@ Proof.
   {
     leibniz (negation.representation (negate &x)), (negation.representation &x) in |- *.
     match (convert.into.representation &x) with | s | s | s p a | s n e a end;
-      leibniz (Bit.flipping.involution &s) in |- *; quod idem est.
+      leibniz (Bit.Law.flipping.involution &s) in |- *; quod idem est.
   }
   let proof f := congru convert.from.representation, &inner.
   leibniz
@@ -8269,7 +8279,7 @@ Proof.
   ipso &f.
 Qed.
 
-(* IEEE754.Model.negation.nan *)
+(* IEEE754.Model.Law.negation.nan *)
 Local Lemma nan : forall (x : T), test.nan (negate x) = test.nan x.
 Proof.
   intro x.
@@ -8277,7 +8287,7 @@ Proof.
   match (convert.into.representation &x) with | s | s | s p a | s n e a end; quod idem est.
 Qed.
 
-(* IEEE754.Model.negation.infinity *)
+(* IEEE754.Model.Law.negation.infinity *)
 Local Lemma infinity : forall (x : T), test.infinite (negate x) = test.infinite x.
 Proof.
   intro x.
@@ -8286,7 +8296,7 @@ Proof.
   match (convert.into.representation &x) with | s | s | s p a | s n e a end; quod idem est.
 Qed.
 
-(* IEEE754.Model.negation.finiteness *)
+(* IEEE754.Model.Law.negation.finiteness *)
 Local Lemma finiteness : forall (x : T), test.finite (negate x) = test.finite x.
 Proof.
   intro x.
@@ -8294,7 +8304,7 @@ Proof.
   match (convert.into.representation &x) with | s | s | s p a | s n e a end; quod idem est.
 Qed.
 
-(* IEEE754.Model.negation.sign *)
+(* IEEE754.Model.Law.negation.sign *)
 Theorem sign : forall (x : T), test.sign.minus (negate x) = Bool.negate (test.sign.minus x).
 Proof.
   intro x.
@@ -8304,7 +8314,7 @@ Proof.
     match &s with | | end; quod idem est.
 Qed.
 
-(* IEEE754.Model.negation.rational *)
+(* IEEE754.Model.Law.negation.rational *)
 Local Lemma rational
   : forall (x : T) (v : Rational),
       convert.into.rational x = Some v
@@ -8314,10 +8324,10 @@ Proof.
   let proof r := negation.representation &x.
   match (convert.into.representation &x) with | s | s | s p a | s n e a end |- c.
   - leibniz (narrowing.rational.zero &x &s &c) in &h.
-    let proof w := Option.some.injectivity &h.
+    let proof w := Option.Law.some.injectivity &h.
     leibniz
       <- &w, (narrowing.rational.zero (negate &x) (~. &s)%bit &r),
-      (Group.inversion.identity (op := Rational.add) (inv := Rational.negate))
+      (Group.Law.inversion.identity (op := Rational.add) (inv := Rational.negate))
       in |- *.
     quod idem est.
   - simpl convert.into.rational in &h.
@@ -8327,7 +8337,7 @@ Proof.
     leibniz &c in &h.
     ex &h quodlibet.
   - leibniz (narrowing.rational.finite &x &s &n &e &a &c) in &h.
-    let proof w := Option.some.injectivity &h.
+    let proof w := Option.Law.some.injectivity &h.
     leibniz
       <- &w, (narrowing.rational.finite (negate &x) (~. &s)%bit &n &e &a &r),
       (combination.negation &s &n Nat.Fast.Unity &e)
@@ -8335,10 +8345,10 @@ Proof.
     quod idem est.
 Qed.
 
-End negation. (* IEEE754.Model.negation *)
+End negation. (* IEEE754.Model.Law.negation *)
 
 (* One value rounds alike however it is written, in either rounding. *)
-(* IEEE754.Model.coincidence *)
+(* IEEE754.Model.Law.coincidence *)
 Local Lemma coincidence
   : forall (m : Rounding) (s1 : Bit) (n1 : Nat0.Fast) (d1 : Nat.Fast) (e1 : Bin.Signed)
       (s2 : Bit) (n2 : Nat0.Fast) (d2 : Nat.Fast) (e2 : Bin.Signed),
@@ -8350,11 +8360,11 @@ Proof.
   - ipso (congru convert.from.representation, (rounding.coincidence _ _ _ _ _ _ _ _ _ &h)).
 Qed.
 
-Module addition. (* IEEE754.Model.addition *)
+Module addition. (* IEEE754.Model.Law.addition *)
 
-Module finite. (* IEEE754.Model.addition.finite *)
+Module finite. (* IEEE754.Model.Law.addition.finite *)
 
-(* IEEE754.Model.addition.finite.unfolding *)
+(* IEEE754.Model.Law.addition.finite.unfolding *)
 Local Lemma unfolding
   : forall (m : Rounding) (sx : Bit) (mx : Nat0.Fast) (ex : Bin.Signed) (sy : Bit) (my : Nat0.Fast)
       (ey : Bin.Signed),
@@ -8402,7 +8412,7 @@ Qed.
 (* The sum [add.finite] gives is [round m] of the exact sum, at the lower
  * exponent.
  *)
-(* IEEE754.Model.addition.finite.alignment *)
+(* IEEE754.Model.Law.addition.finite.alignment *)
 Local Lemma alignment
   : forall (m : Rounding) (sx : Bit) (mx : Nat0.Fast) (ex : Bin.Signed) (sy : Bit) (my : Nat0.Fast)
       (ey : Bin.Signed),
@@ -8433,33 +8443,33 @@ Proof.
   }
   let proof vx
     := rescale &sx &mx &ex
-      (Ordered.minimum.left.projection (compare := Bin.Signed.compare) &ex &ey).
+      (Ordered.Law.minimum.left.projection (compare := Bin.Signed.compare) &ex &ey).
   let proof vy
     := rescale &sy &my &ey
-      (Ordered.minimum.right.projection (compare := Bin.Signed.compare) &ex &ey).
+      (Ordered.Law.minimum.right.projection (compare := Bin.Signed.compare) &ex &ey).
   leibniz &vx, &vy, (addition.finite.unfolding &m &sx &mx &ex &sy &my &ey) in |- *.
   let e := Bin.Signed.min &ex &ey in |- *.
   let ax := (Nat0.Fast.Positive (scale (&ex - &e)%b) * &mx)%nat0_fast in |- *.
   let ay := (Nat0.Fast.Positive (scale (&ey - &e)%b) * &my)%nat0_fast in |- *.
   match (Bit.equal_to &sx &sy) with | | end |- c.
-  - leibniz <- (modus aequans (Bit.equality.reflection &sx &sy), &c) in |- *.
+  - leibniz <- (modus aequans (Bit.Law.equality.reflection &sx &sy), &c) in |- *.
     exists &sx, (&ax + &ay)%nat0_fast.
     ipso (conjoin (refl _), (symm (combination.sum &sx &ax &ay Nat.Fast.Unity &e))).
-  - leibniz (modus aequans (Bit.equality.refutation &sx &sy), &c) in |- *.
+  - leibniz (modus aequans (Bit.Law.equality.refutation &sx &sy), &c) in |- *.
     match (Nat0.Fast.compare &ax &ay) with | | | end |- d.
     + let proof lt
         := modus aequans
-          (Ordered.comparison.strict.specification (compare := Nat0.Fast.compare) _ _), &d.
+          (Ordered.Law.comparison.strict.specification (compare := Nat0.Fast.compare) _ _), &d.
       let proof back
-        := subtraction_saturating_specification _ _ (Closure.Reflexive.inclusion _ _ &lt).
+        := subtraction_saturating_specification _ _ (Closure.Reflexive.Law.inclusion _ _ &lt).
       exists (~. &sx)%bit, (Nat0.Fast.sub.saturating &ay &ax).
       lemma twice : value &sx &ax Nat.Fast.Unity &e = value (~. ~. &sx)%bit &ax Nat.Fast.Unity &e.
       {
-        leibniz (Bit.flipping.involution &sx) in |- *.
+        leibniz (Bit.Law.flipping.involution &sx) in |- *.
         quod idem est.
       }
       leibniz
-        (Rational.addition.commutativity
+        (Rational.Law.addition.commutativity
           (value &sx &ax Nat.Fast.Unity &e) (value (~. &sx)%bit &ay Nat.Fast.Unity &e)),
         &twice
         in |- *.
@@ -8472,7 +8482,7 @@ Proof.
               (symm &back)))).
     + let proof same
         := modus aequans
-          (Ordered.comparison.equality.specification (compare := Nat0.Fast.compare) _ _), &d.
+          (Ordered.Law.comparison.equality.specification (compare := Nat0.Fast.compare) _ _), &d.
       let proof le : (&ay <= &ax)%nat0_fast := disjoin (symm &same), _.
       let proof back := subtraction_saturating_specification _ _ &le.
       exists &sx, (Nat0.Fast.sub.saturating &ax &ay).
@@ -8484,11 +8494,11 @@ Proof.
               &sx &ax &ay (Nat0.Fast.sub.saturating &ax &ay) Nat.Fast.Unity &e (symm &back)))).
     + let proof gt
         := modus aequans
-          (Ordered.comparison.strict.transposition.specification
+          (Ordered.Law.comparison.strict.transposition.specification
             (compare := Nat0.Fast.compare) _ _),
           &d.
       let proof back
-        := subtraction_saturating_specification _ _ (Closure.Reflexive.inclusion _ _ &gt).
+        := subtraction_saturating_specification _ _ (Closure.Reflexive.Law.inclusion _ _ &gt).
       exists &sx, (Nat0.Fast.sub.saturating &ax &ay).
       ipso
         (conjoin
@@ -8499,7 +8509,7 @@ Proof.
 Qed.
 
 (* [add.finite] is symmetric in its two operands. *)
-(* IEEE754.Model.addition.finite.commutativity *)
+(* IEEE754.Model.Law.addition.finite.commutativity *)
 Local Lemma commutativity
   : forall (m : Rounding) (sx : Bit) (mx : Nat0.Fast) (ex : Bin.Signed) (sy : Bit) (my : Nat0.Fast)
       (ey : Bin.Signed),
@@ -8509,14 +8519,14 @@ Proof.
   leibniz
     (addition.finite.unfolding &m &sx &mx &ex &sy &my &ey),
     (addition.finite.unfolding &m &sy &my &ey &sx &mx &ex),
-    (Ordered.minimum.commutativity (compare := Bin.Signed.compare) &ey &ex)
+    (Ordered.Law.minimum.commutativity (compare := Bin.Signed.compare) &ey &ex)
     in |- *.
   let e := Bin.Signed.min &ex &ey in |- *.
   let ax := (Nat0.Fast.Positive (scale (&ex - &e)%b) * &mx)%nat0_fast in |- *.
   let ay := (Nat0.Fast.Positive (scale (&ey - &e)%b) * &my)%nat0_fast in |- *.
   leibniz
     (Ordered.antisymmetry (compare := Nat0.Fast.compare) &ay &ax),
-    (Nat0.Fast.addition.commutativity &ay &ax)
+    (Nat0.Fast.Law.addition.commutativity &ay &ax)
     in |- *.
   lemma null
     : Nat0.Fast.compare &ax &ay = Comparison.Equal
@@ -8526,7 +8536,7 @@ Proof.
     intro c.
     let proof same
       := modus aequans
-        (Ordered.comparison.equality.specification (compare := Nat0.Fast.compare) _ _), &c.
+        (Ordered.Law.comparison.equality.specification (compare := Nat0.Fast.compare) _ _), &c.
     leibniz <- &same in |- *.
     let proof z : Nat0.Fast.sub.saturating &ax &ax = 0%nat0_fast
       := subtraction_saturating_inversion_addition 0%nat0_fast &ax.
@@ -8549,12 +8559,12 @@ Proof.
   - quod idem est.
 Qed.
 
-End finite. (* IEEE754.Model.addition.finite *)
+End finite. (* IEEE754.Model.Law.addition.finite *)
 
 (* The sum of finite numbers whose exact sum [q] is not zero is [q] rounded
  * once, whichever [value s n d e] writes [q].
  *)
-(* IEEE754.Model.addition.specification *)
+(* IEEE754.Model.Law.addition.specification *)
 Theorem specification
   : forall (m : Rounding) (x : T) (y : T) (vx : Rational) (vy : Rational) (s : Bit) (n : Nat0.Fast)
       (d : Nat.Fast) (e : Bin.Signed),
@@ -8568,11 +8578,11 @@ Proof.
   simpl add in |- *.
   match (convert.into.representation &x) with | sx | sx | sx px ax | sx mx ex ax end |- rx.
   - leibniz (narrowing.rational.zero &x &sx &rx) in &hx.
-    let proof wx := Option.some.injectivity &hx.
+    let proof wx := Option.Law.some.injectivity &hx.
     match (convert.into.representation &y) with | sy | sy | sy py ay | sy my ey ay end |- ry.
     + leibniz (narrowing.rational.zero &y &sy &ry) in &hy.
-      let proof wy := Option.some.injectivity &hy.
-      leibniz <- &wx, <- &wy, (Rational.addition.left.identity Rational.Zero) in &hz.
+      let proof wy := Option.Law.some.injectivity &hy.
+      leibniz <- &wx, <- &wy, (Rational.Law.addition.left.identity Rational.Zero) in &hz.
       ex (&hz (refl _)) quodlibet.
     + simpl convert.into.rational in &hy.
       leibniz &ry in &hy.
@@ -8581,8 +8591,8 @@ Proof.
       leibniz &ry in &hy.
       ex &hy quodlibet.
     + leibniz (narrowing.rational.finite &y &sy &my &ey &ay &ry) in &hy.
-      let proof wy := Option.some.injectivity &hy.
-      leibniz <- &wx, (Rational.addition.left.identity &vy), <- &wy in &hq.
+      let proof wy := Option.Law.some.injectivity &hy.
+      leibniz <- &wx, (Rational.Law.addition.left.identity &vy), <- &wy in &hq.
       ipso (coincidence &m &sy &my Nat.Fast.Unity &ey &s &n &d &e (symm &hq)).
   - simpl convert.into.rational in &hx.
     leibniz &rx in &hx.
@@ -8591,11 +8601,11 @@ Proof.
     leibniz &rx in &hx.
     ex &hx quodlibet.
   - leibniz (narrowing.rational.finite &x &sx &mx &ex &ax &rx) in &hx.
-    let proof wx := Option.some.injectivity &hx.
+    let proof wx := Option.Law.some.injectivity &hx.
     match (convert.into.representation &y) with | sy | sy | sy py ay | sy my ey ay end |- ry.
     + leibniz (narrowing.rational.zero &y &sy &ry) in &hy.
-      let proof wy := Option.some.injectivity &hy.
-      leibniz <- &wy, (Rational.addition.right.identity &vx), <- &wx in &hq.
+      let proof wy := Option.Law.some.injectivity &hy.
+      leibniz <- &wy, (Rational.Law.addition.right.identity &vx), <- &wx in &hq.
       ipso (coincidence &m &sx &mx Nat.Fast.Unity &ex &s &n &d &e (symm &hq)).
     + simpl convert.into.rational in &hy.
       leibniz &ry in &hy.
@@ -8604,7 +8614,7 @@ Proof.
       leibniz &ry in &hy.
       ex &hy quodlibet.
     + leibniz (narrowing.rational.finite &y &sy &my &ey &ay &ry) in &hy.
-      let proof wy := Option.some.injectivity &hy.
+      let proof wy := Option.Law.some.injectivity &hy.
       match (addition.finite.alignment &m &sx &mx &ex &sy &my &ey) with | s' rest end.
       match &rest with | n' both end.
       match &both with | f v end.
@@ -8616,7 +8626,7 @@ Proof.
 Qed.
 
 (* A NaN operand, and infinities of opposite signs, give [nan.quiet]. *)
-(* IEEE754.Model.addition.nan *)
+(* IEEE754.Model.Law.addition.nan *)
 Theorem nan
   : forall (m : Rounding) (x : T) (y : T),
       test.nan x = true
@@ -8665,7 +8675,7 @@ Qed.
 (* An infinity plus a finite number or plus itself is that infinity, on
  * either side.
  *)
-(* IEEE754.Model.addition.infinity *)
+(* IEEE754.Model.Law.addition.infinity *)
 Theorem infinity
   : forall (m : Rounding) (x : T) (y : T),
       test.infinite x = true -> test.finite y = true \/ y = x -> add m x y = x /\ add m y x = x.
@@ -8695,7 +8705,7 @@ Qed.
 (* An exact sum of zero is [-0] when both operands are negative and [+0]
  * otherwise.
  *)
-(* IEEE754.Model.addition.zero *)
+(* IEEE754.Model.Law.addition.zero *)
 Theorem zero
   : forall (m : Rounding) (x : T) (y : T) (vx : Rational) (vy : Rational),
       convert.into.rational x = Some vx
@@ -8711,7 +8721,7 @@ Proof.
   simpl add, test.sign.minus in |- *.
   match (convert.into.representation &x) with | sx | sx | sx px ax | sx mx ex ax end |- rx.
   - leibniz (narrowing.rational.zero &x &sx &rx) in &hx.
-    let proof wx := Option.some.injectivity &hx.
+    let proof wx := Option.Law.some.injectivity &hx.
     match (convert.into.representation &y) with | sy | sy | sy py ay | sy my ey ay end |- ry.
     + match &sx with | | end; match &sy with | | end; quod idem est.
     + simpl convert.into.rational in &hy.
@@ -8721,8 +8731,8 @@ Proof.
       leibniz &ry in &hy.
       ex &hy quodlibet.
     + leibniz (narrowing.rational.finite &y &sy &my &ey &ay &ry) in &hy.
-      let proof wy := Option.some.injectivity &hy.
-      leibniz <- &wx, (Rational.addition.left.identity &vy), <- &wy in &hz.
+      let proof wy := Option.Law.some.injectivity &hy.
+      leibniz <- &wx, (Rational.Law.addition.left.identity &vy), <- &wy in &hz.
       match (rounding.unpacking &my &ey &ay) with | py _ end.
       match &my with | | b end.
       * ex (order_strict_irreflexivity _ &py) quodlibet.
@@ -8734,12 +8744,12 @@ Proof.
     leibniz &rx in &hx.
     ex &hx quodlibet.
   - leibniz (narrowing.rational.finite &x &sx &mx &ex &ax &rx) in &hx.
-    let proof wx := Option.some.injectivity &hx.
+    let proof wx := Option.Law.some.injectivity &hx.
     match (rounding.unpacking &mx &ex &ax) with | px _ end.
     match (convert.into.representation &y) with | sy | sy | sy py ay | sy my ey ay end |- ry.
     + leibniz (narrowing.rational.zero &y &sy &ry) in &hy.
-      let proof wy := Option.some.injectivity &hy.
-      leibniz <- &wy, (Rational.addition.right.identity &vx), <- &wx in &hz.
+      let proof wy := Option.Law.some.injectivity &hy.
+      leibniz <- &wy, (Rational.Law.addition.right.identity &vx), <- &wx in &hz.
       match &mx with | | a end.
       * ex (order_strict_irreflexivity _ &px) quodlibet.
       * ex (combination.nonvanishing &sx &a Nat.Fast.Unity &ex &hz) quodlibet.
@@ -8750,7 +8760,7 @@ Proof.
       leibniz &ry in &hy.
       ex &hy quodlibet.
     + leibniz (narrowing.rational.finite &y &sy &my &ey &ay &ry) in &hy.
-      let proof wy := Option.some.injectivity &hy.
+      let proof wy := Option.Law.some.injectivity &hy.
       leibniz <- &wx, <- &wy in &hz.
       match (addition.finite.alignment &m &sx &mx &ex &sy &my &ey) with | s' rest end.
       match &rest with | n' both end.
@@ -8774,29 +8784,29 @@ Proof.
             ++  ipso &vanishing.
             ++  ipso &vanishing.
             ++  let proof below
-                  := Rational.addition.order.strict.monotonicity
+                  := Rational.Law.addition.order.strict.monotonicity
                     (value 1%bit (Nat0.Fast.Positive &a) Nat.Fast.Unity &ex) _ _
                     (value.negativity &b Nat.Fast.Unity &ey).
                 leibniz
-                  (Rational.addition.right.identity
+                  (Rational.Law.addition.right.identity
                     (value 1%bit (Nat0.Fast.Positive &a) Nat.Fast.Unity &ex)),
                   &hz
                   in &below.
                 let proof under
-                  := Rational.order.strict.transitivity _ _ _ &below
+                  := Rational.Law.order.strict.transitivity _ _ _ &below
                     (value.negativity &a Nat.Fast.Unity &ex).
-                ex (Ordered.order.strict.irreflexivity (compare := Rational.compare) _ &under)
+                ex (Ordered.Law.order.strict.irreflexivity (compare := Rational.compare) _ &under)
                   quodlibet.
 Qed.
 
-(* IEEE754.Model.addition.commutativity *)
+(* IEEE754.Model.Law.addition.commutativity *)
 Theorem commutativity : forall (m : Rounding) (x : T) (y : T), add m x y = add m y x.
 Proof.
   intros m x y.
   simpl add in |- *.
   match (convert.into.representation &x) with | sx | sx | sx px ax | sx mx ex ax end |- rx;
     match (convert.into.representation &y) with | sy | sy | sy py ay | sy my ey ay end |- ry.
-  - leibniz (Bit.conjunction.commutativity &sx &sy) in |- *.
+  - leibniz (Bit.Law.conjunction.commutativity &sx &sy) in |- *.
     quod idem est.
   - quod idem est.
   - quod idem est.
@@ -8819,14 +8829,14 @@ Proof.
   - ipso (addition.finite.commutativity &m &sx &mx &ex &sy &my &ey).
 Qed.
 
-End addition. (* IEEE754.Model.addition *)
+End addition. (* IEEE754.Model.Law.addition *)
 
-Module subtraction. (* IEEE754.Model.subtraction *)
+Module subtraction. (* IEEE754.Model.Law.subtraction *)
 
 (* The difference of finite numbers whose exact difference [q] is not zero
  * is [q] rounded once, whichever [value s n d e] writes [q].
  *)
-(* IEEE754.Model.subtraction.specification *)
+(* IEEE754.Model.Law.subtraction.specification *)
 Theorem specification
   : forall (m : Rounding) (x : T) (y : T) (vx : Rational) (vy : Rational) (s : Bit) (n : Nat0.Fast)
       (d : Nat.Fast) (e : Bin.Signed),
@@ -8838,7 +8848,7 @@ Theorem specification
 Proof.
   intros m x y vx vy s n d e hx hy hq hz.
   simpl sub in |- *.
-  leibniz (Rational.subtraction.specification &vx &vy) in &hq, &hz.
+  leibniz (Rational.Law.subtraction.specification &vx &vy) in &hq, &hz.
   ipso
     (addition.specification
       &m &x (negate &y) &vx (Rational.negate &vy) &s &n &d &e &hx (negation.rational &y &vy &hy)
@@ -8846,7 +8856,7 @@ Proof.
 Qed.
 
 (* A NaN operand, and infinities of one sign, give [nan.quiet]. *)
-(* IEEE754.Model.subtraction.nan *)
+(* IEEE754.Model.Law.subtraction.nan *)
 Theorem nan
   : forall (m : Rounding) (x : T) (y : T),
       test.nan x = true
@@ -8883,7 +8893,7 @@ Qed.
 (* An infinity less a finite number or less its own negation is that
  * infinity, and a finite number or the negation less it is its negation.
  *)
-(* IEEE754.Model.subtraction.infinity *)
+(* IEEE754.Model.Law.subtraction.infinity *)
 Theorem infinity
   : forall (m : Rounding) (x : T) (y : T),
       test.infinite x = true
@@ -8919,7 +8929,7 @@ Qed.
 (* An exact difference of zero is [-0] when the first operand is negative
  * and the second positive, and [+0] otherwise.
  *)
-(* IEEE754.Model.subtraction.zero *)
+(* IEEE754.Model.Law.subtraction.zero *)
 Theorem zero
   : forall (m : Rounding) (x : T) (y : T) (vx : Rational) (vy : Rational),
       convert.into.rational x = Some vx
@@ -8933,21 +8943,21 @@ Theorem zero
 Proof.
   intros m x y vx vy hx hy hz.
   simpl sub in |- *.
-  leibniz (Rational.subtraction.specification &vx &vy) in &hz.
+  leibniz (Rational.Law.subtraction.specification &vx &vy) in &hz.
   leibniz <- (negation.sign &y) in |- *.
   ipso
     (addition.zero &m &x (negate &y) &vx (Rational.negate &vy) &hx (negation.rational &y &vy &hy)
       &hz).
 Qed.
 
-End subtraction. (* IEEE754.Model.subtraction *)
+End subtraction. (* IEEE754.Model.Law.subtraction *)
 
-Module multiplication. (* IEEE754.Model.multiplication *)
+Module multiplication. (* IEEE754.Model.Law.multiplication *)
 
 (* The product of finite numbers whose exact product [q] is not zero is [q]
  * rounded once, whichever [value s n d e] writes [q].
  *)
-(* IEEE754.Model.multiplication.specification *)
+(* IEEE754.Model.Law.multiplication.specification *)
 Theorem specification
   : forall (m : Rounding) (x : T) (y : T) (vx : Rational) (vy : Rational) (s : Bit) (n : Nat0.Fast)
       (d : Nat.Fast) (e : Bin.Signed),
@@ -8961,8 +8971,8 @@ Proof.
   simpl mul in |- *.
   match (convert.into.representation &x) with | sx | sx | sx px ax | sx mx ex ax end |- rx.
   - leibniz (narrowing.rational.zero &x &sx &rx) in &hx.
-    let proof wx := Option.some.injectivity &hx.
-    leibniz <- &wx, (Rational.multiplication.left.annihilation &vy) in &hz.
+    let proof wx := Option.Law.some.injectivity &hx.
+    leibniz <- &wx, (Rational.Law.multiplication.left.annihilation &vy) in &hz.
     ex (&hz (refl _)) quodlibet.
   - simpl convert.into.rational in &hx.
     leibniz &rx in &hx.
@@ -8971,11 +8981,11 @@ Proof.
     leibniz &rx in &hx.
     ex &hx quodlibet.
   - leibniz (narrowing.rational.finite &x &sx &mx &ex &ax &rx) in &hx.
-    let proof wx := Option.some.injectivity &hx.
+    let proof wx := Option.Law.some.injectivity &hx.
     match (convert.into.representation &y) with | sy | sy | sy py ay | sy my ey ay end |- ry.
     + leibniz (narrowing.rational.zero &y &sy &ry) in &hy.
-      let proof wy := Option.some.injectivity &hy.
-      leibniz <- &wy, (Rational.multiplication.right.annihilation &vx) in &hz.
+      let proof wy := Option.Law.some.injectivity &hy.
+      leibniz <- &wy, (Rational.Law.multiplication.right.annihilation &vx) in &hz.
       ex (&hz (refl _)) quodlibet.
     + simpl convert.into.rational in &hy.
       leibniz &ry in &hy.
@@ -8984,7 +8994,7 @@ Proof.
       leibniz &ry in &hy.
       ex &hy quodlibet.
     + leibniz (narrowing.rational.finite &y &sy &my &ey &ay &ry) in &hy.
-      let proof wy := Option.some.injectivity &hy.
+      let proof wy := Option.Law.some.injectivity &hy.
       let proof p
         : (value &sx &mx Nat.Fast.Unity &ex * value &sy &my Nat.Fast.Unity &ey)%q
           = value (&sx ^. &sy)%bit (&mx * &my)%nat0_fast Nat.Fast.Unity (&ex + &ey)%b
@@ -8994,7 +9004,7 @@ Proof.
 Qed.
 
 (* A NaN operand, and zero by infinity either way, give [nan.quiet]. *)
-(* IEEE754.Model.multiplication.nan *)
+(* IEEE754.Model.Law.multiplication.nan *)
 Theorem nan
   : forall (m : Rounding) (x : T) (y : T),
       test.nan x = true
@@ -9052,7 +9062,7 @@ Qed.
 (* An infinite operand by a nonzero one that is no NaN gives the infinity
  * of the xor of the signs.
  *)
-(* IEEE754.Model.multiplication.infinity *)
+(* IEEE754.Model.Law.multiplication.infinity *)
 Theorem infinity
   : forall (m : Rounding) (x : T) (y : T),
       test.infinite x = true \/ test.infinite y = true
@@ -9089,7 +9099,7 @@ Proof.
 Qed.
 
 (* A zero operand by a finite one gives the zero of the xor of the signs. *)
-(* IEEE754.Model.multiplication.zero *)
+(* IEEE754.Model.Law.multiplication.zero *)
 Theorem zero
   : forall (m : Rounding) (x : T) (y : T),
       test.zero x = true \/ test.zero y = true
@@ -9121,7 +9131,7 @@ Proof.
     + match &hz with | a | b end; quod est absurdum.
 Qed.
 
-(* IEEE754.Model.multiplication.commutativity *)
+(* IEEE754.Model.Law.multiplication.commutativity *)
 Theorem commutativity : forall (m : Rounding) (x : T) (y : T), mul m x y = mul m y x.
 Proof.
   intros m x y.
@@ -9132,7 +9142,7 @@ Proof.
         = convert.from.representation (Representation.Zero (b ^. a)%bit).
   {
     intros a b.
-    leibniz (Bit.sejunction.commutativity &a &b) in |- *.
+    leibniz (Bit.Law.sejunction.commutativity &a &b) in |- *.
     quod idem est.
   }
   lemma infinities
@@ -9141,7 +9151,7 @@ Proof.
         = convert.from.representation (Representation.Infinity (b ^. a)%bit).
   {
     intros a b.
-    leibniz (Bit.sejunction.commutativity &a &b) in |- *.
+    leibniz (Bit.Law.sejunction.commutativity &a &b) in |- *.
     quod idem est.
   }
   match (convert.into.representation &x) with | sx | sx | sx px ax | sx mx ex ax end |- rx;
@@ -9166,24 +9176,24 @@ Proof.
         = round &m (&sy ^. &sx)%bit (&my * &mx)%nat0_fast Nat.Fast.Unity (&ey + &ex)%b.
     {
       leibniz
-        (Bit.sejunction.commutativity &sx &sy),
-        (Nat0.Fast.multiplication.commutativity &mx &my),
-        (Bin.Signed.addition.commutativity &ex &ey)
+        (Bit.Law.sejunction.commutativity &sx &sy),
+        (Nat0.Fast.Law.multiplication.commutativity &mx &my),
+        (Bin.Signed.Law.addition.commutativity &ex &ey)
         in |- *.
       quod idem est.
     }
     ipso &swap.
 Qed.
 
-End multiplication. (* IEEE754.Model.multiplication *)
+End multiplication. (* IEEE754.Model.Law.multiplication *)
 
-Module division. (* IEEE754.Model.division *)
+Module division. (* IEEE754.Model.Law.division *)
 
 (* The quotient of finite numbers whose exact quotient [q], [vx] times the
  * inverse of [vy], is not zero is [q] rounded once, whichever
  * [value s n d e] writes [q].
  *)
-(* IEEE754.Model.division.specification *)
+(* IEEE754.Model.Law.division.specification *)
 Theorem specification
   : forall (m : Rounding) (x : T) (y : T) (vx : Rational) (vy : Rational) (iy : Rational) (s : Bit)
       (n : Nat0.Fast) (d : Nat.Fast) (e : Bin.Signed),
@@ -9198,8 +9208,8 @@ Proof.
   simpl div in |- *.
   match (convert.into.representation &x) with | sx | sx | sx px ax | sx mx ex ax end |- rx.
   - leibniz (narrowing.rational.zero &x &sx &rx) in &hx.
-    let proof wx := Option.some.injectivity &hx.
-    leibniz <- &wx, (Rational.multiplication.left.annihilation &iy) in &hz.
+    let proof wx := Option.Law.some.injectivity &hx.
+    leibniz <- &wx, (Rational.Law.multiplication.left.annihilation &iy) in &hz.
     ex (&hz (refl _)) quodlibet.
   - simpl convert.into.rational in &hx.
     leibniz &rx in &hx.
@@ -9208,10 +9218,10 @@ Proof.
     leibniz &rx in &hx.
     ex &hx quodlibet.
   - leibniz (narrowing.rational.finite &x &sx &mx &ex &ax &rx) in &hx.
-    let proof wx := Option.some.injectivity &hx.
+    let proof wx := Option.Law.some.injectivity &hx.
     match (convert.into.representation &y) with | sy | sy | sy py ay | sy my ey ay end |- ry.
     + leibniz (narrowing.rational.zero &y &sy &ry) in &hy.
-      let proof wy := Option.some.injectivity &hy.
+      let proof wy := Option.Law.some.injectivity &hy.
       leibniz <- &wy in &hi.
       let proof hi : None = Some &iy := &hi.
       ex &hi quodlibet.
@@ -9222,7 +9232,7 @@ Proof.
       leibniz &ry in &hy.
       ex &hy quodlibet.
     + leibniz (narrowing.rational.finite &y &sy &my &ey &ay &ry) in &hy.
-      let proof wy := Option.some.injectivity &hy.
+      let proof wy := Option.Law.some.injectivity &hy.
       match (rounding.unpacking &my &ey &ay) with | py _ end.
       match &my with | | b end.
       * ex (order_strict_irreflexivity _ &py) quodlibet.
@@ -9238,7 +9248,7 @@ Proof.
           := combination.product
             (&sx ^. &sy)%bit &mx &b (&ex - &ey)%b
             &sy (Nat0.Fast.Positive &b) Nat.Fast.Unity &ey.
-        match (Nat.Fast.multiplication.identity &b) with | _ unit end.
+        match (Nat.Fast.Law.multiplication.identity &b) with | _ unit end.
         let proof widened
           : value &sx (&mx * Nat0.Fast.Positive &b)%nat0_fast &b &ex
             = value &sx &mx Nat.Fast.Unity &ex
@@ -9246,14 +9256,14 @@ Proof.
         leibniz
           &back, &unit, (signed_addition_inversion_subtraction &ex &ey), &widened, &wx, &wy
           in &p.
-        let proof one := Rational.inverse.specification _ _ &hi.
+        let proof one := Rational.Law.inverse.specification _ _ &hi.
         lemma quotient : value (&sx ^. &sy)%bit &mx &b (&ex - &ey)%b = (&vx * &iy)%q.
         {
           leibniz
             <- &p,
-            (Rational.multiplication.associativity
+            (Rational.Law.multiplication.associativity
               (value (&sx ^. &sy)%bit &mx &b (&ex - &ey)%b) &vy &iy),
-            &one, (Rational.multiplication.right.identity
+            &one, (Rational.Law.multiplication.right.identity
               (value (&sx ^. &sy)%bit &mx &b (&ex - &ey)%b))
             in |- *.
           quod idem est.
@@ -9262,7 +9272,7 @@ Proof.
 Qed.
 
 (* A NaN operand, two zeros and two infinities give [nan.quiet]. *)
-(* IEEE754.Model.division.nan *)
+(* IEEE754.Model.Law.division.nan *)
 Theorem nan
   : forall (m : Rounding) (x : T) (y : T),
       test.nan x = true
@@ -9320,7 +9330,7 @@ Qed.
 (* An infinity over a finite number, and a nonzero number that is no NaN
  * over a zero, give the infinity of the xor of the signs.
  *)
-(* IEEE754.Model.division.infinity *)
+(* IEEE754.Model.Law.division.infinity *)
 Theorem infinity
   : forall (m : Rounding) (x : T) (y : T),
       test.nan x = false
@@ -9357,7 +9367,7 @@ Qed.
 (* A zero over a nonzero number that is no NaN, and a finite number over an
  * infinity, give the zero of the xor of the signs.
  *)
-(* IEEE754.Model.division.zero *)
+(* IEEE754.Model.Law.division.zero *)
 Theorem zero
   : forall (m : Rounding) (x : T) (y : T),
       test.finite x = true
@@ -9391,15 +9401,15 @@ Proof.
     + match &h with | a | b end; quod est absurdum.
 Qed.
 
-End division. (* IEEE754.Model.division *)
+End division. (* IEEE754.Model.Law.division *)
 
 (* The laws of [root.square], the square root. *)
-Module radication. (* IEEE754.Model.radication *)
+Module radication. (* IEEE754.Model.Law.radication *)
 
-Module square. (* IEEE754.Model.radication.square *)
+Module square. (* IEEE754.Model.Law.radication.square *)
 
 (* Every finite value is a whole multiple of [2^(emin - t)]. *)
-(* IEEE754.Model.radication.square.grid *)
+(* IEEE754.Model.Law.radication.square.grid *)
 Local Lemma grid
   : forall (z : T) (w : Rational),
       convert.into.rational z = Some w
@@ -9435,7 +9445,7 @@ Qed.
 (* A NaN, a negative infinity and a negative nonzero value give
  * [nan.quiet].
  *)
-(* IEEE754.Model.radication.square.nan *)
+(* IEEE754.Model.Law.radication.square.nan *)
 Theorem nan
   : forall (m : Rounding) (x : T),
       test.nan x = true \/ (test.sign.minus x = true /\ test.zero x = false)
@@ -9467,7 +9477,7 @@ Proof.
     + quod idem est.
 Qed.
 
-(* IEEE754.Model.radication.square.infinity *)
+(* IEEE754.Model.Law.radication.square.infinity *)
 Theorem infinity : forall (m : Rounding), root.square m infinity.positive = infinity.positive.
 Proof.
   intro m.
@@ -9481,7 +9491,7 @@ Proof.
 Qed.
 
 (* A zero, [+0] or [-0], is its own root. *)
-(* IEEE754.Model.radication.square.zero *)
+(* IEEE754.Model.Law.radication.square.zero *)
 Theorem zero : forall (m : Rounding) (x : T), test.zero x = true -> root.square m x = x.
 Proof.
   intros m x h.
@@ -9499,7 +9509,7 @@ Qed.
  * most twice the root, and one above [r] at least twice the root, compared on
  * squares with [4 * x], [value 0 1 1 2] being 4.
  *)
-(* IEEE754.Model.radication.square.specification *)
+(* IEEE754.Model.Law.radication.square.specification *)
 Theorem specification
   : forall (m : Rounding) (x : T) (vx : Rational) (r : Rational) (z : T) (w : Rational),
       convert.into.rational x = Some vx
@@ -9518,8 +9528,8 @@ Proof.
         (a <= b)%nat0_fast -> (value 0%bit a Nat.Fast.Unity g <= value 0%bit b Nat.Fast.Unity g)%q.
   {
     intros a b g h.
-    match (Nat0.Fast.multiplication.identity &a) with | _ ia end.
-    match (Nat0.Fast.multiplication.identity &b) with | _ ib end.
+    match (Nat0.Fast.Law.multiplication.identity &a) with | _ ia end.
+    match (Nat0.Fast.Law.multiplication.identity &b) with | _ ib end.
     lemma p
       : (&a * Nat0.Fast.Positive Nat.Fast.Unity
         <= &b * Nat0.Fast.Positive Nat.Fast.Unity)%nat0_fast.
@@ -9534,17 +9544,17 @@ Proof.
         (value 0%bit a Nat.Fast.Unity g <= value 0%bit b Nat.Fast.Unity g)%q -> (a <= b)%nat0_fast.
   {
     intros a b g h.
-    match (Nat0.Fast.multiplication.identity &a) with | _ ia end.
-    match (Nat0.Fast.multiplication.identity &b) with | _ ib end.
+    match (Nat0.Fast.Law.multiplication.identity &a) with | _ ia end.
+    match (Nat0.Fast.Law.multiplication.identity &b) with | _ ib end.
     simpl Rational.LessThanOrEqualTo, Closure.Reflexive in &h.
     match &h with | same | less end.
     - let proof e := modus aequans (value.equality &a Nat.Fast.Unity &b Nat.Fast.Unity &g), &same.
       leibniz &ia, &ib in &e.
       leibniz &e in |- *.
-      ipso (Closure.Reflexive.reflexivity _).
+      ipso (Closure.Reflexive.Law.reflexivity _).
     - let proof l := modus aequans (value.order &a Nat.Fast.Unity &b Nat.Fast.Unity &g), &less.
       leibniz &ia, &ib in &l.
-      ipso (Closure.Reflexive.inclusion _ _ &l).
+      ipso (Closure.Reflexive.Law.inclusion _ _ &l).
   }
   match (convert.into.representation &x) with | sx | sx | sx px ax | sx mx ex ax end |- rx.
   - lemma same : root.square &m &x = &x.
@@ -9555,11 +9565,11 @@ Proof.
     }
     leibniz &same in &hr.
     leibniz (narrowing.rational.zero &x &sx &rx) in &hx, &hr.
-    let proof wx := Option.some.injectivity &hx.
-    let proof wr := Option.some.injectivity &hr.
+    let proof wx := Option.Law.some.injectivity &hx.
+    let proof wr := Option.Law.some.injectivity &hr.
     leibniz
-      <- &wx, <- &wr, (Rational.addition.left.identity &w),
-      (Rational.multiplication.right.annihilation
+      <- &wx, <- &wr, (Rational.Law.addition.left.identity &w),
+      (Rational.Law.multiplication.right.annihilation
         (value 0%bit 1%nat0_fast Nat.Fast.Unity 10%b))
       in |- *.
     divide et impera.
@@ -9567,9 +9577,9 @@ Proof.
       ipso (disjoin &lt, _).
     + intro gt.
       let proof p
-        := Rational.multiplication.left.order.strict.monotonicity &w Rational.Zero &w &gt &gt.
-      leibniz (Rational.multiplication.right.annihilation &w) in &p.
-      ipso (Closure.Reflexive.inclusion _ _ &p).
+        := Rational.Law.multiplication.left.order.strict.monotonicity &w Rational.Zero &w &gt &gt.
+      leibniz (Rational.Law.multiplication.right.annihilation &w) in &p.
+      ipso (Closure.Reflexive.Law.inclusion _ _ &p).
   - simpl convert.into.rational in &hx.
     leibniz &rx in &hx.
     ex &hx quodlibet.
@@ -9577,7 +9587,7 @@ Proof.
     leibniz &rx in &hx.
     ex &hx quodlibet.
   - leibniz (narrowing.rational.finite &x &sx &mx &ex &ax &rx) in &hx.
-    let proof wx := Option.some.injectivity &hx.
+    let proof wx := Option.Law.some.injectivity &hx.
     match (rounding.unpacking &mx &ex &ax) with | px rest end.
     match &rest with | _ rest1 end.
     match &rest1 with | low _ end.
@@ -9588,9 +9598,9 @@ Proof.
         lemma base
           : (F.exponent.minimum - F.width.significand.trailing)%b = (1 + &k)%b.
         {
-          leibniz F.exponent.minimum.specification, F.exponent.maximum.specification in |- *.
+          leibniz F.Law.exponent.minimum.specification, F.Law.exponent.maximum.specification in |- *.
           ipso
-            (Bin.Signed.addition.associativity
+            (Bin.Signed.Law.addition.associativity
               1%b (Bin.Signed.Negative F.bias)
               (Bin.Signed.Negative F.width.significand.trailing)).
         }
@@ -9618,22 +9628,22 @@ Proof.
           {
             match &low with | same | less end.
             - leibniz <- &same, (signed_subtraction_inversion_addition 1%b &k) in |- *.
-              ipso (Closure.Reflexive.reflexivity _).
+              ipso (Closure.Reflexive.Law.reflexivity _).
             - let proof l := signed_order_subtraction_left_monotonicity &k _ _ &less.
               leibniz (signed_subtraction_inversion_addition 1%b &k) in &l.
-              ipso (Closure.Reflexive.inclusion _ _ &l).
+              ipso (Closure.Reflexive.Law.inclusion _ _ &l).
           }
           lemma negative : (&k < 1)%b.
           {
             ipso
-              (Bin.Signed.order.strict.transitivity
+              (Bin.Signed.Law.order.strict.transitivity
                 (signed_order_sign_negativity _)
                 (signed_order_sign_positivity Nat.Fast.Unity)).
           }
           ipso
             (modus aequans (signed_order_subtraction_nonnegativity _ _),
-              (Closure.Reflexive.inclusion _ _
-                (Closure.Reflexive.right.absorption &negative &one))).
+              (Closure.Reflexive.Law.inclusion _ _
+                (Closure.Reflexive.Law.right.absorption &negative &one))).
         }
         let proof r0
           := distance.rescaling
@@ -9642,7 +9652,7 @@ Proof.
         lemma back : ((&ex - &k - &k) + (&k + &k))%b = &ex.
         {
           leibniz
-            <- (Bin.Signed.addition.associativity (&ex - &k - &k)%b &k &k),
+            <- (Bin.Signed.Law.addition.associativity (&ex - &k - &k)%b &k &k),
             (signed_addition_inversion_subtraction (&ex - &k)%b &k),
             (signed_addition_inversion_subtraction &ex &k)
             in |- *.
@@ -9681,7 +9691,7 @@ Proof.
             (combination.product
               &s (Nat0.Fast.Positive 10%nat_fast * &u)%nat0_fast Nat.Fast.Unity &k
               &s (Nat0.Fast.Positive 10%nat_fast * &u)%nat0_fast Nat.Fast.Unity &k),
-            (Bit.sejunction.irreflexivity &s),
+            (Bit.Law.sejunction.irreflexivity &s),
             (multiplication_interchange
               (Nat0.Fast.Positive 10%nat_fast) &u (Nat0.Fast.Positive 10%nat_fast) &u)
             in |- *.
@@ -9701,7 +9711,7 @@ Proof.
         }
         leibniz &unfolded in &hr.
         match (Nat0.Fast.root.square.nat.fast (scale (&ex - &k - &k)%b * &b)%nat_fast) with | q rho end |- c.
-        match (Nat0.Fast.radication.square.nat.fast.specification _ &q &rho &c) with | hq hb end.
+        match (Nat0.Fast.Law.radication.square.nat.fast.specification _ &q &rho &c) with | hq hb end.
         lemma bracket
           : forsome (cc : Rational) (A : Nat0.Fast),
               (Rational.abs (cc - &r)%q <= Rational.abs (cc - &w)%q)%q
@@ -9745,7 +9755,7 @@ Proof.
                             (Nat0.Fast.Positive 10%nat_fast) _ _ (positive_order_positivity 10%nat_fast) &le.
                         ipso
                           (modus aequans
-                            (Nat0.Fast.radication.square.characterization
+                            (Nat0.Fast.Law.radication.square.characterization
                               (Nat0.Fast.Positive (scale (&ex - &k - &k)%b * &b)%nat_fast)
                               &q 0%nat0_fast &u &c),
                             &uq).
@@ -9756,16 +9766,16 @@ Proof.
                             (Nat0.Fast.Positive 10%nat_fast) _ _ (positive_order_positivity 10%nat_fast) &le.
                         simpl Nat0.Fast.LessThanOrEqualTo, Closure.Reflexive in &qu.
                         match &qu with | same | less end.
-                        **  match (Nat0.Fast.addition.identity (&q * &q)%nat0_fast) with | _ i end.
+                        **  match (Nat0.Fast.Law.addition.identity (&q * &q)%nat0_fast) with | _ i end.
                             leibniz &i, &same in &hq.
                             leibniz <- &hq in |- *.
-                            ipso (Closure.Reflexive.reflexivity _).
+                            ipso (Closure.Reflexive.Law.reflexivity _).
                         **  lemma beyond
                               : (Nat0.Fast.Positive (scale (&ex - &k - &k)%b * &b)%nat_fast
                                 < &u * &u)%nat0_fast.
                             {
                               match
-                                (Ordered.order.strict.trichotomy (compare := Nat0.Fast.compare)
+                                (Ordered.Law.order.strict.trichotomy (compare := Nat0.Fast.compare)
                                   (Nat0.Fast.Positive
                                     (scale (&ex - &k - &k)%b * &b)%nat_fast)
                                   (&u * &u)%nat0_fast)
@@ -9778,22 +9788,22 @@ Proof.
                                 {
                                   match &others with | level | over end.
                                   - leibniz &level in |- *.
-                                    ipso (Closure.Reflexive.reflexivity _).
-                                  - ipso (Closure.Reflexive.inclusion _ _ &over).
+                                    ipso (Closure.Reflexive.Law.reflexivity _).
+                                  - ipso (Closure.Reflexive.Law.inclusion _ _ &over).
                                 }
                                 let proof uq
                                   := modus aequans
-                                    (Nat0.Fast.radication.square.characterization
+                                    (Nat0.Fast.Law.radication.square.characterization
                                       (Nat0.Fast.Positive
                                         (scale (&ex - &k - &k)%b * &b)%nat_fast)
                                       &q 0%nat0_fast &u &c),
                                     &within.
                                 ex
                                   (order_strict_irreflexivity _
-                                    (Closure.Reflexive.right.absorption &less &uq))
+                                    (Closure.Reflexive.Law.right.absorption &less &uq))
                                   quodlibet.
                             }
-                            ipso (Closure.Reflexive.inclusion _ _ &beyond).
+                            ipso (Closure.Reflexive.Law.inclusion _ _ &beyond).
           - let proof hr
               : convert.into.rational
                   (round &m 0%bit
@@ -9828,7 +9838,7 @@ Proof.
                     0%bit (Nat0.Fast.Positive 10%nat_fast * &q + 1)%nat0_fast Nat.Fast.Unity &k
                     10%nat_fast.
                 leibniz
-                  (Nat0.Fast.multiplication.commutativity
+                  (Nat0.Fast.Law.multiplication.commutativity
                     (Nat0.Fast.Positive 10%nat_fast * &q + 1)%nat0_fast
                     (Nat0.Fast.Positive 10%nat_fast)),
                   (multiplication_left_doubling (Nat0.Fast.Positive 10%nat_fast * &q + 1)%nat0_fast)
@@ -9843,22 +9853,22 @@ Proof.
                         lemma uq : (&u <= &q)%nat0_fast.
                         {
                           match
-                            (Ordered.order.strict.trichotomy (compare := Nat0.Fast.compare) &u &q)
+                            (Ordered.Law.order.strict.trichotomy (compare := Nat0.Fast.compare) &u &q)
                             with | lt | rest5 end.
-                          - ipso (Closure.Reflexive.inclusion _ _ &lt).
+                          - ipso (Closure.Reflexive.Law.inclusion _ _ &lt).
                           - match &rest5 with | same | gt end.
                             + leibniz &same in |- *.
-                              ipso (Closure.Reflexive.reflexivity _).
+                              ipso (Closure.Reflexive.Law.reflexivity _).
                             + let proof next := order_succession _ _ &gt.
                               let proof wide
                                 := multiplication_left_order_monotonicity
                                   (Nat0.Fast.Positive 10%nat_fast) _ _ &next.
                               match
-                                (Nat0.Fast.multiplication.distributivity.over.addition
+                                (Nat0.Fast.Law.multiplication.distributivity.over.addition
                                   (Nat0.Fast.Positive 10%nat_fast) &q 1%nat0_fast)
                                 with | spread _ end.
                               match
-                                (Nat0.Fast.multiplication.identity (Nat0.Fast.Positive 10%nat_fast))
+                                (Nat0.Fast.Law.multiplication.identity (Nat0.Fast.Positive 10%nat_fast))
                                 with | _ unit end.
                               leibniz &spread, &unit in &wide.
                               lemma gap : (1 < Nat0.Fast.Positive 10%nat_fast)%nat0_fast.
@@ -9871,15 +9881,15 @@ Proof.
                                 := addition_order_strict_monotonicity
                                   (Nat0.Fast.Positive 10%nat_fast * &q)%nat0_fast _
                                   (Nat0.Fast.Positive 10%nat_fast * &q)%nat0_fast _
-                                  (Closure.Reflexive.reflexivity _) &gap.
+                                  (Closure.Reflexive.Law.reflexivity _) &gap.
                               let proof loop
-                                := Closure.Reflexive.right.absorption
-                                  (Closure.Reflexive.right.absorption &wider &wide) &le.
+                                := Closure.Reflexive.Law.right.absorption
+                                  (Closure.Reflexive.Law.right.absorption &wider &wide) &le.
                               ex (order_strict_irreflexivity _ &loop) quodlibet.
                         }
                         ipso
                           (modus aequans
-                            (Nat0.Fast.radication.square.characterization
+                            (Nat0.Fast.Law.radication.square.characterization
                               (Nat0.Fast.Positive (scale (&ex - &k - &k)%b * &b)%nat_fast)
                               &q (Nat0.Fast.Positive &p) &u &c),
                             &uq).
@@ -9894,13 +9904,13 @@ Proof.
                         }
                         let proof qu
                           := multiplication_left_order_strict_cancellation _ _ _
-                            (Closure.Reflexive.right.absorption &step &le).
+                            (Closure.Reflexive.Law.right.absorption &step &le).
                         lemma beyond
                           : (Nat0.Fast.Positive (scale (&ex - &k - &k)%b * &b)%nat_fast
                             < &u * &u)%nat0_fast.
                         {
                           match
-                            (Ordered.order.strict.trichotomy (compare := Nat0.Fast.compare)
+                            (Ordered.Law.order.strict.trichotomy (compare := Nat0.Fast.compare)
                               (Nat0.Fast.Positive (scale (&ex - &k - &k)%b * &b)%nat_fast)
                               (&u * &u)%nat0_fast)
                             with | under | others end.
@@ -9912,22 +9922,22 @@ Proof.
                             {
                               match &others with | level | over end.
                               - leibniz &level in |- *.
-                                ipso (Closure.Reflexive.reflexivity _).
-                              - ipso (Closure.Reflexive.inclusion _ _ &over).
+                                ipso (Closure.Reflexive.Law.reflexivity _).
+                              - ipso (Closure.Reflexive.Law.inclusion _ _ &over).
                             }
                             let proof uq
                               := modus aequans
-                                (Nat0.Fast.radication.square.characterization
+                                (Nat0.Fast.Law.radication.square.characterization
                                   (Nat0.Fast.Positive
                                     (scale (&ex - &k - &k)%b * &b)%nat_fast)
                                   &q (Nat0.Fast.Positive &p) &u &c),
                                 &within.
                             ex
                               (order_strict_irreflexivity _
-                                (Closure.Reflexive.right.absorption &qu &uq))
+                                (Closure.Reflexive.Law.right.absorption &qu &uq))
                               quodlibet.
                         }
-                        ipso (Closure.Reflexive.inclusion _ _ &beyond).
+                        ipso (Closure.Reflexive.Law.inclusion _ _ &beyond).
         }
         match &bracket with | cc rest5 end.
         match &rest5 with | A rest6 end.
@@ -9973,7 +9983,7 @@ Proof.
             ++  match &A with | | a' end.
                 **  ex (order_strict_irreflexivity _ &pos) quodlibet.
                 **  let proof above := value.positivity &a' Nat.Fast.Unity &k.
-                    let proof up := Closure.Reflexive.right.absorption &above &mid.
+                    let proof up := Closure.Reflexive.Law.right.absorption &above &mid.
                     match &u with | | c' end.
                     --- let proof zero : value 1%bit 0%nat0_fast Nat.Fast.Unity &k = Rational.Zero
                           := value.zero 1%bit Nat.Fast.Unity &k.
@@ -9982,31 +9992,31 @@ Proof.
                           := &up.
                         leibniz &zero in &up.
                         ex
-                          (Ordered.order.strict.irreflexivity (compare := Rational.compare) _ &up)
+                          (Ordered.Law.order.strict.irreflexivity (compare := Rational.compare) _ &up)
                           quodlibet.
                     --- let proof under := value.negativity (10 * &c')%nat_fast Nat.Fast.Unity &k.
-                        let proof loop := Rational.order.strict.transitivity _ _ _ &up &under.
+                        let proof loop := Rational.Law.order.strict.transitivity _ _ _ &up &under.
                         ex
-                          (Ordered.order.strict.irreflexivity (compare := Rational.compare) _ &loop)
+                          (Ordered.Law.order.strict.irreflexivity (compare := Rational.compare) _ &loop)
                           quodlibet.
       * let proof neg := value.negativity &b Nat.Fast.Unity &ex.
         leibniz <- &wx in &hn.
         ex
-          (Ordered.order.strict.irreflexivity (compare := Rational.compare) _
-            (Closure.Reflexive.right.absorption &neg &hn))
+          (Ordered.Law.order.strict.irreflexivity (compare := Rational.compare) _
+            (Closure.Reflexive.Law.right.absorption &neg &hn))
           quodlibet.
 Qed.
 
-End square. (* IEEE754.Model.radication.square *)
+End square. (* IEEE754.Model.Law.radication.square *)
 
-End radication. (* IEEE754.Model.radication *)
+End radication. (* IEEE754.Model.Law.radication *)
 
-Module comparison. (* IEEE754.Model.comparison *)
+Module comparison. (* IEEE754.Model.Law.comparison *)
 
-Module reading. (* IEEE754.Model.comparison.reading *)
+Module reading. (* IEEE754.Model.Law.comparison.reading *)
 
 (* A zero is its sign over an exponent field and a trailing significand of 0. *)
-(* IEEE754.Model.comparison.reading.zero *)
+(* IEEE754.Model.Law.comparison.reading.zero *)
 Local Lemma zero
   : forall (x : T) (s : Bit),
       convert.into.representation x = Representation.Zero s
@@ -10027,7 +10037,7 @@ Qed.
  * significand itself at the least exponent, a positive one, below all ones,
  * adds the leading bit and the exponent less the bias.
  *)
-(* IEEE754.Model.comparison.reading.finite *)
+(* IEEE754.Model.Law.comparison.reading.finite *)
 Local Lemma finite
   : forall (x : T) (s : Bit) (m : Nat0.Fast) (e : Bin.Signed)
       (a : Assert (Representation.test.bounds.normal m e
@@ -10113,7 +10123,7 @@ Qed.
 (* A NaN decodes from an exponent field of all ones, or more, and a trailing
  * significand that is its payload.
  *)
-(* IEEE754.Model.comparison.reading.nan *)
+(* IEEE754.Model.Law.comparison.reading.nan *)
 Local Lemma nan
   : forall (x : T) (s : Bit) (n : Nat0.Fast) (a : Assert (Representation.test.bounds.payload n)),
       convert.into.representation x = Representation.NaN s n a
@@ -10190,7 +10200,7 @@ Qed.
 (* An infinity is its sign over an exponent field of all ones and a trailing
  * significand of 0.
  *)
-(* IEEE754.Model.comparison.reading.infinity *)
+(* IEEE754.Model.Law.comparison.reading.infinity *)
 Local Lemma infinity
   : forall (s : Bit),
       field.sign (convert.into.bits (convert.from.representation (Representation.Infinity s))) = s
@@ -10207,7 +10217,7 @@ Proof.
   {
     simpl Nat0.Fast.LessThan in |- *.
     exists Nat.Fast.Unity.
-    leibniz <- F.bias.specification in |- *.
+    leibniz <- F.Law.bias.specification in |- *.
     lemma step : ((F.bias :: 1) + Nat.Fast.Unity = 10 * (++ F.bias))%nat_fast.
     {
       leibniz <- (nat_fast_incrementation_specification (F.bias :: 1)%nat_fast) in |- *.
@@ -10221,16 +10231,16 @@ Proof.
       &ones (positive_order_positivity _)).
 Qed.
 
-End reading. (* IEEE754.Model.comparison.reading *)
+End reading. (* IEEE754.Model.Law.comparison.reading *)
 
-Module magnitude. (* IEEE754.Model.comparison.magnitude *)
+Module magnitude. (* IEEE754.Model.Law.comparison.magnitude *)
 
 (* The magnitudes of two finite numbers compare as their fields do, the
  * biased exponent first, then the trailing significand: an exponent field of
  * 0 holds a zero or a subnormal at the least exponent, a positive one a normal
  * value with its leading bit, and every normal value exceeds every subnormal.
  *)
-(* IEEE754.Model.comparison.magnitude.order *)
+(* IEEE754.Model.Law.comparison.magnitude.order *)
 Local Lemma order
   : forall (E1 : Nat0.Fast) (T1 : Nat0.Fast) (q1 : Rational)
       (E2 : Nat0.Fast) (T2 : Nat0.Fast) (q2 : Rational),
@@ -10269,12 +10279,12 @@ Proof.
   {
     intros a b c.
     leibniz
-      (Integer.subtraction.specification (&a - &b)%z &c),
-      (Integer.subtraction.specification &a &b),
-      (Integer.subtraction.specification (0 - &b)%z &c),
-      (Integer.subtraction.specification 0%z &b),
-      (Integer.addition.left.identity (Integer.negate &b)),
-      (Integer.addition.associativity &a (Integer.negate &b) (Integer.negate &c))
+      (Integer.Law.subtraction.specification (&a - &b)%z &c),
+      (Integer.Law.subtraction.specification &a &b),
+      (Integer.Law.subtraction.specification (0 - &b)%z &c),
+      (Integer.Law.subtraction.specification 0%z &b),
+      (Integer.Law.addition.left.identity (Integer.negate &b)),
+      (Integer.Law.addition.associativity &a (Integer.negate &b) (Integer.negate &c))
       in |- *.
     quod idem est.
   }
@@ -10292,19 +10302,19 @@ Proof.
   {
     intros a b c d.
     leibniz
-      (Integer.subtraction.specification (&a - &c)%z &d),
-      (Integer.subtraction.specification &a &c),
-      (Integer.subtraction.specification (&b - &c)%z &d),
-      (Integer.subtraction.specification &b &c),
-      (Integer.subtraction.specification &a &b),
-      (Integer.addition.associativity &a (Integer.negate &c) (Integer.negate &d)),
-      (Integer.addition.associativity &b (Integer.negate &c) (Integer.negate &d)),
-      (Integer.addition.associativity
+      (Integer.Law.subtraction.specification (&a - &c)%z &d),
+      (Integer.Law.subtraction.specification &a &c),
+      (Integer.Law.subtraction.specification (&b - &c)%z &d),
+      (Integer.Law.subtraction.specification &b &c),
+      (Integer.Law.subtraction.specification &a &b),
+      (Integer.Law.addition.associativity &a (Integer.negate &c) (Integer.negate &d)),
+      (Integer.Law.addition.associativity &b (Integer.negate &c) (Integer.negate &d)),
+      (Integer.Law.addition.associativity
         &a (Integer.negate &b) (&b + (Integer.negate &c + Integer.negate &d))%z),
-      <- (Integer.addition.associativity
+      <- (Integer.Law.addition.associativity
           (Integer.negate &b) &b (Integer.negate &c + Integer.negate &d)%z),
-      (Integer.addition.left.inverse &b),
-      (Integer.addition.left.identity (Integer.negate &c + Integer.negate &d)%z)
+      (Integer.Law.addition.left.inverse &b),
+      (Integer.Law.addition.left.identity (Integer.negate &c + Integer.negate &d)%z)
       in |- *.
     quod idem est.
   }
@@ -10323,20 +10333,20 @@ Proof.
     intro r.
     mutatis mutandis in |- *.
     let proof w
-      := Nat.exponentiation.order.extensivity
+      := Nat.Law.exponentiation.order.extensivity
           (Nat.append.bit Bool.false Nat.One) (Nat.Fast.convert.into.nat &r).
     match &w with | same | less end.
     - leibniz <- &same in |- *.
-      ipso (Closure.Reflexive.reflexivity _).
+      ipso (Closure.Reflexive.Law.reflexivity _).
     - ipso
-        (Closure.Reflexive.inclusion _ _
-          (modus aequans (Nat0.positive.order.embedding _ _), &less)).
+        (Closure.Reflexive.Law.inclusion _ _
+          (modus aequans (Nat0.Law.positive.order.embedding _ _), &less)).
   }
   lemma identity
     : forall (n : Nat0.Fast), (n * Nat0.Fast.Positive Nat.Fast.Unity = n)%nat0_fast.
   {
     intro n.
-    match (Nat0.Fast.multiplication.identity &n) with | _ right end.
+    match (Nat0.Fast.Law.multiplication.identity &n) with | _ right end.
     ipso &right.
   }
   lemma doubled
@@ -10344,8 +10354,8 @@ Proof.
         (t < x -> t + x < Nat0.Fast.Positive 10%nat_fast * x)%nat0_fast.
   {
     intros t x h.
-    leibniz (multiplication_left_doubling &x), (Nat0.Fast.addition.commutativity &t &x) in |- *.
-    ipso (addition_order_strict_monotonicity &x &t &x &x (Closure.Reflexive.reflexivity &x) &h).
+    leibniz (multiplication_left_doubling &x), (Nat0.Fast.Law.addition.commutativity &t &x) in |- *.
+    ipso (addition_order_strict_monotonicity &x &t &x &x (Closure.Reflexive.Law.reflexivity &x) &h).
   }
   lemma widened
     : forall (r : Nat.Fast) (x : Nat0.Fast) (y : Nat0.Fast),
@@ -10357,15 +10367,15 @@ Proof.
     let proof a := multiplication_left_order_monotonicity (Nat0.Fast.Positive 10%nat_fast) _ _ &h.
     let proof b := multiplication_left_order_monotonicity &y _ _ (&power &r).
     leibniz
-      (Nat0.Fast.multiplication.commutativity &y (Nat0.Fast.Positive 10%nat_fast)),
-      (Nat0.Fast.multiplication.commutativity &y (Nat0.Fast.Positive (10 ^ &r)%nat_fast))
+      (Nat0.Fast.Law.multiplication.commutativity &y (Nat0.Fast.Positive 10%nat_fast)),
+      (Nat0.Fast.Law.multiplication.commutativity &y (Nat0.Fast.Positive (10 ^ &r)%nat_fast))
       in &b.
-    ipso (Closure.Reflexive.transitivity _ _ _ &a &b).
+    ipso (Closure.Reflexive.Law.transitivity _ _ _ &a &b).
   }
   intros E1 T1 q1 E2 T2 q2 bound h1 h2 c.
   simpl Product.compare in &c.
   match (Nat0.Fast.compare &E1 &E2) with | | | end |- k.
-  - let proof less := modus aequans (Ordered.comparison.strict.specification _ _), &k.
+  - let proof less := modus aequans (Ordered.Law.comparison.strict.specification _ _), &k.
     match &h1 with | z1 | n1 end; match &h2 with | z2 | n2 end.
     + match &z1 with | e1 r1 end.
       match &z2 with | e2 r2 end.
@@ -10375,7 +10385,7 @@ Proof.
       match &n2 with | p rest end.
       match &rest with | e2 r2 end.
       leibniz &r1, &r2 in |- *.
-      leibniz F.exponent.minimum.specification, F.exponent.maximum.specification in |- *.
+      leibniz F.Law.exponent.minimum.specification, F.Law.exponent.maximum.specification in |- *.
       leibniz
         (&signed_rearrangement 1%b F.bias F.width.significand.trailing),
         (&signed_rearrangement (Nat0.Fast.Positive &p) F.bias F.width.significand.trailing),
@@ -10403,7 +10413,7 @@ Proof.
           := &widened &p _ _
               (addition_right_order_extensivity &T2
                 (Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast)).
-        ipso (Closure.Reflexive.right.absorption &a &b).
+        ipso (Closure.Reflexive.Law.right.absorption &a &b).
       }
       ipso
         (modus aequans
@@ -10440,7 +10450,7 @@ Proof.
       match ((Nat0.Fast.Positive &p2 - Nat0.Fast.Positive &p1)%b) with | r | | r end.
       * ex
           (signed_order_strict_irreflexivity _
-            (Bin.Signed.order.strict.transitivity &gap (signed_order_sign_negativity &r)))
+            (Bin.Signed.Law.order.strict.transitivity &gap (signed_order_sign_negativity &r)))
           quodlibet.
       * ex (signed_order_strict_irreflexivity _ &gap) quodlibet.
       * lemma key
@@ -10463,7 +10473,7 @@ Proof.
             := &widened &r _ _
                 (addition_right_order_extensivity &T2
                   (Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast)).
-          ipso (Closure.Reflexive.right.absorption &a &b).
+          ipso (Closure.Reflexive.Law.right.absorption &a &b).
         }
         ipso
           (modus aequans
@@ -10474,8 +10484,8 @@ Proof.
                 * (&T2 + Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast))%nat0_fast
               Nat.Fast.Unity (Nat0.Fast.Positive &p1 - F.bias - F.width.significand.trailing)%b),
             &key).
-  - let proof same := modus aequans (Ordered.comparison.equality.specification _ _), &k.
-    let proof less := modus aequans (Ordered.comparison.strict.specification _ _), &c.
+  - let proof same := modus aequans (Ordered.Law.comparison.equality.specification _ _), &k.
+    let proof less := modus aequans (Ordered.Law.comparison.strict.specification _ _), &c.
     match &h1 with | z1 | n1 end; match &h2 with | z2 | n2 end.
     + match &z1 with | e1 r1 end.
       match &z2 with | e2 r2 end.
@@ -10520,13 +10530,13 @@ Proof.
             (&T1 + Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast)%nat0_fast),
           (&identity
             (&T2 + Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast)%nat0_fast),
-          (Nat0.Fast.addition.commutativity
+          (Nat0.Fast.Law.addition.commutativity
             &T1 (Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast)),
-          (Nat0.Fast.addition.commutativity
+          (Nat0.Fast.Law.addition.commutativity
             &T2 (Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast))
           in |- *.
         ipso
-          (addition_order_strict_monotonicity _ _ _ _ (Closure.Reflexive.reflexivity _) &less).
+          (addition_order_strict_monotonicity _ _ _ _ (Closure.Reflexive.Law.reflexivity _) &less).
       }
       ipso
         (modus aequans
@@ -10540,7 +10550,7 @@ Proof.
 Qed.
 
 (* Negative magnitudes compare the other way round. *)
-(* IEEE754.Model.comparison.magnitude.reversal *)
+(* IEEE754.Model.Law.comparison.magnitude.reversal *)
 Local Lemma reversal
   : forall (E1 : Nat0.Fast) (T1 : Nat0.Fast) (q1 : Rational)
       (E2 : Nat0.Fast) (T2 : Nat0.Fast) (q2 : Rational),
@@ -10586,7 +10596,7 @@ Proof.
           (value 0%bit &T2 Nat.Fast.Unity (F.exponent.minimum - F.width.significand.trailing)%b)
           &bound (disjoin (conjoin &e1, (refl _)), _) (disjoin (conjoin &e2, (refl _)), _) &c.
     leibniz &r1, &r2 in |- *.
-    ipso (Rational.order.negation.strict.reversal _ _ &mo).
+    ipso (Rational.Law.order.negation.strict.reversal _ _ &mo).
   - match &z1 with | e1 r1 end.
     match &n2 with | p rest end.
     match &rest with | e2 r2 end.
@@ -10601,7 +10611,7 @@ Proof.
           &bound (disjoin (conjoin &e1, (refl _)), _)
           (disjoin _, (Exists.introduction &p (conjoin &e2, (refl _)))) &c.
     leibniz &r1, &r2 in |- *.
-    ipso (Rational.order.negation.strict.reversal _ _ &mo).
+    ipso (Rational.Law.order.negation.strict.reversal _ _ &mo).
   - match &n1 with | p rest end.
     match &rest with | e1 r1 end.
     match &z2 with | e2 r2 end.
@@ -10616,7 +10626,7 @@ Proof.
           &bound (disjoin _, (Exists.introduction &p (conjoin &e1, (refl _))))
           (disjoin (conjoin &e2, (refl _)), _) &c.
     leibniz &r1, &r2 in |- *.
-    ipso (Rational.order.negation.strict.reversal _ _ &mo).
+    ipso (Rational.Law.order.negation.strict.reversal _ _ &mo).
   - match &n1 with | p1 rest1 end.
     match &rest1 with | e1 r1 end.
     match &n2 with | p2 rest2 end.
@@ -10634,14 +10644,14 @@ Proof.
           &bound (disjoin _, (Exists.introduction &p1 (conjoin &e1, (refl _))))
           (disjoin _, (Exists.introduction &p2 (conjoin &e2, (refl _)))) &c.
     leibniz &r1, &r2 in |- *.
-    ipso (Rational.order.negation.strict.reversal _ _ &mo).
+    ipso (Rational.Law.order.negation.strict.reversal _ _ &mo).
 Qed.
 
 (* The value of a finite number read from its fields: an exponent field of 0
  * gives the trailing significand at the least exponent, a positive one adds
  * the leading bit.
  *)
-(* IEEE754.Model.comparison.magnitude.reading *)
+(* IEEE754.Model.Law.comparison.magnitude.reading *)
 Local Lemma reading
   : forall (x : T) (q : Rational),
       convert.into.rational x = Some q
@@ -10663,7 +10673,7 @@ Proof.
   match (convert.into.representation &x) with | s | s | s n a | s m e a end |- r.
   - let proof v := narrowing.rational.zero &x &s &r.
     leibniz &v in &h.
-    let proof qz := Option.some.injectivity &h.
+    let proof qz := Option.Law.some.injectivity &h.
     match (reading.zero &x &s &r) with | es rest end.
     match &rest with | ee et end.
     lemma valued
@@ -10686,7 +10696,7 @@ Proof.
     ex &k quodlibet.
   - let proof v := narrowing.rational.finite &x &s &m &e &a &r.
     leibniz &v in &h.
-    let proof qv := Option.some.injectivity &h.
+    let proof qv := Option.Law.some.injectivity &h.
     match (reading.finite &x &s &m &e &a &r) with | es rest end.
     leibniz &es in |- *.
     match &rest with | sub | nor end.
@@ -10702,12 +10712,12 @@ Proof.
       ipso (disjoin _, (Exists.introduction &p (conjoin &ee, (symm &qv)))).
 Qed.
 
-End magnitude. (* IEEE754.Model.comparison.magnitude *)
+End magnitude. (* IEEE754.Model.Law.comparison.magnitude *)
 
 (* The laws of IEEE 754's [totalOrder] that make it an [Ordered] comparison. *)
-Module totalOrder. (* IEEE754.Model.comparison.totalOrder *)
+Module totalOrder. (* IEEE754.Model.Law.comparison.totalOrder *)
 
-(* IEEE754.Model.comparison.totalOrder.antisymmetry *)
+(* IEEE754.Model.Law.comparison.totalOrder.antisymmetry *)
 Theorem antisymmetry
   : forall (x : T) (y : T), compare.totalOrder x y = Comparison.transpose (compare.totalOrder y x).
 Proof.
@@ -10715,13 +10725,13 @@ Proof.
   simpl compare.totalOrder in |- *.
   match (field.sign (convert.into.bits &x)) with | | end;
     match (field.sign (convert.into.bits &y)) with | | end.
-  - ipso (Product.comparison.antisymmetry _ _ _ _).
+  - ipso (Product.Law.comparison.antisymmetry _ _ _ _).
   - quod idem est.
   - quod idem est.
-  - ipso (Product.comparison.antisymmetry _ _ _ _).
+  - ipso (Product.Law.comparison.antisymmetry _ _ _ _).
 Qed.
 
-(* IEEE754.Model.comparison.totalOrder.transitivity *)
+(* IEEE754.Model.Law.comparison.totalOrder.transitivity *)
 Theorem transitivity
   : forall (x : T) (y : T) (z : T),
       totalOrder.LessThan x y -> totalOrder.LessThan y z -> totalOrder.LessThan x z.
@@ -10731,20 +10741,20 @@ Proof.
   match (field.sign (convert.into.bits &x)) with | | end;
     match (field.sign (convert.into.bits &y)) with | | end;
     match (field.sign (convert.into.bits &z)) with | | end.
-  - ipso (Product.comparison.transitivity _ _ _ _ _ &h &k).
+  - ipso (Product.Law.comparison.transitivity _ _ _ _ _ &h &k).
   - ex &k quodlibet.
   - ex &h quodlibet.
   - ex &h quodlibet.
   - quod idem est.
   - ex &k quodlibet.
   - quod idem est.
-  - ipso (Product.comparison.transitivity _ _ _ _ _ &k &h).
+  - ipso (Product.Law.comparison.transitivity _ _ _ _ _ &k &h).
 Qed.
 
 (* Equal answers come only from one sign and equal fields, and the fields
  * put back together give the bits.
  *)
-(* IEEE754.Model.comparison.totalOrder.specification *)
+(* IEEE754.Model.Law.comparison.totalOrder.specification *)
 Theorem specification
   : forall (x : T) (y : T),
       (compare.totalOrder x y = Comparison.Less <-> totalOrder.LessThan x y)
@@ -10763,14 +10773,14 @@ Proof.
         let proof sy := assembly.section (convert.into.bits &y).
         match (field.sign (convert.into.bits &x)) with | | end;
           match (field.sign (convert.into.bits &y)) with | | end.
-        - let proof fields := modus aequans (Ordered.comparison.equality.specification _ _), &e.
-          match (Product.introduction.injectivity &fields) with | ee et end.
+        - let proof fields := modus aequans (Ordered.Law.comparison.equality.specification _ _), &e.
+          match (Product.Law.introduction.injectivity &fields) with | ee et end.
           leibniz &ee, &et in &sx.
           ipso (trans (symm &sx), &sy).
         - ex &e quodlibet.
         - ex &e quodlibet.
-        - let proof fields := modus aequans (Ordered.comparison.equality.specification _ _), &e.
-          match (Product.introduction.injectivity &fields) with | ee et end.
+        - let proof fields := modus aequans (Ordered.Law.comparison.equality.specification _ _), &e.
+          match (Product.Law.introduction.injectivity &fields) with | ee et end.
           leibniz &ee, &et in &sy.
           ipso (trans (symm &sx), &sy).
       }
@@ -10782,12 +10792,12 @@ Proof.
       leibniz &e in |- *.
       simpl compare.totalOrder in |- *.
       match (field.sign (convert.into.bits &y)) with | | end.
-      * ipso (Ordered.comparison.reflexivity _).
-      * ipso (Ordered.comparison.reflexivity _).
+      * ipso (Ordered.Law.comparison.reflexivity _).
+      * ipso (Ordered.Law.comparison.reflexivity _).
 Qed.
 
 (* Two finite numbers in the numeric order are in this order too. *)
-(* IEEE754.Model.comparison.totalOrder.agreement *)
+(* IEEE754.Model.Law.comparison.totalOrder.agreement *)
 Theorem agreement
   : forall (x : T) (y : T) (qx : Rational) (qy : Rational),
       convert.into.rational x = Some qx
@@ -10801,8 +10811,8 @@ Proof.
     intros m e.
     match &m with | | a end.
     - leibniz (value.zero 0%bit Nat.Fast.Unity &e) in |- *.
-      ipso (Closure.Reflexive.reflexivity _).
-    - ipso (Closure.Reflexive.inclusion _ _ (value.positivity &a Nat.Fast.Unity &e)).
+      ipso (Closure.Reflexive.Law.reflexivity _).
+    - ipso (Closure.Reflexive.Law.inclusion _ _ (value.positivity &a Nat.Fast.Unity &e)).
   }
   lemma nonpositive
     : forall (m : Nat0.Fast) (e : Bin.Signed), (value 1%bit m Nat.Fast.Unity e <= Rational.Zero)%q.
@@ -10810,8 +10820,8 @@ Proof.
     intros m e.
     match &m with | | a end.
     - leibniz (value.zero 1%bit Nat.Fast.Unity &e) in |- *.
-      ipso (Closure.Reflexive.reflexivity _).
-    - ipso (Closure.Reflexive.inclusion _ _ (value.negativity &a Nat.Fast.Unity &e)).
+      ipso (Closure.Reflexive.Law.reflexivity _).
+    - ipso (Closure.Reflexive.Law.inclusion _ _ (value.negativity &a Nat.Fast.Unity &e)).
   }
   lemma flip
     : forall (a : Product Nat0.Fast Nat0.Fast) (b : Product Nat0.Fast Nat0.Fast),
@@ -10819,7 +10829,7 @@ Proof.
         -> Product.compare Nat0.Fast.compare Nat0.Fast.compare b a = Comparison.Less.
   {
     intros a b h.
-    leibniz (Product.comparison.antisymmetry _ _ &a &b) in &h.
+    leibniz (Product.Law.comparison.antisymmetry _ _ &a &b) in &h.
     match (Product.compare Nat0.Fast.compare Nat0.Fast.compare &b &a) with | | | end.
     - quod idem est.
     - ex &h quodlibet.
@@ -10852,9 +10862,9 @@ Proof.
     intro e.
     leibniz &e in &hx.
     leibniz &hx in &hy.
-    let proof same := Option.some.injectivity &hy.
+    let proof same := Option.Law.some.injectivity &hy.
     leibniz &same in &l.
-    ex (Ordered.order.strict.irreflexivity (compare := Rational.compare) _ &l) quodlibet.
+    ex (Ordered.Law.order.strict.irreflexivity (compare := Rational.compare) _ &l) quodlibet.
   }
   match (specification &x &y) with | _ equality end.
   simpl compare.totalOrder in |- *.
@@ -10879,8 +10889,8 @@ Proof.
       ex (&unequal (modus aequans &equality, &equal)) quodlibet.
     + let proof mo := magnitude.order _ _ _ _ _ _ &ty &fy &fx (&flip _ _ &c).
       ex
-        (Ordered.order.strict.irreflexivity (compare := Rational.compare) _
-          (Rational.order.strict.transitivity _ _ _ &l &mo))
+        (Ordered.Law.order.strict.irreflexivity (compare := Rational.compare) _
+          (Rational.Law.order.strict.transitivity _ _ _ &l &mo))
         quodlibet.
   - lemma above : (Rational.Zero <= &qx)%q.
     {
@@ -10905,8 +10915,8 @@ Proof.
         ipso (&nonpositive _ _).
     }
     ex
-      (Ordered.order.strict.irreflexivity (compare := Rational.compare) _
-        (Closure.Reflexive.left.absorption &above (Closure.Reflexive.right.absorption &l &below)))
+      (Ordered.Law.order.strict.irreflexivity (compare := Rational.compare) _
+        (Closure.Reflexive.Law.left.absorption &above (Closure.Reflexive.Law.right.absorption &l &below)))
       quodlibet.
   - quod idem est.
   - match
@@ -10928,15 +10938,15 @@ Proof.
       ex (&unequal (modus aequans &equality, &equal)) quodlibet.
     + let proof mo := magnitude.reversal _ _ _ _ _ _ &tx &fx &fy (&flip _ _ &c).
       ex
-        (Ordered.order.strict.irreflexivity (compare := Rational.compare) _
-          (Rational.order.strict.transitivity _ _ _ &l &mo))
+        (Ordered.Law.order.strict.irreflexivity (compare := Rational.compare) _
+          (Rational.Law.order.strict.transitivity _ _ _ &l &mo))
         quodlibet.
 Qed.
 
 (* Two finite numbers in this order are in the numeric order, but for -0
  * before +0, which are one number.
  *)
-(* IEEE754.Model.comparison.totalOrder.monotonicity *)
+(* IEEE754.Model.Law.comparison.totalOrder.monotonicity *)
 Theorem monotonicity
   : forall (x : T) (y : T) (qx : Rational) (qy : Rational),
       convert.into.rational x = Some qx
@@ -11047,7 +11057,7 @@ Proof.
   - ex &l quodlibet.
   - match (&negative &x &qx &hx &sx) with | nx | zx end;
       match (&positive &y &qy &hy &sy) with | py | zy end.
-    + ipso (disjoin (Rational.order.strict.transitivity _ _ _ &nx &py), _).
+    + ipso (disjoin (Rational.Law.order.strict.transitivity _ _ _ &nx &py), _).
     + match &zy with | ey ty' end.
       leibniz &ey in |- *.
       ipso (disjoin &nx, _).
@@ -11061,7 +11071,7 @@ Proof.
 Qed.
 
 (* -0 comes before +0, which the numeric order holds equal. *)
-(* IEEE754.Model.comparison.totalOrder.zero *)
+(* IEEE754.Model.Law.comparison.totalOrder.zero *)
 Theorem zero : compare.totalOrder zero.negative zero.positive = Comparison.Less.
 Proof.
   match
@@ -11082,9 +11092,9 @@ Qed.
 (* A NaN lies beyond the infinity of its sign, its exponent field being all
  * ones and its payload not zero.
  *)
-Module nan. (* IEEE754.Model.comparison.totalOrder.nan *)
+Module nan. (* IEEE754.Model.Law.comparison.totalOrder.nan *)
 
-(* IEEE754.Model.comparison.totalOrder.nan.positive *)
+(* IEEE754.Model.Law.comparison.totalOrder.nan.positive *)
 Theorem positive
   : forall (x : T),
       test.nan x = true
@@ -11111,7 +11121,7 @@ Proof.
     - let proof c : Nat.Fast.compare (F.bias :: 1)%nat_fast &q = Comparison.Greater := &c.
       lemma reversed : Nat.Fast.compare &q (F.bias :: 1)%nat_fast = Comparison.Less.
       {
-        leibniz (Nat.Fast.comparison.antisymmetry &q (F.bias :: 1)%nat_fast), &c in |- *.
+        leibniz (Nat.Fast.Law.comparison.antisymmetry &q (F.bias :: 1)%nat_fast), &c in |- *.
         quod idem est.
       }
       ex (&l &reversed) quodlibet.
@@ -11146,7 +11156,7 @@ Proof.
   - ex &h quodlibet.
 Qed.
 
-(* IEEE754.Model.comparison.totalOrder.nan.negative *)
+(* IEEE754.Model.Law.comparison.totalOrder.nan.negative *)
 Theorem negative
   : forall (x : T),
       test.nan x = true
@@ -11173,7 +11183,7 @@ Proof.
     - let proof c : Nat.Fast.compare (F.bias :: 1)%nat_fast &q = Comparison.Greater := &c.
       lemma reversed : Nat.Fast.compare &q (F.bias :: 1)%nat_fast = Comparison.Less.
       {
-        leibniz (Nat.Fast.comparison.antisymmetry &q (F.bias :: 1)%nat_fast), &c in |- *.
+        leibniz (Nat.Fast.Law.comparison.antisymmetry &q (F.bias :: 1)%nat_fast), &c in |- *.
         quod idem est.
       }
       ex (&l &reversed) quodlibet.
@@ -11208,15 +11218,15 @@ Proof.
   - ex &h quodlibet.
 Qed.
 
-End nan. (* IEEE754.Model.comparison.totalOrder.nan *)
+End nan. (* IEEE754.Model.Law.comparison.totalOrder.nan *)
 
-End totalOrder. (* IEEE754.Model.comparison.totalOrder *)
+End totalOrder. (* IEEE754.Model.Law.comparison.totalOrder *)
 
 (* The laws of IEEE 754's comparison of values. *)
-Module numeric. (* IEEE754.Model.comparison.numeric *)
+Module numeric. (* IEEE754.Model.Law.comparison.numeric *)
 
 (* A NaN is unordered against everything, itself included. *)
-(* IEEE754.Model.comparison.numeric.nan *)
+(* IEEE754.Model.Law.comparison.numeric.nan *)
 Theorem nan
   : forall (x : T) (y : T), test.nan x = true \/ test.nan y = true -> compare.numeric x y = None.
 Proof.
@@ -11234,7 +11244,7 @@ Qed.
 (* On two finite numbers the comparison of values is that of their rational
  * values: -0 and +0 are equal, and every other pair is in [totalOrder].
  *)
-(* IEEE754.Model.comparison.numeric.agreement *)
+(* IEEE754.Model.Law.comparison.numeric.agreement *)
 Theorem agreement
   : forall (x : T) (y : T) (qx : Rational) (qy : Rational),
       convert.into.rational x = Some qx
@@ -11264,7 +11274,7 @@ Proof.
     match (convert.into.representation &z) with | s | s | s n a | s m e a end |- r.
     - let proof v := narrowing.rational.zero &z &s &r.
       leibniz &v in &h.
-      ipso (symm (Option.some.injectivity &h)).
+      ipso (symm (Option.Law.some.injectivity &h)).
     - match &s with | | end; ex &t quodlibet.
     - match (Representation.test.quiet &n) with | | end; ex &t quodlibet.
     - let w := Representation.test.bounds.normal &m &e in &t.
@@ -11279,7 +11289,7 @@ Proof.
   - match (test.zero &x) with | | end |- zx.
     + match (test.zero &y) with | | end |- zy.
       * leibniz (&zeroed &x &qx &hx &zx), (&zeroed &y &qy &hy &zy) in |- *.
-        leibniz (Ordered.comparison.reflexivity Rational.Zero) in |- *.
+        leibniz (Ordered.Law.comparison.reflexivity Rational.Zero) in |- *.
         quod idem est.
       * ex &zz quodlibet.
     + ex &zz quodlibet.
@@ -11293,14 +11303,14 @@ Proof.
       ex &zz quodlibet.
     }
     match (Rational.compare &qx &qy) with | | | end |- c.
-    + let proof lt := modus aequans (Ordered.comparison.strict.specification _ _), &c.
+    + let proof lt := modus aequans (Ordered.Law.comparison.strict.specification _ _), &c.
       leibniz (totalOrder.agreement &x &y &qx &qy &hx &hy &lt) in |- *.
       quod idem est.
-    + let proof same := modus aequans (Ordered.comparison.equality.specification _ _), &c.
+    + let proof same := modus aequans (Ordered.Law.comparison.equality.specification _ _), &c.
       match (compare.totalOrder &x &y) with | | | end |- d.
       * match (totalOrder.monotonicity &x &y &qx &qy &hx &hy &d) with | lt | both end.
         -- leibniz &same in &lt.
-          ex (Ordered.order.strict.irreflexivity (compare := Rational.compare) _ &lt) quodlibet.
+          ex (Ordered.Law.order.strict.irreflexivity (compare := Rational.compare) _ &lt) quodlibet.
         -- ex (&bothless &both) quodlibet.
       * quod idem est.
       * lemma reversed : compare.totalOrder &y &x = Comparison.Less.
@@ -11310,7 +11320,7 @@ Proof.
         }
         match (totalOrder.monotonicity &y &x &qy &qx &hy &hx &reversed) with | lt | both end.
         -- leibniz &same in &lt.
-          ex (Ordered.order.strict.irreflexivity (compare := Rational.compare) _ &lt) quodlibet.
+          ex (Ordered.Law.order.strict.irreflexivity (compare := Rational.compare) _ &lt) quodlibet.
         -- match &both with | zy zx end.
           ex (&bothless (conjoin &zx, &zy)) quodlibet.
     + lemma flipped : Rational.compare &qy &qx = Comparison.Less.
@@ -11318,14 +11328,14 @@ Proof.
         leibniz (Ordered.antisymmetry &qy &qx), &c in |- *.
         quod idem est.
       }
-      let proof lt := modus aequans (Ordered.comparison.strict.specification _ _), &flipped.
+      let proof lt := modus aequans (Ordered.Law.comparison.strict.specification _ _), &flipped.
       let proof up := totalOrder.agreement &y &x &qy &qx &hy &hx &lt.
       leibniz (totalOrder.antisymmetry &x &y), &up in |- *.
       quod idem est.
 Qed.
 
 (* Every value but a NaN equals itself, an infinity included. *)
-(* IEEE754.Model.comparison.numeric.reflexivity *)
+(* IEEE754.Model.Law.comparison.numeric.reflexivity *)
 Theorem reflexivity
   : forall (x : T), test.nan x = false -> compare.numeric x x = Some Comparison.Equal.
 Proof.
@@ -11340,7 +11350,7 @@ Proof.
 Qed.
 
 (* Swapping the two sides transposes the answer, [None] staying [None]. *)
-(* IEEE754.Model.comparison.numeric.antisymmetry *)
+(* IEEE754.Model.Law.comparison.numeric.antisymmetry *)
 Theorem antisymmetry
   : forall (x : T) (y : T),
       compare.numeric x y = Option.map Comparison.transpose (compare.numeric y x).
@@ -11361,9 +11371,9 @@ Qed.
 (* An infinity ends the comparison of values: +inf lies above every value but
  * itself and a NaN, -inf below.
  *)
-Module infinity. (* IEEE754.Model.comparison.numeric.infinity *)
+Module infinity. (* IEEE754.Model.Law.comparison.numeric.infinity *)
 
-(* IEEE754.Model.comparison.numeric.infinity.positive *)
+(* IEEE754.Model.Law.comparison.numeric.infinity.positive *)
 Theorem positive
   : forall (x : T),
       test.nan x = false
@@ -11405,7 +11415,7 @@ Proof.
       = Nat0.Fast.Positive (F.bias :: 1)%nat_fast
     := &ei.
   match &classified with | ni zi end.
-  match (Bool.conjunction.annihilation (test.zero &x)) with | za zb end.
+  match (Bool.Law.conjunction.annihilation (test.zero &x)) with | za zb end.
   simpl compare.numeric in |- *.
   leibniz &h, &ni in |- *.
   simpl Bool.or in |- *.
@@ -11451,7 +11461,7 @@ Proof.
       * ipso (disjoin _, (refl _)).
 Qed.
 
-(* IEEE754.Model.comparison.numeric.infinity.negative *)
+(* IEEE754.Model.Law.comparison.numeric.infinity.negative *)
 Theorem negative
   : forall (x : T),
       test.nan x = false
@@ -11493,7 +11503,7 @@ Proof.
       = Nat0.Fast.Positive (F.bias :: 1)%nat_fast
     := &ei.
   match &classified with | ni zi end.
-  match (Bool.conjunction.annihilation (test.zero &x)) with | za zb end.
+  match (Bool.Law.conjunction.annihilation (test.zero &x)) with | za zb end.
   simpl compare.numeric in |- *.
   leibniz &ni, &h in |- *.
   simpl Bool.or in |- *.
@@ -11539,10 +11549,12 @@ Proof.
                 (field.significand.trailing (convert.into.bits infinity.negative)) &pl))).
 Qed.
 
-End infinity. (* IEEE754.Model.comparison.numeric.infinity *)
+End infinity. (* IEEE754.Model.Law.comparison.numeric.infinity *)
 
-End numeric. (* IEEE754.Model.comparison.numeric *)
+End numeric. (* IEEE754.Model.Law.comparison.numeric *)
 
-End comparison. (* IEEE754.Model.comparison *)
+End comparison. (* IEEE754.Model.Law.comparison *)
+
+End Law. (* IEEE754.Model.Law *)
 
 End Model. (* IEEE754.Model *)

@@ -171,11 +171,13 @@ End from. (* List.Heterogeneous.convert.from *)
 
 End convert. (* List.Heterogeneous.convert *)
 
-Module conversion. (* List.Heterogeneous.conversion *)
+Module Law. (* List.Heterogeneous.Law *)
 
-Module product. (* List.Heterogeneous.conversion.product *)
+Module conversion. (* List.Heterogeneous.Law.conversion *)
 
-(* List.Heterogeneous.conversion.product.retraction *)
+Module product. (* List.Heterogeneous.Law.conversion.product *)
+
+(* List.Heterogeneous.Law.conversion.product.retraction *)
 Theorem retraction
   : forall {A : Type} {B : Type} (p : Product A B),
       convert.into.product (convert.from.product p) = p.
@@ -185,7 +187,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* List.Heterogeneous.conversion.product.section *)
+(* List.Heterogeneous.Law.conversion.product.section *)
 Theorem section
   : forall {A : Type} {B : Type} (x : Heterogeneous (A :: B :: [])),
       convert.from.product (convert.into.product x) = x.
@@ -197,13 +199,13 @@ Proof.
   quod idem est.
 Qed.
 
-End product. (* List.Heterogeneous.conversion.product *)
+End product. (* List.Heterogeneous.Law.conversion.product *)
 
-End conversion. (* List.Heterogeneous.conversion *)
+End conversion. (* List.Heterogeneous.Law.conversion *)
 
-Module retrieval. (* List.Heterogeneous.retrieval *)
+Module retrieval. (* List.Heterogeneous.Law.retrieval *)
 
-(* List.Heterogeneous.retrieval.first *)
+(* List.Heterogeneous.Law.retrieval.first *)
 Theorem first
   : forall {A : Type} {types : List Type} (a : A) (x : Heterogeneous types),
       get (types := A :: types) (Product.introduction a x) Nat0.Zero = Some a.
@@ -212,7 +214,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* List.Heterogeneous.retrieval.boundary *)
+(* List.Heterogeneous.Law.retrieval.boundary *)
 Theorem boundary
   : forall {types : List Type} (x : Heterogeneous types),
       get x (Nat0.Fast.convert.into.nat0 (List.length types)) = None.
@@ -227,7 +229,7 @@ Proof.
       : Nat0.Fast.convert.into.nat0 (List.length (&A :: &types'))
         = Nat0.increment (Nat0.Fast.convert.into.nat0 (List.length &types')).
     {
-      ipso (Nat0.Fast.conversion.incrementation (List.length &types')).
+      ipso (Nat0.Fast.Law.conversion.incrementation (List.length &types')).
     }
     leibniz &cons in |- *.
     match (Nat0.Fast.convert.into.nat0 (List.length &types')) with | | p end.
@@ -237,13 +239,13 @@ Proof.
       ipso (&IH &x').
 Qed.
 
-End retrieval. (* List.Heterogeneous.retrieval *)
+End retrieval. (* List.Heterogeneous.Law.retrieval *)
 
-Module concatenation. (* List.Heterogeneous.concatenation *)
+Module concatenation. (* List.Heterogeneous.Law.concatenation *)
 
-Module inversion. (* List.Heterogeneous.concatenation.inversion *)
+Module inversion. (* List.Heterogeneous.Law.concatenation.inversion *)
 
-(* List.Heterogeneous.concatenation.inversion.splitting *)
+(* List.Heterogeneous.Law.concatenation.inversion.splitting *)
 Theorem splitting
   : forall {types1 : List Type} {types2 : List Type} (z : Heterogeneous (types1 ++ types2)),
       concat (Product.first (split z)) (Product.second (split z)) = z.
@@ -265,15 +267,15 @@ Proof.
     quod idem est.
 Qed.
 
-End inversion. (* List.Heterogeneous.concatenation.inversion *)
+End inversion. (* List.Heterogeneous.Law.concatenation.inversion *)
 
-End concatenation. (* List.Heterogeneous.concatenation *)
+End concatenation. (* List.Heterogeneous.Law.concatenation *)
 
-Module splitting. (* List.Heterogeneous.splitting *)
+Module splitting. (* List.Heterogeneous.Law.splitting *)
 
-Module inversion. (* List.Heterogeneous.splitting.inversion *)
+Module inversion. (* List.Heterogeneous.Law.splitting.inversion *)
 
-(* List.Heterogeneous.splitting.inversion.concatenation *)
+(* List.Heterogeneous.Law.splitting.inversion.concatenation *)
 Theorem concatenation
   : forall {types1 : List Type} {types2 : List Type}
       (x : Heterogeneous types1) (y : Heterogeneous types2),
@@ -291,9 +293,11 @@ Proof.
     quod idem est.
 Qed.
 
-End inversion. (* List.Heterogeneous.splitting.inversion *)
+End inversion. (* List.Heterogeneous.Law.splitting.inversion *)
 
-End splitting. (* List.Heterogeneous.splitting *)
+End splitting. (* List.Heterogeneous.Law.splitting *)
+
+End Law. (* List.Heterogeneous.Law *)
 
 End Heterogeneous. (* List.Heterogeneous *)
 

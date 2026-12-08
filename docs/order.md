@@ -11,7 +11,7 @@ An order is a relation that says which of two values comes first. `theories/Rela
 - **A name is the order and its adjectives.** `Order.Partial` is a partial order, and the strict form sits inside the other: `Order.Partial.Strict` is a strict partial order.
 - **An order class adds no law.** Each is a name for properties held together, so each gives the fields of those properties: `Transitive.transitivity`, `Total.totality`.
 - **`Ordered` is where the orders of the library come from.** One instance of it gives a type its `<`, its `<=`, and every order class.
-- **The laws that follow from a class stand in its file**, under its name. `Search _ inside Order.` lists those of the order classes.
+- **The laws that follow from a class stand in its file**, in its module `Law`. `Search _ inside Order.` lists those of the order classes.
 
 `From Principia Require Import Relation.Order` brings the order classes, and `Types.Typeclass.Ordered` brings `Ordered`. Each section below gives the problem a class answers, what it holds, and what it does not give. The examples are in `Nat0`, under the key `%n0`.
 
@@ -45,7 +45,7 @@ Definition asymmetry_of_strings
   := fun (s : Ascii.String) (t : Ascii.String) . asymmetry s t.
 ```
 
-`asymmetry` names no type: from `x < y` and `y < x`, transitivity gives `x < x`, which irreflexivity refuses. `asymmetry_of_numbers` and `asymmetry_of_strings` are that proof at `Nat0` and at `Ascii.String`, the strict partial order of each found through its `Ordered` instance. The library states the same fact as `Order.Partial.Strict.asymmetry`.
+`asymmetry` names no type: from `x < y` and `y < x`, transitivity gives `x < x`, which irreflexivity refuses. `asymmetry_of_numbers` and `asymmetry_of_strings` are that proof at `Nat0` and at `Ascii.String`, the strict partial order of each found through its `Ordered` instance. The library states the same fact as `Order.Partial.Strict.Law.asymmetry`.
 
 ---
 
@@ -93,7 +93,7 @@ Definition asymmetry_of_strings
 
 - **The problem.** A strict order gives `<`, and a proof keeps needing `<=` beside it: `n <= n` holds where `n < n` does not. Defining `<=` for each order and proving its laws there repeats one argument once per order.
 - **The definition.** `Closure.Reflexive R x y`, in `theories/Relation/Closure.v`, is `x = y \/ R x y`: `R` with every value put below itself. Every ordered type defines its `<=` so: `Nat0.LessThanOrEqualTo` is `Closure.Reflexive Nat0.LessThan`.
-- **What it gives.** The closure of a strict partial order is an `Order.Partial`, and the closure of a strict total order is an `Order.Total`, each by an instance. The laws that mix `<` and `<=`, such as `Closure.Reflexive.left.absorption`, which gives `l < n` from `l <= m` and `m < n`, stand in the same file and serve every ordered type.
+- **What it gives.** The closure of a strict partial order is an `Order.Partial`, and the closure of a strict total order is an `Order.Total`, each by an instance. The laws that mix `<` and `<=`, such as `Closure.Reflexive.Law.left.absorption`, which gives `l < n` from `l <= m` and `m < n`, stand in the same file and serve every ordered type.
 - **What it does not say.** That `R` is an order. Each law asks only for the properties of `R` it uses.
 
 ---
@@ -113,7 +113,7 @@ Definition asymmetry_of_strings
   - `Ordered.specification`: `(compare m n = Comparison.Less <-> lt m n) /\ (compare m n = Comparison.Equal <-> m = n)`;
   - `Ordered.antisymmetry`: `compare m n = Comparison.transpose (compare n m)`, the answer turned round when the arguments are.
 - **What an instance gives.** The `<=` of the type, which is `Closure.Reflexive lt`; the tests that answer a `Bool`, named by the type, such as `Nat0.less_than 3 5` and `Nat0.equal_to 5 5`; and the `min` and the `max` of two values.
-- **In a proof.** A computed answer becomes a proposition through the laws: `Ordered.comparison.strict.specification 3 5` states `Nat0.compare 3 5 = Comparison.Less <-> 3 < 5`, and the left side holds by computation. `Ordered.order.reflection` does the same for `less_than_or_equal_to` and `<=`.
+- **In a proof.** A computed answer becomes a proposition through the laws: `Ordered.Law.comparison.strict.specification 3 5` states `Nat0.compare 3 5 = Comparison.Less <-> 3 < 5`, and the left side holds by computation. `Ordered.Law.order.reflection` does the same for `less_than_or_equal_to` and `<=`.
 - **What it does not say.** Anything of an order that is not total: `Nat0.Divides` has no `Ordered` instance, since no `compare` could answer for `2` and `3`. And a type built from others is ordered only through theirs: a list is ordered where its elements are, and the sorted containers, such as `Menge.Sorted`, have no order.
 
 ---
@@ -129,4 +129,4 @@ Definition asymmetry_of_strings
 
 ---
 
-*Last revision: 2026-12-05*
+*Last revision: 2026-12-08*

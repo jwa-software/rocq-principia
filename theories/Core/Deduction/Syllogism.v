@@ -12,16 +12,18 @@ From Principia Require Import Tactic.All.
  * a syllogism from the propositional rules of the other files here.
  *
  * No type is declared for the subject, so the module carries the name by
- * itself; its laws read [Syllogism.Barbara]. A law that is a proper name
+ * itself; its laws read [Syllogism.Law.Barbara]. A law that is a proper name
  * keeps its capital, which also tells the law apart from the tactic that
  * applies it.
  *)
 Module Syllogism. (* Syllogism *)
 
+Module Law. (* Syllogism.Law *)
+
 (* Barbara: every M is P, every S is M, so every S is P. The name's three
  * [a]s are the three universal affirmative propositions.
  *)
-(* Syllogism.Barbara *)
+(* Syllogism.Law.Barbara *)
 Theorem Barbara
   : forall {A : Type} {S : A -> Prop} {M : A -> Prop} {P : A -> Prop},
       (forall (x : A), M x -> P x) ->
@@ -43,5 +45,7 @@ Proof.
 
   ipso facto.
 Qed.
+
+End Law. (* Syllogism.Law *)
 
 End Syllogism. (* Syllogism *)

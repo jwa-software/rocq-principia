@@ -148,13 +148,21 @@ Definition restrict := fun {K : Type} {V : Type} (compare : K -> K -> Comparison
   | Interval.Bound.Unbounded => above
   end.
 
-Module insertion. (* Map.Sorted.tree.insertion *)
+End tree. (* Map.Sorted.tree *)
+
+Module Law1. (* Map.Sorted.Law *)
+
+Module tree. (* Map.Sorted.Law.tree *)
+
+Import Map.Sorted.tree.
+
+Module insertion. (* Map.Sorted.Law.tree.insertion *)
 
 (* The keys of the tree after [insert] are the keys before with
  * [Tree.Avl.insert] applied. A replaced pair keeps the key it had, and [C] is
  * what makes the two keys equal.
  *)
-(* Map.Sorted.tree.insertion.projection *)
+(* Map.Sorted.Law.tree.insertion.projection *)
 Theorem projection
   : forall {K : Type} {V : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop},
       Ordered compare lt ->
@@ -165,28 +173,28 @@ Proof.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per Tree.Avl.induction.
   - simpl insert in |- *.
     leibniz
-      (Tree.Avl.mapping.commutation.construction
+      (Tree.Avl.Law.mapping.commutation.construction
         Product.first Tree.Avl.Leaf (Product.introduction &k &v) Tree.Avl.Leaf)
       in |- *.
     quod idem est.
   - simpl in |- *.
     match (&compare &k (Product.first &b)) with | | | end |- c.
     + leibniz
-        (Tree.Avl.mapping.commutation.balancing Product.first (insert &compare &k &v &l) &b &r), &IHl
+        (Tree.Avl.Law.mapping.commutation.balancing Product.first (insert &compare &k &v &l) &b &r), &IHl
         in |- *.
       quod idem est.
     + let proof e
-        := modus aequans (Ordered.comparison.equality.specification &k (Product.first &b)), &c.
+        := modus aequans (Ordered.Law.comparison.equality.specification &k (Product.first &b)), &c.
       simpl in |- *.
       leibniz &e in |- *.
       quod idem est.
     + leibniz
-        (Tree.Avl.mapping.commutation.balancing Product.first &l &b (insert &compare &k &v &r)), &IHr
+        (Tree.Avl.Law.mapping.commutation.balancing Product.first &l &b (insert &compare &k &v &r)), &IHr
         in |- *.
       quod idem est.
 Qed.
 
-(* Map.Sorted.tree.insertion.validity *)
+(* Map.Sorted.Law.tree.insertion.validity *)
 Theorem validity
   : forall {K : Type} {V : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop},
       Ordered compare lt ->
@@ -197,22 +205,22 @@ Proof.
   intros K V compare lt C k v t p.
   leibniz (tree.insertion.projection &C &k &v &t) in |- *.
   let proof parts
-    := Biconditional.forward.elimination
-        (Tree.Avl.validity.reflection &C (Tree.Avl.map Product.first &t)) &p.
+    := Biconditional.Law.forward.elimination
+        (Tree.Avl.Law.validity.reflection &C (Tree.Avl.map Product.first &t)) &p.
   match &parts with | m rest end.
   match &rest with | b o end.
   ipso
-    (Biconditional.backward.elimination
-      (Tree.Avl.validity.reflection &C (Tree.Avl.insert &compare &k (Tree.Avl.map Product.first &t)))
-      (conjoin (Tree.Avl.insertion.preservation.measurement &compare &k (Tree.Avl.map Product.first &t) &m),
-        (conjoin (Tree.Avl.insertion.preservation.balance &compare &k (Tree.Avl.map Product.first &t) &m &b),
-          (Tree.Avl.insertion.preservation.order &C &k (Tree.Avl.map Product.first &t) &o)))).
+    (Biconditional.Law.backward.elimination
+      (Tree.Avl.Law.validity.reflection &C (Tree.Avl.insert &compare &k (Tree.Avl.map Product.first &t)))
+      (conjoin (Tree.Avl.Law.insertion.preservation.measurement &compare &k (Tree.Avl.map Product.first &t) &m),
+        (conjoin (Tree.Avl.Law.insertion.preservation.balance &compare &k (Tree.Avl.map Product.first &t) &m &b),
+          (Tree.Avl.Law.insertion.preservation.order &C &k (Tree.Avl.map Product.first &t) &o)))).
 Qed.
 
 (* On a tree whose keys are ordered, the pairs after [insert] are the new
  * pair and those before whose key differs: no other pair has the key.
  *)
-(* Map.Sorted.tree.insertion.membership *)
+(* Map.Sorted.Law.tree.insertion.membership *)
 Theorem membership
   : forall {K : Type} {V : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop},
       Ordered compare lt ->
@@ -247,14 +255,14 @@ Proof.
     match &o0 with | al rest end.
     match &rest with | ar rest' end.
     match &rest' with | ol or end.
-    modus aequans (Tree.Binary.quantification.all.specification _ _), &al |- below.
-    modus aequans (Tree.Binary.quantification.all.specification _ _), &ar |- above.
+    modus aequans (Tree.Binary.Law.quantification.all.specification _ _), &al |- below.
+    modus aequans (Tree.Binary.Law.quantification.all.specification _ _), &ar |- above.
     simpl in |- *.
     match (&compare &k &bk) with | | | end |- c.
-    + let proof lk := modus aequans (Ordered.comparison.strict.specification &k &bk), &c.
+    + let proof lk := modus aequans (Ordered.Law.comparison.strict.specification &k &bk), &c.
       let proof il := &IHl &ol.
       let proof bm
-        := Tree.Avl.balancing.membership (insert &compare &k &v &l) (Product.introduction &bk &bv) &r &p.
+        := Tree.Avl.Law.balancing.membership (insert &compare &k &v &l) (Product.introduction &bk &bv) &r &p.
       simpl Tree.Avl.node in &bm.
       simpl in &bm.
       divide et impera.
@@ -273,7 +281,7 @@ Proof.
                 leibniz &eb in &e.
                 simpl in &e.
                 leibniz &e in &lk.
-                ex (Ordered.order.strict.irreflexivity &k &lk) quodlibet.
+                ex (Ordered.Law.order.strict.irreflexivity &k &lk) quodlibet.
               }
               ipso (disjoin _, (conjoin (disjoin _, (disjoin &eb, _)), &ne)).
           ++ lemma ne : ~ (Product.first &p = &k).
@@ -281,9 +289,9 @@ Proof.
                 intro e.
                 let proof ka
                   := &above (Product.first &p)
-                      (Tree.Avl.mapping.preservation.membership Product.first &p &r &cr).
+                      (Tree.Avl.Law.mapping.preservation.membership Product.first &p &r &cr).
                 leibniz &e in &ka.
-                ex (Order.Partial.Strict.asymmetry &k &bk &lk &ka) quodlibet.
+                ex (Order.Partial.Strict.Law.asymmetry &k &bk &lk &ka) quodlibet.
               }
               ipso (disjoin _, (conjoin (disjoin _, (disjoin _, &cr)), &ne)).
       * intro x.
@@ -295,7 +303,7 @@ Proof.
           ++ modus aequans &il, (disjoin _, (conjoin &cl, &ne)) |- ci.
               ipso (modus aequans &bm, (disjoin &ci, _)).
           ++ ipso (modus aequans &bm, (disjoin _, &d')).
-    + let proof ek := modus aequans (Ordered.comparison.equality.specification &k &bk), &c.
+    + let proof ek := modus aequans (Ordered.Law.comparison.equality.specification &k &bk), &c.
       leibniz <- &ek in &below, &above |- *.
       simpl in |- *.
       divide et impera.
@@ -306,9 +314,9 @@ Proof.
             intro e.
             let proof kl
               := &below (Product.first &p)
-                  (Tree.Avl.mapping.preservation.membership Product.first &p &l &cl).
+                  (Tree.Avl.Law.mapping.preservation.membership Product.first &p &l &cl).
             leibniz &e in &kl.
-            ex (Ordered.order.strict.irreflexivity &k &kl) quodlibet.
+            ex (Ordered.Law.order.strict.irreflexivity &k &kl) quodlibet.
           }
           ipso (disjoin _, (conjoin (disjoin &cl, _), &ne)).
         -- match &x' with | e | cr end.
@@ -318,9 +326,9 @@ Proof.
                 intro e.
                 let proof ka
                   := &above (Product.first &p)
-                      (Tree.Avl.mapping.preservation.membership Product.first &p &r &cr).
+                      (Tree.Avl.Law.mapping.preservation.membership Product.first &p &r &cr).
                 leibniz &e in &ka.
-                ex (Ordered.order.strict.irreflexivity &k &ka) quodlibet.
+                ex (Ordered.Law.order.strict.irreflexivity &k &ka) quodlibet.
               }
               ipso (disjoin _, (conjoin (disjoin _, (disjoin _, &cr)), &ne)).
       * intro x.
@@ -333,10 +341,10 @@ Proof.
               ** ex (&ne (congru Product.first, &eb)) quodlibet.
               ** ipso (disjoin _, (disjoin _, &cr)).
     + let proof gk
-        := modus aequans (Ordered.comparison.strict.transposition.specification &k &bk), &c.
+        := modus aequans (Ordered.Law.comparison.strict.transposition.specification &k &bk), &c.
       let proof ir := &IHr &or.
       let proof bm
-        := Tree.Avl.balancing.membership &l (Product.introduction &bk &bv) (insert &compare &k &v &r) &p.
+        := Tree.Avl.Law.balancing.membership &l (Product.introduction &bk &bv) (insert &compare &k &v &r) &p.
       simpl Tree.Avl.node in &bm.
       simpl in &bm.
       divide et impera.
@@ -348,9 +356,9 @@ Proof.
             intro e.
             let proof kl
               := &below (Product.first &p)
-                  (Tree.Avl.mapping.preservation.membership Product.first &p &l &cl).
+                  (Tree.Avl.Law.mapping.preservation.membership Product.first &p &l &cl).
             leibniz &e in &kl.
-            ex (Order.Partial.Strict.asymmetry &bk &k &gk &kl) quodlibet.
+            ex (Order.Partial.Strict.Law.asymmetry &bk &k &gk &kl) quodlibet.
           }
           ipso (disjoin _, (conjoin (disjoin &cl, _), &ne)).
         -- match &y' with | eb | ci end.
@@ -360,7 +368,7 @@ Proof.
                 leibniz &eb in &e.
                 simpl in &e.
                 leibniz &e in &gk.
-                ex (Ordered.order.strict.irreflexivity &k &gk) quodlibet.
+                ex (Ordered.Law.order.strict.irreflexivity &k &gk) quodlibet.
               }
               ipso (disjoin _, (conjoin (disjoin _, (disjoin &eb, _)), &ne)).
           ++ modus aequans &ir, &ci |- z.
@@ -381,11 +389,11 @@ Proof.
                 ipso (modus aequans &bm, (disjoin _, (disjoin _, &ci))).
 Qed.
 
-End insertion. (* Map.Sorted.tree.insertion *)
+End insertion. (* Map.Sorted.Law.tree.insertion *)
 
-Module removal. (* Map.Sorted.tree.removal *)
+Module removal. (* Map.Sorted.Law.tree.removal *)
 
-(* Map.Sorted.tree.removal.projection *)
+(* Map.Sorted.Law.tree.removal.projection *)
 Theorem projection
   : forall {K : Type} {V : Type} (compare : K -> K -> Comparison) (k : K) (t : Tree.Avl (Product K V)),
       Tree.Avl.map Product.first (remove compare k t) = Tree.Avl.remove compare k (Tree.Avl.map Product.first t).
@@ -396,17 +404,17 @@ Proof.
   - simpl in |- *.
     match (&compare &k (Product.first &b)) with | | | end.
     + leibniz
-        (Tree.Avl.mapping.commutation.balancing Product.first (remove &compare &k &l) &b &r), &IHl
+        (Tree.Avl.Law.mapping.commutation.balancing Product.first (remove &compare &k &l) &b &r), &IHl
         in |- *.
       quod idem est.
-    + ipso (Tree.Avl.mapping.commutation.joining Product.first &l &r).
+    + ipso (Tree.Avl.Law.mapping.commutation.joining Product.first &l &r).
     + leibniz
-        (Tree.Avl.mapping.commutation.balancing Product.first &l &b (remove &compare &k &r)), &IHr
+        (Tree.Avl.Law.mapping.commutation.balancing Product.first &l &b (remove &compare &k &r)), &IHr
         in |- *.
       quod idem est.
 Qed.
 
-(* Map.Sorted.tree.removal.validity *)
+(* Map.Sorted.Law.tree.removal.validity *)
 Theorem validity
   : forall {K : Type} {V : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop},
       Ordered compare lt ->
@@ -417,22 +425,22 @@ Proof.
   intros K V compare lt C k t p.
   leibniz (tree.removal.projection &compare &k &t) in |- *.
   let proof parts
-    := Biconditional.forward.elimination
-        (Tree.Avl.validity.reflection &C (Tree.Avl.map Product.first &t)) &p.
+    := Biconditional.Law.forward.elimination
+        (Tree.Avl.Law.validity.reflection &C (Tree.Avl.map Product.first &t)) &p.
   match &parts with | m rest end.
   match &rest with | b o end.
   ipso
-    (Biconditional.backward.elimination
-      (Tree.Avl.validity.reflection &C (Tree.Avl.remove &compare &k (Tree.Avl.map Product.first &t)))
-      (conjoin (Tree.Avl.removal.preservation.measurement &compare &k (Tree.Avl.map Product.first &t) &m),
-        (conjoin (Tree.Avl.removal.preservation.balance &compare &k (Tree.Avl.map Product.first &t) &m &b),
-          (Tree.Avl.removal.preservation.order &C &k (Tree.Avl.map Product.first &t) &o)))).
+    (Biconditional.Law.backward.elimination
+      (Tree.Avl.Law.validity.reflection &C (Tree.Avl.remove &compare &k (Tree.Avl.map Product.first &t)))
+      (conjoin (Tree.Avl.Law.removal.preservation.measurement &compare &k (Tree.Avl.map Product.first &t) &m),
+        (conjoin (Tree.Avl.Law.removal.preservation.balance &compare &k (Tree.Avl.map Product.first &t) &m &b),
+          (Tree.Avl.Law.removal.preservation.order &C &k (Tree.Avl.map Product.first &t) &o)))).
 Qed.
 
 (* On a tree whose keys are ordered, the pairs after [remove] are those
  * before whose key differs: no other pair had the key.
  *)
-(* Map.Sorted.tree.removal.membership *)
+(* Map.Sorted.Law.tree.removal.membership *)
 Theorem membership
   : forall {K : Type} {V : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop},
       Ordered compare lt ->
@@ -459,14 +467,14 @@ Proof.
     match &o0 with | al rest end.
     match &rest with | ar rest' end.
     match &rest' with | ol or end.
-    modus aequans (Tree.Binary.quantification.all.specification _ _), &al |- below.
-    modus aequans (Tree.Binary.quantification.all.specification _ _), &ar |- above.
+    modus aequans (Tree.Binary.Law.quantification.all.specification _ _), &al |- below.
+    modus aequans (Tree.Binary.Law.quantification.all.specification _ _), &ar |- above.
     simpl in |- *.
     match (&compare &k &bk) with | | | end |- c.
-    + let proof lk := modus aequans (Ordered.comparison.strict.specification &k &bk), &c.
+    + let proof lk := modus aequans (Ordered.Law.comparison.strict.specification &k &bk), &c.
       let proof il := &IHl &ol.
       let proof bm
-        := Tree.Avl.balancing.membership (remove &compare &k &l) (Product.introduction &bk &bv) &r &p.
+        := Tree.Avl.Law.balancing.membership (remove &compare &k &l) (Product.introduction &bk &bv) &r &p.
       simpl Tree.Avl.node in &bm.
       simpl in &bm.
       divide et impera.
@@ -483,7 +491,7 @@ Proof.
                 leibniz &eb in &e.
                 simpl in &e.
                 leibniz &e in &lk.
-                ex (Ordered.order.strict.irreflexivity &k &lk) quodlibet.
+                ex (Ordered.Law.order.strict.irreflexivity &k &lk) quodlibet.
               }
               ipso (conjoin (disjoin _, (disjoin &eb, _)), &ne).
           ++ lemma ne : ~ (Product.first &p = &k).
@@ -491,9 +499,9 @@ Proof.
                 intro e.
                 let proof ka
                   := &above (Product.first &p)
-                      (Tree.Avl.mapping.preservation.membership Product.first &p &r &cr).
+                      (Tree.Avl.Law.mapping.preservation.membership Product.first &p &r &cr).
                 leibniz &e in &ka.
-                ex (Order.Partial.Strict.asymmetry &k &bk &lk &ka) quodlibet.
+                ex (Order.Partial.Strict.Law.asymmetry &k &bk &lk &ka) quodlibet.
               }
               ipso (conjoin (disjoin _, (disjoin _, &cr)), &ne).
       * intro x.
@@ -502,9 +510,9 @@ Proof.
         -- modus aequans &il, (conjoin &cl, &ne) |- ci.
           ipso (modus aequans &bm, (disjoin &ci, _)).
         -- ipso (modus aequans &bm, (disjoin _, &d')).
-    + let proof ek := modus aequans (Ordered.comparison.equality.specification &k &bk), &c.
+    + let proof ek := modus aequans (Ordered.Law.comparison.equality.specification &k &bk), &c.
       leibniz <- &ek in &below, &above |- *.
-      let proof jm := Tree.Avl.joining.membership &l &r &p.
+      let proof jm := Tree.Avl.Law.joining.membership &l &r &p.
       divide et impera.
       * intro x.
         modus aequans &jm, &x |- y.
@@ -514,9 +522,9 @@ Proof.
             intro e.
             let proof kl
               := &below (Product.first &p)
-                  (Tree.Avl.mapping.preservation.membership Product.first &p &l &cl).
+                  (Tree.Avl.Law.mapping.preservation.membership Product.first &p &l &cl).
             leibniz &e in &kl.
-            ex (Ordered.order.strict.irreflexivity &k &kl) quodlibet.
+            ex (Ordered.Law.order.strict.irreflexivity &k &kl) quodlibet.
           }
           ipso (conjoin (disjoin &cl, _), &ne).
         -- lemma ne : ~ (Product.first &p = &k).
@@ -524,9 +532,9 @@ Proof.
             intro e.
             let proof ka
               := &above (Product.first &p)
-                  (Tree.Avl.mapping.preservation.membership Product.first &p &r &cr).
+                  (Tree.Avl.Law.mapping.preservation.membership Product.first &p &r &cr).
             leibniz &e in &ka.
-            ex (Ordered.order.strict.irreflexivity &k &ka) quodlibet.
+            ex (Ordered.Law.order.strict.irreflexivity &k &ka) quodlibet.
           }
           ipso (conjoin (disjoin _, (disjoin _, &cr)), &ne).
       * intro x.
@@ -537,10 +545,10 @@ Proof.
           ++ ex (&ne (congru Product.first, &eb)) quodlibet.
           ++ ipso (modus aequans &jm, (disjoin _, &cr)).
     + let proof gk
-        := modus aequans (Ordered.comparison.strict.transposition.specification &k &bk), &c.
+        := modus aequans (Ordered.Law.comparison.strict.transposition.specification &k &bk), &c.
       let proof ir := &IHr &or.
       let proof bm
-        := Tree.Avl.balancing.membership &l (Product.introduction &bk &bv) (remove &compare &k &r) &p.
+        := Tree.Avl.Law.balancing.membership &l (Product.introduction &bk &bv) (remove &compare &k &r) &p.
       simpl Tree.Avl.node in &bm.
       simpl in &bm.
       divide et impera.
@@ -552,9 +560,9 @@ Proof.
             intro e.
             let proof kl
               := &below (Product.first &p)
-                  (Tree.Avl.mapping.preservation.membership Product.first &p &l &cl).
+                  (Tree.Avl.Law.mapping.preservation.membership Product.first &p &l &cl).
             leibniz &e in &kl.
-            ex (Order.Partial.Strict.asymmetry &bk &k &gk &kl) quodlibet.
+            ex (Order.Partial.Strict.Law.asymmetry &bk &k &gk &kl) quodlibet.
           }
           ipso (conjoin (disjoin &cl, _), &ne).
         -- match &y' with | eb | ci end.
@@ -564,7 +572,7 @@ Proof.
                 leibniz &eb in &e.
                 simpl in &e.
                 leibniz &e in &gk.
-                ex (Ordered.order.strict.irreflexivity &k &gk) quodlibet.
+                ex (Ordered.Law.order.strict.irreflexivity &k &gk) quodlibet.
               }
               ipso (conjoin (disjoin _, (disjoin &eb, _)), &ne).
           ++ modus aequans &ir, &ci |- z.
@@ -580,14 +588,14 @@ Proof.
               ipso (modus aequans &bm, (disjoin _, (disjoin _, &ci))).
 Qed.
 
-End removal. (* Map.Sorted.tree.removal *)
+End removal. (* Map.Sorted.Law.tree.removal *)
 
-Module search. (* Map.Sorted.tree.search *)
+Module search. (* Map.Sorted.Law.tree.search *)
 
 (* On a tree whose keys are ordered, [find] answers the membership of the
  * pair: the path the comparison picks is the only place the key can be.
  *)
-(* Map.Sorted.tree.search.specification *)
+(* Map.Sorted.Law.tree.search.specification *)
 Theorem specification
   : forall {K : Type} {V : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop},
       Ordered compare lt ->
@@ -615,8 +623,8 @@ Proof.
     match &rest' with | ol or end.
     simpl in |- *.
     match (&compare &k &bk) with | | | end |- c.
-    + modus aequans (Tree.Binary.quantification.all.specification _ _), &ar |- above.
-      let proof lk := modus aequans (Ordered.comparison.strict.specification &k &bk), &c.
+    + modus aequans (Tree.Binary.Law.quantification.all.specification _ _), &ar |- above.
+      let proof lk := modus aequans (Ordered.Law.comparison.strict.specification &k &bk), &c.
       divide et impera.
       * intro e.
         ipso (disjoin (modus aequans (&IHl &ol), &e), _).
@@ -626,40 +634,40 @@ Proof.
         -- match &d' with | eb | cr end.
           ++ let proof ek : &k = &bk := congru Product.first, &eb.
               leibniz &ek in &lk.
-              ex (Ordered.order.strict.irreflexivity &bk &lk) quodlibet.
+              ex (Ordered.Law.order.strict.irreflexivity &bk &lk) quodlibet.
           ++ let proof gk
                 := &above &k
-                    (Tree.Avl.mapping.preservation.membership
+                    (Tree.Avl.Law.mapping.preservation.membership
                       Product.first (Product.introduction &k &v) &r &cr).
-              ex (Order.Partial.Strict.asymmetry &k &bk &lk &gk) quodlibet.
-    + let proof ek := modus aequans (Ordered.comparison.equality.specification &k &bk), &c.
+              ex (Order.Partial.Strict.Law.asymmetry &k &bk &lk &gk) quodlibet.
+    + let proof ek := modus aequans (Ordered.Law.comparison.equality.specification &k &bk), &c.
       leibniz <- &ek in &al, &ar |- *.
-      modus aequans (Tree.Binary.quantification.all.specification _ _), &al |- below.
-      modus aequans (Tree.Binary.quantification.all.specification _ _), &ar |- above.
+      modus aequans (Tree.Binary.Law.quantification.all.specification _ _), &al |- below.
+      modus aequans (Tree.Binary.Law.quantification.all.specification _ _), &ar |- above.
       divide et impera.
       * intro s.
-        let proof ev := Option.some.injectivity &s.
+        let proof ev := Option.Law.some.injectivity &s.
         leibniz &ev in |- *.
         ipso (disjoin _, (disjoin (Identity.reflexivity _), _)).
       * intro d.
         match &d with | cl | d' end.
         -- let proof lk
             := &below &k
-                (Tree.Avl.mapping.preservation.membership
+                (Tree.Avl.Law.mapping.preservation.membership
                   Product.first (Product.introduction &k &v) &l &cl).
-          ex (Ordered.order.strict.irreflexivity &k &lk) quodlibet.
+          ex (Ordered.Law.order.strict.irreflexivity &k &lk) quodlibet.
         -- match &d' with | eb | cr end.
           ++ let proof ev : &v = &bv := congru Product.second, &eb.
               leibniz &ev in |- *.
               quod idem est.
           ++ let proof gk
                 := &above &k
-                    (Tree.Avl.mapping.preservation.membership
+                    (Tree.Avl.Law.mapping.preservation.membership
                       Product.first (Product.introduction &k &v) &r &cr).
-              ex (Ordered.order.strict.irreflexivity &k &gk) quodlibet.
-    + modus aequans (Tree.Binary.quantification.all.specification _ _), &al |- below.
+              ex (Ordered.Law.order.strict.irreflexivity &k &gk) quodlibet.
+    + modus aequans (Tree.Binary.Law.quantification.all.specification _ _), &al |- below.
       let proof gk
-        := modus aequans (Ordered.comparison.strict.transposition.specification &k &bk), &c.
+        := modus aequans (Ordered.Law.comparison.strict.transposition.specification &k &bk), &c.
       divide et impera.
       * intro e.
         ipso (disjoin _, (disjoin _, (modus aequans (&IHr &or), &e))).
@@ -667,22 +675,22 @@ Proof.
         match &d with | cl | d' end.
         -- let proof lk
             := &below &k
-                (Tree.Avl.mapping.preservation.membership
+                (Tree.Avl.Law.mapping.preservation.membership
                   Product.first (Product.introduction &k &v) &l &cl).
-          ex (Order.Partial.Strict.asymmetry &bk &k &gk &lk) quodlibet.
+          ex (Order.Partial.Strict.Law.asymmetry &bk &k &gk &lk) quodlibet.
         -- match &d' with | eb | cr end.
           ++ let proof ek : &k = &bk := congru Product.first, &eb.
               leibniz &ek in &gk.
-              ex (Ordered.order.strict.irreflexivity &bk &gk) quodlibet.
+              ex (Ordered.Law.order.strict.irreflexivity &bk &gk) quodlibet.
           ++ ipso (modus aequans (&IHr &or), &cr).
 Qed.
 
-End search. (* Map.Sorted.tree.search *)
+End search. (* Map.Sorted.Law.tree.search *)
 
-Module mapping. (* Map.Sorted.tree.mapping *)
+Module mapping. (* Map.Sorted.Law.tree.mapping *)
 
 (* A function applied to the values leaves the keys as they are. *)
-(* Map.Sorted.tree.mapping.projection *)
+(* Map.Sorted.Law.tree.mapping.projection *)
 Theorem projection
   : forall {K : Type} {V : Type} {W : Type} (f : V -> W) (t : Tree.Avl (Product K V)),
       Tree.Avl.map Product.first (Tree.Avl.map (Product.map.second f) t) = Tree.Avl.map Product.first t.
@@ -695,14 +703,14 @@ Proof.
     match &p with | introduction a b end.
     quod idem est.
   }
-  leibniz (Tree.Avl.mapping.composition (Product.map.second &f) Product.first &t) in |- *.
+  leibniz (Tree.Avl.Law.mapping.composition (Product.map.second &f) Product.first &t) in |- *.
   ipso
-    (Tree.Avl.mapping.extensionality
+    (Tree.Avl.Law.mapping.extensionality
       (fun (p : Product &K &V) . Product.first (Product.map.second &f p)) Product.first &t
       &same).
 Qed.
 
-(* Map.Sorted.tree.mapping.validity *)
+(* Map.Sorted.Law.tree.mapping.validity *)
 Theorem validity
   : forall {K : Type} {V : Type} {W : Type} (compare : K -> K -> Comparison) (f : V -> W)
       (t : Tree.Avl (Product K V)),
@@ -714,15 +722,15 @@ Proof.
   ipso &p.
 Qed.
 
-End mapping. (* Map.Sorted.tree.mapping *)
+End mapping. (* Map.Sorted.Law.tree.mapping *)
 
-Module restriction. (* Map.Sorted.tree.restriction *)
+Module restriction. (* Map.Sorted.Law.tree.restriction *)
 
 (* The cut at the inferior end of [restrict], on its own: the pairs of [u]
  * whose key that end admits, in a tree whose keys stay ordered, measured
  * and balanced.
  *)
-(* Map.Sorted.tree.restriction.inferior_cut *)
+(* Map.Sorted.Law.tree.restriction.inferior_cut *)
 Local Lemma inferior_cut
   : forall {K : Type} {V : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop},
       Ordered compare lt ->
@@ -758,13 +766,13 @@ Proof.
             (Product.map.both (Option.map Product.first) (Tree.Avl.map Product.first))
             (Tree.Avl.split &compare Product.first &a &u).
     {
-      ipso (Tree.Avl.mapping.commutation.splitting &compare (fun (j : &K) . j) Product.first &a &u).
+      ipso (Tree.Avl.Law.mapping.commutation.splitting &compare (fun (j : &K) . j) Product.first &a &u).
     }
-    let proof so := Tree.Avl.splitting.preservation.order &C Product.first &a &u &o.
+    let proof so := Tree.Avl.Law.splitting.preservation.order &C Product.first &a &u &o.
     let proof sa
-      := fun (p : Product &K &V) . Tree.Avl.splitting.above &C Product.first &a &u p &o.
+      := fun (p : Product &K &V) . Tree.Avl.Law.splitting.above &C Product.first &a &u p &o.
     let proof sm
-      := fun (q : Product &K &V) . Tree.Avl.splitting.middle &C Product.first &a &u q &o.
+      := fun (q : Product &K &V) . Tree.Avl.Law.splitting.middle &C Product.first &a &u q &o.
     match (Tree.Avl.split &compare Product.first &a &u) with | introduction s1 rest end.
     match &rest with | introduction mid s2 end.
     simpl in &comm, &so, &sa, &sm.
@@ -777,10 +785,10 @@ Proof.
     {
       intros mu bu.
       let proof sm'
-        := Tree.Avl.splitting.preservation.measurement
+        := Tree.Avl.Law.splitting.preservation.measurement
             &compare (fun (j : &K) . j) &a (Tree.Avl.map Product.first &u) &mu.
       let proof sb'
-        := Tree.Avl.splitting.preservation.balance
+        := Tree.Avl.Law.splitting.preservation.balance
             &compare (fun (j : &K) . j) &a (Tree.Avl.map Product.first &u) &mu &bu.
       leibniz &comm in &sm', &sb'.
       simpl in &sm', &sb'.
@@ -797,7 +805,7 @@ Proof.
                 /\ Interval.Bound.Inferior &compare (Interval.Bound.Closed &a) (Product.first p).
       {
         intro p.
-        let proof closed := Interval.Bound.inferiority.closed.specification &a (Product.first &p).
+        let proof closed := Interval.Bound.Law.inferiority.closed.specification &a (Product.first &p).
         divide et impera.
         - intro m.
           modus aequans (&sa &p), &m |- d.
@@ -829,7 +837,7 @@ Proof.
         : Tree.Avl.Ordered &lt (Tree.Avl.map Product.first (insert &compare &kq &vq &s2)).
       {
         leibniz (tree.insertion.projection &C &kq &vq &s2) in |- *.
-        ipso (Tree.Avl.insertion.preservation.order &C &kq (Tree.Avl.map Product.first &s2) &o2).
+        ipso (Tree.Avl.Law.insertion.preservation.order &C &kq (Tree.Avl.map Product.first &s2) &o2).
       }
       lemma shape'
         : Tree.Avl.Measured (Tree.Avl.map Product.first &u)
@@ -841,10 +849,10 @@ Proof.
         match (&shape &mu &bu) with | m2 b2 end.
         leibniz (tree.insertion.projection &C &kq &vq &s2) in |- *.
         let proof m2'
-          := Tree.Avl.insertion.preservation.measurement
+          := Tree.Avl.Law.insertion.preservation.measurement
               &compare &kq (Tree.Avl.map Product.first &s2) &m2.
         let proof b2'
-          := Tree.Avl.insertion.preservation.balance
+          := Tree.Avl.Law.insertion.preservation.balance
               &compare &kq (Tree.Avl.map Product.first &s2) &m2 &b2.
         ipso (conjoin &m2', &b2').
       }
@@ -855,7 +863,7 @@ Proof.
                 /\ Interval.Bound.Inferior &compare (Interval.Bound.Closed &a) (Product.first p).
       {
         intro p.
-        let proof closed := Interval.Bound.inferiority.closed.specification &a (Product.first &p).
+        let proof closed := Interval.Bound.Law.inferiority.closed.specification &a (Product.first &p).
         let proof im := tree.insertion.membership &C &kq &vq &s2 &p &o2.
         divide et impera.
         - intro m.
@@ -868,7 +876,7 @@ Proof.
               ipso (disjoin (symm &qa), _).
             }
             let proof inf
-              := modus aequans (Interval.Bound.inferiority.closed.specification &a &kq), &le.
+              := modus aequans (Interval.Bound.Law.inferiority.closed.specification &a &kq), &le.
             ipso (conjoin &qu, &inf).
           + match &d' with | ms ne end.
             modus aequans (&sa &p), &ms |- d''.
@@ -885,17 +893,17 @@ Proof.
           simpl Closure.Reflexive in &le.
           match &le with | f | g end.
           + let proof same := modus aequans (&sm &p), (conjoin &mu, (symm &f)).
-            let proof qp := Option.some.injectivity &same.
-            ipso (Biconditional.backward.elimination &im (disjoin (symm &qp), _)).
+            let proof qp := Option.Law.some.injectivity &same.
+            ipso (Biconditional.Law.backward.elimination &im (disjoin (symm &qp), _)).
           + let proof ms := modus aequans (&sa &p), (conjoin &mu, &g).
             lemma ne : ~ (Product.first &p = &kq).
             {
               simpl (~ _) in |- *.
               intro f.
               leibniz &f, &qa in &g.
-              ex (Ordered.order.strict.irreflexivity &a &g) quodlibet.
+              ex (Ordered.Law.order.strict.irreflexivity &a &g) quodlibet.
             }
-            ipso (Biconditional.backward.elimination &im (disjoin _, (conjoin &ms, &ne))).
+            ipso (Biconditional.Law.backward.elimination &im (disjoin _, (conjoin &ms, &ne))).
       }
       ipso (conjoin &ordered, (conjoin &shape', &members)).
   - lemma comm
@@ -904,11 +912,11 @@ Proof.
             (Product.map.both (Option.map Product.first) (Tree.Avl.map Product.first))
             (Tree.Avl.split &compare Product.first &a &u).
     {
-      ipso (Tree.Avl.mapping.commutation.splitting &compare (fun (j : &K) . j) Product.first &a &u).
+      ipso (Tree.Avl.Law.mapping.commutation.splitting &compare (fun (j : &K) . j) Product.first &a &u).
     }
-    let proof so := Tree.Avl.splitting.preservation.order &C Product.first &a &u &o.
+    let proof so := Tree.Avl.Law.splitting.preservation.order &C Product.first &a &u &o.
     let proof sa
-      := fun (p : Product &K &V) . Tree.Avl.splitting.above &C Product.first &a &u p &o.
+      := fun (p : Product &K &V) . Tree.Avl.Law.splitting.above &C Product.first &a &u p &o.
     match (Tree.Avl.split &compare Product.first &a &u) with | introduction s1 rest end.
     match &rest with | introduction mid s2 end.
     simpl in &comm, &so, &sa |- *.
@@ -921,10 +929,10 @@ Proof.
     {
       intros mu bu.
       let proof sm'
-        := Tree.Avl.splitting.preservation.measurement
+        := Tree.Avl.Law.splitting.preservation.measurement
             &compare (fun (j : &K) . j) &a (Tree.Avl.map Product.first &u) &mu.
       let proof sb'
-        := Tree.Avl.splitting.preservation.balance
+        := Tree.Avl.Law.splitting.preservation.balance
             &compare (fun (j : &K) . j) &a (Tree.Avl.map Product.first &u) &mu &bu.
       leibniz &comm in &sm', &sb'.
       simpl in &sm', &sb'.
@@ -939,7 +947,7 @@ Proof.
               /\ Interval.Bound.Inferior &compare (Interval.Bound.Open &a) (Product.first p).
     {
       intro p.
-      let proof open := Interval.Bound.inferiority.open.specification &a (Product.first &p).
+      let proof open := Interval.Bound.Law.inferiority.open.specification &a (Product.first &p).
       divide et impera.
       - intro m.
         modus aequans (&sa &p), &m |- d.
@@ -960,7 +968,7 @@ Proof.
       divide et impera.
       - intro m.
         let proof inf
-          := Interval.Bound.inferiority.unbounded.universality &compare (Product.first &p).
+          := Interval.Bound.Law.inferiority.unbounded.universality &compare (Product.first &p).
         ipso (conjoin &m, &inf).
       - intro d.
         match &d with | m inf end.
@@ -979,7 +987,7 @@ Proof.
 Qed.
 
 (* The cut at the superior end of [restrict], the mirror of [inferior_cut]. *)
-(* Map.Sorted.tree.restriction.superior_cut *)
+(* Map.Sorted.Law.tree.restriction.superior_cut *)
 Local Lemma superior_cut
   : forall {K : Type} {V : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop},
       Ordered compare lt ->
@@ -1014,13 +1022,13 @@ Proof.
             (Product.map.both (Option.map Product.first) (Tree.Avl.map Product.first))
             (Tree.Avl.split &compare Product.first &c &u).
     {
-      ipso (Tree.Avl.mapping.commutation.splitting &compare (fun (j : &K) . j) Product.first &c &u).
+      ipso (Tree.Avl.Law.mapping.commutation.splitting &compare (fun (j : &K) . j) Product.first &c &u).
     }
-    let proof so := Tree.Avl.splitting.preservation.order &C Product.first &c &u &o.
+    let proof so := Tree.Avl.Law.splitting.preservation.order &C Product.first &c &u &o.
     let proof sb
-      := fun (p : Product &K &V) . Tree.Avl.splitting.below &C Product.first &c &u p &o.
+      := fun (p : Product &K &V) . Tree.Avl.Law.splitting.below &C Product.first &c &u p &o.
     let proof sm
-      := fun (q : Product &K &V) . Tree.Avl.splitting.middle &C Product.first &c &u q &o.
+      := fun (q : Product &K &V) . Tree.Avl.Law.splitting.middle &C Product.first &c &u q &o.
     match (Tree.Avl.split &compare Product.first &c &u) with | introduction s1 rest end.
     match &rest with | introduction mid s2 end.
     simpl in &comm, &so, &sb, &sm.
@@ -1033,10 +1041,10 @@ Proof.
     {
       intros mu bu.
       let proof sm'
-        := Tree.Avl.splitting.preservation.measurement
+        := Tree.Avl.Law.splitting.preservation.measurement
             &compare (fun (j : &K) . j) &c (Tree.Avl.map Product.first &u) &mu.
       let proof sb'
-        := Tree.Avl.splitting.preservation.balance
+        := Tree.Avl.Law.splitting.preservation.balance
             &compare (fun (j : &K) . j) &c (Tree.Avl.map Product.first &u) &mu &bu.
       leibniz &comm in &sm', &sb'.
       simpl in &sm', &sb'.
@@ -1053,7 +1061,7 @@ Proof.
                 /\ Interval.Bound.Superior &compare (Interval.Bound.Closed &c) (Product.first p).
       {
         intro p.
-        let proof closed := Interval.Bound.superiority.closed.specification &c (Product.first &p).
+        let proof closed := Interval.Bound.Law.superiority.closed.specification &c (Product.first &p).
         divide et impera.
         - intro m.
           modus aequans (&sb &p), &m |- d.
@@ -1085,7 +1093,7 @@ Proof.
         : Tree.Avl.Ordered &lt (Tree.Avl.map Product.first (insert &compare &kq &vq &s1)).
       {
         leibniz (tree.insertion.projection &C &kq &vq &s1) in |- *.
-        ipso (Tree.Avl.insertion.preservation.order &C &kq (Tree.Avl.map Product.first &s1) &o1).
+        ipso (Tree.Avl.Law.insertion.preservation.order &C &kq (Tree.Avl.map Product.first &s1) &o1).
       }
       lemma shape'
         : Tree.Avl.Measured (Tree.Avl.map Product.first &u)
@@ -1097,10 +1105,10 @@ Proof.
         match (&shape &mu &bu) with | m1 b1 end.
         leibniz (tree.insertion.projection &C &kq &vq &s1) in |- *.
         let proof m1'
-          := Tree.Avl.insertion.preservation.measurement
+          := Tree.Avl.Law.insertion.preservation.measurement
               &compare &kq (Tree.Avl.map Product.first &s1) &m1.
         let proof b1'
-          := Tree.Avl.insertion.preservation.balance
+          := Tree.Avl.Law.insertion.preservation.balance
               &compare &kq (Tree.Avl.map Product.first &s1) &m1 &b1.
         ipso (conjoin &m1', &b1').
       }
@@ -1111,7 +1119,7 @@ Proof.
                 /\ Interval.Bound.Superior &compare (Interval.Bound.Closed &c) (Product.first p).
       {
         intro p.
-        let proof closed := Interval.Bound.superiority.closed.specification &c (Product.first &p).
+        let proof closed := Interval.Bound.Law.superiority.closed.specification &c (Product.first &p).
         let proof im := tree.insertion.membership &C &kq &vq &s1 &p &o1.
         divide et impera.
         - intro m.
@@ -1124,7 +1132,7 @@ Proof.
               ipso (disjoin &qa, _).
             }
             let proof sup
-              := modus aequans (Interval.Bound.superiority.closed.specification &c &kq), &le.
+              := modus aequans (Interval.Bound.Law.superiority.closed.specification &c &kq), &le.
             ipso (conjoin &qu, &sup).
           + match &d' with | ms ne end.
             modus aequans (&sb &p), &ms |- d''.
@@ -1141,17 +1149,17 @@ Proof.
           simpl Closure.Reflexive in &le.
           match &le with | f | g end.
           + let proof same := modus aequans (&sm &p), (conjoin &mu, &f).
-            let proof qp := Option.some.injectivity &same.
-            ipso (Biconditional.backward.elimination &im (disjoin (symm &qp), _)).
+            let proof qp := Option.Law.some.injectivity &same.
+            ipso (Biconditional.Law.backward.elimination &im (disjoin (symm &qp), _)).
           + let proof ms := modus aequans (&sb &p), (conjoin &mu, &g).
             lemma ne : ~ (Product.first &p = &kq).
             {
               simpl (~ _) in |- *.
               intro f.
               leibniz &f, &qa in &g.
-              ex (Ordered.order.strict.irreflexivity &c &g) quodlibet.
+              ex (Ordered.Law.order.strict.irreflexivity &c &g) quodlibet.
             }
-            ipso (Biconditional.backward.elimination &im (disjoin _, (conjoin &ms, &ne))).
+            ipso (Biconditional.Law.backward.elimination &im (disjoin _, (conjoin &ms, &ne))).
       }
       ipso (conjoin &ordered, (conjoin &shape', &members)).
   - lemma comm
@@ -1160,11 +1168,11 @@ Proof.
             (Product.map.both (Option.map Product.first) (Tree.Avl.map Product.first))
             (Tree.Avl.split &compare Product.first &c &u).
     {
-      ipso (Tree.Avl.mapping.commutation.splitting &compare (fun (j : &K) . j) Product.first &c &u).
+      ipso (Tree.Avl.Law.mapping.commutation.splitting &compare (fun (j : &K) . j) Product.first &c &u).
     }
-    let proof so := Tree.Avl.splitting.preservation.order &C Product.first &c &u &o.
+    let proof so := Tree.Avl.Law.splitting.preservation.order &C Product.first &c &u &o.
     let proof sb
-      := fun (p : Product &K &V) . Tree.Avl.splitting.below &C Product.first &c &u p &o.
+      := fun (p : Product &K &V) . Tree.Avl.Law.splitting.below &C Product.first &c &u p &o.
     match (Tree.Avl.split &compare Product.first &c &u) with | introduction s1 rest end.
     match &rest with | introduction mid s2 end.
     simpl in &comm, &so, &sb |- *.
@@ -1177,10 +1185,10 @@ Proof.
     {
       intros mu bu.
       let proof sm'
-        := Tree.Avl.splitting.preservation.measurement
+        := Tree.Avl.Law.splitting.preservation.measurement
             &compare (fun (j : &K) . j) &c (Tree.Avl.map Product.first &u) &mu.
       let proof sb'
-        := Tree.Avl.splitting.preservation.balance
+        := Tree.Avl.Law.splitting.preservation.balance
             &compare (fun (j : &K) . j) &c (Tree.Avl.map Product.first &u) &mu &bu.
       leibniz &comm in &sm', &sb'.
       simpl in &sm', &sb'.
@@ -1195,7 +1203,7 @@ Proof.
               /\ Interval.Bound.Superior &compare (Interval.Bound.Open &c) (Product.first p).
     {
       intro p.
-      let proof open := Interval.Bound.superiority.open.specification &c (Product.first &p).
+      let proof open := Interval.Bound.Law.superiority.open.specification &c (Product.first &p).
       divide et impera.
       - intro m.
         modus aequans (&sb &p), &m |- d.
@@ -1216,7 +1224,7 @@ Proof.
       divide et impera.
       - intro m.
         let proof sup
-          := Interval.Bound.superiority.unbounded.universality &compare (Product.first &p).
+          := Interval.Bound.Law.superiority.unbounded.universality &compare (Product.first &p).
         ipso (conjoin &m, &sup).
       - intro d.
         match &d with | m sup end.
@@ -1235,7 +1243,7 @@ Proof.
 Qed.
 
 (* Both cuts keep the keys ordered, measured and balanced. *)
-(* Map.Sorted.tree.restriction.validity *)
+(* Map.Sorted.Law.tree.restriction.validity *)
 Theorem validity
   : forall {K : Type} {V : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop},
       Ordered compare lt ->
@@ -1245,8 +1253,8 @@ Theorem validity
 Proof.
   intros K V compare lt C i t p.
   let proof parts
-    := Biconditional.forward.elimination
-        (Tree.Avl.validity.reflection &C (Tree.Avl.map Product.first &t)) &p.
+    := Biconditional.Law.forward.elimination
+        (Tree.Avl.Law.validity.reflection &C (Tree.Avl.map Product.first &t)) &p.
   match &parts with | m rest end.
   match &rest with | b o end.
   let proof lower := inferior_cut &C (Interval.inferior &i) &t _ &o (Identity.reflexivity _).
@@ -1258,12 +1266,12 @@ Proof.
   match &rest2 with | shape2 members2 end.
   match (&shape2 &m1 &b1) with | m2 b2 end.
   let proof facto
-    := Biconditional.backward.elimination
-        (Tree.Avl.validity.reflection &C _) (conjoin &m2, (conjoin &b2, &o2)).
+    := Biconditional.Law.backward.elimination
+        (Tree.Avl.Law.validity.reflection &C _) (conjoin &m2, (conjoin &b2, &o2)).
   ipso facto.
 Qed.
 
-(* Map.Sorted.tree.restriction.membership *)
+(* Map.Sorted.Law.tree.restriction.membership *)
 Theorem membership
   : forall {K : Type} {V : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop},
       Ordered compare lt ->
@@ -1297,9 +1305,12 @@ Proof.
     ipso (modus aequans &m2, (conjoin &ml, &sup)).
 Qed.
 
-End restriction. (* Map.Sorted.tree.restriction *)
+End restriction. (* Map.Sorted.Law.tree.restriction *)
 
-End tree. (* Map.Sorted.tree *)
+End tree. (* Map.Sorted.Law.tree *)
+
+End Law1. (* Map.Sorted.Law *)
+Import Law1.
 
 (* The map with no key. The check computes to [true] on a leaf, so
  * [Verum]'s proof [I] is its proof.
@@ -1588,8 +1599,21 @@ Definition Equivalent := fun {K : Type} {compare : K -> K -> Comparison} {V : Ty
                           (m1 : Sorted compare V) (m2 : Sorted compare V) .
   forall (k : K), find k m1 = find k m2.
 
+(* A map walks as the list of its pairs in the order of their keys. *)
+Instance Map_Sorted_iterable
+  : forall {K : Type} {compare : K -> K -> Comparison} {V : Type},
+      Iterable (Sorted compare V) (Product K V) :=
+  fun (K : Type) (compare : K -> K -> Comparison) (V : Type) .
+    ({| Iterable.State := List (Product K V)
+      ; Iterable.seed := fun (m : Sorted compare V) . convert.into.list m
+      ; Iterable.iterator :=
+          {| Iterator.next := fun (l : List (Product K V)) . List.pop l
+           ; Iterator.wf := List.wf |} |}).
+
+Module Law2. (* Map.Sorted.Law *)
+
 (* The keys of every map are ordered, read off its proof. *)
-(* Map.Sorted.order *)
+(* Map.Sorted.Law.order *)
 Theorem order
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (m : Sorted compare V),
@@ -1598,14 +1622,14 @@ Proof.
   intros K compare V lt C m.
   match &m with | introduction t p end.
   let proof parts
-    := Biconditional.forward.elimination
-        (Tree.Avl.validity.reflection &C (Tree.Avl.map Product.first &t)) &p.
+    := Biconditional.Law.forward.elimination
+        (Tree.Avl.Law.validity.reflection &C (Tree.Avl.map Product.first &t)) &p.
   match &parts with | _ rest end.
   match &rest with | _ o end.
   ipso &o.
 Qed.
 
-(* Map.Sorted.emptiness *)
+(* Map.Sorted.Law.emptiness *)
 Theorem emptiness
   : forall {K : Type} (compare : K -> K -> Comparison) (V : Type) (k : K),
       find k (@empty K compare V) = None.
@@ -1614,12 +1638,12 @@ Proof.
   quod idem est.
 Qed.
 
-Module membership. (* Map.Sorted.membership *)
+Module membership. (* Map.Sorted.Law.membership *)
 
 (* [test.member] walks the pairs, and its answer is the search for the key in
  * the tree of the keys.
  *)
-(* Map.Sorted.membership.projection *)
+(* Map.Sorted.Law.membership.projection *)
 Theorem projection
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} (k : K) (m : Sorted compare V),
       test.member k m = Tree.Avl.test.member compare k (Tree.Avl.map Product.first (convert.into.avl m)).
@@ -1637,7 +1661,7 @@ Proof.
     + ipso &IHr.
 Qed.
 
-(* Map.Sorted.membership.specification *)
+(* Map.Sorted.Law.membership.specification *)
 Theorem specification
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} (k : K) (m : Sorted compare V),
       test.member k m = true <-> (forsome (v : V), find k m = Some v).
@@ -1659,11 +1683,11 @@ Proof.
       quod idem est.
 Qed.
 
-End membership. (* Map.Sorted.membership *)
+End membership. (* Map.Sorted.Law.membership *)
 
-Module insertion. (* Map.Sorted.insertion *)
+Module insertion. (* Map.Sorted.Law.insertion *)
 
-(* Map.Sorted.insertion.retrieval *)
+(* Map.Sorted.Law.insertion.retrieval *)
 Theorem retrieval
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (k : K) (v : V) (m : Sorted compare V),
@@ -1683,7 +1707,7 @@ Proof.
     (modus aequans (tree.search.specification &C &k &v (tree.insert &compare &k &v &t) &o'), &ci).
 Qed.
 
-(* Map.Sorted.insertion.independence *)
+(* Map.Sorted.Law.insertion.independence *)
 Theorem independence
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (j : K) (k : K) (v : V) (m : Sorted compare V),
@@ -1716,15 +1740,15 @@ Proof.
       (modus aequans (tree.search.specification &C &j &w (tree.insert &compare &k &v &t) &o'), &ci).
 Qed.
 
-(* Map.Sorted.insertion.membership *)
+(* Map.Sorted.Law.insertion.membership *)
 Theorem membership
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (j : K) (k : K) (v : V) (m : Sorted compare V),
       test.member j (insert k v m) = true <-> j = k \/ test.member j m = true.
 Proof.
   intros K compare V lt C j k v m.
-  match (Bool.dichotomy (Ordered.equal_to &compare &j &k)) with | e | n end.
-  - let proof same := modus aequans (Ordered.comparison.equality.reflection &j &k), &e.
+  match (Bool.Law.dichotomy (Ordered.equal_to &compare &j &k)) with | e | n end.
+  - let proof same := modus aequans (Ordered.Law.comparison.equality.reflection &j &k), &e.
     leibniz &same in |- *.
     simpl test.member in |- *.
     leibniz (insertion.retrieval &k &v &m) in |- *.
@@ -1733,7 +1757,7 @@ Proof.
       ipso (disjoin (refl &k), _).
     + intro h.
       quod idem est.
-  - let proof different := modus aequans (Ordered.comparison.equality.refutation &j &k), &n.
+  - let proof different := modus aequans (Ordered.Law.comparison.equality.refutation &j &k), &n.
     simpl test.member in |- *.
     leibniz (insertion.independence &j &k &v &m &different) in |- *.
     divide et impera.
@@ -1745,7 +1769,7 @@ Proof.
       * ipso &found.
 Qed.
 
-(* Map.Sorted.insertion.congruence *)
+(* Map.Sorted.Law.insertion.congruence *)
 Theorem congruence
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (k : K) (v : V) (m1 : Sorted compare V) (m2 : Sorted compare V),
@@ -1755,18 +1779,18 @@ Proof.
   simpl Equivalent in &h |- *.
   intro j.
   match (Ordered.equal_to &compare &j &k) with | | end |- t.
-  - let proof e := modus aequans (@Ordered.comparison.equality.reflection _ &compare &lt &C &j &k), &t.
+  - let proof e := modus aequans (@Ordered.Law.comparison.equality.reflection _ &compare &lt &C &j &k), &t.
     leibniz &e in |- *.
     leibniz (insertion.retrieval &k &v &m1), (insertion.retrieval &k &v &m2) in |- *.
     quod idem est.
-  - let proof ne := modus aequans (@Ordered.comparison.equality.refutation _ &compare &lt &C &j &k), &t.
+  - let proof ne := modus aequans (@Ordered.Law.comparison.equality.refutation _ &compare &lt &C &j &k), &t.
     leibniz (insertion.independence &j &k &v &m1 &ne), (insertion.independence &j &k &v &m2 &ne)
       in |- *.
     ipso (&h &j).
 Qed.
 
 (* Two insertions at two keys hold one mapping in either order. *)
-(* Map.Sorted.insertion.commutation *)
+(* Map.Sorted.Law.insertion.commutation *)
 Theorem commutation
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (j : K) (k : K) (v : V) (w : V) (m : Sorted compare V),
@@ -1776,20 +1800,20 @@ Proof.
   simpl Equivalent in |- *.
   intro i.
   match (Ordered.equal_to &compare &i &j) with | | end |- t.
-  - let proof e := modus aequans (@Ordered.comparison.equality.reflection _ &compare &lt &C &i &j), &t.
+  - let proof e := modus aequans (@Ordered.Law.comparison.equality.reflection _ &compare &lt &C &i &j), &t.
     leibniz &e in |- *.
     leibniz (insertion.retrieval &j &v (insert &k &w &m)) in |- *.
     leibniz (insertion.independence &j &k &w (insert &j &v &m) &ne) in |- *.
     leibniz (insertion.retrieval &j &v &m) in |- *.
     quod idem est.
-  - let proof nij := modus aequans (@Ordered.comparison.equality.refutation _ &compare &lt &C &i &j), &t.
+  - let proof nij := modus aequans (@Ordered.Law.comparison.equality.refutation _ &compare &lt &C &i &j), &t.
     match (Ordered.equal_to &compare &i &k) with | | end |- s.
-    + let proof e := modus aequans (@Ordered.comparison.equality.reflection _ &compare &lt &C &i &k), &s.
+    + let proof e := modus aequans (@Ordered.Law.comparison.equality.reflection _ &compare &lt &C &i &k), &s.
       leibniz &e in &nij |- *.
       leibniz (insertion.independence &k &j &v (insert &k &w &m) &nij) in |- *.
       leibniz (insertion.retrieval &k &w &m), (insertion.retrieval &k &w (insert &j &v &m)) in |- *.
       quod idem est.
-    + let proof nik := modus aequans (@Ordered.comparison.equality.refutation _ &compare &lt &C &i &k), &s.
+    + let proof nik := modus aequans (@Ordered.Law.comparison.equality.refutation _ &compare &lt &C &i &k), &s.
       leibniz (insertion.independence &i &j &v (insert &k &w &m) &nij) in |- *.
       leibniz (insertion.independence &i &k &w &m &nik) in |- *.
       leibniz (insertion.independence &i &k &w (insert &j &v &m) &nik) in |- *.
@@ -1797,9 +1821,9 @@ Proof.
       quod idem est.
 Qed.
 
-Module size. (* Map.Sorted.insertion.size *)
+Module size. (* Map.Sorted.Law.insertion.size *)
 
-(* Map.Sorted.insertion.size.growth *)
+(* Map.Sorted.Law.insertion.size.growth *)
 Theorem growth
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (k : K) (v : V) (m : Sorted compare V),
@@ -1811,14 +1835,14 @@ Proof.
   simpl convert.into.avl in &e.
   simpl size, insert, convert.into.avl in |- *.
   leibniz
-    <- (Tree.Avl.mapping.preservation.size Product.first (tree.insert &compare &k &v &t)),
-    <- (Tree.Avl.mapping.preservation.size Product.first &t),
+    <- (Tree.Avl.Law.mapping.preservation.size Product.first (tree.insert &compare &k &v &t)),
+    <- (Tree.Avl.Law.mapping.preservation.size Product.first &t),
     (tree.insertion.projection &C &k &v &t)
     in |- *.
-  ipso (Tree.Avl.insertion.size.growth &compare &k (Tree.Avl.map Product.first &t) &e).
+  ipso (Tree.Avl.Law.insertion.size.growth &compare &k (Tree.Avl.map Product.first &t) &e).
 Qed.
 
-(* Map.Sorted.insertion.size.invariance *)
+(* Map.Sorted.Law.insertion.size.invariance *)
 Theorem invariance
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (k : K) (v : V) (m : Sorted compare V),
@@ -1830,22 +1854,22 @@ Proof.
   simpl convert.into.avl in &e.
   simpl size, insert, convert.into.avl in |- *.
   leibniz
-    <- (Tree.Avl.mapping.preservation.size Product.first (tree.insert &compare &k &v &t)),
-    <- (Tree.Avl.mapping.preservation.size Product.first &t),
+    <- (Tree.Avl.Law.mapping.preservation.size Product.first (tree.insert &compare &k &v &t)),
+    <- (Tree.Avl.Law.mapping.preservation.size Product.first &t),
     (tree.insertion.projection &C &k &v &t)
     in |- *.
-  ipso (Tree.Avl.insertion.size.invariance &compare &k (Tree.Avl.map Product.first &t) &e).
+  ipso (Tree.Avl.Law.insertion.size.invariance &compare &k (Tree.Avl.map Product.first &t) &e).
 Qed.
 
-End size. (* Map.Sorted.insertion.size *)
+End size. (* Map.Sorted.Law.insertion.size *)
 
 (* The pairs of a list inserted from the left, into any map [m0], as
  * [convert.from.list] does into [empty].
  *)
-Module iteration. (* Map.Sorted.insertion.iteration *)
+Module iteration. (* Map.Sorted.Law.insertion.iteration *)
 
 (* A list with no pair at [k] leaves [find k] as it was. *)
-(* Map.Sorted.insertion.iteration.absence *)
+(* Map.Sorted.Law.insertion.iteration.absence *)
 Theorem absence
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (k : K) (m0 : Sorted compare V) (l : List (Product K V)),
@@ -1896,7 +1920,7 @@ Qed.
 (* Of a list sorted strictly by key, the pair at [k] is the last inserted at
  * [k], since no later pair has that key.
  *)
-(* Map.Sorted.insertion.iteration.presence *)
+(* Map.Sorted.Law.insertion.iteration.presence *)
 Theorem presence
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (k : K) (v : V) (m0 : Sorted compare V) (l : List (Product K V)),
@@ -1932,9 +1956,9 @@ Proof.
         simpl (~ _) in |- *.
         intro cu.
         let proof b : Ordered.less_than &compare &j &j = true
-          := List.quantification.all.forward.specification &below (Product.introduction &j u) &cu.
-        let proof r := modus aequans (Ordered.order.strict.reflection &j &j), &b.
-        ex (Ordered.order.strict.irreflexivity &j &r) quodlibet.
+          := List.Law.quantification.all.forward.specification &below (Product.introduction &j u) &cu.
+        let proof r := modus aequans (Ordered.Law.order.strict.reflection &j &j), &b.
+        ex (Ordered.Law.order.strict.irreflexivity &j &r) quodlibet.
       }
       ipso
         (Identity.transitivity
@@ -1943,13 +1967,13 @@ Proof.
     + ipso (&IH (insert &j &w m0) &s' &c').
 Qed.
 
-End iteration. (* Map.Sorted.insertion.iteration *)
+End iteration. (* Map.Sorted.Law.insertion.iteration *)
 
-End insertion. (* Map.Sorted.insertion *)
+End insertion. (* Map.Sorted.Law.insertion *)
 
-Module removal. (* Map.Sorted.removal *)
+Module removal. (* Map.Sorted.Law.removal *)
 
-(* Map.Sorted.removal.absence *)
+(* Map.Sorted.Law.removal.absence *)
 Theorem absence
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (k : K) (m : Sorted compare V),
@@ -1970,7 +1994,7 @@ Proof.
     ex (&ne (Identity.reflexivity &k)) quodlibet.
 Qed.
 
-(* Map.Sorted.removal.independence *)
+(* Map.Sorted.Law.removal.independence *)
 Theorem independence
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (j : K) (k : K) (m : Sorted compare V),
@@ -2001,15 +2025,15 @@ Proof.
       (modus aequans (tree.search.specification &C &j &w (tree.remove &compare &k &t) &o'), &ci).
 Qed.
 
-(* Map.Sorted.removal.membership *)
+(* Map.Sorted.Law.removal.membership *)
 Theorem membership
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (j : K) (k : K) (m : Sorted compare V),
       test.member j (remove k m) = true <-> test.member j m = true /\ ~ (j = k).
 Proof.
   intros K compare V lt C j k m.
-  match (Bool.dichotomy (Ordered.equal_to &compare &j &k)) with | e | n end.
-  - let proof same := modus aequans (Ordered.comparison.equality.reflection &j &k), &e.
+  match (Bool.Law.dichotomy (Ordered.equal_to &compare &j &k)) with | e | n end.
+  - let proof same := modus aequans (Ordered.Law.comparison.equality.reflection &j &k), &e.
     leibniz &same in |- *.
     simpl test.member in |- *.
     leibniz (removal.absence &k &m) in |- *.
@@ -2019,7 +2043,7 @@ Proof.
     + intro h.
       match &h with | _ different end.
       ex (&different (refl &k)) quodlibet.
-  - let proof different := modus aequans (Ordered.comparison.equality.refutation &j &k), &n.
+  - let proof different := modus aequans (Ordered.Law.comparison.equality.refutation &j &k), &n.
     simpl test.member in |- *.
     leibniz (removal.independence &j &k &m &different) in |- *.
     divide et impera.
@@ -2030,7 +2054,7 @@ Proof.
       ipso &found.
 Qed.
 
-(* Map.Sorted.removal.congruence *)
+(* Map.Sorted.Law.removal.congruence *)
 Theorem congruence
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (k : K) (m1 : Sorted compare V) (m2 : Sorted compare V),
@@ -2040,18 +2064,18 @@ Proof.
   simpl Equivalent in &h |- *.
   intro j.
   match (Ordered.equal_to &compare &j &k) with | | end |- t.
-  - let proof e := modus aequans (@Ordered.comparison.equality.reflection _ &compare &lt &C &j &k), &t.
+  - let proof e := modus aequans (@Ordered.Law.comparison.equality.reflection _ &compare &lt &C &j &k), &t.
     leibniz &e in |- *.
     leibniz (removal.absence &k &m1), (removal.absence &k &m2) in |- *.
     quod idem est.
-  - let proof ne := modus aequans (@Ordered.comparison.equality.refutation _ &compare &lt &C &j &k), &t.
+  - let proof ne := modus aequans (@Ordered.Law.comparison.equality.refutation _ &compare &lt &C &j &k), &t.
     leibniz (removal.independence &j &k &m1 &ne), (removal.independence &j &k &m2 &ne) in |- *.
     ipso (&h &j).
 Qed.
 
-Module size. (* Map.Sorted.removal.size *)
+Module size. (* Map.Sorted.Law.removal.size *)
 
-(* Map.Sorted.removal.size.shrinkage *)
+(* Map.Sorted.Law.removal.size.shrinkage *)
 Theorem shrinkage
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (k : K) (m : Sorted compare V),
@@ -2063,14 +2087,14 @@ Proof.
   simpl convert.into.avl in &e.
   simpl size, remove, convert.into.avl in |- *.
   leibniz
-    <- (Tree.Avl.mapping.preservation.size Product.first (tree.remove &compare &k &t)),
-    <- (Tree.Avl.mapping.preservation.size Product.first &t),
+    <- (Tree.Avl.Law.mapping.preservation.size Product.first (tree.remove &compare &k &t)),
+    <- (Tree.Avl.Law.mapping.preservation.size Product.first &t),
     (tree.removal.projection &compare &k &t)
     in |- *.
-  ipso (Tree.Avl.removal.size.shrinkage &compare &k (Tree.Avl.map Product.first &t) &e).
+  ipso (Tree.Avl.Law.removal.size.shrinkage &compare &k (Tree.Avl.map Product.first &t) &e).
 Qed.
 
-(* Map.Sorted.removal.size.invariance *)
+(* Map.Sorted.Law.removal.size.invariance *)
 Theorem invariance
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (k : K) (m : Sorted compare V),
@@ -2082,20 +2106,20 @@ Proof.
   simpl convert.into.avl in &e.
   simpl size, remove, convert.into.avl in |- *.
   leibniz
-    <- (Tree.Avl.mapping.preservation.size Product.first (tree.remove &compare &k &t)),
-    <- (Tree.Avl.mapping.preservation.size Product.first &t),
+    <- (Tree.Avl.Law.mapping.preservation.size Product.first (tree.remove &compare &k &t)),
+    <- (Tree.Avl.Law.mapping.preservation.size Product.first &t),
     (tree.removal.projection &compare &k &t)
     in |- *.
-  ipso (Tree.Avl.removal.size.invariance &compare &k (Tree.Avl.map Product.first &t) &e).
+  ipso (Tree.Avl.Law.removal.size.invariance &compare &k (Tree.Avl.map Product.first &t) &e).
 Qed.
 
-End size. (* Map.Sorted.removal.size *)
+End size. (* Map.Sorted.Law.removal.size *)
 
-End removal. (* Map.Sorted.removal *)
+End removal. (* Map.Sorted.Law.removal *)
 
-Module conversion. (* Map.Sorted.conversion *)
+Module conversion. (* Map.Sorted.Law.conversion *)
 
-(* Map.Sorted.conversion.injectivity *)
+(* Map.Sorted.Law.conversion.injectivity *)
 Theorem injectivity
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type}
       (m1 : Sorted compare V) (m2 : Sorted compare V),
@@ -2109,23 +2133,23 @@ Proof.
   extro &p2.
   match &e with end.
   intro p2.
-  ipso (congru (Map.Sorted.introduction &t1), (Assert.uniqueness _ &p1 &p2)).
+  ipso (congru (Map.Sorted.introduction &t1), (Assert.Law.uniqueness _ &p1 &p2)).
 Qed.
 
-(* Map.Sorted.conversion.size *)
+(* Map.Sorted.Law.conversion.size *)
 Theorem size
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} (m : Sorted compare V),
       List.length (convert.into.list m) = size m.
 Proof.
   intros K compare V m.
   match &m with | introduction t p end.
-  ipso (Tree.Binary.conversion.size (Tree.Avl.convert.into.tree &t)).
+  ipso (Tree.Binary.Law.conversion.size (Tree.Avl.convert.into.tree &t)).
 Qed.
 
 (* The pairs come in increasing order of their keys, the order of the tree
  * of the keys carried over by [Product.first].
  *)
-(* Map.Sorted.conversion.order *)
+(* Map.Sorted.Law.conversion.order *)
 Theorem order
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (m : Sorted compare V),
@@ -2138,14 +2162,14 @@ Proof.
   match &m with | introduction t p end.
   let proof o : Tree.Avl.Ordered &lt (Tree.Avl.map Product.first &t) := order (Map.Sorted.introduction &t &p).
   simpl Tree.Avl.Ordered in &o.
-  leibniz (Tree.Avl.mapping.commutation.conversion.tree Product.first &t) in &o.
+  leibniz (Tree.Avl.Law.mapping.commutation.conversion.tree Product.first &t) in &o.
   let proof s
-    := Tree.Bst.order.sortedness &C (Tree.Binary.map Product.first (Tree.Avl.convert.into.tree &t)) &o.
-  leibniz (Tree.Binary.conversion.mapping Product.first (Tree.Avl.convert.into.tree &t)) in &s.
+    := Tree.Bst.Law.order.sortedness &C (Tree.Binary.map Product.first (Tree.Avl.convert.into.tree &t)) &o.
+  leibniz (Tree.Binary.Law.conversion.mapping Product.first (Tree.Avl.convert.into.tree &t)) in &s.
   simpl convert.into.list, convert.into.avl in |- *.
   ipso
     (modus aequans
-      (List.sortedness.mapping
+      (List.Law.sortedness.mapping
         (Ordered.less_than &compare) Product.first
         (Tree.Binary.convert.into.list (Tree.Avl.convert.into.tree &t))),
       &s).
@@ -2154,7 +2178,7 @@ Qed.
 (* The search finds a value exactly where the tree holds the pair, since the
  * tree of the keys is ordered, and the tree's pairs are those of its list.
  *)
-(* Map.Sorted.conversion.retrieval *)
+(* Map.Sorted.Law.conversion.retrieval *)
 Theorem retrieval
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (k : K) (v : V) (m : Sorted compare V),
@@ -2162,17 +2186,17 @@ Theorem retrieval
 Proof.
   intros K compare V lt C k v m.
   let proof o
-    : Tree.Avl.Ordered &lt (Tree.Avl.map Product.first (convert.into.avl &m)) := Map.Sorted.order &m.
+    : Tree.Avl.Ordered &lt (Tree.Avl.map Product.first (convert.into.avl &m)) := Law2.order &m.
   let proof found := tree.search.specification &C &k &v (convert.into.avl &m) &o.
   let proof listed
-    := Tree.Binary.conversion.membership
+    := Tree.Binary.Law.conversion.membership
         (Product.introduction &k &v) (Tree.Avl.convert.into.tree (convert.into.avl &m)).
-  ipso (Biconditional.transitivity &found &listed).
+  ipso (Biconditional.Law.transitivity &found &listed).
 Qed.
 
-Module list. (* Map.Sorted.conversion.list *)
+Module list. (* Map.Sorted.Law.conversion.list *)
 
-(* Map.Sorted.conversion.list.emptiness *)
+(* Map.Sorted.Law.conversion.list.emptiness *)
 Theorem emptiness
   : forall {K : Type} (compare : K -> K -> Comparison) (V : Type) {lt : K -> K -> Prop}
       {C : Ordered compare lt},
@@ -2183,7 +2207,7 @@ Proof.
 Qed.
 
 (* The last pair of the list is inserted last. *)
-(* Map.Sorted.conversion.list.appending *)
+(* Map.Sorted.Law.conversion.list.appending *)
 Theorem appending
   : forall {K : Type} (compare : K -> K -> Comparison) {V : Type} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (l : List (Product K V)) (p : Product K V),
@@ -2193,8 +2217,8 @@ Proof.
   intros K compare V lt C l p.
   simpl convert.from.list in |- *.
   leibniz
-    (List.appending.specification &l &p),
-    (List.folding.left.composition.over.concatenation
+    (List.Law.appending.specification &l &p),
+    (List.Law.folding.left.composition.over.concatenation
       (fun (m : Sorted &compare &V) (q : Product &K &V) .
         insert (Product.first q) (Product.second q) m)
       (empty &compare) &l (&p :: [])%list)
@@ -2202,7 +2226,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Map.Sorted.conversion.list.retrieval *)
+(* Map.Sorted.Law.conversion.list.retrieval *)
 Theorem retrieval
   : forall {K : Type} (compare : K -> K -> Comparison) {V : Type} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (l : List (Product K V)) (k : K) (v : V),
@@ -2213,7 +2237,7 @@ Proof.
   ipso (insertion.retrieval &k &v (convert.from.list &compare &l)).
 Qed.
 
-(* Map.Sorted.conversion.list.independence *)
+(* Map.Sorted.Law.conversion.list.independence *)
 Theorem independence
   : forall {K : Type} (compare : K -> K -> Comparison) {V : Type} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (l : List (Product K V)) (p : Product K V) (j : K),
@@ -2227,13 +2251,13 @@ Proof.
       &j (Product.first &p) (Product.second &p) (convert.from.list &compare &l) &ne).
 Qed.
 
-End list. (* Map.Sorted.conversion.list *)
+End list. (* Map.Sorted.Law.conversion.list *)
 
-End conversion. (* Map.Sorted.conversion *)
+End conversion. (* Map.Sorted.Law.conversion *)
 
-Module keys. (* Map.Sorted.keys *)
+Module keys. (* Map.Sorted.Law.keys *)
 
-(* Map.Sorted.keys.order *)
+(* Map.Sorted.Law.keys.order *)
 Theorem order
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (m : Sorted compare V),
@@ -2243,25 +2267,25 @@ Proof.
   simpl keys in |- *.
   ipso
     (modus aequans
-      (List.sortedness.mapping (Ordered.less_than &compare) Product.first (convert.into.list &m)),
+      (List.Law.sortedness.mapping (Ordered.less_than &compare) Product.first (convert.into.list &m)),
       (conversion.order &m)).
 Qed.
 
-(* Map.Sorted.keys.length *)
+(* Map.Sorted.Law.keys.length *)
 Theorem length
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} (m : Sorted compare V),
       List.length (keys m) = size m.
 Proof.
   intros K compare V m.
   simpl keys in |- *.
-  leibniz (List.mapping.preservation.length Product.first (convert.into.list &m)) in |- *.
+  leibniz (List.Law.mapping.preservation.length Product.first (convert.into.list &m)) in |- *.
   ipso (conversion.size &m).
 Qed.
 
 (* A key is in the list exactly when the map holds a value at it: the pair
  * found by [find] is a member of the tree, and a member's key is found.
  *)
-(* Map.Sorted.keys.membership *)
+(* Map.Sorted.Law.keys.membership *)
 Theorem membership
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (k : K) (m : Sorted compare V),
@@ -2269,9 +2293,9 @@ Theorem membership
 Proof.
   intros K compare V lt C k m.
   let proof o
-    : Tree.Avl.Ordered &lt (Tree.Avl.map Product.first (convert.into.avl &m)) := Map.Sorted.order &m.
+    : Tree.Avl.Ordered &lt (Tree.Avl.map Product.first (convert.into.avl &m)) := Law2.order &m.
   let proof cs := membership.specification &k &m.
-  let proof ks := List.mapping.membership.specification Product.first &k (convert.into.list &m).
+  let proof ks := List.Law.mapping.membership.specification Product.first &k (convert.into.list &m).
   simpl keys in |- *.
   divide et impera.
   - intro c.
@@ -2281,7 +2305,7 @@ Proof.
       := modus aequans (tree.search.specification &C &k &v (convert.into.avl &m) &o), &e.
     let proof cl
       := modus aequans
-          (Tree.Binary.conversion.membership
+          (Tree.Binary.Law.conversion.membership
             (Product.introduction &k &v) (Tree.Avl.convert.into.tree (convert.into.avl &m))),
           &ct.
     ipso
@@ -2297,7 +2321,7 @@ Proof.
     leibniz <- &e in &cp.
     let proof ct
       := modus aequans
-          (Tree.Binary.conversion.membership
+          (Tree.Binary.Law.conversion.membership
             (Product.introduction &k &pv) (Tree.Avl.convert.into.tree (convert.into.avl &m))),
           &cp.
     let proof f
@@ -2305,26 +2329,26 @@ Proof.
     ipso (modus aequans &cs, (Exists.introduction &pv &f)).
 Qed.
 
-End keys. (* Map.Sorted.keys *)
+End keys. (* Map.Sorted.Law.keys *)
 
-Module values. (* Map.Sorted.values *)
+Module values. (* Map.Sorted.Law.values *)
 
-(* Map.Sorted.values.length *)
+(* Map.Sorted.Law.values.length *)
 Theorem length
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} (m : Sorted compare V),
       List.length (values m) = size m.
 Proof.
   intros K compare V m.
   simpl values in |- *.
-  leibniz (List.mapping.preservation.length Product.second (convert.into.list &m)) in |- *.
+  leibniz (List.Law.mapping.preservation.length Product.second (convert.into.list &m)) in |- *.
   ipso (conversion.size &m).
 Qed.
 
-End values. (* Map.Sorted.values *)
+End values. (* Map.Sorted.Law.values *)
 
-Module mapping. (* Map.Sorted.mapping *)
+Module mapping. (* Map.Sorted.Law.mapping *)
 
-(* Map.Sorted.mapping.search *)
+(* Map.Sorted.Law.mapping.search *)
 Theorem search
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {W : Type}
       (f : V -> W) (k : K) (m : Sorted compare V),
@@ -2344,7 +2368,7 @@ Proof.
     + ipso &IHr.
 Qed.
 
-(* Map.Sorted.mapping.membership *)
+(* Map.Sorted.Law.mapping.membership *)
 Theorem membership
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {W : Type}
       (f : V -> W) (k : K) (m : Sorted compare V),
@@ -2358,7 +2382,7 @@ Proof.
   - quod idem est.
 Qed.
 
-(* Map.Sorted.mapping.keys *)
+(* Map.Sorted.Law.mapping.keys *)
 Theorem keys
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {W : Type}
       (f : V -> W) (m : Sorted compare V),
@@ -2371,26 +2395,26 @@ Proof.
           (Tree.Avl.convert.into.tree (Tree.Avl.map (Product.map.second &f) &t)))
     = Tree.Binary.convert.into.list (Tree.Binary.map Product.first
           (Tree.Avl.convert.into.tree (Tree.Avl.map (Product.map.second &f) &t)))
-        per Tree.Binary.conversion.mapping
+        per Tree.Binary.Law.conversion.mapping
               Product.first (Tree.Avl.convert.into.tree (Tree.Avl.map (Product.map.second &f) &t))
     = Tree.Binary.convert.into.list (Tree.Avl.convert.into.tree
           (Tree.Avl.map Product.first (Tree.Avl.map (Product.map.second &f) &t)))
-        per Tree.Avl.mapping.commutation.conversion.tree
+        per Tree.Avl.Law.mapping.commutation.conversion.tree
               Product.first (Tree.Avl.map (Product.map.second &f) &t)
     = Tree.Binary.convert.into.list (Tree.Avl.convert.into.tree (Tree.Avl.map Product.first &t))
         per tree.mapping.projection &f &t
     = Tree.Binary.convert.into.list
           (Tree.Binary.map Product.first (Tree.Avl.convert.into.tree &t))
-        per Tree.Avl.mapping.commutation.conversion.tree Product.first &t
+        per Tree.Avl.Law.mapping.commutation.conversion.tree Product.first &t
     = List.map Product.first (Tree.Binary.convert.into.list (Tree.Avl.convert.into.tree &t))
-        per Tree.Binary.conversion.mapping Product.first (Tree.Avl.convert.into.tree &t).
+        per Tree.Binary.Law.conversion.mapping Product.first (Tree.Avl.convert.into.tree &t).
 Qed.
 
 (* Both sides are carried to the tree, where taking the values after [f]
  * and applying [f] after taking the values are one map, by composition and
  * extensionality.
  *)
-(* Map.Sorted.mapping.values *)
+(* Map.Sorted.Law.mapping.values *)
 Theorem values
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {W : Type}
       (f : V -> W) (m : Sorted compare V),
@@ -2407,25 +2431,25 @@ Proof.
     quod idem est.
   }
   leibniz
-    <- (Tree.Binary.conversion.mapping
+    <- (Tree.Binary.Law.conversion.mapping
         Product.second (Tree.Avl.convert.into.tree (Tree.Avl.map (Product.map.second &f) &t))),
-    <- (Tree.Binary.conversion.mapping Product.second (Tree.Avl.convert.into.tree &t)),
-    <- (Tree.Binary.conversion.mapping
+    <- (Tree.Binary.Law.conversion.mapping Product.second (Tree.Avl.convert.into.tree &t)),
+    <- (Tree.Binary.Law.conversion.mapping
         &f (Tree.Binary.map Product.second (Tree.Avl.convert.into.tree &t))),
-    <- (Tree.Avl.mapping.commutation.conversion.tree
+    <- (Tree.Avl.Law.mapping.commutation.conversion.tree
         Product.second (Tree.Avl.map (Product.map.second &f) &t)),
-    <- (Tree.Avl.mapping.commutation.conversion.tree Product.second &t),
-    <- (Tree.Avl.mapping.commutation.conversion.tree &f (Tree.Avl.map Product.second &t)),
-    (Tree.Avl.mapping.composition (Product.map.second &f) Product.second &t),
-    (Tree.Avl.mapping.composition Product.second &f &t),
-    (Tree.Avl.mapping.extensionality
+    <- (Tree.Avl.Law.mapping.commutation.conversion.tree Product.second &t),
+    <- (Tree.Avl.Law.mapping.commutation.conversion.tree &f (Tree.Avl.map Product.second &t)),
+    (Tree.Avl.Law.mapping.composition (Product.map.second &f) Product.second &t),
+    (Tree.Avl.Law.mapping.composition Product.second &f &t),
+    (Tree.Avl.Law.mapping.extensionality
       (fun (q : Product &K &V) . Product.second (Product.map.second &f q))
       (fun (q : Product &K &V) . &f (Product.second q)) &t &same)
     in |- *.
   quod idem est.
 Qed.
 
-(* Map.Sorted.mapping.conversion *)
+(* Map.Sorted.Law.mapping.conversion *)
 Theorem conversion
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {W : Type}
       (f : V -> W) (m : Sorted compare V),
@@ -2435,13 +2459,13 @@ Proof.
   match &m with | introduction t p end.
   simpl map, convert.into.list, convert.into.avl in |- *.
   leibniz
-    (Tree.Avl.mapping.commutation.conversion.tree (Product.map.second &f) &t),
-    (Tree.Binary.conversion.mapping (Product.map.second &f) (Tree.Avl.convert.into.tree &t))
+    (Tree.Avl.Law.mapping.commutation.conversion.tree (Product.map.second &f) &t),
+    (Tree.Binary.Law.conversion.mapping (Product.map.second &f) (Tree.Avl.convert.into.tree &t))
     in |- *.
   quod idem est.
 Qed.
 
-(* Map.Sorted.mapping.size *)
+(* Map.Sorted.Law.mapping.size *)
 Theorem size
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {W : Type}
       (f : V -> W) (m : Sorted compare V),
@@ -2450,10 +2474,10 @@ Proof.
   intros K compare V W f m.
   match &m with | introduction t p end.
   simpl size, map, convert.into.avl in |- *.
-  ipso (Tree.Avl.mapping.preservation.size (Product.map.second &f) &t).
+  ipso (Tree.Avl.Law.mapping.preservation.size (Product.map.second &f) &t).
 Qed.
 
-(* Map.Sorted.mapping.congruence *)
+(* Map.Sorted.Law.mapping.congruence *)
 Theorem congruence
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {W : Type}
       (f : V -> W) (m1 : Sorted compare V) (m2 : Sorted compare V),
@@ -2466,16 +2490,16 @@ Proof.
   quod idem est.
 Qed.
 
-End mapping. (* Map.Sorted.mapping *)
+End mapping. (* Map.Sorted.Law.mapping *)
 
-Module filtering. (* Map.Sorted.filtering *)
+Module filtering. (* Map.Sorted.Law.filtering *)
 
 (* The fold runs over a map [acc] and a list [l] of pairs: a value is found
  * at [k] in the end exactly when it was found in [acc] and every pair of [l]
  * at [k] passes [p]. A pair of the list of [m] is what [find] finds in [m],
  * so the one pair at [k] is the one with the value found.
  *)
-(* Map.Sorted.filtering.retrieval *)
+(* Map.Sorted.Law.filtering.retrieval *)
 Theorem retrieval
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (p : K -> V -> Bool) (k : K) (v : V) (m : Sorted compare V),
@@ -2529,7 +2553,7 @@ Proof.
           {
             intros w d.
             match &d with | e | mk end.
-            - match (Product.introduction.injectivity &e) with | kj wu end.
+            - match (Product.Law.introduction.injectivity &e) with | kj wu end.
               leibniz &kj, &wu in |- *.
               ipso &c.
             - ipso (&rest &w &mk).
@@ -2547,7 +2571,7 @@ Proof.
           ipso (modus aequans &i, (conjoin &fa, &rest)).
       + let proof i := &IH (remove &j &acc).
         match (Ordered.equal_to &compare &k &j) with | | end |- d.
-        * modus aequans (Ordered.comparison.equality.reflection &k &j), &d |- kj.
+        * modus aequans (Ordered.Law.comparison.equality.reflection &k &j), &d |- kj.
           leibniz &kj in |- *.
           leibniz &kj in &i.
           divide et impera.
@@ -2561,7 +2585,7 @@ Proof.
             let proof pu := &every &u (disjoin (refl (Product.introduction &j &u)), _).
             leibniz &c in &pu.
             ex &pu quodlibet.
-        * modus aequans (Ordered.comparison.equality.refutation &k &j), &d |- nkj.
+        * modus aequans (Ordered.Law.comparison.equality.refutation &k &j), &d |- nkj.
           let proof same := removal.independence &k &j &acc &nkj.
           leibniz &same in &i.
           divide et impera.
@@ -2576,7 +2600,7 @@ Proof.
             {
               intros w e.
               match &e with | ek | mk end.
-              - match (Product.introduction.injectivity &ek) with | kj _ end.
+              - match (Product.Law.introduction.injectivity &ek) with | kj _ end.
                 ex (&nkj &kj) quodlibet.
               - ipso (&rest &w &mk).
             }
@@ -2608,14 +2632,14 @@ Proof.
       intros w mk.
       modus aequans (conversion.retrieval &k &w &m), &mk |- fw.
       leibniz &fa in &fw.
-      let proof vw := Option.some.injectivity &fw.
+      let proof vw := Option.Law.some.injectivity &fw.
       leibniz <- &vw in |- *.
       ipso &pv.
     }
     ipso (modus aequans &g, (conjoin &fa, &every)).
 Qed.
 
-(* Map.Sorted.filtering.congruence *)
+(* Map.Sorted.Law.filtering.congruence *)
 Theorem congruence
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (p : K -> V -> Bool) (m1 : Sorted compare V) (m2 : Sorted compare V),
@@ -2639,23 +2663,23 @@ Proof.
     ipso &g.
 Qed.
 
-End filtering. (* Map.Sorted.filtering *)
+End filtering. (* Map.Sorted.Law.filtering *)
 
-Module minimum. (* Map.Sorted.minimum *)
+Module minimum. (* Map.Sorted.Law.minimum *)
 
-Module absence. (* Map.Sorted.minimum.absence *)
+Module absence. (* Map.Sorted.Law.minimum.absence *)
 
-(* Map.Sorted.minimum.absence.specification *)
+(* Map.Sorted.Law.minimum.absence.specification *)
 Theorem specification
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (m : Sorted compare V),
       minimum m = None <-> (forall (k : K), find k m = None).
 Proof.
   intros K compare V lt C m.
-  let proof o := Map.Sorted.order &m.
+  let proof o := Law2.order &m.
   let proof search
     := fun (j : &K) (w : &V) . tree.search.specification &C j w (convert.into.avl &m) &o.
-  let proof lookup := Tree.Avl.minimum.absence.specification (convert.into.avl &m).
+  let proof lookup := Tree.Avl.Law.minimum.absence.specification (convert.into.avl &m).
   divide et impera.
   - intros e k.
     modus aequans &lookup, &e |- empty.
@@ -2680,9 +2704,9 @@ Proof.
     ipso (modus aequans &lookup, &empty).
 Qed.
 
-End absence. (* Map.Sorted.minimum.absence *)
+End absence. (* Map.Sorted.Law.minimum.absence *)
 
-(* Map.Sorted.minimum.specification *)
+(* Map.Sorted.Law.minimum.specification *)
 Theorem specification
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (k : K) (v : V) (m : Sorted compare V),
@@ -2691,11 +2715,11 @@ Theorem specification
           /\ (forall (j : K) (w : V), find j m = Some w -> Closure.Reflexive lt k j).
 Proof.
   intros K compare V lt C k v m.
-  let proof o := Map.Sorted.order &m.
+  let proof o := Law2.order &m.
   let proof search
     := fun (j : &K) (w : &V) . tree.search.specification &C j w (convert.into.avl &m) &o.
   let proof lookup
-    := Tree.Avl.minimum.specification
+    := Tree.Avl.Law.minimum.specification
         &C Product.first (Product.introduction &k &v) (convert.into.avl &m) &o.
   divide et impera.
   - intro e.
@@ -2726,23 +2750,23 @@ Proof.
     ipso (modus aequans &lookup, (conjoin &c, &least')).
 Qed.
 
-End minimum. (* Map.Sorted.minimum *)
+End minimum. (* Map.Sorted.Law.minimum *)
 
-Module maximum. (* Map.Sorted.maximum *)
+Module maximum. (* Map.Sorted.Law.maximum *)
 
-Module absence. (* Map.Sorted.maximum.absence *)
+Module absence. (* Map.Sorted.Law.maximum.absence *)
 
-(* Map.Sorted.maximum.absence.specification *)
+(* Map.Sorted.Law.maximum.absence.specification *)
 Theorem specification
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (m : Sorted compare V),
       maximum m = None <-> (forall (k : K), find k m = None).
 Proof.
   intros K compare V lt C m.
-  let proof o := Map.Sorted.order &m.
+  let proof o := Law2.order &m.
   let proof search
     := fun (j : &K) (w : &V) . tree.search.specification &C j w (convert.into.avl &m) &o.
-  let proof lookup := Tree.Avl.maximum.absence.specification (convert.into.avl &m).
+  let proof lookup := Tree.Avl.Law.maximum.absence.specification (convert.into.avl &m).
   divide et impera.
   - intros e k.
     modus aequans &lookup, &e |- empty.
@@ -2767,9 +2791,9 @@ Proof.
     ipso (modus aequans &lookup, &empty).
 Qed.
 
-End absence. (* Map.Sorted.maximum.absence *)
+End absence. (* Map.Sorted.Law.maximum.absence *)
 
-(* Map.Sorted.maximum.specification *)
+(* Map.Sorted.Law.maximum.specification *)
 Theorem specification
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (k : K) (v : V) (m : Sorted compare V),
@@ -2778,11 +2802,11 @@ Theorem specification
           /\ (forall (j : K) (w : V), find j m = Some w -> Closure.Reflexive lt j k).
 Proof.
   intros K compare V lt C k v m.
-  let proof o := Map.Sorted.order &m.
+  let proof o := Law2.order &m.
   let proof search
     := fun (j : &K) (w : &V) . tree.search.specification &C j w (convert.into.avl &m) &o.
   let proof lookup
-    := Tree.Avl.maximum.specification
+    := Tree.Avl.Law.maximum.specification
         &C Product.first (Product.introduction &k &v) (convert.into.avl &m) &o.
   divide et impera.
   - intro e.
@@ -2813,24 +2837,24 @@ Proof.
     ipso (modus aequans &lookup, (conjoin &c, &greatest')).
 Qed.
 
-End maximum. (* Map.Sorted.maximum *)
+End maximum. (* Map.Sorted.Law.maximum *)
 
-Module floor. (* Map.Sorted.floor *)
+Module floor. (* Map.Sorted.Law.floor *)
 
-Module absence. (* Map.Sorted.floor.absence *)
+Module absence. (* Map.Sorted.Law.floor.absence *)
 
-(* Map.Sorted.floor.absence.specification *)
+(* Map.Sorted.Law.floor.absence.specification *)
 Theorem specification
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (k : K) (m : Sorted compare V),
       floor k m = None <-> (forall (j : K) (w : V), find j m = Some w -> lt k j).
 Proof.
   intros K compare V lt C k m.
-  let proof o := Map.Sorted.order &m.
+  let proof o := Law2.order &m.
   let proof search
     := fun (j : &K) (w : &V) . tree.search.specification &C j w (convert.into.avl &m) &o.
   let proof lookup
-    := Tree.Avl.floor.absence.specification &C Product.first &k (convert.into.avl &m) &o.
+    := Tree.Avl.Law.floor.absence.specification &C Product.first &k (convert.into.avl &m) &o.
   divide et impera.
   - intros e j w fj.
     modus aequans &lookup, &e |- above.
@@ -2850,9 +2874,9 @@ Proof.
     ipso (modus aequans &lookup, &above').
 Qed.
 
-End absence. (* Map.Sorted.floor.absence *)
+End absence. (* Map.Sorted.Law.floor.absence *)
 
-(* Map.Sorted.floor.specification *)
+(* Map.Sorted.Law.floor.specification *)
 Theorem specification
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (k : K) (k' : K) (v : V) (m : Sorted compare V),
@@ -2862,11 +2886,11 @@ Theorem specification
           /\ (forall (j : K), lt k' j -> Closure.Reflexive lt j k -> find j m = None).
 Proof.
   intros K compare V lt C k k' v m.
-  let proof o := Map.Sorted.order &m.
+  let proof o := Law2.order &m.
   let proof search
     := fun (j : &K) (w : &V) . tree.search.specification &C j w (convert.into.avl &m) &o.
   let proof lookup
-    := Tree.Avl.floor.specification
+    := Tree.Avl.Law.floor.specification
         &C Product.first &k (Product.introduction &k' &v) (convert.into.avl &m) &o.
   divide et impera.
   - intro e.
@@ -2905,24 +2929,24 @@ Proof.
     ipso (modus aequans &lookup, (conjoin &c, (conjoin &below, &between))).
 Qed.
 
-End floor. (* Map.Sorted.floor *)
+End floor. (* Map.Sorted.Law.floor *)
 
-Module ceiling. (* Map.Sorted.ceiling *)
+Module ceiling. (* Map.Sorted.Law.ceiling *)
 
-Module absence. (* Map.Sorted.ceiling.absence *)
+Module absence. (* Map.Sorted.Law.ceiling.absence *)
 
-(* Map.Sorted.ceiling.absence.specification *)
+(* Map.Sorted.Law.ceiling.absence.specification *)
 Theorem specification
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (k : K) (m : Sorted compare V),
       ceiling k m = None <-> (forall (j : K) (w : V), find j m = Some w -> lt j k).
 Proof.
   intros K compare V lt C k m.
-  let proof o := Map.Sorted.order &m.
+  let proof o := Law2.order &m.
   let proof search
     := fun (j : &K) (w : &V) . tree.search.specification &C j w (convert.into.avl &m) &o.
   let proof lookup
-    := Tree.Avl.ceiling.absence.specification &C Product.first &k (convert.into.avl &m) &o.
+    := Tree.Avl.Law.ceiling.absence.specification &C Product.first &k (convert.into.avl &m) &o.
   divide et impera.
   - intros e j w fj.
     modus aequans &lookup, &e |- below.
@@ -2942,9 +2966,9 @@ Proof.
     ipso (modus aequans &lookup, &below').
 Qed.
 
-End absence. (* Map.Sorted.ceiling.absence *)
+End absence. (* Map.Sorted.Law.ceiling.absence *)
 
-(* Map.Sorted.ceiling.specification *)
+(* Map.Sorted.Law.ceiling.specification *)
 Theorem specification
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (k : K) (k' : K) (v : V) (m : Sorted compare V),
@@ -2954,11 +2978,11 @@ Theorem specification
           /\ (forall (j : K), lt j k' -> Closure.Reflexive lt k j -> find j m = None).
 Proof.
   intros K compare V lt C k k' v m.
-  let proof o := Map.Sorted.order &m.
+  let proof o := Law2.order &m.
   let proof search
     := fun (j : &K) (w : &V) . tree.search.specification &C j w (convert.into.avl &m) &o.
   let proof lookup
-    := Tree.Avl.ceiling.specification
+    := Tree.Avl.Law.ceiling.specification
         &C Product.first &k (Product.introduction &k' &v) (convert.into.avl &m) &o.
   divide et impera.
   - intro e.
@@ -2997,14 +3021,14 @@ Proof.
     ipso (modus aequans &lookup, (conjoin &c, (conjoin &above, &between))).
 Qed.
 
-End ceiling. (* Map.Sorted.ceiling *)
+End ceiling. (* Map.Sorted.Law.ceiling *)
 
-Module union. (* Map.Sorted.union *)
+Module union. (* Map.Sorted.Law.union *)
 
 (* The fold inserts at each key of [m2] the value merged from both maps, so
  * the keys of [m2] are found with that value, every other key as in [m1].
  *)
-(* Map.Sorted.union.retrieval *)
+(* Map.Sorted.Law.union.retrieval *)
 Theorem retrieval
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (f : V -> V -> V) (k : K) (m1 : Sorted compare V)
@@ -3095,9 +3119,9 @@ Proof.
           simpl (~ _) in |- *.
           intro cz.
           let proof b : Ordered.less_than &compare &j &j = true
-            := List.quantification.all.forward.specification &below (Product.introduction &j z) &cz.
-          let proof r := modus aequans (Ordered.order.strict.reflection &j &j), &b.
-          ex (Ordered.order.strict.irreflexivity &j &r) quodlibet.
+            := List.Law.quantification.all.forward.specification &below (Product.introduction &j z) &cz.
+          let proof r := modus aequans (Ordered.Law.order.strict.reflection &j &j), &b.
+          ex (Ordered.Law.order.strict.irreflexivity &j &r) quodlibet.
         }
         let proof facto
           := Identity.transitivity
@@ -3144,11 +3168,11 @@ Proof.
     match (find &k &m1) with | None | Some v1 end; quod idem est.
 Qed.
 
-End union. (* Map.Sorted.union *)
+End union. (* Map.Sorted.Law.union *)
 
-Module restriction. (* Map.Sorted.restriction *)
+Module restriction. (* Map.Sorted.Law.restriction *)
 
-(* Map.Sorted.restriction.retrieval *)
+(* Map.Sorted.Law.restriction.retrieval *)
 Theorem retrieval
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (i : Interval compare) (k : K) (v : V) (m : Sorted compare V),
@@ -3156,8 +3180,8 @@ Theorem retrieval
 Proof.
   intros K compare V lt C i k v m.
   match &m with | introduction t p end.
-  let proof o := Map.Sorted.order (Map.Sorted.introduction &t &p).
-  let proof o' := Map.Sorted.order (restrict &i (Map.Sorted.introduction &t &p)).
+  let proof o := Law2.order (Map.Sorted.introduction &t &p).
+  let proof o' := Law2.order (restrict &i (Map.Sorted.introduction &t &p)).
   let proof after := tree.search.specification &C &k &v (tree.restrict &compare &i &t) &o'.
   let proof before := tree.search.specification &C &k &v &t &o.
   let proof members := tree.restriction.membership &C &i &t (Product.introduction &k &v) &o.
@@ -3174,11 +3198,11 @@ Proof.
     ipso (modus aequans &after, &c).
 Qed.
 
-End restriction. (* Map.Sorted.restriction *)
+End restriction. (* Map.Sorted.Law.restriction *)
 
-Module equality. (* Map.Sorted.equality *)
+Module equality. (* Map.Sorted.Law.equality *)
 
-(* Map.Sorted.equality.reflection *)
+(* Map.Sorted.Law.equality.reflection *)
 Theorem reflection
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {C : Comparable (Product K V)}
       (m1 : Sorted compare V) (m2 : Sorted compare V),
@@ -3186,7 +3210,7 @@ Theorem reflection
 Proof.
   intros K compare V C m1 m2.
   simpl equal_to in |- *.
-  let proof r := Tree.Avl.equality.reflection (convert.into.avl &m1) (convert.into.avl &m2).
+  let proof r := Tree.Avl.Law.equality.reflection (convert.into.avl &m1) (convert.into.avl &m2).
   divide et impera.
   - intro e.
     ipso (conversion.injectivity &m1 &m2 (modus aequans &r, &e)).
@@ -3194,14 +3218,11 @@ Proof.
     ipso (modus aequans &r, (congru convert.into.avl, &e)).
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Map.Sorted.equality.reflection) :: known ().
+End equality. (* Map.Sorted.Law.equality *)
 
-End equality. (* Map.Sorted.equality *)
+Module equivalence. (* Map.Sorted.Law.equivalence *)
 
-Module equivalence. (* Map.Sorted.equivalence *)
-
-(* Map.Sorted.equivalence.reflexivity *)
+(* Map.Sorted.Law.equivalence.reflexivity *)
 Theorem reflexivity
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} (m : Sorted compare V),
       Equivalent m m.
@@ -3212,7 +3233,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Map.Sorted.equivalence.symmetry *)
+(* Map.Sorted.Law.equivalence.symmetry *)
 Theorem symmetry
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type}
       (m1 : Sorted compare V) (m2 : Sorted compare V),
@@ -3224,7 +3245,7 @@ Proof.
   ipso (&h &k).
 Qed.
 
-(* Map.Sorted.equivalence.transitivity *)
+(* Map.Sorted.Law.equivalence.transitivity *)
 Theorem transitivity
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type}
       (m1 : Sorted compare V) (m2 : Sorted compare V) (m3 : Sorted compare V),
@@ -3238,9 +3259,9 @@ Qed.
 
 (* Two maps of one mapping list the same pairs: each list holds exactly the
  * pairs [find] finds, in increasing order of their keys, and two sorted
- * lists of the same members are equal by [List.sortedness.uniqueness].
+ * lists of the same members are equal by [List.Law.sortedness.uniqueness].
  *)
-(* Map.Sorted.equivalence.reflection *)
+(* Map.Sorted.Law.equivalence.reflection *)
 Theorem reflection
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
       {C : Ordered compare lt} {D : Comparable V} (m1 : Sorted compare V) (m2 : Sorted compare V),
@@ -3248,7 +3269,7 @@ Theorem reflection
 Proof.
   intros K compare V lt C D m1 m2.
   simpl test.equivalent in |- *.
-  let proof r := List.equality.reflection (convert.into.list &m1) (convert.into.list &m2).
+  let proof r := List.Law.equality.reflection (convert.into.list &m1) (convert.into.list &m2).
   lemma lists : convert.into.list &m1 = convert.into.list &m2 <-> Equivalent &m1 &m2.
   {
     simpl Equivalent in |- *.
@@ -3295,7 +3316,7 @@ Proof.
           simpl Closure.Reflexive in |- *.
           ipso (disjoin (Identity.reflexivity (Product.first p)), _).
         }
-        ipso (modus aequans (Ordered.order.strict.refutation (Product.first p) (Product.first p)), &le).
+        ipso (modus aequans (Ordered.Law.order.strict.refutation (Product.first p) (Product.first p)), &le).
       }
       lemma transitive
         : forall (p : Product &K &V) (q : Product &K &V) (s : Product &K &V),
@@ -3305,15 +3326,15 @@ Proof.
       {
         intros p q s pq qs.
         let proof pq'
-          := modus aequans (Ordered.order.strict.reflection (Product.first p) (Product.first q)), &pq.
+          := modus aequans (Ordered.Law.order.strict.reflection (Product.first p) (Product.first q)), &pq.
         let proof qs'
-          := modus aequans (Ordered.order.strict.reflection (Product.first q) (Product.first s)), &qs.
+          := modus aequans (Ordered.Law.order.strict.reflection (Product.first q) (Product.first s)), &qs.
         ipso
-          (modus aequans (Ordered.order.strict.reflection (Product.first p) (Product.first s)),
+          (modus aequans (Ordered.Law.order.strict.reflection (Product.first p) (Product.first s)),
             (Ordered.transitivity (Product.first p) (Product.first q) (Product.first s) &pq' &qs')).
       }
       ipso
-        (List.sortedness.uniqueness
+        (List.Law.sortedness.uniqueness
           (fun (p : Product &K &V) (q : Product &K &V) .
             Ordered.less_than &compare (Product.first p) (Product.first q))
           &irreflexive &transitive
@@ -3321,37 +3342,35 @@ Proof.
           (conversion.order &m1) (conversion.order &m2)
           &same).
   }
-  ipso (Biconditional.transitivity &r &lists).
+  ipso (Biconditional.Law.transitivity &r &lists).
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Map.Sorted.equivalence.reflection) :: known ().
+End equivalence. (* Map.Sorted.Law.equivalence *)
 
-End equivalence. (* Map.Sorted.equivalence *)
 
-(* A map walks as the list of its pairs in the order of their keys. *)
-Instance Map_Sorted_iterable
-  : forall {K : Type} {compare : K -> K -> Comparison} {V : Type},
-      Iterable (Sorted compare V) (Product K V) :=
-  fun (K : Type) (compare : K -> K -> Comparison) (V : Type) .
-    ({| Iterable.State := List (Product K V)
-      ; Iterable.seed := fun (m : Sorted compare V) . convert.into.list m
-      ; Iterable.iterator :=
-          {| Iterator.next := fun (l : List (Product K V)) . List.pop l
-           ; Iterator.wf := List.wf |} |}).
+Module iteration. (* Map.Sorted.Law.iteration *)
 
-Module iteration. (* Map.Sorted.iteration *)
-
-(* Map.Sorted.iteration.specification *)
+(* Map.Sorted.Law.iteration.specification *)
 Theorem specification
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} (m : Sorted compare V),
       List.convert.from.iterator (Iterable.seed m) = convert.into.list m.
 Proof.
   intros K compare V m.
-  ipso (List.conversion.iterator.identity (convert.into.list &m)).
+  ipso (List.Law.conversion.iterator.identity (convert.into.list &m)).
 Qed.
 
-End iteration. (* Map.Sorted.iteration *)
+End iteration. (* Map.Sorted.Law.iteration *)
+
+End Law2. (* Map.Sorted.Law *)
+Import Law2.
+
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Map.Sorted.Law2.equality.reflection) :: known ().
+
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Map.Sorted.Law2.equivalence.reflection) :: known ().
+
+Module Law := Law1 <+ Law2. (* Map.Sorted.Law *)
 
 (* A map tells its values apart when its pairs do. *)
 Instance Sorted_comparable
@@ -3359,7 +3378,7 @@ Instance Sorted_comparable
       Comparable (Sorted compare V) :=
   fun (K : Type) (compare : K -> K -> Comparison) (V : Type) (C : Comparable (Product K V)) .
     ({| Comparable.equal_to := equal_to Comparable.equal_to
-      ; Comparable.reflection := equality.reflection |}).
+      ; Comparable.reflection := Map.Sorted.Law.equality.reflection |}).
 
 (* A map whose values are annotations in a semiring. A key the map does not
  * hold is annotated with [zero], so two maps can hold different keys and still
@@ -3419,9 +3438,17 @@ Module tree. (* Map.Sorted.Annotated.tree *)
 Definition revalue := fun {K : Type} {V : Type} {W : Type} (g : K -> V -> W) (q : Product K V) .
   Product.introduction (Product.first q) (g (Product.first q) (Product.second q)).
 
-Module revaluation. (* Map.Sorted.Annotated.tree.revaluation *)
+End tree. (* Map.Sorted.Annotated.tree *)
 
-(* Map.Sorted.Annotated.tree.revaluation.projection *)
+Module Law1. (* Map.Sorted.Annotated.Law *)
+
+Module tree. (* Map.Sorted.Annotated.Law.tree *)
+
+Import Map.Sorted.Annotated.tree.
+
+Module revaluation. (* Map.Sorted.Annotated.Law.tree.revaluation *)
+
+(* Map.Sorted.Annotated.Law.tree.revaluation.projection *)
 Theorem projection
   : forall {K : Type} {V : Type} {W : Type} (g : K -> V -> W) (t : Tree.Avl (Product K V)),
       Tree.Avl.map Product.first (Tree.Avl.map (revalue g) t) = Tree.Avl.map Product.first t.
@@ -3434,13 +3461,13 @@ Proof.
     match &q with | introduction a b end.
     quod idem est.
   }
-  leibniz (Tree.Avl.mapping.composition (revalue &g) Product.first &t) in |- *.
+  leibniz (Tree.Avl.Law.mapping.composition (revalue &g) Product.first &t) in |- *.
   ipso
-    (Tree.Avl.mapping.extensionality
+    (Tree.Avl.Law.mapping.extensionality
       (fun (q : Product &K &V) . Product.first (revalue &g q)) Product.first &t &same).
 Qed.
 
-(* Map.Sorted.Annotated.tree.revaluation.validity *)
+(* Map.Sorted.Annotated.Law.tree.revaluation.validity *)
 Theorem validity
   : forall {K : Type} {V : Type} {W : Type} (compare : K -> K -> Comparison) (g : K -> V -> W)
       (t : Tree.Avl (Product K V)),
@@ -3452,7 +3479,7 @@ Proof.
   ipso &p.
 Qed.
 
-(* Map.Sorted.Annotated.tree.revaluation.search *)
+(* Map.Sorted.Annotated.Law.tree.revaluation.search *)
 Theorem search
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
       {V : Type} {W : Type} (g : K -> V -> W) (k : K) (t : Tree.Avl (Product K V)),
@@ -3466,15 +3493,18 @@ Proof.
     simpl in |- *.
     match (&compare &k &bk) with | | | end |- c.
     + ipso &IHl.
-    + let proof e := modus aequans (Ordered.comparison.equality.specification &k &bk), &c.
+    + let proof e := modus aequans (Ordered.Law.comparison.equality.specification &k &bk), &c.
       leibniz &e in |- *.
       quod idem est.
     + ipso &IHr.
 Qed.
 
-End revaluation. (* Map.Sorted.Annotated.tree.revaluation *)
+End revaluation. (* Map.Sorted.Annotated.Law.tree.revaluation *)
 
-End tree. (* Map.Sorted.Annotated.tree *)
+End tree. (* Map.Sorted.Annotated.Law.tree *)
+
+End Law1. (* Map.Sorted.Annotated.Law *)
+Import Law1.
 
 (* Each annotation multiplied on the left by [f] at its key. The tree is
  * mapped in place: the keys do not change, so neither does the proof.
@@ -3606,20 +3636,22 @@ Definition coincident
 
 End test. (* Map.Sorted.Annotated.test *)
 
-Module annotation. (* Map.Sorted.Annotated.annotation *)
+Module Law2. (* Map.Sorted.Annotated.Law *)
 
-(* Map.Sorted.Annotated.annotation.emptiness *)
+Module annotation. (* Map.Sorted.Annotated.Law.annotation *)
+
+(* Map.Sorted.Annotated.Law.annotation.emptiness *)
 Theorem emptiness
   : forall {K : Type} (compare : K -> K -> Comparison) {A : Type} (zero : A) (k : K),
       annotation zero k (Map.Sorted.empty compare) = zero.
 Proof.
   intros K compare A zero k.
   simpl annotation in |- *.
-  leibniz (Map.Sorted.emptiness &compare &A &k) in |- *.
+  leibniz (Map.Sorted.Law.emptiness &compare &A &k) in |- *.
   quod idem est.
 Qed.
 
-(* Map.Sorted.Annotated.annotation.insertion *)
+(* Map.Sorted.Annotated.Law.annotation.insertion *)
 Theorem insertion
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
       {A : Type} (zero : A) (k : K) (a : A) (u : K) (m : Sorted compare A),
@@ -3628,15 +3660,15 @@ Theorem insertion
 Proof.
   intros K compare lt C A zero k a u m.
   match (Ordered.equal_to &compare &k &u) with | | end |- c.
-  - let proof e := modus aequans (Ordered.comparison.equality.reflection &k &u), &c.
+  - let proof e := modus aequans (Ordered.Law.comparison.equality.reflection &k &u), &c.
     leibniz &e in |- *.
     simpl annotation in |- *.
-    leibniz (Map.Sorted.insertion.retrieval &u &a &m) in |- *.
+    leibniz (Map.Sorted.Law.insertion.retrieval &u &a &m) in |- *.
     quod idem est.
-  - let proof n := modus aequans (Ordered.comparison.equality.refutation &k &u), &c.
+  - let proof n := modus aequans (Ordered.Law.comparison.equality.refutation &k &u), &c.
     simpl annotation in |- *.
     leibniz
-      (Map.Sorted.insertion.independence &u &k &a &m
+      (Map.Sorted.Law.insertion.independence &u &k &a &m
         (fun (e : &u = &k) . &n (Identity.symmetry e)))
       in |- *.
     quod idem est.
@@ -3645,7 +3677,7 @@ Qed.
 (* The annotation at [u] as a sum over the pairs of [m]: only the pair whose
  * key is [u], if any, adds anything.
  *)
-(* Map.Sorted.Annotated.annotation.expansion *)
+(* Map.Sorted.Annotated.Law.annotation.expansion *)
 Theorem expansion
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
       {A : Type} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
@@ -3657,13 +3689,13 @@ Theorem expansion
           (Map.Sorted.convert.into.list m).
 Proof.
   intros K compare lt C A plus zero M u m.
-  let proof s := Map.Sorted.conversion.order &m.
+  let proof s := Map.Sorted.Law.conversion.order &m.
   lemma ht
     : forall (p : Product &K &A),
         Ordered.equal_to &compare (Product.first p) &u = true <-> Product.first p = &u.
   {
     intro p.
-    ipso (Ordered.comparison.equality.reflection (Product.first p) &u).
+    ipso (Ordered.Law.comparison.equality.reflection (Product.first p) &u).
   }
   simpl annotation in |- *.
   match (Map.Sorted.find &u &m) with | | v end |- f.
@@ -3675,32 +3707,32 @@ Proof.
       match &p with | introduction k v end.
       simpl Product.first in |- *.
       match (Ordered.equal_to &compare &k &u) with | | end |- d.
-      - let proof e := modus aequans (Ordered.comparison.equality.reflection &k &u), &d.
+      - let proof e := modus aequans (Ordered.Law.comparison.equality.reflection &k &u), &d.
         leibniz &e in &cp.
-        let proof found := modus aequans (Map.Sorted.conversion.retrieval &u &v &m), &cp.
+        let proof found := modus aequans (Map.Sorted.Law.conversion.retrieval &u &v &m), &cp.
         leibniz &f in &found.
         ex &found quodlibet.
       - quod idem est.
     }
     ipso
       (Identity.symmetry
-        (List.summation.rejection
+        (List.Law.summation.rejection
           (fun (p : Product &K &A) . Ordered.equal_to &compare (Product.first p) &u) Product.second
           (Map.Sorted.convert.into.list &m) &none)).
-  - let proof cp := modus aequans (Map.Sorted.conversion.retrieval &u &v &m), &f.
+  - let proof cp := modus aequans (Map.Sorted.Law.conversion.retrieval &u &v &m), &f.
     ipso
       (Identity.symmetry
-        (List.summation.selection Product.first &u
+        (List.Law.summation.selection Product.first &u
           (fun (p : Product &K &A) . Ordered.equal_to &compare (Product.first p) &u) Product.second
           (Map.Sorted.convert.into.list &m) (Product.introduction &u &v) &ht &s &cp
           (Identity.reflexivity &u))).
 Qed.
 
-End annotation. (* Map.Sorted.Annotated.annotation *)
+End annotation. (* Map.Sorted.Annotated.Law.annotation *)
 
-Module singleton. (* Map.Sorted.Annotated.singleton *)
+Module singleton. (* Map.Sorted.Annotated.Law.singleton *)
 
-(* Map.Sorted.Annotated.singleton.specification *)
+(* Map.Sorted.Annotated.Law.singleton.specification *)
 Theorem specification
   : forall {K : Type} (compare : K -> K -> Comparison) {lt : K -> K -> Prop} {C : Ordered compare lt}
       {A : Type} (zero : A) (k : K) (a : A) (u : K),
@@ -3713,11 +3745,11 @@ Proof.
   quod idem est.
 Qed.
 
-End singleton. (* Map.Sorted.Annotated.singleton *)
+End singleton. (* Map.Sorted.Annotated.Law.singleton *)
 
-Module membership. (* Map.Sorted.Annotated.membership *)
+Module membership. (* Map.Sorted.Annotated.Law.membership *)
 
-(* Map.Sorted.Annotated.membership.insertion *)
+(* Map.Sorted.Annotated.Law.membership.insertion *)
 Theorem insertion
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
       {A : Type} (j : K) (k : K) (a : A) (m : Sorted compare A),
@@ -3727,19 +3759,19 @@ Proof.
   intros K compare lt C A j k a m h.
   simpl Map.Sorted.test.member in |- *.
   match (Ordered.equal_to &compare &j &k) with | | end |- c.
-  - let proof e := modus aequans (Ordered.comparison.equality.reflection &j &k), &c.
+  - let proof e := modus aequans (Ordered.Law.comparison.equality.reflection &j &k), &c.
     leibniz &e in |- *.
-    leibniz (Map.Sorted.insertion.retrieval &k &a &m) in |- *.
+    leibniz (Map.Sorted.Law.insertion.retrieval &k &a &m) in |- *.
     quod idem est.
-  - let proof n := modus aequans (Ordered.comparison.equality.refutation &j &k), &c.
-    leibniz (Map.Sorted.insertion.independence &j &k &a &m &n) in |- *.
+  - let proof n := modus aequans (Ordered.Law.comparison.equality.refutation &j &k), &c.
+    leibniz (Map.Sorted.Law.insertion.independence &j &k &a &m &n) in |- *.
     match &h with | e | p end.
     + ex (&n &e) quodlibet.
     + simpl Map.Sorted.test.member in &p.
       ipso &p.
 Qed.
 
-(* Map.Sorted.Annotated.membership.scaling *)
+(* Map.Sorted.Annotated.Law.membership.scaling *)
 Theorem scaling
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
       {A : Type} (times : A -> A -> A) (f : K -> A) (k : K) (m : Sorted compare A),
@@ -3756,7 +3788,7 @@ Proof.
   - quod idem est.
 Qed.
 
-(* Map.Sorted.Annotated.membership.accumulation *)
+(* Map.Sorted.Annotated.Law.membership.accumulation *)
 Theorem accumulation
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {A : Type}
       {K' : Type} {compare' : K' -> K' -> Comparison} {lt' : K' -> K' -> Prop}
@@ -3851,7 +3883,7 @@ Proof.
   - ipso (&added (Map.Sorted.convert.into.list &m) &init &w).
 Qed.
 
-(* Map.Sorted.Annotated.membership.addition *)
+(* Map.Sorted.Annotated.Law.membership.addition *)
 Theorem addition
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
       {A : Type} (plus : A -> A -> A) (zero : A) (m1 : Sorted compare A) (m2 : Sorted compare A)
@@ -3867,7 +3899,7 @@ Proof.
   - simpl Map.Sorted.test.member in &c2.
     match (Map.Sorted.find &k &m2) with | | v end |- f.
     + ex &c2 quodlibet.
-    + let proof cp := modus aequans (Map.Sorted.conversion.retrieval &k &v &m2), &f.
+    + let proof cp := modus aequans (Map.Sorted.Law.conversion.retrieval &k &v &m2), &f.
       lemma w
         : forsome (p : Product &K &A),
             (Map.Sorted.convert.into.list &m2 contains_member p)%list
@@ -3881,11 +3913,11 @@ Proof.
           &m2 &m1 &k (disjoin _, &w)).
 Qed.
 
-End membership. (* Map.Sorted.Annotated.membership *)
+End membership. (* Map.Sorted.Annotated.Law.membership *)
 
-Module scaling. (* Map.Sorted.Annotated.scaling *)
+Module scaling. (* Map.Sorted.Annotated.Law.scaling *)
 
-(* Map.Sorted.Annotated.scaling.specification *)
+(* Map.Sorted.Annotated.Law.scaling.specification *)
 Theorem specification
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
       {A : Type} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
@@ -3905,7 +3937,7 @@ Proof.
   - quod idem est.
 Qed.
 
-(* Map.Sorted.Annotated.scaling.congruence *)
+(* Map.Sorted.Annotated.Law.scaling.congruence *)
 Theorem congruence
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
       {A : Type} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
@@ -3920,7 +3952,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Map.Sorted.Annotated.scaling.extensionality *)
+(* Map.Sorted.Annotated.Law.scaling.extensionality *)
 Theorem extensionality
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
       {A : Type} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
@@ -3941,7 +3973,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* Map.Sorted.Annotated.scaling.conversion *)
+(* Map.Sorted.Annotated.Law.scaling.conversion *)
 Theorem conversion
   : forall {K : Type} {compare : K -> K -> Comparison} {A : Type} (times : A -> A -> A) (f : K -> A)
       (m : Sorted compare A),
@@ -3953,19 +3985,19 @@ Proof.
   match &m with | introduction t p end.
   simpl Map.Sorted.convert.into.list, scale, Map.Sorted.convert.into.avl in |- *.
   leibniz
-    (Tree.Avl.mapping.commutation.conversion.tree
+    (Tree.Avl.Law.mapping.commutation.conversion.tree
       (tree.revalue (fun (k : &K) (a : &A) . &times (&f k) a)) &t),
-    (Tree.Binary.conversion.mapping
+    (Tree.Binary.Law.conversion.mapping
       (tree.revalue (fun (k : &K) (a : &A) . &times (&f k) a)) (Tree.Avl.convert.into.tree &t))
     in |- *.
   quod idem est.
 Qed.
 
-End scaling. (* Map.Sorted.Annotated.scaling *)
+End scaling. (* Map.Sorted.Annotated.Law.scaling *)
 
-Module accumulation. (* Map.Sorted.Annotated.accumulation *)
+Module accumulation. (* Map.Sorted.Annotated.Law.accumulation *)
 
-(* Map.Sorted.Annotated.accumulation.specification *)
+(* Map.Sorted.Annotated.Law.accumulation.specification *)
 Theorem specification
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {A : Type}
       {K' : Type} {compare' : K' -> K' -> Comparison} {lt' : K' -> K' -> Prop}
@@ -3992,7 +4024,7 @@ Proof.
       (annotation.insertion &zero (&h k) (&plus (annotation &zero (&h k) acc) (&g k v)) &u acc)
       in |- *.
     match (Ordered.equal_to &compare' (&h k) &u) with | | end |- c.
-    - let proof e := modus aequans (Ordered.comparison.equality.reflection (&h k) &u), &c.
+    - let proof e := modus aequans (Ordered.Law.comparison.equality.reflection (&h k) &u), &c.
       simpl Support.iverson in |- *.
       leibniz &e in |- *.
       quod idem est.
@@ -4037,7 +4069,7 @@ Proof.
 Qed.
 
 (* In a list ordered by its keys, the head's key is below every later key. *)
-(* Map.Sorted.Annotated.accumulation.ordering *)
+(* Map.Sorted.Annotated.Law.accumulation.ordering *)
 Local Lemma ordering
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} {V : Type} (p : Product K V) (l : List (Product K V))
@@ -4052,18 +4084,18 @@ Proof.
   match &s with | a _ end.
   let proof r
     := modus aequans
-        (List.quantification.all.specification
+        (List.Law.quantification.all.specification
           (fun (b : Product &K &V) .
             Ordered.less_than &compare (Product.first &p) (Product.first b) = true)
           &l),
         &a.
   ipso
-    (modus aequans (Ordered.order.strict.reflection (Product.first &p) (Product.first &q)),
+    (modus aequans (Ordered.Law.order.strict.reflection (Product.first &p) (Product.first &q)),
       (&r &q &c)).
 Qed.
 
 (* A key below the head's key of a list ordered by its keys is no key of it. *)
-(* Map.Sorted.Annotated.accumulation.absence *)
+(* Map.Sorted.Annotated.Law.accumulation.absence *)
 Local Lemma absence
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} {V : Type} (k : K) (p : Product K V) (l : List (Product K V)),
@@ -4079,16 +4111,16 @@ Proof.
   intro c.
   match &c with | same | later end.
   - leibniz <- &same in &below.
-    ex (Ordered.order.strict.irreflexivity &k &below) quodlibet.
+    ex (Ordered.Law.order.strict.irreflexivity &k &below) quodlibet.
   - let proof above := accumulation.ordering &p &l (Product.introduction &k &w) &s &later.
     ex
-      (Ordered.order.strict.irreflexivity &k
+      (Ordered.Law.order.strict.irreflexivity &k
         (Ordered.transitivity &k (Product.first &p) &k &below &above))
       quodlibet.
 Qed.
 
 (* A pair whose value [f] sends to [zero] adds nothing to the sum. *)
-(* Map.Sorted.Annotated.accumulation.dropping *)
+(* Map.Sorted.Annotated.Law.accumulation.dropping *)
 Local Lemma dropping
   : forall {X : Type} {A : Type} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
       (f : X -> A) (x : X) (l : List X),
@@ -4110,7 +4142,7 @@ Qed.
  * [zeroV] at every key only one of them holds, have the same sum under an [f]
  * that sends [zeroV] to [zero]; walked together, key by key.
  *)
-(* Map.Sorted.Annotated.accumulation.merging *)
+(* Map.Sorted.Annotated.Law.accumulation.merging *)
 Local Lemma merging
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} {V : Type} (zeroV : V) {A : Type} {plus : A -> A -> A} {zero : A}
@@ -4237,7 +4269,7 @@ Proof.
       let proof s2c := &s2.
       match &s2c with | _ s2' end.
       match (&compare &k1 &k2) with | | | end |- c.
-      * let proof below := modus aequans (Ordered.comparison.strict.specification &k1 &k2), &c.
+      * let proof below := modus aequans (Ordered.Law.comparison.strict.specification &k1 &k2), &c.
         let proof miss
           := accumulation.absence &k1 (Product.introduction &k2 &v2) &l2' &s2 &below.
         let proof v0 := &h2 &k1 &v1 (disjoin (refl _), _) &miss.
@@ -4281,7 +4313,7 @@ Proof.
             simpl (~ _) in |- *.
             intro ca.
             match &ca with | same | later end.
-            - match (Product.introduction.injectivity &same) with | kk _ end.
+            - match (Product.Law.introduction.injectivity &same) with | kk _ end.
               leibniz &kk in &cb.
               ex (&miss &v &cb) quodlibet.
             - ex (&n &w &later) quodlibet.
@@ -4289,7 +4321,7 @@ Proof.
           ipso (&h3 k v &cb &n').
         }
         ipso (&IH1 (Product.introduction &k2 &v2 :: &l2')%list &z &s1' &s2 &h1' &h2' &h3').
-      * let proof same := modus aequans (Ordered.comparison.equality.specification &k1 &k2), &c.
+      * let proof same := modus aequans (Ordered.Law.comparison.equality.specification &k1 &k2), &c.
         leibniz <- &same in &s2, &h1, &h2, &h3 |- *.
         let proof vv := &h1 &k1 &v1 &v2 (disjoin (refl _), _) (disjoin (refl _), _).
         leibniz <- &vv in &s2, &h1, &h2, &h3 |- *.
@@ -4330,12 +4362,12 @@ Proof.
             simpl (~ _) in |- *.
             intro cb.
             match &cb with | same' | later end.
-            - match (Product.introduction.injectivity &same') with | kk _ end.
+            - match (Product.Law.introduction.injectivity &same') with | kk _ end.
               let proof above
                 := accumulation.ordering (Product.introduction &k1 &v1) &l1'
                     (Product.introduction k &v) &s1 &ca.
               leibniz &kk in &above.
-              ex (Ordered.order.strict.irreflexivity &k1 &above) quodlibet.
+              ex (Ordered.Law.order.strict.irreflexivity &k1 &above) quodlibet.
             - ex (&n &w &later) quodlibet.
           }
           ipso (&h2 k v (disjoin _, &ca) &n').
@@ -4356,12 +4388,12 @@ Proof.
             simpl (~ _) in |- *.
             intro ca.
             match &ca with | same' | later end.
-            - match (Product.introduction.injectivity &same') with | kk _ end.
+            - match (Product.Law.introduction.injectivity &same') with | kk _ end.
               let proof above
                 := accumulation.ordering (Product.introduction &k1 &v1) &l2'
                     (Product.introduction k &v) &s2 &cb.
               leibniz &kk in &above.
-              ex (Ordered.order.strict.irreflexivity &k1 &above) quodlibet.
+              ex (Ordered.Law.order.strict.irreflexivity &k1 &above) quodlibet.
             - ex (&n &w &later) quodlibet.
           }
           ipso (&h3 k v (disjoin _, &cb) &n').
@@ -4369,7 +4401,7 @@ Proof.
         leibniz (&IH1 &l2' &z &s1' &s2' &h1' &h2' &h3') in |- *.
         quod idem est.
       * let proof above
-          := modus aequans (Ordered.comparison.strict.transposition.specification &k1 &k2), &c.
+          := modus aequans (Ordered.Law.comparison.strict.transposition.specification &k1 &k2), &c.
         let proof miss
           := accumulation.absence &k2 (Product.introduction &k1 &v1) &l1' &s1 &above.
         let proof v0 := &h3 &k2 &v2 (disjoin (refl _), _) &miss.
@@ -4401,7 +4433,7 @@ Proof.
             simpl (~ _) in |- *.
             intro cb.
             match &cb with | same | later end.
-            - match (Product.introduction.injectivity &same) with | kk _ end.
+            - match (Product.Law.introduction.injectivity &same) with | kk _ end.
               leibniz &kk in &ca.
               ex (&miss &v &ca) quodlibet.
             - ex (&n &w &later) quodlibet.
@@ -4423,7 +4455,7 @@ Proof.
 Qed.
 
 (* A key at a pair of the map's list is annotated with the pair's value. *)
-(* Map.Sorted.Annotated.accumulation.retrieval *)
+(* Map.Sorted.Annotated.Law.accumulation.retrieval *)
 Local Lemma retrieval
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} {V : Type} (zeroV : V) (m : Sorted compare V) (k : K) (v : V),
@@ -4432,12 +4464,12 @@ Local Lemma retrieval
 Proof.
   intros K compare lt C V zeroV m k v c.
   simpl annotation in |- *.
-  leibniz (modus aequans (Map.Sorted.conversion.retrieval &k &v &m), &c) in |- *.
+  leibniz (modus aequans (Map.Sorted.Law.conversion.retrieval &k &v &m), &c) in |- *.
   quod idem est.
 Qed.
 
 (* A key at no pair of the map's list is annotated [zeroV]. *)
-(* Map.Sorted.Annotated.accumulation.vacancy *)
+(* Map.Sorted.Annotated.Law.accumulation.vacancy *)
 Local Lemma vacancy
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} {V : Type} (zeroV : V) (m : Sorted compare V) (k : K),
@@ -4449,13 +4481,13 @@ Proof.
   simpl annotation in |- *.
   match (Map.Sorted.find &k &m) with | | w end |- f.
   - quod idem est.
-  - ex (&n &w (modus aequans (Map.Sorted.conversion.retrieval &k &w &m), &f)) quodlibet.
+  - ex (&n &w (modus aequans (Map.Sorted.Law.conversion.retrieval &k &w &m), &f)) quodlibet.
 Qed.
 
 (* Pairing each key of a sorted list with a value keeps the list sorted by its
  * keys.
  *)
-(* Map.Sorted.Annotated.accumulation.pairing *)
+(* Map.Sorted.Annotated.Law.accumulation.pairing *)
 Local Lemma pairing
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} (a : K -> V) (L : List K),
       List.Sorted (Ordered.less_than compare) L ->
@@ -4491,7 +4523,7 @@ Qed.
 (* Coinciding maps have one sum over their lists of pairs under an [f] that sends
  * [zeroV] to [zero].
  *)
-(* Map.Sorted.Annotated.accumulation.coincidence *)
+(* Map.Sorted.Annotated.Law.accumulation.coincidence *)
 Local Lemma coincidence
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} {V : Type} (zeroV : V) {A : Type} {plus : A -> A -> A} {zero : A}
@@ -4539,12 +4571,12 @@ Proof.
   }
   ipso
     (accumulation.merging &zeroV &f (Map.Sorted.convert.into.list &m1)
-      (Map.Sorted.convert.into.list &m2) &z (Map.Sorted.conversion.order &m1)
-      (Map.Sorted.conversion.order &m2) &h1 &h2 &h3).
+      (Map.Sorted.convert.into.list &m2) &z (Map.Sorted.Law.conversion.order &m1)
+      (Map.Sorted.Law.conversion.order &m2) &h1 &h2 &h3).
 Qed.
 
 (* [accumulate] respects [Coincident] where [g] sends [zeroV] to [zero]. *)
-(* Map.Sorted.Annotated.accumulation.congruence *)
+(* Map.Sorted.Annotated.Law.accumulation.congruence *)
 Theorem congruence
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} {V : Type} (zeroV : V)
@@ -4592,11 +4624,11 @@ Proof.
   quod idem est.
 Qed.
 
-End accumulation. (* Map.Sorted.Annotated.accumulation *)
+End accumulation. (* Map.Sorted.Annotated.Law.accumulation *)
 
-Module addition. (* Map.Sorted.Annotated.addition *)
+Module addition. (* Map.Sorted.Annotated.Law.addition *)
 
-(* Map.Sorted.Annotated.addition.specification *)
+(* Map.Sorted.Annotated.Law.addition.specification *)
 Theorem specification
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
       {A : Type} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
@@ -4610,7 +4642,7 @@ Proof.
       (fun (k : &K) . k) (fun (_ : &K) (a : &A) . a) &m2 &m1 &u).
 Qed.
 
-(* Map.Sorted.Annotated.addition.congruence *)
+(* Map.Sorted.Annotated.Law.addition.congruence *)
 Theorem congruence
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
       {A : Type} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
@@ -4628,11 +4660,11 @@ Proof.
   quod idem est.
 Qed.
 
-End addition. (* Map.Sorted.Annotated.addition *)
+End addition. (* Map.Sorted.Annotated.Law.addition *)
 
-Module sum. (* Map.Sorted.Annotated.sum *)
+Module sum. (* Map.Sorted.Annotated.Law.sum *)
 
-(* Map.Sorted.Annotated.sum.expansion *)
+(* Map.Sorted.Annotated.Law.sum.expansion *)
 Theorem expansion
   : forall {K : Type} {compare : K -> K -> Comparison} {A : Type} {plus : A -> A -> A} {zero : A}
       {M : Monoid plus zero} (m : Sorted compare A),
@@ -4643,13 +4675,13 @@ Proof.
     with | z _ end.
   ipso
     (Identity.transitivity
-      (List.summation.folding Product.second (Map.Sorted.convert.into.list &m) &zero) &z).
+      (List.Law.summation.folding Product.second (Map.Sorted.convert.into.list &m) &zero) &z).
 Qed.
 
 (* The sum over any sorted list of keys that holds every key of [m]: a key
  * that [m] does not hold adds [zero].
  *)
-(* Map.Sorted.Annotated.sum.representation *)
+(* Map.Sorted.Annotated.Law.sum.representation *)
 Theorem representation
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
       {A : Type} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
@@ -4667,12 +4699,12 @@ Proof.
   {
     intros k b cb.
     modus aequans
-      (List.mapping.membership.specification
+      (List.Law.mapping.membership.specification
         (fun (j : &K) . Product.introduction j (annotation &zero j &m))
         (Product.introduction k b) &L), &cb |- d.
     match &d with | introduction j h end.
     match &h with | _ e end.
-    match (Product.introduction.injectivity &e) with | kj bj end.
+    match (Product.Law.introduction.injectivity &e) with | kj bj end.
     leibniz &bj, <- &kj in |- *.
     quod idem est.
   }
@@ -4699,11 +4731,11 @@ Proof.
     lemma present : Map.Sorted.test.member k &m = true.
     {
       simpl Map.Sorted.test.member in |- *.
-      leibniz (modus aequans (Map.Sorted.conversion.retrieval k a &m), &ca) in |- *.
+      leibniz (modus aequans (Map.Sorted.Law.conversion.retrieval k a &m), &ca) in |- *.
       quod idem est.
     }
     let proof mapped
-      := List.mapping.preservation.membership
+      := List.Law.mapping.preservation.membership
           (fun (j : &K) . Product.introduction j (annotation &zero j &m)) k &L (&hL k &present).
     ex (&n (annotation &zero k &m) &mapped) quodlibet.
   }
@@ -4725,13 +4757,13 @@ Proof.
       (Identity.transitivity
         (accumulation.merging &zero Product.second (Map.Sorted.convert.into.list &m)
           (List.map (fun (j : &K) . Product.introduction j (annotation &zero j &m)) &L)
-          (fun (k : &K) . Identity.reflexivity &zero) (Map.Sorted.conversion.order &m)
+          (fun (k : &K) . Identity.reflexivity &zero) (Map.Sorted.Law.conversion.order &m)
           (accumulation.pairing (fun (j : &K) . annotation &zero j &m) &L &sL) &h1 &h2 &h3)
-        (List.summation.mapping &plus &zero Product.second
+        (List.Law.summation.mapping &plus &zero Product.second
           (fun (j : &K) . Product.introduction j (annotation &zero j &m)) &L))).
 Qed.
 
-(* Map.Sorted.Annotated.sum.emptiness *)
+(* Map.Sorted.Annotated.Law.sum.emptiness *)
 Theorem emptiness
   : forall {K : Type} (compare : K -> K -> Comparison) {A : Type} (plus : A -> A -> A) (zero : A),
       sum plus zero (Map.Sorted.empty compare) = zero.
@@ -4740,7 +4772,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Map.Sorted.Annotated.sum.values *)
+(* Map.Sorted.Annotated.Law.sum.values *)
 Theorem values
   : forall {K : Type} {compare : K -> K -> Comparison} {A : Type} {plus : A -> A -> A} {zero : A}
       {M : Monoid plus zero} (m : Sorted compare A),
@@ -4751,11 +4783,11 @@ Proof.
     (Identity.transitivity
       (sum.expansion &m)
       (Identity.symmetry
-        (List.summation.mapping &plus &zero (fun (a : &A) . a) Product.second
+        (List.Law.summation.mapping &plus &zero (fun (a : &A) . a) Product.second
           (Map.Sorted.convert.into.list &m)))).
 Qed.
 
-(* Map.Sorted.Annotated.sum.scaling *)
+(* Map.Sorted.Annotated.Law.sum.scaling *)
 Theorem scaling
   : forall {K : Type} {compare : K -> K -> Comparison} {A : Type} {plus : A -> A -> A} {zero : A}
       {M : Monoid plus zero} (times : A -> A -> A) (f : K -> A) (m : Sorted compare A),
@@ -4767,12 +4799,12 @@ Proof.
   leibniz (sum.expansion (scale &times &f &m)) in |- *.
   leibniz (scaling.conversion &times &f &m) in |- *.
   ipso
-    (List.summation.mapping &plus &zero Product.second
+    (List.Law.summation.mapping &plus &zero Product.second
       (tree.revalue (fun (k : &K) (a : &A) . &times (&f k) a)) (Map.Sorted.convert.into.list &m)).
 Qed.
 
 (* The two lists of pairs differ only by pairs that hold [zero]. *)
-(* Map.Sorted.Annotated.sum.congruence *)
+(* Map.Sorted.Annotated.Law.sum.congruence *)
 Theorem congruence
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
       {A : Type} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
@@ -4786,7 +4818,7 @@ Proof.
       (fun (k : &K) . Identity.reflexivity &zero) &h).
 Qed.
 
-(* Map.Sorted.Annotated.sum.additivity *)
+(* Map.Sorted.Annotated.Law.sum.additivity *)
 Theorem additivity
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
       {A : Type} {plus : A -> A -> A} {zero : A} {M : Monoid.Abelian plus zero}
@@ -4794,14 +4826,14 @@ Theorem additivity
       sum plus zero (add plus zero m1 m2) = plus (sum plus zero m1) (sum plus zero m2).
 Proof.
   intros K compare lt C A plus zero M m1 m2.
-  let proof sL := Map.Sorted.keys.order (add &plus &zero &m1 &m2).
+  let proof sL := Map.Sorted.Law.keys.order (add &plus &zero &m1 &m2).
   lemma in1
     : forall (k : &K), Map.Sorted.test.member k &m1 = true ->
         (Map.Sorted.keys (add &plus &zero &m1 &m2) contains_member k)%list.
   {
     intros k c.
     ipso
-      (modus aequans (Map.Sorted.keys.membership k (add &plus &zero &m1 &m2)),
+      (modus aequans (Map.Sorted.Law.keys.membership k (add &plus &zero &m1 &m2)),
         (membership.addition &plus &zero &m1 &m2 k (disjoin &c, _))).
   }
   lemma in2
@@ -4810,7 +4842,7 @@ Proof.
   {
     intros k c.
     ipso
-      (modus aequans (Map.Sorted.keys.membership k (add &plus &zero &m1 &m2)),
+      (modus aequans (Map.Sorted.Law.keys.membership k (add &plus &zero &m1 &m2)),
         (membership.addition &plus &zero &m1 &m2 k (disjoin _, &c))).
   }
   lemma in3
@@ -4818,7 +4850,7 @@ Proof.
         (Map.Sorted.keys (add &plus &zero &m1 &m2) contains_member k)%list.
   {
     intros k c.
-    ipso (modus aequans (Map.Sorted.keys.membership k (add &plus &zero &m1 &m2)), &c).
+    ipso (modus aequans (Map.Sorted.Law.keys.membership k (add &plus &zero &m1 &m2)), &c).
   }
   lemma pointwise
     : forall (k : &K), (Map.Sorted.keys (add &plus &zero &m1 &m2) contains_member k)%list ->
@@ -4837,15 +4869,15 @@ Proof.
       (sum.representation (add &plus &zero &m1 &m2) (Map.Sorted.keys (add &plus &zero &m1 &m2))
         &sL &in3)
       (Identity.transitivity
-        (List.summation.extensionality &plus &zero
+        (List.Law.summation.extensionality &plus &zero
           (fun (k : &K) . annotation &zero k (add &plus &zero &m1 &m2))
           (fun (k : &K) . &plus (annotation &zero k &m1) (annotation &zero k &m2))
           (Map.Sorted.keys (add &plus &zero &m1 &m2)) &pointwise)
-        (List.summation.additivity (fun (k : &K) . annotation &zero k &m1)
+        (List.Law.summation.additivity (fun (k : &K) . annotation &zero k &m1)
           (fun (k : &K) . annotation &zero k &m2) (Map.Sorted.keys (add &plus &zero &m1 &m2))))).
 Qed.
 
-(* Map.Sorted.Annotated.sum.homogeneity *)
+(* Map.Sorted.Annotated.Law.sum.homogeneity *)
 Theorem homogeneity
   : forall {K : Type} {compare : K -> K -> Comparison} {A : Type} {plus : A -> A -> A} {zero : A}
       {times : A -> A -> A} {one : A} {S : Semi.Ring plus zero times one} (a : A)
@@ -4857,10 +4889,10 @@ Proof.
   ipso
     (Identity.transitivity
       (sum.scaling (plus := &plus) &times (fun (_ : &K) . &a) &m)
-      (List.summation.homogeneity.left &a Product.second (Map.Sorted.convert.into.list &m))).
+      (List.Law.summation.homogeneity.left &a Product.second (Map.Sorted.convert.into.list &m))).
 Qed.
 
-(* Map.Sorted.Annotated.sum.splitting *)
+(* Map.Sorted.Annotated.Law.sum.splitting *)
 Theorem splitting
   : forall {K : Type} {compare : K -> K -> Comparison} {A : Type} {plus : A -> A -> A} {zero : A}
       {times : A -> A -> A} {one : A} {S : Semi.Ring plus zero times one} (p : K -> Bool)
@@ -4903,13 +4935,13 @@ Proof.
     (Identity.transitivity
       (sum.expansion (plus := &plus) &m)
       (Identity.transitivity
-        (List.summation.extensionality &plus &zero Product.second
+        (List.Law.summation.extensionality &plus &zero Product.second
           (fun (q : Product &K &A) .
             &plus (&times (Support.iverson &zero &one (&p (Product.first q))) (Product.second q))
               (&times (Support.iverson &zero &one (Bool.negate (&p (Product.first q))))
                 (Product.second q)))
           (Map.Sorted.convert.into.list &m) &point)
-        (List.summation.additivity
+        (List.Law.summation.additivity
           (fun (q : Product &K &A) .
             &times (Support.iverson &zero &one (&p (Product.first q))) (Product.second q))
           (fun (q : Product &K &A) .
@@ -4921,7 +4953,7 @@ Qed.
 (* One insertion of the kind [accumulate] makes adds [w], weighted by [f u],
  * to the weighted sum.
  *)
-(* Map.Sorted.Annotated.sum.insertion *)
+(* Map.Sorted.Annotated.Law.sum.insertion *)
 Theorem insertion
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
       {A : Type} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
@@ -4931,7 +4963,7 @@ Theorem insertion
 Proof.
   intros K compare lt C A plus zero times one S f u w acc.
   let proof sL
-    := Map.Sorted.keys.order (Map.Sorted.insert &u (&plus (annotation &zero &u &acc) &w) &acc).
+    := Map.Sorted.Law.keys.order (Map.Sorted.insert &u (&plus (annotation &zero &u &acc) &w) &acc).
   lemma inN
     : forall (k : &K),
         Map.Sorted.test.member k
@@ -4947,7 +4979,7 @@ Proof.
       in &c.
     ipso
       (modus aequans
-        (Map.Sorted.keys.membership k
+        (Map.Sorted.Law.keys.membership k
           (Map.Sorted.insert &u (&plus (annotation &zero &u &acc) &w) &acc)),
         &c).
   }
@@ -4960,7 +4992,7 @@ Proof.
     leibniz (membership.scaling &times &f k &acc) in &c.
     ipso
       (modus aequans
-        (Map.Sorted.keys.membership k
+        (Map.Sorted.Law.keys.membership k
           (Map.Sorted.insert &u (&plus (annotation &zero &u &acc) &w) &acc)),
         (membership.insertion k &u (&plus (annotation &zero &u &acc) &w) &acc (disjoin _, &c))).
   }
@@ -4970,7 +5002,7 @@ Proof.
   {
     ipso
       (modus aequans
-        (Map.Sorted.keys.membership &u
+        (Map.Sorted.Law.keys.membership &u
           (Map.Sorted.insert &u (&plus (annotation &zero &u &acc) &w) &acc)),
         (membership.insertion &u &u (&plus (annotation &zero &u &acc) &w) &acc
           (disjoin (Identity.reflexivity &u), _))).
@@ -4992,7 +5024,7 @@ Proof.
       in |- *.
     leibniz (annotation.insertion &zero &u (&plus (annotation &zero &u &acc) &w) k &acc) in |- *.
     match (Ordered.equal_to &compare &u k) with | | end |- c.
-    - let proof e := modus aequans (Ordered.comparison.equality.reflection &u k), &c.
+    - let proof e := modus aequans (Ordered.Law.comparison.equality.reflection &u k), &c.
       simpl Support.iverson in |- *.
       leibniz &e in |- *.
       match (Semi.Ring.distributivity (&f k) (annotation &zero k &acc) &w) with | d _ end.
@@ -5005,7 +5037,7 @@ Proof.
   lemma ht : forall (k : &K), Ordered.equal_to &compare &u k = true <-> k = &u.
   {
     intro k.
-    let proof r := Ordered.comparison.equality.reflection &u k.
+    let proof r := Ordered.Law.comparison.equality.reflection &u k.
     divide et impera.
     - intro d.
       ipso (modus aequans &r, &d).
@@ -5019,7 +5051,7 @@ Proof.
       = &times (&f &u) &w.
   {
     ipso
-      (List.summation.selection (plus := &plus) (fun (j : &K) . j) &u
+      (List.Law.summation.selection (plus := &plus) (fun (j : &K) . j) &u
         (fun (k : &K) . Ordered.equal_to &compare &u k) (fun (k : &K) . &times (&f k) &w)
         (Map.Sorted.keys (Map.Sorted.insert &u (&plus (annotation &zero &u &acc) &w) &acc))
         &u &ht &sL &inu (Identity.reflexivity &u)).
@@ -5037,7 +5069,7 @@ Proof.
         (Map.Sorted.keys (Map.Sorted.insert &u (&plus (annotation &zero &u &acc) &w) &acc))
         &sL &inN)
       (Identity.transitivity
-        (List.summation.extensionality &plus &zero
+        (List.Law.summation.extensionality &plus &zero
           (fun (k : &K) .
             annotation &zero k
               (scale &times &f (Map.Sorted.insert &u (&plus (annotation &zero &u &acc) &w) &acc)))
@@ -5046,7 +5078,7 @@ Proof.
               (Support.iverson &zero (&times (&f k) &w) (Ordered.equal_to &compare &u k)))
           (Map.Sorted.keys (Map.Sorted.insert &u (&plus (annotation &zero &u &acc) &w) &acc))
           &point)
-        (List.summation.additivity
+        (List.Law.summation.additivity
           (fun (k : &K) . annotation &zero k (scale &times &f &acc))
           (fun (k : &K) . Support.iverson &zero (&times (&f k) &w) (Ordered.equal_to &compare &u k))
           (Map.Sorted.keys (Map.Sorted.insert &u (&plus (annotation &zero &u &acc) &w) &acc))))).
@@ -5055,7 +5087,7 @@ Qed.
 (* The weighted sum after [accumulate]: each pair adds its [g k v], weighted
  * by [f] at the key it went to.
  *)
-(* Map.Sorted.Annotated.sum.weighting *)
+(* Map.Sorted.Annotated.Law.sum.weighting *)
 Theorem weighting
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {A : Type}
       {K' : Type} {compare' : K' -> K' -> Comparison} {lt' : K' -> K' -> Prop}
@@ -5109,7 +5141,7 @@ Proof.
   ipso (&general (Map.Sorted.convert.into.list &m) &init).
 Qed.
 
-(* Map.Sorted.Annotated.sum.invariance *)
+(* Map.Sorted.Annotated.Law.sum.invariance *)
 Theorem invariance
   : forall {K : Type} {compare : K -> K -> Comparison} {A : Type}
       {K' : Type} {compare' : K' -> K' -> Comparison} {lt' : K' -> K' -> Prop}
@@ -5147,7 +5179,7 @@ Proof.
       (Identity.symmetry (sum.scaling (plus := &plus) &times (fun (_ : &K) . &one) &m))).
 Qed.
 
-(* Map.Sorted.Annotated.sum.multiplicativity *)
+(* Map.Sorted.Annotated.Law.sum.multiplicativity *)
 Theorem multiplicativity
   : forall {K1 : Type} {compare1 : K1 -> K1 -> Comparison} {K2 : Type}
       {compare2 : K2 -> K2 -> Comparison} {A : Type}
@@ -5188,11 +5220,11 @@ Proof.
     leibniz (sum.expansion (plus := &plus) &m2) in |- *.
     ipso
       (Identity.transitivity
-        (List.summation.extensionality &plus &zero
+        (List.Law.summation.extensionality &plus &zero
           (fun (p : Product &K2 &A) . &times &one (&times a (Product.second p)))
           (fun (q : Product &K2 &A) . &times a (Product.second q))
           (Map.Sorted.convert.into.list &m2) &unit)
-        (List.summation.homogeneity.left a Product.second (Map.Sorted.convert.into.list &m2))).
+        (List.Law.summation.homogeneity.left a Product.second (Map.Sorted.convert.into.list &m2))).
   }
   lemma step
     : forall (k1 : &K1) (a : &A) (acc : Sorted &compare' &A),
@@ -5256,19 +5288,19 @@ Proof.
     with | z _ end.
   leibniz &z in |- *.
   leibniz
-    (List.summation.homogeneity.right (sum &plus &zero &m2) Product.second
+    (List.Law.summation.homogeneity.right (sum &plus &zero &m2) Product.second
       (Map.Sorted.convert.into.list &m1))
     in |- *.
   leibniz <- (sum.expansion (plus := &plus) &m1) in |- *.
   quod idem est.
 Qed.
 
-Module weighting. (* Map.Sorted.Annotated.sum.weighting *)
+Module weighting. (* Map.Sorted.Annotated.Law.sum.weighting *)
 
 (* The weighted sum after [convolve]: every two pairs add the product of
  * their annotations, weighted by [f] at the key they went to.
  *)
-(* Map.Sorted.Annotated.sum.weighting.convolution *)
+(* Map.Sorted.Annotated.Law.sum.weighting.convolution *)
 Theorem convolution
   : forall {K1 : Type} {compare1 : K1 -> K1 -> Comparison} {K2 : Type}
       {compare2 : K2 -> K2 -> Comparison} {A : Type}
@@ -5351,12 +5383,12 @@ Proof.
   ipso &z.
 Qed.
 
-End weighting. (* Map.Sorted.Annotated.sum.weighting *)
+End weighting. (* Map.Sorted.Annotated.Law.sum.weighting *)
 
 (* A relation that [plus] keeps holds between two sums when it holds between
  * the annotations at every key.
  *)
-(* Map.Sorted.Annotated.sum.monotonicity *)
+(* Map.Sorted.Annotated.Law.sum.monotonicity *)
 Theorem monotonicity
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
       {A : Type} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero} (R : A -> A -> Prop)
@@ -5367,14 +5399,14 @@ Theorem monotonicity
       R (sum plus zero m1) (sum plus zero m2).
 Proof.
   intros K compare lt C A plus zero M R m1 m2 base step h.
-  let proof sL := Map.Sorted.keys.order (add &plus &zero &m1 &m2).
+  let proof sL := Map.Sorted.Law.keys.order (add &plus &zero &m1 &m2).
   lemma in1
     : forall (k : &K), Map.Sorted.test.member k &m1 = true ->
         (Map.Sorted.keys (add &plus &zero &m1 &m2) contains_member k)%list.
   {
     intros k c.
     ipso
-      (modus aequans (Map.Sorted.keys.membership k (add &plus &zero &m1 &m2)),
+      (modus aequans (Map.Sorted.Law.keys.membership k (add &plus &zero &m1 &m2)),
         (membership.addition &plus &zero &m1 &m2 k (disjoin &c, _))).
   }
   lemma in2
@@ -5383,7 +5415,7 @@ Proof.
   {
     intros k c.
     ipso
-      (modus aequans (Map.Sorted.keys.membership k (add &plus &zero &m1 &m2)),
+      (modus aequans (Map.Sorted.Law.keys.membership k (add &plus &zero &m1 &m2)),
         (membership.addition &plus &zero &m1 &m2 k (disjoin _, &c))).
   }
   lemma pointwise
@@ -5413,7 +5445,7 @@ Qed.
 (* Under a reflexive relation that [plus] keeps and that puts [zero] below
  * every value, each annotation is below the sum.
  *)
-(* Map.Sorted.Annotated.sum.bound *)
+(* Map.Sorted.Annotated.Law.sum.bound *)
 Theorem bound
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
       {A : Type} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero} (R : A -> A -> Prop)
@@ -5458,10 +5490,10 @@ Proof.
         (Map.Sorted.keys &m contains_member j)%list.
   {
     intros j c.
-    ipso (modus aequans (Map.Sorted.keys.membership j &m), &c).
+    ipso (modus aequans (Map.Sorted.Law.keys.membership j &m), &c).
   }
-  leibniz (sum.representation &m (Map.Sorted.keys &m) (Map.Sorted.keys.order &m) &listed) in |- *.
-  match (Bool.dichotomy (Map.Sorted.test.member &k &m)) with | present | absent end.
+  leibniz (sum.representation &m (Map.Sorted.keys &m) (Map.Sorted.Law.keys.order &m) &listed) in |- *.
+  match (Bool.Law.dichotomy (Map.Sorted.test.member &k &m)) with | present | absent end.
   - ipso (&bounded (Map.Sorted.keys &m) (&listed &k &present)).
   - lemma vanishing : annotation &zero &k &m = &zero.
     {
@@ -5478,11 +5510,11 @@ Proof.
     ipso facto.
 Qed.
 
-End sum. (* Map.Sorted.Annotated.sum *)
+End sum. (* Map.Sorted.Annotated.Law.sum *)
 
-Module mapping. (* Map.Sorted.Annotated.mapping *)
+Module mapping. (* Map.Sorted.Annotated.Law.mapping *)
 
-(* Map.Sorted.Annotated.mapping.specification *)
+(* Map.Sorted.Annotated.Law.mapping.specification *)
 Theorem specification
   : forall {K : Type} {compare : K -> K -> Comparison} {A : Type} {B : Type} (zero : A) (zero' : B)
       (g : A -> B) (k : K) (m : Sorted compare A),
@@ -5490,14 +5522,14 @@ Theorem specification
 Proof.
   intros K compare A B zero zero' g k m e.
   simpl annotation, map in |- *.
-  leibniz (Map.Sorted.mapping.search &g &k &m) in |- *.
+  leibniz (Map.Sorted.Law.mapping.search &g &k &m) in |- *.
   match (Map.Sorted.find &k &m) with | | a end.
   - simpl in |- *.
     ipso &e.
   - quod idem est.
 Qed.
 
-(* Map.Sorted.Annotated.mapping.congruence *)
+(* Map.Sorted.Annotated.Law.mapping.congruence *)
 Theorem congruence
   : forall {K : Type} {compare : K -> K -> Comparison} {A : Type} {B : Type} (zero : A) (zero' : B)
       (g : A -> B) (m1 : Sorted compare A) (m2 : Sorted compare A),
@@ -5512,7 +5544,7 @@ Proof.
     = annotation &zero' &k (map &g &m2)   per mapping.specification &zero &zero' &g &k &m2 &e.
 Qed.
 
-(* Map.Sorted.Annotated.mapping.homomorphism *)
+(* Map.Sorted.Annotated.Law.mapping.homomorphism *)
 Theorem homomorphism
   : forall {K : Type} {compare : K -> K -> Comparison} {A : Type} {B : Type}
       {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
@@ -5528,21 +5560,21 @@ Proof.
     (sum.values (plus := &plus') (map &f &m)), (sum.values (plus := &plus) &m)
     in |- *.
   simpl map in |- *.
-  leibniz (Map.Sorted.mapping.values &f &m) in |- *.
-  leibniz (List.summation.mapping &plus' &zero' (fun (b : &B) . b) &f (Map.Sorted.values &m)) in |- *.
+  leibniz (Map.Sorted.Law.mapping.values &f &m) in |- *.
+  leibniz (List.Law.summation.mapping &plus' &zero' (fun (b : &B) . b) &f (Map.Sorted.values &m)) in |- *.
   ipso
     (Identity.symmetry
-      (List.summation.homomorphism &plus &zero &plus' &zero' &f (fun (a : &A) . a) (Map.Sorted.values &m)
+      (List.Law.summation.homomorphism &plus &zero &plus' &zero' &f (fun (a : &A) . a) (Map.Sorted.values &m)
         &ha)).
 Qed.
 
-End mapping. (* Map.Sorted.Annotated.mapping *)
+End mapping. (* Map.Sorted.Annotated.Law.mapping *)
 
-Module pushing. (* Map.Sorted.Annotated.pushing *)
+Module pushing. (* Map.Sorted.Annotated.Law.pushing *)
 
-Module forward. (* Map.Sorted.Annotated.pushing.forward *)
+Module forward. (* Map.Sorted.Annotated.Law.pushing.forward *)
 
-(* Map.Sorted.Annotated.pushing.forward.specification *)
+(* Map.Sorted.Annotated.Law.pushing.forward.specification *)
 Theorem specification
   : forall {K : Type} {compare : K -> K -> Comparison} {A : Type}
       {K' : Type} {compare' : K' -> K' -> Comparison} {lt' : K' -> K' -> Prop}
@@ -5594,7 +5626,7 @@ Proof.
   leibniz &e in |- *.
   ipso
     (Identity.transitivity
-      (List.summation.extensionality &plus &zero
+      (List.Law.summation.extensionality &plus &zero
         (fun (p : Product &K &A) .
           Support.iverson &zero (Product.second p) (Ordered.equal_to &compare' (&h (Product.first p)) &u))
         (fun (p : Product &K &A) .
@@ -5607,7 +5639,7 @@ Proof.
 Qed.
 
 (* [push.forward] is an [accumulate] that keeps each value as it is. *)
-(* Map.Sorted.Annotated.pushing.forward.congruence *)
+(* Map.Sorted.Annotated.Law.pushing.forward.congruence *)
 Theorem congruence
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
       {A : Type} {K' : Type} {compare' : K' -> K' -> Comparison} {lt' : K' -> K' -> Prop}
@@ -5622,7 +5654,7 @@ Proof.
       (Map.Sorted.empty &compare') (fun (k : &K) . Identity.reflexivity &zero) &c).
 Qed.
 
-(* Map.Sorted.Annotated.pushing.forward.composition *)
+(* Map.Sorted.Annotated.Law.pushing.forward.composition *)
 Theorem composition
   : forall {K : Type} {compare : K -> K -> Comparison} {A : Type}
       {K1 : Type} {compare1 : K1 -> K1 -> Comparison} {lt1 : K1 -> K1 -> Prop}
@@ -5662,7 +5694,7 @@ Proof.
           (fun (k : &K) . Support.iverson &zero &one (Ordered.equal_to &compare2 (&h2 (&h1 k)) &w)) &m))).
 Qed.
 
-(* Map.Sorted.Annotated.pushing.forward.extensionality *)
+(* Map.Sorted.Annotated.Law.pushing.forward.extensionality *)
 Theorem extensionality
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
       {A : Type} {K' : Type} {compare' : K' -> K' -> Comparison} {lt' : K' -> K' -> Prop}
@@ -5701,7 +5733,7 @@ Qed.
 (* A relation that [plus] keeps holds between two maps pushed forward when it
  * holds between their annotations at every key.
  *)
-(* Map.Sorted.Annotated.pushing.forward.monotonicity *)
+(* Map.Sorted.Annotated.Law.pushing.forward.monotonicity *)
 Theorem monotonicity
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
       {A : Type} {K' : Type} {compare' : K' -> K' -> Comparison} {lt' : K' -> K' -> Prop}
@@ -5757,7 +5789,7 @@ Qed.
 (* Where [g] takes [h k] back to [k] at every key whose annotation is not
  * [zero], the annotation at [u] comes from the key [g u] alone.
  *)
-(* Map.Sorted.Annotated.pushing.forward.inversion *)
+(* Map.Sorted.Annotated.Law.pushing.forward.inversion *)
 Theorem inversion
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
       {A : Type} {K' : Type} {compare' : K' -> K' -> Comparison} {lt' : K' -> K' -> Prop}
@@ -5780,13 +5812,13 @@ Proof.
     intro k.
     match (&inverse &k) with | e | z end.
     - match (Ordered.equal_to &compare &k (&g &u)) with | | end |- d.
-      + let proof ek := modus aequans (Ordered.comparison.equality.reflection &k (&g &u)), &d.
+      + let proof ek := modus aequans (Ordered.Law.comparison.equality.reflection &k (&g &u)), &d.
         leibniz &ek in |- *.
         ipso (disjoin (refl _), _).
       + match (Ordered.equal_to &compare' (&h &k) &u) with | | end |- d'.
-        * let proof hk := modus aequans (Ordered.comparison.equality.reflection (&h &k) &u), &d'.
+        * let proof hk := modus aequans (Ordered.Law.comparison.equality.reflection (&h &k) &u), &d'.
           leibniz &hk in &e.
-          match (Ordered.comparison.equality.reflection &k (&g &u)) with | _ back end.
+          match (Ordered.Law.comparison.equality.reflection &k (&g &u)) with | _ back end.
           let proof t := &back (Identity.symmetry &e).
           leibniz &d in &t.
           ex &t quodlibet.
@@ -5857,7 +5889,7 @@ Proof.
       (annotation.expansion (plus := &plus) (&g &u) &m)
       in |- *.
     leibniz
-      <- (List.summation.homogeneity.left
+      <- (List.Law.summation.homogeneity.left
            (Support.iverson &zero &one (Ordered.equal_to &compare' (&h (&g &u)) &u))
            (fun (p : Product &K &A) .
              Support.iverson &zero (Product.second p)
@@ -5865,7 +5897,7 @@ Proof.
            (Map.Sorted.convert.into.list &m))
       in |- *.
     ipso
-      (List.summation.extensionality &plus &zero
+      (List.Law.summation.extensionality &plus &zero
         (fun (p : Product &K &A) .
           &times
             (Support.iverson &zero
@@ -5886,17 +5918,17 @@ Proof.
     ipso &z.
 Qed.
 
-End forward. (* Map.Sorted.Annotated.pushing.forward *)
+End forward. (* Map.Sorted.Annotated.Law.pushing.forward *)
 
-End pushing. (* Map.Sorted.Annotated.pushing *)
+End pushing. (* Map.Sorted.Annotated.Law.pushing *)
 
-Module convolution. (* Map.Sorted.Annotated.convolution *)
+Module convolution. (* Map.Sorted.Annotated.Law.convolution *)
 
 (* The annotation from [m1] stands on the left of each product, so the
  * specification needs no [Commutative times]; the two sums are swapped
  * instead, which [plus] allows.
  *)
-(* Map.Sorted.Annotated.convolution.specification *)
+(* Map.Sorted.Annotated.Law.convolution.specification *)
 Theorem specification
   : forall {K1 : Type} {compare1 : K1 -> K1 -> Comparison} {K2 : Type}
       {compare2 : K2 -> K2 -> Comparison} {A : Type}
@@ -6022,7 +6054,7 @@ Proof.
     intros p2 _.
     leibniz (&inner (Product.first p2)) in |- *.
     leibniz
-      <- (List.summation.homogeneity.right (Product.second p2)
+      <- (List.Law.summation.homogeneity.right (Product.second p2)
           (fun (p1 : Product &K1 &A) .
             &times
               (Support.iverson &zero &one
@@ -6047,7 +6079,7 @@ Proof.
           (Ordered.equal_to &compare' (&h (Product.first p1) (Product.first p2)) &u)).
     }
     ipso
-      (List.summation.extensionality &plus &zero
+      (List.Law.summation.extensionality &plus &zero
         (fun (p1 : Product &K1 &A) .
           &times
             (&times
@@ -6069,13 +6101,13 @@ Proof.
     in |- *.
   ipso
     (Identity.transitivity
-      (List.summation.interchange
+      (List.Law.summation.interchange
         (fun (p1 : Product &K1 &A) (p2 : Product &K2 &A) .
           Support.iverson &zero (&times (Product.second p1) (Product.second p2))
             (Ordered.equal_to &compare' (&h (Product.first p1) (Product.first p2)) &u))
         (Map.Sorted.convert.into.list &m1) (Map.Sorted.convert.into.list &m2))
       (Identity.symmetry
-        (List.summation.extensionality &plus &zero
+        (List.Law.summation.extensionality &plus &zero
           (fun (p2 : Product &K2 &A) .
             &times
               (annotation &zero &u
@@ -6090,7 +6122,7 @@ Proof.
           (Map.Sorted.convert.into.list &m2) &point))).
 Qed.
 
-(* Map.Sorted.Annotated.convolution.congruence *)
+(* Map.Sorted.Annotated.Law.convolution.congruence *)
 Theorem congruence
   : forall {K1 : Type} {compare1 : K1 -> K1 -> Comparison} {lt1 : K1 -> K1 -> Prop}
       {C1 : Ordered compare1 lt1} {K2 : Type} {compare2 : K2 -> K2 -> Comparison}
@@ -6148,7 +6180,7 @@ Proof.
             annotation &zero &u (push.forward &plus &zero &compare' (fun (k1 : &K1) . &h k1 k2) &m1))
           &m2')
         (Identity.transitivity
-          (List.summation.extensionality &plus &zero
+          (List.Law.summation.extensionality &plus &zero
             (fun (p : Product &K2 &A) .
               &times
                 (annotation &zero &u
@@ -6168,14 +6200,14 @@ Proof.
               &m2'))))).
 Qed.
 
-End convolution. (* Map.Sorted.Annotated.convolution *)
+End convolution. (* Map.Sorted.Annotated.Law.convolution *)
 
-Module normalization. (* Map.Sorted.Annotated.normalization *)
+Module normalization. (* Map.Sorted.Annotated.Law.normalization *)
 
 (* The pairs [normalize] keeps are those whose value is the annotation and is
  * not [zero].
  *)
-(* Map.Sorted.Annotated.normalization.membership *)
+(* Map.Sorted.Annotated.Law.normalization.membership *)
 Theorem membership
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
       {A : Type} {D : Comparable A} (zero : A)
@@ -6187,10 +6219,10 @@ Theorem membership
 Proof.
   intros K compare lt C A D zero m k v.
   let proof f
-    := List.filtering.specification
+    := List.Law.filtering.specification
         (fun (p : Product &K &A) . Support.test &zero (Product.second p))
         (Product.introduction &k &v) (Map.Sorted.convert.into.list &m).
-  let proof r := Map.Sorted.conversion.retrieval &k &v &m.
+  let proof r := Map.Sorted.Law.conversion.retrieval &k &v &m.
   divide et impera.
   - intro c.
     match (modus aequans &f, &c) with | inl t end.
@@ -6207,7 +6239,7 @@ Proof.
     + let proof z : &zero = &v := &a.
       leibniz <- &z in &t.
       leibniz
-        (modus aequans (Support.testing.refutation &zero &zero), (Identity.reflexivity &zero))
+        (modus aequans (Support.Law.testing.refutation &zero &zero), (Identity.reflexivity &zero))
         in &t.
       ex &t quodlibet.
     + let proof z : &v' = &v := &a.
@@ -6218,12 +6250,12 @@ Proof.
                (Product.introduction &k &v)
              = true.
       {
-        ipso (conjoin (modus aequans (Map.Sorted.conversion.retrieval &k &v &m), &g), &t).
+        ipso (conjoin (modus aequans (Map.Sorted.Law.conversion.retrieval &k &v &m), &g), &t).
       }
       ipso (modus aequans &f, &both).
 Qed.
 
-(* Map.Sorted.Annotated.normalization.presence *)
+(* Map.Sorted.Annotated.Law.normalization.presence *)
 Theorem presence
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
       {A : Type} {D : Comparable A} (zero : A)
@@ -6233,22 +6265,22 @@ Theorem presence
 Proof.
   intros K compare lt C A D zero m k t.
   let proof s
-    := List.sortedness.filtering
+    := List.Law.sortedness.filtering
         (fun (p : Product &K &A) (q : Product &K &A) .
           Ordered.less_than &compare (Product.first p) (Product.first q))
         (fun (p : Product &K &A) . Support.test &zero (Product.second p))
-        (Map.Sorted.convert.into.list &m) (Map.Sorted.conversion.order &m).
+        (Map.Sorted.convert.into.list &m) (Map.Sorted.Law.conversion.order &m).
   let proof c
     := modus aequans (normalization.membership &zero &m &k (annotation &zero &k &m)),
         (conjoin (Identity.reflexivity (annotation &zero &k &m)), &t).
   ipso
-    (Map.Sorted.insertion.iteration.presence &k (annotation &zero &k &m) (Map.Sorted.empty &compare)
+    (Map.Sorted.Law.insertion.iteration.presence &k (annotation &zero &k &m) (Map.Sorted.empty &compare)
       (List.filter (fun (p : Product &K &A) . Support.test &zero (Product.second p))
         (Map.Sorted.convert.into.list &m))
       &s &c).
 Qed.
 
-(* Map.Sorted.Annotated.normalization.absence *)
+(* Map.Sorted.Annotated.Law.normalization.absence *)
 Theorem absence
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
       {A : Type} {D : Comparable A} (zero : A)
@@ -6272,14 +6304,14 @@ Proof.
   }
   ipso
     (Identity.transitivity
-      (Map.Sorted.insertion.iteration.absence &k (Map.Sorted.empty &compare)
+      (Map.Sorted.Law.insertion.iteration.absence &k (Map.Sorted.empty &compare)
         (List.filter (fun (p : Product &K &A) . Support.test &zero (Product.second p))
           (Map.Sorted.convert.into.list &m))
         &none)
-      (Map.Sorted.emptiness &compare &A &k)).
+      (Map.Sorted.Law.emptiness &compare &A &k)).
 Qed.
 
-(* Map.Sorted.Annotated.normalization.coincidence *)
+(* Map.Sorted.Annotated.Law.normalization.coincidence *)
 Theorem coincidence
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
       {A : Type} {D : Comparable A} (zero : A)
@@ -6297,10 +6329,10 @@ Proof.
     leibniz (normalization.absence &zero &m &k &t) in |- *.
     ipso
       (Identity.symmetry
-        (modus aequans (Support.testing.refutation &zero (annotation &zero &k &m)), &t)).
+        (modus aequans (Support.Law.testing.refutation &zero (annotation &zero &k &m)), &t)).
 Qed.
 
-(* Map.Sorted.Annotated.normalization.support *)
+(* Map.Sorted.Annotated.Law.normalization.support *)
 Theorem support
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
       {A : Type} {D : Comparable A} (zero : A)
@@ -6318,10 +6350,10 @@ Proof.
 Qed.
 
 (* The two maps keep the same pairs, each list sorted strictly by key, so the
- * lists are equal by [List.sortedness.uniqueness], and so are the maps built
+ * lists are equal by [List.Law.sortedness.uniqueness], and so are the maps built
  * from them.
  *)
-(* Map.Sorted.Annotated.normalization.canonicity *)
+(* Map.Sorted.Annotated.Law.normalization.canonicity *)
 Theorem canonicity
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
       {A : Type} {D : Comparable A} (zero : A)
@@ -6362,7 +6394,7 @@ Proof.
       simpl Closure.Reflexive in |- *.
       ipso (disjoin (Identity.reflexivity (Product.first p)), _).
     }
-    ipso (modus aequans (Ordered.order.strict.refutation (Product.first p) (Product.first p)), &le).
+    ipso (modus aequans (Ordered.Law.order.strict.refutation (Product.first p) (Product.first p)), &le).
   }
   lemma transitive
     : forall (p : Product &K &A) (q : Product &K &A) (r : Product &K &A),
@@ -6371,14 +6403,14 @@ Proof.
         Ordered.less_than &compare (Product.first p) (Product.first r) = true.
   {
     intros p q r pq qr.
-    let proof pq' := modus aequans (Ordered.order.strict.reflection (Product.first p) (Product.first q)), &pq.
-    let proof qr' := modus aequans (Ordered.order.strict.reflection (Product.first q) (Product.first r)), &qr.
+    let proof pq' := modus aequans (Ordered.Law.order.strict.reflection (Product.first p) (Product.first q)), &pq.
+    let proof qr' := modus aequans (Ordered.Law.order.strict.reflection (Product.first q) (Product.first r)), &qr.
     ipso
-      (modus aequans (Ordered.order.strict.reflection (Product.first p) (Product.first r)),
+      (modus aequans (Ordered.Law.order.strict.reflection (Product.first p) (Product.first r)),
         (Ordered.transitivity (Product.first p) (Product.first q) (Product.first r) &pq' &qr')).
   }
   let proof lists
-    := List.sortedness.uniqueness
+    := List.Law.sortedness.uniqueness
         (fun (p : Product &K &A) (q : Product &K &A) .
           Ordered.less_than &compare (Product.first p) (Product.first q))
         &irreflexive &transitive
@@ -6386,21 +6418,21 @@ Proof.
           (Map.Sorted.convert.into.list &m1))
         (List.filter (fun (q : Product &K &A) . Support.test &zero (Product.second q))
           (Map.Sorted.convert.into.list &m2))
-        (List.sortedness.filtering
+        (List.Law.sortedness.filtering
           (fun (p : Product &K &A) (q : Product &K &A) .
             Ordered.less_than &compare (Product.first p) (Product.first q))
           (fun (q : Product &K &A) . Support.test &zero (Product.second q))
-          (Map.Sorted.convert.into.list &m1) (Map.Sorted.conversion.order &m1))
-        (List.sortedness.filtering
+          (Map.Sorted.convert.into.list &m1) (Map.Sorted.Law.conversion.order &m1))
+        (List.Law.sortedness.filtering
           (fun (p : Product &K &A) (q : Product &K &A) .
             Ordered.less_than &compare (Product.first p) (Product.first q))
           (fun (q : Product &K &A) . Support.test &zero (Product.second q))
-          (Map.Sorted.convert.into.list &m2) (Map.Sorted.conversion.order &m2))
+          (Map.Sorted.convert.into.list &m2) (Map.Sorted.Law.conversion.order &m2))
         &same.
   ipso (congru (Map.Sorted.convert.from.list &compare), &lists).
 Qed.
 
-(* Map.Sorted.Annotated.normalization.idempotence *)
+(* Map.Sorted.Annotated.Law.normalization.idempotence *)
 Theorem idempotence
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
       {A : Type} {D : Comparable A} (zero : A)
@@ -6411,11 +6443,11 @@ Proof.
   ipso (normalization.canonicity &zero (normalize &zero &m) &m (normalization.coincidence &zero &m)).
 Qed.
 
-End normalization. (* Map.Sorted.Annotated.normalization *)
+End normalization. (* Map.Sorted.Annotated.Law.normalization *)
 
-Module coincidence. (* Map.Sorted.Annotated.coincidence *)
+Module coincidence. (* Map.Sorted.Annotated.Law.coincidence *)
 
-(* Map.Sorted.Annotated.coincidence.reflexivity *)
+(* Map.Sorted.Annotated.Law.coincidence.reflexivity *)
 Theorem reflexivity
   : forall {K : Type} {compare : K -> K -> Comparison} {A : Type} (zero : A) (m : Sorted compare A),
       Coincident zero m m.
@@ -6426,7 +6458,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Map.Sorted.Annotated.coincidence.symmetry *)
+(* Map.Sorted.Annotated.Law.coincidence.symmetry *)
 Theorem symmetry
   : forall {K : Type} {compare : K -> K -> Comparison} {A : Type} (zero : A)
       (m1 : Sorted compare A) (m2 : Sorted compare A),
@@ -6438,7 +6470,7 @@ Proof.
   ipso (&h &k).
 Qed.
 
-(* Map.Sorted.Annotated.coincidence.transitivity *)
+(* Map.Sorted.Annotated.Law.coincidence.transitivity *)
 Theorem transitivity
   : forall {K : Type} {compare : K -> K -> Comparison} {A : Type} (zero : A)
       (m1 : Sorted compare A) (m2 : Sorted compare A) (m3 : Sorted compare A),
@@ -6450,7 +6482,7 @@ Proof.
   ipso (Identity.transitivity (&h12 &k) (&h23 &k)).
 Qed.
 
-(* Map.Sorted.Annotated.coincidence.reflection *)
+(* Map.Sorted.Annotated.Law.coincidence.reflection *)
 Theorem reflection
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
       {A : Type} {D : Comparable A} (zero : A)
@@ -6460,7 +6492,7 @@ Proof.
   intros K compare lt C A D zero m1 m2.
   simpl test.coincident in |- *.
   let proof r
-    := Map.Sorted.equality.reflection (normalize &zero &m1) (normalize &zero &m2).
+    := Map.Sorted.Law.equality.reflection (normalize &zero &m1) (normalize &zero &m2).
   divide et impera.
   - intro t.
     let proof e := modus aequans &r, &t.
@@ -6474,10 +6506,15 @@ Proof.
     ipso (modus aequans &r, (normalization.canonicity &zero &m1 &m2 &c)).
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Map.Sorted.Annotated.coincidence.reflection) :: known ().
+End coincidence. (* Map.Sorted.Annotated.Law.coincidence *)
 
-End coincidence. (* Map.Sorted.Annotated.coincidence *)
+End Law2. (* Map.Sorted.Annotated.Law *)
+Import Law2.
+
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Map.Sorted.Annotated.Law2.coincidence.reflection) :: known ().
+
+Module Law := Law1 <+ Law2. (* Map.Sorted.Annotated.Law *)
 
 End Annotated. (* Map.Sorted.Annotated *)
 
@@ -6507,19 +6544,19 @@ Instance Map_Sorted_Equivalent_equivalence
       Equivalence (@Map.Sorted.Equivalent K compare V) :=
   fun {K : Type} {compare : K -> K -> Comparison} {V : Type} .
     ({| Equivalence.reflexivity :=
-          {| Reflexive.reflexivity := Map.Sorted.equivalence.reflexivity |}
+          {| Reflexive.reflexivity := Map.Sorted.Law.equivalence.reflexivity |}
       ; Equivalence.symmetry :=
-          {| Symmetric.symmetry := Map.Sorted.equivalence.symmetry |}
+          {| Symmetric.symmetry := Map.Sorted.Law.equivalence.symmetry |}
       ; Equivalence.transitivity :=
-          {| Transitive.transitivity := Map.Sorted.equivalence.transitivity |} |}).
+          {| Transitive.transitivity := Map.Sorted.Law.equivalence.transitivity |} |}).
 
 Instance Map_Sorted_Annotated_Coincident_equivalence
   : forall {K : Type} {compare : K -> K -> Comparison} {A : Type} (zero : A),
       Equivalence (@Map.Sorted.Annotated.Coincident K compare A zero) :=
   fun {K : Type} {compare : K -> K -> Comparison} {A : Type} (zero : A) .
     ({| Equivalence.reflexivity :=
-          {| Reflexive.reflexivity := Map.Sorted.Annotated.coincidence.reflexivity zero |}
+          {| Reflexive.reflexivity := Map.Sorted.Annotated.Law.coincidence.reflexivity zero |}
       ; Equivalence.symmetry :=
-          {| Symmetric.symmetry := Map.Sorted.Annotated.coincidence.symmetry zero |}
+          {| Symmetric.symmetry := Map.Sorted.Annotated.Law.coincidence.symmetry zero |}
       ; Equivalence.transitivity :=
-          {| Transitive.transitivity := Map.Sorted.Annotated.coincidence.transitivity zero |} |}).
+          {| Transitive.transitivity := Map.Sorted.Annotated.Law.coincidence.transitivity zero |} |}).

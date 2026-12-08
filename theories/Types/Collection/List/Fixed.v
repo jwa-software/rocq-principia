@@ -122,11 +122,22 @@ End from. (* List.Fixed.Plus.convert.from *)
 
 End convert. (* List.Fixed.Plus.convert *)
 
-Module conversion. (* List.Fixed.Plus.conversion *)
+(* A list of a fixed length walks as the list it converts into. *)
+Instance List_Fixed_Plus_iterable
+  : forall {k : Nat} {A : Type}, Iterable (Plus k A) A :=
+  fun (k : Nat) (A : Type) .
+    ({| Iterable.State := List A
+      ; Iterable.seed := fun (x : Plus k A) . convert.into.list x
+      ; Iterable.iterator :=
+          {| Iterator.next := fun (l : List A) . List.pop l ; Iterator.wf := List.wf |} |}).
 
-Module list. (* List.Fixed.Plus.conversion.list *)
+Module Law. (* List.Fixed.Plus.Law *)
 
-(* List.Fixed.Plus.conversion.list.retraction *)
+Module conversion. (* List.Fixed.Plus.Law.conversion *)
+
+Module list. (* List.Fixed.Plus.Law.conversion.list *)
+
+(* List.Fixed.Plus.Law.conversion.list.retraction *)
 Theorem retraction
   : forall {A : Type} {k : Nat} (x : Plus k A), convert.from.list k (convert.into.list x) = Some x.
 Proof.
@@ -147,7 +158,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* List.Fixed.Plus.conversion.list.length *)
+(* List.Fixed.Plus.Law.conversion.list.length *)
 Theorem length
   : forall {A : Type} {k : Nat} (x : Plus k A),
       List.length (convert.into.list x) = Nat.Fast.convert.from.nat k.
@@ -164,7 +175,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* List.Fixed.Plus.conversion.list.naturality *)
+(* List.Fixed.Plus.Law.conversion.list.naturality *)
 Theorem naturality
   : forall {A : Type} {B : Type} (f : A -> B) {k : Nat} (x : Plus k A),
       convert.into.list (map f x) = List.map f (convert.into.list x).
@@ -181,31 +192,24 @@ Proof.
     quod idem est.
 Qed.
 
-End list. (* List.Fixed.Plus.conversion.list *)
+End list. (* List.Fixed.Plus.Law.conversion.list *)
 
-End conversion. (* List.Fixed.Plus.conversion *)
+End conversion. (* List.Fixed.Plus.Law.conversion *)
 
-(* A list of a fixed length walks as the list it converts into. *)
-Instance List_Fixed_Plus_iterable
-  : forall {k : Nat} {A : Type}, Iterable (Plus k A) A :=
-  fun (k : Nat) (A : Type) .
-    ({| Iterable.State := List A
-      ; Iterable.seed := fun (x : Plus k A) . convert.into.list x
-      ; Iterable.iterator :=
-          {| Iterator.next := fun (l : List A) . List.pop l ; Iterator.wf := List.wf |} |}).
+Module iteration. (* List.Fixed.Plus.Law.iteration *)
 
-Module iteration. (* List.Fixed.Plus.iteration *)
-
-(* List.Fixed.Plus.iteration.specification *)
+(* List.Fixed.Plus.Law.iteration.specification *)
 Theorem specification
   : forall {k : Nat} {A : Type} (x : Plus k A),
       List.convert.from.iterator (Iterable.seed x) = convert.into.list x.
 Proof.
   intros k A x.
-  ipso (List.conversion.iterator.identity (convert.into.list &x)).
+  ipso (List.Law.conversion.iterator.identity (convert.into.list &x)).
 Qed.
 
-End iteration. (* List.Fixed.Plus.iteration *)
+End iteration. (* List.Fixed.Plus.Law.iteration *)
+
+End Law. (* List.Fixed.Plus.Law *)
 
 End Plus. (* List.Fixed.Plus *)
 
@@ -298,11 +302,22 @@ Definition member := fun {n : Nat0} {A : Type} {C : Comparable A} (a : A) (x : F
 
 End test. (* List.Fixed.test *)
 
-Module conversion. (* List.Fixed.conversion *)
+(* A list of a fixed length walks as the list it converts into. *)
+Instance List_Fixed_iterable
+  : forall {n : Nat0} {A : Type}, Iterable (Fixed n A) A :=
+  fun (n : Nat0) (A : Type) .
+    ({| Iterable.State := List A
+      ; Iterable.seed := fun (x : Fixed n A) . convert.into.list x
+      ; Iterable.iterator :=
+          {| Iterator.next := fun (l : List A) . List.pop l ; Iterator.wf := List.wf |} |}).
 
-Module list. (* List.Fixed.conversion.list *)
+Module Law. (* List.Fixed.Law *)
 
-(* List.Fixed.conversion.list.retraction *)
+Module conversion. (* List.Fixed.Law.conversion *)
+
+Module list. (* List.Fixed.Law.conversion.list *)
+
+(* List.Fixed.Law.conversion.list.retraction *)
 Theorem retraction
   : forall {n : Nat0} {A : Type} (x : Fixed n A),
       convert.from.list n (convert.into.list x) = Some x.
@@ -316,10 +331,10 @@ Proof.
      *)
     quod idem est.
   - simpl in |- *.
-    ipso (Fixed.Plus.conversion.list.retraction &x).
+    ipso (List.Fixed.Plus.Law.conversion.list.retraction &x).
 Qed.
 
-(* List.Fixed.conversion.list.length *)
+(* List.Fixed.Law.conversion.list.length *)
 Theorem length
   : forall {n : Nat0} {A : Type} (x : Fixed n A),
       List.length (convert.into.list x) = Nat0.Fast.convert.from.nat0 n.
@@ -327,23 +342,23 @@ Proof.
   intros n A x.
   match &n with | | k end; try? [quod idem est].
   simpl in |- *.
-  ipso (Fixed.Plus.conversion.list.length &x).
+  ipso (List.Fixed.Plus.Law.conversion.list.length &x).
 Qed.
 
-(* List.Fixed.conversion.list.injectivity *)
+(* List.Fixed.Law.conversion.list.injectivity *)
 Theorem injectivity
   : forall {n : Nat0} {A : Type} (x : Fixed n A) (y : Fixed n A),
       convert.into.list x = convert.into.list y -> x = y.
 Proof.
   intros n A x y e.
-  let proof hx := Fixed.conversion.list.retraction &x.
-  let proof hy := Fixed.conversion.list.retraction &y.
+  let proof hx := conversion.list.retraction &x.
+  let proof hy := conversion.list.retraction &y.
   leibniz &e in &hx.
   leibniz &hy in &hx.
-  ipso (Option.some.injectivity &hx).
+  ipso (Option.Law.some.injectivity &hx).
 Qed.
 
-(* List.Fixed.conversion.list.naturality *)
+(* List.Fixed.Law.conversion.list.naturality *)
 Theorem naturality
   : forall {n : Nat0} {A : Type} {B : Type} (f : A -> B) (x : Fixed n A),
       convert.into.list (map f x) = List.map f (convert.into.list x).
@@ -351,109 +366,102 @@ Proof.
   intros n A B f x.
   match &n with | | k end; try? [quod idem est].
   simpl in |- *.
-  ipso (Fixed.Plus.conversion.list.naturality &f &x).
+  ipso (List.Fixed.Plus.Law.conversion.list.naturality &f &x).
 Qed.
 
-End list. (* List.Fixed.conversion.list *)
+End list. (* List.Fixed.Law.conversion.list *)
 
-End conversion. (* List.Fixed.conversion *)
+End conversion. (* List.Fixed.Law.conversion *)
 
-Module membership. (* List.Fixed.membership *)
+Module membership. (* List.Fixed.Law.membership *)
 
-(* List.Fixed.membership.reflection *)
+(* List.Fixed.Law.membership.reflection *)
 Theorem reflection
   : forall {n : Nat0} {A : Type} {C : Comparable A} (a : A) (x : Fixed n A),
       Assert (test.member a x) <-> Contains a x.
 Proof.
   intros n A C a x.
   simpl test.member, Contains in |- *.
-  ipso (List.membership.reflection &a (convert.into.list &x)).
+  ipso (List.Law.membership.reflection &a (convert.into.list &x)).
 Qed.
 
 #[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@List.Fixed.membership.reflection) :: known ().
+  fun () => constr:(@List.Fixed.Law.membership.reflection) :: known ().
 
-End membership. (* List.Fixed.membership *)
+End membership. (* List.Fixed.Law.membership *)
 
-Module mapping. (* List.Fixed.mapping *)
+Module mapping. (* List.Fixed.Law.mapping *)
 
-(* List.Fixed.mapping.identity *)
+(* List.Fixed.Law.mapping.identity *)
 Theorem identity
   : forall {n : Nat0} {A : Type} (x : Fixed n A), map (fun (a : A) . a) x = x.
 Proof.
   intros n A x.
-  let proof h := Fixed.conversion.list.naturality (fun (a : A) . a) &x.
-  leibniz (List.mapping.identity (convert.into.list &x)) in &h.
-  ipso (Fixed.conversion.list.injectivity _ _ &h).
+  let proof h := conversion.list.naturality (fun (a : A) . a) &x.
+  leibniz (List.Law.mapping.identity (convert.into.list &x)) in &h.
+  ipso (conversion.list.injectivity _ _ &h).
 Qed.
 
-(* List.Fixed.mapping.composition *)
+(* List.Fixed.Law.mapping.composition *)
 Theorem composition
   : forall {n : Nat0} {A : Type} {B : Type} {C : Type} (f : A -> B) (g : B -> C)
       (x : Fixed n A),
       map g (map f x) = map (fun (a : A) . g (f a)) x.
 Proof.
   intros n A B C f g x.
-  let proof h := Fixed.conversion.list.naturality &g (map &f &x).
-  leibniz (Fixed.conversion.list.naturality &f &x) in &h.
-  leibniz (List.mapping.composition &f &g (convert.into.list &x)) in &h.
-  leibniz <- (Fixed.conversion.list.naturality (fun (a : A) . &g (&f a)) &x) in &h.
-  ipso (Fixed.conversion.list.injectivity _ _ &h).
+  let proof h := conversion.list.naturality &g (map &f &x).
+  leibniz (conversion.list.naturality &f &x) in &h.
+  leibniz (List.Law.mapping.composition &f &g (convert.into.list &x)) in &h.
+  leibniz <- (conversion.list.naturality (fun (a : A) . &g (&f a)) &x) in &h.
+  ipso (conversion.list.injectivity _ _ &h).
 Qed.
 
-End mapping. (* List.Fixed.mapping *)
+End mapping. (* List.Fixed.Law.mapping *)
 
-Module equality. (* List.Fixed.equality *)
+Module equality. (* List.Fixed.Law.equality *)
 
-(* List.Fixed.equality.reflection *)
+(* List.Fixed.Law.equality.reflection *)
 Theorem reflection
   : forall {n : Nat0} {A : Type} {C : Comparable A} (x : Fixed n A) (y : Fixed n A),
       equal_to Comparable.equal_to x y = true <-> x = y.
 Proof.
   intros n A C x y.
   simpl equal_to in |- *.
-  let proof h := List.equality.reflection (convert.into.list &x) (convert.into.list &y).
+  let proof h := List.Law.equality.reflection (convert.into.list &x) (convert.into.list &y).
   divide et impera.
   - intro t.
-    ipso (Fixed.conversion.list.injectivity &x &y (modus aequans &h, &t)).
+    ipso (conversion.list.injectivity &x &y (modus aequans &h, &t)).
   - intro e.
     leibniz &e in &h |- *.
     ipso (modus aequans &h, (Identity.reflexivity (convert.into.list &y))).
 Qed.
 
 #[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@List.Fixed.equality.reflection) :: known ().
+  fun () => constr:(@List.Fixed.Law.equality.reflection) :: known ().
 
-End equality. (* List.Fixed.equality *)
+End equality. (* List.Fixed.Law.equality *)
 
-(* A list of a fixed length walks as the list it converts into. *)
-Instance List_Fixed_iterable
-  : forall {n : Nat0} {A : Type}, Iterable (Fixed n A) A :=
-  fun (n : Nat0) (A : Type) .
-    ({| Iterable.State := List A
-      ; Iterable.seed := fun (x : Fixed n A) . convert.into.list x
-      ; Iterable.iterator :=
-          {| Iterator.next := fun (l : List A) . List.pop l ; Iterator.wf := List.wf |} |}).
+Module iteration. (* List.Fixed.Law.iteration *)
 
-Module iteration. (* List.Fixed.iteration *)
-
-(* List.Fixed.iteration.specification *)
+(* List.Fixed.Law.iteration.specification *)
 Theorem specification
   : forall {n : Nat0} {A : Type} (x : Fixed n A),
       List.convert.from.iterator (Iterable.seed x) = convert.into.list x.
 Proof.
   intros n A x.
-  ipso (List.conversion.iterator.identity (convert.into.list &x)).
+  ipso (List.Law.conversion.iterator.identity (convert.into.list &x)).
 Qed.
 
-End iteration. (* List.Fixed.iteration *)
+End iteration. (* List.Fixed.Law.iteration *)
+
+End Law. (* List.Fixed.Law *)
 
 (* A list of a fixed length tells its values apart when its elements do. *)
 Instance List_Fixed_comparable
   : forall {n : Nat0} {A : Type} {C : Comparable A}, Comparable (Fixed n A) :=
   fun (n : Nat0) (A : Type) (C : Comparable A) .
     ({| Comparable.equal_to := equal_to Comparable.equal_to
-      ; Comparable.reflection := equality.reflection |}).
+      ; Comparable.reflection := List.Fixed.Law.equality.reflection |}).
 
 End Fixed. (* List.Fixed *)
 
@@ -471,8 +479,8 @@ Instance List_Fixed_functor
   : forall {n : Nat0}, Functor (List.Fixed n) :=
   fun (n : Nat0) .
     ({| Functor.map         := fun (A : Type) (B : Type) . @List.Fixed.map n A B
-      ; Functor.identity    := @List.Fixed.mapping.identity n
-      ; Functor.composition := @List.Fixed.mapping.composition n |}).
+      ; Functor.identity    := @List.Fixed.Law.mapping.identity n
+      ; Functor.composition := @List.Fixed.Law.mapping.composition n |}).
 
 (* The count is the length the type fixes, in binary. *)
 Instance List_Fixed_sized

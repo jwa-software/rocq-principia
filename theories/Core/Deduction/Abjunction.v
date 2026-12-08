@@ -29,12 +29,14 @@ Notation "A -/> B" := (Abjunction A B)
 (* [abjoin a, nb] : [A -/> B], from [a : A] and [nb : ~ B]. *)
 Notation "'abjoin' a , nb" := (Abjunction.introduction a nb) (only parsing).
 
-Module exclusion. (* Abjunction.exclusion *)
+Module Law. (* Abjunction.Law *)
+
+Module exclusion. (* Abjunction.Law.exclusion *)
 
 (* Two propositions are incompatible when they cannot both hold: an
  * abjunction and the conditional between the same two sides.
  *)
-(* Abjunction.exclusion.conditional *)
+(* Abjunction.Law.exclusion.conditional *)
 Theorem conditional
   : forall {A : Prop} {B : Prop}, A -/> B -> ~ (A -> B).
 Proof.
@@ -48,11 +50,11 @@ Proof.
   ipso facto.
 Qed.
 
-End exclusion. (* Abjunction.exclusion *)
+End exclusion. (* Abjunction.Law.exclusion *)
 
-Module negation. (* Abjunction.negation *)
+Module negation. (* Abjunction.Law.negation *)
 
-(* Abjunction.negation.specification *)
+(* Abjunction.Law.negation.specification *)
 Theorem specification
   : forall (A : Prop) (B : Prop), ~ (A -/> B) <-> (A -> ~ ~ B).
 Proof.
@@ -70,9 +72,9 @@ Proof.
     ipso (f a nb).
 Qed.
 
-End negation. (* Abjunction.negation *)
+End negation. (* Abjunction.Law.negation *)
 
-(* Abjunction.congruence *)
+(* Abjunction.Law.congruence *)
 Theorem congruence
   : forall {A1 : Prop} {A2 : Prop} {B1 : Prop} {B2 : Prop},
       (A1 <-> A2) -> (B1 <-> B2) -> (A1 -/> B1 <-> A2 -/> B2).
@@ -101,6 +103,8 @@ Proof.
       ipso facto.
 Qed.
 
+End Law. (* Abjunction.Law *)
+
 End Abjunction. (* Abjunction *)
 
 Abbreviation Abjunction := Abjunction.T.
@@ -113,13 +117,15 @@ Export (notations) Abjunction.
 (* The same incompatibility read from the conditional's side belongs to
  * [Conditional], but it can be stated only here, where [-/>] is known. A
  * second module of that name carries it, and a file that imports this one
- * reads [Conditional.exclusion.abjunction].
+ * reads [Conditional.Law.exclusion.abjunction].
  *)
 Module Conditional. (* Conditional *)
 
-Module exclusion. (* Conditional.exclusion *)
+Module Law. (* Conditional.Law *)
 
-(* Conditional.exclusion.abjunction *)
+Module exclusion. (* Conditional.Law.exclusion *)
+
+(* Conditional.Law.exclusion.abjunction *)
 Theorem abjunction
   : forall {A : Prop} {B : Prop}, (A -> B) -> ~ (A -/> B).
 Proof.
@@ -134,6 +140,8 @@ Proof.
   ipso facto.
 Qed.
 
-End exclusion. (* Conditional.exclusion *)
+End exclusion. (* Conditional.Law.exclusion *)
+
+End Law. (* Conditional.Law *)
 
 End Conditional. (* Conditional *)

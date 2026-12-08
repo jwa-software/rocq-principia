@@ -97,7 +97,9 @@ Definition fold :=
     WF.recursion (W := wf)
       (fold.step (fun (b : B) . b) (fun (a : A) (k : B -> B) (b : B) . k (f b a))) s z.
 
-(* Iterator.unfolding *)
+Module Law. (* Iterator.Law *)
+
+(* Iterator.Law.unfolding *)
 Theorem unfolding
   : forall {S : Type} {A : Type} {I : Iterator S A} {P : Type}
       (base : P) (combine : A -> P -> P) (s : S),
@@ -137,7 +139,7 @@ Proof.
     }
     ipso (&general (next &x) (Identity.reflexivity (next &x))).
   }
-  leibniz (WF.recursion.unfolding (W := wf) &extensional &s) in |- *.
+  leibniz (WF.Law.recursion.unfolding (W := wf) &extensional &s) in |- *.
   simpl fold.step at 1 in |- *.
   match (next &s) with | | p end.
   - quod idem est.
@@ -145,9 +147,9 @@ Proof.
     quod idem est.
 Qed.
 
-Module folding. (* Iterator.folding *)
+Module folding. (* Iterator.Law.folding *)
 
-(* Iterator.folding.exhaustion *)
+(* Iterator.Law.folding.exhaustion *)
 Theorem exhaustion
   : forall {S : Type} {A : Type} {I : Iterator S A} {B : Type} (f : B -> A -> B) (z : B) (s : S),
       next s = None -> fold f z s = z.
@@ -161,7 +163,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Iterator.folding.recurrence *)
+(* Iterator.Law.folding.recurrence *)
 Theorem recurrence
   : forall {S : Type} {A : Type} {I : Iterator S A} {B : Type}
       (f : B -> A -> B) (z : B) (s : S) (a : A) (s' : S),
@@ -176,9 +178,9 @@ Proof.
   quod idem est.
 Qed.
 
-Module fuel. (* Iterator.folding.fuel *)
+Module fuel. (* Iterator.Law.folding.fuel *)
 
-(* Iterator.folding.fuel.resumption *)
+(* Iterator.Law.folding.fuel.resumption *)
 Theorem resumption
   : forall {S : Type} {A : Type} {I : Iterator S A} {B : Type}
       (fuel : Nat.Fast) (f : B -> A -> B) (z : B) (s : S),
@@ -218,9 +220,11 @@ Proof.
         ipso (&IH &z' &s').
 Qed.
 
-End fuel. (* Iterator.folding.fuel *)
+End fuel. (* Iterator.Law.folding.fuel *)
 
-End folding. (* Iterator.folding *)
+End folding. (* Iterator.Law.folding *)
+
+End Law. (* Iterator.Law *)
 
 End Iterator. (* Iterator *)
 

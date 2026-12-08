@@ -389,17 +389,6 @@ Definition bits := 100000%nat_fast.
 (* Word.W32.Width.modulus *)
 Definition modulus := modulus.
 
-Module modulus. (* Word.W32.Width.modulus *)
-
-(* Word.W32.Width.modulus.specification *)
-Theorem specification
-  : Nat0.Fast.Positive modulus = Nat0.Fast.shift.left 1%nat0_fast (Nat0.Fast.Positive bits).
-Proof.
-  quod idem est.
-Qed.
-
-End modulus. (* Word.W32.Width.modulus *)
-
 (* Word.W32.Width.Zero *)
 Definition Zero := Zero.
 (* Word.W32.Width.flip *)
@@ -514,11 +503,24 @@ End convert. (* Word.W32.Width.convert *)
 (* Word.W32.Width.equal_to *)
 Definition equal_to := equal_to.
 
-Module conversion. (* Word.W32.Width.conversion *)
+Module Law. (* Word.W32.Width.Law *)
 
-Module bytes. (* Word.W32.Width.conversion.bytes *)
+Module modulus. (* Word.W32.Width.Law.modulus *)
 
-(* Word.W32.Width.conversion.bytes.section *)
+(* Word.W32.Width.Law.modulus.specification *)
+Theorem specification
+  : Nat0.Fast.Positive modulus = Nat0.Fast.shift.left 1%nat0_fast (Nat0.Fast.Positive bits).
+Proof.
+  quod idem est.
+Qed.
+
+End modulus. (* Word.W32.Width.Law.modulus *)
+
+Module conversion. (* Word.W32.Width.Law.conversion *)
+
+Module bytes. (* Word.W32.Width.Law.conversion.bytes *)
+
+(* Word.W32.Width.Law.conversion.bytes.section *)
 Theorem section
   : forall (e : Endian) (x : T), convert.from.bytes e (convert.into.bytes e x) = Some x.
 Proof.
@@ -527,7 +529,7 @@ Proof.
   match &e with | Little | Big end; quod idem est.
 Qed.
 
-(* Word.W32.Width.conversion.bytes.zero *)
+(* Word.W32.Width.Law.conversion.bytes.zero *)
 Theorem zero
   : forall (e : Endian) (x : T),
       convert.into.bytes e Zero = List.map (fun (b : Byte) . Byte.Zero) (convert.into.bytes e x).
@@ -537,7 +539,7 @@ Proof.
   match &e with | Little | Big end; quod idem est.
 Qed.
 
-(* Word.W32.Width.conversion.bytes.flipping *)
+(* Word.W32.Width.Law.conversion.bytes.flipping *)
 Theorem flipping
   : forall (e : Endian) (x : T),
       convert.into.bytes e (flip x) = List.map Byte.flip (convert.into.bytes e x).
@@ -547,7 +549,7 @@ Proof.
   match &e with | Little | Big end; quod idem est.
 Qed.
 
-(* Word.W32.Width.conversion.bytes.conjunction *)
+(* Word.W32.Width.Law.conversion.bytes.conjunction *)
 Theorem conjunction
   : forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (and x y)
@@ -559,7 +561,7 @@ Proof.
   match &e with | Little | Big end; quod idem est.
 Qed.
 
-(* Word.W32.Width.conversion.bytes.disjunction *)
+(* Word.W32.Width.Law.conversion.bytes.disjunction *)
 Theorem disjunction
   : forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (or x y)
@@ -571,7 +573,7 @@ Proof.
   match &e with | Little | Big end; quod idem est.
 Qed.
 
-(* Word.W32.Width.conversion.bytes.sejunction *)
+(* Word.W32.Width.Law.conversion.bytes.sejunction *)
 Theorem sejunction
   : forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (xor x y)
@@ -583,7 +585,7 @@ Proof.
   match &e with | Little | Big end; quod idem est.
 Qed.
 
-(* Word.W32.Width.conversion.bytes.equality *)
+(* Word.W32.Width.Law.conversion.bytes.equality *)
 Theorem equality
   : forall (x : T) (y : T),
       equal_to x y
@@ -594,13 +596,13 @@ Proof.
   quod idem est.
 Qed.
 
-End bytes. (* Word.W32.Width.conversion.bytes *)
+End bytes. (* Word.W32.Width.Law.conversion.bytes *)
 
-Module nat0. (* Word.W32.Width.conversion.nat0 *)
+Module nat0. (* Word.W32.Width.Law.conversion.nat0 *)
 
-Module fast. (* Word.W32.Width.conversion.nat0.fast *)
+Module fast. (* Word.W32.Width.Law.conversion.nat0.fast *)
 
-(* Word.W32.Width.conversion.nat0.fast.boundedness *)
+(* Word.W32.Width.Law.conversion.nat0.fast.boundedness *)
 Theorem boundedness
   : forall (x : T), (convert.into.nat0.fast x < Nat0.Fast.Positive modulus)%nat0_fast.
 Proof.
@@ -613,13 +615,13 @@ Proof.
     quod idem est.
   }
   ipso
-    (Byte.conversion.nat0.fast.boundedness.propagation _ _ &x0
-      (Byte.conversion.nat0.fast.boundedness.propagation _ _ &x1
-        (Byte.conversion.nat0.fast.boundedness.propagation _ _ &x2
-          (Byte.conversion.nat0.fast.boundedness.propagation _ _ &x3 &unity)))).
+    (Byte.Law.conversion.nat0.fast.boundedness.propagation _ _ &x0
+      (Byte.Law.conversion.nat0.fast.boundedness.propagation _ _ &x1
+        (Byte.Law.conversion.nat0.fast.boundedness.propagation _ _ &x2
+          (Byte.Law.conversion.nat0.fast.boundedness.propagation _ _ &x3 &unity)))).
 Qed.
 
-(* Word.W32.Width.conversion.nat0.fast.reduction *)
+(* Word.W32.Width.Law.conversion.nat0.fast.reduction *)
 Theorem reduction
   : forall (n : Nat0.Fast),
       convert.into.nat0.fast (convert.from.nat0.fast n) = (n %. modulus)%nat0_fast.
@@ -633,7 +635,7 @@ Proof.
   {
     intros m k t e.
     leibniz &e in |- *.
-    ipso (Byte.conversion.nat0.fast.reduction.propagation &m &k).
+    ipso (Byte.Law.conversion.nat0.fast.reduction.propagation &m &k).
   }
   let r0 := (pi_2 (Byte.split.nat0.fast &n))%prod.
   let r1 := (pi_2 (Byte.split.nat0.fast &r0))%prod.
@@ -644,10 +646,10 @@ Proof.
   ipso
     (&step &n &k3 _
       (&step &r0 &k2 _
-        (&step &r1 &k1 _ (Byte.conversion.nat0.fast.reduction &r2)))).
+        (&step &r1 &k1 _ (Byte.Law.conversion.nat0.fast.reduction &r2)))).
 Qed.
 
-(* Word.W32.Width.conversion.nat0.fast.section *)
+(* Word.W32.Width.Law.conversion.nat0.fast.section *)
 Theorem section
   : forall (x : T), convert.from.nat0.fast (convert.into.nat0.fast x) = x.
 Proof.
@@ -659,10 +661,10 @@ Proof.
     match &u with | introduction u3 u2 u1 u0 end.
     match &v with | introduction v3 v2 v1 v0 end.
     simpl convert.into.nat0.fast, Word.W32.convert.into.nat0.fast in &e.
-    match (Byte.conversion.nat0.fast.appending.injectivity _ _ _ _&e) with | e1 q0 end.
-    match (Byte.conversion.nat0.fast.appending.injectivity _ _ _ _&e1) with | e2 q1 end.
-    match (Byte.conversion.nat0.fast.appending.injectivity _ _ _ _&e2) with | e3 q2 end.
-    match (Byte.conversion.nat0.fast.appending.injectivity _ _ _ _&e3) with | _ q3 end.
+    match (Byte.Law.conversion.nat0.fast.appending.injectivity _ _ _ _&e) with | e1 q0 end.
+    match (Byte.Law.conversion.nat0.fast.appending.injectivity _ _ _ _&e1) with | e2 q1 end.
+    match (Byte.Law.conversion.nat0.fast.appending.injectivity _ _ _ _&e2) with | e3 q2 end.
+    match (Byte.Law.conversion.nat0.fast.appending.injectivity _ _ _ _&e3) with | _ q3 end.
     leibniz &q0, &q1, &q2, &q3 in |- *.
     quod idem est.
   }
@@ -671,7 +673,7 @@ Proof.
   {
     intros m h.
     mutatis mutandis in &h |- *.
-    ipso (Nat0.modulo.identity _ _ &h).
+    ipso (Nat0.Law.modulo.identity _ _ &h).
   }
   lemma fixed
     : convert.into.nat0.fast (convert.from.nat0.fast (convert.into.nat0.fast &x))
@@ -686,13 +688,13 @@ Proof.
   ipso (&injective _ _ &fixed).
 Qed.
 
-(* Word.W32.Width.conversion.nat0.fast.zero *)
+(* Word.W32.Width.Law.conversion.nat0.fast.zero *)
 Theorem zero : convert.into.nat0.fast Zero = 0%nat0_fast.
 Proof.
   quod idem est.
 Qed.
 
-(* Word.W32.Width.conversion.nat0.fast.doubling *)
+(* Word.W32.Width.Law.conversion.nat0.fast.doubling *)
 Theorem doubling
   : forall (x : T),
       (convert.into.nat0.fast (double x) = (10 * convert.into.nat0.fast x) %. modulus)%nat0_fast.
@@ -727,14 +729,14 @@ Proof.
     lemma sum : ((&w * Nat0.Positive Nat.One) + Nat0.Zero = &w)%n0.
     {
       leibniz
-        (Nat0.addition.right.identity (&w * Nat0.Positive Nat.One)%n0),
-        (Nat0.multiplication.right.identity &w)
+        (Nat0.Law.addition.right.identity (&w * Nat0.Positive Nat.One)%n0),
+        (Nat0.Law.multiplication.right.identity &w)
         in |- *.
       quod idem est.
     }
     match
-      (Nat0.division.uniqueness &w Nat.One &w Nat0.Zero
-        (conjoin &sum, (Nat0.positive.order.positivity Nat.One)))
+      (Nat0.Law.division.uniqueness &w Nat.One &w Nat0.Zero
+        (conjoin &sum, (Nat0.Law.positive.order.positivity Nat.One)))
       with | _ rest end.
     ipso &rest.
   }
@@ -749,17 +751,17 @@ Proof.
   let a2 := Byte.append.nat0.fast &a1 &x2.
   let a3 := Byte.append.nat0.fast &a2 &x1.
   ipso
-    (Byte.conversion.nat0.fast.doubling.propagation &a3 &x0 Bit.Zero _ &k3
-      (Byte.conversion.nat0.fast.doubling.propagation &a2 &x1 (Byte.bit.highest &x0) _ &k2
-        (Byte.conversion.nat0.fast.doubling.propagation &a1 &x2 (Byte.bit.highest &x1) _ &k1
-          (Byte.conversion.nat0.fast.doubling.propagation
+    (Byte.Law.conversion.nat0.fast.doubling.propagation &a3 &x0 Bit.Zero _ &k3
+      (Byte.Law.conversion.nat0.fast.doubling.propagation &a2 &x1 (Byte.bit.highest &x0) _ &k2
+        (Byte.Law.conversion.nat0.fast.doubling.propagation &a1 &x2 (Byte.bit.highest &x1) _ &k1
+          (Byte.Law.conversion.nat0.fast.doubling.propagation
             Nat0.Fast.Zero &x3 (Byte.bit.highest &x2) _ &k0
             (&unit
               (Nat0.Fast.append.bit
                 (Bit.convert.into.bool (Byte.bit.highest &x3)) Nat0.Fast.Zero)))))).
 Qed.
 
-(* Word.W32.Width.conversion.nat0.fast.halving *)
+(* Word.W32.Width.Law.conversion.nat0.fast.halving *)
 Theorem halving
   : forall (x : T),
       convert.into.nat0.fast (halve x) = Nat0.Fast.halve (convert.into.nat0.fast x).
@@ -784,15 +786,15 @@ Proof.
   let a1 := Byte.append.nat0.fast Nat0.Fast.Zero &x3.
   let a2 := Byte.append.nat0.fast &a1 &x2.
   ipso
-    (Byte.conversion.nat0.fast.halving.propagation &a2 &x1 &x0 _
-      (Byte.conversion.nat0.fast.halving.propagation &a1 &x2 &x1 _
-        (Byte.conversion.nat0.fast.halving.propagation Nat0.Fast.Zero &x3 &x2 _
-          (symm (Byte.conversion.nat0.fast.appending.halving Nat0.Fast.Zero &x3))))).
+    (Byte.Law.conversion.nat0.fast.halving.propagation &a2 &x1 &x0 _
+      (Byte.Law.conversion.nat0.fast.halving.propagation &a1 &x2 &x1 _
+        (Byte.Law.conversion.nat0.fast.halving.propagation Nat0.Fast.Zero &x3 &x2 _
+          (symm (Byte.Law.conversion.nat0.fast.appending.halving Nat0.Fast.Zero &x3))))).
 Qed.
 
-Module highest. (* Word.W32.Width.conversion.nat0.fast.highest *)
+Module highest. (* Word.W32.Width.Law.conversion.nat0.fast.highest *)
 
-(* Word.W32.Width.conversion.nat0.fast.highest.clear *)
+(* Word.W32.Width.Law.conversion.nat0.fast.highest.clear *)
 Theorem clear
   : forall (x : T),
       bit.highest x = Bit.Zero ->
@@ -801,13 +803,13 @@ Proof.
   intros x h.
   match &x with | introduction x3 x2 x1 x0 end.
   ipso
-    (Byte.conversion.nat0.fast.boundedness.propagation _ _ &x0
-      (Byte.conversion.nat0.fast.boundedness.propagation _ _ &x1
-        (Byte.conversion.nat0.fast.boundedness.propagation _ _ &x2
-          (Byte.conversion.nat0.fast.highest.clear &x3 &h)))).
+    (Byte.Law.conversion.nat0.fast.boundedness.propagation _ _ &x0
+      (Byte.Law.conversion.nat0.fast.boundedness.propagation _ _ &x1
+        (Byte.Law.conversion.nat0.fast.boundedness.propagation _ _ &x2
+          (Byte.Law.conversion.nat0.fast.highest.clear &x3 &h)))).
 Qed.
 
-(* Word.W32.Width.conversion.nat0.fast.highest.set *)
+(* Word.W32.Width.Law.conversion.nat0.fast.highest.set *)
 Theorem set
   : forall (x : T),
       bit.highest x = Bit.One ->
@@ -816,17 +818,17 @@ Proof.
   intros x h.
   match &x with | introduction x3 x2 x1 x0 end.
   ipso
-    (Byte.conversion.nat0.fast.boundedness.lower.propagation _ _ &x0
-      (Byte.conversion.nat0.fast.boundedness.lower.propagation _ _ &x1
-        (Byte.conversion.nat0.fast.boundedness.lower.propagation _ _ &x2
-          (Byte.conversion.nat0.fast.highest.set &x3 &h)))).
+    (Byte.Law.conversion.nat0.fast.boundedness.lower.propagation _ _ &x0
+      (Byte.Law.conversion.nat0.fast.boundedness.lower.propagation _ _ &x1
+        (Byte.Law.conversion.nat0.fast.boundedness.lower.propagation _ _ &x2
+          (Byte.Law.conversion.nat0.fast.highest.set &x3 &h)))).
 Qed.
 
-End highest. (* Word.W32.Width.conversion.nat0.fast.highest *)
+End highest. (* Word.W32.Width.Law.conversion.nat0.fast.highest *)
 
-Module halving. (* Word.W32.Width.conversion.nat0.fast.halving *)
+Module halving. (* Word.W32.Width.Law.conversion.nat0.fast.halving *)
 
-(* Word.W32.Width.conversion.nat0.fast.halving.signed *)
+(* Word.W32.Width.Law.conversion.nat0.fast.halving.signed *)
 Theorem signed
   : forall (x : T),
       (convert.into.nat0.fast (halve.signed x)
@@ -861,29 +863,29 @@ Proof.
     quod idem est.
   }
   leibniz &same, &halved in |- *.
-  let proof s3 := Byte.conversion.nat0.fast.prepending (Byte.bit.highest &x3) &x3.
-  let proof s2 := Byte.conversion.nat0.fast.appending.additivity.propagation _ _ &y2 _ &s3.
-  let proof s1 := Byte.conversion.nat0.fast.appending.additivity.propagation _ _ &y1 _ &s2.
-  let proof s0 := Byte.conversion.nat0.fast.appending.additivity.propagation _ _ &y0 _ &s1.
+  let proof s3 := Byte.Law.conversion.nat0.fast.prepending (Byte.bit.highest &x3) &x3.
+  let proof s2 := Byte.Law.conversion.nat0.fast.appending.additivity.propagation _ _ &y2 _ &s3.
+  let proof s1 := Byte.Law.conversion.nat0.fast.appending.additivity.propagation _ _ &y1 _ &s2.
+  let proof s0 := Byte.Law.conversion.nat0.fast.appending.additivity.propagation _ _ &y0 _ &s1.
   match &x3 with | a7 a6 a5 a4 a3 a2 a1 a0 end.
   match &a7 with | | end; ipso &s0.
 Qed.
 
-End halving. (* Word.W32.Width.conversion.nat0.fast.halving *)
+End halving. (* Word.W32.Width.Law.conversion.nat0.fast.halving *)
 
-End fast. (* Word.W32.Width.conversion.nat0.fast *)
+End fast. (* Word.W32.Width.Law.conversion.nat0.fast *)
 
-End nat0. (* Word.W32.Width.conversion.nat0 *)
+End nat0. (* Word.W32.Width.Law.conversion.nat0 *)
 
-End conversion. (* Word.W32.Width.conversion *)
+End conversion. (* Word.W32.Width.Law.conversion *)
 
-Module rotation. (* Word.W32.Width.rotation *)
+Module rotation. (* Word.W32.Width.Law.rotation *)
 
-Module left. (* Word.W32.Width.rotation.left *)
+Module left. (* Word.W32.Width.Law.rotation.left *)
 
-Module once. (* Word.W32.Width.rotation.left.once *)
+Module once. (* Word.W32.Width.Law.rotation.left.once *)
 
-(* Word.W32.Width.rotation.left.once.inverse *)
+(* Word.W32.Width.Law.rotation.left.once.inverse *)
 Theorem inverse : forall (x : W32), rotate.right.once (rotate.left.once x) = x.
 Proof.
   intros x.
@@ -895,15 +897,15 @@ Proof.
   quod idem est.
 Qed.
 
-End once. (* Word.W32.Width.rotation.left.once *)
+End once. (* Word.W32.Width.Law.rotation.left.once *)
 
-End left. (* Word.W32.Width.rotation.left *)
+End left. (* Word.W32.Width.Law.rotation.left *)
 
-Module right. (* Word.W32.Width.rotation.right *)
+Module right. (* Word.W32.Width.Law.rotation.right *)
 
-Module once. (* Word.W32.Width.rotation.right.once *)
+Module once. (* Word.W32.Width.Law.rotation.right.once *)
 
-(* Word.W32.Width.rotation.right.once.inverse *)
+(* Word.W32.Width.Law.rotation.right.once.inverse *)
 Theorem inverse : forall (x : W32), rotate.left.once (rotate.right.once x) = x.
 Proof.
   intros x.
@@ -915,23 +917,25 @@ Proof.
   quod idem est.
 Qed.
 
-End once. (* Word.W32.Width.rotation.right.once *)
+End once. (* Word.W32.Width.Law.rotation.right.once *)
 
-End right. (* Word.W32.Width.rotation.right *)
+End right. (* Word.W32.Width.Law.rotation.right *)
 
-End rotation. (* Word.W32.Width.rotation *)
+End rotation. (* Word.W32.Width.Law.rotation *)
+
+End Law. (* Word.W32.Width.Law *)
 
 End Width. (* Word.W32.Width *)
 
 Include Word.Model Width.
 
 #[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Word.W32.equality.reflection) :: known ().
+  fun () => constr:(@Word.W32.Law.equality.reflection) :: known ().
 
 Instance W32_comparable
   : Comparable T :=
   {| Comparable.equal_to := equal_to
-   ; Comparable.reflection := equality.reflection |}.
+   ; Comparable.reflection := Word.W32.Law.equality.reflection |}.
 
 End W32. (* Word.W32 *)
 
@@ -955,45 +959,45 @@ Bind Scope principia_w32_scope with Word.W32.T.
 Instance W32_and_monoid
   : Monoid Word.W32.and (Word.W32.flip Word.W32.Zero) :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := Word.W32.conjunction.associativity |}
-   ; Monoid.identity := Word.W32.conjunction.identity |}.
+      {| Semi.Group.associativity := Word.W32.Law.conjunction.associativity |}
+   ; Monoid.identity := Word.W32.Law.conjunction.identity |}.
 
 Instance W32_or_monoid
   : Monoid Word.W32.or Word.W32.Zero :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := Word.W32.disjunction.associativity |}
-   ; Monoid.identity := Word.W32.disjunction.identity |}.
+      {| Semi.Group.associativity := Word.W32.Law.disjunction.associativity |}
+   ; Monoid.identity := Word.W32.Law.disjunction.identity |}.
 
 Instance W32_xor_monoid
   : Monoid Word.W32.xor Word.W32.Zero :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := Word.W32.sejunction.associativity |}
-   ; Monoid.identity := Word.W32.sejunction.identity |}.
+      {| Semi.Group.associativity := Word.W32.Law.sejunction.associativity |}
+   ; Monoid.identity := Word.W32.Law.sejunction.identity |}.
 
 Instance W32_and_commutative
   : Commutative Word.W32.and :=
-  {| Commutative.commutativity := Word.W32.conjunction.commutativity |}.
+  {| Commutative.commutativity := Word.W32.Law.conjunction.commutativity |}.
 
 Instance W32_or_commutative
   : Commutative Word.W32.or :=
-  {| Commutative.commutativity := Word.W32.disjunction.commutativity |}.
+  {| Commutative.commutativity := Word.W32.Law.disjunction.commutativity |}.
 
 Instance W32_xor_commutative
   : Commutative Word.W32.xor :=
-  {| Commutative.commutativity := Word.W32.sejunction.commutativity |}.
+  {| Commutative.commutativity := Word.W32.Law.sejunction.commutativity |}.
 
 Instance W32_and_idempotent
   : Idempotent Word.W32.and :=
-  {| Idempotent.idempotence := Word.W32.conjunction.idempotence |}.
+  {| Idempotent.idempotence := Word.W32.Law.conjunction.idempotence |}.
 
 Instance W32_or_idempotent
   : Idempotent Word.W32.or :=
-  {| Idempotent.idempotence := Word.W32.disjunction.idempotence |}.
+  {| Idempotent.idempotence := Word.W32.Law.disjunction.idempotence |}.
 
 Instance W32_xor_group
   : Group Word.W32.xor Word.W32.Zero (fun (x : Word.W32) . x) :=
   {| Group.monoid := W32_xor_monoid
-   ; Group.inverse := Word.W32.sejunction.inverse |}.
+   ; Group.inverse := Word.W32.Law.sejunction.inverse |}.
 
 Instance W32_xor_abelian_group
   : Group.Abelian Word.W32.xor Word.W32.Zero (fun (x : Word.W32) . x) :=
@@ -1006,4 +1010,4 @@ Instance W32_ring
       Word.W32.and (Word.W32.flip Word.W32.Zero) :=
   {| Ring.abelian_group := W32_xor_abelian_group
    ; Ring.monoid := W32_and_monoid
-   ; Ring.distributivity := Word.W32.conjunction.distributivity.over.sejunction |}.
+   ; Ring.distributivity := Word.W32.Law.conjunction.distributivity.over.sejunction |}.

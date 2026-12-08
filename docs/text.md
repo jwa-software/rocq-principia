@@ -17,7 +17,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 - **The problem.** A text is bytes, and which bytes are a character depends on the encoding. A string type that is only a list of bytes can hold a sequence that spells no character, and every law about text then has to rule it out.
 - **Two strings, one set of names.** `Ascii.String` and `Utf8.String` have the same operations under the same names. The examples below use `Ascii.String`; with `Utf8` for `Ascii` and `%utf8` for `%a` they hold of the other.
 - **The key can go where the type is expected**: `Ascii.String.length "four"`. A quote inside a literal is written twice, and a backslash escapes nothing.
-- **The laws of a type stand in its file**, under the noun of each operation: `Ascii.String.concatenation.associativity` in `theories/Coding/Text/Ascii.v`. `Search _ inside Ascii.String.` lists them.
+- **The laws of a type stand in its file**, in its module `Law`, under the noun of each operation: `Ascii.String.Law.concatenation.associativity` in `theories/Coding/Text/Ascii.v`. `Search _ inside Ascii.String.Law.` lists them.
 
 ```
 From Principia Require Import Coding.All.
@@ -73,4 +73,4 @@ Compute Utf8.String.convert.into.ascii.string "ab"%utf8.      (* Some "ab"%a *)
 
 ---
 
-*Last revision: 2026-12-05*
+*Last revision: 2026-12-08*

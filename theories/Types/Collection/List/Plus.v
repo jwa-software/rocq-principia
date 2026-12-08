@@ -359,7 +359,7 @@ Proof.
   {
     intro b.
     let proof facto
-      := Biconditional.transitivity (Assert.specification _) (Comparable.reflection &a b).
+      := Biconditional.Law.transitivity (Assert.Law.specification _) (Comparable.reflection &a b).
     ipso facto.
   }
   simpl Container.Contains, List_Plus_container in |- *.
@@ -368,8 +368,8 @@ Proof.
     ipso (&head &b).
   - simpl test.member, Plus.Contains in |- *.
     let proof facto
-      := Biconditional.transitivity (Assert.disjunction _ _)
-          (Disjunction.congruence (&head &b) &IH).
+      := Biconditional.Law.transitivity (Assert.Law.disjunction _ _)
+          (Disjunction.Law.congruence (&head &b) &IH).
     ipso facto.
 Qed.
 
@@ -491,7 +491,7 @@ Proof.
     simpl in |- *.
     simpl in h.
     leibniz h in |- *.
-    ipso (List.comparison.reflexivity total b).
+    ipso (List.Law.comparison.reflexivity total b).
   - intros a h.
     simpl in h.
     simpl in |- *.
@@ -500,10 +500,10 @@ Proof.
       * leibniz e in |- *.
         ipso s.
       * ipso (IH a m).
-    + let proof ha := List.comparison.contraposition total s.
+    + let proof ha := List.Law.comparison.contraposition total s.
       match h with | e | m end.
       * leibniz e in |- *.
-        ipso (List.comparison.reflexivity total b).
+        ipso (List.Law.comparison.reflexivity total b).
       * ipso (transitive a (maximum le x') b (IH a m) ha).
 Qed.
 
@@ -539,16 +539,16 @@ Proof.
     simpl in |- *.
     simpl in h.
     leibniz h in |- *.
-    ipso (List.comparison.reflexivity total b).
+    ipso (List.Law.comparison.reflexivity total b).
   - intros a h.
     simpl in h.
     simpl in |- *.
     match (le b (minimum le x')) with end |- s.
     + match h with | e | m end.
       * leibniz e in |- *.
-        ipso (List.comparison.reflexivity total b).
+        ipso (List.Law.comparison.reflexivity total b).
       * ipso (transitive b (minimum le x') a s (IH a m)).
-    + let proof ha := List.comparison.contraposition total s.
+    + let proof ha := List.Law.comparison.contraposition total s.
       match h with | e | m end.
       * leibniz e in |- *.
         ipso ha.
@@ -688,7 +688,7 @@ Proof.
     + intros y e.
       match &y with | b | b y' end; try? [quod est absurdum].
       simpl in &e.
-      modus aequans (Bool.conjunction.truth.specification _ _), &e |- s.
+      modus aequans (Bool.Law.conjunction.truth.specification _ _), &e |- s.
       match &s with | ea er end.
       let proof ra : Comparable.equal_to &a &b = true <-> &a = &b := Comparable.reflection &a &b.
       leibniz (modus aequans &ra, &ea), (&IH &y' &er) in |- *.
@@ -703,7 +703,7 @@ Proof.
       let proof ta := modus aequans &ra, (Identity.reflexivity &a).
       let proof parts := conjoin &ta, &IH.
       modus aequans
-        (Bool.conjunction.truth.specification
+        (Bool.Law.conjunction.truth.specification
           (Comparable.equal_to &a &a) (equal_to Comparable.equal_to &x' &x')),
         &parts |- whole.
       ipso &whole.
@@ -722,7 +722,7 @@ Theorem specification
       List.convert.from.iterator (Iterable.seed x) = convert.into.list x.
 Proof.
   intros A x.
-  ipso (List.conversion.iterator.identity (convert.into.list &x)).
+  ipso (List.Law.conversion.iterator.identity (convert.into.list &x)).
 Qed.
 
 End iteration. (* List.Plus.Law.iteration *)

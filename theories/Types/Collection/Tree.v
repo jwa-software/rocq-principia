@@ -189,19 +189,30 @@ Fixpoint member {A : Type} {C : Comparable A} (a : A) (t : Binary A) : Bool :=
 
 End test. (* Tree.Binary.test *)
 
-Module height. (* Tree.Binary.height *)
+(* A tree walks as the list of its elements in order. *)
+Instance Tree_Binary_iterable
+  : forall {A : Type}, Iterable (Binary A) A :=
+  fun (A : Type) .
+    ({| Iterable.State := List A
+      ; Iterable.seed := fun (t : Binary A) . convert.into.list t
+      ; Iterable.iterator :=
+          {| Iterator.next := fun (l : List A) . List.pop l ; Iterator.wf := List.wf |} |}).
+
+Module Law. (* Tree.Binary.Law *)
+
+Module height. (* Tree.Binary.Law.height *)
 
 (* A path from the root passes one element at each level, so no tree is
  * taller than it has elements.
  *)
-(* Tree.Binary.height.bound *)
+(* Tree.Binary.Law.height.bound *)
 Theorem bound
   : forall {A : Type} (t : Binary A), height t <= size t.
 Proof.
   intros A t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
   - simpl in |- *.
-    ipso (Closure.Reflexive.reflexivity Nat0.Fast.Zero).
+    ipso (Closure.Reflexive.Law.reflexivity Nat0.Fast.Zero).
   - simpl in |- *.
     mutatis mutandis in &IHl, &IHr |- *.
     let hl := Nat0.Fast.convert.into.nat0 (height &l) in &IHl |- *.
@@ -212,32 +223,32 @@ Proof.
     {
       lemma summand : (&sl <= &sl + &sr)%n0.
       {
-        leibniz (Nat0.addition.commutativity &sl &sr) in |- *.
-        ipso (Nat0.addition.right.order.extensivity &sr &sl).
+        leibniz (Nat0.Law.addition.commutativity &sl &sr) in |- *.
+        ipso (Nat0.Law.addition.right.order.extensivity &sr &sl).
       }
-      let proof facto := Closure.Reflexive.transitivity &hl &sl (&sl + &sr)%n0 &IHl &summand.
+      let proof facto := Closure.Reflexive.Law.transitivity &hl &sl (&sl + &sr)%n0 &IHl &summand.
       ipso facto.
     }
     lemma rightward : (&hr <= &sl + &sr)%n0.
     {
-      let proof summand := Nat0.addition.right.order.extensivity &sl &sr.
-      let proof facto := Closure.Reflexive.transitivity &hr &sr (&sl + &sr)%n0 &IHr &summand.
+      let proof summand := Nat0.Law.addition.right.order.extensivity &sl &sr.
+      let proof facto := Closure.Reflexive.Law.transitivity &hr &sr (&sl + &sr)%n0 &IHr &summand.
       ipso facto.
     }
     let proof together :=
-      Ordered.maximum.universality (&sl + &sr)%n0 &hl &hr &leftward &rightward.
-    leibniz (Nat0.incrementation.specification (Nat0.max &hl &hr)),
-            (Nat0.incrementation.specification (&sl + &sr)%n0) in |- *.
+      Ordered.Law.maximum.universality (&sl + &sr)%n0 &hl &hr &leftward &rightward.
+    leibniz (Nat0.Law.incrementation.specification (Nat0.max &hl &hr)),
+            (Nat0.Law.incrementation.specification (&sl + &sr)%n0) in |- *.
     let proof facto
-      := Nat0.addition.order.monotonicity Nat.One (Nat0.max &hl &hr) (&sl + &sr)%n0 &together.
+      := Nat0.Law.addition.order.monotonicity Nat.One (Nat0.max &hl &hr) (&sl + &sr)%n0 &together.
     ipso facto.
 Qed.
 
-End height. (* Tree.Binary.height *)
+End height. (* Tree.Binary.Law.height *)
 
-Module mapping. (* Tree.Binary.mapping *)
+Module mapping. (* Tree.Binary.Law.mapping *)
 
-(* Tree.Binary.mapping.identity *)
+(* Tree.Binary.Law.mapping.identity *)
 Theorem identity
   : forall (A : Type) (t : Binary A), map (fun (a : A) . a) t = t.
 Proof.
@@ -249,7 +260,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Tree.Binary.mapping.composition *)
+(* Tree.Binary.Law.mapping.composition *)
 Theorem composition
   : forall (A : Type) (B : Type) (C : Type) (f : A -> B) (g : B -> C)
       (t : Binary A),
@@ -263,9 +274,9 @@ Proof.
   quod idem est.
 Qed.
 
-Module preservation. (* Tree.Binary.mapping.preservation *)
+Module preservation. (* Tree.Binary.Law.mapping.preservation *)
 
-(* Tree.Binary.mapping.preservation.size *)
+(* Tree.Binary.Law.mapping.preservation.size *)
 Theorem size
   : forall {A : Type} {B : Type} (f : A -> B) (t : Binary A),
       size (map f t) = size t.
@@ -278,7 +289,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Tree.Binary.mapping.preservation.height *)
+(* Tree.Binary.Law.mapping.preservation.height *)
 Theorem height
   : forall {A : Type} {B : Type} (f : A -> B) (t : Binary A),
       height (map f t) = height t.
@@ -294,7 +305,7 @@ Qed.
 (* One direction only: where [f] sends two elements to one, [f a] is a
  * member of [map f t] through either of them.
  *)
-(* Tree.Binary.mapping.preservation.membership *)
+(* Tree.Binary.Law.mapping.preservation.membership *)
 Theorem membership
   : forall {A : Type} {B : Type} (f : A -> B) (a : A) (t : Binary A),
       Contains a t -> Contains (f a) (map f t).
@@ -320,13 +331,13 @@ Proof.
         ipso (disjoin _, (disjoin _, &m')).
 Qed.
 
-End preservation. (* Tree.Binary.mapping.preservation *)
+End preservation. (* Tree.Binary.Law.mapping.preservation *)
 
-End mapping. (* Tree.Binary.mapping *)
+End mapping. (* Tree.Binary.Law.mapping *)
 
-Module mirroring. (* Tree.Binary.mirroring *)
+Module mirroring. (* Tree.Binary.Law.mirroring *)
 
-(* Tree.Binary.mirroring.involution *)
+(* Tree.Binary.Law.mirroring.involution *)
 Theorem involution
   : forall {A : Type} (t : Binary A), mirror (mirror t) = t.
 Proof.
@@ -338,9 +349,9 @@ Proof.
   quod idem est.
 Qed.
 
-Module preservation. (* Tree.Binary.mirroring.preservation *)
+Module preservation. (* Tree.Binary.Law.mirroring.preservation *)
 
-(* Tree.Binary.mirroring.preservation.size *)
+(* Tree.Binary.Law.mirroring.preservation.size *)
 Theorem size
   : forall {A : Type} (t : Binary A), size (mirror t) = size t.
 Proof.
@@ -349,11 +360,11 @@ Proof.
     try? [quod idem est].
   simpl in |- *.
   leibniz &IHl, &IHr in |- *.
-  leibniz (Nat0.Fast.addition.commutativity (size &r) (size &l)) in |- *.
+  leibniz (Nat0.Fast.Law.addition.commutativity (size &r) (size &l)) in |- *.
   quod idem est.
 Qed.
 
-(* Tree.Binary.mirroring.preservation.height *)
+(* Tree.Binary.Law.mirroring.preservation.height *)
 Theorem height
   : forall {A : Type} (t : Binary A), height (mirror t) = height t.
 Proof.
@@ -362,11 +373,11 @@ Proof.
     try? [quod idem est].
   simpl in |- *.
   leibniz &IHl, &IHr in |- *.
-  leibniz (Ordered.maximum.commutativity (height &r) (height &l)) in |- *.
+  leibniz (Ordered.Law.maximum.commutativity (height &r) (height &l)) in |- *.
   quod idem est.
 Qed.
 
-(* Tree.Binary.mirroring.preservation.membership *)
+(* Tree.Binary.Law.mirroring.preservation.membership *)
 Theorem membership
   : forall {A : Type} (a : A) (t : Binary A),
       Contains a (mirror t) <-> Contains a t.
@@ -395,18 +406,18 @@ Proof.
           ipso (disjoin &m', _).
 Qed.
 
-End preservation. (* Tree.Binary.mirroring.preservation *)
+End preservation. (* Tree.Binary.Law.mirroring.preservation *)
 
-End mirroring. (* Tree.Binary.mirroring *)
+End mirroring. (* Tree.Binary.Law.mirroring *)
 
-Module conversion. (* Tree.Binary.conversion *)
+Module conversion. (* Tree.Binary.Law.conversion *)
 
 (* [convert.into.list] carries the tree's operations to [List]'s, and the
  * laws below say so one operation at a time: along them a statement about a
  * tree moves to the list of its elements, and a [List] law comes back.
  *)
 
-(* Tree.Binary.conversion.size *)
+(* Tree.Binary.Law.conversion.size *)
 Theorem size
   : forall {A : Type} (t : Binary A), List.length (convert.into.list t) = size t.
 Proof.
@@ -414,20 +425,20 @@ Proof.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
     try? [quod idem est].
   simpl in |- *.
-  leibniz (List.length.additivity.over.concatenation (convert.into.list &l) (&a :: convert.into.list &r))
+  leibniz (List.Law.length.additivity.over.concatenation (convert.into.list &l) (&a :: convert.into.list &r))
     in |- *.
   simpl in |- *.
   leibniz &IHl, &IHr in |- *.
   mutatis mutandis in |- *.
   let sl := Nat0.Fast.convert.into.nat0 (size &l) in |- *.
   let sr := Nat0.Fast.convert.into.nat0 (size &r) in |- *.
-  leibniz (Nat0.incrementation.specification &sr),
-          (Nat0.incrementation.specification (&sl + &sr)%n0),
-          (Nat0.addition.left.commutativity &sl Nat.One &sr) in |- *.
+  leibniz (Nat0.Law.incrementation.specification &sr),
+          (Nat0.Law.incrementation.specification (&sl + &sr)%n0),
+          (Nat0.Law.addition.left.commutativity &sl Nat.One &sr) in |- *.
   quod idem est.
 Qed.
 
-(* Tree.Binary.conversion.mapping *)
+(* Tree.Binary.Law.conversion.mapping *)
 Theorem mapping
   : forall {A : Type} {B : Type} (f : A -> B) (t : Binary A),
       convert.into.list (map f t) = List.map f (convert.into.list t).
@@ -437,12 +448,12 @@ Proof.
     try? [quod idem est].
   simpl in |- *.
   leibniz &IHl, &IHr in |- *.
-  leibniz (List.mapping.distributivity.over.concatenation &f (convert.into.list &l) (&a :: convert.into.list &r))
+  leibniz (List.Law.mapping.distributivity.over.concatenation &f (convert.into.list &l) (&a :: convert.into.list &r))
     in |- *.
   quod idem est.
 Qed.
 
-(* Tree.Binary.conversion.mirroring *)
+(* Tree.Binary.Law.conversion.mirroring *)
 Theorem mirroring
   : forall {A : Type} (t : Binary A),
       convert.into.list (mirror t) = List.reverse (convert.into.list t).
@@ -452,18 +463,18 @@ Proof.
     try? [quod idem est].
   simpl in |- *.
   leibniz &IHl, &IHr in |- *.
-  leibniz (List.reversal.antidistributivity.over.concatenation (convert.into.list &l) (&a :: convert.into.list &r))
+  leibniz (List.Law.reversal.antidistributivity.over.concatenation (convert.into.list &l) (&a :: convert.into.list &r))
     in |- *.
   simpl in |- *.
   simpl List.append in |- *.
   leibniz
-    (List.concatenation.associativity
+    (List.Law.concatenation.associativity
       (List.reverse (convert.into.list &r)) (&a :: []) (List.reverse (convert.into.list &l)))
     in |- *.
   quod idem est.
 Qed.
 
-(* Tree.Binary.conversion.membership *)
+(* Tree.Binary.Law.conversion.membership *)
 Theorem membership
   : forall {A : Type} (a : A) (t : Binary A),
       Contains a t <-> List.Contains a (convert.into.list t).
@@ -476,7 +487,7 @@ Proof.
     let proof split
       : List.Contains &a (convert.into.list &l ++ &b :: convert.into.list &r)
         <-> List.Contains &a (convert.into.list &l) \/ &a = &b \/ List.Contains &a (convert.into.list &r)
-      := List.membership.distributivity.over.concatenation &a (convert.into.list &l) (&b :: convert.into.list &r).
+      := List.Law.membership.distributivity.over.concatenation &a (convert.into.list &l) (&b :: convert.into.list &r).
     divide et impera.
     + intro h.
       lemma facto
@@ -502,7 +513,7 @@ Proof.
           ipso (disjoin _, (disjoin _, &m')).
 Qed.
 
-(* Tree.Binary.conversion.all *)
+(* Tree.Binary.Law.conversion.all *)
 Theorem all
   : forall {A : Type} (P : A -> Prop) (t : Binary A),
       All P t <-> List.All P (convert.into.list t).
@@ -515,7 +526,7 @@ Proof.
     let proof split
       : List.All &P (convert.into.list &l ++ &a :: convert.into.list &r)
         <-> List.All &P (convert.into.list &l) /\ &P &a /\ List.All &P (convert.into.list &r)
-      := List.quantification.all.distributivity.over.concatenation
+      := List.Law.quantification.all.distributivity.over.concatenation
         &P (convert.into.list &l) (&a :: convert.into.list &r).
     divide et impera.
     + intro h.
@@ -533,7 +544,7 @@ Proof.
       ipso (conjoin &hl', (conjoin &pa, &hr')).
 Qed.
 
-(* Tree.Binary.conversion.any *)
+(* Tree.Binary.Law.conversion.any *)
 Theorem any
   : forall {A : Type} (P : A -> Prop) (t : Binary A),
       Any P t <-> List.Any P (convert.into.list t).
@@ -546,7 +557,7 @@ Proof.
     let proof split
       : List.Any &P (convert.into.list &l ++ &a :: convert.into.list &r)
         <-> List.Any &P (convert.into.list &l) \/ &P &a \/ List.Any &P (convert.into.list &r)
-      := List.quantification.any.distributivity.over.concatenation
+      := List.Law.quantification.any.distributivity.over.concatenation
         &P (convert.into.list &l) (&a :: convert.into.list &r).
     divide et impera.
     + intro h.
@@ -573,24 +584,24 @@ Proof.
           ipso (disjoin _, (disjoin _, &m')).
 Qed.
 
-End conversion. (* Tree.Binary.conversion *)
+End conversion. (* Tree.Binary.Law.conversion *)
 
-Module quantification. (* Tree.Binary.quantification *)
+Module quantification. (* Tree.Binary.Law.quantification *)
 
 (* Each quantifier, stated through membership. Both laws come back from
  * [List]'s along [conversion], so neither is an induction of its own.
  *)
 
-Module all. (* Tree.Binary.quantification.all *)
+Module all. (* Tree.Binary.Law.quantification.all *)
 
-(* Tree.Binary.quantification.all.specification *)
+(* Tree.Binary.Law.quantification.all.specification *)
 Theorem specification
   : forall {A : Type} (P : A -> Prop) (t : Binary A),
       All P t <-> (forall (a : A), Contains a t -> P a).
 Proof.
   intros A P t.
   let proof listed := conversion.all &P &t.
-  let proof each := List.quantification.all.specification &P (convert.into.list &t).
+  let proof each := List.Law.quantification.all.specification &P (convert.into.list &t).
   divide et impera.
   - intros h a m.
     modus aequans &listed, &h |- h'.
@@ -608,7 +619,7 @@ Proof.
     ipso (modus aequans &listed, &h').
 Qed.
 
-(* Tree.Binary.quantification.all.monotonicity *)
+(* Tree.Binary.Law.quantification.all.monotonicity *)
 Theorem monotonicity
   : forall {A : Type} {P : A -> Prop} {Q : A -> Prop} {t : Binary A},
       (forall (a : A), P a -> Q a) -> All P t -> All Q t.
@@ -623,7 +634,7 @@ Proof.
   ipso (modus aequans (quantification.all.specification &Q &t), &every).
 Qed.
 
-(* Tree.Binary.quantification.all.reflection *)
+(* Tree.Binary.Law.quantification.all.reflection *)
 Theorem reflection
   : forall {A : Type} (p : A -> Bool) (t : Binary A),
       Assert (all p t) <-> All (fun (a : A) . Assert (p a)) t.
@@ -631,9 +642,9 @@ Proof.
   intros A p t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
   - simpl in |- *.
-    ipso (Biconditional.reflexivity _).
-  - let proof c1 := Assert.conjunction (all &p &l) (Bool.and (&p &a) (all &p &r)).
-    let proof c2 := Assert.conjunction (&p &a) (all &p &r).
+    ipso (Biconditional.Law.reflexivity _).
+  - let proof c1 := Assert.Law.conjunction (all &p &l) (Bool.and (&p &a) (all &p &r)).
+    let proof c2 := Assert.Law.conjunction (&p &a) (all &p &r).
     divide et impera.
     + intro h.
       modus aequans &c1, &h |- h1.
@@ -653,20 +664,20 @@ Proof.
 Qed.
 
 #[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Tree.Binary.quantification.all.reflection) :: known ().
+  fun () => constr:(@Tree.Binary.Law.quantification.all.reflection) :: known ().
 
-End all. (* Tree.Binary.quantification.all *)
+End all. (* Tree.Binary.Law.quantification.all *)
 
-Module any. (* Tree.Binary.quantification.any *)
+Module any. (* Tree.Binary.Law.quantification.any *)
 
-(* Tree.Binary.quantification.any.specification *)
+(* Tree.Binary.Law.quantification.any.specification *)
 Theorem specification
   : forall {A : Type} (P : A -> Prop) (t : Binary A),
       Any P t <-> (forsome (a : A), Contains a t /\ P a).
 Proof.
   intros A P t.
   let proof listed := conversion.any &P &t.
-  let proof one := List.quantification.any.specification &P (convert.into.list &t).
+  let proof one := List.Law.quantification.any.specification &P (convert.into.list &t).
   divide et impera.
   - intro h.
     modus aequans &listed, &h |- h'.
@@ -689,13 +700,13 @@ Proof.
     ipso (modus aequans &listed, &h').
 Qed.
 
-End any. (* Tree.Binary.quantification.any *)
+End any. (* Tree.Binary.Law.quantification.any *)
 
-End quantification. (* Tree.Binary.quantification *)
+End quantification. (* Tree.Binary.Law.quantification *)
 
-Module membership. (* Tree.Binary.membership *)
+Module membership. (* Tree.Binary.Law.membership *)
 
-(* Tree.Binary.membership.reflection *)
+(* Tree.Binary.Law.membership.reflection *)
 Theorem reflection
   : forall {A : Type} {C : Comparable A} (a : A) (t : Binary A),
       Assert (test.member a t) <-> Contains a t.
@@ -705,7 +716,7 @@ Proof.
   {
     intro b.
     let proof facto
-      := Biconditional.transitivity (Assert.specification _) (Comparable.reflection &a b).
+      := Biconditional.Law.transitivity (Assert.Law.specification _) (Comparable.reflection &a b).
     ipso facto.
   }
   match &t with | Leaf | Node (l by IHl) b (r by IHr) end per Tree.Binary.induction.
@@ -713,21 +724,21 @@ Proof.
     divide et impera; intro h; ex &h quodlibet.
   - simpl test.member, Contains in |- *.
     let proof facto
-      := Biconditional.transitivity (Assert.disjunction _ _)
-          (Disjunction.congruence &IHl
-            (Biconditional.transitivity (Assert.disjunction _ _)
-              (Disjunction.congruence (&head &b) &IHr))).
+      := Biconditional.Law.transitivity (Assert.Law.disjunction _ _)
+          (Disjunction.Law.congruence &IHl
+            (Biconditional.Law.transitivity (Assert.Law.disjunction _ _)
+              (Disjunction.Law.congruence (&head &b) &IHr))).
     ipso facto.
 Qed.
 
 #[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Tree.Binary.membership.reflection) :: known ().
+  fun () => constr:(@Tree.Binary.Law.membership.reflection) :: known ().
 
-End membership. (* Tree.Binary.membership *)
+End membership. (* Tree.Binary.Law.membership *)
 
-Module equality. (* Tree.Binary.equality *)
+Module equality. (* Tree.Binary.Law.equality *)
 
-(* Tree.Binary.equality.reflection *)
+(* Tree.Binary.Law.equality.reflection *)
 Theorem reflection
   : forall {A : Type} {C : Comparable A} (t : Binary A) (u : Binary A),
       equal_to Comparable.equal_to t u = true <-> t = u.
@@ -742,9 +753,9 @@ Proof.
     + intros u e.
       match &u with | | l2 a2 r2 end; try? [quod est absurdum].
       simpl in &e.
-      modus aequans (Bool.conjunction.truth.specification _ _), &e |- s1.
+      modus aequans (Bool.Law.conjunction.truth.specification _ _), &e |- s1.
       match &s1 with | el rest end.
-      modus aequans (Bool.conjunction.truth.specification _ _), &rest |- s2.
+      modus aequans (Bool.Law.conjunction.truth.specification _ _), &rest |- s2.
       match &s2 with | ea er end.
       let proof ra : Comparable.equal_to &a &a2 = true <-> &a = &a2 := Comparable.reflection &a &a2.
       leibniz (&IHl &l2 &el), (modus aequans &ra, &ea), (&IHr &r2 &er) in |- *.
@@ -758,12 +769,12 @@ Proof.
     let proof ta := modus aequans &ra, (Identity.reflexivity &a).
     let proof right_part := conjoin &ta, &IHr.
     modus aequans
-      (Bool.conjunction.truth.specification
+      (Bool.Law.conjunction.truth.specification
         (Comparable.equal_to &a &a) (equal_to Comparable.equal_to &r &r)),
       &right_part |- right_test.
     let proof both_parts := conjoin &IHl, &right_test.
     modus aequans
-      (Bool.conjunction.truth.specification
+      (Bool.Law.conjunction.truth.specification
         (equal_to Comparable.equal_to &l &l)
         (Bool.and (Comparable.equal_to &a &a) (equal_to Comparable.equal_to &r &r))),
       &both_parts |- whole.
@@ -771,38 +782,31 @@ Proof.
 Qed.
 
 #[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Tree.Binary.equality.reflection) :: known ().
+  fun () => constr:(@Tree.Binary.Law.equality.reflection) :: known ().
 
-End equality. (* Tree.Binary.equality *)
+End equality. (* Tree.Binary.Law.equality *)
 
-(* A tree walks as the list of its elements in order. *)
-Instance Tree_Binary_iterable
-  : forall {A : Type}, Iterable (Binary A) A :=
-  fun (A : Type) .
-    ({| Iterable.State := List A
-      ; Iterable.seed := fun (t : Binary A) . convert.into.list t
-      ; Iterable.iterator :=
-          {| Iterator.next := fun (l : List A) . List.pop l ; Iterator.wf := List.wf |} |}).
+Module iteration. (* Tree.Binary.Law.iteration *)
 
-Module iteration. (* Tree.Binary.iteration *)
-
-(* Tree.Binary.iteration.specification *)
+(* Tree.Binary.Law.iteration.specification *)
 Theorem specification
   : forall {A : Type} (t : Binary A),
       List.convert.from.iterator (Iterable.seed t) = convert.into.list t.
 Proof.
   intros A t.
-  ipso (List.conversion.iterator.identity (convert.into.list &t)).
+  ipso (List.Law.conversion.iterator.identity (convert.into.list &t)).
 Qed.
 
-End iteration. (* Tree.Binary.iteration *)
+End iteration. (* Tree.Binary.Law.iteration *)
+
+End Law. (* Tree.Binary.Law *)
 
 (* A tree tells its values apart when its elements do. *)
 Instance Binary_comparable
   : forall {A : Type} {C : Comparable A}, Comparable (Binary A) :=
   fun (A : Type) (C : Comparable A) .
     ({| Comparable.equal_to := equal_to Comparable.equal_to
-      ; Comparable.reflection := equality.reflection |}).
+      ; Comparable.reflection := Tree.Binary.Law.equality.reflection |}).
 
 End Binary. (* Tree.Binary *)
 
@@ -817,8 +821,8 @@ Existing Instance Tree.Binary.Tree_Binary_iterable.
 Instance Tree_Binary_functor
   : Functor Tree.Binary :=
   {| Functor.map := fun (A : Type) (B : Type) . Tree.Binary.map
-   ; Functor.identity := Tree.Binary.mapping.identity
-   ; Functor.composition := Tree.Binary.mapping.composition |}.
+   ; Functor.identity := Tree.Binary.Law.mapping.identity
+   ; Functor.composition := Tree.Binary.Law.mapping.composition |}.
 
 Instance Tree_Binary_sized
   : forall {A : Type}, Sized (Tree.Binary A) :=

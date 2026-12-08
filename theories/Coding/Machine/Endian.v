@@ -29,9 +29,11 @@ Definition equal_to := fun (e1 : Endian) (e2 : Endian) .
   | _,      _      => false
   end.
 
-Module equality. (* Endian.equality *)
+Module Law. (* Endian.Law *)
 
-(* Endian.equality.reflection *)
+Module equality. (* Endian.Law.equality *)
+
+(* Endian.Law.equality.reflection *)
 Theorem reflection
   : forall (e1 : Endian) (e2 : Endian), equal_to e1 e2 = true <-> e1 = e2.
 Proof.
@@ -44,14 +46,16 @@ Proof.
 Qed.
 
 #[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Endian.equality.reflection) :: known ().
+  fun () => constr:(@Endian.Law.equality.reflection) :: known ().
 
-End equality. (* Endian.equality *)
+End equality. (* Endian.Law.equality *)
+
+End Law. (* Endian.Law *)
 
 Instance Endian_comparable
   : Comparable T :=
   {| Comparable.equal_to := equal_to
-   ; Comparable.reflection := equality.reflection |}.
+   ; Comparable.reflection := Endian.Law.equality.reflection |}.
 
 End Endian. (* Endian *)
 

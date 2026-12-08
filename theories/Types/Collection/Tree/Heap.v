@@ -146,11 +146,22 @@ Definition member := fun {A : Type} {C : Comparable A} (a : A) (h : Heap A) .
 
 End test. (* Tree.Heap.test *)
 
-Module quantification. (* Tree.Heap.quantification *)
+(* A heap walks as the list of its elements as the tree holds them. *)
+Instance Tree_Heap_iterable
+  : forall {A : Type}, Iterable (Heap A) A :=
+  fun (A : Type) .
+    ({| Iterable.State := List A
+      ; Iterable.seed := fun (h : Heap A) . convert.into.list h
+      ; Iterable.iterator :=
+          {| Iterator.next := fun (l : List A) . List.pop l ; Iterator.wf := List.wf |} |}).
 
-Module all. (* Tree.Heap.quantification.all *)
+Module Law. (* Tree.Heap.Law *)
 
-(* Tree.Heap.quantification.all.monotonicity *)
+Module quantification. (* Tree.Heap.Law.quantification *)
+
+Module all. (* Tree.Heap.Law.quantification.all *)
+
+(* Tree.Heap.Law.quantification.all.monotonicity *)
 Theorem monotonicity
   : forall {A : Type} {P : A -> Prop} {Q : A -> Prop} {h : Heap A},
       (forall (a : A), P a -> Q a) -> All P h -> All Q h.
@@ -167,13 +178,13 @@ Proof.
     ipso (conjoin (&IHl &pl), (conjoin (&weaker &a &pa), (&IHr &pr))).
 Qed.
 
-End all. (* Tree.Heap.quantification.all *)
+End all. (* Tree.Heap.Law.quantification.all *)
 
-End quantification. (* Tree.Heap.quantification *)
+End quantification. (* Tree.Heap.Law.quantification *)
 
-Module conversion. (* Tree.Heap.conversion *)
+Module conversion. (* Tree.Heap.Law.conversion *)
 
-(* Tree.Heap.conversion.counting *)
+(* Tree.Heap.Law.conversion.counting *)
 Theorem counting
   : forall {A : Type} (p : A -> Bool) (l : Heap A) (a : A) (r : Heap A) (k : Nat0.Fast),
       List.count p (convert.into.list (Node l a r k))
@@ -185,45 +196,45 @@ Proof.
                   = convert.into.list &l ++ (&a :: []) ++ convert.into.list &r
     := Identity.reflexivity _.
   leibniz &e in |- *.
-  leibniz (List.counting.additivity.over.concatenation
+  leibniz (List.Law.counting.additivity.over.concatenation
             &p (convert.into.list &l) ((&a :: []) ++ convert.into.list &r)) in |- *.
-  leibniz (List.counting.additivity.over.concatenation
+  leibniz (List.Law.counting.additivity.over.concatenation
             &p (&a :: []) (convert.into.list &r)) in |- *.
   quod idem est.
 Qed.
 
-End conversion. (* Tree.Heap.conversion *)
+End conversion. (* Tree.Heap.Law.conversion *)
 
-Module membership. (* Tree.Heap.membership *)
+Module membership. (* Tree.Heap.Law.membership *)
 
-(* Tree.Heap.membership.reflection *)
+(* Tree.Heap.Law.membership.reflection *)
 Theorem reflection
   : forall {A : Type} {C : Comparable A} (a : A) (h : Heap A),
       Assert (test.member a h) <-> Contains a h.
 Proof.
   intros A C a h.
   simpl test.member, Contains in |- *.
-  ipso (List.membership.reflection &a (convert.into.list &h)).
+  ipso (List.Law.membership.reflection &a (convert.into.list &h)).
 Qed.
 
 #[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Tree.Heap.membership.reflection) :: known ().
+  fun () => constr:(@Tree.Heap.Law.membership.reflection) :: known ().
 
-End membership. (* Tree.Heap.membership *)
+End membership. (* Tree.Heap.Law.membership *)
 
 (* A law of [Nat0] stated for [Nat0.Fast], which the proofs below share. *)
-(* Tree.Heap.addition_left_commutativity *)
+(* Tree.Heap.Law.addition_left_commutativity *)
 Local Lemma addition_left_commutativity
   : forall (x : Nat0.Fast) (y : Nat0.Fast) (z : Nat0.Fast), x + (y + z) = y + (x + z).
 Proof.
   intros x y z.
   mutatis mutandis in |- *.
-  ipso (Nat0.addition.left.commutativity _ _ _).
+  ipso (Nat0.Law.addition.left.commutativity _ _ _).
 Qed.
 
-Module construction. (* Tree.Heap.construction *)
+Module construction. (* Tree.Heap.Law.construction *)
 
-(* Tree.Heap.construction.quantification *)
+(* Tree.Heap.Law.construction.quantification *)
 Theorem quantification
   : forall {A : Type} (P : A -> Prop) (l : Heap A) (a : A) (r : Heap A),
       All P l -> P a -> All P r -> All P (node l a r).
@@ -239,7 +250,7 @@ Proof.
     ipso (conjoin &pl, (conjoin &pa, &pr)).
 Qed.
 
-(* Tree.Heap.construction.counting *)
+(* Tree.Heap.Law.construction.counting *)
 Theorem counting
   : forall {A : Type} (p : A -> Bool) (l : Heap A) (a : A) (r : Heap A),
       List.count p (convert.into.list (node l a r))
@@ -252,7 +263,7 @@ Proof.
     try? [ipso (conversion.counting &p &l &a &r (++ rank &r))].
   leibniz (conversion.counting &p &r &a &l (++ rank &l)) in |- *.
   leibniz
-    (Nat0.Fast.addition.commutativity
+    (Nat0.Fast.Law.addition.commutativity
       (List.count &p (&a :: [])) (List.count &p (convert.into.list &l)))
     in |- *.
   leibniz
@@ -262,13 +273,13 @@ Proof.
       (List.count &p (&a :: [])))
     in |- *.
   leibniz
-    (Nat0.Fast.addition.commutativity
+    (Nat0.Fast.Law.addition.commutativity
       (List.count &p (convert.into.list &r)) (List.count &p (&a :: [])))
     in |- *.
   quod idem est.
 Qed.
 
-(* Tree.Heap.construction.rank *)
+(* Tree.Heap.Law.construction.rank *)
 Theorem rank
   : forall {A : Type} (l : Heap A) (a : A) (r : Heap A),
       Ranked l -> Ranked r -> Ranked (node l a r).
@@ -276,43 +287,36 @@ Proof.
   intros A l a r rl rr.
   simpl node in |- *.
   match (Nat0.Fast.compare (rank &l) (rank &r)) with | | | end |- c.
-  - modus aequans (Ordered.comparison.strict.specification (rank &l) (rank &r)), &c |- lt.
+  - modus aequans (Ordered.Law.comparison.strict.specification (rank &l) (rank &r)), &c |- lt.
     simpl in |- *.
     ipso (conjoin (refl _), (conjoin (disjoin _, &lt), (conjoin &rr, &rl))).
-  - modus aequans (Ordered.comparison.equality.specification (rank &l) (rank &r)), &c |- e.
+  - modus aequans (Ordered.Law.comparison.equality.specification (rank &l) (rank &r)), &c |- e.
     simpl in |- *.
     ipso (conjoin (refl _), (conjoin (disjoin (symm &e), _), (conjoin &rl, &rr))).
-  - let proof t := Nat0.Fast.comparison.antisymmetry (rank &r) (rank &l).
+  - let proof t := Nat0.Fast.Law.comparison.antisymmetry (rank &r) (rank &l).
     leibniz &c in &t.
     simpl in &t.
-    modus aequans (Ordered.comparison.strict.specification (rank &r) (rank &l)), &t |- lt.
+    modus aequans (Ordered.Law.comparison.strict.specification (rank &r) (rank &l)), &t |- lt.
     simpl in |- *.
     ipso (conjoin (refl _), (conjoin (disjoin _, &lt), (conjoin &rl, &rr))).
 Qed.
 
-End construction. (* Tree.Heap.construction *)
+End construction. (* Tree.Heap.Law.construction *)
 
-(* A heap walks as the list of its elements as the tree holds them. *)
-Instance Tree_Heap_iterable
-  : forall {A : Type}, Iterable (Heap A) A :=
-  fun (A : Type) .
-    ({| Iterable.State := List A
-      ; Iterable.seed := fun (h : Heap A) . convert.into.list h
-      ; Iterable.iterator :=
-          {| Iterator.next := fun (l : List A) . List.pop l ; Iterator.wf := List.wf |} |}).
+Module iteration. (* Tree.Heap.Law.iteration *)
 
-Module iteration. (* Tree.Heap.iteration *)
-
-(* Tree.Heap.iteration.specification *)
+(* Tree.Heap.Law.iteration.specification *)
 Theorem specification
   : forall {A : Type} (h : Heap A),
       List.convert.from.iterator (Iterable.seed h) = convert.into.list h.
 Proof.
   intros A h.
-  ipso (List.conversion.iterator.identity (convert.into.list &h)).
+  ipso (List.Law.conversion.iterator.identity (convert.into.list &h)).
 Qed.
 
-End iteration. (* Tree.Heap.iteration *)
+End iteration. (* Tree.Heap.Law.iteration *)
+
+End Law. (* Tree.Heap.Law *)
 
 (* The heap whose root may come first under [le], so that [top] is the least element. *)
 Module Min. (* Tree.Heap.Min *)
@@ -365,9 +369,11 @@ Definition pop := fun {A : Type} (le : A -> A -> Bool) (h : Heap A) .
   | Node l a r _ => Some (a, merge le l r)
   end.
 
-Module construction. (* Tree.Heap.Min.construction *)
+Module Law. (* Tree.Heap.Min.Law *)
 
-(* Tree.Heap.Min.construction.order *)
+Module construction. (* Tree.Heap.Min.Law.construction *)
+
+(* Tree.Heap.Min.Law.construction.order *)
 Theorem order
   : forall {A : Type} {le : A -> A -> Bool} (l : Heap A) (a : A) (r : Heap A),
       All (fun (b : A) . le a b = true) l ->
@@ -385,11 +391,11 @@ Proof.
     ipso (conjoin &al, (conjoin &ar, (conjoin &sl, &sr))).
 Qed.
 
-End construction. (* Tree.Heap.Min.construction *)
+End construction. (* Tree.Heap.Min.Law.construction *)
 
-Module top. (* Tree.Heap.Min.top *)
+Module top. (* Tree.Heap.Min.Law.top *)
 
-(* Tree.Heap.Min.top.minimality *)
+(* Tree.Heap.Min.Law.top.minimality *)
 Theorem minimality
   : forall {A : Type} {le : A -> A -> Bool},
       (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
@@ -399,7 +405,7 @@ Proof.
   intros A le total h m s e.
   match &h with | | l a r k end; try? [quod est absurdum].
   simpl in &e.
-  let proof am := Option.some.injectivity &e.
+  let proof am := Option.Law.some.injectivity &e.
   let proof s0 := simpl &s.
   match &s0 with | al s1 end.
   match &s1 with | ar _ end.
@@ -412,13 +418,13 @@ Proof.
   ipso (conjoin &al, (conjoin &aa, &ar)).
 Qed.
 
-End top. (* Tree.Heap.Min.top *)
+End top. (* Tree.Heap.Min.Law.top *)
 
-Module merging. (* Tree.Heap.Min.merging *)
+Module merging. (* Tree.Heap.Min.Law.merging *)
 
-Module left. (* Tree.Heap.Min.merging.left *)
+Module left. (* Tree.Heap.Min.Law.merging.left *)
 
-(* Tree.Heap.Min.merging.left.identity *)
+(* Tree.Heap.Min.Law.merging.left.identity *)
 Theorem identity
   : forall {A : Type} (le : A -> A -> Bool) (h : Heap A), merge le Leaf h = h.
 Proof.
@@ -426,7 +432,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Tree.Heap.Min.merging.left.specification *)
+(* Tree.Heap.Min.Law.merging.left.specification *)
 Theorem specification
   : forall {A : Type} (le : A -> A -> Bool)
       (l1 : Heap A) (a1 : A) (r1 : Heap A) (k1 : Nat0.Fast)
@@ -441,11 +447,11 @@ Proof.
   quod idem est.
 Qed.
 
-End left. (* Tree.Heap.Min.merging.left *)
+End left. (* Tree.Heap.Min.Law.merging.left *)
 
-Module right. (* Tree.Heap.Min.merging.right *)
+Module right. (* Tree.Heap.Min.Law.merging.right *)
 
-(* Tree.Heap.Min.merging.right.identity *)
+(* Tree.Heap.Min.Law.merging.right.identity *)
 Theorem identity
   : forall {A : Type} (le : A -> A -> Bool) (h : Heap A), merge le h Leaf = h.
 Proof.
@@ -453,7 +459,7 @@ Proof.
   match &h with | | l a r k end; quod idem est.
 Qed.
 
-(* Tree.Heap.Min.merging.right.specification *)
+(* Tree.Heap.Min.Law.merging.right.specification *)
 Theorem specification
   : forall {A : Type} (le : A -> A -> Bool)
       (l1 : Heap A) (a1 : A) (r1 : Heap A) (k1 : Nat0.Fast)
@@ -468,11 +474,11 @@ Proof.
   quod idem est.
 Qed.
 
-End right. (* Tree.Heap.Min.merging.right *)
+End right. (* Tree.Heap.Min.Law.merging.right *)
 
-Module preservation. (* Tree.Heap.Min.merging.preservation *)
+Module preservation. (* Tree.Heap.Min.Law.merging.preservation *)
 
-(* Tree.Heap.Min.merging.preservation.quantification *)
+(* Tree.Heap.Min.Law.merging.preservation.quantification *)
 Theorem quantification
   : forall {A : Type} (le : A -> A -> Bool) (P : A -> Prop) (h1 : Heap A) (h2 : Heap A),
       All P h1 -> All P h2 -> All P (merge le h1 h2).
@@ -497,14 +503,14 @@ Proof.
       match (&le &a1 &a2) with | | end |- c.
       * leibniz (merging.left.specification &le &l1 &a1 &r1 &k1 &l2 &a2 &r2 &k2 &c) in |- *.
         let proof facto
-          := Heap.construction.quantification &P &l1 &a1 _ &pl1 &pa1 (&IH1 _ &pr1 &p2).
+          := Tree.Heap.Law.construction.quantification &P &l1 &a1 _ &pl1 &pa1 (&IH1 _ &pr1 &p2).
         ipso facto.
       * leibniz (merging.right.specification &le &l1 &a1 &r1 &k1 &l2 &a2 &r2 &k2 &c) in |- *.
-        let proof facto := Heap.construction.quantification &P &l2 &a2 _ &pl2 &pa2 (&IH2 &p1 &pr2).
+        let proof facto := Tree.Heap.Law.construction.quantification &P &l2 &a2 _ &pl2 &pa2 (&IH2 &p1 &pr2).
         ipso facto.
 Qed.
 
-(* Tree.Heap.Min.merging.preservation.order *)
+(* Tree.Heap.Min.Law.merging.preservation.order *)
 Theorem order
   : forall {A : Type} {le : A -> A -> Bool},
       (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
@@ -538,7 +544,7 @@ Proof.
       match (&le &a1 &a2) with | | end |- c.
       * leibniz (merging.left.specification &le &l1 &a1 &r1 &k1 &l2 &a2 &r2 &k2 &c) in |- *.
         let proof b2 : All (fun (b : &A) . &le &a1 b = true) (Node &l2 &a2 &r2 &k2)
-          := Heap.quantification.all.monotonicity
+          := Tree.Heap.Law.quantification.all.monotonicity
               (fun (b : &A) (t : &le &a2 b = true) . &transitive &a1 &a2 b &c t) &m2.
         let proof facto
           := construction.order &l1 &a1 _
@@ -554,7 +560,7 @@ Proof.
         }
         leibniz (merging.right.specification &le &l1 &a1 &r1 &k1 &l2 &a2 &r2 &k2 &c) in |- *.
         let proof b1 : All (fun (b : &A) . &le &a2 b = true) (Node &l1 &a1 &r1 &k1)
-          := Heap.quantification.all.monotonicity
+          := Tree.Heap.Law.quantification.all.monotonicity
               (fun (b : &A) (t : &le &a1 b = true) . &transitive &a2 &a1 b &d t) &m1.
         let proof facto
           := construction.order &l2 &a2 _
@@ -563,7 +569,7 @@ Proof.
         ipso facto.
 Qed.
 
-(* Tree.Heap.Min.merging.preservation.rank *)
+(* Tree.Heap.Min.Law.merging.preservation.rank *)
 Theorem rank
   : forall {A : Type} (le : A -> A -> Bool) (h1 : Heap A) (h2 : Heap A),
       Ranked h1 -> Ranked h2 -> Ranked (merge le h1 h2).
@@ -589,14 +595,14 @@ Proof.
       match &q2'' with | gl2 gr2 end.
       match (&le &a1 &a2) with | | end |- c.
       * leibniz (merging.left.specification &le &l1 &a1 &r1 &k1 &l2 &a2 &r2 &k2 &c) in |- *.
-        ipso (Heap.construction.rank &l1 &a1 _ &gl1 (&IH1 _ &gr1 &g2)).
+        ipso (Tree.Heap.Law.construction.rank &l1 &a1 _ &gl1 (&IH1 _ &gr1 &g2)).
       * leibniz (merging.right.specification &le &l1 &a1 &r1 &k1 &l2 &a2 &r2 &k2 &c) in |- *.
-        ipso (Heap.construction.rank &l2 &a2 _ &gl2 (&IH2 &g1 &gr2)).
+        ipso (Tree.Heap.Law.construction.rank &l2 &a2 _ &gl2 (&IH2 &g1 &gr2)).
 Qed.
 
-End preservation. (* Tree.Heap.Min.merging.preservation *)
+End preservation. (* Tree.Heap.Min.Law.merging.preservation *)
 
-(* Tree.Heap.Min.merging.counting *)
+(* Tree.Heap.Min.Law.merging.counting *)
 Theorem counting
   : forall {A : Type} (le : A -> A -> Bool) (p : A -> Bool) (h1 : Heap A) (h2 : Heap A),
       List.count p (convert.into.list (merge le h1 h2))
@@ -610,7 +616,7 @@ Proof.
   - intro h2.
     match &h2 with | Leaf | Node (l2 by _) a2 (r2 by IH2) k2 end per Tree.Heap.induction.
     + leibniz (merging.right.identity &le (Node &l1 &a1 &r1 &k1)) in |- *.
-      match (Nat0.Fast.addition.identity (List.count &p (convert.into.list (Node &l1 &a1 &r1 &k1))))
+      match (Nat0.Fast.Law.addition.identity (List.count &p (convert.into.list (Node &l1 &a1 &r1 &k1))))
         with | _ z end.
       let proof e : List.count &p (convert.into.list (@Leaf &A)) = Nat0.Fast.Zero
         := Identity.reflexivity _.
@@ -618,36 +624,36 @@ Proof.
       quod idem est.
     + match (&le &a1 &a2) with | | end |- c.
       * leibniz (merging.left.specification &le &l1 &a1 &r1 &k1 &l2 &a2 &r2 &k2 &c) in |- *.
-        leibniz (Heap.construction.counting &p &l1 &a1 (merge &le &r1 (Node &l2 &a2 &r2 &k2)))
+        leibniz (Tree.Heap.Law.construction.counting &p &l1 &a1 (merge &le &r1 (Node &l2 &a2 &r2 &k2)))
           in |- *.
         leibniz (&IH1 (Node &l2 &a2 &r2 &k2)) in |- *.
-        leibniz (Heap.conversion.counting &p &l1 &a1 &r1 &k1) in |- *.
+        leibniz (Tree.Heap.Law.conversion.counting &p &l1 &a1 &r1 &k1) in |- *.
         leibniz
-          (Nat0.Fast.addition.associativity
+          (Nat0.Fast.Law.addition.associativity
             (List.count &p (convert.into.list &l1))
             (List.count &p (&a1 :: []) + List.count &p (convert.into.list &r1))
             (List.count &p (convert.into.list (Node &l2 &a2 &r2 &k2))))
           in |- *.
         leibniz
-          (Nat0.Fast.addition.associativity
+          (Nat0.Fast.Law.addition.associativity
             (List.count &p (&a1 :: []))
             (List.count &p (convert.into.list &r1))
             (List.count &p (convert.into.list (Node &l2 &a2 &r2 &k2))))
           in |- *.
         quod idem est.
       * leibniz (merging.right.specification &le &l1 &a1 &r1 &k1 &l2 &a2 &r2 &k2 &c) in |- *.
-        leibniz (Heap.construction.counting &p &l2 &a2 (merge &le (Node &l1 &a1 &r1 &k1) &r2))
+        leibniz (Tree.Heap.Law.construction.counting &p &l2 &a2 (merge &le (Node &l1 &a1 &r1 &k1) &r2))
           in |- *.
         leibniz &IH2 in |- *.
-        leibniz (Heap.conversion.counting &p &l2 &a2 &r2 &k2) in |- *.
+        leibniz (Tree.Heap.Law.conversion.counting &p &l2 &a2 &r2 &k2) in |- *.
         leibniz
-          (addition_left_commutativity
+          (Tree.Heap.Law.addition_left_commutativity
             (List.count &p (&a2 :: []))
             (List.count &p (convert.into.list (Node &l1 &a1 &r1 &k1)))
             (List.count &p (convert.into.list &r2)))
           in |- *.
         leibniz
-          (addition_left_commutativity
+          (Tree.Heap.Law.addition_left_commutativity
             (List.count &p (convert.into.list &l2))
             (List.count &p (convert.into.list (Node &l1 &a1 &r1 &k1)))
             (List.count &p (&a2 :: []) + List.count &p (convert.into.list &r2)))
@@ -655,13 +661,13 @@ Proof.
         quod idem est.
 Qed.
 
-End merging. (* Tree.Heap.Min.merging *)
+End merging. (* Tree.Heap.Min.Law.merging *)
 
-Module pushing. (* Tree.Heap.Min.pushing *)
+Module pushing. (* Tree.Heap.Min.Law.pushing *)
 
-Module preservation. (* Tree.Heap.Min.pushing.preservation *)
+Module preservation. (* Tree.Heap.Min.Law.pushing.preservation *)
 
-(* Tree.Heap.Min.pushing.preservation.order *)
+(* Tree.Heap.Min.Law.pushing.preservation.order *)
 Theorem order
   : forall {A : Type} {le : A -> A -> Bool},
       (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
@@ -676,20 +682,20 @@ Proof.
   ipso facto.
 Qed.
 
-(* Tree.Heap.Min.pushing.preservation.rank *)
+(* Tree.Heap.Min.Law.pushing.preservation.rank *)
 Theorem rank
   : forall {A : Type} (le : A -> A -> Bool) (a : A) (h : Heap A),
       Ranked h -> Ranked (push le a h).
 Proof.
   intros A le a h g.
   simpl push in |- *.
-  let proof facto := merging.preservation.rank &le _ _ (Heap.construction.rank Leaf &a Leaf I I) &g.
+  let proof facto := merging.preservation.rank &le _ _ (Tree.Heap.Law.construction.rank Leaf &a Leaf I I) &g.
   ipso facto.
 Qed.
 
-End preservation. (* Tree.Heap.Min.pushing.preservation *)
+End preservation. (* Tree.Heap.Min.Law.pushing.preservation *)
 
-(* Tree.Heap.Min.pushing.counting *)
+(* Tree.Heap.Min.Law.pushing.counting *)
 Theorem counting
   : forall {A : Type} (le : A -> A -> Bool) (p : A -> Bool) (a : A) (h : Heap A),
       List.count p (convert.into.list (push le a h)) = List.count p (a :: convert.into.list h).
@@ -702,18 +708,18 @@ Proof.
   let proof f : &a :: convert.into.list &h = (&a :: []) ++ convert.into.list &h
     := Identity.reflexivity _.
   leibniz &e, &f in |- *.
-  leibniz (List.counting.additivity.over.concatenation &p (&a :: []) (convert.into.list &h))
+  leibniz (List.Law.counting.additivity.over.concatenation &p (&a :: []) (convert.into.list &h))
     in |- *.
   quod idem est.
 Qed.
 
-End pushing. (* Tree.Heap.Min.pushing *)
+End pushing. (* Tree.Heap.Min.Law.pushing *)
 
-Module popping. (* Tree.Heap.Min.popping *)
+Module popping. (* Tree.Heap.Min.Law.popping *)
 
-Module preservation. (* Tree.Heap.Min.popping.preservation *)
+Module preservation. (* Tree.Heap.Min.Law.popping.preservation *)
 
-(* Tree.Heap.Min.popping.preservation.order *)
+(* Tree.Heap.Min.Law.popping.preservation.order *)
 Theorem order
   : forall {A : Type} {le : A -> A -> Bool},
       (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
@@ -724,8 +730,8 @@ Proof.
   intros A le total transitive h a h' s e.
   match &h with | | l b r k end; try? [quod est absurdum].
   simpl in &e.
-  let proof f := Option.some.injectivity &e.
-  match (Product.introduction.injectivity &f) with | _ g end.
+  let proof f := Option.Law.some.injectivity &e.
+  match (Product.Law.introduction.injectivity &f) with | _ g end.
   leibniz <- &g in |- *.
   let proof s0 := simpl &s.
   match &s0 with | _ s1 end.
@@ -734,7 +740,7 @@ Proof.
   ipso (merging.preservation.order &total &transitive _ _ &sl &sr).
 Qed.
 
-(* Tree.Heap.Min.popping.preservation.rank *)
+(* Tree.Heap.Min.Law.popping.preservation.rank *)
 Theorem rank
   : forall {A : Type} (le : A -> A -> Bool) (h : Heap A) (a : A) (h' : Heap A),
       Ranked h -> pop le h = Some (a, h') -> Ranked h'.
@@ -742,8 +748,8 @@ Proof.
   intros A le h a h' g e.
   match &h with | | l b r k end; try? [quod est absurdum].
   simpl in &e.
-  let proof f := Option.some.injectivity &e.
-  match (Product.introduction.injectivity &f) with | _ d end.
+  let proof f := Option.Law.some.injectivity &e.
+  match (Product.Law.introduction.injectivity &f) with | _ d end.
   leibniz <- &d in |- *.
   let proof g0 := simpl &g.
   match &g0 with | _ g1 end.
@@ -752,9 +758,9 @@ Proof.
   ipso (merging.preservation.rank &le _ _ &gl &gr).
 Qed.
 
-End preservation. (* Tree.Heap.Min.popping.preservation *)
+End preservation. (* Tree.Heap.Min.Law.popping.preservation *)
 
-(* Tree.Heap.Min.popping.minimality *)
+(* Tree.Heap.Min.Law.popping.minimality *)
 Theorem minimality
   : forall {A : Type} {le : A -> A -> Bool} (h : Heap A) (a : A) (h' : Heap A),
       Ordered le h -> pop le h = Some (a, h') -> All (fun (b : A) . le a b = true) h'.
@@ -762,8 +768,8 @@ Proof.
   intros A le h a h' s e.
   match &h with | | l b r k end; try? [quod est absurdum].
   simpl in &e.
-  let proof f := Option.some.injectivity &e.
-  match (Product.introduction.injectivity &f) with | ba g end.
+  let proof f := Option.Law.some.injectivity &e.
+  match (Product.Law.introduction.injectivity &f) with | ba g end.
   leibniz <- &g, <- &ba in |- *.
   let proof s0 := simpl &s.
   match &s0 with | al s1 end.
@@ -771,7 +777,7 @@ Proof.
   ipso (merging.preservation.quantification &le _ _ _ &al &ar).
 Qed.
 
-(* Tree.Heap.Min.popping.counting *)
+(* Tree.Heap.Min.Law.popping.counting *)
 Theorem counting
   : forall {A : Type} (le : A -> A -> Bool) (p : A -> Bool) (h : Heap A) (a : A) (h' : Heap A),
       pop le h = Some (a, h') ->
@@ -780,21 +786,21 @@ Proof.
   intros A le p h a h' e.
   match &h with | | l b r k end; try? [quod est absurdum].
   simpl in &e.
-  let proof f := Option.some.injectivity &e.
-  match (Product.introduction.injectivity &f) with | ba g end.
+  let proof f := Option.Law.some.injectivity &e.
+  match (Product.Law.introduction.injectivity &f) with | ba g end.
   leibniz <- &g, <- &ba in |- *.
-  leibniz (Heap.conversion.counting &p &l &b &r &k) in |- *.
+  leibniz (Tree.Heap.Law.conversion.counting &p &l &b &r &k) in |- *.
   let proof d : &b :: convert.into.list (merge &le &l &r)
                   = (&b :: []) ++ convert.into.list (merge &le &l &r)
     := Identity.reflexivity _.
   leibniz &d in |- *.
   leibniz
-    (List.counting.additivity.over.concatenation
+    (List.Law.counting.additivity.over.concatenation
       &p (&b :: []) (convert.into.list (merge &le &l &r)))
     in |- *.
   leibniz (merging.counting &le &p &l &r) in |- *.
   leibniz
-    (addition_left_commutativity
+    (Tree.Heap.Law.addition_left_commutativity
       (List.count &p (convert.into.list &l))
       (List.count &p (&b :: []))
       (List.count &p (convert.into.list &r)))
@@ -802,7 +808,9 @@ Proof.
   quod idem est.
 Qed.
 
-End popping. (* Tree.Heap.Min.popping *)
+End popping. (* Tree.Heap.Min.Law.popping *)
+
+End Law. (* Tree.Heap.Min.Law *)
 
 End Min. (* Tree.Heap.Min *)
 
@@ -831,9 +839,11 @@ Definition push := fun {A : Type} (le : A -> A -> Bool) (a : A) (h : Heap A) .
 Definition pop := fun {A : Type} (le : A -> A -> Bool) (h : Heap A) .
   Min.pop (fun (x : A) (y : A) . le y x) h.
 
-Module construction. (* Tree.Heap.Max.construction *)
+Module Law. (* Tree.Heap.Max.Law *)
 
-(* Tree.Heap.Max.construction.order *)
+Module construction. (* Tree.Heap.Max.Law.construction *)
+
+(* Tree.Heap.Max.Law.construction.order *)
 Theorem order
   : forall {A : Type} {le : A -> A -> Bool} (l : Heap A) (a : A) (r : Heap A),
       All (fun (b : A) . le b a = true) l ->
@@ -842,15 +852,15 @@ Theorem order
 Proof.
   intros A le l a r al ar sl sr.
   let proof facto
-    := @Min.construction.order &A (fun (x : &A) (y : &A) . &le y x) &l &a &r &al &ar &sl &sr.
+    := @Tree.Heap.Min.Law.construction.order &A (fun (x : &A) (y : &A) . &le y x) &l &a &r &al &ar &sl &sr.
   ipso facto.
 Qed.
 
-End construction. (* Tree.Heap.Max.construction *)
+End construction. (* Tree.Heap.Max.Law.construction *)
 
-Module top. (* Tree.Heap.Max.top *)
+Module top. (* Tree.Heap.Max.Law.top *)
 
-(* Tree.Heap.Max.top.maximality *)
+(* Tree.Heap.Max.Law.top.maximality *)
 Theorem maximality
   : forall {A : Type} {le : A -> A -> Bool},
       (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
@@ -859,26 +869,26 @@ Theorem maximality
 Proof.
   intros A le total h m s e.
   let proof facto
-    := @Min.top.minimality &A (fun (x : &A) (y : &A) . &le y x)
+    := @Tree.Heap.Min.Law.top.minimality &A (fun (x : &A) (y : &A) . &le y x)
         (fun (x : &A) (y : &A) . &total y x) &h &m &s &e.
   ipso facto.
 Qed.
 
-End top. (* Tree.Heap.Max.top *)
+End top. (* Tree.Heap.Max.Law.top *)
 
-Module merging. (* Tree.Heap.Max.merging *)
+Module merging. (* Tree.Heap.Max.Law.merging *)
 
-Module left. (* Tree.Heap.Max.merging.left *)
+Module left. (* Tree.Heap.Max.Law.merging.left *)
 
-(* Tree.Heap.Max.merging.left.identity *)
+(* Tree.Heap.Max.Law.merging.left.identity *)
 Theorem identity
   : forall {A : Type} (le : A -> A -> Bool) (h : Heap A), merge le Leaf h = h.
 Proof.
   intros A le h.
-  ipso (Min.merging.left.identity (fun (x : &A) (y : &A) . &le y x) &h).
+  ipso (Tree.Heap.Min.Law.merging.left.identity (fun (x : &A) (y : &A) . &le y x) &h).
 Qed.
 
-(* Tree.Heap.Max.merging.left.specification *)
+(* Tree.Heap.Max.Law.merging.left.specification *)
 Theorem specification
   : forall {A : Type} (le : A -> A -> Bool)
       (l1 : Heap A) (a1 : A) (r1 : Heap A) (k1 : Nat0.Fast)
@@ -889,24 +899,24 @@ Theorem specification
 Proof.
   intros A le l1 a1 r1 k1 l2 a2 r2 k2 c.
   let proof facto
-    := Min.merging.left.specification (fun (x : &A) (y : &A) . &le y x)
+    := Tree.Heap.Min.Law.merging.left.specification (fun (x : &A) (y : &A) . &le y x)
         &l1 &a1 &r1 &k1 &l2 &a2 &r2 &k2 &c.
   ipso facto.
 Qed.
 
-End left. (* Tree.Heap.Max.merging.left *)
+End left. (* Tree.Heap.Max.Law.merging.left *)
 
-Module right. (* Tree.Heap.Max.merging.right *)
+Module right. (* Tree.Heap.Max.Law.merging.right *)
 
-(* Tree.Heap.Max.merging.right.identity *)
+(* Tree.Heap.Max.Law.merging.right.identity *)
 Theorem identity
   : forall {A : Type} (le : A -> A -> Bool) (h : Heap A), merge le h Leaf = h.
 Proof.
   intros A le h.
-  ipso (Min.merging.right.identity (fun (x : &A) (y : &A) . &le y x) &h).
+  ipso (Tree.Heap.Min.Law.merging.right.identity (fun (x : &A) (y : &A) . &le y x) &h).
 Qed.
 
-(* Tree.Heap.Max.merging.right.specification *)
+(* Tree.Heap.Max.Law.merging.right.specification *)
 Theorem specification
   : forall {A : Type} (le : A -> A -> Bool)
       (l1 : Heap A) (a1 : A) (r1 : Heap A) (k1 : Nat0.Fast)
@@ -917,28 +927,28 @@ Theorem specification
 Proof.
   intros A le l1 a1 r1 k1 l2 a2 r2 k2 c.
   let proof facto
-    := Min.merging.right.specification (fun (x : &A) (y : &A) . &le y x)
+    := Tree.Heap.Min.Law.merging.right.specification (fun (x : &A) (y : &A) . &le y x)
         &l1 &a1 &r1 &k1 &l2 &a2 &r2 &k2 &c.
   ipso facto.
 Qed.
 
-End right. (* Tree.Heap.Max.merging.right *)
+End right. (* Tree.Heap.Max.Law.merging.right *)
 
-Module preservation. (* Tree.Heap.Max.merging.preservation *)
+Module preservation. (* Tree.Heap.Max.Law.merging.preservation *)
 
-(* Tree.Heap.Max.merging.preservation.quantification *)
+(* Tree.Heap.Max.Law.merging.preservation.quantification *)
 Theorem quantification
   : forall {A : Type} (le : A -> A -> Bool) (P : A -> Prop) (h1 : Heap A) (h2 : Heap A),
       All P h1 -> All P h2 -> All P (merge le h1 h2).
 Proof.
   intros A le P h1 h2 p1 p2.
   let proof facto
-    := Min.merging.preservation.quantification (fun (x : &A) (y : &A) . &le y x)
+    := Tree.Heap.Min.Law.merging.preservation.quantification (fun (x : &A) (y : &A) . &le y x)
         &P &h1 &h2 &p1 &p2.
   ipso facto.
 Qed.
 
-(* Tree.Heap.Max.merging.preservation.order *)
+(* Tree.Heap.Max.Law.merging.preservation.order *)
 Theorem order
   : forall {A : Type} {le : A -> A -> Bool},
       (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
@@ -948,7 +958,7 @@ Theorem order
 Proof.
   intros A le total transitive h1 h2 s1 s2.
   let proof facto
-    := @Min.merging.preservation.order &A (fun (x : &A) (y : &A) . &le y x)
+    := @Tree.Heap.Min.Law.merging.preservation.order &A (fun (x : &A) (y : &A) . &le y x)
         (fun (x : &A) (y : &A) . &total y x)
         (fun (x : &A) (y : &A) (z : &A) (u : &le y x = true) (v : &le z y = true) .
           &transitive z y x v u)
@@ -956,36 +966,36 @@ Proof.
   ipso facto.
 Qed.
 
-(* Tree.Heap.Max.merging.preservation.rank *)
+(* Tree.Heap.Max.Law.merging.preservation.rank *)
 Theorem rank
   : forall {A : Type} (le : A -> A -> Bool) (h1 : Heap A) (h2 : Heap A),
       Ranked h1 -> Ranked h2 -> Ranked (merge le h1 h2).
 Proof.
   intros A le h1 h2 g1 g2.
   let proof facto
-    := Min.merging.preservation.rank (fun (x : &A) (y : &A) . &le y x) &h1 &h2 &g1 &g2.
+    := Tree.Heap.Min.Law.merging.preservation.rank (fun (x : &A) (y : &A) . &le y x) &h1 &h2 &g1 &g2.
   ipso facto.
 Qed.
 
-End preservation. (* Tree.Heap.Max.merging.preservation *)
+End preservation. (* Tree.Heap.Max.Law.merging.preservation *)
 
-(* Tree.Heap.Max.merging.counting *)
+(* Tree.Heap.Max.Law.merging.counting *)
 Theorem counting
   : forall {A : Type} (le : A -> A -> Bool) (p : A -> Bool) (h1 : Heap A) (h2 : Heap A),
       List.count p (convert.into.list (merge le h1 h2))
       = List.count p (convert.into.list h1) + List.count p (convert.into.list h2).
 Proof.
   intros A le p h1 h2.
-  ipso (Min.merging.counting (fun (x : &A) (y : &A) . &le y x) &p &h1 &h2).
+  ipso (Tree.Heap.Min.Law.merging.counting (fun (x : &A) (y : &A) . &le y x) &p &h1 &h2).
 Qed.
 
-End merging. (* Tree.Heap.Max.merging *)
+End merging. (* Tree.Heap.Max.Law.merging *)
 
-Module pushing. (* Tree.Heap.Max.pushing *)
+Module pushing. (* Tree.Heap.Max.Law.pushing *)
 
-Module preservation. (* Tree.Heap.Max.pushing.preservation *)
+Module preservation. (* Tree.Heap.Max.Law.pushing.preservation *)
 
-(* Tree.Heap.Max.pushing.preservation.order *)
+(* Tree.Heap.Max.Law.pushing.preservation.order *)
 Theorem order
   : forall {A : Type} {le : A -> A -> Bool},
       (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
@@ -994,7 +1004,7 @@ Theorem order
 Proof.
   intros A le total transitive a h s.
   let proof facto
-    := @Min.pushing.preservation.order &A (fun (x : &A) (y : &A) . &le y x)
+    := @Tree.Heap.Min.Law.pushing.preservation.order &A (fun (x : &A) (y : &A) . &le y x)
         (fun (x : &A) (y : &A) . &total y x)
         (fun (x : &A) (y : &A) (z : &A) (u : &le y x = true) (v : &le z y = true) .
           &transitive z y x v u)
@@ -1002,34 +1012,34 @@ Proof.
   ipso facto.
 Qed.
 
-(* Tree.Heap.Max.pushing.preservation.rank *)
+(* Tree.Heap.Max.Law.pushing.preservation.rank *)
 Theorem rank
   : forall {A : Type} (le : A -> A -> Bool) (a : A) (h : Heap A),
       Ranked h -> Ranked (push le a h).
 Proof.
   intros A le a h g.
-  let proof facto := Min.pushing.preservation.rank (fun (x : &A) (y : &A) . &le y x) &a &h &g.
+  let proof facto := Tree.Heap.Min.Law.pushing.preservation.rank (fun (x : &A) (y : &A) . &le y x) &a &h &g.
   ipso facto.
 Qed.
 
-End preservation. (* Tree.Heap.Max.pushing.preservation *)
+End preservation. (* Tree.Heap.Max.Law.pushing.preservation *)
 
-(* Tree.Heap.Max.pushing.counting *)
+(* Tree.Heap.Max.Law.pushing.counting *)
 Theorem counting
   : forall {A : Type} (le : A -> A -> Bool) (p : A -> Bool) (a : A) (h : Heap A),
       List.count p (convert.into.list (push le a h)) = List.count p (a :: convert.into.list h).
 Proof.
   intros A le p a h.
-  ipso (Min.pushing.counting (fun (x : &A) (y : &A) . &le y x) &p &a &h).
+  ipso (Tree.Heap.Min.Law.pushing.counting (fun (x : &A) (y : &A) . &le y x) &p &a &h).
 Qed.
 
-End pushing. (* Tree.Heap.Max.pushing *)
+End pushing. (* Tree.Heap.Max.Law.pushing *)
 
-Module popping. (* Tree.Heap.Max.popping *)
+Module popping. (* Tree.Heap.Max.Law.popping *)
 
-Module preservation. (* Tree.Heap.Max.popping.preservation *)
+Module preservation. (* Tree.Heap.Max.Law.popping.preservation *)
 
-(* Tree.Heap.Max.popping.preservation.order *)
+(* Tree.Heap.Max.Law.popping.preservation.order *)
 Theorem order
   : forall {A : Type} {le : A -> A -> Bool},
       (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
@@ -1039,7 +1049,7 @@ Theorem order
 Proof.
   intros A le total transitive h a h' s e.
   let proof facto
-    := @Min.popping.preservation.order &A (fun (x : &A) (y : &A) . &le y x)
+    := @Tree.Heap.Min.Law.popping.preservation.order &A (fun (x : &A) (y : &A) . &le y x)
         (fun (x : &A) (y : &A) . &total y x)
         (fun (x : &A) (y : &A) (z : &A) (u : &le y x = true) (v : &le z y = true) .
           &transitive z y x v u)
@@ -1047,40 +1057,42 @@ Proof.
   ipso facto.
 Qed.
 
-(* Tree.Heap.Max.popping.preservation.rank *)
+(* Tree.Heap.Max.Law.popping.preservation.rank *)
 Theorem rank
   : forall {A : Type} (le : A -> A -> Bool) (h : Heap A) (a : A) (h' : Heap A),
       Ranked h -> pop le h = Some (a, h') -> Ranked h'.
 Proof.
   intros A le h a h' g e.
   let proof facto
-    := Min.popping.preservation.rank (fun (x : &A) (y : &A) . &le y x) &h &a &h' &g &e.
+    := Tree.Heap.Min.Law.popping.preservation.rank (fun (x : &A) (y : &A) . &le y x) &h &a &h' &g &e.
   ipso facto.
 Qed.
 
-End preservation. (* Tree.Heap.Max.popping.preservation *)
+End preservation. (* Tree.Heap.Max.Law.popping.preservation *)
 
-(* Tree.Heap.Max.popping.maximality *)
+(* Tree.Heap.Max.Law.popping.maximality *)
 Theorem maximality
   : forall {A : Type} {le : A -> A -> Bool} (h : Heap A) (a : A) (h' : Heap A),
       Ordered le h -> pop le h = Some (a, h') -> All (fun (b : A) . le b a = true) h'.
 Proof.
   intros A le h a h' s e.
-  let proof facto := @Min.popping.minimality &A (fun (x : &A) (y : &A) . &le y x) &h &a &h' &s &e.
+  let proof facto := @Tree.Heap.Min.Law.popping.minimality &A (fun (x : &A) (y : &A) . &le y x) &h &a &h' &s &e.
   ipso facto.
 Qed.
 
-(* Tree.Heap.Max.popping.counting *)
+(* Tree.Heap.Max.Law.popping.counting *)
 Theorem counting
   : forall {A : Type} (le : A -> A -> Bool) (p : A -> Bool) (h : Heap A) (a : A) (h' : Heap A),
       pop le h = Some (a, h') ->
       List.count p (convert.into.list h) = List.count p (a :: convert.into.list h').
 Proof.
   intros A le p h a h' e.
-  ipso (Min.popping.counting (fun (x : &A) (y : &A) . &le y x) &p &h &a &h' &e).
+  ipso (Tree.Heap.Min.Law.popping.counting (fun (x : &A) (y : &A) . &le y x) &p &h &a &h' &e).
 Qed.
 
-End popping. (* Tree.Heap.Max.popping *)
+End popping. (* Tree.Heap.Max.Law.popping *)
+
+End Law. (* Tree.Heap.Max.Law *)
 
 End Max. (* Tree.Heap.Max *)
 

@@ -46,10 +46,12 @@ Fixpoint recursion
   : P x :=
   step x (fun (y : A) (r : R y x) . recursion step y (descend a r)).
 
-Module recursion. (* Accessible.recursion *)
+Module Law. (* Accessible.Law *)
+
+Module recursion. (* Accessible.Law.recursion *)
 
 (* [recursion] unfolds by one [step]. *)
-(* Accessible.recursion.unfolding *)
+(* Accessible.Law.recursion.unfolding *)
 Theorem unfolding
   : forall {A : Type} {R : A -> A -> Prop} {P : A -> Type}
       (step : Induction.Step R P)
@@ -66,7 +68,7 @@ Qed.
 (* With an extensional [step], the answer does not depend on the proof of
  * accessibility.
  *)
-(* Accessible.recursion.independence *)
+(* Accessible.Law.recursion.independence *)
 Theorem independence
   : forall {A : Type} {R : A -> A -> Prop} {P : A -> Type} {step : Induction.Step R P},
       Induction.Step.Extensional step ->
@@ -115,7 +117,9 @@ Proof.
   ipso (recursor &descent &x &a &a &b).
 Qed.
 
-End recursion. (* Accessible.recursion *)
+End recursion. (* Accessible.Law.recursion *)
+
+End Law. (* Accessible.Law *)
 
 End Accessible. (* Accessible *)
 

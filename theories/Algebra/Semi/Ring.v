@@ -29,22 +29,6 @@ Class T {A : Type}
 
 Abbreviation Ring := T.
 
-(* Semi.Ring.expansion *)
-Theorem expansion
-  : forall {A : Type} {add : A -> A -> A} {zero : A} {mul : A -> A -> A} {one : A}
-      {S : Ring add zero mul one} (w : A) (x : A) (y : A) (z : A),
-      mul (add w x) (add y z) = add (add (mul w y) (mul w z)) (add (mul x y) (mul x z)).
-Proof.
-  intros A add zero mul one S w x y z.
-  match (distributivity (&add &y &z) &w &x) with | _ r end.
-  match (distributivity &w &y &z) with | v _ end.
-  match (distributivity &x &y &z) with | u _ end.
-  euclid &mul (&add &w &x) (&add &y &z)
-    = &add (&mul &w (&add &y &z)) (&mul &x (&add &y &z))                       per &r
-    = &add (&add (&mul &w &y) (&mul &w &z)) (&mul &x (&add &y &z))             per &v
-    = &add (&add (&mul &w &y) (&mul &w &z)) (&add (&mul &x &y) (&mul &x &z))   per &u.
-Qed.
-
 Module Homomorphism. (* Semi.Ring.Homomorphism *)
 
 (* [f] carries the sums, products and constants of one semiring to those of
@@ -64,7 +48,9 @@ Class T {A : Type} {B : Type}
 
 Abbreviation Homomorphism := T.
 
-(* Semi.Ring.Homomorphism.identity *)
+Module Law. (* Semi.Ring.Homomorphism.Law *)
+
+(* Semi.Ring.Homomorphism.Law.identity *)
 Theorem identity
   : forall {A : Type} {add : A -> A -> A} {zero : A} {mul : A -> A -> A} {one : A},
       Homomorphism add zero mul one add zero mul one (fun (x : A) . x).
@@ -81,7 +67,7 @@ Proof.
     + quod idem est.
 Qed.
 
-(* Semi.Ring.Homomorphism.composition *)
+(* Semi.Ring.Homomorphism.Law.composition *)
 Theorem composition
   : forall {A : Type} {B : Type} {C : Type}
       {add   : A -> A -> A} {zero   : A} {mul   : A -> A -> A} {one   : A}
@@ -113,6 +99,8 @@ Proof.
     + leibniz &fo, &go in |- *.
       quod idem est.
 Qed.
+
+End Law. (* Semi.Ring.Homomorphism.Law *)
 
 End Homomorphism. (* Semi.Ring.Homomorphism *)
 
@@ -181,6 +169,26 @@ Abbreviation Idempotent := T.
 End Idempotent. (* Semi.Ring.Idempotent *)
 
 Abbreviation Idempotent := Idempotent.T.
+
+Module Law. (* Semi.Ring.Law *)
+
+(* Semi.Ring.Law.expansion *)
+Theorem expansion
+  : forall {A : Type} {add : A -> A -> A} {zero : A} {mul : A -> A -> A} {one : A}
+      {S : Ring add zero mul one} (w : A) (x : A) (y : A) (z : A),
+      mul (add w x) (add y z) = add (add (mul w y) (mul w z)) (add (mul x y) (mul x z)).
+Proof.
+  intros A add zero mul one S w x y z.
+  match (distributivity (&add &y &z) &w &x) with | _ r end.
+  match (distributivity &w &y &z) with | v _ end.
+  match (distributivity &x &y &z) with | u _ end.
+  euclid &mul (&add &w &x) (&add &y &z)
+    = &add (&mul &w (&add &y &z)) (&mul &x (&add &y &z))                       per &r
+    = &add (&add (&mul &w &y) (&mul &w &z)) (&mul &x (&add &y &z))             per &v
+    = &add (&add (&mul &w &y) (&mul &w &z)) (&add (&mul &x &y) (&mul &x &z))   per &u.
+Qed.
+
+End Law. (* Semi.Ring.Law *)
 
 End Ring. (* Semi.Ring *)
 

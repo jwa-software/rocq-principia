@@ -19,7 +19,7 @@ Proof.
   intros a b c e.
 ```
 
-`e` and the goal are statements about `Nat.Fast`. The law `Nat.addition.commutativity` takes two arguments of the type `Nat`, so it does not take `a` and `b`:
+`e` and the goal are statements about `Nat.Fast`. The law `Nat.Law.addition.commutativity` takes two arguments of the type `Nat`, so it does not take `a` and `b`:
 
 ```
   a, b, c : Nat.Fast.T
@@ -40,7 +40,7 @@ After `mutatis mutandis in &e |- *.`, `e` and the goal are statements about `Nat
   Nat.Fast.convert.into.nat c
 ```
 
-The law of `Nat` now applies: `leibniz (Nat.addition.commutativity (Nat.Fast.convert.into.nat &b) (Nat.Fast.convert.into.nat &a)) in |- *.`
+The law of `Nat` now applies: `leibniz (Nat.Law.addition.commutativity (Nat.Fast.convert.into.nat &b) (Nat.Fast.convert.into.nat &a)) in |- *.`
 
 ---
 
@@ -174,7 +174,7 @@ A law has one of two shapes:
 | For | Shape | Example |
 |:---|:---|:---|
 | An operation | `into (f x) = g (into x)` | `into (flip s) = Bool.negate (into s)` |
-| A relation | `R x y <-> R' (into x) (into y)` | `Nat.Fast.conversion.order`: `LessThan a b <-> Nat.LessThan (convert.into.nat a) (convert.into.nat b)` |
+| A relation | `R x y <-> R' (into x) (into y)` | `Nat.Fast.Law.conversion.order`: `LessThan a b <-> Nat.LessThan (convert.into.nat a) (convert.into.nat b)` |
 
 ### Step 4: the two lines that register
 
@@ -229,7 +229,7 @@ The new goal follows from the old goal in three steps, one for each use of a reg
 | 2 | `Bool.negate (into (flip s)) = into s` | `flipping (flip s)` |
 | 3 | `Bool.negate (Bool.negate (into s)) = into s` | `flipping s` |
 
-`into s` stays, because `s` is a variable. A law of `Bool` proves the last goal: `ipso (Bool.negation.involution (into &s)).`
+`into s` stays, because `s` is a variable. A law of `Bool` proves the last goal: `ipso (Bool.Law.negation.involution (into &s)).`
 
 What each step of the registration gives:
 
@@ -307,4 +307,4 @@ The header of [`theories/Core/Tactic/MUTATIS_MUTANDIS.v`](../../theories/Core/Ta
 
 ---
 
-*Last revision: 2026-12-07*
+*Last revision: 2026-12-08*

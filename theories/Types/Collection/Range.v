@@ -142,21 +142,21 @@ Proof.
     match &k with | | q end.
     - ex &e quodlibet.
     - simpl next in &e.
-      let proof same := Option.some.injectivity &e.
+      let proof same := Option.Law.some.injectivity &e.
       congru pi_2, &same |- later.
       simpl in &later.
       leibniz <- &later in |- *.
       simpl in |- *.
       mutatis mutandis in |- *.
-      match (Ordered.order.strict.trichotomy
+      match (Ordered.Law.order.strict.trichotomy
               (Nat0.Positive (Nat.Fast.convert.into.nat &d))
               (Nat0.Positive (Nat.Fast.convert.into.nat &q)))
         with | below | rest end.
       + let proof whole :=
-          Nat0.subtraction.saturating.specification (Closure.Reflexive.inclusion _ _ &below).
+          Nat0.Law.subtraction.saturating.specification (Closure.Reflexive.Law.inclusion _ _ &below).
         simpl Nat0.LessThan in |- *.
         exists (Nat.Fast.convert.into.nat &d).
-        ipso (trans (Nat0.addition.commutativity _ _), &whole).
+        ipso (trans (Nat0.Law.addition.commutativity _ _), &whole).
       + lemma short
           : (Nat0.Positive (Nat.Fast.convert.into.nat &q)
             <= Nat0.Positive (Nat.Fast.convert.into.nat &d))%n0.
@@ -166,7 +166,7 @@ Proof.
             ipso (disjoin (refl _), _).
           - ipso (disjoin _, &above).
         }
-        leibniz (Nat0.subtraction.saturating.truncation &short) in |- *.
+        leibniz (Nat0.Law.subtraction.saturating.truncation &short) in |- *.
         simpl Nat0.LessThan in |- *.
         exists (Nat.Fast.convert.into.nat &q).
         quod idem est.
@@ -266,14 +266,26 @@ Definition member :=
 
 End test. (* Range.test *)
 
-Module conversion. (* Range.conversion *)
+(* A range starts its walk at [inferior], with all its [step]s left. *)
+Instance Range_iterable
+  : forall {A : Type} {step : A -> A} {steps : A -> A -> Nat0.Fast}
+      {compare : A -> A -> Comparison}, Iterable (Range step steps compare) A :=
+  fun (A : Type) (step : A -> A) (steps : A -> A -> Nat0.Fast) (compare : A -> A -> Comparison) .
+    ({| Iterable.State := A * Nat0.Fast * Nat.Fast
+      ; Iterable.seed :=
+          fun (r : Range step steps compare) . ((inferior r, steps (inferior r) (superior r)), stride r)
+      ; Iterable.iterator := iterator step |}).
 
-Module iterator. (* Range.conversion.iterator *)
+Module Law. (* Range.Law *)
+
+Module conversion. (* Range.Law.conversion *)
+
+Module iterator. (* Range.Law.conversion.iterator *)
 
 (* From the state [((c, k), d)] the walk gives [c] advanced by the multiples of [d] below
  * [k]. Each element spends [d] of the [k] steps, so the proof recurses on [k].
  *)
-(* Range.conversion.iterator.membership *)
+(* Range.Law.conversion.iterator.membership *)
 Theorem membership
   : forall {A : Type} (step : A -> A) (x : A) (k : Nat0.Fast) (c : A) (d : Nat.Fast),
       List.Contains x (List.convert.from.iterator (I := iterator step) ((c, k), d))
@@ -306,7 +318,7 @@ Proof.
       intros k a.
       simpl advance in |- *.
       let proof facto := congru (fun (f : A -> A) . f a),
-        (@Power.nat0.fast.conversion (&A -> &A)
+        (@Power.Law.nat0.fast.conversion (&A -> &A)
           (fun (f : &A -> &A) (g : &A -> &A) (y : &A) . f (g y)) (fun (y : &A) . y)
           (Monoid.semigroup (T := &composition)) &step &k).
       ipso facto.
@@ -316,10 +328,10 @@ Proof.
       (&pointwise &m (advance &step &n &a)),
       (&pointwise &n &a),
       (&pointwise (&m + &n)%nat0_fast &a),
-      (Nat0.Fast.conversion.addition &m &n)
+      (Nat0.Fast.Law.conversion.addition &m &n)
       in |- *.
     let proof facto := congru (fun (f : A -> A) . f a),
-      (@Power.nat0.exponent.addition (&A -> &A)
+      (@Power.Law.nat0.exponent.addition (&A -> &A)
         (fun (f : &A -> &A) (g : &A -> &A) (y : &A) . f (g y)) (fun (y : &A) . y)
         &composition &step
         (Nat0.Fast.convert.into.nat0 &m) (Nat0.Fast.convert.into.nat0 &n)).
@@ -361,15 +373,15 @@ Proof.
   {
     intros p d.
     mutatis mutandis in |- *.
-    match (Ordered.order.strict.trichotomy
+    match (Ordered.Law.order.strict.trichotomy
             (Nat0.Positive (Nat.Fast.convert.into.nat &d))
             (Nat0.Positive (Nat.Fast.convert.into.nat &p)))
       with | below | rest end.
     - let proof whole :=
-        Nat0.subtraction.saturating.specification (Closure.Reflexive.inclusion _ _ &below).
+        Nat0.Law.subtraction.saturating.specification (Closure.Reflexive.Law.inclusion _ _ &below).
       simpl Nat0.LessThan in |- *.
       exists (Nat.Fast.convert.into.nat &d).
-      ipso (trans (Nat0.addition.commutativity _ _), &whole).
+      ipso (trans (Nat0.Law.addition.commutativity _ _), &whole).
     - lemma short
         : (Nat0.Positive (Nat.Fast.convert.into.nat &p)
           <= Nat0.Positive (Nat.Fast.convert.into.nat &d))%n0.
@@ -379,7 +391,7 @@ Proof.
           ipso (disjoin (refl _), _).
         - ipso (disjoin _, &above).
       }
-      leibniz (Nat0.subtraction.saturating.truncation &short) in |- *.
+      leibniz (Nat0.Law.subtraction.saturating.truncation &short) in |- *.
       simpl Nat0.LessThan in |- *.
       exists (Nat.Fast.convert.into.nat &p).
       quod idem est.
@@ -392,10 +404,10 @@ Proof.
     intros j d.
     mutatis mutandis in |- *.
     leibniz
-      (Nat0.multiplication.right.distributivity.over.addition
+      (Nat0.Law.multiplication.right.distributivity.over.addition
         (Nat0.Positive (Nat.Fast.convert.into.nat &d)) (Nat0.Fast.convert.into.nat0 &j)
         (Nat0.Positive Nat.One)),
-      (Nat0.multiplication.left.identity (Nat0.Positive (Nat.Fast.convert.into.nat &d)))
+      (Nat0.Law.multiplication.left.identity (Nat0.Positive (Nat.Fast.convert.into.nat &d)))
       in |- *.
     quod idem est.
   }
@@ -409,29 +421,29 @@ Proof.
     - intro h.
       mutatis mutandis in &h |- *.
       let proof under :=
-        Nat0.addition.right.order.extensivity (Nat0.Fast.convert.into.nat0 &a)
+        Nat0.Law.addition.right.order.extensivity (Nat0.Fast.convert.into.nat0 &a)
           (Nat0.Positive (Nat.Fast.convert.into.nat &d)).
-      let proof inside := Closure.Reflexive.left.absorption &under &h.
+      let proof inside := Closure.Reflexive.Law.left.absorption &under &h.
       let proof whole :=
-        Nat0.subtraction.saturating.specification (Closure.Reflexive.inclusion _ _ &inside).
+        Nat0.Law.subtraction.saturating.specification (Closure.Reflexive.Law.inclusion _ _ &inside).
       leibniz <- &whole,
-        (Nat0.addition.commutativity (Nat0.Fast.convert.into.nat0 &a)
+        (Nat0.Law.addition.commutativity (Nat0.Fast.convert.into.nat0 &a)
           (Nat0.Positive (Nat.Fast.convert.into.nat &d)))
         in &h.
-      ipso (Nat0.addition.order.strict.cancellation _ _ _ &h).
+      ipso (Nat0.Law.addition.order.strict.cancellation _ _ _ &h).
     - intro h.
       mutatis mutandis in &h |- *.
-      match (Ordered.order.strict.trichotomy
+      match (Ordered.Law.order.strict.trichotomy
               (Nat0.Positive (Nat.Fast.convert.into.nat &d))
               (Nat0.Positive (Nat.Fast.convert.into.nat &p)))
         with | below | rest end.
       + let proof whole :=
-          Nat0.subtraction.saturating.specification (Closure.Reflexive.inclusion _ _ &below).
+          Nat0.Law.subtraction.saturating.specification (Closure.Reflexive.Law.inclusion _ _ &below).
         let proof raised :=
-          Nat0.addition.order.strict.monotonicity
+          Nat0.Law.addition.order.strict.monotonicity
             (Nat0.Positive (Nat.Fast.convert.into.nat &d)) _ _ &h.
         leibniz &whole,
-          (Nat0.addition.commutativity
+          (Nat0.Law.addition.commutativity
             (Nat0.Positive (Nat.Fast.convert.into.nat &d)) (Nat0.Fast.convert.into.nat0 &a))
           in &raised.
         ipso &raised.
@@ -444,7 +456,7 @@ Proof.
             ipso (disjoin (refl _), _).
           - ipso (disjoin _, &above).
         }
-        leibniz (Nat0.subtraction.saturating.truncation &short) in &h.
+        leibniz (Nat0.Law.subtraction.saturating.truncation &short) in &h.
         ex (&nothing _ &h) quodlibet.
   }
   lemma predecessor
@@ -454,8 +466,8 @@ Proof.
     intro q.
     mutatis mutandis in |- *.
     let proof whole :=
-      Nat0.subtraction.saturating.specification (&unity (Nat.Fast.convert.into.nat &q)).
-    ipso (trans (Nat0.addition.commutativity _ _), &whole).
+      Nat0.Law.subtraction.saturating.specification (&unity (Nat.Fast.convert.into.nat &q)).
+    ipso (trans (Nat0.Law.addition.commutativity _ _), &whole).
   }
   lemma descent
     : Induction.Step (<)%nat0_fast
@@ -469,7 +481,7 @@ Proof.
     intros k recurse c d.
     match &k with | | p end.
     - leibniz
-        (List.conversion.iterator.exhaustion (I := iterator &step) ((&c, Nat0.Fast.Zero), &d)
+        (List.Law.conversion.iterator.exhaustion (I := iterator &step) ((&c, Nat0.Fast.Zero), &d)
           (Identity.reflexivity _))
         in |- *.
       divide et impera.
@@ -481,7 +493,7 @@ Proof.
         mutatis mutandis in &below.
         ex (&nothing _ &below) quodlibet.
     - leibniz
-        (List.conversion.iterator.recurrence (I := iterator &step)
+        (List.Law.conversion.iterator.recurrence (I := iterator &step)
           ((&c, Nat0.Fast.Positive &p), &d) &c
           ((advance &step (Nat0.Fast.Positive &d) &c,
             Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) (Nat0.Fast.Positive &d)), &d)
@@ -541,11 +553,11 @@ Proof.
   ipso (Accessible.recursion &descent &bound (WF.accessibility &bound) &c &d).
 Qed.
 
-End iterator. (* Range.conversion.iterator *)
+End iterator. (* Range.Law.conversion.iterator *)
 
-Module list. (* Range.conversion.list *)
+Module list. (* Range.Law.conversion.list *)
 
-(* Range.conversion.list.membership *)
+(* Range.Law.conversion.list.membership *)
 Theorem membership
   : forall {A : Type} {step : A -> A} {steps : A -> A -> Nat0.Fast}
       {compare : A -> A -> Comparison} (x : A) (r : Range step steps compare),
@@ -557,13 +569,13 @@ Proof.
   ipso (conversion.iterator.membership &step &x (&steps &a &b) &a &d).
 Qed.
 
-End list. (* Range.conversion.list *)
+End list. (* Range.Law.conversion.list *)
 
-End conversion. (* Range.conversion *)
+End conversion. (* Range.Law.conversion *)
 
-Module membership. (* Range.membership *)
+Module membership. (* Range.Law.membership *)
 
-(* Range.membership.reflection *)
+(* Range.Law.membership.reflection *)
 Theorem reflection
   : forall {A : Type} {step : A -> A} {steps : A -> A -> Nat0.Fast}
       {compare : A -> A -> Comparison} (x : A) (r : Range step steps compare),
@@ -611,29 +623,19 @@ Proof.
             ex &w quodlibet.
       }
       simpl List.fold.right, List.Contains in |- *.
-      ipso (Biconditional.transitivity (Assert.disjunction _ _) (Disjunction.congruence &head &IH)).
+      ipso (Biconditional.Law.transitivity (Assert.Law.disjunction _ _) (Disjunction.Law.congruence &head &IH)).
   }
   simpl test.member in |- *.
-  let proof facto := Biconditional.transitivity
+  let proof facto := Biconditional.Law.transitivity
     (&listed (convert.into.list &r)) (conversion.list.membership &x &r).
   ipso facto.
 Qed.
 
-End membership. (* Range.membership *)
+End membership. (* Range.Law.membership *)
 
-(* A range starts its walk at [inferior], with all its [step]s left. *)
-Instance Range_iterable
-  : forall {A : Type} {step : A -> A} {steps : A -> A -> Nat0.Fast}
-      {compare : A -> A -> Comparison}, Iterable (Range step steps compare) A :=
-  fun (A : Type) (step : A -> A) (steps : A -> A -> Nat0.Fast) (compare : A -> A -> Comparison) .
-    ({| Iterable.State := A * Nat0.Fast * Nat.Fast
-      ; Iterable.seed :=
-          fun (r : Range step steps compare) . ((inferior r, steps (inferior r) (superior r)), stride r)
-      ; Iterable.iterator := iterator step |}).
+Module iteration. (* Range.Law.iteration *)
 
-Module iteration. (* Range.iteration *)
-
-(* Range.iteration.specification *)
+(* Range.Law.iteration.specification *)
 Theorem specification
   : forall {A : Type} {step : A -> A} {steps : A -> A -> Nat0.Fast}
       {compare : A -> A -> Comparison} (r : Range step steps compare),
@@ -643,7 +645,9 @@ Proof.
   quod idem est.
 Qed.
 
-End iteration. (* Range.iteration *)
+End iteration. (* Range.Law.iteration *)
+
+End Law. (* Range.Law *)
 
 (* The values from [inferior] up to [superior], [superior] included; [step], [steps], [compare]
  * and [stride] read as for [Range], and the walk is [Range]'s with one step more.
@@ -759,12 +763,25 @@ Definition member :=
 
 End test. (* Range.Inclusive.test *)
 
-Module conversion. (* Range.Inclusive.conversion *)
+(* An inclusive range takes one step more, so that [superior] is given too. *)
+Instance Range_Inclusive_iterable
+  : forall {A : Type} {step : A -> A} {steps : A -> A -> Nat0.Fast}
+      {compare : A -> A -> Comparison}, Iterable (Inclusive step steps compare) A :=
+  fun (A : Type) (step : A -> A) (steps : A -> A -> Nat0.Fast) (compare : A -> A -> Comparison) .
+    ({| Iterable.State := A * Nat0.Fast * Nat.Fast
+      ; Iterable.seed :=
+          fun (r : Inclusive step steps compare) .
+            ((inferior r, (steps (inferior r) (superior r) + 1)%nat0_fast), stride r)
+      ; Iterable.iterator := Range.iterator step |}).
 
-Module list. (* Range.Inclusive.conversion.list *)
+Module Law. (* Range.Inclusive.Law *)
+
+Module conversion. (* Range.Inclusive.Law.conversion *)
+
+Module list. (* Range.Inclusive.Law.conversion.list *)
 
 (* [Range]'s walk with one step more: below [steps + 1] is at most [steps]. *)
-(* Range.Inclusive.conversion.list.membership *)
+(* Range.Inclusive.Law.conversion.list.membership *)
 Theorem membership
   : forall {A : Type} {step : A -> A} {steps : A -> A -> Nat0.Fast}
       {compare : A -> A -> Comparison} (x : A) (r : Inclusive step steps compare),
@@ -782,13 +799,13 @@ Proof.
     divide et impera.
     - intro h.
       mutatis mutandis in &h |- *.
-      ipso (modus aequans (Nat0.order.discreteness _ _), &h).
+      ipso (modus aequans (Nat0.Law.order.discreteness _ _), &h).
     - intro h.
       mutatis mutandis in &h |- *.
-      ipso (modus aequans (Nat0.order.discreteness _ _), &h).
+      ipso (modus aequans (Nat0.Law.order.discreteness _ _), &h).
   }
   let proof walk :=
-    Range.conversion.iterator.membership &step &x (&steps &a &b + 1)%nat0_fast &a &d.
+    Range.Law.conversion.iterator.membership &step &x (&steps &a &b + 1)%nat0_fast &a &d.
   divide et impera.
   - intro h.
     match (modus aequans &walk, &h) with | j both end.
@@ -809,13 +826,13 @@ Proof.
     ipso (modus aequans &walk, &witness).
 Qed.
 
-End list. (* Range.Inclusive.conversion.list *)
+End list. (* Range.Inclusive.Law.conversion.list *)
 
-End conversion. (* Range.Inclusive.conversion *)
+End conversion. (* Range.Inclusive.Law.conversion *)
 
-Module membership. (* Range.Inclusive.membership *)
+Module membership. (* Range.Inclusive.Law.membership *)
 
-(* Range.Inclusive.membership.reflection *)
+(* Range.Inclusive.Law.membership.reflection *)
 Theorem reflection
   : forall {A : Type} {step : A -> A} {steps : A -> A -> Nat0.Fast}
       {compare : A -> A -> Comparison} (x : A) (r : Inclusive step steps compare),
@@ -863,30 +880,19 @@ Proof.
             ex &w quodlibet.
       }
       simpl List.fold.right, List.Contains in |- *.
-      ipso (Biconditional.transitivity (Assert.disjunction _ _) (Disjunction.congruence &head &IH)).
+      ipso (Biconditional.Law.transitivity (Assert.Law.disjunction _ _) (Disjunction.Law.congruence &head &IH)).
   }
   simpl test.member in |- *.
-  let proof facto := Biconditional.transitivity
+  let proof facto := Biconditional.Law.transitivity
     (&listed (convert.into.list &r)) (conversion.list.membership &x &r).
   ipso facto.
 Qed.
 
-End membership. (* Range.Inclusive.membership *)
+End membership. (* Range.Inclusive.Law.membership *)
 
-(* An inclusive range takes one step more, so that [superior] is given too. *)
-Instance Range_Inclusive_iterable
-  : forall {A : Type} {step : A -> A} {steps : A -> A -> Nat0.Fast}
-      {compare : A -> A -> Comparison}, Iterable (Inclusive step steps compare) A :=
-  fun (A : Type) (step : A -> A) (steps : A -> A -> Nat0.Fast) (compare : A -> A -> Comparison) .
-    ({| Iterable.State := A * Nat0.Fast * Nat.Fast
-      ; Iterable.seed :=
-          fun (r : Inclusive step steps compare) .
-            ((inferior r, (steps (inferior r) (superior r) + 1)%nat0_fast), stride r)
-      ; Iterable.iterator := Range.iterator step |}).
+Module iteration. (* Range.Inclusive.Law.iteration *)
 
-Module iteration. (* Range.Inclusive.iteration *)
-
-(* Range.Inclusive.iteration.specification *)
+(* Range.Inclusive.Law.iteration.specification *)
 Theorem specification
   : forall {A : Type} {step : A -> A} {steps : A -> A -> Nat0.Fast}
       {compare : A -> A -> Comparison} (r : Inclusive step steps compare),
@@ -896,7 +902,9 @@ Proof.
   quod idem est.
 Qed.
 
-End iteration. (* Range.Inclusive.iteration *)
+End iteration. (* Range.Inclusive.Law.iteration *)
+
+End Law. (* Range.Inclusive.Law *)
 
 End Inclusive. (* Range.Inclusive *)
 

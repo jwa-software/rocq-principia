@@ -1072,10 +1072,59 @@ End read. (* Json.read *)
 Definition fuel := fun (base : Nat.Fast) (l : List Utf8) .
   List.fold.right (fun (_ : Utf8) (n : Nat.Fast) . (++ (++ n))%nat_fast) base l.
 
-Module refusal. (* Json.refusal *)
+(* Reading without fuel. The three readers become one descent, on which of
+ * them runs and on what: [Coproduct.left l] reads a value of [l],
+ * [Coproduct.right (Coproduct.left l)] the elements after an opening bracket,
+ * [Coproduct.right (Coproduct.right l)] the members after an opening brace.
+ * A call is measured by twice the length of its list, and one more for the
+ * elements, which read their first value on the same list. Each answer comes
+ * with the evidence that what follows it is a suffix of [l], which is what
+ * lets the next call descend; the readers stand after the laws that evidence
+ * is taken from.
+ *)
+
+Local Abbreviation Key := (Coproduct (List Utf8) (Coproduct (List Utf8) (List Utf8))).
+
+(* What follows the answer [q] of a reader given [l] is a suffix of [l]. *)
+(* Json.Suffix *)
+(* [forall {A : Type}, List Utf8 -> Result (A * List Utf8) (Error * List Utf8) -> Prop] *)
+Definition Suffix := fun {A : Type} (l : List Utf8)
+    (q : Result (A * List Utf8) (Error * List Utf8)) .
+  forall (v : A) (r : List Utf8),
+    q = Result.Ok (v, r)%prod -> forsome (p : List Utf8), l = p ++ r.
+
+(* Json.measure *)
+(* [Key -> Nat0] *)
+Definition measure := fun (k : Key) .
+  match k with
+  | Coproduct.left l                    =>
+      (Nat0.Fast.convert.into.nat0 (List.length l) + Nat0.Fast.convert.into.nat0 (List.length l))%n0
+  | Coproduct.right (Coproduct.left l)  =>
+      (++ (Nat0.Fast.convert.into.nat0 (List.length l)
+           + Nat0.Fast.convert.into.nat0 (List.length l)))%n0
+  | Coproduct.right (Coproduct.right l) =>
+      (Nat0.Fast.convert.into.nat0 (List.length l) + Nat0.Fast.convert.into.nat0 (List.length l))%n0
+  end.
+
+(* The answer of each reader with the evidence about what follows it. *)
+(* Json.Answer *)
+(* [Key -> Type] *)
+Definition Answer := fun (k : Key) .
+  match k return Type with
+  | Coproduct.left l =>
+      Sigma (Result (Json * List Utf8) (Error * List Utf8)) (Suffix l)
+  | Coproduct.right (Coproduct.left l) =>
+      Sigma (Result (List Json * List Utf8) (Error * List Utf8)) (Suffix l)
+  | Coproduct.right (Coproduct.right l) =>
+      Sigma (Result (List (Utf8.String * Json) * List Utf8) (Error * List Utf8)) (Suffix l)
+  end.
+
+Module Law1. (* Json.Law *)
+
+Module refusal. (* Json.Law.refusal *)
 
 (* A refusal that is one for want of fuel has [OutOfFuel] as its reason. *)
-(* Json.refusal.reason *)
+(* Json.Law.refusal.reason *)
 Lemma reason
   : forall {A : Type} {B : Type} {a : Error} {x : B} {r : B},
       @Result.Error A (Error * B) (a, x)%prod
@@ -1083,17 +1132,17 @@ Lemma reason
       a = Error.OutOfFuel.
 Proof.
   intros A B a x r e.
-  match (Product.introduction.injectivity (Result.error.injectivity &e)) with | ea _ end.
+  match (Product.Law.introduction.injectivity (Result.Law.error.injectivity &e)) with | ea _ end.
   ipso &ea.
 Qed.
 
-End refusal. (* Json.refusal *)
+End refusal. (* Json.Law.refusal *)
 
-Module classification. (* Json.classification *)
+Module classification. (* Json.Law.classification *)
 
-Module null. (* Json.classification.null *)
+Module null. (* Json.Law.classification.null *)
 
-(* Json.classification.null.specification *)
+(* Json.Law.classification.null.specification *)
 Theorem specification
   : forall (j : Json), test.null j = true <-> j = Json.Null.
 Proof.
@@ -1112,11 +1161,11 @@ Proof.
     quod idem est.
 Qed.
 
-End null. (* Json.classification.null *)
+End null. (* Json.Law.classification.null *)
 
-Module boolean. (* Json.classification.boolean *)
+Module boolean. (* Json.Law.classification.boolean *)
 
-(* Json.classification.boolean.specification *)
+(* Json.Law.classification.boolean.specification *)
 Theorem specification
   : forall (j : Json), test.boolean j = true <-> forsome (b : Bool), j = Json.Boolean b.
 Proof.
@@ -1137,11 +1186,11 @@ Proof.
     quod idem est.
 Qed.
 
-End boolean. (* Json.classification.boolean *)
+End boolean. (* Json.Law.classification.boolean *)
 
-Module number. (* Json.classification.number *)
+Module number. (* Json.Law.classification.number *)
 
-(* Json.classification.number.specification *)
+(* Json.Law.classification.number.specification *)
 Theorem specification
   : forall (j : Json),
       test.number j = true
@@ -1166,11 +1215,11 @@ Proof.
     quod idem est.
 Qed.
 
-End number. (* Json.classification.number *)
+End number. (* Json.Law.classification.number *)
 
-Module string. (* Json.classification.string *)
+Module string. (* Json.Law.classification.string *)
 
-(* Json.classification.string.specification *)
+(* Json.Law.classification.string.specification *)
 Theorem specification
   : forall (j : Json), test.string j = true <-> forsome (s : Utf8.String), j = Json.String s.
 Proof.
@@ -1191,11 +1240,11 @@ Proof.
     quod idem est.
 Qed.
 
-End string. (* Json.classification.string *)
+End string. (* Json.Law.classification.string *)
 
-Module array. (* Json.classification.array *)
+Module array. (* Json.Law.classification.array *)
 
-(* Json.classification.array.specification *)
+(* Json.Law.classification.array.specification *)
 Theorem specification
   : forall (j : Json), test.array j = true <-> forsome (l : List Json), j = Json.Array l.
 Proof.
@@ -1216,11 +1265,11 @@ Proof.
     quod idem est.
 Qed.
 
-End array. (* Json.classification.array *)
+End array. (* Json.Law.classification.array *)
 
-Module object. (* Json.classification.object *)
+Module object. (* Json.Law.classification.object *)
 
-(* Json.classification.object.specification *)
+(* Json.Law.classification.object.specification *)
 Theorem specification
   : forall (j : Json),
       test.object j = true <-> forsome (l : List (Utf8.String * Json)), j = Json.Object l.
@@ -1242,23 +1291,23 @@ Proof.
     quod idem est.
 Qed.
 
-End object. (* Json.classification.object *)
+End object. (* Json.Law.classification.object *)
 
-End classification. (* Json.classification *)
+End classification. (* Json.Law.classification *)
 
-Module boolean. (* Json.boolean *)
+Module boolean. (* Json.Law.boolean *)
 
-(* Json.boolean.injectivity *)
+(* Json.Law.boolean.injectivity *)
 Theorem injectivity
   : forall {b1 : Bool} {b2 : Bool}, Json.Boolean b1 = Json.Boolean b2 -> b1 = b2.
 Proof.
   intros b1 b2 e.
   congru boolean, e |- e'.
   simpl in e'.
-  ipso (Option.some.injectivity e').
+  ipso (Option.Law.some.injectivity e').
 Qed.
 
-(* Json.boolean.specification *)
+(* Json.Law.boolean.specification *)
 Theorem specification
   : forall (j : Json) (b : Bool), boolean j = Some b <-> j = Json.Boolean b.
 Proof.
@@ -1268,7 +1317,7 @@ Proof.
     match &j with | | b' | significand exponent | s | l | l end.
     + ex &e quodlibet.
     + simpl in &e.
-      leibniz (Option.some.injectivity &e) in |- *.
+      leibniz (Option.Law.some.injectivity &e) in |- *.
       quod idem est.
     + ex &e quodlibet.
     + ex &e quodlibet.
@@ -1279,11 +1328,11 @@ Proof.
     quod idem est.
 Qed.
 
-End boolean. (* Json.boolean *)
+End boolean. (* Json.Law.boolean *)
 
-Module number. (* Json.number *)
+Module number. (* Json.Law.number *)
 
-(* Json.number.injectivity *)
+(* Json.Law.number.injectivity *)
 Theorem injectivity
   : forall {significand1 : Bin.Signed} {exponent1 : Bin.Signed}
       {significand2 : Bin.Signed} {exponent2 : Bin.Signed},
@@ -1293,10 +1342,10 @@ Proof.
   intros significand1 exponent1 significand2 exponent2 e.
   congru number, e |- e'.
   simpl in e'.
-  ipso (Product.introduction.injectivity (Option.some.injectivity e')).
+  ipso (Product.Law.introduction.injectivity (Option.Law.some.injectivity e')).
 Qed.
 
-(* Json.number.specification *)
+(* Json.Law.number.specification *)
 Theorem specification
   : forall (j : Json) (significand : Bin.Signed) (exponent : Bin.Signed),
       number j = Some (significand, exponent)%prod <-> j = Json.Number significand exponent.
@@ -1308,7 +1357,7 @@ Proof.
     + ex &e quodlibet.
     + ex &e quodlibet.
     + simpl in &e.
-      match (Product.introduction.injectivity (Option.some.injectivity &e)) with
+      match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with
       | em ex
       end.
       leibniz &em, &ex in |- *.
@@ -1321,21 +1370,21 @@ Proof.
     quod idem est.
 Qed.
 
-End number. (* Json.number *)
+End number. (* Json.Law.number *)
 
-Module string. (* Json.string *)
+Module string. (* Json.Law.string *)
 
-(* Json.string.injectivity *)
+(* Json.Law.string.injectivity *)
 Theorem injectivity
   : forall {s1 : Utf8.String} {s2 : Utf8.String}, Json.String s1 = Json.String s2 -> s1 = s2.
 Proof.
   intros s1 s2 e.
   congru string, e |- e'.
   simpl in e'.
-  ipso (Option.some.injectivity e').
+  ipso (Option.Law.some.injectivity e').
 Qed.
 
-(* Json.string.specification *)
+(* Json.Law.string.specification *)
 Theorem specification
   : forall (j : Json) (s : Utf8.String), string j = Some s <-> j = Json.String s.
 Proof.
@@ -1347,7 +1396,7 @@ Proof.
     + ex &e quodlibet.
     + ex &e quodlibet.
     + simpl in &e.
-      leibniz (Option.some.injectivity &e) in |- *.
+      leibniz (Option.Law.some.injectivity &e) in |- *.
       quod idem est.
     + ex &e quodlibet.
     + ex &e quodlibet.
@@ -1356,21 +1405,21 @@ Proof.
     quod idem est.
 Qed.
 
-End string. (* Json.string *)
+End string. (* Json.Law.string *)
 
-Module array. (* Json.array *)
+Module array. (* Json.Law.array *)
 
-(* Json.array.injectivity *)
+(* Json.Law.array.injectivity *)
 Theorem injectivity
   : forall {l1 : List Json} {l2 : List Json}, Json.Array l1 = Json.Array l2 -> l1 = l2.
 Proof.
   intros l1 l2 e.
   congru array, e |- e'.
   simpl in e'.
-  ipso (Option.some.injectivity e').
+  ipso (Option.Law.some.injectivity e').
 Qed.
 
-(* Json.array.specification *)
+(* Json.Law.array.specification *)
 Theorem specification
   : forall (j : Json) (l : List Json), array j = Some l <-> j = Json.Array l.
 Proof.
@@ -1383,7 +1432,7 @@ Proof.
     + ex &e quodlibet.
     + ex &e quodlibet.
     + simpl in &e.
-      leibniz (Option.some.injectivity &e) in |- *.
+      leibniz (Option.Law.some.injectivity &e) in |- *.
       quod idem est.
     + ex &e quodlibet.
   - intro e.
@@ -1391,11 +1440,11 @@ Proof.
     quod idem est.
 Qed.
 
-End array. (* Json.array *)
+End array. (* Json.Law.array *)
 
-Module object. (* Json.object *)
+Module object. (* Json.Law.object *)
 
-(* Json.object.injectivity *)
+(* Json.Law.object.injectivity *)
 Theorem injectivity
   : forall {l1 : List (Utf8.String * Json)} {l2 : List (Utf8.String * Json)},
       Json.Object l1 = Json.Object l2 -> l1 = l2.
@@ -1403,10 +1452,10 @@ Proof.
   intros l1 l2 e.
   congru object, e |- e'.
   simpl in e'.
-  ipso (Option.some.injectivity e').
+  ipso (Option.Law.some.injectivity e').
 Qed.
 
-(* Json.object.specification *)
+(* Json.Law.object.specification *)
 Theorem specification
   : forall (j : Json) (l : List (Utf8.String * Json)), object j = Some l <-> j = Json.Object l.
 Proof.
@@ -1420,18 +1469,18 @@ Proof.
     + ex &e quodlibet.
     + ex &e quodlibet.
     + simpl in &e.
-      leibniz (Option.some.injectivity &e) in |- *.
+      leibniz (Option.Law.some.injectivity &e) in |- *.
       quod idem est.
   - intro e.
     leibniz &e in |- *.
     quod idem est.
 Qed.
 
-End object. (* Json.object *)
+End object. (* Json.Law.object *)
 
-Module member. (* Json.member *)
+Module member. (* Json.Law.member *)
 
-(* Json.member.absence *)
+(* Json.Law.member.absence *)
 Theorem absence
   : forall (name : Utf8.String) (j : Json), test.object j = false -> member name j = None.
 Proof.
@@ -1450,7 +1499,7 @@ Qed.
  * map from the left, so the proof runs over a map [m0] that stands for the
  * members already inserted.
  *)
-(* Json.member.projection *)
+(* Json.Law.member.projection *)
 Theorem projection
   : forall (name : Utf8.String) (l : List (Utf8.String * Json)),
       member name (Json.Object l)
@@ -1505,14 +1554,14 @@ Proof.
       + match (Utf8.String.equal_to &name (Product.first &p)) with | | end |- q.
         * let proof q'
             := modus aequans
-                (Ordered.comparison.equality.reflection &name (Product.first &p)), &q.
+                (Ordered.Law.comparison.equality.reflection &name (Product.first &p)), &q.
           leibniz &q' in |- *.
-          ipso (Map.Sorted.insertion.retrieval (Product.first &p) (Product.second &p) &m0).
+          ipso (Map.Sorted.Law.insertion.retrieval (Product.first &p) (Product.second &p) &m0).
         * let proof ne
             := modus aequans
-                (Ordered.comparison.equality.refutation &name (Product.first &p)), &q.
+                (Ordered.Law.comparison.equality.refutation &name (Product.first &p)), &q.
           ipso
-            (Map.Sorted.insertion.independence
+            (Map.Sorted.Law.insertion.independence
               &name (Product.first &p) (Product.second &p) &m0 &ne).
       + quod idem est.
   }
@@ -1520,24 +1569,24 @@ Proof.
   let &ins in |- *.
   leibniz
     (&general &l (Map.Sorted.empty Utf8.String.compare)),
-    (Map.Sorted.emptiness Utf8.String.compare Json &name)
+    (Map.Sorted.Law.emptiness Utf8.String.compare Json &name)
     in |- *.
   match (member &name (Json.Object &l)) with | | v end.
   - quod idem est.
   - quod idem est.
 Qed.
 
-(* Json.member.retrieval *)
+(* Json.Law.member.retrieval *)
 Theorem retrieval
   : forall (name : Utf8.String) (l : List (Utf8.String * Json)) (v : Json),
       member name (Json.Object (List.append l (name, v)%prod)) = Some v.
 Proof.
   intros name l v.
   leibniz (member.projection &name (List.append &l (&name, &v)%prod)) in |- *.
-  ipso (Map.Sorted.conversion.list.retrieval Utf8.String.compare &l &name &v).
+  ipso (Map.Sorted.Law.conversion.list.retrieval Utf8.String.compare &l &name &v).
 Qed.
 
-(* Json.member.independence *)
+(* Json.Law.member.independence *)
 Theorem independence
   : forall (name : Utf8.String) (l : List (Utf8.String * Json)) (p : Utf8.String * Json),
       ~ (name = Product.first p) ->
@@ -1545,28 +1594,28 @@ Theorem independence
 Proof.
   intros name l p ne.
   leibniz (member.projection &name (List.append &l &p)), (member.projection &name &l) in |- *.
-  ipso (Map.Sorted.conversion.list.independence Utf8.String.compare &l &p &name &ne).
+  ipso (Map.Sorted.Law.conversion.list.independence Utf8.String.compare &l &p &name &ne).
 Qed.
 
-End member. (* Json.member *)
+End member. (* Json.Law.member *)
 
-Module selection. (* Json.selection *)
+Module selection. (* Json.Law.selection *)
 
-(* Json.selection.identity *)
+(* Json.Law.selection.identity *)
 Theorem identity : forall (j : Json), select [] j = Some j.
 Proof.
   intro j.
   quod idem est.
 Qed.
 
-Module composition. (* Json.selection.composition *)
+Module composition. (* Json.Law.selection.composition *)
 
-Module over. (* Json.selection.composition.over *)
+Module over. (* Json.Law.selection.composition.over *)
 
 (* A path made of two selects what the second selects in what the first
  * selects.
  *)
-(* Json.selection.composition.over.concatenation *)
+(* Json.Law.selection.composition.over.concatenation *)
 Theorem concatenation
   : forall (p : Path) (q : Path) (j : Json),
       select (p ++ q) j
@@ -1587,11 +1636,11 @@ Proof.
     + ipso (&IH &k).
 Qed.
 
-End over. (* Json.selection.composition.over *)
+End over. (* Json.Law.selection.composition.over *)
 
-End composition. (* Json.selection.composition *)
+End composition. (* Json.Law.selection.composition *)
 
-(* Json.selection.name *)
+(* Json.Law.selection.name *)
 Theorem name
   : forall (n : Utf8.String) (j : Json), select (Selector.Name n :: []) j = member n j.
 Proof.
@@ -1602,7 +1651,7 @@ Proof.
   - quod idem est.
 Qed.
 
-(* Json.selection.index *)
+(* Json.Law.selection.index *)
 Theorem index
   : forall (i : Nat0.Fast) (l : List Json),
       select (Selector.Index i :: []) (Json.Array l) = List.nth l i.
@@ -1614,11 +1663,11 @@ Proof.
   - quod idem est.
 Qed.
 
-End selection. (* Json.selection *)
+End selection. (* Json.Law.selection *)
 
-Module equality. (* Json.equality *)
+Module equality. (* Json.Law.equality *)
 
-(* Json.equality.reflection *)
+(* Json.Law.equality.reflection *)
 Theorem reflection
   : forall (j : Json) (k : Json), equal_to j k = true <-> j = k.
 Proof.
@@ -1637,7 +1686,7 @@ Proof.
   - intro k.
     match &k with | | b' | significand' exponent' | s' | l' | l' end; simpl in |- *.
     + divide et impera; intro e; ex &e quodlibet.
-    + let proof rb := Bool.equality.reflection &b &b'.
+    + let proof rb := Bool.Law.equality.reflection &b &b'.
       divide et impera.
       * intro e.
         leibniz (modus aequans &rb, &e) in |- *.
@@ -1653,9 +1702,9 @@ Proof.
     + divide et impera; intro e; ex &e quodlibet.
     + divide et impera; intro e; ex &e quodlibet.
     + let proof rm : Bin.Signed.equal_to &significand &significand' = true <-> &significand = &significand'
-        := Ordered.comparison.equality.reflection &significand &significand'.
+        := Ordered.Law.comparison.equality.reflection &significand &significand'.
       let proof rx : Bin.Signed.equal_to &exponent &exponent' = true <-> &exponent = &exponent'
-        := Ordered.comparison.equality.reflection &exponent &exponent'.
+        := Ordered.Law.comparison.equality.reflection &exponent &exponent'.
       match (Bin.Signed.equal_to &significand &significand') with | | end.
       * simpl in |- *.
         let proof em := modus aequans &rm, (Identity.reflexivity true).
@@ -1684,7 +1733,7 @@ Proof.
     + divide et impera; intro e; ex &e quodlibet.
     + divide et impera; intro e; ex &e quodlibet.
     + let proof rs : Utf8.String.equal_to &s &s' = true <-> &s = &s'
-        := Ordered.comparison.equality.reflection &s &s'.
+        := Ordered.Law.comparison.equality.reflection &s &s'.
       divide et impera.
       * intro e.
         leibniz (modus aequans &rs, &e) in |- *.
@@ -1699,7 +1748,7 @@ Proof.
     + divide et impera; intro e; ex &e quodlibet.
     + divide et impera; intro e; ex &e quodlibet.
     + divide et impera; intro e; ex &e quodlibet.
-    + let proof r := List.equality.local.reflection equal_to &l &all &l'.
+    + let proof r := List.Law.equality.local.reflection equal_to &l &all &l'.
       divide et impera.
       * intro e.
         leibniz (modus aequans &r, &e) in |- *.
@@ -1722,18 +1771,18 @@ Proof.
             &l.
       {
         ipso
-          (List.quantification.all.monotonicity
+          (List.Law.quantification.all.monotonicity
             (fun (p : Utf8.String * Json)
               (h : forall (k : Json),
                       equal_to (Product.second p) k = true <-> Product.second p = k) .
-              Product.equality.local.reflection (Utf8.String.equal_to, equal_to)%prod p
+              Product.Law.equality.local.reflection (Utf8.String.equal_to, equal_to)%prod p
                 (fun (n : Utf8.String) .
-                  Ordered.comparison.equality.reflection (Product.first p) n)
+                  Ordered.Law.comparison.equality.reflection (Product.first p) n)
                 h)
             &all).
       }
       let proof r
-        := List.equality.local.reflection (Product.equal_to (Utf8.String.equal_to, equal_to)%prod) &l &members &l'.
+        := List.Law.equality.local.reflection (Product.equal_to (Utf8.String.equal_to, equal_to)%prod) &l &members &l'.
       divide et impera.
       * intro e.
         leibniz (modus aequans &r, &e) in |- *.
@@ -1742,14 +1791,11 @@ Proof.
         ipso (modus aequans &r, (object.injectivity &e)).
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Json.equality.reflection) :: known ().
+End equality. (* Json.Law.equality *)
 
-End equality. (* Json.equality *)
+Module fuel. (* Json.Law.fuel *)
 
-Module fuel. (* Json.fuel *)
-
-(* Json.fuel.unfolding *)
+(* Json.Law.fuel.unfolding *)
 Theorem unfolding
   : forall (f : Nat.Fast) (c : Utf8) (l : List Utf8),
       fuel f (c :: l) = (++ (++ (fuel f l)))%nat_fast.
@@ -1758,7 +1804,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Json.fuel.successor *)
+(* Json.Law.fuel.successor *)
 Theorem successor
   : forall (f : Nat.Fast) (l : List Utf8),
       fuel (++ f)%nat_fast l = (++ (fuel f l))%nat_fast.
@@ -1770,7 +1816,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* Json.fuel.concatenation *)
+(* Json.Law.fuel.concatenation *)
 Theorem concatenation
   : forall (f : Nat.Fast) (p : List Utf8) (r : List Utf8),
       fuel f (p ++ r) = fuel (fuel f p) r.
@@ -1789,7 +1835,7 @@ Proof.
 Qed.
 
 (* One more unit of fuel is one more [read.step]. *)
-(* Json.fuel.succession *)
+(* Json.Law.fuel.succession *)
 Theorem succession
   : forall (f : Nat.Fast),
       read.iterate (++ f)%nat_fast read.exhausted = read.step (read.iterate f read.exhausted).
@@ -1850,7 +1896,7 @@ Proof.
 Qed.
 
 (* Whatever the fuel, the readers that [read.iterate] gives are one [read.step]. *)
-(* Json.fuel.decomposition *)
+(* Json.Law.fuel.decomposition *)
 Theorem decomposition
   : forall (g : Nat.Fast) (R : read.Readers),
       forsome (R' : read.Readers), read.iterate g R = read.step R'.
@@ -1867,29 +1913,29 @@ Proof.
     quod idem est.
 Qed.
 
-End fuel. (* Json.fuel *)
+End fuel. (* Json.Law.fuel *)
 
 (* A reader that does not refuse hands back a suffix of what it was given,
  * [forsome (p : List Utf8), l = p ++ r]; the laws named [consumption] say
  * so for each reader.
  *)
-Module reading. (* Json.reading *)
+Module reading. (* Json.Law.reading *)
 
-Module whitespace. (* Json.reading.whitespace *)
+Module whitespace. (* Json.Law.reading.whitespace *)
 
-(* Json.reading.whitespace.consumption *)
+(* Json.Law.reading.whitespace.consumption *)
 Theorem consumption
   : forall (l : List Utf8), forsome (p : List Utf8), l = p ++ List.drop.while test.whitespace l.
 Proof.
   intro l.
-  ipso (List.dropping.while.suffix test.whitespace l).
+  ipso (List.Law.dropping.while.suffix test.whitespace l).
 Qed.
 
-End whitespace. (* Json.reading.whitespace *)
+End whitespace. (* Json.Law.reading.whitespace *)
 
-Module literal. (* Json.reading.literal *)
+Module literal. (* Json.Law.reading.literal *)
 
-(* Json.reading.literal.consumption *)
+(* Json.Law.reading.literal.consumption *)
 Theorem consumption
   : forall (w : List Utf8) (l : List Utf8) (r : List Utf8),
       read.literal w l = Result.Ok r -> forsome (p : List Utf8), l = p ++ r.
@@ -1900,7 +1946,7 @@ Proof.
     simpl in &e.
     exists [].
     simpl in |- *.
-    ipso (Result.ok.injectivity &e).
+    ipso (Result.Law.ok.injectivity &e).
   - intros l r e.
     match &l with | | c l' end.
     + ex &e quodlibet.
@@ -1914,7 +1960,7 @@ Proof.
       * ex &e quodlibet.
 Qed.
 
-(* Json.reading.literal.inexhaustibility *)
+(* Json.Law.reading.literal.inexhaustibility *)
 Theorem inexhaustibility
   : forall (w : List Utf8) (l : List Utf8) (r : List Utf8),
       ~ (read.literal w l = Result.Error (Error.OutOfFuel, r)%prod).
@@ -1932,14 +1978,14 @@ Proof.
       * ex (refusal.reason &e) quodlibet.
 Qed.
 
-End literal. (* Json.reading.literal *)
+End literal. (* Json.Law.reading.literal *)
 
-Module digits. (* Json.reading.digits *)
+Module digits. (* Json.Law.reading.digits *)
 
 (* [read.digits] reads back the digits [Utf8.String.convert.from.dec] writes,
  * when no digit follows them.
  *)
-(* Json.reading.digits.inversion *)
+(* Json.Law.reading.digits.inversion *)
 Theorem inversion
   : forall (d : Literal.DEC.Unsigned) (l : List Utf8),
       read.digits l = (Literal.DEC.Unsigned.End, l)%prod ->
@@ -1964,7 +2010,7 @@ Proof.
   - simpl in &IH |- *. leibniz &IH in |- *. simpl in |- *. quod idem est.
 Qed.
 
-(* Json.reading.digits.consumption *)
+(* Json.Law.reading.digits.consumption *)
 Theorem consumption
   : forall (l : List Utf8), forsome (p : List Utf8), l = p ++ Product.second (read.digits l).
 Proof.
@@ -1988,9 +2034,9 @@ Qed.
 (* A reader that refuses no digits by a [z] that is no value and keeps what
  * follows them otherwise hands back a suffix.
  *)
-Module nonempty. (* Json.reading.digits.nonempty *)
+Module nonempty. (* Json.Law.reading.digits.nonempty *)
 
-(* Json.reading.digits.nonempty.consumption *)
+(* Json.Law.reading.digits.nonempty.consumption *)
 Lemma consumption
   : forall {A : Type} {B : Type} (F : Literal.DEC.Unsigned -> A)
       (z : Result (A * List Utf8) B) (m : List Utf8) (y : A) (r : List Utf8),
@@ -2007,34 +2053,34 @@ Proof.
   simpl in &d.
   match &d' with | | t | t | t | t | t | t | t | t | t | t end.
   - ex (&nz (&y, &r)%prod &e) quodlibet.
-  - match (Product.introduction.injectivity (Result.ok.injectivity &e)) with | _ er end.
+  - match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
     leibniz <- &er in |- *.
     ipso &d.
-  - match (Product.introduction.injectivity (Result.ok.injectivity &e)) with | _ er end.
+  - match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
     leibniz <- &er in |- *.
     ipso &d.
-  - match (Product.introduction.injectivity (Result.ok.injectivity &e)) with | _ er end.
+  - match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
     leibniz <- &er in |- *.
     ipso &d.
-  - match (Product.introduction.injectivity (Result.ok.injectivity &e)) with | _ er end.
+  - match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
     leibniz <- &er in |- *.
     ipso &d.
-  - match (Product.introduction.injectivity (Result.ok.injectivity &e)) with | _ er end.
+  - match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
     leibniz <- &er in |- *.
     ipso &d.
-  - match (Product.introduction.injectivity (Result.ok.injectivity &e)) with | _ er end.
+  - match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
     leibniz <- &er in |- *.
     ipso &d.
-  - match (Product.introduction.injectivity (Result.ok.injectivity &e)) with | _ er end.
+  - match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
     leibniz <- &er in |- *.
     ipso &d.
-  - match (Product.introduction.injectivity (Result.ok.injectivity &e)) with | _ er end.
+  - match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
     leibniz <- &er in |- *.
     ipso &d.
-  - match (Product.introduction.injectivity (Result.ok.injectivity &e)) with | _ er end.
+  - match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
     leibniz <- &er in |- *.
     ipso &d.
-  - match (Product.introduction.injectivity (Result.ok.injectivity &e)) with | _ er end.
+  - match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
     leibniz <- &er in |- *.
     ipso &d.
 Qed.
@@ -2042,7 +2088,7 @@ Qed.
 (* The refusal of a reader that finds no digit at the front of [m] is no
  * value.
  *)
-(* Json.reading.digits.nonempty.refusal *)
+(* Json.Law.reading.digits.nonempty.refusal *)
 Lemma refusal
   : forall {A : Type} (m : List Utf8) (q : A * List Utf8),
       ~ (match m with
@@ -2059,7 +2105,7 @@ Qed.
 (* A reader that refuses no digits where the digit should be never refuses
  * for want of fuel.
  *)
-(* Json.reading.digits.nonempty.inexhaustibility *)
+(* Json.Law.reading.digits.nonempty.inexhaustibility *)
 Lemma inexhaustibility
   : forall {A : Type} (F : Literal.DEC.Unsigned -> A) (m : List Utf8) (r : List Utf8),
       ~ (match read.digits m with
@@ -2079,16 +2125,16 @@ Proof.
   - ex (refusal.reason &e) quodlibet.
 Qed.
 
-End nonempty. (* Json.reading.digits.nonempty *)
+End nonempty. (* Json.Law.reading.digits.nonempty *)
 
-End digits. (* Json.reading.digits *)
+End digits. (* Json.Law.reading.digits *)
 
-Module integer. (* Json.reading.integer *)
+Module integer. (* Json.Law.reading.integer *)
 
 (* [read.integer] reads back the digits of a [Nat.Fast], when no digit follows
  * them: they open with a digit from 1, so they are not taken for a [0].
  *)
-(* Json.reading.integer.inversion *)
+(* Json.Law.reading.integer.inversion *)
 Theorem inversion
   : forall (p : Nat.Fast) (l : List Utf8),
       read.digits l = (Literal.DEC.Unsigned.End, l)%prod ->
@@ -2096,7 +2142,7 @@ Theorem inversion
       = Result.Ok (Nat.Fast.convert.into.dec p, l)%prod.
 Proof.
   intros p l h.
-  let proof positive := Nat.Fast.dec.leading.positivity &p.
+  let proof positive := Nat.Fast.Law.dec.leading.positivity &p.
   let proof digits := reading.digits.inversion (Nat.Fast.convert.into.dec &p) &l &h.
   simpl read.integer in |- *.
   leibniz &digits in |- *.
@@ -2114,7 +2160,7 @@ Proof.
   - quod idem est.
 Qed.
 
-(* Json.reading.integer.consumption *)
+(* Json.Law.reading.integer.consumption *)
 Theorem consumption
   : forall (l : List Utf8) (i : Literal.DEC.Unsigned) (r : List Utf8),
       read.integer l = Result.Ok (i, r)%prod -> forsome (p : List Utf8), l = p ++ r.
@@ -2124,7 +2170,7 @@ Proof.
   - ex &e quodlibet.
   - simpl read.integer in &e.
     match (Utf8.test.code.unit &c 0x30%byte) with | | end.
-    + match (Product.introduction.injectivity (Result.ok.injectivity &e)) with | _ er end.
+    + match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
       exists (&c :: []).
       simpl in |- *.
       leibniz &er in |- *.
@@ -2134,39 +2180,39 @@ Proof.
       simpl in &d.
       match &d' with | | t | t | t | t | t | t | t | t | t | t end.
       * ex &e quodlibet.
-      * match (Product.introduction.injectivity (Result.ok.injectivity &e)) with | _ er end.
+      * match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
         leibniz <- &er in |- *.
         ipso &d.
-      * match (Product.introduction.injectivity (Result.ok.injectivity &e)) with | _ er end.
+      * match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
         leibniz <- &er in |- *.
         ipso &d.
-      * match (Product.introduction.injectivity (Result.ok.injectivity &e)) with | _ er end.
+      * match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
         leibniz <- &er in |- *.
         ipso &d.
-      * match (Product.introduction.injectivity (Result.ok.injectivity &e)) with | _ er end.
+      * match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
         leibniz <- &er in |- *.
         ipso &d.
-      * match (Product.introduction.injectivity (Result.ok.injectivity &e)) with | _ er end.
+      * match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
         leibniz <- &er in |- *.
         ipso &d.
-      * match (Product.introduction.injectivity (Result.ok.injectivity &e)) with | _ er end.
+      * match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
         leibniz <- &er in |- *.
         ipso &d.
-      * match (Product.introduction.injectivity (Result.ok.injectivity &e)) with | _ er end.
+      * match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
         leibniz <- &er in |- *.
         ipso &d.
-      * match (Product.introduction.injectivity (Result.ok.injectivity &e)) with | _ er end.
+      * match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
         leibniz <- &er in |- *.
         ipso &d.
-      * match (Product.introduction.injectivity (Result.ok.injectivity &e)) with | _ er end.
+      * match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
         leibniz <- &er in |- *.
         ipso &d.
-      * match (Product.introduction.injectivity (Result.ok.injectivity &e)) with | _ er end.
+      * match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
         leibniz <- &er in |- *.
         ipso &d.
 Qed.
 
-(* Json.reading.integer.inexhaustibility *)
+(* Json.Law.reading.integer.inexhaustibility *)
 Theorem inexhaustibility
   : forall (l : List Utf8) (r : List Utf8),
       ~ (read.integer l = Result.Error (Error.OutOfFuel, r)%prod).
@@ -2192,11 +2238,11 @@ Proof.
       * ex &e quodlibet.
 Qed.
 
-End integer. (* Json.reading.integer *)
+End integer. (* Json.Law.reading.integer *)
 
-Module fraction. (* Json.reading.fraction *)
+Module fraction. (* Json.Law.reading.fraction *)
 
-(* Json.reading.fraction.consumption *)
+(* Json.Law.reading.fraction.consumption *)
 Theorem consumption
   : forall (l : List Utf8) (f : Option Literal.DEC.Unsigned) (r : List Utf8),
       read.fraction l = Result.Ok (f, r)%prod -> forsome (p : List Utf8), l = p ++ r.
@@ -2204,7 +2250,7 @@ Proof.
   intros l f r e.
   match &l with | | c l' end.
   - simpl in &e.
-    match (Product.introduction.injectivity (Result.ok.injectivity &e)) with | _ er end.
+    match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
     exists [].
     leibniz <- &er in |- *.
     quod idem est.
@@ -2220,13 +2266,13 @@ Proof.
       simpl in |- *.
       leibniz <- &ep in |- *.
       quod idem est.
-    + match (Product.introduction.injectivity (Result.ok.injectivity &e)) with | _ er end.
+    + match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
       exists [].
       leibniz <- &er in |- *.
       quod idem est.
 Qed.
 
-(* Json.reading.fraction.inexhaustibility *)
+(* Json.Law.reading.fraction.inexhaustibility *)
 Theorem inexhaustibility
   : forall (l : List Utf8) (r : List Utf8),
       ~ (read.fraction l = Result.Error (Error.OutOfFuel, r)%prod).
@@ -2254,12 +2300,12 @@ Proof.
     + ex &e quodlibet.
 Qed.
 
-End fraction. (* Json.reading.fraction *)
+End fraction. (* Json.Law.reading.fraction *)
 
-Module exponent. (* Json.reading.exponent *)
+Module exponent. (* Json.Law.reading.exponent *)
 
 (* An exponent [e] and the digits of a [Nat.Fast] is read as that [Nat.Fast]. *)
-(* Json.reading.exponent.positive *)
+(* Json.Law.reading.exponent.positive *)
 Lemma positive
   : forall (q : Nat.Fast) (l : List Utf8),
       read.digits l = (Literal.DEC.Unsigned.End, l)%prod ->
@@ -2269,9 +2315,9 @@ Lemma positive
 Proof.
   intros q l hd.
   let proof digits := reading.digits.inversion (Nat.Fast.convert.into.dec &q) &l &hd.
-  let proof value := Nat0.Fast.dec.section (Nat0.Fast.Positive &q).
+  let proof value := Nat0.Fast.Law.dec.section (Nat0.Fast.Positive &q).
   simpl in &value.
-  let proof positive := Nat.Fast.dec.leading.positivity &q.
+  let proof positive := Nat.Fast.Law.dec.leading.positivity &q.
   lemma unfolded
     : read.exponent
         (Utf8.String.convert.into.list ("e" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q))%utf8 ++ &l)
@@ -2304,7 +2350,7 @@ Proof.
 Qed.
 
 (* An exponent [e-] and the digits of a [Nat.Fast] is read as its negation. *)
-(* Json.reading.exponent.negative *)
+(* Json.Law.reading.exponent.negative *)
 Lemma negative
   : forall (q : Nat.Fast) (l : List Utf8),
       read.digits l = (Literal.DEC.Unsigned.End, l)%prod ->
@@ -2314,9 +2360,9 @@ Lemma negative
 Proof.
   intros q l hd.
   let proof digits := reading.digits.inversion (Nat.Fast.convert.into.dec &q) &l &hd.
-  let proof value := Nat0.Fast.dec.section (Nat0.Fast.Positive &q).
+  let proof value := Nat0.Fast.Law.dec.section (Nat0.Fast.Positive &q).
   simpl in &value.
-  let proof positive := Nat.Fast.dec.leading.positivity &q.
+  let proof positive := Nat.Fast.Law.dec.leading.positivity &q.
   lemma unfolded
     : read.exponent
         (Utf8.String.convert.into.list ("e" ++ ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)))%utf8 ++ &l)
@@ -2347,7 +2393,7 @@ Proof.
   - simpl in &value |- *. leibniz &value in |- *. simpl in |- *. quod idem est.
 Qed.
 
-(* Json.reading.exponent.consumption *)
+(* Json.Law.reading.exponent.consumption *)
 Lemma consumption
   : forall (l : List Utf8) (x : Bin.Signed) (r : List Utf8),
       read.exponent l = Result.Ok (x, r)%prod -> forsome (p : List Utf8), l = p ++ r.
@@ -2355,7 +2401,7 @@ Proof.
   intros l x r e.
   match &l with | | c l' end.
   - simpl in &e.
-    match (Product.introduction.injectivity (Result.ok.injectivity &e)) with | _ er end.
+    match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
     exists [].
     leibniz <- &er in |- *.
     quod idem est.
@@ -2395,13 +2441,13 @@ Proof.
             simpl in |- *.
             leibniz <- &ep in |- *.
             quod idem est.
-    + match (Product.introduction.injectivity (Result.ok.injectivity &e)) with | _ er end.
+    + match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
       exists [].
       leibniz <- &er in |- *.
       quod idem est.
 Qed.
 
-(* Json.reading.exponent.inexhaustibility *)
+(* Json.Law.reading.exponent.inexhaustibility *)
 Lemma inexhaustibility
   : forall (l : List Utf8) (r : List Utf8),
       ~ (read.exponent l = Result.Error (Error.OutOfFuel, r)%prod).
@@ -2421,11 +2467,11 @@ Proof.
     + ex &e quodlibet.
 Qed.
 
-End exponent. (* Json.reading.exponent *)
+End exponent. (* Json.Law.reading.exponent *)
 
-Module number. (* Json.reading.number *)
+Module number. (* Json.Law.reading.number *)
 
-(* Json.reading.number.unsigned *)
+(* Json.Law.reading.number.unsigned *)
 Lemma unsigned
   : forall (p : Nat.Fast) (r : List Utf8) (x : Bin.Signed) (l : List Utf8),
       read.digits r = (Literal.DEC.Unsigned.End, r)%prod ->
@@ -2436,7 +2482,7 @@ Lemma unsigned
 Proof.
   intros p r x l hd hf he.
   let proof hi := reading.integer.inversion &p &r &hd.
-  let proof value := Nat0.Fast.dec.section (Nat0.Fast.Positive &p).
+  let proof value := Nat0.Fast.Law.dec.section (Nat0.Fast.Positive &p).
   simpl in &value.
   simpl read.number.unsigned in |- *.
   leibniz &hi in |- *.
@@ -2450,7 +2496,7 @@ Proof.
 Qed.
 
 (* A text that opens with a digit is read with no sign. *)
-(* Json.reading.number.positivity *)
+(* Json.Law.reading.number.positivity *)
 Lemma positivity
   : forall (p : Nat.Fast) (r : List Utf8),
       read.number (Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec p)) ++ r)
@@ -2458,13 +2504,13 @@ Lemma positivity
           (read.number.unsigned (Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec p)) ++ r)).
 Proof.
   intros p r.
-  let proof positive := Nat.Fast.dec.leading.positivity &p.
+  let proof positive := Nat.Fast.Law.dec.leading.positivity &p.
   match (Nat.Fast.convert.into.dec &p) with | | d | d | d | d | d | d | d | d | d | d end;
     try [ex &positive quodlibet | quod idem est].
 Qed.
 
 (* A [0] is read as the magnitude 0. *)
-(* Json.reading.number.zero *)
+(* Json.Law.reading.number.zero *)
 Lemma zero
   : forall (r : List Utf8) (x : Bin.Signed) (l : List Utf8),
       read.fraction r = Result.Ok (None, r)%prod ->
@@ -2480,10 +2526,10 @@ Proof.
   quod idem est.
 Qed.
 
-Module significand. (* Json.reading.number.significand *)
+Module significand. (* Json.Law.reading.number.significand *)
 
 (* A [-] and the digits of a [Nat.Fast] is read as its negation. *)
-(* Json.reading.number.significand.negative *)
+(* Json.Law.reading.number.significand.negative *)
 Lemma negative
   : forall (p : Nat.Fast) (r : List Utf8) (x : Bin.Signed) (l : List Utf8),
       read.digits r = (Literal.DEC.Unsigned.End, r)%prod ->
@@ -2507,7 +2553,7 @@ Proof.
 Qed.
 
 (* The digits of a [Nat.Fast] are read as that [Nat.Fast]. *)
-(* Json.reading.number.significand.positive *)
+(* Json.Law.reading.number.significand.positive *)
 Lemma positive
   : forall (p : Nat.Fast) (r : List Utf8) (x : Bin.Signed) (l : List Utf8),
       read.digits r = (Literal.DEC.Unsigned.End, r)%prod ->
@@ -2523,7 +2569,7 @@ Proof.
 Qed.
 
 (* A [0] is read as the significand 0. *)
-(* Json.reading.number.significand.zero *)
+(* Json.Law.reading.number.significand.zero *)
 Lemma zero
   : forall (r : List Utf8) (x : Bin.Signed) (l : List Utf8),
       read.fraction r = Result.Ok (None, r)%prod ->
@@ -2542,21 +2588,21 @@ Proof.
   quod idem est.
 Qed.
 
-End significand. (* Json.reading.number.significand *)
+End significand. (* Json.Law.reading.number.significand *)
 
 (* The text of [concat s t] followed by [l] is that of [s] followed by that of
  * [t] and [l].
  *)
-(* Json.reading.number.composition *)
+(* Json.Law.reading.number.composition *)
 Lemma composition
   : forall (s : Utf8.String) (t : Utf8.String) (l : List Utf8),
       Utf8.String.convert.into.list (s ++ t)%utf8 ++ l = Utf8.String.convert.into.list s ++ (Utf8.String.convert.into.list t ++ l).
 Proof.
   intros s t l.
-  ipso (List.concatenation.associativity (Utf8.String.convert.into.list &s) (Utf8.String.convert.into.list &t) &l).
+  ipso (List.Law.concatenation.associativity (Utf8.String.convert.into.list &s) (Utf8.String.convert.into.list &t) &l).
 Qed.
 
-(* Json.reading.number.inversion *)
+(* Json.Law.reading.number.inversion *)
 Theorem inversion
   : forall (m : Bin.Signed) (x : Bin.Signed) (l : List Utf8),
       read.digits l = (Literal.DEC.Unsigned.End, l)%prod ->
@@ -2711,9 +2757,9 @@ Proof.
       ipso (reading.number.significand.positive &p _ (Bin.Signed.Positive &q) &l &hdq &hfq &heq).
 Qed.
 
-Module unsigned. (* Json.reading.number.unsigned *)
+Module unsigned. (* Json.Law.reading.number.unsigned *)
 
-(* Json.reading.number.unsigned.consumption *)
+(* Json.Law.reading.number.unsigned.consumption *)
 Lemma consumption
   : forall (l : List Utf8) (n : Nat0.Fast * Bin.Signed) (r : List Utf8),
       read.number.unsigned l = Result.Ok (n, r)%prod -> forsome (p : List Utf8), l = p ++ r.
@@ -2729,16 +2775,16 @@ Proof.
         lemma er : &l3 = &r.
         {
           match &f with | | f' end.
-          - match (Product.introduction.injectivity (Result.ok.injectivity &e)) with | _ er end.
+          - match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
             ipso &er.
-          - match (Product.introduction.injectivity (Result.ok.injectivity &e)) with | _ er end.
+          - match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
             ipso &er.
         }
         leibniz <- &er in |- *.
         ipso
-          (List.concatenation.suffix.transitivity &l &l1 &l3
+          (List.Law.concatenation.suffix.transitivity &l &l1 &l3
             (reading.integer.consumption &l &i &l1 &E1)
-            (List.concatenation.suffix.transitivity &l1 &l2 &l3
+            (List.Law.concatenation.suffix.transitivity &l1 &l2 &l3
               (reading.fraction.consumption &l1 &f &l2 &E2)
               (reading.exponent.consumption &l2 &x &l3 &E3))).
       * ex &e quodlibet.
@@ -2746,7 +2792,7 @@ Proof.
   - ex &e quodlibet.
 Qed.
 
-(* Json.reading.number.unsigned.inexhaustibility *)
+(* Json.Law.reading.number.unsigned.inexhaustibility *)
 Lemma inexhaustibility
   : forall (l : List Utf8) (r : List Utf8),
       ~ (read.number.unsigned l = Result.Error (Error.OutOfFuel, r)%prod).
@@ -2762,17 +2808,17 @@ Proof.
         match &f with | | f' end.
         -- ex &e quodlibet.
         -- ex &e quodlibet.
-      * leibniz (Result.error.injectivity &e) in &E3.
+      * leibniz (Result.Law.error.injectivity &e) in &E3.
         ipso (reading.exponent.inexhaustibility &l2 &r &E3).
-    + leibniz (Result.error.injectivity &e) in &E2.
+    + leibniz (Result.Law.error.injectivity &e) in &E2.
       ipso (reading.fraction.inexhaustibility &l1 &r &E2).
-  - leibniz (Result.error.injectivity &e) in &E1.
+  - leibniz (Result.Law.error.injectivity &e) in &E1.
     ipso (reading.integer.inexhaustibility &l &r &E1).
 Qed.
 
-End unsigned. (* Json.reading.number.unsigned *)
+End unsigned. (* Json.Law.reading.number.unsigned *)
 
-(* Json.reading.number.consumption *)
+(* Json.Law.reading.number.consumption *)
 Theorem consumption
   : forall (l : List Utf8) (n : Bin.Signed * Bin.Signed) (r : List Utf8),
       read.number l = Result.Ok (n, r)%prod -> forsome (p : List Utf8), l = p ++ r.
@@ -2783,7 +2829,7 @@ Proof.
   - match (read.number.unsigned []) with | q | f end |- E.
     + match &q with | z r' end.
       simpl in &e.
-      match (Product.introduction.injectivity (Result.ok.injectivity &e)) with | _ er end.
+      match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
       leibniz <- &er in |- *.
       ipso (reading.number.unsigned.consumption [] &z &r' &E).
     + ex &e quodlibet.
@@ -2791,7 +2837,7 @@ Proof.
     + match (read.number.unsigned &l') with | q | f end |- E.
       * match &q with | z r' end.
         simpl in &e.
-        match (Product.introduction.injectivity (Result.ok.injectivity &e)) with | _ er end.
+        match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
         match (reading.number.unsigned.consumption &l' &z &r' &E) with | introduction p ep end.
         exists (&c :: &p).
         simpl in |- *.
@@ -2801,13 +2847,13 @@ Proof.
     + match (read.number.unsigned (&c :: &l')) with | q | f end |- E.
       * match &q with | z r' end.
         simpl in &e.
-        match (Product.introduction.injectivity (Result.ok.injectivity &e)) with | _ er end.
+        match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
         leibniz <- &er in |- *.
         ipso (reading.number.unsigned.consumption (&c :: &l') &z &r' &E).
       * ex &e quodlibet.
 Qed.
 
-(* Json.reading.number.inexhaustibility *)
+(* Json.Law.reading.number.inexhaustibility *)
 Theorem inexhaustibility
   : forall (l : List Utf8) (r : List Utf8),
       ~ (read.number l = Result.Error (Error.OutOfFuel, r)%prod).
@@ -2818,30 +2864,30 @@ Proof.
   - match (read.number.unsigned []) with | q | f end |- E.
     + ex &e quodlibet.
     + simpl in &e.
-      leibniz (Result.error.injectivity &e) in &E.
+      leibniz (Result.Law.error.injectivity &e) in &E.
       ipso (reading.number.unsigned.inexhaustibility [] &r &E).
   - match (Utf8.test.code.unit &c 0x2d%byte) with | | end.
     + match (read.number.unsigned &l') with | q | f end |- E.
       * ex &e quodlibet.
       * simpl in &e.
-        leibniz (Result.error.injectivity &e) in &E.
+        leibniz (Result.Law.error.injectivity &e) in &E.
         ipso (reading.number.unsigned.inexhaustibility &l' &r &E).
     + match (read.number.unsigned (&c :: &l')) with | q | f end |- E.
       * ex &e quodlibet.
       * simpl in &e.
-        leibniz (Result.error.injectivity &e) in &E.
+        leibniz (Result.Law.error.injectivity &e) in &E.
         ipso (reading.number.unsigned.inexhaustibility (&c :: &l') &r &E).
 Qed.
 
-End number. (* Json.reading.number *)
+End number. (* Json.Law.reading.number *)
 
-Module character. (* Json.reading.character *)
+Module character. (* Json.Law.reading.character *)
 
 (* [read.characters] reads back one character as [escape] writes it. A
  * character of one byte is split into its 128 values, every one of which
  * both sides compute; a longer one is written as it is.
  *)
-(* Json.reading.character.inversion *)
+(* Json.Law.reading.character.inversion *)
 Theorem inversion
   : forall (c : Utf8) (l : List Utf8),
       read.characters (Utf8.String.convert.into.list (escape c) ++ l)
@@ -2858,14 +2904,14 @@ Proof.
   - ex &p quodlibet.
 Qed.
 
-End character. (* Json.reading.character *)
+End character. (* Json.Law.reading.character *)
 
-Module characters. (* Json.reading.characters *)
+Module characters. (* Json.Law.reading.characters *)
 
 (* [read.characters] reads back the characters [quote] writes, up to the
  * closing quotation mark.
  *)
-(* Json.reading.characters.inversion *)
+(* Json.Law.reading.characters.inversion *)
 Theorem inversion
   : forall (cs : List Utf8) (l : List Utf8),
       read.characters
@@ -2913,9 +2959,9 @@ Proof.
     quod idem est.
 Qed.
 
-Module consumption. (* Json.reading.characters.consumption *)
+Module consumption. (* Json.Law.reading.characters.consumption *)
 
-(* Json.reading.characters.consumption.prepending *)
+(* Json.Law.reading.characters.consumption.prepending *)
 Lemma prepending
   : forall (c : Utf8) (m : List Utf8) (cs : List Utf8) (r : List Utf8),
       (forall (cs' : List Utf8) (r' : List Utf8),
@@ -2929,13 +2975,13 @@ Proof.
   match (read.characters &m) with | q | f end |- E.
   - match &q with | cs' r' end.
     simpl in &e.
-    match (Product.introduction.injectivity (Result.ok.injectivity &e)) with | _ er end.
+    match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
     leibniz <- &er in |- *.
     ipso (&h &cs' &r' (Identity.reflexivity _)).
   - ex &e quodlibet.
 Qed.
 
-(* Json.reading.characters.consumption.decoding *)
+(* Json.Law.reading.characters.consumption.decoding *)
 Lemma decoding
   : forall (o : Option Utf8) (w : Error * List Utf8) (m : List Utf8) (cs : List Utf8)
       (r : List Utf8),
@@ -2958,7 +3004,7 @@ Qed.
 (* Each way [read.characters] goes on reads on a suffix of [l0], so what it
  * hands back is a suffix of [c0 :: l0] once it is one of that suffix.
  *)
-(* Json.reading.characters.consumption.step *)
+(* Json.Law.reading.characters.consumption.step *)
 Lemma step
   : forall (c0 : Utf8) (l0 : List Utf8),
       (forall (s : List Utf8), (forsome (q : List Utf8), l0 = q ++ s) ->
@@ -2972,7 +3018,7 @@ Proof.
   intros c0 l0 IH cs r e.
   simpl in &e.
   match (Utf8.test.code.unit &c0 0x22%byte) with | | end.
-  - match (Product.introduction.injectivity (Result.ok.injectivity &e)) with | _ er end.
+  - match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
     exists (&c0 :: []).
     simpl in |- *.
     leibniz &er in |- *.
@@ -3071,12 +3117,12 @@ Proof.
         quod idem est.
 Qed.
 
-End consumption. (* Json.reading.characters.consumption *)
+End consumption. (* Json.Law.reading.characters.consumption *)
 
 (* [read.characters] goes on past more than one character at a time, so the
  * induction runs over every suffix of [l] at once.
  *)
-(* Json.reading.characters.consumption *)
+(* Json.Law.reading.characters.consumption *)
 Theorem consumption
   : forall (l : List Utf8) (cs : List Utf8) (r : List Utf8),
       read.characters l = Result.Ok (cs, r)%prod -> forsome (p : List Utf8), l = p ++ r.
@@ -3102,16 +3148,16 @@ Proof.
         leibniz <- &eq in &e |- *.
         ipso (reading.characters.consumption.step &c0 &l0 &IH &cs &r &e).
       + simpl in &eq.
-        match (List.cons.injectivity &eq) with | _ et end.
+        match (List.Law.cons.injectivity &eq) with | _ et end.
         ipso (&IH &s (Exists.introduction &q' &et) &cs &r &e).
   }
   intros l cs r e.
   ipso (&all &l &l (Exists.introduction [] (Identity.reflexivity _)) &cs &r &e).
 Qed.
 
-Module inexhaustibility. (* Json.reading.characters.inexhaustibility *)
+Module inexhaustibility. (* Json.Law.reading.characters.inexhaustibility *)
 
-(* Json.reading.characters.inexhaustibility.prepending *)
+(* Json.Law.reading.characters.inexhaustibility.prepending *)
 Lemma prepending
   : forall (c : Utf8) (m : List Utf8) (r : List Utf8),
       (forall (r' : List Utf8),
@@ -3126,7 +3172,7 @@ Proof.
     ipso (&h &r &e).
 Qed.
 
-(* Json.reading.characters.inexhaustibility.decoding *)
+(* Json.Law.reading.characters.inexhaustibility.decoding *)
 Lemma decoding
   : forall (o : Option Utf8) (x : List Utf8) (m : List Utf8) (r : List Utf8),
       (forall (r' : List Utf8),
@@ -3146,7 +3192,7 @@ Qed.
 (* Each way [read.characters] goes on reads on a suffix of [l0], so it never
  * refuses [c0 :: l0] for want of fuel once no such suffix is.
  *)
-(* Json.reading.characters.inexhaustibility.step *)
+(* Json.Law.reading.characters.inexhaustibility.step *)
 Lemma step
   : forall (c0 : Utf8) (l0 : List Utf8),
       (forall (s : List Utf8), (forsome (q : List Utf8), l0 = q ++ s) ->
@@ -3225,9 +3271,9 @@ Proof.
             &e).
 Qed.
 
-End inexhaustibility. (* Json.reading.characters.inexhaustibility *)
+End inexhaustibility. (* Json.Law.reading.characters.inexhaustibility *)
 
-(* Json.reading.characters.inexhaustibility *)
+(* Json.Law.reading.characters.inexhaustibility *)
 Theorem inexhaustibility
   : forall (l : List Utf8) (r : List Utf8),
       ~ (read.characters l = Result.Error (Error.OutOfFuel, r)%prod).
@@ -3253,19 +3299,19 @@ Proof.
         leibniz <- &eq in &e.
         ipso (reading.characters.inexhaustibility.step &c0 &l0 &IH &r &e).
       + simpl in &eq.
-        match (List.cons.injectivity &eq) with | _ et end.
+        match (List.Law.cons.injectivity &eq) with | _ et end.
         ipso (&IH &s (Exists.introduction &q' &et) &r &e).
   }
   intros l r e.
   ipso (&all &l &l (Exists.introduction [] (Identity.reflexivity _)) &r &e).
 Qed.
 
-End characters. (* Json.reading.characters *)
+End characters. (* Json.Law.reading.characters *)
 
-Module string. (* Json.reading.string *)
+Module string. (* Json.Law.reading.string *)
 
 (* [read.string] reads back a string as [quote] writes it. *)
-(* Json.reading.string.inversion *)
+(* Json.Law.reading.string.inversion *)
 Theorem inversion
   : forall (s : Utf8.String) (l : List Utf8),
       read.string (Utf8.String.convert.into.list (quote s) ++ l) = Result.Ok (s, l)%prod.
@@ -3286,7 +3332,7 @@ Proof.
   }
   leibniz
     &unfolded,
-    (List.concatenation.associativity
+    (List.Law.concatenation.associativity
       (Utf8.String.convert.into.list
         (List.fold.right (fun (c : Utf8) (rest : Utf8.String) . (escape c ++ rest)%utf8)
           Utf8.String.empty &cs))
@@ -3297,7 +3343,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Json.reading.string.consumption *)
+(* Json.Law.reading.string.consumption *)
 Theorem consumption
   : forall (l : List Utf8) (s : Utf8.String) (r : List Utf8),
       read.string l = Result.Ok (s, r)%prod -> forsome (p : List Utf8), l = p ++ r.
@@ -3310,7 +3356,7 @@ Proof.
     + match (read.characters &l') with | q | f end |- E.
       * match &q with | cs r' end.
         simpl in &e.
-        match (Product.introduction.injectivity (Result.ok.injectivity &e)) with | _ er end.
+        match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
         match (reading.characters.consumption &l' &cs &r' &E) with | introduction p ep end.
         exists (&c :: &p).
         simpl in |- *.
@@ -3320,7 +3366,7 @@ Proof.
     + ex &e quodlibet.
 Qed.
 
-(* Json.reading.string.inexhaustibility *)
+(* Json.Law.reading.string.inexhaustibility *)
 Theorem inexhaustibility
   : forall (l : List Utf8) (r : List Utf8),
       ~ (read.string l = Result.Error (Error.OutOfFuel, r)%prod).
@@ -3333,16 +3379,16 @@ Proof.
     + match (read.characters &l') with | q | f end |- E.
       * ex &e quodlibet.
       * simpl in &e.
-        leibniz (Result.error.injectivity &e) in &E.
+        leibniz (Result.Law.error.injectivity &e) in &E.
         ipso (reading.characters.inexhaustibility &l' &r &E).
     + ex (refusal.reason &e) quodlibet.
 Qed.
 
-End string. (* Json.reading.string *)
+End string. (* Json.Law.reading.string *)
 
-Module primitive. (* Json.reading.primitive *)
+Module primitive. (* Json.Law.reading.primitive *)
 
-(* Json.reading.primitive.consumption *)
+(* Json.Law.reading.primitive.consumption *)
 Theorem consumption
   : forall (l : List Utf8) (v : Json) (r : List Utf8),
       read.primitive l = Result.Ok (v, r)%prod -> forsome (p : List Utf8), l = p ++ r.
@@ -3355,28 +3401,28 @@ Proof.
     + match (read.string (&c :: &l')) with | q | f end |- Es.
       * match &q with | s r' end.
         simpl in &e.
-        match (Product.introduction.injectivity (Result.ok.injectivity &e)) with | _ er end.
+        match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
         leibniz <- &er in |- *.
         ipso (reading.string.consumption (&c :: &l') &s &r' &Es).
       * ex &e quodlibet.
     + match (Utf8.test.code.unit &c 0x6e%byte) with | | end.
       * match (read.literal (Utf8.String.convert.into.list "null"%utf8) (&c :: &l')) with | r' | f end |- E.
         -- simpl in &e.
-          match (Product.introduction.injectivity (Result.ok.injectivity &e)) with | _ er end.
+          match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
           leibniz <- &er in |- *.
           ipso (reading.literal.consumption _ (&c :: &l') &r' &E).
         -- ex &e quodlibet.
       * match (Utf8.test.code.unit &c 0x74%byte) with | | end.
         -- match (read.literal (Utf8.String.convert.into.list "true"%utf8) (&c :: &l')) with | r' | f end |- E.
           ++ simpl in &e.
-            match (Product.introduction.injectivity (Result.ok.injectivity &e)) with | _ er end.
+            match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
             leibniz <- &er in |- *.
             ipso (reading.literal.consumption _ (&c :: &l') &r' &E).
           ++ ex &e quodlibet.
         -- match (Utf8.test.code.unit &c 0x66%byte) with | | end.
           ++ match (read.literal (Utf8.String.convert.into.list "false"%utf8) (&c :: &l')) with | r' | f end |- E.
             ** simpl in &e.
-              match (Product.introduction.injectivity (Result.ok.injectivity &e)) with | _ er end.
+              match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
               leibniz <- &er in |- *.
               ipso (reading.literal.consumption _ (&c :: &l') &r' &E).
             ** ex &e quodlibet.
@@ -3392,7 +3438,7 @@ Proof.
               match (read.number (&c :: &l')) with | q | f end |- En.
               - match &q with | n r' end.
                 match &n with | m x end.
-                match (Product.introduction.injectivity (Result.ok.injectivity &en)) with
+                match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &en)) with
                 | _ er
                 end.
                 leibniz <- &er in |- *.
@@ -3406,7 +3452,7 @@ Proof.
             ** ipso (&number &e).
 Qed.
 
-(* Json.reading.primitive.inexhaustibility *)
+(* Json.Law.reading.primitive.inexhaustibility *)
 Theorem inexhaustibility
   : forall (l : List Utf8) (r : List Utf8),
       ~ (read.primitive l = Result.Error (Error.OutOfFuel, r)%prod).
@@ -3419,25 +3465,25 @@ Proof.
     + match (read.string (&c :: &l')) with | q | f end |- Es.
       * ex &e quodlibet.
       * simpl in &e.
-        leibniz (Result.error.injectivity &e) in &Es.
+        leibniz (Result.Law.error.injectivity &e) in &Es.
         ipso (reading.string.inexhaustibility (&c :: &l') &r &Es).
     + match (Utf8.test.code.unit &c 0x6e%byte) with | | end.
       * match (read.literal (Utf8.String.convert.into.list "null"%utf8) (&c :: &l')) with | r' | f end |- E.
         -- ex &e quodlibet.
         -- simpl in &e.
-          leibniz (Result.error.injectivity &e) in &E.
+          leibniz (Result.Law.error.injectivity &e) in &E.
           ipso (reading.literal.inexhaustibility _ (&c :: &l') &r &E).
       * match (Utf8.test.code.unit &c 0x74%byte) with | | end.
         -- match (read.literal (Utf8.String.convert.into.list "true"%utf8) (&c :: &l')) with | r' | f end |- E.
           ++ ex &e quodlibet.
           ++ simpl in &e.
-            leibniz (Result.error.injectivity &e) in &E.
+            leibniz (Result.Law.error.injectivity &e) in &E.
             ipso (reading.literal.inexhaustibility _ (&c :: &l') &r &E).
         -- match (Utf8.test.code.unit &c 0x66%byte) with | | end.
           ++ match (read.literal (Utf8.String.convert.into.list "false"%utf8) (&c :: &l')) with | r' | f end |- E.
             ** ex &e quodlibet.
             ** simpl in &e.
-              leibniz (Result.error.injectivity &e) in &E.
+              leibniz (Result.Law.error.injectivity &e) in &E.
               ipso (reading.literal.inexhaustibility _ (&c :: &l') &r &E).
           ++ lemma number
               : ~ (match read.number (&c :: &l') with
@@ -3451,7 +3497,7 @@ Proof.
               - match &q with | n r' end.
                 match &n with | m x end.
                 ex &en quodlibet.
-              - leibniz (Result.error.injectivity &en) in &En.
+              - leibniz (Result.Law.error.injectivity &en) in &En.
                 ipso (reading.number.inexhaustibility (&c :: &l') &r &En).
             }
             match (Utf8.convert.into.dec &c) with | | d end.
@@ -3461,11 +3507,11 @@ Proof.
             ** ipso (&number &e).
 Qed.
 
-End primitive. (* Json.reading.primitive *)
+End primitive. (* Json.Law.reading.primitive *)
 
-Module elements. (* Json.reading.elements *)
+Module elements. (* Json.Law.reading.elements *)
 
-(* Json.reading.elements.unfolding *)
+(* Json.Law.reading.elements.unfolding *)
 Lemma unfolding
   : forall (n : Nat.Fast) (l : List Utf8),
       read.elements (++ n)%nat_fast l
@@ -3497,7 +3543,7 @@ Qed.
 (* The elements of an array read back, given that each element is: [X] is
  * what follows the opening bracket of the array's text.
  *)
-(* Json.reading.elements.inversion *)
+(* Json.Law.reading.elements.inversion *)
 Lemma inversion
   : forall (vs : List Json),
       List.All
@@ -3528,11 +3574,11 @@ Proof.
   match &vs with | | b vs' by IH end per List.induction.
   - intros all a Pa f l X H.
     simpl in &H.
-    match (List.cons.injectivity &H) with | _ eX end.
+    match (List.Law.cons.injectivity &H) with | _ eX end.
     lemma eX' : &X = Utf8.String.convert.into.list (generator.utf8.string &a) ++ "]"%utf8c :: &l.
     {
       leibniz <- &eX in |- *.
-      ipso (List.concatenation.associativity _ _ _).
+      ipso (List.Law.concatenation.associativity _ _ _).
     }
     leibniz &eX' in |- *.
     leibniz
@@ -3552,13 +3598,13 @@ Proof.
     + ex &H' quodlibet.
     + let proof H0 := &H'.
       simpl in &H, &H'.
-      match (List.cons.injectivity &H) with | _ eX end.
-      match (List.cons.injectivity &H') with | ec e2 end.
+      match (List.Law.cons.injectivity &H) with | _ eX end.
+      match (List.Law.cons.injectivity &H') with | ec e2 end.
       leibniz <- &ec in &H0.
       lemma eXa : &X = Utf8.String.convert.into.list (generator.utf8.string &a) ++ ","%utf8c :: &X'.
       {
         leibniz <- &eX, <- &e2 in |- *.
-        ipso (List.concatenation.associativity _ _ _).
+        ipso (List.Law.concatenation.associativity _ _ _).
       }
       leibniz &eXa in |- *.
       leibniz
@@ -3582,11 +3628,11 @@ Proof.
             &l &X' &H0)).
 Qed.
 
-End elements. (* Json.reading.elements *)
+End elements. (* Json.Law.reading.elements *)
 
-Module members. (* Json.reading.members *)
+Module members. (* Json.Law.reading.members *)
 
-(* Json.reading.members.unfolding *)
+(* Json.Law.reading.members.unfolding *)
 Lemma unfolding
   : forall (n : Nat.Fast) (l : List Utf8),
       read.members (++ n)%nat_fast l
@@ -3634,7 +3680,7 @@ Qed.
 (* One member read, its name and value as [quote] and [generator.utf8.string] write
  * them.
  *)
-(* Json.reading.members.step *)
+(* Json.Law.reading.members.step *)
 Lemma step
   : forall (n : Utf8.String) (w : Json) (N : Nat.Fast) (R : List Utf8),
       read.value N (Utf8.String.convert.into.list (generator.utf8.string w) ++ R) = Result.Ok (w, R)%prod ->
@@ -3679,7 +3725,7 @@ Qed.
 (* The members of an object read back, given that each value is: [X] is what
  * follows the opening brace of the object's text.
  *)
-(* Json.reading.members.inversion *)
+(* Json.Law.reading.members.inversion *)
 Lemma inversion
   : forall (ms : List (Utf8.String * Json)),
       List.All
@@ -3711,7 +3757,7 @@ Proof.
   match &ms with | | q ms' by IH end per List.induction.
   - intros all n w Pw f l X H.
     simpl in &H.
-    match (List.cons.injectivity &H) with | _ eX end.
+    match (List.Law.cons.injectivity &H) with | _ eX end.
     lemma eX'
       : &X
         = Utf8.String.convert.into.list (quote &n)
@@ -3720,8 +3766,8 @@ Proof.
       leibniz <- &eX in |- *.
       ipso
         (congru (List.Cons """"%utf8c),
-          (trans (List.concatenation.associativity _ _ _),
-            (List.concatenation.associativity _ _ _))).
+          (trans (List.Law.concatenation.associativity _ _ _),
+            (List.Law.concatenation.associativity _ _ _))).
     }
     leibniz &eX' in |- *.
     lemma value
@@ -3757,8 +3803,8 @@ Proof.
     + ex &H' quodlibet.
     + let proof H0 := &H'.
       simpl in &H, &H'.
-      match (List.cons.injectivity &H) with | _ eX end.
-      match (List.cons.injectivity &H') with | ec e2 end.
+      match (List.Law.cons.injectivity &H) with | _ eX end.
+      match (List.Law.cons.injectivity &H') with | ec e2 end.
       leibniz <- &ec in &H0.
       lemma eXa
         : &X
@@ -3768,8 +3814,8 @@ Proof.
         leibniz <- &eX, <- &e2 in |- *.
         ipso
           (congru (List.Cons """"%utf8c),
-            (trans (List.concatenation.associativity _ _ _),
-              (List.concatenation.associativity _ _ _))).
+            (trans (List.Law.concatenation.associativity _ _ _),
+              (List.Law.concatenation.associativity _ _ _))).
       }
       leibniz &eXa in |- *.
       lemma value
@@ -3845,11 +3891,11 @@ Proof.
             (&IH &all' &k &u &Pu _ &l &X'' &H0))).
 Qed.
 
-End members. (* Json.reading.members *)
+End members. (* Json.Law.reading.members *)
 
-Module value. (* Json.reading.value *)
+Module value. (* Json.Law.reading.value *)
 
-(* Json.reading.value.unfolding *)
+(* Json.Law.reading.value.unfolding *)
 Lemma unfolding
   : forall (n : Nat.Fast) (l : List Utf8),
       read.value (++ n)%nat_fast l
@@ -3892,7 +3938,7 @@ Proof.
 Qed.
 
 (* The three readers of a fuel at once, as each calls the others. *)
-(* Json.reading.value.consumption *)
+(* Json.Law.reading.value.consumption *)
 Theorem consumption
   : forall (f : Nat.Fast),
       (forall (l : List Utf8) (v : Json) (r : List Utf8),
@@ -3965,23 +4011,23 @@ Proof.
           match (List.drop.while test.whitespace &r0) with | | d r1 end.
           ++ ex &e quodlibet.
           ++ match (Utf8.test.code.unit &d 0x5d%byte) with | | end.
-              ** match (Product.introduction.injectivity (Result.ok.injectivity &e)) with
+              ** match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with
                 | _ er end.
                 leibniz <- &er in |- *.
                 ipso
-                  (List.concatenation.suffix.transitivity &l (&c :: &r0) &r1 &w
-                    (List.concatenation.suffix.transitivity (&c :: &r0) &r0 &r1 &w1
-                      (List.concatenation.suffix.transitivity &r0 (&d :: &r1) &r1 &w0
+                  (List.Law.concatenation.suffix.transitivity &l (&c :: &r0) &r1 &w
+                    (List.Law.concatenation.suffix.transitivity (&c :: &r0) &r0 &r1 &w1
+                      (List.Law.concatenation.suffix.transitivity &r0 (&d :: &r1) &r1 &w0
                         (Exists.introduction (&d :: []) (Identity.reflexivity _))))).
               ** match (read.Readers.elements &R &r0) with | q | g end |- E.
                 { match &q with | vs r2 end.
                   simpl in &e.
-                  match (Product.introduction.injectivity (Result.ok.injectivity &e)) with
+                  match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with
                   | _ er end.
                   leibniz <- &er in |- *.
                   ipso
-                    (List.concatenation.suffix.transitivity &l (&c :: &r0) &r2 &w
-                      (List.concatenation.suffix.transitivity (&c :: &r0) &r0 &r2 &w1
+                    (List.Law.concatenation.suffix.transitivity &l (&c :: &r0) &r2 &w
+                      (List.Law.concatenation.suffix.transitivity (&c :: &r0) &r0 &r2 &w1
                         (&IE &r0 &vs &r2 &E))). }
                 ex &e quodlibet.
         -- match (Utf8.test.code.unit &c 0x7b%byte) with | | end.
@@ -3989,27 +4035,27 @@ Proof.
               match (List.drop.while test.whitespace &r0) with | | d r1 end.
               ** ex &e quodlibet.
               ** match (Utf8.test.code.unit &d 0x7d%byte) with | | end.
-                { match (Product.introduction.injectivity (Result.ok.injectivity &e)) with
+                { match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with
                   | _ er end.
                   leibniz <- &er in |- *.
                   ipso
-                    (List.concatenation.suffix.transitivity &l (&c :: &r0) &r1 &w
-                      (List.concatenation.suffix.transitivity (&c :: &r0) &r0 &r1 &w1
-                        (List.concatenation.suffix.transitivity &r0 (&d :: &r1) &r1 &w0
+                    (List.Law.concatenation.suffix.transitivity &l (&c :: &r0) &r1 &w
+                      (List.Law.concatenation.suffix.transitivity (&c :: &r0) &r0 &r1 &w1
+                        (List.Law.concatenation.suffix.transitivity &r0 (&d :: &r1) &r1 &w0
                           (Exists.introduction (&d :: []) (Identity.reflexivity _))))). }
                 match (read.Readers.members &R &r0) with | q | g end |- E.
                 { match &q with | ms r2 end.
                   simpl in &e.
-                  match (Product.introduction.injectivity (Result.ok.injectivity &e)) with
+                  match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with
                   | _ er end.
                   leibniz <- &er in |- *.
                   ipso
-                    (List.concatenation.suffix.transitivity &l (&c :: &r0) &r2 &w
-                      (List.concatenation.suffix.transitivity (&c :: &r0) &r0 &r2 &w1
+                    (List.Law.concatenation.suffix.transitivity &l (&c :: &r0) &r2 &w
+                      (List.Law.concatenation.suffix.transitivity (&c :: &r0) &r0 &r2 &w1
                         (&IM &r0 &ms &r2 &E))). }
                 ex &e quodlibet.
           ++ ipso
-                (List.concatenation.suffix.transitivity &l (&c :: &r0) &r &w
+                (List.Law.concatenation.suffix.transitivity &l (&c :: &r0) &r &w
                   (reading.primitive.consumption (&c :: &r0) &v &r &e)).
     + divide et impera.
       * intros l vs r e.
@@ -4026,20 +4072,20 @@ Proof.
           -- match (read.Readers.elements &R &r1) with | q' | g end |- E'.
             { match &q' with | vs' r2 end.
               simpl in &e.
-              match (Product.introduction.injectivity (Result.ok.injectivity &e)) with | _ er end.
+              match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
               leibniz <- &er in |- *.
               ipso
-                (List.concatenation.suffix.transitivity &l &r0 &r2 &w
-                  (List.concatenation.suffix.transitivity &r0 (&c :: &r1) &r2 &w0
-                    (List.concatenation.suffix.transitivity (&c :: &r1) &r1 &r2 &w1
+                (List.Law.concatenation.suffix.transitivity &l &r0 &r2 &w
+                  (List.Law.concatenation.suffix.transitivity &r0 (&c :: &r1) &r2 &w0
+                    (List.Law.concatenation.suffix.transitivity (&c :: &r1) &r1 &r2 &w1
                       (&IE &r1 &vs' &r2 &E')))). }
             ex &e quodlibet.
           -- match (Utf8.test.code.unit &c 0x5d%byte) with | | end.
-            ++ match (Product.introduction.injectivity (Result.ok.injectivity &e)) with | _ er end.
+            ++ match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
               leibniz <- &er in |- *.
               ipso
-                (List.concatenation.suffix.transitivity &l &r0 &r1 &w
-                  (List.concatenation.suffix.transitivity &r0 (&c :: &r1) &r1 &w0 &w1)).
+                (List.Law.concatenation.suffix.transitivity &l &r0 &r1 &w
+                  (List.Law.concatenation.suffix.transitivity &r0 (&c :: &r1) &r1 &w0 &w1)).
             ++ ex &e quodlibet. }
         ex &e quodlibet.
       * intros l ms r e.
@@ -4048,7 +4094,7 @@ Proof.
         match (read.string (List.drop.while test.whitespace &l)) with | q | g end |- Es.
         { match &q with | n r0 end.
           let proof a0
-            := List.concatenation.suffix.transitivity &l (List.drop.while test.whitespace &l) &r0 &w
+            := List.Law.concatenation.suffix.transitivity &l (List.drop.while test.whitespace &l) &r0 &w
                 (reading.string.consumption (List.drop.while test.whitespace &l) &n &r0 &Es).
           let proof w0 := reading.whitespace.consumption &r0.
           match (List.drop.while test.whitespace &r0) with | | c r1 end.
@@ -4056,34 +4102,34 @@ Proof.
           let proof w1 : forsome (q : List Utf8), &c :: &r1 = q ++ &r1
             := Exists.introduction (&c :: []) (Identity.reflexivity _).
           let proof a1
-            := List.concatenation.suffix.transitivity &l &r0 &r1 &a0
-                (List.concatenation.suffix.transitivity &r0 (&c :: &r1) &r1 &w0 &w1).
+            := List.Law.concatenation.suffix.transitivity &l &r0 &r1 &a0
+                (List.Law.concatenation.suffix.transitivity &r0 (&c :: &r1) &r1 &w0 &w1).
           match (Utf8.test.code.unit &c 0x3a%byte) with | | end.
           -- match (read.Readers.value &R &r1) with | q' | g end |- Ev.
             { match &q' with | v r2 end.
               let proof a2
-                := List.concatenation.suffix.transitivity &l &r1 &r2 &a1 (&IV &r1 &v &r2 &Ev).
+                := List.Law.concatenation.suffix.transitivity &l &r1 &r2 &a1 (&IV &r1 &v &r2 &Ev).
               let proof w2 := reading.whitespace.consumption &r2.
               match (List.drop.while test.whitespace &r2) with | | d r3 end.
               { ex &e quodlibet. }
               let proof w3 : forsome (q : List Utf8), &d :: &r3 = q ++ &r3
                 := Exists.introduction (&d :: []) (Identity.reflexivity _).
               let proof a3
-                := List.concatenation.suffix.transitivity &l &r2 &r3 &a2
-                    (List.concatenation.suffix.transitivity &r2 (&d :: &r3) &r3 &w2 &w3).
+                := List.Law.concatenation.suffix.transitivity &l &r2 &r3 &a2
+                    (List.Law.concatenation.suffix.transitivity &r2 (&d :: &r3) &r3 &w2 &w3).
               match (Utf8.test.code.unit &d 0x2c%byte) with | | end.
               ++ match (read.Readers.members &R &r3) with | q'' | g end |- Em.
                 { match &q'' with | ms' r4 end.
                   simpl in &e.
-                  match (Product.introduction.injectivity (Result.ok.injectivity &e)) with
+                  match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with
                   | _ er end.
                   leibniz <- &er in |- *.
                   ipso
-                    (List.concatenation.suffix.transitivity &l &r3 &r4 &a3
+                    (List.Law.concatenation.suffix.transitivity &l &r3 &r4 &a3
                       (&IM &r3 &ms' &r4 &Em)). }
                 ex &e quodlibet.
               ++ match (Utf8.test.code.unit &d 0x7d%byte) with | | end.
-                ** match (Product.introduction.injectivity (Result.ok.injectivity &e)) with
+                ** match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with
                   | _ er end.
                   leibniz <- &er in |- *.
                   ipso &a3.
@@ -4126,12 +4172,12 @@ Proof.
   ipso (&iteration &f read.exhausted &base).
 Qed.
 
-Module opening. (* Json.reading.value.opening *)
+Module opening. (* Json.Law.reading.value.opening *)
 
 (* After the opening bracket of an array that holds [v] first, nothing but
  * its elements is left to read, whatever [v] is.
  *)
-(* Json.reading.value.opening.array *)
+(* Json.Law.reading.value.opening.array *)
 Lemma array
   : forall (v : Json) (Y : List Utf8) (n : Nat.Fast),
       read.value (++ n)%nat_fast
@@ -4151,7 +4197,7 @@ Proof.
   - match &m with | p | | p end.
     + match &x with | q | | q end; quod idem est.
     + match &x with | q | | q end; quod idem est.
-    + let proof positive := Nat.Fast.dec.leading.positivity &p.
+    + let proof positive := Nat.Fast.Law.dec.leading.positivity &p.
       match &x with | q | | q end;
         simpl in |- *;
         match (Nat.Fast.convert.into.dec &p) with | | d | d | d | d | d | d | d | d | d | d end.
@@ -4196,7 +4242,7 @@ Proof.
       quod idem est.
 Qed.
 
-(* Json.reading.value.opening.object *)
+(* Json.Law.reading.value.opening.object *)
 Lemma object
   : forall (n : Nat.Fast) (X : List Utf8),
       read.value (++ n)%nat_fast (Utf8.OneByte 0x7b%byte I :: """"%utf8c :: X)
@@ -4207,10 +4253,10 @@ Proof.
   quod idem est.
 Qed.
 
-End opening. (* Json.reading.value.opening *)
+End opening. (* Json.Law.reading.value.opening *)
 
 (* A number is read by [read.number], whatever its first character. *)
-(* Json.reading.value.number *)
+(* Json.Law.reading.value.number *)
 Lemma number
   : forall (m : Bin.Signed) (x : Bin.Signed) (f : Nat.Fast) (l : List Utf8),
       read.value (fuel f (Utf8.String.convert.into.list (generator.utf8.string (Json.Number m x)) ++ l))
@@ -4233,7 +4279,7 @@ Proof.
   match &m with | p | | p end.
   - match &x with | q | | q end; quod idem est.
   - match &x with | q | | q end; quod idem est.
-  - let proof positive := Nat.Fast.dec.leading.positivity &p.
+  - let proof positive := Nat.Fast.Law.dec.leading.positivity &p.
     match &x with | q | | q end;
       simpl in |- *;
       match (Nat.Fast.convert.into.dec &p) with | | d | d | d | d | d | d | d | d | d | d end.
@@ -4276,7 +4322,7 @@ Qed.
  * any fuel from [fuel 1] on, when no digit, point or exponent follows the
  * text.
  *)
-(* Json.reading.value.inversion *)
+(* Json.Law.reading.value.inversion *)
 Theorem inversion
   : forall (v : Json) (f : Nat.Fast) (l : List Utf8),
       read.digits l = (Literal.DEC.Unsigned.End, l)%prod ->
@@ -4346,12 +4392,12 @@ Proof.
       * ex &H quodlibet.
       * let proof H0 := &H.
         simpl in &H.
-        match (List.cons.injectivity &H) with | ec eX end.
+        match (List.Law.cons.injectivity &H) with | ec eX end.
         leibniz <- &ec in &H0 |- *.
         leibniz (fuel.unfolding &f (Utf8.OneByte 0x5b%byte I) &X) in |- *.
         let proof eA
           : forsome (Y : List Utf8), &X = Utf8.String.convert.into.list (generator.utf8.string &a) ++ Y
-          := Exists.introduction _ (trans (symm &eX), (List.concatenation.associativity _ _ _)).
+          := Exists.introduction _ (trans (symm &eX), (List.Law.concatenation.associativity _ _ _)).
         match &eA with | introduction Y eY end.
         leibniz &eY in |- *.
         leibniz
@@ -4379,11 +4425,11 @@ Proof.
       * ex &H quodlibet.
       * let proof H0 := &H.
         simpl in &H.
-        match (List.cons.injectivity &H) with | ec eX end.
+        match (List.Law.cons.injectivity &H) with | ec eX end.
         leibniz <- &ec in &H0 |- *.
         match &X with | | x X1 end.
         -- ex &eX quodlibet.
-        -- match (List.cons.injectivity &eX) with | ex _ end.
+        -- match (List.Law.cons.injectivity &eX) with | ex _ end.
           leibniz <- &ex in &H0 |- *.
           leibniz (fuel.unfolding &f (Utf8.OneByte 0x7b%byte I) (""""%utf8c :: &X1)) in |- *.
           leibniz
@@ -4398,9 +4444,9 @@ Qed.
 (* Each reader gives one answer on every fuel from [fuel 1 s] on; the
  * three hold together, each reader calling the others on a suffix.
  *)
-Module invariance. (* Json.reading.value.invariance *)
+Module invariance. (* Json.Law.reading.value.invariance *)
 
-(* Json.reading.value.invariance.value *)
+(* Json.Law.reading.value.invariance.value *)
 Lemma value
   : forall (c0 : Utf8) (l0 : List Utf8),
       (forall (s : List Utf8), (forsome (q : List Utf8), l0 = q ++ s) ->
@@ -4425,7 +4471,7 @@ Proof.
   let proof w := reading.whitespace.consumption (&c0 :: &l0).
   match (List.drop.while test.whitespace (&c0 :: &l0)) with | | c r end.
   - quod idem est.
-  - match (List.concatenation.suffix.descent &c0 &l0 &c &r &w) with | introduction q0 e0 end.
+  - match (List.Law.concatenation.suffix.descent &c0 &l0 &c &r &w) with | introduction q0 e0 end.
     match (&IH &r (Exists.introduction &q0 &e0)) with | _ EM end.
     match &EM with | E M end.
     leibniz &e0 in |- *.
@@ -4435,7 +4481,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* Json.reading.value.invariance.elements *)
+(* Json.Law.reading.value.invariance.elements *)
 Lemma elements
   : forall (c0 : Utf8) (l0 : List Utf8),
       (forall (s : List Utf8), (forsome (q : List Utf8), l0 = q ++ s) ->
@@ -4466,8 +4512,8 @@ Proof.
     match (List.drop.while test.whitespace &r) with | | c r' end.
     + quod idem est.
     + match
-        (List.concatenation.suffix.descent &c0 &l0 &c &r'
-          (List.concatenation.suffix.transitivity (&c0 :: &l0) &r (&c :: &r') &cv &w))
+        (List.Law.concatenation.suffix.descent &c0 &l0 &c &r'
+          (List.Law.concatenation.suffix.transitivity (&c0 :: &l0) &r (&c :: &r') &cv &w))
       with | introduction q0 e0 end.
       match (&IH &r' (Exists.introduction &q0 &e0)) with | _ EM end.
       match &EM with | E _ end.
@@ -4480,7 +4526,7 @@ Proof.
   - quod idem est.
 Qed.
 
-(* Json.reading.value.invariance.members *)
+(* Json.Law.reading.value.invariance.members *)
 Lemma members
   : forall (c0 : Utf8) (l0 : List Utf8),
       (forall (s : List Utf8), (forsome (q : List Utf8), l0 = q ++ s) ->
@@ -4505,14 +4551,14 @@ Proof.
   match (read.string (List.drop.while test.whitespace (&c0 :: &l0))) with | q | e end |- Es.
   - match &q with | n r end.
     let proof a0
-      := List.concatenation.suffix.transitivity (&c0 :: &l0) (List.drop.while test.whitespace (&c0 :: &l0)) &r
+      := List.Law.concatenation.suffix.transitivity (&c0 :: &l0) (List.drop.while test.whitespace (&c0 :: &l0)) &r
           &w (reading.string.consumption (List.drop.while test.whitespace (&c0 :: &l0)) &n &r &Es).
     let proof w0 := reading.whitespace.consumption &r.
     match (List.drop.while test.whitespace &r) with | | c r' end.
     + quod idem est.
     + match
-        (List.concatenation.suffix.descent &c0 &l0 &c &r'
-          (List.concatenation.suffix.transitivity (&c0 :: &l0) &r (&c :: &r') &a0 &w0))
+        (List.Law.concatenation.suffix.descent &c0 &l0 &c &r'
+          (List.Law.concatenation.suffix.transitivity (&c0 :: &l0) &r (&c :: &r') &a0 &w0))
       with | introduction q0 e0 end.
       match (&IH &r' (Exists.introduction &q0 &e0)) with | V _ end.
       leibniz (fuel.unfolding &f &c0 &l0), (fuel.unfolding &g &c0 &l0), &e0 in |- *.
@@ -4537,12 +4583,12 @@ Proof.
         let proof w2 := reading.whitespace.consumption &r2.
         match (List.drop.while test.whitespace &r2) with | | d r3 end.
         -- quod idem est.
-        -- match (List.concatenation.suffix.transitivity &r' &r2 (&d :: &r3) &cv &w2) with
+        -- match (List.Law.concatenation.suffix.transitivity &r' &r2 (&d :: &r3) &cv &w2) with
           | introduction q1 e1 end.
           let proof below
-            := List.concatenation.suffix.transitivity &l0 &r' &r3
+            := List.Law.concatenation.suffix.transitivity &l0 &r' &r3
                   (Exists.introduction &q0 &e0)
-                  (List.concatenation.suffix.transitivity &r' (&d :: &r3) &r3
+                  (List.Law.concatenation.suffix.transitivity &r' (&d :: &r3) &r3
                     (Exists.introduction &q1 &e1)
                     (Exists.introduction (&d :: []) (Identity.reflexivity _))).
           match (&IH &r3 &below) with | _ EM end.
@@ -4578,9 +4624,9 @@ Proof.
   - quod idem est.
 Qed.
 
-End invariance. (* Json.reading.value.invariance *)
+End invariance. (* Json.Law.reading.value.invariance *)
 
-(* Json.reading.value.invariance *)
+(* Json.Law.reading.value.invariance *)
 Lemma invariance
   : forall (l : List Utf8) (s : List Utf8), (forsome (q : List Utf8), l = q ++ s) ->
       (forall (f : Nat.Fast) (g : Nat.Fast),
@@ -4635,14 +4681,14 @@ Proof.
         -- ipso (reading.value.invariance.elements &c0 &l0 &IH).
         -- ipso (reading.value.invariance.members &c0 &l0 &IH).
     + simpl in &e.
-      match (List.cons.injectivity &e) with | _ e' end.
+      match (List.Law.cons.injectivity &e) with | _ e' end.
       ipso (&IH &s (Exists.introduction &q' &e')).
 Qed.
 
 (* Every fuel from [fuel 1 l] on gives the answer that one gives, so a
  * text it refuses is refused on any fuel.
  *)
-(* Json.reading.value.sufficiency *)
+(* Json.Law.reading.value.sufficiency *)
 Theorem sufficiency
   : forall (f : Nat.Fast) (l : List Utf8),
       read.value (fuel f l) l = read.value (fuel 1%nat_fast l) l.
@@ -4656,9 +4702,9 @@ Qed.
 (* None of the three readers refuses for want of fuel on a fuel of
  * [fuel], each calling the others on a suffix.
  *)
-Module inexhaustibility. (* Json.reading.value.inexhaustibility *)
+Module inexhaustibility. (* Json.Law.reading.value.inexhaustibility *)
 
-(* Json.reading.value.inexhaustibility.value *)
+(* Json.Law.reading.value.inexhaustibility.value *)
 Lemma value
   : forall (c0 : Utf8) (l0 : List Utf8),
       (forall (s : List Utf8), (forsome (q : List Utf8), l0 = q ++ s) ->
@@ -4681,7 +4727,7 @@ Proof.
   let proof w := reading.whitespace.consumption (&c0 :: &l0).
   match (List.drop.while test.whitespace (&c0 :: &l0)) with | | c r0 end.
   - ex (refusal.reason &e) quodlibet.
-  - match (List.concatenation.suffix.descent &c0 &l0 &c &r0 &w) with | introduction q0 e0 end.
+  - match (List.Law.concatenation.suffix.descent &c0 &l0 &c &r0 &w) with | introduction q0 e0 end.
     match (&IH &r0 (Exists.introduction &q0 &e0)) with | _ EM end.
     match &EM with | E M end.
     leibniz &e0 in &e.
@@ -4695,7 +4741,7 @@ Proof.
           with | q | g end |- Ee.
           ++ ex &e quodlibet.
           ++ simpl in &e.
-            leibniz (Result.error.injectivity &e) in &Ee.
+            leibniz (Result.Law.error.injectivity &e) in &Ee.
             ipso (&E (fuel &f &q0) &r &Ee).
     + match (Utf8.test.code.unit &c 0x7b%byte) with | | end.
       * match (List.drop.while test.whitespace &r0) with | | d r1 end.
@@ -4706,12 +4752,12 @@ Proof.
             with | q | g end |- Em.
             ** ex &e quodlibet.
             ** simpl in &e.
-              leibniz (Result.error.injectivity &e) in &Em.
+              leibniz (Result.Law.error.injectivity &e) in &Em.
               ipso (&M (fuel &f &q0) &r &Em).
       * ipso (reading.primitive.inexhaustibility (&c :: &r0) &r &e).
 Qed.
 
-(* Json.reading.value.inexhaustibility.elements *)
+(* Json.Law.reading.value.inexhaustibility.elements *)
 Lemma elements
   : forall (c0 : Utf8) (l0 : List Utf8),
       (forall (s : List Utf8), (forsome (q : List Utf8), l0 = q ++ s) ->
@@ -4739,8 +4785,8 @@ Proof.
     + ex (refusal.reason &e) quodlibet.
     + match (Utf8.test.code.unit &c 0x2c%byte) with | | end.
       * match
-          (List.concatenation.suffix.descent &c0 &l0 &c &r'
-            (List.concatenation.suffix.transitivity (&c0 :: &l0) &r0 (&c :: &r') &cv &w))
+          (List.Law.concatenation.suffix.descent &c0 &l0 &c &r'
+            (List.Law.concatenation.suffix.transitivity (&c0 :: &l0) &r0 (&c :: &r') &cv &w))
         with | introduction q0 e0 end.
         match (&IH &r' (Exists.introduction &q0 &e0)) with | _ EM end.
         match &EM with | E _ end.
@@ -4753,16 +4799,16 @@ Proof.
         with | q' | g end |- Ee.
         -- ex &e quodlibet.
         -- simpl in &e.
-          leibniz (Result.error.injectivity &e) in &Ee.
+          leibniz (Result.Law.error.injectivity &e) in &Ee.
           ipso (&E (++ (fuel &f &q0))%nat_fast &r &Ee).
       * match (Utf8.test.code.unit &c 0x5d%byte) with | | end.
         -- ex &e quodlibet.
         -- ex (refusal.reason &e) quodlibet.
-  - leibniz (Result.error.injectivity &e) in &Ev.
+  - leibniz (Result.Law.error.injectivity &e) in &Ev.
     ipso (reading.value.inexhaustibility.value &c0 &l0 &IH &f &r &Ev).
 Qed.
 
-(* Json.reading.value.inexhaustibility.members *)
+(* Json.Law.reading.value.inexhaustibility.members *)
 Lemma members
   : forall (c0 : Utf8) (l0 : List Utf8),
       (forall (s : List Utf8), (forsome (q : List Utf8), l0 = q ++ s) ->
@@ -4785,15 +4831,15 @@ Proof.
   match (read.string (List.drop.while test.whitespace (&c0 :: &l0))) with | q | g end |- Es.
   - match &q with | n r0 end.
     let proof a0
-      := List.concatenation.suffix.transitivity (&c0 :: &l0) (List.drop.while test.whitespace (&c0 :: &l0)) &r0
+      := List.Law.concatenation.suffix.transitivity (&c0 :: &l0) (List.drop.while test.whitespace (&c0 :: &l0)) &r0
           &w (reading.string.consumption (List.drop.while test.whitespace (&c0 :: &l0)) &n &r0 &Es).
     let proof w0 := reading.whitespace.consumption &r0.
     match (List.drop.while test.whitespace &r0) with | | c r' end.
     + ex (refusal.reason &e) quodlibet.
     + match (Utf8.test.code.unit &c 0x3a%byte) with | | end.
       * match
-          (List.concatenation.suffix.descent &c0 &l0 &c &r'
-            (List.concatenation.suffix.transitivity (&c0 :: &l0) &r0 (&c :: &r') &a0 &w0))
+          (List.Law.concatenation.suffix.descent &c0 &l0 &c &r'
+            (List.Law.concatenation.suffix.transitivity (&c0 :: &l0) &r0 (&c :: &r') &a0 &w0))
         with | introduction q0 e0 end.
         match (&IH &r' (Exists.introduction &q0 &e0)) with | V _ end.
         leibniz (fuel.unfolding &f &c0 &l0), &e0 in &e.
@@ -4814,12 +4860,12 @@ Proof.
           match (List.drop.while test.whitespace &r2) with | | d r3 end.
           ++ ex (refusal.reason &e) quodlibet.
           ++ match (Utf8.test.code.unit &d 0x2c%byte) with | | end.
-            ** match (List.concatenation.suffix.transitivity &r' &r2 (&d :: &r3) &cv &w2) with
+            ** match (List.Law.concatenation.suffix.transitivity &r' &r2 (&d :: &r3) &cv &w2) with
               | introduction q1 e1 end.
               let proof below
-                := List.concatenation.suffix.transitivity &l0 &r' &r3
+                := List.Law.concatenation.suffix.transitivity &l0 &r' &r3
                     (Exists.introduction &q0 &e0)
-                    (List.concatenation.suffix.transitivity &r' (&d :: &r3) &r3
+                    (List.Law.concatenation.suffix.transitivity &r' (&d :: &r3) &r3
                       (Exists.introduction &q1 &e1)
                       (Exists.introduction (&d :: []) (Identity.reflexivity _))).
               match (&IH &r3 &below) with | _ EM end.
@@ -4848,7 +4894,7 @@ Proof.
               with | q'' | g end |- Em.
               --- ex &e quodlibet.
               --- simpl in &e.
-                leibniz (Result.error.injectivity &e) in &Em.
+                leibniz (Result.Law.error.injectivity &e) in &Em.
                 ipso
                   (&M
                     (++
@@ -4857,16 +4903,16 @@ Proof.
             ** match (Utf8.test.code.unit &d 0x7d%byte) with | | end.
               --- ex &e quodlibet.
               --- ex (refusal.reason &e) quodlibet.
-        -- leibniz (Result.error.injectivity &e) in &Ev.
+        -- leibniz (Result.Law.error.injectivity &e) in &Ev.
           ipso (&V (++ (++ (fuel &f &q0)))%nat_fast &r &Ev).
       * ex (refusal.reason &e) quodlibet.
-  - leibniz (Result.error.injectivity &e) in &Es.
+  - leibniz (Result.Law.error.injectivity &e) in &Es.
     ipso (reading.string.inexhaustibility (List.drop.while test.whitespace (&c0 :: &l0)) &r &Es).
 Qed.
 
-End inexhaustibility. (* Json.reading.value.inexhaustibility *)
+End inexhaustibility. (* Json.Law.reading.value.inexhaustibility *)
 
-(* Json.reading.value.inexhaustibility *)
+(* Json.Law.reading.value.inexhaustibility *)
 Lemma inexhaustibility
   : forall (l : List Utf8) (s : List Utf8), (forsome (q : List Utf8), l = q ++ s) ->
       (forall (f : Nat.Fast) (r : List Utf8),
@@ -4914,64 +4960,17 @@ Proof.
         -- ipso (reading.value.inexhaustibility.elements &c0 &l0 &IH).
         -- ipso (reading.value.inexhaustibility.members &c0 &l0 &IH).
     + simpl in &e.
-      match (List.cons.injectivity &e) with | _ e' end.
+      match (List.Law.cons.injectivity &e) with | _ e' end.
       ipso (&IH &s (Exists.introduction &q' &e')).
 Qed.
 
-End value. (* Json.reading.value *)
+End value. (* Json.Law.reading.value *)
 
-End reading. (* Json.reading *)
+End reading. (* Json.Law.reading *)
 
-(* Reading without fuel. The three readers become one descent, on which of
- * them runs and on what: [Coproduct.left l] reads a value of [l],
- * [Coproduct.right (Coproduct.left l)] the elements after an opening bracket,
- * [Coproduct.right (Coproduct.right l)] the members after an opening brace.
- * A call is measured by twice the length of its list, and one more for the
- * elements, which read their first value on the same list. Each answer comes
- * with the evidence that what follows it is a suffix of [l], which is what
- * lets the next call descend; the readers stand after the laws that evidence
- * is taken from.
- *)
+Module suffix. (* Json.Law.suffix *)
 
-Local Abbreviation Key := (Coproduct (List Utf8) (Coproduct (List Utf8) (List Utf8))).
-
-(* What follows the answer [q] of a reader given [l] is a suffix of [l]. *)
-(* Json.Suffix *)
-(* [forall {A : Type}, List Utf8 -> Result (A * List Utf8) (Error * List Utf8) -> Prop] *)
-Definition Suffix := fun {A : Type} (l : List Utf8)
-    (q : Result (A * List Utf8) (Error * List Utf8)) .
-  forall (v : A) (r : List Utf8),
-    q = Result.Ok (v, r)%prod -> forsome (p : List Utf8), l = p ++ r.
-
-(* Json.measure *)
-(* [Key -> Nat0] *)
-Definition measure := fun (k : Key) .
-  match k with
-  | Coproduct.left l                    =>
-      (Nat0.Fast.convert.into.nat0 (List.length l) + Nat0.Fast.convert.into.nat0 (List.length l))%n0
-  | Coproduct.right (Coproduct.left l)  =>
-      (++ (Nat0.Fast.convert.into.nat0 (List.length l)
-           + Nat0.Fast.convert.into.nat0 (List.length l)))%n0
-  | Coproduct.right (Coproduct.right l) =>
-      (Nat0.Fast.convert.into.nat0 (List.length l) + Nat0.Fast.convert.into.nat0 (List.length l))%n0
-  end.
-
-(* The answer of each reader with the evidence about what follows it. *)
-(* Json.Answer *)
-(* [Key -> Type] *)
-Definition Answer := fun (k : Key) .
-  match k return Type with
-  | Coproduct.left l =>
-      Sigma (Result (Json * List Utf8) (Error * List Utf8)) (Suffix l)
-  | Coproduct.right (Coproduct.left l) =>
-      Sigma (Result (List Json * List Utf8) (Error * List Utf8)) (Suffix l)
-  | Coproduct.right (Coproduct.right l) =>
-      Sigma (Result (List (Utf8.String * Json) * List Utf8) (Error * List Utf8)) (Suffix l)
-  end.
-
-Module suffix. (* Json.suffix *)
-
-(* Json.suffix.refusal *)
+(* Json.Law.suffix.refusal *)
 Lemma refusal
   : forall {A : Type} (l : List Utf8) (w : Error * List Utf8),
       @Suffix A l (Result.Error w).
@@ -4982,7 +4981,7 @@ Proof.
   ex &e quodlibet.
 Qed.
 
-(* Json.suffix.acceptance *)
+(* Json.Law.suffix.acceptance *)
 Lemma acceptance
   : forall {A : Type} (l : List Utf8) (v : A) (r : List Utf8),
       (forsome (p : List Utf8), l = p ++ r) -> Suffix l (Result.Ok (v, r)%prod).
@@ -4990,12 +4989,12 @@ Proof.
   intros A l v r h.
   simpl Suffix in |- *.
   intros v' r' e.
-  match (Product.introduction.injectivity (Result.ok.injectivity &e)) with | _ er end.
+  match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
   leibniz <- &er in |- *.
   ipso &h.
 Qed.
 
-(* Json.suffix.widening *)
+(* Json.Law.suffix.widening *)
 Lemma widening
   : forall {A : Type} (l : List Utf8) (m : List Utf8)
       (q : Result (A * List Utf8) (Error * List Utf8)),
@@ -5004,10 +5003,10 @@ Proof.
   intros A l m q h s.
   simpl Suffix in &s |- *.
   intros v r e.
-  ipso (List.concatenation.suffix.transitivity &l &m &r &h (&s &v &r &e)).
+  ipso (List.Law.concatenation.suffix.transitivity &l &m &r &h (&s &v &r &e)).
 Qed.
 
-(* Json.suffix.mapping *)
+(* Json.Law.suffix.mapping *)
 Lemma mapping
   : forall {A : Type} {B : Type} (f : A -> B) (l : List Utf8) (m : List Utf8)
       (q : Result (A * List Utf8) (Error * List Utf8)),
@@ -5020,68 +5019,68 @@ Proof.
   match &q with | q' | g end.
   - match &q' with | a r0 end.
     simpl in &e.
-    match (Product.introduction.injectivity (Result.ok.injectivity &e)) with | _ er end.
+    match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
     leibniz <- &er in |- *.
     ipso
-      (List.concatenation.suffix.transitivity &l &m &r0 &h
+      (List.Law.concatenation.suffix.transitivity &l &m &r0 &h
         (&s &a &r0 (Identity.reflexivity _))).
   - ex &e quodlibet.
 Qed.
 
-End suffix. (* Json.suffix *)
+End suffix. (* Json.Law.suffix *)
 
-Module measure. (* Json.measure *)
+Module measure. (* Json.Law.measure *)
 
-Module value. (* Json.measure.value *)
+Module value. (* Json.Law.measure.value *)
 
-(* Json.measure.value.elements *)
+(* Json.Law.measure.value.elements *)
 Lemma elements
   : forall (l : List Utf8) (c : Utf8) (r : List Utf8),
       (forsome (p : List Utf8), l = p ++ c :: r) ->
       Induced (<)%n0 measure (Coproduct.right (Coproduct.left r)) (Coproduct.left l).
 Proof.
   intros l c r h.
-  let proof shorter := List.length.suffix.strictness &l &c &r &h.
+  let proof shorter := List.Law.length.suffix.strictness &l &c &r &h.
   mutatis mutandis in &shorter.
-  ipso (Induced.introduction (Nat0.order.doubling _ _ &shorter)).
+  ipso (Induced.Law.introduction (Nat0.Law.order.doubling _ _ &shorter)).
 Qed.
 
-(* Json.measure.value.members *)
+(* Json.Law.measure.value.members *)
 Lemma members
   : forall (l : List Utf8) (c : Utf8) (r : List Utf8),
       (forsome (p : List Utf8), l = p ++ c :: r) ->
       Induced (<)%n0 measure (Coproduct.right (Coproduct.right r)) (Coproduct.left l).
 Proof.
   intros l c r h.
-  let proof shorter := List.length.suffix.strictness &l &c &r &h.
+  let proof shorter := List.Law.length.suffix.strictness &l &c &r &h.
   mutatis mutandis in &shorter.
   ipso
-    (Induced.introduction
-      (Nat0.order.strict.transitivity
-        (Nat0.incrementation.order.extensivity
+    (Induced.Law.introduction
+      (Nat0.Law.order.strict.transitivity
+        (Nat0.Law.incrementation.order.extensivity
           (Nat0.Fast.convert.into.nat0 (List.length &r)
            + Nat0.Fast.convert.into.nat0 (List.length &r))%n0)
-        (Nat0.order.doubling _ _ &shorter))).
+        (Nat0.Law.order.doubling _ _ &shorter))).
 Qed.
 
-End value. (* Json.measure.value *)
+End value. (* Json.Law.measure.value *)
 
-Module elements. (* Json.measure.elements *)
+Module elements. (* Json.Law.measure.elements *)
 
-(* Json.measure.elements.value *)
+(* Json.Law.measure.elements.value *)
 Lemma value
   : forall (l : List Utf8),
       Induced (<)%n0 measure (Coproduct.left l) (Coproduct.right (Coproduct.left l)).
 Proof.
   intros l.
   ipso
-    (Induced.introduction
-      (Nat0.incrementation.order.extensivity
+    (Induced.Law.introduction
+      (Nat0.Law.incrementation.order.extensivity
         (Nat0.Fast.convert.into.nat0 (List.length &l)
          + Nat0.Fast.convert.into.nat0 (List.length &l))%n0)).
 Qed.
 
-(* Json.measure.elements.elements *)
+(* Json.Law.measure.elements.elements *)
 Lemma elements
   : forall (l : List Utf8) (c : Utf8) (r : List Utf8),
       (forsome (p : List Utf8), l = p ++ c :: r) ->
@@ -5089,50 +5088,50 @@ Lemma elements
         (Coproduct.right (Coproduct.left r)) (Coproduct.right (Coproduct.left l)).
 Proof.
   intros l c r h.
-  let proof shorter := List.length.suffix.strictness &l &c &r &h.
+  let proof shorter := List.Law.length.suffix.strictness &l &c &r &h.
   mutatis mutandis in &shorter.
   let proof double
-    := Nat0.order.strict.transitivity
-        (Nat0.incrementation.order.extensivity
+    := Nat0.Law.order.strict.transitivity
+        (Nat0.Law.incrementation.order.extensivity
           (Nat0.Fast.convert.into.nat0 (List.length &r)
            + Nat0.Fast.convert.into.nat0 (List.length &r))%n0)
-        (Nat0.order.doubling _ _ &shorter).
+        (Nat0.Law.order.doubling _ _ &shorter).
   let proof raised
-    := Nat0.addition.order.strict.monotonicity (Nat0.Positive Nat.One) _ _ &double.
+    := Nat0.Law.addition.order.strict.monotonicity (Nat0.Positive Nat.One) _ _ &double.
   leibniz
-    <- (Nat0.incrementation.specification
+    <- (Nat0.Law.incrementation.specification
           (Nat0.Fast.convert.into.nat0 (List.length &r)
            + Nat0.Fast.convert.into.nat0 (List.length &r))%n0),
-    <- (Nat0.incrementation.specification
+    <- (Nat0.Law.incrementation.specification
           (Nat0.Fast.convert.into.nat0 (List.length &l)
            + Nat0.Fast.convert.into.nat0 (List.length &l))%n0)
     in &raised.
-  ipso (Induced.introduction &raised).
+  ipso (Induced.Law.introduction &raised).
 Qed.
 
-End elements. (* Json.measure.elements *)
+End elements. (* Json.Law.measure.elements *)
 
-Module members. (* Json.measure.members *)
+Module members. (* Json.Law.measure.members *)
 
-(* Json.measure.members.value *)
+(* Json.Law.measure.members.value *)
 Lemma value
   : forall (l : List Utf8) (c : Utf8) (r : List Utf8),
       (forsome (p : List Utf8), l = p ++ c :: r) ->
       Induced (<)%n0 measure (Coproduct.left r) (Coproduct.right (Coproduct.right l)).
 Proof.
   intros l c r h.
-  let proof shorter := List.length.suffix.strictness &l &c &r &h.
+  let proof shorter := List.Law.length.suffix.strictness &l &c &r &h.
   mutatis mutandis in &shorter.
   ipso
-    (Induced.introduction
-      (Nat0.order.strict.transitivity
-        (Nat0.incrementation.order.extensivity
+    (Induced.Law.introduction
+      (Nat0.Law.order.strict.transitivity
+        (Nat0.Law.incrementation.order.extensivity
           (Nat0.Fast.convert.into.nat0 (List.length &r)
            + Nat0.Fast.convert.into.nat0 (List.length &r))%n0)
-        (Nat0.order.doubling _ _ &shorter))).
+        (Nat0.Law.order.doubling _ _ &shorter))).
 Qed.
 
-(* Json.measure.members.members *)
+(* Json.Law.measure.members.members *)
 Lemma members
   : forall (l : List Utf8) (c : Utf8) (r : List Utf8),
       (forsome (p : List Utf8), l = p ++ c :: r) ->
@@ -5140,20 +5139,27 @@ Lemma members
         (Coproduct.right (Coproduct.right r)) (Coproduct.right (Coproduct.right l)).
 Proof.
   intros l c r h.
-  let proof shorter := List.length.suffix.strictness &l &c &r &h.
+  let proof shorter := List.Law.length.suffix.strictness &l &c &r &h.
   mutatis mutandis in &shorter.
   ipso
-    (Induced.introduction
-      (Nat0.order.strict.transitivity
-        (Nat0.incrementation.order.extensivity
+    (Induced.Law.introduction
+      (Nat0.Law.order.strict.transitivity
+        (Nat0.Law.incrementation.order.extensivity
           (Nat0.Fast.convert.into.nat0 (List.length &r)
            + Nat0.Fast.convert.into.nat0 (List.length &r))%n0)
-        (Nat0.order.doubling _ _ &shorter))).
+        (Nat0.Law.order.doubling _ _ &shorter))).
 Qed.
 
-End members. (* Json.measure.members *)
+End members. (* Json.Law.measure.members *)
 
-End measure. (* Json.measure *)
+End measure. (* Json.Law.measure *)
+
+End Law1. (* Json.Law *)
+Import Law1.
+
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Json.Law1.equality.reflection) :: known ().
+
 
 Module descend. (* Json.descend *)
 
@@ -5177,7 +5183,7 @@ Definition value := fun (l : List Utf8)
           (suffix.refusal l _)
   | c :: r =>
       fun (w : forsome (p : List Utf8), l = p ++ c :: r) .
-        let below := List.concatenation.suffix.transitivity l (c :: r) r w
+        let below := List.Law.concatenation.suffix.transitivity l (c :: r) r w
                       (Exists.introduction (c :: []) (Identity.reflexivity _)) in
         match Utf8.test.code.unit c 0x5b%byte with
         | true =>
@@ -5196,8 +5202,8 @@ Definition value := fun (l : List Utf8)
                   | true =>
                       Sigma.introduction (Result.Ok (Json.Array [], r')%prod)
                         (suffix.acceptance l (Json.Array []) r'
-                          (List.concatenation.suffix.transitivity l (d :: r') r'
-                            (List.concatenation.suffix.transitivity l r (d :: r') below w')
+                          (List.Law.concatenation.suffix.transitivity l (d :: r') r'
+                            (List.Law.concatenation.suffix.transitivity l r (d :: r') below w')
                             (Exists.introduction (d :: []) (Identity.reflexivity _))))
                   | false =>
                       let s := recurse (Coproduct.right (Coproduct.left r))
@@ -5226,8 +5232,8 @@ Definition value := fun (l : List Utf8)
                       | true =>
                           Sigma.introduction (Result.Ok (Json.Object [], r')%prod)
                             (suffix.acceptance l (Json.Object []) r'
-                              (List.concatenation.suffix.transitivity l (d :: r') r'
-                                (List.concatenation.suffix.transitivity l r (d :: r') below w')
+                              (List.Law.concatenation.suffix.transitivity l (d :: r') r'
+                                (List.Law.concatenation.suffix.transitivity l r (d :: r') below w')
                                 (Exists.introduction (d :: []) (Identity.reflexivity _))))
                       | false =>
                           let s := recurse (Coproduct.right (Coproduct.right r))
@@ -5277,8 +5283,8 @@ Definition elements := fun (l : List Utf8)
                 (suffix.refusal l _)
         | c :: r' =>
             fun (w : forsome (p : List Utf8), r = p ++ c :: r') .
-              let hc := List.concatenation.suffix.transitivity l r (c :: r') hr w in
-              let below := List.concatenation.suffix.transitivity l (c :: r') r' hc
+              let hc := List.Law.concatenation.suffix.transitivity l r (c :: r') hr w in
+              let below := List.Law.concatenation.suffix.transitivity l (c :: r') r' hc
                             (Exists.introduction (c :: []) (Identity.reflexivity _)) in
               match Utf8.test.code.unit c 0x2c%byte with
               | true =>
@@ -5323,7 +5329,7 @@ Definition members := fun (l : List Utf8)
         Sigma.introduction (Result.Error e) (suffix.refusal l e)
   | Result.Ok (Product.introduction n r) =>
       fun (h : Suffix (List.drop.while test.whitespace l) (Result.Ok (n, r)%prod)) .
-        let hr := List.concatenation.suffix.transitivity l (List.drop.while test.whitespace l) r
+        let hr := List.Law.concatenation.suffix.transitivity l (List.drop.while test.whitespace l) r
                     (reading.whitespace.consumption l) (h n r (Identity.reflexivity _)) in
         match List.drop.while test.whitespace r as m
           return
@@ -5336,7 +5342,7 @@ Definition members := fun (l : List Utf8)
                 (suffix.refusal l _)
         | c :: r' =>
             fun (w : forsome (p : List Utf8), r = p ++ c :: r') .
-              let hc := List.concatenation.suffix.transitivity l r (c :: r') hr w in
+              let hc := List.Law.concatenation.suffix.transitivity l r (c :: r') hr w in
               match Utf8.test.code.unit c 0x3a%byte with
               | false =>
                   Sigma.introduction
@@ -5344,7 +5350,7 @@ Definition members := fun (l : List Utf8)
                     (suffix.refusal l _)
               | true =>
                   let s := recurse (Coproduct.left r') (measure.members.value l c r' hc) in
-                  let below := List.concatenation.suffix.transitivity l (c :: r') r' hc
+                  let below := List.Law.concatenation.suffix.transitivity l (c :: r') r' hc
                                 (Exists.introduction (c :: []) (Identity.reflexivity _)) in
                   match Sigma.witness s as q
                     return
@@ -5357,7 +5363,7 @@ Definition members := fun (l : List Utf8)
                         Sigma.introduction (Result.Error e) (suffix.refusal l e)
                   | Result.Ok (Product.introduction v r'') =>
                       fun (h' : Suffix r' (Result.Ok (v, r'')%prod)) .
-                        let hv := List.concatenation.suffix.transitivity l r' r'' below
+                        let hv := List.Law.concatenation.suffix.transitivity l r' r'' below
                                     (h' v r'' (Identity.reflexivity _)) in
                         match List.drop.while test.whitespace r'' as m
                           return
@@ -5373,9 +5379,9 @@ Definition members := fun (l : List Utf8)
                                 (suffix.refusal l _)
                         | d :: r''' =>
                             fun (w' : forsome (p : List Utf8), r'' = p ++ d :: r''') .
-                              let hd := List.concatenation.suffix.transitivity l r'' (d :: r''')
+                              let hd := List.Law.concatenation.suffix.transitivity l r'' (d :: r''')
                                           hv w' in
-                              let rest := List.concatenation.suffix.transitivity l (d :: r''')
+                              let rest := List.Law.concatenation.suffix.transitivity l (d :: r''')
                                             r''' hd
                                             (Exists.introduction (d :: [])
                                               (Identity.reflexivity _)) in
@@ -5519,15 +5525,17 @@ End from. (* Json.convert.from *)
 
 End convert. (* Json.convert *)
 
-Module descent. (* Json.descent *)
+Module Law2. (* Json.Law *)
+
+Module descent. (* Json.Law.descent *)
 
 (* The descent gives what the readers on fuel give, on every accessibility
  * proof and every fuel of [fuel]: the three at once, each calling the
  * others on a suffix, as [reading.value.invariance] runs.
  *)
-Module agreement. (* Json.descent.agreement *)
+Module agreement. (* Json.Law.descent.agreement *)
 
-(* Json.descent.agreement.value *)
+(* Json.Law.descent.agreement.value *)
 Lemma value
   : forall (c0 : Utf8) (l0 : List Utf8),
       (forall (s : List Utf8), (forsome (q : List Utf8), l0 = q ++ s) ->
@@ -5547,7 +5555,7 @@ Lemma value
         = read.value (fuel f (c0 :: l0)) (c0 :: l0).
 Proof.
   intros c0 l0 IH a f.
-  leibniz (Accessible.recursion.unfolding descend.step (Coproduct.left (&c0 :: &l0)) &a) in |- *.
+  leibniz (Accessible.Law.recursion.unfolding descend.step (Coproduct.left (&c0 :: &l0)) &a) in |- *.
   leibniz (fuel.unfolding &f &c0 &l0) in |- *.
   leibniz (reading.value.unfolding (++ (fuel &f &l0))%nat_fast (&c0 :: &l0)) in |- *.
   simpl descend.step at 1 in |- *.
@@ -5559,7 +5567,7 @@ Proof.
   - intro w.
     quod idem est.
   - intro w.
-    match (List.concatenation.suffix.descent &c0 &l0 &c &r &w) with | introduction q0 e0 end.
+    match (List.Law.concatenation.suffix.descent &c0 &l0 &c &r &w) with | introduction q0 e0 end.
     match (&IH &r (Exists.introduction &q0 &e0)) with | _ EM end.
     match &EM with | E M end.
     lemma supply : fuel &f &l0 = fuel (fuel &f &q0) &r.
@@ -5603,7 +5611,7 @@ Proof.
       * quod idem est.
 Qed.
 
-(* Json.descent.agreement.elements *)
+(* Json.Law.descent.agreement.elements *)
 Lemma elements
   : forall (c0 : Utf8) (l0 : List Utf8),
       (forall (s : List Utf8), (forsome (q : List Utf8), l0 = q ++ s) ->
@@ -5626,7 +5634,7 @@ Proof.
   intros c0 l0 IH a f.
   let proof V := descent.agreement.value &c0 &l0 &IH.
   leibniz
-    (Accessible.recursion.unfolding descend.step (Coproduct.right (Coproduct.left (&c0 :: &l0))) &a)
+    (Accessible.Law.recursion.unfolding descend.step (Coproduct.right (Coproduct.left (&c0 :: &l0))) &a)
     in |- *.
   leibniz (reading.elements.unfolding (fuel &f (&c0 :: &l0)) (&c0 :: &l0)) in |- *.
   simpl descend.step at 1 in |- *.
@@ -5657,8 +5665,8 @@ Proof.
             &v &r (Identity.reflexivity (Result.Ok (&v, &r)%prod))
         in |- *.
       match (Utf8.test.code.unit &c 0x2c%byte) with | | end.
-      * let proof hc := List.concatenation.suffix.transitivity (&c0 :: &l0) &r (&c :: &r') &hr &w.
-        match (List.concatenation.suffix.descent &c0 &l0 &c &r' &hc) with
+      * let proof hc := List.Law.concatenation.suffix.transitivity (&c0 :: &l0) &r (&c :: &r') &hr &w.
+        match (List.Law.concatenation.suffix.descent &c0 &l0 &c &r' &hc) with
         | introduction q0 e0
         end.
         match (&IH &r' (Exists.introduction &q0 &e0)) with | _ EM end.
@@ -5678,7 +5686,7 @@ Proof.
           (&E
             (Accessible.descend &a
               (measure.elements.elements (&c0 :: &l0) &c &r'
-                (List.concatenation.suffix.transitivity (&c0 :: &l0) &r (&c :: &r') &hr &w)))
+                (List.Law.concatenation.suffix.transitivity (&c0 :: &l0) &r (&c :: &r') &hr &w)))
             (++ (fuel &f &q0))%nat_fast)
           in |- *.
         quod idem est.
@@ -5691,7 +5699,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* Json.descent.agreement.members *)
+(* Json.Law.descent.agreement.members *)
 Lemma members
   : forall (c0 : Utf8) (l0 : List Utf8),
       (forall (s : List Utf8), (forsome (q : List Utf8), l0 = q ++ s) ->
@@ -5715,7 +5723,7 @@ Lemma members
 Proof.
   intros c0 l0 IH a f.
   leibniz
-    (Accessible.recursion.unfolding descend.step (Coproduct.right (Coproduct.right (&c0 :: &l0))) &a)
+    (Accessible.Law.recursion.unfolding descend.step (Coproduct.right (Coproduct.right (&c0 :: &l0))) &a)
     in |- *.
   leibniz (reading.members.unfolding (fuel &f (&c0 :: &l0)) (&c0 :: &l0)) in |- *.
   simpl descend.step at 1 in |- *.
@@ -5734,13 +5742,13 @@ Proof.
       quod idem est.
     + intro w'.
       let hr
-        := List.concatenation.suffix.transitivity (&c0 :: &l0) (List.drop.while test.whitespace (&c0 :: &l0)) &r
+        := List.Law.concatenation.suffix.transitivity (&c0 :: &l0) (List.drop.while test.whitespace (&c0 :: &l0)) &r
             (reading.whitespace.consumption (&c0 :: &l0))
             (&w &n &r (Identity.reflexivity (Result.Ok (&n, &r)%prod)))
         in |- *.
-      let hc := List.concatenation.suffix.transitivity (&c0 :: &l0) &r (&c :: &r') &hr &w' in |- *.
+      let hc := List.Law.concatenation.suffix.transitivity (&c0 :: &l0) &r (&c :: &r') &hr &w' in |- *.
       match (Utf8.test.code.unit &c 0x3a%byte) with | | end.
-      * match (List.concatenation.suffix.descent &c0 &l0 &c &r' &hc) with
+      * match (List.Law.concatenation.suffix.descent &c0 &l0 &c &r' &hc) with
         | introduction q0 e0
         end.
         match (&IH &r' (Exists.introduction &q0 &e0)) with | V _ end.
@@ -5779,26 +5787,26 @@ Proof.
             quod idem est.
           ++ intro w2.
             let below
-              := List.concatenation.suffix.transitivity (&c0 :: &l0) (&c :: &r') &r' &hc
+              := List.Law.concatenation.suffix.transitivity (&c0 :: &l0) (&c :: &r') &r' &hc
                   (Exists.introduction (&c :: []) (Identity.reflexivity (&c :: &r')))
               in |- *.
             let hv
-              := List.concatenation.suffix.transitivity (&c0 :: &l0) &r' &r'' &below
+              := List.Law.concatenation.suffix.transitivity (&c0 :: &l0) &r' &r'' &below
                   (Sigma.evidence
                     (@Sigma.introduction _ (Suffix &r') (Result.Ok (&v, &r'')%prod) &e)
                     &v &r'' (Identity.reflexivity (Result.Ok (&v, &r'')%prod)))
               in |- *.
             let hd
-              := List.concatenation.suffix.transitivity (&c0 :: &l0) &r'' (&d :: &r''') &hv &w2
+              := List.Law.concatenation.suffix.transitivity (&c0 :: &l0) &r'' (&d :: &r''') &hv &w2
               in |- *.
             match (Utf8.test.code.unit &d 0x2c%byte) with | | end.
-            ** match (List.concatenation.suffix.descent &c0 &l0 &d &r''' &hd) with
+            ** match (List.Law.concatenation.suffix.descent &c0 &l0 &d &r''' &hd) with
               | introduction q1 e1
               end.
               match (&IH &r''' (Exists.introduction &q1 &e1)) with | _ EM end.
               match &EM with | _ M end.
               let proof hp
-                := List.concatenation.suffix.transitivity &r' &r'' (&d :: &r''')
+                := List.Law.concatenation.suffix.transitivity &r' &r'' (&d :: &r''')
                     (&e &v &r'' (Identity.reflexivity _)) &w2.
               match &hp with | introduction p3 e3 end.
               lemma supply'
@@ -5844,9 +5852,9 @@ Proof.
     quod idem est.
 Qed.
 
-End agreement. (* Json.descent.agreement *)
+End agreement. (* Json.Law.descent.agreement *)
 
-(* Json.descent.agreement *)
+(* Json.Law.descent.agreement *)
 Lemma agreement
   : forall (l : List Utf8) (s : List Utf8), (forsome (q : List Utf8), l = q ++ s) ->
       (forall (a : Accessible (Induced (<)%n0 measure) (Coproduct.left s)) (f : Nat.Fast),
@@ -5870,7 +5878,7 @@ Proof.
       leibniz <- &e in |- *.
       divide et impera.
       * intros a f.
-        leibniz (Accessible.recursion.unfolding descend.step (Coproduct.left []) &a) in |- *.
+        leibniz (Accessible.Law.recursion.unfolding descend.step (Coproduct.left []) &a) in |- *.
         match (fuel.decomposition (fuel &f []) read.exhausted) with | introduction R d end.
         simpl read.value in |- *.
         leibniz &d in |- *.
@@ -5878,12 +5886,12 @@ Proof.
       * divide et impera.
         -- intros a f.
           leibniz
-            (Accessible.recursion.unfolding descend.step (Coproduct.right (Coproduct.left [])) &a)
+            (Accessible.Law.recursion.unfolding descend.step (Coproduct.right (Coproduct.left [])) &a)
             in |- *.
           simpl descend.step at 1 in |- *.
           simpl descend.step.elements in |- *.
           leibniz
-            (Accessible.recursion.unfolding descend.step (Coproduct.left [])
+            (Accessible.Law.recursion.unfolding descend.step (Coproduct.left [])
               (Accessible.descend &a (measure.elements.value [])))
             in |- *.
           leibniz (reading.elements.unfolding (fuel &f []) []) in |- *.
@@ -5893,7 +5901,7 @@ Proof.
           quod idem est.
         -- intros a f.
           leibniz
-            (Accessible.recursion.unfolding descend.step (Coproduct.right (Coproduct.right [])) &a)
+            (Accessible.Law.recursion.unfolding descend.step (Coproduct.right (Coproduct.right [])) &a)
             in |- *.
           leibniz (reading.members.unfolding (fuel &f []) []) in |- *.
           quod idem est.
@@ -5909,21 +5917,21 @@ Proof.
         -- ipso (descent.agreement.elements &c0 &l0 &IH).
         -- ipso (descent.agreement.members &c0 &l0 &IH).
     + simpl in &e.
-      match (List.cons.injectivity &e) with | _ e' end.
+      match (List.Law.cons.injectivity &e) with | _ e' end.
       ipso (&IH &s (Exists.introduction &q' &e')).
 Qed.
 
-End descent. (* Json.descent *)
+End descent. (* Json.Law.descent *)
 
-Module conversion. (* Json.conversion *)
+Module conversion. (* Json.Law.conversion *)
 
-Module utf8. (* Json.conversion.utf8 *)
+Module utf8. (* Json.Law.conversion.utf8 *)
 
-Module string. (* Json.conversion.utf8.string *)
+Module string. (* Json.Law.conversion.utf8.string *)
 
-Module fast. (* Json.conversion.utf8.string.fast *)
+Module fast. (* Json.Law.conversion.utf8.string.fast *)
 
-(* Json.conversion.utf8.string.fast.section *)
+(* Json.Law.conversion.utf8.string.fast.section *)
 Theorem section : forall (v : Json), convert.from.utf8.string.fast (convert.into.utf8.string v) = Result.Ok v.
 Proof.
   intro v.
@@ -5952,7 +5960,7 @@ Proof.
         end.
   { quod idem est. }
   leibniz &unfolded in |- *.
-  leibniz <- (List.concatenation.right.identity (Utf8.String.convert.into.list (convert.into.utf8.string &v))) in |- *.
+  leibniz <- (List.Law.concatenation.right.identity (Utf8.String.convert.into.list (convert.into.utf8.string &v))) in |- *.
   leibniz
     (reading.value.inversion &v 1%nat_fast [] (Identity.reflexivity _) (Identity.reflexivity _)
       (Identity.reflexivity _))
@@ -5963,7 +5971,7 @@ Qed.
 (* The fuel [convert.from.utf8.string.fast] reads on is always enough: no text is
  * refused for want of it.
  *)
-(* Json.conversion.utf8.string.fast.inexhaustibility *)
+(* Json.Law.conversion.utf8.string.fast.inexhaustibility *)
 Theorem inexhaustibility
   : forall (s : Utf8.String) (n : Nat0.Fast),
       ~ (convert.from.utf8.string.fast s = Result.Error (Error.OutOfFuel, n)%prod).
@@ -6012,10 +6020,10 @@ Proof.
     ipso (&V 1%nat_fast &r &E).
 Qed.
 
-End fast. (* Json.conversion.utf8.string.fast *)
+End fast. (* Json.Law.conversion.utf8.string.fast *)
 
 (* The descent and the fuel read every text alike. *)
-(* Json.conversion.utf8.string.agreement *)
+(* Json.Law.conversion.utf8.string.agreement *)
 Theorem agreement : forall (s : Utf8.String), convert.from.utf8.string s = convert.from.utf8.string.fast s.
 Proof.
   intro s.
@@ -6042,7 +6050,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Json.conversion.utf8.string.section *)
+(* Json.Law.conversion.utf8.string.section *)
 Theorem section : forall (v : Json), convert.from.utf8.string (convert.into.utf8.string v) = Result.Ok v.
 Proof.
   intro v.
@@ -6052,7 +6060,7 @@ Proof.
 Qed.
 
 (* The descent runs on no fuel, so no text is refused for want of it. *)
-(* Json.conversion.utf8.string.inexhaustibility *)
+(* Json.Law.conversion.utf8.string.inexhaustibility *)
 Theorem inexhaustibility
   : forall (s : Utf8.String) (n : Nat0.Fast),
       ~ (convert.from.utf8.string s = Result.Error (Error.OutOfFuel, n)%prod).
@@ -6062,16 +6070,21 @@ Proof.
   ipso (conversion.utf8.string.fast.inexhaustibility &s &n &e).
 Qed.
 
-End string. (* Json.conversion.utf8.string *)
+End string. (* Json.Law.conversion.utf8.string *)
 
-End utf8. (* Json.conversion.utf8 *)
+End utf8. (* Json.Law.conversion.utf8 *)
 
-End conversion. (* Json.conversion *)
+End conversion. (* Json.Law.conversion *)
+
+End Law2. (* Json.Law *)
+Import Law2.
+
+Module Law := Law1 <+ Law2. (* Json.Law *)
 
 Instance Json_comparable
   : Comparable T :=
   {| Comparable.equal_to := equal_to
-   ; Comparable.reflection := equality.reflection |}.
+   ; Comparable.reflection := Json.Law.equality.reflection |}.
 
 End Json. (* Json *)
 

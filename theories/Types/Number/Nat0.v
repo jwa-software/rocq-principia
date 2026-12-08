@@ -624,9 +624,27 @@ Definition fibonacci := fun (n : Nat0) .
   | + p => Product.first (fibonacci_pair p)
   end.
 
-Module positive. (* Nat0.positive *)
+Module gcd. (* Nat0.gcd *)
 
-(* Nat0.positive.injectivity *)
+(* [gcd] with its [+] taken off. [gcd a (+ q)] is never [0], so the [0] arm
+ * is never taken; it answers [Nat.One], not [q], so that the arm reads the
+ * same whatever the arguments, which [recurrence] needs.
+ *)
+(* [Nat0 -> Nat -> Nat] *)
+(* Nat0.gcd.nat *)
+Definition nat := fun (a : Nat0) (q : Nat) .
+  match gcd a (+ q) with
+  | 0   => Nat.One
+  | + g => g
+  end.
+
+End gcd. (* Nat0.gcd *)
+
+Module Law1. (* Nat0.Law *)
+
+Module positive. (* Nat0.Law.positive *)
+
+(* Nat0.Law.positive.injectivity *)
 Theorem injectivity
   : forall {m : Nat} {n : Nat}, (+ m) = + n -> m = n.
 Proof.
@@ -636,9 +654,9 @@ Proof.
   ipso e'.
 Qed.
 
-Module order. (* Nat0.positive.order *)
+Module order. (* Nat0.Law.positive.order *)
 
-(* Nat0.positive.order.embedding *)
+(* Nat0.Law.positive.order.embedding *)
 Lemma embedding
   : forall (m : Nat) (n : Nat),
       LessThan (+ m) (+ n) <-> Nat.LessThan m n.
@@ -663,7 +681,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* Nat0.positive.order.positivity *)
+(* Nat0.Law.positive.order.positivity *)
 Theorem positivity : forall (n : Nat), 0 < (+ n).
 Proof.
   intro n.
@@ -672,20 +690,20 @@ Proof.
   quod idem est.
 Qed.
 
-End order. (* Nat0.positive.order *)
+End order. (* Nat0.Law.positive.order *)
 
-End positive. (* Nat0.positive *)
+End positive. (* Nat0.Law.positive *)
 
-Module incrementation. (* Nat0.incrementation *)
+Module incrementation. (* Nat0.Law.incrementation *)
 
-(* Nat0.incrementation.specification *)
+(* Nat0.Law.incrementation.specification *)
 Lemma specification : forall (n : Nat0), (++ n) = (+ Nat.One) + n.
 Proof.
   intros n.
   match n with | | p end; simpl in |- *; quod idem est.
 Qed.
 
-(* Nat0.incrementation.injectivity *)
+(* Nat0.Law.incrementation.injectivity *)
 Theorem injectivity : forall {m : Nat0} {n : Nat0}, (++ m) = ++ n -> m = n.
 Proof.
   intros m n e.
@@ -698,25 +716,25 @@ Proof.
     let proof e' := positive.injectivity &e.
     ex &e' quodlibet.
   - simpl Nat.increment in &e.
-    let proof e' := Nat.successor.injectivity (positive.injectivity &e).
+    let proof e' := Nat.Law.successor.injectivity (positive.injectivity &e).
     leibniz &e' in |- *.
     quod idem est.
 Qed.
 
-Module order. (* Nat0.incrementation.order *)
+Module order. (* Nat0.Law.incrementation.order *)
 
-(* Nat0.incrementation.order.extensivity *)
+(* Nat0.Law.incrementation.order.extensivity *)
 Theorem extensivity : forall (n : Nat0), n < ++ n.
 Proof.
   intros n.
   simpl ( _ < _ ) in |- *.
   exists Nat.One.
   match &n with | | p end; simpl in |- *; try? [quod idem est].
-  leibniz (Nat.addition.commutativity &p Nat.One) in |- *.
+  leibniz (Nat.Law.addition.commutativity &p Nat.One) in |- *.
   quod idem est.
 Qed.
 
-(* Nat0.incrementation.order.positivity *)
+(* Nat0.Law.incrementation.order.positivity *)
 Theorem positivity : forall (n : Nat0), 0 < ++ n.
 Proof.
   intros n.
@@ -728,13 +746,13 @@ Proof.
     quod idem est.
 Qed.
 
-End order. (* Nat0.incrementation.order *)
+End order. (* Nat0.Law.incrementation.order *)
 
-End incrementation. (* Nat0.incrementation *)
+End incrementation. (* Nat0.Law.incrementation *)
 
-Module addition. (* Nat0.addition *)
+Module addition. (* Nat0.Law.addition *)
 
-(* Nat0.addition.associativity *)
+(* Nat0.Law.addition.associativity *)
 Theorem associativity
   : forall (l : Nat0) (m : Nat0) (n : Nat0),
     (l + m) + n = l + (m + n).
@@ -744,31 +762,31 @@ Proof.
   match &m with | | m' end; try? [quod idem est].
   match &n with | | n' end; try? [quod idem est].
   simpl in |- *.
-  leibniz (Nat.addition.associativity l' m' n') in |- *.
+  leibniz (Nat.Law.addition.associativity l' m' n') in |- *.
   quod idem est.
 Qed.
 
-(* Nat0.addition.commutativity *)
+(* Nat0.Law.addition.commutativity *)
 Theorem commutativity
   : forall (m : Nat0) (n : Nat0), m + n = n + m.
 Proof.
   intros m n.
   match m with | | m' end; match n with | | n' end; try? [quod idem est].
   simpl in |- *.
-  leibniz (Nat.addition.commutativity m' n') in |- *.
+  leibniz (Nat.Law.addition.commutativity m' n') in |- *.
   quod idem est.
 Qed.
 
-Module left. (* Nat0.addition.left *)
+Module left. (* Nat0.Law.addition.left *)
 
-(* Nat0.addition.left.identity *)
+(* Nat0.Law.addition.left.identity *)
 Theorem identity : forall (n : Nat0), 0 + n = n.
 Proof.
   intro n.
   quod idem est.
 Qed.
 
-(* Nat0.addition.left.cancellation *)
+(* Nat0.Law.addition.left.cancellation *)
 Theorem cancellation
   : forall {n : Nat0} {m : Nat0} {k : Nat0},
       n + m = n + k -> m = k.
@@ -786,9 +804,9 @@ Proof.
       let proof e
         := symm (positive.injectivity e).
       leibniz
-        (Nat.addition.commutativity n' k') in e.
+        (Nat.Law.addition.commutativity n' k') in e.
       let proof h
-        := Nat.addition.identity.absence k' n'.
+        := Nat.Law.addition.identity.absence k' n'.
       simpl (~ _) in h.
       modus ponens h, e |- falso.
       ex falso quodlibet.
@@ -797,9 +815,9 @@ Proof.
       let proof e
         := positive.injectivity e.
       leibniz
-        (Nat.addition.commutativity n' m') in e.
+        (Nat.Law.addition.commutativity n' m') in e.
       let proof h
-        := Nat.addition.identity.absence m' n'.
+        := Nat.Law.addition.identity.absence m' n'.
       simpl (~ _) in h.
       modus ponens h, e |- falso.
       ex falso quodlibet.
@@ -808,12 +826,12 @@ Proof.
       let proof e
         := positive.injectivity e.
       let proof e
-        := Nat.addition.left.cancellation e.
+        := Nat.Law.addition.left.cancellation e.
       leibniz e in |- *.
       quod idem est.
 Qed.
 
-(* Nat0.addition.left.commutativity *)
+(* Nat0.Law.addition.left.commutativity *)
 Lemma commutativity
   : forall (l : Nat0) (m : Nat0) (n : Nat0),
       l + (m + n) = m + (l + n).
@@ -825,11 +843,11 @@ Proof.
   quod idem est.
 Qed.
 
-End left. (* Nat0.addition.left *)
+End left. (* Nat0.Law.addition.left *)
 
-Module right. (* Nat0.addition.right *)
+Module right. (* Nat0.Law.addition.right *)
 
-(* Nat0.addition.right.identity *)
+(* Nat0.Law.addition.right.identity *)
 Theorem identity : forall (n : Nat0), n + 0 = n.
 Proof.
   intro n.
@@ -837,7 +855,7 @@ Proof.
   ipso (addition.left.identity &n).
 Qed.
 
-(* Nat0.addition.right.cancellation *)
+(* Nat0.Law.addition.right.cancellation *)
 Theorem cancellation
   : forall {m : Nat0} {k : Nat0} {n : Nat0},
       m + n = k + n -> m = k.
@@ -848,9 +866,9 @@ Proof.
   ipso (addition.left.cancellation e).
 Qed.
 
-Module identity. (* Nat0.addition.right.identity *)
+Module identity. (* Nat0.Law.addition.right.identity *)
 
-(* Nat0.addition.right.identity.absence *)
+(* Nat0.Law.addition.right.identity.absence *)
 Lemma absence
   : forall (m : Nat0) (n : Nat), ~ (m + (+ n) = 0).
 Proof.
@@ -865,11 +883,11 @@ Proof.
     ex e quodlibet.
 Qed.
 
-End identity. (* Nat0.addition.right.identity *)
+End identity. (* Nat0.Law.addition.right.identity *)
 
-Module order. (* Nat0.addition.right.order *)
+Module order. (* Nat0.Law.addition.right.order *)
 
-(* Nat0.addition.right.order.extensivity *)
+(* Nat0.Law.addition.right.order.extensivity *)
 Theorem extensivity
   : forall (m : Nat0) (n : Nat0), n <= m + n.
 Proof.
@@ -887,7 +905,7 @@ Proof.
     ipso (disjoin _, facto).
 Qed.
 
-(* Nat0.addition.right.order.positivity *)
+(* Nat0.Law.addition.right.order.positivity *)
 Theorem positivity
   : forall (n : Nat0) (k : Nat), 0 < n + (+ k).
 Proof.
@@ -902,11 +920,11 @@ Proof.
     quod idem est.
 Qed.
 
-End order. (* Nat0.addition.right.order *)
+End order. (* Nat0.Law.addition.right.order *)
 
-End right. (* Nat0.addition.right *)
+End right. (* Nat0.Law.addition.right *)
 
-(* Nat0.addition.identity *)
+(* Nat0.Law.addition.identity *)
 Theorem identity
   : forall (n : Nat0), (0 + n = n) /\ (n + 0 = n).
 Proof.
@@ -916,7 +934,7 @@ Proof.
   - ipso (addition.right.identity &n).
 Qed.
 
-(* Nat0.addition.cancellativity *)
+(* Nat0.Law.addition.cancellativity *)
 Theorem cancellativity
   : forall (m : Nat0) (n : Nat0) (k : Nat0),
     (m + n = m + k -> n = k) /\ (m + n = k + n -> m = k).
@@ -927,7 +945,7 @@ Proof.
   - ipso (@addition.right.cancellation m k n).
 Qed.
 
-(* Nat0.addition.interchange *)
+(* Nat0.Law.addition.interchange *)
 Theorem interchange
   : forall (a : Nat0) (b : Nat0) (c : Nat0) (d : Nat0),
       (a + b) + (c + d) = (a + c) + (b + d).
@@ -939,7 +957,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Nat0.addition.conicality *)
+(* Nat0.Law.addition.conicality *)
 Theorem conicality
   : forall (m : Nat0) (n : Nat0), m + n = 0 -> m = 0 /\ n = 0.
 Proof.
@@ -948,15 +966,15 @@ Proof.
   divide et impera; quod idem est.
 Qed.
 
-Module order. (* Nat0.addition.order *)
+Module order. (* Nat0.Law.addition.order *)
 
-Module strict. (* Nat0.addition.order.strict *)
+Module strict. (* Nat0.Law.addition.order.strict *)
 
 (* "Strict" names the order preserved, not a direction: a strictly monotone
  * function carries [<] to [<] (equality excluded), a monotone one [<=] to
  * [<=].
  *)
-(* Nat0.addition.order.strict.monotonicity *)
+(* Nat0.Law.addition.order.strict.monotonicity *)
 Theorem monotonicity
   : forall (k : Nat0) (m : Nat0) (n : Nat0), m < n -> k + m < k + n.
 Proof.
@@ -970,7 +988,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Nat0.addition.order.strict.cancellation *)
+(* Nat0.Law.addition.order.strict.cancellation *)
 Theorem cancellation
   : forall (k : Nat0) (m : Nat0) (n : Nat0), k + m < k + n -> m < n.
 Proof.
@@ -983,9 +1001,9 @@ Proof.
   ipso (addition.left.cancellation e).
 Qed.
 
-End strict. (* Nat0.addition.order.strict *)
+End strict. (* Nat0.Law.addition.order.strict *)
 
-(* Nat0.addition.order.monotonicity *)
+(* Nat0.Law.addition.order.monotonicity *)
 Theorem monotonicity
   : forall (k : Nat0) (m : Nat0) (n : Nat0), m <= n -> k + m <= k + n.
 Proof.
@@ -999,7 +1017,7 @@ Proof.
     ipso (disjoin _, (addition.order.strict.monotonicity k m n &lt)).
 Qed.
 
-(* Nat0.addition.order.cancellation *)
+(* Nat0.Law.addition.order.cancellation *)
 Theorem cancellation
   : forall (k : Nat0) (m : Nat0) (n : Nat0), k + m <= k + n -> m <= n.
 Proof.
@@ -1011,7 +1029,7 @@ Proof.
 Qed.
 
 (* Both sums move up by the two gaps, the gap of [a + b] below [c + d] being their sum. *)
-(* Nat0.addition.order.accumulation *)
+(* Nat0.Law.addition.order.accumulation *)
 Theorem accumulation
   : forall (a : Nat0) (b : Nat0) (c : Nat0) (d : Nat0), a <= c -> b <= d -> a + b <= c + d.
 Proof.
@@ -1050,24 +1068,24 @@ Proof.
       ipso (disjoin _, &strict).
 Qed.
 
-End order. (* Nat0.addition.order *)
+End order. (* Nat0.Law.addition.order *)
 
-End addition. (* Nat0.addition *)
+End addition. (* Nat0.Law.addition *)
 
-Module multiplication. (* Nat0.multiplication *)
+Module multiplication. (* Nat0.Law.multiplication *)
 
-(* Nat0.multiplication.commutativity *)
+(* Nat0.Law.multiplication.commutativity *)
 Theorem commutativity
   : forall (m : Nat0) (n : Nat0), m * n = n * m.
 Proof.
   intros m n.
   match m with | | m' end; match n with | | n' end; try? [quod idem est].
   simpl in |- *.
-  leibniz (Nat.multiplication.commutativity m' n') in |- *.
+  leibniz (Nat.Law.multiplication.commutativity m' n') in |- *.
   quod idem est.
 Qed.
 
-(* Nat0.multiplication.associativity *)
+(* Nat0.Law.multiplication.associativity *)
 Theorem associativity
   : forall (l : Nat0) (m : Nat0) (n : Nat0), (l * m) * n = l * (m * n).
 Proof.
@@ -1076,11 +1094,11 @@ Proof.
   match m with | | m' end; try? [quod idem est].
   match n with | | n' end; try? [quod idem est].
   simpl in |- *.
-  leibniz (Nat.multiplication.associativity l' m' n') in |- *.
+  leibniz (Nat.Law.multiplication.associativity l' m' n') in |- *.
   quod idem est.
 Qed.
 
-(* Nat0.multiplication.annihilation *)
+(* Nat0.Law.multiplication.annihilation *)
 Theorem annihilation
   : forall (n : Nat0), (0 * n = 0) /\ (n * 0 = 0).
 Proof.
@@ -1090,7 +1108,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Nat0.multiplication.integrality *)
+(* Nat0.Law.multiplication.integrality *)
 Theorem integrality
   : forall (m : Nat0) (n : Nat0), m * n = 0 -> m = 0 \/ n = 0.
 Proof.
@@ -1101,7 +1119,7 @@ Proof.
     ipso (disjoin _, (refl 0)).
 Qed.
 
-(* Nat0.multiplication.interchange *)
+(* Nat0.Law.multiplication.interchange *)
 Theorem interchange
   : forall (a : Nat0) (b : Nat0) (c : Nat0) (d : Nat0), (a * b) * (c * d) = (a * c) * (b * d).
 Proof.
@@ -1114,16 +1132,16 @@ Proof.
     = (&a * &c) * (&b * &d)   per multiplication.associativity &a &c (&b * &d).
 Qed.
 
-Module left. (* Nat0.multiplication.left *)
+Module left. (* Nat0.Law.multiplication.left *)
 
-(* Nat0.multiplication.left.identity *)
+(* Nat0.Law.multiplication.left.identity *)
 Lemma identity : forall (n : Nat0), (+ Nat.One) * n = n.
 Proof.
   intros n.
   match n with | | n' end; quod idem est.
 Qed.
 
-(* Nat0.multiplication.left.commutativity *)
+(* Nat0.Law.multiplication.left.commutativity *)
 Theorem commutativity : forall (a : Nat0) (b : Nat0) (c : Nat0), a * (b * c) = b * (a * c).
 Proof.
   intros a b c.
@@ -1134,7 +1152,7 @@ Proof.
 Qed.
 
 (* A positive factor is [+ c], and [c * p = c * q] in [Nat] gives [p = q]. *)
-(* Nat0.multiplication.left.cancellation *)
+(* Nat0.Law.multiplication.left.cancellation *)
 Theorem cancellation
   : forall (k : Nat0) (m : Nat0) (n : Nat0), 0 < k -> k * m = k * n -> m = n.
 Proof.
@@ -1145,22 +1163,22 @@ Proof.
   - match &m with | | p end; match &n with | | q end; try? [quod idem est | quod est absurdum].
     simpl in &e.
     let proof g := positive.injectivity &e.
-    leibniz (Nat.multiplication.left.cancellation &g) in |- *.
+    leibniz (Nat.Law.multiplication.left.cancellation &g) in |- *.
     quod idem est.
 Qed.
 
-(* Nat0.multiplication.left.doubling *)
+(* Nat0.Law.multiplication.left.doubling *)
 Theorem doubling : forall (n : Nat0), (+ two) * n = n + n.
 Proof.
   intro n.
   match &n with | | q end; quod idem est.
 Qed.
 
-Module distributivity. (* Nat0.multiplication.left.distributivity *)
+Module distributivity. (* Nat0.Law.multiplication.left.distributivity *)
 
-Module over. (* Nat0.multiplication.left.distributivity.over *)
+Module over. (* Nat0.Law.multiplication.left.distributivity.over *)
 
-(* Nat0.multiplication.left.distributivity.over.addition *)
+(* Nat0.Law.multiplication.left.distributivity.over.addition *)
 Theorem addition
   : forall (l : Nat0) (m : Nat0) (n : Nat0),
       l * (m + n) = (l * m) + (l * n).
@@ -1170,22 +1188,22 @@ Proof.
   match &m with | | m' end; try? [quod idem est].
   match &n with | | n' end; try? [quod idem est].
   simpl in |- *.
-  leibniz (Nat
+  leibniz (Nat.Law
     .multiplication
     .left
     .distributivity.over.addition l' m' n') in |- *.
   quod idem est.
 Qed.
 
-End over. (* Nat0.multiplication.left.distributivity.over *)
+End over. (* Nat0.Law.multiplication.left.distributivity.over *)
 
-End distributivity. (* Nat0.multiplication.left.distributivity *)
+End distributivity. (* Nat0.Law.multiplication.left.distributivity *)
 
-Module order. (* Nat0.multiplication.left.order *)
+Module order. (* Nat0.Law.multiplication.left.order *)
 
-Module strict. (* Nat0.multiplication.left.order.strict *)
+Module strict. (* Nat0.Law.multiplication.left.order.strict *)
 
-(* Nat0.multiplication.left.order.strict.monotonicity *)
+(* Nat0.Law.multiplication.left.order.strict.monotonicity *)
 Theorem monotonicity
   : forall (k : Nat) (m : Nat0) (n : Nat0),
       m < n -> (+ k) * m < (+ k) * n.
@@ -1203,7 +1221,7 @@ Proof.
   - simpl in e.
     leibniz e in |- *.
     simpl in |- *.
-    leibniz (Nat
+    leibniz (Nat.Law
       .multiplication
       .left
       .distributivity.over.addition k m' d) in |- *.
@@ -1213,7 +1231,7 @@ Qed.
 (* A zero factor or a zero [n] leaves nothing below [k * n]; for positive
  * [m] and [n] the order of [c * p] and [c * q] in [Nat] is that of [p] and [q].
  *)
-(* Nat0.multiplication.left.order.strict.cancellation *)
+(* Nat0.Law.multiplication.left.order.strict.cancellation *)
 Theorem cancellation : forall (k : Nat0) (m : Nat0) (n : Nat0), k * m < k * n -> m < n.
 Proof.
   intros k m n l.
@@ -1230,21 +1248,21 @@ Proof.
       let proof u := modus aequans (positive.order.embedding (&c * &p)%n (&c * &q)%n), &l.
       lemma below : (&p < &q)%n.
       {
-        match (Nat.order.strict.trichotomy &p &q) with | less | rest end.
+        match (Nat.Law.order.strict.trichotomy &p &q) with | less | rest end.
         - ipso &less.
         - match &rest with | same | greater end.
           + leibniz &same in &u.
-            ex (Nat.order.strict.irreflexivity _ &u) quodlibet.
-          + let proof up := Nat.multiplication.left.order.monotonicity &c &q &p &greater.
-            ex (Nat.order.strict.irreflexivity _ (Nat.order.strict.transitivity &u &up))
+            ex (Nat.Law.order.strict.irreflexivity _ &u) quodlibet.
+          + let proof up := Nat.Law.multiplication.left.order.monotonicity &c &q &p &greater.
+            ex (Nat.Law.order.strict.irreflexivity _ (Nat.Law.order.strict.transitivity &u &up))
               quodlibet.
       }
       ipso (modus aequans (positive.order.embedding &p &q), &below).
 Qed.
 
-End strict. (* Nat0.multiplication.left.order.strict *)
+End strict. (* Nat0.Law.multiplication.left.order.strict *)
 
-(* Nat0.multiplication.left.order.monotonicity *)
+(* Nat0.Law.multiplication.left.order.monotonicity *)
 Theorem monotonicity
   : forall (k : Nat0) (m : Nat0) (n : Nat0), m <= n -> k * m <= k * n.
 Proof.
@@ -1261,7 +1279,7 @@ Proof.
     + ipso (disjoin _, (multiplication.left.order.strict.monotonicity &c &m &n &smaller)).
 Qed.
 
-(* Nat0.multiplication.left.order.cancellation *)
+(* Nat0.Law.multiplication.left.order.cancellation *)
 Theorem cancellation
   : forall (k : Nat0) (m : Nat0) (n : Nat0), 0 < k -> k * m <= k * n -> m <= n.
 Proof.
@@ -1272,23 +1290,23 @@ Proof.
   - ipso (disjoin _, (multiplication.left.order.strict.cancellation &k &m &n &less)).
 Qed.
 
-End order. (* Nat0.multiplication.left.order *)
+End order. (* Nat0.Law.multiplication.left.order *)
 
-End left. (* Nat0.multiplication.left *)
+End left. (* Nat0.Law.multiplication.left *)
 
-Module right. (* Nat0.multiplication.right *)
+Module right. (* Nat0.Law.multiplication.right *)
 
-(* Nat0.multiplication.right.identity *)
+(* Nat0.Law.multiplication.right.identity *)
 Lemma identity : forall (m : Nat0), m * (+ Nat.One) = m.
 Proof.
   intros m.
   match m with | | m' end; try? [quod idem est].
   simpl in |- *.
-  leibniz (Nat.multiplication.commutativity m' Nat.One) in |- *.
+  leibniz (Nat.Law.multiplication.commutativity m' Nat.One) in |- *.
   quod idem est.
 Qed.
 
-(* Nat0.multiplication.right.doubling *)
+(* Nat0.Law.multiplication.right.doubling *)
 Theorem doubling : forall (n : Nat0), n * (+ two) = n + n.
 Proof.
   intro n.
@@ -1296,11 +1314,11 @@ Proof.
   ipso (multiplication.left.doubling &n).
 Qed.
 
-Module distributivity. (* Nat0.multiplication.right.distributivity *)
+Module distributivity. (* Nat0.Law.multiplication.right.distributivity *)
 
-Module over. (* Nat0.multiplication.right.distributivity.over *)
+Module over. (* Nat0.Law.multiplication.right.distributivity.over *)
 
-(* Nat0.multiplication.right.distributivity.over.addition *)
+(* Nat0.Law.multiplication.right.distributivity.over.addition *)
 Theorem addition
   : forall (l : Nat0) (m : Nat0) (n : Nat0),
       (m + n) * l = (m * l) + (n * l).
@@ -1313,13 +1331,13 @@ Proof.
   quod idem est.
 Qed.
 
-End over. (* Nat0.multiplication.right.distributivity.over *)
+End over. (* Nat0.Law.multiplication.right.distributivity.over *)
 
-End distributivity. (* Nat0.multiplication.right.distributivity *)
+End distributivity. (* Nat0.Law.multiplication.right.distributivity *)
 
-Module order. (* Nat0.multiplication.right.order *)
+Module order. (* Nat0.Law.multiplication.right.order *)
 
-(* Nat0.multiplication.right.order.extensivity *)
+(* Nat0.Law.multiplication.right.order.extensivity *)
 Theorem extensivity
   : forall (k : Nat) (n : Nat0), n <= (+ k) * n.
 Proof.
@@ -1341,11 +1359,11 @@ Proof.
       ipso (disjoin _, facto).
 Qed.
 
-End order. (* Nat0.multiplication.right.order *)
+End order. (* Nat0.Law.multiplication.right.order *)
 
-End right. (* Nat0.multiplication.right *)
+End right. (* Nat0.Law.multiplication.right *)
 
-(* Nat0.multiplication.identity *)
+(* Nat0.Law.multiplication.identity *)
 Theorem identity
   : forall (n : Nat0), ((+ Nat.One) * n = n) /\ (n * (+ Nat.One) = n).
 Proof.
@@ -1355,11 +1373,11 @@ Proof.
   - ipso (multiplication.right.identity n).
 Qed.
 
-Module distributivity. (* Nat0.multiplication.distributivity *)
+Module distributivity. (* Nat0.Law.multiplication.distributivity *)
 
-Module over. (* Nat0.multiplication.distributivity.over *)
+Module over. (* Nat0.Law.multiplication.distributivity.over *)
 
-(* Nat0.multiplication.distributivity.over.addition *)
+(* Nat0.Law.multiplication.distributivity.over.addition *)
 Theorem addition
   : forall (x : Nat0) (y : Nat0) (z : Nat0),
       (x * (y + z) = (x * y) + (x * z)) /\ ((y + z) * x = (y * x) + (z * x)).
@@ -1376,17 +1394,17 @@ Proof.
     ipso facto.
 Qed.
 
-End over. (* Nat0.multiplication.distributivity.over *)
+End over. (* Nat0.Law.multiplication.distributivity.over *)
 
-End distributivity. (* Nat0.multiplication.distributivity *)
+End distributivity. (* Nat0.Law.multiplication.distributivity *)
 
-End multiplication. (* Nat0.multiplication *)
+End multiplication. (* Nat0.Law.multiplication *)
 
-Module exponentiation. (* Nat0.exponentiation *)
+Module exponentiation. (* Nat0.Law.exponentiation *)
 
-Module addition. (* Nat0.exponentiation.addition *)
+Module addition. (* Nat0.Law.exponentiation.addition *)
 
-(* Nat0.exponentiation.addition.homomorphism *)
+(* Nat0.Law.exponentiation.addition.homomorphism *)
 Theorem homomorphism
   : forall (m : Nat0) (a : Nat0) (b : Nat0), m ^ (a + b) = m ^ a * m ^ b.
 Proof.
@@ -1396,7 +1414,7 @@ Proof.
     intros x i j.
     match i with | | i' by IH end per Nat.induction; try? [quod idem est].
     simpl in |- *.
-    leibniz &IH, <- (Nat.multiplication.associativity &x (&x ^ &i')%n (&x ^ &j)%n) in |- *.
+    leibniz &IH, <- (Nat.Law.multiplication.associativity &x (&x ^ &i')%n (&x ^ &j)%n) in |- *.
     quod idem est.
   }
   intros m a b.
@@ -1415,7 +1433,7 @@ Proof.
     quod idem est.
   -
     simpl in |- *.
-    leibniz (Nat.multiplication.right.identity (&x ^ &p)%n) in |- *.
+    leibniz (Nat.Law.multiplication.right.identity (&x ^ &p)%n) in |- *.
     quod idem est.
   -
     simpl in |- *.
@@ -1423,15 +1441,15 @@ Proof.
     quod idem est.
 Qed.
 
-End addition. (* Nat0.exponentiation.addition *)
+End addition. (* Nat0.Law.exponentiation.addition *)
 
-End exponentiation. (* Nat0.exponentiation *)
+End exponentiation. (* Nat0.Law.exponentiation *)
 
-Module order. (* Nat0.order *)
+Module order. (* Nat0.Law.order *)
 
-Module strict. (* Nat0.order.strict *)
+Module strict. (* Nat0.Law.order.strict *)
 
-(* Nat0.order.strict.irreflexivity *)
+(* Nat0.Law.order.strict.irreflexivity *)
 Theorem irreflexivity : forall (n : Nat0), ~ (n < n).
 Proof.
   intros n.
@@ -1443,15 +1461,15 @@ Proof.
   let proof e
     := positive.injectivity e.
   leibniz
-    (Nat.addition.commutativity n' k) in e.
+    (Nat.Law.addition.commutativity n' k) in e.
   let proof i
-    := Nat.addition.identity.absence k n'.
+    := Nat.Law.addition.identity.absence k n'.
   simpl (~ _) in i.
   modus ponens i, e |- falso.
   ex falso quodlibet.
 Qed.
 
-(* Nat0.order.strict.transitivity *)
+(* Nat0.Law.order.strict.transitivity *)
 Theorem transitivity
   : forall {l : Nat0} {m : Nat0} {n : Nat0}, l < m -> m < n -> l < n.
 Proof.
@@ -1467,7 +1485,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Nat0.order.strict.distinction *)
+(* Nat0.Law.order.strict.distinction *)
 Theorem distinction : forall {m : Nat0} {n : Nat0}, m < n -> ~ (m = n).
 Proof.
   intros m n s.
@@ -1477,103 +1495,11 @@ Proof.
   ex (order.strict.irreflexivity &n &s) quodlibet.
 Qed.
 
-Module zero. (* Nat0.order.strict.zero *)
 
-(* Nat0.order.strict.zero.accessibility *)
-Lemma accessibility : Accessible (<) 0.
-Proof.
-  lemma below
-  : forall (y : Nat0), (y < 0) -> Accessible (<) y.
-  {
-    intros y h.
-    match h with | k e end.
-    match y with
-    |
-    | q
-    end; ex e quodlibet.
-  }
-  ipso (Accessible.introduction &below).
-Defined.
 
-End zero. (* Nat0.order.strict.zero *)
+End strict. (* Nat0.Law.order.strict *)
 
-(* Every [Accessible.introduction] below is built outright, never carried
- * along an equation that a lemma proves, and the proof ends in [Defined]:
- * a descent on [<] then reduces in Rocq, the facts about [<] it passes on
- * being only ever handed along, never taken apart.
- *)
-(* Nat0.order.strict.wellfoundedness *)
-Theorem wellfoundedness : forall (n : Nat0), Accessible (<) n.
-Proof.
-  lemma empty : forall (z : Nat0) (y : Nat0), z < y -> y < (+ Nat.One) -> Falsum.
-  {
-    intros z y s h.
-    simpl ( _ < _ ) in &s, &h.
-    match &s with | k1 e1 end.
-    match &h with | k2 e2 end.
-    match &y with | | q end.
-    - match &z with | | z' end; ex &e1 quodlibet.
-    - simpl in &e2.
-      let proof falso := positive.injectivity &e2.
-      match &q with | | q' end; ex &falso quodlibet.
-  }
-  lemma narrowing
-    : forall (z : Nat0) (y : Nat0) (p : Nat), z < y -> y < (+ Nat.Successor p) -> z < (+ p).
-  {
-    intros z y p s h.
-    simpl ( _ < _ ) in &h.
-    match &h with | k e end.
-    match &y with | | q end.
-    - simpl ( _ < _ ) in &s.
-      match &s with | k' e' end.
-      match &z with | | z' end; ex &e' quodlibet.
-    - simpl in &e.
-      let proof e := positive.injectivity &e.
-      leibniz (Nat.addition.commutativity &q &k) in &e.
-      match &k with | | k' end.
-      + simpl in &e.
-        let proof e := Nat.successor.injectivity &e.
-        leibniz &e in &s.
-        ipso &s.
-      + simpl in &e.
-        let proof e := Nat.successor.injectivity &e.
-        lemma smaller : (+ &q) < (+ &p).
-        {
-          simpl ( _ < _ ) in |- *.
-          exists &k'.
-          simpl in |- *.
-          leibniz (Nat.addition.commutativity &q &k') in |- *.
-          leibniz &e in |- *.
-          quod idem est.
-        }
-        ipso (order.strict.transitivity &s &smaller).
-  }
-  lemma below : forall (p : Nat) (y : Nat0), y < (+ p) -> Accessible (<) y.
-  {
-    intro p.
-    match &p with | | p' by IH end per Nat.induction.
-    - intros y h.
-      let proof facto
-        := Accessible.introduction
-            (fun (z : Nat0) (s : z < &y) .
-              match &empty z &y s &h return Accessible (<) z with end).
-      ipso facto.
-    - intros y h.
-      let proof facto
-        := Accessible.introduction
-            (fun (z : Nat0) (s : z < &y) . &IH z (&narrowing z &y &p' s &h)).
-      ipso facto.
-  }
-  intros n.
-  match &n with | | p end.
-  - ipso order.strict.zero.accessibility.
-  - let proof facto := Accessible.introduction (fun (z : Nat0) (s : z < (+ &p)) . &below &p z s).
-    ipso facto.
-Defined.
-
-End strict. (* Nat0.order.strict *)
-
-(* Nat0.order.discreteness *)
+(* Nat0.Law.order.discreteness *)
 Theorem discreteness
   : forall (m : Nat0) (n : Nat0),
       m < n + (+ Nat.One) <-> m <= n.
@@ -1630,7 +1556,7 @@ Qed.
 (* Doubling keeps a strict order with one to spare: below [n + n] there is
  * room for the successor of [m + m].
  *)
-(* Nat0.order.doubling *)
+(* Nat0.Law.order.doubling *)
 Theorem doubling : forall (m : Nat0) (n : Nat0), m < n -> ++ (m + m) < n + n.
 Proof.
   intros m n h.
@@ -1663,7 +1589,7 @@ Proof.
     ipso facto.
 Qed.
 
-(* Nat0.order.bottom *)
+(* Nat0.Law.order.bottom *)
 Theorem bottom : forall (n : Nat0), 0 <= n.
 Proof.
   intros n.
@@ -1679,7 +1605,7 @@ Proof.
 Qed.
 
 (* A gap of one closes the order, a wider gap leaves [m + 1] below [n]. *)
-(* Nat0.order.succession *)
+(* Nat0.Law.order.succession *)
 Theorem succession
   : forall (m : Nat0) (n : Nat0), m < n -> m + (+ Nat.One) <= n.
 Proof.
@@ -1703,10 +1629,10 @@ Proof.
     ipso (disjoin _, &facto).
 Qed.
 
-Module positional. (* Nat0.order.positional *)
+Module positional. (* Nat0.Law.order.positional *)
 
 (* [k * q + r] stays below [k * (q + 1)], which is at most [k * b]. *)
-(* Nat0.order.positional.boundedness *)
+(* Nat0.Law.order.positional.boundedness *)
 Theorem boundedness
   : forall (k : Nat0) (q : Nat0) (b : Nat0) (r : Nat0), q < b -> r < k -> k * q + r < k * b.
 Proof.
@@ -1723,7 +1649,7 @@ Proof.
   - ipso (order.strict.transitivity &step &smaller).
 Qed.
 
-(* Nat0.order.positional.monotonicity *)
+(* Nat0.Law.order.positional.monotonicity *)
 Theorem monotonicity
   : forall (k : Nat0) (q1 : Nat0) (r1 : Nat0) (q2 : Nat0) (r2 : Nat0),
       q1 < q2 -> r1 < k -> k * q1 + r1 < k * q2 + r2.
@@ -1738,13 +1664,13 @@ Proof.
   - ipso (order.strict.transitivity &below &larger).
 Qed.
 
-End positional. (* Nat0.order.positional *)
+End positional. (* Nat0.Law.order.positional *)
 
-End order. (* Nat0.order *)
+End order. (* Nat0.Law.order *)
 
-Module comparison. (* Nat0.comparison *)
+Module comparison. (* Nat0.Law.comparison *)
 
-(* Nat0.comparison.antisymmetry *)
+(* Nat0.Law.comparison.antisymmetry *)
 Theorem antisymmetry
   : forall (m : Nat0) (n : Nat0),
       compare m n = Comparison.transpose (compare n m).
@@ -1752,12 +1678,12 @@ Proof.
   intros m n.
   match m with | | m' end; match n with | | n' end; try? [quod idem est].
   simpl in |- *.
-  ipso (Nat.comparison.antisymmetry m' n').
+  ipso (Nat.Law.comparison.antisymmetry m' n').
 Qed.
 
-Module strict. (* Nat0.comparison.strict *)
+Module strict. (* Nat0.Law.comparison.strict *)
 
-(* Nat0.comparison.strict.specification *)
+(* Nat0.Law.comparison.strict.specification *)
 Lemma specification
   : forall (m : Nat0) (n : Nat0), compare m n = Comparison.Less <-> m < n.
 Proof.
@@ -1795,22 +1721,22 @@ Proof.
     intro e.
     let proof facto := modus aequans
       (positive.order.embedding m' n'),
-      (Nat.comparison.strict.forward.specification e).
+      (Nat.Law.comparison.strict.forward.specification e).
     ipso facto.
 
   - intro h.
     simpl in |- *.
     modus aequans (positive.order.embedding m' n'), h |- lt.
     let proof facto
-      := Nat.comparison.strict.backward.specification &lt.
+      := Nat.Law.comparison.strict.backward.specification &lt.
     ipso facto.
 Qed.
 
-End strict. (* Nat0.comparison.strict *)
+End strict. (* Nat0.Law.comparison.strict *)
 
-Module equality. (* Nat0.comparison.equality *)
+Module equality. (* Nat0.Law.comparison.equality *)
 
-(* Nat0.comparison.equality.specification *)
+(* Nat0.Law.comparison.equality.specification *)
 Lemma specification
   : forall (m : Nat0) (n : Nat0), (compare m n = Comparison.Equal) <-> m = n.
 Proof.
@@ -1820,7 +1746,7 @@ Proof.
     match m with | | m' end ; match n with | | n' end; try? [quod idem est | quod est absurdum].
     simpl in e.
     leibniz
-      -> (Nat.comparison.equality.forward.specification e)
+      -> (Nat.Law.comparison.equality.forward.specification e)
       in |- *.
     quod idem est.
   - intro e.
@@ -1829,12 +1755,12 @@ Proof.
     |
     | n' end; try? [quod idem est].
     simpl in |- *.
-    ipso (Ordered.comparison.reflexivity n').
+    ipso (Ordered.Law.comparison.reflexivity n').
 Qed.
 
-End equality. (* Nat0.comparison.equality *)
+End equality. (* Nat0.Law.comparison.equality *)
 
-(* Nat0.comparison.specification *)
+(* Nat0.Law.comparison.specification *)
 Theorem specification
   : forall (m : Nat0) (n : Nat0),
       (compare m n = Comparison.Less <-> m < n) /\ (compare m n = Comparison.Equal <-> m = n).
@@ -1849,13 +1775,13 @@ Proof.
     ipso facto.
 Qed.
 
-Module right. (* Nat0.comparison.right *)
+Module right. (* Nat0.Law.comparison.right *)
 
 (* A positive factor on the right of both sides leaves a comparison as it is:
  * [<] by [multiplication.left.order.strict.monotonicity], [=] by rewriting,
  * [>] by the first read backwards.
  *)
-(* Nat0.comparison.right.scaling *)
+(* Nat0.Law.comparison.right.scaling *)
 Theorem scaling
   : forall (a : Nat0) (b : Nat0) (c : Nat), compare (a * (+ c)) (b * (+ c)) = compare a b.
 Proof.
@@ -1889,9 +1815,114 @@ Proof.
     quod idem est.
 Qed.
 
-End right. (* Nat0.comparison.right *)
+End right. (* Nat0.Law.comparison.right *)
 
-End comparison. (* Nat0.comparison *)
+End comparison. (* Nat0.Law.comparison *)
+
+End Law1. (* Nat0.Law *)
+Import Law1.
+
+Module order. (* Nat0.order *)
+
+Module strict. (* Nat0.order.strict *)
+
+Module zero. (* Nat0.order.strict.zero *)
+
+(* Nat0.order.strict.zero.accessibility *)
+Lemma accessibility : Accessible (<) 0.
+Proof.
+  lemma below
+  : forall (y : Nat0), (y < 0) -> Accessible (<) y.
+  {
+    intros y h.
+    match h with | k e end.
+    match y with
+    |
+    | q
+    end; ex e quodlibet.
+  }
+  ipso (Accessible.introduction &below).
+Defined.
+
+End zero. (* Nat0.order.strict.zero *)
+
+(* Every [Accessible.introduction] below is built outright, never carried
+ * along an equation that a lemma proves, and the proof ends in [Defined]:
+ * a descent on [<] then reduces in Rocq, the facts about [<] it passes on
+ * being only ever handed along, never taken apart.
+ *)
+(* Nat0.order.strict.wellfoundedness *)
+Theorem wellfoundedness : forall (n : Nat0), Accessible (<) n.
+Proof.
+  lemma empty : forall (z : Nat0) (y : Nat0), z < y -> y < (+ Nat.One) -> Falsum.
+  {
+    intros z y s h.
+    simpl ( _ < _ ) in &s, &h.
+    match &s with | k1 e1 end.
+    match &h with | k2 e2 end.
+    match &y with | | q end.
+    - match &z with | | z' end; ex &e1 quodlibet.
+    - simpl in &e2.
+      let proof falso := positive.injectivity &e2.
+      match &q with | | q' end; ex &falso quodlibet.
+  }
+  lemma narrowing
+    : forall (z : Nat0) (y : Nat0) (p : Nat), z < y -> y < (+ Nat.Successor p) -> z < (+ p).
+  {
+    intros z y p s h.
+    simpl ( _ < _ ) in &h.
+    match &h with | k e end.
+    match &y with | | q end.
+    - simpl ( _ < _ ) in &s.
+      match &s with | k' e' end.
+      match &z with | | z' end; ex &e' quodlibet.
+    - simpl in &e.
+      let proof e := positive.injectivity &e.
+      leibniz (Nat.Law.addition.commutativity &q &k) in &e.
+      match &k with | | k' end.
+      + simpl in &e.
+        let proof e := Nat.Law.successor.injectivity &e.
+        leibniz &e in &s.
+        ipso &s.
+      + simpl in &e.
+        let proof e := Nat.Law.successor.injectivity &e.
+        lemma smaller : (+ &q) < (+ &p).
+        {
+          simpl ( _ < _ ) in |- *.
+          exists &k'.
+          simpl in |- *.
+          leibniz (Nat.Law.addition.commutativity &q &k') in |- *.
+          leibniz &e in |- *.
+          quod idem est.
+        }
+        ipso (order.strict.transitivity &s &smaller).
+  }
+  lemma below : forall (p : Nat) (y : Nat0), y < (+ p) -> Accessible (<) y.
+  {
+    intro p.
+    match &p with | | p' by IH end per Nat.induction.
+    - intros y h.
+      let proof facto
+        := Accessible.introduction
+            (fun (z : Nat0) (s : z < &y) .
+              match &empty z &y s &h return Accessible (<) z with end).
+      ipso facto.
+    - intros y h.
+      let proof facto
+        := Accessible.introduction
+            (fun (z : Nat0) (s : z < &y) . &IH z (&narrowing z &y &p' s &h)).
+      ipso facto.
+  }
+  intros n.
+  match &n with | | p end.
+  - ipso order.strict.zero.accessibility.
+  - let proof facto := Accessible.introduction (fun (z : Nat0) (s : z < (+ &p)) . &below &p z s).
+    ipso facto.
+Defined.
+
+End strict. (* Nat0.order.strict *)
+
+End order. (* Nat0.order *)
 
 Instance Nat0_ordered
   : Ordered compare (<) :=
@@ -1899,11 +1930,13 @@ Instance Nat0_ordered
    ; Ordered.specification := comparison.specification
    ; Ordered.antisymmetry  := comparison.antisymmetry |}.
 
-Module maximum. (* Nat0.maximum *)
+Module Law2. (* Nat0.Law *)
 
-Module left. (* Nat0.maximum.left *)
+Module maximum. (* Nat0.Law.maximum *)
 
-(* Nat0.maximum.left.identity *)
+Module left. (* Nat0.Law.maximum.left *)
+
+(* Nat0.Law.maximum.left.identity *)
 Lemma identity : forall (n : Nat0), max 0 n = n.
 Proof.
   intros n.
@@ -1911,23 +1944,23 @@ Proof.
   match n with | | n' end; quod idem est.
 Qed.
 
-End left. (* Nat0.maximum.left *)
+End left. (* Nat0.Law.maximum.left *)
 
-Module right. (* Nat0.maximum.right *)
+Module right. (* Nat0.Law.maximum.right *)
 
-(* Nat0.maximum.right.identity *)
+(* Nat0.Law.maximum.right.identity *)
 Lemma identity : forall (n : Nat0), max n 0 = n.
 Proof.
   intros n.
   leibniz
-    -> (Ordered.maximum.commutativity n 0)
+    -> (Ordered.Law.maximum.commutativity n 0)
     in |- *.
   ipso (maximum.left.identity n).
 Qed.
 
-End right. (* Nat0.maximum.right *)
+End right. (* Nat0.Law.maximum.right *)
 
-(* Nat0.maximum.identity *)
+(* Nat0.Law.maximum.identity *)
 Theorem identity
   : forall (n : Nat0), (max 0 n = n) /\ (max n 0 = n).
 Proof.
@@ -1937,13 +1970,13 @@ Proof.
   - ipso (maximum.right.identity n).
 Qed.
 
-End maximum. (* Nat0.maximum *)
+End maximum. (* Nat0.Law.maximum *)
 
-Module minimum. (* Nat0.minimum *)
+Module minimum. (* Nat0.Law.minimum *)
 
-Module left. (* Nat0.minimum.left *)
+Module left. (* Nat0.Law.minimum.left *)
 
-(* Nat0.minimum.left.annihilation *)
+(* Nat0.Law.minimum.left.annihilation *)
 Lemma annihilation : forall (n : Nat0), min 0 n = 0.
 Proof.
   intros n.
@@ -1951,18 +1984,18 @@ Proof.
   match n with | | n' end; quod idem est.
 Qed.
 
-Module distributivity. (* Nat0.minimum.left.distributivity *)
+Module distributivity. (* Nat0.Law.minimum.left.distributivity *)
 
-(* Nat0.minimum.left.distributivity.addition *)
+(* Nat0.Law.minimum.left.distributivity.addition *)
 Theorem addition
   : forall (k : Nat0) (m : Nat0) (n : Nat0),
       k + min m n = min (k + m) (k + n).
 Proof.
   intros k m n.
   let proof spec
-    := Ordered.minimum.specification.
+    := Ordered.Law.minimum.specification.
   let proof totality
-    := Closure.Reflexive.totality m n.
+    := Closure.Reflexive.Law.totality m n.
   match &totality with | h | h end.
   -
     let proof s := spec m n.
@@ -1970,14 +2003,14 @@ Proof.
     leibniz e1 in |- *.
 
     modus aequans
-      (Ordered.minimum.specification (k + m) (k + n)),
+      (Ordered.Law.minimum.specification (k + m) (k + n)),
       (addition.order.monotonicity k m n h)
     |- e2.
     leibniz e2 in |- *.
 
     quod idem est.
   -
-    let proof comm := Ordered.minimum.commutativity.
+    let proof comm := Ordered.Law.minimum.commutativity.
     leibniz (comm m n) in |- *.
     leibniz (comm (k + m) (k + n)) in |- *.
 
@@ -1985,7 +2018,7 @@ Proof.
     leibniz e1 in |- *.
 
     modus aequans
-      (Ordered.minimum.specification (k + n) (k + m)),
+      (Ordered.Law.minimum.specification (k + n) (k + m)),
       (addition.order.monotonicity k n m h)
     |- e2.
     leibniz e2 in |- *.
@@ -1993,23 +2026,23 @@ Proof.
     quod idem est.
 Qed.
 
-End distributivity. (* Nat0.minimum.left.distributivity *)
+End distributivity. (* Nat0.Law.minimum.left.distributivity *)
 
-End left. (* Nat0.minimum.left *)
+End left. (* Nat0.Law.minimum.left *)
 
-Module right. (* Nat0.minimum.right *)
+Module right. (* Nat0.Law.minimum.right *)
 
-(* Nat0.minimum.right.annihilation *)
+(* Nat0.Law.minimum.right.annihilation *)
 Lemma annihilation : forall (n : Nat0), min n 0 = 0.
 Proof.
   intros n.
-  leibniz (Ordered.minimum.commutativity n 0) in |- *.
+  leibniz (Ordered.Law.minimum.commutativity n 0) in |- *.
   ipso (minimum.left.annihilation n).
 Qed.
 
-End right. (* Nat0.minimum.right *)
+End right. (* Nat0.Law.minimum.right *)
 
-(* Nat0.minimum.annihilation *)
+(* Nat0.Law.minimum.annihilation *)
 Theorem annihilation
   : forall (n : Nat0), (min 0 n = 0) /\ (min n 0 = 0).
 Proof.
@@ -2019,15 +2052,15 @@ Proof.
   - ipso (minimum.right.annihilation n).
 Qed.
 
-End minimum. (* Nat0.minimum *)
+End minimum. (* Nat0.Law.minimum *)
 
-Module subtraction. (* Nat0.subtraction *)
+Module subtraction. (* Nat0.Law.subtraction *)
 
-Module saturating. (* Nat0.subtraction.saturating *)
+Module saturating. (* Nat0.Law.subtraction.saturating *)
 
-Module inversion. (* Nat0.subtraction.saturating.inversion *)
+Module inversion. (* Nat0.Law.subtraction.saturating.inversion *)
 
-(* Nat0.subtraction.saturating.inversion.addition *)
+(* Nat0.Law.subtraction.saturating.inversion.addition *)
 Theorem addition
   : forall (m : Nat0) (n : Nat0), sub.saturating (m + n) n = m.
 Proof.
@@ -2046,21 +2079,21 @@ Proof.
   - quod idem est.
 
   - simpl in |- *.
-    leibniz (Nat
+    leibniz (Nat.Law
               .subtraction
-              .truncation (Closure.Reflexive.reflexivity n')) in |- *.
+              .truncation (Closure.Reflexive.Law.reflexivity n')) in |- *.
     quod idem est.
 
   - simpl in |- *.
-    leibniz (Nat
+    leibniz (Nat.Law
               .subtraction
               .inversion.addition m' n') in |- *.
     quod idem est.
 Qed.
 
-End inversion. (* Nat0.subtraction.saturating.inversion *)
+End inversion. (* Nat0.Law.subtraction.saturating.inversion *)
 
-(* Nat0.subtraction.saturating.truncation *)
+(* Nat0.Law.subtraction.saturating.truncation *)
 Theorem truncation
   : forall {m : Nat0} {n : Nat0}, m <= n -> sub.saturating m n = 0.
 Proof.
@@ -2072,7 +2105,7 @@ Proof.
     leibniz e in |- *.
     match &n with | | n' end; try? [quod idem est].
     simpl in |- *.
-    leibniz (Nat.subtraction.truncation (Closure.Reflexive.reflexivity n')) in |- *.
+    leibniz (Nat.Law.subtraction.truncation (Closure.Reflexive.Law.reflexivity n')) in |- *.
     quod idem est.
 
   -
@@ -2081,15 +2114,15 @@ Proof.
     leibniz (symm e) in |- *.
     match &m with | | m' end; try? [quod idem est].
     simpl in |- *.
-    leibniz (Nat
+    leibniz (Nat.Law
               .subtraction
               .truncation (disjoin
                             _,
-                            (Nat.addition.order.extensivity m' k))) in |- *.
+                            (Nat.Law.addition.order.extensivity m' k))) in |- *.
     quod idem est.
 Qed.
 
-(* Nat0.subtraction.saturating.specification *)
+(* Nat0.Law.subtraction.saturating.specification *)
 Theorem specification
   : forall {m : Nat0} {n : Nat0},
       n <= m -> n + sub.saturating m n = m.
@@ -2101,7 +2134,7 @@ Proof.
     leibniz e in |- *.
     leibniz (subtraction
               .saturating
-              .truncation (Closure.Reflexive.reflexivity m)) in |- *.
+              .truncation (Closure.Reflexive.Law.reflexivity m)) in |- *.
     match m with | | m' end; quod idem est.
   -
     simpl ( _ < _ ) in lt.
@@ -2113,18 +2146,18 @@ Proof.
     quod idem est.
 Qed.
 
-Module right. (* Nat0.subtraction.saturating.right *)
+Module right. (* Nat0.Law.subtraction.saturating.right *)
 
-(* Nat0.subtraction.saturating.right.identity *)
+(* Nat0.Law.subtraction.saturating.right.identity *)
 Theorem identity : forall (n : Nat0), sub.saturating n 0 = n.
 Proof.
   intros n.
   match n with | | n' end; quod idem est.
 Qed.
 
-End right. (* Nat0.subtraction.saturating.right *)
+End right. (* Nat0.Law.subtraction.saturating.right *)
 
-(* Nat0.subtraction.saturating.cancellation *)
+(* Nat0.Law.subtraction.saturating.cancellation *)
 Theorem cancellation
   : forall (k : Nat0) (m : Nat0) (n : Nat0),
       sub.saturating (k + m) (k + n) = sub.saturating m n.
@@ -2133,34 +2166,34 @@ Proof.
   match k with | | k' end; try? [quod idem est].
   match m with | | m' end; match n with | | n' end.
   - simpl in |- *.
-    leibniz (Nat
+    leibniz (Nat.Law
               .subtraction
               .truncation
-                (Closure.Reflexive.reflexivity k')) in |- *.
+                (Closure.Reflexive.Law.reflexivity k')) in |- *.
     quod idem est.
   - simpl in |- *.
-    leibniz (Nat
+    leibniz (Nat.Law
               .subtraction
               .truncation
-                (disjoin _, (Nat.addition.order.extensivity k' n'))) in |- *.
+                (disjoin _, (Nat.Law.addition.order.extensivity k' n'))) in |- *.
     quod idem est.
   - simpl in |- *.
-    leibniz (Nat
+    leibniz (Nat.Law
               .addition.commutativity k' m') in |- *.
-    leibniz (Nat
+    leibniz (Nat.Law
               .subtraction
               .inversion.addition m' k') in |- *.
     quod idem est.
   - simpl in |- *.
-    leibniz (Nat
+    leibniz (Nat.Law
               .subtraction
               .cancellation k' m' n') in |- *.
     quod idem est.
 Qed.
 
-Module zero. (* Nat0.subtraction.saturating.zero *)
+Module zero. (* Nat0.Law.subtraction.saturating.zero *)
 
-(* Nat0.subtraction.saturating.zero.specification *)
+(* Nat0.Law.subtraction.saturating.zero.specification *)
 Theorem specification
   : forall (m : Nat0) (n : Nat0), sub.saturating m n = 0 <-> m <= n.
 Proof.
@@ -2184,11 +2217,11 @@ Proof.
     ipso (subtraction.saturating.truncation &h).
 Qed.
 
-End zero. (* Nat0.subtraction.saturating.zero *)
+End zero. (* Nat0.Law.subtraction.saturating.zero *)
 
-End saturating. (* Nat0.subtraction.saturating *)
+End saturating. (* Nat0.Law.subtraction.saturating *)
 
-(* Nat0.subtraction.truncation *)
+(* Nat0.Law.subtraction.truncation *)
 Theorem truncation
   : forall {m : Nat0} {n : Nat0}, m < n -> sub m n = None.
 Proof.
@@ -2196,7 +2229,7 @@ Proof.
   simpl sub in |- *.
   match (less_than_or_equal_to n m) with | | end |- c; try? [quod idem est].
   modus aequans
-    (Ordered.order.reflection n m),
+    (Ordered.Law.order.reflection n m),
     c
   |- order.
   simpl Closure.Reflexive in order.
@@ -2206,15 +2239,15 @@ Proof.
     simpl (~ _) in i.
     modus ponens i, h |- falso.
     ex falso quodlibet.
-  - let proof a := Order.Partial.Strict.asymmetry m n h.
+  - let proof a := Order.Partial.Strict.Law.asymmetry m n h.
     simpl (~ _) in a.
     modus ponens a, &lt |- falso.
     ex falso quodlibet.
 Qed.
 
-Module inversion. (* Nat0.subtraction.inversion *)
+Module inversion. (* Nat0.Law.subtraction.inversion *)
 
-(* Nat0.subtraction.inversion.addition *)
+(* Nat0.Law.subtraction.inversion.addition *)
 Theorem addition
   : forall (m : Nat0) (n : Nat0), sub (m + n) n = Some m.
 Proof.
@@ -2223,16 +2256,16 @@ Proof.
   leibniz (subtraction.saturating
             .inversion.addition m n) in |- *.
   modus aequans
-    (Ordered.order.reflection n (m + n)),
+    (Ordered.Law.order.reflection n (m + n)),
     (addition.right.order.extensivity m n)
   |- e.
   leibniz e in |- *.
   quod idem est.
 Qed.
 
-End inversion. (* Nat0.subtraction.inversion *)
+End inversion. (* Nat0.Law.subtraction.inversion *)
 
-(* Nat0.subtraction.specification *)
+(* Nat0.Law.subtraction.specification *)
 Theorem specification
   : forall (m : Nat0) (n : Nat0) (k : Nat0),
       sub m n = Some k <-> n + k = m.
@@ -2244,9 +2277,9 @@ Proof.
     symm in e.
     simpl sub in e.
     match (less_than_or_equal_to n m) with | | end |- c; try? [quod est absurdum].
-    let proof e' := Option.some.injectivity e.
+    let proof e' := Option.Law.some.injectivity e.
     modus aequans
-      (Ordered.order.reflection n m),
+      (Ordered.Law.order.reflection n m),
       c
     |- order.
     leibniz e' in |- *.
@@ -2259,15 +2292,15 @@ Proof.
     ipso (subtraction.inversion.addition k n).
 Qed.
 
-End subtraction. (* Nat0.subtraction *)
+End subtraction. (* Nat0.Law.subtraction *)
 
-Module division. (* Nat0.division *)
+Module division. (* Nat0.Law.division *)
 
 Local Open Scope principia_product_scope.
 
-Module nat. (* Nat0.division.nat *)
+Module nat. (* Nat0.Law.division.nat *)
 
-(* Nat0.division.nat.specification *)
+(* Nat0.Law.division.nat.specification *)
 Lemma specification
   : forall (p : Nat) (d : Nat),
       ((((+ p) /. d) * (+ d)) + ((+ p) %. d) = + p)
@@ -2292,7 +2325,7 @@ Proof.
     simpl in lt.
     match (equal_to (++ r) (+ d)) with | | end |- E; divide et impera; simpl in |- *.
     * modus aequans
-        (Ordered.comparison.equality.reflection (++ r) (+ d)),
+        (Ordered.Law.comparison.equality.reflection (++ r) (+ d)),
         E
       |- full.
       leibniz (incrementation.specification r) in full.
@@ -2336,7 +2369,7 @@ Proof.
       match k with | | k' end.
       {
         modus aequans
-          (Ordered.comparison.equality.reflection (r + (+ Nat.One)) (+ d)),
+          (Ordered.Law.comparison.equality.reflection (r + (+ Nat.One)) (+ d)),
           ek
         |- full.
         leibniz full in E.
@@ -2351,9 +2384,9 @@ Proof.
       }
 Qed.
 
-Module dividend. (* Nat0.division.nat.dividend *)
+Module dividend. (* Nat0.Law.division.nat.dividend *)
 
-(* Nat0.division.nat.dividend.reconstruction *)
+(* Nat0.Law.division.nat.dividend.reconstruction *)
 Theorem reconstruction
   : forall (p : Nat) (d : Nat), (((+ p) /. d) * (+ d)) + ((+ p) %. d) = + p.
 Proof.
@@ -2362,11 +2395,11 @@ Proof.
   ipso h1.
 Qed.
 
-End dividend. (* Nat0.division.nat.dividend *)
+End dividend. (* Nat0.Law.division.nat.dividend *)
 
-Module remainder. (* Nat0.division.nat.remainder *)
+Module remainder. (* Nat0.Law.division.nat.remainder *)
 
-(* Nat0.division.nat.remainder.boundedness *)
+(* Nat0.Law.division.nat.remainder.boundedness *)
 Theorem boundedness
   : forall (p : Nat) (d : Nat), ((+ p) %. d) < + d.
 Proof.
@@ -2375,11 +2408,11 @@ Proof.
   ipso h2.
 Qed.
 
-End remainder. (* Nat0.division.nat.remainder *)
+End remainder. (* Nat0.Law.division.nat.remainder *)
 
-Module quotient. (* Nat0.division.nat.quotient *)
+Module quotient. (* Nat0.Law.division.nat.quotient *)
 
-(* Nat0.division.nat.quotient.positivity *)
+(* Nat0.Law.division.nat.quotient.positivity *)
 Theorem positivity
   : forall (d : Nat) (g : Nat), Divides (+ g) (+ d) -> ~ ((+ d) /. g = 0).
 Proof.
@@ -2443,15 +2476,15 @@ Proof.
         ex falso quodlibet.
 Qed.
 
-End quotient. (* Nat0.division.nat.quotient *)
+End quotient. (* Nat0.Law.division.nat.quotient *)
 
-End nat. (* Nat0.division.nat *)
+End nat. (* Nat0.Law.division.nat *)
 
 Local Close Scope principia_product_scope.
 
-Module dividend. (* Nat0.division.dividend *)
+Module dividend. (* Nat0.Law.division.dividend *)
 
-(* Nat0.division.dividend.reconstruction *)
+(* Nat0.Law.division.dividend.reconstruction *)
 Theorem reconstruction
   : forall (n : Nat0) (d : Nat), ((n /. d) * (+ d)) + (n %. d) = n.
 Proof.
@@ -2460,11 +2493,11 @@ Proof.
   ipso (division.nat.dividend.reconstruction p d).
 Qed.
 
-End dividend. (* Nat0.division.dividend *)
+End dividend. (* Nat0.Law.division.dividend *)
 
-Module quotient. (* Nat0.division.quotient *)
+Module quotient. (* Nat0.Law.division.quotient *)
 
-(* Nat0.division.quotient.boundedness *)
+(* Nat0.Law.division.quotient.boundedness *)
 Theorem boundedness : forall (n : Nat0) (d : Nat), (n /. d) <= n.
 Proof.
   intros n d.
@@ -2490,10 +2523,10 @@ Proof.
     + ipso (disjoin _, (order.strict.transitivity &below &below')).
 Qed.
 
-Module strict. (* Nat0.division.quotient.strict *)
+Module strict. (* Nat0.Law.division.quotient.strict *)
 
 (* A divisor above one takes the quotient strictly below a positive dividend. *)
-(* Nat0.division.quotient.strict.boundedness *)
+(* Nat0.Law.division.quotient.strict.boundedness *)
 Theorem boundedness
   : forall (p : Nat) (d : Nat), ~ (d = Nat.One) -> ((+ p) /. d) < + p.
 Proof.
@@ -2541,13 +2574,13 @@ Proof.
   ipso (&shrinks (+ &p) &positive).
 Qed.
 
-End strict. (* Nat0.division.quotient.strict *)
+End strict. (* Nat0.Law.division.quotient.strict *)
 
-End quotient. (* Nat0.division.quotient *)
+End quotient. (* Nat0.Law.division.quotient *)
 
-Module remainder. (* Nat0.division.remainder *)
+Module remainder. (* Nat0.Law.division.remainder *)
 
-(* Nat0.division.remainder.boundedness *)
+(* Nat0.Law.division.remainder.boundedness *)
 Theorem boundedness : forall (n : Nat0) (d : Nat), (n %. d) < + d.
 Proof.
   intros n d.
@@ -2558,9 +2591,9 @@ Proof.
   - ipso (division.nat.remainder.boundedness p d).
 Qed.
 
-End remainder. (* Nat0.division.remainder *)
+End remainder. (* Nat0.Law.division.remainder *)
 
-(* Nat0.division.specification *)
+(* Nat0.Law.division.specification *)
 Theorem specification
   : forall (n : Nat0) (d : Nat),
       (((n /. d) * (+ d)) + (n %. d) = n)
@@ -2572,7 +2605,7 @@ Proof.
   - ipso (division.remainder.boundedness n d).
 Qed.
 
-(* Nat0.division.uniqueness *)
+(* Nat0.Law.division.uniqueness *)
 Theorem uniqueness
   : forall (n : Nat0) (d : Nat) (m : Nat0) (r : Nat0),
       ((m * (+ d)) + r = n /\ r < (+ d)) -> ((n /. d) = m) /\ ((n %. d) = r).
@@ -2586,7 +2619,7 @@ Proof.
   lemma quotient : (n /. d) = m.
   {
     let proof t
-      := Ordered.order.strict.trichotomy (n /. d) m.
+      := Ordered.Law.order.strict.trichotomy (n /. d) m.
     match &t with | below | rest end.
     - simpl ( _ < _ ) in below.
       match below with | k hk end.
@@ -2657,7 +2690,7 @@ Proof.
     ipso (addition.left.cancellation chain).
 Qed.
 
-(* Nat0.division.invariance *)
+(* Nat0.Law.division.invariance *)
 Theorem invariance
   : forall (n : Nat0) (d : Nat) (k : Nat),
       (((+ k) * n) /. (k * d)%n) = n /. d.
@@ -2715,7 +2748,7 @@ Proof.
   ipso facto.
 Qed.
 
-(* Nat0.division.exactness *)
+(* Nat0.Law.division.exactness *)
 Theorem exactness
   : forall (n : Nat0) (d : Nat), Divides (+ d) n -> (n /. d) * (+ d) = n.
 Proof.
@@ -2741,7 +2774,7 @@ Proof.
   ipso hk.
 Qed.
 
-(* Nat0.division.iteration *)
+(* Nat0.Law.division.iteration *)
 Theorem iteration
   : forall (n : Nat0) (a : Nat) (b : Nat),
       ((n /. a) /. b) = (n /. (a * b)%n).
@@ -2758,7 +2791,7 @@ Proof.
       + ((((&n /. &a) %. &b) * (+ &a)) + (&n %. &a))
       = &n.
   {
-    leibniz (Nat.multiplication.commutativity &a &b), &product in |- *.
+    leibniz (Nat.Law.multiplication.commutativity &a &b), &product in |- *.
     leibniz <- (multiplication.associativity ((&n /. &a) /. &b) (+ &b) (+ &a)) in |- *.
     leibniz <- (addition.associativity
       ((((&n /. &a) /. &b) * (+ &b)) * (+ &a))
@@ -2785,7 +2818,7 @@ Proof.
       -
         ipso (order.strict.transitivity &bound1 &larger).
     }
-    leibniz (Nat.multiplication.commutativity &a &b), &product in |- *.
+    leibniz (Nat.Law.multiplication.commutativity &a &b), &product in |- *.
     leibniz <- &ek in |- *.
     leibniz (multiplication.right.distributivity.over.addition
       (+ &a) ((&n /. &a) %. &b) (+ &k)) in |- *.
@@ -2801,7 +2834,7 @@ Proof.
 Qed.
 
 (* [m * d] fits in [n] exactly when [m] is at most the quotient [n /. d]. *)
-(* Nat0.division.characterization *)
+(* Nat0.Law.division.characterization *)
 Theorem characterization
   : forall (m : Nat0) (n : Nat0) (d : Nat), m * (+ d) <= n <-> m <= n /. d.
 Proof.
@@ -2822,7 +2855,7 @@ Proof.
   lemma lowered : forall (a : Nat0) (b : Nat0), a * (+ d) < b * (+ d) -> a < b.
   {
     intros a b h.
-    match (Ordered.order.strict.trichotomy &a &b) with | smaller | rest end.
+    match (Ordered.Law.order.strict.trichotomy &a &b) with | smaller | rest end.
     - ipso &smaller.
     - lemma reversed : b * (+ d) <= a * (+ d).
       {
@@ -2831,7 +2864,7 @@ Proof.
         - ipso (&raised &b &a (disjoin _, &greater)).
       }
       ex (order.strict.irreflexivity (&a * (+ &d))
-            (Closure.Reflexive.right.absorption &h &reversed)) quodlibet.
+            (Closure.Reflexive.Law.right.absorption &h &reversed)) quodlibet.
   }
   divide et impera.
   - intro h.
@@ -2843,14 +2876,14 @@ Proof.
       leibniz &distributed, (multiplication.left.identity (+ &d)) in |- *.
       ipso (addition.order.strict.monotonicity (&q * (+ &d)) &r (+ &d) &below).
     }
-    let proof f := Closure.Reflexive.left.absorption &h &next.
+    let proof f := Closure.Reflexive.Law.left.absorption &h &next.
     let proof g := &lowered &m (&q + (+ Nat.One)) &f.
-    match (Ordered.order.strict.trichotomy &m &q) with | smaller | rest end.
+    match (Ordered.Law.order.strict.trichotomy &m &q) with | smaller | rest end.
     + ipso (disjoin _, &smaller).
     + match &rest with | same | greater end.
       * ipso (disjoin &same, _).
       * let proof s := order.succession &q &m &greater.
-        ex (order.strict.irreflexivity &m (Closure.Reflexive.right.absorption &g &s))
+        ex (order.strict.irreflexivity &m (Closure.Reflexive.Law.right.absorption &g &s))
           quodlibet.
   - intro h.
     leibniz <- &e in |- *.
@@ -2867,7 +2900,7 @@ Qed.
 (* Adding the divisor adds one to the quotient: [((n /. d) + 1) * d] plus
  * the old remainder is [n + d], and [division.uniqueness] takes it from there.
  *)
-(* Nat0.division.translation *)
+(* Nat0.Law.division.translation *)
 Theorem translation
   : forall (n : Nat0) (d : Nat), (n + (+ d)) /. d = (n /. d) + (+ Nat.One).
 Proof.
@@ -2894,10 +2927,10 @@ Proof.
   ipso &quotient.
 Qed.
 
-Module succession. (* Nat0.division.succession *)
+Module succession. (* Nat0.Law.division.succession *)
 
 (* Below the divisor, one more is one more remainder. *)
-(* Nat0.division.succession.interior *)
+(* Nat0.Law.division.succession.interior *)
 Theorem interior
   : forall (n : Nat0) (d : Nat),
       (n %. d) + (+ Nat.One) < + d
@@ -2918,7 +2951,7 @@ Qed.
 (* Reaching the divisor carries one into the quotient and leaves no
  * remainder.
  *)
-(* Nat0.division.succession.carry *)
+(* Nat0.Law.division.succession.carry *)
 Theorem carry
   : forall (n : Nat0) (d : Nat),
       (n %. d) + (+ Nat.One) = + d
@@ -2952,9 +2985,12 @@ Proof.
   ipso facto.
 Qed.
 
-End succession. (* Nat0.division.succession *)
+End succession. (* Nat0.Law.division.succession *)
 
-End division. (* Nat0.division *)
+End division. (* Nat0.Law.division *)
+
+End Law2. (* Nat0.Law *)
+Import Law2.
 
 Module divide. (* Nat0.divide *)
 
@@ -2970,9 +3006,20 @@ Definition exact :=
     | + q' => fun (_ : ~ ((+ q') = 0)) . q'
     end (division.nat.quotient.positivity d g h).
 
-Module exact. (* Nat0.divide.nat.exact *)
+End nat. (* Nat0.divide.nat *)
 
-(* Nat0.divide.nat.exact.specification *)
+End divide. (* Nat0.divide *)
+
+Module Law3. (* Nat0.Law *)
+
+Module divide. (* Nat0.Law.divide *)
+
+Module nat. (* Nat0.Law.divide.nat *)
+
+
+Module exact. (* Nat0.Law.divide.nat.exact *)
+
+(* Nat0.Law.divide.nat.exact.specification *)
 Theorem specification
   : forall (d : Nat) (g : Nat) (h : Divides (+ g) (+ d)),
       (+ (divide.nat.exact d g h)) = (+ d) /. g.
@@ -2992,7 +3039,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* Nat0.divide.nat.exact.congruence *)
+(* Nat0.Law.divide.nat.exact.congruence *)
 Theorem congruence
   : forall (d1 : Nat) (g1 : Nat) (h1 : Divides (+ g1) (+ d1))
       (d2 : Nat) (g2 : Nat) (h2 : Divides (+ g2) (+ d2)),
@@ -3008,15 +3055,15 @@ Proof.
   ipso (positive.injectivity full).
 Qed.
 
-End exact. (* Nat0.divide.nat.exact *)
+End exact. (* Nat0.Law.divide.nat.exact *)
 
-End nat. (* Nat0.divide.nat *)
+End nat. (* Nat0.Law.divide.nat *)
 
-End divide. (* Nat0.divide *)
+End divide. (* Nat0.Law.divide *)
 
-Module modulo. (* Nat0.modulo *)
+Module modulo. (* Nat0.Law.modulo *)
 
-(* Nat0.modulo.homogeneity *)
+(* Nat0.Law.modulo.homogeneity *)
 Theorem homogeneity
   : forall (n : Nat0) (d : Nat) (k : Nat),
       (((+ k) * n) %. (k * d)%n) = (+ k) * (n %. d).
@@ -3069,7 +3116,7 @@ Proof.
   ipso facto.
 Qed.
 
-(* Nat0.modulo.identity *)
+(* Nat0.Law.modulo.identity *)
 Theorem identity : forall (n : Nat0) (d : Nat), n < + d -> n %. d = n.
 Proof.
   intros n d h.
@@ -3082,11 +3129,11 @@ Proof.
   ipso facto.
 Qed.
 
-Module sum. (* Nat0.modulo.sum *)
+Module sum. (* Nat0.Law.modulo.sum *)
 
-Module left. (* Nat0.modulo.sum.left *)
+Module left. (* Nat0.Law.modulo.sum.left *)
 
-(* Nat0.modulo.sum.left.absorption *)
+(* Nat0.Law.modulo.sum.left.absorption *)
 Theorem absorption
   : forall (a : Nat0) (b : Nat0) (d : Nat), ((a %. d) + b) %. d = (a + b) %. d.
 Proof.
@@ -3117,11 +3164,11 @@ Proof.
   ipso &facto.
 Qed.
 
-End left. (* Nat0.modulo.sum.left *)
+End left. (* Nat0.Law.modulo.sum.left *)
 
-Module right. (* Nat0.modulo.sum.right *)
+Module right. (* Nat0.Law.modulo.sum.right *)
 
-(* Nat0.modulo.sum.right.absorption *)
+(* Nat0.Law.modulo.sum.right.absorption *)
 Theorem absorption
   : forall (a : Nat0) (b : Nat0) (d : Nat), (a + (b %. d)) %. d = (a + b) %. d.
 Proof.
@@ -3132,7 +3179,7 @@ Proof.
     = (&a + &b) %. &d           per addition.commutativity &b &a.
 Qed.
 
-(* Nat0.modulo.sum.right.invariance *)
+(* Nat0.Law.modulo.sum.right.invariance *)
 Theorem invariance
   : forall (a : Nat0) (b : Nat0) (d : Nat), b %. d = 0 -> (a + b) %. d = a %. d.
 Proof.
@@ -3142,15 +3189,15 @@ Proof.
   quod idem est.
 Qed.
 
-End right. (* Nat0.modulo.sum.right *)
+End right. (* Nat0.Law.modulo.sum.right *)
 
-End sum. (* Nat0.modulo.sum *)
+End sum. (* Nat0.Law.modulo.sum *)
 
-Module product. (* Nat0.modulo.product *)
+Module product. (* Nat0.Law.modulo.product *)
 
-Module left. (* Nat0.modulo.product.left *)
+Module left. (* Nat0.Law.modulo.product.left *)
 
-(* Nat0.modulo.product.left.absorption *)
+(* Nat0.Law.modulo.product.left.absorption *)
 Theorem absorption
   : forall (a : Nat0) (b : Nat0) (d : Nat), ((a %. d) * b) %. d = (a * b) %. d.
 Proof.
@@ -3188,11 +3235,11 @@ Proof.
   ipso &facto.
 Qed.
 
-End left. (* Nat0.modulo.product.left *)
+End left. (* Nat0.Law.modulo.product.left *)
 
-Module right. (* Nat0.modulo.product.right *)
+Module right. (* Nat0.Law.modulo.product.right *)
 
-(* Nat0.modulo.product.right.absorption *)
+(* Nat0.Law.modulo.product.right.absorption *)
 Theorem absorption
   : forall (a : Nat0) (b : Nat0) (d : Nat), (a * (b %. d)) %. d = (a * b) %. d.
 Proof.
@@ -3203,14 +3250,14 @@ Proof.
     = (&a * &b) %. &d           per multiplication.commutativity &b &a.
 Qed.
 
-End right. (* Nat0.modulo.product.right *)
+End right. (* Nat0.Law.modulo.product.right *)
 
-End product. (* Nat0.modulo.product *)
+End product. (* Nat0.Law.modulo.product *)
 
 (* [n] is a multiple of [d * k] plus [n %. (d * k)], and the multiple is
  * also one of [d], so it leaves the remainder by [d] as it was.
  *)
-(* Nat0.modulo.nesting *)
+(* Nat0.Law.modulo.nesting *)
 Theorem nesting
   : forall (n : Nat0) (d : Nat) (k : Nat), (n %. (d * k)%n) %. d = n %. d.
 Proof.
@@ -3273,11 +3320,11 @@ Proof.
   ipso &facto.
 Qed.
 
-End modulo. (* Nat0.modulo *)
+End modulo. (* Nat0.Law.modulo *)
 
-Module divisibility. (* Nat0.divisibility *)
+Module divisibility. (* Nat0.Law.divisibility *)
 
-(* Nat0.divisibility.reflexivity *)
+(* Nat0.Law.divisibility.reflexivity *)
 Theorem reflexivity : forall (n : Nat0), Divides n n.
 Proof.
   intros n.
@@ -3286,7 +3333,7 @@ Proof.
   ipso (multiplication.right.identity n).
 Qed.
 
-(* Nat0.divisibility.transitivity *)
+(* Nat0.Law.divisibility.transitivity *)
 Theorem transitivity
   : forall {l : Nat0} {m : Nat0} {n : Nat0},
       Divides l m -> Divides m n -> Divides l n.
@@ -3302,7 +3349,7 @@ Proof.
   ipso e2.
 Qed.
 
-(* Nat0.divisibility.antisymmetry *)
+(* Nat0.Law.divisibility.antisymmetry *)
 Theorem antisymmetry
   : forall {m : Nat0} {n : Nat0}, Divides m n -> Divides n m -> m = n.
 Proof.
@@ -3321,20 +3368,20 @@ Proof.
 
     let proof e3
       := positive.injectivity e2.
-    leibniz (Nat.multiplication.associativity p k' j') in e3.
+    leibniz (Nat.Law.multiplication.associativity p k' j') in e3.
 
     let proof c
-      := Nat.multiplication.commutativity Nat.One p.
+      := Nat.Law.multiplication.commutativity Nat.One p.
     simpl in c.
 
     let proof e4
       := trans e3, c.
 
     let proof e5
-      := Nat.multiplication.left.cancellation e4.
+      := Nat.Law.multiplication.left.cancellation e4.
 
     let proof f
-      := Nat.multiplication.identity.factorization e5.
+      := Nat.Law.multiplication.identity.factorization e5.
     match &f with | ek ej end.
 
     leibniz ek in e1.
@@ -3343,7 +3390,7 @@ Proof.
     ipso e1.
 Qed.
 
-(* Nat0.divisibility.bottom *)
+(* Nat0.Law.divisibility.bottom *)
 Theorem bottom : forall (n : Nat0), Divides (+ Nat.One) n.
 Proof.
   intros n.
@@ -3352,7 +3399,7 @@ Proof.
   ipso (multiplication.left.identity n).
 Qed.
 
-(* Nat0.divisibility.top *)
+(* Nat0.Law.divisibility.top *)
 Theorem top : forall (n : Nat0), Divides n 0.
 Proof.
   intros n.
@@ -3362,9 +3409,9 @@ Proof.
   quod idem est.
 Qed.
 
-Module addition. (* Nat0.divisibility.addition *)
+Module addition. (* Nat0.Law.divisibility.addition *)
 
-(* Nat0.divisibility.addition.closure *)
+(* Nat0.Law.divisibility.addition.closure *)
 Theorem closure
   : forall {d : Nat0} {m : Nat0} {n : Nat0},
       Divides d m -> Divides d n -> Divides d (m + n).
@@ -3384,7 +3431,7 @@ Qed.
 (* The quotients are what the subtraction happens on, so the witness is
  * [k2 - k1] and the work is showing that [k1] is not the larger.
  *)
-(* Nat0.divisibility.addition.cancellation *)
+(* Nat0.Law.divisibility.addition.cancellation *)
 Theorem cancellation
   : forall {d : Nat0} {m : Nat0} {n : Nat0},
       Divides d m -> Divides d (m + n) -> Divides d n.
@@ -3402,7 +3449,7 @@ Proof.
     leibniz (addition.left.identity n) in e2.
     leibniz <- e2 in |- *.
     ipso (divisibility.top 0).
-  - match (Closure.Reflexive.totality k1 k2) with | le | ge end.
+  - match (Closure.Reflexive.Law.totality k1 k2) with | le | ge end.
     + simpl Divides in |- *.
       exists (sub.saturating k2 k1).
       let proof s
@@ -3440,17 +3487,17 @@ Proof.
         let proof pos
           := addition.right.order.positivity n j.
         leibniz e4 in pos.
-        let proof facto := Falsum.elimination
+        let proof facto := Falsum.Law.elimination
           (Divides (+ c) n)
           (order.strict.irreflexivity 0 pos).
         ipso facto.
 Qed.
 
-End addition. (* Nat0.divisibility.addition *)
+End addition. (* Nat0.Law.divisibility.addition *)
 
-Module multiplication. (* Nat0.divisibility.multiplication *)
+Module multiplication. (* Nat0.Law.divisibility.multiplication *)
 
-(* Nat0.divisibility.multiplication.closure *)
+(* Nat0.Law.divisibility.multiplication.closure *)
 Theorem closure
   : forall (d : Nat0) (m : Nat0) (n : Nat0),
       Divides d m -> Divides d (m * n).
@@ -3466,7 +3513,7 @@ Proof.
 Qed.
 
 (* The witness of the product is the product of the two witnesses. *)
-(* Nat0.divisibility.multiplication.monotonicity *)
+(* Nat0.Law.divisibility.multiplication.monotonicity *)
 Local Lemma monotonicity
   : forall {x : Nat0} {y : Nat0} {u : Nat0} {v : Nat0},
       Divides x y -> Divides u v -> Divides (x * u) (y * v).
@@ -3486,7 +3533,7 @@ Proof.
 Qed.
 
 (* A positive factor shared by both sides cancels, as it does from an equation. *)
-(* Nat0.divisibility.multiplication.cancellation *)
+(* Nat0.Law.divisibility.multiplication.cancellation *)
 Local Lemma cancellation
   : forall (k : Nat) {x : Nat0} {y : Nat0}, Divides ((+ k) * x) ((+ k) * y) -> Divides x y.
 Proof.
@@ -3497,14 +3544,14 @@ Proof.
   leibniz (multiplication.associativity (+ &k) &x &w) in &e.
   match (&x * &w) with | | q end; match &y with | | r end; simpl in &e;
     try? [quod idem est | quod est absurdum].
-  let proof qr := Nat.multiplication.left.cancellation (positive.injectivity &e).
+  let proof qr := Nat.Law.multiplication.left.cancellation (positive.injectivity &e).
   leibniz &qr in |- *.
   quod idem est.
 Qed.
 
-End multiplication. (* Nat0.divisibility.multiplication *)
+End multiplication. (* Nat0.Law.divisibility.multiplication *)
 
-(* Nat0.divisibility.remainder *)
+(* Nat0.Law.divisibility.remainder *)
 Theorem remainder
   : forall (n : Nat0) (d : Nat), Divides (+ d) n <-> n %. d = 0.
 Proof.
@@ -3529,7 +3576,7 @@ Proof.
     ipso r.
 Qed.
 
-(* Nat0.divisibility.reflection *)
+(* Nat0.Law.divisibility.reflection *)
 Theorem reflection
   : forall (d : Nat0) (n : Nat0), divides d n = true <-> Divides d n.
 Proof.
@@ -3537,7 +3584,7 @@ Proof.
   match d with | | p end; simpl divides in |- *.
   - divide et impera.
     + intro e.
-      modus aequans (Ordered.comparison.equality.reflection n 0), e |- z.
+      modus aequans (Ordered.Law.comparison.equality.reflection n 0), e |- z.
       simpl Divides in |- *.
       exists 0.
       leibniz z in |- *.
@@ -3546,18 +3593,16 @@ Proof.
       simpl Divides in h.
       match h with | k hk end.
       simpl in hk.
-      match (Ordered.comparison.equality.reflection n 0) with | _ back end.
+      match (Ordered.Law.comparison.equality.reflection n 0) with | _ back end.
       ipso (back (Identity.symmetry hk)).
-  - let proof facto := Biconditional.transitivity
-      (Ordered.comparison.equality.reflection (n %. p) 0)
-      (Biconditional.symmetry (divisibility.remainder n p)).
+  - let proof facto := Biconditional.Law.transitivity
+      (Ordered.Law.comparison.equality.reflection (n %. p) 0)
+      (Biconditional.Law.symmetry (divisibility.remainder n p)).
     ipso facto.
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Nat0.divisibility.reflection) :: known ().
 
-(* Nat0.divisibility.bound *)
+(* Nat0.Law.divisibility.bound *)
 Theorem bound
   : forall (d : Nat0) (n : Nat), Divides d (+ n) -> d <= + n.
 Proof.
@@ -3571,14 +3616,14 @@ Proof.
     ipso (multiplication.right.order.extensivity k' d).
 Qed.
 
-End divisibility. (* Nat0.divisibility *)
+End divisibility. (* Nat0.Law.divisibility *)
 
 
-Module gcd. (* Nat0.gcd *)
+Module gcd. (* Nat0.Law.gcd *)
 
 Local Open Scope principia_product_scope.
 
-(* Nat0.gcd.zero *)
+(* Nat0.Law.gcd.zero *)
 Theorem zero : forall (a : Nat0), gcd a 0 = a.
 Proof.
   intros a.
@@ -3588,9 +3633,9 @@ Qed.
 (* The two sides of [recurrence] run on different fuels, so it rests on
  * [sufficiency]: any fuel at least [b] gives the same answer.
  *)
-Module fuel. (* Nat0.gcd.fuel *)
+Module fuel. (* Nat0.Law.gcd.fuel *)
 
-(* Nat0.gcd.fuel.zero *)
+(* Nat0.Law.gcd.fuel.zero *)
 Lemma zero : forall (f : Nat) (a : Nat0), Euclid.with'.fuel f a 0 = a.
 Proof.
   intros f a.
@@ -3598,7 +3643,7 @@ Proof.
 Qed.
 
 (* Fuel [One] is only ever reached with nothing left to divide. *)
-(* Nat0.gcd.fuel.exhaustion *)
+(* Nat0.Law.gcd.fuel.exhaustion *)
 Lemma exhaustion
   : forall (x : Nat0) (q : Nat), x < + q -> + q <= + Nat.One -> x = 0.
 Proof.
@@ -3621,7 +3666,7 @@ Proof.
 Qed.
 
 (* One step of Euclid keeps the second argument within the remaining fuel. *)
-(* Nat0.gcd.fuel.bound *)
+(* Nat0.Law.gcd.fuel.bound *)
 Lemma bound
   : forall (x : Nat0) (q : Nat) (f : Nat),
       x < + q -> + q <= + (Nat.Successor f) -> x <= + f.
@@ -3644,7 +3689,7 @@ Proof.
   ipso (modus aequans (order.discreteness &x (+ &f)), &below).
 Qed.
 
-(* Nat0.gcd.fuel.sufficiency *)
+(* Nat0.Law.gcd.fuel.sufficiency *)
 Lemma sufficiency
   : forall (f : Nat) (g : Nat) (a : Nat0) (b : Nat0),
       b <= + f -> b <= + g -> Euclid.with'.fuel f a b = Euclid.with'.fuel g a b.
@@ -3693,9 +3738,9 @@ Proof.
         ipso facto.
 Qed.
 
-End fuel. (* Nat0.gcd.fuel *)
+End fuel. (* Nat0.Law.gcd.fuel *)
 
-(* Nat0.gcd.recurrence *)
+(* Nat0.Law.gcd.recurrence *)
 Theorem recurrence
   : forall (a : Nat0) (q : Nat), gcd a (+ q) = gcd (+ q) ((a %. q)).
 Proof.
@@ -3728,7 +3773,7 @@ Proof.
       ipso facto.
 Qed.
 
-(* Nat0.gcd.divisibility *)
+(* Nat0.Law.gcd.divisibility *)
 Theorem divisibility
   : forall (b : Nat0) (a : Nat0),
       Divides (gcd a b) a /\ Divides (gcd a b) b.
@@ -3773,9 +3818,9 @@ Proof.
   ipso (Accessible.recursion &descent &b (order.strict.wellfoundedness &b)).
 Qed.
 
-Module left. (* Nat0.gcd.left *)
+Module left. (* Nat0.Law.gcd.left *)
 
-(* Nat0.gcd.left.divisibility *)
+(* Nat0.Law.gcd.left.divisibility *)
 Theorem divisibility
   : forall (a : Nat0) (b : Nat0), Divides (gcd a b) a.
 Proof.
@@ -3784,9 +3829,9 @@ Proof.
   ipso h1.
 Qed.
 
-Module distributivity. (* Nat0.gcd.left.distributivity *)
+Module distributivity. (* Nat0.Law.gcd.left.distributivity *)
 
-(* Nat0.gcd.left.distributivity.multiplication *)
+(* Nat0.Law.gcd.left.distributivity.multiplication *)
 Theorem multiplication
   : forall (k : Nat) (b : Nat0) (a : Nat0),
       (+ k) * gcd a b = gcd ((+ k) * a) ((+ k) * b).
@@ -3826,13 +3871,13 @@ Proof.
   ipso (Accessible.recursion &descent &b (order.strict.wellfoundedness &b)).
 Qed.
 
-End distributivity. (* Nat0.gcd.left.distributivity *)
+End distributivity. (* Nat0.Law.gcd.left.distributivity *)
 
-End left. (* Nat0.gcd.left *)
+End left. (* Nat0.Law.gcd.left *)
 
-Module right. (* Nat0.gcd.right *)
+Module right. (* Nat0.Law.gcd.right *)
 
-(* Nat0.gcd.right.divisibility *)
+(* Nat0.Law.gcd.right.divisibility *)
 Theorem divisibility
   : forall (a : Nat0) (b : Nat0), Divides (gcd a b) b.
 Proof.
@@ -3841,9 +3886,9 @@ Proof.
   ipso h2.
 Qed.
 
-End right. (* Nat0.gcd.right *)
+End right. (* Nat0.Law.gcd.right *)
 
-(* Nat0.gcd.universality *)
+(* Nat0.Law.gcd.universality *)
 Theorem universality
   : forall (a : Nat0) (b : Nat0) (d : Nat0),
       Divides d a -> Divides d b -> Divides d (gcd a b).
@@ -3884,7 +3929,7 @@ Proof.
   ipso (Accessible.recursion &descent &b (order.strict.wellfoundedness &b) &a).
 Qed.
 
-(* Nat0.gcd.commutativity *)
+(* Nat0.Law.gcd.commutativity *)
 Theorem commutativity
   : forall (a : Nat0) (b : Nat0), gcd a b = gcd b a.
 Proof.
@@ -3908,7 +3953,7 @@ Proof.
 Qed.
 
 (* [c] divides [gcd a b] exactly when it divides both. *)
-(* Nat0.gcd.infimum *)
+(* Nat0.Law.gcd.infimum *)
 Local Lemma infimum
   : forall (a : Nat0) (b : Nat0) (c : Nat0),
       Divides c (gcd a b) <-> (Divides c a /\ Divides c b).
@@ -3926,9 +3971,9 @@ Proof.
     ipso (gcd.universality &a &b &c &ca &cb).
 Qed.
 
-Module multiplication. (* Nat0.gcd.multiplication *)
+Module multiplication. (* Nat0.Law.gcd.multiplication *)
 
-(* Nat0.gcd.multiplication.cancellation *)
+(* Nat0.Law.gcd.multiplication.cancellation *)
 Theorem cancellation
   : forall (p : Nat0) (q : Nat0) (r : Nat0),
       Divides p (q * r) -> gcd p q = (+ Nat.One) -> Divides p r.
@@ -3961,23 +4006,12 @@ Proof.
     ipso u.
 Qed.
 
-End multiplication. (* Nat0.gcd.multiplication *)
+End multiplication. (* Nat0.Law.gcd.multiplication *)
 
-(* [gcd] with its [+] taken off. [gcd a (+ q)] is never [0], so the [0] arm
- * is never taken; it answers [Nat.One], not [q], so that the arm reads the
- * same whatever the arguments, which [recurrence] needs.
- *)
-(* [Nat0 -> Nat -> Nat] *)
-(* Nat0.gcd.nat *)
-Definition nat := fun (a : Nat0) (q : Nat) .
-  match gcd a (+ q) with
-  | 0   => Nat.One
-  | + g => g
-  end.
 
-Module nat. (* Nat0.gcd.nat *)
+Module nat. (* Nat0.Law.gcd.nat *)
 
-(* Nat0.gcd.nat.zero *)
+(* Nat0.Law.gcd.nat.zero *)
 Theorem zero
   : forall (a : Nat0) (q : Nat), (a %. q) = 0 -> gcd.nat a q = q.
 Proof.
@@ -3987,7 +4021,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Nat0.gcd.nat.recurrence *)
+(* Nat0.Law.gcd.nat.recurrence *)
 Theorem recurrence
   : forall (a : Nat0) (q : Nat) (r : Nat),
       (a %. q) = + r -> gcd.nat a q = gcd.nat (+ q) r.
@@ -3998,7 +4032,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Nat0.gcd.nat.specification *)
+(* Nat0.Law.gcd.nat.specification *)
 Theorem specification
   : forall (q : Nat) (a : Nat0), gcd a (+ q) = + (gcd.nat a q).
 Proof.
@@ -4030,9 +4064,9 @@ Proof.
   ipso (Accessible.recursion &descent &q (WF.accessibility &q)).
 Qed.
 
-Module left. (* Nat0.gcd.nat.left *)
+Module left. (* Nat0.Law.gcd.nat.left *)
 
-(* Nat0.gcd.nat.left.divisibility *)
+(* Nat0.Law.gcd.nat.left.divisibility *)
 Theorem divisibility
   : forall (a : Nat0) (q : Nat), Divides (+ (gcd.nat a q)) a.
 Proof.
@@ -4042,9 +4076,9 @@ Proof.
   ipso h.
 Qed.
 
-Module distributivity. (* Nat0.gcd.nat.left.distributivity *)
+Module distributivity. (* Nat0.Law.gcd.nat.left.distributivity *)
 
-(* Nat0.gcd.nat.left.distributivity.multiplication *)
+(* Nat0.Law.gcd.nat.left.distributivity.multiplication *)
 Theorem multiplication
   : forall (k : Nat) (q : Nat) (a : Nat0),
       (k * gcd.nat a q)%n = gcd.nat ((+ k) * a) (k * q)%n.
@@ -4063,13 +4097,13 @@ Proof.
   ipso (positive.injectivity h).
 Qed.
 
-End distributivity. (* Nat0.gcd.nat.left.distributivity *)
+End distributivity. (* Nat0.Law.gcd.nat.left.distributivity *)
 
-End left. (* Nat0.gcd.nat.left *)
+End left. (* Nat0.Law.gcd.nat.left *)
 
-Module right. (* Nat0.gcd.nat.right *)
+Module right. (* Nat0.Law.gcd.nat.right *)
 
-(* Nat0.gcd.nat.right.divisibility *)
+(* Nat0.Law.gcd.nat.right.divisibility *)
 Theorem divisibility
   : forall (a : Nat0) (q : Nat), Divides (+ (gcd.nat a q)) (+ q).
 Proof.
@@ -4079,7 +4113,7 @@ Proof.
   ipso h.
 Qed.
 
-(* Nat0.gcd.nat.right.annihilation *)
+(* Nat0.Law.gcd.nat.right.annihilation *)
 Theorem annihilation
   : forall (a : Nat0), gcd.nat a Nat.One = Nat.One.
 Proof.
@@ -4090,9 +4124,9 @@ Proof.
   ipso (positive.injectivity e).
 Qed.
 
-End right. (* Nat0.gcd.nat.right *)
+End right. (* Nat0.Law.gcd.nat.right *)
 
-(* Nat0.gcd.nat.divisibility *)
+(* Nat0.Law.gcd.nat.divisibility *)
 Theorem divisibility
   : forall (a : Nat0) (q : Nat),
       Divides (+ (gcd.nat a q)) a /\ Divides (+ (gcd.nat a q)) (+ q).
@@ -4103,7 +4137,7 @@ Proof.
   - ipso (gcd.nat.right.divisibility a q).
 Qed.
 
-(* Nat0.gcd.nat.exhaustiveness *)
+(* Nat0.Law.gcd.nat.exhaustiveness *)
 Theorem exhaustiveness
   : forall (a : Nat0) (q : Nat),
       gcd.nat
@@ -4142,7 +4176,7 @@ Proof.
     let proof e
       := positive.injectivity e.
     leibniz
-      (Nat.multiplication.commutativity
+      (Nat.Law.multiplication.commutativity
           (gcd.nat a q)
           (divide.nat.exact q (gcd.nat a q) (gcd.nat.right.divisibility a q))) in |- *.
     ipso e.
@@ -4153,14 +4187,14 @@ Proof.
           (divide.nat.exact q (gcd.nat a q) (gcd.nat.right.divisibility a q))
           (a /. (gcd.nat a q)).
   leibniz top, bottom    in dist.
-  match (Nat
+  match (Nat.Law
     .multiplication
     .identity (gcd.nat a q))
   with
   | _ unit
   end.
   let proof chain := trans dist, (symm unit).
-  match (Nat
+  match (Nat.Law
     .multiplication.cancellativity
         (gcd.nat a q)
         (gcd.nat
@@ -4175,17 +4209,17 @@ Proof.
   ipso (cancel chain).
 Qed.
 
-End nat. (* Nat0.gcd.nat *)
+End nat. (* Nat0.Law.gcd.nat *)
 
 Local Close Scope principia_product_scope.
 
-End gcd. (* Nat0.gcd *)
+End gcd. (* Nat0.Law.gcd *)
 
-Module lcm. (* Nat0.lcm *)
+Module lcm. (* Nat0.Law.lcm *)
 
-Module right. (* Nat0.lcm.right *)
+Module right. (* Nat0.Law.lcm.right *)
 
-(* Nat0.lcm.right.annihilation *)
+(* Nat0.Law.lcm.right.annihilation *)
 Theorem annihilation : forall (a : Nat0), lcm a 0 = 0.
 Proof.
   intros a.
@@ -4193,7 +4227,7 @@ Proof.
   match &a with | | p end; quod idem est.
 Qed.
 
-(* Nat0.lcm.right.divisibility *)
+(* Nat0.Law.lcm.right.divisibility *)
 Theorem divisibility
   : forall (a : Nat0) (b : Nat0), Divides b (lcm a b).
 Proof.
@@ -4228,9 +4262,9 @@ Proof.
     ipso facto.
 Qed.
 
-End right. (* Nat0.lcm.right *)
+End right. (* Nat0.Law.lcm.right *)
 
-(* Nat0.lcm.product *)
+(* Nat0.Law.lcm.product *)
 Theorem product : forall (a : Nat0) (b : Nat0), gcd a b * lcm a b = a * b.
 Proof.
   intros a b.
@@ -4261,7 +4295,7 @@ Qed.
 (* [a * b] divides [c * a] and [c * b], so it divides their [gcd], [c * gcd a b];
  * cancelling [gcd a b] leaves [lcm a b] dividing [c].
  *)
-(* Nat0.lcm.universality *)
+(* Nat0.Law.lcm.universality *)
 Theorem universality
   : forall (a : Nat0) (b : Nat0) (c : Nat0),
       Divides a c -> Divides b c -> Divides (lcm a b) c.
@@ -4317,16 +4351,16 @@ Proof.
         exists &w.
         match (&a * (&b /. &g) * &w) with | | q end; try? [quod est absurdum].
         simpl in &ew.
-        let proof qk := Nat.multiplication.left.cancellation (positive.injectivity &ew).
+        let proof qk := Nat.Law.multiplication.left.cancellation (positive.injectivity &ew).
         leibniz &qk in |- *.
         quod idem est.
       }
       ipso facto.
 Qed.
 
-Module left. (* Nat0.lcm.left *)
+Module left. (* Nat0.Law.lcm.left *)
 
-(* Nat0.lcm.left.annihilation *)
+(* Nat0.Law.lcm.left.annihilation *)
 Theorem annihilation : forall (a : Nat0), lcm 0 a = 0.
 Proof.
   intros a.
@@ -4334,7 +4368,7 @@ Proof.
   match (gcd 0 &a) with | | g end; quod idem est.
 Qed.
 
-(* Nat0.lcm.left.divisibility *)
+(* Nat0.Law.lcm.left.divisibility *)
 Theorem divisibility
   : forall (a : Nat0) (b : Nat0), Divides a (lcm a b).
 Proof.
@@ -4347,13 +4381,13 @@ Proof.
     ipso facto.
 Qed.
 
-Module distributivity. (* Nat0.lcm.left.distributivity *)
+Module distributivity. (* Nat0.Law.lcm.left.distributivity *)
 
 (* The right side divides the left, as [gcd a b] and [gcd a c] both do. Back: with
  * [e] the [gcd] of those two, the left side times [e] divides [gcd a b * gcd a c],
  * which is [e] times the right side, and [e] cancels.
  *)
-(* Nat0.lcm.left.distributivity.gcd *)
+(* Nat0.Law.lcm.left.distributivity.gcd *)
 Theorem gcd
   : forall (a : Nat0) (b : Nat0) (c : Nat0), gcd a (lcm b c) = lcm (gcd a b) (gcd a c).
 Proof.
@@ -4421,11 +4455,11 @@ Proof.
   ipso (divisibility.antisymmetry &above &below).
 Qed.
 
-End distributivity. (* Nat0.lcm.left.distributivity *)
+End distributivity. (* Nat0.Law.lcm.left.distributivity *)
 
-End left. (* Nat0.lcm.left *)
+End left. (* Nat0.Law.lcm.left *)
 
-(* Nat0.lcm.commutativity *)
+(* Nat0.Law.lcm.commutativity *)
 Theorem commutativity : forall (a : Nat0) (b : Nat0), lcm a b = lcm b a.
 Proof.
   intros a b.
@@ -4438,7 +4472,7 @@ Proof.
 Qed.
 
 (* [lcm a b] divides [c] exactly when both do. *)
-(* Nat0.lcm.supremum *)
+(* Nat0.Law.lcm.supremum *)
 Local Lemma supremum
   : forall (a : Nat0) (b : Nat0) (c : Nat0),
       Divides (lcm a b) c <-> (Divides a c /\ Divides b c).
@@ -4456,14 +4490,14 @@ Proof.
     ipso (lcm.universality &a &b &c &ac &bc).
 Qed.
 
-End lcm. (* Nat0.lcm *)
+End lcm. (* Nat0.Law.lcm *)
 
-Module lattice. (* Nat0.lattice *)
+Module lattice. (* Nat0.Law.lattice *)
 
 (* Divisibility is a lattice on [Nat0], with [gcd] as meet and [lcm] as join. It is
  * not an instance, so the lattice found for [Nat0] stays the one of [<=].
  *)
-(* Nat0.lattice.divisibility *)
+(* Nat0.Law.lattice.divisibility *)
 Theorem divisibility : Lattice Divides gcd lcm.
 Proof.
   let proof facto
@@ -4478,10 +4512,10 @@ Proof.
 Qed.
 
 (* The bounds and the distributivity of the divisibility lattice, not instances either. *)
-Module divisibility. (* Nat0.lattice.divisibility *)
+Module divisibility. (* Nat0.Law.lattice.divisibility *)
 
 (* [1] divides every number, and every number divides [0]. *)
-(* Nat0.lattice.divisibility.bounded *)
+(* Nat0.Law.lattice.divisibility.bounded *)
 Theorem bounded : Lattice.Bounded Divides gcd lcm (+ Nat.One) 0.
 Proof.
   let proof facto
@@ -4495,7 +4529,7 @@ Proof.
 Qed.
 
 (* [gcd] distributes over [lcm]. *)
-(* Nat0.lattice.divisibility.distributive *)
+(* Nat0.Law.lattice.divisibility.distributive *)
 Theorem distributive : Lattice.Distributive Divides gcd lcm.
 Proof.
   lemma distributivity
@@ -4506,7 +4540,7 @@ Proof.
     intros a b c.
     leibniz (lcm.left.distributivity.gcd &a &b &c) in |- *.
     let proof facto
-      := Lattice.equivalence.reflexivity (L := lattice.divisibility)
+      := Lattice.Law.equivalence.reflexivity (L := lattice.divisibility)
           (lcm (gcd &a &b) (gcd &a &c)).
     ipso facto.
   }
@@ -4516,29 +4550,27 @@ Proof.
   ipso facto.
 Qed.
 
-End divisibility. (* Nat0.lattice.divisibility *)
+End divisibility. (* Nat0.Law.lattice.divisibility *)
 
-End lattice. (* Nat0.lattice *)
+End lattice. (* Nat0.Law.lattice *)
 
-Module coprimality. (* Nat0.coprimality *)
+Module coprimality. (* Nat0.Law.coprimality *)
 
-(* Nat0.coprimality.reflection *)
+(* Nat0.Law.coprimality.reflection *)
 Theorem reflection
   : forall (a : Nat0) (b : Nat0), coprime a b = true <-> Coprime a b.
 Proof.
   intros a b.
   simpl coprime, Coprime in |- *.
-  ipso (Ordered.comparison.equality.reflection (gcd a b) (+ Nat.One)).
+  ipso (Ordered.Law.comparison.equality.reflection (gcd a b) (+ Nat.One)).
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Nat0.coprimality.reflection) :: known ().
 
-End coprimality. (* Nat0.coprimality *)
+End coprimality. (* Nat0.Law.coprimality *)
 
-Module trial. (* Nat0.trial *)
+Module trial. (* Nat0.Law.trial *)
 
-(* Nat0.trial.specification *)
+(* Nat0.Law.trial.specification *)
 Theorem specification
   : forall (n : Nat0) (d : Nat),
       trial n d = true
@@ -4580,7 +4612,7 @@ Proof.
         modus aequans IH, h |- w.
         match w with | e he end.
         match he with | bounded dv end.
-        match (Nat.order.discreteness e d') with | _ back end.
+        match (Nat.Law.order.discreteness e d') with | _ back end.
         exists e.
         divide et impera.
         -- ipso (disjoin _, (back bounded)).
@@ -4594,7 +4626,7 @@ Proof.
         match (divisibility.reflection (+ (Nat.Successor (Nat.Successor d'))) n) with | _ back end.
         leibniz (back dv) in |- *.
         quod idem est.
-      * match (Nat.order.discreteness e d') with | forth _ end.
+      * match (Nat.Law.order.discreteness e d') with | forth _ end.
         match IH with | _ back end.
         lemma rest : trial n d' = true.
         {
@@ -4606,11 +4638,11 @@ Proof.
         -- ipso &rest.
 Qed.
 
-End trial. (* Nat0.trial *)
+End trial. (* Nat0.Law.trial *)
 
-Module compositeness. (* Nat0.compositeness *)
+Module compositeness. (* Nat0.Law.compositeness *)
 
-(* Nat0.compositeness.reflection *)
+(* Nat0.Law.compositeness.reflection *)
 Theorem reflection : forall (n : Nat0), test.composite n = true <-> Composite n.
 Proof.
   intros n.
@@ -4656,7 +4688,7 @@ Proof.
            ++ match q with | | e end.
               ** ex (order.strict.irreflexivity (+ Nat.One) above) quodlibet.
               ** match (positive.order.embedding (Nat.Successor e) two) with | forth _ end.
-                 let proof small := Nat.successor.order.monotonicity.inversion (forth below).
+                 let proof small := Nat.Law.successor.order.monotonicity.inversion (forth below).
                  simpl ( _ < _ )%n in small.
                  match small with | j ej end.
                  match e with | | e' end; ex ej quodlibet.
@@ -4674,7 +4706,7 @@ Proof.
                     (Nat.Successor (Nat.Successor d))) with
            | _ up'
            end.
-           match (Nat.order.discreteness e d) with | _ back end.
+           match (Nat.Law.order.discreteness e d) with | _ back end.
            lemma above : (Nat.One < Nat.Successor e)%n.
            {
              simpl ( _ < _ )%n in |- *.
@@ -4684,7 +4716,7 @@ Proof.
            divide et impera.
            ++ ipso (up &above).
            ++ divide et impera.
-              ** ipso (up' (Nat.successor.order.monotonicity (back bounded))).
+              ** ipso (up' (Nat.Law.successor.order.monotonicity (back bounded))).
               ** ipso dv.
         -- intro h.
            simpl Composite in h.
@@ -4702,23 +4734,21 @@ Proof.
                           (Nat.Successor (Nat.Successor d))) with
                  | forth _
                  end.
-                 let proof small := Nat.successor.order.monotonicity.inversion (forth below).
-                 match (Nat.order.discreteness e d) with | down _ end.
+                 let proof small := Nat.Law.successor.order.monotonicity.inversion (forth below).
+                 match (Nat.Law.order.discreteness e d) with | down _ end.
                  match (trial.specification (+ (Nat.Successor (Nat.Successor d))) d) with
                  | _ back
                  end.
                  ipso (back (Exists.introduction e (conjoin (down small), dv))).
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Nat0.compositeness.reflection) :: known ().
 
-Module divisor. (* Nat0.compositeness.divisor *)
+Module divisor. (* Nat0.Law.compositeness.divisor *)
 
 (* A composite [n] is [d * k]: when [d * d] passes [n], the cofactor [k] lies
  * below [d], so [k * k] does not pass [n].
  *)
-(* Nat0.compositeness.divisor.boundedness *)
+(* Nat0.Law.compositeness.divisor.boundedness *)
 Theorem boundedness
   : forall (n : Nat0),
       Composite n -> forsome (d : Nat0), (+ Nat.One) < d /\ d * d <= n /\ Divides d n.
@@ -4728,7 +4758,7 @@ Proof.
   match &rest with | above rest' end.
   match &rest' with | below dv end.
   match &dv with | k e end.
-  match (Ordered.order.strict.trichotomy (&d * &d) &n) with | small | rest'' end.
+  match (Ordered.Law.order.strict.trichotomy (&d * &d) &n) with | small | rest'' end.
   - exists &d.
     ipso (conjoin &above, (conjoin (disjoin _, &small), (Exists.introduction &k &e))).
   - match &rest'' with | same | big end.
@@ -4736,7 +4766,7 @@ Proof.
       ipso (conjoin &above, (conjoin (disjoin &same, _), (Exists.introduction &k &e))).
     + lemma smaller : k < d.
       {
-        match (Ordered.order.strict.trichotomy &k &d) with | less | rest3 end.
+        match (Ordered.Law.order.strict.trichotomy &k &d) with | less | rest3 end.
         - ipso &less.
         - lemma lower : d <= k.
           {
@@ -4749,7 +4779,7 @@ Proof.
             leibniz <- &e in |- *.
             ipso (multiplication.left.order.monotonicity &d &d &k &lower).
           }
-          ex (order.strict.irreflexivity &n (Closure.Reflexive.right.absorption &big &reached))
+          ex (order.strict.irreflexivity &n (Closure.Reflexive.Law.right.absorption &big &reached))
             quodlibet.
       }
       exists &k.
@@ -4759,7 +4789,7 @@ Proof.
           leibniz &zero in &e.
           leibniz <- &e in &below.
           ex (order.strict.irreflexivity 0
-                (Closure.Reflexive.left.absorption (order.bottom &d) &below))
+                (Closure.Reflexive.Law.left.absorption (order.bottom &d) &below))
             quodlibet.
         }
         match &p with | One | Successor p' end.
@@ -4778,13 +4808,13 @@ Proof.
         ipso (Exists.introduction &d (trans (multiplication.commutativity &k &d), &e)).
 Qed.
 
-End divisor. (* Nat0.compositeness.divisor *)
+End divisor. (* Nat0.Law.compositeness.divisor *)
 
-End compositeness. (* Nat0.compositeness *)
+End compositeness. (* Nat0.Law.compositeness *)
 
-Module primality. (* Nat0.primality *)
+Module primality. (* Nat0.Law.primality *)
 
-(* Nat0.primality.reflection *)
+(* Nat0.Law.primality.reflection *)
 Theorem reflection : forall (n : Nat0), test.prime n = true <-> Prime n.
 Proof.
   intros n.
@@ -4831,7 +4861,7 @@ Proof.
                                   two) with
                          | forth _
                          end.
-                         let proof small := Nat.successor.order.monotonicity.inversion (forth below).
+                         let proof small := Nat.Law.successor.order.monotonicity.inversion (forth below).
                          simpl ( _ < _ )%n in small.
                          match small with | j ej end.
                          match e with | | e' end; ex ej quodlibet.
@@ -4864,8 +4894,8 @@ Proof.
                           | forth _
                           end.
                           let proof small :=
-                            Nat.successor.order.monotonicity.inversion (forth below).
-                          match (Nat.order.discreteness e d) with | down _ end.
+                            Nat.Law.successor.order.monotonicity.inversion (forth below).
+                          match (Nat.Law.order.discreteness e d) with | down _ end.
                           match (trial.specification (+ (Nat.Successor (Nat.Successor d))) d)
                           with
                           | _ back
@@ -4886,14 +4916,14 @@ Proof.
            match (only (+ (Nat.Successor e)) dv) with | one | whole end.
            ++ let proof one' := positive.injectivity one.
               ex one' quodlibet.
-           ++ let proof whole' := Nat.successor.injectivity (positive.injectivity whole).
-              match (Nat.order.discreteness e d) with | _ up end.
+           ++ let proof whole' := Nat.Law.successor.injectivity (positive.injectivity whole).
+              match (Nat.Law.order.discreteness e d) with | _ up end.
               let proof strict := up bounded.
               leibniz whole' in strict.
-              ex (Nat.order.strict.irreflexivity (Nat.Successor d) strict) quodlibet.
+              ex (Nat.Law.order.strict.irreflexivity (Nat.Successor d) strict) quodlibet.
 Qed.
 
-(* Nat0.primality.parity *)
+(* Nat0.Law.primality.parity *)
 Theorem parity
   : forall (p : Nat0), Prime p -> Even p -> p = + two.
 Proof.
@@ -4907,7 +4937,7 @@ Proof.
   - ipso whole.
 Qed.
 
-(* Nat0.primality.coprimality *)
+(* Nat0.Law.primality.coprimality *)
 Theorem coprimality
   : forall (p : Nat0) (n : Nat0), Prime p -> ~ (Divides p n) -> Coprime p n.
 Proof.
@@ -4922,7 +4952,7 @@ Proof.
     ex (free shared) quodlibet.
 Qed.
 
-(* Nat0.primality.dichotomy *)
+(* Nat0.Law.primality.dichotomy *)
 Theorem dichotomy
   : forall (n : Nat0), (+ Nat.One) < n -> Prime n \/ Composite n.
 Proof.
@@ -4954,12 +4984,12 @@ Proof.
            ipso (disjoin (forth &prime), _).
 Qed.
 
-End primality. (* Nat0.primality *)
+End primality. (* Nat0.Law.primality *)
 
 
-Module parity. (* Nat0.parity *)
+Module parity. (* Nat0.Law.parity *)
 
-(* Nat0.parity.totality *)
+(* Nat0.Law.parity.totality *)
 Theorem totality : forall (n : Nat0), Even n \/ Odd n.
 Proof.
   intros n.
@@ -5017,11 +5047,11 @@ Proof.
         ipso (disjoin &side, _).
 Qed.
 
-Module even. (* Nat0.parity.even *)
+Module even. (* Nat0.Law.parity.even *)
 
-Module addition. (* Nat0.parity.even.addition *)
+Module addition. (* Nat0.Law.parity.even.addition *)
 
-(* Nat0.parity.even.addition.closure *)
+(* Nat0.Law.parity.even.addition.closure *)
 Theorem closure
   : forall {m : Nat0} {n : Nat0}, Even m -> Even n -> Even (m + n).
 Proof.
@@ -5030,9 +5060,9 @@ Proof.
   ipso (divisibility.addition.closure h1 h2).
 Qed.
 
-End addition. (* Nat0.parity.even.addition *)
+End addition. (* Nat0.Law.parity.even.addition *)
 
-(* Nat0.parity.even.reflection *)
+(* Nat0.Law.parity.even.reflection *)
 Theorem reflection : forall (n : Nat0), test.even n = true <-> Even n.
 Proof.
   intros n.
@@ -5040,16 +5070,14 @@ Proof.
   ipso (divisibility.reflection (+ two) n).
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Nat0.parity.even.reflection) :: known ().
 
-End even. (* Nat0.parity.even *)
+End even. (* Nat0.Law.parity.even *)
 
-Module odd. (* Nat0.parity.odd *)
+Module odd. (* Nat0.Law.parity.odd *)
 
-Module addition. (* Nat0.parity.odd.addition *)
+Module addition. (* Nat0.Law.parity.odd.addition *)
 
-(* Nat0.parity.odd.addition.evenness *)
+(* Nat0.Law.parity.odd.addition.evenness *)
 Theorem evenness
   : forall {m : Nat0} {n : Nat0}, Odd m -> Odd n -> Even (m + n).
 Proof.
@@ -5084,9 +5112,9 @@ Proof.
   ipso facto.
 Qed.
 
-End addition. (* Nat0.parity.odd.addition *)
+End addition. (* Nat0.Law.parity.odd.addition *)
 
-(* Nat0.parity.odd.reflection *)
+(* Nat0.Law.parity.odd.reflection *)
 Theorem reflection : forall (n : Nat0), test.odd n = true <-> Odd n.
 Proof.
   intros n.
@@ -5094,7 +5122,7 @@ Proof.
   divide et impera.
   - intro e.
     modus aequans
-      (Ordered.comparison.equality.reflection (n %. two) (+ Nat.One)),
+      (Ordered.Law.comparison.equality.reflection (n %. two) (+ Nat.One)),
       e
     |- r1.
     simpl Odd in |- *.
@@ -5120,7 +5148,7 @@ Proof.
         quod idem est.
     }
     match (division.uniqueness n two k (+ Nat.One) witness) with | _ rest end.
-    match (Ordered.comparison.equality.reflection
+    match (Ordered.Law.comparison.equality.reflection
              (n %. two)
              (+ Nat.One)) with
     | _ back
@@ -5128,12 +5156,10 @@ Proof.
     ipso (back rest).
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Nat0.parity.odd.reflection) :: known ().
 
-End odd. (* Nat0.parity.odd *)
+End odd. (* Nat0.Law.parity.odd *)
 
-(* Nat0.parity.exclusion *)
+(* Nat0.Law.parity.exclusion *)
 Theorem exclusion : forall (n : Nat0), ~ (Even n /\ Odd n).
 Proof.
   intros n.
@@ -5146,30 +5172,30 @@ Proof.
   let proof o := back ho.
   simpl test.odd in o.
   modus aequans
-    (Ordered.comparison.equality.reflection (n %. two) (+ Nat.One)),
+    (Ordered.Law.comparison.equality.reflection (n %. two) (+ Nat.One)),
     o
   |- one.
   leibniz zero in one.
   ex one quodlibet.
 Qed.
 
-End parity. (* Nat0.parity *)
+End parity. (* Nat0.Law.parity *)
 
-Module fibonacci. (* Nat0.fibonacci *)
+Module fibonacci. (* Nat0.Law.fibonacci *)
 
-(* Nat0.fibonacci.zero *)
+(* Nat0.Law.fibonacci.zero *)
 Theorem zero : fibonacci 0 = 0.
 Proof.
   quod idem est.
 Qed.
 
-(* Nat0.fibonacci.one *)
+(* Nat0.Law.fibonacci.one *)
 Theorem one : fibonacci (+ Nat.One) = + Nat.One.
 Proof.
   quod idem est.
 Qed.
 
-(* Nat0.fibonacci.recurrence *)
+(* Nat0.Law.fibonacci.recurrence *)
 Theorem recurrence
   : forall (n : Nat0), fibonacci (++ (++ n)) = fibonacci (++ n) + fibonacci n.
 Proof.
@@ -5182,7 +5208,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Nat0.fibonacci.monotonicity *)
+(* Nat0.Law.fibonacci.monotonicity *)
 Theorem monotonicity : forall (n : Nat0), fibonacci n <= fibonacci (++ n).
 Proof.
   intros n.
@@ -5208,7 +5234,7 @@ Proof.
       ipso facto.
 Qed.
 
-(* Nat0.fibonacci.coprimality *)
+(* Nat0.Law.fibonacci.coprimality *)
 Theorem coprimality : forall (n : Nat0), Coprime (fibonacci n) (fibonacci (++ n)).
 Proof.
   intros n.
@@ -5240,7 +5266,7 @@ Proof.
   ipso facto.
 Qed.
 
-(* Nat0.fibonacci.addition *)
+(* Nat0.Law.fibonacci.addition *)
 Theorem addition
   : forall (m : Nat0) (n : Nat0),
       fibonacci (++ (m + n))
@@ -5321,7 +5347,7 @@ Proof.
     ipso (&core p m).
 Qed.
 
-(* Nat0.fibonacci.divisibility *)
+(* Nat0.Law.fibonacci.divisibility *)
 Theorem divisibility
   : forall (m : Nat0) (n : Nat0), Divides m n -> Divides (fibonacci m) (fibonacci n).
 Proof.
@@ -5382,11 +5408,11 @@ Proof.
     + ipso (&core (+ r') k).
 Qed.
 
-Module distributivity. (* Nat0.fibonacci.distributivity *)
+Module distributivity. (* Nat0.Law.fibonacci.distributivity *)
 
-Module over. (* Nat0.fibonacci.distributivity.over *)
+Module over. (* Nat0.Law.fibonacci.distributivity.over *)
 
-(* Nat0.fibonacci.distributivity.over.gcd *)
+(* Nat0.Law.fibonacci.distributivity.over.gcd *)
 Theorem gcd
   : forall (m : Nat0) (n : Nat0), fibonacci (gcd m n) = gcd (fibonacci m) (fibonacci n).
 Proof.
@@ -5492,17 +5518,17 @@ Proof.
   ipso (divisibility.antisymmetry above below).
 Qed.
 
-End over. (* Nat0.fibonacci.distributivity.over *)
+End over. (* Nat0.Law.fibonacci.distributivity.over *)
 
-End distributivity. (* Nat0.fibonacci.distributivity *)
+End distributivity. (* Nat0.Law.fibonacci.distributivity *)
 
-End fibonacci. (* Nat0.fibonacci *)
+End fibonacci. (* Nat0.Law.fibonacci *)
 
-Module narrowing. (* Nat0.narrowing *)
+Module narrowing. (* Nat0.Law.narrowing *)
 
-Module nat. (* Nat0.narrowing.nat *)
+Module nat. (* Nat0.Law.narrowing.nat *)
 
-(* Nat0.narrowing.nat.retraction *)
+(* Nat0.Law.narrowing.nat.retraction *)
 Theorem retraction
   : forall (p : Nat), convert.into.nat (+ p) = Some p.
 Proof.
@@ -5510,7 +5536,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Nat0.narrowing.nat.specification *)
+(* Nat0.Law.narrowing.nat.specification *)
 Theorem specification
   : forall (n : Nat0) (p : Nat), convert.into.nat n = Some p <-> n = + p.
 Proof.
@@ -5519,7 +5545,7 @@ Proof.
   - intro e.
     match n with | Zero | Positive q end; try? [quod est absurdum].
     simpl convert.into.nat in e.
-    let proof f := Option.some.injectivity e.
+    let proof f := Option.Law.some.injectivity e.
     leibniz f in |- *.
     quod idem est.
   - intro e.
@@ -5527,7 +5553,7 @@ Proof.
     ipso (narrowing.nat.retraction p).
 Qed.
 
-(* Nat0.narrowing.nat.failure *)
+(* Nat0.Law.narrowing.nat.failure *)
 Theorem failure
   : forall (n : Nat0), convert.into.nat n = None <-> n = 0.
 Proof.
@@ -5540,27 +5566,27 @@ Proof.
     quod idem est.
 Qed.
 
-End nat. (* Nat0.narrowing.nat *)
+End nat. (* Nat0.Law.narrowing.nat *)
 
-End narrowing. (* Nat0.narrowing *)
+End narrowing. (* Nat0.Law.narrowing *)
 
-Module successor. (* Nat0.successor *)
+Module successor. (* Nat0.Law.successor *)
 
-(* Nat0.successor.specification *)
+(* Nat0.Law.successor.specification *)
 Theorem specification : forall (n : Nat0), (+ (successor n)) = n + (+ Nat.One).
 Proof.
   intro n.
   match &n with | | p end; try? [quod idem est].
   simpl successor in |- *.
   simpl in |- *.
-  leibniz (Nat.addition.commutativity &p Nat.One) in |- *.
+  leibniz (Nat.Law.addition.commutativity &p Nat.One) in |- *.
   quod idem est.
 Qed.
 
-End successor. (* Nat0.successor *)
+End successor. (* Nat0.Law.successor *)
 
 (* [append.bit bit n] divided by two gives [n], and the bit as [1] or [0]. *)
-(* Nat0.appending_division *)
+(* Nat0.Law.appending_division *)
 Local Lemma appending_division
   : forall (bit : Bool) (n : Nat0),
       (append.bit bit n /. two = n)
@@ -5597,9 +5623,9 @@ Proof.
     ipso facto.
 Qed.
 
-Module halving. (* Nat0.halving *)
+Module halving. (* Nat0.Law.halving *)
 
-(* Nat0.halving.retraction *)
+(* Nat0.Law.halving.retraction *)
 Theorem retraction
   : forall (bit : Bool) (n : Nat0), halve (append.bit bit n) = n.
 Proof.
@@ -5609,9 +5635,9 @@ Proof.
   ipso &quotient.
 Qed.
 
-Module strict. (* Nat0.halving.strict *)
+Module strict. (* Nat0.Law.halving.strict *)
 
-(* Nat0.halving.strict.boundedness *)
+(* Nat0.Law.halving.strict.boundedness *)
 Theorem boundedness : forall (p : Nat), halve (+ p) < + p.
 Proof.
   intro p.
@@ -5635,14 +5661,14 @@ Proof.
       ipso &r.
 Qed.
 
-End strict. (* Nat0.halving.strict *)
+End strict. (* Nat0.Law.halving.strict *)
 
-End halving. (* Nat0.halving *)
+End halving. (* Nat0.Law.halving *)
 
 (* The laws of [shift.left] and [shift.right]. *)
-Module shifting. (* Nat0.shifting *)
+Module shifting. (* Nat0.Law.shifting *)
 
-(* Nat0.shifting.retraction *)
+(* Nat0.Law.shifting.retraction *)
 Theorem retraction
   : forall (n : Nat0) (k : Nat0), shift.right (shift.left n k) k = n.
 Proof.
@@ -5667,9 +5693,9 @@ Proof.
     ipso &quotient.
 Qed.
 
-Module left. (* Nat0.shifting.left *)
+Module left. (* Nat0.Law.shifting.left *)
 
-(* Nat0.shifting.left.doubling *)
+(* Nat0.Law.shifting.left.doubling *)
 Theorem doubling
   : forall (n : Nat0), shift.left n (+ Nat.One) = (+ two) * n.
 Proof.
@@ -5679,7 +5705,7 @@ Proof.
   ipso (multiplication.commutativity &n (+ two)).
 Qed.
 
-(* Nat0.shifting.left.successor *)
+(* Nat0.Law.shifting.left.successor *)
 Theorem successor
   : forall (n : Nat0) (k : Nat),
       shift.left n (+ (Nat.Successor k))
@@ -5700,7 +5726,7 @@ Proof.
   ipso facto.
 Qed.
 
-(* Nat0.shifting.left.multiplication *)
+(* Nat0.Law.shifting.left.multiplication *)
 Theorem multiplication
   : forall (n : Nat0) (k : Nat0), shift.left n k = n * shift.left (+ Nat.One) k.
 Proof.
@@ -5710,7 +5736,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Nat0.shifting.left.additivity *)
+(* Nat0.Law.shifting.left.additivity *)
 Theorem additivity
   : forall (n : Nat0) (a : Nat0) (b : Nat0), shift.left n (a + b) = shift.left (shift.left n a) b.
 Proof.
@@ -5724,11 +5750,11 @@ Proof.
   quod idem est.
 Qed.
 
-End left. (* Nat0.shifting.left *)
+End left. (* Nat0.Law.shifting.left *)
 
-Module right. (* Nat0.shifting.right *)
+Module right. (* Nat0.Law.shifting.right *)
 
-(* Nat0.shifting.right.successor *)
+(* Nat0.Law.shifting.right.successor *)
 Theorem successor
   : forall (n : Nat0) (i : Nat0), shift.right n (++ i) = shift.right (halve n) i.
 Proof.
@@ -5739,7 +5765,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Nat0.shifting.right.quotient *)
+(* Nat0.Law.shifting.right.quotient *)
 Theorem quotient
   : forall (n : Nat0) (k : Nat), shift.right n (+ k) = n /. (two ^ k)%n.
 Proof.
@@ -5747,7 +5773,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Nat0.shifting.right.additivity *)
+(* Nat0.Law.shifting.right.additivity *)
 Theorem additivity
   : forall (n : Nat0) (a : Nat0) (b : Nat0),
       shift.right n (a + b) = shift.right (shift.right n a) b.
@@ -5763,13 +5789,13 @@ Proof.
   quod idem est.
 Qed.
 
-End right. (* Nat0.shifting.right *)
+End right. (* Nat0.Law.shifting.right *)
 
-End shifting. (* Nat0.shifting *)
+End shifting. (* Nat0.Law.shifting *)
 
-Module bit. (* Nat0.bit *)
+Module bit. (* Nat0.Law.bit *)
 
-(* Nat0.bit.absence *)
+(* Nat0.Law.bit.absence *)
 Theorem absence
   : forall (i : Nat0), test.bit 0 i = false.
 Proof.
@@ -5778,7 +5804,7 @@ Proof.
   match &i with | | k end; quod idem est.
 Qed.
 
-(* Nat0.bit.parity *)
+(* Nat0.Law.bit.parity *)
 Theorem parity
   : forall (bit : Bool) (n : Nat0), test.bit (append.bit bit n) 0 = bit.
 Proof.
@@ -5789,7 +5815,7 @@ Proof.
   match &bit with | | end; quod idem est.
 Qed.
 
-(* Nat0.bit.successor *)
+(* Nat0.Law.bit.successor *)
 Theorem successor
   : forall (bit : Bool) (n : Nat0) (i : Nat0),
       test.bit (append.bit bit n) (++ i) = test.bit n i.
@@ -5800,57 +5826,57 @@ Proof.
   quod idem est.
 Qed.
 
-End bit. (* Nat0.bit *)
+End bit. (* Nat0.Law.bit *)
 
 (* What [false] does on each side of the three operations of [Bool]: it
  * absorbs under [&&], where no bit is kept, and is neutral under [||] and
  * [^^], where every bit is.
  *)
-(* Nat0.bitwise_and_left *)
+(* Nat0.Law.bitwise_and_left *)
 Local Lemma bitwise_and_left : forall (c : Bool), (false && c)%bool = (false && c)%bool.
 Proof.
   intro c.
   quod idem est.
 Qed.
 
-(* Nat0.bitwise_and_right *)
+(* Nat0.Law.bitwise_and_right *)
 Local Lemma bitwise_and_right : forall (b : Bool), (b && false)%bool = (false && b)%bool.
 Proof.
   intro b.
   match &b with | | end; quod idem est.
 Qed.
 
-(* Nat0.bitwise_or_left *)
+(* Nat0.Law.bitwise_or_left *)
 Local Lemma bitwise_or_left : forall (c : Bool), (false || c)%bool = (true && c)%bool.
 Proof.
   intro c.
   quod idem est.
 Qed.
 
-(* Nat0.bitwise_or_right *)
+(* Nat0.Law.bitwise_or_right *)
 Local Lemma bitwise_or_right : forall (b : Bool), (b || false)%bool = (true && b)%bool.
 Proof.
   intro b.
   match &b with | | end; quod idem est.
 Qed.
 
-(* Nat0.bitwise_xor_left *)
+(* Nat0.Law.bitwise_xor_left *)
 Local Lemma bitwise_xor_left : forall (c : Bool), (false ^^ c)%bool = (true && c)%bool.
 Proof.
   intro c.
   quod idem est.
 Qed.
 
-(* Nat0.bitwise_xor_right *)
+(* Nat0.Law.bitwise_xor_right *)
 Local Lemma bitwise_xor_right : forall (b : Bool), (b ^^ false)%bool = (true && b)%bool.
 Proof.
   intro b.
   match &b with | | end; quod idem est.
 Qed.
 
-Module appending. (* Nat0.appending *)
+Module appending. (* Nat0.Law.appending *)
 
-(* Nat0.appending.decomposition *)
+(* Nat0.Law.appending.decomposition *)
 Lemma decomposition : forall (n : Nat0), append.bit (test.bit n 0) (halve n) = n.
 Proof.
   intro n.
@@ -5873,7 +5899,7 @@ Proof.
       match &c with | k f end.
       match &p with | One | Successor p' end; try? [quod idem est].
       simpl in &f.
-      let proof g := Nat.successor.injectivity &f.
+      let proof g := Nat.Law.successor.injectivity &f.
       match &p' with | One | Successor p'' end; ex &g quodlibet.
     }
     leibniz &one in &r |- *.
@@ -5891,7 +5917,7 @@ Qed.
 (* Every number is [0] or a number with a bit appended, the halved number
  * being the smaller.
  *)
-(* Nat0.appending.induction *)
+(* Nat0.Law.appending.induction *)
 Theorem induction
   : forall (P : Nat0 -> Prop),
       P 0 ->
@@ -5916,10 +5942,10 @@ Qed.
 (* [and], [or] and [xor] run on fuel, and any fuel that covers the first
  * argument gives the same answer.
  *)
-Module fuel. (* Nat0.appending.fuel *)
+Module fuel. (* Nat0.Law.appending.fuel *)
 
 (* Fuel [One] covers only the number one among the positives. *)
-(* Nat0.appending.fuel.exhaustion *)
+(* Nat0.Law.appending.fuel.exhaustion *)
 Lemma exhaustion : forall (p : Nat), + p <= + Nat.One -> p = Nat.One.
 Proof.
   intros p h.
@@ -5934,18 +5960,18 @@ Proof.
 Qed.
 
 (* One step keeps the halved argument within the remaining fuel. *)
-(* Nat0.appending.fuel.bound *)
+(* Nat0.Law.appending.fuel.bound *)
 Lemma bound
   : forall (p : Nat) (f : Nat), + p <= + (Nat.Successor f) -> halve (+ p) <= + f.
 Proof.
   intros p f h.
-  let proof below := Closure.Reflexive.right.absorption (halving.strict.boundedness &p) &h.
+  let proof below := Closure.Reflexive.Law.right.absorption (halving.strict.boundedness &p) &h.
   lemma shifted : halve (+ &p) < (+ &f) + (+ Nat.One).
   {
     lemma facto : (+ &f) + (+ Nat.One) = + (Nat.Successor &f).
     {
       simpl in |- *.
-      leibniz (Nat.addition.commutativity &f Nat.One) in |- *.
+      leibniz (Nat.Law.addition.commutativity &f Nat.One) in |- *.
       quod idem est.
     }
     leibniz &facto in |- *.
@@ -5955,14 +5981,14 @@ Proof.
 Qed.
 
 (* [halve] of one is zero. *)
-(* Nat0.appending.fuel.halving *)
+(* Nat0.Law.appending.fuel.halving *)
 Lemma halving : halve (+ Nat.One) = 0.
 Proof.
   quod idem est.
 Qed.
 
 (* Any fuel that covers [m] gives the same answer, whatever [op] is. *)
-(* Nat0.appending.fuel.every_operation *)
+(* Nat0.Law.appending.fuel.every_operation *)
 Local Lemma every_operation
   : forall (op : Bool -> Bool -> Bool) (keep : Bool) (f : Nat) (g : Nat) (m : Nat0) (n : Nat0),
       m <= + f -> m <= + g -> combine.bitwise.with_fuel op keep f m n
@@ -5996,7 +6022,7 @@ Proof.
         quod idem est.
 Qed.
 
-(* Nat0.appending.fuel.conjunction *)
+(* Nat0.Law.appending.fuel.conjunction *)
 Lemma conjunction
   : forall (f : Nat) (g : Nat) (m : Nat0) (n : Nat0),
       m <= + f -> m <= + g -> and.with'.fuel f m n = and.with'.fuel g m n.
@@ -6004,7 +6030,7 @@ Proof.
   ipso (appending.fuel.every_operation Bool.and false).
 Qed.
 
-(* Nat0.appending.fuel.disjunction *)
+(* Nat0.Law.appending.fuel.disjunction *)
 Lemma disjunction
   : forall (f : Nat) (g : Nat) (m : Nat0) (n : Nat0),
       m <= + f -> m <= + g -> or.with'.fuel f m n = or.with'.fuel g m n.
@@ -6012,7 +6038,7 @@ Proof.
   ipso (appending.fuel.every_operation Bool.or true).
 Qed.
 
-(* Nat0.appending.fuel.sejunction *)
+(* Nat0.Law.appending.fuel.sejunction *)
 Lemma sejunction
   : forall (f : Nat) (g : Nat) (m : Nat0) (n : Nat0),
       m <= + f -> m <= + g -> xor.with'.fuel f m n = xor.with'.fuel g m n.
@@ -6021,7 +6047,7 @@ Proof.
 Qed.
 
 (* The fuel [successor m] covers [m]. *)
-(* Nat0.appending.fuel.sufficiency *)
+(* Nat0.Law.appending.fuel.sufficiency *)
 Lemma sufficiency : forall (m : Nat0), m <= + (successor m).
 Proof.
   intro m.
@@ -6030,7 +6056,7 @@ Proof.
 Qed.
 
 (* A bit appended to [m] gives a number that still covers [m]. *)
-(* Nat0.appending.fuel.extent *)
+(* Nat0.Law.appending.fuel.extent *)
 Lemma extent : forall (bit : Bool) (m : Nat0), m <= append.bit bit m.
 Proof.
   intros bit m.
@@ -6046,7 +6072,7 @@ Proof.
 Qed.
 
 (* Only [false] appended to [0] gives [0]. *)
-(* Nat0.appending.fuel.zero *)
+(* Nat0.Law.appending.fuel.zero *)
 Lemma zero
   : forall (bit : Bool) (m : Nat0), append.bit bit m = 0 -> bit = false /\ m = 0.
 Proof.
@@ -6063,18 +6089,18 @@ Proof.
     ipso (conjoin (Identity.reflexivity false), &z).
 Qed.
 
-End fuel. (* Nat0.appending.fuel *)
+End fuel. (* Nat0.Law.appending.fuel *)
 
-Module distributivity. (* Nat0.appending.distributivity *)
+Module distributivity. (* Nat0.Law.appending.distributivity *)
 
-Module over. (* Nat0.appending.distributivity.over *)
+Module over. (* Nat0.Law.appending.distributivity.over *)
 
-Module combination. (* Nat0.appending.distributivity.over.combination *)
+Module combination. (* Nat0.Law.appending.distributivity.over.combination *)
 
 (* A bit on each argument comes out as [op] of the two bits, for every [op]
  * whose value at [false] on the left is the one [keep] names.
  *)
-(* Nat0.appending.distributivity.over.combination.bitwise *)
+(* Nat0.Law.appending.distributivity.over.combination.bitwise *)
 Theorem bitwise
   : forall (op : Bool -> Bool -> Bool) (keep : Bool),
       (forall (c : Bool), op false c = Bool.and keep c) ->
@@ -6114,9 +6140,9 @@ Proof.
     quod idem est.
 Qed.
 
-End combination. (* Nat0.appending.distributivity.over.combination *)
+End combination. (* Nat0.Law.appending.distributivity.over.combination *)
 
-(* Nat0.appending.distributivity.over.conjunction *)
+(* Nat0.Law.appending.distributivity.over.conjunction *)
 Theorem conjunction
   : forall (b : Bool) (c : Bool) (m : Nat0) (n : Nat0),
       append.bit (b && c)%bool (m && n) = append.bit b m && append.bit c n.
@@ -6126,7 +6152,7 @@ Proof.
   ipso facto.
 Qed.
 
-(* Nat0.appending.distributivity.over.disjunction *)
+(* Nat0.Law.appending.distributivity.over.disjunction *)
 Theorem disjunction
   : forall (b : Bool) (c : Bool) (m : Nat0) (n : Nat0),
       append.bit (b || c)%bool (m || n) = append.bit b m || append.bit c n.
@@ -6135,7 +6161,7 @@ Proof.
   ipso facto.
 Qed.
 
-(* Nat0.appending.distributivity.over.sejunction *)
+(* Nat0.Law.appending.distributivity.over.sejunction *)
 Theorem sejunction
   : forall (b : Bool) (c : Bool) (m : Nat0) (n : Nat0),
       append.bit (b ^^ c)%bool (m ^^ n) = append.bit b m ^^ append.bit c n.
@@ -6145,16 +6171,16 @@ Proof.
   ipso facto.
 Qed.
 
-End over. (* Nat0.appending.distributivity.over *)
+End over. (* Nat0.Law.appending.distributivity.over *)
 
-End distributivity. (* Nat0.appending.distributivity *)
+End distributivity. (* Nat0.Law.appending.distributivity *)
 
-End appending. (* Nat0.appending *)
+End appending. (* Nat0.Law.appending *)
 
 (* A law of [op] on [Bool] is a law of [combine.bitwise op]: the laws below carry the
  * zero, the commutativity, the associativity and the diagonal over.
  *)
-(* Nat0.bitwise_left_zero *)
+(* Nat0.Law.bitwise_left_zero *)
 Local Lemma bitwise_left_zero
   : forall (op : Bool -> Bool -> Bool) (keep : Bool) (n : Nat0),
       combine.bitwise op keep 0 n = combine.bitwise.rest keep n.
@@ -6164,16 +6190,16 @@ Proof.
 Qed.
 
 (* The laws of [combine]. *)
-Module combination. (* Nat0.combination *)
+Module combination. (* Nat0.Law.combination *)
 
-Module bitwise. (* Nat0.combination.bitwise *)
+Module bitwise. (* Nat0.Law.combination.bitwise *)
 
-Module right. (* Nat0.combination.bitwise.right *)
+Module right. (* Nat0.Law.combination.bitwise.right *)
 
 (* [0] on the right gives [n] or [0] as [keep] says, when [false] on either
  * side of [op] keeps or drops the other bit by the same [keep].
  *)
-(* Nat0.combination.bitwise.right.zero *)
+(* Nat0.Law.combination.bitwise.right.zero *)
 Theorem zero
   : forall (op : Bool -> Bool -> Bool) (keep : Bool),
       (forall (c : Bool), op false c = Bool.and keep c) ->
@@ -6201,13 +6227,13 @@ Proof.
     match &keep with | | end; quod idem est.
 Qed.
 
-End right. (* Nat0.combination.bitwise.right *)
+End right. (* Nat0.Law.combination.bitwise.right *)
 
-End bitwise. (* Nat0.combination.bitwise *)
+End bitwise. (* Nat0.Law.combination.bitwise *)
 
-End combination. (* Nat0.combination *)
+End combination. (* Nat0.Law.combination *)
 
-(* Nat0.bitwise_commutativity *)
+(* Nat0.Law.bitwise_commutativity *)
 Local Lemma bitwise_commutativity
   : forall (op : Bool -> Bool -> Bool) (keep : Bool),
       (forall (c : Bool), op false c = Bool.and keep c) ->
@@ -6241,7 +6267,7 @@ Proof.
       quod idem est.
 Qed.
 
-(* Nat0.bitwise_associativity *)
+(* Nat0.Law.bitwise_associativity *)
 Local Lemma bitwise_associativity
   : forall (op : Bool -> Bool -> Bool) (keep : Bool),
       (forall (c : Bool), op false c = Bool.and keep c) ->
@@ -6305,7 +6331,7 @@ Proof.
         quod idem est.
 Qed.
 
-(* Nat0.bitwise_idempotence *)
+(* Nat0.Law.bitwise_idempotence *)
 Local Lemma bitwise_idempotence
   : forall (op : Bool -> Bool -> Bool) (keep : Bool),
       (forall (c : Bool), op false c = Bool.and keep c) ->
@@ -6325,7 +6351,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* Nat0.bitwise_nilpotence *)
+(* Nat0.Law.bitwise_nilpotence *)
 Local Lemma bitwise_nilpotence
   : forall (op : Bool -> Bool -> Bool) (keep : Bool),
       (forall (c : Bool), op false c = Bool.and keep c) ->
@@ -6345,9 +6371,9 @@ Proof.
     quod idem est.
 Qed.
 
-Module conjunction. (* Nat0.conjunction *)
+Module conjunction. (* Nat0.Law.conjunction *)
 
-(* Nat0.conjunction.annihilation *)
+(* Nat0.Law.conjunction.annihilation *)
 Theorem annihilation
   : forall (n : Nat0), (0 && n = 0) /\ (n && 0 = 0).
 Proof.
@@ -6358,41 +6384,41 @@ Proof.
   ipso facto.
 Qed.
 
-(* Nat0.conjunction.commutativity *)
+(* Nat0.Law.conjunction.commutativity *)
 Theorem commutativity
   : forall (m : Nat0) (n : Nat0), m && n = n && m.
 Proof.
   let proof facto
     := bitwise_commutativity Bool.and false bitwise_and_left bitwise_and_right
-        Bool.conjunction.commutativity.
+        Bool.Law.conjunction.commutativity.
   ipso facto.
 Qed.
 
-(* Nat0.conjunction.associativity *)
+(* Nat0.Law.conjunction.associativity *)
 Theorem associativity
   : forall (m : Nat0) (n : Nat0) (o : Nat0),
       (m && n) && o = m && (n && o).
 Proof.
   let proof facto
     := bitwise_associativity Bool.and false bitwise_and_left bitwise_and_right
-        Bool.conjunction.associativity.
+        Bool.Law.conjunction.associativity.
   ipso facto.
 Qed.
 
-(* Nat0.conjunction.idempotence *)
+(* Nat0.Law.conjunction.idempotence *)
 Theorem idempotence
   : forall (n : Nat0), n && n = n.
 Proof.
   let proof facto
-    := bitwise_idempotence Bool.and false bitwise_and_left Bool.conjunction.idempotence.
+    := bitwise_idempotence Bool.and false bitwise_and_left Bool.Law.conjunction.idempotence.
   ipso facto.
 Qed.
 
-End conjunction. (* Nat0.conjunction *)
+End conjunction. (* Nat0.Law.conjunction *)
 
-Module disjunction. (* Nat0.disjunction *)
+Module disjunction. (* Nat0.Law.disjunction *)
 
-(* Nat0.disjunction.identity *)
+(* Nat0.Law.disjunction.identity *)
 Theorem identity
   : forall (n : Nat0), (0 || n = n) /\ (n || 0 = n).
 Proof.
@@ -6403,40 +6429,40 @@ Proof.
   ipso facto.
 Qed.
 
-(* Nat0.disjunction.commutativity *)
+(* Nat0.Law.disjunction.commutativity *)
 Theorem commutativity
   : forall (m : Nat0) (n : Nat0), m || n = n || m.
 Proof.
   let proof facto
     := bitwise_commutativity Bool.or true bitwise_or_left bitwise_or_right
-        Bool.disjunction.commutativity.
+        Bool.Law.disjunction.commutativity.
   ipso facto.
 Qed.
 
-(* Nat0.disjunction.associativity *)
+(* Nat0.Law.disjunction.associativity *)
 Theorem associativity
   : forall (m : Nat0) (n : Nat0) (o : Nat0),
       (m || n) || o = m || (n || o).
 Proof.
   let proof facto
     := bitwise_associativity Bool.or true bitwise_or_left bitwise_or_right
-        Bool.disjunction.associativity.
+        Bool.Law.disjunction.associativity.
   ipso facto.
 Qed.
 
-(* Nat0.disjunction.idempotence *)
+(* Nat0.Law.disjunction.idempotence *)
 Theorem idempotence
   : forall (n : Nat0), n || n = n.
 Proof.
-  let proof facto := bitwise_idempotence Bool.or true bitwise_or_left Bool.disjunction.idempotence.
+  let proof facto := bitwise_idempotence Bool.or true bitwise_or_left Bool.Law.disjunction.idempotence.
   ipso facto.
 Qed.
 
-End disjunction. (* Nat0.disjunction *)
+End disjunction. (* Nat0.Law.disjunction *)
 
-Module sejunction. (* Nat0.sejunction *)
+Module sejunction. (* Nat0.Law.sejunction *)
 
-(* Nat0.sejunction.identity *)
+(* Nat0.Law.sejunction.identity *)
 Theorem identity
   : forall (n : Nat0), (0 ^^ n = n) /\ (n ^^ 0 = n).
 Proof.
@@ -6447,40 +6473,40 @@ Proof.
   ipso facto.
 Qed.
 
-(* Nat0.sejunction.commutativity *)
+(* Nat0.Law.sejunction.commutativity *)
 Theorem commutativity
   : forall (m : Nat0) (n : Nat0), m ^^ n = n ^^ m.
 Proof.
   let proof facto
     := bitwise_commutativity Bool.xor true bitwise_xor_left bitwise_xor_right
-        Bool.sejunction.commutativity.
+        Bool.Law.sejunction.commutativity.
   ipso facto.
 Qed.
 
-(* Nat0.sejunction.associativity *)
+(* Nat0.Law.sejunction.associativity *)
 Theorem associativity
   : forall (m : Nat0) (n : Nat0) (o : Nat0),
       (m ^^ n) ^^ o = m ^^ (n ^^ o).
 Proof.
   let proof facto
     := bitwise_associativity Bool.xor true bitwise_xor_left bitwise_xor_right
-        Bool.sejunction.associativity.
+        Bool.Law.sejunction.associativity.
   ipso facto.
 Qed.
 
-(* Nat0.sejunction.irreflexivity *)
+(* Nat0.Law.sejunction.irreflexivity *)
 Theorem irreflexivity
   : forall (n : Nat0), n ^^ n = 0.
 Proof.
   let proof facto
-    := bitwise_nilpotence Bool.xor true bitwise_xor_left Bool.sejunction.irreflexivity.
+    := bitwise_nilpotence Bool.xor true bitwise_xor_left Bool.Law.sejunction.irreflexivity.
   ipso facto.
 Qed.
 
 (* [Group.inverse] for [^^], whose inverse is the identity: both of its sides
- * are [irreflexivity], as in [Bool.sejunction.inverse].
+ * are [irreflexivity], as in [Bool.Law.sejunction.inverse].
  *)
-(* Nat0.sejunction.inverse *)
+(* Nat0.Law.sejunction.inverse *)
 Theorem inverse
   : forall (n : Nat0), (n ^^ n = 0) /\ (n ^^ n = 0).
 Proof.
@@ -6488,7 +6514,27 @@ Proof.
   divide et impera; ipso (sejunction.irreflexivity &n).
 Qed.
 
-End sejunction. (* Nat0.sejunction *)
+End sejunction. (* Nat0.Law.sejunction *)
+
+End Law3. (* Nat0.Law *)
+Import Law3.
+
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Nat0.Law3.divisibility.reflection) :: known ().
+
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Nat0.Law3.coprimality.reflection) :: known ().
+
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Nat0.Law3.compositeness.reflection) :: known ().
+
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Nat0.Law3.parity.even.reflection) :: known ().
+
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Nat0.Law3.parity.odd.reflection) :: known ().
+
+Module Law := Law1 <+ Law2 <+ Law3. (* Nat0.Law *)
 
 End Nat0. (* Nat0 *)
 
@@ -6521,24 +6567,24 @@ Instance Nat0_less_than_well_founded
 Instance Nat0_add_monoid
   : Monoid Nat0.add Nat0.Zero := {|
     Monoid.semigroup :=
-      {| Semi.Group.associativity := Nat0.addition.associativity |}
-  ; Monoid.identity := Nat0.addition.identity
+      {| Semi.Group.associativity := Nat0.Law.addition.associativity |}
+  ; Monoid.identity := Nat0.Law.addition.identity
   |}.
 
 Instance Nat0_add_cancellative
   : Cancellative Nat0.add := {|
-    Cancellative.cancellativity := Nat0.addition.cancellativity
+    Cancellative.cancellativity := Nat0.Law.addition.cancellativity
   |}.
 
 Instance Nat0_mul_monoid
   : Monoid Nat0.mul Nat.One := {|
     Monoid.semigroup := {|
-      Semi.Group.associativity := Nat0.multiplication.associativity |}
-  ; Monoid.identity := Nat0.multiplication.identity |}.
+      Semi.Group.associativity := Nat0.Law.multiplication.associativity |}
+  ; Monoid.identity := Nat0.Law.multiplication.identity |}.
 
 Instance Nat0_add_commutative
   : Commutative Nat0.add := {|
-      Commutative.commutativity := Nat0.addition.commutativity
+      Commutative.commutativity := Nat0.Law.addition.commutativity
   |}.
 
 Instance Nat0_add_abelian_monoid
@@ -6548,46 +6594,46 @@ Instance Nat0_add_abelian_monoid
 
 Instance Nat0_mul_commutative
   : Commutative Nat0.mul := {|
-    Commutative.commutativity := Nat0.multiplication.commutativity
+    Commutative.commutativity := Nat0.Law.multiplication.commutativity
   |}.
 
 Instance Nat0_min_semigroup
   : Semi.Group Nat0.min :=
-  {| Semi.Group.associativity := Ordered.minimum.associativity |}.
+  {| Semi.Group.associativity := Ordered.Law.minimum.associativity |}.
 
 Instance Nat0_max_monoid
   : Monoid Nat0.max Nat0.Zero :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := Ordered.maximum.associativity |}
-   ; Monoid.identity := Nat0.maximum.identity |}.
+      {| Semi.Group.associativity := Ordered.Law.maximum.associativity |}
+   ; Monoid.identity := Nat0.Law.maximum.identity |}.
 
 Instance Nat0_min_commutative
   : Commutative Nat0.min :=
-  {| Commutative.commutativity := Ordered.minimum.commutativity |}.
+  {| Commutative.commutativity := Ordered.Law.minimum.commutativity |}.
 
 Instance Nat0_max_commutative
   : Commutative Nat0.max :=
-  {| Commutative.commutativity := Ordered.maximum.commutativity |}.
+  {| Commutative.commutativity := Ordered.Law.maximum.commutativity |}.
 
 Instance Nat0_semiring
   : Semi.Ring Nat0.add Nat0.Zero Nat0.mul
       Nat.One :=
   {| Semi.Ring.abelian_monoid := Nat0_add_abelian_monoid
    ; Semi.Ring.monoid         := Nat0_mul_monoid
-   ; Semi.Ring.distributivity := Nat0.multiplication.distributivity.over.addition
-   ; Semi.Ring.annihilation   := Nat0.multiplication.annihilation |}.
+   ; Semi.Ring.distributivity := Nat0.Law.multiplication.distributivity.over.addition
+   ; Semi.Ring.annihilation   := Nat0.Law.multiplication.annihilation |}.
 
 Instance Nat0_conical_semiring
   : Semi.Ring.Conical Nat0.add Nat0.Zero Nat0.mul
       Nat.One :=
   {| Semi.Ring.Conical.semiring   := Nat0_semiring
-   ; Semi.Ring.Conical.conicality := Nat0.addition.conicality |}.
+   ; Semi.Ring.Conical.conicality := Nat0.Law.addition.conicality |}.
 
 Instance Nat0_integral_semiring
   : Semi.Ring.Integral Nat0.add Nat0.Zero Nat0.mul
       Nat.One :=
   {| Semi.Ring.Integral.semiring    := Nat0_semiring
-   ; Semi.Ring.Integral.integrality := Nat0.multiplication.integrality |}.
+   ; Semi.Ring.Integral.integrality := Nat0.Law.multiplication.integrality |}.
 
 (* The tropical semiring on [Nat0]: [min] as its sum, [+] as its product,
  * [Infinity] as its zero and [Finite 0] as its one.
@@ -6595,35 +6641,35 @@ Instance Nat0_integral_semiring
 Instance Nat0_tropical_semiring
   : Semi.Ring (Tropical.Semi.Ring.add Nat0.min) Tropical.Semi.Ring.Infinity
       (Tropical.Semi.Ring.mul Nat0.add) (Tropical.Semi.Ring.Finite Nat0.Zero) :=
-  Tropical_Semi_Ring_semiring Nat0.minimum.left.distributivity.addition.
+  Tropical_Semi_Ring_semiring Nat0.Law.minimum.left.distributivity.addition.
 
 Instance Nat0_tropical_idempotent_semiring
   : Semi.Ring.Idempotent (Tropical.Semi.Ring.add Nat0.min) Tropical.Semi.Ring.Infinity
       (Tropical.Semi.Ring.mul Nat0.add) (Tropical.Semi.Ring.Finite Nat0.Zero) :=
-  Tropical_Semi_Ring_idempotent_semiring Nat0.minimum.left.distributivity.addition.
+  Tropical_Semi_Ring_idempotent_semiring Nat0.Law.minimum.left.distributivity.addition.
 
 Instance Nat0_tropical_conical_semiring
   : Semi.Ring.Conical (Tropical.Semi.Ring.add Nat0.min) Tropical.Semi.Ring.Infinity
       (Tropical.Semi.Ring.mul Nat0.add) (Tropical.Semi.Ring.Finite Nat0.Zero) :=
-  Tropical_Semi_Ring_conical_semiring Nat0.minimum.left.distributivity.addition.
+  Tropical_Semi_Ring_conical_semiring Nat0.Law.minimum.left.distributivity.addition.
 
 Instance Nat0_tropical_integral_semiring
   : Semi.Ring.Integral (Tropical.Semi.Ring.add Nat0.min) Tropical.Semi.Ring.Infinity
       (Tropical.Semi.Ring.mul Nat0.add) (Tropical.Semi.Ring.Finite Nat0.Zero) :=
-  Tropical_Semi_Ring_integral_semiring Nat0.minimum.left.distributivity.addition.
+  Tropical_Semi_Ring_integral_semiring Nat0.Law.minimum.left.distributivity.addition.
 
 Instance Nat0_divides_partial_order
   : Order.Partial Nat0.Divides :=
   {| Order.Partial.pre :=
       {| Order.Pre.reflexivity :=
-          {| Reflexive.reflexivity := Nat0.divisibility.reflexivity |}
+          {| Reflexive.reflexivity := Nat0.Law.divisibility.reflexivity |}
       ; Order.Pre.transitivity :=
-          {| Transitive.transitivity := @Nat0.divisibility.transitivity |} |}
+          {| Transitive.transitivity := @Nat0.Law.divisibility.transitivity |} |}
   ; Order.Partial.antisymmetry :=
-      {| Antisymmetric.antisymmetry := @Nat0.divisibility.antisymmetry |} |}.
+      {| Antisymmetric.antisymmetry := @Nat0.Law.divisibility.antisymmetry |} |}.
 
 (* Under [<=], [0] is below every number. *)
 #[export] Instance Nat0_min_max_bounded_below_lattice
   : Lattice.Bounded.Below (Closure.Reflexive Nat0.LessThan) Nat0.min Nat0.max Nat0.Zero :=
   {| Lattice.Bounded.Below.lattice := Ordered_min_max_lattice
-  ; Lattice.Bounded.Below.bottom := Nat0.order.bottom |}.
+  ; Lattice.Bounded.Below.bottom := Nat0.Law.order.bottom |}.

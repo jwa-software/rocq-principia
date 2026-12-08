@@ -43,9 +43,11 @@ End not. (* Sized.test.not *)
 
 End test. (* Sized.test *)
 
-Module emptiness. (* Sized.emptiness *)
+Module Law. (* Sized.Law *)
 
-(* Sized.emptiness.reflection *)
+Module emptiness. (* Sized.Law.emptiness *)
+
+(* Sized.Law.emptiness.reflection *)
 Theorem reflection
   : forall {C : Type} {S : Sized C} (x : C),
       Assert (test.empty x) <-> cardinality x = Nat0.Fast.Zero.
@@ -64,28 +66,30 @@ Proof.
 Qed.
 
 #[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Sized.emptiness.reflection) :: known ().
+  fun () => constr:(@Sized.Law.emptiness.reflection) :: known ().
 
-End emptiness. (* Sized.emptiness *)
+End emptiness. (* Sized.Law.emptiness *)
 
-Module inhabitation. (* Sized.inhabitation *)
+Module inhabitation. (* Sized.Law.inhabitation *)
 
-(* Sized.inhabitation.reflection *)
+(* Sized.Law.inhabitation.reflection *)
 Theorem reflection
   : forall {C : Type} {S : Sized C} (x : C),
       Assert (test.not.empty x) <-> ~ (cardinality x = Nat0.Fast.Zero).
 Proof.
   intros C S x.
   simpl test.not.empty in |- *.
-  let proof n := Assert.negation (test.empty x).
-  let proof c := Negation.congruence (emptiness.reflection x).
-  ipso (Biconditional.transitivity n c).
+  let proof n := Assert.Law.negation (test.empty x).
+  let proof c := Negation.Law.congruence (emptiness.reflection x).
+  ipso (Biconditional.Law.transitivity n c).
 Qed.
 
 #[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Sized.inhabitation.reflection) :: known ().
+  fun () => constr:(@Sized.Law.inhabitation.reflection) :: known ().
 
-End inhabitation. (* Sized.inhabitation *)
+End inhabitation. (* Sized.Law.inhabitation *)
+
+End Law. (* Sized.Law *)
 
 End Sized. (* Sized *)
 
