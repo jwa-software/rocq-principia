@@ -2307,286 +2307,286 @@ Proof.
   ipso (disjoin _, (refl 2%n0)).
 Qed.
 
-Example types_collection_all_computes_bag_sorted_count
-  : Bag.Sorted.count 1%n0
-      (Bag.Sorted.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: [])%list)
+Example types_collection_all_computes_multiset_sorted_count
+  : Multiset.Sorted.count 1%n0
+      (Multiset.Sorted.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: [])%list)
     = 2%nat0_fast_decimal
   := Identity.reflexivity _.
 
-Example types_collection_all_computes_bag_sorted_size
-  : Bag.Sorted.size
-      (Bag.Sorted.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: [])%list)
+Example types_collection_all_computes_multiset_sorted_size
+  : Multiset.Sorted.size
+      (Multiset.Sorted.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: [])%list)
     = 3%nat0_fast_decimal
   := Identity.reflexivity _.
 
-Example types_collection_all_computes_bag_sorted_convert_into_list
-  : Bag.Sorted.convert.into.list
-      (Bag.Sorted.convert.from.list (2%n0 :: 1%n0 :: 2%n0 :: [])%list)
+Example types_collection_all_computes_multiset_sorted_convert_into_list
+  : Multiset.Sorted.convert.into.list
+      (Multiset.Sorted.convert.from.list (2%n0 :: 1%n0 :: 2%n0 :: [])%list)
     = (1%n0 :: 2%n0 :: 2%n0 :: [])%list
   := Identity.reflexivity _.
 
-Example types_collection_all_computes_bag_sorted_intersection
-  : Bag.Sorted.convert.into.list
-      (Bag.Sorted.intersection
-        (Bag.Sorted.convert.from.list (1%n0 :: 1%n0 :: 2%n0 :: [])%list)
-        (Bag.Sorted.convert.from.list (1%n0 :: 3%n0 :: [])%list))
+Example types_collection_all_computes_multiset_sorted_intersection
+  : Multiset.Sorted.convert.into.list
+      (Multiset.Sorted.intersection
+        (Multiset.Sorted.convert.from.list (1%n0 :: 1%n0 :: 2%n0 :: [])%list)
+        (Multiset.Sorted.convert.from.list (1%n0 :: 3%n0 :: [])%list))
     = (1%n0 :: [])%list
   := Identity.reflexivity _.
 
-Example types_collection_all_computes_bag_sorted_difference
-  : Bag.Sorted.convert.into.list
-      (Bag.Sorted.difference
-        (Bag.Sorted.convert.from.list (1%n0 :: 1%n0 :: 2%n0 :: [])%list)
-        (Bag.Sorted.convert.from.list (1%n0 :: [])%list))
+Example types_collection_all_computes_multiset_sorted_difference
+  : Multiset.Sorted.convert.into.list
+      (Multiset.Sorted.difference
+        (Multiset.Sorted.convert.from.list (1%n0 :: 1%n0 :: 2%n0 :: [])%list)
+        (Multiset.Sorted.convert.from.list (1%n0 :: [])%list))
     = (1%n0 :: 2%n0 :: [])%list
   := Identity.reflexivity _.
 
-Example types_collection_all_computes_bag_sorted_test_included
-  : Bag.Sorted.test.included
-      (Bag.Sorted.convert.from.list (1%n0 :: [])%list)
-      (Bag.Sorted.convert.from.list (1%n0 :: 1%n0 :: 2%n0 :: [])%list)
+Example types_collection_all_computes_multiset_sorted_test_included
+  : Multiset.Sorted.test.included
+      (Multiset.Sorted.convert.from.list (1%n0 :: [])%list)
+      (Multiset.Sorted.convert.from.list (1%n0 :: 1%n0 :: 2%n0 :: [])%list)
     = true
   := Identity.reflexivity _.
 
-Example types_collection_all_computes_bag_sorted_test_included_refusal
-  : Bag.Sorted.test.included
-      (Bag.Sorted.convert.from.list (1%n0 :: 1%n0 :: [])%list)
-      (Bag.Sorted.convert.from.list (1%n0 :: [])%list)
+Example types_collection_all_computes_multiset_sorted_test_included_refusal
+  : Multiset.Sorted.test.included
+      (Multiset.Sorted.convert.from.list (1%n0 :: 1%n0 :: [])%list)
+      (Multiset.Sorted.convert.from.list (1%n0 :: [])%list)
     = false
   := Identity.reflexivity _.
 
-Example types_collection_all_computes_bag_sorted_test_member
-  : Bag.Sorted.test.member 2%n0
-      (Bag.Sorted.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: [])%list)
+Example types_collection_all_computes_multiset_sorted_test_member
+  : Multiset.Sorted.test.member 2%n0
+      (Multiset.Sorted.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: [])%list)
     = true
-    /\ Bag.Sorted.test.member 3%n0
-        (Bag.Sorted.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: [])%list)
+    /\ Multiset.Sorted.test.member 3%n0
+        (Multiset.Sorted.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: [])%list)
         = false
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
-Example types_collection_all_computes_bag_sorted_distinct
-  : Bag.Sorted.convert.into.list
-      (Bag.Sorted.distinct
-        (Bag.Sorted.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: 1%n0 :: [])%list))
+Example types_collection_all_computes_multiset_sorted_distinct
+  : Multiset.Sorted.convert.into.list
+      (Multiset.Sorted.distinct
+        (Multiset.Sorted.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: 1%n0 :: [])%list))
     = (1%n0 :: 2%n0 :: [])%list
   := Identity.reflexivity _.
 
-Example types_collection_all_computes_bag_sorted_filter
-  : Bag.Sorted.convert.into.list
-      (Bag.Sorted.filter Nat0.test.even
-        (Bag.Sorted.convert.from.list (1%n0 :: 2%n0 :: 3%n0 :: 2%n0 :: [])%list))
+Example types_collection_all_computes_multiset_sorted_filter
+  : Multiset.Sorted.convert.into.list
+      (Multiset.Sorted.filter Nat0.test.even
+        (Multiset.Sorted.convert.from.list (1%n0 :: 2%n0 :: 3%n0 :: 2%n0 :: [])%list))
     = (2%n0 :: 2%n0 :: [])%list
   := Identity.reflexivity _.
 
-Example types_collection_all_delivers_bag_sorted_membership_specification
-  : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (a : K) (x : Bag.Sorted K),
-      Bag.Sorted.test.member a x = true <-> ~ (Bag.Sorted.count a x = Nat0.Fast.Zero)
-  := @Bag.Sorted.Law.membership.specification.
+Example types_collection_all_delivers_multiset_sorted_membership_specification
+  : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (a : K) (x : Multiset.Sorted K),
+      Multiset.Sorted.test.member a x = true <-> ~ (Multiset.Sorted.count a x = Nat0.Fast.Zero)
+  := @Multiset.Sorted.Law.membership.specification.
 
-Example types_collection_all_delivers_bag_sorted_distinct_specification
-  : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (x : Bag.Sorted K) (u : K),
-      Bag.Sorted.count u (Bag.Sorted.distinct x)
-      = Support.iverson Nat0.Fast.Zero 1%nat0_fast (Bag.Sorted.test.member u x)
-  := @Bag.Sorted.Law.distinct.specification.
+Example types_collection_all_delivers_multiset_sorted_distinct_specification
+  : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (x : Multiset.Sorted K) (u : K),
+      Multiset.Sorted.count u (Multiset.Sorted.distinct x)
+      = Support.iverson Nat0.Fast.Zero 1%nat0_fast (Multiset.Sorted.test.member u x)
+  := @Multiset.Sorted.Law.distinct.specification.
 
-Example types_collection_all_delivers_bag_sorted_filtering_specification
+Example types_collection_all_delivers_multiset_sorted_filtering_specification
   : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt)
-      (p : K -> Bool) (x : Bag.Sorted K) (u : K),
-      Bag.Sorted.count u (Bag.Sorted.filter p x)
-      = Support.iverson Nat0.Fast.Zero (Bag.Sorted.count u x) (p u)
-  := @Bag.Sorted.Law.filtering.specification.
+      (p : K -> Bool) (x : Multiset.Sorted K) (u : K),
+      Multiset.Sorted.count u (Multiset.Sorted.filter p x)
+      = Support.iverson Nat0.Fast.Zero (Multiset.Sorted.count u x) (p u)
+  := @Multiset.Sorted.Law.filtering.specification.
 
-Example types_collection_all_delivers_bag_sorted_membership_reflection
-  : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (a : K) (x : Bag.Sorted K),
-      Assert (Bag.Sorted.test.member a x) <-> Bag.Sorted.Contains a x
-  := @Bag.Sorted.Law.membership.reflection.
+Example types_collection_all_delivers_multiset_sorted_membership_reflection
+  : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (a : K) (x : Multiset.Sorted K),
+      Assert (Multiset.Sorted.test.member a x) <-> Multiset.Sorted.Contains a x
+  := @Multiset.Sorted.Law.membership.reflection.
 
-Example types_collection_all_delivers_bag_sorted_union_specification
+Example types_collection_all_delivers_multiset_sorted_union_specification
   : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt)
-      (x : Bag.Sorted K) (y : Bag.Sorted K) (u : K),
-      Bag.Sorted.count u (Bag.Sorted.union x y)
-      = (Bag.Sorted.count u x + Bag.Sorted.count u y)%nat0_fast
-  := @Bag.Sorted.Law.union.specification.
+      (x : Multiset.Sorted K) (y : Multiset.Sorted K) (u : K),
+      Multiset.Sorted.count u (Multiset.Sorted.union x y)
+      = (Multiset.Sorted.count u x + Multiset.Sorted.count u y)%nat0_fast
+  := @Multiset.Sorted.Law.union.specification.
 
-Example types_collection_all_delivers_bag_sorted_intersection_specification
+Example types_collection_all_delivers_multiset_sorted_intersection_specification
   : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt)
-      (x : Bag.Sorted K) (y : Bag.Sorted K) (u : K),
-      Bag.Sorted.count u (Bag.Sorted.intersection x y)
-      = Ordered.min (Bag.Sorted.count u x) (Bag.Sorted.count u y)
-  := @Bag.Sorted.Law.intersection.specification.
+      (x : Multiset.Sorted K) (y : Multiset.Sorted K) (u : K),
+      Multiset.Sorted.count u (Multiset.Sorted.intersection x y)
+      = Ordered.min (Multiset.Sorted.count u x) (Multiset.Sorted.count u y)
+  := @Multiset.Sorted.Law.intersection.specification.
 
-Example types_collection_all_delivers_bag_sorted_inclusion_reflection
+Example types_collection_all_delivers_multiset_sorted_inclusion_reflection
   : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt)
-      (x : Bag.Sorted K) (y : Bag.Sorted K),
-      Bag.Sorted.test.included x y = true
-      <-> (forall (a : K), (Bag.Sorted.count a x <= Bag.Sorted.count a y)%nat0_fast)
-  := @Bag.Sorted.Law.inclusion.reflection.
+      (x : Multiset.Sorted K) (y : Multiset.Sorted K),
+      Multiset.Sorted.test.included x y = true
+      <-> (forall (a : K), (Multiset.Sorted.count a x <= Multiset.Sorted.count a y)%nat0_fast)
+  := @Multiset.Sorted.Law.inclusion.reflection.
 
-Example types_collection_all_delivers_bag_sorted_size_insertion
+Example types_collection_all_delivers_multiset_sorted_size_insertion
   : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt)
-      (a : K) (x : Bag.Sorted K),
-      Bag.Sorted.size (Bag.Sorted.insert a x) = Nat0.Fast.increment (Bag.Sorted.size x)
-  := @Bag.Sorted.Law.size.insertion.
+      (a : K) (x : Multiset.Sorted K),
+      Multiset.Sorted.size (Multiset.Sorted.insert a x) = Nat0.Fast.increment (Multiset.Sorted.size x)
+  := @Multiset.Sorted.Law.size.insertion.
 
-Example types_collection_all_delivers_bag_sorted_insertion_congruence
+Example types_collection_all_delivers_multiset_sorted_insertion_congruence
   : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt)
-      (a : K) (x : Bag.Sorted K) (x' : Bag.Sorted K),
+      (a : K) (x : Multiset.Sorted K) (x' : Multiset.Sorted K),
       Map.Sorted.Annotated.Coincident Nat0.Fast.Zero x x' ->
-      Map.Sorted.Annotated.Coincident Nat0.Fast.Zero (Bag.Sorted.insert a x) (Bag.Sorted.insert a x')
-  := @Bag.Sorted.Law.insertion.congruence.
+      Map.Sorted.Annotated.Coincident Nat0.Fast.Zero (Multiset.Sorted.insert a x) (Multiset.Sorted.insert a x')
+  := @Multiset.Sorted.Law.insertion.congruence.
 
-Example types_collection_all_delivers_bag_sorted_conversion_from_specification
+Example types_collection_all_delivers_multiset_sorted_conversion_from_specification
   : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt)
       (l : List K) (u : K),
-      Bag.Sorted.count u (Bag.Sorted.convert.from.list l)
+      Multiset.Sorted.count u (Multiset.Sorted.convert.from.list l)
       = List.count (fun (b : K) . Comparable.equal_to b u) l
-  := @Bag.Sorted.Law.conversion.from.specification.
+  := @Multiset.Sorted.Law.conversion.from.specification.
 
-Example types_collection_all_delivers_bag_sorted_conversion_into_specification
+Example types_collection_all_delivers_multiset_sorted_conversion_into_specification
   : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt)
-      (x : Bag.Sorted K) (u : K),
-      List.count (fun (b : K) . Comparable.equal_to b u) (Bag.Sorted.convert.into.list x)
-      = Bag.Sorted.count u x
-  := @Bag.Sorted.Law.conversion.into.specification.
+      (x : Multiset.Sorted K) (u : K),
+      List.count (fun (b : K) . Comparable.equal_to b u) (Multiset.Sorted.convert.into.list x)
+      = Multiset.Sorted.count u x
+  := @Multiset.Sorted.Law.conversion.into.specification.
 
-Example types_collection_all_computes_bag_sorted_supremum
-  : Bag.Sorted.count 1%n0
-      (Bag.Sorted.union
-        (Bag.Sorted.convert.from.list (1%n0 :: [])%list)
-        (Bag.Sorted.convert.from.list (1%n0 :: [])%list))
+Example types_collection_all_computes_multiset_sorted_supremum
+  : Multiset.Sorted.count 1%n0
+      (Multiset.Sorted.union
+        (Multiset.Sorted.convert.from.list (1%n0 :: [])%list)
+        (Multiset.Sorted.convert.from.list (1%n0 :: [])%list))
     = 2%nat0_fast_decimal
-    /\ Bag.Sorted.count 1%n0
-        (Bag.Sorted.supremum
-          (Bag.Sorted.convert.from.list (1%n0 :: [])%list)
-          (Bag.Sorted.convert.from.list (1%n0 :: [])%list))
+    /\ Multiset.Sorted.count 1%n0
+        (Multiset.Sorted.supremum
+          (Multiset.Sorted.convert.from.list (1%n0 :: [])%list)
+          (Multiset.Sorted.convert.from.list (1%n0 :: [])%list))
         = 1%nat0_fast_decimal
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
-Example types_collection_all_computes_bag_sorted_supremum_convert_into_list
-  : Bag.Sorted.convert.into.list
-      (Bag.Sorted.supremum
-        (Bag.Sorted.convert.from.list (1%n0 :: 1%n0 :: 2%n0 :: [])%list)
-        (Bag.Sorted.convert.from.list (1%n0 :: 3%n0 :: [])%list))
+Example types_collection_all_computes_multiset_sorted_supremum_convert_into_list
+  : Multiset.Sorted.convert.into.list
+      (Multiset.Sorted.supremum
+        (Multiset.Sorted.convert.from.list (1%n0 :: 1%n0 :: 2%n0 :: [])%list)
+        (Multiset.Sorted.convert.from.list (1%n0 :: 3%n0 :: [])%list))
     = (1%n0 :: 1%n0 :: 2%n0 :: 3%n0 :: [])%list
   := Identity.reflexivity _.
 
-Example types_collection_all_delivers_bag_sorted_supremum_specification
+Example types_collection_all_delivers_multiset_sorted_supremum_specification
   : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt)
-      (x : Bag.Sorted K) (y : Bag.Sorted K) (u : K),
-      Bag.Sorted.count u (Bag.Sorted.supremum x y)
-      = Ordered.max (Bag.Sorted.count u x) (Bag.Sorted.count u y)
-  := @Bag.Sorted.Law.supremum.specification.
+      (x : Multiset.Sorted K) (y : Multiset.Sorted K) (u : K),
+      Multiset.Sorted.count u (Multiset.Sorted.supremum x y)
+      = Ordered.max (Multiset.Sorted.count u x) (Multiset.Sorted.count u y)
+  := @Multiset.Sorted.Law.supremum.specification.
 
-Example types_collection_all_delivers_bag_sorted_supremum_congruence
+Example types_collection_all_delivers_multiset_sorted_supremum_congruence
   : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt)
-      (x : Bag.Sorted K) (x' : Bag.Sorted K) (y : Bag.Sorted K) (y' : Bag.Sorted K),
+      (x : Multiset.Sorted K) (x' : Multiset.Sorted K) (y : Multiset.Sorted K) (y' : Multiset.Sorted K),
       Map.Sorted.Annotated.Coincident Nat0.Fast.Zero x x' ->
       Map.Sorted.Annotated.Coincident Nat0.Fast.Zero y y' ->
       Map.Sorted.Annotated.Coincident Nat0.Fast.Zero
-        (Bag.Sorted.supremum x y) (Bag.Sorted.supremum x' y')
-  := @Bag.Sorted.Law.supremum.congruence.
+        (Multiset.Sorted.supremum x y) (Multiset.Sorted.supremum x' y')
+  := @Multiset.Sorted.Law.supremum.congruence.
 
-Example types_collection_all_delivers_bag_sorted_supremum_characterization
+Example types_collection_all_delivers_multiset_sorted_supremum_characterization
   : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt)
-      (x : Bag.Sorted K) (y : Bag.Sorted K) (z : Bag.Sorted K),
-      Bag.Sorted.Included (Bag.Sorted.supremum x y) z
-      <-> (Bag.Sorted.Included x z /\ Bag.Sorted.Included y z)
-  := @Bag.Sorted.Law.supremum.characterization.
+      (x : Multiset.Sorted K) (y : Multiset.Sorted K) (z : Multiset.Sorted K),
+      Multiset.Sorted.Included (Multiset.Sorted.supremum x y) z
+      <-> (Multiset.Sorted.Included x z /\ Multiset.Sorted.Included y z)
+  := @Multiset.Sorted.Law.supremum.characterization.
 
-Example types_collection_all_delivers_bag_sorted_intersection_infimum
+Example types_collection_all_delivers_multiset_sorted_intersection_infimum
   : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt)
-      (x : Bag.Sorted K) (y : Bag.Sorted K) (z : Bag.Sorted K),
-      Bag.Sorted.Included z (Bag.Sorted.intersection x y)
-      <-> (Bag.Sorted.Included z x /\ Bag.Sorted.Included z y)
-  := @Bag.Sorted.Law.intersection.infimum.
+      (x : Multiset.Sorted K) (y : Multiset.Sorted K) (z : Multiset.Sorted K),
+      Multiset.Sorted.Included z (Multiset.Sorted.intersection x y)
+      <-> (Multiset.Sorted.Included z x /\ Multiset.Sorted.Included z y)
+  := @Multiset.Sorted.Law.intersection.infimum.
 
-Example types_collection_all_delivers_bag_sorted_inclusion_reflexivity
-  : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (x : Bag.Sorted K), Bag.Sorted.Included x x
-  := @Bag.Sorted.Law.inclusion.reflexivity.
+Example types_collection_all_delivers_multiset_sorted_inclusion_reflexivity
+  : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (x : Multiset.Sorted K), Multiset.Sorted.Included x x
+  := @Multiset.Sorted.Law.inclusion.reflexivity.
 
-Example types_collection_all_delivers_bag_sorted_inclusion_transitivity
-  : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (x : Bag.Sorted K) (y : Bag.Sorted K)
-      (z : Bag.Sorted K),
-      Bag.Sorted.Included x y -> Bag.Sorted.Included y z -> Bag.Sorted.Included x z
-  := @Bag.Sorted.Law.inclusion.transitivity.
+Example types_collection_all_delivers_multiset_sorted_inclusion_transitivity
+  : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (x : Multiset.Sorted K) (y : Multiset.Sorted K)
+      (z : Multiset.Sorted K),
+      Multiset.Sorted.Included x y -> Multiset.Sorted.Included y z -> Multiset.Sorted.Included x z
+  := @Multiset.Sorted.Law.inclusion.transitivity.
 
-Example types_collection_all_delivers_bag_sorted_intersection_supremum_lattice
+Example types_collection_all_delivers_multiset_sorted_intersection_supremum_lattice
   : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt)
-      (x : Bag.Sorted K) (y : Bag.Sorted K) (z : Bag.Sorted K),
-      Bag.Sorted.Included (Bag.Sorted.supremum x y) z
-      <-> (Bag.Sorted.Included x z /\ Bag.Sorted.Included y z)
+      (x : Multiset.Sorted K) (y : Multiset.Sorted K) (z : Multiset.Sorted K),
+      Multiset.Sorted.Included (Multiset.Sorted.supremum x y) z
+      <-> (Multiset.Sorted.Included x z /\ Multiset.Sorted.Included y z)
   := fun (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) .
       Lattice.supremum.
 
-Example types_collection_all_delivers_bag_sorted_inclusion_bottom
-  : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (x : Bag.Sorted K),
-      Bag.Sorted.Included (Bag.Sorted.empty) x
-  := @Bag.Sorted.Law.inclusion.bottom.
+Example types_collection_all_delivers_multiset_sorted_inclusion_bottom
+  : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (x : Multiset.Sorted K),
+      Multiset.Sorted.Included (Multiset.Sorted.empty) x
+  := @Multiset.Sorted.Law.inclusion.bottom.
 
-Example types_collection_all_delivers_bag_sorted_intersection_supremum_bounded_below_lattice
+Example types_collection_all_delivers_multiset_sorted_intersection_supremum_bounded_below_lattice
   : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt),
-      Lattice.Bounded.Below (@Bag.Sorted.Included K E lt O) (@Bag.Sorted.intersection K E lt O)
-        (@Bag.Sorted.supremum K E lt O) (Bag.Sorted.empty)
+      Lattice.Bounded.Below (@Multiset.Sorted.Included K E lt O) (@Multiset.Sorted.intersection K E lt O)
+        (@Multiset.Sorted.supremum K E lt O) (Multiset.Sorted.empty)
   := fun (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) .
       _.
 
-Example types_collection_all_delivers_bag_sorted_intersection_supremum_distributive_lattice
+Example types_collection_all_delivers_multiset_sorted_intersection_supremum_distributive_lattice
   : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt),
-      Lattice.Distributive (@Bag.Sorted.Included K E lt O) (@Bag.Sorted.intersection K E lt O)
-        (@Bag.Sorted.supremum K E lt O)
+      Lattice.Distributive (@Multiset.Sorted.Included K E lt O) (@Multiset.Sorted.intersection K E lt O)
+        (@Multiset.Sorted.supremum K E lt O)
   := fun (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) .
       _.
 
-Example types_collection_all_delivers_bag_sorted_lattice_meeting_right_annihilation
+Example types_collection_all_delivers_multiset_sorted_lattice_meeting_right_annihilation
   : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt)
-      (x : Bag.Sorted K),
-      Bag.Sorted.Included (Bag.Sorted.intersection x (Bag.Sorted.empty)) (Bag.Sorted.empty)
-      /\ Bag.Sorted.Included
-          (Bag.Sorted.empty) (Bag.Sorted.intersection x (Bag.Sorted.empty))
+      (x : Multiset.Sorted K),
+      Multiset.Sorted.Included (Multiset.Sorted.intersection x (Multiset.Sorted.empty)) (Multiset.Sorted.empty)
+      /\ Multiset.Sorted.Included
+          (Multiset.Sorted.empty) (Multiset.Sorted.intersection x (Multiset.Sorted.empty))
   := fun (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt)
-      (x : Bag.Sorted K) .
+      (x : Multiset.Sorted K) .
       Lattice.Bounded.Below.Law.meeting.right.annihilation x.
 
-Example types_collection_all_delivers_bag_sorted_lattice_distributivity
+Example types_collection_all_delivers_multiset_sorted_lattice_distributivity
   : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt)
-      (x : Bag.Sorted K) (y : Bag.Sorted K) (z : Bag.Sorted K),
-      Bag.Sorted.Included
-        (Bag.Sorted.supremum x (Bag.Sorted.intersection y z))
-        (Bag.Sorted.intersection (Bag.Sorted.supremum x y) (Bag.Sorted.supremum x z))
-      /\ Bag.Sorted.Included
-          (Bag.Sorted.intersection (Bag.Sorted.supremum x y) (Bag.Sorted.supremum x z))
-          (Bag.Sorted.supremum x (Bag.Sorted.intersection y z))
+      (x : Multiset.Sorted K) (y : Multiset.Sorted K) (z : Multiset.Sorted K),
+      Multiset.Sorted.Included
+        (Multiset.Sorted.supremum x (Multiset.Sorted.intersection y z))
+        (Multiset.Sorted.intersection (Multiset.Sorted.supremum x y) (Multiset.Sorted.supremum x z))
+      /\ Multiset.Sorted.Included
+          (Multiset.Sorted.intersection (Multiset.Sorted.supremum x y) (Multiset.Sorted.supremum x z))
+          (Multiset.Sorted.supremum x (Multiset.Sorted.intersection y z))
   := fun (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt)
-      (x : Bag.Sorted K) (y : Bag.Sorted K) (z : Bag.Sorted K) .
+      (x : Multiset.Sorted K) (y : Multiset.Sorted K) (z : Multiset.Sorted K) .
       Lattice.Distributive.Law.joining.left.distributivity.over.meeting x y z.
 
-Example types_collection_all_delivers_bag_sorted_sized
-  : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (x : Bag.Sorted K),
-      Sized.cardinality x = Bag.Sorted.size x
-  := fun (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (x : Bag.Sorted K) .
-      Identity.reflexivity (Bag.Sorted.size x).
+Example types_collection_all_delivers_multiset_sorted_sized
+  : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (x : Multiset.Sorted K),
+      Sized.cardinality x = Multiset.Sorted.size x
+  := fun (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (x : Multiset.Sorted K) .
+      Identity.reflexivity (Multiset.Sorted.size x).
 
-Example types_collection_all_delivers_bag_sorted_container
-  : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (a : K) (x : Bag.Sorted K),
-      Container.Contains a x = Bag.Sorted.Contains a x
-  := fun (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (a : K) (x : Bag.Sorted K) .
-      Identity.reflexivity (Bag.Sorted.Contains a x).
+Example types_collection_all_delivers_multiset_sorted_container
+  : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (a : K) (x : Multiset.Sorted K),
+      Container.Contains a x = Multiset.Sorted.Contains a x
+  := fun (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (a : K) (x : Multiset.Sorted K) .
+      Identity.reflexivity (Multiset.Sorted.Contains a x).
 
-Example types_collection_all_computes_bag_sorted_iterable
+Example types_collection_all_computes_multiset_sorted_iterable
   : List.convert.from.iterator
-      (Iterable.seed (Bag.Sorted.convert.from.list (2%n0 :: 1%n0 :: 2%n0 :: [])%list))
+      (Iterable.seed (Multiset.Sorted.convert.from.list (2%n0 :: 1%n0 :: 2%n0 :: [])%list))
     = (1%n0 :: 2%n0 :: 2%n0 :: [])%list
   := Identity.reflexivity _.
 
-Example types_collection_all_delivers_bag_sorted_iteration_specification
-  : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (x : Bag.Sorted K),
-      List.convert.from.iterator (Iterable.seed x) = Bag.Sorted.convert.into.list x
-  := @Bag.Sorted.Law.iteration.specification.
+Example types_collection_all_delivers_multiset_sorted_iteration_specification
+  : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (x : Multiset.Sorted K),
+      List.convert.from.iterator (Iterable.seed x) = Multiset.Sorted.convert.into.list x
+  := @Multiset.Sorted.Law.iteration.specification.
 
-Example types_collection_all_delivers_bag_sorted_membership_notation
-  : 2%n0 \in Bag.Sorted.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: [])%list.
+Example types_collection_all_delivers_multiset_sorted_membership_notation
+  : 2%n0 \in Multiset.Sorted.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: [])%list.
 Proof.
-  simpl Container.Contains, Bag_Sorted_container, Bag.Sorted.Contains in |- *.
+  simpl Container.Contains, Multiset_Sorted_container, Multiset.Sorted.Contains in |- *.
   intro e.
   let proof f : 1%nat0_fast = 0%nat0_fast := &e.
   ex &f quodlibet.
