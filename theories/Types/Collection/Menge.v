@@ -48,6 +48,8 @@ Arguments introduction {A} {compare} t p.
 
 Abbreviation Sorted := T.
 
+Bind Scope principia_menge_scope with Menge.Sorted.T.
+
 (* The set with no element. The check computes to [true] on a leaf, so
  * [Verum]'s proof [I] is its proof.
  *)
@@ -55,6 +57,10 @@ Abbreviation Sorted := T.
 (* [forall {A : Type}, (A -> A -> Comparison) -> Sorted compare] *)
 Definition empty := fun {A : Type} (compare : A -> A -> Comparison) .
   @Menge.Sorted.introduction A compare Tree.Avl.Leaf I.
+
+(* The empty set, its order read off the expected type. *)
+Notation "{}" := (Menge.Sorted.empty _)
+  : principia_menge_scope.
 
 (* [Tree.Avl.insert], with the proof rebuilt from the three [preservation] laws
  * of [Tree.Avl.insertion]. Keeping the order needs [compare] to decide a strict
@@ -143,6 +149,13 @@ Definition list
 End from. (* Menge.Sorted.convert.from *)
 
 End convert. (* Menge.Sorted.convert *)
+
+(* The set of the elements written, in any order and with repeats: [{ 3, 1, 3 }] is
+ * [{ 1, 3 }]. Its order is read off the expected type.
+ *)
+Notation "{ x , .. , y }" :=
+  (Menge.Sorted.convert.from.list _ (List.Cons x .. (List.Cons y List.Nil) ..))
+  : principia_menge_scope.
 
 (* The number of elements. *)
 (* Menge.Sorted.size *)
@@ -241,6 +254,14 @@ Definition union
       {C : Ordered compare lt} (s : Sorted compare) (t : Sorted compare) .
   fold (fun (u : Sorted compare) (a : A) . insert a u) s t.
 
+Notation "s ++ t" := (Menge.Sorted.union s t)
+  : principia_menge_scope.
+
+(* The same union under a word, read but never printed. *)
+Notation "s \union t" := (Menge.Sorted.union s t)
+  (at level 60, right associativity, only parsing)
+  : principia_menge_scope.
+
 (* Menge.Sorted.intersection *)
 (* [forall {A : Type} {compare : A -> A -> Comparison} {lt : A -> A -> Prop},
  *   Ordered compare lt -> Sorted compare -> Sorted compare -> Sorted compare]
@@ -250,6 +271,15 @@ Definition intersection
       {C : Ordered compare lt} (s : Sorted compare) (t : Sorted compare) .
   filter (fun (a : A) . test.member a t) s.
 
+Notation "s ** t" := (Menge.Sorted.intersection s t)
+  (at level 40, left associativity)
+  : principia_menge_scope.
+
+(* The same intersection under a word, read but never printed. *)
+Notation "s \intersection t" := (Menge.Sorted.intersection s t)
+  (at level 40, left associativity, only parsing)
+  : principia_menge_scope.
+
 (* Menge.Sorted.difference *)
 (* [forall {A : Type} {compare : A -> A -> Comparison} {lt : A -> A -> Prop},
  *   Ordered compare lt -> Sorted compare -> Sorted compare -> Sorted compare]
@@ -258,6 +288,15 @@ Definition difference
   := fun {A : Type} {compare : A -> A -> Comparison} {lt : A -> A -> Prop}
       {C : Ordered compare lt} (s : Sorted compare) (t : Sorted compare) .
   filter (fun (a : A) . Bool.negate (test.member a t)) s.
+
+Notation "s -- t" := (Menge.Sorted.difference s t)
+  (at level 50, left associativity)
+  : principia_menge_scope.
+
+(* The same difference under a word, read but never printed. *)
+Notation "s \difference t" := (Menge.Sorted.difference s t)
+  (at level 50, left associativity, only parsing)
+  : principia_menge_scope.
 
 (* Every element of [s] is in [t]. *)
 (* Menge.Sorted.Included *)
@@ -1996,6 +2035,8 @@ End Predicate. (* Menge.Predicate *)
 Abbreviation Predicate := Predicate.T.
 
 End Menge. (* Menge *)
+
+Export (notations) Menge.Sorted.
 
 Existing Instance Menge.Sorted.Sorted_comparable.
 
