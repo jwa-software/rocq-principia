@@ -5,7 +5,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 # `ut supra`
 
-`ut supra` closes the goal with an item of the context. It tries the items from the top of the context to its bottom, each as `ipso` takes it, and uses the first that closes the goal. When no item proves the goal, it moves the premises of the goal into the context and tries again. In Rocq: `assumption`, after one `intro` for each premise of the goal. The [name](#name) is Latin for "as above".
+`ut supra` closes the goal with an item of the context. It tries the items from the top of the context to its bottom, each as `ipso` takes it, and uses the first that closes the goal. When no item proves the goal, it moves the premises of the goal into the context one at a time and tries again after each. In Rocq: `assumption`, after one `intro` for each premise of the goal. The [name](#name) is Latin for "as above".
 
 Back to [The tactic language](../tactic.md).
 
@@ -61,7 +61,7 @@ goal 2 is:
 
 ## The premises of the goal
 
-When no item of the context proves the goal, `ut supra` moves every premise of the goal into the context, as `intro` moves it, and tries the items again. The premises come last.
+When no item of the context proves the goal, `ut supra` moves the premises of the goal into the context one at a time, as `intro` moves them, and tries the items again after each. The premises come last.
 
 ```
 Example premises : forall (A : Prop) (B : Prop), A -> B -> A.

@@ -5,7 +5,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 # `quod est absurdum`
 
-`quod est absurdum` closes any goal with an item of the context that proves something impossible. It tries the items from the top of the context to its bottom, each as `ex ... quodlibet` takes it, and uses the first that closes the goal. When no item is impossible, it moves the premises of the goal into the context and tries again. In Rocq: `contradiction` and `discriminate`, with no hypothesis named, after one `intro` for each premise of the goal. The [name](#name) is Latin for "which is absurd".
+`quod est absurdum` closes any goal with an item of the context that proves something impossible. It tries the items from the top of the context to its bottom, each as `ex ... quodlibet` takes it, and uses the first that closes the goal. When no item is impossible, it moves the premises of the goal into the context one at a time and tries again after each. In Rocq: `contradiction` and `discriminate`, with no hypothesis named, after one `intro` for each premise of the goal. The [name](#name) is Latin for "which is absurd".
 
 Back to [The tactic language](../tactic.md).
 
@@ -64,7 +64,7 @@ goal 2 is:
 
 ## The premises of the goal
 
-When no item of the context is impossible, `quod est absurdum` moves every premise of the goal into the context, as `intro` moves it, and tries the items again. The premises come last.
+When no item of the context is impossible, `quod est absurdum` moves the premises of the goal into the context one at a time, as `intro` moves them, and tries the items again after each. The premises come last.
 
 ```
 Example different : ~ (1%n = 2%n).
