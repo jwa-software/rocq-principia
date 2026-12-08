@@ -1924,11 +1924,11 @@ Proof.
               (Nat.Fast.convert.into.nat &q %. Nat.Fast.convert.into.nat &r)%n0 (Nat.Fast.convert.into.nat &f))
             with | less | rest end.
           -
-            ipso (disjoin _, &less).
+            disj _, &less.
           -
             match &rest with | same | greater end.
             {
-              ipso (disjoin &same, _).
+              disj &same, _.
             }
             {
               let proof one := Nat0.Law.addition.order.strict.monotonicity
@@ -2029,7 +2029,7 @@ Proof.
       match &h with | same | less end.
       -
         leibniz &same in |- *.
-        ipso (disjoin _, &step).
+        disj _, &step.
       -
         ipso (disjoin _, (Nat0.Law.order.strict.transitivity &less &step)).
     }
@@ -2067,7 +2067,7 @@ Proof.
       {
         quod idem est.
       }
-      ipso (disjoin &same, _).
+      disj &same, _.
     }
     simpl gcd in |- *.
     ipso (conversion.gcd.sufficiency &q &a (+ &q) &enough).
@@ -3586,7 +3586,7 @@ Proof.
         * intros q rho e.
           let proof e : root.square.step (root.square.nat.fast &c') 0 = (&q, &rho) := &e.
           match (&lift &c' 0 &q &rho &s (radication.square.order_bottom _) &e) with | x y end.
-          ipso (conjoin &x, &y).
+          conj &x, &y.
         * intros q rho e.
           let proof e
             : root.square.step (root.square.nat.fast &c') (+ Nat.Fast.Unity) = (&q, &rho)
@@ -3602,7 +3602,7 @@ Proof.
             ipso (Closure.Reflexive.Law.inclusion _ _ &less).
           }
           match (&lift &c' (+ Nat.Fast.Unity) &q &rho &s &digit &e) with | x y end.
-          ipso (conjoin &x, &y).
+          conj &x, &y.
     - match &IH with | s rest end.
       match &rest with | _ s1 end.
       divide et impera.
@@ -3623,14 +3623,14 @@ Proof.
             ipso (Closure.Reflexive.Law.inclusion _ _ &less).
           }
           match (&lift &c' (+ 10%nat_fast) &q &rho &s &digit &e) with | x y end.
-          ipso (conjoin &x, &y).
+          conj &x, &y.
         * intros q rho e.
           let proof e
             : root.square.step (root.square.nat.fast &c') (+ 11%nat_fast) = (&q, &rho)
             := &e.
           match (&lift &c' (+ 11%nat_fast) &q &rho &s (Closure.Reflexive.Law.reflexivity _) &e)
             with | x y end.
-          ipso (conjoin &x, &y).
+          conj &x, &y.
   }
   intros n q rho e.
   match (&triple &n) with | s _ end.

@@ -819,7 +819,7 @@ Proof.
     +
       match &rest with | same | greater end.
       * ipso (disjoin (symm &same), _).
-      * ipso (disjoin _, &greater).
+      * disj _, &greater.
   -
     lemma s : &k * Weekday.days.in'.week + 3 + 1 <= Date.days.before.year (y + 1)%nat_fast.
     {
@@ -964,7 +964,7 @@ Proof.
           mutatis mutandis in &smaller |- *.
           ipso (Nat0.Law.multiplication.left.order.strict.monotonicity _ _ _ &smaller).
         }
-        ipso (disjoin _, &strict).
+        disj _, &strict.
     }
     lemma m3 : 3 + &a * Weekday.days.in'.week <= 3 + &k * Weekday.days.in'.week.
     {

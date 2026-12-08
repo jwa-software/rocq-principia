@@ -354,7 +354,7 @@ Proof.
       divide et impera.
       * intro e.
         modus aequans &left, &e |- m.
-        ipso (disjoin &m, _).
+        disj &m, _.
       * intro h.
         match &h with | m | h' end.
         -- ipso (modus aequans &left, &m).
@@ -439,7 +439,7 @@ Proof.
         match &h with | pa h' end.
         match &h' with | pl rest end.
         modus aequans &IHl, (conjoin &pa, &pl) |- inserted.
-        ipso (conjoin &inserted, &rest).
+        conj &inserted, &rest.
     (* [a] is [b], already in the tree: [P a] is [P b]. *)
     + modus aequans (Ordered.Law.comparison.equality.specification &a &b), &c |- e.
       simpl in |- *.
@@ -489,7 +489,7 @@ Proof.
     + intro h.
       match &h with | f | h' end; try? [quod est absurdum].
       match &h' with | e | f end; try? [quod est absurdum].
-      ipso (disjoin &e, _).
+      disj &e, _.
     + intro h.
       match &h with | e | f end; try? [quod est absurdum].
       ipso (disjoin _, (disjoin &e, _)).
@@ -502,26 +502,26 @@ Proof.
         --
           modus aequans &IHl, &m |- found.
           match &found with | e | m' end.
-          ++ ipso (disjoin &e, _).
+          ++ disj &e, _.
           ++ ipso (disjoin _, (disjoin &m', _)).
         -- ipso (disjoin _, (disjoin _, &rest)).
       * intro h.
         match &h with | e | h' end.
         --
           modus aequans &IHl, (disjoin &e, _) |- m.
-          ipso (disjoin &m, _).
+          disj &m, _.
         --
           match &h' with | m | rest end.
           ++
             modus aequans &IHl, (disjoin _, &m) |- m'.
-            ipso (disjoin &m', _).
-          ++ ipso (disjoin _, &rest).
+            disj &m', _.
+          ++ disj _, &rest.
     (* [a] is [c], already in the tree: [b = a] is [b = c]. *)
     + modus aequans (Ordered.Law.comparison.equality.specification &a &c), &k |- ac.
       simpl in |- *.
       divide et impera.
       * intro h.
-        ipso (disjoin _, &h).
+        disj _, &h.
       * intro h.
         match &h with | e | present end.
         --
@@ -539,7 +539,7 @@ Proof.
           ++
             modus aequans &IHr, &m |- found.
             match &found with | e | m' end.
-            ** ipso (disjoin &e, _).
+            ** disj &e, _.
             ** ipso (disjoin _, (disjoin _, (disjoin _, &m'))).
       * intro h.
         match &h with | e | h1 end.
@@ -548,7 +548,7 @@ Proof.
           ipso (disjoin _, (disjoin _, &m)).
         --
           match &h1 with | m | h2 end.
-          ++ ipso (disjoin &m, _).
+          ++ disj &m, _.
           ++
             match &h2 with | e | m end.
             ** ipso (disjoin _, (disjoin &e, _)).
@@ -658,7 +658,7 @@ Proof.
         match &h with | f | h' end; try? [quod est absurdum].
         ipso &h'.
       * intro h.
-        ipso (disjoin _, &h).
+        disj _, &h.
     + match &p with | m' l' end.
       intros e b.
       match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with | mm nr end.
@@ -671,20 +671,20 @@ Proof.
         --
           modus aequans &spec, &inside |- d.
           match &d with | least | kept end.
-          ++ ipso (disjoin &least, _).
+          ++ disj &least, _.
           ++ ipso (disjoin _, (disjoin &kept, _)).
         -- ipso (disjoin _, (disjoin _, &others)).
       * intro h.
         match &h with | least | h' end.
         --
           modus aequans &spec, (disjoin &least, _) |- inside.
-          ipso (disjoin &inside, _).
+          disj &inside, _.
         --
           match &h' with | kept | others end.
           ++
             modus aequans &spec, (disjoin _, &kept) |- inside.
-            ipso (disjoin &inside, _).
-          ++ ipso (disjoin _, &others).
+            disj &inside, _.
+          ++ disj _, &others.
 Qed.
 
 (* Transitivity is the one property of [lt] this law reads, so it takes
@@ -806,7 +806,7 @@ Proof.
     simpl in |- *.
     divide et impera.
     + intro h.
-      ipso (disjoin &h, _).
+      disj &h, _.
     + intro h.
       match &h with | m | f end; try? [quod est absurdum].
       ipso &m.
@@ -816,13 +816,13 @@ Proof.
     divide et impera.
     + intro h.
       match &h with | inside | rest end.
-      * ipso (disjoin &inside, _).
+      * disj &inside, _.
       * ipso (disjoin _, (modus aequans &spec, &rest)).
     + intro h.
       match &h with | inside | beyond end.
-      * ipso (disjoin &inside, _).
+      * disj &inside, _.
       * modus aequans &spec, &beyond |- rest.
-        ipso (disjoin _, &rest).
+        disj _, &rest.
 Qed.
 
 (* [b] stands between the two trees: every element of [l] is below it, and
@@ -940,8 +940,8 @@ Proof.
         match &present with | m | rest end.
         --
           modus aequans &left, (conjoin &m, &differs) |- kept.
-          ipso (disjoin &kept, _).
-        -- ipso (disjoin _, &rest).
+          disj &kept, _.
+        -- disj _, &rest.
     (* [a] is [c]: the node goes, and its two subtrees are joined. *)
     + modus aequans (Ordered.Law.comparison.equality.specification &a &c), &k |- ac.
       let proof joined := joining.membership &l &r &b.
@@ -1017,7 +1017,7 @@ Proof.
       * intro h.
         match &h with | present differs end.
         match &present with | m | rest end.
-        -- ipso (disjoin &m, _).
+        -- disj &m, _.
         --
           match &rest with | e | m end.
           ++ ipso (disjoin _, (disjoin &e, _)).

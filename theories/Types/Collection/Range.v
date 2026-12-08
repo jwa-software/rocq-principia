@@ -164,7 +164,7 @@ Proof.
           match &rest with | equal | above end.
           - leibniz &equal in |- *.
             ipso (disjoin (refl _), _).
-          - ipso (disjoin _, &above).
+          - disj _, &above.
         }
         leibniz (Nat0.Law.subtraction.saturating.truncation &short) in |- *.
         simpl Nat0.LessThan in |- *.
@@ -364,7 +364,7 @@ Proof.
         exists &u.
         quod idem est.
       }
-      ipso (disjoin _, &below).
+      disj _, &below.
   }
   lemma decrease
     : forall (p : Nat.Fast) (d : Nat.Fast),
@@ -389,7 +389,7 @@ Proof.
         match &rest with | equal | above end.
         - leibniz &equal in |- *.
           ipso (disjoin (refl _), _).
-        - ipso (disjoin _, &above).
+        - disj _, &above.
       }
       leibniz (Nat0.Law.subtraction.saturating.truncation &short) in |- *.
       simpl Nat0.LessThan in |- *.
@@ -454,7 +454,7 @@ Proof.
           match &rest with | equal | above end.
           - leibniz &equal in |- *.
             ipso (disjoin (refl _), _).
-          - ipso (disjoin _, &above).
+          - disj _, &above.
         }
         leibniz (Nat0.Law.subtraction.saturating.truncation &short) in &h.
         ex (&nothing _ &h) quodlibet.
@@ -526,7 +526,7 @@ Proof.
         match &h with | j b end.
         match &b with | below e end.
         match &j with | | q end.
-        * ipso (disjoin &e, _).
+        * disj &e, _.
         * lemma witness
             : forsome (j : Nat0.Fast),
                 (j * Nat0.Fast.Positive d

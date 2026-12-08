@@ -144,7 +144,7 @@ Proof.
   intros A le meet join L a b h.
   simpl Equivalent in &h |- *.
   match &h with | ab ba end.
-  ipso (conjoin &ba, &ab).
+  conj &ba, &ab.
 Qed.
 
 (* Lattice.Law.equivalence.transitivity *)
@@ -849,7 +849,7 @@ Proof.
   exists &m.
   divide et impera.
   - simpl Fixed, Equivalent in |- *.
-    ipso (conjoin &descent, &ascent).
+    conj &descent, &ascent.
   - intros y fixed.
     simpl Fixed, Equivalent in &fixed.
     match &fixed with | below _ end.

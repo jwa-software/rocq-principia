@@ -464,25 +464,25 @@ Proof.
           := union_absence (Memory.Heap.union &h1 &h2) &h1 &h2 &a
               (Map.Sorted.Law.equivalence.reflexivity _) &n.
         match &both with | n1 n2 end.
-        ipso (disjoin &n1, _).
-      * ipso (disjoin _, &n).
+        disj &n1, _.
+      * disj _, &n.
     + intro a.
       match (&d &a) with | n | n end.
       * let proof both
           := union_absence (Memory.Heap.union &h1 &h2) &h1 &h2 &a
               (Map.Sorted.Law.equivalence.reflexivity _) &n.
         match &both with | n1 n2 end.
-        ipso (disjoin &n2, _).
-      * ipso (disjoin _, &n).
+        disj &n2, _.
+      * disj _, &n.
   - intros ds a.
     match &ds with | d1 d2 end.
     match (&d1 &a) with | n1 | n end.
     + match (&d2 &a) with | n2 | n end.
       * let proof m := Memory.Heap.Law.union.retrieval &h1 &h2 &a.
         leibniz &n1, &n2 in &m.
-        ipso (disjoin &m, _).
-      * ipso (disjoin _, &n).
-    + ipso (disjoin _, &n).
+        disj &m, _.
+      * disj _, &n.
+    + disj _, &n.
 Qed.
 
 (* Writing a cell of [h1] in [h], equivalent to [union h1 h0], writes it in
@@ -514,7 +514,7 @@ Proof.
         := modus aequans
             (Ordered.Law.comparison.equality.reflection (compare := Integer.compare) &b &a), &t.
       leibniz &q in |- *.
-      ipso (disjoin _, &n).
+      disj _, &n.
     + let proof q
         := modus aequans
             (Ordered.Law.comparison.equality.refutation (compare := Integer.compare) &b &a), &t.
@@ -574,7 +574,7 @@ Proof.
         := modus aequans
             (Ordered.Law.comparison.equality.reflection (compare := Integer.compare) &b &a), &t.
       leibniz &q in |- *.
-      ipso (disjoin _, &n).
+      disj _, &n.
     + let proof q
         := modus aequans
             (Ordered.Law.comparison.equality.refutation (compare := Integer.compare) &b &a), &t.
@@ -1921,7 +1921,7 @@ Proof.
   {
     intros b' c' s' h' f e1 e2 g'.
     leibniz &e1 in &f.
-    ipso (conjoin &g', &f).
+    conj &g', &f.
   }
   lemma at_iteration
     : forall (b' : Imp.Boolean) (c' : Pointer) (s : Imp.State) (h : Memory.Heap) (o : Outcome),

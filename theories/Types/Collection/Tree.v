@@ -319,7 +319,7 @@ Proof.
     intro h.
     match &h with | m | h' end.
     + modus ponens &IHl, &m |- m'.
-      ipso (disjoin &m', _).
+      disj &m', _.
     + match &h' with | e | m end.
       * lemma facto : &f &a = &f &b.
         {
@@ -396,7 +396,7 @@ Proof.
         -- ipso (disjoin _, (disjoin &e, _)).
         --
           modus aequans &IHl, &m |- m'.
-          ipso (disjoin &m', _).
+          disj &m', _.
     + intro h.
       match &h with | m | h' end.
       * modus aequans &IHl, &m |- m'.
@@ -405,7 +405,7 @@ Proof.
         -- ipso (disjoin _, (disjoin &e, _)).
         --
           modus aequans &IHr, &m |- m'.
-          ipso (disjoin &m', _).
+          disj &m', _.
 Qed.
 
 End preservation. (* Tree.Binary.Law.mirroring.preservation *)
@@ -497,7 +497,7 @@ Proof.
       {
         match &h with | m | h' end.
         - modus aequans &IHl, &m |- m'.
-          ipso (disjoin &m', _).
+          disj &m', _.
         - match &h' with | e | m end.
           + ipso (disjoin _, (disjoin &e, _)).
           + modus aequans &IHr, &m |- m'.
@@ -508,7 +508,7 @@ Proof.
       modus aequans &split, &h |- d.
       match &d with | m | d' end.
       * modus aequans &IHl, &m |- m'.
-        ipso (disjoin &m', _).
+        disj &m', _.
       * match &d' with | e | m end.
         -- ipso (disjoin _, (disjoin &e, _)).
         --
@@ -569,7 +569,7 @@ Proof.
       {
         match &h with | m | h' end.
         - modus aequans &IHl, &m |- m'.
-          ipso (disjoin &m', _).
+          disj &m', _.
         - match &h' with | pa | m end.
           + ipso (disjoin _, (disjoin &pa, _)).
           + modus aequans &IHr, &m |- m'.
@@ -580,7 +580,7 @@ Proof.
       modus aequans &split, &h |- d.
       match &d with | m | d' end.
       * modus aequans &IHl, &m |- m'.
-        ipso (disjoin &m', _).
+        disj &m', _.
       * match &d' with | pa | m end.
         -- ipso (disjoin _, (disjoin &pa, _)).
         --
@@ -690,7 +690,7 @@ Proof.
     match &both with | m' pa end.
     modus aequans (conversion.membership &a &t), &m' |- m.
     exists &a.
-    ipso (conjoin &m, &pa).
+    conj &m, &pa.
   - intro h.
     match &h with | a both end.
     match &both with | m pa end.
@@ -698,7 +698,7 @@ Proof.
     lemma found : forsome (b : &A), List.Contains b (convert.into.list &t) /\ &P b.
     {
       exists &a.
-      ipso (conjoin &m', &pa).
+      conj &m', &pa.
     }
     modus aequans &one, &found |- h'.
     ipso (modus aequans &listed, &h').

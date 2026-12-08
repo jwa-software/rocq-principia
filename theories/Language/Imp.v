@@ -570,7 +570,7 @@ Proof.
                     (Imp.Sequence (Product.first z) &d, Product.second z)) .
           Closure.Transitive.extension Step _ _ _ (&lifted x y k) IH)
         (&c, &s) (&c', &s') &chain.
-    ipso (disjoin _, facto).
+    disj _, facto.
 Qed.
 
 (* A run gives a reduction to [Skip] with the state it stops in. *)

@@ -984,7 +984,7 @@ Proof.
       : (Bit.convert.into.nat0.fast &carry + &u <= Nat0.Fast.Positive modulus)%nat0_fast.
     {
       match &carry with | Zero | One end.
-      - ipso (disjoin _, &left).
+      - disj _, &left.
       - lemma facto
           : (1 + W.convert.into.nat0.fast &a <= Nat0.Fast.Positive modulus)%nat0_fast.
         {
@@ -1042,7 +1042,7 @@ Proof.
     : (Bit.convert.into.nat0.fast &borrow + &v <= Nat0.Fast.Positive modulus)%nat0_fast.
   {
     match &borrow with | Zero | One end.
-    - ipso (disjoin _, &right).
+    - disj _, &right.
     - lemma facto
         : (1 + W.convert.into.nat0.fast &b <= Nat0.Fast.Positive modulus)%nat0_fast.
       {
@@ -1949,10 +1949,10 @@ Proof.
     match (Ordered.Law.order.strict.trichotomy (Nat0.Fast.Positive p) (Nat0.Fast.Positive half)) with
     | below | rest end.
     + simpl Nat0.Fast.LessThanOrEqualTo in |- *.
-      ipso (disjoin _, &below).
+      disj _, &below.
     + match &rest with | same | above end.
       * simpl Nat0.Fast.LessThanOrEqualTo in |- *.
-        ipso (disjoin &same, _).
+        disj &same, _.
       * lemma double : (half + half = modulus)%nat0_fast.
         {
           ipso Law1.half_doubling.
@@ -2361,7 +2361,7 @@ Proof.
       lemma bounded : (q <= half)%nat0_fast.
       {
         simpl Nat0.Fast.LessThanOrEqualTo in |- *.
-        ipso (disjoin _, &b).
+        disj _, &b.
       }
       ipso (conversion.retraction.negative &q &bounded).
   - simpl Bin.Signed.modulo in |- *.
@@ -2380,7 +2380,7 @@ Proof.
   lemma bounded : (d <= half)%nat0_fast.
   {
     simpl Nat0.Fast.LessThanOrEqualTo in |- *.
-    ipso (disjoin _, &r).
+    disj _, &r.
   }
   simpl modulo in |- *.
   leibniz &e in |- *.
@@ -2884,7 +2884,7 @@ Proof.
           let proof lifted := modus aequans (Integer.Law.order.embedding.preservation _ _), &smaller.
           ipso (modus aequans (Integer.Law.order.negation.strict.reversal _ _), &lifted).
         }
-        ipso (disjoin _, &facto).
+        disj _, &facto.
     + let proof positive := maximum.positivity.
       mutatis mutandis in &positive |- *.
       ipso (disjoin _,
@@ -3411,7 +3411,7 @@ Proof.
         ipso (Integer.Law.order.subtraction.left.monotonicity _ _ _ &smaller).
       }
       leibniz &folded in &lowered.
-      ipso (disjoin _, &lowered).
+      disj _, &lowered.
   }
   (* [(modulus + half) - modulus] is [half]. *)
   lemma restored : (Bin.Signed.Positive beyond - Bin.Signed.Positive modulus = Bin.Signed.Positive half)%b.
@@ -3485,7 +3485,7 @@ Proof.
       (Bin.Signed.Law.addition.commutativity (Bin.Signed.Positive modulus) &s),
       &folded
       in &raised.
-    ipso (disjoin _, &raised).
+    disj _, &raised.
   }
   (* [- half + (half + half)] regrouped. *)
   lemma unfolded
@@ -3740,7 +3740,7 @@ Proof.
   leibniz maximum.specification in &max_below.
   lemma max_at_most : (convert.into.bin.signed Max <= Bin.Signed.Positive half)%b.
   {
-    ipso (disjoin _, &max_below).
+    disj _, &max_below.
   }
   lemma modulus_below : (Bin.Signed.Positive modulus < Bin.Signed.Positive beyond)%b.
   {
@@ -3800,7 +3800,7 @@ Proof.
             match &remainder with | same | over end.
             - leibniz &same in |- *.
               ipso (disjoin (refl (Bin.Signed.Negative half)), _).
-            - ipso (disjoin _, &over).
+            - disj _, &over.
           }
           ipso (conjoin &low, (disjoin _, &under)).
         }
@@ -4074,7 +4074,7 @@ Proof.
               &cancel,
               (Bin.Signed.Law.addition.commutativity (Bin.Signed.Positive modulus) (convert.into.bin.signed &x - convert.into.bin.signed &y)%b)
               in &raised.
-            ipso (disjoin _, &raised).
+            disj _, &raised.
           }
           match (bit.sign (&x - &y)) with | Zero | One end |- sr.
           ++
@@ -4140,7 +4140,7 @@ Proof.
               ++
                 leibniz &same in |- *.
                 ipso (disjoin (refl (Bin.Signed.Negative half)), _).
-              ++ ipso (disjoin _, &over).
+              ++ disj _, &over.
             }
             ipso (conjoin &low, (disjoin _, &under)).
           }
@@ -4694,7 +4694,7 @@ Proof.
         ipso (Integer.Law.order.subtraction.left.monotonicity _ _ _ &smaller).
       }
       leibniz &restored in &lowered.
-      ipso (disjoin _, &lowered).
+      disj _, &lowered.
   }
   lemma lowered_high : (convert.into.bin.signed x - 1 <= convert.into.bin.signed Max)%b.
   {

@@ -521,7 +521,7 @@ Proof.
           : forsome (p0 : Product &K &V), (&l' contains_member p0)%list /\ &h (Product.first p0) = &u.
         {
           exists &p.
-          ipso (conjoin &pl, &e).
+          conj &pl, &e.
         }
         let proof facto
           := &IH
@@ -2397,7 +2397,7 @@ Proof.
     match (&h k) with | e | z end.
     - leibniz &e in |- *.
       ipso (disjoin (refl _), _).
-    - ipso (disjoin _, &z).
+    - disj _, &z.
   }
   leibniz
     (pushing.forward.specification (times := &times) &h1 &m &u),
@@ -2505,7 +2505,7 @@ Proof.
           leibniz &d in &t.
           ex &t quodlibet.
         * ipso (disjoin (refl _), _).
-    - ipso (disjoin _, &z).
+    - disj _, &z.
   }
   lemma moved
     : sum &plus &zero

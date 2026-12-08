@@ -828,9 +828,9 @@ Proof.
   {
     intros k h.
     match (Ordered.Law.order.strict.trichotomy r k) with | smaller | rest end.
-    - ipso (disjoin _, &smaller).
+    - disj _, &smaller.
     - match &rest with | same | greater end.
-      + ipso (disjoin &same, _).
+      + disj &same, _.
       + mutatis mutandis in &greater, &h.
         let proof after := Nat0.Law.order.succession _ _ &greater.
         let proof loop := Closure.Reflexive.Law.left.absorption &after &h.
@@ -1631,7 +1631,7 @@ Proof.
       {
         match &rest with | same | greater end.
         - ipso (disjoin (symm &same), _).
-        - ipso (disjoin _, &greater).
+        - disj _, &greater.
       }
       let proof t := modus aequans (Ordered.Law.order.reflection &x &days), &reached.
       leibniz &f in &t.
@@ -1777,7 +1777,7 @@ Proof.
         exists &k.
         ipso (congru Nat0.Fast.Positive, &e).
       }
-      ipso (disjoin _, &facto).
+      disj _, &facto.
   }
   lemma earlier : Nat0.Fast.sub.saturating d 1 < d.
   {
@@ -1818,7 +1818,7 @@ Proof.
         exists &k.
         ipso (congru Nat0.Fast.Positive, &e).
       }
-      ipso (disjoin _, &facto).
+      disj _, &facto.
   }
   lemma earlier : Nat0.Fast.sub.saturating d 1 < d.
   {
@@ -1983,9 +1983,9 @@ Proof.
   {
     intros x y g.
     match (Ordered.Law.order.strict.trichotomy x y) with | smaller | rest end.
-    - ipso (disjoin _, &smaller).
+    - disj _, &smaller.
     - match &rest with | same | greater end.
-      + ipso (disjoin &same, _).
+      + disj &same, _.
       + mutatis mutandis in &greater, &g.
         let proof after := Nat0.Law.order.succession _ _ &greater.
         let proof loop := Closure.Reflexive.Law.left.absorption &after &g.
@@ -2024,7 +2024,7 @@ Proof.
     leibniz &inverted in |- *.
     ipso &bounded.
   }
-  match (Nat0.Fast.compare (r /. d) 3) with | | | end |- c; try? [ipso (disjoin &remainder, _)].
+  match (Nat0.Fast.compare (r /. d) 3) with | | | end |- c; try? [disj &remainder, _].
   lemma reversed : Nat0.Fast.compare 3 (r /. d) = Comparison.Less.
   {
     leibniz (Nat0.Fast.Law.comparison.antisymmetry 3 (r /. d)), &c in |- *.
@@ -2051,7 +2051,7 @@ Proof.
         (Nat0.Fast.Law.multiplication.commutativity d 4),
         (Nat0.Fast.Law.multiplication.commutativity d (r /. d))
         in &f.
-      ipso (disjoin _, &f).
+      disj _, &f.
   }
   lemma widened : (r /. d) * d <= r.
   {
@@ -2090,7 +2090,7 @@ Proof.
         ipso (Nat0.Law.subtraction.saturating.inversion.addition _ _).
       + quod idem est.
   }
-  ipso (disjoin _, &facto).
+  disj _, &facto.
 Qed.
 
 End remainder. (* Date.Law.division.clamped.remainder *)
@@ -2125,7 +2125,7 @@ Proof.
         (Nat0.Fast.Law.multiplication.commutativity d &q),
         (Nat0.Fast.Law.multiplication.commutativity d (r /. d))
         in &f.
-      ipso (disjoin _, &f).
+      disj _, &f.
   }
   lemma reconstruction : ((r /. d) * d) + (r %. d) = r.
   {
@@ -2458,7 +2458,7 @@ Proof.
         (Nat0.Fast.Law.multiplication.commutativity k &a),
         (Nat0.Fast.Law.multiplication.commutativity k &b)
         in &f.
-      ipso (disjoin _, &f).
+      disj _, &f.
   }
   lemma next : forall (a : Nat0.Fast) (b : Nat0.Fast), a <= b -> a < b + 1.
   {
@@ -2537,10 +2537,10 @@ Proof.
     lemma century_bounded : r100 <= days.in'.century.
     {
       match &bc with | below | rest end.
-      - ipso (disjoin _, &below).
+      - disj _, &below.
       - match &rest with | _ more end.
         match &more with | full _ end.
-        ipso (disjoin &full, _).
+        disj &full, _.
     }
     lemma quadrennia_bounded : q4 <= 24.
     {
@@ -2555,9 +2555,9 @@ Proof.
         ipso &f.
       }
       match (Ordered.Law.order.strict.trichotomy q4 24) with | smaller | rest end.
-      - ipso (disjoin _, &smaller).
+      - disj _, &smaller.
       - match &rest with | same | greater end.
-        + ipso (disjoin &same, _).
+        + disj &same, _.
         + lemma g : 24 + 1 <= q4.
           {
             mutatis mutandis in &greater |- *.
@@ -2935,7 +2935,7 @@ Proof.
         exists &k.
         ipso (congru Nat0.Fast.Positive, &e).
       }
-      ipso (disjoin _, &facto).
+      disj _, &facto.
   }
   lemma shifted
     : days.before.month y m + d <= days.before.month y m + days.in'.month y m.
@@ -2948,7 +2948,7 @@ Proof.
         mutatis mutandis in &s |- *.
         ipso (Nat0.Law.addition.order.strict.monotonicity _ _ _ &s).
       }
-      ipso (disjoin _, &strict).
+      disj _, &strict.
   }
   euclid days.before.month &y &m + d
     <= days.before.month &y &m + days.in'.month &y &m   per &shifted
@@ -3065,7 +3065,7 @@ Proof.
       exists &k.
       ipso (congru Nat0.Fast.Positive, &e).
     }
-    ipso (disjoin _, &facto).
+    disj _, &facto.
 Qed.
 
 End validity. (* Date.Law.validity *)
@@ -3198,7 +3198,7 @@ Proof.
             mutatis mutandis in &smaller |- *.
             ipso (Nat0.Law.addition.order.strict.monotonicity _ _ _ &smaller).
           }
-          ipso (disjoin _, &strict).
+          disj _, &strict.
       }
       lemma second : days.before.year y1 + days.in'.year y1 <= days.before.year y2.
       {
@@ -3253,7 +3253,7 @@ Proof.
                 mutatis mutandis in &smaller |- *.
                 ipso (Nat0.Law.addition.order.strict.monotonicity _ _ _ &smaller).
               }
-              ipso (disjoin _, &strict).
+              disj _, &strict.
           }
           lemma third : days.before.month y1 m2 < days.before.month y1 m2 + d2.
           {
@@ -3427,9 +3427,9 @@ Proof.
   {
     intros k h.
     match (Ordered.Law.order.strict.trichotomy r k) with | smaller | rest end.
-    - ipso (disjoin _, &smaller).
+    - disj _, &smaller.
     - match &rest with | same | greater end.
-      + ipso (disjoin &same, _).
+      + disj &same, _.
       + mutatis mutandis in &greater, &h.
         let proof after := Nat0.Law.order.succession _ _ &greater.
         let proof loop := Closure.Reflexive.Law.left.absorption &after &h.
@@ -3558,9 +3558,9 @@ Proof.
     {
       intros k h.
       match (Ordered.Law.order.strict.trichotomy r k) with | smaller | rest end.
-      - ipso (disjoin _, &smaller).
+      - disj _, &smaller.
       - match &rest with | same | greater end.
-        + ipso (disjoin &same, _).
+        + disj &same, _.
         + mutatis mutandis in &greater, &h.
           let proof after := Nat0.Law.order.succession _ _ &greater.
           let proof loop := Closure.Reflexive.Law.left.absorption &after &h.
@@ -4442,7 +4442,7 @@ Proof.
         {
           match &rest with | same | greater end.
           - ipso (disjoin (symm &same), _).
-          - ipso (disjoin _, &greater).
+          - disj _, &greater.
         }
         let proof t := modus aequans (Ordered.Law.order.reflection &k (day.number &x)), &reached.
         leibniz &c in &t.

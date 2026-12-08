@@ -313,7 +313,7 @@ Proof.
       match &rest with | same | greater end.
       - leibniz &same in |- *.
         ipso (Closure.Reflexive.Law.reflexivity _).
-      - ipso (disjoin _, &greater).
+      - disj _, &greater.
     }
     mutatis mutandis in &above, &h.
     let proof fits := modus aequans (Nat0.Law.division.characterization _ _ _), &above.

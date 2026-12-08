@@ -745,7 +745,7 @@ Proof.
     simpl Nat0.LessThanOrEqualTo in |- *.
     match &padded with | same | above end.
     + leibniz <- &same in |- *.
-      ipso (disjoin _, &twice).
+      disj _, &twice.
     + ipso (disjoin _, (Nat0.Law.order.strict.transitivity &twice &above)).
 Qed.
 

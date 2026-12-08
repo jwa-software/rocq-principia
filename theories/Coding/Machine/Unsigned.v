@@ -604,7 +604,7 @@ Proof.
       : (Bit.convert.into.nat0.fast &carry + &u <= Nat0.Fast.Positive modulus)%nat0_fast.
     {
       match &carry with | Zero | One end.
-      - ipso (disjoin _, &left).
+      - disj _, &left.
       - lemma facto
           : (1 + W.convert.into.nat0.fast &a <= Nat0.Fast.Positive modulus)%nat0_fast.
         {
@@ -660,7 +660,7 @@ Proof.
     : (Bit.convert.into.nat0.fast &borrow + &v <= Nat0.Fast.Positive modulus)%nat0_fast.
   {
     match &borrow with | Zero | One end.
-    - ipso (disjoin _, &right).
+    - disj _, &right.
     - lemma facto
         : (1 + W.convert.into.nat0.fast &b <= Nat0.Fast.Positive modulus)%nat0_fast.
       {
@@ -1294,7 +1294,7 @@ Proof.
         exists &p.
         quod idem est.
       }
-      ipso (disjoin _, &facto).
+      disj _, &facto.
   }
   ipso (reflection Zero &x &low).
 Qed.

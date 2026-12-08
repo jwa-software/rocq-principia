@@ -843,7 +843,7 @@ Proof.
   intros c R f d r h.
   match &c with | | end.
   - ipso (disjoin _, (Exists.introduction I &h)).
-  - ipso (disjoin &h, _).
+  - disj &h, _.
 Qed.
 
 Module scaling. (* IEEE754.scaling *)
@@ -4066,7 +4066,7 @@ Proof.
       with | smaller | rest end.
     - ipso (disjoin (&order_discreteness _ &smaller), _).
     - match &rest with | same | greater end.
-      + ipso (disjoin _, &same).
+      + disj _, &same.
       + let proof g
           : (Nat0.Fast.Positive 10%nat_fast
             <= (F.convert.into.nat0.fast &x /. (10 ^ F.width.significand.trailing)%nat_fast)
@@ -5547,7 +5547,7 @@ Proof.
           (Nat0.Fast.Positive &y) (Nat0.Fast.Positive (10 ^ F.precision)%nat_fast))
         in &wider.
       ipso (Nat0.Fast.Law.order.strict.transitivity &u &wider).
-    + ipso (disjoin &k, _).
+    + disj &k, _.
 Qed.
 
 (* [2^p] is twice [2^(p - 1)]. *)
@@ -5584,9 +5584,9 @@ Proof.
     match
       (Ordered.Law.order.strict.trichotomy (compare := Bin.Signed.compare) (1 - F.bias)%b F.bias)
       with | less | rest end.
-    - ipso (disjoin _, &less).
+    - disj _, &less.
     - match &rest with | same | greater end.
-      + ipso (disjoin &same, _).
+      + disj &same, _.
       + let proof g := &signed_addition_order_strict_monotonicity F.bias _ _ &greater.
         leibniz
           (Bin.Signed.Law.addition.commutativity F.bias (1 - F.bias)%b),
@@ -6080,13 +6080,13 @@ Proof.
               = Nat0.Fast.Positive &x * Nat0.Fast.Positive 10%nat_fast)%nat0_fast
             := modus aequans (value.equality _ _ _ _ _), &equal.
           leibniz &tleft in &l.
-          ipso (disjoin &l, _).
+          disj &l, _.
         - let proof l
             : ((Nat0.Fast.Positive Nat.Fast.Unity * &T) * Nat0.Fast.Positive &y
               < Nat0.Fast.Positive &x * Nat0.Fast.Positive 10%nat_fast)%nat0_fast
             := modus aequans (value.order _ _ _ _ _), &less.
           leibniz &tleft in &l.
-          ipso (disjoin _, &l).
+          disj _, &l.
       }
       let proof extended
         := addition_right_order_extensivity &rr (&q * Nat0.Fast.Positive &y)%nat0_fast.
@@ -7073,7 +7073,7 @@ Proof.
                           ipso (disjoin (Closure.Reflexive.Law.reflexivity _), _).
                       --- let proof s1 := order_succession _ _ &more.
                           leibniz <- (incrementation_specification &Q) in &s1.
-                          ipso (disjoin _, &s1).
+                          disj _, &s1.
               ++  divide et impera.
                   **  leibniz &one_low in |- *.
                       quod idem est.
@@ -7936,9 +7936,9 @@ Proof.
   simpl Rational.LessThanOrEqualTo, Closure.Reflexive.T in |- *.
   match (Ordered.Law.order.strict.trichotomy (compare := Rational.compare) &r1 &r2) with | less | rest
   end.
-  - ipso (disjoin _, &less).
+  - disj _, &less.
   - match &rest with | same | greater end.
-    + ipso (disjoin &same, _).
+    + disj &same, _.
     + lemma absurd : Falsum.
       {
         simpl Rational.LessThanOrEqualTo, Closure.Reflexive.T in &hq.
@@ -8540,7 +8540,7 @@ Proof.
     leibniz <- &same in |- *.
     let proof z : Nat0.Fast.sub.saturating &ax &ax = 0%nat0_fast
       := subtraction_saturating_inversion_addition 0%nat0_fast &ax.
-    ipso (conjoin &z, &z).
+    conj &z, &z.
   }
   match &sx with | | end; match &sy with | | end.
   - quod idem est.
@@ -8915,7 +8915,7 @@ Proof.
     }
     match (addition.infinity &m &x (negate &y) &hx (disjoin &ny, _)) with | first _ end.
     match (addition.infinity &m (negate &x) &y &nx (disjoin &fy, _)) with | _ second end.
-    ipso (conjoin &first, &second).
+    conj &first, &second.
   - lemma back : negate &y = &x.
     {
       leibniz &same, (negation.involution &x) in |- *.
@@ -8923,7 +8923,7 @@ Proof.
     }
     match (addition.infinity &m &x (negate &y) &hx (disjoin _, &back)) with | first _ end.
     match (addition.infinity &m (negate &x) &y &nx (disjoin _, &same)) with | _ second end.
-    ipso (conjoin &first, &second).
+    conj &first, &second.
 Qed.
 
 (* An exact difference of zero is [-0] when the first operand is negative
@@ -9574,7 +9574,7 @@ Proof.
       in |- *.
     divide et impera.
     + intro lt.
-      ipso (disjoin &lt, _).
+      disj &lt, _.
     + intro gt.
       let proof p
         := Rational.Law.multiplication.left.order.strict.monotonicity &w Rational.Zero &w &gt &gt.
@@ -9968,7 +9968,7 @@ Proof.
                         )%nat0_fast
                         Nat.Fast.Unity (&k + &k)%b.
                     leibniz <- &zero in &nonnegative.
-                    ipso (disjoin _, &nonnegative).
+                    disj _, &nonnegative.
                 **  leibniz &total in |- *.
                     ipso (disjoin (value.negativity (10 * &c')%nat_fast Nat.Fast.Unity &k), _).
         --  intro gt.
@@ -11064,10 +11064,10 @@ Proof.
     + ipso (disjoin (Rational.Law.order.strict.transitivity _ _ _ &nx &py), _).
     + match &zy with | ey ty' end.
       leibniz &ey in |- *.
-      ipso (disjoin &nx, _).
+      disj &nx, _.
     + match &zx with | ex' tx' end.
       leibniz &ex' in |- *.
-      ipso (disjoin &py, _).
+      disj &py, _.
     + match &zx with | ex' tx' end.
       match &zy with | ey ty' end.
       ipso (disjoin _, (conjoin &tx', &ty')).

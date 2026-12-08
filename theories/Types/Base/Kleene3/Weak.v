@@ -653,7 +653,7 @@ Proof.
     divide et impera.
     + intro e.
       match (modus aequans &c, &e) with | a | b end.
-      * ipso (disjoin &a, _).
+      * disj &a, _.
       * ipso (disjoin _, (modus aequans &IH, &b)).
     + intro h.
       match &h with | a | b end.
@@ -775,7 +775,7 @@ Proof.
     divide et impera.
     + intro e.
       match (modus aequans &c, &e) with | a | b end.
-      * ipso (disjoin &a, _).
+      * disj &a, _.
       * ipso (disjoin _, (modus aequans &IH, &b)).
     + intro h.
       match &h with | a | b end.
