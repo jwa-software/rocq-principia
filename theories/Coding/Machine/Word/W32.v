@@ -951,10 +951,10 @@ Export (notations) Word.W32.
  * prints back the same way, in eight digits: [0x12345678%w32] has the most
  * significant byte [0x12] and the least significant [0x78].
  *)
-Number Notation Word.W32.T Word.W32.convert.from.numeral Word.W32.convert.into.numeral
+Number Notation Word.W32 Word.W32.convert.from.numeral Word.W32.convert.into.numeral
   : principia_w32_scope.
 
-Bind Scope principia_w32_scope with Word.W32.T.
+Bind Scope principia_w32_scope with Word.W32.
 
 Instance W32_and_monoid
   : Monoid Word.W32.and (Word.W32.flip Word.W32.Zero) :=

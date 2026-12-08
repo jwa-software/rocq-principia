@@ -1157,10 +1157,10 @@ Export (notations) Word.W64.
  * and prints back the same way, in sixteen digits: [0x0123456789ABCDEF%w64]
  * has the most significant byte [0x01] and the least significant [0xEF].
  *)
-Number Notation Word.W64.T Word.W64.convert.from.numeral Word.W64.convert.into.numeral
+Number Notation Word.W64 Word.W64.convert.from.numeral Word.W64.convert.into.numeral
   : principia_w64_scope.
 
-Bind Scope principia_w64_scope with Word.W64.T.
+Bind Scope principia_w64_scope with Word.W64.
 
 Instance W64_and_monoid
   : Monoid Word.W64.and (Word.W64.flip Word.W64.Zero) :=

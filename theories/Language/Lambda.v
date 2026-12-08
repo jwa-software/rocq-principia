@@ -1409,7 +1409,7 @@ Local Lemma context
       -> forall (x : Lambda) (y : Lambda), Reduction x y -> Reduction (F x) (F y).
 Proof.
   intros F c x y h.
-  simpl Reduction, Closure.Reflexive.T in &h |- *.
+  simpl Reduction, Closure.Reflexive in &h |- *.
   match &h with | e | chain end.
   - ipso (disjoin (congru &F, &e), _).
   - let proof facto :=
@@ -1496,7 +1496,7 @@ Proof.
         -> forsome (w : Lambda), Reduction y w /\ Parallel z w.
   {
     intros x z r.
-    simpl Reduction, Closure.Reflexive.T in &r.
+    simpl Reduction, Closure.Reflexive in &r.
     match &r with | e | chain end.
     - intros y p.
       exists &y.
@@ -1546,7 +1546,7 @@ Proof.
           &base &more &x &z &chain.
       ipso facto.
   }
-  simpl Reduction, Closure.Reflexive.T in &h.
+  simpl Reduction, Closure.Reflexive in &h.
   match &h with | e | chain end.
   - exists &v.
     divide et impera.
@@ -2337,7 +2337,7 @@ Theorem reduction
       Typing c t a -> Reduction t u -> Typing c u a.
 Proof.
   intros c t u a h k.
-  simpl Reduction, Closure.Reflexive.T in &k.
+  simpl Reduction, Closure.Reflexive in &k.
   match &k with | e | chain end.
   - leibniz <- &e in |- *.
     ipso &h.

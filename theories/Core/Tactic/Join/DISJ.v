@@ -25,7 +25,7 @@ From Ltac2 Require Control Message.
  *)
 
 Ltac2 sides () : constr * constr :=
-  Auxiliary.junction_sides "disj" "a disjunction" constr:(@Disjunction.T).
+  Auxiliary.junction_sides "disj" "a disjunction" constr:(@Disjunction).
 
 Ltac2 left_side (c : preterm) (l : constr) (r : constr) :=
   Auxiliary.close_holes

@@ -7,7 +7,7 @@ From Principia Require Import Coding.Machine.Word.W32.
 From Principia Require Import Coding.Machine.Word.W64.
 
 (* The words under the names x86 gives them, where a word is 16 bits. Each is
- * the width module itself, not a copy: [Word.X86.D.T] is [Word.W32.T].
+ * the width module itself, not a copy: [Word.X86.D.T] is [Word.W32].
  *)
 
 (* The word, 16 bits. *)

@@ -480,6 +480,6 @@ Existing Instance Literal.DEC.Unsigned.Unsigned_comparable.
 Existing Instance Literal.DEC.Signed.Signed_comparable.
 Existing Instance Literal.DEC.Fractional.Fractional_comparable.
 
-Register Literal.DEC.Unsigned.T   as num.uint.type.
-Register Literal.DEC.Signed.T     as num.int.type.
-Register Literal.DEC.Fractional.T as num.decimal.type.
+Register Literal.DEC.Unsigned   as num.uint.type.
+Register Literal.DEC.Signed     as num.int.type.
+Register Literal.DEC.Fractional as num.decimal.type.

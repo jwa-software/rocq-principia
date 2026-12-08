@@ -12,5 +12,5 @@ Example types_literal_all_delivers_numerals
   := fun (_ : Literal.Unsigned) (_ : Literal.Signed) . I.
 
 Example types_literal_all_delivers_digits
-  : Literal.DEC.Unsigned.T
+  : Literal.DEC.Unsigned
   := Literal.DEC.Unsigned.Zero Literal.DEC.Unsigned.End.

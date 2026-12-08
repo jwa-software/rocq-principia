@@ -414,7 +414,7 @@ Abbreviation Some := Option.Some.
  * to refuse a literal. The plugin finds [Option] by this name and tells [Some]
  * from [None] by their arguments, not their order.
  *)
-Register Option.T as core.option.type.
+Register Option as core.option.type.
 
 Instance Option_functor
   : Functor Option :=

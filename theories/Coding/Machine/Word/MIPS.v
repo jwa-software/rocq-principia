@@ -8,7 +8,7 @@ From Principia Require Import Coding.Machine.Word.W64.
 
 (* The words under the names MIPS gives them, where a word is 32 bits; MIPS
  * names no 128-bit word. Each is the width module itself, not a copy:
- * [Word.MIPS.W.T] is [Word.W32.T].
+ * [Word.MIPS.W.T] is [Word.W32].
  *)
 
 (* The halfword, 16 bits. *)

@@ -258,7 +258,7 @@ Ltac2 Set Auxiliary.negation :=
 (* [build_eqdata_gen] in rocqlib.ml demands exactly these six; a single
  * missing one surfaces as [No primitive equality found].
  *)
-Register Identity.T            as core.eq.type.
+Register Identity            as core.eq.type.
 Register Identity.introduction as core.eq.refl.
 Register Identity.induction    as core.eq.ind.
 Register Identity.symmetry     as core.eq.sym.

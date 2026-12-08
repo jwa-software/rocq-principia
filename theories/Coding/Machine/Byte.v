@@ -1936,10 +1936,10 @@ Export (notations) Byte.
 (* A byte is written in hexadecimal under its scope, [0xFF%byte], and a
  * closed one prints the same way, in two digits.
  *)
-Number Notation Byte.T Byte.convert.from.numeral Byte.convert.into.numeral
+Number Notation Byte Byte.convert.from.numeral Byte.convert.into.numeral
   : principia_byte_scope.
 
-Bind Scope principia_byte_scope with Byte.T.
+Bind Scope principia_byte_scope with Byte.
 
 Instance Byte_and_monoid
   : Monoid Byte.and (Byte.flip Byte.Zero) :=

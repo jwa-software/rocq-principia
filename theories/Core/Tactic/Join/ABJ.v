@@ -21,7 +21,7 @@ From Ltac2 Require Control.
 
 Ltac2 close (a : preterm) (nb : preterm) :=
   Local.check_preterms "abj" [a; nb];
-  let (l, r) := Auxiliary.junction_sides "abj" "an abjunction" constr:(@Abjunction.T) in
+  let (l, r) := Auxiliary.junction_sides "abj" "an abjunction" constr:(@Abjunction) in
   Auxiliary.close_holes
     (fun () => open_constr:(@Abjunction.introduction $l $r _ _)) IPSO.exact_preterm [a; nb].
 

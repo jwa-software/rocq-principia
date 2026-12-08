@@ -732,6 +732,6 @@ Existing Instance Literal.HEX.Unsigned.Unsigned_comparable.
 Existing Instance Literal.HEX.Signed.Signed_comparable.
 Existing Instance Literal.HEX.Fractional.Fractional_comparable.
 
-Register Literal.HEX.Unsigned.T     as num.hexadecimal_uint.type.
-Register Literal.HEX.Signed.T     as num.hexadecimal_int.type.
-Register Literal.HEX.Fractional.T as num.hexadecimal.type.
+Register Literal.HEX.Unsigned     as num.hexadecimal_uint.type.
+Register Literal.HEX.Signed     as num.hexadecimal_int.type.
+Register Literal.HEX.Fractional as num.hexadecimal.type.

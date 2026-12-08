@@ -8,7 +8,7 @@ From Principia Require Import Coding.Machine.Word.W64.
 From Principia Require Import Coding.Machine.Word.W128.
 
 (* The words under the names RISC-V gives them, where a word is 32 bits. Each
- * is the width module itself, not a copy: [Word.RISCV.W.T] is [Word.W32.T].
+ * is the width module itself, not a copy: [Word.RISCV.W.T] is [Word.W32].
  *)
 
 (* The halfword, 16 bits. *)

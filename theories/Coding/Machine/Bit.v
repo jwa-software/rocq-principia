@@ -893,10 +893,10 @@ Existing Instance Bit.Bit_comparable.
 Export (notations) Bit.
 
 (* A bit is written [0%bit] or [1%bit], and a closed one prints the same way. *)
-Number Notation Bit.T Bit.convert.from.numeral Bit.convert.into.numeral
+Number Notation Bit Bit.convert.from.numeral Bit.convert.into.numeral
   : principia_bit_scope.
 
-Bind Scope principia_bit_scope with Bit.T.
+Bind Scope principia_bit_scope with Bit.
 
 Instance Bit_and_monoid
   : Monoid Bit.and 1%bit :=
