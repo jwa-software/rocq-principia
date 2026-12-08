@@ -1638,6 +1638,10 @@ Inductive T : Assertion -> Pointer -> Assertion -> Prop :=
       : forall (p : Assertion) (p' : Assertion) (q : Assertion) (q' : Assertion) (c : Pointer),
           (forall (s : Imp.State) (h : Memory.Heap), p' s h -> p s h) -> T p c q
           -> (forall (s : Imp.State) (h : Memory.Heap), q s h -> q' s h) -> T p' c q'
+  | existential
+      : forall {A : Type} (p : A -> Assertion) (c : Pointer) (q : Assertion),
+          (forall (v : A), T (p v) c q)
+          -> T (fun (s : Imp.State) (h : Memory.Heap) . forsome (v : A), p v s h) c q
   | frame
       : forall (p : Assertion) (q : Assertion) (r : Assertion) (c : Pointer),
           T p c q -> Assertion.Independent r c
@@ -1702,6 +1706,9 @@ Definition induction
       (forall (p : Assertion) (p' : Assertion) (q : Assertion) (q' : Assertion) (c : Pointer),
         (forall (s : Imp.State) (h : Memory.Heap), p' s h -> p s h) -> T p c q -> P p c q
         -> (forall (s : Imp.State) (h : Memory.Heap), q s h -> q' s h) -> P p' c q') ->
+      (forall (A : Type) (p : A -> Assertion) (c : Pointer) (q : Assertion),
+        (forall (v : A), T (p v) c q) -> (forall (v : A), P (p v) c q)
+        -> P (fun (s : Imp.State) (h : Memory.Heap) . forsome (v : A), p v s h) c q) ->
       (forall (p : Assertion) (q : Assertion) (r : Assertion) (c : Pointer),
         T p c q -> P p c q -> Assertion.Independent r c
         -> P (Assertion.Conjunction.Separating p r) c (Assertion.Conjunction.Separating q r)) ->
@@ -1768,6 +1775,10 @@ Definition induction
         : forall (p : Assertion) (p' : Assertion) (q : Assertion) (q' : Assertion) (c : Pointer),
             (forall (s : Imp.State) (h : Memory.Heap), p' s h -> p s h) -> T p c q -> P p c q
             -> (forall (s : Imp.State) (h : Memory.Heap), q s h -> q' s h) -> P p' c q')
+      (at_existential
+        : forall (A : Type) (p : A -> Assertion) (c : Pointer) (q : Assertion),
+            (forall (v : A), T (p v) c q) -> (forall (v : A), P (p v) c q)
+            -> P (fun (s : Imp.State) (h : Memory.Heap) . forsome (v : A), p v s h) c q)
       (at_frame
         : forall (p : Assertion) (q : Assertion) (r : Assertion) (c : Pointer),
             T p c q -> P p c q -> Assertion.Independent r c
@@ -1787,6 +1798,8 @@ Definition induction
             at_conditional p q b c d l (go _ c q l) m (go _ d q m)
         | iteration p b c l             => at_iteration p b c l (go _ c p l)
         | consequence p p' q q' c f l g => at_consequence p p' q q' c f l (go p c q l) g
+        | @existential A p c q l        =>
+            at_existential A p c q l (fun (v : A) . go (p v) c q (l v))
         | frame p q r c l i             => at_frame p q r c l (go p c q l) i
         end.
 
@@ -2236,6 +2249,15 @@ Proof.
     - intros t k' e.
       ipso (&l &t &k' (&post &t &k' &e)).
   }
+  lemma at_existential
+    : forall (A : Type) (p : A -> Assertion) (c : Pointer) (q : Assertion),
+        (forall (v : A), Derivable (p v) c q) -> (forall (v : A), Valid (p v) c q)
+        -> Valid (fun (s : Imp.State) (h : Memory.Heap) . forsome (v : A), p v s h) c q.
+  {
+    intros A p' c' q' k v s h g.
+    match &g with | w g' end.
+    ipso (&v &w &s &h &g').
+  }
   lemma at_frame
     : forall (p : Assertion) (q : Assertion) (r : Assertion) (c : Pointer),
         Derivable p c q -> Valid p c q -> Assertion.Independent r c
@@ -2247,7 +2269,7 @@ Proof.
   let proof facto
     := Derivable.induction (fun (p : Assertion) (c : Pointer) (q : Assertion) . Valid p c q)
          &at_skip &at_assignment &at_lookup &at_mutation &at_allocation &at_deallocation
-         &at_composition &at_conditional &at_iteration &at_consequence &at_frame
+         &at_composition &at_conditional &at_iteration &at_consequence &at_existential &at_frame
          &p &c &q &d.
   ipso facto.
 Qed.
