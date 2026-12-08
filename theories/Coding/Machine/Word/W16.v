@@ -242,8 +242,8 @@ Module nat0. (* Word.W16.convert.from.nat0 *)
 (* [Nat0.Fast -> W16] *)
 Definition fast := fun (n : Nat0.Fast) .
   (let s0 := Byte.split.nat0.fast n in
-   let s1 := Byte.split.nat0.fast (pi_2 s0) in
-   Word.W16.introduction (pi_1 s1) (pi_1 s0))%prod.
+  let s1 := Byte.split.nat0.fast (pi_2 s0) in
+  Word.W16.introduction (pi_1 s1) (pi_1 s0))%prod.
 
 End nat0. (* Word.W16.convert.from.nat0 *)
 
@@ -760,7 +760,7 @@ Proof.
   let proof s1 := Byte.Law.conversion.nat0.fast.prepending (Byte.bit.highest &x1) &x1.
   let proof s0
     := Byte.Law.conversion.nat0.fast.appending.additivity.propagation
-         _ _ (Byte.prepend.bit (Byte.bit.lowest &x1) &x0) _ &s1.
+        _ _ (Byte.prepend.bit (Byte.bit.lowest &x1) &x0) _ &s1.
   match &x1 with | a7 a6 a5 a4 a3 a2 a1 a0 end.
   match &a7 with | | end; ipso &s0.
 Qed.

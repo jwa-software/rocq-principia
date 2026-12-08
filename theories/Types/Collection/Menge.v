@@ -74,11 +74,11 @@ Definition insert
         (Biconditional.Law.backward.elimination
           (Tree.Avl.Law.validity.reflection C (Tree.Avl.insert compare a t))
           (match Biconditional.Law.forward.elimination (Tree.Avl.Law.validity.reflection C t) p with
-            | Conjunction.introduction m (Conjunction.introduction b o) =>
-              conjoin (Tree.Avl.Law.insertion.preservation.measurement compare a t m),
-                (conjoin (Tree.Avl.Law.insertion.preservation.balance compare a t m b),
-                  (Tree.Avl.Law.insertion.preservation.order C a t o))
-            end))
+           | Conjunction.introduction m (Conjunction.introduction b o) =>
+            conjoin (Tree.Avl.Law.insertion.preservation.measurement compare a t m),
+              (conjoin (Tree.Avl.Law.insertion.preservation.balance compare a t m b),
+                (Tree.Avl.Law.insertion.preservation.order C a t o))
+           end))
   end.
 
 (* [Tree.Avl.remove], with the proof rebuilt from the three [preservation] laws
@@ -99,11 +99,11 @@ Definition remove
         (Biconditional.Law.backward.elimination
           (Tree.Avl.Law.validity.reflection C (Tree.Avl.remove compare a t))
           (match Biconditional.Law.forward.elimination (Tree.Avl.Law.validity.reflection C t) p with
-            | Conjunction.introduction m (Conjunction.introduction b o) =>
-              conjoin (Tree.Avl.Law.removal.preservation.measurement compare a t m),
-                (conjoin (Tree.Avl.Law.removal.preservation.balance compare a t m b),
-                  (Tree.Avl.Law.removal.preservation.order C a t o))
-            end))
+           | Conjunction.introduction m (Conjunction.introduction b o) =>
+            conjoin (Tree.Avl.Law.removal.preservation.measurement compare a t m),
+              (conjoin (Tree.Avl.Law.removal.preservation.balance compare a t m b),
+                (Tree.Avl.Law.removal.preservation.order C a t o))
+           end))
   end.
 
 Module convert. (* Menge.Sorted.convert *)
@@ -459,7 +459,8 @@ Proof.
       * modus aequans &m, (disjoin _, &c0) |- c1.
         ipso (modus aequans &i, (disjoin &c1, _)).
       * match &d' with | e | ck end.
-        -- modus aequans &m, (disjoin &e, _) |- c1.
+        --
+          modus aequans &m, (disjoin &e, _) |- c1.
           ipso (modus aequans &i, (disjoin &c1, _)).
         -- ipso (modus aequans &i, (disjoin _, &ck)).
 Qed.

@@ -473,9 +473,9 @@ Example coding_all_computes_json_select
     /\ Json.select
         (Json.Selector.Name "a"%utf8 :: Json.Selector.Index 3%nat0_fast_decimal :: [])%list
         coding_all_delivers_json
-      = Some (Json.String "b"%utf8)
+        = Some (Json.String "b"%utf8)
     /\ Json.select (Json.Selector.Index 0%nat0_fast_decimal :: [])%list coding_all_delivers_json
-      = None
+        = None
   := conjoin (Identity.reflexivity _), (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
 
 Example coding_all_delivers_json_selector_induction

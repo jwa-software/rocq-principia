@@ -812,7 +812,7 @@ Proof.
       euclid min &compare &a (max &compare &b &c)
         <= min &compare &a &c   per &below
         <= max &compare (min &compare &a &b) (min &compare &a &c)
-             per maximum.right.injection (min &compare &a &b) (min &compare &a &c).
+            per maximum.right.injection (min &compare &a &b) (min &compare &a &c).
     - let proof top : Closure.Reflexive &lt (max &compare &b &c) &b :=
         maximum.universality &b &b &c (Closure.Reflexive.Law.reflexivity &b) &cb.
       let proof narrowed := euclid min &compare &a (max &compare &b &c)
@@ -824,7 +824,7 @@ Proof.
       euclid min &compare &a (max &compare &b &c)
         <= min &compare &a &b   per &below
         <= max &compare (min &compare &a &b) (min &compare &a &c)
-             per maximum.left.injection (min &compare &a &b) (min &compare &a &c).
+            per maximum.left.injection (min &compare &a &b) (min &compare &a &c).
   }
   lemma back
     : Closure.Reflexive &lt (max &compare (min &compare &a &b) (min &compare &a &c))

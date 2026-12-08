@@ -426,7 +426,7 @@ Proof.
   }
   symm in |- *.
   euclid (hour &x * nanoseconds.in'.hour) + (minute &x * nanoseconds.in'.minute)
-           + (second &x * nanoseconds.in'.second) + nanosecond &x
+          + (second &x * nanoseconds.in'.second) + nanosecond &x
     = (hour &x * nanoseconds.in'.hour) + (minute &x * nanoseconds.in'.minute)
         + ((second &x * nanoseconds.in'.second) + nanosecond &x)
         per Nat0.Fast.Law.addition.associativity

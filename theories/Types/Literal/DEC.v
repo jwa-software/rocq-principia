@@ -111,7 +111,7 @@ Proof.
   - extro &d2.
     match &d1 with
     | | d1' by IH | d1' by IH | d1' by IH | d1' by IH | d1' by IH
-      | d1' by IH | d1' by IH | d1' by IH | d1' by IH | d1' by IH
+    | d1' by IH | d1' by IH | d1' by IH | d1' by IH | d1' by IH
     end per Unsigned.induction.
     + intros d2 e.
       match &d2 with
@@ -293,7 +293,7 @@ Proof.
     rm &e.
     match &d1 with
     | | d1' by IH | d1' by IH | d1' by IH | d1' by IH | d1' by IH
-      | d1' by IH | d1' by IH | d1' by IH | d1' by IH | d1' by IH
+    | d1' by IH | d1' by IH | d1' by IH | d1' by IH | d1' by IH
     end per Unsigned.induction; simpl in |- *.
     + quod idem est.
     + ipso &IH.

@@ -1780,7 +1780,8 @@ Proof.
       match h with | e | h' end.
       * divide et impera.
         -- ipso (disjoin e, _).
-        -- leibniz e in |- *.
+        --
+          leibniz e in |- *.
           ipso pb.
       * match (IH h') with | hl pa end.
         divide et impera.
@@ -3872,31 +3873,39 @@ Proof.
       * simpl in |- *.
         let proof m := &IH1 (&c :: &l2') &b.
         divide et impera.
-        -- intro h.
+        --
+          intro h.
           match &h with | e | h' end.
           ++ ipso (disjoin (disjoin &e, _), _).
-          ++ match (modus aequans &m, &h') with | k1 | k2 end.
+          ++
+            match (modus aequans &m, &h') with | k1 | k2 end.
             ** ipso (disjoin (disjoin _, &k1), _).
             ** ipso (disjoin _, &k2).
-        -- intro h.
+        --
+          intro h.
           match &h with | h1 | h2 end.
-          ++ match &h1 with | e | h1' end.
+          ++
+            match &h1 with | e | h1' end.
             ** ipso (disjoin &e, _).
             ** ipso (disjoin _, (modus aequans &m, (disjoin &h1', _))).
           ++ ipso (disjoin _, (modus aequans &m, (disjoin _, &h2))).
       * simpl in |- *.
         let proof m := &IH2 &b.
         divide et impera.
-        -- intro h.
+        --
+          intro h.
           match &h with | e | h' end.
           ++ ipso (disjoin _, (disjoin &e, _)).
-          ++ match (modus aequans &m, &h') with | k1 | k2 end.
+          ++
+            match (modus aequans &m, &h') with | k1 | k2 end.
             ** ipso (disjoin &k1, _).
             ** ipso (disjoin _, (disjoin _, &k2)).
-        -- intro h.
+        --
+          intro h.
           match &h with | h1 | h2 end.
           ++ ipso (disjoin _, (modus aequans &m, (disjoin &h1, _))).
-          ++ match &h2 with | e | h2' end.
+          ++
+            match &h2 with | e | h2' end.
             ** ipso (disjoin &e, _).
             ** ipso (disjoin _, (modus aequans &m, (disjoin _, &h2'))).
 Qed.
@@ -4241,17 +4250,21 @@ Proof.
       divide et impera.
       * intro h.
         match (modus aequans &p, &h) with | k1 | k2 end.
-        -- match (modus aequans &q, &k1) with | j1 | j2 end.
+        --
+          match (modus aequans &q, &k1) with | j1 | j2 end.
           ++ ipso (disjoin &j1, _).
           ++ ipso (disjoin _, (modus aequans &r, (disjoin &j2, _))).
         -- ipso (disjoin _, (modus aequans &r, (disjoin _, &k2))).
       * intro h.
         match &h with | h1 | h2 end.
-        -- let proof facto := modus aequans &p, (disjoin (modus aequans &q, (disjoin &h1, _)), _).
-           ipso facto.
-        -- match (modus aequans &r, &h2) with | j1 | j2 end.
-          ++ let proof facto := modus aequans &p, (disjoin (modus aequans &q, (disjoin _, &j1)), _).
-             ipso facto.
+        --
+          let proof facto := modus aequans &p, (disjoin (modus aequans &q, (disjoin &h1, _)), _).
+          ipso facto.
+        --
+          match (modus aequans &r, &h2) with | j1 | j2 end.
+          ++
+            let proof facto := modus aequans &p, (disjoin (modus aequans &q, (disjoin _, &j1)), _).
+            ipso facto.
           ++ ipso (modus aequans &p, (disjoin _, &j2)).
 Qed.
 
@@ -4445,7 +4458,7 @@ Proof.
         \/ fold.right (List.merge &le) []
             (fold.right
               (fun (x : &A) (s : List (List &A)) . sort.merge.push &le (x :: []) s) [] &l')
-          contains_member &a.
+            contains_member &a.
     {
       match &h with | e | h' end.
       + lemma single : (&b :: []) contains_member &a.
@@ -4667,11 +4680,13 @@ Proof.
         * modus aequans (&IH (++ &n) &j), &m |- c.
           match &c with | low high end.
           divide et impera.
-          -- let proof facto := Closure.Reflexive.Law.inclusion _ _
-               (Closure.Reflexive.Law.right.absorption (&next &n) &low).
-             ipso facto.
-          -- leibniz (&shift &n (List.length &l')) in &high.
-             ipso &high.
+          --
+            let proof facto := Closure.Reflexive.Law.inclusion _ _
+              (Closure.Reflexive.Law.right.absorption (&next &n) &low).
+            ipso facto.
+          --
+            leibniz (&shift &n (List.length &l')) in &high.
+            ipso &high.
       + intro c.
         match &c with | low high end.
         match &low with | e | lt end.
@@ -4733,14 +4748,14 @@ Proof.
   lemma arithmetic
     : forall (x : Nat0) (f : Nat0) (k : Nat0),
         (f + f + k = k * ((++ x + ++ x) + k)
-         -> (x + f) + (x + f) + ++ k = ++ k * ((x + x) + ++ k))%n0.
+        -> (x + f) + (x + f) + ++ k = ++ k * ((x + x) + ++ k))%n0.
   {
     intros x f k h.
     leibniz (Nat0.Law.incrementation.specification &x) in &h.
     leibniz (Nat0.Law.incrementation.specification &k) in |- *.
     lemma inner
       : (((Nat.One + &x) + (Nat.One + &x)) + &k
-         = Nat.One + ((&x + &x) + (Nat.One + &k)))%n0.
+        = Nat.One + ((&x + &x) + (Nat.One + &k)))%n0.
     {
       euclid (((Nat.One + &x) + (Nat.One + &x)) + &k)%n0
         = (((Nat.One + Nat.One) + (&x + &x)) + &k)%n0
@@ -4990,9 +5005,11 @@ Proof.
     + simpl in |- *.
       match (&compare &a &b) with | | | end |- c.
       * divide et impera.
-        -- intro e.
+        --
+          intro e.
           ex e quodlibet.
-        -- intro e.
+        --
+          intro e.
           match (cons.injectivity &e) with | ab _ end.
           let proof r := @Ordered.Law.comparison.reflexivity _ &compare lt &C &b.
           leibniz &ab, &r in &c.
@@ -5002,17 +5019,21 @@ Proof.
         let proof ab := modus aequans &equal, &c.
         let proof rest := IH &m'.
         divide et impera.
-        -- intro e.
+        --
+          intro e.
           let proof lm := modus aequans &rest, &e.
           leibniz &ab, &lm in |- *.
           quod idem est.
-        -- intro e.
+        --
+          intro e.
           match (cons.injectivity &e) with | _ lm end.
           ipso (modus aequans &rest, &lm).
       * divide et impera.
-        -- intro e.
+        --
+          intro e.
           ex e quodlibet.
-        -- intro e.
+        --
+          intro e.
           match (cons.injectivity &e) with | ab _ end.
           let proof r := @Ordered.Law.comparison.reflexivity _ &compare lt &C &b.
           leibniz &ab, &r in &c.
@@ -5161,10 +5182,11 @@ Proof.
         let proof ha := comparison.contraposition total s.
         divide et impera.
         -- ipso (comparison.reflexivity total a).
-        -- let proof facto := quantification.all.monotonicity
-             (fun (x : A) (h : le x m' = true) . transitive x m' a h ha)
-             (IH m' (refl (Some m'))).
-           ipso facto.
+        --
+          let proof facto := quantification.all.monotonicity
+            (fun (x : A) (h : le x m' = true) . transitive x m' a h ha)
+            (IH m' (refl (Some m'))).
+          ipso facto.
 Qed.
 
 (* List.Law.maximum.membership *)
@@ -5247,10 +5269,11 @@ Proof.
         simpl in |- *.
         divide et impera.
         -- ipso (comparison.reflexivity total a).
-        -- let proof facto := quantification.all.monotonicity
-             (fun (x : A) (h : le m' x = true) . transitive a m' x s h)
-             (IH m' (refl (Some m'))).
-           ipso facto.
+        --
+          let proof facto := quantification.all.monotonicity
+            (fun (x : A) (h : le m' x = true) . transitive a m' x s h)
+            (IH m' (refl (Some m'))).
+          ipso facto.
       * let proof e' := Option.Law.some.injectivity e.
         leibniz <- e' in |- *.
         simpl in |- *.
@@ -5381,7 +5404,7 @@ Proof.
   match &l with | | a l' by IH end per List.induction.
   - ipso (conversion.iterator.exhaustion (I := iterator) [] (Identity.reflexivity None)).
   - leibniz (conversion.iterator.recurrence (I := iterator) (&a :: &l') &a &l'
-               (Identity.reflexivity (Some (&a, &l')%prod))) in |- *.
+              (Identity.reflexivity (Some (&a, &l')%prod))) in |- *.
     leibniz &IH in |- *.
     quod idem est.
 Qed.
@@ -5645,18 +5668,22 @@ Proof.
       * simpl in |- *.
         let proof ab := modus aequans &first, (Identity.reflexivity true).
         divide et impera.
-        -- intro e.
+        --
+          intro e.
           let proof lm := modus aequans &others, &e.
           leibniz &ab, &lm in |- *.
           quod idem est.
-        -- intro e.
+        --
+          intro e.
           match (cons.injectivity &e) with | _ lm end.
           ipso (modus aequans &others, &lm).
       * simpl in |- *.
         divide et impera.
-        -- intro e.
+        --
+          intro e.
           ex &e quodlibet.
-        -- intro e.
+        --
+          intro e.
           match (cons.injectivity &e) with | ab _ end.
           let proof t := modus aequans &first, &ab.
           ex &t quodlibet.
@@ -6063,8 +6090,8 @@ Instance List_monad
   {| Monad.unit          := fun (A : Type) (a : A) . (a :: [])%list
    ; Monad.bind          := fun (A : Type) (B : Type) . List.bind
    ; Monad.identity      :=
-       fun (A : Type) (B : Type) (a : A) (f : A -> List B) (l : List A) .
-         conjoin (List.Law.binding.left.identity a f), (List.Law.binding.right.identity l)
+      fun (A : Type) (B : Type) (a : A) (f : A -> List B) (l : List A) .
+        conjoin (List.Law.binding.left.identity a f), (List.Law.binding.right.identity l)
    ; Monad.associativity := @List.Law.binding.associativity |}.
 
 Instance List_sized

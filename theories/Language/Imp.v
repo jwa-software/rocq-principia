@@ -372,15 +372,15 @@ Local Lemma execution_inversion
       -> match c with
          | Imp.Skip               => u = s
          | Imp.Assignment x a     =>
-             u = Assignment.McCarthy.store s [x := Imp.Arithmetic.evaluate a s]%assignment
+            u = Assignment.McCarthy.store s [x := Imp.Arithmetic.evaluate a s]%assignment
          | Imp.Sequence c1 c2     => forsome (t : State), Execution c1 s t /\ Execution c2 t u
          | Imp.Conditional b c1 c2 =>
-             (Imp.Boolean.evaluate b s = true /\ Execution c1 s u)
-             \/ (Imp.Boolean.evaluate b s = false /\ Execution c2 s u)
+            (Imp.Boolean.evaluate b s = true /\ Execution c1 s u)
+            \/ (Imp.Boolean.evaluate b s = false /\ Execution c2 s u)
          | Imp.While b c1         =>
-             (Imp.Boolean.evaluate b s = false /\ u = s)
-             \/ (Imp.Boolean.evaluate b s = true
-                 /\ forsome (t : State), Execution c1 s t /\ Execution (Imp.While b c1) t u)
+            (Imp.Boolean.evaluate b s = false /\ u = s)
+            \/ (Imp.Boolean.evaluate b s = true
+                /\ forsome (t : State), Execution c1 s t /\ Execution (Imp.While b c1) t u)
          end.
 Proof.
   intros c s u h.
@@ -543,8 +543,8 @@ Proof.
     : forall (x : Imp * State) (y : Imp * State),
         Step x y
         -> Step
-             (Imp.Sequence (Product.first x) &d, Product.second x)
-             (Imp.Sequence (Product.first y) &d, Product.second y).
+            (Imp.Sequence (Product.first x) &d, Product.second x)
+            (Imp.Sequence (Product.first y) &d, Product.second y).
   {
     intros x y k.
     match &x with | c1 s1 end.
@@ -674,8 +674,8 @@ Local Lemma step_execution
   : forall (x : Imp * State) (y : Imp * State),
       Step x y
       -> forall (t : State),
-           Execution (Product.first y) (Product.second y) t
-           -> Execution (Product.first x) (Product.second x) t.
+          Execution (Product.first y) (Product.second y) t
+          -> Execution (Product.first x) (Product.second x) t.
 Proof.
   intros x y h.
   lemma at_assignment
@@ -696,7 +696,7 @@ Proof.
         Step (c, s) (c', s')
         -> (forall (t : State), Execution c' s' t -> Execution c s t)
         -> forall (t : State),
-             Execution (Imp.Sequence c' d) s' t -> Execution (Imp.Sequence c d) s t.
+            Execution (Imp.Sequence c' d) s' t -> Execution (Imp.Sequence c d) s t.
   {
     intros c c' d s s' k IH t g.
     let proof i := execution_inversion (Imp.Sequence &c' &d) &s' &t &g.
@@ -873,7 +873,7 @@ Definition induction
             T (fun (s : State) . p s /\ Imp.Boolean.evaluate b s = true) c p
             -> P (fun (s : State) . p s /\ Imp.Boolean.evaluate b s = true) c p
             -> P p (Imp.While b c)
-                 (fun (s : State) . p s /\ Imp.Boolean.evaluate b s = false))
+                (fun (s : State) . p s /\ Imp.Boolean.evaluate b s = false))
       (at_consequence
         : forall (p : Assertion) (p' : Assertion) (q : Assertion) (q' : Assertion) (c : Imp),
             (forall (s : State), p' s -> p s) -> T p c q -> P p c q
@@ -1038,7 +1038,7 @@ Proof.
       Derivable.consequence _ _ _ _ _
         (fun (s : State)
             (g : Precondition (Imp.Hoare.Annotated.Conditional &b &c1 &c2) &q s
-                 /\ Imp.Boolean.evaluate &b s = true) .
+                /\ Imp.Boolean.evaluate &b s = true) .
           match g with
           | Conjunction.introduction k e =>
               match k with Conjunction.introduction l _ => l e end
@@ -1049,7 +1049,7 @@ Proof.
       Derivable.consequence _ _ _ _ _
         (fun (s : State)
             (g : Precondition (Imp.Hoare.Annotated.Conditional &b &c1 &c2) &q s
-                 /\ Imp.Boolean.evaluate &b s = false) .
+                /\ Imp.Boolean.evaluate &b s = false) .
           match g with
           | Conjunction.introduction k e =>
               match k with Conjunction.introduction _ l => l e end
@@ -1092,9 +1092,9 @@ Proof.
         Execution x s t
         -> match x with
            | Imp.While b d =>
-               (forall (u : State) (v : State),
-                  p u /\ Imp.Boolean.evaluate b u = true -> Execution d u v -> p v)
-               -> p s -> p t /\ Imp.Boolean.evaluate b t = false
+              (forall (u : State) (v : State),
+                p u /\ Imp.Boolean.evaluate b u = true -> Execution d u v -> p v)
+              -> p s -> p t /\ Imp.Boolean.evaluate b t = false
            | _ => Verum
            end.
   {
@@ -1105,7 +1105,7 @@ Proof.
           match y with
           | Imp.While b d =>
               (forall (u' : State) (v' : State),
-                 &r u' /\ Imp.Boolean.evaluate b u' = true -> Execution d u' v' -> &r v')
+                &r u' /\ Imp.Boolean.evaluate b u' = true -> Execution d u' v' -> &r v')
               -> &r u -> &r v /\ Imp.Boolean.evaluate b v = false
           | _ => Verum
           end)
@@ -1120,7 +1120,7 @@ Proof.
         (fun (b : Boolean) (d : Imp) (u : State) (v : State) (w : State)
             (e : Imp.Boolean.evaluate b u = true) (j : Execution d u v) _ _
             (IH : (forall (u' : State) (v' : State),
-                     &r u' /\ Imp.Boolean.evaluate b u' = true -> Execution d u' v' -> &r v')
+                    &r u' /\ Imp.Boolean.evaluate b u' = true -> Execution d u' v' -> &r v')
                   -> &r v -> &r w /\ Imp.Boolean.evaluate b w = false)
             (body : forall (u' : State) (v' : State),
                       &r u' /\ Imp.Boolean.evaluate b u' = true -> Execution d u' v' -> &r v')
@@ -1139,7 +1139,7 @@ Proof.
   lemma at_assignment
     : forall (q : Assertion) (x : Nat0) (a : Arithmetic),
         {{ fun (s : State) .
-             q (Assignment.McCarthy.store s [x := Imp.Arithmetic.evaluate a s]%assignment) }}
+            q (Assignment.McCarthy.store s [x := Imp.Arithmetic.evaluate a s]%assignment) }}
           (Imp.Assignment x a)
         {{ q }}.
   {
@@ -1263,7 +1263,7 @@ Proof.
       Derivable.consequence _ _ _ _ _
         (fun (s : State)
             (h : Precondition.Weakest (Imp.Conditional &b &c1 &c2) &q s
-                 /\ Imp.Boolean.evaluate &b s = true) .
+                /\ Imp.Boolean.evaluate &b s = true) .
           match h with
           | Conjunction.introduction g e =>
               fun (t : State) (k : Execution &c1 s t) .
@@ -1275,7 +1275,7 @@ Proof.
       Derivable.consequence _ _ _ _ _
         (fun (s : State)
             (h : Precondition.Weakest (Imp.Conditional &b &c1 &c2) &q s
-                 /\ Imp.Boolean.evaluate &b s = false) .
+                /\ Imp.Boolean.evaluate &b s = false) .
           match h with
           | Conjunction.introduction g e =>
               fun (t : State) (k : Execution &c2 s t) .
@@ -1377,13 +1377,13 @@ Notation "'skip'" := Imp.Skip (in custom imp at level 0).
 
 Notation "# x := a" := (Imp.Assignment x a)
   (in custom imp at level 10, x global, a custom imp_expression at level 99,
-   no associativity, format "# x  :=  a").
+  no associativity, format "# x  :=  a").
 
 Notation "c ; d" := (Imp.Sequence c d) (in custom imp at level 90, right associativity).
 
 Notation "'if' g 'then' c 'else' d 'end'" := (Imp.Conditional g c d)
   (in custom imp at level 0, g custom imp_expression at level 99, c custom imp at level 99,
-   d custom imp at level 99).
+  d custom imp at level 99).
 
 Notation "'while' g 'do' c 'end'" := (Imp.While g c)
   (in custom imp at level 0, g custom imp_expression at level 99, c custom imp at level 99).

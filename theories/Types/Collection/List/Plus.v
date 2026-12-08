@@ -339,7 +339,8 @@ Proof.
       match h with | c | m end.
       * match c with | e | m end.
         -- ipso (disjoin e, _).
-        -- modus aequans IH, (disjoin m, _) |- h'.
+        --
+          modus aequans IH, (disjoin m, _) |- h'.
           ipso (disjoin _, h').
       * modus aequans IH, (disjoin _, m) |- h'.
         ipso (disjoin _, h').

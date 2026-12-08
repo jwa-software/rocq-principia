@@ -107,7 +107,7 @@ Proof.
   intro a.
   let proof g : Semi.Group (fun (v1 : Integer) (v2 : Integer) . v1) :=
     {| Semi.Group.associativity
-         := fun (x : Integer) (y : Integer) (z : Integer) . Identity.reflexivity x |}.
+        := fun (x : Integer) (y : Integer) (z : Integer) . Identity.reflexivity x |}.
   euclid Map.Sorted.find &a (union (union &h1 &h2) &h3)
     = Option.adjoin (fun (v1 : Integer) (v2 : Integer) . v1)
         (Option.adjoin (fun (v1 : Integer) (v2 : Integer) . v1)
@@ -123,6 +123,26 @@ Proof.
     = Map.Sorted.find &a (union &h1 (union &h2 &h3))
       per union.retrieval &h2 &h3 &a, union.retrieval &h1 (union &h2 &h3) &a.
 Qed.
+
+Module left. (* Memory.Heap.Law.union.left *)
+
+(* A heap with no cell adds nothing to a union. *)
+(* Memory.Heap.Law.union.left.identity *)
+Theorem identity
+  : forall (h : Heap) (k : Heap),
+      Map.Sorted.Equivalent h empty -> Map.Sorted.Equivalent (union h k) k.
+Proof.
+  intros h k e.
+  simpl Map.Sorted.Equivalent in |- *.
+  intro a.
+  euclid Map.Sorted.find &a (union &h &k)
+    = Option.adjoin (fun (v1 : Integer) (v2 : Integer) . v1)
+        (Map.Sorted.find &a empty) (Map.Sorted.find &a &k)
+      per union.retrieval &h &k &a, &e &a
+    = Map.Sorted.find &a &k per definitionem.
+Qed.
+
+End left. (* Memory.Heap.Law.union.left *)
 
 End union. (* Memory.Heap.Law.union *)
 

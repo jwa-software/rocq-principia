@@ -618,8 +618,8 @@ Example coding_calendar_all_delivers_date_addition_months_specification
   : forall (d : Date) (k : Nat0.Fast),
       Date.month.number (Date.add.months d k) = (Date.month.number d + k)%nat0_fast
       /\ Date.day (Date.add.months d k)
-        = Nat.Fast.min (Date.day d)
-            (Date.days.in'.month (Date.year (Date.add.months d k)) (Date.month (Date.add.months d k)))
+          = Nat.Fast.min (Date.day d)
+              (Date.days.in'.month (Date.year (Date.add.months d k)) (Date.month (Date.add.months d k)))
   := Date.Law.addition.months.specification.
 
 Example coding_calendar_all_delivers_date_addition_months_preservation
@@ -639,7 +639,7 @@ Example coding_calendar_all_delivers_date_addition_years_specification
       (Date.year (Date.add.years d k) : Nat0.Fast) = (Date.year d + k)%nat0_fast
       /\ Date.month (Date.add.years d k) = Date.month d
       /\ Date.day (Date.add.years d k)
-        = Nat.Fast.min (Date.day d) (Date.days.in'.month (Date.year (Date.add.years d k)) (Date.month d))
+          = Nat.Fast.min (Date.day d) (Date.days.in'.month (Date.year (Date.add.years d k)) (Date.month d))
   := Date.Law.addition.years.specification.
 
 Example coding_calendar_all_delivers_date_addition_years_preservation
@@ -910,7 +910,7 @@ Example coding_calendar_all_delivers_iso_week_date_start_boundedness
   : forall (y : Nat.Fast),
       (IsoWeekDate.year's.start y <= Date.day.number (IsoWeekDate.year's.january.fourth y)
         /\ Date.day.number (IsoWeekDate.year's.january.fourth y)
-          < IsoWeekDate.year's.start y + Weekday.days.in'.week)%nat0_fast
+            < IsoWeekDate.year's.start y + Weekday.days.in'.week)%nat0_fast
   := IsoWeekDate.Law.start.boundedness.
 
 Example coding_calendar_all_delivers_iso_week_date_year_length_dichotomy
@@ -963,7 +963,7 @@ Example coding_calendar_all_delivers_iso_week_date_week_location
         -> k < Date.day.number (IsoWeekDate.year's.january.fourth (y + 1)%nat_fast) /. Weekday.days.in'.week
         -> Date.days.before.year y <= k * Weekday.days.in'.week + Weekday.convert.into.nat0.fast Weekday.Thursday
           /\ k * Weekday.days.in'.week + Weekday.convert.into.nat0.fast Weekday.Thursday
-            < Date.days.before.year (y + 1)%nat_fast)%nat0_fast
+              < Date.days.before.year (y + 1)%nat_fast)%nat0_fast
   := IsoWeekDate.Law.week.location.
 
 Example coding_calendar_all_delivers_iso_week_date_conversion_date_retraction

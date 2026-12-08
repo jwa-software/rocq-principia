@@ -61,10 +61,10 @@ Notation "x [[ y 'per' t" := (EUCLID.start x (EUCLID.Related StrictlyBelow) y t)
   (only parsing).
 Notation "r [= b 'per' t" := (EUCLID.step r (EUCLID.Related Below) b t)
   (in custom euclid_tail at level 100, r custom euclid_reason at level 69,
-   b constr at level 69, t custom euclid_tail at level 100, only parsing).
+  b constr at level 69, t custom euclid_tail at level 100, only parsing).
 Notation "r [[ b 'per' t" := (EUCLID.step r (EUCLID.Related StrictlyBelow) b t)
   (in custom euclid_tail at level 100, r custom euclid_reason at level 69,
-   b constr at level 69, t custom euclid_tail at level 100, only parsing).
+  b constr at level 69, t custom euclid_tail at level 100, only parsing).
 
 (* [a] and [b] are each below the other. *)
 (* Lattice.Equivalent *)
@@ -402,12 +402,12 @@ Proof.
   intros A le meet join L.
   ipso
     {| Lattice.pre :=
-         {| Order.Pre.reflexivity :=
-              {| Reflexive.reflexivity := fun (a : &A) . Reflexive.reflexivity (R := &le) a |}
-          ; Order.Pre.transitivity :=
-              {| Transitive.transitivity :=
-                   fun (a : &A) (b : &A) (c : &A) (ba : &le b a) (cb : &le c b) .
-                     Transitive.transitivity (R := &le) c b a cb ba |} |}
+        {| Order.Pre.reflexivity :=
+            {| Reflexive.reflexivity := fun (a : &A) . Reflexive.reflexivity (R := &le) a |}
+         ; Order.Pre.transitivity :=
+            {| Transitive.transitivity :=
+                fun (a : &A) (b : &A) (c : &A) (ba : &le b a) (cb : &le c b) .
+                  Transitive.transitivity (R := &le) c b a cb ba |} |}
      ; Lattice.infimum := fun (a : &A) (b : &A) (c : &A) . Lattice.supremum (T := &L) a b c
      ; Lattice.supremum := fun (a : &A) (b : &A) (c : &A) . Lattice.infimum (T := &L) a b c |}.
 Qed.
@@ -760,8 +760,8 @@ Proof.
     euclid &meet (&join &a &b) (&join &a &c)
       [= &join (&meet (&join &a &b) &a) (&meet (&join &a &b) &c)   per &outer_below
       [= &join &a (&meet &b &c)
-           per Lattice.Law.joining.universality (&meet (&join &a &b) &a) (&meet (&join &a &b) &c)
-                 (&join &a (&meet &b &c)) &term_a &term_c.
+          per Lattice.Law.joining.universality (&meet (&join &a &b) &a) (&meet (&join &a &b) &c)
+                (&join &a (&meet &b &c)) &term_a &term_c.
 Qed.
 
 End over. (* Lattice.Distributive.Law.joining.left.distributivity.over *)
@@ -806,9 +806,9 @@ Proof.
   ipso
     {| Lattice.Complete.lattice := Lattice.Law.duality (Lattice.Complete.lattice (T := &C))
      ; Lattice.Complete.infimum :=
-         fun (S : &A -> Prop) . Lattice.Complete.supremum (T := &C) S
+        fun (S : &A -> Prop) . Lattice.Complete.supremum (T := &C) S
      ; Lattice.Complete.supremum :=
-         fun (S : &A -> Prop) . Lattice.Complete.infimum (T := &C) S |}.
+        fun (S : &A -> Prop) . Lattice.Complete.infimum (T := &C) S |}.
 Qed.
 
 Module Knaster. (* Lattice.Complete.Law.Knaster *)

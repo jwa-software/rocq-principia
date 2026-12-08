@@ -997,7 +997,7 @@ Local Lemma estimation
       -> ((y * a < x * d)%nat0_fast
           -> (s * d <= 10%nat_fast * (t * a))%nat0_fast /\ (t * a < s * d)%nat0_fast)
         /\ ((x * d <= y * a)%nat0_fast
-          -> (s * d <= t * a)%nat0_fast /\ (t * a < 10%nat_fast * (s * d))%nat0_fast).
+            -> (s * d <= t * a)%nat0_fast /\ (t * a < 10%nat_fast * (s * d))%nat0_fast).
 Proof.
   lemma multiplication_left_commutativity
     : forall (a : Nat0.Fast) (b : Nat0.Fast) (c : Nat0.Fast), (a * (b * c) = b * (a * c))%nat0_fast.
@@ -2536,11 +2536,11 @@ Local Lemma specification
             = Rational.abs
               (value s (Nat0.Fast.Positive t * (q * Nat0.Fast.Positive y + r))%nat0_fast y g
                 - value sz (w * Nat0.Fast.Positive y)%nat0_fast y g)%q
-          -> (sz = s /\ w = (Nat0.Fast.Positive t * m)%nat0_fast)
-            \/ (w = 0%nat0_fast /\ m = 0%nat0_fast)
-            \/ (r = Nat0.Fast.Positive r'
-              /\ (w = (Nat0.Fast.Positive t * q)%nat0_fast
-                \/ w = (Nat0.Fast.Positive t * ++ q)%nat0_fast))).
+            -> (sz = s /\ w = (Nat0.Fast.Positive t * m)%nat0_fast)
+              \/ (w = 0%nat0_fast /\ m = 0%nat0_fast)
+              \/ (r = Nat0.Fast.Positive r'
+                  /\ (w = (Nat0.Fast.Positive t * q)%nat0_fast
+                      \/ w = (Nat0.Fast.Positive t * ++ q)%nat0_fast))).
 Proof.
   intros s sz y g t q r r' m w split choice gap.
   let X := (Nat0.Fast.Positive &t * (&q * Nat0.Fast.Positive &y + &r))%nat0_fast in |- *.
@@ -3670,11 +3670,11 @@ Definition round := fun (m : Rounding) .
 Definition negate := fun (x : T) .
   convert.from.representation
     (match convert.into.representation x with
-      | Representation.Zero s         => Representation.Zero (~. s)%bit
-      | Representation.Infinity s     => Representation.Infinity (~. s)%bit
-      | Representation.NaN s n a      => Representation.NaN (~. s)%bit n a
-      | Representation.Finite s n e a => Representation.Finite (~. s)%bit n e a
-      end).
+     | Representation.Zero s         => Representation.Zero (~. s)%bit
+     | Representation.Infinity s     => Representation.Infinity (~. s)%bit
+     | Representation.NaN s n a      => Representation.NaN (~. s)%bit n a
+     | Representation.Finite s n e a => Representation.Finite (~. s)%bit n e a
+     end).
 
 (* The sign bit cleared, a NaN's included. *)
 (* IEEE754.Model.abs *)
@@ -3682,11 +3682,11 @@ Definition negate := fun (x : T) .
 Definition abs := fun (x : T) .
   convert.from.representation
     (match convert.into.representation x with
-      | Representation.Zero _         => Representation.Zero 0%bit
-      | Representation.Infinity _     => Representation.Infinity 0%bit
-      | Representation.NaN _ n a      => Representation.NaN 0%bit n a
-      | Representation.Finite _ n e a => Representation.Finite 0%bit n e a
-      end).
+     | Representation.Zero _         => Representation.Zero 0%bit
+     | Representation.Infinity _     => Representation.Infinity 0%bit
+     | Representation.NaN _ n a      => Representation.NaN 0%bit n a
+     | Representation.Finite _ n e a => Representation.Finite 0%bit n e a
+     end).
 
 Module add. (* IEEE754.Model.add *)
 
@@ -5367,10 +5367,10 @@ Local Lemma quantum
   : forall (a : Nat.Fast) (d : Nat.Fast) (e : Bin.Signed),
       (round.quantum a d e = (round.exponent a d e - F.width.significand.trailing)%b
         /\ (F.exponent.minimum - F.width.significand.trailing
-          <= round.exponent a d e - F.width.significand.trailing)%b)
+            <= round.exponent a d e - F.width.significand.trailing)%b)
       \/ (round.quantum a d e = (F.exponent.minimum - F.width.significand.trailing)%b
-        /\ (round.exponent a d e - F.width.significand.trailing
-          < F.exponent.minimum - F.width.significand.trailing)%b).
+          /\ (round.exponent a d e - F.width.significand.trailing
+              < F.exponent.minimum - F.width.significand.trailing)%b).
 Proof.
   intros a d e.
   simpl round.quantum, Ordered.max, Bin.Signed.LessThanOrEqualTo, Closure.Reflexive.T in |- *.
@@ -5408,10 +5408,10 @@ Local Lemma range
           * Nat0.Fast.Positive
               (scale (Bin.Signed.negate (e - round.quantum a d e)%b) * d)%nat_fast)%nat0_fast
       /\ (round.quantum a d e = (F.exponent.minimum - F.width.significand.trailing)%b
-        \/ (Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast
-            * Nat0.Fast.Positive
-                (scale (Bin.Signed.negate (e - round.quantum a d e)%b) * d)%nat_fast
-          <= Nat0.Fast.Positive (scale (e - round.quantum a d e)%b) * a)%nat0_fast).
+          \/ (Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast
+              * Nat0.Fast.Positive
+                  (scale (Bin.Signed.negate (e - round.quantum a d e)%b) * d)%nat_fast
+              <= Nat0.Fast.Positive (scale (e - round.quantum a d e)%b) * a)%nat0_fast).
 Proof.
   intros a d e.
   match (leading.bounds &a &d &e (round.exponent &a &d &e) (refl _)) with | lower upper end.
@@ -5630,7 +5630,7 @@ Local Lemma unpacking
         /\ (F.exponent.minimum - F.width.significand.trailing <= e)%b
         /\ (e <= F.exponent.maximum - F.width.significand.trailing)%b
         /\ ((Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast <= m)%nat0_fast
-          \/ e = (F.exponent.minimum - F.width.significand.trailing)%b).
+            \/ e = (F.exponent.minimum - F.width.significand.trailing)%b).
 Proof.
   intros m e h.
   modus aequans (Assert.Law.disjunction _ _), &h |- cases.
@@ -5894,8 +5894,8 @@ Local Lemma threshold
       + Nat0.Fast.sub.saturating (Nat0.Fast.Positive ((10 ^ F.precision) :: 0)%nat_fast) 1%nat0_fast
     = Nat0.Fast.Positive 10%nat_fast * Nat0.Fast.Positive (10 ^ F.precision)%nat_fast)%nat0_fast
     /\ (Nat0.Fast.Positive (10 ^ F.precision)%nat_fast
-      <= Nat0.Fast.sub.saturating
-          (Nat0.Fast.Positive ((10 ^ F.precision) :: 0)%nat_fast) 1%nat0_fast)%nat0_fast.
+        <= Nat0.Fast.sub.saturating
+            (Nat0.Fast.Positive ((10 ^ F.precision) :: 0)%nat_fast) 1%nat0_fast)%nat0_fast.
 Proof.
   let proof one
     : (1%nat0_fast <= Nat0.Fast.Positive ((10 ^ F.precision) :: 0)%nat_fast)%nat0_fast
@@ -5960,7 +5960,7 @@ Proof.
   let proof lower
     : &k = (F.exponent.minimum - F.width.significand.trailing)%b
       \/ (Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast * Nat0.Fast.Positive &y
-        <= Nat0.Fast.Positive &x)%nat0_fast
+          <= Nat0.Fast.Positive &x)%nat0_fast
     := &lower.
   let proof h
     : (value 0%bit
@@ -6655,8 +6655,8 @@ Local Lemma choice
           /\ ((x %. y) <= Nat0.Fast.Positive r')%nat0_fast
           /\ ((x %. y)%nat0_fast = Nat0.Fast.Positive r' -> up (x /. y)%nat0_fast = false))
         \/ (round.division up x y = (++ (x /. y))%nat0_fast
-          /\ (Nat0.Fast.Positive r' <= (x %. y))%nat0_fast
-          /\ ((x %. y)%nat0_fast = Nat0.Fast.Positive r' -> up (x /. y)%nat0_fast = true)).
+            /\ (Nat0.Fast.Positive r' <= (x %. y))%nat0_fast
+            /\ ((x %. y)%nat0_fast = Nat0.Fast.Positive r' -> up (x /. y)%nat0_fast = true)).
 Proof.
   intros up x y r' h.
   simpl round.division in |- *.
@@ -6802,7 +6802,7 @@ Local Lemma finiteness
             /\ (mz < Nat0.Fast.Positive (10 ^ F.precision)%nat_fast)%nat0_fast
             /\ (F.exponent.minimum - F.width.significand.trailing <= ez)%b
             /\ ((Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast <= mz)%nat0_fast
-              \/ ez = (F.exponent.minimum - F.width.significand.trailing)%b).
+                \/ ez = (F.exponent.minimum - F.width.significand.trailing)%b).
 Proof.
   intros z w h.
   match (convert.into.representation &z) with | sz | sz | sz p ap | sz m ez ax end |- rr.
@@ -6848,38 +6848,38 @@ Local Lemma proximity
       -> convert.into.rational z = Some w
       -> (Rational.abs (value s a d e - r)%q <= Rational.abs (value s a d e - w)%q)%q
         /\ (Rational.abs (value s a d e - r)%q = Rational.abs (value s a d e - w)%q
-          -> w = r
-            \/ (((round.quotient up a d (e - round.quantum a d e)%b
-                  = (Nat0.Fast.Positive (scale (e - round.quantum a d e)%b * a)%nat_fast
-                    /. (scale (Bin.Signed.negate (e - round.quantum a d e)%b) *
-                      d)%nat_fast)%nat0_fast
-                /\ up
-                    (Nat0.Fast.Positive (scale (e - round.quantum a d e)%b * a)%nat_fast
+            -> w = r
+              \/ (((round.quotient up a d (e - round.quantum a d e)%b
+                    = (Nat0.Fast.Positive (scale (e - round.quantum a d e)%b * a)%nat_fast
                       /. (scale (Bin.Signed.negate (e - round.quantum a d e)%b) *
                         d)%nat_fast)%nat0_fast
-                  = false)
-              \/ (round.quotient up a d (e - round.quantum a d e)%b
-                  = (++ (Nat0.Fast.Positive (scale (e - round.quantum a d e)%b * a)%nat_fast
-                    /. (scale (Bin.Signed.negate (e - round.quantum a d e)%b) *
-                      d)%nat_fast))%nat0_fast
-                /\ up
-                    (Nat0.Fast.Positive (scale (e - round.quantum a d e)%b * a)%nat_fast
-                      /. (scale (Bin.Signed.negate (e - round.quantum a d e)%b) *
-                        d)%nat_fast)%nat0_fast
-                  = true))
-              /\ (Rational.abs w
-                  = value 0%bit
+                  /\ up
                       (Nat0.Fast.Positive (scale (e - round.quantum a d e)%b * a)%nat_fast
                         /. (scale (Bin.Signed.negate (e - round.quantum a d e)%b) *
                           d)%nat_fast)%nat0_fast
-                      Nat.Fast.Unity (round.quantum a d e)
-                \/ Rational.abs w
-                  = value 0%bit
-                      (++ (Nat0.Fast.Positive (scale (e - round.quantum a d e)%b *
-                        a)%nat_fast
+                      = false)
+                  \/ (round.quotient up a d (e - round.quantum a d e)%b
+                      = (++ (Nat0.Fast.Positive (scale (e - round.quantum a d e)%b * a)%nat_fast
                         /. (scale (Bin.Signed.negate (e - round.quantum a d e)%b) *
                           d)%nat_fast))%nat0_fast
-                      Nat.Fast.Unity (round.quantum a d e)))).
+                      /\ up
+                          (Nat0.Fast.Positive (scale (e - round.quantum a d e)%b * a)%nat_fast
+                            /. (scale (Bin.Signed.negate (e - round.quantum a d e)%b) *
+                              d)%nat_fast)%nat0_fast
+                          = true))
+                  /\ (Rational.abs w
+                      = value 0%bit
+                          (Nat0.Fast.Positive (scale (e - round.quantum a d e)%b * a)%nat_fast
+                            /. (scale (Bin.Signed.negate (e - round.quantum a d e)%b) *
+                              d)%nat_fast)%nat0_fast
+                          Nat.Fast.Unity (round.quantum a d e)
+                      \/ Rational.abs w
+                          = value 0%bit
+                              (++ (Nat0.Fast.Positive (scale (e - round.quantum a d e)%b *
+                                a)%nat_fast
+                                /. (scale (Bin.Signed.negate (e - round.quantum a d e)%b) *
+                                  d)%nat_fast))%nat0_fast
+                              Nat.Fast.Unity (round.quantum a d e)))).
 Proof.
   intros up s a d e z r w hr hw.
   let proof rv := rounding.result &up &s &a &d &e &r &hr.
@@ -6910,7 +6910,7 @@ Proof.
   let proof lower
     : &k = (F.exponent.minimum - F.width.significand.trailing)%b
       \/ (Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast * Nat0.Fast.Positive &y
-        <= Nat0.Fast.Positive &x)%nat0_fast
+          <= Nat0.Fast.Positive &x)%nat0_fast
     := &lower.
   let proof x := &x.
   let proof y := &y.
@@ -6944,14 +6944,14 @@ Proof.
         value &s (Nat0.Fast.Positive &x) &y &k
           = value &s (Nat0.Fast.Positive &t * (&Q * Nat0.Fast.Positive &y + &R))%nat0_fast &y &g
         /\ value &s &m Nat.Fast.Unity &k
-          = value &s (Nat0.Fast.Positive &t * &m * Nat0.Fast.Positive &y)%nat0_fast &y &g
+            = value &s (Nat0.Fast.Positive &t * &m * Nat0.Fast.Positive &y)%nat0_fast &y &g
         /\ value &sz &mz Nat.Fast.Unity &ez = value &sz (&v * Nat0.Fast.Positive &y)%nat0_fast &y &g
         /\ ((&v <= Nat0.Fast.Positive &t * &Q)%nat0_fast
-          \/ (Nat0.Fast.Positive &t * ++ &Q <= &v)%nat0_fast)
+            \/ (Nat0.Fast.Positive &t * ++ &Q <= &v)%nat0_fast)
         /\ value 0%bit &Q Nat.Fast.Unity &k
-          = value 0%bit (Nat0.Fast.Positive &t * &Q)%nat0_fast Nat.Fast.Unity &g
+            = value 0%bit (Nat0.Fast.Positive &t * &Q)%nat0_fast Nat.Fast.Unity &g
         /\ value 0%bit (++ &Q)%nat0_fast Nat.Fast.Unity &k
-          = value 0%bit (Nat0.Fast.Positive &t * ++ &Q)%nat0_fast Nat.Fast.Unity &g.
+            = value 0%bit (Nat0.Fast.Positive &t * ++ &Q)%nat0_fast Nat.Fast.Unity &g.
   {
     match (Ordered.Law.order.strict.trichotomy (compare := Bin.Signed.compare) &ez &k)
       with | before | rest end.
@@ -7126,7 +7126,7 @@ Proof.
           : Rational.abs (value &sz (&v * Nat0.Fast.Positive &y)%nat0_fast &y &g)
               = value 0%bit &Q Nat.Fast.Unity &k
             \/ Rational.abs (value &sz (&v * Nat0.Fast.Positive &y)%nat0_fast &y &g)
-              = value 0%bit (++ &Q)%nat0_fast Nat.Fast.Unity &k.
+                = value 0%bit (++ &Q)%nat0_fast Nat.Fast.Unity &k.
         {
           leibniz &av in |- *.
           match &vq with | lq | hq end.
@@ -7265,9 +7265,9 @@ Proof.
     : forall (r : Representation),
         r = Representation.Finite &s' &m &e' &a
         -> match r with
-            | Representation.Finite _ m1 _ _ => &m = m1
-            | _                              => Falsum
-            end.
+           | Representation.Finite _ m1 _ _ => &m = m1
+           | _                              => Falsum
+           end.
   {
     intros r e.
     leibniz &e in |- *.
@@ -7403,16 +7403,16 @@ Local Lemma balance
               | Nat0.Fast.Positive (Nat.Fast.AppendZero _) => false
               | Nat0.Fast.Positive (Nat.Fast.AppendOne _)  => true
               end) q
-          = false)
+            = false)
       \/ (m = (++ q)%nat0_fast
-        /\ (fun (q : Nat0.Fast) .
-              match q with
-              | Nat0.Fast.Zero                             => false
-              | Nat0.Fast.Positive Nat.Fast.Unity          => true
-              | Nat0.Fast.Positive (Nat.Fast.AppendZero _) => false
-              | Nat0.Fast.Positive (Nat.Fast.AppendOne _)  => true
-              end) q
-          = true)
+          /\ (fun (q : Nat0.Fast) .
+                match q with
+                | Nat0.Fast.Zero                             => false
+                | Nat0.Fast.Positive Nat.Fast.Unity          => true
+                | Nat0.Fast.Positive (Nat.Fast.AppendZero _) => false
+                | Nat0.Fast.Positive (Nat.Fast.AppendOne _)  => true
+                end) q
+              = true)
       -> (0 < m)%nat0_fast
       -> forsome (h : Nat0.Fast), m = (Nat0.Fast.Positive 10%nat_fast * h)%nat0_fast.
 Proof.
@@ -7537,7 +7537,7 @@ Proof.
   let proof lower
     : &k = (F.exponent.minimum - F.width.significand.trailing)%b
       \/ (Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast * Nat0.Fast.Positive &y
-        <= Nat0.Fast.Positive &x)%nat0_fast
+          <= Nat0.Fast.Positive &x)%nat0_fast
     := &lower.
   let proof x := &x.
   let proof y := &y.
@@ -7710,7 +7710,7 @@ Theorem error
       -> convert.into.rational (round m s n d e) = Some r
       -> (Rational.abs (r - value s n d e)%q
           <= Rational.abs (value s n d e)
-           * value 0%bit 1%nat0_fast Nat.Fast.Unity (Bin.Signed.negate F.precision))%q.
+          * value 0%bit 1%nat0_fast Nat.Fast.Unity (Bin.Signed.negate F.precision))%q.
 Proof.
   intros m s n d e r hn hr.
   match &n with | | a end.
@@ -7935,7 +7935,7 @@ Proof.
   let proof N2 := rounding.nearest &m &s2 &n2 &d2 &e2 (round &m &s1 &n1 &d1 &e1) &r2 &r1 &h2 &h1.
   simpl Rational.LessThanOrEqualTo, Closure.Reflexive.T in |- *.
   match (Ordered.Law.order.strict.trichotomy (compare := Rational.compare) &r1 &r2) with | less | rest
-    end.
+  end.
   - ipso (disjoin _, &less).
   - match &rest with | same | greater end.
     + ipso (disjoin &same, _).
@@ -8419,7 +8419,7 @@ Local Lemma alignment
       forsome (s : Bit) (n : Nat0.Fast),
         add.finite m sx mx ex sy my ey = round m s n Nat.Fast.Unity (Bin.Signed.min ex ey)
         /\ value s n Nat.Fast.Unity (Bin.Signed.min ex ey)
-          = (value sx mx Nat.Fast.Unity ex + value sy my Nat.Fast.Unity ey)%q.
+            = (value sx mx Nat.Fast.Unity ex + value sy my Nat.Fast.Unity ey)%q.
 Proof.
   intros m sx mx ex sy my ey.
   lemma rescale
@@ -8632,7 +8632,7 @@ Theorem nan
       test.nan x = true
       \/ test.nan y = true
       \/ (test.infinite x = true /\ test.infinite y = true
-        /\ ~ (test.sign.minus x = test.sign.minus y))
+          /\ ~ (test.sign.minus x = test.sign.minus y))
       -> add m x y = nan.quiet.
 Proof.
   intros m x y h.
@@ -8862,7 +8862,7 @@ Theorem nan
       test.nan x = true
       \/ test.nan y = true
       \/ (test.infinite x = true /\ test.infinite y = true
-        /\ test.sign.minus x = test.sign.minus y)
+          /\ test.sign.minus x = test.sign.minus y)
       -> sub m x y = nan.quiet.
 Proof.
   intros m x y h.
@@ -9520,7 +9520,7 @@ Theorem specification
           -> (r + w < Rational.Zero)%q
             \/ ((r + w) * (r + w) <= value 0%bit 1%nat0_fast Nat.Fast.Unity 10%b * vx)%q)
         /\ ((r < w)%q
-          -> (value 0%bit 1%nat0_fast Nat.Fast.Unity 10%b * vx <= (r + w) * (r + w))%q).
+            -> (value 0%bit 1%nat0_fast Nat.Fast.Unity 10%b * vx <= (r + w) * (r + w))%q).
 Proof.
   intros m x vx r z w hx hn hr hz.
   lemma compare
@@ -9718,11 +9718,11 @@ Proof.
               /\ (cc + cc)%q = value 0%bit A Nat.Fast.Unity &k
               /\ (0 < A)%nat0_fast
               /\ ((Nat0.Fast.Positive 10%nat_fast * &u <= A)%nat0_fast
-                -> (&u * &u
-                  <= Nat0.Fast.Positive (scale (&ex - &k - &k)%b * &b)%nat_fast)%nat0_fast)
+                  -> (&u * &u
+                    <= Nat0.Fast.Positive (scale (&ex - &k - &k)%b * &b)%nat_fast)%nat0_fast)
               /\ ((A <= Nat0.Fast.Positive 10%nat_fast * &u)%nat0_fast
-                -> (Nat0.Fast.Positive (scale (&ex - &k - &k)%b * &b)%nat_fast
-                  <= &u * &u)%nat0_fast).
+                  -> (Nat0.Fast.Positive (scale (&ex - &k - &k)%b * &b)%nat_fast
+                    <= &u * &u)%nat0_fast).
         {
           match &rho with | | p end.
           - let proof hr
@@ -10051,8 +10051,8 @@ Local Lemma finite
                   field.exponent (convert.into.bits x) = Nat0.Fast.Positive p
                   /\ Nat.Fast.compare p (F.bias :: 1)%nat_fast = Comparison.Less
                   /\ m
-                    = (field.significand.trailing (convert.into.bits x)
-                      + Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast)%nat0_fast
+                      = (field.significand.trailing (convert.into.bits x)
+                        + Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast)%nat0_fast
                   /\ e = (Nat0.Fast.Positive p - F.bias - F.width.significand.trailing)%b)).
 Proof.
   lemma injectivity
@@ -10110,13 +10110,15 @@ Proof.
       * ex &h quodlibet.
       * match (option_unwrapping_or_guard _ _ _ _ _ &h) with | z | w end.
         -- ex &z quodlibet.
-        -- match &w with | g k end.
+        --
+          match &w with | g k end.
           ex &k quodlibet.
     + match (field.significand.trailing (convert.into.bits &x)) with | | q end.
       * ex &h quodlibet.
       * match (option_unwrapping_or_guard _ _ _ _ _ &h) with | z | w end.
         -- ex &z quodlibet.
-        -- match &w with | g k end.
+        --
+          match &w with | g k end.
           ex &k quodlibet.
 Qed.
 
@@ -10167,7 +10169,8 @@ Proof.
       * ex &h quodlibet.
       * match (option_unwrapping_or_guard _ _ _ _ _ &h) with | z | w end.
         -- ex &z quodlibet.
-        -- match &w with | g k end.
+        --
+          match &w with | g k end.
           match (&injectivity _ _ _ _ _ _ &k) with | es en end.
           lemma differs : ~ (Nat.Fast.compare &p (F.bias :: 1)%nat_fast = Comparison.Less).
           {
@@ -10183,7 +10186,8 @@ Proof.
       * ex &h quodlibet.
       * match (option_unwrapping_or_guard _ _ _ _ _ &h) with | z | w end.
         -- ex &z quodlibet.
-        -- match &w with | g k end.
+        --
+          match &w with | g k end.
           match (&injectivity _ _ _ _ _ _ &k) with | es en end.
           lemma differs : ~ (Nat.Fast.compare &p (F.bias :: 1)%nat_fast = Comparison.Less).
           {
@@ -10206,10 +10210,10 @@ Local Lemma infinity
       field.sign (convert.into.bits (convert.from.representation (Representation.Infinity s))) = s
       /\ field.exponent
           (convert.into.bits (convert.from.representation (Representation.Infinity s)))
-        = Nat0.Fast.Positive (F.bias :: 1)%nat_fast
+          = Nat0.Fast.Positive (F.bias :: 1)%nat_fast
       /\ field.significand.trailing
           (convert.into.bits (convert.from.representation (Representation.Infinity s)))
-        = 0%nat0_fast.
+          = 0%nat0_fast.
 Proof.
   lemma ones
     : (Nat0.Fast.Positive (F.bias :: 1)%nat_fast
@@ -10247,8 +10251,8 @@ Local Lemma order
       (T1 < Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast)%nat0_fast
       -> (E1 = 0%nat0_fast
           /\ q1
-            = value 0%bit T1 Nat.Fast.Unity
-                (F.exponent.minimum - F.width.significand.trailing)%b)
+              = value 0%bit T1 Nat.Fast.Unity
+                  (F.exponent.minimum - F.width.significand.trailing)%b)
         \/ (forsome (p : Nat.Fast),
               E1 = Nat0.Fast.Positive p
               /\ q1
@@ -10259,8 +10263,8 @@ Local Lemma order
                       (Nat0.Fast.Positive p - F.bias - F.width.significand.trailing)%b)
       -> (E2 = 0%nat0_fast
           /\ q2
-            = value 0%bit T2 Nat.Fast.Unity
-                (F.exponent.minimum - F.width.significand.trailing)%b)
+              = value 0%bit T2 Nat.Fast.Unity
+                  (F.exponent.minimum - F.width.significand.trailing)%b)
         \/ (forsome (p : Nat.Fast),
               E2 = Nat0.Fast.Positive p
               /\ q2
@@ -10397,8 +10401,8 @@ Proof.
       lemma key
         : (Nat0.Fast.Positive 10%nat_fast * &T1 * Nat0.Fast.Positive Nat.Fast.Unity
           < Nat0.Fast.Positive (10 ^ &p)%nat_fast
-               * (&T2 + Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast)
-             * Nat0.Fast.Positive Nat.Fast.Unity)%nat0_fast.
+              * (&T2 + Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast)
+            * Nat0.Fast.Positive Nat.Fast.Unity)%nat0_fast.
       {
         leibniz
           (&identity (Nat0.Fast.Positive 10%nat_fast * &T1)%nat0_fast),
@@ -10455,10 +10459,10 @@ Proof.
       * ex (signed_order_strict_irreflexivity _ &gap) quodlibet.
       * lemma key
           : ((&T1 + Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast)
-               * Nat0.Fast.Positive Nat.Fast.Unity
+              * Nat0.Fast.Positive Nat.Fast.Unity
             < Nat0.Fast.Positive (10 ^ &r)%nat_fast
-                 * (&T2 + Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast)
-               * Nat0.Fast.Positive Nat.Fast.Unity)%nat0_fast.
+                * (&T2 + Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast)
+              * Nat0.Fast.Positive Nat.Fast.Unity)%nat0_fast.
         {
           leibniz
             (&identity
@@ -10521,9 +10525,9 @@ Proof.
       leibniz &r1, &r2, &pp in |- *.
       lemma key
         : ((&T1 + Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast)
-             * Nat0.Fast.Positive Nat.Fast.Unity
+            * Nat0.Fast.Positive Nat.Fast.Unity
           < (&T2 + Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast)
-             * Nat0.Fast.Positive Nat.Fast.Unity)%nat0_fast.
+            * Nat0.Fast.Positive Nat.Fast.Unity)%nat0_fast.
       {
         leibniz
           (&identity
@@ -10557,8 +10561,8 @@ Local Lemma reversal
       (T1 < Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast)%nat0_fast
       -> (E1 = 0%nat0_fast
           /\ q1
-            = value 1%bit T1 Nat.Fast.Unity
-                (F.exponent.minimum - F.width.significand.trailing)%b)
+              = value 1%bit T1 Nat.Fast.Unity
+                  (F.exponent.minimum - F.width.significand.trailing)%b)
         \/ (forsome (p : Nat.Fast),
               E1 = Nat0.Fast.Positive p
               /\ q1
@@ -10569,8 +10573,8 @@ Local Lemma reversal
                       (Nat0.Fast.Positive p - F.bias - F.width.significand.trailing)%b)
       -> (E2 = 0%nat0_fast
           /\ q2
-            = value 1%bit T2 Nat.Fast.Unity
-                (F.exponent.minimum - F.width.significand.trailing)%b)
+              = value 1%bit T2 Nat.Fast.Unity
+                  (F.exponent.minimum - F.width.significand.trailing)%b)
         \/ (forsome (p : Nat.Fast),
               E2 = Nat0.Fast.Positive p
               /\ q2
@@ -10657,9 +10661,9 @@ Local Lemma reading
       convert.into.rational x = Some q
       -> (field.exponent (convert.into.bits x) = 0%nat0_fast
           /\ q
-            = value (field.sign (convert.into.bits x))
-                (field.significand.trailing (convert.into.bits x)) Nat.Fast.Unity
-                (F.exponent.minimum - F.width.significand.trailing)%b)
+              = value (field.sign (convert.into.bits x))
+                  (field.significand.trailing (convert.into.bits x)) Nat.Fast.Unity
+                  (F.exponent.minimum - F.width.significand.trailing)%b)
         \/ (forsome (p : Nat.Fast),
               field.exponent (convert.into.bits x) = Nat0.Fast.Positive p
               /\ q
@@ -11309,7 +11313,8 @@ Proof.
     + let proof same := modus aequans (Ordered.Law.comparison.equality.specification _ _), &c.
       match (compare.totalOrder &x &y) with | | | end |- d.
       * match (totalOrder.monotonicity &x &y &qx &qy &hx &hy &d) with | lt | both end.
-        -- leibniz &same in &lt.
+        --
+          leibniz &same in &lt.
           ex (Ordered.Law.order.strict.irreflexivity (compare := Rational.compare) _ &lt) quodlibet.
         -- ex (&bothless &both) quodlibet.
       * quod idem est.
@@ -11319,9 +11324,11 @@ Proof.
           quod idem est.
         }
         match (totalOrder.monotonicity &y &x &qy &qx &hy &hx &reversed) with | lt | both end.
-        -- leibniz &same in &lt.
+        --
+          leibniz &same in &lt.
           ex (Ordered.Law.order.strict.irreflexivity (compare := Rational.compare) _ &lt) quodlibet.
-        -- match &both with | zy zx end.
+        --
+          match &both with | zy zx end.
           ex (&bothless (conjoin &zx, &zy)) quodlibet.
     + lemma flipped : Rational.compare &qy &qx = Comparison.Less.
       {

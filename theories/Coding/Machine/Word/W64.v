@@ -377,15 +377,15 @@ Module nat0. (* Word.W64.convert.from.nat0 *)
 (* [Nat0.Fast -> W64] *)
 Definition fast := fun (n : Nat0.Fast) .
   (let s0 := Byte.split.nat0.fast n in
-   let s1 := Byte.split.nat0.fast (pi_2 s0) in
-   let s2 := Byte.split.nat0.fast (pi_2 s1) in
-   let s3 := Byte.split.nat0.fast (pi_2 s2) in
-   let s4 := Byte.split.nat0.fast (pi_2 s3) in
-   let s5 := Byte.split.nat0.fast (pi_2 s4) in
-   let s6 := Byte.split.nat0.fast (pi_2 s5) in
-   let s7 := Byte.split.nat0.fast (pi_2 s6) in
-   Word.W64.introduction
-     (pi_1 s7) (pi_1 s6) (pi_1 s5) (pi_1 s4) (pi_1 s3) (pi_1 s2) (pi_1 s1) (pi_1 s0))%prod.
+  let s1 := Byte.split.nat0.fast (pi_2 s0) in
+  let s2 := Byte.split.nat0.fast (pi_2 s1) in
+  let s3 := Byte.split.nat0.fast (pi_2 s2) in
+  let s4 := Byte.split.nat0.fast (pi_2 s3) in
+  let s5 := Byte.split.nat0.fast (pi_2 s4) in
+  let s6 := Byte.split.nat0.fast (pi_2 s5) in
+  let s7 := Byte.split.nat0.fast (pi_2 s6) in
+  Word.W64.introduction
+    (pi_1 s7) (pi_1 s6) (pi_1 s5) (pi_1 s4) (pi_1 s3) (pi_1 s2) (pi_1 s1) (pi_1 s0))%prod.
 
 End nat0. (* Word.W64.convert.from.nat0 *)
 
@@ -901,9 +901,9 @@ Proof.
   let a7 := Byte.append.nat0.fast &a6 &x1.
   let proof s7
     := Byte.Law.conversion.nat0.fast.doubling.propagation
-         Nat0.Fast.Zero &x7 (Byte.bit.highest &x6) _ &k0
-         (&unit
-           (Nat0.Fast.append.bit (Bit.convert.into.bool (Byte.bit.highest &x7)) Nat0.Fast.Zero)).
+        Nat0.Fast.Zero &x7 (Byte.bit.highest &x6) _ &k0
+        (&unit
+          (Nat0.Fast.append.bit (Bit.convert.into.bool (Byte.bit.highest &x7)) Nat0.Fast.Zero)).
   let proof s6
     := Byte.Law.conversion.nat0.fast.doubling.propagation &a1 &x6 (Byte.bit.highest &x5) _ &k1 &s7.
   let proof s5
@@ -957,7 +957,7 @@ Proof.
   let a6 := Byte.append.nat0.fast &a5 &x2.
   let proof s6
     := Byte.Law.conversion.nat0.fast.halving.propagation Nat0.Fast.Zero &x7 &x6 _
-         (symm (Byte.Law.conversion.nat0.fast.appending.halving Nat0.Fast.Zero &x7)).
+        (symm (Byte.Law.conversion.nat0.fast.appending.halving Nat0.Fast.Zero &x7)).
   let proof s5 := Byte.Law.conversion.nat0.fast.halving.propagation &a1 &x6 &x5 _ &s6.
   let proof s4 := Byte.Law.conversion.nat0.fast.halving.propagation &a2 &x5 &x4 _ &s5.
   let proof s3 := Byte.Law.conversion.nat0.fast.halving.propagation &a3 &x4 &x3 _ &s4.

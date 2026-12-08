@@ -320,7 +320,7 @@ Example algebra_all_delivers_semiring_homomorphism_projections
       (add' : B -> B -> B) (zero' : B) (mul' : B -> B -> B) (one' : B) (f : A -> B),
       Semi.Ring.Homomorphism add zero mul one add' zero' mul' one' f
       -> ((forall (x : A) (y : A), f (add x y) = add' (f x) (f y)) /\ f zero = zero')
-         /\ ((forall (x : A) (y : A), f (mul x y) = mul' (f x) (f y)) /\ f one = one')
+        /\ ((forall (x : A) (y : A), f (mul x y) = mul' (f x) (f y)) /\ f one = one')
   := fun (A : Type) (B : Type)
       (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A)
       (add' : B -> B -> B) (zero' : B) (mul' : B -> B -> B) (one' : B) (f : A -> B)
@@ -467,7 +467,7 @@ Example algebra_all_delivers_tropical_semiring
       Semi.Group min -> Commutative min -> Monoid.Abelian plus zero
       -> (forall (a : A) (b : A) (c : A), plus a (min b c) = min (plus a b) (plus a c))
       -> Semi.Ring (Tropical.Semi.Ring.add min) Tropical.Semi.Ring.Infinity
-           (Tropical.Semi.Ring.mul plus) (Tropical.Semi.Ring.Finite zero)
+          (Tropical.Semi.Ring.mul plus) (Tropical.Semi.Ring.Finite zero)
   := fun (A : Type) (min : A -> A -> A) (plus : A -> A -> A) (zero : A)
       (s : Semi.Group min) (c : Commutative min) (m : Monoid.Abelian plus zero)
       (d : forall (a : A) (b : A) (c : A), plus a (min b c) = min (plus a b) (plus a c)) .
@@ -478,7 +478,7 @@ Example algebra_all_delivers_tropical_idempotent_semiring
       Semi.Group min -> Commutative min -> Idempotent min -> Monoid.Abelian plus zero
       -> (forall (a : A) (b : A) (c : A), plus a (min b c) = min (plus a b) (plus a c))
       -> Semi.Ring.Idempotent (Tropical.Semi.Ring.add min) Tropical.Semi.Ring.Infinity
-           (Tropical.Semi.Ring.mul plus) (Tropical.Semi.Ring.Finite zero)
+          (Tropical.Semi.Ring.mul plus) (Tropical.Semi.Ring.Finite zero)
   := fun (A : Type) (min : A -> A -> A) (plus : A -> A -> A) (zero : A)
       (s : Semi.Group min) (c : Commutative min) (i : Idempotent min)
       (m : Monoid.Abelian plus zero)

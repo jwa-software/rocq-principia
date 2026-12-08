@@ -219,8 +219,8 @@ Theorem addition
   : forall {A : Type} {min : A -> A -> A} {plus : A -> A -> A} {C : Commutative plus},
       (forall (a : A) (b : A) (c : A), plus a (min b c) = min (plus a b) (plus a c))
       -> forall (x : Ring A) (y : Ring A) (z : Ring A),
-           mul plus x (add min y z) = add min (mul plus x y) (mul plus x z)
-           /\ mul plus (add min y z) x = add min (mul plus y x) (mul plus z x).
+          mul plus x (add min y z) = add min (mul plus x y) (mul plus x z)
+          /\ mul plus (add min y z) x = add min (mul plus y x) (mul plus z x).
 Proof.
   intros A min plus C d x y z.
   match &x with | a | end; match &y with | b | end; match &z with | c | end;
@@ -307,7 +307,7 @@ Definition Tropical_Semi_Ring_semiring
       {S : Semi.Group min} {C : Commutative min} {M : Monoid.Abelian plus zero},
       (forall (a : A) (b : A) (c : A), plus a (min b c) = min (plus a b) (plus a c))
       -> Semi.Ring (Tropical.Semi.Ring.add min) Tropical.Semi.Ring.Infinity
-           (Tropical.Semi.Ring.mul plus) (Tropical.Semi.Ring.Finite zero) :=
+          (Tropical.Semi.Ring.mul plus) (Tropical.Semi.Ring.Finite zero) :=
   fun {A : Type} {min : A -> A -> A} {plus : A -> A -> A} {zero : A}
     {S : Semi.Group min} {C : Commutative min} {M : Monoid.Abelian plus zero}
     (d : forall (a : A) (b : A) (c : A), plus a (min b c) = min (plus a b) (plus a c)) .
@@ -323,7 +323,7 @@ Definition Tropical_Semi_Ring_idempotent_semiring
       {M : Monoid.Abelian plus zero},
       (forall (a : A) (b : A) (c : A), plus a (min b c) = min (plus a b) (plus a c))
       -> Semi.Ring.Idempotent (Tropical.Semi.Ring.add min) Tropical.Semi.Ring.Infinity
-           (Tropical.Semi.Ring.mul plus) (Tropical.Semi.Ring.Finite zero) :=
+          (Tropical.Semi.Ring.mul plus) (Tropical.Semi.Ring.Finite zero) :=
   fun {A : Type} {min : A -> A -> A} {plus : A -> A -> A} {zero : A}
     {S : Semi.Group min} {C : Commutative min} {D : Idempotent min}
     {M : Monoid.Abelian plus zero}
@@ -337,7 +337,7 @@ Definition Tropical_Semi_Ring_conical_semiring
       {S : Semi.Group min} {C : Commutative min} {M : Monoid.Abelian plus zero},
       (forall (a : A) (b : A) (c : A), plus a (min b c) = min (plus a b) (plus a c))
       -> Semi.Ring.Conical (Tropical.Semi.Ring.add min) Tropical.Semi.Ring.Infinity
-           (Tropical.Semi.Ring.mul plus) (Tropical.Semi.Ring.Finite zero) :=
+          (Tropical.Semi.Ring.mul plus) (Tropical.Semi.Ring.Finite zero) :=
   fun {A : Type} {min : A -> A -> A} {plus : A -> A -> A} {zero : A}
     {S : Semi.Group min} {C : Commutative min} {M : Monoid.Abelian plus zero}
     (d : forall (a : A) (b : A) (c : A), plus a (min b c) = min (plus a b) (plus a c)) .
@@ -350,7 +350,7 @@ Definition Tropical_Semi_Ring_integral_semiring
       {S : Semi.Group min} {C : Commutative min} {M : Monoid.Abelian plus zero},
       (forall (a : A) (b : A) (c : A), plus a (min b c) = min (plus a b) (plus a c))
       -> Semi.Ring.Integral (Tropical.Semi.Ring.add min) Tropical.Semi.Ring.Infinity
-           (Tropical.Semi.Ring.mul plus) (Tropical.Semi.Ring.Finite zero) :=
+          (Tropical.Semi.Ring.mul plus) (Tropical.Semi.Ring.Finite zero) :=
   fun {A : Type} {min : A -> A -> A} {plus : A -> A -> A} {zero : A}
     {S : Semi.Group min} {C : Commutative min} {M : Monoid.Abelian plus zero}
     (d : forall (a : A) (b : A) (c : A), plus a (min b c) = min (plus a b) (plus a c)) .

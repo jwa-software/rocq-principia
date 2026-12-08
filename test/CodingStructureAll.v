@@ -215,7 +215,7 @@ Example coding_structure_all_computes_queue_test_member
     = Bool.true
     /\ Queue.test.member (C := Comparable.Bool_comparable) Bool.false
         (Queue.push Bool.true (Queue.push Bool.true Queue.empty))
-      = Bool.false
+        = Bool.false
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Example coding_structure_all_delivers_queue_membership_reflection
@@ -229,7 +229,7 @@ Example coding_structure_all_computes_queue_de_test_member
     = Bool.true
     /\ Queue.DE.test.member (C := Comparable.Bool_comparable) Bool.false
         (Queue.DE.push.front Bool.true (Queue.DE.push.rear Bool.true Queue.DE.empty))
-      = Bool.false
+        = Bool.false
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Example coding_structure_all_computes_queue_priority_test_member
@@ -238,7 +238,7 @@ Example coding_structure_all_computes_queue_priority_test_member
     = Bool.true
     /\ Queue.Priority.test.member (C := Comparable.Bool_comparable) Bool.false
         (Queue.Priority.node Queue.Priority.empty Bool.true Queue.Priority.empty)
-      = Bool.false
+        = Bool.false
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Example coding_structure_all_delivers_queue_priority_membership_reflection

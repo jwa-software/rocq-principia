@@ -57,14 +57,14 @@ Definition make := fun (n : Integer) (d : Nat) .
 (* [Rational -> Integer] *)
 Definition numerator := fun (x : Rational) .
 match x with
-  | Rational.introduction n _ _ => n
+| Rational.introduction n _ _ => n
 end.
 
 (* Rational.denominator *)
 (* [Rational -> Nat] *)
 Definition denominator := fun (x : Rational) .
 match x with
-  | Rational.introduction _ d _ => d
+| Rational.introduction _ d _ => d
 end.
 
 (* Rational.Zero *)

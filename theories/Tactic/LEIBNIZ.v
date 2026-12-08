@@ -346,11 +346,11 @@ Ltac2 leibniz_either_named (e : preterm) (hypotheses : ident list) (goal : bool)
     | (_, a, b) =>
         List.iter check_hypothesis hypotheses;
         (if goal
-         then
-           if is_proposition (Control.goal ())
-           then ()
-           else Local.refuse [says "leibniz?: the goal is not a proposition"]
-         else ());
+        then
+          if is_proposition (Control.goal ())
+          then ()
+          else Local.refuse [says "leibniz?: the goal is not a proposition"]
+        else ());
         match first_without a hypotheses goal with
         | None => leibniz_named (Some Std.LTR) e hypotheses goal
         | Some without_a =>

@@ -149,9 +149,9 @@ Module into. (* List.Heterogeneous.convert.into *)
 Definition product
   : forall {A : Type} {B : Type}, Heterogeneous (A :: B :: []) -> Product A B
   := fun {A : Type} {B : Type} (x : Heterogeneous (A :: B :: [])) .
-       match x with
-       | Product.introduction a (Product.introduction b _) => Product.introduction a b
-       end.
+      match x with
+      | Product.introduction a (Product.introduction b _) => Product.introduction a b
+      end.
 
 End into. (* List.Heterogeneous.convert.into *)
 
@@ -162,10 +162,10 @@ Module from. (* List.Heterogeneous.convert.from *)
 Definition product
   : forall {A : Type} {B : Type}, Product A B -> Heterogeneous (A :: B :: [])
   := fun {A : Type} {B : Type} (p : Product A B) .
-       match p with
-       | Product.introduction a b =>
-           Product.introduction a (Product.introduction b Unit.introduction)
-       end.
+      match p with
+      | Product.introduction a b =>
+          Product.introduction a (Product.introduction b Unit.introduction)
+      end.
 
 End from. (* List.Heterogeneous.convert.from *)
 

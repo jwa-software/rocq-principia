@@ -182,10 +182,10 @@ Proof.
     : forall (x : &A) (y : &A),
         Assert
           (match &compare x y with
-            | Comparison.Less    => true
-            | Comparison.Equal   => false
-            | Comparison.Greater => false
-            end)
+           | Comparison.Less    => true
+           | Comparison.Equal   => false
+           | Comparison.Greater => false
+           end)
         <-> &lt x y.
   {
     intros x y.
@@ -358,15 +358,18 @@ Proof.
       * intro h.
         match &h with | m | h' end.
         -- ipso (modus aequans &left, &m).
-        -- match &h' with | e | m end.
-          ++ leibniz &e in &ab.
-              ex (Ordered.Law.order.strict.irreflexivity &b &ab) quodlibet.
-          ++ modus aequans
-                (Tree.Binary.Law.quantification.all.specification (fun (x : &A) . &lt &b x) &r),
-                &above
-                |- each.
-              let proof ba : &lt &b &a := &each &a &m.
-              ex (Order.Partial.Strict.Law.asymmetry &a &b &ab &ba) quodlibet.
+        --
+          match &h' with | e | m end.
+          ++
+            leibniz &e in &ab.
+            ex (Ordered.Law.order.strict.irreflexivity &b &ab) quodlibet.
+          ++
+            modus aequans
+              (Tree.Binary.Law.quantification.all.specification (fun (x : &A) . &lt &b x) &r),
+              &above
+              |- each.
+            let proof ba : &lt &b &a := &each &a &m.
+            ex (Order.Partial.Strict.Law.asymmetry &a &b &ab &ba) quodlibet.
     (* [a] is [b]: it is found at this node. *)
     + modus aequans (Ordered.Law.comparison.equality.specification &a &b), &c |- e.
       divide et impera.
@@ -383,15 +386,18 @@ Proof.
         ipso (disjoin _, (disjoin _, &m)).
       * intro h.
         match &h with | m | h' end.
-        -- modus aequans
-            (Tree.Binary.Law.quantification.all.specification (fun (x : &A) . &lt x &b) &l),
-            &below
-            |- each.
+        --
+          modus aequans
+          (Tree.Binary.Law.quantification.all.specification (fun (x : &A) . &lt x &b) &l),
+          &below
+          |- each.
           let proof ab : &lt &a &b := &each &a &m.
           ex (Order.Partial.Strict.Law.asymmetry &a &b &ab &ba) quodlibet.
-        -- match &h' with | e | m end.
-          ++ leibniz &e in &ba.
-              ex (Ordered.Law.order.strict.irreflexivity &b &ba) quodlibet.
+        --
+          match &h' with | e | m end.
+          ++
+            leibniz &e in &ba.
+            ex (Ordered.Law.order.strict.irreflexivity &b &ba) quodlibet.
           ++ ipso (modus aequans &right, &m).
 Qed.
 
@@ -493,18 +499,22 @@ Proof.
       divide et impera.
       * intro h.
         match &h with | m | rest end.
-        -- modus aequans &IHl, &m |- found.
+        --
+          modus aequans &IHl, &m |- found.
           match &found with | e | m' end.
           ++ ipso (disjoin &e, _).
           ++ ipso (disjoin _, (disjoin &m', _)).
         -- ipso (disjoin _, (disjoin _, &rest)).
       * intro h.
         match &h with | e | h' end.
-        -- modus aequans &IHl, (disjoin &e, _) |- m.
+        --
+          modus aequans &IHl, (disjoin &e, _) |- m.
           ipso (disjoin &m, _).
-        -- match &h' with | m | rest end.
-          ++ modus aequans &IHl, (disjoin _, &m) |- m'.
-              ipso (disjoin &m', _).
+        --
+          match &h' with | m | rest end.
+          ++
+            modus aequans &IHl, (disjoin _, &m) |- m'.
+            ipso (disjoin &m', _).
           ++ ipso (disjoin _, &rest).
     (* [a] is [c], already in the tree: [b = a] is [b = c]. *)
     + modus aequans (Ordered.Law.comparison.equality.specification &a &c), &k |- ac.
@@ -514,7 +524,8 @@ Proof.
         ipso (disjoin _, &h).
       * intro h.
         match &h with | e | present end.
-        -- trans &e, &ac |- bc.
+        --
+          trans &e, &ac |- bc.
           ipso (disjoin _, (disjoin &bc, _)).
         -- ipso &present.
     + simpl in |- *.
@@ -522,22 +533,28 @@ Proof.
       * intro h.
         match &h with | m | h' end.
         -- ipso (disjoin _, (disjoin &m, _)).
-        -- match &h' with | e | m end.
+        --
+          match &h' with | e | m end.
           ++ ipso (disjoin _, (disjoin _, (disjoin &e, _))).
-          ++ modus aequans &IHr, &m |- found.
-              match &found with | e | m' end.
-              ** ipso (disjoin &e, _).
-              ** ipso (disjoin _, (disjoin _, (disjoin _, &m'))).
+          ++
+            modus aequans &IHr, &m |- found.
+            match &found with | e | m' end.
+            ** ipso (disjoin &e, _).
+            ** ipso (disjoin _, (disjoin _, (disjoin _, &m'))).
       * intro h.
         match &h with | e | h1 end.
-        -- modus aequans &IHr, (disjoin &e, _) |- m.
+        --
+          modus aequans &IHr, (disjoin &e, _) |- m.
           ipso (disjoin _, (disjoin _, &m)).
-        -- match &h1 with | m | h2 end.
+        --
+          match &h1 with | m | h2 end.
           ++ ipso (disjoin &m, _).
-          ++ match &h2 with | e | m end.
-              ** ipso (disjoin _, (disjoin &e, _)).
-              ** modus aequans &IHr, (disjoin _, &m) |- m'.
-                ipso (disjoin _, (disjoin _, &m')).
+          ++
+            match &h2 with | e | m end.
+            ** ipso (disjoin _, (disjoin &e, _)).
+            **
+              modus aequans &IHr, (disjoin _, &m) |- m'.
+              ipso (disjoin _, (disjoin _, &m')).
 Qed.
 
 (* Tree.Bst.Law.insertion.preservation *)
@@ -651,18 +668,22 @@ Proof.
       divide et impera.
       * intro h.
         match &h with | inside | others end.
-        -- modus aequans &spec, &inside |- d.
+        --
+          modus aequans &spec, &inside |- d.
           match &d with | least | kept end.
           ++ ipso (disjoin &least, _).
           ++ ipso (disjoin _, (disjoin &kept, _)).
         -- ipso (disjoin _, (disjoin _, &others)).
       * intro h.
         match &h with | least | h' end.
-        -- modus aequans &spec, (disjoin &least, _) |- inside.
+        --
+          modus aequans &spec, (disjoin &least, _) |- inside.
           ipso (disjoin &inside, _).
-        -- match &h' with | kept | others end.
-          ++ modus aequans &spec, (disjoin _, &kept) |- inside.
-              ipso (disjoin &inside, _).
+        --
+          match &h' with | kept | others end.
+          ++
+            modus aequans &spec, (disjoin _, &kept) |- inside.
+            ipso (disjoin &inside, _).
           ++ ipso (disjoin _, &others).
 Qed.
 
@@ -888,32 +909,37 @@ Proof.
       divide et impera.
       * intro h.
         match &h with | m | h' end.
-        -- modus aequans &left, &m |- both.
+        --
+          modus aequans &left, &m |- both.
           match &both with | inside differs end.
           ipso (conjoin (disjoin &inside, _), &differs).
-        -- match &h' with | e | m end.
-          ++ lemma differs : ~ (&b = &a).
-              {
-                simpl (~ _) in |- *.
-                intro ba.
-                leibniz <- &ba in &ac.
-                leibniz &e in &ac.
-                ex (Ordered.Law.order.strict.irreflexivity &c &ac) quodlibet.
-              }
-              ipso (conjoin (disjoin _, (disjoin &e, _)), &differs).
-          ++ lemma differs : ~ (&b = &a).
-              {
-                simpl (~ _) in |- *.
-                intro ba.
-                let proof cb : &lt &c &b := &over &b &m.
-                leibniz &ba in &cb.
-                ex (Order.Partial.Strict.Law.asymmetry &a &c &ac &cb) quodlibet.
-              }
-              ipso (conjoin (disjoin _, (disjoin _, &m)), &differs).
+        --
+          match &h' with | e | m end.
+          ++
+            lemma differs : ~ (&b = &a).
+            {
+              simpl (~ _) in |- *.
+              intro ba.
+              leibniz <- &ba in &ac.
+              leibniz &e in &ac.
+              ex (Ordered.Law.order.strict.irreflexivity &c &ac) quodlibet.
+            }
+            ipso (conjoin (disjoin _, (disjoin &e, _)), &differs).
+          ++
+            lemma differs : ~ (&b = &a).
+            {
+              simpl (~ _) in |- *.
+              intro ba.
+              let proof cb : &lt &c &b := &over &b &m.
+              leibniz &ba in &cb.
+              ex (Order.Partial.Strict.Law.asymmetry &a &c &ac &cb) quodlibet.
+            }
+            ipso (conjoin (disjoin _, (disjoin _, &m)), &differs).
       * intro h.
         match &h with | present differs end.
         match &present with | m | rest end.
-        -- modus aequans &left, (conjoin &m, &differs) |- kept.
+        --
+          modus aequans &left, (conjoin &m, &differs) |- kept.
           ipso (disjoin &kept, _).
         -- ipso (disjoin _, &rest).
     (* [a] is [c]: the node goes, and its two subtrees are joined. *)
@@ -923,7 +949,8 @@ Proof.
       * intro h.
         modus aequans &joined, &h |- either.
         match &either with | m | m end.
-        -- lemma differs : ~ (&b = &a).
+        --
+          lemma differs : ~ (&b = &a).
           {
             simpl (~ _) in |- *.
             intro ba.
@@ -933,7 +960,8 @@ Proof.
             ex (Ordered.Law.order.strict.irreflexivity &c &bc) quodlibet.
           }
           ipso (conjoin (disjoin &m, _), &differs).
-        -- lemma differs : ~ (&b = &a).
+        --
+          lemma differs : ~ (&b = &a).
           {
             simpl (~ _) in |- *.
             intro ba.
@@ -947,9 +975,11 @@ Proof.
         match &h with | present differs end.
         match &present with | m | rest end.
         -- ipso (modus aequans &joined, (disjoin &m, _)).
-        -- match &rest with | e | m end.
-          ++ trans &e, (symm &ac) |- ba.
-              ex (&differs &ba) quodlibet.
+        --
+          match &rest with | e | m end.
+          ++
+            trans &e, (symm &ac) |- ba.
+            ex (&differs &ba) quodlibet.
           ++ ipso (modus aequans &joined, (disjoin _, &m)).
     (* [a] is above [c]: it is removed from the right subtree. *)
     + modus aequans
@@ -958,7 +988,8 @@ Proof.
       divide et impera.
       * intro h.
         match &h with | m | h' end.
-        -- lemma differs : ~ (&b = &a).
+        --
+          lemma differs : ~ (&b = &a).
           {
             simpl (~ _) in |- *.
             intro ba.
@@ -967,27 +998,32 @@ Proof.
             ex (Order.Partial.Strict.Law.asymmetry &a &c &bc &ca) quodlibet.
           }
           ipso (conjoin (disjoin &m, _), &differs).
-        -- match &h' with | e | m end.
-          ++ lemma differs : ~ (&b = &a).
-              {
-                simpl (~ _) in |- *.
-                intro ba.
-                leibniz <- &ba in &ca.
-                leibniz &e in &ca.
-                ex (Ordered.Law.order.strict.irreflexivity &c &ca) quodlibet.
-              }
-              ipso (conjoin (disjoin _, (disjoin &e, _)), &differs).
-          ++ modus aequans &right, &m |- both.
-              match &both with | inside differs end.
-              ipso (conjoin (disjoin _, (disjoin _, &inside)), &differs).
+        --
+          match &h' with | e | m end.
+          ++
+            lemma differs : ~ (&b = &a).
+            {
+              simpl (~ _) in |- *.
+              intro ba.
+              leibniz <- &ba in &ca.
+              leibniz &e in &ca.
+              ex (Ordered.Law.order.strict.irreflexivity &c &ca) quodlibet.
+            }
+            ipso (conjoin (disjoin _, (disjoin &e, _)), &differs).
+          ++
+            modus aequans &right, &m |- both.
+            match &both with | inside differs end.
+            ipso (conjoin (disjoin _, (disjoin _, &inside)), &differs).
       * intro h.
         match &h with | present differs end.
         match &present with | m | rest end.
         -- ipso (disjoin &m, _).
-        -- match &rest with | e | m end.
+        --
+          match &rest with | e | m end.
           ++ ipso (disjoin _, (disjoin &e, _)).
-          ++ modus aequans &right, (conjoin &m, &differs) |- kept.
-              ipso (disjoin _, (disjoin _, &kept)).
+          ++
+            modus aequans &right, (conjoin &m, &differs) |- kept.
+            ipso (disjoin _, (disjoin _, &kept)).
 Qed.
 
 (* Tree.Bst.Law.removal.preservation *)

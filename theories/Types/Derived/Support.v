@@ -19,7 +19,7 @@ Module Support. (* Support *)
 (* Support.test *)
 (* [forall {A : Type} {C : Comparable A}, A -> A -> Bool] *)
 Definition test := fun {A : Type} {C : Comparable A}
-                     (zero : A) (x : A) .
+                    (zero : A) (x : A) .
   Bool.negate (Comparable.equal_to x zero).
 
 (* [one] for [true] and [zero] for [false]: the Iverson bracket, read in a

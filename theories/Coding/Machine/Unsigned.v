@@ -53,7 +53,7 @@ Proof.
     }
     let proof facto
       := modus aequans
-           (Nat0.Law.positive.order.embedding Nat.One (Nat.Successor Nat.One ^ &q)%n), &wide.
+          (Nat0.Law.positive.order.embedding Nat.One (Nat.Successor Nat.One ^ &q)%n), &wide.
     ipso facto.
   }
   mutatis mutandis in &s |- *.
@@ -240,10 +240,10 @@ Definition carry := fun (carried : Bit) (x : T) (y : T) .
         (Bit.convert.into.nat0.fast carried
           + W.convert.into.nat0.fast a + W.convert.into.nat0.fast b)%nat0_fast in
       (match Nat0.Fast.compare sum (Nat0.Fast.Positive modulus) with
-        | Comparison.Less    => 0%bit
-        | Comparison.Equal   => 1%bit
-        | Comparison.Greater => 1%bit
-        end,
+       | Comparison.Less    => 0%bit
+       | Comparison.Equal   => 1%bit
+       | Comparison.Greater => 1%bit
+       end,
         Model.introduction (W.convert.from.nat0.fast sum))%prod
   end.
 
@@ -277,10 +277,10 @@ Definition borrow := fun (borrowed : Bit) (x : T) (y : T) .
       let taken :=
         (Bit.convert.into.nat0.fast borrowed + W.convert.into.nat0.fast b)%nat0_fast in
       (match Nat0.Fast.compare (W.convert.into.nat0.fast a) taken with
-        | Comparison.Less    => 1%bit
-        | Comparison.Equal   => 0%bit
-        | Comparison.Greater => 0%bit
-        end,
+       | Comparison.Less    => 1%bit
+       | Comparison.Equal   => 0%bit
+       | Comparison.Greater => 0%bit
+       end,
         Model.introduction
           (W.convert.from.nat0.fast
             (Nat0.Fast.sub.saturating
@@ -443,10 +443,10 @@ Module with'. (* Unsigned.Model.mul.with' *)
 Definition overflow := fun (x : T) (y : T) .
   (match Nat0.Fast.compare (convert.into.nat0.fast x * convert.into.nat0.fast y)%nat0_fast
           (Nat0.Fast.Positive modulus) with
-    | Comparison.Less    => 0%bit
-    | Comparison.Equal   => 1%bit
-    | Comparison.Greater => 1%bit
-    end,
+   | Comparison.Less    => 0%bit
+   | Comparison.Equal   => 1%bit
+   | Comparison.Greater => 1%bit
+   end,
     mul x y)%prod.
 
 End with'. (* Unsigned.Model.mul.with' *)
@@ -677,7 +677,7 @@ Proof.
   }
   let proof wrapped
     := Modular.Law.difference.wrapping
-         &u (Bit.convert.into.nat0.fast &borrow + &v)%nat0_fast modulus &left &least.
+        &u (Bit.convert.into.nat0.fast &borrow + &v)%nat0_fast modulus &left &least.
   leibniz
     (Nat0.Fast.Law.multiplication.commutativity
       (Nat0.Fast.Positive modulus)
@@ -696,9 +696,9 @@ Proof.
   }
   leibniz
     <- (&read
-         (Nat0.Fast.sub.saturating
-           (&u + Nat0.Fast.Positive modulus)%nat0_fast
-           (Bit.convert.into.nat0.fast &borrow + &v)%nat0_fast))
+        (Nat0.Fast.sub.saturating
+          (&u + Nat0.Fast.Positive modulus)%nat0_fast
+          (Bit.convert.into.nat0.fast &borrow + &v)%nat0_fast))
     in &wrapped.
   ipso &wrapped.
 Qed.
@@ -1176,10 +1176,10 @@ Theorem specification
       mul.with'.overflow x y
       = (match Nat0.Fast.compare (convert.into.nat0.fast x * convert.into.nat0.fast y)%nat0_fast
                 (Nat0.Fast.Positive modulus) with
-        | Comparison.Less    => 0%bit
-        | Comparison.Equal   => 1%bit
-        | Comparison.Greater => 1%bit
-        end,
+         | Comparison.Less    => 0%bit
+         | Comparison.Equal   => 1%bit
+         | Comparison.Greater => 1%bit
+         end,
         mul x y)%prod.
 Proof.
   intros x y.
@@ -1203,7 +1203,7 @@ Proof.
           (Nat0.Fast.sub.saturating (Nat0.Fast.Positive modulus) 1%nat0_fast))
       = (Nat0.Fast.sub.saturating (Nat0.Fast.Positive modulus) 1 %. modulus)%nat0_fast
     := W.Law.conversion.reduction
-         (Nat0.Fast.sub.saturating (Nat0.Fast.Positive modulus) 1%nat0_fast).
+        (Nat0.Fast.sub.saturating (Nat0.Fast.Positive modulus) 1%nat0_fast).
   leibniz (Modular.Law.remainder.identity _ modulus &below) in &read.
   lemma value
     : convert.into.nat0.fast Max

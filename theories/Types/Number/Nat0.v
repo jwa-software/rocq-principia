@@ -2070,9 +2070,9 @@ Proof.
   | n'
   end
   ; match m with
-  |
-  | m'
-  end.
+    |
+    | m'
+    end.
 
   - quod idem est.
 
@@ -4674,72 +4674,83 @@ Proof.
     + match p' with | | d end.
       * simpl test.composite in |- *.
         divide et impera.
-        -- intro h.
-           ex h quodlibet.
-        -- intro h.
-           simpl Composite in h.
-           match h with | k hk end.
-           match hk with | above rest end.
-           match rest with | below _ end.
-           match k with | | q end.
-           ++ simpl ( _ < _ ) in above.
-              match above with | j ej end.
-              ex ej quodlibet.
-           ++ match q with | | e end.
-              ** ex (order.strict.irreflexivity (+ Nat.One) above) quodlibet.
-              ** match (positive.order.embedding (Nat.Successor e) two) with | forth _ end.
-                 let proof small := Nat.Law.successor.order.monotonicity.inversion (forth below).
-                 simpl ( _ < _ )%n in small.
-                 match small with | j ej end.
-                 match e with | | e' end; ex ej quodlibet.
+        --
+          intro h.
+          ex h quodlibet.
+        --
+          intro h.
+          simpl Composite in h.
+          match h with | k hk end.
+          match hk with | above rest end.
+          match rest with | below _ end.
+          match k with | | q end.
+          ++
+            simpl ( _ < _ ) in above.
+            match above with | j ej end.
+            ex ej quodlibet.
+          ++
+            match q with | | e end.
+            ** ex (order.strict.irreflexivity (+ Nat.One) above) quodlibet.
+            **
+              match (positive.order.embedding (Nat.Successor e) two) with | forth _ end.
+              let proof small := Nat.Law.successor.order.monotonicity.inversion (forth below).
+              simpl ( _ < _ )%n in small.
+              match small with | j ej end.
+              match e with | | e' end; ex ej quodlibet.
       * simpl test.composite in |- *.
         divide et impera.
-        -- intro h.
-           match (trial.specification (+ (Nat.Successor (Nat.Successor d))) d) with | forth _ end.
-           match (forth h) with | e he end.
-           match he with | bounded dv end.
-           simpl Composite in |- *.
-           exists (+ (Nat.Successor e)).
-           match (positive.order.embedding Nat.One (Nat.Successor e)) with | _ up end.
-           match (positive.order.embedding
-                    (Nat.Successor e)
-                    (Nat.Successor (Nat.Successor d))) with
-           | _ up'
-           end.
-           match (Nat.Law.order.discreteness e d) with | _ back end.
-           lemma above : (Nat.One < Nat.Successor e)%n.
-           {
-             simpl ( _ < _ )%n in |- *.
-             exists e.
-             quod idem est.
-           }
-           divide et impera.
-           ++ ipso (up &above).
-           ++ divide et impera.
-              ** ipso (up' (Nat.Law.successor.order.monotonicity (back bounded))).
-              ** ipso dv.
-        -- intro h.
-           simpl Composite in h.
-           match h with | k hk end.
-           match hk with | above rest end.
-           match rest with | below dv end.
-           match k with | | q end.
-           ++ simpl ( _ < _ ) in above.
-              match above with | j ej end.
-              ex ej quodlibet.
-           ++ match q with | | e end.
-              ** ex (order.strict.irreflexivity (+ Nat.One) above) quodlibet.
-              ** match (positive.order.embedding
-                          (Nat.Successor e)
-                          (Nat.Successor (Nat.Successor d))) with
-                 | forth _
-                 end.
-                 let proof small := Nat.Law.successor.order.monotonicity.inversion (forth below).
-                 match (Nat.Law.order.discreteness e d) with | down _ end.
-                 match (trial.specification (+ (Nat.Successor (Nat.Successor d))) d) with
-                 | _ back
-                 end.
-                 ipso (back (Exists.introduction e (conjoin (down small), dv))).
+        --
+          intro h.
+          match (trial.specification (+ (Nat.Successor (Nat.Successor d))) d) with | forth _ end.
+          match (forth h) with | e he end.
+          match he with | bounded dv end.
+          simpl Composite in |- *.
+          exists (+ (Nat.Successor e)).
+          match (positive.order.embedding Nat.One (Nat.Successor e)) with | _ up end.
+          match (positive.order.embedding
+                  (Nat.Successor e)
+                  (Nat.Successor (Nat.Successor d))) with
+          | _ up'
+          end.
+          match (Nat.Law.order.discreteness e d) with | _ back end.
+          lemma above : (Nat.One < Nat.Successor e)%n.
+          {
+            simpl ( _ < _ )%n in |- *.
+            exists e.
+            quod idem est.
+          }
+          divide et impera.
+          ++ ipso (up &above).
+          ++
+            divide et impera.
+            ** ipso (up' (Nat.Law.successor.order.monotonicity (back bounded))).
+            ** ipso dv.
+        --
+          intro h.
+          simpl Composite in h.
+          match h with | k hk end.
+          match hk with | above rest end.
+          match rest with | below dv end.
+          match k with | | q end.
+          ++
+            simpl ( _ < _ ) in above.
+            match above with | j ej end.
+            ex ej quodlibet.
+          ++
+            match q with | | e end.
+            ** ex (order.strict.irreflexivity (+ Nat.One) above) quodlibet.
+            **
+              match (positive.order.embedding
+                      (Nat.Successor e)
+                      (Nat.Successor (Nat.Successor d))) with
+              | forth _
+              end.
+              let proof small := Nat.Law.successor.order.monotonicity.inversion (forth below).
+              match (Nat.Law.order.discreteness e d) with | down _ end.
+              match (trial.specification (+ (Nat.Successor (Nat.Successor d))) d) with
+              | _ back
+              end.
+              ipso (back (Exists.introduction e (conjoin (down small), dv))).
 Qed.
 
 
@@ -4841,86 +4852,97 @@ Proof.
     + match p' with | | d end.
       * simpl test.prime in |- *.
         divide et impera.
-        -- intro h.
-           simpl Prime in |- *.
-           divide et impera.
-           ++ simpl ( _ < _ ) in |- *.
-              exists Nat.One.
-              quod idem est.
-           ++ intros k hk.
-              match (divisibility.bound k two hk) with | same | below end.
-              ** ipso (disjoin _, same).
-              ** match k with | | q end.
-                 --- simpl Divides in hk.
-                     match hk with | j ej end.
-                     ex ej quodlibet.
-                 --- match q with | | e end.
-                     +++ ipso (disjoin (refl (+ Nat.One)), _).
-                     +++ match (positive.order.embedding
-                                  (Nat.Successor e)
-                                  two) with
-                         | forth _
-                         end.
-                         let proof small := Nat.Law.successor.order.monotonicity.inversion (forth below).
-                         simpl ( _ < _ )%n in small.
-                         match small with | j ej end.
-                         match e with | | e' end; ex ej quodlibet.
-        -- intro h.
-           quod idem est.
+        --
+          intro h.
+          simpl Prime in |- *.
+          divide et impera.
+          ++
+            simpl ( _ < _ ) in |- *.
+            exists Nat.One.
+            quod idem est.
+          ++
+            intros k hk.
+            match (divisibility.bound k two hk) with | same | below end.
+            ** ipso (disjoin _, same).
+            **
+              match k with | | q end.
+              --- simpl Divides in hk.
+                  match hk with | j ej end.
+                  ex ej quodlibet.
+              --- match q with | | e end.
+                  +++ ipso (disjoin (refl (+ Nat.One)), _).
+                  +++ match (positive.order.embedding
+                              (Nat.Successor e)
+                              two) with
+                      | forth _
+                      end.
+                      let proof small := Nat.Law.successor.order.monotonicity.inversion (forth below).
+                      simpl ( _ < _ )%n in small.
+                      match small with | j ej end.
+                      match e with | | e' end; ex ej quodlibet.
+        --
+          intro h.
+          quod idem est.
       * simpl test.prime in |- *.
         divide et impera.
-        -- intro h.
-           match (trial (+ (Nat.Successor (Nat.Successor d))) d) with | | end |- tried;
-             try? [quod est absurdum].
-           simpl Prime in |- *.
-           divide et impera.
-           ++ simpl ( _ < _ ) in |- *.
-              exists (Nat.Successor d).
-              quod idem est.
-           ++ intros k hk.
-              match (divisibility.bound k (Nat.Successor (Nat.Successor d)) hk) with
-              | same | below
-              end.
-              **  ipso (disjoin _, same).
-              **  match k with | | q end.
-                  --- simpl Divides in hk.
-                      match hk with | j ej end.
-                      ex ej quodlibet.
-                  --- match q with | | e end.
-                      +++ ipso (disjoin (refl (+ Nat.One)), _).
-                      +++ match (positive.order.embedding
-                                   (Nat.Successor e)
-                                   (Nat.Successor (Nat.Successor d))) with
-                          | forth _
-                          end.
-                          let proof small :=
-                            Nat.Law.successor.order.monotonicity.inversion (forth below).
-                          match (Nat.Law.order.discreteness e d) with | down _ end.
-                          match (trial.specification (+ (Nat.Successor (Nat.Successor d))) d)
-                          with
-                          | _ back
-                          end.
-                          let proof hit := back (Exists.introduction e (conjoin (down small), hk)).
-                          leibniz tried in hit.
-                          ex hit quodlibet.
-        -- intro h.
-           match (trial (+ (Nat.Successor (Nat.Successor d))) d) with | | end |- tried;
-             try? [quod idem est].
-           match (trial.specification (+ (Nat.Successor (Nat.Successor d))) d) with
-           | forth _
-           end.
-           match (forth tried) with | e he end.
-           match he with | bounded dv end.
-           simpl Prime in h.
-           match h with | _ only end.
-           match (only (+ (Nat.Successor e)) dv) with | one | whole end.
-           ++ let proof one' := positive.injectivity one.
-              ex one' quodlibet.
-           ++ let proof whole' := Nat.Law.successor.injectivity (positive.injectivity whole).
-              match (Nat.Law.order.discreteness e d) with | _ up end.
-              let proof strict := up bounded.
-              leibniz whole' in strict.
-              ex (Nat.Law.order.strict.irreflexivity (Nat.Successor d) strict) quodlibet.
+        --
+          intro h.
+          match (trial (+ (Nat.Successor (Nat.Successor d))) d) with | | end |- tried;
+            try? [quod est absurdum].
+          simpl Prime in |- *.
+          divide et impera.
+          ++
+            simpl ( _ < _ ) in |- *.
+            exists (Nat.Successor d).
+            quod idem est.
+          ++
+            intros k hk.
+            match (divisibility.bound k (Nat.Successor (Nat.Successor d)) hk) with
+            | same | below
+            end.
+            **  ipso (disjoin _, same).
+            **  match k with | | q end.
+                --- simpl Divides in hk.
+                    match hk with | j ej end.
+                    ex ej quodlibet.
+                --- match q with | | e end.
+                    +++ ipso (disjoin (refl (+ Nat.One)), _).
+                    +++ match (positive.order.embedding
+                                (Nat.Successor e)
+                                (Nat.Successor (Nat.Successor d))) with
+                        | forth _
+                        end.
+                        let proof small :=
+                          Nat.Law.successor.order.monotonicity.inversion (forth below).
+                        match (Nat.Law.order.discreteness e d) with | down _ end.
+                        match (trial.specification (+ (Nat.Successor (Nat.Successor d))) d)
+                        with
+                        | _ back
+                        end.
+                        let proof hit := back (Exists.introduction e (conjoin (down small), hk)).
+                        leibniz tried in hit.
+                        ex hit quodlibet.
+        --
+          intro h.
+          match (trial (+ (Nat.Successor (Nat.Successor d))) d) with | | end |- tried;
+            try? [quod idem est].
+          match (trial.specification (+ (Nat.Successor (Nat.Successor d))) d) with
+          | forth _
+          end.
+          match (forth tried) with | e he end.
+          match he with | bounded dv end.
+          simpl Prime in h.
+          match h with | _ only end.
+          match (only (+ (Nat.Successor e)) dv) with | one | whole end.
+          ++
+            let proof one' := positive.injectivity one.
+            ex one' quodlibet.
+          ++
+            let proof whole' := Nat.Law.successor.injectivity (positive.injectivity whole).
+            match (Nat.Law.order.discreteness e d) with | _ up end.
+            let proof strict := up bounded.
+            leibniz whole' in strict.
+            ex (Nat.Law.order.strict.irreflexivity (Nat.Successor d) strict) quodlibet.
 Qed.
 
 (* Nat0.Law.primality.parity *)
@@ -4970,18 +4992,20 @@ Proof.
         }
         ipso (disjoin &side, _).
       * match (trial (+ (Nat.Successor (Nat.Successor d))) d) with | | end |- tried.
-        -- match (compositeness.reflection (+ (Nat.Successor (Nat.Successor d)))) with
-           | forth _
-           end.
-           ipso (disjoin _, (forth tried)).
-        -- lemma prime : test.prime (+ (Nat.Successor (Nat.Successor d))) = true.
-           {
-             simpl test.prime in |- *.
-             leibniz tried in |- *.
-             quod idem est.
-           }
-           match (primality.reflection (+ (Nat.Successor (Nat.Successor d)))) with | forth _ end.
-           ipso (disjoin (forth &prime), _).
+        --
+          match (compositeness.reflection (+ (Nat.Successor (Nat.Successor d)))) with
+          | forth _
+          end.
+          ipso (disjoin _, (forth tried)).
+        --
+          lemma prime : test.prime (+ (Nat.Successor (Nat.Successor d))) = true.
+          {
+            simpl test.prime in |- *.
+            leibniz tried in |- *.
+            quod idem est.
+          }
+          match (primality.reflection (+ (Nat.Successor (Nat.Successor d)))) with | forth _ end.
+          ipso (disjoin (forth &prime), _).
 Qed.
 
 End primality. (* Nat0.Law.primality *)
@@ -5130,8 +5154,8 @@ Proof.
     let proof r := division.dividend.reconstruction n two.
     leibniz r1 in r.
     leibniz (multiplication.commutativity
-               (+ two)
-               (n /. two)) in |- *.
+              (+ two)
+              (n /. two)) in |- *.
     ipso r.
   - intro h.
     simpl Odd in h.
@@ -5149,8 +5173,8 @@ Proof.
     }
     match (division.uniqueness n two k (+ Nat.One) witness) with | _ rest end.
     match (Ordered.Law.comparison.equality.reflection
-             (n %. two)
-             (+ Nat.One)) with
+            (n %. two)
+            (+ Nat.One)) with
     | _ back
     end.
     ipso (back rest).
@@ -5203,8 +5227,8 @@ Proof.
   match n with | | p end; try? [quod idem est].
   simpl in |- *.
   leibniz (addition.commutativity
-             (Product.first (fibonacci_pair p))
-             (Product.second (fibonacci_pair p))) in |- *.
+            (Product.first (fibonacci_pair p))
+            (Product.second (fibonacci_pair p))) in |- *.
   quod idem est.
 Qed.
 
@@ -5252,8 +5276,8 @@ Proof.
     - intros d h1 h2.
       simpl in h1, h2.
       leibniz (addition.commutativity
-                 (Product.first (fibonacci_pair q))
-                 (Product.second (fibonacci_pair q))) in h2.
+                (Product.first (fibonacci_pair q))
+                (Product.second (fibonacci_pair q))) in h2.
       ipso (IH d (divisibility.addition.cancellation h1 h2) h1).
   }
   match n with | | p end; try? [quod idem est].
@@ -5328,20 +5352,20 @@ Proof.
         leibniz ea in |- *.
         leibniz eb in |- *.
         leibniz (multiplication.right.distributivity.over.addition
-                   (fibonacci (++ (+ q'))) (fibonacci (++ a)) (fibonacci a)) in |- *.
+                  (fibonacci (++ (+ q'))) (fibonacci (++ a)) (fibonacci a)) in |- *.
         leibniz (multiplication.left.distributivity.over.addition
-                   (fibonacci (++ a)) (fibonacci (++ (+ q'))) (fibonacci (+ q'))) in |- *.
+                  (fibonacci (++ a)) (fibonacci (++ (+ q'))) (fibonacci (+ q'))) in |- *.
         leibniz (addition.associativity
-                   (fibonacci (++ a) * fibonacci (++ (+ q')))
-                   (fibonacci a * fibonacci (++ (+ q')))
-                   (fibonacci (++ a) * fibonacci (+ q'))) in |- *.
+                  (fibonacci (++ a) * fibonacci (++ (+ q')))
+                  (fibonacci a * fibonacci (++ (+ q')))
+                  (fibonacci (++ a) * fibonacci (+ q'))) in |- *.
         leibniz (addition.associativity
-                   (fibonacci (++ a) * fibonacci (++ (+ q')))
-                   (fibonacci (++ a) * fibonacci (+ q'))
-                   (fibonacci a * fibonacci (++ (+ q')))) in |- *.
+                  (fibonacci (++ a) * fibonacci (++ (+ q')))
+                  (fibonacci (++ a) * fibonacci (+ q'))
+                  (fibonacci a * fibonacci (++ (+ q')))) in |- *.
         leibniz (addition.commutativity
-                   (fibonacci a * fibonacci (++ (+ q')))
-                   (fibonacci (++ a) * fibonacci (+ q'))) in |- *.
+                  (fibonacci a * fibonacci (++ (+ q')))
+                  (fibonacci (++ a) * fibonacci (+ q'))) in |- *.
         quod idem est.
     }
     ipso (&core p m).
@@ -5385,19 +5409,19 @@ Proof.
         leibniz (fibonacci.addition ((++ c) * (+ q')) c) in |- *.
         let proof d1
           := divisibility.multiplication.closure
-               (fibonacci (++ c))
-               (fibonacci (++ c))
-               (fibonacci (++ ((++ c) * (+ q'))))
-               (divisibility.reflexivity (fibonacci (++ c))).
+              (fibonacci (++ c))
+              (fibonacci (++ c))
+              (fibonacci (++ ((++ c) * (+ q'))))
+              (divisibility.reflexivity (fibonacci (++ c))).
         leibniz (multiplication.commutativity
-                   (fibonacci (++ c))
-                   (fibonacci (++ ((++ c) * (+ q'))))) in d1.
+                  (fibonacci (++ c))
+                  (fibonacci (++ ((++ c) * (+ q'))))) in d1.
         let proof d2
           := divisibility.multiplication.closure
-               (fibonacci (++ c))
-               (fibonacci ((++ c) * (+ q')))
-               (fibonacci c)
-               IH.
+              (fibonacci (++ c))
+              (fibonacci ((++ c) * (+ q')))
+              (fibonacci c)
+              IH.
         ipso (divisibility.addition.closure d1 d2).
   }
   match m with | | r end.
@@ -5421,10 +5445,10 @@ Proof.
   : Induction.Step
       (<)
       (fun (c : Nat0) .
-         forall (a : Nat0) (d : Nat0),
-           Divides d (fibonacci a)
-           -> Divides d (fibonacci c)
-           -> Divides d (fibonacci (gcd a c))).
+        forall (a : Nat0) (d : Nat0),
+          Divides d (fibonacci a)
+          -> Divides d (fibonacci c)
+          -> Divides d (fibonacci (gcd a c))).
   {
     intros c recurse a d da dc.
     match &c with | | q end.
@@ -5460,11 +5484,11 @@ Proof.
         leibniz <- whole in da.
         leibniz (fibonacci.addition ((a /. q) * (+ q)) r) in da.
         leibniz (addition.commutativity
-                   (fibonacci (++ ((a /. q) * (+ q))) * fibonacci (++ r))
-                   (fibonacci ((a /. q) * (+ q)) * fibonacci r)) in da.
+                  (fibonacci (++ ((a /. q) * (+ q))) * fibonacci (++ r))
+                  (fibonacci ((a /. q) * (+ q)) * fibonacci r)) in da.
         let proof dp
           := divisibility.multiplication.closure
-               d (fibonacci ((a /. q) * (+ q))) (fibonacci r) &fb.
+              d (fibonacci ((a /. q) * (+ q))) (fibonacci r) &fb.
         let proof dq := divisibility.addition.cancellation dp da.
         lemma unity : gcd d (fibonacci (++ ((a /. q) * (+ q)))) = + Nat.One.
         {
@@ -5475,10 +5499,10 @@ Proof.
           let proof g3 := divisibility.transitivity g1 &fb.
           let proof g4
             := gcd.universality
-                 (fibonacci ((a /. q) * (+ q)))
-                 (fibonacci (++ ((a /. q) * (+ q))))
-                 (gcd d (fibonacci (++ ((a /. q) * (+ q)))))
-                 g3 g2.
+                (fibonacci ((a /. q) * (+ q)))
+                (fibonacci (++ ((a /. q) * (+ q))))
+                (gcd d (fibonacci (++ ((a /. q) * (+ q)))))
+                g3 g2.
           let proof c1 := fibonacci.coprimality ((a /. q) * (+ q)).
           simpl Coprime in c1.
           leibniz c1 in g4.
@@ -5506,15 +5530,15 @@ Proof.
   }
   let proof below
     := Accessible.recursion &descent n (order.strict.wellfoundedness n)
-         m
-         (gcd (fibonacci m) (fibonacci n))
-         (gcd.left.divisibility (fibonacci m) (fibonacci n))
-         (gcd.right.divisibility (fibonacci m) (fibonacci n)).
+        m
+        (gcd (fibonacci m) (fibonacci n))
+        (gcd.left.divisibility (fibonacci m) (fibonacci n))
+        (gcd.right.divisibility (fibonacci m) (fibonacci n)).
   let proof above
     := gcd.universality
-         (fibonacci m) (fibonacci n) (fibonacci (gcd m n))
-         (fibonacci.divisibility (gcd m n) m (gcd.left.divisibility m n))
-         (fibonacci.divisibility (gcd m n) n (gcd.right.divisibility m n)).
+        (fibonacci m) (fibonacci n) (fibonacci (gcd m n))
+        (fibonacci.divisibility (gcd m n) m (gcd.left.divisibility m n))
+        (fibonacci.divisibility (gcd m n) n (gcd.right.divisibility m n)).
   ipso (divisibility.antisymmetry above below).
 Qed.
 
@@ -5619,7 +5643,7 @@ Proof.
     }
     let proof facto
       := division.uniqueness (append.bit false &n) two &n 0
-           (conjoin &sum, (addition.right.order.positivity 0 two)).
+          (conjoin &sum, (addition.right.order.positivity 0 two)).
     ipso facto.
 Qed.
 
@@ -5745,7 +5769,7 @@ Proof.
   leibniz
     (exponentiation.addition.homomorphism (+ two) &a &b),
     <- (multiplication.associativity
-         &n ((+ two) ^ &a) ((+ two) ^ &b))
+        &n ((+ two) ^ &a) ((+ two) ^ &b))
     in |- *.
   quod idem est.
 Qed.
@@ -5784,7 +5808,7 @@ Proof.
   leibniz
     (division.iteration &n (two ^ &p)%n (two ^ &q)%n),
     <- (positive.injectivity
-         (simpl (exponentiation.addition.homomorphism (+ two) (+ &p) (+ &q))))
+        (simpl (exponentiation.addition.homomorphism (+ two) (+ &p) (+ &q))))
     in |- *.
   quod idem est.
 Qed.

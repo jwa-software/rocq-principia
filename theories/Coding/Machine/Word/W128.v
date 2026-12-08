@@ -551,24 +551,24 @@ Module nat0. (* Word.W128.convert.from.nat0 *)
 (* [Nat0.Fast -> W128] *)
 Definition fast := fun (n : Nat0.Fast) .
   (let s0 := Byte.split.nat0.fast n in
-   let s1 := Byte.split.nat0.fast (pi_2 s0) in
-   let s2 := Byte.split.nat0.fast (pi_2 s1) in
-   let s3 := Byte.split.nat0.fast (pi_2 s2) in
-   let s4 := Byte.split.nat0.fast (pi_2 s3) in
-   let s5 := Byte.split.nat0.fast (pi_2 s4) in
-   let s6 := Byte.split.nat0.fast (pi_2 s5) in
-   let s7 := Byte.split.nat0.fast (pi_2 s6) in
-   let s8 := Byte.split.nat0.fast (pi_2 s7) in
-   let s9 := Byte.split.nat0.fast (pi_2 s8) in
-   let s10 := Byte.split.nat0.fast (pi_2 s9) in
-   let s11 := Byte.split.nat0.fast (pi_2 s10) in
-   let s12 := Byte.split.nat0.fast (pi_2 s11) in
-   let s13 := Byte.split.nat0.fast (pi_2 s12) in
-   let s14 := Byte.split.nat0.fast (pi_2 s13) in
-   let s15 := Byte.split.nat0.fast (pi_2 s14) in
-   Word.W128.introduction
-     (pi_1 s15) (pi_1 s14) (pi_1 s13) (pi_1 s12) (pi_1 s11) (pi_1 s10) (pi_1 s9) (pi_1 s8)
-     (pi_1 s7) (pi_1 s6) (pi_1 s5) (pi_1 s4) (pi_1 s3) (pi_1 s2) (pi_1 s1) (pi_1 s0))%prod.
+  let s1 := Byte.split.nat0.fast (pi_2 s0) in
+  let s2 := Byte.split.nat0.fast (pi_2 s1) in
+  let s3 := Byte.split.nat0.fast (pi_2 s2) in
+  let s4 := Byte.split.nat0.fast (pi_2 s3) in
+  let s5 := Byte.split.nat0.fast (pi_2 s4) in
+  let s6 := Byte.split.nat0.fast (pi_2 s5) in
+  let s7 := Byte.split.nat0.fast (pi_2 s6) in
+  let s8 := Byte.split.nat0.fast (pi_2 s7) in
+  let s9 := Byte.split.nat0.fast (pi_2 s8) in
+  let s10 := Byte.split.nat0.fast (pi_2 s9) in
+  let s11 := Byte.split.nat0.fast (pi_2 s10) in
+  let s12 := Byte.split.nat0.fast (pi_2 s11) in
+  let s13 := Byte.split.nat0.fast (pi_2 s12) in
+  let s14 := Byte.split.nat0.fast (pi_2 s13) in
+  let s15 := Byte.split.nat0.fast (pi_2 s14) in
+  Word.W128.introduction
+    (pi_1 s15) (pi_1 s14) (pi_1 s13) (pi_1 s12) (pi_1 s11) (pi_1 s10) (pi_1 s9) (pi_1 s8)
+    (pi_1 s7) (pi_1 s6) (pi_1 s5) (pi_1 s4) (pi_1 s3) (pi_1 s2) (pi_1 s1) (pi_1 s0))%prod.
 
 End nat0. (* Word.W128.convert.from.nat0 *)
 
@@ -1083,8 +1083,8 @@ Proof.
   match &x with | introduction x15 x14 x13 x12 x11 x10 x9 x8 x7 x6 x5 x4 x3 x2 x1 x0 end.
   let whole
     := Word.W128.introduction
-         &x15 &x14 &x13 &x12 &x11 &x10 &x9 &x8 &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0
-       in |- *.
+        &x15 &x14 &x13 &x12 &x11 &x10 &x9 &x8 &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0
+      in |- *.
   lemma same
     : double &whole
       = Word.W128.introduction
@@ -1155,7 +1155,7 @@ Proof.
         t = (Nat0.Fast.append.bit (Bit.convert.into.bool (Byte.bit.highest y)) m %. k)%nat0_fast ->
         Byte.append.nat0.fast t (Byte.append.bit c y)
         = (Nat0.Fast.append.bit (Bit.convert.into.bool c) (Byte.append.nat0.fast m y)
-           %. (k * Byte.modulus)%nat_fast)%nat0_fast.
+          %. (k * Byte.modulus)%nat_fast)%nat0_fast.
   {
     intros m y c t k e.
     ipso (Byte.Law.conversion.nat0.fast.doubling.propagation &m &y &c &t &k &e).
@@ -1193,9 +1193,9 @@ Proof.
   let a15 := Byte.append.nat0.fast &a14 &x1.
   let proof s15
     := &step Nat0.Fast.Zero &x15 (Byte.bit.highest &x14) _ &k0
-         (&unit
-           (Nat0.Fast.append.bit
-             (Bit.convert.into.bool (Byte.bit.highest &x15)) Nat0.Fast.Zero)).
+        (&unit
+          (Nat0.Fast.append.bit
+            (Bit.convert.into.bool (Byte.bit.highest &x15)) Nat0.Fast.Zero)).
   let proof s14 := &step &a1 &x14 (Byte.bit.highest &x13) _ &k1 &s15.
   let proof s13 := &step &a2 &x13 (Byte.bit.highest &x12) _ &k2 &s14.
   let proof s12 := &step &a3 &x12 (Byte.bit.highest &x11) _ &k3 &s13.
@@ -1222,8 +1222,8 @@ Proof.
   match &x with | introduction x15 x14 x13 x12 x11 x10 x9 x8 x7 x6 x5 x4 x3 x2 x1 x0 end.
   let whole
     := Word.W128.introduction
-         &x15 &x14 &x13 &x12 &x11 &x10 &x9 &x8 &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0
-       in |- *.
+        &x15 &x14 &x13 &x12 &x11 &x10 &x9 &x8 &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0
+      in |- *.
   lemma same
     : halve &whole
       = Word.W128.introduction
@@ -1289,7 +1289,7 @@ Proof.
   let a14 := Byte.append.nat0.fast &a13 &x2.
   let proof s14
     := &step Nat0.Fast.Zero &x15 &x14 _
-         (symm (Byte.Law.conversion.nat0.fast.appending.halving Nat0.Fast.Zero &x15)).
+        (symm (Byte.Law.conversion.nat0.fast.appending.halving Nat0.Fast.Zero &x15)).
   let proof s13 := &step &a1 &x14 &x13 _ &s14.
   let proof s12 := &step &a2 &x13 &x12 _ &s13.
   let proof s11 := &step &a3 &x12 &x11 _ &s12.
@@ -1406,8 +1406,8 @@ Proof.
   let y0 := Byte.prepend.bit (Byte.bit.lowest &x1) &x0.
   let whole
     := Word.W128.introduction
-         &x15 &x14 &x13 &x12 &x11 &x10 &x9 &x8 &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0
-       in |- *.
+        &x15 &x14 &x13 &x12 &x11 &x10 &x9 &x8 &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0
+      in |- *.
   lemma same
     : halve.signed &whole
       = Word.W128.introduction

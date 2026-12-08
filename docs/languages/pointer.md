@@ -5,7 +5,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 # Imp with pointers
 
-`theories/Language/Imp/Pointer.v` holds `Imp.Pointer`: `Imp` with a heap, the commands that read, write, allocate and free its cells, the runs of a program, which may fault, and separation logic, shown sound. `theories/Language/Memory.v` holds the heap, `Memory.Heap`. `From Principia Require Import Language.All` brings both.
+`theories/Language/Imp/Pointer.v` holds `Imp.Pointer`: `Imp` with a heap, the commands that read, write, allocate and free its cells, the runs of a program, which may fault, and separation logic, shown sound. `theories/Language/Imp/Pointer/LinkedList.v` holds a linked list in the heap and a program that reverses it in place, with its derivation. `theories/Language/Memory.v` holds the heap, `Memory.Heap`. `From Principia Require Import Language.All` brings all three.
 
 Back to [Language](../language.md).
 
@@ -44,7 +44,7 @@ Separation logic (Reynolds, O'Hearn) splits the heap instead:
 ```
 From Principia Require Import Language.All.
 
-Compute Map.Sorted.find 6%z (Memory.Heap.block 5%z (List.Plus.Cons 7%z (List.Plus.One 8%z))).
+Compute Map.Sorted.find 6%z (Memory.Heap.block 5%z (7%z :: [8%z])%list_plus).
 (* Some 8 *)
 ```
 
@@ -72,7 +72,7 @@ Example pair
   : pointer<{ #X := alloc (1, 2) ; #Y := [#X + 1] ; free #X }>
     = Imp.Pointer.Sequence
         (Imp.Pointer.Allocation X
-          (List.Plus.Cons (Imp.Arithmetic.Number 1%z) (List.Plus.One (Imp.Arithmetic.Number 2%z))))
+          (Imp.Arithmetic.Number 1%z :: [Imp.Arithmetic.Number 2%z])%list_plus)
         (Imp.Pointer.Sequence
           (Imp.Pointer.Lookup Y
             (Imp.Arithmetic.Addition (Imp.Arithmetic.Location X) (Imp.Arithmetic.Number 1%z)))
@@ -109,12 +109,12 @@ Example run
          (conjoin
            (Imp.Pointer.Execution.sequence _ _ _ _ _ _ _
              (Imp.Pointer.Execution.allocation
-               X (List.Plus.One (Imp.Arithmetic.Number 7%z)) (fun (n : Nat0) . 0%z)
+               X [Imp.Arithmetic.Number 7%z]%list_plus (fun (n : Nat0) . 0%z)
                Memory.Heap.empty 5%z (fun (a : Integer) . disjoin (Identity.reflexivity _), _))
              (Imp.Pointer.Execution.lookup
                Y (Imp.Arithmetic.Location X)
                (Assignment.McCarthy.store (fun (n : Nat0) . 0%z) [X := 5%z]%assignment)
-               (Memory.Heap.union Memory.Heap.empty (Memory.Heap.block 5%z (List.Plus.One 7%z)))
+               (Memory.Heap.union Memory.Heap.empty (Memory.Heap.block 5%z [7%z]%list_plus))
                7%z (Identity.reflexivity _))),
            (Identity.reflexivity _))).
 ```
@@ -143,8 +143,8 @@ Example fault
 
 ```
 Example cell
-  : (Imp.Arithmetic.Number 5%z |-> List.Plus.One (Imp.Arithmetic.Number 7%z))%imp_pointer
-      (fun (n : Nat0) . 0%z) (Memory.Heap.block 5%z (List.Plus.One 7%z))
+  : (Imp.Arithmetic.Number 5%z |-> [Imp.Arithmetic.Number 7%z]%list_plus)%imp_pointer
+      (fun (n : Nat0) . 0%z) (Memory.Heap.block 5%z [7%z]%list_plus)
   := Map.Sorted.Law.equivalence.reflexivity _.
 ```
 
@@ -164,6 +164,7 @@ The triple `{{ p }} c {{ q }}` is `Imp.Pointer.Separation.Valid p c q`: `c`, sta
 | `allocation` | `{emp /\ es = vs} x := cons(es) {x \|-> vs}` |
 | `deallocation` | `{e \|-> -} dispose e {emp}` |
 | `skip`, `assignment`, `composition`, `conditional`, `iteration`, `consequence` | As in `Imp`, with a heap in every assertion. |
+| `existential` | From `{p v} c {q}` for every `v`: `{exists v. p v} c {q}`. |
 | `frame` | From `{p} c {q}`: `{p ** r} c {q ** r}`, when `r` reads no location that `c` writes. |
 
 - **The small axioms** are the four rules on the heap. Each speaks of the cells its command uses and of no other cell; `a`, `v` and `vs` are values that the triple names.
@@ -175,14 +176,12 @@ The triple `{{ p }} c {{ q }}` is `Imp.Pointer.Separation.Valid p c q`: `c`, sta
 Imp.Pointer.Separation.Law.frame
   : forall (p : Imp.Pointer.Assertion) (q : Imp.Pointer.Assertion) (r : Imp.Pointer.Assertion)
       (c : Imp.Pointer),
-      Imp.Pointer.Separation.Valid p c q -> Imp.Pointer.Assertion.Independent r c
-      -> Imp.Pointer.Separation.Valid
-           (Imp.Pointer.Assertion.Conjunction.Separating p r) c
-           (Imp.Pointer.Assertion.Conjunction.Separating q r)
+      ({{ p }} c {{ q }})%imp_pointer -> Imp.Pointer.Assertion.Independent r c
+      -> ({{ p ** r }} c {{ q ** r }})%imp_pointer
 
 Imp.Pointer.Separation.Law.soundness
   : forall (p : Imp.Pointer.Assertion) (c : Imp.Pointer) (q : Imp.Pointer.Assertion),
-      Imp.Pointer.Separation.Derivable p c q -> Imp.Pointer.Separation.Valid p c q
+      Imp.Pointer.Separation.Derivable p c q -> ({{ p }} c {{ q }})%imp_pointer
 ```
 
 ## An example: swapping two cells
@@ -206,10 +205,42 @@ The program swaps the values of the cells that `x` and `y` point to, with `t1` a
 
 Steps 2 and 4 use the cell on the right of `**`, so they first swap the two sides by `commutativity`. The whole derivation is the example `language_all_derives_imp_pointer_swap` in [`test/LanguageAll.v`](../../test/LanguageAll.v), with the locations `0` to `3` for `x`, `y`, `t1` and `t2`.
 
+## Linked lists and their reversal
+
+`Imp.Pointer.Assertion.LinkedList vs e` holds of a heap that is exactly the linked list of the values `vs`, starting at the address `e`:
+
+- **A node** is two cells: the cell at its address holds the value, the next cell holds the address of the next node.
+- **The address `0` ends the list.** The empty list is the address `0` with an empty heap; a node never stands at `0`.
+
+The laws of `LinkedList` stand in `Imp.Pointer.Assertion.Law.linkage`: at the address `0` the list is empty, at any other address it has a first node, and it moves to another heap equivalent to its own, or to another state where its address has the same value.
+
+`Imp.Pointer.reverse i j k` reverses in place the list at the location `i`, with `j` holding the part reversed so far and `k` the next node:
+
+```
+j := 0 ;
+while ~ (i = 0) do
+  k := [i + 1] ; [i + 1] := j ; j := i ; i := k
+end
+```
+
+**`Imp.Pointer.Separation.Law.reversal.derivability`**: when the three locations differ, the rules give the triple from the list of `vs` at `i` to the list of `List.reverse vs` at `j`. **`reversal.validity`** is the same triple, valid by `soundness`.
+
+```
+Imp.Pointer.Separation.Law.reversal.derivability
+  : forall (i : Nat0) (j : Nat0) (k : Nat0) (vs : List Integer),
+      ~ (i = j) -> ~ (j = k) -> ~ (i = k)
+      -> Imp.Pointer.Separation.Derivable
+          (Imp.Pointer.Assertion.LinkedList vs (Imp.Arithmetic.Location i))
+          (Imp.Pointer.reverse i j k)
+          (Imp.Pointer.Assertion.LinkedList (List.reverse vs) (Imp.Arithmetic.Location j))
+```
+
+The loop keeps two lists apart: the list at `i`, not yet reversed, and the list at `j`, reversed so far, whose values together give `List.reverse vs`. A turn of the loop takes the first node off the list at `i` by `existential`, reads and rewrites its second cell by `lookup` and `mutation`, each joined to the rest of the heap by `frame`, and puts the node in front of the list at `j`. The example `language_all_derives_imp_pointer_reverse` in [`test/LanguageAll.v`](../../test/LanguageAll.v) reverses the list `1`, `2`.
+
 ## What it does not say
 
 - **No completeness.** The rules are sound; that they give every valid triple is not proved.
-- **No separating implication**, the magic wand `-*`, and no predicate for a list or a tree in the heap.
+- **No separating implication**, the magic wand `-*`, and no predicate for a tree in the heap.
 - **No pointer type.** An address is an integer, and every integer can be one: `#X + 1` is an address too.
 - **Nothing about stopping.** As in `Imp`, a triple speaks of the runs that stop, and of faults.
 - **Assertions are Rocq propositions.** The side condition of the frame rule is a property of `r`, not a test of which variables a formula names.

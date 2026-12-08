@@ -263,39 +263,47 @@ Proof.
       * intro x.
         modus aequans &bm, &x |- y.
         match &y with | ci | y' end.
-        -- modus aequans &il, &ci |- z.
+        --
+          modus aequans &il, &ci |- z.
           match &z with | e | w end.
           ++ ipso (disjoin &e, _).
-          ++ match &w with | cl ne end.
-              ipso (disjoin _, (conjoin (disjoin &cl, _), &ne)).
-        -- match &y' with | eb | cr end.
-          ++ lemma ne : ~ (Product.first &p = &k).
-              {
-                intro e.
-                leibniz &eb in &e.
-                simpl in &e.
-                leibniz &e in &lk.
-                ex (Ordered.Law.order.strict.irreflexivity &k &lk) quodlibet.
-              }
-              ipso (disjoin _, (conjoin (disjoin _, (disjoin &eb, _)), &ne)).
-          ++ lemma ne : ~ (Product.first &p = &k).
-              {
-                intro e.
-                let proof ka
-                  := &above (Product.first &p)
-                      (Tree.Avl.Law.mapping.preservation.membership Product.first &p &r &cr).
-                leibniz &e in &ka.
-                ex (Order.Partial.Strict.Law.asymmetry &k &bk &lk &ka) quodlibet.
-              }
-              ipso (disjoin _, (conjoin (disjoin _, (disjoin _, &cr)), &ne)).
+          ++
+            match &w with | cl ne end.
+            ipso (disjoin _, (conjoin (disjoin &cl, _), &ne)).
+        --
+          match &y' with | eb | cr end.
+          ++
+            lemma ne : ~ (Product.first &p = &k).
+            {
+              intro e.
+              leibniz &eb in &e.
+              simpl in &e.
+              leibniz &e in &lk.
+              ex (Ordered.Law.order.strict.irreflexivity &k &lk) quodlibet.
+            }
+            ipso (disjoin _, (conjoin (disjoin _, (disjoin &eb, _)), &ne)).
+          ++
+            lemma ne : ~ (Product.first &p = &k).
+            {
+              intro e.
+              let proof ka
+                := &above (Product.first &p)
+                    (Tree.Avl.Law.mapping.preservation.membership Product.first &p &r &cr).
+              leibniz &e in &ka.
+              ex (Order.Partial.Strict.Law.asymmetry &k &bk &lk &ka) quodlibet.
+            }
+            ipso (disjoin _, (conjoin (disjoin _, (disjoin _, &cr)), &ne)).
       * intro x.
         match &x with | e | w end.
-        -- modus aequans &il, (disjoin &e, _) |- ci.
+        --
+          modus aequans &il, (disjoin &e, _) |- ci.
           ipso (modus aequans &bm, (disjoin &ci, _)).
-        -- match &w with | d ne end.
+        --
+          match &w with | d ne end.
           match &d with | cl | d' end.
-          ++ modus aequans &il, (disjoin _, (conjoin &cl, &ne)) |- ci.
-              ipso (modus aequans &bm, (disjoin &ci, _)).
+          ++
+            modus aequans &il, (disjoin _, (conjoin &cl, &ne)) |- ci.
+            ipso (modus aequans &bm, (disjoin &ci, _)).
           ++ ipso (modus aequans &bm, (disjoin _, &d')).
     + let proof ek := modus aequans (Ordered.Law.comparison.equality.specification &k &bk), &c.
       leibniz <- &ek in &below, &above |- *.
@@ -303,7 +311,8 @@ Proof.
       divide et impera.
       * intro x.
         match &x with | cl | x' end.
-        -- lemma ne : ~ (Product.first &p = &k).
+        --
+          lemma ne : ~ (Product.first &p = &k).
           {
             intro e.
             let proof kl
@@ -313,27 +322,31 @@ Proof.
             ex (Ordered.Law.order.strict.irreflexivity &k &kl) quodlibet.
           }
           ipso (disjoin _, (conjoin (disjoin &cl, _), &ne)).
-        -- match &x' with | e | cr end.
+        --
+          match &x' with | e | cr end.
           ++ ipso (disjoin &e, _).
-          ++ lemma ne : ~ (Product.first &p = &k).
-              {
-                intro e.
-                let proof ka
-                  := &above (Product.first &p)
-                      (Tree.Avl.Law.mapping.preservation.membership Product.first &p &r &cr).
-                leibniz &e in &ka.
-                ex (Ordered.Law.order.strict.irreflexivity &k &ka) quodlibet.
-              }
-              ipso (disjoin _, (conjoin (disjoin _, (disjoin _, &cr)), &ne)).
+          ++
+            lemma ne : ~ (Product.first &p = &k).
+            {
+              intro e.
+              let proof ka
+                := &above (Product.first &p)
+                    (Tree.Avl.Law.mapping.preservation.membership Product.first &p &r &cr).
+              leibniz &e in &ka.
+              ex (Ordered.Law.order.strict.irreflexivity &k &ka) quodlibet.
+            }
+            ipso (disjoin _, (conjoin (disjoin _, (disjoin _, &cr)), &ne)).
       * intro x.
         match &x with | e | w end.
         -- ipso (disjoin _, (disjoin &e, _)).
-        -- match &w with | d ne end.
+        --
+          match &w with | d ne end.
           match &d with | cl | d' end.
           ++ ipso (disjoin &cl, _).
-          ++ match &d' with | eb | cr end.
-              ** ex (&ne (congru Product.first, &eb)) quodlibet.
-              ** ipso (disjoin _, (disjoin _, &cr)).
+          ++
+            match &d' with | eb | cr end.
+            ** ex (&ne (congru Product.first, &eb)) quodlibet.
+            ** ipso (disjoin _, (disjoin _, &cr)).
     + let proof gk
         := modus aequans (Ordered.Law.comparison.strict.transposition.specification &k &bk), &c.
       let proof ir := &IHr &or.
@@ -345,7 +358,8 @@ Proof.
       * intro x.
         modus aequans &bm, &x |- y.
         match &y with | cl | y' end.
-        -- lemma ne : ~ (Product.first &p = &k).
+        --
+          lemma ne : ~ (Product.first &p = &k).
           {
             intro e.
             let proof kl
@@ -355,32 +369,40 @@ Proof.
             ex (Order.Partial.Strict.Law.asymmetry &bk &k &gk &kl) quodlibet.
           }
           ipso (disjoin _, (conjoin (disjoin &cl, _), &ne)).
-        -- match &y' with | eb | ci end.
-          ++ lemma ne : ~ (Product.first &p = &k).
-              {
-                intro e.
-                leibniz &eb in &e.
-                simpl in &e.
-                leibniz &e in &gk.
-                ex (Ordered.Law.order.strict.irreflexivity &k &gk) quodlibet.
-              }
-              ipso (disjoin _, (conjoin (disjoin _, (disjoin &eb, _)), &ne)).
-          ++ modus aequans &ir, &ci |- z.
-              match &z with | e | w end.
-              ** ipso (disjoin &e, _).
-              ** match &w with | cr ne end.
-                ipso (disjoin _, (conjoin (disjoin _, (disjoin _, &cr)), &ne)).
+        --
+          match &y' with | eb | ci end.
+          ++
+            lemma ne : ~ (Product.first &p = &k).
+            {
+              intro e.
+              leibniz &eb in &e.
+              simpl in &e.
+              leibniz &e in &gk.
+              ex (Ordered.Law.order.strict.irreflexivity &k &gk) quodlibet.
+            }
+            ipso (disjoin _, (conjoin (disjoin _, (disjoin &eb, _)), &ne)).
+          ++
+            modus aequans &ir, &ci |- z.
+            match &z with | e | w end.
+            ** ipso (disjoin &e, _).
+            **
+              match &w with | cr ne end.
+              ipso (disjoin _, (conjoin (disjoin _, (disjoin _, &cr)), &ne)).
       * intro x.
         match &x with | e | w end.
-        -- modus aequans &ir, (disjoin &e, _) |- ci.
+        --
+          modus aequans &ir, (disjoin &e, _) |- ci.
           ipso (modus aequans &bm, (disjoin _, (disjoin _, &ci))).
-        -- match &w with | d ne end.
+        --
+          match &w with | d ne end.
           match &d with | cl | d' end.
           ++ ipso (modus aequans &bm, (disjoin &cl, _)).
-          ++ match &d' with | eb | cr end.
-              ** ipso (modus aequans &bm, (disjoin _, (disjoin &eb, _))).
-              ** modus aequans &ir, (disjoin _, (conjoin &cr, &ne)) |- ci.
-                ipso (modus aequans &bm, (disjoin _, (disjoin _, &ci))).
+          ++
+            match &d' with | eb | cr end.
+            ** ipso (modus aequans &bm, (disjoin _, (disjoin &eb, _))).
+            **
+              modus aequans &ir, (disjoin _, (conjoin &cr, &ne)) |- ci.
+              ipso (modus aequans &bm, (disjoin _, (disjoin _, &ci))).
 Qed.
 
 End insertion. (* Map.Sorted.Law.tree.insertion *)
@@ -476,33 +498,38 @@ Proof.
       * intro x.
         modus aequans &bm, &x |- y.
         match &y with | ci | y' end.
-        -- modus aequans &il, &ci |- z.
+        --
+          modus aequans &il, &ci |- z.
           match &z with | cl ne end.
           ipso (conjoin (disjoin &cl, _), &ne).
-        -- match &y' with | eb | cr end.
-          ++ lemma ne : ~ (Product.first &p = &k).
-              {
-                intro e.
-                leibniz &eb in &e.
-                simpl in &e.
-                leibniz &e in &lk.
-                ex (Ordered.Law.order.strict.irreflexivity &k &lk) quodlibet.
-              }
-              ipso (conjoin (disjoin _, (disjoin &eb, _)), &ne).
-          ++ lemma ne : ~ (Product.first &p = &k).
-              {
-                intro e.
-                let proof ka
-                  := &above (Product.first &p)
-                      (Tree.Avl.Law.mapping.preservation.membership Product.first &p &r &cr).
-                leibniz &e in &ka.
-                ex (Order.Partial.Strict.Law.asymmetry &k &bk &lk &ka) quodlibet.
-              }
-              ipso (conjoin (disjoin _, (disjoin _, &cr)), &ne).
+        --
+          match &y' with | eb | cr end.
+          ++
+            lemma ne : ~ (Product.first &p = &k).
+            {
+              intro e.
+              leibniz &eb in &e.
+              simpl in &e.
+              leibniz &e in &lk.
+              ex (Ordered.Law.order.strict.irreflexivity &k &lk) quodlibet.
+            }
+            ipso (conjoin (disjoin _, (disjoin &eb, _)), &ne).
+          ++
+            lemma ne : ~ (Product.first &p = &k).
+            {
+              intro e.
+              let proof ka
+                := &above (Product.first &p)
+                    (Tree.Avl.Law.mapping.preservation.membership Product.first &p &r &cr).
+              leibniz &e in &ka.
+              ex (Order.Partial.Strict.Law.asymmetry &k &bk &lk &ka) quodlibet.
+            }
+            ipso (conjoin (disjoin _, (disjoin _, &cr)), &ne).
       * intro x.
         match &x with | d ne end.
         match &d with | cl | d' end.
-        -- modus aequans &il, (conjoin &cl, &ne) |- ci.
+        --
+          modus aequans &il, (conjoin &cl, &ne) |- ci.
           ipso (modus aequans &bm, (disjoin &ci, _)).
         -- ipso (modus aequans &bm, (disjoin _, &d')).
     + let proof ek := modus aequans (Ordered.Law.comparison.equality.specification &k &bk), &c.
@@ -512,7 +539,8 @@ Proof.
       * intro x.
         modus aequans &jm, &x |- y.
         match &y with | cl | cr end.
-        -- lemma ne : ~ (Product.first &p = &k).
+        --
+          lemma ne : ~ (Product.first &p = &k).
           {
             intro e.
             let proof kl
@@ -522,7 +550,8 @@ Proof.
             ex (Ordered.Law.order.strict.irreflexivity &k &kl) quodlibet.
           }
           ipso (conjoin (disjoin &cl, _), &ne).
-        -- lemma ne : ~ (Product.first &p = &k).
+        --
+          lemma ne : ~ (Product.first &p = &k).
           {
             intro e.
             let proof ka
@@ -536,7 +565,8 @@ Proof.
         match &x with | d ne end.
         match &d with | cl | d' end.
         -- ipso (modus aequans &jm, (disjoin &cl, _)).
-        -- match &d' with | eb | cr end.
+        --
+          match &d' with | eb | cr end.
           ++ ex (&ne (congru Product.first, &eb)) quodlibet.
           ++ ipso (modus aequans &jm, (disjoin _, &cr)).
     + let proof gk
@@ -550,7 +580,8 @@ Proof.
       * intro x.
         modus aequans &bm, &x |- y.
         match &y with | cl | y' end.
-        -- lemma ne : ~ (Product.first &p = &k).
+        --
+          lemma ne : ~ (Product.first &p = &k).
           {
             intro e.
             let proof kl
@@ -560,27 +591,32 @@ Proof.
             ex (Order.Partial.Strict.Law.asymmetry &bk &k &gk &kl) quodlibet.
           }
           ipso (conjoin (disjoin &cl, _), &ne).
-        -- match &y' with | eb | ci end.
-          ++ lemma ne : ~ (Product.first &p = &k).
-              {
-                intro e.
-                leibniz &eb in &e.
-                simpl in &e.
-                leibniz &e in &gk.
-                ex (Ordered.Law.order.strict.irreflexivity &k &gk) quodlibet.
-              }
-              ipso (conjoin (disjoin _, (disjoin &eb, _)), &ne).
-          ++ modus aequans &ir, &ci |- z.
-              match &z with | cr ne end.
-              ipso (conjoin (disjoin _, (disjoin _, &cr)), &ne).
+        --
+          match &y' with | eb | ci end.
+          ++
+            lemma ne : ~ (Product.first &p = &k).
+            {
+              intro e.
+              leibniz &eb in &e.
+              simpl in &e.
+              leibniz &e in &gk.
+              ex (Ordered.Law.order.strict.irreflexivity &k &gk) quodlibet.
+            }
+            ipso (conjoin (disjoin _, (disjoin &eb, _)), &ne).
+          ++
+            modus aequans &ir, &ci |- z.
+            match &z with | cr ne end.
+            ipso (conjoin (disjoin _, (disjoin _, &cr)), &ne).
       * intro x.
         match &x with | d ne end.
         match &d with | cl | d' end.
         -- ipso (modus aequans &bm, (disjoin &cl, _)).
-        -- match &d' with | eb | cr end.
+        --
+          match &d' with | eb | cr end.
           ++ ipso (modus aequans &bm, (disjoin _, (disjoin &eb, _))).
-          ++ modus aequans &ir, (conjoin &cr, &ne) |- ci.
-              ipso (modus aequans &bm, (disjoin _, (disjoin _, &ci))).
+          ++
+            modus aequans &ir, (conjoin &cr, &ne) |- ci.
+            ipso (modus aequans &bm, (disjoin _, (disjoin _, &ci))).
 Qed.
 
 End removal. (* Map.Sorted.Law.tree.removal *)
@@ -626,15 +662,18 @@ Proof.
       * intro d.
         match &d with | cl | d' end.
         -- ipso (modus aequans (&IHl &ol), &cl).
-        -- match &d' with | eb | cr end.
-          ++ let proof ek : &k = &bk := congru Product.first, &eb.
-              leibniz &ek in &lk.
-              ex (Ordered.Law.order.strict.irreflexivity &bk &lk) quodlibet.
-          ++ let proof gk
-                := &above &k
-                    (Tree.Avl.Law.mapping.preservation.membership
-                      Product.first (Product.introduction &k &v) &r &cr).
-              ex (Order.Partial.Strict.Law.asymmetry &k &bk &lk &gk) quodlibet.
+        --
+          match &d' with | eb | cr end.
+          ++
+            let proof ek : &k = &bk := congru Product.first, &eb.
+            leibniz &ek in &lk.
+            ex (Ordered.Law.order.strict.irreflexivity &bk &lk) quodlibet.
+          ++
+            let proof gk
+              := &above &k
+                  (Tree.Avl.Law.mapping.preservation.membership
+                    Product.first (Product.introduction &k &v) &r &cr).
+            ex (Order.Partial.Strict.Law.asymmetry &k &bk &lk &gk) quodlibet.
     + let proof ek := modus aequans (Ordered.Law.comparison.equality.specification &k &bk), &c.
       leibniz <- &ek in &al, &ar |- *.
       modus aequans (Tree.Binary.Law.quantification.all.specification _ _), &al |- below.
@@ -646,20 +685,24 @@ Proof.
         ipso (disjoin _, (disjoin (Identity.reflexivity _), _)).
       * intro d.
         match &d with | cl | d' end.
-        -- let proof lk
-            := &below &k
-                (Tree.Avl.Law.mapping.preservation.membership
-                  Product.first (Product.introduction &k &v) &l &cl).
+        --
+          let proof lk
+          := &below &k
+              (Tree.Avl.Law.mapping.preservation.membership
+                Product.first (Product.introduction &k &v) &l &cl).
           ex (Ordered.Law.order.strict.irreflexivity &k &lk) quodlibet.
-        -- match &d' with | eb | cr end.
-          ++ let proof ev : &v = &bv := congru Product.second, &eb.
-              leibniz &ev in |- *.
-              quod idem est.
-          ++ let proof gk
-                := &above &k
-                    (Tree.Avl.Law.mapping.preservation.membership
-                      Product.first (Product.introduction &k &v) &r &cr).
-              ex (Ordered.Law.order.strict.irreflexivity &k &gk) quodlibet.
+        --
+          match &d' with | eb | cr end.
+          ++
+            let proof ev : &v = &bv := congru Product.second, &eb.
+            leibniz &ev in |- *.
+            quod idem est.
+          ++
+            let proof gk
+              := &above &k
+                  (Tree.Avl.Law.mapping.preservation.membership
+                    Product.first (Product.introduction &k &v) &r &cr).
+            ex (Ordered.Law.order.strict.irreflexivity &k &gk) quodlibet.
     + modus aequans (Tree.Binary.Law.quantification.all.specification _ _), &al |- below.
       let proof gk
         := modus aequans (Ordered.Law.comparison.strict.transposition.specification &k &bk), &c.
@@ -668,15 +711,18 @@ Proof.
         ipso (disjoin _, (disjoin _, (modus aequans (&IHr &or), &e))).
       * intro d.
         match &d with | cl | d' end.
-        -- let proof lk
-            := &below &k
-                (Tree.Avl.Law.mapping.preservation.membership
-                  Product.first (Product.introduction &k &v) &l &cl).
+        --
+          let proof lk
+          := &below &k
+              (Tree.Avl.Law.mapping.preservation.membership
+                Product.first (Product.introduction &k &v) &l &cl).
           ex (Order.Partial.Strict.Law.asymmetry &bk &k &gk &lk) quodlibet.
-        -- match &d' with | eb | cr end.
-          ++ let proof ek : &k = &bk := congru Product.first, &eb.
-              leibniz &ek in &gk.
-              ex (Ordered.Law.order.strict.irreflexivity &bk &gk) quodlibet.
+        --
+          match &d' with | eb | cr end.
+          ++
+            let proof ek : &k = &bk := congru Product.first, &eb.
+            leibniz &ek in &gk.
+            ex (Ordered.Law.order.strict.irreflexivity &bk &gk) quodlibet.
           ++ ipso (modus aequans (&IHr &or), &cr).
 Qed.
 
@@ -747,7 +793,7 @@ Local Lemma inferior_cut
         /\ (Tree.Avl.Measured (Tree.Avl.map Product.first u)
             -> Tree.Avl.Balanced (Tree.Avl.map Product.first u)
             -> Tree.Avl.Measured (Tree.Avl.map Product.first w)
-               /\ Tree.Avl.Balanced (Tree.Avl.map Product.first w))
+              /\ Tree.Avl.Balanced (Tree.Avl.map Product.first w))
         /\ (forall (p : Product K V),
               Tree.Binary.Contains p (Tree.Avl.convert.into.tree w)
               <-> Tree.Binary.Contains p (Tree.Avl.convert.into.tree u)
@@ -780,7 +826,7 @@ Proof.
       : Tree.Avl.Measured (Tree.Avl.map Product.first &u)
         -> Tree.Avl.Balanced (Tree.Avl.map Product.first &u)
         -> Tree.Avl.Measured (Tree.Avl.map Product.first &s2)
-           /\ Tree.Avl.Balanced (Tree.Avl.map Product.first &s2).
+          /\ Tree.Avl.Balanced (Tree.Avl.map Product.first &s2).
     {
       intros mu bu.
       let proof sm'
@@ -844,7 +890,7 @@ Proof.
         : Tree.Avl.Measured (Tree.Avl.map Product.first &u)
           -> Tree.Avl.Balanced (Tree.Avl.map Product.first &u)
           -> Tree.Avl.Measured (Tree.Avl.map Product.first (insert &compare &kq &vq &s2))
-             /\ Tree.Avl.Balanced (Tree.Avl.map Product.first (insert &compare &kq &vq &s2)).
+            /\ Tree.Avl.Balanced (Tree.Avl.map Product.first (insert &compare &kq &vq &s2)).
       {
         intros mu bu.
         match (&shape &mu &bu) with | m2 b2 end.
@@ -932,7 +978,7 @@ Proof.
       : Tree.Avl.Measured (Tree.Avl.map Product.first &u)
         -> Tree.Avl.Balanced (Tree.Avl.map Product.first &u)
         -> Tree.Avl.Measured (Tree.Avl.map Product.first &s2)
-           /\ Tree.Avl.Balanced (Tree.Avl.map Product.first &s2).
+          /\ Tree.Avl.Balanced (Tree.Avl.map Product.first &s2).
     {
       intros mu bu.
       let proof sm'
@@ -986,7 +1032,7 @@ Proof.
       : Tree.Avl.Measured (Tree.Avl.map Product.first &u)
         -> Tree.Avl.Balanced (Tree.Avl.map Product.first &u)
         -> Tree.Avl.Measured (Tree.Avl.map Product.first &u)
-           /\ Tree.Avl.Balanced (Tree.Avl.map Product.first &u).
+          /\ Tree.Avl.Balanced (Tree.Avl.map Product.first &u).
     {
       intros mu bu.
       ipso (conjoin &mu, &bu).
@@ -1015,7 +1061,7 @@ Local Lemma superior_cut
         /\ (Tree.Avl.Measured (Tree.Avl.map Product.first u)
             -> Tree.Avl.Balanced (Tree.Avl.map Product.first u)
             -> Tree.Avl.Measured (Tree.Avl.map Product.first w)
-               /\ Tree.Avl.Balanced (Tree.Avl.map Product.first w))
+              /\ Tree.Avl.Balanced (Tree.Avl.map Product.first w))
         /\ (forall (p : Product K V),
               Tree.Binary.Contains p (Tree.Avl.convert.into.tree w)
               <-> Tree.Binary.Contains p (Tree.Avl.convert.into.tree u)
@@ -1048,7 +1094,7 @@ Proof.
       : Tree.Avl.Measured (Tree.Avl.map Product.first &u)
         -> Tree.Avl.Balanced (Tree.Avl.map Product.first &u)
         -> Tree.Avl.Measured (Tree.Avl.map Product.first &s1)
-           /\ Tree.Avl.Balanced (Tree.Avl.map Product.first &s1).
+          /\ Tree.Avl.Balanced (Tree.Avl.map Product.first &s1).
     {
       intros mu bu.
       let proof sm'
@@ -1112,7 +1158,7 @@ Proof.
         : Tree.Avl.Measured (Tree.Avl.map Product.first &u)
           -> Tree.Avl.Balanced (Tree.Avl.map Product.first &u)
           -> Tree.Avl.Measured (Tree.Avl.map Product.first (insert &compare &kq &vq &s1))
-             /\ Tree.Avl.Balanced (Tree.Avl.map Product.first (insert &compare &kq &vq &s1)).
+            /\ Tree.Avl.Balanced (Tree.Avl.map Product.first (insert &compare &kq &vq &s1)).
       {
         intros mu bu.
         match (&shape &mu &bu) with | m1 b1 end.
@@ -1200,7 +1246,7 @@ Proof.
       : Tree.Avl.Measured (Tree.Avl.map Product.first &u)
         -> Tree.Avl.Balanced (Tree.Avl.map Product.first &u)
         -> Tree.Avl.Measured (Tree.Avl.map Product.first &s1)
-           /\ Tree.Avl.Balanced (Tree.Avl.map Product.first &s1).
+          /\ Tree.Avl.Balanced (Tree.Avl.map Product.first &s1).
     {
       intros mu bu.
       let proof sm'
@@ -1254,7 +1300,7 @@ Proof.
       : Tree.Avl.Measured (Tree.Avl.map Product.first &u)
         -> Tree.Avl.Balanced (Tree.Avl.map Product.first &u)
         -> Tree.Avl.Measured (Tree.Avl.map Product.first &u)
-           /\ Tree.Avl.Balanced (Tree.Avl.map Product.first &u).
+          /\ Tree.Avl.Balanced (Tree.Avl.map Product.first &u).
     {
       intros mu bu.
       ipso (conjoin &mu, &bu).
@@ -1428,7 +1474,7 @@ Definition find := fun {K : Type} {compare : K -> K -> Comparison} {V : Type} (k
  *   Sorted compare V -> Option (Product K V)]
  *)
 Definition minimum := fun {K : Type} {compare : K -> K -> Comparison} {V : Type}
-                       (m : Sorted compare V) .
+                      (m : Sorted compare V) .
   Tree.Avl.minimum (convert.into.avl m).
 
 (* The pair with the greatest key; [None] on the empty map. *)
@@ -1437,7 +1483,7 @@ Definition minimum := fun {K : Type} {compare : K -> K -> Comparison} {V : Type}
  *   Sorted compare V -> Option (Product K V)]
  *)
 Definition maximum := fun {K : Type} {compare : K -> K -> Comparison} {V : Type}
-                       (m : Sorted compare V) .
+                      (m : Sorted compare V) .
   Tree.Avl.maximum (convert.into.avl m).
 
 (* The pair whose key is the greatest at or below [k]; [None] where every key
@@ -1448,7 +1494,7 @@ Definition maximum := fun {K : Type} {compare : K -> K -> Comparison} {V : Type}
  *   K -> Sorted compare V -> Option (Product K V)]
  *)
 Definition floor := fun {K : Type} {compare : K -> K -> Comparison} {V : Type} (k : K)
-                     (m : Sorted compare V) .
+                    (m : Sorted compare V) .
   Tree.Avl.floor compare Product.first k (convert.into.avl m).
 
 (* The pair whose key is the least at or above [k]; [None] where every key is
@@ -1459,7 +1505,7 @@ Definition floor := fun {K : Type} {compare : K -> K -> Comparison} {V : Type} (
  *   K -> Sorted compare V -> Option (Product K V)]
  *)
 Definition ceiling := fun {K : Type} {compare : K -> K -> Comparison} {V : Type} (k : K)
-                       (m : Sorted compare V) .
+                      (m : Sorted compare V) .
   Tree.Avl.ceiling compare Product.first k (convert.into.avl m).
 
 Module test. (* Map.Sorted.test *)
@@ -2612,12 +2658,14 @@ Proof.
           leibniz &kj in |- *.
           leibniz &kj in &i.
           divide et impera.
-          -- intro h.
+          --
+            intro h.
             modus aequans &i, &h |- both.
             match &both with | fr _ end.
             leibniz (removal.absence &j &acc) in &fr.
             ex &fr quodlibet.
-          -- intro h.
+          --
+            intro h.
             match &h with | _ every end.
             let proof pu := &every &u (disjoin (refl (Product.introduction &j &u)), _).
             leibniz &c in &pu.
@@ -2626,7 +2674,8 @@ Proof.
           let proof same := removal.independence &k &j &acc &nkj.
           leibniz &same in &i.
           divide et impera.
-          -- intro h.
+          --
+            intro h.
             modus aequans &i, &h |- both.
             match &both with | fa rest end.
             lemma every
@@ -2642,7 +2691,8 @@ Proof.
               - ipso (&rest &w &mk).
             }
             ipso (conjoin &fa, &every).
-          -- intro h.
+          --
+            intro h.
             match &h with | fa every end.
             lemma rest
               : forall (w : &V),

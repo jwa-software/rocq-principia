@@ -165,8 +165,8 @@ Definition compare := fun {A : Type} {B : Type}
  *    (A -> A -> Comparison) -> (B -> B -> Comparison) -> Product A B -> Product A B -> Prop]
  *)
 Definition LessThan := fun {A : Type} {B : Type}
-                       (compareA : A -> A -> Comparison) (compareB : B -> B -> Comparison)
-                       (p : Product A B) (q : Product A B) .
+                      (compareA : A -> A -> Comparison) (compareB : B -> B -> Comparison)
+                      (p : Product A B) (q : Product A B) .
   compare compareA compareB p q = Comparison.Less.
 
 Module Law. (* Product.Law *)

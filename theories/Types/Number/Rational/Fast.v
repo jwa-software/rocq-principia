@@ -98,17 +98,17 @@ Proof.
   simpl Nat0.Fast.convert.into.nat0 in &cd.
   let proof exact
     := Nat0.Law.divide.nat.exact.specification
-         (Nat.Fast.convert.into.nat &d)
-         (Nat0.gcd.nat (Integer.abs (Bin.Signed.convert.into.integer &n))
-           (Nat.Fast.convert.into.nat &d))
-         (Nat0.Law.gcd.nat.right.divisibility
-           (Integer.abs (Bin.Signed.convert.into.integer &n)) (Nat.Fast.convert.into.nat &d)).
+        (Nat.Fast.convert.into.nat &d)
+        (Nat0.gcd.nat (Integer.abs (Bin.Signed.convert.into.integer &n))
+          (Nat.Fast.convert.into.nat &d))
+        (Nat0.Law.gcd.nat.right.divisibility
+          (Integer.abs (Bin.Signed.convert.into.integer &n)) (Nat.Fast.convert.into.nat &d)).
   leibniz <- &common in &cd.
   leibniz &cd in &exact.
   let proof quotient := Nat0.Law.positive.injectivity &exact.
   let proof lowest
     := Integer.Law.division.exhaustiveness
-         (Bin.Signed.convert.into.integer &n) (Nat.Fast.convert.into.nat &d).
+        (Bin.Signed.convert.into.integer &n) (Nat.Fast.convert.into.nat &d).
   leibniz &quotient in &lowest.
   leibniz &common in &lowest.
   lemma truth
@@ -169,8 +169,8 @@ Definition make := fun (n : Bin.Signed) (d : Nat.Fast) .
             fun (ed : (Nat0.Fast.Positive d /. g)%nat0_fast = Nat0.Fast.Positive d') .
               Rational.Fast.introduction (n /. g)%b d'
                 (match Nat0.Fast.coprime (Bin.Signed.abs (n /. g)%b) (Nat0.Fast.Positive d')
-                   as b return Assert b -> Assert b
-                 with
+                  as b return Assert b -> Assert b
+                with
                  | true  => fun (_ : Assert true) . I
                  | false => fun (p : Assert false) . p
                  end (making.irreducibility n d g d' eg ed))
@@ -324,23 +324,23 @@ Definition numeral := fun (x : Fast) .
   in
   let strip
     := fix strip (u : Literal.DEC.Unsigned) : Literal.DEC.Unsigned :=
-         match u with
-         | Literal.DEC.Unsigned.End      => Literal.DEC.Unsigned.End
-         | Literal.DEC.Unsigned.Zero u'  =>
-             match strip u' with
-             | Literal.DEC.Unsigned.End => Literal.DEC.Unsigned.End
-             | v                        => Literal.DEC.Unsigned.Zero v
-             end
-         | Literal.DEC.Unsigned.One u'   => Literal.DEC.Unsigned.One (strip u')
-         | Literal.DEC.Unsigned.Two u'   => Literal.DEC.Unsigned.Two (strip u')
-         | Literal.DEC.Unsigned.Three u' => Literal.DEC.Unsigned.Three (strip u')
-         | Literal.DEC.Unsigned.Four u'  => Literal.DEC.Unsigned.Four (strip u')
-         | Literal.DEC.Unsigned.Five u'  => Literal.DEC.Unsigned.Five (strip u')
-         | Literal.DEC.Unsigned.Six u'   => Literal.DEC.Unsigned.Six (strip u')
-         | Literal.DEC.Unsigned.Seven u' => Literal.DEC.Unsigned.Seven (strip u')
-         | Literal.DEC.Unsigned.Eight u' => Literal.DEC.Unsigned.Eight (strip u')
-         | Literal.DEC.Unsigned.Nine u'  => Literal.DEC.Unsigned.Nine (strip u')
-         end
+        match u with
+        | Literal.DEC.Unsigned.End      => Literal.DEC.Unsigned.End
+        | Literal.DEC.Unsigned.Zero u'  =>
+            match strip u' with
+            | Literal.DEC.Unsigned.End => Literal.DEC.Unsigned.End
+            | v                        => Literal.DEC.Unsigned.Zero v
+            end
+        | Literal.DEC.Unsigned.One u'   => Literal.DEC.Unsigned.One (strip u')
+        | Literal.DEC.Unsigned.Two u'   => Literal.DEC.Unsigned.Two (strip u')
+        | Literal.DEC.Unsigned.Three u' => Literal.DEC.Unsigned.Three (strip u')
+        | Literal.DEC.Unsigned.Four u'  => Literal.DEC.Unsigned.Four (strip u')
+        | Literal.DEC.Unsigned.Five u'  => Literal.DEC.Unsigned.Five (strip u')
+        | Literal.DEC.Unsigned.Six u'   => Literal.DEC.Unsigned.Six (strip u')
+        | Literal.DEC.Unsigned.Seven u' => Literal.DEC.Unsigned.Seven (strip u')
+        | Literal.DEC.Unsigned.Eight u' => Literal.DEC.Unsigned.Eight (strip u')
+        | Literal.DEC.Unsigned.Nine u'  => Literal.DEC.Unsigned.Nine (strip u')
+        end
   in
   match (Nat0.Fast.Positive power %. denominator x)%nat0_fast with
   | Nat0.Fast.Positive _ => None
@@ -351,7 +351,7 @@ Definition numeral := fun (x : Fast) .
       let integer := Nat0.Fast.convert.into.dec (scaled /. power)%nat0_fast in
       let fraction
         := match Nat0.Fast.convert.into.dec (Nat0.Fast.Positive power + scaled %. power)%nat0_fast
-           with
+          with
            | Literal.DEC.Unsigned.One u => strip u
            | _                          => Literal.DEC.Unsigned.End
            end
@@ -466,9 +466,9 @@ Proof.
   intro x.
   let proof retraction
     := Rational.Law.making.retraction
-         (Rational.introduction
-           (Bin.Signed.convert.into.integer (Fast.numerator &x))
-           (Nat.Fast.convert.into.nat (Fast.denominator &x)) (conversion.lowest &x)).
+        (Rational.introduction
+          (Bin.Signed.convert.into.integer (Fast.numerator &x))
+          (Nat.Fast.convert.into.nat (Fast.denominator &x)) (conversion.lowest &x)).
   simpl Rational.numerator, Rational.denominator in &retraction.
   simpl convert.into.rational in |- *.
   leibniz &retraction in |- *.
@@ -484,9 +484,9 @@ Proof.
   intro x.
   let proof retraction
     := Rational.Law.making.retraction
-         (Rational.introduction
-           (Bin.Signed.convert.into.integer (Fast.numerator &x))
-           (Nat.Fast.convert.into.nat (Fast.denominator &x)) (conversion.lowest &x)).
+        (Rational.introduction
+          (Bin.Signed.convert.into.integer (Fast.numerator &x))
+          (Nat.Fast.convert.into.nat (Fast.denominator &x)) (conversion.lowest &x)).
   simpl Rational.numerator, Rational.denominator in &retraction.
   simpl convert.into.rational in |- *.
   leibniz &retraction in |- *.
@@ -529,31 +529,31 @@ Proof.
         (eg : Nat0.Fast.gcd (Bin.Signed.abs &n) (Nat0.Fast.Positive &d) = c),
         convert.into.rational
           (match c as c'
-             return Nat0.Fast.gcd (Bin.Signed.abs &n) (Nat0.Fast.Positive &d) = c' -> Fast
-           with
+            return Nat0.Fast.gcd (Bin.Signed.abs &n) (Nat0.Fast.Positive &d) = c' -> Fast
+          with
            | Nat0.Fast.Zero       =>
-               fun (_ : Nat0.Fast.gcd (Bin.Signed.abs &n) (Nat0.Fast.Positive &d)
-                        = Nat0.Fast.Zero) .
-                 Zero
+              fun (_ : Nat0.Fast.gcd (Bin.Signed.abs &n) (Nat0.Fast.Positive &d)
+                      = Nat0.Fast.Zero) .
+                Zero
            | Nat0.Fast.Positive g =>
-               fun (eg' : Nat0.Fast.gcd (Bin.Signed.abs &n) (Nat0.Fast.Positive &d)
-                          = Nat0.Fast.Positive g) .
-                 match (Nat0.Fast.Positive &d /. g)%nat0_fast as c'
-                   return (Nat0.Fast.Positive &d /. g)%nat0_fast = c' -> Fast
-                 with
-                 | Nat0.Fast.Zero        =>
-                     fun (_ : (Nat0.Fast.Positive &d /. g)%nat0_fast = Nat0.Fast.Zero) . Zero
-                 | Nat0.Fast.Positive d' =>
-                     fun (ed : (Nat0.Fast.Positive &d /. g)%nat0_fast = Nat0.Fast.Positive d') .
-                       Rational.Fast.introduction (&n /. g)%b d'
-                         (match Nat0.Fast.coprime
-                                  (Bin.Signed.abs (&n /. g)%b) (Nat0.Fast.Positive d')
-                            as b return Assert b -> Assert b
-                          with
-                          | true  => fun (_ : Assert true) . I
-                          | false => fun (p : Assert false) . p
-                          end (making.irreducibility &n &d g d' eg' ed))
-                 end (Identity.reflexivity (Nat0.Fast.Positive &d /. g)%nat0_fast)
+              fun (eg' : Nat0.Fast.gcd (Bin.Signed.abs &n) (Nat0.Fast.Positive &d)
+                        = Nat0.Fast.Positive g) .
+                match (Nat0.Fast.Positive &d /. g)%nat0_fast as c'
+                  return (Nat0.Fast.Positive &d /. g)%nat0_fast = c' -> Fast
+                with
+                | Nat0.Fast.Zero        =>
+                    fun (_ : (Nat0.Fast.Positive &d /. g)%nat0_fast = Nat0.Fast.Zero) . Zero
+                | Nat0.Fast.Positive d' =>
+                    fun (ed : (Nat0.Fast.Positive &d /. g)%nat0_fast = Nat0.Fast.Positive d') .
+                      Rational.Fast.introduction (&n /. g)%b d'
+                        (match Nat0.Fast.coprime
+                                (Bin.Signed.abs (&n /. g)%b) (Nat0.Fast.Positive d')
+                          as b return Assert b -> Assert b
+                        with
+                         | true  => fun (_ : Assert true) . I
+                         | false => fun (p : Assert false) . p
+                         end (making.irreducibility &n &d g d' eg' ed))
+                end (Identity.reflexivity (Nat0.Fast.Positive &d /. g)%nat0_fast)
            end eg)
         = Rational.make (Bin.Signed.convert.into.integer &n) (Nat.Fast.convert.into.nat &d).
   {
@@ -573,32 +573,32 @@ Proof.
     simpl Nat0.Fast.convert.into.nat0 in &cg.
     let proof below
       := Nat0.Law.gcd.right.divisibility
-           (Integer.abs (Bin.Signed.convert.into.integer &n))
-           (Nat0.Positive (Nat.Fast.convert.into.nat &d)).
+          (Integer.abs (Bin.Signed.convert.into.integer &n))
+          (Nat0.Positive (Nat.Fast.convert.into.nat &d)).
     leibniz &cg in &below.
     let proof above
       := Nat0.Law.gcd.left.divisibility
-           (Integer.abs (Bin.Signed.convert.into.integer &n))
-           (Nat0.Positive (Nat.Fast.convert.into.nat &d)).
+          (Integer.abs (Bin.Signed.convert.into.integer &n))
+          (Nat0.Positive (Nat.Fast.convert.into.nat &d)).
     leibniz &cg in &above.
     lemma inner
       : forall (c : Nat0.Fast) (ed : (Nat0.Fast.Positive &d /. &g)%nat0_fast = c),
           convert.into.rational
             (match c as c'
-               return (Nat0.Fast.Positive &d /. &g)%nat0_fast = c' -> Fast
-             with
+              return (Nat0.Fast.Positive &d /. &g)%nat0_fast = c' -> Fast
+            with
              | Nat0.Fast.Zero        =>
-                 fun (_ : (Nat0.Fast.Positive &d /. &g)%nat0_fast = Nat0.Fast.Zero) . Zero
+                fun (_ : (Nat0.Fast.Positive &d /. &g)%nat0_fast = Nat0.Fast.Zero) . Zero
              | Nat0.Fast.Positive d' =>
-                 fun (ed' : (Nat0.Fast.Positive &d /. &g)%nat0_fast = Nat0.Fast.Positive d') .
-                   Rational.Fast.introduction (&n /. &g)%b d'
-                     (match Nat0.Fast.coprime
-                              (Bin.Signed.abs (&n /. &g)%b) (Nat0.Fast.Positive d')
-                        as b return Assert b -> Assert b
-                      with
-                      | true  => fun (_ : Assert true) . I
-                      | false => fun (p : Assert false) . p
-                      end (making.irreducibility &n &d &g d' &eg ed'))
+                fun (ed' : (Nat0.Fast.Positive &d /. &g)%nat0_fast = Nat0.Fast.Positive d') .
+                  Rational.Fast.introduction (&n /. &g)%b d'
+                    (match Nat0.Fast.coprime
+                            (Bin.Signed.abs (&n /. &g)%b) (Nat0.Fast.Positive d')
+                      as b return Assert b -> Assert b
+                    with
+                     | true  => fun (_ : Assert true) . I
+                     | false => fun (p : Assert false) . p
+                     end (making.irreducibility &n &d &g d' &eg ed'))
              end ed)
           = Rational.make (Bin.Signed.convert.into.integer &n) (Nat.Fast.convert.into.nat &d).
     {
@@ -609,7 +609,7 @@ Proof.
       simpl Nat0.Fast.convert.into.nat0 in &cd.
       let proof f
         := Nat0.Law.division.nat.quotient.positivity
-             (Nat.Fast.convert.into.nat &d) (Nat.Fast.convert.into.nat &g) &below &cd.
+            (Nat.Fast.convert.into.nat &d) (Nat.Fast.convert.into.nat &g) &below &cd.
       ex &f quodlibet.
     + congru Nat0.Fast.convert.into.nat0, &ed |- cd.
       leibniz (Nat0.Fast.Law.conversion.division (Nat0.Fast.Positive &d) &g) in &cd.
@@ -619,8 +619,8 @@ Proof.
       leibniz (Bin.Signed.Law.conversion.division &n &g) in |- *.
       let proof whole
         := Nat0.Law.division.exactness
-             (Nat0.Positive (Nat.Fast.convert.into.nat &d)) (Nat.Fast.convert.into.nat &g)
-             &below.
+            (Nat0.Positive (Nat.Fast.convert.into.nat &d)) (Nat.Fast.convert.into.nat &g)
+            &below.
       leibniz &cd in &whole.
       simpl Nat0.mul in &whole.
       let proof product := Nat0.Law.positive.injectivity &whole.
@@ -628,15 +628,15 @@ Proof.
                 (Nat.Fast.convert.into.nat &d') (Nat.Fast.convert.into.nat &g)) in &product.
       let proof part
         := Integer.Law.division.exactness
-             (Bin.Signed.convert.into.integer &n) (Nat.Fast.convert.into.nat &g) &above.
+            (Bin.Signed.convert.into.integer &n) (Nat.Fast.convert.into.nat &g) &above.
       leibniz (Integer.Law.multiplication.commutativity
                 (Bin.Signed.convert.into.integer &n /. Nat.Fast.convert.into.nat &g)%z
                 (Integer.Positive (Nat.Fast.convert.into.nat &g))) in &part.
       let proof scaling
         := Rational.Law.making.invariance
-             (Bin.Signed.convert.into.integer &n /. Nat.Fast.convert.into.nat &g)%z
-             (Nat.Fast.convert.into.nat &d')
-             (Nat.Fast.convert.into.nat &g).
+            (Bin.Signed.convert.into.integer &n /. Nat.Fast.convert.into.nat &g)%z
+            (Nat.Fast.convert.into.nat &d')
+            (Nat.Fast.convert.into.nat &g).
       leibniz &part, &product in &scaling.
       ipso (symm &scaling).
     }
@@ -843,8 +843,8 @@ Proof.
           <- (conversion.denominator &x), <- (conversion.denominator &y) in |- *.
   let proof b
     := Bin.Signed.Law.conversion.order
-         (Fast.numerator &x * Bin.Signed.Positive (Fast.denominator &y))%b
-         (Fast.numerator &y * Bin.Signed.Positive (Fast.denominator &x))%b.
+        (Fast.numerator &x * Bin.Signed.Positive (Fast.denominator &y))%b
+        (Fast.numerator &y * Bin.Signed.Positive (Fast.denominator &x))%b.
   leibniz (Bin.Signed.Law.conversion.multiplication
             (Fast.numerator &x) (Bin.Signed.Positive (Fast.denominator &y))),
           (Bin.Signed.Law.conversion.multiplication

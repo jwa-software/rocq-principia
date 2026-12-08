@@ -977,7 +977,7 @@ Instance Ascii_String_iterable
   {| Iterable.State := List Ascii
    ; Iterable.seed := fun (s : String) . convert.into.list s
    ; Iterable.iterator :=
-       {| Iterator.next := fun (l : List Ascii) . List.pop l ; Iterator.wf := List.wf |} |}.
+      {| Iterator.next := fun (l : List Ascii) . List.pop l ; Iterator.wf := List.wf |} |}.
 
 Module Law. (* Ascii.String.Law *)
 
@@ -1113,7 +1113,7 @@ Proof.
   simpl conversion.dec.digits, convert.from.dec, convert.into.list in |- *.
   match &d with
   | | d' by IH | d' by IH | d' by IH | d' by IH | d' by IH
-    | d' by IH | d' by IH | d' by IH | d' by IH | d' by IH
+  | d' by IH | d' by IH | d' by IH | d' by IH | d' by IH
   end per Literal.DEC.Unsigned.induction.
   - quod idem est.
   - simpl in |- *. leibniz &IH in |- *. quod idem est.

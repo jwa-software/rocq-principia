@@ -431,7 +431,7 @@ Lemma tabulation
       Date.day.number (year's.january.fourth (y + 1)%nat_fast) /. Weekday.days.in'.week
       = Date.day.number (year's.january.fourth y) /. Weekday.days.in'.week + 52
       \/ Date.day.number (year's.january.fourth (y + 1)%nat_fast) /. Weekday.days.in'.week
-        = Date.day.number (year's.january.fourth y) /. Weekday.days.in'.week + 53.
+          = Date.day.number (year's.january.fourth y) /. Weekday.days.in'.week + 53.
 Proof.
   intro y.
   let proof weekday := january.weekday &y.
@@ -529,7 +529,8 @@ Proof.
       * intro h.
         match &h with | thursday | wednesday end.
         -- ex &thursday quodlibet.
-        -- match &wednesday with | _ e end.
+        --
+          match &wednesday with | _ e end.
           ex &e quodlibet.
     + let proof c := year.length.count &y 52
                       (quotient &y 52 5 &weekday &common (Identity.reflexivity _)
@@ -541,7 +542,8 @@ Proof.
       * intro h.
         match &h with | thursday | wednesday end.
         -- ex &thursday quodlibet.
-        -- match &wednesday with | _ e end.
+        --
+          match &wednesday with | _ e end.
           ex &e quodlibet.
     + let proof c := year.length.count &y 52
                       (quotient &y 52 6 &weekday &common (Identity.reflexivity _)
@@ -553,7 +555,8 @@ Proof.
       * intro h.
         match &h with | thursday | wednesday end.
         -- ex &thursday quodlibet.
-        -- match &wednesday with | l _ end.
+        --
+          match &wednesday with | l _ end.
           ex (&ordinary &l) quodlibet.
     + let proof c := year.length.count &y 53
                       (quotient &y 53 0%nat0_fast &weekday &common (Identity.reflexivity _)
@@ -573,7 +576,8 @@ Proof.
       * intro h.
         match &h with | thursday | wednesday end.
         -- ex &thursday quodlibet.
-        -- match &wednesday with | _ e end.
+        --
+          match &wednesday with | _ e end.
           ex &e quodlibet.
     + let proof c := year.length.count &y 52
                       (quotient &y 52 2 &weekday &common (Identity.reflexivity _)
@@ -585,7 +589,8 @@ Proof.
       * intro h.
         match &h with | thursday | wednesday end.
         -- ex &thursday quodlibet.
-        -- match &wednesday with | _ e end.
+        --
+          match &wednesday with | _ e end.
           ex &e quodlibet.
     + let proof c := year.length.count &y 52
                       (quotient &y 52 3 &weekday &common (Identity.reflexivity _)
@@ -597,7 +602,8 @@ Proof.
       * intro h.
         match &h with | thursday | wednesday end.
         -- ex &thursday quodlibet.
-        -- match &wednesday with | _ e end.
+        --
+          match &wednesday with | _ e end.
           ex &e quodlibet.
   -
     lemma leap_year : Date.test.leap y = true.
@@ -617,7 +623,8 @@ Proof.
       * intro h.
         match &h with | thursday | wednesday end.
         -- ex &thursday quodlibet.
-        -- match &wednesday with | _ e end.
+        --
+          match &wednesday with | _ e end.
           ex &e quodlibet.
     + let proof c := year.length.count &y 52
                       (quotient &y 52 6 &weekday &leap (Identity.reflexivity _)
@@ -629,7 +636,8 @@ Proof.
       * intro h.
         match &h with | thursday | wednesday end.
         -- ex &thursday quodlibet.
-        -- match &wednesday with | _ e end.
+        --
+          match &wednesday with | _ e end.
           ex &e quodlibet.
     + let proof c := year.length.count &y 53
                       (quotient &y 53 0%nat0_fast &weekday &leap (Identity.reflexivity _)
@@ -657,7 +665,8 @@ Proof.
       * intro h.
         match &h with | thursday | wednesday end.
         -- ex &thursday quodlibet.
-        -- match &wednesday with | _ e end.
+        --
+          match &wednesday with | _ e end.
           ex &e quodlibet.
     + let proof c := year.length.count &y 52
                       (quotient &y 52 3 &weekday &leap (Identity.reflexivity _)
@@ -669,7 +678,8 @@ Proof.
       * intro h.
         match &h with | thursday | wednesday end.
         -- ex &thursday quodlibet.
-        -- match &wednesday with | _ e end.
+        --
+          match &wednesday with | _ e end.
           ex &e quodlibet.
     + let proof c := year.length.count &y 52
                       (quotient &y 52 4 &weekday &leap (Identity.reflexivity _)
@@ -681,7 +691,8 @@ Proof.
       * intro h.
         match &h with | thursday | wednesday end.
         -- ex &thursday quodlibet.
-        -- match &wednesday with | _ e end.
+        --
+          match &wednesday with | _ e end.
           ex &e quodlibet.
 Qed.
 
