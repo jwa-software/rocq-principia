@@ -38,7 +38,6 @@ Module List. (* List *)
 Local Open Scope principia_list_scope.
 Local Open Scope principia_nat0_fast_scope.
 Local Open Scope principia_bool_scope.
-Local Open Scope principia_container_scope.
 
 Module Heterogeneous. (* List.Heterogeneous *)
 

@@ -277,7 +277,7 @@ Example coding_text_all_delivers_ascii_string_iteration_specification
   := Ascii.String.Law.iteration.specification.
 
 Example coding_text_all_delivers_ascii_string_membership_notation
-  : ("abc"%a contains_member "b"%ac)%container.
+  : "b"%ac \in "abc"%a.
 Proof.
   simpl Container.Contains, Ascii_String_container, Ascii.String.Contains in |- *.
   simpl in |- *.
@@ -596,7 +596,7 @@ Example coding_text_all_delivers_utf8_string_iteration_specification
   := Utf8.String.Law.iteration.specification.
 
 Example coding_text_all_delivers_utf8_string_membership_notation
-  : ("abc"%utf8 contains_member "b"%utf8c)%container.
+  : "b"%utf8c \in "abc"%utf8.
 Proof.
   simpl Container.Contains, Utf8_String_container, Utf8.String.Contains in |- *.
   simpl in |- *.

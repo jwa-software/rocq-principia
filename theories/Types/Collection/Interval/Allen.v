@@ -1404,7 +1404,7 @@ Theorem soundness
       Ordered compare lt ->
       forall (i : Interval compare) (j : Interval compare) (k : Interval compare),
         Proper i -> Proper j -> Proper k
-        -> (compose (relate i j) (relate j k) contains_member relate i k)%container.
+        -> relate i k \in compose (relate i j) (relate j k).
 Proof.
   intros A compare lt C i j k pi pj pk.
   let proof si : List.Contains (Interval.start &i) (composition.ends &i &j &k) :=
@@ -1572,7 +1572,7 @@ Local Lemma realization
           List.Contains m composition.places -> List.Contains n composition.places
           -> Nat0.compare m n = Comparison.Less -> P (composition.lift compare f m n))
       -> forall (r : Allen) (s : Allen) (t : Allen),
-          (compose r s contains_member t)%container
+          t \in compose r s
           -> forsome (i : Interval compare) (j : Interval compare) (k : Interval compare),
               P i /\ P j /\ P k /\ relate i j = r /\ relate j k = s /\ relate i k = t.
 Proof.
@@ -1739,7 +1739,7 @@ Theorem completeness
         -> Extended.LessThan compare q2 q3 -> Extended.LessThan compare q3 q4
         -> Extended.LessThan compare q4 q5
         -> forall (r : Allen) (s : Allen) (t : Allen),
-            (compose r s contains_member t)%container
+            t \in compose r s
             -> forsome (i : Interval compare) (j : Interval compare) (k : Interval compare),
                 Proper i /\ Proper j /\ Proper k
                 /\ relate i j = r /\ relate j k = s /\ relate i k = t.
@@ -1760,7 +1760,7 @@ Theorem bounded
       forall (a0 : A) (a1 : A) (a2 : A) (a3 : A) (a4 : A) (a5 : A),
         lt a0 a1 -> lt a1 a2 -> lt a2 a3 -> lt a3 a4 -> lt a4 a5
         -> forall (r : Allen) (s : Allen) (t : Allen),
-            (compose r s contains_member t)%container
+            t \in compose r s
             -> forsome (i : Interval compare) (j : Interval compare) (k : Interval compare),
                 (Proper i /\ Interval.Bounded i) /\ (Proper j /\ Interval.Bounded j)
                 /\ (Proper k /\ Interval.Bounded k)
@@ -1819,7 +1819,7 @@ Theorem unbounded
       forall (a0 : A) (a1 : A) (a2 : A) (a3 : A),
         lt a0 a1 -> lt a1 a2 -> lt a2 a3
         -> forall (r : Allen) (s : Allen) (t : Allen),
-            (compose r s contains_member t)%container
+            t \in compose r s
             -> forsome (i : Interval compare) (j : Interval compare) (k : Interval compare),
                 Proper i /\ Proper j /\ Proper k
                 /\ relate i j = r /\ relate j k = s /\ relate i k = t.

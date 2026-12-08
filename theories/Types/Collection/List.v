@@ -202,8 +202,6 @@ Instance List_container
   : forall {A : Type}, Container (List A) A :=
   fun (A : Type) . ({| Container.Contains := @Contains A |}).
 
-Local Open Scope principia_container_scope.
-
 (* [filter p] keeps the elements [p] answers [true] on, in their order. *)
 (* List.filter *)
 (* [forall {A : Type}, (A -> Bool) -> List A -> List A] *)
@@ -1075,7 +1073,7 @@ Module preservation. (* List.Law.mapping.preservation *)
 (* List.Law.mapping.preservation.membership *)
 Theorem membership
   : forall {A : Type} {B : Type} (f : A -> B) (a : A) (l : List A),
-      l contains_member a -> map f l contains_member f a.
+      a \in l -> f a \in map f l.
 Proof.
   intros A B f a l.
   match l with | | b l' by IH end per List.induction.
@@ -1115,8 +1113,8 @@ Module membership. (* List.Law.mapping.membership *)
 (* List.Law.mapping.membership.specification *)
 Theorem specification
   : forall {A : Type} {B : Type} (f : A -> B) (b : B) (l : List A),
-      map f l contains_member b
-      <-> forsome (a : A), l contains_member a /\ b = f a.
+      b \in map f l
+      <-> forsome (a : A), a \in l /\ b = f a.
 Proof.
   intros A B f b l.
   divide et impera.
@@ -1213,8 +1211,8 @@ Qed.
 (* List.Law.binding.membership *)
 Theorem membership
   : forall {A : Type} {B : Type} (l : List A) (f : A -> List B) (b : B),
-      bind l f contains_member b
-      <-> forsome (a : A), l contains_member a /\ f a contains_member b.
+      b \in bind l f
+      <-> forsome (a : A), a \in l /\ b \in f a.
 Proof.
   intros A B l f b.
   match &l with | | a l' by IH end per List.induction.
@@ -1228,7 +1226,7 @@ Proof.
   - simpl bind in |- *.
     lemma joined
       : forall (l1 : List &B) (l2 : List &B),
-          l1 ++ l2 contains_member &b <-> l1 contains_member &b \/ l2 contains_member &b.
+          &b \in l1 ++ l2 <-> &b \in l1 \/ &b \in l2.
     {
       intros l1 l2.
       simpl Container.Contains, List_container in |- *.
@@ -1367,7 +1365,7 @@ Module membership. (* List.Law.membership *)
 (* Nothing belongs to the empty list, so its membership is vacuously false. *)
 (* List.Law.membership.vacuity *)
 Theorem vacuity
-  : forall {A : Type} (a : A), [] does_not_contain_member a.
+  : forall {A : Type} (a : A), a \notin [].
 Proof.
   intros A a.
   simpl (~ _) in |- *.
@@ -1384,7 +1382,7 @@ Module over. (* List.Law.membership.forward.distributivity.over *)
 (* List.Law.membership.forward.distributivity.over.concatenation *)
 Lemma concatenation
   : forall {A : Type} {a : A} {l1 : List A} {l2 : List A},
-      l1 ++ l2 contains_member a -> l1 contains_member a \/ l2 contains_member a.
+      a \in l1 ++ l2 -> a \in l1 \/ a \in l2.
 Proof.
   intros A a l1 l2.
   match l1 with | | b l1' by IH end per List.induction.
@@ -1415,7 +1413,7 @@ Module over. (* List.Law.membership.backward.distributivity.over *)
 (* List.Law.membership.backward.distributivity.over.concatenation *)
 Lemma concatenation
   : forall {A : Type} {a : A} {l1 : List A} {l2 : List A},
-      l1 contains_member a \/ l2 contains_member a -> l1 ++ l2 contains_member a.
+      a \in l1 \/ a \in l2 -> a \in l1 ++ l2.
 Proof.
   intros A a l1 l2.
   match l1 with | | b l1' by IH end per List.induction.
@@ -1445,7 +1443,7 @@ Module over. (* List.Law.membership.distributivity.over *)
 (* List.Law.membership.distributivity.over.concatenation *)
 Theorem concatenation
   : forall {A : Type} (a : A) (l1 : List A) (l2 : List A),
-      l1 ++ l2 contains_member a <-> l1 contains_member a \/ l2 contains_member a.
+      a \in l1 ++ l2 <-> a \in l1 \/ a \in l2.
 Proof.
   intros A a l1 l2.
   divide et impera.
@@ -1460,7 +1458,7 @@ End distributivity. (* List.Law.membership.distributivity *)
 (* List.Law.membership.catamorphism *)
 Theorem catamorphism
   : forall {A : Type} (a : A) (l : List A),
-      (l contains_member a)
+      (a \in l)
       = fold.right (fun (b : A) (rest : Prop) . a = b \/ rest) Falsum l.
 Proof.
   intros A a l.
@@ -1474,7 +1472,7 @@ Qed.
 (* List.Law.membership.reflection *)
 Theorem reflection
   : forall {A : Type} {C : Comparable A} (a : A) (l : List A),
-      Assert (test.member a l) <-> l contains_member a.
+      Assert (test.member a l) <-> a \in l.
 Proof.
   intros A C a l.
   lemma head : forall (b : &A), Assert (Comparable.equal_to &a b) <-> &a = b.
@@ -1551,7 +1549,7 @@ Module preservation. (* List.Law.reversal.forward.preservation *)
 (* List.Law.reversal.forward.preservation.membership *)
 Lemma membership
   : forall {A : Type} {a : A} {l : List A},
-      reverse l contains_member a -> l contains_member a.
+      a \in reverse l -> a \in l.
 Proof.
   intros A a l.
   match l with | | b l' by IH end per List.induction.
@@ -1577,7 +1575,7 @@ Module preservation. (* List.Law.reversal.backward.preservation *)
 (* List.Law.reversal.backward.preservation.membership *)
 Lemma membership
   : forall {A : Type} {a : A} {l : List A},
-      l contains_member a -> reverse l contains_member a.
+      a \in l -> a \in reverse l.
 Proof.
   intros A a l.
   match l with | | b l' by IH end per List.induction.
@@ -1585,10 +1583,10 @@ Proof.
     ut supra.
   - simpl in |- *.
     intro h.
-    lemma facto : reverse &l' contains_member &a \/ (&b :: []) contains_member &a.
+    lemma facto : &a \in reverse &l' \/ &a \in (&b :: []).
     {
       match h with | e | h' end.
-      + lemma singleton : (&b :: []) contains_member &a.
+      + lemma singleton : &a \in (&b :: []).
         {
           simpl in |- *.
           ipso (disjoin e, _).
@@ -1608,7 +1606,7 @@ Module preservation. (* List.Law.reversal.preservation *)
 (* List.Law.reversal.preservation.membership *)
 Theorem membership
   : forall {A : Type} (a : A) (l : List A),
-      reverse l contains_member a <-> l contains_member a.
+      a \in reverse l <-> a \in l.
 Proof.
   intros A a l.
   divide et impera.
@@ -1669,7 +1667,7 @@ Qed.
 (* List.Law.appending.membership *)
 Theorem membership
   : forall {A : Type} (l : List A) (a : A) (b : A),
-      append l a contains_member b <-> b = a \/ l contains_member b.
+      b \in append l a <-> b = a \/ b \in l.
 Proof.
   intros A l a b.
   leibniz (appending.specification l a) in |- *.
@@ -1681,10 +1679,10 @@ Proof.
       match h2 with | e | f end; try? [quod est absurdum].
       ipso (disjoin e, _).
   - intro h.
-    lemma facto : &l contains_member &b \/ (&a :: []) contains_member &b.
+    lemma facto : &b \in &l \/ &b \in (&a :: []).
     {
       match h with | e | h' end.
-      + lemma singleton : (&a :: []) contains_member &b.
+      + lemma singleton : &b \in (&a :: []).
         {
           simpl in |- *.
           ipso (disjoin e, _).
@@ -1756,7 +1754,7 @@ Module forward. (* List.Law.filtering.forward *)
 (* List.Law.filtering.forward.specification *)
 Lemma specification
   : forall {A : Type} {p : A -> Bool} {a : A} {l : List A},
-      filter p l contains_member a -> l contains_member a /\ p a = true.
+      a \in filter p l -> a \in l /\ p a = true.
 Proof.
   intros A p a l.
   match l with | | b l' by IH end per List.induction.
@@ -1790,7 +1788,7 @@ Module backward. (* List.Law.filtering.backward *)
 (* List.Law.filtering.backward.specification *)
 Lemma specification
   : forall {A : Type} {p : A -> Bool} {a : A} {l : List A},
-      l contains_member a /\ p a = true -> filter p l contains_member a.
+      a \in l /\ p a = true -> a \in filter p l.
 Proof.
   intros A p a l.
   match l with | | b l' by IH end per List.induction.
@@ -1817,7 +1815,7 @@ End backward. (* List.Law.filtering.backward *)
 (* List.Law.filtering.specification *)
 Theorem specification
   : forall {A : Type} (p : A -> Bool) (a : A) (l : List A),
-      filter p l contains_member a <-> l contains_member a /\ p a = true.
+      a \in filter p l <-> a \in l /\ p a = true.
 Proof.
   intros A p a l.
   divide et impera.
@@ -1865,7 +1863,7 @@ End distributivity. (* List.Law.quantification.all.forward.distributivity *)
 (* List.Law.quantification.all.forward.specification *)
 Lemma specification
   : forall {A : Type} {P : A -> Prop} {l : List A},
-      All P l -> forall (a : A), l contains_member a -> P a.
+      All P l -> forall (a : A), a \in l -> P a.
 Proof.
   intros A P l.
   match l with | | b l' by IH end per List.induction.
@@ -1916,7 +1914,7 @@ End distributivity. (* List.Law.quantification.all.backward.distributivity *)
 (* List.Law.quantification.all.backward.specification *)
 Lemma specification
   : forall {A : Type} {P : A -> Prop} {l : List A},
-      (forall (a : A), l contains_member a -> P a) -> All P l.
+      (forall (a : A), a \in l -> P a) -> All P l.
 Proof.
   intros A P l.
   match l with | | b l' by IH end per List.induction.
@@ -1927,7 +1925,7 @@ Proof.
     intro h.
     divide et impera.
     + ipso (&h &b (disjoin (refl &b), _)).
-    + lemma members : forall (a : &A), &l' contains_member a -> &P a.
+    + lemma members : forall (a : &A), a \in &l' -> &P a.
       {
         intros a ha.
         ipso (&h &a (disjoin _, &ha)).
@@ -1961,7 +1959,7 @@ End distributivity. (* List.Law.quantification.all.distributivity *)
 (* List.Law.quantification.all.specification *)
 Theorem specification
   : forall {A : Type} (P : A -> Prop) (l : List A),
-      All P l <-> (forall (a : A), l contains_member a -> P a).
+      All P l <-> (forall (a : A), a \in l -> P a).
 Proof.
   intros A P l.
   divide et impera.
@@ -2033,7 +2031,7 @@ End distributivity. (* List.Law.quantification.any.forward.distributivity *)
 (* List.Law.quantification.any.forward.specification *)
 Lemma specification
   : forall {A : Type} {P : A -> Prop} {l : List A},
-      Any P l -> forsome (a : A), l contains_member a /\ P a.
+      Any P l -> forsome (a : A), a \in l /\ P a.
 Proof.
   intros A P l.
   match l with | | b l' by IH end per List.induction.
@@ -2089,7 +2087,7 @@ End distributivity. (* List.Law.quantification.any.backward.distributivity *)
 (* List.Law.quantification.any.backward.specification *)
 Lemma specification
   : forall {A : Type} {P : A -> Prop} {l : List A},
-      (forsome (a : A), l contains_member a /\ P a) -> Any P l.
+      (forsome (a : A), a \in l /\ P a) -> Any P l.
 Proof.
   intros A P l.
   match l with | | b l' by IH end per List.induction.
@@ -2105,7 +2103,7 @@ Proof.
     match ha' with | e | ha'' end.
     + leibniz e in pa.
       ipso (disjoin pa, _).
-    + lemma witness : forsome (x : &A), &l' contains_member x /\ &P x.
+    + lemma witness : forsome (x : &A), x \in &l' /\ &P x.
       {
         exists &a.
         conj &ha'', &pa.
@@ -2139,7 +2137,7 @@ End distributivity. (* List.Law.quantification.any.distributivity *)
 (* List.Law.quantification.any.specification *)
 Theorem specification
   : forall {A : Type} (P : A -> Prop) (l : List A),
-      Any P l <-> (forsome (a : A), l contains_member a /\ P a).
+      Any P l <-> (forsome (a : A), a \in l /\ P a).
 Proof.
   intros A P l.
   divide et impera.
@@ -3545,7 +3543,7 @@ Proof.
     simpl in |- *.
     match (&p &a) with | | end.
     + simpl in |- *.
-      lemma below : forall (b : &A), filter &p &l' contains_member b -> &le &a b = true.
+      lemma below : forall (b : &A), b \in filter &p &l' -> &le &a b = true.
       {
         intros b c.
         let proof m := modus aequans (filtering.specification &p b &l'), &c.
@@ -3568,14 +3566,14 @@ Theorem uniqueness
       (forall (a : A) (b : A) (c : A), lt a b = true -> lt b c = true -> lt a c = true) ->
       forall (l1 : List A) (l2 : List A),
         Sorted lt l1 -> Sorted lt l2 ->
-        (forall (a : A), l1 contains_member a <-> l2 contains_member a) ->
+        (forall (a : A), a \in l1 <-> a \in l2) ->
         l1 = l2.
 Proof.
   intros A lt irreflexive transitive l1.
   match &l1 with | | a l1' by IH end per List.induction.
   - intros l2 s1 s2 same.
     match &l2 with | | b l2' end; try? [quod idem est].
-    lemma held : (&b :: &l2') contains_member &b.
+    lemma held : &b \in (&b :: &l2').
     {
       simpl in |- *.
       ipso (disjoin (Identity.reflexivity &b), _).
@@ -3583,7 +3581,7 @@ Proof.
     let proof c := modus aequans (&same &b), &held.
     ex &c quodlibet.
   - intros l2 s1 s2 same.
-    lemma held : (&a :: &l1') contains_member &a.
+    lemma held : &a \in (&a :: &l1').
     {
       simpl in |- *.
       ipso (disjoin (Identity.reflexivity &a), _).
@@ -3602,7 +3600,7 @@ Proof.
         match &ain with | e | ain' end.
         - ipso &e.
         - let proof ba := quantification.all.forward.specification &b2 &a &ain'.
-          lemma bheld : (&b :: &l2') contains_member &b.
+          lemma bheld : &b \in (&b :: &l2').
           {
             simpl in |- *.
             ipso (disjoin (Identity.reflexivity &b), _).
@@ -3616,12 +3614,12 @@ Proof.
             leibniz (&irreflexive &a) in &aa.
             ex &aa quodlibet.
       }
-      lemma same' : forall (x : &A), &l1' contains_member x <-> &l2' contains_member x.
+      lemma same' : forall (x : &A), x \in &l1' <-> x \in &l2'.
       {
         intro x.
         divide et impera.
         - intro c.
-          lemma c1 : (&a :: &l1') contains_member x.
+          lemma c1 : x \in (&a :: &l1').
           {
             simpl in |- *.
             disj _, &c.
@@ -3636,7 +3634,7 @@ Proof.
             ex &ax quodlibet.
           + ipso &c3.
         - intro c.
-          lemma c1 : (&b :: &l2') contains_member x.
+          lemma c1 : x \in (&b :: &l2').
           {
             simpl in |- *.
             disj _, &c.
@@ -3726,7 +3724,7 @@ Module forward. (* List.Law.insertion.forward *)
 (* List.Law.insertion.forward.membership *)
 Lemma membership
   : forall {A : Type} {le : A -> A -> Bool} {a : A} {b : A} {l : List A},
-      insert le a l contains_member b -> b = a \/ l contains_member b.
+      b \in insert le a l -> b = a \/ b \in l.
 Proof.
   intros A le a b l.
   match l with | | c l' by IH end per List.induction.
@@ -3753,7 +3751,7 @@ Module backward. (* List.Law.insertion.backward *)
 (* List.Law.insertion.backward.membership *)
 Lemma membership
   : forall {A : Type} (le : A -> A -> Bool) (a : A) (b : A) (l : List A),
-      b = a \/ l contains_member b -> insert le a l contains_member b.
+      b = a \/ b \in l -> b \in insert le a l.
 Proof.
   intros A le a b l.
   match l with | | c l' by IH end per List.induction.
@@ -3777,7 +3775,7 @@ End backward. (* List.Law.insertion.backward *)
 (* List.Law.insertion.membership *)
 Theorem membership
   : forall {A : Type} (le : A -> A -> Bool) (a : A) (b : A) (l : List A),
-      insert le a l contains_member b <-> b = a \/ l contains_member b.
+      b \in insert le a l <-> b = a \/ b \in l.
 Proof.
   intros A le a b l.
   divide et impera.
@@ -3821,8 +3819,8 @@ Module merging. (* List.Law.merging *)
 (* List.Law.merging.membership *)
 Theorem membership
   : forall {A : Type} (le : A -> A -> Bool) (l1 : List A) (l2 : List A) (b : A),
-      merge le l1 l2 contains_member b
-      <-> l1 contains_member b \/ l2 contains_member b.
+      b \in merge le l1 l2
+      <-> b \in l1 \/ b \in l2.
 Proof.
   intros A le l1.
   match &l1 with | | a l1' by IH1 end per List.induction.
@@ -3999,7 +3997,7 @@ Proof.
       match (&le &a &c) with | | end |- e.
       * simpl in |- *.
         lemma each
-          : forall (x : &A), merge &le &l1' (&c :: &l2') contains_member x -> &le &a x = true.
+          : forall (x : &A), x \in merge &le &l1' (&c :: &l2') -> &le &a x = true.
         {
           intros x h.
           match (modus aequans (merging.membership &le &l1' (&c :: &l2') &x), &h)
@@ -4026,7 +4024,7 @@ Proof.
           - ipso &ca'.
         }
         lemma each
-          : forall (x : &A), merge &le (&a :: &l1') &l2' contains_member x -> &le &c x = true.
+          : forall (x : &A), x \in merge &le (&a :: &l1') &l2' -> &le &c x = true.
         {
           intros x h.
           match (modus aequans (merging.membership &le (&a :: &l1') &l2' &x), &h)
@@ -4077,7 +4075,7 @@ Module preservation. (* List.Law.sorting.insertion.forward.preservation *)
 (* List.Law.sorting.insertion.forward.preservation.membership *)
 Lemma membership
   : forall {A : Type} {le : A -> A -> Bool} {a : A} {l : List A},
-      sort.insertion le l contains_member a -> l contains_member a.
+      a \in sort.insertion le l -> a \in l.
 Proof.
   intros A le a l.
   match l with | | b l' by IH end per List.induction.
@@ -4102,7 +4100,7 @@ Module preservation. (* List.Law.sorting.insertion.backward.preservation *)
 (* List.Law.sorting.insertion.backward.preservation.membership *)
 Lemma membership
   : forall {A : Type} (le : A -> A -> Bool) (a : A) (l : List A),
-      l contains_member a -> sort.insertion le l contains_member a.
+      a \in l -> a \in sort.insertion le l.
 Proof.
   intros A le a l.
   match l with | | b l' by IH end per List.induction.
@@ -4110,7 +4108,7 @@ Proof.
     ut supra.
   - simpl in |- *.
     intro h.
-    lemma facto : &a = &b \/ sort.insertion &le &l' contains_member &a.
+    lemma facto : &a = &b \/ &a \in sort.insertion &le &l'.
     {
       match h with | e | h' end.
       + ipso (disjoin e, _).
@@ -4129,7 +4127,7 @@ Module preservation. (* List.Law.sorting.insertion.preservation *)
 (* List.Law.sorting.insertion.preservation.membership *)
 Theorem membership
   : forall {A : Type} (le : A -> A -> Bool) (a : A) (l : List A),
-      sort.insertion le l contains_member a <-> l contains_member a.
+      a \in sort.insertion le l <-> a \in l.
 Proof.
   intros A le a l.
   divide et impera.
@@ -4200,8 +4198,8 @@ Qed.
 (* List.Law.sorting.merge.push.membership *)
 Lemma membership
   : forall {A : Type} (le : A -> A -> Bool) (s : List (List A)) (l : List A) (b : A),
-      fold.right (List.merge le) [] (sort.merge.push le l s) contains_member b
-      <-> l contains_member b \/ fold.right (List.merge le) [] s contains_member b.
+      b \in fold.right (List.merge le) [] (sort.merge.push le l s)
+      <-> b \in l \/ b \in fold.right (List.merge le) [] s.
 Proof.
   intros A le s.
   match &s with | | m s' by IH end per List.induction.
@@ -4380,7 +4378,7 @@ Module preservation. (* List.Law.sorting.merge.forward.preservation *)
 (* List.Law.sorting.merge.forward.preservation.membership *)
 Lemma membership
   : forall {A : Type} {le : A -> A -> Bool} {a : A} {l : List A},
-      sort.merge le l contains_member a -> l contains_member a.
+      a \in sort.merge le l -> a \in l.
 Proof.
   intros A le a l.
   simpl sort.merge in |- *.
@@ -4413,7 +4411,7 @@ Module preservation. (* List.Law.sorting.merge.backward.preservation *)
 (* List.Law.sorting.merge.backward.preservation.membership *)
 Lemma membership
   : forall {A : Type} (le : A -> A -> Bool) (a : A) (l : List A),
-      l contains_member a -> sort.merge le l contains_member a.
+      a \in l -> a \in sort.merge le l.
 Proof.
   intros A le a l.
   simpl sort.merge in |- *.
@@ -4423,14 +4421,13 @@ Proof.
   - intro h.
     simpl in &h.
     lemma facto
-      : (&b :: []) contains_member &a
-        \/ fold.right (List.merge &le) []
+      : &a \in (&b :: [])
+        \/ &a \in fold.right (List.merge &le) []
             (fold.right
-              (fun (x : &A) (s : List (List &A)) . sort.merge.push &le (x :: []) s) [] &l')
-            contains_member &a.
+              (fun (x : &A) (s : List (List &A)) . sort.merge.push &le (x :: []) s) [] &l').
     {
       match &h with | e | h' end.
-      + lemma single : (&b :: []) contains_member &a.
+      + lemma single : &a \in (&b :: []).
         {
           simpl in |- *.
           disj &e, _.
@@ -4470,7 +4467,7 @@ Qed.
 (* List.Law.sorting.merge.preservation.membership *)
 Theorem membership
   : forall {A : Type} (le : A -> A -> Bool) (a : A) (l : List A),
-      sort.merge le l contains_member a <-> l contains_member a.
+      a \in sort.merge le l <-> a \in l.
 Proof.
   intros A le a l.
   divide et impera.
@@ -4575,7 +4572,7 @@ Module membership. (* List.Law.enumeration.membership *)
 (* List.Law.enumeration.membership.specification *)
 Theorem specification
   : forall (start : Nat0.Fast) (stop : Nat0.Fast) (i : Nat0.Fast),
-      range start stop contains_member i <-> start <= i /\ i < stop.
+      i \in range start stop <-> start <= i /\ i < stop.
 Proof.
   intros start stop i.
   lemma next : forall (m : Nat0.Fast), m < ++ m.
@@ -4606,13 +4603,12 @@ Proof.
   }
   lemma walk
     : forall (l : List Unit) (n : Nat0.Fast) (j : Nat0.Fast),
-        (fix go (l : List Unit) (n : Nat0.Fast) : List Nat0.Fast :=
+        j \in (fix go (l : List Unit) (n : Nat0.Fast) : List Nat0.Fast :=
           match l with
           | []      => []
           | _ :: l' => n :: go l' (++ n)
           end)
           l n
-          contains_member j
         <-> n <= j /\ j < n + List.length l.
   {
     intros l.
@@ -4867,7 +4863,7 @@ Module membership. (* List.Law.enumeration.inclusive.membership *)
 (* List.Law.enumeration.inclusive.membership.specification *)
 Theorem specification
   : forall (start : Nat0.Fast) (stop : Nat0.Fast) (i : Nat0.Fast),
-      range.inclusive start stop contains_member i <-> start <= i /\ i <= stop.
+      i \in range.inclusive start stop <-> start <= i /\ i <= stop.
 Proof.
   intros start stop i.
   lemma lower : forall (m : Nat0.Fast) (n : Nat0.Fast), m < ++ n -> m <= n.
@@ -5156,7 +5152,7 @@ Qed.
 (* List.Law.maximum.membership *)
 Theorem membership
   : forall {A : Type} {le : A -> A -> Bool} {l : List A} {m : A},
-      maximum le l = Some m -> l contains_member m.
+      maximum le l = Some m -> m \in l.
 Proof.
   intros A le l.
   match l with | | a l' by IH end per List.induction.
@@ -5247,7 +5243,7 @@ Qed.
 (* List.Law.minimum.membership *)
 Theorem membership
   : forall {A : Type} {le : A -> A -> Bool} {l : List A} {m : A},
-      minimum le l = Some m -> l contains_member m.
+      minimum le l = Some m -> m \in l.
 Proof.
   intros A le l.
   match l with | | a l' by IH end per List.induction.
@@ -5277,7 +5273,7 @@ Module option. (* List.Law.conversion.option *)
 (* List.Law.conversion.option.membership *)
 Theorem membership
   : forall {A : Type} (o : Option A) (a : A),
-      convert.from.option o contains_member a <-> o = Some a.
+      a \in convert.from.option o <-> o = Some a.
 Proof.
   intros A o a.
   match o with | | b end; simpl in |- *.
@@ -5787,7 +5783,7 @@ End homogeneity. (* List.Law.summation.homogeneity *)
 Theorem extensionality
   : forall {X : Type} {A : Type} (plus : A -> A -> A) (zero : A) (g1 : X -> A) (g2 : X -> A)
       (l : List X),
-      (forall (x : X), l contains_member x -> g1 x = g2 x) ->
+      (forall (x : X), x \in l -> g1 x = g2 x) ->
       summation plus zero g1 l = summation plus zero g2 l.
 Proof.
   intros X A plus zero g1 g2 l.
@@ -5796,15 +5792,15 @@ Proof.
     quod idem est.
   - intro h.
     simpl in |- *.
-    lemma cx : (&x :: &l') contains_member &x.
+    lemma cx : &x \in (&x :: &l').
     {
       simpl in |- *.
       ipso (disjoin (Identity.reflexivity &x), _).
     }
-    lemma h' : forall (y : &X), &l' contains_member y -> &g1 y = &g2 y.
+    lemma h' : forall (y : &X), y \in &l' -> &g1 y = &g2 y.
     {
       intros y c.
-      lemma c' : (&x :: &l') contains_member y.
+      lemma c' : y \in (&x :: &l').
       {
         simpl in |- *.
         disj _, &c.
@@ -5870,12 +5866,12 @@ Qed.
 Theorem rejection
   : forall {X : Type} {A : Type} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
       (t : X -> Bool) (g : X -> A) (l : List X),
-      (forall (x : X), l contains_member x -> t x = false) ->
+      (forall (x : X), x \in l -> t x = false) ->
       summation plus zero (fun (x : X) . Support.iverson zero (g x) (t x)) l = zero.
 Proof.
   intros X A plus zero M t g l h.
   lemma same
-    : forall (x : &X), &l contains_member x ->
+    : forall (x : &X), x \in &l ->
         Support.iverson &zero (&g x) (&t x) = (fun (_ : &X) . &zero) x.
   {
     intros x c.
@@ -5900,7 +5896,7 @@ Theorem selection
       (key : X -> K) (u : K) (t : X -> Bool) (g : X -> A) (l : List X) (y : X),
       (forall (x : X), t x = true <-> key x = u) ->
       Sorted (fun (x1 : X) (x2 : X) . Ordered.less_than compare (key x1) (key x2)) l ->
-      l contains_member y -> key y = u ->
+      y \in l -> key y = u ->
       summation plus zero (fun (x : X) . Support.iverson zero (g x) (t x)) l = g y.
 Proof.
   intros X K compare lt C A plus zero M key u t g l y ht.
@@ -5916,7 +5912,7 @@ Proof.
       leibniz &yx in |- *.
       let proof tx := modus aequans (&ht &x), &e.
       leibniz &tx in |- *.
-      lemma rest : forall (z : &X), &l' contains_member z -> &t z = false.
+      lemma rest : forall (z : &X), z \in &l' -> &t z = false.
       {
         intros z cz.
         let proof az := quantification.all.forward.specification &ax z &cz.

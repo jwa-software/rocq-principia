@@ -506,8 +506,8 @@ Example types_collection_all_delivers_list_merge
 
 Example types_collection_all_delivers_list_merging_membership
   : forall (A : Type) (le : A -> A -> Bool) (l1 : List A) (l2 : List A) (b : A),
-      (List.merge le l1 l2 contains_member b)%container
-      <-> (l1 contains_member b)%container \/ (l2 contains_member b)%container
+      b \in List.merge le l1 l2
+      <-> b \in l1 \/ b \in l2
   := @List.Law.merging.membership.
 
 Example types_collection_all_delivers_list_merging_length
@@ -538,10 +538,9 @@ Example types_collection_all_delivers_list_sort_merge_push
 
 Example types_collection_all_delivers_list_sorting_merge_push_membership
   : forall (A : Type) (le : A -> A -> Bool) (s : List (List A)) (l : List A) (b : A),
-      (List.fold.right (List.merge le) List.Nil (List.sort.merge.push le l s)
-        contains_member b)%container
-      <-> (l contains_member b)%container
-          \/ (List.fold.right (List.merge le) List.Nil s contains_member b)%container
+      b \in List.fold.right (List.merge le) List.Nil (List.sort.merge.push le l s)
+      <-> b \in l
+          \/ b \in List.fold.right (List.merge le) List.Nil s
   := @List.Law.sorting.merge.push.membership.
 
 Example types_collection_all_delivers_list_sorting_merge_push_length
@@ -574,17 +573,17 @@ Example types_collection_all_delivers_list_sorting_merge_sortedness
 
 Example types_collection_all_delivers_list_sorting_merge_forward_preservation_membership
   : forall (A : Type) (le : A -> A -> Bool) (a : A) (l : List A),
-      (List.sort.merge le l contains_member a)%container -> (l contains_member a)%container
+      a \in List.sort.merge le l -> a \in l
   := @List.Law.sorting.merge.forward.preservation.membership.
 
 Example types_collection_all_delivers_list_sorting_merge_backward_preservation_membership
   : forall (A : Type) (le : A -> A -> Bool) (a : A) (l : List A),
-      (l contains_member a)%container -> (List.sort.merge le l contains_member a)%container
+      a \in l -> a \in List.sort.merge le l
   := @List.Law.sorting.merge.backward.preservation.membership.
 
 Example types_collection_all_delivers_list_sorting_merge_preservation_membership
   : forall (A : Type) (le : A -> A -> Bool) (a : A) (l : List A),
-      (List.sort.merge le l contains_member a)%container <-> (l contains_member a)%container
+      a \in List.sort.merge le l <-> a \in l
   := @List.Law.sorting.merge.preservation.membership.
 
 Example types_collection_all_delivers_list_sorting_merge_preservation_length
@@ -672,7 +671,7 @@ Example types_collection_all_delivers_list_monad
 
 Example types_collection_all_delivers_list_conversion_option_membership
   : forall (A : Type) (o : Option A) (a : A),
-      (List.convert.from.option o contains_member a)%container <-> o = Some a
+      a \in List.convert.from.option o <-> o = Some a
   := @List.Law.conversion.option.membership.
 
 Example types_collection_all_computes_list_convert_from_option
@@ -1549,8 +1548,7 @@ Example types_collection_all_delivers_tree_avl_iteration_specification
   := @Tree.Avl.Law.iteration.specification.
 
 Example types_collection_all_delivers_tree_avl_membership_notation
-  : (Tree.Avl.insert Nat0.compare 2%n0 (Tree.Avl.insert Nat0.compare 1%n0 Tree.Avl.Leaf)
-      contains_member 2%n0)%container.
+  : 2%n0 \in Tree.Avl.insert Nat0.compare 2%n0 (Tree.Avl.insert Nat0.compare 1%n0 Tree.Avl.Leaf).
 Proof.
   simpl Container.Contains, Tree_Avl_container, Tree.Avl.Contains in |- *.
   simpl in |- *.
@@ -1650,9 +1648,8 @@ Example types_collection_all_delivers_tree_heap_iteration_specification
   := @Tree.Heap.Law.iteration.specification.
 
 Example types_collection_all_delivers_tree_heap_membership_notation
-  : (Tree.Heap.Min.push Nat0.less_than_or_equal_to 2%n0
-      (Tree.Heap.Min.push Nat0.less_than_or_equal_to 1%n0 Tree.Heap.Leaf)
-      contains_member 2%n0)%container.
+  : 2%n0 \in Tree.Heap.Min.push Nat0.less_than_or_equal_to 2%n0
+      (Tree.Heap.Min.push Nat0.less_than_or_equal_to 1%n0 Tree.Heap.Leaf).
 Proof.
   simpl Container.Contains, Tree_Heap_container, Tree.Heap.Contains in |- *.
   simpl in |- *.
@@ -1813,7 +1810,7 @@ Example types_collection_all_delivers_menge_sorted_conversion_list_appending
 Example types_collection_all_delivers_menge_sorted_conversion_list_membership
   : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
       (C : Ordered compare lt) (a : A) (l : List A),
-      Menge.Sorted.test.member a (Menge.Sorted.convert.from.list compare l) = true <-> (l contains_member a)%container
+      Menge.Sorted.test.member a (Menge.Sorted.convert.from.list compare l) = true <-> a \in l
   := @Menge.Sorted.Law.conversion.list.membership.
 
 Example types_collection_all_computes_menge_sorted_operations
@@ -1846,13 +1843,13 @@ Example types_collection_all_delivers_menge_sorted_insertion_iteration_membershi
       Menge.Sorted.test.member a
         (List.fold.left (fun (u : Menge.Sorted compare) (b : A) . Menge.Sorted.insert b u) s0 k)
       = true
-      <-> Menge.Sorted.test.member a s0 = true \/ (k contains_member a)%container
+      <-> Menge.Sorted.test.member a s0 = true \/ a \in k
   := @Menge.Sorted.Law.insertion.iteration.membership.
 
 Example types_collection_all_delivers_menge_sorted_conversion_membership
   : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
       (C : Ordered compare lt) (a : A) (s : Menge.Sorted compare),
-      Menge.Sorted.test.member a s = true <-> (Menge.Sorted.convert.into.list s contains_member a)%container
+      Menge.Sorted.test.member a s = true <-> a \in Menge.Sorted.convert.into.list s
   := @Menge.Sorted.Law.conversion.membership.
 
 Example types_collection_all_delivers_menge_sorted_filtering_membership
@@ -2021,8 +2018,7 @@ Example types_collection_all_delivers_menge_sorted_iteration_specification
   := @Menge.Sorted.Law.iteration.specification.
 
 Example types_collection_all_delivers_menge_sorted_membership_notation
-  : (Menge.Sorted.insert 2%n0 (Menge.Sorted.insert 1%n0 (Menge.Sorted.empty Nat0.compare))
-      contains_member 2%n0)%container
+  : 2%n0 \in Menge.Sorted.insert 2%n0 (Menge.Sorted.insert 1%n0 (Menge.Sorted.empty Nat0.compare))
   := Identity.reflexivity true.
 
 Example types_collection_all_computes_menge_sorted_test_equivalent
@@ -2319,8 +2315,7 @@ Example types_collection_all_delivers_menge_predicate_container
       Identity.reflexivity (Menge.Predicate.Contains a s).
 
 Example types_collection_all_delivers_menge_predicate_membership_notation
-  : (Menge.Predicate.union (fun (n : Nat0) . n = 1%n0) (fun (n : Nat0) . n = 2%n0)
-      contains_member 2%n0)%container.
+  : 2%n0 \in Menge.Predicate.union (fun (n : Nat0) . n = 1%n0) (fun (n : Nat0) . n = 2%n0).
 Proof.
   simpl Container.Contains, Menge_Predicate_container, Menge.Predicate.Contains in |- *.
   simpl Menge.Predicate.union in |- *.
@@ -2605,8 +2600,7 @@ Example types_collection_all_delivers_bag_sorted_iteration_specification
   := @Bag.Sorted.Law.iteration.specification.
 
 Example types_collection_all_delivers_bag_sorted_membership_notation
-  : (Bag.Sorted.convert.from.list Nat0.compare (1%n0 :: 2%n0 :: 1%n0 :: [])%list
-      contains_member 2%n0)%container.
+  : 2%n0 \in Bag.Sorted.convert.from.list Nat0.compare (1%n0 :: 2%n0 :: 1%n0 :: [])%list.
 Proof.
   simpl Container.Contains, Bag_Sorted_container, Bag.Sorted.Contains in |- *.
   intro e.
@@ -3009,7 +3003,7 @@ Example types_collection_all_delivers_map_sorted_keys_length
 Example types_collection_all_delivers_map_sorted_keys_membership
   : forall (K : Type) (compare : K -> K -> Comparison) (V : Type) (lt : K -> K -> Prop)
       (C : Ordered compare lt) (k : K) (m : Map.Sorted compare V),
-      Map.Sorted.test.member k m = true <-> (Map.Sorted.keys m contains_member k)%container
+      Map.Sorted.test.member k m = true <-> k \in Map.Sorted.keys m
   := @Map.Sorted.Law.keys.membership.
 
 Example types_collection_all_delivers_map_sorted_values_length
@@ -3065,8 +3059,8 @@ Example types_collection_all_delivers_map_sorted_iteration_specification
   := @Map.Sorted.Law.iteration.specification.
 
 Example types_collection_all_delivers_map_sorted_membership_notation
-  : (Map.Sorted.insert 2%n0 0%n0 (Map.Sorted.insert 1%n0 5%n0 (Map.Sorted.empty Nat0.compare))
-      contains_member 2%n0)%container
+  : 2%n0 \in Map.Sorted.insert 2%n0 0%n0
+      (Map.Sorted.insert 1%n0 5%n0 (Map.Sorted.empty Nat0.compare))
   := Identity.reflexivity true.
 
 Example types_collection_all_delivers_tree_avl_mapping_composition
@@ -3449,7 +3443,7 @@ Example types_collection_all_delivers_map_sorted_conversion_retrieval
   : forall (K : Type) (compare : K -> K -> Comparison) (V : Type) (lt : K -> K -> Prop)
       (C : Ordered compare lt) (k : K) (v : V) (m : Map.Sorted compare V),
       Map.Sorted.find k m = Some v
-      <-> (Map.Sorted.convert.into.list m contains_member (Product.introduction k v))%container
+      <-> (Product.introduction k v) \in Map.Sorted.convert.into.list m
   := @Map.Sorted.Law.conversion.retrieval.
 
 Example types_collection_all_delivers_map_sorted_filtering_retrieval
@@ -3790,7 +3784,7 @@ Example types_collection_all_delivers_list_sortedness_uniqueness
       (forall (a : A) (b : A) (c : A), lt a b = true -> lt b c = true -> lt a c = true) ->
       forall (l1 : List A) (l2 : List A),
         List.Sorted lt l1 -> List.Sorted lt l2 ->
-        (forall (a : A), (l1 contains_member a <-> l2 contains_member a)%container) ->
+        (forall (a : A), (a \in l1 <-> a \in l2)) ->
         l1 = l2
   := @List.Law.sortedness.uniqueness.
 
@@ -3801,7 +3795,7 @@ Example types_collection_all_delivers_list_sortedness_filtering
 
 Example types_collection_all_delivers_map_sorted_insertion_iteration_absence
   : forall (k : Nat0) (m0 : Map.Sorted Nat0.compare Bool) (l : List (Product Nat0 Bool)),
-      (forall (v : Bool), ~ (l contains_member (Product.introduction k v))%container) ->
+      (forall (v : Bool), ~ ((Product.introduction k v) \in l)) ->
       Map.Sorted.find k
         (List.fold.left
           (fun (m : Map.Sorted Nat0.compare Bool) (p : Product Nat0 Bool) .
@@ -3817,7 +3811,7 @@ Example types_collection_all_delivers_map_sorted_insertion_iteration_presence
         (fun (p : Product Nat0 Bool) (q : Product Nat0 Bool) .
           Ordered.less_than Nat0.compare (Product.first p) (Product.first q))
         l ->
-      (l contains_member (Product.introduction k v))%container ->
+      (Product.introduction k v) \in l ->
       Map.Sorted.find k
         (List.fold.left
           (fun (m : Map.Sorted Nat0.compare Bool) (p : Product Nat0 Bool) .
@@ -4120,9 +4114,8 @@ Example types_collection_all_delivers_interval_container
       Identity.reflexivity (Interval.Contains x i).
 
 Example types_collection_all_delivers_interval_membership_notation
-  : (Interval.introduction Nat0.compare
-      (Interval.Endpoint.Closed 2%n0) (Interval.Endpoint.Open (Finite 5%n0))
-      contains_member 3%n0)%container.
+  : 3%n0 \in Interval.introduction Nat0.compare
+      (Interval.Endpoint.Closed 2%n0) (Interval.Endpoint.Open (Finite 5%n0)).
 Proof.
   simpl Container.Contains, Interval_container, Interval.Contains in |- *.
   simpl in |- *.
@@ -4312,8 +4305,7 @@ Example types_collection_all_computes_interval_allen_compose
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Example types_collection_all_computes_interval_allen_compose_membership
-  : (Interval.Allen.compose Interval.Allen.during Interval.Allen.contains
-      contains_member Interval.Allen.equals)%container
+  : Interval.Allen.equals \in Interval.Allen.compose Interval.Allen.during Interval.Allen.contains
     /\ Menge.Sorted.test.member Interval.Allen.after
         (Interval.Allen.compose Interval.Allen.before Interval.Allen.before)
         = false
@@ -4322,8 +4314,8 @@ Example types_collection_all_computes_interval_allen_compose_membership
 Example types_collection_all_delivers_interval_allen_composition_soundness
   : forall (i : Interval Nat0.compare) (j : Interval Nat0.compare) (k : Interval Nat0.compare),
       Interval.Allen.Proper i -> Interval.Allen.Proper j -> Interval.Allen.Proper k
-      -> (Interval.Allen.compose (Interval.Allen.relate i j) (Interval.Allen.relate j k)
-          contains_member Interval.Allen.relate i k)%container
+      -> Interval.Allen.relate i k
+        \in Interval.Allen.compose (Interval.Allen.relate i j) (Interval.Allen.relate j k)
   := Interval.Allen.Law.composition.soundness Nat0.Nat0_ordered.
 
 Example types_collection_all_delivers_interval_allen_composition_completeness
@@ -4333,7 +4325,7 @@ Example types_collection_all_delivers_interval_allen_composition_completeness
       -> Extended.LessThan Nat0.compare q2 q3 -> Extended.LessThan Nat0.compare q3 q4
       -> Extended.LessThan Nat0.compare q4 q5
       -> forall (r : Interval.Allen) (s : Interval.Allen) (t : Interval.Allen),
-        (Interval.Allen.compose r s contains_member t)%container
+        t \in Interval.Allen.compose r s
         -> forsome (i : Interval Nat0.compare) (j : Interval Nat0.compare)
             (k : Interval Nat0.compare),
           Interval.Allen.Proper i /\ Interval.Allen.Proper j /\ Interval.Allen.Proper k
@@ -4345,7 +4337,7 @@ Example types_collection_all_delivers_interval_allen_composition_completeness_bo
   : forall (a0 : Nat0) (a1 : Nat0) (a2 : Nat0) (a3 : Nat0) (a4 : Nat0) (a5 : Nat0),
       (a0 < a1)%n0 -> (a1 < a2)%n0 -> (a2 < a3)%n0 -> (a3 < a4)%n0 -> (a4 < a5)%n0
       -> forall (r : Interval.Allen) (s : Interval.Allen) (t : Interval.Allen),
-        (Interval.Allen.compose r s contains_member t)%container
+        t \in Interval.Allen.compose r s
         -> forsome (i : Interval Nat0.compare) (j : Interval Nat0.compare)
             (k : Interval Nat0.compare),
           (Interval.Allen.Proper i /\ Interval.Bounded i)
@@ -4359,7 +4351,7 @@ Example types_collection_all_delivers_interval_allen_composition_completeness_un
   : forall (a0 : Nat0) (a1 : Nat0) (a2 : Nat0) (a3 : Nat0),
       (a0 < a1)%n0 -> (a1 < a2)%n0 -> (a2 < a3)%n0
       -> forall (r : Interval.Allen) (s : Interval.Allen) (t : Interval.Allen),
-        (Interval.Allen.compose r s contains_member t)%container
+        t \in Interval.Allen.compose r s
         -> forsome (i : Interval Nat0.compare) (j : Interval Nat0.compare)
             (k : Interval Nat0.compare),
           Interval.Allen.Proper i /\ Interval.Allen.Proper j /\ Interval.Allen.Proper k

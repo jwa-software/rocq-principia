@@ -27,8 +27,6 @@ From Principia Require Import Types.Typeclass.Sized.
 
 Local Unset Elimination Schemes.
 
-Local Open Scope principia_container_scope.
-
 Module Map. (* Map *)
 
 (* A map from keys to values kept in the order [compare] decides on the keys: an
@@ -2018,7 +2016,7 @@ Module iteration. (* Map.Sorted.Law.insertion.iteration *)
 Theorem absence
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (k : K) (m0 : Sorted compare V) (l : List (Product K V)),
-      (forall (v : V), ~ (l contains_member (Product.introduction k v))%list) ->
+      (forall (v : V), ~ ((Product.introduction k v) \in l)%list) ->
       find k
         (List.fold.left
           (fun (m : Sorted compare V) (p : Product K V) . insert (Product.first p) (Product.second p) m)
@@ -2036,7 +2034,7 @@ Proof.
     {
       simpl (~ _) in |- *.
       intro e.
-      lemma c : ((Product.introduction &j &w :: &l') contains_member (Product.introduction &k &w))%list.
+      lemma c : ((Product.introduction &k &w) \in (Product.introduction &j &w :: &l'))%list.
       {
         simpl in |- *.
         leibniz &e in |- *.
@@ -2044,12 +2042,12 @@ Proof.
       }
       ex (&h &w &c) quodlibet.
     }
-    lemma h' : forall (v : &V), ~ (&l' contains_member (Product.introduction &k v))%list.
+    lemma h' : forall (v : &V), ~ ((Product.introduction &k v) \in &l')%list.
     {
       intro v.
       simpl (~ _) in |- *.
       intro c.
-      lemma c' : ((Product.introduction &j &w :: &l') contains_member (Product.introduction &k v))%list.
+      lemma c' : ((Product.introduction &k v) \in (Product.introduction &j &w :: &l'))%list.
       {
         simpl in |- *.
         disj _, &c.
@@ -2074,7 +2072,7 @@ Theorem presence
         (fun (p : Product K V) (q : Product K V) .
           Ordered.less_than compare (Product.first p) (Product.first q))
         l ->
-      (l contains_member (Product.introduction k v))%list ->
+      ((Product.introduction k v) \in l)%list ->
       find k
         (List.fold.left
           (fun (m : Sorted compare V) (p : Product K V) . insert (Product.first p) (Product.second p) m)
@@ -2095,7 +2093,7 @@ Proof.
       let proof vw := congru Product.second, &e.
       simpl in &kj, &vw.
       leibniz &kj, &vw in |- *.
-      lemma none : forall (u : &V), ~ (&l' contains_member (Product.introduction &j u))%list.
+      lemma none : forall (u : &V), ~ ((Product.introduction &j u) \in &l')%list.
       {
         intro u.
         simpl (~ _) in |- *.
@@ -2334,7 +2332,7 @@ Qed.
 Theorem retrieval
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (k : K) (v : V) (m : Sorted compare V),
-      find k m = Some v <-> (convert.into.list m contains_member (Product.introduction k v))%list.
+      find k m = Some v <-> ((Product.introduction k v) \in convert.into.list m)%list.
 Proof.
   intros K compare V lt C k v m.
   let proof o
@@ -2443,7 +2441,7 @@ Qed.
 Theorem membership
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (k : K) (m : Sorted compare V),
-      test.member k m = true <-> (keys m contains_member k)%list.
+      test.member k m = true <-> (k \in keys m)%list.
 Proof.
   intros K compare V lt C k m.
   let proof o
@@ -2672,7 +2670,7 @@ Proof.
           = Some &v
         <-> find &k acc = Some &v
             /\ (forall (w : &V),
-                  (l contains_member (Product.introduction &k w))%list -> &p &k w = true).
+                  ((Product.introduction &k w) \in l)%list -> &p &k w = true).
   {
     intro l.
     match &l with | | q l' by IH end per List.induction.
@@ -2700,7 +2698,7 @@ Proof.
           lemma every
             : forall (w : &V),
                 (Product.introduction &k w = Product.introduction &j &u
-                  \/ (&l' contains_member (Product.introduction &k w))%list)
+                  \/ ((Product.introduction &k w) \in &l')%list)
                 -> &p &k w = true.
           {
             intros w d.
@@ -2715,7 +2713,7 @@ Proof.
           match &h with | fa every end.
           lemma rest
             : forall (w : &V),
-                (&l' contains_member (Product.introduction &k w))%list -> &p &k w = true.
+                ((Product.introduction &k w) \in &l')%list -> &p &k w = true.
           {
             intros w mk.
             ipso (&every &w (disjoin _, &mk)).
@@ -2750,7 +2748,7 @@ Proof.
             lemma every
               : forall (w : &V),
                   (Product.introduction &k w = Product.introduction &j &u
-                    \/ (&l' contains_member (Product.introduction &k w))%list)
+                    \/ ((Product.introduction &k w) \in &l')%list)
                   -> &p &k w = true.
             {
               intros w e.
@@ -2765,7 +2763,7 @@ Proof.
             match &h with | fa every end.
             lemma rest
               : forall (w : &V),
-                  (&l' contains_member (Product.introduction &k w))%list -> &p &k w = true.
+                  ((Product.introduction &k w) \in &l')%list -> &p &k w = true.
             {
               intros w mk.
               ipso (&every &w (disjoin _, &mk)).
@@ -2784,7 +2782,7 @@ Proof.
     match &h with | fa pv end.
     lemma every
       : forall (w : &V),
-          (convert.into.list &m contains_member (Product.introduction &k w))%list
+          ((Product.introduction &k w) \in convert.into.list &m)%list
           -> &p &k w = true.
     {
       intros w mk.
@@ -3185,7 +3183,7 @@ Proof.
   intros K compare V lt C f k m1 m2.
   lemma unvisited
     : forall (g : &K -> &V -> &V) (i : &K) (l : List (Product &K &V)) (acc : Sorted &compare &V),
-        (forall (w : &V), ~ (l contains_member (Product.introduction i w))%list)
+        (forall (w : &V), ~ ((Product.introduction i w) \in l)%list)
         -> find i
             (List.fold.left
               (fun (a : Sorted &compare &V) (p : Product &K &V) .
@@ -3204,7 +3202,7 @@ Proof.
         simpl (~ _) in |- *.
         intro e.
         lemma c
-          : ((Product.introduction &j &w :: &l') contains_member (Product.introduction &i &w))%list.
+          : ((Product.introduction &i &w) \in (Product.introduction &j &w :: &l'))%list.
         {
           simpl in |- *.
           leibniz &e in |- *.
@@ -3212,13 +3210,13 @@ Proof.
         }
         ex (&h &w &c) quodlibet.
       }
-      lemma h' : forall (u : &V), ~ (&l' contains_member (Product.introduction &i u))%list.
+      lemma h' : forall (u : &V), ~ ((Product.introduction &i u) \in &l')%list.
       {
         intro u.
         simpl (~ _) in |- *.
         intro c.
         lemma c'
-          : ((Product.introduction &j &w :: &l') contains_member (Product.introduction &i u))%list.
+          : ((Product.introduction &i u) \in (Product.introduction &j &w :: &l'))%list.
         {
           simpl in |- *.
           disj _, &c.
@@ -3238,7 +3236,7 @@ Proof.
           (fun (p : Product &K &V) (q : Product &K &V) .
             Ordered.less_than &compare (Product.first p) (Product.first q))
           l
-        -> (l contains_member (Product.introduction i w))%list
+        -> ((Product.introduction i w) \in l)%list
         -> find i
             (List.fold.left
               (fun (a : Sorted &compare &V) (p : Product &K &V) .
@@ -3259,7 +3257,7 @@ Proof.
         let proof wu := congru Product.second, &e.
         simpl in &ij, &wu.
         leibniz &ij, &wu in |- *.
-        lemma none : forall (z : &V), ~ (&l' contains_member (Product.introduction &j z))%list.
+        lemma none : forall (z : &V), ~ ((Product.introduction &j z) \in &l')%list.
         {
           intro z.
           simpl (~ _) in |- *.
@@ -3284,7 +3282,7 @@ Proof.
         end.
   match (find &k &m2) with | None | Some w end |- found.
   - lemma h
-      : forall (w : &V), ~ (convert.into.list &m2 contains_member (Product.introduction &k w))%list.
+      : forall (w : &V), ~ ((Product.introduction &k w) \in convert.into.list &m2)%list.
     {
       intro w.
       simpl (~ _) in |- *.
@@ -3435,8 +3433,8 @@ Proof.
     - intro h.
       lemma same
         : forall (p : Product &K &V),
-            (convert.into.list &m1 contains_member p)%list
-            <-> (convert.into.list &m2 contains_member p)%list.
+            (p \in convert.into.list &m1)%list
+            <-> (p \in convert.into.list &m2)%list.
       {
         intro p.
         match &p with | introduction k v end.

@@ -40,7 +40,6 @@ Module List. (* List *)
 Local Open Scope principia_list_scope.
 Local Open Scope principia_nat0_fast_scope.
 Local Open Scope principia_bool_scope.
-Local Open Scope principia_container_scope.
 
 Module Plus. (* List.Plus *)
 
@@ -185,8 +184,6 @@ Instance List_Plus_container
   : forall {A : Type}, Container (Plus A) A :=
   fun (A : Type) . ({| Container.Contains := @Contains A |}).
 
-Local Open Scope principia_container_scope.
-
 (* List.Plus.map *)
 (* [forall {A : Type} {B : Type}, (A -> B) -> Plus A -> Plus B] *)
 Fixpoint map {A : Type} {B : Type} (f : A -> B) (x : Plus A)
@@ -316,7 +313,7 @@ Module over. (* List.Plus.Law.membership.distributivity.over *)
 (* List.Plus.Law.membership.distributivity.over.concatenation *)
 Theorem concatenation
   : forall {A : Type} (a : A) (x : Plus A) (y : Plus A),
-      (x ++ y) contains_member a <-> x contains_member a \/ y contains_member a.
+      a \in (x ++ y) <-> a \in x \/ a \in y.
 Proof.
   intros A a x y.
   match x with | b | b x' by IH end per Plus.induction.
@@ -352,7 +349,7 @@ End distributivity. (* List.Plus.Law.membership.distributivity *)
 (* List.Plus.Law.membership.reflection *)
 Theorem reflection
   : forall {A : Type} {C : Comparable A} (a : A) (x : Plus A),
-      Assert (test.member a x) <-> x contains_member a.
+      Assert (test.member a x) <-> a \in x.
 Proof.
   intros A C a x.
   lemma head : forall (b : &A), Assert (Comparable.equal_to &a b) <-> &a = b.
@@ -446,7 +443,7 @@ Module preservation. (* List.Plus.Law.mapping.preservation *)
 (* List.Plus.Law.mapping.preservation.membership *)
 Theorem membership
   : forall {A : Type} {B : Type} (f : A -> B) (a : A) (x : Plus A),
-      x contains_member a -> (map f x) contains_member f a.
+      a \in x -> f a \in (map f x).
 Proof.
   intros A B f a x.
   match x with | b | b x' by IH end per Plus.induction.
@@ -483,7 +480,7 @@ Theorem bound
       (forall (a : A) (b : A) (c : A),
         le a b = true -> le b c = true -> le a c = true) ->
       forall (x : Plus A) (a : A),
-        x contains_member a -> le a (maximum le x) = true.
+        a \in x -> le a (maximum le x) = true.
 Proof.
   intros A le total transitive x.
   match x with | b | b x' by IH end per Plus.induction.
@@ -510,7 +507,7 @@ Qed.
 (* List.Plus.Law.maximum.membership *)
 Theorem membership
   : forall {A : Type} (le : A -> A -> Bool) (x : Plus A),
-      x contains_member maximum le x.
+      maximum le x \in x.
 Proof.
   intros A le x.
   match x with | b | b x' by IH end per Plus.induction; try? [quod idem est].
@@ -531,7 +528,7 @@ Theorem bound
       (forall (a : A) (b : A) (c : A),
         le a b = true -> le b c = true -> le a c = true) ->
       forall (x : Plus A) (a : A),
-        x contains_member a -> le (minimum le x) a = true.
+        a \in x -> le (minimum le x) a = true.
 Proof.
   intros A le total transitive x.
   match x with | b | b x' by IH end per Plus.induction.
@@ -558,7 +555,7 @@ Qed.
 (* List.Plus.Law.minimum.membership *)
 Theorem membership
   : forall {A : Type} (le : A -> A -> Bool) (x : Plus A),
-      x contains_member minimum le x.
+      minimum le x \in x.
 Proof.
   intros A le x.
   match x with | b | b x' by IH end per Plus.induction; try? [quod idem est].
@@ -611,7 +608,7 @@ Qed.
 (* List.Plus.Law.conversion.membership *)
 Theorem membership
   : forall {A : Type} (a : A) (x : Plus A),
-      x contains_member a <-> List.Contains a (convert.into.list x).
+      a \in x <-> List.Contains a (convert.into.list x).
 Proof.
   intros A a x.
   match x with | b | b x' by IH end per Plus.induction.
