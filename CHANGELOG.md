@@ -5,7 +5,14 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 # Changelog
 
-The releases 0.7.1 to 0.23.0 list their pull requests; each pull request's description lists its breaking changes, every name removed or renamed with what replaces it.
+The releases 0.7.1 to 0.24.0 list their pull requests; each pull request's description lists its breaking changes, every name removed or renamed with what replaces it.
+
+## 0.24.0 -- 2026-12-08
+
+- feat(Kleene3)!: add all and any to both logics, with Kleene3.Logic as their one interface (#286)
+- feat(Collection): add position lookups, Map.Sorted.union and Map.Sorted.restrict, with Tree.Avl.link and split (#287)
+- feat(Language): add Imp.Pointer with a heap and separation logic, its frame rule and soundness (#288)
+- refactor!: split the largest files into a file for each member, and gather the laws of every type in a module Law (#289)
 
 ## 0.23.0 -- 2026-12-07
 
