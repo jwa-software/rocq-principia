@@ -278,10 +278,8 @@ Abbreviation Execution := Execution.T.
  *)
 Module Step. (* Imp.Step *)
 
-Local Open Scope principia_type_scope.
-
 (* Imp.Step.T *)
-Inductive T : Imp * State -> Imp * State -> Prop :=
+Inductive T : Imp \Product State -> Imp \Product State -> Prop :=
   | assignment
       : forall (x : Nat0) (a : Arithmetic) (s : State),
           T (Imp.Assignment x a, s)
@@ -305,7 +303,7 @@ Inductive T : Imp * State -> Imp * State -> Prop :=
  *)
 (* Imp.Step.induction *)
 Definition induction
-  : forall (P : Imp * State -> Imp * State -> Prop),
+  : forall (P : Imp \Product State -> Imp \Product State -> Prop),
       (forall (x : Nat0) (a : Arithmetic) (s : State),
         P (Imp.Assignment x a, s)
           (Imp.Skip, Assignment.McCarthy.store s [x := Imp.Arithmetic.evaluate a s]%assignment)) ->
@@ -319,8 +317,8 @@ Definition induction
         Imp.Boolean.evaluate b s = false -> P (Imp.Conditional b c d, s) (d, s)) ->
       (forall (b : Boolean) (c : Imp) (s : State),
         P (Imp.While b c, s) (Imp.Conditional b (Imp.Sequence c (Imp.While b c)) Imp.Skip, s)) ->
-      forall (x : Imp * State) (y : Imp * State), T x y -> P x y
-  := fun (P : Imp * State -> Imp * State -> Prop)
+      forall (x : Imp \Product State) (y : Imp \Product State), T x y -> P x y
+  := fun (P : Imp \Product State -> Imp \Product State -> Prop)
       (at_assignment : forall (x : Nat0) (a : Arithmetic) (s : State),
         P (Imp.Assignment x a, s)
           (Imp.Skip, Assignment.McCarthy.store s [x := Imp.Arithmetic.evaluate a s]%assignment))
@@ -335,7 +333,7 @@ Definition induction
       (at_unfolding : forall (b : Boolean) (c : Imp) (s : State),
         P (Imp.While b c, s)
           (Imp.Conditional b (Imp.Sequence c (Imp.While b c)) Imp.Skip, s)) .
-      fix go (x : Imp * State) (y : Imp * State) (h : T x y) {struct h} : P x y :=
+      fix go (x : Imp \Product State) (y : Imp \Product State) (h : T x y) {struct h} : P x y :=
         match h in T x' y' return P x' y' with
         | assignment x a s         => at_assignment x a s
         | sequence c c' d s s' p   => at_sequence c c' d s s' p (go (c, s) (c', s') p)
@@ -349,12 +347,10 @@ End Step. (* Imp.Step *)
 
 Abbreviation Step := Step.T.
 
-Local Open Scope principia_type_scope.
-
 (* Zero steps or more. *)
 (* Imp.Reduction *)
-(* [Imp * State -> Imp * State -> Prop] *)
-Definition Reduction := fun (x : Imp * State) (y : Imp * State) .
+(* [Imp \Product State -> Imp \Product State -> Prop] *)
+Definition Reduction := fun (x : Imp \Product State) (y : Imp \Product State) .
   Closure.Reflexive (Closure.Transitive Step) x y.
 
 (* A property of a state. *)
@@ -540,7 +536,7 @@ Local Lemma sequence_reduction
 Proof.
   intros c c' d s s' h.
   lemma lifted
-    : forall (x : Imp * State) (y : Imp * State),
+    : forall (x : Imp \Product State) (y : Imp \Product State),
         Step x y
         -> Step
             (Imp.Sequence (Product.first x) &d, Product.second x)
@@ -557,14 +553,15 @@ Proof.
     leibniz <- &e1, <- &e2 in |- *.
     ipso (disjoin (refl _), _).
   - let proof facto :=
-      Closure.Transitive.induction (Imp * State) Step
-        (fun (x : Imp * State) (y : Imp * State) .
+      Closure.Transitive.induction (Imp \Product State) Step
+        (fun (x : Imp \Product State) (y : Imp \Product State) .
           Closure.Transitive Step
             (Imp.Sequence (Product.first x) &d, Product.second x)
             (Imp.Sequence (Product.first y) &d, Product.second y))
-        (fun (x : Imp * State) (y : Imp * State) (k : Step x y) .
+        (fun (x : Imp \Product State) (y : Imp \Product State) (k : Step x y) .
           Closure.Transitive.Law.inclusion _ _ (&lifted x y k))
-        (fun (x : Imp * State) (y : Imp * State) (z : Imp * State) (k : Step x y) _
+        (fun (x : Imp \Product State) (y : Imp \Product State) (z : Imp \Product State)
+            (k : Step x y) _
             (IH : Closure.Transitive Step
                     (Imp.Sequence (Product.first y) &d, Product.second y)
                     (Imp.Sequence (Product.first z) &d, Product.second z)) .
@@ -580,7 +577,7 @@ Theorem reduction
       Execution c s t -> Reduction (c, s) (Imp.Skip, t).
 Proof.
   intros c s t h.
-  lemma one : forall (x : Imp * State) (y : Imp * State), Step x y -> Reduction x y.
+  lemma one : forall (x : Imp \Product State) (y : Imp \Product State), Step x y -> Reduction x y.
   {
     intros x y k.
     ipso (Closure.Reflexive.Law.inclusion &x &y (Closure.Transitive.Law.inclusion &x &y &k)).
@@ -671,7 +668,7 @@ Module reduction. (* Imp.Law.reduction *)
 (* A step followed by a run is a run. *)
 (* Imp.Law.reduction.step_execution *)
 Local Lemma step_execution
-  : forall (x : Imp * State) (y : Imp * State),
+  : forall (x : Imp \Product State) (y : Imp \Product State),
       Step x y
       -> forall (t : State),
           Execution (Product.first y) (Product.second y) t
@@ -726,7 +723,7 @@ Proof.
   }
   let proof facto :=
     Step.induction
-      (fun (x : Imp * State) (y : Imp * State) .
+      (fun (x : Imp \Product State) (y : Imp \Product State) .
         forall (t : State),
           Execution (Product.first y) (Product.second y) t
           -> Execution (Product.first x) (Product.second x) t)
@@ -757,13 +754,14 @@ Proof.
     leibniz &e1, &e2 in |- *.
     ipso (Execution.skip &t).
   - let proof facto :=
-      Closure.Transitive.induction (Imp * State) Step
-        (fun (x : Imp * State) (y : Imp * State) .
+      Closure.Transitive.induction (Imp \Product State) Step
+        (fun (x : Imp \Product State) (y : Imp \Product State) .
           forall (t : State),
             Execution (Product.first y) (Product.second y) t
             -> Execution (Product.first x) (Product.second x) t)
         reduction.step_execution
-        (fun (x : Imp * State) (y : Imp * State) (z : Imp * State) (k : Step x y) _
+        (fun (x : Imp \Product State) (y : Imp \Product State) (z : Imp \Product State)
+            (k : Step x y) _
             (IH : forall (t : State),
                     Execution (Product.first z) (Product.second z) t
                     -> Execution (Product.first y) (Product.second y) t)

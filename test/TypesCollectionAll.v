@@ -680,7 +680,7 @@ Example types_collection_all_computes_list_convert_from_option
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Example types_collection_all_countdown_next
-  : Nat0 -> Option (Nat0 * Nat0)
+  : Nat0 -> Option (Nat0 \Product Nat0)
   := fun (n : Nat0) .
       match n with
       | Nat0.Zero                       => None
@@ -715,7 +715,7 @@ Proof.
         simpl &R in &r.
         match &r with | a e end.
         simpl in &e.
-        congru (fun (o : Option (Nat0 * Nat0)) .
+        congru (fun (o : Option (Nat0 \Product Nat0)) .
                   match o with | Some q => Product.second q | None => Nat0.Zero end), &e |- e'.
         simpl in &e'.
         leibniz <- &e' in |- *.
@@ -729,7 +729,7 @@ Proof.
         simpl &R in &r.
         match &r with | a e end.
         simpl in &e.
-        congru (fun (o : Option (Nat0 * Nat0)) .
+        congru (fun (o : Option (Nat0 \Product Nat0)) .
                   match o with | Some q => Product.second q | None => Nat0.Zero end), &e |- e'.
         simpl in &e'.
         leibniz <- &e' in |- *.
@@ -4405,12 +4405,13 @@ Example types_collection_all_computes_range_test_member
 
 Example types_collection_all_delivers_range_wf
   : forall (A : Type) (step : A -> A),
-      WF (fun (s' : A * Nat0.Fast * Nat.Fast) (s : A * Nat0.Fast * Nat.Fast) .
+      WF (fun (s' : A \Product Nat0.Fast \Product Nat.Fast)
+        (s : A \Product Nat0.Fast \Product Nat.Fast) .
             forsome (a : A), Range.next step s = Some (a, s')%prod)
   := @Range.wf.
 
 Example types_collection_all_delivers_range_iterator
-  : forall (A : Type), (A -> A) -> Iterator (A * Nat0.Fast * Nat.Fast) A
+  : forall (A : Type), (A -> A) -> Iterator (A \Product Nat0.Fast \Product Nat.Fast) A
   := @Range.iterator.
 
 Example types_collection_all_delivers_range_conversion_iterator_membership

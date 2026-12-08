@@ -127,10 +127,10 @@ End convert. (* Result.convert *)
  *)
 (* Result.equal_to *)
 (* [forall {A : Type} {E : Type},
- *    (A -> A -> Bool) * (E -> E -> Bool) -> Result A E -> Result A E -> Bool]
+ *    (A -> A -> Bool) \Product (E -> E -> Bool) -> Result A E -> Result A E -> Bool]
  *)
 Definition equal_to := fun {A : Type} {E : Type}
-                    (tester : (A -> A -> Bool) * (E -> E -> Bool))
+                    (tester : (A -> A -> Bool) \Product (E -> E -> Bool))
                     (r1 : Result A E) (r2 : Result A E) .
   match r1, r2 with
   | Ok a1,    Ok a2    => Product.first tester a1 a2

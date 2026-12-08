@@ -124,8 +124,8 @@ Module pop. (* Tree.Bst.pop *)
  * [None] on a leaf.
  *)
 (* Tree.Bst.pop.minimum *)
-(* [forall {A : Type}, Tree.Binary A -> Option (A * Tree.Binary A)] *)
-Fixpoint minimum {A : Type} (t : Tree.Binary A) : Option (A * Tree.Binary A) :=
+(* [forall {A : Type}, Tree.Binary A -> Option (A \Product Tree.Binary A)] *)
+Fixpoint minimum {A : Type} (t : Tree.Binary A) : Option (A \Product Tree.Binary A) :=
   match t with
   | Tree.Binary.Leaf       => None
   | Tree.Binary.Node l a r =>

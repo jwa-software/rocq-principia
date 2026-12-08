@@ -70,11 +70,11 @@ Example types_typeclass_all_delivers_iterator_classes
 
 Example types_typeclass_all_delivers_iterable_iterator
   : forall (C : Type) (A : Type) (T : Iterable C A) (c : C),
-      Option (A * @Iterable.State C A T)
+      Option (A \Product @Iterable.State C A T)
   := fun (C : Type) (A : Type) (T : Iterable C A) (c : C) . Iterator.next (Iterable.seed c).
 
 Example types_typeclass_all_countdown_next
-  : Nat0 -> Option (Nat0 * Nat0)
+  : Nat0 -> Option (Nat0 \Product Nat0)
   := fun (n : Nat0) .
       match n with
       | Nat0.Zero                       => None
@@ -109,7 +109,7 @@ Proof.
         simpl &R in &r.
         match &r with | a e end.
         simpl in &e.
-        congru (fun (o : Option (Nat0 * Nat0)) .
+        congru (fun (o : Option (Nat0 \Product Nat0)) .
                   match o with | Some q => Product.second q | None => Nat0.Zero end), &e |- e'.
         simpl in &e'.
         leibniz <- &e' in |- *.
@@ -123,7 +123,7 @@ Proof.
         simpl &R in &r.
         match &r with | a e end.
         simpl in &e.
-        congru (fun (o : Option (Nat0 * Nat0)) .
+        congru (fun (o : Option (Nat0 \Product Nat0)) .
                   match o with | Some q => Product.second q | None => Nat0.Zero end), &e |- e'.
         simpl in &e'.
         leibniz <- &e' in |- *.

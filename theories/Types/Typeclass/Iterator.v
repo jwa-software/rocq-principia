@@ -20,7 +20,7 @@ Module Iterator. (* Iterator *)
 (* Iterator.T *)
 Class T (S : Type) (A : Type) : Type :=
   { next
-    : S -> Option (A * S)
+    : S -> Option (A \Product S)
     (* [next] cannot step forever, so [fold] terminates by [WF.recursion]. *)
   ; wf
     : WF (fun (s' : S) (s : S) . forsome (a : A), next s = Some (a, s')) }.
@@ -59,10 +59,10 @@ Module with'. (* Iterator.fold.with' *)
  *)
 (* Iterator.fold.with'.fuel *)
 (* [forall {S : Type} {A : Type} {I : Iterator S A} {B : Type},
- *    Nat.Fast -> (B -> A -> B) -> B -> S -> B * Option S]
+ *    Nat.Fast -> (B -> A -> B) -> B -> S -> B \Product Option S]
  *)
 Fixpoint fuel {S : Type} {A : Type} {I : Iterator S A} {B : Type}
-  (bound : Nat.Fast) (f : B -> A -> B) (z : B) (s : S) {struct bound} : B * Option S :=
+  (bound : Nat.Fast) (f : B -> A -> B) (z : B) (s : S) {struct bound} : B \Product Option S :=
   match bound with
   | Nat.Fast.Unity =>
       match next s with
@@ -116,7 +116,7 @@ Proof.
     intros x f g h.
     simpl fold.step in |- *.
     lemma general
-      : forall (o : Option (&A * &S)) (e : next &x = o),
+      : forall (o : Option (&A \Product &S)) (e : next &x = o),
           match o as o' return next &x = o' -> &P with
           | None         => fun (_ : next &x = None) . &base
           | Some (a, s') =>

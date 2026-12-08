@@ -240,7 +240,7 @@ Example types_all_computes_result_equal
   := Identity.reflexivity _.
 
 Example types_all_delivers_product
-  : Bool * Bool
+  : Bool \Product Bool
   := (true , false)%prod.
 
 Example types_all_delivers_first
@@ -248,21 +248,21 @@ Example types_all_delivers_first
   := fun (A : Type) (a : A) (b : A) . Identity.reflexivity a.
 
 Example types_all_delivers_projections
-  : Bool * Bool
+  : Bool \Product Bool
   := (pi_2 (true , false) , pi_1 (true , false))%prod.
 
 Example types_all_delivers_product_functor
-  : Bool * Bool
+  : Bool \Product Bool
   := Functor.map (fun (b : Bool) . b) (true , false)%prod.
 
 Example types_all_delivers_product_monoid
-  : forall (p : Bool * Bool),
+  : forall (p : Bool \Product Bool),
       Product.direct Bool.and Bool.or (true , false)%prod p = p
       /\ Product.direct Bool.and Bool.or p (true , false)%prod = p
   := Monoid.identity.
 
 Example types_all_delivers_coproduct
-  : Bool + Bool
+  : Bool \Coproduct Bool
   := Coproduct.left true.
 
 Example types_all_delivers_copair
@@ -272,7 +272,7 @@ Example types_all_delivers_copair
       Identity.reflexivity (g b).
 
 Example types_all_delivers_coproduct_functor
-  : Bool + Bool
+  : Bool \Coproduct Bool
   := Functor.map (fun (b : Bool) . b) (Coproduct.right true).
 
 Example types_all_delivers_unit
@@ -350,7 +350,7 @@ Example types_all_delivers_mul_monoid
   := Monoid.identity.
 
 Example types_all_delivers_commutative
-  : forall (p1 : Nat * Bool) (p2 : Nat * Bool),
+  : forall (p1 : Nat \Product Bool) (p2 : Nat \Product Bool),
       Product.direct Nat.mul Bool.xor p1 p2
       = Product.direct Nat.mul Bool.xor p2 p1
   := Commutative.commutativity.
@@ -559,7 +559,7 @@ Example types_all_delivers_nat_max_monoid
   := Monoid.identity.
 
 Example types_all_delivers_division
-  : Nat0 * Nat0
+  : Nat0 \Product Nat0
   := (Nat0.divide (Nat0.Positive Nat.One) Nat.One
     , Nat0.modulo (Nat0.Positive Nat.One) Nat.One)%prod.
 
@@ -568,7 +568,7 @@ Example types_all_delivers_nth
   := List.nth (List.Cons true List.Nil) Nat0.Fast.Zero.
 
 Example types_all_delivers_split_at
-  : List Bool * List Bool
+  : List Bool \Product List Bool
   := List.split.at' 1%nat0_fast (List.Cons true (List.Cons false List.Nil)).
 
 Example types_all_delivers_replicate
@@ -648,7 +648,7 @@ Example types_all_delivers_range_inclusive
   := List.range.inclusive Nat0.Fast.Zero 1%nat0_fast.
 
 Example types_all_delivers_extrema
-  : Option Nat0 * Option Nat0
+  : Option Nat0 \Product Option Nat0
   := (List.maximum Nat0.less_than_or_equal_to (List.Cons Nat0.Zero List.Nil)
     , List.minimum Nat0.less_than_or_equal_to (List.Cons Nat0.Zero List.Nil))%prod.
 
@@ -1424,12 +1424,13 @@ Example types_all_delivers_list_equality_local_reflection
   := @List.Law.equality.local.reflection.
 
 Example types_all_delivers_product_equality_local_reflection
-  : forall (A : Type) (B : Type) (tester : (A -> A -> Bool) * (B -> B -> Bool)) (p : A * B),
+  : forall (A : Type) (B : Type) (tester : (A -> A -> Bool) \Product (B -> B -> Bool))
+      (p : A \Product B),
       (forall (a : A),
         Product.first tester (Product.first p) a = true <-> Product.first p = a) ->
       (forall (b : B),
         Product.second tester (Product.second p) b = true <-> Product.second p = b) ->
-      forall (q : A * B), Product.equal_to tester p q = true <-> p = q
+      forall (q : A \Product B), Product.equal_to tester p q = true <-> p = q
   := @Product.Law.equality.local.reflection.
 
 Example types_all_computes_equal_of_two_numbers
@@ -1679,11 +1680,11 @@ Example types_all_computes_map_sorted_equal
 Example types_all_delivers_product_comparable
   : forall (A : Type) (B : Type)
       (CA : Comparable A) (CB : Comparable B)
-      (a : A * B) (b : A * B),
+      (a : A \Product B) (b : A \Product B),
       (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (A : Type) (B : Type)
       (CA : Comparable A) (CB : Comparable B)
-      (a : A * B) (b : A * B) .
+      (a : A \Product B) (b : A \Product B) .
       conjoin (Comparable.reflection a b), (Comparable.Law.equality.refutation a b).
 
 Example types_all_delivers_coproduct_comparable

@@ -361,9 +361,9 @@ Definition push := fun {A : Type} (le : A -> A -> Bool) (a : A) (h : Heap A) .
 
 (* The root, with the merge of its two subtrees, and [None] on a leaf. *)
 (* Tree.Heap.Min.pop *)
-(* [forall {A : Type}, (A -> A -> Bool) -> Heap A -> Option (A * Heap A)] *)
+(* [forall {A : Type}, (A -> A -> Bool) -> Heap A -> Option (A \Product Heap A)] *)
 Definition pop := fun {A : Type} (le : A -> A -> Bool) (h : Heap A) .
-  match h return Option (A * Heap A) with
+  match h return Option (A \Product Heap A) with
   | Leaf         => None
   | Node l a r _ => Some (a, merge le l r)
   end.
@@ -834,7 +834,7 @@ Definition push := fun {A : Type} (le : A -> A -> Bool) (a : A) (h : Heap A) .
   Min.push (fun (x : A) (y : A) . le y x) a h.
 
 (* Tree.Heap.Max.pop *)
-(* [forall {A : Type}, (A -> A -> Bool) -> Heap A -> Option (A * Heap A)] *)
+(* [forall {A : Type}, (A -> A -> Bool) -> Heap A -> Option (A \Product Heap A)] *)
 Definition pop := fun {A : Type} (le : A -> A -> Bool) (h : Heap A) .
   Min.pop (fun (x : A) (y : A) . le y x) h.
 

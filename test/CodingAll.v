@@ -341,8 +341,9 @@ Example coding_all_delivers_json_induction
         P (Json.Number significand exponent)) ->
       (forall (s : Utf8.String), P (Json.String s)) ->
       (forall (l : List Json), List.All P l -> P (Json.Array l)) ->
-      (forall (l : List (Utf8.String * Json)),
-        List.All (fun (p : Utf8.String * Json) . P (Product.second p)) l -> P (Json.Object l)) ->
+      (forall (l : List (Utf8.String \Product Json)),
+        List.All (fun (p : Utf8.String \Product Json) . P (Product.second p)) l
+        -> P (Json.Object l)) ->
       (forall (j : Json), P j)
   := Json.induction.
 
@@ -383,7 +384,8 @@ Example coding_all_delivers_json_classification_array_specification
 
 Example coding_all_delivers_json_classification_object_specification
   : forall (j : Json),
-      Json.test.object j = true <-> forsome (l : List (Utf8.String * Json)), j = Json.Object l
+      Json.test.object j = true
+      <-> forsome (l : List (Utf8.String \Product Json)), j = Json.Object l
   := Json.Law.classification.object.specification.
 
 Example coding_all_delivers_json_boolean_injectivity
@@ -423,12 +425,12 @@ Example coding_all_delivers_json_array_specification
   := Json.Law.array.specification.
 
 Example coding_all_delivers_json_object_injectivity
-  : forall (l1 : List (Utf8.String * Json)) (l2 : List (Utf8.String * Json)),
+  : forall (l1 : List (Utf8.String \Product Json)) (l2 : List (Utf8.String \Product Json)),
       Json.Object l1 = Json.Object l2 -> l1 = l2
   := @Json.Law.object.injectivity.
 
 Example coding_all_delivers_json_object_specification
-  : forall (j : Json) (l : List (Utf8.String * Json)),
+  : forall (j : Json) (l : List (Utf8.String \Product Json)),
       Json.object j = Some l <-> j = Json.Object l
   := Json.Law.object.specification.
 
@@ -449,18 +451,19 @@ Example coding_all_delivers_json_member_absence
   := Json.Law.member.absence.
 
 Example coding_all_delivers_json_member_projection
-  : forall (name : Utf8.String) (l : List (Utf8.String * Json)),
+  : forall (name : Utf8.String) (l : List (Utf8.String \Product Json)),
       Json.member name (Json.Object l)
       = Map.Sorted.find name (Map.Sorted.convert.from.list Utf8.String.compare l)
   := Json.Law.member.projection.
 
 Example coding_all_delivers_json_member_retrieval
-  : forall (name : Utf8.String) (l : List (Utf8.String * Json)) (v : Json),
+  : forall (name : Utf8.String) (l : List (Utf8.String \Product Json)) (v : Json),
       Json.member name (Json.Object (List.append l (name, v)%prod)) = Some v
   := Json.Law.member.retrieval.
 
 Example coding_all_delivers_json_member_independence
-  : forall (name : Utf8.String) (l : List (Utf8.String * Json)) (p : Utf8.String * Json),
+  : forall (name : Utf8.String) (l : List (Utf8.String \Product Json))
+      (p : Utf8.String \Product Json),
       ~ (name = Product.first p) ->
       Json.member name (Json.Object (List.append l p)) = Json.member name (Json.Object l)
   := Json.Law.member.independence.
@@ -771,7 +774,7 @@ Example coding_all_delivers_json_reading_fraction_consumption
   := Json.Law.reading.fraction.consumption.
 
 Example coding_all_delivers_json_reading_number_consumption
-  : forall (l : List Utf8) (n : Bin.Signed * Bin.Signed) (r : List Utf8),
+  : forall (l : List Utf8) (n : Bin.Signed \Product Bin.Signed) (r : List Utf8),
       Json.read.number l = Ok (n, r)%prod ->
       forsome (p : List Utf8), l = (p ++ r)%list
   := Json.Law.reading.number.consumption.
@@ -802,7 +805,7 @@ Example coding_all_delivers_json_reading_value_consumption
       /\ (forall (l : List Utf8) (vs : List Json) (r : List Utf8),
             Json.read.elements f l = Ok (vs, r)%prod ->
             forsome (p : List Utf8), l = (p ++ r)%list)
-      /\ (forall (l : List Utf8) (ms : List (Utf8.String * Json)) (r : List Utf8),
+      /\ (forall (l : List Utf8) (ms : List (Utf8.String \Product Json)) (r : List Utf8),
             Json.read.members f l = Ok (ms, r)%prod ->
             forsome (p : List Utf8), l = (p ++ r)%list)
   := Json.Law.reading.value.consumption.

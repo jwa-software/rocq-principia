@@ -74,9 +74,9 @@ Definition push := fun {A : Type} (a : A) (q : Queue A) .
  * while the rear is not, which [balance] never leaves, is read reversed.
  *)
 (* Queue.pop *)
-(* [forall {A : Type}, Queue A -> Option (A * Queue A)] *)
+(* [forall {A : Type}, Queue A -> Option (A \Product Queue A)] *)
 Definition pop := fun {A : Type} (q : Queue A) .
-  match q return Option (A * Queue A) with
+  match q return Option (A \Product Queue A) with
   | Queue.introduction (a :: front) rear => Some (a, balance (Queue.introduction front rear))
   | Queue.introduction [] rear           =>
       match List.reverse.fast rear with
@@ -208,9 +208,9 @@ Module pop. (* Queue.DE.pop *)
  * with one element, is read from the other side reversed.
  *)
 (* Queue.DE.pop.front *)
-(* [forall {A : Type}, DE A -> Option (A * DE A)] *)
+(* [forall {A : Type}, DE A -> Option (A \Product DE A)] *)
 Definition front := fun {A : Type} (d : DE A) .
-  match d return Option (A * DE A) with
+  match d return Option (A \Product DE A) with
   | DE.introduction (a :: f) r => Some (a, balance (DE.introduction f r))
   | DE.introduction [] r       =>
       match List.reverse.fast r with
@@ -220,9 +220,9 @@ Definition front := fun {A : Type} (d : DE A) .
   end.
 
 (* Queue.DE.pop.rear *)
-(* [forall {A : Type}, DE A -> Option (A * DE A)] *)
+(* [forall {A : Type}, DE A -> Option (A \Product DE A)] *)
 Definition rear := fun {A : Type} (d : DE A) .
-  match d return Option (A * DE A) with
+  match d return Option (A \Product DE A) with
   | DE.introduction f (a :: r) => Some (a, balance (DE.introduction f r))
   | DE.introduction f []       =>
       match List.reverse.fast f with

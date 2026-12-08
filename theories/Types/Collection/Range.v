@@ -107,10 +107,10 @@ Definition advance := fun {A : Type} (step : A -> A) (n : Nat0.Fast) (a : A) .
  * [step] is left, and the walk ends; else it gives the element and goes a stride on.
  *)
 (* Range.next *)
-(* [forall {A : Type}, (A -> A) -> A * Nat0.Fast * Nat.Fast
- *    -> Option (A * (A * Nat0.Fast * Nat.Fast))]
+(* [forall {A : Type}, (A -> A) -> A \Product Nat0.Fast \Product Nat.Fast
+ *    -> Option (A \Product (A \Product Nat0.Fast \Product Nat.Fast))]
  *)
-Definition next := fun {A : Type} (step : A -> A) (s : A * Nat0.Fast * Nat.Fast) .
+Definition next := fun {A : Type} (step : A -> A) (s : A \Product Nat0.Fast \Product Nat.Fast) .
   match s with
   | ((a, Nat0.Fast.Zero), _) => None
   | ((a, Nat0.Fast.Positive k), d) =>
@@ -126,12 +126,14 @@ Definition next := fun {A : Type} (step : A -> A) (s : A * Nat0.Fast * Nat.Fast)
 (* Range.wf *)
 Theorem wf
   : forall {A : Type} (step : A -> A),
-      WF (fun (s' : A * Nat0.Fast * Nat.Fast) (s : A * Nat0.Fast * Nat.Fast) .
+      WF (fun (s' : A \Product Nat0.Fast \Product Nat.Fast)
+        (s : A \Product Nat0.Fast \Product Nat.Fast) .
             forsome (a : A), next step s = Some (a, s')).
 Proof.
   intros A step.
   lemma decrease
-    : forall (s' : &A * Nat0.Fast * Nat.Fast) (s : &A * Nat0.Fast * Nat.Fast),
+    : forall (s' : &A \Product Nat0.Fast \Product Nat.Fast)
+        (s : &A \Product Nat0.Fast \Product Nat.Fast),
         (forsome (a : &A), next &step s = Some (a, s')) ->
         (pi_2 (pi_1 s') < pi_2 (pi_1 s))%nat0_fast.
   {
@@ -174,26 +176,28 @@ Proof.
   lemma reach
     : forall (b : Nat0.Fast),
         Accessible (<)%nat0_fast b ->
-        forall (s : &A * Nat0.Fast * Nat.Fast),
+        forall (s : &A \Product Nat0.Fast \Product Nat.Fast),
           (pi_2 (pi_1 s) < b)%nat0_fast ->
           Accessible
-            (fun (s' : &A * Nat0.Fast * Nat.Fast) (s : &A * Nat0.Fast * Nat.Fast) .
+            (fun (s' : &A \Product Nat0.Fast \Product Nat.Fast)
+              (s : &A \Product Nat0.Fast \Product Nat.Fast) .
               forsome (a : &A), next &step s = Some (a, s'))
             s.
   {
     lemma descent
       : Induction.Step (<)%nat0_fast
           (fun (b : Nat0.Fast) .
-            forall (s : &A * Nat0.Fast * Nat.Fast),
+            forall (s : &A \Product Nat0.Fast \Product Nat.Fast),
               (pi_2 (pi_1 s) < b)%nat0_fast ->
               Accessible
-                (fun (s' : &A * Nat0.Fast * Nat.Fast) (s : &A * Nat0.Fast * Nat.Fast) .
+                (fun (s' : &A \Product Nat0.Fast \Product Nat.Fast)
+                  (s : &A \Product Nat0.Fast \Product Nat.Fast) .
                   forsome (a : &A), next &step s = Some (a, s'))
                 s).
     {
       intros b recurse s r.
       let proof facto := Accessible.introduction
-        (fun (y : A * Nat0.Fast * Nat.Fast)
+        (fun (y : A \Product Nat0.Fast \Product Nat.Fast)
             (h : forsome (a : A), next step s = Some (a, y)) .
           recurse (pi_2 (pi_1 s)) r y (decrease y s h)).
       ipso facto.
@@ -202,9 +206,9 @@ Proof.
     ipso (Accessible.recursion &descent &b &a).
   }
   ipso {| WF.accessibility :=
-            fun (s : A * Nat0.Fast * Nat.Fast) .
+            fun (s : A \Product Nat0.Fast \Product Nat.Fast) .
               Accessible.introduction
-                (fun (y : A * Nat0.Fast * Nat.Fast)
+                (fun (y : A \Product Nat0.Fast \Product Nat.Fast)
                     (h : forsome (a : A), next step s = Some (a, y)) .
                   reach (pi_2 (pi_1 s)) (WF.accessibility (pi_2 (pi_1 s))) y (decrease y s h)) |}.
 Defined.
@@ -213,10 +217,10 @@ Defined.
  * triple of this type iterate so.
  *)
 (* Range.iterator *)
-(* [forall {A : Type}, (A -> A) -> Iterator (A * Nat0.Fast * Nat.Fast) A] *)
+(* [forall {A : Type}, (A -> A) -> Iterator (A \Product Nat0.Fast \Product Nat.Fast) A] *)
 Definition iterator := fun {A : Type} (step : A -> A) .
   ({| Iterator.next := next step ; Iterator.wf := wf step |}
-    : Iterator (A * Nat0.Fast * Nat.Fast) A).
+    : Iterator (A \Product Nat0.Fast \Product Nat.Fast) A).
 
 Module convert. (* Range.convert *)
 
@@ -271,7 +275,7 @@ Instance Range_iterable
   : forall {A : Type} {step : A -> A} {steps : A -> A -> Nat0.Fast}
       {compare : A -> A -> Comparison}, Iterable (Range step steps compare) A :=
   fun (A : Type) (step : A -> A) (steps : A -> A -> Nat0.Fast) (compare : A -> A -> Comparison) .
-    ({| Iterable.State := A * Nat0.Fast * Nat.Fast
+    ({| Iterable.State := A \Product Nat0.Fast \Product Nat.Fast
       ; Iterable.seed :=
           fun (r : Range step steps compare) . ((inferior r, steps (inferior r) (superior r)), stride r)
       ; Iterable.iterator := iterator step |}).
@@ -766,7 +770,7 @@ Instance Range_Inclusive_iterable
   : forall {A : Type} {step : A -> A} {steps : A -> A -> Nat0.Fast}
       {compare : A -> A -> Comparison}, Iterable (Inclusive step steps compare) A :=
   fun (A : Type) (step : A -> A) (steps : A -> A -> Nat0.Fast) (compare : A -> A -> Comparison) .
-    ({| Iterable.State := A * Nat0.Fast * Nat.Fast
+    ({| Iterable.State := A \Product Nat0.Fast \Product Nat.Fast
       ; Iterable.seed :=
           fun (r : Inclusive step steps compare) .
             ((inferior r, (steps (inferior r) (superior r) + 1)%nat0_fast), stride r)

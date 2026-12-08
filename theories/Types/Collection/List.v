@@ -265,9 +265,9 @@ Definition initial := fun {A : Type} (l : List A) .
  * first element paired with the rest.
  *)
 (* List.pop *)
-(* [forall {A : Type}, List A -> Option (A * List A)] *)
+(* [forall {A : Type}, List A -> Option (A \Product List A)] *)
 Definition pop := fun {A : Type} (l : List A) .
-  match l return Option (A * List A) with
+  match l return Option (A \Product List A) with
   | []      => None
   | a :: l' => Some (a, l')
   end.
@@ -340,9 +340,9 @@ Definition iterator := fun {A : Type} .
   ({| Iterator.next := @pop A ; Iterator.wf := @wf A |} : Iterator (List A) A).
 
 (* List.zip *)
-(* [forall {A : Type} {B : Type}, List A -> List B -> List (A * B)] *)
+(* [forall {A : Type} {B : Type}, List A -> List B -> List (A \Product B)] *)
 Fixpoint zip {A : Type} {B : Type} (l1 : List A) (l2 : List B)
-  : List (A * B) :=
+  : List (A \Product B) :=
   match l1, l2 with
   | a :: l1', b :: l2' => (a, b) :: zip l1' l2'
   | [], []             => []
@@ -371,8 +371,8 @@ End zip. (* List.zip *)
  * over.
  *)
 (* List.unzip *)
-(* [forall {A : Type} {B : Type}, List (A * B) -> List A * List B] *)
-Definition unzip := fun {A : Type} {B : Type} (l : List (A * B)) .
+(* [forall {A : Type} {B : Type}, List (A \Product B) -> List A \Product List B] *)
+Definition unzip := fun {A : Type} {B : Type} (l : List (A \Product B)) .
   (map Product.first l, map Product.second l).
 
 (* Splits a list into the elements [p] accepts and the ones it rejects, in
@@ -380,9 +380,9 @@ Definition unzip := fun {A : Type} {B : Type} (l : List (A * B)) .
  * are extended in place.
  *)
 (* List.partition *)
-(* [forall {A : Type}, (A -> Bool) -> List A -> List A * List A] *)
+(* [forall {A : Type}, (A -> Bool) -> List A -> List A \Product List A] *)
 Fixpoint partition {A : Type} (p : A -> Bool) (l : List A)
-  : List A * List A :=
+  : List A \Product List A :=
   match l with
   | []      => ([], [])
   | a :: l' =>
@@ -459,7 +459,7 @@ End drop. (* List.drop *)
 Module split. (* List.split *)
 
 (* List.split.at' *)
-(* [forall {A : Type}, Nat0.Fast -> List A -> List A * List A] *)
+(* [forall {A : Type}, Nat0.Fast -> List A -> List A \Product List A] *)
 Definition at' := fun {A : Type} (n : Nat0.Fast) (l : List A) .
   (take n l, drop n l).
 
@@ -2472,7 +2472,7 @@ Module inversion. (* List.Law.zipping.inversion *)
  *)
 (* List.Law.zipping.inversion.unzipping *)
 Theorem unzipping
-  : forall {A : Type} {B : Type} (l : List (A * B)),
+  : forall {A : Type} {B : Type} (l : List (A \Product B)),
       zip (Product.first (unzip l)) (Product.second (unzip l)) = l.
 Proof.
   intros A B l.
