@@ -670,11 +670,8 @@ Existing Instance Product.Product_ordered.
 
 Export (notations) Product.
 
-(* A type former sits in [principia_type_scope] beside [->], so [A * B -> C] needs
- * no delimiter.
- *)
-Notation "A * B" := (Product A B)
-  : principia_type_scope.
+(* The type of the pairs of an [A] and a [B]. *)
+Notation "A \Product B" := (Product A B).
 
 (* The projections under their textbook names. Each is a keyword standing
  * for the function itself, so [pi_1 p] is ordinary application and

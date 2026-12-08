@@ -104,10 +104,10 @@ End map. (* Coproduct.map *)
  *)
 (* Coproduct.equal_to *)
 (* [forall {A : Type} {B : Type},
- *    (A -> A -> Bool) * (B -> B -> Bool) -> Coproduct A B -> Coproduct A B -> Bool]
+ *    (A -> A -> Bool) \Product (B -> B -> Bool) -> Coproduct A B -> Coproduct A B -> Bool]
  *)
 Definition equal_to := fun {A : Type} {B : Type}
-                    (tester : (A -> A -> Bool) * (B -> B -> Bool))
+                    (tester : (A -> A -> Bool) \Product (B -> B -> Bool))
                     (c1 : Coproduct A B) (c2 : Coproduct A B) .
   match c1, c2 with
   | Coproduct.introduction_left a1,  Coproduct.introduction_left a2  =>
@@ -342,8 +342,7 @@ Abbreviation Coproduct := Coproduct.T.
 
 Existing Instance Coproduct.Coproduct_comparable.
 
-Notation "A + B" := (Coproduct A B)
-  : principia_type_scope.
+Notation "A \Coproduct B" := (Coproduct A B).
 
 Instance Coproduct_functor
   : forall (A : Type), Functor (Coproduct A) :=

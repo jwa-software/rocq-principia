@@ -41,9 +41,7 @@ Delimit Scope principia_list_heterogeneous_scope with list_heterogeneous.
 Declare Scope principia_menge_scope.
 Delimit Scope principia_menge_scope with menge.
 
-(* The product notations, delimited but not opened. [A * B] is not in it: a
- * type former belongs in [principia_type_scope] beside [->].
- *)
+(* The product notations, delimited but not opened. *)
 Declare Scope principia_product_scope.
 Delimit Scope principia_product_scope with prod.
 
@@ -340,6 +338,10 @@ Reserved Notation "a \notin c"
   (at level 70, no associativity).
 Reserved Notation "c \notni a"
   (at level 70, no associativity).
+Reserved Notation "A \Product B"
+  (at level 40, left associativity).
+Reserved Notation "A \Coproduct B"
+  (at level 50, left associativity).
 
 (* The syllogisms written as terms, so that one may stand where its
  * conclusion is wanted and nest inside another. Their meanings belong to
