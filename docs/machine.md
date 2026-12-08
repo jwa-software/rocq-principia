@@ -29,7 +29,7 @@ Compute (3 - 5)%u8.                              (* 254%u8 *)
 Compute (127 + 1)%i8.                            (* (-128)%i8 *)
 Compute (200 /. 7)%u8.                           (* Some 28%u8 *)
 Compute (200 /. 0)%u8.                           (* None *)
-Compute U8.add.with'.carry 0%bit 200%u8 100%u8.  (* (1%bit, 44%u8)%prod *)
+Compute U8.add.with'.carry 0%bit 200%u8 100%u8.  (* 1%bit \product 44%u8 *)
 Compute (0x00FF &. 0x0F0F)%w16.                  (* 0x000f%w16 *)
 Compute Word.W16.convert.into.bytes Endian.Little 0x1234%w16.
                                                  (* (0x34%byte :: 0x12%byte :: [])%list *)

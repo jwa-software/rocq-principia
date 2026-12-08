@@ -418,48 +418,58 @@ Fixpoint carry (carried : Bool) (d : Literal.DEC.Unsigned) : Product Bool Litera
   match d with
   | Literal.DEC.Unsigned.End
     =>
-      (carried, Literal.DEC.Unsigned.End)
+      (carried \product Literal.DEC.Unsigned.End)
   | Literal.DEC.Unsigned.Zero d'
     =>
       let r := carry carried d' in
-      (false, select.digit (pi_1 r) Literal.DEC.Unsigned.Zero Literal.DEC.Unsigned.One (pi_2 r))
+      (false \product
+        (select.digit (\pi_1 r) Literal.DEC.Unsigned.Zero Literal.DEC.Unsigned.One (\pi_2 r)))
   | Literal.DEC.Unsigned.One d'
     =>
       let r := carry carried d' in
-      (false, select.digit (pi_1 r) Literal.DEC.Unsigned.Two Literal.DEC.Unsigned.Three (pi_2 r))
+      (false \product
+        (select.digit (\pi_1 r) Literal.DEC.Unsigned.Two Literal.DEC.Unsigned.Three (\pi_2 r)))
   | Literal.DEC.Unsigned.Two d'
     =>
       let r := carry carried d' in
-      (false, select.digit (pi_1 r) Literal.DEC.Unsigned.Four Literal.DEC.Unsigned.Five (pi_2 r))
+      (false \product
+        (select.digit (\pi_1 r) Literal.DEC.Unsigned.Four Literal.DEC.Unsigned.Five (\pi_2 r)))
   | Literal.DEC.Unsigned.Three d'
     =>
       let r := carry carried d' in
-      (false, select.digit (pi_1 r) Literal.DEC.Unsigned.Six Literal.DEC.Unsigned.Seven (pi_2 r))
+      (false \product
+        (select.digit (\pi_1 r) Literal.DEC.Unsigned.Six Literal.DEC.Unsigned.Seven (\pi_2 r)))
   | Literal.DEC.Unsigned.Four d'
     =>
       let r := carry carried d' in
-      (false, select.digit (pi_1 r) Literal.DEC.Unsigned.Eight Literal.DEC.Unsigned.Nine (pi_2 r))
+      (false \product
+        (select.digit (\pi_1 r) Literal.DEC.Unsigned.Eight Literal.DEC.Unsigned.Nine (\pi_2 r)))
   | Literal.DEC.Unsigned.Five d'
     =>
       let r := carry carried d' in
-      (true, select.digit (pi_1 r) Literal.DEC.Unsigned.Zero Literal.DEC.Unsigned.One (pi_2 r))
+      (true \product
+        (select.digit (\pi_1 r) Literal.DEC.Unsigned.Zero Literal.DEC.Unsigned.One (\pi_2 r)))
   | Literal.DEC.Unsigned.Six d'
     =>
       let r := carry carried d' in
-      (true, select.digit (pi_1 r) Literal.DEC.Unsigned.Two Literal.DEC.Unsigned.Three (pi_2 r))
+      (true \product
+        (select.digit (\pi_1 r) Literal.DEC.Unsigned.Two Literal.DEC.Unsigned.Three (\pi_2 r)))
   | Literal.DEC.Unsigned.Seven d'
     =>
       let r := carry carried d' in
-      (true, select.digit (pi_1 r) Literal.DEC.Unsigned.Four Literal.DEC.Unsigned.Five (pi_2 r))
+      (true \product
+        (select.digit (\pi_1 r) Literal.DEC.Unsigned.Four Literal.DEC.Unsigned.Five (\pi_2 r)))
   | Literal.DEC.Unsigned.Eight d'
     =>
       let r := carry carried d' in
-      (true, select.digit (pi_1 r) Literal.DEC.Unsigned.Six Literal.DEC.Unsigned.Seven (pi_2 r))
+      (true \product
+        (select.digit (\pi_1 r) Literal.DEC.Unsigned.Six Literal.DEC.Unsigned.Seven (\pi_2 r)))
   | Literal.DEC.Unsigned.Nine d'
     =>
       let r := carry carried d' in
-      (true, select.digit (pi_1 r) Literal.DEC.Unsigned.Eight Literal.DEC.Unsigned.Nine (pi_2 r))
-  end%prod.
+      (true \product
+        (select.digit (\pi_1 r) Literal.DEC.Unsigned.Eight Literal.DEC.Unsigned.Nine (\pi_2 r)))
+  end.
 
 End with'. (* Nat.Fast.double.dec.with' *)
 
@@ -493,8 +503,8 @@ Definition numeral := fun (b : Fast) .
 (* [Fast -> Literal.DEC.Unsigned] *)
 Fixpoint dec (b : Fast) : Literal.DEC.Unsigned :=
   let grow := fun (r : Product Bool Literal.DEC.Unsigned) .
-    (select.digit (pi_1 r) (fun (rest : Literal.DEC.Unsigned) . rest)
-      Literal.DEC.Unsigned.One (pi_2 r))%prod in
+    (select.digit (\pi_1 r) (fun (rest : Literal.DEC.Unsigned) . rest)
+      Literal.DEC.Unsigned.One (\pi_2 r)) in
   match b with
   | Unity   => Literal.DEC.Unsigned.One Literal.DEC.Unsigned.End
   | b' :: 0 => grow (double.dec.with'.carry false (dec b'))

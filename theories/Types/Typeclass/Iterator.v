@@ -10,8 +10,6 @@ From Principia Require Import Types.Former.Product.
 From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat.Fast.
 
-Local Open Scope principia_product_scope.
-
 Module Iterator. (* Iterator *)
 
 (* A state of [S] yields elements of [A] one at a time: [next s] is the next element and the state
@@ -20,17 +18,17 @@ Module Iterator. (* Iterator *)
 (* Iterator.T *)
 Class T (S : Type) (A : Type) : Type :=
   { next
-    : S -> Option (A * S)
+    : S -> Option (A \Product S)
     (* [next] cannot step forever, so [fold] terminates by [WF.recursion]. *)
   ; wf
-    : WF (fun (s' : S) (s : S) . forsome (a : A), next s = Some (a, s')) }.
+    : WF (fun (s' : S) (s : S) . forsome (a : A), next s = Some (a \product s')) }.
 
 Abbreviation Iterator := T.
 
 Module fold. (* Iterator.fold *)
 
 (* One step of a recursion along [next]: [base] where [next s] is [None], and [combine a r] where
- * [next s] is [Some (a, s')] and [r] is the answer at [s'].
+ * [next s] is [Some (a \product s')] and [r] is the answer at [s'].
  *)
 (* Iterator.fold.step *)
 (* [forall {S : Type} {A : Type} {I : Iterator S A} {P : Type},
@@ -41,46 +39,47 @@ Module fold. (* Iterator.fold *)
 Definition step
   : forall {S : Type} {A : Type} {I : Iterator S A} {P : Type},
       P -> (A -> P -> P) ->
-      Induction.Step (fun (s' : S) (s : S) . forsome (a : A), next s = Some (a, s'))
+      Induction.Step (fun (s' : S) (s : S) . forsome (a : A), next s = Some (a \product s'))
         (fun (_ : S) . P)
   := fun {S : Type} {A : Type} {I : Iterator S A} {P : Type} (base : P) (combine : A -> P -> P)
-      (s : S) (recurse : forall (s' : S), (forsome (a : A), next s = Some (a, s')) -> P) .
+      (s : S) (recurse : forall (s' : S), (forsome (a : A), next s = Some (a \product s')) -> P) .
       match next s as o return next s = o -> P with
-      | None         => fun (_ : next s = None) . base
-      | Some (a, s') =>
-          fun (e : next s = Some (a, s')) . combine a (recurse s' (Exists.introduction a e))
+      | None                 => fun (_ : next s = None) . base
+      | Some (a \product s') =>
+          fun (e : next s = Some (a \product s')) . combine a (recurse s' (Exists.introduction a e))
       end (Identity.reflexivity (next s)).
 
 Module with'. (* Iterator.fold.with' *)
 
 (* At most [bound] calls of [next], by recursion on the bits of [bound]: [Unity] makes one call,
  * [b :: 0] runs [b] twice, and [b :: 1] makes one call and then runs [b] twice. The answer is
- * [(z', None)] once [next] answers [None], and [(z', Some s')] when the calls run out at [s'].
+ * [z' \product None] once [next] answers [None], and [z' \product (Some s')] when the calls
+ * run out at [s'].
  *)
 (* Iterator.fold.with'.fuel *)
 (* [forall {S : Type} {A : Type} {I : Iterator S A} {B : Type},
- *    Nat.Fast -> (B -> A -> B) -> B -> S -> B * Option S]
+ *    Nat.Fast -> (B -> A -> B) -> B -> S -> B \Product Option S]
  *)
 Fixpoint fuel {S : Type} {A : Type} {I : Iterator S A} {B : Type}
-  (bound : Nat.Fast) (f : B -> A -> B) (z : B) (s : S) {struct bound} : B * Option S :=
+  (bound : Nat.Fast) (f : B -> A -> B) (z : B) (s : S) {struct bound} : B \Product Option S :=
   match bound with
   | Nat.Fast.Unity =>
       match next s with
-      | None         => (z, None)
-      | Some (a, s') => (f z a, Some s')
+      | None         => (z \product None)
+      | Some (a \product s') => ((f z a) \product (Some s'))
       end
   | Nat.Fast.AppendZero bound' =>
       match fuel bound' f z s with
-      | (z', None)    => (z', None)
-      | (z', Some s') => fuel bound' f z' s'
+      | (z' \product None)    => (z' \product None)
+      | (z' \product (Some s')) => fuel bound' f z' s'
       end
   | Nat.Fast.AppendOne bound' =>
       match next s with
-      | None         => (z, None)
-      | Some (a, s') =>
+      | None         => (z \product None)
+      | Some (a \product s') =>
           match fuel bound' f (f z a) s' with
-          | (z', None)     => (z', None)
-          | (z', Some s'') => fuel bound' f z' s''
+          | (z' \product None)     => (z' \product None)
+          | (z' \product (Some s'')) => fuel bound' f z' s''
           end
       end
   end.
@@ -105,8 +104,8 @@ Theorem unfolding
       (base : P) (combine : A -> P -> P) (s : S),
       WF.recursion (W := wf) (fold.step base combine) s
     = match next s with
-      | None         => base
-      | Some (a, s') => combine a (WF.recursion (W := wf) (fold.step base combine) s')
+      | None                 => base
+      | Some (a \product s') => combine a (WF.recursion (W := wf) (fold.step base combine) s')
       end.
 Proof.
   intros S A I P base combine s.
@@ -116,16 +115,18 @@ Proof.
     intros x f g h.
     simpl fold.step in |- *.
     lemma general
-      : forall (o : Option (&A * &S)) (e : next &x = o),
+      : forall (o : Option (&A \Product &S)) (e : next &x = o),
           match o as o' return next &x = o' -> &P with
-          | None         => fun (_ : next &x = None) . &base
-          | Some (a, s') =>
-              fun (e' : next &x = Some (a, s')) . &combine a (&f s' (Exists.introduction a e'))
+          | None                 => fun (_ : next &x = None) . &base
+          | Some (a \product s') =>
+              fun (e' : next &x = Some (a \product s')) . &combine a
+                (&f s' (Exists.introduction a e'))
           end e
         = match o as o' return next &x = o' -> &P with
-          | None         => fun (_ : next &x = None) . &base
-          | Some (a, s') =>
-              fun (e' : next &x = Some (a, s')) . &combine a (&g s' (Exists.introduction a e'))
+          | None                 => fun (_ : next &x = None) . &base
+          | Some (a \product s') =>
+              fun (e' : next &x = Some (a \product s')) . &combine a
+                (&g s' (Exists.introduction a e'))
           end e.
     {
       intros o.
@@ -167,7 +168,7 @@ Qed.
 Theorem recurrence
   : forall {S : Type} {A : Type} {I : Iterator S A} {B : Type}
       (f : B -> A -> B) (z : B) (s : S) (a : A) (s' : S),
-      next s = Some (a, s') -> fold f z s = fold f (f z a) s'.
+      next s = Some (a \product s') -> fold f z s = fold f (f z a) s'.
 Proof.
   intros S A I B f z s a s' e.
   simpl fold in |- *.
@@ -186,8 +187,8 @@ Theorem resumption
       (fuel : Nat.Fast) (f : B -> A -> B) (z : B) (s : S),
       fold f z s
     = match fold.with'.fuel fuel f z s with
-      | (z', None)    => z'
-      | (z', Some s') => fold f z' s'
+      | (z' \product None)      => z'
+      | (z' \product (Some s')) => fold f z' s'
       end.
 Proof.
   intros S A I B fuel f.

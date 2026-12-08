@@ -65,11 +65,11 @@ Module tree. (* Map.Sorted.tree *)
 Fixpoint insert {K : Type} {V : Type} (compare : K -> K -> Comparison) (k : K) (v : V)
   (t : Tree.Avl (Product K V)) : Tree.Avl (Product K V) :=
   match t with
-  | Tree.Avl.Leaf         => Tree.Avl.node Tree.Avl.Leaf (Product.introduction k v) Tree.Avl.Leaf
+  | Tree.Avl.Leaf         => Tree.Avl.node Tree.Avl.Leaf (k \product v) Tree.Avl.Leaf
   | Tree.Avl.Node l b r h =>
       match compare k (Product.first b) with
       | Comparison.Less    => Tree.Avl.balance (insert compare k v l) b r
-      | Comparison.Equal   => Tree.Avl.Node l (Product.introduction k v) r h
+      | Comparison.Equal   => Tree.Avl.Node l (k \product v) r h
       | Comparison.Greater => Tree.Avl.balance l b (insert compare k v r)
       end
   end.
@@ -123,8 +123,8 @@ Definition restrict := fun {K : Type} {V : Type} (compare : K -> K -> Comparison
     match Interval.inferior i with
     | Interval.Endpoint.Closed a        =>
         match Tree.Avl.split compare Product.first a t with
-        | Product.introduction _ (Product.introduction None s)     => s
-        | Product.introduction _ (Product.introduction (Some q) s) =>
+        | _ \product (None \product s)     => s
+        | _ \product ((Some q) \product s) =>
             insert compare (Product.first q) (Product.second q) s
         end
     | Interval.Endpoint.Open (Finite a) =>
@@ -135,8 +135,8 @@ Definition restrict := fun {K : Type} {V : Type} (compare : K -> K -> Comparison
   match Interval.superior i with
   | Interval.Endpoint.Closed c        =>
       match Tree.Avl.split compare Product.first c above with
-      | Product.introduction s (Product.introduction None _)     => s
-      | Product.introduction s (Product.introduction (Some q) _) =>
+      | s \product (None \product _)     => s
+      | s \product ((Some q) \product _) =>
           insert compare (Product.first q) (Product.second q) s
       end
   | Interval.Endpoint.Open (Finite c) =>
@@ -171,7 +171,7 @@ Proof.
   - simpl insert in |- *.
     leibniz
       (Tree.Avl.Law.mapping.commutation.construction
-        Product.first Tree.Avl.Leaf (Product.introduction &k &v) Tree.Avl.Leaf)
+        Product.first Tree.Avl.Leaf (&k \product &v) Tree.Avl.Leaf)
       in |- *.
     quod idem est.
   - simpl in |- *.
@@ -225,7 +225,7 @@ Theorem membership
       forall (k : K) (v : V) (t : Tree.Avl (Product K V)) (p : Product K V),
         Tree.Avl.Ordered lt (Tree.Avl.map Product.first t) ->
         (Tree.Binary.Contains p (Tree.Avl.convert.into.tree (insert compare k v t))
-          <-> p = Product.introduction k v
+          <-> p = (k \product v)
               \/ (Tree.Binary.Contains p (Tree.Avl.convert.into.tree t) /\ ~ (Product.first p = k))).
 Proof.
   intros K V compare lt C k v t p.
@@ -258,7 +258,7 @@ Proof.
     + let proof lk := modus aequans (Ordered.Law.comparison.strict.specification &k &bk), &c.
       let proof il := &IHl &ol.
       let proof bm
-        := Tree.Avl.Law.balancing.membership (insert &compare &k &v &l) (Product.introduction &bk &bv) &r &p.
+        := Tree.Avl.Law.balancing.membership (insert &compare &k &v &l) (&bk \product &bv) &r &p.
       simpl Tree.Avl.node in &bm.
       simpl in &bm.
       divide et impera.
@@ -353,7 +353,7 @@ Proof.
         := modus aequans (Ordered.Law.comparison.strict.transposition.specification &k &bk), &c.
       let proof ir := &IHr &or.
       let proof bm
-        := Tree.Avl.Law.balancing.membership &l (Product.introduction &bk &bv) (insert &compare &k &v &r) &p.
+        := Tree.Avl.Law.balancing.membership &l (&bk \product &bv) (insert &compare &k &v &r) &p.
       simpl Tree.Avl.node in &bm.
       simpl in &bm.
       divide et impera.
@@ -492,7 +492,7 @@ Proof.
     + let proof lk := modus aequans (Ordered.Law.comparison.strict.specification &k &bk), &c.
       let proof il := &IHl &ol.
       let proof bm
-        := Tree.Avl.Law.balancing.membership (remove &compare &k &l) (Product.introduction &bk &bv) &r &p.
+        := Tree.Avl.Law.balancing.membership (remove &compare &k &l) (&bk \product &bv) &r &p.
       simpl Tree.Avl.node in &bm.
       simpl in &bm.
       divide et impera.
@@ -574,7 +574,7 @@ Proof.
         := modus aequans (Ordered.Law.comparison.strict.transposition.specification &k &bk), &c.
       let proof ir := &IHr &or.
       let proof bm
-        := Tree.Avl.Law.balancing.membership &l (Product.introduction &bk &bv) (remove &compare &k &r) &p.
+        := Tree.Avl.Law.balancing.membership &l (&bk \product &bv) (remove &compare &k &r) &p.
       simpl Tree.Avl.node in &bm.
       simpl in &bm.
       divide et impera.
@@ -634,7 +634,7 @@ Theorem specification
       forall (k : K) (v : V) (t : Tree.Avl (Product K V)),
         Tree.Avl.Ordered lt (Tree.Avl.map Product.first t) ->
         (find compare k t = Some v
-          <-> Tree.Binary.Contains (Product.introduction k v) (Tree.Avl.convert.into.tree t)).
+          <-> Tree.Binary.Contains (k \product v) (Tree.Avl.convert.into.tree t)).
 Proof.
   intros K V compare lt C k v t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per Tree.Avl.induction.
@@ -672,7 +672,7 @@ Proof.
             let proof gk
               := &above &k
                   (Tree.Avl.Law.mapping.preservation.membership
-                    Product.first (Product.introduction &k &v) &r &cr).
+                    Product.first (&k \product &v) &r &cr).
             ex (Order.Partial.Strict.Law.asymmetry &k &bk &lk &gk) quodlibet.
     + let proof ek := modus aequans (Ordered.Law.comparison.equality.specification &k &bk), &c.
       leibniz <- &ek in &al, &ar |- *.
@@ -689,7 +689,7 @@ Proof.
           let proof lk
           := &below &k
               (Tree.Avl.Law.mapping.preservation.membership
-                Product.first (Product.introduction &k &v) &l &cl).
+                Product.first (&k \product &v) &l &cl).
           ex (Ordered.Law.order.strict.irreflexivity &k &lk) quodlibet.
         --
           match &d' with | eb | cr end.
@@ -701,7 +701,7 @@ Proof.
             let proof gk
               := &above &k
                   (Tree.Avl.Law.mapping.preservation.membership
-                    Product.first (Product.introduction &k &v) &r &cr).
+                    Product.first (&k \product &v) &r &cr).
             ex (Ordered.Law.order.strict.irreflexivity &k &gk) quodlibet.
     + modus aequans (Tree.Binary.Law.quantification.all.specification _ _), &al |- below.
       let proof gk
@@ -715,7 +715,7 @@ Proof.
           let proof lk
           := &below &k
               (Tree.Avl.Law.mapping.preservation.membership
-                Product.first (Product.introduction &k &v) &l &cl).
+                Product.first (&k \product &v) &l &cl).
           ex (Order.Partial.Strict.Law.asymmetry &bk &k &gk &lk) quodlibet.
         --
           match &d' with | eb | cr end.
@@ -781,8 +781,8 @@ Local Lemma inferior_cut
         w = match b with
             | Interval.Endpoint.Closed a        =>
                 match Tree.Avl.split compare Product.first a u with
-                | Product.introduction _ (Product.introduction None s)     => s
-                | Product.introduction _ (Product.introduction (Some q) s) =>
+                | _ \product (None \product s)     => s
+                | _ \product ((Some q) \product s) =>
                     insert compare (Product.first q) (Product.second q) s
                 end
             | Interval.Endpoint.Open (Finite a) =>
@@ -877,7 +877,7 @@ Proof.
     + match &q with | introduction kq vq end.
       simpl in |- *.
       modus aequans
-        (&sm (Product.introduction &kq &vq)), (refl (Some (Product.introduction &kq &vq)))
+        (&sm (&kq \product &vq)), (refl (Some (&kq \product &vq)))
         |- dq.
       match &dq with | qu qa end.
       simpl in &qa.
@@ -1085,8 +1085,8 @@ Local Lemma superior_cut
         w = match b with
             | Interval.Endpoint.Closed c        =>
                 match Tree.Avl.split compare Product.first c u with
-                | Product.introduction s (Product.introduction None _)     => s
-                | Product.introduction s (Product.introduction (Some q) _) =>
+                | s \product (None \product _)     => s
+                | s \product ((Some q) \product _) =>
                     insert compare (Product.first q) (Product.second q) s
                 end
             | Interval.Endpoint.Open (Finite c) =>
@@ -1181,7 +1181,7 @@ Proof.
     + match &q with | introduction kq vq end.
       simpl in |- *.
       modus aequans
-        (&sm (Product.introduction &kq &vq)), (refl (Some (Product.introduction &kq &vq)))
+        (&sm (&kq \product &vq)), (refl (Some (&kq \product &vq)))
         |- dq.
       match &dq with | qu qa end.
       simpl in &qa.
@@ -1602,7 +1602,7 @@ Definition member := fun {K : Type} {compare : K -> K -> Comparison} {V : Type} 
 Definition equivalent
   := fun {K : Type} {compare : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
       {C : Ordered compare lt} {D : Comparable V} (m1 : Sorted compare V) (m2 : Sorted compare V) .
-  List.equal_to (Product.equal_to (Product.introduction (Ordered.equal_to compare) Comparable.equal_to))
+  List.equal_to (Product.equal_to ((Ordered.equal_to compare) \product Comparable.equal_to))
     (convert.into.list m1) (convert.into.list m2).
 
 End test. (* Map.Sorted.test *)
@@ -1837,7 +1837,7 @@ Proof.
     := order (insert &k &v (Map.Sorted.introduction &t &p)).
   simpl find, insert, convert.into.avl in |- *.
   modus aequans
-    (tree.insertion.membership &C &k &v &t (Product.introduction &k &v) &o),
+    (tree.insertion.membership &C &k &v &t (&k \product &v) &o),
     (disjoin (Identity.reflexivity _), _) |- ci.
   let proof facto
     := modus aequans (tree.search.specification &C &k &v (tree.insert &compare &k &v &t) &o'), &ci.
@@ -1862,7 +1862,7 @@ Proof.
       try? [quod idem est].
     modus aequans
       (tree.search.specification &C &j &w (tree.insert &compare &k &v &t) &o'), &e' |- ci.
-    modus aequans (tree.insertion.membership &C &k &v &t (Product.introduction &j &w) &o), &ci
+    modus aequans (tree.insertion.membership &C &k &v &t (&j \product &w) &o), &ci
       |- z.
     match &z with | eq | x end.
     + ex (&ne (congru Product.first, &eq)) quodlibet.
@@ -1871,7 +1871,7 @@ Proof.
       ex (trans (symm &e), &f) quodlibet.
   - modus aequans (tree.search.specification &C &j &w &t &o), &e |- cj.
     modus aequans
-      (tree.insertion.membership &C &k &v &t (Product.introduction &j &w) &o),
+      (tree.insertion.membership &C &k &v &t (&j \product &w) &o),
       (disjoin _, (conjoin &cj, &ne)) |- ci.
     let proof facto
       := modus aequans
@@ -2016,7 +2016,7 @@ Module iteration. (* Map.Sorted.Law.insertion.iteration *)
 Theorem absence
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (k : K) (m0 : Sorted compare V) (l : List (Product K V)),
-      (forall (v : V), ~ ((Product.introduction k v) \in l)%list) ->
+      (forall (v : V), ~ ((k \product v) \in l)%list) ->
       find k
         (List.fold.left
           (fun (m : Sorted compare V) (p : Product K V) . insert (Product.first p) (Product.second p) m)
@@ -2034,20 +2034,20 @@ Proof.
     {
       simpl (~ _) in |- *.
       intro e.
-      lemma c : ((Product.introduction &k &w) \in (Product.introduction &j &w :: &l'))%list.
+      lemma c : ((&k \product &w) \in ((&j \product &w) :: &l'))%list.
       {
         simpl in |- *.
         leibniz &e in |- *.
-        ipso (disjoin (Identity.reflexivity (Product.introduction &j &w)), _).
+        ipso (disjoin (Identity.reflexivity (&j \product &w)), _).
       }
       ex (&h &w &c) quodlibet.
     }
-    lemma h' : forall (v : &V), ~ ((Product.introduction &k v) \in &l')%list.
+    lemma h' : forall (v : &V), ~ ((&k \product v) \in &l')%list.
     {
       intro v.
       simpl (~ _) in |- *.
       intro c.
-      lemma c' : ((Product.introduction &k v) \in (Product.introduction &j &w :: &l'))%list.
+      lemma c' : ((&k \product v) \in ((&j \product &w) :: &l'))%list.
       {
         simpl in |- *.
         disj _, &c.
@@ -2072,7 +2072,7 @@ Theorem presence
         (fun (p : Product K V) (q : Product K V) .
           Ordered.less_than compare (Product.first p) (Product.first q))
         l ->
-      ((Product.introduction k v) \in l)%list ->
+      ((k \product v) \in l)%list ->
       find k
         (List.fold.left
           (fun (m : Sorted compare V) (p : Product K V) . insert (Product.first p) (Product.second p) m)
@@ -2093,13 +2093,13 @@ Proof.
       let proof vw := congru Product.second, &e.
       simpl in &kj, &vw.
       leibniz &kj, &vw in |- *.
-      lemma none : forall (u : &V), ~ ((Product.introduction &j u) \in &l')%list.
+      lemma none : forall (u : &V), ~ ((&j \product u) \in &l')%list.
       {
         intro u.
         simpl (~ _) in |- *.
         intro cu.
         let proof b : Ordered.less_than &compare &j &j = true
-          := List.Law.quantification.all.forward.specification &below (Product.introduction &j u) &cu.
+          := List.Law.quantification.all.forward.specification &below (&j \product u) &cu.
         let proof r := modus aequans (Ordered.Law.order.strict.reflection &j &j), &b.
         ex (Ordered.Law.order.strict.irreflexivity &j &r) quodlibet.
       }
@@ -2133,7 +2133,7 @@ Proof.
   match (tree.find &compare &k (tree.remove &compare &k &t)) with | | w end |- e;
     try? [quod idem est].
   modus aequans (tree.search.specification &C &k &w (tree.remove &compare &k &t) &o'), &e |- ci.
-  modus aequans (tree.removal.membership &C &k &t (Product.introduction &k &w) &o), &ci |- z.
+  modus aequans (tree.removal.membership &C &k &t (&k \product &w) &o), &ci |- z.
   match &z with | _ ne end.
   ex (&ne (Identity.reflexivity &k)) quodlibet.
 Qed.
@@ -2156,14 +2156,14 @@ Proof.
       try? [quod idem est].
     modus aequans (tree.search.specification &C &j &w (tree.remove &compare &k &t) &o'), &e'
       |- ci.
-    modus aequans (tree.removal.membership &C &k &t (Product.introduction &j &w) &o), &ci
+    modus aequans (tree.removal.membership &C &k &t (&j \product &w) &o), &ci
       |- z.
     match &z with | cj _ end.
     modus aequans (tree.search.specification &C &j &w &t &o), &cj |- f.
     ex (trans (symm &e), &f) quodlibet.
   - modus aequans (tree.search.specification &C &j &w &t &o), &e |- cj.
     modus aequans
-      (tree.removal.membership &C &k &t (Product.introduction &j &w) &o), (conjoin &cj, &ne)
+      (tree.removal.membership &C &k &t (&j \product &w) &o), (conjoin &cj, &ne)
       |- ci.
     let proof facto
       := modus aequans (tree.search.specification &C &j &w (tree.remove &compare &k &t) &o'), &ci.
@@ -2332,7 +2332,7 @@ Qed.
 Theorem retrieval
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (k : K) (v : V) (m : Sorted compare V),
-      find k m = Some v <-> ((Product.introduction k v) \in convert.into.list m)%list.
+      find k m = Some v <-> ((k \product v) \in convert.into.list m)%list.
 Proof.
   intros K compare V lt C k v m.
   let proof o
@@ -2340,7 +2340,7 @@ Proof.
   let proof found := tree.search.specification &C &k &v (convert.into.avl &m) &o.
   let proof listed
     := Tree.Binary.Law.conversion.membership
-        (Product.introduction &k &v) (Tree.Avl.convert.into.tree (convert.into.avl &m)).
+        (&k \product &v) (Tree.Avl.convert.into.tree (convert.into.avl &m)).
   ipso (Biconditional.Law.transitivity &found &listed).
 Qed.
 
@@ -2380,10 +2380,10 @@ Qed.
 Theorem retrieval
   : forall {K : Type} (compare : K -> K -> Comparison) {V : Type} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (l : List (Product K V)) (k : K) (v : V),
-      find k (convert.from.list compare (List.append l (Product.introduction k v))) = Some v.
+      find k (convert.from.list compare (List.append l (k \product v))) = Some v.
 Proof.
   intros K compare V lt C l k v.
-  leibniz (conversion.list.appending &compare &l (Product.introduction &k &v)) in |- *.
+  leibniz (conversion.list.appending &compare &l (&k \product &v)) in |- *.
   ipso (insertion.retrieval &k &v (convert.from.list &compare &l)).
 Qed.
 
@@ -2458,12 +2458,12 @@ Proof.
     let proof cl
       := modus aequans
           (Tree.Binary.Law.conversion.membership
-            (Product.introduction &k &v) (Tree.Avl.convert.into.tree (convert.into.avl &m))),
+            (&k \product &v) (Tree.Avl.convert.into.tree (convert.into.avl &m))),
           &ct.
     let proof facto
       := modus aequans &ks,
           (Exists.introduction
-            (Product.introduction &k &v) (conjoin &cl, (Identity.reflexivity &k))).
+            (&k \product &v) (conjoin &cl, (Identity.reflexivity &k))).
     ipso facto.
   - intro c.
     modus aequans &ks, &c |- x.
@@ -2475,7 +2475,7 @@ Proof.
     let proof ct
       := modus aequans
           (Tree.Binary.Law.conversion.membership
-            (Product.introduction &k &pv) (Tree.Avl.convert.into.tree (convert.into.avl &m))),
+            (&k \product &pv) (Tree.Avl.convert.into.tree (convert.into.avl &m))),
           &cp.
     let proof f
       := modus aequans (tree.search.specification &C &k &pv (convert.into.avl &m) &o), &ct.
@@ -2670,7 +2670,7 @@ Proof.
           = Some &v
         <-> find &k acc = Some &v
             /\ (forall (w : &V),
-                  ((Product.introduction &k w) \in l)%list -> &p &k w = true).
+                  ((&k \product w) \in l)%list -> &p &k w = true).
   {
     intro l.
     match &l with | | q l' by IH end per List.induction.
@@ -2697,8 +2697,8 @@ Proof.
           match &both with | fa rest end.
           lemma every
             : forall (w : &V),
-                (Product.introduction &k w = Product.introduction &j &u
-                  \/ ((Product.introduction &k w) \in &l')%list)
+                ((&k \product w) = (&j \product &u)
+                  \/ ((&k \product w) \in &l')%list)
                 -> &p &k w = true.
           {
             intros w d.
@@ -2713,7 +2713,7 @@ Proof.
           match &h with | fa every end.
           lemma rest
             : forall (w : &V),
-                ((Product.introduction &k w) \in &l')%list -> &p &k w = true.
+                ((&k \product w) \in &l')%list -> &p &k w = true.
           {
             intros w mk.
             ipso (&every &w (disjoin _, &mk)).
@@ -2734,7 +2734,7 @@ Proof.
           --
             intro h.
             match &h with | _ every end.
-            let proof pu := &every &u (disjoin (refl (Product.introduction &j &u)), _).
+            let proof pu := &every &u (disjoin (refl (&j \product &u)), _).
             leibniz &c in &pu.
             ex &pu quodlibet.
         * modus aequans (Ordered.Law.comparison.equality.refutation &k &j), &d |- nkj.
@@ -2747,8 +2747,8 @@ Proof.
             match &both with | fa rest end.
             lemma every
               : forall (w : &V),
-                  (Product.introduction &k w = Product.introduction &j &u
-                    \/ ((Product.introduction &k w) \in &l')%list)
+                  ((&k \product w) = (&j \product &u)
+                    \/ ((&k \product w) \in &l')%list)
                   -> &p &k w = true.
             {
               intros w e.
@@ -2763,7 +2763,7 @@ Proof.
             match &h with | fa every end.
             lemma rest
               : forall (w : &V),
-                  ((Product.introduction &k w) \in &l')%list -> &p &k w = true.
+                  ((&k \product w) \in &l')%list -> &p &k w = true.
             {
               intros w mk.
               ipso (&every &w (disjoin _, &mk)).
@@ -2782,7 +2782,7 @@ Proof.
     match &h with | fa pv end.
     lemma every
       : forall (w : &V),
-          ((Product.introduction &k w) \in convert.into.list &m)%list
+          ((&k \product w) \in convert.into.list &m)%list
           -> &p &k w = true.
     {
       intros w mk.
@@ -2837,7 +2837,7 @@ Proof.
   - intros empty k.
     match (find &k &m) with | None | Some v end |- found; try? [quod idem est].
     let proof c := modus aequans (&search &k &v), &found.
-    ex (&empty (Product.introduction &k &v) &c) quodlibet.
+    ex (&empty (&k \product &v) &c) quodlibet.
   - intros none b.
     simpl (~ _) in |- *.
     intro c.
@@ -2875,7 +2875,7 @@ End absence. (* Map.Sorted.Law.minimum.absence *)
 Theorem specification
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (k : K) (v : V) (m : Sorted compare V),
-      minimum m = Some (Product.introduction k v)
+      minimum m = Some (k \product v)
       <-> find k m = Some v
           /\ (forall (j : K) (w : V), find j m = Some w -> Closure.Reflexive lt k j).
 Proof.
@@ -2885,7 +2885,7 @@ Proof.
     := fun (j : &K) (w : &V) . tree.search.specification &C j w (convert.into.avl &m) &o.
   let proof lookup
     := Tree.Avl.Law.minimum.specification
-        &C Product.first (Product.introduction &k &v) (convert.into.avl &m) &o.
+        &C Product.first (&k \product &v) (convert.into.avl &m) &o.
   divide et impera.
   - intro e.
     modus aequans &lookup, &e |- d.
@@ -2896,7 +2896,7 @@ Proof.
     {
       intros j w fj.
       let proof cj := modus aequans (&search &j &w), &fj.
-      ipso (&least (Product.introduction &j &w) &cj).
+      ipso (&least (&j \product &w) &cj).
     }
     conj &found, &least'.
   - intro d.
@@ -2944,7 +2944,7 @@ End absence. (* Map.Sorted.Law.maximum.absence *)
 Theorem specification
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (k : K) (v : V) (m : Sorted compare V),
-      maximum m = Some (Product.introduction k v)
+      maximum m = Some (k \product v)
       <-> find k m = Some v
           /\ (forall (j : K) (w : V), find j m = Some w -> Closure.Reflexive lt j k).
 Proof.
@@ -2954,7 +2954,7 @@ Proof.
     := fun (j : &K) (w : &V) . tree.search.specification &C j w (convert.into.avl &m) &o.
   let proof lookup
     := Tree.Avl.Law.maximum.specification
-        &C Product.first (Product.introduction &k &v) (convert.into.avl &m) &o.
+        &C Product.first (&k \product &v) (convert.into.avl &m) &o.
   divide et impera.
   - intro e.
     modus aequans &lookup, &e |- d.
@@ -2965,7 +2965,7 @@ Proof.
     {
       intros j w fj.
       let proof cj := modus aequans (&search &j &w), &fj.
-      ipso (&greatest (Product.introduction &j &w) &cj).
+      ipso (&greatest (&j \product &w) &cj).
     }
     conj &found, &greatest'.
   - intro d.
@@ -3006,7 +3006,7 @@ Proof.
   - intros e j w fj.
     modus aequans &lookup, &e |- above.
     let proof cj := modus aequans (&search &j &w), &fj.
-    ipso (&above (Product.introduction &j &w) &cj).
+    ipso (&above (&j \product &w) &cj).
   - intro above.
     lemma above'
       : forall (b : Product &K &V),
@@ -3027,7 +3027,7 @@ End absence. (* Map.Sorted.Law.floor.absence *)
 Theorem specification
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (k : K) (k' : K) (v : V) (m : Sorted compare V),
-      floor k m = Some (Product.introduction k' v)
+      floor k m = Some (k' \product v)
       <-> find k' m = Some v
           /\ Closure.Reflexive lt k' k
           /\ (forall (j : K), lt k' j -> Closure.Reflexive lt j k -> find j m = None).
@@ -3038,7 +3038,7 @@ Proof.
     := fun (j : &K) (w : &V) . tree.search.specification &C j w (convert.into.avl &m) &o.
   let proof lookup
     := Tree.Avl.Law.floor.specification
-        &C Product.first &k (Product.introduction &k' &v) (convert.into.avl &m) &o.
+        &C Product.first &k (&k' \product &v) (convert.into.avl &m) &o.
   divide et impera.
   - intro e.
     modus aequans &lookup, &e |- d.
@@ -3051,7 +3051,7 @@ Proof.
       intros j g r.
       match (find &j &m) with | None | Some w end |- fj; try? [quod idem est].
       let proof cj := modus aequans (&search &j &w), &fj.
-      ex (&between (Product.introduction &j &w) &cj &g &r) quodlibet.
+      ex (&between (&j \product &w) &cj &g &r) quodlibet.
     }
     ipso (conjoin &found, (conjoin &below, &absent)).
   - intro d.
@@ -3097,7 +3097,7 @@ Proof.
   - intros e j w fj.
     modus aequans &lookup, &e |- below.
     let proof cj := modus aequans (&search &j &w), &fj.
-    ipso (&below (Product.introduction &j &w) &cj).
+    ipso (&below (&j \product &w) &cj).
   - intro below.
     lemma below'
       : forall (b : Product &K &V),
@@ -3118,7 +3118,7 @@ End absence. (* Map.Sorted.Law.ceiling.absence *)
 Theorem specification
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (k : K) (k' : K) (v : V) (m : Sorted compare V),
-      ceiling k m = Some (Product.introduction k' v)
+      ceiling k m = Some (k' \product v)
       <-> find k' m = Some v
           /\ Closure.Reflexive lt k k'
           /\ (forall (j : K), lt j k' -> Closure.Reflexive lt k j -> find j m = None).
@@ -3129,7 +3129,7 @@ Proof.
     := fun (j : &K) (w : &V) . tree.search.specification &C j w (convert.into.avl &m) &o.
   let proof lookup
     := Tree.Avl.Law.ceiling.specification
-        &C Product.first &k (Product.introduction &k' &v) (convert.into.avl &m) &o.
+        &C Product.first &k (&k' \product &v) (convert.into.avl &m) &o.
   divide et impera.
   - intro e.
     modus aequans &lookup, &e |- d.
@@ -3142,7 +3142,7 @@ Proof.
       intros j g r.
       match (find &j &m) with | None | Some w end |- fj; try? [quod idem est].
       let proof cj := modus aequans (&search &j &w), &fj.
-      ex (&between (Product.introduction &j &w) &cj &g &r) quodlibet.
+      ex (&between (&j \product &w) &cj &g &r) quodlibet.
     }
     ipso (conjoin &found, (conjoin &above, &absent)).
   - intro d.
@@ -3183,7 +3183,7 @@ Proof.
   intros K compare V lt C f k m1 m2.
   lemma unvisited
     : forall (g : &K -> &V -> &V) (i : &K) (l : List (Product &K &V)) (acc : Sorted &compare &V),
-        (forall (w : &V), ~ ((Product.introduction i w) \in l)%list)
+        (forall (w : &V), ~ ((i \product w) \in l)%list)
         -> find i
             (List.fold.left
               (fun (a : Sorted &compare &V) (p : Product &K &V) .
@@ -3202,21 +3202,21 @@ Proof.
         simpl (~ _) in |- *.
         intro e.
         lemma c
-          : ((Product.introduction &i &w) \in (Product.introduction &j &w :: &l'))%list.
+          : ((&i \product &w) \in ((&j \product &w) :: &l'))%list.
         {
           simpl in |- *.
           leibniz &e in |- *.
-          ipso (disjoin (Identity.reflexivity (Product.introduction &j &w)), _).
+          ipso (disjoin (Identity.reflexivity (&j \product &w)), _).
         }
         ex (&h &w &c) quodlibet.
       }
-      lemma h' : forall (u : &V), ~ ((Product.introduction &i u) \in &l')%list.
+      lemma h' : forall (u : &V), ~ ((&i \product u) \in &l')%list.
       {
         intro u.
         simpl (~ _) in |- *.
         intro c.
         lemma c'
-          : ((Product.introduction &i u) \in (Product.introduction &j &w :: &l'))%list.
+          : ((&i \product u) \in ((&j \product &w) :: &l'))%list.
         {
           simpl in |- *.
           disj _, &c.
@@ -3236,7 +3236,7 @@ Proof.
           (fun (p : Product &K &V) (q : Product &K &V) .
             Ordered.less_than &compare (Product.first p) (Product.first q))
           l
-        -> ((Product.introduction i w) \in l)%list
+        -> ((i \product w) \in l)%list
         -> find i
             (List.fold.left
               (fun (a : Sorted &compare &V) (p : Product &K &V) .
@@ -3257,13 +3257,13 @@ Proof.
         let proof wu := congru Product.second, &e.
         simpl in &ij, &wu.
         leibniz &ij, &wu in |- *.
-        lemma none : forall (z : &V), ~ ((Product.introduction &j z) \in &l')%list.
+        lemma none : forall (z : &V), ~ ((&j \product z) \in &l')%list.
         {
           intro z.
           simpl (~ _) in |- *.
           intro cz.
           let proof b : Ordered.less_than &compare &j &j = true
-            := List.Law.quantification.all.forward.specification &below (Product.introduction &j z) &cz.
+            := List.Law.quantification.all.forward.specification &below (&j \product z) &cz.
           let proof r := modus aequans (Ordered.Law.order.strict.reflection &j &j), &b.
           ex (Ordered.Law.order.strict.irreflexivity &j &r) quodlibet.
         }
@@ -3282,7 +3282,7 @@ Proof.
         end.
   match (find &k &m2) with | None | Some w end |- found.
   - lemma h
-      : forall (w : &V), ~ ((Product.introduction &k w) \in convert.into.list &m2)%list.
+      : forall (w : &V), ~ ((&k \product w) \in convert.into.list &m2)%list.
     {
       intro w.
       simpl (~ _) in |- *.
@@ -3329,7 +3329,7 @@ Proof.
   let proof o' := Law2.order (restrict &i (Map.Sorted.introduction &t &p)).
   let proof after := tree.search.specification &C &k &v (tree.restrict &compare &i &t) &o'.
   let proof before := tree.search.specification &C &k &v &t &o.
-  let proof members := tree.restriction.membership &C &i &t (Product.introduction &k &v) &o.
+  let proof members := tree.restriction.membership &C &i &t (&k \product &v) &o.
   divide et impera.
   - intro f.
     modus aequans &after, &f |- c.

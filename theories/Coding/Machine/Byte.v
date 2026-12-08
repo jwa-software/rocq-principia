@@ -221,9 +221,9 @@ Definition fast := fun (n : Nat0.Fast) .
   let n6 := Nat0.Fast.halve n5 in
   let n7 := Nat0.Fast.halve n6 in
   let n8 := Nat0.Fast.halve n7 in
-  (Byte.introduction
-    (lowest n7) (lowest n6) (lowest n5) (lowest n4) (lowest n3) (lowest n2) (lowest n1) (lowest n),
-    n8)%prod.
+  ((Byte.introduction
+    (lowest n7) (lowest n6) (lowest n5) (lowest n4) (lowest n3) (lowest n2) (lowest n1) (lowest n))
+    \product n8).
 
 End nat0. (* Byte.split.nat0 *)
 
@@ -559,7 +559,7 @@ Module nat0. (* Byte.convert.from.nat0 *)
 (* The lowest eight bits of [n]. *)
 (* Byte.convert.from.nat0.fast *)
 (* [Nat0.Fast -> Byte] *)
-Definition fast := fun (n : Nat0.Fast) . (pi_1 (split.nat0.fast n))%prod.
+Definition fast := fun (n : Nat0.Fast) . (\pi_1 (split.nat0.fast n)).
 
 End nat0. (* Byte.convert.from.nat0 *)
 
@@ -1379,7 +1379,7 @@ Qed.
 (* Byte.Law.conversion.nat0.fast.split_recomposition *)
 Local Lemma split_recomposition
   : forall (n : Nat0.Fast),
-      (append.nat0.fast (pi_2 (split.nat0.fast n)) (pi_1 (split.nat0.fast n)))%prod = n.
+      (append.nat0.fast (\pi_2 (split.nat0.fast n)) (\pi_1 (split.nat0.fast n))) = n.
 Proof.
   intro n.
   match &n with | | p end.
@@ -1400,18 +1400,18 @@ Qed.
 (* Byte.Law.conversion.nat0.fast.split_division *)
 Local Lemma split_division
   : forall (n : Nat0.Fast),
-      ((n /. modulus) = pi_2 (split.nat0.fast n))%prod%nat0_fast
+      ((n /. modulus) = \pi_2 (split.nat0.fast n))%nat0_fast
       /\ ((n %. modulus) = convert.into.nat0.fast (convert.from.nat0.fast n))%nat0_fast.
 Proof.
   intro n.
   lemma witness
-    : ((pi_2 (split.nat0.fast &n))%prod * modulus
+    : ((\pi_2 (split.nat0.fast &n)) * modulus
         + convert.into.nat0.fast (convert.from.nat0.fast &n) = &n
       /\ convert.into.nat0.fast (convert.from.nat0.fast &n) < modulus)%nat0_fast.
   {
     divide et impera.
     - leibniz
-        <- (appending (pi_2 (split.nat0.fast &n))%prod (convert.from.nat0.fast &n))
+        <- (appending (\pi_2 (split.nat0.fast &n)) (convert.from.nat0.fast &n))
         in |- *.
       ipso (split_recomposition &n).
     - ipso (boundedness (convert.from.nat0.fast &n)).
@@ -1439,7 +1439,7 @@ Qed.
 (* Byte.Law.conversion.nat0.fast.splitting *)
 Theorem splitting
   : forall (n : Nat0.Fast),
-      split.nat0.fast n = (convert.from.nat0.fast n, (n /. modulus)%nat0_fast)%prod.
+      split.nat0.fast n = ((convert.from.nat0.fast n) \product (n /. modulus)%nat0_fast).
 Proof.
   intro n.
   match (split_division &n) with | quotient _ end.
@@ -1455,7 +1455,7 @@ Module inversion. (* Byte.Law.conversion.nat0.fast.splitting.inversion *)
 
 (* Byte.Law.conversion.nat0.fast.splitting.inversion.appending *)
 Theorem appending
-  : forall (n : Nat0.Fast) (x : Byte), split.nat0.fast (append.nat0.fast n x) = (x, n)%prod.
+  : forall (n : Nat0.Fast) (x : Byte), split.nat0.fast (append.nat0.fast n x) = (x \product n).
 Proof.
   intros n x.
   match &x with | x7 x6 x5 x4 x3 x2 x1 x0 end.
@@ -1790,13 +1790,13 @@ Module reduction. (* Byte.Law.conversion.nat0.fast.reduction *)
 (* Byte.Law.conversion.nat0.fast.reduction.propagation *)
 Theorem propagation
   : forall (n : Nat0.Fast) (k : Nat.Fast),
-      (append.nat0.fast ((pi_2 (split.nat0.fast n))%prod %. k) (pi_1 (split.nat0.fast n))%prod
+      (append.nat0.fast ((\pi_2 (split.nat0.fast n)) %. k) (\pi_1 (split.nat0.fast n))
         = n %. (k * modulus)%nat_fast)%nat0_fast.
 Proof.
   intros n k.
   let proof facto :=
     appending.reduction
-      (pi_2 (split.nat0.fast &n))%prod &k (pi_1 (split.nat0.fast &n))%prod.
+      (\pi_2 (split.nat0.fast &n)) &k (\pi_1 (split.nat0.fast &n)).
   leibniz (split_recomposition &n) in &facto.
   ipso &facto.
 Qed.

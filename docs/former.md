@@ -14,10 +14,10 @@ A type former builds a type from other types: a pair of two, a choice between tw
 ```
 From Principia Require Import Types.All.
 
-Compute Product.first (2%n0, true)%prod.                   (* 2%n0 *)
-Compute Product.swap (2%n0, true)%prod.                    (* (true, 2%n0)%prod *)
+Compute Product.first (2%n0 \product true).                (* 2%n0 *)
+Compute Product.swap (2%n0 \product true).                 (* true \product 2%n0 *)
 
-Definition left : Bool + Nat0 := Coproduct.introduction_left true.
+Definition left : Bool \Coproduct Nat0 := true \coproduct _.
 Compute Coproduct.copair Bool.negate (fun (n : Nat0) . true) left.   (* false *)
 
 Compute Assert.guard true (fun (_ : Assert true) . 3%n0).  (* Some 3%n0 *)
@@ -33,8 +33,8 @@ Compute Assignment.McCarthy.store constant [true := false] false.  (* true *)
 ## Product
 
 - **The problem.** A function gives one answer, and some answers have two parts: a quotient with its remainder, a key with its value. The two parts need one type.
-- **The type.** `Product A B`, written `A * B` where a type is expected, has one constructor, `Product.introduction a b`, written `(a, b)%prod`.
-- **The operations.** `Product.first` and `Product.second` give the two parts, also written `pi_1` and `pi_2` under `%prod`, and `Product.swap` exchanges them. `Product.curry`, `Product.map.both`, etc., stand in the same file.
+- **The type.** `Product A B`, written `A \Product B`, has one constructor, `Product.introduction a b`, written `a \product b`.
+- **The operations.** `Product.first` and `Product.second` give the two parts, also written `\pi_1` and `\pi_2`, and `Product.swap` exchanges them. `Product.curry`, `Product.map.both`, etc., stand in the same file.
 - **What it does not say.** Which part is the answer. A pair of a value and its key says so by a type of its own, as `Assignment` does below.
 
 ---
@@ -42,7 +42,7 @@ Compute Assignment.McCarthy.store constant [true := false] false.  (* true *)
 ## Coproduct
 
 - **The problem.** Some values are one of two kinds: a number or a text, a result or the reason there is none. One type has to hold either, and say which it holds.
-- **The type.** `Coproduct A B`, written `A + B` where a type is expected, has two constructors: `Coproduct.introduction_left a` and `Coproduct.introduction_right b`.
+- **The type.** `Coproduct A B`, written `A \Coproduct B`, has two constructors: `Coproduct.introduction_left a`, written `a \coproduct _`, and `Coproduct.introduction_right b`, written `_ \coproduct b`. The `_` stands for the side that holds nothing, and `_ \coproduct _` reads as the right one.
 - **The operations.** `Coproduct.copair f g c` answers with `f` on a left value and with `g` on a right one, which is how a value of either kind is used. `Coproduct.swap`, `Coproduct.map.left`, etc., stand in the same file.
 - **What it does not say.** What the two sides mean. Where one side is the answer and the other an error, the type is [Result](result.md).
 

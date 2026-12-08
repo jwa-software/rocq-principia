@@ -23,7 +23,7 @@ Example types_former_all_computes_option_map
   := Identity.reflexivity _.
 
 Example types_former_all_computes_product_first
-  : Product.first (true, false)%prod = true
+  : Product.first (true \product false) = true
   := Identity.reflexivity _.
 
 Example types_former_all_delivers_assignment
@@ -87,7 +87,7 @@ Example types_former_all_delivers_assignment_mccarthy_identity
 
 Example types_former_all_delivers_coproduct
   : Coproduct Bool Bool
-  := Coproduct.introduction_left true.
+  := (true \coproduct _).
 
 Example types_former_all_computes_result_bind
   : Result.bind (@Ok Bool Bool true) (fun (b : Bool) . Ok (Bool.negate b))
@@ -108,7 +108,7 @@ Example types_former_all_delivers_option_comparable
 
 Example types_former_all_delivers_extended
   : forall (A : Type), A -> Product (Extended A) (Extended A)
-  := fun (A : Type) (a : A) . (Finite a, +inf)%prod.
+  := fun (A : Type) (a : A) . ((Finite a) \product +inf).
 
 Example types_former_all_computes_extended_match
   : (fun (e : Extended Bool) . match e with | -inf => false | Finite b => b | +inf => true end) -inf

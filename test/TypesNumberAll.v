@@ -2306,8 +2306,8 @@ Example types_number_all_delivers_nat0_fast_root_square
   := Nat0.Fast.root.square.
 
 Example types_number_all_computes_nat0_fast_root_square
-  : Nat0.Fast.root.square 0%nat0_fast = Product.introduction 0%nat0_fast 0%nat0_fast
-    /\ Nat0.Fast.root.square 1010%nat0_fast = Product.introduction 11%nat0_fast 1%nat0_fast
+  : Nat0.Fast.root.square 0%nat0_fast = (0%nat0_fast \product 0%nat0_fast)
+    /\ Nat0.Fast.root.square 1010%nat0_fast = (11%nat0_fast \product 1%nat0_fast)
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Example types_number_all_delivers_nat0_fast_radication_square_step
@@ -2316,19 +2316,19 @@ Example types_number_all_delivers_nat0_fast_radication_square_step
       (q * q + rho = n)%nat0_fast
       -> (rho <= q + q)%nat0_fast
       -> (b <= 11)%nat0_fast
-      -> Nat0.Fast.root.square.step (Product.introduction q rho) b = Product.introduction q' rho'
+      -> Nat0.Fast.root.square.step (q \product rho) b = (q' \product rho')
       -> (q' * q' + rho' = 100 * n + b)%nat0_fast /\ (rho' <= q' + q')%nat0_fast
   := Nat0.Fast.Law.radication.square.step.
 
 Example types_number_all_delivers_nat0_fast_radication_square_nat_fast_specification
   : forall (n : Nat.Fast) (q : Nat0.Fast) (rho : Nat0.Fast),
-      Nat0.Fast.root.square.nat.fast n = Product.introduction q rho
+      Nat0.Fast.root.square.nat.fast n = (q \product rho)
       -> (q * q + rho = n)%nat0_fast /\ (rho <= q + q)%nat0_fast
   := Nat0.Fast.Law.radication.square.nat.fast.specification.
 
 Example types_number_all_delivers_nat0_fast_radication_square_characterization
   : forall (n : Nat0.Fast) (q : Nat0.Fast) (rho : Nat0.Fast) (u : Nat0.Fast),
-      Nat0.Fast.root.square n = Product.introduction q rho -> (u * u <= n <-> u <= q)%nat0_fast
+      Nat0.Fast.root.square n = (q \product rho) -> (u * u <= n <-> u <= q)%nat0_fast
   := Nat0.Fast.Law.radication.square.characterization.
 
 Example types_number_all_delivers_integer_subtraction_anticommutativity

@@ -19,12 +19,12 @@ Example coding_structure_all_delivers_tuple_get
 
 Example coding_structure_all_delivers_tuple_shared_law
   : forall (types1 : List Type) (types2 : List Type) (x : Tuple types1) (y : Tuple types2),
-      Tuple.split (Tuple.concat x y) = Product.introduction x y
+      Tuple.split (Tuple.concat x y) = (x \product y)
   := @Tuple.Law.splitting.inversion.concatenation.
 
 Example coding_structure_all_delivers_tuple_projection
   : forall (A : Type) (types : List Type) (x : Tuple (A :: types)%list),
-      Product.introduction (Tuple.first x) (Tuple.rest x) = x
+      ((Tuple.first x) \product (Tuple.rest x)) = x
   := @Tuple.Law.projection.surjectivity.
 
 Example coding_structure_all_delivers_array
@@ -65,7 +65,7 @@ Example coding_structure_all_computes_stack
 
 Example coding_structure_all_delivers_stack_popping_inversion_pushing
   : forall (A : Type) (a : A) (s : Stack A),
-      Stack.pop (Stack.push a s) = Some (Product.introduction a s)
+      Stack.pop (Stack.push a s) = Some (a \product s)
   := @Stack.Law.popping.inversion.pushing.
 
 Example coding_structure_all_computes_queue_pop

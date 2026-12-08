@@ -19,7 +19,7 @@ Compute Json.convert.into.utf8.string value.             (* "[null,true]"%utf8 *
 Compute Json.convert.from.utf8.string "[null,true]"%utf8.
   (* Ok (Json.Array (Json.Null :: Json.Boolean true :: [])%list) *)
 Compute Json.convert.from.utf8.string "[1,]"%utf8.
-  (* Error (Json.Error.UnexpectedCharacter, 11%nat0_fast)%prod: refused at position three *)
+  (* Error (Json.Error.UnexpectedCharacter \product 11%nat0_fast): refused at position three *)
 ```
 
 ---

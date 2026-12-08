@@ -115,8 +115,6 @@ Fixpoint insert {A : Type} (compare : A -> A -> Comparison) (a : A) (t : Tree.Bi
       end
   end.
 
-Local Open Scope principia_product_scope.
-
 Module pop. (* Tree.Bst.pop *)
 
 (* The smallest element of an ordered tree is its leftmost one.
@@ -124,14 +122,14 @@ Module pop. (* Tree.Bst.pop *)
  * [None] on a leaf.
  *)
 (* Tree.Bst.pop.minimum *)
-(* [forall {A : Type}, Tree.Binary A -> Option (A * Tree.Binary A)] *)
-Fixpoint minimum {A : Type} (t : Tree.Binary A) : Option (A * Tree.Binary A) :=
+(* [forall {A : Type}, Tree.Binary A -> Option (A \Product Tree.Binary A)] *)
+Fixpoint minimum {A : Type} (t : Tree.Binary A) : Option (A \Product Tree.Binary A) :=
   match t with
   | Tree.Binary.Leaf       => None
   | Tree.Binary.Node l a r =>
       match minimum l with
-      | None         => Some (a, r)
-      | Some (m, l') => Some (m, Tree.Binary.Node l' a r)
+      | None         => Some (a \product r)
+      | Some (m \product l') => Some (m \product (Tree.Binary.Node l' a r))
       end
   end.
 
@@ -145,8 +143,8 @@ End pop. (* Tree.Bst.pop *)
 (* [forall {A : Type}, Tree.Binary A -> Tree.Binary A -> Tree.Binary A] *)
 Definition join := fun {A : Type} (l : Tree.Binary A) (r : Tree.Binary A) .
   match pop.minimum r with
-  | None         => l
-  | Some (m, r') => Tree.Binary.Node l m r'
+  | None                 => l
+  | Some (m \product r') => Tree.Binary.Node l m r'
   end.
 
 (* [remove] walks the path [test.member] walks. Where it finds [a], the node
@@ -632,7 +630,7 @@ End absence. (* Tree.Bst.Law.popping.minimum.absence *)
 (* Tree.Bst.Law.popping.minimum.membership *)
 Theorem membership
   : forall {A : Type} (t : Tree.Binary A) (m : A) (rest : Tree.Binary A),
-      pop.minimum t = Some (m, rest) ->
+      pop.minimum t = Some (m \product rest) ->
       forall (b : A), Tree.Binary.Contains b t <-> b = m \/ Tree.Binary.Contains b rest.
 Proof.
   intros A t.
@@ -658,7 +656,7 @@ Proof.
       match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with | mm nr end.
       leibniz <- &mm, <- &nr in |- *.
       simpl in |- *.
-      let proof spec := &IHl &m' &l' (refl (Some (&m', &l'))) &b.
+      let proof spec := &IHl &m' &l' (refl (Some (&m' \product &l'))) &b.
       divide et impera.
       * intro h.
         match &h with | inside | others end.
@@ -689,7 +687,7 @@ Theorem minimality
   : forall {A : Type} {lt : A -> A -> Prop},
       (forall (x : A) (y : A) (z : A), lt x y -> lt y z -> lt x z) ->
       forall (t : Tree.Binary A) (m : A) (rest : Tree.Binary A),
-        Ordered lt t -> pop.minimum t = Some (m, rest) ->
+        Ordered lt t -> pop.minimum t = Some (m \product rest) ->
         Tree.Binary.All (fun (b : A) . lt m b) rest.
 Proof.
   intros A lt transitive t.
@@ -714,7 +712,7 @@ Proof.
       match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with | mm nr end.
       leibniz <- &mm, <- &nr in |- *.
       simpl in |- *.
-      let proof smaller := &IHl &m' &l' &lower (refl (Some (&m', &l'))).
+      let proof smaller := &IHl &m' &l' &lower (refl (Some (&m' \product &l'))).
       lemma inside : Tree.Binary.Contains &m' &l.
       {
         modus aequans
@@ -739,7 +737,7 @@ Qed.
 (* Tree.Bst.Law.popping.minimum.preservation *)
 Theorem preservation
   : forall {A : Type} {lt : A -> A -> Prop} (t : Tree.Binary A) (m : A) (rest : Tree.Binary A),
-      Ordered lt t -> pop.minimum t = Some (m, rest) -> Ordered lt rest.
+      Ordered lt t -> pop.minimum t = Some (m \product rest) -> Ordered lt rest.
 Proof.
   intros A lt t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
@@ -761,7 +759,7 @@ Proof.
       match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with | mm nr end.
       leibniz <- &nr in |- *.
       simpl in |- *.
-      let proof kept := &IHl &m' &l' &lower (refl (Some (&m', &l'))).
+      let proof kept := &IHl &m' &l' &lower (refl (Some (&m' \product &l'))).
       modus aequans
         (Tree.Binary.Law.quantification.all.specification (fun (b : &A) . &lt b &a) &l), &below
         |- each.

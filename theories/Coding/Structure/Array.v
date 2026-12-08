@@ -40,8 +40,8 @@ Module make. (* Array.make *)
 (* [forall {A : Type} (k : Nat), A -> List.Fixed.Plus k A] *)
 Fixpoint nat {A : Type} (k : Nat) (a : A) : List.Fixed.Plus k A :=
   match k return List.Fixed.Plus k A with
-  | Nat.One          => Product.introduction a Unit.introduction
-  | Nat.Successor k' => Product.introduction a (nat k' a)
+  | Nat.One          => (a \product Unit.introduction)
+  | Nat.Successor k' => (a \product (nat k' a))
   end.
 
 End make. (* Array.make *)
@@ -68,21 +68,20 @@ Fixpoint plus {A : Type} {k : Nat}
   | Nat.One          =>
       fun (x : Product A Unit) (i : Nat0.Fast) (b : A) .
         match x with
-        | Product.introduction a u =>
+        | a \product u =>
             match i with
-            | Nat0.Fast.Zero       => Product.introduction b u
-            | Nat0.Fast.Positive _ => Product.introduction a u
+            | Nat0.Fast.Zero       => (b \product u)
+            | Nat0.Fast.Positive _ => (a \product u)
             end
         end
   | Nat.Successor k' =>
       fun (x : Product A (List.Fixed.Plus k' A)) (i : Nat0.Fast) (b : A) .
         match x with
-        | Product.introduction a x' =>
+        | a \product x' =>
             match i with
-            | Nat0.Fast.Zero       => Product.introduction b x'
+            | Nat0.Fast.Zero       => (b \product x')
             | Nat0.Fast.Positive _ =>
-                Product.introduction a
-                  (plus (k := k') x' (Nat0.Fast.sub.saturating i 1%nat0_fast) b)
+                (a \product (plus (k := k') x' (Nat0.Fast.sub.saturating i 1%nat0_fast) b))
             end
         end
   end.

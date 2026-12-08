@@ -32,14 +32,14 @@ Module convert := List.Heterogeneous.convert. (* Tuple.convert *)
 (* [forall {A : Type} {types : List Type}, Tuple (A :: types) -> A] *)
 Definition first := fun {A : Type} {types : List Type} (x : Tuple (A :: types)%list) .
   match x with
-  | Product.introduction a _ => a
+  | a \product _ => a
   end.
 
 (* Tuple.rest *)
 (* [forall {A : Type} {types : List Type}, Tuple (A :: types) -> Tuple types] *)
 Definition rest := fun {A : Type} {types : List Type} (x : Tuple (A :: types)%list) .
   match x with
-  | Product.introduction _ x' => x'
+  | _ \product x' => x'
   end.
 
 Module Law. (* Tuple.Law *)
@@ -57,7 +57,7 @@ Module projection. (* Tuple.Law.projection *)
 (* Tuple.Law.projection.first *)
 Theorem first
   : forall {A : Type} {types : List Type} (a : A) (x : Tuple types),
-      Tuple.first (types := types) (Product.introduction a x) = a.
+      Tuple.first (types := types) (a \product x) = a.
 Proof.
   intros A types a x.
   quod idem est.
@@ -66,7 +66,7 @@ Qed.
 (* Tuple.Law.projection.rest *)
 Theorem rest
   : forall {A : Type} {types : List Type} (a : A) (x : Tuple types),
-      Tuple.rest (A := A) (Product.introduction a x) = x.
+      Tuple.rest (A := A) (a \product x) = x.
 Proof.
   intros A types a x.
   quod idem est.
@@ -76,7 +76,7 @@ Qed.
 (* Tuple.Law.projection.surjectivity *)
 Theorem surjectivity
   : forall {A : Type} {types : List Type} (x : Tuple (A :: types)%list),
-      Product.introduction (Tuple.first x) (Tuple.rest x) = x.
+      ((Tuple.first x) \product (Tuple.rest x)) = x.
 Proof.
   intros A types x.
   match &x with | a x' end.

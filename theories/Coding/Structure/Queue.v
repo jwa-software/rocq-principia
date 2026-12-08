@@ -32,7 +32,6 @@ Arguments introduction {A} front rear.
 Abbreviation Queue := T.
 
 Local Open Scope principia_list_scope.
-Local Open Scope principia_product_scope.
 
 (* The eliminator that [match ... per] takes, written out. *)
 (* Queue.induction *)
@@ -74,14 +73,15 @@ Definition push := fun {A : Type} (a : A) (q : Queue A) .
  * while the rear is not, which [balance] never leaves, is read reversed.
  *)
 (* Queue.pop *)
-(* [forall {A : Type}, Queue A -> Option (A * Queue A)] *)
+(* [forall {A : Type}, Queue A -> Option (A \Product Queue A)] *)
 Definition pop := fun {A : Type} (q : Queue A) .
-  match q return Option (A * Queue A) with
-  | Queue.introduction (a :: front) rear => Some (a, balance (Queue.introduction front rear))
+  match q return Option (A \Product Queue A) with
+  | Queue.introduction (a :: front) rear =>
+      Some (a \product (balance (Queue.introduction front rear)))
   | Queue.introduction [] rear           =>
       match List.reverse.fast rear with
       | []         => None
-      | a :: front => Some (a, Queue.introduction front [])
+      | a :: front => Some (a \product (Queue.introduction front) [])
       end
   end.
 
@@ -208,26 +208,26 @@ Module pop. (* Queue.DE.pop *)
  * with one element, is read from the other side reversed.
  *)
 (* Queue.DE.pop.front *)
-(* [forall {A : Type}, DE A -> Option (A * DE A)] *)
+(* [forall {A : Type}, DE A -> Option (A \Product DE A)] *)
 Definition front := fun {A : Type} (d : DE A) .
-  match d return Option (A * DE A) with
-  | DE.introduction (a :: f) r => Some (a, balance (DE.introduction f r))
+  match d return Option (A \Product DE A) with
+  | DE.introduction (a :: f) r => Some (a \product (balance (DE.introduction f r)))
   | DE.introduction [] r       =>
       match List.reverse.fast r with
       | []     => None
-      | a :: f => Some (a, balance (DE.introduction f []))
+      | a :: f => Some (a \product (balance (DE.introduction f [])))
       end
   end.
 
 (* Queue.DE.pop.rear *)
-(* [forall {A : Type}, DE A -> Option (A * DE A)] *)
+(* [forall {A : Type}, DE A -> Option (A \Product DE A)] *)
 Definition rear := fun {A : Type} (d : DE A) .
-  match d return Option (A * DE A) with
-  | DE.introduction f (a :: r) => Some (a, balance (DE.introduction f r))
+  match d return Option (A \Product DE A) with
+  | DE.introduction f (a :: r) => Some (a \product (balance (DE.introduction f r)))
   | DE.introduction f []       =>
       match List.reverse.fast f with
       | []     => None
-      | a :: r => Some (a, balance (DE.introduction [] r))
+      | a :: r => Some (a \product (balance (DE.introduction [] r)))
       end
   end.
 
@@ -438,7 +438,7 @@ Proof.
       : pop.front (DE.introduction [] &r)
         = match List.reverse.fast &r with
           | []     => None
-          | a :: f => Some (a, balance (DE.introduction f []))
+          | a :: f => Some (a \product (balance (DE.introduction f [])))
           end
       := Identity.reflexivity _.
     let proof e' : convert.into.list (DE.introduction [] &r) = List.reverse.fast &r
@@ -448,8 +448,8 @@ Proof.
     + quod idem est.
     + let proof g
         : Option.map (Product.map.second convert.into.list)
-            (Some (&a, balance (DE.introduction &f [])))
-          = Some (&a, convert.into.list (balance (DE.introduction &f [])))
+            (Some (&a \product (balance (DE.introduction &f []))))
+          = Some (&a \product (convert.into.list (balance (DE.introduction &f []))))
         := Identity.reflexivity _.
       leibniz &g in |- *.
       leibniz (balancing.conversion (DE.introduction &f [])) in |- *.
@@ -460,7 +460,7 @@ Proof.
   - let proof g
       : Option.map (Product.map.second convert.into.list)
           (pop.front (DE.introduction (&a :: &f') &r))
-        = Some (&a, convert.into.list (balance (DE.introduction &f' &r)))
+        = Some (&a \product (convert.into.list (balance (DE.introduction &f' &r))))
       := Identity.reflexivity _.
     leibniz &g in |- *.
     leibniz (balancing.conversion (DE.introduction &f' &r)) in |- *.
@@ -487,7 +487,7 @@ Proof.
       : pop.rear (DE.introduction &f [])
         = match List.reverse.fast &f with
           | []     => None
-          | a :: r => Some (a, balance (DE.introduction [] r))
+          | a :: r => Some (a \product (balance (DE.introduction [] r)))
           end
       := Identity.reflexivity _.
     let proof e' : convert.into.list (DE.introduction &f []) = &f ++ List.reverse.fast []
@@ -500,8 +500,8 @@ Proof.
     + let proof g
         : Option.map
             (Product.map.second (fun (d' : DE &A) . List.reverse (convert.into.list d')))
-            (Some (&a, balance (DE.introduction [] &r)))
-          = Some (&a, List.reverse (convert.into.list (balance (DE.introduction [] &r))))
+            (Some (&a \product (balance (DE.introduction [] &r))))
+          = Some (&a \product (List.reverse (convert.into.list (balance (DE.introduction [] &r)))))
         := Identity.reflexivity _.
       leibniz &g in |- *.
       leibniz (balancing.conversion (DE.introduction [] &r)) in |- *.
@@ -512,7 +512,7 @@ Proof.
       : Option.map
           (Product.map.second (fun (d' : DE &A) . List.reverse (convert.into.list d')))
           (pop.rear (DE.introduction &f (&a :: &r')))
-        = Some (&a, List.reverse (convert.into.list (balance (DE.introduction &f &r'))))
+        = Some (&a \product (List.reverse (convert.into.list (balance (DE.introduction &f &r')))))
       := Identity.reflexivity _.
     leibniz &g in |- *.
     leibniz (balancing.conversion (DE.introduction &f &r')) in |- *.
@@ -774,7 +774,7 @@ Proof.
     let proof e
       : Option.map (Product.map.second convert.into.list)
           (pop (Queue.introduction (&a :: &front') &rear))
-        = Some (&a, convert.into.list (balance (Queue.introduction &front' &rear)))
+        = Some (&a \product (convert.into.list (balance (Queue.introduction &front' &rear))))
       := Identity.reflexivity _.
     leibniz &e in |- *.
     leibniz (balancing.conversion (Queue.introduction &front' &rear)) in |- *.

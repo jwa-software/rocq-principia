@@ -281,8 +281,6 @@ Definition halve := fun (n : Fast) .
   | + (p :: 1)%nat_fast => + p
   end.
 
-Local Open Scope principia_product_scope.
-
 Module div. (* Nat0.Fast.div *)
 
 (* One step of long division: [bit] is written after the remainder, and the
@@ -293,10 +291,10 @@ Module div. (* Nat0.Fast.div *)
 (* [Bool -> Product Fast Fast -> Nat.Fast -> Product Fast Fast] *)
 Definition step := fun (bit : Bool) (x : Product Fast Fast) (d : Nat.Fast) .
   match x with
-  | (quotient, remainder) =>
+  | (quotient \product remainder) =>
       match sub (append.bit bit remainder) (+ d) with
-      | Some remainder' => (append.bit true quotient, remainder')
-      | None            => (append.bit false quotient, append.bit bit remainder)
+      | Some remainder' => ((append.bit true quotient) \product remainder')
+      | None            => ((append.bit false quotient) \product (append.bit bit remainder))
       end
   end.
 
@@ -309,7 +307,7 @@ Module nat. (* Nat0.Fast.div.nat *)
 (* [Nat.Fast -> Nat.Fast -> Product Fast Fast] *)
 Fixpoint fast (p : Nat.Fast) (d : Nat.Fast) : Product Fast Fast :=
   match p with
-  | Nat.Fast.Unity   => div.step true (0, 0) d
+  | Nat.Fast.Unity     => div.step true (0 \product 0) d
   | (p' :: 0)%nat_fast => div.step false (fast p' d) d
   | (p' :: 1)%nat_fast => div.step true (fast p' d) d
   end.
@@ -325,17 +323,17 @@ End div. (* Nat0.Fast.div *)
 (* [Fast -> Nat.Fast -> Product Fast Fast] *)
 Definition div := fun (n : Fast) (d : Nat.Fast) .
   match n with
-  | 0   => (0, 0)
+  | 0   => (0 \product 0)
   | + p => div.nat.fast p d
   end.
 
 (* Nat0.Fast.divide *)
 (* [Fast -> Nat.Fast -> Fast] *)
-Definition divide := fun (n : Fast) (d : Nat.Fast) . pi_1 (div n d).
+Definition divide := fun (n : Fast) (d : Nat.Fast) . \pi_1 (div n d).
 
 (* Nat0.Fast.modulo *)
 (* [Fast -> Nat.Fast -> Fast] *)
-Definition modulo := fun (n : Fast) (d : Nat.Fast) . pi_2 (div n d).
+Definition modulo := fun (n : Fast) (d : Nat.Fast) . \pi_2 (div n d).
 
 Notation "m /. n" := (divide m n) (only parsing)
   : principia_nat0_fast_scope.
@@ -353,12 +351,13 @@ Module square. (* Nat0.Fast.root.square *)
 (* [Product Fast Fast -> Fast -> Product Fast Fast] *)
 Definition step := fun (x : Product Fast Fast) (b : Fast) .
   match x with
-  | (q, rho) =>
+  | (q \product rho) =>
       let remainder := (+ 100%nat_fast) * rho + b in
       let trial := (+ 100%nat_fast) * q + (+ Nat.Fast.Unity) in
       match less_than remainder trial with
-      | true  => ((+ 10%nat_fast) * q, remainder)
-      | false => ((+ 10%nat_fast) * q + (+ Nat.Fast.Unity), sub.saturating remainder trial)
+      | true  => (((+ 10%nat_fast) * q) \product remainder)
+      | false =>
+        (((+ 10%nat_fast) * q + (+ Nat.Fast.Unity)) \product (sub.saturating remainder trial))
       end
   end.
 
@@ -371,9 +370,9 @@ Module nat. (* Nat0.Fast.root.square.nat *)
 (* [Nat.Fast -> Product Fast Fast] *)
 Fixpoint fast (n : Nat.Fast) : Product Fast Fast :=
   match n with
-  | Nat.Fast.Unity                 => (+ Nat.Fast.Unity, 0)
-  | (Nat.Fast.Unity :: 0)%nat_fast => (+ Nat.Fast.Unity, + Nat.Fast.Unity)
-  | (Nat.Fast.Unity :: 1)%nat_fast => (+ Nat.Fast.Unity, + 10%nat_fast)
+  | Nat.Fast.Unity                 => ((+ Nat.Fast.Unity) \product 0)
+  | (Nat.Fast.Unity :: 0)%nat_fast => ((+ Nat.Fast.Unity) \product (+ Nat.Fast.Unity))
+  | (Nat.Fast.Unity :: 1)%nat_fast => ((+ Nat.Fast.Unity) \product (+ 10%nat_fast))
   | (c :: 0 :: 0)%nat_fast         => root.square.step (fast c) 0
   | (c :: 0 :: 1)%nat_fast         => root.square.step (fast c) (+ Nat.Fast.Unity)
   | (c :: 1 :: 0)%nat_fast         => root.square.step (fast c) (+ 10%nat_fast)
@@ -389,13 +388,11 @@ End square. (* Nat0.Fast.root.square *)
 (* [Fast -> Product Fast Fast] *)
 Definition square := fun (n : Fast) .
   match n with
-  | 0   => (0, 0)
+  | 0   => (0 \product 0)
   | + p => root.square.nat.fast p
   end.
 
 End root. (* Nat0.Fast.root *)
-
-Local Close Scope principia_product_scope.
 
 (* [d] divides [n] when some multiple of [d] is [n]. *)
 (* Nat0.Fast.Divides *)
@@ -1467,20 +1464,18 @@ Qed.
 
 End right. (* Nat0.Fast.Law.conversion.right *)
 
-Local Open Scope principia_product_scope.
-
 Module division. (* Nat0.Fast.Law.conversion.division *)
 
 (* Nat0.Fast.Law.conversion.division.step *)
 Lemma step
   : forall (bit : Bool) (x : Product Fast Fast) (d : Nat.Fast) (n : Fast),
-      ((convert.into.nat0 (pi_1 x) * Nat.Fast.convert.into.nat d) + convert.into.nat0 (pi_2 x)
+      ((convert.into.nat0 (\pi_1 x) * Nat.Fast.convert.into.nat d) + convert.into.nat0 (\pi_2 x)
         = convert.into.nat0 n)%n0
-      /\ (convert.into.nat0 (pi_2 x) < Nat.Fast.convert.into.nat d)%n0 ->
-      ((convert.into.nat0 (pi_1 (div.step bit x d)) * Nat.Fast.convert.into.nat d)
-        + convert.into.nat0 (pi_2 (div.step bit x d))
+      /\ (convert.into.nat0 (\pi_2 x) < Nat.Fast.convert.into.nat d)%n0 ->
+      ((convert.into.nat0 (\pi_1 (div.step bit x d)) * Nat.Fast.convert.into.nat d)
+        + convert.into.nat0 (\pi_2 (div.step bit x d))
         = convert.into.nat0 (append.bit bit n))%n0
-      /\ (convert.into.nat0 (pi_2 (div.step bit x d)) < Nat.Fast.convert.into.nat d)%n0.
+      /\ (convert.into.nat0 (\pi_2 (div.step bit x d)) < Nat.Fast.convert.into.nat d)%n0.
 Proof.
   intros bit x d n h.
   match x with | q r end.
@@ -1653,9 +1648,9 @@ Lemma specification
 Proof.
   intros n d.
   lemma base
-    : ((convert.into.nat0 (pi_1 (Zero, Zero)) * Nat.Fast.convert.into.nat &d) + convert.into.nat0 (pi_2 (Zero, Zero))
+    : ((convert.into.nat0 (\pi_1 (Zero \product Zero)) * Nat.Fast.convert.into.nat &d) + convert.into.nat0 (\pi_2 (Zero \product Zero))
         = convert.into.nat0 Zero)%n0
-      /\ (convert.into.nat0 (pi_2 (Zero, Zero)) < Nat.Fast.convert.into.nat &d)%n0.
+      /\ (convert.into.nat0 (\pi_2 (Zero \product Zero)) < Nat.Fast.convert.into.nat &d)%n0.
   {
     simpl in |- *.
     divide et impera; try? [quod idem est].
@@ -1671,7 +1666,7 @@ Proof.
     simpl divide, modulo, div in |- *.
     match p with | | p' by IH | p' by IH end per Nat.Fast.induction.
     +
-      lemma unfolding : div.nat.fast Nat.Fast.Unity &d = div.step true (0, 0) &d.
+      lemma unfolding : div.nat.fast Nat.Fast.Unity &d = div.step true (0 \product 0) &d.
       {
         quod idem est.
       }
@@ -1680,7 +1675,7 @@ Proof.
         quod idem est.
       }
       leibniz &unfolding, &appended in |- *.
-      ipso (conversion.division.step true (0, 0) &d 0 &base).
+      ipso (conversion.division.step true (0 \product 0) &d 0 &base).
     +
       lemma unfolding
         : div.nat.fast (&p' :: 0)%nat_fast &d = div.step false (div.nat.fast &p' &d) &d.
@@ -1709,8 +1704,6 @@ Proof.
 Qed.
 
 End division. (* Nat0.Fast.Law.conversion.division *)
-
-Local Close Scope principia_product_scope.
 
 (* Nat0.Fast.Law.conversion.division *)
 Theorem division
@@ -3282,8 +3275,6 @@ Instance Nat0_Fast_ordered
 
 Module Law2. (* Nat0.Fast.Law *)
 
-Local Open Scope principia_product_scope.
-
 Module radication. (* Nat0.Fast.Law.radication *)
 
 Module square. (* Nat0.Fast.Law.radication.square *)
@@ -3328,7 +3319,7 @@ Lemma step
       q * q + rho = n
       -> rho <= q + q
       -> b <= (+ 11%nat_fast)
-      -> root.square.step (q, rho) b = (q', rho')
+      -> root.square.step (q \product rho) b = (q' \product rho')
       -> q' * q' + rho' = (+ 100%nat_fast) * n + b /\ rho' <= q' + q'.
 Proof.
   intros q rho n b q' rho' hn hr hb e.
@@ -3379,15 +3370,15 @@ Proof.
     ipso facto.
   }
   lemma unfolded
-    : root.square.step (&q, &rho) &b
+    : root.square.step (&q \product &rho) &b
       = match
           less_than ((+ 100%nat_fast) * &rho + &b) ((+ 100%nat_fast) * &q + (+ Nat.Fast.Unity))
         with
-        | true  => ((+ 10%nat_fast) * &q, (+ 100%nat_fast) * &rho + &b)
+        | true  => (((+ 10%nat_fast) * &q) \product ((+ 100%nat_fast) * &rho + &b))
         | false =>
-            ((+ 10%nat_fast) * &q + (+ Nat.Fast.Unity),
-              sub.saturating
-                ((+ 100%nat_fast) * &rho + &b) ((+ 100%nat_fast) * &q + (+ Nat.Fast.Unity)))
+            (((+ 10%nat_fast) * &q + (+ Nat.Fast.Unity)) \product
+              (sub.saturating
+                ((+ 100%nat_fast) * &rho + &b) ((+ 100%nat_fast) * &q + (+ Nat.Fast.Unity))))
         end.
   {
     quod idem est.
@@ -3418,7 +3409,7 @@ Proof.
   match (less_than ((+ 100%nat_fast) * &rho + &b) ((+ 100%nat_fast) * &q + (+ Nat.Fast.Unity)))
     with | | end |- c.
   - let proof e
-      : ((+ 10%nat_fast) * &q, (+ 100%nat_fast) * &rho + &b) = (&q', &rho')
+      : (((+ 10%nat_fast) * &q) \product ((+ 100%nat_fast) * &rho + &b)) = (&q' \product &rho')
       := &e.
     match (Product.Law.introduction.injectivity &e) with | qe re end.
     leibniz <- &qe, <- &re in |- *.
@@ -3436,10 +3427,10 @@ Proof.
       leibniz &four in &cut.
       ipso &cut.
   - let proof e
-      : ((+ 10%nat_fast) * &q + (+ Nat.Fast.Unity),
-          sub.saturating
-            ((+ 100%nat_fast) * &rho + &b) ((+ 100%nat_fast) * &q + (+ Nat.Fast.Unity)))
-        = (&q', &rho')
+      : (((+ 10%nat_fast) * &q + (+ Nat.Fast.Unity)) \product
+          (sub.saturating
+            ((+ 100%nat_fast) * &rho + &b) ((+ 100%nat_fast) * &q + (+ Nat.Fast.Unity))))
+        = (&q' \product &rho')
       := &e.
     match (Product.Law.introduction.injectivity &e) with | qe re end.
     leibniz <- &qe, <- &re in |- *.
@@ -3525,14 +3516,14 @@ Module fast. (* Nat0.Fast.Law.radication.square.nat.fast *)
 (* Nat0.Fast.Law.radication.square.nat.fast.specification *)
 Theorem specification
   : forall (n : Nat.Fast) (q : Fast) (rho : Fast),
-      root.square.nat.fast n = (q, rho) -> q * q + rho = (+ n) /\ rho <= q + q.
+      root.square.nat.fast n = (q \product rho) -> q * q + rho = (+ n) /\ rho <= q + q.
 Proof.
   lemma lift
     : forall (c : Nat.Fast) (b : Fast) (q : Fast) (rho : Fast),
         (forall (q0 : Fast) (rho0 : Fast),
-          root.square.nat.fast c = (q0, rho0) -> q0 * q0 + rho0 = (+ c) /\ rho0 <= q0 + q0)
+          root.square.nat.fast c = (q0 \product rho0) -> q0 * q0 + rho0 = (+ c) /\ rho0 <= q0 + q0)
         -> b <= (+ 11%nat_fast)
-        -> root.square.step (root.square.nat.fast c) b = (q, rho)
+        -> root.square.step (root.square.nat.fast c) b = (q \product rho)
         -> q * q + rho = (+ 100%nat_fast) * (+ c) + b /\ rho <= q + q.
   {
     intros c b q rho spec hb e.
@@ -3543,25 +3534,25 @@ Proof.
   lemma triple
     : forall (c : Nat.Fast),
         (forall (q : Fast) (rho : Fast),
-          root.square.nat.fast c = (q, rho) -> q * q + rho = (+ c) /\ rho <= q + q)
+          root.square.nat.fast c = (q \product rho) -> q * q + rho = (+ c) /\ rho <= q + q)
         /\ (forall (q : Fast) (rho : Fast),
-              root.square.nat.fast (c :: 0)%nat_fast = (q, rho)
+              root.square.nat.fast (c :: 0)%nat_fast = (q \product rho)
               -> q * q + rho = (+ (c :: 0)%nat_fast) /\ rho <= q + q)
         /\ (forall (q : Fast) (rho : Fast),
-              root.square.nat.fast (c :: 1)%nat_fast = (q, rho)
+              root.square.nat.fast (c :: 1)%nat_fast = (q \product rho)
               -> q * q + rho = (+ (c :: 1)%nat_fast) /\ rho <= q + q).
   {
     intro c.
     match &c with | | c' by IH | c' by IH end per Nat.Fast.induction.
     - divide et impera.
       + intros q rho e.
-        let proof e : (+ Nat.Fast.Unity, 0) = (&q, &rho) := &e.
+        let proof e : ((+ Nat.Fast.Unity) \product 0) = (&q \product &rho) := &e.
         match (Product.Law.introduction.injectivity &e) with | qe re end.
         leibniz <- &qe, <- &re in |- *.
         ipso (conjoin (refl _), (radication.square.order_bottom _)).
       + divide et impera.
         * intros q rho e.
-          let proof e : (+ Nat.Fast.Unity, + Nat.Fast.Unity) = (&q, &rho) := &e.
+          let proof e : ((+ Nat.Fast.Unity) \product (+ Nat.Fast.Unity)) = (&q \product &rho) := &e.
           match (Product.Law.introduction.injectivity &e) with | qe re end.
           leibniz <- &qe, <- &re in |- *.
           lemma less : (+ Nat.Fast.Unity) < (+ Nat.Fast.Unity) + (+ Nat.Fast.Unity).
@@ -3572,7 +3563,7 @@ Proof.
           }
           ipso (conjoin (refl _), (Closure.Reflexive.Law.inclusion _ _ &less)).
         * intros q rho e.
-          let proof e : (+ Nat.Fast.Unity, + 10%nat_fast) = (&q, &rho) := &e.
+          let proof e : ((+ Nat.Fast.Unity) \product (+ 10%nat_fast)) = (&q \product &rho) := &e.
           match (Product.Law.introduction.injectivity &e) with | qe re end.
           leibniz <- &qe, <- &re in |- *.
           ipso (conjoin (refl _), (Closure.Reflexive.Law.reflexivity _)).
@@ -3582,12 +3573,12 @@ Proof.
       + ipso &s0.
       + divide et impera.
         * intros q rho e.
-          let proof e : root.square.step (root.square.nat.fast &c') 0 = (&q, &rho) := &e.
+          let proof e : root.square.step (root.square.nat.fast &c') 0 = (&q \product &rho) := &e.
           match (&lift &c' 0 &q &rho &s (radication.square.order_bottom _) &e) with | x y end.
           conj &x, &y.
         * intros q rho e.
           let proof e
-            : root.square.step (root.square.nat.fast &c') (+ Nat.Fast.Unity) = (&q, &rho)
+            : root.square.step (root.square.nat.fast &c') (+ Nat.Fast.Unity) = (&q \product &rho)
             := &e.
           lemma digit : (+ Nat.Fast.Unity) <= (+ 11%nat_fast).
           {
@@ -3608,7 +3599,7 @@ Proof.
       + divide et impera.
         * intros q rho e.
           let proof e
-            : root.square.step (root.square.nat.fast &c') (+ 10%nat_fast) = (&q, &rho)
+            : root.square.step (root.square.nat.fast &c') (+ 10%nat_fast) = (&q \product &rho)
             := &e.
           lemma digit : (+ 10%nat_fast) <= (+ 11%nat_fast).
           {
@@ -3624,7 +3615,7 @@ Proof.
           conj &x, &y.
         * intros q rho e.
           let proof e
-            : root.square.step (root.square.nat.fast &c') (+ 11%nat_fast) = (&q, &rho)
+            : root.square.step (root.square.nat.fast &c') (+ 11%nat_fast) = (&q \product &rho)
             := &e.
           match (&lift &c' (+ 11%nat_fast) &q &rho &s (Closure.Reflexive.Law.reflexivity _) &e)
             with | x y end.
@@ -3645,7 +3636,7 @@ End nat. (* Nat0.Fast.Law.radication.square.nat *)
 (* Nat0.Fast.Law.radication.square.characterization *)
 Theorem characterization
   : forall (n : Fast) (q : Fast) (rho : Fast) (u : Fast),
-      root.square n = (q, rho) -> (u * u <= n <-> u <= q).
+      root.square n = (q \product rho) -> (u * u <= n <-> u <= q).
 Proof.
   intros n q rho u e.
   lemma addition_order_monotonicity
@@ -3691,7 +3682,7 @@ Proof.
   lemma specified : &q * &q + &rho = &n /\ &rho <= &q + &q.
   {
     match &n with | | p end.
-    - let proof e : (0, 0) = (&q, &rho) := &e.
+    - let proof e : (0 \product 0) = (&q \product &rho) := &e.
       match (Product.Law.introduction.injectivity &e) with | qe re end.
       leibniz <- &qe, <- &re in |- *.
       ipso (conjoin (refl _), (radication.square.order_bottom _)).
@@ -3775,8 +3766,6 @@ Qed.
 End square. (* Nat0.Fast.Law.radication.square *)
 
 End radication. (* Nat0.Fast.Law.radication *)
-
-Local Close Scope principia_product_scope.
 
 Module maximum. (* Nat0.Fast.Law.maximum *)
 

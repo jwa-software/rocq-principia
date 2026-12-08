@@ -70,24 +70,24 @@ Example types_typeclass_all_delivers_iterator_classes
 
 Example types_typeclass_all_delivers_iterable_iterator
   : forall (C : Type) (A : Type) (T : Iterable C A) (c : C),
-      Option (A * @Iterable.State C A T)
+      Option (A \Product @Iterable.State C A T)
   := fun (C : Type) (A : Type) (T : Iterable C A) (c : C) . Iterator.next (Iterable.seed c).
 
 Example types_typeclass_all_countdown_next
-  : Nat0 -> Option (Nat0 * Nat0)
+  : Nat0 -> Option (Nat0 \Product Nat0)
   := fun (n : Nat0) .
       match n with
       | Nat0.Zero                       => None
-      | Nat0.Positive Nat.One           => Some (n, Nat0.Zero)%prod
-      | Nat0.Positive (Nat.Successor m) => Some (n, Nat0.Positive m)%prod
+      | Nat0.Positive Nat.One           => Some (n \product Nat0.Zero)
+      | Nat0.Positive (Nat.Successor m) => Some (n \product (Nat0.Positive m))
       end.
 
 Example types_typeclass_all_countdown_wf
   : WF (fun (s' : Nat0) (s : Nat0) .
-          forsome (a : Nat0), types_typeclass_all_countdown_next s = Some (a, s')%prod).
+          forsome (a : Nat0), types_typeclass_all_countdown_next s = Some (a \product s')).
 Proof.
   let R := fun (s' : Nat0) (s : Nat0) .
-    forsome (a : Nat0), types_typeclass_all_countdown_next s = Some (a, s')%prod.
+    forsome (a : Nat0), types_typeclass_all_countdown_next s = Some (a \product s').
   lemma zero : Accessible &R Nat0.Zero.
   {
     lemma below : forall (y : Nat0), &R y Nat0.Zero -> Accessible &R y.
@@ -109,7 +109,7 @@ Proof.
         simpl &R in &r.
         match &r with | a e end.
         simpl in &e.
-        congru (fun (o : Option (Nat0 * Nat0)) .
+        congru (fun (o : Option (Nat0 \Product Nat0)) .
                   match o with | Some q => Product.second q | None => Nat0.Zero end), &e |- e'.
         simpl in &e'.
         leibniz <- &e' in |- *.
@@ -123,7 +123,7 @@ Proof.
         simpl &R in &r.
         match &r with | a e end.
         simpl in &e.
-        congru (fun (o : Option (Nat0 * Nat0)) .
+        congru (fun (o : Option (Nat0 \Product Nat0)) .
                   match o with | Some q => Product.second q | None => Nat0.Zero end), &e |- e'.
         simpl in &e'.
         leibniz <- &e' in |- *.
@@ -147,7 +147,7 @@ Example types_typeclass_all_countdown
 Example types_typeclass_all_delivers_iterator_fold_step
   : forall (S : Type) (A : Type) (I : Iterator S A) (P : Type),
       P -> (A -> P -> P) -> forall (s : S),
-      (forall (s' : S), (forsome (a : A), Iterator.next s = Some (a, s')%prod) -> P) -> P
+      (forall (s' : S), (forsome (a : A), Iterator.next s = Some (a \product s')) -> P) -> P
   := @Iterator.fold.step.
 
 Example types_typeclass_all_computes_iterator_fold
@@ -159,10 +159,10 @@ Example types_typeclass_all_computes_iterator_fold
 Example types_typeclass_all_computes_iterator_fold_with_fuel
   : Iterator.fold.with'.fuel (I := types_typeclass_all_countdown) 4%nat_fast_decimal
       Nat0.add 0%n0 3%n0
-    = (6%n0, None)%prod
+    = (6%n0 \product None)
     /\ Iterator.fold.with'.fuel (I := types_typeclass_all_countdown) 2%nat_fast_decimal
         Nat0.add 0%n0 3%n0
-        = (5%n0, Some 1%n0)%prod
+        = (5%n0 \product (Some 1%n0))
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Example types_typeclass_all_delivers_iterator_unfolding
@@ -170,8 +170,8 @@ Example types_typeclass_all_delivers_iterator_unfolding
       (base : P) (combine : A -> P -> P) (s : S),
       WF.recursion (W := Iterator.wf) (Iterator.fold.step base combine) s
       = match Iterator.next s with
-        | None              => base
-        | Some (a, s')%prod =>
+        | None                 => base
+        | Some (a \product s') =>
             combine a (WF.recursion (W := Iterator.wf) (Iterator.fold.step base combine) s')
         end
   := @Iterator.Law.unfolding.
@@ -184,7 +184,7 @@ Example types_typeclass_all_delivers_iterator_folding_exhaustion
 Example types_typeclass_all_delivers_iterator_folding_recurrence
   : forall (S : Type) (A : Type) (I : Iterator S A) (B : Type)
       (f : B -> A -> B) (z : B) (s : S) (a : A) (s' : S),
-      Iterator.next s = Some (a, s')%prod -> Iterator.fold f z s = Iterator.fold f (f z a) s'
+      Iterator.next s = Some (a \product s') -> Iterator.fold f z s = Iterator.fold f (f z a) s'
   := @Iterator.Law.folding.recurrence.
 
 Example types_typeclass_all_delivers_iterator_folding_fuel_resumption
@@ -192,7 +192,7 @@ Example types_typeclass_all_delivers_iterator_folding_fuel_resumption
       (fuel : Nat.Fast) (f : B -> A -> B) (z : B) (s : S),
       Iterator.fold f z s
       = match Iterator.fold.with'.fuel fuel f z s with
-        | (z', None)%prod    => z'
-        | (z', Some s')%prod => Iterator.fold f z' s'
+        | (z' \product None)      => z'
+        | (z' \product (Some s')) => Iterator.fold f z' s'
         end
   := @Iterator.Law.folding.fuel.resumption.

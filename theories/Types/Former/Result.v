@@ -127,10 +127,10 @@ End convert. (* Result.convert *)
  *)
 (* Result.equal_to *)
 (* [forall {A : Type} {E : Type},
- *    (A -> A -> Bool) * (E -> E -> Bool) -> Result A E -> Result A E -> Bool]
+ *    (A -> A -> Bool) \Product (E -> E -> Bool) -> Result A E -> Result A E -> Bool]
  *)
 Definition equal_to := fun {A : Type} {E : Type}
-                    (tester : (A -> A -> Bool) * (E -> E -> Bool))
+                    (tester : (A -> A -> Bool) \Product (E -> E -> Bool))
                     (r1 : Result A E) (r2 : Result A E) .
   match r1, r2 with
   | Ok a1,    Ok a2    => Product.first tester a1 a2
@@ -370,7 +370,7 @@ Module equality. (* Result.Law.equality *)
 Theorem reflection
   : forall {A : Type} {E : Type} {CA : Comparable A} {CE : Comparable E}
       (r1 : Result A E) (r2 : Result A E),
-      equal_to (Comparable.equal_to, Comparable.equal_to)%prod r1 r2 = true <-> r1 = r2.
+      equal_to (Comparable.equal_to \product Comparable.equal_to) r1 r2 = true <-> r1 = r2.
 Proof.
   intros A E CA CE r1 r2.
   match &r1 with | a1 | e1 end; match &r2 with | a2 | e2 end; simpl in |- *.
@@ -404,7 +404,7 @@ Instance Result_comparable
   : forall {A : Type} {E : Type} {CA : Comparable A} {CE : Comparable E},
       Comparable (Result A E) :=
   fun (A : Type) (E : Type) (CA : Comparable A) (CE : Comparable E) .
-    ({| Comparable.equal_to := equal_to (Comparable.equal_to, Comparable.equal_to)%prod
+    ({| Comparable.equal_to := equal_to (Comparable.equal_to \product Comparable.equal_to)
       ; Comparable.reflection := Result.Law.equality.reflection |}).
 
 End Result. (* Result *)
