@@ -605,8 +605,7 @@ Proof.
       }
       leibniz &innermost in &rs.
       ipso (conjoin &qh, (conjoin &qm, (conjoin &qs, &rs))).
-    + intro e.
-      ex &e quodlibet.
+    + quod est absurdum.
   - intro c.
     match &c with | eh rest end.
     match &rest with | em parts end.

@@ -322,8 +322,7 @@ Proof.
   match x with | b | b x' by IH end per Plus.induction.
   - simpl in |- *.
     divide et impera.
-    + intro h.
-      ipso h.
+    + ut supra.
     + intro h.
       ipso h.
   - simpl in |- *.

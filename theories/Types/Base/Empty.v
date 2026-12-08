@@ -47,8 +47,7 @@ Module equality. (* Empty.Law.equality *)
 Theorem reflection
   : forall (e1 : Empty) (e2 : Empty), equal_to e1 e2 = true <-> e1 = e2.
 Proof.
-  intros e1 e2.
-  ex &e1 quodlibet.
+  quod est absurdum.
 Qed.
 
 #[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=

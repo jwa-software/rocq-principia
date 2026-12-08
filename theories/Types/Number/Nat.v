@@ -1386,8 +1386,7 @@ Proof.
   intros m.
   match &m with | | m' by IH end per Nat.induction.
   -
-    intros n k e.
-    ex e quodlibet.
+    quod est absurdum.
   -
     intros n k.
     simpl in |- *.

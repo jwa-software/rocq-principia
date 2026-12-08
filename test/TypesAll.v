@@ -85,9 +85,7 @@ Example types_all_delivers_option_unwrap_or_of_a_value
 Example types_all_delivers_some_is_not_none
   : ~ (Some true = None).
 Proof.
-  simpl (~ _) in |- *.
-  intro e.
-  ex e quodlibet.
+  quod est absurdum.
 Qed.
 
 Example types_all_delivers_option_unwrap_of_a_value

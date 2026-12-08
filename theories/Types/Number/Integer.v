@@ -2294,13 +2294,11 @@ Proof.
     ipso (difference.nat.left.inversion.addition n' m').
   - intro h.
     quod idem est.
-  - intro c.
-    ex c quodlibet.
+  - quod est absurdum.
   - intro h.
     match h with | k e end.
     ex e quodlibet.
-  - intro c.
-    ex c quodlibet.
+  - quod est absurdum.
   - intro h.
     match h with | k e end.
     ex e quodlibet.
@@ -2309,13 +2307,11 @@ Proof.
     quod idem est.
   - intro h.
     quod idem est.
-  - intro c.
-    ex c quodlibet.
+  - quod est absurdum.
   - intro h.
     match h with | k e end.
     ex e quodlibet.
-  - intro c.
-    ex c quodlibet.
+  - quod est absurdum.
   - intro h.
     match h with | k e end.
     ex e quodlibet.
@@ -2356,32 +2352,26 @@ Proof.
     let proof e' := magnitude.negative.injectivity e.
     leibniz e' in |- *.
     ipso (Ordered.Law.comparison.reflexivity n').
-  - intro c.
-    ex c quodlibet.
+  - quod est absurdum.
   - intro e.
     ex e quodlibet.
-  - intro c.
-    ex c quodlibet.
+  - quod est absurdum.
   - intro e.
     ex e quodlibet.
-  - intro c.
-    ex c quodlibet.
+  - quod est absurdum.
   - intro e.
     ex e quodlibet.
   - intro c.
     quod idem est.
   - intro e.
     quod idem est.
-  - intro c.
-    ex c quodlibet.
+  - quod est absurdum.
   - intro e.
     ex e quodlibet.
-  - intro c.
-    ex c quodlibet.
+  - quod est absurdum.
   - intro e.
     ex e quodlibet.
-  - intro c.
-    ex c quodlibet.
+  - quod est absurdum.
   - intro e.
     ex e quodlibet.
   - intro c.

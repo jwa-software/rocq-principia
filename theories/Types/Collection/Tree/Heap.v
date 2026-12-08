@@ -168,8 +168,7 @@ Theorem monotonicity
 Proof.
   intros A P Q h weaker.
   match &h with | Leaf | Node (l by IHl) a (r by IHr) k end per Tree.Heap.induction.
-  - intro v.
-    ipso &v.
+  - ut supra.
   - intro p.
     let proof p0 := simpl &p.
     match &p0 with | pl p1 end.

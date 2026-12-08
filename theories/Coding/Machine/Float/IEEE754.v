@@ -9021,9 +9021,7 @@ Proof.
     in &h.
   lemma differ : ~ (false = true).
   {
-    simpl (~ _) in |- *.
-    intro f.
-    ex &f quodlibet.
+    quod est absurdum.
   }
   match (convert.into.representation &x) with | sx | sx | sx px ax | sx mx ex ax end |- rx;
     match (convert.into.representation &y) with | sy | sy | sy py ay | sy my ey ay end |- ry.
@@ -9289,9 +9287,7 @@ Proof.
     in &h.
   lemma differ : ~ (false = true).
   {
-    simpl (~ _) in |- *.
-    intro f.
-    ex &f quodlibet.
+    quod est absurdum.
   }
   match (convert.into.representation &x) with | sx | sx | sx px ax | sx mx ex ax end |- rx;
     match (convert.into.representation &y) with | sy | sy | sy py ay | sy my ey ay end |- ry.

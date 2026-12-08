@@ -91,17 +91,13 @@ Module distinctness. (* Bool.Law.distinctness *)
 (* Bool.Law.distinctness.forward *)
 Theorem forward : ~ (true = false).
 Proof.
-  simpl (~ _) in |- *.
-  intro e.
-  ex e quodlibet.
+  quod est absurdum.
 Qed.
 
 (* Bool.Law.distinctness.backward *)
 Theorem backward : ~ (false = true).
 Proof.
-  simpl (~ _) in |- *.
-  intro e.
-  ex e quodlibet.
+  quod est absurdum.
 Qed.
 
 End distinctness. (* Bool.Law.distinctness *)
@@ -234,20 +230,17 @@ Proof.
     + intro h.
       quod idem est.
   - divide et impera.
-    + intro e.
-      ex &e quodlibet.
+    + quod est absurdum.
     + intro h.
       match &h with | _ e end.
       ex &e quodlibet.
   - divide et impera.
-    + intro e.
-      ex &e quodlibet.
+    + quod est absurdum.
     + intro h.
       match &h with | e _ end.
       ex &e quodlibet.
   - divide et impera.
-    + intro e.
-      ex &e quodlibet.
+    + quod est absurdum.
     + intro h.
       match &h with | e _ end.
       ex &e quodlibet.

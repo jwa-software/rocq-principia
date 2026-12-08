@@ -1730,8 +1730,7 @@ Theorem acyclicity : forall (a : Simple) (b : Simple), ~ (Lambda.Simple.Arrow a 
 Proof.
   intros a.
   match &a with | Base n | Arrow (a1 by IH1) (a2 by IH2) end per Lambda.Simple.induction.
-  - intros b e.
-    ex &e quodlibet.
+  - quod est absurdum.
   - intros b e.
     exue &e |- e1 e2.
     ex (&IH1 &a2 &e1) quodlibet.
@@ -1771,8 +1770,7 @@ Proof.
   intros a.
   match &a with | Base n | Arrow (b by IHb) (c by IHc) end per Lambda.Simple.induction.
   - divide et impera.
-    + intros t h.
-      ipso &h.
+    + ut supra.
     + intros t g k.
       ipso (Accessible.introduction &k).
   - match &IHb with | normalizing_b neutral_b end.
@@ -2091,8 +2089,7 @@ Proof.
           -> Binding.De.Bruijn.extend (Some &a') &d' (Binding.De.Bruijn.lift &r' Nat0.Zero)
             = Some z.
     {
-      intros z g.
-      ipso &g.
+      ut supra.
     }
     lemma lifted
       : forall (m : Nat0) (z : Simple),

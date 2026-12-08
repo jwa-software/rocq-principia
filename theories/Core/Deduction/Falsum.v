@@ -37,9 +37,7 @@ Module Law. (* Falsum.Law *)
 (* Falsum.Law.elimination *)
 Theorem elimination : forall (A : Prop), Falsum -> A.
 Proof.
-  intro A.
-  intro f.
-  ex f quodlibet.
+  quod est absurdum.
 Qed.
 
 End Law. (* Falsum.Law *)

@@ -794,8 +794,7 @@ Proof.
   intros n m k.
   match n with | | n' end.
   - simpl in |- *.
-    intro e.
-    ipso e.
+    ut supra.
   - match m with | | m' end; match k with | | k' end.
     + intro e.
       quod idem est.
@@ -876,11 +875,9 @@ Proof.
   simpl (~ _) in |- *.
   match m with | | m' end.
   - simpl in |- *.
-    intro e.
-    ex e quodlibet.
+    quod est absurdum.
   - simpl in |- *.
-    intro e.
-    ex e quodlibet.
+    quod est absurdum.
 Qed.
 
 End identity. (* Nat0.Law.addition.right.identity *)
@@ -1691,8 +1688,7 @@ Proof.
   match m with | | m' end; match n with | | n' end; divide et impera.
 
   - simpl in |- *.
-    intro e.
-    ex e quodlibet.
+    quod est absurdum.
 
   - intro h.
     let proof i := order.strict.irreflexivity 0.
@@ -1709,8 +1705,7 @@ Proof.
     quod idem est.
 
   - simpl in |- *.
-    intro e.
-    ex e quodlibet.
+    quod est absurdum.
 
   - intro h.
     simpl ( _ < _ ) in h.
@@ -4649,8 +4644,7 @@ Proof.
   match n with | | p end.
   - simpl test.composite in |- *.
     divide et impera.
-    + intro h.
-      ex h quodlibet.
+    + quod est absurdum.
     + intro h.
       simpl Composite in h.
       match h with | k hk end.
@@ -4662,8 +4656,7 @@ Proof.
   - match p with | | p' end.
     + simpl test.composite in |- *.
       divide et impera.
-      * intro h.
-        ex h quodlibet.
+      * quod est absurdum.
       * intro h.
         simpl Composite in h.
         match h with | k hk end.
@@ -4675,8 +4668,7 @@ Proof.
       * simpl test.composite in |- *.
         divide et impera.
         --
-          intro h.
-          ex h quodlibet.
+          quod est absurdum.
         --
           intro h.
           simpl Composite in h.
@@ -4832,8 +4824,7 @@ Proof.
   match n with | | p end.
   - simpl test.prime in |- *.
     divide et impera.
-    + intro h.
-      ex h quodlibet.
+    + quod est absurdum.
     + intro h.
       simpl Prime in h.
       match h with | above _ end.
@@ -4843,8 +4834,7 @@ Proof.
   - match p with | | p' end.
     + simpl test.prime in |- *.
       divide et impera.
-      * intro h.
-        ex h quodlibet.
+      * quod est absurdum.
       * intro h.
         simpl Prime in h.
         match h with | above _ end.
@@ -5271,8 +5261,7 @@ Proof.
   {
     intros p.
     match p with | | q by IH end per Nat.induction.
-    - intros d h1 h2.
-      ipso h1.
+    - ut supra.
     - intros d h1 h2.
       simpl in h1, h2.
       leibniz (addition.commutativity

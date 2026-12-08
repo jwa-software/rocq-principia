@@ -21,9 +21,7 @@ Module Law. (* Conditional.Law *)
 (* Conditional.Law.reflexivity *)
 Theorem reflexivity : forall {A : Prop}, A -> A.
 Proof.
-  intro A.
-  intro a.
-  ipso a.
+  ut supra.
 Qed.
 
 (* Conditional.Law.transitivity *)

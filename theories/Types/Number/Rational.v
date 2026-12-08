@@ -535,16 +535,12 @@ Proof.
 
   lemma nzq : ~ (Integer.Positive q = Integer.Zero).
   {
-    simpl (~ _) in |- *.
-    intro z.
-    ex z quodlibet.
+    quod est absurdum.
   }
 
   lemma nzs : ~ (Integer.Positive s = Integer.Zero).
   {
-    simpl (~ _) in |- *.
-    intro z.
-    ex z quodlibet.
+    quod est absurdum.
   }
 
   divide et impera.
@@ -592,9 +588,7 @@ Proof.
     lemma nzbd : ~ ((b * d)%z
             = Integer.Zero).
     {
-      simpl (~ _) in |- *.
-      intro z.
-      ex z quodlibet.
+      quod est absurdum.
     }
 
     lemma widened : (p * s * (b * d))%z

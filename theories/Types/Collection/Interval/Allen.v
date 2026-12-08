@@ -1179,8 +1179,7 @@ Local Lemma rank_strictness
 Proof.
   intros A compare lt C ps x y h.
   match &ps with | Nil | Cons p (ps' by IH) end per List.induction.
-  - intro falso.
-    ex falso quodlibet.
+  - quod est absurdum.
   - intro m.
     simpl List.Contains in &m.
     simpl composition.rank in |- *.
@@ -1374,8 +1373,7 @@ Local Lemma every_specification
 Proof.
   intros B p l x.
   match &l with | Nil | Cons b (l' by IH) end per List.induction.
-  - intros _ falso.
-    ex falso quodlibet.
+  - quod est absurdum.
   - simpl composition.every, List.Contains in |- *.
     match (&p &b) with | true | false end |- c.
     + intros h m.
@@ -1383,8 +1381,7 @@ Proof.
       * leibniz &e in |- *.
         ipso &c.
       * ipso (IH &h &m').
-    + intro falso.
-      ex falso quodlibet.
+    + quod est absurdum.
 Qed.
 
 (* The ranks of the ends of any three intervals pass [check]. *)
@@ -1454,8 +1451,7 @@ Local Lemma any_specification
 Proof.
   intros B p l.
   match &l with | Nil | Cons b (l' by IH) end per List.induction.
-  - intro falso.
-    ex falso quodlibet.
+  - quod est absurdum.
   - simpl composition.any in |- *.
     match (&p &b) with | true | false end |- c.
     + intro h.

@@ -40,8 +40,7 @@ Proof.
   let proof r := Comparable.reflection &a &b.
   match (Comparable.equal_to &a &b) with | | end.
   - divide et impera.
-    + intro e.
-      ex &e quodlibet.
+    + quod est absurdum.
     + intro n.
       ex (&n (modus aequans &r, (Identity.reflexivity true))) quodlibet.
   - divide et impera.

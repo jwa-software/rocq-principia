@@ -796,10 +796,7 @@ Module Law. (* List.Law *)
 Theorem distinctness
   : forall {A : Type} (a : A) (l : List A), ~ (a :: l = []).
 Proof.
-  intros A a l.
-  simpl (~ _) in |- *.
-  intro e.
-  ex e quodlibet.
+  quod est absurdum.
 Qed.
 
 Module cons. (* List.Law.cons *)
@@ -1083,8 +1080,7 @@ Proof.
   intros A B f a l.
   match l with | | b l' by IH end per List.induction.
   - simpl in |- *.
-    intro g.
-    ipso g.
+    ut supra.
   - simpl in |- *.
     intro h.
     match h with | e | h' end.
@@ -1126,8 +1122,7 @@ Proof.
   divide et impera.
   - match l with | | a l' by IH end per List.induction.
     + simpl in |- *.
-      intro g.
-      ex g quodlibet.
+      quod est absurdum.
     + simpl in |- *.
       intro h.
       match h with | e | h' end.
@@ -1225,8 +1220,7 @@ Proof.
   match &l with | | a l' by IH end per List.induction.
   - simpl in |- *.
     divide et impera.
-    + intro h.
-      ex &h quodlibet.
+    + quod est absurdum.
     + intro w.
       match &w with | a c end.
       match &c with | m _ end.
@@ -1378,8 +1372,7 @@ Proof.
   intros A a.
   simpl (~ _) in |- *.
   simpl in |- *.
-  intro f.
-  ipso f.
+  ut supra.
 Qed.
 
 Module forward. (* List.Law.membership.forward *)
@@ -1495,8 +1488,7 @@ Proof.
   match &l with | | b l' by IH end per List.induction.
   - simpl in |- *.
     divide et impera.
-    + intro h.
-      ex &h quodlibet.
+    + quod est absurdum.
     + intro h.
       ex &h quodlibet.
   - simpl test.member, List.Contains in |- *.
@@ -1564,8 +1556,7 @@ Proof.
   intros A a l.
   match l with | | b l' by IH end per List.induction.
   - simpl in |- *.
-    intro f.
-    ipso f.
+    ut supra.
   - simpl in |- *.
     intro h.
     match (membership.forward.distributivity.over.concatenation h) with | h1 | h2 end.
@@ -1591,8 +1582,7 @@ Proof.
   intros A a l.
   match l with | | b l' by IH end per List.induction.
   - simpl in |- *.
-    intro f.
-    ipso f.
+    ut supra.
   - simpl in |- *.
     intro h.
     lemma facto : reverse &l' contains_member &a \/ (&b :: []) contains_member &a.
@@ -1771,8 +1761,7 @@ Proof.
   intros A p a l.
   match l with | | b l' by IH end per List.induction.
   - simpl in |- *.
-    intro f.
-    ex f quodlibet.
+    quod est absurdum.
   - simpl in |- *.
     match (p b) with | | end |- pb.
     + simpl in |- *.
@@ -1881,8 +1870,7 @@ Proof.
   intros A P l.
   match l with | | b l' by IH end per List.induction.
   - simpl in |- *.
-    intros v a f.
-    ex f quodlibet.
+    quod est absurdum.
   - simpl in |- *.
     intro h.
     match h with | pb h' end.
@@ -1989,8 +1977,7 @@ Proof.
   intros A P Q l h.
   match l with | | b l' by IH end per List.induction.
   - simpl in |- *.
-    intro v.
-    ipso v.
+    ut supra.
   - simpl in |- *.
     intro c.
     match c with | pb all' end.
@@ -2051,8 +2038,7 @@ Proof.
   intros A P l.
   match l with | | b l' by IH end per List.induction.
   - simpl in |- *.
-    intro f.
-    ex f quodlibet.
+    quod est absurdum.
   - simpl in |- *.
     intro h.
     match h with | pb | h' end.
@@ -2189,8 +2175,7 @@ Proof.
   intros A a l.
   match l with | | b rest end.
   - simpl in |- *.
-    intro e.
-    ex e quodlibet.
+    quod est absurdum.
   - simpl in |- *.
     intro e.
     let proof e' := Option.Law.some.injectivity e.
@@ -2242,8 +2227,7 @@ Proof.
   intros A l l'.
   match l with | | b rest end.
   - simpl in |- *.
-    intro e.
-    ex e quodlibet.
+    quod est absurdum.
   - simpl in |- *.
     intro e.
     let proof e' := Option.Law.some.injectivity e.
@@ -2352,8 +2336,7 @@ Proof.
   leibniz (reversal.fast.specification &l) in |- *.
   match (reverse l) with | | b r end |- er.
   - simpl in |- *.
-    intro h.
-    ex h quodlibet.
+    quod est absurdum.
   - simpl in |- *.
     intro h.
     leibniz (reversal.fast.specification &r) in &h.
@@ -2415,8 +2398,7 @@ Proof.
   intros A a l' l.
   match l with | | b rest end.
   - simpl in |- *.
-    intro e.
-    ex e quodlibet.
+    quod est absurdum.
   - simpl in |- *.
     intro e.
     let proof e' := Option.Law.some.injectivity e.
@@ -3556,8 +3538,7 @@ Theorem filtering
 Proof.
   intros A le p l.
   match &l with | | a l' by IH end per List.induction.
-  - intro s.
-    ipso &s.
+  - ut supra.
   - intro s.
     simpl in &s.
     match &s with | al sl end.
@@ -3750,13 +3731,11 @@ Proof.
   intros A le a b l.
   match l with | | c l' by IH end per List.induction.
   - simpl in |- *.
-    intro h.
-    ipso h.
+    ut supra.
   - simpl in |- *.
     match (le a c) with | | end.
     + simpl in |- *.
-      intro h.
-      ipso h.
+      ut supra.
     + simpl in |- *.
       intro h.
       match h with | e | h' end.
@@ -3779,13 +3758,11 @@ Proof.
   intros A le a b l.
   match l with | | c l' by IH end per List.induction.
   - simpl in |- *.
-    intro h.
-    ipso h.
+    ut supra.
   - simpl in |- *.
     match (le a c) with | | end.
     + simpl in |- *.
-      intro h.
-      ipso h.
+      ut supra.
     + simpl in |- *.
       intro h.
       match h with | e | h' end.
@@ -4009,14 +3986,10 @@ Theorem sortedness
 Proof.
   intros A le total transitive l1.
   match &l1 with | | a l1' by IH1 end per List.induction.
-  - intros l2 s1 s2.
-    simpl in |- *.
-    ipso &s2.
+  - ut supra.
   - intros l2.
     match &l2 with | | c l2' by IH2 end per List.induction.
-    + intros s1 s2.
-      simpl in |- *.
-      ipso &s1.
+    + ut supra.
     + intros s1 s2.
       let proof s1' := simpl &s1.
       match &s1' with | a1 r1 end.
@@ -4109,8 +4082,7 @@ Proof.
   intros A le a l.
   match l with | | b l' by IH end per List.induction.
   - simpl in |- *.
-    intro h.
-    ipso h.
+    ut supra.
   - simpl in |- *.
     intro h.
     let proof h' := insertion.forward.membership h.
@@ -4135,8 +4107,7 @@ Proof.
   intros A le a l.
   match l with | | b l' by IH end per List.induction.
   - simpl in |- *.
-    intro h.
-    ipso h.
+    ut supra.
   - simpl in |- *.
     intro h.
     lemma facto : &a = &b \/ sort.insertion &le &l' contains_member &a.
@@ -4415,8 +4386,7 @@ Proof.
   simpl sort.merge in |- *.
   match &l with | | b l' by IH end per List.induction.
   - simpl in |- *.
-    intro h.
-    ipso &h.
+    ut supra.
   - intro h.
     match (modus aequans
             (sorting.merge.push.membership &le
@@ -4449,8 +4419,7 @@ Proof.
   simpl sort.merge in |- *.
   match &l with | | b l' by IH end per List.induction.
   - simpl in |- *.
-    intro h.
-    ipso &h.
+    ut supra.
   - intro h.
     simpl in &h.
     lemma facto
@@ -4651,8 +4620,7 @@ Proof.
     - intros n j.
       simpl in |- *.
       divide et impera.
-      + intro f.
-        ex &f quodlibet.
+      + quod est absurdum.
       + intro c.
         match &c with | low high end.
         mutatis mutandis in &low, &high.
@@ -4717,8 +4685,7 @@ Proof.
     leibniz &empty in |- *.
     simpl in |- *.
     divide et impera.
-    + intro f.
-      ex &f quodlibet.
+    + quod est absurdum.
     + intro c.
       match &c with | low high end.
       let proof reached := Closure.Reflexive.Law.transitivity &stop &start &i &above &low.
@@ -5006,8 +4973,7 @@ Proof.
       match (&compare &a &b) with | | | end |- c.
       * divide et impera.
         --
-          intro e.
-          ex e quodlibet.
+          quod est absurdum.
         --
           intro e.
           match (cons.injectivity &e) with | ab _ end.
@@ -5030,8 +4996,7 @@ Proof.
           ipso (modus aequans &rest, &lm).
       * divide et impera.
         --
-          intro e.
-          ex e quodlibet.
+          quod est absurdum.
         --
           intro e.
           match (cons.injectivity &e) with | ab _ end.
@@ -5156,8 +5121,7 @@ Theorem bound
 Proof.
   intros A le total transitive l.
   match l with | | a l' by IH end per List.induction.
-  - intros m e.
-    ex e quodlibet.
+  - quod est absurdum.
   - intros m e.
     simpl in e.
     match (maximum le l') with | | m' end |- r.
@@ -5196,8 +5160,7 @@ Theorem membership
 Proof.
   intros A le l.
   match l with | | a l' by IH end per List.induction.
-  - intros m e.
-    ex e quodlibet.
+  - quod est absurdum.
   - intros m e.
     simpl in e.
     match (maximum le l') with | | m' end |- r.
@@ -5250,8 +5213,7 @@ Theorem bound
 Proof.
   intros A le total transitive l.
   match l with | | a l' by IH end per List.induction.
-  - intros m e.
-    ex e quodlibet.
+  - quod est absurdum.
   - intros m e.
     simpl in e.
     match (minimum le l') with | | m' end |- r.
@@ -5289,8 +5251,7 @@ Theorem membership
 Proof.
   intros A le l.
   match l with | | a l' by IH end per List.induction.
-  - intros m e.
-    ex e quodlibet.
+  - quod est absurdum.
   - intros m e.
     simpl in e.
     match (minimum le l') with | | m' end |- r.
@@ -5321,8 +5282,7 @@ Proof.
   intros A o a.
   match o with | | b end; simpl in |- *.
   - divide et impera.
-    + intro h.
-      ex h quodlibet.
+    + quod est absurdum.
     + intro e.
       ex e quodlibet.
   - divide et impera.
@@ -5680,8 +5640,7 @@ Proof.
       * simpl in |- *.
         divide et impera.
         --
-          intro e.
-          ex &e quodlibet.
+          quod est absurdum.
         --
           intro e.
           match (cons.injectivity &e) with | ab _ end.
@@ -5946,8 +5905,7 @@ Theorem selection
 Proof.
   intros X K compare lt C A plus zero M key u t g l y ht.
   match &l with | | x l' by IH end per List.induction.
-  - intros s c e.
-    ex &c quodlibet.
+  - quod est absurdum.
   - intros s c e.
     simpl in &s.
     match &s with | ax sl end.

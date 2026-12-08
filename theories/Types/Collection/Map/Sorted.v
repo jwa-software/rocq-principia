@@ -475,8 +475,7 @@ Proof.
   - intro o.
     simpl in |- *.
     divide et impera.
-    + intro f.
-      ex &f quodlibet.
+    + quod est absurdum.
     + intro w.
       match &w with | f _ end.
       ex &f quodlibet.
@@ -644,8 +643,7 @@ Proof.
   - intro o.
     simpl in |- *.
     divide et impera.
-    + intro e.
-      ex &e quodlibet.
+    + quod est absurdum.
     + intro c.
       ex &c quodlibet.
   - intro o.
@@ -1060,9 +1058,7 @@ Proof.
       {
         intro p.
         divide et impera.
-        - intro m.
-          simpl in &m.
-          ex &m quodlibet.
+        - quod est absurdum.
         - intro d.
           match &d with | m inf end.
           let proof none
@@ -1281,9 +1277,7 @@ Proof.
       {
         intro p.
         divide et impera.
-        - intro m.
-          simpl in &m.
-          ex &m quodlibet.
+        - quod est absurdum.
         - intro d.
           match &d with | m sup end.
           let proof none
@@ -1815,8 +1809,7 @@ Proof.
   simpl test.member in |- *.
   match (find &k &m) with | | w end.
   - divide et impera.
-    + intro e.
-      ex &e quodlibet.
+    + quod est absurdum.
     + intro x.
       match &x with | introduction w e end.
       ex &e quodlibet.
@@ -2091,8 +2084,7 @@ Proof.
   intros K compare V lt C k v m0 l.
   extro &m0.
   match &l with | | q l' by IH end per List.induction.
-  - intros m0 s c.
-    ex &c quodlibet.
+  - quod est absurdum.
   - intros m0 s c.
     match &q with | introduction j w end.
     simpl in &s.
@@ -2193,8 +2185,7 @@ Proof.
     simpl test.member in |- *.
     leibniz (removal.absence &k &m) in |- *.
     divide et impera.
-    + intro h.
-      ex &h quodlibet.
+    + quod est absurdum.
     + intro h.
       match &h with | _ different end.
       ex (&different (refl &k)) quodlibet.
@@ -2691,8 +2682,7 @@ Proof.
       + intro f.
         lemma none : forall (w : &V), Falsum -> &p &k w = true.
         {
-          intros w x.
-          ex &x quodlibet.
+          quod est absurdum.
         }
         conj &f, &none.
       + intro h.
@@ -3258,8 +3248,7 @@ Proof.
   {
     intros g i w l.
     match &l with | | q l' by IH end per List.induction.
-    - intros acc s c.
-      ex &c quodlibet.
+    - quod est absurdum.
     - intros acc s c.
       match &q with | introduction j u end.
       simpl in &s.

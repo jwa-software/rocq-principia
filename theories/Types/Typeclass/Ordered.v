@@ -221,8 +221,7 @@ Proof.
     + intro h.
       quod idem est.
   - divide et impera.
-    + intro e.
-      ex &e quodlibet.
+    + quod est absurdum.
     + intro h.
       match (Ordered.specification &m &n) with | _ s end.
       ex (&h (modus aequans &s, &c)) quodlibet.
@@ -300,15 +299,13 @@ Proof.
     + intro h.
       quod idem est.
   - divide et impera.
-    + intro e.
-      ex &e quodlibet.
+    + quod est absurdum.
     + intro h.
       let proof same := modus aequans (comparison.equality.specification &m &n), &c.
       leibniz &same in &h.
       ex (order.strict.irreflexivity &n &h) quodlibet.
   - divide et impera.
-    + intro e.
-      ex &e quodlibet.
+    + quod est absurdum.
     + intro h.
       let proof reversed :=
         modus aequans (comparison.strict.transposition.specification &m &n), &c.
@@ -328,8 +325,7 @@ Proof.
   simpl Ordered.less_than, Closure.Reflexive in |- *.
   match (compare &m &n) with | | | end |- c.
   - divide et impera.
-    + intro e.
-      ex &e quodlibet.
+    + quod est absurdum.
     + intro h.
       let proof smaller := modus aequans (comparison.strict.specification &m &n), &c.
       match &h with | same | greater end.
@@ -409,8 +405,7 @@ Proof.
     + intro h.
       quod idem est.
   - divide et impera.
-    + intro e.
-      ex e quodlibet.
+    + quod est absurdum.
     + intro h.
       match h with | e | lt1 end.
       * match (Ordered.specification m n) with | _ s end.
@@ -436,14 +431,12 @@ Proof.
   simpl less_than_or_equal_to in |- *.
   match (compare &m &n) with | | | end |- c.
   - divide et impera.
-    + intro e.
-      ex &e quodlibet.
+    + quod est absurdum.
     + intro h.
       let proof smaller := modus aequans (comparison.strict.specification &m &n), &c.
       ex (order.strict.irreflexivity &m (Ordered.transitivity &m &n &m &smaller &h)) quodlibet.
   - divide et impera.
-    + intro e.
-      ex &e quodlibet.
+    + quod est absurdum.
     + intro h.
       let proof same := modus aequans (comparison.equality.specification &m &n), &c.
       leibniz &same in &h.

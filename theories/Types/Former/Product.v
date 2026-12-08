@@ -479,8 +479,7 @@ Proof.
       ipso (modus aequans &rb, &eb).
   - simpl in |- *.
     divide et impera.
-    + intro e.
-      ex &e quodlibet.
+    + quod est absurdum.
     + intro e.
       match (introduction.injectivity &e) with | ea _ end.
       let proof t := modus aequans &ra, &ea.
@@ -531,8 +530,7 @@ Proof.
     simpl compare in |- *.
     match (&compareA &a1 &a2) with | | | end |- c.
     + divide et impera.
-      * intro e.
-        ex &e quodlibet.
+      * quod est absurdum.
       * intro e.
         match (introduction.injectivity &e) with | ea _ end.
         let proof r := @Ordered.Law.comparison.reflexivity _ &compareA &ltA &CA &a2.
@@ -552,8 +550,7 @@ Proof.
         match (introduction.injectivity &e) with | _ eb end.
         ipso (modus aequans &equalB, &eb).
     + divide et impera.
-      * intro e.
-        ex &e quodlibet.
+      * quod est absurdum.
       * intro e.
         match (introduction.injectivity &e) with | ea _ end.
         let proof r := @Ordered.Law.comparison.reflexivity _ &compareA &ltA &CA &a2.

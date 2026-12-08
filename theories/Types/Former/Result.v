@@ -144,10 +144,7 @@ Module Law. (* Result.Law *)
 Theorem distinctness
   : forall {A : Type} {E : Type} (a : A) (e : E), ~ (Ok a = Error e).
 Proof.
-  intros A E a e.
-  simpl (~ _) in |- *.
-  intro h.
-  ex &h quodlibet.
+  quod est absurdum.
 Qed.
 
 Module ok. (* Result.Law.ok *)

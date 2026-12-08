@@ -313,8 +313,7 @@ Proof.
   intros A B f a t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) end per Tree.Binary.induction.
   - simpl in |- *.
-    intro h.
-    ipso &h.
+    ut supra.
   - simpl in |- *.
     intro h.
     match &h with | m | h' end.

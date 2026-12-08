@@ -1099,8 +1099,7 @@ Proof.
       ipso (modus aequans &h, &q).
   - let proof l := Ordered.Law.order.reflection (compare := compare) (lt := LessThan) &low &c.
     divide et impera.
-    + intro e.
-      ex e quodlibet.
+    + quod est absurdum.
     + intro p.
       match &p with | q _ end.
       let proof t := modus aequans &l, &q.

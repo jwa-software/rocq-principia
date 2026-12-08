@@ -4127,9 +4127,7 @@ Proof.
   simpl Container.Contains, Interval_container, Interval.Contains in |- *.
   simpl in |- *.
   divide et impera.
-  - simpl (~ _) in |- *.
-    intro e.
-    ex &e quodlibet.
+  - quod est absurdum.
   - quod idem est.
 Qed.
 

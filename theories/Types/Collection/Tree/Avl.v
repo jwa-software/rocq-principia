@@ -2783,8 +2783,7 @@ Theorem invariance
 Proof.
   intros A compare a t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) n end per Tree.Avl.induction.
-  - intro e.
-    ex &e quodlibet.
+  - quod est absurdum.
   - intro e.
     simpl in &e.
     simpl in |- *.
@@ -2823,11 +2822,9 @@ Proof.
       quod idem est.
     + simpl in |- *.
       match (pop.minimum &l) with | None | Some p end |- found.
-      * intro e.
-        ex &e quodlibet.
+      * quod est absurdum.
       * match &p with | m l' end.
-        intro e.
-        ex &e quodlibet.
+        quod est absurdum.
   - intro e.
     leibniz &e in |- *.
     quod idem est.
@@ -2847,8 +2844,7 @@ Theorem membership
 Proof.
   intros A t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) n end per Tree.Avl.induction.
-  - intros m rest e b.
-    ex &e quodlibet.
+  - quod est absurdum.
   - intros m rest.
     simpl in |- *.
     match (pop.minimum &l) with | None | Some p end |- found.
@@ -2913,8 +2909,7 @@ Theorem minimality
 Proof.
   intros A lt transitive t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
-  - intros m rest o e.
-    ex &e quodlibet.
+  - quod est absurdum.
   - intros m rest o.
     simpl Ordered in &o.
     simpl in &o.
@@ -2993,8 +2988,7 @@ Theorem order
 Proof.
   intros A lt transitive t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
-  - intros m rest o e.
-    ex &e quodlibet.
+  - quod est absurdum.
   - intros m rest o.
     simpl Ordered in &o.
     simpl in &o.
@@ -3044,8 +3038,7 @@ Theorem measurement
 Proof.
   intros A t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
-  - intros m rest mt e.
-    ex &e quodlibet.
+  - quod est absurdum.
   - intros m rest mt.
     let proof m0 := simpl &mt.
     match &m0 with | _ m' end.
@@ -3077,8 +3070,7 @@ Lemma invariance
 Proof.
   intros A t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
-  - intros m rest mt bt e.
-    ex &e quodlibet.
+  - quod est absurdum.
   - intros m rest mt bt.
     let proof m0 := simpl &mt.
     match &m0 with | e m' end.
@@ -3168,8 +3160,7 @@ Theorem size
 Proof.
   intros A t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) n end per Tree.Avl.induction.
-  - intros m rest e.
-    ex &e quodlibet.
+  - quod est absurdum.
   - intros m rest.
     simpl in |- *.
     match (pop.minimum &l) with | None | Some p end |- found.
@@ -4412,8 +4403,7 @@ Proof.
   - intro o.
     simpl in |- *.
     divide et impera.
-    + intro f.
-      ex &f quodlibet.
+    + quod est absurdum.
     + intro h.
       match &h with | f differs end.
       ex &f quodlibet.
@@ -4830,8 +4820,7 @@ Theorem shrinkage
 Proof.
   intros A compare a t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) n end per Tree.Avl.induction.
-  - intro e.
-    ex &e quodlibet.
+  - quod est absurdum.
   - intro e.
     simpl in &e.
     simpl in |- *.
@@ -5494,10 +5483,7 @@ Proof.
   match &t with | Leaf | Node l x r h end.
   - simpl in |- *.
     divide et impera.
-    + intros e a.
-      simpl (~ _) in |- *.
-      intro m.
-      ex &m quodlibet.
+    + quod est absurdum.
     + intro n.
       quod idem est.
   - simpl in |- *.
@@ -5526,8 +5512,7 @@ Proof.
   match &t with | Leaf | Node (l by IHl) x (r by IHr) h end per Tree.Avl.induction.
   - intros a o.
     divide et impera.
-    + intro e.
-      ex &e quodlibet.
+    + quod est absurdum.
     + intro d.
       match &d with | m least end.
       ex &m quodlibet.
@@ -5636,10 +5621,7 @@ Proof.
   match &t with | Leaf | Node l x r h end.
   - simpl in |- *.
     divide et impera.
-    + intros e a.
-      simpl (~ _) in |- *.
-      intro m.
-      ex &m quodlibet.
+    + quod est absurdum.
     + intro n.
       quod idem est.
   - simpl in |- *.
@@ -5668,8 +5650,7 @@ Proof.
   match &t with | Leaf | Node (l by IHl) x (r by IHr) h end per Tree.Avl.induction.
   - intros a o.
     divide et impera.
-    + intro e.
-      ex &e quodlibet.
+    + quod est absurdum.
     + intro d.
       match &d with | m greatest end.
       ex &m quodlibet.
@@ -5782,8 +5763,7 @@ Proof.
   match &t with | Leaf | Node (l by IHl) x (r by IHr) h end per Tree.Avl.induction.
   - intro o.
     divide et impera.
-    + intros e a m.
-      ex &m quodlibet.
+    + quod est absurdum.
     + intro above.
       quod idem est.
   - intro o.
@@ -5817,8 +5797,7 @@ Proof.
         ipso (modus aequans (&IHl &ol), &left).
     + let proof kx := modus aequans (Ordered.Law.comparison.equality.specification &k (&key &x)), &c.
       divide et impera.
-      * intro e.
-        ex &e quodlibet.
+      * quod est absurdum.
       * intro every.
         let proof g := &every &x (disjoin _, (disjoin (refl &x), _)).
         leibniz <- &kx in &g.
@@ -5852,8 +5831,7 @@ Proof.
   match &t with | Leaf | Node (l by IHl) x (r by IHr) h end per Tree.Avl.induction.
   - intro o.
     divide et impera.
-    + intro e.
-      ex &e quodlibet.
+    + quod est absurdum.
     + intro d.
       match &d with | m rest end.
       ex &m quodlibet.
@@ -6044,8 +6022,7 @@ Proof.
   match &t with | Leaf | Node (l by IHl) x (r by IHr) h end per Tree.Avl.induction.
   - intro o.
     divide et impera.
-    + intros e a m.
-      ex &m quodlibet.
+    + quod est absurdum.
     + intro below.
       quod idem est.
   - intro o.
@@ -6063,8 +6040,7 @@ Proof.
         ex (Order.Partial.Strict.Law.asymmetry &k (&key &x) &kx &g) quodlibet.
     + let proof kx := modus aequans (Ordered.Law.comparison.equality.specification &k (&key &x)), &c.
       divide et impera.
-      * intro e.
-        ex &e quodlibet.
+      * quod est absurdum.
       * intro every.
         let proof g := &every &x (disjoin _, (disjoin (refl &x), _)).
         leibniz <- &kx in &g.
@@ -6114,8 +6090,7 @@ Proof.
   match &t with | Leaf | Node (l by IHl) x (r by IHr) h end per Tree.Avl.induction.
   - intro o.
     divide et impera.
-    + intro e.
-      ex &e quodlibet.
+    + quod est absurdum.
     + intro d.
       match &d with | m rest end.
       ex &m quodlibet.
@@ -6332,8 +6307,7 @@ Proof.
   match &t with | Leaf | Node (l by IHl) x (r by IHr) h end per Tree.Avl.induction.
   - intro o.
     divide et impera.
-    + intro m.
-      ex &m quodlibet.
+    + quod est absurdum.
     + intro d.
       match &d with | m g end.
       ex &m quodlibet.
@@ -6435,8 +6409,7 @@ Proof.
   match &t with | Leaf | Node (l by IHl) x (r by IHr) h end per Tree.Avl.induction.
   - intro o.
     divide et impera.
-    + intro e.
-      ex &e quodlibet.
+    + quod est absurdum.
     + intro d.
       match &d with | m e end.
       ex &m quodlibet.
@@ -6533,8 +6506,7 @@ Proof.
   match &t with | Leaf | Node (l by IHl) x (r by IHr) h end per Tree.Avl.induction.
   - intro o.
     divide et impera.
-    + intro m.
-      ex &m quodlibet.
+    + quod est absurdum.
     + intro d.
       match &d with | m g end.
       ex &m quodlibet.
