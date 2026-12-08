@@ -1801,3 +1801,112 @@ Example types_all_delivers_map_sorted_annotated_coincident_equivalence
       Map.Sorted.Annotated.Coincident zero m1 m2 -> Map.Sorted.Annotated.Coincident zero m2 m1
   := fun (zero : Nat0) (m1 : Map.Sorted Nat0.compare Nat0) (m2 : Map.Sorted Nat0.compare Nat0) .
       Symmetric.symmetry m1 m2.
+
+Example types_all_computes_extended_compare_negative_infinity
+  : Extended.compare Nat0.compare -inf (Finite 0%n0) = Comparison.Less
+  := Identity.reflexivity _.
+
+Example types_all_computes_extended_compare_positive_infinity
+  : Extended.compare Nat0.compare (Finite 3%n0) +inf = Comparison.Less
+  := Identity.reflexivity _.
+
+Example types_all_computes_extended_compare_infinities
+  : Extended.compare Nat0.compare +inf -inf = Comparison.Greater
+  := Identity.reflexivity _.
+
+Example types_all_computes_extended_compare_finite
+  : Extended.compare Nat0.compare (Finite 5%n0) (Finite 2%n0) = Comparison.Greater
+  := Identity.reflexivity _.
+
+Example types_all_delivers_extended_comparison_specification
+  : forall (p : Extended Nat0) (q : Extended Nat0),
+      (Extended.compare Nat0.compare p q = Comparison.Less <-> Extended.LessThan Nat0.compare p q)
+      /\ (Extended.compare Nat0.compare p q = Comparison.Equal <-> p = q)
+  := Extended.Law.comparison.specification Nat0.Nat0_ordered.
+
+Example types_all_delivers_extended_comparison_antisymmetry
+  : forall (p : Extended Nat0) (q : Extended Nat0),
+      Extended.compare Nat0.compare p q
+      = Comparison.transpose (Extended.compare Nat0.compare q p)
+  := Extended.Law.comparison.antisymmetry Nat0.Nat0_ordered.
+
+Example types_all_delivers_extended_comparison_transitivity
+  : forall (p : Extended Nat0) (q : Extended Nat0) (r : Extended Nat0),
+      Extended.LessThan Nat0.compare p q -> Extended.LessThan Nat0.compare q r
+      -> Extended.LessThan Nat0.compare p r
+  := Extended.Law.comparison.transitivity Nat0.Nat0_ordered.
+
+Example types_all_delivers_extended_ordered
+  : forall (p : Extended Nat0), Extended.compare Nat0.compare p p = Comparison.Equal
+  := Ordered.Law.comparison.reflexivity.
+
+Example types_all_delivers_extended_finite_injectivity
+  : forall (a : Nat0) (b : Nat0), Finite a = Finite b -> a = b
+  := fun (a : Nat0) (b : Nat0) (e : Finite a = Finite b) . Extended.Law.finite.injectivity e.
+
+Example types_all_delivers_extended_order_embedding
+  : forall (a : Nat0) (b : Nat0),
+      Extended.LessThan Nat0.compare (Finite a) (Finite b) <-> Nat0.LessThan a b
+  := Extended.Law.order.embedding Nat0.Nat0_ordered.
+
+Example types_all_delivers_extended_order_bottom
+  : forall (e : Extended Nat0), Closure.Reflexive (Extended.LessThan Nat0.compare) -inf e
+  := Extended.Law.order.bottom Nat0.compare.
+
+Example types_all_delivers_extended_order_top
+  : forall (e : Extended Nat0), Closure.Reflexive (Extended.LessThan Nat0.compare) e +inf
+  := Extended.Law.order.top Nat0.compare.
+
+Example types_all_delivers_extended_minimum_absorption
+  : forall (e : Extended Nat0),
+      Ordered.min (Extended.compare Nat0.compare) -inf e = -inf
+      /\ Ordered.min (Extended.compare Nat0.compare) e -inf = -inf
+  := fun (e : Extended Nat0) .
+      conjoin (Extended.Law.minimum.left.absorption Nat0.compare e),
+        (Extended.Law.minimum.right.absorption Nat0.compare e).
+
+Example types_all_delivers_extended_maximum_absorption
+  : forall (e : Extended Nat0),
+      Ordered.max (Extended.compare Nat0.compare) +inf e = +inf
+      /\ Ordered.max (Extended.compare Nat0.compare) e +inf = +inf
+  := fun (e : Extended Nat0) .
+      conjoin (Extended.Law.maximum.left.absorption Nat0.compare e),
+        (Extended.Law.maximum.right.absorption Nat0.compare e).
+
+Example types_all_delivers_extended_min_abelian_monoid
+  : Monoid.Abelian (Ordered.min (Extended.compare Nat0.compare)) +inf
+  := _.
+
+Example types_all_delivers_extended_max_abelian_monoid
+  : Monoid.Abelian (Ordered.max (Extended.compare Nat0.compare)) -inf
+  := _.
+
+Example types_all_delivers_extended_min_idempotent
+  : Idempotent (Ordered.min (Extended.compare Nat0.compare))
+  := _.
+
+Example types_all_delivers_extended_min_max_distributive_lattice
+  : Lattice.Distributive
+      (Closure.Reflexive (Extended.LessThan Nat0.compare))
+      (Ordered.min (Extended.compare Nat0.compare)) (Ordered.max (Extended.compare Nat0.compare))
+  := _.
+
+Example types_all_delivers_extended_min_max_bounded_lattice
+  : Lattice.Bounded
+      (Closure.Reflexive (Extended.LessThan Nat0.compare))
+      (Ordered.min (Extended.compare Nat0.compare)) (Ordered.max (Extended.compare Nat0.compare))
+      -inf +inf
+  := _.
+
+Example types_all_computes_extended_minimum
+  : Ordered.min (Extended.compare Nat0.compare) +inf (Finite 3%n0) = Finite 3%n0
+  := Identity.reflexivity _.
+
+Example types_all_delivers_extended_equality_reflection
+  : forall (p : Extended Nat0) (q : Extended Nat0),
+      Extended.equal_to Comparable.equal_to p q = true <-> p = q
+  := Extended.Law.equality.reflection.
+
+Example types_all_computes_extended_map
+  : Extended.map (fun (n : Nat0) . (n + 1)%n0) (Finite 2%n0) = Finite 3%n0
+  := Identity.reflexivity _.
