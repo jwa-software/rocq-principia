@@ -10,6 +10,7 @@ From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
+From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Ordered.
 
 Import Nat.Fast.Bits.
@@ -187,18 +188,23 @@ End Format. (* F32.Format *)
 
 Include IEEE754.Model Format.
 
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@F32.Law.comparison.totalOrder.reflection) :: known ().
+
 Abbreviation F32 := T.
 
 Instance F32_comparable
   : Comparable F32 :=
-  Ordered.comparison.comparable F32.Law.comparison.totalOrder.specification.
+  {| Comparable.equal_to   := equal_to
+   ; Comparable.reflection := F32.Law.equality.reflection |}.
 
 Instance F32_ordered
   : Ordered totalOrder.LessThan :=
-  Ordered.comparison.ordered
-    F32.Law.comparison.totalOrder.transitivity
-    F32.Law.comparison.totalOrder.specification
-    F32.Law.comparison.totalOrder.antisymmetry.
+  {| Ordered.less_than     := totalOrder.less_than
+   ; Ordered.reflection    := F32.Law.comparison.totalOrder.reflection
+   ; Ordered.irreflexivity := F32.Law.comparison.totalOrder.irreflexivity
+   ; Ordered.transitivity  := F32.Law.comparison.totalOrder.transitivity
+   ; Ordered.trichotomy    := F32.Law.comparison.totalOrder.trichotomy |}.
 
 End F32. (* F32 *)
 

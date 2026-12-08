@@ -1336,11 +1336,9 @@ Theorem boundedness
   : forall (x : Byte), (convert.into.nat0.fast x < modulus)%nat0_fast.
 Proof.
   intro x.
-  match
-    (Nat0.Fast.Law.comparison.specification (convert.into.nat0.fast &x) modulus)
-    with | strict _ end.
+  let proof strict := Ordered.reflection (convert.into.nat0.fast &x) modulus.
   lemma less
-    : Nat0.Fast.compare (convert.into.nat0.fast &x) modulus = Comparison.Less.
+    : Ordered.less_than (convert.into.nat0.fast &x) modulus = true.
   {
     match &x with | x7 x6 x5 x4 x3 x2 x1 x0 end.
     match &x7 with | | end; match &x6 with | | end; match &x5 with | | end;
@@ -1553,11 +1551,9 @@ Theorem clear
       bit.highest x = Bit.Zero -> (convert.into.nat0.fast x < 10000000)%nat0_fast.
 Proof.
   intros x h.
-  match
-    (Nat0.Fast.Law.comparison.specification (convert.into.nat0.fast &x) 10000000%nat0_fast)
-    with | strict _ end.
+  let proof strict := Ordered.reflection (convert.into.nat0.fast &x) 10000000%nat0_fast.
   lemma less
-    : Nat0.Fast.compare (convert.into.nat0.fast &x) 10000000%nat0_fast = Comparison.Less.
+    : Ordered.less_than (convert.into.nat0.fast &x) 10000000%nat0_fast = true.
   {
     match &x with | x7 x6 x5 x4 x3 x2 x1 x0 end.
     match &x7 with | | end.
@@ -1576,9 +1572,7 @@ Theorem set
       bit.highest x = Bit.One -> (10000000 <= convert.into.nat0.fast x)%nat0_fast.
 Proof.
   intros x h.
-  match
-    (Nat0.Fast.Law.comparison.specification (convert.into.nat0.fast &x) 10000000%nat0_fast)
-    with | strict _ end.
+  let proof strict := Ordered.reflection (convert.into.nat0.fast &x) 10000000%nat0_fast.
   lemma above : ~ (convert.into.nat0.fast &x < 10000000)%nat0_fast.
   {
     simpl (~ _) in |- *.

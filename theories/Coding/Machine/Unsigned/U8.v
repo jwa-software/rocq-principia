@@ -150,6 +150,9 @@ End Width. (* U8.Width *)
 
 Include Unsigned.Model Width.
 
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@U8.Law.order.strict.reflection) :: known ().
+
 Abbreviation U8 := T.
 
 Notation "x + y" := (add x y) (only parsing)
@@ -183,14 +186,16 @@ Local Open Scope principia_u8_scope.
 
 Instance U8_comparable
   : Comparable U8 :=
-  Ordered.comparison.comparable U8.Law.comparison.specification.
+  {| Comparable.equal_to   := equal_to
+   ; Comparable.reflection := U8.Law.equality.reflection |}.
 
 Instance U8_ordered
   : Ordered (<) :=
-  Ordered.comparison.ordered
-    (@U8.Law.order.strict.transitivity)
-    U8.Law.comparison.specification
-    U8.Law.comparison.antisymmetry.
+  {| Ordered.less_than     := less_than
+   ; Ordered.reflection    := U8.Law.order.strict.reflection
+   ; Ordered.irreflexivity := U8.Law.order.strict.irreflexivity
+   ; Ordered.transitivity  := @U8.Law.order.strict.transitivity
+   ; Ordered.trichotomy    := U8.Law.order.strict.trichotomy |}.
 
 End U8. (* U8 *)
 

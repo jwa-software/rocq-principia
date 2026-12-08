@@ -150,6 +150,9 @@ End Width. (* U16.Width *)
 
 Include Unsigned.Model Width.
 
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@U16.Law.order.strict.reflection) :: known ().
+
 Abbreviation U16 := T.
 
 Notation "x + y" := (add x y) (only parsing)
@@ -183,14 +186,16 @@ Local Open Scope principia_u16_scope.
 
 Instance U16_comparable
   : Comparable U16 :=
-  Ordered.comparison.comparable U16.Law.comparison.specification.
+  {| Comparable.equal_to   := equal_to
+   ; Comparable.reflection := U16.Law.equality.reflection |}.
 
 Instance U16_ordered
   : Ordered (<) :=
-  Ordered.comparison.ordered
-    (@U16.Law.order.strict.transitivity)
-    U16.Law.comparison.specification
-    U16.Law.comparison.antisymmetry.
+  {| Ordered.less_than     := less_than
+   ; Ordered.reflection    := U16.Law.order.strict.reflection
+   ; Ordered.irreflexivity := U16.Law.order.strict.irreflexivity
+   ; Ordered.transitivity  := @U16.Law.order.strict.transitivity
+   ; Ordered.trichotomy    := U16.Law.order.strict.trichotomy |}.
 
 End U16. (* U16 *)
 

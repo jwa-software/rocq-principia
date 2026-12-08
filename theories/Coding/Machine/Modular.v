@@ -135,7 +135,7 @@ Theorem wrapping
       (s < Nat0.Fast.Positive d + Nat0.Fast.Positive d)%nat0_fast ->
       s
       = (Bit.convert.into.nat0.fast
-          match Nat0.Fast.compare s (Nat0.Fast.Positive d) with
+          match Ordered.compare s (Nat0.Fast.Positive d) with
           | Comparison.Less    => 0%bit
           | Comparison.Equal   => 1%bit
           | Comparison.Greater => 1%bit
@@ -182,9 +182,9 @@ Proof.
     mutatis mutandis in &h, &above |- *.
     ipso (&unary _ _ &h &above).
   }
-  let proof spec := Nat0.Fast.Law.comparison.specification &s (Nat0.Fast.Positive &d).
+  let proof spec := Ordered.Law.comparison.specification &s (Nat0.Fast.Positive &d).
   match &spec with | strict _ end.
-  match (Nat0.Fast.compare &s (Nat0.Fast.Positive &d)) with | Less | Equal | Greater end |- c.
+  match (Ordered.compare &s (Nat0.Fast.Positive &d)) with | Less | Equal | Greater end |- c.
   - let proof less := modus aequans &strict, (refl Comparison.Less).
     leibniz (remainder.identity &s &d &less) in |- *.
     quod idem est.
@@ -220,7 +220,7 @@ Theorem wrapping
       (t <= Nat0.Fast.Positive d)%nat0_fast ->
       (x
         + Bit.convert.into.nat0.fast
-            match Nat0.Fast.compare x t with
+            match Ordered.compare x t with
             | Comparison.Less    => 1%bit
             | Comparison.Equal   => 0%bit
             | Comparison.Greater => 0%bit
@@ -330,9 +330,9 @@ Proof.
     leibniz &shape in |- *.
     ipso facto.
   }
-  let proof spec := Nat0.Fast.Law.comparison.specification &x &t.
+  let proof spec := Ordered.Law.comparison.specification &x &t.
   match &spec with | strict _ end.
-  match (Nat0.Fast.compare &x &t) with | Less | Equal | Greater end |- c.
+  match (Ordered.compare &x &t) with | Less | Equal | Greater end |- c.
   - let proof less := modus aequans &strict, (refl Comparison.Less).
     lemma facto
       : (x + Nat0.Fast.Positive d

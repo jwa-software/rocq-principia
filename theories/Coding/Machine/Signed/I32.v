@@ -13,7 +13,7 @@ From Principia Require Import Coding.Machine.Modular.
 From Principia Require Import Coding.Machine.Signed.
 From Principia Require Import Coding.Machine.Word.W32.
 From Principia Require Import Core.All.
-From Principia Require Import Types.Base.Comparison.
+From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Former.Option.
 From Principia Require Import Types.Former.Product.
 From Principia Require Import Types.Literal.Literal.
@@ -103,10 +103,8 @@ Module half. (* I32.Width.Law.half *)
 (* I32.Width.Law.half.exceedance *)
 Theorem exceedance : (1 < Nat0.Fast.Positive half)%nat0_fast.
 Proof.
-  match
-    (Nat0.Fast.Law.comparison.specification 1%nat0_fast (Nat0.Fast.Positive half))
-    with | strict _ end.
-  ipso (modus aequans &strict, (refl Comparison.Less)).
+  let proof strict := Ordered.reflection 1%nat0_fast (Nat0.Fast.Positive half).
+  ipso (modus aequans &strict, (refl true)).
 Qed.
 
 End half. (* I32.Width.Law.half *)
@@ -204,6 +202,9 @@ End Width. (* I32.Width *)
 
 Include Signed.Model Width.
 
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@I32.Law.order.strict.reflection) :: known ().
+
 Abbreviation I32 := T.
 
 Notation "x + y" := (add x y) (only parsing)
@@ -237,14 +238,16 @@ Local Open Scope principia_i32_scope.
 
 Instance I32_comparable
   : Comparable I32 :=
-  Ordered.comparison.comparable I32.Law.comparison.specification.
+  {| Comparable.equal_to   := equal_to
+   ; Comparable.reflection := I32.Law.equality.reflection |}.
 
 Instance I32_ordered
   : Ordered (<) :=
-  Ordered.comparison.ordered
-    (@I32.Law.order.strict.transitivity)
-    I32.Law.comparison.specification
-    I32.Law.comparison.antisymmetry.
+  {| Ordered.less_than     := less_than
+   ; Ordered.reflection    := I32.Law.order.strict.reflection
+   ; Ordered.irreflexivity := I32.Law.order.strict.irreflexivity
+   ; Ordered.transitivity  := @I32.Law.order.strict.transitivity
+   ; Ordered.trichotomy    := I32.Law.order.strict.trichotomy |}.
 
 End I32. (* I32 *)
 

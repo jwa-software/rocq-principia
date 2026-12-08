@@ -13,7 +13,7 @@ From Principia Require Import Coding.Machine.Modular.
 From Principia Require Import Coding.Machine.Signed.
 From Principia Require Import Coding.Machine.Word.W16.
 From Principia Require Import Core.All.
-From Principia Require Import Types.Base.Comparison.
+From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Former.Option.
 From Principia Require Import Types.Former.Product.
 From Principia Require Import Types.Literal.Literal.
@@ -102,10 +102,8 @@ Module half. (* I16.Width.Law.half *)
 (* I16.Width.Law.half.exceedance *)
 Theorem exceedance : (1 < Nat0.Fast.Positive half)%nat0_fast.
 Proof.
-  match
-    (Nat0.Fast.Law.comparison.specification 1%nat0_fast (Nat0.Fast.Positive half))
-    with | strict _ end.
-  ipso (modus aequans &strict, (refl Comparison.Less)).
+  let proof strict := Ordered.reflection 1%nat0_fast (Nat0.Fast.Positive half).
+  ipso (modus aequans &strict, (refl true)).
 Qed.
 
 End half. (* I16.Width.Law.half *)
@@ -203,6 +201,9 @@ End Width. (* I16.Width *)
 
 Include Signed.Model Width.
 
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@I16.Law.order.strict.reflection) :: known ().
+
 Abbreviation I16 := T.
 
 Notation "x + y" := (add x y) (only parsing)
@@ -236,14 +237,16 @@ Local Open Scope principia_i16_scope.
 
 Instance I16_comparable
   : Comparable I16 :=
-  Ordered.comparison.comparable I16.Law.comparison.specification.
+  {| Comparable.equal_to   := equal_to
+   ; Comparable.reflection := I16.Law.equality.reflection |}.
 
 Instance I16_ordered
   : Ordered (<) :=
-  Ordered.comparison.ordered
-    (@I16.Law.order.strict.transitivity)
-    I16.Law.comparison.specification
-    I16.Law.comparison.antisymmetry.
+  {| Ordered.less_than     := less_than
+   ; Ordered.reflection    := I16.Law.order.strict.reflection
+   ; Ordered.irreflexivity := I16.Law.order.strict.irreflexivity
+   ; Ordered.transitivity  := @I16.Law.order.strict.transitivity
+   ; Ordered.trichotomy    := I16.Law.order.strict.trichotomy |}.
 
 End I16. (* I16 *)
 

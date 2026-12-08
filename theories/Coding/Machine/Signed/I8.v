@@ -13,7 +13,7 @@ From Principia Require Import Coding.Machine.Modular.
 From Principia Require Import Coding.Machine.Signed.
 From Principia Require Import Coding.Machine.Word.W8.
 From Principia Require Import Core.All.
-From Principia Require Import Types.Base.Comparison.
+From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Former.Option.
 From Principia Require Import Types.Former.Product.
 From Principia Require Import Types.Literal.Literal.
@@ -102,10 +102,8 @@ Module half. (* I8.Width.Law.half *)
 (* I8.Width.Law.half.exceedance *)
 Theorem exceedance : (1 < Nat0.Fast.Positive half)%nat0_fast.
 Proof.
-  match
-    (Nat0.Fast.Law.comparison.specification 1%nat0_fast (Nat0.Fast.Positive half))
-    with | strict _ end.
-  ipso (modus aequans &strict, (refl Comparison.Less)).
+  let proof strict := Ordered.reflection 1%nat0_fast (Nat0.Fast.Positive half).
+  ipso (modus aequans &strict, (refl true)).
 Qed.
 
 End half. (* I8.Width.Law.half *)
@@ -203,6 +201,9 @@ End Width. (* I8.Width *)
 
 Include Signed.Model Width.
 
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@I8.Law.order.strict.reflection) :: known ().
+
 Abbreviation I8 := T.
 
 Notation "x + y" := (add x y) (only parsing)
@@ -236,14 +237,16 @@ Local Open Scope principia_i8_scope.
 
 Instance I8_comparable
   : Comparable I8 :=
-  Ordered.comparison.comparable I8.Law.comparison.specification.
+  {| Comparable.equal_to   := equal_to
+   ; Comparable.reflection := I8.Law.equality.reflection |}.
 
 Instance I8_ordered
   : Ordered (<) :=
-  Ordered.comparison.ordered
-    (@I8.Law.order.strict.transitivity)
-    I8.Law.comparison.specification
-    I8.Law.comparison.antisymmetry.
+  {| Ordered.less_than     := less_than
+   ; Ordered.reflection    := I8.Law.order.strict.reflection
+   ; Ordered.irreflexivity := I8.Law.order.strict.irreflexivity
+   ; Ordered.transitivity  := @I8.Law.order.strict.transitivity
+   ; Ordered.trichotomy    := I8.Law.order.strict.trichotomy |}.
 
 End I8. (* I8 *)
 

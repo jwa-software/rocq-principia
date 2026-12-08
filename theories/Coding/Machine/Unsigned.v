@@ -5,6 +5,7 @@
 From Principia Require Import Coding.Machine.Bit.
 From Principia Require Import Coding.Machine.Modular.
 From Principia Require Import Core.All.
+From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Base.Comparison.
 From Principia Require Import Types.Former.Option.
 From Principia Require Import Types.Former.Product.
@@ -14,6 +15,7 @@ From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
+From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
@@ -239,7 +241,7 @@ Definition carry := fun (carried : Bit) (x : T) (y : T) .
       let sum :=
         (Bit.convert.into.nat0.fast carried
           + W.convert.into.nat0.fast a + W.convert.into.nat0.fast b)%nat0_fast in
-      (match Nat0.Fast.compare sum (Nat0.Fast.Positive modulus) with
+      (match Ordered.compare sum (Nat0.Fast.Positive modulus) with
        | Comparison.Less    => 0%bit
        | Comparison.Equal   => 1%bit
        | Comparison.Greater => 1%bit
@@ -276,7 +278,7 @@ Definition borrow := fun (borrowed : Bit) (x : T) (y : T) .
   | Model.introduction a, Model.introduction b =>
       let taken :=
         (Bit.convert.into.nat0.fast borrowed + W.convert.into.nat0.fast b)%nat0_fast in
-      (match Nat0.Fast.compare (W.convert.into.nat0.fast a) taken with
+      (match Ordered.compare (W.convert.into.nat0.fast a) taken with
        | Comparison.Less    => 1%bit
        | Comparison.Equal   => 0%bit
        | Comparison.Greater => 0%bit
@@ -414,7 +416,7 @@ Definition numeral := fun (u : Literal.Unsigned) .
     | Literal.Unsigned.DEC d => Nat0.Fast.convert.from.dec 0%nat0_fast d
     | Literal.Unsigned.HEX h => Nat0.Fast.convert.from.hex 0%nat0_fast h
     end in
-  match Nat0.Fast.compare value (Nat0.Fast.Positive modulus) with
+  match Ordered.compare value (Nat0.Fast.Positive modulus) with
   | Comparison.Less    => Some (convert.from.nat0.fast value)
   | Comparison.Equal   => None
   | Comparison.Greater => None
@@ -441,7 +443,7 @@ Module with'. (* Unsigned.Model.mul.with' *)
 (* Unsigned.Model.mul.with'.overflow *)
 (* [T -> T -> Product Bit T] *)
 Definition overflow := fun (x : T) (y : T) .
-  (match Nat0.Fast.compare (convert.into.nat0.fast x * convert.into.nat0.fast y)%nat0_fast
+  (match Ordered.compare (convert.into.nat0.fast x * convert.into.nat0.fast y)%nat0_fast
           (Nat0.Fast.Positive modulus) with
    | Comparison.Less    => 0%bit
    | Comparison.Equal   => 1%bit
@@ -482,10 +484,15 @@ Definition LessThan := fun (x : T) (y : T) .
 (* [T -> T -> Prop] *)
 Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
-(* Unsigned.Model.compare *)
-(* [T -> T -> Comparison] *)
-Definition compare := fun (x : T) (y : T) .
-  Nat0.Fast.compare (convert.into.nat0.fast x) (convert.into.nat0.fast y).
+(* Unsigned.Model.equal_to *)
+(* [T -> T -> Bool] *)
+Definition equal_to := fun (x : T) (y : T) .
+  Comparable.equal_to (convert.into.nat0.fast x) (convert.into.nat0.fast y).
+
+(* Unsigned.Model.less_than *)
+(* [T -> T -> Bool] *)
+Definition less_than := fun (x : T) (y : T) .
+  Ordered.less_than (convert.into.nat0.fast x) (convert.into.nat0.fast y).
 
 Local Notation "x + y" := (add x y) (only parsing)
   : principia_unsigned_scope.
@@ -897,14 +904,27 @@ Proof.
   quod idem est.
 Qed.
 
-(* Unsigned.Model.Law.conversion.comparison *)
-Theorem comparison
+Module comparison. (* Unsigned.Model.Law.conversion.comparison *)
+
+(* Unsigned.Model.Law.conversion.comparison.equality *)
+Theorem equality
   : forall (x : T) (y : T),
-      compare x y = Nat0.Fast.compare (convert.into.nat0.fast x) (convert.into.nat0.fast y).
+      equal_to x y = Comparable.equal_to (convert.into.nat0.fast x) (convert.into.nat0.fast y).
 Proof.
   intros x y.
   quod idem est.
 Qed.
+
+(* Unsigned.Model.Law.conversion.comparison.strict *)
+Theorem strict
+  : forall (x : T) (y : T),
+      less_than x y = Ordered.less_than (convert.into.nat0.fast x) (convert.into.nat0.fast y).
+Proof.
+  intros x y.
+  quod idem est.
+Qed.
+
+End comparison. (* Unsigned.Model.Law.conversion.comparison *)
 
 Module bin. (* Unsigned.Model.Law.conversion.bin *)
 
@@ -1071,6 +1091,23 @@ Module Law2. (* Unsigned.Model.Law *)
 
 Include Modular.Law.arithmetic Residue.
 
+Module equality. (* Unsigned.Model.Law.equality *)
+
+(* Unsigned.Model.Law.equality.reflection *)
+Theorem reflection : forall (x : T) (y : T), equal_to x y = true <-> x = y.
+Proof.
+  intros x y.
+  leibniz (conversion.comparison.equality &x &y) in |- *.
+  let proof r := Comparable.reflection (convert.into.nat0.fast &x) (convert.into.nat0.fast &y).
+  divide et impera.
+  - intro c.
+    ipso (conversion.injectivity (modus aequans &r, &c)).
+  - intro e.
+    ipso (modus aequans &r, (congru convert.into.nat0.fast, &e)).
+Qed.
+
+End equality. (* Unsigned.Model.Law.equality *)
+
 Module order. (* Unsigned.Model.Law.order *)
 
 Module strict. (* Unsigned.Model.Law.order.strict *)
@@ -1097,6 +1134,43 @@ Proof.
   let proof facto := modus aequans (order.strict.specification &x &z),
     (Nat0.Fast.Law.order.strict.transitivity &g1 &g2).
   ipso facto.
+Qed.
+
+(* Unsigned.Model.Law.order.strict.irreflexivity *)
+Theorem irreflexivity : forall (x : T), ~ (x < x).
+Proof.
+  intro x.
+  simpl (~ _) in |- *.
+  intro h.
+  let proof g := modus aequans (order.strict.specification &x &x), &h.
+  ex (Nat0.Fast.Law.order.strict.irreflexivity (convert.into.nat0.fast &x) &g) quodlibet.
+Qed.
+
+(* Unsigned.Model.Law.order.strict.trichotomy *)
+Theorem trichotomy : forall (x : T) (y : T), (x < y) \/ (x = y) \/ (y < x).
+Proof.
+  intros x y.
+  let proof t
+    := Nat0.Fast.Law.order.strict.trichotomy
+      (convert.into.nat0.fast &x) (convert.into.nat0.fast &y).
+  match &t : Disjunction with | introduction_left less | introduction_right rest end.
+  - disj (modus aequans (order.strict.specification &x &y), &less), _.
+  - match &rest : Disjunction with | introduction_left equal | introduction_right greater end.
+    + ipso (disjoin _, (disjoin (conversion.injectivity &equal), _)).
+    + ipso (disjoin _, (disjoin _, (modus aequans (order.strict.specification &y &x), &greater))).
+Qed.
+
+(* Unsigned.Model.Law.order.strict.reflection *)
+Theorem reflection : forall (x : T) (y : T), less_than x y = true <-> x < y.
+Proof.
+  intros x y.
+  leibniz (conversion.comparison.strict &x &y) in |- *.
+  let proof r := Ordered.reflection (convert.into.nat0.fast &x) (convert.into.nat0.fast &y).
+  divide et impera.
+  - intro c.
+    ipso (modus aequans (order.strict.specification &x &y), (modus aequans &r, &c)).
+  - intro h.
+    ipso (modus aequans &r, (modus aequans (order.strict.specification &x &y), &h)).
 Qed.
 
 End strict. (* Unsigned.Model.Law.order.strict *)
@@ -1172,7 +1246,7 @@ Module multiplication. (* Unsigned.Model.Law.flag.multiplication *)
 Theorem specification
   : forall (x : T) (y : T),
       mul.with'.overflow x y
-      = (match Nat0.Fast.compare (convert.into.nat0.fast x * convert.into.nat0.fast y)%nat0_fast
+      = (match Ordered.compare (convert.into.nat0.fast x * convert.into.nat0.fast y)%nat0_fast
                 (Nat0.Fast.Positive modulus) with
          | Comparison.Less    => 0%bit
          | Comparison.Equal   => 1%bit
@@ -1490,7 +1564,7 @@ End subtraction. (* Unsigned.Model.Law.overflow.subtraction *)
 
 Module multiplication. (* Unsigned.Model.Law.overflow.multiplication *)
 
-(* The flag is clear exactly when [Nat0.Fast.compare] puts the product of the
+(* The flag is clear exactly when [Ordered.compare] puts the product of the
  * values below the modulus.
  *)
 (* Unsigned.Model.Law.overflow.multiplication.specification *)
@@ -1503,11 +1577,11 @@ Proof.
   intros x y.
   leibniz (flag.multiplication.specification &x &y) in |- *.
   let proof s :=
-    Nat0.Fast.Law.comparison.specification
+    Ordered.Law.comparison.specification
       (convert.into.nat0.fast &x * convert.into.nat0.fast &y)%nat0_fast
       (Nat0.Fast.Positive modulus).
   match &s with | strict _ end.
-  match (Nat0.Fast.compare (convert.into.nat0.fast &x * convert.into.nat0.fast &y)%nat0_fast
+  match (Ordered.compare (convert.into.nat0.fast &x * convert.into.nat0.fast &y)%nat0_fast
           (Nat0.Fast.Positive modulus))
     with | Less | Equal | Greater end |- c.
   - divide et impera.
@@ -1743,42 +1817,6 @@ Proof.
 Qed.
 
 End decrementation. (* Unsigned.Model.Law.decrementation *)
-
-Module comparison. (* Unsigned.Model.Law.comparison *)
-
-(* Unsigned.Model.Law.comparison.specification *)
-Theorem specification
-  : forall (x : T) (y : T),
-      (compare x y = Comparison.Less <-> x < y) /\ (compare x y = Comparison.Equal <-> x = y).
-Proof.
-  intros x y.
-  leibniz (conversion.comparison &x &y) in |- *.
-  let proof s :=
-    Nat0.Fast.Law.comparison.specification (convert.into.nat0.fast &x) (convert.into.nat0.fast &y).
-  match &s with | strict equality end.
-  divide et impera.
-  - divide et impera.
-    + intro c.
-      ipso (modus aequans (order.strict.specification &x &y), (modus aequans &strict, &c)).
-    + intro h.
-      ipso (modus aequans &strict, (modus aequans (order.strict.specification &x &y), &h)).
-  - divide et impera.
-    + intro c.
-      ipso (conversion.injectivity (modus aequans &equality, &c)).
-    + intro e.
-      ipso (modus aequans &equality, (congru convert.into.nat0.fast, &e)).
-Qed.
-
-(* Unsigned.Model.Law.comparison.antisymmetry *)
-Theorem antisymmetry
-  : forall (x : T) (y : T), compare x y = Comparison.transpose (compare y x).
-Proof.
-  intros x y.
-  leibniz (conversion.comparison &x &y), (conversion.comparison &y &x) in |- *.
-  ipso (Nat0.Fast.Law.comparison.antisymmetry (convert.into.nat0.fast &x) (convert.into.nat0.fast &y)).
-Qed.
-
-End comparison. (* Unsigned.Model.Law.comparison *)
 
 Module division. (* Unsigned.Model.Law.division *)
 
