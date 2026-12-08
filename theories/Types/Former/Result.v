@@ -32,8 +32,8 @@ Abbreviation Result := T.
 (* [forall {A : Type} {B : Type} {E : Type}, (A -> B) -> Result A E -> Result B E] *)
 Definition map := fun {A : Type} {B : Type} {E : Type} (f : A -> B) (r : Result A E) .
   match r return Result B E with
-  | Result.Ok a    => Result.Ok (f a)
-  | Result.Error e => Result.Error e
+  | Ok a    => Ok (f a)
+  | Error e => Error e
   end.
 
 Module map. (* Result.map *)
@@ -42,8 +42,8 @@ Module map. (* Result.map *)
 (* [forall {A : Type} {E : Type} {F : Type}, (E -> F) -> Result A E -> Result A F] *)
 Definition error := fun {A : Type} {E : Type} {F : Type} (g : E -> F) (r : Result A E) .
   match r return Result A F with
-  | Result.Ok a    => Result.Ok a
-  | Result.Error e => Result.Error (g e)
+  | Ok a    => Ok a
+  | Error e => Error (g e)
   end.
 
 End map. (* Result.map *)
@@ -55,8 +55,8 @@ End map. (* Result.map *)
 (* [forall {A : Type} {B : Type} {E : Type}, Result A E -> (A -> Result B E) -> Result B E] *)
 Definition bind := fun {A : Type} {B : Type} {E : Type} (r : Result A E) (f : A -> Result B E) .
   match r with
-  | Result.Ok a    => f a
-  | Result.Error e => Result.Error e
+  | Ok a    => f a
+  | Error e => Error e
   end.
 
 Module unwrap. (* Result.unwrap *)
@@ -66,8 +66,8 @@ Module unwrap. (* Result.unwrap *)
 (* [forall {A : Type} {E : Type}, A -> Result A E -> A] *)
 Definition or := fun {A : Type} {E : Type} (d : A) (r : Result A E) .
   match r with
-  | Result.Ok a    => a
-  | Result.Error _ => d
+  | Ok a    => a
+  | Error _ => d
   end.
 
 End unwrap. (* Result.unwrap *)
@@ -78,16 +78,16 @@ Module test. (* Result.test *)
 (* [forall {A : Type} {E : Type}, Result A E -> Bool] *)
 Definition ok := fun {A : Type} {E : Type} (r : Result A E) .
   match r with
-  | Result.Ok _    => true
-  | Result.Error _ => false
+  | Ok _    => true
+  | Error _ => false
   end.
 
 (* Result.test.error *)
 (* [forall {A : Type} {E : Type}, Result A E -> Bool] *)
 Definition error := fun {A : Type} {E : Type} (r : Result A E) .
   match r with
-  | Result.Ok _    => false
-  | Result.Error _ => true
+  | Ok _    => false
+  | Error _ => true
   end.
 
 End test. (* Result.test *)
@@ -101,8 +101,8 @@ Module into. (* Result.convert.into *)
 (* [forall {A : Type} {E : Type}, Result A E -> Option A] *)
 Definition option := fun {A : Type} {E : Type} (r : Result A E) .
   match r with
-  | Result.Ok a    => Some a
-  | Result.Error _ => None
+  | Ok a    => Some a
+  | Error _ => None
   end.
 
 End into. (* Result.convert.into *)
@@ -114,8 +114,8 @@ Module from. (* Result.convert.from *)
 (* [forall {A : Type} {E : Type}, E -> Option A -> Result A E] *)
 Definition option := fun {A : Type} {E : Type} (e : E) (o : Option A) .
   match o with
-  | Some a => Result.Ok a
-  | None   => Result.Error e
+  | Some a => Ok a
+  | None   => Error e
   end.
 
 End from. (* Result.convert.from *)
@@ -133,8 +133,8 @@ Definition equal_to := fun {A : Type} {E : Type}
                     (tester : (A -> A -> Bool) * (E -> E -> Bool))
                     (r1 : Result A E) (r2 : Result A E) .
   match r1, r2 with
-  | Result.Ok a1,    Result.Ok a2    => Product.first tester a1 a2
-  | Result.Error e1, Result.Error e2 => Product.second tester e1 e2
+  | Ok a1,    Ok a2    => Product.first tester a1 a2
+  | Error e1, Error e2 => Product.second tester e1 e2
   | _,               _               => false
   end.
 
@@ -142,7 +142,7 @@ Module Law. (* Result.Law *)
 
 (* Result.Law.distinctness *)
 Theorem distinctness
-  : forall {A : Type} {E : Type} (a : A) (e : E), ~ (Result.Ok a = Result.Error e).
+  : forall {A : Type} {E : Type} (a : A) (e : E), ~ (Ok a = Error e).
 Proof.
   intros A E a e.
   simpl (~ _) in |- *.
@@ -155,7 +155,7 @@ Module ok. (* Result.Law.ok *)
 (* Result.Law.ok.injectivity *)
 Theorem injectivity
   : forall {A : Type} {E : Type} {a : A} {b : A},
-      @Result.Ok A E a = Result.Ok b -> a = b.
+      @Ok A E a = Ok b -> a = b.
 Proof.
   intros A E a b h.
   exue &h |- facto.
@@ -169,7 +169,7 @@ Module error. (* Result.Law.error *)
 (* Result.Law.error.injectivity *)
 Theorem injectivity
   : forall {A : Type} {E : Type} {e : E} {f : E},
-      @Result.Error A E e = Result.Error f -> e = f.
+      @Error A E e = Error f -> e = f.
 Proof.
   intros A E e f h.
   exue &h |- facto.
@@ -229,7 +229,7 @@ Module left. (* Result.Law.binding.left *)
 (* Result.Law.binding.left.identity *)
 Theorem identity
   : forall {A : Type} {B : Type} {E : Type} (a : A) (f : A -> Result B E),
-      bind (Result.Ok a) f = f a.
+      bind (Ok a) f = f a.
 Proof.
   intros A B E a f.
   quod idem est.
@@ -241,7 +241,7 @@ Module right. (* Result.Law.binding.right *)
 
 (* Result.Law.binding.right.identity *)
 Theorem identity
-  : forall {A : Type} {E : Type} (r : Result A E), bind r (fun (a : A) . Result.Ok a) = r.
+  : forall {A : Type} {E : Type} (r : Result A E), bind r (fun (a : A) . Ok a) = r.
 Proof.
   intros A E r.
   match &r with | a | e end; quod idem est.
@@ -267,7 +267,7 @@ Module or. (* Result.Law.unwrapping.or *)
 
 (* Result.Law.unwrapping.or.retraction *)
 Theorem retraction
-  : forall {A : Type} {E : Type} (d : A) (a : A), unwrap.or d (@Result.Ok A E a) = a.
+  : forall {A : Type} {E : Type} (d : A) (a : A), unwrap.or d (@Ok A E a) = a.
 Proof.
   intros A E d a.
   quod idem est.
@@ -275,7 +275,7 @@ Qed.
 
 (* Result.Law.unwrapping.or.fallback *)
 Theorem fallback
-  : forall {A : Type} {E : Type} (d : A) (e : E), unwrap.or d (@Result.Error A E e) = d.
+  : forall {A : Type} {E : Type} (d : A) (e : E), unwrap.or d (@Error A E e) = d.
 Proof.
   intros A E d e.
   quod idem est.
@@ -292,7 +292,7 @@ Module ok. (* Result.Law.classification.ok *)
 (* Result.Law.classification.ok.specification *)
 Theorem specification
   : forall {A : Type} {E : Type} (r : Result A E),
-      test.ok r = true <-> forsome (a : A), r = Result.Ok a.
+      test.ok r = true <-> forsome (a : A), r = Ok a.
 Proof.
   intros A E r.
   divide et impera.
@@ -314,7 +314,7 @@ Module error. (* Result.Law.classification.error *)
 (* Result.Law.classification.error.specification *)
 Theorem specification
   : forall {A : Type} {E : Type} (r : Result A E),
-      test.error r = true <-> forsome (e : E), r = Result.Error e.
+      test.error r = true <-> forsome (e : E), r = Error e.
 Proof.
   intros A E r.
   divide et impera.
@@ -348,7 +348,7 @@ Qed.
 (* Result.Law.conversion.option.specification *)
 Theorem specification
   : forall {A : Type} {E : Type} (r : Result A E) (a : A),
-      convert.into.option r = Some a <-> r = Result.Ok a.
+      convert.into.option r = Some a <-> r = Ok a.
 Proof.
   intros A E r a.
   divide et impera.
@@ -416,6 +416,12 @@ Abbreviation Result := Result.T.
 
 Existing Instance Result.Result_comparable.
 
+(* [Ok] and [Error] stay reachable unprefixed, as patterns too. A later file
+ * declaring its own [Ok] or [Error] rebinds this one with no warning.
+ *)
+Abbreviation Ok    := Result.Ok.
+Abbreviation Error := Result.Error.
+
 Instance Result_functor
   : forall (E : Type), Functor (fun (A : Type) . Result A E) :=
   fun (E : Type) .
@@ -427,7 +433,7 @@ Instance Result_functor
 Instance Result_monad
   : forall (E : Type), Monad (fun (A : Type) . Result A E) :=
   fun (E : Type) .
-    ({| Monad.unit          := fun (A : Type) (a : A) . @Result.Ok A E a
+    ({| Monad.unit          := fun (A : Type) (a : A) . @Ok A E a
       ; Monad.bind          := fun (A : Type) (B : Type) . @Result.bind A B E
       ; Monad.identity      :=
           fun (A : Type) (B : Type) (a : A) (f : A -> Result B E) (r : Result A E) .

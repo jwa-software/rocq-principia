@@ -95,15 +95,15 @@ Example types_all_delivers_option_unwrap_of_a_value
   := Identity.reflexivity true.
 
 Example types_all_delivers_result_distinctness
-  : forall (A : Type) (E : Type) (a : A) (e : E), ~ (Result.Ok a = Result.Error e)
+  : forall (A : Type) (E : Type) (a : A) (e : E), ~ (Ok a = Error e)
   := @Result.Law.distinctness.
 
 Example types_all_delivers_result_ok_injectivity
-  : forall (A : Type) (E : Type) (a : A) (b : A), @Result.Ok A E a = Result.Ok b -> a = b
+  : forall (A : Type) (E : Type) (a : A) (b : A), @Ok A E a = Ok b -> a = b
   := @Result.Law.ok.injectivity.
 
 Example types_all_delivers_result_error_injectivity
-  : forall (A : Type) (E : Type) (e : E) (f : E), @Result.Error A E e = Result.Error f -> e = f
+  : forall (A : Type) (E : Type) (e : E) (f : E), @Error A E e = Error f -> e = f
   := @Result.Law.error.injectivity.
 
 Example types_all_delivers_result_mapping_identity
@@ -128,12 +128,12 @@ Example types_all_delivers_result_mapping_error_composition
 
 Example types_all_delivers_result_binding_left_identity
   : forall (A : Type) (B : Type) (E : Type) (a : A) (f : A -> Result B E),
-      Result.bind (Result.Ok a) f = f a
+      Result.bind (Ok a) f = f a
   := @Result.Law.binding.left.identity.
 
 Example types_all_delivers_result_binding_right_identity
   : forall (A : Type) (E : Type) (r : Result A E),
-      Result.bind r (fun (a : A) . Result.Ok a) = r
+      Result.bind r (fun (a : A) . Ok a) = r
   := @Result.Law.binding.right.identity.
 
 Example types_all_delivers_result_binding_associativity
@@ -143,21 +143,21 @@ Example types_all_delivers_result_binding_associativity
   := @Result.Law.binding.associativity.
 
 Example types_all_delivers_result_unwrapping_or_retraction
-  : forall (A : Type) (E : Type) (d : A) (a : A), Result.unwrap.or d (@Result.Ok A E a) = a
+  : forall (A : Type) (E : Type) (d : A) (a : A), Result.unwrap.or d (@Ok A E a) = a
   := @Result.Law.unwrapping.or.retraction.
 
 Example types_all_delivers_result_unwrapping_or_fallback
-  : forall (A : Type) (E : Type) (d : A) (e : E), Result.unwrap.or d (@Result.Error A E e) = d
+  : forall (A : Type) (E : Type) (d : A) (e : E), Result.unwrap.or d (@Error A E e) = d
   := @Result.Law.unwrapping.or.fallback.
 
 Example types_all_delivers_result_classification_ok_specification
   : forall (A : Type) (E : Type) (r : Result A E),
-      Result.test.ok r = true <-> forsome (a : A), r = Result.Ok a
+      Result.test.ok r = true <-> forsome (a : A), r = Ok a
   := @Result.Law.classification.ok.specification.
 
 Example types_all_delivers_result_classification_error_specification
   : forall (A : Type) (E : Type) (r : Result A E),
-      Result.test.error r = true <-> forsome (e : E), r = Result.Error e
+      Result.test.error r = true <-> forsome (e : E), r = Error e
   := @Result.Law.classification.error.specification.
 
 Example types_all_delivers_result_conversion_option_retraction
@@ -167,7 +167,7 @@ Example types_all_delivers_result_conversion_option_retraction
 
 Example types_all_delivers_result_conversion_option_specification
   : forall (A : Type) (E : Type) (r : Result A E) (a : A),
-      Result.convert.into.option r = Some a <-> r = Result.Ok a
+      Result.convert.into.option r = Some a <-> r = Ok a
   := @Result.Law.conversion.option.specification.
 
 Example types_all_delivers_result_equality_reflection
@@ -186,59 +186,59 @@ Example types_all_delivers_result_comparable
 
 Example types_all_delivers_result_functor
   : Result Bool Nat0
-  := Functor.map (F := fun (A : Type) . Result A Nat0) Bool.negate (Result.Ok true).
+  := Functor.map (F := fun (A : Type) . Result A Nat0) Bool.negate (Ok true).
 
 Example types_all_delivers_result_monad
   : Result Bool Nat0
-  := Monad.bind (F := fun (A : Type) . Result A Nat0) (Result.Ok true)
+  := Monad.bind (F := fun (A : Type) . Result A Nat0) (Ok true)
       (fun (b : Bool) . Monad.unit (Bool.negate b)).
 
 Example types_all_computes_result_map
-  : Result.map Bool.negate (@Result.Ok Bool Nat0 true) = Result.Ok false
+  : Result.map Bool.negate (@Ok Bool Nat0 true) = Ok false
   := Identity.reflexivity _.
 
 Example types_all_computes_result_map_of_an_error
-  : Result.map Bool.negate (@Result.Error Bool Nat0 Nat0.Zero) = Result.Error Nat0.Zero
+  : Result.map Bool.negate (@Error Bool Nat0 Nat0.Zero) = Error Nat0.Zero
   := Identity.reflexivity _.
 
 Example types_all_computes_result_map_error
-  : Result.map.error Nat0.increment (@Result.Error Bool Nat0 Nat0.Zero)
-    = Result.Error (Nat0.increment Nat0.Zero)
+  : Result.map.error Nat0.increment (@Error Bool Nat0 Nat0.Zero)
+    = Error (Nat0.increment Nat0.Zero)
   := Identity.reflexivity _.
 
 Example types_all_computes_result_bind
-  : Result.bind (@Result.Ok Bool Nat0 true)
-      (fun (b : Bool) . match b with | true => Result.Error Nat0.Zero | false => Result.Ok b end)
-    = Result.Error Nat0.Zero
+  : Result.bind (@Ok Bool Nat0 true)
+      (fun (b : Bool) . match b with | true => Error Nat0.Zero | false => Ok b end)
+    = Error Nat0.Zero
   := Identity.reflexivity _.
 
 Example types_all_computes_result_bind_of_an_error
-  : Result.bind (@Result.Error Bool Nat0 Nat0.Zero) (fun (b : Bool) . Result.Ok (Bool.negate b))
-    = Result.Error Nat0.Zero
+  : Result.bind (@Error Bool Nat0 Nat0.Zero) (fun (b : Bool) . Ok (Bool.negate b))
+    = Error Nat0.Zero
   := Identity.reflexivity _.
 
 Example types_all_computes_result_unwrap_or
-  : Result.unwrap.or false (@Result.Error Bool Nat0 Nat0.Zero) = false
+  : Result.unwrap.or false (@Error Bool Nat0 Nat0.Zero) = false
   := Identity.reflexivity _.
 
 Example types_all_computes_result_test_ok
-  : Result.test.ok (@Result.Ok Bool Nat0 true) = true
+  : Result.test.ok (@Ok Bool Nat0 true) = true
   := Identity.reflexivity _.
 
 Example types_all_computes_result_test_error
-  : Result.test.error (@Result.Ok Bool Nat0 true) = false
+  : Result.test.error (@Ok Bool Nat0 true) = false
   := Identity.reflexivity _.
 
 Example types_all_computes_result_convert_into_option
-  : Result.convert.into.option (@Result.Error Bool Nat0 Nat0.Zero) = None
+  : Result.convert.into.option (@Error Bool Nat0 Nat0.Zero) = None
   := Identity.reflexivity _.
 
 Example types_all_computes_result_convert_from_option
-  : Result.convert.from.option Nat0.Zero (@None Bool) = @Result.Error Bool Nat0 Nat0.Zero
+  : Result.convert.from.option Nat0.Zero (@None Bool) = @Error Bool Nat0 Nat0.Zero
   := Identity.reflexivity _.
 
 Example types_all_computes_result_equal
-  : Comparable.equal_to (@Result.Ok Bool Nat0 true) (Result.Error Nat0.Zero) = false
+  : Comparable.equal_to (@Ok Bool Nat0 true) (Error Nat0.Zero) = false
   := Identity.reflexivity _.
 
 Example types_all_delivers_product

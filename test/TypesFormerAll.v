@@ -90,8 +90,8 @@ Example types_former_all_delivers_coproduct
   := Coproduct.introduction_left true.
 
 Example types_former_all_computes_result_bind
-  : Result.bind (@Result.Ok Bool Bool true) (fun (b : Bool) . Result.Ok (Bool.negate b))
-    = Result.Ok false
+  : Result.bind (@Ok Bool Bool true) (fun (b : Bool) . Ok (Bool.negate b))
+    = Ok false
   := Identity.reflexivity _.
 
 Example types_former_all_computes_sigma_witness
@@ -122,3 +122,8 @@ Example types_former_all_delivers_extended_functor
 Example types_former_all_delivers_extended_comparable
   : Bool
   := Comparable.equal_to (Finite true) +inf.
+
+Example types_former_all_computes_result_match
+  : (fun (r : Result Bool Bool) . match r with | Ok b => b | Error b => Bool.negate b end) (Error true)
+    = false
+  := Identity.reflexivity _.

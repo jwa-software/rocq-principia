@@ -24,5 +24,5 @@ Example coding_serialization_all_delivers_json_writing
   := Json.convert.into.utf8.string.
 
 Example coding_serialization_all_computes_json_round_trip
-  : Json.convert.from.utf8.string (Json.convert.into.utf8.string Json.Null) = Result.Ok Json.Null
+  : Json.convert.from.utf8.string (Json.convert.into.utf8.string Json.Null) = Ok Json.Null
   := Identity.reflexivity _.
