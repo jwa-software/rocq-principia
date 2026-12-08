@@ -93,7 +93,7 @@ Definition meeting_of_propositions
 - **The problem.** A proof splits in two cases on how two numbers compare: `x <= y`, or `y <= x`. The split is complete only when one of the two always holds. For "divides" it does not: `2` does not divide `3`, and `3` does not divide `2`.
 - **The class.** `Total R` has one field, `Total.totality x y`: `R x y \/ R y x`.
 - **In a proof.** `match (Total.totality m n) with | h | h end` gives the two cases, each with its `h`.
-- **What it does not say.** Which of the two holds. The field is a proposition and decides nothing; `Nat0.compare` is the function that computes the answer. Both sides hold when `x` is `y`.
+- **What it does not say.** Which of the two holds. The field is a proposition and decides nothing; `Ordered.less_than` is the test that computes the answer. Both sides hold when `x` is `y`.
 
 ---
 

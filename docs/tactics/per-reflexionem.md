@@ -84,7 +84,7 @@ The tactic computes the left side:
 | An equation | The two sides compute to the same term. | The two sides compute to two different constructors. |
 | Another proposition | It computes to `Verum`. | It computes to `Falsum`. |
 
-So `true` is not the only value that a test can give. A law `Nat0.compare m n = Comparison.Less <-> Below m n` is a law of reflection too.
+So `true` is not the only value that a test can give. A law `Ordered.compare m n = Comparison.Less <-> lt m n` is a law of reflection too.
 
 ---
 

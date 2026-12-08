@@ -152,20 +152,22 @@ Notation "'(<)'" := LessThan (only parsing)
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
   : principia_nat0_fast_scope.
 
-(* Nat0.Fast.compare *)
-(* [Fast -> Fast -> Comparison] *)
-Definition compare := fun (m : Fast) (n : Fast) .
-  match m with
-  | 0 =>
-      match n with
-      | 0   => Comparison.Equal
-      | + _ => Comparison.Less
-      end
-  | + p =>
-      match n with
-      | 0   => Comparison.Greater
-      | + q => Nat.Fast.compare p q
-      end
+(* Nat0.Fast.equal_to *)
+(* [Fast -> Fast -> Bool] *)
+Definition equal_to := fun (m : Fast) (n : Fast) .
+  match m, n with
+  | 0,   0   => true
+  | + p, + q => Comparable.equal_to p q
+  | _,   _   => false
+  end.
+
+(* Nat0.Fast.less_than *)
+(* [Fast -> Fast -> Bool] *)
+Definition less_than := fun (m : Fast) (n : Fast) .
+  match m, n with
+  | 0,   + _ => true
+  | + p, + q => Ordered.less_than p q
+  | _,   _   => false
   end.
 
 
@@ -334,7 +336,7 @@ Definition step := fun (x : Product Fast Fast) (b : Fast) .
   | (q \product rho) =>
       let remainder := (+ 100%nat_fast) * rho + b in
       let trial := (+ 100%nat_fast) * q + (+ Nat.Fast.Unity) in
-      match Ordered.comparison.less_than compare remainder trial with
+      match less_than remainder trial with
       | true  => (((+ 10%nat_fast) * q) \product remainder)
       | false =>
         (((+ 10%nat_fast) * q + (+ Nat.Fast.Unity)) \product (sub.saturating remainder trial))
@@ -421,7 +423,7 @@ Definition gcd := fun (a : Fast) (b : Fast) .
 (* Whether [a] and [b] share no divisor but one. *)
 (* Nat0.Fast.coprime *)
 (* [Fast -> Fast -> Bool] *)
-Definition coprime := fun (a : Fast) (b : Fast) . Ordered.comparison.equal_to compare (gcd a b) (+ Nat.Fast.Unity).
+Definition coprime := fun (a : Fast) (b : Fast) . equal_to (gcd a b) (+ Nat.Fast.Unity).
 
 Module and. (* Nat0.Fast.and *)
 
@@ -611,9 +613,9 @@ End shift. (* Nat0.Fast.shift *)
 (* Nat0.Fast.trial *)
 (* [Fast -> Fast -> Nat.Fast -> Bool] *)
 Fixpoint trial (n : Fast) (lo : Fast) (w : Nat.Fast) : Bool :=
-  match compare n (lo * lo) with
-  | Comparison.Less => false
-  | _ =>
+  match less_than n (lo * lo) with
+  | true  => false
+  | false =>
       match w with
       | Nat.Fast.Unity =>
           match lo with
@@ -628,9 +630,9 @@ Fixpoint trial (n : Fast) (lo : Fast) (w : Nat.Fast) : Bool :=
       | (w' :: 1)%nat_fast =>
           Bool.or (trial n lo w')
             (Bool.or (trial n (lo + (+ w')) w')
-              match compare n ((lo + (+ (w' :: 0)%nat_fast)) * (lo + (+ (w' :: 0)%nat_fast))) with
-              | Comparison.Less => false
-              | _ =>
+              match less_than n ((lo + (+ (w' :: 0)%nat_fast)) * (lo + (+ (w' :: 0)%nat_fast))) with
+              | true  => false
+              | false =>
                   match n %. (match lo with
                               | 0   => (w' :: 0)%nat_fast
                               | + q => (q + (w' :: 0))%nat_fast
@@ -935,55 +937,37 @@ Proof.
   quod idem est.
 Qed.
 
-(* Nat0.Fast.Law.conversion.comparison *)
-Theorem comparison
-  : forall (m : Fast) (n : Fast),
-      compare m n = Nat0.compare (convert.into.nat0 m) (convert.into.nat0 n).
-Proof.
-  intros m n.
-  match m with | | p end; match n with | | q end; try? [quod idem est].
-  simpl in |- *.
-  ipso (Nat.Fast.Law.conversion.comparison &p &q).
-Qed.
-
 Module comparison. (* Nat0.Fast.Law.conversion.comparison *)
 
 (* Nat0.Fast.Law.conversion.comparison.equality *)
 Theorem equality
   : forall (m : Fast) (n : Fast),
-      Ordered.comparison.equal_to compare m n = Ordered.comparison.equal_to Nat0.compare (convert.into.nat0 m) (convert.into.nat0 n).
+      equal_to m n = Comparable.equal_to (convert.into.nat0 m) (convert.into.nat0 n).
 Proof.
   intros m n.
-  simpl Ordered.comparison.equal_to in |- *.
-  leibniz (conversion.comparison &m &n) in |- *.
-  quod idem est.
+  match &m with | Zero | Positive p end; match &n with | Zero | Positive q end;
+    try? [quod idem est].
+  let proof facto
+    := Comparable.Law.equality.injection Nat.Fast.convert.into.nat
+        (@Nat.Fast.Law.conversion.injectivity) &p &q.
+  ipso facto.
+Qed.
+
+(* Nat0.Fast.Law.conversion.comparison.strict *)
+Theorem strict
+  : forall (m : Fast) (n : Fast),
+      less_than m n = Ordered.less_than (convert.into.nat0 m) (convert.into.nat0 n).
+Proof.
+  intros m n.
+  match &m with | Zero | Positive p end; match &n with | Zero | Positive q end;
+    try? [quod idem est].
+  let proof facto
+    := Ordered.Law.order.strict.embedding Nat.Fast.convert.into.nat
+        Nat.Fast.Law.conversion.order &p &q.
+  ipso facto.
 Qed.
 
 End comparison. (* Nat0.Fast.Law.conversion.comparison *)
-
-(* Nat0.Fast.Law.conversion.minimum *)
-Theorem minimum
-  : forall (m : Fast) (n : Fast),
-      convert.into.nat0 (Ordered.comparison.min compare m n) = Ordered.comparison.min Nat0.compare (convert.into.nat0 m) (convert.into.nat0 n).
-Proof.
-  intros m n.
-  simpl Ordered.comparison.min, Ordered.comparison.less_than in |- *.
-  leibniz (conversion.comparison &n &m) in |- *.
-  match (Nat0.compare (convert.into.nat0 &n) (convert.into.nat0 &m)) with | | | end;
-    quod idem est.
-Qed.
-
-(* Nat0.Fast.Law.conversion.maximum *)
-Theorem maximum
-  : forall (m : Fast) (n : Fast),
-      convert.into.nat0 (Ordered.comparison.max compare m n) = Ordered.comparison.max Nat0.compare (convert.into.nat0 m) (convert.into.nat0 n).
-Proof.
-  intros m n.
-  simpl Ordered.comparison.max, Ordered.comparison.less_than in |- *.
-  leibniz (conversion.comparison &m &n) in |- *.
-  match (Nat0.compare (convert.into.nat0 &m) (convert.into.nat0 &n)) with | | | end;
-    quod idem est.
-Qed.
 
 (* Nat0.Fast.Law.conversion.subtraction *)
 Theorem subtraction
@@ -2302,10 +2286,8 @@ Qed.
     :: constr:(@Nat0.Fast.Law1.conversion.addition)
     :: constr:(@Nat0.Fast.Law1.conversion.multiplication)
     :: constr:(@Nat0.Fast.Law1.conversion.exponentiation)
-    :: constr:(@Nat0.Fast.Law1.conversion.comparison)
     :: constr:(@Nat0.Fast.Law1.conversion.comparison.equality)
-    :: constr:(@Nat0.Fast.Law1.conversion.minimum)
-    :: constr:(@Nat0.Fast.Law1.conversion.maximum)
+    :: constr:(@Nat0.Fast.Law1.conversion.comparison.strict)
     :: constr:(@Nat0.Fast.Law1.conversion.subtraction)
     :: constr:(@Nat0.Fast.Law1.conversion.subtraction.saturating)
     :: constr:(@Nat0.Fast.Law1.conversion.division)
@@ -2385,32 +2367,24 @@ Proof.
   lemma guard
     : forall (q : Nat.Fast) (y : Bool),
         ((convert.into.nat0 &n < convert.into.nat0 (+ q) * convert.into.nat0 (+ q))%n0
-          /\ (match compare &n ((+ q) * (+ q)) with
-              | Comparison.Less => false
-              | _ => y
+          /\ (match less_than &n ((+ q) * (+ q)) with
+              | true  => false
+              | false => y
               end) = false)
         \/ ((convert.into.nat0 (+ q) * convert.into.nat0 (+ q) <= convert.into.nat0 &n)%n0
-              /\ (match compare &n ((+ q) * (+ q)) with
-                  | Comparison.Less => false
-                  | _ => y
+              /\ (match less_than &n ((+ q) * (+ q)) with
+                  | true  => false
+                  | false => y
                   end) = y).
   {
     intros q y.
-    match (compare &n ((+ &q) * (+ &q))) with | | | end |- c;
+    match (less_than &n ((+ &q) * (+ &q))) with | true | false end |- c;
       mutatis mutandis in &c;
       leibniz <- (&magnitude &q) in &c.
-    -
-      modus aequans (Nat0.Law.comparison.strict.specification _ _), &c |- below.
+    - let proof below := modus aequans (Ordered.reflection _ _), &c.
       ipso (disjoin (conjoin &below, (refl false)), _).
-    -
-      modus aequans (Nat0.Law.comparison.equality.specification _ _), &c |- same.
-      ipso (disjoin _, (conjoin (disjoin (symm &same), _), (refl &y))).
-    -
-      let proof flip := Nat0.Law.comparison.antisymmetry
-        (convert.into.nat0 (+ &q) * convert.into.nat0 (+ &q))%n0 (convert.into.nat0 &n).
-      leibniz &c in &flip.
-      modus aequans (Nat0.Law.comparison.strict.specification _ _), &flip |- above.
-      ipso (disjoin _, (conjoin (disjoin _, &above), (refl &y))).
+    - let proof above := modus aequans (Ordered.Law.order.strict.refutation _ _), &c.
+      ipso (disjoin _, (conjoin &above, (refl &y))).
   }
   lemma raising
     : forall (a : Nat0) (b : Nat0) (c : Nat0),
@@ -2523,9 +2497,9 @@ Proof.
     intro q.
     lemma unfolding
       : trial &n (+ &q) Nat.Fast.Unity
-        = match compare &n ((+ &q) * (+ &q)) with
-          | Comparison.Less => false
-          | _ =>
+        = match less_than &n ((+ &q) * (+ &q)) with
+          | true  => false
+          | false =>
               match &n %. &q with
               | 0   => true
               | + _ => false
@@ -2604,9 +2578,9 @@ Proof.
       intro q.
       lemma unfolding
         : trial &n (+ &q) (&w' :: 0)%nat_fast
-          = match compare &n ((+ &q) * (+ &q)) with
-            | Comparison.Less => false
-            | _ => Bool.or (trial &n (+ &q) &w') (trial &n (+ (&q + &w')%nat_fast) &w')
+          = match less_than &n ((+ &q) * (+ &q)) with
+            | true  => false
+            | false => Bool.or (trial &n (+ &q) &w') (trial &n (+ (&q + &w')%nat_fast) &w')
             end.
       {
         quod idem est.
@@ -2666,9 +2640,9 @@ Proof.
       intro q.
       lemma unfolding
         : trial &n (+ &q) (&w' :: 1)%nat_fast
-          = match compare &n ((+ &q) * (+ &q)) with
-            | Comparison.Less => false
-            | _ =>
+          = match less_than &n ((+ &q) * (+ &q)) with
+            | true  => false
+            | false =>
                 Bool.or (trial &n (+ &q) &w')
                   (Bool.or (trial &n (+ (&q + &w')%nat_fast) &w')
                     (trial &n (+ (&q + (&w' :: 0))%nat_fast) Nat.Fast.Unity))
@@ -3152,56 +3126,66 @@ Proof.
   ipso (modus aequans (conversion.order &l &n), &k).
 Qed.
 
+(* Nat0.Fast.Law.order.strict.irreflexivity *)
+Theorem irreflexivity : forall (n : Fast), ~ (n < n).
+Proof.
+  intro n.
+  simpl (~ _) in |- *.
+  intro h.
+  let proof falso
+    := Nat0.Law.order.strict.irreflexivity (convert.into.nat0 &n)
+        (modus aequans (conversion.order &n &n), &h).
+  ex &falso quodlibet.
+Qed.
+
+(* Nat0.Fast.Law.order.strict.trichotomy *)
+Theorem trichotomy
+  : forall (m : Fast) (n : Fast), (m < n) \/ (m = n) \/ (n < m).
+Proof.
+  intros m n.
+  let proof t := Nat0.Law.order.strict.trichotomy (convert.into.nat0 &m) (convert.into.nat0 &n).
+  match &t : Disjunction with | introduction_left less | introduction_right rest end.
+  - disj (modus aequans (conversion.order &m &n), &less), _.
+  - match &rest : Disjunction with | introduction_left equal | introduction_right greater end.
+    + ipso (disjoin _, (disjoin (conversion.injectivity &equal), _)).
+    + ipso (disjoin _, (disjoin _, (modus aequans (conversion.order &n &m), &greater))).
+Qed.
+
+(* Nat0.Fast.Law.order.strict.reflection *)
+Theorem reflection
+  : forall (m : Fast) (n : Fast), less_than m n = true <-> m < n.
+Proof.
+  intros m n.
+  leibniz (conversion.comparison.strict &m &n) in |- *.
+  let proof r := Ordered.reflection (convert.into.nat0 &m) (convert.into.nat0 &n).
+  divide et impera.
+  - intro c.
+    ipso (modus aequans (conversion.order &m &n), (modus aequans &r, &c)).
+  - intro h.
+    ipso (modus aequans &r, (modus aequans (conversion.order &m &n), &h)).
+Qed.
 
 End strict. (* Nat0.Fast.Law.order.strict *)
 
 End order. (* Nat0.Fast.Law.order *)
 
-Module comparison. (* Nat0.Fast.Law.comparison *)
+Module equality. (* Nat0.Fast.Law.equality *)
 
-(* Nat0.Fast.Law.comparison.specification *)
-Theorem specification
-  : forall (m : Fast) (n : Fast),
-      (compare m n = Comparison.Less <-> m < n) /\ (compare m n = Comparison.Equal <-> m = n).
+(* Nat0.Fast.Law.equality.reflection *)
+Theorem reflection
+  : forall (m : Fast) (n : Fast), equal_to m n = true <-> m = n.
 Proof.
   intros m n.
-  leibniz (conversion.comparison &m &n) in |- *.
-  let proof s := Nat0.Law.comparison.specification
-                  (convert.into.nat0 &m) (convert.into.nat0 &n).
-  match &s with | strict equality end.
+  leibniz (conversion.comparison.equality &m &n) in |- *.
+  let proof r := Comparable.reflection (convert.into.nat0 &m) (convert.into.nat0 &n).
   divide et impera.
-  -
-    divide et impera.
-    +
-      intro c.
-      let proof facto := modus aequans (conversion.order &m &n), (modus aequans &strict, &c).
-      ipso facto.
-    +
-      intro h.
-      let proof facto := modus aequans &strict, (modus aequans (conversion.order &m &n), &h).
-      ipso facto.
-  -
-    divide et impera.
-    +
-      intro c.
-      ipso (conversion.injectivity (modus aequans &equality, &c)).
-    +
-      intro e.
-      ipso (modus aequans &equality, (congru convert.into.nat0, &e)).
+  - intro e.
+    ipso (conversion.injectivity (modus aequans &r, &e)).
+  - intro e.
+    ipso (modus aequans &r, (congru convert.into.nat0, &e)).
 Qed.
 
-(* Nat0.Fast.Law.comparison.antisymmetry *)
-Theorem antisymmetry
-  : forall (m : Fast) (n : Fast),
-      compare m n = Comparison.transpose (compare n m).
-Proof.
-  intros m n.
-  leibniz (conversion.comparison &m &n), (conversion.comparison &n &m) in |- *.
-  let proof facto := Nat0.Law.comparison.antisymmetry (convert.into.nat0 &m) (convert.into.nat0 &n).
-  ipso facto.
-Qed.
-
-End comparison. (* Nat0.Fast.Law.comparison *)
+End equality. (* Nat0.Fast.Law.equality *)
 
 End Law1. (* Nat0.Fast.Law *)
 Import Law1.
@@ -3218,10 +3202,8 @@ Import Law1.
     :: constr:(@Nat0.Fast.Law1.conversion.addition)
     :: constr:(@Nat0.Fast.Law1.conversion.multiplication)
     :: constr:(@Nat0.Fast.Law1.conversion.exponentiation)
-    :: constr:(@Nat0.Fast.Law1.conversion.comparison)
     :: constr:(@Nat0.Fast.Law1.conversion.comparison.equality)
-    :: constr:(@Nat0.Fast.Law1.conversion.minimum)
-    :: constr:(@Nat0.Fast.Law1.conversion.maximum)
+    :: constr:(@Nat0.Fast.Law1.conversion.comparison.strict)
     :: constr:(@Nat0.Fast.Law1.conversion.subtraction)
     :: constr:(@Nat0.Fast.Law1.conversion.subtraction.saturating)
     :: constr:(@Nat0.Fast.Law1.conversion.division)
@@ -3250,16 +3232,46 @@ Import Law1.
 #[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
   fun () => constr:(@Nat0.Fast.Law1.conversion.primality.reflection) :: known ().
 
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Nat0.Fast.Law1.order.strict.reflection) :: known ().
+
 Instance Nat0_Fast_comparable
   : Comparable Fast :=
-  Ordered.comparison.comparable comparison.specification.
+  {| Comparable.equal_to   := equal_to
+   ; Comparable.reflection := equality.reflection |}.
 
 Instance Nat0_Fast_ordered
   : Ordered (<) :=
-  Ordered.comparison.ordered
-    (@order.strict.transitivity)
-    comparison.specification
-    comparison.antisymmetry.
+  {| Ordered.less_than     := less_than
+   ; Ordered.reflection    := order.strict.reflection
+   ; Ordered.irreflexivity := order.strict.irreflexivity
+   ; Ordered.transitivity  := @order.strict.transitivity
+   ; Ordered.trichotomy    := order.strict.trichotomy |}.
+
+(* The tests, [min] and [max] as the instances above write them, moved into [Nat0] by
+ * [mutatis mutandis] along [convert.into.nat0], an order embedding.
+ *)
+#[global] Ltac2 Set MUTATIS_MUTANDIS.laws as known :=
+  fun () =>
+    constr:((Comparable.Law.equality.injection convert.into.nat0
+              (@Nat0.Fast.Law1.conversion.injectivity)
+            : forall (m : Fast) (n : Fast),
+                Comparable.equal_to m n
+                = Comparable.equal_to (convert.into.nat0 m) (convert.into.nat0 n)))
+    :: constr:((Ordered.Law.order.strict.embedding convert.into.nat0
+                  Nat0.Fast.Law1.conversion.order
+                : forall (m : Fast) (n : Fast),
+                    Ordered.less_than m n
+                    = Ordered.less_than (convert.into.nat0 m) (convert.into.nat0 n)))
+    :: constr:((Ordered.Law.minimum.embedding convert.into.nat0 Nat0.Fast.Law1.conversion.order
+                : forall (m : Fast) (n : Fast),
+                    convert.into.nat0 (Ordered.min m n)
+                    = Ordered.min (convert.into.nat0 m) (convert.into.nat0 n)))
+    :: constr:((Ordered.Law.maximum.embedding convert.into.nat0 Nat0.Fast.Law1.conversion.order
+                : forall (m : Fast) (n : Fast),
+                    convert.into.nat0 (Ordered.max m n)
+                    = Ordered.max (convert.into.nat0 m) (convert.into.nat0 n)))
+    :: known ().
 
 Module Law2. (* Nat0.Fast.Law *)
 
@@ -3360,7 +3372,8 @@ Proof.
   lemma unfolded
     : root.square.step (&q \product &rho) &b
       = match
-          Ordered.comparison.less_than compare ((+ 100%nat_fast) * &rho + &b) ((+ 100%nat_fast) * &q + (+ Nat.Fast.Unity))
+          Ordered.less_than
+            ((+ 100%nat_fast) * &rho + &b) ((+ 100%nat_fast) * &q + (+ Nat.Fast.Unity))
         with
         | true  => (((+ 10%nat_fast) * &q) \product ((+ 100%nat_fast) * &rho + &b))
         | false =>
@@ -3394,8 +3407,10 @@ Proof.
       with | _ spread end.
     ipso &spread.
   }
-  match (Ordered.comparison.less_than compare ((+ 100%nat_fast) * &rho + &b) ((+ 100%nat_fast) * &q + (+ Nat.Fast.Unity)))
-    with | | end |- c.
+  match
+    (Ordered.less_than
+      ((+ 100%nat_fast) * &rho + &b) ((+ 100%nat_fast) * &q + (+ Nat.Fast.Unity)))
+    with | true | false end |- c.
   - let proof e
       : (((+ 10%nat_fast) * &q) \product ((+ 100%nat_fast) * &rho + &b)) = (&q' \product &rho')
       := &e.

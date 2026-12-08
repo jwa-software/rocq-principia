@@ -250,10 +250,17 @@ Notation "'(<)'" := LessThan (only parsing)
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
   : principia_rational_fast_scope.
 
-(* Rational.Fast.compare *)
-(* [Fast -> Fast -> Comparison] *)
-Definition compare := fun (x : Fast) (y : Fast) .
-  Bin.Signed.compare
+(* Rational.Fast.equal_to *)
+(* [Fast -> Fast -> Bool] *)
+Definition equal_to := fun (x : Fast) (y : Fast) .
+  Comparable.equal_to
+    (numerator x * Bin.Signed.Positive (denominator y))%b
+    (numerator y * Bin.Signed.Positive (denominator x))%b.
+
+(* Rational.Fast.less_than *)
+(* [Fast -> Fast -> Bool] *)
+Definition less_than := fun (x : Fast) (y : Fast) .
+  Ordered.less_than
     (numerator x * Bin.Signed.Positive (denominator y))%b
     (numerator y * Bin.Signed.Positive (denominator x))%b.
 
@@ -751,16 +758,30 @@ Proof.
     quod idem est.
 Qed.
 
-(* Rational.Fast.Law.conversion.comparison *)
-Theorem comparison
+Module comparison. (* Rational.Fast.Law.conversion.comparison *)
+
+(* Rational.Fast.Law.conversion.comparison.equality *)
+Theorem equality
   : forall (x : Fast) (y : Fast),
-      compare x y = Rational.compare (convert.into.rational x) (convert.into.rational y).
+      equal_to x y = Comparable.equal_to (convert.into.rational x) (convert.into.rational y).
 Proof.
   intros x y.
-  simpl compare, Rational.compare in |- *.
+  lemma unfolded
+    : Comparable.equal_to (convert.into.rational &x) (convert.into.rational &y)
+      = Comparable.equal_to
+          (Rational.numerator (convert.into.rational &x)
+            * Rational.denominator (convert.into.rational &y))%z
+          (Rational.numerator (convert.into.rational &y)
+            * Rational.denominator (convert.into.rational &x))%z.
+  {
+    quod idem est.
+  }
+  leibniz &unfolded in |- *.
+  simpl equal_to in |- *.
   leibniz <- (conversion.numerator &x), <- (conversion.numerator &y),
           <- (conversion.denominator &x), <- (conversion.denominator &y) in |- *.
-  leibniz (Bin.Signed.Law.conversion.comparison
+  leibniz (Comparable.Law.equality.injection Bin.Signed.convert.into.integer
+            (@Bin.Signed.Law.conversion.injectivity)
             (Fast.numerator &x * Bin.Signed.Positive (Fast.denominator &y))%b
             (Fast.numerator &y * Bin.Signed.Positive (Fast.denominator &x))%b),
           (Bin.Signed.Law.conversion.multiplication
@@ -770,47 +791,38 @@ Proof.
   quod idem est.
 Qed.
 
-Module comparison. (* Rational.Fast.Law.conversion.comparison *)
-
-(* Rational.Fast.Law.conversion.comparison.equality *)
-Theorem equality
+(* Rational.Fast.Law.conversion.comparison.strict *)
+Theorem strict
   : forall (x : Fast) (y : Fast),
-      Ordered.comparison.equal_to compare x y
-      = Comparable.equal_to (convert.into.rational x) (convert.into.rational y).
+      less_than x y = Ordered.less_than (convert.into.rational x) (convert.into.rational y).
 Proof.
   intros x y.
-  simpl Ordered.comparison.equal_to in |- *.
-  leibniz (conversion.comparison &x &y) in |- *.
+  lemma unfolded
+    : Ordered.less_than (convert.into.rational &x) (convert.into.rational &y)
+      = Ordered.less_than
+          (Rational.numerator (convert.into.rational &x)
+            * Rational.denominator (convert.into.rational &y))%z
+          (Rational.numerator (convert.into.rational &y)
+            * Rational.denominator (convert.into.rational &x))%z.
+  {
+    quod idem est.
+  }
+  leibniz &unfolded in |- *.
+  simpl less_than in |- *.
+  leibniz <- (conversion.numerator &x), <- (conversion.numerator &y),
+          <- (conversion.denominator &x), <- (conversion.denominator &y) in |- *.
+  leibniz (Ordered.Law.order.strict.embedding Bin.Signed.convert.into.integer
+            Bin.Signed.Law.conversion.order
+            (Fast.numerator &x * Bin.Signed.Positive (Fast.denominator &y))%b
+            (Fast.numerator &y * Bin.Signed.Positive (Fast.denominator &x))%b),
+          (Bin.Signed.Law.conversion.multiplication
+            (Fast.numerator &x) (Bin.Signed.Positive (Fast.denominator &y))),
+          (Bin.Signed.Law.conversion.multiplication
+            (Fast.numerator &y) (Bin.Signed.Positive (Fast.denominator &x))) in |- *.
   quod idem est.
 Qed.
 
 End comparison. (* Rational.Fast.Law.conversion.comparison *)
-
-(* Rational.Fast.Law.conversion.minimum *)
-Theorem minimum
-  : forall (x : Fast) (y : Fast),
-      convert.into.rational (Ordered.comparison.min compare x y)
-      = Ordered.comparison.min Rational.compare (convert.into.rational x) (convert.into.rational y).
-Proof.
-  intros x y.
-  simpl Ordered.comparison.min, Ordered.comparison.less_than in |- *.
-  leibniz (conversion.comparison &y &x) in |- *.
-  match (Rational.compare (convert.into.rational &y) (convert.into.rational &x)) with | | | end;
-    quod idem est.
-Qed.
-
-(* Rational.Fast.Law.conversion.maximum *)
-Theorem maximum
-  : forall (x : Fast) (y : Fast),
-      convert.into.rational (Ordered.comparison.max compare x y)
-      = Ordered.comparison.max Rational.compare (convert.into.rational x) (convert.into.rational y).
-Proof.
-  intros x y.
-  simpl Ordered.comparison.max, Ordered.comparison.less_than in |- *.
-  leibniz (conversion.comparison &x &y) in |- *.
-  match (Rational.compare (convert.into.rational &x) (convert.into.rational &y)) with | | | end;
-    quod idem est.
-Qed.
 
 (* Rational.Fast.Law.conversion.order *)
 Theorem order
@@ -879,10 +891,8 @@ End conversion. (* Rational.Fast.Law.conversion *)
     :: constr:(@Rational.Fast.Law2.conversion.subtraction)
     :: constr:(@Rational.Fast.Law2.conversion.multiplication)
     :: constr:(@Rational.Fast.Law2.conversion.inverse)
-    :: constr:(@Rational.Fast.Law2.conversion.comparison)
     :: constr:(@Rational.Fast.Law2.conversion.comparison.equality)
-    :: constr:(@Rational.Fast.Law2.conversion.minimum)
-    :: constr:(@Rational.Fast.Law2.conversion.maximum)
+    :: constr:(@Rational.Fast.Law2.conversion.comparison.strict)
     :: constr:(@Rational.Fast.Law2.conversion.order)
     :: constr:(@Rational.Fast.Law2.conversion.reflexive.order)
     :: known ().
@@ -1007,48 +1017,63 @@ Proof.
   ipso (Rational.Law.order.strict.transitivity _ _ _ &h1 &h2).
 Qed.
 
+(* Rational.Fast.Law.order.strict.irreflexivity *)
+Theorem irreflexivity : forall (x : Fast), ~ (x < x).
+Proof.
+  intro x.
+  mutatis mutandis in |- *.
+  ipso (Rational.Law.order.strict.irreflexivity (convert.into.rational &x)).
+Qed.
+
+(* Rational.Fast.Law.order.strict.trichotomy *)
+Theorem trichotomy
+  : forall (x : Fast) (y : Fast), (x < y) \/ (x = y) \/ (y < x).
+Proof.
+  intros x y.
+  let proof t
+    := Rational.Law.order.strict.trichotomy (convert.into.rational &x) (convert.into.rational &y).
+  match &t : Disjunction with | introduction_left less | introduction_right rest end.
+  - disj (modus aequans (conversion.order &x &y), &less), _.
+  - match &rest : Disjunction with | introduction_left equal | introduction_right greater end.
+    + ipso (disjoin _, (disjoin (conversion.injectivity &equal), _)).
+    + ipso (disjoin _, (disjoin _, (modus aequans (conversion.order &y &x), &greater))).
+Qed.
+
+(* Rational.Fast.Law.order.strict.reflection *)
+Theorem reflection
+  : forall (x : Fast) (y : Fast), less_than x y = true <-> x < y.
+Proof.
+  intros x y.
+  leibniz (conversion.comparison.strict &x &y) in |- *.
+  let proof r := Ordered.reflection (convert.into.rational &x) (convert.into.rational &y).
+  divide et impera.
+  - intro c.
+    ipso (modus aequans (conversion.order &x &y), (modus aequans &r, &c)).
+  - intro h.
+    ipso (modus aequans &r, (modus aequans (conversion.order &x &y), &h)).
+Qed.
+
 End strict. (* Rational.Fast.Law.order.strict *)
 
 End order. (* Rational.Fast.Law.order *)
 
-Module comparison. (* Rational.Fast.Law.comparison *)
+Module equality. (* Rational.Fast.Law.equality *)
 
-(* Rational.Fast.Law.comparison.specification *)
-Theorem specification
-  : forall (x : Fast) (y : Fast),
-      (compare x y = Comparison.Less <-> x < y) /\ (compare x y = Comparison.Equal <-> x = y).
+(* Rational.Fast.Law.equality.reflection *)
+Theorem reflection
+  : forall (x : Fast) (y : Fast), equal_to x y = true <-> x = y.
 Proof.
   intros x y.
-  let proof s
-    := Rational.Law.comparison.specification (convert.into.rational &x) (convert.into.rational &y).
-  match &s with | strict equality end.
+  leibniz (conversion.comparison.equality &x &y) in |- *.
+  let proof r := Comparable.reflection (convert.into.rational &x) (convert.into.rational &y).
   divide et impera.
-  - divide et impera.
-    + intro c.
-      mutatis mutandis in &c |- *.
-      ipso (modus aequans &strict, &c).
-    + intro h.
-      mutatis mutandis in &h |- *.
-      ipso (modus aequans &strict, &h).
-  - divide et impera.
-    + intro c.
-      mutatis mutandis in &c |- *.
-      ipso (modus aequans &equality, &c).
-    + intro e.
-      mutatis mutandis in &e |- *.
-      ipso (modus aequans &equality, &e).
+  - intro e.
+    ipso (conversion.injectivity (modus aequans &r, &e)).
+  - intro e.
+    ipso (modus aequans &r, (congru convert.into.rational, &e)).
 Qed.
 
-(* Rational.Fast.Law.comparison.antisymmetry *)
-Theorem antisymmetry
-  : forall (x : Fast) (y : Fast), compare x y = Comparison.transpose (compare y x).
-Proof.
-  intros x y.
-  leibniz (conversion.comparison &x &y), (conversion.comparison &y &x) in |- *.
-  ipso (Rational.Law.comparison.antisymmetry _ _).
-Qed.
-
-End comparison. (* Rational.Fast.Law.comparison *)
+End equality. (* Rational.Fast.Law.equality *)
 
 Local Close Scope principia_rational_fast_scope.
 
@@ -1073,10 +1098,8 @@ Import Law2.
     :: constr:(@Rational.Fast.Law2.conversion.subtraction)
     :: constr:(@Rational.Fast.Law2.conversion.multiplication)
     :: constr:(@Rational.Fast.Law2.conversion.inverse)
-    :: constr:(@Rational.Fast.Law2.conversion.comparison)
     :: constr:(@Rational.Fast.Law2.conversion.comparison.equality)
-    :: constr:(@Rational.Fast.Law2.conversion.minimum)
-    :: constr:(@Rational.Fast.Law2.conversion.maximum)
+    :: constr:(@Rational.Fast.Law2.conversion.comparison.strict)
     :: constr:(@Rational.Fast.Law2.conversion.order)
     :: constr:(@Rational.Fast.Law2.conversion.reflexive.order)
     :: known ().
@@ -1098,16 +1121,56 @@ Number Notation Rational.Fast Rational.Fast.convert.from.numeral
   Rational.Fast.convert.into.numeral
   : principia_rational_fast_scope.
 
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Rational.Fast.Law.order.strict.reflection) :: known ().
+
 Instance Rational_Fast_comparable
   : Comparable Rational.Fast :=
-  Ordered.comparison.comparable Rational.Fast.Law.comparison.specification.
+  {| Comparable.equal_to   := Rational.Fast.equal_to
+   ; Comparable.reflection := Rational.Fast.Law.equality.reflection |}.
 
 Instance Rational_Fast_ordered
   : Ordered (<)%q_fast :=
-  Ordered.comparison.ordered
-    Rational.Fast.Law.order.strict.transitivity
-    Rational.Fast.Law.comparison.specification
-    Rational.Fast.Law.comparison.antisymmetry.
+  {| Ordered.less_than     := Rational.Fast.less_than
+   ; Ordered.reflection    := Rational.Fast.Law.order.strict.reflection
+   ; Ordered.irreflexivity := Rational.Fast.Law.order.strict.irreflexivity
+   ; Ordered.transitivity  := Rational.Fast.Law.order.strict.transitivity
+   ; Ordered.trichotomy    := Rational.Fast.Law.order.strict.trichotomy |}.
+
+(* The tests, [min] and [max] as the instances above write them, moved into [Rational] by
+ * [mutatis mutandis] along [convert.into.rational], an order embedding.
+ *)
+#[global] Ltac2 Set MUTATIS_MUTANDIS.laws as known :=
+  fun () =>
+    constr:((Comparable.Law.equality.injection Rational.Fast.convert.into.rational
+              (@Rational.Fast.Law.conversion.injectivity)
+            : forall (x : Rational.Fast) (y : Rational.Fast),
+                Comparable.equal_to x y
+                = Comparable.equal_to
+                    (Rational.Fast.convert.into.rational x)
+                    (Rational.Fast.convert.into.rational y)))
+    :: constr:((Ordered.Law.order.strict.embedding Rational.Fast.convert.into.rational
+                  Rational.Fast.Law.conversion.order
+                : forall (x : Rational.Fast) (y : Rational.Fast),
+                    Ordered.less_than x y
+                    = Ordered.less_than
+                        (Rational.Fast.convert.into.rational x)
+                        (Rational.Fast.convert.into.rational y)))
+    :: constr:((Ordered.Law.minimum.embedding Rational.Fast.convert.into.rational
+                  Rational.Fast.Law.conversion.order
+                : forall (x : Rational.Fast) (y : Rational.Fast),
+                    Rational.Fast.convert.into.rational (Ordered.min x y)
+                    = Ordered.min
+                        (Rational.Fast.convert.into.rational x)
+                        (Rational.Fast.convert.into.rational y)))
+    :: constr:((Ordered.Law.maximum.embedding Rational.Fast.convert.into.rational
+                  Rational.Fast.Law.conversion.order
+                : forall (x : Rational.Fast) (y : Rational.Fast),
+                    Rational.Fast.convert.into.rational (Ordered.max x y)
+                    = Ordered.max
+                        (Rational.Fast.convert.into.rational x)
+                        (Rational.Fast.convert.into.rational y)))
+    :: known ().
 
 Instance Rational_Fast_add_monoid : Monoid Rational.Fast.add Rational.Fast.Zero :=
   {| Monoid.semigroup :=

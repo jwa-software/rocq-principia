@@ -169,22 +169,23 @@ Notation "'(<)'" := LessThan (only parsing)
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
   : principia_rational_scope.
 
-(* Rational.compare *)
-(* [Rational -> Rational -> Comparison] *)
-Definition compare := fun (x : Rational) (y : Rational) .
-  Integer.compare
-    (numerator x * denominator y)%z
-    (numerator y * denominator x)%z.
+(* Rational.equal_to *)
+(* [Rational -> Rational -> Bool] *)
+Definition equal_to := fun (x : Rational) (y : Rational) .
+  Comparable.equal_to (numerator x * denominator y)%z (numerator y * denominator x)%z.
 
+(* Rational.less_than *)
+(* [Rational -> Rational -> Bool] *)
+Definition less_than := fun (x : Rational) (y : Rational) .
+  Ordered.less_than (numerator x * denominator y)%z (numerator y * denominator x)%z.
 
 (* [negate z] below zero, [z] otherwise. *)
 (* Rational.abs *)
 (* [Rational -> Rational] *)
 Definition abs := fun (z : Rational) .
-  match compare z Zero with
-  | Comparison.Less    => negate z
-  | Comparison.Equal   => z
-  | Comparison.Greater => z
+  match less_than z Zero with
+  | true  => negate z
+  | false => z
   end.
 
 Module convert. (* Rational.convert *)
@@ -1926,6 +1927,38 @@ Proof.
       ex (ir loop) quodlibet.
 Qed.
 
+(* Rational.Law.order.strict.irreflexivity *)
+Theorem irreflexivity : forall (x : Rational), ~ (x < x).
+Proof.
+  intro x.
+  simpl ( _ < _ ) in |- *.
+  ipso (Integer.Law.order.strict.irreflexivity (numerator &x * denominator &x)%z).
+Qed.
+
+(* Rational.Law.order.strict.reflection *)
+Theorem reflection
+  : forall (x : Rational) (y : Rational), less_than x y = true <-> x < y.
+Proof.
+  intros x y.
+  simpl less_than, ( _ < _ ) in |- *.
+  ipso (Ordered.reflection (numerator &x * denominator &y)%z (numerator &y * denominator &x)%z).
+Qed.
+
+(* Rational.Law.order.strict.trichotomy *)
+Theorem trichotomy
+  : forall (x : Rational) (y : Rational), (x < y) \/ (x = y) \/ (y < x).
+Proof.
+  intros x y.
+  let proof t
+    := Integer.Law.order.strict.trichotomy
+        (numerator &x * denominator &y)%z (numerator &y * denominator &x)%z.
+  match &t : Disjunction with | introduction_left less | introduction_right rest end.
+  - disj &less, _.
+  - match &rest : Disjunction with | introduction_left cross | introduction_right greater end.
+    + ipso (disjoin _, (disjoin (modus aequans (characterisation &x &y), &cross), _)).
+    + ipso (disjoin _, (disjoin _, &greater)).
+Qed.
+
 End strict. (* Rational.Law.order.strict *)
 
 Module negation. (* Rational.Law.order.negation *)
@@ -2019,47 +2052,24 @@ End subtraction. (* Rational.Law.order.subtraction *)
 
 End order. (* Rational.Law.order *)
 
-Module comparison. (* Rational.Law.comparison *)
+Module equality. (* Rational.Law.equality *)
 
-(* Rational.Law.comparison.specification *)
-Theorem specification
-  : forall (x : Rational) (y : Rational),
-      (compare x y = Comparison.Less <-> x < y)
-    /\ (compare x y = Comparison.Equal <-> x = y).
+(* Rational.Law.equality.reflection *)
+Theorem reflection
+  : forall (x : Rational) (y : Rational), equal_to x y = true <-> x = y.
 Proof.
   intros x y.
-
-  match (Integer.Law.comparison.specification
-              (numerator x * denominator y)%z
-              (numerator y * denominator x)%z)
-        with | below equal end.
-
+  simpl equal_to in |- *.
+  let proof r
+    := Comparable.reflection (numerator &x * denominator &y)%z (numerator &y * denominator &x)%z.
   divide et impera.
-  - ipso below.
-  - divide et impera.
-    + intro h.
-      modus aequans &equal, h |- cross.
-      modus aequans (characterisation x y), cross |- same.
-      ipso same.
-    + intro h.
-      modus aequans (characterisation x y), h |- cross.
-      modus aequans &equal, cross |- answer.
-      ipso answer.
+  - intro c.
+    ipso (modus aequans (characterisation &x &y), (modus aequans &r, &c)).
+  - intro e.
+    ipso (modus aequans &r, (modus aequans (characterisation &x &y), &e)).
 Qed.
 
-(* Rational.Law.comparison.antisymmetry *)
-Theorem antisymmetry
-  : forall (x : Rational) (y : Rational),
-      compare x y = Comparison.transpose (compare y x).
-Proof.
-  intros x y.
-  let proof facto := Integer.Law.comparison.antisymmetry
-    (numerator x * denominator y)%z
-    (numerator y * denominator x)%z.
-  ipso facto.
-Qed.
-
-End comparison. (* Rational.Law.comparison *)
+End equality. (* Rational.Law.equality *)
 
 (* Laws of [abs]. *)
 Module magnitude. (* Rational.Law.magnitude *)
@@ -2069,12 +2079,11 @@ Theorem identity : forall (c : Rational), Zero <= c -> abs c = c.
 Proof.
   intros c h.
   simpl abs in |- *.
-  match (compare &c Zero) with | | | end |- k; try? [quod idem est].
-  match (comparison.specification &c Zero) with | strict _ end.
-  let proof l := modus aequans &strict, &k.
+  match (less_than &c Zero) with | true | false end |- k; try? [quod idem est].
+  let proof l := modus aequans (order.strict.reflection &c Zero), &k.
   lemma loop : &c < &c.
   {
-    match &h with | same | above end.
+    match &h : Disjunction with | introduction_left same | introduction_right above end.
     - leibniz &same in &l.
       ipso &l.
     - ipso (order.strict.transitivity &c Zero &c &l &above).
@@ -2087,22 +2096,21 @@ Theorem nonnegativity : forall (w : Rational), Zero <= abs w.
 Proof.
   intro w.
   simpl abs in |- *.
-  match (compare &w Zero) with | | | end |- k.
-  - match (comparison.specification &w Zero) with | strict _ end.
-    let proof up
-      := modus aequans (order.subtraction.positivity &w Zero), (modus aequans &strict, &k).
+  match (less_than &w Zero) with | true | false end |- k.
+  - let proof l := modus aequans (order.strict.reflection &w Zero), &k.
+    let proof up := modus aequans (order.subtraction.positivity &w Zero), &l.
     leibniz (subtraction.specification Zero &w), (addition.left.identity (negate &w)) in &up.
     ipso (Closure.Reflexive.Law.inclusion _ _ &up).
-  - match (comparison.specification &w Zero) with | _ equality end.
-    leibniz (modus aequans &equality, &k) in |- *.
-    ipso (Closure.Reflexive.Law.reflexivity Zero).
-  - lemma less : compare Zero &w = Comparison.Less.
-    {
-      leibniz (comparison.antisymmetry Zero &w), &k in |- *.
-      quod idem est.
-    }
-    match (comparison.specification Zero &w) with | strict _ end.
-    ipso (Closure.Reflexive.Law.inclusion _ _ (modus aequans &strict, &less)).
+  - match (order.strict.trichotomy &w Zero) : Disjunction with
+    | introduction_left l | introduction_right rest
+    end.
+    + let proof t := modus aequans (order.strict.reflection &w Zero), &l.
+      leibniz &k in &t.
+      ex &t quodlibet.
+    + match &rest : Disjunction with | introduction_left same | introduction_right above end.
+      * leibniz &same in |- *.
+        ipso (Closure.Reflexive.Law.reflexivity Zero).
+      * ipso (Closure.Reflexive.Law.inclusion _ _ &above).
 Qed.
 
 End magnitude. (* Rational.Law.magnitude *)
@@ -2131,31 +2139,24 @@ Proof.
     leibniz <- (addition.right.identity (negate Zero)) in |- *.
     ipso (addition.left.inverse Zero).
   }
-  match (compare &w Zero) with | | | end |- k.
-  - match (comparison.specification &w Zero) with | strict _ end.
-    let proof up := order.negation.strict.reversal &w Zero (modus aequans &strict, &k).
+  match (order.strict.trichotomy &w Zero) : Disjunction with
+  | introduction_left l | introduction_right rest
+  end.
+  - let proof up := order.negation.strict.reversal &w Zero &l.
     leibniz &zero in &up.
     leibniz (magnitude.identity (negate &w) (Closure.Reflexive.Law.inclusion _ _ &up)) in |- *.
     simpl abs in |- *.
-    leibniz &k in |- *.
+    leibniz (modus aequans (order.strict.reflection &w Zero), &l) in |- *.
     quod idem est.
-  - match (comparison.specification &w Zero) with | _ equality end.
-    leibniz (modus aequans &equality, &k), &zero in |- *.
-    quod idem est.
-  - lemma less : compare Zero &w = Comparison.Less.
-    {
-      leibniz (comparison.antisymmetry Zero &w), &k in |- *.
+  - match &rest : Disjunction with | introduction_left same | introduction_right above end.
+    + leibniz &same, &zero in |- *.
       quod idem est.
-    }
-    match (comparison.specification Zero &w) with | strict _ end.
-    let proof above := modus aequans &strict, &less.
-    let proof down := order.negation.strict.reversal Zero &w &above.
-    leibniz &zero in &down.
-    match (comparison.specification (negate &w) Zero) with | below _ end.
-    leibniz (magnitude.identity &w (Closure.Reflexive.Law.inclusion _ _ &above)) in |- *.
-    simpl abs in |- *.
-    leibniz (modus aequans &below, &down) in |- *.
-    ipso &involution.
+    + let proof down := order.negation.strict.reversal Zero &w &above.
+      leibniz &zero in &down.
+      leibniz (magnitude.identity &w (Closure.Reflexive.Law.inclusion _ _ &above)) in |- *.
+      simpl abs in |- *.
+      leibniz (modus aequans (order.strict.reflection (negate &w) Zero), &down) in |- *.
+      ipso &involution.
 Qed.
 
 End negation. (* Rational.Law.negation *)
@@ -2461,16 +2462,21 @@ Export (notations) Rational.
 Coercion Rational.convert.from.integer : Integer >-> Rational.
 Add Printing Coercion Rational.convert.from.integer.
 
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Rational.Law.order.strict.reflection) :: known ().
+
 Instance Rational_comparable
   : Comparable Rational :=
-  Ordered.comparison.comparable Rational.Law.comparison.specification.
+  {| Comparable.equal_to   := Rational.equal_to
+   ; Comparable.reflection := Rational.Law.equality.reflection |}.
 
 Instance Rational_ordered
   : Ordered (<)%q :=
-  Ordered.comparison.ordered
-    Rational.Law.order.strict.transitivity
-    Rational.Law.comparison.specification
-    Rational.Law.comparison.antisymmetry.
+  {| Ordered.less_than     := Rational.less_than
+   ; Ordered.reflection    := Rational.Law.order.strict.reflection
+   ; Ordered.irreflexivity := Rational.Law.order.strict.irreflexivity
+   ; Ordered.transitivity  := Rational.Law.order.strict.transitivity
+   ; Ordered.trichotomy    := Rational.Law.order.strict.trichotomy |}.
 
 Instance Rational_add_monoid : Monoid Rational.add Rational.Zero :=
   {| Monoid.semigroup :=

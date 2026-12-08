@@ -107,14 +107,15 @@ Definition asymmetry_of_strings
 
 ## Ordered
 
-- **The problem.** The order classes are propositions: they state that two values compare, and compute nothing. A program has to decide: `Nat0.compare 3 5` answers `Comparison.Less`. The answer and the proposition must agree, or a proof about `<` says nothing about what the program does.
-- **The class.** `Ordered compare lt` joins a function `compare : A -> A -> Comparison` to a relation `lt`. It has three fields:
-  - `Ordered.transitivity`, of `lt`;
-  - `Ordered.specification`: `(compare m n = Comparison.Less <-> lt m n) /\ (compare m n = Comparison.Equal <-> m = n)`;
-  - `Ordered.antisymmetry`: `compare m n = Comparison.transpose (compare n m)`, the answer turned round when the arguments are.
-- **What an instance gives.** The `<=` of the type, which is `Closure.Reflexive lt`; the tests that answer a `Bool`, named by the type, such as `Ordered.less_than 3 5` and `Comparable.equal_to 5 5`; and the `min` and the `max` of two values.
-- **In a proof.** A computed answer becomes a proposition through the laws: `Ordered.Law.comparison.strict.specification 3 5` states `Nat0.compare 3 5 = Comparison.Less <-> 3 < 5`, and the left side holds by computation. `Ordered.Law.order.reflection` does the same for `less_than_or_equal_to` and `<=`.
-- **What it does not say.** Anything of an order that is not total: `Nat0.Divides` has no `Ordered` instance, since no `compare` could answer for `2` and `3`. And a type built from others is ordered only through theirs: a list is ordered where its elements are, and the sorted containers, such as `Menge.Sorted`, have no order.
+- **The problem.** The order classes are propositions: they state that two values compare, and compute nothing. A program has to decide: `Ordered.less_than 3 5` answers `true`. The answer and the proposition must agree, or a proof about `<` says nothing about what the program does.
+- **The class.** `Ordered lt` stands on the type's `Comparable` instance and adds a test for the relation `lt`. It has five fields:
+  - `Ordered.less_than : A -> A -> Bool`, the test;
+  - `Ordered.reflection`: `less_than m n = true <-> lt m n`, the test and the relation agree;
+  - `Ordered.irreflexivity` and `Ordered.transitivity` of `lt`;
+  - `Ordered.trichotomy`: `lt m n \/ m = n \/ lt n m`, so every two values compare.
+- **What an instance gives.** The `<=` of the type, which is `Closure.Reflexive lt`; the tests built once on `less_than` for every ordered type: `Ordered.less_than_or_equal_to`, `Ordered.greater_than`, `Ordered.greater_than_or_equal_to`, and `Ordered.compare`, which answers `Comparison.Less`, `Comparison.Equal` or `Comparison.Greater` from `Comparable.equal_to` and `less_than`; and the `Ordered.min` and the `Ordered.max` of two values.
+- **In a proof.** A computed answer becomes a proposition through the laws: `Ordered.reflection 3 5` states `Ordered.less_than 3 5 = true <-> 3 < 5`, and the left side holds by computation. `Ordered.Law.order.reflection` does the same for `less_than_or_equal_to` and `<=`.
+- **What it does not say.** Anything of an order that is not total: `Nat0.Divides` has no `Ordered` instance, since `2` and `3` do not compare. And a type built from others is ordered only through theirs: a list is ordered where its elements are, and the sorted containers, such as `Menge.Sorted`, have no order.
 
 ---
 

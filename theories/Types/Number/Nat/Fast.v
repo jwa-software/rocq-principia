@@ -1332,30 +1332,29 @@ Module comparison. (* Nat.Fast.Law.conversion.comparison *)
 (* Nat.Fast.Law.conversion.comparison.equality *)
 Theorem equality
   : forall (a : Fast) (b : Fast),
-      equal_to a b = Nat.equal_to (convert.into.nat a) (convert.into.nat b).
+      equal_to a b = Comparable.equal_to (convert.into.nat a) (convert.into.nat b).
 Proof.
   intros a b.
   simpl equal_to in |- *.
-  let proof r := Nat.Law.equality.reflection.
   let proof h := conversion.difference &a &b.
   extro &h.
   match (Nat.Fast.difference &a &b) : Difference with | Less | Equal | Greater p end; intro h.
-  - match (Nat.equal_to (convert.into.nat &a) (convert.into.nat &b)) with
+  - match (Comparable.equal_to (convert.into.nat &a) (convert.into.nat &b)) with
     | true
     | false
     end |- c; try? [quod idem est].
     let proof e :=
-      modus aequans (&r (convert.into.nat &a) (convert.into.nat &b)), &c.
+      modus aequans (Comparable.reflection (convert.into.nat &a) (convert.into.nat &b)), &c.
     leibniz &e in &h.
     let proof falso := Nat.Law.order.strict.irreflexivity (convert.into.nat &b) &h.
     ex falso quodlibet.
-  - ipso (modus aequans (&r (convert.into.nat &a) (convert.into.nat &b)), &h).
-  - match (Nat.equal_to (convert.into.nat &a) (convert.into.nat &b)) with
+  - ipso (modus aequans (Comparable.reflection (convert.into.nat &a) (convert.into.nat &b)), &h).
+  - match (Comparable.equal_to (convert.into.nat &a) (convert.into.nat &b)) with
     | true
     | false
     end |- c; try? [quod idem est].
     let proof e :=
-      modus aequans (&r (convert.into.nat &a) (convert.into.nat &b)), &c.
+      modus aequans (Comparable.reflection (convert.into.nat &a) (convert.into.nat &b)), &c.
     lemma greater
       : (convert.into.nat &b < convert.into.nat &a)%n.
     {
@@ -1370,29 +1369,28 @@ Qed.
 (* Nat.Fast.Law.conversion.comparison.strict *)
 Theorem strict
   : forall (a : Fast) (b : Fast),
-      less_than a b = Nat.less_than (convert.into.nat a) (convert.into.nat b).
+      less_than a b = Ordered.less_than (convert.into.nat a) (convert.into.nat b).
 Proof.
   intros a b.
   simpl less_than in |- *.
-  let proof r := Nat.Law.order.strict.reflection.
   let proof h := conversion.difference &a &b.
   extro &h.
   match (Nat.Fast.difference &a &b) : Difference with | Less | Equal | Greater p end; intro h.
-  - ipso (modus aequans (&r (convert.into.nat &a) (convert.into.nat &b)), &h).
-  - match (Nat.less_than (convert.into.nat &a) (convert.into.nat &b)) with
+  - ipso (modus aequans (Ordered.reflection (convert.into.nat &a) (convert.into.nat &b)), &h).
+  - match (Ordered.less_than (convert.into.nat &a) (convert.into.nat &b)) with
     | true
     | false
     end |- c; try? [quod idem est].
     let proof less :=
-      modus aequans (&r (convert.into.nat &a) (convert.into.nat &b)), &c.
+      modus aequans (Ordered.reflection (convert.into.nat &a) (convert.into.nat &b)), &c.
     leibniz &h in &less.
     ex (Nat.Law.order.strict.irreflexivity (convert.into.nat &b) &less) quodlibet.
-  - match (Nat.less_than (convert.into.nat &a) (convert.into.nat &b)) with
+  - match (Ordered.less_than (convert.into.nat &a) (convert.into.nat &b)) with
     | true
     | false
     end |- c; try? [quod idem est].
     let proof less :=
-      modus aequans (&r (convert.into.nat &a) (convert.into.nat &b)), &c.
+      modus aequans (Ordered.reflection (convert.into.nat &a) (convert.into.nat &b)), &c.
     lemma greater
       : (convert.into.nat &b < convert.into.nat &a)%n.
     {
@@ -1762,7 +1760,7 @@ Theorem reflection
 Proof.
   intros a b.
   leibniz (conversion.comparison.strict &a &b) in |- *.
-  let proof r := Nat.Law.order.strict.reflection (convert.into.nat &a) (convert.into.nat &b).
+  let proof r := Ordered.reflection (convert.into.nat &a) (convert.into.nat &b).
   divide et impera.
   - intro c.
     ipso (modus aequans (conversion.order &a &b), (modus aequans &r, &c)).
@@ -1782,7 +1780,7 @@ Theorem reflection
 Proof.
   intros a b.
   leibniz (conversion.comparison.equality &a &b) in |- *.
-  let proof r := Nat.Law.equality.reflection (convert.into.nat &a) (convert.into.nat &b).
+  let proof r := Comparable.reflection (convert.into.nat &a) (convert.into.nat &b).
   divide et impera.
   - intro e.
     ipso (conversion.injectivity (modus aequans &r, &e)).
@@ -2026,6 +2024,31 @@ Instance Nat_Fast_ordered
    ; Ordered.transitivity  := @order.strict.transitivity
    ; Ordered.trichotomy    := order.strict.trichotomy |}.
 
+(* The tests, [min] and [max] as the instances above write them, moved into [Nat] by
+ * [mutatis mutandis] along [convert.into.nat], an order embedding.
+ *)
+#[global] Ltac2 Set MUTATIS_MUTANDIS.laws as known :=
+  fun () =>
+    constr:((Comparable.Law.equality.injection convert.into.nat
+              (@Nat.Fast.Law1.conversion.injectivity)
+            : forall (a : Fast) (b : Fast),
+                Comparable.equal_to a b
+                = Comparable.equal_to (convert.into.nat a) (convert.into.nat b)))
+    :: constr:((Ordered.Law.order.strict.embedding convert.into.nat
+                  Nat.Fast.Law1.conversion.order
+                : forall (a : Fast) (b : Fast),
+                    Ordered.less_than a b
+                    = Ordered.less_than (convert.into.nat a) (convert.into.nat b)))
+    :: constr:((Ordered.Law.minimum.embedding convert.into.nat Nat.Fast.Law1.conversion.order
+                : forall (a : Fast) (b : Fast),
+                    convert.into.nat (Ordered.min a b)
+                    = Ordered.min (convert.into.nat a) (convert.into.nat b)))
+    :: constr:((Ordered.Law.maximum.embedding convert.into.nat Nat.Fast.Law1.conversion.order
+                : forall (a : Fast) (b : Fast),
+                    convert.into.nat (Ordered.max a b)
+                    = Ordered.max (convert.into.nat a) (convert.into.nat b)))
+    :: known ().
+
 Module Law2. (* Nat.Fast.Law *)
 
 Module maximum. (* Nat.Fast.Law.maximum *)
@@ -2039,7 +2062,7 @@ Proof.
   - match &b with | Unity | AppendZero b' | AppendOne b' end; quod idem est.
   - simpl Ordered.max in |- *.
     let proof e
-      : Ordered.less_than &b Unity = Nat.less_than (convert.into.nat &b) Nat.One
+      : Ordered.less_than &b Unity = Ordered.less_than (convert.into.nat &b) Nat.One
       := conversion.comparison.strict &b Unity.
     leibniz &e in |- *.
     match (convert.into.nat &b) with | One | Successor n end; quod idem est.

@@ -8,6 +8,8 @@
  * [TypesNumberAll.v].
  *)
 From Principia Require Import Types.Number.Binary.All.
+From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Ordered.
 
 Import Nat.Fast.Bits.
 
@@ -76,7 +78,7 @@ Example types_number_binary_all_delivers_bin_signed_conversion_modulo_floored
   := Bin.Signed.Law.conversion.modulo.floored.
 
 Example types_number_binary_all_delivers_bin_signed_comparison
-  : Bin.Signed.compare (-1011)%b 1011%b = Comparison.Less
+  : Ordered.compare (-1011)%b 1011%b = Comparison.Less
   := Identity.reflexivity _.
 
 Example types_number_binary_all_delivers_bin_signed_maximum_computes
@@ -123,13 +125,13 @@ Example types_number_binary_all_delivers_bin_signed_conversion_minimum
   : forall (x : Bin.Signed) (y : Bin.Signed),
       Bin.Signed.convert.into.integer (Ordered.min x y)
       = Ordered.min (Bin.Signed.convert.into.integer x) (Bin.Signed.convert.into.integer y)
-  := Bin.Signed.Law.conversion.minimum.
+  := Ordered.Law.minimum.embedding Bin.Signed.convert.into.integer Bin.Signed.Law.conversion.order.
 
 Example types_number_binary_all_delivers_bin_signed_conversion_maximum
   : forall (x : Bin.Signed) (y : Bin.Signed),
       Bin.Signed.convert.into.integer (Ordered.max x y)
       = Ordered.max (Bin.Signed.convert.into.integer x) (Bin.Signed.convert.into.integer y)
-  := Bin.Signed.Law.conversion.maximum.
+  := Ordered.Law.maximum.embedding Bin.Signed.convert.into.integer Bin.Signed.Law.conversion.order.
 
 Example types_number_binary_all_delivers_bin_signed_conversion_comparison_equality
   : forall (x : Bin.Signed) (y : Bin.Signed),

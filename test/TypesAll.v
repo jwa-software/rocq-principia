@@ -807,8 +807,8 @@ Example types_all_delivers_option_adjoin_rational_add
   := _.
 
 Example types_all_computes_option_adjoin
-  : Option.adjoin (Ordered.min Nat0.compare) (Some 3%n0) (Some 5%n0) = Some 3%n0
-    /\ Option.adjoin (Ordered.max Nat0.compare) None (Some 5%n0) = Some 5%n0
+  : Option.adjoin Ordered.min (Some 3%n0) (Some 5%n0) = Some 3%n0
+    /\ Option.adjoin Ordered.max None (Some 5%n0) = Some 5%n0
     /\ Option.adjoin Nat0.add (Some 2%n0) (Some 3%n0) = Some 5%n0
   := conjoin (Identity.reflexivity _), (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
 
@@ -1183,8 +1183,8 @@ Example types_all_delivers_ring
 
 Example types_all_delivers_rational_fast_ordered
   : forall (x : Rational.Fast) (y : Rational.Fast),
-      Rational.Fast.compare x y = Comparison.transpose (Rational.Fast.compare y x)
-  := Ordered.antisymmetry.
+      Ordered.compare x y = Comparison.transpose (Ordered.compare y x)
+  := Ordered.Law.comparison.antisymmetry.
 
 Example types_all_delivers_rational_fast_add_monoid
   : forall (x : Rational.Fast),

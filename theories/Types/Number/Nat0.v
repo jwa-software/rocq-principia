@@ -145,20 +145,22 @@ Notation "'(<)'" := LessThan (only parsing)
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
   : principia_nat0_scope.
 
-(* Nat0.compare *)
-(* [Nat0 -> Nat0 -> Comparison] *)
-Definition compare := fun (m : Nat0) (n : Nat0) .
-  match m with
-  | 0 =>
-      match n with
-      | 0   => Comparison.Equal
-      | + _ => Comparison.Less
-      end
-  | + p =>
-      match n with
-      | 0   => Comparison.Greater
-      | + q => Nat.compare p q
-      end
+(* Nat0.equal_to *)
+(* [Nat0 -> Nat0 -> Bool] *)
+Definition equal_to := fun (m : Nat0) (n : Nat0) .
+  match m, n with
+  | 0,   0   => true
+  | + p, + q => Comparable.equal_to p q
+  | _,   _   => false
+  end.
+
+(* Nat0.less_than *)
+(* [Nat0 -> Nat0 -> Bool] *)
+Definition less_than := fun (m : Nat0) (n : Nat0) .
+  match m, n with
+  | 0,   + _ => true
+  | + p, + q => Ordered.less_than p q
+  | _,   _   => false
   end.
 
 
@@ -1078,6 +1080,69 @@ Proof.
 Qed.
 
 
+(* Nat0.Law.order.strict.trichotomy *)
+Theorem trichotomy
+  : forall (m : Nat0) (n : Nat0), (m < n) \/ (m = n) \/ (n < m).
+Proof.
+  intros m n.
+  match &m with | Zero | Positive p end; match &n with | Zero | Positive q end.
+  - ipso (disjoin _, (disjoin (refl 0), _)).
+  - lemma facto : 0 < + &q.
+    {
+      simpl ( _ < _ ) in |- *.
+      exists &q.
+      quod idem est.
+    }
+    disj facto, _.
+  - lemma facto : 0 < + &p.
+    {
+      simpl ( _ < _ ) in |- *.
+      exists &p.
+      quod idem est.
+    }
+    ipso (disjoin _, (disjoin _, facto)).
+  - match (Nat.Law.order.strict.trichotomy &p &q) : Disjunction with
+    | introduction_left less | introduction_right rest
+    end.
+    + disj (modus aequans (positive.order.embedding &p &q), &less), _.
+    + match &rest : Disjunction with | introduction_left same | introduction_right greater end.
+      * leibniz &same in |- *.
+        ipso (disjoin _, (disjoin (refl (+ &q)), _)).
+      * ipso (disjoin _, (disjoin _, (modus aequans (positive.order.embedding &q &p), &greater))).
+Qed.
+
+(* Nat0.Law.order.strict.reflection *)
+Theorem reflection
+  : forall (m : Nat0) (n : Nat0), less_than m n = true <-> m < n.
+Proof.
+  intros m n.
+  match &m with | Zero | Positive p end; match &n with | Zero | Positive q end;
+    simpl less_than in |- *.
+  - divide et impera.
+    + quod est absurdum.
+    + intro h.
+      ex (order.strict.irreflexivity 0 &h) quodlibet.
+  - divide et impera.
+    + intro e.
+      simpl ( _ < _ ) in |- *.
+      exists &q.
+      quod idem est.
+    + intro h.
+      quod idem est.
+  - divide et impera.
+    + quod est absurdum.
+    + intro h.
+      simpl ( _ < _ ) in &h.
+      match &h : Exists with | introduction k e end.
+      ex &e quodlibet.
+  - let proof r := Ordered.reflection &p &q.
+    let proof s := positive.order.embedding &p &q.
+    divide et impera.
+    + intro c.
+      ipso (modus aequans &s, (modus aequans &r, &c)).
+    + intro h.
+      ipso (modus aequans &r, (modus aequans &s, &h)).
+Qed.
 
 End strict. (* Nat0.Law.order.strict *)
 
@@ -1250,158 +1315,34 @@ End positional. (* Nat0.Law.order.positional *)
 
 End order. (* Nat0.Law.order *)
 
-Module comparison. (* Nat0.Law.comparison *)
+Module equality. (* Nat0.Law.equality *)
 
-(* Nat0.Law.comparison.antisymmetry *)
-Theorem antisymmetry
-  : forall (m : Nat0) (n : Nat0),
-      compare m n = Comparison.transpose (compare n m).
+(* Nat0.Law.equality.reflection *)
+Theorem reflection
+  : forall (m : Nat0) (n : Nat0), equal_to m n = true <-> m = n.
 Proof.
   intros m n.
-  match m with | | m' end; match n with | | n' end; try? [quod idem est].
-  simpl in |- *.
-  ipso (Nat.Law.comparison.antisymmetry m' n').
-Qed.
-
-Module strict. (* Nat0.Law.comparison.strict *)
-
-(* Nat0.Law.comparison.strict.specification *)
-Lemma specification
-  : forall (m : Nat0) (n : Nat0), compare m n = Comparison.Less <-> m < n.
-Proof.
-  intros m n.
-  match m with | | m' end; match n with | | n' end; divide et impera.
-
-  - simpl in |- *.
-    quod est absurdum.
-
-  - intro h.
-    let proof i := order.strict.irreflexivity 0.
-    simpl (~ _) in i.
-    modus ponens i, h |- f.
-    ex f quodlibet.
-
-  - intro e.
-    simpl ( _ < _ ) in |- *.
-    exists n'.
-    quod idem est.
-
-  - intro h.
-    quod idem est.
-
-  - simpl in |- *.
-    quod est absurdum.
-
-  - intro h.
-    simpl ( _ < _ ) in h.
-    match h with | k e end.
-    ex e quodlibet.
-
-  - simpl in |- *.
-    intro e.
-    let proof facto := modus aequans
-      (positive.order.embedding m' n'),
-      (Nat.Law.comparison.strict.forward.specification e).
-    ipso facto.
-
-  - intro h.
-    simpl in |- *.
-    modus aequans (positive.order.embedding m' n'), h |- lt.
-    let proof facto
-      := Nat.Law.comparison.strict.backward.specification &lt.
-    ipso facto.
-Qed.
-
-End strict. (* Nat0.Law.comparison.strict *)
-
-Module equality. (* Nat0.Law.comparison.equality *)
-
-(* Nat0.Law.comparison.equality.specification *)
-Lemma specification
-  : forall (m : Nat0) (n : Nat0), (compare m n = Comparison.Equal) <-> m = n.
-Proof.
-  intros m n.
-  divide et impera.
-  - intro e.
-    match m with | | m' end ; match n with | | n' end; try? [quod idem est | quod est absurdum].
-    simpl in e.
-    leibniz
-      -> (Nat.Law.comparison.equality.forward.specification e)
-      in |- *.
-    quod idem est.
-  - intro e.
-    leibniz e in |- *.
-    match n with
-    |
-    | n' end; try? [quod idem est].
-    simpl in |- *.
-    match (Nat.Law.comparison.specification n' n') with | _ s end.
-    ipso (modus aequans s, (refl n')).
-Qed.
-
-End equality. (* Nat0.Law.comparison.equality *)
-
-(* Nat0.Law.comparison.specification *)
-Theorem specification
-  : forall (m : Nat0) (n : Nat0),
-      (compare m n = Comparison.Less <-> m < n) /\ (compare m n = Comparison.Equal <-> m = n).
-Proof.
-  intros m n.
-  divide et impera.
-  - let proof facto := comparison.strict.specification
-      m n.
-    ipso facto.
-  - let proof facto := comparison.equality.specification
-      m n.
-    ipso facto.
-Qed.
-
-Module right. (* Nat0.Law.comparison.right *)
-
-(* A positive factor on the right of both sides leaves a comparison as it is:
- * [<] by [multiplication.left.order.strict.monotonicity], [=] by rewriting,
- * [>] by the first read backwards.
- *)
-(* Nat0.Law.comparison.right.scaling *)
-Theorem scaling
-  : forall (a : Nat0) (b : Nat0) (c : Nat), compare (a * (+ c)) (b * (+ c)) = compare a b.
-Proof.
-  intros a b c.
-  lemma scaled : forall (x : Nat0) (y : Nat0), x < y -> x * (+ &c) < y * (+ &c).
-  {
-    intros x y h.
-    let proof g := multiplication.left.order.strict.monotonicity &c &x &y &h.
-    leibniz
-      (multiplication.commutativity (+ &c) &x), (multiplication.commutativity (+ &c) &y)
-      in &g.
-    ipso &g.
-  }
-  match (compare &a &b) with | | | end |- k.
-  - match (comparison.specification &a &b) with | strict _ end.
-    match (comparison.specification (&a * (+ &c)) (&b * (+ &c))) with | strict' _ end.
-    ipso (modus aequans &strict', (&scaled &a &b (modus aequans &strict, &k))).
-  - match (comparison.specification &a &b) with | _ equality end.
-    leibniz (modus aequans &equality, &k) in |- *.
-    match (comparison.specification (&b * (+ &c)) (&b * (+ &c))) with | _ same end.
-    ipso (modus aequans &same, (refl (&b * (+ &c)))).
-  - lemma reversed : compare &b &a = Comparison.Less.
-    {
-      leibniz (comparison.antisymmetry &b &a), &k in |- *.
+  match &m with | Zero | Positive p end; match &n with | Zero | Positive q end;
+    simpl equal_to in |- *.
+  - divide et impera; intro e; quod idem est.
+  - divide et impera; quod est absurdum.
+  - divide et impera; quod est absurdum.
+  - let proof r := Comparable.reflection &p &q.
+    divide et impera.
+    + intro c.
+      leibniz (modus aequans &r, &c) in |- *.
       quod idem est.
-    }
-    match (comparison.specification &b &a) with | strict _ end.
-    match (comparison.specification (&b * (+ &c)) (&a * (+ &c))) with | strict' _ end.
-    let proof below := modus aequans &strict', (&scaled &b &a (modus aequans &strict, &reversed)).
-    leibniz (comparison.antisymmetry (&a * (+ &c)) (&b * (+ &c))), &below in |- *.
-    quod idem est.
+    + intro e.
+      ipso (modus aequans &r, (positive.injectivity &e)).
 Qed.
 
-End right. (* Nat0.Law.comparison.right *)
-
-End comparison. (* Nat0.Law.comparison *)
+End equality. (* Nat0.Law.equality *)
 
 End Law1. (* Nat0.Law *)
 Import Law1.
+
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Nat0.Law1.order.strict.reflection) :: known ().
 
 Module order. (* Nat0.order *)
 
@@ -1507,14 +1448,16 @@ End order. (* Nat0.order *)
 
 Instance Nat0_comparable
   : Comparable Nat0 :=
-  Ordered.comparison.comparable comparison.specification.
+  {| Comparable.equal_to   := equal_to
+   ; Comparable.reflection := equality.reflection |}.
 
 Instance Nat0_ordered
   : Ordered (<) :=
-  Ordered.comparison.ordered
-    (@order.strict.transitivity)
-    comparison.specification
-    comparison.antisymmetry.
+  {| Ordered.less_than     := less_than
+   ; Ordered.reflection    := order.strict.reflection
+   ; Ordered.irreflexivity := order.strict.irreflexivity
+   ; Ordered.transitivity  := @order.strict.transitivity
+   ; Ordered.trichotomy    := order.strict.trichotomy |}.
 
 (* Nat0.sub *)
 (* [Nat0 -> Nat0 -> Option Nat0] *)
@@ -1912,6 +1855,41 @@ End gcd. (* Nat0.gcd *)
 
 Module Law2. (* Nat0.Law *)
 
+Module comparison. (* Nat0.Law.comparison *)
+
+Module right. (* Nat0.Law.comparison.right *)
+
+(* A positive factor on the right of both sides leaves a comparison as it is. *)
+(* Nat0.Law.comparison.right.scaling *)
+Theorem scaling
+  : forall (a : Nat0) (b : Nat0) (c : Nat),
+      Ordered.compare (a * (+ c)) (b * (+ c)) = Ordered.compare a b.
+Proof.
+  intros a b c.
+  lemma scaled : forall (x : Nat0) (y : Nat0), x < y -> x * (+ &c) < y * (+ &c).
+  {
+    intros x y h.
+    let proof g := multiplication.left.order.strict.monotonicity &c &x &y &h.
+    leibniz
+      (multiplication.commutativity (+ &c) &x), (multiplication.commutativity (+ &c) &y)
+      in &g.
+    ipso &g.
+  }
+  let proof strict := Ordered.Law.comparison.strict.specification.
+  let proof greater := Ordered.Law.comparison.strict.transposition.specification.
+  match (Ordered.compare &a &b) with | Less | Equal | Greater end |- k.
+  - let proof l := modus aequans (&strict &a &b), &k.
+    ipso (modus aequans (&strict (&a * (+ &c)) (&b * (+ &c))), (&scaled &a &b &l)).
+  - leibniz (modus aequans (Ordered.Law.comparison.equality.specification &a &b), &k) in |- *.
+    ipso (Ordered.Law.comparison.reflexivity (&b * (+ &c))).
+  - let proof g := modus aequans (&greater &a &b), &k.
+    ipso (modus aequans (&greater (&a * (+ &c)) (&b * (+ &c))), (&scaled &b &a &g)).
+Qed.
+
+End right. (* Nat0.Law.comparison.right *)
+
+End comparison. (* Nat0.Law.comparison *)
+
 Module maximum. (* Nat0.Law.maximum *)
 
 Module left. (* Nat0.Law.maximum.left *)
@@ -1979,11 +1957,9 @@ Proof.
   -
     let proof e1 : Ordered.min m n = m := modus aequans (spec m n), h.
     leibniz e1 in |- *.
-     let proof law1 := Ordered.Law.minimum.specification (k + m) (k + n).
-     let proof e2 : Ordered.min (k + m) (k + n) = k + m
-      := modus aequans
-           &law1,
-           (addition.order.monotonicity k m n h).
+    let proof law1 := Ordered.Law.minimum.specification (k + m) (k + n).
+    let proof e2 : Ordered.min (k + m) (k + n) = k + m
+      := modus aequans &law1, (addition.order.monotonicity k m n h).
     leibniz e2 in |- *.
 
     quod idem est.
@@ -1996,11 +1972,9 @@ Proof.
 
     let proof e1 : Ordered.min n m = n := modus aequans (spec n m), h.
     leibniz e1 in |- *.
-     let proof law2 := Ordered.Law.minimum.specification (k + n) (k + m).
-     let proof e2 : Ordered.min (k + n) (k + m) = k + n
-      := modus aequans
-           &law2,
-           (addition.order.monotonicity k n m h).
+    let proof law2 := Ordered.Law.minimum.specification (k + n) (k + m).
+    let proof e2 : Ordered.min (k + n) (k + m) = k + n
+      := modus aequans &law2, (addition.order.monotonicity k n m h).
     leibniz e2 in |- *.
 
     quod idem est.
@@ -2181,19 +2155,16 @@ Proof.
   intros m n.
   divide et impera.
   - intro z.
-    match (compare &m &n) with | | | end |- c.
-    + modus aequans (comparison.strict.specification &m &n), &c |- l.
-      disj _, &l.
-    + modus aequans (comparison.equality.specification &m &n), &c |- e.
-      disj &e, _.
-    + let proof t := comparison.antisymmetry &n &m.
-      leibniz &c in &t.
-      simpl in &t.
-      modus aequans (comparison.strict.specification &n &m), &t |- l.
-      let proof s := @subtraction.saturating.specification &m &n (disjoin _, &l).
-      leibniz &z in &s.
-      leibniz (addition.right.identity &n) in &s.
-      ex (order.strict.distinction &l &s) quodlibet.
+    match (order.strict.trichotomy &m &n) : Disjunction with
+    | introduction_left l | introduction_right rest
+    end.
+    + disj _, &l.
+    + match &rest : Disjunction with | introduction_left e | introduction_right l end.
+      * disj &e, _.
+      * let proof s := @subtraction.saturating.specification &m &n (disjoin _, &l).
+        leibniz &z in &s.
+        leibniz (addition.right.identity &n) in &s.
+        ex (order.strict.distinction &l &s) quodlibet.
   - intro h.
     ipso (subtraction.saturating.truncation &h).
 Qed.
@@ -2236,9 +2207,7 @@ Proof.
             .inversion.addition m n) in |- *.
   let proof law3 := Ordered.Law.order.reflection n (m + n).
   let proof e : Ordered.less_than_or_equal_to n (m + n) = true
-    := modus aequans
-         &law3,
-         (addition.right.order.extensivity m n).
+    := modus aequans &law3, (addition.right.order.extensivity m n).
   leibniz e in |- *.
   quod idem est.
 Qed.
