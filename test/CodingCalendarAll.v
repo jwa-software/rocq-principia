@@ -376,7 +376,7 @@ Example coding_calendar_all_delivers_date_calendar_inversion
       Assert (Date.test.valid y m d)
       -> Date.calendar y
           (Date.days.before.month y m + Nat0.Fast.sub.saturating d 1)%nat0_fast
-        = (m, d)%prod
+        = (m \product d)
   := Date.Law.calendar.inversion.
 
 Example coding_calendar_all_delivers_date_calendar_reconstruction

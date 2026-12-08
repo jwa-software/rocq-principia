@@ -152,7 +152,7 @@ Module with'. (* Bit.add.with' *)
 (* Bit.add.with'.carry *)
 (* [Bit -> Bit -> Bit -> Product Bit Bit] *)
 Definition carry := fun (carried : Bit) (a : Bit) (b : Bit) .
-  (or (and a b) (and carried (xor a b)), xor (xor a b) carried)%prod.
+  ((or (and a b) (and carried (xor a b))) \product (xor (xor a b) carried)).
 
 End with'. (* Bit.add.with' *)
 
@@ -168,7 +168,7 @@ Module with'. (* Bit.sub.with' *)
 (* Bit.sub.with'.borrow *)
 (* [Bit -> Bit -> Bit -> Product Bit Bit] *)
 Definition borrow := fun (borrowed : Bit) (a : Bit) (b : Bit) .
-  (or (and (flip a) b) (and borrowed (flip (xor a b))), xor (xor a b) borrowed)%prod.
+  ((or (and (flip a) b) (and borrowed (flip (xor a b)))) \product (xor (xor a b) borrowed)).
 
 End with'. (* Bit.sub.with' *)
 
@@ -473,8 +473,8 @@ Qed.
 Theorem carry
   : forall (carry : Bit) (a : Bit) (b : Bit),
       (convert.into.nat0.fast carry + convert.into.nat0.fast a + convert.into.nat0.fast b
-        = 10 * convert.into.nat0.fast (pi_1 (add.with'.carry carry a b))%prod
-          + convert.into.nat0.fast (pi_2 (add.with'.carry carry a b))%prod)%nat0_fast.
+        = 10 * convert.into.nat0.fast (\pi_1 (add.with'.carry carry a b))
+          + convert.into.nat0.fast (\pi_2 (add.with'.carry carry a b)))%nat0_fast.
 Proof.
   intros carry a b.
   mutatis mutandis in |- *.
@@ -496,11 +496,11 @@ Theorem propagation
   : forall (carry : Bit) (a : Bit) (b : Bit)
       (x : Nat0.Fast) (y : Nat0.Fast) (m : Nat0.Fast) (o : Nat0.Fast)
       (s : Nat0.Fast),
-      (convert.into.nat0.fast (pi_1 (add.with'.carry carry a b))%prod + x + y
+      (convert.into.nat0.fast (\pi_1 (add.with'.carry carry a b)) + x + y
         = m * o + s)%nat0_fast ->
       (convert.into.nat0.fast carry + (10 * x + convert.into.nat0.fast a) + (10 * y + convert.into.nat0.fast b)
         = (10 * m) * o
-          + (10 * s + convert.into.nat0.fast (pi_2 (add.with'.carry carry a b))%prod))%nat0_fast.
+          + (10 * s + convert.into.nat0.fast (\pi_2 (add.with'.carry carry a b))))%nat0_fast.
 Proof.
   lemma two : Nat.append.bit Bool.false 1 = Nat.Successor Nat.One.
   {
@@ -543,10 +543,10 @@ Qed.
 (* Bit.Law.conversion.binary.carry.conservation *)
 Theorem conservation
   : forall (carry : Bit) (a : Bit) (b : Bit),
-      and (flip (xor a b)) (xor (pi_2 (add.with'.carry carry a b))%prod a) = Zero ->
+      and (flip (xor a b)) (xor (\pi_2 (add.with'.carry carry a b)) a) = Zero ->
       (convert.into.nat0.fast a + convert.into.nat0.fast b
-        = convert.into.nat0.fast (pi_1 (add.with'.carry carry a b))%prod
-          + convert.into.nat0.fast (pi_2 (add.with'.carry carry a b))%prod)%nat0_fast.
+        = convert.into.nat0.fast (\pi_1 (add.with'.carry carry a b))
+          + convert.into.nat0.fast (\pi_2 (add.with'.carry carry a b)))%nat0_fast.
 Proof.
   intros carry a b h.
   mutatis mutandis in |- *.
@@ -569,9 +569,9 @@ End carry. (* Bit.Law.conversion.binary.carry *)
 (* Bit.Law.conversion.binary.borrow *)
 Theorem borrow
   : forall (borrow : Bit) (a : Bit) (b : Bit),
-      (convert.into.nat0.fast a + 10 * convert.into.nat0.fast (pi_1 (sub.with'.borrow borrow a b))%prod
+      (convert.into.nat0.fast a + 10 * convert.into.nat0.fast (\pi_1 (sub.with'.borrow borrow a b))
         = convert.into.nat0.fast b + convert.into.nat0.fast borrow
-          + convert.into.nat0.fast (pi_2 (sub.with'.borrow borrow a b))%prod)%nat0_fast.
+          + convert.into.nat0.fast (\pi_2 (sub.with'.borrow borrow a b)))%nat0_fast.
 Proof.
   intros borrow a b.
   mutatis mutandis in |- *.
@@ -594,11 +594,11 @@ Theorem propagation
       (x : Nat0.Fast) (y : Nat0.Fast) (m : Nat0.Fast) (o : Nat0.Fast)
       (s : Nat0.Fast),
       (x + m * o
-        = y + convert.into.nat0.fast (pi_1 (sub.with'.borrow borrow a b))%prod + s)%nat0_fast ->
+        = y + convert.into.nat0.fast (\pi_1 (sub.with'.borrow borrow a b)) + s)%nat0_fast ->
       (10 * x + convert.into.nat0.fast a + (10 * m) * o
         = 10 * y + convert.into.nat0.fast b + convert.into.nat0.fast borrow
           + (10 * s
-            + convert.into.nat0.fast (pi_2 (sub.with'.borrow borrow a b))%prod))%nat0_fast.
+            + convert.into.nat0.fast (\pi_2 (sub.with'.borrow borrow a b))))%nat0_fast.
 Proof.
   lemma two : Nat.append.bit Bool.false 1 = Nat.Successor Nat.One.
   {

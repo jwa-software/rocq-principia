@@ -45,7 +45,6 @@ Abbreviation Heap := T.
 
 Local Open Scope principia_nat0_fast_scope.
 Local Open Scope principia_list_scope.
-Local Open Scope principia_product_scope.
 
 (* The eliminator that [match ... per] takes, written out. *)
 (* Tree.Heap.induction *)
@@ -365,7 +364,7 @@ Definition push := fun {A : Type} (le : A -> A -> Bool) (a : A) (h : Heap A) .
 Definition pop := fun {A : Type} (le : A -> A -> Bool) (h : Heap A) .
   match h return Option (A \Product Heap A) with
   | Leaf         => None
-  | Node l a r _ => Some (a, merge le l r)
+  | Node l a r _ => Some (a \product (merge le l r))
   end.
 
 Module Law. (* Tree.Heap.Min.Law *)
@@ -724,7 +723,7 @@ Theorem order
       (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
       (forall (a : A) (b : A) (c : A), le a b = true -> le b c = true -> le a c = true) ->
       forall (h : Heap A) (a : A) (h' : Heap A),
-        Ordered le h -> pop le h = Some (a, h') -> Ordered le h'.
+        Ordered le h -> pop le h = Some (a \product h') -> Ordered le h'.
 Proof.
   intros A le total transitive h a h' s e.
   match &h with | | l b r k end; try? [quod est absurdum].
@@ -742,7 +741,7 @@ Qed.
 (* Tree.Heap.Min.Law.popping.preservation.rank *)
 Theorem rank
   : forall {A : Type} (le : A -> A -> Bool) (h : Heap A) (a : A) (h' : Heap A),
-      Ranked h -> pop le h = Some (a, h') -> Ranked h'.
+      Ranked h -> pop le h = Some (a \product h') -> Ranked h'.
 Proof.
   intros A le h a h' g e.
   match &h with | | l b r k end; try? [quod est absurdum].
@@ -762,7 +761,7 @@ End preservation. (* Tree.Heap.Min.Law.popping.preservation *)
 (* Tree.Heap.Min.Law.popping.minimality *)
 Theorem minimality
   : forall {A : Type} {le : A -> A -> Bool} (h : Heap A) (a : A) (h' : Heap A),
-      Ordered le h -> pop le h = Some (a, h') -> All (fun (b : A) . le a b = true) h'.
+      Ordered le h -> pop le h = Some (a \product h') -> All (fun (b : A) . le a b = true) h'.
 Proof.
   intros A le h a h' s e.
   match &h with | | l b r k end; try? [quod est absurdum].
@@ -779,7 +778,7 @@ Qed.
 (* Tree.Heap.Min.Law.popping.counting *)
 Theorem counting
   : forall {A : Type} (le : A -> A -> Bool) (p : A -> Bool) (h : Heap A) (a : A) (h' : Heap A),
-      pop le h = Some (a, h') ->
+      pop le h = Some (a \product h') ->
       List.count p (convert.into.list h) = List.count p (a :: convert.into.list h').
 Proof.
   intros A le p h a h' e.
@@ -1044,7 +1043,7 @@ Theorem order
       (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
       (forall (a : A) (b : A) (c : A), le a b = true -> le b c = true -> le a c = true) ->
       forall (h : Heap A) (a : A) (h' : Heap A),
-        Ordered le h -> pop le h = Some (a, h') -> Ordered le h'.
+        Ordered le h -> pop le h = Some (a \product h') -> Ordered le h'.
 Proof.
   intros A le total transitive h a h' s e.
   let proof facto
@@ -1059,7 +1058,7 @@ Qed.
 (* Tree.Heap.Max.Law.popping.preservation.rank *)
 Theorem rank
   : forall {A : Type} (le : A -> A -> Bool) (h : Heap A) (a : A) (h' : Heap A),
-      Ranked h -> pop le h = Some (a, h') -> Ranked h'.
+      Ranked h -> pop le h = Some (a \product h') -> Ranked h'.
 Proof.
   intros A le h a h' g e.
   let proof facto
@@ -1072,7 +1071,7 @@ End preservation. (* Tree.Heap.Max.Law.popping.preservation *)
 (* Tree.Heap.Max.Law.popping.maximality *)
 Theorem maximality
   : forall {A : Type} {le : A -> A -> Bool} (h : Heap A) (a : A) (h' : Heap A),
-      Ordered le h -> pop le h = Some (a, h') -> All (fun (b : A) . le b a = true) h'.
+      Ordered le h -> pop le h = Some (a \product h') -> All (fun (b : A) . le b a = true) h'.
 Proof.
   intros A le h a h' s e.
   let proof facto := @Tree.Heap.Min.Law.popping.minimality &A (fun (x : &A) (y : &A) . &le y x) &h &a &h' &s &e.
@@ -1082,7 +1081,7 @@ Qed.
 (* Tree.Heap.Max.Law.popping.counting *)
 Theorem counting
   : forall {A : Type} (le : A -> A -> Bool) (p : A -> Bool) (h : Heap A) (a : A) (h' : Heap A),
-      pop le h = Some (a, h') ->
+      pop le h = Some (a \product h') ->
       List.count p (convert.into.list h) = List.count p (a :: convert.into.list h').
 Proof.
   intros A le p h a h' e.

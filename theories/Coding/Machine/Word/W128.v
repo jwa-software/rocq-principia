@@ -551,24 +551,24 @@ Module nat0. (* Word.W128.convert.from.nat0 *)
 (* [Nat0.Fast -> W128] *)
 Definition fast := fun (n : Nat0.Fast) .
   (let s0 := Byte.split.nat0.fast n in
-  let s1 := Byte.split.nat0.fast (pi_2 s0) in
-  let s2 := Byte.split.nat0.fast (pi_2 s1) in
-  let s3 := Byte.split.nat0.fast (pi_2 s2) in
-  let s4 := Byte.split.nat0.fast (pi_2 s3) in
-  let s5 := Byte.split.nat0.fast (pi_2 s4) in
-  let s6 := Byte.split.nat0.fast (pi_2 s5) in
-  let s7 := Byte.split.nat0.fast (pi_2 s6) in
-  let s8 := Byte.split.nat0.fast (pi_2 s7) in
-  let s9 := Byte.split.nat0.fast (pi_2 s8) in
-  let s10 := Byte.split.nat0.fast (pi_2 s9) in
-  let s11 := Byte.split.nat0.fast (pi_2 s10) in
-  let s12 := Byte.split.nat0.fast (pi_2 s11) in
-  let s13 := Byte.split.nat0.fast (pi_2 s12) in
-  let s14 := Byte.split.nat0.fast (pi_2 s13) in
-  let s15 := Byte.split.nat0.fast (pi_2 s14) in
+  let s1 := Byte.split.nat0.fast (\pi_2 s0) in
+  let s2 := Byte.split.nat0.fast (\pi_2 s1) in
+  let s3 := Byte.split.nat0.fast (\pi_2 s2) in
+  let s4 := Byte.split.nat0.fast (\pi_2 s3) in
+  let s5 := Byte.split.nat0.fast (\pi_2 s4) in
+  let s6 := Byte.split.nat0.fast (\pi_2 s5) in
+  let s7 := Byte.split.nat0.fast (\pi_2 s6) in
+  let s8 := Byte.split.nat0.fast (\pi_2 s7) in
+  let s9 := Byte.split.nat0.fast (\pi_2 s8) in
+  let s10 := Byte.split.nat0.fast (\pi_2 s9) in
+  let s11 := Byte.split.nat0.fast (\pi_2 s10) in
+  let s12 := Byte.split.nat0.fast (\pi_2 s11) in
+  let s13 := Byte.split.nat0.fast (\pi_2 s12) in
+  let s14 := Byte.split.nat0.fast (\pi_2 s13) in
+  let s15 := Byte.split.nat0.fast (\pi_2 s14) in
   Word.W128.introduction
-    (pi_1 s15) (pi_1 s14) (pi_1 s13) (pi_1 s12) (pi_1 s11) (pi_1 s10) (pi_1 s9) (pi_1 s8)
-    (pi_1 s7) (pi_1 s6) (pi_1 s5) (pi_1 s4) (pi_1 s3) (pi_1 s2) (pi_1 s1) (pi_1 s0))%prod.
+    (\pi_1 s15) (\pi_1 s14) (\pi_1 s13) (\pi_1 s12) (\pi_1 s11) (\pi_1 s10) (\pi_1 s9) (\pi_1 s8)
+    (\pi_1 s7) (\pi_1 s6) (\pi_1 s5) (\pi_1 s4) (\pi_1 s3) (\pi_1 s2) (\pi_1 s1) (\pi_1 s0)).
 
 End nat0. (* Word.W128.convert.from.nat0 *)
 
@@ -969,29 +969,29 @@ Proof.
   intro n.
   lemma step
     : forall (m : Nat0.Fast) (k : Nat.Fast) (t : Nat0.Fast),
-        t = ((pi_2 (Byte.split.nat0.fast m))%prod %. k)%nat0_fast ->
-        Byte.append.nat0.fast t (pi_1 (Byte.split.nat0.fast m))%prod
+        t = ((\pi_2 (Byte.split.nat0.fast m)) %. k)%nat0_fast ->
+        Byte.append.nat0.fast t (\pi_1 (Byte.split.nat0.fast m))
         = (m %. (k * Byte.modulus)%nat_fast)%nat0_fast.
   {
     intros m k t e.
     leibniz &e in |- *.
     ipso (Byte.Law.conversion.nat0.fast.reduction.propagation &m &k).
   }
-  let r0 := (pi_2 (Byte.split.nat0.fast &n))%prod.
-  let r1 := (pi_2 (Byte.split.nat0.fast &r0))%prod.
-  let r2 := (pi_2 (Byte.split.nat0.fast &r1))%prod.
-  let r3 := (pi_2 (Byte.split.nat0.fast &r2))%prod.
-  let r4 := (pi_2 (Byte.split.nat0.fast &r3))%prod.
-  let r5 := (pi_2 (Byte.split.nat0.fast &r4))%prod.
-  let r6 := (pi_2 (Byte.split.nat0.fast &r5))%prod.
-  let r7 := (pi_2 (Byte.split.nat0.fast &r6))%prod.
-  let r8 := (pi_2 (Byte.split.nat0.fast &r7))%prod.
-  let r9 := (pi_2 (Byte.split.nat0.fast &r8))%prod.
-  let r10 := (pi_2 (Byte.split.nat0.fast &r9))%prod.
-  let r11 := (pi_2 (Byte.split.nat0.fast &r10))%prod.
-  let r12 := (pi_2 (Byte.split.nat0.fast &r11))%prod.
-  let r13 := (pi_2 (Byte.split.nat0.fast &r12))%prod.
-  let r14 := (pi_2 (Byte.split.nat0.fast &r13))%prod.
+  let r0 := (\pi_2 (Byte.split.nat0.fast &n)).
+  let r1 := (\pi_2 (Byte.split.nat0.fast &r0)).
+  let r2 := (\pi_2 (Byte.split.nat0.fast &r1)).
+  let r3 := (\pi_2 (Byte.split.nat0.fast &r2)).
+  let r4 := (\pi_2 (Byte.split.nat0.fast &r3)).
+  let r5 := (\pi_2 (Byte.split.nat0.fast &r4)).
+  let r6 := (\pi_2 (Byte.split.nat0.fast &r5)).
+  let r7 := (\pi_2 (Byte.split.nat0.fast &r6)).
+  let r8 := (\pi_2 (Byte.split.nat0.fast &r7)).
+  let r9 := (\pi_2 (Byte.split.nat0.fast &r8)).
+  let r10 := (\pi_2 (Byte.split.nat0.fast &r9)).
+  let r11 := (\pi_2 (Byte.split.nat0.fast &r10)).
+  let r12 := (\pi_2 (Byte.split.nat0.fast &r11)).
+  let r13 := (\pi_2 (Byte.split.nat0.fast &r12)).
+  let r14 := (\pi_2 (Byte.split.nat0.fast &r13)).
   let k1 := Byte.modulus.
   let k2 := (&k1 * Byte.modulus)%nat_fast.
   let k3 := (&k2 * Byte.modulus)%nat_fast.

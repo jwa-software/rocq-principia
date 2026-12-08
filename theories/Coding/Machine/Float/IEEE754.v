@@ -3481,12 +3481,12 @@ Definition totalOrder := fun (x : T) (y : T) .
   match field.sign a, field.sign b with
   | Bit.Zero, Bit.Zero =>
       Product.compare Nat0.Fast.compare Nat0.Fast.compare
-        (Product.introduction (field.exponent a) (field.significand.trailing a))
-        (Product.introduction (field.exponent b) (field.significand.trailing b))
+        ((field.exponent a) \product (field.significand.trailing a))
+        ((field.exponent b) \product (field.significand.trailing b))
   | Bit.One, Bit.One =>
       Product.compare Nat0.Fast.compare Nat0.Fast.compare
-        (Product.introduction (field.exponent b) (field.significand.trailing b))
-        (Product.introduction (field.exponent a) (field.significand.trailing a))
+        ((field.exponent b) \product (field.significand.trailing b))
+        ((field.exponent a) \product (field.significand.trailing a))
   | Bit.Zero, Bit.One => Comparison.Greater
   | Bit.One, Bit.Zero => Comparison.Less
   end.
@@ -3828,8 +3828,8 @@ Definition square := fun (m : Rounding) (x : T) .
       | Nat0.Fast.Zero       => x
       | Nat0.Fast.Positive b =>
           match Nat0.Fast.root.square.nat.fast (scale (ex - k - k)%b * b)%nat_fast with
-          | Product.introduction q Nat0.Fast.Zero => round m 0%bit q Nat.Fast.Unity k
-          | Product.introduction q (Nat0.Fast.Positive _) =>
+          | q \product Nat0.Fast.Zero => round m 0%bit q Nat.Fast.Unity k
+          | q \product (Nat0.Fast.Positive _) =>
               round m 0%bit (Nat0.Fast.Positive 10%nat_fast * q + 1)%nat0_fast 10%nat_fast k
           end
       end
@@ -9696,8 +9696,8 @@ Proof.
         lemma unfolded
           : root.square &m &x
             = match Nat0.Fast.root.square.nat.fast (scale (&ex - &k - &k)%b * &b)%nat_fast with
-              | Product.introduction q Nat0.Fast.Zero => round &m 0%bit q Nat.Fast.Unity &k
-              | Product.introduction q (Nat0.Fast.Positive _) =>
+              | q \product Nat0.Fast.Zero => round &m 0%bit q Nat.Fast.Unity &k
+              | q \product (Nat0.Fast.Positive _) =>
                   round &m 0%bit (Nat0.Fast.Positive 10%nat_fast * q + 1)%nat0_fast 10%nat_fast &k
               end.
         {
@@ -10270,7 +10270,7 @@ Local Lemma order
                       Nat.Fast.Unity
                       (Nat0.Fast.Positive p - F.bias - F.width.significand.trailing)%b)
       -> Product.compare Nat0.Fast.compare Nat0.Fast.compare
-          (Product.introduction E1 T1) (Product.introduction E2 T2)
+          (E1 \product T1) (E2 \product T2)
         = Comparison.Less
       -> (q1 < q2)%q.
 Proof.
@@ -10580,7 +10580,7 @@ Local Lemma reversal
                       Nat.Fast.Unity
                       (Nat0.Fast.Positive p - F.bias - F.width.significand.trailing)%b)
       -> Product.compare Nat0.Fast.compare Nat0.Fast.compare
-          (Product.introduction E1 T1) (Product.introduction E2 T2)
+          (E1 \product T1) (E2 \product T2)
         = Comparison.Less
       -> (q2 < q1)%q.
 Proof.
@@ -10872,11 +10872,9 @@ Proof.
     match (field.sign (convert.into.bits &y)) with | | end |- sy.
   - match
       (Product.compare Nat0.Fast.compare Nat0.Fast.compare
-        (Product.introduction
-          (field.exponent (convert.into.bits &x))
+        ((field.exponent (convert.into.bits &x)) \product
           (field.significand.trailing (convert.into.bits &x)))
-        (Product.introduction
-          (field.exponent (convert.into.bits &y))
+        ((field.exponent (convert.into.bits &y)) \product
           (field.significand.trailing (convert.into.bits &y))))
       with | | | end |- c.
     + quod idem est.
@@ -10921,11 +10919,9 @@ Proof.
   - quod idem est.
   - match
       (Product.compare Nat0.Fast.compare Nat0.Fast.compare
-        (Product.introduction
-          (field.exponent (convert.into.bits &y))
+        ((field.exponent (convert.into.bits &y)) \product
           (field.significand.trailing (convert.into.bits &y)))
-        (Product.introduction
-          (field.exponent (convert.into.bits &x))
+        ((field.exponent (convert.into.bits &x)) \product
           (field.significand.trailing (convert.into.bits &x))))
       with | | | end |- c.
     + quod idem est.
@@ -11106,8 +11102,8 @@ Proof.
         Assert (Representation.test.bounds.payload n)
         -> ~ (Nat.Fast.compare q (F.bias :: 1)%nat_fast = Comparison.Less)
         -> Product.compare Nat0.Fast.compare Nat0.Fast.compare
-            (Product.introduction (Nat0.Fast.Positive (F.bias :: 1)%nat_fast) 0%nat0_fast)
-            (Product.introduction (Nat0.Fast.Positive q) n)
+            ((Nat0.Fast.Positive (F.bias :: 1)%nat_fast) \product 0%nat0_fast)
+            ((Nat0.Fast.Positive q) \product n)
           = Comparison.Less.
   {
     intros q n a l.
@@ -11168,8 +11164,8 @@ Proof.
         Assert (Representation.test.bounds.payload n)
         -> ~ (Nat.Fast.compare q (F.bias :: 1)%nat_fast = Comparison.Less)
         -> Product.compare Nat0.Fast.compare Nat0.Fast.compare
-            (Product.introduction (Nat0.Fast.Positive (F.bias :: 1)%nat_fast) 0%nat0_fast)
-            (Product.introduction (Nat0.Fast.Positive q) n)
+            ((Nat0.Fast.Positive (F.bias :: 1)%nat_fast) \product 0%nat0_fast)
+            ((Nat0.Fast.Positive q) \product n)
           = Comparison.Less.
   {
     intros q n a l.
@@ -11396,8 +11392,8 @@ Proof.
     : forall (p : Nat.Fast) (t : Nat0.Fast) (u : Nat0.Fast),
         Nat.Fast.compare p (F.bias :: 1)%nat_fast = Comparison.Less
         -> Product.compare Nat0.Fast.compare Nat0.Fast.compare
-            (Product.introduction (Nat0.Fast.Positive p) t)
-            (Product.introduction (Nat0.Fast.Positive (F.bias :: 1)%nat_fast) u)
+            ((Nat0.Fast.Positive p) \product t)
+            ((Nat0.Fast.Positive (F.bias :: 1)%nat_fast) \product u)
           = Comparison.Less.
   {
     intros p t u l.
@@ -11484,8 +11480,8 @@ Proof.
     : forall (p : Nat.Fast) (t : Nat0.Fast) (u : Nat0.Fast),
         Nat.Fast.compare p (F.bias :: 1)%nat_fast = Comparison.Less
         -> Product.compare Nat0.Fast.compare Nat0.Fast.compare
-            (Product.introduction (Nat0.Fast.Positive p) t)
-            (Product.introduction (Nat0.Fast.Positive (F.bias :: 1)%nat_fast) u)
+            ((Nat0.Fast.Positive p) \product t)
+            ((Nat0.Fast.Positive (F.bias :: 1)%nat_fast) \product u)
           = Comparison.Less.
   {
     intros p t u l.

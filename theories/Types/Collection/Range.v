@@ -27,7 +27,6 @@ From Principia Require Import Types.Typeclass.Ordered.
 Local Unset Elimination Schemes.
 
 Local Open Scope principia_bool_scope.
-Local Open Scope principia_product_scope.
 
 Module Range. (* Range *)
 
@@ -112,11 +111,11 @@ Definition advance := fun {A : Type} (step : A -> A) (n : Nat0.Fast) (a : A) .
  *)
 Definition next := fun {A : Type} (step : A -> A) (s : A \Product Nat0.Fast \Product Nat.Fast) .
   match s with
-  | ((a, Nat0.Fast.Zero), _) => None
-  | ((a, Nat0.Fast.Positive k), d) =>
-      Some (a,
-        ((advance step (Nat0.Fast.Positive d) a,
-          Nat0.Fast.sub.saturating (Nat0.Fast.Positive k) (Nat0.Fast.Positive d)),
+  | ((a \product Nat0.Fast.Zero) \product _) => None
+  | ((a \product (Nat0.Fast.Positive k)) \product d) =>
+      Some (a \product
+        (((advance step (Nat0.Fast.Positive d) a) \product
+          (Nat0.Fast.sub.saturating (Nat0.Fast.Positive k) (Nat0.Fast.Positive d))) \product
         d))
   end.
 
@@ -128,14 +127,14 @@ Theorem wf
   : forall {A : Type} (step : A -> A),
       WF (fun (s' : A \Product Nat0.Fast \Product Nat.Fast)
         (s : A \Product Nat0.Fast \Product Nat.Fast) .
-            forsome (a : A), next step s = Some (a, s')).
+            forsome (a : A), next step s = Some (a \product s')).
 Proof.
   intros A step.
   lemma decrease
     : forall (s' : &A \Product Nat0.Fast \Product Nat.Fast)
         (s : &A \Product Nat0.Fast \Product Nat.Fast),
-        (forsome (a : &A), next &step s = Some (a, s')) ->
-        (pi_2 (pi_1 s') < pi_2 (pi_1 s))%nat0_fast.
+        (forsome (a : &A), next &step s = Some (a \product s')) ->
+        (\pi_2 (\pi_1 s') < \pi_2 (\pi_1 s))%nat0_fast.
   {
     intros s' s h.
     match &h with | a e end.
@@ -145,7 +144,7 @@ Proof.
     - ex &e quodlibet.
     - simpl next in &e.
       let proof same := Option.Law.some.injectivity &e.
-      congru pi_2, &same |- later.
+      congru \pi_2, &same |- later.
       simpl in &later.
       leibniz <- &later in |- *.
       simpl in |- *.
@@ -177,29 +176,29 @@ Proof.
     : forall (b : Nat0.Fast),
         Accessible (<)%nat0_fast b ->
         forall (s : &A \Product Nat0.Fast \Product Nat.Fast),
-          (pi_2 (pi_1 s) < b)%nat0_fast ->
+          (\pi_2 (\pi_1 s) < b)%nat0_fast ->
           Accessible
             (fun (s' : &A \Product Nat0.Fast \Product Nat.Fast)
               (s : &A \Product Nat0.Fast \Product Nat.Fast) .
-              forsome (a : &A), next &step s = Some (a, s'))
+              forsome (a : &A), next &step s = Some (a \product s'))
             s.
   {
     lemma descent
       : Induction.Step (<)%nat0_fast
           (fun (b : Nat0.Fast) .
             forall (s : &A \Product Nat0.Fast \Product Nat.Fast),
-              (pi_2 (pi_1 s) < b)%nat0_fast ->
+              (\pi_2 (\pi_1 s) < b)%nat0_fast ->
               Accessible
                 (fun (s' : &A \Product Nat0.Fast \Product Nat.Fast)
                   (s : &A \Product Nat0.Fast \Product Nat.Fast) .
-                  forsome (a : &A), next &step s = Some (a, s'))
+                  forsome (a : &A), next &step s = Some (a \product s'))
                 s).
     {
       intros b recurse s r.
       let proof facto := Accessible.introduction
         (fun (y : A \Product Nat0.Fast \Product Nat.Fast)
-            (h : forsome (a : A), next step s = Some (a, y)) .
-          recurse (pi_2 (pi_1 s)) r y (decrease y s h)).
+            (h : forsome (a : A), next step s = Some (a \product y)) .
+          recurse (\pi_2 (\pi_1 s)) r y (decrease y s h)).
       ipso facto.
     }
     intros b a.
@@ -209,8 +208,9 @@ Proof.
             fun (s : A \Product Nat0.Fast \Product Nat.Fast) .
               Accessible.introduction
                 (fun (y : A \Product Nat0.Fast \Product Nat.Fast)
-                    (h : forsome (a : A), next step s = Some (a, y)) .
-                  reach (pi_2 (pi_1 s)) (WF.accessibility (pi_2 (pi_1 s))) y (decrease y s h)) |}.
+                    (h : forsome (a : A), next step s = Some (a \product y)) .
+                  reach (\pi_2 (\pi_1 s)) (WF.accessibility (\pi_2 (\pi_1 s))) y
+                    (decrease y s h)) |}.
 Defined.
 
 (* The walk as an iterator. A [Definition], not an instance: an instance would make every
@@ -235,7 +235,7 @@ Definition list :=
   fun {A : Type} {step : A -> A} {steps : A -> A -> Nat0.Fast} {compare : A -> A -> Comparison}
     (r : Range step steps compare) .
     List.convert.from.iterator (I := iterator step)
-      ((inferior r, steps (inferior r) (superior r)), stride r).
+      (((inferior r) \product (steps (inferior r) (superior r))) \product (stride r)).
 
 End into. (* Range.convert.into *)
 
@@ -277,7 +277,7 @@ Instance Range_iterable
   fun (A : Type) (step : A -> A) (steps : A -> A -> Nat0.Fast) (compare : A -> A -> Comparison) .
     ({| Iterable.State := A \Product Nat0.Fast \Product Nat.Fast
       ; Iterable.seed :=
-          fun (r : Range step steps compare) . ((inferior r, steps (inferior r) (superior r)), stride r)
+          fun (r : Range step steps compare) . (((inferior r) \product (steps (inferior r) (superior r))) \product (stride r))
       ; Iterable.iterator := iterator step |}).
 
 Module Law. (* Range.Law *)
@@ -286,13 +286,13 @@ Module conversion. (* Range.Law.conversion *)
 
 Module iterator. (* Range.Law.conversion.iterator *)
 
-(* From the state [((c, k), d)] the walk gives [c] advanced by the multiples of [d] below
- * [k]. Each element spends [d] of the [k] steps, so the proof recurses on [k].
+(* From the state [(c \product k) \product d] the walk gives [c] advanced by the multiples of
+ * [d] below [k]. Each element spends [d] of the [k] steps, so the proof recurses on [k].
  *)
 (* Range.Law.conversion.iterator.membership *)
 Theorem membership
   : forall {A : Type} (step : A -> A) (x : A) (k : Nat0.Fast) (c : A) (d : Nat.Fast),
-      List.Contains x (List.convert.from.iterator (I := iterator step) ((c, k), d))
+      List.Contains x (List.convert.from.iterator (I := iterator step) ((c \product k) \product d))
       <-> forsome (j : Nat0.Fast),
             (j * Nat0.Fast.Positive d < k)%nat0_fast
             /\ x = advance step (j * Nat0.Fast.Positive d)%nat0_fast c.
@@ -477,7 +477,8 @@ Proof.
     : Induction.Step (<)%nat0_fast
         (fun (k : Nat0.Fast) .
           forall (c : &A) (d : Nat.Fast),
-            List.Contains &x (List.convert.from.iterator (I := iterator &step) ((c, k), d))
+            List.Contains &x
+              (List.convert.from.iterator (I := iterator &step) ((c \product k) \product d))
             <-> forsome (j : Nat0.Fast),
                   (j * Nat0.Fast.Positive d < k)%nat0_fast
                   /\ &x = advance &step (j * Nat0.Fast.Positive d)%nat0_fast c).
@@ -485,7 +486,8 @@ Proof.
     intros k recurse c d.
     match &k with | | p end.
     - leibniz
-        (List.Law.conversion.iterator.exhaustion (I := iterator &step) ((&c, Nat0.Fast.Zero), &d)
+        (List.Law.conversion.iterator.exhaustion (I := iterator &step)
+          ((&c \product Nat0.Fast.Zero) \product &d)
           (Identity.reflexivity _))
         in |- *.
       divide et impera.
@@ -497,9 +499,9 @@ Proof.
         ex (&nothing _ &below) quodlibet.
     - leibniz
         (List.Law.conversion.iterator.recurrence (I := iterator &step)
-          ((&c, Nat0.Fast.Positive &p), &d) &c
-          ((advance &step (Nat0.Fast.Positive &d) &c,
-            Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) (Nat0.Fast.Positive &d)), &d)
+          ((&c \product (Nat0.Fast.Positive &p)) \product &d) &c
+          (((advance &step (Nat0.Fast.Positive &d) &c) \product
+            (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) (Nat0.Fast.Positive &d))) \product &d)
           (Identity.reflexivity _))
         in |- *.
       let proof ih :=
@@ -730,7 +732,7 @@ Definition list :=
   fun {A : Type} {step : A -> A} {steps : A -> A -> Nat0.Fast} {compare : A -> A -> Comparison}
     (r : Inclusive step steps compare) .
     List.convert.from.iterator (I := Range.iterator step)
-      ((inferior r, (steps (inferior r) (superior r) + 1)%nat0_fast), stride r).
+      (((inferior r) \product (steps (inferior r) (superior r) + 1)%nat0_fast) \product (stride r)).
 
 End into. (* Range.Inclusive.convert.into *)
 
@@ -773,7 +775,8 @@ Instance Range_Inclusive_iterable
     ({| Iterable.State := A \Product Nat0.Fast \Product Nat.Fast
       ; Iterable.seed :=
           fun (r : Inclusive step steps compare) .
-            ((inferior r, (steps (inferior r) (superior r) + 1)%nat0_fast), stride r)
+            (((inferior r) \product (steps (inferior r) (superior r) + 1)%nat0_fast) \product
+              (stride r))
       ; Iterable.iterator := Range.iterator step |}).
 
 Module Law. (* Range.Inclusive.Law *)

@@ -32,7 +32,6 @@ Module Date. (* Date *)
  *)
 Local Open Scope principia_nat0_fast_scope.
 Local Open Scope principia_nat_fast_decimal_scope.
-Local Open Scope principia_product_scope.
 
 Abbreviation Year := Nat.Fast (only parsing).
 Abbreviation Day := Nat.Fast (only parsing).
@@ -272,7 +271,7 @@ Module at'. (* Date.div.clamped.at' *)
 (* [Nat0.Fast -> Nat.Fast -> Product Nat0.Fast Nat0.Fast] *)
 Definition three := fun (r : Nat0.Fast) (d : Nat.Fast) .
   let quotient := Nat0.Fast.min (r /. d) 3 in
-  (quotient, Nat0.Fast.sub.saturating r (quotient * d)).
+  (quotient \product (Nat0.Fast.sub.saturating r (quotient * d))).
 
 End at'. (* Date.div.clamped.at' *)
 
@@ -286,12 +285,12 @@ End clamped. (* Date.div.clamped *)
 (* [Days -> Product Nat0.Fast Days] *)
 Definition year := fun (n : Days) .
   let centuries := div.clamped.at'.three (n %. days.in'.quadricentennium) days.in'.century in
-  let years := div.clamped.at'.three (pi_2 centuries %. days.in'.quadrennium) days.in'.year.common in
-  ((years.in'.quadricentennium * (n /. days.in'.quadricentennium))
-    + (years.in'.century * pi_1 centuries)
-    + (years.in'.quadrennium * (pi_2 centuries /. days.in'.quadrennium))
-    + pi_1 years,
-    pi_2 years).
+  let years := div.clamped.at'.three (\pi_2 centuries %. days.in'.quadrennium) days.in'.year.common in
+  (((years.in'.quadricentennium * (n /. days.in'.quadricentennium))
+    + (years.in'.century * \pi_1 centuries)
+    + (years.in'.quadrennium * (\pi_2 centuries /. days.in'.quadrennium))
+    + \pi_1 years) \product
+    \pi_2 years).
 
 End div. (* Date.div *)
 
@@ -347,7 +346,8 @@ Definition calendar := fun (y : Year) (days : Days) .
             end
         end
     end in
-  (month, Nat0.Fast.successor (Nat0.Fast.sub.saturating days (days.before.month y month))).
+  (month \product
+    (Nat0.Fast.successor (Nat0.Fast.sub.saturating days (days.before.month y month)))).
 
 Module month. (* Date.month *)
 
@@ -365,7 +365,7 @@ Module after. (* Date.month.after *)
 (* Date.month.after.days *)
 (* [Year -> Days -> Month] *)
 Definition days := fun (y : Year) (days : Days) .
-  pi_1 (calendar y days).
+  \pi_1 (calendar y days).
 
 End after. (* Date.month.after *)
 
@@ -400,7 +400,7 @@ Module after. (* Date.day.after *)
 (* Date.day.after.days *)
 (* [Year -> Days -> Day] *)
 Definition days := fun (y : Year) (days : Days) .
-  pi_2 (calendar y days).
+  \pi_2 (calendar y days).
 
 End after. (* Date.day.after *)
 
@@ -1800,7 +1800,7 @@ End ordinal. (* Date.Law.calendar.ordinal *)
 Theorem inversion
   : forall (y : Year) (m : Month) (d : Day),
       Assert (test.valid y m d)
-      -> calendar y (days.before.month y m + Nat0.Fast.sub.saturating d 1) = (m, d).
+      -> calendar y (days.before.month y m + Nat0.Fast.sub.saturating d 1) = (m \product d).
 Proof.
   intros y m d a.
   simpl test.valid in &a.
@@ -1904,9 +1904,9 @@ Proof.
   }
   lemma pair
     : calendar y (c + s)
-      = (month.after.days y (c + s),
-        Nat0.Fast.successor
-          (Nat0.Fast.sub.saturating (c + s) (days.before.month y (month.after.days y (c + s))))).
+      = ((month.after.days y (c + s)) \product
+        (Nat0.Fast.successor
+          (Nat0.Fast.sub.saturating (c + s) (days.before.month y (month.after.days y (c + s)))))).
   {
     quod idem est.
   }
@@ -1974,8 +1974,8 @@ Module remainder. (* Date.Law.division.clamped.remainder *)
 Lemma boundedness
   : forall (r : Nat0.Fast) (d : Nat.Fast),
       r < (4 * d) + 1
-      -> pi_2 (div.clamped.at'.three r d) < d
-        \/ (r = 4 * d /\ pi_2 (div.clamped.at'.three r d) = d /\ pi_1 (div.clamped.at'.three r d) = 3).
+      -> \pi_2 (div.clamped.at'.three r d) < d
+        \/ (r = 4 * d /\ \pi_2 (div.clamped.at'.three r d) = d /\ \pi_1 (div.clamped.at'.three r d) = 3).
 Proof.
   intros r d h.
   lemma discreteness : forall (x : Nat0.Fast) (y : Nat0.Fast), x < y + 1 -> x <= y.
@@ -2099,7 +2099,7 @@ Module dividend. (* Date.Law.division.clamped.dividend *)
 (* Date.Law.division.clamped.dividend.reconstruction *)
 Lemma reconstruction
   : forall (r : Nat0.Fast) (d : Nat.Fast),
-      (pi_1 (div.clamped.at'.three r d) * d) + pi_2 (div.clamped.at'.three r d) = r.
+      (\pi_1 (div.clamped.at'.three r d) * d) + \pi_2 (div.clamped.at'.three r d) = r.
 Proof.
   intros r d.
   simpl div.clamped.at'.three in |- *.
@@ -2158,7 +2158,7 @@ End dividend. (* Date.Law.division.clamped.dividend *)
 Module quotient. (* Date.Law.division.clamped.quotient *)
 
 (* Date.Law.division.clamped.quotient.boundedness *)
-Lemma boundedness : forall (r : Nat0.Fast) (d : Nat.Fast), pi_1 (div.clamped.at'.three r d) <= 3.
+Lemma boundedness : forall (r : Nat0.Fast) (d : Nat.Fast), \pi_1 (div.clamped.at'.three r d) <= 3.
 Proof.
   intros r d.
   simpl div.clamped.at'.three in |- *.
@@ -2179,7 +2179,7 @@ Module year. (* Date.Law.division.year *)
 (* Date.Law.division.year.boundedness *)
 Theorem boundedness
   : forall (n : Days),
-      pi_2 (div.year n) < days.in'.year (Nat0.Fast.successor (pi_1 (div.year n))).
+      \pi_2 (div.year n) < days.in'.year (Nat0.Fast.successor (\pi_1 (div.year n))).
 Proof.
   intro n.
   lemma absorption : forall (k : Nat.Fast) (a : Nat0.Fast) (b : Nat0.Fast), ((k * a) + b) %. k = b %. k.
@@ -2222,14 +2222,14 @@ Proof.
     quod idem est.
   }
   lemma facto
-    : pi_2 (div.clamped.at'.three (pi_2 (div.clamped.at'.three (n %. 146097) 36524) %. 1461) 365)
+    : \pi_2 (div.clamped.at'.three (\pi_2 (div.clamped.at'.three (n %. 146097) 36524) %. 1461) 365)
       < days.in'.year
           (Nat0.Fast.successor
             ((400 * (n /. 146097))
-                + (100 * pi_1 (div.clamped.at'.three (n %. 146097) 36524))
-                + (4 * (pi_2 (div.clamped.at'.three (n %. 146097) 36524) /. 1461))
-                + pi_1
-                    (div.clamped.at'.three (pi_2 (div.clamped.at'.three (n %. 146097) 36524) %. 1461) 365))).
+                + (100 * \pi_1 (div.clamped.at'.three (n %. 146097) 36524))
+                + (4 * (\pi_2 (div.clamped.at'.three (n %. 146097) 36524) /. 1461))
+                + \pi_1
+                    (div.clamped.at'.three (\pi_2 (div.clamped.at'.three (n %. 146097) 36524) %. 1461) 365))).
   {
     let proof bounded400 := division_remainder_boundedness &n 146097%nat_fast_decimal.
     let proof clamped100 :=
@@ -2240,18 +2240,18 @@ Proof.
     let proof r400 := &r400.
     let C := div.clamped.at'.three r400 36524 in &clamped100 |- *.
     let proof C := &C.
-    let r100 := pi_2 C in &clamped100 |- *.
+    let r100 := \pi_2 C in &clamped100 |- *.
     let proof r100 := &r100.
-    let c := pi_1 C in &clamped100 |- *.
+    let c := \pi_1 C in &clamped100 |- *.
     let proof c := &c.
     let proof e4 := division_dividend_reconstruction &r100 1461%nat_fast_decimal.
     let proof bounded4 := division_remainder_boundedness &r100 1461%nat_fast_decimal.
     let proof clamped4 := division.clamped.remainder.boundedness (r100 %. 1461) 365 &bounded4.
     let Y := div.clamped.at'.three (r100 %. 1461) 365 in &clamped4 |- *.
     let proof Y := &Y.
-    let r1 := pi_2 Y in &clamped4 |- *.
+    let r1 := \pi_2 Y in &clamped4 |- *.
     let proof r1 := &r1.
-    let c1 := pi_1 Y in &clamped4 |- *.
+    let c1 := \pi_1 Y in &clamped4 |- *.
     let proof c1 := &c1.
     let q4 := r100 /. 1461 in &e4 |- *.
     let proof q4 := &q4.
@@ -2439,7 +2439,7 @@ Qed.
 (* Date.Law.division.year.reconstruction *)
 Theorem reconstruction
   : forall (n : Days),
-      days.before.year (Nat0.Fast.successor (pi_1 (div.year n))) + pi_2 (div.year n) = n.
+      days.before.year (Nat0.Fast.successor (\pi_1 (div.year n))) + \pi_2 (div.year n) = n.
 Proof.
   intro n.
   lemma scaled : forall (k : Nat.Fast) (a : Nat0.Fast) (b : Nat0.Fast), a <= b -> a * k <= b * k.
@@ -2489,14 +2489,14 @@ Proof.
   }
   lemma facto
     : let C := div.clamped.at'.three (n %. days.in'.quadricentennium) days.in'.century in
-      let Y := div.clamped.at'.three (pi_2 C %. days.in'.quadrennium) days.in'.year.common in
+      let Y := div.clamped.at'.three (\pi_2 C %. days.in'.quadrennium) days.in'.year.common in
       days.before.year
         (Nat0.Fast.successor
           ((years.in'.quadricentennium * (n /. days.in'.quadricentennium))
-              + (years.in'.century * pi_1 C)
-              + (years.in'.quadrennium * (pi_2 C /. days.in'.quadrennium))
-              + pi_1 Y))
-        + pi_2 Y
+              + (years.in'.century * \pi_1 C)
+              + (years.in'.quadrennium * (\pi_2 C /. days.in'.quadrennium))
+              + \pi_1 Y))
+        + \pi_2 Y
       = n.
   {
     intros C Y.
@@ -2513,9 +2513,9 @@ Proof.
     let proof q400 := &q400.
     let r400 := n %. days.in'.quadricentennium in &e400, &rc, &bc.
     let proof r400 := &r400.
-    let c := pi_1 C in &rc, &qc, &bc |- *.
+    let c := \pi_1 C in &rc, &qc, &bc |- *.
     let proof c := &c.
-    let r100 := pi_2 C in &rc, &bc, &Y |- *.
+    let r100 := \pi_2 C in &rc, &bc, &Y |- *.
     let proof r100 := &r100.
     let proof e4 := division_dividend_reconstruction &r100 days.in'.quadrennium.
     let proof bounded4 := division_remainder_boundedness &r100 days.in'.quadrennium.
@@ -2528,9 +2528,9 @@ Proof.
     let proof q4 := &q4.
     let r4 := r100 %. days.in'.quadrennium in &e4, &ry.
     let proof r4 := &r4.
-    let c1 := pi_1 Y in &ry, &qy |- *.
+    let c1 := \pi_1 Y in &ry, &qy |- *.
     let proof c1 := &c1.
-    let r1 := pi_2 Y in &ry |- *.
+    let r1 := \pi_2 Y in &ry |- *.
     let proof r1 := &r1.
     rm &C &Y &bounded400 &bounded4.
     lemma century_bounded : r100 <= days.in'.century.
@@ -2753,8 +2753,8 @@ Module from. (* Date.convert.from *)
 (* Date.convert.from.days *)
 (* [Days -> Date] *)
 Definition days := fun (n : Days) .
-  let y := Nat0.Fast.successor (pi_1 (div.year n)) in
-  let days := pi_2 (div.year n) in
+  let y := Nat0.Fast.successor (\pi_1 (div.year n)) in
+  let days := \pi_2 (div.year n) in
   Date.introduction y
     (month.after.days y days)
     (day.after.days y days)
@@ -2974,7 +2974,7 @@ Proof.
     ipso (modus aequans (Assert.Law.specification _), &checked).
   }
   lemma located
-    : calendar y (Nat0.Fast.sub.saturating (day.of'.year X) 1) = (m, d).
+    : calendar y (Nat0.Fast.sub.saturating (day.of'.year X) 1) = (m \product d).
   {
     lemma days
       : Nat0.Fast.sub.saturating (day.of'.year X) 1 = days.before.month y m + Nat0.Fast.sub.saturating d 1.
@@ -3370,8 +3370,8 @@ Theorem retraction : forall (n : Days), day.number (convert.from.days n) = n.
 Proof.
   intro n.
   lemma facto
-    : let y := Nat0.Fast.successor (pi_1 (div.year n)) in
-      let days := pi_2 (div.year n) in
+    : let y := Nat0.Fast.successor (\pi_1 (div.year n)) in
+      let days := \pi_2 (div.year n) in
       (days.before.year y + days.before.month y (month.after.days y days))
         + Nat0.Fast.sub.saturating (day.after.days y days) 1
       = n.

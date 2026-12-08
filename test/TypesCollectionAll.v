@@ -78,7 +78,7 @@ Example types_collection_all_delivers_list_heterogeneous
 
 Example types_collection_all_delivers_list_heterogeneous_convert_from_product
   : List.Heterogeneous (Nat0 :: Bool :: [])%list
-  := List.Heterogeneous.convert.from.product (Product.introduction Nat0.Zero Bool.true).
+  := List.Heterogeneous.convert.from.product (Nat0.Zero \product Bool.true).
 
 Example types_collection_all_delivers_list_heterogeneous_get
   : forall (types : List Type) (x : List.Heterogeneous types) (i : Nat0),
@@ -104,7 +104,7 @@ Example types_collection_all_delivers_list_heterogeneous_boundary
 Example types_collection_all_delivers_list_heterogeneous_splitting
   : forall (types1 : List Type) (types2 : List Type)
       (x : List.Heterogeneous types1) (y : List.Heterogeneous types2),
-      List.Heterogeneous.split (List.Heterogeneous.concat x y) = Product.introduction x y
+      List.Heterogeneous.split (List.Heterogeneous.concat x y) = (x \product y)
   := @List.Heterogeneous.Law.splitting.inversion.concatenation.
 
 Example types_collection_all_delivers_list_heterogeneous_concatenation
@@ -180,7 +180,7 @@ Example types_collection_all_computes_list_nth
 
 Example types_collection_all_computes_list_split_at
   : List.split.at' 2%nat0_fast_decimal (7%n0 :: 8%n0 :: 9%n0 :: [])%list
-    = Product.introduction (7%n0 :: 8%n0 :: [])%list (9%n0 :: [])%list
+    = ((7%n0 :: 8%n0 :: [])%list \product (9%n0 :: [])%list)
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_list_replicate
@@ -684,16 +684,16 @@ Example types_collection_all_countdown_next
   := fun (n : Nat0) .
       match n with
       | Nat0.Zero                       => None
-      | Nat0.Positive Nat.One           => Some (n, Nat0.Zero)%prod
-      | Nat0.Positive (Nat.Successor m) => Some (n, Nat0.Positive m)%prod
+      | Nat0.Positive Nat.One           => Some (n \product Nat0.Zero)
+      | Nat0.Positive (Nat.Successor m) => Some (n \product (Nat0.Positive m))
       end.
 
 Example types_collection_all_countdown_wf
   : WF (fun (s' : Nat0) (s : Nat0) .
-          forsome (a : Nat0), types_collection_all_countdown_next s = Some (a, s')%prod).
+          forsome (a : Nat0), types_collection_all_countdown_next s = Some (a \product s')).
 Proof.
   let R := fun (s' : Nat0) (s : Nat0) .
-    forsome (a : Nat0), types_collection_all_countdown_next s = Some (a, s')%prod.
+    forsome (a : Nat0), types_collection_all_countdown_next s = Some (a \product s').
   lemma zero : Accessible &R Nat0.Zero.
   {
     lemma below : forall (y : Nat0), &R y Nat0.Zero -> Accessible &R y.
@@ -763,7 +763,7 @@ Example types_collection_all_delivers_list_conversion_iterator_exhaustion
 
 Example types_collection_all_delivers_list_conversion_iterator_recurrence
   : forall (S : Type) (A : Type) (I : Iterator S A) (s : S) (a : A) (s' : S),
-      Iterator.next s = Some (a, s')%prod
+      Iterator.next s = Some (a \product s')
       -> List.convert.from.iterator s = (a :: List.convert.from.iterator s')%list
   := @List.Law.conversion.iterator.recurrence.
 
@@ -776,12 +776,12 @@ Example types_collection_all_delivers_list_conversion_iterator_fuel_sufficiency
   : forall (S : Type) (A : Type) (I : Iterator S A) (B : Type)
       (fuel : Nat.Fast) (f : B -> A -> B) (z : B) (s : S),
       (List.length (List.convert.from.iterator s) < fuel)%nat0_fast
-      -> Iterator.fold.with'.fuel fuel f z s = (Iterator.fold f z s, None)%prod
+      -> Iterator.fold.with'.fuel fuel f z s = ((Iterator.fold f z s) \product None)
   := @List.Law.conversion.iterator.fuel.sufficiency.
 
 Example types_collection_all_delivers_list_wf
   : forall (A : Type),
-      WF (fun (l' : List A) (l : List A) . forsome (a : A), List.pop l = Some (a, l')%prod)
+      WF (fun (l' : List A) (l : List A) . forsome (a : A), List.pop l = Some (a \product l'))
   := @List.wf.
 
 Example types_collection_all_delivers_list_iterator
@@ -928,9 +928,7 @@ Example types_collection_all_computes_tree_bst_pop_minimum
         5%n0
         (Tree.Binary.Node Tree.Binary.Leaf 8%n0 Tree.Binary.Leaf))
     = Some
-        (Product.introduction
-          2%n0
-          (Tree.Binary.Node
+        (2%n0 \product (Tree.Binary.Node
             Tree.Binary.Leaf
             5%n0
             (Tree.Binary.Node Tree.Binary.Leaf 8%n0 Tree.Binary.Leaf)))
@@ -964,7 +962,7 @@ Example types_collection_all_delivers_tree_bst_popping_minimum_absence_specifica
 
 Example types_collection_all_delivers_tree_bst_popping_minimum_membership
   : forall (A : Type) (t : Tree.Binary A) (m : A) (rest : Tree.Binary A),
-      Tree.Bst.pop.minimum t = Some (Product.introduction m rest) ->
+      Tree.Bst.pop.minimum t = Some (m \product rest) ->
       forall (b : A), Tree.Binary.Contains b t <-> b = m \/ Tree.Binary.Contains b rest
   := @Tree.Bst.Law.popping.minimum.membership.
 
@@ -972,13 +970,13 @@ Example types_collection_all_delivers_tree_bst_popping_minimum_minimality
   : forall (A : Type) (lt : A -> A -> Prop),
       (forall (x : A) (y : A) (z : A), lt x y -> lt y z -> lt x z) ->
       forall (t : Tree.Binary A) (m : A) (rest : Tree.Binary A),
-        Tree.Bst.Ordered lt t -> Tree.Bst.pop.minimum t = Some (Product.introduction m rest) ->
+        Tree.Bst.Ordered lt t -> Tree.Bst.pop.minimum t = Some (m \product rest) ->
         Tree.Binary.All (fun (b : A) . lt m b) rest
   := @Tree.Bst.Law.popping.minimum.minimality.
 
 Example types_collection_all_delivers_tree_bst_popping_minimum_preservation
   : forall (A : Type) (lt : A -> A -> Prop) (t : Tree.Binary A) (m : A) (rest : Tree.Binary A),
-      Tree.Bst.Ordered lt t -> Tree.Bst.pop.minimum t = Some (Product.introduction m rest) ->
+      Tree.Bst.Ordered lt t -> Tree.Bst.pop.minimum t = Some (m \product rest) ->
       Tree.Bst.Ordered lt rest
   := @Tree.Bst.Law.popping.minimum.preservation.
 
@@ -1220,9 +1218,7 @@ Example types_collection_all_computes_tree_avl_pop_minimum
       (Tree.Avl.insert Nat0.compare 3%n0
         (Tree.Avl.insert Nat0.compare 2%n0 (Tree.Avl.insert Nat0.compare 1%n0 Tree.Avl.Leaf)))
     = Some
-        (Product.introduction
-          1%n0
-          (Tree.Avl.Node Tree.Avl.Leaf 2%n0
+        (1%n0 \product (Tree.Avl.Node Tree.Avl.Leaf 2%n0
             (Tree.Avl.Node Tree.Avl.Leaf 3%n0 Tree.Avl.Leaf 1%nat0_fast_decimal) 2%nat0_fast_decimal))
   := Identity.reflexivity _.
 
@@ -1269,7 +1265,7 @@ Example types_collection_all_delivers_tree_avl_popping_minimum_absence_specifica
 
 Example types_collection_all_delivers_tree_avl_popping_minimum_membership
   : forall (A : Type) (t : Tree.Avl A) (m : A) (rest : Tree.Avl A),
-      Tree.Avl.pop.minimum t = Some (Product.introduction m rest) ->
+      Tree.Avl.pop.minimum t = Some (m \product rest) ->
       forall (b : A),
         Tree.Binary.Contains b (Tree.Avl.convert.into.tree t) <-> b = m \/ Tree.Binary.Contains b (Tree.Avl.convert.into.tree rest)
   := @Tree.Avl.Law.popping.minimum.membership.
@@ -1278,7 +1274,7 @@ Example types_collection_all_delivers_tree_avl_popping_minimum_minimality
   : forall (A : Type) (lt : A -> A -> Prop),
       (forall (x : A) (y : A) (z : A), lt x y -> lt y z -> lt x z) ->
       forall (t : Tree.Avl A) (m : A) (rest : Tree.Avl A),
-        Tree.Avl.Ordered lt t -> Tree.Avl.pop.minimum t = Some (Product.introduction m rest) ->
+        Tree.Avl.Ordered lt t -> Tree.Avl.pop.minimum t = Some (m \product rest) ->
         Tree.Binary.All (fun (b : A) . lt m b) (Tree.Avl.convert.into.tree rest)
   := @Tree.Avl.Law.popping.minimum.minimality.
 
@@ -1286,24 +1282,24 @@ Example types_collection_all_delivers_tree_avl_popping_minimum_preservation_orde
   : forall (A : Type) (lt : A -> A -> Prop),
       (forall (x : A) (y : A) (z : A), lt x y -> lt y z -> lt x z) ->
       forall (t : Tree.Avl A) (m : A) (rest : Tree.Avl A),
-        Tree.Avl.Ordered lt t -> Tree.Avl.pop.minimum t = Some (Product.introduction m rest) ->
+        Tree.Avl.Ordered lt t -> Tree.Avl.pop.minimum t = Some (m \product rest) ->
         Tree.Avl.Ordered lt rest
   := @Tree.Avl.Law.popping.minimum.preservation.order.
 
 Example types_collection_all_delivers_tree_avl_popping_minimum_preservation_measurement
   : forall (A : Type) (t : Tree.Avl A) (m : A) (rest : Tree.Avl A),
-      Tree.Avl.Measured t -> Tree.Avl.pop.minimum t = Some (Product.introduction m rest) -> Tree.Avl.Measured rest
+      Tree.Avl.Measured t -> Tree.Avl.pop.minimum t = Some (m \product rest) -> Tree.Avl.Measured rest
   := @Tree.Avl.Law.popping.minimum.preservation.measurement.
 
 Example types_collection_all_delivers_tree_avl_popping_minimum_preservation_balance
   : forall (A : Type) (t : Tree.Avl A) (m : A) (rest : Tree.Avl A),
-      Tree.Avl.Measured t -> Tree.Avl.Balanced t -> Tree.Avl.pop.minimum t = Some (Product.introduction m rest) ->
+      Tree.Avl.Measured t -> Tree.Avl.Balanced t -> Tree.Avl.pop.minimum t = Some (m \product rest) ->
       Tree.Avl.Balanced rest
   := @Tree.Avl.Law.popping.minimum.preservation.balance.
 
 Example types_collection_all_delivers_tree_avl_popping_minimum_shrinkage
   : forall (A : Type) (t : Tree.Avl A) (m : A) (rest : Tree.Avl A),
-      Tree.Avl.Measured t -> Tree.Avl.Balanced t -> Tree.Avl.pop.minimum t = Some (Product.introduction m rest) ->
+      Tree.Avl.Measured t -> Tree.Avl.Balanced t -> Tree.Avl.pop.minimum t = Some (m \product rest) ->
       Tree.Avl.height rest = Tree.Avl.height t \/ (++ (Tree.Avl.height rest))%nat0_fast = Tree.Avl.height t
   := @Tree.Avl.Law.popping.minimum.shrinkage.
 
@@ -1613,7 +1609,7 @@ Example types_collection_all_delivers_tree_heap_min_top_minimality
 Example types_collection_all_delivers_tree_heap_min_popping_counting
   : forall (A : Type) (le : A -> A -> Bool) (p : A -> Bool) (h : Tree.Heap A) (a : A)
       (h' : Tree.Heap A),
-      Tree.Heap.Min.pop le h = Some (Product.introduction a h')
+      Tree.Heap.Min.pop le h = Some (a \product h')
       -> List.count p (Tree.Heap.convert.into.list h)
         = List.count p (a :: Tree.Heap.convert.into.list h')%list
   := @Tree.Heap.Min.Law.popping.counting.
@@ -2617,9 +2613,9 @@ Example types_collection_all_computes_map_sorted_convert_into_list
       (Map.Sorted.insert 2%n0 false
         (Map.Sorted.insert 3%n0 true
           (Map.Sorted.insert 1%n0 true (Map.Sorted.insert 2%n0 true (Map.Sorted.empty Nat0.compare)))))
-    = (Product.introduction 1%n0 true
-        :: Product.introduction 2%n0 false
-        :: Product.introduction 3%n0 true
+    = ((1%n0 \product true)
+        :: (2%n0 \product false)
+        :: (3%n0 \product true)
         :: [])%list
   := Identity.reflexivity _.
 
@@ -2647,10 +2643,10 @@ Example types_collection_all_delivers_product_ordered
 
 Example types_collection_all_computes_product_compare
   : Product.compare Nat0.compare Nat0.compare
-      (Product.introduction 1%n0 5%n0) (Product.introduction 2%n0 0%n0)
+      (1%n0 \product 5%n0) (2%n0 \product 0%n0)
     = Comparison.Less
     /\ Product.compare Nat0.compare Nat0.compare
-        (Product.introduction 1%n0 5%n0) (Product.introduction 1%n0 3%n0)
+        (1%n0 \product 5%n0) (1%n0 \product 3%n0)
         = Comparison.Greater
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
@@ -2668,14 +2664,14 @@ Example types_collection_all_computes_map_sorted_find_list_key
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Example types_collection_all_computes_map_sorted_find_product_key
-  : Map.Sorted.find (Product.introduction 1%n0 2%n0)
-      (Map.Sorted.insert (Product.introduction 1%n0 2%n0) true
-        (Map.Sorted.insert (Product.introduction 2%n0 1%n0) false
+  : Map.Sorted.find (1%n0 \product 2%n0)
+      (Map.Sorted.insert (1%n0 \product 2%n0) true
+        (Map.Sorted.insert (2%n0 \product 1%n0) false
           (Map.Sorted.empty (Product.compare Nat0.compare Nat0.compare))))
     = Some true
-    /\ Map.Sorted.find (Product.introduction 1%n0 1%n0)
-        (Map.Sorted.insert (Product.introduction 1%n0 2%n0) true
-          (Map.Sorted.insert (Product.introduction 2%n0 1%n0) false
+    /\ Map.Sorted.find (1%n0 \product 1%n0)
+        (Map.Sorted.insert (1%n0 \product 2%n0) true
+          (Map.Sorted.insert (2%n0 \product 1%n0) false
             (Map.Sorted.empty (Product.compare Nat0.compare Nat0.compare))))
         = None
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
@@ -2695,7 +2691,7 @@ Example types_collection_all_computes_map_sorted_test_equivalent
 
 Example types_collection_all_computes_map_sorted_equal_to
   : Map.Sorted.equal_to
-      (Product.equal_to (Product.introduction (Ordered.equal_to Nat0.compare) Bool.equal_to))
+      (Product.equal_to ((Ordered.equal_to Nat0.compare) \product Bool.equal_to))
       (Map.Sorted.insert 4%n0 true (Map.Sorted.insert 3%n0 true
         (Map.Sorted.insert 2%n0 true (Map.Sorted.insert 1%n0 true (Map.Sorted.empty Nat0.compare)))))
       (Map.Sorted.insert 3%n0 true (Map.Sorted.insert 4%n0 true
@@ -2771,7 +2767,7 @@ Example types_collection_all_computes_map_sorted_remove
       (Map.Sorted.remove 2%n0
         (Map.Sorted.insert 3%n0 true
           (Map.Sorted.insert 1%n0 true (Map.Sorted.insert 2%n0 true (Map.Sorted.empty Nat0.compare)))))
-    = (Product.introduction 1%n0 true :: Product.introduction 3%n0 true :: [])%list
+    = ((1%n0 \product true) :: (3%n0 \product true) :: [])%list
     /\ Map.Sorted.find 2%n0
         (Map.Sorted.remove 2%n0
           (Map.Sorted.insert 3%n0 true
@@ -2816,7 +2812,7 @@ Example types_collection_all_delivers_map_sorted_tree_insertion_membership
       forall (k : K) (v : V) (t : Tree.Avl (Product K V)) (p : Product K V),
         Tree.Avl.Ordered lt (Tree.Avl.map Product.first t) ->
         (Tree.Binary.Contains p (Tree.Avl.convert.into.tree (Map.Sorted.tree.insert compare k v t))
-          <-> p = Product.introduction k v
+          <-> p = (k \product v)
               \/ (Tree.Binary.Contains p (Tree.Avl.convert.into.tree t) /\ ~ (Product.first p = k)))
   := @Map.Sorted.Law.tree.insertion.membership.
 
@@ -2835,7 +2831,7 @@ Example types_collection_all_delivers_map_sorted_tree_search_specification
       forall (k : K) (v : V) (t : Tree.Avl (Product K V)),
         Tree.Avl.Ordered lt (Tree.Avl.map Product.first t) ->
         (Map.Sorted.tree.find compare k t = Some v
-          <-> Tree.Binary.Contains (Product.introduction k v) (Tree.Avl.convert.into.tree t))
+          <-> Tree.Binary.Contains (k \product v) (Tree.Avl.convert.into.tree t))
   := @Map.Sorted.Law.tree.search.specification.
 
 Example types_collection_all_delivers_map_sorted_conversion_injectivity
@@ -2933,11 +2929,11 @@ Example types_collection_all_delivers_map_sorted_removal_size_invariance
 Example types_collection_all_computes_map_sorted_convert_from_list
   : Map.Sorted.convert.into.list
       (Map.Sorted.convert.from.list Nat0.compare
-        (Product.introduction 2%n0 true
-          :: Product.introduction 1%n0 false
-          :: Product.introduction 2%n0 false
+        ((2%n0 \product true)
+          :: (1%n0 \product false)
+          :: (2%n0 \product false)
           :: [])%list)
-    = (Product.introduction 1%n0 false :: Product.introduction 2%n0 false :: [])%list
+    = ((1%n0 \product false) :: (2%n0 \product false) :: [])%list
   := Identity.reflexivity _.
 
 Example types_collection_all_delivers_map_sorted_conversion_list_emptiness
@@ -2956,7 +2952,7 @@ Example types_collection_all_delivers_map_sorted_conversion_list_appending
 Example types_collection_all_delivers_map_sorted_conversion_list_retrieval
   : forall (K : Type) (compare : K -> K -> Comparison) (V : Type) (lt : K -> K -> Prop)
       (C : Ordered compare lt) (l : List (Product K V)) (k : K) (v : V),
-      Map.Sorted.find k (Map.Sorted.convert.from.list compare (List.append l (Product.introduction k v)))
+      Map.Sorted.find k (Map.Sorted.convert.from.list compare (List.append l (k \product v)))
       = Some v
   := @Map.Sorted.Law.conversion.list.retrieval.
 
@@ -3050,7 +3046,7 @@ Example types_collection_all_computes_map_sorted_iterable
   : List.convert.from.iterator
       (Iterable.seed
         (Map.Sorted.insert 2%n0 false (Map.Sorted.insert 1%n0 true (Map.Sorted.empty Nat0.compare))))
-    = ((1%n0, true)%prod :: (2%n0, false)%prod :: [])%list
+    = ((1%n0 \product true) :: (2%n0 \product false) :: [])%list
   := Identity.reflexivity _.
 
 Example types_collection_all_delivers_map_sorted_iteration_specification
@@ -3432,18 +3428,18 @@ Example types_collection_all_computes_map_sorted_filter
   : Map.Sorted.convert.into.list
       (Map.Sorted.filter (fun (k : Nat0) (b : Bool) . b)
         (Map.Sorted.convert.from.list Nat0.compare
-          (Product.introduction 1%n0 true
-            :: Product.introduction 2%n0 false
-            :: Product.introduction 3%n0 true
+          ((1%n0 \product true)
+            :: (2%n0 \product false)
+            :: (3%n0 \product true)
             :: [])%list))
-    = (Product.introduction 1%n0 true :: Product.introduction 3%n0 true :: [])%list
+    = ((1%n0 \product true) :: (3%n0 \product true) :: [])%list
   := Identity.reflexivity _.
 
 Example types_collection_all_delivers_map_sorted_conversion_retrieval
   : forall (K : Type) (compare : K -> K -> Comparison) (V : Type) (lt : K -> K -> Prop)
       (C : Ordered compare lt) (k : K) (v : V) (m : Map.Sorted compare V),
       Map.Sorted.find k m = Some v
-      <-> (Product.introduction k v) \in Map.Sorted.convert.into.list m
+      <-> (k \product v) \in Map.Sorted.convert.into.list m
   := @Map.Sorted.Law.conversion.retrieval.
 
 Example types_collection_all_delivers_map_sorted_filtering_retrieval
@@ -3456,37 +3452,37 @@ Example types_collection_all_delivers_map_sorted_filtering_retrieval
 Example types_collection_all_computes_map_sorted_lookups
   : Map.Sorted.minimum
       (Map.Sorted.convert.from.list Nat0.compare
-        (Product.introduction 3%n0 false
-          :: Product.introduction 1%n0 true
-          :: Product.introduction 5%n0 true
+        ((3%n0 \product false)
+          :: (1%n0 \product true)
+          :: (5%n0 \product true)
           :: [])%list)
-    = Some (Product.introduction 1%n0 true)
+    = Some (1%n0 \product true)
     /\ Map.Sorted.maximum
         (Map.Sorted.convert.from.list Nat0.compare
-          (Product.introduction 3%n0 false
-            :: Product.introduction 1%n0 true
-            :: Product.introduction 5%n0 true
+          ((3%n0 \product false)
+            :: (1%n0 \product true)
+            :: (5%n0 \product true)
             :: [])%list)
-        = Some (Product.introduction 5%n0 true)
+        = Some (5%n0 \product true)
     /\ Map.Sorted.floor 4%n0
         (Map.Sorted.convert.from.list Nat0.compare
-          (Product.introduction 3%n0 false
-            :: Product.introduction 1%n0 true
-            :: Product.introduction 5%n0 true
+          ((3%n0 \product false)
+            :: (1%n0 \product true)
+            :: (5%n0 \product true)
             :: [])%list)
-        = Some (Product.introduction 3%n0 false)
+        = Some (3%n0 \product false)
     /\ Map.Sorted.ceiling 4%n0
         (Map.Sorted.convert.from.list Nat0.compare
-          (Product.introduction 3%n0 false
-            :: Product.introduction 1%n0 true
-            :: Product.introduction 5%n0 true
+          ((3%n0 \product false)
+            :: (1%n0 \product true)
+            :: (5%n0 \product true)
             :: [])%list)
-        = Some (Product.introduction 5%n0 true)
+        = Some (5%n0 \product true)
     /\ Map.Sorted.floor 0%n0
         (Map.Sorted.convert.from.list Nat0.compare
-          (Product.introduction 3%n0 false
-            :: Product.introduction 1%n0 true
-            :: Product.introduction 5%n0 true
+          ((3%n0 \product false)
+            :: (1%n0 \product true)
+            :: (5%n0 \product true)
             :: [])%list)
         = None
   := conjoin (Identity.reflexivity _),
@@ -3498,12 +3494,12 @@ Example types_collection_all_computes_map_sorted_union
   : Map.Sorted.convert.into.list
       (Map.Sorted.union Bool.and
         (Map.Sorted.convert.from.list Nat0.compare
-          (Product.introduction 1%n0 true :: Product.introduction 2%n0 true :: [])%list)
+          ((1%n0 \product true) :: (2%n0 \product true) :: [])%list)
         (Map.Sorted.convert.from.list Nat0.compare
-          (Product.introduction 2%n0 false :: Product.introduction 3%n0 true :: [])%list))
-    = (Product.introduction 1%n0 true
-        :: Product.introduction 2%n0 false
-        :: Product.introduction 3%n0 true
+          ((2%n0 \product false) :: (3%n0 \product true) :: [])%list))
+    = ((1%n0 \product true)
+        :: (2%n0 \product false)
+        :: (3%n0 \product true)
         :: [])%list
   := Identity.reflexivity _.
 
@@ -3516,7 +3512,7 @@ Example types_collection_all_delivers_map_sorted_minimum_absence_specification
 Example types_collection_all_delivers_map_sorted_minimum_specification
   : forall (K : Type) (compare : K -> K -> Comparison) (V : Type) (lt : K -> K -> Prop)
       (C : Ordered compare lt) (k : K) (v : V) (m : Map.Sorted compare V),
-      Map.Sorted.minimum m = Some (Product.introduction k v)
+      Map.Sorted.minimum m = Some (k \product v)
       <-> Map.Sorted.find k m = Some v
           /\ (forall (j : K) (w : V), Map.Sorted.find j m = Some w -> Closure.Reflexive lt k j)
   := @Map.Sorted.Law.minimum.specification.
@@ -3530,7 +3526,7 @@ Example types_collection_all_delivers_map_sorted_maximum_absence_specification
 Example types_collection_all_delivers_map_sorted_maximum_specification
   : forall (K : Type) (compare : K -> K -> Comparison) (V : Type) (lt : K -> K -> Prop)
       (C : Ordered compare lt) (k : K) (v : V) (m : Map.Sorted compare V),
-      Map.Sorted.maximum m = Some (Product.introduction k v)
+      Map.Sorted.maximum m = Some (k \product v)
       <-> Map.Sorted.find k m = Some v
           /\ (forall (j : K) (w : V), Map.Sorted.find j m = Some w -> Closure.Reflexive lt j k)
   := @Map.Sorted.Law.maximum.specification.
@@ -3545,7 +3541,7 @@ Example types_collection_all_delivers_map_sorted_floor_absence_specification
 Example types_collection_all_delivers_map_sorted_floor_specification
   : forall (K : Type) (compare : K -> K -> Comparison) (V : Type) (lt : K -> K -> Prop)
       (C : Ordered compare lt) (k : K) (k' : K) (v : V) (m : Map.Sorted compare V),
-      Map.Sorted.floor k m = Some (Product.introduction k' v)
+      Map.Sorted.floor k m = Some (k' \product v)
       <-> Map.Sorted.find k' m = Some v
           /\ Closure.Reflexive lt k' k
           /\ (forall (j : K), lt k' j -> Closure.Reflexive lt j k -> Map.Sorted.find j m = None)
@@ -3561,7 +3557,7 @@ Example types_collection_all_delivers_map_sorted_ceiling_absence_specification
 Example types_collection_all_delivers_map_sorted_ceiling_specification
   : forall (K : Type) (compare : K -> K -> Comparison) (V : Type) (lt : K -> K -> Prop)
       (C : Ordered compare lt) (k : K) (k' : K) (v : V) (m : Map.Sorted compare V),
-      Map.Sorted.ceiling k m = Some (Product.introduction k' v)
+      Map.Sorted.ceiling k m = Some (k' \product v)
       <-> Map.Sorted.find k' m = Some v
           /\ Closure.Reflexive lt k k'
           /\ (forall (j : K), lt j k' -> Closure.Reflexive lt k j -> Map.Sorted.find j m = None)
@@ -3581,12 +3577,12 @@ Example types_collection_all_computes_map_sorted_restrict
         (Interval.introduction Nat0.compare
           (Interval.Endpoint.Closed 2%n0) (Interval.Endpoint.Open (Finite 4%n0)))
         (Map.Sorted.convert.from.list Nat0.compare
-          (Product.introduction 1%n0 true
-            :: Product.introduction 2%n0 false
-            :: Product.introduction 3%n0 true
-            :: Product.introduction 4%n0 false
+          ((1%n0 \product true)
+            :: (2%n0 \product false)
+            :: (3%n0 \product true)
+            :: (4%n0 \product false)
             :: [])%list))
-    = (Product.introduction 2%n0 false :: Product.introduction 3%n0 true :: [])%list
+    = ((2%n0 \product false) :: (3%n0 \product true) :: [])%list
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_map_sorted_restrict_infinite_end
@@ -3595,12 +3591,12 @@ Example types_collection_all_computes_map_sorted_restrict_infinite_end
         (Interval.introduction Nat0.compare
           (Interval.Endpoint.Open (Finite 2%n0)) (Interval.Endpoint.Open +inf))
         (Map.Sorted.convert.from.list Nat0.compare
-          (Product.introduction 1%n0 true
-            :: Product.introduction 2%n0 false
-            :: Product.introduction 3%n0 true
-            :: Product.introduction 4%n0 false
+          ((1%n0 \product true)
+            :: (2%n0 \product false)
+            :: (3%n0 \product true)
+            :: (4%n0 \product false)
             :: [])%list))
-    = (Product.introduction 3%n0 true :: Product.introduction 4%n0 false :: [])%list
+    = ((3%n0 \product true) :: (4%n0 \product false) :: [])%list
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_map_sorted_restrict_empty
@@ -3609,7 +3605,7 @@ Example types_collection_all_computes_map_sorted_restrict_empty
         (Interval.introduction Nat0.compare
           (Interval.Endpoint.Open +inf) (Interval.Endpoint.Open +inf))
         (Map.Sorted.convert.from.list Nat0.compare
-          (Product.introduction 1%n0 true :: Product.introduction 2%n0 false :: [])%list))
+          ((1%n0 \product true) :: (2%n0 \product false) :: [])%list))
     = []%list
   := Identity.reflexivity _.
 
@@ -3688,9 +3684,9 @@ Example types_collection_all_delivers_list_summation_interchange
 Example types_collection_all_delivers_map_sorted_annotated
   : Map.Sorted Nat0.compare Nat0
   := Map.Sorted.convert.from.list Nat0.compare
-      (Product.introduction 1%n0 3%n0
-        :: Product.introduction 2%n0 5%n0
-        :: Product.introduction 3%n0 7%n0
+      ((1%n0 \product 3%n0)
+        :: (2%n0 \product 5%n0)
+        :: (3%n0 \product 7%n0)
         :: [])%list.
 
 Example types_collection_all_computes_map_sorted_annotated_annotation
@@ -3708,19 +3704,19 @@ Example types_collection_all_computes_map_sorted_annotated_add
   : Map.Sorted.convert.into.list
       (Map.Sorted.Annotated.add Nat0.add Nat0.Zero types_collection_all_delivers_map_sorted_annotated
         (Map.Sorted.Annotated.singleton Nat0.compare 4%n0 1%n0))
-    = (Product.introduction 1%n0 3%n0
-        :: Product.introduction 2%n0 5%n0
-        :: Product.introduction 3%n0 7%n0
-        :: Product.introduction 4%n0 1%n0
+    = ((1%n0 \product 3%n0)
+        :: (2%n0 \product 5%n0)
+        :: (3%n0 \product 7%n0)
+        :: (4%n0 \product 1%n0)
         :: [])%list
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_map_sorted_annotated_scale
   : Map.Sorted.convert.into.list
       (Map.Sorted.Annotated.scale Nat0.mul (fun (k : Nat0) . k) types_collection_all_delivers_map_sorted_annotated)
-    = (Product.introduction 1%n0 3%n0
-        :: Product.introduction 2%n0 10%n0
-        :: Product.introduction 3%n0 21%n0
+    = ((1%n0 \product 3%n0)
+        :: (2%n0 \product 10%n0)
+        :: (3%n0 \product 21%n0)
         :: [])%list
   := Identity.reflexivity _.
 
@@ -3730,7 +3726,7 @@ Example types_collection_all_computes_map_sorted_annotated_push_forward
       (Map.Sorted.Annotated.push.forward Nat0.add Nat0.Zero Nat0.compare
         (fun (k : Nat0) . Nat0.modulo k (Nat.Successor Nat.One))
         types_collection_all_delivers_map_sorted_annotated)
-    = (Product.introduction 0%n0 5%n0 :: Product.introduction 1%n0 10%n0 :: [])%list
+    = ((0%n0 \product 5%n0) :: (1%n0 \product 10%n0) :: [])%list
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_map_sorted_annotated_sum
@@ -3742,11 +3738,11 @@ Example types_collection_all_computes_map_sorted_annotated_convolve
   : Map.Sorted.convert.into.list
       (Map.Sorted.Annotated.convolve Nat0.add Nat0.Zero Nat0.mul Nat0.compare Nat0.add
         types_collection_all_delivers_map_sorted_annotated types_collection_all_delivers_map_sorted_annotated)
-    = (Product.introduction 2%n0 9%n0
-        :: Product.introduction 3%n0 30%n0
-        :: Product.introduction 4%n0 67%n0
-        :: Product.introduction 5%n0 70%n0
-        :: Product.introduction 6%n0 49%n0
+    = ((2%n0 \product 9%n0)
+        :: (3%n0 \product 30%n0)
+        :: (4%n0 \product 67%n0)
+        :: (5%n0 \product 70%n0)
+        :: (6%n0 \product 49%n0)
         :: [])%list
     /\ Map.Sorted.Annotated.sum Nat0.add Nat0.Zero
         (Map.Sorted.Annotated.convolve Nat0.add Nat0.Zero Nat0.mul Nat0.compare Nat0.add
@@ -3762,9 +3758,9 @@ Example types_collection_all_computes_map_sorted_annotated_normalize
       (Map.Sorted.Annotated.normalize Nat0.Zero
         (Map.Sorted.Annotated.add Nat0.add Nat0.Zero types_collection_all_delivers_map_sorted_annotated
           (Map.Sorted.Annotated.singleton Nat0.compare 4%n0 Nat0.Zero)))
-    = (Product.introduction 1%n0 3%n0
-        :: Product.introduction 2%n0 5%n0
-        :: Product.introduction 3%n0 7%n0
+    = ((1%n0 \product 3%n0)
+        :: (2%n0 \product 5%n0)
+        :: (3%n0 \product 7%n0)
         :: [])%list
   := Identity.reflexivity _.
 
@@ -3795,7 +3791,7 @@ Example types_collection_all_delivers_list_sortedness_filtering
 
 Example types_collection_all_delivers_map_sorted_insertion_iteration_absence
   : forall (k : Nat0) (m0 : Map.Sorted Nat0.compare Bool) (l : List (Product Nat0 Bool)),
-      (forall (v : Bool), ~ ((Product.introduction k v) \in l)) ->
+      (forall (v : Bool), ~ ((k \product v) \in l)) ->
       Map.Sorted.find k
         (List.fold.left
           (fun (m : Map.Sorted Nat0.compare Bool) (p : Product Nat0 Bool) .
@@ -3811,7 +3807,7 @@ Example types_collection_all_delivers_map_sorted_insertion_iteration_presence
         (fun (p : Product Nat0 Bool) (q : Product Nat0 Bool) .
           Ordered.less_than Nat0.compare (Product.first p) (Product.first q))
         l ->
-      (Product.introduction k v) \in l ->
+      (k \product v) \in l ->
       Map.Sorted.find k
         (List.fold.left
           (fun (m : Map.Sorted Nat0.compare Bool) (p : Product Nat0 Bool) .
@@ -4407,7 +4403,7 @@ Example types_collection_all_delivers_range_wf
   : forall (A : Type) (step : A -> A),
       WF (fun (s' : A \Product Nat0.Fast \Product Nat.Fast)
         (s : A \Product Nat0.Fast \Product Nat.Fast) .
-            forsome (a : A), Range.next step s = Some (a, s')%prod)
+            forsome (a : A), Range.next step s = Some (a \product s'))
   := @Range.wf.
 
 Example types_collection_all_delivers_range_iterator
@@ -4416,7 +4412,8 @@ Example types_collection_all_delivers_range_iterator
 
 Example types_collection_all_delivers_range_conversion_iterator_membership
   : forall (A : Type) (step : A -> A) (x : A) (k : Nat0.Fast) (c : A) (d : Nat.Fast),
-      List.Contains x (List.convert.from.iterator (I := Range.iterator step) ((c, k), d)%prod)
+      List.Contains x
+        (List.convert.from.iterator (I := Range.iterator step) ((c \product k) \product d))
       <-> forsome (j : Nat0.Fast),
             (j * Nat0.Fast.Positive d < k)%nat0_fast
             /\ x = Range.advance step (j * Nat0.Fast.Positive d)%nat0_fast c
@@ -4581,8 +4578,8 @@ Example types_collection_all_delivers_tree_heap_membership_reflection
 Example types_collection_all_graph_directed
   : Graph.Directed Nat0.compare
   := Graph.Directed.convert.from.list Nat0.compare
-      (Product.introduction 1%n0 2%n0 :: Product.introduction 2%n0 3%n0
-        :: Product.introduction 1%n0 3%n0 :: [])%list.
+      ((1%n0 \product 2%n0) :: (2%n0 \product 3%n0)
+        :: (1%n0 \product 3%n0) :: [])%list.
 
 Example types_collection_all_computes_graph_directed_vertices
   : Graph.Directed.vertices types_collection_all_graph_directed = (1%n0 :: 2%n0 :: 3%n0 :: [])%list
@@ -4590,8 +4587,8 @@ Example types_collection_all_computes_graph_directed_vertices
 
 Example types_collection_all_computes_graph_directed_edges
   : Graph.Directed.edges types_collection_all_graph_directed
-    = (Product.introduction 1%n0 2%n0 :: Product.introduction 1%n0 3%n0
-        :: Product.introduction 2%n0 3%n0 :: [])%list
+    = ((1%n0 \product 2%n0) :: (1%n0 \product 3%n0)
+        :: (2%n0 \product 3%n0) :: [])%list
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_graph_directed_count
@@ -4606,19 +4603,19 @@ Example types_collection_all_computes_graph_directed_test_edge
 
 Example types_collection_all_computes_graph_directed_remove_vertex
   : Graph.Directed.edges (Graph.Directed.remove.vertex 2%n0 types_collection_all_graph_directed)
-    = (Product.introduction 1%n0 3%n0 :: [])%list
+    = ((1%n0 \product 3%n0) :: [])%list
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_graph_directed_remove_edge
   : Graph.Directed.edges (Graph.Directed.remove.edge 1%n0 3%n0 types_collection_all_graph_directed)
-    = (Product.introduction 1%n0 2%n0 :: Product.introduction 2%n0 3%n0 :: [])%list
+    = ((1%n0 \product 2%n0) :: (2%n0 \product 3%n0) :: [])%list
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_graph_directed_test_equivalent
   : Graph.Directed.test.equivalent types_collection_all_graph_directed
       (Graph.Directed.convert.from.list Nat0.compare
-        (Product.introduction 1%n0 3%n0 :: Product.introduction 2%n0 3%n0
-          :: Product.introduction 1%n0 2%n0 :: [])%list)
+        ((1%n0 \product 3%n0) :: (2%n0 \product 3%n0)
+          :: (1%n0 \product 2%n0) :: [])%list)
     = true
   := Identity.reflexivity _.
 
@@ -4657,7 +4654,7 @@ Example types_collection_all_delivers_graph_directed_removal_vertex_adjacency
 Example types_collection_all_delivers_graph_directed_edges_adjacency
   : forall (u : Nat0) (v : Nat0) (g : Graph.Directed Nat0.compare),
       Graph.Directed.test.edge u v g = true
-      <-> Container.Contains (Product.introduction u v) (Graph.Directed.edges g)
+      <-> Container.Contains (u \product v) (Graph.Directed.edges g)
   := Graph.Directed.Law.edges.adjacency.
 
 Example types_collection_all_delivers_graph_directed_conversion_list_validity
@@ -4719,9 +4716,9 @@ Example types_collection_all_delivers_graph_directed_acyclicity_reflection
 
 Example types_collection_all_computes_graph_directed_distances
   : Map.Sorted.convert.into.list (Graph.Directed.distances 1%n0 types_collection_all_graph_directed)
-    = (Product.introduction 1%n0 0%nat0_fast_decimal
-        :: Product.introduction 2%n0 1%nat0_fast_decimal
-        :: Product.introduction 3%n0 1%nat0_fast_decimal :: [])%list
+    = ((1%n0 \product 0%nat0_fast_decimal)
+        :: (2%n0 \product 1%nat0_fast_decimal)
+        :: (3%n0 \product 1%nat0_fast_decimal) :: [])%list
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_graph_directed_path_shortest

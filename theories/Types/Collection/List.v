@@ -84,8 +84,6 @@ Local Open Scope principia_nat0_fast_scope.
 
 Local Open Scope principia_bool_scope.
 
-Local Open Scope principia_product_scope.
-
 (* Recursion is on the first list: [concat Nil l2] is [l2], and each [Cons]
  * of [l1] is put back in front of the result.
  *)
@@ -269,7 +267,7 @@ Definition initial := fun {A : Type} (l : List A) .
 Definition pop := fun {A : Type} (l : List A) .
   match l return Option (A \Product List A) with
   | []      => None
-  | a :: l' => Some (a, l')
+  | a :: l' => Some (a \product l')
   end.
 
 (* The well-foundedness of the walk by [pop]: each [pop] leaves a shorter list, and
@@ -278,19 +276,19 @@ Definition pop := fun {A : Type} (l : List A) .
 (* List.wf *)
 Theorem wf
   : forall {A : Type},
-      WF (fun (l' : List A) (l : List A) . forsome (a : A), pop l = Some (a, l')).
+      WF (fun (l' : List A) (l : List A) . forsome (a : A), pop l = Some (a \product l')).
 Proof.
   intros A.
   lemma decrease
     : forall (l' : List &A) (l : List &A),
-        (forsome (a : &A), pop l = Some (a, l')) -> (length l' < length l)%nat0_fast.
+        (forsome (a : &A), pop l = Some (a \product l')) -> (length l' < length l)%nat0_fast.
   {
     intros l' l h.
     match &h with | a e end.
     match &l with | | b m end; try? [quod est absurdum].
     simpl pop in &e.
     let proof same := Option.Law.some.injectivity &e.
-    congru pi_2, &same |- later.
+    congru \pi_2, &same |- later.
     simpl in &later.
     leibniz <- &later in |- *.
     simpl length in |- *.
@@ -303,7 +301,7 @@ Proof.
         forall (l : List &A),
           (length l < b)%nat0_fast ->
           Accessible
-            (fun (l' : List &A) (l : List &A) . forsome (a : &A), pop l = Some (a, l'))
+            (fun (l' : List &A) (l : List &A) . forsome (a : &A), pop l = Some (a \product l'))
             l.
   {
     lemma descent
@@ -312,12 +310,12 @@ Proof.
             forall (l : List &A),
               (length l < b)%nat0_fast ->
               Accessible
-                (fun (l' : List &A) (l : List &A) . forsome (a : &A), pop l = Some (a, l'))
+                (fun (l' : List &A) (l : List &A) . forsome (a : &A), pop l = Some (a \product l'))
                 l).
     {
       intros b recurse l r.
       let proof facto := Accessible.introduction
-        (fun (y : List A) (h : forsome (a : A), pop l = Some (a, y)) .
+        (fun (y : List A) (h : forsome (a : A), pop l = Some (a \product y)) .
           recurse (length l) r y (decrease y l h)).
       ipso facto.
     }
@@ -327,7 +325,7 @@ Proof.
   ipso {| WF.accessibility :=
             fun (l : List A) .
               Accessible.introduction
-                (fun (y : List A) (h : forsome (a : A), pop l = Some (a, y)) .
+                (fun (y : List A) (h : forsome (a : A), pop l = Some (a \product y)) .
                   reach (length l) (WF.accessibility (length l)) y (decrease y l h)) |}.
 Defined.
 
@@ -344,7 +342,7 @@ Definition iterator := fun {A : Type} .
 Fixpoint zip {A : Type} {B : Type} (l1 : List A) (l2 : List B)
   : List (A \Product B) :=
   match l1, l2 with
-  | a :: l1', b :: l2' => (a, b) :: zip l1' l2'
+  | a :: l1', b :: l2' => (a \product b) :: zip l1' l2'
   | [], []             => []
   | [], _ :: _         => []
   | _ :: _, []         => []
@@ -373,7 +371,7 @@ End zip. (* List.zip *)
 (* List.unzip *)
 (* [forall {A : Type} {B : Type}, List (A \Product B) -> List A \Product List B] *)
 Definition unzip := fun {A : Type} {B : Type} (l : List (A \Product B)) .
-  (map Product.first l, map Product.second l).
+  ((map Product.first l) \product (map Product.second l)).
 
 (* Splits a list into the elements [p] accepts and the ones it rejects, in
  * one pass; the recursive result is opened by a [match] so both halves
@@ -384,13 +382,13 @@ Definition unzip := fun {A : Type} {B : Type} (l : List (A \Product B)) .
 Fixpoint partition {A : Type} (p : A -> Bool) (l : List A)
   : List A \Product List A :=
   match l with
-  | []      => ([], [])
+  | []      => ([] \product [])
   | a :: l' =>
       match partition p l' with
-      | (yes, no) =>
+      | (yes \product no) =>
           match p a with
-          | true  => (a :: yes, no)
-          | false => (yes, a :: no)
+          | true  => ((a :: yes) \product no)
+          | false => (yes \product (a :: no))
           end
       end
   end.
@@ -461,7 +459,7 @@ Module split. (* List.split *)
 (* List.split.at' *)
 (* [forall {A : Type}, Nat0.Fast -> List A -> List A \Product List A] *)
 Definition at' := fun {A : Type} (n : Nat0.Fast) (l : List A) .
-  (take n l, drop n l).
+  ((take n l) \product (drop n l)).
 
 End split. (* List.split *)
 
@@ -2391,7 +2389,7 @@ Module forward. (* List.Law.popping.forward *)
 (* List.Law.popping.forward.specification *)
 Lemma specification
   : forall {A : Type} {a : A} {l' : List A} {l : List A},
-      pop l = Some (a, l') -> l = a :: l'.
+      pop l = Some (a \product l') -> l = a :: l'.
 Proof.
   intros A a l' l.
   match l with | | b rest end.
@@ -2414,7 +2412,7 @@ Module backward. (* List.Law.popping.backward *)
 (* List.Law.popping.backward.specification *)
 Lemma specification
   : forall {A : Type} {a : A} {l' : List A} {l : List A},
-      l = a :: l' -> pop l = Some (a, l').
+      l = a :: l' -> pop l = Some (a \product l').
 Proof.
   intros A a l' l e.
   leibniz e in |- *.
@@ -2423,11 +2421,11 @@ Qed.
 
 End backward. (* List.Law.popping.backward *)
 
-(* [pop] answers [Some (a , l')] exactly on [Cons a l']. *)
+(* [pop] answers [Some (a \product l')] exactly on [Cons a l']. *)
 (* List.Law.popping.specification *)
 Theorem specification
   : forall {A : Type} (a : A) (l' : List A) (l : List A),
-      pop l = Some (a, l') <-> l = a :: l'.
+      pop l = Some (a \product l') <-> l = a :: l'.
 Proof.
   intros A a l' l.
   divide et impera.
@@ -2671,7 +2669,7 @@ Module inversion. (* List.Law.unzipping.inversion *)
 (* List.Law.unzipping.inversion.zipping *)
 Theorem zipping
   : forall {A : Type} {B : Type} {l1 : List A} {l2 : List B},
-      length l1 = length l2 -> unzip (zip l1 l2) = (l1, l2).
+      length l1 = length l2 -> unzip (zip l1 l2) = (l1 \product l2).
 Proof.
   intros A B l1.
   match l1 with | | a l1' by IH end per List.induction.
@@ -2727,7 +2725,7 @@ Module partitioning. (* List.Law.partitioning *)
 Theorem specification
   : forall {A : Type} (p : A -> Bool) (l : List A),
       partition p l
-      = (filter p l, filter (fun (a : A) . ! p a) l).
+      = ((filter p l) \product (filter (fun (a : A) . ! p a) l)).
 Proof.
   intros A p l.
   match l with | | a l' by IH end per List.induction; try? [quod idem est].
@@ -2737,9 +2735,6 @@ Proof.
 Qed.
 
 End partitioning. (* List.Law.partitioning *)
-
-(* The last law that spells a pair bare; a pair below takes the delimiter [%prod]. *)
-Local Close Scope principia_product_scope.
 
 (* A fact of [Nat0.Fast] that the proofs below share. *)
 (* List.Law.incrementation_positivity *)
@@ -5314,7 +5309,7 @@ Qed.
 (* List.Law.conversion.iterator.recurrence *)
 Theorem recurrence
   : forall {S : Type} {A : Type} {I : Iterator S A} (s : S) (a : A) (s' : S),
-      Iterator.next s = Some (a, s')%prod ->
+      Iterator.next s = Some (a \product s') ->
       convert.from.iterator s = a :: convert.from.iterator s'.
 Proof.
   intros S A I s a s' e.
@@ -5331,7 +5326,7 @@ Proof.
   intros S A I B f z s.
   lemma step
     : Induction.Step
-        (fun (x' : &S) (x : &S) . forsome (a : &A), Iterator.next x = Some (a, x')%prod)
+        (fun (x' : &S) (x : &S) . forsome (a : &A), Iterator.next x = Some (a \product x'))
         (fun (x : &S) .
           forall (y : &B), Iterator.fold &f y x = fold.left &f y (convert.from.iterator x)).
   {
@@ -5346,7 +5341,7 @@ Proof.
               (conversion.iterator.recurrence &x &a &x' &e) in |- *.
       simpl in |- *.
       let proof facto
-        := &recurse &x' (Exists.introduction &a (refl (Some (&a, &x')%prod))) (&f &y &a).
+        := &recurse &x' (Exists.introduction &a (refl (Some (&a \product &x')))) (&f &y &a).
       ipso facto.
   }
   ipso (WF.recursion (W := Iterator.wf) &step &s &z).
@@ -5360,7 +5355,7 @@ Proof.
   match &l with | | a l' by IH end per List.induction.
   - ipso (conversion.iterator.exhaustion (I := iterator) [] (Identity.reflexivity None)).
   - leibniz (conversion.iterator.recurrence (I := iterator) (&a :: &l') &a &l'
-              (Identity.reflexivity (Some (&a, &l')%prod))) in |- *.
+              (Identity.reflexivity (Some (&a \product &l')))) in |- *.
     leibniz &IH in |- *.
     quod idem est.
 Qed.
@@ -5372,13 +5367,13 @@ Theorem sufficiency
   : forall {S : Type} {A : Type} {I : Iterator S A} {B : Type}
       (fuel : Nat.Fast) (f : B -> A -> B) (z : B) (s : S),
       length (convert.from.iterator s) < fuel ->
-      Iterator.fold.with'.fuel fuel f z s = (Iterator.fold f z s, None)%prod.
+      Iterator.fold.with'.fuel fuel f z s = ((Iterator.fold f z s) \product None).
 Proof.
   intros S A I B fuel f z s h.
   mutatis mutandis in &h.
   lemma step
     : forall (x : &S) (a : &A) (x' : &S),
-        Iterator.next x = Some (a, x')%prod ->
+        Iterator.next x = Some (a \product x') ->
         Nat0.Fast.convert.into.nat0 (length (convert.from.iterator x))
         = (Nat.One + Nat0.Fast.convert.into.nat0 (length (convert.from.iterator x')))%n0.
   {
@@ -5417,7 +5412,7 @@ Proof.
   }
   lemma consumption
     : forall (n : Nat.Fast) (y : &B) (x : &S) (y' : &B) (x' : &S),
-        Iterator.fold.with'.fuel n &f y x = (y', Some x')%prod ->
+        Iterator.fold.with'.fuel n &f y x = (y' \product (Some x')) ->
         (Nat.Fast.convert.into.nat n
           + Nat0.Fast.convert.into.nat0 (length (convert.from.iterator x')))%n0
         = Nat0.Fast.convert.into.nat0 (length (convert.from.iterator x)).
@@ -5500,7 +5495,7 @@ Proof.
     : forall (n : Nat.Fast) (y : &B) (x : &S),
         (Nat0.Fast.convert.into.nat0 (length (convert.from.iterator x))
           < Nat.Fast.convert.into.nat n)%n0 ->
-        Iterator.fold.with'.fuel n &f y x = (Iterator.fold &f y x, None)%prod.
+        Iterator.fold.with'.fuel n &f y x = ((Iterator.fold &f y x) \product None).
   {
     intros n.
     match &n with | Unity | AppendZero (b by IH) | AppendOne (b by IH) end per Nat.Fast.induction.

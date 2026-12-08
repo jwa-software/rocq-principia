@@ -13,8 +13,6 @@ From Principia Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
 
-Local Open Scope principia_product_scope.
-
 (* The grammar of a program written between [imp<{] and [}>]: [imp] reads the
  * commands, [imp_expression] the expressions in them.
  *)
@@ -282,21 +280,25 @@ Module Step. (* Imp.Step *)
 Inductive T : Imp \Product State -> Imp \Product State -> Prop :=
   | assignment
       : forall (x : Nat0) (a : Arithmetic) (s : State),
-          T (Imp.Assignment x a, s)
-            (Imp.Skip, Assignment.McCarthy.store s [x := Imp.Arithmetic.evaluate a s]%assignment)
+          T ((Imp.Assignment x a) \product s)
+            (Imp.Skip \product
+              (Assignment.McCarthy.store s [x := Imp.Arithmetic.evaluate a s]%assignment))
   | sequence
       : forall (c : Imp) (c' : Imp) (d : Imp) (s : State) (s' : State),
-          T (c, s) (c', s') -> T (Imp.Sequence c d, s) (Imp.Sequence c' d, s')
-  | continuation : forall (d : Imp) (s : State), T (Imp.Sequence Imp.Skip d, s) (d, s)
+          T (c \product s) (c' \product s')
+            -> T ((Imp.Sequence c d) \product s) ((Imp.Sequence c' d) \product s')
+  | continuation : forall (d : Imp) (s : State), T ((Imp.Sequence Imp.Skip d) \product s)
+    (d \product s)
   | consequent
       : forall (b : Boolean) (c : Imp) (d : Imp) (s : State),
-          Imp.Boolean.evaluate b s = true -> T (Imp.Conditional b c d, s) (c, s)
+          Imp.Boolean.evaluate b s = true -> T ((Imp.Conditional b c d) \product s) (c \product s)
   | alternative
       : forall (b : Boolean) (c : Imp) (d : Imp) (s : State),
-          Imp.Boolean.evaluate b s = false -> T (Imp.Conditional b c d, s) (d, s)
+          Imp.Boolean.evaluate b s = false -> T ((Imp.Conditional b c d) \product s) (d \product s)
   | unfolding
       : forall (b : Boolean) (c : Imp) (s : State),
-          T (Imp.While b c, s) (Imp.Conditional b (Imp.Sequence c (Imp.While b c)) Imp.Skip, s).
+          T ((Imp.While b c) \product s)
+            ((Imp.Conditional b (Imp.Sequence c (Imp.While b c)) Imp.Skip) \product s).
 
 (* The eliminator that [match ... per] takes, written out. A step inside a
  * sequence is followed by the hypothesis about it.
@@ -305,38 +307,44 @@ Inductive T : Imp \Product State -> Imp \Product State -> Prop :=
 Definition induction
   : forall (P : Imp \Product State -> Imp \Product State -> Prop),
       (forall (x : Nat0) (a : Arithmetic) (s : State),
-        P (Imp.Assignment x a, s)
-          (Imp.Skip, Assignment.McCarthy.store s [x := Imp.Arithmetic.evaluate a s]%assignment)) ->
+        P ((Imp.Assignment x a) \product s)
+          (Imp.Skip \product
+            (Assignment.McCarthy.store s [x := Imp.Arithmetic.evaluate a s]%assignment))) ->
       (forall (c : Imp) (c' : Imp) (d : Imp) (s : State) (s' : State),
-        T (c, s) (c', s') -> P (c, s) (c', s')
-        -> P (Imp.Sequence c d, s) (Imp.Sequence c' d, s')) ->
-      (forall (d : Imp) (s : State), P (Imp.Sequence Imp.Skip d, s) (d, s)) ->
+        T (c \product s) (c' \product s') -> P (c \product s) (c' \product s')
+        -> P ((Imp.Sequence c d) \product s) ((Imp.Sequence c' d) \product s')) ->
+      (forall (d : Imp) (s : State), P ((Imp.Sequence Imp.Skip d) \product s) (d \product s)) ->
       (forall (b : Boolean) (c : Imp) (d : Imp) (s : State),
-        Imp.Boolean.evaluate b s = true -> P (Imp.Conditional b c d, s) (c, s)) ->
+        Imp.Boolean.evaluate b s = true -> P ((Imp.Conditional b c d) \product s) (c \product s)) ->
       (forall (b : Boolean) (c : Imp) (d : Imp) (s : State),
-        Imp.Boolean.evaluate b s = false -> P (Imp.Conditional b c d, s) (d, s)) ->
+        Imp.Boolean.evaluate b s = false
+          -> P ((Imp.Conditional b c d) \product s) (d \product s)) ->
       (forall (b : Boolean) (c : Imp) (s : State),
-        P (Imp.While b c, s) (Imp.Conditional b (Imp.Sequence c (Imp.While b c)) Imp.Skip, s)) ->
+        P ((Imp.While b c) \product s)
+          ((Imp.Conditional b (Imp.Sequence c (Imp.While b c)) Imp.Skip) \product s)) ->
       forall (x : Imp \Product State) (y : Imp \Product State), T x y -> P x y
   := fun (P : Imp \Product State -> Imp \Product State -> Prop)
       (at_assignment : forall (x : Nat0) (a : Arithmetic) (s : State),
-        P (Imp.Assignment x a, s)
-          (Imp.Skip, Assignment.McCarthy.store s [x := Imp.Arithmetic.evaluate a s]%assignment))
+        P ((Imp.Assignment x a) \product s)
+          (Imp.Skip \product
+            (Assignment.McCarthy.store s [x := Imp.Arithmetic.evaluate a s]%assignment)))
       (at_sequence : forall (c : Imp) (c' : Imp) (d : Imp) (s : State) (s' : State),
-        T (c, s) (c', s') -> P (c, s) (c', s')
-        -> P (Imp.Sequence c d, s) (Imp.Sequence c' d, s'))
-      (at_continuation : forall (d : Imp) (s : State), P (Imp.Sequence Imp.Skip d, s) (d, s))
+        T (c \product s) (c' \product s') -> P (c \product s) (c' \product s')
+        -> P ((Imp.Sequence c d) \product s) ((Imp.Sequence c' d) \product s'))
+      (at_continuation : forall (d : Imp) (s : State), P ((Imp.Sequence Imp.Skip d) \product s)
+        (d \product s))
       (at_then : forall (b : Boolean) (c : Imp) (d : Imp) (s : State),
-        Imp.Boolean.evaluate b s = true -> P (Imp.Conditional b c d, s) (c, s))
+        Imp.Boolean.evaluate b s = true -> P ((Imp.Conditional b c d) \product s) (c \product s))
       (at_else : forall (b : Boolean) (c : Imp) (d : Imp) (s : State),
-        Imp.Boolean.evaluate b s = false -> P (Imp.Conditional b c d, s) (d, s))
+        Imp.Boolean.evaluate b s = false -> P ((Imp.Conditional b c d) \product s) (d \product s))
       (at_unfolding : forall (b : Boolean) (c : Imp) (s : State),
-        P (Imp.While b c, s)
-          (Imp.Conditional b (Imp.Sequence c (Imp.While b c)) Imp.Skip, s)) .
+        P ((Imp.While b c) \product s)
+          ((Imp.Conditional b (Imp.Sequence c (Imp.While b c)) Imp.Skip) \product s)) .
       fix go (x : Imp \Product State) (y : Imp \Product State) (h : T x y) {struct h} : P x y :=
         match h in T x' y' return P x' y' with
         | assignment x a s         => at_assignment x a s
-        | sequence c c' d s s' p   => at_sequence c c' d s s' p (go (c, s) (c', s') p)
+        | sequence c c' d s s' p   => at_sequence c c' d s s' p
+          (go (c \product s) (c' \product s') p)
         | continuation d s         => at_continuation d s
         | consequent b c d s e     => at_then b c d s e
         | alternative b c d s e    => at_else b c d s e
@@ -532,15 +540,16 @@ Qed.
 (* Imp.Law.execution.sequence_reduction *)
 Local Lemma sequence_reduction
   : forall (c : Imp) (c' : Imp) (d : Imp) (s : State) (s' : State),
-      Reduction (c, s) (c', s') -> Reduction (Imp.Sequence c d, s) (Imp.Sequence c' d, s').
+      Reduction (c \product s) (c' \product s')
+        -> Reduction ((Imp.Sequence c d) \product s) ((Imp.Sequence c' d) \product s').
 Proof.
   intros c c' d s s' h.
   lemma lifted
     : forall (x : Imp \Product State) (y : Imp \Product State),
         Step x y
         -> Step
-            (Imp.Sequence (Product.first x) &d, Product.second x)
-            (Imp.Sequence (Product.first y) &d, Product.second y).
+            ((Imp.Sequence (Product.first x) &d) \product (Product.second x))
+            ((Imp.Sequence (Product.first y) &d) \product (Product.second y)).
   {
     intros x y k.
     match &x with | c1 s1 end.
@@ -556,17 +565,17 @@ Proof.
       Closure.Transitive.induction (Imp \Product State) Step
         (fun (x : Imp \Product State) (y : Imp \Product State) .
           Closure.Transitive Step
-            (Imp.Sequence (Product.first x) &d, Product.second x)
-            (Imp.Sequence (Product.first y) &d, Product.second y))
+            ((Imp.Sequence (Product.first x) &d) \product (Product.second x))
+            ((Imp.Sequence (Product.first y) &d) \product (Product.second y)))
         (fun (x : Imp \Product State) (y : Imp \Product State) (k : Step x y) .
           Closure.Transitive.Law.inclusion _ _ (&lifted x y k))
         (fun (x : Imp \Product State) (y : Imp \Product State) (z : Imp \Product State)
             (k : Step x y) _
             (IH : Closure.Transitive Step
-                    (Imp.Sequence (Product.first y) &d, Product.second y)
-                    (Imp.Sequence (Product.first z) &d, Product.second z)) .
+                    ((Imp.Sequence (Product.first y) &d) \product (Product.second y))
+                    ((Imp.Sequence (Product.first z) &d) \product (Product.second z))) .
           Closure.Transitive.extension Step _ _ _ (&lifted x y k) IH)
-        (&c, &s) (&c', &s') &chain.
+        (&c \product &s) (&c' \product &s') &chain.
     disj _, facto.
 Qed.
 
@@ -574,7 +583,7 @@ Qed.
 (* Imp.Law.execution.reduction *)
 Theorem reduction
   : forall (c : Imp) (s : State) (t : State),
-      Execution c s t -> Reduction (c, s) (Imp.Skip, t).
+      Execution c s t -> Reduction (c \product s) (Imp.Skip \product t).
 Proof.
   intros c s t h.
   lemma one : forall (x : Imp \Product State) (y : Imp \Product State), Step x y -> Reduction x y.
@@ -584,77 +593,82 @@ Proof.
   }
   lemma at_sequence
     : forall (c : Imp) (d : Imp) (s : State) (t : State) (u : State),
-        Execution c s t -> Reduction (c, s) (Imp.Skip, t)
-        -> Execution d t u -> Reduction (d, t) (Imp.Skip, u)
-        -> Reduction (Imp.Sequence c d, s) (Imp.Skip, u).
+        Execution c s t -> Reduction (c \product s) (Imp.Skip \product t)
+        -> Execution d t u -> Reduction (d \product t) (Imp.Skip \product u)
+        -> Reduction ((Imp.Sequence c d) \product s) (Imp.Skip \product u).
   {
     intros c' d s' t' u' p IHc q IHd.
     let proof facto :=
-      Closure.Reflexive.Law.transitivity _ (Imp.Sequence Imp.Skip &d, &t') _
+      Closure.Reflexive.Law.transitivity _ ((Imp.Sequence Imp.Skip &d) \product &t') _
         (execution.sequence_reduction &c' Imp.Skip &d &s' &t' &IHc)
-        (Closure.Reflexive.Law.transitivity _ (&d, &t') _
+        (Closure.Reflexive.Law.transitivity _ (&d \product &t') _
           (&one _ _ (Step.continuation &d &t')) &IHd).
     ipso facto.
   }
   lemma at_then
     : forall (b : Boolean) (c : Imp) (d : Imp) (s : State) (t : State),
-        Imp.Boolean.evaluate b s = true -> Execution c s t -> Reduction (c, s) (Imp.Skip, t)
-        -> Reduction (Imp.Conditional b c d, s) (Imp.Skip, t).
+        Imp.Boolean.evaluate b s = true -> Execution c s t
+          -> Reduction (c \product s) (Imp.Skip \product t)
+        -> Reduction ((Imp.Conditional b c d) \product s) (Imp.Skip \product t).
   {
     intros b c' d s' t' e p IH.
     let proof facto :=
-      Closure.Reflexive.Law.transitivity _ (&c', &s') _
+      Closure.Reflexive.Law.transitivity _ (&c' \product &s') _
         (&one _ _ (Step.consequent &b &c' &d &s' &e)) &IH.
     ipso facto.
   }
   lemma at_else
     : forall (b : Boolean) (c : Imp) (d : Imp) (s : State) (t : State),
-        Imp.Boolean.evaluate b s = false -> Execution d s t -> Reduction (d, s) (Imp.Skip, t)
-        -> Reduction (Imp.Conditional b c d, s) (Imp.Skip, t).
+        Imp.Boolean.evaluate b s = false -> Execution d s t
+          -> Reduction (d \product s) (Imp.Skip \product t)
+        -> Reduction ((Imp.Conditional b c d) \product s) (Imp.Skip \product t).
   {
     intros b c' d s' t' e p IH.
     let proof facto :=
-      Closure.Reflexive.Law.transitivity _ (&d, &s') _
+      Closure.Reflexive.Law.transitivity _ (&d \product &s') _
         (&one _ _ (Step.alternative &b &c' &d &s' &e)) &IH.
     ipso facto.
   }
   lemma at_exit
     : forall (b : Boolean) (c : Imp) (s : State),
-        Imp.Boolean.evaluate b s = false -> Reduction (Imp.While b c, s) (Imp.Skip, s).
+        Imp.Boolean.evaluate b s = false
+          -> Reduction ((Imp.While b c) \product s) (Imp.Skip \product s).
   {
     intros b c' s' e.
     let proof facto :=
       Closure.Reflexive.Law.transitivity _
-        (Imp.Conditional &b (Imp.Sequence &c' (Imp.While &b &c')) Imp.Skip, &s') _
+        ((Imp.Conditional &b (Imp.Sequence &c' (Imp.While &b &c')) Imp.Skip) \product &s') _
         (&one _ _ (Step.unfolding &b &c' &s'))
         (&one _ _ (Step.alternative &b (Imp.Sequence &c' (Imp.While &b &c')) Imp.Skip &s' &e)).
     ipso facto.
   }
   lemma at_iteration
     : forall (b : Boolean) (c : Imp) (s : State) (t : State) (u : State),
-        Imp.Boolean.evaluate b s = true -> Execution c s t -> Reduction (c, s) (Imp.Skip, t)
-        -> Execution (Imp.While b c) t u -> Reduction (Imp.While b c, t) (Imp.Skip, u)
-        -> Reduction (Imp.While b c, s) (Imp.Skip, u).
+        Imp.Boolean.evaluate b s = true -> Execution c s t
+          -> Reduction (c \product s) (Imp.Skip \product t)
+        -> Execution (Imp.While b c) t u
+          -> Reduction ((Imp.While b c) \product t) (Imp.Skip \product u)
+        -> Reduction ((Imp.While b c) \product s) (Imp.Skip \product u).
   {
     intros b c' s' t' u' e p IHc q IHw.
     lemma body
-      : Reduction (Imp.Sequence &c' (Imp.While &b &c'), &s') (Imp.Skip, &u').
+      : Reduction ((Imp.Sequence &c' (Imp.While &b &c')) \product &s') (Imp.Skip \product &u').
     {
       ipso (&at_sequence &c' (Imp.While &b &c') &s' &t' &u' &p &IHc &q &IHw).
     }
     let proof facto :=
       Closure.Reflexive.Law.transitivity _
-        (Imp.Conditional &b (Imp.Sequence &c' (Imp.While &b &c')) Imp.Skip, &s') _
+        ((Imp.Conditional &b (Imp.Sequence &c' (Imp.While &b &c')) Imp.Skip) \product &s') _
         (&one _ _ (Step.unfolding &b &c' &s'))
-        (Closure.Reflexive.Law.transitivity _ (Imp.Sequence &c' (Imp.While &b &c'), &s') _
+        (Closure.Reflexive.Law.transitivity _ ((Imp.Sequence &c' (Imp.While &b &c')) \product &s') _
           (&one _ _ (Step.consequent &b (Imp.Sequence &c' (Imp.While &b &c')) Imp.Skip &s' &e))
           &body).
     ipso facto.
   }
   let proof facto :=
     Execution.induction
-      (fun (c' : Imp) (s' : State) (t' : State) . Reduction (c', s') (Imp.Skip, t'))
-      (fun (s' : State) . Closure.Reflexive.Law.reflexivity (Imp.Skip, s'))
+      (fun (c' : Imp) (s' : State) (t' : State) . Reduction (c' \product s') (Imp.Skip \product t'))
+      (fun (s' : State) . Closure.Reflexive.Law.reflexivity (Imp.Skip \product s'))
       (fun (x : Nat0) (a : Arithmetic) (s' : State) . &one _ _ (Step.assignment x a s'))
       &at_sequence &at_then &at_else &at_exit &at_iteration
       &c &s &t &h.
@@ -690,7 +704,7 @@ Proof.
   }
   lemma at_sequence
     : forall (c : Imp) (c' : Imp) (d : Imp) (s : State) (s' : State),
-        Step (c, s) (c', s')
+        Step (c \product s) (c' \product s')
         -> (forall (t : State), Execution c' s' t -> Execution c s t)
         -> forall (t : State),
             Execution (Imp.Sequence c' d) s' t -> Execution (Imp.Sequence c d) s t.
@@ -745,7 +759,7 @@ Qed.
 (* Imp.Law.reduction.execution *)
 Theorem execution
   : forall (c : Imp) (s : State) (t : State),
-      Reduction (c, s) (Imp.Skip, t) -> Execution c s t.
+      Reduction (c \product s) (Imp.Skip \product t) -> Execution c s t.
 Proof.
   intros c s t h.
   simpl Reduction, Closure.Reflexive.T in &h.
@@ -767,7 +781,7 @@ Proof.
                     -> Execution (Product.first y) (Product.second y) t)
             (t : State) (g : Execution (Product.first z) (Product.second z) t) .
           reduction.step_execution x y k t (IH t g))
-        (&c, &s) (Imp.Skip, &t) &chain &t (Execution.skip &t).
+        (&c \product &s) (Imp.Skip \product &t) &chain &t (Execution.skip &t).
     ipso facto.
 Qed.
 

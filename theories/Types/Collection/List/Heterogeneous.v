@@ -61,7 +61,7 @@ Abbreviation Heterogeneous := T.
 Notation "[]" := Unit.introduction (only parsing)
   : principia_list_heterogeneous_scope.
 
-Notation "a :: x" := (Product.introduction a x) (only parsing)
+Notation "a :: x" := (a \product x) (only parsing)
   : principia_list_heterogeneous_scope.
 
 (* The type at place [i], counted from [Nat0.Zero]; past the end it is [Unit],
@@ -94,7 +94,7 @@ Fixpoint get {types : List Type}
   | A :: types' =>
       fun (x : Product A (Heterogeneous types')) (i : Nat0) .
         match x with
-        | Product.introduction a x' =>
+        | a \product x' =>
             match i return Option (Element (A :: types') i) with
             | Nat0.Zero                        => Some a
             | Nat0.Positive Nat.One            => get x' Nat0.Zero
@@ -115,7 +115,7 @@ Fixpoint concat {types1 : List Type} {types2 : List Type}
   | A :: types1' =>
       fun (x : Product A (Heterogeneous types1')) (y : Heterogeneous types2) .
         match x with
-        | Product.introduction a x' => Product.introduction a (concat x' y)
+        | a \product x' => (a \product (concat x' y))
         end
   end.
 
@@ -128,13 +128,13 @@ Fixpoint split {types1 : List Type} {types2 : List Type}
   : Heterogeneous (types1 ++ types2) -> Product (Heterogeneous types1) (Heterogeneous types2) :=
   match types1 return
     Heterogeneous (types1 ++ types2) -> Product (Heterogeneous types1) (Heterogeneous types2) with
-  | []           => fun (z : Heterogeneous types2) . Product.introduction Unit.introduction z
+  | []           => fun (z : Heterogeneous types2) . (Unit.introduction \product z)
   | A :: types1' =>
       fun (z : Product A (Heterogeneous (types1' ++ types2))) .
         match z with
-        | Product.introduction a z' =>
+        | a \product z' =>
             match split (types1 := types1') (types2 := types2) z' with
-            | Product.introduction x y => Product.introduction (Product.introduction a x) y
+            | x \product y => ((a \product x) \product y)
             end
         end
   end.
@@ -149,7 +149,7 @@ Definition product
   : forall {A : Type} {B : Type}, Heterogeneous (A :: B :: []) -> Product A B
   := fun {A : Type} {B : Type} (x : Heterogeneous (A :: B :: [])) .
       match x with
-      | Product.introduction a (Product.introduction b _) => Product.introduction a b
+      | a \product (b \product _) => (a \product b)
       end.
 
 End into. (* List.Heterogeneous.convert.into *)
@@ -162,8 +162,8 @@ Definition product
   : forall {A : Type} {B : Type}, Product A B -> Heterogeneous (A :: B :: [])
   := fun {A : Type} {B : Type} (p : Product A B) .
       match p with
-      | Product.introduction a b =>
-          Product.introduction a (Product.introduction b Unit.introduction)
+      | a \product b =>
+          (a \product (b \product Unit.introduction))
       end.
 
 End from. (* List.Heterogeneous.convert.from *)
@@ -207,7 +207,7 @@ Module retrieval. (* List.Heterogeneous.Law.retrieval *)
 (* List.Heterogeneous.Law.retrieval.first *)
 Theorem first
   : forall {A : Type} {types : List Type} (a : A) (x : Heterogeneous types),
-      get (types := A :: types) (Product.introduction a x) Nat0.Zero = Some a.
+      get (types := A :: types) (a \product x) Nat0.Zero = Some a.
 Proof.
   intros A types a x.
   quod idem est.
@@ -278,7 +278,7 @@ Module inversion. (* List.Heterogeneous.Law.splitting.inversion *)
 Theorem concatenation
   : forall {types1 : List Type} {types2 : List Type}
       (x : Heterogeneous types1) (y : Heterogeneous types2),
-      split (concat x y) = Product.introduction x y.
+      split (concat x y) = (x \product y).
 Proof.
   intros types1 types2.
   match types1 with | | A types1' by IH end per List.induction.

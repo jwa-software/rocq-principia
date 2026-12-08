@@ -309,8 +309,8 @@ Fixpoint minimum {A : Type} (t : Avl A) : Option (Product A (Avl A)) :=
   | Tree.Avl.Leaf         => None
   | Tree.Avl.Node l a r _ =>
       match minimum l with
-      | None                             => Some (Product.introduction a r)
-      | Some (Product.introduction m l') => Some (Product.introduction m (balance l' a r))
+      | None                             => Some (a \product r)
+      | Some (m \product l') => Some (m \product (balance l' a r))
       end
   end.
 
@@ -324,8 +324,8 @@ End pop. (* Tree.Avl.pop *)
 (* [forall {A : Type}, Avl A -> Avl A -> Avl A] *)
 Definition join := fun {A : Type} (l : Avl A) (r : Avl A) .
   match pop.minimum r with
-  | None                             => l
-  | Some (Product.introduction m r') => balance l m r'
+  | None                 => l
+  | Some (m \product r') => balance l m r'
   end.
 
 (* [remove] walks the path that the comparison picks. Where it finds [a],
@@ -487,19 +487,19 @@ Fixpoint split {A : Type} {K : Type} (compare : K -> K -> Comparison) (key : A -
   (t : Avl A) : Product (Avl A) (Product (Option A) (Avl A)) :=
   match t with
   | Tree.Avl.Leaf         =>
-      Product.introduction Tree.Avl.Leaf (Product.introduction None Tree.Avl.Leaf)
+      (Tree.Avl.Leaf \product (None \product Tree.Avl.Leaf))
   | Tree.Avl.Node l b r _ =>
       match compare k (key b) with
       | Comparison.Less    =>
           match split compare key k l with
-          | Product.introduction below (Product.introduction middle above) =>
-              Product.introduction below (Product.introduction middle (link above b r))
+          | below \product (middle \product above) =>
+              (below \product (middle \product (link above b r)))
           end
-      | Comparison.Equal   => Product.introduction l (Product.introduction (Some b) r)
+      | Comparison.Equal   => (l \product ((Some b) \product r))
       | Comparison.Greater =>
           match split compare key k r with
-          | Product.introduction below (Product.introduction middle above) =>
-              Product.introduction (link l b below) (Product.introduction middle above)
+          | below \product (middle \product above) =>
+              ((link l b below) \product (middle \product above))
           end
       end
   end.
@@ -2838,7 +2838,7 @@ End absence. (* Tree.Avl.Law.popping.minimum.absence *)
 (* Tree.Avl.Law.popping.minimum.membership *)
 Theorem membership
   : forall {A : Type} (t : Avl A) (m : A) (rest : Avl A),
-      pop.minimum t = Some (Product.introduction m rest) ->
+      pop.minimum t = Some (m \product rest) ->
       forall (b : A),
         Tree.Binary.Contains b (convert.into.tree t) <-> b = m \/ Tree.Binary.Contains b (convert.into.tree rest).
 Proof.
@@ -2868,7 +2868,7 @@ Proof.
       simpl node in &bm.
       simpl in &bm.
       let proof spec
-        := &IHl &m' &l' (refl (Some (Product.introduction &m' &l'))) &b.
+        := &IHl &m' &l' (refl (Some (&m' \product &l'))) &b.
       divide et impera.
       * intro h.
         match &h with | inside | others end.
@@ -2904,7 +2904,7 @@ Theorem minimality
   : forall {A : Type} {lt : A -> A -> Prop},
       (forall (x : A) (y : A) (z : A), lt x y -> lt y z -> lt x z) ->
       forall (t : Avl A) (m : A) (rest : Avl A),
-        Ordered lt t -> pop.minimum t = Some (Product.introduction m rest) ->
+        Ordered lt t -> pop.minimum t = Some (m \product rest) ->
         Tree.Binary.All (fun (b : A) . lt m b) (convert.into.tree rest).
 Proof.
   intros A lt transitive t.
@@ -2930,7 +2930,7 @@ Proof.
       match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with | mm nr end.
       leibniz <- &mm, <- &nr in |- *.
       let proof smaller
-        := &IHl &m' &l' &lower (refl (Some (Product.introduction &m' &l'))).
+        := &IHl &m' &l' &lower (refl (Some (&m' \product &l'))).
       lemma inside : Tree.Binary.Contains &m' (convert.into.tree &l).
       {
         modus aequans
@@ -2984,7 +2984,7 @@ Theorem order
   : forall {A : Type} {lt : A -> A -> Prop},
       (forall (x : A) (y : A) (z : A), lt x y -> lt y z -> lt x z) ->
       forall (t : Avl A) (m : A) (rest : Avl A),
-        Ordered lt t -> pop.minimum t = Some (Product.introduction m rest) -> Ordered lt rest.
+        Ordered lt t -> pop.minimum t = Some (m \product rest) -> Ordered lt rest.
 Proof.
   intros A lt transitive t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
@@ -3006,7 +3006,7 @@ Proof.
       match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with | mm nr end.
       leibniz <- &nr in |- *.
       let proof kept
-        := &IHl &m' &l' &lower (refl (Some (Product.introduction &m' &l'))).
+        := &IHl &m' &l' &lower (refl (Some (&m' \product &l'))).
       modus aequans
         (Tree.Binary.Law.quantification.all.specification (fun (b : &A) . &lt b &a) (convert.into.tree &l)),
         &below
@@ -3034,7 +3034,7 @@ Qed.
 (* Tree.Avl.Law.popping.minimum.preservation.measurement *)
 Theorem measurement
   : forall {A : Type} (t : Avl A) (m : A) (rest : Avl A),
-      Measured t -> pop.minimum t = Some (Product.introduction m rest) -> Measured rest.
+      Measured t -> pop.minimum t = Some (m \product rest) -> Measured rest.
 Proof.
   intros A t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
@@ -3054,7 +3054,7 @@ Proof.
       match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with | mm nr end.
       leibniz <- &nr in |- *.
       let proof ml'
-        := &IHl &m'' &l' &ml (refl (Some (Product.introduction &m'' &l'))).
+        := &IHl &m'' &l' &ml (refl (Some (&m'' \product &l'))).
       ipso (balancing.measurement &l' &a &r &ml' &mr).
 Qed.
 
@@ -3065,7 +3065,7 @@ Qed.
 (* Tree.Avl.Law.popping.minimum.preservation.invariance *)
 Lemma invariance
   : forall {A : Type} (t : Avl A) (m : A) (rest : Avl A),
-      Measured t -> Balanced t -> pop.minimum t = Some (Product.introduction m rest) ->
+      Measured t -> Balanced t -> pop.minimum t = Some (m \product rest) ->
       Balanced rest /\ (height rest = height t \/ ++ (height rest) = height t).
 Proof.
   intros A t.
@@ -3099,7 +3099,7 @@ Proof.
       leibniz <- &nr in |- *.
       let proof ml' := popping.minimum.preservation.measurement &l &m'' &l' &ml &found.
       let proof ih
-        := &IHl &m'' &l' &ml &bl (refl (Some (Product.introduction &m'' &l'))).
+        := &IHl &m'' &l' &ml &bl (refl (Some (&m'' \product &l'))).
       match &ih with | bl' g end.
       lemma near
         : height &l' = height &r
@@ -3131,7 +3131,7 @@ Qed.
 (* Tree.Avl.Law.popping.minimum.preservation.balance *)
 Theorem balance
   : forall {A : Type} (t : Avl A) (m : A) (rest : Avl A),
-      Measured t -> Balanced t -> pop.minimum t = Some (Product.introduction m rest) ->
+      Measured t -> Balanced t -> pop.minimum t = Some (m \product rest) ->
       Balanced rest.
 Proof.
   intros A t m rest mt bt e.
@@ -3144,7 +3144,7 @@ End preservation. (* Tree.Avl.Law.popping.minimum.preservation *)
 (* Tree.Avl.Law.popping.minimum.shrinkage *)
 Theorem shrinkage
   : forall {A : Type} (t : Avl A) (m : A) (rest : Avl A),
-      Measured t -> Balanced t -> pop.minimum t = Some (Product.introduction m rest) ->
+      Measured t -> Balanced t -> pop.minimum t = Some (m \product rest) ->
       height rest = height t \/ ++ (height rest) = height t.
 Proof.
   intros A t m rest mt bt e.
@@ -3155,7 +3155,7 @@ Qed.
 (* Tree.Avl.Law.popping.minimum.size *)
 Theorem size
   : forall {A : Type} (t : Avl A) (m : A) (rest : Avl A),
-      pop.minimum t = Some (Product.introduction m rest) ->
+      pop.minimum t = Some (m \product rest) ->
       ++ (Tree.Binary.size (convert.into.tree rest)) = Tree.Binary.size (convert.into.tree t).
 Proof.
   intros A t.
@@ -3173,7 +3173,7 @@ Proof.
       intro e.
       match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with | mm nr end.
       let proof spec
-        := &IHl &m' &l' (refl (Some (Product.introduction &m' &l'))).
+        := &IHl &m' &l' (refl (Some (&m' \product &l'))).
       leibniz <- &nr, (balancing.size &l' &a &r) in |- *.
       simpl node in |- *.
       simpl in |- *.

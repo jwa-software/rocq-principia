@@ -84,7 +84,7 @@ Module tree. (* Map.Sorted.Annotated.tree *)
 (* Map.Sorted.Annotated.tree.revalue *)
 (* [forall {K : Type} {V : Type} {W : Type}, (K -> V -> W) -> Product K V -> Product K W] *)
 Definition revalue := fun {K : Type} {V : Type} {W : Type} (g : K -> V -> W) (q : Product K V) .
-  Product.introduction (Product.first q) (g (Product.first q) (Product.second q)).
+  ((Product.first q) \product (g (Product.first q) (Product.second q))).
 
 End tree. (* Map.Sorted.Annotated.tree *)
 
@@ -180,7 +180,7 @@ Definition sum := fun {K : Type} {compare : K -> K -> Comparison} {A : Type}
                   (plus : A -> A -> A) (zero : A) (m : Map.Sorted compare A) .
   Map.Sorted.fold (fun (acc : A) (_ : K) (a : A) . plus acc a) zero m.
 
-(* [h k] receives [g k v] for each pair [(k, v)] of [m], added to what [init]
+(* [h k] receives [g k v] for each pair [k \product v] of [m], added to what [init]
  * and the pairs before already put there.
  *)
 (* Map.Sorted.Annotated.accumulate *)
@@ -280,7 +280,7 @@ Definition coincident
   := fun {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
       {A : Type} {D : Comparable A} (zero : A)
       (m1 : Map.Sorted compare A) (m2 : Map.Sorted compare A) .
-  Map.Sorted.equal_to (Product.equal_to (Product.introduction (Ordered.equal_to compare) Comparable.equal_to))
+  Map.Sorted.equal_to (Product.equal_to ((Ordered.equal_to compare) \product Comparable.equal_to))
     (normalize zero m1) (normalize zero m2).
 
 End test. (* Map.Sorted.Annotated.test *)
@@ -373,7 +373,7 @@ Proof.
       := Identity.symmetry
           (List.Law.summation.selection Product.first &u
             (fun (p : Product &K &A) . Ordered.equal_to &compare (Product.first p) &u)
-            Product.second (Map.Sorted.convert.into.list &m) (Product.introduction &u &v) &ht &s &cp
+            Product.second (Map.Sorted.convert.into.list &m) (&u \product &v) &ht &s &cp
             (Identity.reflexivity &u)).
     ipso facto.
 Qed.
@@ -556,7 +556,7 @@ Proof.
           (p \in Map.Sorted.convert.into.list &m2)%list
           /\ (fun (j : &K) . j) (Product.first p) = &k.
     {
-      exists (Product.introduction &k &v).
+      exists (&k \product &v).
       ipso (conjoin &cp, (Identity.reflexivity &k)).
     }
     let proof facto
@@ -757,7 +757,7 @@ Local Lemma absence
           Ordered.less_than compare (Product.first a) (Product.first b))
         (p :: l)%list ->
       lt k (Product.first p) ->
-      forall (w : V), ~ (Product.introduction k w \in (p :: l)%list)%list.
+      forall (w : V), ~ ((k \product w) \in (p :: l)%list)%list.
 Proof.
   intros K compare lt C V k p l s below w.
   simpl (~ _) in |- *.
@@ -765,7 +765,7 @@ Proof.
   match &c with | same | later end.
   - leibniz <- &same in &below.
     ex (Ordered.Law.order.strict.irreflexivity &k &below) quodlibet.
-  - let proof above := accumulation.ordering &p &l (Product.introduction &k &w) &s &later.
+  - let proof above := accumulation.ordering &p &l (&k \product &w) &s &later.
     ex
       (Ordered.Law.order.strict.irreflexivity &k
         (Ordered.transitivity &k (Product.first &p) &k &below &above))
@@ -801,7 +801,7 @@ Local Lemma merging
       {C : Ordered compare lt} {V : Type} (zeroV : V) {A : Type} {plus : A -> A -> A} {zero : A}
       {M : Monoid plus zero} (f : Product K V -> A) (l1 : List (Product K V))
       (l2 : List (Product K V)),
-      (forall (k : K), f (Product.introduction k zeroV) = zero) ->
+      (forall (k : K), f (k \product zeroV) = zero) ->
       List.Sorted
         (fun (a : Product K V) (b : Product K V) .
           Ordered.less_than compare (Product.first a) (Product.first b))
@@ -811,14 +811,14 @@ Local Lemma merging
           Ordered.less_than compare (Product.first a) (Product.first b))
         l2 ->
       (forall (k : K) (v1 : V) (v2 : V),
-        (Product.introduction k v1 \in l1)%list ->
-        (Product.introduction k v2 \in l2)%list -> v1 = v2) ->
+        ((k \product v1) \in l1)%list ->
+        ((k \product v2) \in l2)%list -> v1 = v2) ->
       (forall (k : K) (v : V),
-        (Product.introduction k v \in l1)%list ->
-        (forall (w : V), ~ (Product.introduction k w \in l2)%list) -> v = zeroV) ->
+        ((k \product v) \in l1)%list ->
+        (forall (w : V), ~ ((k \product w) \in l2)%list) -> v = zeroV) ->
       (forall (k : K) (v : V),
-        (Product.introduction k v \in l2)%list ->
-        (forall (w : V), ~ (Product.introduction k w \in l1)%list) -> v = zeroV) ->
+        ((k \product v) \in l2)%list ->
+        (forall (w : V), ~ ((k \product w) \in l1)%list) -> v = zeroV) ->
       List.summation plus zero f l1 = List.summation plus zero f l2.
 Proof.
   intros K compare lt C V zeroV A plus zero M f l1.
@@ -831,34 +831,34 @@ Proof.
       match &p2 with | introduction k2 v2 end.
       lemma none
         : forall (w : &V),
-            ~ (Product.introduction &k2 w \in @List.Nil (Product &K &V))%list.
+            ~ ((&k2 \product w) \in @List.Nil (Product &K &V))%list.
       {
         quod est absurdum.
       }
       let proof v0 := &h3 &k2 &v2 (disjoin (refl _), _) &none.
       leibniz &v0 in |- *.
-      leibniz (accumulation.dropping &f (Product.introduction &k2 &zeroV) &l2' (&z &k2)) in |- *.
+      leibniz (accumulation.dropping &f (&k2 \product &zeroV) &l2' (&z &k2)) in |- *.
       match &s2 with | _ s2' end.
       lemma h1'
         : forall (k : &K) (a : &V) (b : &V),
-            (Product.introduction k a \in @List.Nil (Product &K &V))%list ->
-            (Product.introduction k b \in &l2')%list -> a = b.
+            ((k \product a) \in @List.Nil (Product &K &V))%list ->
+            ((k \product b) \in &l2')%list -> a = b.
       {
         quod est absurdum.
       }
       lemma h2'
         : forall (k : &K) (v : &V),
-            (Product.introduction k v \in @List.Nil (Product &K &V))%list ->
-            (forall (w : &V), ~ (Product.introduction k w \in &l2')%list) ->
+            ((k \product v) \in @List.Nil (Product &K &V))%list ->
+            (forall (w : &V), ~ ((k \product w) \in &l2')%list) ->
             v = &zeroV.
       {
         quod est absurdum.
       }
       lemma h3'
         : forall (k : &K) (v : &V),
-            (Product.introduction k v \in &l2')%list ->
+            ((k \product v) \in &l2')%list ->
             (forall (w : &V),
-              ~ (Product.introduction k w \in @List.Nil (Product &K &V))%list) ->
+              ~ ((k \product w) \in @List.Nil (Product &K &V))%list) ->
             v = &zeroV.
       {
         intros k v cb n.
@@ -871,26 +871,26 @@ Proof.
     + intros z s1 s2 h1 h2 h3.
       lemma none
         : forall (w : &V),
-            ~ (Product.introduction &k1 w \in @List.Nil (Product &K &V))%list.
+            ~ ((&k1 \product w) \in @List.Nil (Product &K &V))%list.
       {
         quod est absurdum.
       }
       let proof v0 := &h2 &k1 &v1 (disjoin (refl _), _) &none.
       leibniz &v0 in |- *.
-      leibniz (accumulation.dropping &f (Product.introduction &k1 &zeroV) &l1' (&z &k1)) in |- *.
+      leibniz (accumulation.dropping &f (&k1 \product &zeroV) &l1' (&z &k1)) in |- *.
       match &s1 with | _ s1' end.
       lemma h1'
         : forall (k : &K) (a : &V) (b : &V),
-            (Product.introduction k a \in &l1')%list ->
-            (Product.introduction k b \in @List.Nil (Product &K &V))%list -> a = b.
+            ((k \product a) \in &l1')%list ->
+            ((k \product b) \in @List.Nil (Product &K &V))%list -> a = b.
       {
         quod est absurdum.
       }
       lemma h2'
         : forall (k : &K) (v : &V),
-            (Product.introduction k v \in &l1')%list ->
+            ((k \product v) \in &l1')%list ->
             (forall (w : &V),
-              ~ (Product.introduction k w \in @List.Nil (Product &K &V))%list) ->
+              ~ ((k \product w) \in @List.Nil (Product &K &V))%list) ->
             v = &zeroV.
       {
         intros k v ca n.
@@ -898,8 +898,8 @@ Proof.
       }
       lemma h3'
         : forall (k : &K) (v : &V),
-            (Product.introduction k v \in @List.Nil (Product &K &V))%list ->
-            (forall (w : &V), ~ (Product.introduction k w \in &l1')%list) ->
+            ((k \product v) \in @List.Nil (Product &K &V))%list ->
+            (forall (w : &V), ~ ((k \product w) \in &l1')%list) ->
             v = &zeroV.
       {
         quod est absurdum.
@@ -914,14 +914,14 @@ Proof.
       match (&compare &k1 &k2) with | | | end |- c.
       * let proof below := modus aequans (Ordered.Law.comparison.strict.specification &k1 &k2), &c.
         let proof miss
-          := accumulation.absence &k1 (Product.introduction &k2 &v2) &l2' &s2 &below.
+          := accumulation.absence &k1 (&k2 \product &v2) &l2' &s2 &below.
         let proof v0 := &h2 &k1 &v1 (disjoin (refl _), _) &miss.
         leibniz &v0 in |- *.
-        leibniz (accumulation.dropping &f (Product.introduction &k1 &zeroV) &l1' (&z &k1)) in |- *.
+        leibniz (accumulation.dropping &f (&k1 \product &zeroV) &l1' (&z &k1)) in |- *.
         lemma h1'
           : forall (k : &K) (a : &V) (b : &V),
-              (Product.introduction k a \in &l1')%list ->
-              (Product.introduction k b \in (Product.introduction &k2 &v2 :: &l2')%list)%list ->
+              ((k \product a) \in &l1')%list ->
+              ((k \product b) \in ((&k2 \product &v2) :: &l2')%list)%list ->
               a = b.
         {
           intros k a b ca cb.
@@ -929,10 +929,10 @@ Proof.
         }
         lemma h2'
           : forall (k : &K) (v : &V),
-              (Product.introduction k v \in &l1')%list ->
+              ((k \product v) \in &l1')%list ->
               (forall (w : &V),
-                ~ (Product.introduction k w
-                  \in (Product.introduction &k2 &v2 :: &l2')%list)%list) ->
+                ~ ((k \product w)
+                  \in ((&k2 \product &v2) :: &l2')%list)%list) ->
               v = &zeroV.
         {
           intros k v ca n.
@@ -940,14 +940,14 @@ Proof.
         }
         lemma h3'
           : forall (k : &K) (v : &V),
-              (Product.introduction k v \in (Product.introduction &k2 &v2 :: &l2')%list)%list ->
-              (forall (w : &V), ~ (Product.introduction k w \in &l1')%list) ->
+              ((k \product v) \in ((&k2 \product &v2) :: &l2')%list)%list ->
+              (forall (w : &V), ~ ((k \product w) \in &l1')%list) ->
               v = &zeroV.
         {
           intros k v cb n.
           lemma n'
             : forall (w : &V),
-                ~ (Product.introduction k w \in (Product.introduction &k1 &v1 :: &l1')%list)%list.
+                ~ ((k \product w) \in ((&k1 \product &v1) :: &l1')%list)%list.
           {
             intro w.
             simpl (~ _) in |- *.
@@ -961,43 +961,43 @@ Proof.
           ipso (&h3 k v &cb &n').
         }
         let proof facto
-          := &IH1 (Product.introduction &k2 &v2 :: &l2')%list &z &s1' &s2 &h1' &h2' &h3'.
+          := &IH1 ((&k2 \product &v2) :: &l2')%list &z &s1' &s2 &h1' &h2' &h3'.
         ipso facto.
       * let proof same := modus aequans (Ordered.Law.comparison.equality.specification &k1 &k2), &c.
         leibniz <- &same in &s2, &h1, &h2, &h3 |- *.
         let proof vv := &h1 &k1 &v1 &v2 (disjoin (refl _), _) (disjoin (refl _), _).
         leibniz <- &vv in &s2, &h1, &h2, &h3 |- *.
         lemma step1
-          : List.summation &plus &zero &f (Product.introduction &k1 &v1 :: &l1')%list
-            = &plus (&f (Product.introduction &k1 &v1)) (List.summation &plus &zero &f &l1').
+          : List.summation &plus &zero &f ((&k1 \product &v1) :: &l1')%list
+            = &plus (&f (&k1 \product &v1)) (List.summation &plus &zero &f &l1').
         {
           quod idem est.
         }
         lemma step2
-          : List.summation &plus &zero &f (Product.introduction &k1 &v1 :: &l2')%list
-            = &plus (&f (Product.introduction &k1 &v1)) (List.summation &plus &zero &f &l2').
+          : List.summation &plus &zero &f ((&k1 \product &v1) :: &l2')%list
+            = &plus (&f (&k1 \product &v1)) (List.summation &plus &zero &f &l2').
         {
           quod idem est.
         }
         leibniz &step1, &step2 in |- *.
         lemma h1'
           : forall (k : &K) (a : &V) (b : &V),
-              (Product.introduction k a \in &l1')%list ->
-              (Product.introduction k b \in &l2')%list -> a = b.
+              ((k \product a) \in &l1')%list ->
+              ((k \product b) \in &l2')%list -> a = b.
         {
           intros k a b ca cb.
           ipso (&h1 k a b (disjoin _, &ca) (disjoin _, &cb)).
         }
         lemma h2'
           : forall (k : &K) (v : &V),
-              (Product.introduction k v \in &l1')%list ->
-              (forall (w : &V), ~ (Product.introduction k w \in &l2')%list) ->
+              ((k \product v) \in &l1')%list ->
+              (forall (w : &V), ~ ((k \product w) \in &l2')%list) ->
               v = &zeroV.
         {
           intros k v ca n.
           lemma n'
             : forall (w : &V),
-                ~ (Product.introduction k w \in (Product.introduction &k1 &v1 :: &l2')%list)%list.
+                ~ ((k \product w) \in ((&k1 \product &v1) :: &l2')%list)%list.
           {
             intro w.
             simpl (~ _) in |- *.
@@ -1005,8 +1005,8 @@ Proof.
             match &cb with | same' | later end.
             - match (Product.Law.introduction.injectivity &same') with | kk _ end.
               let proof above
-                := accumulation.ordering (Product.introduction &k1 &v1) &l1'
-                    (Product.introduction k &v) &s1 &ca.
+                := accumulation.ordering (&k1 \product &v1) &l1'
+                    (k \product &v) &s1 &ca.
               leibniz &kk in &above.
               ex (Ordered.Law.order.strict.irreflexivity &k1 &above) quodlibet.
             - ex (&n &w &later) quodlibet.
@@ -1015,14 +1015,14 @@ Proof.
         }
         lemma h3'
           : forall (k : &K) (v : &V),
-              (Product.introduction k v \in &l2')%list ->
-              (forall (w : &V), ~ (Product.introduction k w \in &l1')%list) ->
+              ((k \product v) \in &l2')%list ->
+              (forall (w : &V), ~ ((k \product w) \in &l1')%list) ->
               v = &zeroV.
         {
           intros k v cb n.
           lemma n'
             : forall (w : &V),
-                ~ (Product.introduction k w \in (Product.introduction &k1 &v1 :: &l1')%list)%list.
+                ~ ((k \product w) \in ((&k1 \product &v1) :: &l1')%list)%list.
           {
             intro w.
             simpl (~ _) in |- *.
@@ -1030,8 +1030,8 @@ Proof.
             match &ca with | same' | later end.
             - match (Product.Law.introduction.injectivity &same') with | kk _ end.
               let proof above
-                := accumulation.ordering (Product.introduction &k1 &v1) &l2'
-                    (Product.introduction k &v) &s2 &cb.
+                := accumulation.ordering (&k1 \product &v1) &l2'
+                    (k \product &v) &s2 &cb.
               leibniz &kk in &above.
               ex (Ordered.Law.order.strict.irreflexivity &k1 &above) quodlibet.
             - ex (&n &w &later) quodlibet.
@@ -1043,28 +1043,28 @@ Proof.
       * let proof above
           := modus aequans (Ordered.Law.comparison.strict.transposition.specification &k1 &k2), &c.
         let proof miss
-          := accumulation.absence &k2 (Product.introduction &k1 &v1) &l1' &s1 &above.
+          := accumulation.absence &k2 (&k1 \product &v1) &l1' &s1 &above.
         let proof v0 := &h3 &k2 &v2 (disjoin (refl _), _) &miss.
         leibniz &v0 in |- *.
-        leibniz (accumulation.dropping &f (Product.introduction &k2 &zeroV) &l2' (&z &k2)) in |- *.
+        leibniz (accumulation.dropping &f (&k2 \product &zeroV) &l2' (&z &k2)) in |- *.
         lemma h1'
           : forall (k : &K) (a : &V) (b : &V),
-              (Product.introduction k a \in (Product.introduction &k1 &v1 :: &l1')%list)%list ->
-              (Product.introduction k b \in &l2')%list -> a = b.
+              ((k \product a) \in ((&k1 \product &v1) :: &l1')%list)%list ->
+              ((k \product b) \in &l2')%list -> a = b.
         {
           intros k a b ca cb.
           ipso (&h1 k a b &ca (disjoin _, &cb)).
         }
         lemma h2'
           : forall (k : &K) (v : &V),
-              (Product.introduction k v \in (Product.introduction &k1 &v1 :: &l1')%list)%list ->
-              (forall (w : &V), ~ (Product.introduction k w \in &l2')%list) ->
+              ((k \product v) \in ((&k1 \product &v1) :: &l1')%list)%list ->
+              (forall (w : &V), ~ ((k \product w) \in &l2')%list) ->
               v = &zeroV.
         {
           intros k v ca n.
           lemma n'
             : forall (w : &V),
-                ~ (Product.introduction k w \in (Product.introduction &k2 &v2 :: &l2')%list)%list.
+                ~ ((k \product w) \in ((&k2 \product &v2) :: &l2')%list)%list.
           {
             intro w.
             simpl (~ _) in |- *.
@@ -1079,10 +1079,10 @@ Proof.
         }
         lemma h3'
           : forall (k : &K) (v : &V),
-              (Product.introduction k v \in &l2')%list ->
+              ((k \product v) \in &l2')%list ->
               (forall (w : &V),
-                ~ (Product.introduction k w
-                  \in (Product.introduction &k1 &v1 :: &l1')%list)%list) ->
+                ~ ((k \product w)
+                  \in ((&k1 \product &v1) :: &l1')%list)%list) ->
               v = &zeroV.
         {
           intros k v cb n.
@@ -1096,7 +1096,7 @@ Qed.
 Local Lemma retrieval
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} {V : Type} (zeroV : V) (m : Map.Sorted compare V) (k : K) (v : V),
-      (Product.introduction k v \in Map.Sorted.convert.into.list m)%list ->
+      ((k \product v) \in Map.Sorted.convert.into.list m)%list ->
       annotation zeroV k m = v.
 Proof.
   intros K compare lt C V zeroV m k v c.
@@ -1111,7 +1111,7 @@ Local Lemma vacancy
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} {V : Type} (zeroV : V) (m : Map.Sorted compare V) (k : K),
       (forall (w : V),
-        ~ (Product.introduction k w \in Map.Sorted.convert.into.list m)%list) ->
+        ~ ((k \product w) \in Map.Sorted.convert.into.list m)%list) ->
       annotation zeroV k m = zeroV.
 Proof.
   intros K compare lt C V zeroV m k n.
@@ -1130,7 +1130,7 @@ Local Lemma pairing
       List.Sorted
         (fun (p : Product K V) (q : Product K V) .
           Ordered.less_than compare (Product.first p) (Product.first q))
-        (List.map (fun (k : K) . Product.introduction k (a k)) L).
+        (List.map (fun (k : K) . (k \product (a k))) L).
 Proof.
   intros K compare V a L.
   lemma all
@@ -1138,7 +1138,7 @@ Proof.
         List.All (fun (b : &K) . Ordered.less_than &compare x b = true) l ->
         List.All
           (fun (q : Product &K &V) . Ordered.less_than &compare x (Product.first q) = true)
-          (List.map (fun (k : &K) . Product.introduction k (&a k)) l).
+          (List.map (fun (k : &K) . (k \product (&a k))) l).
   {
     intros x l.
     match &l with | | y l' by IH end per List.induction.
@@ -1165,7 +1165,7 @@ Local Lemma coincidence
       {C : Ordered compare lt} {V : Type} (zeroV : V) {A : Type} {plus : A -> A -> A} {zero : A}
       {M : Monoid plus zero} (f : Product K V -> A) (m1 : Map.Sorted compare V)
       (m2 : Map.Sorted compare V),
-      (forall (k : K), f (Product.introduction k zeroV) = zero) ->
+      (forall (k : K), f (k \product zeroV) = zero) ->
       Coincident zeroV m1 m2 ->
       List.summation plus zero f (Map.Sorted.convert.into.list m1)
       = List.summation plus zero f (Map.Sorted.convert.into.list m2).
@@ -1176,8 +1176,8 @@ Proof.
   let proof vacancy := accumulation.vacancy &zeroV.
   lemma h1
     : forall (k : &K) (a : &V) (b : &V),
-        (Product.introduction k a \in Map.Sorted.convert.into.list &m1)%list ->
-        (Product.introduction k b \in Map.Sorted.convert.into.list &m2)%list -> a = b.
+        ((k \product a) \in Map.Sorted.convert.into.list &m1)%list ->
+        ((k \product b) \in Map.Sorted.convert.into.list &m2)%list -> a = b.
   {
     intros k a b ca cb.
     leibniz <- (&value &m1 k a &ca), <- (&value &m2 k b &cb) in |- *.
@@ -1185,9 +1185,9 @@ Proof.
   }
   lemma h2
     : forall (k : &K) (v : &V),
-        (Product.introduction k v \in Map.Sorted.convert.into.list &m1)%list ->
+        ((k \product v) \in Map.Sorted.convert.into.list &m1)%list ->
         (forall (w : &V),
-          ~ (Product.introduction k w \in Map.Sorted.convert.into.list &m2)%list) ->
+          ~ ((k \product w) \in Map.Sorted.convert.into.list &m2)%list) ->
         v = &zeroV.
   {
     intros k v ca n.
@@ -1196,9 +1196,9 @@ Proof.
   }
   lemma h3
     : forall (k : &K) (v : &V),
-        (Product.introduction k v \in Map.Sorted.convert.into.list &m2)%list ->
+        ((k \product v) \in Map.Sorted.convert.into.list &m2)%list ->
         (forall (w : &V),
-          ~ (Product.introduction k w \in Map.Sorted.convert.into.list &m1)%list) ->
+          ~ ((k \product w) \in Map.Sorted.convert.into.list &m1)%list) ->
         v = &zeroV.
   {
     intros k v cb n.
@@ -1237,7 +1237,7 @@ Proof.
         (fun (p : Product &K &V) .
           Support.iverson &zero (&g (Product.first p) (Product.second p))
             (Ordered.equal_to &compare' (&h (Product.first p)) &u))
-          (Product.introduction k &zeroV)
+          (k \product &zeroV)
         = &zero.
   {
     intro k.
@@ -1362,15 +1362,15 @@ Proof.
   intros K compare lt C A plus zero M m L sL hL.
   lemma origin
     : forall (k : &K) (b : &A),
-        (Product.introduction k b
-          \in List.map (fun (j : &K) . Product.introduction j (annotation &zero j &m)) &L)%list ->
+        ((k \product b)
+          \in List.map (fun (j : &K) . (j \product (annotation &zero j &m))) &L)%list ->
         b = annotation &zero k &m.
   {
     intros k b cb.
     modus aequans
       (List.Law.mapping.membership.specification
-        (fun (j : &K) . Product.introduction j (annotation &zero j &m))
-        (Product.introduction k b) &L), &cb |- d.
+        (fun (j : &K) . (j \product (annotation &zero j &m)))
+        (k \product b) &L), &cb |- d.
     match &d with | introduction j h end.
     match &h with | _ e end.
     match (Product.Law.introduction.injectivity &e) with | kj bj end.
@@ -1379,9 +1379,9 @@ Proof.
   }
   lemma h1
     : forall (k : &K) (a : &A) (b : &A),
-        (Product.introduction k a \in Map.Sorted.convert.into.list &m)%list ->
-        (Product.introduction k b
-          \in List.map (fun (j : &K) . Product.introduction j (annotation &zero j &m)) &L)%list ->
+        ((k \product a) \in Map.Sorted.convert.into.list &m)%list ->
+        ((k \product b)
+          \in List.map (fun (j : &K) . (j \product (annotation &zero j &m))) &L)%list ->
         a = b.
   {
     intros k a b ca cb.
@@ -1390,10 +1390,10 @@ Proof.
   }
   lemma h2
     : forall (k : &K) (a : &A),
-        (Product.introduction k a \in Map.Sorted.convert.into.list &m)%list ->
+        ((k \product a) \in Map.Sorted.convert.into.list &m)%list ->
         (forall (w : &A),
-          ~ (Product.introduction k w
-            \in List.map (fun (j : &K) . Product.introduction j (annotation &zero j &m))
+          ~ ((k \product w)
+            \in List.map (fun (j : &K) . (j \product (annotation &zero j &m)))
               &L)%list) ->
         a = &zero.
   {
@@ -1406,15 +1406,15 @@ Proof.
     }
     let proof mapped
       := List.Law.mapping.preservation.membership
-          (fun (j : &K) . Product.introduction j (annotation &zero j &m)) k &L (&hL k &present).
+          (fun (j : &K) . (j \product (annotation &zero j &m))) k &L (&hL k &present).
     ex (&n (annotation &zero k &m) &mapped) quodlibet.
   }
   lemma h3
     : forall (k : &K) (b : &A),
-        (Product.introduction k b
-          \in List.map (fun (j : &K) . Product.introduction j (annotation &zero j &m)) &L)%list ->
+        ((k \product b)
+          \in List.map (fun (j : &K) . (j \product (annotation &zero j &m))) &L)%list ->
         (forall (w : &A),
-          ~ (Product.introduction k w \in Map.Sorted.convert.into.list &m)%list) ->
+          ~ ((k \product w) \in Map.Sorted.convert.into.list &m)%list) ->
         b = &zero.
   {
     intros k b cb n.
@@ -1426,11 +1426,11 @@ Proof.
         (sum.expansion &m)
         (Identity.transitivity
           (accumulation.merging &zero Product.second (Map.Sorted.convert.into.list &m)
-            (List.map (fun (j : &K) . Product.introduction j (annotation &zero j &m)) &L)
+            (List.map (fun (j : &K) . (j \product (annotation &zero j &m))) &L)
             (fun (k : &K) . Identity.reflexivity &zero) (Map.Sorted.Law.conversion.order &m)
             (accumulation.pairing (fun (j : &K) . annotation &zero j &m) &L &sL) &h1 &h2 &h3)
           (List.Law.summation.mapping &plus &zero Product.second
-            (fun (j : &K) . Product.introduction j (annotation &zero j &m)) &L)).
+            (fun (j : &K) . (j \product (annotation &zero j &m))) &L)).
   ipso facto.
 Qed.
 
@@ -2884,7 +2884,7 @@ Theorem membership
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
       {A : Type} {D : Comparable A} (zero : A)
       (m : Map.Sorted compare A) (k : K) (v : A),
-      (Product.introduction k v
+      ((k \product v)
         \in List.filter (fun (p : Product K A) . Support.test zero (Product.second p))
           (Map.Sorted.convert.into.list m))%list
       <-> annotation zero k m = v /\ Support.test zero v = true.
@@ -2893,7 +2893,7 @@ Proof.
   let proof f
     := List.Law.filtering.specification
         (fun (p : Product &K &A) . Support.test &zero (Product.second p))
-        (Product.introduction &k &v) (Map.Sorted.convert.into.list &m).
+        (&k \product &v) (Map.Sorted.convert.into.list &m).
   let proof r := Map.Sorted.Law.conversion.retrieval &k &v &m.
   divide et impera.
   - intro c.
@@ -2917,9 +2917,9 @@ Proof.
     + let proof z : &v' = &v := &a.
       leibniz &z in &g.
       lemma both
-        : (Product.introduction &k &v \in Map.Sorted.convert.into.list &m)%list
+        : ((&k \product &v) \in Map.Sorted.convert.into.list &m)%list
           /\ (fun (p : Product &K &A) . Support.test &zero (Product.second p))
-              (Product.introduction &k &v)
+              (&k \product &v)
               = true.
       {
         let proof facto
@@ -2967,7 +2967,7 @@ Proof.
   intros K compare lt C A D zero m k t.
   lemma none
     : forall (v : &A),
-        ~ (Product.introduction &k v
+        ~ ((&k \product v)
           \in List.filter (fun (p : Product &K &A) . Support.test &zero (Product.second p))
             (Map.Sorted.convert.into.list &m))%list.
   {

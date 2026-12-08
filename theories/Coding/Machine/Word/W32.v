@@ -291,10 +291,10 @@ Module nat0. (* Word.W32.convert.from.nat0 *)
 (* [Nat0.Fast -> W32] *)
 Definition fast := fun (n : Nat0.Fast) .
   (let s0 := Byte.split.nat0.fast n in
-  let s1 := Byte.split.nat0.fast (pi_2 s0) in
-  let s2 := Byte.split.nat0.fast (pi_2 s1) in
-  let s3 := Byte.split.nat0.fast (pi_2 s2) in
-  Word.W32.introduction (pi_1 s3) (pi_1 s2) (pi_1 s1) (pi_1 s0))%prod.
+  let s1 := Byte.split.nat0.fast (\pi_2 s0) in
+  let s2 := Byte.split.nat0.fast (\pi_2 s1) in
+  let s3 := Byte.split.nat0.fast (\pi_2 s2) in
+  Word.W32.introduction (\pi_1 s3) (\pi_1 s2) (\pi_1 s1) (\pi_1 s0)).
 
 End nat0. (* Word.W32.convert.from.nat0 *)
 
@@ -629,17 +629,17 @@ Proof.
   intro n.
   lemma step
     : forall (m : Nat0.Fast) (k : Nat.Fast) (t : Nat0.Fast),
-        t = ((pi_2 (Byte.split.nat0.fast m))%prod %. k)%nat0_fast ->
-        Byte.append.nat0.fast t (pi_1 (Byte.split.nat0.fast m))%prod
+        t = ((\pi_2 (Byte.split.nat0.fast m)) %. k)%nat0_fast ->
+        Byte.append.nat0.fast t (\pi_1 (Byte.split.nat0.fast m))
         = (m %. (k * Byte.modulus)%nat_fast)%nat0_fast.
   {
     intros m k t e.
     leibniz &e in |- *.
     ipso (Byte.Law.conversion.nat0.fast.reduction.propagation &m &k).
   }
-  let r0 := (pi_2 (Byte.split.nat0.fast &n))%prod.
-  let r1 := (pi_2 (Byte.split.nat0.fast &r0))%prod.
-  let r2 := (pi_2 (Byte.split.nat0.fast &r1))%prod.
+  let r0 := (\pi_2 (Byte.split.nat0.fast &n)).
+  let r1 := (\pi_2 (Byte.split.nat0.fast &r0)).
+  let r2 := (\pi_2 (Byte.split.nat0.fast &r1)).
   let k1 := Byte.modulus.
   let k2 := (&k1 * Byte.modulus)%nat_fast.
   let k3 := (&k2 * Byte.modulus)%nat_fast.

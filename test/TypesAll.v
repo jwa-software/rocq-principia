@@ -171,7 +171,7 @@ Example types_all_delivers_result_conversion_option_specification
 Example types_all_delivers_result_equality_reflection
   : forall (A : Type) (E : Type) (CA : Comparable A) (CE : Comparable E)
       (r1 : Result A E) (r2 : Result A E),
-      Result.equal_to (Comparable.equal_to, Comparable.equal_to)%prod r1 r2 = true <-> r1 = r2
+      Result.equal_to (Comparable.equal_to \product Comparable.equal_to) r1 r2 = true <-> r1 = r2
   := @Result.Law.equality.reflection.
 
 Example types_all_delivers_result_comparable
@@ -241,39 +241,39 @@ Example types_all_computes_result_equal
 
 Example types_all_delivers_product
   : Bool \Product Bool
-  := (true , false)%prod.
+  := (true  \product false).
 
 Example types_all_delivers_first
-  : forall (A : Type) (a : A) (b : A), Product.first (a , b)%prod = a
+  : forall (A : Type) (a : A) (b : A), Product.first (a  \product b) = a
   := fun (A : Type) (a : A) (b : A) . Identity.reflexivity a.
 
 Example types_all_delivers_projections
   : Bool \Product Bool
-  := (pi_2 (true , false) , pi_1 (true , false))%prod.
+  := (\pi_2 (true  \product false)  \product \pi_1 (true  \product false)).
 
 Example types_all_delivers_product_functor
   : Bool \Product Bool
-  := Functor.map (fun (b : Bool) . b) (true , false)%prod.
+  := Functor.map (fun (b : Bool) . b) (true  \product false).
 
 Example types_all_delivers_product_monoid
   : forall (p : Bool \Product Bool),
-      Product.direct Bool.and Bool.or (true , false)%prod p = p
-      /\ Product.direct Bool.and Bool.or p (true , false)%prod = p
+      Product.direct Bool.and Bool.or (true  \product false) p = p
+      /\ Product.direct Bool.and Bool.or p (true  \product false) = p
   := Monoid.identity.
 
 Example types_all_delivers_coproduct
   : Bool \Coproduct Bool
-  := Coproduct.left true.
+  := (true \coproduct _).
 
 Example types_all_delivers_copair
   : forall (A : Type) (B : Type) (f : A -> Bool) (g : B -> Bool) (b : B),
-      Coproduct.copair f g (Coproduct.right b) = g b
+      Coproduct.copair f g (_ \coproduct b) = g b
   := fun (A : Type) (B : Type) (f : A -> Bool) (g : B -> Bool) (b : B) .
       Identity.reflexivity (g b).
 
 Example types_all_delivers_coproduct_functor
   : Bool \Coproduct Bool
-  := Functor.map (fun (b : Bool) . b) (Coproduct.right true).
+  := Functor.map (fun (b : Bool) . b) (_ \coproduct true).
 
 Example types_all_delivers_unit
   : forall (u : Unit), u = Unit.introduction
@@ -560,8 +560,8 @@ Example types_all_delivers_nat_max_monoid
 
 Example types_all_delivers_division
   : Nat0 \Product Nat0
-  := (Nat0.divide (Nat0.Positive Nat.One) Nat.One
-    , Nat0.modulo (Nat0.Positive Nat.One) Nat.One)%prod.
+  := ((Nat0.divide (Nat0.Positive Nat.One) Nat.One)
+    \product (Nat0.modulo (Nat0.Positive Nat.One) Nat.One)).
 
 Example types_all_delivers_nth
   : Option Bool
@@ -649,8 +649,8 @@ Example types_all_delivers_range_inclusive
 
 Example types_all_delivers_extrema
   : Option Nat0 \Product Option Nat0
-  := (List.maximum Nat0.less_than_or_equal_to (List.Cons Nat0.Zero List.Nil)
-    , List.minimum Nat0.less_than_or_equal_to (List.Cons Nat0.Zero List.Nil))%prod.
+  := ((List.maximum Nat0.less_than_or_equal_to (List.Cons Nat0.Zero List.Nil))
+    \product (List.minimum Nat0.less_than_or_equal_to (List.Cons Nat0.Zero List.Nil))).
 
 Example types_all_delivers_gauss
   : Nat0.Fast.mul 2%nat0_fast_decimal (List.sum (List.range Nat0.Fast.Zero 2%nat0_fast_decimal))
@@ -1450,7 +1450,7 @@ Example types_all_computes_equal_of_two_lists_of_lists
   := Identity.reflexivity _.
 
 Example types_all_computes_equal_of_two_pairs
-  : Comparable.equal_to (true, Nat0.Zero)%prod (true, Nat0.Zero)%prod = true
+  : Comparable.equal_to (true \product Nat0.Zero) (true \product Nat0.Zero) = true
   := Identity.reflexivity _.
 
 Example types_all_computes_equal_of_two_options

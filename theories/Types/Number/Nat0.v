@@ -256,7 +256,6 @@ End convert. (* Nat0.convert *)
  * the remainder reaches the divisor. The divisor is a [Nat], so it is never
  * zero. The result is the pair of quotient and remainder.
  *)
-Local Open Scope principia_product_scope.
 
 Module div. (* Nat0.div *)
 
@@ -266,15 +265,15 @@ Fixpoint nat (dividend : Nat) (divisor : Nat) : Product Nat0 Nat0 :=
   match dividend with
   | Nat.One =>
       match divisor with
-      | Nat.One         => ((+ Nat.One), 0)
-      | Nat.Successor _ => (0, (+ Nat.One))
+      | Nat.One         => ((+ Nat.One) \product 0)
+      | Nat.Successor _ => (0 \product (+ Nat.One))
       end
   | Nat.Successor dividend' =>
       match nat dividend' divisor with
-      | (quotient, remainder) =>
+      | (quotient \product remainder) =>
           match equal_to (++ remainder) (+ divisor) with
-          | true  => ((++ quotient), 0)
-          | false => (quotient, (++ remainder))
+          | true  => ((++ quotient) \product 0)
+          | false => (quotient \product (++ remainder))
           end
       end
   end.
@@ -288,17 +287,17 @@ End div. (* Nat0.div *)
 (* [Nat0 -> Nat -> Product Nat0 Nat0] *)
 Definition div := fun (n : Nat0) (divisor : Nat) .
   match n with
-  | 0          => (0, 0)
+  | 0          => (0 \product 0)
   | + dividend => div.nat dividend divisor
   end.
 
 (* Nat0.divide *)
 (* [Nat0 -> Nat -> Nat0] *)
-Definition divide := fun (n : Nat0) (divisor : Nat) . pi_1 (div n divisor).
+Definition divide := fun (n : Nat0) (divisor : Nat) . \pi_1 (div n divisor).
 
 (* Nat0.modulo *)
 (* [Nat0 -> Nat -> Nat0] *)
-Definition modulo := fun (n : Nat0) (divisor : Nat) . pi_2 (div n divisor).
+Definition modulo := fun (n : Nat0) (divisor : Nat) . \pi_2 (div n divisor).
 
 (* Both are always written in parentheses, so the dot that ends the token is
  * never next to the one that ends a command or separates a binder.
@@ -307,8 +306,6 @@ Notation "m /. n" := (divide m n) (only parsing)
   : principia_nat0_scope.
 Notation "m %. n" := (modulo m n) (only parsing)
   : principia_nat0_scope.
-
-Local Close Scope principia_product_scope.
 
 Module append. (* Nat0.append *)
 
@@ -609,10 +606,10 @@ Notation "m ^^ n" := (xor m n) (only parsing)
 (* [Nat -> Product Nat0 Nat0] *)
 Fixpoint fibonacci_pair (p : Nat) : Product Nat0 Nat0 :=
   match p with
-  | Nat.One          => (+ Nat.One, + Nat.One)%prod
+  | Nat.One          => ((+ Nat.One) \product (+ Nat.One))
   | Nat.Successor p' =>
       let r := fibonacci_pair p' in
-      (Product.second r, Product.first r + Product.second r)%prod
+      ((Product.second r) \product (Product.first r + Product.second r))
   end.
 
 (* The Fibonacci numbers, from [fibonacci 0 = 0] and [fibonacci 1 = 1]. *)
@@ -2291,8 +2288,6 @@ End subtraction. (* Nat0.Law.subtraction *)
 
 Module division. (* Nat0.Law.division *)
 
-Local Open Scope principia_product_scope.
-
 Module nat. (* Nat0.Law.division.nat *)
 
 (* Nat0.Law.division.nat.specification *)
@@ -2474,8 +2469,6 @@ Qed.
 End quotient. (* Nat0.Law.division.nat.quotient *)
 
 End nat. (* Nat0.Law.division.nat *)
-
-Local Close Scope principia_product_scope.
 
 Module dividend. (* Nat0.Law.division.dividend *)
 
@@ -3616,8 +3609,6 @@ End divisibility. (* Nat0.Law.divisibility *)
 
 Module gcd. (* Nat0.Law.gcd *)
 
-Local Open Scope principia_product_scope.
-
 (* Nat0.Law.gcd.zero *)
 Theorem zero : forall (a : Nat0), gcd a 0 = a.
 Proof.
@@ -4205,8 +4196,6 @@ Proof.
 Qed.
 
 End nat. (* Nat0.Law.gcd.nat *)
-
-Local Close Scope principia_product_scope.
 
 End gcd. (* Nat0.Law.gcd *)
 

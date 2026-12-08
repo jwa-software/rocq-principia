@@ -196,13 +196,13 @@ Module measure. (* Graph.Directed.Law.measure *)
 Local Lemma skipping
   : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (x : K)
       (rest : List K) (s : Menge.Sorted compare),
-      Induced (<)%n0 (measure g) (Product.introduction rest s)
-        (Product.introduction (List.Cons x rest) s).
+      Induced (<)%n0 (measure g) (rest \product s)
+        ((List.Cons x rest) \product s).
 Proof.
   intros K compare g x rest s.
   lemma less
-    : (measure &g (Product.introduction &rest &s)
-      < measure &g (Product.introduction (List.Cons &x &rest) &s))%n0.
+    : (measure &g (&rest \product &s)
+      < measure &g ((List.Cons &x &rest) \product &s))%n0.
   {
     simpl measure, Product.first, Product.second in |- *.
     let proof one
@@ -225,10 +225,9 @@ Local Lemma visiting
       (s : Menge.Sorted compare),
       Menge.Sorted.test.member x s = false ->
       Induced (<)%n0 (measure g)
-        (Product.introduction
-          (List.concat (Menge.Sorted.convert.into.list (successors x g)) rest)
+        ((List.concat (Menge.Sorted.convert.into.list (successors x g)) rest) \product
           (Menge.Sorted.insert x s))
-        (Product.introduction (List.Cons x rest) s).
+        ((List.Cons x rest) \product s).
 Proof.
   intros K compare lt C g x rest s e.
   lemma increasing
@@ -441,10 +440,9 @@ Proof.
   }
   lemma less
     : (measure &g
-        (Product.introduction
-          (List.concat (Menge.Sorted.convert.into.list (successors &x &g)) &rest)
+        ((List.concat (Menge.Sorted.convert.into.list (successors &x &g)) &rest) \product
           (Menge.Sorted.insert &x &s))
-      < measure &g (Product.introduction (List.Cons &x &rest) &s))%n0.
+      < measure &g ((List.Cons &x &rest) \product &s))%n0.
   {
     simpl measure, unvisited, Product.first, Product.second in |- *.
     let proof one
@@ -544,35 +542,34 @@ Local Definition explore
         Induced (<)%n0 (measure g) q p0 -> Menge.Sorted compare)
       -> Menge.Sorted compare
   with
-  | Product.introduction todo s =>
+  | todo \product s =>
       match todo as t0
         return
           (forall (q : Product (List K) (Menge.Sorted compare)),
-            Induced (<)%n0 (measure g) q (Product.introduction t0 s) -> Menge.Sorted compare)
+            Induced (<)%n0 (measure g) q (t0 \product s) -> Menge.Sorted compare)
           -> Menge.Sorted compare
       with
       | List.Nil =>
           fun (_
             : forall (q : Product (List K) (Menge.Sorted compare)),
-                Induced (<)%n0 (measure g) q (Product.introduction List.Nil s)
+                Induced (<)%n0 (measure g) q (List.Nil \product s)
                 -> Menge.Sorted compare) .
             s
       | List.Cons x rest =>
           fun (recurse'
             : forall (q : Product (List K) (Menge.Sorted compare)),
-                Induced (<)%n0 (measure g) q (Product.introduction (List.Cons x rest) s)
+                Induced (<)%n0 (measure g) q ((List.Cons x rest) \product s)
                 -> Menge.Sorted compare) .
             match Menge.Sorted.test.member x s as b
               return Menge.Sorted.test.member x s = b -> Menge.Sorted compare
             with
             | true  =>
                 fun (_ : Menge.Sorted.test.member x s = true) .
-                  recurse' (Product.introduction rest s) (Law1.measure.skipping g x rest s)
+                  recurse' (rest \product s) (Law1.measure.skipping g x rest s)
             | false =>
                 fun (e : Menge.Sorted.test.member x s = false) .
                   recurse'
-                    (Product.introduction
-                      (List.concat (Menge.Sorted.convert.into.list (successors x g)) rest)
+                    ((List.concat (Menge.Sorted.convert.into.list (successors x g)) rest) \product
                       (Menge.Sorted.insert x s))
                     (Law1.measure.visiting g x rest s e)
             end (Identity.reflexivity (Menge.Sorted.test.member x s))
@@ -603,7 +600,7 @@ Local Definition search
 Definition reachable
   := fun {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
       (u : K) (g : Directed compare) .
-  search g (Product.introduction (List.Cons u List.Nil) (Menge.Sorted.empty compare)).
+  search g ((List.Cons u List.Nil) \product (Menge.Sorted.empty compare)).
 
 (* Whether a vertex of [l] has an edge to [v]. *)
 (* Graph.Directed.entered *)
@@ -748,7 +745,7 @@ Local Fixpoint admit {K : Type} {compare : K -> K -> Comparison} {lt : K -> K ->
   (table : Map.Sorted compare (List K))
   : Product (List (List K)) (Map.Sorted compare (List K)) :=
   match c with
-  | List.Nil       => Product.introduction next table
+  | List.Nil       => (next \product table)
   | List.Cons q c' =>
       match q with
       | List.Nil      => admit g c' next table
@@ -785,7 +782,7 @@ Local Definition layers
         | List.Nil      => table
         | List.Cons _ _ =>
             match admit g (candidates g frontier) List.Nil table with
-            | Product.introduction next table' =>
+            | next \product table' =>
                 match fuel with
                 | Nat.One             => table'
                 | Nat.Successor fuel' => go fuel' next table'
@@ -1630,7 +1627,7 @@ Module edges. (* Graph.Directed.Law.edges *)
 Theorem adjacency
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (u : K) (v : K) (g : Directed compare),
-      test.edge u v g = true <-> (Product.introduction u v) \in edges g.
+      test.edge u v g = true <-> (u \product v) \in edges g.
 Proof.
   intros K compare lt C u v g.
   simpl edges in |- *.
@@ -1638,7 +1635,7 @@ Proof.
     := List.Law.binding.membership (vertices &g)
         (fun (w : &K) .
           List.map (Product.introduction w) (Menge.Sorted.convert.into.list (successors w &g)))
-        (Product.introduction &u &v).
+        (&u \product &v).
   divide et impera.
   - intro h.
     lemma vertex : test.member &u &g = true.
@@ -1663,7 +1660,7 @@ Proof.
     match &w with | w' c end.
     match &c with | _ m end.
     modus aequans
-      (List.Law.mapping.membership.specification (Product.introduction &w') (Product.introduction &u &v)
+      (List.Law.mapping.membership.specification (Product.introduction &w') (&u \product &v)
         (Menge.Sorted.convert.into.list (successors &w' &g))), &m |- z.
     match &z with | z' d end.
     match &d with | inside e end.
@@ -1744,7 +1741,7 @@ Theorem adjacency
   : forall {K : Type} (compare : K -> K -> Comparison) {lt : K -> K -> Prop}
       {C : Ordered compare lt} (l : List (Product K K)) (x : K) (y : K),
       test.edge x y (convert.from.list compare l) = true
-      <-> (Product.introduction x y) \in l.
+      <-> (x \product y) \in l.
 Proof.
   intros K compare lt C l x y.
   lemma folded
@@ -1755,7 +1752,7 @@ Proof.
               insert.edge (Product.first p) (Product.second p) g)
             g0 l')
         = true
-        <-> (Product.introduction &x &y) \in l' \/ test.edge &x &y g0 = true.
+        <-> (&x \product &y) \in l' \/ test.edge &x &y g0 = true.
   {
     intro l'.
     simpl Container.Contains, List.List_container in |- *.
@@ -2103,25 +2100,23 @@ Proof.
           match b as b' return Menge.Sorted.test.member &x &s = b' -> Menge.Sorted &compare with
           | true  =>
               fun (_ : Menge.Sorted.test.member &x &s = true) .
-                &f1 (Product.introduction &rest &s) (Law1.measure.skipping &g &x &rest &s)
+                &f1 (&rest \product &s) (Law1.measure.skipping &g &x &rest &s)
           | false =>
               fun (e : Menge.Sorted.test.member &x &s = false) .
                 &f1
-                  (Product.introduction
-                    (List.concat (Menge.Sorted.convert.into.list (successors &x &g)) &rest)
+                  ((List.concat (Menge.Sorted.convert.into.list (successors &x &g)) &rest) \product
                     (Menge.Sorted.insert &x &s))
                   (Law1.measure.visiting &g &x &rest &s e)
           end q
           = match b as b' return Menge.Sorted.test.member &x &s = b' -> Menge.Sorted &compare with
             | true  =>
                 fun (_ : Menge.Sorted.test.member &x &s = true) .
-                  &f2 (Product.introduction &rest &s) (Law1.measure.skipping &g &x &rest &s)
+                  &f2 (&rest \product &s) (Law1.measure.skipping &g &x &rest &s)
             | false =>
                 fun (e : Menge.Sorted.test.member &x &s = false) .
                   &f2
-                    (Product.introduction
-                      (List.concat (Menge.Sorted.convert.into.list (successors &x &g)) &rest)
-                      (Menge.Sorted.insert &x &s))
+                    ((List.concat (Menge.Sorted.convert.into.list
+                      (successors &x &g)) &rest) \product (Menge.Sorted.insert &x &s))
                     (Law1.measure.visiting &g &x &rest &s e)
             end q.
     {
@@ -2154,10 +2149,10 @@ Qed.
 Local Lemma ending
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (g : Directed compare) (s : Menge.Sorted compare),
-      search g (Product.introduction List.Nil s) = s.
+      search g (List.Nil \product s) = s.
 Proof.
   intros K compare lt C g s.
-  leibniz (searching.unfolding &g (Product.introduction List.Nil &s)) in |- *.
+  leibniz (searching.unfolding &g (List.Nil \product &s)) in |- *.
   quod idem est.
 Qed.
 
@@ -2167,24 +2162,23 @@ Local Lemma skipping
       {C : Ordered compare lt} (g : Directed compare) (x : K) (rest : List K)
       (s : Menge.Sorted compare),
       Menge.Sorted.test.member x s = true ->
-      search g (Product.introduction (List.Cons x rest) s) = search g (Product.introduction rest s).
+      search g ((List.Cons x rest) \product s) = search g (rest \product s).
 Proof.
   intros K compare lt C g x rest s t.
-  leibniz (searching.unfolding &g (Product.introduction (List.Cons &x &rest) &s)) in |- *.
+  leibniz (searching.unfolding &g ((List.Cons &x &rest) \product &s)) in |- *.
   simpl explore in |- *.
   lemma convoy
     : forall (b : Bool) (q : Menge.Sorted.test.member &x &s = b),
         b = true ->
         match b as b' return Menge.Sorted.test.member &x &s = b' -> Menge.Sorted &compare with
         | true  => fun (_ : Menge.Sorted.test.member &x &s = true) .
-            search &g (Product.introduction &rest &s)
+            search &g (&rest \product &s)
         | false => fun (_ : Menge.Sorted.test.member &x &s = false) .
             search &g
-              (Product.introduction
-                (List.concat (Menge.Sorted.convert.into.list (successors &x &g)) &rest)
+              ((List.concat (Menge.Sorted.convert.into.list (successors &x &g)) &rest) \product
                 (Menge.Sorted.insert &x &s))
         end q
-        = search &g (Product.introduction &rest &s).
+        = search &g (&rest \product &s).
   {
     intros b q bt.
     match &b with | | end.
@@ -2200,30 +2194,27 @@ Local Lemma visiting
       {C : Ordered compare lt} (g : Directed compare) (x : K) (rest : List K)
       (s : Menge.Sorted compare),
       Menge.Sorted.test.member x s = false ->
-      search g (Product.introduction (List.Cons x rest) s)
+      search g ((List.Cons x rest) \product s)
       = search g
-          (Product.introduction
-            (List.concat (Menge.Sorted.convert.into.list (successors x g)) rest)
+          ((List.concat (Menge.Sorted.convert.into.list (successors x g)) rest) \product
             (Menge.Sorted.insert x s)).
 Proof.
   intros K compare lt C g x rest s f.
-  leibniz (searching.unfolding &g (Product.introduction (List.Cons &x &rest) &s)) in |- *.
+  leibniz (searching.unfolding &g ((List.Cons &x &rest) \product &s)) in |- *.
   simpl explore in |- *.
   lemma convoy
     : forall (b : Bool) (q : Menge.Sorted.test.member &x &s = b),
         b = false ->
         match b as b' return Menge.Sorted.test.member &x &s = b' -> Menge.Sorted &compare with
         | true  => fun (_ : Menge.Sorted.test.member &x &s = true) .
-            search &g (Product.introduction &rest &s)
+            search &g (&rest \product &s)
         | false => fun (_ : Menge.Sorted.test.member &x &s = false) .
             search &g
-              (Product.introduction
-                (List.concat (Menge.Sorted.convert.into.list (successors &x &g)) &rest)
+              ((List.concat (Menge.Sorted.convert.into.list (successors &x &g)) &rest) \product
                 (Menge.Sorted.insert &x &s))
         end q
         = search &g
-            (Product.introduction
-              (List.concat (Menge.Sorted.convert.into.list (successors &x &g)) &rest)
+            ((List.concat (Menge.Sorted.convert.into.list (successors &x &g)) &rest) \product
               (Menge.Sorted.insert &x &s)).
   {
     intros b q bf.
@@ -2548,7 +2539,7 @@ Proof.
     }
     ipso
       (searching.soundness &g &u
-        (Product.introduction (List.Cons &u List.Nil) (Menge.Sorted.empty &compare))
+        ((List.Cons &u List.Nil) \product (Menge.Sorted.empty &compare))
         &visited &listed &v &m).
   - intro r.
     lemma closed
@@ -2562,7 +2553,7 @@ Proof.
     }
     let proof all
       := searching.completeness &g
-          (Product.introduction (List.Cons &u List.Nil) (Menge.Sorted.empty &compare)) &closed.
+          ((List.Cons &u List.Nil) \product (Menge.Sorted.empty &compare)) &closed.
     match &all with | _ rest end.
     match &rest with | listed closure end.
     lemma start : Menge.Sorted.test.member &u (reachable &u &g) = true.
@@ -4687,7 +4678,7 @@ Local Lemma next
       (F : List (List K)) (T : Map.Sorted compare (List K)),
       layers g (Nat0.Positive (Nat.Successor p)) (q :: F)%list T
       = match admit g (candidates g (q :: F)%list) List.Nil T with
-        | Product.introduction N T' => layers g (Nat0.Positive p) N T'
+        | N \product T' => layers g (Nat0.Positive p) N T'
         end.
 Proof.
   intros K compare lt C g p q F T.

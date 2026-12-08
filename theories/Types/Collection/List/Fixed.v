@@ -67,12 +67,12 @@ Fixpoint map {A : Type} {B : Type} (f : A -> B) {k : Nat} : Plus k A -> Plus k B
   | Nat.One          =>
       fun (x : Product A Unit) .
         match x with
-        | Product.introduction a u => Product.introduction (f a) u
+        | a \product u => ((f a) \product u)
         end
   | Nat.Successor k' =>
       fun (x : Product A (Plus k' A)) .
         match x with
-        | Product.introduction a x' => Product.introduction (f a) (map f (k := k') x')
+        | a \product x' => ((f a) \product (map f (k := k') x'))
         end
   end.
 
@@ -87,12 +87,12 @@ Fixpoint list {A : Type} {k : Nat} : Plus k A -> List A :=
   | Nat.One          =>
       fun (x : Product A Unit) .
         match x with
-        | Product.introduction a _ => a :: []
+        | a \product _ => a :: []
         end
   | Nat.Successor k' =>
       fun (x : Product A (Plus k' A)) .
         match x with
-        | Product.introduction a x' => a :: list (k := k') x'
+        | a \product x' => a :: list (k := k') x'
         end
   end.
 
@@ -107,7 +107,7 @@ Fixpoint list {A : Type} (k : Nat) (l : List A) : Option (Plus k A) :=
   match k return Option (Plus k A) with
   | Nat.One          =>
       match l with
-      | a :: [] => Some (Product.introduction a Unit.introduction)
+      | a :: [] => Some (a \product Unit.introduction)
       | _       => None
       end
   | Nat.Successor k' =>

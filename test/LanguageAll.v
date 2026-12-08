@@ -124,12 +124,12 @@ Example language_all_delivers_imp_execution_determinism
 
 Example language_all_delivers_imp_execution_reduction
   : forall (c : Imp) (s : Imp.State) (t : Imp.State),
-      Imp.Execution c s t -> Imp.Reduction (c, s)%prod (Imp.Skip, t)%prod
+      Imp.Execution c s t -> Imp.Reduction (c \product s) (Imp.Skip \product t)
   := Imp.Law.execution.reduction.
 
 Example language_all_delivers_imp_reduction_execution
   : forall (c : Imp) (s : Imp.State) (t : Imp.State),
-      Imp.Reduction (c, s)%prod (Imp.Skip, t)%prod -> Imp.Execution c s t
+      Imp.Reduction (c \product s) (Imp.Skip \product t) -> Imp.Execution c s t
   := Imp.Law.reduction.execution.
 
 Example language_all_computes_memory_heap_block
