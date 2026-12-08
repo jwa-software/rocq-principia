@@ -49,6 +49,8 @@ Definition evidence := fun {A : Type} {B : A -> Type} (s : Sigma A B) .
   | Sigma.introduction _ b => b
   end.
 
+Module Law. (* Sigma.Law *)
+
 (* The constructor is injective in the witness only. The evidence of two
  * equal pairs lies in [B a1] and [B a2], two types, so equal evidence can be
  * stated only along the equation of the witnesses, and even with one witness
@@ -56,7 +58,7 @@ Definition evidence := fun {A : Type} {B : A -> Type} (s : Sigma A B) .
  *)
 Module introduction. (* Sigma.introduction *)
 
-(* Sigma.introduction.injectivity *)
+(* Sigma.Law.introduction.injectivity *)
 Theorem injectivity
   : forall {A : Type} {B : A -> Type} {a1 : A} {b1 : B a1} {a2 : A} {b2 : B a2},
       Sigma.introduction a1 b1 = Sigma.introduction a2 b2 -> a1 = a2.
@@ -67,7 +69,7 @@ Proof.
   ipso &a.
 Qed.
 
-(* Sigma.introduction.surjectivity *)
+(* Sigma.Law.introduction.surjectivity *)
 Theorem surjectivity
   : forall {A : Type} {B : A -> Type} (s : Sigma A B),
       s = Sigma.introduction (Sigma.witness s) (Sigma.evidence s).
@@ -78,6 +80,8 @@ Proof.
 Qed.
 
 End introduction. (* Sigma.introduction *)
+
+End Law. (* Sigma.Law *)
 
 End Sigma. (* Sigma *)
 

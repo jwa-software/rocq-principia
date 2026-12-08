@@ -270,10 +270,12 @@ Definition Neutral := fun (t : Lambda) .
   | _                    => Verum
   end.
 
+Module Law. (* Lambda.Law *)
+
 (* [extend] at an index one more than [n] reads its second argument at [n],
  * whatever [n] is.
  *)
-(* Lambda.extension_increment *)
+(* Lambda.Law.extension_increment *)
 Local Lemma extension_increment
   : forall {A : Type} (a : A) (s : Nat0 -> A) (n : Nat0),
       Binding.De.Bruijn.extend a s (Nat0.increment n) = s n.
@@ -283,7 +285,7 @@ Proof.
 Qed.
 
 (* Binding.De.Bruijn.lift at an index one more than [n]. *)
-(* Lambda.renaming_lift_increment *)
+(* Lambda.Law.renaming_lift_increment *)
 Local Lemma renaming_lift_increment
   : forall (r : Nat0 -> Nat0) (n : Nat0),
       Binding.De.Bruijn.lift r (Nat0.increment n) = Nat0.increment (r n).
@@ -293,7 +295,7 @@ Proof.
 Qed.
 
 (* [lift] at an index one more than [n]. *)
-(* Lambda.lift_increment *)
+(* Lambda.Law.lift_increment *)
 Local Lemma lift_increment
   : forall (s : Nat0 -> Lambda) (n : Nat0),
       lift s (Nat0.increment n) = rename Nat0.increment (s n).
@@ -306,7 +308,7 @@ Proof.
 Qed.
 
 (* A fact at every index follows from the fact at [0] and at every [n + 1]. *)
-(* Lambda.index_cases *)
+(* Lambda.Law.index_cases *)
 Local Lemma index_cases
   : forall (P : Nat0 -> Prop),
       P Nat0.Zero -> (forall (m : Nat0), P (Nat0.increment m)) -> forall (n : Nat0), P n.
@@ -319,9 +321,9 @@ Proof.
     + ipso (&step (Nat0.Positive &q)).
 Qed.
 
-Module renaming. (* Lambda.renaming *)
+Module renaming. (* Lambda.Law.renaming *)
 
-(* Lambda.renaming.extensionality *)
+(* Lambda.Law.renaming.extensionality *)
 Theorem extensionality
   : forall (r : Nat0 -> Nat0) (r' : Nat0 -> Nat0),
       (forall (n : Nat0), r n = r' n) -> forall (t : Lambda), rename r t = rename r' t.
@@ -353,7 +355,7 @@ Proof.
     ipso facto.
 Qed.
 
-(* Lambda.renaming.identity *)
+(* Lambda.Law.renaming.identity *)
 Theorem identity : forall (t : Lambda), rename (fun (n : Nat0) . n) t = t.
 Proof.
   intros t.
@@ -380,7 +382,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* Lambda.renaming.composition *)
+(* Lambda.Law.renaming.composition *)
 Theorem composition
   : forall (r : Nat0 -> Nat0) (r' : Nat0 -> Nat0) (t : Lambda),
       rename r (rename r' t) = rename (fun (n : Nat0) . r (r' n)) t.
@@ -419,9 +421,9 @@ Proof.
     quod idem est.
 Qed.
 
-Module composition. (* Lambda.renaming.composition *)
+Module composition. (* Lambda.Law.renaming.composition *)
 
-(* Lambda.renaming.composition.substitution *)
+(* Lambda.Law.renaming.composition.substitution *)
 Theorem substitution
   : forall (r : Nat0 -> Nat0) (s : Nat0 -> Lambda) (t : Lambda),
       rename r (substitute s t) = substitute (fun (n : Nat0) . rename r (s n)) t.
@@ -484,13 +486,13 @@ Proof.
   ipso (&general &t &r &s (fun (n : Nat0) . rename &r (&s n)) (fun (n : Nat0) . refl _)).
 Qed.
 
-End composition. (* Lambda.renaming.composition *)
+End composition. (* Lambda.Law.renaming.composition *)
 
-End renaming. (* Lambda.renaming *)
+End renaming. (* Lambda.Law.renaming *)
 
-Module substitution. (* Lambda.substitution *)
+Module substitution. (* Lambda.Law.substitution *)
 
-(* Lambda.substitution.extensionality *)
+(* Lambda.Law.substitution.extensionality *)
 Theorem extensionality
   : forall (s : Nat0 -> Lambda) (s' : Nat0 -> Lambda),
       (forall (n : Nat0), s n = s' n) -> forall (t : Lambda), substitute s t = substitute s' t.
@@ -518,7 +520,7 @@ Proof.
     ipso (congru Lambda.Abstraction, (&IHb (lift &s) (lift &s') &lifted)).
 Qed.
 
-(* Lambda.substitution.identity *)
+(* Lambda.Law.substitution.identity *)
 Theorem identity : forall (t : Lambda), substitute Lambda.Index t = t.
 Proof.
   intros t.
@@ -542,9 +544,9 @@ Proof.
     quod idem est.
 Qed.
 
-Module composition. (* Lambda.substitution.composition *)
+Module composition. (* Lambda.Law.substitution.composition *)
 
-(* Lambda.substitution.composition.renaming *)
+(* Lambda.Law.substitution.composition.renaming *)
 Theorem renaming
   : forall (s : Nat0 -> Lambda) (r : Nat0 -> Nat0) (t : Lambda),
       substitute s (rename r t) = substitute (fun (n : Nat0) . s (r n)) t.
@@ -592,9 +594,9 @@ Proof.
   ipso (&general &t &s &r (fun (n : Nat0) . &s (&r n)) (fun (n : Nat0) . refl _)).
 Qed.
 
-End composition. (* Lambda.substitution.composition *)
+End composition. (* Lambda.Law.substitution.composition *)
 
-(* Lambda.substitution.composition *)
+(* Lambda.Law.substitution.composition *)
 Theorem composition
   : forall (s : Nat0 -> Lambda) (s' : Nat0 -> Lambda) (t : Lambda),
       substitute s (substitute s' t) = substitute (fun (n : Nat0) . substitute s (s' n)) t.
@@ -655,11 +657,11 @@ Proof.
   ipso facto.
 Qed.
 
-End substitution. (* Lambda.substitution *)
+End substitution. (* Lambda.Law.substitution *)
 
-Module instantiation. (* Lambda.instantiation *)
+Module instantiation. (* Lambda.Law.instantiation *)
 
-(* Lambda.instantiation.renaming *)
+(* Lambda.Law.instantiation.renaming *)
 Theorem renaming
   : forall (r : Nat0 -> Nat0) (u : Lambda) (b : Lambda),
       rename r (instantiate u b)
@@ -712,7 +714,7 @@ Proof.
         per definitionem.
 Qed.
 
-(* Lambda.instantiation.substitution *)
+(* Lambda.Law.instantiation.substitution *)
 Theorem substitution
   : forall (s : Nat0 -> Lambda) (u : Lambda) (b : Lambda),
       substitute s (instantiate u b) = instantiate (substitute s u) (substitute (lift s) b).
@@ -789,7 +791,7 @@ Qed.
 (* An instantiation after a lifted substitution is one substitution, with [u]
  * at [0].
  *)
-(* Lambda.instantiation.lifted_substitution *)
+(* Lambda.Law.instantiation.lifted_substitution *)
 Local Lemma lifted_substitution
   : forall (s : Nat0 -> Lambda) (u : Lambda) (t : Lambda),
       instantiate u (substitute (lift s) t) = substitute (Binding.De.Bruijn.extend u s) t.
@@ -846,12 +848,12 @@ Proof.
               &pointwise &t.
 Qed.
 
-End instantiation. (* Lambda.instantiation *)
+End instantiation. (* Lambda.Law.instantiation *)
 
-Module step. (* Lambda.step *)
+Module step. (* Lambda.Law.step *)
 
 (* No step starts at an index. *)
-(* Lambda.step.from_index *)
+(* Lambda.Law.step.from_index *)
 Local Lemma from_index : forall (n : Nat0) (u : Lambda), ~ Step (Lambda.Index n) u.
 Proof.
   intros n u h.
@@ -873,7 +875,7 @@ Qed.
 (* A step from an application contracts it, or steps in its function, or
  * steps in its argument.
  *)
-(* Lambda.step.from_application *)
+(* Lambda.Law.step.from_application *)
 Local Lemma from_application
   : forall (f : Lambda) (u : Lambda) (v : Lambda),
       Step (Lambda.Application f u) v
@@ -904,7 +906,7 @@ Proof.
 Qed.
 
 (* A step from an abstraction is a step in its body. *)
-(* Lambda.step.from_abstraction *)
+(* Lambda.Law.step.from_abstraction *)
 Local Lemma from_abstraction
   : forall (b : Lambda) (v : Lambda),
       Step (Lambda.Abstraction b) v
@@ -927,7 +929,7 @@ Proof.
   ipso facto.
 Qed.
 
-(* Lambda.step.renaming *)
+(* Lambda.Law.step.renaming *)
 Theorem renaming
   : forall (r : Nat0 -> Nat0) (t : Lambda) (u : Lambda),
       Step t u -> Step (rename r t) (rename r u).
@@ -963,7 +965,7 @@ Proof.
   ipso facto.
 Qed.
 
-(* Lambda.step.substitution *)
+(* Lambda.Law.step.substitution *)
 Theorem substitution
   : forall (s : Nat0 -> Lambda) (t : Lambda) (u : Lambda),
       Step t u -> Step (substitute s t) (substitute s u).
@@ -1000,12 +1002,12 @@ Proof.
   ipso facto.
 Qed.
 
-End step. (* Lambda.step *)
+End step. (* Lambda.Law.step *)
 
-Module normalization. (* Lambda.normalization *)
+Module normalization. (* Lambda.Law.normalization *)
 
 (* A step from a strongly normalizing term ends at one. *)
-(* Lambda.normalization.strong_step *)
+(* Lambda.Law.normalization.strong_step *)
 Local Lemma strong_step
   : forall (t : Lambda) (u : Lambda), Normalizing.Strong t -> Step t u -> Normalizing.Strong u.
 Proof.
@@ -1014,7 +1016,7 @@ Proof.
 Qed.
 
 (* An application is strongly normalizing only if its function is. *)
-(* Lambda.normalization.strong_function *)
+(* Lambda.Law.normalization.strong_function *)
 Local Lemma strong_function
   : forall (t : Lambda) (u : Lambda),
       Normalizing.Strong (Lambda.Application t u) -> Normalizing.Strong t.
@@ -1042,7 +1044,7 @@ Proof.
 Qed.
 
 (* A term whose substitution is strongly normalizing is strongly normalizing. *)
-(* Lambda.normalization.strong_substitution *)
+(* Lambda.Law.normalization.strong_substitution *)
 Local Lemma strong_substitution
   : forall (s : Nat0 -> Lambda) (t : Lambda),
       Normalizing.Strong (substitute s t) -> Normalizing.Strong t.
@@ -1063,11 +1065,11 @@ Proof.
   ipso (Accessible.recursion &descent (substitute &s &t) &h &t (refl _)).
 Qed.
 
-End normalization. (* Lambda.normalization *)
+End normalization. (* Lambda.Law.normalization *)
 
-Module parallel. (* Lambda.parallel *)
+Module parallel. (* Lambda.Law.parallel *)
 
-(* Lambda.parallel.reflexivity *)
+(* Lambda.Law.parallel.reflexivity *)
 Theorem reflexivity : forall (t : Lambda), Parallel t t.
 Proof.
   intros t.
@@ -1078,7 +1080,7 @@ Proof.
   - ipso (Parallel.abstraction &b &b &IHb).
 Qed.
 
-(* Lambda.parallel.inclusion *)
+(* Lambda.Law.parallel.inclusion *)
 Theorem inclusion : forall (t : Lambda) (u : Lambda), Step t u -> Parallel t u.
 Proof.
   intros t u h.
@@ -1115,7 +1117,7 @@ Proof.
   ipso (Step.induction Parallel &contracting &in_function &in_argument &in_body &t &u &h).
 Qed.
 
-(* Lambda.parallel.renaming *)
+(* Lambda.Law.parallel.renaming *)
 Theorem renaming
   : forall (r : Nat0 -> Nat0) (t : Lambda) (t' : Lambda),
       Parallel t t' -> Parallel (rename r t) (rename r t').
@@ -1169,7 +1171,7 @@ Proof.
   ipso facto.
 Qed.
 
-(* Lambda.parallel.substitution *)
+(* Lambda.Law.parallel.substitution *)
 Theorem substitution
   : forall (s : Nat0 -> Lambda) (s' : Nat0 -> Lambda) (t : Lambda) (t' : Lambda),
       Parallel t t' -> (forall (n : Nat0), Parallel (s n) (s' n))
@@ -1266,7 +1268,7 @@ Proof.
 Qed.
 
 (* Any parallel step from [t] can be followed by one to [develop t]. *)
-(* Lambda.parallel.triangle *)
+(* Lambda.Law.parallel.triangle *)
 Theorem triangle : forall (t : Lambda) (u : Lambda), Parallel t u -> Parallel u (develop t).
 Proof.
   intros t u h.
@@ -1360,7 +1362,7 @@ Proof.
   ipso facto.
 Qed.
 
-(* Lambda.parallel.diamond *)
+(* Lambda.Law.parallel.diamond *)
 Theorem diamond
   : forall (t : Lambda) (u : Lambda) (v : Lambda),
       Parallel t u -> Parallel t v -> forsome (w : Lambda), Parallel u w /\ Parallel v w.
@@ -1372,35 +1374,35 @@ Proof.
   - ipso (parallel.triangle &t &v &k).
 Qed.
 
-End parallel. (* Lambda.parallel *)
+End parallel. (* Lambda.Law.parallel *)
 
-Module reduction. (* Lambda.reduction *)
+Module reduction. (* Lambda.Law.reduction *)
 
-(* Lambda.reduction.reflexivity *)
+(* Lambda.Law.reduction.reflexivity *)
 Theorem reflexivity : forall (t : Lambda), Reduction t t.
 Proof.
   intros t.
-  ipso (Closure.Reflexive.reflexivity &t).
+  ipso (Closure.Reflexive.Law.reflexivity &t).
 Qed.
 
-(* Lambda.reduction.inclusion *)
+(* Lambda.Law.reduction.inclusion *)
 Theorem inclusion : forall (t : Lambda) (u : Lambda), Step t u -> Reduction t u.
 Proof.
   intros t u h.
-  ipso (Closure.Reflexive.inclusion &t &u (Closure.Transitive.inclusion &t &u &h)).
+  ipso (Closure.Reflexive.Law.inclusion &t &u (Closure.Transitive.Law.inclusion &t &u &h)).
 Qed.
 
-(* Lambda.reduction.transitivity *)
+(* Lambda.Law.reduction.transitivity *)
 Theorem transitivity
   : forall (t : Lambda) (u : Lambda) (v : Lambda),
       Reduction t u -> Reduction u v -> Reduction t v.
 Proof.
   intros t u v h k.
-  ipso (Closure.Reflexive.transitivity &t &u &v &h &k).
+  ipso (Closure.Reflexive.Law.transitivity &t &u &v &h &k).
 Qed.
 
 (* A context that takes a step to a step takes a reduction to a reduction. *)
-(* Lambda.reduction.context *)
+(* Lambda.Law.reduction.context *)
 Local Lemma context
   : forall (F : Lambda -> Lambda),
       (forall (x : Lambda) (y : Lambda), Step x y -> Step (F x) (F y))
@@ -1414,7 +1416,7 @@ Proof.
       Closure.Transitive.induction Lambda Step
         (fun (a : Lambda) (b : Lambda) . Closure.Transitive Step (&F a) (&F b))
         (fun (a : Lambda) (b : Lambda) (s : Step a b) .
-          Closure.Transitive.inclusion (&F a) (&F b) (&c a b s))
+          Closure.Transitive.Law.inclusion (&F a) (&F b) (&c a b s))
         (fun (a : Lambda) (b : Lambda) (d : Lambda) (s : Step a b) _
             (IH : Closure.Transitive Step (&F b) (&F d)) .
           Closure.Transitive.extension Step (&F a) (&F b) (&F d) (&c a b s) IH)
@@ -1422,9 +1424,9 @@ Proof.
     ipso (disjoin _, facto).
 Qed.
 
-Module congruence. (* Lambda.reduction.congruence *)
+Module congruence. (* Lambda.Law.reduction.congruence *)
 
-(* Lambda.reduction.congruence.application *)
+(* Lambda.Law.reduction.congruence.application *)
 Theorem application
   : forall (f : Lambda) (f' : Lambda) (u : Lambda) (u' : Lambda),
       Reduction f f' -> Reduction u u'
@@ -1442,7 +1444,7 @@ Proof.
   ipso facto.
 Qed.
 
-(* Lambda.reduction.congruence.abstraction *)
+(* Lambda.Law.reduction.congruence.abstraction *)
 Theorem abstraction
   : forall (b : Lambda) (b' : Lambda),
       Reduction b b' -> Reduction (Lambda.Abstraction b) (Lambda.Abstraction b').
@@ -1451,9 +1453,9 @@ Proof.
   ipso (reduction.context Lambda.Abstraction Step.body &b &b' &h).
 Qed.
 
-End congruence. (* Lambda.reduction.congruence *)
+End congruence. (* Lambda.Law.reduction.congruence *)
 
-(* Lambda.reduction.parallel *)
+(* Lambda.Law.reduction.parallel *)
 Theorem parallel : forall (t : Lambda) (u : Lambda), Parallel t u -> Reduction t u.
 Proof.
   intros t u h.
@@ -1479,7 +1481,7 @@ Qed.
 (* The Church-Rosser theorem: two reductions from one term can always be
  * joined again.
  *)
-(* Lambda.reduction.confluence *)
+(* Lambda.Law.reduction.confluence *)
 Theorem confluence
   : forall (t : Lambda) (u : Lambda) (v : Lambda),
       Reduction t u -> Reduction t v -> forsome (w : Lambda), Reduction u w /\ Reduction v w.
@@ -1594,7 +1596,9 @@ Proof.
     ipso facto.
 Qed.
 
-End reduction. (* Lambda.reduction *)
+End reduction. (* Lambda.Law.reduction *)
+
+End Law. (* Lambda.Law *)
 
 Module Simple. (* Lambda.Simple *)
 
@@ -1715,11 +1719,13 @@ Fixpoint Reducible (a : Simple) (t : Lambda) : Prop :=
       forall (u : Lambda), Reducible b u -> Reducible c (Lambda.Application t u)
   end.
 
-Module arrow. (* Lambda.Simple.arrow *)
+Module Law. (* Lambda.Simple.Law *)
 
-Module left. (* Lambda.Simple.arrow.left *)
+Module arrow. (* Lambda.Simple.Law.arrow *)
 
-(* Lambda.Simple.arrow.left.acyclicity *)
+Module left. (* Lambda.Simple.Law.arrow.left *)
+
+(* Lambda.Simple.Law.arrow.left.acyclicity *)
 Theorem acyclicity : forall (a : Simple) (b : Simple), ~ (Lambda.Simple.Arrow a b = a).
 Proof.
   intros a.
@@ -1731,20 +1737,20 @@ Proof.
     ex (&IH1 &a2 &e1) quodlibet.
 Qed.
 
-End left. (* Lambda.Simple.arrow.left *)
+End left. (* Lambda.Simple.Law.arrow.left *)
 
-End arrow. (* Lambda.Simple.arrow *)
+End arrow. (* Lambda.Simple.Law.arrow *)
 
-Module reducibility. (* Lambda.Simple.reducibility *)
+Module reducibility. (* Lambda.Simple.Law.reducibility *)
 
-(* Lambda.Simple.reducibility.step *)
+(* Lambda.Simple.Law.reducibility.step *)
 Theorem step
   : forall (a : Simple) (t : Lambda) (u : Lambda), Reducible a t -> Step t u -> Reducible a u.
 Proof.
   intros a.
   match &a with | Base n | Arrow (b by IHb) (c by IHc) end per Lambda.Simple.induction.
   - intros t u h s.
-    ipso (normalization.strong_step &t &u &h &s).
+    ipso (Lambda.Law.normalization.strong_step &t &u &h &s).
   - intros t u h s v r.
     let proof facto :=
       &IHc (Lambda.Application &t &v) (Lambda.Application &u &v) (&h &v &r)
@@ -1755,7 +1761,7 @@ Qed.
 (* Reducibility gives strong normalization, and a neutral term whose steps
  * all end at reducible terms is reducible; the two hold together, by the type.
  *)
-(* Lambda.Simple.reducibility.normalization_neutrality *)
+(* Lambda.Simple.Law.reducibility.normalization_neutrality *)
 Local Lemma normalization_neutrality
   : forall (a : Simple),
       (forall (t : Lambda), Reducible a t -> Normalizing.Strong t)
@@ -1774,13 +1780,13 @@ Proof.
     lemma none : forall (u : Lambda), Step (Lambda.Index Nat0.Zero) u -> Reducible &b u.
     {
       intros u s.
-      ex (step.from_index Nat0.Zero &u &s) quodlibet.
+      ex (Lambda.Law.step.from_index Nat0.Zero &u &s) quodlibet.
     }
     let proof zero := &neutral_b (Lambda.Index Nat0.Zero) I &none.
     divide et impera.
     + intros t h.
       let proof facto :=
-        normalization.strong_function &t (Lambda.Index Nat0.Zero)
+        Lambda.Law.normalization.strong_function &t (Lambda.Index Nat0.Zero)
           (&normalizing_c _ (&h (Lambda.Index Nat0.Zero) &zero)).
       ipso facto.
     + intros t g k v r.
@@ -1793,7 +1799,7 @@ Proof.
           : forall (w : Lambda), Step (Lambda.Application &t &x) w -> Reducible &c w.
         {
           intros w s.
-          let proof d := step.from_application &t &x &w &s.
+          let proof d := Lambda.Law.step.from_application &t &x &w &s.
           match &d with | d1 | d2 end.
           - match &d1 with | e j end.
             match &j with | j1 j2 end.
@@ -1814,7 +1820,7 @@ Proof.
       ipso (Accessible.recursion &descent &v (&normalizing_b &v &r) &r).
 Qed.
 
-(* Lambda.Simple.reducibility.normalization *)
+(* Lambda.Simple.Law.reducibility.normalization *)
 Theorem normalization
   : forall (a : Simple) (t : Lambda), Reducible a t -> Normalizing.Strong t.
 Proof.
@@ -1824,7 +1830,7 @@ Proof.
   ipso &j1.
 Qed.
 
-(* Lambda.Simple.reducibility.neutrality *)
+(* Lambda.Simple.Law.reducibility.neutrality *)
 Theorem neutrality
   : forall (a : Simple) (t : Lambda),
       Neutral t -> (forall (u : Lambda), Step t u -> Reducible a u) -> Reducible a t.
@@ -1836,14 +1842,14 @@ Proof.
 Qed.
 
 (* An index is reducible at every type. *)
-(* Lambda.Simple.reducibility.index_reducible *)
+(* Lambda.Simple.Law.reducibility.index_reducible *)
 Local Lemma index_reducible : forall (a : Simple) (n : Nat0), Reducible a (Lambda.Index n).
 Proof.
   intros a n.
   lemma none : forall (u : Lambda), Step (Lambda.Index &n) u -> Reducible &a u.
   {
     intros u s.
-    ex (step.from_index &n &u &s) quodlibet.
+    ex (Lambda.Law.step.from_index &n &u &s) quodlibet.
   }
   ipso (reducibility.neutrality &a (Lambda.Index &n) I &none).
 Qed.
@@ -1851,7 +1857,7 @@ Qed.
 (* An abstraction is reducible at [Arrow a b] when its body, with any term
  * reducible at [a] put for its index [0], is reducible at [b].
  *)
-(* Lambda.Simple.reducibility.abstraction_reducible *)
+(* Lambda.Simple.Law.reducibility.abstraction_reducible *)
 Local Lemma abstraction_reducible
   : forall (a : Simple) (b : Simple) (t : Lambda),
       (forall (u : Lambda), Reducible a u -> Reducible b (instantiate u t))
@@ -1880,7 +1886,7 @@ Proof.
             Step (Lambda.Application (Lambda.Abstraction &t') &x) w -> Reducible &b w.
       {
         intros w s.
-        let proof d := step.from_application (Lambda.Abstraction &t') &x &w &s.
+        let proof d := Lambda.Law.step.from_application (Lambda.Abstraction &t') &x &w &s.
         match &d with | d1 | d2 end.
         - match &d1 with | e j end.
           match &j with | j1 j2 end.
@@ -1890,7 +1896,7 @@ Proof.
         - match &d2 with | d3 | d4 end.
           + match &d3 with | f' j end.
             match &j with | j1 j2 end.
-            let proof l := step.from_abstraction &t' &f' &j1.
+            let proof l := Lambda.Law.step.from_abstraction &t' &f' &j1.
             match &l with | t'' i end.
             match &i with | i1 i2 end.
             leibniz &j2, &i2 in |- *.
@@ -1900,7 +1906,7 @@ Proof.
               intros v r.
               let proof facto :=
                 reducibility.step &b (instantiate &v &t') (instantiate &v &t'') (&k &v &r)
-                  (step.substitution (Binding.De.Bruijn.extend &v Lambda.Index) &t' &t'' &i1).
+                  (Lambda.Law.step.substitution (Binding.De.Bruijn.extend &v Lambda.Index) &t' &t'' &i1).
               ipso facto.
             }
             ipso (&outer &t'' &i1 &later &x &q).
@@ -1928,19 +1934,19 @@ Proof.
     let proof r := &h (Lambda.Index Nat0.Zero) (reducibility.index_reducible &a Nat0.Zero).
     let proof n := reducibility.normalization &b _ &r.
     let proof facto :=
-      normalization.strong_substitution
+      Lambda.Law.normalization.strong_substitution
         (Binding.De.Bruijn.extend (Lambda.Index Nat0.Zero) Lambda.Index) &t &n.
     ipso facto.
   }
   ipso (Accessible.recursion &descent &t &body &h).
 Qed.
 
-End reducibility. (* Lambda.Simple.reducibility *)
+End reducibility. (* Lambda.Simple.Law.reducibility *)
 
-Module typing. (* Lambda.Simple.typing *)
+Module typing. (* Lambda.Simple.Law.typing *)
 
 (* A typing of an index reads its type off the context. *)
-(* Lambda.Simple.typing.index_inversion *)
+(* Lambda.Simple.Law.typing.index_inversion *)
 Local Lemma index_inversion
   : forall (c : Context) (n : Nat0) (a : Simple),
       Typing c (Lambda.Index n) a -> c n = Some a.
@@ -1963,7 +1969,7 @@ Qed.
 (* A typing of an application gives its function an arrow type that ends in
  * the type of the application.
  *)
-(* Lambda.Simple.typing.application_inversion *)
+(* Lambda.Simple.Law.typing.application_inversion *)
 Local Lemma application_inversion
   : forall (c : Context) (f : Lambda) (u : Lambda) (b : Simple),
       Typing c (Lambda.Application f u) b
@@ -1990,7 +1996,7 @@ Qed.
 (* A typing of an abstraction is at an arrow type [Arrow a b], and types its
  * body at [b] with [a] at the index [0]; a base type is impossible.
  *)
-(* Lambda.Simple.typing.abstraction_inversion *)
+(* Lambda.Simple.Law.typing.abstraction_inversion *)
 Local Lemma abstraction_inversion
   : forall (c : Context) (t : Lambda) (d : Simple),
       Typing c (Lambda.Abstraction t) d
@@ -2020,7 +2026,7 @@ Proof.
   ipso facto.
 Qed.
 
-(* Lambda.Simple.typing.renaming *)
+(* Lambda.Simple.Law.typing.renaming *)
 Theorem renaming
   : forall (r : Nat0 -> Nat0) (c : Context) (d : Context) (t : Lambda) (a : Simple),
       (forall (n : Nat0) (b : Simple), c n = Some b -> d (r n) = Some b)
@@ -2073,9 +2079,9 @@ Proof.
              = Some z.
     {
       intros m z g.
-      leibniz (extension_increment (Some &a') &c' &m) in &g.
+      leibniz (Lambda.Law.extension_increment (Some &a') &c' &m) in &g.
       leibniz
-        (renaming_lift_increment &r' &m), (extension_increment (Some &a') &d' (&r' &m))
+        (Lambda.Law.renaming_lift_increment &r' &m), (Lambda.Law.extension_increment (Some &a') &d' (&r' &m))
         in |- *.
       ipso (&k' &m &z &g).
     }
@@ -2093,7 +2099,7 @@ Proof.
           Binding.De.Bruijn.extend (Some &a') &c' m = Some z
           -> Binding.De.Bruijn.extend (Some &a') &d' (Binding.De.Bruijn.lift &r' m) = Some z.
     {
-      ipso (index_cases _ &zero &step).
+      ipso (Lambda.Law.index_cases _ &zero &step).
     }
     let proof facto :=
       Typing.abstraction _ _ _ _
@@ -2110,7 +2116,7 @@ Proof.
   ipso facto.
 Qed.
 
-(* Lambda.Simple.typing.weakening *)
+(* Lambda.Simple.Law.typing.weakening *)
 Theorem weakening
   : forall (c : Context) (t : Lambda) (a : Simple) (b : Simple),
       Typing c t a
@@ -2122,7 +2128,7 @@ Proof.
         &c n = Some z -> Binding.De.Bruijn.extend (Some &b) &c (Nat0.increment n) = Some z.
   {
     intros n z e.
-    leibniz (extension_increment (Some &b) &c &n) in |- *.
+    leibniz (Lambda.Law.extension_increment (Some &b) &c &n) in |- *.
     ipso &e.
   }
   let proof facto :=
@@ -2131,7 +2137,7 @@ Proof.
   ipso facto.
 Qed.
 
-(* Lambda.Simple.typing.substitution *)
+(* Lambda.Simple.Law.typing.substitution *)
 Theorem substitution
   : forall (s : Nat0 -> Lambda) (c : Context) (d : Context) (t : Lambda) (a : Simple),
       (forall (n : Nat0) (b : Simple), c n = Some b -> Typing d (s n) b)
@@ -2182,8 +2188,8 @@ Proof.
           -> Typing (Binding.De.Bruijn.extend (Some &a') &d') (lift &s' (Nat0.increment m)) z.
     {
       intros m z g.
-      leibniz (extension_increment (Some &a') &c' &m) in &g.
-      leibniz (lift_increment &s' &m) in |- *.
+      leibniz (Lambda.Law.extension_increment (Some &a') &c' &m) in &g.
+      leibniz (Lambda.Law.lift_increment &s' &m) in |- *.
       ipso (typing.weakening &d' (&s' &m) &z &a' (&k' &m &z &g)).
     }
     lemma zero
@@ -2199,7 +2205,7 @@ Proof.
           Binding.De.Bruijn.extend (Some &a') &c' m = Some z
           -> Typing (Binding.De.Bruijn.extend (Some &a') &d') (lift &s' m) z.
     {
-      ipso (index_cases _ &zero &step).
+      ipso (Lambda.Law.index_cases _ &zero &step).
     }
     let proof facto :=
       Typing.abstraction _ _ _ _
@@ -2216,7 +2222,7 @@ Proof.
   ipso facto.
 Qed.
 
-(* Lambda.Simple.typing.instantiation *)
+(* Lambda.Simple.Law.typing.instantiation *)
 Theorem instantiation
   : forall (c : Context) (t : Lambda) (u : Lambda) (a : Simple) (b : Simple),
       Typing (Binding.De.Bruijn.extend (Some a) c) t b -> Typing c u a
@@ -2229,8 +2235,8 @@ Proof.
         -> Typing &c (Binding.De.Bruijn.extend &u Lambda.Index (Nat0.increment m)) z.
   {
     intros m z g.
-    leibniz (extension_increment (Some &a) &c &m) in &g.
-    leibniz (extension_increment &u Lambda.Index &m) in |- *.
+    leibniz (Lambda.Law.extension_increment (Some &a) &c &m) in &g.
+    leibniz (Lambda.Law.extension_increment &u Lambda.Index &m) in |- *.
     ipso (Typing.index &c &m &z &g).
   }
   lemma zero
@@ -2239,7 +2245,7 @@ Proof.
         -> Typing &c (Binding.De.Bruijn.extend &u Lambda.Index Nat0.Zero) z.
   {
     intros z g.
-    let proof e := Option.some.injectivity &g.
+    let proof e := Option.Law.some.injectivity &g.
     leibniz <- &e in |- *.
     ipso &k.
   }
@@ -2248,7 +2254,7 @@ Proof.
         Binding.De.Bruijn.extend (Some &a) &c n = Some z
         -> Typing &c (Binding.De.Bruijn.extend &u Lambda.Index n) z.
   {
-    ipso (index_cases _ &zero &step).
+    ipso (Lambda.Law.index_cases _ &zero &step).
   }
   let proof facto :=
     typing.substitution
@@ -2257,10 +2263,10 @@ Proof.
   ipso facto.
 Qed.
 
-Module preservation. (* Lambda.Simple.typing.preservation *)
+Module preservation. (* Lambda.Simple.Law.typing.preservation *)
 
 (* A step keeps the type of a term: subject reduction. *)
-(* Lambda.Simple.typing.preservation.step *)
+(* Lambda.Simple.Law.typing.preservation.step *)
 Theorem step
   : forall (c : Context) (t : Lambda) (u : Lambda) (a : Simple),
       Typing c t a -> Step t u -> Typing c u a.
@@ -2328,7 +2334,7 @@ Proof.
   ipso facto.
 Qed.
 
-(* Lambda.Simple.typing.preservation.reduction *)
+(* Lambda.Simple.Law.typing.preservation.reduction *)
 Theorem reduction
   : forall (c : Context) (t : Lambda) (u : Lambda) (a : Simple),
       Typing c t a -> Reduction t u -> Typing c u a.
@@ -2350,12 +2356,12 @@ Proof.
     ipso facto.
 Qed.
 
-End preservation. (* Lambda.Simple.typing.preservation *)
+End preservation. (* Lambda.Simple.Law.typing.preservation *)
 
 (* A term with a type where no index has one, so a closed term, is an
  * abstraction or takes a step.
  *)
-(* Lambda.Simple.typing.progress *)
+(* Lambda.Simple.Law.typing.progress *)
 Theorem progress
   : forall (t : Lambda) (a : Simple),
       Typing (fun (n : Nat0) . None) t a
@@ -2418,14 +2424,14 @@ Proof.
   ipso facto.
 Qed.
 
-Module self. (* Lambda.Simple.typing.self *)
+Module self. (* Lambda.Simple.Law.typing.self *)
 
-Module application. (* Lambda.Simple.typing.self.application *)
+Module application. (* Lambda.Simple.Law.typing.self.application *)
 
 (* [fun x . x x] has no type: [x] would need some type [a] and the type
  * [Arrow a b] at once.
  *)
-(* Lambda.Simple.typing.self.application.untypability *)
+(* Lambda.Simple.Law.typing.self.application.untypability *)
 Theorem untypability
   : forall (c : Context) (a : Simple),
       ~ Typing c
@@ -2443,20 +2449,20 @@ Proof.
       typing.application_inversion _ (Lambda.Index Nat0.Zero) (Lambda.Index Nat0.Zero) &a2 &l.
     match &i with | e j end.
     match &j with | j1 j2 end.
-    let proof p := Option.some.injectivity (typing.index_inversion _ _ _ &j1).
-    let proof q := Option.some.injectivity (typing.index_inversion _ _ _ &j2).
+    let proof p := Option.Law.some.injectivity (typing.index_inversion _ _ _ &j1).
+    let proof q := Option.Law.some.injectivity (typing.index_inversion _ _ _ &j2).
     leibniz <- &q in &p.
     ex (arrow.left.acyclicity &a1 &a2 (symm &p)) quodlibet.
 Qed.
 
-End application. (* Lambda.Simple.typing.self.application *)
+End application. (* Lambda.Simple.Law.typing.self.application *)
 
-End self. (* Lambda.Simple.typing.self *)
+End self. (* Lambda.Simple.Law.typing.self *)
 
 (* A term of type [a] is reducible at [a] after a substitution that puts a
  * term reducible at [b] for each index of type [b].
  *)
-(* Lambda.Simple.typing.reducible_substitution *)
+(* Lambda.Simple.Law.typing.reducible_substitution *)
 Local Lemma reducible_substitution
   : forall (c : Context) (t : Lambda) (a : Simple),
       Typing c t a
@@ -2514,7 +2520,7 @@ Proof.
             -> Reducible z (Binding.De.Bruijn.extend &u &s Nat0.Zero).
       {
         intros z g.
-        let proof e := Option.some.injectivity &g.
+        let proof e := Option.Law.some.injectivity &g.
         leibniz <- &e in |- *.
         ipso &r.
       }
@@ -2524,12 +2530,12 @@ Proof.
             -> Reducible z (Binding.De.Bruijn.extend &u &s (Nat0.increment m)).
       {
         intros m z g.
-        leibniz (extension_increment (Some &a') &c' &m) in &g.
-        leibniz (extension_increment &u &s &m) in |- *.
+        leibniz (Lambda.Law.extension_increment (Some &a') &c' &m) in &g.
+        leibniz (Lambda.Law.extension_increment &u &s &m) in |- *.
         ipso (&k &m &z &g).
       }
-      leibniz (instantiation.lifted_substitution &s &u &t') in |- *.
-      ipso (&IHt (Binding.De.Bruijn.extend &u &s) (index_cases _ &zero &step)).
+      leibniz (Lambda.Law.instantiation.lifted_substitution &s &u &t') in |- *.
+      ipso (&IHt (Binding.De.Bruijn.extend &u &s) (Lambda.Law.index_cases _ &zero &step)).
     }
     ipso (reducibility.abstraction_reducible &a' &b (substitute (lift &s) &t') &instances).
   }
@@ -2543,12 +2549,12 @@ Proof.
   ipso facto.
 Qed.
 
-Module normalization. (* Lambda.Simple.typing.normalization *)
+Module normalization. (* Lambda.Simple.Law.typing.normalization *)
 
 (* Every term with a type is strongly normalizing: no reduction from it goes on
  * for ever.
  *)
-(* Lambda.Simple.typing.normalization.strong *)
+(* Lambda.Simple.Law.typing.normalization.strong *)
 Theorem strong
   : forall (c : Context) (t : Lambda) (a : Simple), Typing c t a -> Normalizing.Strong t.
 Proof.
@@ -2556,13 +2562,15 @@ Proof.
   let proof r :=
     typing.reducible_substitution &c &t &a &h Lambda.Index
       (fun (n : Nat0) (b : Simple) _ . reducibility.index_reducible b n).
-  leibniz (substitution.identity &t) in &r.
+  leibniz (Lambda.Law.substitution.identity &t) in &r.
   ipso (reducibility.normalization &a &t &r).
 Qed.
 
-End normalization. (* Lambda.Simple.typing.normalization *)
+End normalization. (* Lambda.Simple.Law.typing.normalization *)
 
-End typing. (* Lambda.Simple.typing *)
+End typing. (* Lambda.Simple.Law.typing *)
+
+End Law. (* Lambda.Simple.Law *)
 
 End Simple. (* Lambda.Simple *)
 

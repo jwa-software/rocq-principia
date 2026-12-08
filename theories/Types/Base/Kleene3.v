@@ -201,18 +201,20 @@ Definition InformationLessThanOrEqualTo := fun (v1 : Kleene3) (v2 : Kleene3) .
 Notation "v1 [= v2" := (InformationLessThanOrEqualTo v1 v2) (only parsing)
   : principia_kleene3_scope.
 
-Module negation. (* Kleene3.negation *)
+Module Law. (* Kleene3.Law *)
 
-(* Kleene3.negation.involution *)
+Module negation. (* Kleene3.Law.negation *)
+
+(* Kleene3.Law.negation.involution *)
 Theorem involution : forall (v : Kleene3), ! ! v = v.
 Proof.
   intros v.
   match v with | | | end; quod idem est.
 Qed.
 
-Module truth. (* Kleene3.negation.truth *)
+Module truth. (* Kleene3.Law.negation.truth *)
 
-(* Kleene3.negation.truth.specification *)
+(* Kleene3.Law.negation.truth.specification *)
 Theorem specification : forall (v : Kleene3), ! v = true <-> v = false.
 Proof.
   intros v.
@@ -220,11 +222,11 @@ Proof.
   divide et impera; intro falso; try [ex falso quodlibet | quod idem est].
 Qed.
 
-End truth. (* Kleene3.negation.truth *)
+End truth. (* Kleene3.Law.negation.truth *)
 
-Module falsity. (* Kleene3.negation.falsity *)
+Module falsity. (* Kleene3.Law.negation.falsity *)
 
-(* Kleene3.negation.falsity.specification *)
+(* Kleene3.Law.negation.falsity.specification *)
 Theorem specification : forall (v : Kleene3), ! v = false <-> v = true.
 Proof.
   intros v.
@@ -232,11 +234,11 @@ Proof.
   divide et impera; intro falso; try [ex falso quodlibet | quod idem est].
 Qed.
 
-End falsity. (* Kleene3.negation.falsity *)
+End falsity. (* Kleene3.Law.negation.falsity *)
 
-Module unknown. (* Kleene3.negation.unknown *)
+Module unknown. (* Kleene3.Law.negation.unknown *)
 
-(* Kleene3.negation.unknown.specification *)
+(* Kleene3.Law.negation.unknown.specification *)
 Theorem specification : forall (v : Kleene3), ! v = unknown <-> v = unknown.
 Proof.
   intros v.
@@ -244,20 +246,20 @@ Proof.
   divide et impera; intro falso; try [ex falso quodlibet | quod idem est].
 Qed.
 
-End unknown. (* Kleene3.negation.unknown *)
+End unknown. (* Kleene3.Law.negation.unknown *)
 
-End negation. (* Kleene3.negation *)
+End negation. (* Kleene3.Law.negation *)
 
-Module conversion. (* Kleene3.conversion *)
+Module conversion. (* Kleene3.Law.conversion *)
 
-(* Kleene3.conversion.injectivity *)
+(* Kleene3.Law.conversion.injectivity *)
 Theorem injectivity : forall {b1 : Bool} {b2 : Bool}, convert.from.bool b1 = convert.from.bool b2 -> b1 = b2.
 Proof.
   intros b1 b2 falso.
   match b1 with | | end; match b2 with | | end; try [ex falso quodlibet | quod idem est].
 Qed.
 
-(* Kleene3.conversion.exclusion *)
+(* Kleene3.Law.conversion.exclusion *)
 Theorem exclusion : forall (b : Bool), ~ (convert.from.bool b = unknown).
 Proof.
   intros b.
@@ -266,16 +268,16 @@ Proof.
   match b with | | end; ex &e quodlibet.
 Qed.
 
-(* Kleene3.conversion.negation *)
+(* Kleene3.Law.conversion.negation *)
 Theorem negation : forall (b : Bool), convert.from.bool (Bool.negate b) = ! convert.from.bool b.
 Proof.
   intros b.
   match b with | | end; quod idem est.
 Qed.
 
-Module truth. (* Kleene3.conversion.truth *)
+Module truth. (* Kleene3.Law.conversion.truth *)
 
-(* Kleene3.conversion.truth.specification *)
+(* Kleene3.Law.conversion.truth.specification *)
 Theorem specification : forall (b : Bool), convert.from.bool b = true <-> b = Bool.true.
 Proof.
   intros b.
@@ -286,11 +288,11 @@ Proof.
   try [ex falso quodlibet | quod idem est].
 Qed.
 
-End truth. (* Kleene3.conversion.truth *)
+End truth. (* Kleene3.Law.conversion.truth *)
 
-Module falsity. (* Kleene3.conversion.falsity *)
+Module falsity. (* Kleene3.Law.conversion.falsity *)
 
-(* Kleene3.conversion.falsity.specification *)
+(* Kleene3.Law.conversion.falsity.specification *)
 Theorem specification : forall (b : Bool), convert.from.bool b = false <-> b = Bool.false.
 Proof.
   intros b.
@@ -301,9 +303,9 @@ Proof.
   try [ex falso quodlibet | quod idem est].
 Qed.
 
-End falsity. (* Kleene3.conversion.falsity *)
+End falsity. (* Kleene3.Law.conversion.falsity *)
 
-(* Kleene3.conversion.retraction *)
+(* Kleene3.Law.conversion.retraction *)
 Theorem retraction : forall (b : Bool), convert.into.bool (convert.from.bool b) = Some b.
 Proof.
   intros b.
@@ -313,7 +315,7 @@ Qed.
 (* A known [v] gives its decision, which [convert.from.bool] puts back; the
  * other way is [retraction].
  *)
-(* Kleene3.conversion.inversion *)
+(* Kleene3.Law.conversion.inversion *)
 Theorem inversion
   : forall (v : Kleene3) (b : Bool), convert.into.bool v = Some b <-> v = convert.from.bool b.
 Proof.
@@ -322,20 +324,20 @@ Proof.
   - intro e.
     match &v with | | | end.
     + simpl in &e.
-      leibniz <- (Option.some.injectivity &e) in |- *.
+      leibniz <- (Option.Law.some.injectivity &e) in |- *.
       quod idem est.
     + ex &e quodlibet.
     + simpl in &e.
-      leibniz <- (Option.some.injectivity &e) in |- *.
+      leibniz <- (Option.Law.some.injectivity &e) in |- *.
       quod idem est.
   - intro e.
     leibniz &e in |- *.
     ipso (conversion.retraction &b).
 Qed.
 
-Module unknown. (* Kleene3.conversion.unknown *)
+Module unknown. (* Kleene3.Law.conversion.unknown *)
 
-(* Kleene3.conversion.unknown.specification *)
+(* Kleene3.Law.conversion.unknown.specification *)
 Theorem specification : forall (v : Kleene3), convert.into.bool v = None <-> v = unknown.
 Proof.
   intros v.
@@ -343,15 +345,15 @@ Proof.
   divide et impera; intro falso; try [ex falso quodlibet | quod idem est].
 Qed.
 
-End unknown. (* Kleene3.conversion.unknown *)
+End unknown. (* Kleene3.Law.conversion.unknown *)
 
-End conversion. (* Kleene3.conversion *)
+End conversion. (* Kleene3.Law.conversion *)
 
-Module testing. (* Kleene3.testing *)
+Module testing. (* Kleene3.Law.testing *)
 
-Module truth. (* Kleene3.testing.truth *)
+Module truth. (* Kleene3.Law.testing.truth *)
 
-(* Kleene3.testing.truth.specification *)
+(* Kleene3.Law.testing.truth.specification *)
 Theorem specification : forall (v : Kleene3), test.true v = Bool.true <-> v = true.
 Proof.
   intros v.
@@ -359,25 +361,25 @@ Proof.
   divide et impera; intro falso; try [ex falso quodlibet | quod idem est].
 Qed.
 
-(* Kleene3.testing.truth.conversion *)
+(* Kleene3.Law.testing.truth.conversion *)
 Theorem conversion : forall (b : Bool), test.true (convert.from.bool b) = b.
 Proof.
   intros b.
   match &b with | | end; quod idem est.
 Qed.
 
-(* Kleene3.testing.truth.negation *)
+(* Kleene3.Law.testing.truth.negation *)
 Theorem negation : forall (v : Kleene3), test.true (! v) = Bool.negate (test.not.false v).
 Proof.
   intros v.
   match &v with | | | end; quod idem est.
 Qed.
 
-End truth. (* Kleene3.testing.truth *)
+End truth. (* Kleene3.Law.testing.truth *)
 
-Module falsity. (* Kleene3.testing.falsity *)
+Module falsity. (* Kleene3.Law.testing.falsity *)
 
-(* Kleene3.testing.falsity.specification *)
+(* Kleene3.Law.testing.falsity.specification *)
 Theorem specification : forall (v : Kleene3), test.not.false v = Bool.false <-> v = false.
 Proof.
   intros v.
@@ -385,30 +387,30 @@ Proof.
   divide et impera; intro falso; try [ex falso quodlibet | quod idem est].
 Qed.
 
-(* Kleene3.testing.falsity.conversion *)
+(* Kleene3.Law.testing.falsity.conversion *)
 Theorem conversion : forall (b : Bool), test.not.false (convert.from.bool b) = b.
 Proof.
   intros b.
   match &b with | | end; quod idem est.
 Qed.
 
-(* Kleene3.testing.falsity.negation *)
+(* Kleene3.Law.testing.falsity.negation *)
 Theorem negation : forall (v : Kleene3), test.not.false (! v) = Bool.negate (test.true v).
 Proof.
   intros v.
   match &v with | | | end; quod idem est.
 Qed.
 
-End falsity. (* Kleene3.testing.falsity *)
+End falsity. (* Kleene3.Law.testing.falsity *)
 
-(* Kleene3.testing.weakening *)
+(* Kleene3.Law.testing.weakening *)
 Theorem weakening : forall (v : Kleene3), test.true v = Bool.true -> test.not.false v = Bool.true.
 Proof.
   intros v falso.
   match v with | | | end; try [ex falso quodlibet | quod idem est].
 Qed.
 
-(* Kleene3.testing.absorption *)
+(* Kleene3.Law.testing.absorption *)
 Theorem absorption
   : forall (v : Kleene3), Bool.and (test.not.false v) (test.true v) = test.true v.
 Proof.
@@ -416,13 +418,13 @@ Proof.
   match &v with | | | end; quod idem est.
 Qed.
 
-End testing. (* Kleene3.testing *)
+End testing. (* Kleene3.Law.testing *)
 
-Module truth. (* Kleene3.truth *)
+Module truth. (* Kleene3.Law.truth *)
 
-Module strict. (* Kleene3.truth.strict *)
+Module strict. (* Kleene3.Law.truth.strict *)
 
-(* Kleene3.truth.strict.transitivity *)
+(* Kleene3.Law.truth.strict.transitivity *)
 Theorem transitivity
   : forall {v1 : Kleene3} {v2 : Kleene3} {v3 : Kleene3}, v1 < v2 -> v2 < v3 -> v1 < v3.
 Proof.
@@ -440,9 +442,9 @@ Proof.
   - match &v1 with | | | end; ex &h1 quodlibet.
 Qed.
 
-End strict. (* Kleene3.truth.strict *)
+End strict. (* Kleene3.Law.truth.strict *)
 
-(* Kleene3.truth.bottom *)
+(* Kleene3.Law.truth.bottom *)
 Theorem bottom : forall (v : Kleene3), false <= v.
 Proof.
   intros v.
@@ -451,7 +453,7 @@ Proof.
     try [ipso (disjoin _, I) | ipso (disjoin (refl false), _)].
 Qed.
 
-(* Kleene3.truth.top *)
+(* Kleene3.Law.truth.top *)
 Theorem top : forall (v : Kleene3), v <= true.
 Proof.
   intros v.
@@ -460,14 +462,14 @@ Proof.
     try [ipso (disjoin _, I) | ipso (disjoin (refl true), _)].
 Qed.
 
-End truth. (* Kleene3.truth *)
+End truth. (* Kleene3.Law.truth *)
 
-Module comparison. (* Kleene3.comparison *)
+Module comparison. (* Kleene3.Law.comparison *)
 
 (* Nine cases in three shapes: [compare] answers [Equal] on the diagonal, [Less]
  * on the three pairs [TruthLessThan] holds of, and [Greater] on the other three.
  *)
-(* Kleene3.comparison.specification *)
+(* Kleene3.Law.comparison.specification *)
 Theorem specification
   : forall (v1 : Kleene3) (v2 : Kleene3),
       (compare v1 v2 = Comparison.Less <-> v1 < v2) /\ (compare v1 v2 = Comparison.Equal <-> v1 = v2).
@@ -522,7 +524,7 @@ Proof.
   - quod idem est.
 Qed.
 
-(* Kleene3.comparison.antisymmetry *)
+(* Kleene3.Law.comparison.antisymmetry *)
 Theorem antisymmetry
   : forall (v1 : Kleene3) (v2 : Kleene3), compare v1 v2 = Comparison.transpose (compare v2 v1).
 Proof.
@@ -530,17 +532,11 @@ Proof.
   match &v1 with | | | end; match &v2 with | | | end; quod idem est.
 Qed.
 
-End comparison. (* Kleene3.comparison *)
+End comparison. (* Kleene3.Law.comparison *)
 
-Instance Kleene3_ordered
-  : Ordered compare (<) :=
-  {| Ordered.transitivity := @truth.strict.transitivity
-   ; Ordered.specification := comparison.specification
-   ; Ordered.antisymmetry := comparison.antisymmetry |}.
+Module information. (* Kleene3.Law.information *)
 
-Module information. (* Kleene3.information *)
-
-(* Kleene3.information.reflexivity *)
+(* Kleene3.Law.information.reflexivity *)
 Theorem reflexivity : forall (v : Kleene3), v [= v.
 Proof.
   intros v.
@@ -548,7 +544,7 @@ Proof.
   ipso (disjoin _, (refl &v)).
 Qed.
 
-(* Kleene3.information.antisymmetry *)
+(* Kleene3.Law.information.antisymmetry *)
 Theorem antisymmetry : forall {v1 : Kleene3} {v2 : Kleene3}, v1 [= v2 -> v2 [= v1 -> v1 = v2.
 Proof.
   intros v1 v2 h1 h2.
@@ -561,7 +557,7 @@ Proof.
   - ipso &e1.
 Qed.
 
-(* Kleene3.information.transitivity *)
+(* Kleene3.Law.information.transitivity *)
 Theorem transitivity
   : forall {v1 : Kleene3} {v2 : Kleene3} {v3 : Kleene3}, v1 [= v2 -> v2 [= v3 -> v1 [= v3.
 Proof.
@@ -573,7 +569,7 @@ Proof.
     ipso &h2.
 Qed.
 
-(* Kleene3.information.bottom *)
+(* Kleene3.Law.information.bottom *)
 Theorem bottom : forall (v : Kleene3), unknown [= v.
 Proof.
   intros v.
@@ -581,16 +577,16 @@ Proof.
   ipso (disjoin (refl unknown), _).
 Qed.
 
-(* Kleene3.information.incomparability *)
+(* Kleene3.Law.information.incomparability *)
 Theorem incomparability : ~ (true [= false) /\ ~ (false [= true).
 Proof.
   divide et impera; simpl (~ _) in |- *; intro h; simpl (_ [= _) in &h;
     match &h with | e | e end; ex &e quodlibet.
 Qed.
 
-Module monotonicity. (* Kleene3.information.monotonicity *)
+Module monotonicity. (* Kleene3.Law.information.monotonicity *)
 
-(* Kleene3.information.monotonicity.negation *)
+(* Kleene3.Law.information.monotonicity.negation *)
 Theorem negation : forall {v1 : Kleene3} {v2 : Kleene3}, v1 [= v2 -> ! v1 [= ! v2.
 Proof.
   intros v1 v2 h.
@@ -603,9 +599,17 @@ Proof.
     ipso (disjoin _, (refl (! &v2))).
 Qed.
 
-End monotonicity. (* Kleene3.information.monotonicity *)
+End monotonicity. (* Kleene3.Law.information.monotonicity *)
 
-End information. (* Kleene3.information *)
+End information. (* Kleene3.Law.information *)
+
+End Law. (* Kleene3.Law *)
+
+Instance Kleene3_ordered
+  : Ordered compare (<) :=
+  {| Ordered.transitivity := @Kleene3.Law.truth.strict.transitivity
+   ; Ordered.specification := Kleene3.Law.comparison.specification
+   ; Ordered.antisymmetry := Kleene3.Law.comparison.antisymmetry |}.
 
 End Kleene3. (* Kleene3 *)
 
@@ -619,11 +623,11 @@ Instance Kleene3_information_partial_order
   : Order.Partial Kleene3.InformationLessThanOrEqualTo :=
   {| Order.Partial.pre :=
       {| Order.Pre.reflexivity :=
-          {| Reflexive.reflexivity := Kleene3.information.reflexivity |}
+          {| Reflexive.reflexivity := Kleene3.Law.information.reflexivity |}
       ; Order.Pre.transitivity :=
-          {| Transitive.transitivity := @Kleene3.information.transitivity |} |}
+          {| Transitive.transitivity := @Kleene3.Law.information.transitivity |} |}
   ; Order.Partial.antisymmetry :=
-      {| Antisymmetric.antisymmetry := @Kleene3.information.antisymmetry |} |}.
+      {| Antisymmetric.antisymmetry := @Kleene3.Law.information.antisymmetry |} |}.
 
 (* In the truth order [false] is below every value, and every value is below [true]. *)
 #[export] Instance Kleene3_min_max_bounded_lattice
@@ -631,7 +635,7 @@ Instance Kleene3_information_partial_order
       Kleene3.false Kleene3.true :=
   {| Lattice.Bounded.below :=
       {| Lattice.Bounded.Below.lattice := Ordered_min_max_lattice
-      ; Lattice.Bounded.Below.bottom := Kleene3.truth.bottom |}
+      ; Lattice.Bounded.Below.bottom := Kleene3.Law.truth.bottom |}
   ; Lattice.Bounded.above :=
       {| Lattice.Bounded.Above.lattice := Ordered_min_max_lattice
-      ; Lattice.Bounded.Above.top := Kleene3.truth.top |} |}.
+      ; Lattice.Bounded.Above.top := Kleene3.Law.truth.top |} |}.

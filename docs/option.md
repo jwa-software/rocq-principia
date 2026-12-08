@@ -47,8 +47,8 @@ The other operations, `Option.test.some`, `Option.adjoin`, etc., stand in the sa
 
 ## The laws
 
-The laws of each operation stand in `theories/Types/Former/Option.v`, under the noun of the operation: those of `map` under `Option.mapping`, those of `bind` under `Option.binding`. `Search _ inside Option.` lists them.
+The laws of each operation stand in `theories/Types/Former/Option.v`, in the module `Law`, under the noun of the operation: those of `map` under `Option.Law.mapping`, those of `bind` under `Option.Law.binding`. `Search _ inside Option.Law.` lists them.
 
 ---
 
-*Last revision: 2026-12-05*
+*Last revision: 2026-12-08*

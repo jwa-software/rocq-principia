@@ -7,7 +7,9 @@ From Principia Require Import Coding.Machine.Unsigned.U32.
 From Principia Require Import Core.All.
 From Principia Require Import Types.Number.Binary.Bin.
 From Principia Require Import Types.Number.Nat.
+From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
+From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Ordered.
 
 Import Nat.Fast.Bits.
@@ -62,26 +64,6 @@ Definition maximum := 1111111%b.
 (* [Bin.Signed] *)
 Definition minimum := (-1111110)%b.
 
-Module maximum. (* F32.Format.exponent.maximum *)
-
-(* F32.Format.exponent.maximum.specification *)
-Theorem specification : exponent.maximum = bias.
-Proof.
-  quod idem est.
-Qed.
-
-End maximum. (* F32.Format.exponent.maximum *)
-
-Module minimum. (* F32.Format.exponent.minimum *)
-
-(* F32.Format.exponent.minimum.specification *)
-Theorem specification : exponent.minimum = (1 - exponent.maximum)%b.
-Proof.
-  quod idem est.
-Qed.
-
-End minimum. (* F32.Format.exponent.minimum *)
-
 End exponent. (* F32.Format.exponent *)
 
 Module convert. (* F32.Format.convert *)
@@ -116,61 +98,102 @@ End convert. (* F32.Format.convert *)
 (* [Nat.Fast] *)
 Definition modulus := U32.modulus.
 
-Module precision. (* F32.Format.precision *)
+Module Law. (* F32.Format.Law *)
 
-(* F32.Format.precision.specification *)
+Module exponent. (* F32.Format.Law.exponent *)
+
+Module maximum. (* F32.Format.Law.exponent.maximum *)
+
+(* F32.Format.Law.exponent.maximum.specification *)
+Theorem specification : exponent.maximum = bias.
+Proof.
+  quod idem est.
+Qed.
+
+End maximum. (* F32.Format.Law.exponent.maximum *)
+
+Module minimum. (* F32.Format.Law.exponent.minimum *)
+
+(* F32.Format.Law.exponent.minimum.specification *)
+Theorem specification : exponent.minimum = (1 - exponent.maximum)%b.
+Proof.
+  quod idem est.
+Qed.
+
+End minimum. (* F32.Format.Law.exponent.minimum *)
+
+End exponent. (* F32.Format.Law.exponent *)
+
+Module precision. (* F32.Format.Law.precision *)
+
+(* F32.Format.Law.precision.specification *)
 Theorem specification : precision = (++ width.significand.trailing)%nat_fast.
 Proof.
   quod idem est.
 Qed.
 
-End precision. (* F32.Format.precision *)
+End precision. (* F32.Format.Law.precision *)
 
-Module bias. (* F32.Format.bias *)
+Module bias. (* F32.Format.Law.bias *)
 
-(* F32.Format.bias.specification *)
+(* F32.Format.Law.bias.specification *)
 Theorem specification : (10 * (++ bias) = 10 ^ width.exponent)%nat_fast.
 Proof.
   quod idem est.
 Qed.
 
-End bias. (* F32.Format.bias *)
+End bias. (* F32.Format.Law.bias *)
 
-Module modulus. (* F32.Format.modulus *)
+Module modulus. (* F32.Format.Law.modulus *)
 
-(* F32.Format.modulus.specification *)
+(* F32.Format.Law.modulus.specification *)
 Theorem specification
   : modulus = (10 * 10 ^ width.exponent * 10 ^ width.significand.trailing)%nat_fast.
 Proof.
   quod idem est.
 Qed.
 
-End modulus. (* F32.Format.modulus *)
+End modulus. (* F32.Format.Law.modulus *)
 
-Module conversion. (* F32.Format.conversion *)
+Module conversion. (* F32.Format.Law.conversion *)
 
-(* F32.Format.conversion.boundedness *)
-Definition boundedness := U32.conversion.boundedness.
+(* F32.Format.Law.conversion.boundedness *)
+Theorem boundedness
+  : forall (x : Bits), (convert.into.nat0.fast x < Nat0.Fast.Positive modulus)%nat0_fast.
+Proof.
+  ipso U32.Law.conversion.boundedness.
+Qed.
 
-(* F32.Format.conversion.reduction *)
-Definition reduction := U32.conversion.reduction.
+(* F32.Format.Law.conversion.reduction *)
+Theorem reduction
+  : forall (n : Nat0.Fast),
+      convert.into.nat0.fast (convert.from.nat0.fast n) = (n %. modulus)%nat0_fast.
+Proof.
+  ipso U32.Law.conversion.reduction.
+Qed.
 
-(* F32.Format.conversion.section *)
-Definition section := U32.conversion.section.
+(* F32.Format.Law.conversion.section *)
+Theorem section
+  : forall (x : Bits), convert.from.nat0.fast (convert.into.nat0.fast x) = x.
+Proof.
+  ipso U32.Law.conversion.section.
+Qed.
 
-End conversion. (* F32.Format.conversion *)
+End conversion. (* F32.Format.Law.conversion *)
+
+End Law. (* F32.Format.Law *)
 
 End Format. (* F32.Format *)
 
-Include IEEE754.Laws Format.
+Include IEEE754.Model Format.
 
 Abbreviation F32 := T.
 
 Instance F32_ordered
   : Ordered compare.totalOrder totalOrder.LessThan :=
-  {| Ordered.transitivity  := comparison.totalOrder.transitivity
-   ; Ordered.specification := comparison.totalOrder.specification
-   ; Ordered.antisymmetry  := comparison.totalOrder.antisymmetry |}.
+  {| Ordered.transitivity  := F32.Law.comparison.totalOrder.transitivity
+   ; Ordered.specification := F32.Law.comparison.totalOrder.specification
+   ; Ordered.antisymmetry  := F32.Law.comparison.totalOrder.antisymmetry |}.
 
 End F32. (* F32 *)
 

@@ -52,51 +52,6 @@ Definition equal_to := fun {K : Type} {V : Type} {CK : Comparable K} {CV : Compa
                          (a : Assignment K V) (b : Assignment K V) .
   (Comparable.equal_to (key a) (key b) && Comparable.equal_to (value a) (value b))%bool.
 
-Module equality. (* Assignment.equality *)
-
-(* Assignment.equality.reflection *)
-Theorem reflection
-  : forall {K : Type} {V : Type} {CK : Comparable K} {CV : Comparable V}
-      (a : Assignment K V) (b : Assignment K V),
-      equal_to a b = true <-> a = b.
-Proof.
-  intros K V CK CV a b.
-  divide et impera.
-  - intro e.
-    match &a with | k1 v1 end.
-    match &b with | k2 v2 end.
-    simpl equal_to, key, value in &e.
-    modus aequans (Bool.conjunction.truth.specification _ _), &e |- s.
-    match &s with | ek ev end.
-    leibniz
-      (modus aequans (Comparable.reflection &k1 &k2), &ek),
-      (modus aequans (Comparable.reflection &v1 &v2), &ev)
-      in |- *.
-    quod idem est.
-  - intro e.
-    leibniz <- &e in |- *.
-    match &a with | k v end.
-    simpl equal_to, key, value in |- *.
-    leibniz
-      (modus aequans (Comparable.reflection &k &k), (Identity.reflexivity &k)),
-      (modus aequans (Comparable.reflection &v &v), (Identity.reflexivity &v))
-      in |- *.
-    quod idem est.
-Qed.
-
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Assignment.equality.reflection) :: known ().
-
-End equality. (* Assignment.equality *)
-
-(* Assignments can be told apart when their keys and their values can. *)
-Instance Assignment_comparable
-  : forall {K : Type} {V : Type} {CK : Comparable K} {CV : Comparable V},
-      Comparable (Assignment K V) :=
-  fun (K : Type) (V : Type) (CK : Comparable K) (CV : Comparable V) .
-    ({| Comparable.equal_to := equal_to
-      ; Comparable.reflection := equality.reflection |}).
-
 (* [select] and [store] of McCarthy's theory of arrays, on functions. Rocq
  * cannot prove two functions equal from their agreeing at every key, so the
  * laws that compare two functions compare them key by key.
@@ -120,8 +75,10 @@ Definition store := fun {K : Type} {V : Type} {C : Comparable K}
   | false => f j
   end.
 
+Module Law. (* Assignment.McCarthy.Law *)
+
 (* Reading [k] after a store at [k] gives the value stored. *)
-(* Assignment.McCarthy.inverse *)
+(* Assignment.McCarthy.Law.inverse *)
 Theorem inverse
   : forall {K : Type} {V : Type} {C : Comparable K} (f : K -> V) (k : K) (v : V),
       select (store f [k := v]) k = v.
@@ -133,7 +90,7 @@ Proof.
 Qed.
 
 (* Storing at [k] leaves every other key as it was. *)
-(* Assignment.McCarthy.preservation *)
+(* Assignment.McCarthy.Law.preservation *)
 Theorem preservation
   : forall {K : Type} {V : Type} {C : Comparable K} (f : K -> V) (k : K) (v : V) (j : K),
       ~ (j = k) -> select (store f [k := v]) j = select f j.
@@ -148,7 +105,7 @@ Proof.
 Qed.
 
 (* A second store at the same key absorbs the first. *)
-(* Assignment.McCarthy.absorption *)
+(* Assignment.McCarthy.Law.absorption *)
 Theorem absorption
   : forall {K : Type} {V : Type} {C : Comparable K} (f : K -> V) (k : K) (a : V) (b : V) (j : K),
       select (store (store f [k := a]) [k := b]) j = select (store f [k := b]) j.
@@ -159,7 +116,7 @@ Proof.
 Qed.
 
 (* Stores at two different keys can be made in either order. *)
-(* Assignment.McCarthy.commutativity *)
+(* Assignment.McCarthy.Law.commutativity *)
 Theorem commutativity
   : forall {K : Type} {V : Type} {C : Comparable K}
       (f : K -> V) (k1 : K) (v1 : V) (k2 : K) (v2 : V) (j : K),
@@ -183,7 +140,7 @@ Proof.
 Qed.
 
 (* Storing at [k] the value already there changes nothing. *)
-(* Assignment.McCarthy.identity *)
+(* Assignment.McCarthy.Law.identity *)
 Theorem identity
   : forall {K : Type} {V : Type} {C : Comparable K} (f : K -> V) (k : K) (j : K),
       select (store f [k := select f k]) j = select f j.
@@ -198,7 +155,58 @@ Proof.
   - quod idem est.
 Qed.
 
+End Law. (* Assignment.McCarthy.Law *)
+
 End McCarthy. (* Assignment.McCarthy *)
+
+Module Law. (* Assignment.Law *)
+
+Module equality. (* Assignment.Law.equality *)
+
+(* Assignment.Law.equality.reflection *)
+Theorem reflection
+  : forall {K : Type} {V : Type} {CK : Comparable K} {CV : Comparable V}
+      (a : Assignment K V) (b : Assignment K V),
+      equal_to a b = true <-> a = b.
+Proof.
+  intros K V CK CV a b.
+  divide et impera.
+  - intro e.
+    match &a with | k1 v1 end.
+    match &b with | k2 v2 end.
+    simpl equal_to, key, value in &e.
+    modus aequans (Bool.Law.conjunction.truth.specification _ _), &e |- s.
+    match &s with | ek ev end.
+    leibniz
+      (modus aequans (Comparable.reflection &k1 &k2), &ek),
+      (modus aequans (Comparable.reflection &v1 &v2), &ev)
+      in |- *.
+    quod idem est.
+  - intro e.
+    leibniz <- &e in |- *.
+    match &a with | k v end.
+    simpl equal_to, key, value in |- *.
+    leibniz
+      (modus aequans (Comparable.reflection &k &k), (Identity.reflexivity &k)),
+      (modus aequans (Comparable.reflection &v &v), (Identity.reflexivity &v))
+      in |- *.
+    quod idem est.
+Qed.
+
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Assignment.Law.equality.reflection) :: known ().
+
+End equality. (* Assignment.Law.equality *)
+
+End Law. (* Assignment.Law *)
+
+(* Assignments can be told apart when their keys and their values can. *)
+Instance Assignment_comparable
+  : forall {K : Type} {V : Type} {CK : Comparable K} {CV : Comparable V},
+      Comparable (Assignment K V) :=
+  fun (K : Type) (V : Type) (CK : Comparable K) (CV : Comparable V) .
+    ({| Comparable.equal_to := equal_to
+      ; Comparable.reflection := Assignment.Law.equality.reflection |}).
 
 End Assignment. (* Assignment *)
 

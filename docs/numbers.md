@@ -20,7 +20,7 @@ The number types stand in `theories/Types/Number/`, and `From Principia Require 
 
 - **The problem.** A number that counts by one constructor per unit is easy to prove about and slow to compute with: a million takes a million constructors. A number written in bits computes at once and is hard to prove about. One type cannot do both well.
 - **Two families.** `Nat`, `Nat0`, `Integer` and `Rational` are unary and carry the laws. The binary types compute, and a statement about one of them is moved into its unary counterpart, where the laws are, by the tactic `mutatis mutandis`: see [The tactic language](tactic.md).
-- **The laws of a type stand in its file**, under the noun of each operation: `Nat0.addition.commutativity` in `theories/Types/Number/Nat0.v`. `Search _ inside Nat0.addition.` lists the laws of one operation.
+- **The laws of a type stand in its file**, in its module `Law`, under the noun of each operation: `Nat0.Law.addition.commutativity` in `theories/Types/Number/Nat0.v`. `Search _ inside Nat0.Law.addition.` lists the laws of one operation.
 
 ```
 From Principia Require Import Types.All.
@@ -92,7 +92,7 @@ A property of a number is stated as a proposition and decided by a `Bool` test o
 - **`Nat.Fast` and `Nat0.Fast` also read decimal digits**, under a key of their own: `2024%nat_fast_decimal` is the same term as `11111101000%nat_fast`.
 - **Division takes a `Nat.Fast` divisor, which is never zero**: `(1011 /. 11%nat_fast)%nat0_fast` is three, `11%nat0_fast`.
 - **Their operations go past those of the unary types**: the bitwise `&&`, `||` and `^^`, the shifts, the square root `Nat0.Fast.root.square`, etc.
-- **Their laws are those of the unary types.** `Nat0.Fast.convert.into.nat0` converts a value, and a law per operation says what the operation becomes in `Nat0`, such as `Nat0.Fast.conversion.addition`. The tactic `mutatis mutandis` uses those laws to move a whole statement.
+- **Their laws are those of the unary types.** `Nat0.Fast.convert.into.nat0` converts a value, and a law per operation says what the operation becomes in `Nat0`, such as `Nat0.Fast.Law.conversion.addition`. The tactic `mutatis mutandis` uses those laws to move a whole statement.
 
 ---
 
@@ -104,4 +104,4 @@ A property of a number is stated as a proposition and decided by a `Bool` test o
 
 ---
 
-*Last revision: 2026-12-07*
+*Last revision: 2026-12-08*

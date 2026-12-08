@@ -31,38 +31,6 @@ Definition recursion :=
     (step : Induction.Step R P) (x : A) .
     (Accessible.recursion step x (accessibility x)).
 
-Module recursion. (* WF.recursion *)
-
-(* WF.recursion.unfolding *)
-Theorem unfolding
-  : forall {A : Type} {R : A -> A -> Prop} {P : A -> Type} {W : WF R}
-      {step : Induction.Step R P},
-      Induction.Step.Extensional step ->
-      forall (x : A),
-        recursion step x
-      = step x (fun (y : A) (r : R y x) . recursion step y).
-Proof.
-  intros A R P W step extensional x.
-  simpl recursion in |- *.
-  leibniz (Accessible.recursion.unfolding step x (accessibility x)) in |- *.
-  lemma pointwise
-    : forall (y : &A) (r : &R y &x),
-        Accessible.recursion &step y (Accessible.descend (accessibility &x) r)
-        = Accessible.recursion &step y (accessibility y).
-  {
-    intros y r.
-    let proof facto := Accessible.recursion.independence
-      extensional
-      y
-      (Accessible.descend (accessibility x) r)
-      (accessibility y).
-    ipso facto.
-  }
-  ipso (extensional &x _ _ &pointwise).
-Qed.
-
-End recursion. (* WF.recursion *)
-
 Module induced. (* WF.induced *)
 
 (* If [f x] is accessible under [R], then [x] is accessible under
@@ -85,7 +53,7 @@ Proof.
   {
     intros c recurse x r.
     let proof facto := Accessible.introduction
-      (fun (y : A) (s : Induced R f y x) . recurse (f x) r y (Induced.elimination s)).
+      (fun (y : A) (s : Induced R f y x) . recurse (f x) r y (Induced.Law.elimination s)).
     ipso facto.
   }
   ipso (Accessible.recursion &descent &b &a).
@@ -105,10 +73,46 @@ Proof.
               Accessible.introduction
                 (fun (y : A) (s : Induced R f y x) .
                     induced.accessibility (WF.accessibility (f x)) y
-                                          (Induced.elimination s)) |}.
+                                          (Induced.Law.elimination s)) |}.
 Defined.
 
 End induced. (* WF.induced *)
+
+Module Law. (* WF.Law *)
+
+Module recursion. (* WF.Law.recursion *)
+
+(* WF.Law.recursion.unfolding *)
+Theorem unfolding
+  : forall {A : Type} {R : A -> A -> Prop} {P : A -> Type} {W : WF R}
+      {step : Induction.Step R P},
+      Induction.Step.Extensional step ->
+      forall (x : A),
+        recursion step x
+      = step x (fun (y : A) (r : R y x) . recursion step y).
+Proof.
+  intros A R P W step extensional x.
+  simpl recursion in |- *.
+  leibniz (Accessible.Law.recursion.unfolding step x (accessibility x)) in |- *.
+  lemma pointwise
+    : forall (y : &A) (r : &R y &x),
+        Accessible.recursion &step y (Accessible.descend (accessibility &x) r)
+        = Accessible.recursion &step y (accessibility y).
+  {
+    intros y r.
+    let proof facto := Accessible.Law.recursion.independence
+      extensional
+      y
+      (Accessible.descend (accessibility x) r)
+      (accessibility y).
+    ipso facto.
+  }
+  ipso (extensional &x _ _ &pointwise).
+Qed.
+
+End recursion. (* WF.Law.recursion *)
+
+End Law. (* WF.Law *)
 
 End WF. (* WF *)
 

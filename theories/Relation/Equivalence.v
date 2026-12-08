@@ -32,11 +32,11 @@ Abbreviation Equivalence := Equivalence.T.
 Instance Biconditional_equivalence
   : Equivalence Biconditional :=
   {| Equivalence.reflexivity :=
-      {| Reflexive.reflexivity := Biconditional.reflexivity |}
+      {| Reflexive.reflexivity := Biconditional.Law.reflexivity |}
    ; Equivalence.symmetry :=
-      {| Symmetric.symmetry := @Biconditional.symmetry |}
+      {| Symmetric.symmetry := @Biconditional.Law.symmetry |}
    ; Equivalence.transitivity :=
-      {| Transitive.transitivity := @Biconditional.transitivity |} |}.
+      {| Transitive.transitivity := @Biconditional.Law.transitivity |} |}.
 
 Instance Identity_equivalence
   : forall (A : Type), Equivalence (@Identity A) :=

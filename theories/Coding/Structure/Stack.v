@@ -28,31 +28,35 @@ Abbreviation pop := List.pop.
 
 Local Open Scope principia_product_scope.
 
-Module pushing. (* Stack.pushing *)
+Module Law. (* Stack.Law *)
 
-(* Stack.pushing.retrieval *)
+Module pushing. (* Stack.Law.pushing *)
+
+(* Stack.Law.pushing.retrieval *)
 Theorem retrieval : forall {A : Type} (a : A) (s : Stack A), top (push a s) = Some a.
 Proof.
   intros A a s.
   quod idem est.
 Qed.
 
-End pushing. (* Stack.pushing *)
+End pushing. (* Stack.Law.pushing *)
 
-Module popping. (* Stack.popping *)
+Module popping. (* Stack.Law.popping *)
 
-Module inversion. (* Stack.popping.inversion *)
+Module inversion. (* Stack.Law.popping.inversion *)
 
-(* Stack.popping.inversion.pushing *)
+(* Stack.Law.popping.inversion.pushing *)
 Theorem pushing : forall {A : Type} (a : A) (s : Stack A), pop (push a s) = Some (a, s).
 Proof.
   intros A a s.
   quod idem est.
 Qed.
 
-End inversion. (* Stack.popping.inversion *)
+End inversion. (* Stack.Law.popping.inversion *)
 
-End popping. (* Stack.popping *)
+End popping. (* Stack.Law.popping *)
+
+End Law. (* Stack.Law *)
 
 End Stack. (* Stack *)
 

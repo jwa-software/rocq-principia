@@ -87,7 +87,7 @@ A law as the first premise:
   m = n
 ```
 
-After `modus ponens Nat.successor.injectivity, &e |- f.`:
+After `modus ponens Nat.Law.successor.injectivity, &e |- f.`:
 
 ```
   m, n : Nat
@@ -173,4 +173,4 @@ The headers of [`MODUS_PONENS.v`](../../theories/Core/Tactic/Modus/MODUS_PONENS.
 
 ---
 
-*Last revision: 2026-12-06*
+*Last revision: 2026-12-08*

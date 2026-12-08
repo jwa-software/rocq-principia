@@ -20,7 +20,9 @@ From Principia Require Import Types.Literal.Literal.
 From Principia Require Import Types.Number.Binary.Bin.
 From Principia Require Import Types.Number.Integer.
 From Principia Require Import Types.Number.Nat.
+From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
+From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Ordered.
 
@@ -37,7 +39,7 @@ Local Unset Elimination Schemes.
 Module I16. (* I16 *)
 
 (* Sixteen bits as a [Signed.Width]: every field is that of [Word.W16], and
- * the constants are closed computations. [Signed.Laws] gives the type, its
+ * the constants are closed computations. [Signed.Model] gives the type, its
  * operations and their laws from these.
  *)
 Module Width <: Signed.Width. (* I16.Width *)
@@ -50,39 +52,6 @@ Definition modulus := Word.W16.modulus.
 Definition half := 1000000000000000%nat_fast.
 (* I16.Width.beyond *)
 Definition beyond := 11000000000000000%nat_fast.
-
-Module half. (* I16.Width.half *)
-
-(* I16.Width.half.exceedance *)
-Theorem exceedance : (1 < Nat0.Fast.Positive half)%nat0_fast.
-Proof.
-  match
-    (Nat0.Fast.comparison.specification 1%nat0_fast (Nat0.Fast.Positive half))
-    with | strict _ end.
-  ipso (modus aequans &strict, (refl Comparison.Less)).
-Qed.
-
-End half. (* I16.Width.half *)
-
-Module modulus. (* I16.Width.modulus *)
-
-(* I16.Width.modulus.specification *)
-Theorem specification : modulus = (half + half)%nat_fast.
-Proof.
-  quod idem est.
-Qed.
-
-End modulus. (* I16.Width.modulus *)
-
-Module beyond. (* I16.Width.beyond *)
-
-(* I16.Width.beyond.specification *)
-Theorem specification : beyond = (modulus + half)%nat_fast.
-Proof.
-  quod idem est.
-Qed.
-
-End beyond. (* I16.Width.beyond *)
 
 Module bit. (* I16.Width.bit *)
 
@@ -126,29 +95,92 @@ Definition right := Word.W16.shift.right.signed.
 
 End shift. (* I16.Width.shift *)
 
-Module conversion. (* I16.Width.conversion *)
+Module Law. (* I16.Width.Law *)
 
-(* I16.Width.conversion.boundedness *)
-Definition boundedness := Word.W16.conversion.nat0.fast.boundedness.
-(* I16.Width.conversion.reduction *)
-Definition reduction := Word.W16.conversion.nat0.fast.reduction.
-(* I16.Width.conversion.section *)
-Definition section := Word.W16.conversion.nat0.fast.section.
+Module half. (* I16.Width.Law.half *)
 
-Module highest. (* I16.Width.conversion.highest *)
+(* I16.Width.Law.half.exceedance *)
+Theorem exceedance : (1 < Nat0.Fast.Positive half)%nat0_fast.
+Proof.
+  match
+    (Nat0.Fast.Law.comparison.specification 1%nat0_fast (Nat0.Fast.Positive half))
+    with | strict _ end.
+  ipso (modus aequans &strict, (refl Comparison.Less)).
+Qed.
 
-(* I16.Width.conversion.highest.clear *)
-Definition clear := Word.W16.conversion.nat0.fast.highest.clear.
-(* I16.Width.conversion.highest.set *)
-Definition set := Word.W16.conversion.nat0.fast.highest.set.
+End half. (* I16.Width.Law.half *)
 
-End highest. (* I16.Width.conversion.highest *)
+Module modulus. (* I16.Width.Law.modulus *)
 
-Module shifting. (* I16.Width.conversion.shifting *)
+(* I16.Width.Law.modulus.specification *)
+Theorem specification : modulus = (half + half)%nat_fast.
+Proof.
+  quod idem est.
+Qed.
 
-Module right. (* I16.Width.conversion.shifting.right *)
+End modulus. (* I16.Width.Law.modulus *)
 
-(* I16.Width.conversion.shifting.right.halving *)
+Module beyond. (* I16.Width.Law.beyond *)
+
+(* I16.Width.Law.beyond.specification *)
+Theorem specification : beyond = (modulus + half)%nat_fast.
+Proof.
+  quod idem est.
+Qed.
+
+End beyond. (* I16.Width.Law.beyond *)
+
+Module conversion. (* I16.Width.Law.conversion *)
+
+(* I16.Width.Law.conversion.boundedness *)
+Theorem boundedness
+  : forall (x : Bits), (convert.into.nat0.fast x < Nat0.Fast.Positive modulus)%nat0_fast.
+Proof.
+  ipso Word.W16.Law.conversion.nat0.fast.boundedness.
+Qed.
+
+(* I16.Width.Law.conversion.reduction *)
+Theorem reduction
+  : forall (n : Nat0.Fast),
+      convert.into.nat0.fast (convert.from.nat0.fast n) = (n %. modulus)%nat0_fast.
+Proof.
+  ipso Word.W16.Law.conversion.nat0.fast.reduction.
+Qed.
+
+(* I16.Width.Law.conversion.section *)
+Theorem section
+  : forall (x : Bits), convert.from.nat0.fast (convert.into.nat0.fast x) = x.
+Proof.
+  ipso Word.W16.Law.conversion.nat0.fast.section.
+Qed.
+
+Module highest. (* I16.Width.Law.conversion.highest *)
+
+(* I16.Width.Law.conversion.highest.clear *)
+Theorem clear
+  : forall (x : Bits),
+      bit.highest x = Bit.Zero ->
+      (convert.into.nat0.fast x < Nat0.Fast.Positive half)%nat0_fast.
+Proof.
+  ipso Word.W16.Law.conversion.nat0.fast.highest.clear.
+Qed.
+
+(* I16.Width.Law.conversion.highest.set *)
+Theorem set
+  : forall (x : Bits),
+      bit.highest x = Bit.One ->
+      (Nat0.Fast.Positive half <= convert.into.nat0.fast x)%nat0_fast.
+Proof.
+  ipso Word.W16.Law.conversion.nat0.fast.highest.set.
+Qed.
+
+End highest. (* I16.Width.Law.conversion.highest *)
+
+Module shifting. (* I16.Width.Law.conversion.shifting *)
+
+Module right. (* I16.Width.Law.conversion.shifting.right *)
+
+(* I16.Width.Law.conversion.shifting.right.halving *)
 Theorem halving
   : forall (x : Bits),
       (convert.into.nat0.fast (shift.right x 1)
@@ -156,18 +188,20 @@ Theorem halving
           + Bit.convert.into.nat0.fast (bit.highest x) * Nat0.Fast.Positive half)%nat0_fast.
 Proof.
   intro x.
-  ipso (Word.W16.conversion.nat0.fast.halving.signed &x).
+  ipso (Word.W16.Law.conversion.nat0.fast.halving.signed &x).
 Qed.
 
-End right. (* I16.Width.conversion.shifting.right *)
+End right. (* I16.Width.Law.conversion.shifting.right *)
 
-End shifting. (* I16.Width.conversion.shifting *)
+End shifting. (* I16.Width.Law.conversion.shifting *)
 
-End conversion. (* I16.Width.conversion *)
+End conversion. (* I16.Width.Law.conversion *)
+
+End Law. (* I16.Width.Law *)
 
 End Width. (* I16.Width *)
 
-Include Signed.Laws Width.
+Include Signed.Model Width.
 
 Abbreviation I16 := T.
 
@@ -222,9 +256,9 @@ Local Open Scope principia_i16_scope.
 
 Instance I16_ordered
   : Ordered compare (<) :=
-  {| Ordered.transitivity := @order.strict.transitivity
-   ; Ordered.specification := comparison.specification
-   ; Ordered.antisymmetry := comparison.antisymmetry |}.
+  {| Ordered.transitivity := @I16.Law.order.strict.transitivity
+   ; Ordered.specification := I16.Law.comparison.specification
+   ; Ordered.antisymmetry := I16.Law.comparison.antisymmetry |}.
 
 End I16. (* I16 *)
 
@@ -252,27 +286,27 @@ Existing Instance I16.I16_ordered.
 Instance I16_add_monoid
   : Monoid I16.add I16.Zero :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := I16.addition.associativity |}
-   ; Monoid.identity := I16.addition.identity |}.
+      {| Semi.Group.associativity := I16.Law.addition.associativity |}
+   ; Monoid.identity := I16.Law.addition.identity |}.
 
 Instance I16_mul_monoid
   : Monoid I16.mul I16.One :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := I16.multiplication.associativity |}
-   ; Monoid.identity := I16.multiplication.identity |}.
+      {| Semi.Group.associativity := I16.Law.multiplication.associativity |}
+   ; Monoid.identity := I16.Law.multiplication.identity |}.
 
 Instance I16_add_commutative
   : Commutative I16.add :=
-  {| Commutative.commutativity := I16.addition.commutativity |}.
+  {| Commutative.commutativity := I16.Law.addition.commutativity |}.
 
 Instance I16_mul_commutative
   : Commutative I16.mul :=
-  {| Commutative.commutativity := I16.multiplication.commutativity |}.
+  {| Commutative.commutativity := I16.Law.multiplication.commutativity |}.
 
 Instance I16_add_group
   : Group I16.add I16.Zero I16.negate :=
   {| Group.monoid := I16_add_monoid
-   ; Group.inverse := I16.addition.inverse |}.
+   ; Group.inverse := I16.Law.addition.inverse |}.
 
 Instance I16_add_abelian_group
   : Group.Abelian I16.add I16.Zero I16.negate :=
@@ -283,4 +317,4 @@ Instance I16_ring
   : Ring I16.add I16.Zero I16.negate I16.mul I16.One :=
   {| Ring.abelian_group := I16_add_abelian_group
    ; Ring.monoid := I16_mul_monoid
-   ; Ring.distributivity := I16.multiplication.distributivity.over.addition |}.
+   ; Ring.distributivity := I16.Law.multiplication.distributivity.over.addition |}.

@@ -15,6 +15,7 @@ From Principia Require Import Types.Former.Assert.
 From Principia Require Import Types.Former.Option.
 From Principia Require Import Types.Literal.Literal.
 From Principia Require Import Types.Number.Nat0.
+From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Iterable.
@@ -255,21 +256,23 @@ End case. (* Ascii.case *)
 
 Local Open Scope principia_ascii_scope.
 
+Module Law1. (* Ascii.Law *)
+
 Module conversion. (* Ascii.conversion *)
 
-Module byte. (* Ascii.conversion.byte *)
+Module byte. (* Ascii.Law.conversion.byte *)
 
 (* Each law is named by what [convert.into.byte] is: [retraction] when it
  * undoes [convert.from.byte], [section] when [convert.from.byte] undoes it.
  *)
-(* Ascii.conversion.byte.retraction *)
+(* Ascii.Law.conversion.byte.retraction *)
 Theorem retraction : forall (b : Byte), convert.into.byte (convert.from.byte b) = b.
 Proof.
   intros b.
   quod idem est.
 Qed.
 
-(* Ascii.conversion.byte.section *)
+(* Ascii.Law.conversion.byte.section *)
 Theorem section : forall (c : Ascii), convert.from.byte (convert.into.byte c) = c.
 Proof.
   intros c.
@@ -277,33 +280,33 @@ Proof.
   quod idem est.
 Qed.
 
-End byte. (* Ascii.conversion.byte *)
+End byte. (* Ascii.Law.conversion.byte *)
 
-Module u8. (* Ascii.conversion.u8 *)
+Module u8. (* Ascii.Law.conversion.u8 *)
 
-(* Ascii.conversion.u8.injectivity *)
+(* Ascii.Law.conversion.u8.injectivity *)
 Theorem injectivity : forall {x : Ascii} {y : Ascii}, convert.into.u8 x = convert.into.u8 y -> x = y.
 Proof.
   intros x y e.
   simpl convert.into.u8 in &e.
   congru U8.convert.into.bits, &e |- f.
   leibniz
-    (U8.conversion.bits.retraction (convert.into.byte &x)),
-    (U8.conversion.bits.retraction (convert.into.byte &y))
+    (U8.Law.conversion.bits.retraction (convert.into.byte &x)),
+    (U8.Law.conversion.bits.retraction (convert.into.byte &y))
     in &f.
   congru convert.from.byte, &f |- g.
   leibniz (conversion.byte.section &x), (conversion.byte.section &y) in &g.
   ipso &g.
 Qed.
 
-End u8. (* Ascii.conversion.u8 *)
+End u8. (* Ascii.Law.conversion.u8 *)
 
-Module literal. (* Ascii.conversion.literal *)
+Module literal. (* Ascii.Law.conversion.literal *)
 
-Module bytes. (* Ascii.conversion.literal.bytes *)
+Module bytes. (* Ascii.Law.conversion.literal.bytes *)
 
 (* Every character prints as a literal that reads back. *)
-(* Ascii.conversion.literal.bytes.section *)
+(* Ascii.Law.conversion.literal.bytes.section *)
 Theorem section : forall (c : Ascii), convert.from.literal.bytes (convert.into.literal.bytes c) = Some c.
 Proof.
   intros c.
@@ -312,53 +315,53 @@ Proof.
   match &b7 with | Zero | One end.
   - simpl convert.into.literal.bytes, convert.from.literal.bytes in |- *.
     leibniz
-      (Byte.conversion.literal.byte.section
+      (Byte.Law.conversion.literal.byte.section
         (Byte.introduction 0 &b6 &b5 &b4 &b3 &b2 &b1 &b0))
       in |- *.
     quod idem est.
   - simpl convert.into.literal.bytes, convert.from.literal.bytes in |- *.
     leibniz
-      (Byte.conversion.literal.byte.section
+      (Byte.Law.conversion.literal.byte.section
         (Byte.introduction 1 1 0 0 0 0 1 &b6)),
-      (Byte.conversion.literal.byte.section
+      (Byte.Law.conversion.literal.byte.section
         (Byte.introduction 1 0 &b5 &b4 &b3 &b2 &b1 &b0))
       in |- *.
     quod idem est.
 Qed.
 
-End bytes. (* Ascii.conversion.literal.bytes *)
+End bytes. (* Ascii.Law.conversion.literal.bytes *)
 
-End literal. (* Ascii.conversion.literal *)
+End literal. (* Ascii.Law.conversion.literal *)
 
 End conversion. (* Ascii.conversion *)
 
 Module order. (* Ascii.order *)
 
-Module strict. (* Ascii.order.strict *)
+Module strict. (* Ascii.Law.order.strict *)
 
-(* Ascii.order.strict.transitivity *)
+(* Ascii.Law.order.strict.transitivity *)
 Theorem transitivity
   : forall {x : Ascii} {y : Ascii} {z : Ascii}, x < y -> y < z -> x < z.
 Proof.
   intros x y z h1 h2.
   simpl LessThan in &h1, &h2 |- *.
-  ipso (U8.order.strict.transitivity &h1 &h2).
+  ipso (U8.Law.order.strict.transitivity &h1 &h2).
 Qed.
 
-End strict. (* Ascii.order.strict *)
+End strict. (* Ascii.Law.order.strict *)
 
 End order. (* Ascii.order *)
 
 Module comparison. (* Ascii.comparison *)
 
-(* Ascii.comparison.specification *)
+(* Ascii.Law.comparison.specification *)
 Theorem specification
   : forall (x : Ascii) (y : Ascii),
       (compare x y = Comparison.Less <-> x < y) /\ (compare x y = Comparison.Equal <-> x = y).
 Proof.
   intros x y.
   simpl compare, LessThan in |- *.
-  let proof s := U8.comparison.specification (convert.into.u8 &x) (convert.into.u8 &y).
+  let proof s := U8.Law.comparison.specification (convert.into.u8 &x) (convert.into.u8 &y).
   match &s with | strict equality end.
   divide et impera.
   - ipso &strict.
@@ -369,16 +372,19 @@ Proof.
       ipso (modus aequans &equality, (congru convert.into.u8, &e)).
 Qed.
 
-(* Ascii.comparison.antisymmetry *)
+(* Ascii.Law.comparison.antisymmetry *)
 Theorem antisymmetry
   : forall (x : Ascii) (y : Ascii), compare x y = Comparison.transpose (compare y x).
 Proof.
   intros x y.
   simpl compare in |- *.
-  ipso (U8.comparison.antisymmetry (convert.into.u8 &x) (convert.into.u8 &y)).
+  ipso (U8.Law.comparison.antisymmetry (convert.into.u8 &x) (convert.into.u8 &y)).
 Qed.
 
 End comparison. (* Ascii.comparison *)
+
+End Law1. (* Ascii.Law *)
+Import Law1.
 
 Instance Ascii_ordered
   : Ordered compare (<) :=
@@ -386,22 +392,24 @@ Instance Ascii_ordered
    ; Ordered.specification := comparison.specification
    ; Ordered.antisymmetry := comparison.antisymmetry |}.
 
+Module Law2. (* Ascii.Law *)
+
 Module classification. (* Ascii.classification *)
 
-Module range. (* Ascii.classification.range *)
+Module range. (* Ascii.Law.classification.range *)
 
 (* The two comparisons a class makes, read as the two orders they decide. *)
-(* Ascii.classification.range.specification *)
+(* Ascii.Law.classification.range.specification *)
 Lemma specification
   : forall (low : Ascii) (high : Ascii) (c : Ascii),
       Bool.and (less_than_or_equal_to low c) (less_than_or_equal_to c high) = true
       <-> low <= c /\ c <= high.
 Proof.
   intros low high c.
-  let proof h := Ordered.order.reflection (compare := compare) (lt := LessThan) &c &high.
+  let proof h := Ordered.Law.order.reflection (compare := compare) (lt := LessThan) &c &high.
   simpl Bool.and in |- *.
   match (less_than_or_equal_to &low &c) with | | end |- el.
-  - let proof l := Ordered.order.reflection (compare := compare) (lt := LessThan) &low &c.
+  - let proof l := Ordered.Law.order.reflection (compare := compare) (lt := LessThan) &low &c.
     divide et impera.
     + intro e.
       divide et impera.
@@ -410,7 +418,7 @@ Proof.
     + intro p.
       match &p with | _ q end.
       ipso (modus aequans &h, &q).
-  - let proof l := Ordered.order.reflection (compare := compare) (lt := LessThan) &low &c.
+  - let proof l := Ordered.Law.order.reflection (compare := compare) (lt := LessThan) &low &c.
     divide et impera.
     + intro e.
       ex e quodlibet.
@@ -421,11 +429,11 @@ Proof.
       ex t quodlibet.
 Qed.
 
-End range. (* Ascii.classification.range *)
+End range. (* Ascii.Law.classification.range *)
 
-Module digit. (* Ascii.classification.digit *)
+Module digit. (* Ascii.Law.classification.digit *)
 
-(* Ascii.classification.digit.specification *)
+(* Ascii.Law.classification.digit.specification *)
 Theorem specification
   : forall (c : Ascii),
       test.digit c = true <-> convert.from.byte 0x30%byte <= c /\ c <= convert.from.byte 0x39%byte.
@@ -435,11 +443,11 @@ Proof.
   ipso (classification.range.specification (convert.from.byte 0x30%byte) (convert.from.byte 0x39%byte) &c).
 Qed.
 
-End digit. (* Ascii.classification.digit *)
+End digit. (* Ascii.Law.classification.digit *)
 
-Module upper. (* Ascii.classification.upper *)
+Module upper. (* Ascii.Law.classification.upper *)
 
-(* Ascii.classification.upper.specification *)
+(* Ascii.Law.classification.upper.specification *)
 Theorem specification
   : forall (c : Ascii),
       test.en.upper c = true <-> convert.from.byte 0x41%byte <= c /\ c <= convert.from.byte 0x5a%byte.
@@ -449,11 +457,11 @@ Proof.
   ipso (classification.range.specification (convert.from.byte 0x41%byte) (convert.from.byte 0x5a%byte) &c).
 Qed.
 
-End upper. (* Ascii.classification.upper *)
+End upper. (* Ascii.Law.classification.upper *)
 
-Module lower. (* Ascii.classification.lower *)
+Module lower. (* Ascii.Law.classification.lower *)
 
-(* Ascii.classification.lower.specification *)
+(* Ascii.Law.classification.lower.specification *)
 Theorem specification
   : forall (c : Ascii),
       test.en.lower c = true <-> convert.from.byte 0x61%byte <= c /\ c <= convert.from.byte 0x7a%byte.
@@ -463,11 +471,11 @@ Proof.
   ipso (classification.range.specification (convert.from.byte 0x61%byte) (convert.from.byte 0x7a%byte) &c).
 Qed.
 
-End lower. (* Ascii.classification.lower *)
+End lower. (* Ascii.Law.classification.lower *)
 
-Module letter. (* Ascii.classification.letter *)
+Module letter. (* Ascii.Law.classification.letter *)
 
-(* Ascii.classification.letter.specification *)
+(* Ascii.Law.classification.letter.specification *)
 Theorem specification
   : forall (c : Ascii), test.en.letter c = true <-> test.en.upper c = true \/ test.en.lower c = true.
 Proof.
@@ -489,11 +497,11 @@ Proof.
       * ipso &e.
 Qed.
 
-End letter. (* Ascii.classification.letter *)
+End letter. (* Ascii.Law.classification.letter *)
 
-Module whitespace. (* Ascii.classification.whitespace *)
+Module whitespace. (* Ascii.Law.classification.whitespace *)
 
-(* Ascii.classification.whitespace.specification *)
+(* Ascii.Law.classification.whitespace.specification *)
 Theorem specification
   : forall (c : Ascii),
       test.whitespace c = true
@@ -506,7 +514,7 @@ Proof.
   simpl Bool.or in |- *.
   match (equal_to &c (convert.from.byte 0x20%byte)) with | | end |- e.
   - let proof s :=
-      Ordered.comparison.equality.reflection
+      Ordered.Law.comparison.equality.reflection
         (compare := compare) (lt := LessThan) &c (convert.from.byte 0x20%byte).
     divide et impera.
     + intro t.
@@ -514,7 +522,7 @@ Proof.
     + intro d.
       quod idem est.
   - let proof s :=
-      Ordered.comparison.equality.reflection
+      Ordered.Law.comparison.equality.reflection
         (compare := compare) (lt := LessThan) &c (convert.from.byte 0x20%byte).
     divide et impera.
     + intro t.
@@ -527,10 +535,10 @@ Proof.
       * ipso (modus aequans &r, &q).
 Qed.
 
-End whitespace. (* Ascii.classification.whitespace *)
+End whitespace. (* Ascii.Law.classification.whitespace *)
 
 (* No character is both upper and lower case. *)
-(* Ascii.classification.exclusion *)
+(* Ascii.Law.classification.exclusion *)
 Theorem exclusion : forall (c : Ascii), Bool.and (test.en.upper c) (test.en.lower c) = false.
 Proof.
   intros c.
@@ -551,11 +559,11 @@ End classification. (* Ascii.classification *)
 
 Module casing. (* Ascii.casing *)
 
-Module en. (* Ascii.casing.en *)
+Module en. (* Ascii.Law.casing.en *)
 
-Module upper. (* Ascii.casing.en.upper *)
+Module upper. (* Ascii.Law.casing.en.upper *)
 
-(* Ascii.casing.en.upper.invariance *)
+(* Ascii.Law.casing.en.upper.invariance *)
 Theorem invariance : forall (c : Ascii), test.en.lower c = false -> case.en.upper c = c.
 Proof.
   intros c h.
@@ -564,7 +572,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Ascii.casing.en.upper.idempotence *)
+(* Ascii.Law.casing.en.upper.idempotence *)
 Theorem idempotence : forall (c : Ascii), case.en.upper (case.en.upper c) = case.en.upper c.
 Proof.
   intros c.
@@ -584,7 +592,7 @@ Qed.
 (* Turning a character lower case first changes nothing [case.en.upper] makes of
  * it.
  *)
-(* Ascii.casing.en.upper.absorption *)
+(* Ascii.Law.casing.en.upper.absorption *)
 Theorem absorption : forall (c : Ascii), case.en.upper (case.en.lower c) = case.en.upper c.
 Proof.
   intros c.
@@ -601,27 +609,27 @@ Proof.
     quod idem est.
 Qed.
 
-Module inversion. (* Ascii.casing.en.upper.inversion *)
+Module inversion. (* Ascii.Law.casing.en.upper.inversion *)
 
-(* Ascii.casing.en.upper.inversion.lower *)
+(* Ascii.Law.casing.en.upper.inversion.lower *)
 Theorem lower : forall (c : Ascii), test.en.upper c = true -> case.en.upper (case.en.lower c) = c.
 Proof.
   intros c h.
   let proof x := classification.exclusion &c.
   leibniz &h in &x.
-  match (Bool.conjunction.identity (test.en.lower &c)) with | l _ end.
+  match (Bool.Law.conjunction.identity (test.en.lower &c)) with | l _ end.
   leibniz &l in &x.
   leibniz (casing.en.upper.absorption &c) in |- *.
   ipso (casing.en.upper.invariance &c &x).
 Qed.
 
-End inversion. (* Ascii.casing.en.upper.inversion *)
+End inversion. (* Ascii.Law.casing.en.upper.inversion *)
 
-End upper. (* Ascii.casing.en.upper *)
+End upper. (* Ascii.Law.casing.en.upper *)
 
-Module lower. (* Ascii.casing.en.lower *)
+Module lower. (* Ascii.Law.casing.en.lower *)
 
-(* Ascii.casing.en.lower.invariance *)
+(* Ascii.Law.casing.en.lower.invariance *)
 Theorem invariance : forall (c : Ascii), test.en.upper c = false -> case.en.lower c = c.
 Proof.
   intros c h.
@@ -630,7 +638,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Ascii.casing.en.lower.idempotence *)
+(* Ascii.Law.casing.en.lower.idempotence *)
 Theorem idempotence : forall (c : Ascii), case.en.lower (case.en.lower c) = case.en.lower c.
 Proof.
   intros c.
@@ -650,7 +658,7 @@ Qed.
 (* Turning a character upper case first changes nothing [case.en.lower] makes of
  * it.
  *)
-(* Ascii.casing.en.lower.absorption *)
+(* Ascii.Law.casing.en.lower.absorption *)
 Theorem absorption : forall (c : Ascii), case.en.lower (case.en.upper c) = case.en.lower c.
 Proof.
   intros c.
@@ -667,27 +675,32 @@ Proof.
     quod idem est.
 Qed.
 
-Module inversion. (* Ascii.casing.en.lower.inversion *)
+Module inversion. (* Ascii.Law.casing.en.lower.inversion *)
 
-(* Ascii.casing.en.lower.inversion.upper *)
+(* Ascii.Law.casing.en.lower.inversion.upper *)
 Theorem upper : forall (c : Ascii), test.en.lower c = true -> case.en.lower (case.en.upper c) = c.
 Proof.
   intros c h.
   let proof x := classification.exclusion &c.
   leibniz &h in &x.
-  match (Bool.conjunction.identity (test.en.upper &c)) with | _ r end.
+  match (Bool.Law.conjunction.identity (test.en.upper &c)) with | _ r end.
   leibniz &r in &x.
   leibniz (casing.en.lower.absorption &c) in |- *.
   ipso (casing.en.lower.invariance &c &x).
 Qed.
 
-End inversion. (* Ascii.casing.en.lower.inversion *)
+End inversion. (* Ascii.Law.casing.en.lower.inversion *)
 
-End lower. (* Ascii.casing.en.lower *)
+End lower. (* Ascii.Law.casing.en.lower *)
 
-End en. (* Ascii.casing.en *)
+End en. (* Ascii.Law.casing.en *)
 
 End casing. (* Ascii.casing *)
+
+End Law2. (* Ascii.Law *)
+Import Law2.
+
+Module Law := Law1 <+ Law2. (* Ascii.Law *)
 
 Local Close Scope principia_ascii_scope.
 
@@ -928,19 +941,61 @@ Abbreviation max := (Ordered.max compare).
 
 Module conversion. (* Ascii.String.conversion *)
 
-Module list. (* Ascii.String.conversion.list *)
+Module dec. (* Ascii.String.conversion.dec *)
+
+(* The digits the characters of [s] spell, a character that is no digit passed
+ * over.
+ *)
+(* Ascii.String.conversion.dec.digits *)
+(* [String -> Literal.DEC.Unsigned] *)
+Local Definition digits := fun (s : String) .
+  List.fold.right
+    (fun (c : Ascii) (rest : Literal.DEC.Unsigned) .
+      match c with
+      | Ascii.introduction (Byte.introduction 0 0 1 1 0 0 0 0) => Literal.DEC.Unsigned.Zero rest
+      | Ascii.introduction (Byte.introduction 0 0 1 1 0 0 0 1) => Literal.DEC.Unsigned.One rest
+      | Ascii.introduction (Byte.introduction 0 0 1 1 0 0 1 0) => Literal.DEC.Unsigned.Two rest
+      | Ascii.introduction (Byte.introduction 0 0 1 1 0 0 1 1) => Literal.DEC.Unsigned.Three rest
+      | Ascii.introduction (Byte.introduction 0 0 1 1 0 1 0 0) => Literal.DEC.Unsigned.Four rest
+      | Ascii.introduction (Byte.introduction 0 0 1 1 0 1 0 1) => Literal.DEC.Unsigned.Five rest
+      | Ascii.introduction (Byte.introduction 0 0 1 1 0 1 1 0) => Literal.DEC.Unsigned.Six rest
+      | Ascii.introduction (Byte.introduction 0 0 1 1 0 1 1 1) => Literal.DEC.Unsigned.Seven rest
+      | Ascii.introduction (Byte.introduction 0 0 1 1 1 0 0 0) => Literal.DEC.Unsigned.Eight rest
+      | Ascii.introduction (Byte.introduction 0 0 1 1 1 0 0 1) => Literal.DEC.Unsigned.Nine rest
+      | _                                                      => rest
+      end)
+    Literal.DEC.Unsigned.End
+    (convert.into.list s).
+
+End dec. (* Ascii.String.conversion.dec *)
+
+End conversion. (* Ascii.String.conversion *)
+
+(* A string walks as the list of its characters, the first character first. *)
+Instance Ascii_String_iterable
+  : Iterable String Ascii :=
+  {| Iterable.State := List Ascii
+   ; Iterable.seed := fun (s : String) . convert.into.list s
+   ; Iterable.iterator :=
+       {| Iterator.next := fun (l : List Ascii) . List.pop l ; Iterator.wf := List.wf |} |}.
+
+Module Law. (* Ascii.String.Law *)
+
+Module conversion. (* Ascii.String.conversion *)
+
+Module list. (* Ascii.String.Law.conversion.list *)
 
 (* Each law is named by what [convert.into.list] is: [retraction] when it
  * undoes [convert.from.list], [section] when [convert.from.list] undoes it.
  *)
-(* Ascii.String.conversion.list.retraction *)
+(* Ascii.String.Law.conversion.list.retraction *)
 Theorem retraction : forall (l : List Ascii), convert.into.list (convert.from.list l) = l.
 Proof.
   intros l.
   quod idem est.
 Qed.
 
-(* Ascii.String.conversion.list.section *)
+(* Ascii.String.Law.conversion.list.section *)
 Theorem section : forall (s : String), convert.from.list (convert.into.list s) = s.
 Proof.
   intros s.
@@ -948,16 +1003,16 @@ Proof.
   quod idem est.
 Qed.
 
-End list. (* Ascii.String.conversion.list *)
+End list. (* Ascii.String.Law.conversion.list *)
 
-Module literal. (* Ascii.String.conversion.literal *)
+Module literal. (* Ascii.String.Law.conversion.literal *)
 
-Module bytes. (* Ascii.String.conversion.literal.bytes *)
+Module bytes. (* Ascii.String.Law.conversion.literal.bytes *)
 
 (* A character's bytes, read off the front of a longer list, give that
  * character and leave the rest to be read.
  *)
-(* Ascii.String.conversion.literal.bytes.prefix *)
+(* Ascii.String.Law.conversion.literal.bytes.prefix *)
 Lemma prefix
   : forall (c : Ascii) (rest : List Literal.Byte),
       list.from.literal.bytes (Ascii.convert.into.literal.bytes c ++ rest)
@@ -972,7 +1027,7 @@ Proof.
       in |- *.
     let proof hx
       : Byte.convert.from.literal.byte &x = Byte.introduction 0 &b6 &b5 &b4 &b3 &b2 &b1 &b0
-      := Byte.conversion.literal.byte.section
+      := Byte.Law.conversion.literal.byte.section
           (Byte.introduction 0 &b6 &b5 &b4 &b3 &b2 &b1 &b0).
     let proof x := &x.
     simpl in |- *.
@@ -988,11 +1043,11 @@ Proof.
     let proof hx1
       : Byte.convert.from.literal.byte &x1
         = Byte.introduction 1 1 0 0 0 0 1 &b6
-      := Byte.conversion.literal.byte.section
+      := Byte.Law.conversion.literal.byte.section
           (Byte.introduction 1 1 0 0 0 0 1 &b6).
     let proof hx2
       : Byte.convert.from.literal.byte &x2 = Byte.introduction 1 0 &b5 &b4 &b3 &b2 &b1 &b0
-      := Byte.conversion.literal.byte.section
+      := Byte.Law.conversion.literal.byte.section
           (Byte.introduction 1 0 &b5 &b4 &b3 &b2 &b1 &b0).
     let proof x1 := &x1.
     let proof x2 := &x2.
@@ -1002,7 +1057,7 @@ Proof.
 Qed.
 
 (* Every string prints as a literal that reads back. *)
-(* Ascii.String.conversion.literal.bytes.section *)
+(* Ascii.String.Law.conversion.literal.bytes.section *)
 Theorem section : forall (s : String), convert.from.literal.bytes (convert.into.literal.bytes s) = Some s.
 Proof.
   intros s.
@@ -1044,37 +1099,13 @@ Proof.
   quod idem est.
 Qed.
 
-End bytes. (* Ascii.String.conversion.literal.bytes *)
+End bytes. (* Ascii.String.Law.conversion.literal.bytes *)
 
-End literal. (* Ascii.String.conversion.literal *)
+End literal. (* Ascii.String.Law.conversion.literal *)
 
-Module dec. (* Ascii.String.conversion.dec *)
+Module dec. (* Ascii.String.Law.conversion.dec *)
 
-(* The digits the characters of [s] spell, a character that is no digit passed
- * over.
- *)
-(* Ascii.String.conversion.dec.digits *)
-(* [String -> Literal.DEC.Unsigned] *)
-Local Definition digits := fun (s : String) .
-  List.fold.right
-    (fun (c : Ascii) (rest : Literal.DEC.Unsigned) .
-      match c with
-      | Ascii.introduction (Byte.introduction 0 0 1 1 0 0 0 0) => Literal.DEC.Unsigned.Zero rest
-      | Ascii.introduction (Byte.introduction 0 0 1 1 0 0 0 1) => Literal.DEC.Unsigned.One rest
-      | Ascii.introduction (Byte.introduction 0 0 1 1 0 0 1 0) => Literal.DEC.Unsigned.Two rest
-      | Ascii.introduction (Byte.introduction 0 0 1 1 0 0 1 1) => Literal.DEC.Unsigned.Three rest
-      | Ascii.introduction (Byte.introduction 0 0 1 1 0 1 0 0) => Literal.DEC.Unsigned.Four rest
-      | Ascii.introduction (Byte.introduction 0 0 1 1 0 1 0 1) => Literal.DEC.Unsigned.Five rest
-      | Ascii.introduction (Byte.introduction 0 0 1 1 0 1 1 0) => Literal.DEC.Unsigned.Six rest
-      | Ascii.introduction (Byte.introduction 0 0 1 1 0 1 1 1) => Literal.DEC.Unsigned.Seven rest
-      | Ascii.introduction (Byte.introduction 0 0 1 1 1 0 0 0) => Literal.DEC.Unsigned.Eight rest
-      | Ascii.introduction (Byte.introduction 0 0 1 1 1 0 0 1) => Literal.DEC.Unsigned.Nine rest
-      | _                                                      => rest
-      end)
-    Literal.DEC.Unsigned.End
-    (convert.into.list s).
-
-(* Ascii.String.conversion.dec.retraction *)
+(* Ascii.String.Law.conversion.dec.retraction *)
 Local Lemma retraction
   : forall (d : Literal.DEC.Unsigned), conversion.dec.digits (convert.from.dec d) = d.
 Proof.
@@ -1098,7 +1129,7 @@ Proof.
 Qed.
 
 (* Two numerals written with the same characters have the same digits. *)
-(* Ascii.String.conversion.dec.injectivity *)
+(* Ascii.String.Law.conversion.dec.injectivity *)
 Theorem injectivity
   : forall {d1 : Literal.DEC.Unsigned} {d2 : Literal.DEC.Unsigned},
       convert.from.dec d1 = convert.from.dec d2 -> d1 = d2.
@@ -1109,28 +1140,28 @@ Proof.
   ipso &f.
 Qed.
 
-End dec. (* Ascii.String.conversion.dec *)
+End dec. (* Ascii.String.Law.conversion.dec *)
 
 End conversion. (* Ascii.String.conversion *)
 
 Module membership. (* Ascii.String.membership *)
 
-(* Ascii.String.membership.reflection *)
+(* Ascii.String.Law.membership.reflection *)
 Theorem reflection : forall (c : Ascii) (s : String), Assert (test.member c s) <-> Contains c s.
 Proof.
   intros c s.
   simpl test.member, Contains in |- *.
-  ipso (List.membership.reflection &c (convert.into.list &s)).
+  ipso (List.Law.membership.reflection &c (convert.into.list &s)).
 Qed.
 
 #[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Ascii.String.membership.reflection) :: known ().
+  fun () => constr:(@Ascii.String.Law.membership.reflection) :: known ().
 
 End membership. (* Ascii.String.membership *)
 
 Module concatenation. (* Ascii.String.concatenation *)
 
-(* Ascii.String.concatenation.associativity *)
+(* Ascii.String.Law.concatenation.associativity *)
 Theorem associativity
   : forall (s : String) (t : String) (u : String), ((s ++ t) ++ u = s ++ (t ++ u))%a.
 Proof.
@@ -1139,17 +1170,17 @@ Proof.
   match &t with | introduction l2 end.
   match &u with | introduction l3 end.
   simpl concat, convert.into.list in |- *.
-  leibniz (List.concatenation.associativity &l1 &l2 &l3) in |- *.
+  leibniz (List.Law.concatenation.associativity &l1 &l2 &l3) in |- *.
   quod idem est.
 Qed.
 
-(* Ascii.String.concatenation.identity *)
+(* Ascii.String.Law.concatenation.identity *)
 Theorem identity
   : forall (s : String), ((empty ++ s = s) /\ (s ++ empty = s))%a.
 Proof.
   intros s.
   match &s with | introduction l end.
-  match (List.concatenation.identity &l) with | left right end.
+  match (List.Law.concatenation.identity &l) with | left right end.
   divide et impera.
   - simpl concat, convert.into.list, empty in |- *.
     leibniz &left in |- *.
@@ -1163,11 +1194,11 @@ End concatenation. (* Ascii.String.concatenation *)
 
 Module length. (* Ascii.String.length *)
 
-Module additivity. (* Ascii.String.length.additivity *)
+Module additivity. (* Ascii.String.Law.length.additivity *)
 
-Module over. (* Ascii.String.length.additivity.over *)
+Module over. (* Ascii.String.Law.length.additivity.over *)
 
-(* Ascii.String.length.additivity.over.concatenation *)
+(* Ascii.String.Law.length.additivity.over.concatenation *)
 Theorem concatenation
   : forall (s : String) (t : String),
       length (s ++ t)%a = (length s + length t)%nat0_fast.
@@ -1176,39 +1207,39 @@ Proof.
   match &s with | introduction l1 end.
   match &t with | introduction l2 end.
   simpl length, concat, convert.into.list in |- *.
-  ipso (List.length.additivity.over.concatenation &l1 &l2).
+  ipso (List.Law.length.additivity.over.concatenation &l1 &l2).
 Qed.
 
-End over. (* Ascii.String.length.additivity.over *)
+End over. (* Ascii.String.Law.length.additivity.over *)
 
-End additivity. (* Ascii.String.length.additivity *)
+End additivity. (* Ascii.String.Law.length.additivity *)
 
 End length. (* Ascii.String.length *)
 
 Module casing. (* Ascii.String.casing *)
 
-Module en. (* Ascii.String.casing.en *)
+Module en. (* Ascii.String.Law.casing.en *)
 
-Module upper. (* Ascii.String.casing.en.upper *)
+Module upper. (* Ascii.String.Law.casing.en.upper *)
 
-Module preservation. (* Ascii.String.casing.en.upper.preservation *)
+Module preservation. (* Ascii.String.Law.casing.en.upper.preservation *)
 
-(* Ascii.String.casing.en.upper.preservation.length *)
+(* Ascii.String.Law.casing.en.upper.preservation.length *)
 Theorem length : forall (s : String), length (case.en.upper s) = length s.
 Proof.
   intros s.
   match &s with | introduction l end.
   simpl length, case.en.upper, convert.into.list in |- *.
-  ipso (List.mapping.preservation.length Ascii.case.en.upper &l).
+  ipso (List.Law.mapping.preservation.length Ascii.case.en.upper &l).
 Qed.
 
-End preservation. (* Ascii.String.casing.en.upper.preservation *)
+End preservation. (* Ascii.String.Law.casing.en.upper.preservation *)
 
-Module distributivity. (* Ascii.String.casing.en.upper.distributivity *)
+Module distributivity. (* Ascii.String.Law.casing.en.upper.distributivity *)
 
-Module over. (* Ascii.String.casing.en.upper.distributivity.over *)
+Module over. (* Ascii.String.Law.casing.en.upper.distributivity.over *)
 
-(* Ascii.String.casing.en.upper.distributivity.over.concatenation *)
+(* Ascii.String.Law.casing.en.upper.distributivity.over.concatenation *)
 Theorem concatenation
   : forall (s : String) (t : String), (case.en.upper (s ++ t) = case.en.upper s ++ case.en.upper t)%a.
 Proof.
@@ -1218,35 +1249,35 @@ Proof.
   simpl case.en.upper, concat, convert.into.list in |- *.
   ipso
     (congru Ascii.String.introduction,
-      (List.mapping.distributivity.over.concatenation Ascii.case.en.upper &l1 &l2)).
+      (List.Law.mapping.distributivity.over.concatenation Ascii.case.en.upper &l1 &l2)).
 Qed.
 
-End over. (* Ascii.String.casing.en.upper.distributivity.over *)
+End over. (* Ascii.String.Law.casing.en.upper.distributivity.over *)
 
-End distributivity. (* Ascii.String.casing.en.upper.distributivity *)
+End distributivity. (* Ascii.String.Law.casing.en.upper.distributivity *)
 
-End upper. (* Ascii.String.casing.en.upper *)
+End upper. (* Ascii.String.Law.casing.en.upper *)
 
-Module lower. (* Ascii.String.casing.en.lower *)
+Module lower. (* Ascii.String.Law.casing.en.lower *)
 
-Module preservation. (* Ascii.String.casing.en.lower.preservation *)
+Module preservation. (* Ascii.String.Law.casing.en.lower.preservation *)
 
-(* Ascii.String.casing.en.lower.preservation.length *)
+(* Ascii.String.Law.casing.en.lower.preservation.length *)
 Theorem length : forall (s : String), length (case.en.lower s) = length s.
 Proof.
   intros s.
   match &s with | introduction l end.
   simpl length, case.en.lower, convert.into.list in |- *.
-  ipso (List.mapping.preservation.length Ascii.case.en.lower &l).
+  ipso (List.Law.mapping.preservation.length Ascii.case.en.lower &l).
 Qed.
 
-End preservation. (* Ascii.String.casing.en.lower.preservation *)
+End preservation. (* Ascii.String.Law.casing.en.lower.preservation *)
 
-Module distributivity. (* Ascii.String.casing.en.lower.distributivity *)
+Module distributivity. (* Ascii.String.Law.casing.en.lower.distributivity *)
 
-Module over. (* Ascii.String.casing.en.lower.distributivity.over *)
+Module over. (* Ascii.String.Law.casing.en.lower.distributivity.over *)
 
-(* Ascii.String.casing.en.lower.distributivity.over.concatenation *)
+(* Ascii.String.Law.casing.en.lower.distributivity.over.concatenation *)
 Theorem concatenation
   : forall (s : String) (t : String), (case.en.lower (s ++ t) = case.en.lower s ++ case.en.lower t)%a.
 Proof.
@@ -1256,22 +1287,22 @@ Proof.
   simpl case.en.lower, concat, convert.into.list in |- *.
   ipso
     (congru Ascii.String.introduction,
-      (List.mapping.distributivity.over.concatenation Ascii.case.en.lower &l1 &l2)).
+      (List.Law.mapping.distributivity.over.concatenation Ascii.case.en.lower &l1 &l2)).
 Qed.
 
-End over. (* Ascii.String.casing.en.lower.distributivity.over *)
+End over. (* Ascii.String.Law.casing.en.lower.distributivity.over *)
 
-End distributivity. (* Ascii.String.casing.en.lower.distributivity *)
+End distributivity. (* Ascii.String.Law.casing.en.lower.distributivity *)
 
-End lower. (* Ascii.String.casing.en.lower *)
+End lower. (* Ascii.String.Law.casing.en.lower *)
 
-End en. (* Ascii.String.casing.en *)
+End en. (* Ascii.String.Law.casing.en *)
 
 End casing. (* Ascii.String.casing *)
 
 Module indexing. (* Ascii.String.indexing *)
 
-(* Ascii.String.indexing.specification *)
+(* Ascii.String.Law.indexing.specification *)
 Theorem specification
   : forall (s : String) (i : Nat0.Fast),
       (forsome (c : Ascii), get s i = Some c) <-> (i < length s)%nat0_fast.
@@ -1279,12 +1310,12 @@ Proof.
   intros s i.
   match &s with | introduction l end.
   simpl get, length, convert.into.list in |- *.
-  ipso (List.indexing.specification &l &i).
+  ipso (List.Law.indexing.specification &l &i).
 Qed.
 
-Module left. (* Ascii.String.indexing.left *)
+Module left. (* Ascii.String.Law.indexing.left *)
 
-(* Ascii.String.indexing.left.invariance *)
+(* Ascii.String.Law.indexing.left.invariance *)
 Theorem invariance
   : forall (s : String) (t : String) (i : Nat0.Fast),
       (i < length s)%nat0_fast -> get (s ++ t)%a i = get s i.
@@ -1294,14 +1325,14 @@ Proof.
   match &t with | introduction l2 end.
   simpl length, convert.into.list in &h.
   simpl get, concat, convert.into.list in |- *.
-  ipso (List.indexing.left.invariance &l1 &l2 &i &h).
+  ipso (List.Law.indexing.left.invariance &l1 &l2 &i &h).
 Qed.
 
-End left. (* Ascii.String.indexing.left *)
+End left. (* Ascii.String.Law.indexing.left *)
 
-Module right. (* Ascii.String.indexing.right *)
+Module right. (* Ascii.String.Law.indexing.right *)
 
-(* Ascii.String.indexing.right.translation *)
+(* Ascii.String.Law.indexing.right.translation *)
 Theorem translation
   : forall (s : String) (t : String) (i : Nat0.Fast),
       get (s ++ t)%a (length s + i)%nat0_fast = get t i.
@@ -1310,26 +1341,26 @@ Proof.
   match &s with | introduction l1 end.
   match &t with | introduction l2 end.
   simpl get, length, concat, convert.into.list in |- *.
-  ipso (List.indexing.right.translation &l1 &l2 &i).
+  ipso (List.Law.indexing.right.translation &l1 &l2 &i).
 Qed.
 
-End right. (* Ascii.String.indexing.right *)
+End right. (* Ascii.String.Law.indexing.right *)
 
 End indexing. (* Ascii.String.indexing *)
 
 Module substring. (* Ascii.String.substring *)
 
-(* Ascii.String.substring.identity *)
+(* Ascii.String.Law.substring.identity *)
 Theorem identity : forall (s : String), substring s Nat0.Fast.Zero (length s) = s.
 Proof.
   intros s.
   match &s with | introduction l end.
   simpl substring, length, convert.into.list in |- *.
-  leibniz (List.dropping.identity &l), (List.taking.identity &l) in |- *.
+  leibniz (List.Law.dropping.identity &l), (List.Law.taking.identity &l) in |- *.
   quod idem est.
 Qed.
 
-(* Ascii.String.substring.length *)
+(* Ascii.String.Law.substring.length *)
 Theorem length
   : forall (s : String) (start : Nat0.Fast) (len : Nat0.Fast),
       length (substring s start len)
@@ -1339,8 +1370,8 @@ Proof.
   match &s with | introduction l end.
   simpl length, substring, convert.into.list in |- *.
   leibniz
-    (List.taking.length (List.drop &start &l) &len),
-    (List.dropping.length &l &start)
+    (List.Law.taking.length (List.drop &start &l) &len),
+    (List.Law.dropping.length &l &start)
     in |- *.
   quod idem est.
 Qed.
@@ -1349,26 +1380,26 @@ End substring. (* Ascii.String.substring *)
 
 Module order. (* Ascii.String.order *)
 
-Module strict. (* Ascii.String.order.strict *)
+Module strict. (* Ascii.String.Law.order.strict *)
 
-(* Ascii.String.order.strict.transitivity *)
+(* Ascii.String.Law.order.strict.transitivity *)
 Theorem transitivity
   : forall {s : String} {t : String} {u : String}, (s < t -> t < u -> s < u)%a.
 Proof.
   intros s t u h1 h2.
   simpl LessThan in &h1, &h2 |- *.
   ipso
-    (List.comparison.transitivity Ascii.Ascii_ordered
+    (List.Law.comparison.transitivity Ascii.Ascii_ordered
       (convert.into.list &s) (convert.into.list &t) (convert.into.list &u) &h1 &h2).
 Qed.
 
-End strict. (* Ascii.String.order.strict *)
+End strict. (* Ascii.String.Law.order.strict *)
 
 End order. (* Ascii.String.order *)
 
 Module comparison. (* Ascii.String.comparison *)
 
-(* Ascii.String.comparison.specification *)
+(* Ascii.String.Law.comparison.specification *)
 Theorem specification
   : forall (s : String) (t : String),
       (compare s t = Comparison.Less <-> (s < t)%a) /\ (compare s t = Comparison.Equal <-> s = t).
@@ -1377,7 +1408,7 @@ Proof.
   match &s with | introduction l end.
   match &t with | introduction m end.
   simpl compare, LessThan, convert.into.list in |- *.
-  let proof x := List.comparison.specification Ascii.Ascii_ordered &l &m.
+  let proof x := List.Law.comparison.specification Ascii.Ascii_ordered &l &m.
   match &x with | strict equality end.
   divide et impera.
   - ipso &strict.
@@ -1390,42 +1421,36 @@ Proof.
       ipso (modus aequans &equality, &e').
 Qed.
 
-(* Ascii.String.comparison.antisymmetry *)
+(* Ascii.String.Law.comparison.antisymmetry *)
 Theorem antisymmetry
   : forall (s : String) (t : String), compare s t = Comparison.transpose (compare t s).
 Proof.
   intros s t.
   simpl compare in |- *.
-  ipso (List.comparison.antisymmetry Ascii.Ascii_ordered (convert.into.list &s) (convert.into.list &t)).
+  ipso (List.Law.comparison.antisymmetry Ascii.Ascii_ordered (convert.into.list &s) (convert.into.list &t)).
 Qed.
 
 End comparison. (* Ascii.String.comparison *)
 
-Instance Ascii_String_ordered
-  : Ordered compare LessThan :=
-  {| Ordered.transitivity := @order.strict.transitivity
-   ; Ordered.specification := comparison.specification
-   ; Ordered.antisymmetry := comparison.antisymmetry |}.
-
-(* A string walks as the list of its characters, the first character first. *)
-Instance Ascii_String_iterable
-  : Iterable String Ascii :=
-  {| Iterable.State := List Ascii
-   ; Iterable.seed := fun (s : String) . convert.into.list s
-   ; Iterable.iterator :=
-       {| Iterator.next := fun (l : List Ascii) . List.pop l ; Iterator.wf := List.wf |} |}.
-
 Module iteration. (* Ascii.String.iteration *)
 
-(* Ascii.String.iteration.specification *)
+(* Ascii.String.Law.iteration.specification *)
 Theorem specification
   : forall (s : String), List.convert.from.iterator (Iterable.seed s) = convert.into.list s.
 Proof.
   intros s.
-  ipso (List.conversion.iterator.identity (convert.into.list &s)).
+  ipso (List.Law.conversion.iterator.identity (convert.into.list &s)).
 Qed.
 
 End iteration. (* Ascii.String.iteration *)
+
+End Law. (* Ascii.String.Law *)
+
+Instance Ascii_String_ordered
+  : Ordered compare LessThan :=
+  {| Ordered.transitivity := @Ascii.String.Law.order.strict.transitivity
+   ; Ordered.specification := Ascii.String.Law.comparison.specification
+   ; Ordered.antisymmetry := Ascii.String.Law.comparison.antisymmetry |}.
 
 End String. (* Ascii.String *)
 
@@ -1465,8 +1490,8 @@ Existing Instance Ascii.String.Ascii_String_iterable.
 Instance Ascii_String_concat_monoid
   : Monoid Ascii.String.concat Ascii.String.empty :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := Ascii.String.concatenation.associativity |}
-   ; Monoid.identity := Ascii.String.concatenation.identity |}.
+      {| Semi.Group.associativity := Ascii.String.Law.concatenation.associativity |}
+   ; Monoid.identity := Ascii.String.Law.concatenation.identity |}.
 
 Instance Ascii_String_sized
   : Sized Ascii.String :=

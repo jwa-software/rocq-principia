@@ -17,7 +17,9 @@ From Principia Require Import Types.Former.Option.
 From Principia Require Import Types.Former.Product.
 From Principia Require Import Types.Literal.Literal.
 From Principia Require Import Types.Number.Nat.
+From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
+From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Ordered.
 
@@ -886,10 +888,12 @@ End convert. (* Byte.convert *)
 
 Local Open Scope principia_byte_scope.
 
+Module Law. (* Byte.Law *)
+
 (* Eight equal fields make equal bytes; each law below is its [Bit]
  * counterpart taken field by field through this.
  *)
-(* Byte.congruence *)
+(* Byte.Law.congruence *)
 Lemma congruence
   : forall {a7 : Bit} {a6 : Bit} {a5 : Bit} {a4 : Bit}
       {a3 : Bit} {a2 : Bit} {a1 : Bit} {a0 : Bit}
@@ -906,9 +910,9 @@ Proof.
   quod idem est.
 Qed.
 
-Module flipping. (* Byte.flipping *)
+Module flipping. (* Byte.Law.flipping *)
 
-(* Byte.flipping.involution *)
+(* Byte.Law.flipping.involution *)
 Theorem involution : forall (x : Byte), ~. ~. x = x.
 Proof.
   intros x.
@@ -916,17 +920,17 @@ Proof.
   simpl in |- *.
   ipso
     (congruence
-      (Bit.flipping.involution &x7) (Bit.flipping.involution &x6)
-      (Bit.flipping.involution &x5) (Bit.flipping.involution &x4)
-      (Bit.flipping.involution &x3) (Bit.flipping.involution &x2)
-      (Bit.flipping.involution &x1) (Bit.flipping.involution &x0)).
+      (Bit.Law.flipping.involution &x7) (Bit.Law.flipping.involution &x6)
+      (Bit.Law.flipping.involution &x5) (Bit.Law.flipping.involution &x4)
+      (Bit.Law.flipping.involution &x3) (Bit.Law.flipping.involution &x2)
+      (Bit.Law.flipping.involution &x1) (Bit.Law.flipping.involution &x0)).
 Qed.
 
-End flipping. (* Byte.flipping *)
+End flipping. (* Byte.Law.flipping *)
 
-Module conjunction. (* Byte.conjunction *)
+Module conjunction. (* Byte.Law.conjunction *)
 
-(* Byte.conjunction.associativity *)
+(* Byte.Law.conjunction.associativity *)
 Theorem associativity
   : forall (x : Byte) (y : Byte) (z : Byte),
       (x &. y) &. z = x &. (y &. z).
@@ -938,17 +942,17 @@ Proof.
   simpl in |- *.
   ipso
     (congruence
-      (Bit.conjunction.associativity &x7 &y7 &z7)
-      (Bit.conjunction.associativity &x6 &y6 &z6)
-      (Bit.conjunction.associativity &x5 &y5 &z5)
-      (Bit.conjunction.associativity &x4 &y4 &z4)
-      (Bit.conjunction.associativity &x3 &y3 &z3)
-      (Bit.conjunction.associativity &x2 &y2 &z2)
-      (Bit.conjunction.associativity &x1 &y1 &z1)
-      (Bit.conjunction.associativity &x0 &y0 &z0)).
+      (Bit.Law.conjunction.associativity &x7 &y7 &z7)
+      (Bit.Law.conjunction.associativity &x6 &y6 &z6)
+      (Bit.Law.conjunction.associativity &x5 &y5 &z5)
+      (Bit.Law.conjunction.associativity &x4 &y4 &z4)
+      (Bit.Law.conjunction.associativity &x3 &y3 &z3)
+      (Bit.Law.conjunction.associativity &x2 &y2 &z2)
+      (Bit.Law.conjunction.associativity &x1 &y1 &z1)
+      (Bit.Law.conjunction.associativity &x0 &y0 &z0)).
 Qed.
 
-(* Byte.conjunction.commutativity *)
+(* Byte.Law.conjunction.commutativity *)
 Theorem commutativity
   : forall (x : Byte) (y : Byte), x &. y = y &. x.
 Proof.
@@ -958,17 +962,17 @@ Proof.
   simpl in |- *.
   ipso
     (congruence
-      (Bit.conjunction.commutativity &x7 &y7)
-      (Bit.conjunction.commutativity &x6 &y6)
-      (Bit.conjunction.commutativity &x5 &y5)
-      (Bit.conjunction.commutativity &x4 &y4)
-      (Bit.conjunction.commutativity &x3 &y3)
-      (Bit.conjunction.commutativity &x2 &y2)
-      (Bit.conjunction.commutativity &x1 &y1)
-      (Bit.conjunction.commutativity &x0 &y0)).
+      (Bit.Law.conjunction.commutativity &x7 &y7)
+      (Bit.Law.conjunction.commutativity &x6 &y6)
+      (Bit.Law.conjunction.commutativity &x5 &y5)
+      (Bit.Law.conjunction.commutativity &x4 &y4)
+      (Bit.Law.conjunction.commutativity &x3 &y3)
+      (Bit.Law.conjunction.commutativity &x2 &y2)
+      (Bit.Law.conjunction.commutativity &x1 &y1)
+      (Bit.Law.conjunction.commutativity &x0 &y0)).
 Qed.
 
-(* Byte.conjunction.identity *)
+(* Byte.Law.conjunction.identity *)
 Theorem identity
   : forall (x : Byte), (~. Zero &. x = x) /\ (x &. ~. Zero = x).
 Proof.
@@ -981,7 +985,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* Byte.conjunction.idempotence *)
+(* Byte.Law.conjunction.idempotence *)
 Theorem idempotence : forall (x : Byte), x &. x = x.
 Proof.
   intros x.
@@ -989,23 +993,23 @@ Proof.
   simpl in |- *.
   ipso
     (congruence
-      (Bit.conjunction.idempotence &x7)
-      (Bit.conjunction.idempotence &x6)
-      (Bit.conjunction.idempotence &x5)
-      (Bit.conjunction.idempotence &x4)
-      (Bit.conjunction.idempotence &x3)
-      (Bit.conjunction.idempotence &x2)
-      (Bit.conjunction.idempotence &x1)
-      (Bit.conjunction.idempotence &x0)).
+      (Bit.Law.conjunction.idempotence &x7)
+      (Bit.Law.conjunction.idempotence &x6)
+      (Bit.Law.conjunction.idempotence &x5)
+      (Bit.Law.conjunction.idempotence &x4)
+      (Bit.Law.conjunction.idempotence &x3)
+      (Bit.Law.conjunction.idempotence &x2)
+      (Bit.Law.conjunction.idempotence &x1)
+      (Bit.Law.conjunction.idempotence &x0)).
 Qed.
 
-Module left. (* Byte.conjunction.left *)
+Module left. (* Byte.Law.conjunction.left *)
 
-Module distributivity. (* Byte.conjunction.left.distributivity *)
+Module distributivity. (* Byte.Law.conjunction.left.distributivity *)
 
-Module over. (* Byte.conjunction.left.distributivity.over *)
+Module over. (* Byte.Law.conjunction.left.distributivity.over *)
 
-(* Byte.conjunction.left.distributivity.over.sejunction *)
+(* Byte.Law.conjunction.left.distributivity.over.sejunction *)
 Theorem sejunction
   : forall (x : Byte) (y : Byte) (z : Byte),
       x &. (y ^. z) = (x &. y) ^. (x &. z).
@@ -1017,29 +1021,29 @@ Proof.
   simpl in |- *.
   ipso
     (congruence
-      (Bit.conjunction.left.distributivity.over.sejunction &x7 &y7 &z7)
-      (Bit.conjunction.left.distributivity.over.sejunction &x6 &y6 &z6)
-      (Bit.conjunction.left.distributivity.over.sejunction &x5 &y5 &z5)
-      (Bit.conjunction.left.distributivity.over.sejunction &x4 &y4 &z4)
-      (Bit.conjunction.left.distributivity.over.sejunction &x3 &y3 &z3)
-      (Bit.conjunction.left.distributivity.over.sejunction &x2 &y2 &z2)
-      (Bit.conjunction.left.distributivity.over.sejunction &x1 &y1 &z1)
-      (Bit.conjunction.left.distributivity.over.sejunction &x0 &y0 &z0)).
+      (Bit.Law.conjunction.left.distributivity.over.sejunction &x7 &y7 &z7)
+      (Bit.Law.conjunction.left.distributivity.over.sejunction &x6 &y6 &z6)
+      (Bit.Law.conjunction.left.distributivity.over.sejunction &x5 &y5 &z5)
+      (Bit.Law.conjunction.left.distributivity.over.sejunction &x4 &y4 &z4)
+      (Bit.Law.conjunction.left.distributivity.over.sejunction &x3 &y3 &z3)
+      (Bit.Law.conjunction.left.distributivity.over.sejunction &x2 &y2 &z2)
+      (Bit.Law.conjunction.left.distributivity.over.sejunction &x1 &y1 &z1)
+      (Bit.Law.conjunction.left.distributivity.over.sejunction &x0 &y0 &z0)).
 Qed.
 
-End over. (* Byte.conjunction.left.distributivity.over *)
+End over. (* Byte.Law.conjunction.left.distributivity.over *)
 
-End distributivity. (* Byte.conjunction.left.distributivity *)
+End distributivity. (* Byte.Law.conjunction.left.distributivity *)
 
-End left. (* Byte.conjunction.left *)
+End left. (* Byte.Law.conjunction.left *)
 
-Module right. (* Byte.conjunction.right *)
+Module right. (* Byte.Law.conjunction.right *)
 
-Module distributivity. (* Byte.conjunction.right.distributivity *)
+Module distributivity. (* Byte.Law.conjunction.right.distributivity *)
 
-Module over. (* Byte.conjunction.right.distributivity.over *)
+Module over. (* Byte.Law.conjunction.right.distributivity.over *)
 
-(* Byte.conjunction.right.distributivity.over.sejunction *)
+(* Byte.Law.conjunction.right.distributivity.over.sejunction *)
 Theorem sejunction
   : forall (x : Byte) (y : Byte) (z : Byte),
       (y ^. z) &. x = (y &. x) ^. (z &. x).
@@ -1051,27 +1055,27 @@ Proof.
   simpl in |- *.
   ipso
     (congruence
-      (Bit.conjunction.right.distributivity.over.sejunction &x7 &y7 &z7)
-      (Bit.conjunction.right.distributivity.over.sejunction &x6 &y6 &z6)
-      (Bit.conjunction.right.distributivity.over.sejunction &x5 &y5 &z5)
-      (Bit.conjunction.right.distributivity.over.sejunction &x4 &y4 &z4)
-      (Bit.conjunction.right.distributivity.over.sejunction &x3 &y3 &z3)
-      (Bit.conjunction.right.distributivity.over.sejunction &x2 &y2 &z2)
-      (Bit.conjunction.right.distributivity.over.sejunction &x1 &y1 &z1)
-      (Bit.conjunction.right.distributivity.over.sejunction &x0 &y0 &z0)).
+      (Bit.Law.conjunction.right.distributivity.over.sejunction &x7 &y7 &z7)
+      (Bit.Law.conjunction.right.distributivity.over.sejunction &x6 &y6 &z6)
+      (Bit.Law.conjunction.right.distributivity.over.sejunction &x5 &y5 &z5)
+      (Bit.Law.conjunction.right.distributivity.over.sejunction &x4 &y4 &z4)
+      (Bit.Law.conjunction.right.distributivity.over.sejunction &x3 &y3 &z3)
+      (Bit.Law.conjunction.right.distributivity.over.sejunction &x2 &y2 &z2)
+      (Bit.Law.conjunction.right.distributivity.over.sejunction &x1 &y1 &z1)
+      (Bit.Law.conjunction.right.distributivity.over.sejunction &x0 &y0 &z0)).
 Qed.
 
-End over. (* Byte.conjunction.right.distributivity.over *)
+End over. (* Byte.Law.conjunction.right.distributivity.over *)
 
-End distributivity. (* Byte.conjunction.right.distributivity *)
+End distributivity. (* Byte.Law.conjunction.right.distributivity *)
 
-End right. (* Byte.conjunction.right *)
+End right. (* Byte.Law.conjunction.right *)
 
-Module distributivity. (* Byte.conjunction.distributivity *)
+Module distributivity. (* Byte.Law.conjunction.distributivity *)
 
-Module over. (* Byte.conjunction.distributivity.over *)
+Module over. (* Byte.Law.conjunction.distributivity.over *)
 
-(* Byte.conjunction.distributivity.over.sejunction *)
+(* Byte.Law.conjunction.distributivity.over.sejunction *)
 Theorem sejunction
   : forall (x : Byte) (y : Byte) (z : Byte),
       (x &. (y ^. z) = (x &. y) ^. (x &. z))
@@ -1083,15 +1087,15 @@ Proof.
   - ipso (conjunction.right.distributivity.over.sejunction &x &y &z).
 Qed.
 
-End over. (* Byte.conjunction.distributivity.over *)
+End over. (* Byte.Law.conjunction.distributivity.over *)
 
-End distributivity. (* Byte.conjunction.distributivity *)
+End distributivity. (* Byte.Law.conjunction.distributivity *)
 
-End conjunction. (* Byte.conjunction *)
+End conjunction. (* Byte.Law.conjunction *)
 
-Module disjunction. (* Byte.disjunction *)
+Module disjunction. (* Byte.Law.disjunction *)
 
-(* Byte.disjunction.associativity *)
+(* Byte.Law.disjunction.associativity *)
 Theorem associativity
   : forall (x : Byte) (y : Byte) (z : Byte),
       (x |. y) |. z = x |. (y |. z).
@@ -1103,17 +1107,17 @@ Proof.
   simpl in |- *.
   ipso
     (congruence
-      (Bit.disjunction.associativity &x7 &y7 &z7)
-      (Bit.disjunction.associativity &x6 &y6 &z6)
-      (Bit.disjunction.associativity &x5 &y5 &z5)
-      (Bit.disjunction.associativity &x4 &y4 &z4)
-      (Bit.disjunction.associativity &x3 &y3 &z3)
-      (Bit.disjunction.associativity &x2 &y2 &z2)
-      (Bit.disjunction.associativity &x1 &y1 &z1)
-      (Bit.disjunction.associativity &x0 &y0 &z0)).
+      (Bit.Law.disjunction.associativity &x7 &y7 &z7)
+      (Bit.Law.disjunction.associativity &x6 &y6 &z6)
+      (Bit.Law.disjunction.associativity &x5 &y5 &z5)
+      (Bit.Law.disjunction.associativity &x4 &y4 &z4)
+      (Bit.Law.disjunction.associativity &x3 &y3 &z3)
+      (Bit.Law.disjunction.associativity &x2 &y2 &z2)
+      (Bit.Law.disjunction.associativity &x1 &y1 &z1)
+      (Bit.Law.disjunction.associativity &x0 &y0 &z0)).
 Qed.
 
-(* Byte.disjunction.commutativity *)
+(* Byte.Law.disjunction.commutativity *)
 Theorem commutativity
   : forall (x : Byte) (y : Byte), x |. y = y |. x.
 Proof.
@@ -1123,17 +1127,17 @@ Proof.
   simpl in |- *.
   ipso
     (congruence
-      (Bit.disjunction.commutativity &x7 &y7)
-      (Bit.disjunction.commutativity &x6 &y6)
-      (Bit.disjunction.commutativity &x5 &y5)
-      (Bit.disjunction.commutativity &x4 &y4)
-      (Bit.disjunction.commutativity &x3 &y3)
-      (Bit.disjunction.commutativity &x2 &y2)
-      (Bit.disjunction.commutativity &x1 &y1)
-      (Bit.disjunction.commutativity &x0 &y0)).
+      (Bit.Law.disjunction.commutativity &x7 &y7)
+      (Bit.Law.disjunction.commutativity &x6 &y6)
+      (Bit.Law.disjunction.commutativity &x5 &y5)
+      (Bit.Law.disjunction.commutativity &x4 &y4)
+      (Bit.Law.disjunction.commutativity &x3 &y3)
+      (Bit.Law.disjunction.commutativity &x2 &y2)
+      (Bit.Law.disjunction.commutativity &x1 &y1)
+      (Bit.Law.disjunction.commutativity &x0 &y0)).
 Qed.
 
-(* Byte.disjunction.identity *)
+(* Byte.Law.disjunction.identity *)
 Theorem identity
   : forall (x : Byte), (Zero |. x = x) /\ (x |. Zero = x).
 Proof.
@@ -1146,7 +1150,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* Byte.disjunction.idempotence *)
+(* Byte.Law.disjunction.idempotence *)
 Theorem idempotence : forall (x : Byte), x |. x = x.
 Proof.
   intros x.
@@ -1154,21 +1158,21 @@ Proof.
   simpl in |- *.
   ipso
     (congruence
-      (Bit.disjunction.idempotence &x7)
-      (Bit.disjunction.idempotence &x6)
-      (Bit.disjunction.idempotence &x5)
-      (Bit.disjunction.idempotence &x4)
-      (Bit.disjunction.idempotence &x3)
-      (Bit.disjunction.idempotence &x2)
-      (Bit.disjunction.idempotence &x1)
-      (Bit.disjunction.idempotence &x0)).
+      (Bit.Law.disjunction.idempotence &x7)
+      (Bit.Law.disjunction.idempotence &x6)
+      (Bit.Law.disjunction.idempotence &x5)
+      (Bit.Law.disjunction.idempotence &x4)
+      (Bit.Law.disjunction.idempotence &x3)
+      (Bit.Law.disjunction.idempotence &x2)
+      (Bit.Law.disjunction.idempotence &x1)
+      (Bit.Law.disjunction.idempotence &x0)).
 Qed.
 
-End disjunction. (* Byte.disjunction *)
+End disjunction. (* Byte.Law.disjunction *)
 
-Module sejunction. (* Byte.sejunction *)
+Module sejunction. (* Byte.Law.sejunction *)
 
-(* Byte.sejunction.associativity *)
+(* Byte.Law.sejunction.associativity *)
 Theorem associativity
   : forall (x : Byte) (y : Byte) (z : Byte),
       (x ^. y) ^. z = x ^. (y ^. z).
@@ -1180,17 +1184,17 @@ Proof.
   simpl in |- *.
   ipso
     (congruence
-      (Bit.sejunction.associativity &x7 &y7 &z7)
-      (Bit.sejunction.associativity &x6 &y6 &z6)
-      (Bit.sejunction.associativity &x5 &y5 &z5)
-      (Bit.sejunction.associativity &x4 &y4 &z4)
-      (Bit.sejunction.associativity &x3 &y3 &z3)
-      (Bit.sejunction.associativity &x2 &y2 &z2)
-      (Bit.sejunction.associativity &x1 &y1 &z1)
-      (Bit.sejunction.associativity &x0 &y0 &z0)).
+      (Bit.Law.sejunction.associativity &x7 &y7 &z7)
+      (Bit.Law.sejunction.associativity &x6 &y6 &z6)
+      (Bit.Law.sejunction.associativity &x5 &y5 &z5)
+      (Bit.Law.sejunction.associativity &x4 &y4 &z4)
+      (Bit.Law.sejunction.associativity &x3 &y3 &z3)
+      (Bit.Law.sejunction.associativity &x2 &y2 &z2)
+      (Bit.Law.sejunction.associativity &x1 &y1 &z1)
+      (Bit.Law.sejunction.associativity &x0 &y0 &z0)).
 Qed.
 
-(* Byte.sejunction.commutativity *)
+(* Byte.Law.sejunction.commutativity *)
 Theorem commutativity
   : forall (x : Byte) (y : Byte), x ^. y = y ^. x.
 Proof.
@@ -1200,17 +1204,17 @@ Proof.
   simpl in |- *.
   ipso
     (congruence
-      (Bit.sejunction.commutativity &x7 &y7)
-      (Bit.sejunction.commutativity &x6 &y6)
-      (Bit.sejunction.commutativity &x5 &y5)
-      (Bit.sejunction.commutativity &x4 &y4)
-      (Bit.sejunction.commutativity &x3 &y3)
-      (Bit.sejunction.commutativity &x2 &y2)
-      (Bit.sejunction.commutativity &x1 &y1)
-      (Bit.sejunction.commutativity &x0 &y0)).
+      (Bit.Law.sejunction.commutativity &x7 &y7)
+      (Bit.Law.sejunction.commutativity &x6 &y6)
+      (Bit.Law.sejunction.commutativity &x5 &y5)
+      (Bit.Law.sejunction.commutativity &x4 &y4)
+      (Bit.Law.sejunction.commutativity &x3 &y3)
+      (Bit.Law.sejunction.commutativity &x2 &y2)
+      (Bit.Law.sejunction.commutativity &x1 &y1)
+      (Bit.Law.sejunction.commutativity &x0 &y0)).
 Qed.
 
-(* Byte.sejunction.identity *)
+(* Byte.Law.sejunction.identity *)
 Theorem identity
   : forall (x : Byte), (Zero ^. x = x) /\ (x ^. Zero = x).
 Proof.
@@ -1223,7 +1227,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* Byte.sejunction.irreflexivity *)
+(* Byte.Law.sejunction.irreflexivity *)
 Theorem irreflexivity : forall (x : Byte), x ^. x = Zero.
 Proof.
   intros x.
@@ -1232,13 +1236,13 @@ Proof.
   simpl in |- *.
   ipso
     (congruence
-      (Bit.sejunction.irreflexivity &x7) (Bit.sejunction.irreflexivity &x6)
-      (Bit.sejunction.irreflexivity &x5) (Bit.sejunction.irreflexivity &x4)
-      (Bit.sejunction.irreflexivity &x3) (Bit.sejunction.irreflexivity &x2)
-      (Bit.sejunction.irreflexivity &x1) (Bit.sejunction.irreflexivity &x0)).
+      (Bit.Law.sejunction.irreflexivity &x7) (Bit.Law.sejunction.irreflexivity &x6)
+      (Bit.Law.sejunction.irreflexivity &x5) (Bit.Law.sejunction.irreflexivity &x4)
+      (Bit.Law.sejunction.irreflexivity &x3) (Bit.Law.sejunction.irreflexivity &x2)
+      (Bit.Law.sejunction.irreflexivity &x1) (Bit.Law.sejunction.irreflexivity &x0)).
 Qed.
 
-(* Byte.sejunction.inverse *)
+(* Byte.Law.sejunction.inverse *)
 Theorem inverse
   : forall (x : Byte), (x ^. x = Zero) /\ (x ^. x = Zero).
 Proof.
@@ -1246,19 +1250,19 @@ Proof.
   divide et impera; ipso (sejunction.irreflexivity &x).
 Qed.
 
-End sejunction. (* Byte.sejunction *)
+End sejunction. (* Byte.Law.sejunction *)
 
-Module conversion. (* Byte.conversion *)
+Module conversion. (* Byte.Law.conversion *)
 
-Module literal. (* Byte.conversion.literal *)
+Module literal. (* Byte.Law.conversion.literal *)
 
-Module byte. (* Byte.conversion.literal.byte *)
+Module byte. (* Byte.Law.conversion.literal.byte *)
 
 (* Each law is named by what [convert.into.literal.byte] is: [retraction] when
  * it undoes [convert.from.literal.byte], [section] when
  * [convert.from.literal.byte] undoes it.
  *)
-(* Byte.conversion.literal.byte.section *)
+(* Byte.Law.conversion.literal.byte.section *)
 Theorem section
   : forall (x : Byte), convert.from.literal.byte (convert.into.literal.byte x) = x.
 Proof.
@@ -1275,7 +1279,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* Byte.conversion.literal.byte.retraction *)
+(* Byte.Law.conversion.literal.byte.retraction *)
 Theorem retraction
   : forall (s : Literal.Byte), convert.into.literal.byte (convert.from.literal.byte s) = s.
 Proof.
@@ -1301,10 +1305,10 @@ Proof.
     quod idem est.
 Qed.
 
-Module mapping. (* Byte.conversion.literal.byte.mapping *)
+Module mapping. (* Byte.Law.conversion.literal.byte.mapping *)
 
 (* [conversion.literal.byte.section] for every byte of a list. *)
-(* Byte.conversion.literal.byte.mapping.section *)
+(* Byte.Law.conversion.literal.byte.mapping.section *)
 Theorem section
   : forall (l : List Byte),
       List.map convert.from.literal.byte (List.map convert.into.literal.byte l) = l.
@@ -1317,23 +1321,23 @@ Proof.
     quod idem est.
 Qed.
 
-End mapping. (* Byte.conversion.literal.byte.mapping *)
+End mapping. (* Byte.Law.conversion.literal.byte.mapping *)
 
-End byte. (* Byte.conversion.literal.byte *)
+End byte. (* Byte.Law.conversion.literal.byte *)
 
-End literal. (* Byte.conversion.literal *)
+End literal. (* Byte.Law.conversion.literal *)
 
-Module nat0. (* Byte.conversion.nat0 *)
+Module nat0. (* Byte.Law.conversion.nat0 *)
 
-Module fast. (* Byte.conversion.nat0.fast *)
+Module fast. (* Byte.Law.conversion.nat0.fast *)
 
-(* Byte.conversion.nat0.fast.boundedness *)
+(* Byte.Law.conversion.nat0.fast.boundedness *)
 Theorem boundedness
   : forall (x : Byte), (convert.into.nat0.fast x < modulus)%nat0_fast.
 Proof.
   intro x.
   match
-    (Nat0.Fast.comparison.specification (convert.into.nat0.fast &x) modulus)
+    (Nat0.Fast.Law.comparison.specification (convert.into.nat0.fast &x) modulus)
     with | strict _ end.
   lemma less
     : Nat0.Fast.compare (convert.into.nat0.fast &x) modulus = Comparison.Less.
@@ -1346,7 +1350,7 @@ Proof.
   ipso (modus aequans &strict, &less).
 Qed.
 
-(* Byte.conversion.nat0.fast.section *)
+(* Byte.Law.conversion.nat0.fast.section *)
 Theorem section
   : forall (x : Byte), convert.from.nat0.fast (convert.into.nat0.fast x) = x.
 Proof.
@@ -1357,13 +1361,13 @@ Proof.
     match &x1 with | | end; match &x0 with | | end; quod idem est.
 Qed.
 
-(* Byte.conversion.nat0.fast.appending *)
+(* Byte.Law.conversion.nat0.fast.appending *)
 Theorem appending
   : forall (n : Nat0.Fast) (x : Byte),
       append.nat0.fast n x = (n * modulus + convert.into.nat0.fast x)%nat0_fast.
 Proof.
   intros n x.
-  leibniz (Nat0.Fast.multiplication.commutativity &n (Nat0.Fast.Positive modulus)) in |- *.
+  leibniz (Nat0.Fast.Law.multiplication.commutativity &n (Nat0.Fast.Positive modulus)) in |- *.
   match &x with | x7 x6 x5 x4 x3 x2 x1 x0 end.
   match &n with | | p end;
     match &x7 with | | end; match &x6 with | | end; match &x5 with | | end;
@@ -1372,7 +1376,7 @@ Proof.
 Qed.
 
 (* A number is its lowest byte written after the rest of it. *)
-(* Byte.conversion.nat0.fast.split_recomposition *)
+(* Byte.Law.conversion.nat0.fast.split_recomposition *)
 Local Lemma split_recomposition
   : forall (n : Nat0.Fast),
       (append.nat0.fast (pi_2 (split.nat0.fast n)) (pi_1 (split.nat0.fast n)))%prod = n.
@@ -1393,7 +1397,7 @@ Qed.
 (* The rest of a number without its lowest byte is its quotient by 256, and
  * the value of that byte its remainder.
  *)
-(* Byte.conversion.nat0.fast.split_division *)
+(* Byte.Law.conversion.nat0.fast.split_division *)
 Local Lemma split_division
   : forall (n : Nat0.Fast),
       ((n /. modulus) = pi_2 (split.nat0.fast n))%prod%nat0_fast
@@ -1414,7 +1418,7 @@ Proof.
   }
   match &witness with | sum below end.
   mutatis mutandis in &sum, &below.
-  match (Nat0.division.uniqueness _ _ _ _ (conjoin &sum, &below)) with | quotient remainder end.
+  match (Nat0.Law.division.uniqueness _ _ _ _ (conjoin &sum, &below)) with | quotient remainder end.
   divide et impera.
   - mutatis mutandis in |- *.
     ipso &quotient.
@@ -1422,7 +1426,7 @@ Proof.
     ipso &remainder.
 Qed.
 
-(* Byte.conversion.nat0.fast.reduction *)
+(* Byte.Law.conversion.nat0.fast.reduction *)
 Theorem reduction
   : forall (n : Nat0.Fast),
       convert.into.nat0.fast (convert.from.nat0.fast n) = (n %. modulus)%nat0_fast.
@@ -1432,7 +1436,7 @@ Proof.
   ipso &remainder.
 Qed.
 
-(* Byte.conversion.nat0.fast.splitting *)
+(* Byte.Law.conversion.nat0.fast.splitting *)
 Theorem splitting
   : forall (n : Nat0.Fast),
       split.nat0.fast n = (convert.from.nat0.fast n, (n /. modulus)%nat0_fast)%prod.
@@ -1445,11 +1449,11 @@ Proof.
   quod idem est.
 Qed.
 
-Module splitting. (* Byte.conversion.nat0.fast.splitting *)
+Module splitting. (* Byte.Law.conversion.nat0.fast.splitting *)
 
-Module inversion. (* Byte.conversion.nat0.fast.splitting.inversion *)
+Module inversion. (* Byte.Law.conversion.nat0.fast.splitting.inversion *)
 
-(* Byte.conversion.nat0.fast.splitting.inversion.appending *)
+(* Byte.Law.conversion.nat0.fast.splitting.inversion.appending *)
 Theorem appending
   : forall (n : Nat0.Fast) (x : Byte), split.nat0.fast (append.nat0.fast n x) = (x, n)%prod.
 Proof.
@@ -1461,14 +1465,14 @@ Proof.
     match &x1 with | | end; match &x0 with | | end; quod idem est.
 Qed.
 
-End inversion. (* Byte.conversion.nat0.fast.splitting.inversion *)
+End inversion. (* Byte.Law.conversion.nat0.fast.splitting.inversion *)
 
-End splitting. (* Byte.conversion.nat0.fast.splitting *)
+End splitting. (* Byte.Law.conversion.nat0.fast.splitting *)
 
 (* A bit written after a number doubles the number and adds the bit; [10] is
  * two in binary digits.
  *)
-(* Byte.conversion.nat0.fast.bit_appending *)
+(* Byte.Law.conversion.nat0.fast.bit_appending *)
 Local Lemma bit_appending
   : forall (b : Bit) (n : Nat0.Fast),
       Nat0.Fast.append.bit (Bit.convert.into.bool b) n
@@ -1478,9 +1482,9 @@ Proof.
   match &b with | | end; match &n with | | p end; quod idem est.
 Qed.
 
-Module boundedness. (* Byte.conversion.nat0.fast.boundedness *)
+Module boundedness. (* Byte.Law.conversion.nat0.fast.boundedness *)
 
-(* Byte.conversion.nat0.fast.boundedness.propagation *)
+(* Byte.Law.conversion.nat0.fast.boundedness.propagation *)
 Theorem propagation
   : forall (m : Nat0.Fast) (k : Nat0.Fast) (x : Byte),
       (m < k -> append.nat0.fast m x < k * modulus)%nat0_fast.
@@ -1492,12 +1496,12 @@ Proof.
   {
     intros g n b e.
     leibniz (bit_appending &b &g) in |- *.
-    ipso (Bit.conversion.binary.boundedness.propagation &g &n &b &e).
+    ipso (Bit.Law.conversion.binary.boundedness.propagation &g &n &b &e).
   }
   lemma shape
     : (&k * modulus = 10 * (10 * (10 * (10 * (10 * (10 * (10 * (10 * &k))))))))%nat0_fast.
   {
-    leibniz (Nat0.Fast.multiplication.commutativity &k (Nat0.Fast.Positive modulus)) in |- *.
+    leibniz (Nat0.Fast.Law.multiplication.commutativity &k (Nat0.Fast.Positive modulus)) in |- *.
     match &k with | | q end; quod idem est.
   }
   leibniz &shape in |- *.
@@ -1507,12 +1511,12 @@ Proof.
       (&step _ _ &x4 (&step _ _ &x5 (&step _ _ &x6 (&step _ _ &x7 &h)))))))).
 Qed.
 
-Module lower. (* Byte.conversion.nat0.fast.boundedness.lower *)
+Module lower. (* Byte.Law.conversion.nat0.fast.boundedness.lower *)
 
 (* A lower bound of a number goes up one byte: if [m] is [k] or more, then
  * [m] with a byte appended is [k * 256] or more.
  *)
-(* Byte.conversion.nat0.fast.boundedness.lower.propagation *)
+(* Byte.Law.conversion.nat0.fast.boundedness.lower.propagation *)
 Theorem propagation
   : forall (m : Nat0.Fast) (k : Nat0.Fast) (x : Byte),
       (k <= m -> k * modulus <= append.nat0.fast m x)%nat0_fast.
@@ -1524,33 +1528,33 @@ Proof.
   let k' := Nat0.Fast.convert.into.nat0 &k in &h |- *.
   let i := Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &x) in |- *.
   let u := Nat0.Positive (Nat.Fast.convert.into.nat modulus) in |- *.
-  let proof scaled := Nat0.multiplication.left.order.monotonicity &u &k' &m' &h.
+  let proof scaled := Nat0.Law.multiplication.left.order.monotonicity &u &k' &m' &h.
   leibniz
-    (Nat0.multiplication.commutativity &u &k'),
-    (Nat0.multiplication.commutativity &u &m')
+    (Nat0.Law.multiplication.commutativity &u &k'),
+    (Nat0.Law.multiplication.commutativity &u &m')
     in &scaled.
-  let proof wide := Nat0.addition.right.order.extensivity &i (&m' * &u)%n0.
-  leibniz (Nat0.addition.commutativity &i (&m' * &u)%n0) in &wide.
-  ipso (Closure.Reflexive.transitivity _ _ _ &scaled &wide).
+  let proof wide := Nat0.Law.addition.right.order.extensivity &i (&m' * &u)%n0.
+  leibniz (Nat0.Law.addition.commutativity &i (&m' * &u)%n0) in &wide.
+  ipso (Closure.Reflexive.Law.transitivity _ _ _ &scaled &wide).
 Qed.
 
-End lower. (* Byte.conversion.nat0.fast.boundedness.lower *)
+End lower. (* Byte.Law.conversion.nat0.fast.boundedness.lower *)
 
-End boundedness. (* Byte.conversion.nat0.fast.boundedness *)
+End boundedness. (* Byte.Law.conversion.nat0.fast.boundedness *)
 
-Module highest. (* Byte.conversion.nat0.fast.highest *)
+Module highest. (* Byte.Law.conversion.nat0.fast.highest *)
 
 (* A byte whose highest bit is clear is below 128, [10000000] in binary
  * digits.
  *)
-(* Byte.conversion.nat0.fast.highest.clear *)
+(* Byte.Law.conversion.nat0.fast.highest.clear *)
 Theorem clear
   : forall (x : Byte),
       bit.highest x = Bit.Zero -> (convert.into.nat0.fast x < 10000000)%nat0_fast.
 Proof.
   intros x h.
   match
-    (Nat0.Fast.comparison.specification (convert.into.nat0.fast &x) 10000000%nat0_fast)
+    (Nat0.Fast.Law.comparison.specification (convert.into.nat0.fast &x) 10000000%nat0_fast)
     with | strict _ end.
   lemma less
     : Nat0.Fast.compare (convert.into.nat0.fast &x) 10000000%nat0_fast = Comparison.Less.
@@ -1566,14 +1570,14 @@ Proof.
 Qed.
 
 (* A byte whose highest bit is set is 128 or more. *)
-(* Byte.conversion.nat0.fast.highest.set *)
+(* Byte.Law.conversion.nat0.fast.highest.set *)
 Theorem set
   : forall (x : Byte),
       bit.highest x = Bit.One -> (10000000 <= convert.into.nat0.fast x)%nat0_fast.
 Proof.
   intros x h.
   match
-    (Nat0.Fast.comparison.specification (convert.into.nat0.fast &x) 10000000%nat0_fast)
+    (Nat0.Fast.Law.comparison.specification (convert.into.nat0.fast &x) 10000000%nat0_fast)
     with | strict _ end.
   lemma above : ~ (convert.into.nat0.fast &x < 10000000)%nat0_fast.
   {
@@ -1589,13 +1593,13 @@ Proof.
   }
   ipso
     (modus aequans
-      (Closure.Reflexive.negation (convert.into.nat0.fast &x) 10000000%nat0_fast), &above).
+      (Closure.Reflexive.Law.negation (convert.into.nat0.fast &x) 10000000%nat0_fast), &above).
 Qed.
 
-End highest. (* Byte.conversion.nat0.fast.highest *)
+End highest. (* Byte.Law.conversion.nat0.fast.highest *)
 
 (* A bit written before the highest bit of a byte adds 128 when it is set. *)
-(* Byte.conversion.nat0.fast.prepending *)
+(* Byte.Law.conversion.nat0.fast.prepending *)
 Theorem prepending
   : forall (c : Bit) (x : Byte),
       (convert.into.nat0.fast (prepend.bit c x)
@@ -1612,7 +1616,7 @@ Qed.
 (* A number [c * p + t] with a byte appended is [c * (p * 256)] plus [t] with
  * that byte appended.
  *)
-(* Byte.conversion.nat0.fast.appending_decomposition *)
+(* Byte.Law.conversion.nat0.fast.appending_decomposition *)
 Local Lemma appending_decomposition
   : forall (v : Nat0.Fast) (c : Nat0.Fast) (p : Nat0.Fast) (t : Nat0.Fast) (x : Byte),
       v = (c * p + t)%nat0_fast ->
@@ -1620,7 +1624,7 @@ Local Lemma appending_decomposition
 Proof.
   intros v c p t x e.
   match
-    (Nat0.Fast.multiplication.distributivity.over.addition
+    (Nat0.Fast.Law.multiplication.distributivity.over.addition
       (Nat0.Fast.Positive modulus) (&c * &p)%nat0_fast &t)
     with | _ spread end.
   leibniz
@@ -1628,16 +1632,16 @@ Proof.
     (appending (&c * &p + &t)%nat0_fast &x),
     (appending &t &x),
     &spread,
-    (Nat0.Fast.multiplication.associativity &c &p (Nat0.Fast.Positive modulus)),
-    (Nat0.Fast.addition.associativity
+    (Nat0.Fast.Law.multiplication.associativity &c &p (Nat0.Fast.Positive modulus)),
+    (Nat0.Fast.Law.addition.associativity
       (&c * (&p * modulus))%nat0_fast (&t * modulus)%nat0_fast (convert.into.nat0.fast &x))
     in |- *.
   quod idem est.
 Qed.
 
-Module appending. (* Byte.conversion.nat0.fast.appending *)
+Module appending. (* Byte.Law.conversion.nat0.fast.appending *)
 
-(* Byte.conversion.nat0.fast.appending.injectivity *)
+(* Byte.Law.conversion.nat0.fast.appending.injectivity *)
 Theorem injectivity
   : forall (a : Nat0.Fast) (b : Nat0.Fast) (y : Byte) (z : Byte),
       append.nat0.fast a y = append.nat0.fast b z -> a = b /\ y = z.
@@ -1656,7 +1660,7 @@ Qed.
 (* Appending a byte keeps a remainder: the remainder by [k] with the byte
  * appended is the remainder by [k * 256] of the number with it appended.
  *)
-(* Byte.conversion.nat0.fast.appending.reduction *)
+(* Byte.Law.conversion.nat0.fast.appending.reduction *)
 Theorem reduction
   : forall (r : Nat0.Fast) (k : Nat.Fast) (x : Byte),
       (append.nat0.fast (r %. k) x
@@ -1666,7 +1670,7 @@ Proof.
   lemma decomposed : &r = ((&r /. &k) * Nat0.Fast.Positive &k + (&r %. &k))%nat0_fast.
   {
     mutatis mutandis in |- *.
-    ipso (Nat0.division.dividend.reconstruction _ _).
+    ipso (Nat0.Law.division.dividend.reconstruction _ _).
   }
   let proof spread :=
     appending_decomposition
@@ -1674,7 +1678,7 @@ Proof.
   lemma remainder : (&r %. &k < Nat0.Fast.Positive &k)%nat0_fast.
   {
     mutatis mutandis in |- *.
-    ipso (Nat0.division.remainder.boundedness _ _).
+    ipso (Nat0.Law.division.remainder.boundedness _ _).
   }
   lemma witness
     : ((&r /. &k) * Nat0.Fast.Positive (&k * modulus)%nat_fast
@@ -1688,7 +1692,7 @@ Proof.
   }
   match &witness with | sum below end.
   mutatis mutandis in &sum, &below.
-  match (Nat0.division.uniqueness _ _ _ _ (conjoin &sum, &below)) with | _ rest end.
+  match (Nat0.Law.division.uniqueness _ _ _ _ (conjoin &sum, &below)) with | _ rest end.
   mutatis mutandis in |- *.
   ipso &rest.
 Qed.
@@ -1697,7 +1701,7 @@ Qed.
  * the bit after its lowest, and its highest bit is added to the double of
  * the number above.
  *)
-(* Byte.conversion.nat0.fast.appending.doubling *)
+(* Byte.Law.conversion.nat0.fast.appending.doubling *)
 Theorem doubling
   : forall (n : Nat0.Fast) (x : Byte) (c : Bit),
       Nat0.Fast.append.bit (Bit.convert.into.bool c) (append.nat0.fast n x)
@@ -1715,7 +1719,7 @@ Qed.
 (* A number with a byte appended, halved: the number above is halved, and
  * its lowest bit is written before the highest bit of the byte.
  *)
-(* Byte.conversion.nat0.fast.appending.halving *)
+(* Byte.Law.conversion.nat0.fast.appending.halving *)
 Theorem halving
   : forall (n : Nat0.Fast) (x : Byte),
       Nat0.Fast.halve (append.nat0.fast n x)
@@ -1737,7 +1741,7 @@ Qed.
 (* Appending a byte to [n + c] adds [c * 256] to the number with the byte
  * appended to [n].
  *)
-(* Byte.conversion.nat0.fast.appending.additivity *)
+(* Byte.Law.conversion.nat0.fast.appending.additivity *)
 Theorem additivity
   : forall (n : Nat0.Fast) (c : Nat0.Fast) (x : Byte),
       (append.nat0.fast (n + c) x = append.nat0.fast n x + c * modulus)%nat0_fast.
@@ -1753,20 +1757,20 @@ Proof.
   let i := Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &x) in |- *.
   let u := Nat0.Positive (Nat.Fast.convert.into.nat modulus) in |- *.
   leibniz
-    (Nat0.multiplication.right.distributivity.over.addition &u &n' &c'),
-    (Nat0.addition.associativity (&n' * &u)%n0 (&c' * &u)%n0 &i),
-    (Nat0.addition.commutativity (&c' * &u)%n0 &i),
-    <- (Nat0.addition.associativity (&n' * &u)%n0 &i (&c' * &u)%n0)
+    (Nat0.Law.multiplication.right.distributivity.over.addition &u &n' &c'),
+    (Nat0.Law.addition.associativity (&n' * &u)%n0 (&c' * &u)%n0 &i),
+    (Nat0.Law.addition.commutativity (&c' * &u)%n0 &i),
+    <- (Nat0.Law.addition.associativity (&n' * &u)%n0 &i (&c' * &u)%n0)
     in |- *.
   quod idem est.
 Qed.
 
-Module additivity. (* Byte.conversion.nat0.fast.appending.additivity *)
+Module additivity. (* Byte.Law.conversion.nat0.fast.appending.additivity *)
 
 (* One byte of a sum: if [t] is [n + c], then [t] with a byte appended is [n]
  * with the byte appended, plus [c * 256].
  *)
-(* Byte.conversion.nat0.fast.appending.additivity.propagation *)
+(* Byte.Law.conversion.nat0.fast.appending.additivity.propagation *)
 Theorem propagation
   : forall (n : Nat0.Fast) (c : Nat0.Fast) (x : Byte) (t : Nat0.Fast),
       t = (n + c)%nat0_fast ->
@@ -1777,13 +1781,13 @@ Proof.
   ipso (conversion.nat0.fast.appending.additivity &n &c &x).
 Qed.
 
-End additivity. (* Byte.conversion.nat0.fast.appending.additivity *)
+End additivity. (* Byte.Law.conversion.nat0.fast.appending.additivity *)
 
-End appending. (* Byte.conversion.nat0.fast.appending *)
+End appending. (* Byte.Law.conversion.nat0.fast.appending *)
 
-Module reduction. (* Byte.conversion.nat0.fast.reduction *)
+Module reduction. (* Byte.Law.conversion.nat0.fast.reduction *)
 
-(* Byte.conversion.nat0.fast.reduction.propagation *)
+(* Byte.Law.conversion.nat0.fast.reduction.propagation *)
 Theorem propagation
   : forall (n : Nat0.Fast) (k : Nat.Fast),
       (append.nat0.fast ((pi_2 (split.nat0.fast n))%prod %. k) (pi_1 (split.nat0.fast n))%prod
@@ -1797,16 +1801,16 @@ Proof.
   ipso &facto.
 Qed.
 
-End reduction. (* Byte.conversion.nat0.fast.reduction *)
+End reduction. (* Byte.Law.conversion.nat0.fast.reduction *)
 
-Module doubling. (* Byte.conversion.nat0.fast.doubling *)
+Module doubling. (* Byte.Law.conversion.nat0.fast.doubling *)
 
 (* One byte of a doubling under a remainder: if [t] is the remainder by [k]
  * of the double of the number above with the byte's highest bit added, then
  * [t] with the byte appended, [c] written after its lowest bit, is the
  * remainder by [k * 256] of the double of the whole with [c] added.
  *)
-(* Byte.conversion.nat0.fast.doubling.propagation *)
+(* Byte.Law.conversion.nat0.fast.doubling.propagation *)
 Theorem propagation
   : forall (n : Nat0.Fast) (x : Byte) (c : Bit) (t : Nat0.Fast) (k : Nat.Fast),
       t = (Nat0.Fast.append.bit (Bit.convert.into.bool (bit.highest x)) n %. k)%nat0_fast ->
@@ -1821,15 +1825,15 @@ Proof.
       (Nat0.Fast.append.bit (Bit.convert.into.bool (bit.highest &x)) &n) &k (append.bit &c &x)).
 Qed.
 
-End doubling. (* Byte.conversion.nat0.fast.doubling *)
+End doubling. (* Byte.Law.conversion.nat0.fast.doubling *)
 
-Module halving. (* Byte.conversion.nat0.fast.halving *)
+Module halving. (* Byte.Law.conversion.nat0.fast.halving *)
 
 (* One byte of a halving: if [t] is the half of the number above, whose last
  * byte is [y], then [t] with [x] appended, the lowest bit of [y] written
  * before its highest, is the half of the whole.
  *)
-(* Byte.conversion.nat0.fast.halving.propagation *)
+(* Byte.Law.conversion.nat0.fast.halving.propagation *)
 Theorem propagation
   : forall (n : Nat0.Fast) (y : Byte) (x : Byte) (t : Nat0.Fast),
       t = Nat0.Fast.halve (append.nat0.fast n y) ->
@@ -1847,17 +1851,17 @@ Proof.
   quod idem est.
 Qed.
 
-End halving. (* Byte.conversion.nat0.fast.halving *)
+End halving. (* Byte.Law.conversion.nat0.fast.halving *)
 
-End fast. (* Byte.conversion.nat0.fast *)
+End fast. (* Byte.Law.conversion.nat0.fast *)
 
-End nat0. (* Byte.conversion.nat0 *)
+End nat0. (* Byte.Law.conversion.nat0 *)
 
-End conversion. (* Byte.conversion *)
+End conversion. (* Byte.Law.conversion *)
 
-Module equality. (* Byte.equality *)
+Module equality. (* Byte.Law.equality *)
 
-(* Byte.equality.reflection *)
+(* Byte.Law.equality.reflection *)
 Theorem reflection
   : forall (x : Byte) (y : Byte), equal_to x y = true <-> x = y.
 Proof.
@@ -1867,29 +1871,29 @@ Proof.
     match &x with | x7 x6 x5 x4 x3 x2 x1 x0 end.
     match &y with | y7 y6 y5 y4 y3 y2 y1 y0 end.
     simpl in &e.
-    modus aequans (Bool.conjunction.truth.specification _ _), &e |- s7.
+    modus aequans (Bool.Law.conjunction.truth.specification _ _), &e |- s7.
     match &s7 with | e7 r7 end.
-    modus aequans (Bool.conjunction.truth.specification _ _), &r7 |- s6.
+    modus aequans (Bool.Law.conjunction.truth.specification _ _), &r7 |- s6.
     match &s6 with | e6 r6 end.
-    modus aequans (Bool.conjunction.truth.specification _ _), &r6 |- s5.
+    modus aequans (Bool.Law.conjunction.truth.specification _ _), &r6 |- s5.
     match &s5 with | e5 r5 end.
-    modus aequans (Bool.conjunction.truth.specification _ _), &r5 |- s4.
+    modus aequans (Bool.Law.conjunction.truth.specification _ _), &r5 |- s4.
     match &s4 with | e4 r4 end.
-    modus aequans (Bool.conjunction.truth.specification _ _), &r4 |- s3.
+    modus aequans (Bool.Law.conjunction.truth.specification _ _), &r4 |- s3.
     match &s3 with | e3 r3 end.
-    modus aequans (Bool.conjunction.truth.specification _ _), &r3 |- s2.
+    modus aequans (Bool.Law.conjunction.truth.specification _ _), &r3 |- s2.
     match &s2 with | e2 r2 end.
-    modus aequans (Bool.conjunction.truth.specification _ _), &r2 |- s1.
+    modus aequans (Bool.Law.conjunction.truth.specification _ _), &r2 |- s1.
     match &s1 with | e1 e0 end.
     leibniz
-      (modus aequans (Bit.equality.reflection &x7 &y7), &e7),
-      (modus aequans (Bit.equality.reflection &x6 &y6), &e6),
-      (modus aequans (Bit.equality.reflection &x5 &y5), &e5),
-      (modus aequans (Bit.equality.reflection &x4 &y4), &e4),
-      (modus aequans (Bit.equality.reflection &x3 &y3), &e3),
-      (modus aequans (Bit.equality.reflection &x2 &y2), &e2),
-      (modus aequans (Bit.equality.reflection &x1 &y1), &e1),
-      (modus aequans (Bit.equality.reflection &x0 &y0), &e0)
+      (modus aequans (Bit.Law.equality.reflection &x7 &y7), &e7),
+      (modus aequans (Bit.Law.equality.reflection &x6 &y6), &e6),
+      (modus aequans (Bit.Law.equality.reflection &x5 &y5), &e5),
+      (modus aequans (Bit.Law.equality.reflection &x4 &y4), &e4),
+      (modus aequans (Bit.Law.equality.reflection &x3 &y3), &e3),
+      (modus aequans (Bit.Law.equality.reflection &x2 &y2), &e2),
+      (modus aequans (Bit.Law.equality.reflection &x1 &y1), &e1),
+      (modus aequans (Bit.Law.equality.reflection &x0 &y0), &e0)
       in |- *.
     quod idem est.
   - intro e.
@@ -1897,27 +1901,29 @@ Proof.
     match &x with | x7 x6 x5 x4 x3 x2 x1 x0 end.
     simpl in |- *.
     leibniz
-      (modus aequans (Bit.equality.reflection &x7 &x7), (Identity.reflexivity &x7)),
-      (modus aequans (Bit.equality.reflection &x6 &x6), (Identity.reflexivity &x6)),
-      (modus aequans (Bit.equality.reflection &x5 &x5), (Identity.reflexivity &x5)),
-      (modus aequans (Bit.equality.reflection &x4 &x4), (Identity.reflexivity &x4)),
-      (modus aequans (Bit.equality.reflection &x3 &x3), (Identity.reflexivity &x3)),
-      (modus aequans (Bit.equality.reflection &x2 &x2), (Identity.reflexivity &x2)),
-      (modus aequans (Bit.equality.reflection &x1 &x1), (Identity.reflexivity &x1)),
-      (modus aequans (Bit.equality.reflection &x0 &x0), (Identity.reflexivity &x0))
+      (modus aequans (Bit.Law.equality.reflection &x7 &x7), (Identity.reflexivity &x7)),
+      (modus aequans (Bit.Law.equality.reflection &x6 &x6), (Identity.reflexivity &x6)),
+      (modus aequans (Bit.Law.equality.reflection &x5 &x5), (Identity.reflexivity &x5)),
+      (modus aequans (Bit.Law.equality.reflection &x4 &x4), (Identity.reflexivity &x4)),
+      (modus aequans (Bit.Law.equality.reflection &x3 &x3), (Identity.reflexivity &x3)),
+      (modus aequans (Bit.Law.equality.reflection &x2 &x2), (Identity.reflexivity &x2)),
+      (modus aequans (Bit.Law.equality.reflection &x1 &x1), (Identity.reflexivity &x1)),
+      (modus aequans (Bit.Law.equality.reflection &x0 &x0), (Identity.reflexivity &x0))
       in |- *.
     quod idem est.
 Qed.
 
 #[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Byte.equality.reflection) :: known ().
+  fun () => constr:(@Byte.Law.equality.reflection) :: known ().
 
-End equality. (* Byte.equality *)
+End equality. (* Byte.Law.equality *)
+
+End Law. (* Byte.Law *)
 
 Instance Byte_comparable
   : Comparable T :=
   {| Comparable.equal_to := equal_to
-   ; Comparable.reflection := equality.reflection |}.
+   ; Comparable.reflection := Byte.Law.equality.reflection |}.
 
 End Byte. (* Byte *)
 
@@ -1938,45 +1944,45 @@ Bind Scope principia_byte_scope with Byte.T.
 Instance Byte_and_monoid
   : Monoid Byte.and (Byte.flip Byte.Zero) :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := Byte.conjunction.associativity |}
-   ; Monoid.identity := Byte.conjunction.identity |}.
+      {| Semi.Group.associativity := Byte.Law.conjunction.associativity |}
+   ; Monoid.identity := Byte.Law.conjunction.identity |}.
 
 Instance Byte_or_monoid
   : Monoid Byte.or Byte.Zero :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := Byte.disjunction.associativity |}
-   ; Monoid.identity := Byte.disjunction.identity |}.
+      {| Semi.Group.associativity := Byte.Law.disjunction.associativity |}
+   ; Monoid.identity := Byte.Law.disjunction.identity |}.
 
 Instance Byte_xor_monoid
   : Monoid Byte.xor Byte.Zero :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := Byte.sejunction.associativity |}
-   ; Monoid.identity := Byte.sejunction.identity |}.
+      {| Semi.Group.associativity := Byte.Law.sejunction.associativity |}
+   ; Monoid.identity := Byte.Law.sejunction.identity |}.
 
 Instance Byte_and_commutative
   : Commutative Byte.and :=
-  {| Commutative.commutativity := Byte.conjunction.commutativity |}.
+  {| Commutative.commutativity := Byte.Law.conjunction.commutativity |}.
 
 Instance Byte_or_commutative
   : Commutative Byte.or :=
-  {| Commutative.commutativity := Byte.disjunction.commutativity |}.
+  {| Commutative.commutativity := Byte.Law.disjunction.commutativity |}.
 
 Instance Byte_xor_commutative
   : Commutative Byte.xor :=
-  {| Commutative.commutativity := Byte.sejunction.commutativity |}.
+  {| Commutative.commutativity := Byte.Law.sejunction.commutativity |}.
 
 Instance Byte_and_idempotent
   : Idempotent Byte.and :=
-  {| Idempotent.idempotence := Byte.conjunction.idempotence |}.
+  {| Idempotent.idempotence := Byte.Law.conjunction.idempotence |}.
 
 Instance Byte_or_idempotent
   : Idempotent Byte.or :=
-  {| Idempotent.idempotence := Byte.disjunction.idempotence |}.
+  {| Idempotent.idempotence := Byte.Law.disjunction.idempotence |}.
 
 Instance Byte_xor_group
   : Group Byte.xor Byte.Zero (fun (x : Byte) . x) :=
   {| Group.monoid := Byte_xor_monoid
-   ; Group.inverse := Byte.sejunction.inverse |}.
+   ; Group.inverse := Byte.Law.sejunction.inverse |}.
 
 Instance Byte_xor_abelian_group
   : Group.Abelian Byte.xor Byte.Zero (fun (x : Byte) . x) :=
@@ -1987,4 +1993,4 @@ Instance Byte_ring
   : Ring Byte.xor Byte.Zero (fun (x : Byte) . x) Byte.and (Byte.flip Byte.Zero) :=
   {| Ring.abelian_group := Byte_xor_abelian_group
    ; Ring.monoid := Byte_and_monoid
-   ; Ring.distributivity := Byte.conjunction.distributivity.over.sejunction |}.
+   ; Ring.distributivity := Byte.Law.conjunction.distributivity.over.sejunction |}.

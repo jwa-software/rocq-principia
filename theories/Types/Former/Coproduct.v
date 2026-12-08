@@ -117,10 +117,12 @@ Definition equal_to := fun {A : Type} {B : Type}
   | _,                               _                               => false
   end.
 
+Module Law. (* Coproduct.Law *)
+
 (* A law of the type itself rather than of any operation, so it belongs to
  * no topic below.
  *)
-(* Coproduct.distinctness *)
+(* Coproduct.Law.distinctness *)
 Theorem distinctness
   : forall {A : Type} {B : Type} (a : A) (b : B),
       ~ (Coproduct.left a = Coproduct.right b).
@@ -133,7 +135,7 @@ Qed.
 
 Module left. (* Coproduct.left *)
 
-(* Coproduct.left.injectivity *)
+(* Coproduct.Law.left.injectivity *)
 Theorem injectivity
   : forall {A : Type} {B : Type} {a1 : A} {a2 : A},
       (@Coproduct.left A B a1 = @Coproduct.left A B a2) -> (a1 = a2).
@@ -150,7 +152,7 @@ End left. (* Coproduct.left *)
 
 Module right. (* Coproduct.right *)
 
-(* Coproduct.right.injectivity *)
+(* Coproduct.Law.right.injectivity *)
 Theorem injectivity
   : forall {A : Type} {B : Type} {b1 : B} {b2 : B},
       @Coproduct.right A B b1 = @Coproduct.right A B b2 -> b1 = b2.
@@ -165,9 +167,9 @@ Qed.
 
 End right. (* Coproduct.right *)
 
-Module swapping. (* Coproduct.swapping *)
+Module swapping. (* Coproduct.Law.swapping *)
 
-(* Coproduct.swapping.involution *)
+(* Coproduct.Law.swapping.involution *)
 Theorem involution
   : forall {A : Type} {B : Type} (cp : Coproduct A B), swap (swap cp) = cp.
 Proof.
@@ -175,13 +177,13 @@ Proof.
   match cp with | a | b end; quod idem est.
 Qed.
 
-End swapping. (* Coproduct.swapping *)
+End swapping. (* Coproduct.Law.swapping *)
 
-Module mapping. (* Coproduct.mapping *)
+Module mapping. (* Coproduct.Law.mapping *)
 
-Module left. (* Coproduct.mapping.left *)
+Module left. (* Coproduct.Law.mapping.left *)
 
-(* Coproduct.mapping.left.identity *)
+(* Coproduct.Law.mapping.left.identity *)
 Theorem identity
   : forall {A : Type} {B : Type} (cp : Coproduct A B), map.left (fun (a : A) . a) cp = cp.
 Proof.
@@ -189,7 +191,7 @@ Proof.
   match cp with | a | b end; quod idem est.
 Qed.
 
-(* Coproduct.mapping.left.composition *)
+(* Coproduct.Law.mapping.left.composition *)
 Theorem composition
   : forall {A : Type} {B : Type} {C : Type} {D : Type}
       (f : A -> C) (g : C -> D) (cp : Coproduct A B),
@@ -199,11 +201,11 @@ Proof.
   match cp with | a | b end; quod idem est.
 Qed.
 
-End left. (* Coproduct.mapping.left *)
+End left. (* Coproduct.Law.mapping.left *)
 
-Module right. (* Coproduct.mapping.right *)
+Module right. (* Coproduct.Law.mapping.right *)
 
-(* Coproduct.mapping.right.identity *)
+(* Coproduct.Law.mapping.right.identity *)
 Theorem identity
   : forall {A : Type} {B : Type} (cp : Coproduct A B), map.right (fun (b : B) . b) cp = cp.
 Proof.
@@ -211,7 +213,7 @@ Proof.
   match cp with | a | b end; quod idem est.
 Qed.
 
-(* Coproduct.mapping.right.composition *)
+(* Coproduct.Law.mapping.right.composition *)
 Theorem composition
   : forall {A : Type} {B : Type} {C : Type} {D : Type}
       (f : B -> C) (g : C -> D) (cp : Coproduct A B),
@@ -221,9 +223,9 @@ Proof.
   match cp with | a | b end; quod idem est.
 Qed.
 
-End right. (* Coproduct.mapping.right *)
+End right. (* Coproduct.Law.mapping.right *)
 
-(* Coproduct.mapping.commutativity *)
+(* Coproduct.Law.mapping.commutativity *)
 Theorem commutativity
   : forall {A : Type} {B : Type} {C : Type} {D : Type}
       (f : A -> C) (g : B -> D) (cp : Coproduct A B),
@@ -233,9 +235,9 @@ Proof.
   match cp with | a | b end; quod idem est.
 Qed.
 
-Module both. (* Coproduct.mapping.both *)
+Module both. (* Coproduct.Law.mapping.both *)
 
-(* Coproduct.mapping.both.identity *)
+(* Coproduct.Law.mapping.both.identity *)
 Theorem identity
   : forall {A : Type} {B : Type} (cp : Coproduct A B),
       map.both (fun (a : A) . a) (fun (b : B) . b) cp = cp.
@@ -244,7 +246,7 @@ Proof.
   match cp with | a | b end; quod idem est.
 Qed.
 
-(* Coproduct.mapping.both.composition *)
+(* Coproduct.Law.mapping.both.composition *)
 Theorem composition
   : forall {A : Type} {B : Type} {C : Type} {D : Type} {E : Type} {F : Type}
       (f1 : A -> C) (f2 : B -> D) (g1 : C -> E) (g2 : D -> F) (cp : Coproduct A B),
@@ -255,7 +257,7 @@ Proof.
   match cp with | a | b end; quod idem est.
 Qed.
 
-(* Coproduct.mapping.both.decomposition *)
+(* Coproduct.Law.mapping.both.decomposition *)
 Theorem decomposition
   : forall {A : Type} {B : Type} {C : Type} {D : Type}
       (f : A -> C) (g : B -> D) (cp : Coproduct A B),
@@ -265,13 +267,13 @@ Proof.
   match cp with | a | b end; quod idem est.
 Qed.
 
-End both. (* Coproduct.mapping.both *)
+End both. (* Coproduct.Law.mapping.both *)
 
-End mapping. (* Coproduct.mapping *)
+End mapping. (* Coproduct.Law.mapping *)
 
-Module copairing. (* Coproduct.copairing *)
+Module copairing. (* Coproduct.Law.copairing *)
 
-(* Coproduct.copairing.identity *)
+(* Coproduct.Law.copairing.identity *)
 Theorem identity
   : forall {A : Type} {B : Type} (cp : Coproduct A B),
       copair Coproduct.left Coproduct.right cp = cp.
@@ -280,7 +282,7 @@ Proof.
   match cp with | a | b end; quod idem est.
 Qed.
 
-(* Coproduct.copairing.naturality *)
+(* Coproduct.Law.copairing.naturality *)
 Theorem naturality
   : forall {A : Type} {B : Type} {C : Type} {D : Type}
       (f : A -> C) (g : B -> C) (h : C -> D) (cp : Coproduct A B),
@@ -290,11 +292,11 @@ Proof.
   match cp with | a | b end; quod idem est.
 Qed.
 
-End copairing. (* Coproduct.copairing *)
+End copairing. (* Coproduct.Law.copairing *)
 
-Module equality. (* Coproduct.equality *)
+Module equality. (* Coproduct.Law.equality *)
 
-(* Coproduct.equality.reflection *)
+(* Coproduct.Law.equality.reflection *)
 Theorem reflection
   : forall {A : Type} {B : Type} {CA : Comparable A} {CB : Comparable B}
       (c1 : Coproduct A B) (c2 : Coproduct A B),
@@ -323,9 +325,11 @@ Proof.
 Qed.
 
 #[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Coproduct.equality.reflection) :: known ().
+  fun () => constr:(@Coproduct.Law.equality.reflection) :: known ().
 
-End equality. (* Coproduct.equality *)
+End equality. (* Coproduct.Law.equality *)
+
+End Law. (* Coproduct.Law *)
 
 (* A coproduct tells its values apart when both sides do. *)
 Instance Coproduct_comparable
@@ -333,7 +337,7 @@ Instance Coproduct_comparable
       Comparable (Coproduct A B) :=
   fun (A : Type) (B : Type) (CA : Comparable A) (CB : Comparable B) .
     ({| Comparable.equal_to := equal_to (Comparable.equal_to, Comparable.equal_to)%prod
-      ; Comparable.reflection := equality.reflection |}).
+      ; Comparable.reflection := Coproduct.Law.equality.reflection |}).
 
 End Coproduct. (* Coproduct *)
 
@@ -348,5 +352,5 @@ Instance Coproduct_functor
   : forall (A : Type), Functor (Coproduct A) :=
   fun (A : Type) .
     ({| Functor.map         := @Coproduct.map.right A
-      ; Functor.identity    := @Coproduct.mapping.right.identity A
-      ; Functor.composition := @Coproduct.mapping.right.composition A |}).
+      ; Functor.identity    := @Coproduct.Law.mapping.right.identity A
+      ; Functor.composition := @Coproduct.Law.mapping.right.composition A |}).

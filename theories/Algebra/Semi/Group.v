@@ -18,7 +18,9 @@ Class T {A : Type} (op : A -> A -> A) : Prop :=
 
 Abbreviation Group := T.
 
-(* Semi.Group.reassociation *)
+Module Law. (* Semi.Group.Law *)
+
+(* Semi.Group.Law.reassociation *)
 Theorem reassociation
   : forall {A : Type} {op : A -> A -> A} {S : Group op} (w : A) (x : A) (y : A) (z : A),
       op (op w x) (op y z) = op w (op (op x y) z).
@@ -30,6 +32,8 @@ Proof.
     in |- *.
   quod idem est.
 Qed.
+
+End Law. (* Semi.Group.Law *)
 
 End Group. (* Semi.Group *)
 

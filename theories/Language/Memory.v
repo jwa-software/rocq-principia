@@ -5,6 +5,7 @@
 From Principia Require Import Algebra.Semi.Group.
 From Principia Require Import Core.All.
 From Principia Require Import Types.Collection.List.
+From Principia Require Import Types.Collection.List.Plus.
 From Principia Require Import Types.Collection.Map.
 From Principia Require Import Types.Former.Option.
 From Principia Require Import Types.Number.Integer.
@@ -47,24 +48,26 @@ Fixpoint block (a : Integer) (vs : List+ Integer) : Heap :=
   | List.Plus.Cons v vs' => Map.Sorted.insert a v (block (a + 1)%z vs')
   end.
 
-Module disjointness. (* Memory.Heap.disjointness *)
+Module Law. (* Memory.Heap.Law *)
 
-(* Memory.Heap.disjointness.symmetry *)
+Module disjointness. (* Memory.Heap.Law.disjointness *)
+
+(* Memory.Heap.Law.disjointness.symmetry *)
 Theorem symmetry
   : forall (h1 : Heap) (h2 : Heap), Disjoint h1 h2 -> Disjoint h2 h1.
 Proof.
   intros h1 h2 d.
   simpl Disjoint in &d |- *.
   intro a.
-  ipso (Disjunction.commutativity (&d &a)).
+  ipso (Disjunction.Law.commutativity (&d &a)).
 Qed.
 
-End disjointness. (* Memory.Heap.disjointness *)
+End disjointness. (* Memory.Heap.Law.disjointness *)
 
-Module union. (* Memory.Heap.union *)
+Module union. (* Memory.Heap.Law.union *)
 
 (* The value at [a] in [union h1 h2] is the one in [h1], else the one in [h2]. *)
-(* Memory.Heap.union.retrieval *)
+(* Memory.Heap.Law.union.retrieval *)
 Theorem retrieval
   : forall (h1 : Heap) (h2 : Heap) (a : Integer),
       Map.Sorted.find a (union h1 h2)
@@ -72,13 +75,13 @@ Theorem retrieval
           (Map.Sorted.find a h1) (Map.Sorted.find a h2).
 Proof.
   intros h1 h2 a.
-  ipso (Map.Sorted.union.retrieval (fun (v1 : Integer) (v2 : Integer) . v1) &a &h1 &h2).
+  ipso (Map.Sorted.Law.union.retrieval (fun (v1 : Integer) (v2 : Integer) . v1) &a &h1 &h2).
 Qed.
 
 (* At an address of only one heap the value is that heap's, so the order of
  * two disjoint heaps does not matter.
  *)
-(* Memory.Heap.union.commutativity *)
+(* Memory.Heap.Law.union.commutativity *)
 Theorem commutativity
   : forall (h1 : Heap) (h2 : Heap),
       Disjoint h1 h2 -> Map.Sorted.Equivalent (union h1 h2) (union h2 h1).
@@ -94,7 +97,7 @@ Proof.
   match &n with | n1 | n2 end; quod est absurdum.
 Qed.
 
-(* Memory.Heap.union.associativity *)
+(* Memory.Heap.Law.union.associativity *)
 Theorem associativity
   : forall (h1 : Heap) (h2 : Heap) (h3 : Heap),
       Map.Sorted.Equivalent (union (union h1 h2) h3) (union h1 (union h2 h3)).
@@ -115,13 +118,15 @@ Proof.
         (Map.Sorted.find &a &h1)
         (Option.adjoin (fun (v1 : Integer) (v2 : Integer) . v1)
           (Map.Sorted.find &a &h2) (Map.Sorted.find &a &h3))
-      per Option.adjoining.associativity (S := &g)
+      per Option.Law.adjoining.associativity (S := &g)
             (Map.Sorted.find &a &h1) (Map.Sorted.find &a &h2) (Map.Sorted.find &a &h3)
     = Map.Sorted.find &a (union &h1 (union &h2 &h3))
       per union.retrieval &h2 &h3 &a, union.retrieval &h1 (union &h2 &h3) &a.
 Qed.
 
-End union. (* Memory.Heap.union *)
+End union. (* Memory.Heap.Law.union *)
+
+End Law. (* Memory.Heap.Law *)
 
 End Heap. (* Memory.Heap *)
 

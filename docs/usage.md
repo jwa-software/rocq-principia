@@ -67,7 +67,7 @@ Theorem commutation
   : forall (m : Nat0) (n : Nat0), (m + n = n + m)%n0.
 Proof.
   intros m n.
-  ipso (Nat0.addition.commutativity &m &n).
+  ipso (Nat0.Law.addition.commutativity &m &n).
 Qed.
 
 Theorem wrapping
@@ -80,21 +80,21 @@ Qed.
 What differs from a file written against Rocq's own library:
 
 - **The tactics are the library's.** `ipso` closes a goal with a term that proves it, where Rocq writes `exact`; Rocq's own tactics are not loaded. See [The tactic language](tactic.md).
-- **`&` marks a name of the proof context.** `&m` is the `m` that `intros` introduced, told apart from `Nat0.addition.commutativity`, a name of the library. The mark is optional: a bare `m` is accepted too.
+- **`&` marks a name of the proof context.** `&m` is the `m` that `intros` introduced, told apart from `Nat0.Law.addition.commutativity`, a name of the library. The mark is optional: a bare `m` is accepted too.
 - **A key says whose notation is meant.** Under `%n0` the numbers and `+` are those of `Nat0`, under `%u8` those of `U8`. See [Numbers](numbers.md) and [Machine units](machine.md).
 
 ---
 
 ## 4. Find a law
 
-**A law's name says what it states**, from the type down: `Nat0.addition.commutativity`, `List.concatenation.right.identity`. The first part is the type, the next the operation as a noun (`add` gives `addition`), and the last the property.
+**A law's name says what it states**, from the type down: `Nat0.Law.addition.commutativity`, `List.Law.concatenation.right.identity`. The first part is the type, the next the operation as a noun (`add` gives `addition`), and the last the property.
 
 Rocq's own commands search the library:
 
 ```
-Search "commutativity" inside Nat0.addition.
+Search "commutativity" inside Nat0.Law.addition.
 Search (_ + _ = _ + _)%n0.
-Check Nat0.addition.commutativity.
+Check Nat0.Law.addition.commutativity.
 Print Assumptions commutation.
 ```
 
@@ -117,4 +117,4 @@ The guides listed in the [README](../README.md#documentation) describe each part
 
 ---
 
-*Last revision: 2026-12-06*
+*Last revision: 2026-12-08*

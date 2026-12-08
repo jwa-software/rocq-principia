@@ -18,12 +18,29 @@ Class T {A : Type} (op : A -> A -> A) (identity : A) : Prop :=
 
 Abbreviation Monoid := T.
 
-Module identity. (* Monoid.identity *)
+Module Abelian. (* Monoid.Abelian *)
 
-Module uniqueness. (* Monoid.identity.uniqueness *)
+(* Monoid.Abelian.T *)
+Class T {A : Type} (op : A -> A -> A) (identity : A) : Prop :=
+  { monoid
+    :: Monoid op identity
+  ; commutative
+    :: Commutative op }.
+
+Abbreviation Abelian := T.
+
+End Abelian. (* Monoid.Abelian *)
+
+Abbreviation Abelian := Abelian.T.
+
+Module Law. (* Monoid.Law *)
+
+Module identity. (* Monoid.Law.identity *)
+
+Module uniqueness. (* Monoid.Law.identity.uniqueness *)
 
 (* [e'] is [op e' e], which is [e]. *)
-(* Monoid.identity.uniqueness.left *)
+(* Monoid.Law.identity.uniqueness.left *)
 Theorem left
   : forall {A : Type} {op : A -> A -> A} {e : A} {M : Monoid op e} (e' : A),
       (forall (x : A), op e' x = x) -> e' = e.
@@ -34,7 +51,7 @@ Proof.
   ipso (&h &e).
 Qed.
 
-(* Monoid.identity.uniqueness.right *)
+(* Monoid.Law.identity.uniqueness.right *)
 Theorem right
   : forall {A : Type} {op : A -> A -> A} {e : A} {M : Monoid op e} (e' : A),
       (forall (x : A), op x e' = x) -> e' = e.
@@ -45,12 +62,12 @@ Proof.
   ipso (&h &e).
 Qed.
 
-End uniqueness. (* Monoid.identity.uniqueness *)
+End uniqueness. (* Monoid.Law.identity.uniqueness *)
 
 (* Under cancellation one operand that [y] leaves unchanged is enough. *)
-Module criterion. (* Monoid.identity.criterion *)
+Module criterion. (* Monoid.Law.identity.criterion *)
 
-(* Monoid.identity.criterion.left *)
+(* Monoid.Law.identity.criterion.left *)
 Theorem left
   : forall {A : Type} {op : A -> A -> A} {e : A} {M : Monoid op e} {C : Cancellative op}
       {x : A} {y : A},
@@ -67,7 +84,7 @@ Proof.
   ipso (&c &fact).
 Qed.
 
-(* Monoid.identity.criterion.right *)
+(* Monoid.Law.identity.criterion.right *)
 Theorem right
   : forall {A : Type} {op : A -> A -> A} {e : A} {M : Monoid op e} {C : Cancellative op}
       {x : A} {y : A},
@@ -84,7 +101,7 @@ Proof.
   ipso (&c &fact).
 Qed.
 
-(* Monoid.identity.criterion.idempotence *)
+(* Monoid.Law.identity.criterion.idempotence *)
 Theorem idempotence
   : forall {A : Type} {op : A -> A -> A} {e : A} {M : Monoid op e} {C : Cancellative op}
       {x : A},
@@ -94,14 +111,14 @@ Proof.
   ipso (identity.criterion.left &h).
 Qed.
 
-End criterion. (* Monoid.identity.criterion *)
+End criterion. (* Monoid.Law.identity.criterion *)
 
-End identity. (* Monoid.identity *)
+End identity. (* Monoid.Law.identity *)
 
-Module inverse. (* Monoid.inverse *)
+Module inverse. (* Monoid.Law.inverse *)
 
 (* [y] is [op y (op x z)], which is [op (op y x) z], which is [z]. *)
-(* Monoid.inverse.agreement *)
+(* Monoid.Law.inverse.agreement *)
 Theorem agreement
   : forall {A : Type} {op : A -> A -> A} {e : A} {M : Monoid op e} {x : A} {y : A} {z : A},
       op y x = e -> op x z = e -> y = z.
@@ -113,22 +130,9 @@ Proof.
   ipso &k.
 Qed.
 
-End inverse. (* Monoid.inverse *)
+End inverse. (* Monoid.Law.inverse *)
 
-Module Abelian. (* Monoid.Abelian *)
-
-(* Monoid.Abelian.T *)
-Class T {A : Type} (op : A -> A -> A) (identity : A) : Prop :=
-  { monoid
-    :: Monoid op identity
-  ; commutative
-    :: Commutative op }.
-
-Abbreviation Abelian := T.
-
-End Abelian. (* Monoid.Abelian *)
-
-Abbreviation Abelian := Abelian.T.
+End Law. (* Monoid.Law *)
 
 End Monoid. (* Monoid *)
 

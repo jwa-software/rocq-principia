@@ -102,7 +102,7 @@ After `let &s in |- *.`, every `m + n` in the goal is written `s`:
 Example fact : forall (m : Nat) (n : Nat), (m + n = n + m)%n.
 Proof.
   intros m n.
-  let proof c := Nat.addition.commutativity &m &n.
+  let proof c := Nat.Law.addition.commutativity &m &n.
 ```
 
 ```
@@ -114,7 +114,7 @@ Proof.
 
 | Line | Effect |
 |:---|:---|
-| `let proof c := Nat.addition.commutativity &m &n.` | Adds `c : Nat.add m n = Nat.add n m`. |
+| `let proof c := Nat.Law.addition.commutativity &m &n.` | Adds `c : Nat.add m n = Nat.add n m`. |
 | `let proof h : A \/ B := disjoin &a, _.` | States what `h` proves. Rocq fills the `_` from it. |
 | `let proof [a b] := &h.` | With `h : A /\ B`, adds `a : A` and `b : B`. |
 | `let proof h := f &h.` | `h` exists. The new `h` replaces it. |
@@ -138,7 +138,7 @@ In the state `m, n : Nat` with the goal `Nat.add m n = Nat.add n m`:
 
 | Line | Cause | Message |
 |:---|:---|:---|
-| `let c := Nat.addition.commutativity &m &n.` | The term is a proof | `let: (Nat.addition.commutativity m n) proves (Nat.add m n = Nat.add n m); name a proof with let proof, or with let ... in where the goal holds it` |
+| `let c := Nat.Law.addition.commutativity &m &n.` | The term is a proof | `let: (Nat.Law.addition.commutativity m n) proves (Nat.add m n = Nat.add n m); name a proof with let proof, or with let ... in where the goal holds it` |
 | <code>let s := (m + m)%n in &#124;- *.</code> | The goal has no `m + m` | `let: (Nat.add m m) does not occur in the goal` |
 | <code>let s := (m + n)%n at 2 in &#124;- *.</code> | The goal has `m + n` once | `let: (Nat.add m n) has no occurrence 2 in the goal` |
 | <code>let &amp;m in &#124;- *.</code> | `m` is a variable and has no value | `let: m is a hypothesis, not a definition; it has nothing to fold` |
@@ -159,4 +159,4 @@ The headers of [`theories/Tactic/LET.v`](../../theories/Tactic/LET.v) and [`theo
 
 ---
 
-*Last revision: 2026-12-06*
+*Last revision: 2026-12-08*

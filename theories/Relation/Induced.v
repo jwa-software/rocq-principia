@@ -22,7 +22,9 @@ Definition T :=
 
 Abbreviation Induced := T.
 
-(* Induced.introduction *)
+Module Law. (* Induced.Law *)
+
+(* Induced.Law.introduction *)
 Theorem introduction
   : forall {A : Type} {B : Type} {R : B -> B -> Prop} {f : A -> B} {y : A} {x : A},
       R (f y) (f x) -> Induced R f y x.
@@ -31,7 +33,7 @@ Proof.
   ipso h.
 Qed.
 
-(* Induced.elimination *)
+(* Induced.Law.elimination *)
 Theorem elimination
   : forall {A : Type} {B : Type} {R : B -> B -> Prop} {f : A -> B} {y : A} {x : A},
       Induced R f y x -> R (f y) (f x).
@@ -46,7 +48,7 @@ Qed.
  * rather than instances, as [WF.induced.preservation] is.
  *)
 
-(* Induced.reflexivity *)
+(* Induced.Law.reflexivity *)
 Theorem reflexivity
   : forall {A : Type} {B : Type} (R : B -> B -> Prop) (f : A -> B),
       Reflexive R -> Reflexive (Induced R f).
@@ -55,7 +57,7 @@ Proof.
   ipso {| Reflexive.reflexivity := fun (x : A) . Reflexive.reflexivity (f x) |}.
 Qed.
 
-(* Induced.irreflexivity *)
+(* Induced.Law.irreflexivity *)
 Theorem irreflexivity
   : forall {A : Type} {B : Type} (R : B -> B -> Prop) (f : A -> B),
       Irreflexive R -> Irreflexive (Induced R f).
@@ -64,7 +66,7 @@ Proof.
   ipso {| Irreflexive.irreflexivity := fun (x : A) . Irreflexive.irreflexivity (f x) |}.
 Qed.
 
-(* Induced.symmetry *)
+(* Induced.Law.symmetry *)
 Theorem symmetry
   : forall {A : Type} {B : Type} (R : B -> B -> Prop) (f : A -> B),
       Symmetric R -> Symmetric (Induced R f).
@@ -72,10 +74,10 @@ Proof.
   intros A B R f P.
   ipso {| Symmetric.symmetry :=
             fun (x : A) (y : A) (h : Induced R f x y) .
-              Symmetric.symmetry (f x) (f y) (Induced.elimination h) |}.
+              Symmetric.symmetry (f x) (f y) (elimination h) |}.
 Qed.
 
-(* Induced.transitivity *)
+(* Induced.Law.transitivity *)
 Theorem transitivity
   : forall {A : Type} {B : Type} (R : B -> B -> Prop) (f : A -> B),
       Transitive R -> Transitive (Induced R f).
@@ -84,8 +86,10 @@ Proof.
   ipso {| Transitive.transitivity :=
             fun (x : A) (y : A) (z : A) (h : Induced R f x y) (k : Induced R f y z) .
               Transitive.transitivity (f x) (f y) (f z)
-                (Induced.elimination h) (Induced.elimination k) |}.
+                (elimination h) (elimination k) |}.
 Qed.
+
+End Law. (* Induced.Law *)
 
 End Induced. (* Induced *)
 

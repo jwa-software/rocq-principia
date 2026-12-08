@@ -13,7 +13,7 @@ A general-purpose Rocq library in layers, under the logical root `Principia`.
 ## Why
 
 - **A clean room.** Every definition, notation and proof is written from first principles. No definition or proof is taken from Rocq's standard library.
-- **Names that say what they mean.** In Rocq's own library a law is called `plus_n_Sm` or `le_n_S`, and a reader has to learn each name before a proof can be read. In Principia a law is named in full English words that state it: `Nat0.addition.commutativity`, `List.concatenation.right.identity`.
+- **Names that say what they mean.** In Rocq's own library a law is called `plus_n_Sm` or `le_n_S`, and a reader has to learn each name before a proof can be read. In Principia a law is named in full English words that state it: `Nat0.addition.commutativity`, `List.Law.concatenation.right.identity`.
 - **Proofs that read as logic is taught.** Rocq's usual tactics work backward: `apply` strips the goal layer by layer into the premises of a lemma, the reverse of a derivation in a logic course. Principia's tactics go forward, from what is known to what follows, under the names logic gives them: `modus ponens`, `modus tollens`, the syllogisms. `apply` does not exist in Principia.
 
 ---
@@ -145,4 +145,4 @@ Principia is licensed under the **PolyForm Noncommercial License 1.0.0** ([`LICE
 
 ---
 
-*Last revision: 2026-12-07*
+*Last revision: 2026-12-08*

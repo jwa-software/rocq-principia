@@ -35,10 +35,10 @@ Notation "'modus' 'tollendo' 'ponens' H1 , H2"
                     preterm:($preterm:H1) preterm:($preterm:H2))
                 (Auxiliary.with_flipped preterm:($preterm:H2)
                   [ (fun (m : preterm) => Control.refine (fun () =>
-                        constr:(Negation.elimination.left.disjunction
+                        constr:(Negation.Law.elimination.left.disjunction
                                   $preterm:H1 $preterm:m)));
                     (fun (m : preterm) => Control.refine (fun () =>
-                        constr:(Negation.elimination.right.disjunction
+                        constr:(Negation.Law.elimination.right.disjunction
                                   $preterm:H1 $preterm:m))) ])))
   (only parsing).
 
@@ -49,10 +49,10 @@ Ltac2 modus_tollendo_ponens (h1 : preterm) (h2 : preterm) (p : Std.intro_pattern
       (fun () => Auxiliary.refuse_premises "modus tollendo ponens" (tollendo_ponens_forms ()) h1 h2)
       (Auxiliary.with_flipped h2
         [ (fun (m : preterm) => Std.specialize
-            (Local.elaborate preterm:(Negation.elimination.left.disjunction
+            (Local.elaborate preterm:(Negation.Law.elimination.left.disjunction
                         $preterm:h1 $preterm:m), Std.NoBindings) (Some p));
           (fun (m : preterm) => Std.specialize
-            (Local.elaborate preterm:(Negation.elimination.right.disjunction
+            (Local.elaborate preterm:(Negation.Law.elimination.right.disjunction
                         $preterm:h1 $preterm:m), Std.NoBindings) (Some p)) ])).
 
 Ltac2 Notation "modus" "tollendo" "ponens" h1(preterm) "," h2(preterm)

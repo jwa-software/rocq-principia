@@ -48,10 +48,12 @@ Class T {A : Type} (R : A -> A -> Prop) : Prop :=
 
 Abbreviation Strict := T.
 
+Module Law. (* Order.Partial.Strict.Law *)
+
 (* From [R x y] and [R y x], transitivity gives [R x x], which irreflexivity
  * refuses.
  *)
-(* Order.Partial.Strict.asymmetry *)
+(* Order.Partial.Strict.Law.asymmetry *)
 Theorem asymmetry
   : forall {A : Type} {R : A -> A -> Prop} {S : Strict R} (x : A) (y : A),
       R x y -> ~ R y x.
@@ -62,6 +64,8 @@ Proof.
   ex (Irreflexive.irreflexivity &x (Transitive.transitivity &x &y &x &forward &backward))
     quodlibet.
 Qed.
+
+End Law. (* Order.Partial.Strict.Law *)
 
 End Strict. (* Order.Partial.Strict *)
 

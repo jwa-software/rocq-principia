@@ -139,13 +139,13 @@ Example fault
 | `e \|-> es` | `Imp.Pointer.Assertion.PointsTo e es` | The heap is the cells `e`, `e + 1`, ... and no other, holding the values of `es` in order. |
 | `p ** q` | `Imp.Pointer.Assertion.Conjunction.Separating p q` | The heap splits into two disjoint parts, `p` holding of one and `q` of the other. |
 
-`p ** q` is commutative and associative: `Imp.Pointer.Assertion.conjunction.separating.commutativity` and `associativity` in the same module.
+`p ** q` is commutative and associative: `Imp.Pointer.Assertion.Law.conjunction.separating.commutativity` and `associativity` in the same module.
 
 ```
 Example cell
   : (Imp.Arithmetic.Number 5%z |-> List.Plus.One (Imp.Arithmetic.Number 7%z))%imp_pointer
       (fun (n : Nat0) . 0%z) (Memory.Heap.block 5%z (List.Plus.One 7%z))
-  := Map.Sorted.equivalence.reflexivity _.
+  := Map.Sorted.Law.equivalence.reflexivity _.
 ```
 
 ## Separation logic
@@ -169,10 +169,10 @@ The triple `{{ p }} c {{ q }}` is `Imp.Pointer.Separation.Valid p c q`: `c`, sta
 - **The small axioms** are the four rules on the heap. Each speaks of the cells its command uses and of no other cell; `a`, `v` and `vs` are values that the triple names.
 - **The side condition of the frame rule** is `Imp.Pointer.Assertion.Independent r c`: `r` cannot tell apart two states that agree outside the locations that `c` writes, `Imp.Pointer.Modifies c`.
 
-**`Imp.Pointer.Separation.frame`**: the frame rule holds of valid triples. **`Imp.Pointer.Separation.soundness`**: every triple the rules give is valid.
+**`Imp.Pointer.Separation.Law.frame`**: the frame rule holds of valid triples. **`Imp.Pointer.Separation.Law.soundness`**: every triple the rules give is valid.
 
 ```
-Imp.Pointer.Separation.frame
+Imp.Pointer.Separation.Law.frame
   : forall (p : Imp.Pointer.Assertion) (q : Imp.Pointer.Assertion) (r : Imp.Pointer.Assertion)
       (c : Imp.Pointer),
       Imp.Pointer.Separation.Valid p c q -> Imp.Pointer.Assertion.Independent r c
@@ -180,7 +180,7 @@ Imp.Pointer.Separation.frame
            (Imp.Pointer.Assertion.Conjunction.Separating p r) c
            (Imp.Pointer.Assertion.Conjunction.Separating q r)
 
-Imp.Pointer.Separation.soundness
+Imp.Pointer.Separation.Law.soundness
   : forall (p : Imp.Pointer.Assertion) (c : Imp.Pointer) (q : Imp.Pointer.Assertion),
       Imp.Pointer.Separation.Derivable p c q -> Imp.Pointer.Separation.Valid p c q
 ```
@@ -216,4 +216,4 @@ Steps 2 and 4 use the cell on the right of `**`, so they first swap the two side
 
 ---
 
-*Last revision: 2026-12-07*
+*Last revision: 2026-12-08*

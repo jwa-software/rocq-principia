@@ -169,9 +169,11 @@ Definition LessThan := fun {A : Type} {B : Type}
                        (p : Product A B) (q : Product A B) .
   compare compareA compareB p q = Comparison.Less.
 
+Module Law. (* Product.Law *)
+
 Module introduction. (* Product.introduction *)
 
-(* Product.introduction.injectivity *)
+(* Product.Law.introduction.injectivity *)
 Theorem injectivity
   : forall {A : Type} {B : Type} {a1 : A} {b1 : B} {a2 : A} {b2 : B},
       ((a1, b1) = (a2, b2)) -> (a1 = a2) /\ (b1 = b2).
@@ -182,7 +184,7 @@ Proof.
   ipso (conjoin a, b).
 Qed.
 
-(* Product.introduction.surjectivity *)
+(* Product.Law.introduction.surjectivity *)
 Theorem surjectivity
   : forall {A : Type} {B : Type} (p : Product A B),
       p = (first p, second p).
@@ -194,9 +196,9 @@ Qed.
 
 End introduction. (* Product.introduction *)
 
-Module swapping. (* Product.swapping *)
+Module swapping. (* Product.Law.swapping *)
 
-(* Product.swapping.involution *)
+(* Product.Law.swapping.involution *)
 Theorem involution
   : forall {A : Type} {B : Type} (p : Product A B), swap (swap p) = p.
 Proof.
@@ -205,13 +207,13 @@ Proof.
   quod idem est.
 Qed.
 
-End swapping. (* Product.swapping *)
+End swapping. (* Product.Law.swapping *)
 
-Module mapping. (* Product.mapping *)
+Module mapping. (* Product.Law.mapping *)
 
-Module first. (* Product.mapping.first *)
+Module first. (* Product.Law.mapping.first *)
 
-(* Product.mapping.first.identity *)
+(* Product.Law.mapping.first.identity *)
 Theorem identity
   : forall {A : Type} {B : Type} (p : Product A B), map.first (fun (a : A) . a) p = p.
 Proof.
@@ -220,7 +222,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Product.mapping.first.composition *)
+(* Product.Law.mapping.first.composition *)
 Theorem composition
   : forall {A : Type} {B : Type} {C : Type} {D : Type} (f : A -> C) (g : C -> D) (p : Product A B),
       map.first g (map.first f p) = map.first (fun (a : A) . g (f a)) p.
@@ -230,11 +232,11 @@ Proof.
   quod idem est.
 Qed.
 
-End first. (* Product.mapping.first *)
+End first. (* Product.Law.mapping.first *)
 
-Module second. (* Product.mapping.second *)
+Module second. (* Product.Law.mapping.second *)
 
-(* Product.mapping.second.identity *)
+(* Product.Law.mapping.second.identity *)
 Theorem identity
   : forall {A : Type} {B : Type} (p : Product A B), map.second (fun (b : B) . b) p = p.
 Proof.
@@ -243,7 +245,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Product.mapping.second.composition *)
+(* Product.Law.mapping.second.composition *)
 Theorem composition
   : forall {A : Type} {B : Type} {C : Type} {D : Type} (f : B -> C) (g : C -> D) (p : Product A B),
       map.second g (map.second f p) = map.second (fun (b : B) . g (f b)) p.
@@ -253,9 +255,9 @@ Proof.
   quod idem est.
 Qed.
 
-End second. (* Product.mapping.second *)
+End second. (* Product.Law.mapping.second *)
 
-(* Product.mapping.commutativity *)
+(* Product.Law.mapping.commutativity *)
 Theorem commutativity
   : forall {A : Type} {B : Type} {C : Type} {D : Type} (f : A -> C) (g : B -> D) (p : Product A B),
       map.first f (map.second g p) = map.second g (map.first f p).
@@ -265,9 +267,9 @@ Proof.
   quod idem est.
 Qed.
 
-Module both. (* Product.mapping.both *)
+Module both. (* Product.Law.mapping.both *)
 
-(* Product.mapping.both.identity *)
+(* Product.Law.mapping.both.identity *)
 Theorem identity
   : forall {A : Type} {B : Type} (p : Product A B),
       map.both (fun (a : A) . a) (fun (b : B) . b) p = p.
@@ -277,7 +279,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Product.mapping.both.composition *)
+(* Product.Law.mapping.both.composition *)
 Theorem composition
   : forall {A : Type} {B : Type} {C : Type} {D : Type} {E : Type} {F : Type}
       (f1 : A -> C) (f2 : B -> D) (g1 : C -> E) (g2 : D -> F) (p : Product A B),
@@ -288,7 +290,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Product.mapping.both.decomposition *)
+(* Product.Law.mapping.both.decomposition *)
 Theorem decomposition
   : forall {A : Type} {B : Type} {C : Type} {D : Type}
       (f : A -> C) (g : B -> D) (p : Product A B),
@@ -299,15 +301,15 @@ Proof.
   quod idem est.
 Qed.
 
-End both. (* Product.mapping.both *)
+End both. (* Product.Law.mapping.both *)
 
-End mapping. (* Product.mapping *)
+End mapping. (* Product.Law.mapping *)
 
-Module currying. (* Product.currying *)
+Module currying. (* Product.Law.currying *)
 
-Module inversion. (* Product.currying.inversion *)
+Module inversion. (* Product.Law.currying.inversion *)
 
-(* Product.currying.inversion.uncurrying *)
+(* Product.Law.currying.inversion.uncurrying *)
 Theorem uncurrying
   : forall {A : Type} {B : Type} {C : Type} (f : A -> B -> C) (a : A) (b : B),
       curry (uncurry f) a b = f a b.
@@ -316,15 +318,15 @@ Proof.
   quod idem est.
 Qed.
 
-End inversion. (* Product.currying.inversion *)
+End inversion. (* Product.Law.currying.inversion *)
 
-End currying. (* Product.currying *)
+End currying. (* Product.Law.currying *)
 
-Module uncurrying. (* Product.uncurrying *)
+Module uncurrying. (* Product.Law.uncurrying *)
 
-Module inversion. (* Product.uncurrying.inversion *)
+Module inversion. (* Product.Law.uncurrying.inversion *)
 
-(* Product.uncurrying.inversion.currying *)
+(* Product.Law.uncurrying.inversion.currying *)
 Theorem currying
   : forall {A : Type} {B : Type} {C : Type} (f : Product A B -> C) (p : Product A B),
       uncurry (curry f) p = f p.
@@ -334,13 +336,13 @@ Proof.
   quod idem est.
 Qed.
 
-End inversion. (* Product.uncurrying.inversion *)
+End inversion. (* Product.Law.uncurrying.inversion *)
 
-End uncurrying. (* Product.uncurrying *)
+End uncurrying. (* Product.Law.uncurrying *)
 
 Module direct. (* Product.direct *)
 
-(* Product.direct.associativity *)
+(* Product.Law.direct.associativity *)
 Theorem associativity
   : forall {A : Type} {B : Type}
       {f1 : A -> A -> A} {f2 : B -> B -> B},
@@ -360,9 +362,9 @@ Proof.
   quod idem est.
 Qed.
 
-Module left. (* Product.direct.left *)
+Module left. (* Product.Law.direct.left *)
 
-(* Product.direct.left.identity *)
+(* Product.Law.direct.left.identity *)
 Lemma identity
   : forall {A : Type} {B : Type}
       {f1 : A -> A -> A} {eA : A} {f2 : B -> B -> B} {eB : B},
@@ -381,11 +383,11 @@ Proof.
   quod idem est.
 Qed.
 
-End left. (* Product.direct.left *)
+End left. (* Product.Law.direct.left *)
 
-Module right. (* Product.direct.right *)
+Module right. (* Product.Law.direct.right *)
 
-(* Product.direct.right.identity *)
+(* Product.Law.direct.right.identity *)
 Lemma identity
   : forall {A : Type} {B : Type}
       {f1 : A -> A -> A} {eA : A} {f2 : B -> B -> B} {eB : B},
@@ -404,9 +406,9 @@ Proof.
   quod idem est.
 Qed.
 
-End right. (* Product.direct.right *)
+End right. (* Product.Law.direct.right *)
 
-(* Product.direct.identity *)
+(* Product.Law.direct.identity *)
 Theorem identity
   : forall {A : Type} {B : Type}
       {f1 : A -> A -> A} {eA : A} {f2 : B -> B -> B} {eB : B},
@@ -422,7 +424,7 @@ Proof.
   - ipso (direct.right.identity MA MB p).
 Qed.
 
-(* Product.direct.commutativity *)
+(* Product.Law.direct.commutativity *)
 Theorem commutativity
   : forall {A : Type} {B : Type} {f1 : A -> A -> A} {f2 : B -> B -> B},
       Commutative f1 ->
@@ -441,12 +443,12 @@ Qed.
 
 End direct. (* Product.direct *)
 
-Module equality. (* Product.equality *)
+Module equality. (* Product.Law.equality *)
 
-Module local. (* Product.equality.local *)
+Module local. (* Product.Law.equality.local *)
 
 (* Each tester has to decide equality only for the component of [p]. *)
-(* Product.equality.local.reflection *)
+(* Product.Law.equality.local.reflection *)
 Theorem reflection
   : forall {A : Type} {B : Type}
       (tester : Product (A -> A -> Bool) (B -> B -> Bool)) (p : Product A B),
@@ -485,9 +487,9 @@ Proof.
       ex &t quodlibet.
 Qed.
 
-End local. (* Product.equality.local *)
+End local. (* Product.Law.equality.local *)
 
-(* Product.equality.reflection *)
+(* Product.Law.equality.reflection *)
 Theorem reflection
   : forall {A : Type} {B : Type} {CA : Comparable A} {CB : Comparable B}
       (p : Product A B) (q : Product A B),
@@ -502,22 +504,14 @@ Proof.
 Qed.
 
 #[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Product.equality.reflection) :: known ().
+  fun () => constr:(@Product.Law.equality.reflection) :: known ().
 
-End equality. (* Product.equality *)
-
-(* A product tells its values apart when both components do. *)
-Instance Product_comparable
-  : forall {A : Type} {B : Type} {CA : Comparable A} {CB : Comparable B},
-      Comparable (Product A B) :=
-  fun (A : Type) (B : Type) (CA : Comparable A) (CB : Comparable B) .
-    ({| Comparable.equal_to := equal_to (Comparable.equal_to, Comparable.equal_to)
-      ; Comparable.reflection := equality.reflection |}).
+End equality. (* Product.Law.equality *)
 
 (* Each law below takes the [Ordered] of both components as premises. *)
-Module comparison. (* Product.comparison *)
+Module comparison. (* Product.Law.comparison *)
 
-(* Product.comparison.specification *)
+(* Product.Law.comparison.specification *)
 Theorem specification
   : forall {A : Type} {B : Type}
       {compareA : A -> A -> Comparison} {ltA : A -> A -> Prop}
@@ -541,7 +535,7 @@ Proof.
         ex &e quodlibet.
       * intro e.
         match (introduction.injectivity &e) with | ea _ end.
-        let proof r := @Ordered.comparison.reflexivity _ &compareA &ltA &CA &a2.
+        let proof r := @Ordered.Law.comparison.reflexivity _ &compareA &ltA &CA &a2.
         leibniz &ea, &r in &c.
         ex &c quodlibet.
     + let proof sa := @Ordered.specification _ &compareA &ltA &CA &a1 &a2.
@@ -562,12 +556,12 @@ Proof.
         ex &e quodlibet.
       * intro e.
         match (introduction.injectivity &e) with | ea _ end.
-        let proof r := @Ordered.comparison.reflexivity _ &compareA &ltA &CA &a2.
+        let proof r := @Ordered.Law.comparison.reflexivity _ &compareA &ltA &CA &a2.
         leibniz &ea, &r in &c.
         ex &c quodlibet.
 Qed.
 
-(* Product.comparison.antisymmetry *)
+(* Product.Law.comparison.antisymmetry *)
 Theorem antisymmetry
   : forall {A : Type} {B : Type}
       {compareA : A -> A -> Comparison} {ltA : A -> A -> Prop}
@@ -589,7 +583,7 @@ Proof.
   - quod idem est.
 Qed.
 
-(* Product.comparison.transitivity *)
+(* Product.Law.comparison.transitivity *)
 Theorem transitivity
   : forall {A : Type} {B : Type}
       {compareA : A -> A -> Comparison} {ltA : A -> A -> Prop}
@@ -642,7 +636,17 @@ Proof.
   - ex &h1 quodlibet.
 Qed.
 
-End comparison. (* Product.comparison *)
+End comparison. (* Product.Law.comparison *)
+
+End Law. (* Product.Law *)
+
+(* A product tells its values apart when both components do. *)
+Instance Product_comparable
+  : forall {A : Type} {B : Type} {CA : Comparable A} {CB : Comparable B},
+      Comparable (Product A B) :=
+  fun (A : Type) (B : Type) (CA : Comparable A) (CB : Comparable B) .
+    ({| Comparable.equal_to := equal_to (Comparable.equal_to, Comparable.equal_to)
+      ; Comparable.reflection := Product.Law.equality.reflection |}).
 
 (* A product is ordered lexicographically when both components are ordered. *)
 Instance Product_ordered
@@ -655,9 +659,9 @@ Instance Product_ordered
     (compareA : A -> A -> Comparison) (ltA : A -> A -> Prop)
     (compareB : B -> B -> Comparison) (ltB : B -> B -> Prop)
     (CA : Ordered compareA ltA) (CB : Ordered compareB ltB) .
-    ({| Ordered.transitivity  := comparison.transitivity CA CB
-      ; Ordered.specification := comparison.specification CA CB
-      ; Ordered.antisymmetry  := comparison.antisymmetry CA CB |}).
+    ({| Ordered.transitivity  := Product.Law.comparison.transitivity CA CB
+      ; Ordered.specification := Product.Law.comparison.specification CA CB
+      ; Ordered.antisymmetry  := Product.Law.comparison.antisymmetry CA CB |}).
 
 End Product. (* Product *)
 
@@ -692,8 +696,8 @@ Instance Product_functor
   : forall (A : Type), Functor (Product A) :=
   fun (A : Type) .
     ({| Functor.map         := fun (B : Type) (C : Type) . Product.map.second
-      ; Functor.identity    := @Product.mapping.second.identity A
-      ; Functor.composition := @Product.mapping.second.composition A |}).
+      ; Functor.identity    := @Product.Law.mapping.second.identity A
+      ; Functor.composition := @Product.Law.mapping.second.composition A |}).
 
 Instance Product_semigroup
   : forall (A : Type) (opA : A -> A -> A)
@@ -706,7 +710,7 @@ Instance Product_semigroup
     (SA : Semi.Group opA)
     (SB : Semi.Group opB) .
     ({| Semi.Group.associativity :=
-        Product.direct.associativity SA SB |}).
+        Product.Law.direct.associativity SA SB |}).
 
 Instance Product_monoid
   : forall (A : Type) (opA : A -> A -> A) (eA : A)
@@ -719,7 +723,7 @@ Instance Product_monoid
     (MA : Monoid opA eA)
     (MB : Monoid opB eB) .
     ({| Monoid.semigroup := Product_semigroup A opA B opB _ _
-      ; Monoid.identity  := Product.direct.identity MA MB |}).
+      ; Monoid.identity  := Product.Law.direct.identity MA MB |}).
 
 Instance Product_commutative
   : forall (A : Type) (opA : A -> A -> A)
@@ -732,4 +736,4 @@ Instance Product_commutative
     (CA : Commutative opA)
     (CB : Commutative opB) .
     ({| Commutative.commutativity :=
-        Product.direct.commutativity CA CB |}).
+        Product.Law.direct.commutativity CA CB |}).

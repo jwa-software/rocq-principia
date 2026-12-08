@@ -117,7 +117,28 @@ Proof.
   ipso p.
 Defined.
 
-(* Identity.cancellation *)
+Module Hedberg. (* Identity.Hedberg *)
+
+(* [forall {A : Type},
+ *    (forall (x : A) (y : A), x = y \/ ~ (x = y)) ->
+ *    forall (x : A) (y : A), x = y -> x = y]
+ *)
+(* Identity.Hedberg.decided *)
+Local Definition decided
+  :=
+  fun {A : Type}
+    (decide : forall (x : A) (y : A), x = y \/ ~ (x = y))
+    (x : A) (y : A) (e : x = y) .
+    match decide x y with
+    | disjoin l, _ => l
+    | disjoin _, r => let falsum: Falsum := (r e) in Falsum.Law.elimination (x = y) falsum
+    end.
+
+End Hedberg. (* Identity.Hedberg *)
+
+Module Law. (* Identity.Law *)
+
+(* Identity.Law.cancellation *)
 Local Theorem cancellation
   : forall {A : Type} {x : A} {y : A} (r : x = y),
       transitivity (symmetry r) r = reflexivity y.
@@ -156,24 +177,9 @@ Proof.
   ipso facto.
 Qed.
 
-Module Hedberg. (* Identity.Hedberg *)
+Module Hedberg. (* Identity.Law.Hedberg *)
 
-(* [forall {A : Type},
- *    (forall (x : A) (y : A), x = y \/ ~ (x = y)) ->
- *    forall (x : A) (y : A), x = y -> x = y]
- *)
-(* Identity.Hedberg.decided *)
-Local Definition decided
-  :=
-  fun {A : Type}
-    (decide : forall (x : A) (y : A), x = y \/ ~ (x = y))
-    (x : A) (y : A) (e : x = y) .
-    match decide x y with
-    | disjoin l, _ => l
-    | disjoin _, r => let falsum: Falsum := (r e) in Falsum.elimination (x = y) falsum
-    end.
-
-(* Identity.Hedberg.constancy *)
+(* Identity.Law.Hedberg.constancy *)
 Local Theorem constancy
   : forall {A : Type}
       (decide : forall (x : A) (y : A), x = y \/ ~ (x = y))
@@ -189,7 +195,7 @@ Proof.
     ex falso quodlibet.
 Qed.
 
-(* Identity.Hedberg.retraction *)
+(* Identity.Law.Hedberg.retraction *)
 Local Theorem retraction
   : forall {A : Type}
       (decide : forall (x : A) (y : A), x = y \/ ~ (x = y))
@@ -204,7 +210,7 @@ Proof.
   ipso (cancellation (Hedberg.decided decide x x (reflexivity x))).
 Qed.
 
-(* Identity.Hedberg.uniqueness *)
+(* Identity.Law.Hedberg.uniqueness *)
 Theorem uniqueness
   : forall {A : Type},
       (forall (x : A) (y : A), x = y \/ ~ (x = y)) ->
@@ -224,7 +230,9 @@ Proof.
   ipso (transitivity rp' (transitivity step rq)).
 Qed.
 
-End Hedberg. (* Identity.Hedberg *)
+End Hedberg. (* Identity.Law.Hedberg *)
+
+End Law. (* Identity.Law *)
 
 End Identity. (* Identity *)
 
@@ -245,7 +253,7 @@ Ltac2 Set LEIBNIZ.law := fun () => Some constr:(@Identity.Leibniz).
 Ltac2 Set Auxiliary.symmetry := fun () => Some constr:(@Identity.symmetry).
 
 Ltac2 Set Auxiliary.negation :=
-  fun () => Some (constr:(Negation), constr:(@Negation.contraposition)).
+  fun () => Some (constr:(Negation), constr:(@Negation.Law.contraposition)).
 
 (* [build_eqdata_gen] in rocqlib.ml demands exactly these six; a single
  * missing one surfaces as [No primitive equality found].

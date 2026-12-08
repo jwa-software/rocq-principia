@@ -306,7 +306,7 @@ Example core_tactic_all_delivers_let_proof
       (m < n -> Nat.add Nat.One m < Nat.add Nat.One n)%n.
 Proof.
   intros m n h.
-  let proof facto := Nat.addition.order.monotonicity Nat.One m n h.
+  let proof facto := Nat.Law.addition.order.monotonicity Nat.One m n h.
   ipso facto.
 Qed.
 
@@ -419,7 +419,7 @@ Proof.
   | [ _ := Nat.add m m |- _ ] => ()
   end.
   lazy_match! Constr.type &j with
-  | Nat => ipso (Nat.addition.order.monotonicity Nat.One m n h)
+  | Nat => ipso (Nat.Law.addition.order.monotonicity Nat.One m n h)
   end.
 Qed.
 
@@ -612,7 +612,7 @@ Example core_tactic_all_delivers_modus_ponens_implicit_as_a_term
   : forall (m : Nat) (n : Nat), Nat.compare m n = Comparison.Less -> (m < n)%n.
 Proof.
   intros m n c.
-  ipso (modus ponens Nat.comparison.strict.forward.specification, c).
+  ipso (modus ponens Nat.Law.comparison.strict.forward.specification, c).
 Qed.
 
 Example core_tactic_all_delivers_hypothetical_syllogism_short
@@ -657,7 +657,7 @@ Example core_tactic_all_delivers_hypothetical_syllogism_short_with_a_law_of_impl
   : forall (A : Prop) (B : Prop) (C : Prop), (C -> A \/ B) -> C -> B \/ A.
 Proof.
   intros A B C g.
-  let proof k := hs &g, Disjunction.commutativity.
+  let proof k := hs &g, Disjunction.Law.commutativity.
   ipso &k.
 Qed.
 
@@ -921,7 +921,7 @@ Example core_tactic_all_delivers_modus_ponens_implicit_turnstile
   : forall (m : Nat) (n : Nat), Nat.compare m n = Comparison.Less -> (m < n)%n.
 Proof.
   intros m n c.
-  modus ponens Nat.comparison.strict.forward.specification, c |- facto.
+  modus ponens Nat.Law.comparison.strict.forward.specification, c |- facto.
   ipso facto.
 Qed.
 
@@ -1826,10 +1826,10 @@ Example core_tactic_all_delivers_leibniz_refusing_a_law_waiting_for_arguments
   : forall (m : Nat) (n : Nat), Nat.add m n = Nat.add n m.
 Proof.
   intros m n.
-  refuses "leibniz: Nat.addition.commutativity proves (forall m n : Nat, Nat.add m n = Nat.add n
-           m), a law still waiting for arguments; write (Nat.addition.commutativity <arguments>)"
-    leibniz Nat.addition.commutativity in |- *.
-  leibniz (Nat.addition.commutativity &m &n) in |- *.
+  refuses "leibniz: Nat.Law.addition.commutativity proves (forall m n : Nat, Nat.add m n = Nat.add n
+           m), a law still waiting for arguments; write (Nat.Law.addition.commutativity <arguments>)"
+    leibniz Nat.Law.addition.commutativity in |- *.
+  leibniz (Nat.Law.addition.commutativity &m &n) in |- *.
   quod idem est.
 Qed.
 
@@ -2068,9 +2068,9 @@ Proof.
   intros c s.
   mutatis mutandis in |- *.
   leibniz
-    (Nat0.addition.commutativity (Nat0.Fast.convert.into.nat0 &c) (Nat0.Fast.convert.into.nat0 &s))
+    (Nat0.Law.addition.commutativity (Nat0.Fast.convert.into.nat0 &c) (Nat0.Fast.convert.into.nat0 &s))
     in |- *.
-  ipso (Nat0.addition.right.order.extensivity
+  ipso (Nat0.Law.addition.right.order.extensivity
           (Nat0.Fast.convert.into.nat0 &s) (Nat0.Fast.convert.into.nat0 &c)).
 Qed.
 
@@ -2079,7 +2079,7 @@ Example core_tactic_all_delivers_mutatis_mutandis_in_a_hypothesis_and_the_goal
 Proof.
   intros a b c e.
   mutatis mutandis in &e |- *.
-  leibniz (Nat.addition.commutativity (Nat.Fast.convert.into.nat &b) (Nat.Fast.convert.into.nat &a))
+  leibniz (Nat.Law.addition.commutativity (Nat.Fast.convert.into.nat &b) (Nat.Fast.convert.into.nat &a))
     in |- *.
   ipso &e.
 Qed.
@@ -2098,7 +2098,7 @@ Example core_tactic_all_delivers_mutatis_mutandis_through_several_operations
 Proof.
   intros m n k h.
   mutatis mutandis in &h |- *.
-  ipso (Nat0.addition.order.strict.monotonicity
+  ipso (Nat0.Law.addition.order.strict.monotonicity
           (Nat0.Fast.convert.into.nat0 &k) (Nat0.Fast.convert.into.nat0 &m)
           (Nat0.Fast.convert.into.nat0 &n) &h).
 Qed.
@@ -2111,7 +2111,7 @@ Proof.
   mutatis mutandis in &h |- *.
   intro e.
   leibniz &e in &h.
-  match (Nat0.multiplication.annihilation (Nat0.Fast.convert.into.nat0 &n)) with | l _ end.
+  match (Nat0.Law.multiplication.annihilation (Nat0.Fast.convert.into.nat0 &n)) with | l _ end.
   ex (&h &l) quodlibet.
 Qed.
 
@@ -2130,10 +2130,10 @@ Proof.
   intros m n o.
   mutatis mutandis in |- *.
   leibniz
-    (Nat0.conjunction.commutativity
+    (Nat0.Law.conjunction.commutativity
       (Nat0.Fast.convert.into.nat0 &m) (Nat0.Fast.convert.into.nat0 &n))
     in |- *.
-  ipso (Nat0.disjunction.commutativity
+  ipso (Nat0.Law.disjunction.commutativity
           (Nat0.and (Nat0.Fast.convert.into.nat0 &n) (Nat0.Fast.convert.into.nat0 &m))
           (Nat0.Fast.convert.into.nat0 &o)).
 Qed.
@@ -2143,7 +2143,7 @@ Example core_tactic_all_delivers_mutatis_mutandis_on_the_signed_order
 Proof.
   intros x y h.
   mutatis mutandis in &h |- *.
-  ipso (modus aequans (Integer.order.negation.strict.reversal _ _), &h).
+  ipso (modus aequans (Integer.Law.order.negation.strict.reversal _ _), &h).
 Qed.
 
 Example core_tactic_all_delivers_mutatis_mutandis_through_the_signed_operations
@@ -2151,7 +2151,7 @@ Example core_tactic_all_delivers_mutatis_mutandis_through_the_signed_operations
 Proof.
   intros x y.
   mutatis mutandis in |- *.
-  ipso (Integer.addition.inversion.subtraction _ _).
+  ipso (Integer.Law.addition.inversion.subtraction _ _).
 Qed.
 
 Example core_tactic_all_delivers_mutatis_mutandis_through_halving_and_appending
@@ -2159,7 +2159,7 @@ Example core_tactic_all_delivers_mutatis_mutandis_through_halving_and_appending
 Proof.
   intros b n.
   mutatis mutandis in |- *.
-  ipso (Nat0.halving.retraction &b (Nat0.Fast.convert.into.nat0 &n)).
+  ipso (Nat0.Law.halving.retraction &b (Nat0.Fast.convert.into.nat0 &n)).
 Qed.
 
 Example core_tactic_all_delivers_mutatis_mutandis_through_the_shifts
@@ -2168,7 +2168,7 @@ Example core_tactic_all_delivers_mutatis_mutandis_through_the_shifts
 Proof.
   intros n k.
   mutatis mutandis in |- *.
-  ipso (Nat0.shifting.retraction (Nat0.Fast.convert.into.nat0 &n) (Nat0.Fast.convert.into.nat0 &k)).
+  ipso (Nat0.Law.shifting.retraction (Nat0.Fast.convert.into.nat0 &n) (Nat0.Fast.convert.into.nat0 &k)).
 Qed.
 
 Example core_tactic_all_delivers_mutatis_mutandis_through_the_bit_test
@@ -2177,7 +2177,7 @@ Example core_tactic_all_delivers_mutatis_mutandis_through_the_bit_test
 Proof.
   intros b n.
   mutatis mutandis in |- *.
-  ipso (Nat0.bit.parity &b (Nat0.Fast.convert.into.nat0 &n)).
+  ipso (Nat0.Law.bit.parity &b (Nat0.Fast.convert.into.nat0 &n)).
 Qed.
 
 Example core_tactic_all_delivers_mutatis_mutandis_through_squaring_and_appending
@@ -2225,8 +2225,8 @@ Example core_tactic_all_delivers_euclid
 Proof.
   intros l m n.
   euclid ((&l + &m) + &n)%n
-    = ((&m + &l) + &n)%n   per Nat.addition.commutativity &l &m
-    = (&n + (&m + &l))%n   per Nat.addition.commutativity (&m + &l)%n &n.
+    = ((&m + &l) + &n)%n   per Nat.Law.addition.commutativity &l &m
+    = (&n + (&m + &l))%n   per Nat.Law.addition.commutativity (&m + &l)%n &n.
 Qed.
 
 Example core_tactic_all_delivers_euclid_turnstile
@@ -2234,8 +2234,8 @@ Example core_tactic_all_delivers_euclid_turnstile
 Proof.
   intros l m n.
   euclid ((&l + &m) + &n)%n
-    = ((&m + &l) + &n)%n   per Nat.addition.commutativity &l &m
-    = (&n + (&m + &l))%n   per Nat.addition.commutativity (&m + &l)%n &n
+    = ((&m + &l) + &n)%n   per Nat.Law.addition.commutativity &l &m
+    = (&n + (&m + &l))%n   per Nat.Law.addition.commutativity (&m + &l)%n &n
     |- e.
   ipso &e.
 Qed.
@@ -2245,10 +2245,10 @@ Example core_tactic_all_delivers_euclid_as_a_term
 Proof.
   intros l m n.
   let proof e : ((&l + &m) + &n = (&m + &l) + &n)%n := euclid ((&l + &m) + &n)%n
-    = ((&m + &l) + &n)%n   per Nat.addition.commutativity &l &m.
+    = ((&m + &l) + &n)%n   per Nat.Law.addition.commutativity &l &m.
   ipso (euclid ((&l + &m) + &n)%n
     = ((&m + &l) + &n)%n   per &e
-    = (&n + (&m + &l))%n   per Nat.addition.commutativity (&m + &l)%n &n).
+    = (&n + (&m + &l))%n   per Nat.Law.addition.commutativity (&m + &l)%n &n).
 Qed.
 
 Example core_tactic_all_delivers_euclid_flipped
@@ -2256,7 +2256,7 @@ Example core_tactic_all_delivers_euclid_flipped
 Proof.
   intros l m n.
   euclid (&l + (&m + &n))%n
-    = ((&l + &m) + &n)%n   per Nat.addition.associativity &l &m &n.
+    = ((&l + &m) + &n)%n   per Nat.Law.addition.associativity &l &m &n.
 Qed.
 
 Example core_tactic_all_delivers_euclid_flipped_where_both_sides_occur
@@ -2272,8 +2272,8 @@ Example core_tactic_all_delivers_euclid_list
 Proof.
   intros l m n.
   euclid ((&l + &m) + &n)%n
-    = (&n + (&m + &l))%n   per Nat.addition.commutativity &l &m,
-                               Nat.addition.commutativity (&m + &l)%n &n.
+    = (&n + (&m + &l))%n   per Nat.Law.addition.commutativity &l &m,
+                               Nat.Law.addition.commutativity (&m + &l)%n &n.
 Qed.
 
 Example core_tactic_all_delivers_euclid_hypotheses
@@ -2318,29 +2318,29 @@ Example core_tactic_all_delivers_euclid_refusing
   : forall (m : Nat) (n : Nat), m = n -> (m + n = n + m)%n.
 Proof.
   intros m n e.
-  refuses "euclid, step 1: (Nat.addition.associativity m n n) does not prove (Nat.add m n = Nat.add
+  refuses "euclid, step 1: (Nat.Law.addition.associativity m n n) does not prove (Nat.add m n = Nat.add
            n m): neither side of (Nat.add (Nat.add m n) n = Nat.add m (Nat.add n n)) occurs in
            (Nat.add m n)"
     euclid (&m + &n)%n
-    = (&n + &m)%n   per Nat.addition.associativity &m &n &n.
-  refuses "euclid, step 1: the reasons e, (Nat.addition.commutativity m n) do not prove (Nat.add m
+    = (&n + &m)%n   per Nat.Law.addition.associativity &m &n &n.
+  refuses "euclid, step 1: the reasons e, (Nat.Law.addition.commutativity m n) do not prove (Nat.add m
            n = Nat.add n m): neither side of (Nat.add m n = Nat.add n m) occurs in (Nat.add n n)"
     euclid (&m + &n)%n
-    = (&n + &m)%n   per &e, Nat.addition.commutativity &m &n.
+    = (&n + &m)%n   per &e, Nat.Law.addition.commutativity &m &n.
   refuses "euclid, step 1: the formula (Nat.add m n) is the one before it" euclid (&m + &n)%n
-    = (&m + &n)%n   per Nat.addition.commutativity &m &n.
+    = (&m + &n)%n   per Nat.Law.addition.commutativity &m &n.
   refuses "euclid: the chain proves (Nat.add m n = Nat.add n n), but the goal is (Nat.add m n =
            Nat.add n m)"
     euclid (&m + &n)%n
     = (&n + &n)%n   per &e.
   refuses "euclid: e is already in the context" euclid (&m + &n)%n
-    = (&n + &m)%n   per Nat.addition.commutativity &m &n
+    = (&n + &m)%n   per Nat.Law.addition.commutativity &m &n
     |- e.
-  refuses "euclid, step 1: Nat.addition.commutativity proves (forall m n : Nat, Nat.add m n =
-           Nat.add n m), a law still waiting for arguments; write Nat.addition.commutativity
+  refuses "euclid, step 1: Nat.Law.addition.commutativity proves (forall m n : Nat, Nat.add m n =
+           Nat.add n m), a law still waiting for arguments; write Nat.Law.addition.commutativity
            <arguments>"
     euclid (&m + &n)%n
-    = (&n + &m)%n   per Nat.addition.commutativity.
+    = (&n + &m)%n   per Nat.Law.addition.commutativity.
   refuses "euclid, step 1: definitionem stands alone, with no other reason" euclid (&m + &n)%n
     = (&n + &m)%n   per definitionem, &e.
   refuses "euclid, step 1: (Nat.add m n) does not compute to (Nat.add n m)" euclid (&m + &n)%n
@@ -2350,7 +2350,7 @@ Proof.
     ipso (euclid (&m + &n)%n
     = (&n + &n)%n   per &e).
   euclid (&m + &n)%n
-    = (&n + &m)%n   per Nat.addition.commutativity &m &n.
+    = (&n + &m)%n   per Nat.Law.addition.commutativity &m &n.
 Qed.
 
 Example core_tactic_all_delivers_euclid_order
@@ -2402,7 +2402,7 @@ Proof.
     <  (&u * &u)%n0   per &beyond
     <= &n             per &le
     |- loop.
-  ex (Nat0.order.strict.irreflexivity &n &loop) quodlibet.
+  ex (Nat0.Law.order.strict.irreflexivity &n &loop) quodlibet.
 Qed.
 
 Example core_tactic_all_delivers_euclid_order_as_a_term
@@ -2695,7 +2695,7 @@ Proof.
   intros A a h.
   refuses "per reflexionem: no registered law reflects the goal" per reflexionem.
   refuses "per reflexionem: the law does not reflect the goal"
-    per reflexionem List.membership.reflection.
+    per reflexionem List.Law.membership.reflection.
   ipso &h.
 Qed.
 
@@ -2721,21 +2721,21 @@ Qed.
 Example core_tactic_all_delivers_per_reflexionem_with_a_law
   : Nat0.Prime 7%n0.
 Proof.
-  per reflexionem Nat0.primality.reflection.
+  per reflexionem Nat0.Law.primality.reflection.
 Qed.
 
 Example core_tactic_all_delivers_per_reflexionem_with_a_law_on_a_negation
   : ~ Nat0.Prime 6%n0.
 Proof.
-  per reflexionem Nat0.primality.reflection.
+  per reflexionem Nat0.Law.primality.reflection.
 Qed.
 
 Example core_tactic_all_delivers_per_reflexionem_with_a_law_put_to_its_arguments
   : Nat0.Prime 7%n0.
 Proof.
   refuses "per reflexionem: the law does not reflect the goal"
-    per reflexionem (Nat0.primality.reflection 5%n0).
-  per reflexionem (Nat0.primality.reflection 7%n0).
+    per reflexionem (Nat0.Law.primality.reflection 5%n0).
+  per reflexionem (Nat0.Law.primality.reflection 7%n0).
 Qed.
 
 Example core_tactic_all_delivers_per_reflexionem_with_a_law_of_the_context
@@ -2749,20 +2749,20 @@ Qed.
 Example core_tactic_all_delivers_per_reflexionem_with_a_law_of_a_class
   : (3 < 5)%n0 /\ ~ (5 < 3)%n0.
 Proof.
-  divide et impera; per reflexionem Ordered.order.strict.reflection.
+  divide et impera; per reflexionem Ordered.Law.order.strict.reflection.
 Qed.
 
 Example core_tactic_all_delivers_per_reflexionem_with_a_law_stated_in_another_form
   : Nat0.Even 90%n0.
 Proof.
-  per reflexionem Nat0.divisibility.reflection.
+  per reflexionem Nat0.Law.divisibility.reflection.
 Qed.
 
 Example core_tactic_all_delivers_per_reflexionem_with_a_law_refusing_a_false_statement
   : Nat0.Prime 6%n0 -> Nat0.Prime 6%n0.
 Proof.
   intros h.
-  refuses "per reflexionem: the statement is false" per reflexionem Nat0.primality.reflection.
+  refuses "per reflexionem: the statement is false" per reflexionem Nat0.Law.primality.reflection.
   ipso &h.
 Qed.
 
@@ -2771,7 +2771,7 @@ Example core_tactic_all_delivers_per_reflexionem_with_a_law_refusing_a_negated_t
 Proof.
   intros h.
   refuses "per reflexionem: the statement is true, so its negation is not provable"
-    per reflexionem Nat0.primality.reflection.
+    per reflexionem Nat0.Law.primality.reflection.
   ipso &h.
 Qed.
 
@@ -2780,7 +2780,7 @@ Example core_tactic_all_delivers_per_reflexionem_with_a_law_refusing_a_test_that
 Proof.
   intros n p.
   refuses "per reflexionem: the test does not compute to true or to false"
-    per reflexionem Nat0.primality.reflection.
+    per reflexionem Nat0.Law.primality.reflection.
   ipso &p.
 Qed.
 
@@ -2788,7 +2788,7 @@ Example core_tactic_all_delivers_per_reflexionem_refusing_a_law_that_does_not_re
   : Nat0.Prime 7%n0.
 Proof.
   refuses "per reflexionem: the law does not reflect the goal"
-    per reflexionem Nat0.coprimality.reflection.
+    per reflexionem Nat0.Law.coprimality.reflection.
   per reflexionem.
 Qed.
 
@@ -2796,7 +2796,7 @@ Example core_tactic_all_delivers_per_reflexionem_refusing_a_law_that_is_not_a_bi
   : Nat0.Prime 7%n0.
 Proof.
   refuses "per reflexionem: the law is not a biconditional"
-    per reflexionem Nat0.addition.commutativity.
+    per reflexionem Nat0.Law.addition.commutativity.
   per reflexionem.
 Qed.
 
@@ -2817,7 +2817,7 @@ Example core_tactic_all_delivers_per_reflexionem_refusing_a_goal_with_two_regist
 Proof.
   refuses "per reflexionem: more than one registered law reflects the goal; name one"
     per reflexionem.
-  per reflexionem List.equality.reflection.
+  per reflexionem List.Law.equality.reflection.
 Qed.
 
 Module strict.
@@ -2864,9 +2864,9 @@ Example core_tactic_all_delivers_strict_checking_of_euclid
 Proof.
   intros m n.
   refuses "euclid: m is in the context; write &m" euclid (m + n)%n
-    = (n + m)%n   per Nat.addition.commutativity m n.
+    = (n + m)%n   per Nat.Law.addition.commutativity m n.
   euclid (&m + &n)%n
-    = (&n + &m)%n   per Nat.addition.commutativity &m &n.
+    = (&n + &m)%n   per Nat.Law.addition.commutativity &m &n.
 Qed.
 
 Example core_tactic_all_delivers_strict_checking_of_per_reflexionem

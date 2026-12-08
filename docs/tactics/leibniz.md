@@ -26,7 +26,7 @@ Proof.
   Nat.add n m = k
 ```
 
-`Nat.addition.commutativity &n &m` proves `Nat.add n m = Nat.add m n`. After `leibniz (Nat.addition.commutativity &n &m) in |- *.`, `Nat.add m n` is written for `Nat.add n m` in the goal:
+`Nat.Law.addition.commutativity &n &m` proves `Nat.add n m = Nat.add m n`. After `leibniz (Nat.Law.addition.commutativity &n &m) in |- *.`, `Nat.add m n` is written for `Nat.add n m` in the goal:
 
 ```
   m, n, k : Nat
@@ -44,7 +44,7 @@ The equation is a hypothesis, or a law with all its arguments.
 | Line | The equation |
 |:---|:---|
 | <code>leibniz &amp;e in &#124;- *.</code> | The hypothesis `e : m = n`. |
-| <code>leibniz (Nat.addition.commutativity &amp;n &amp;m) in &#124;- *.</code> | The law, with `n` and `m`. It proves `Nat.add n m = Nat.add m n`. |
+| <code>leibniz (Nat.Law.addition.commutativity &amp;n &amp;m) in &#124;- *.</code> | The law, with `n` and `m`. It proves `Nat.add n m = Nat.add m n`. |
 | <code>leibniz (simpl &amp;e) in &#124;- *.</code> | `e` with its statement computed ([`simpl`](simpl.md)). |
 | <code>leibniz (symm &amp;e) in &#124;- *.</code> | `e` with its sides exchanged ([`symm`](equality.md)). |
 
@@ -169,8 +169,8 @@ In the state `m, n, k : Nat`, `e : m = n`, `h : Nat.add n k = k`, with the goal 
 | <code>leibniz &amp;e in &#124;- *.</code> | The goal contains `n`, and no `m` | `leibniz: m does not occur in the goal` |
 | `leibniz &e in &h.` | `h` contains `n`, and no `m` | `leibniz: m does not occur in h` |
 | `leibniz &e in *.` | Only `e` contains `m` | `leibniz: m occurs nowhere, neither in the context nor in the goal` |
-| <code>leibniz Nat.addition.commutativity in &#124;- *.</code> | The law has no arguments | `leibniz: Nat.addition.commutativity proves (forall m n : Nat, Nat.add m n = Nat.add n m), a law still waiting for arguments; write (Nat.addition.commutativity <arguments>)` |
-| <code>leibniz (Nat.addition.commutativity _ _) in &#124;- *.</code> | `leibniz` does not fill a `_` | `Cannot infer this placeholder of type "Nat" in environment: m, n, k : Nat e : m = n h : Nat.add n k = k` |
+| <code>leibniz Nat.Law.addition.commutativity in &#124;- *.</code> | The law has no arguments | `leibniz: Nat.Law.addition.commutativity proves (forall m n : Nat, Nat.add m n = Nat.add n m), a law still waiting for arguments; write (Nat.Law.addition.commutativity <arguments>)` |
+| <code>leibniz (Nat.Law.addition.commutativity _ _) in &#124;- *.</code> | `leibniz` does not fill a `_` | `Cannot infer this placeholder of type "Nat" in environment: m, n, k : Nat e : m = n h : Nat.add n k = k` |
 | <code>leibniz &amp;f in &#124;- *.</code> | `f` is not in the context | `Hypothesis "f" not found` |
 | `leibniz <- &e in &j.` | `j` is not in the context | `leibniz: j is not in the context` |
 | `leibniz <- &e in &k.` | `k : Nat` is a variable, not a statement | `leibniz: k is not a proposition` |
@@ -210,4 +210,4 @@ The header of [`theories/Tactic/LEIBNIZ.v`](../../theories/Tactic/LEIBNIZ.v).
 
 ---
 
-*Last revision: 2026-12-06*
+*Last revision: 2026-12-08*

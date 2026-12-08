@@ -144,15 +144,15 @@ Example run
 
 ## The laws
 
-- **`Imp.execution.determinism`**: a program started in one state stops in one state at most.
-- **`Imp.execution.reduction`** and **`Imp.reduction.execution`**: the two semantics agree. A run from `s` that stops in `t` is a reduction from `(c, s)` to `(Skip, t)`, and such a reduction is a run.
+- **`Imp.Law.execution.determinism`**: a program started in one state stops in one state at most.
+- **`Imp.Law.execution.reduction`** and **`Imp.Law.reduction.execution`**: the two semantics agree. A run from `s` that stops in `t` is a reduction from `(c, s)` to `(Skip, t)`, and such a reduction is a run.
 
 ```
-Imp.execution.reduction
+Imp.Law.execution.reduction
   : forall (c : Imp) (s : Imp.State) (t : Imp.State),
       Imp.Execution c s t -> Imp.Reduction (c, s) (Imp.Skip, t)
 
-Imp.reduction.execution
+Imp.Law.reduction.execution
   : forall (c : Imp) (s : Imp.State) (t : Imp.State),
       Imp.Reduction (c, s) (Imp.Skip, t) -> Imp.Execution c s t
 ```
@@ -174,10 +174,10 @@ To prove a triple for every input without looking at the runs, `Imp.Hoare.Deriva
 
 In `assignment`, `q[x := a]` is `q` read in the state after the assignment: `fun s . q (Assignment.McCarthy.store s [x := Imp.Arithmetic.evaluate a s])`. In `iteration`, `p` is the loop invariant: it holds before each turn of the loop and after it.
 
-**`Imp.Hoare.soundness`**: every triple the rules give holds.
+**`Imp.Hoare.Law.soundness`**: every triple the rules give holds.
 
 ```
-Imp.Hoare.soundness
+Imp.Hoare.Law.soundness
   : forall (p : Imp.Assertion) (c : Imp) (q : Imp.Assertion),
       Imp.Hoare.Derivable p c q -> {{ p }} c {{ q }}
 ```
@@ -217,7 +217,7 @@ Lemma start
 Proof.
   intros m n s h.
   match &h with | hx hy end.
-  leibniz &hx, &hy, (Integer.addition.left.identity (&m * &n)) in |- *.
+  leibniz &hx, &hy, (Integer.Law.addition.left.identity (&m * &n)) in |- *.
   quod idem est.
 Qed.
 
@@ -228,22 +228,22 @@ Proof.
   intros m n s h.
   euclid ((&s Z + &s Y) + (&s X - 1) * &s Y)%z
     = ((&s Z + &s Y) + (&s X + Integer.negate 1) * &s Y)%z
-        per Integer.subtraction.specification (&s X) 1%z
+        per Integer.Law.subtraction.specification (&s X) 1%z
     = ((&s Z + &s Y) + (&s X * &s Y + Integer.negate 1 * &s Y))%z
-        per Integer.multiplication.right.distributivity.over.addition (&s Y) (&s X)
+        per Integer.Law.multiplication.right.distributivity.over.addition (&s Y) (&s X)
               (Integer.negate 1%z)
     = ((&s Z + &s Y) + (&s X * &s Y + Integer.negate (1 * &s Y)))%z
-        per Integer.multiplication.left.negation 1%z (&s Y)
+        per Integer.Law.multiplication.left.negation 1%z (&s Y)
     = ((&s Z + &s Y) + (&s X * &s Y + Integer.negate (&s Y)))%z
-        per Integer.multiplication.left.identity (&s Y)
+        per Integer.Law.multiplication.left.identity (&s Y)
     = (&s Z + (&s Y + (&s X * &s Y + Integer.negate (&s Y))))%z
-        per Integer.addition.associativity (&s Z) (&s Y) (&s X * &s Y + Integer.negate (&s Y))%z
+        per Integer.Law.addition.associativity (&s Z) (&s Y) (&s X * &s Y + Integer.negate (&s Y))%z
     = (&s Z + (&s X * &s Y + (&s Y + Integer.negate (&s Y))))%z
-        per Integer.addition.left.commutativity (&s Y) (&s X * &s Y)%z (Integer.negate (&s Y))
+        per Integer.Law.addition.left.commutativity (&s Y) (&s X * &s Y)%z (Integer.negate (&s Y))
     = (&s Z + (&s X * &s Y + 0))%z
-        per Integer.addition.right.inverse (&s Y)
+        per Integer.Law.addition.right.inverse (&s Y)
     = (&s Z + &s X * &s Y)%z
-        per Integer.addition.right.identity (&s X * &s Y)%z
+        per Integer.Law.addition.right.identity (&s X * &s Y)%z
     = (&m * &n)%z
         per &h.
 Qed.
@@ -256,10 +256,10 @@ Lemma finish
 Proof.
   intros m n s h f.
   let proof g := congru Bool.negate, &f.
-  leibniz (Bool.negation.involution (Integer.equal_to (&s X) 0%z)) in &g.
-  let proof x0 := modus aequans (Ordered.comparison.equality.reflection (&s X) 0%z), &g.
-  leibniz &x0, (Integer.multiplication.left.annihilation (&s Y)),
-    (Integer.addition.right.identity (&s Z)) in &h.
+  leibniz (Bool.Law.negation.involution (Integer.equal_to (&s X) 0%z)) in &g.
+  let proof x0 := modus aequans (Ordered.Law.comparison.equality.reflection (&s X) 0%z), &g.
+  leibniz &x0, (Integer.Law.multiplication.left.annihilation (&s Y)),
+    (Integer.Law.addition.right.identity (&s Z)) in &h.
   ipso &h.
 Qed.
 ```
@@ -310,25 +310,25 @@ Proof.
              (h : invariant &m &n s /\ Imp.Boolean.evaluate &test s = false) .
            match h with Conjunction.introduction a b => finish &m &n s a b end).
   let proof facto :=
-    Imp.Hoare.soundness _ _ _ (Imp.Hoare.Derivable.composition _ _ _ _ _ &initialization &loop).
+    Imp.Hoare.Law.soundness _ _ _ (Imp.Hoare.Derivable.composition _ _ _ _ _ &initialization &loop).
   ipso facto.
 Qed.
 ```
 
 In `body`, the two assignments name their expressions: Rocq has to know them before it can compare the precondition the rules give with the one `round` proves.
 
-**`Imp.Hoare.completeness`**: the rules give every triple that holds.
+**`Imp.Hoare.Law.completeness`**: the rules give every triple that holds.
 
 ```
-Imp.Hoare.completeness
+Imp.Hoare.Law.completeness
   : forall (p : Imp.Assertion) (c : Imp) (q : Imp.Assertion),
       {{ p }} c {{ q }} -> Imp.Hoare.Derivable p c q
 ```
 
 The proof goes through the weakest precondition, `Imp.Hoare.Precondition.Weakest c q`: the states from which every run of `c` that stops ends where `q` holds. It asks nothing of a run that never stops, so the textbooks also call it the weakest liberal precondition.
 
-- **`Imp.Hoare.precondition.weakest.characterization`**: a precondition makes a triple valid exactly when it implies the weakest one.
-- **`Imp.Hoare.precondition.weakest.derivability`**: the rules give `Derivable (Precondition.Weakest c q) c q` for every `c` and `q`. For a loop, the invariant is the weakest precondition of the loop itself.
+- **`Imp.Hoare.Law.precondition.weakest.characterization`**: a precondition makes a triple valid exactly when it implies the weakest one.
+- **`Imp.Hoare.Law.precondition.weakest.derivability`**: the rules give `Derivable (Precondition.Weakest c q) c q` for every `c` and `q`. For a loop, the invariant is the weakest precondition of the loop itself.
 
 The rule of consequence joins the two. The completeness is relative, in Cook's sense: an assertion is any Rocq proposition, so the weakest precondition is always one, and the implications that the rule of consequence needs are left to proofs in Rocq.
 
@@ -342,10 +342,10 @@ Most of the proof by the rules above only puts rules together, and which rule co
 | `Imp.Hoare.Annotated.Precondition c q` | The precondition the rules give `c` for `q`, read backward; a loop's is its invariant. |
 | `Imp.Hoare.Annotated.Conditions c q` | What is left to prove: for each loop, that a turn keeps the invariant, and that the invariant gives what follows the loop. |
 
-**`Imp.Hoare.Annotated.conditions.soundness`**: when the conditions hold, the rules give the computed precondition.
+**`Imp.Hoare.Annotated.Law.conditions.soundness`**: when the conditions hold, the rules give the computed precondition.
 
 ```
-Imp.Hoare.Annotated.conditions.soundness
+Imp.Hoare.Annotated.Law.conditions.soundness
   : forall (c : Imp.Hoare.Annotated) (q : Imp.Assertion),
       Imp.Hoare.Annotated.Conditions c q
       -> Imp.Hoare.Derivable (Imp.Hoare.Annotated.Precondition c q)
@@ -386,10 +386,10 @@ Proof.
              (fun (s : Imp.State) h .
                match h with Conjunction.introduction a b => finish &m &n s a b end))).
   let proof facto :=
-    Imp.Hoare.soundness _ _ _
+    Imp.Hoare.Law.soundness _ _ _
       (Imp.Hoare.Derivable.consequence _ _ _ _ _
         (fun (s : Imp.State) (h : s X = &m /\ s Y = &n) . start &m &n s h)
-        (Imp.Hoare.Annotated.conditions.soundness (annotated &m &n) &post &conditions)
+        (Imp.Hoare.Annotated.Law.conditions.soundness (annotated &m &n) &post &conditions)
         (fun (s : Imp.State) (g : &post s) . g)).
   ipso facto.
 Qed.
@@ -407,4 +407,4 @@ Qed.
 
 ---
 
-*Last revision: 2026-12-07*
+*Last revision: 2026-12-08*

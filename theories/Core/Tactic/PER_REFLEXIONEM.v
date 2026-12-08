@@ -249,7 +249,7 @@ Ltac2 affirm (instance : constr) (left : constr) :=
   if Unification.conv_full (Constr.type proof) left
   then
     Std.exact_no_check
-      (eliminated constr:(@Biconditional.forward.elimination) instance proof)
+      (eliminated constr:(@Biconditional.Law.forward.elimination) instance proof)
   else
     match computed left with
     | (Fails, _) => refuse "the statement is false"
@@ -265,7 +265,7 @@ Ltac2 deny (instance : constr) (left : constr) :=
       let h := Fresh.in_goal @h in
       Std.intro (Some h) None;
       let p := Control.hyp h in
-      let e := eliminated constr:(@Biconditional.backward.elimination) instance p in
+      let e := eliminated constr:(@Biconditional.Law.backward.elimination) instance p in
       let k := Fresh.in_goal @k in
       Std.assert
         (Std.AssertType

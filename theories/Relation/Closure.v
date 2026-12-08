@@ -24,7 +24,9 @@ Definition T :=
  *)
 Abbreviation Reflexive := T.
 
-(* Closure.Reflexive.reflexivity *)
+Module Law. (* Closure.Reflexive.Law *)
+
+(* Closure.Reflexive.Law.reflexivity *)
 Theorem reflexivity
   : forall {A : Type} {R : A -> A -> Prop} (x : A),
       Reflexive R x x.
@@ -33,7 +35,7 @@ Proof.
   ipso (disjoin (Identity.reflexivity &x), _).
 Qed.
 
-(* Closure.Reflexive.inclusion *)
+(* Closure.Reflexive.Law.inclusion *)
 Theorem inclusion
   : forall {A : Type} {R : A -> A -> Prop} (x : A) (y : A),
       R x y -> Reflexive R x y.
@@ -42,7 +44,7 @@ Proof.
   ipso (disjoin _, &h).
 Qed.
 
-(* Closure.Reflexive.transitivity *)
+(* Closure.Reflexive.Law.transitivity *)
 Theorem transitivity
   : forall {A : Type} {R : A -> A -> Prop} {Tr : Transitive R} (l : A) (m : A) (n : A),
       Reflexive R l m -> Reflexive R m n -> Reflexive R l n.
@@ -58,12 +60,12 @@ Proof.
     + ipso (disjoin _, (Transitive.transitivity &l &m &n &below1 &below2)).
 Qed.
 
-Module left. (* Closure.Reflexive.left *)
+Module left. (* Closure.Reflexive.Law.left *)
 
 (* The closure in the left premise is absorbed: [l <= m] and [m < n] give
  * [l < n].
  *)
-(* Closure.Reflexive.left.absorption *)
+(* Closure.Reflexive.Law.left.absorption *)
 Theorem absorption
   : forall {A : Type} {R : A -> A -> Prop} {Tr : Transitive R} {l : A} {m : A} {n : A},
       Reflexive R l m -> R m n -> R l n.
@@ -76,14 +78,14 @@ Proof.
   - ipso (Transitive.transitivity &l &m &n &below &k).
 Qed.
 
-End left. (* Closure.Reflexive.left *)
+End left. (* Closure.Reflexive.Law.left *)
 
-Module right. (* Closure.Reflexive.right *)
+Module right. (* Closure.Reflexive.Law.right *)
 
 (* The closure in the right premise is absorbed: [l < m] and [m <= n] give
  * [l < n].
  *)
-(* Closure.Reflexive.right.absorption *)
+(* Closure.Reflexive.Law.right.absorption *)
 Theorem absorption
   : forall {A : Type} {R : A -> A -> Prop} {Tr : Transitive R} {l : A} {m : A} {n : A},
       R l m -> Reflexive R m n -> R l n.
@@ -96,12 +98,12 @@ Proof.
   - ipso (Transitive.transitivity &l &m &n &h &below).
 Qed.
 
-End right. (* Closure.Reflexive.right *)
+End right. (* Closure.Reflexive.Law.right *)
 
 (* Of [R x y] and [R y x] asymmetry refuses the pair, so two bounds under the
  * closure leave only [x = y].
  *)
-(* Closure.Reflexive.antisymmetry *)
+(* Closure.Reflexive.Law.antisymmetry *)
 Theorem antisymmetry
   : forall {A : Type} {R : A -> A -> Prop} {S : Order.Partial.Strict R} (m : A) (n : A),
       Reflexive R m n -> Reflexive R n m -> m = n.
@@ -112,10 +114,10 @@ Proof.
   - ipso &e1.
   - match &h2 with | e2 | below2 end.
     + ipso &e2.
-    + ex (Order.Partial.Strict.asymmetry &m &n &below1 &below2) quodlibet.
+    + ex (Order.Partial.Strict.Law.asymmetry &m &n &below1 &below2) quodlibet.
 Qed.
 
-(* Closure.Reflexive.totality *)
+(* Closure.Reflexive.Law.totality *)
 Theorem totality
   : forall {A : Type} {R : A -> A -> Prop} {Tc : Trichotomous R} (m : A) (n : A),
       Reflexive R m n \/ Reflexive R n m.
@@ -133,7 +135,7 @@ Qed.
  * first leaves [n] below [m] under the closure; irreflexivity and asymmetry
  * give the converse.
  *)
-(* Closure.Reflexive.negation *)
+(* Closure.Reflexive.Law.negation *)
 Theorem negation
   : forall {A : Type} {R : A -> A -> Prop} {S : Order.Total.Strict R} (m : A) (n : A),
       ~ R m n <-> Reflexive R n m.
@@ -153,8 +155,10 @@ Proof.
     match &h with | e | above end.
     + leibniz &e in &below.
       ipso (Irreflexive.irreflexivity &m &below).
-    + ipso (Order.Partial.Strict.asymmetry &m &n &below &above).
+    + ipso (Order.Partial.Strict.Law.asymmetry &m &n &below &above).
 Qed.
+
+End Law. (* Closure.Reflexive.Law *)
 
 End Reflexive. (* Closure.Reflexive *)
 
@@ -187,7 +191,9 @@ Definition induction
         | extension _ a b c r u => more a b c r u (go b c u)
         end.
 
-(* Closure.Transitive.inclusion *)
+Module Law. (* Closure.Transitive.Law *)
+
+(* Closure.Transitive.Law.inclusion *)
 Theorem inclusion
   : forall {A : Type} {R : A -> A -> Prop} (x : A) (y : A),
       R x y -> Transitive R x y.
@@ -196,7 +202,7 @@ Proof.
   ipso (step &R &x &y &h).
 Qed.
 
-(* Closure.Transitive.transitivity *)
+(* Closure.Transitive.Law.transitivity *)
 Theorem transitivity
   : forall {A : Type} {R : A -> A -> Prop} (x : A) (y : A) (z : A),
       Transitive R x y -> Transitive R y z -> Transitive R x z.
@@ -214,6 +220,8 @@ Proof.
       &x &y &h1 &z &h2).
 Qed.
 
+End Law. (* Closure.Transitive.Law *)
+
 End Transitive. (* Closure.Transitive *)
 
 Abbreviation Transitive := Transitive.T.
@@ -230,11 +238,11 @@ Instance Closure_Reflexive_partial_order
   fun {A : Type} {R : A -> A -> Prop} {S : Order.Partial.Strict R} .
     ({| Order.Partial.pre :=
           {| Order.Pre.reflexivity :=
-              {| Reflexive.reflexivity := Closure.Reflexive.reflexivity |}
+              {| Reflexive.reflexivity := Closure.Reflexive.Law.reflexivity |}
           ; Order.Pre.transitivity :=
-              {| Transitive.transitivity := Closure.Reflexive.transitivity |} |}
+              {| Transitive.transitivity := Closure.Reflexive.Law.transitivity |} |}
       ; Order.Partial.antisymmetry :=
-          {| Antisymmetric.antisymmetry := Closure.Reflexive.antisymmetry |} |}).
+          {| Antisymmetric.antisymmetry := Closure.Reflexive.Law.antisymmetry |} |}).
 
 Instance Closure_Reflexive_total_order
   : forall {A : Type} {R : A -> A -> Prop} {S : Order.Total.Strict R},
@@ -242,12 +250,12 @@ Instance Closure_Reflexive_total_order
   fun {A : Type} {R : A -> A -> Prop} {S : Order.Total.Strict R} .
     ({| Order.Total.partial := Closure_Reflexive_partial_order
       ; Order.Total.totality :=
-          {| Total.totality := Closure.Reflexive.totality |} |}).
+          {| Total.totality := Closure.Reflexive.Law.totality |} |}).
 
 Instance Closure_Transitive_transitive
   : forall {A : Type} {R : A -> A -> Prop}, Transitive (Closure.Transitive R) :=
   fun {A : Type} {R : A -> A -> Prop} .
-    ({| Transitive.transitivity := Closure.Transitive.transitivity |}).
+    ({| Transitive.transitivity := Closure.Transitive.Law.transitivity |}).
 
 (* What [euclid] reads a step of an order by, and the laws it joins two such
  * steps with.
@@ -256,7 +264,7 @@ Instance Closure_Transitive_transitive
   Some {
     EUCLID.strict_order := constr:(@Order.Partial.Strict.T);
     EUCLID.closure := constr:(@Closure.Reflexive.T);
-    EUCLID.closed_transitivity := constr:(@Closure.Reflexive.transitivity);
-    EUCLID.left_absorption := constr:(@Closure.Reflexive.left.absorption);
-    EUCLID.right_absorption := constr:(@Closure.Reflexive.right.absorption);
-    EUCLID.inclusion := constr:(@Closure.Reflexive.inclusion) }.
+    EUCLID.closed_transitivity := constr:(@Closure.Reflexive.Law.transitivity);
+    EUCLID.left_absorption := constr:(@Closure.Reflexive.Law.left.absorption);
+    EUCLID.right_absorption := constr:(@Closure.Reflexive.Law.right.absorption);
+    EUCLID.inclusion := constr:(@Closure.Reflexive.Law.inclusion) }.

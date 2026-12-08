@@ -357,8 +357,15 @@ Local Open Scope principia_type_scope.
 Definition Reduction := fun (x : Imp * State) (y : Imp * State) .
   Closure.Reflexive (Closure.Transitive Step) x y.
 
+(* A property of a state. *)
+(* Imp.Assertion *)
+(* [Type] *)
+Definition Assertion := State -> Prop.
+
+Module Law. (* Imp.Law *)
+
 (* What a run of each form of command is made of. *)
-(* Imp.execution_inversion *)
+(* Imp.Law.execution_inversion *)
 Local Lemma execution_inversion
   : forall (c : Imp) (s : State) (u : State),
       Execution c s u
@@ -414,9 +421,9 @@ Proof.
   ipso facto.
 Qed.
 
-Module execution. (* Imp.execution *)
+Module execution. (* Imp.Law.execution *)
 
-(* Imp.execution.determinism *)
+(* Imp.Law.execution.determinism *)
 Theorem determinism
   : forall (c : Imp) (s : State) (t : State) (u : State),
       Execution c s t -> Execution c s u -> t = u.
@@ -526,7 +533,7 @@ Proof.
 Qed.
 
 (* A reduction of [c] is one of [c ; d], with [d] waiting after it. *)
-(* Imp.execution.sequence_reduction *)
+(* Imp.Law.execution.sequence_reduction *)
 Local Lemma sequence_reduction
   : forall (c : Imp) (c' : Imp) (d : Imp) (s : State) (s' : State),
       Reduction (c, s) (c', s') -> Reduction (Imp.Sequence c d, s) (Imp.Sequence c' d, s').
@@ -556,7 +563,7 @@ Proof.
             (Imp.Sequence (Product.first x) &d, Product.second x)
             (Imp.Sequence (Product.first y) &d, Product.second y))
         (fun (x : Imp * State) (y : Imp * State) (k : Step x y) .
-          Closure.Transitive.inclusion _ _ (&lifted x y k))
+          Closure.Transitive.Law.inclusion _ _ (&lifted x y k))
         (fun (x : Imp * State) (y : Imp * State) (z : Imp * State) (k : Step x y) _
             (IH : Closure.Transitive Step
                     (Imp.Sequence (Product.first y) &d, Product.second y)
@@ -567,7 +574,7 @@ Proof.
 Qed.
 
 (* A run gives a reduction to [Skip] with the state it stops in. *)
-(* Imp.execution.reduction *)
+(* Imp.Law.execution.reduction *)
 Theorem reduction
   : forall (c : Imp) (s : State) (t : State),
       Execution c s t -> Reduction (c, s) (Imp.Skip, t).
@@ -576,7 +583,7 @@ Proof.
   lemma one : forall (x : Imp * State) (y : Imp * State), Step x y -> Reduction x y.
   {
     intros x y k.
-    ipso (Closure.Reflexive.inclusion &x &y (Closure.Transitive.inclusion &x &y &k)).
+    ipso (Closure.Reflexive.Law.inclusion &x &y (Closure.Transitive.Law.inclusion &x &y &k)).
   }
   lemma at_sequence
     : forall (c : Imp) (d : Imp) (s : State) (t : State) (u : State),
@@ -586,9 +593,9 @@ Proof.
   {
     intros c' d s' t' u' p IHc q IHd.
     let proof facto :=
-      Closure.Reflexive.transitivity _ (Imp.Sequence Imp.Skip &d, &t') _
+      Closure.Reflexive.Law.transitivity _ (Imp.Sequence Imp.Skip &d, &t') _
         (execution.sequence_reduction &c' Imp.Skip &d &s' &t' &IHc)
-        (Closure.Reflexive.transitivity _ (&d, &t') _
+        (Closure.Reflexive.Law.transitivity _ (&d, &t') _
           (&one _ _ (Step.continuation &d &t')) &IHd).
     ipso facto.
   }
@@ -599,7 +606,7 @@ Proof.
   {
     intros b c' d s' t' e p IH.
     let proof facto :=
-      Closure.Reflexive.transitivity _ (&c', &s') _
+      Closure.Reflexive.Law.transitivity _ (&c', &s') _
         (&one _ _ (Step.consequent &b &c' &d &s' &e)) &IH.
     ipso facto.
   }
@@ -610,7 +617,7 @@ Proof.
   {
     intros b c' d s' t' e p IH.
     let proof facto :=
-      Closure.Reflexive.transitivity _ (&d, &s') _
+      Closure.Reflexive.Law.transitivity _ (&d, &s') _
         (&one _ _ (Step.alternative &b &c' &d &s' &e)) &IH.
     ipso facto.
   }
@@ -620,7 +627,7 @@ Proof.
   {
     intros b c' s' e.
     let proof facto :=
-      Closure.Reflexive.transitivity _
+      Closure.Reflexive.Law.transitivity _
         (Imp.Conditional &b (Imp.Sequence &c' (Imp.While &b &c')) Imp.Skip, &s') _
         (&one _ _ (Step.unfolding &b &c' &s'))
         (&one _ _ (Step.alternative &b (Imp.Sequence &c' (Imp.While &b &c')) Imp.Skip &s' &e)).
@@ -639,10 +646,10 @@ Proof.
       ipso (&at_sequence &c' (Imp.While &b &c') &s' &t' &u' &p &IHc &q &IHw).
     }
     let proof facto :=
-      Closure.Reflexive.transitivity _
+      Closure.Reflexive.Law.transitivity _
         (Imp.Conditional &b (Imp.Sequence &c' (Imp.While &b &c')) Imp.Skip, &s') _
         (&one _ _ (Step.unfolding &b &c' &s'))
-        (Closure.Reflexive.transitivity _ (Imp.Sequence &c' (Imp.While &b &c'), &s') _
+        (Closure.Reflexive.Law.transitivity _ (Imp.Sequence &c' (Imp.While &b &c'), &s') _
           (&one _ _ (Step.consequent &b (Imp.Sequence &c' (Imp.While &b &c')) Imp.Skip &s' &e))
           &body).
     ipso facto.
@@ -650,19 +657,19 @@ Proof.
   let proof facto :=
     Execution.induction
       (fun (c' : Imp) (s' : State) (t' : State) . Reduction (c', s') (Imp.Skip, t'))
-      (fun (s' : State) . Closure.Reflexive.reflexivity (Imp.Skip, s'))
+      (fun (s' : State) . Closure.Reflexive.Law.reflexivity (Imp.Skip, s'))
       (fun (x : Nat0) (a : Arithmetic) (s' : State) . &one _ _ (Step.assignment x a s'))
       &at_sequence &at_then &at_else &at_exit &at_iteration
       &c &s &t &h.
   ipso facto.
 Qed.
 
-End execution. (* Imp.execution *)
+End execution. (* Imp.Law.execution *)
 
-Module reduction. (* Imp.reduction *)
+Module reduction. (* Imp.Law.reduction *)
 
 (* A step followed by a run is a run. *)
-(* Imp.reduction.step_execution *)
+(* Imp.Law.reduction.step_execution *)
 Local Lemma step_execution
   : forall (x : Imp * State) (y : Imp * State),
       Step x y
@@ -738,7 +745,7 @@ Proof.
 Qed.
 
 (* A reduction to [Skip] gives a run that stops in its state. *)
-(* Imp.reduction.execution *)
+(* Imp.Law.reduction.execution *)
 Theorem execution
   : forall (c : Imp) (s : State) (t : State),
       Reduction (c, s) (Imp.Skip, t) -> Execution c s t.
@@ -766,12 +773,9 @@ Proof.
     ipso facto.
 Qed.
 
-End reduction. (* Imp.reduction *)
+End reduction. (* Imp.Law.reduction *)
 
-(* A property of a state. *)
-(* Imp.Assertion *)
-(* [Type] *)
-Definition Assertion := State -> Prop.
+End Law. (* Imp.Law *)
 
 (* Hoare logic for Imp: the triples [{{ p }} c {{ q }}] and the rules that
  * give them.
@@ -907,253 +911,6 @@ Definition Weakest := fun (c : Imp) (q : Assertion) (s : State) .
 
 End Precondition. (* Imp.Hoare.Precondition *)
 
-(* Every triple the rules give holds. *)
-(* Imp.Hoare.soundness *)
-Theorem soundness
-  : forall (p : Assertion) (c : Imp) (q : Assertion), Derivable p c q -> {{ p }} c {{ q }}.
-Proof.
-  intros p c q h.
-  (* A loop run from a state where [p] holds stops where [p] holds and the
-   * test fails, if its body keeps [p].
-   *)
-  lemma loop
-    : forall (p : Assertion) (x : Imp) (s : State) (t : State),
-        Execution x s t
-        -> match x with
-           | Imp.While b d =>
-               (forall (u : State) (v : State),
-                  p u /\ Imp.Boolean.evaluate b u = true -> Execution d u v -> p v)
-               -> p s -> p t /\ Imp.Boolean.evaluate b t = false
-           | _ => Verum
-           end.
-  {
-    intros r x s t k.
-    let proof facto :=
-      Execution.induction
-        (fun (y : Imp) (u : State) (v : State) .
-          match y with
-          | Imp.While b d =>
-              (forall (u' : State) (v' : State),
-                 &r u' /\ Imp.Boolean.evaluate b u' = true -> Execution d u' v' -> &r v')
-              -> &r u -> &r v /\ Imp.Boolean.evaluate b v = false
-          | _ => Verum
-          end)
-        (fun (u : State) . I)
-        (fun (y : Nat0) (a : Arithmetic) (u : State) . I)
-        (fun (c : Imp) (d : Imp) (u : State) (v : State) (w : State) _ _ _ _ . I)
-        (fun (b : Boolean) (c : Imp) (d : Imp) (u : State) (v : State) _ _ _ . I)
-        (fun (b : Boolean) (c : Imp) (d : Imp) (u : State) (v : State) _ _ _ . I)
-        (fun (b : Boolean) (d : Imp) (u : State) (e : Imp.Boolean.evaluate b u = false)
-            _ (g : &r u) .
-          conjoin g, e)
-        (fun (b : Boolean) (d : Imp) (u : State) (v : State) (w : State)
-            (e : Imp.Boolean.evaluate b u = true) (j : Execution d u v) _ _
-            (IH : (forall (u' : State) (v' : State),
-                     &r u' /\ Imp.Boolean.evaluate b u' = true -> Execution d u' v' -> &r v')
-                  -> &r v -> &r w /\ Imp.Boolean.evaluate b w = false)
-            (body : forall (u' : State) (v' : State),
-                      &r u' /\ Imp.Boolean.evaluate b u' = true -> Execution d u' v' -> &r v')
-            (g : &r u) .
-          IH body (body u v (conjoin g, e) j))
-        &x &s &t &k.
-    ipso facto.
-  }
-  lemma at_skip : forall (p : Assertion), {{ p }} Imp.Skip {{ p }}.
-  {
-    intros r s t g k.
-    let proof e : &t = &s := execution_inversion Imp.Skip &s &t &k.
-    leibniz &e in |- *.
-    ipso &g.
-  }
-  lemma at_assignment
-    : forall (q : Assertion) (x : Nat0) (a : Arithmetic),
-        {{ fun (s : State) .
-             q (Assignment.McCarthy.store s [x := Imp.Arithmetic.evaluate a s]%assignment) }}
-          (Imp.Assignment x a)
-        {{ q }}.
-  {
-    intros r x a s t g k.
-    let proof e
-      : &t = Assignment.McCarthy.store &s [&x := Imp.Arithmetic.evaluate &a &s]%assignment
-      := execution_inversion (Imp.Assignment &x &a) &s &t &k.
-    leibniz &e in |- *.
-    ipso &g.
-  }
-  lemma at_composition
-    : forall (p : Assertion) (q : Assertion) (r : Assertion) (c : Imp) (d : Imp),
-        Derivable p c q -> {{ p }} c {{ q }} -> Derivable q d r -> {{ q }} d {{ r }}
-        -> {{ p }} (Imp.Sequence c d) {{ r }}.
-  {
-    intros p' q' r c' d k IHc l IHd s t g j.
-    let proof i := execution_inversion (Imp.Sequence &c' &d) &s &t &j.
-    match &i with | w m end.
-    match &m with | m1 m2 end.
-    ipso (&IHd &w &t (&IHc &s &w &g &m1) &m2).
-  }
-  lemma at_conditional
-    : forall (p : Assertion) (q : Assertion) (b : Boolean) (c : Imp) (d : Imp),
-        Derivable (fun (s : State) . p s /\ Imp.Boolean.evaluate b s = true) c q
-        -> {{ fun (s : State) . p s /\ Imp.Boolean.evaluate b s = true }} c {{ q }}
-        -> Derivable (fun (s : State) . p s /\ Imp.Boolean.evaluate b s = false) d q
-        -> {{ fun (s : State) . p s /\ Imp.Boolean.evaluate b s = false }} d {{ q }}
-        -> {{ p }} (Imp.Conditional b c d) {{ q }}.
-  {
-    intros p' q' b c' d k IHc l IHd s t g j.
-    let proof i := execution_inversion (Imp.Conditional &b &c' &d) &s &t &j.
-    match &i with | i1 | i2 end.
-    - match &i1 with | e m end.
-      ipso (&IHc &s &t (conjoin &g, &e) &m).
-    - match &i2 with | e m end.
-      ipso (&IHd &s &t (conjoin &g, &e) &m).
-  }
-  lemma at_iteration
-    : forall (p : Assertion) (b : Boolean) (c : Imp),
-        Derivable (fun (s : State) . p s /\ Imp.Boolean.evaluate b s = true) c p
-        -> {{ fun (s : State) . p s /\ Imp.Boolean.evaluate b s = true }} c {{ p }}
-        -> {{ p }} (Imp.While b c) {{ fun (s : State) . p s /\ Imp.Boolean.evaluate b s = false }}.
-  {
-    intros p' b c' k IH s t g j.
-    ipso (&loop &p' (Imp.While &b &c') &s &t &j &IH &g).
-  }
-  lemma at_consequence
-    : forall (p : Assertion) (p' : Assertion) (q : Assertion) (q' : Assertion) (c : Imp),
-        (forall (s : State), p' s -> p s) -> Derivable p c q -> {{ p }} c {{ q }}
-        -> (forall (s : State), q s -> q' s) -> {{ p' }} c {{ q' }}.
-  {
-    intros p' p'' q' q'' c' f k IH l s t g j.
-    ipso (&l &t (&IH &s &t (&f &s &g) &j)).
-  }
-  let proof facto :=
-    Derivable.induction
-      (fun (p' : Assertion) (c' : Imp) (q' : Assertion) . ({{ p' }} c' {{ q' }}))
-      &at_skip &at_assignment &at_composition &at_conditional &at_iteration &at_consequence
-      &p &c &q &h.
-  ipso facto.
-Qed.
-
-Module precondition. (* Imp.Hoare.precondition *)
-
-Module weakest. (* Imp.Hoare.precondition.weakest *)
-
-(* A precondition makes a triple valid exactly when it implies the weakest one. *)
-(* Imp.Hoare.precondition.weakest.characterization *)
-Theorem characterization
-  : forall (p : Assertion) (c : Imp) (q : Assertion),
-      {{ p }} c {{ q }} <-> (forall (s : State), p s -> Precondition.Weakest c q s).
-Proof.
-  intros p c q.
-  divide et impera.
-  - intros h s g t k.
-    ipso (&h &s &t &g &k).
-  - intros h s t g k.
-    ipso (&h &s &g &t &k).
-Qed.
-
-(* The rules give every program and postcondition the weakest precondition. *)
-(* Imp.Hoare.precondition.weakest.derivability *)
-Theorem derivability
-  : forall (c : Imp) (q : Assertion), Derivable (Precondition.Weakest c q) c q.
-Proof.
-  intros c.
-  match &c with
-  | Skip
-  | Assignment x a
-  | Sequence (c1 by IH1) (c2 by IH2)
-  | Conditional b (c1 by IH1) (c2 by IH2)
-  | While b (c1 by IH)
-  end per Imp.induction.
-  - intros q.
-    let proof facto :=
-      Derivable.consequence _ _ _ _ _
-        (fun (s : State) (h : Precondition.Weakest Imp.Skip &q s) . h s (Execution.skip s))
-        (Derivable.skip &q)
-        (fun (s : State) (h : &q s) . h).
-    ipso facto.
-  - intros q.
-    let proof facto :=
-      Derivable.consequence _ _ _ _ _
-        (fun (s : State) (h : Precondition.Weakest (Imp.Assignment &x &a) &q s) .
-          h _ (Execution.assignment &x &a s))
-        (Derivable.assignment &q &x &a)
-        (fun (s : State) (h : &q s) . h).
-    ipso facto.
-  - intros q.
-    let proof facto :=
-      Derivable.consequence _ _ _ _ _
-        (fun (s : State) (h : Precondition.Weakest (Imp.Sequence &c1 &c2) &q s)
-            (t : State) (k : Execution &c1 s t) (u : State) (l : Execution &c2 t u) .
-          h u (Execution.sequence &c1 &c2 s t u k l))
-        (Derivable.composition _ _ _ _ _
-          (&IH1 (Precondition.Weakest &c2 &q)) (&IH2 &q))
-        (fun (s : State) (h : &q s) . h).
-    ipso facto.
-  - intros q.
-    let proof consequent :=
-      Derivable.consequence _ _ _ _ _
-        (fun (s : State)
-            (h : Precondition.Weakest (Imp.Conditional &b &c1 &c2) &q s
-                 /\ Imp.Boolean.evaluate &b s = true) .
-          match h with
-          | Conjunction.introduction g e =>
-              fun (t : State) (k : Execution &c1 s t) .
-                g t (Execution.consequent &b &c1 &c2 s t e k)
-          end)
-        (&IH1 &q)
-        (fun (s : State) (h : &q s) . h).
-    let proof alternative :=
-      Derivable.consequence _ _ _ _ _
-        (fun (s : State)
-            (h : Precondition.Weakest (Imp.Conditional &b &c1 &c2) &q s
-                 /\ Imp.Boolean.evaluate &b s = false) .
-          match h with
-          | Conjunction.introduction g e =>
-              fun (t : State) (k : Execution &c2 s t) .
-                g t (Execution.alternative &b &c1 &c2 s t e k)
-          end)
-        (&IH2 &q)
-        (fun (s : State) (h : &q s) . h).
-    ipso (Derivable.conditional _ _ _ _ _ &consequent &alternative).
-  - intros q.
-    let invariant := Precondition.Weakest (Imp.While &b &c1) &q.
-    let proof body :=
-      Derivable.consequence _ _ _ _ _
-        (fun (s : State) (h : &invariant s /\ Imp.Boolean.evaluate &b s = true) .
-          match h with
-          | Conjunction.introduction g e =>
-              fun (t : State) (k : Execution &c1 s t) (u : State)
-                  (l : Execution (Imp.While &b &c1) t u) .
-                g u (Execution.iteration &b &c1 s t u e k l)
-          end)
-        (&IH &invariant)
-        (fun (s : State) (h : &invariant s) . h).
-    let proof facto :=
-      Derivable.consequence _ _ _ _ _
-        (fun (s : State) (h : &invariant s) . h)
-        (Derivable.iteration _ _ _ &body)
-        (fun (s : State) (h : &invariant s /\ Imp.Boolean.evaluate &b s = false) .
-          match h with
-          | Conjunction.introduction g e => g s (Execution.exit &b &c1 s e)
-          end).
-    ipso facto.
-Qed.
-
-End weakest. (* Imp.Hoare.precondition.weakest *)
-
-End precondition. (* Imp.Hoare.precondition *)
-
-(* Every triple that holds is given by the rules. *)
-(* Imp.Hoare.completeness *)
-Theorem completeness
-  : forall (p : Assertion) (c : Imp) (q : Assertion), {{ p }} c {{ q }} -> Derivable p c q.
-Proof.
-  intros p c q h.
-  let proof w := modus aequans (precondition.weakest.characterization &p &c &q), &h.
-  let proof facto :=
-    Derivable.consequence _ _ _ _ _
-      &w (precondition.weakest.derivability &c &q) (fun (s : State) (g : &q s) . g).
-  ipso facto.
-Qed.
-
 Module Annotated. (* Imp.Hoare.Annotated *)
 
 (* A program whose loops carry their invariants, from which the precondition
@@ -1250,10 +1007,12 @@ Fixpoint Conditions (c : Annotated) (q : Assertion) : Prop :=
       /\ (forall (s : State), i s /\ Imp.Boolean.evaluate b s = false -> q s)
   end.
 
-Module conditions. (* Imp.Hoare.Annotated.conditions *)
+Module Law. (* Imp.Hoare.Annotated.Law *)
+
+Module conditions. (* Imp.Hoare.Annotated.Law.conditions *)
 
 (* When the conditions hold, the rules give the computed precondition. *)
-(* Imp.Hoare.Annotated.conditions.soundness *)
+(* Imp.Hoare.Annotated.Law.conditions.soundness *)
 Theorem soundness
   : forall (c : Annotated) (q : Assertion),
       Conditions c q -> Derivable (Precondition c q) (erase c) q.
@@ -1309,11 +1068,264 @@ Proof.
     ipso facto.
 Qed.
 
-End conditions. (* Imp.Hoare.Annotated.conditions *)
+End conditions. (* Imp.Hoare.Annotated.Law.conditions *)
+
+End Law. (* Imp.Hoare.Annotated.Law *)
 
 End Annotated. (* Imp.Hoare.Annotated *)
 
 Abbreviation Annotated := Annotated.T.
+
+Module Law. (* Imp.Hoare.Law *)
+
+(* Every triple the rules give holds. *)
+(* Imp.Hoare.Law.soundness *)
+Theorem soundness
+  : forall (p : Assertion) (c : Imp) (q : Assertion), Derivable p c q -> {{ p }} c {{ q }}.
+Proof.
+  intros p c q h.
+  (* A loop run from a state where [p] holds stops where [p] holds and the
+   * test fails, if its body keeps [p].
+   *)
+  lemma loop
+    : forall (p : Assertion) (x : Imp) (s : State) (t : State),
+        Execution x s t
+        -> match x with
+           | Imp.While b d =>
+               (forall (u : State) (v : State),
+                  p u /\ Imp.Boolean.evaluate b u = true -> Execution d u v -> p v)
+               -> p s -> p t /\ Imp.Boolean.evaluate b t = false
+           | _ => Verum
+           end.
+  {
+    intros r x s t k.
+    let proof facto :=
+      Execution.induction
+        (fun (y : Imp) (u : State) (v : State) .
+          match y with
+          | Imp.While b d =>
+              (forall (u' : State) (v' : State),
+                 &r u' /\ Imp.Boolean.evaluate b u' = true -> Execution d u' v' -> &r v')
+              -> &r u -> &r v /\ Imp.Boolean.evaluate b v = false
+          | _ => Verum
+          end)
+        (fun (u : State) . I)
+        (fun (y : Nat0) (a : Arithmetic) (u : State) . I)
+        (fun (c : Imp) (d : Imp) (u : State) (v : State) (w : State) _ _ _ _ . I)
+        (fun (b : Boolean) (c : Imp) (d : Imp) (u : State) (v : State) _ _ _ . I)
+        (fun (b : Boolean) (c : Imp) (d : Imp) (u : State) (v : State) _ _ _ . I)
+        (fun (b : Boolean) (d : Imp) (u : State) (e : Imp.Boolean.evaluate b u = false)
+            _ (g : &r u) .
+          conjoin g, e)
+        (fun (b : Boolean) (d : Imp) (u : State) (v : State) (w : State)
+            (e : Imp.Boolean.evaluate b u = true) (j : Execution d u v) _ _
+            (IH : (forall (u' : State) (v' : State),
+                     &r u' /\ Imp.Boolean.evaluate b u' = true -> Execution d u' v' -> &r v')
+                  -> &r v -> &r w /\ Imp.Boolean.evaluate b w = false)
+            (body : forall (u' : State) (v' : State),
+                      &r u' /\ Imp.Boolean.evaluate b u' = true -> Execution d u' v' -> &r v')
+            (g : &r u) .
+          IH body (body u v (conjoin g, e) j))
+        &x &s &t &k.
+    ipso facto.
+  }
+  lemma at_skip : forall (p : Assertion), {{ p }} Imp.Skip {{ p }}.
+  {
+    intros r s t g k.
+    let proof e : &t = &s := Imp.Law.execution_inversion Imp.Skip &s &t &k.
+    leibniz &e in |- *.
+    ipso &g.
+  }
+  lemma at_assignment
+    : forall (q : Assertion) (x : Nat0) (a : Arithmetic),
+        {{ fun (s : State) .
+             q (Assignment.McCarthy.store s [x := Imp.Arithmetic.evaluate a s]%assignment) }}
+          (Imp.Assignment x a)
+        {{ q }}.
+  {
+    intros r x a s t g k.
+    let proof e
+      : &t = Assignment.McCarthy.store &s [&x := Imp.Arithmetic.evaluate &a &s]%assignment
+      := Imp.Law.execution_inversion (Imp.Assignment &x &a) &s &t &k.
+    leibniz &e in |- *.
+    ipso &g.
+  }
+  lemma at_composition
+    : forall (p : Assertion) (q : Assertion) (r : Assertion) (c : Imp) (d : Imp),
+        Derivable p c q -> {{ p }} c {{ q }} -> Derivable q d r -> {{ q }} d {{ r }}
+        -> {{ p }} (Imp.Sequence c d) {{ r }}.
+  {
+    intros p' q' r c' d k IHc l IHd s t g j.
+    let proof i := Imp.Law.execution_inversion (Imp.Sequence &c' &d) &s &t &j.
+    match &i with | w m end.
+    match &m with | m1 m2 end.
+    ipso (&IHd &w &t (&IHc &s &w &g &m1) &m2).
+  }
+  lemma at_conditional
+    : forall (p : Assertion) (q : Assertion) (b : Boolean) (c : Imp) (d : Imp),
+        Derivable (fun (s : State) . p s /\ Imp.Boolean.evaluate b s = true) c q
+        -> {{ fun (s : State) . p s /\ Imp.Boolean.evaluate b s = true }} c {{ q }}
+        -> Derivable (fun (s : State) . p s /\ Imp.Boolean.evaluate b s = false) d q
+        -> {{ fun (s : State) . p s /\ Imp.Boolean.evaluate b s = false }} d {{ q }}
+        -> {{ p }} (Imp.Conditional b c d) {{ q }}.
+  {
+    intros p' q' b c' d k IHc l IHd s t g j.
+    let proof i := Imp.Law.execution_inversion (Imp.Conditional &b &c' &d) &s &t &j.
+    match &i with | i1 | i2 end.
+    - match &i1 with | e m end.
+      ipso (&IHc &s &t (conjoin &g, &e) &m).
+    - match &i2 with | e m end.
+      ipso (&IHd &s &t (conjoin &g, &e) &m).
+  }
+  lemma at_iteration
+    : forall (p : Assertion) (b : Boolean) (c : Imp),
+        Derivable (fun (s : State) . p s /\ Imp.Boolean.evaluate b s = true) c p
+        -> {{ fun (s : State) . p s /\ Imp.Boolean.evaluate b s = true }} c {{ p }}
+        -> {{ p }} (Imp.While b c) {{ fun (s : State) . p s /\ Imp.Boolean.evaluate b s = false }}.
+  {
+    intros p' b c' k IH s t g j.
+    ipso (&loop &p' (Imp.While &b &c') &s &t &j &IH &g).
+  }
+  lemma at_consequence
+    : forall (p : Assertion) (p' : Assertion) (q : Assertion) (q' : Assertion) (c : Imp),
+        (forall (s : State), p' s -> p s) -> Derivable p c q -> {{ p }} c {{ q }}
+        -> (forall (s : State), q s -> q' s) -> {{ p' }} c {{ q' }}.
+  {
+    intros p' p'' q' q'' c' f k IH l s t g j.
+    ipso (&l &t (&IH &s &t (&f &s &g) &j)).
+  }
+  let proof facto :=
+    Derivable.induction
+      (fun (p' : Assertion) (c' : Imp) (q' : Assertion) . ({{ p' }} c' {{ q' }}))
+      &at_skip &at_assignment &at_composition &at_conditional &at_iteration &at_consequence
+      &p &c &q &h.
+  ipso facto.
+Qed.
+
+Module precondition. (* Imp.Hoare.Law.precondition *)
+
+Module weakest. (* Imp.Hoare.Law.precondition.weakest *)
+
+(* A precondition makes a triple valid exactly when it implies the weakest one. *)
+(* Imp.Hoare.Law.precondition.weakest.characterization *)
+Theorem characterization
+  : forall (p : Assertion) (c : Imp) (q : Assertion),
+      {{ p }} c {{ q }} <-> (forall (s : State), p s -> Precondition.Weakest c q s).
+Proof.
+  intros p c q.
+  divide et impera.
+  - intros h s g t k.
+    ipso (&h &s &t &g &k).
+  - intros h s t g k.
+    ipso (&h &s &g &t &k).
+Qed.
+
+(* The rules give every program and postcondition the weakest precondition. *)
+(* Imp.Hoare.Law.precondition.weakest.derivability *)
+Theorem derivability
+  : forall (c : Imp) (q : Assertion), Derivable (Precondition.Weakest c q) c q.
+Proof.
+  intros c.
+  match &c with
+  | Skip
+  | Assignment x a
+  | Sequence (c1 by IH1) (c2 by IH2)
+  | Conditional b (c1 by IH1) (c2 by IH2)
+  | While b (c1 by IH)
+  end per Imp.induction.
+  - intros q.
+    let proof facto :=
+      Derivable.consequence _ _ _ _ _
+        (fun (s : State) (h : Precondition.Weakest Imp.Skip &q s) . h s (Execution.skip s))
+        (Derivable.skip &q)
+        (fun (s : State) (h : &q s) . h).
+    ipso facto.
+  - intros q.
+    let proof facto :=
+      Derivable.consequence _ _ _ _ _
+        (fun (s : State) (h : Precondition.Weakest (Imp.Assignment &x &a) &q s) .
+          h _ (Execution.assignment &x &a s))
+        (Derivable.assignment &q &x &a)
+        (fun (s : State) (h : &q s) . h).
+    ipso facto.
+  - intros q.
+    let proof facto :=
+      Derivable.consequence _ _ _ _ _
+        (fun (s : State) (h : Precondition.Weakest (Imp.Sequence &c1 &c2) &q s)
+            (t : State) (k : Execution &c1 s t) (u : State) (l : Execution &c2 t u) .
+          h u (Execution.sequence &c1 &c2 s t u k l))
+        (Derivable.composition _ _ _ _ _
+          (&IH1 (Precondition.Weakest &c2 &q)) (&IH2 &q))
+        (fun (s : State) (h : &q s) . h).
+    ipso facto.
+  - intros q.
+    let proof consequent :=
+      Derivable.consequence _ _ _ _ _
+        (fun (s : State)
+            (h : Precondition.Weakest (Imp.Conditional &b &c1 &c2) &q s
+                 /\ Imp.Boolean.evaluate &b s = true) .
+          match h with
+          | Conjunction.introduction g e =>
+              fun (t : State) (k : Execution &c1 s t) .
+                g t (Execution.consequent &b &c1 &c2 s t e k)
+          end)
+        (&IH1 &q)
+        (fun (s : State) (h : &q s) . h).
+    let proof alternative :=
+      Derivable.consequence _ _ _ _ _
+        (fun (s : State)
+            (h : Precondition.Weakest (Imp.Conditional &b &c1 &c2) &q s
+                 /\ Imp.Boolean.evaluate &b s = false) .
+          match h with
+          | Conjunction.introduction g e =>
+              fun (t : State) (k : Execution &c2 s t) .
+                g t (Execution.alternative &b &c1 &c2 s t e k)
+          end)
+        (&IH2 &q)
+        (fun (s : State) (h : &q s) . h).
+    ipso (Derivable.conditional _ _ _ _ _ &consequent &alternative).
+  - intros q.
+    let invariant := Precondition.Weakest (Imp.While &b &c1) &q.
+    let proof body :=
+      Derivable.consequence _ _ _ _ _
+        (fun (s : State) (h : &invariant s /\ Imp.Boolean.evaluate &b s = true) .
+          match h with
+          | Conjunction.introduction g e =>
+              fun (t : State) (k : Execution &c1 s t) (u : State)
+                  (l : Execution (Imp.While &b &c1) t u) .
+                g u (Execution.iteration &b &c1 s t u e k l)
+          end)
+        (&IH &invariant)
+        (fun (s : State) (h : &invariant s) . h).
+    let proof facto :=
+      Derivable.consequence _ _ _ _ _
+        (fun (s : State) (h : &invariant s) . h)
+        (Derivable.iteration _ _ _ &body)
+        (fun (s : State) (h : &invariant s /\ Imp.Boolean.evaluate &b s = false) .
+          match h with
+          | Conjunction.introduction g e => g s (Execution.exit &b &c1 s e)
+          end).
+    ipso facto.
+Qed.
+
+End weakest. (* Imp.Hoare.Law.precondition.weakest *)
+
+End precondition. (* Imp.Hoare.Law.precondition *)
+
+(* Every triple that holds is given by the rules. *)
+(* Imp.Hoare.Law.completeness *)
+Theorem completeness
+  : forall (p : Assertion) (c : Imp) (q : Assertion), {{ p }} c {{ q }} -> Derivable p c q.
+Proof.
+  intros p c q h.
+  let proof w := modus aequans (precondition.weakest.characterization &p &c &q), &h.
+  let proof facto :=
+    Derivable.consequence _ _ _ _ _
+      &w (precondition.weakest.derivability &c &q) (fun (s : State) (g : &q s) . g).
+  ipso facto.
+Qed.
+
+End Law. (* Imp.Hoare.Law *)
 
 End Hoare. (* Imp.Hoare *)
 

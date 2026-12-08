@@ -7,6 +7,7 @@ From Principia Require Export Core.All.
 From Principia Require Export Types.Base.Comparison.
 From Principia Require Export Types.Former.Option.
 From Principia Require Export Types.Number.Nat.
+From Principia Require Export Types.Number.Nat.Fast.
 From Principia Require Export Types.Typeclass.Ordered.
 
 From Principia Require Export Coding.Calendar.Gregorian.All.

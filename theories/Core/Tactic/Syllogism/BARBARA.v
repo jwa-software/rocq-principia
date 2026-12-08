@@ -32,13 +32,13 @@ From Ltac2 Require Control Std.
  *)
 
 (* The level is reserved in [Core.Notations]; only the meaning belongs here. *)
-Notation "'barbara' Hmp , Hsm" := (Syllogism.Barbara Hmp Hsm)
+Notation "'barbara' Hmp , Hsm" := (Syllogism.Law.Barbara Hmp Hsm)
   (only parsing).
 
 Ltac2 Notation "barbara" hmp(preterm) "," hsm(preterm) "|-" p(intropattern) :=
   Control.enter (fun () =>
     Local.check_preterms "barbara" [hmp; hsm];
     Std.specialize
-      (Local.elaborate preterm:(Syllogism.Barbara $preterm:hmp $preterm:hsm), Std.NoBindings)
+      (Local.elaborate preterm:(Syllogism.Law.Barbara $preterm:hmp $preterm:hsm), Std.NoBindings)
       (Some p)).
 

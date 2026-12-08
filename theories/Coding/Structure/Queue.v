@@ -4,12 +4,13 @@
 
 From Principia Require Import Core.All.
 From Principia Require Import Types.Collection.List.
-From Principia Require Import Types.Collection.Tree.
+From Principia Require Import Types.Collection.Tree.Heap.
 From Principia Require Import Types.Former.Assert.
 From Principia Require Import Types.Former.Option.
 From Principia Require Import Types.Former.Product.
 From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat0.
+From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Iterable.
@@ -125,128 +126,6 @@ Definition member := fun {A : Type} {C : Comparable A} (a : A) (q : Queue A) .
 
 End test. (* Queue.test *)
 
-Module empty. (* Queue.empty *)
-
-(* Queue.empty.conversion *)
-Theorem conversion : forall {A : Type}, convert.into.list (@empty A) = [].
-Proof.
-  intros A.
-  quod idem est.
-Qed.
-
-End empty. (* Queue.empty *)
-
-Module balancing. (* Queue.balancing *)
-
-(* Queue.balancing.conversion *)
-Theorem conversion
-  : forall {A : Type} (q : Queue A), convert.into.list (balance q) = convert.into.list q.
-Proof.
-  intros A q.
-  match &q with | front rear end.
-  match &front with | | a front' end.
-  - simpl in |- *.
-    simpl List.reverse.fast at 2 in |- *.
-    simpl in |- *.
-    leibniz (List.concatenation.right.identity (List.reverse.fast &rear)) in |- *.
-    quod idem est.
-  - quod idem est.
-Qed.
-
-End balancing. (* Queue.balancing *)
-
-Module pushing. (* Queue.pushing *)
-
-(* Queue.pushing.conversion *)
-Theorem conversion
-  : forall {A : Type} (a : A) (q : Queue A),
-      convert.into.list (push a q) = List.append (convert.into.list q) a.
-Proof.
-  intros A a q.
-  match &q with | front rear end.
-  let proof e : push &a (Queue.introduction &front &rear)
-                  = balance (Queue.introduction &front (&a :: &rear))
-    := Identity.reflexivity _.
-  leibniz &e in |- *.
-  leibniz (balancing.conversion (Queue.introduction &front (&a :: &rear))) in |- *.
-  simpl in |- *.
-  leibniz
-    (List.reversal.fast.specification (&a :: &rear)),
-    (List.reversal.fast.specification &rear)
-    in |- *.
-  simpl in |- *.
-  simpl List.append in |- *.
-  leibniz (List.concatenation.associativity &front (List.reverse &rear) (&a :: [])) in |- *.
-  quod idem est.
-Qed.
-
-End pushing. (* Queue.pushing *)
-
-Module popping. (* Queue.popping *)
-
-(* Queue.popping.conversion *)
-Theorem conversion
-  : forall {A : Type} (q : Queue A),
-      Option.map (Product.map.second convert.into.list) (pop q)
-      = List.pop (convert.into.list q).
-Proof.
-  intros A q.
-  match &q with | front rear end.
-  match &front with | | a front' end.
-  - simpl in |- *.
-    match (List.reverse.fast &rear) with | | a front end.
-    + quod idem est.
-    + simpl in |- *.
-      simpl List.reverse.fast in |- *.
-      simpl in |- *.
-      leibniz (List.concatenation.right.identity &front) in |- *.
-      quod idem est.
-  - (* [simpl] would open [balance] too, so the two steps before it are stated. *)
-    let proof e
-      : Option.map (Product.map.second convert.into.list)
-          (pop (Queue.introduction (&a :: &front') &rear))
-        = Some (&a, convert.into.list (balance (Queue.introduction &front' &rear)))
-      := Identity.reflexivity _.
-    leibniz &e in |- *.
-    leibniz (balancing.conversion (Queue.introduction &front' &rear)) in |- *.
-    quod idem est.
-Qed.
-
-End popping. (* Queue.popping *)
-
-(* The laws of [top]. *)
-Module retrieval. (* Queue.retrieval *)
-
-(* Queue.retrieval.conversion *)
-Theorem conversion
-  : forall {A : Type} (q : Queue A), top q = List.head (convert.into.list q).
-Proof.
-  intros A q.
-  match &q with | front rear end.
-  match &front with | | a front' end.
-  - quod idem est.
-  - quod idem est.
-Qed.
-
-End retrieval. (* Queue.retrieval *)
-
-Module membership. (* Queue.membership *)
-
-(* Queue.membership.reflection *)
-Theorem reflection
-  : forall {A : Type} {C : Comparable A} (a : A) (q : Queue A),
-      Assert (test.member a q) <-> Contains a q.
-Proof.
-  intros A C a q.
-  simpl test.member, Contains in |- *.
-  ipso (List.membership.reflection &a (convert.into.list &q)).
-Qed.
-
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Queue.membership.reflection) :: known ().
-
-End membership. (* Queue.membership *)
-
 (* A queue walks as the list of its elements in the order [pop] takes them. *)
 Instance Queue_iterable
   : forall {A : Type}, Iterable (Queue A) A :=
@@ -255,19 +134,6 @@ Instance Queue_iterable
       ; Iterable.seed := fun (q : Queue A) . convert.into.list q
       ; Iterable.iterator :=
           {| Iterator.next := fun (l : List A) . List.pop l ; Iterator.wf := List.wf |} |}).
-
-Module iteration. (* Queue.iteration *)
-
-(* Queue.iteration.specification *)
-Theorem specification
-  : forall {A : Type} (q : Queue A),
-      List.convert.from.iterator (Iterable.seed q) = convert.into.list q.
-Proof.
-  intros A q.
-  ipso (List.conversion.iterator.identity (convert.into.list &q)).
-Qed.
-
-End iteration. (* Queue.iteration *)
 
 (* [DE] is the double-ended queue, the deque: a front list and a rear list,
  * held reversed, so that both ends are reached at a head.
@@ -419,22 +285,33 @@ Definition member := fun {A : Type} {C : Comparable A} (a : A) (d : DE A) .
 
 End test. (* Queue.DE.test *)
 
-Module empty. (* Queue.DE.empty *)
+(* A deque walks as the list of its elements from the front end to the rear end. *)
+Instance Queue_DE_iterable
+  : forall {A : Type}, Iterable (DE A) A :=
+  fun (A : Type) .
+    ({| Iterable.State := List A
+      ; Iterable.seed := fun (d : DE A) . convert.into.list d
+      ; Iterable.iterator :=
+          {| Iterator.next := fun (l : List A) . List.pop l ; Iterator.wf := List.wf |} |}).
 
-(* Queue.DE.empty.conversion *)
+Module Law. (* Queue.DE.Law *)
+
+Module empty. (* Queue.DE.Law.empty *)
+
+(* Queue.DE.Law.empty.conversion *)
 Theorem conversion : forall {A : Type}, convert.into.list (@empty A) = [].
 Proof.
   intros A.
   quod idem est.
 Qed.
 
-End empty. (* Queue.DE.empty *)
+End empty. (* Queue.DE.Law.empty *)
 
-Module balancing. (* Queue.DE.balancing *)
+Module balancing. (* Queue.DE.Law.balancing *)
 
-Module rear. (* Queue.DE.balancing.rear *)
+Module rear. (* Queue.DE.Law.balancing.rear *)
 
-(* Queue.DE.balancing.rear.conversion *)
+(* Queue.DE.Law.balancing.rear.conversion *)
 Lemma conversion
   : forall {A : Type} (k : Nat0.Fast) (l : List A),
       convert.into.list (DE.introduction (List.reverse.fast (List.drop k l)) (List.take k l))
@@ -443,21 +320,21 @@ Proof.
   intros A k l.
   simpl in |- *.
   leibniz
-    (List.reversal.fast.specification (List.drop &k &l)),
-    (List.reversal.fast.specification (List.take &k &l)),
-    (List.reversal.fast.specification &l)
+    (List.Law.reversal.fast.specification (List.drop &k &l)),
+    (List.Law.reversal.fast.specification (List.take &k &l)),
+    (List.Law.reversal.fast.specification &l)
     in |- *.
   let proof r
-    := List.reversal.antidistributivity.over.concatenation (List.take &k &l) (List.drop &k &l).
-  leibniz (List.splitting.decomposition &l &k) in &r.
+    := List.Law.reversal.antidistributivity.over.concatenation (List.take &k &l) (List.drop &k &l).
+  leibniz (List.Law.splitting.decomposition &l &k) in &r.
   ipso &r.
 Qed.
 
-End rear. (* Queue.DE.balancing.rear *)
+End rear. (* Queue.DE.Law.balancing.rear *)
 
-Module front. (* Queue.DE.balancing.front *)
+Module front. (* Queue.DE.Law.balancing.front *)
 
-(* Queue.DE.balancing.front.conversion *)
+(* Queue.DE.Law.balancing.front.conversion *)
 Lemma conversion
   : forall {A : Type} (k : Nat0.Fast) (l : List A),
       convert.into.list (DE.introduction (List.take k l) (List.reverse.fast (List.drop k l)))
@@ -466,16 +343,16 @@ Proof.
   intros A k l.
   simpl in |- *.
   let proof z : List.reverse.fast (@List.Nil &A) = [] := Identity.reflexivity _.
-  leibniz &z, (List.concatenation.right.identity &l) in |- *.
-  leibniz (List.reversal.fast.specification (List.drop &k &l)) in |- *.
-  leibniz (List.reversal.fast.specification (List.reverse (List.drop &k &l))) in |- *.
-  leibniz (List.reversal.involution (List.drop &k &l)) in |- *.
-  ipso (List.splitting.decomposition &l &k).
+  leibniz &z, (List.Law.concatenation.right.identity &l) in |- *.
+  leibniz (List.Law.reversal.fast.specification (List.drop &k &l)) in |- *.
+  leibniz (List.Law.reversal.fast.specification (List.reverse (List.drop &k &l))) in |- *.
+  leibniz (List.Law.reversal.involution (List.drop &k &l)) in |- *.
+  ipso (List.Law.splitting.decomposition &l &k).
 Qed.
 
-End front. (* Queue.DE.balancing.front *)
+End front. (* Queue.DE.Law.balancing.front *)
 
-(* Queue.DE.balancing.conversion *)
+(* Queue.DE.Law.balancing.conversion *)
 Theorem conversion
   : forall {A : Type} (d : DE A), convert.into.list (balance d) = convert.into.list d.
 Proof.
@@ -494,13 +371,13 @@ Proof.
       * quod idem est.
 Qed.
 
-End balancing. (* Queue.DE.balancing *)
+End balancing. (* Queue.DE.Law.balancing *)
 
-Module pushing. (* Queue.DE.pushing *)
+Module pushing. (* Queue.DE.Law.pushing *)
 
-Module front. (* Queue.DE.pushing.front *)
+Module front. (* Queue.DE.Law.pushing.front *)
 
-(* Queue.DE.pushing.front.conversion *)
+(* Queue.DE.Law.pushing.front.conversion *)
 Theorem conversion
   : forall {A : Type} (a : A) (d : DE A),
       convert.into.list (push.front a d) = a :: convert.into.list d.
@@ -514,11 +391,11 @@ Proof.
   quod idem est.
 Qed.
 
-End front. (* Queue.DE.pushing.front *)
+End front. (* Queue.DE.Law.pushing.front *)
 
-Module rear. (* Queue.DE.pushing.rear *)
+Module rear. (* Queue.DE.Law.pushing.rear *)
 
-(* Queue.DE.pushing.rear.conversion *)
+(* Queue.DE.Law.pushing.rear.conversion *)
 Theorem conversion
   : forall {A : Type} (a : A) (d : DE A),
       convert.into.list (push.rear a d) = List.append (convert.into.list d) a.
@@ -531,24 +408,24 @@ Proof.
   leibniz (balancing.conversion (DE.introduction &f (&a :: &r))) in |- *.
   simpl in |- *.
   leibniz
-    (List.reversal.fast.specification (&a :: &r)),
-    (List.reversal.fast.specification &r)
+    (List.Law.reversal.fast.specification (&a :: &r)),
+    (List.Law.reversal.fast.specification &r)
     in |- *.
   simpl in |- *.
   simpl List.append in |- *.
-  leibniz (List.concatenation.associativity &f (List.reverse &r) (&a :: [])) in |- *.
+  leibniz (List.Law.concatenation.associativity &f (List.reverse &r) (&a :: [])) in |- *.
   quod idem est.
 Qed.
 
-End rear. (* Queue.DE.pushing.rear *)
+End rear. (* Queue.DE.Law.pushing.rear *)
 
-End pushing. (* Queue.DE.pushing *)
+End pushing. (* Queue.DE.Law.pushing *)
 
-Module popping. (* Queue.DE.popping *)
+Module popping. (* Queue.DE.Law.popping *)
 
-Module front. (* Queue.DE.popping.front *)
+Module front. (* Queue.DE.Law.popping.front *)
 
-(* Queue.DE.popping.front.conversion *)
+(* Queue.DE.Law.popping.front.conversion *)
 Theorem conversion
   : forall {A : Type} (d : DE A),
       Option.map (Product.map.second convert.into.list) (pop.front d)
@@ -578,7 +455,7 @@ Proof.
       leibniz (balancing.conversion (DE.introduction &f [])) in |- *.
       simpl in |- *.
       let proof z : List.reverse.fast (@List.Nil &A) = [] := Identity.reflexivity _.
-      leibniz &z, (List.concatenation.right.identity &f) in |- *.
+      leibniz &z, (List.Law.concatenation.right.identity &f) in |- *.
       quod idem est.
   - let proof g
       : Option.map (Product.map.second convert.into.list)
@@ -590,12 +467,12 @@ Proof.
     quod idem est.
 Qed.
 
-End front. (* Queue.DE.popping.front *)
+End front. (* Queue.DE.Law.popping.front *)
 
-Module rear. (* Queue.DE.popping.rear *)
+Module rear. (* Queue.DE.Law.popping.rear *)
 
 (* The rear end is the front end of the reversed list. *)
-(* Queue.DE.popping.rear.conversion *)
+(* Queue.DE.Law.popping.rear.conversion *)
 Theorem conversion
   : forall {A : Type} (d : DE A),
       Option.map
@@ -616,8 +493,8 @@ Proof.
     let proof e' : convert.into.list (DE.introduction &f []) = &f ++ List.reverse.fast []
       := Identity.reflexivity _.
     let proof z : List.reverse.fast (@List.Nil &A) = [] := Identity.reflexivity _.
-    leibniz &e, &e', &z, (List.concatenation.right.identity &f) in |- *.
-    leibniz (List.reversal.fast.specification &f) in |- *.
+    leibniz &e, &e', &z, (List.Law.concatenation.right.identity &f) in |- *.
+    leibniz (List.Law.reversal.fast.specification &f) in |- *.
     match (List.reverse &f) with | | a r end.
     + quod idem est.
     + let proof g
@@ -629,7 +506,7 @@ Proof.
       leibniz &g in |- *.
       leibniz (balancing.conversion (DE.introduction [] &r)) in |- *.
       simpl in |- *.
-      leibniz (List.reversal.fast.specification &r), (List.reversal.involution &r) in |- *.
+      leibniz (List.Law.reversal.fast.specification &r), (List.Law.reversal.involution &r) in |- *.
       quod idem est.
   - let proof g
       : Option.map
@@ -646,34 +523,34 @@ Proof.
       := Identity.reflexivity _.
     leibniz &h, &h' in |- *.
     leibniz
-      (List.reversal.fast.specification &r'),
-      (List.reversal.fast.specification (&a :: &r'))
+      (List.Law.reversal.fast.specification &r'),
+      (List.Law.reversal.fast.specification (&a :: &r'))
       in |- *.
-    leibniz (List.reversal.antidistributivity.over.concatenation &f (List.reverse &r')) in |- *.
+    leibniz (List.Law.reversal.antidistributivity.over.concatenation &f (List.reverse &r')) in |- *.
     let proof s : List.reverse (&a :: &r') = List.append (List.reverse &r') &a
       := Identity.reflexivity _.
     leibniz &s in |- *.
     leibniz
-      (List.reversal.antidistributivity.over.concatenation
+      (List.Law.reversal.antidistributivity.over.concatenation
         &f (List.append (List.reverse &r') &a))
       in |- *.
-    leibniz (List.appending.reversal (List.reverse &r') &a) in |- *.
-    leibniz (List.reversal.involution &r') in |- *.
+    leibniz (List.Law.appending.reversal (List.reverse &r') &a) in |- *.
+    leibniz (List.Law.reversal.involution &r') in |- *.
     quod idem est.
 Qed.
 
-End rear. (* Queue.DE.popping.rear *)
+End rear. (* Queue.DE.Law.popping.rear *)
 
-End popping. (* Queue.DE.popping *)
+End popping. (* Queue.DE.Law.popping *)
 
 (* The laws of [top.front] and [top.rear], under a noun of their own since
  * [top] names the module of those two operations.
  *)
-Module retrieval. (* Queue.DE.retrieval *)
+Module retrieval. (* Queue.DE.Law.retrieval *)
 
-Module front. (* Queue.DE.retrieval.front *)
+Module front. (* Queue.DE.Law.retrieval.front *)
 
-(* Queue.DE.retrieval.front.conversion *)
+(* Queue.DE.Law.retrieval.front.conversion *)
 Theorem conversion
   : forall {A : Type} (d : DE A), top.front d = List.head (convert.into.list d).
 Proof.
@@ -684,11 +561,11 @@ Proof.
   - quod idem est.
 Qed.
 
-End front. (* Queue.DE.retrieval.front *)
+End front. (* Queue.DE.Law.retrieval.front *)
 
-Module rear. (* Queue.DE.retrieval.rear *)
+Module rear. (* Queue.DE.Law.retrieval.rear *)
 
-(* Queue.DE.retrieval.rear.conversion *)
+(* Queue.DE.Law.retrieval.rear.conversion *)
 Theorem conversion
   : forall {A : Type} (d : DE A), top.rear d = List.last (convert.into.list d).
 Proof.
@@ -701,8 +578,8 @@ Proof.
     let proof e' : convert.into.list (DE.introduction &f []) = &f ++ List.reverse.fast []
       := Identity.reflexivity _.
     let proof z : List.reverse.fast (@List.Nil &A) = [] := Identity.reflexivity _.
-    leibniz &e, &e', &z, (List.concatenation.right.identity &f) in |- *.
-    leibniz (List.reversal.fast.specification &f) in |- *.
+    leibniz &e, &e', &z, (List.Law.concatenation.right.identity &f) in |- *.
+    leibniz (List.Law.reversal.fast.specification &f) in |- *.
     quod idem est.
   - let proof e : top.rear (DE.introduction &f (&a :: &r')) = Some &a
       := Identity.reflexivity _.
@@ -711,58 +588,51 @@ Proof.
       := Identity.reflexivity _.
     let proof s : List.reverse (&a :: &r') = List.append (List.reverse &r') &a
       := Identity.reflexivity _.
-    leibniz &e, &e', (List.reversal.fast.specification (&a :: &r')), &s in |- *.
-    leibniz (List.reversal.fast.specification (&f ++ List.append (List.reverse &r') &a)) in |- *.
+    leibniz &e, &e', (List.Law.reversal.fast.specification (&a :: &r')), &s in |- *.
+    leibniz (List.Law.reversal.fast.specification (&f ++ List.append (List.reverse &r') &a)) in |- *.
     leibniz
-      (List.reversal.antidistributivity.over.concatenation
+      (List.Law.reversal.antidistributivity.over.concatenation
         &f (List.append (List.reverse &r') &a))
       in |- *.
-    leibniz (List.appending.reversal (List.reverse &r') &a) in |- *.
+    leibniz (List.Law.appending.reversal (List.reverse &r') &a) in |- *.
     quod idem est.
 Qed.
 
-End rear. (* Queue.DE.retrieval.rear *)
+End rear. (* Queue.DE.Law.retrieval.rear *)
 
-End retrieval. (* Queue.DE.retrieval *)
+End retrieval. (* Queue.DE.Law.retrieval *)
 
-Module membership. (* Queue.DE.membership *)
+Module membership. (* Queue.DE.Law.membership *)
 
-(* Queue.DE.membership.reflection *)
+(* Queue.DE.Law.membership.reflection *)
 Theorem reflection
   : forall {A : Type} {C : Comparable A} (a : A) (d : DE A),
       Assert (test.member a d) <-> Contains a d.
 Proof.
   intros A C a d.
   simpl test.member, Contains in |- *.
-  ipso (List.membership.reflection &a (convert.into.list &d)).
+  ipso (List.Law.membership.reflection &a (convert.into.list &d)).
 Qed.
 
 #[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Queue.DE.membership.reflection) :: known ().
+  fun () => constr:(@Queue.DE.Law.membership.reflection) :: known ().
 
-End membership. (* Queue.DE.membership *)
+End membership. (* Queue.DE.Law.membership *)
 
-(* A deque walks as the list of its elements from the front end to the rear end. *)
-Instance Queue_DE_iterable
-  : forall {A : Type}, Iterable (DE A) A :=
-  fun (A : Type) .
-    ({| Iterable.State := List A
-      ; Iterable.seed := fun (d : DE A) . convert.into.list d
-      ; Iterable.iterator :=
-          {| Iterator.next := fun (l : List A) . List.pop l ; Iterator.wf := List.wf |} |}).
+Module iteration. (* Queue.DE.Law.iteration *)
 
-Module iteration. (* Queue.DE.iteration *)
-
-(* Queue.DE.iteration.specification *)
+(* Queue.DE.Law.iteration.specification *)
 Theorem specification
   : forall {A : Type} (d : DE A),
       List.convert.from.iterator (Iterable.seed d) = convert.into.list d.
 Proof.
   intros A d.
-  ipso (List.conversion.iterator.identity (convert.into.list &d)).
+  ipso (List.Law.conversion.iterator.identity (convert.into.list &d)).
 Qed.
 
-End iteration. (* Queue.DE.iteration *)
+End iteration. (* Queue.DE.Law.iteration *)
+
+End Law. (* Queue.DE.Law *)
 
 End DE. (* Queue.DE *)
 
@@ -802,21 +672,164 @@ Module convert := Tree.Heap.convert. (* Queue.Priority.convert *)
 
 Module test := Tree.Heap.test. (* Queue.Priority.test *)
 
-Module quantification := Tree.Heap.quantification. (* Queue.Priority.quantification *)
-
-Module conversion := Tree.Heap.conversion. (* Queue.Priority.conversion *)
-
-Module membership := Tree.Heap.membership. (* Queue.Priority.membership *)
-
-Module construction := Tree.Heap.construction. (* Queue.Priority.construction *)
-
 Module Min := Tree.Heap.Min. (* Queue.Priority.Min *)
 
 Module Max := Tree.Heap.Max. (* Queue.Priority.Max *)
 
+Module Law. (* Queue.Priority.Law *)
+
+Module quantification := Tree.Heap.Law.quantification. (* Queue.Priority.Law.quantification *)
+
+Module conversion := Tree.Heap.Law.conversion. (* Queue.Priority.Law.conversion *)
+
+Module membership := Tree.Heap.Law.membership. (* Queue.Priority.Law.membership *)
+
+Module construction := Tree.Heap.Law.construction. (* Queue.Priority.Law.construction *)
+
+End Law. (* Queue.Priority.Law *)
+
 End Priority. (* Queue.Priority *)
 
 Abbreviation Priority := Priority.T.
+
+Module Law. (* Queue.Law *)
+
+Module empty. (* Queue.Law.empty *)
+
+(* Queue.Law.empty.conversion *)
+Theorem conversion : forall {A : Type}, convert.into.list (@empty A) = [].
+Proof.
+  intros A.
+  quod idem est.
+Qed.
+
+End empty. (* Queue.Law.empty *)
+
+Module balancing. (* Queue.Law.balancing *)
+
+(* Queue.Law.balancing.conversion *)
+Theorem conversion
+  : forall {A : Type} (q : Queue A), convert.into.list (balance q) = convert.into.list q.
+Proof.
+  intros A q.
+  match &q with | front rear end.
+  match &front with | | a front' end.
+  - simpl in |- *.
+    simpl List.reverse.fast at 2 in |- *.
+    simpl in |- *.
+    leibniz (List.Law.concatenation.right.identity (List.reverse.fast &rear)) in |- *.
+    quod idem est.
+  - quod idem est.
+Qed.
+
+End balancing. (* Queue.Law.balancing *)
+
+Module pushing. (* Queue.Law.pushing *)
+
+(* Queue.Law.pushing.conversion *)
+Theorem conversion
+  : forall {A : Type} (a : A) (q : Queue A),
+      convert.into.list (push a q) = List.append (convert.into.list q) a.
+Proof.
+  intros A a q.
+  match &q with | front rear end.
+  let proof e : push &a (Queue.introduction &front &rear)
+                  = balance (Queue.introduction &front (&a :: &rear))
+    := Identity.reflexivity _.
+  leibniz &e in |- *.
+  leibniz (balancing.conversion (Queue.introduction &front (&a :: &rear))) in |- *.
+  simpl in |- *.
+  leibniz
+    (List.Law.reversal.fast.specification (&a :: &rear)),
+    (List.Law.reversal.fast.specification &rear)
+    in |- *.
+  simpl in |- *.
+  simpl List.append in |- *.
+  leibniz (List.Law.concatenation.associativity &front (List.reverse &rear) (&a :: [])) in |- *.
+  quod idem est.
+Qed.
+
+End pushing. (* Queue.Law.pushing *)
+
+Module popping. (* Queue.Law.popping *)
+
+(* Queue.Law.popping.conversion *)
+Theorem conversion
+  : forall {A : Type} (q : Queue A),
+      Option.map (Product.map.second convert.into.list) (pop q)
+      = List.pop (convert.into.list q).
+Proof.
+  intros A q.
+  match &q with | front rear end.
+  match &front with | | a front' end.
+  - simpl in |- *.
+    match (List.reverse.fast &rear) with | | a front end.
+    + quod idem est.
+    + simpl in |- *.
+      simpl List.reverse.fast in |- *.
+      simpl in |- *.
+      leibniz (List.Law.concatenation.right.identity &front) in |- *.
+      quod idem est.
+  - (* [simpl] would open [balance] too, so the two steps before it are stated. *)
+    let proof e
+      : Option.map (Product.map.second convert.into.list)
+          (pop (Queue.introduction (&a :: &front') &rear))
+        = Some (&a, convert.into.list (balance (Queue.introduction &front' &rear)))
+      := Identity.reflexivity _.
+    leibniz &e in |- *.
+    leibniz (balancing.conversion (Queue.introduction &front' &rear)) in |- *.
+    quod idem est.
+Qed.
+
+End popping. (* Queue.Law.popping *)
+
+(* The laws of [top]. *)
+Module retrieval. (* Queue.Law.retrieval *)
+
+(* Queue.Law.retrieval.conversion *)
+Theorem conversion
+  : forall {A : Type} (q : Queue A), top q = List.head (convert.into.list q).
+Proof.
+  intros A q.
+  match &q with | front rear end.
+  match &front with | | a front' end.
+  - quod idem est.
+  - quod idem est.
+Qed.
+
+End retrieval. (* Queue.Law.retrieval *)
+
+Module membership. (* Queue.Law.membership *)
+
+(* Queue.Law.membership.reflection *)
+Theorem reflection
+  : forall {A : Type} {C : Comparable A} (a : A) (q : Queue A),
+      Assert (test.member a q) <-> Contains a q.
+Proof.
+  intros A C a q.
+  simpl test.member, Contains in |- *.
+  ipso (List.Law.membership.reflection &a (convert.into.list &q)).
+Qed.
+
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Queue.Law.membership.reflection) :: known ().
+
+End membership. (* Queue.Law.membership *)
+
+Module iteration. (* Queue.Law.iteration *)
+
+(* Queue.Law.iteration.specification *)
+Theorem specification
+  : forall {A : Type} (q : Queue A),
+      List.convert.from.iterator (Iterable.seed q) = convert.into.list q.
+Proof.
+  intros A q.
+  ipso (List.Law.conversion.iterator.identity (convert.into.list &q)).
+Qed.
+
+End iteration. (* Queue.Law.iteration *)
+
+End Law. (* Queue.Law *)
 
 End Queue. (* Queue *)
 

@@ -726,19 +726,19 @@ Ltac2 join
   | Implied p =>
       match l2 with
       | Same e => Implied (carried_up (relation_of l1) p e)
-      | Implied q => Implied constr:(@Conditional.transitivity $x $y $z $p $q)
+      | Implied q => Implied constr:(@Conditional.Law.transitivity $x $y $z $p $q)
       | Equated q =>
-          Implied constr:(@Conditional.transitivity $x $y $z $p
-                            (@Biconditional.forward.elimination $y $z $q))
+          Implied constr:(@Conditional.Law.transitivity $x $y $z $p
+                            (@Biconditional.Law.forward.elimination $y $z $q))
       | _ => apart ()
       end
   | Equated p =>
       match l2 with
       | Same e => Equated (carried_up (relation_of l1) p e)
       | Implied q =>
-          Implied constr:(@Conditional.transitivity $x $y $z
-                            (@Biconditional.forward.elimination $x $y $p) $q)
-      | Equated q => Equated constr:(@Biconditional.transitivity $x $y $z $p $q)
+          Implied constr:(@Conditional.Law.transitivity $x $y $z
+                            (@Biconditional.Law.forward.elimination $x $y $p) $q)
+      | Equated q => Equated constr:(@Biconditional.Law.transitivity $x $y $z $p $q)
       | _ => apart ()
       end
   end.
@@ -865,7 +865,7 @@ Ltac2 derive (c : constr) : constr * constr * (constr * constr) option :=
   | Some (Equated p) =>
       (constr:(@Biconditional.T $first $final), p,
         Some (constr:(forall (_ : $first), $final),
-              constr:(@Biconditional.forward.elimination $first $final $p)))
+              constr:(@Biconditional.Law.forward.elimination $first $final $p)))
   end.
 
 (* The goal closed by the chain's proof, or by the proof of the weaker

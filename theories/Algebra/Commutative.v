@@ -14,12 +14,14 @@ Class T {A : Type} (op : A -> A -> A) : Prop :=
 
 Abbreviation Commutative := T.
 
+Module Law. (* Commutative.Law *)
+
 (* Inside [left] and [right] the field is written [Commutative.commutativity],
  * so that it never reads as the law being proved.
  *)
-Module left. (* Commutative.left *)
+Module left. (* Commutative.Law.left *)
 
-(* Commutative.left.commutativity *)
+(* Commutative.Law.left.commutativity *)
 Theorem commutativity
   : forall {A : Type} {op : A -> A -> A} {S : Semi.Group op} {C : Commutative op}
       (x : A) (y : A) (z : A),
@@ -32,11 +34,11 @@ Proof.
     = &op &y (&op &x &z)   per Semi.Group.associativity &y &x &z.
 Qed.
 
-End left. (* Commutative.left *)
+End left. (* Commutative.Law.left *)
 
-Module right. (* Commutative.right *)
+Module right. (* Commutative.Law.right *)
 
-(* Commutative.right.commutativity *)
+(* Commutative.Law.right.commutativity *)
 Theorem commutativity
   : forall {A : Type} {op : A -> A -> A} {S : Semi.Group op} {C : Commutative op}
       (x : A) (y : A) (z : A),
@@ -49,10 +51,10 @@ Proof.
     = &op (&op &x &z) &y   per Semi.Group.associativity &x &z &y.
 Qed.
 
-End right. (* Commutative.right *)
+End right. (* Commutative.Law.right *)
 
 (* Four operands in two pairs trade their inner members: the medial law. *)
-(* Commutative.interchange *)
+(* Commutative.Law.interchange *)
 Theorem interchange
   : forall {A : Type} {op : A -> A -> A} {S : Semi.Group op} {C : Commutative op}
       (w : A) (x : A) (y : A) (z : A),
@@ -64,6 +66,8 @@ Proof.
     = &op &w (&op &y (&op &x &z))   per left.commutativity &x &y &z
     = &op (&op &w &y) (&op &x &z)   per Semi.Group.associativity &w &y (&op &x &z).
 Qed.
+
+End Law. (* Commutative.Law *)
 
 End Commutative. (* Commutative *)
 

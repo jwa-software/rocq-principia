@@ -89,7 +89,7 @@ In the second line, the free variable `0` of the term is `Index 1` under its bin
 
 ## The laws
 
-The laws are stated for every renaming `r`, substitution `s` and term `t`, under `Lambda.renaming` and `Lambda.substitution`:
+The laws are stated for every renaming `r`, substitution `s` and term `t`, under `Lambda.Law.renaming` and `Lambda.Law.substitution`:
 
 - **`extensionality`**: two renamings, or two substitutions, that agree at every index give the same term. A law between two of them is stated at every index, since no layer but `Axioms` has the extensionality of functions.
 - **`identity`**: `rename (fun n . n) t = t` and `substitute Index t = t`.
@@ -115,10 +115,10 @@ Compute Lambda.develop lambda<{ (lambda . 0) ((lambda . 0) 0) }>.
 
 The term is `(fun x . x) ((fun y . y) z)`, with `z` the free variable `0`. It has two redexes, and `develop` contracts both.
 
-**The Church-Rosser theorem** is `Lambda.reduction.confluence`: two reductions from one term can always be joined again.
+**The Church-Rosser theorem** is `Lambda.Law.reduction.confluence`: two reductions from one term can always be joined again.
 
 ```
-Lambda.reduction.confluence
+Lambda.Law.reduction.confluence
   : forall (t : Lambda) (u : Lambda) (v : Lambda),
       Reduction t u -> Reduction t v -> forsome (w : Lambda), Reduction u w /\ Reduction v w
 ```
@@ -154,7 +154,7 @@ Example identity
 
 `fun x . x` has the type `o -> o`. Its body `Index 0` has the type `o`, since the abstraction gives its index `0` the type `o`.
 
-**Type safety** is two laws under `Lambda.Simple.typing`:
+**Type safety** is two laws under `Lambda.Simple.Law.typing`:
 
 - **`preservation.step`** and **`preservation.reduction`**: a step, or a reduction, keeps the type of a term. This is also called subject reduction.
 - **`progress`**: a term with a type in the context `fun n . None`, where no index has a type, is an abstraction or takes a step. A term with a type in that context is closed.
@@ -163,10 +163,10 @@ The proofs rest on `typing.substitution`: a substitution that puts a term of the
 
 ## Strong normalization
 
-A term with a type always stops computing: every reduction from it ends, whatever redex each step contracts. `Lambda.Normalizing.Strong t` says this of `t`, and `Lambda.Simple.typing.normalization.strong` proves it for every term with a type:
+A term with a type always stops computing: every reduction from it ends, whatever redex each step contracts. `Lambda.Normalizing.Strong t` says this of `t`, and `Lambda.Simple.Law.typing.normalization.strong` proves it for every term with a type:
 
 ```
-Lambda.Simple.typing.normalization.strong
+Lambda.Simple.Law.typing.normalization.strong
   : forall (c : Context) (t : Lambda) (a : Simple), Typing c t a -> Lambda.Normalizing.Strong t
 ```
 
@@ -177,7 +177,7 @@ An induction on the typing alone does not prove it: the step from `(fun x . b) u
 | `Base n` | `t` is strongly normalizing. |
 | `Arrow a b` | `t` applied to any term reducible at `a` is reducible at `b`. |
 
-The laws under `Lambda.Simple.reducibility`:
+The laws under `Lambda.Simple.Law.reducibility`:
 
 - **`normalization`**: a reducible term is strongly normalizing.
 - **`step`**: a step from a reducible term ends at a reducible term.
@@ -188,10 +188,10 @@ With them, every term with a type is reducible at its type, and so strongly norm
 ## What it does not say
 
 - **No type in a term.** `Lambda` holds every term, with a type or without one; a type is a statement about a term, `Lambda.Simple.Typing`.
-- **Progress needs no types here.** Every closed term, with a type or without one, is an abstraction or takes a step, since the calculus has no constant that a term can stop on. `(fun x . x x) (fun x . x x)` takes a step, and has no type, since its part `fun x . x x` has none (`Lambda.Simple.typing.self.application.untypability`). The type gives `progress` only that the term is closed.
+- **Progress needs no types here.** Every closed term, with a type or without one, is an abstraction or takes a step, since the calculus has no constant that a term can stop on. `(fun x . x x) (fun x . x x)` takes a step, and has no type, since its part `fun x . x x` has none (`Lambda.Simple.Law.typing.self.application.untypability`). The type gives `progress` only that the term is closed.
 - **No end for a term without a type.** `(fun x . x x) (fun x . x x)` steps to itself for ever; strong normalization holds only for a term with a type.
 - **No evaluator.** Strong normalization says that every reduction ends; no function here computes the normal form, and no law bounds the number of steps.
 
 ---
 
-*Last revision: 2026-12-07*
+*Last revision: 2026-12-08*

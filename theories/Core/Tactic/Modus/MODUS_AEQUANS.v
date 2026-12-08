@@ -35,10 +35,10 @@ Notation "'modus' 'aequans' H1 , H2"
                               preterm:($preterm:H1) preterm:($preterm:H2))
                 (Auxiliary.with_flipped preterm:($preterm:H2)
                   [ (fun (m : preterm) => Control.refine (fun () =>
-                        constr:(Biconditional.forward.elimination
+                        constr:(Biconditional.Law.forward.elimination
                                   $preterm:H1 $preterm:m)));
                     (fun (m : preterm) => Control.refine (fun () =>
-                        constr:(Biconditional.backward.elimination
+                        constr:(Biconditional.Law.backward.elimination
                                   $preterm:H1 $preterm:m))) ])))
   (only parsing).
 
@@ -49,10 +49,10 @@ Ltac2 modus_aequans (h1 : preterm) (h2 : preterm) (p : Std.intro_pattern) :=
       (fun () => Auxiliary.refuse_premises "modus aequans" (aequans_forms ()) h1 h2)
       (Auxiliary.with_flipped h2
         [ (fun (m : preterm) => Std.specialize
-            (Local.elaborate preterm:(Biconditional.forward.elimination
+            (Local.elaborate preterm:(Biconditional.Law.forward.elimination
                         $preterm:h1 $preterm:m), Std.NoBindings) (Some p));
           (fun (m : preterm) => Std.specialize
-            (Local.elaborate preterm:(Biconditional.backward.elimination
+            (Local.elaborate preterm:(Biconditional.Law.backward.elimination
                         $preterm:h1 $preterm:m), Std.NoBindings) (Some p)) ])).
 
 Ltac2 Notation "modus" "aequans" h1(preterm) "," h2(preterm) "|-" p(intropattern) :=

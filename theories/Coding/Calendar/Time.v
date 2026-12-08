@@ -10,7 +10,9 @@ From Principia Require Import Types.Former.Option.
 From Principia Require Import Types.Number.Binary.Bin.
 From Principia Require Import Types.Number.Integer.
 From Principia Require Import Types.Number.Nat.
+From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
+From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
@@ -226,10 +228,12 @@ Notation "x1 > x2" := (LessThan x2 x1) (only parsing)
 Notation "x1 >= x2" := (LessThanOrEqualTo x2 x1) (only parsing)
   : principia_time_scope.
 
+Module Law. (* Time.Law *)
+
 (* Two proofs of one validity are equal, so a time is its nanoseconds from
  * midnight.
  *)
-(* Time.extensionality *)
+(* Time.Law.extensionality *)
 Theorem extensionality
   : forall (x1 : Time) (x2 : Time),
       convert.into.nanoseconds x1 = convert.into.nanoseconds x2 -> x1 = x2.
@@ -242,7 +246,7 @@ Proof.
   extro &a2.
   match &e with | end.
   intro a2.
-  leibniz (Assert.uniqueness _ &a1 &a2) in |- *.
+  leibniz (Assert.Law.uniqueness _ &a1 &a2) in |- *.
   quod idem est.
 Qed.
 
@@ -250,32 +254,32 @@ Qed.
  * [Nat0.Fast].
  *)
 
-(* Time.division_reconstruction *)
+(* Time.Law.division_reconstruction *)
 Local Lemma division_reconstruction
   : forall (n : Nat0.Fast) (d : Nat.Fast), ((n /. d) * d) + (n %. d) = n.
 Proof.
   intros n d.
   mutatis mutandis in |- *.
-  ipso (Nat0.division.dividend.reconstruction _ _).
+  ipso (Nat0.Law.division.dividend.reconstruction _ _).
 Qed.
 
-(* Time.division_remainder_boundedness *)
+(* Time.Law.division_remainder_boundedness *)
 Local Lemma division_remainder_boundedness
   : forall (n : Nat0.Fast) (d : Nat.Fast), n %. d < d.
 Proof.
   intros n d.
   mutatis mutandis in |- *.
-  ipso (Nat0.division.remainder.boundedness _ _).
+  ipso (Nat0.Law.division.remainder.boundedness _ _).
 Qed.
 
-(* Time.division_uniqueness *)
+(* Time.Law.division_uniqueness *)
 Local Lemma division_uniqueness
   : forall (n : Nat0.Fast) (d : Nat.Fast) (q : Nat0.Fast) (r : Nat0.Fast),
       (q * d) + r = n -> r < d -> (n /. d = q) /\ (n %. d = r).
 Proof.
   intros n d q r e h.
   mutatis mutandis in &e, &h.
-  match (Nat0.division.uniqueness _ _ _ _ (conjoin &e, &h)) with | quotient remainder end.
+  match (Nat0.Law.division.uniqueness _ _ _ _ (conjoin &e, &h)) with | quotient remainder end.
   divide et impera.
   - mutatis mutandis in |- *.
     ipso &quotient.
@@ -283,48 +287,48 @@ Proof.
     ipso &remainder.
 Qed.
 
-(* Time.division_nesting *)
+(* Time.Law.division_nesting *)
 Local Lemma division_nesting
   : forall (n : Nat0.Fast) (d : Nat.Fast) (k : Nat.Fast),
       (n %. (d * k)%nat_fast) %. d = n %. d.
 Proof.
   intros n d k.
   mutatis mutandis in |- *.
-  ipso (Nat0.modulo.nesting _ _ _).
+  ipso (Nat0.Law.modulo.nesting _ _ _).
 Qed.
 
 (* A number below [d * k] has a quotient by [d] below [k]: otherwise [k * d]
  * would fit in it.
  *)
-(* Time.division_quotient_boundedness *)
+(* Time.Law.division_quotient_boundedness *)
 Local Lemma division_quotient_boundedness
   : forall (n : Nat0.Fast) (d : Nat.Fast) (k : Nat.Fast),
       n < (d * k)%nat_fast -> n /. d < k.
 Proof.
   intros n d k h.
-  match (Ordered.order.strict.trichotomy (n /. d) k) with | smaller | rest end.
+  match (Ordered.Law.order.strict.trichotomy (n /. d) k) with | smaller | rest end.
   - ipso &smaller.
   - lemma above : k <= n /. d.
     {
       match &rest with | same | greater end.
       - leibniz &same in |- *.
-        ipso (Closure.Reflexive.reflexivity _).
+        ipso (Closure.Reflexive.Law.reflexivity _).
       - ipso (disjoin _, &greater).
     }
     mutatis mutandis in &above, &h.
-    let proof fits := modus aequans (Nat0.division.characterization _ _ _), &above.
+    let proof fits := modus aequans (Nat0.Law.division.characterization _ _ _), &above.
     simpl Nat0.mul in &fits.
     leibniz
-      (Nat.multiplication.commutativity (Nat.Fast.convert.into.nat k) (Nat.Fast.convert.into.nat d))
+      (Nat.Law.multiplication.commutativity (Nat.Fast.convert.into.nat k) (Nat.Fast.convert.into.nat d))
       in &fits.
-    let proof loop := Closure.Reflexive.left.absorption &fits &h.
-    ex (Nat0.order.strict.irreflexivity _ &loop) quodlibet.
+    let proof loop := Closure.Reflexive.Law.left.absorption &fits &h.
+    ex (Nat0.Law.order.strict.irreflexivity _ &loop) quodlibet.
 Qed.
 
 (* A quotient below [k] and a remainder below [d] give a number below
  * [d * k].
  *)
-(* Time.division_position *)
+(* Time.Law.division_position *)
 Local Lemma division_position
   : forall (q : Nat0.Fast) (r : Nat0.Fast) (d : Nat.Fast) (k : Nat.Fast),
       q < k -> r < d -> (q * d) + r < (d * k)%nat_fast.
@@ -332,17 +336,17 @@ Proof.
   intros q r d k hq hr.
   mutatis mutandis in &hq, &hr |- *.
   leibniz
-    (Nat0.multiplication.commutativity
+    (Nat0.Law.multiplication.commutativity
       (Nat0.Fast.convert.into.nat0 q) (Nat0.Positive (Nat.Fast.convert.into.nat d)))
     in |- *.
-  ipso (Nat0.order.positional.boundedness _ _ _ _ &hq &hr).
+  ipso (Nat0.Law.order.positional.boundedness _ _ _ _ &hq &hr).
 Qed.
 
-Module conversion. (* Time.conversion *)
+Module conversion. (* Time.Law.conversion *)
 
-Module nanoseconds. (* Time.conversion.nanoseconds *)
+Module nanoseconds. (* Time.Law.conversion.nanoseconds *)
 
-(* Time.conversion.nanoseconds.boundedness *)
+(* Time.Law.conversion.nanoseconds.boundedness *)
 Theorem boundedness
   : forall (x : Time), convert.into.nanoseconds x < nanoseconds.in'.day.
 Proof.
@@ -350,22 +354,22 @@ Proof.
   match &x with | introduction n a end.
   simpl convert.into.nanoseconds in |- *.
   simpl test.valid in &a.
-  let proof facto := modus aequans (Ordered.order.strict.reflection &n nanoseconds.in'.day),
-    (modus aequans (Assert.specification _), &a).
+  let proof facto := modus aequans (Ordered.Law.order.strict.reflection &n nanoseconds.in'.day),
+    (modus aequans (Assert.Law.specification _), &a).
   ipso facto.
 Qed.
 
-(* Time.conversion.nanoseconds.retraction *)
+(* Time.Law.conversion.nanoseconds.retraction *)
 Theorem retraction
   : forall (x : Time), convert.from.nanoseconds (convert.into.nanoseconds x) = Some x.
 Proof.
   intro x.
   match &x with | introduction n a end.
   simpl convert.into.nanoseconds, convert.from.nanoseconds in |- *.
-  ipso (Assert.guarding.evaluation (test.valid &n) (Time.introduction &n) &a).
+  ipso (Assert.Law.guarding.evaluation (test.valid &n) (Time.introduction &n) &a).
 Qed.
 
-(* Time.conversion.nanoseconds.specification *)
+(* Time.Law.conversion.nanoseconds.specification *)
 Theorem specification
   : forall (n : Nat0.Fast) (x : Time),
       convert.from.nanoseconds n = Some x <-> convert.into.nanoseconds x = n.
@@ -374,7 +378,7 @@ Proof.
   divide et impera.
   - intro h.
     simpl convert.from.nanoseconds in &h.
-    match (Assert.guarding.inversion _ _ _ &h) with | a e end.
+    match (Assert.Law.guarding.inversion _ _ _ &h) with | a e end.
     leibniz <- &e in |- *.
     quod idem est.
   - intro e.
@@ -382,7 +386,7 @@ Proof.
     ipso (retraction &x).
 Qed.
 
-(* Time.conversion.nanoseconds.decomposition *)
+(* Time.Law.conversion.nanoseconds.decomposition *)
 Theorem decomposition
   : forall (x : Time),
       convert.into.nanoseconds x
@@ -425,7 +429,7 @@ Proof.
            + (second &x * nanoseconds.in'.second) + nanosecond &x
     = (hour &x * nanoseconds.in'.hour) + (minute &x * nanoseconds.in'.minute)
         + ((second &x * nanoseconds.in'.second) + nanosecond &x)
-        per Nat0.Fast.addition.associativity
+        per Nat0.Fast.Law.addition.associativity
               ((hour &x * nanoseconds.in'.hour) + (minute &x * nanoseconds.in'.minute))
               (second &x * nanoseconds.in'.second) (nanosecond &x)
     = (hour &x * nanoseconds.in'.hour) + (minute &x * nanoseconds.in'.minute)
@@ -433,7 +437,7 @@ Proof.
         per &seconds
     = (hour &x * nanoseconds.in'.hour)
         + ((minute &x * nanoseconds.in'.minute) + (&n %. nanoseconds.in'.minute))
-        per Nat0.Fast.addition.associativity
+        per Nat0.Fast.Law.addition.associativity
               (hour &x * nanoseconds.in'.hour) (minute &x * nanoseconds.in'.minute)
               (&n %. nanoseconds.in'.minute)
     = (hour &x * nanoseconds.in'.hour) + (&n %. nanoseconds.in'.hour)
@@ -442,13 +446,13 @@ Proof.
         per &hours.
 Qed.
 
-End nanoseconds. (* Time.conversion.nanoseconds *)
+End nanoseconds. (* Time.Law.conversion.nanoseconds *)
 
-End conversion. (* Time.conversion *)
+End conversion. (* Time.Law.conversion *)
 
-Module hour. (* Time.hour *)
+Module hour. (* Time.Law.hour *)
 
-(* Time.hour.boundedness *)
+(* Time.Law.hour.boundedness *)
 Theorem boundedness : forall (x : Time), hour x < hours.in'.day.
 Proof.
   intro x.
@@ -458,11 +462,11 @@ Proof.
   ipso facto.
 Qed.
 
-End hour. (* Time.hour *)
+End hour. (* Time.Law.hour *)
 
-Module minute. (* Time.minute *)
+Module minute. (* Time.Law.minute *)
 
-(* Time.minute.boundedness *)
+(* Time.Law.minute.boundedness *)
 Theorem boundedness : forall (x : Time), minute x < minutes.in'.hour.
 Proof.
   intro x.
@@ -473,11 +477,11 @@ Proof.
   ipso facto.
 Qed.
 
-End minute. (* Time.minute *)
+End minute. (* Time.Law.minute *)
 
-Module second. (* Time.second *)
+Module second. (* Time.Law.second *)
 
-(* Time.second.boundedness *)
+(* Time.Law.second.boundedness *)
 Theorem boundedness : forall (x : Time), second x < seconds.in'.minute.
 Proof.
   intro x.
@@ -488,22 +492,22 @@ Proof.
   ipso facto.
 Qed.
 
-End second. (* Time.second *)
+End second. (* Time.Law.second *)
 
-Module nanosecond. (* Time.nanosecond *)
+Module nanosecond. (* Time.Law.nanosecond *)
 
-(* Time.nanosecond.boundedness *)
+(* Time.Law.nanosecond.boundedness *)
 Theorem boundedness : forall (x : Time), nanosecond x < nanoseconds.in'.second.
 Proof.
   intro x.
   ipso (division_remainder_boundedness (convert.into.nanoseconds &x) nanoseconds.in'.second).
 Qed.
 
-End nanosecond. (* Time.nanosecond *)
+End nanosecond. (* Time.Law.nanosecond *)
 
-Module making. (* Time.making *)
+Module making. (* Time.Law.making *)
 
-(* Time.making.retraction *)
+(* Time.Law.making.retraction *)
 Theorem retraction
   : forall (x : Time), make (hour x) (minute x) (second x) (nanosecond x) = Some x.
 Proof.
@@ -516,13 +520,13 @@ Proof.
       = true.
   {
     leibniz
-      (modus aequans (Ordered.order.strict.reflection (hour &x) hours.in'.day),
+      (modus aequans (Ordered.Law.order.strict.reflection (hour &x) hours.in'.day),
         (hour.boundedness &x)),
-      (modus aequans (Ordered.order.strict.reflection (minute &x) minutes.in'.hour),
+      (modus aequans (Ordered.Law.order.strict.reflection (minute &x) minutes.in'.hour),
         (minute.boundedness &x)),
-      (modus aequans (Ordered.order.strict.reflection (second &x) seconds.in'.minute),
+      (modus aequans (Ordered.Law.order.strict.reflection (second &x) seconds.in'.minute),
         (second.boundedness &x)),
-      (modus aequans (Ordered.order.strict.reflection (nanosecond &x) nanoseconds.in'.second),
+      (modus aequans (Ordered.Law.order.strict.reflection (nanosecond &x) nanoseconds.in'.second),
         (nanosecond.boundedness &x))
       in |- *.
     quod idem est.
@@ -533,7 +537,7 @@ Proof.
   ipso (conversion.nanoseconds.retraction &x).
 Qed.
 
-(* Time.making.specification *)
+(* Time.Law.making.specification *)
 Theorem specification
   : forall (h : Nat0.Fast) (m : Nat0.Fast) (s : Nat0.Fast) (ns : Nat0.Fast) (x : Time),
       make h m s ns = Some x
@@ -551,19 +555,19 @@ Proof.
         && Nat0.Fast.less_than &ns nanoseconds.in'.second)%bool
     with | | end |- tests.
     + intro e.
-      match (modus aequans (Bool.conjunction.truth.specification _ _), &tests) with | upper tn end.
-      match (modus aequans (Bool.conjunction.truth.specification _ _), &upper) with | top ts end.
-      match (modus aequans (Bool.conjunction.truth.specification _ _), &top) with | _ tm end.
-      let proof bm := modus aequans (Ordered.order.strict.reflection &m minutes.in'.hour), &tm.
-      let proof bs := modus aequans (Ordered.order.strict.reflection &s seconds.in'.minute), &ts.
+      match (modus aequans (Bool.Law.conjunction.truth.specification _ _), &tests) with | upper tn end.
+      match (modus aequans (Bool.Law.conjunction.truth.specification _ _), &upper) with | top ts end.
+      match (modus aequans (Bool.Law.conjunction.truth.specification _ _), &top) with | _ tm end.
+      let proof bm := modus aequans (Ordered.Law.order.strict.reflection &m minutes.in'.hour), &tm.
+      let proof bs := modus aequans (Ordered.Law.order.strict.reflection &s seconds.in'.minute), &ts.
       let proof bn :=
-        modus aequans (Ordered.order.strict.reflection &ns nanoseconds.in'.second), &tn.
+        modus aequans (Ordered.Law.order.strict.reflection &ns nanoseconds.in'.second), &tn.
       let proof c := modus aequans (conversion.nanoseconds.specification _ &x), &e.
       leibniz
-        (Nat0.Fast.addition.associativity
+        (Nat0.Fast.Law.addition.associativity
           ((h * nanoseconds.in'.hour) + (m * nanoseconds.in'.minute))
           (s * nanoseconds.in'.second) ns),
-        (Nat0.Fast.addition.associativity
+        (Nat0.Fast.Law.addition.associativity
           (h * nanoseconds.in'.hour) (m * nanoseconds.in'.minute)
           ((s * nanoseconds.in'.second) + ns))
         in &c.
@@ -611,29 +615,29 @@ Proof.
     ipso (retraction &x).
 Qed.
 
-End making. (* Time.making *)
+End making. (* Time.Law.making *)
 
-Module order. (* Time.order *)
+Module order. (* Time.Law.order *)
 
-Module strict. (* Time.order.strict *)
+Module strict. (* Time.Law.order.strict *)
 
-(* Time.order.strict.transitivity *)
+(* Time.Law.order.strict.transitivity *)
 Theorem transitivity
   : forall {x1 : Time} {x2 : Time} {x3 : Time},
       (x1 < x2)%time -> (x2 < x3)%time -> (x1 < x3)%time.
 Proof.
   intros x1 x2 x3 h1 h2.
   simpl LessThan in &h1, &h2 |- *.
-  ipso (Nat0.Fast.order.strict.transitivity &h1 &h2).
+  ipso (Nat0.Fast.Law.order.strict.transitivity &h1 &h2).
 Qed.
 
-End strict. (* Time.order.strict *)
+End strict. (* Time.Law.order.strict *)
 
-End order. (* Time.order *)
+End order. (* Time.Law.order *)
 
-Module comparison. (* Time.comparison *)
+Module comparison. (* Time.Law.comparison *)
 
-(* Time.comparison.specification *)
+(* Time.Law.comparison.specification *)
 Theorem specification
   : forall (x1 : Time) (x2 : Time),
       (compare x1 x2 = Comparison.Less <-> (x1 < x2)%time)
@@ -642,7 +646,7 @@ Proof.
   intros x1 x2.
   simpl compare, LessThan in |- *.
   let proof s :=
-    Nat0.Fast.comparison.specification
+    Nat0.Fast.Law.comparison.specification
       (convert.into.nanoseconds &x1) (convert.into.nanoseconds &x2).
   match &s with | strict equality end.
   divide et impera.
@@ -654,25 +658,27 @@ Proof.
       ipso (modus aequans &equality, (congru convert.into.nanoseconds, &e)).
 Qed.
 
-(* Time.comparison.antisymmetry *)
+(* Time.Law.comparison.antisymmetry *)
 Theorem antisymmetry
   : forall (x1 : Time) (x2 : Time),
       compare x1 x2 = Comparison.transpose (compare x2 x1).
 Proof.
   intros x1 x2.
   simpl compare in |- *.
-  let proof facto := Nat0.Fast.comparison.antisymmetry
+  let proof facto := Nat0.Fast.Law.comparison.antisymmetry
     (convert.into.nanoseconds &x1) (convert.into.nanoseconds &x2).
   ipso facto.
 Qed.
 
-End comparison. (* Time.comparison *)
+End comparison. (* Time.Law.comparison *)
+
+End Law. (* Time.Law *)
 
 Instance Time_ordered
   : Ordered compare LessThan :=
-  {| Ordered.transitivity := @order.strict.transitivity
-   ; Ordered.specification := comparison.specification
-   ; Ordered.antisymmetry := comparison.antisymmetry |}.
+  {| Ordered.transitivity := @Time.Law.order.strict.transitivity
+   ; Ordered.specification := Time.Law.comparison.specification
+   ; Ordered.antisymmetry := Time.Law.comparison.antisymmetry |}.
 
 (* A moment as the nanoseconds from 1970-01-01 00:00 to it, negative before
  * it; every day has the same length, so there is no leap second.
@@ -705,59 +711,6 @@ End convert. (* Time.Unix.convert *)
  * [Bin.Signed].
  *)
 
-(* Time.Unix.floored_reconstruction *)
-Local Lemma floored_reconstruction
-  : forall (n : Bin.Signed) (d : Nat.Fast),
-      ((Bin.Signed.divide.floored n d * d) + Bin.Signed.modulo.floored n d)%b = n.
-Proof.
-  intros n d.
-  mutatis mutandis in |- *.
-  ipso (Integer.division.floored.dividend.reconstruction _ _).
-Qed.
-
-(* Time.Unix.floored_remainder_boundedness *)
-Local Lemma floored_remainder_boundedness
-  : forall (n : Bin.Signed) (d : Nat.Fast), Bin.Signed.modulo.floored n d < d.
-Proof.
-  intros n d.
-  mutatis mutandis in |- *.
-  ipso (Integer.division.floored.remainder.boundedness _ _).
-Qed.
-
-(* Time.Unix.floored_uniqueness *)
-Local Lemma floored_uniqueness
-  : forall (n : Bin.Signed) (d : Nat.Fast) (q : Bin.Signed) (r : Nat0.Fast),
-      ((q * d) + r)%b = n -> r < d
-      -> Bin.Signed.divide.floored n d = q /\ Bin.Signed.modulo.floored n d = r.
-Proof.
-  intros n d q r e h.
-  mutatis mutandis in &e, &h.
-  match (Integer.division.floored.uniqueness _ _ _ _ &e &h) with | quotient remainder end.
-  divide et impera.
-  - mutatis mutandis in |- *.
-    ipso &quotient.
-  - mutatis mutandis in |- *.
-    ipso &remainder.
-Qed.
-
-(* The remainder of a moment by a day is a time of day; [time] gives this
- * proof to its constructor, so it stands above it.
- *)
-(* Time.Unix.validity *)
-Theorem validity
-  : forall (n : Bin.Signed),
-      Assert (test.valid (Bin.Signed.modulo.floored n nanoseconds.in'.day)).
-Proof.
-  intro n.
-  simpl test.valid in |- *.
-  let proof facto := modus aequans (Assert.specification _),
-    (modus aequans
-      (Ordered.order.strict.reflection
-        (Bin.Signed.modulo.floored &n nanoseconds.in'.day) nanoseconds.in'.day),
-      (floored_remainder_boundedness &n nanoseconds.in'.day)).
-  ipso facto.
-Qed.
-
 (* The day of the moment, 1970-01-01 being day 0 and the days before it
  * negative.
  *)
@@ -765,14 +718,6 @@ Qed.
 (* [Unix -> Bin.Signed] *)
 Definition day := fun (u : Unix) .
   Bin.Signed.divide.floored (convert.into.nanoseconds u) nanoseconds.in'.day.
-
-(* The time of day of the moment. *)
-(* Time.Unix.time *)
-(* [Unix -> Time] *)
-Definition time := fun (u : Unix) .
-  Time.introduction
-    (Bin.Signed.modulo.floored (convert.into.nanoseconds u) nanoseconds.in'.day)
-    (validity (convert.into.nanoseconds u)).
 
 (* The moment at time [t] of day [d]. *)
 (* Time.Unix.make *)
@@ -827,7 +772,75 @@ Notation "u1 > u2" := (LessThan u2 u1) (only parsing)
 Notation "u1 >= u2" := (LessThanOrEqualTo u2 u1) (only parsing)
   : principia_unix_scope.
 
-(* Time.Unix.extensionality *)
+Module Law1. (* Time.Unix.Law *)
+
+(* Time.Unix.Law.floored_reconstruction *)
+Local Lemma floored_reconstruction
+  : forall (n : Bin.Signed) (d : Nat.Fast),
+      ((Bin.Signed.divide.floored n d * d) + Bin.Signed.modulo.floored n d)%b = n.
+Proof.
+  intros n d.
+  mutatis mutandis in |- *.
+  ipso (Integer.Law.division.floored.dividend.reconstruction _ _).
+Qed.
+
+(* Time.Unix.Law.floored_remainder_boundedness *)
+Local Lemma floored_remainder_boundedness
+  : forall (n : Bin.Signed) (d : Nat.Fast), Bin.Signed.modulo.floored n d < d.
+Proof.
+  intros n d.
+  mutatis mutandis in |- *.
+  ipso (Integer.Law.division.floored.remainder.boundedness _ _).
+Qed.
+
+(* Time.Unix.Law.floored_uniqueness *)
+Local Lemma floored_uniqueness
+  : forall (n : Bin.Signed) (d : Nat.Fast) (q : Bin.Signed) (r : Nat0.Fast),
+      ((q * d) + r)%b = n -> r < d
+      -> Bin.Signed.divide.floored n d = q /\ Bin.Signed.modulo.floored n d = r.
+Proof.
+  intros n d q r e h.
+  mutatis mutandis in &e, &h.
+  match (Integer.Law.division.floored.uniqueness _ _ _ _ &e &h) with | quotient remainder end.
+  divide et impera.
+  - mutatis mutandis in |- *.
+    ipso &quotient.
+  - mutatis mutandis in |- *.
+    ipso &remainder.
+Qed.
+
+(* The remainder of a moment by a day is a time of day; [time] gives this
+ * proof to its constructor, so it stands above it.
+ *)
+(* Time.Unix.Law.validity *)
+Theorem validity
+  : forall (n : Bin.Signed),
+      Assert (test.valid (Bin.Signed.modulo.floored n nanoseconds.in'.day)).
+Proof.
+  intro n.
+  simpl test.valid in |- *.
+  let proof facto := modus aequans (Assert.Law.specification _),
+    (modus aequans
+      (Ordered.Law.order.strict.reflection
+        (Bin.Signed.modulo.floored &n nanoseconds.in'.day) nanoseconds.in'.day),
+      (floored_remainder_boundedness &n nanoseconds.in'.day)).
+  ipso facto.
+Qed.
+
+End Law1. (* Time.Unix.Law *)
+Import Law1.
+
+(* The time of day of the moment. *)
+(* Time.Unix.time *)
+(* [Unix -> Time] *)
+Definition time := fun (u : Unix) .
+  Time.introduction
+    (Bin.Signed.modulo.floored (convert.into.nanoseconds u) nanoseconds.in'.day)
+    (validity (convert.into.nanoseconds u)).
+
+Module Law2. (* Time.Unix.Law *)
+
+(* Time.Unix.Law.extensionality *)
 Theorem extensionality
   : forall (u1 : Unix) (u2 : Unix),
       convert.into.nanoseconds u1 = convert.into.nanoseconds u2 -> u1 = u2.
@@ -840,17 +853,17 @@ Proof.
   ipso (congru Unix.introduction, &e).
 Qed.
 
-Module making. (* Time.Unix.making *)
+Module making. (* Time.Unix.Law.making *)
 
-(* Time.Unix.making.retraction *)
+(* Time.Unix.Law.making.retraction *)
 Theorem retraction : forall (u : Unix), make (day u) (time u) = u.
 Proof.
   intro u.
   match &u with | introduction n end.
-  ipso (congru Unix.introduction, (floored_reconstruction &n nanoseconds.in'.day)).
+  ipso (congru Unix.introduction, (Law1.floored_reconstruction &n nanoseconds.in'.day)).
 Qed.
 
-(* Time.Unix.making.specification *)
+(* Time.Unix.Law.making.specification *)
 Theorem specification
   : forall (d : Bin.Signed) (t : Time) (u : Unix),
       make d t = u <-> day u = d /\ time u = t.
@@ -860,43 +873,43 @@ Proof.
   - intro e.
     leibniz <- &e in |- *.
     match
-      (floored_uniqueness
+      (Law1.floored_uniqueness
         ((&d * nanoseconds.in'.day) + Time.convert.into.nanoseconds &t)%b
         nanoseconds.in'.day &d (Time.convert.into.nanoseconds &t)
-        (refl _) (conversion.nanoseconds.boundedness &t))
+        (refl _) (Time.Law.conversion.nanoseconds.boundedness &t))
     with | quotient remainder end.
     divide et impera.
     + ipso &quotient.
-    + ipso (Time.extensionality (time (make &d &t)) &t &remainder).
+    + ipso (Time.Law.extensionality (time (make &d &t)) &t &remainder).
   - intro c.
     match &c with | ed et end.
     leibniz <- &ed, <- &et in |- *.
     ipso (retraction &u).
 Qed.
 
-End making. (* Time.Unix.making *)
+End making. (* Time.Unix.Law.making *)
 
-Module order. (* Time.Unix.order *)
+Module order. (* Time.Unix.Law.order *)
 
-Module strict. (* Time.Unix.order.strict *)
+Module strict. (* Time.Unix.Law.order.strict *)
 
-(* Time.Unix.order.strict.transitivity *)
+(* Time.Unix.Law.order.strict.transitivity *)
 Theorem transitivity
   : forall {u1 : Unix} {u2 : Unix} {u3 : Unix},
       (u1 < u2)%unix -> (u2 < u3)%unix -> (u1 < u3)%unix.
 Proof.
   intros u1 u2 u3 h1 h2.
   simpl LessThan in &h1, &h2 |- *.
-  ipso (Bin.Signed.order.strict.transitivity &h1 &h2).
+  ipso (Bin.Signed.Law.order.strict.transitivity &h1 &h2).
 Qed.
 
-End strict. (* Time.Unix.order.strict *)
+End strict. (* Time.Unix.Law.order.strict *)
 
-End order. (* Time.Unix.order *)
+End order. (* Time.Unix.Law.order *)
 
-Module comparison. (* Time.Unix.comparison *)
+Module comparison. (* Time.Unix.Law.comparison *)
 
-(* Time.Unix.comparison.specification *)
+(* Time.Unix.Law.comparison.specification *)
 Theorem specification
   : forall (u1 : Unix) (u2 : Unix),
       (compare u1 u2 = Comparison.Less <-> (u1 < u2)%unix)
@@ -905,7 +918,7 @@ Proof.
   intros u1 u2.
   simpl compare, LessThan in |- *.
   let proof s :=
-    Bin.Signed.comparison.specification
+    Bin.Signed.Law.comparison.specification
       (convert.into.nanoseconds &u1) (convert.into.nanoseconds &u2).
   match &s with | strict equality end.
   divide et impera.
@@ -917,25 +930,30 @@ Proof.
       ipso (modus aequans &equality, (congru convert.into.nanoseconds, &e)).
 Qed.
 
-(* Time.Unix.comparison.antisymmetry *)
+(* Time.Unix.Law.comparison.antisymmetry *)
 Theorem antisymmetry
   : forall (u1 : Unix) (u2 : Unix),
       compare u1 u2 = Comparison.transpose (compare u2 u1).
 Proof.
   intros u1 u2.
   simpl compare in |- *.
-  let proof facto := Bin.Signed.comparison.antisymmetry
+  let proof facto := Bin.Signed.Law.comparison.antisymmetry
     (convert.into.nanoseconds &u1) (convert.into.nanoseconds &u2).
   ipso facto.
 Qed.
 
-End comparison. (* Time.Unix.comparison *)
+End comparison. (* Time.Unix.Law.comparison *)
+
+End Law2. (* Time.Unix.Law *)
+Import Law2.
+
+Module Law := Law1 <+ Law2. (* Time.Unix.Law *)
 
 Instance Time_Unix_ordered
   : Ordered compare LessThan :=
-  {| Ordered.transitivity := @order.strict.transitivity
-   ; Ordered.specification := comparison.specification
-   ; Ordered.antisymmetry := comparison.antisymmetry |}.
+  {| Ordered.transitivity := @Time.Unix.Law.order.strict.transitivity
+   ; Ordered.specification := Time.Unix.Law.comparison.specification
+   ; Ordered.antisymmetry := Time.Unix.Law.comparison.antisymmetry |}.
 
 End Unix. (* Time.Unix *)
 

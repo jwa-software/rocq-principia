@@ -176,8 +176,8 @@ Example rotating
 Proof.
   intros a b c.
   euclid (&a + &b) + &c
-    = (&b + &a) + &c   per Nat0.addition.commutativity &a &b
-    = &c + (&b + &a)   per Nat0.addition.commutativity (&b + &a) &c.
+    = (&b + &a) + &c   per Nat0.Law.addition.commutativity &a &b
+    = &c + (&b + &a)   per Nat0.Law.addition.commutativity (&b + &a) &c.
 Qed.
 ```
 
@@ -228,7 +228,7 @@ Example moving
 Proof.
   intros a d h.
   mutatis mutandis in &h |- *.
-  ipso (Nat0.modulo.identity _ _ &h).
+  ipso (Nat0.Law.modulo.identity _ _ &h).
 Qed.
 ```
 
@@ -253,4 +253,4 @@ The page of [`mutatis mutandis`](tactics/mutatis-mutandis.md) shows what moves a
 
 ---
 
-*Last revision: 2026-12-07*
+*Last revision: 2026-12-08*

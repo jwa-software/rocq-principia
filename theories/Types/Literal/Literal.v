@@ -43,9 +43,11 @@ Definition equal_to := fun (u1 : Unsigned) (u2 : Unsigned) .
   | _,                       _                       => false
   end.
 
-Module equality. (* Literal.Unsigned.equality *)
+Module Law. (* Literal.Unsigned.Law *)
 
-(* Literal.Unsigned.equality.reflection *)
+Module equality. (* Literal.Unsigned.Law.equality *)
+
+(* Literal.Unsigned.Law.equality.reflection *)
 Theorem reflection
   : forall (u1 : Unsigned) (u2 : Unsigned), equal_to u1 u2 = true <-> u1 = u2.
 Proof.
@@ -53,32 +55,34 @@ Proof.
   divide et impera.
   - intro e.
     match &u1 with | d1 | h1 end; match &u2 with | d2 | h2 end; simpl in &e.
-    + leibniz (modus aequans (Literal.DEC.Unsigned.equality.reflection &d1 &d2), &e) in |- *.
+    + leibniz (modus aequans (Literal.DEC.Unsigned.Law.equality.reflection &d1 &d2), &e) in |- *.
       quod idem est.
     + ex &e quodlibet.
     + ex &e quodlibet.
-    + leibniz (modus aequans (Literal.HEX.Unsigned.equality.reflection &h1 &h2), &e) in |- *.
+    + leibniz (modus aequans (Literal.HEX.Unsigned.Law.equality.reflection &h1 &h2), &e) in |- *.
       quod idem est.
   - intro e.
     leibniz <- &e in |- *.
     rm &e.
     match &u1 with | d1 | h1 end; simpl in |- *.
     + ipso
-        (modus aequans (Literal.DEC.Unsigned.equality.reflection &d1 &d1), (Identity.reflexivity &d1)).
+        (modus aequans (Literal.DEC.Unsigned.Law.equality.reflection &d1 &d1), (Identity.reflexivity &d1)).
     + ipso
-        (modus aequans (Literal.HEX.Unsigned.equality.reflection &h1 &h1),
+        (modus aequans (Literal.HEX.Unsigned.Law.equality.reflection &h1 &h1),
           (Identity.reflexivity &h1)).
 Qed.
 
 #[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Literal.Unsigned.equality.reflection) :: known ().
+  fun () => constr:(@Literal.Unsigned.Law.equality.reflection) :: known ().
 
-End equality. (* Literal.Unsigned.equality *)
+End equality. (* Literal.Unsigned.Law.equality *)
+
+End Law. (* Literal.Unsigned.Law *)
 
 Instance Unsigned_comparable
   : Comparable T :=
   {| Comparable.equal_to := equal_to
-   ; Comparable.reflection := equality.reflection |}.
+   ; Comparable.reflection := Literal.Unsigned.Law.equality.reflection |}.
 
 End Unsigned. (* Literal.Unsigned *)
 
@@ -103,9 +107,11 @@ Definition equal_to := fun (s1 : Signed) (s2 : Signed) .
   | _,                     _                     => false
   end.
 
-Module equality. (* Literal.Signed.equality *)
+Module Law. (* Literal.Signed.Law *)
 
-(* Literal.Signed.equality.reflection *)
+Module equality. (* Literal.Signed.Law.equality *)
+
+(* Literal.Signed.Law.equality.reflection *)
 Theorem reflection
   : forall (s1 : Signed) (s2 : Signed), equal_to s1 s2 = true <-> s1 = s2.
 Proof.
@@ -113,32 +119,34 @@ Proof.
   divide et impera.
   - intro e.
     match &s1 with | d1 | h1 end; match &s2 with | d2 | h2 end; simpl in &e.
-    + leibniz (modus aequans (Literal.DEC.Signed.equality.reflection &d1 &d2), &e) in |- *.
+    + leibniz (modus aequans (Literal.DEC.Signed.Law.equality.reflection &d1 &d2), &e) in |- *.
       quod idem est.
     + ex &e quodlibet.
     + ex &e quodlibet.
-    + leibniz (modus aequans (Literal.HEX.Signed.equality.reflection &h1 &h2), &e) in |- *.
+    + leibniz (modus aequans (Literal.HEX.Signed.Law.equality.reflection &h1 &h2), &e) in |- *.
       quod idem est.
   - intro e.
     leibniz <- &e in |- *.
     rm &e.
     match &s1 with | d1 | h1 end; simpl in |- *.
     + ipso
-        (modus aequans (Literal.DEC.Signed.equality.reflection &d1 &d1), (Identity.reflexivity &d1)).
+        (modus aequans (Literal.DEC.Signed.Law.equality.reflection &d1 &d1), (Identity.reflexivity &d1)).
     + ipso
-        (modus aequans (Literal.HEX.Signed.equality.reflection &h1 &h1),
+        (modus aequans (Literal.HEX.Signed.Law.equality.reflection &h1 &h1),
           (Identity.reflexivity &h1)).
 Qed.
 
 #[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Literal.Signed.equality.reflection) :: known ().
+  fun () => constr:(@Literal.Signed.Law.equality.reflection) :: known ().
 
-End equality. (* Literal.Signed.equality *)
+End equality. (* Literal.Signed.Law.equality *)
+
+End Law. (* Literal.Signed.Law *)
 
 Instance Signed_comparable
   : Comparable T :=
   {| Comparable.equal_to := equal_to
-   ; Comparable.reflection := equality.reflection |}.
+   ; Comparable.reflection := Literal.Signed.Law.equality.reflection |}.
 
 End Signed. (* Literal.Signed *)
 
@@ -163,9 +171,11 @@ Definition equal_to := fun (f1 : Fractional) (f2 : Fractional) .
   | _,                         _                         => false
   end.
 
-Module equality. (* Literal.Fractional.equality *)
+Module Law. (* Literal.Fractional.Law *)
 
-(* Literal.Fractional.equality.reflection *)
+Module equality. (* Literal.Fractional.Law.equality *)
+
+(* Literal.Fractional.Law.equality.reflection *)
 Theorem reflection
   : forall (f1 : Fractional) (f2 : Fractional), equal_to f1 f2 = true <-> f1 = f2.
 Proof.
@@ -173,33 +183,35 @@ Proof.
   divide et impera.
   - intro e.
     match &f1 with | d1 | h1 end; match &f2 with | d2 | h2 end; simpl in &e.
-    + leibniz (modus aequans (Literal.DEC.Fractional.equality.reflection &d1 &d2), &e) in |- *.
+    + leibniz (modus aequans (Literal.DEC.Fractional.Law.equality.reflection &d1 &d2), &e) in |- *.
       quod idem est.
     + ex &e quodlibet.
     + ex &e quodlibet.
-    + leibniz (modus aequans (Literal.HEX.Fractional.equality.reflection &h1 &h2), &e) in |- *.
+    + leibniz (modus aequans (Literal.HEX.Fractional.Law.equality.reflection &h1 &h2), &e) in |- *.
       quod idem est.
   - intro e.
     leibniz <- &e in |- *.
     rm &e.
     match &f1 with | d1 | h1 end; simpl in |- *.
     + ipso
-        (modus aequans (Literal.DEC.Fractional.equality.reflection &d1 &d1),
+        (modus aequans (Literal.DEC.Fractional.Law.equality.reflection &d1 &d1),
           (Identity.reflexivity &d1)).
     + ipso
-        (modus aequans (Literal.HEX.Fractional.equality.reflection &h1 &h1),
+        (modus aequans (Literal.HEX.Fractional.Law.equality.reflection &h1 &h1),
           (Identity.reflexivity &h1)).
 Qed.
 
 #[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Literal.Fractional.equality.reflection) :: known ().
+  fun () => constr:(@Literal.Fractional.Law.equality.reflection) :: known ().
 
-End equality. (* Literal.Fractional.equality *)
+End equality. (* Literal.Fractional.Law.equality *)
+
+End Law. (* Literal.Fractional.Law *)
 
 Instance Fractional_comparable
   : Comparable T :=
   {| Comparable.equal_to := equal_to
-   ; Comparable.reflection := equality.reflection |}.
+   ; Comparable.reflection := Literal.Fractional.Law.equality.reflection |}.
 
 End Fractional. (* Literal.Fractional *)
 
@@ -1105,11 +1117,13 @@ End convert. (* Literal.Byte.convert *)
 Definition equal_to := fun (b1 : Byte) (b2 : Byte) .
   Literal.HEX.Unsigned.equal_to (convert.into.hex b1) (convert.into.hex b2).
 
-Module conversion. (* Literal.Byte.conversion *)
+Module Law. (* Literal.Byte.Law *)
 
-Module hex. (* Literal.Byte.conversion.hex *)
+Module conversion. (* Literal.Byte.Law.conversion *)
 
-(* Literal.Byte.conversion.hex.section *)
+Module hex. (* Literal.Byte.Law.conversion.hex *)
+
+(* Literal.Byte.Law.conversion.hex.section *)
 Theorem section : forall (b : Byte), convert.from.hex (convert.into.hex b) = Some b.
 Proof.
   intros b.
@@ -1134,13 +1148,13 @@ Proof.
     quod idem est.
 Qed.
 
-End hex. (* Literal.Byte.conversion.hex *)
+End hex. (* Literal.Byte.Law.conversion.hex *)
 
-End conversion. (* Literal.Byte.conversion *)
+End conversion. (* Literal.Byte.Law.conversion *)
 
-Module equality. (* Literal.Byte.equality *)
+Module equality. (* Literal.Byte.Law.equality *)
 
-(* Literal.Byte.equality.reflection *)
+(* Literal.Byte.Law.equality.reflection *)
 Theorem reflection
   : forall (b1 : Byte) (b2 : Byte), equal_to b1 b2 = true <-> b1 = b2.
 Proof.
@@ -1149,27 +1163,29 @@ Proof.
   - intro e.
     simpl equal_to in &e.
     let proof same :=
-      modus aequans (Literal.HEX.Unsigned.equality.reflection (convert.into.hex &b1) (convert.into.hex &b2)), &e.
+      modus aequans (Literal.HEX.Unsigned.Law.equality.reflection (convert.into.hex &b1) (convert.into.hex &b2)), &e.
     congru convert.from.hex, &same |- f.
     leibniz (conversion.hex.section &b1), (conversion.hex.section &b2) in &f.
-    ipso (Option.some.injectivity &f).
+    ipso (Option.Law.some.injectivity &f).
   - intro e.
     leibniz <- &e in |- *.
     simpl equal_to in |- *.
     ipso
-      (modus aequans (Literal.HEX.Unsigned.equality.reflection (convert.into.hex &b1) (convert.into.hex &b1)),
+      (modus aequans (Literal.HEX.Unsigned.Law.equality.reflection (convert.into.hex &b1) (convert.into.hex &b1)),
         (Identity.reflexivity (convert.into.hex &b1))).
 Qed.
 
 #[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Literal.Byte.equality.reflection) :: known ().
+  fun () => constr:(@Literal.Byte.Law.equality.reflection) :: known ().
 
-End equality. (* Literal.Byte.equality *)
+End equality. (* Literal.Byte.Law.equality *)
+
+End Law. (* Literal.Byte.Law *)
 
 Instance Literal_Byte_comparable
   : Comparable T :=
   {| Comparable.equal_to := equal_to
-   ; Comparable.reflection := equality.reflection |}.
+   ; Comparable.reflection := Literal.Byte.Law.equality.reflection |}.
 
 End Byte. (* Literal.Byte *)
 

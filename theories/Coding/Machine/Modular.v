@@ -6,324 +6,10 @@ From Principia Require Import Coding.Machine.Bit.
 From Principia Require Import Core.All.
 From Principia Require Import Types.Base.Comparison.
 From Principia Require Import Types.Number.Nat.
+From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
+From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Ordered.
-
-Module remainder. (* Modular.remainder *)
-
-(* A number below [d] is its own remainder by [d]. *)
-(* Modular.remainder.identity *)
-Theorem identity
-  : forall (n : Nat0.Fast) (d : Nat.Fast),
-      (n < Nat0.Fast.Positive d)%nat0_fast -> (n %. d)%nat0_fast = n.
-Proof.
-  intros n d h.
-  mutatis mutandis in &h |- *.
-  ipso (Nat0.modulo.identity _ _ &h).
-Qed.
-
-End remainder. (* Modular.remainder *)
-
-Module divisor. (* Modular.divisor *)
-
-(* Modular.divisor.positivity *)
-Theorem positivity : forall (d : Nat.Fast), (0 < Nat0.Fast.Positive d)%nat0_fast.
-Proof.
-  intro d.
-  simpl Nat0.Fast.LessThan in |- *.
-  exists &d.
-  quod idem est.
-Qed.
-
-End divisor. (* Modular.divisor *)
-
-Module sum. (* Modular.sum *)
-
-(* A sum below twice [d] is its remainder by [d], plus [d] when the sum is
- * not below [d].
- *)
-(* Modular.sum.wrapping *)
-Theorem wrapping
-  : forall (s : Nat0.Fast) (d : Nat.Fast),
-      (s < Nat0.Fast.Positive d + Nat0.Fast.Positive d)%nat0_fast ->
-      s
-      = (Bit.convert.into.nat0.fast
-           match Nat0.Fast.compare s (Nat0.Fast.Positive d) with
-           | Comparison.Less    => 0%bit
-           | Comparison.Equal   => 1%bit
-           | Comparison.Greater => 1%bit
-           end
-         * Nat0.Fast.Positive d
-         + s %. d)%nat0_fast.
-Proof.
-  intros s d h.
-  lemma unary
-    : forall (n : Nat0) (k : Nat),
-        (n < Nat0.Positive k + Nat0.Positive k)%n0 ->
-        ~ (n < Nat0.Positive k)%n0 ->
-        (n = Nat0.Positive k + (n %. k))%n0.
-  {
-    intros n k below above.
-    let proof least := modus aequans (Closure.Reflexive.negation &n (Nat0.Positive &k)), &above.
-    let proof split := Nat0.subtraction.saturating.specification &least.
-    lemma small : (Nat0.sub.saturating &n (Nat0.Positive &k) < Nat0.Positive &k)%n0.
-    {
-      lemma wide
-        : (Nat0.Positive &k + Nat0.sub.saturating &n (Nat0.Positive &k)
-            < Nat0.Positive &k + Nat0.Positive &k)%n0.
-      {
-        leibniz &split in |- *.
-        ipso &below.
-      }
-      ipso (Nat0.addition.order.strict.cancellation _ _ _ &wide).
-    }
-    lemma sum
-      : ((Nat0.Positive Nat.One * Nat0.Positive &k)
-          + Nat0.sub.saturating &n (Nat0.Positive &k) = &n)%n0.
-    {
-      leibniz (Nat0.multiplication.left.identity (Nat0.Positive &k)) in |- *.
-      ipso &split.
-    }
-    match (Nat0.division.uniqueness _ _ _ _ (conjoin &sum, &small)) with | _ rest end.
-    leibniz &rest in |- *.
-    ipso &split.
-  }
-  lemma wrapped
-    : ~ (s < Nat0.Fast.Positive d)%nat0_fast -> (s = Nat0.Fast.Positive d + s %. d)%nat0_fast.
-  {
-    intro above.
-    mutatis mutandis in &h, &above |- *.
-    ipso (&unary _ _ &h &above).
-  }
-  let proof spec := Nat0.Fast.comparison.specification &s (Nat0.Fast.Positive &d).
-  match &spec with | strict _ end.
-  match (Nat0.Fast.compare &s (Nat0.Fast.Positive &d)) with | Less | Equal | Greater end |- c.
-  - let proof less := modus aequans &strict, (refl Comparison.Less).
-    leibniz (remainder.identity &s &d &less) in |- *.
-    quod idem est.
-  - lemma above : ~ (s < Nat0.Fast.Positive d)%nat0_fast.
-    {
-      simpl (~ _) in |- *.
-      intro l.
-      let proof e := modus aequans &strict, &l.
-      ex &e quodlibet.
-    }
-    ipso (&wrapped &above).
-  - lemma above : ~ (s < Nat0.Fast.Positive d)%nat0_fast.
-    {
-      simpl (~ _) in |- *.
-      intro l.
-      let proof e := modus aequans &strict, &l.
-      ex &e quodlibet.
-    }
-    ipso (&wrapped &above).
-Qed.
-
-End sum. (* Modular.sum *)
-
-Module difference. (* Modular.difference *)
-
-(* A difference taken with [d] lent: where [x] is below [t] the loan stays,
- * and elsewhere the remainder by [d] gives it back.
- *)
-(* Modular.difference.wrapping *)
-Theorem wrapping
-  : forall (x : Nat0.Fast) (t : Nat0.Fast) (d : Nat.Fast),
-      (x < Nat0.Fast.Positive d)%nat0_fast ->
-      (t <= Nat0.Fast.Positive d)%nat0_fast ->
-      (x
-        + Bit.convert.into.nat0.fast
-            match Nat0.Fast.compare x t with
-            | Comparison.Less    => 1%bit
-            | Comparison.Equal   => 0%bit
-            | Comparison.Greater => 0%bit
-            end
-          * Nat0.Fast.Positive d
-        = t + Nat0.Fast.sub.saturating (x + Nat0.Fast.Positive d) t %. d)%nat0_fast.
-Proof.
-  intros x t d small bound.
-  lemma reach
-    : forall (a : Nat0) (b : Nat0) (k : Nat),
-        (b <= Nat0.Positive k)%n0 -> (b <= a + Nat0.Positive k)%n0.
-  {
-    intros a b k le.
-    ipso
-      (Closure.Reflexive.transitivity _ _ _ &le
-        (Nat0.addition.right.order.extensivity &a (Nat0.Positive &k))).
-  }
-  lemma lent
-    : forall (a : Nat0) (b : Nat0) (k : Nat),
-        (b <= Nat0.Positive k)%n0 ->
-        (a < b)%n0 ->
-        (a + Nat0.Positive k
-          = b + (Nat0.sub.saturating (a + Nat0.Positive k) b %. k))%n0.
-  {
-    intros a b k le less.
-    let proof split := Nat0.subtraction.saturating.specification (&reach &a &b &k &le).
-    lemma rest : (Nat0.sub.saturating (&a + Nat0.Positive &k) &b < Nat0.Positive &k)%n0.
-    {
-      lemma wide
-        : (&b + Nat0.sub.saturating (&a + Nat0.Positive &k) &b < &b + Nat0.Positive &k)%n0.
-      {
-        leibniz
-          &split,
-          (Nat0.addition.commutativity &a (Nat0.Positive &k)),
-          (Nat0.addition.commutativity &b (Nat0.Positive &k))
-          in |- *.
-        ipso (Nat0.addition.order.strict.monotonicity (Nat0.Positive &k) &a &b &less).
-      }
-      ipso (Nat0.addition.order.strict.cancellation _ _ _ &wide).
-    }
-    leibniz (Nat0.modulo.identity _ _ &rest) in |- *.
-    ipso &split.
-  }
-  lemma kept
-    : forall (a : Nat0) (b : Nat0) (k : Nat),
-        (a < Nat0.Positive k)%n0 ->
-        (b <= Nat0.Positive k)%n0 ->
-        ~ (a < b)%n0 ->
-        (a = b + (Nat0.sub.saturating (a + Nat0.Positive k) b %. k))%n0.
-  {
-    intros a b k low le above.
-    let proof least := modus aequans (Closure.Reflexive.negation &a &b), &above.
-    let proof near := Nat0.subtraction.saturating.specification &least.
-    let proof far := Nat0.subtraction.saturating.specification (&reach &a &b &k &le).
-    lemma rest : (Nat0.sub.saturating &a &b < Nat0.Positive &k)%n0.
-    {
-      lemma under : (Nat0.sub.saturating &a &b <= &a)%n0.
-      {
-        let proof wide
-          := Nat0.addition.right.order.extensivity &b (Nat0.sub.saturating &a &b).
-        leibniz &near in &wide.
-        ipso &wide.
-      }
-      ipso (Closure.Reflexive.left.absorption &under &low).
-    }
-    lemma whole
-      : (&b + Nat0.sub.saturating (&a + Nat0.Positive &k) &b
-          = &b + (Nat0.Positive &k + Nat0.sub.saturating &a &b))%n0.
-    {
-      leibniz
-        &far,
-        (Nat0.addition.commutativity (Nat0.Positive &k) (Nat0.sub.saturating &a &b)),
-        <- (Nat0.addition.associativity &b (Nat0.sub.saturating &a &b) (Nat0.Positive &k)),
-        &near
-        in |- *.
-      quod idem est.
-    }
-    lemma sum
-      : ((Nat0.Positive Nat.One * Nat0.Positive &k) + Nat0.sub.saturating &a &b
-          = Nat0.sub.saturating (&a + Nat0.Positive &k) &b)%n0.
-    {
-      leibniz (Nat0.multiplication.left.identity (Nat0.Positive &k)) in |- *.
-      ipso (Nat0.addition.left.cancellation &whole).
-    }
-    match (Nat0.division.uniqueness _ _ _ _ (conjoin &sum, &rest)) with | _ remainder end.
-    leibniz &remainder in |- *.
-    ipso &near.
-  }
-  lemma returned
-    : ~ (x < t)%nat0_fast ->
-      (x + Bit.convert.into.nat0.fast 0%bit * Nat0.Fast.Positive d
-        = t + Nat0.Fast.sub.saturating (x + Nat0.Fast.Positive d) t %. d)%nat0_fast.
-  {
-    intro above.
-    lemma facto
-      : (x = t + Nat0.Fast.sub.saturating (x + Nat0.Fast.Positive d) t %. d)%nat0_fast.
-    {
-      mutatis mutandis in &small, &bound, &above |- *.
-      ipso (&kept _ _ _ &small &bound &above).
-    }
-    match (Nat0.Fast.addition.identity &x) with | _ right end.
-    lemma shape
-      : (x + Bit.convert.into.nat0.fast 0%bit * Nat0.Fast.Positive d = x)%nat0_fast.
-    {
-      ipso &right.
-    }
-    leibniz &shape in |- *.
-    ipso facto.
-  }
-  let proof spec := Nat0.Fast.comparison.specification &x &t.
-  match &spec with | strict _ end.
-  match (Nat0.Fast.compare &x &t) with | Less | Equal | Greater end |- c.
-  - let proof less := modus aequans &strict, (refl Comparison.Less).
-    lemma facto
-      : (x + Nat0.Fast.Positive d
-          = t + Nat0.Fast.sub.saturating (x + Nat0.Fast.Positive d) t %. d)%nat0_fast.
-    {
-      mutatis mutandis in &bound, &less |- *.
-      ipso (&lent _ _ _ &bound &less).
-    }
-    ipso facto.
-  - lemma above : ~ (x < t)%nat0_fast.
-    {
-      simpl (~ _) in |- *.
-      intro l.
-      let proof e := modus aequans &strict, &l.
-      ex &e quodlibet.
-    }
-    ipso (&returned &above).
-  - lemma above : ~ (x < t)%nat0_fast.
-    {
-      simpl (~ _) in |- *.
-      intro l.
-      let proof e := modus aequans &strict, &l.
-      ex &e quodlibet.
-    }
-    ipso (&returned &above).
-Qed.
-
-End difference. (* Modular.difference *)
-
-Module predecessor. (* Modular.predecessor *)
-
-(* One below a positive number is below it, and one more gives it back. *)
-(* Modular.predecessor.specification *)
-Theorem specification
-  : forall (d : Nat.Fast),
-      (Nat0.Fast.sub.saturating (Nat0.Fast.Positive d) 1 < Nat0.Fast.Positive d
-       /\ Nat0.Fast.sub.saturating (Nat0.Fast.Positive d) 1 + 1 = Nat0.Fast.Positive d)%nat0_fast.
-Proof.
-  intro d.
-  lemma unary
-    : forall (k : Nat),
-        (Nat0.sub.saturating (Nat0.Positive k) (Nat0.Positive Nat.One) < Nat0.Positive k
-         /\ Nat0.sub.saturating (Nat0.Positive k) (Nat0.Positive Nat.One)
-            + Nat0.Positive Nat.One
-            = Nat0.Positive k)%n0.
-  {
-    intro k.
-    let proof least
-      : (Nat0.Positive Nat.One <= Nat0.Positive &k)%n0
-      := Nat0.order.succession Nat0.Zero (Nat0.Positive &k) (Nat0.positive.order.positivity &k).
-    let proof split := Nat0.subtraction.saturating.specification &least.
-    leibniz
-      (Nat0.addition.commutativity
-        (Nat0.Positive Nat.One)
-        (Nat0.sub.saturating (Nat0.Positive &k) (Nat0.Positive Nat.One)))
-      in &split.
-    divide et impera.
-    - let proof next
-        := modus aequans
-             (Nat0.order.discreteness
-               (Nat0.sub.saturating (Nat0.Positive &k) (Nat0.Positive Nat.One))
-               (Nat0.sub.saturating (Nat0.Positive &k) (Nat0.Positive Nat.One))),
-             (Closure.Reflexive.reflexivity
-               (Nat0.sub.saturating (Nat0.Positive &k) (Nat0.Positive Nat.One))).
-      leibniz &split in &next.
-      ipso &next.
-    - ipso &split.
-  }
-  divide et impera.
-  - mutatis mutandis in |- *.
-    match (&unary (Nat.Fast.convert.into.nat &d)) with | below _ end.
-    ipso &below.
-  - mutatis mutandis in |- *.
-    match (&unary (Nat.Fast.convert.into.nat &d)) with | _ sum end.
-    ipso &sum.
-Qed.
-
-End predecessor. (* Modular.predecessor *)
 
 (* A fixed-width integer whose arithmetic wraps modulo [modulus], read as a
  * value below it through [convert.into.nat0.fast]. Each [Parameter] is a field that
@@ -366,48 +52,370 @@ Parameter Inline mul : T -> T -> T.
 (* Modular.Width.modulus *)
 Parameter Inline modulus : Nat.Fast.
 
-Module conversion. (* Modular.Width.conversion *)
+Module Law. (* Modular.Width.Law *)
 
-(* Modular.Width.conversion.zero *)
+Module conversion. (* Modular.Width.Law.conversion *)
+
+(* Modular.Width.Law.conversion.zero *)
 Parameter zero
   : convert.into.nat0.fast Zero = 0%nat0_fast.
-(* Modular.Width.conversion.one *)
+(* Modular.Width.Law.conversion.one *)
 Parameter one
   : convert.into.nat0.fast One = 1%nat0_fast.
-(* Modular.Width.conversion.boundedness *)
+(* Modular.Width.Law.conversion.boundedness *)
 Parameter boundedness
   : forall (x : T), (convert.into.nat0.fast x < Nat0.Fast.Positive modulus)%nat0_fast.
-(* Modular.Width.conversion.injectivity *)
+(* Modular.Width.Law.conversion.injectivity *)
 Parameter injectivity
   : forall {x : T} {y : T}, convert.into.nat0.fast x = convert.into.nat0.fast y -> x = y.
-(* Modular.Width.conversion.addition *)
+(* Modular.Width.Law.conversion.addition *)
 Parameter addition
   : forall (x : T) (y : T),
       (convert.into.nat0.fast (add x y)
         = (convert.into.nat0.fast x + convert.into.nat0.fast y) %. modulus)%nat0_fast.
-(* Modular.Width.conversion.subtraction *)
+(* Modular.Width.Law.conversion.subtraction *)
 Parameter subtraction
   : forall (x : T) (y : T),
       ((convert.into.nat0.fast (sub x y) + convert.into.nat0.fast y) %. modulus
         = convert.into.nat0.fast x)%nat0_fast.
-(* Modular.Width.conversion.negation *)
+(* Modular.Width.Law.conversion.negation *)
 Parameter negation
   : forall (x : T),
       ((convert.into.nat0.fast (negate x) + convert.into.nat0.fast x) %. modulus = 0)%nat0_fast.
-(* Modular.Width.conversion.multiplication *)
+(* Modular.Width.Law.conversion.multiplication *)
 Parameter multiplication
   : forall (x : T) (y : T),
       (convert.into.nat0.fast (mul x y)
         = (convert.into.nat0.fast x * convert.into.nat0.fast y) %. modulus)%nat0_fast.
 
-End conversion. (* Modular.Width.conversion *)
+End conversion. (* Modular.Width.Law.conversion *)
+
+End Law. (* Modular.Width.Law *)
 
 End Width. (* Modular.Width *)
+
+Module Law. (* Modular.Law *)
+
+Module remainder. (* Modular.Law.remainder *)
+
+(* A number below [d] is its own remainder by [d]. *)
+(* Modular.Law.remainder.identity *)
+Theorem identity
+  : forall (n : Nat0.Fast) (d : Nat.Fast),
+      (n < Nat0.Fast.Positive d)%nat0_fast -> (n %. d)%nat0_fast = n.
+Proof.
+  intros n d h.
+  mutatis mutandis in &h |- *.
+  ipso (Nat0.Law.modulo.identity _ _ &h).
+Qed.
+
+End remainder. (* Modular.Law.remainder *)
+
+Module divisor. (* Modular.Law.divisor *)
+
+(* Modular.Law.divisor.positivity *)
+Theorem positivity : forall (d : Nat.Fast), (0 < Nat0.Fast.Positive d)%nat0_fast.
+Proof.
+  intro d.
+  simpl Nat0.Fast.LessThan in |- *.
+  exists &d.
+  quod idem est.
+Qed.
+
+End divisor. (* Modular.Law.divisor *)
+
+Module sum. (* Modular.Law.sum *)
+
+(* A sum below twice [d] is its remainder by [d], plus [d] when the sum is
+ * not below [d].
+ *)
+(* Modular.Law.sum.wrapping *)
+Theorem wrapping
+  : forall (s : Nat0.Fast) (d : Nat.Fast),
+      (s < Nat0.Fast.Positive d + Nat0.Fast.Positive d)%nat0_fast ->
+      s
+      = (Bit.convert.into.nat0.fast
+           match Nat0.Fast.compare s (Nat0.Fast.Positive d) with
+           | Comparison.Less    => 0%bit
+           | Comparison.Equal   => 1%bit
+           | Comparison.Greater => 1%bit
+           end
+         * Nat0.Fast.Positive d
+         + s %. d)%nat0_fast.
+Proof.
+  intros s d h.
+  lemma unary
+    : forall (n : Nat0) (k : Nat),
+        (n < Nat0.Positive k + Nat0.Positive k)%n0 ->
+        ~ (n < Nat0.Positive k)%n0 ->
+        (n = Nat0.Positive k + (n %. k))%n0.
+  {
+    intros n k below above.
+    let proof least := modus aequans (Closure.Reflexive.Law.negation &n (Nat0.Positive &k)), &above.
+    let proof split := Nat0.Law.subtraction.saturating.specification &least.
+    lemma small : (Nat0.sub.saturating &n (Nat0.Positive &k) < Nat0.Positive &k)%n0.
+    {
+      lemma wide
+        : (Nat0.Positive &k + Nat0.sub.saturating &n (Nat0.Positive &k)
+            < Nat0.Positive &k + Nat0.Positive &k)%n0.
+      {
+        leibniz &split in |- *.
+        ipso &below.
+      }
+      ipso (Nat0.Law.addition.order.strict.cancellation _ _ _ &wide).
+    }
+    lemma sum
+      : ((Nat0.Positive Nat.One * Nat0.Positive &k)
+          + Nat0.sub.saturating &n (Nat0.Positive &k) = &n)%n0.
+    {
+      leibniz (Nat0.Law.multiplication.left.identity (Nat0.Positive &k)) in |- *.
+      ipso &split.
+    }
+    match (Nat0.Law.division.uniqueness _ _ _ _ (conjoin &sum, &small)) with | _ rest end.
+    leibniz &rest in |- *.
+    ipso &split.
+  }
+  lemma wrapped
+    : ~ (s < Nat0.Fast.Positive d)%nat0_fast -> (s = Nat0.Fast.Positive d + s %. d)%nat0_fast.
+  {
+    intro above.
+    mutatis mutandis in &h, &above |- *.
+    ipso (&unary _ _ &h &above).
+  }
+  let proof spec := Nat0.Fast.Law.comparison.specification &s (Nat0.Fast.Positive &d).
+  match &spec with | strict _ end.
+  match (Nat0.Fast.compare &s (Nat0.Fast.Positive &d)) with | Less | Equal | Greater end |- c.
+  - let proof less := modus aequans &strict, (refl Comparison.Less).
+    leibniz (remainder.identity &s &d &less) in |- *.
+    quod idem est.
+  - lemma above : ~ (s < Nat0.Fast.Positive d)%nat0_fast.
+    {
+      simpl (~ _) in |- *.
+      intro l.
+      let proof e := modus aequans &strict, &l.
+      ex &e quodlibet.
+    }
+    ipso (&wrapped &above).
+  - lemma above : ~ (s < Nat0.Fast.Positive d)%nat0_fast.
+    {
+      simpl (~ _) in |- *.
+      intro l.
+      let proof e := modus aequans &strict, &l.
+      ex &e quodlibet.
+    }
+    ipso (&wrapped &above).
+Qed.
+
+End sum. (* Modular.Law.sum *)
+
+Module difference. (* Modular.Law.difference *)
+
+(* A difference taken with [d] lent: where [x] is below [t] the loan stays,
+ * and elsewhere the remainder by [d] gives it back.
+ *)
+(* Modular.Law.difference.wrapping *)
+Theorem wrapping
+  : forall (x : Nat0.Fast) (t : Nat0.Fast) (d : Nat.Fast),
+      (x < Nat0.Fast.Positive d)%nat0_fast ->
+      (t <= Nat0.Fast.Positive d)%nat0_fast ->
+      (x
+        + Bit.convert.into.nat0.fast
+            match Nat0.Fast.compare x t with
+            | Comparison.Less    => 1%bit
+            | Comparison.Equal   => 0%bit
+            | Comparison.Greater => 0%bit
+            end
+          * Nat0.Fast.Positive d
+        = t + Nat0.Fast.sub.saturating (x + Nat0.Fast.Positive d) t %. d)%nat0_fast.
+Proof.
+  intros x t d small bound.
+  lemma reach
+    : forall (a : Nat0) (b : Nat0) (k : Nat),
+        (b <= Nat0.Positive k)%n0 -> (b <= a + Nat0.Positive k)%n0.
+  {
+    intros a b k le.
+    ipso
+      (Closure.Reflexive.Law.transitivity _ _ _ &le
+        (Nat0.Law.addition.right.order.extensivity &a (Nat0.Positive &k))).
+  }
+  lemma lent
+    : forall (a : Nat0) (b : Nat0) (k : Nat),
+        (b <= Nat0.Positive k)%n0 ->
+        (a < b)%n0 ->
+        (a + Nat0.Positive k
+          = b + (Nat0.sub.saturating (a + Nat0.Positive k) b %. k))%n0.
+  {
+    intros a b k le less.
+    let proof split := Nat0.Law.subtraction.saturating.specification (&reach &a &b &k &le).
+    lemma rest : (Nat0.sub.saturating (&a + Nat0.Positive &k) &b < Nat0.Positive &k)%n0.
+    {
+      lemma wide
+        : (&b + Nat0.sub.saturating (&a + Nat0.Positive &k) &b < &b + Nat0.Positive &k)%n0.
+      {
+        leibniz
+          &split,
+          (Nat0.Law.addition.commutativity &a (Nat0.Positive &k)),
+          (Nat0.Law.addition.commutativity &b (Nat0.Positive &k))
+          in |- *.
+        ipso (Nat0.Law.addition.order.strict.monotonicity (Nat0.Positive &k) &a &b &less).
+      }
+      ipso (Nat0.Law.addition.order.strict.cancellation _ _ _ &wide).
+    }
+    leibniz (Nat0.Law.modulo.identity _ _ &rest) in |- *.
+    ipso &split.
+  }
+  lemma kept
+    : forall (a : Nat0) (b : Nat0) (k : Nat),
+        (a < Nat0.Positive k)%n0 ->
+        (b <= Nat0.Positive k)%n0 ->
+        ~ (a < b)%n0 ->
+        (a = b + (Nat0.sub.saturating (a + Nat0.Positive k) b %. k))%n0.
+  {
+    intros a b k low le above.
+    let proof least := modus aequans (Closure.Reflexive.Law.negation &a &b), &above.
+    let proof near := Nat0.Law.subtraction.saturating.specification &least.
+    let proof far := Nat0.Law.subtraction.saturating.specification (&reach &a &b &k &le).
+    lemma rest : (Nat0.sub.saturating &a &b < Nat0.Positive &k)%n0.
+    {
+      lemma under : (Nat0.sub.saturating &a &b <= &a)%n0.
+      {
+        let proof wide
+          := Nat0.Law.addition.right.order.extensivity &b (Nat0.sub.saturating &a &b).
+        leibniz &near in &wide.
+        ipso &wide.
+      }
+      ipso (Closure.Reflexive.Law.left.absorption &under &low).
+    }
+    lemma whole
+      : (&b + Nat0.sub.saturating (&a + Nat0.Positive &k) &b
+          = &b + (Nat0.Positive &k + Nat0.sub.saturating &a &b))%n0.
+    {
+      leibniz
+        &far,
+        (Nat0.Law.addition.commutativity (Nat0.Positive &k) (Nat0.sub.saturating &a &b)),
+        <- (Nat0.Law.addition.associativity &b (Nat0.sub.saturating &a &b) (Nat0.Positive &k)),
+        &near
+        in |- *.
+      quod idem est.
+    }
+    lemma sum
+      : ((Nat0.Positive Nat.One * Nat0.Positive &k) + Nat0.sub.saturating &a &b
+          = Nat0.sub.saturating (&a + Nat0.Positive &k) &b)%n0.
+    {
+      leibniz (Nat0.Law.multiplication.left.identity (Nat0.Positive &k)) in |- *.
+      ipso (Nat0.Law.addition.left.cancellation &whole).
+    }
+    match (Nat0.Law.division.uniqueness _ _ _ _ (conjoin &sum, &rest)) with | _ remainder end.
+    leibniz &remainder in |- *.
+    ipso &near.
+  }
+  lemma returned
+    : ~ (x < t)%nat0_fast ->
+      (x + Bit.convert.into.nat0.fast 0%bit * Nat0.Fast.Positive d
+        = t + Nat0.Fast.sub.saturating (x + Nat0.Fast.Positive d) t %. d)%nat0_fast.
+  {
+    intro above.
+    lemma facto
+      : (x = t + Nat0.Fast.sub.saturating (x + Nat0.Fast.Positive d) t %. d)%nat0_fast.
+    {
+      mutatis mutandis in &small, &bound, &above |- *.
+      ipso (&kept _ _ _ &small &bound &above).
+    }
+    match (Nat0.Fast.Law.addition.identity &x) with | _ right end.
+    lemma shape
+      : (x + Bit.convert.into.nat0.fast 0%bit * Nat0.Fast.Positive d = x)%nat0_fast.
+    {
+      ipso &right.
+    }
+    leibniz &shape in |- *.
+    ipso facto.
+  }
+  let proof spec := Nat0.Fast.Law.comparison.specification &x &t.
+  match &spec with | strict _ end.
+  match (Nat0.Fast.compare &x &t) with | Less | Equal | Greater end |- c.
+  - let proof less := modus aequans &strict, (refl Comparison.Less).
+    lemma facto
+      : (x + Nat0.Fast.Positive d
+          = t + Nat0.Fast.sub.saturating (x + Nat0.Fast.Positive d) t %. d)%nat0_fast.
+    {
+      mutatis mutandis in &bound, &less |- *.
+      ipso (&lent _ _ _ &bound &less).
+    }
+    ipso facto.
+  - lemma above : ~ (x < t)%nat0_fast.
+    {
+      simpl (~ _) in |- *.
+      intro l.
+      let proof e := modus aequans &strict, &l.
+      ex &e quodlibet.
+    }
+    ipso (&returned &above).
+  - lemma above : ~ (x < t)%nat0_fast.
+    {
+      simpl (~ _) in |- *.
+      intro l.
+      let proof e := modus aequans &strict, &l.
+      ex &e quodlibet.
+    }
+    ipso (&returned &above).
+Qed.
+
+End difference. (* Modular.Law.difference *)
+
+Module predecessor. (* Modular.Law.predecessor *)
+
+(* One below a positive number is below it, and one more gives it back. *)
+(* Modular.Law.predecessor.specification *)
+Theorem specification
+  : forall (d : Nat.Fast),
+      (Nat0.Fast.sub.saturating (Nat0.Fast.Positive d) 1 < Nat0.Fast.Positive d
+       /\ Nat0.Fast.sub.saturating (Nat0.Fast.Positive d) 1 + 1 = Nat0.Fast.Positive d)%nat0_fast.
+Proof.
+  intro d.
+  lemma unary
+    : forall (k : Nat),
+        (Nat0.sub.saturating (Nat0.Positive k) (Nat0.Positive Nat.One) < Nat0.Positive k
+         /\ Nat0.sub.saturating (Nat0.Positive k) (Nat0.Positive Nat.One)
+            + Nat0.Positive Nat.One
+            = Nat0.Positive k)%n0.
+  {
+    intro k.
+    let proof least
+      : (Nat0.Positive Nat.One <= Nat0.Positive &k)%n0
+      := Nat0.Law.order.succession Nat0.Zero (Nat0.Positive &k) (Nat0.Law.positive.order.positivity &k).
+    let proof split := Nat0.Law.subtraction.saturating.specification &least.
+    leibniz
+      (Nat0.Law.addition.commutativity
+        (Nat0.Positive Nat.One)
+        (Nat0.sub.saturating (Nat0.Positive &k) (Nat0.Positive Nat.One)))
+      in &split.
+    divide et impera.
+    - let proof next
+        := modus aequans
+             (Nat0.Law.order.discreteness
+               (Nat0.sub.saturating (Nat0.Positive &k) (Nat0.Positive Nat.One))
+               (Nat0.sub.saturating (Nat0.Positive &k) (Nat0.Positive Nat.One))),
+             (Closure.Reflexive.Law.reflexivity
+               (Nat0.sub.saturating (Nat0.Positive &k) (Nat0.Positive Nat.One))).
+      leibniz &split in &next.
+      ipso &next.
+    - ipso &split.
+  }
+  divide et impera.
+  - mutatis mutandis in |- *.
+    match (&unary (Nat.Fast.convert.into.nat &d)) with | below _ end.
+    ipso &below.
+  - mutatis mutandis in |- *.
+    match (&unary (Nat.Fast.convert.into.nat &d)) with | _ sum end.
+    ipso &sum.
+Qed.
+
+End predecessor. (* Modular.Law.predecessor *)
 
 (* The laws of addition, subtraction and multiplication, each read through
  * [convert.into.nat0.fast] modulo [modulus].
  *)
-Module Laws (W : Width). (* Modular.Laws *)
+Module arithmetic (W : Width). (* Modular.Law.arithmetic *)
 
 Local Notation "x + y" := (W.add x y) (only parsing)
   : principia_modular_scope.
@@ -421,9 +429,9 @@ Local Notation "x * y" := (W.mul x y) (only parsing)
 #[local] Bind Scope principia_modular_scope with W.T.
 Local Open Scope principia_modular_scope.
 
-Module addition. (* Modular.Laws.addition *)
+Module addition. (* Modular.Law.arithmetic.addition *)
 
-(* Modular.Laws.addition.associativity *)
+(* Modular.Law.arithmetic.addition.associativity *)
 Theorem associativity
   : forall (x : W.T) (y : W.T) (z : W.T), (x + y) + z = x + (y + z).
 Proof.
@@ -431,10 +439,10 @@ Proof.
   lemma facto : W.convert.into.nat0.fast ((&x + &y) + &z) = W.convert.into.nat0.fast (&x + (&y + &z)).
   {
     leibniz
-      (W.conversion.addition (&x + &y) &z),
-      (W.conversion.addition &x &y),
-      (W.conversion.addition &x (&y + &z)),
-      (W.conversion.addition &y &z)
+      (W.Law.conversion.addition (&x + &y) &z),
+      (W.Law.conversion.addition &x &y),
+      (W.Law.conversion.addition &x (&y + &z)),
+      (W.Law.conversion.addition &y &z)
       in |- *.
     mutatis mutandis in |- *.
     let a := Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &x) in |- *.
@@ -442,32 +450,32 @@ Proof.
     let c := Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &z) in |- *.
     let d := Nat.Fast.convert.into.nat W.modulus in |- *.
     leibniz
-      (Nat0.modulo.sum.left.absorption (&a + &b)%n0 &c &d),
-      (Nat0.modulo.sum.right.absorption &a (&b + &c)%n0 &d),
-      (Nat0.addition.associativity &a &b &c)
+      (Nat0.Law.modulo.sum.left.absorption (&a + &b)%n0 &c &d),
+      (Nat0.Law.modulo.sum.right.absorption &a (&b + &c)%n0 &d),
+      (Nat0.Law.addition.associativity &a &b &c)
       in |- *.
     quod idem est.
   }
-  ipso (W.conversion.injectivity &facto).
+  ipso (W.Law.conversion.injectivity &facto).
 Qed.
 
-(* Modular.Laws.addition.commutativity *)
+(* Modular.Law.arithmetic.addition.commutativity *)
 Theorem commutativity : forall (x : W.T) (y : W.T), x + y = y + x.
 Proof.
   intros x y.
   lemma facto : W.convert.into.nat0.fast (&x + &y) = W.convert.into.nat0.fast (&y + &x).
   {
     leibniz
-      (W.conversion.addition &x &y),
-      (W.conversion.addition &y &x),
-      (Nat0.Fast.addition.commutativity (W.convert.into.nat0.fast &x) (W.convert.into.nat0.fast &y))
+      (W.Law.conversion.addition &x &y),
+      (W.Law.conversion.addition &y &x),
+      (Nat0.Fast.Law.addition.commutativity (W.convert.into.nat0.fast &x) (W.convert.into.nat0.fast &y))
       in |- *.
     quod idem est.
   }
-  ipso (W.conversion.injectivity &facto).
+  ipso (W.Law.conversion.injectivity &facto).
 Qed.
 
-(* Modular.Laws.addition.identity *)
+(* Modular.Law.arithmetic.addition.identity *)
 Theorem identity : forall (x : W.T), (W.Zero + x = x) /\ (x + W.Zero = x).
 Proof.
   intros x.
@@ -475,16 +483,16 @@ Proof.
   {
     lemma facto : W.convert.into.nat0.fast (W.Zero + &x) = W.convert.into.nat0.fast &x.
     {
-      match (Nat0.Fast.addition.identity (W.convert.into.nat0.fast &x)) with | left _ end.
-      leibniz (W.conversion.addition W.Zero &x), W.conversion.zero, &left in |- *.
-      let proof bound := W.conversion.boundedness &x.
+      match (Nat0.Fast.Law.addition.identity (W.convert.into.nat0.fast &x)) with | left _ end.
+      leibniz (W.Law.conversion.addition W.Zero &x), W.Law.conversion.zero, &left in |- *.
+      let proof bound := W.Law.conversion.boundedness &x.
       mutatis mutandis in &bound |- *.
       ipso
-        (Nat0.modulo.identity
+        (Nat0.Law.modulo.identity
           (Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &x))
           (Nat.Fast.convert.into.nat W.modulus) &bound).
     }
-    ipso (W.conversion.injectivity &facto).
+    ipso (W.Law.conversion.injectivity &facto).
   }
   divide et impera.
   - ipso &left.
@@ -492,7 +500,7 @@ Proof.
     ipso &left.
 Qed.
 
-(* Modular.Laws.addition.inverse *)
+(* Modular.Law.arithmetic.addition.inverse *)
 Theorem inverse : forall (x : W.T), (- x + x = W.Zero) /\ (x + - x = W.Zero).
 Proof.
   intros x.
@@ -501,13 +509,13 @@ Proof.
     lemma facto : W.convert.into.nat0.fast (- &x + &x) = W.convert.into.nat0.fast W.Zero.
     {
       leibniz
-        (W.conversion.addition (- &x) &x),
-        (W.conversion.negation &x),
-        W.conversion.zero
+        (W.Law.conversion.addition (- &x) &x),
+        (W.Law.conversion.negation &x),
+        W.Law.conversion.zero
         in |- *.
       quod idem est.
     }
-    ipso (W.conversion.injectivity &facto).
+    ipso (W.Law.conversion.injectivity &facto).
   }
   divide et impera.
   - ipso &left.
@@ -515,31 +523,31 @@ Proof.
     ipso &left.
 Qed.
 
-Module inversion. (* Modular.Laws.addition.inversion *)
+Module inversion. (* Modular.Law.arithmetic.addition.inversion *)
 
 (* The subtraction ripples a borrow, so this is read through the values
  * modulo [W.modulus], as the other laws are.
  *)
-(* Modular.Laws.addition.inversion.subtraction *)
+(* Modular.Law.arithmetic.addition.inversion.subtraction *)
 Theorem subtraction : forall (x : W.T) (y : W.T), (x - y) + y = x.
 Proof.
   intros x y.
   lemma facto : W.convert.into.nat0.fast ((&x - &y) + &y) = W.convert.into.nat0.fast &x.
   {
-    leibniz (W.conversion.addition (&x - &y) &y) in |- *.
-    ipso (W.conversion.subtraction &x &y).
+    leibniz (W.Law.conversion.addition (&x - &y) &y) in |- *.
+    ipso (W.Law.conversion.subtraction &x &y).
   }
-  ipso (W.conversion.injectivity &facto).
+  ipso (W.Law.conversion.injectivity &facto).
 Qed.
 
-End inversion. (* Modular.Laws.addition.inversion *)
+End inversion. (* Modular.Law.arithmetic.addition.inversion *)
 
-End addition. (* Modular.Laws.addition *)
+End addition. (* Modular.Law.arithmetic.addition *)
 
-Module subtraction. (* Modular.Laws.subtraction *)
+Module subtraction. (* Modular.Law.arithmetic.subtraction *)
 
 (* Adding [- y] to both sides of [addition.inversion.subtraction]. *)
-(* Modular.Laws.subtraction.specification *)
+(* Modular.Law.arithmetic.subtraction.specification *)
 Theorem specification : forall (x : W.T) (y : W.T), x - y = x + (- y).
 Proof.
   intros x y.
@@ -551,9 +559,9 @@ Proof.
   ipso &shifted.
 Qed.
 
-Module inversion. (* Modular.Laws.subtraction.inversion *)
+Module inversion. (* Modular.Law.arithmetic.subtraction.inversion *)
 
-(* Modular.Laws.subtraction.inversion.addition *)
+(* Modular.Law.arithmetic.subtraction.inversion.addition *)
 Theorem addition : forall (x : W.T) (y : W.T), (x + y) - y = x.
 Proof.
   intros x y.
@@ -568,11 +576,11 @@ Proof.
   quod idem est.
 Qed.
 
-End inversion. (* Modular.Laws.subtraction.inversion *)
+End inversion. (* Modular.Law.arithmetic.subtraction.inversion *)
 
-Module right. (* Modular.Laws.subtraction.right *)
+Module right. (* Modular.Law.arithmetic.subtraction.right *)
 
-(* Modular.Laws.subtraction.right.identity *)
+(* Modular.Law.arithmetic.subtraction.right.identity *)
 Theorem identity : forall (x : W.T), x - W.Zero = x.
 Proof.
   intros x.
@@ -581,13 +589,13 @@ Proof.
   ipso (addition.inversion.subtraction &x W.Zero).
 Qed.
 
-End right. (* Modular.Laws.subtraction.right *)
+End right. (* Modular.Law.arithmetic.subtraction.right *)
 
-End subtraction. (* Modular.Laws.subtraction *)
+End subtraction. (* Modular.Law.arithmetic.subtraction *)
 
-Module multiplication. (* Modular.Laws.multiplication *)
+Module multiplication. (* Modular.Law.arithmetic.multiplication *)
 
-(* Modular.Laws.multiplication.associativity *)
+(* Modular.Law.arithmetic.multiplication.associativity *)
 Theorem associativity
   : forall (x : W.T) (y : W.T) (z : W.T), (x * y) * z = x * (y * z).
 Proof.
@@ -595,10 +603,10 @@ Proof.
   lemma facto : W.convert.into.nat0.fast ((&x * &y) * &z) = W.convert.into.nat0.fast (&x * (&y * &z)).
   {
     leibniz
-      (W.conversion.multiplication (&x * &y) &z),
-      (W.conversion.multiplication &x &y),
-      (W.conversion.multiplication &x (&y * &z)),
-      (W.conversion.multiplication &y &z)
+      (W.Law.conversion.multiplication (&x * &y) &z),
+      (W.Law.conversion.multiplication &x &y),
+      (W.Law.conversion.multiplication &x (&y * &z)),
+      (W.Law.conversion.multiplication &y &z)
       in |- *.
     mutatis mutandis in |- *.
     let a := Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &x) in |- *.
@@ -606,32 +614,32 @@ Proof.
     let c := Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &z) in |- *.
     let d := Nat.Fast.convert.into.nat W.modulus in |- *.
     leibniz
-      (Nat0.modulo.product.left.absorption (&a * &b)%n0 &c &d),
-      (Nat0.modulo.product.right.absorption &a (&b * &c)%n0 &d),
-      (Nat0.multiplication.associativity &a &b &c)
+      (Nat0.Law.modulo.product.left.absorption (&a * &b)%n0 &c &d),
+      (Nat0.Law.modulo.product.right.absorption &a (&b * &c)%n0 &d),
+      (Nat0.Law.multiplication.associativity &a &b &c)
       in |- *.
     quod idem est.
   }
-  ipso (W.conversion.injectivity &facto).
+  ipso (W.Law.conversion.injectivity &facto).
 Qed.
 
-(* Modular.Laws.multiplication.commutativity *)
+(* Modular.Law.arithmetic.multiplication.commutativity *)
 Theorem commutativity : forall (x : W.T) (y : W.T), x * y = y * x.
 Proof.
   intros x y.
   lemma facto : W.convert.into.nat0.fast (&x * &y) = W.convert.into.nat0.fast (&y * &x).
   {
     leibniz
-      (W.conversion.multiplication &x &y),
-      (W.conversion.multiplication &y &x),
-      (Nat0.Fast.multiplication.commutativity (W.convert.into.nat0.fast &x) (W.convert.into.nat0.fast &y))
+      (W.Law.conversion.multiplication &x &y),
+      (W.Law.conversion.multiplication &y &x),
+      (Nat0.Fast.Law.multiplication.commutativity (W.convert.into.nat0.fast &x) (W.convert.into.nat0.fast &y))
       in |- *.
     quod idem est.
   }
-  ipso (W.conversion.injectivity &facto).
+  ipso (W.Law.conversion.injectivity &facto).
 Qed.
 
-(* Modular.Laws.multiplication.identity *)
+(* Modular.Law.arithmetic.multiplication.identity *)
 Theorem identity : forall (x : W.T), (W.One * x = x) /\ (x * W.One = x).
 Proof.
   intros x.
@@ -639,16 +647,16 @@ Proof.
   {
     lemma facto : W.convert.into.nat0.fast (W.One * &x) = W.convert.into.nat0.fast &x.
     {
-      match (Nat0.Fast.multiplication.identity (W.convert.into.nat0.fast &x)) with | left _ end.
-      leibniz (W.conversion.multiplication W.One &x), W.conversion.one, &left in |- *.
-      let proof bound := W.conversion.boundedness &x.
+      match (Nat0.Fast.Law.multiplication.identity (W.convert.into.nat0.fast &x)) with | left _ end.
+      leibniz (W.Law.conversion.multiplication W.One &x), W.Law.conversion.one, &left in |- *.
+      let proof bound := W.Law.conversion.boundedness &x.
       mutatis mutandis in &bound |- *.
       ipso
-        (Nat0.modulo.identity
+        (Nat0.Law.modulo.identity
           (Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &x))
           (Nat.Fast.convert.into.nat W.modulus) &bound).
     }
-    ipso (W.conversion.injectivity &facto).
+    ipso (W.Law.conversion.injectivity &facto).
   }
   divide et impera.
   - ipso &left.
@@ -656,7 +664,7 @@ Proof.
     ipso &left.
 Qed.
 
-(* Modular.Laws.multiplication.annihilation *)
+(* Modular.Law.arithmetic.multiplication.annihilation *)
 Theorem annihilation : forall (x : W.T), (W.Zero * x = W.Zero) /\ (x * W.Zero = W.Zero).
 Proof.
   intros x.
@@ -664,18 +672,18 @@ Proof.
   {
     lemma facto : W.convert.into.nat0.fast (&x * W.Zero) = W.convert.into.nat0.fast W.Zero.
     {
-      match (Nat0.Fast.multiplication.annihilation (W.convert.into.nat0.fast &x)) with | _ r end.
+      match (Nat0.Fast.Law.multiplication.annihilation (W.convert.into.nat0.fast &x)) with | _ r end.
       lemma positive : (0 < Nat0.Fast.Positive W.modulus)%nat0_fast.
       {
         simpl Nat0.Fast.LessThan in |- *.
         exists W.modulus.
         quod idem est.
       }
-      leibniz (W.conversion.multiplication &x W.Zero), W.conversion.zero, &r in |- *.
+      leibniz (W.Law.conversion.multiplication &x W.Zero), W.Law.conversion.zero, &r in |- *.
       mutatis mutandis in &positive |- *.
-      ipso (Nat0.modulo.identity Nat0.Zero (Nat.Fast.convert.into.nat W.modulus) &positive).
+      ipso (Nat0.Law.modulo.identity Nat0.Zero (Nat.Fast.convert.into.nat W.modulus) &positive).
     }
-    ipso (W.conversion.injectivity &facto).
+    ipso (W.Law.conversion.injectivity &facto).
   }
   divide et impera.
   - leibniz (multiplication.commutativity W.Zero &x) in |- *.
@@ -683,13 +691,13 @@ Proof.
   - ipso &right.
 Qed.
 
-Module left. (* Modular.Laws.multiplication.left *)
+Module left. (* Modular.Law.arithmetic.multiplication.left *)
 
-Module distributivity. (* Modular.Laws.multiplication.left.distributivity *)
+Module distributivity. (* Modular.Law.arithmetic.multiplication.left.distributivity *)
 
-Module over. (* Modular.Laws.multiplication.left.distributivity.over *)
+Module over. (* Modular.Law.arithmetic.multiplication.left.distributivity.over *)
 
-(* Modular.Laws.multiplication.left.distributivity.over.addition *)
+(* Modular.Law.arithmetic.multiplication.left.distributivity.over.addition *)
 Theorem addition
   : forall (x : W.T) (y : W.T) (z : W.T), x * (y + z) = (x * y) + (x * z).
 Proof.
@@ -697,37 +705,37 @@ Proof.
   lemma facto : W.convert.into.nat0.fast (&x * (&y + &z)) = W.convert.into.nat0.fast ((&x * &y) + (&x * &z)).
   {
     leibniz
-      (W.conversion.multiplication &x (&y + &z)),
-      (W.conversion.addition &y &z),
-      (W.conversion.addition (&x * &y) (&x * &z)),
-      (W.conversion.multiplication &x &y),
-      (W.conversion.multiplication &x &z)
+      (W.Law.conversion.multiplication &x (&y + &z)),
+      (W.Law.conversion.addition &y &z),
+      (W.Law.conversion.addition (&x * &y) (&x * &z)),
+      (W.Law.conversion.multiplication &x &y),
+      (W.Law.conversion.multiplication &x &z)
       in |- *.
     mutatis mutandis in |- *.
     let a := Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &x) in |- *.
     let b := Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &y) in |- *.
     let c := Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &z) in |- *.
     let d := Nat.Fast.convert.into.nat W.modulus in |- *.
-    match (Nat0.multiplication.distributivity.over.addition &a &b &c) with | spread _ end.
+    match (Nat0.Law.multiplication.distributivity.over.addition &a &b &c) with | spread _ end.
     leibniz
-      (Nat0.modulo.product.right.absorption &a (&b + &c)%n0 &d),
+      (Nat0.Law.modulo.product.right.absorption &a (&b + &c)%n0 &d),
       &spread,
-      (Nat0.modulo.sum.left.absorption (&a * &b)%n0 ((&a * &c) %. &d)%n0 &d),
-      (Nat0.modulo.sum.right.absorption (&a * &b)%n0 (&a * &c)%n0 &d)
+      (Nat0.Law.modulo.sum.left.absorption (&a * &b)%n0 ((&a * &c) %. &d)%n0 &d),
+      (Nat0.Law.modulo.sum.right.absorption (&a * &b)%n0 (&a * &c)%n0 &d)
       in |- *.
     quod idem est.
   }
-  ipso (W.conversion.injectivity &facto).
+  ipso (W.Law.conversion.injectivity &facto).
 Qed.
 
-End over. (* Modular.Laws.multiplication.left.distributivity.over *)
+End over. (* Modular.Law.arithmetic.multiplication.left.distributivity.over *)
 
-End distributivity. (* Modular.Laws.multiplication.left.distributivity *)
+End distributivity. (* Modular.Law.arithmetic.multiplication.left.distributivity *)
 
 (* [(- x) * y + x * y] is [y * (- x + x)], which is zero, so [(- x) * y] is
  * the inverse of [x * y].
  *)
-(* Modular.Laws.multiplication.left.negation *)
+(* Modular.Law.arithmetic.multiplication.left.negation *)
 Theorem negation : forall (x : W.T) (y : W.T), (- x) * y = - (x * y).
 Proof.
   intros x y.
@@ -752,15 +760,15 @@ Proof.
   ipso &l.
 Qed.
 
-End left. (* Modular.Laws.multiplication.left *)
+End left. (* Modular.Law.arithmetic.multiplication.left *)
 
-Module right. (* Modular.Laws.multiplication.right *)
+Module right. (* Modular.Law.arithmetic.multiplication.right *)
 
-Module distributivity. (* Modular.Laws.multiplication.right.distributivity *)
+Module distributivity. (* Modular.Law.arithmetic.multiplication.right.distributivity *)
 
-Module over. (* Modular.Laws.multiplication.right.distributivity.over *)
+Module over. (* Modular.Law.arithmetic.multiplication.right.distributivity.over *)
 
-(* Modular.Laws.multiplication.right.distributivity.over.addition *)
+(* Modular.Law.arithmetic.multiplication.right.distributivity.over.addition *)
 Theorem addition
   : forall (x : W.T) (y : W.T) (z : W.T), (y + z) * x = (y * x) + (z * x).
 Proof.
@@ -773,11 +781,11 @@ Proof.
   ipso (multiplication.left.distributivity.over.addition &x &y &z).
 Qed.
 
-End over. (* Modular.Laws.multiplication.right.distributivity.over *)
+End over. (* Modular.Law.arithmetic.multiplication.right.distributivity.over *)
 
-End distributivity. (* Modular.Laws.multiplication.right.distributivity *)
+End distributivity. (* Modular.Law.arithmetic.multiplication.right.distributivity *)
 
-(* Modular.Laws.multiplication.right.negation *)
+(* Modular.Law.arithmetic.multiplication.right.negation *)
 Theorem negation : forall (x : W.T) (y : W.T), x * (- y) = - (x * y).
 Proof.
   intros x y.
@@ -789,13 +797,13 @@ Proof.
   quod idem est.
 Qed.
 
-End right. (* Modular.Laws.multiplication.right *)
+End right. (* Modular.Law.arithmetic.multiplication.right *)
 
-Module distributivity. (* Modular.Laws.multiplication.distributivity *)
+Module distributivity. (* Modular.Law.arithmetic.multiplication.distributivity *)
 
-Module over. (* Modular.Laws.multiplication.distributivity.over *)
+Module over. (* Modular.Law.arithmetic.multiplication.distributivity.over *)
 
-(* Modular.Laws.multiplication.distributivity.over.addition *)
+(* Modular.Law.arithmetic.multiplication.distributivity.over.addition *)
 Theorem addition
   : forall (x : W.T) (y : W.T) (z : W.T),
       (x * (y + z) = (x * y) + (x * z)) /\ ((y + z) * x = (y * x) + (z * x)).
@@ -806,10 +814,12 @@ Proof.
   - ipso (multiplication.right.distributivity.over.addition &x &y &z).
 Qed.
 
-End over. (* Modular.Laws.multiplication.distributivity.over *)
+End over. (* Modular.Law.arithmetic.multiplication.distributivity.over *)
 
-End distributivity. (* Modular.Laws.multiplication.distributivity *)
+End distributivity. (* Modular.Law.arithmetic.multiplication.distributivity *)
 
-End multiplication. (* Modular.Laws.multiplication *)
+End multiplication. (* Modular.Law.arithmetic.multiplication *)
 
-End Laws. (* Modular.Laws *)
+End arithmetic. (* Modular.Law.arithmetic *)
+
+End Law. (* Modular.Law *)

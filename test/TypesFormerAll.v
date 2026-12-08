@@ -52,21 +52,21 @@ Example types_former_all_computes_assignment_mccarthy_store
 Example types_former_all_delivers_assignment_mccarthy_inverse
   : forall (K : Type) (V : Type) (C : Comparable K) (f : K -> V) (k : K) (v : V),
       Assignment.McCarthy.select (Assignment.McCarthy.store f [k := v]) k = v
-  := @Assignment.McCarthy.inverse.
+  := @Assignment.McCarthy.Law.inverse.
 
 Example types_former_all_delivers_assignment_mccarthy_preservation
   : forall (K : Type) (V : Type) (C : Comparable K) (f : K -> V) (k : K) (v : V) (j : K),
       ~ (j = k) ->
       Assignment.McCarthy.select (Assignment.McCarthy.store f [k := v]) j
       = Assignment.McCarthy.select f j
-  := @Assignment.McCarthy.preservation.
+  := @Assignment.McCarthy.Law.preservation.
 
 Example types_former_all_delivers_assignment_mccarthy_absorption
   : forall (K : Type) (V : Type) (C : Comparable K) (f : K -> V) (k : K) (a : V) (b : V) (j : K),
       Assignment.McCarthy.select
         (Assignment.McCarthy.store (Assignment.McCarthy.store f [k := a]) [k := b]) j
       = Assignment.McCarthy.select (Assignment.McCarthy.store f [k := b]) j
-  := @Assignment.McCarthy.absorption.
+  := @Assignment.McCarthy.Law.absorption.
 
 Example types_former_all_delivers_assignment_mccarthy_commutativity
   : forall (K : Type) (V : Type) (C : Comparable K)
@@ -76,14 +76,14 @@ Example types_former_all_delivers_assignment_mccarthy_commutativity
         (Assignment.McCarthy.store (Assignment.McCarthy.store f [k1 := v1]) [k2 := v2]) j
       = Assignment.McCarthy.select
           (Assignment.McCarthy.store (Assignment.McCarthy.store f [k2 := v2]) [k1 := v1]) j
-  := @Assignment.McCarthy.commutativity.
+  := @Assignment.McCarthy.Law.commutativity.
 
 Example types_former_all_delivers_assignment_mccarthy_identity
   : forall (K : Type) (V : Type) (C : Comparable K) (f : K -> V) (k : K) (j : K),
       Assignment.McCarthy.select
         (Assignment.McCarthy.store f [k := Assignment.McCarthy.select f k]) j
       = Assignment.McCarthy.select f j
-  := @Assignment.McCarthy.identity.
+  := @Assignment.McCarthy.Law.identity.
 
 Example types_former_all_delivers_coproduct
   : Coproduct Bool Bool

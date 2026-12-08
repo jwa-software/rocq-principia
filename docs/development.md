@@ -98,7 +98,7 @@ The library loads no prelude, and the compiled plugins it uses are Rocq's own:
 ```
 Example coding_all_delivers_bit
   : forall (b : Bit), (b ^. b)%bit = 0%bit
-  := Bit.sejunction.irreflexivity.
+  := Bit.Law.sejunction.irreflexivity.
 
 Example types_base_all_computes_kleene3_test_true_unknown
   : Kleene3.test.true Kleene3.unknown = false
@@ -123,8 +123,8 @@ Example types_base_all_computes_kleene3_test_true_unknown
 
 A new axiom or a proof left `Admitted` makes `make test` fail and show the difference. `test/rocqchk.sh` holds the command.
 
-**A law of a functor is checked again at each width that includes it**, such as `Signed.Laws` at `I64`, where the modulus is a number and no longer a parameter. A step that leaves the kernel to compare two closed numbers of that size, written in unary, then takes longer than anyone waits. State such a step for every number in a `lemma` of its own and apply it, as `Signed.Laws.sign.set` does with its `vanishing`.
+**A law of a parameterized module (the Rocq manual calls it a functor) is checked again at each width that includes it**, such as `Signed.Model` at `I64`, where the modulus is a number and no longer a parameter. A step that leaves the kernel to compare two closed numbers of that size, written in unary, then takes longer than anyone waits. State such a step for every number in a `lemma` of its own and apply it, as `Signed.Model.Law.sign.set` does with its `vanishing`.
 
 ---
 
-*Last revision: 2026-12-07*
+*Last revision: 2026-12-08*

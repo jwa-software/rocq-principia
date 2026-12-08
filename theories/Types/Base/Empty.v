@@ -28,7 +28,7 @@ Definition induction
   := fun (P : Empty -> Prop) (e : Empty) .
       match e with | end.
 
-(* From nothing, anything: [Falsum.elimination] for [Type]. *)
+(* From nothing, anything: [Falsum.Law.elimination] for [Type]. *)
 (* Empty.elimination *)
 (* [forall (A : Type), Empty -> A] *)
 Definition elimination := fun (A : Type) (e : Empty) .
@@ -39,9 +39,11 @@ Definition elimination := fun (A : Type) (e : Empty) .
 (* [Empty -> Empty -> Bool] *)
 Definition equal_to := fun (e1 : Empty) (e2 : Empty) . elimination Bool e1.
 
-Module equality. (* Empty.equality *)
+Module Law. (* Empty.Law *)
 
-(* Empty.equality.reflection *)
+Module equality. (* Empty.Law.equality *)
+
+(* Empty.Law.equality.reflection *)
 Theorem reflection
   : forall (e1 : Empty) (e2 : Empty), equal_to e1 e2 = true <-> e1 = e2.
 Proof.
@@ -50,14 +52,16 @@ Proof.
 Qed.
 
 #[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Empty.equality.reflection) :: known ().
+  fun () => constr:(@Empty.Law.equality.reflection) :: known ().
 
-End equality. (* Empty.equality *)
+End equality. (* Empty.Law.equality *)
+
+End Law. (* Empty.Law *)
 
 Instance Empty_comparable
   : Comparable T :=
   {| Comparable.equal_to := equal_to
-   ; Comparable.reflection := equality.reflection |}.
+   ; Comparable.reflection := Empty.Law.equality.reflection |}.
 
 End Empty. (* Empty *)
 

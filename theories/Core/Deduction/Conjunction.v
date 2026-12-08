@@ -25,7 +25,9 @@ Notation "A /\ B" := (Conjunction A B)
 (* [conjoin a, b] : [A /\ B], from [a : A] and [b : B]. *)
 Notation "'conjoin' a , b" := (Conjunction.introduction a b) (only parsing).
 
-(* Conjunction.commutativity *)
+Module Law. (* Conjunction.Law *)
+
+(* Conjunction.Law.commutativity *)
 Theorem commutativity
   : forall {A : Prop} {B : Prop}, A /\ B -> B /\ A.
 Proof.
@@ -40,7 +42,7 @@ Proof.
   - ipso a.
 Qed.
 
-(* Conjunction.associativity *)
+(* Conjunction.Law.associativity *)
 Theorem associativity
   : forall (A : Prop) (B : Prop) (C : Prop), (A /\ B) /\ C <-> A /\ (B /\ C).
 Proof.
@@ -63,7 +65,7 @@ Qed.
 (* Currying: a proof from a pair is a proof from the first that returns a
  * proof from the second.
  *)
-(* Conjunction.currying *)
+(* Conjunction.Law.currying *)
 Theorem currying
   : forall (A : Prop) (B : Prop) (C : Prop), (A /\ B -> C) <-> (A -> B -> C).
 Proof.
@@ -82,7 +84,7 @@ Qed.
 (* The universal property of [/\] as a product: a proof of [B /\ C] from [A]
  * is a pair of proofs from [A], one of [B] and one of [C].
  *)
-(* Conjunction.universality *)
+(* Conjunction.Law.universality *)
 Theorem universality
   : forall (A : Prop) (B : Prop) (C : Prop),
       (A -> B /\ C) <-> (A -> B) /\ (A -> C).
@@ -99,7 +101,7 @@ Proof.
     + ipso (ac a).
 Qed.
 
-(* Conjunction.congruence *)
+(* Conjunction.Law.congruence *)
 Theorem congruence
   : forall {A1 : Prop} {A2 : Prop} {B1 : Prop} {B2 : Prop},
       (A1 <-> A2) -> (B1 <-> B2) -> (A1 /\ B1 <-> A2 /\ B2).
@@ -128,7 +130,9 @@ Proof.
     + ipso (b21 b2).
 Qed.
 
-(* [Conjunction.distributivity.over.disjunction] is stated in
+End Law. (* Conjunction.Law *)
+
+(* [Conjunction.Law.distributivity.over.disjunction] is stated in
  * [Core.Deduction.Disjunction], the lowest file that knows both connectives,
  * in a second module of this name.
  *)

@@ -29,340 +29,344 @@ Parameter all : List Kleene3 -> Kleene3.
 (* Kleene3.Logic.any *)
 Parameter any : List Kleene3 -> Kleene3.
 
-Module negation. (* Kleene3.Logic.negation *)
+Module Law. (* Kleene3.Logic.Law *)
 
-Module De. (* Kleene3.Logic.negation.De *)
+Module negation. (* Kleene3.Logic.Law.negation *)
 
-Module Morgan. (* Kleene3.Logic.negation.De.Morgan *)
+Module De. (* Kleene3.Logic.Law.negation.De *)
 
-(* Kleene3.Logic.negation.De.Morgan.conjunction *)
+Module Morgan. (* Kleene3.Logic.Law.negation.De.Morgan *)
+
+(* Kleene3.Logic.Law.negation.De.Morgan.conjunction *)
 Parameter conjunction
   : forall (v1 : Kleene3) (v2 : Kleene3), ! (and v1 v2) = or (! v1) (! v2).
-(* Kleene3.Logic.negation.De.Morgan.disjunction *)
+(* Kleene3.Logic.Law.negation.De.Morgan.disjunction *)
 Parameter disjunction
   : forall (v1 : Kleene3) (v2 : Kleene3), ! (or v1 v2) = and (! v1) (! v2).
 
-End Morgan. (* Kleene3.Logic.negation.De.Morgan *)
+End Morgan. (* Kleene3.Logic.Law.negation.De.Morgan *)
 
-End De. (* Kleene3.Logic.negation.De *)
+End De. (* Kleene3.Logic.Law.negation.De *)
 
-(* Kleene3.Logic.negation.Kleene *)
-Parameter Kleene : forall (v1 : Kleene3) (v2 : Kleene3), and v1 (! v1) <= or v2 (! v2).
+(* Kleene3.Logic.Law.negation.normality *)
+Parameter normality : forall (v1 : Kleene3) (v2 : Kleene3), and v1 (! v1) <= or v2 (! v2).
 
-End negation. (* Kleene3.Logic.negation *)
+End negation. (* Kleene3.Logic.Law.negation *)
 
-Module conjunction. (* Kleene3.Logic.conjunction *)
+Module conjunction. (* Kleene3.Logic.Law.conjunction *)
 
-(* Kleene3.Logic.conjunction.associativity *)
+(* Kleene3.Logic.Law.conjunction.associativity *)
 Parameter associativity
   : forall (v1 : Kleene3) (v2 : Kleene3) (v3 : Kleene3),
       and (and v1 v2) v3 = and v1 (and v2 v3).
-(* Kleene3.Logic.conjunction.commutativity *)
+(* Kleene3.Logic.Law.conjunction.commutativity *)
 Parameter commutativity : forall (v1 : Kleene3) (v2 : Kleene3), and v1 v2 = and v2 v1.
-(* Kleene3.Logic.conjunction.identity *)
+(* Kleene3.Logic.Law.conjunction.identity *)
 Parameter identity
   : forall (v : Kleene3), (and Kleene3.true v = v) /\ (and v Kleene3.true = v).
-(* Kleene3.Logic.conjunction.idempotence *)
+(* Kleene3.Logic.Law.conjunction.idempotence *)
 Parameter idempotence : forall (v : Kleene3), and v v = v.
 
-Module left. (* Kleene3.Logic.conjunction.left *)
+Module left. (* Kleene3.Logic.Law.conjunction.left *)
 
-Module distributivity. (* Kleene3.Logic.conjunction.left.distributivity *)
+Module distributivity. (* Kleene3.Logic.Law.conjunction.left.distributivity *)
 
-Module over. (* Kleene3.Logic.conjunction.left.distributivity.over *)
+Module over. (* Kleene3.Logic.Law.conjunction.left.distributivity.over *)
 
-(* Kleene3.Logic.conjunction.left.distributivity.over.disjunction *)
+(* Kleene3.Logic.Law.conjunction.left.distributivity.over.disjunction *)
 Parameter disjunction
   : forall (v1 : Kleene3) (v2 : Kleene3) (v3 : Kleene3),
       and v1 (or v2 v3) = or (and v1 v2) (and v1 v3).
 
-End over. (* Kleene3.Logic.conjunction.left.distributivity.over *)
+End over. (* Kleene3.Logic.Law.conjunction.left.distributivity.over *)
 
-End distributivity. (* Kleene3.Logic.conjunction.left.distributivity *)
+End distributivity. (* Kleene3.Logic.Law.conjunction.left.distributivity *)
 
-End left. (* Kleene3.Logic.conjunction.left *)
+End left. (* Kleene3.Logic.Law.conjunction.left *)
 
-Module right. (* Kleene3.Logic.conjunction.right *)
+Module right. (* Kleene3.Logic.Law.conjunction.right *)
 
-Module distributivity. (* Kleene3.Logic.conjunction.right.distributivity *)
+Module distributivity. (* Kleene3.Logic.Law.conjunction.right.distributivity *)
 
-Module over. (* Kleene3.Logic.conjunction.right.distributivity.over *)
+Module over. (* Kleene3.Logic.Law.conjunction.right.distributivity.over *)
 
-(* Kleene3.Logic.conjunction.right.distributivity.over.disjunction *)
+(* Kleene3.Logic.Law.conjunction.right.distributivity.over.disjunction *)
 Parameter disjunction
   : forall (v1 : Kleene3) (v2 : Kleene3) (v3 : Kleene3),
       and (or v2 v3) v1 = or (and v2 v1) (and v3 v1).
 
-End over. (* Kleene3.Logic.conjunction.right.distributivity.over *)
+End over. (* Kleene3.Logic.Law.conjunction.right.distributivity.over *)
 
-End distributivity. (* Kleene3.Logic.conjunction.right.distributivity *)
+End distributivity. (* Kleene3.Logic.Law.conjunction.right.distributivity *)
 
-End right. (* Kleene3.Logic.conjunction.right *)
+End right. (* Kleene3.Logic.Law.conjunction.right *)
 
-Module distributivity. (* Kleene3.Logic.conjunction.distributivity *)
+Module distributivity. (* Kleene3.Logic.Law.conjunction.distributivity *)
 
-Module over. (* Kleene3.Logic.conjunction.distributivity.over *)
+Module over. (* Kleene3.Logic.Law.conjunction.distributivity.over *)
 
-(* Kleene3.Logic.conjunction.distributivity.over.disjunction *)
+(* Kleene3.Logic.Law.conjunction.distributivity.over.disjunction *)
 Parameter disjunction
   : forall (v1 : Kleene3) (v2 : Kleene3) (v3 : Kleene3),
       (and v1 (or v2 v3) = or (and v1 v2) (and v1 v3))
     /\ (and (or v2 v3) v1 = or (and v2 v1) (and v3 v1)).
 
-End over. (* Kleene3.Logic.conjunction.distributivity.over *)
+End over. (* Kleene3.Logic.Law.conjunction.distributivity.over *)
 
-End distributivity. (* Kleene3.Logic.conjunction.distributivity *)
+End distributivity. (* Kleene3.Logic.Law.conjunction.distributivity *)
 
-Module truth. (* Kleene3.Logic.conjunction.truth *)
+Module truth. (* Kleene3.Logic.Law.conjunction.truth *)
 
-(* Kleene3.Logic.conjunction.truth.specification *)
+(* Kleene3.Logic.Law.conjunction.truth.specification *)
 Parameter specification
   : forall (v1 : Kleene3) (v2 : Kleene3),
       and v1 v2 = Kleene3.true <-> v1 = Kleene3.true /\ v2 = Kleene3.true.
 
-End truth. (* Kleene3.Logic.conjunction.truth *)
+End truth. (* Kleene3.Logic.Law.conjunction.truth *)
 
-End conjunction. (* Kleene3.Logic.conjunction *)
+End conjunction. (* Kleene3.Logic.Law.conjunction *)
 
-Module disjunction. (* Kleene3.Logic.disjunction *)
+Module disjunction. (* Kleene3.Logic.Law.disjunction *)
 
-(* Kleene3.Logic.disjunction.associativity *)
+(* Kleene3.Logic.Law.disjunction.associativity *)
 Parameter associativity
   : forall (v1 : Kleene3) (v2 : Kleene3) (v3 : Kleene3), or (or v1 v2) v3 = or v1 (or v2 v3).
-(* Kleene3.Logic.disjunction.commutativity *)
+(* Kleene3.Logic.Law.disjunction.commutativity *)
 Parameter commutativity : forall (v1 : Kleene3) (v2 : Kleene3), or v1 v2 = or v2 v1.
-(* Kleene3.Logic.disjunction.identity *)
+(* Kleene3.Logic.Law.disjunction.identity *)
 Parameter identity
   : forall (v : Kleene3), (or Kleene3.false v = v) /\ (or v Kleene3.false = v).
-(* Kleene3.Logic.disjunction.idempotence *)
+(* Kleene3.Logic.Law.disjunction.idempotence *)
 Parameter idempotence : forall (v : Kleene3), or v v = v.
 
-Module left. (* Kleene3.Logic.disjunction.left *)
+Module left. (* Kleene3.Logic.Law.disjunction.left *)
 
-Module distributivity. (* Kleene3.Logic.disjunction.left.distributivity *)
+Module distributivity. (* Kleene3.Logic.Law.disjunction.left.distributivity *)
 
-Module over. (* Kleene3.Logic.disjunction.left.distributivity.over *)
+Module over. (* Kleene3.Logic.Law.disjunction.left.distributivity.over *)
 
-(* Kleene3.Logic.disjunction.left.distributivity.over.conjunction *)
+(* Kleene3.Logic.Law.disjunction.left.distributivity.over.conjunction *)
 Parameter conjunction
   : forall (v1 : Kleene3) (v2 : Kleene3) (v3 : Kleene3),
       or v1 (and v2 v3) = and (or v1 v2) (or v1 v3).
 
-End over. (* Kleene3.Logic.disjunction.left.distributivity.over *)
+End over. (* Kleene3.Logic.Law.disjunction.left.distributivity.over *)
 
-End distributivity. (* Kleene3.Logic.disjunction.left.distributivity *)
+End distributivity. (* Kleene3.Logic.Law.disjunction.left.distributivity *)
 
-End left. (* Kleene3.Logic.disjunction.left *)
+End left. (* Kleene3.Logic.Law.disjunction.left *)
 
-Module right. (* Kleene3.Logic.disjunction.right *)
+Module right. (* Kleene3.Logic.Law.disjunction.right *)
 
-Module distributivity. (* Kleene3.Logic.disjunction.right.distributivity *)
+Module distributivity. (* Kleene3.Logic.Law.disjunction.right.distributivity *)
 
-Module over. (* Kleene3.Logic.disjunction.right.distributivity.over *)
+Module over. (* Kleene3.Logic.Law.disjunction.right.distributivity.over *)
 
-(* Kleene3.Logic.disjunction.right.distributivity.over.conjunction *)
+(* Kleene3.Logic.Law.disjunction.right.distributivity.over.conjunction *)
 Parameter conjunction
   : forall (v1 : Kleene3) (v2 : Kleene3) (v3 : Kleene3),
       or (and v2 v3) v1 = and (or v2 v1) (or v3 v1).
 
-End over. (* Kleene3.Logic.disjunction.right.distributivity.over *)
+End over. (* Kleene3.Logic.Law.disjunction.right.distributivity.over *)
 
-End distributivity. (* Kleene3.Logic.disjunction.right.distributivity *)
+End distributivity. (* Kleene3.Logic.Law.disjunction.right.distributivity *)
 
-End right. (* Kleene3.Logic.disjunction.right *)
+End right. (* Kleene3.Logic.Law.disjunction.right *)
 
-Module distributivity. (* Kleene3.Logic.disjunction.distributivity *)
+Module distributivity. (* Kleene3.Logic.Law.disjunction.distributivity *)
 
-Module over. (* Kleene3.Logic.disjunction.distributivity.over *)
+Module over. (* Kleene3.Logic.Law.disjunction.distributivity.over *)
 
-(* Kleene3.Logic.disjunction.distributivity.over.conjunction *)
+(* Kleene3.Logic.Law.disjunction.distributivity.over.conjunction *)
 Parameter conjunction
   : forall (v1 : Kleene3) (v2 : Kleene3) (v3 : Kleene3),
       (or v1 (and v2 v3) = and (or v1 v2) (or v1 v3))
     /\ (or (and v2 v3) v1 = and (or v2 v1) (or v3 v1)).
 
-End over. (* Kleene3.Logic.disjunction.distributivity.over *)
+End over. (* Kleene3.Logic.Law.disjunction.distributivity.over *)
 
-End distributivity. (* Kleene3.Logic.disjunction.distributivity *)
+End distributivity. (* Kleene3.Logic.Law.disjunction.distributivity *)
 
-Module falsity. (* Kleene3.Logic.disjunction.falsity *)
+Module falsity. (* Kleene3.Logic.Law.disjunction.falsity *)
 
-(* Kleene3.Logic.disjunction.falsity.specification *)
+(* Kleene3.Logic.Law.disjunction.falsity.specification *)
 Parameter specification
   : forall (v1 : Kleene3) (v2 : Kleene3),
       or v1 v2 = Kleene3.false <-> v1 = Kleene3.false /\ v2 = Kleene3.false.
 
-End falsity. (* Kleene3.Logic.disjunction.falsity *)
+End falsity. (* Kleene3.Logic.Law.disjunction.falsity *)
 
-End disjunction. (* Kleene3.Logic.disjunction *)
+End disjunction. (* Kleene3.Logic.Law.disjunction *)
 
-Module implication. (* Kleene3.Logic.implication *)
+Module implication. (* Kleene3.Logic.Law.implication *)
 
-(* Kleene3.Logic.implication.contraposition *)
+(* Kleene3.Logic.Law.implication.contraposition *)
 Parameter contraposition
   : forall (v1 : Kleene3) (v2 : Kleene3), implies v1 v2 = implies (! v2) (! v1).
 
-End implication. (* Kleene3.Logic.implication *)
+End implication. (* Kleene3.Logic.Law.implication *)
 
-Module conversion. (* Kleene3.Logic.conversion *)
+Module conversion. (* Kleene3.Logic.Law.conversion *)
 
-(* Kleene3.Logic.conversion.conjunction *)
+(* Kleene3.Logic.Law.conversion.conjunction *)
 Parameter conjunction
   : forall (b1 : Bool) (b2 : Bool),
       Kleene3.convert.from.bool (Bool.and b1 b2)
       = and (Kleene3.convert.from.bool b1) (Kleene3.convert.from.bool b2).
-(* Kleene3.Logic.conversion.disjunction *)
+(* Kleene3.Logic.Law.conversion.disjunction *)
 Parameter disjunction
   : forall (b1 : Bool) (b2 : Bool),
       Kleene3.convert.from.bool (Bool.or b1 b2)
       = or (Kleene3.convert.from.bool b1) (Kleene3.convert.from.bool b2).
-(* Kleene3.Logic.conversion.implication *)
+(* Kleene3.Logic.Law.conversion.implication *)
 Parameter implication
   : forall (b1 : Bool) (b2 : Bool),
       Kleene3.convert.from.bool (Bool.or (Bool.negate b1) b2)
       = implies (Kleene3.convert.from.bool b1) (Kleene3.convert.from.bool b2).
 
-End conversion. (* Kleene3.Logic.conversion *)
+End conversion. (* Kleene3.Logic.Law.conversion *)
 
-Module testing. (* Kleene3.Logic.testing *)
+Module testing. (* Kleene3.Logic.Law.testing *)
 
-Module truth. (* Kleene3.Logic.testing.truth *)
+Module truth. (* Kleene3.Logic.Law.testing.truth *)
 
-(* Kleene3.Logic.testing.truth.conjunction *)
+(* Kleene3.Logic.Law.testing.truth.conjunction *)
 Parameter conjunction
   : forall (v1 : Kleene3) (v2 : Kleene3),
       Kleene3.test.true (and v1 v2) = Bool.and (Kleene3.test.true v1) (Kleene3.test.true v2).
 
-End truth. (* Kleene3.Logic.testing.truth *)
+End truth. (* Kleene3.Logic.Law.testing.truth *)
 
-Module falsity. (* Kleene3.Logic.testing.falsity *)
+Module falsity. (* Kleene3.Logic.Law.testing.falsity *)
 
-(* Kleene3.Logic.testing.falsity.disjunction *)
+(* Kleene3.Logic.Law.testing.falsity.disjunction *)
 Parameter disjunction
   : forall (v1 : Kleene3) (v2 : Kleene3),
       Kleene3.test.not.false (or v1 v2)
       = Bool.or (Kleene3.test.not.false v1) (Kleene3.test.not.false v2).
 
-End falsity. (* Kleene3.Logic.testing.falsity *)
+End falsity. (* Kleene3.Logic.Law.testing.falsity *)
 
-End testing. (* Kleene3.Logic.testing *)
+End testing. (* Kleene3.Logic.Law.testing *)
 
-Module information. (* Kleene3.Logic.information *)
+Module information. (* Kleene3.Logic.Law.information *)
 
-Module monotonicity. (* Kleene3.Logic.information.monotonicity *)
+Module monotonicity. (* Kleene3.Logic.Law.information.monotonicity *)
 
-(* Kleene3.Logic.information.monotonicity.conjunction *)
+(* Kleene3.Logic.Law.information.monotonicity.conjunction *)
 Parameter conjunction
   : forall {v1 : Kleene3} {v1' : Kleene3} {v2 : Kleene3} {v2' : Kleene3},
       v1 [= v1' -> v2 [= v2' -> and v1 v2 [= and v1' v2'.
-(* Kleene3.Logic.information.monotonicity.disjunction *)
+(* Kleene3.Logic.Law.information.monotonicity.disjunction *)
 Parameter disjunction
   : forall {v1 : Kleene3} {v1' : Kleene3} {v2 : Kleene3} {v2' : Kleene3},
       v1 [= v1' -> v2 [= v2' -> or v1 v2 [= or v1' v2'.
-(* Kleene3.Logic.information.monotonicity.implication *)
+(* Kleene3.Logic.Law.information.monotonicity.implication *)
 Parameter implication
   : forall {v1 : Kleene3} {v1' : Kleene3} {v2 : Kleene3} {v2' : Kleene3},
       v1 [= v1' -> v2 [= v2' -> implies v1 v2 [= implies v1' v2'.
 
-End monotonicity. (* Kleene3.Logic.information.monotonicity *)
+End monotonicity. (* Kleene3.Logic.Law.information.monotonicity *)
 
-End information. (* Kleene3.Logic.information *)
+End information. (* Kleene3.Logic.Law.information *)
 
-Module all. (* Kleene3.Logic.all *)
+Module all. (* Kleene3.Logic.Law.all *)
 
-Module truth. (* Kleene3.Logic.all.truth *)
+Module truth. (* Kleene3.Logic.Law.all.truth *)
 
-(* Kleene3.Logic.all.truth.specification *)
+(* Kleene3.Logic.Law.all.truth.specification *)
 Parameter specification
   : forall (l : List Kleene3),
       all l = Kleene3.true <-> List.All (fun (v : Kleene3) . v = Kleene3.true) l.
 
-End truth. (* Kleene3.Logic.all.truth *)
+End truth. (* Kleene3.Logic.Law.all.truth *)
 
-Module distributivity. (* Kleene3.Logic.all.distributivity *)
+Module distributivity. (* Kleene3.Logic.Law.all.distributivity *)
 
-Module over. (* Kleene3.Logic.all.distributivity.over *)
+Module over. (* Kleene3.Logic.Law.all.distributivity.over *)
 
-(* Kleene3.Logic.all.distributivity.over.concatenation *)
+(* Kleene3.Logic.Law.all.distributivity.over.concatenation *)
 Parameter concatenation
   : forall (l1 : List Kleene3) (l2 : List Kleene3), all (l1 ++ l2) = and (all l1) (all l2).
 
-End over. (* Kleene3.Logic.all.distributivity.over *)
+End over. (* Kleene3.Logic.Law.all.distributivity.over *)
 
-End distributivity. (* Kleene3.Logic.all.distributivity *)
+End distributivity. (* Kleene3.Logic.Law.all.distributivity *)
 
-Module De. (* Kleene3.Logic.all.De *)
+Module De. (* Kleene3.Logic.Law.all.De *)
 
-(* Kleene3.Logic.all.De.Morgan *)
+(* Kleene3.Logic.Law.all.De.Morgan *)
 Parameter Morgan
   : forall (l : List Kleene3), ! (all l) = any (List.map Kleene3.negate l).
 
-End De. (* Kleene3.Logic.all.De *)
+End De. (* Kleene3.Logic.Law.all.De *)
 
-(* Kleene3.Logic.all.conversion *)
+(* Kleene3.Logic.Law.all.conversion *)
 Parameter conversion
   : forall (l : List Bool),
       Kleene3.convert.from.bool (List.summation Bool.and Bool.true (fun (b : Bool) . b) l)
       = all (List.map Kleene3.convert.from.bool l).
 
-Module information. (* Kleene3.Logic.all.information *)
+Module information. (* Kleene3.Logic.Law.all.information *)
 
-(* Kleene3.Logic.all.information.monotonicity *)
+(* Kleene3.Logic.Law.all.information.monotonicity *)
 Parameter monotonicity
   : forall {X : Type} (f : X -> Kleene3) (g : X -> Kleene3) (l : List X),
       List.All (fun (x : X) . f x [= g x) l -> all (List.map f l) [= all (List.map g l).
 
-End information. (* Kleene3.Logic.all.information *)
+End information. (* Kleene3.Logic.Law.all.information *)
 
-End all. (* Kleene3.Logic.all *)
+End all. (* Kleene3.Logic.Law.all *)
 
-Module any. (* Kleene3.Logic.any *)
+Module any. (* Kleene3.Logic.Law.any *)
 
-Module falsity. (* Kleene3.Logic.any.falsity *)
+Module falsity. (* Kleene3.Logic.Law.any.falsity *)
 
-(* Kleene3.Logic.any.falsity.specification *)
+(* Kleene3.Logic.Law.any.falsity.specification *)
 Parameter specification
   : forall (l : List Kleene3),
       any l = Kleene3.false <-> List.All (fun (v : Kleene3) . v = Kleene3.false) l.
 
-End falsity. (* Kleene3.Logic.any.falsity *)
+End falsity. (* Kleene3.Logic.Law.any.falsity *)
 
-Module distributivity. (* Kleene3.Logic.any.distributivity *)
+Module distributivity. (* Kleene3.Logic.Law.any.distributivity *)
 
-Module over. (* Kleene3.Logic.any.distributivity.over *)
+Module over. (* Kleene3.Logic.Law.any.distributivity.over *)
 
-(* Kleene3.Logic.any.distributivity.over.concatenation *)
+(* Kleene3.Logic.Law.any.distributivity.over.concatenation *)
 Parameter concatenation
   : forall (l1 : List Kleene3) (l2 : List Kleene3), any (l1 ++ l2) = or (any l1) (any l2).
 
-End over. (* Kleene3.Logic.any.distributivity.over *)
+End over. (* Kleene3.Logic.Law.any.distributivity.over *)
 
-End distributivity. (* Kleene3.Logic.any.distributivity *)
+End distributivity. (* Kleene3.Logic.Law.any.distributivity *)
 
-Module De. (* Kleene3.Logic.any.De *)
+Module De. (* Kleene3.Logic.Law.any.De *)
 
-(* Kleene3.Logic.any.De.Morgan *)
+(* Kleene3.Logic.Law.any.De.Morgan *)
 Parameter Morgan
   : forall (l : List Kleene3), ! (any l) = all (List.map Kleene3.negate l).
 
-End De. (* Kleene3.Logic.any.De *)
+End De. (* Kleene3.Logic.Law.any.De *)
 
-(* Kleene3.Logic.any.conversion *)
+(* Kleene3.Logic.Law.any.conversion *)
 Parameter conversion
   : forall (l : List Bool),
       Kleene3.convert.from.bool (List.summation Bool.or Bool.false (fun (b : Bool) . b) l)
       = any (List.map Kleene3.convert.from.bool l).
 
-Module information. (* Kleene3.Logic.any.information *)
+Module information. (* Kleene3.Logic.Law.any.information *)
 
-(* Kleene3.Logic.any.information.monotonicity *)
+(* Kleene3.Logic.Law.any.information.monotonicity *)
 Parameter monotonicity
   : forall {X : Type} (f : X -> Kleene3) (g : X -> Kleene3) (l : List X),
       List.All (fun (x : X) . f x [= g x) l -> any (List.map f l) [= any (List.map g l).
 
-End information. (* Kleene3.Logic.any.information *)
+End information. (* Kleene3.Logic.Law.any.information *)
 
-End any. (* Kleene3.Logic.any *)
+End any. (* Kleene3.Logic.Law.any *)
+
+End Law. (* Kleene3.Logic.Law *)
 
 End Logic. (* Kleene3.Logic *)
 

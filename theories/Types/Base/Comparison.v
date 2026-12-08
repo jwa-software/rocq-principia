@@ -61,9 +61,11 @@ Definition equal_to := fun (c1 : Comparison) (c2 : Comparison) .
   | _,       _       => false
   end.
 
-Module transposition. (* Comparison.transposition *)
+Module Law. (* Comparison.Law *)
 
-(* Comparison.transposition.involution *)
+Module transposition. (* Comparison.Law.transposition *)
+
+(* Comparison.Law.transposition.involution *)
 Theorem involution
   : forall (c : Comparison), transpose (transpose c) = c.
 Proof.
@@ -71,11 +73,11 @@ Proof.
   match c with | | | end; quod idem est.
 Qed.
 
-End transposition. (* Comparison.transposition *)
+End transposition. (* Comparison.Law.transposition *)
 
-Module equality. (* Comparison.equality *)
+Module equality. (* Comparison.Law.equality *)
 
-(* Comparison.equality.reflection *)
+(* Comparison.Law.equality.reflection *)
 Theorem reflection
   : forall (c1 : Comparison) (c2 : Comparison), equal_to c1 c2 = true <-> c1 = c2.
 Proof.
@@ -93,14 +95,16 @@ Proof.
 Qed.
 
 #[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Comparison.equality.reflection) :: known ().
+  fun () => constr:(@Comparison.Law.equality.reflection) :: known ().
 
-End equality. (* Comparison.equality *)
+End equality. (* Comparison.Law.equality *)
+
+End Law. (* Comparison.Law *)
 
 Instance Comparison_comparable
   : Comparable T :=
   {| Comparable.equal_to := equal_to
-   ; Comparable.reflection := equality.reflection |}.
+   ; Comparable.reflection := Comparison.Law.equality.reflection |}.
 
 End Comparison. (* Comparison *)
 

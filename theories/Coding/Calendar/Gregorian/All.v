@@ -13,7 +13,9 @@ From Principia Require Export Types.Former.Option.
 From Principia Require Export Types.Former.Product.
 From Principia Require Export Types.Number.Binary.Bin.
 From Principia Require Export Types.Number.Nat.
+From Principia Require Export Types.Number.Nat.Fast.
 From Principia Require Export Types.Number.Nat0.
+From Principia Require Export Types.Number.Nat0.Fast.
 From Principia Require Export Types.Typeclass.Ordered.
 
 From Principia Require Export Coding.Calendar.Gregorian.Date.

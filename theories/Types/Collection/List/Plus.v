@@ -1,0 +1,780 @@
+(* SPDX-FileCopyrightText: Junzhe Wang <research@junzhewang.de>
+ * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+ *)
+
+From Principia Require Import Algebra.Commutative.
+From Principia Require Import Algebra.Monoid.
+From Principia Require Import Algebra.Semi.Group.
+From Principia Require Import Algebra.Semi.Ring.
+From Principia Require Import Core.All.
+From Principia Require Import Relation.Accessible.
+From Principia Require Import Relation.Induction.
+From Principia Require Import Relation.WF.
+From Principia Require Import Tactic.EX_FALSO_QUODLIBET.
+From Principia Require Import Tactic.SIMPL.
+From Principia Require Import Types.Base.Bool.
+From Principia Require Import Types.Base.Comparison.
+From Principia Require Import Types.Base.Unit.
+From Principia Require Import Types.Collection.List.
+From Principia Require Import Types.Derived.Support.
+From Principia Require Import Types.Former.Assert.
+From Principia Require Import Types.Former.Option.
+From Principia Require Import Types.Former.Product.
+From Principia Require Import Types.Number.Nat.
+From Principia Require Import Types.Number.Nat.Fast.
+From Principia Require Import Types.Number.Nat0.
+From Principia Require Import Types.Number.Nat0.Fast.
+From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Functor.
+From Principia Require Import Types.Typeclass.Container.
+From Principia Require Import Types.Typeclass.Iterable.
+From Principia Require Import Types.Typeclass.Iterator.
+From Principia Require Import Types.Typeclass.Monad.
+From Principia Require Import Types.Typeclass.Ordered.
+From Principia Require Import Types.Typeclass.Sized.
+
+Local Unset Elimination Schemes.
+
+Module List. (* List *)
+
+Local Open Scope principia_list_scope.
+Local Open Scope principia_nat0_fast_scope.
+Local Open Scope principia_bool_scope.
+Local Open Scope principia_container_scope.
+
+Module Plus. (* List.Plus *)
+
+(* A non-empty list: one element, or one element in front of a non-empty
+ * list. It differs from [List] in one constructor: where a list ends with
+ * [Nil], this ends with an element, so every value has a first element and
+ * the operations that read one are total.
+ *
+ * The name is that of the Kleene plus. Over an alphabet [A], [A*] (the
+ * Kleene star) is every word of zero letters or more, and [A+] every word
+ * of one letter or more, the empty word left out. [List A] is the first,
+ * so the type of the second is [List.Plus A], written [List+ A].
+ *)
+(* List.Plus.T *)
+Inductive T (A : Type) : Type :=
+  | One  : A -> T A
+  | Cons : A -> T A -> T A.
+
+Arguments One  {A} a.
+Arguments Cons {A} a x.
+
+Abbreviation Plus := T.
+
+(* [List] gives the same token its own meaning in [principia_list_scope]; a scope
+ * or a delimiter says which is meant.
+ *)
+Notation "a :: x" := (Cons a x)
+  : principia_list_plus_scope.
+
+(* [ [a] ] is the list of that one element, so a literal ends where [List]'s
+ * ends with [ [] ]: [ a :: b :: [c] ] against [ a :: b :: c :: [] ]. The
+ * brackets are a closed token and take no level, as [ [] ] does not.
+ *)
+Notation "[ a ]" := (One a)
+  : principia_list_plus_scope.
+
+(* Both scopes are open; this type's own, opened later, wins where a token is
+ * in both, so the [List] readings below carry [%list].
+ *)
+Local Open Scope principia_list_scope.
+Local Open Scope principia_list_plus_scope.
+
+(* The eliminator that [match ... per] takes, written out. *)
+(* List.Plus.induction *)
+Definition induction
+  : forall (A : Type) (P : Plus A -> Prop),
+      (forall (a : A), P (One a)) ->
+      (forall (a : A) (x : Plus A), P x -> P (Cons a x)) ->
+      (forall (x : Plus A), P x)
+  := fun (A : Type) (P : Plus A -> Prop)
+      (base : forall (a : A), P (One a))
+      (step : forall (a : A) (x : Plus A), P x -> P (Cons a x)) .
+      fix go (x : Plus A) : P x :=
+        match x with
+        | One a     => base a
+        | Cons a x' => step a x' (go x')
+        end.
+
+(* List.Plus.head *)
+(* [forall {A : Type}, Plus A -> A] *)
+Definition head := fun {A : Type} (x : Plus A) .
+  match x with
+  | One  a   => a
+  | Cons a _ => a
+  end.
+
+(* List.Plus.last *)
+(* [forall {A : Type}, Plus A -> A] *)
+Fixpoint last {A : Type} (x : Plus A) : A :=
+  match x with
+  | One  a    => a
+  | Cons _ x' => last x'
+  end.
+
+(* The count is a [Nat.Fast] rather than a [Nat0.Fast]: no value of this type
+ * holds nothing, so the zero would name a case that cannot arise.
+ *)
+(* List.Plus.length *)
+(* [forall {A : Type}, Plus A -> Nat.Fast] *)
+Fixpoint length {A : Type} (x : Plus A) : Nat.Fast :=
+  match x with
+  | One  _    => Nat.Fast.Unity
+  | Cons _ x' => Nat.Fast.increment (length x')
+  end.
+
+Module convert. (* List.Plus.convert *)
+
+Module into. (* List.Plus.convert.into *)
+
+(* The forgetful map into [List]: every operation of [List] is reachable
+ * through it, and a law proved there transports along it.
+ *)
+(* List.Plus.convert.into.list *)
+(* [forall {A : Type}, Plus A -> List A] *)
+Fixpoint list {A : Type} (x : Plus A) : List A :=
+  match x with
+  | One  a    => (a :: [])%list
+  | Cons a x' => (a :: list x')%list
+  end.
+
+End into. (* List.Plus.convert.into *)
+
+End convert. (* List.Plus.convert *)
+
+(* Joining two non-empty lists needs no empty case: the left one runs out
+ * at an element, which is put in front of the right one.
+ *)
+(* List.Plus.concat *)
+(* [forall {A : Type}, Plus A -> Plus A -> Plus A] *)
+Fixpoint concat {A : Type} (x : Plus A) (y : Plus A)
+  : Plus A :=
+  match x with
+  | One  a    => a :: y
+  | Cons a x' => a :: concat x' y
+  end.
+
+Notation "x ++ y" := (concat x y)
+  : principia_list_plus_scope.
+
+(* List.Plus.reverse *)
+(* [forall {A : Type}, Plus A -> Plus A] *)
+Fixpoint reverse {A : Type} (x : Plus A) : Plus A :=
+  match x with
+  | One  a    => One a
+  | Cons a x' => reverse x' ++ One a
+  end.
+
+(* Membership, defined by recursion into [Prop]: at [One b] there is one
+ * element to be equal to, and at [Cons b x'] either that one or a member
+ * of the rest.
+ *)
+(* List.Plus.Contains *)
+(* [forall {A : Type}, A -> Plus A -> Prop] *)
+Fixpoint Contains {A : Type} (a : A) (x : Plus A) : Prop :=
+  match x with
+  | One  b    => a = b
+  | Cons b x' => a = b \/ Contains a x'
+  end.
+
+(* As for [List], the laws below read membership through [Container]. *)
+Instance List_Plus_container
+  : forall {A : Type}, Container (Plus A) A :=
+  fun (A : Type) . ({| Container.Contains := @Contains A |}).
+
+Local Open Scope principia_container_scope.
+
+(* List.Plus.map *)
+(* [forall {A : Type} {B : Type}, (A -> B) -> Plus A -> Plus B] *)
+Fixpoint map {A : Type} {B : Type} (f : A -> B) (x : Plus A)
+  : Plus B :=
+  match x with
+  | One  a    => One (f a)
+  | Cons a x' => f a :: map f x'
+  end.
+
+(* The greatest element under [le], with no [Option] around it: every value
+ * of this type carries one. [le a b] answers whether [a] may precede [b],
+ * as it does for [insert] and [sort.insertion].
+ *)
+(* List.Plus.maximum *)
+(* [forall {A : Type}, (A -> A -> Bool) -> Plus A -> A] *)
+Fixpoint maximum {A : Type} (le : A -> A -> Bool) (x : Plus A) : A :=
+  match x with
+  | One  a    => a
+  | Cons a x' =>
+      match le a (maximum le x') with
+      | true  => maximum le x'
+      | false => a
+      end
+  end.
+
+(* List.Plus.minimum *)
+(* [forall {A : Type}, (A -> A -> Bool) -> Plus A -> A] *)
+Fixpoint minimum {A : Type} (le : A -> A -> Bool) (x : Plus A) : A :=
+  match x with
+  | One  a    => a
+  | Cons a x' =>
+      match le a (minimum le x') with
+      | true  => a
+      | false => minimum le x'
+      end
+  end.
+
+(* [x] and [y] are as long as each other, and [tester] passes each element of
+ * [x] with the element of [y] at its place. [tester] is bound outside the
+ * [fix], so the recursion carries the two lists only.
+ *)
+(* List.Plus.equal_to *)
+(* [forall {A : Type}, (A -> A -> Bool) -> Plus A -> Plus A -> Bool] *)
+Definition equal_to := fun {A : Type} (tester : A -> A -> Bool) .
+  fix go (x : Plus A) (y : Plus A) : Bool :=
+    match x, y with
+    | One a,     One b     => tester a b
+    | Cons a x', Cons b y' => (tester a b && go x' y')%bool
+    | _,         _         => false
+    end.
+
+Module test. (* List.Plus.test *)
+
+(* Whether [a] is an element of [x], each element tested by [Comparable]. *)
+(* List.Plus.test.member *)
+(* [forall {A : Type} {C : Comparable A}, A -> Plus A -> Bool] *)
+Fixpoint member {A : Type} {C : Comparable A} (a : A) (x : Plus A) : Bool :=
+  match x with
+  | One  b    => Comparable.equal_to a b
+  | Cons b x' => (Comparable.equal_to a b || member a x')%bool
+  end.
+
+End test. (* List.Plus.test *)
+
+(* A non-empty list walks as the list it forgets into. *)
+Instance List_Plus_iterable
+  : forall {A : Type}, Iterable (Plus A) A :=
+  fun (A : Type) .
+    ({| Iterable.State := List A
+      ; Iterable.seed := fun (x : Plus A) . convert.into.list x
+      ; Iterable.iterator :=
+          {| Iterator.next := fun (l : List A) . List.pop l ; Iterator.wf := List.wf |} |}).
+
+Module Law. (* List.Plus.Law *)
+
+Module concatenation. (* List.Plus.Law.concatenation *)
+
+(* List.Plus.Law.concatenation.associativity *)
+Theorem associativity
+  : forall {A : Type} (x : Plus A) (y : Plus A)
+      (z : Plus A),
+      (x ++ y) ++ z = x ++ (y ++ z).
+Proof.
+  intros A x y z.
+  match x with | a | a x' by IH end per Plus.induction; try? [quod idem est].
+  simpl in |- *.
+  leibniz IH in |- *.
+  quod idem est.
+Qed.
+
+End concatenation. (* List.Plus.Law.concatenation *)
+
+Module length. (* List.Plus.Law.length *)
+
+Module additivity. (* List.Plus.Law.length.additivity *)
+
+Module over. (* List.Plus.Law.length.additivity.over *)
+
+(* List.Plus.Law.length.additivity.over.concatenation *)
+Theorem concatenation
+  : forall {A : Type} (x : Plus A) (y : Plus A),
+      length (x ++ y) = (length x + length y)%nat_fast.
+Proof.
+  intros A x y.
+  match x with | a | a x' by IH end per Plus.induction.
+  - simpl in |- *.
+    mutatis mutandis in |- *.
+    quod idem est.
+  - simpl in |- *.
+    leibniz IH in |- *.
+    mutatis mutandis in |- *.
+    quod idem est.
+Qed.
+
+End over. (* List.Plus.Law.length.additivity.over *)
+
+End additivity. (* List.Plus.Law.length.additivity *)
+
+End length. (* List.Plus.Law.length *)
+
+Module membership. (* List.Plus.Law.membership *)
+
+Module distributivity. (* List.Plus.Law.membership.distributivity *)
+
+Module over. (* List.Plus.Law.membership.distributivity.over *)
+
+(* List.Plus.Law.membership.distributivity.over.concatenation *)
+Theorem concatenation
+  : forall {A : Type} (a : A) (x : Plus A) (y : Plus A),
+      (x ++ y) contains_member a <-> x contains_member a \/ y contains_member a.
+Proof.
+  intros A a x y.
+  match x with | b | b x' by IH end per Plus.induction.
+  - simpl in |- *.
+    divide et impera.
+    + intro h.
+      ipso h.
+    + intro h.
+      ipso h.
+  - simpl in |- *.
+    divide et impera.
+    + intro h.
+      match h with | e | h' end.
+      * ipso (disjoin (disjoin e, _), _).
+      * modus aequans IH, h' |- d.
+        match d with | m | m end.
+        -- ipso (disjoin (disjoin _, m), _).
+        -- ipso (disjoin _, m).
+    + intro h.
+      match h with | c | m end.
+      * match c with | e | m end.
+        -- ipso (disjoin e, _).
+        -- modus aequans IH, (disjoin m, _) |- h'.
+          ipso (disjoin _, h').
+      * modus aequans IH, (disjoin _, m) |- h'.
+        ipso (disjoin _, h').
+Qed.
+
+End over. (* List.Plus.Law.membership.distributivity.over *)
+
+End distributivity. (* List.Plus.Law.membership.distributivity *)
+
+(* List.Plus.Law.membership.reflection *)
+Theorem reflection
+  : forall {A : Type} {C : Comparable A} (a : A) (x : Plus A),
+      Assert (test.member a x) <-> x contains_member a.
+Proof.
+  intros A C a x.
+  lemma head : forall (b : &A), Assert (Comparable.equal_to &a b) <-> &a = b.
+  {
+    intro b.
+    let proof facto
+      := Biconditional.Law.transitivity (Assert.Law.specification _) (Comparable.reflection &a b).
+    ipso facto.
+  }
+  simpl Container.Contains, List_Plus_container in |- *.
+  match &x with | b | b x' by IH end per Plus.induction.
+  - simpl test.member, Plus.Contains in |- *.
+    ipso (&head &b).
+  - simpl test.member, Plus.Contains in |- *.
+    let proof facto
+      := Biconditional.Law.transitivity (Assert.Law.disjunction _ _)
+          (Disjunction.Law.congruence (&head &b) &IH).
+    ipso facto.
+Qed.
+
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@List.Plus.Law.membership.reflection) :: known ().
+
+End membership. (* List.Plus.Law.membership *)
+
+Module reversal. (* List.Plus.Law.reversal *)
+
+Module antidistributivity. (* List.Plus.Law.reversal.antidistributivity *)
+
+Module over. (* List.Plus.Law.reversal.antidistributivity.over *)
+
+(* List.Plus.Law.reversal.antidistributivity.over.concatenation *)
+Theorem concatenation
+  : forall {A : Type} (x : Plus A) (y : Plus A),
+      reverse (x ++ y) = reverse y ++ reverse x.
+Proof.
+  intros A x y.
+  match x with | a | a x' by IH end per Plus.induction; try? [quod idem est].
+  simpl in |- *.
+  leibniz IH in |- *.
+  ipso (concatenation.associativity (reverse y) (reverse x') [a]).
+Qed.
+
+End over. (* List.Plus.Law.reversal.antidistributivity.over *)
+
+End antidistributivity. (* List.Plus.Law.reversal.antidistributivity *)
+
+(* List.Plus.Law.reversal.involution *)
+Theorem involution
+  : forall {A : Type} (x : Plus A), reverse (reverse x) = x.
+Proof.
+  intros A x.
+  match x with | a | a x' by IH end per Plus.induction; try? [quod idem est].
+  simpl in |- *.
+  leibniz (reversal.antidistributivity.over.concatenation (reverse x') [a]) in |- *.
+  simpl in |- *.
+  leibniz IH in |- *.
+  quod idem est.
+Qed.
+
+End reversal. (* List.Plus.Law.reversal *)
+
+Module mapping. (* List.Plus.Law.mapping *)
+
+(* List.Plus.Law.mapping.identity *)
+Theorem identity
+  : forall (A : Type) (x : Plus A), map (fun (a : A) . a) x = x.
+Proof.
+  intros A x.
+  match x with | a | a x' by IH end per Plus.induction; try? [quod idem est].
+  simpl in |- *.
+  leibniz IH in |- *.
+  quod idem est.
+Qed.
+
+(* List.Plus.Law.mapping.composition *)
+Theorem composition
+  : forall (A : Type) (B : Type) (C : Type) (f : A -> B) (g : B -> C)
+      (x : Plus A),
+      map g (map f x) = map (fun (a : A) . g (f a)) x.
+Proof.
+  intros A B C f g x.
+  match x with | a | a x' by IH end per Plus.induction; try? [quod idem est].
+  simpl in |- *.
+  leibniz IH in |- *.
+  quod idem est.
+Qed.
+
+Module preservation. (* List.Plus.Law.mapping.preservation *)
+
+(* List.Plus.Law.mapping.preservation.membership *)
+Theorem membership
+  : forall {A : Type} {B : Type} (f : A -> B) (a : A) (x : Plus A),
+      x contains_member a -> (map f x) contains_member f a.
+Proof.
+  intros A B f a x.
+  match x with | b | b x' by IH end per Plus.induction.
+  - simpl in |- *.
+    intro e.
+    leibniz e in |- *.
+    quod idem est.
+  - simpl in |- *.
+    intro h.
+    match h with | e | h' end.
+    + lemma facto : &f &a = &f &b.
+      {
+        leibniz e in |- *.
+        quod idem est.
+      }
+      ipso (disjoin facto, _).
+    + ipso (disjoin _, (IH h')).
+Qed.
+
+End preservation. (* List.Plus.Law.mapping.preservation *)
+
+End mapping. (* List.Plus.Law.mapping *)
+
+Module maximum. (* List.Plus.Law.maximum *)
+
+(* Neither law below needs a premise that the list is non-empty, nor reads a
+ * [Some]: what [List] states around an [Option] is stated here about the
+ * element itself.
+ *)
+(* List.Plus.Law.maximum.bound *)
+Theorem bound
+  : forall {A : Type} {le : A -> A -> Bool},
+      (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
+      (forall (a : A) (b : A) (c : A),
+        le a b = true -> le b c = true -> le a c = true) ->
+      forall (x : Plus A) (a : A),
+        x contains_member a -> le a (maximum le x) = true.
+Proof.
+  intros A le total transitive x.
+  match x with | b | b x' by IH end per Plus.induction.
+  - intros a h.
+    simpl in |- *.
+    simpl in h.
+    leibniz h in |- *.
+    ipso (List.Law.comparison.reflexivity total b).
+  - intros a h.
+    simpl in h.
+    simpl in |- *.
+    match (le b (maximum le x')) with end |- s.
+    + match h with | e | m end.
+      * leibniz e in |- *.
+        ipso s.
+      * ipso (IH a m).
+    + let proof ha := List.Law.comparison.contraposition total s.
+      match h with | e | m end.
+      * leibniz e in |- *.
+        ipso (List.Law.comparison.reflexivity total b).
+      * ipso (transitive a (maximum le x') b (IH a m) ha).
+Qed.
+
+(* List.Plus.Law.maximum.membership *)
+Theorem membership
+  : forall {A : Type} (le : A -> A -> Bool) (x : Plus A),
+      x contains_member maximum le x.
+Proof.
+  intros A le x.
+  match x with | b | b x' by IH end per Plus.induction; try? [quod idem est].
+  simpl in |- *.
+  match (le b (maximum le x')) with end |- s.
+  - ipso (disjoin _, IH).
+  - ipso (disjoin (refl b), _).
+Qed.
+
+End maximum. (* List.Plus.Law.maximum *)
+
+Module minimum. (* List.Plus.Law.minimum *)
+
+(* List.Plus.Law.minimum.bound *)
+Theorem bound
+  : forall {A : Type} {le : A -> A -> Bool},
+      (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
+      (forall (a : A) (b : A) (c : A),
+        le a b = true -> le b c = true -> le a c = true) ->
+      forall (x : Plus A) (a : A),
+        x contains_member a -> le (minimum le x) a = true.
+Proof.
+  intros A le total transitive x.
+  match x with | b | b x' by IH end per Plus.induction.
+  - intros a h.
+    simpl in |- *.
+    simpl in h.
+    leibniz h in |- *.
+    ipso (List.Law.comparison.reflexivity total b).
+  - intros a h.
+    simpl in h.
+    simpl in |- *.
+    match (le b (minimum le x')) with end |- s.
+    + match h with | e | m end.
+      * leibniz e in |- *.
+        ipso (List.Law.comparison.reflexivity total b).
+      * ipso (transitive b (minimum le x') a s (IH a m)).
+    + let proof ha := List.Law.comparison.contraposition total s.
+      match h with | e | m end.
+      * leibniz e in |- *.
+        ipso ha.
+      * ipso (IH a m).
+Qed.
+
+(* List.Plus.Law.minimum.membership *)
+Theorem membership
+  : forall {A : Type} (le : A -> A -> Bool) (x : Plus A),
+      x contains_member minimum le x.
+Proof.
+  intros A le x.
+  match x with | b | b x' by IH end per Plus.induction; try? [quod idem est].
+  simpl in |- *.
+  match (le b (minimum le x')) with end |- s.
+  - ipso (disjoin (refl b), _).
+  - ipso (disjoin _, IH).
+Qed.
+
+End minimum. (* List.Plus.Law.minimum *)
+
+Module conversion. (* List.Plus.Law.conversion *)
+
+(* The three laws below say that [convert.into.list] keeps the join, the
+ * count and membership, so a statement about a [List.Plus] can be moved to
+ * its list and a [List] law brought back.
+ *)
+Module distributivity. (* List.Plus.Law.conversion.distributivity *)
+
+Module over. (* List.Plus.Law.conversion.distributivity.over *)
+
+(* List.Plus.Law.conversion.distributivity.over.concatenation *)
+Theorem concatenation
+  : forall {A : Type} (x : Plus A) (y : Plus A),
+      convert.into.list (x ++ y) = List.concat (convert.into.list x) (convert.into.list y).
+Proof.
+  intros A x y.
+  match x with | a | a x' by IH end per Plus.induction; try? [quod idem est].
+  simpl in |- *.
+  leibniz IH in |- *.
+  quod idem est.
+Qed.
+
+End over. (* List.Plus.Law.conversion.distributivity.over *)
+
+End distributivity. (* List.Plus.Law.conversion.distributivity *)
+
+(* List.Plus.Law.conversion.length *)
+Theorem length
+  : forall {A : Type} (x : Plus A),
+      List.length (convert.into.list x) = length x.
+Proof.
+  intros A x.
+  match x with | a | a x' by IH end per Plus.induction; try? [quod idem est].
+  simpl in |- *.
+  leibniz IH in |- *.
+  quod idem est.
+Qed.
+
+(* List.Plus.Law.conversion.membership *)
+Theorem membership
+  : forall {A : Type} (a : A) (x : Plus A),
+      x contains_member a <-> List.Contains a (convert.into.list x).
+Proof.
+  intros A a x.
+  match x with | b | b x' by IH end per Plus.induction.
+  - simpl in |- *.
+    divide et impera.
+    + intro e.
+      ipso (disjoin e, _).
+    + intro h.
+      match h with | e | f end; try? [quod est absurdum].
+      ipso e.
+  - simpl in |- *.
+    divide et impera.
+    + intro h.
+      match h with | e | m end.
+      * ipso (disjoin e, _).
+      * modus aequans IH, m |- m'.
+        ipso (disjoin _, m').
+    + intro h.
+      match h with | e | m end.
+      * ipso (disjoin e, _).
+      * modus aequans IH, m |- m'.
+        ipso (disjoin _, m').
+Qed.
+
+(* The [Option] that [List]'s extrema carry is about emptiness and nothing
+ * else: on a list that came from here it is always a [Some], and what it
+ * wraps is the answer this type gives outright.
+ *)
+(* List.Plus.Law.conversion.maximum *)
+Theorem maximum
+  : forall {A : Type} (le : A -> A -> Bool) (x : Plus A),
+      List.maximum le (convert.into.list x) = Some (maximum le x).
+Proof.
+  intros A le x.
+  match x with | a | a x' by IH end per Plus.induction; try? [quod idem est].
+  simpl in |- *.
+  leibniz IH in |- *.
+  simpl in |- *.
+  match (le a (maximum le x')) with end |- s; quod idem est.
+Qed.
+
+(* List.Plus.Law.conversion.minimum *)
+Theorem minimum
+  : forall {A : Type} (le : A -> A -> Bool) (x : Plus A),
+      List.minimum le (convert.into.list x) = Some (minimum le x).
+Proof.
+  intros A le x.
+  match x with | a | a x' by IH end per Plus.induction; try? [quod idem est].
+  simpl in |- *.
+  leibniz IH in |- *.
+  simpl in |- *.
+  match (le a (minimum le x')) with end |- s; quod idem est.
+Qed.
+
+End conversion. (* List.Plus.Law.conversion *)
+
+Module equality. (* List.Plus.Law.equality *)
+
+(* List.Plus.Law.equality.reflection *)
+Theorem reflection
+  : forall {A : Type} {C : Comparable A} (x : Plus A) (y : Plus A),
+      equal_to Comparable.equal_to x y = true <-> x = y.
+Proof.
+  intros A C x y.
+  divide et impera.
+  - extro &y.
+    match &x with | One a | Cons a (x' by IH) end per Plus.induction.
+    + intros y e.
+      match &y with | b | b y' end; try? [quod est absurdum].
+      simpl in &e.
+      let proof ra : Comparable.equal_to &a &b = true <-> &a = &b := Comparable.reflection &a &b.
+      leibniz (modus aequans &ra, &e) in |- *.
+      quod idem est.
+    + intros y e.
+      match &y with | b | b y' end; try? [quod est absurdum].
+      simpl in &e.
+      modus aequans (Bool.Law.conjunction.truth.specification _ _), &e |- s.
+      match &s with | ea er end.
+      let proof ra : Comparable.equal_to &a &b = true <-> &a = &b := Comparable.reflection &a &b.
+      leibniz (modus aequans &ra, &ea), (&IH &y' &er) in |- *.
+      quod idem est.
+  - intro e.
+    leibniz <- &e in |- *.
+    rm &e.
+    match &x with | One a | Cons a (x' by IH) end per Plus.induction.
+    + let proof ra : Comparable.equal_to &a &a = true <-> &a = &a := Comparable.reflection &a &a.
+      ipso (modus aequans &ra, (Identity.reflexivity &a)).
+    + let proof ra : Comparable.equal_to &a &a = true <-> &a = &a := Comparable.reflection &a &a.
+      let proof ta := modus aequans &ra, (Identity.reflexivity &a).
+      let proof parts := conjoin &ta, &IH.
+      modus aequans
+        (Bool.Law.conjunction.truth.specification
+          (Comparable.equal_to &a &a) (equal_to Comparable.equal_to &x' &x')),
+        &parts |- whole.
+      ipso &whole.
+Qed.
+
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@List.Plus.Law.equality.reflection) :: known ().
+
+End equality. (* List.Plus.Law.equality *)
+
+Module iteration. (* List.Plus.Law.iteration *)
+
+(* List.Plus.Law.iteration.specification *)
+Theorem specification
+  : forall {A : Type} (x : Plus A),
+      List.convert.from.iterator (Iterable.seed x) = convert.into.list x.
+Proof.
+  intros A x.
+  ipso (List.Law.conversion.iterator.identity (convert.into.list &x)).
+Qed.
+
+End iteration. (* List.Plus.Law.iteration *)
+
+End Law. (* List.Plus.Law *)
+
+(* A list tells its values apart when its elements do. *)
+Instance List_Plus_comparable
+  : forall {A : Type} {C : Comparable A}, Comparable (Plus A) :=
+  fun (A : Type) (C : Comparable A) .
+    ({| Comparable.equal_to := equal_to Comparable.equal_to
+      ; Comparable.reflection := List.Plus.Law.equality.reflection |}).
+
+End Plus. (* List.Plus *)
+
+Abbreviation Plus := Plus.T.
+
+(* [List+ A] is [List.Plus A], written as the Kleene plus of [List]. *)
+Notation "'List+'" := Plus.
+
+End List. (* List *)
+
+Existing Instance List.Plus.List_Plus_comparable.
+
+Existing Instance List.Plus.List_Plus_container.
+
+Existing Instance List.Plus.List_Plus_iterable.
+
+Export (notations) List.
+Export (notations) List.Plus.
+
+(* Only a semigroup, where [List] is a monoid: the identity would be an empty
+ * non-empty list.
+ *)
+Instance List_Plus_concat_semigroup
+  : forall {A : Type}, Semi.Group (@List.Plus.concat A) :=
+  fun (A : Type) .
+    ({| Semi.Group.associativity := @List.Plus.Law.concatenation.associativity A |}).
+
+Instance List_Plus_functor
+  : Functor List.Plus :=
+  {| Functor.map         := fun (A : Type) (B : Type) . List.Plus.map
+   ; Functor.identity    := @List.Plus.Law.mapping.identity
+   ; Functor.composition := @List.Plus.Law.mapping.composition |}.
+
+(* The count is a [Nat.Fast], which [Sized] takes as the positive case of a
+ * [Nat0.Fast]: the class has to admit an empty container, this type
+ * never is one.
+ *)
+Instance List_Plus_sized
+  : forall {A : Type}, Sized (List+ A) :=
+  fun (A : Type) .
+    ({| Sized.cardinality :=
+          fun (x : List+ A) .
+            List.Plus.length x |}).

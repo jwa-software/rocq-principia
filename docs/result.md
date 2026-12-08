@@ -56,8 +56,8 @@ The other operations, `Result.test.ok`, `Result.equal_to`, etc., stand in the sa
 
 ## The laws
 
-The laws of each operation stand in `theories/Types/Former/Result.v`, under the noun of the operation: those of `map` under `Result.mapping`, those of `bind` under `Result.binding`. `Search _ inside Result.` lists them.
+The laws of each operation stand in `theories/Types/Former/Result.v`, in the module `Law`, under the noun of the operation: those of `map` under `Result.Law.mapping`, those of `bind` under `Result.Law.binding`. `Search _ inside Result.Law.` lists them.
 
 ---
 
-*Last revision: 2026-12-05*
+*Last revision: 2026-12-08*

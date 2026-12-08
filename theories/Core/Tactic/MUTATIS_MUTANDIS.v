@@ -344,8 +344,8 @@ Ltac2 rec moved (s : constr) : (constr * constr * constr) option :=
         match moved (Array.get args 0) with
         | Some (s', forth, back) =>
             Some (constr:(Negation $s'),
-                  constr:(Negation.contraposition $back),
-                  constr:(Negation.contraposition $forth))
+                  constr:(Negation.Law.contraposition $back),
+                  constr:(Negation.Law.contraposition $forth))
         | None => None
         end
       else if Constr.equal head constr:(@Identity.T)
@@ -376,8 +376,8 @@ Ltac2 rec moved (s : constr) : (constr * constr * constr) option :=
             match Constr.Unsafe.kind (Constr.type law) with
             | Constr.Unsafe.App _ sides =>
                 Some (Array.get sides 1,
-                      constr:(Biconditional.forward.elimination $law),
-                      constr:(Biconditional.backward.elimination $law))
+                      constr:(Biconditional.Law.forward.elimination $law),
+                      constr:(Biconditional.Law.backward.elimination $law))
             | _ => None
             end
         | None => None

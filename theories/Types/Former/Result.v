@@ -138,7 +138,9 @@ Definition equal_to := fun {A : Type} {E : Type}
   | _,               _               => false
   end.
 
-(* Result.distinctness *)
+Module Law. (* Result.Law *)
+
+(* Result.Law.distinctness *)
 Theorem distinctness
   : forall {A : Type} {E : Type} (a : A) (e : E), ~ (Result.Ok a = Result.Error e).
 Proof.
@@ -148,9 +150,9 @@ Proof.
   ex &h quodlibet.
 Qed.
 
-Module ok. (* Result.ok *)
+Module ok. (* Result.Law.ok *)
 
-(* Result.ok.injectivity *)
+(* Result.Law.ok.injectivity *)
 Theorem injectivity
   : forall {A : Type} {E : Type} {a : A} {b : A},
       @Result.Ok A E a = Result.Ok b -> a = b.
@@ -160,11 +162,11 @@ Proof.
   ipso facto.
 Qed.
 
-End ok. (* Result.ok *)
+End ok. (* Result.Law.ok *)
 
-Module error. (* Result.error *)
+Module error. (* Result.Law.error *)
 
-(* Result.error.injectivity *)
+(* Result.Law.error.injectivity *)
 Theorem injectivity
   : forall {A : Type} {E : Type} {e : E} {f : E},
       @Result.Error A E e = Result.Error f -> e = f.
@@ -174,11 +176,11 @@ Proof.
   ipso facto.
 Qed.
 
-End error. (* Result.error *)
+End error. (* Result.Law.error *)
 
-Module mapping. (* Result.mapping *)
+Module mapping. (* Result.Law.mapping *)
 
-(* Result.mapping.identity *)
+(* Result.Law.mapping.identity *)
 Theorem identity
   : forall {A : Type} {E : Type} (r : Result A E), map (fun (a : A) . a) r = r.
 Proof.
@@ -186,7 +188,7 @@ Proof.
   match &r with | a | e end; quod idem est.
 Qed.
 
-(* Result.mapping.composition *)
+(* Result.Law.mapping.composition *)
 Theorem composition
   : forall {A : Type} {B : Type} {C : Type} {E : Type} (f : A -> B) (g : B -> C)
       (r : Result A E),
@@ -196,9 +198,9 @@ Proof.
   match &r with | a | e end; quod idem est.
 Qed.
 
-Module error. (* Result.mapping.error *)
+Module error. (* Result.Law.mapping.error *)
 
-(* Result.mapping.error.identity *)
+(* Result.Law.mapping.error.identity *)
 Theorem identity
   : forall {A : Type} {E : Type} (r : Result A E), map.error (fun (e : E) . e) r = r.
 Proof.
@@ -206,7 +208,7 @@ Proof.
   match &r with | a | e end; quod idem est.
 Qed.
 
-(* Result.mapping.error.composition *)
+(* Result.Law.mapping.error.composition *)
 Theorem composition
   : forall {A : Type} {E : Type} {F : Type} {G : Type} (f : E -> F) (g : F -> G)
       (r : Result A E),
@@ -216,15 +218,15 @@ Proof.
   match &r with | a | e end; quod idem est.
 Qed.
 
-End error. (* Result.mapping.error *)
+End error. (* Result.Law.mapping.error *)
 
-End mapping. (* Result.mapping *)
+End mapping. (* Result.Law.mapping *)
 
-Module binding. (* Result.binding *)
+Module binding. (* Result.Law.binding *)
 
-Module left. (* Result.binding.left *)
+Module left. (* Result.Law.binding.left *)
 
-(* Result.binding.left.identity *)
+(* Result.Law.binding.left.identity *)
 Theorem identity
   : forall {A : Type} {B : Type} {E : Type} (a : A) (f : A -> Result B E),
       bind (Result.Ok a) f = f a.
@@ -233,11 +235,11 @@ Proof.
   quod idem est.
 Qed.
 
-End left. (* Result.binding.left *)
+End left. (* Result.Law.binding.left *)
 
-Module right. (* Result.binding.right *)
+Module right. (* Result.Law.binding.right *)
 
-(* Result.binding.right.identity *)
+(* Result.Law.binding.right.identity *)
 Theorem identity
   : forall {A : Type} {E : Type} (r : Result A E), bind r (fun (a : A) . Result.Ok a) = r.
 Proof.
@@ -245,9 +247,9 @@ Proof.
   match &r with | a | e end; quod idem est.
 Qed.
 
-End right. (* Result.binding.right *)
+End right. (* Result.Law.binding.right *)
 
-(* Result.binding.associativity *)
+(* Result.Law.binding.associativity *)
 Theorem associativity
   : forall {A : Type} {B : Type} {C : Type} {E : Type} (r : Result A E)
       (f : A -> Result B E) (g : B -> Result C E),
@@ -257,13 +259,13 @@ Proof.
   match &r with | a | e end; quod idem est.
 Qed.
 
-End binding. (* Result.binding *)
+End binding. (* Result.Law.binding *)
 
-Module unwrapping. (* Result.unwrapping *)
+Module unwrapping. (* Result.Law.unwrapping *)
 
-Module or. (* Result.unwrapping.or *)
+Module or. (* Result.Law.unwrapping.or *)
 
-(* Result.unwrapping.or.retraction *)
+(* Result.Law.unwrapping.or.retraction *)
 Theorem retraction
   : forall {A : Type} {E : Type} (d : A) (a : A), unwrap.or d (@Result.Ok A E a) = a.
 Proof.
@@ -271,7 +273,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Result.unwrapping.or.fallback *)
+(* Result.Law.unwrapping.or.fallback *)
 Theorem fallback
   : forall {A : Type} {E : Type} (d : A) (e : E), unwrap.or d (@Result.Error A E e) = d.
 Proof.
@@ -279,15 +281,15 @@ Proof.
   quod idem est.
 Qed.
 
-End or. (* Result.unwrapping.or *)
+End or. (* Result.Law.unwrapping.or *)
 
-End unwrapping. (* Result.unwrapping *)
+End unwrapping. (* Result.Law.unwrapping *)
 
-Module classification. (* Result.classification *)
+Module classification. (* Result.Law.classification *)
 
-Module ok. (* Result.classification.ok *)
+Module ok. (* Result.Law.classification.ok *)
 
-(* Result.classification.ok.specification *)
+(* Result.Law.classification.ok.specification *)
 Theorem specification
   : forall {A : Type} {E : Type} (r : Result A E),
       test.ok r = true <-> forsome (a : A), r = Result.Ok a.
@@ -305,11 +307,11 @@ Proof.
     quod idem est.
 Qed.
 
-End ok. (* Result.classification.ok *)
+End ok. (* Result.Law.classification.ok *)
 
-Module error. (* Result.classification.error *)
+Module error. (* Result.Law.classification.error *)
 
-(* Result.classification.error.specification *)
+(* Result.Law.classification.error.specification *)
 Theorem specification
   : forall {A : Type} {E : Type} (r : Result A E),
       test.error r = true <-> forsome (e : E), r = Result.Error e.
@@ -327,15 +329,15 @@ Proof.
     quod idem est.
 Qed.
 
-End error. (* Result.classification.error *)
+End error. (* Result.Law.classification.error *)
 
-End classification. (* Result.classification *)
+End classification. (* Result.Law.classification *)
 
-Module conversion. (* Result.conversion *)
+Module conversion. (* Result.Law.conversion *)
 
-Module option. (* Result.conversion.option *)
+Module option. (* Result.Law.conversion.option *)
 
-(* Result.conversion.option.retraction *)
+(* Result.Law.conversion.option.retraction *)
 Theorem retraction
   : forall {A : Type} {E : Type} (e : E) (o : Option A), convert.into.option (convert.from.option e o) = o.
 Proof.
@@ -343,7 +345,7 @@ Proof.
   match &o with | | a end; quod idem est.
 Qed.
 
-(* Result.conversion.option.specification *)
+(* Result.Law.conversion.option.specification *)
 Theorem specification
   : forall {A : Type} {E : Type} (r : Result A E) (a : A),
       convert.into.option r = Some a <-> r = Result.Ok a.
@@ -353,7 +355,7 @@ Proof.
   - intro h.
     match &r with | b | e end.
     + simpl in &h.
-      leibniz (Option.some.injectivity &h) in |- *.
+      leibniz (Option.Law.some.injectivity &h) in |- *.
       quod idem est.
     + ex &h quodlibet.
   - intro h.
@@ -361,13 +363,13 @@ Proof.
     quod idem est.
 Qed.
 
-End option. (* Result.conversion.option *)
+End option. (* Result.Law.conversion.option *)
 
-End conversion. (* Result.conversion *)
+End conversion. (* Result.Law.conversion *)
 
-Module equality. (* Result.equality *)
+Module equality. (* Result.Law.equality *)
 
-(* Result.equality.reflection *)
+(* Result.Law.equality.reflection *)
 Theorem reflection
   : forall {A : Type} {E : Type} {CA : Comparable A} {CE : Comparable E}
       (r1 : Result A E) (r2 : Result A E),
@@ -394,9 +396,11 @@ Proof.
 Qed.
 
 #[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Result.equality.reflection) :: known ().
+  fun () => constr:(@Result.Law.equality.reflection) :: known ().
 
-End equality. (* Result.equality *)
+End equality. (* Result.Law.equality *)
+
+End Law. (* Result.Law *)
 
 (* A result tells its values apart when its values and its errors do. *)
 Instance Result_comparable
@@ -404,7 +408,7 @@ Instance Result_comparable
       Comparable (Result A E) :=
   fun (A : Type) (E : Type) (CA : Comparable A) (CE : Comparable E) .
     ({| Comparable.equal_to := equal_to (Comparable.equal_to, Comparable.equal_to)%prod
-      ; Comparable.reflection := equality.reflection |}).
+      ; Comparable.reflection := Result.Law.equality.reflection |}).
 
 End Result. (* Result *)
 
@@ -416,9 +420,9 @@ Instance Result_functor
   : forall (E : Type), Functor (fun (A : Type) . Result A E) :=
   fun (E : Type) .
     ({| Functor.map         := fun (A : Type) (B : Type) . @Result.map A B E
-      ; Functor.identity    := fun (A : Type) . @Result.mapping.identity A E
+      ; Functor.identity    := fun (A : Type) . @Result.Law.mapping.identity A E
       ; Functor.composition :=
-          fun (A : Type) (B : Type) (C : Type) . @Result.mapping.composition A B C E |}).
+          fun (A : Type) (B : Type) (C : Type) . @Result.Law.mapping.composition A B C E |}).
 
 Instance Result_monad
   : forall (E : Type), Monad (fun (A : Type) . Result A E) :=
@@ -427,6 +431,6 @@ Instance Result_monad
       ; Monad.bind          := fun (A : Type) (B : Type) . @Result.bind A B E
       ; Monad.identity      :=
           fun (A : Type) (B : Type) (a : A) (f : A -> Result B E) (r : Result A E) .
-            conjoin (Result.binding.left.identity a f), (Result.binding.right.identity r)
+            conjoin (Result.Law.binding.left.identity a f), (Result.Law.binding.right.identity r)
       ; Monad.associativity :=
-          fun (A : Type) (B : Type) (C : Type) . @Result.binding.associativity A B C E |}).
+          fun (A : Type) (B : Type) (C : Type) . @Result.Law.binding.associativity A B C E |}).

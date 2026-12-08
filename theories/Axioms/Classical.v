@@ -21,11 +21,13 @@ Axiom middle : forall (P : Prop), P \/ ~ P.
 
 End excluded. (* Classical.excluded *)
 
-Module negation. (* Classical.negation *)
+Module Law. (* Classical.Law *)
 
-Module double. (* Classical.negation.double *)
+Module negation. (* Classical.Law.negation *)
 
-(* Classical.negation.double.elimination *)
+Module double. (* Classical.Law.negation.double *)
+
+(* Classical.Law.negation.double.elimination *)
 Theorem elimination : forall {A : Prop}, ~ ~ A -> A.
 Proof.
   intros A h.
@@ -34,11 +36,11 @@ Proof.
   - ex (&h &n) quodlibet.
 Qed.
 
-End double. (* Classical.negation.double *)
+End double. (* Classical.Law.negation.double *)
 
-End negation. (* Classical.negation *)
+End negation. (* Classical.Law.negation *)
 
-(* Classical.Peirce *)
+(* Classical.Law.Peirce *)
 Theorem Peirce : forall {A : Prop} {B : Prop}, ((A -> B) -> A) -> A.
 Proof.
   intros A B h.
@@ -52,12 +54,12 @@ Proof.
     ipso (&h &f).
 Qed.
 
-Module De. (* Classical.De *)
+Module De. (* Classical.Law.De *)
 
-Module Morgan. (* Classical.De.Morgan *)
+Module Morgan. (* Classical.Law.De.Morgan *)
 
 (* The half of De Morgan for a conjunction that needs the axiom. *)
-(* Classical.De.Morgan.conjunction *)
+(* Classical.Law.De.Morgan.conjunction *)
 Theorem conjunction : forall {A : Prop} {B : Prop}, ~ (A /\ B) -> ~ A \/ ~ B.
 Proof.
   intros A B h.
@@ -73,7 +75,7 @@ Proof.
 Qed.
 
 (* De Morgan for [forall]: if not every [x] satisfies [P], some [x] fails it. *)
-(* Classical.De.Morgan.universal *)
+(* Classical.Law.De.Morgan.universal *)
 Theorem universal
   : forall (A : Type) (P : A -> Prop), ~ (forall (x : A), P x) -> forsome (x : A), ~ P x.
 Proof.
@@ -88,13 +90,13 @@ Proof.
     ex (&h &all) quodlibet.
 Qed.
 
-End Morgan. (* Classical.De.Morgan *)
+End Morgan. (* Classical.Law.De.Morgan *)
 
-End De. (* Classical.De *)
+End De. (* Classical.Law.De *)
 
-Module contraposition. (* Classical.contraposition *)
+Module contraposition. (* Classical.Law.contraposition *)
 
-(* Classical.contraposition.converse *)
+(* Classical.Law.contraposition.converse *)
 Theorem converse : forall {A : Prop} {B : Prop}, (~ B -> ~ A) -> A -> B.
 Proof.
   intros A B h a.
@@ -103,11 +105,11 @@ Proof.
   - ex (&h &nb &a) quodlibet.
 Qed.
 
-End contraposition. (* Classical.contraposition *)
+End contraposition. (* Classical.Law.contraposition *)
 
-Module conditional. (* Classical.conditional *)
+Module conditional. (* Classical.Law.conditional *)
 
-(* Classical.conditional.disjunction *)
+(* Classical.Law.conditional.disjunction *)
 Theorem disjunction : forall {A : Prop} {B : Prop}, (A -> B) <-> ~ A \/ B.
 Proof.
   intros A B.
@@ -123,14 +125,14 @@ Proof.
     + ipso &b.
 Qed.
 
-End conditional. (* Classical.conditional *)
+End conditional. (* Classical.Law.conditional *)
 
-Module completeness. (* Classical.completeness *)
+Module completeness. (* Classical.Law.completeness *)
 
 (* [Bool] is a complete lattice; this rests on the excluded middle, which says whether
  * [false] and [true] are in a set.
  *)
-(* Classical.completeness.bool *)
+(* Classical.Law.completeness.bool *)
 Theorem bool : Lattice.Complete Bool.LessThanOrEqualTo Bool.and Bool.or.
 Proof.
   lemma infimum : forall (S : Bool -> Prop), forsome (m : Bool), Lattice.Infimum S m.
@@ -186,12 +188,12 @@ Proof.
       ; Lattice.Complete.supremum := &supremum |}).
 Qed.
 
-Module nat0. (* Classical.completeness.nat0 *)
+Module nat0. (* Classical.Law.completeness.nat0 *)
 
 (* Divisibility makes [Nat0] a complete lattice; this rests on the excluded middle, which
  * finds a least number with a property that some number has.
  *)
-(* Classical.completeness.nat0.divisibility *)
+(* Classical.Law.completeness.nat0.divisibility *)
 Theorem divisibility : Lattice.Complete Nat0.Divides Nat0.gcd Nat0.lcm.
 Proof.
   lemma least
@@ -237,7 +239,7 @@ Proof.
   }
   lemma infimum
     : forall (S : Nat0 -> Prop),
-        forsome (m : Nat0), Lattice.Infimum (L := Nat0.lattice.divisibility) S m.
+        forsome (m : Nat0), Lattice.Infimum (L := Nat0.Law.lattice.divisibility) S m.
   {
     intro S.
     simpl Lattice.Infimum in |- *.
@@ -265,9 +267,9 @@ Proof.
       + lemma divides : forall (a : Nat0), &S a -> Nat0.Divides (Nat0.Positive &p) a.
         {
           intros a member.
-          let proof below := Nat0.gcd.left.divisibility (Nat0.Positive &p) &a.
-          match (Nat0.divisibility.bound _ &p &below) with | e | lt end.
-          - let proof r := Nat0.gcd.right.divisibility (Nat0.Positive &p) &a.
+          let proof below := Nat0.Law.gcd.left.divisibility (Nat0.Positive &p) &a.
+          match (Nat0.Law.divisibility.bound _ &p &below) with | e | lt end.
+          - let proof r := Nat0.Law.gcd.right.divisibility (Nat0.Positive &p) &a.
             leibniz &e in &r.
             ipso &r.
           - lemma common
@@ -277,7 +279,7 @@ Proof.
             {
               intros c h.
               ipso
-                (Nat0.gcd.universality (Nat0.Positive &p) &a &c
+                (Nat0.Law.gcd.universality (Nat0.Positive &p) &a &c
                   (&greatest &c &h) (&h &a &member)).
             }
             ex
@@ -289,7 +291,7 @@ Proof.
         intro c.
         divide et impera.
         * intros cg a member.
-          ipso (Nat0.divisibility.transitivity &cg (&divides &a &member)).
+          ipso (Nat0.Law.divisibility.transitivity &cg (&divides &a &member)).
         * intro h.
           ipso (&greatest &c &h).
     - exists Nat0.Zero.
@@ -297,16 +299,16 @@ Proof.
       divide et impera.
       + intros _ a member.
         match &a with | | q end.
-        * ipso (Nat0.divisibility.top &c).
+        * ipso (Nat0.Law.divisibility.top &c).
         * ex
             (&none (Exists.introduction (Nat0.Positive &q) (conjoin &member, (&positivity &q))))
             quodlibet.
       + intros _.
-        ipso (Nat0.divisibility.top &c).
+        ipso (Nat0.Law.divisibility.top &c).
   }
   lemma supremum
     : forall (S : Nat0 -> Prop),
-        forsome (m : Nat0), Lattice.Supremum (L := Nat0.lattice.divisibility) S m.
+        forsome (m : Nat0), Lattice.Supremum (L := Nat0.Law.lattice.divisibility) S m.
   {
     intro S.
     simpl Lattice.Supremum in |- *.
@@ -331,9 +333,9 @@ Proof.
               (forall (a : Nat0), &S a -> Nat0.Divides a c) -> Nat0.Divides (Nat0.Positive &p) c.
         {
           intros c h.
-          let proof below := Nat0.gcd.left.divisibility (Nat0.Positive &p) &c.
-          match (Nat0.divisibility.bound _ &p &below) with | e | lt end.
-          - let proof r := Nat0.gcd.right.divisibility (Nat0.Positive &p) &c.
+          let proof below := Nat0.Law.gcd.left.divisibility (Nat0.Positive &p) &c.
+          match (Nat0.Law.divisibility.bound _ &p &below) with | e | lt end.
+          - let proof r := Nat0.Law.gcd.right.divisibility (Nat0.Positive &p) &c.
             leibniz &e in &r.
             ipso &r.
           - lemma common
@@ -341,7 +343,7 @@ Proof.
             {
               intros a member.
               ipso
-                (Nat0.gcd.universality (Nat0.Positive &p) &c &a
+                (Nat0.Law.gcd.universality (Nat0.Positive &p) &c &a
                   (&upper &a &member) (&h &a &member)).
             }
             ex
@@ -353,7 +355,7 @@ Proof.
         intro c.
         divide et impera.
         * intros gc a member.
-          ipso (Nat0.divisibility.transitivity (&upper &a &member) &gc).
+          ipso (Nat0.Law.divisibility.transitivity (&upper &a &member) &gc).
         * intro h.
           ipso (&divides &c &h).
     - exists Nat0.Zero.
@@ -364,22 +366,24 @@ Proof.
         match &zc with | k e end.
         simpl in &e.
         leibniz <- &e in |- *.
-        ipso (Nat0.divisibility.top &a).
+        ipso (Nat0.Law.divisibility.top &a).
       + intro h.
         match &c with | | q end.
-        * ipso (Nat0.divisibility.reflexivity Nat0.Zero).
+        * ipso (Nat0.Law.divisibility.reflexivity Nat0.Zero).
         * ex
             (&none (Exists.introduction (Nat0.Positive &q) (conjoin &h, (&positivity &q))))
             quodlibet.
   }
   ipso
-    ({| Lattice.Complete.lattice := Nat0.lattice.divisibility
+    ({| Lattice.Complete.lattice := Nat0.Law.lattice.divisibility
       ; Lattice.Complete.infimum := &infimum
       ; Lattice.Complete.supremum := &supremum |}).
 Qed.
 
-End nat0. (* Classical.completeness.nat0 *)
+End nat0. (* Classical.Law.completeness.nat0 *)
 
-End completeness. (* Classical.completeness *)
+End completeness. (* Classical.Law.completeness *)
+
+End Law. (* Classical.Law *)
 
 End Classical. (* Classical *)

@@ -29,16 +29,20 @@ Definition induction
   := fun (P : Falsum -> Prop) (f : Falsum) .
       match f with end.
 
+Module Law. (* Falsum.Law *)
+
 (* Ex falso: a proof of [Falsum] proves anything, since there is no case to
  * handle.
  *)
-(* Falsum.elimination *)
+(* Falsum.Law.elimination *)
 Theorem elimination : forall (A : Prop), Falsum -> A.
 Proof.
   intro A.
   intro f.
   ex f quodlibet.
 Qed.
+
+End Law. (* Falsum.Law *)
 
 End Falsum. (* Falsum *)
 

@@ -8,7 +8,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 A type former builds a type from other types: a pair of two, a choice between two, a value that may be absent. `theories/Types/Former/` holds them, one file each, and `From Principia Require Import Types.All` brings them.
 
 - **Each type lives in a module of its name**, with its constructors behind it: `Product.introduction`, `Coproduct.introduction_left`.
-- **The laws of a type stand in its file**, under the noun of each operation: those of `Product.swap` under `Product.swapping`. `Search _ inside Product.` lists them.
+- **The laws of a type stand in its file**, in its module `Law`, under the noun of each operation: those of `Product.swap` under `Product.Law.swapping`. `Search _ inside Product.Law.` lists them.
 - **`Option` and `Result` have a guide of their own**, linked at the end of this page.
 
 ```
@@ -85,4 +85,4 @@ Two formers have a guide of their own:
 
 ---
 
-*Last revision: 2026-12-05*
+*Last revision: 2026-12-08*

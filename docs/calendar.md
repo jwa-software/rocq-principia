@@ -11,7 +11,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 - **Proleptic.** The Gregorian leap rule holds for every year, also for the years before 1582, when the calendar came into use.
 - **The years count from 1.** There is no year 0 and no negative year, so every number is a binary number without a sign: a `Nat.Fast` for the year and the day, and a `Nat0.Fast` for a count of days.
 - **Day 0 is 0001-01-01.** `Date.day.number` counts the days from it.
-- **The laws of a type stand in its file**, under its name: `Date.year.succession` in `theories/Coding/Calendar/Gregorian/Date.v`. `Search _ inside Date.` lists them.
+- **The laws of a type stand in its file**, in its module `Law`: `Date.Law.year.succession` in `theories/Coding/Calendar/Gregorian/Date.v`. `Search _ inside Date.Law.` lists them.
 
 ```
 From Principia Require Import Coding.All.
@@ -89,4 +89,4 @@ Compute Time.Unix.day (Time.Unix.introduction (-1)%b).                (* day -1 
 
 ---
 
-*Last revision: 2026-12-05*
+*Last revision: 2026-12-08*

@@ -21,14 +21,16 @@ Abbreviation Biconditional := T.
 Notation "P <-> Q" := (Biconditional P Q)
   : principia_type_scope.
 
-(* Biconditional.reflexivity *)
+Module Law. (* Biconditional.Law *)
+
+(* Biconditional.Law.reflexivity *)
 Theorem reflexivity : forall (P : Prop), P <-> P.
 Proof.
   intro P.
   divide et impera; intro p; ipso p.
 Qed.
 
-(* Biconditional.symmetry *)
+(* Biconditional.Law.symmetry *)
 Theorem symmetry
   : forall {P : Prop} {Q : Prop}, (P <-> Q) -> (Q <-> P).
 Proof.
@@ -38,7 +40,7 @@ Proof.
   divide et impera; ut supra.
 Qed.
 
-(* Biconditional.transitivity *)
+(* Biconditional.Law.transitivity *)
 Theorem transitivity
   : forall {P : Prop} {Q : Prop} {R : Prop},
       (P <-> Q) -> (Q <-> R) -> (P <-> R).
@@ -59,9 +61,9 @@ Proof.
     ipso facto.
 Qed.
 
-Module forward. (* Biconditional.forward *)
+Module forward. (* Biconditional.Law.forward *)
 
-(* Biconditional.forward.elimination *)
+(* Biconditional.Law.forward.elimination *)
 Theorem elimination
   : forall {P : Prop} {Q : Prop}, (P <-> Q) -> P -> Q.
 Proof.
@@ -71,11 +73,11 @@ Proof.
   ipso pq.
 Qed.
 
-End forward. (* Biconditional.forward *)
+End forward. (* Biconditional.Law.forward *)
 
-Module backward. (* Biconditional.backward *)
+Module backward. (* Biconditional.Law.backward *)
 
-(* Biconditional.backward.elimination *)
+(* Biconditional.Law.backward.elimination *)
 Theorem elimination
   : forall {P : Prop} {Q : Prop}, (P <-> Q) -> Q -> P.
 Proof.
@@ -85,9 +87,9 @@ Proof.
   ipso qp.
 Qed.
 
-End backward. (* Biconditional.backward *)
+End backward. (* Biconditional.Law.backward *)
 
-(* Biconditional.congruence *)
+(* Biconditional.Law.congruence *)
 Theorem congruence
   : forall {P1 : Prop} {P2 : Prop} {Q1 : Prop} {Q2 : Prop},
       (P1 <-> P2) -> (Q1 <-> Q2) -> ((P1 <-> Q1) <-> (P2 <-> Q2)).
@@ -124,7 +126,9 @@ Proof.
     ipso facto.
 Qed.
 
-(* [Biconditional.exclusion.sejunction] is stated in
+End Law. (* Biconditional.Law *)
+
+(* [Biconditional.Law.exclusion.sejunction] is stated in
  * [Core.Deduction.Sejunction], the lowest file that knows both connectives, in
  * a second module of this name.
  *)
@@ -141,11 +145,13 @@ Export (notations) Biconditional.
 (* The congruence of [->] belongs to [Conditional], but its statement needs
  * [<->], so it can be stated only here. A second module of that name
  * carries it, and a file that imports this one reads
- * [Conditional.congruence].
+ * [Conditional.Law.congruence].
  *)
 Module Conditional. (* Conditional *)
 
-(* Conditional.congruence *)
+Module Law. (* Conditional.Law *)
+
+(* Conditional.Law.congruence *)
 Theorem congruence
   : forall {P1 : Prop} {P2 : Prop} {Q1 : Prop} {Q2 : Prop},
       (P1 <-> P2) -> (Q1 <-> Q2) -> ((P1 -> Q1) <-> (P2 -> Q2)).
@@ -167,5 +173,7 @@ Proof.
     let proof facto := q21 q2.
     ipso facto.
 Qed.
+
+End Law. (* Conditional.Law *)
 
 End Conditional. (* Conditional *)

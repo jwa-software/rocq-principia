@@ -22,16 +22,47 @@ Definition test := fun {A : Type} {C : Comparable A}
                      (zero : A) (x : A) .
   Bool.negate (Comparable.equal_to x zero).
 
-Module testing. (* Support.testing *)
+(* [one] for [true] and [zero] for [false]: the Iverson bracket, read in a
+ * semiring.
+ *)
+(* Support.iverson *)
+(* [forall {A : Type}, A -> A -> Bool -> A] *)
+Definition iverson := fun {A : Type} (zero : A) (one : A) (b : Bool) .
+  match b with
+  | Bool.true  => one
+  | Bool.false => zero
+  end.
 
-(* Support.testing.reflection *)
+(* [one] where [x] is in the support, [zero] elsewhere. *)
+(* Support.Law.indicator *)
+(* [forall {A : Type} {C : Comparable A}, A -> A -> A -> A] *)
+Definition indicator := fun {A : Type} {C : Comparable A}
+                          (zero : A) (one : A) (x : A) .
+  iverson zero one (test zero x).
+
+Module complement. (* Support.complement *)
+
+(* [zero] where [x] is in the support, [one] elsewhere. *)
+(* Support.complement.indicator *)
+(* [forall {A : Type} {C : Comparable A}, A -> A -> A -> A] *)
+Definition indicator := fun {A : Type} {C : Comparable A}
+                          (zero : A) (one : A) (x : A) .
+  iverson zero one (Bool.negate (test zero x)).
+
+End complement. (* Support.complement *)
+
+Module Law. (* Support.Law *)
+
+Module testing. (* Support.Law.testing *)
+
+(* Support.Law.testing.reflection *)
 Theorem reflection
   : forall {A : Type} {C : Comparable A} (zero : A) (x : A),
       test zero x = true <-> ~ (x = zero).
 Proof.
   intros A C zero x.
   simpl test in |- *.
-  let proof r := Comparable.equality.refutation &x &zero.
+  let proof r := Comparable.Law.equality.refutation &x &zero.
   match (Comparable.equal_to &x &zero) with | | end; simpl in |- *.
   - divide et impera.
     + intro e.
@@ -47,9 +78,9 @@ Proof.
 Qed.
 
 #[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Support.testing.reflection) :: known ().
+  fun () => constr:(@Support.Law.testing.reflection) :: known ().
 
-(* Support.testing.refutation *)
+(* Support.Law.testing.refutation *)
 Theorem refutation
   : forall {A : Type} {C : Comparable A} (zero : A) (x : A),
       test zero x = false <-> x = zero.
@@ -75,7 +106,7 @@ Qed.
  * The sum keeps a value in the support by [conicality], the product by
  * [integrality].
  *)
-(* Support.testing.homomorphism *)
+(* Support.Law.testing.homomorphism *)
 Theorem homomorphism
   : forall {A : Type} {add : A -> A -> A} {zero : A} {mul : A -> A -> A} {one : A}
       {N : Semi.Ring.Conical add zero mul one} {D : Semi.Ring.Integral add zero mul one}
@@ -162,40 +193,11 @@ Proof.
     + ipso (modus aequans (testing.reflection &zero &one), &h).
 Qed.
 
-End testing. (* Support.testing *)
+End testing. (* Support.Law.testing *)
 
-(* [one] for [true] and [zero] for [false]: the Iverson bracket, read in a
- * semiring.
- *)
-(* Support.iverson *)
-(* [forall {A : Type}, A -> A -> Bool -> A] *)
-Definition iverson := fun {A : Type} (zero : A) (one : A) (b : Bool) .
-  match b with
-  | Bool.true  => one
-  | Bool.false => zero
-  end.
+Module indicator. (* Support.Law.indicator *)
 
-(* [one] where [x] is in the support, [zero] elsewhere. *)
-(* Support.indicator *)
-(* [forall {A : Type} {C : Comparable A}, A -> A -> A -> A] *)
-Definition indicator := fun {A : Type} {C : Comparable A}
-                          (zero : A) (one : A) (x : A) .
-  iverson zero one (test zero x).
-
-Module complement. (* Support.complement *)
-
-(* [zero] where [x] is in the support, [one] elsewhere. *)
-(* Support.complement.indicator *)
-(* [forall {A : Type} {C : Comparable A}, A -> A -> A -> A] *)
-Definition indicator := fun {A : Type} {C : Comparable A}
-                          (zero : A) (one : A) (x : A) .
-  iverson zero one (Bool.negate (test zero x)).
-
-End complement. (* Support.complement *)
-
-Module indicator. (* Support.indicator *)
-
-(* Support.indicator.specification *)
+(* Support.Law.indicator.specification *)
 Theorem specification
   : forall {A : Type} {add : A -> A -> A} {zero : A} {mul : A -> A -> A} {one : A}
       {S : Semi.Ring add zero mul one} {C : Comparable A}
@@ -228,7 +230,7 @@ Qed.
 (* No [~ (one = zero)] is needed: when [one] is [zero], every indicator is
  * [zero].
  *)
-(* Support.indicator.idempotence *)
+(* Support.Law.indicator.idempotence *)
 Theorem idempotence
   : forall {A : Type} {add : A -> A -> A} {zero : A} {mul : A -> A -> A} {one : A}
       {S : Semi.Ring add zero mul one} {C : Comparable A}
@@ -269,7 +271,7 @@ Proof.
       ipso &l.
 Qed.
 
-(* Support.indicator.complementarity *)
+(* Support.Law.indicator.complementarity *)
 Theorem complementarity
   : forall {A : Type} {add : A -> A -> A} {zero : A} {mul : A -> A -> A} {one : A}
       {S : Semi.Ring add zero mul one} {C : Comparable A}
@@ -292,6 +294,8 @@ Proof.
       ipso &l.
 Qed.
 
-End indicator. (* Support.indicator *)
+End indicator. (* Support.Law.indicator *)
+
+End Law. (* Support.Law *)
 
 End Support. (* Support *)

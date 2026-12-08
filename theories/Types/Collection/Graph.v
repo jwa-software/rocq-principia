@@ -21,6 +21,7 @@ From Principia Require Import Types.Former.Option.
 From Principia Require Import Types.Former.Product.
 From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat0.
+From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Sized.
@@ -189,9 +190,11 @@ Local Definition measure := fun {K : Type} {compare : K -> K -> Comparison}
     * unvisited g (Product.second p)
   + Nat0.Fast.convert.into.nat0 (List.length (Product.first p)))%n0.
 
-Module measure. (* Graph.Directed.measure *)
+Module Law1. (* Graph.Directed.Law *)
 
-(* Graph.Directed.measure.skipping *)
+Module measure. (* Graph.Directed.Law.measure *)
+
+(* Graph.Directed.Law.measure.skipping *)
 Local Lemma skipping
   : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (x : K)
       (rest : List K) (s : Menge.Sorted compare),
@@ -207,17 +210,17 @@ Proof.
     let proof one
       : List.length (List.Cons &x &rest) = Nat0.Fast.increment (List.length &rest)
       := Identity.reflexivity _.
-    leibniz &one, (Nat0.Fast.conversion.incrementation (List.length &rest)) in |- *.
-    ipso (Nat0.addition.order.strict.monotonicity _ _ _ (Nat0.incrementation.order.extensivity _)).
+    leibniz &one, (Nat0.Fast.Law.conversion.incrementation (List.length &rest)) in |- *.
+    ipso (Nat0.Law.addition.order.strict.monotonicity _ _ _ (Nat0.Law.incrementation.order.extensivity _)).
   }
-  ipso (Induced.introduction &less).
+  ipso (Induced.Law.introduction &less).
 Qed.
 
 (* Visiting [x] counts one vertex fewer when it is one, and its successors,
  * fewer than the edges and two, weigh less than a vertex; when it is none it
  * has no successors.
  *)
-(* Graph.Directed.measure.visiting *)
+(* Graph.Directed.Law.measure.visiting *)
 Local Lemma visiting
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (g : Directed compare) (x : K) (rest : List K)
@@ -234,63 +237,63 @@ Proof.
     : forall (m : Nat0) (n : Nat0), (m < n)%n0 -> (Nat0.increment m < Nat0.increment n)%n0.
   {
     intros m n h.
-    leibniz (Nat0.incrementation.specification &m), (Nat0.incrementation.specification &n) in |- *.
-    ipso (Nat0.addition.order.strict.monotonicity _ _ _ &h).
+    leibniz (Nat0.Law.incrementation.specification &m), (Nat0.Law.incrementation.specification &n) in |- *.
+    ipso (Nat0.Law.addition.order.strict.monotonicity _ _ _ &h).
   }
   lemma weakly
     : forall (m : Nat0) (n : Nat0), (m <= n)%n0 -> (Nat0.increment m <= Nat0.increment n)%n0.
   {
     intros m n h.
-    leibniz (Nat0.incrementation.specification &m), (Nat0.incrementation.specification &n) in |- *.
-    ipso (Nat0.addition.order.monotonicity _ _ _ &h).
+    leibniz (Nat0.Law.incrementation.specification &m), (Nat0.Law.incrementation.specification &n) in |- *.
+    ipso (Nat0.Law.addition.order.monotonicity _ _ _ &h).
   }
   lemma strict
     : forall (W : Nat0) (U : Nat0) (U' : Nat0) (S : Nat0) (R : Nat0),
         (U' < U)%n0 -> (S < W)%n0 -> (W * U' + (S + R) < W * U + Nat0.increment R)%n0.
   {
     intros W U U' S R less small.
-    let proof a : (&R + &S < &R + &W)%n0 := Nat0.addition.order.strict.monotonicity &R &S &W &small.
-    leibniz (Nat0.addition.commutativity &R &S), (Nat0.addition.commutativity &R &W) in &a.
+    let proof a : (&R + &S < &R + &W)%n0 := Nat0.Law.addition.order.strict.monotonicity &R &S &W &small.
+    leibniz (Nat0.Law.addition.commutativity &R &S), (Nat0.Law.addition.commutativity &R &W) in &a.
     let proof b
       : (&W * &U' + (&S + &R) < &W * &U' + (&W + &R))%n0
-      := Nat0.addition.order.strict.monotonicity (&W * &U')%n0 _ _ &a.
+      := Nat0.Law.addition.order.strict.monotonicity (&W * &U')%n0 _ _ &a.
     lemma c : (&W * &U' + (&W + &R) = &W * (&U' + (Nat0.Positive Nat.One)) + &R)%n0.
     {
       leibniz
-        (Nat0.multiplication.left.distributivity.over.addition &W &U' (Nat0.Positive Nat.One)%n0),
-        (Nat0.multiplication.right.identity &W)
+        (Nat0.Law.multiplication.left.distributivity.over.addition &W &U' (Nat0.Positive Nat.One)%n0),
+        (Nat0.Law.multiplication.right.identity &W)
         in |- *.
-      leibniz (Nat0.addition.associativity (&W * &U')%n0 &W &R) in |- *.
+      leibniz (Nat0.Law.addition.associativity (&W * &U')%n0 &W &R) in |- *.
       quod idem est.
     }
     leibniz &c in &b.
-    let proof d := Nat0.order.succession &U' &U &less.
+    let proof d := Nat0.Law.order.succession &U' &U &less.
     let proof f
       : (&W * (&U' + (Nat0.Positive Nat.One)) <= &W * &U)%n0
-      := Nat0.multiplication.left.order.monotonicity &W _ _ &d.
+      := Nat0.Law.multiplication.left.order.monotonicity &W _ _ &d.
     let proof h
       : (&W * (&U' + (Nat0.Positive Nat.One)) + &R <= &W * &U + &R)%n0
-      := Nat0.addition.order.accumulation _ _ _ _ &f (Closure.Reflexive.reflexivity &R).
+      := Nat0.Law.addition.order.accumulation _ _ _ _ &f (Closure.Reflexive.Law.reflexivity &R).
     let proof i
       : (&W * &U + &R < &W * &U + Nat0.increment &R)%n0
-      := Nat0.addition.order.strict.monotonicity _ _ _ (Nat0.incrementation.order.extensivity &R).
-    ipso (Nat0.order.strict.transitivity (Closure.Reflexive.right.absorption &b &h) &i).
+      := Nat0.Law.addition.order.strict.monotonicity _ _ _ (Nat0.Law.incrementation.order.extensivity &R).
+    ipso (Nat0.Law.order.strict.transitivity (Closure.Reflexive.Law.right.absorption &b &h) &i).
   }
   lemma weak
     : forall (W : Nat0) (U : Nat0) (U' : Nat0) (R : Nat0),
         (U' <= U)%n0 -> (W * U' + (0 + R) < W * U + Nat0.increment R)%n0.
   {
     intros W U U' R le.
-    let proof z := Nat0.addition.left.identity &R.
+    let proof z := Nat0.Law.addition.left.identity &R.
     leibniz &z in |- *.
-    let proof f := Nat0.multiplication.left.order.monotonicity &W _ _ &le.
+    let proof f := Nat0.Law.multiplication.left.order.monotonicity &W _ _ &le.
     let proof h
       : (&W * &U' + &R <= &W * &U + &R)%n0
-      := Nat0.addition.order.accumulation _ _ _ _ &f (Closure.Reflexive.reflexivity &R).
+      := Nat0.Law.addition.order.accumulation _ _ _ _ &f (Closure.Reflexive.Law.reflexivity &R).
     let proof i
       : (&W * &U + &R < &W * &U + Nat0.increment &R)%n0
-      := Nat0.addition.order.strict.monotonicity _ _ _ (Nat0.incrementation.order.extensivity &R).
-    ipso (Closure.Reflexive.left.absorption &h &i).
+      := Nat0.Law.addition.order.strict.monotonicity _ _ _ (Nat0.Law.incrementation.order.extensivity &R).
+    ipso (Closure.Reflexive.Law.left.absorption &h &i).
   }
   lemma monotone
     : forall (p : &K -> Bool) (p' : &K -> Bool) (l : List &K),
@@ -300,7 +303,7 @@ Proof.
   {
     intros p p' l imp.
     match &l with | | a l' by IH end per List.induction.
-    - ipso (Closure.Reflexive.reflexivity _).
+    - ipso (Closure.Reflexive.Law.reflexivity _).
     - let proof cp
         : List.count &p (List.Cons &a &l')
           = match &p &a with
@@ -316,21 +319,21 @@ Proof.
             end
         := Identity.reflexivity _.
       leibniz &cp, &cq in |- *.
-      let proof up := Nat0.incrementation.order.extensivity
+      let proof up := Nat0.Law.incrementation.order.extensivity
         (Nat0.Fast.convert.into.nat0 (List.count &p &l')).
-      leibniz <- (Nat0.Fast.conversion.incrementation (List.count &p &l')) in &up.
-      match (Bool.dichotomy (&p' &a)) with | t' | f' end.
+      leibniz <- (Nat0.Fast.Law.conversion.incrementation (List.count &p &l')) in &up.
+      match (Bool.Law.dichotomy (&p' &a)) with | t' | f' end.
       + let proof t := &imp &a &t'.
         leibniz &t', &t in |- *.
         let proof q := &weakly _ _ &IH.
         leibniz
-          <- (Nat0.Fast.conversion.incrementation (List.count &p' &l')),
-          <- (Nat0.Fast.conversion.incrementation (List.count &p &l'))
+          <- (Nat0.Fast.Law.conversion.incrementation (List.count &p' &l')),
+          <- (Nat0.Fast.Law.conversion.incrementation (List.count &p &l'))
           in &q.
         ipso &q.
-      + match (Bool.dichotomy (&p &a)) with | t | f end.
+      + match (Bool.Law.dichotomy (&p &a)) with | t | f end.
         * leibniz &f', &t in |- *.
-          ipso (Closure.Reflexive.inclusion _ _ (Closure.Reflexive.left.absorption &IH &up)).
+          ipso (Closure.Reflexive.Law.inclusion _ _ (Closure.Reflexive.Law.left.absorption &IH &up)).
         * leibniz &f', &f in |- *.
           ipso &IH.
   }
@@ -361,28 +364,28 @@ Proof.
             end
         := Identity.reflexivity _.
       leibniz &cp, &cq in |- *.
-      let proof up := Nat0.incrementation.order.extensivity
+      let proof up := Nat0.Law.incrementation.order.extensivity
         (Nat0.Fast.convert.into.nat0 (List.count &p &l')).
-      leibniz <- (Nat0.Fast.conversion.incrementation (List.count &p &l')) in &up.
+      leibniz <- (Nat0.Fast.Law.conversion.incrementation (List.count &p &l')) in &up.
       simpl Container.Contains, List.List_container, List.Contains in &c.
       match &c with | same | c' end.
       + leibniz <- &same in |- *.
         leibniz &pw, &pw' in |- *.
         let proof m := &monotone &p &p' &l' &imp.
-        ipso (Closure.Reflexive.left.absorption &m &up).
+        ipso (Closure.Reflexive.Law.left.absorption &m &up).
       + let proof less := &IH &c' &pw &pw'.
-        match (Bool.dichotomy (&p' &a)) with | t' | f' end.
+        match (Bool.Law.dichotomy (&p' &a)) with | t' | f' end.
         * let proof t := &imp &a &t'.
           leibniz &t', &t in |- *.
           let proof q := &increasing _ _ &less.
           leibniz
-            <- (Nat0.Fast.conversion.incrementation (List.count &p' &l')),
-            <- (Nat0.Fast.conversion.incrementation (List.count &p &l'))
+            <- (Nat0.Fast.Law.conversion.incrementation (List.count &p' &l')),
+            <- (Nat0.Fast.Law.conversion.incrementation (List.count &p &l'))
             in &q.
           ipso &q.
-        * match (Bool.dichotomy (&p &a)) with | t | f end.
+        * match (Bool.Law.dichotomy (&p &a)) with | t | f end.
           -- leibniz &f', &t in |- *.
-            ipso (Nat0.order.strict.transitivity &less &up).
+            ipso (Nat0.Law.order.strict.transitivity &less &up).
           -- leibniz &f', &f in |- *.
             ipso &less.
   }
@@ -402,28 +405,28 @@ Proof.
         := Identity.reflexivity _.
       leibniz
         &bd,
-        (List.length.additivity.over.concatenation (&f &a) (List.bind &l' &f)),
-        (Nat0.Fast.conversion.addition (List.length (&f &a)) (List.length (List.bind &l' &f)))
+        (List.Law.length.additivity.over.concatenation (&f &a) (List.bind &l' &f)),
+        (Nat0.Fast.Law.conversion.addition (List.length (&f &a)) (List.length (List.bind &l' &f)))
         in |- *.
       simpl Container.Contains, List.List_container, List.Contains in &c.
       match &c with | same | c' end.
       + leibniz &same in |- *.
         let proof z
-          := Nat0.addition.right.order.extensivity
+          := Nat0.Law.addition.right.order.extensivity
               (Nat0.Fast.convert.into.nat0 (List.length (List.bind &l' &f)))
               (Nat0.Fast.convert.into.nat0 (List.length (&f &a))).
         leibniz
-          (Nat0.addition.commutativity
+          (Nat0.Law.addition.commutativity
             (Nat0.Fast.convert.into.nat0 (List.length (List.bind &l' &f)))
             (Nat0.Fast.convert.into.nat0 (List.length (&f &a))))
           in &z.
         ipso &z.
       + let proof below := &IH &c'.
         let proof z
-          := Nat0.addition.right.order.extensivity
+          := Nat0.Law.addition.right.order.extensivity
               (Nat0.Fast.convert.into.nat0 (List.length (&f &a)))
               (Nat0.Fast.convert.into.nat0 (List.length (List.bind &l' &f))).
-        ipso (Closure.Reflexive.transitivity _ _ _ &below &z).
+        ipso (Closure.Reflexive.Law.transitivity _ _ _ &below &z).
   }
   lemma kept
     : forall (v : &K),
@@ -431,8 +434,8 @@ Proof.
         Bool.negate (Menge.Sorted.test.member v &s) = true.
   {
     intros v h.
-    match (Bool.dichotomy (Menge.Sorted.test.member &v &s)) with | t | f end.
-    - let proof m := modus aequans (Menge.Sorted.insertion.membership &x &v &s), (disjoin _, &t).
+    match (Bool.Law.dichotomy (Menge.Sorted.test.member &v &s)) with | t | f end.
+    - let proof m := modus aequans (Menge.Sorted.Law.insertion.membership &x &v &s), (disjoin _, &t).
       leibniz &m in &h.
       ex &h quodlibet.
     - leibniz &f in |- *.
@@ -451,15 +454,15 @@ Proof.
       := Identity.reflexivity _.
     leibniz
       &one,
-      (Nat0.Fast.conversion.incrementation (List.length &rest)),
-      (List.length.additivity.over.concatenation
+      (Nat0.Fast.Law.conversion.incrementation (List.length &rest)),
+      (List.Law.length.additivity.over.concatenation
         (Menge.Sorted.convert.into.list (successors &x &g)) &rest),
-      (Nat0.Fast.conversion.addition
+      (Nat0.Fast.Law.conversion.addition
         (List.length (Menge.Sorted.convert.into.list (successors &x &g))) (List.length &rest))
       in |- *.
-    match (Bool.dichotomy (Map.Sorted.test.member &x &g)) with | t | f end.
+    match (Bool.Law.dichotomy (Map.Sorted.test.member &x &g)) with | t | f end.
     - let proof inside : vertices &g contains_member &x
-        := modus aequans (Map.Sorted.keys.membership &x &g), &t.
+        := modus aequans (Map.Sorted.Law.keys.membership &x &g), &t.
       lemma px : Bool.negate (Menge.Sorted.test.member &x &s) = true.
       {
         leibniz &e in |- *.
@@ -468,7 +471,7 @@ Proof.
       lemma px' : Bool.negate (Menge.Sorted.test.member &x (Menge.Sorted.insert &x &s)) = false.
       {
         leibniz
-          (modus aequans (Menge.Sorted.insertion.membership &x &x &s), (disjoin (refl &x), _))
+          (modus aequans (Menge.Sorted.Law.insertion.membership &x &x &s), (disjoin (refl &x), _))
           in |- *.
         quod idem est.
       }
@@ -488,16 +491,16 @@ Proof.
               List.map (Product.introduction w) (Menge.Sorted.convert.into.list (successors w &g)))
             &x &inside.
       leibniz
-        (List.mapping.preservation.length (Product.introduction &x)
+        (List.Law.mapping.preservation.length (Product.introduction &x)
           (Menge.Sorted.convert.into.list (successors &x &g)))
         in &within.
       let proof small
         : (Nat0.Fast.convert.into.nat0
             (List.length (Menge.Sorted.convert.into.list (successors &x &g)))
           < Nat0.increment (Nat0.increment (Nat0.Fast.convert.into.nat0 (count.edges &g))))%n0
-        := Closure.Reflexive.left.absorption &within
-            (Nat0.order.strict.transitivity
-              (Nat0.incrementation.order.extensivity _) (Nat0.incrementation.order.extensivity _)).
+        := Closure.Reflexive.Law.left.absorption &within
+            (Nat0.Law.order.strict.transitivity
+              (Nat0.Law.incrementation.order.extensivity _) (Nat0.Law.incrementation.order.extensivity _)).
       ipso (&strict _ _ _ _ _ &fewer &small).
     - lemma none : successors &x &g = Menge.Sorted.empty &compare.
       {
@@ -515,10 +518,14 @@ Proof.
             (vertices &g) &kept.
       ipso (&weak _ _ _ _ &fewer).
   }
-  ipso (Induced.introduction &less).
+  ipso (Induced.Law.introduction &less).
 Qed.
 
-End measure. (* Graph.Directed.measure *)
+End measure. (* Graph.Directed.Law.measure *)
+
+End Law1. (* Graph.Directed.Law *)
+Import Law1.
+
 
 (* One step of the depth-first search. *)
 (* Graph.Directed.explore *)
@@ -562,14 +569,14 @@ Local Definition explore
             with
             | true  =>
                 fun (_ : Menge.Sorted.test.member x s = true) .
-                  recurse' (Product.introduction rest s) (measure.skipping g x rest s)
+                  recurse' (Product.introduction rest s) (Law1.measure.skipping g x rest s)
             | false =>
                 fun (e : Menge.Sorted.test.member x s = false) .
                   recurse'
                     (Product.introduction
                       (List.concat (Menge.Sorted.convert.into.list (successors x g)) rest)
                       (Menge.Sorted.insert x s))
-                    (measure.visiting g x rest s e)
+                    (Law1.measure.visiting g x rest s e)
             end (Identity.reflexivity (Menge.Sorted.test.member x s))
       end
   end recurse.
@@ -1161,66 +1168,62 @@ Definition Equivalent := fun {K : Type} {compare : K -> K -> Comparison} (g1 : D
   (forall (v : K), test.member v g1 = test.member v g2)
   /\ (forall (u : K) (v : K), test.edge u v g1 = test.edge u v g2).
 
-Module membership. (* Graph.Directed.membership *)
+Module Law2. (* Graph.Directed.Law *)
 
-(* Graph.Directed.membership.reflection *)
+Module membership. (* Graph.Directed.Law.membership *)
+
+(* Graph.Directed.Law.membership.reflection *)
 Theorem reflection
   : forall {K : Type} {compare : K -> K -> Comparison} (v : K) (g : Directed compare),
       Assert (test.member v g) <-> Contains v g.
 Proof.
   intros K compare v g.
   simpl Contains in |- *.
-  ipso (Assert.specification (test.member &v &g)).
+  ipso (Assert.Law.specification (test.member &v &g)).
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Graph.Directed.membership.reflection) :: known ().
+End membership. (* Graph.Directed.Law.membership *)
 
-End membership. (* Graph.Directed.membership *)
+Module adjacency. (* Graph.Directed.Law.adjacency *)
 
-Module adjacency. (* Graph.Directed.adjacency *)
-
-(* Graph.Directed.adjacency.reflection *)
+(* Graph.Directed.Law.adjacency.reflection *)
 Theorem reflection
   : forall {K : Type} {compare : K -> K -> Comparison} (u : K) (v : K) (g : Directed compare),
       Assert (test.edge u v g) <-> Edge u v g.
 Proof.
   intros K compare u v g.
   simpl Edge in |- *.
-  ipso (Assert.specification (test.edge &u &v &g)).
+  ipso (Assert.Law.specification (test.edge &u &v &g)).
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Graph.Directed.adjacency.reflection) :: known ().
+End adjacency. (* Graph.Directed.Law.adjacency *)
 
-End adjacency. (* Graph.Directed.adjacency *)
+Module emptiness. (* Graph.Directed.Law.emptiness *)
 
-Module emptiness. (* Graph.Directed.emptiness *)
-
-(* Graph.Directed.emptiness.membership *)
+(* Graph.Directed.Law.emptiness.membership *)
 Theorem membership
   : forall {K : Type} (compare : K -> K -> Comparison) (v : K),
       test.member v (empty compare) = false.
 Proof.
   intros K compare v.
   simpl test.member, Map.Sorted.test.member, empty in |- *.
-  leibniz (Map.Sorted.emptiness &compare (Menge.Sorted &compare) &v) in |- *.
+  leibniz (Map.Sorted.Law.emptiness &compare (Menge.Sorted &compare) &v) in |- *.
   quod idem est.
 Qed.
 
-(* Graph.Directed.emptiness.adjacency *)
+(* Graph.Directed.Law.emptiness.adjacency *)
 Theorem adjacency
   : forall {K : Type} (compare : K -> K -> Comparison) (u : K) (v : K),
       test.edge u v (empty compare) = false.
 Proof.
   intros K compare u v.
   simpl test.edge, successors, empty in |- *.
-  leibniz (Map.Sorted.emptiness &compare (Menge.Sorted &compare) &u) in |- *.
+  leibniz (Map.Sorted.Law.emptiness &compare (Menge.Sorted &compare) &u) in |- *.
   simpl Option.unwrap.or in |- *.
-  ipso (Menge.Sorted.emptiness &compare &v).
+  ipso (Menge.Sorted.Law.emptiness &compare &v).
 Qed.
 
-(* Graph.Directed.emptiness.validity *)
+(* Graph.Directed.Law.emptiness.validity *)
 Theorem validity : forall {K : Type} (compare : K -> K -> Comparison), Valid (empty compare).
 Proof.
   intros K compare u v h.
@@ -1229,13 +1232,13 @@ Proof.
   ex &h quodlibet.
 Qed.
 
-End emptiness. (* Graph.Directed.emptiness *)
+End emptiness. (* Graph.Directed.Law.emptiness *)
 
-Module insertion. (* Graph.Directed.insertion *)
+Module insertion. (* Graph.Directed.Law.insertion *)
 
-Module vertex. (* Graph.Directed.insertion.vertex *)
+Module vertex. (* Graph.Directed.Law.insertion.vertex *)
 
-(* Graph.Directed.insertion.vertex.membership *)
+(* Graph.Directed.Law.insertion.vertex.membership *)
 Theorem membership
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (v : K) (x : K) (g : Directed compare),
@@ -1243,11 +1246,11 @@ Theorem membership
 Proof.
   intros K compare lt C v x g.
   simpl test.member, insert.vertex in |- *.
-  ipso (Map.Sorted.insertion.membership &x &v (successors &v &g) &g).
+  ipso (Map.Sorted.Law.insertion.membership &x &v (successors &v &g) &g).
 Qed.
 
 (* The successors of every vertex stay as they are. *)
-(* Graph.Directed.insertion.vertex.adjacency *)
+(* Graph.Directed.Law.insertion.vertex.adjacency *)
 Theorem adjacency
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (v : K) (x : K) (y : K) (g : Directed compare),
@@ -1255,25 +1258,25 @@ Theorem adjacency
 Proof.
   intros K compare lt C v x y g.
   simpl test.edge, insert.vertex in |- *.
-  match (Bool.dichotomy (Ordered.equal_to &compare &x &v)) with | e | n end.
-  - let proof same := modus aequans (Ordered.comparison.equality.reflection &x &v), &e.
+  match (Bool.Law.dichotomy (Ordered.equal_to &compare &x &v)) with | e | n end.
+  - let proof same := modus aequans (Ordered.Law.comparison.equality.reflection &x &v), &e.
     leibniz &same in |- *.
     simpl successors in |- *.
     leibniz
-      (Map.Sorted.insertion.retrieval &v
+      (Map.Sorted.Law.insertion.retrieval &v
         (Option.unwrap.or (Menge.Sorted.empty &compare) (Map.Sorted.find &v &g)) &g)
       in |- *.
     quod idem est.
-  - let proof different := modus aequans (Ordered.comparison.equality.refutation &x &v), &n.
+  - let proof different := modus aequans (Ordered.Law.comparison.equality.refutation &x &v), &n.
     simpl successors in |- *.
     leibniz
-      (Map.Sorted.insertion.independence &x &v
+      (Map.Sorted.Law.insertion.independence &x &v
         (Option.unwrap.or (Menge.Sorted.empty &compare) (Map.Sorted.find &v &g)) &g &different)
       in |- *.
     quod idem est.
 Qed.
 
-(* Graph.Directed.insertion.vertex.validity *)
+(* Graph.Directed.Law.insertion.vertex.validity *)
 Theorem validity
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (v : K) (g : Directed compare),
@@ -1287,11 +1290,11 @@ Proof.
   ipso (modus aequans (insertion.vertex.membership &v &y &g), (disjoin _, &inside)).
 Qed.
 
-End vertex. (* Graph.Directed.insertion.vertex *)
+End vertex. (* Graph.Directed.Law.insertion.vertex *)
 
-Module edge. (* Graph.Directed.insertion.edge *)
+Module edge. (* Graph.Directed.Law.insertion.edge *)
 
-(* Graph.Directed.insertion.edge.membership *)
+(* Graph.Directed.Law.insertion.edge.membership *)
 Theorem membership
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (u : K) (v : K) (x : K) (g : Directed compare),
@@ -1300,14 +1303,14 @@ Proof.
   intros K compare lt C u v x g.
   simpl test.member, insert.edge in |- *.
   ipso
-    (Biconditional.transitivity
-      (Map.Sorted.insertion.membership &x &u
+    (Biconditional.Law.transitivity
+      (Map.Sorted.Law.insertion.membership &x &u
         (Menge.Sorted.insert &v (successors &u (insert.vertex &v &g))) (insert.vertex &v &g))
-      (Disjunction.congruence (Biconditional.reflexivity (&x = &u))
+      (Disjunction.Law.congruence (Biconditional.Law.reflexivity (&x = &u))
         (insertion.vertex.membership &v &x &g))).
 Qed.
 
-(* Graph.Directed.insertion.edge.adjacency *)
+(* Graph.Directed.Law.insertion.edge.adjacency *)
 Theorem adjacency
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (u : K) (v : K) (x : K) (y : K) (g : Directed compare),
@@ -1320,7 +1323,7 @@ Proof.
   {
     intros w s m.
     simpl successors in |- *.
-    leibniz (Map.Sorted.insertion.retrieval &w &s &m) in |- *.
+    leibniz (Map.Sorted.Law.insertion.retrieval &w &s &m) in |- *.
     quod idem est.
   }
   lemma there
@@ -1329,21 +1332,21 @@ Proof.
   {
     intros w z s m d.
     simpl successors in |- *.
-    leibniz (Map.Sorted.insertion.independence &w &z &s &m &d) in |- *.
+    leibniz (Map.Sorted.Law.insertion.independence &w &z &s &m &d) in |- *.
     quod idem est.
   }
   let proof kept := insertion.vertex.adjacency &v &x &y &g.
   simpl test.edge in &kept.
   simpl test.edge, insert.edge in |- *.
-  match (Bool.dichotomy (Ordered.equal_to &compare &x &u)) with | e | n end.
-  - let proof same := modus aequans (Ordered.comparison.equality.reflection &x &u), &e.
+  match (Bool.Law.dichotomy (Ordered.equal_to &compare &x &u)) with | e | n end.
+  - let proof same := modus aequans (Ordered.Law.comparison.equality.reflection &x &u), &e.
     leibniz &same in |- *.
     leibniz &same in &kept.
     leibniz
       (&here &u (Menge.Sorted.insert &v (successors &u (insert.vertex &v &g)))
         (insert.vertex &v &g))
       in |- *.
-    let proof m := Menge.Sorted.insertion.membership &v &y (successors &u (insert.vertex &v &g)).
+    let proof m := Menge.Sorted.Law.insertion.membership &v &y (successors &u (insert.vertex &v &g)).
     leibniz &kept in &m.
     divide et impera.
     + intro h.
@@ -1356,7 +1359,7 @@ Proof.
       * match &both with | _ ye end.
         ipso (modus aequans &m, (disjoin &ye, _)).
       * ipso (modus aequans &m, (disjoin _, &found)).
-  - let proof different := modus aequans (Ordered.comparison.equality.refutation &x &u), &n.
+  - let proof different := modus aequans (Ordered.Law.comparison.equality.refutation &x &u), &n.
     leibniz
       (&there &x &u (Menge.Sorted.insert &v (successors &u (insert.vertex &v &g)))
         (insert.vertex &v &g) &different)
@@ -1372,7 +1375,7 @@ Proof.
       * ipso &found.
 Qed.
 
-(* Graph.Directed.insertion.edge.validity *)
+(* Graph.Directed.Law.insertion.edge.validity *)
 Theorem validity
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (u : K) (v : K) (g : Directed compare),
@@ -1389,15 +1392,15 @@ Proof.
     ipso (modus aequans (insertion.edge.membership &u &v &y &g), (disjoin _, (disjoin _, &inside))).
 Qed.
 
-End edge. (* Graph.Directed.insertion.edge *)
+End edge. (* Graph.Directed.Law.insertion.edge *)
 
-End insertion. (* Graph.Directed.insertion *)
+End insertion. (* Graph.Directed.Law.insertion *)
 
-Module removal. (* Graph.Directed.removal *)
+Module removal. (* Graph.Directed.Law.removal *)
 
-Module vertex. (* Graph.Directed.removal.vertex *)
+Module vertex. (* Graph.Directed.Law.removal.vertex *)
 
-(* Graph.Directed.removal.vertex.membership *)
+(* Graph.Directed.Law.removal.vertex.membership *)
 Theorem membership
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (v : K) (x : K) (g : Directed compare),
@@ -1405,12 +1408,12 @@ Theorem membership
 Proof.
   intros K compare lt C v x g.
   simpl test.member, remove.vertex in |- *.
-  leibniz (Map.Sorted.mapping.membership (Menge.Sorted.remove &v) &x (Map.Sorted.remove &v &g))
+  leibniz (Map.Sorted.Law.mapping.membership (Menge.Sorted.remove &v) &x (Map.Sorted.remove &v &g))
     in |- *.
-  ipso (Map.Sorted.removal.membership &x &v &g).
+  ipso (Map.Sorted.Law.removal.membership &x &v &g).
 Qed.
 
-(* Graph.Directed.removal.vertex.adjacency *)
+(* Graph.Directed.Law.removal.vertex.adjacency *)
 Theorem adjacency
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (v : K) (x : K) (y : K) (g : Directed compare),
@@ -1419,13 +1422,13 @@ Theorem adjacency
 Proof.
   intros K compare lt C v x y g.
   simpl test.edge, remove.vertex, successors in |- *.
-  leibniz (Map.Sorted.mapping.search (Menge.Sorted.remove &v) &x (Map.Sorted.remove &v &g)) in |- *.
-  match (Bool.dichotomy (Ordered.equal_to &compare &x &v)) with | e | n end.
-  - let proof same := modus aequans (Ordered.comparison.equality.reflection &x &v), &e.
+  leibniz (Map.Sorted.Law.mapping.search (Menge.Sorted.remove &v) &x (Map.Sorted.remove &v &g)) in |- *.
+  match (Bool.Law.dichotomy (Ordered.equal_to &compare &x &v)) with | e | n end.
+  - let proof same := modus aequans (Ordered.Law.comparison.equality.reflection &x &v), &e.
     leibniz &same in |- *.
-    leibniz (Map.Sorted.removal.absence &v &g) in |- *.
+    leibniz (Map.Sorted.Law.removal.absence &v &g) in |- *.
     simpl Option.map, Option.unwrap.or in |- *.
-    leibniz (Menge.Sorted.emptiness &compare &y) in |- *.
+    leibniz (Menge.Sorted.Law.emptiness &compare &y) in |- *.
     divide et impera.
     + intro h.
       ex &h quodlibet.
@@ -1433,11 +1436,11 @@ Proof.
       match &h with | _ rest end.
       match &rest with | xv _ end.
       ex (&xv (refl &v)) quodlibet.
-  - let proof different := modus aequans (Ordered.comparison.equality.refutation &x &v), &n.
-    leibniz (Map.Sorted.removal.independence &x &v &g &different) in |- *.
+  - let proof different := modus aequans (Ordered.Law.comparison.equality.refutation &x &v), &n.
+    leibniz (Map.Sorted.Law.removal.independence &x &v &g &different) in |- *.
     match (Map.Sorted.find &x &g) with | | s end.
     + simpl Option.map, Option.unwrap.or in |- *.
-      leibniz (Menge.Sorted.emptiness &compare &y) in |- *.
+      leibniz (Menge.Sorted.Law.emptiness &compare &y) in |- *.
       divide et impera.
       * intro h.
         ex &h quodlibet.
@@ -1445,7 +1448,7 @@ Proof.
         match &h with | f _ end.
         ex &f quodlibet.
     + simpl Option.map, Option.unwrap.or in |- *.
-      let proof r := Menge.Sorted.removal.membership &v &y &s.
+      let proof r := Menge.Sorted.Law.removal.membership &v &y &s.
       divide et impera.
       * intro h.
         modus aequans &r, &h |- p.
@@ -1457,7 +1460,7 @@ Proof.
         ipso (modus aequans &r, (conjoin &found, &yv)).
 Qed.
 
-(* Graph.Directed.removal.vertex.validity *)
+(* Graph.Directed.Law.removal.vertex.validity *)
 Theorem validity
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (v : K) (g : Directed compare),
@@ -1473,11 +1476,11 @@ Proof.
   ipso (modus aequans (removal.vertex.membership &v &y &g), (conjoin &inside, &yv)).
 Qed.
 
-End vertex. (* Graph.Directed.removal.vertex *)
+End vertex. (* Graph.Directed.Law.removal.vertex *)
 
-Module edge. (* Graph.Directed.removal.edge *)
+Module edge. (* Graph.Directed.Law.removal.edge *)
 
-(* Graph.Directed.removal.edge.membership *)
+(* Graph.Directed.Law.removal.edge.membership *)
 Theorem membership
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (u : K) (v : K) (x : K) (g : Directed compare),
@@ -1487,20 +1490,20 @@ Proof.
   simpl test.member, remove.edge in |- *.
   match (Map.Sorted.find &u &g) with | | s end |- f.
   - quod idem est.
-  - match (Bool.dichotomy (Ordered.equal_to &compare &x &u)) with | e | n end.
-    + let proof same := modus aequans (Ordered.comparison.equality.reflection &x &u), &e.
+  - match (Bool.Law.dichotomy (Ordered.equal_to &compare &x &u)) with | e | n end.
+    + let proof same := modus aequans (Ordered.Law.comparison.equality.reflection &x &u), &e.
       leibniz &same in |- *.
       simpl Map.Sorted.test.member in |- *.
-      leibniz (Map.Sorted.insertion.retrieval &u (Menge.Sorted.remove &v &s) &g), &f in |- *.
+      leibniz (Map.Sorted.Law.insertion.retrieval &u (Menge.Sorted.remove &v &s) &g), &f in |- *.
       quod idem est.
-    + let proof different := modus aequans (Ordered.comparison.equality.refutation &x &u), &n.
+    + let proof different := modus aequans (Ordered.Law.comparison.equality.refutation &x &u), &n.
       simpl Map.Sorted.test.member in |- *.
-      leibniz (Map.Sorted.insertion.independence &x &u (Menge.Sorted.remove &v &s) &g &different)
+      leibniz (Map.Sorted.Law.insertion.independence &x &u (Menge.Sorted.remove &v &s) &g &different)
         in |- *.
       quod idem est.
 Qed.
 
-(* Graph.Directed.removal.edge.adjacency *)
+(* Graph.Directed.Law.removal.edge.adjacency *)
 Theorem adjacency
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (u : K) (v : K) (x : K) (y : K) (g : Directed compare),
@@ -1513,7 +1516,7 @@ Proof.
   {
     intros w s m.
     simpl successors in |- *.
-    leibniz (Map.Sorted.insertion.retrieval &w &s &m) in |- *.
+    leibniz (Map.Sorted.Law.insertion.retrieval &w &s &m) in |- *.
     quod idem est.
   }
   lemma there
@@ -1522,7 +1525,7 @@ Proof.
   {
     intros w z s m d.
     simpl successors in |- *.
-    leibniz (Map.Sorted.insertion.independence &w &z &s &m &d) in |- *.
+    leibniz (Map.Sorted.Law.insertion.independence &w &z &s &m &d) in |- *.
     quod idem est.
   }
   simpl test.edge, remove.edge in |- *.
@@ -1538,13 +1541,13 @@ Proof.
         simpl successors in &h.
         leibniz &f in &h.
         simpl Option.unwrap.or in &h.
-        leibniz (Menge.Sorted.emptiness &compare &y) in &h.
+        leibniz (Menge.Sorted.Law.emptiness &compare &y) in &h.
         ex &h quodlibet.
     + intro h.
       match &h with | found _ end.
       ipso &found.
-  - match (Bool.dichotomy (Ordered.equal_to &compare &x &u)) with | e | n end.
-    + let proof same := modus aequans (Ordered.comparison.equality.reflection &x &u), &e.
+  - match (Bool.Law.dichotomy (Ordered.equal_to &compare &x &u)) with | e | n end.
+    + let proof same := modus aequans (Ordered.Law.comparison.equality.reflection &x &u), &e.
       leibniz &same in |- *.
       leibniz (&here &u (Menge.Sorted.remove &v &s) &g) in |- *.
       lemma at' : successors &u &g = &s.
@@ -1554,7 +1557,7 @@ Proof.
         quod idem est.
       }
       leibniz &at' in |- *.
-      let proof r := Menge.Sorted.removal.membership &v &y &s.
+      let proof r := Menge.Sorted.Law.removal.membership &v &y &s.
       divide et impera.
       * intro h.
         modus aequans &r, &h |- p.
@@ -1574,7 +1577,7 @@ Proof.
           ex (&other (conjoin (refl &u), &ye)) quodlibet.
         }
         ipso (modus aequans &r, (conjoin &found, &yv)).
-    + let proof different := modus aequans (Ordered.comparison.equality.refutation &x &u), &n.
+    + let proof different := modus aequans (Ordered.Law.comparison.equality.refutation &x &u), &n.
       leibniz (&there &x &u (Menge.Sorted.remove &v &s) &g &different) in |- *.
       divide et impera.
       * intro h.
@@ -1589,7 +1592,7 @@ Proof.
         ipso &found.
 Qed.
 
-(* Graph.Directed.removal.edge.validity *)
+(* Graph.Directed.Law.removal.edge.validity *)
 Theorem validity
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (u : K) (v : K) (g : Directed compare),
@@ -1605,27 +1608,27 @@ Proof.
   ipso &inside.
 Qed.
 
-End edge. (* Graph.Directed.removal.edge *)
+End edge. (* Graph.Directed.Law.removal.edge *)
 
-End removal. (* Graph.Directed.removal *)
+End removal. (* Graph.Directed.Law.removal *)
 
-Module vertices. (* Graph.Directed.vertices *)
+Module vertices. (* Graph.Directed.Law.vertices *)
 
-(* Graph.Directed.vertices.membership *)
+(* Graph.Directed.Law.vertices.membership *)
 Theorem membership
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (v : K) (g : Directed compare),
       test.member v g = true <-> vertices g contains_member v.
 Proof.
   intros K compare lt C v g.
-  ipso (Map.Sorted.keys.membership &v &g).
+  ipso (Map.Sorted.Law.keys.membership &v &g).
 Qed.
 
-End vertices. (* Graph.Directed.vertices *)
+End vertices. (* Graph.Directed.Law.vertices *)
 
-Module edges. (* Graph.Directed.edges *)
+Module edges. (* Graph.Directed.Law.edges *)
 
-(* Graph.Directed.edges.adjacency *)
+(* Graph.Directed.Law.edges.adjacency *)
 Theorem adjacency
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (u : K) (v : K) (g : Directed compare),
@@ -1634,7 +1637,7 @@ Proof.
   intros K compare lt C u v g.
   simpl edges in |- *.
   let proof b
-    := List.binding.membership (vertices &g)
+    := List.Law.binding.membership (vertices &g)
         (fun (w : &K) .
           List.map (Product.introduction w) (Menge.Sorted.convert.into.list (successors w &g)))
         (Product.introduction &u &v).
@@ -1646,15 +1649,15 @@ Proof.
       simpl test.edge, successors in &h.
       match (Map.Sorted.find &u &g) with | | s end.
       - simpl Option.unwrap.or in &h.
-        leibniz (Menge.Sorted.emptiness &compare &v) in &h.
+        leibniz (Menge.Sorted.Law.emptiness &compare &v) in &h.
         ex &h quodlibet.
       - quod idem est.
     }
     let proof listed := modus aequans (vertices.membership &u &g), &vertex.
     let proof inside
-      := modus aequans (Menge.Sorted.conversion.membership &v (successors &u &g)), &h.
+      := modus aequans (Menge.Sorted.Law.conversion.membership &v (successors &u &g)), &h.
     let proof mapped
-      := List.mapping.preservation.membership (Product.introduction &u) &v
+      := List.Law.mapping.preservation.membership (Product.introduction &u) &v
           (Menge.Sorted.convert.into.list (successors &u &g)) &inside.
     ipso (modus aequans &b, (Exists.introduction &u (conjoin &listed, &mapped))).
   - intro h.
@@ -1662,32 +1665,32 @@ Proof.
     match &w with | w' c end.
     match &c with | _ m end.
     modus aequans
-      (List.mapping.membership.specification (Product.introduction &w') (Product.introduction &u &v)
+      (List.Law.mapping.membership.specification (Product.introduction &w') (Product.introduction &u &v)
         (Menge.Sorted.convert.into.list (successors &w' &g))), &m |- z.
     match &z with | z' d end.
     match &d with | inside e end.
-    match (Product.introduction.injectivity &e) with | uw vz end.
+    match (Product.Law.introduction.injectivity &e) with | uw vz end.
     leibniz &uw, &vz in |- *.
-    ipso (modus aequans (Menge.Sorted.conversion.membership &z' (successors &w' &g)), &inside).
+    ipso (modus aequans (Menge.Sorted.Law.conversion.membership &z' (successors &w' &g)), &inside).
 Qed.
 
-End edges. (* Graph.Directed.edges *)
+End edges. (* Graph.Directed.Law.edges *)
 
-Module counting. (* Graph.Directed.counting *)
+Module counting. (* Graph.Directed.Law.counting *)
 
-Module vertices. (* Graph.Directed.counting.vertices *)
+Module vertices. (* Graph.Directed.Law.counting.vertices *)
 
-(* Graph.Directed.counting.vertices.specification *)
+(* Graph.Directed.Law.counting.vertices.specification *)
 Theorem specification
   : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare),
       count.vertices g = List.length (vertices g).
 Proof.
   intros K compare g.
   simpl count.vertices, vertices in |- *.
-  ipso (symm (Map.Sorted.keys.length &g)).
+  ipso (symm (Map.Sorted.Law.keys.length &g)).
 Qed.
 
-(* Graph.Directed.counting.vertices.emptiness *)
+(* Graph.Directed.Law.counting.vertices.emptiness *)
 Theorem emptiness
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (g : Directed compare),
@@ -1703,7 +1706,7 @@ Proof.
   match (vertices &g) with | | b l end.
   - divide et impera.
     + intros z v.
-      match (Bool.dichotomy (test.member &v &g)) with | t | f end.
+      match (Bool.Law.dichotomy (test.member &v &g)) with | t | f end.
       * modus aequans (&listed &v), &t |- c.
         ex &c quodlibet.
       * ipso &f.
@@ -1730,15 +1733,15 @@ Proof.
       ex &m quodlibet.
 Qed.
 
-End vertices. (* Graph.Directed.counting.vertices *)
+End vertices. (* Graph.Directed.Law.counting.vertices *)
 
-End counting. (* Graph.Directed.counting *)
+End counting. (* Graph.Directed.Law.counting *)
 
-Module conversion. (* Graph.Directed.conversion *)
+Module conversion. (* Graph.Directed.Law.conversion *)
 
-Module list. (* Graph.Directed.conversion.list *)
+Module list. (* Graph.Directed.Law.conversion.list *)
 
-(* Graph.Directed.conversion.list.adjacency *)
+(* Graph.Directed.Law.conversion.list.adjacency *)
 Theorem adjacency
   : forall {K : Type} (compare : K -> K -> Comparison) {lt : K -> K -> Prop}
       {C : Ordered compare lt} (l : List (Product K K)) (x : K) (y : K),
@@ -1788,7 +1791,7 @@ Proof.
       + intro h.
         match &h with | front | old end.
         * match &front with | e | later end.
-          -- match (Product.introduction.injectivity &e) with | xa yc end.
+          -- match (Product.Law.introduction.injectivity &e) with | xa yc end.
             ipso
               (modus aequans &step,
                 (disjoin _, (modus aequans &added, (disjoin (conjoin &xa, &yc), _)))).
@@ -1808,7 +1811,7 @@ Proof.
     ipso (modus aequans &f, (disjoin &h, _)).
 Qed.
 
-(* Graph.Directed.conversion.list.validity *)
+(* Graph.Directed.Law.conversion.list.validity *)
 Theorem validity
   : forall {K : Type} (compare : K -> K -> Comparison) {lt : K -> K -> Prop}
       {C : Ordered compare lt} (l : List (Product K K)),
@@ -1839,13 +1842,13 @@ Proof.
   ipso (&folded &l (empty &compare) (emptiness.validity &compare)).
 Qed.
 
-End list. (* Graph.Directed.conversion.list *)
+End list. (* Graph.Directed.Law.conversion.list *)
 
-End conversion. (* Graph.Directed.conversion *)
+End conversion. (* Graph.Directed.Law.conversion *)
 
-Module equivalence. (* Graph.Directed.equivalence *)
+Module equivalence. (* Graph.Directed.Law.equivalence *)
 
-(* Graph.Directed.equivalence.reflexivity *)
+(* Graph.Directed.Law.equivalence.reflexivity *)
 Theorem reflexivity
   : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare), Equivalent g g.
 Proof.
@@ -1858,7 +1861,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* Graph.Directed.equivalence.symmetry *)
+(* Graph.Directed.Law.equivalence.symmetry *)
 Theorem symmetry
   : forall {K : Type} {compare : K -> K -> Comparison}
       (g1 : Directed compare) (g2 : Directed compare),
@@ -1874,7 +1877,7 @@ Proof.
     ipso (symm (&e &u &v)).
 Qed.
 
-(* Graph.Directed.equivalence.transitivity *)
+(* Graph.Directed.Law.equivalence.transitivity *)
 Theorem transitivity
   : forall {K : Type} {compare : K -> K -> Comparison}
       (g1 : Directed compare) (g2 : Directed compare) (g3 : Directed compare),
@@ -1892,7 +1895,7 @@ Proof.
 Qed.
 
 (* Two graphs of the same vertices list them alike, the lists being sorted. *)
-(* Graph.Directed.equivalence.reflection *)
+(* Graph.Directed.Law.equivalence.reflection *)
 Theorem reflection
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (g1 : Directed compare) (g2 : Directed compare),
@@ -1920,7 +1923,7 @@ Proof.
     - intro a.
       simpl List.fold.left in |- *.
       let proof step := &IH (&a && &p &w)%bool.
-      let proof split := Bool.conjunction.truth.specification &a (&p &w).
+      let proof split := Bool.Law.conjunction.truth.specification &a (&p &w).
       divide et impera.
       + intro h.
         modus aequans &step, &h |- d.
@@ -1965,13 +1968,13 @@ Proof.
   }
   simpl test.equivalent in |- *.
   let proof both
-    := Bool.conjunction.truth.specification
+    := Bool.Law.conjunction.truth.specification
         (List.equal_to (Ordered.equal_to &compare) (vertices &g1) (vertices &g2))
         (List.fold.left
           (fun (b : Bool) (u : &K) .
             (b && Menge.Sorted.test.equivalent (successors u &g1) (successors u &g2))%bool)
           true (vertices &g1)).
-  let proof lists := List.equality.reflection (vertices &g1) (vertices &g2).
+  let proof lists := List.Law.equality.reflection (vertices &g1) (vertices &g2).
   let proof all
     := &folded (fun (u : &K) . Menge.Sorted.test.equivalent (successors u &g1) (successors u &g2))
         (vertices &g1) true.
@@ -1988,14 +1991,14 @@ Proof.
       let proof m1 := vertices.membership &v &g1.
       let proof m2 := vertices.membership &v &g2.
       leibniz &same in &m1.
-      ipso (&bools _ _ (Biconditional.transitivity &m1 (Biconditional.symmetry &m2))).
+      ipso (&bools _ _ (Biconditional.Law.transitivity &m1 (Biconditional.Law.symmetry &m2))).
     + intros u v.
-      match (Bool.dichotomy (test.member &u &g1)) with | t | n end.
+      match (Bool.Law.dichotomy (test.member &u &g1)) with | t | n end.
       * let proof inside := modus aequans (vertices.membership &u &g1), &t.
         let proof eqv := &each &u &inside.
         let proof ms
           := modus aequans
-              (Menge.Sorted.equivalence.reflection (successors &u &g1) (successors &u &g2)), &eqv.
+              (Menge.Sorted.Law.equivalence.reflection (successors &u &g1) (successors &u &g2)), &eqv.
         simpl test.edge in |- *.
         ipso (&ms &v).
       * lemma n2 : test.member &u &g2 = false.
@@ -2003,7 +2006,7 @@ Proof.
           let proof m1 := vertices.membership &u &g1.
           let proof m2 := vertices.membership &u &g2.
           leibniz &same in &m1.
-          match (Bool.dichotomy (test.member &u &g2)) with | t2 | f2 end.
+          match (Bool.Law.dichotomy (test.member &u &g2)) with | t2 | f2 end.
           - let proof c := modus aequans &m2, &t2.
             let proof back := modus aequans &m1, &c.
             leibniz &n in &back.
@@ -2037,7 +2040,7 @@ Proof.
           simpl Closure.Reflexive in |- *.
           ipso (disjoin (Identity.reflexivity &a), _).
         }
-        ipso (modus aequans (Ordered.order.strict.refutation &a &a), &le).
+        ipso (modus aequans (Ordered.Law.order.strict.refutation &a &a), &le).
       }
       lemma transitive
         : forall (a : &K) (b : &K) (c : &K),
@@ -2046,10 +2049,10 @@ Proof.
             Ordered.less_than &compare a c = true.
       {
         intros a b c ab bc.
-        let proof ab' := modus aequans (Ordered.order.strict.reflection &a &b), &ab.
-        let proof bc' := modus aequans (Ordered.order.strict.reflection &b &c), &bc.
+        let proof ab' := modus aequans (Ordered.Law.order.strict.reflection &a &b), &ab.
+        let proof bc' := modus aequans (Ordered.Law.order.strict.reflection &b &c), &bc.
         ipso
-          (modus aequans (Ordered.order.strict.reflection &a &c),
+          (modus aequans (Ordered.Law.order.strict.reflection &a &c),
             (Ordered.transitivity &a &b &c &ab' &bc')).
       }
       lemma members
@@ -2059,11 +2062,11 @@ Proof.
         let proof m1 := vertices.membership &a &g1.
         let proof m2 := vertices.membership &a &g2.
         leibniz (&m &a) in &m1.
-        ipso (Biconditional.transitivity (Biconditional.symmetry &m1) &m2).
+        ipso (Biconditional.Law.transitivity (Biconditional.Law.symmetry &m1) &m2).
       }
       ipso
-        (List.sortedness.uniqueness (Ordered.less_than &compare) &irreflexive &transitive
-          (vertices &g1) (vertices &g2) (Map.Sorted.keys.order &g1) (Map.Sorted.keys.order &g2)
+        (List.Law.sortedness.uniqueness (Ordered.less_than &compare) &irreflexive &transitive
+          (vertices &g1) (vertices &g2) (Map.Sorted.Law.keys.order &g1) (Map.Sorted.Law.keys.order &g2)
           &members).
     }
     lemma each
@@ -2074,7 +2077,7 @@ Proof.
       intros u c.
       ipso
         (modus aequans
-          (Menge.Sorted.equivalence.reflection (successors &u &g1) (successors &u &g2)), (&e &u)).
+          (Menge.Sorted.Law.equivalence.reflection (successors &u &g1) (successors &u &g2)), (&e &u)).
     }
     ipso
       (modus aequans &both,
@@ -2082,14 +2085,11 @@ Proof.
           (modus aequans &all, (conjoin (refl true), &each)))).
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Graph.Directed.equivalence.reflection) :: known ().
+End equivalence. (* Graph.Directed.Law.equivalence *)
 
-End equivalence. (* Graph.Directed.equivalence *)
+Module searching. (* Graph.Directed.Law.searching *)
 
-Module searching. (* Graph.Directed.searching *)
-
-(* Graph.Directed.searching.extensionality *)
+(* Graph.Directed.Law.searching.extensionality *)
 Local Lemma extensionality
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (g : Directed compare),
@@ -2105,26 +2105,26 @@ Proof.
           match b as b' return Menge.Sorted.test.member &x &s = b' -> Menge.Sorted &compare with
           | true  =>
               fun (_ : Menge.Sorted.test.member &x &s = true) .
-                &f1 (Product.introduction &rest &s) (measure.skipping &g &x &rest &s)
+                &f1 (Product.introduction &rest &s) (Law1.measure.skipping &g &x &rest &s)
           | false =>
               fun (e : Menge.Sorted.test.member &x &s = false) .
                 &f1
                   (Product.introduction
                     (List.concat (Menge.Sorted.convert.into.list (successors &x &g)) &rest)
                     (Menge.Sorted.insert &x &s))
-                  (measure.visiting &g &x &rest &s e)
+                  (Law1.measure.visiting &g &x &rest &s e)
           end q
           = match b as b' return Menge.Sorted.test.member &x &s = b' -> Menge.Sorted &compare with
             | true  =>
                 fun (_ : Menge.Sorted.test.member &x &s = true) .
-                  &f2 (Product.introduction &rest &s) (measure.skipping &g &x &rest &s)
+                  &f2 (Product.introduction &rest &s) (Law1.measure.skipping &g &x &rest &s)
             | false =>
                 fun (e : Menge.Sorted.test.member &x &s = false) .
                   &f2
                     (Product.introduction
                       (List.concat (Menge.Sorted.convert.into.list (successors &x &g)) &rest)
                       (Menge.Sorted.insert &x &s))
-                    (measure.visiting &g &x &rest &s e)
+                    (Law1.measure.visiting &g &x &rest &s e)
             end q.
     {
       intros b q.
@@ -2135,7 +2135,7 @@ Proof.
     ipso (&both _ (Identity.reflexivity _)).
 Qed.
 
-(* Graph.Directed.searching.unfolding *)
+(* Graph.Directed.Law.searching.unfolding *)
 Local Lemma unfolding
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (g : Directed compare) (p : Product (List K) (Menge.Sorted compare)),
@@ -2147,12 +2147,12 @@ Local Lemma unfolding
 Proof.
   intros K compare lt C g p.
   ipso
-    (WF.recursion.unfolding
+    (WF.Law.recursion.unfolding
       (W := WF.induced.preservation (<)%n0 (measure &g) Nat0_less_than_well_founded)
       (searching.extensionality &g) &p).
 Qed.
 
-(* Graph.Directed.searching.ending *)
+(* Graph.Directed.Law.searching.ending *)
 Local Lemma ending
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (g : Directed compare) (s : Menge.Sorted compare),
@@ -2163,7 +2163,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Graph.Directed.searching.skipping *)
+(* Graph.Directed.Law.searching.skipping *)
 Local Lemma skipping
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (g : Directed compare) (x : K) (rest : List K)
@@ -2196,7 +2196,7 @@ Proof.
   ipso (&convoy _ (Identity.reflexivity _) &t).
 Qed.
 
-(* Graph.Directed.searching.visiting *)
+(* Graph.Directed.Law.searching.visiting *)
 Local Lemma visiting
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (g : Directed compare) (x : K) (rest : List K)
@@ -2237,7 +2237,7 @@ Proof.
 Qed.
 
 (* A vertex reached from a reached one by an edge is reached. *)
-(* Graph.Directed.searching.extension *)
+(* Graph.Directed.Law.searching.extension *)
 Local Lemma extension
   : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (u : K) (x : K)
       (w : K),
@@ -2250,13 +2250,13 @@ Proof.
     ipso (disjoin _, (Closure.Transitive.step _ &x &w &e)).
   - ipso
       (disjoin _,
-        (Closure.Transitive.transitivity &u &x &w &path (Closure.Transitive.step _ &x &w &e))).
+        (Closure.Transitive.Law.transitivity &u &x &w &path (Closure.Transitive.step _ &x &w &e))).
 Qed.
 
 (* Everything the search visits is reached from [u], when what it starts
  * from is.
  *)
-(* Graph.Directed.searching.soundness *)
+(* Graph.Directed.Law.searching.soundness *)
 Local Lemma soundness
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (g : Directed compare) (u : K)
@@ -2289,16 +2289,16 @@ Proof.
         intros w c.
         ipso (&listed &w (disjoin _, &c)).
       }
-      match (Bool.dichotomy (Menge.Sorted.test.member &x &s)) with | t | e end.
+      match (Bool.Law.dichotomy (Menge.Sorted.test.member &x &s)) with | t | e end.
       + leibniz (searching.skipping &g &x &rest &s &t) in &m.
-        ipso (&IH _ (measure.skipping &g &x &rest &s) &visited &later &v &m).
+        ipso (&IH _ (Law1.measure.skipping &g &x &rest &s) &visited &later &v &m).
       + leibniz (searching.visiting &g &x &rest &s &e) in &m.
         lemma visited'
           : forall (w : &K),
               Menge.Sorted.test.member w (Menge.Sorted.insert &x &s) = true -> Reachable &u w &g.
         {
           intros w z.
-          modus aequans (Menge.Sorted.insertion.membership &x &w &s), &z |- d.
+          modus aequans (Menge.Sorted.Law.insertion.membership &x &w &s), &z |- d.
           match &d with | same | old end.
           - leibniz &same in |- *.
             ipso (&listed &x (disjoin (refl &x), _)).
@@ -2312,16 +2312,16 @@ Proof.
         {
           intros w c.
           modus aequans
-            (List.membership.distributivity.over.concatenation &w
+            (List.Law.membership.distributivity.over.concatenation &w
               (Menge.Sorted.convert.into.list (successors &x &g)) &rest), &c |- d.
           match &d with | next | old end.
           - let proof edge : Edge &x &w &g
               := modus aequans
-                  (Menge.Sorted.conversion.membership &w (successors &x &g)), &next.
+                  (Menge.Sorted.Law.conversion.membership &w (successors &x &g)), &next.
             ipso (searching.extension &g &u &x &w (&listed &x (disjoin (refl &x), _)) &edge).
           - ipso (&later &w &old).
         }
-        ipso (&IH _ (measure.visiting &g &x &rest &s &e) &visited' &listed' &v &m).
+        ipso (&IH _ (Law1.measure.visiting &g &x &rest &s &e) &visited' &listed' &v &m).
   }
   ipso
     (@WF.recursion (Product (List &K) (Menge.Sorted &compare)) (Induced (<)%n0 (measure &g))
@@ -2338,7 +2338,7 @@ Qed.
  * edges, when every visited vertex has its successors visited or still to
  * visit.
  *)
-(* Graph.Directed.searching.completeness *)
+(* Graph.Directed.Law.searching.completeness *)
 Local Lemma completeness
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (g : Directed compare)
@@ -2404,7 +2404,7 @@ Proof.
           match &d with | inside | c end.
           -- ipso &inside.
           -- ex &c quodlibet.
-    - match (Bool.dichotomy (Menge.Sorted.test.member &x &s)) with | e | n end.
+    - match (Bool.Law.dichotomy (Menge.Sorted.test.member &x &s)) with | e | n end.
       + leibniz (searching.skipping &g &x &rest &s &e) in |- *.
         lemma closed'
           : forall (w : &K) (y : &K),
@@ -2421,7 +2421,7 @@ Proof.
               ipso (disjoin &e, _).
             + ipso (disjoin _, &later).
         }
-        let proof all := &IH _ (measure.skipping &g &x &rest &s) &closed'.
+        let proof all := &IH _ (Law1.measure.skipping &g &x &rest &s) &closed'.
         match &all with | kept rest' end.
         match &rest' with | listed closure end.
         divide et impera.
@@ -2440,7 +2440,7 @@ Proof.
               <-> w = &x \/ Menge.Sorted.test.member w &s = true.
         {
           intro w.
-          ipso (Menge.Sorted.insertion.membership &x &w &s).
+          ipso (Menge.Sorted.Law.insertion.membership &x &w &s).
         }
         lemma joined
           : forall (w : &K),
@@ -2451,7 +2451,7 @@ Proof.
         {
           intro w.
           ipso
-            (List.membership.distributivity.over.concatenation &w
+            (List.Law.membership.distributivity.over.concatenation &w
               (Menge.Sorted.convert.into.list (successors &x &g)) &rest).
         }
         lemma closed'
@@ -2466,7 +2466,7 @@ Proof.
           match &d with | same | old end.
           - leibniz &same in &f.
             let proof next
-              := modus aequans (Menge.Sorted.conversion.membership &y (successors &x &g)), &f.
+              := modus aequans (Menge.Sorted.Law.conversion.membership &y (successors &x &g)), &f.
             ipso (disjoin _, (modus aequans (&joined &y), (disjoin &next, _))).
           - let proof d' := &closed &w &y &old &f.
             match &d' with | inside | c end.
@@ -2476,7 +2476,7 @@ Proof.
               * ipso (disjoin (modus aequans (&inserted &y), (disjoin &same, _)), _).
               * ipso (disjoin _, (modus aequans (&joined &y), (disjoin _, &later))).
         }
-        let proof all := &IH _ (measure.visiting &g &x &rest &s &n) &closed'.
+        let proof all := &IH _ (Law1.measure.visiting &g &x &rest &s &n) &closed'.
         match &all with | kept rest' end.
         match &rest' with | listed closure end.
         divide et impera.
@@ -2511,11 +2511,11 @@ Proof.
       &step &p).
 Qed.
 
-End searching. (* Graph.Directed.searching *)
+End searching. (* Graph.Directed.Law.searching *)
 
-Module reachability. (* Graph.Directed.reachability *)
+Module reachability. (* Graph.Directed.Law.reachability *)
 
-(* Graph.Directed.reachability.reflection *)
+(* Graph.Directed.Law.reachability.reflection *)
 Theorem reflection
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (u : K) (v : K) (g : Directed compare),
@@ -2526,12 +2526,12 @@ Proof.
     : forall (w : &K), Menge.Sorted.test.member w (Menge.Sorted.empty &compare) = true -> Falsum.
   {
     intros w z.
-    leibniz (Menge.Sorted.emptiness &compare &w) in &z.
+    leibniz (Menge.Sorted.Law.emptiness &compare &w) in &z.
     ex &z quodlibet.
   }
   divide et impera.
   - intro h.
-    let proof m := modus aequans (Assert.specification (test.reachable &u &v &g)), &h.
+    let proof m := modus aequans (Assert.Law.specification (test.reachable &u &v &g)), &h.
     lemma visited
       : forall (w : &K),
           Menge.Sorted.test.member w (Menge.Sorted.empty &compare) = true -> Reachable &u w &g.
@@ -2546,7 +2546,7 @@ Proof.
       simpl Container.Contains, List.List_container, List.Contains in &c.
       match &c with | same | z end.
       - leibniz &same in |- *.
-        ipso (Closure.Reflexive.reflexivity &u).
+        ipso (Closure.Reflexive.Law.reflexivity &u).
       - ex &z quodlibet.
     }
     ipso
@@ -2596,20 +2596,17 @@ Proof.
     simpl Reachable in &r.
     match &r with | same | path end.
     + leibniz <- &same in |- *.
-      ipso (modus aequans (Assert.specification (test.reachable &u &u &g)), &start).
+      ipso (modus aequans (Assert.Law.specification (test.reachable &u &u &g)), &start).
     + ipso
-        (modus aequans (Assert.specification (test.reachable &u &v &g)),
+        (modus aequans (Assert.Law.specification (test.reachable &u &v &g)),
           (&along &u &v &path &start)).
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Graph.Directed.reachability.reflection) :: known ().
+End reachability. (* Graph.Directed.Law.reachability *)
 
-End reachability. (* Graph.Directed.reachability *)
+Module arranging. (* Graph.Directed.Law.arranging *)
 
-Module arranging. (* Graph.Directed.arranging *)
-
-(* Graph.Directed.arranging.origin *)
+(* Graph.Directed.Law.arranging.origin *)
 Local Lemma origin
   : forall {K : Type} {compare : K -> K -> Comparison} (u : K) (v : K) (g : Directed compare),
       Edge u v g -> Contains u g.
@@ -2619,14 +2616,14 @@ Proof.
   simpl Edge, test.edge, successors in &h.
   match (Map.Sorted.find &u &g) with | | s end.
   - simpl Option.unwrap.or in &h.
-    leibniz (Menge.Sorted.emptiness &compare &v) in &h.
+    leibniz (Menge.Sorted.Law.emptiness &compare &v) in &h.
     ex &h quodlibet.
   - quod idem est.
 Qed.
 
-Module entering. (* Graph.Directed.arranging.entering *)
+Module entering. (* Graph.Directed.Law.arranging.entering *)
 
-(* Graph.Directed.arranging.entering.absence *)
+(* Graph.Directed.Law.arranging.entering.absence *)
 Local Lemma absence
   : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (v : K)
       (l : List K),
@@ -2650,7 +2647,7 @@ Proof.
       * ipso (&IH &e &u &later).
 Qed.
 
-(* Graph.Directed.arranging.entering.presence *)
+(* Graph.Directed.Law.arranging.entering.presence *)
 Local Lemma presence
   : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (v : K)
       (l : List K),
@@ -2678,9 +2675,9 @@ Proof.
       * ipso &f.
 Qed.
 
-End entering. (* Graph.Directed.arranging.entering *)
+End entering. (* Graph.Directed.Law.arranging.entering *)
 
-(* Graph.Directed.arranging.selection *)
+(* Graph.Directed.Law.arranging.selection *)
 Local Lemma selection
   : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (l : List K)
       (c : List K) (s : K),
@@ -2699,14 +2696,14 @@ Proof.
       * ipso (disjoin _, &inside).
       * ipso &free.
     + intro e.
-      let proof same := Option.some.injectivity &e.
+      let proof same := Option.Law.some.injectivity &e.
       leibniz <- &same in |- *.
       divide et impera.
       * ipso (disjoin (refl &v), _).
       * ipso &n.
 Qed.
 
-(* Graph.Directed.arranging.exhaustion *)
+(* Graph.Directed.Law.arranging.exhaustion *)
 Local Lemma exhaustion
   : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (l : List K)
       (c : List K),
@@ -2727,7 +2724,7 @@ Proof.
       ex &e quodlibet.
 Qed.
 
-(* Graph.Directed.arranging.exclusion *)
+(* Graph.Directed.Law.arranging.exclusion *)
 Local Lemma exclusion
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (s : K) (l : List K) (v : K),
@@ -2736,7 +2733,7 @@ Proof.
   intros K compare lt C s l v.
   simpl others in |- *.
   let proof f
-    := List.filtering.specification
+    := List.Law.filtering.specification
         (fun (w : &K) . Bool.negate (Ordered.equal_to &compare w &s)) &v &l.
   divide et impera.
   - intro h.
@@ -2747,12 +2744,12 @@ Proof.
     + ipso &inside.
     + match (Ordered.equal_to &compare &v &s) with | | end |- q.
       * ex &kept' quodlibet.
-      * ipso (modus aequans (Ordered.comparison.equality.refutation &v &s), &q).
+      * ipso (modus aequans (Ordered.Law.comparison.equality.refutation &v &s), &q).
   - intro h.
     match &h with | inside other end.
     lemma q : Ordered.equal_to &compare &v &s = false.
     {
-      ipso (modus aequans (Ordered.comparison.equality.refutation &v &s), &other).
+      ipso (modus aequans (Ordered.Law.comparison.equality.refutation &v &s), &other).
     }
     lemma kept : Bool.negate (Ordered.equal_to &compare &v &s) = true.
     {
@@ -2762,9 +2759,9 @@ Proof.
     ipso (modus aequans &f, (conjoin &inside, &kept)).
 Qed.
 
-Module bounding. (* Graph.Directed.arranging.bounding *)
+Module bounding. (* Graph.Directed.Law.arranging.bounding *)
 
-(* Graph.Directed.arranging.bounding.length *)
+(* Graph.Directed.Law.arranging.bounding.length *)
 Local Lemma length
   : forall {K : Type} (l : List K), Bounded l (Nat0.Fast.convert.into.nat0 (List.length l)).
 Proof.
@@ -2775,7 +2772,7 @@ Proof.
       : Nat0.Fast.convert.into.nat0 (List.length (&x :: &l')%list)
         = Nat0.increment (Nat0.Fast.convert.into.nat0 (List.length &l')).
     {
-      ipso (Nat0.Fast.conversion.incrementation (List.length &l')).
+      ipso (Nat0.Fast.Law.conversion.incrementation (List.length &l')).
     }
     leibniz &step in |- *.
     match (Nat0.Fast.convert.into.nat0 (List.length &l')) with | | p end |- e.
@@ -2783,7 +2780,7 @@ Proof.
     + ipso &IH.
 Qed.
 
-(* Graph.Directed.arranging.bounding.extension *)
+(* Graph.Directed.Law.arranging.bounding.extension *)
 Local Lemma extension
   : forall {K : Type} (l : List K) (fuel : Nat0),
       Bounded l fuel -> Bounded l (Nat0.increment fuel).
@@ -2800,7 +2797,7 @@ Proof.
       * ipso (&IH (Nat0.Positive &p') &h).
 Qed.
 
-(* Graph.Directed.arranging.bounding.filtering *)
+(* Graph.Directed.Law.arranging.bounding.filtering *)
 Local Lemma filtering
   : forall {K : Type} (p : K -> Bool) (l : List K) (fuel : Nat0),
       Bounded l fuel -> Bounded (List.filter p l) fuel.
@@ -2825,7 +2822,7 @@ Proof.
 Qed.
 
 (* [x :: l] without one of its vertices is bounded where [l] is. *)
-(* Graph.Directed.arranging.bounding.strictness *)
+(* Graph.Directed.Law.arranging.bounding.strictness *)
 Local Lemma strictness
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (s : K) (l : List K) (x : K) (fuel : Nat0),
@@ -2839,7 +2836,7 @@ Proof.
     match (Ordered.equal_to &compare &x &s) with | | end |- q.
     + ipso I.
     + match &c with | same | z end.
-      * let proof other := modus aequans (Ordered.comparison.equality.refutation &x &s), &q.
+      * let proof other := modus aequans (Ordered.Law.comparison.equality.refutation &x &s), &q.
         ex (&other (symm &same)) quodlibet.
       * ex &z quodlibet.
   - intros x fuel c b.
@@ -2850,7 +2847,7 @@ Proof.
           (fun (v : &K) . Bool.negate (Ordered.equal_to &compare v &s)) (&y :: &l')%list &fuel
           &b).
     + match &c with | same | later end.
-      * let proof other := modus aequans (Ordered.comparison.equality.refutation &x &s), &q.
+      * let proof other := modus aequans (Ordered.Law.comparison.equality.refutation &x &s), &q.
         ex (&other (symm &same)) quodlibet.
       * match &fuel with | | r end.
         -- ex &b quodlibet.
@@ -2859,11 +2856,11 @@ Proof.
           ++ ipso (&IH &y (Nat0.Positive &r') &later &b).
 Qed.
 
-End bounding. (* Graph.Directed.arranging.bounding *)
+End bounding. (* Graph.Directed.Law.arranging.bounding *)
 
-Module finishing. (* Graph.Directed.arranging.finishing *)
+Module finishing. (* Graph.Directed.Law.arranging.finishing *)
 
-(* Graph.Directed.arranging.finishing.boundedness *)
+(* Graph.Directed.Law.arranging.finishing.boundedness *)
 Local Lemma boundedness
   : forall {K : Type} (l : List K), Bounded l Nat0.Zero -> finish l = None -> Falsum.
 Proof.
@@ -2871,7 +2868,7 @@ Proof.
   match &l with | | x l' end; quod est absurdum.
 Qed.
 
-(* Graph.Directed.arranging.finishing.emptiness *)
+(* Graph.Directed.Law.arranging.finishing.emptiness *)
 Local Lemma emptiness
   : forall {K : Type} (l : List K) (order : List K),
       finish l = Some order -> l = List.Nil /\ order = List.Nil.
@@ -2881,15 +2878,15 @@ Proof.
   - simpl finish in &e.
     divide et impera.
     + quod idem est.
-    + ipso (symm (Option.some.injectivity &e)).
+    + ipso (symm (Option.Law.some.injectivity &e)).
   - ex &e quodlibet.
 Qed.
 
-End finishing. (* Graph.Directed.arranging.finishing *)
+End finishing. (* Graph.Directed.Law.arranging.finishing *)
 
-Module stepping. (* Graph.Directed.arranging.stepping *)
+Module stepping. (* Graph.Directed.Law.arranging.stepping *)
 
-(* Graph.Directed.arranging.stepping.emptiness *)
+(* Graph.Directed.Law.arranging.stepping.emptiness *)
 Local Lemma emptiness
   : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (fuel : Nat0),
       arrange g fuel (@List.Nil K) = Some List.Nil.
@@ -2902,7 +2899,7 @@ Proof.
     + quod idem est.
 Qed.
 
-(* Graph.Directed.arranging.stepping.last *)
+(* Graph.Directed.Law.arranging.stepping.last *)
 Local Lemma last
   : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (x : K)
       (l : List K),
@@ -2920,7 +2917,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Graph.Directed.arranging.stepping.next *)
+(* Graph.Directed.Law.arranging.stepping.next *)
 Local Lemma next
   : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (fuel : Nat)
       (x : K) (l : List K),
@@ -2938,9 +2935,9 @@ Proof.
   quod idem est.
 Qed.
 
-End stepping. (* Graph.Directed.arranging.stepping *)
+End stepping. (* Graph.Directed.Law.arranging.stepping *)
 
-(* Graph.Directed.arranging.emptiness *)
+(* Graph.Directed.Law.arranging.emptiness *)
 Local Lemma emptiness
   : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare),
       (forall (v : K), @List.Nil K contains_member v <-> @List.Nil K contains_member v)
@@ -2968,7 +2965,7 @@ Proof.
 Qed.
 
 (* [s] followed by what is left of [l] without [s] holds what [l] holds. *)
-(* Graph.Directed.arranging.covering *)
+(* Graph.Directed.Law.arranging.covering *)
 Local Lemma covering
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (s : K) (rest : List K) (l : List K),
@@ -2986,9 +2983,9 @@ Proof.
       match (modus aequans (arranging.exclusion &s &l &v), &o) with | i _ end.
       ipso &i.
   - intro h.
-    match (Bool.dichotomy (Ordered.equal_to &compare &v &s)) with | q | q end.
-    + ipso (disjoin (modus aequans (Ordered.comparison.equality.reflection &v &s), &q), _).
-    + let proof other := modus aequans (Ordered.comparison.equality.refutation &v &s), &q.
+    match (Bool.Law.dichotomy (Ordered.equal_to &compare &v &s)) with | q | q end.
+    + ipso (disjoin (modus aequans (Ordered.Law.comparison.equality.reflection &v &s), &q), _).
+    + let proof other := modus aequans (Ordered.Law.comparison.equality.refutation &v &s), &q.
       let proof o := modus aequans (arranging.exclusion &s &l &v), (conjoin &h, &other).
       ipso (disjoin _, (modus aequans (&covered &v), &o)).
 Qed.
@@ -2996,7 +2993,7 @@ Qed.
 (* A source [s] of [l] put before a sound order of the rest keeps every vertex
  * once and before its successors.
  *)
-(* Graph.Directed.arranging.ordering *)
+(* Graph.Directed.Law.arranging.ordering *)
 Local Lemma ordering
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (g : Directed compare) (s : K) (rest : List K) (l : List K),
@@ -3016,7 +3013,7 @@ Proof.
   match &l1 with | | y l1' end.
   - simpl List.concat in |- *.
     intro e.
-    match (List.cons.injectivity &e) with | sv rl end.
+    match (List.Law.cons.injectivity &e) with | sv rl end.
     leibniz <- &sv in |- *.
     leibniz <- &rl in |- *.
     divide et impera.
@@ -3029,14 +3026,14 @@ Proof.
       ipso (&blocked &u (modus aequans (&coverage &u), &c)).
   - intro e.
     let proof e' : (&s :: &rest)%list = (&y :: (&l1' ++ &v :: &l2))%list := &e.
-    match (List.cons.injectivity &e') with | _ rl end.
+    match (List.Law.cons.injectivity &e') with | _ rl end.
     ipso (&ordered &l1' &v &l2 &rl).
 Qed.
 
 (* A source [s] of [l] put before a sound order of the rest is a sound order of
  * [l].
  *)
-(* Graph.Directed.arranging.placing *)
+(* Graph.Directed.Law.arranging.placing *)
 Local Lemma placing
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (g : Directed compare) (l : List K) (s : K) (rest : List K),
@@ -3064,7 +3061,7 @@ Qed.
 (* What [arrange] answers holds the vertices of [l], each once and before its
  * successors.
  *)
-(* Graph.Directed.arranging.soundness *)
+(* Graph.Directed.Law.arranging.soundness *)
 Local Lemma soundness
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (g : Directed compare) (fuel : Nat0) (l : List K)
@@ -3082,7 +3079,7 @@ Proof.
     match &l with | | x l' end.
     + intro e.
       let proof e' : Some (@List.Nil &K) = Some &order := &e.
-      leibniz <- (Option.some.injectivity &e') in |- *.
+      leibniz <- (Option.Law.some.injectivity &e') in |- *.
       ipso (arranging.emptiness &g).
     + intro e.
       let proof e' : @None (List &K) = Some &order := &e.
@@ -3092,7 +3089,7 @@ Proof.
       match &l with | | x l' end.
       * intro e.
         leibniz (arranging.stepping.emptiness &g (Nat0.Positive Nat.One)) in &e.
-        leibniz <- (Option.some.injectivity &e) in |- *.
+        leibniz <- (Option.Law.some.injectivity &e) in |- *.
         ipso (arranging.emptiness &g).
       * leibniz (arranging.stepping.last &g &x &l') in |- *.
         match (source &g (&x :: &l')%list (&x :: &l')%list) with | | s end |- choice.
@@ -3102,7 +3099,7 @@ Proof.
           ++ intro e.
             ex &e quodlibet.
           ++ intro e.
-            leibniz <- (Option.some.injectivity &e) in |- *.
+            leibniz <- (Option.Law.some.injectivity &e) in |- *.
             match (arranging.finishing.emptiness (others &compare &s (&x :: &l')%list) &rest &r)
               with | none empty end.
             leibniz &empty in |- *.
@@ -3125,7 +3122,7 @@ Proof.
       match &l with | | x l' end.
       * intro e.
         leibniz (arranging.stepping.emptiness &g (Nat0.Positive (Nat.Successor &q))) in &e.
-        leibniz <- (Option.some.injectivity &e) in |- *.
+        leibniz <- (Option.Law.some.injectivity &e) in |- *.
         ipso (arranging.emptiness &g).
       * leibniz (arranging.stepping.next &g &q &x &l') in |- *.
         match (source &g (&x :: &l')%list (&x :: &l')%list) with | | s end |- choice.
@@ -3136,7 +3133,7 @@ Proof.
           ++ intro e.
             ex &e quodlibet.
           ++ intro e.
-            leibniz <- (Option.some.injectivity &e) in |- *.
+            leibniz <- (Option.Law.some.injectivity &e) in |- *.
             match (&IH (others &compare &s (&x :: &l')%list) &rest &r) with | covered ordered end.
             ipso (arranging.placing &g (&x :: &l')%list &s &rest &choice &covered &ordered).
 Qed.
@@ -3144,7 +3141,7 @@ Qed.
 (* Where every vertex of [l] has a vertex of [l] before it on a path, some vertex
  * lies on a cycle.
  *)
-(* Graph.Directed.arranging.cycle *)
+(* Graph.Directed.Law.arranging.cycle *)
 Local Lemma cycle
   : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (l : List K),
       (forsome (w : K), l contains_member w) ->
@@ -3179,7 +3176,7 @@ Proof.
           exists &u.
           divide et impera.
           + ipso &later.
-          + ipso (Closure.Transitive.transitivity &u &x &m &t &tp).
+          + ipso (Closure.Transitive.Law.transitivity &u &x &m &t &tp).
         - exists &p.
           divide et impera; ut supra.
       }
@@ -3187,7 +3184,7 @@ Proof.
 Qed.
 
 (* Where no vertex of [x :: l] is a source of it, [g] has a cycle. *)
-(* Graph.Directed.arranging.stuck *)
+(* Graph.Directed.Law.arranging.stuck *)
 Local Lemma stuck
   : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (x : K)
       (l : List K),
@@ -3208,7 +3205,7 @@ Proof.
     exists &u.
     divide et impera.
     - ipso &inside.
-    - ipso (Closure.Transitive.inclusion &u &m &edge).
+    - ipso (Closure.Transitive.Law.inclusion &u &m &edge).
   }
   match (arranging.cycle &g (&x :: &l)%list (Exists.introduction &x (disjoin (refl &x), _)) &all)
     with | introduction v t end.
@@ -3218,7 +3215,7 @@ Qed.
 (* Without a cycle, and with [fuel] no less than the length of [l], [arrange]
  * never gives [None].
  *)
-(* Graph.Directed.arranging.completeness *)
+(* Graph.Directed.Law.arranging.completeness *)
 Local Lemma completeness
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (g : Directed compare) (fuel : Nat0) (l : List K),
@@ -3269,7 +3266,7 @@ Proof.
 Qed.
 
 (* A graph with a topological order has no cycle. *)
-(* Graph.Directed.arranging.acyclicity *)
+(* Graph.Directed.Law.arranging.acyclicity *)
 Local Lemma acyclicity
   : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (order : List K),
       Topological order g -> Acyclic g.
@@ -3300,7 +3297,7 @@ Proof.
         ((q ++ a :: r) ++ b :: l2)%list = (q ++ a :: (r ++ b :: l2))%list.
   {
     intros q a r b l2.
-    leibniz (List.concatenation.associativity &q (&a :: &r)%list (&b :: &l2)%list) in |- *.
+    leibniz (List.Law.concatenation.associativity &q (&a :: &r)%list (&b :: &l2)%list) in |- *.
     quod idem est.
   }
   lemma before
@@ -3310,7 +3307,7 @@ Proof.
     intros a b f l1 l2 e.
     let proof inside := modus aequans (&covered &a), (arranging.origin &a &b &g &f).
     leibniz &e in &inside.
-    modus aequans (List.membership.distributivity.over.concatenation &a &l1 (&b :: &l2)%list),
+    modus aequans (List.Law.membership.distributivity.over.concatenation &a &l1 (&b :: &l2)%list),
       &inside |- d.
     match &d with | left | right end.
     - ipso &left.
@@ -3334,7 +3331,7 @@ Proof.
     let proof ina := &before &a &b &f &q (&r ++ &c :: &l2)%list &whole.
     leibniz &e' in |- *.
     ipso
-      (modus aequans (List.membership.distributivity.over.concatenation &a &q (&b :: &r)%list),
+      (modus aequans (List.Law.membership.distributivity.over.concatenation &a &q (&b :: &r)%list),
         (disjoin &ina, _)).
   }
   lemma earlier
@@ -3384,17 +3381,17 @@ Proof.
   simpl (~ _) in &once.
   ipso
     (&once
-      (modus aequans (List.membership.distributivity.over.concatenation &v &r (&v :: &l2)%list),
+      (modus aequans (List.Law.membership.distributivity.over.concatenation &v &r (&v :: &l2)%list),
         (disjoin _, (disjoin (refl &v), _)))).
 Qed.
 
-End arranging. (* Graph.Directed.arranging *)
+End arranging. (* Graph.Directed.Law.arranging *)
 
-Module sorting. (* Graph.Directed.sorting *)
+Module sorting. (* Graph.Directed.Law.sorting *)
 
-Module topological. (* Graph.Directed.sorting.topological *)
+Module topological. (* Graph.Directed.Law.sorting.topological *)
 
-(* Graph.Directed.sorting.topological.soundness *)
+(* Graph.Directed.Law.sorting.topological.soundness *)
 Theorem soundness
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (g : Directed compare) (l : List K),
@@ -3415,7 +3412,7 @@ Proof.
   - ipso &ordered.
 Qed.
 
-(* Graph.Directed.sorting.topological.failure *)
+(* Graph.Directed.Law.sorting.topological.failure *)
 Theorem failure
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (g : Directed compare),
@@ -3440,13 +3437,13 @@ Proof.
     + ex (&n (arranging.acyclicity &g &l (sorting.topological.soundness &g &l &e))) quodlibet.
 Qed.
 
-End topological. (* Graph.Directed.sorting.topological *)
+End topological. (* Graph.Directed.Law.sorting.topological *)
 
-End sorting. (* Graph.Directed.sorting *)
+End sorting. (* Graph.Directed.Law.sorting *)
 
-Module acyclicity. (* Graph.Directed.acyclicity *)
+Module acyclicity. (* Graph.Directed.Law.acyclicity *)
 
-(* Graph.Directed.acyclicity.reflection *)
+(* Graph.Directed.Law.acyclicity.reflection *)
 Theorem reflection
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (g : Directed compare),
@@ -3465,17 +3462,14 @@ Proof.
     + intro h.
       ipso (arranging.acyclicity &g &l (sorting.topological.soundness &g &l &e)).
     + intro a.
-      ipso (modus aequans (Assert.specification true), (refl true)).
+      ipso (modus aequans (Assert.Law.specification true), (refl true)).
 Qed.
 
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Graph.Directed.acyclicity.reflection) :: known ().
+End acyclicity. (* Graph.Directed.Law.acyclicity *)
 
-End acyclicity. (* Graph.Directed.acyclicity *)
+Module walking. (* Graph.Directed.Law.walking *)
 
-Module walking. (* Graph.Directed.walking *)
-
-(* Graph.Directed.walking.appending *)
+(* Graph.Directed.Law.walking.appending *)
 Local Lemma appending
   : forall {K : Type} (r : List K) (x : K), bottom (r ++ x :: [])%list = Some x.
 Proof.
@@ -3487,7 +3481,7 @@ Proof.
     + ipso &IH.
 Qed.
 
-(* Graph.Directed.walking.head *)
+(* Graph.Directed.Law.walking.head *)
 Local Lemma head : forall {K : Type} (l : List K), bottom (List.reverse l) = List.head l.
 Proof.
   intros K l.
@@ -3495,22 +3489,22 @@ Proof.
   - quod idem est.
   - lemma e : List.reverse (&x :: &l')%list = (List.reverse &l' ++ &x :: [])%list.
     {
-      ipso (List.appending.specification (List.reverse &l') &x).
+      ipso (List.Law.appending.specification (List.reverse &l') &x).
     }
     leibniz &e in |- *.
     ipso (walking.appending (List.reverse &l') &x).
 Qed.
 
-(* Graph.Directed.walking.last *)
+(* Graph.Directed.Law.walking.last *)
 Local Lemma last : forall {K : Type} (l : List K), List.last l = List.head (List.reverse l).
 Proof.
   intros K l.
   simpl List.last in |- *.
-  leibniz (List.reversal.fast.specification &l) in |- *.
+  leibniz (List.Law.reversal.fast.specification &l) in |- *.
   quod idem est.
 Qed.
 
-(* Graph.Directed.walking.extension *)
+(* Graph.Directed.Law.walking.extension *)
 Local Lemma extension
   : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (r : List K) (x : K),
       Back (r ++ x :: [])%list g
@@ -3557,7 +3551,7 @@ Proof.
         ipso (conjoin &cv, (conjoin &e, (modus aequans &IH, (conjoin &bw, (conjoin &cx, &f))))).
 Qed.
 
-(* Graph.Directed.walking.reversal *)
+(* Graph.Directed.Law.walking.reversal *)
 Local Lemma reversal
   : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (l : List K),
       Walk l g <-> Back (List.reverse l) g.
@@ -3571,7 +3565,7 @@ Proof.
       ipso I.
   - lemma e : List.reverse (&x :: &l')%list = (List.reverse &l' ++ &x :: [])%list.
     {
-      ipso (List.appending.specification (List.reverse &l') &x).
+      ipso (List.Law.appending.specification (List.reverse &l') &x).
     }
     leibniz &e in |- *.
     let proof b := walking.extension &g (List.reverse &l') &x.
@@ -3596,7 +3590,7 @@ Proof.
         ipso (conjoin &cx, (conjoin &f, (modus aequans &IH, &br))).
 Qed.
 
-(* Graph.Directed.walking.length *)
+(* Graph.Directed.Law.walking.length *)
 Local Lemma length
   : forall {K : Type} (l : List K), List.length (List.reverse l) = List.length l.
 Proof.
@@ -3605,10 +3599,10 @@ Proof.
   - quod idem est.
   - lemma e : List.reverse (&x :: &l')%list = (List.reverse &l' ++ &x :: [])%list.
     {
-      ipso (List.appending.specification (List.reverse &l') &x).
+      ipso (List.Law.appending.specification (List.reverse &l') &x).
     }
     leibniz &e in |- *.
-    leibniz (List.length.additivity.over.concatenation (List.reverse &l') (&x :: [])%list), &IH
+    leibniz (List.Law.length.additivity.over.concatenation (List.reverse &l') (&x :: [])%list), &IH
       in |- *.
     lemma one
       : List.length (&x :: &l')%list = Nat0.Fast.increment (List.length &l').
@@ -3622,13 +3616,13 @@ Proof.
     leibniz &one, &unit in |- *.
     mutatis mutandis in |- *.
     let n := Nat0.Fast.convert.into.nat0 (List.length &l') in |- *.
-    leibniz (Nat0.incrementation.specification &n),
-      (Nat0.addition.commutativity &n (Nat0.increment Nat0.Zero)) in |- *.
+    leibniz (Nat0.Law.incrementation.specification &n),
+      (Nat0.Law.addition.commutativity &n (Nat0.increment Nat0.Zero)) in |- *.
     quod idem est.
 Qed.
 
 (* A walk read backward, turned around, is a walk from its bottom to its head. *)
-(* Graph.Directed.walking.forward *)
+(* Graph.Directed.Law.walking.forward *)
 Local Lemma forward
   : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (p : List K)
       (u : K) (v : K),
@@ -3640,21 +3634,21 @@ Proof.
   divide et impera.
   - lemma b' : Back (List.reverse (List.reverse &p)) &g.
     {
-      leibniz (List.reversal.involution &p) in |- *.
+      leibniz (List.Law.reversal.involution &p) in |- *.
       ipso &b.
     }
     ipso (modus aequans (walking.reversal &g (List.reverse &p)), &b').
   - divide et impera.
     + let proof h := walking.head (List.reverse &p).
-      leibniz (List.reversal.involution &p) in &h.
+      leibniz (List.Law.reversal.involution &p) in &h.
       leibniz <- &h in |- *.
       ipso &bp.
-    + leibniz (walking.last (List.reverse &p)), (List.reversal.involution &p) in |- *.
+    + leibniz (walking.last (List.reverse &p)), (List.Law.reversal.involution &p) in |- *.
       ipso &hp.
 Qed.
 
 (* A walk turned around is a walk read backward, from its last vertex to its first. *)
-(* Graph.Directed.walking.backward *)
+(* Graph.Directed.Law.walking.backward *)
 Local Lemma backward
   : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (l : List K)
       (u : K) (v : K),
@@ -3672,13 +3666,13 @@ Proof.
       ipso &hl.
 Qed.
 
-End walking. (* Graph.Directed.walking *)
+End walking. (* Graph.Directed.Law.walking *)
 
-Module layering. (* Graph.Directed.layering *)
+Module layering. (* Graph.Directed.Law.layering *)
 
-Module bounding. (* Graph.Directed.layering.bounding *)
+Module bounding. (* Graph.Directed.Law.layering.bounding *)
 
-(* Graph.Directed.layering.bounding.successor *)
+(* Graph.Directed.Law.layering.bounding.successor *)
 Local Lemma successor
   : forall {K : Type} (q : List K) (y : K) (k : Nat0),
       Bounded q k -> Bounded (y :: q)%list (Nat0.increment k).
@@ -3691,7 +3685,7 @@ Proof.
   - ipso &h.
 Qed.
 
-(* Graph.Directed.layering.bounding.descent *)
+(* Graph.Directed.Law.layering.bounding.descent *)
 Local Lemma descent
   : forall {K : Type} (r : List K) (v : K) (k : Nat0),
       Bounded (v :: r)%list (Nat0.increment k) -> Bounded r k.
@@ -3702,7 +3696,7 @@ Proof.
   - ipso &h.
 Qed.
 
-(* Graph.Directed.layering.bounding.emptiness *)
+(* Graph.Directed.Law.layering.bounding.emptiness *)
 Local Lemma emptiness
   : forall {K : Type} (a : List K) (y : K), Bounded a Nat0.Zero -> a contains_member y -> Falsum.
 Proof.
@@ -3713,7 +3707,7 @@ Qed.
 (* A list of [x] and what [q] holds fits each bound that [r] meets, where [r]
  * misses [k] and [q] meets it.
  *)
-(* Graph.Directed.layering.bounding.exchange *)
+(* Graph.Directed.Law.layering.bounding.exchange *)
 Local Lemma exchange
   : forall {K : Type} (r : List K) (n : Nat0) (k : Nat0) (q : List K) (x : K),
       Bounded r n -> ~ Bounded r k -> Bounded q k -> Bounded (x :: q)%list n.
@@ -3738,7 +3732,7 @@ Proof.
             ** ipso (&IH (Nat0.Positive &m') (Nat0.Positive &j') &q' &z &b &nb &bq).
 Qed.
 
-(* Graph.Directed.layering.bounding.weakening *)
+(* Graph.Directed.Law.layering.bounding.weakening *)
 Local Lemma weakening
   : forall {K : Type} (q : K -> Bool) (q' : K -> Bool) (l : List K) (n : Nat0),
       (forall (x : K), q' x = true -> q x = true) ->
@@ -3750,7 +3744,7 @@ Proof.
     ipso I.
   - intros n s h.
     simpl List.filter in &h |- *.
-    match (Bool.dichotomy (&q' &x)) with | t' | f' end.
+    match (Bool.Law.dichotomy (&q' &x)) with | t' | f' end.
     + leibniz &t' in |- *.
       leibniz (&s &x &t') in &h.
       match &n with | | p end.
@@ -3759,7 +3753,7 @@ Proof.
         -- ipso (&IH Nat0.Zero &s &h).
         -- ipso (&IH (Nat0.Positive &p') &s &h).
     + leibniz &f' in |- *.
-      match (Bool.dichotomy (&q &x)) with | t | f end.
+      match (Bool.Law.dichotomy (&q &x)) with | t | f end.
       * leibniz &t in &h.
         match &n with | | p end.
         -- ex &h quodlibet.
@@ -3775,7 +3769,7 @@ Proof.
 Qed.
 
 (* A filter that drops a vertex the other keeps is bounded one lower. *)
-(* Graph.Directed.layering.bounding.shrinking *)
+(* Graph.Directed.Law.layering.bounding.shrinking *)
 Local Lemma shrinking
   : forall {K : Type} (q : K -> Bool) (q' : K -> Bool) (l : List K) (y : K) (n : Nat0),
       (forall (x : K), q' x = true -> q x = true) -> l contains_member y -> q y = true ->
@@ -3788,7 +3782,7 @@ Proof.
     ex &c quodlibet.
   - intros n s c qy q'y h.
     simpl List.filter in &h |- *.
-    match (Bool.dichotomy (&q' &x)) with | t' | f' end.
+    match (Bool.Law.dichotomy (&q' &x)) with | t' | f' end.
     + leibniz &t' in |- *.
       leibniz (&s &x &t') in &h.
       lemma later : &l' contains_member &y.
@@ -3802,14 +3796,14 @@ Proof.
       match &n with | | p end.
       * lemma inside : List.filter &q &l' contains_member &y.
         {
-          ipso (modus aequans (List.filtering.specification &q &y &l'), (conjoin &later, &qy)).
+          ipso (modus aequans (List.Law.filtering.specification &q &y &l'), (conjoin &later, &qy)).
         }
         ex (layering.bounding.emptiness (List.filter &q &l') &y &h &inside) quodlibet.
       * match &p with | | p' end.
         -- ipso (&IH Nat0.Zero &s &later &qy &q'y &h).
         -- ipso (&IH (Nat0.Positive &p') &s &later &qy &q'y &h).
     + leibniz &f' in |- *.
-      match (Bool.dichotomy (&q &x)) with | t | f end.
+      match (Bool.Law.dichotomy (&q &x)) with | t | f end.
       * leibniz &t in &h.
         ipso
           (layering.bounding.weakening &q &q' &l' &n &s
@@ -3826,7 +3820,7 @@ Proof.
         ipso (&IH &n &s &later &qy &q'y &h).
 Qed.
 
-(* Graph.Directed.layering.bounding.appending *)
+(* Graph.Directed.Law.layering.bounding.appending *)
 Local Lemma appending
   : forall {K : Type} (a : List K) (x : K) (k : Nat0),
       Bounded a k -> Bounded (a ++ x :: [])%list (Nat0.increment k).
@@ -3845,7 +3839,7 @@ Proof.
       * ipso (&IH (Nat0.Positive &j') &h).
 Qed.
 
-(* Graph.Directed.layering.bounding.reversal *)
+(* Graph.Directed.Law.layering.bounding.reversal *)
 Local Lemma reversal
   : forall {K : Type} (l : List K) (n : Nat0), Bounded l n -> Bounded (List.reverse l) n.
 Proof.
@@ -3856,7 +3850,7 @@ Proof.
   - intros n h.
     lemma e : List.reverse (&x :: &l')%list = (List.reverse &l' ++ &x :: [])%list.
     {
-      ipso (List.appending.specification (List.reverse &l') &x).
+      ipso (List.Law.appending.specification (List.reverse &l') &x).
     }
     leibniz &e in |- *.
     match &n with | | m end.
@@ -3868,7 +3862,7 @@ Proof.
             (&IH (Nat0.Positive &m') &h)).
 Qed.
 
-(* Graph.Directed.layering.bounding.order *)
+(* Graph.Directed.Law.layering.bounding.order *)
 Local Lemma order
   : forall {K : Type} (l : List K) (n : Nat0),
       Bounded l n -> (Nat0.Fast.convert.into.nat0 (List.length l) <= n)%n0.
@@ -3876,13 +3870,13 @@ Proof.
   intros K l.
   match &l with | | x l' by IH end per List.induction.
   - intros n h.
-    ipso (Nat0.order.bottom &n).
+    ipso (Nat0.Law.order.bottom &n).
   - intros n h.
     lemma step
       : Nat0.Fast.convert.into.nat0 (List.length (&x :: &l')%list)
         = Nat0.increment (Nat0.Fast.convert.into.nat0 (List.length &l')).
     {
-      ipso (Nat0.Fast.conversion.incrementation (List.length &l')).
+      ipso (Nat0.Fast.Law.conversion.incrementation (List.length &l')).
     }
     leibniz &step in |- *.
     match &n with | | m end.
@@ -3891,18 +3885,18 @@ Proof.
         : forall (a : Nat0) (b : Nat0), (a <= b)%n0 -> (Nat0.increment a <= Nat0.increment b)%n0.
       {
         intros a b ab.
-        leibniz (Nat0.incrementation.specification &a), (Nat0.incrementation.specification &b)
+        leibniz (Nat0.Law.incrementation.specification &a), (Nat0.Law.incrementation.specification &b)
           in |- *.
-        ipso (Nat0.addition.order.monotonicity (Nat0.Positive Nat.One) &a &b &ab).
+        ipso (Nat0.Law.addition.order.monotonicity (Nat0.Positive Nat.One) &a &b &ab).
       }
       match &m with | | m' end.
       * ipso (&climb _ Nat0.Zero (&IH Nat0.Zero &h)).
       * ipso (&climb _ (Nat0.Positive &m') (&IH (Nat0.Positive &m') &h)).
 Qed.
 
-End bounding. (* Graph.Directed.layering.bounding *)
+End bounding. (* Graph.Directed.Law.layering.bounding *)
 
-(* Graph.Directed.layering.membership *)
+(* Graph.Directed.Law.layering.membership *)
 Local Lemma membership
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} (k : K)
       (m : Map.Sorted compare V),
@@ -3925,9 +3919,9 @@ Proof.
       quod idem est.
 Qed.
 
-Module admitting. (* Graph.Directed.layering.admitting *)
+Module admitting. (* Graph.Directed.Law.layering.admitting *)
 
-(* Graph.Directed.layering.admitting.step *)
+(* Graph.Directed.Law.layering.admitting.step *)
 Local Lemma step
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (g : Directed compare) (y : K) (s : List K)
@@ -3946,7 +3940,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Graph.Directed.layering.admitting.insertion *)
+(* Graph.Directed.Law.layering.admitting.insertion *)
 Local Lemma insertion
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (T : Map.Sorted compare (List K)) (y : K) (q : List K) (v : K)
@@ -3955,18 +3949,18 @@ Local Lemma insertion
       Map.Sorted.find v (Map.Sorted.insert y q T) = Some p.
 Proof.
   intros K compare lt C T y q v p n e.
-  match (Bool.dichotomy (Ordered.equal_to &compare &v &y)) with | t | f end.
-  - let proof same := modus aequans (Ordered.comparison.equality.reflection &v &y), &t.
+  match (Bool.Law.dichotomy (Ordered.equal_to &compare &v &y)) with | t | f end.
+  - let proof same := modus aequans (Ordered.Law.comparison.equality.reflection &v &y), &t.
     leibniz &same in &e.
     let proof mem := modus aequans (layering.membership &y &T), (Exists.introduction &p &e).
     leibniz &n in &mem.
     ex &mem quodlibet.
-  - let proof other := modus aequans (Ordered.comparison.equality.refutation &v &y), &f.
-    leibniz (Map.Sorted.insertion.independence &v &y &q &T &other) in |- *.
+  - let proof other := modus aequans (Ordered.Law.comparison.equality.refutation &v &y), &f.
+    leibniz (Map.Sorted.Law.insertion.independence &v &y &q &T &other) in |- *.
     ipso &e.
 Qed.
 
-(* Graph.Directed.layering.admitting.persistence *)
+(* Graph.Directed.Law.layering.admitting.persistence *)
 Local Lemma persistence
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (g : Directed compare) (c : List (List K)) (N : List (List K))
@@ -3990,7 +3984,7 @@ Proof.
       * ipso (&IH &N &T &v &p &e).
 Qed.
 
-(* Graph.Directed.layering.admitting.keeping *)
+(* Graph.Directed.Law.layering.admitting.keeping *)
 Local Lemma keeping
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (g : Directed compare) (c : List (List K)) (N : List (List K))
@@ -4005,7 +3999,7 @@ Proof.
       (Exists.introduction &p (layering.admitting.persistence &g &c &N &T &v &p &e))).
 Qed.
 
-(* Graph.Directed.layering.admitting.origin *)
+(* Graph.Directed.Law.layering.admitting.origin *)
 Local Lemma origin
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (g : Directed compare) (c : List (List K)) (N : List (List K))
@@ -4042,31 +4036,31 @@ Proof.
           ++ ipso (disjoin _, (&shift &new)).
         -- match (&IH ((&y :: &s) :: &N)%list (Map.Sorted.insert &y (&y :: &s)%list &T) &v &p &e)
             with | old | new end.
-          ++ match (Bool.dichotomy (Ordered.equal_to &compare &v &y)) with | t | f end.
-            ** let proof same := modus aequans (Ordered.comparison.equality.reflection &v &y), &t.
+          ++ match (Bool.Law.dichotomy (Ordered.equal_to &compare &v &y)) with | t | f end.
+            ** let proof same := modus aequans (Ordered.Law.comparison.equality.reflection &v &y), &t.
               leibniz &same in &old |- *.
-              leibniz (Map.Sorted.insertion.retrieval &y (&y :: &s)%list &T) in &old.
-              let proof pe := Option.some.injectivity &old.
+              leibniz (Map.Sorted.Law.insertion.retrieval &y (&y :: &s)%list &T) in &old.
+              let proof pe := Option.Law.some.injectivity &old.
               leibniz <- &pe in |- *.
               ipso
                 (disjoin _,
                   (conjoin (disjoin (refl _), _),
                     (conjoin (refl _), (conjoin &m, &n)))).
-            ** let proof other := modus aequans (Ordered.comparison.equality.refutation &v &y), &f.
-              leibniz (Map.Sorted.insertion.independence &v &y (&y :: &s)%list &T &other) in &old.
+            ** let proof other := modus aequans (Ordered.Law.comparison.equality.refutation &v &y), &f.
+              leibniz (Map.Sorted.Law.insertion.independence &v &y (&y :: &s)%list &T &other) in &old.
               ipso (disjoin &old, _).
           ++ match &new with | inside rest end.
             match &rest with | hd rest' end.
             match &rest' with | cv nv end.
             lemma nv' : Map.Sorted.test.member &v &T = false.
             {
-              match (Bool.dichotomy (Map.Sorted.test.member &v &T)) with | t | f end.
+              match (Bool.Law.dichotomy (Map.Sorted.test.member &v &T)) with | t | f end.
               - lemma both
                   : Map.Sorted.test.member &v (Map.Sorted.insert &y (&y :: &s)%list &T) = true.
                 {
                   ipso
                     (modus aequans
-                      (Map.Sorted.insertion.membership &v &y (&y :: &s)%list &T), (disjoin _, &t)).
+                      (Map.Sorted.Law.insertion.membership &v &y (&y :: &s)%list &T), (disjoin _, &t)).
                 }
                 leibniz &nv in &both.
                 ex &both quodlibet.
@@ -4078,7 +4072,7 @@ Proof.
         -- ipso (disjoin _, (&shift &new)).
 Qed.
 
-(* Graph.Directed.layering.admitting.absence *)
+(* Graph.Directed.Law.layering.admitting.absence *)
 Local Lemma absence
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (T : Map.Sorted compare (List K)) (y : K) (q : List K) (v : K),
@@ -4086,17 +4080,17 @@ Local Lemma absence
       Map.Sorted.test.member v T = false.
 Proof.
   intros K compare lt C T y q v h.
-  match (Bool.dichotomy (Map.Sorted.test.member &v &T)) with | t | f end.
+  match (Bool.Law.dichotomy (Map.Sorted.test.member &v &T)) with | t | f end.
   - lemma both : Map.Sorted.test.member &v (Map.Sorted.insert &y &q &T) = true.
     {
-      ipso (modus aequans (Map.Sorted.insertion.membership &v &y &q &T), (disjoin _, &t)).
+      ipso (modus aequans (Map.Sorted.Law.insertion.membership &v &y &q &T), (disjoin _, &t)).
     }
     leibniz &h in &both.
     ex &both quodlibet.
   - ipso &f.
 Qed.
 
-(* Graph.Directed.layering.admitting.frontier *)
+(* Graph.Directed.Law.layering.admitting.frontier *)
 Local Lemma frontier
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (g : Directed compare) (c : List (List K)) (N : List (List K))
@@ -4133,7 +4127,7 @@ Proof.
               let proof found
                 := layering.admitting.persistence &g &c' ((&y :: &s) :: &N)%list
                     (Map.Sorted.insert &y (&y :: &s)%list &T) &y (&y :: &s)%list
-                    (Map.Sorted.insertion.retrieval &y (&y :: &s)%list &T).
+                    (Map.Sorted.Law.insertion.retrieval &y (&y :: &s)%list &T).
               ipso
                 (disjoin _,
                   (conjoin (disjoin (refl _), _),
@@ -4157,7 +4151,7 @@ Proof.
           ipso (disjoin _, (conjoin (disjoin _, &inside), &rest)).
 Qed.
 
-(* Graph.Directed.layering.admitting.coverage *)
+(* Graph.Directed.Law.layering.admitting.coverage *)
 Local Lemma coverage
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (g : Directed compare) (c : List (List K)) (N : List (List K))
@@ -4180,7 +4174,7 @@ Proof.
       {
         intro same.
         leibniz &same in &hd.
-        ipso (symm (Option.some.injectivity &hd)).
+        ipso (symm (Option.Law.some.injectivity &hd)).
       }
       match (Map.Sorted.test.member &z &g) with | | end |- m.
       * match (Map.Sorted.test.member &z &T) with | | end |- n.
@@ -4193,7 +4187,7 @@ Proof.
             ipso
               (layering.admitting.keeping &g &c' ((&z :: &s) :: &N)%list
                 (Map.Sorted.insert &z (&z :: &s)%list &T) &z
-                (modus aequans (Map.Sorted.insertion.membership &z &z (&z :: &s)%list &T),
+                (modus aequans (Map.Sorted.Law.insertion.membership &z &z (&z :: &s)%list &T),
                   (disjoin (refl &z), _))).
           ++ let proof facto :=
                &IH ((&z :: &s) :: &N)%list (Map.Sorted.insert &z (&z :: &s)%list &T) &q &y
@@ -4208,7 +4202,7 @@ Proof.
         -- ipso (&IH &N &T &q &y &later &hd &cy).
 Qed.
 
-(* Graph.Directed.layering.admitting.retention *)
+(* Graph.Directed.Law.layering.admitting.retention *)
 Local Lemma retention
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (g : Directed compare) (c : List (List K)) (N : List (List K))
@@ -4232,7 +4226,7 @@ Proof.
       * ipso (&IH &N &T &q &h).
 Qed.
 
-(* Graph.Directed.layering.admitting.queue *)
+(* Graph.Directed.Law.layering.admitting.queue *)
 Local Lemma queue
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (g : Directed compare) (c : List (List K)) (N : List (List K))
@@ -4253,26 +4247,26 @@ Proof.
       match (Map.Sorted.test.member &y &g) with | | end |- m.
       * match (Map.Sorted.test.member &y &T) with | | end |- ny.
         -- ipso (&IH &N &T &v &p &e &n).
-        -- match (Bool.dichotomy (Ordered.equal_to &compare &v &y)) with | t | f end.
-          ++ let proof same := modus aequans (Ordered.comparison.equality.reflection &v &y), &t.
+        -- match (Bool.Law.dichotomy (Ordered.equal_to &compare &v &y)) with | t | f end.
+          ++ let proof same := modus aequans (Ordered.Law.comparison.equality.reflection &v &y), &t.
             leibniz &same in &e.
             let proof found
               := layering.admitting.persistence &g &c' ((&y :: &s) :: &N)%list
                   (Map.Sorted.insert &y (&y :: &s)%list &T) &y (&y :: &s)%list
-                  (Map.Sorted.insertion.retrieval &y (&y :: &s)%list &T).
+                  (Map.Sorted.Law.insertion.retrieval &y (&y :: &s)%list &T).
             leibniz &found in &e.
-            let proof pe := Option.some.injectivity &e.
+            let proof pe := Option.Law.some.injectivity &e.
             leibniz <- &pe in |- *.
             ipso
               (layering.admitting.retention &g &c' ((&y :: &s) :: &N)%list
                 (Map.Sorted.insert &y (&y :: &s)%list &T) (&y :: &s)%list (disjoin (refl _), _)).
-          ++ let proof other := modus aequans (Ordered.comparison.equality.refutation &v &y), &f.
+          ++ let proof other := modus aequans (Ordered.Law.comparison.equality.refutation &v &y), &f.
             lemma n' : Map.Sorted.test.member &v (Map.Sorted.insert &y (&y :: &s)%list &T) = false.
             {
-              match (Bool.dichotomy
+              match (Bool.Law.dichotomy
                       (Map.Sorted.test.member &v (Map.Sorted.insert &y (&y :: &s)%list &T)))
                 with | t' | f' end.
-              - modus aequans (Map.Sorted.insertion.membership &v &y (&y :: &s)%list &T), &t' |- d.
+              - modus aequans (Map.Sorted.Law.insertion.membership &v &y (&y :: &s)%list &T), &t' |- d.
                 match &d with | same | old end.
                 + ex (&other &same) quodlibet.
                 + leibniz &n in &old.
@@ -4285,9 +4279,9 @@ Proof.
       * ipso (&IH &N &T &v &p &e &n).
 Qed.
 
-End admitting. (* Graph.Directed.layering.admitting *)
+End admitting. (* Graph.Directed.Law.layering.admitting *)
 
-(* Graph.Directed.layering.candidacy *)
+(* Graph.Directed.Law.layering.candidacy *)
 Local Lemma candidacy
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (g : Directed compare) (F : List (List K)) (p : List K),
@@ -4300,7 +4294,7 @@ Proof.
   intros K compare lt C g F p h.
   simpl candidates in &h.
   modus aequans
-    (List.binding.membership &F
+    (List.Law.binding.membership &F
       (fun (q : List &K) .
         match q with
         | List.Nil      => List.Nil
@@ -4314,7 +4308,7 @@ Proof.
   match &q with | | x s end.
   - ex &m quodlibet.
   - modus aequans
-      (List.mapping.membership.specification (fun (y : &K) . List.Cons y (&x :: &s)%list) &p
+      (List.Law.mapping.membership.specification (fun (y : &K) . List.Cons y (&x :: &s)%list) &p
         (Menge.Sorted.convert.into.list (successors &x &g))), &m |- d'.
     match &d' with | introduction y h'' end.
     match &h'' with | iny e end.
@@ -4328,10 +4322,10 @@ Proof.
         divide et impera.
         -- quod idem est.
         -- simpl Edge, test.edge in |- *.
-          ipso (modus aequans (Menge.Sorted.conversion.membership &y (successors &x &g)), &iny).
+          ipso (modus aequans (Menge.Sorted.Law.conversion.membership &y (successors &x &g)), &iny).
 Qed.
 
-(* Graph.Directed.layering.offering *)
+(* Graph.Directed.Law.layering.offering *)
 Local Lemma offering
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (g : Directed compare) (F : List (List K)) (q : List K) (x : K)
@@ -4343,17 +4337,17 @@ Proof.
   simpl candidates in |- *.
   match &q with | | x' s end.
   - ex &hd quodlibet.
-  - let proof same := Option.some.injectivity &hd.
+  - let proof same := Option.Law.some.injectivity &hd.
     leibniz &same in &inside |- *.
     simpl Edge, test.edge in &f.
     let proof listed
-      := modus aequans (Menge.Sorted.conversion.membership &y (successors &x &g)), &f.
+      := modus aequans (Menge.Sorted.Law.conversion.membership &y (successors &x &g)), &f.
     let proof mapped
-      := List.mapping.preservation.membership (fun (z : &K) . List.Cons z (&x :: &s)%list) &y
+      := List.Law.mapping.preservation.membership (fun (z : &K) . List.Cons z (&x :: &s)%list) &y
           (Menge.Sorted.convert.into.list (successors &x &g)) &listed.
     ipso
       (modus aequans
-        (List.binding.membership &F
+        (List.Law.binding.membership &F
           (fun (q : List &K) .
             match q with
             | List.Nil      => List.Nil
@@ -4366,7 +4360,7 @@ Proof.
 Qed.
 
 (* A walk of a new entry is a walk of [F] extended by one vertex. *)
-(* Graph.Directed.layering.novelty *)
+(* Graph.Directed.Law.layering.novelty *)
 Local Lemma novelty
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (g : Directed compare) (F : List (List K))
@@ -4389,15 +4383,15 @@ Proof.
     match &h' with | introduction y h'' end.
     match &h'' with | pe h3 end.
     leibniz &pe in &hd.
-    let proof yv := Option.some.injectivity &hd.
+    let proof yv := Option.Law.some.injectivity &hd.
     leibniz &yv in &pe, &h3.
     exists &q.
     ipso (conjoin &inq, (conjoin &pe, &h3)).
 Qed.
 
-Module growth. (* Graph.Directed.layering.growth *)
+Module growth. (* Graph.Directed.Law.layering.growth *)
 
-(* Graph.Directed.layering.growth.soundness *)
+(* Graph.Directed.Law.layering.growth.soundness *)
 Local Lemma soundness
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (u : K) (g : Directed compare) (F : List (List K))
@@ -4408,12 +4402,12 @@ Proof.
   intros K compare lt C u g F T j s f.
   simpl Sound in |- *.
   intros v p e.
-  match (Bool.dichotomy (Map.Sorted.test.member &v &T)) with | t | n end.
+  match (Bool.Law.dichotomy (Map.Sorted.test.member &v &T)) with | t | n end.
   - match (modus aequans (layering.membership &v &T), &t) with | introduction p' e' end.
     let proof kept
       := layering.admitting.persistence &g (candidates &g &F) List.Nil &T &v &p' &e'.
     leibniz &kept in &e.
-    let proof pe := Option.some.injectivity &e.
+    let proof pe := Option.Law.some.injectivity &e.
     leibniz <- &pe in |- *.
     ipso (&s &v &p' &e').
   - match (layering.admitting.origin &g (candidates &g &F) List.Nil &T &v &p &e)
@@ -4435,13 +4429,13 @@ Proof.
       leibniz &pe in |- *.
       match &q with | | x0 q' end.
       * ex &hq quodlibet.
-      * let proof xx := Option.some.injectivity &hq.
+      * let proof xx := Option.Law.some.injectivity &hq.
         leibniz <- &xx in &exv.
         ipso
           (conjoin (Identity.reflexivity _), (conjoin (conjoin &cv, (conjoin &exv, &bq)), &botq)).
 Qed.
 
-(* Graph.Directed.layering.growth.leastness *)
+(* Graph.Directed.Law.layering.growth.leastness *)
 Local Lemma leastness
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (u : K) (g : Directed compare) (F : List (List K))
@@ -4452,12 +4446,12 @@ Proof.
   intros K compare lt C u g F T j l f near.
   simpl Least in |- *.
   intros v p e r br hr botr n bound.
-  match (Bool.dichotomy (Map.Sorted.test.member &v &T)) with | t | nv end.
+  match (Bool.Law.dichotomy (Map.Sorted.test.member &v &T)) with | t | nv end.
   - match (modus aequans (layering.membership &v &T), &t) with | introduction p' e' end.
     let proof kept
       := layering.admitting.persistence &g (candidates &g &F) List.Nil &T &v &p' &e'.
     leibniz &kept in &e.
-    let proof pe := Option.some.injectivity &e.
+    let proof pe := Option.Law.some.injectivity &e.
     leibniz <- &pe in |- *.
     ipso (&l &v &p' &e' &r &br &hr &botr &n &bound).
   - match (layering.novelty &g &F &T &v &p &e &nv) with | introduction q h end.
@@ -4476,7 +4470,7 @@ Proof.
     ipso (layering.bounding.exchange &r &n (Nat0.Positive &j) &q &v &bound &missing &bq).
 Qed.
 
-(* Graph.Directed.layering.growth.front *)
+(* Graph.Directed.Law.layering.growth.front *)
 Local Lemma front
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (g : Directed compare) (F : List (List K))
@@ -4507,7 +4501,7 @@ Proof.
       ipso (layering.bounding.successor &q0 &y (Nat0.Positive &j) &bq).
 Qed.
 
-(* Graph.Directed.layering.growth.nearness *)
+(* Graph.Directed.Law.layering.growth.nearness *)
 Local Lemma nearness
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (u : K) (g : Directed compare) (F : List (List K))
@@ -4521,10 +4515,10 @@ Proof.
   intros r v br hr botr bound.
   match &r with | | v' r' end.
   - ex &hr quodlibet.
-  - let proof vv := Option.some.injectivity &hr.
+  - let proof vv := Option.Law.some.injectivity &hr.
     leibniz &vv in &br, &botr, &bound.
     match &r' with | | w r'' end.
-    + let proof uv := Option.some.injectivity &botr.
+    + let proof uv := Option.Law.some.injectivity &botr.
       lemma inside : Map.Sorted.test.member &v &T = true.
       {
         ipso (&near (&v :: [])%list &v &br (Identity.reflexivity _) &botr I).
@@ -4543,7 +4537,7 @@ Proof.
             (layering.offering &g &F &q &w &v &inq &hq &wv) (Identity.reflexivity _) &cv).
 Qed.
 
-(* Graph.Directed.layering.growth.openness *)
+(* Graph.Directed.Law.layering.growth.openness *)
 Local Lemma openness
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (g : Directed compare) (F : List (List K))
@@ -4555,7 +4549,7 @@ Proof.
   intros K compare lt C g F T open.
   simpl Open in |- *.
   intros v p y e f cy.
-  match (Bool.dichotomy (Map.Sorted.test.member &v &T)) with | t | nv end.
+  match (Bool.Law.dichotomy (Map.Sorted.test.member &v &T)) with | t | nv end.
   - match (modus aequans (layering.membership &v &T), &t) with | introduction p' e' end.
     match (&open &v &p' &y &e' &f &cy) with | old | frontal end.
     + ipso (disjoin (layering.admitting.keeping &g (candidates &g &F) List.Nil &T &y &old), _).
@@ -4575,10 +4569,10 @@ Proof.
       (disjoin _, (Exists.introduction (&v :: &q)%list (conjoin &inn, (Identity.reflexivity _)))).
 Qed.
 
-End growth. (* Graph.Directed.layering.growth *)
+End growth. (* Graph.Directed.Law.layering.growth *)
 
 (* A layer that adds a vertex leaves one vertex fewer unreached. *)
-(* Graph.Directed.layering.shrinkage *)
+(* Graph.Directed.Law.layering.shrinkage *)
 Local Lemma shrinkage
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (g : Directed compare) (F : List (List K))
@@ -4604,7 +4598,7 @@ Proof.
           Bool.negate (Map.Sorted.test.member x &T) = true.
     {
       intros x h'.
-      match (Bool.dichotomy (Map.Sorted.test.member x &T)) with | t | f end.
+      match (Bool.Law.dichotomy (Map.Sorted.test.member x &T)) with | t | f end.
       - leibniz (layering.admitting.keeping &g (candidates &g &F) List.Nil &T x &t) in &h'.
         ex &h' quodlibet.
       - leibniz &f in |- *.
@@ -4639,9 +4633,9 @@ Proof.
         (vertices &g) &w &n &sub &inw &qw &q'w &b).
 Qed.
 
-Module unfolding. (* Graph.Directed.layering.unfolding *)
+Module unfolding. (* Graph.Directed.Law.layering.unfolding *)
 
-(* Graph.Directed.layering.unfolding.emptiness *)
+(* Graph.Directed.Law.layering.unfolding.emptiness *)
 Local Lemma emptiness
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (g : Directed compare) (p : Nat) (T : Map.Sorted compare (List K)),
@@ -4653,7 +4647,7 @@ Proof.
   - quod idem est.
 Qed.
 
-(* Graph.Directed.layering.unfolding.last *)
+(* Graph.Directed.Law.layering.unfolding.last *)
 Local Lemma last
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (g : Directed compare) (q : List K) (F : List (List K))
@@ -4665,7 +4659,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Graph.Directed.layering.unfolding.next *)
+(* Graph.Directed.Law.layering.unfolding.next *)
 Local Lemma next
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (g : Directed compare) (p : Nat) (q : List K)
@@ -4679,12 +4673,12 @@ Proof.
   quod idem est.
 Qed.
 
-End unfolding. (* Graph.Directed.layering.unfolding *)
+End unfolding. (* Graph.Directed.Law.layering.unfolding *)
 
 (* What the layers from a sound start end with: sound, least, closed, and
  * holding every key of the start.
  *)
-(* Graph.Directed.layering.loop *)
+(* Graph.Directed.Law.layering.loop *)
 Local Lemma loop
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (u : K) (g : Directed compare) (p : Nat) (F : List (List K))
@@ -4733,7 +4727,7 @@ Proof.
           let proof none
             := layering.shrinkage &g (&q0 :: &F')%list &T &q Nat0.Zero
                 (&fuel &q0 (disjoin (refl &q0), _)) &inq.
-          match (Bool.dichotomy
+          match (Bool.Law.dichotomy
                   (Map.Sorted.test.member &y
                     (Product.second (admit &g (candidates &g (&q0 :: &F')%list) List.Nil &T))))
             with | t | nt end.
@@ -4755,7 +4749,7 @@ Proof.
               }
               ipso
                 (modus aequans
-                  (List.filtering.specification
+                  (List.Law.filtering.specification
                     (fun (x : &K) .
                       Bool.negate
                         (Map.Sorted.test.member x
@@ -4828,7 +4822,7 @@ Proof.
               (fun (v : &K) (h : Map.Sorted.test.member v &T = true) . &keep' v (&keep v &h))))).
 Qed.
 
-(* Graph.Directed.layering.beginning *)
+(* Graph.Directed.Law.layering.beginning *)
 Local Lemma beginning
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (u : K) (v : K) (p : List K),
@@ -4836,21 +4830,21 @@ Local Lemma beginning
       v = u /\ p = (u :: [])%list.
 Proof.
   intros K compare lt C u v p e.
-  match (Bool.dichotomy (Ordered.equal_to &compare &v &u)) with | t | f end.
-  - let proof same := modus aequans (Ordered.comparison.equality.reflection &v &u), &t.
+  match (Bool.Law.dichotomy (Ordered.equal_to &compare &v &u)) with | t | f end.
+  - let proof same := modus aequans (Ordered.Law.comparison.equality.reflection &v &u), &t.
     leibniz &same in &e |- *.
-    leibniz (Map.Sorted.insertion.retrieval &u (&u :: [])%list (Map.Sorted.empty &compare)) in &e.
-    ipso (conjoin (refl &u), (symm (Option.some.injectivity &e))).
-  - let proof other := modus aequans (Ordered.comparison.equality.refutation &v &u), &f.
+    leibniz (Map.Sorted.Law.insertion.retrieval &u (&u :: [])%list (Map.Sorted.empty &compare)) in &e.
+    ipso (conjoin (refl &u), (symm (Option.Law.some.injectivity &e))).
+  - let proof other := modus aequans (Ordered.Law.comparison.equality.refutation &v &u), &f.
     leibniz
-      (Map.Sorted.insertion.independence &v &u (&u :: [])%list (Map.Sorted.empty &compare) &other),
-      (Map.Sorted.emptiness &compare (List &K) &v)
+      (Map.Sorted.Law.insertion.independence &v &u (&u :: [])%list (Map.Sorted.empty &compare) &other),
+      (Map.Sorted.Law.emptiness &compare (List &K) &v)
       in &e.
     ex &e quodlibet.
 Qed.
 
 (* What the breadth-first search from [u] ends with. *)
-(* Graph.Directed.layering.result *)
+(* Graph.Directed.Law.layering.result *)
 Local Lemma result
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (u : K) (g : Directed compare),
@@ -4904,7 +4898,7 @@ Proof.
           + exists &u.
             ipso
               (conjoin (refl _),
-                (Map.Sorted.insertion.retrieval &u (&u :: [])%list (Map.Sorted.empty &compare))).
+                (Map.Sorted.Law.insertion.retrieval &u (&u :: [])%list (Map.Sorted.empty &compare))).
           + ipso I.
         - ex &none quodlibet.
       }
@@ -4917,13 +4911,13 @@ Proof.
         match &r with | | x r' end.
         - ex &hr quodlibet.
         - match &r' with | | w r'' end.
-          + let proof xv := Option.some.injectivity &hr.
-            let proof xu := Option.some.injectivity &botr.
+          + let proof xv := Option.Law.some.injectivity &hr.
+            let proof xu := Option.Law.some.injectivity &botr.
             leibniz <- &xv in |- *.
             leibniz &xu in |- *.
             ipso
               (modus aequans
-                (Map.Sorted.insertion.membership &u &u (&u :: [])%list (Map.Sorted.empty &compare)),
+                (Map.Sorted.Law.insertion.membership &u &u (&u :: [])%list (Map.Sorted.empty &compare)),
                 (disjoin (refl &u), _)).
           + ex &b quodlibet.
       }
@@ -4968,7 +4962,7 @@ Proof.
       {
         ipso
           (modus aequans
-            (Map.Sorted.insertion.membership &u &u (&u :: [])%list (Map.Sorted.empty &compare)),
+            (Map.Sorted.Law.insertion.membership &u &u (&u :: [])%list (Map.Sorted.empty &compare)),
             (disjoin (refl &u), _)).
       }
       ipso
@@ -4979,7 +4973,7 @@ Proof.
           Map.Sorted.find v (Map.Sorted.empty &compare) = Some p -> Falsum.
     {
       intros v p e.
-      leibniz (Map.Sorted.emptiness &compare (List &K) v) in &e.
+      leibniz (Map.Sorted.Law.emptiness &compare (List &K) v) in &e.
       ex &e quodlibet.
     }
     divide et impera.
@@ -5001,7 +4995,7 @@ Proof.
 Qed.
 
 (* In a closed table holding [u], every walk from [u] ends at a key. *)
-(* Graph.Directed.layering.completeness *)
+(* Graph.Directed.Law.layering.completeness *)
 Local Lemma completeness
   : forall {K : Type} {compare : K -> K -> Comparison} (u : K) (g : Directed compare)
       (T : Map.Sorted compare (List K)),
@@ -5014,12 +5008,12 @@ Proof.
   - intros v b hr.
     ex &hr quodlibet.
   - intros v b hr br.
-    let proof xv := Option.some.injectivity &hr.
+    let proof xv := Option.Law.some.injectivity &hr.
     leibniz <- &xv in |- *.
     match &b with | cx rest end.
     match &rest with | e b' end.
     match &r' with | | w r'' end.
-    + let proof xu := Option.some.injectivity &br.
+    + let proof xu := Option.Law.some.injectivity &br.
       leibniz &xu in &cx |- *.
       ipso (&start &cx).
     + let proof mw := &IH &w &b' (Identity.reflexivity _) &br.
@@ -5027,11 +5021,11 @@ Proof.
       ipso (&closed &w &p &x &f &e &cx).
 Qed.
 
-End layering. (* Graph.Directed.layering *)
+End layering. (* Graph.Directed.Law.layering *)
 
-Module distances. (* Graph.Directed.distances *)
+Module distances. (* Graph.Directed.Law.distances *)
 
-(* Graph.Directed.distances.soundness *)
+(* Graph.Directed.Law.distances.soundness *)
 Theorem soundness
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (u : K) (v : K) (g : Directed compare) (d : Nat0.Fast),
@@ -5042,12 +5036,12 @@ Theorem soundness
 Proof.
   intros K compare lt C u v g d e.
   simpl distances in &e.
-  leibniz (Map.Sorted.mapping.search stretch &v (reached &u &g)) in &e.
+  leibniz (Map.Sorted.Law.mapping.search stretch &v (reached &u &g)) in &e.
   match (layering.result &u &g) with | sound _ end.
   match (Map.Sorted.find &v (reached &u &g)) with | | p end |- f.
   - ex &e quodlibet.
   - simpl Option.map in &e.
-    let proof dp := Option.some.injectivity &e.
+    let proof dp := Option.Law.some.injectivity &e.
     match (&sound &v &p &f) with | hp rest end.
     match &rest with | bp botp end.
     match (walking.forward &g &p &u &v &bp &hp &botp) with | w rest' end.
@@ -5066,7 +5060,7 @@ Proof.
             quod idem est.
 Qed.
 
-(* Graph.Directed.distances.minimality *)
+(* Graph.Directed.Law.distances.minimality *)
 Theorem minimality
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (u : K) (v : K) (g : Directed compare) (d : Nat0.Fast)
@@ -5077,13 +5071,13 @@ Theorem minimality
 Proof.
   intros K compare lt C u v g d l e w hl ll.
   simpl distances in &e.
-  leibniz (Map.Sorted.mapping.search stretch &v (reached &u &g)) in &e.
+  leibniz (Map.Sorted.Law.mapping.search stretch &v (reached &u &g)) in &e.
   match (layering.result &u &g) with | sound rest end.
   match &rest with | least _ end.
   match (Map.Sorted.find &v (reached &u &g)) with | | p end |- f.
   - ex &e quodlibet.
   - simpl Option.map in &e.
-    let proof dp := Option.some.injectivity &e.
+    let proof dp := Option.Law.some.injectivity &e.
     match (walking.backward &g &l &u &v &w &hl &ll) with | br rest' end.
     match &rest' with | hr botr end.
     let proof bound
@@ -5101,22 +5095,22 @@ Proof.
           = Nat0.increment (Nat0.Fast.convert.into.nat0 &d).
       {
         leibniz <- &dp in |- *.
-        ipso (Nat0.Fast.conversion.incrementation (List.length &p')).
+        ipso (Nat0.Fast.Law.conversion.incrementation (List.length &p')).
       }
       leibniz &step in &order.
       lemma below
         : (Nat0.Fast.convert.into.nat0 &d < Nat0.Fast.convert.into.nat0 (List.length &l))%n0.
       {
-        let proof up := Nat0.incrementation.order.extensivity (Nat0.Fast.convert.into.nat0 &d).
+        let proof up := Nat0.Law.incrementation.order.extensivity (Nat0.Fast.convert.into.nat0 &d).
         match &order with | same | smaller end.
         - leibniz <- &same in |- *.
           ipso &up.
-        - ipso (Nat0.order.strict.transitivity &up &smaller).
+        - ipso (Nat0.Law.order.strict.transitivity &up &smaller).
       }
-      ipso (modus aequans (Nat0.Fast.conversion.order &d (List.length &l)), &below).
+      ipso (modus aequans (Nat0.Fast.Law.conversion.order &d (List.length &l)), &below).
 Qed.
 
-(* Graph.Directed.distances.failure *)
+(* Graph.Directed.Law.distances.failure *)
 Theorem failure
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (u : K) (v : K) (g : Directed compare),
@@ -5125,7 +5119,7 @@ Theorem failure
 Proof.
   intros K compare lt C u v g.
   simpl distances in |- *.
-  leibniz (Map.Sorted.mapping.search stretch &v (reached &u &g)) in |- *.
+  leibniz (Map.Sorted.Law.mapping.search stretch &v (reached &u &g)) in |- *.
   match (layering.result &u &g) with | sound rest end.
   match &rest with | _ rest' end.
   match &rest' with | closed start end.
@@ -5158,13 +5152,13 @@ Proof.
         quodlibet.
 Qed.
 
-End distances. (* Graph.Directed.distances *)
+End distances. (* Graph.Directed.Law.distances *)
 
-Module lengthening. (* Graph.Directed.lengthening *)
+Module lengthening. (* Graph.Directed.Law.lengthening *)
 
-Module fitting. (* Graph.Directed.lengthening.fitting *)
+Module fitting. (* Graph.Directed.Law.lengthening.fitting *)
 
-(* Graph.Directed.lengthening.fitting.soundness *)
+(* Graph.Directed.Law.lengthening.fitting.soundness *)
 Local Lemma soundness
   : forall {K : Type} (a : List K) (b : List K),
       fits a b = true -> forall (n : Nat0), Bounded b n -> Bounded a n.
@@ -5183,7 +5177,7 @@ Proof.
         -- ipso (&IH &b' &h (Nat0.Positive &p') &bb).
 Qed.
 
-(* Graph.Directed.lengthening.fitting.totality *)
+(* Graph.Directed.Law.lengthening.fitting.totality *)
 Local Lemma totality
   : forall {K : Type} (a : List K) (b : List K), fits a b = false -> fits b a = true.
 Proof.
@@ -5197,9 +5191,9 @@ Proof.
     + ipso (&IH &b' &h).
 Qed.
 
-End fitting. (* Graph.Directed.lengthening.fitting *)
+End fitting. (* Graph.Directed.Law.lengthening.fitting *)
 
-(* Graph.Directed.lengthening.stepping *)
+(* Graph.Directed.Law.lengthening.stepping *)
 Local Lemma stepping
   : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (v : K) (x : K)
       (s : List K) (done : List (List K)) (best : List K),
@@ -5220,7 +5214,7 @@ Qed.
 (* What [feeder] answers is [best] or a walk of [done] into [v], no shorter than
  * [best] and than every walk of [done] into [v].
  *)
-(* Graph.Directed.lengthening.feeding *)
+(* Graph.Directed.Law.lengthening.feeding *)
 Local Lemma feeding
   : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (v : K)
       (done : List (List K)) (best : List K),
@@ -5316,7 +5310,7 @@ Proof.
           ++ intros q x inq hq exv.
             match &inq with | same | later end.
             ** leibniz &same in &hq.
-              let proof xx := Option.some.injectivity &hq.
+              let proof xx := Option.Law.some.injectivity &hq.
               leibniz &xx in &m.
               simpl Edge, test.edge in &exv.
               leibniz &m in &exv.
@@ -5327,7 +5321,7 @@ Qed.
 (* What [tallest] answers is [best] or a list of [done], no shorter than [best]
  * and than every list of [done].
  *)
-(* Graph.Directed.lengthening.tallness *)
+(* Graph.Directed.Law.lengthening.tallness *)
 Local Lemma tallness
   : forall {K : Type} (done : List (List K)) (best : List K),
       (tallest done best = best \/ done contains_member tallest done best)
@@ -5391,7 +5385,7 @@ Proof.
 Qed.
 
 (* In a topological order, a vertex with an edge to [b] stands before [b]. *)
-(* Graph.Directed.lengthening.precedence *)
+(* Graph.Directed.Law.lengthening.precedence *)
 Local Lemma precedence
   : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (order : List K)
       (a : K) (b : K) (l1 : List K) (l2 : List K),
@@ -5401,7 +5395,7 @@ Proof.
   match &h with | covered ordered end.
   let proof inside := modus aequans (&covered &a), (arranging.origin &a &b &g &f).
   leibniz &e in &inside.
-  modus aequans (List.membership.distributivity.over.concatenation &a &l1 (&b :: &l2)%list),
+  modus aequans (List.Law.membership.distributivity.over.concatenation &a &l1 (&b :: &l2)%list),
     &inside |- d.
   match &d with | left | right end.
   - ipso &left.
@@ -5412,7 +5406,7 @@ Qed.
 (* The walks [chain] puts before [done], one for each vertex, read backward,
  * each no shorter than any walk to its vertex.
  *)
-(* Graph.Directed.lengthening.chaining *)
+(* Graph.Directed.Law.lengthening.chaining *)
 Local Lemma chaining
   : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (order : List K)
       (rest : List K) (P : List K) (D : List (List K)),
@@ -5440,7 +5434,7 @@ Proof.
     + ipso &backs.
     + divide et impera.
       * intros x inx.
-        leibniz &e, (List.concatenation.right.identity &P) in &inx.
+        leibniz &e, (List.Law.concatenation.right.identity &P) in &inx.
         ipso (&entries &x &inx).
       * ipso &longest.
   - intros P D t e backs entries longest.
@@ -5451,7 +5445,7 @@ Proof.
       leibniz &e in |- *.
       ipso
         (modus aequans
-          (List.membership.distributivity.over.concatenation &v &P (&v :: &rest')%list),
+          (List.Law.membership.distributivity.over.concatenation &v &P (&v :: &rest')%list),
           (disjoin _, (disjoin (refl &v), _))).
     }
     let proof t' := &t.
@@ -5473,7 +5467,7 @@ Proof.
           let proof bf := &backs (feeder &g &v &D List.Nil) &ins.
           match (feeder &g &v &D List.Nil) with | | x' f' end |- ef.
           * ipso (conjoin &cv, (conjoin I, I)).
-          * let proof xx := Option.some.injectivity &hx.
+          * let proof xx := Option.Law.some.injectivity &hx.
             leibniz &xx in &bf |- *.
             ipso (conjoin &cv, (conjoin &exv, &bf)).
       - ipso (&backs &q &later).
@@ -5487,7 +5481,7 @@ Proof.
     {
       intros x inx.
       modus aequans
-        (List.membership.distributivity.over.concatenation &x &P (&v :: [])%list), &inx |- d.
+        (List.Law.membership.distributivity.over.concatenation &x &P (&v :: [])%list), &inx |- d.
       match &d with | inp | inv' end.
       - match (&entries &x &inp) with | introduction q h end.
         match &h with | inq hq end.
@@ -5520,7 +5514,7 @@ Proof.
               ++ ipso I.
             -- match &br with | _ rest'' end.
               match &rest'' with | exv' br' end.
-              let proof vv := Option.some.injectivity &hr.
+              let proof vv := Option.Law.some.injectivity &hr.
               leibniz &vv in &exv'.
               lemma inp : &P contains_member &x.
               {
@@ -5544,7 +5538,7 @@ Proof.
     }
     lemma e' : &order = ((&P ++ &v :: []) ++ &rest')%list.
     {
-      leibniz (List.concatenation.associativity &P (&v :: [])%list &rest') in |- *.
+      leibniz (List.Law.concatenation.associativity &P (&v :: [])%list &rest') in |- *.
       ipso &e.
     }
     ipso
@@ -5552,13 +5546,13 @@ Proof.
         &entries' &longest').
 Qed.
 
-End lengthening. (* Graph.Directed.lengthening *)
+End lengthening. (* Graph.Directed.Law.lengthening *)
 
-Module paths. (* Graph.Directed.paths *)
+Module paths. (* Graph.Directed.Law.paths *)
 
-Module shortest. (* Graph.Directed.paths.shortest *)
+Module shortest. (* Graph.Directed.Law.paths.shortest *)
 
-(* Graph.Directed.paths.shortest.soundness *)
+(* Graph.Directed.Law.paths.shortest.soundness *)
 Theorem soundness
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (u : K) (v : K) (g : Directed compare) (l : List K),
@@ -5571,13 +5565,13 @@ Proof.
   match (Map.Sorted.find &v (reached &u &g)) with | | p end |- f.
   - ex &e quodlibet.
   - simpl Option.map in &e.
-    leibniz <- (Option.some.injectivity &e) in |- *.
+    leibniz <- (Option.Law.some.injectivity &e) in |- *.
     match (&sound &v &p &f) with | hp rest end.
     match &rest with | bp botp end.
     ipso (walking.forward &g &p &u &v &bp &hp &botp).
 Qed.
 
-(* Graph.Directed.paths.shortest.minimality *)
+(* Graph.Directed.Law.paths.shortest.minimality *)
 Theorem minimality
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (u : K) (v : K) (g : Directed compare) (l : List K)
@@ -5593,7 +5587,7 @@ Proof.
   match (Map.Sorted.find &v (reached &u &g)) with | | p end |- f.
   - ex &e quodlibet.
   - simpl Option.map in &e.
-    leibniz <- (Option.some.injectivity &e) in |- *.
+    leibniz <- (Option.Law.some.injectivity &e) in |- *.
     match (walking.backward &g &l' &u &v &w &hl &ll) with | br rest' end.
     match &rest' with | hr botr end.
     let proof bound
@@ -5606,11 +5600,11 @@ Proof.
           (layering.bounding.reversal &p (Nat0.Fast.convert.into.nat0 (List.length &l')) &bound).
     ipso
       (modus aequans
-        (Nat0.Fast.conversion.reflexive.order (List.length (List.reverse &p)) (List.length &l')),
+        (Nat0.Fast.Law.conversion.reflexive.order (List.length (List.reverse &p)) (List.length &l')),
         &order).
 Qed.
 
-(* Graph.Directed.paths.shortest.failure *)
+(* Graph.Directed.Law.paths.shortest.failure *)
 Theorem failure
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (u : K) (v : K) (g : Directed compare),
@@ -5621,7 +5615,7 @@ Proof.
   lemma same : path.shortest &u &v &g = None <-> Map.Sorted.find &v (distances &u &g) = None.
   {
     simpl path.shortest, distances in |- *.
-    leibniz (Map.Sorted.mapping.search stretch &v (reached &u &g)) in |- *.
+    leibniz (Map.Sorted.Law.mapping.search stretch &v (reached &u &g)) in |- *.
     match (Map.Sorted.find &v (reached &u &g)) with | | p end.
     - simpl Option.map in |- *.
       divide et impera.
@@ -5642,12 +5636,12 @@ Proof.
     ipso (modus aequans &same, (modus aequans (distances.failure &u &v &g), &n)).
 Qed.
 
-End shortest. (* Graph.Directed.paths.shortest *)
+End shortest. (* Graph.Directed.Law.paths.shortest *)
 
-Module longest. (* Graph.Directed.paths.longest *)
+Module longest. (* Graph.Directed.Law.paths.longest *)
 
 (* What [chain] answers along a topological order, from no walk at all. *)
-(* Graph.Directed.paths.longest.start *)
+(* Graph.Directed.Law.paths.longest.start *)
 Local Lemma start
   : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (order : List K),
       Topological order g ->
@@ -5688,7 +5682,7 @@ Proof.
       &entries &longest).
 Qed.
 
-(* Graph.Directed.paths.longest.soundness *)
+(* Graph.Directed.Law.paths.longest.soundness *)
 Theorem soundness
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (g : Directed compare) (l : List K),
@@ -5702,7 +5696,7 @@ Proof.
   - let proof e'
       : Some (List.reverse (tallest (chain &g &order List.Nil) List.Nil)) = Some &l
       := &e.
-    leibniz <- (Option.some.injectivity &e') in |- *.
+    leibniz <- (Option.Law.some.injectivity &e') in |- *.
     let proof t := sorting.topological.soundness &g &order &s.
     match (paths.longest.start &g &order &t) with | backs _ end.
     match (lengthening.tallness (chain &g &order List.Nil) List.Nil) with | first _ end.
@@ -5713,7 +5707,7 @@ Proof.
         : Back
             (List.reverse (List.reverse (tallest (chain &g &order List.Nil) List.Nil))) &g.
       {
-        leibniz (List.reversal.involution (tallest (chain &g &order List.Nil) List.Nil)) in |- *.
+        leibniz (List.Law.reversal.involution (tallest (chain &g &order List.Nil) List.Nil)) in |- *.
         ipso (&backs (tallest (chain &g &order List.Nil) List.Nil) &inside).
       }
       ipso
@@ -5722,7 +5716,7 @@ Proof.
           &b).
 Qed.
 
-(* Graph.Directed.paths.longest.maximality *)
+(* Graph.Directed.Law.paths.longest.maximality *)
 Theorem maximality
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (g : Directed compare) (l : List K) (l' : List K),
@@ -5736,7 +5730,7 @@ Proof.
   - let proof e'
       : Some (List.reverse (tallest (chain &g &order List.Nil) List.Nil)) = Some &l
       := &e.
-    leibniz <- (Option.some.injectivity &e') in |- *.
+    leibniz <- (Option.Law.some.injectivity &e') in |- *.
     leibniz (walking.length (tallest (chain &g &order List.Nil) List.Nil)) in |- *.
     let proof t := sorting.topological.soundness &g &order &s.
     let proof t' := &t.
@@ -5748,15 +5742,15 @@ Proof.
     match &l' with | | y l'' end.
     + ipso
         (modus aequans
-          (Nat0.Fast.conversion.reflexive.order Nat0.Fast.Zero
+          (Nat0.Fast.Law.conversion.reflexive.order Nat0.Fast.Zero
             (List.length (tallest (chain &g &order List.Nil) List.Nil))),
-          (Nat0.order.bottom _)).
+          (Nat0.Law.order.bottom _)).
     + lemma final : forsome (v : &K), List.last (&y :: &l'')%list = Some v.
       {
         leibniz (walking.last (&y :: &l'')%list) in |- *.
         lemma re : List.reverse (&y :: &l'')%list = (List.reverse &l'' ++ &y :: [])%list.
         {
-          ipso (List.appending.specification (List.reverse &l'') &y).
+          ipso (List.Law.appending.specification (List.reverse &l'') &y).
         }
         leibniz &re in |- *.
         match (List.reverse &l'') with | | z m end.
@@ -5774,7 +5768,7 @@ Proof.
         match (List.reverse (&y :: &l'')%list) with | | v' r' end |- er.
         - ex &hr quodlibet.
         - match &br with | cv' _ end.
-          leibniz (Option.some.injectivity &hr) in &cv'.
+          leibniz (Option.Law.some.injectivity &hr) in &cv'.
           ipso &cv'.
       }
       match (&entries &v (modus aequans (&covered &v), &cv)) with | introduction q h end.
@@ -5797,12 +5791,12 @@ Proof.
       leibniz (walking.length (&y :: &l'')%list) in &below.
       ipso
         (modus aequans
-          (Nat0.Fast.conversion.reflexive.order (List.length (&y :: &l'')%list)
+          (Nat0.Fast.Law.conversion.reflexive.order (List.length (&y :: &l'')%list)
             (List.length (tallest (chain &g &order List.Nil) List.Nil))),
           &below).
 Qed.
 
-(* Graph.Directed.paths.longest.failure *)
+(* Graph.Directed.Law.paths.longest.failure *)
 Theorem failure
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (g : Directed compare),
@@ -5833,9 +5827,29 @@ Proof.
     ipso (modus aequans &same, (modus aequans (sorting.topological.failure &g), &n)).
 Qed.
 
-End longest. (* Graph.Directed.paths.longest *)
+End longest. (* Graph.Directed.Law.paths.longest *)
 
-End paths. (* Graph.Directed.paths *)
+End paths. (* Graph.Directed.Law.paths *)
+
+End Law2. (* Graph.Directed.Law *)
+Import Law2.
+
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Graph.Directed.Law2.membership.reflection) :: known ().
+
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Graph.Directed.Law2.adjacency.reflection) :: known ().
+
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Graph.Directed.Law2.equivalence.reflection) :: known ().
+
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Graph.Directed.Law2.reachability.reflection) :: known ().
+
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Graph.Directed.Law2.acyclicity.reflection) :: known ().
+
+Module Law := Law1 <+ Law2. (* Graph.Directed.Law *)
 
 End Directed. (* Graph.Directed *)
 
@@ -5862,8 +5876,8 @@ Instance Graph_Directed_Equivalent_equivalence
       Equivalence (@Graph.Directed.Equivalent K compare) :=
   fun {K : Type} {compare : K -> K -> Comparison} .
     ({| Equivalence.reflexivity :=
-          {| Reflexive.reflexivity := Graph.Directed.equivalence.reflexivity |}
+          {| Reflexive.reflexivity := Graph.Directed.Law.equivalence.reflexivity |}
       ; Equivalence.symmetry :=
-          {| Symmetric.symmetry := Graph.Directed.equivalence.symmetry |}
+          {| Symmetric.symmetry := Graph.Directed.Law.equivalence.symmetry |}
       ; Equivalence.transitivity :=
-          {| Transitive.transitivity := Graph.Directed.equivalence.transitivity |} |}).
+          {| Transitive.transitivity := Graph.Directed.Law.equivalence.transitivity |} |}).

@@ -10,15 +10,15 @@ Example coding_text_all_delivers_literal_byte
 
 Example coding_text_all_delivers_literal_byte_conversion_section
   : forall (b : Byte), Byte.convert.from.literal.byte (Byte.convert.into.literal.byte b) = b
-  := Byte.conversion.literal.byte.section.
+  := Byte.Law.conversion.literal.byte.section.
 
 Example coding_text_all_delivers_literal_byte_conversion_retraction
   : forall (s : Literal.Byte), Byte.convert.into.literal.byte (Byte.convert.from.literal.byte s) = s
-  := Byte.conversion.literal.byte.retraction.
+  := Byte.Law.conversion.literal.byte.retraction.
 
 Example coding_text_all_delivers_literal_byte_conversion_mapping_section
   : forall (l : List Byte), List.map Byte.convert.from.literal.byte (List.map Byte.convert.into.literal.byte l) = l
-  := Byte.conversion.literal.byte.mapping.section.
+  := Byte.Law.conversion.literal.byte.mapping.section.
 
 Example coding_text_all_computes_literal_byte_convert_into_byte
   : Byte.convert.from.literal.byte Literal.Byte.x41 = 0x41%byte
@@ -39,15 +39,15 @@ Example coding_text_all_delivers_ascii
 
 Example coding_text_all_delivers_ascii_conversion_retraction
   : forall (b : Byte), Ascii.convert.into.byte (Ascii.convert.from.byte b) = b
-  := Ascii.conversion.byte.retraction.
+  := Ascii.Law.conversion.byte.retraction.
 
 Example coding_text_all_delivers_ascii_conversion_section
   : forall (c : Ascii), Ascii.convert.from.byte (Ascii.convert.into.byte c) = c
-  := Ascii.conversion.byte.section.
+  := Ascii.Law.conversion.byte.section.
 
 Example coding_text_all_delivers_ascii_literal_bytes_section
   : forall (c : Ascii), Ascii.convert.from.literal.bytes (Ascii.convert.into.literal.bytes c) = Some c
-  := Ascii.conversion.literal.bytes.section.
+  := Ascii.Law.conversion.literal.bytes.section.
 
 Example coding_text_all_reads_ascii_literal
   : Ascii.convert.into.byte "A"%ac = 0x41%byte
@@ -90,26 +90,26 @@ Example coding_text_all_refuses_ascii_malformed
 
 Example coding_text_all_delivers_ascii_conversion_u8_injectivity
   : forall (x : Ascii) (y : Ascii), Ascii.convert.into.u8 x = Ascii.convert.into.u8 y -> x = y
-  := @Ascii.conversion.u8.injectivity.
+  := @Ascii.Law.conversion.u8.injectivity.
 
 Example coding_text_all_delivers_ascii_order_transitivity
   : forall (x : Ascii) (y : Ascii) (z : Ascii), (x < y)%ac -> (y < z)%ac -> (x < z)%ac
-  := @Ascii.order.strict.transitivity.
+  := @Ascii.Law.order.strict.transitivity.
 
 Example coding_text_all_delivers_ascii_comparison_specification
   : forall (x : Ascii) (y : Ascii),
       (Ascii.compare x y = Comparison.Less <-> (x < y)%ac)
       /\ (Ascii.compare x y = Comparison.Equal <-> x = y)
-  := Ascii.comparison.specification.
+  := Ascii.Law.comparison.specification.
 
 Example coding_text_all_delivers_ascii_comparison_antisymmetry
   : forall (x : Ascii) (y : Ascii),
       Ascii.compare x y = Comparison.transpose (Ascii.compare y x)
-  := Ascii.comparison.antisymmetry.
+  := Ascii.Law.comparison.antisymmetry.
 
 Example coding_text_all_delivers_ascii_ordered
   : forall (x : Ascii) (y : Ascii), (x < y)%ac \/ x = y \/ (y < x)%ac
-  := Ordered.order.strict.trichotomy.
+  := Ordered.Law.order.strict.trichotomy.
 
 Example coding_text_all_computes_ascii_convert_into_u8
   : Ascii.convert.into.u8 "A"%ac = U8.convert.from.bits 0x41%byte
@@ -129,67 +129,67 @@ Example coding_text_all_delivers_ascii_digit_specification
   : forall (c : Ascii),
       Ascii.test.digit c = true
       <-> (Ascii.convert.from.byte 0x30%byte <= c /\ c <= Ascii.convert.from.byte 0x39%byte)%ac
-  := Ascii.classification.digit.specification.
+  := Ascii.Law.classification.digit.specification.
 
 Example coding_text_all_delivers_ascii_upper_specification
   : forall (c : Ascii),
       Ascii.test.en.upper c = true
       <-> (Ascii.convert.from.byte 0x41%byte <= c /\ c <= Ascii.convert.from.byte 0x5a%byte)%ac
-  := Ascii.classification.upper.specification.
+  := Ascii.Law.classification.upper.specification.
 
 Example coding_text_all_delivers_ascii_lower_specification
   : forall (c : Ascii),
       Ascii.test.en.lower c = true
       <-> (Ascii.convert.from.byte 0x61%byte <= c /\ c <= Ascii.convert.from.byte 0x7a%byte)%ac
-  := Ascii.classification.lower.specification.
+  := Ascii.Law.classification.lower.specification.
 
 Example coding_text_all_delivers_ascii_letter_specification
   : forall (c : Ascii),
       Ascii.test.en.letter c = true <-> Ascii.test.en.upper c = true \/ Ascii.test.en.lower c = true
-  := Ascii.classification.letter.specification.
+  := Ascii.Law.classification.letter.specification.
 
 Example coding_text_all_delivers_ascii_whitespace_specification
   : forall (c : Ascii),
       Ascii.test.whitespace c = true
       <-> c = Ascii.convert.from.byte 0x20%byte
           \/ (Ascii.convert.from.byte 0x09%byte <= c /\ c <= Ascii.convert.from.byte 0x0d%byte)%ac
-  := Ascii.classification.whitespace.specification.
+  := Ascii.Law.classification.whitespace.specification.
 
 Example coding_text_all_delivers_ascii_exclusion
   : forall (c : Ascii), Bool.and (Ascii.test.en.upper c) (Ascii.test.en.lower c) = false
-  := Ascii.classification.exclusion.
+  := Ascii.Law.classification.exclusion.
 
 Example coding_text_all_delivers_ascii_casing_en_upper_invariance
   : forall (c : Ascii), Ascii.test.en.lower c = false -> Ascii.case.en.upper c = c
-  := Ascii.casing.en.upper.invariance.
+  := Ascii.Law.casing.en.upper.invariance.
 
 Example coding_text_all_delivers_ascii_casing_en_upper_idempotence
   : forall (c : Ascii), Ascii.case.en.upper (Ascii.case.en.upper c) = Ascii.case.en.upper c
-  := Ascii.casing.en.upper.idempotence.
+  := Ascii.Law.casing.en.upper.idempotence.
 
 Example coding_text_all_delivers_ascii_casing_en_upper_absorption
   : forall (c : Ascii), Ascii.case.en.upper (Ascii.case.en.lower c) = Ascii.case.en.upper c
-  := Ascii.casing.en.upper.absorption.
+  := Ascii.Law.casing.en.upper.absorption.
 
 Example coding_text_all_delivers_ascii_casing_en_upper_inversion
   : forall (c : Ascii), Ascii.test.en.upper c = true -> Ascii.case.en.upper (Ascii.case.en.lower c) = c
-  := Ascii.casing.en.upper.inversion.lower.
+  := Ascii.Law.casing.en.upper.inversion.lower.
 
 Example coding_text_all_delivers_ascii_casing_en_lower_invariance
   : forall (c : Ascii), Ascii.test.en.upper c = false -> Ascii.case.en.lower c = c
-  := Ascii.casing.en.lower.invariance.
+  := Ascii.Law.casing.en.lower.invariance.
 
 Example coding_text_all_delivers_ascii_casing_en_lower_idempotence
   : forall (c : Ascii), Ascii.case.en.lower (Ascii.case.en.lower c) = Ascii.case.en.lower c
-  := Ascii.casing.en.lower.idempotence.
+  := Ascii.Law.casing.en.lower.idempotence.
 
 Example coding_text_all_delivers_ascii_casing_en_lower_absorption
   : forall (c : Ascii), Ascii.case.en.lower (Ascii.case.en.upper c) = Ascii.case.en.lower c
-  := Ascii.casing.en.lower.absorption.
+  := Ascii.Law.casing.en.lower.absorption.
 
 Example coding_text_all_delivers_ascii_casing_en_lower_inversion
   : forall (c : Ascii), Ascii.test.en.lower c = true -> Ascii.case.en.lower (Ascii.case.en.upper c) = c
-  := Ascii.casing.en.lower.inversion.upper.
+  := Ascii.Law.casing.en.lower.inversion.upper.
 
 Example coding_text_all_computes_ascii_classes
   : Ascii.test.digit "7"%ac = true
@@ -220,15 +220,15 @@ Example coding_text_all_delivers_ascii_string
 
 Example coding_text_all_delivers_ascii_string_conversion_retraction
   : forall (l : List Ascii), Ascii.String.convert.into.list (Ascii.String.convert.from.list l) = l
-  := Ascii.String.conversion.list.retraction.
+  := Ascii.String.Law.conversion.list.retraction.
 
 Example coding_text_all_delivers_ascii_string_conversion_section
   : forall (s : Ascii.String), Ascii.String.convert.from.list (Ascii.String.convert.into.list s) = s
-  := Ascii.String.conversion.list.section.
+  := Ascii.String.Law.conversion.list.section.
 
 Example coding_text_all_delivers_ascii_string_literal_bytes_section
   : forall (s : Ascii.String), Ascii.String.convert.from.literal.bytes (Ascii.String.convert.into.literal.bytes s) = Some s
-  := Ascii.String.conversion.literal.bytes.section.
+  := Ascii.String.Law.conversion.literal.bytes.section.
 
 Example coding_text_all_computes_ascii_string_convert_from_dec
   : Ascii.String.convert.from.dec (Nat0.Fast.convert.into.dec 1100%nat0_fast) = "12"%a
@@ -238,20 +238,20 @@ Example coding_text_all_computes_ascii_string_convert_from_dec
 Example coding_text_all_delivers_ascii_string_conversion_dec_injectivity
   : forall {d1 : Literal.DEC.Unsigned} {d2 : Literal.DEC.Unsigned},
       Ascii.String.convert.from.dec d1 = Ascii.String.convert.from.dec d2 -> d1 = d2
-  := @Ascii.String.conversion.dec.injectivity.
+  := @Ascii.String.Law.conversion.dec.injectivity.
 
 Example coding_text_all_delivers_ascii_string_concatenation_associativity
   : forall (s : Ascii.String) (t : Ascii.String) (u : Ascii.String), ((s ++ t) ++ u = s ++ (t ++ u))%a
-  := Ascii.String.concatenation.associativity.
+  := Ascii.String.Law.concatenation.associativity.
 
 Example coding_text_all_delivers_ascii_string_concatenation_identity
   : forall (s : Ascii.String), ((Ascii.String.empty ++ s = s) /\ (s ++ Ascii.String.empty = s))%a
-  := Ascii.String.concatenation.identity.
+  := Ascii.String.Law.concatenation.identity.
 
 Example coding_text_all_delivers_ascii_string_length_additivity
   : forall (s : Ascii.String) (t : Ascii.String),
       Ascii.String.length (s ++ t)%a = (Ascii.String.length s + Ascii.String.length t)%nat0_fast
-  := Ascii.String.length.additivity.over.concatenation.
+  := Ascii.String.Law.length.additivity.over.concatenation.
 
 Example coding_text_all_delivers_ascii_string_contains
   : forall (c : Ascii) (s : Ascii.String),
@@ -274,7 +274,7 @@ Example coding_text_all_computes_ascii_string_iterable
 Example coding_text_all_delivers_ascii_string_iteration_specification
   : forall (s : Ascii.String),
       List.convert.from.iterator (Iterable.seed s) = Ascii.String.convert.into.list s
-  := Ascii.String.iteration.specification.
+  := Ascii.String.Law.iteration.specification.
 
 Example coding_text_all_delivers_ascii_string_membership_notation
   : ("abc"%a contains_member "b"%ac)%container.
@@ -286,21 +286,21 @@ Qed.
 
 Example coding_text_all_delivers_ascii_string_casing_en_upper_length
   : forall (s : Ascii.String), Ascii.String.length (Ascii.String.case.en.upper s) = Ascii.String.length s
-  := Ascii.String.casing.en.upper.preservation.length.
+  := Ascii.String.Law.casing.en.upper.preservation.length.
 
 Example coding_text_all_delivers_ascii_string_casing_en_upper_distributivity
   : forall (s : Ascii.String) (t : Ascii.String),
       (Ascii.String.case.en.upper (s ++ t) = Ascii.String.case.en.upper s ++ Ascii.String.case.en.upper t)%a
-  := Ascii.String.casing.en.upper.distributivity.over.concatenation.
+  := Ascii.String.Law.casing.en.upper.distributivity.over.concatenation.
 
 Example coding_text_all_delivers_ascii_string_casing_en_lower_length
   : forall (s : Ascii.String), Ascii.String.length (Ascii.String.case.en.lower s) = Ascii.String.length s
-  := Ascii.String.casing.en.lower.preservation.length.
+  := Ascii.String.Law.casing.en.lower.preservation.length.
 
 Example coding_text_all_delivers_ascii_string_casing_en_lower_distributivity
   : forall (s : Ascii.String) (t : Ascii.String),
       (Ascii.String.case.en.lower (s ++ t) = Ascii.String.case.en.lower s ++ Ascii.String.case.en.lower t)%a
-  := Ascii.String.casing.en.lower.distributivity.over.concatenation.
+  := Ascii.String.Law.casing.en.lower.distributivity.over.concatenation.
 
 Example coding_text_all_computes_ascii_string_case
   : Ascii.String.case.en.upper "Hello, World"%a = "HELLO, WORLD"%a
@@ -310,27 +310,27 @@ Example coding_text_all_computes_ascii_string_case
 Example coding_text_all_delivers_ascii_string_indexing_specification
   : forall (s : Ascii.String) (i : Nat0.Fast),
       (forsome (c : Ascii), Ascii.String.get s i = Some c) <-> (i < Ascii.String.length s)%nat0_fast
-  := Ascii.String.indexing.specification.
+  := Ascii.String.Law.indexing.specification.
 
 Example coding_text_all_delivers_ascii_string_indexing_left
   : forall (s : Ascii.String) (t : Ascii.String) (i : Nat0.Fast),
       (i < Ascii.String.length s)%nat0_fast -> Ascii.String.get (s ++ t)%a i = Ascii.String.get s i
-  := Ascii.String.indexing.left.invariance.
+  := Ascii.String.Law.indexing.left.invariance.
 
 Example coding_text_all_delivers_ascii_string_indexing_right
   : forall (s : Ascii.String) (t : Ascii.String) (i : Nat0.Fast),
       Ascii.String.get (s ++ t)%a (Ascii.String.length s + i)%nat0_fast = Ascii.String.get t i
-  := Ascii.String.indexing.right.translation.
+  := Ascii.String.Law.indexing.right.translation.
 
 Example coding_text_all_delivers_ascii_string_substring_identity
   : forall (s : Ascii.String), Ascii.String.substring s Nat0.Fast.Zero (Ascii.String.length s) = s
-  := Ascii.String.substring.identity.
+  := Ascii.String.Law.substring.identity.
 
 Example coding_text_all_delivers_ascii_string_substring_length
   : forall (s : Ascii.String) (start : Nat0.Fast) (len : Nat0.Fast),
       Ascii.String.length (Ascii.String.substring s start len)
       = Nat0.Fast.min len (Nat0.Fast.sub.saturating (Ascii.String.length s) start)
-  := Ascii.String.substring.length.
+  := Ascii.String.Law.substring.length.
 
 Example coding_text_all_computes_ascii_string_get
   : Ascii.String.get "abc"%a 1%nat0_fast_decimal = Some "b"%ac
@@ -339,23 +339,23 @@ Example coding_text_all_computes_ascii_string_get
 
 Example coding_text_all_delivers_ascii_string_order_transitivity
   : forall (s : Ascii.String) (t : Ascii.String) (u : Ascii.String), (s < t -> t < u -> s < u)%a
-  := @Ascii.String.order.strict.transitivity.
+  := @Ascii.String.Law.order.strict.transitivity.
 
 Example coding_text_all_delivers_ascii_string_comparison_specification
   : forall (s : Ascii.String) (t : Ascii.String),
       (Ascii.String.compare s t = Comparison.Less <-> (s < t)%a)
       /\ (Ascii.String.compare s t = Comparison.Equal <-> s = t)
-  := Ascii.String.comparison.specification.
+  := Ascii.String.Law.comparison.specification.
 
 Example coding_text_all_delivers_ascii_string_comparison_antisymmetry
   : forall (s : Ascii.String) (t : Ascii.String),
       Ascii.String.compare s t = Comparison.transpose (Ascii.String.compare t s)
-  := Ascii.String.comparison.antisymmetry.
+  := Ascii.String.Law.comparison.antisymmetry.
 
 Example coding_text_all_delivers_ascii_string_ordered
   : forall (s : Ascii.String) (t : Ascii.String),
       (s < t \/ s = t \/ t < s)%a
-  := Ordered.order.strict.trichotomy.
+  := Ordered.Law.order.strict.trichotomy.
 
 Example coding_text_all_computes_ascii_string_compare
   : Ascii.String.compare "Apple"%a "apple"%a = Comparison.Less
@@ -426,19 +426,19 @@ Example coding_text_all_delivers_utf8
 
 Example coding_text_all_delivers_utf8_bytes_section
   : forall (c : Utf8), Utf8.convert.from.bytes (Utf8.convert.into.bytes c) = Some c
-  := Utf8.conversion.bytes.section.
+  := Utf8.Law.conversion.bytes.section.
 
 Example coding_text_all_delivers_utf8_bytes_inversion
   : forall (l : List Byte) (c : Utf8), Utf8.convert.from.bytes l = Some c -> Utf8.convert.into.bytes c = l
-  := Utf8.conversion.bytes.inversion.
+  := Utf8.Law.conversion.bytes.inversion.
 
 Example coding_text_all_delivers_utf8_bytes_injectivity
   : forall (c : Utf8) (d : Utf8), Utf8.convert.into.bytes c = Utf8.convert.into.bytes d -> c = d
-  := @Utf8.conversion.bytes.injectivity.
+  := @Utf8.Law.conversion.bytes.injectivity.
 
 Example coding_text_all_delivers_utf8_literal_bytes_section
   : forall (c : Utf8), Utf8.convert.from.literal.bytes (Utf8.convert.into.literal.bytes c) = Some c
-  := Utf8.conversion.literal.bytes.section.
+  := Utf8.Law.conversion.literal.bytes.section.
 
 Example coding_text_all_reads_utf8_literal
   : Utf8.convert.into.bytes "A"%utf8c = (0x41%byte :: [])%list
@@ -536,41 +536,41 @@ Example coding_text_all_delivers_utf8_string
 
 Example coding_text_all_delivers_utf8_string_conversion_retraction
   : forall (l : List Utf8), Utf8.String.convert.into.list (Utf8.String.convert.from.list l) = l
-  := Utf8.String.conversion.list.retraction.
+  := Utf8.String.Law.conversion.list.retraction.
 
 Example coding_text_all_delivers_utf8_string_conversion_section
   : forall (s : Utf8.String), Utf8.String.convert.from.list (Utf8.String.convert.into.list s) = s
-  := Utf8.String.conversion.list.section.
+  := Utf8.String.Law.conversion.list.section.
 
 Example coding_text_all_delivers_utf8_string_bytes_section
   : forall (s : Utf8.String), Utf8.String.convert.from.bytes (Utf8.String.convert.into.bytes s) = Some s
-  := Utf8.String.conversion.bytes.section.
+  := Utf8.String.Law.conversion.bytes.section.
 
 Example coding_text_all_delivers_utf8_string_bytes_injectivity
   : forall (s : Utf8.String) (t : Utf8.String), Utf8.String.convert.into.bytes s = Utf8.String.convert.into.bytes t -> s = t
-  := @Utf8.String.conversion.bytes.injectivity.
+  := @Utf8.String.Law.conversion.bytes.injectivity.
 
 Example coding_text_all_delivers_utf8_string_literal_bytes_section
   : forall (s : Utf8.String), Utf8.String.convert.from.literal.bytes (Utf8.String.convert.into.literal.bytes s) = Some s
-  := Utf8.String.conversion.literal.bytes.section.
+  := Utf8.String.Law.conversion.literal.bytes.section.
 
 Example coding_text_all_delivers_utf8_string_conversion_dec_injectivity
   : forall {d1 : Literal.DEC.Unsigned} {d2 : Literal.DEC.Unsigned},
       Utf8.String.convert.from.dec d1 = Utf8.String.convert.from.dec d2 -> d1 = d2
-  := @Utf8.String.conversion.dec.injectivity.
+  := @Utf8.String.Law.conversion.dec.injectivity.
 
 Example coding_text_all_delivers_utf8_string_concatenation_associativity
   : forall (s : Utf8.String) (t : Utf8.String) (u : Utf8.String), ((s ++ t) ++ u = s ++ (t ++ u))%utf8
-  := Utf8.String.concatenation.associativity.
+  := Utf8.String.Law.concatenation.associativity.
 
 Example coding_text_all_delivers_utf8_string_concatenation_identity
   : forall (s : Utf8.String), ((Utf8.String.empty ++ s = s) /\ (s ++ Utf8.String.empty = s))%utf8
-  := Utf8.String.concatenation.identity.
+  := Utf8.String.Law.concatenation.identity.
 
 Example coding_text_all_delivers_utf8_string_length_additivity
   : forall (s : Utf8.String) (t : Utf8.String),
       Utf8.String.length (s ++ t)%utf8 = (Utf8.String.length s + Utf8.String.length t)%nat0_fast
-  := Utf8.String.length.additivity.over.concatenation.
+  := Utf8.String.Law.length.additivity.over.concatenation.
 
 Example coding_text_all_delivers_utf8_string_contains
   : forall (c : Utf8) (s : Utf8.String),
@@ -593,7 +593,7 @@ Example coding_text_all_computes_utf8_string_iterable
 Example coding_text_all_delivers_utf8_string_iteration_specification
   : forall (s : Utf8.String),
       List.convert.from.iterator (Iterable.seed s) = Utf8.String.convert.into.list s
-  := Utf8.String.iteration.specification.
+  := Utf8.String.Law.iteration.specification.
 
 Example coding_text_all_delivers_utf8_string_membership_notation
   : ("abc"%utf8 contains_member "b"%utf8c)%container.
@@ -667,11 +667,11 @@ Example coding_text_all_refuses_utf8_string_overlong
 
 Example coding_text_all_delivers_utf8_ascii_retraction
   : forall (a : Ascii), Utf8.convert.into.ascii (Utf8.convert.from.ascii a) = Some a
-  := Utf8.conversion.ascii.retraction.
+  := Utf8.Law.conversion.ascii.retraction.
 
 Example coding_text_all_delivers_utf8_ascii_inversion
   : forall (c : Utf8) (a : Ascii), Utf8.convert.into.ascii c = Some a -> Utf8.convert.from.ascii a = c
-  := Utf8.conversion.ascii.inversion.
+  := Utf8.Law.conversion.ascii.inversion.
 
 Example coding_text_all_computes_utf8_convert_from_ascii
   : Utf8.convert.from.ascii "A"%ac = "A"%utf8c
@@ -690,16 +690,16 @@ Example coding_text_all_refuses_utf8_convert_into_ascii_beyond_latin1
 
 Example coding_text_all_delivers_utf8_string_ascii_string_retraction
   : forall (s : Ascii.String), Utf8.String.convert.into.ascii.string (Utf8.String.convert.from.ascii.string s) = Some s
-  := Utf8.String.conversion.ascii.string.retraction.
+  := Utf8.String.Law.conversion.ascii.string.retraction.
 
 Example coding_text_all_delivers_utf8_string_ascii_string_inversion
   : forall (t : Utf8.String) (s : Ascii.String),
       Utf8.String.convert.into.ascii.string t = Some s -> Utf8.String.convert.from.ascii.string s = t
-  := Utf8.String.conversion.ascii.string.inversion.
+  := Utf8.String.Law.conversion.ascii.string.inversion.
 
 Example coding_text_all_delivers_utf8_string_ascii_string_length
   : forall (s : Ascii.String), Utf8.String.length (Utf8.String.convert.from.ascii.string s) = Ascii.String.length s
-  := Utf8.String.conversion.ascii.string.preservation.length.
+  := Utf8.String.Law.conversion.ascii.string.preservation.length.
 
 Example coding_text_all_computes_utf8_string_convert_from_ascii_string
   : Utf8.String.convert.from.ascii.string "ab"%a = "ab"%utf8
@@ -721,23 +721,23 @@ Example coding_text_all_refuses_utf8_string_convert_into_ascii_string_beyond_lat
 
 Example coding_text_all_delivers_utf8_conversion_u32_encoding
   : forall (c : Utf8), Utf8.encode (Utf8.convert.into.u32 c) = Utf8.convert.into.bytes c
-  := Utf8.conversion.u32.encoding.
+  := Utf8.Law.conversion.u32.encoding.
 
 Example coding_text_all_delivers_utf8_conversion_u32_decoding
   : forall (u : U32), ~ (Utf8.encode u = []%list) -> Utf8.decode (Utf8.encode u) = u
-  := Utf8.conversion.u32.decoding.
+  := Utf8.Law.conversion.u32.decoding.
 
 Example coding_text_all_delivers_utf8_conversion_u32_section
   : forall (c : Utf8), Utf8.convert.from.u32 (Utf8.convert.into.u32 c) = Some c
-  := Utf8.conversion.u32.section.
+  := Utf8.Law.conversion.u32.section.
 
 Example coding_text_all_delivers_utf8_conversion_u32_inversion
   : forall (u : U32) (c : Utf8), Utf8.convert.from.u32 u = Some c -> Utf8.convert.into.u32 c = u
-  := Utf8.conversion.u32.inversion.
+  := Utf8.Law.conversion.u32.inversion.
 
 Example coding_text_all_delivers_utf8_conversion_u32_injectivity
   : forall (c : Utf8) (d : Utf8), Utf8.convert.into.u32 c = Utf8.convert.into.u32 d -> c = d
-  := @Utf8.conversion.u32.injectivity.
+  := @Utf8.Law.conversion.u32.injectivity.
 
 Example coding_text_all_computes_utf8_convert_into_u32
   : Utf8.convert.into.u32 "A"%utf8c = 0x41%u32
@@ -767,21 +767,21 @@ Example coding_text_all_refuses_utf8_convert_from_u32_beyond_last
 
 Example coding_text_all_delivers_utf8_order_transitivity
   : forall (x : Utf8) (y : Utf8) (z : Utf8), (x < y)%utf8c -> (y < z)%utf8c -> (x < z)%utf8c
-  := @Utf8.order.strict.transitivity.
+  := @Utf8.Law.order.strict.transitivity.
 
 Example coding_text_all_delivers_utf8_comparison_specification
   : forall (x : Utf8) (y : Utf8),
       (Utf8.compare x y = Comparison.Less <-> (x < y)%utf8c)
       /\ (Utf8.compare x y = Comparison.Equal <-> x = y)
-  := Utf8.comparison.specification.
+  := Utf8.Law.comparison.specification.
 
 Example coding_text_all_delivers_utf8_comparison_antisymmetry
   : forall (x : Utf8) (y : Utf8), Utf8.compare x y = Comparison.transpose (Utf8.compare y x)
-  := Utf8.comparison.antisymmetry.
+  := Utf8.Law.comparison.antisymmetry.
 
 Example coding_text_all_delivers_utf8_ordered
   : forall (x : Utf8) (y : Utf8), (x < y)%utf8c \/ x = y \/ (y < x)%utf8c
-  := Ordered.order.strict.trichotomy.
+  := Ordered.Law.order.strict.trichotomy.
 
 Example coding_text_all_computes_utf8_compare
   : Utf8.compare "A"%utf8c "a"%utf8c = Comparison.Less
@@ -797,83 +797,83 @@ Example coding_text_all_delivers_utf8_digit_specification
   : forall (c : Utf8),
       Utf8.test.digit c = true
       <-> (Utf8.OneByte 0x30%byte I <= c /\ c <= Utf8.OneByte 0x39%byte I)%utf8c
-  := Utf8.classification.digit.specification.
+  := Utf8.Law.classification.digit.specification.
 
 Example coding_text_all_delivers_utf8_upper_specification
   : forall (c : Utf8),
       Utf8.test.en.upper c = true
       <-> (Utf8.OneByte 0x41%byte I <= c /\ c <= Utf8.OneByte 0x5a%byte I)%utf8c
-  := Utf8.classification.upper.specification.
+  := Utf8.Law.classification.upper.specification.
 
 Example coding_text_all_delivers_utf8_lower_specification
   : forall (c : Utf8),
       Utf8.test.en.lower c = true
       <-> (Utf8.OneByte 0x61%byte I <= c /\ c <= Utf8.OneByte 0x7a%byte I)%utf8c
-  := Utf8.classification.lower.specification.
+  := Utf8.Law.classification.lower.specification.
 
 Example coding_text_all_delivers_utf8_letter_specification
   : forall (c : Utf8),
       Utf8.test.en.letter c = true <-> Utf8.test.en.upper c = true \/ Utf8.test.en.lower c = true
-  := Utf8.classification.letter.specification.
+  := Utf8.Law.classification.letter.specification.
 
 Example coding_text_all_delivers_utf8_whitespace_specification
   : forall (c : Utf8),
       Utf8.test.whitespace c = true
       <-> c = Utf8.OneByte 0x20%byte I
         \/ (Utf8.OneByte 0x09%byte I <= c /\ c <= Utf8.OneByte 0x0d%byte I)%utf8c
-  := Utf8.classification.whitespace.specification.
+  := Utf8.Law.classification.whitespace.specification.
 
 Example coding_text_all_delivers_utf8_exclusion
   : forall (c : Utf8), Bool.and (Utf8.test.en.upper c) (Utf8.test.en.lower c) = false
-  := Utf8.classification.exclusion.
+  := Utf8.Law.classification.exclusion.
 
 Example coding_text_all_delivers_utf8_ascii_classification_upper
   : forall (a : Ascii), Utf8.test.en.upper (Utf8.convert.from.ascii a) = Ascii.test.en.upper a
-  := Utf8.conversion.ascii.classification.upper.
+  := Utf8.Law.conversion.ascii.classification.upper.
 
 Example coding_text_all_delivers_utf8_ascii_classification_lower
   : forall (a : Ascii), Utf8.test.en.lower (Utf8.convert.from.ascii a) = Ascii.test.en.lower a
-  := Utf8.conversion.ascii.classification.lower.
+  := Utf8.Law.conversion.ascii.classification.lower.
 
 Example coding_text_all_delivers_utf8_ascii_casing_en_upper
   : forall (a : Ascii), Utf8.case.en.upper (Utf8.convert.from.ascii a) = Utf8.convert.from.ascii (Ascii.case.en.upper a)
-  := Utf8.conversion.ascii.casing.en.upper.
+  := Utf8.Law.conversion.ascii.casing.en.upper.
 
 Example coding_text_all_delivers_utf8_ascii_casing_en_lower
   : forall (a : Ascii), Utf8.case.en.lower (Utf8.convert.from.ascii a) = Utf8.convert.from.ascii (Ascii.case.en.lower a)
-  := Utf8.conversion.ascii.casing.en.lower.
+  := Utf8.Law.conversion.ascii.casing.en.lower.
 
 Example coding_text_all_delivers_utf8_casing_en_upper_invariance
   : forall (c : Utf8), Utf8.test.en.lower c = false -> Utf8.case.en.upper c = c
-  := Utf8.casing.en.upper.invariance.
+  := Utf8.Law.casing.en.upper.invariance.
 
 Example coding_text_all_delivers_utf8_casing_en_upper_idempotence
   : forall (c : Utf8), Utf8.case.en.upper (Utf8.case.en.upper c) = Utf8.case.en.upper c
-  := Utf8.casing.en.upper.idempotence.
+  := Utf8.Law.casing.en.upper.idempotence.
 
 Example coding_text_all_delivers_utf8_casing_en_upper_absorption
   : forall (c : Utf8), Utf8.case.en.upper (Utf8.case.en.lower c) = Utf8.case.en.upper c
-  := Utf8.casing.en.upper.absorption.
+  := Utf8.Law.casing.en.upper.absorption.
 
 Example coding_text_all_delivers_utf8_casing_en_upper_inversion
   : forall (c : Utf8), Utf8.test.en.upper c = true -> Utf8.case.en.upper (Utf8.case.en.lower c) = c
-  := Utf8.casing.en.upper.inversion.lower.
+  := Utf8.Law.casing.en.upper.inversion.lower.
 
 Example coding_text_all_delivers_utf8_casing_en_lower_invariance
   : forall (c : Utf8), Utf8.test.en.upper c = false -> Utf8.case.en.lower c = c
-  := Utf8.casing.en.lower.invariance.
+  := Utf8.Law.casing.en.lower.invariance.
 
 Example coding_text_all_delivers_utf8_casing_en_lower_idempotence
   : forall (c : Utf8), Utf8.case.en.lower (Utf8.case.en.lower c) = Utf8.case.en.lower c
-  := Utf8.casing.en.lower.idempotence.
+  := Utf8.Law.casing.en.lower.idempotence.
 
 Example coding_text_all_delivers_utf8_casing_en_lower_absorption
   : forall (c : Utf8), Utf8.case.en.lower (Utf8.case.en.upper c) = Utf8.case.en.lower c
-  := Utf8.casing.en.lower.absorption.
+  := Utf8.Law.casing.en.lower.absorption.
 
 Example coding_text_all_delivers_utf8_casing_en_lower_inversion
   : forall (c : Utf8), Utf8.test.en.lower c = true -> Utf8.case.en.lower (Utf8.case.en.upper c) = c
-  := Utf8.casing.en.lower.inversion.upper.
+  := Utf8.Law.casing.en.lower.inversion.upper.
 
 Example coding_text_all_computes_utf8_classes
   : Utf8.test.digit "7"%utf8c = true
@@ -898,21 +898,21 @@ Example coding_text_all_computes_utf8_case_beyond_ascii
 
 Example coding_text_all_delivers_utf8_string_casing_en_upper_length
   : forall (s : Utf8.String), Utf8.String.length (Utf8.String.case.en.upper s) = Utf8.String.length s
-  := Utf8.String.casing.en.upper.preservation.length.
+  := Utf8.String.Law.casing.en.upper.preservation.length.
 
 Example coding_text_all_delivers_utf8_string_casing_en_upper_distributivity
   : forall (s : Utf8.String) (t : Utf8.String),
       (Utf8.String.case.en.upper (s ++ t) = Utf8.String.case.en.upper s ++ Utf8.String.case.en.upper t)%utf8
-  := Utf8.String.casing.en.upper.distributivity.over.concatenation.
+  := Utf8.String.Law.casing.en.upper.distributivity.over.concatenation.
 
 Example coding_text_all_delivers_utf8_string_casing_en_lower_length
   : forall (s : Utf8.String), Utf8.String.length (Utf8.String.case.en.lower s) = Utf8.String.length s
-  := Utf8.String.casing.en.lower.preservation.length.
+  := Utf8.String.Law.casing.en.lower.preservation.length.
 
 Example coding_text_all_delivers_utf8_string_casing_en_lower_distributivity
   : forall (s : Utf8.String) (t : Utf8.String),
       (Utf8.String.case.en.lower (s ++ t) = Utf8.String.case.en.lower s ++ Utf8.String.case.en.lower t)%utf8
-  := Utf8.String.casing.en.lower.distributivity.over.concatenation.
+  := Utf8.String.Law.casing.en.lower.distributivity.over.concatenation.
 
 Example coding_text_all_computes_utf8_string_case
   : Utf8.String.case.en.upper "Hello, World"%utf8 = "HELLO, WORLD"%utf8
@@ -928,27 +928,27 @@ Example coding_text_all_computes_utf8_string_case_beyond_ascii
 Example coding_text_all_delivers_utf8_string_indexing_specification
   : forall (s : Utf8.String) (i : Nat0.Fast),
       (forsome (c : Utf8), Utf8.String.get s i = Some c) <-> (i < Utf8.String.length s)%nat0_fast
-  := Utf8.String.indexing.specification.
+  := Utf8.String.Law.indexing.specification.
 
 Example coding_text_all_delivers_utf8_string_indexing_left
   : forall (s : Utf8.String) (t : Utf8.String) (i : Nat0.Fast),
       (i < Utf8.String.length s)%nat0_fast -> Utf8.String.get (s ++ t)%utf8 i = Utf8.String.get s i
-  := Utf8.String.indexing.left.invariance.
+  := Utf8.String.Law.indexing.left.invariance.
 
 Example coding_text_all_delivers_utf8_string_indexing_right
   : forall (s : Utf8.String) (t : Utf8.String) (i : Nat0.Fast),
       Utf8.String.get (s ++ t)%utf8 (Utf8.String.length s + i)%nat0_fast = Utf8.String.get t i
-  := Utf8.String.indexing.right.translation.
+  := Utf8.String.Law.indexing.right.translation.
 
 Example coding_text_all_delivers_utf8_string_substring_identity
   : forall (s : Utf8.String), Utf8.String.substring s Nat0.Fast.Zero (Utf8.String.length s) = s
-  := Utf8.String.substring.identity.
+  := Utf8.String.Law.substring.identity.
 
 Example coding_text_all_delivers_utf8_string_substring_length
   : forall (s : Utf8.String) (start : Nat0.Fast) (len : Nat0.Fast),
       Utf8.String.length (Utf8.String.substring s start len)
       = Nat0.Fast.min len (Nat0.Fast.sub.saturating (Utf8.String.length s) start)
-  := Utf8.String.substring.length.
+  := Utf8.String.Law.substring.length.
 
 Example coding_text_all_computes_utf8_string_get
   : Utf8.String.get
@@ -970,22 +970,22 @@ Example coding_text_all_computes_utf8_string_substring
 
 Example coding_text_all_delivers_utf8_string_order_transitivity
   : forall (s : Utf8.String) (t : Utf8.String) (u : Utf8.String), (s < t -> t < u -> s < u)%utf8
-  := @Utf8.String.order.strict.transitivity.
+  := @Utf8.String.Law.order.strict.transitivity.
 
 Example coding_text_all_delivers_utf8_string_comparison_specification
   : forall (s : Utf8.String) (t : Utf8.String),
       (Utf8.String.compare s t = Comparison.Less <-> (s < t)%utf8)
       /\ (Utf8.String.compare s t = Comparison.Equal <-> s = t)
-  := Utf8.String.comparison.specification.
+  := Utf8.String.Law.comparison.specification.
 
 Example coding_text_all_delivers_utf8_string_comparison_antisymmetry
   : forall (s : Utf8.String) (t : Utf8.String),
       Utf8.String.compare s t = Comparison.transpose (Utf8.String.compare t s)
-  := Utf8.String.comparison.antisymmetry.
+  := Utf8.String.Law.comparison.antisymmetry.
 
 Example coding_text_all_delivers_utf8_string_ordered
   : forall (s : Utf8.String) (t : Utf8.String), (s < t)%utf8 \/ s = t \/ (t < s)%utf8
-  := Ordered.order.strict.trichotomy.
+  := Ordered.Law.order.strict.trichotomy.
 
 Example coding_text_all_computes_utf8_string_compare
   : Utf8.String.compare "Apple"%utf8 "apple"%utf8 = Comparison.Less
@@ -1011,7 +1011,7 @@ Example coding_text_all_computes_ascii_string_test_member
 Example coding_text_all_delivers_ascii_string_membership_reflection
   : forall (c : Ascii) (s : Ascii.String),
       Assert (Ascii.String.test.member c s) <-> Ascii.String.Contains c s
-  := Ascii.String.membership.reflection.
+  := Ascii.String.Law.membership.reflection.
 
 Example coding_text_all_computes_utf8_string_test_member
   : Utf8.String.test.member "b"%utf8c "abc"%utf8 = true
@@ -1021,4 +1021,4 @@ Example coding_text_all_computes_utf8_string_test_member
 Example coding_text_all_delivers_utf8_string_membership_reflection
   : forall (c : Utf8) (s : Utf8.String),
       Assert (Utf8.String.test.member c s) <-> Utf8.String.Contains c s
-  := Utf8.String.membership.reflection.
+  := Utf8.String.Law.membership.reflection.

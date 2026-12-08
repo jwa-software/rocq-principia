@@ -19,7 +19,7 @@ A machine stores a value in a fixed number of bits. `theories/Coding/Machine/` h
 - **The problem.** A number in a proof has no largest value, and a number in a machine does: `200 + 100` does not fit in a byte. A statement about a program has to say what happens at that edge.
 - **Bits or number.** A `Byte` and a word are bits and have no arithmetic. A fixed-width integer is the same bits read as a number, and its arithmetic wraps.
 - **A literal too wide for its type is refused** when the file is compiled.
-- **The laws of a type stand under its name**, under the noun of each operation: `U8.addition.associativity`. `Search _ inside U8.addition.` lists the laws of one operation. The laws are proved once for every width, in `theories/Coding/Machine/Unsigned.v`, `Signed.v` and `Word.v`, and each width states them with its own names.
+- **The laws of a type stand under its name**, in its module `Law`, under the noun of each operation: `U8.Law.addition.associativity`. `Search _ inside U8.Law.addition.` lists the laws of one operation. The laws are proved once for every width, in `theories/Coding/Machine/Unsigned.v`, `Signed.v` and `Word.v`, and each width states them with its own names.
 
 ```
 From Principia Require Import Coding.All.
@@ -78,4 +78,4 @@ What this section says of `U8` holds of every unsigned width, and what it says o
 
 ---
 
-*Last revision: 2026-12-07*
+*Last revision: 2026-12-08*

@@ -19,7 +19,9 @@ From Principia Require Import Types.Former.Product.
 From Principia Require Import Types.Literal.Literal.
 From Principia Require Import Types.Number.Binary.Bin.
 From Principia Require Import Types.Number.Nat.
+From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
+From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Ordered.
 
@@ -35,7 +37,7 @@ Local Unset Elimination Schemes.
 Module U32. (* U32 *)
 
 (* Thirty-two bits as an [Unsigned.Width]: every field is that of [Word.W32].
- * [Unsigned.Laws] gives the type, its operations and their laws from these.
+ * [Unsigned.Model] gives the type, its operations and their laws from these.
  *)
 Module Width <: Unsigned.Width. (* U32.Width *)
 
@@ -45,13 +47,6 @@ Definition Bits := Word.W32.
 Definition bits := 100000%nat_fast.
 (* U32.Width.modulus *)
 Definition modulus := Word.W32.modulus.
-
-Module modulus. (* U32.Width.modulus *)
-
-(* U32.Width.modulus.specification *)
-Definition specification := Word.W32.modulus.specification.
-
-End modulus. (* U32.Width.modulus *)
 
 Module convert. (* U32.Width.convert *)
 
@@ -88,29 +83,72 @@ Definition right := Word.W32.shift.right.
 
 End shift. (* U32.Width.shift *)
 
-Module conversion. (* U32.Width.conversion *)
+Module Law. (* U32.Width.Law *)
 
-(* U32.Width.conversion.boundedness *)
-Definition boundedness := Word.W32.conversion.nat0.fast.boundedness.
-(* U32.Width.conversion.reduction *)
-Definition reduction := Word.W32.conversion.nat0.fast.reduction.
-(* U32.Width.conversion.section *)
-Definition section := Word.W32.conversion.nat0.fast.section.
+Module modulus. (* U32.Width.Law.modulus *)
 
-Module shifting. (* U32.Width.conversion.shifting *)
+(* U32.Width.Law.modulus.specification *)
+Theorem specification
+  : Nat0.Fast.Positive modulus = Nat0.Fast.shift.left 1%nat0_fast (Nat0.Fast.Positive bits).
+Proof.
+  ipso Word.W32.Law.modulus.specification.
+Qed.
 
-(* U32.Width.conversion.shifting.left *)
-Definition left := Word.W32.conversion.nat0.fast.shifting.left.
-(* U32.Width.conversion.shifting.right *)
-Definition right := Word.W32.conversion.nat0.fast.shifting.right.
+End modulus. (* U32.Width.Law.modulus *)
 
-End shifting. (* U32.Width.conversion.shifting *)
+Module conversion. (* U32.Width.Law.conversion *)
 
-End conversion. (* U32.Width.conversion *)
+(* U32.Width.Law.conversion.boundedness *)
+Theorem boundedness
+  : forall (x : Bits), (convert.into.nat0.fast x < Nat0.Fast.Positive modulus)%nat0_fast.
+Proof.
+  ipso Word.W32.Law.conversion.nat0.fast.boundedness.
+Qed.
+
+(* U32.Width.Law.conversion.reduction *)
+Theorem reduction
+  : forall (n : Nat0.Fast),
+      convert.into.nat0.fast (convert.from.nat0.fast n) = (n %. modulus)%nat0_fast.
+Proof.
+  ipso Word.W32.Law.conversion.nat0.fast.reduction.
+Qed.
+
+(* U32.Width.Law.conversion.section *)
+Theorem section
+  : forall (x : Bits), convert.from.nat0.fast (convert.into.nat0.fast x) = x.
+Proof.
+  ipso Word.W32.Law.conversion.nat0.fast.section.
+Qed.
+
+Module shifting. (* U32.Width.Law.conversion.shifting *)
+
+(* U32.Width.Law.conversion.shifting.left *)
+Theorem left
+  : forall (x : Bits) (k : Nat0.Fast),
+      (convert.into.nat0.fast (shift.left x k)
+        = Nat0.Fast.shift.left (convert.into.nat0.fast x) k %. modulus)%nat0_fast.
+Proof.
+  ipso Word.W32.Law.conversion.nat0.fast.shifting.left.
+Qed.
+
+(* U32.Width.Law.conversion.shifting.right *)
+Theorem right
+  : forall (x : Bits) (k : Nat0.Fast),
+      convert.into.nat0.fast (shift.right x k)
+      = Nat0.Fast.shift.right (convert.into.nat0.fast x) k.
+Proof.
+  ipso Word.W32.Law.conversion.nat0.fast.shifting.right.
+Qed.
+
+End shifting. (* U32.Width.Law.conversion.shifting *)
+
+End conversion. (* U32.Width.Law.conversion *)
+
+End Law. (* U32.Width.Law *)
 
 End Width. (* U32.Width *)
 
-Include Unsigned.Laws Width.
+Include Unsigned.Model Width.
 
 Abbreviation U32 := T.
 
@@ -165,9 +203,9 @@ Local Open Scope principia_u32_scope.
 
 Instance U32_ordered
   : Ordered compare (<) :=
-  {| Ordered.transitivity := @order.strict.transitivity
-   ; Ordered.specification := comparison.specification
-   ; Ordered.antisymmetry := comparison.antisymmetry |}.
+  {| Ordered.transitivity := @U32.Law.order.strict.transitivity
+   ; Ordered.specification := U32.Law.comparison.specification
+   ; Ordered.antisymmetry := U32.Law.comparison.antisymmetry |}.
 
 End U32. (* U32 *)
 
@@ -194,27 +232,27 @@ Existing Instance U32.U32_ordered.
 Instance U32_add_monoid
   : Monoid U32.add U32.Zero :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := U32.addition.associativity |}
-   ; Monoid.identity := U32.addition.identity |}.
+      {| Semi.Group.associativity := U32.Law.addition.associativity |}
+   ; Monoid.identity := U32.Law.addition.identity |}.
 
 Instance U32_mul_monoid
   : Monoid U32.mul U32.One :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := U32.multiplication.associativity |}
-   ; Monoid.identity := U32.multiplication.identity |}.
+      {| Semi.Group.associativity := U32.Law.multiplication.associativity |}
+   ; Monoid.identity := U32.Law.multiplication.identity |}.
 
 Instance U32_add_commutative
   : Commutative U32.add :=
-  {| Commutative.commutativity := U32.addition.commutativity |}.
+  {| Commutative.commutativity := U32.Law.addition.commutativity |}.
 
 Instance U32_mul_commutative
   : Commutative U32.mul :=
-  {| Commutative.commutativity := U32.multiplication.commutativity |}.
+  {| Commutative.commutativity := U32.Law.multiplication.commutativity |}.
 
 Instance U32_add_group
   : Group U32.add U32.Zero U32.negate :=
   {| Group.monoid := U32_add_monoid
-   ; Group.inverse := U32.addition.inverse |}.
+   ; Group.inverse := U32.Law.addition.inverse |}.
 
 Instance U32_add_abelian_group
   : Group.Abelian U32.add U32.Zero U32.negate :=
@@ -225,4 +263,4 @@ Instance U32_ring
   : Ring U32.add U32.Zero U32.negate U32.mul U32.One :=
   {| Ring.abelian_group := U32_add_abelian_group
    ; Ring.monoid := U32_mul_monoid
-   ; Ring.distributivity := U32.multiplication.distributivity.over.addition |}.
+   ; Ring.distributivity := U32.Law.multiplication.distributivity.over.addition |}.

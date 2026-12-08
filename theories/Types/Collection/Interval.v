@@ -99,9 +99,11 @@ Definition superior := fun {A : Type} (compare : A -> A -> Comparison) (b : Boun
 
 End test. (* Interval.Bound.test *)
 
-Module inferiority. (* Interval.Bound.inferiority *)
+Module Law. (* Interval.Bound.Law *)
 
-(* Interval.Bound.inferiority.reflection *)
+Module inferiority. (* Interval.Bound.Law.inferiority *)
+
+(* Interval.Bound.Law.inferiority.reflection *)
 Theorem reflection
   : forall {A : Type} (compare : A -> A -> Comparison) (b : Bound A) (x : A),
       Assert (test.inferior compare b x) <-> Inferior compare b x.
@@ -130,15 +132,15 @@ Proof.
     + ex &h quodlibet.
   - simpl test.inferior, Inferior in |- *.
     simpl in |- *.
-    ipso (Biconditional.reflexivity Verum).
+    ipso (Biconditional.Law.reflexivity Verum).
 Qed.
 
 #[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Interval.Bound.inferiority.reflection) :: known ().
+  fun () => constr:(@Interval.Bound.Law.inferiority.reflection) :: known ().
 
-Module closed. (* Interval.Bound.inferiority.closed *)
+Module closed. (* Interval.Bound.Law.inferiority.closed *)
 
-(* Interval.Bound.inferiority.closed.specification *)
+(* Interval.Bound.Law.inferiority.closed.specification *)
 Theorem specification
   : forall {A : Type}
       {compare : A -> A -> Comparison}
@@ -152,14 +154,14 @@ Proof.
   match (&compare &a &x) with | | | end |- c.
   - divide et impera.
     + intro n.
-      ipso (disjoin _, (modus aequans (Ordered.comparison.strict.specification &a &x), &c)).
+      ipso (disjoin _, (modus aequans (Ordered.Law.comparison.strict.specification &a &x), &c)).
     + intro h.
       simpl (~ _) in |- *.
       intro e.
       ex &e quodlibet.
   - divide et impera.
     + intro n.
-      ipso (disjoin (modus aequans (Ordered.comparison.equality.specification &a &x), &c), _).
+      ipso (disjoin (modus aequans (Ordered.Law.comparison.equality.specification &a &x), &c), _).
     + intro h.
       simpl (~ _) in |- *.
       intro e.
@@ -169,18 +171,18 @@ Proof.
       ex (&n (refl Comparison.Greater)) quodlibet.
     + intro h.
       match &h with | e | l end.
-      * leibniz &e, (Ordered.comparison.reflexivity &x) in &c.
+      * leibniz &e, (Ordered.Law.comparison.reflexivity &x) in &c.
         ex &c quodlibet.
-      * modus aequans (Ordered.comparison.strict.specification &a &x), &l |- d.
+      * modus aequans (Ordered.Law.comparison.strict.specification &a &x), &l |- d.
         leibniz &c in &d.
         ex &d quodlibet.
 Qed.
 
-End closed. (* Interval.Bound.inferiority.closed *)
+End closed. (* Interval.Bound.Law.inferiority.closed *)
 
-Module open. (* Interval.Bound.inferiority.open *)
+Module open. (* Interval.Bound.Law.inferiority.open *)
 
-(* Interval.Bound.inferiority.open.specification *)
+(* Interval.Bound.Law.inferiority.open.specification *)
 Theorem specification
   : forall {A : Type}
       {compare : A -> A -> Comparison}
@@ -191,14 +193,14 @@ Theorem specification
 Proof.
   intros A compare lt C a x.
   simpl Inferior in |- *.
-  ipso (Ordered.comparison.strict.specification &a &x).
+  ipso (Ordered.Law.comparison.strict.specification &a &x).
 Qed.
 
-End open. (* Interval.Bound.inferiority.open *)
+End open. (* Interval.Bound.Law.inferiority.open *)
 
-Module unbounded. (* Interval.Bound.inferiority.unbounded *)
+Module unbounded. (* Interval.Bound.Law.inferiority.unbounded *)
 
-(* Interval.Bound.inferiority.unbounded.universality *)
+(* Interval.Bound.Law.inferiority.unbounded.universality *)
 Theorem universality
   : forall {A : Type} (compare : A -> A -> Comparison) (x : A), Inferior compare Bound.Unbounded x.
 Proof.
@@ -207,14 +209,14 @@ Proof.
   ipso I.
 Qed.
 
-End unbounded. (* Interval.Bound.inferiority.unbounded *)
+End unbounded. (* Interval.Bound.Law.inferiority.unbounded *)
 
-End inferiority. (* Interval.Bound.inferiority *)
+End inferiority. (* Interval.Bound.Law.inferiority *)
 
 (* [Superior compare (Closed c) x] is [Inferior compare (Closed x) c], and so for [Open]. *)
-Module superiority. (* Interval.Bound.superiority *)
+Module superiority. (* Interval.Bound.Law.superiority *)
 
-(* Interval.Bound.superiority.reflection *)
+(* Interval.Bound.Law.superiority.reflection *)
 Theorem reflection
   : forall {A : Type} (compare : A -> A -> Comparison) (b : Bound A) (x : A),
       Assert (test.superior compare b x) <-> Superior compare b x.
@@ -231,15 +233,15 @@ Proof.
     ipso &r.
   - simpl test.superior, Superior in |- *.
     simpl in |- *.
-    ipso (Biconditional.reflexivity Verum).
+    ipso (Biconditional.Law.reflexivity Verum).
 Qed.
 
 #[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Interval.Bound.superiority.reflection) :: known ().
+  fun () => constr:(@Interval.Bound.Law.superiority.reflection) :: known ().
 
-Module closed. (* Interval.Bound.superiority.closed *)
+Module closed. (* Interval.Bound.Law.superiority.closed *)
 
-(* Interval.Bound.superiority.closed.specification *)
+(* Interval.Bound.Law.superiority.closed.specification *)
 Theorem specification
   : forall {A : Type}
       {compare : A -> A -> Comparison}
@@ -258,11 +260,11 @@ Proof.
   ipso facto.
 Qed.
 
-End closed. (* Interval.Bound.superiority.closed *)
+End closed. (* Interval.Bound.Law.superiority.closed *)
 
-Module open. (* Interval.Bound.superiority.open *)
+Module open. (* Interval.Bound.Law.superiority.open *)
 
-(* Interval.Bound.superiority.open.specification *)
+(* Interval.Bound.Law.superiority.open.specification *)
 Theorem specification
   : forall {A : Type}
       {compare : A -> A -> Comparison}
@@ -273,14 +275,14 @@ Theorem specification
 Proof.
   intros A compare lt C c x.
   simpl Superior in |- *.
-  ipso (Ordered.comparison.strict.specification &x &c).
+  ipso (Ordered.Law.comparison.strict.specification &x &c).
 Qed.
 
-End open. (* Interval.Bound.superiority.open *)
+End open. (* Interval.Bound.Law.superiority.open *)
 
-Module unbounded. (* Interval.Bound.superiority.unbounded *)
+Module unbounded. (* Interval.Bound.Law.superiority.unbounded *)
 
-(* Interval.Bound.superiority.unbounded.universality *)
+(* Interval.Bound.Law.superiority.unbounded.universality *)
 Theorem universality
   : forall {A : Type} (compare : A -> A -> Comparison) (x : A), Superior compare Bound.Unbounded x.
 Proof.
@@ -289,9 +291,11 @@ Proof.
   ipso I.
 Qed.
 
-End unbounded. (* Interval.Bound.superiority.unbounded *)
+End unbounded. (* Interval.Bound.Law.superiority.unbounded *)
 
-End superiority. (* Interval.Bound.superiority *)
+End superiority. (* Interval.Bound.Law.superiority *)
+
+End Law. (* Interval.Bound.Law *)
 
 End Bound. (* Interval.Bound *)
 
@@ -353,9 +357,11 @@ Definition member := fun {A : Type} {compare : A -> A -> Comparison} (x : A) (i 
 
 End test. (* Interval.test *)
 
-Module membership. (* Interval.membership *)
+Module Law. (* Interval.Law *)
 
-(* Interval.membership.reflection *)
+Module membership. (* Interval.Law.membership *)
+
+(* Interval.Law.membership.reflection *)
 Theorem reflection
   : forall {A : Type} {compare : A -> A -> Comparison} (x : A) (i : Interval compare),
       Assert (test.member x i) <-> Contains x i.
@@ -363,18 +369,20 @@ Proof.
   intros A compare x i.
   simpl test.member, Contains in |- *.
   ipso
-    (Biconditional.transitivity
-      (Assert.conjunction
+    (Biconditional.Law.transitivity
+      (Assert.Law.conjunction
         (Bound.test.inferior &compare (inferior &i) &x) (Bound.test.superior &compare (superior &i) &x))
-      (Conjunction.congruence
-        (Bound.inferiority.reflection &compare (inferior &i) &x)
-        (Bound.superiority.reflection &compare (superior &i) &x))).
+      (Conjunction.Law.congruence
+        (Interval.Bound.Law.inferiority.reflection &compare (inferior &i) &x)
+        (Interval.Bound.Law.superiority.reflection &compare (superior &i) &x))).
 Qed.
 
 #[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Interval.membership.reflection) :: known ().
+  fun () => constr:(@Interval.Law.membership.reflection) :: known ().
 
-End membership. (* Interval.membership *)
+End membership. (* Interval.Law.membership *)
+
+End Law. (* Interval.Law *)
 
 End Interval. (* Interval *)
 

@@ -17,7 +17,9 @@ From Principia Require Export Types.Former.Assert.
 From Principia Require Export Types.Former.Option.
 From Principia Require Export Types.Former.Product.
 From Principia Require Export Types.Number.Nat.
+From Principia Require Export Types.Number.Nat.Fast.
 From Principia Require Export Types.Number.Nat0.
+From Principia Require Export Types.Number.Nat0.Fast.
 From Principia Require Export Types.Typeclass.Ordered.
 
 (* The interfaces the collections answer to, which live with the other
@@ -34,7 +36,15 @@ From Principia Require Export Types.Collection.Bag.
 From Principia Require Export Types.Collection.Graph.
 From Principia Require Export Types.Collection.Interval.
 From Principia Require Export Types.Collection.List.
+From Principia Require Export Types.Collection.List.Fixed.
+From Principia Require Export Types.Collection.List.Heterogeneous.
+From Principia Require Export Types.Collection.List.Plus.
 From Principia Require Export Types.Collection.Map.
+From Principia Require Export Types.Collection.Map.Sorted.
+From Principia Require Export Types.Collection.Map.Sorted.Annotated.
 From Principia Require Export Types.Collection.Menge.
 From Principia Require Export Types.Collection.Range.
 From Principia Require Export Types.Collection.Tree.
+From Principia Require Export Types.Collection.Tree.Avl.
+From Principia Require Export Types.Collection.Tree.Bst.
+From Principia Require Export Types.Collection.Tree.Heap.

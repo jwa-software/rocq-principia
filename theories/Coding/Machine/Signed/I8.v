@@ -20,7 +20,9 @@ From Principia Require Import Types.Literal.Literal.
 From Principia Require Import Types.Number.Binary.Bin.
 From Principia Require Import Types.Number.Integer.
 From Principia Require Import Types.Number.Nat.
+From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
+From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Ordered.
 
@@ -37,7 +39,7 @@ Local Unset Elimination Schemes.
 Module I8. (* I8 *)
 
 (* Eight bits as a [Signed.Width]: every field is that of [Word.W8], and the
- * constants are closed computations. [Signed.Laws] gives the type, its
+ * constants are closed computations. [Signed.Model] gives the type, its
  * operations and their laws from these.
  *)
 Module Width <: Signed.Width. (* I8.Width *)
@@ -50,39 +52,6 @@ Definition modulus := Word.W8.modulus.
 Definition half := 10000000%nat_fast.
 (* I8.Width.beyond *)
 Definition beyond := 110000000%nat_fast.
-
-Module half. (* I8.Width.half *)
-
-(* I8.Width.half.exceedance *)
-Theorem exceedance : (1 < Nat0.Fast.Positive half)%nat0_fast.
-Proof.
-  match
-    (Nat0.Fast.comparison.specification 1%nat0_fast (Nat0.Fast.Positive half))
-    with | strict _ end.
-  ipso (modus aequans &strict, (refl Comparison.Less)).
-Qed.
-
-End half. (* I8.Width.half *)
-
-Module modulus. (* I8.Width.modulus *)
-
-(* I8.Width.modulus.specification *)
-Theorem specification : modulus = (half + half)%nat_fast.
-Proof.
-  quod idem est.
-Qed.
-
-End modulus. (* I8.Width.modulus *)
-
-Module beyond. (* I8.Width.beyond *)
-
-(* I8.Width.beyond.specification *)
-Theorem specification : beyond = (modulus + half)%nat_fast.
-Proof.
-  quod idem est.
-Qed.
-
-End beyond. (* I8.Width.beyond *)
 
 Module bit. (* I8.Width.bit *)
 
@@ -126,29 +95,92 @@ Definition right := Word.W8.shift.right.signed.
 
 End shift. (* I8.Width.shift *)
 
-Module conversion. (* I8.Width.conversion *)
+Module Law. (* I8.Width.Law *)
 
-(* I8.Width.conversion.boundedness *)
-Definition boundedness := Word.W8.conversion.nat0.fast.boundedness.
-(* I8.Width.conversion.reduction *)
-Definition reduction := Word.W8.conversion.nat0.fast.reduction.
-(* I8.Width.conversion.section *)
-Definition section := Word.W8.conversion.nat0.fast.section.
+Module half. (* I8.Width.Law.half *)
 
-Module highest. (* I8.Width.conversion.highest *)
+(* I8.Width.Law.half.exceedance *)
+Theorem exceedance : (1 < Nat0.Fast.Positive half)%nat0_fast.
+Proof.
+  match
+    (Nat0.Fast.Law.comparison.specification 1%nat0_fast (Nat0.Fast.Positive half))
+    with | strict _ end.
+  ipso (modus aequans &strict, (refl Comparison.Less)).
+Qed.
 
-(* I8.Width.conversion.highest.clear *)
-Definition clear := Word.W8.conversion.nat0.fast.highest.clear.
-(* I8.Width.conversion.highest.set *)
-Definition set := Word.W8.conversion.nat0.fast.highest.set.
+End half. (* I8.Width.Law.half *)
 
-End highest. (* I8.Width.conversion.highest *)
+Module modulus. (* I8.Width.Law.modulus *)
 
-Module shifting. (* I8.Width.conversion.shifting *)
+(* I8.Width.Law.modulus.specification *)
+Theorem specification : modulus = (half + half)%nat_fast.
+Proof.
+  quod idem est.
+Qed.
 
-Module right. (* I8.Width.conversion.shifting.right *)
+End modulus. (* I8.Width.Law.modulus *)
 
-(* I8.Width.conversion.shifting.right.halving *)
+Module beyond. (* I8.Width.Law.beyond *)
+
+(* I8.Width.Law.beyond.specification *)
+Theorem specification : beyond = (modulus + half)%nat_fast.
+Proof.
+  quod idem est.
+Qed.
+
+End beyond. (* I8.Width.Law.beyond *)
+
+Module conversion. (* I8.Width.Law.conversion *)
+
+(* I8.Width.Law.conversion.boundedness *)
+Theorem boundedness
+  : forall (x : Bits), (convert.into.nat0.fast x < Nat0.Fast.Positive modulus)%nat0_fast.
+Proof.
+  ipso Word.W8.Law.conversion.nat0.fast.boundedness.
+Qed.
+
+(* I8.Width.Law.conversion.reduction *)
+Theorem reduction
+  : forall (n : Nat0.Fast),
+      convert.into.nat0.fast (convert.from.nat0.fast n) = (n %. modulus)%nat0_fast.
+Proof.
+  ipso Word.W8.Law.conversion.nat0.fast.reduction.
+Qed.
+
+(* I8.Width.Law.conversion.section *)
+Theorem section
+  : forall (x : Bits), convert.from.nat0.fast (convert.into.nat0.fast x) = x.
+Proof.
+  ipso Word.W8.Law.conversion.nat0.fast.section.
+Qed.
+
+Module highest. (* I8.Width.Law.conversion.highest *)
+
+(* I8.Width.Law.conversion.highest.clear *)
+Theorem clear
+  : forall (x : Bits),
+      bit.highest x = Bit.Zero ->
+      (convert.into.nat0.fast x < Nat0.Fast.Positive half)%nat0_fast.
+Proof.
+  ipso Word.W8.Law.conversion.nat0.fast.highest.clear.
+Qed.
+
+(* I8.Width.Law.conversion.highest.set *)
+Theorem set
+  : forall (x : Bits),
+      bit.highest x = Bit.One ->
+      (Nat0.Fast.Positive half <= convert.into.nat0.fast x)%nat0_fast.
+Proof.
+  ipso Word.W8.Law.conversion.nat0.fast.highest.set.
+Qed.
+
+End highest. (* I8.Width.Law.conversion.highest *)
+
+Module shifting. (* I8.Width.Law.conversion.shifting *)
+
+Module right. (* I8.Width.Law.conversion.shifting.right *)
+
+(* I8.Width.Law.conversion.shifting.right.halving *)
 Theorem halving
   : forall (x : Bits),
       (convert.into.nat0.fast (shift.right x 1)
@@ -156,18 +188,20 @@ Theorem halving
           + Bit.convert.into.nat0.fast (bit.highest x) * Nat0.Fast.Positive half)%nat0_fast.
 Proof.
   intro x.
-  ipso (Word.W8.conversion.nat0.fast.halving.signed &x).
+  ipso (Word.W8.Law.conversion.nat0.fast.halving.signed &x).
 Qed.
 
-End right. (* I8.Width.conversion.shifting.right *)
+End right. (* I8.Width.Law.conversion.shifting.right *)
 
-End shifting. (* I8.Width.conversion.shifting *)
+End shifting. (* I8.Width.Law.conversion.shifting *)
 
-End conversion. (* I8.Width.conversion *)
+End conversion. (* I8.Width.Law.conversion *)
+
+End Law. (* I8.Width.Law *)
 
 End Width. (* I8.Width *)
 
-Include Signed.Laws Width.
+Include Signed.Model Width.
 
 Abbreviation I8 := T.
 
@@ -222,9 +256,9 @@ Local Open Scope principia_i8_scope.
 
 Instance I8_ordered
   : Ordered compare (<) :=
-  {| Ordered.transitivity := @order.strict.transitivity
-   ; Ordered.specification := comparison.specification
-   ; Ordered.antisymmetry := comparison.antisymmetry |}.
+  {| Ordered.transitivity := @I8.Law.order.strict.transitivity
+   ; Ordered.specification := I8.Law.comparison.specification
+   ; Ordered.antisymmetry := I8.Law.comparison.antisymmetry |}.
 
 End I8. (* I8 *)
 
@@ -252,27 +286,27 @@ Existing Instance I8.I8_ordered.
 Instance I8_add_monoid
   : Monoid I8.add I8.Zero :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := I8.addition.associativity |}
-   ; Monoid.identity := I8.addition.identity |}.
+      {| Semi.Group.associativity := I8.Law.addition.associativity |}
+   ; Monoid.identity := I8.Law.addition.identity |}.
 
 Instance I8_mul_monoid
   : Monoid I8.mul I8.One :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := I8.multiplication.associativity |}
-   ; Monoid.identity := I8.multiplication.identity |}.
+      {| Semi.Group.associativity := I8.Law.multiplication.associativity |}
+   ; Monoid.identity := I8.Law.multiplication.identity |}.
 
 Instance I8_add_commutative
   : Commutative I8.add :=
-  {| Commutative.commutativity := I8.addition.commutativity |}.
+  {| Commutative.commutativity := I8.Law.addition.commutativity |}.
 
 Instance I8_mul_commutative
   : Commutative I8.mul :=
-  {| Commutative.commutativity := I8.multiplication.commutativity |}.
+  {| Commutative.commutativity := I8.Law.multiplication.commutativity |}.
 
 Instance I8_add_group
   : Group I8.add I8.Zero I8.negate :=
   {| Group.monoid := I8_add_monoid
-   ; Group.inverse := I8.addition.inverse |}.
+   ; Group.inverse := I8.Law.addition.inverse |}.
 
 Instance I8_add_abelian_group
   : Group.Abelian I8.add I8.Zero I8.negate :=
@@ -283,4 +317,4 @@ Instance I8_ring
   : Ring I8.add I8.Zero I8.negate I8.mul I8.One :=
   {| Ring.abelian_group := I8_add_abelian_group
    ; Ring.monoid := I8_mul_monoid
-   ; Ring.distributivity := I8.multiplication.distributivity.over.addition |}.
+   ; Ring.distributivity := I8.Law.multiplication.distributivity.over.addition |}.

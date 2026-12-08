@@ -66,9 +66,12 @@ Extraction "Principia.ml"
   Principia.Types.Former.Sigma.Sigma
   Principia.Types.Derived.Support.Support
   Principia.Types.Number.Nat.Nat
+  Principia.Types.Number.Nat.Fast.Nat
   Principia.Types.Number.Nat0.Nat0
+  Principia.Types.Number.Nat0.Fast.Nat0
   Principia.Types.Number.Integer.Integer
   Principia.Types.Number.Rational.Rational
+  Principia.Types.Number.Rational.Fast.Rational
   Principia.Types.Literal.DEC.Literal.DEC
   Principia.Types.Literal.HEX.Literal.HEX
   Principia.Types.Literal.Literal.Literal
@@ -89,9 +92,16 @@ Extraction "Principia.ml"
   Principia.Coding.Machine.Signed.I32.I32
   Principia.Coding.Machine.Signed.I64.I64
   Principia.Types.Collection.List.List
+  Principia.Types.Collection.List.Plus.List
+  Principia.Types.Collection.List.Heterogeneous.List
+  Principia.Types.Collection.List.Fixed.List
   Principia.Types.Collection.Tree.Tree
+  Principia.Types.Collection.Tree.Bst.Tree
+  Principia.Types.Collection.Tree.Avl.Tree
+  Principia.Types.Collection.Tree.Heap.Tree
   Principia.Types.Collection.Menge.Menge
-  Principia.Types.Collection.Map.Map
+  Principia.Types.Collection.Map.Sorted.Map
+  Principia.Types.Collection.Map.Sorted.Annotated.Map
   Principia.Coding.Text.Ascii.Ascii
   Principia.Coding.Text.Utf8.Utf8
   Principia.Coding.Serialization.Json.Json.
