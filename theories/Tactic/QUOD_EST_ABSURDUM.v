@@ -21,9 +21,12 @@ From Ltac2 Require Constr Control List Message.
  * The items of the context are tried from its top to its bottom, and the
  * first that [ex <item> quodlibet] takes closes the goal: an item of an
  * empty type, and an equation whose sides different constructors build,
- * each after its statement is computed. An item is tried as it stands, never
- * put to an argument: of [n : ~ A] and [a : A] neither is impossible, and
- * their application is named first, [let proof falso := n a].
+ * each after its statement is computed. When none closes it, every premise
+ * of the goal is moved into the context as [intro] moves it, and the items
+ * are tried again, the premises last; when none closes it then either, the
+ * premises are taken back out. An item is tried as it stands, never put to
+ * an argument: of [n : ~ A] and [a : A] neither is impossible, and their
+ * application is named first, [let proof falso := n a].
  *
  * [sed fusius] prints one line for each goal: the item that closes it, with
  * its statement, and for a goal that [quod est absurdum?] leaves, that the
@@ -38,13 +41,18 @@ Ltac2 absurd (x : ident) (t : constr) : message :=
   List.fold_left Message.concat (says "quod est absurdum: `")
     [Message.of_ident x; says " : "; Message.of_constr t; says "` is absurd"].
 
+(* The same line for a premise of the goal that [quod est absurdum] moved into the context. *)
+Ltac2 premise_absurd (x : ident) (t : constr) : message :=
+  List.fold_left Message.concat (says "quod est absurdum: the premise `")
+    [Message.of_ident x; says " : "; Message.of_constr t; says "` is absurd"].
+
 Ltac2 quod_est_absurdum (strict : bool) (verbose : bool) :=
   Control.enter (fun () =>
-    Auxiliary.close_by_first
+    Auxiliary.close_by_first_or_premises
       (fun p => EX_FALSO_QUODLIBET.ex_quodlibet (fun () => p))
-      absurd
+      absurd premise_absurd
       (says "quod est absurdum: the context holds no absurdity")
-      strict verbose (Control.hyps ())).
+      strict verbose).
 
 Ltac2 Notation "quod" "est" "absurdum" := quod_est_absurdum true false.
 

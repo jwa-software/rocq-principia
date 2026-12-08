@@ -2327,11 +2327,7 @@ Proof.
   simpl convert.into.integer in |- *.
   simpl denominator in |- *.
   divide et impera.
-  - intro e.
-    match d with | One | Successor d' end; try? [quod est absurdum].
-    simpl (~ _) in |- *.
-    intro c.
-    ex c quodlibet.
+  - match d with | One | Successor d' end; quod est absurdum.
   - intro ne.
     match d with | One | Successor d' end; try? [quod idem est].
     ex (ne (refl Nat.One)) quodlibet.
@@ -2426,8 +2422,11 @@ Proof.
   divide et impera.
   - intro e.
     simpl convert.into.nat in e.
-    match (convert.into.integer x) with | None | Some z end |- t; try? [quod est absurdum].
-    modus aequans (narrowing.integer.specification x z), t |- ex.
+    match (convert.into.integer x) with
+    | None
+    | Some z
+    end |- t; try? [quod est absurdum].
+    modus aequans (narrowing.integer.specification x z),   t |- ex.
     modus aequans (Integer.Law.narrowing.nat.specification z p), e |- ez.
     leibniz ex, ez in |- *.
     quod idem est.
@@ -2446,7 +2445,10 @@ Proof.
   simpl convert.into.nat in |- *.
   divide et impera.
   - intro e.
-    match (convert.into.integer x) with | None | Some z end |- t.
+    match (convert.into.integer x) with
+    | None
+    | Some z
+    end |- t.
     + modus aequans (narrowing.integer.failure x), t |- nd.
       ipso (disjoin nd, _).
     + modus aequans (Integer.Law.narrowing.nat.failure z), e |- nonpositive.
