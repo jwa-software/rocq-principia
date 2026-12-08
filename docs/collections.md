@@ -35,7 +35,7 @@ Definition m : Map.Sorted Nat0.compare Bool :=
   Map.Sorted.insert 2 false (Map.Sorted.insert 1 true (Map.Sorted.empty Nat0.compare)).
 Compute Map.Sorted.find 2 m.                                 (* Some false *)
 Compute Map.Sorted.find 4 m.                                 (* None *)
-Compute Map.Sorted.floor 4 m.                                (* Some (2, false)%prod *)
+Compute Map.Sorted.floor 4 m.                                (* Some (2 \product false) *)
 
 Definition b := Bag.Sorted.convert.from.list Nat0.compare (1 :: 2 :: 1 :: []).
 Compute Bag.Sorted.count 1 b.                                (* 10%nat0_fast, two *)

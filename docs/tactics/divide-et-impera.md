@@ -98,7 +98,7 @@ The constructor of `/\` has two arguments, a proof of `A` and a proof of `B`. Th
 | `Monoid Bool.and true` | `Semi.Group.T Bool.and` and `forall x : Bool, Bool.and true x = x /\ Bool.and x true = x` | The two fields of `Monoid`. |
 | `Commutative Bool.and` | `forall x y : Bool, Bool.and x y = Bool.and y x` | `Commutative` has one field. |
 | `Three A B C`, with <code>Inductive Three (A : Prop) (B : Prop) (C : Prop) : Prop := &#124; introduction : A -> B -> C -> Three A B C.</code> | `A`, `B` and `C` | The three arguments of `introduction`. A type of your own with one constructor is split in the same way. |
-| `Nat * Bool` | `Nat` and `Bool` | The two arguments of the constructor of a pair. Each goal asks for a value. |
+| `Nat \Product Bool` | `Nat` and `Bool` | The two arguments of the constructor of a pair. Each goal asks for a value. |
 | `A /\ B /\ C` | `A` and `B /\ C` | The line splits the first `/\` only. |
 | `(A /\ B) /\ (B /\ A)` | `A /\ B` and `B /\ A` | The same. |
 | `Both A B`, with `Definition Both (A : Prop) (B : Prop) : Prop := A /\ B.` | `A` and `B` | `divide et impera` reads the definition of `Both`. |

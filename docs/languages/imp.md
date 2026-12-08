@@ -118,8 +118,8 @@ Compute Imp.Arithmetic.evaluate
 | Name | What it is |
 |:---|:---|
 | `Imp.Execution c s t` | The big-step semantics: `c`, started in the state `s`, stops in the state `t`. |
-| `Imp.Step (c, s) (c', s')` | The small-step semantics: one step takes the command `c` in the state `s` to the command `c'` in the state `s'`. |
-| `Imp.Reduction (c, s) (c', s')` | Zero steps or more: `Closure.Reflexive (Closure.Transitive Step)`. |
+| `Imp.Step (c \product s) (c' \product s')` | The small-step semantics: one step takes the command `c` in the state `s` to the command `c'` in the state `s'`. |
+| `Imp.Reduction (c \product s) (c' \product s')` | Zero steps or more: `Closure.Reflexive (Closure.Transitive Step)`. |
 
 `Execution` is a relation, not a function, since a program may never stop: `imp<{ while true do skip end }>` has no state `t` that it stops in. A step computes each expression it needs at once.
 
@@ -145,16 +145,16 @@ Example run
 ## The laws
 
 - **`Imp.Law.execution.determinism`**: a program started in one state stops in one state at most.
-- **`Imp.Law.execution.reduction`** and **`Imp.Law.reduction.execution`**: the two semantics agree. A run from `s` that stops in `t` is a reduction from `(c, s)` to `(Skip, t)`, and such a reduction is a run.
+- **`Imp.Law.execution.reduction`** and **`Imp.Law.reduction.execution`**: the two semantics agree. A run from `s` that stops in `t` is a reduction from `c \product s` to `Imp.Skip \product t`, and such a reduction is a run.
 
 ```
 Imp.Law.execution.reduction
   : forall (c : Imp) (s : Imp.State) (t : Imp.State),
-      Imp.Execution c s t -> Imp.Reduction (c, s) (Imp.Skip, t)
+      Imp.Execution c s t -> Imp.Reduction (c \product s) (Imp.Skip \product t)
 
 Imp.Law.reduction.execution
   : forall (c : Imp) (s : Imp.State) (t : Imp.State),
-      Imp.Reduction (c, s) (Imp.Skip, t) -> Imp.Execution c s t
+      Imp.Reduction (c \product s) (Imp.Skip \product t) -> Imp.Execution c s t
 ```
 
 ## Hoare logic
