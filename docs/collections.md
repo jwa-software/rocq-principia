@@ -27,6 +27,7 @@ Compute List.sort.merge Nat0.less_than_or_equal_to l.        (* 1 :: 2 :: 3 :: [
 
 Definition s := Menge.Sorted.convert.from.list Nat0.compare l.
 Compute Menge.Sorted.convert.into.list s.                    (* 1 :: 2 :: 3 :: [] *)
+Compute Menge.Sorted.convert.into.list (s ++ { 5, 4 }).      (* 1 :: 2 :: 3 :: 4 :: 5 :: [] *)
 Compute Menge.Sorted.test.member 3 s.                        (* true *)
 Compute Menge.Sorted.floor 4 s.                              (* Some 3 *)
 
@@ -115,6 +116,7 @@ Compute Bag.Sorted.count 1 b.                                (* 10%nat0_fast, tw
 - **The problem.** A set holds each element once, in no order of its own. A list that stands for a set has to be kept free of repeats by every operation, and a bare search tree has to be proved valid in every law.
 - **The type.** `Menge.Sorted compare` holds an AVL tree together with the proof that the tree is valid, so its laws need no premise about the tree. `Menge` is the word Georg Cantor used for a set; `Set` is a keyword of Rocq.
 - **The operations.** `Menge.Sorted.empty compare` is the set of nothing, `Menge.Sorted.insert a s` and `Menge.Sorted.remove a s` change one element, and `Menge.Sorted.test.member a s` searches. `Menge.Sorted.union`, `Menge.Sorted.intersection`, `Menge.Sorted.test.included`, etc., stand in the same file. `Menge.Sorted.convert.into.list` gives the elements in order.
+- **Writing a set.** The scope `%menge` gives a set notations of its own. `{}` is the empty set, and `{ 3, 1, 3 }` is the set of `1` and `3`. `s ++ t` is the union, `s ** t` the intersection and `s -- t` the difference. The words `s \union t`, `s \intersection t` and `s \difference t` mean the same, and Rocq prints the symbols. Where a set is expected, the notations need no `%menge`, and the order of the set comes from the expected type: `Definition s : Menge.Sorted Nat0.compare := { 3, 1, 2 }.`
 - **Lookups by position.** `Menge.Sorted.floor a s` is the greatest element at or below `a`, and `Menge.Sorted.ceiling a s` the least element at or above `a`. `Menge.Sorted.minimum s` and `Menge.Sorted.maximum s` are the two ends. Each answers `None` where no element fits, and each follows one path of the tree.
 - **What it does not say.** That two sets with the same elements are equal. `Comparable.equal_to` compares the trees, and two orders of insertion may give trees of two shapes. `Menge.Sorted.Equivalent s t` states that the elements are the same, and the inclusion of sets is a preorder for that reason: see [Lattice](lattice.md).
 - **A set with no tree.** `Menge.Predicate A` is a set given by the proposition its members satisfy, which may be infinite. It stands in the same file and is described in [Lattice](lattice.md#sets-given-by-a-predicate).
