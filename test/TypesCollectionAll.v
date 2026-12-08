@@ -1670,6 +1670,37 @@ Example types_collection_all_computes_menge_sorted_convert_into_list
     = (1%n0 :: 2%n0 :: 3%n0 :: [])%list
   := Identity.reflexivity _.
 
+Example types_collection_all_computes_menge_sorted_empty_notation
+  : Menge.Sorted.empty Nat0.compare = ({})%menge
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_menge_sorted_literal
+  : Menge.Sorted.convert.into.list (compare := Nat0.compare) { 3%n0, 1%n0, 3%n0 }
+    = (1%n0 :: 3%n0 :: [])%list
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_menge_sorted_operation_notations
+  : Menge.Sorted.convert.into.list (compare := Nat0.compare) ({ 1%n0, 2%n0 } ++ { 2%n0, 3%n0 })
+    = (1%n0 :: 2%n0 :: 3%n0 :: [])%list
+    /\ Menge.Sorted.convert.into.list (compare := Nat0.compare)
+        ({ 1%n0, 2%n0 } ** { 2%n0, 3%n0 })
+        = (2%n0 :: [])%list
+    /\ Menge.Sorted.convert.into.list (compare := Nat0.compare)
+        ({ 1%n0, 2%n0 } -- { 2%n0, 3%n0 })
+        = (1%n0 :: [])%list
+  := conjoin (Identity.reflexivity _),
+      (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
+
+Example types_collection_all_computes_menge_sorted_operation_words
+  : Menge.Sorted.union (compare := Nat0.compare) { 1%n0, 2%n0 } { 2%n0, 3%n0 }
+    = ({ 1%n0, 2%n0 } \union { 2%n0, 3%n0 })%menge
+    /\ Menge.Sorted.intersection (compare := Nat0.compare) { 1%n0, 2%n0 } { 2%n0, 3%n0 }
+        = ({ 1%n0, 2%n0 } \intersection { 2%n0, 3%n0 })%menge
+    /\ Menge.Sorted.difference (compare := Nat0.compare) { 1%n0, 2%n0 } { 2%n0, 3%n0 }
+        = ({ 1%n0, 2%n0 } \difference { 2%n0, 3%n0 })%menge
+  := conjoin (Identity.reflexivity _),
+      (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
+
 Example types_collection_all_computes_menge_sorted_test_member
   : Menge.Sorted.test.member 3%n0
       (Menge.Sorted.insert 2%n0
@@ -3553,7 +3584,8 @@ Example types_collection_all_delivers_map_sorted_union_retrieval
 Example types_collection_all_computes_map_sorted_restrict
   : Map.Sorted.convert.into.list
       (Map.Sorted.restrict
-        (Interval.introduction Nat0.compare (Interval.Bound.Closed 2%n0) (Interval.Bound.Open 4%n0))
+        (Interval.introduction Nat0.compare
+          (Interval.Endpoint.Closed 2%n0) (Interval.Endpoint.Open (Finite 4%n0)))
         (Map.Sorted.convert.from.list Nat0.compare
           (Product.introduction 1%n0 true
             :: Product.introduction 2%n0 false
@@ -3561,6 +3593,30 @@ Example types_collection_all_computes_map_sorted_restrict
             :: Product.introduction 4%n0 false
             :: [])%list))
     = (Product.introduction 2%n0 false :: Product.introduction 3%n0 true :: [])%list
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_map_sorted_restrict_infinite_end
+  : Map.Sorted.convert.into.list
+      (Map.Sorted.restrict
+        (Interval.introduction Nat0.compare
+          (Interval.Endpoint.Open (Finite 2%n0)) (Interval.Endpoint.Open +inf))
+        (Map.Sorted.convert.from.list Nat0.compare
+          (Product.introduction 1%n0 true
+            :: Product.introduction 2%n0 false
+            :: Product.introduction 3%n0 true
+            :: Product.introduction 4%n0 false
+            :: [])%list))
+    = (Product.introduction 3%n0 true :: Product.introduction 4%n0 false :: [])%list
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_map_sorted_restrict_empty
+  : Map.Sorted.convert.into.list
+      (Map.Sorted.restrict
+        (Interval.introduction Nat0.compare
+          (Interval.Endpoint.Open +inf) (Interval.Endpoint.Open +inf))
+        (Map.Sorted.convert.from.list Nat0.compare
+          (Product.introduction 1%n0 true :: Product.introduction 2%n0 false :: [])%list))
+    = []%list
   := Identity.reflexivity _.
 
 Example types_collection_all_delivers_map_sorted_tree_restriction_validity
@@ -3997,56 +4053,63 @@ Example types_collection_all_delivers_map_sorted_annotated_convolution_specifica
 
 Example types_collection_all_delivers_interval
   : Interval Nat0.compare
-  := Interval.introduction Nat0.compare (Interval.Bound.Closed 2%n0) (Interval.Bound.Open 5%n0).
+  := Interval.introduction Nat0.compare
+      (Interval.Endpoint.Closed 2%n0) (Interval.Endpoint.Open (Finite 5%n0)).
 
-Example types_collection_all_delivers_interval_bound_induction
-  : forall (A : Type) (P : Interval.Bound A -> Prop),
-      (forall (a : A), P (Interval.Bound.Closed a)) ->
-      (forall (a : A), P (Interval.Bound.Open a)) ->
-      P Interval.Bound.Unbounded ->
-      (forall (b : Interval.Bound A), P b)
-  := Interval.Bound.induction.
+Example types_collection_all_delivers_interval_endpoint_induction
+  : forall (A : Type) (P : Interval.Endpoint A -> Prop),
+      (forall (a : A), P (Interval.Endpoint.Closed a)) ->
+      (forall (e : Extended A), P (Interval.Endpoint.Open e)) ->
+      (forall (b : Interval.Endpoint A), P b)
+  := Interval.Endpoint.induction.
 
 Example types_collection_all_delivers_interval_induction
   : forall (A : Type) (compare : A -> A -> Comparison) (P : Interval compare -> Prop),
-      (forall (inferior : Interval.Bound A) (superior : Interval.Bound A),
+      (forall (inferior : Interval.Endpoint A) (superior : Interval.Endpoint A),
         P (Interval.introduction compare inferior superior)) ->
       (forall (i : Interval compare), P i)
   := Interval.induction.
 
-Example types_collection_all_computes_interval_bound_test_inferior
-  : Interval.Bound.test.inferior Nat0.compare (Interval.Bound.Closed 2%n0) 2%n0 = true
-    /\ Interval.Bound.test.inferior Nat0.compare (Interval.Bound.Open 2%n0) 2%n0 = false
-    /\ Interval.Bound.test.inferior Nat0.compare Interval.Bound.Unbounded 0%n0 = true
+Example types_collection_all_computes_interval_endpoint_test_inferior
+  : Interval.Endpoint.test.inferior Nat0.compare (Interval.Endpoint.Closed 2%n0) 2%n0 = true
+    /\ Interval.Endpoint.test.inferior Nat0.compare (Interval.Endpoint.Open (Finite 2%n0)) 2%n0
+        = false
+    /\ Interval.Endpoint.test.inferior Nat0.compare (Interval.Endpoint.Open -inf) 0%n0 = true
   := conjoin (Identity.reflexivity _), (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
 
-Example types_collection_all_computes_interval_bound_test_superior
-  : Interval.Bound.test.superior Nat0.compare (Interval.Bound.Closed 5%n0) 5%n0 = true
-    /\ Interval.Bound.test.superior Nat0.compare (Interval.Bound.Open 5%n0) 5%n0 = false
-    /\ Interval.Bound.test.superior Nat0.compare Interval.Bound.Unbounded 9%n0 = true
+Example types_collection_all_computes_interval_endpoint_test_superior
+  : Interval.Endpoint.test.superior Nat0.compare (Interval.Endpoint.Closed 5%n0) 5%n0 = true
+    /\ Interval.Endpoint.test.superior Nat0.compare (Interval.Endpoint.Open (Finite 5%n0)) 5%n0
+        = false
+    /\ Interval.Endpoint.test.superior Nat0.compare (Interval.Endpoint.Open +inf) 9%n0 = true
   := conjoin (Identity.reflexivity _), (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
 
 Example types_collection_all_computes_interval_inferior
   : Interval.inferior
-      (Interval.introduction Nat0.compare (Interval.Bound.Closed 2%n0) (Interval.Bound.Open 5%n0))
-    = Interval.Bound.Closed 2%n0
+      (Interval.introduction Nat0.compare
+        (Interval.Endpoint.Closed 2%n0) (Interval.Endpoint.Open (Finite 5%n0)))
+    = Interval.Endpoint.Closed 2%n0
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_interval_superior
   : Interval.superior
-      (Interval.introduction Nat0.compare (Interval.Bound.Closed 2%n0) (Interval.Bound.Open 5%n0))
-    = Interval.Bound.Open 5%n0
+      (Interval.introduction Nat0.compare
+        (Interval.Endpoint.Closed 2%n0) (Interval.Endpoint.Open (Finite 5%n0)))
+    = Interval.Endpoint.Open (Finite 5%n0)
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_interval_test_member
   : Interval.test.member 2%n0
-      (Interval.introduction Nat0.compare (Interval.Bound.Closed 2%n0) (Interval.Bound.Open 5%n0))
+      (Interval.introduction Nat0.compare
+        (Interval.Endpoint.Closed 2%n0) (Interval.Endpoint.Open (Finite 5%n0)))
     = true
     /\ Interval.test.member 5%n0
-        (Interval.introduction Nat0.compare (Interval.Bound.Closed 2%n0) (Interval.Bound.Open 5%n0))
+        (Interval.introduction Nat0.compare
+          (Interval.Endpoint.Closed 2%n0) (Interval.Endpoint.Open (Finite 5%n0)))
         = false
     /\ Interval.test.member 1%n0
-        (Interval.introduction Nat0.compare (Interval.Bound.Closed 2%n0) Interval.Bound.Unbounded)
+        (Interval.introduction Nat0.compare
+          (Interval.Endpoint.Closed 2%n0) (Interval.Endpoint.Open +inf))
         = false
   := conjoin (Identity.reflexivity _), (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
 
@@ -4057,7 +4120,8 @@ Example types_collection_all_delivers_interval_container
       Identity.reflexivity (Interval.Contains x i).
 
 Example types_collection_all_delivers_interval_membership_notation
-  : (Interval.introduction Nat0.compare (Interval.Bound.Closed 2%n0) (Interval.Bound.Open 5%n0)
+  : (Interval.introduction Nat0.compare
+      (Interval.Endpoint.Closed 2%n0) (Interval.Endpoint.Open (Finite 5%n0))
       contains_member 3%n0)%container.
 Proof.
   simpl Container.Contains, Interval_container, Interval.Contains in |- *.
@@ -4069,54 +4133,241 @@ Proof.
   - quod idem est.
 Qed.
 
-Example types_collection_all_delivers_interval_bound_inferiority_reflection
-  : forall (A : Type) (compare : A -> A -> Comparison) (b : Interval.Bound A) (x : A),
-      Assert (Interval.Bound.test.inferior compare b x) <-> Interval.Bound.Inferior compare b x
-  := @Interval.Bound.Law.inferiority.reflection.
+Example types_collection_all_delivers_interval_endpoint_inferiority_reflection
+  : forall (A : Type) (compare : A -> A -> Comparison) (b : Interval.Endpoint A) (x : A),
+      Assert (Interval.Endpoint.test.inferior compare b x)
+      <-> Interval.Endpoint.Inferior compare b x
+  := @Interval.Endpoint.Law.inferiority.reflection.
 
-Example types_collection_all_delivers_interval_bound_inferiority_closed_specification
+Example types_collection_all_delivers_interval_endpoint_inferiority_closed_specification
   : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop) (C : Ordered compare lt)
       (a : A) (x : A),
-      Interval.Bound.Inferior compare (Interval.Bound.Closed a) x <-> Closure.Reflexive lt a x
-  := @Interval.Bound.Law.inferiority.closed.specification.
+      Interval.Endpoint.Inferior compare (Interval.Endpoint.Closed a) x <-> Closure.Reflexive lt a x
+  := @Interval.Endpoint.Law.inferiority.closed.specification.
 
-Example types_collection_all_delivers_interval_bound_inferiority_open_specification
+Example types_collection_all_delivers_interval_endpoint_inferiority_open_specification
   : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop) (C : Ordered compare lt)
       (a : A) (x : A),
-      Interval.Bound.Inferior compare (Interval.Bound.Open a) x <-> lt a x
-  := @Interval.Bound.Law.inferiority.open.specification.
+      Interval.Endpoint.Inferior compare (Interval.Endpoint.Open (Finite a)) x <-> lt a x
+  := @Interval.Endpoint.Law.inferiority.open.specification.
 
-Example types_collection_all_delivers_interval_bound_inferiority_unbounded_universality
+Example types_collection_all_delivers_interval_endpoint_inferiority_negative_universality
   : forall (A : Type) (compare : A -> A -> Comparison) (x : A),
-      Interval.Bound.Inferior compare Interval.Bound.Unbounded x
-  := @Interval.Bound.Law.inferiority.unbounded.universality.
+      Interval.Endpoint.Inferior compare (Interval.Endpoint.Open -inf) x
+  := @Interval.Endpoint.Law.inferiority.negative.universality.
 
-Example types_collection_all_delivers_interval_bound_superiority_reflection
-  : forall (A : Type) (compare : A -> A -> Comparison) (b : Interval.Bound A) (x : A),
-      Assert (Interval.Bound.test.superior compare b x) <-> Interval.Bound.Superior compare b x
-  := @Interval.Bound.Law.superiority.reflection.
+Example types_collection_all_delivers_interval_endpoint_inferiority_positive_exclusion
+  : forall (A : Type) (compare : A -> A -> Comparison) (x : A),
+      ~ Interval.Endpoint.Inferior compare (Interval.Endpoint.Open +inf) x
+  := @Interval.Endpoint.Law.inferiority.positive.exclusion.
 
-Example types_collection_all_delivers_interval_bound_superiority_closed_specification
+Example types_collection_all_delivers_interval_endpoint_superiority_reflection
+  : forall (A : Type) (compare : A -> A -> Comparison) (b : Interval.Endpoint A) (x : A),
+      Assert (Interval.Endpoint.test.superior compare b x)
+      <-> Interval.Endpoint.Superior compare b x
+  := @Interval.Endpoint.Law.superiority.reflection.
+
+Example types_collection_all_delivers_interval_endpoint_superiority_closed_specification
   : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop) (C : Ordered compare lt)
       (c : A) (x : A),
-      Interval.Bound.Superior compare (Interval.Bound.Closed c) x <-> Closure.Reflexive lt x c
-  := @Interval.Bound.Law.superiority.closed.specification.
+      Interval.Endpoint.Superior compare (Interval.Endpoint.Closed c) x <-> Closure.Reflexive lt x c
+  := @Interval.Endpoint.Law.superiority.closed.specification.
 
-Example types_collection_all_delivers_interval_bound_superiority_open_specification
+Example types_collection_all_delivers_interval_endpoint_superiority_open_specification
   : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop) (C : Ordered compare lt)
       (c : A) (x : A),
-      Interval.Bound.Superior compare (Interval.Bound.Open c) x <-> lt x c
-  := @Interval.Bound.Law.superiority.open.specification.
+      Interval.Endpoint.Superior compare (Interval.Endpoint.Open (Finite c)) x <-> lt x c
+  := @Interval.Endpoint.Law.superiority.open.specification.
 
-Example types_collection_all_delivers_interval_bound_superiority_unbounded_universality
+Example types_collection_all_delivers_interval_endpoint_superiority_positive_universality
   : forall (A : Type) (compare : A -> A -> Comparison) (x : A),
-      Interval.Bound.Superior compare Interval.Bound.Unbounded x
-  := @Interval.Bound.Law.superiority.unbounded.universality.
+      Interval.Endpoint.Superior compare (Interval.Endpoint.Open +inf) x
+  := @Interval.Endpoint.Law.superiority.positive.universality.
+
+Example types_collection_all_delivers_interval_endpoint_superiority_negative_exclusion
+  : forall (A : Type) (compare : A -> A -> Comparison) (x : A),
+      ~ Interval.Endpoint.Superior compare (Interval.Endpoint.Open -inf) x
+  := @Interval.Endpoint.Law.superiority.negative.exclusion.
 
 Example types_collection_all_delivers_interval_membership_reflection
   : forall (A : Type) (compare : A -> A -> Comparison) (x : A) (i : Interval compare),
       Assert (Interval.test.member x i) <-> Interval.Contains x i
   := @Interval.Law.membership.reflection.
+
+Example types_collection_all_computes_interval_start_finish
+  : Interval.start
+      (Interval.introduction Nat0.compare
+        (Interval.Endpoint.Closed 2%n0) (Interval.Endpoint.Open +inf))
+    = Finite 2%n0
+    /\ Interval.finish
+        (Interval.introduction Nat0.compare
+          (Interval.Endpoint.Closed 2%n0) (Interval.Endpoint.Open +inf))
+        = +inf
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Example types_collection_all_delivers_interval_bounded
+  : Interval.Bounded
+      (Interval.introduction Nat0.compare
+        (Interval.Endpoint.Closed 2%n0) (Interval.Endpoint.Open (Finite 5%n0)))
+  := Exists.introduction 2%n0
+      (Exists.introduction 5%n0 (conjoin (Identity.reflexivity _), (Identity.reflexivity _))).
+
+Example types_collection_all_delivers_interval_allen_induction
+  : forall (P : Interval.Allen -> Prop),
+      P Interval.Allen.before -> P Interval.Allen.meets -> P Interval.Allen.overlaps
+      -> P Interval.Allen.starts -> P Interval.Allen.during -> P Interval.Allen.finishes
+      -> P Interval.Allen.equals -> P Interval.Allen.finished_by -> P Interval.Allen.contains
+      -> P Interval.Allen.started_by -> P Interval.Allen.overlapped_by -> P Interval.Allen.met_by
+      -> P Interval.Allen.after
+      -> forall (r : Interval.Allen), P r
+  := Interval.Allen.induction.
+
+Example types_collection_all_computes_interval_allen_converse
+  : Interval.Allen.converse Interval.Allen.meets = Interval.Allen.met_by
+    /\ Interval.Allen.converse Interval.Allen.equals = Interval.Allen.equals
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Example types_collection_all_computes_interval_allen_relate_meets
+  : Interval.Allen.relate
+      (Interval.introduction Nat0.compare
+        (Interval.Endpoint.Closed 0%n0) (Interval.Endpoint.Closed 1%n0))
+      (Interval.introduction Nat0.compare
+        (Interval.Endpoint.Closed 1%n0) (Interval.Endpoint.Closed 2%n0))
+    = Interval.Allen.meets
+    /\ Interval.Allen.relate
+        (Interval.introduction Nat0.compare
+          (Interval.Endpoint.Closed 0%n0) (Interval.Endpoint.Open (Finite 1%n0)))
+        (Interval.introduction Nat0.compare
+          (Interval.Endpoint.Closed 1%n0) (Interval.Endpoint.Closed 2%n0))
+        = Interval.Allen.meets
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Example types_collection_all_computes_interval_allen_relate_equals
+  : Interval.Allen.relate
+      (Interval.introduction Nat0.compare
+        (Interval.Endpoint.Closed 0%n0) (Interval.Endpoint.Closed 1%n0))
+      (Interval.introduction Nat0.compare
+        (Interval.Endpoint.Closed 0%n0) (Interval.Endpoint.Open (Finite 1%n0)))
+    = Interval.Allen.equals
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_interval_allen_relate_infinite_end
+  : Interval.Allen.relate
+      (Interval.introduction Nat0.compare
+        (Interval.Endpoint.Closed 2%n0) (Interval.Endpoint.Open +inf))
+      (Interval.introduction Nat0.compare
+        (Interval.Endpoint.Closed 5%n0) (Interval.Endpoint.Closed 9%n0))
+    = Interval.Allen.contains
+    /\ Interval.Allen.relate
+        (Interval.introduction Nat0.compare
+          (Interval.Endpoint.Closed 5%n0) (Interval.Endpoint.Closed 9%n0))
+        (Interval.introduction Nat0.compare
+          (Interval.Endpoint.Open -inf) (Interval.Endpoint.Open +inf))
+        = Interval.Allen.during
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Example types_collection_all_delivers_interval_allen_relation_specification
+  : forall (r : Interval.Allen) (i : Interval Nat0.compare) (j : Interval Nat0.compare),
+      Interval.Allen.Proper i -> Interval.Allen.Proper j
+      -> (Interval.Allen.Holds r i j <-> Interval.Allen.relate i j = r)
+  := Interval.Allen.Law.relation.specification Nat0.Nat0_ordered.
+
+Example types_collection_all_delivers_interval_allen_relation_converse
+  : forall (i : Interval Nat0.compare) (j : Interval Nat0.compare),
+      Interval.Allen.Proper i -> Interval.Allen.Proper j
+      -> Interval.Allen.relate j i = Interval.Allen.converse (Interval.Allen.relate i j)
+  := Interval.Allen.Law.relation.converse Nat0.Nat0_ordered.
+
+Example types_collection_all_computes_interval_allen_compare
+  : Interval.Allen.compare Interval.Allen.before Interval.Allen.after = Comparison.Less
+    /\ Interval.Allen.compare Interval.Allen.equals Interval.Allen.equals = Comparison.Equal
+    /\ Interval.Allen.compare Interval.Allen.met_by Interval.Allen.meets = Comparison.Greater
+  := conjoin (Identity.reflexivity _),
+      (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
+
+Example types_collection_all_delivers_interval_allen_ordered
+  : Ordered Interval.Allen.compare Interval.Allen.LessThan
+  := _.
+
+Example types_collection_all_delivers_interval_allen_order_strict_transitivity
+  : forall (r : Interval.Allen) (s : Interval.Allen) (t : Interval.Allen),
+      Interval.Allen.LessThan r s -> Interval.Allen.LessThan s t -> Interval.Allen.LessThan r t
+  := @Interval.Allen.Law.order.strict.transitivity.
+
+Example types_collection_all_delivers_interval_allen_comparison_specification
+  : forall (r : Interval.Allen) (s : Interval.Allen),
+      (Interval.Allen.compare r s = Comparison.Less <-> Interval.Allen.LessThan r s)
+      /\ (Interval.Allen.compare r s = Comparison.Equal <-> r = s)
+  := Interval.Allen.Law.comparison.specification.
+
+Example types_collection_all_delivers_interval_allen_comparison_antisymmetry
+  : forall (r : Interval.Allen) (s : Interval.Allen),
+      Interval.Allen.compare r s = Comparison.transpose (Interval.Allen.compare s r)
+  := Interval.Allen.Law.comparison.antisymmetry.
+
+Example types_collection_all_computes_interval_allen_compose
+  : Interval.Allen.compose Interval.Allen.meets Interval.Allen.meets
+    = ({ Interval.Allen.before })%menge
+    /\ Menge.Sorted.convert.into.list
+        (Interval.Allen.compose Interval.Allen.overlaps Interval.Allen.overlaps)
+        = (Interval.Allen.before :: Interval.Allen.meets :: Interval.Allen.overlaps :: [])%list
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Example types_collection_all_computes_interval_allen_compose_membership
+  : (Interval.Allen.compose Interval.Allen.during Interval.Allen.contains
+      contains_member Interval.Allen.equals)%container
+    /\ Menge.Sorted.test.member Interval.Allen.after
+        (Interval.Allen.compose Interval.Allen.before Interval.Allen.before)
+        = false
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Example types_collection_all_delivers_interval_allen_composition_soundness
+  : forall (i : Interval Nat0.compare) (j : Interval Nat0.compare) (k : Interval Nat0.compare),
+      Interval.Allen.Proper i -> Interval.Allen.Proper j -> Interval.Allen.Proper k
+      -> (Interval.Allen.compose (Interval.Allen.relate i j) (Interval.Allen.relate j k)
+          contains_member Interval.Allen.relate i k)%container
+  := Interval.Allen.Law.composition.soundness Nat0.Nat0_ordered.
+
+Example types_collection_all_delivers_interval_allen_composition_completeness
+  : forall (q0 : Extended Nat0) (q1 : Extended Nat0) (q2 : Extended Nat0) (q3 : Extended Nat0)
+      (q4 : Extended Nat0) (q5 : Extended Nat0),
+      Extended.LessThan Nat0.compare q0 q1 -> Extended.LessThan Nat0.compare q1 q2
+      -> Extended.LessThan Nat0.compare q2 q3 -> Extended.LessThan Nat0.compare q3 q4
+      -> Extended.LessThan Nat0.compare q4 q5
+      -> forall (r : Interval.Allen) (s : Interval.Allen) (t : Interval.Allen),
+        (Interval.Allen.compose r s contains_member t)%container
+        -> forsome (i : Interval Nat0.compare) (j : Interval Nat0.compare)
+            (k : Interval Nat0.compare),
+          Interval.Allen.Proper i /\ Interval.Allen.Proper j /\ Interval.Allen.Proper k
+          /\ Interval.Allen.relate i j = r /\ Interval.Allen.relate j k = s
+          /\ Interval.Allen.relate i k = t
+  := Interval.Allen.Law.composition.completeness Nat0.Nat0_ordered.
+
+Example types_collection_all_delivers_interval_allen_composition_completeness_bounded
+  : forall (a0 : Nat0) (a1 : Nat0) (a2 : Nat0) (a3 : Nat0) (a4 : Nat0) (a5 : Nat0),
+      (a0 < a1)%n0 -> (a1 < a2)%n0 -> (a2 < a3)%n0 -> (a3 < a4)%n0 -> (a4 < a5)%n0
+      -> forall (r : Interval.Allen) (s : Interval.Allen) (t : Interval.Allen),
+        (Interval.Allen.compose r s contains_member t)%container
+        -> forsome (i : Interval Nat0.compare) (j : Interval Nat0.compare)
+            (k : Interval Nat0.compare),
+          (Interval.Allen.Proper i /\ Interval.Bounded i)
+          /\ (Interval.Allen.Proper j /\ Interval.Bounded j)
+          /\ (Interval.Allen.Proper k /\ Interval.Bounded k)
+          /\ Interval.Allen.relate i j = r /\ Interval.Allen.relate j k = s
+          /\ Interval.Allen.relate i k = t
+  := Interval.Allen.Law.composition.completeness.bounded Nat0.Nat0_ordered.
+
+Example types_collection_all_delivers_interval_allen_composition_completeness_unbounded
+  : forall (a0 : Nat0) (a1 : Nat0) (a2 : Nat0) (a3 : Nat0),
+      (a0 < a1)%n0 -> (a1 < a2)%n0 -> (a2 < a3)%n0
+      -> forall (r : Interval.Allen) (s : Interval.Allen) (t : Interval.Allen),
+        (Interval.Allen.compose r s contains_member t)%container
+        -> forsome (i : Interval Nat0.compare) (j : Interval Nat0.compare)
+            (k : Interval Nat0.compare),
+          Interval.Allen.Proper i /\ Interval.Allen.Proper j /\ Interval.Allen.Proper k
+          /\ Interval.Allen.relate i j = r /\ Interval.Allen.relate j k = s
+          /\ Interval.Allen.relate i k = t
+  := Interval.Allen.Law.composition.completeness.unbounded Nat0.Nat0_ordered.
 
 Example types_collection_all_range
   : Range Nat0.Fast.increment

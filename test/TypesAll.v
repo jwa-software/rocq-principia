@@ -95,15 +95,15 @@ Example types_all_delivers_option_unwrap_of_a_value
   := Identity.reflexivity true.
 
 Example types_all_delivers_result_distinctness
-  : forall (A : Type) (E : Type) (a : A) (e : E), ~ (Result.Ok a = Result.Error e)
+  : forall (A : Type) (E : Type) (a : A) (e : E), ~ (Ok a = Error e)
   := @Result.Law.distinctness.
 
 Example types_all_delivers_result_ok_injectivity
-  : forall (A : Type) (E : Type) (a : A) (b : A), @Result.Ok A E a = Result.Ok b -> a = b
+  : forall (A : Type) (E : Type) (a : A) (b : A), @Ok A E a = Ok b -> a = b
   := @Result.Law.ok.injectivity.
 
 Example types_all_delivers_result_error_injectivity
-  : forall (A : Type) (E : Type) (e : E) (f : E), @Result.Error A E e = Result.Error f -> e = f
+  : forall (A : Type) (E : Type) (e : E) (f : E), @Error A E e = Error f -> e = f
   := @Result.Law.error.injectivity.
 
 Example types_all_delivers_result_mapping_identity
@@ -128,12 +128,12 @@ Example types_all_delivers_result_mapping_error_composition
 
 Example types_all_delivers_result_binding_left_identity
   : forall (A : Type) (B : Type) (E : Type) (a : A) (f : A -> Result B E),
-      Result.bind (Result.Ok a) f = f a
+      Result.bind (Ok a) f = f a
   := @Result.Law.binding.left.identity.
 
 Example types_all_delivers_result_binding_right_identity
   : forall (A : Type) (E : Type) (r : Result A E),
-      Result.bind r (fun (a : A) . Result.Ok a) = r
+      Result.bind r (fun (a : A) . Ok a) = r
   := @Result.Law.binding.right.identity.
 
 Example types_all_delivers_result_binding_associativity
@@ -143,21 +143,21 @@ Example types_all_delivers_result_binding_associativity
   := @Result.Law.binding.associativity.
 
 Example types_all_delivers_result_unwrapping_or_retraction
-  : forall (A : Type) (E : Type) (d : A) (a : A), Result.unwrap.or d (@Result.Ok A E a) = a
+  : forall (A : Type) (E : Type) (d : A) (a : A), Result.unwrap.or d (@Ok A E a) = a
   := @Result.Law.unwrapping.or.retraction.
 
 Example types_all_delivers_result_unwrapping_or_fallback
-  : forall (A : Type) (E : Type) (d : A) (e : E), Result.unwrap.or d (@Result.Error A E e) = d
+  : forall (A : Type) (E : Type) (d : A) (e : E), Result.unwrap.or d (@Error A E e) = d
   := @Result.Law.unwrapping.or.fallback.
 
 Example types_all_delivers_result_classification_ok_specification
   : forall (A : Type) (E : Type) (r : Result A E),
-      Result.test.ok r = true <-> forsome (a : A), r = Result.Ok a
+      Result.test.ok r = true <-> forsome (a : A), r = Ok a
   := @Result.Law.classification.ok.specification.
 
 Example types_all_delivers_result_classification_error_specification
   : forall (A : Type) (E : Type) (r : Result A E),
-      Result.test.error r = true <-> forsome (e : E), r = Result.Error e
+      Result.test.error r = true <-> forsome (e : E), r = Error e
   := @Result.Law.classification.error.specification.
 
 Example types_all_delivers_result_conversion_option_retraction
@@ -167,7 +167,7 @@ Example types_all_delivers_result_conversion_option_retraction
 
 Example types_all_delivers_result_conversion_option_specification
   : forall (A : Type) (E : Type) (r : Result A E) (a : A),
-      Result.convert.into.option r = Some a <-> r = Result.Ok a
+      Result.convert.into.option r = Some a <-> r = Ok a
   := @Result.Law.conversion.option.specification.
 
 Example types_all_delivers_result_equality_reflection
@@ -186,59 +186,59 @@ Example types_all_delivers_result_comparable
 
 Example types_all_delivers_result_functor
   : Result Bool Nat0
-  := Functor.map (F := fun (A : Type) . Result A Nat0) Bool.negate (Result.Ok true).
+  := Functor.map (F := fun (A : Type) . Result A Nat0) Bool.negate (Ok true).
 
 Example types_all_delivers_result_monad
   : Result Bool Nat0
-  := Monad.bind (F := fun (A : Type) . Result A Nat0) (Result.Ok true)
+  := Monad.bind (F := fun (A : Type) . Result A Nat0) (Ok true)
       (fun (b : Bool) . Monad.unit (Bool.negate b)).
 
 Example types_all_computes_result_map
-  : Result.map Bool.negate (@Result.Ok Bool Nat0 true) = Result.Ok false
+  : Result.map Bool.negate (@Ok Bool Nat0 true) = Ok false
   := Identity.reflexivity _.
 
 Example types_all_computes_result_map_of_an_error
-  : Result.map Bool.negate (@Result.Error Bool Nat0 Nat0.Zero) = Result.Error Nat0.Zero
+  : Result.map Bool.negate (@Error Bool Nat0 Nat0.Zero) = Error Nat0.Zero
   := Identity.reflexivity _.
 
 Example types_all_computes_result_map_error
-  : Result.map.error Nat0.increment (@Result.Error Bool Nat0 Nat0.Zero)
-    = Result.Error (Nat0.increment Nat0.Zero)
+  : Result.map.error Nat0.increment (@Error Bool Nat0 Nat0.Zero)
+    = Error (Nat0.increment Nat0.Zero)
   := Identity.reflexivity _.
 
 Example types_all_computes_result_bind
-  : Result.bind (@Result.Ok Bool Nat0 true)
-      (fun (b : Bool) . match b with | true => Result.Error Nat0.Zero | false => Result.Ok b end)
-    = Result.Error Nat0.Zero
+  : Result.bind (@Ok Bool Nat0 true)
+      (fun (b : Bool) . match b with | true => Error Nat0.Zero | false => Ok b end)
+    = Error Nat0.Zero
   := Identity.reflexivity _.
 
 Example types_all_computes_result_bind_of_an_error
-  : Result.bind (@Result.Error Bool Nat0 Nat0.Zero) (fun (b : Bool) . Result.Ok (Bool.negate b))
-    = Result.Error Nat0.Zero
+  : Result.bind (@Error Bool Nat0 Nat0.Zero) (fun (b : Bool) . Ok (Bool.negate b))
+    = Error Nat0.Zero
   := Identity.reflexivity _.
 
 Example types_all_computes_result_unwrap_or
-  : Result.unwrap.or false (@Result.Error Bool Nat0 Nat0.Zero) = false
+  : Result.unwrap.or false (@Error Bool Nat0 Nat0.Zero) = false
   := Identity.reflexivity _.
 
 Example types_all_computes_result_test_ok
-  : Result.test.ok (@Result.Ok Bool Nat0 true) = true
+  : Result.test.ok (@Ok Bool Nat0 true) = true
   := Identity.reflexivity _.
 
 Example types_all_computes_result_test_error
-  : Result.test.error (@Result.Ok Bool Nat0 true) = false
+  : Result.test.error (@Ok Bool Nat0 true) = false
   := Identity.reflexivity _.
 
 Example types_all_computes_result_convert_into_option
-  : Result.convert.into.option (@Result.Error Bool Nat0 Nat0.Zero) = None
+  : Result.convert.into.option (@Error Bool Nat0 Nat0.Zero) = None
   := Identity.reflexivity _.
 
 Example types_all_computes_result_convert_from_option
-  : Result.convert.from.option Nat0.Zero (@None Bool) = @Result.Error Bool Nat0 Nat0.Zero
+  : Result.convert.from.option Nat0.Zero (@None Bool) = @Error Bool Nat0 Nat0.Zero
   := Identity.reflexivity _.
 
 Example types_all_computes_result_equal
-  : Comparable.equal_to (@Result.Ok Bool Nat0 true) (Result.Error Nat0.Zero) = false
+  : Comparable.equal_to (@Ok Bool Nat0 true) (Error Nat0.Zero) = false
   := Identity.reflexivity _.
 
 Example types_all_delivers_product
@@ -1801,3 +1801,112 @@ Example types_all_delivers_map_sorted_annotated_coincident_equivalence
       Map.Sorted.Annotated.Coincident zero m1 m2 -> Map.Sorted.Annotated.Coincident zero m2 m1
   := fun (zero : Nat0) (m1 : Map.Sorted Nat0.compare Nat0) (m2 : Map.Sorted Nat0.compare Nat0) .
       Symmetric.symmetry m1 m2.
+
+Example types_all_computes_extended_compare_negative_infinity
+  : Extended.compare Nat0.compare -inf (Finite 0%n0) = Comparison.Less
+  := Identity.reflexivity _.
+
+Example types_all_computes_extended_compare_positive_infinity
+  : Extended.compare Nat0.compare (Finite 3%n0) +inf = Comparison.Less
+  := Identity.reflexivity _.
+
+Example types_all_computes_extended_compare_infinities
+  : Extended.compare Nat0.compare +inf -inf = Comparison.Greater
+  := Identity.reflexivity _.
+
+Example types_all_computes_extended_compare_finite
+  : Extended.compare Nat0.compare (Finite 5%n0) (Finite 2%n0) = Comparison.Greater
+  := Identity.reflexivity _.
+
+Example types_all_delivers_extended_comparison_specification
+  : forall (p : Extended Nat0) (q : Extended Nat0),
+      (Extended.compare Nat0.compare p q = Comparison.Less <-> Extended.LessThan Nat0.compare p q)
+      /\ (Extended.compare Nat0.compare p q = Comparison.Equal <-> p = q)
+  := Extended.Law.comparison.specification Nat0.Nat0_ordered.
+
+Example types_all_delivers_extended_comparison_antisymmetry
+  : forall (p : Extended Nat0) (q : Extended Nat0),
+      Extended.compare Nat0.compare p q
+      = Comparison.transpose (Extended.compare Nat0.compare q p)
+  := Extended.Law.comparison.antisymmetry Nat0.Nat0_ordered.
+
+Example types_all_delivers_extended_comparison_transitivity
+  : forall (p : Extended Nat0) (q : Extended Nat0) (r : Extended Nat0),
+      Extended.LessThan Nat0.compare p q -> Extended.LessThan Nat0.compare q r
+      -> Extended.LessThan Nat0.compare p r
+  := Extended.Law.comparison.transitivity Nat0.Nat0_ordered.
+
+Example types_all_delivers_extended_ordered
+  : forall (p : Extended Nat0), Extended.compare Nat0.compare p p = Comparison.Equal
+  := Ordered.Law.comparison.reflexivity.
+
+Example types_all_delivers_extended_finite_injectivity
+  : forall (a : Nat0) (b : Nat0), Finite a = Finite b -> a = b
+  := fun (a : Nat0) (b : Nat0) (e : Finite a = Finite b) . Extended.Law.finite.injectivity e.
+
+Example types_all_delivers_extended_order_embedding
+  : forall (a : Nat0) (b : Nat0),
+      Extended.LessThan Nat0.compare (Finite a) (Finite b) <-> Nat0.LessThan a b
+  := Extended.Law.order.embedding Nat0.Nat0_ordered.
+
+Example types_all_delivers_extended_order_bottom
+  : forall (e : Extended Nat0), Closure.Reflexive (Extended.LessThan Nat0.compare) -inf e
+  := Extended.Law.order.bottom Nat0.compare.
+
+Example types_all_delivers_extended_order_top
+  : forall (e : Extended Nat0), Closure.Reflexive (Extended.LessThan Nat0.compare) e +inf
+  := Extended.Law.order.top Nat0.compare.
+
+Example types_all_delivers_extended_minimum_absorption
+  : forall (e : Extended Nat0),
+      Ordered.min (Extended.compare Nat0.compare) -inf e = -inf
+      /\ Ordered.min (Extended.compare Nat0.compare) e -inf = -inf
+  := fun (e : Extended Nat0) .
+      conjoin (Extended.Law.minimum.left.absorption Nat0.compare e),
+        (Extended.Law.minimum.right.absorption Nat0.compare e).
+
+Example types_all_delivers_extended_maximum_absorption
+  : forall (e : Extended Nat0),
+      Ordered.max (Extended.compare Nat0.compare) +inf e = +inf
+      /\ Ordered.max (Extended.compare Nat0.compare) e +inf = +inf
+  := fun (e : Extended Nat0) .
+      conjoin (Extended.Law.maximum.left.absorption Nat0.compare e),
+        (Extended.Law.maximum.right.absorption Nat0.compare e).
+
+Example types_all_delivers_extended_min_abelian_monoid
+  : Monoid.Abelian (Ordered.min (Extended.compare Nat0.compare)) +inf
+  := _.
+
+Example types_all_delivers_extended_max_abelian_monoid
+  : Monoid.Abelian (Ordered.max (Extended.compare Nat0.compare)) -inf
+  := _.
+
+Example types_all_delivers_extended_min_idempotent
+  : Idempotent (Ordered.min (Extended.compare Nat0.compare))
+  := _.
+
+Example types_all_delivers_extended_min_max_distributive_lattice
+  : Lattice.Distributive
+      (Closure.Reflexive (Extended.LessThan Nat0.compare))
+      (Ordered.min (Extended.compare Nat0.compare)) (Ordered.max (Extended.compare Nat0.compare))
+  := _.
+
+Example types_all_delivers_extended_min_max_bounded_lattice
+  : Lattice.Bounded
+      (Closure.Reflexive (Extended.LessThan Nat0.compare))
+      (Ordered.min (Extended.compare Nat0.compare)) (Ordered.max (Extended.compare Nat0.compare))
+      -inf +inf
+  := _.
+
+Example types_all_computes_extended_minimum
+  : Ordered.min (Extended.compare Nat0.compare) +inf (Finite 3%n0) = Finite 3%n0
+  := Identity.reflexivity _.
+
+Example types_all_delivers_extended_equality_reflection
+  : forall (p : Extended Nat0) (q : Extended Nat0),
+      Extended.equal_to Comparable.equal_to p q = true <-> p = q
+  := Extended.Law.equality.reflection.
+
+Example types_all_computes_extended_map
+  : Extended.map (fun (n : Nat0) . (n + 1)%n0) (Finite 2%n0) = Finite 3%n0
+  := Identity.reflexivity _.

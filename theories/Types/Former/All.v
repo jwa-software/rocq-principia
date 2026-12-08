@@ -3,8 +3,8 @@
  *)
 
 (* A type former builds a type from other types: [Option A], [Product A B],
- * [Coproduct A B], [Result A E], [Assignment K V], the dependent [Sigma],
- * and [Assert b], the proposition a [Bool] reads as.
+ * [Coproduct A B], [Result A E], [Assignment K V], [Extended A], the
+ * dependent [Sigma], and [Assert b], the proposition a [Bool] reads as.
  *)
 
 From Principia Require Export Core.All.
@@ -20,6 +20,7 @@ From Principia Require Export Types.Typeclass.Monad.
 From Principia Require Export Types.Former.Assert.
 From Principia Require Export Types.Former.Assignment.
 From Principia Require Export Types.Former.Coproduct.
+From Principia Require Export Types.Former.Extended.
 From Principia Require Export Types.Former.Option.
 From Principia Require Export Types.Former.Product.
 From Principia Require Export Types.Former.Result.

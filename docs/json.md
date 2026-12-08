@@ -17,9 +17,9 @@ Definition value : Json := Json.Array (Json.Null :: Json.Boolean true :: [])%lis
 
 Compute Json.convert.into.utf8.string value.             (* "[null,true]"%utf8 *)
 Compute Json.convert.from.utf8.string "[null,true]"%utf8.
-  (* Result.Ok (Json.Array (Json.Null :: Json.Boolean true :: [])%list) *)
+  (* Ok (Json.Array (Json.Null :: Json.Boolean true :: [])%list) *)
 Compute Json.convert.from.utf8.string "[1,]"%utf8.
-  (* Result.Error (Json.Error.UnexpectedCharacter, 11%nat0_fast)%prod: refused at position three *)
+  (* Error (Json.Error.UnexpectedCharacter, 11%nat0_fast)%prod: refused at position three *)
 ```
 
 ---
@@ -54,13 +54,13 @@ Compute Json.convert.from.utf8.string "[1,]"%utf8.
 
 ## The parser
 
-`Json.convert.from.utf8.string s` is `Result.Ok` of the value that the JSON text `s` holds, or `Result.Error` of the reason `s` is no JSON text and the position where the reading stopped.
+`Json.convert.from.utf8.string s` is `Ok` of the value that the JSON text `s` holds, or `Error` of the reason `s` is no JSON text and the position where the reading stopped.
 
 - **Strict to the grammar.** A text that the grammar of RFC 8259 does not produce is refused: an empty text, a comma before a closing bracket, a leading zero, etc.
 - **A number is read exactly as written.** `1.50` is `Json.Number 150 (-2)`, not `Json.Number 15 (-1)`.
 - **A refusal says why and where.** The reason is a `Json.Error`, such as `Json.Error.UnexpectedEnd` or `Json.Error.UnexpectedCharacter`, and the position is the number of characters before the point where the reading stopped.
 - **Two parsers, one answer.** `Json.convert.from.utf8.string` reads by a well-founded descent on the text, and `Json.convert.from.utf8.string.fast` runs on fuel, which computes faster in Rocq. `Json.Law.conversion.utf8.string.agreement` states that they give every text the same answer.
-- **What is written is read back.** `Json.Law.conversion.utf8.string.section` states `convert.from.utf8.string (convert.into.utf8.string v) = Result.Ok v` for every value `v`.
+- **What is written is read back.** `Json.Law.conversion.utf8.string.section` states `convert.from.utf8.string (convert.into.utf8.string v) = Ok v` for every value `v`.
 - **What it does not say.** That the text of a value read from a text is that text. A parser drops whitespace, so reading and then writing gives a text that may differ from the first.
 
 ---

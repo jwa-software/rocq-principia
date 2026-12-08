@@ -14,6 +14,7 @@ From Principia Require Export Types.Base.Bool.
 From Principia Require Export Types.Base.Comparison.
 From Principia Require Export Types.Derived.Support.
 From Principia Require Export Types.Former.Assert.
+From Principia Require Export Types.Former.Extended.
 From Principia Require Export Types.Former.Option.
 From Principia Require Export Types.Former.Product.
 From Principia Require Export Types.Number.Nat.
@@ -35,6 +36,8 @@ From Principia Require Export Types.Typeclass.Sized.
 From Principia Require Export Types.Collection.Bag.
 From Principia Require Export Types.Collection.Graph.
 From Principia Require Export Types.Collection.Interval.
+From Principia Require Export Types.Collection.Interval.Allen.
+From Principia Require Export Types.Collection.Interval.Endpoint.
 From Principia Require Export Types.Collection.List.
 From Principia Require Export Types.Collection.List.Fixed.
 From Principia Require Export Types.Collection.List.Heterogeneous.
