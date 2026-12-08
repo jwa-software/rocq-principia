@@ -52,10 +52,10 @@ End make. (* Array.make *)
 Definition make
   : forall (n : Nat0) {A : Type}, A -> Array n A
   := fun (n : Nat0) {A : Type} (a : A) .
-       match n return Array n A with
-       | Nat0.Zero       => Unit.introduction
-       | Nat0.Positive k => make.nat k a
-       end.
+      match n return Array n A with
+      | Nat0.Zero       => Unit.introduction
+      | Nat0.Positive k => make.nat k a
+      end.
 
 Module set. (* Array.set *)
 
@@ -95,10 +95,10 @@ End set. (* Array.set *)
 Definition set
   : forall {n : Nat0} {A : Type}, Array n A -> Nat0.Fast -> A -> Array n A
   := fun {n : Nat0} {A : Type} .
-       match n return Array n A -> Nat0.Fast -> A -> Array n A with
-       | Nat0.Zero       => fun (x : Unit) (_ : Nat0.Fast) (_ : A) . x
-       | Nat0.Positive k => set.plus (k := k)
-       end.
+      match n return Array n A -> Nat0.Fast -> A -> Array n A with
+      | Nat0.Zero       => fun (x : Unit) (_ : Nat0.Fast) (_ : A) . x
+      | Nat0.Positive k => set.plus (k := k)
+      end.
 
 Module Law. (* Array.Law *)
 
@@ -221,7 +221,7 @@ Proof.
     + simpl in |- *.
       lemma d
         : ~ (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) 1%nat0_fast
-             = Nat0.Fast.sub.saturating (Nat0.Fast.Positive &q) 1%nat0_fast).
+            = Nat0.Fast.sub.saturating (Nat0.Fast.Positive &q) 1%nat0_fast).
       {
         intro e.
         lemma same : Nat0.Fast.Positive &p = Nat0.Fast.Positive &q.

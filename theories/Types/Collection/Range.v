@@ -117,7 +117,7 @@ Definition next := fun {A : Type} (step : A -> A) (s : A * Nat0.Fast * Nat.Fast)
       Some (a,
         ((advance step (Nat0.Fast.Positive d) a,
           Nat0.Fast.sub.saturating (Nat0.Fast.Positive k) (Nat0.Fast.Positive d)),
-         d))
+        d))
   end.
 
 (* The well-foundedness of the walk: each step spends at least one of the [step]s left, and
@@ -194,7 +194,7 @@ Proof.
       intros b recurse s r.
       let proof facto := Accessible.introduction
         (fun (y : A * Nat0.Fast * Nat.Fast)
-             (h : forsome (a : A), next step s = Some (a, y)) .
+            (h : forsome (a : A), next step s = Some (a, y)) .
           recurse (pi_2 (pi_1 s)) r y (decrease y s h)).
       ipso facto.
     }
@@ -205,7 +205,7 @@ Proof.
             fun (s : A * Nat0.Fast * Nat.Fast) .
               Accessible.introduction
                 (fun (y : A * Nat0.Fast * Nat.Fast)
-                     (h : forsome (a : A), next step s = Some (a, y)) .
+                    (h : forsome (a : A), next step s = Some (a, y)) .
                   reach (pi_2 (pi_1 s)) (WF.accessibility (pi_2 (pi_1 s))) y (decrease y s h)) |}.
 Defined.
 
@@ -300,7 +300,7 @@ Proof.
     let proof associative
       : Semi.Group (fun (f : &A -> &A) (g : &A -> &A) (y : &A) . f (g y))
       := @Semi.Group.Build_T (&A -> &A) (fun (f : &A -> &A) (g : &A -> &A) (y : &A) . f (g y)) _
-           (fun (f : A -> A) (g : A -> A) (h : A -> A) . Identity.reflexivity _).
+          (fun (f : A -> A) (g : A -> A) (h : A -> A) . Identity.reflexivity _).
     ipso {| Monoid.semigroup := &associative
           ; Monoid.identity :=
               fun (f : A -> A) . conjoin (Identity.reflexivity f), (Identity.reflexivity f) |}.
@@ -513,13 +513,15 @@ Proof.
           match &b with | below e end.
           exists (&j + 1)%nat0_fast.
           divide et impera.
-          -- leibniz (&succession &j &d) in |- *.
-             ipso (modus aequans (&shift (&j * Nat0.Fast.Positive &d)%nat0_fast &p &d), &below).
-          -- leibniz
-               (&succession &j &d),
-               <- (&additivity (&j * Nat0.Fast.Positive &d)%nat0_fast (Nat0.Fast.Positive &d) &c)
-               in |- *.
-             ipso &e.
+          --
+            leibniz (&succession &j &d) in |- *.
+            ipso (modus aequans (&shift (&j * Nat0.Fast.Positive &d)%nat0_fast &p &d), &below).
+          --
+            leibniz
+              (&succession &j &d),
+              <- (&additivity (&j * Nat0.Fast.Positive &d)%nat0_fast (Nat0.Fast.Positive &d) &c)
+              in |- *.
+            ipso &e.
       + intro h.
         match &h with | j b end.
         match &b with | below e end.
@@ -531,7 +533,7 @@ Proof.
                   < Nat0.Fast.sub.saturating
                       (Nat0.Fast.Positive p) (Nat0.Fast.Positive d))%nat0_fast
                 /\ x = advance step (j * Nat0.Fast.Positive d)%nat0_fast
-                         (advance step (Nat0.Fast.Positive d) c).
+                        (advance step (Nat0.Fast.Positive d) c).
           {
             exists (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &q) 1%nat0_fast).
             leibniz <- (&predecessor &q) in &below, &e.

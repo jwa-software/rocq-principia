@@ -191,7 +191,7 @@ Example types_all_delivers_result_functor
 Example types_all_delivers_result_monad
   : Result Bool Nat0
   := Monad.bind (F := fun (A : Type) . Result A Nat0) (Result.Ok true)
-       (fun (b : Bool) . Monad.unit (Bool.negate b)).
+      (fun (b : Bool) . Monad.unit (Bool.negate b)).
 
 Example types_all_computes_result_map
   : Result.map Bool.negate (@Result.Ok Bool Nat0 true) = Result.Ok false
@@ -718,14 +718,14 @@ Example types_all_computes_nat0_tropical_add
   : Tropical.Semi.Ring.add Nat0.min (Tropical.Semi.Ring.Finite 3%n0) (Tropical.Semi.Ring.Finite 5%n0)
     = Tropical.Semi.Ring.Finite 3%n0
     /\ Tropical.Semi.Ring.add Nat0.min Tropical.Semi.Ring.Infinity (Tropical.Semi.Ring.Finite 5%n0)
-       = Tropical.Semi.Ring.Finite 5%n0
+        = Tropical.Semi.Ring.Finite 5%n0
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Example types_all_computes_nat0_tropical_mul
   : Tropical.Semi.Ring.mul Nat0.add (Tropical.Semi.Ring.Finite 3%n0) (Tropical.Semi.Ring.Finite 5%n0)
     = Tropical.Semi.Ring.Finite 8%n0
     /\ Tropical.Semi.Ring.mul Nat0.add Tropical.Semi.Ring.Infinity (Tropical.Semi.Ring.Finite 5%n0)
-       = Tropical.Semi.Ring.Infinity
+        = Tropical.Semi.Ring.Infinity
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Example types_all_delivers_nat0_tropical_semiring
@@ -734,8 +734,8 @@ Example types_all_delivers_nat0_tropical_semiring
       = Tropical.Semi.Ring.add Nat0.min
           (Tropical.Semi.Ring.mul Nat0.add x y) (Tropical.Semi.Ring.mul Nat0.add x z)
       /\ Tropical.Semi.Ring.mul Nat0.add (Tropical.Semi.Ring.add Nat0.min y z) x
-         = Tropical.Semi.Ring.add Nat0.min
-             (Tropical.Semi.Ring.mul Nat0.add y x) (Tropical.Semi.Ring.mul Nat0.add z x)
+          = Tropical.Semi.Ring.add Nat0.min
+              (Tropical.Semi.Ring.mul Nat0.add y x) (Tropical.Semi.Ring.mul Nat0.add z x)
   := Semi.Ring.distributivity.
 
 Example types_all_delivers_nat0_tropical_idempotent_semiring
@@ -1037,7 +1037,7 @@ Example types_all_computes_power_nat0_fast
 Example types_all_delivers_power_nat0_exponent_addition
   : forall (x : Nat0) (a : Nat0) (b : Nat0),
       Nat0.mul (Power.nat0 Nat0.mul (Nat0.Positive Nat.One) a x)
-               (Power.nat0 Nat0.mul (Nat0.Positive Nat.One) b x)
+              (Power.nat0 Nat0.mul (Nat0.Positive Nat.One) b x)
       = Power.nat0 Nat0.mul (Nat0.Positive Nat.One) (a + b)%n0 x
   := Power.Law.nat0.exponent.addition.
 
@@ -1135,7 +1135,7 @@ Example types_all_delivers_support_testing_refutation
 Example types_all_delivers_support_testing_homomorphism
   : ~ (Nat0.Positive Nat.One = Nat0.Zero)
     -> Semi.Ring.Homomorphism Nat0.add Nat0.Zero Nat0.mul (Nat0.Positive Nat.One)
-         Bool.or false Bool.and true (Support.test Nat0.Zero)
+        Bool.or false Bool.and true (Support.test Nat0.Zero)
   := Support.Law.testing.homomorphism.
 
 Example types_all_delivers_support_indicator_specification
@@ -1149,15 +1149,15 @@ Example types_all_delivers_support_indicator_idempotence
         (Support.indicator Nat0.Zero (Nat0.Positive Nat.One) x)
       = Support.indicator Nat0.Zero (Nat0.Positive Nat.One) x
       /\ Nat0.mul (Support.indicator Nat0.Zero (Nat0.Positive Nat.One) x)
-           (Support.indicator Nat0.Zero (Nat0.Positive Nat.One) x)
-         = Support.indicator Nat0.Zero (Nat0.Positive Nat.One) x
+          (Support.indicator Nat0.Zero (Nat0.Positive Nat.One) x)
+          = Support.indicator Nat0.Zero (Nat0.Positive Nat.One) x
   := Support.Law.indicator.idempotence.
 
 Example types_all_delivers_support_indicator_complementarity
   : forall (b : Bool),
       Bool.or (Support.indicator false true b) (Support.complement.indicator false true b) = true
       /\ Bool.and (Support.indicator false true b) (Support.complement.indicator false true b)
-         = false
+          = false
   := Support.Law.indicator.complementarity.
 
 (* The support of the sum is the sum of the supports: [Support.test] is a
@@ -1221,7 +1221,7 @@ Example types_all_delivers_rational_fast_ring
       Rational.Fast.mul x (Rational.Fast.add y z)
       = Rational.Fast.add (Rational.Fast.mul x y) (Rational.Fast.mul x z)
       /\ Rational.Fast.mul (Rational.Fast.add y z) x
-         = Rational.Fast.add (Rational.Fast.mul y x) (Rational.Fast.mul z x)
+          = Rational.Fast.add (Rational.Fast.mul y x) (Rational.Fast.mul z x)
   := Ring.distributivity.
 
 Example types_all_delivers_semiring_from_ring
@@ -1675,7 +1675,7 @@ Example types_all_computes_map_sorted_equal
     /\ Comparable.equal_to
         (Map.Sorted.insert 2%n0 true (Map.Sorted.insert 1%n0 false (Map.Sorted.empty Nat0.compare)))
         (Map.Sorted.insert 2%n0 false (Map.Sorted.insert 1%n0 false (Map.Sorted.empty Nat0.compare)))
-      = false
+        = false
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Example types_all_delivers_product_comparable

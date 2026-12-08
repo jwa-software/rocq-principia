@@ -40,10 +40,10 @@ Example core_tactic_all_delivers_de_morgan_refusing_a_conjunction
 Proof.
   intros A B h.
   refuses "de morgan: ~ (A /\ B) does not split constructively, since it does not say which of A
-           and B fails"
+          and B fails"
     de morgan h |- x.
   refuses "de morgan: ~ (A /\ B) does not split constructively, since it does not say which of A
-           and B fails"
+          and B fails"
     let proof x := de morgan h.
   ipso h.
 Qed.
@@ -77,10 +77,10 @@ Example core_tactic_all_delivers_de_morgan_refusing_a_universal
 Proof.
   intros A P h.
   refuses "de morgan: ~ (forall x, P x) does not split constructively, since it does not say which
-           x fails"
+          x fails"
     de morgan h |- x.
   refuses "de morgan: ~ (forall x, P x) does not split constructively, since it does not say which
-           x fails"
+          x fails"
     let proof x := de morgan h.
   ipso h.
 Qed.
@@ -139,10 +139,10 @@ Example core_tactic_all_delivers_de_morgan_in_refusing_a_conjunction
 Proof.
   intros A B h.
   refuses "de morgan: ~ (A /\ B) does not split constructively, since it does not say which of A
-           and B fails"
+          and B fails"
     de morgan in h.
   refuses "de morgan: a goal ~ (A /\ B) is left alone, since ~ A \/ ~ B may not be provable where
-           it is"
+          it is"
     de morgan in |- *.
   ipso h.
 Qed.
@@ -978,10 +978,10 @@ Example core_tactic_all_delivers_modus_tollendo_ponens_refusing
 Proof.
   intros A B C h c.
   refuses "modus tollendo ponens: h proves (A \/ B) and c proves C; the rule takes A \/ B with ~ A,
-           or A \/ B with ~ B"
+          or A \/ B with ~ B"
     modus tollendo ponens &h, &c |- d.
   refuses "modus tollendo ponens: h proves (A \/ B) and c proves C; the rule takes A \/ B with ~ A,
-           or A \/ B with ~ B"
+          or A \/ B with ~ B"
     let proof d := modus tollendo ponens &h, &c.
   ipso &c.
 Qed.
@@ -991,10 +991,10 @@ Example core_tactic_all_delivers_modus_ponendo_tollens_refusing
 Proof.
   intros A B C h c.
   refuses "modus ponendo tollens: h proves (~ (A /\ B)) and c proves C; the rule takes ~ (A /\ B)
-           or A _\/_ B, with A or with B"
+          or A _\/_ B, with A or with B"
     modus ponendo tollens &h, &c |- d.
   refuses "modus ponendo tollens: h proves (~ (A /\ B)) and c proves C; the rule takes ~ (A /\ B)
-           or A _\/_ B, with A or with B"
+          or A _\/_ B, with A or with B"
     let proof d := modus ponendo tollens &h, &c.
   ipso &c.
 Qed.
@@ -1004,10 +1004,10 @@ Example core_tactic_all_delivers_modus_aequans_refusing
 Proof.
   intros A B C h c.
   refuses "modus aequans: h proves (A <-> B) and c proves C; the rule takes A <-> B with A, or A
-           <-> B with B"
+          <-> B with B"
     modus aequans &h, &c |- d.
   refuses "modus aequans: h proves (A <-> B) and c proves C; the rule takes A <-> B with A, or A
-           <-> B with B"
+          <-> B with B"
     let proof d := modus aequans &h, &c.
   ipso &c.
 Qed.
@@ -1193,7 +1193,7 @@ Example core_tactic_all_delivers_ex_quodlibet_refusing_the_same_constructor
 Proof.
   intros A e a.
   refuses "ex quodlibet: the premise is neither an empty type nor an identity between distinct
-           constructors"
+          constructors"
     ex &e quodlibet.
   ipso &a.
 Qed.
@@ -1203,7 +1203,7 @@ Example core_tactic_all_delivers_ex_quodlibet_refusing_what_needs_a_case_analysi
 Proof.
   intros A n e.
   refuses "ex quodlibet: the premise is neither an empty type nor an identity between distinct
-           constructors"
+          constructors"
     ex &e quodlibet.
   match &n with | One | Successor n' end; ex &e quodlibet.
 Qed.
@@ -1626,10 +1626,10 @@ Example core_tactic_all_delivers_match_refusing_named_branches_out_of_order
 Proof.
   intro n.
   refuses "match: the branches follow the constructors in order, so this one opens with One, not
-           Successor"
+          Successor"
     match &n with | Successor n' | One end.
   refuses "match: the branches follow the constructors in order, so this one opens with Successor,
-           not n'"
+          not n'"
     match &n with | One | n' end.
   quod idem est.
 Qed.
@@ -1771,13 +1771,13 @@ Proof.
   refuses "let: e has type (Nat.add 1 m = n), which is not convertible with Nat"
     let k : Nat := &e in |- *.
   refuses "let proof: a type after the value is not taken; write it before :=, as let proof <x> :
-           <T> := <e>"
+          <T> := <e>"
     let proof f := &e : Nat.Successor m = n.
   refuses "let proof: a type after the value is not taken; write it before :=, as let proof <x> :
-           <T> := <e>"
+          <T> := <e>"
     let proof f := (&e : Nat.Successor m = n).
   refuses "let proof: a type after the value is not taken; write it before :=, as let proof <x> :
-           <T> := <e>"
+          <T> := <e>"
     let proof f : Nat.Successor m = n := &e : Nat.Successor m = n.
   refuses "let: a type after the value is not taken; write it before :=, as let <x> : <T> := <e>"
     let k := Nat.add Nat.One &m : Nat.
@@ -1791,10 +1791,10 @@ Example core_tactic_all_delivers_let_refusing_a_proof
 Proof.
   intros m n e.
   refuses "let: e proves (m = n); name a proof with let proof, or with let ... in where the goal
-           holds it"
+          holds it"
     let f := &e.
   refuses "let: e proves (m = n); name a proof with let proof, or with let ... in where the goal
-           holds it"
+          holds it"
     let f : m = n := &e.
   let k := &m.
   quod idem est.
@@ -1827,7 +1827,7 @@ Example core_tactic_all_delivers_leibniz_refusing_a_law_waiting_for_arguments
 Proof.
   intros m n.
   refuses "leibniz: Nat.Law.addition.commutativity proves (forall m n : Nat, Nat.add m n = Nat.add n
-           m), a law still waiting for arguments; write (Nat.Law.addition.commutativity <arguments>)"
+          m), a law still waiting for arguments; write (Nat.Law.addition.commutativity <arguments>)"
     leibniz Nat.Law.addition.commutativity in |- *.
   leibniz (Nat.Law.addition.commutativity &m &n) in |- *.
   quod idem est.
@@ -1925,7 +1925,7 @@ Example core_tactic_all_delivers_trans_refusing
 Proof.
   intros m n p e f.
   refuses "trans: (m = n) and (p = n) do not chain, the right side of the first not being the left
-           side of the second"
+          side of the second"
     trans &e, &f |- g.
   ipso &e.
 Qed.
@@ -2042,7 +2042,7 @@ Example core_tactic_all_delivers_sejoin_refusing
 Proof.
   intros A B a b.
   refuses "sejoin: give a proof of one side and a refutation of the other, as in sejoin a, nb or
-           sejoin na, b"
+          sejoin na, b"
     sejoin &a, &b |- s.
   ipso &a.
 Qed.
@@ -2273,7 +2273,7 @@ Proof.
   intros l m n.
   euclid ((&l + &m) + &n)%n
     = (&n + (&m + &l))%n   per Nat.Law.addition.commutativity &l &m,
-                               Nat.Law.addition.commutativity (&m + &l)%n &n.
+                              Nat.Law.addition.commutativity (&m + &l)%n &n.
 Qed.
 
 Example core_tactic_all_delivers_euclid_hypotheses
@@ -2319,26 +2319,26 @@ Example core_tactic_all_delivers_euclid_refusing
 Proof.
   intros m n e.
   refuses "euclid, step 1: (Nat.Law.addition.associativity m n n) does not prove (Nat.add m n = Nat.add
-           n m): neither side of (Nat.add (Nat.add m n) n = Nat.add m (Nat.add n n)) occurs in
-           (Nat.add m n)"
+          n m): neither side of (Nat.add (Nat.add m n) n = Nat.add m (Nat.add n n)) occurs in
+          (Nat.add m n)"
     euclid (&m + &n)%n
     = (&n + &m)%n   per Nat.Law.addition.associativity &m &n &n.
   refuses "euclid, step 1: the reasons e, (Nat.Law.addition.commutativity m n) do not prove (Nat.add m
-           n = Nat.add n m): neither side of (Nat.add m n = Nat.add n m) occurs in (Nat.add n n)"
+          n = Nat.add n m): neither side of (Nat.add m n = Nat.add n m) occurs in (Nat.add n n)"
     euclid (&m + &n)%n
     = (&n + &m)%n   per &e, Nat.Law.addition.commutativity &m &n.
   refuses "euclid, step 1: the formula (Nat.add m n) is the one before it" euclid (&m + &n)%n
     = (&m + &n)%n   per Nat.Law.addition.commutativity &m &n.
   refuses "euclid: the chain proves (Nat.add m n = Nat.add n n), but the goal is (Nat.add m n =
-           Nat.add n m)"
+          Nat.add n m)"
     euclid (&m + &n)%n
     = (&n + &n)%n   per &e.
   refuses "euclid: e is already in the context" euclid (&m + &n)%n
     = (&n + &m)%n   per Nat.Law.addition.commutativity &m &n
     |- e.
   refuses "euclid, step 1: Nat.Law.addition.commutativity proves (forall m n : Nat, Nat.add m n =
-           Nat.add n m), a law still waiting for arguments; write Nat.Law.addition.commutativity
-           <arguments>"
+          Nat.add n m), a law still waiting for arguments; write Nat.Law.addition.commutativity
+          <arguments>"
     euclid (&m + &n)%n
     = (&n + &m)%n   per Nat.Law.addition.commutativity.
   refuses "euclid, step 1: definitionem stands alone, with no other reason" euclid (&m + &n)%n
@@ -2346,7 +2346,7 @@ Proof.
   refuses "euclid, step 1: (Nat.add m n) does not compute to (Nat.add n m)" euclid (&m + &n)%n
     = (&n + &m)%n   per definitionem.
   refuses "euclid: the chain proves (Nat.add m n = Nat.add n n), but the goal is (Nat.add m n =
-           Nat.add n m)"
+          Nat.add n m)"
     ipso (euclid (&m + &n)%n
     = (&n + &n)%n   per &e).
   euclid (&m + &n)%n
@@ -2434,27 +2434,27 @@ Example core_tactic_all_delivers_euclid_order_refusing
 Proof.
   intros a b c lt le e gt.
   refuses "euclid, step 2: the step turns the chain around; > and >= stand together, and with no
-           other relation but ="
+          other relation but ="
     euclid &a
     < &b   per &lt
     > &c   per &gt.
   refuses "euclid, step 1: lt proves (Nat0.LessThan a b), a strict order; write the step with < or
-           >"
+          >"
     euclid &a
     <= &b   per &lt
     <= &c   per &le.
   refuses "euclid, step 2: le proves (Nat0.LessThanOrEqualTo b c), an order with equality; write
-           the step with <= or >="
+          the step with <= or >="
     euclid &a
     < &b   per &lt
     < &c   per &le.
   refuses "euclid, step 1: a step with an order takes one reason, the proof of the step, and lt, le
-           is not one"
+          is not one"
     euclid &a
     <  &b   per &lt, &le
     <= &c   per &le.
   refuses "euclid, step 1: a step with an order takes one reason, the proof of the step, and
-           definitionem is not one"
+          definitionem is not one"
     euclid &a
     <  &b   per definitionem
     <= &c   per &le.
@@ -2553,11 +2553,11 @@ Proof.
     <-> &C   per &g
     ->  &A   per &f.
   refuses "euclid, step 1: -> stands between propositions, and the formulas here are of the type
-           Nat0"
+          Nat0"
     euclid &m
     -> &n   per &lt.
   refuses "euclid, step 1: g proves (B <-> C), and Biconditional has no instance of
-           @Order.Partial.Strict.T; write the step with the relation's own symbol"
+          @Order.Partial.Strict.T; write the step with the relation's own symbol"
     euclid &B
     < &C   per &g
     |- h.

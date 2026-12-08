@@ -12,7 +12,7 @@ Example types_former_all_delivers_types
       Option A -> Product A B -> Coproduct A B -> Result A B -> Sigma A (fun (_ : A) . B)
       -> Verum
   := fun (A : Type) (B : Type) (_ : Option A) (_ : Product A B) (_ : Coproduct A B)
-       (_ : Result A B) (_ : Sigma A (fun (_ : A) . B)) . I.
+      (_ : Result A B) (_ : Sigma A (fun (_ : A) . B)) . I.
 
 Example types_former_all_delivers_assert
   : Assert true
@@ -46,7 +46,7 @@ Example types_former_all_computes_assignment_mccarthy_store
   : Assignment.McCarthy.select
       (Assignment.McCarthy.store (fun (_ : Bool) . true) [true := false]) true = false
     /\ Assignment.McCarthy.select
-         (Assignment.McCarthy.store (fun (_ : Bool) . true) [true := false]) false = true
+        (Assignment.McCarthy.store (fun (_ : Bool) . true) [true := false]) false = true
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Example types_former_all_delivers_assignment_mccarthy_inverse

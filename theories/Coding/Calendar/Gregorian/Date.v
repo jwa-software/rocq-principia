@@ -1545,7 +1545,7 @@ Proof.
       euclid days.before.year &y + days.in'.year &y
         <= days.before.year (&y + Nat.Fast.convert.from.nat &n')%nat_fast   per &IH
         <= days.before.year (&y + Nat.Fast.convert.from.nat &n')%nat_fast
-             + days.in'.year (&y + Nat.Fast.convert.from.nat &n')%nat_fast  per &extended.
+            + days.in'.year (&y + Nat.Fast.convert.from.nat &n')%nat_fast  per &extended.
     }
     lemma facto
       : days.before.year y + days.in'.year y
@@ -1873,11 +1873,11 @@ Proof.
       }
       let proof through := months.monotonicity &y (month.after.days &y (&c + &s)) &m &reversed.
       euclid days.before.month &y (month.after.days &y (&c + &s))
-               + days.in'.month &y (month.after.days &y (&c + &s))
+              + days.in'.month &y (month.after.days &y (&c + &s))
         <= &c         per &through
         <= &c + &s    per &lower
         <  days.before.month &y (month.after.days &y (&c + &s))
-             + days.in'.month &y (month.after.days &y (&c + &s))   per &before
+            + days.in'.month &y (month.after.days &y (&c + &s))   per &before
         |- loop.
       mutatis mutandis in &loop.
       ex (Nat0.Law.order.strict.irreflexivity _ &loop) quodlibet.
@@ -3954,7 +3954,7 @@ Theorem specification
   : forall (d : Date) (k : Nat0.Fast),
       month.number (add.months d k) = month.number d + k
       /\ day (add.months d k)
-        = Nat.Fast.min (day d) (days.in'.month (year (add.months d k)) (month (add.months d k))).
+          = Nat.Fast.min (day d) (days.in'.month (year (add.months d k)) (month (add.months d k))).
 Proof.
   intros d k.
   lemma facto

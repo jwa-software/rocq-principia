@@ -323,9 +323,9 @@ Ltac2 reduce (hypotheses : ident list) (goal : bool) :=
       if goal
       then
         (match hypotheses with
-          | [] => Auxiliary.goal
-          | _ => Auxiliary.hypotheses_and_goal hypotheses
-          end)
+         | [] => Auxiliary.goal
+         | _ => Auxiliary.hypotheses_and_goal hypotheses
+         end)
       else Auxiliary.hypotheses hypotheses in
     Std.simpl RedFlags.all None place;
     List.iter

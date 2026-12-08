@@ -384,9 +384,11 @@ Proof.
             in &q.
           ipso &q.
         * match (Bool.Law.dichotomy (&p &a)) with | t | f end.
-          -- leibniz &f', &t in |- *.
+          --
+            leibniz &f', &t in |- *.
             ipso (Nat0.Law.order.strict.transitivity &less &up).
-          -- leibniz &f', &f in |- *.
+          --
+            leibniz &f', &f in |- *.
             ipso &less.
   }
   lemma included
@@ -1564,7 +1566,8 @@ Proof.
         match &p with | found yv end.
         divide et impera.
         -- ipso &found.
-        -- simpl (~ _) in |- *.
+        --
+          simpl (~ _) in |- *.
           intro both.
           match &both with | _ ye end.
           ex (&yv &ye) quodlibet.
@@ -1583,7 +1586,8 @@ Proof.
       * intro h.
         divide et impera.
         -- ipso &h.
-        -- simpl (~ _) in |- *.
+        --
+          simpl (~ _) in |- *.
           intro both.
           match &both with | xu _ end.
           ex (&different &xu) quodlibet.
@@ -1784,14 +1788,16 @@ Proof.
         * ipso (disjoin (disjoin _, &later), _).
         * modus aequans &added, &edge |- d'.
           match &d' with | both | old end.
-          -- match &both with | xa yc end.
+          --
+            match &both with | xa yc end.
             leibniz &xa, &yc in |- *.
             ipso (disjoin (disjoin (refl _), _), _).
           -- ipso (disjoin _, &old).
       + intro h.
         match &h with | front | old end.
         * match &front with | e | later end.
-          -- match (Product.Law.introduction.injectivity &e) with | xa yc end.
+          --
+            match (Product.Law.introduction.injectivity &e) with | xa yc end.
             ipso
               (modus aequans &step,
                 (disjoin _, (modus aequans &added, (disjoin (conjoin &xa, &yc), _)))).
@@ -1935,7 +1941,8 @@ Proof.
         * intros u c.
           simpl Container.Contains, List.List_container, List.Contains in &c.
           match &c with | uw | c' end.
-          -- leibniz &uw in |- *.
+          --
+            leibniz &uw in |- *.
             ipso &pw.
           -- ipso (&rest &u &c').
       + intro h.
@@ -2427,10 +2434,12 @@ Proof.
         divide et impera.
         * ipso &kept.
         * divide et impera.
-          -- intros v c.
+          --
+            intros v c.
             simpl Container.Contains, List.List_container, List.Contains in &c.
             match &c with | same | later end.
-            ++ leibniz &same in |- *.
+            ++
+              leibniz &same in |- *.
               ipso (&kept &x &e).
             ++ ipso (&listed &v &later).
           -- ipso &closure.
@@ -2483,10 +2492,12 @@ Proof.
         * intros v z.
           ipso (&kept &v (modus aequans (&inserted &v), (disjoin _, &z))).
         * divide et impera.
-          -- intros v c.
+          --
+            intros v c.
             simpl Container.Contains, List.List_container, List.Contains in &c.
             match &c with | same | later end.
-            ++ leibniz &same in |- *.
+            ++
+              leibniz &same in |- *.
               ipso (&kept &x (modus aequans (&inserted &x), (disjoin (refl &x), _))).
             ++ ipso (&listed &v (modus aequans (&joined &v), (disjoin _, &later))).
           -- ipso &closure.
@@ -2816,9 +2827,10 @@ Proof.
         -- ipso (&IH (Nat0.Positive &q') &h).
       * match &q with | | q' end.
         -- ipso (arranging.bounding.extension (List.filter &p &l') Nat0.Zero (&IH Nat0.Zero &h)).
-        -- ipso
-            (arranging.bounding.extension (List.filter &p &l') (Nat0.Positive &q')
-              (&IH (Nat0.Positive &q') &h)).
+        --
+          ipso
+          (arranging.bounding.extension (List.filter &p &l') (Nat0.Positive &q')
+            (&IH (Nat0.Positive &q') &h)).
 Qed.
 
 (* [x :: l] without one of its vertices is bounded where [l] is. *)
@@ -2851,7 +2863,8 @@ Proof.
         ex (&other (symm &same)) quodlibet.
       * match &fuel with | | r end.
         -- ex &b quodlibet.
-        -- match &r with | | r' end.
+        --
+          match &r with | | r' end.
           ++ ipso (&IH &y Nat0.Zero &later &b).
           ++ ipso (&IH &y (Nat0.Positive &r') &later &b).
 Qed.
@@ -3093,12 +3106,16 @@ Proof.
         ipso (arranging.emptiness &g).
       * leibniz (arranging.stepping.last &g &x &l') in |- *.
         match (source &g (&x :: &l')%list (&x :: &l')%list) with | | s end |- choice.
-        -- intro e.
+        --
+          intro e.
           ex &e quodlibet.
-        -- match (finish (others &compare &s (&x :: &l')%list)) with | | rest end |- r.
-          ++ intro e.
+        --
+          match (finish (others &compare &s (&x :: &l')%list)) with | | rest end |- r.
+          ++
+            intro e.
             ex &e quodlibet.
-          ++ intro e.
+          ++
+            intro e.
             leibniz <- (Option.Law.some.injectivity &e) in |- *.
             match (arranging.finishing.emptiness (others &compare &s (&x :: &l')%list) &rest &r)
               with | none empty end.
@@ -3126,13 +3143,17 @@ Proof.
         ipso (arranging.emptiness &g).
       * leibniz (arranging.stepping.next &g &q &x &l') in |- *.
         match (source &g (&x :: &l')%list (&x :: &l')%list) with | | s end |- choice.
-        -- intro e.
+        --
+          intro e.
           ex &e quodlibet.
-        -- match (arrange &g (Nat0.Positive &q) (others &compare &s (&x :: &l')%list))
-            with | | rest end |- r.
-          ++ intro e.
+        --
+          match (arrange &g (Nat0.Positive &q) (others &compare &s (&x :: &l')%list))
+          with | | rest end |- r.
+          ++
+            intro e.
             ex &e quodlibet.
-          ++ intro e.
+          ++
+            intro e.
             leibniz <- (Option.Law.some.injectivity &e) in |- *.
             match (&IH (others &compare &s (&x :: &l')%list) &rest &r) with | covered ordered end.
             ipso (arranging.placing &g (&x :: &l')%list &s &rest &choice &covered &ordered).
@@ -3233,16 +3254,20 @@ Proof.
         ex &e quodlibet.
       * leibniz (arranging.stepping.last &g &x &l') in |- *.
         match (source &g (&x :: &l')%list (&x :: &l')%list) with | | s end |- choice.
-        -- intro e.
+        --
+          intro e.
           ipso (arranging.stuck &g &x &l' &a &choice).
-        -- match (finish (others &compare &s (&x :: &l')%list)) with | | rest end |- r.
-          ++ intro e.
+        --
+          match (finish (others &compare &s (&x :: &l')%list)) with | | rest end |- r.
+          ++
+            intro e.
             match (arranging.selection &g (&x :: &l')%list (&x :: &l')%list &s &choice)
               with | inside _ end.
             ipso
               (arranging.finishing.boundedness (others &compare &s (&x :: &l')%list)
                 (arranging.bounding.strictness &s &l' &x Nat0.Zero &inside &b) &r).
-          ++ intro e.
+          ++
+            intro e.
             ex &e quodlibet.
     + intros l a b.
       match &l with | | x l' end.
@@ -3251,17 +3276,21 @@ Proof.
         ex &e quodlibet.
       * leibniz (arranging.stepping.next &g &q &x &l') in |- *.
         match (source &g (&x :: &l')%list (&x :: &l')%list) with | | s end |- choice.
-        -- intro e.
+        --
+          intro e.
           ipso (arranging.stuck &g &x &l' &a &choice).
-        -- match (arrange &g (Nat0.Positive &q) (others &compare &s (&x :: &l')%list))
-            with | | rest end |- r.
-          ++ intro e.
+        --
+          match (arrange &g (Nat0.Positive &q) (others &compare &s (&x :: &l')%list))
+          with | | rest end |- r.
+          ++
+            intro e.
             match (arranging.selection &g (&x :: &l')%list (&x :: &l')%list &s &choice)
               with | inside _ end.
             ipso
               (&IH (others &compare &s (&x :: &l')%list) &a
                 (arranging.bounding.strictness &s &l' &x (Nat0.Positive &q) &inside &b) &r).
-          ++ intro e.
+          ++
+            intro e.
             ex &e quodlibet.
 Qed.
 
@@ -3723,11 +3752,14 @@ Proof.
       * ipso I.
       * match &k with | | j end.
         -- ex &bq quodlibet.
-        -- match &m with | | m' end.
-          ++ match &j with | | j' end.
+        --
+          match &m with | | m' end.
+          ++
+            match &j with | | j' end.
             ** ipso (&IH Nat0.Zero Nat0.Zero &q' &z &b &nb &bq).
             ** ipso (&IH Nat0.Zero (Nat0.Positive &j') &q' &z &b &nb &bq).
-          ++ match &j with | | j' end.
+          ++
+            match &j with | | j' end.
             ** ipso (&IH (Nat0.Positive &m') Nat0.Zero &q' &z &b &nb &bq).
             ** ipso (&IH (Nat0.Positive &m') (Nat0.Positive &j') &q' &z &b &nb &bq).
 Qed.
@@ -3757,13 +3789,16 @@ Proof.
       * leibniz &t in &h.
         match &n with | | p end.
         -- ex &h quodlibet.
-        -- match &p with | | p' end.
-          ++ ipso
-              (&IH (Nat0.Positive Nat.One) &s
-                (arranging.bounding.extension (List.filter &q &l') Nat0.Zero &h)).
-          ++ ipso
-              (&IH (Nat0.Positive (Nat.Successor &p')) &s
-                (arranging.bounding.extension (List.filter &q &l') (Nat0.Positive &p') &h)).
+        --
+          match &p with | | p' end.
+          ++
+            ipso
+            (&IH (Nat0.Positive Nat.One) &s
+              (arranging.bounding.extension (List.filter &q &l') Nat0.Zero &h)).
+          ++
+            ipso
+            (&IH (Nat0.Positive (Nat.Successor &p')) &s
+              (arranging.bounding.extension (List.filter &q &l') (Nat0.Positive &p') &h)).
       * leibniz &f in &h.
         ipso (&IH &n &s &h).
 Qed.
@@ -3978,9 +4013,10 @@ Proof.
       match (Map.Sorted.test.member &y &g) with | | end |- m.
       * match (Map.Sorted.test.member &y &T) with | | end |- n.
         -- ipso (&IH &N &T &v &p &e).
-        -- ipso
-            (&IH ((&y :: &s) :: &N)%list (Map.Sorted.insert &y (&y :: &s)%list &T) &v &p
-              (layering.admitting.insertion &T &y (&y :: &s)%list &v &p &n &e)).
+        --
+          ipso
+          (&IH ((&y :: &s) :: &N)%list (Map.Sorted.insert &y (&y :: &s)%list &T) &v &p
+            (layering.admitting.insertion &T &y (&y :: &s)%list &v &p &n &e)).
       * ipso (&IH &N &T &v &p &e).
 Qed.
 
@@ -4031,13 +4067,17 @@ Proof.
     + leibniz (layering.admitting.step &g &y &s &c' &N &T) in &e.
       match (Map.Sorted.test.member &y &g) with | | end |- m.
       * match (Map.Sorted.test.member &y &T) with | | end |- n.
-        -- match (&IH &N &T &v &p &e) with | old | new end.
+        --
+          match (&IH &N &T &v &p &e) with | old | new end.
           ++ ipso (disjoin &old, _).
           ++ ipso (disjoin _, (&shift &new)).
-        -- match (&IH ((&y :: &s) :: &N)%list (Map.Sorted.insert &y (&y :: &s)%list &T) &v &p &e)
-            with | old | new end.
-          ++ match (Bool.Law.dichotomy (Ordered.equal_to &compare &v &y)) with | t | f end.
-            ** let proof same := modus aequans (Ordered.Law.comparison.equality.reflection &v &y), &t.
+        --
+          match (&IH ((&y :: &s) :: &N)%list (Map.Sorted.insert &y (&y :: &s)%list &T) &v &p &e)
+          with | old | new end.
+          ++
+            match (Bool.Law.dichotomy (Ordered.equal_to &compare &v &y)) with | t | f end.
+            **
+              let proof same := modus aequans (Ordered.Law.comparison.equality.reflection &v &y), &t.
               leibniz &same in &old |- *.
               leibniz (Map.Sorted.Law.insertion.retrieval &y (&y :: &s)%list &T) in &old.
               let proof pe := Option.Law.some.injectivity &old.
@@ -4046,10 +4086,12 @@ Proof.
                 (disjoin _,
                   (conjoin (disjoin (refl _), _),
                     (conjoin (refl _), (conjoin &m, &n)))).
-            ** let proof other := modus aequans (Ordered.Law.comparison.equality.refutation &v &y), &f.
+            **
+              let proof other := modus aequans (Ordered.Law.comparison.equality.refutation &v &y), &f.
               leibniz (Map.Sorted.Law.insertion.independence &v &y (&y :: &s)%list &T &other) in &old.
               ipso (disjoin &old, _).
-          ++ match &new with | inside rest end.
+          ++
+            match &new with | inside rest end.
             match &rest with | hd rest' end.
             match &rest' with | cv nv end.
             lemma nv' : Map.Sorted.test.member &v &T = false.
@@ -4116,14 +4158,19 @@ Proof.
     + leibniz (layering.admitting.step &g &y &s &c' &N &T) in &h |- *.
       match (Map.Sorted.test.member &y &g) with | | end |- m.
       * match (Map.Sorted.test.member &y &T) with | | end |- n.
-        -- match (&IH &N &T &q &h) with | old | new end.
+        --
+          match (&IH &N &T &q &h) with | old | new end.
           ++ ipso (disjoin &old, _).
-          ++ match &new with | inside rest end.
+          ++
+            match &new with | inside rest end.
             ipso (disjoin _, (conjoin (disjoin _, &inside), &rest)).
-        -- match (&IH ((&y :: &s) :: &N)%list (Map.Sorted.insert &y (&y :: &s)%list &T) &q &h)
-            with | old | new end.
-          ++ match &old with | same | older end.
-            ** leibniz &same in |- *.
+        --
+          match (&IH ((&y :: &s) :: &N)%list (Map.Sorted.insert &y (&y :: &s)%list &T) &q &h)
+          with | old | new end.
+          ++
+            match &old with | same | older end.
+            **
+              leibniz &same in |- *.
               let proof found
                 := layering.admitting.persistence &g &c' ((&y :: &s) :: &N)%list
                     (Map.Sorted.insert &y (&y :: &s)%list &T) &y (&y :: &s)%list
@@ -4134,7 +4181,8 @@ Proof.
                     (Exists.introduction &y
                       (conjoin (refl _), (conjoin &m, (conjoin &found, &n)))))).
             ** ipso (disjoin &older, _).
-          ++ match &new with | inside rest end.
+          ++
+            match &new with | inside rest end.
             match &rest with | introduction v h' end.
             match &h' with | hd rest' end.
             match &rest' with | cv rest'' end.
@@ -4147,7 +4195,8 @@ Proof.
                   (Exists.introduction &v (conjoin &hd, (conjoin &cv, (conjoin &fv, &nv')))))).
       * match (&IH &N &T &q &h) with | old | new end.
         -- ipso (disjoin &old, _).
-        -- match &new with | inside rest end.
+        --
+          match &new with | inside rest end.
           ipso (disjoin _, (conjoin (disjoin _, &inside), &rest)).
 Qed.
 
@@ -4178,23 +4227,29 @@ Proof.
       }
       match (Map.Sorted.test.member &z &g) with | | end |- m.
       * match (Map.Sorted.test.member &z &T) with | | end |- n.
-        -- match &h with | same | later end.
-          ++ leibniz (&yz &same) in |- *.
+        --
+          match &h with | same | later end.
+          ++
+            leibniz (&yz &same) in |- *.
             ipso (layering.admitting.keeping &g &c' &N &T &z &n).
           ++ ipso (&IH &N &T &q &y &later &hd &cy).
-        -- match &h with | same | later end.
-          ++ leibniz (&yz &same) in |- *.
+        --
+          match &h with | same | later end.
+          ++
+            leibniz (&yz &same) in |- *.
             ipso
               (layering.admitting.keeping &g &c' ((&z :: &s) :: &N)%list
                 (Map.Sorted.insert &z (&z :: &s)%list &T) &z
                 (modus aequans (Map.Sorted.Law.insertion.membership &z &z (&z :: &s)%list &T),
                   (disjoin (refl &z), _))).
-          ++ let proof facto :=
-               &IH ((&z :: &s) :: &N)%list (Map.Sorted.insert &z (&z :: &s)%list &T) &q &y
-                 &later &hd &cy.
-             ipso facto.
+          ++
+            let proof facto :=
+              &IH ((&z :: &s) :: &N)%list (Map.Sorted.insert &z (&z :: &s)%list &T) &q &y
+                &later &hd &cy.
+            ipso facto.
       * match &h with | same | later end.
-        -- let proof e := &yz &same.
+        --
+          let proof e := &yz &same.
           leibniz &e in &cy.
           simpl Contains, test.member in &cy.
           leibniz &m in &cy.
@@ -4220,9 +4275,10 @@ Proof.
       match (Map.Sorted.test.member &y &g) with | | end |- m.
       * match (Map.Sorted.test.member &y &T) with | | end |- n.
         -- ipso (&IH &N &T &q &h).
-        -- ipso
-            (&IH ((&y :: &s) :: &N)%list (Map.Sorted.insert &y (&y :: &s)%list &T) &q
-              (disjoin _, &h)).
+        --
+          ipso
+          (&IH ((&y :: &s) :: &N)%list (Map.Sorted.insert &y (&y :: &s)%list &T) &q
+            (disjoin _, &h)).
       * ipso (&IH &N &T &q &h).
 Qed.
 
@@ -4247,8 +4303,10 @@ Proof.
       match (Map.Sorted.test.member &y &g) with | | end |- m.
       * match (Map.Sorted.test.member &y &T) with | | end |- ny.
         -- ipso (&IH &N &T &v &p &e &n).
-        -- match (Bool.Law.dichotomy (Ordered.equal_to &compare &v &y)) with | t | f end.
-          ++ let proof same := modus aequans (Ordered.Law.comparison.equality.reflection &v &y), &t.
+        --
+          match (Bool.Law.dichotomy (Ordered.equal_to &compare &v &y)) with | t | f end.
+          ++
+            let proof same := modus aequans (Ordered.Law.comparison.equality.reflection &v &y), &t.
             leibniz &same in &e.
             let proof found
               := layering.admitting.persistence &g &c' ((&y :: &s) :: &N)%list
@@ -4260,7 +4318,8 @@ Proof.
             ipso
               (layering.admitting.retention &g &c' ((&y :: &s) :: &N)%list
                 (Map.Sorted.insert &y (&y :: &s)%list &T) (&y :: &s)%list (disjoin (refl _), _)).
-          ++ let proof other := modus aequans (Ordered.Law.comparison.equality.refutation &v &y), &f.
+          ++
+            let proof other := modus aequans (Ordered.Law.comparison.equality.refutation &v &y), &f.
             lemma n' : Map.Sorted.test.member &v (Map.Sorted.insert &y (&y :: &s)%list &T) = false.
             {
               match (Bool.Law.dichotomy
@@ -4321,7 +4380,8 @@ Proof.
       * exists &x.
         divide et impera.
         -- quod idem est.
-        -- simpl Edge, test.edge in |- *.
+        --
+          simpl Edge, test.edge in |- *.
           ipso (modus aequans (Menge.Sorted.Law.conversion.membership &y (successors &x &g)), &iny).
 Qed.
 
@@ -4985,10 +5045,12 @@ Proof.
         intros v p e.
         ex (&nothing &v &p &e) quodlibet.
       * divide et impera.
-        -- simpl Closed in |- *.
+        --
+          simpl Closed in |- *.
           intros v p y e.
           ex (&nothing &v &p &e) quodlibet.
-        -- intro cu.
+        --
+          intro cu.
           simpl Contains, test.member in &cu.
           leibniz &m in &cu.
           ex &cu quodlibet.
@@ -5053,10 +5115,12 @@ Proof.
       * ipso &hl.
       * divide et impera.
         -- ipso &ll.
-        -- leibniz (walking.length &p) in |- *.
+        --
+          leibniz (walking.length &p) in |- *.
           match &p with | | x p' end.
           ++ ex &hp quodlibet.
-          ++ leibniz <- &dp in |- *.
+          ++
+            leibniz <- &dp in |- *.
             quod idem est.
 Qed.
 
@@ -5243,35 +5307,44 @@ Proof.
       divide et impera.
       * match &first with | same | inside end.
         -- ipso (disjoin &same, _).
-        -- match &inside with | ins rest' end.
+        --
+          match &inside with | ins rest' end.
           ipso (disjoin _, (conjoin (disjoin _, &ins), &rest')).
       * divide et impera.
         -- ipso &second.
-        -- intros q x inq hq exv.
+        --
+          intros q x inq hq exv.
           match &inq with | same | later end.
-          ++ leibniz &same in &hq.
+          ++
+            leibniz &same in &hq.
             ex &hq quodlibet.
           ++ ipso (&third &q &x &later &hq &exv).
     + leibniz (lengthening.stepping &g &v &x0 &s &done' &best) in |- *.
       match (Menge.Sorted.test.member &v (successors &x0 &g)) with | | end |- m.
       * match (fits (&x0 :: &s)%list &best) with | | end |- fq.
-        -- match (&IH &best) with | first rest end.
+        --
+          match (&IH &best) with | first rest end.
           match &rest with | second third end.
           divide et impera.
-          ++ match &first with | same | inside end.
+          ++
+            match &first with | same | inside end.
             ** ipso (disjoin &same, _).
-            ** match &inside with | ins rest' end.
+            **
+              match &inside with | ins rest' end.
               ipso (disjoin _, (conjoin (disjoin _, &ins), &rest')).
-          ++ divide et impera.
+          ++
+            divide et impera.
             ** ipso &second.
-            ** intros q x inq hq exv n bound.
+            **
+              intros q x inq hq exv n bound.
               match &inq with | same | later end.
               --- leibniz &same in |- *.
                 ipso
                   (lengthening.fitting.soundness (&x0 :: &s)%list &best &fq &n
                     (&second &n &bound)).
               --- ipso (&third &q &x &later &hq &exv &n &bound).
-        -- match (&IH (&x0 :: &s)%list) with | first rest end.
+        --
+          match (&IH (&x0 :: &s)%list) with | first rest end.
           match &rest with | second third end.
           lemma back
             : forall (n : Nat0),
@@ -5283,17 +5356,22 @@ Proof.
                 (lengthening.fitting.totality (&x0 :: &s)%list &best &fq) &n (&second &n &bound)).
           }
           divide et impera.
-          ++ match &first with | same | inside end.
-            ** leibniz &same in |- *.
+          ++
+            match &first with | same | inside end.
+            **
+              leibniz &same in |- *.
               ipso
                 (disjoin _,
                   (conjoin (disjoin (refl _), _),
                     (Exists.introduction &x0 (conjoin (Identity.reflexivity _), &m)))).
-            ** match &inside with | ins rest' end.
+            **
+              match &inside with | ins rest' end.
               ipso (disjoin _, (conjoin (disjoin _, &ins), &rest')).
-          ++ divide et impera.
+          ++
+            divide et impera.
             ** ipso &back.
-            ** intros q x inq hq exv n bound.
+            **
+              intros q x inq hq exv n bound.
               match &inq with | same | later end.
               --- leibniz &same in |- *.
                 ipso (&second &n &bound).
@@ -5301,15 +5379,20 @@ Proof.
       * match (&IH &best) with | first rest end.
         match &rest with | second third end.
         divide et impera.
-        -- match &first with | same | inside end.
+        --
+          match &first with | same | inside end.
           ++ ipso (disjoin &same, _).
-          ++ match &inside with | ins rest' end.
+          ++
+            match &inside with | ins rest' end.
             ipso (disjoin _, (conjoin (disjoin _, &ins), &rest')).
-        -- divide et impera.
+        --
+          divide et impera.
           ++ ipso &second.
-          ++ intros q x inq hq exv.
+          ++
+            intros q x inq hq exv.
             match &inq with | same | later end.
-            ** leibniz &same in &hq.
+            **
+              leibniz &same in &hq.
               let proof xx := Option.Law.some.injectivity &hq.
               leibniz &xx in &m.
               simpl Edge, test.edge in &exv.
@@ -5360,26 +5443,32 @@ Proof.
         -- ipso (disjoin _, (disjoin _, &inside)).
       * divide et impera.
         -- ipso &second.
-        -- intros q inq n bound.
+        --
+          intros q inq n bound.
           match &inq with | same | later end.
-          ++ leibniz &same in |- *.
+          ++
+            leibniz &same in |- *.
             ipso (lengthening.fitting.soundness &q0 &best &fq &n (&second &n &bound)).
           ++ ipso (&third &q &later &n &bound).
     + match (&IH &q0) with | first rest end.
       match &rest with | second third end.
       divide et impera.
       * match &first with | same | inside end.
-        -- leibniz &same in |- *.
+        --
+          leibniz &same in |- *.
           ipso (disjoin _, (disjoin (refl _), _)).
         -- ipso (disjoin _, (disjoin _, &inside)).
       * divide et impera.
-        -- intros n bound.
+        --
+          intros n bound.
           ipso
             (lengthening.fitting.soundness &best &q0 (lengthening.fitting.totality &q0 &best &fq) &n
               (&second &n &bound)).
-        -- intros q inq n bound.
+        --
+          intros q inq n bound.
           match &inq with | same | later end.
-          ++ leibniz &same in |- *.
+          ++
+            leibniz &same in |- *.
             ipso (&second &n &bound).
           ++ ipso (&third &q &later &n &bound).
 Qed.
@@ -5509,10 +5598,12 @@ Proof.
         + match &n with | | p end.
           * ex &bound quodlibet.
           * match &r' with | | x r'' end.
-            -- match &p with | | p' end.
+            --
+              match &p with | | p' end.
               ++ ipso I.
               ++ ipso I.
-            -- match &br with | _ rest'' end.
+            --
+              match &br with | _ rest'' end.
               match &rest'' with | exv' br' end.
               let proof vv := Option.Law.some.injectivity &hr.
               leibniz &vv in &exv'.

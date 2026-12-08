@@ -612,21 +612,24 @@ Proof.
         leibniz <- &e in |- *.
         quod idem est.
       * match &l3 with | Nil | Cons w l4 end.
-        -- simpl convert.from.bytes in &h.
+        --
+          simpl convert.from.bytes in &h.
           let proof k :=
             Assert.Law.guarding.inversion
               (test.bytes.three &x &y &z) (Utf8.ThreeBytes &x &y &z) &c &h.
           match &k with | p e end.
           leibniz <- &e in |- *.
           quod idem est.
-        -- match &l4 with | Nil | Cons v l5 end.
-          ++ simpl convert.from.bytes in &h.
-              let proof k :=
-                Assert.Law.guarding.inversion
-                  (test.bytes.four &x &y &z &w) (Utf8.FourBytes &x &y &z &w) &c &h.
-              match &k with | p e end.
-              leibniz <- &e in |- *.
-              quod idem est.
+        --
+          match &l4 with | Nil | Cons v l5 end.
+          ++
+            simpl convert.from.bytes in &h.
+            let proof k :=
+              Assert.Law.guarding.inversion
+                (test.bytes.four &x &y &z &w) (Utf8.FourBytes &x &y &z &w) &c &h.
+            match &k with | p e end.
+            leibniz <- &e in |- *.
+            quod idem est.
           ++ ex &h quodlibet.
 Qed.
 
@@ -1768,7 +1771,7 @@ Instance Utf8_String_iterable
   {| Iterable.State := List Utf8
    ; Iterable.seed := fun (s : String) . convert.into.list s
    ; Iterable.iterator :=
-       {| Iterator.next := fun (l : List Utf8) . List.pop l ; Iterator.wf := List.wf |} |}.
+      {| Iterator.next := fun (l : List Utf8) . List.pop l ; Iterator.wf := List.wf |} |}.
 
 Module Law. (* Utf8.String.Law *)
 
@@ -2076,7 +2079,7 @@ Proof.
   simpl conversion.dec.digits, convert.from.dec, convert.into.list in |- *.
   match &d with
   | | d' by IH | d' by IH | d' by IH | d' by IH | d' by IH
-    | d' by IH | d' by IH | d' by IH | d' by IH | d' by IH
+  | d' by IH | d' by IH | d' by IH | d' by IH | d' by IH
   end per Literal.DEC.Unsigned.induction.
   - quod idem est.
   - simpl in |- *. leibniz &IH in |- *. quod idem est.

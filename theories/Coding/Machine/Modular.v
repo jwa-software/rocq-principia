@@ -135,13 +135,13 @@ Theorem wrapping
       (s < Nat0.Fast.Positive d + Nat0.Fast.Positive d)%nat0_fast ->
       s
       = (Bit.convert.into.nat0.fast
-           match Nat0.Fast.compare s (Nat0.Fast.Positive d) with
-           | Comparison.Less    => 0%bit
-           | Comparison.Equal   => 1%bit
-           | Comparison.Greater => 1%bit
-           end
-         * Nat0.Fast.Positive d
-         + s %. d)%nat0_fast.
+          match Nat0.Fast.compare s (Nat0.Fast.Positive d) with
+          | Comparison.Less    => 0%bit
+          | Comparison.Equal   => 1%bit
+          | Comparison.Greater => 1%bit
+          end
+        * Nat0.Fast.Positive d
+        + s %. d)%nat0_fast.
 Proof.
   intros s d h.
   lemma unary
@@ -369,13 +369,13 @@ Module predecessor. (* Modular.Law.predecessor *)
 Theorem specification
   : forall (d : Nat.Fast),
       (Nat0.Fast.sub.saturating (Nat0.Fast.Positive d) 1 < Nat0.Fast.Positive d
-       /\ Nat0.Fast.sub.saturating (Nat0.Fast.Positive d) 1 + 1 = Nat0.Fast.Positive d)%nat0_fast.
+      /\ Nat0.Fast.sub.saturating (Nat0.Fast.Positive d) 1 + 1 = Nat0.Fast.Positive d)%nat0_fast.
 Proof.
   intro d.
   lemma unary
     : forall (k : Nat),
         (Nat0.sub.saturating (Nat0.Positive k) (Nat0.Positive Nat.One) < Nat0.Positive k
-         /\ Nat0.sub.saturating (Nat0.Positive k) (Nat0.Positive Nat.One)
+        /\ Nat0.sub.saturating (Nat0.Positive k) (Nat0.Positive Nat.One)
             + Nat0.Positive Nat.One
             = Nat0.Positive k)%n0.
   {
@@ -392,11 +392,11 @@ Proof.
     divide et impera.
     - let proof next
         := modus aequans
-             (Nat0.Law.order.discreteness
-               (Nat0.sub.saturating (Nat0.Positive &k) (Nat0.Positive Nat.One))
-               (Nat0.sub.saturating (Nat0.Positive &k) (Nat0.Positive Nat.One))),
-             (Closure.Reflexive.Law.reflexivity
-               (Nat0.sub.saturating (Nat0.Positive &k) (Nat0.Positive Nat.One))).
+            (Nat0.Law.order.discreteness
+              (Nat0.sub.saturating (Nat0.Positive &k) (Nat0.Positive Nat.One))
+              (Nat0.sub.saturating (Nat0.Positive &k) (Nat0.Positive Nat.One))),
+            (Closure.Reflexive.Law.reflexivity
+              (Nat0.sub.saturating (Nat0.Positive &k) (Nat0.Positive Nat.One))).
       leibniz &split in &next.
       ipso &next.
     - ipso &split.

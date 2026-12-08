@@ -338,7 +338,7 @@ Proof.
           (Nat0.Fast.sub.saturating (count &a &x) (Nat0.Fast.Positive Nat.Fast.Unity))
           (Ordered.equal_to &compare &a &u)
     := Map.Sorted.Annotated.Law.annotation.insertion Nat0.Fast.Zero &a
-         (Nat0.Fast.sub.saturating (count &a &x) (Nat0.Fast.Positive Nat.Fast.Unity)) &u &x.
+        (Nat0.Fast.sub.saturating (count &a &x) (Nat0.Fast.Positive Nat.Fast.Unity)) &u &x.
   leibniz &e in |- *.
   match (Ordered.equal_to &compare &a &u) with | | end |- c.
   - modus aequans (Ordered.Law.comparison.equality.reflection &a &u), &c |- d.
@@ -784,9 +784,9 @@ Proof.
     : count &u (filter &p &x)
       = Nat0.Fast.mul (count &u &x) (Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (&p &u))
     := scaling
-         (fun (c : Nat0.Fast) (n : Nat0.Fast) . Nat0.Fast.mul n c)
-         (fun (k : &K) . Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (&p k))
-         &u &x (fun (c : Nat0.Fast) . Identity.reflexivity Nat0.Fast.Zero).
+        (fun (c : Nat0.Fast) (n : Nat0.Fast) . Nat0.Fast.mul n c)
+        (fun (k : &K) . Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (&p k))
+        &u &x (fun (c : Nat0.Fast) . Identity.reflexivity Nat0.Fast.Zero).
   leibniz &e in |- *.
   match (&p &u) with | | end.
   - simpl Support.iverson in |- *.
@@ -866,7 +866,7 @@ Proof.
   }
   let proof s : size (insert &a &x) = size (union (singleton &compare &a) &x)
     := @Map.Sorted.Annotated.Law.sum.congruence
-         &K &compare &lt &C Nat0.Fast Nat0.Fast.add Nat0.Fast.Zero _ _ _ &k.
+        &K &compare &lt &C Nat0.Fast Nat0.Fast.add Nat0.Fast.Zero _ _ _ &k.
   leibniz &s, (size.additivity (singleton &compare &a) &x) in |- *.
   let proof o : size (singleton &compare &a) = Nat0.Fast.Positive Nat.Fast.Unity
     := Identity.reflexivity _.
@@ -967,7 +967,7 @@ Proof.
           (fun (p : Product &K Nat0.Fast) . List.replicate (Product.second p) (Product.first p))
         = List.replicate (Product.second &q) (Product.first &q)
           ++ List.bind &ps'
-               (fun (p : Product &K Nat0.Fast) . List.replicate (Product.second p) (Product.first p))
+              (fun (p : Product &K Nat0.Fast) . List.replicate (Product.second p) (Product.first p))
       := Identity.reflexivity _.
     leibniz &b in |- *.
     leibniz

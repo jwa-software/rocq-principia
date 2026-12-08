@@ -291,10 +291,10 @@ Module nat0. (* Word.W32.convert.from.nat0 *)
 (* [Nat0.Fast -> W32] *)
 Definition fast := fun (n : Nat0.Fast) .
   (let s0 := Byte.split.nat0.fast n in
-   let s1 := Byte.split.nat0.fast (pi_2 s0) in
-   let s2 := Byte.split.nat0.fast (pi_2 s1) in
-   let s3 := Byte.split.nat0.fast (pi_2 s2) in
-   Word.W32.introduction (pi_1 s3) (pi_1 s2) (pi_1 s1) (pi_1 s0))%prod.
+  let s1 := Byte.split.nat0.fast (pi_2 s0) in
+  let s2 := Byte.split.nat0.fast (pi_2 s1) in
+  let s3 := Byte.split.nat0.fast (pi_2 s2) in
+  Word.W32.introduction (pi_1 s3) (pi_1 s2) (pi_1 s1) (pi_1 s0))%prod.
 
 End nat0. (* Word.W32.convert.from.nat0 *)
 

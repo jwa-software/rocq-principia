@@ -56,8 +56,8 @@ Ltac2 rec introduce (n : int) : ident list :=
   then []
   else
     (let y := Fresh.in_goal @y in
-     Std.intro (Some y) None;
-     y :: introduce (Int.sub n 1)).
+    Std.intro (Some y) None;
+    y :: introduce (Int.sub n 1)).
 
 (* Closes a goal [<T> -> <A>] by the function that gives the <i>th argument
  * of the constructor numbered <index>, and <default> on every other
@@ -76,7 +76,7 @@ Ltac2 project (arities : int list) (index : int) (i : int) (default : constr) :=
           if Int.equal j index
           then
             (let y := List.nth names i in
-             Control.refine (fun () => Control.hyp y))
+            Control.refine (fun () => Control.hyp y))
           else Control.refine (fun () => default))
         :: branches (Int.add j 1) rest
     end in
@@ -132,22 +132,22 @@ Ltac2 exue (h : unit -> constr) (names : ident list) :=
                     (fun k =>
                       Auxiliary.must_be_new "exue" (Std.IntroNaming (Std.IntroIdentifier k)))
                     names;
-                   let proofs :=
-                     Control.once_plus
-                       (fun () =>
-                         List.mapi
-                           (fun i _ =>
-                             argument_equation e ty arities index
-                               (Array.get args1 (Int.add parameters i))
-                               (Array.get args2 (Int.add parameters i)) i)
-                           names)
-                       (fun _ =>
-                         refuse [says "the type of an argument depends on another argument"]) in
-                   List.iter2
-                     (fun k proof =>
-                       Std.specialize (proof, Std.NoBindings)
-                         (Some (Std.IntroNaming (Std.IntroIdentifier k))))
-                     names proofs)
+                  let proofs :=
+                    Control.once_plus
+                      (fun () =>
+                        List.mapi
+                          (fun i _ =>
+                            argument_equation e ty arities index
+                              (Array.get args1 (Int.add parameters i))
+                              (Array.get args2 (Int.add parameters i)) i)
+                          names)
+                      (fun _ =>
+                        refuse [says "the type of an argument depends on another argument"]) in
+                  List.iter2
+                    (fun k proof =>
+                      Std.specialize (proof, Std.NoBindings)
+                        (Some (Std.IntroNaming (Std.IntroIdentifier k))))
+                    names proofs)
             | _ => refuse [says "a side is not built by a constructor"]
             end
     | _ => not_an_identity ()

@@ -148,31 +148,31 @@ Notation "r" := (EUCLID.last r)
   (in custom euclid_tail at level 100, r custom euclid_reason at level 69, only parsing).
 Notation "r , t" := (EUCLID.more r t)
   (in custom euclid_tail at level 100, r custom euclid_reason at level 69,
-   t custom euclid_tail at level 100, only parsing).
+  t custom euclid_tail at level 100, only parsing).
 Notation "r = b 'per' t" := (EUCLID.step r EUCLID.Equal b t)
   (in custom euclid_tail at level 100, r custom euclid_reason at level 69,
-   b constr at level 69, t custom euclid_tail at level 100, only parsing).
+  b constr at level 69, t custom euclid_tail at level 100, only parsing).
 Notation "r < b 'per' t" := (EUCLID.step r EUCLID.Less b t)
   (in custom euclid_tail at level 100, r custom euclid_reason at level 69,
-   b constr at level 69, t custom euclid_tail at level 100, only parsing).
+  b constr at level 69, t custom euclid_tail at level 100, only parsing).
 Notation "r <= b 'per' t" := (EUCLID.step r EUCLID.LessEqual b t)
   (in custom euclid_tail at level 100, r custom euclid_reason at level 69,
-   b constr at level 69, t custom euclid_tail at level 100, only parsing).
+  b constr at level 69, t custom euclid_tail at level 100, only parsing).
 Notation "r > b 'per' t" := (EUCLID.step r EUCLID.Greater b t)
   (in custom euclid_tail at level 100, r custom euclid_reason at level 69,
-   b constr at level 69, t custom euclid_tail at level 100, only parsing).
+  b constr at level 69, t custom euclid_tail at level 100, only parsing).
 Notation "r >= b 'per' t" := (EUCLID.step r EUCLID.GreaterEqual b t)
   (in custom euclid_tail at level 100, r custom euclid_reason at level 69,
-   b constr at level 69, t custom euclid_tail at level 100, only parsing).
+  b constr at level 69, t custom euclid_tail at level 100, only parsing).
 (* A formula of these two is a proposition and may hold a relation or a
  * connective below the step's own, as the levels of [->] and [<->] allow.
  *)
 Notation "r -> b 'per' t" := (EUCLID.step r EUCLID.Conditional b t)
   (in custom euclid_tail at level 100, r custom euclid_reason at level 69,
-   b constr at level 98, t custom euclid_tail at level 100, only parsing).
+  b constr at level 98, t custom euclid_tail at level 100, only parsing).
 Notation "r <-> b 'per' t" := (EUCLID.step r EUCLID.Biconditional b t)
   (in custom euclid_tail at level 100, r custom euclid_reason at level 69,
-   b constr at level 94, t custom euclid_tail at level 100, only parsing).
+  b constr at level 94, t custom euclid_tail at level 100, only parsing).
 
 Notation "x = y 'per' t" := (EUCLID.start x EUCLID.Equal y t)
   (only parsing).
@@ -369,8 +369,8 @@ Ltac2 rewrite_once
   | Some (after, p) => Rewritten after p
   | None =>
       Absent (Message.concat (says "neither side of ")
-               (Message.concat (Message.of_constr (Constr.type j))
-                 (Message.concat (says " occurs in ") (Message.of_constr current))))
+              (Message.concat (Message.of_constr (Constr.type j))
+                (Message.concat (says " occurs in ") (Message.of_constr current))))
   end.
 
 (* <current> rewritten by each reason in turn, with the proof that <left>
@@ -761,7 +761,7 @@ Ltac2 derive (c : constr) : constr * constr * (constr * constr) option :=
       Local.refuse [at_step index; says symbol; says " stands between propositions, and the ";
                     says "formulas here are of the type "; Message.of_constr ty] in
   let rec go (index : int) (current : constr) (way : direction) (known : link option)
-             (steps : (relation * constr * reason list) list)
+            (steps : (relation * constr * reason list) list)
     : constr * direction * link option :=
     match steps with
     | [] => (current, way, known)

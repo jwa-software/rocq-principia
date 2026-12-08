@@ -394,7 +394,8 @@ Proof.
         ipso (disjoin _, (disjoin _, &m')).
       * match &h' with | e | m end.
         -- ipso (disjoin _, (disjoin &e, _)).
-        -- modus aequans &IHl, &m |- m'.
+        --
+          modus aequans &IHl, &m |- m'.
           ipso (disjoin &m', _).
     + intro h.
       match &h with | m | h' end.
@@ -402,7 +403,8 @@ Proof.
         ipso (disjoin _, (disjoin _, &m')).
       * match &h' with | e | m end.
         -- ipso (disjoin _, (disjoin &e, _)).
-        -- modus aequans &IHr, &m |- m'.
+        --
+          modus aequans &IHr, &m |- m'.
           ipso (disjoin &m', _).
 Qed.
 
@@ -509,7 +511,8 @@ Proof.
         ipso (disjoin &m', _).
       * match &d' with | e | m end.
         -- ipso (disjoin _, (disjoin &e, _)).
-        -- modus aequans &IHr, &m |- m'.
+        --
+          modus aequans &IHr, &m |- m'.
           ipso (disjoin _, (disjoin _, &m')).
 Qed.
 
@@ -580,7 +583,8 @@ Proof.
         ipso (disjoin &m', _).
       * match &d' with | pa | m end.
         -- ipso (disjoin _, (disjoin &pa, _)).
-        -- modus aequans &IHr, &m |- m'.
+        --
+          modus aequans &IHr, &m |- m'.
           ipso (disjoin _, (disjoin _, &m')).
 Qed.
 

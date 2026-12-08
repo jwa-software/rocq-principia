@@ -75,7 +75,7 @@ Definition singleton
  *   (A -> B) -> Sorted compare A -> Sorted compare B]
  *)
 Definition map := fun {K : Type} {compare : K -> K -> Comparison} {A : Type} {B : Type}
-                   (g : A -> B) (m : Map.Sorted compare A) .
+                  (g : A -> B) (m : Map.Sorted compare A) .
   Map.Sorted.map g m.
 
 Module tree. (* Map.Sorted.Annotated.tree *)
@@ -165,7 +165,7 @@ Import Law1.
  *   (A -> A -> A) -> (K -> A) -> Sorted compare A -> Sorted compare A]
  *)
 Definition scale := fun {K : Type} {compare : K -> K -> Comparison} {A : Type}
-                     (times : A -> A -> A) (f : K -> A) (m : Map.Sorted compare A) .
+                    (times : A -> A -> A) (f : K -> A) (m : Map.Sorted compare A) .
   match m with
   | Map.Sorted.introduction t p =>
       Map.Sorted.introduction
@@ -179,7 +179,7 @@ Definition scale := fun {K : Type} {compare : K -> K -> Comparison} {A : Type}
  *   (A -> A -> A) -> A -> Sorted compare A -> A]
  *)
 Definition sum := fun {K : Type} {compare : K -> K -> Comparison} {A : Type}
-                   (plus : A -> A -> A) (zero : A) (m : Map.Sorted compare A) .
+                  (plus : A -> A -> A) (zero : A) (m : Map.Sorted compare A) .
   Map.Sorted.fold (fun (acc : A) (_ : K) (a : A) . plus acc a) zero m.
 
 (* [h k] receives [g k v] for each pair [(k, v)] of [m], added to what [init]
@@ -1717,7 +1717,7 @@ Proof.
       ipso &d.
     - simpl Support.iverson in |- *.
       match (Monoid.identity (op := &plus) (&times (&f k) (annotation &zero k &acc))) with
-        | _ r end.
+      | _ r end.
       ipso &r.
   }
   lemma ht : forall (k : &K), Ordered.equal_to &compare &u k = true <-> k = &u.
@@ -1812,7 +1812,7 @@ Proof.
     match &l with | | p l' by IH end per List.induction.
     - intro acc.
       match (Monoid.identity (op := &plus) (sum &plus &zero (scale &times &f acc))) with
-        | _ r end.
+      | _ r end.
       ipso &r.
     - intro acc.
       let proof i
@@ -2148,16 +2148,16 @@ Proof.
       match &c with | e | c' end.
       + leibniz <- &e in |- *.
         let proof s := &step (annotation &zero &k &m) &zero (annotation &zero &k &m)
-                         (List.summation &plus &zero (fun (i : &K) . annotation &zero i &m) &L')
-                         (&reflexive (annotation &zero &k &m))
-                         (&bottom
-                           (List.summation &plus &zero (fun (i : &K) . annotation &zero i &m) &L')).
+                        (List.summation &plus &zero (fun (i : &K) . annotation &zero i &m) &L')
+                        (&reflexive (annotation &zero &k &m))
+                        (&bottom
+                          (List.summation &plus &zero (fun (i : &K) . annotation &zero i &m) &L')).
         match (Monoid.identity (annotation &zero &k &m)) with | _ r end.
         leibniz &r in &s.
         ipso &s.
       + let proof s := &step &zero (annotation &zero &k &m) (annotation &zero &j &m)
-                         (List.summation &plus &zero (fun (i : &K) . annotation &zero i &m) &L')
-                         (&bottom (annotation &zero &j &m)) (&IH &c').
+                        (List.summation &plus &zero (fun (i : &K) . annotation &zero i &m) &L')
+                        (&bottom (annotation &zero &j &m)) (&IH &c').
         match (Monoid.identity (annotation &zero &k &m)) with | l _ end.
         leibniz &l in &s.
         ipso &s.
@@ -2572,11 +2572,11 @@ Proof.
       in |- *.
     leibniz
       <- (List.Law.summation.homogeneity.left
-           (Support.iverson &zero &one (Ordered.equal_to &compare' (&h (&g &u)) &u))
-           (fun (p : Product &K &A) .
-             Support.iverson &zero (Product.second p)
-               (Ordered.equal_to &compare (Product.first p) (&g &u)))
-           (Map.Sorted.convert.into.list &m))
+          (Support.iverson &zero &one (Ordered.equal_to &compare' (&h (&g &u)) &u))
+          (fun (p : Product &K &A) .
+            Support.iverson &zero (Product.second p)
+              (Ordered.equal_to &compare (Product.first p) (&g &u)))
+          (Map.Sorted.convert.into.list &m))
       in |- *.
     let proof facto
       := List.Law.summation.extensionality &plus &zero
@@ -2940,8 +2940,8 @@ Proof.
       lemma both
         : (Map.Sorted.convert.into.list &m contains_member Product.introduction &k &v)%list
           /\ (fun (p : Product &K &A) . Support.test &zero (Product.second p))
-               (Product.introduction &k &v)
-             = true.
+              (Product.introduction &k &v)
+              = true.
       {
         let proof facto
           := conjoin (modus aequans (Map.Sorted.Law.conversion.retrieval &k &v &m), &g), &t.

@@ -11,20 +11,20 @@ Example types_typeclass_all_delivers_container_classes
   : forall (F : Type -> Type) (C : Type) (A : Type),
       Functor F -> Monad F -> Container C A -> Sized C -> Verum
   := fun (F : Type -> Type) (C : Type) (A : Type) (_ : Functor F) (_ : Monad F)
-       (_ : Container C A) (_ : Sized C) . I.
+      (_ : Container C A) (_ : Sized C) . I.
 
 Example types_typeclass_all_delivers_order_classes
   : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop),
       Ordered compare lt -> Comparable A -> Verum
   := fun (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
-       (_ : Ordered compare lt) (_ : Comparable A) . I.
+      (_ : Ordered compare lt) (_ : Comparable A) . I.
 
 Example types_typeclass_all_delivers_comparison_reflection
   : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
       (C : Ordered compare lt) (m : A) (n : A),
       Ordered.equal_to compare m n = true <-> m = n
   := fun (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
-       (C : Ordered compare lt) . Ordered.Law.comparison.equality.reflection.
+      (C : Ordered compare lt) . Ordered.Law.comparison.equality.reflection.
 
 Example types_typeclass_all_computes_nat0_equal_to
   : Ordered.equal_to Nat0.compare Nat0.Zero Nat0.Zero = true
@@ -162,7 +162,7 @@ Example types_typeclass_all_computes_iterator_fold_with_fuel
     = (6%n0, None)%prod
     /\ Iterator.fold.with'.fuel (I := types_typeclass_all_countdown) 2%nat_fast_decimal
         Nat0.add 0%n0 3%n0
-      = (5%n0, Some 1%n0)%prod
+        = (5%n0, Some 1%n0)%prod
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Example types_typeclass_all_delivers_iterator_unfolding

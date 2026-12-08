@@ -427,8 +427,8 @@ Instance Option_monad
   {| Monad.unit          := fun (A : Type) (a : A) . Some a
    ; Monad.bind          := fun (A : Type) (B : Type) . Option.bind
    ; Monad.identity      :=
-       fun (A : Type) (B : Type) (a : A) (f : A -> Option B) (o : Option A) .
-         conjoin (Option.Law.binding.left.identity a f), (Option.Law.binding.right.identity o)
+      fun (A : Type) (B : Type) (a : A) (f : A -> Option B) (o : Option A) .
+        conjoin (Option.Law.binding.left.identity a f), (Option.Law.binding.right.identity o)
    ; Monad.associativity := @Option.Law.binding.associativity |}.
 
 (* An associative operation with [None] adjoined is a monoid. *)

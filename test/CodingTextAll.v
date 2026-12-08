@@ -704,7 +704,8 @@ Example coding_text_all_delivers_utf8_string_ascii_string_length
 Example coding_text_all_computes_utf8_string_convert_from_ascii_string
   : Utf8.String.convert.from.ascii.string "ab"%a = "ab"%utf8
     /\ Utf8.String.convert.from.ascii.string (Ascii.String.convert.from.list ("h"%ac :: Ascii.convert.from.byte 0xe9%byte :: [])%list)
-      = Utf8.String.convert.from.list ("h"%utf8c :: Utf8.TwoBytes 0xc3%byte 0xa9%byte I :: [])%list
+        = Utf8.String.convert.from.list
+            ("h"%utf8c :: Utf8.TwoBytes 0xc3%byte 0xa9%byte I :: [])%list
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Example coding_text_all_computes_utf8_string_convert_into_ascii_string
@@ -893,7 +894,7 @@ Example coding_text_all_computes_utf8_case
 Example coding_text_all_computes_utf8_case_beyond_ascii
   : Utf8.case.en.upper (Utf8.TwoBytes 0xc3%byte 0xa9%byte I) = Utf8.TwoBytes 0xc3%byte 0xa9%byte I
     /\ Utf8.case.en.lower (Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte I)
-      = Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte I
+        = Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte I
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Example coding_text_all_delivers_utf8_string_casing_en_upper_length
@@ -965,7 +966,7 @@ Example coding_text_all_computes_utf8_string_substring
         (Utf8.String.convert.from.list
           ("a"%utf8c :: Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte I :: "b"%utf8c :: [])%list)
         1%nat0_fast_decimal 1%nat0_fast_decimal
-      = Utf8.String.convert.from.list (Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte I :: [])%list
+        = Utf8.String.convert.from.list (Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte I :: [])%list
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Example coding_text_all_delivers_utf8_string_order_transitivity
@@ -994,7 +995,7 @@ Example coding_text_all_computes_utf8_string_compare
     /\ Utf8.String.compare
         (Utf8.String.convert.from.list (Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte I :: [])%list)
         "z"%utf8
-      = Comparison.Greater
+        = Comparison.Greater
   := conjoin (Identity.reflexivity _),
       (conjoin (Identity.reflexivity _),
         (conjoin (Identity.reflexivity _), (Identity.reflexivity _))).

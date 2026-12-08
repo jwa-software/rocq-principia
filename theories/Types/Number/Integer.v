@@ -3207,15 +3207,15 @@ Proof.
   lemma unit : (+ two) * (k + negate j) = (+ Nat.One).
   {
     leibniz (multiplication.left.distributivity.over.addition
-               (+ two) k (negate j)) in |- *.
+              (+ two) k (negate j)) in |- *.
     leibniz (multiplication.right.negation (+ two) j) in |- *.
     leibniz ek in |- *.
     leibniz <- ej in |- *.
     leibniz (addition.commutativity ((+ two) * j) (+ Nat.One)) in |- *.
     leibniz (addition.associativity
-               (+ Nat.One)
-               ((+ two) * j)
-               (negate ((+ two) * j))) in |- *.
+              (+ Nat.One)
+              ((+ two) * j)
+              (negate ((+ two) * j))) in |- *.
     match (addition.inverse ((+ two) * j)) with | _ cancel end.
     leibniz cancel in |- *.
     leibniz (addition.right.identity (+ Nat.One)) in |- *.

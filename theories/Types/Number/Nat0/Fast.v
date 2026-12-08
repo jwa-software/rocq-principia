@@ -1337,10 +1337,10 @@ Proof.
       simpl Nat0.mul at 2 in |- *.
       leibniz
         <- (simpl
-             (Nat0.Law.exponentiation.addition.homomorphism
-               (Nat0.Positive two)
-               (Nat0.Positive (Nat.Fast.convert.into.nat &p'))
-               (Nat0.Positive (Nat.Fast.convert.into.nat &p'))))
+            (Nat0.Law.exponentiation.addition.homomorphism
+              (Nat0.Positive two)
+              (Nat0.Positive (Nat.Fast.convert.into.nat &p'))
+              (Nat0.Positive (Nat.Fast.convert.into.nat &p'))))
         in |- *.
       quod idem est.
     -
@@ -1360,10 +1360,10 @@ Proof.
       simpl in |- *.
       leibniz
         <- (simpl
-             (Nat0.Law.exponentiation.addition.homomorphism
-               (Nat0.Positive two)
-               (Nat0.Positive (Nat.Fast.convert.into.nat &p'))
-               (Nat0.Positive (Nat.Fast.convert.into.nat &p')))),
+            (Nat0.Law.exponentiation.addition.homomorphism
+              (Nat0.Positive two)
+              (Nat0.Positive (Nat.Fast.convert.into.nat &p'))
+              (Nat0.Positive (Nat.Fast.convert.into.nat &p')))),
         <- (Nat0.Law.multiplication.left.distributivity.over.addition
               (convert.into.nat0 &m)
               (Nat0.Positive
@@ -1450,11 +1450,11 @@ Proof.
           (two ^ Nat.Fast.convert.into.nat &p')%n
           (two ^ Nat.Fast.convert.into.nat &p')%n),
         <- (Nat0.Law.positive.injectivity
-             (simpl
-               (Nat0.Law.exponentiation.addition.homomorphism
-                 (Nat0.Positive two)
-                 (Nat0.Positive (Nat.Fast.convert.into.nat &p'))
-                 (Nat0.Positive (Nat.Fast.convert.into.nat &p')))))
+            (simpl
+              (Nat0.Law.exponentiation.addition.homomorphism
+                (Nat0.Positive two)
+                (Nat0.Positive (Nat.Fast.convert.into.nat &p'))
+                (Nat0.Positive (Nat.Fast.convert.into.nat &p')))))
         in |- *.
       quod idem est.
   }
@@ -2184,7 +2184,7 @@ Proof.
   }
   let proof facto
     := every_operation Bool.and false Fast.and (fun (c : Bool) . Identity.reflexivity _) &right
-         &former &latter &appended.
+        &former &latter &appended.
   ipso facto.
 Qed.
 
@@ -2218,7 +2218,7 @@ Proof.
   }
   let proof facto
     := every_operation Bool.or true Fast.or (fun (c : Bool) . Identity.reflexivity _) &right
-         &former &latter &appended.
+        &former &latter &appended.
   ipso facto.
 Qed.
 
@@ -2252,7 +2252,7 @@ Proof.
   }
   let proof facto
     := every_operation Bool.xor true Fast.xor (fun (c : Bool) . Identity.reflexivity _) &right
-         &former &latter &appended.
+        &former &latter &appended.
   ipso facto.
 Qed.
 
@@ -4127,7 +4127,7 @@ Proof.
   intros c d.
   match &d with
   | | d' by IH | d' by IH | d' by IH | d' by IH | d' by IH
-    | d' by IH | d' by IH | d' by IH | d' by IH | d' by IH
+  | d' by IH | d' by IH | d' by IH | d' by IH | d' by IH
   end per Literal.DEC.Unsigned.induction.
   - intro a.
     quod idem est.

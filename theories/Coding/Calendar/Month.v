@@ -263,29 +263,37 @@ Proof.
         leibniz <- (Option.Law.some.injectivity &e) in |- *.
         quod idem est.
       * match &n2 with | Unity | AppendZero n3 | AppendOne n3 end.
-        -- simpl in &e.
+        --
+          simpl in &e.
           leibniz <- (Option.Law.some.injectivity &e) in |- *.
           quod idem est.
-        -- match &n3 with | Unity | AppendZero n4 | AppendOne n4 end.
-          ++ simpl in &e.
-              leibniz <- (Option.Law.some.injectivity &e) in |- *.
-              quod idem est.
+        --
+          match &n3 with | Unity | AppendZero n4 | AppendOne n4 end.
+          ++
+            simpl in &e.
+            leibniz <- (Option.Law.some.injectivity &e) in |- *.
+            quod idem est.
           ++ ex &e quodlibet.
           ++ ex &e quodlibet.
-        -- match &n3 with | Unity | AppendZero n4 | AppendOne n4 end.
-          ++ simpl in &e.
-              leibniz <- (Option.Law.some.injectivity &e) in |- *.
-              quod idem est.
+        --
+          match &n3 with | Unity | AppendZero n4 | AppendOne n4 end.
+          ++
+            simpl in &e.
+            leibniz <- (Option.Law.some.injectivity &e) in |- *.
+            quod idem est.
           ++ ex &e quodlibet.
           ++ ex &e quodlibet.
       * match &n2 with | Unity | AppendZero n3 | AppendOne n3 end.
-        -- simpl in &e.
+        --
+          simpl in &e.
           leibniz <- (Option.Law.some.injectivity &e) in |- *.
           quod idem est.
-        -- match &n3 with | Unity | AppendZero n4 | AppendOne n4 end.
-          ++ simpl in &e.
-              leibniz <- (Option.Law.some.injectivity &e) in |- *.
-              quod idem est.
+        --
+          match &n3 with | Unity | AppendZero n4 | AppendOne n4 end.
+          ++
+            simpl in &e.
+            leibniz <- (Option.Law.some.injectivity &e) in |- *.
+            quod idem est.
           ++ ex &e quodlibet.
           ++ ex &e quodlibet.
         -- ex &e quodlibet.
@@ -294,24 +302,30 @@ Proof.
         leibniz <- (Option.Law.some.injectivity &e) in |- *.
         quod idem est.
       * match &n2 with | Unity | AppendZero n3 | AppendOne n3 end.
-        -- simpl in &e.
+        --
+          simpl in &e.
           leibniz <- (Option.Law.some.injectivity &e) in |- *.
           quod idem est.
-        -- match &n3 with | Unity | AppendZero n4 | AppendOne n4 end.
-          ++ simpl in &e.
-              leibniz <- (Option.Law.some.injectivity &e) in |- *.
-              quod idem est.
+        --
+          match &n3 with | Unity | AppendZero n4 | AppendOne n4 end.
+          ++
+            simpl in &e.
+            leibniz <- (Option.Law.some.injectivity &e) in |- *.
+            quod idem est.
           ++ ex &e quodlibet.
           ++ ex &e quodlibet.
         -- ex &e quodlibet.
       * match &n2 with | Unity | AppendZero n3 | AppendOne n3 end.
-        -- simpl in &e.
+        --
+          simpl in &e.
           leibniz <- (Option.Law.some.injectivity &e) in |- *.
           quod idem est.
-        -- match &n3 with | Unity | AppendZero n4 | AppendOne n4 end.
-          ++ simpl in &e.
-              leibniz <- (Option.Law.some.injectivity &e) in |- *.
-              quod idem est.
+        --
+          match &n3 with | Unity | AppendZero n4 | AppendOne n4 end.
+          ++
+            simpl in &e.
+            leibniz <- (Option.Law.some.injectivity &e) in |- *.
+            quod idem est.
           ++ ex &e quodlibet.
           ++ ex &e quodlibet.
         -- ex &e quodlibet.
@@ -367,56 +381,74 @@ Proof.
         leibniz <- (Option.Law.some.injectivity &e) in |- *.
         quod idem est.
       * match &p1 with | Unity | AppendZero p2 | AppendOne p2 end.
-        -- simpl in &e.
+        --
+          simpl in &e.
           leibniz <- (Option.Law.some.injectivity &e) in |- *.
           quod idem est.
-        -- match &p2 with | Unity | AppendZero p3 | AppendOne p3 end.
-          ++ simpl in &e.
+        --
+          match &p2 with | Unity | AppendZero p3 | AppendOne p3 end.
+          ++
+            simpl in &e.
+            leibniz <- (Option.Law.some.injectivity &e) in |- *.
+            quod idem est.
+          ++
+            match &p3 with | Unity | AppendZero p4 | AppendOne p4 end.
+            **
+              simpl in &e.
               leibniz <- (Option.Law.some.injectivity &e) in |- *.
               quod idem est.
-          ++ match &p3 with | Unity | AppendZero p4 | AppendOne p4 end.
-              ** simpl in &e.
-                leibniz <- (Option.Law.some.injectivity &e) in |- *.
-                quod idem est.
-              ** ex &e quodlibet.
-              ** ex &e quodlibet.
+            ** ex &e quodlibet.
+            ** ex &e quodlibet.
           ++ ex &e quodlibet.
-        -- match &p2 with | Unity | AppendZero p3 | AppendOne p3 end.
-          ++ simpl in &e.
+        --
+          match &p2 with | Unity | AppendZero p3 | AppendOne p3 end.
+          ++
+            simpl in &e.
+            leibniz <- (Option.Law.some.injectivity &e) in |- *.
+            quod idem est.
+          ++
+            match &p3 with | Unity | AppendZero p4 | AppendOne p4 end.
+            **
+              simpl in &e.
               leibniz <- (Option.Law.some.injectivity &e) in |- *.
               quod idem est.
-          ++ match &p3 with | Unity | AppendZero p4 | AppendOne p4 end.
-              ** simpl in &e.
-                leibniz <- (Option.Law.some.injectivity &e) in |- *.
-                quod idem est.
-              ** ex &e quodlibet.
-              ** ex &e quodlibet.
+            ** ex &e quodlibet.
+            ** ex &e quodlibet.
           ++ ex &e quodlibet.
       * match &p1 with | Unity | AppendZero p2 | AppendOne p2 end.
-        -- simpl in &e.
+        --
+          simpl in &e.
           leibniz <- (Option.Law.some.injectivity &e) in |- *.
           quod idem est.
-        -- match &p2 with | Unity | AppendZero p3 | AppendOne p3 end.
-          ++ simpl in &e.
+        --
+          match &p2 with | Unity | AppendZero p3 | AppendOne p3 end.
+          ++
+            simpl in &e.
+            leibniz <- (Option.Law.some.injectivity &e) in |- *.
+            quod idem est.
+          ++
+            match &p3 with | Unity | AppendZero p4 | AppendOne p4 end.
+            **
+              simpl in &e.
               leibniz <- (Option.Law.some.injectivity &e) in |- *.
               quod idem est.
-          ++ match &p3 with | Unity | AppendZero p4 | AppendOne p4 end.
-              ** simpl in &e.
-                leibniz <- (Option.Law.some.injectivity &e) in |- *.
-                quod idem est.
-              ** ex &e quodlibet.
-              ** ex &e quodlibet.
+            ** ex &e quodlibet.
+            ** ex &e quodlibet.
           ++ ex &e quodlibet.
-        -- match &p2 with | Unity | AppendZero p3 | AppendOne p3 end.
-          ++ simpl in &e.
+        --
+          match &p2 with | Unity | AppendZero p3 | AppendOne p3 end.
+          ++
+            simpl in &e.
+            leibniz <- (Option.Law.some.injectivity &e) in |- *.
+            quod idem est.
+          ++
+            match &p3 with | Unity | AppendZero p4 | AppendOne p4 end.
+            **
+              simpl in &e.
               leibniz <- (Option.Law.some.injectivity &e) in |- *.
               quod idem est.
-          ++ match &p3 with | Unity | AppendZero p4 | AppendOne p4 end.
-              ** simpl in &e.
-                leibniz <- (Option.Law.some.injectivity &e) in |- *.
-                quod idem est.
-              ** ex &e quodlibet.
-              ** ex &e quodlibet.
+            ** ex &e quodlibet.
+            ** ex &e quodlibet.
           ++ ex &e quodlibet.
   - intro e.
     leibniz <- &e in |- *.

@@ -485,12 +485,12 @@ Proof.
     [[ &b   per &w
     |- h.
   refuses "euclid, step 1: s proves (Lattice.StrictlyBelow a b), and Lattice.StrictlyBelow has no
-           instance of @Order.Partial.Strict.T; write the step with the relation's own symbol"
+          instance of @Order.Partial.Strict.T; write the step with the relation's own symbol"
     euclid &a
     < &b   per &s
     |- h.
   refuses "euclid, step 1: w proves (Lattice.Below b c), and Lattice.Below has no instance of
-           @Order.Partial.Strict.T; write the step with the relation's own symbol"
+          @Order.Partial.Strict.T; write the step with the relation's own symbol"
     euclid &b
     <= &c   per &w
     |- h.

@@ -233,10 +233,10 @@ Abbreviation Fixed := T.
 Definition map
   : forall {n : Nat0} {A : Type} {B : Type}, (A -> B) -> Fixed n A -> Fixed n B
   := fun {n : Nat0} {A : Type} {B : Type} (f : A -> B) .
-       match n return Fixed n A -> Fixed n B with
-       | Nat0.Zero       => fun (x : Unit) . x
-       | Nat0.Positive k => Plus.map f (k := k)
-       end.
+      match n return Fixed n A -> Fixed n B with
+      | Nat0.Zero       => fun (x : Unit) . x
+      | Nat0.Positive k => Plus.map f (k := k)
+      end.
 
 Module convert. (* List.Fixed.convert *)
 
@@ -247,10 +247,10 @@ Module into. (* List.Fixed.convert.into *)
 Definition list
   : forall {n : Nat0} {A : Type}, Fixed n A -> List A
   := fun {n : Nat0} {A : Type} .
-       match n return Fixed n A -> List A with
-       | Nat0.Zero       => fun (_ : Unit) . []
-       | Nat0.Positive k => Plus.convert.into.list (k := k)
-       end.
+      match n return Fixed n A -> List A with
+      | Nat0.Zero       => fun (_ : Unit) . []
+      | Nat0.Positive k => Plus.convert.into.list (k := k)
+      end.
 
 End into. (* List.Fixed.convert.into *)
 
@@ -262,14 +262,14 @@ Module from. (* List.Fixed.convert.from *)
 Definition list
   : forall (n : Nat0) {A : Type}, List A -> Option (Fixed n A)
   := fun (n : Nat0) {A : Type} (l : List A) .
-       match n return Option (Fixed n A) with
-       | Nat0.Zero       =>
-           match l with
-           | [] => Some Unit.introduction
-           | _  => None
-           end
-       | Nat0.Positive k => Plus.convert.from.list k l
-       end.
+      match n return Option (Fixed n A) with
+      | Nat0.Zero       =>
+          match l with
+          | [] => Some Unit.introduction
+          | _  => None
+          end
+      | Nat0.Positive k => Plus.convert.from.list k l
+      end.
 
 End from. (* List.Fixed.convert.from *)
 
@@ -283,7 +283,7 @@ Definition get := fun {n : Nat0} {A : Type} (x : Fixed n A) (i : Nat0.Fast) .
 (* List.Fixed.equal_to *)
 (* [forall {n : Nat0} {A : Type}, (A -> A -> Bool) -> Fixed n A -> Fixed n A -> Bool] *)
 Definition equal_to := fun {n : Nat0} {A : Type} (tester : A -> A -> Bool) (x : Fixed n A)
-                         (y : Fixed n A) .
+                        (y : Fixed n A) .
   List.equal_to tester (convert.into.list x) (convert.into.list y).
 
 (* [a] is an element of [x], read on the list of its elements. *)

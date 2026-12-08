@@ -743,7 +743,7 @@ Proof.
         (Nat0.Fast.convert.into.nat0 &y)
         (Nat0.shift.left (Nat0.Positive Nat.One) (Nat0.Fast.convert.into.nat0 &j)) &u),
       <- (Nat0.Law.shifting.left.multiplication
-           (Nat0.Fast.convert.into.nat0 &y) (Nat0.Fast.convert.into.nat0 &j))
+          (Nat0.Fast.convert.into.nat0 &y) (Nat0.Fast.convert.into.nat0 &j))
       in |- *.
     quod idem est.
   }
@@ -1586,7 +1586,7 @@ Proof.
           (W.convert.into.bytes Endian.Big &x) (W.convert.into.bytes Endian.Big &y) = true
         <-> W.convert.into.bytes Endian.Big &x = W.convert.into.bytes Endian.Big &y
       := List.Law.equality.reflection
-           (W.convert.into.bytes Endian.Big &x) (W.convert.into.bytes Endian.Big &y).
+          (W.convert.into.bytes Endian.Big &x) (W.convert.into.bytes Endian.Big &y).
     ipso (conversion.bytes.injectivity Endian.Big _ _ (modus aequans &bytes, &e)).
   - intro e.
     leibniz <- &e in |- *.
@@ -1595,7 +1595,7 @@ Proof.
           (W.convert.into.bytes Endian.Big &x) (W.convert.into.bytes Endian.Big &x) = true
         <-> W.convert.into.bytes Endian.Big &x = W.convert.into.bytes Endian.Big &x
       := List.Law.equality.reflection
-           (W.convert.into.bytes Endian.Big &x) (W.convert.into.bytes Endian.Big &x).
+          (W.convert.into.bytes Endian.Big &x) (W.convert.into.bytes Endian.Big &x).
     ipso (modus aequans &bytes, (Identity.reflexivity (W.convert.into.bytes Endian.Big &x))).
 Qed.
 

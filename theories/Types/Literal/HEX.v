@@ -140,13 +140,13 @@ Proof.
   - extro &d2.
     match &d1 with
     | | d1' by IH | d1' by IH | d1' by IH | d1' by IH | d1' by IH | d1' by IH | d1' by IH
-      | d1' by IH | d1' by IH | d1' by IH | d1' by IH | d1' by IH | d1' by IH | d1' by IH
-      | d1' by IH | d1' by IH
+    | d1' by IH | d1' by IH | d1' by IH | d1' by IH | d1' by IH | d1' by IH | d1' by IH
+    | d1' by IH | d1' by IH
     end per Unsigned.induction.
     + intros d2 e.
       match &d2 with
       | | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2'
-        | d2' | d2'
+      | d2' | d2'
       end; simpl in &e.
       * quod idem est.
       * ex &e quodlibet.
@@ -168,7 +168,7 @@ Proof.
     + intros d2 e.
       match &d2 with
       | | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2'
-        | d2' | d2'
+      | d2' | d2'
       end; simpl in &e.
       * ex &e quodlibet.
       * leibniz (&IH &d2' &e) in |- *.
@@ -191,7 +191,7 @@ Proof.
     + intros d2 e.
       match &d2 with
       | | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2'
-        | d2' | d2'
+      | d2' | d2'
       end; simpl in &e.
       * ex &e quodlibet.
       * ex &e quodlibet.
@@ -214,7 +214,7 @@ Proof.
     + intros d2 e.
       match &d2 with
       | | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2'
-        | d2' | d2'
+      | d2' | d2'
       end; simpl in &e.
       * ex &e quodlibet.
       * ex &e quodlibet.
@@ -237,7 +237,7 @@ Proof.
     + intros d2 e.
       match &d2 with
       | | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2'
-        | d2' | d2'
+      | d2' | d2'
       end; simpl in &e.
       * ex &e quodlibet.
       * ex &e quodlibet.
@@ -260,7 +260,7 @@ Proof.
     + intros d2 e.
       match &d2 with
       | | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2'
-        | d2' | d2'
+      | d2' | d2'
       end; simpl in &e.
       * ex &e quodlibet.
       * ex &e quodlibet.
@@ -283,7 +283,7 @@ Proof.
     + intros d2 e.
       match &d2 with
       | | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2'
-        | d2' | d2'
+      | d2' | d2'
       end; simpl in &e.
       * ex &e quodlibet.
       * ex &e quodlibet.
@@ -306,7 +306,7 @@ Proof.
     + intros d2 e.
       match &d2 with
       | | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2'
-        | d2' | d2'
+      | d2' | d2'
       end; simpl in &e.
       * ex &e quodlibet.
       * ex &e quodlibet.
@@ -329,7 +329,7 @@ Proof.
     + intros d2 e.
       match &d2 with
       | | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2'
-        | d2' | d2'
+      | d2' | d2'
       end; simpl in &e.
       * ex &e quodlibet.
       * ex &e quodlibet.
@@ -352,7 +352,7 @@ Proof.
     + intros d2 e.
       match &d2 with
       | | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2'
-        | d2' | d2'
+      | d2' | d2'
       end; simpl in &e.
       * ex &e quodlibet.
       * ex &e quodlibet.
@@ -375,7 +375,7 @@ Proof.
     + intros d2 e.
       match &d2 with
       | | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2'
-        | d2' | d2'
+      | d2' | d2'
       end; simpl in &e.
       * ex &e quodlibet.
       * ex &e quodlibet.
@@ -398,7 +398,7 @@ Proof.
     + intros d2 e.
       match &d2 with
       | | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2'
-        | d2' | d2'
+      | d2' | d2'
       end; simpl in &e.
       * ex &e quodlibet.
       * ex &e quodlibet.
@@ -421,7 +421,7 @@ Proof.
     + intros d2 e.
       match &d2 with
       | | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2'
-        | d2' | d2'
+      | d2' | d2'
       end; simpl in &e.
       * ex &e quodlibet.
       * ex &e quodlibet.
@@ -444,7 +444,7 @@ Proof.
     + intros d2 e.
       match &d2 with
       | | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2'
-        | d2' | d2'
+      | d2' | d2'
       end; simpl in &e.
       * ex &e quodlibet.
       * ex &e quodlibet.
@@ -467,7 +467,7 @@ Proof.
     + intros d2 e.
       match &d2 with
       | | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2'
-        | d2' | d2'
+      | d2' | d2'
       end; simpl in &e.
       * ex &e quodlibet.
       * ex &e quodlibet.
@@ -490,7 +490,7 @@ Proof.
     + intros d2 e.
       match &d2 with
       | | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2'
-        | d2' | d2'
+      | d2' | d2'
       end; simpl in &e.
       * ex &e quodlibet.
       * ex &e quodlibet.
@@ -513,7 +513,7 @@ Proof.
     + intros d2 e.
       match &d2 with
       | | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2'
-        | d2' | d2'
+      | d2' | d2'
       end; simpl in &e.
       * ex &e quodlibet.
       * ex &e quodlibet.
@@ -538,8 +538,8 @@ Proof.
     rm &e.
     match &d1 with
     | | d1' by IH | d1' by IH | d1' by IH | d1' by IH | d1' by IH | d1' by IH | d1' by IH
-      | d1' by IH | d1' by IH | d1' by IH | d1' by IH | d1' by IH | d1' by IH | d1' by IH
-      | d1' by IH | d1' by IH
+    | d1' by IH | d1' by IH | d1' by IH | d1' by IH | d1' by IH | d1' by IH | d1' by IH
+    | d1' by IH | d1' by IH
     end per Unsigned.induction; simpl in |- *.
     + quod idem est.
     + ipso &IH.
