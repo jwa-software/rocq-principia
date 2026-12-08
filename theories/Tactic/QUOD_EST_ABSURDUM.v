@@ -21,12 +21,13 @@ From Ltac2 Require Constr Control List Message.
  * The items of the context are tried from its top to its bottom, and the
  * first that [ex <item> quodlibet] takes closes the goal: an item of an
  * empty type, and an equation whose sides different constructors build,
- * each after its statement is computed. When none closes it, every premise
- * of the goal is moved into the context as [intro] moves it, and the items
- * are tried again, the premises last; when none closes it then either, the
- * premises are taken back out. An item is tried as it stands, never put to
- * an argument: of [n : ~ A] and [a : A] neither is impossible, and their
- * application is named first, [let proof falso := n a].
+ * each after its statement is computed. When none closes it, the premises
+ * of the goal are moved into the context one at a time, as [intro] moves
+ * them, and the items are tried again after each, the premises last; when
+ * none closes it then either, the premises are taken back out. An item is
+ * tried as it stands, never put to an argument: of [n : ~ A] and [a : A]
+ * neither is impossible, and their application is named first,
+ * [let proof falso := n a].
  *
  * [sed fusius] prints one line for each goal: the item that closes it, with
  * its statement, and for a goal that [quod est absurdum?] leaves, that the

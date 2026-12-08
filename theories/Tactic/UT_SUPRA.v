@@ -18,11 +18,11 @@ From Ltac2 Require Constr Control List Message.
  * The items of the context are tried from its top to its bottom, and the
  * first that [ipso <item>] takes closes the goal: an item whose statement
  * computes to the goal, and an equation with its sides the other way round,
- * are taken as [ipso] takes them. When none closes it, every premise of the
- * goal is moved into the context as [intro] moves it, and the items are
- * tried again, the premises last; when none closes it then either, the
- * premises are taken back out. An item is tried as it stands, never put to
- * an argument.
+ * are taken as [ipso] takes them. When none closes it, the premises of the
+ * goal are moved into the context one at a time, as [intro] moves them, and
+ * the items are tried again after each, the premises last; when none closes
+ * it then either, the premises are taken back out. An item is tried as it
+ * stands, never put to an argument.
  *
  * [sed fusius] prints one line for each goal: the item that closes it, with
  * its statement, and for a goal that [ut supra?] leaves, that the context

@@ -449,17 +449,23 @@ Ltac2 rec close_by_first
       end
   end.
 
-(* Every premise of the goal moved into the context, one item each, as [intro] moves it: the
- * head of the goal is computed to find each. True when at least one was moved.
+(* The goal closed as [close_by_first] closes it; failing that, the next premise of the goal
+ * moved into the context, as [intro] moves it, and the items tried again, until no premise is
+ * left. A premise at a time, since a premise moved in may be what a later item proves.
  *)
-Ltac2 rec introduce_premises () : bool :=
-  if Control.once_plus (fun () => Std.intro None None; true) (fun _ => false)
-  then (let _ := introduce_premises () in true)
-  else false.
+Ltac2 rec close_by_first_after_premises
+  (close : constr -> unit) (line : ident -> constr -> message) (none : message)
+  (verbose : bool) : unit :=
+  Control.once_plus
+    (fun () => close_by_first close line none true verbose (Control.hyps ()))
+    (fun e =>
+      if Control.once_plus (fun () => Std.intro None None; true) (fun _ => false)
+      then close_by_first_after_premises close line none verbose
+      else Control.zero e).
 
-(* The goal closed as [close_by_first] closes it from the context and, failing that, from the
- * context with every premise of the goal moved into it, <premise> wording the line of
- * [sed fusius] for a premise. When neither closes the goal, the premises are taken back out.
+(* The goal closed from the context as [close_by_first_after_premises] closes it, <premise>
+ * wording the line of [sed fusius] for a premise moved in. When it is not closed, the premises
+ * are taken back out.
  *)
 Ltac2 close_by_first_or_premises
   (close : constr -> unit) (line : ident -> constr -> message)
@@ -470,16 +476,10 @@ Ltac2 close_by_first_or_premises
     fun (x : ident) (t : constr) =>
       if List.mem Ident.equal x before then line x t else premise x t in
   Control.once_plus
-    (fun () => close_by_first close line none true verbose (Control.hyps ()))
+    (fun () => close_by_first_after_premises close worded none verbose)
     (fun _ =>
-      Control.once_plus
-        (fun () =>
-          if introduce_premises ()
-          then close_by_first close worded none true verbose (Control.hyps ())
-          else Control.zero (Tactic_failure (Some none)))
-        (fun _ =>
-          if strict
-          then Control.zero (Tactic_failure (Some none))
-          else if verbose
-          then Message.print none
-          else ())).
+      if strict
+      then Control.zero (Tactic_failure (Some none))
+      else if verbose
+      then Message.print none
+      else ()).
