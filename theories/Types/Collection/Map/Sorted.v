@@ -965,7 +965,7 @@ Proof.
             ipso facto.
       }
       ipso (conjoin &ordered, (conjoin &shape', &members)).
-  - match &z with | | a | end.
+  - match &z with | NegativeInfinity | Finite a | PositiveInfinity end.
       + lemma members
         : forall (p : Product &K &V),
             Tree.Binary.Contains p (Tree.Avl.convert.into.tree &u)
@@ -1271,7 +1271,7 @@ Proof.
             ipso facto.
       }
       ipso (conjoin &ordered, (conjoin &shape', &members)).
-  - match &z with | | c | end.
+  - match &z with | NegativeInfinity | Finite c | PositiveInfinity end.
     + lemma members
         : forall (p : Product &K &V),
             Tree.Binary.Contains p (Tree.Avl.convert.into.tree (@Tree.Avl.Leaf (Product &K &V)))

@@ -122,7 +122,7 @@ Theorem identity
   : forall {A : Type} (e : Extended A), map (fun (a : A) . a) e = e.
 Proof.
   intros A e.
-  match &e with | | a | end; quod idem est.
+  match &e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
 Qed.
 
 (* Extended.Law.mapping.composition *)
@@ -131,7 +131,7 @@ Theorem composition
       map g (map f e) = map (fun (a : A) . g (f a)) e.
 Proof.
   intros A B C f g e.
-  match &e with | | a | end; quod idem est.
+  match &e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
 Qed.
 
 End mapping. (* Extended.Law.mapping *)
@@ -144,7 +144,8 @@ Theorem reflection
       equal_to Comparable.equal_to p q = true <-> p = q.
 Proof.
   intros A C p q.
-  match &p with | | a | end; match &q with | | b | end;
+  match &p with | NegativeInfinity | Finite a | PositiveInfinity end;
+    match &q with | NegativeInfinity | Finite b | PositiveInfinity end;
     simpl in |- *;
     try? [divide et impera; intro e; quod idem est | divide et impera; intro e; ex &e quodlibet].
   let proof r : Comparable.equal_to &a &b = true <-> &a = &b := Comparable.reflection &a &b.
@@ -177,7 +178,8 @@ Proof.
     divide et impera; intro e; ipso &e.
   - divide et impera.
     + intro e.
-      match &p with | | a | end; match &q with | | b | end;
+      match &p with | NegativeInfinity | Finite a | PositiveInfinity end;
+        match &q with | NegativeInfinity | Finite b | PositiveInfinity end;
         simpl in &e;
         try? [quod idem est | ex &e quodlibet].
       let proof ab :=
@@ -185,7 +187,9 @@ Proof.
       ipso (congru Extended.Finite, &ab).
     + intro e.
       leibniz &e in |- *.
-      match &q with | | b | end; simpl in |- *; try? [quod idem est].
+      match &q with | NegativeInfinity | Finite b | PositiveInfinity end;
+        simpl in |- *;
+        try? [quod idem est].
       ipso (@Ordered.Law.comparison.reflexivity _ &compare lt &C &b).
 Qed.
 
@@ -197,7 +201,10 @@ Theorem antisymmetry
         Extended.compare compare p q = Comparison.transpose (Extended.compare compare q p).
 Proof.
   intros A compare lt C p q.
-  match &p with | | a | end; match &q with | | b | end; simpl in |- *; try? [quod idem est].
+  match &p with | NegativeInfinity | Finite a | PositiveInfinity end;
+    match &q with | NegativeInfinity | Finite b | PositiveInfinity end;
+    simpl in |- *;
+    try? [quod idem est].
   ipso (@Ordered.antisymmetry _ &compare lt &C &a &b).
 Qed.
 
@@ -210,7 +217,9 @@ Theorem transitivity
 Proof.
   intros A compare lt C p q r h1 h2.
   simpl LessThan in &h1, &h2 |- *.
-  match &p with | | a | end; match &q with | | b | end; match &r with | | c | end;
+  match &p with | NegativeInfinity | Finite a | PositiveInfinity end;
+    match &q with | NegativeInfinity | Finite b | PositiveInfinity end;
+    match &r with | NegativeInfinity | Finite c | PositiveInfinity end;
     simpl in &h1, &h2 |- *;
     try? [quod idem est | ex &h1 quodlibet | ex &h2 quodlibet].
   let proof ab :=
@@ -246,7 +255,7 @@ Theorem bottom
       Closure.Reflexive (LessThan compare) -inf e.
 Proof.
   intros A compare e.
-  match &e with | | a | end.
+  match &e with | NegativeInfinity | Finite a | PositiveInfinity end.
   - disj (refl -inf).
   - disj (Identity.reflexivity Comparison.Less).
   - disj (Identity.reflexivity Comparison.Less).
@@ -258,7 +267,7 @@ Theorem top
       Closure.Reflexive (LessThan compare) e +inf.
 Proof.
   intros A compare e.
-  match &e with | | a | end.
+  match &e with | NegativeInfinity | Finite a | PositiveInfinity end.
   - disj (Identity.reflexivity Comparison.Less).
   - disj (Identity.reflexivity Comparison.Less).
   - disj (refl +inf).
@@ -276,7 +285,7 @@ Theorem identity
       Ordered.min (Extended.compare compare) +inf e = e.
 Proof.
   intros A compare e.
-  match &e with | | a | end; quod idem est.
+  match &e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
 Qed.
 
 (* Extended.Law.minimum.left.absorption *)
@@ -285,7 +294,7 @@ Theorem absorption
       Ordered.min (Extended.compare compare) -inf e = -inf.
 Proof.
   intros A compare e.
-  match &e with | | a | end; quod idem est.
+  match &e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
 Qed.
 
 End left. (* Extended.Law.minimum.left *)
@@ -298,7 +307,7 @@ Theorem identity
       Ordered.min (Extended.compare compare) e +inf = e.
 Proof.
   intros A compare e.
-  match &e with | | a | end; quod idem est.
+  match &e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
 Qed.
 
 (* Extended.Law.minimum.right.absorption *)
@@ -307,7 +316,7 @@ Theorem absorption
       Ordered.min (Extended.compare compare) e -inf = -inf.
 Proof.
   intros A compare e.
-  match &e with | | a | end; quod idem est.
+  match &e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
 Qed.
 
 End right. (* Extended.Law.minimum.right *)
@@ -324,7 +333,7 @@ Theorem identity
       Ordered.max (Extended.compare compare) -inf e = e.
 Proof.
   intros A compare e.
-  match &e with | | a | end; quod idem est.
+  match &e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
 Qed.
 
 (* Extended.Law.maximum.left.absorption *)
@@ -333,7 +342,7 @@ Theorem absorption
       Ordered.max (Extended.compare compare) +inf e = +inf.
 Proof.
   intros A compare e.
-  match &e with | | a | end; quod idem est.
+  match &e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
 Qed.
 
 End left. (* Extended.Law.maximum.left *)
@@ -346,7 +355,7 @@ Theorem identity
       Ordered.max (Extended.compare compare) e -inf = e.
 Proof.
   intros A compare e.
-  match &e with | | a | end; quod idem est.
+  match &e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
 Qed.
 
 (* Extended.Law.maximum.right.absorption *)
@@ -355,7 +364,7 @@ Theorem absorption
       Ordered.max (Extended.compare compare) e +inf = +inf.
 Proof.
   intros A compare e.
-  match &e with | | a | end; quod idem est.
+  match &e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
 Qed.
 
 End right. (* Extended.Law.maximum.right *)
