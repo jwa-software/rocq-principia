@@ -36,13 +36,13 @@ Example types_typeclass_all_delivers_bool_comparable
 
 Example types_typeclass_all_delivers_container_membership_notation
   : forall (C : Type) (A : Type) (T : Container C A) (a : A) (c : C),
-      (c contains_member a)%container <-> (a belongs_to c)%container
+      c \ni a <-> a \in c
   := fun (C : Type) (A : Type) (T : Container C A) (a : A) (c : C) .
       Biconditional.Law.reflexivity (Container.Contains a c).
 
 Example types_typeclass_all_delivers_container_non_membership_notation
   : forall (C : Type) (A : Type) (T : Container C A) (a : A) (c : C),
-      (c does_not_contain_member a)%container <-> (a does_not_belong_to c)%container
+      c \notni a <-> a \notin c
   := fun (C : Type) (A : Type) (T : Container C A) (a : A) (c : C) .
       Biconditional.Law.reflexivity (~ (Container.Contains a c)).
 

@@ -241,11 +241,6 @@ Delimit Scope principia_time_scope with time.
 Declare Scope principia_unix_scope.
 Delimit Scope principia_unix_scope with unix.
 
-(* Membership in any [Container], [List] included, in one scope of its own:
-  [(x contains_member a)%container]. *)
-Declare Scope principia_container_scope.
-Delimit Scope principia_container_scope with container.
-
 (* The order of any [Lattice], delimited but not opened: [(a [= b)%lattice]. *)
 Declare Scope principia_lattice_scope.
 Delimit Scope principia_lattice_scope with lattice.
@@ -263,8 +258,7 @@ Delimit Scope principia_imp_pointer_scope with imp_pointer.
 (* Precedence follows the textbook order, [~] tightest and [->] loosest with
   [forsome] beyond them, so a formula reads without parentheses; [_\/_] sits
   between [/\] and [\/] as [^^] sits between [&&] and [||], and [!] is to
-  that boolean row what [~] is to this one, below all of it. The quotes
-  make [contains_member] a keyword rather than a variable. *)
+  that boolean row what [~] is to this one, below all of it. *)
 Reserved Notation "x -> y"
   (at level 99, right associativity, y at level 200).
 Reserved Notation "x = y"
@@ -338,13 +332,13 @@ Reserved Notation "++ n"
   (at level 35, right associativity).
 Reserved Notation "a :: l"
   (at level 60, right associativity).
-Reserved Notation "l 'contains_member' a"
+Reserved Notation "a \in c"
   (at level 70, no associativity).
-Reserved Notation "a 'belongs_to' l"
+Reserved Notation "c \ni a"
   (at level 70, no associativity).
-Reserved Notation "l 'does_not_contain_member' a"
+Reserved Notation "a \notin c"
   (at level 70, no associativity).
-Reserved Notation "a 'does_not_belong_to' l"
+Reserved Notation "c \notni a"
   (at level 70, no associativity).
 
 (* The syllogisms written as terms, so that one may stand where its
