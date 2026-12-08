@@ -169,6 +169,12 @@ Example language_all_delivers_memory_heap_union_associativity
         (Memory.Heap.union h1 (Memory.Heap.union h2 h3))
   := Memory.Heap.Law.union.associativity.
 
+Example language_all_delivers_memory_heap_union_left_identity
+  : forall (h : Memory.Heap) (k : Memory.Heap),
+      Map.Sorted.Equivalent h Memory.Heap.empty
+      -> Map.Sorted.Equivalent (Memory.Heap.union h k) k
+  := Memory.Heap.Law.union.left.identity.
+
 Example language_all_delivers_imp_pointer
   : Imp.Pointer
   := Imp.Pointer.Lookup 0%n0 (Imp.Arithmetic.Location 1%n0).
@@ -240,6 +246,13 @@ Example language_all_delivers_imp_pointer_assertion_conjunction_separating_assoc
       (p ** q ** r)%imp_pointer s h <-> (p ** (q ** r))%imp_pointer s h
   := Imp.Pointer.Assertion.Law.conjunction.separating.associativity.
 
+Example language_all_delivers_imp_pointer_assertion_conjunction_separating_monotonicity
+  : forall (p : Imp.Pointer.Assertion) (p' : Imp.Pointer.Assertion) (q : Imp.Pointer.Assertion)
+      (s : Imp.State) (h : Memory.Heap),
+      (forall (k : Memory.Heap), p s k -> p' s k)
+      -> (p ** q)%imp_pointer s h -> (p' ** q)%imp_pointer s h
+  := Imp.Pointer.Assertion.Law.conjunction.separating.monotonicity.
+
 Example language_all_delivers_imp_pointer_separation_frame
   : forall (p : Imp.Pointer.Assertion) (q : Imp.Pointer.Assertion) (r : Imp.Pointer.Assertion)
       (c : Imp.Pointer),
@@ -255,6 +268,14 @@ Example language_all_delivers_imp_pointer_separation_derivable_mutation
       (Imp.Pointer.Mutation (Imp.Arithmetic.Number 5%z) (Imp.Arithmetic.Number 7%z))
       (Imp.Arithmetic.Number 5%z |-> [Imp.Arithmetic.Number 7%z]%list_plus)%imp_pointer
   := Imp.Pointer.Separation.Derivable.mutation _ _.
+
+Example language_all_delivers_imp_pointer_separation_derivable_existential
+  : forall (A : Type) (p : A -> Imp.Pointer.Assertion) (c : Imp.Pointer)
+      (q : Imp.Pointer.Assertion),
+      (forall (v : A), Imp.Pointer.Separation.Derivable (p v) c q)
+      -> Imp.Pointer.Separation.Derivable
+          (fun (s : Imp.State) (h : Memory.Heap) . forsome (v : A), p v s h) c q
+  := @Imp.Pointer.Separation.Derivable.existential.
 
 Example language_all_delivers_imp_pointer_separation_soundness
   : forall (p : Imp.Pointer.Assertion) (c : Imp.Pointer) (q : Imp.Pointer.Assertion),
@@ -669,6 +690,100 @@ Proof.
     := Imp.Pointer.Separation.Derivable.composition _ _ _ _ _ &d1
         (Imp.Pointer.Separation.Derivable.composition _ _ _ _ _ &d2
           (Imp.Pointer.Separation.Derivable.composition _ _ _ _ _ &d3 &d4)).
+  ipso facto.
+Qed.
+
+Example language_all_delivers_imp_pointer_assertion_linked_list
+  : Imp.Pointer.Assertion.LinkedList []%list (Imp.Arithmetic.Number 0%z)
+      (fun (n : Nat0) . 0%z) Memory.Heap.empty
+  := conjoin (Identity.reflexivity _), (Map.Sorted.Law.equivalence.reflexivity _).
+
+Example language_all_delivers_imp_pointer_assertion_linkage_termination
+  : forall (vs : List Integer) (e : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap),
+      Imp.Arithmetic.evaluate e s = 0%z
+      -> Imp.Pointer.Assertion.LinkedList vs e s h
+      -> vs = []%list /\ Imp.Pointer.Assertion.Empty s h
+  := Imp.Pointer.Assertion.Law.linkage.termination.
+
+Example language_all_delivers_imp_pointer_assertion_linkage_continuation
+  : forall (vs : List Integer) (e : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap),
+      ~ (Imp.Arithmetic.evaluate e s = 0%z)
+      -> Imp.Pointer.Assertion.LinkedList vs e s h
+      -> forsome (v : Integer), forsome (vs' : List Integer), forsome (j : Integer),
+          vs = (v :: vs')%list
+          /\ (e |-> [Imp.Arithmetic.Number v]%list_plus
+              ** (Imp.Arithmetic.Addition e (Imp.Arithmetic.Number 1%z)
+                    |-> [Imp.Arithmetic.Number j]%list_plus
+                  ** Imp.Pointer.Assertion.LinkedList vs' (Imp.Arithmetic.Number j)))%imp_pointer
+              s h
+  := Imp.Pointer.Assertion.Law.linkage.continuation.
+
+Example language_all_delivers_imp_pointer_assertion_linkage_invariance
+  : forall (vs : List Integer) (e : Imp.Arithmetic) (s : Imp.State) (t : Imp.State)
+      (h : Memory.Heap),
+      Imp.Pointer.Assertion.LinkedList vs e s h
+      -> Imp.Pointer.Assertion.LinkedList vs
+          (Imp.Arithmetic.Number (Imp.Arithmetic.evaluate e s)) t h
+  := Imp.Pointer.Assertion.Law.linkage.invariance.
+
+Example language_all_delivers_imp_pointer_assertion_linkage_congruence
+  : forall (vs : List Integer) (e : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap)
+      (h' : Memory.Heap),
+      Map.Sorted.Equivalent h h'
+      -> Imp.Pointer.Assertion.LinkedList vs e s h
+      -> Imp.Pointer.Assertion.LinkedList vs e s h'
+  := Imp.Pointer.Assertion.Law.linkage.congruence.
+
+Example language_all_delivers_imp_pointer_assertion_linkage_transfer
+  : forall (vs : List Integer) (e : Imp.Arithmetic) (e' : Imp.Arithmetic) (s : Imp.State)
+      (t : Imp.State) (h : Memory.Heap),
+      Imp.Arithmetic.evaluate e s = Imp.Arithmetic.evaluate e' t
+      -> Imp.Pointer.Assertion.LinkedList vs e s h
+      -> Imp.Pointer.Assertion.LinkedList vs e' t h
+  := Imp.Pointer.Assertion.Law.linkage.transfer.
+
+Example language_all_delivers_imp_pointer_separation_reversal_derivability
+  : forall (i : Nat0) (j : Nat0) (k : Nat0) (vs : List Integer),
+      ~ (i = j) -> ~ (j = k) -> ~ (i = k)
+      -> Imp.Pointer.Separation.Derivable
+          (Imp.Pointer.Assertion.LinkedList vs (Imp.Arithmetic.Location i))
+          (Imp.Pointer.reverse i j k)
+          (Imp.Pointer.Assertion.LinkedList (List.reverse vs) (Imp.Arithmetic.Location j))
+  := Imp.Pointer.Separation.Law.reversal.derivability.
+
+Example language_all_delivers_imp_pointer_separation_reversal_validity
+  : forall (i : Nat0) (j : Nat0) (k : Nat0) (vs : List Integer),
+      ~ (i = j) -> ~ (j = k) -> ~ (i = k)
+      -> ({{ Imp.Pointer.Assertion.LinkedList vs (Imp.Arithmetic.Location i) }}
+            (Imp.Pointer.reverse i j k)
+          {{ Imp.Pointer.Assertion.LinkedList (List.reverse vs)
+              (Imp.Arithmetic.Location j) }})%imp_pointer
+  := Imp.Pointer.Separation.Law.reversal.validity.
+
+Example language_all_derives_imp_pointer_reverse
+  : Imp.Pointer.Separation.Derivable
+      (Imp.Pointer.Assertion.LinkedList (1%z :: 2%z :: [])%list (Imp.Arithmetic.Location 0%n0))
+      (Imp.Pointer.reverse 0%n0 1%n0 2%n0)
+      (Imp.Pointer.Assertion.LinkedList (2%z :: 1%z :: [])%list (Imp.Arithmetic.Location 1%n0)).
+Proof.
+  lemma n01 : ~ (0%n0 = 1%n0).
+  {
+    intro q.
+    ex &q quodlibet.
+  }
+  lemma n12 : ~ (1%n0 = 2%n0).
+  {
+    intro q.
+    ex &q quodlibet.
+  }
+  lemma n02 : ~ (0%n0 = 2%n0).
+  {
+    intro q.
+    ex &q quodlibet.
+  }
+  let proof facto
+    := Imp.Pointer.Separation.Law.reversal.derivability 0%n0 1%n0 2%n0
+        (1%z :: 2%z :: [])%list &n01 &n12 &n02.
   ipso facto.
 Qed.
 
