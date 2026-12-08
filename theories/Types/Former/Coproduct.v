@@ -25,28 +25,28 @@ Arguments Coproduct.introduction_right {A} {B} b.
 
 Abbreviation Coproduct := T.
 
-(* The two constructors under the names a use writes: [Coproduct.left a] and
- * [Coproduct.right b]; each also serves as a pattern.
+(* The two constructors, [_] standing for the side that holds nothing: [a \coproduct _] holds
+ * [a] on the left, [_ \coproduct b] holds [b] on the right; each also serves as a pattern.
+ * [_ \coproduct _] reads as the right one.
  *)
-Abbreviation left  := Coproduct.introduction_left.
-Abbreviation right := Coproduct.introduction_right.
-Abbreviation L     := Coproduct.introduction_left  (only parsing).
-Abbreviation R     := Coproduct.introduction_right (only parsing).
+#[warnings="-postfix-notation-not-level-1"]
+Notation "a \coproduct '_'" := (Coproduct.introduction_left a).
+Notation "'_' \coproduct b" := (Coproduct.introduction_right b).
 
 (* The eliminator that [match ... per] takes, written out. *)
 (* Coproduct.induction *)
 Definition induction
   : forall (A : Type) (B : Type) (P : Coproduct A B -> Prop),
-      (forall (a : A), P (Coproduct.introduction_left a)) ->
-      (forall (b : B), P (Coproduct.introduction_right b)) ->
+      (forall (a : A), P (a \coproduct _)) ->
+      (forall (b : B), P (_ \coproduct b)) ->
       forall (cp : Coproduct A B), P cp
   := fun (A : Type) (B : Type) (P : Coproduct A B -> Prop)
-      (left  : forall (a : A), P (Coproduct.introduction_left a))
-      (right : forall (b : B), P (Coproduct.introduction_right b))
+      (left  : forall (a : A), P (a \coproduct _))
+      (right : forall (b : B), P (_ \coproduct b))
       (cp : Coproduct A B) .
       match cp with
-      | Coproduct.introduction_left  a => left  a
-      | Coproduct.introduction_right b => right b
+      | a \coproduct _ => left  a
+      | _ \coproduct b => right b
       end.
 
 (* Coproduct.copair *)
@@ -54,16 +54,16 @@ Definition induction
 Definition copair := fun {A : Type} {B : Type} {C : Type}
                       (f : A -> C) (g : B -> C) (cp : Coproduct A B) .
   match cp return C with
-  | Coproduct.left  a => f a
-  | Coproduct.right b => g b
+  | a \coproduct _ => f a
+  | _ \coproduct b => g b
   end.
 
 (* Coproduct.swap *)
 (* [forall {A : Type} {B : Type}, Coproduct A B -> Coproduct B A] *)
 Definition swap := fun {A : Type} {B : Type} (cp : Coproduct A B) .
   match cp return Coproduct B A with
-  | Coproduct.left  a => Coproduct.right a
-  | Coproduct.right b => Coproduct.left  b
+  | a \coproduct _ => (_ \coproduct a)
+  | _ \coproduct b => (b \coproduct _)
   end.
 
 Module map. (* Coproduct.map *)
@@ -73,8 +73,8 @@ Module map. (* Coproduct.map *)
 Definition left := fun {A : Type} {B : Type} {C : Type}
                     (f : A -> C) (cp : Coproduct A B) .
   match cp return Coproduct C B with
-  | Coproduct.left  a => Coproduct.left  (f a)
-  | Coproduct.right b => Coproduct.right b
+  | a \coproduct _ => ((f a) \coproduct _)
+  | _ \coproduct b => (_ \coproduct b)
   end.
 
 (* Coproduct.map.right *)
@@ -82,8 +82,8 @@ Definition left := fun {A : Type} {B : Type} {C : Type}
 Definition right := fun {A : Type} {B : Type} {C : Type}
                       (f : B -> C) (cp : Coproduct A B) .
   match cp return Coproduct A C with
-  | Coproduct.left  a => Coproduct.left  a
-  | Coproduct.right b => Coproduct.right (f b)
+  | a \coproduct _ => (a \coproduct _)
+  | _ \coproduct b => (_ \coproduct (f b))
   end.
 
 (* Coproduct.map.both *)
@@ -93,8 +93,8 @@ Definition right := fun {A : Type} {B : Type} {C : Type}
 Definition both := fun {A : Type} {B : Type} {C : Type} {D : Type}
                     (f : A -> C) (g : B -> D) (cp : Coproduct A B) .
   match cp return Coproduct C D with
-  | Coproduct.left  a => Coproduct.left  (f a)
-  | Coproduct.right b => Coproduct.right (g b)
+  | a \coproduct _ => ((f a) \coproduct _)
+  | _ \coproduct b => (_ \coproduct (g b))
   end.
 
 End map. (* Coproduct.map *)
@@ -110,11 +110,11 @@ Definition equal_to := fun {A : Type} {B : Type}
                     (tester : (A -> A -> Bool) \Product (B -> B -> Bool))
                     (c1 : Coproduct A B) (c2 : Coproduct A B) .
   match c1, c2 with
-  | Coproduct.introduction_left a1,  Coproduct.introduction_left a2  =>
+  | (a1 \coproduct _), (a2 \coproduct _) =>
       Product.first tester a1 a2
-  | Coproduct.introduction_right b1, Coproduct.introduction_right b2 =>
+  | (_ \coproduct b1), (_ \coproduct b2) =>
       Product.second tester b1 b2
-  | _,                               _                               => false
+  | _,                 _                 => false
   end.
 
 Module Law. (* Coproduct.Law *)
@@ -125,44 +125,44 @@ Module Law. (* Coproduct.Law *)
 (* Coproduct.Law.distinctness *)
 Theorem distinctness
   : forall {A : Type} {B : Type} (a : A) (b : B),
-      ~ (Coproduct.left a = Coproduct.right b).
+      ~ ((a \coproduct _) = (_ \coproduct b)).
 Proof.
   quod est absurdum.
 Qed.
 
-Module left. (* Coproduct.left *)
+Module left. (* Coproduct.Law.left *)
 
 (* Coproduct.Law.left.injectivity *)
 Theorem injectivity
   : forall {A : Type} {B : Type} {a1 : A} {a2 : A},
-      (@Coproduct.left A B a1 = @Coproduct.left A B a2) -> (a1 = a2).
+      (@Coproduct.introduction_left A B a1 = @Coproduct.introduction_left A B a2) -> (a1 = a2).
 Proof.
   intros A B a1 a2 e.
   let f := fun (cp : Coproduct A B) .
-              match cp with | Coproduct.left x => x | Coproduct.right _ => a1 end.
+              match cp with | x \coproduct _ => x | _ => a1 end.
   congru f, e |- e'.
   simpl in e'.
   ipso e'.
 Qed.
 
-End left. (* Coproduct.left *)
+End left. (* Coproduct.Law.left *)
 
-Module right. (* Coproduct.right *)
+Module right. (* Coproduct.Law.right *)
 
 (* Coproduct.Law.right.injectivity *)
 Theorem injectivity
   : forall {A : Type} {B : Type} {b1 : B} {b2 : B},
-      @Coproduct.right A B b1 = @Coproduct.right A B b2 -> b1 = b2.
+      @Coproduct.introduction_right A B b1 = @Coproduct.introduction_right A B b2 -> b1 = b2.
 Proof.
   intros A B b1 b2 e.
   let f := fun (cp : Coproduct A B) .
-            match cp with | Coproduct.left _ => b1 | Coproduct.right y => y end.
+            match cp with | _ \coproduct y => y | _ => b1 end.
   congru f, e |- e'.
   simpl in e'.
   ipso e'.
 Qed.
 
-End right. (* Coproduct.right *)
+End right. (* Coproduct.Law.right *)
 
 Module swapping. (* Coproduct.Law.swapping *)
 
@@ -273,7 +273,7 @@ Module copairing. (* Coproduct.Law.copairing *)
 (* Coproduct.Law.copairing.identity *)
 Theorem identity
   : forall {A : Type} {B : Type} (cp : Coproduct A B),
-      copair Coproduct.left Coproduct.right cp = cp.
+      copair Coproduct.introduction_left Coproduct.introduction_right cp = cp.
 Proof.
   intros A B cp.
   match cp with | a | b end; quod idem est.
@@ -297,7 +297,7 @@ Module equality. (* Coproduct.Law.equality *)
 Theorem reflection
   : forall {A : Type} {B : Type} {CA : Comparable A} {CB : Comparable B}
       (c1 : Coproduct A B) (c2 : Coproduct A B),
-      equal_to (Comparable.equal_to, Comparable.equal_to)%prod c1 c2 = true <-> c1 = c2.
+      equal_to (Comparable.equal_to \product Comparable.equal_to) c1 c2 = true <-> c1 = c2.
 Proof.
   intros A B CA CB c1 c2.
   match &c1 with | a1 | b1 end; match &c2 with | a2 | b2 end; simpl in |- *.
@@ -333,10 +333,12 @@ Instance Coproduct_comparable
   : forall {A : Type} {B : Type} {CA : Comparable A} {CB : Comparable B},
       Comparable (Coproduct A B) :=
   fun (A : Type) (B : Type) (CA : Comparable A) (CB : Comparable B) .
-    ({| Comparable.equal_to := equal_to (Comparable.equal_to, Comparable.equal_to)%prod
+    ({| Comparable.equal_to := equal_to (Comparable.equal_to \product Comparable.equal_to)
       ; Comparable.reflection := Coproduct.Law.equality.reflection |}).
 
 End Coproduct. (* Coproduct *)
+
+Export (notations) Coproduct.
 
 Abbreviation Coproduct := Coproduct.T.
 

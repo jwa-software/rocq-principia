@@ -41,10 +41,6 @@ Delimit Scope principia_list_heterogeneous_scope with list_heterogeneous.
 Declare Scope principia_menge_scope.
 Delimit Scope principia_menge_scope with menge.
 
-(* The product notations, delimited but not opened. *)
-Declare Scope principia_product_scope.
-Delimit Scope principia_product_scope with prod.
-
 (* The assignment [ [k := v] ], delimited but not opened; [Assignment] binds
  * it to its type, so an argument that takes an assignment needs no
  * delimiter. The brackets keep [:=] apart from the [: T :=] of a typed
@@ -338,6 +334,13 @@ Reserved Notation "a \notin c"
   (at level 70, no associativity).
 Reserved Notation "c \notni a"
   (at level 70, no associativity).
+Reserved Notation "a \product b"
+  (at level 55, left associativity).
+#[warnings="-postfix-notation-not-level-1"]
+Reserved Notation "a \coproduct '_'"
+  (at level 55, left associativity).
+Reserved Notation "'_' \coproduct b"
+  (at level 55, left associativity).
 Reserved Notation "A \Product B"
   (at level 40, left associativity).
 Reserved Notation "A \Coproduct B"

@@ -14,8 +14,6 @@ From Principia Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
 
-Local Open Scope principia_product_scope.
-
 Module Product. (* Product *)
 
 (* A product holds one [A] and one [B], in that order. Both are parameters:
@@ -29,44 +27,43 @@ Arguments Product.introduction {A} {B} a b.
 
 Abbreviation Product := T.
 
-(* It prints as well as parses: a pair reads the same in a goal as in the
- * source that built it.
+(* The pair of [a] and [b]. It prints as well as parses: a pair reads the same in a goal as in
+ * the source that built it.
  *)
-Notation "( a , b )" := (Product.introduction a b)
-  : principia_product_scope.
+Notation "a \product b" := (Product.introduction a b).
 
 (* The eliminator that [match ... per] takes, written out. *)
 (* Product.induction *)
 Definition induction
   : forall (A : Type) (B : Type) (P : Product A B -> Prop),
-    (forall (a : A) (b : B), P (a, b)) ->
+    (forall (a : A) (b : B), P (a \product b)) ->
     (forall (p : Product A B), P p)
   := fun (A : Type) (B : Type) (P : Product A B -> Prop)
       (step : forall (a : A) (b : B),
-      P (a, b)) (p : Product A B) .
+      P (a \product b)) (p : Product A B) .
       match p with
-      | (a, b) => step a b
+      | (a \product b) => step a b
       end.
 
 (* Product.first *)
 (* [forall {A : Type} {B : Type}, Product A B -> A] *)
 Definition first := fun {A : Type} {B : Type} (p : Product A B) .
   match p return A with
-  | (a, _) => a
+  | (a \product _) => a
   end.
 
 (* Product.second *)
 (* [forall {A : Type} {B : Type}, Product A B -> B] *)
 Definition second := fun {A : Type} {B : Type} (p : Product A B) .
   match p return B with
-  | (_, b) => b
+  | (_ \product b) => b
   end.
 
 (* Product.swap *)
 (* [forall {A : Type} {B : Type}, Product A B -> Product B A] *)
 Definition swap := fun {A : Type} {B : Type} (p : Product A B) .
   match p return Product B A with
-  | (a, b) => (b, a)
+  | (a \product b) => (b \product a)
   end.
 
 Module map. (* Product.map *)
@@ -78,7 +75,7 @@ Module map. (* Product.map *)
 Definition first := fun {A : Type} {B : Type} {C : Type}
                       (f : A -> C) (p : Product A B) .
   match p return Product C B with
-  | (a, b) => (f a, b)
+  | (a \product b) => ((f a) \product b)
   end.
 
 (* Product.map.second *)
@@ -88,7 +85,7 @@ Definition first := fun {A : Type} {B : Type} {C : Type}
 Definition second := fun {A : Type} {B : Type} {C : Type}
                       (f : B -> C) (p : Product A B) .
   match p return Product A C with
-  | (a, b) => (a, f b)
+  | (a \product b) => (a \product (f b))
   end.
 
 (* Product.map.both *)
@@ -99,7 +96,7 @@ Definition both := fun {A : Type} {B : Type} {C : Type} {D : Type}
                     (f : A -> C) (g : B -> D)
                     (p : Product A B) .
   match p return Product C D with
-  | (a, b) => (f a, g b)
+  | (a \product b) => ((f a) \product (g b))
   end.
 
 End map. (* Product.map *)
@@ -108,14 +105,14 @@ End map. (* Product.map *)
 (* [forall {A : Type} {B : Type} {C : Type}, (Product A B -> C) -> A -> B -> C] *)
 Definition curry := fun {A : Type} {B : Type} {C : Type}
                       (f : Product A B -> C) (a : A) (b : B) .
-  f (a, b).
+  f (a \product b).
 
 (* Product.uncurry *)
 (* [forall {A : Type} {B : Type} {C : Type}, (A -> B -> C) -> Product A B -> C] *)
 Definition uncurry := fun {A : Type} {B : Type} {C : Type}
                         (f : A -> B -> C) (p : Product A B) .
   match p return C with
-  | (a, b) => f a b
+  | (a \product b) => f a b
   end.
 
 (* Product.direct *)
@@ -126,7 +123,7 @@ Definition direct := fun {A : Type} {B : Type}
                       (f1 : A -> A -> A) (f2 : B -> B -> B)
                       (p1 : Product A B) (p2 : Product A B) .
   match p1, p2 return Product A B with
-  | (a1, b1), (a2, b2) => (f1 a1 a2, f2 b1 b2)
+  | (a1 \product b1), (a2 \product b2) => ((f1 a1 a2) \product (f2 b1 b2))
   end.
 
 (* Each component passes its own tester, the first of [tester] for the first
@@ -152,7 +149,7 @@ Definition compare := fun {A : Type} {B : Type}
                       (compareA : A -> A -> Comparison) (compareB : B -> B -> Comparison)
                       (p : Product A B) (q : Product A B) .
   match p, q return Comparison with
-  | (a1, b1), (a2, b2) =>
+  | (a1 \product b1), (a2 \product b2) =>
       match compareA a1 a2 with
       | Comparison.Less    => Comparison.Less
       | Comparison.Equal   => compareB b1 b2
@@ -176,7 +173,7 @@ Module introduction. (* Product.introduction *)
 (* Product.Law.introduction.injectivity *)
 Theorem injectivity
   : forall {A : Type} {B : Type} {a1 : A} {b1 : B} {a2 : A} {b2 : B},
-      ((a1, b1) = (a2, b2)) -> (a1 = a2) /\ (b1 = b2).
+      ((a1 \product b1) = (a2 \product b2)) -> (a1 = a2) /\ (b1 = b2).
 Proof.
   intros A B a1 b1 a2 b2 e.
   congru first,  e |- a. simpl in a.
@@ -187,7 +184,7 @@ Qed.
 (* Product.Law.introduction.surjectivity *)
 Theorem surjectivity
   : forall {A : Type} {B : Type} (p : Product A B),
-      p = (first p, second p).
+      p = ((first p) \product (second p)).
 Proof.
   intros A B p.
   match p with | a b end.
@@ -371,7 +368,7 @@ Lemma identity
       Monoid f1 eA ->
       Monoid f2 eB ->
       forall (p : Product A B),
-        direct f1 f2 (eA, eB) p = p.
+        direct f1 f2 (eA \product eB) p = p.
 Proof.
   intros A B f1 eA f2 eB MA MB p.
   match p with | a b end.
@@ -394,7 +391,7 @@ Lemma identity
       Monoid f1 eA ->
       Monoid f2 eB ->
       forall (p : Product A B),
-      direct f1 f2 p (eA, eB) = p.
+      direct f1 f2 p (eA \product eB) = p.
 Proof.
   intros A B f1 eA f2 eB MA MB p.
   match p with | a b end.
@@ -415,8 +412,8 @@ Theorem identity
       Monoid f1 eA ->
       Monoid f2 eB ->
       forall (p : Product A B),
-        (direct f1 f2 (eA, eB) p = p)
-      /\ (direct f1 f2 p (eA, eB) = p).
+        (direct f1 f2 (eA \product eB) p = p)
+      /\ (direct f1 f2 p (eA \product eB) = p).
 Proof.
   intros A B f1 eA f2 eB MA MB p.
   divide et impera.
@@ -492,11 +489,11 @@ End local. (* Product.Law.equality.local *)
 Theorem reflection
   : forall {A : Type} {B : Type} {CA : Comparable A} {CB : Comparable B}
       (p : Product A B) (q : Product A B),
-      equal_to (Comparable.equal_to, Comparable.equal_to) p q = true <-> p = q.
+      equal_to (Comparable.equal_to \product Comparable.equal_to) p q = true <-> p = q.
 Proof.
   intros A B CA CB p q.
   ipso
-    (equality.local.reflection (Comparable.equal_to, Comparable.equal_to) &p
+    (equality.local.reflection (Comparable.equal_to \product Comparable.equal_to) &p
       (fun (a : A) . Comparable.reflection (first &p) a)
       (fun (b : B) . Comparable.reflection (second &p) b)
       &q).
@@ -642,7 +639,7 @@ Instance Product_comparable
   : forall {A : Type} {B : Type} {CA : Comparable A} {CB : Comparable B},
       Comparable (Product A B) :=
   fun (A : Type) (B : Type) (CA : Comparable A) (CB : Comparable B) .
-    ({| Comparable.equal_to := equal_to (Comparable.equal_to, Comparable.equal_to)
+    ({| Comparable.equal_to := equal_to (Comparable.equal_to \product Comparable.equal_to)
       ; Comparable.reflection := Product.Law.equality.reflection |}).
 
 (* A product is ordered lexicographically when both components are ordered. *)
@@ -674,13 +671,11 @@ Export (notations) Product.
 Notation "A \Product B" := (Product A B).
 
 (* The projections under their textbook names. Each is a keyword standing
- * for the function itself, so [pi_1 p] is ordinary application and
- * [pi_1 (a , b)] computes as [Product.first (a , b)] does.
+ * for the function itself, so [\pi_1 p] is ordinary application and
+ * [\pi_1 (a \product b)] computes as [Product.first (a \product b)] does.
  *)
-Notation "'pi_1'" := Product.first (only parsing)
-  : principia_product_scope.
-Notation "'pi_2'" := Product.second (only parsing)
-  : principia_product_scope.
+Notation "'\pi_1'" := Product.first (only parsing).
+Notation "'\pi_2'" := Product.second (only parsing).
 
 (* [Product A] is a functor in its second component, for every [A]. [B] and
  * [C] are bound first because the type arguments of [map.second] are
@@ -711,7 +706,7 @@ Instance Product_monoid
       (B : Type) (opB : B -> B -> B) (eB : B),
       Monoid opA eA ->
       Monoid opB eB ->
-      Monoid (Product.direct opA opB) (eA, eB) :=
+      Monoid (Product.direct opA opB) (eA \product eB) :=
   fun (A : Type) (opA : A -> A -> A) (eA : A)
     (B : Type) (opB : B -> B -> B) (eB : B)
     (MA : Monoid opA eA)
