@@ -200,26 +200,6 @@ Definition prev := fun (m : Month) .
 Definition compare := fun (m1 : Month) (m2 : Month) .
   Nat.Fast.compare (convert.into.nat.fast m1) (convert.into.nat.fast m2).
 
-(* [Month -> Month -> Bool] *)
-Abbreviation equal_to := (Ordered.equal_to compare).
-
-(* [Month -> Month -> Bool] *)
-Abbreviation less_than_or_equal_to := (Ordered.less_than_or_equal_to compare).
-
-(* [Month -> Month -> Bool] *)
-Abbreviation less_than := (Ordered.less_than compare).
-
-(* [Month -> Month -> Bool] *)
-Abbreviation greater_than_or_equal_to := (Ordered.greater_than_or_equal_to compare).
-
-(* [Month -> Month -> Bool] *)
-Abbreviation greater_than := (Ordered.greater_than compare).
-
-(* [Month -> Month -> Month] *)
-Abbreviation min := (Ordered.min compare).
-
-(* [Month -> Month -> Month] *)
-Abbreviation max := (Ordered.max compare).
 
 (* Month.LessThan *)
 (* [Month -> Month -> Prop] *)
@@ -555,14 +535,20 @@ End comparison. (* Month.Law.comparison *)
 
 End Law. (* Month.Law *)
 
+Instance Month_comparable
+  : Comparable Month :=
+  Ordered.comparison.comparable Month.Law.comparison.specification.
+
 Instance Month_ordered
-  : Ordered compare LessThan :=
-  {| Ordered.transitivity := @Month.Law.order.strict.transitivity
-   ; Ordered.specification := Month.Law.comparison.specification
-   ; Ordered.antisymmetry := Month.Law.comparison.antisymmetry |}.
+  : Ordered LessThan :=
+  Ordered.comparison.ordered
+    (@Month.Law.order.strict.transitivity)
+    Month.Law.comparison.specification
+    Month.Law.comparison.antisymmetry.
 
 End Month. (* Month *)
 
 Abbreviation Month := Month.T.
 
+Existing Instance Month.Month_comparable.
 Existing Instance Month.Month_ordered.

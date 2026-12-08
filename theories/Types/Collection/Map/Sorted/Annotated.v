@@ -280,7 +280,7 @@ Definition coincident
   := fun {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
       {A : Type} {D : Comparable A} (zero : A)
       (m1 : Map.Sorted compare A) (m2 : Map.Sorted compare A) .
-  Map.Sorted.equal_to (Product.equal_to ((Ordered.equal_to compare) \product Comparable.equal_to))
+  Map.Sorted.equal_to (Product.equal_to ((Ordered.comparison.equal_to compare) \product Comparable.equal_to))
     (normalize zero m1) (normalize zero m2).
 
 End test. (* Map.Sorted.Annotated.test *)
@@ -309,12 +309,12 @@ Theorem insertion
 Proof.
   intros K compare lt C A zero k a u m.
   match (Ordered.equal_to &compare &k &u) with | | end |- c.
-  - let proof e := modus aequans (Ordered.Law.comparison.equality.reflection &k &u), &c.
+  - let proof e := modus aequans (Comparable.reflection &k &u), &c.
     leibniz &e in |- *.
     simpl annotation in |- *.
     leibniz (Map.Sorted.Law.insertion.retrieval &u &a &m) in |- *.
     quod idem est.
-  - let proof n := modus aequans (Ordered.Law.comparison.equality.refutation &k &u), &c.
+  - let proof n := modus aequans (Comparable.Law.equality.refutation &k &u), &c.
     simpl annotation in |- *.
     leibniz
       (Map.Sorted.Law.insertion.independence &u &k &a &m
@@ -344,7 +344,7 @@ Proof.
         Ordered.equal_to &compare (Product.first p) &u = true <-> Product.first p = &u.
   {
     intro p.
-    ipso (Ordered.Law.comparison.equality.reflection (Product.first p) &u).
+    ipso (Comparable.reflection (Product.first p) &u).
   }
   simpl annotation in |- *.
   match (Map.Sorted.find &u &m) with | | v end |- f.
@@ -356,7 +356,7 @@ Proof.
       match &p with | introduction k v end.
       simpl Product.first in |- *.
       match (Ordered.equal_to &compare &k &u) with | | end |- d; try? [quod idem est].
-      let proof e := modus aequans (Ordered.Law.comparison.equality.reflection &k &u), &d.
+      let proof e := modus aequans (Comparable.reflection &k &u), &d.
       leibniz &e in &cp.
       let proof found := modus aequans (Map.Sorted.Law.conversion.retrieval &u &v &m), &cp.
       leibniz &f in &found.
@@ -409,11 +409,11 @@ Proof.
   intros K compare lt C A j k a m h.
   simpl Map.Sorted.test.member in |- *.
   match (Ordered.equal_to &compare &j &k) with | | end |- c.
-  - let proof e := modus aequans (Ordered.Law.comparison.equality.reflection &j &k), &c.
+  - let proof e := modus aequans (Comparable.reflection &j &k), &c.
     leibniz &e in |- *.
     leibniz (Map.Sorted.Law.insertion.retrieval &k &a &m) in |- *.
     quod idem est.
-  - let proof n := modus aequans (Ordered.Law.comparison.equality.refutation &j &k), &c.
+  - let proof n := modus aequans (Comparable.Law.equality.refutation &j &k), &c.
     leibniz (Map.Sorted.Law.insertion.independence &j &k &a &m &n) in |- *.
     match &h with | e | p end.
     + ex (&n &e) quodlibet.
@@ -676,7 +676,7 @@ Proof.
       (annotation.insertion &zero (&h k) (&plus (annotation &zero (&h k) acc) (&g k v)) &u acc)
       in |- *.
     match (Ordered.equal_to &compare' (&h k) &u) with | | end |- c.
-    - let proof e := modus aequans (Ordered.Law.comparison.equality.reflection (&h k) &u), &c.
+    - let proof e := modus aequans (Comparable.reflection (&h k) &u), &c.
       simpl Support.iverson in |- *.
       leibniz &e in |- *.
       quod idem est.
@@ -742,7 +742,7 @@ Proof.
           &l),
         &a.
   let proof facto
-    := modus aequans (Ordered.Law.order.strict.reflection (Product.first &p) (Product.first &q)),
+    := modus aequans (Ordered.reflection (Product.first &p) (Product.first &q)),
         (&r &q &c).
   ipso facto.
 Qed.
@@ -764,10 +764,10 @@ Proof.
   intro c.
   match &c with | same | later end.
   - leibniz <- &same in &below.
-    ex (Ordered.Law.order.strict.irreflexivity &k &below) quodlibet.
+    ex (Ordered.irreflexivity &k &below) quodlibet.
   - let proof above := accumulation.ordering &p &l (&k \product &w) &s &later.
     ex
-      (Ordered.Law.order.strict.irreflexivity &k
+      (Ordered.irreflexivity &k
         (Ordered.transitivity &k (Product.first &p) &k &below &above))
       quodlibet.
 Qed.
@@ -1008,7 +1008,7 @@ Proof.
                 := accumulation.ordering (&k1 \product &v1) &l1'
                     (k \product &v) &s1 &ca.
               leibniz &kk in &above.
-              ex (Ordered.Law.order.strict.irreflexivity &k1 &above) quodlibet.
+              ex (Ordered.irreflexivity &k1 &above) quodlibet.
             - ex (&n &w &later) quodlibet.
           }
           ipso (&h2 k v (disjoin _, &ca) &n').
@@ -1033,7 +1033,7 @@ Proof.
                 := accumulation.ordering (&k1 \product &v1) &l2'
                     (k \product &v) &s2 &cb.
               leibniz &kk in &above.
-              ex (Ordered.Law.order.strict.irreflexivity &k1 &above) quodlibet.
+              ex (Ordered.irreflexivity &k1 &above) quodlibet.
             - ex (&n &w &later) quodlibet.
           }
           ipso (&h3 k v (disjoin _, &cb) &n').
@@ -1126,7 +1126,7 @@ Qed.
 (* Map.Sorted.Annotated.Law.accumulation.pairing *)
 Local Lemma pairing
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} (a : K -> V) (L : List K),
-      List.Sorted (Ordered.less_than compare) L ->
+      List.Sorted (Ordered.comparison.less_than compare) L ->
       List.Sorted
         (fun (p : Product K V) (q : Product K V) .
           Ordered.less_than compare (Product.first p) (Product.first q))
@@ -1355,7 +1355,7 @@ Theorem representation
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
       {A : Type} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
       (m : Map.Sorted compare A) (L : List K),
-      List.Sorted (Ordered.less_than compare) L ->
+      List.Sorted (Ordered.comparison.less_than compare) L ->
       (forall (k : K), Map.Sorted.test.member k m = true -> (k \in L)%list) ->
       sum plus zero m = List.summation plus zero (fun (k : K) . annotation zero k m) L.
 Proof.
@@ -1690,7 +1690,7 @@ Proof.
       in |- *.
     leibniz (annotation.insertion &zero &u (&plus (annotation &zero &u &acc) &w) k &acc) in |- *.
     match (Ordered.equal_to &compare &u k) with | | end |- c.
-    - let proof e := modus aequans (Ordered.Law.comparison.equality.reflection &u k), &c.
+    - let proof e := modus aequans (Comparable.reflection &u k), &c.
       simpl Support.iverson in |- *.
       leibniz &e in |- *.
       match (Semi.Ring.distributivity (&f k) (annotation &zero k &acc) &w) with | d _ end.
@@ -1703,7 +1703,7 @@ Proof.
   lemma ht : forall (k : &K), Ordered.equal_to &compare &u k = true <-> k = &u.
   {
     intro k.
-    let proof r := Ordered.Law.comparison.equality.reflection &u k.
+    let proof r := Comparable.reflection &u k.
     divide et impera.
     - intro d.
       ipso (modus aequans &r, &d).
@@ -2473,13 +2473,13 @@ Proof.
     intro k.
     match (&inverse &k) with | e | z end.
     - match (Ordered.equal_to &compare &k (&g &u)) with | | end |- d.
-      + let proof ek := modus aequans (Ordered.Law.comparison.equality.reflection &k (&g &u)), &d.
+      + let proof ek := modus aequans (Comparable.reflection &k (&g &u)), &d.
         leibniz &ek in |- *.
         ipso (disjoin (refl _), _).
       + match (Ordered.equal_to &compare' (&h &k) &u) with | | end |- d'.
-        * let proof hk := modus aequans (Ordered.Law.comparison.equality.reflection (&h &k) &u), &d'.
+        * let proof hk := modus aequans (Comparable.reflection (&h &k) &u), &d'.
           leibniz &hk in &e.
-          match (Ordered.Law.comparison.equality.reflection &k (&g &u)) with | _ back end.
+          match (Comparable.reflection &k (&g &u)) with | _ back end.
           let proof t := &back (Identity.symmetry &e).
           leibniz &d in &t.
           ex &t quodlibet.
@@ -3082,10 +3082,10 @@ Proof.
         Ordered.less_than &compare (Product.first p) (Product.first r) = true.
   {
     intros p q r pq qr.
-    let proof pq' := modus aequans (Ordered.Law.order.strict.reflection (Product.first p) (Product.first q)), &pq.
-    let proof qr' := modus aequans (Ordered.Law.order.strict.reflection (Product.first q) (Product.first r)), &qr.
+    let proof pq' := modus aequans (Ordered.reflection (Product.first p) (Product.first q)), &pq.
+    let proof qr' := modus aequans (Ordered.reflection (Product.first q) (Product.first r)), &qr.
     let proof facto
-      := modus aequans (Ordered.Law.order.strict.reflection (Product.first p) (Product.first r)),
+      := modus aequans (Ordered.reflection (Product.first p) (Product.first r)),
           (Ordered.transitivity (Product.first p) (Product.first q) (Product.first r) &pq' &qr').
     ipso facto.
   }

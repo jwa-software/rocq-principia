@@ -165,26 +165,6 @@ Definition prev := fun (w : Weekday) .
 Definition compare := fun (w1 : Weekday) (w2 : Weekday) .
   Nat.Fast.compare (convert.into.nat.fast w1) (convert.into.nat.fast w2).
 
-(* [Weekday -> Weekday -> Bool] *)
-Abbreviation equal_to := (Ordered.equal_to compare).
-
-(* [Weekday -> Weekday -> Bool] *)
-Abbreviation less_than_or_equal_to := (Ordered.less_than_or_equal_to compare).
-
-(* [Weekday -> Weekday -> Bool] *)
-Abbreviation less_than := (Ordered.less_than compare).
-
-(* [Weekday -> Weekday -> Bool] *)
-Abbreviation greater_than_or_equal_to := (Ordered.greater_than_or_equal_to compare).
-
-(* [Weekday -> Weekday -> Bool] *)
-Abbreviation greater_than := (Ordered.greater_than compare).
-
-(* [Weekday -> Weekday -> Weekday] *)
-Abbreviation min := (Ordered.min compare).
-
-(* [Weekday -> Weekday -> Weekday] *)
-Abbreviation max := (Ordered.max compare).
 
 (* Weekday.LessThan *)
 (* [Weekday -> Weekday -> Prop] *)
@@ -446,14 +426,20 @@ End comparison. (* Weekday.Law.comparison *)
 
 End Law. (* Weekday.Law *)
 
+Instance Weekday_comparable
+  : Comparable Weekday :=
+  Ordered.comparison.comparable Weekday.Law.comparison.specification.
+
 Instance Weekday_ordered
-  : Ordered compare LessThan :=
-  {| Ordered.transitivity := @Weekday.Law.order.strict.transitivity
-   ; Ordered.specification := Weekday.Law.comparison.specification
-   ; Ordered.antisymmetry := Weekday.Law.comparison.antisymmetry |}.
+  : Ordered LessThan :=
+  Ordered.comparison.ordered
+    (@Weekday.Law.order.strict.transitivity)
+    Weekday.Law.comparison.specification
+    Weekday.Law.comparison.antisymmetry.
 
 End Weekday. (* Weekday *)
 
 Abbreviation Weekday := Weekday.T.
 
+Existing Instance Weekday.Weekday_comparable.
 Existing Instance Weekday.Weekday_ordered.

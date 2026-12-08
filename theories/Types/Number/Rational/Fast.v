@@ -257,26 +257,6 @@ Definition compare := fun (x : Fast) (y : Fast) .
     (numerator x * Bin.Signed.Positive (denominator y))%b
     (numerator y * Bin.Signed.Positive (denominator x))%b.
 
-(* [Fast -> Fast -> Bool] *)
-Abbreviation equal_to := (Ordered.equal_to compare).
-
-(* [Fast -> Fast -> Bool] *)
-Abbreviation less_than_or_equal_to := (Ordered.less_than_or_equal_to compare).
-
-(* [Fast -> Fast -> Bool] *)
-Abbreviation less_than := (Ordered.less_than compare).
-
-(* [Fast -> Fast -> Bool] *)
-Abbreviation greater_than_or_equal_to := (Ordered.greater_than_or_equal_to compare).
-
-(* [Fast -> Fast -> Bool] *)
-Abbreviation greater_than := (Ordered.greater_than compare).
-
-(* [Fast -> Fast -> Fast] *)
-Abbreviation min := (Ordered.min compare).
-
-(* [Fast -> Fast -> Fast] *)
-Abbreviation max := (Ordered.max compare).
 
 Module convert. (* Rational.Fast.convert *)
 
@@ -795,11 +775,11 @@ Module comparison. (* Rational.Fast.Law.conversion.comparison *)
 (* Rational.Fast.Law.conversion.comparison.equality *)
 Theorem equality
   : forall (x : Fast) (y : Fast),
-      equal_to x y
-      = Rational.equal_to (convert.into.rational x) (convert.into.rational y).
+      Ordered.comparison.equal_to compare x y
+      = Comparable.equal_to (convert.into.rational x) (convert.into.rational y).
 Proof.
   intros x y.
-  simpl Ordered.equal_to in |- *.
+  simpl Ordered.comparison.equal_to in |- *.
   leibniz (conversion.comparison &x &y) in |- *.
   quod idem est.
 Qed.
@@ -809,24 +789,24 @@ End comparison. (* Rational.Fast.Law.conversion.comparison *)
 (* Rational.Fast.Law.conversion.minimum *)
 Theorem minimum
   : forall (x : Fast) (y : Fast),
-      convert.into.rational (min x y)
-      = Rational.min (convert.into.rational x) (convert.into.rational y).
+      convert.into.rational (Ordered.comparison.min compare x y)
+      = Ordered.comparison.min Rational.compare (convert.into.rational x) (convert.into.rational y).
 Proof.
   intros x y.
-  simpl Ordered.min in |- *.
-  leibniz (conversion.comparison &x &y) in |- *.
-  match (Rational.compare (convert.into.rational &x) (convert.into.rational &y)) with | | | end;
+  simpl Ordered.comparison.min, Ordered.comparison.less_than in |- *.
+  leibniz (conversion.comparison &y &x) in |- *.
+  match (Rational.compare (convert.into.rational &y) (convert.into.rational &x)) with | | | end;
     quod idem est.
 Qed.
 
 (* Rational.Fast.Law.conversion.maximum *)
 Theorem maximum
   : forall (x : Fast) (y : Fast),
-      convert.into.rational (max x y)
-      = Rational.max (convert.into.rational x) (convert.into.rational y).
+      convert.into.rational (Ordered.comparison.max compare x y)
+      = Ordered.comparison.max Rational.compare (convert.into.rational x) (convert.into.rational y).
 Proof.
   intros x y.
-  simpl Ordered.max in |- *.
+  simpl Ordered.comparison.max, Ordered.comparison.less_than in |- *.
   leibniz (conversion.comparison &x &y) in |- *.
   match (Rational.compare (convert.into.rational &x) (convert.into.rational &y)) with | | | end;
     quod idem est.
@@ -1114,15 +1094,20 @@ Export (notations) Rational.Fast.
 (* A value is written as a decimal literal under its key, [1.5%q_fast], [(-0.25)%q_fast] or
  * [15e-1%q_fast], in decimal digits; a closed value prints back so when it is a decimal.
  *)
-Number Notation Rational.Fast.T Rational.Fast.convert.from.numeral
+Number Notation Rational.Fast Rational.Fast.convert.from.numeral
   Rational.Fast.convert.into.numeral
   : principia_rational_fast_scope.
 
+Instance Rational_Fast_comparable
+  : Comparable Rational.Fast :=
+  Ordered.comparison.comparable Rational.Fast.Law.comparison.specification.
+
 Instance Rational_Fast_ordered
-  : Ordered Rational.Fast.compare (<)%q_fast :=
-  {| Ordered.transitivity  := Rational.Fast.Law.order.strict.transitivity
-   ; Ordered.specification := Rational.Fast.Law.comparison.specification
-   ; Ordered.antisymmetry  := Rational.Fast.Law.comparison.antisymmetry |}.
+  : Ordered (<)%q_fast :=
+  Ordered.comparison.ordered
+    Rational.Fast.Law.order.strict.transitivity
+    Rational.Fast.Law.comparison.specification
+    Rational.Fast.Law.comparison.antisymmetry.
 
 Instance Rational_Fast_add_monoid : Monoid Rational.Fast.add Rational.Fast.Zero :=
   {| Monoid.semigroup :=

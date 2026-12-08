@@ -190,14 +190,20 @@ Include IEEE754.Model Format.
 
 Abbreviation F64 := T.
 
+Instance F64_comparable
+  : Comparable F64 :=
+  Ordered.comparison.comparable F64.Law.comparison.totalOrder.specification.
+
 Instance F64_ordered
-  : Ordered compare.totalOrder totalOrder.LessThan :=
-  {| Ordered.transitivity  := F64.Law.comparison.totalOrder.transitivity
-   ; Ordered.specification := F64.Law.comparison.totalOrder.specification
-   ; Ordered.antisymmetry  := F64.Law.comparison.totalOrder.antisymmetry |}.
+  : Ordered totalOrder.LessThan :=
+  Ordered.comparison.ordered
+    F64.Law.comparison.totalOrder.transitivity
+    F64.Law.comparison.totalOrder.specification
+    F64.Law.comparison.totalOrder.antisymmetry.
 
 End F64. (* F64 *)
 
 Abbreviation F64 := F64.T.
 
+Existing Instance F64.F64_comparable.
 Existing Instance F64.F64_ordered.

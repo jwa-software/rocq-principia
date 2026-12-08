@@ -1945,7 +1945,7 @@ Proof.
     simpl Bin.Signed.ramp, Bin.Signed.negate in &sp.
     match (Nat0.Fast.Law.addition.identity modulus) with | left _ end.
     leibniz &left in &sp.
-    match (Ordered.Law.order.strict.trichotomy (Nat0.Fast.Positive p) (Nat0.Fast.Positive half)) with
+    match (Ordered.trichotomy (Nat0.Fast.Positive p) (Nat0.Fast.Positive half)) with
     | below | rest end.
     + simpl Nat0.Fast.LessThanOrEqualTo in |- *.
       disj _, &below.
@@ -3771,7 +3771,7 @@ Proof.
       in &reversed.
     ipso &reversed.
   }
-  match (Ordered.Law.order.strict.trichotomy (convert.into.bin.signed Max) (convert.into.bin.signed &x + convert.into.bin.signed &y)%b)
+  match (Ordered.trichotomy (convert.into.bin.signed Max) (convert.into.bin.signed &x + convert.into.bin.signed &y)%b)
     with | above | rest end.
   - let proof below := Closure.Reflexive.Law.left.absorption &top &sum_below.
     ipso (disjoin (wrapping.upper (convert.into.bin.signed &x + convert.into.bin.signed &y)%b (conjoin &above, &below)), _).
@@ -3784,7 +3784,7 @@ Proof.
         ipso (conjoin ordered, (disjoin (refl (convert.into.bin.signed Max)), _)).
       }
       ex (&outside &inside) quodlibet.
-    + match (Ordered.Law.order.strict.trichotomy (convert.into.bin.signed &x + convert.into.bin.signed &y)%b (Bin.Signed.Negative half))
+    + match (Ordered.trichotomy (convert.into.bin.signed &x + convert.into.bin.signed &y)%b (Bin.Signed.Negative half))
         with | beneath | remainder end.
       * let proof above := Closure.Reflexive.Law.right.absorption &sum_above &bottom.
         ipso (disjoin _, (wrapping.lower (convert.into.bin.signed &x + convert.into.bin.signed &y)%b (conjoin &beneath, &above))).
@@ -3946,7 +3946,7 @@ Proof.
       mutatis mutandis in &low_x, &above_y |- *.
       ipso (Integer.Law.addition.order.accumulation _ _ _ _ &low_x &above_y).
     }
-    match (Ordered.Law.order.strict.trichotomy (convert.into.bin.signed Max) (convert.into.bin.signed &x - convert.into.bin.signed &y)%b)
+    match (Ordered.trichotomy (convert.into.bin.signed Max) (convert.into.bin.signed &x - convert.into.bin.signed &y)%b)
       with | above | rest end.
     + (* Past the greatest: the result wraps below 0, [x] is nonnegative, [y]
        * negative.
@@ -3979,7 +3979,7 @@ Proof.
         ipso &lowered.
       }
       match (bit.sign (&x - &y)) with | Zero | One end |- sr.
-      * ex (Ordered.Law.order.strict.irreflexivity 0%b
+      * ex (Ordered.irreflexivity 0%b
               (Closure.Reflexive.Law.left.absorption
                 (sign.clear (&x - &y) &sr) &negative))
           quodlibet.
@@ -4004,7 +4004,7 @@ Proof.
                 in &sum.
               ipso &sum.
             }
-            ex (Ordered.Law.order.strict.irreflexivity (convert.into.bin.signed Max)
+            ex (Ordered.irreflexivity (convert.into.bin.signed Max)
                   (Closure.Reflexive.Law.right.absorption &above &small))
               quodlibet.
           ++
@@ -4028,7 +4028,7 @@ Proof.
               in &shrunk.
             ipso (modus aequans (Integer.Law.order.discreteness _ _), &shrunk).
           }
-          ex (Ordered.Law.order.strict.irreflexivity (convert.into.bin.signed Max)
+          ex (Ordered.irreflexivity (convert.into.bin.signed Max)
                 (Closure.Reflexive.Law.right.absorption &above &small))
             quodlibet.
     + match &rest with | same | under end.
@@ -4040,7 +4040,7 @@ Proof.
           ipso (conjoin ordered, (disjoin (refl (convert.into.bin.signed Max)), _)).
         }
         ipso &inside.
-      * match (Ordered.Law.order.strict.trichotomy (convert.into.bin.signed &x - convert.into.bin.signed &y)%b
+      * match (Ordered.trichotomy (convert.into.bin.signed &x - convert.into.bin.signed &y)%b
                 (Bin.Signed.Negative half))
           with | beneath | remainder end.
         --
@@ -4089,7 +4089,7 @@ Proof.
                   in &grown.
                 ipso &grown.
               }
-              ex (Ordered.Law.order.strict.irreflexivity (Bin.Signed.Negative half)
+              ex (Ordered.irreflexivity (Bin.Signed.Negative half)
                     (Bin.Signed.Law.order.strict.transitivity &negated_below
                         (Closure.Reflexive.Law.left.absorption &large &beneath)))
                 quodlibet.
@@ -4118,11 +4118,11 @@ Proof.
                   {
                     ipso (Closure.Reflexive.Law.left.absorption &low_x &grown).
                   }
-                  ex (Ordered.Law.order.strict.irreflexivity (Bin.Signed.Negative half)
+                  ex (Ordered.irreflexivity (Bin.Signed.Negative half)
                         (Bin.Signed.Law.order.strict.transitivity &large &beneath))
                     quodlibet.
           ++
-            ex (Ordered.Law.order.strict.irreflexivity 0%b
+            ex (Ordered.irreflexivity 0%b
                 (Closure.Reflexive.Law.left.absorption &nonnegative
                     (sign.set (&x - &y) &sr)))
               quodlibet.
@@ -4172,7 +4172,7 @@ Proof.
           mutatis mutandis in &clear, &positive |- *.
           ipso (Integer.Law.addition.order.mixed.monotonicity _ _ _ _ &clear &positive).
         }
-        ex (Ordered.Law.order.strict.irreflexivity 0%b (Bin.Signed.Law.order.strict.transitivity &grown &negative))
+        ex (Ordered.irreflexivity 0%b (Bin.Signed.Law.order.strict.transitivity &grown &negative))
           quodlibet.
       * (* [x] negative, [y] nonnegative, a nonnegative difference. *)
         let proof nonnegative := sign.clear (&x - &y) &sr.
@@ -4196,7 +4196,7 @@ Proof.
             in &shrunk.
           ipso &shrunk.
         }
-        ex (Ordered.Law.order.strict.irreflexivity 0%b
+        ex (Ordered.irreflexivity 0%b
               (Closure.Reflexive.Law.left.absorption &nonnegative &negative))
           quodlibet.
       * ex &f quodlibet.
@@ -4308,7 +4308,7 @@ Proof.
     + intro r.
       match &r with | l _ end.
       let proof s := modus aequans &below, (refl Comparison.Less).
-      ex (Ordered.Law.order.strict.irreflexivity (Bin.Signed.Negative half)
+      ex (Ordered.irreflexivity (Bin.Signed.Negative half)
             (Closure.Reflexive.Law.left.absorption &l &s))
         quodlibet.
   - divide et impera.
@@ -4336,7 +4336,7 @@ Proof.
       * intro r.
         match &r with | _ h end.
         let proof m := modus aequans &past, (refl Comparison.Greater).
-        ex (Ordered.Law.order.strict.irreflexivity (convert.into.bin.signed Max)
+        ex (Ordered.irreflexivity (convert.into.bin.signed Max)
               (Closure.Reflexive.Law.right.absorption &m &h))
           quodlibet.
 Qed.
@@ -4600,7 +4600,7 @@ Proof.
     intro e.
     leibniz &e in &g.
     match (bound.range &y) with | _ high end.
-    ex (Ordered.Law.order.strict.irreflexivity (convert.into.bin.signed Max)
+    ex (Ordered.irreflexivity (convert.into.bin.signed Max)
           (Closure.Reflexive.Law.right.absorption &g &high))
       quodlibet.
   }

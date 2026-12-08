@@ -32,147 +32,147 @@ Example coding_all_delivers_byte_or_idempotent
 
 Example coding_all_delivers_u8_tests
   : forall (m : U8) (n : U8),
-      U8.greater_than m n = U8.less_than n m
-      /\ U8.greater_than_or_equal_to m n = U8.less_than_or_equal_to n m
+      Ordered.greater_than m n = Ordered.less_than n m
+      /\ Ordered.greater_than_or_equal_to m n = Ordered.less_than_or_equal_to n m
   := fun (m : U8) (n : U8) .
       conjoin (Ordered.Law.order.strict.transposition m n), (Ordered.Law.order.transposition m n).
 
 Example coding_all_delivers_u16_tests
   : forall (m : U16) (n : U16),
-      U16.greater_than m n = U16.less_than n m
-      /\ U16.greater_than_or_equal_to m n = U16.less_than_or_equal_to n m
+      Ordered.greater_than m n = Ordered.less_than n m
+      /\ Ordered.greater_than_or_equal_to m n = Ordered.less_than_or_equal_to n m
   := fun (m : U16) (n : U16) .
       conjoin (Ordered.Law.order.strict.transposition m n), (Ordered.Law.order.transposition m n).
 
 Example coding_all_delivers_u32_tests
   : forall (m : U32) (n : U32),
-      U32.greater_than m n = U32.less_than n m
-      /\ U32.greater_than_or_equal_to m n = U32.less_than_or_equal_to n m
+      Ordered.greater_than m n = Ordered.less_than n m
+      /\ Ordered.greater_than_or_equal_to m n = Ordered.less_than_or_equal_to n m
   := fun (m : U32) (n : U32) .
       conjoin (Ordered.Law.order.strict.transposition m n), (Ordered.Law.order.transposition m n).
 
 Example coding_all_delivers_u64_tests
   : forall (m : U64) (n : U64),
-      U64.greater_than m n = U64.less_than n m
-      /\ U64.greater_than_or_equal_to m n = U64.less_than_or_equal_to n m
+      Ordered.greater_than m n = Ordered.less_than n m
+      /\ Ordered.greater_than_or_equal_to m n = Ordered.less_than_or_equal_to n m
   := fun (m : U64) (n : U64) .
       conjoin (Ordered.Law.order.strict.transposition m n), (Ordered.Law.order.transposition m n).
 
 Example coding_all_delivers_i8_tests
   : forall (m : I8) (n : I8),
-      I8.greater_than m n = I8.less_than n m
-      /\ I8.greater_than_or_equal_to m n = I8.less_than_or_equal_to n m
+      Ordered.greater_than m n = Ordered.less_than n m
+      /\ Ordered.greater_than_or_equal_to m n = Ordered.less_than_or_equal_to n m
   := fun (m : I8) (n : I8) .
       conjoin (Ordered.Law.order.strict.transposition m n), (Ordered.Law.order.transposition m n).
 
 Example coding_all_delivers_i16_tests
   : forall (m : I16) (n : I16),
-      I16.greater_than m n = I16.less_than n m
-      /\ I16.greater_than_or_equal_to m n = I16.less_than_or_equal_to n m
+      Ordered.greater_than m n = Ordered.less_than n m
+      /\ Ordered.greater_than_or_equal_to m n = Ordered.less_than_or_equal_to n m
   := fun (m : I16) (n : I16) .
       conjoin (Ordered.Law.order.strict.transposition m n), (Ordered.Law.order.transposition m n).
 
 Example coding_all_delivers_i32_tests
   : forall (m : I32) (n : I32),
-      I32.greater_than m n = I32.less_than n m
-      /\ I32.greater_than_or_equal_to m n = I32.less_than_or_equal_to n m
+      Ordered.greater_than m n = Ordered.less_than n m
+      /\ Ordered.greater_than_or_equal_to m n = Ordered.less_than_or_equal_to n m
   := fun (m : I32) (n : I32) .
       conjoin (Ordered.Law.order.strict.transposition m n), (Ordered.Law.order.transposition m n).
 
 Example coding_all_delivers_i64_tests
   : forall (m : I64) (n : I64),
-      I64.greater_than m n = I64.less_than n m
-      /\ I64.greater_than_or_equal_to m n = I64.less_than_or_equal_to n m
+      Ordered.greater_than m n = Ordered.less_than n m
+      /\ Ordered.greater_than_or_equal_to m n = Ordered.less_than_or_equal_to n m
   := fun (m : I64) (n : I64) .
       conjoin (Ordered.Law.order.strict.transposition m n), (Ordered.Law.order.transposition m n).
 
 Example coding_all_delivers_ascii_tests
   : forall (m : Ascii) (n : Ascii),
-      Ascii.greater_than m n = Ascii.less_than n m
-      /\ Ascii.greater_than_or_equal_to m n = Ascii.less_than_or_equal_to n m
+      Ordered.greater_than m n = Ordered.less_than n m
+      /\ Ordered.greater_than_or_equal_to m n = Ordered.less_than_or_equal_to n m
   := fun (m : Ascii) (n : Ascii) .
       conjoin (Ordered.Law.order.strict.transposition m n), (Ordered.Law.order.transposition m n).
 
 Example coding_all_delivers_ascii_string_tests
   : forall (m : Ascii.String) (n : Ascii.String),
-      Ascii.String.greater_than m n = Ascii.String.less_than n m
-      /\ Ascii.String.greater_than_or_equal_to m n = Ascii.String.less_than_or_equal_to n m
+      Ordered.greater_than m n = Ordered.less_than n m
+      /\ Ordered.greater_than_or_equal_to m n = Ordered.less_than_or_equal_to n m
   := fun (m : Ascii.String) (n : Ascii.String) .
       conjoin (Ordered.Law.order.strict.transposition m n), (Ordered.Law.order.transposition m n).
 
 Example coding_all_delivers_utf8_tests
   : forall (m : Utf8) (n : Utf8),
-      Utf8.greater_than m n = Utf8.less_than n m
-      /\ Utf8.greater_than_or_equal_to m n = Utf8.less_than_or_equal_to n m
+      Ordered.greater_than m n = Ordered.less_than n m
+      /\ Ordered.greater_than_or_equal_to m n = Ordered.less_than_or_equal_to n m
   := fun (m : Utf8) (n : Utf8) .
       conjoin (Ordered.Law.order.strict.transposition m n), (Ordered.Law.order.transposition m n).
 
 Example coding_all_delivers_utf8_string_tests
   : forall (m : Utf8.String) (n : Utf8.String),
-      Utf8.String.greater_than m n = Utf8.String.less_than n m
-      /\ Utf8.String.greater_than_or_equal_to m n = Utf8.String.less_than_or_equal_to n m
+      Ordered.greater_than m n = Ordered.less_than n m
+      /\ Ordered.greater_than_or_equal_to m n = Ordered.less_than_or_equal_to n m
   := fun (m : Utf8.String) (n : Utf8.String) .
       conjoin (Ordered.Law.order.strict.transposition m n), (Ordered.Law.order.transposition m n).
 
 Example coding_all_delivers_month_tests
   : forall (m : Month) (n : Month),
-      Month.greater_than m n = Month.less_than n m
-      /\ Month.greater_than_or_equal_to m n = Month.less_than_or_equal_to n m
+      Ordered.greater_than m n = Ordered.less_than n m
+      /\ Ordered.greater_than_or_equal_to m n = Ordered.less_than_or_equal_to n m
   := fun (m : Month) (n : Month) .
       conjoin (Ordered.Law.order.strict.transposition m n), (Ordered.Law.order.transposition m n).
 
 Example coding_all_delivers_date_tests
   : forall (m : Date) (n : Date),
-      Date.greater_than m n = Date.less_than n m
-      /\ Date.greater_than_or_equal_to m n = Date.less_than_or_equal_to n m
+      Ordered.greater_than m n = Ordered.less_than n m
+      /\ Ordered.greater_than_or_equal_to m n = Ordered.less_than_or_equal_to n m
   := fun (m : Date) (n : Date) .
       conjoin (Ordered.Law.order.strict.transposition m n), (Ordered.Law.order.transposition m n).
 
 Example coding_all_delivers_weekday_tests
   : forall (m : Weekday) (n : Weekday),
-      Weekday.greater_than m n = Weekday.less_than n m
-      /\ Weekday.greater_than_or_equal_to m n = Weekday.less_than_or_equal_to n m
+      Ordered.greater_than m n = Ordered.less_than n m
+      /\ Ordered.greater_than_or_equal_to m n = Ordered.less_than_or_equal_to n m
   := fun (m : Weekday) (n : Weekday) .
       conjoin (Ordered.Law.order.strict.transposition m n), (Ordered.Law.order.transposition m n).
 
 Example coding_all_delivers_iso_week_date_tests
   : forall (m : IsoWeekDate) (n : IsoWeekDate),
-      IsoWeekDate.greater_than m n = IsoWeekDate.less_than n m
-      /\ IsoWeekDate.greater_than_or_equal_to m n = IsoWeekDate.less_than_or_equal_to n m
+      Ordered.greater_than m n = Ordered.less_than n m
+      /\ Ordered.greater_than_or_equal_to m n = Ordered.less_than_or_equal_to n m
   := fun (m : IsoWeekDate) (n : IsoWeekDate) .
       conjoin (Ordered.Law.order.strict.transposition m n), (Ordered.Law.order.transposition m n).
 
 Example coding_all_delivers_month_equal_to_min_max
   : forall (m : Month) (n : Month),
-      (Month.equal_to m n = true <-> m = n)
-      /\ Month.min m n = Month.min n m /\ Month.max m n = Month.max n m
+      (Comparable.equal_to m n = true <-> m = n)
+      /\ Ordered.min m n = Ordered.min n m /\ Ordered.max m n = Ordered.max n m
   := fun (m : Month) (n : Month) .
-      conjoin (Ordered.Law.comparison.equality.reflection m n),
+      conjoin (Comparable.reflection m n),
         (conjoin (Ordered.Law.minimum.commutativity m n), (Ordered.Law.maximum.commutativity m n)).
 
 Example coding_all_delivers_date_equal_to_min_max
   : forall (m : Date) (n : Date),
-      (Date.equal_to m n = true <-> m = n)
-      /\ Date.min m n = Date.min n m /\ Date.max m n = Date.max n m
+      (Comparable.equal_to m n = true <-> m = n)
+      /\ Ordered.min m n = Ordered.min n m /\ Ordered.max m n = Ordered.max n m
   := fun (m : Date) (n : Date) .
-      conjoin (Ordered.Law.comparison.equality.reflection m n),
+      conjoin (Comparable.reflection m n),
         (conjoin (Ordered.Law.minimum.commutativity m n), (Ordered.Law.maximum.commutativity m n)).
 
 Example coding_all_delivers_weekday_equal_to_min_max
   : forall (m : Weekday) (n : Weekday),
-      (Weekday.equal_to m n = true <-> m = n)
-      /\ Weekday.min m n = Weekday.min n m /\ Weekday.max m n = Weekday.max n m
+      (Comparable.equal_to m n = true <-> m = n)
+      /\ Ordered.min m n = Ordered.min n m /\ Ordered.max m n = Ordered.max n m
   := fun (m : Weekday) (n : Weekday) .
-      conjoin (Ordered.Law.comparison.equality.reflection m n),
+      conjoin (Comparable.reflection m n),
         (conjoin (Ordered.Law.minimum.commutativity m n), (Ordered.Law.maximum.commutativity m n)).
 
 Example coding_all_delivers_iso_week_date_equal_to_min_max
   : forall (m : IsoWeekDate) (n : IsoWeekDate),
-      (IsoWeekDate.equal_to m n = true <-> m = n)
-      /\ IsoWeekDate.min m n = IsoWeekDate.min n m
-      /\ IsoWeekDate.max m n = IsoWeekDate.max n m
+      (Comparable.equal_to m n = true <-> m = n)
+      /\ Ordered.min m n = Ordered.min n m
+      /\ Ordered.max m n = Ordered.max n m
   := fun (m : IsoWeekDate) (n : IsoWeekDate) .
-      conjoin (Ordered.Law.comparison.equality.reflection m n),
+      conjoin (Comparable.reflection m n),
         (conjoin (Ordered.Law.minimum.commutativity m n), (Ordered.Law.maximum.commutativity m n)).
 
 Example coding_all_delivers_endian_comparable

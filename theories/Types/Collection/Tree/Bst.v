@@ -171,7 +171,7 @@ Module order. (* Tree.Bst.Law.order *)
 (* Tree.Bst.Law.order.reflection *)
 Theorem reflection
   : forall {A : Type} {compare : A -> A -> Comparison} {lt : A -> A -> Prop},
-      Ordered.T compare lt ->
+      Ordered.Ordered compare lt ->
       forall (t : Tree.Binary A), Assert (test.ordered compare t) <-> Ordered lt t.
 Proof.
   intros A compare lt C t.
@@ -201,7 +201,7 @@ Proof.
       + intro h.
         modus aequans (Ordered.Law.comparison.equality.specification &x &y), &c |- e.
         leibniz &e in &h.
-        ex (Ordered.Law.order.strict.irreflexivity &y &h) quodlibet.
+        ex (Ordered.irreflexivity &y &h) quodlibet.
     - simpl in |- *.
       divide et impera.
       + quod est absurdum.
@@ -259,9 +259,9 @@ Qed.
 (* Tree.Bst.Law.order.sortedness *)
 Theorem sortedness
   : forall {A : Type} {compare : A -> A -> Comparison} {lt : A -> A -> Prop},
-      Ordered.T compare lt ->
+      Ordered.Ordered compare lt ->
       forall (t : Tree.Binary A),
-        Ordered lt t -> List.Sorted (Ordered.less_than compare) (Tree.Binary.convert.into.list t).
+        Ordered lt t -> List.Sorted (Ordered.comparison.less_than compare) (Tree.Binary.convert.into.list t).
 Proof.
   intros A compare lt C t.
   lemma transitive
@@ -270,11 +270,11 @@ Proof.
         Ordered.less_than &compare a c = true.
   {
     intros a b c ab bc.
-    modus aequans (Ordered.Law.order.strict.reflection &a &b), &ab |- ab'.
-    modus aequans (Ordered.Law.order.strict.reflection &b &c), &bc |- bc'.
+    modus aequans (Ordered.reflection &a &b), &ab |- ab'.
+    modus aequans (Ordered.reflection &b &c), &bc |- bc'.
     let proof facto
       := modus aequans
-          (Ordered.Law.order.strict.reflection &a &c), (Ordered.transitivity &a &b &c &ab' &bc').
+          (Ordered.reflection &a &c), (Ordered.transitivity &a &b &c &ab' &bc').
     ipso facto.
   }
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
@@ -294,7 +294,7 @@ Proof.
     {
       let proof facto
         := List.Law.quantification.all.monotonicity
-            (fun (x : &A) (h : &lt x &a) . modus aequans (Ordered.Law.order.strict.reflection x &a), h)
+            (fun (x : &A) (h : &lt x &a) . modus aequans (Ordered.reflection x &a), h)
             &al'.
       ipso facto.
     }
@@ -304,7 +304,7 @@ Proof.
     {
       let proof facto
         := List.Law.quantification.all.monotonicity
-            (fun (x : &A) (h : &lt &a x) . modus aequans (Ordered.Law.order.strict.reflection &a x), h)
+            (fun (x : &A) (h : &lt &a x) . modus aequans (Ordered.reflection &a x), h)
             &ar'.
       ipso facto.
     }
@@ -323,7 +323,7 @@ Module search. (* Tree.Bst.Law.search *)
 (* Tree.Bst.Law.search.specification *)
 Theorem specification
   : forall {A : Type} {compare : A -> A -> Comparison} {lt : A -> A -> Prop},
-      Ordered.T compare lt ->
+      Ordered.Ordered compare lt ->
       forall (a : A) (t : Tree.Binary A),
         Ordered lt t -> (test.member compare a t = true <-> Tree.Binary.Contains a t).
 Proof.
@@ -357,7 +357,7 @@ Proof.
           match &h' with | e | m end.
           ++
             leibniz &e in &ab.
-            ex (Ordered.Law.order.strict.irreflexivity &b &ab) quodlibet.
+            ex (Ordered.irreflexivity &b &ab) quodlibet.
           ++
             modus aequans
               (Tree.Binary.Law.quantification.all.specification (fun (x : &A) . &lt &b x) &r),
@@ -392,7 +392,7 @@ Proof.
           match &h' with | e | m end.
           ++
             leibniz &e in &ba.
-            ex (Ordered.Law.order.strict.irreflexivity &b &ba) quodlibet.
+            ex (Ordered.irreflexivity &b &ba) quodlibet.
           ++ ipso (modus aequans &right, &m).
 Qed.
 
@@ -406,7 +406,7 @@ Module insertion. (* Tree.Bst.Law.insertion *)
 (* Tree.Bst.Law.insertion.all *)
 Theorem all
   : forall {A : Type} {compare : A -> A -> Comparison} {lt : A -> A -> Prop},
-      Ordered.T compare lt ->
+      Ordered.Ordered compare lt ->
       forall (P : A -> Prop) (a : A) (t : Tree.Binary A),
         Tree.Binary.All P (insert compare a t) <-> P a /\ Tree.Binary.All P t.
 Proof.
@@ -473,7 +473,7 @@ Qed.
 (* Tree.Bst.Law.insertion.membership *)
 Theorem membership
   : forall {A : Type} {compare : A -> A -> Comparison} {lt : A -> A -> Prop},
-      Ordered.T compare lt ->
+      Ordered.Ordered compare lt ->
       forall (a : A) (b : A) (t : Tree.Binary A),
         Tree.Binary.Contains b (insert compare a t) <-> b = a \/ Tree.Binary.Contains b t.
 Proof.
@@ -555,7 +555,7 @@ Qed.
 (* Tree.Bst.Law.insertion.preservation *)
 Theorem preservation
   : forall {A : Type} {compare : A -> A -> Comparison} {lt : A -> A -> Prop},
-      Ordered.T compare lt ->
+      Ordered.Ordered compare lt ->
       forall (a : A) (t : Tree.Binary A), Ordered lt t -> Ordered lt (insert compare a t).
 Proof.
   intros A compare lt C a t.
@@ -863,7 +863,7 @@ Module removal. (* Tree.Bst.Law.removal *)
 (* Tree.Bst.Law.removal.membership *)
 Theorem membership
   : forall {A : Type} {compare : A -> A -> Comparison} {lt : A -> A -> Prop},
-      Ordered.T compare lt ->
+      Ordered.Ordered compare lt ->
       forall (a : A) (b : A) (t : Tree.Binary A),
         Ordered lt t ->
         (Tree.Binary.Contains b (remove compare a t) <-> Tree.Binary.Contains b t /\ ~ (b = a)).
@@ -911,7 +911,7 @@ Proof.
               intro ba.
               leibniz <- &ba in &ac.
               leibniz &e in &ac.
-              ex (Ordered.Law.order.strict.irreflexivity &c &ac) quodlibet.
+              ex (Ordered.irreflexivity &c &ac) quodlibet.
             }
             ipso (conjoin (disjoin _, (disjoin &e, _)), &differs).
           ++
@@ -946,7 +946,7 @@ Proof.
             let proof bc : &lt &b &c := &under &b &m.
             leibniz &ba in &bc.
             leibniz &ac in &bc.
-            ex (Ordered.Law.order.strict.irreflexivity &c &bc) quodlibet.
+            ex (Ordered.irreflexivity &c &bc) quodlibet.
           }
           ipso (conjoin (disjoin &m, _), &differs).
         --
@@ -957,7 +957,7 @@ Proof.
             let proof cb : &lt &c &b := &over &b &m.
             leibniz &ba in &cb.
             leibniz &ac in &cb.
-            ex (Ordered.Law.order.strict.irreflexivity &c &cb) quodlibet.
+            ex (Ordered.irreflexivity &c &cb) quodlibet.
           }
           ipso (conjoin (disjoin _, (disjoin _, &m)), &differs).
       * intro h.
@@ -996,7 +996,7 @@ Proof.
               intro ba.
               leibniz <- &ba in &ca.
               leibniz &e in &ca.
-              ex (Ordered.Law.order.strict.irreflexivity &c &ca) quodlibet.
+              ex (Ordered.irreflexivity &c &ca) quodlibet.
             }
             ipso (conjoin (disjoin _, (disjoin &e, _)), &differs).
           ++
@@ -1018,7 +1018,7 @@ Qed.
 (* Tree.Bst.Law.removal.preservation *)
 Theorem preservation
   : forall {A : Type} {compare : A -> A -> Comparison} {lt : A -> A -> Prop},
-      Ordered.T compare lt ->
+      Ordered.Ordered compare lt ->
       forall (a : A) (t : Tree.Binary A), Ordered lt t -> Ordered lt (remove compare a t).
 Proof.
   intros A compare lt C a t.

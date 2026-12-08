@@ -361,26 +361,6 @@ Definition compare := fun (m : Integer) (n : Integer) .
       end
   end.
 
-(* [Integer -> Integer -> Bool] *)
-Abbreviation equal_to := (Ordered.equal_to compare).
-
-(* [Integer -> Integer -> Bool] *)
-Abbreviation less_than_or_equal_to := (Ordered.less_than_or_equal_to compare).
-
-(* [Integer -> Integer -> Bool] *)
-Abbreviation less_than := (Ordered.less_than compare).
-
-(* [Integer -> Integer -> Bool] *)
-Abbreviation greater_than_or_equal_to := (Ordered.greater_than_or_equal_to compare).
-
-(* [Integer -> Integer -> Bool] *)
-Abbreviation greater_than := (Ordered.greater_than compare).
-
-(* [Integer -> Integer -> Integer] *)
-Abbreviation min := (Ordered.min compare).
-
-(* [Integer -> Integer -> Integer] *)
-Abbreviation max := (Ordered.max compare).
 
 (* Integer.Divides *)
 (* [Integer -> Integer -> Prop] *)
@@ -2351,7 +2331,8 @@ Proof.
   - intro e.
     let proof e' := magnitude.negative.injectivity e.
     leibniz e' in |- *.
-    ipso (Ordered.Law.comparison.reflexivity n').
+    match (Nat.Law.comparison.specification n' n') with | _ s end.
+    ipso (modus aequans s, (refl n')).
   - quod est absurdum.
   - intro e.
     ex e quodlibet.
@@ -2381,7 +2362,8 @@ Proof.
   - intro e.
     let proof e' := magnitude.positive.injectivity e.
     leibniz e' in |- *.
-    ipso (Ordered.Law.comparison.reflexivity n').
+    match (Nat.Law.comparison.specification n' n') with | _ s end.
+    ipso (modus aequans s, (refl n')).
 Qed.
 
 End equality. (* Integer.Law.comparison.equality *)
@@ -2483,17 +2465,17 @@ Module left. (* Integer.Law.minimum.left *)
 
 Module distributivity. (* Integer.Law.minimum.left.distributivity *)
 
-(* Both sides choose by [compare x y], once [comparison.translation] takes
+(* Both sides choose by [compare y x], once [comparison.translation] takes
  * [z] out of the right side's comparison.
  *)
 (* Integer.Law.minimum.left.distributivity.addition *)
 Theorem addition
-  : forall (z : Integer) (x : Integer) (y : Integer), z + min x y = min (z + x) (z + y).
+  : forall (z : Integer) (x : Integer) (y : Integer), z + Ordered.comparison.min compare x y = Ordered.comparison.min compare (z + x) (z + y).
 Proof.
   intros z x y.
-  simpl Ordered.min in |- *.
-  leibniz (comparison.translation &z &x &y) in |- *.
-  match (compare &x &y) with | | | end; quod idem est.
+  simpl Ordered.comparison.min, Ordered.comparison.less_than in |- *.
+  leibniz (comparison.translation &z &y &x) in |- *.
+  match (compare &y &x) with | | | end; quod idem est.
 Qed.
 
 End distributivity. (* Integer.Law.minimum.left.distributivity *)
@@ -2504,18 +2486,12 @@ End left. (* Integer.Law.minimum.left *)
  * greater of their negations.
  *)
 (* Integer.Law.minimum.duality *)
-Theorem duality : forall (x : Integer) (y : Integer), negate (min x y) = max (negate x) (negate y).
+Theorem duality : forall (x : Integer) (y : Integer), negate (Ordered.comparison.min compare x y) = Ordered.comparison.max compare (negate x) (negate y).
 Proof.
   intros x y.
-  simpl Ordered.min, Ordered.max in |- *.
-  leibniz (comparison.negation &x &y), (comparison.antisymmetry &y &x) in |- *.
-  match (compare &x &y) with | | | end |- c.
-  - quod idem est.
-  - simpl in |- *.
-    match (comparison.specification &x &y) with | _ equality end.
-    leibniz (modus aequans &equality, &c) in |- *.
-    quod idem est.
-  - quod idem est.
+  simpl Ordered.comparison.min, Ordered.comparison.max, Ordered.comparison.less_than in |- *.
+  leibniz (comparison.negation &x &y) in |- *.
+  match (compare &y &x) with | | | end; quod idem est.
 Qed.
 
 End minimum. (* Integer.Law.minimum *)
@@ -2528,10 +2504,10 @@ Module distributivity. (* Integer.Law.maximum.left.distributivity *)
 
 (* Integer.Law.maximum.left.distributivity.addition *)
 Theorem addition
-  : forall (z : Integer) (x : Integer) (y : Integer), z + max x y = max (z + x) (z + y).
+  : forall (z : Integer) (x : Integer) (y : Integer), z + Ordered.comparison.max compare x y = Ordered.comparison.max compare (z + x) (z + y).
 Proof.
   intros z x y.
-  simpl Ordered.max in |- *.
+  simpl Ordered.comparison.max, Ordered.comparison.less_than in |- *.
   leibniz (comparison.translation &z &x &y) in |- *.
   match (compare &x &y) with | | | end; quod idem est.
 Qed.
@@ -3478,10 +3454,10 @@ Notation "- x" := (Integer.negate x)
  * One of 5000 or more stays the call [Integer.convert.from.numeral] on its
  * digits, until something computes it.
  *)
-Number Notation Integer.T Integer.convert.from.numeral Integer.convert.into.numeral (abstract after 5000)
+Number Notation Integer Integer.convert.from.numeral Integer.convert.into.numeral (abstract after 5000)
   : principia_integer_scope.
 
-Bind Scope principia_integer_scope with Integer.T.
+Bind Scope principia_integer_scope with Integer.
 
 Coercion Integer.Positive : Nat >-> Integer.
 Coercion Integer.convert.from.nat0 : Nat0 >-> Integer.
@@ -3493,11 +3469,16 @@ Instance Integer_magnitude_well_founded
   WF.induced.preservation (<)%n0 Integer.abs
     Nat0_less_than_well_founded.
 
+Instance Integer_comparable
+  : Comparable Integer :=
+  Ordered.comparison.comparable Integer.Law.comparison.specification.
+
 Instance Integer_ordered
-  : Ordered Integer.compare (<)%z :=
-  {| Ordered.transitivity  := @Integer.Law.order.strict.transitivity
-   ; Ordered.specification := Integer.Law.comparison.specification
-   ; Ordered.antisymmetry  := Integer.Law.comparison.antisymmetry |}.
+  : Ordered (<)%z :=
+  Ordered.comparison.ordered
+    (@Integer.Law.order.strict.transitivity)
+    Integer.Law.comparison.specification
+    Integer.Law.comparison.antisymmetry.
 
 Instance Integer_add_monoid : Monoid Integer.add Integer.Zero :=
   {| Monoid.semigroup :=

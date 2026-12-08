@@ -16,6 +16,8 @@ Class T (A : Type) : Type :=
     : forall (a : A) (b : A),
       equal_to a b = true <-> a = b }.
 
+Arguments equal_to : simpl never.
+
 Abbreviation Comparable := T.
 
 Module Law. (* Comparable.Law *)

@@ -104,7 +104,7 @@ Definition union
 Definition intersection := fun {K : Type} {compare : K -> K -> Comparison}
                             (x : Sorted compare) (y : Sorted compare) .
   Map.Sorted.Annotated.scale
-    (fun (c : Nat0.Fast) (n : Nat0.Fast) . Nat0.Fast.min n c) (fun (k : K) . count k y) x.
+    (fun (c : Nat0.Fast) (n : Nat0.Fast) . Ordered.min n c) (fun (k : K) . count k y) x.
 
 (* Each element as often as in [x] or in [y], whichever is more. *)
 (* Bag.Sorted.supremum *)
@@ -114,7 +114,7 @@ Definition intersection := fun {K : Type} {compare : K -> K -> Comparison}
 Definition supremum
   := fun {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
       (x : Sorted compare) (y : Sorted compare) .
-  Map.Sorted.Annotated.add Nat0.Fast.max Nat0.Fast.Zero x y.
+  Map.Sorted.Annotated.add Ordered.max Nat0.Fast.Zero x y.
 
 (* Each count of [x] less the count in [y], down to zero at most. *)
 (* Bag.Sorted.difference *)
@@ -287,7 +287,7 @@ Proof.
     := Map.Sorted.Annotated.Law.annotation.insertion Nat0.Fast.Zero &a (++ count &a &x) &u &x.
   leibniz &e in |- *.
   match (Ordered.equal_to &compare &a &u) with | | end |- c.
-  - modus aequans (Ordered.Law.comparison.equality.reflection &a &u), &c |- d.
+  - modus aequans (Comparable.reflection &a &u), &c |- d.
     leibniz &d in |- *.
     simpl Support.iverson in |- *.
     mutatis mutandis in |- *.
@@ -341,7 +341,7 @@ Proof.
         (Nat0.Fast.sub.saturating (count &a &x) (Nat0.Fast.Positive Nat.Fast.Unity)) &u &x.
   leibniz &e in |- *.
   match (Ordered.equal_to &compare &a &u) with | | end |- c.
-  - modus aequans (Ordered.Law.comparison.equality.reflection &a &u), &c |- d.
+  - modus aequans (Comparable.reflection &a &u), &c |- d.
     leibniz &d in |- *.
     quod idem est.
   - simpl Support.iverson in |- *.
@@ -404,17 +404,17 @@ Module intersection. (* Bag.Sorted.Law.intersection *)
 Theorem specification
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
       (x : Sorted compare) (y : Sorted compare) (u : K),
-      count u (intersection x y) = Nat0.Fast.min (count u x) (count u y).
+      count u (intersection x y) = Ordered.min (count u x) (count u y).
 Proof.
   intros K compare lt C x y u.
-  lemma annihilation : forall (c : Nat0.Fast), Nat0.Fast.min 0 c = 0.
+  lemma annihilation : forall (c : Nat0.Fast), Ordered.min 0 c = 0.
   {
     intros c.
     mutatis mutandis in |- *.
     ipso (Nat0.Law.minimum.left.annihilation _).
   }
   ipso
-    (scaling (fun (c : Nat0.Fast) (n : Nat0.Fast) . Nat0.Fast.min n c) (fun (k : &K) . count k &y)
+    (scaling (fun (c : Nat0.Fast) (n : Nat0.Fast) . Ordered.min n c) (fun (k : &K) . count k &y)
       &u &x &annihilation).
 Qed.
 
@@ -480,12 +480,12 @@ Module supremum. (* Bag.Sorted.Law.supremum *)
 Theorem specification
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
       (x : Sorted compare) (y : Sorted compare) (u : K),
-      count u (supremum x y) = Nat0.Fast.max (count u x) (count u y).
+      count u (supremum x y) = Ordered.max (count u x) (count u y).
 Proof.
   intros K compare lt C x y u.
   ipso
     (@Map.Sorted.Annotated.Law.addition.specification
-      &K &compare &lt &C Nat0.Fast Nat0.Fast.max Nat0.Fast.Zero _ &x &y &u).
+      &K &compare &lt &C Nat0.Fast Ordered.max Nat0.Fast.Zero _ &x &y &u).
 Qed.
 
 (* Bag.Sorted.Law.supremum.congruence *)
@@ -1016,7 +1016,7 @@ End Bag. (* Bag *)
 (* Instance search does not unfold a bag into the map it is, so that a bag finds the instances
  * of a bag and a map of counts those of a map.
  *)
-#[export] Typeclasses Opaque Bag.Sorted.T.
+#[export] Typeclasses Opaque Bag.Sorted.
 
 Existing Instance Bag.Sorted.Bag_Sorted_iterable.
 

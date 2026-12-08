@@ -2951,35 +2951,35 @@ Fail Example coding_machine_all_refuses_w128_literal_large
 
 Example coding_machine_all_delivers_u8_ordered
   : forall (x : U8) (y : U8), (x < y)%u8 \/ x = y \/ (y < x)%u8
-  := Ordered.Law.order.strict.trichotomy.
+  := Ordered.trichotomy.
 
 Example coding_machine_all_delivers_u16_ordered
   : forall (x : U16) (y : U16), (x < y)%u16 \/ x = y \/ (y < x)%u16
-  := Ordered.Law.order.strict.trichotomy.
+  := Ordered.trichotomy.
 
 Example coding_machine_all_delivers_u32_ordered
   : forall (x : U32) (y : U32), (x < y)%u32 \/ x = y \/ (y < x)%u32
-  := Ordered.Law.order.strict.trichotomy.
+  := Ordered.trichotomy.
 
 Example coding_machine_all_delivers_u64_ordered
   : forall (x : U64) (y : U64), (x < y)%u64 \/ x = y \/ (y < x)%u64
-  := Ordered.Law.order.strict.trichotomy.
+  := Ordered.trichotomy.
 
 Example coding_machine_all_delivers_i8_ordered
   : forall (x : I8) (y : I8), (x < y)%i8 \/ x = y \/ (y < x)%i8
-  := Ordered.Law.order.strict.trichotomy.
+  := Ordered.trichotomy.
 
 Example coding_machine_all_delivers_i16_ordered
   : forall (x : I16) (y : I16), (x < y)%i16 \/ x = y \/ (y < x)%i16
-  := Ordered.Law.order.strict.trichotomy.
+  := Ordered.trichotomy.
 
 Example coding_machine_all_delivers_i32_ordered
   : forall (x : I32) (y : I32), (x < y)%i32 \/ x = y \/ (y < x)%i32
-  := Ordered.Law.order.strict.trichotomy.
+  := Ordered.trichotomy.
 
 Example coding_machine_all_delivers_i64_ordered
   : forall (x : I64) (y : I64), (x < y)%i64 \/ x = y \/ (y < x)%i64
-  := Ordered.Law.order.strict.trichotomy.
+  := Ordered.trichotomy.
 
 Example coding_machine_all_computes_u8_subtraction
   : (3 - 5)%u8 = U8.negate 2%u8 /\ ((10 - 3) - 2)%u8 = 5%u8
@@ -3405,11 +3405,11 @@ Example coding_machine_all_computes_f64_root_square_zero
 
 Example coding_machine_all_delivers_f32_ordered
   : forall (x : F32) (y : F32), F32.totalOrder.LessThan x y \/ x = y \/ F32.totalOrder.LessThan y x
-  := Ordered.Law.order.strict.trichotomy.
+  := Ordered.trichotomy.
 
 Example coding_machine_all_delivers_f64_ordered
   : forall (x : F64) (y : F64), F64.totalOrder.LessThan x y \/ x = y \/ F64.totalOrder.LessThan y x
-  := Ordered.Law.order.strict.trichotomy.
+  := Ordered.trichotomy.
 
 Example coding_machine_all_computes_f32_compare_totalOrder_zero
   : F32.compare.totalOrder F32.zero.negative F32.zero.positive = Comparison.Less
@@ -3448,7 +3448,7 @@ Example coding_machine_all_computes_f64_compare_numeric
   := Identity.reflexivity _.
 
 Example coding_machine_all_delivers_f32_comparison_totalOrder_agreement
-  : forall (x : F32) (y : F32) (qx : Rational.Rational.T) (qy : Rational.Rational.T),
+  : forall (x : F32) (y : F32) (qx : Rational.Rational) (qy : Rational.Rational),
       F32.convert.into.rational x = Some qx
       -> F32.convert.into.rational y = Some qy
       -> Rational.Rational.LessThan qx qy
@@ -3456,7 +3456,7 @@ Example coding_machine_all_delivers_f32_comparison_totalOrder_agreement
   := F32.Law.comparison.totalOrder.agreement.
 
 Example coding_machine_all_delivers_f32_comparison_totalOrder_monotonicity
-  : forall (x : F32) (y : F32) (qx : Rational.Rational.T) (qy : Rational.Rational.T),
+  : forall (x : F32) (y : F32) (qx : Rational.Rational) (qy : Rational.Rational),
       F32.convert.into.rational x = Some qx
       -> F32.convert.into.rational y = Some qy
       -> F32.compare.totalOrder x y = Comparison.Less
@@ -3478,7 +3478,7 @@ Example coding_machine_all_delivers_f64_comparison_totalOrder_nan_negative
   := F64.Law.comparison.totalOrder.nan.negative.
 
 Example coding_machine_all_delivers_f32_comparison_numeric_agreement
-  : forall (x : F32) (y : F32) (qx : Rational.Rational.T) (qy : Rational.Rational.T),
+  : forall (x : F32) (y : F32) (qx : Rational.Rational) (qy : Rational.Rational),
       F32.convert.into.rational x = Some qx
       -> F32.convert.into.rational y = Some qy
       -> F32.compare.numeric x y = Some (Rational.Rational.compare qx qy)

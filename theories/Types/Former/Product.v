@@ -510,34 +510,30 @@ Module comparison. (* Product.Law.comparison *)
 (* Product.Law.comparison.specification *)
 Theorem specification
   : forall {A : Type} {B : Type}
-      {compareA : A -> A -> Comparison} {ltA : A -> A -> Prop}
-      {compareB : B -> B -> Comparison} {ltB : B -> B -> Prop},
-      Ordered compareA ltA ->
-      Ordered compareB ltB ->
+      {EA : Comparable A} {ltA : A -> A -> Prop} {OA : Ordered ltA}
+      {EB : Comparable B} {ltB : B -> B -> Prop} {OB : Ordered ltB},
       forall (p : Product A B) (q : Product A B),
-        (compare compareA compareB p q = Comparison.Less <-> LessThan compareA compareB p q)
-        /\ (compare compareA compareB p q = Comparison.Equal <-> p = q).
+        (compare Ordered.compare Ordered.compare p q = Comparison.Less <-> LessThan Ordered.compare Ordered.compare p q)
+        /\ (compare Ordered.compare Ordered.compare p q = Comparison.Equal <-> p = q).
 Proof.
-  intros A B compareA ltA compareB ltB CA CB p q.
+  intros A B EA ltA OA EB ltB OB p q.
   divide et impera.
   - simpl LessThan in |- *.
     divide et impera; intro e; ipso &e.
   - match &p with | a1 b1 end.
     match &q with | a2 b2 end.
     simpl compare in |- *.
-    match (&compareA &a1 &a2) with | | | end |- c.
+    match (Ordered.compare &a1 &a2) with | | | end |- c.
     + divide et impera.
       * quod est absurdum.
       * intro e.
         match (introduction.injectivity &e) with | ea _ end.
-        let proof r := @Ordered.Law.comparison.reflexivity _ &compareA &ltA &CA &a2.
+        let proof r := Ordered.Law.comparison.reflexivity &a2.
         leibniz &ea, &r in &c.
         ex &c quodlibet.
-    + let proof sa := @Ordered.specification _ &compareA &ltA &CA &a1 &a2.
-      match &sa with | _ equalA end.
+    + let proof equalA := Ordered.Law.comparison.equality.specification &a1 &a2.
       let proof ea := modus aequans &equalA, &c.
-      let proof sb := @Ordered.specification _ &compareB &ltB &CB &b1 &b2.
-      match &sb with | _ equalB end.
+      let proof equalB := Ordered.Law.comparison.equality.specification &b1 &b2.
       divide et impera.
       * intro e.
         let proof eb := modus aequans &equalB, &e.
@@ -550,7 +546,7 @@ Proof.
       * quod est absurdum.
       * intro e.
         match (introduction.injectivity &e) with | ea _ end.
-        let proof r := @Ordered.Law.comparison.reflexivity _ &compareA &ltA &CA &a2.
+        let proof r := Ordered.Law.comparison.reflexivity &a2.
         leibniz &ea, &r in &c.
         ex &c quodlibet.
 Qed.
@@ -558,74 +554,51 @@ Qed.
 (* Product.Law.comparison.antisymmetry *)
 Theorem antisymmetry
   : forall {A : Type} {B : Type}
-      {compareA : A -> A -> Comparison} {ltA : A -> A -> Prop}
-      {compareB : B -> B -> Comparison} {ltB : B -> B -> Prop},
-      Ordered compareA ltA ->
-      Ordered compareB ltB ->
+      {EA : Comparable A} {ltA : A -> A -> Prop} {OA : Ordered ltA}
+      {EB : Comparable B} {ltB : B -> B -> Prop} {OB : Ordered ltB},
       forall (p : Product A B) (q : Product A B),
-        compare compareA compareB p q = Comparison.transpose (compare compareA compareB q p).
+        compare Ordered.compare Ordered.compare p q = Comparison.transpose (compare Ordered.compare Ordered.compare q p).
 Proof.
-  intros A B compareA ltA compareB ltB CA CB p q.
+  intros A B EA ltA OA EB ltB OB p q.
   match &p with | a1 b1 end.
   match &q with | a2 b2 end.
   simpl compare in |- *.
-  leibniz (@Ordered.antisymmetry _ &compareA &ltA &CA &a1 &a2) in |- *.
-  match (&compareA &a2 &a1) with | | | end.
+  leibniz (Ordered.Law.comparison.antisymmetry &a1 &a2) in |- *.
+  match (Ordered.compare &a2 &a1) with | | | end.
   - quod idem est.
   - simpl in |- *.
-    ipso (@Ordered.antisymmetry _ &compareB &ltB &CB &b1 &b2).
+    ipso (Ordered.Law.comparison.antisymmetry &b1 &b2).
   - quod idem est.
 Qed.
 
 (* Product.Law.comparison.transitivity *)
 Theorem transitivity
   : forall {A : Type} {B : Type}
-      {compareA : A -> A -> Comparison} {ltA : A -> A -> Prop}
-      {compareB : B -> B -> Comparison} {ltB : B -> B -> Prop},
-      Ordered compareA ltA ->
-      Ordered compareB ltB ->
+      {EA : Comparable A} {ltA : A -> A -> Prop} {OA : Ordered ltA}
+      {EB : Comparable B} {ltB : B -> B -> Prop} {OB : Ordered ltB},
       forall (p : Product A B) (q : Product A B) (r : Product A B),
-        LessThan compareA compareB p q -> LessThan compareA compareB q r ->
-        LessThan compareA compareB p r.
+        LessThan Ordered.compare Ordered.compare p q -> LessThan Ordered.compare Ordered.compare q r ->
+        LessThan Ordered.compare Ordered.compare p r.
 Proof.
-  intros A B compareA ltA compareB ltB CA CB p q r h1 h2.
+  intros A B EA ltA OA EB ltB OB p q r h1 h2.
   match &p with | a1 b1 end.
   match &q with | a2 b2 end.
   match &r with | a3 b3 end.
   simpl LessThan in &h1, &h2 |- *.
   simpl compare in &h1, &h2 |- *.
-  match (&compareA &a1 &a2) with | | | end |- c12.
-  - match (&compareA &a2 &a3) with | | | end |- c23.
-    + let proof s12 := @Ordered.specification _ &compareA &ltA &CA &a1 &a2.
-      match &s12 with | l12 _ end.
-      let proof s23 := @Ordered.specification _ &compareA &ltA &CA &a2 &a3.
-      match &s23 with | l23 _ end.
-      let proof s13 := @Ordered.specification _ &compareA &ltA &CA &a1 &a3.
-      match &s13 with | l13 _ end.
-      let proof t :=
-        @Ordered.transitivity _ &compareA &ltA &CA &a1 &a2 &a3
-          (modus aequans &l12, &c12) (modus aequans &l23, &c23).
-      leibniz (modus aequans &l13, &t) in |- *.
+  match (Ordered.compare &a1 &a2) with | | | end |- c12.
+  - match (Ordered.compare &a2 &a3) with | | | end |- c23.
+    + leibniz (Ordered.Law.comparison.strict.transitivity &a1 &a2 &a3 &c12 &c23) in |- *.
       quod idem est.
-    + let proof s23 := @Ordered.specification _ &compareA &ltA &CA &a2 &a3.
-      match &s23 with | _ e23 end.
+    + let proof e23 := Ordered.Law.comparison.equality.specification &a2 &a3.
       leibniz <- (modus aequans &e23, &c23), &c12 in |- *.
       quod idem est.
     + ex &h2 quodlibet.
-  - let proof s12 := @Ordered.specification _ &compareA &ltA &CA &a1 &a2.
-    match &s12 with | _ e12 end.
+  - let proof e12 := Ordered.Law.comparison.equality.specification &a1 &a2.
     leibniz (modus aequans &e12, &c12) in |- *.
-    match (&compareA &a2 &a3) with | | | end |- c23.
+    match (Ordered.compare &a2 &a3) with | | | end |- c23.
     + quod idem est.
-    + let proof sb := @Ordered.transitivity _ &compareB &ltB &CB &b1 &b2 &b3.
-      let proof s12b := @Ordered.specification _ &compareB &ltB &CB &b1 &b2.
-      match &s12b with | l12 _ end.
-      let proof s23b := @Ordered.specification _ &compareB &ltB &CB &b2 &b3.
-      match &s23b with | l23 _ end.
-      let proof s13b := @Ordered.specification _ &compareB &ltB &CB &b1 &b3.
-      match &s13b with | l13 _ end.
-      let proof t := &sb (modus aequans &l12, &h1) (modus aequans &l23, &h2).
-      ipso (modus aequans &l13, &t).
+    + ipso (Ordered.Law.comparison.strict.transitivity &b1 &b2 &b3 &h1 &h2).
     + ex &h2 quodlibet.
   - ex &h1 quodlibet.
 Qed.
@@ -645,17 +618,14 @@ Instance Product_comparable
 (* A product is ordered lexicographically when both components are ordered. *)
 Instance Product_ordered
   : forall {A : Type} {B : Type}
-      {compareA : A -> A -> Comparison} {ltA : A -> A -> Prop}
-      {compareB : B -> B -> Comparison} {ltB : B -> B -> Prop}
-      {CA : Ordered compareA ltA} {CB : Ordered compareB ltB},
-      Ordered (compare compareA compareB) (LessThan compareA compareB) :=
+      {EA : Comparable A} {ltA : A -> A -> Prop} {OA : Ordered ltA}
+      {EB : Comparable B} {ltB : B -> B -> Prop} {OB : Ordered ltB},
+      Ordered (LessThan (A := A) (B := B) Ordered.compare Ordered.compare) :=
   fun (A : Type) (B : Type)
-    (compareA : A -> A -> Comparison) (ltA : A -> A -> Prop)
-    (compareB : B -> B -> Comparison) (ltB : B -> B -> Prop)
-    (CA : Ordered compareA ltA) (CB : Ordered compareB ltB) .
-    ({| Ordered.transitivity  := Product.Law.comparison.transitivity CA CB
-      ; Ordered.specification := Product.Law.comparison.specification CA CB
-      ; Ordered.antisymmetry  := Product.Law.comparison.antisymmetry CA CB |}).
+    (EA : Comparable A) (ltA : A -> A -> Prop) (OA : Ordered ltA)
+    (EB : Comparable B) (ltB : B -> B -> Prop) (OB : Ordered ltB) .
+    Ordered.comparison.ordered Product.Law.comparison.transitivity Product.Law.comparison.specification
+      Product.Law.comparison.antisymmetry.
 
 End Product. (* Product *)
 

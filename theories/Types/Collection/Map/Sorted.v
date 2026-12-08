@@ -281,7 +281,7 @@ Proof.
               leibniz &eb in &e.
               simpl in &e.
               leibniz &e in &lk.
-              ex (Ordered.Law.order.strict.irreflexivity &k &lk) quodlibet.
+              ex (Ordered.irreflexivity &k &lk) quodlibet.
             }
             ipso (disjoin _, (conjoin (disjoin _, (disjoin &eb, _)), &ne)).
           ++
@@ -321,7 +321,7 @@ Proof.
               := &below (Product.first &p)
                   (Tree.Avl.Law.mapping.preservation.membership Product.first &p &l &cl).
             leibniz &e in &kl.
-            ex (Ordered.Law.order.strict.irreflexivity &k &kl) quodlibet.
+            ex (Ordered.irreflexivity &k &kl) quodlibet.
           }
           ipso (disjoin _, (conjoin (disjoin &cl, _), &ne)).
         --
@@ -335,7 +335,7 @@ Proof.
                 := &above (Product.first &p)
                     (Tree.Avl.Law.mapping.preservation.membership Product.first &p &r &cr).
               leibniz &e in &ka.
-              ex (Ordered.Law.order.strict.irreflexivity &k &ka) quodlibet.
+              ex (Ordered.irreflexivity &k &ka) quodlibet.
             }
             ipso (disjoin _, (conjoin (disjoin _, (disjoin _, &cr)), &ne)).
       * intro x.
@@ -380,7 +380,7 @@ Proof.
               leibniz &eb in &e.
               simpl in &e.
               leibniz &e in &gk.
-              ex (Ordered.Law.order.strict.irreflexivity &k &gk) quodlibet.
+              ex (Ordered.irreflexivity &k &gk) quodlibet.
             }
             ipso (disjoin _, (conjoin (disjoin _, (disjoin &eb, _)), &ne)).
           ++
@@ -512,7 +512,7 @@ Proof.
               leibniz &eb in &e.
               simpl in &e.
               leibniz &e in &lk.
-              ex (Ordered.Law.order.strict.irreflexivity &k &lk) quodlibet.
+              ex (Ordered.irreflexivity &k &lk) quodlibet.
             }
             ipso (conjoin (disjoin _, (disjoin &eb, _)), &ne).
           ++
@@ -548,7 +548,7 @@ Proof.
               := &below (Product.first &p)
                   (Tree.Avl.Law.mapping.preservation.membership Product.first &p &l &cl).
             leibniz &e in &kl.
-            ex (Ordered.Law.order.strict.irreflexivity &k &kl) quodlibet.
+            ex (Ordered.irreflexivity &k &kl) quodlibet.
           }
           ipso (conjoin (disjoin &cl, _), &ne).
         --
@@ -559,7 +559,7 @@ Proof.
               := &above (Product.first &p)
                   (Tree.Avl.Law.mapping.preservation.membership Product.first &p &r &cr).
             leibniz &e in &ka.
-            ex (Ordered.Law.order.strict.irreflexivity &k &ka) quodlibet.
+            ex (Ordered.irreflexivity &k &ka) quodlibet.
           }
           ipso (conjoin (disjoin _, (disjoin _, &cr)), &ne).
       * intro x.
@@ -601,7 +601,7 @@ Proof.
               leibniz &eb in &e.
               simpl in &e.
               leibniz &e in &gk.
-              ex (Ordered.Law.order.strict.irreflexivity &k &gk) quodlibet.
+              ex (Ordered.irreflexivity &k &gk) quodlibet.
             }
             ipso (conjoin (disjoin _, (disjoin &eb, _)), &ne).
           ++
@@ -667,7 +667,7 @@ Proof.
           ++
             let proof ek : &k = &bk := congru Product.first, &eb.
             leibniz &ek in &lk.
-            ex (Ordered.Law.order.strict.irreflexivity &bk &lk) quodlibet.
+            ex (Ordered.irreflexivity &bk &lk) quodlibet.
           ++
             let proof gk
               := &above &k
@@ -690,7 +690,7 @@ Proof.
           := &below &k
               (Tree.Avl.Law.mapping.preservation.membership
                 Product.first (&k \product &v) &l &cl).
-          ex (Ordered.Law.order.strict.irreflexivity &k &lk) quodlibet.
+          ex (Ordered.irreflexivity &k &lk) quodlibet.
         --
           match &d' with | eb | cr end.
           ++
@@ -702,7 +702,7 @@ Proof.
               := &above &k
                   (Tree.Avl.Law.mapping.preservation.membership
                     Product.first (&k \product &v) &r &cr).
-            ex (Ordered.Law.order.strict.irreflexivity &k &gk) quodlibet.
+            ex (Ordered.irreflexivity &k &gk) quodlibet.
     + modus aequans (Tree.Binary.Law.quantification.all.specification _ _), &al |- below.
       let proof gk
         := modus aequans (Ordered.Law.comparison.strict.transposition.specification &k &bk), &c.
@@ -722,7 +722,7 @@ Proof.
           ++
             let proof ek : &k = &bk := congru Product.first, &eb.
             leibniz &ek in &gk.
-            ex (Ordered.Law.order.strict.irreflexivity &bk &gk) quodlibet.
+            ex (Ordered.irreflexivity &bk &gk) quodlibet.
           ++ ipso (modus aequans (&IHr &or), &cr).
 Qed.
 
@@ -954,7 +954,7 @@ Proof.
               simpl (~ _) in |- *.
               intro f.
               leibniz &f, &qa in &g.
-              ex (Ordered.Law.order.strict.irreflexivity &a &g) quodlibet.
+              ex (Ordered.irreflexivity &a &g) quodlibet.
             }
             let proof facto
               := Biconditional.Law.backward.elimination &im (disjoin _, (conjoin &ms, &ne)).
@@ -1258,7 +1258,7 @@ Proof.
               simpl (~ _) in |- *.
               intro f.
               leibniz &f, &qa in &g.
-              ex (Ordered.Law.order.strict.irreflexivity &c &g) quodlibet.
+              ex (Ordered.irreflexivity &c &g) quodlibet.
             }
             let proof facto
               := Biconditional.Law.backward.elimination &im (disjoin _, (conjoin &ms, &ne)).
@@ -1602,7 +1602,7 @@ Definition member := fun {K : Type} {compare : K -> K -> Comparison} {V : Type} 
 Definition equivalent
   := fun {K : Type} {compare : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
       {C : Ordered compare lt} {D : Comparable V} (m1 : Sorted compare V) (m2 : Sorted compare V) .
-  List.equal_to (Product.equal_to ((Ordered.equal_to compare) \product Comparable.equal_to))
+  List.equal_to (Product.equal_to ((Ordered.comparison.equal_to compare) \product Comparable.equal_to))
     (convert.into.list m1) (convert.into.list m2).
 
 End test. (* Map.Sorted.test *)
@@ -1887,7 +1887,7 @@ Theorem membership
 Proof.
   intros K compare V lt C j k v m.
   match (Bool.Law.dichotomy (Ordered.equal_to &compare &j &k)) with | e | n end.
-  - let proof same := modus aequans (Ordered.Law.comparison.equality.reflection &j &k), &e.
+  - let proof same := modus aequans (Comparable.reflection &j &k), &e.
     leibniz &same in |- *.
     simpl test.member in |- *.
     leibniz (insertion.retrieval &k &v &m) in |- *.
@@ -1896,7 +1896,7 @@ Proof.
       ipso (disjoin (refl &k), _).
     + intro h.
       quod idem est.
-  - let proof different := modus aequans (Ordered.Law.comparison.equality.refutation &j &k), &n.
+  - let proof different := modus aequans (Comparable.Law.equality.refutation &j &k), &n.
     simpl test.member in |- *.
     leibniz (insertion.independence &j &k &v &m &different) in |- *.
     divide et impera.
@@ -1918,11 +1918,11 @@ Proof.
   simpl Equivalent in &h |- *.
   intro j.
   match (Ordered.equal_to &compare &j &k) with | | end |- t.
-  - let proof e := modus aequans (@Ordered.Law.comparison.equality.reflection _ &compare &lt &C &j &k), &t.
+  - let proof e := modus aequans (@Comparable.reflection _ &compare &lt &C &j &k), &t.
     leibniz &e in |- *.
     leibniz (insertion.retrieval &k &v &m1), (insertion.retrieval &k &v &m2) in |- *.
     quod idem est.
-  - let proof ne := modus aequans (@Ordered.Law.comparison.equality.refutation _ &compare &lt &C &j &k), &t.
+  - let proof ne := modus aequans (@Comparable.Law.equality.refutation _ &compare &lt &C &j &k), &t.
     leibniz (insertion.independence &j &k &v &m1 &ne), (insertion.independence &j &k &v &m2 &ne)
       in |- *.
     ipso (&h &j).
@@ -1939,20 +1939,20 @@ Proof.
   simpl Equivalent in |- *.
   intro i.
   match (Ordered.equal_to &compare &i &j) with | | end |- t.
-  - let proof e := modus aequans (@Ordered.Law.comparison.equality.reflection _ &compare &lt &C &i &j), &t.
+  - let proof e := modus aequans (@Comparable.reflection _ &compare &lt &C &i &j), &t.
     leibniz &e in |- *.
     leibniz (insertion.retrieval &j &v (insert &k &w &m)) in |- *.
     leibniz (insertion.independence &j &k &w (insert &j &v &m) &ne) in |- *.
     leibniz (insertion.retrieval &j &v &m) in |- *.
     quod idem est.
-  - let proof nij := modus aequans (@Ordered.Law.comparison.equality.refutation _ &compare &lt &C &i &j), &t.
+  - let proof nij := modus aequans (@Comparable.Law.equality.refutation _ &compare &lt &C &i &j), &t.
     match (Ordered.equal_to &compare &i &k) with | | end |- s.
-    + let proof e := modus aequans (@Ordered.Law.comparison.equality.reflection _ &compare &lt &C &i &k), &s.
+    + let proof e := modus aequans (@Comparable.reflection _ &compare &lt &C &i &k), &s.
       leibniz &e in &nij |- *.
       leibniz (insertion.independence &k &j &v (insert &k &w &m) &nij) in |- *.
       leibniz (insertion.retrieval &k &w &m), (insertion.retrieval &k &w (insert &j &v &m)) in |- *.
       quod idem est.
-    + let proof nik := modus aequans (@Ordered.Law.comparison.equality.refutation _ &compare &lt &C &i &k), &s.
+    + let proof nik := modus aequans (@Comparable.Law.equality.refutation _ &compare &lt &C &i &k), &s.
       leibniz (insertion.independence &i &j &v (insert &k &w &m) &nij) in |- *.
       leibniz (insertion.independence &i &k &w &m &nik) in |- *.
       leibniz (insertion.independence &i &k &w (insert &j &v &m) &nik) in |- *.
@@ -2100,8 +2100,8 @@ Proof.
         intro cu.
         let proof b : Ordered.less_than &compare &j &j = true
           := List.Law.quantification.all.forward.specification &below (&j \product u) &cu.
-        let proof r := modus aequans (Ordered.Law.order.strict.reflection &j &j), &b.
-        ex (Ordered.Law.order.strict.irreflexivity &j &r) quodlibet.
+        let proof r := modus aequans (Ordered.reflection &j &j), &b.
+        ex (Ordered.irreflexivity &j &r) quodlibet.
       }
       let proof facto
         := Identity.transitivity
@@ -2178,7 +2178,7 @@ Theorem membership
 Proof.
   intros K compare V lt C j k m.
   match (Bool.Law.dichotomy (Ordered.equal_to &compare &j &k)) with | e | n end.
-  - let proof same := modus aequans (Ordered.Law.comparison.equality.reflection &j &k), &e.
+  - let proof same := modus aequans (Comparable.reflection &j &k), &e.
     leibniz &same in |- *.
     simpl test.member in |- *.
     leibniz (removal.absence &k &m) in |- *.
@@ -2187,7 +2187,7 @@ Proof.
     + intro h.
       match &h with | _ different end.
       ex (&different (refl &k)) quodlibet.
-  - let proof different := modus aequans (Ordered.Law.comparison.equality.refutation &j &k), &n.
+  - let proof different := modus aequans (Comparable.Law.equality.refutation &j &k), &n.
     simpl test.member in |- *.
     leibniz (removal.independence &j &k &m &different) in |- *.
     divide et impera.
@@ -2208,11 +2208,11 @@ Proof.
   simpl Equivalent in &h |- *.
   intro j.
   match (Ordered.equal_to &compare &j &k) with | | end |- t.
-  - let proof e := modus aequans (@Ordered.Law.comparison.equality.reflection _ &compare &lt &C &j &k), &t.
+  - let proof e := modus aequans (@Comparable.reflection _ &compare &lt &C &j &k), &t.
     leibniz &e in |- *.
     leibniz (removal.absence &k &m1), (removal.absence &k &m2) in |- *.
     quod idem est.
-  - let proof ne := modus aequans (@Ordered.Law.comparison.equality.refutation _ &compare &lt &C &j &k), &t.
+  - let proof ne := modus aequans (@Comparable.Law.equality.refutation _ &compare &lt &C &j &k), &t.
     leibniz (removal.independence &j &k &m1 &ne), (removal.independence &j &k &m2 &ne) in |- *.
     ipso (&h &j).
 Qed.
@@ -2412,7 +2412,7 @@ Module keys. (* Map.Sorted.Law.keys *)
 Theorem order
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (m : Sorted compare V),
-      List.Sorted (Ordered.less_than compare) (keys m).
+      List.Sorted (Ordered.comparison.less_than compare) (keys m).
 Proof.
   intros K compare V lt C m.
   simpl keys in |- *.
@@ -2721,7 +2721,7 @@ Proof.
           ipso (modus aequans &i, (conjoin &fa, &rest)).
       + let proof i := &IH (remove &j &acc).
         match (Ordered.equal_to &compare &k &j) with | | end |- d.
-        * modus aequans (Ordered.Law.comparison.equality.reflection &k &j), &d |- kj.
+        * modus aequans (Comparable.reflection &k &j), &d |- kj.
           leibniz &kj in |- *.
           leibniz &kj in &i.
           divide et impera.
@@ -2737,7 +2737,7 @@ Proof.
             let proof pu := &every &u (disjoin (refl (&j \product &u)), _).
             leibniz &c in &pu.
             ex &pu quodlibet.
-        * modus aequans (Ordered.Law.comparison.equality.refutation &k &j), &d |- nkj.
+        * modus aequans (Comparable.Law.equality.refutation &k &j), &d |- nkj.
           let proof same := removal.independence &k &j &acc &nkj.
           leibniz &same in &i.
           divide et impera.
@@ -3264,8 +3264,8 @@ Proof.
           intro cz.
           let proof b : Ordered.less_than &compare &j &j = true
             := List.Law.quantification.all.forward.specification &below (&j \product z) &cz.
-          let proof r := modus aequans (Ordered.Law.order.strict.reflection &j &j), &b.
-          ex (Ordered.Law.order.strict.irreflexivity &j &r) quodlibet.
+          let proof r := modus aequans (Ordered.reflection &j &j), &b.
+          ex (Ordered.irreflexivity &j &r) quodlibet.
         }
         let proof facto
           := Identity.transitivity
@@ -3473,12 +3473,12 @@ Proof.
       {
         intros p q s pq qs.
         let proof pq'
-          := modus aequans (Ordered.Law.order.strict.reflection (Product.first p) (Product.first q)), &pq.
+          := modus aequans (Ordered.reflection (Product.first p) (Product.first q)), &pq.
         let proof qs'
-          := modus aequans (Ordered.Law.order.strict.reflection (Product.first q) (Product.first s)), &qs.
+          := modus aequans (Ordered.reflection (Product.first q) (Product.first s)), &qs.
         let proof facto
           := modus aequans
-              (Ordered.Law.order.strict.reflection (Product.first p) (Product.first s)),
+              (Ordered.reflection (Product.first p) (Product.first s)),
               (Ordered.transitivity (Product.first p) (Product.first q) (Product.first s)
                 &pq' &qs').
         ipso facto.

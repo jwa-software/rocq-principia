@@ -79,7 +79,7 @@ Module test. (* IsoWeekDate.test *)
  *)
 (* IsoWeekDate.test.valid *)
 (* [Year -> Week -> Bool] *)
-Definition valid := fun (y : Year) (w : Week) . Nat0.Fast.less_than_or_equal_to w (weeks.in'.year y).
+Definition valid := fun (y : Year) (w : Week) . Ordered.less_than_or_equal_to w (weeks.in'.year y).
 
 End test. (* IsoWeekDate.test *)
 
@@ -778,7 +778,7 @@ Proof.
     in &low, &high.
   divide et impera.
   -
-    match (Ordered.Law.order.strict.trichotomy
+    match (Ordered.trichotomy
             &k (Date.day.number (year's.january.fourth &y) /. Weekday.days.in'.week))
       with | smaller | rest end.
     +
@@ -1117,26 +1117,6 @@ End convert. (* IsoWeekDate.convert *)
 Definition compare := fun (x1 : IsoWeekDate) (x2 : IsoWeekDate) .
   Date.compare (convert.into.date x1) (convert.into.date x2).
 
-(* [IsoWeekDate -> IsoWeekDate -> Bool] *)
-Abbreviation equal_to := (Ordered.equal_to compare).
-
-(* [IsoWeekDate -> IsoWeekDate -> Bool] *)
-Abbreviation less_than_or_equal_to := (Ordered.less_than_or_equal_to compare).
-
-(* [IsoWeekDate -> IsoWeekDate -> Bool] *)
-Abbreviation less_than := (Ordered.less_than compare).
-
-(* [IsoWeekDate -> IsoWeekDate -> Bool] *)
-Abbreviation greater_than_or_equal_to := (Ordered.greater_than_or_equal_to compare).
-
-(* [IsoWeekDate -> IsoWeekDate -> Bool] *)
-Abbreviation greater_than := (Ordered.greater_than compare).
-
-(* [IsoWeekDate -> IsoWeekDate -> IsoWeekDate] *)
-Abbreviation min := (Ordered.min compare).
-
-(* [IsoWeekDate -> IsoWeekDate -> IsoWeekDate] *)
-Abbreviation max := (Ordered.max compare).
 
 (* IsoWeekDate.LessThan *)
 (* [IsoWeekDate -> IsoWeekDate -> Prop] *)
@@ -1513,14 +1493,20 @@ Import Law2.
 
 Module Law := Law1 <+ Law2. (* IsoWeekDate.Law *)
 
+Instance IsoWeekDate_comparable
+  : Comparable IsoWeekDate :=
+  Ordered.comparison.comparable IsoWeekDate.Law.comparison.specification.
+
 Instance IsoWeekDate_ordered
-  : Ordered compare LessThan :=
-  {| Ordered.transitivity := @IsoWeekDate.Law.order.strict.transitivity
-   ; Ordered.specification := IsoWeekDate.Law.comparison.specification
-   ; Ordered.antisymmetry := IsoWeekDate.Law.comparison.antisymmetry |}.
+  : Ordered LessThan :=
+  Ordered.comparison.ordered
+    (@IsoWeekDate.Law.order.strict.transitivity)
+    IsoWeekDate.Law.comparison.specification
+    IsoWeekDate.Law.comparison.antisymmetry.
 
 End IsoWeekDate. (* IsoWeekDate *)
 
 Abbreviation IsoWeekDate := IsoWeekDate.T.
 
+Existing Instance IsoWeekDate.IsoWeekDate_comparable.
 Existing Instance IsoWeekDate.IsoWeekDate_ordered.

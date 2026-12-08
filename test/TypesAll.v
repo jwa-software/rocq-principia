@@ -450,16 +450,16 @@ Example types_all_delivers_reversed_order
 
 Example types_all_delivers_compare
   : Comparison
-  := Nat.compare Nat.One (Nat.Successor Nat.One).
+  := Ordered.compare Nat.One (Nat.Successor Nat.One).
 
 Example types_all_delivers_equal_to
   : Bool
-  := Nat0.equal_to Nat0.Zero Nat0.Zero.
+  := Comparable.equal_to Nat0.Zero Nat0.Zero.
 
 Example types_all_delivers_ordered_specifications
   : forall (m : Nat) (n : Nat),
-      (Nat.compare m n = Comparison.Less <-> Nat.LessThan m n)
-    /\ (Nat.compare m n = Comparison.Greater <-> Nat.LessThan n m)
+      (Ordered.compare m n = Comparison.Less <-> Nat.LessThan m n)
+    /\ (Ordered.compare m n = Comparison.Greater <-> Nat.LessThan n m)
   := fun (m : Nat) (n : Nat) .
       conjoin
         (Ordered.Law.comparison.strict.specification m n),
@@ -467,7 +467,7 @@ Example types_all_delivers_ordered_specifications
 
 Example types_all_delivers_ordered
   : forall (m : Nat) (n : Nat), (m < n \/ m = n \/ n < m)%n
-  := Ordered.Law.order.strict.trichotomy.
+  := Ordered.trichotomy.
 
 Example types_all_delivers_closure_inclusion
   : forall (m : Nat) (n : Nat), Nat.LessThan m n -> Closure.Reflexive Nat.LessThan m n
@@ -480,33 +480,33 @@ Example types_all_delivers_closure_negation
 
 Example types_all_delivers_ordered_refutation
   : forall (m : Nat) (n : Nat),
-      Ordered.less_than_or_equal_to Nat.compare m n = false <-> Nat.LessThan n m
+      Ordered.less_than_or_equal_to m n = false <-> Nat.LessThan n m
   := Ordered.Law.order.refutation.
 
 Example types_all_delivers_ordered_equality_refutation
-  : forall (m : Nat) (n : Nat), Ordered.equal_to Nat.compare m n = false <-> ~ (m = n)
-  := Ordered.Law.comparison.equality.refutation.
+  : forall (m : Nat) (n : Nat), Comparable.equal_to m n = false <-> ~ (m = n)
+  := Comparable.Law.equality.refutation.
 
 Example types_all_delivers_ordered_strict_reflection
-  : forall (m : Nat) (n : Nat), Ordered.less_than Nat.compare m n = true <-> Nat.LessThan m n
-  := Ordered.Law.order.strict.reflection.
+  : forall (m : Nat) (n : Nat), Ordered.less_than m n = true <-> Nat.LessThan m n
+  := Ordered.reflection.
 
 Example types_all_delivers_ordered_strict_refutation
   : forall (m : Nat) (n : Nat),
-      Ordered.less_than Nat.compare m n = false <-> Closure.Reflexive Nat.LessThan n m
+      Ordered.less_than m n = false <-> Closure.Reflexive Nat.LessThan n m
   := Ordered.Law.order.strict.refutation.
 
 Example types_all_delivers_ordered_strict_complement
   : forall (m : Nat) (n : Nat),
-      Ordered.less_than Nat.compare m n = Bool.negate (Ordered.less_than_or_equal_to Nat.compare n m)
+      Ordered.less_than m n = Bool.negate (Ordered.less_than_or_equal_to n m)
   := Ordered.Law.order.strict.complement.
 
 Example types_all_computes_ordered_less_than
-  : Nat0.less_than (Nat0.Positive Nat.One) (Nat0.Positive (Nat.Successor Nat.One)) = true
+  : Ordered.less_than (Nat0.Positive Nat.One) (Nat0.Positive (Nat.Successor Nat.One)) = true
   := Identity.reflexivity _.
 
 Example types_all_computes_ordered_less_than_refusal
-  : Nat0.less_than Nat0.Zero Nat0.Zero = false
+  : Ordered.less_than Nat0.Zero Nat0.Zero = false
   := Identity.reflexivity _.
 
 Example types_all_delivers_closure_left_absorption
@@ -533,7 +533,7 @@ Example types_all_delivers_less_than_or_equal_to_antisymmetry
 
 Example types_all_delivers_ordered_min
   : forall (m : Nat0) (n : Nat0),
-      Nat0.min m n = Nat0.min n m
+      Ordered.min m n = Ordered.min n m
   := Ordered.Law.minimum.commutativity.
 
 Example types_all_delivers_total_order
@@ -551,11 +551,11 @@ Example types_all_delivers_strict_total_order
 
 Example types_all_delivers_max_monoid
   : forall (n : Nat0),
-      Nat0.max Nat0.Zero n = n /\ Nat0.max n Nat0.Zero = n
+      Ordered.max Nat0.Zero n = n /\ Ordered.max n Nat0.Zero = n
   := Monoid.identity.
 
 Example types_all_delivers_nat_max_monoid
-  : forall (n : Nat), Nat.max Nat.One n = n /\ Nat.max n Nat.One = n
+  : forall (n : Nat), Ordered.max Nat.One n = n /\ Ordered.max n Nat.One = n
   := Monoid.identity.
 
 Example types_all_delivers_division
@@ -585,7 +585,7 @@ Example types_all_delivers_count
 
 Example types_all_delivers_sorting
   : forall (l : List Nat0),
-      List.Sorted Nat0.less_than_or_equal_to (List.sort.insertion Nat0.less_than_or_equal_to l)
+      List.Sorted Ordered.less_than_or_equal_to (List.sort.insertion Ordered.less_than_or_equal_to l)
   := List.Law.sorting.insertion.sortedness
       (fun (m : Nat0) (n : Nat0) .
           Biconditional.Law.backward.elimination
@@ -593,7 +593,7 @@ Example types_all_delivers_sorting
               (Ordered.Law.order.reflection m n) (Ordered.Law.order.reflection n m))
             (Closure.Reflexive.Law.totality m n))
       (fun (a : Nat0) (b : Nat0) (c : Nat0)
-          (h1 : Nat0.less_than_or_equal_to a b = true) (h2 : Nat0.less_than_or_equal_to b c = true) .
+          (h1 : Ordered.less_than_or_equal_to a b = true) (h2 : Ordered.less_than_or_equal_to b c = true) .
           Biconditional.Law.backward.elimination
             (Ordered.Law.order.reflection a c)
             (Closure.Reflexive.Law.transitivity a b c
@@ -637,7 +637,7 @@ Example types_all_delivers_integer_embedding
 
 Example types_all_delivers_integer_equal_to
   : Bool
-  := Integer.equal_to (Integer.Negative Nat.One) (Integer.negate (Integer.Positive Nat.One)).
+  := Comparable.equal_to (Integer.Negative Nat.One) (Integer.negate (Integer.Positive Nat.One)).
 
 Example types_all_delivers_range
   : List Nat0.Fast
@@ -649,8 +649,8 @@ Example types_all_delivers_range_inclusive
 
 Example types_all_delivers_extrema
   : Option Nat0 \Product Option Nat0
-  := ((List.maximum Nat0.less_than_or_equal_to (List.Cons Nat0.Zero List.Nil))
-    \product (List.minimum Nat0.less_than_or_equal_to (List.Cons Nat0.Zero List.Nil))).
+  := ((List.maximum Ordered.less_than_or_equal_to (List.Cons Nat0.Zero List.Nil))
+    \product (List.minimum Ordered.less_than_or_equal_to (List.Cons Nat0.Zero List.Nil))).
 
 Example types_all_delivers_gauss
   : Nat0.Fast.mul 2%nat0_fast_decimal (List.sum (List.range Nat0.Fast.Zero 2%nat0_fast_decimal))
@@ -713,9 +713,9 @@ Example types_all_delivers_bool_or_and_integral_semiring
   := Semi.Ring.Integral.integrality.
 
 Example types_all_computes_nat0_tropical_add
-  : Tropical.Semi.Ring.add Nat0.min (Tropical.Semi.Ring.Finite 3%n0) (Tropical.Semi.Ring.Finite 5%n0)
+  : Tropical.Semi.Ring.add Ordered.min (Tropical.Semi.Ring.Finite 3%n0) (Tropical.Semi.Ring.Finite 5%n0)
     = Tropical.Semi.Ring.Finite 3%n0
-    /\ Tropical.Semi.Ring.add Nat0.min Tropical.Semi.Ring.Infinity (Tropical.Semi.Ring.Finite 5%n0)
+    /\ Tropical.Semi.Ring.add Ordered.min Tropical.Semi.Ring.Infinity (Tropical.Semi.Ring.Finite 5%n0)
         = Tropical.Semi.Ring.Finite 5%n0
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
@@ -728,21 +728,21 @@ Example types_all_computes_nat0_tropical_mul
 
 Example types_all_delivers_nat0_tropical_semiring
   : forall (x : Tropical.Semi.Ring Nat0) (y : Tropical.Semi.Ring Nat0) (z : Tropical.Semi.Ring Nat0),
-      Tropical.Semi.Ring.mul Nat0.add x (Tropical.Semi.Ring.add Nat0.min y z)
-      = Tropical.Semi.Ring.add Nat0.min
+      Tropical.Semi.Ring.mul Nat0.add x (Tropical.Semi.Ring.add Ordered.min y z)
+      = Tropical.Semi.Ring.add Ordered.min
           (Tropical.Semi.Ring.mul Nat0.add x y) (Tropical.Semi.Ring.mul Nat0.add x z)
-      /\ Tropical.Semi.Ring.mul Nat0.add (Tropical.Semi.Ring.add Nat0.min y z) x
-          = Tropical.Semi.Ring.add Nat0.min
+      /\ Tropical.Semi.Ring.mul Nat0.add (Tropical.Semi.Ring.add Ordered.min y z) x
+          = Tropical.Semi.Ring.add Ordered.min
               (Tropical.Semi.Ring.mul Nat0.add y x) (Tropical.Semi.Ring.mul Nat0.add z x)
   := Semi.Ring.distributivity.
 
 Example types_all_delivers_nat0_tropical_idempotent_semiring
-  : forall (x : Tropical.Semi.Ring Nat0), Tropical.Semi.Ring.add Nat0.min x x = x
+  : forall (x : Tropical.Semi.Ring Nat0), Tropical.Semi.Ring.add Ordered.min x x = x
   := Idempotent.idempotence.
 
 Example types_all_delivers_nat0_tropical_conical_semiring
   : forall (x : Tropical.Semi.Ring Nat0) (y : Tropical.Semi.Ring Nat0),
-      Tropical.Semi.Ring.add Nat0.min x y = Tropical.Semi.Ring.Infinity
+      Tropical.Semi.Ring.add Ordered.min x y = Tropical.Semi.Ring.Infinity
       -> x = Tropical.Semi.Ring.Infinity /\ y = Tropical.Semi.Ring.Infinity
   := Semi.Ring.Conical.conicality.
 
@@ -771,7 +771,7 @@ Example types_all_delivers_ordered_max_idempotent
 Example types_all_delivers_ordered_min_semigroup_commutative
   : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
       (c : Ordered compare lt),
-      Semi.Group (Ordered.min compare) /\ Commutative (Ordered.min compare)
+      Semi.Group (Ordered.comparison.min compare) /\ Commutative (Ordered.comparison.min compare)
   := fun (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
       (c : Ordered compare lt) .
       conjoin _, _.
@@ -779,7 +779,7 @@ Example types_all_delivers_ordered_min_semigroup_commutative
 Example types_all_delivers_ordered_max_semigroup_commutative
   : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
       (c : Ordered compare lt),
-      Semi.Group (Ordered.max compare) /\ Commutative (Ordered.max compare)
+      Semi.Group (Ordered.comparison.max compare) /\ Commutative (Ordered.comparison.max compare)
   := fun (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
       (c : Ordered compare lt) .
       conjoin _, _.
@@ -787,8 +787,8 @@ Example types_all_delivers_ordered_max_semigroup_commutative
 Example types_all_delivers_option_adjoin_ordered_min
   : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
       (c : Ordered compare lt),
-      Monoid.Abelian (Option.adjoin (Ordered.min compare)) None
-      /\ Idempotent (Option.adjoin (Ordered.min compare))
+      Monoid.Abelian (Option.adjoin (Ordered.comparison.min compare)) None
+      /\ Idempotent (Option.adjoin (Ordered.comparison.min compare))
   := fun (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
       (c : Ordered compare lt) .
       conjoin _, _.
@@ -796,8 +796,8 @@ Example types_all_delivers_option_adjoin_ordered_min
 Example types_all_delivers_option_adjoin_ordered_max
   : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
       (c : Ordered compare lt),
-      Monoid.Abelian (Option.adjoin (Ordered.max compare)) None
-      /\ Idempotent (Option.adjoin (Ordered.max compare))
+      Monoid.Abelian (Option.adjoin (Ordered.comparison.max compare)) None
+      /\ Idempotent (Option.adjoin (Ordered.comparison.max compare))
   := fun (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
       (c : Ordered compare lt) .
       conjoin _, _.
@@ -815,18 +815,18 @@ Example types_all_computes_option_adjoin
 Example types_all_delivers_ordered_min_max_lattice
   : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop),
       Ordered compare lt
-      -> Lattice (Closure.Reflexive lt) (Ordered.min compare) (Ordered.max compare)
+      -> Lattice (Closure.Reflexive lt) (Ordered.comparison.min compare) (Ordered.comparison.max compare)
   := fun (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
       (c : Ordered compare lt) .
       Ordered_min_max_lattice.
 
 Example types_all_delivers_nat0_lattice
   : forall (m : Nat0) (n : Nat0),
-      (m [= n)%lattice = (m <= n)%n0 /\ Nat0.min m (Nat0.max m n) = m
+      (m [= n)%lattice = (m <= n)%n0 /\ Ordered.min m (Ordered.max m n) = m
   := fun (m : Nat0) (n : Nat0) .
       conjoin
         (Identity.reflexivity (m <= n)%n0),
-        (Lattice.Law.equivalence.antisymmetry (Nat0.min m (Nat0.max m n)) m
+        (Lattice.Law.equivalence.antisymmetry (Ordered.min m (Ordered.max m n)) m
           (Lattice.Law.meeting.absorption m n)).
 
 Example types_all_delivers_nat0_lattice_divisibility
@@ -839,33 +839,33 @@ Example types_all_delivers_nat0_lattice_divisibility
 Example types_all_delivers_ordered_min_max_distributive_lattice
   : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop),
       Ordered compare lt
-      -> Lattice.Distributive (Closure.Reflexive lt) (Ordered.min compare) (Ordered.max compare)
+      -> Lattice.Distributive (Closure.Reflexive lt) (Ordered.comparison.min compare) (Ordered.comparison.max compare)
   := fun (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
       (c : Ordered compare lt) .
       _.
 
 Example types_all_delivers_nat0_min_max_bounded_below_lattice
-  : Lattice.Bounded.Below (Closure.Reflexive Nat0.LessThan) Nat0.min Nat0.max Nat0.Zero
+  : Lattice.Bounded.Below (Closure.Reflexive Nat0.LessThan) Ordered.min Ordered.max Nat0.Zero
   := _.
 
 Example types_all_delivers_nat0_lattice_bounded_below
-  : forall (n : Nat0), Nat0.max n Nat0.Zero = n
+  : forall (n : Nat0), Ordered.max n Nat0.Zero = n
   := fun (n : Nat0) .
-      Lattice.Law.equivalence.antisymmetry (Nat0.max n Nat0.Zero) n
+      Lattice.Law.equivalence.antisymmetry (Ordered.max n Nat0.Zero) n
         (Lattice.Bounded.Below.Law.joining.right.identity n).
 
 Example types_all_delivers_nat0_lattice_distributivity
   : forall (m : Nat0) (n : Nat0) (k : Nat0),
-      Nat0.min m (Nat0.max n k) = Nat0.max (Nat0.min m n) (Nat0.min m k)
+      Ordered.min m (Ordered.max n k) = Ordered.max (Ordered.min m n) (Ordered.min m k)
   := fun (m : Nat0) (n : Nat0) (k : Nat0) .
-      Lattice.Law.equivalence.antisymmetry (Nat0.min m (Nat0.max n k))
-        (Nat0.max (Nat0.min m n) (Nat0.min m k))
+      Lattice.Law.equivalence.antisymmetry (Ordered.min m (Ordered.max n k))
+        (Ordered.max (Ordered.min m n) (Ordered.min m k))
         (Lattice.Distributive.Law.meeting.left.distributivity.over.joining m n k).
 
 Example types_all_delivers_kleene3_lattice_meeting_right_identity
-  : forall (v : Kleene3), Kleene3.min v Kleene3.true = v
+  : forall (v : Kleene3), Ordered.min v Kleene3.true = v
   := fun (v : Kleene3) .
-      Lattice.Law.equivalence.antisymmetry (Kleene3.min v Kleene3.true) v
+      Lattice.Law.equivalence.antisymmetry (Ordered.min v Kleene3.true) v
         (Lattice.Bounded.Above.Law.meeting.right.identity v).
 
 Example types_all_delivers_nat0_lattice_divisibility_bounded
@@ -895,23 +895,23 @@ Example types_all_delivers_nat0_lattice_divisibility_distributive
             (D := Nat0.Law.lattice.divisibility.distributive) a b c)).
 
 Example types_all_delivers_nat_min_idempotent
-  : forall (n : Nat), Nat.min n n = n
+  : forall (n : Nat), Ordered.min n n = n
   := Idempotent.idempotence.
 
 Example types_all_delivers_nat0_max_idempotent
-  : forall (n : Nat0), Nat0.max n n = n
+  : forall (n : Nat0), Ordered.max n n = n
   := Idempotent.idempotence.
 
 Example types_all_delivers_nat_fast_min_idempotent
-  : forall (p : Nat.Fast), Nat.Fast.min p p = p
+  : forall (p : Nat.Fast), Ordered.min p p = p
   := Idempotent.idempotence.
 
 Example types_all_delivers_nat0_fast_max_idempotent
-  : forall (n : Nat0.Fast), Nat0.Fast.max n n = n
+  : forall (n : Nat0.Fast), Ordered.max n n = n
   := Idempotent.idempotence.
 
 Example types_all_delivers_integer_min_idempotent
-  : forall (x : Integer), Integer.min x x = x
+  : forall (x : Integer), Ordered.min x x = x
   := Idempotent.idempotence.
 
 Example types_all_delivers_bool_and_idempotent
@@ -1017,7 +1017,7 @@ Example types_all_delivers_kleene3_weak_all_information_monotonicity
   := @Kleene3.Weak.Law.all.information.monotonicity.
 
 Example types_all_computes_power_nat
-  : Power.nat Nat.max 5%n 3%n = 3%n
+  : Power.nat Ordered.max 5%n 3%n = 3%n
   := Identity.reflexivity _.
 
 Example types_all_computes_power_nat0
@@ -1284,109 +1284,107 @@ Example types_all_delivers_ordered_specification
       Ordered.specification.
 
 Example types_all_delivers_ordered_antisymmetry
-  : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
-      (c : Ordered compare lt) (m : A) (n : A),
-      compare m n = Comparison.transpose (compare n m)
-  := fun (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
-      (c : Ordered compare lt) .
-      Ordered.antisymmetry.
+  : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) (m : A) (n : A),
+      Ordered.compare m n = Comparison.transpose (Ordered.compare n m)
+  := fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) .
+      Ordered.Law.comparison.antisymmetry.
 
 Example types_all_delivers_ordered_strict_transposition
   : forall (m : Nat) (n : Nat),
-      Ordered.greater_than Nat.compare m n = Ordered.less_than Nat.compare n m
+      Ordered.greater_than m n = Ordered.less_than n m
   := Ordered.Law.order.strict.transposition.
 
 Example types_all_delivers_ordered_transposition
   : forall (m : Nat) (n : Nat),
-      Ordered.greater_than_or_equal_to Nat.compare m n = Ordered.less_than_or_equal_to Nat.compare n m
+      Ordered.greater_than_or_equal_to m n = Ordered.less_than_or_equal_to n m
   := Ordered.Law.order.transposition.
 
 Example types_all_computes_ordered_greater_than
-  : Nat0.greater_than (Nat0.Positive (Nat.Successor Nat.One)) (Nat0.Positive Nat.One) = true
+  : Ordered.greater_than (Nat0.Positive (Nat.Successor Nat.One)) (Nat0.Positive Nat.One) = true
   := Identity.reflexivity _.
 
 Example types_all_computes_ordered_greater_than_refusal
-  : Nat0.greater_than Nat0.Zero Nat0.Zero = false
+  : Ordered.greater_than Nat0.Zero Nat0.Zero = false
   := Identity.reflexivity _.
 
 Example types_all_computes_ordered_greater_than_or_equal_to
-  : Nat0.greater_than_or_equal_to Nat0.Zero Nat0.Zero = true
+  : Ordered.greater_than_or_equal_to Nat0.Zero Nat0.Zero = true
   := Identity.reflexivity _.
 
 Example types_all_computes_ordered_greater_than_or_equal_to_refusal
-  : Nat0.greater_than_or_equal_to Nat0.Zero (Nat0.Positive Nat.One) = false
+  : Ordered.greater_than_or_equal_to Nat0.Zero (Nat0.Positive Nat.One) = false
   := Identity.reflexivity _.
 
 Example types_all_delivers_nat_tests
   : forall (m : Nat) (n : Nat),
-      Nat.greater_than m n = Nat.less_than n m
-      /\ Nat.greater_than_or_equal_to m n = Nat.less_than_or_equal_to n m
+      Ordered.greater_than m n = Ordered.less_than n m
+      /\ Ordered.greater_than_or_equal_to m n = Ordered.less_than_or_equal_to n m
   := fun (m : Nat) (n : Nat) .
       conjoin (Ordered.Law.order.strict.transposition m n), (Ordered.Law.order.transposition m n).
 
 Example types_all_delivers_nat0_tests
   : forall (m : Nat0) (n : Nat0),
-      Nat0.greater_than m n = Nat0.less_than n m
-      /\ Nat0.greater_than_or_equal_to m n = Nat0.less_than_or_equal_to n m
+      Ordered.greater_than m n = Ordered.less_than n m
+      /\ Ordered.greater_than_or_equal_to m n = Ordered.less_than_or_equal_to n m
   := fun (m : Nat0) (n : Nat0) .
       conjoin (Ordered.Law.order.strict.transposition m n), (Ordered.Law.order.transposition m n).
 
 Example types_all_delivers_integer_tests
   : forall (m : Integer) (n : Integer),
-      Integer.greater_than m n = Integer.less_than n m
-      /\ Integer.greater_than_or_equal_to m n = Integer.less_than_or_equal_to n m
+      Ordered.greater_than m n = Ordered.less_than n m
+      /\ Ordered.greater_than_or_equal_to m n = Ordered.less_than_or_equal_to n m
   := fun (m : Integer) (n : Integer) .
       conjoin (Ordered.Law.order.strict.transposition m n), (Ordered.Law.order.transposition m n).
 
 Example types_all_delivers_rational_tests
   : forall (m : Rational) (n : Rational),
-      Rational.greater_than m n = Rational.less_than n m
-      /\ Rational.greater_than_or_equal_to m n = Rational.less_than_or_equal_to n m
+      Ordered.greater_than m n = Ordered.less_than n m
+      /\ Ordered.greater_than_or_equal_to m n = Ordered.less_than_or_equal_to n m
   := fun (m : Rational) (n : Rational) .
       conjoin (Ordered.Law.order.strict.transposition m n), (Ordered.Law.order.transposition m n).
 
 Example types_all_delivers_nat_fast_tests
   : forall (m : Nat.Fast) (n : Nat.Fast),
-      Nat.Fast.greater_than m n = Nat.Fast.less_than n m
-      /\ Nat.Fast.greater_than_or_equal_to m n = Nat.Fast.less_than_or_equal_to n m
+      Ordered.greater_than m n = Ordered.less_than n m
+      /\ Ordered.greater_than_or_equal_to m n = Ordered.less_than_or_equal_to n m
   := fun (m : Nat.Fast) (n : Nat.Fast) .
       conjoin (Ordered.Law.order.strict.transposition m n), (Ordered.Law.order.transposition m n).
 
 Example types_all_delivers_nat0_fast_tests
   : forall (m : Nat0.Fast) (n : Nat0.Fast),
-      Nat0.Fast.greater_than m n = Nat0.Fast.less_than n m
-      /\ Nat0.Fast.greater_than_or_equal_to m n = Nat0.Fast.less_than_or_equal_to n m
+      Ordered.greater_than m n = Ordered.less_than n m
+      /\ Ordered.greater_than_or_equal_to m n = Ordered.less_than_or_equal_to n m
   := fun (m : Nat0.Fast) (n : Nat0.Fast) .
       conjoin (Ordered.Law.order.strict.transposition m n), (Ordered.Law.order.transposition m n).
 
 Example types_all_delivers_bin_signed_tests
   : forall (m : Bin.Signed) (n : Bin.Signed),
-      Bin.Signed.greater_than m n = Bin.Signed.less_than n m
-      /\ Bin.Signed.greater_than_or_equal_to m n = Bin.Signed.less_than_or_equal_to n m
+      Ordered.greater_than m n = Ordered.less_than n m
+      /\ Ordered.greater_than_or_equal_to m n = Ordered.less_than_or_equal_to n m
   := fun (m : Bin.Signed) (n : Bin.Signed) .
       conjoin (Ordered.Law.order.strict.transposition m n), (Ordered.Law.order.transposition m n).
 
 Example types_all_delivers_kleene3_tests
   : forall (m : Kleene3) (n : Kleene3),
-      Kleene3.greater_than m n = Kleene3.less_than n m
-      /\ Kleene3.greater_than_or_equal_to m n = Kleene3.less_than_or_equal_to n m
+      Ordered.greater_than m n = Ordered.less_than n m
+      /\ Ordered.greater_than_or_equal_to m n = Ordered.less_than_or_equal_to n m
   := fun (m : Kleene3) (n : Kleene3) .
       conjoin (Ordered.Law.order.strict.transposition m n), (Ordered.Law.order.transposition m n).
 
 Example types_all_delivers_rational_equal_to_min_max
   : forall (m : Rational) (n : Rational),
-      (Rational.equal_to m n = true <-> m = n)
-      /\ Rational.min m n = Rational.min n m /\ Rational.max m n = Rational.max n m
+      (Comparable.equal_to m n = true <-> m = n)
+      /\ Ordered.min m n = Ordered.min n m /\ Ordered.max m n = Ordered.max n m
   := fun (m : Rational) (n : Rational) .
-      conjoin (Ordered.Law.comparison.equality.reflection m n),
+      conjoin (Comparable.reflection m n),
         (conjoin (Ordered.Law.minimum.commutativity m n), (Ordered.Law.maximum.commutativity m n)).
 
 Example types_all_delivers_kleene3_equal_to_min_max
   : forall (m : Kleene3) (n : Kleene3),
-      (Kleene3.equal_to m n = true <-> m = n)
-      /\ Kleene3.min m n = Kleene3.min n m /\ Kleene3.max m n = Kleene3.max n m
+      (Comparable.equal_to m n = true <-> m = n)
+      /\ Ordered.min m n = Ordered.min n m /\ Ordered.max m n = Ordered.max n m
   := fun (m : Kleene3) (n : Kleene3) .
-      conjoin (Ordered.Law.comparison.equality.reflection m n),
+      conjoin (Comparable.reflection m n),
         (conjoin (Ordered.Law.minimum.commutativity m n), (Ordered.Law.maximum.commutativity m n)).
 
 Example types_all_delivers_comparable_reflection

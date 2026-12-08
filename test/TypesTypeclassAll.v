@@ -24,7 +24,7 @@ Example types_typeclass_all_delivers_comparison_reflection
       (C : Ordered compare lt) (m : A) (n : A),
       Ordered.equal_to compare m n = true <-> m = n
   := fun (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
-      (C : Ordered compare lt) . Ordered.Law.comparison.equality.reflection.
+      (C : Ordered compare lt) . Comparable.reflection.
 
 Example types_typeclass_all_computes_nat0_equal_to
   : Ordered.equal_to Nat0.compare Nat0.Zero Nat0.Zero = true

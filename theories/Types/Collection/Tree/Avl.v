@@ -81,7 +81,7 @@ Definition height := fun {A : Type} (t : Avl A) .
 (* Tree.Avl.node *)
 (* [forall {A : Type}, Avl A -> A -> Avl A -> Avl A] *)
 Definition node := fun {A : Type} (l : Avl A) (a : A) (r : Avl A) .
-  Tree.Avl.Node l a r (++ (Nat0.Fast.max (height l) (height r))).
+  Tree.Avl.Node l a r (++ (Ordered.max (height l) (height r))).
 
 Module convert. (* Tree.Avl.convert *)
 
@@ -117,7 +117,7 @@ Definition Contains := fun {A : Type} (a : A) (t : Avl A) .
 Fixpoint Measured {A : Type} (t : Avl A) : Prop :=
   match t with
   | Tree.Avl.Leaf         => Verum
-  | Tree.Avl.Node l _ r h => h = ++ (Nat0.Fast.max (height l) (height r)) /\ Measured l /\ Measured r
+  | Tree.Avl.Node l _ r h => h = ++ (Ordered.max (height l) (height r)) /\ Measured l /\ Measured r
   end.
 
 (* At each node the heights of the two subtrees are equal or one apart. Each
@@ -153,7 +153,7 @@ Fixpoint measured {A : Type} (t : Avl A) : Bool :=
   | Tree.Avl.Leaf         => true
   | Tree.Avl.Node l _ r h =>
       Bool.and
-        (Nat0.Fast.equal_to h (++ (Nat0.Fast.max (height l) (height r))))
+        (Comparable.equal_to h (++ (Ordered.max (height l) (height r))))
         (Bool.and (measured l) (measured r))
   end.
 
@@ -166,8 +166,8 @@ Fixpoint balanced {A : Type} (t : Avl A) : Bool :=
   | Tree.Avl.Node l _ r _ =>
       Bool.and
         (Bool.or
-          (Nat0.Fast.equal_to (height l) (height r))
-          (Bool.or (Nat0.Fast.equal_to (height l) (++ (height r))) (Nat0.Fast.equal_to (height r) (++ (height l)))))
+          (Comparable.equal_to (height l) (height r))
+          (Bool.or (Comparable.equal_to (height l) (++ (height r))) (Comparable.equal_to (height r) (++ (height l)))))
         (Bool.and (balanced l) (balanced r))
   end.
 
@@ -217,7 +217,7 @@ Definition equal_to := fun {A : Type} (tester : A -> A -> Bool) .
     match t, u with
     | Leaf,             Leaf             => true
     | Node l1 a1 r1 h1, Node l2 a2 r2 h2 =>
-        (go l1 l2 && (tester a1 a2 && (go r1 r2 && Nat0.Fast.equal_to h1 h2)))%bool
+        (go l1 l2 && (tester a1 a2 && (go r1 r2 && Comparable.equal_to h1 h2)))%bool
     | _,                _                => false
     end.
 
@@ -234,7 +234,7 @@ Definition right := fun {A : Type} (l : Avl A) (a : A) (r : Avl A) .
   match l with
   | Tree.Avl.Leaf           => node l a r
   | Tree.Avl.Node ll b lr _ =>
-      match Nat0.Fast.equal_to (height lr) (++ (height ll)) with
+      match Comparable.equal_to (height lr) (++ (height ll)) with
       | true  =>
           match lr with
           | Tree.Avl.Leaf             => node l a r
@@ -251,7 +251,7 @@ Definition left := fun {A : Type} (l : Avl A) (a : A) (r : Avl A) .
   match r with
   | Tree.Avl.Leaf           => node l a r
   | Tree.Avl.Node rl b rr _ =>
-      match Nat0.Fast.equal_to (height rl) (++ (height rr)) with
+      match Comparable.equal_to (height rl) (++ (height rr)) with
       | true  =>
           match rl with
           | Tree.Avl.Leaf             => node l a r
@@ -269,10 +269,10 @@ End rotate. (* Tree.Avl.rotate *)
 (* Tree.Avl.balance *)
 (* [forall {A : Type}, Avl A -> A -> Avl A -> Avl A] *)
 Definition balance := fun {A : Type} (l : Avl A) (a : A) (r : Avl A) .
-  match Nat0.Fast.equal_to (height l) (++ (++ (height r))) with
+  match Comparable.equal_to (height l) (++ (++ (height r))) with
   | true  => rotate.right l a r
   | false =>
-      match Nat0.Fast.equal_to (height r) (++ (++ (height l))) with
+      match Comparable.equal_to (height r) (++ (++ (height l))) with
       | true  => rotate.left l a r
       | false => node l a r
       end
@@ -562,9 +562,9 @@ Proof.
   - simpl in |- *.
     let proof q
       := Biconditional.Law.transitivity
-          (Assert.Law.specification (Nat0.Fast.equal_to &h (++ (Nat0.Fast.max (height &l) (height &r)))))
-          (Ordered.Law.comparison.equality.reflection
-            &h (++ (Nat0.Fast.max (height &l) (height &r)))).
+          (Assert.Law.specification (Comparable.equal_to &h (++ (Ordered.max (height &l) (height &r)))))
+          (Comparable.reflection
+            &h (++ (Ordered.max (height &l) (height &r)))).
     divide et impera.
     + intro w.
       modus aequans (Assert.Law.conjunction _ _), &w |- w1.
@@ -601,13 +601,13 @@ Theorem reflection
 Proof.
   intros A t.
   lemma equation
-    : forall (m : Nat0.Fast) (n : Nat0.Fast), Assert (Nat0.Fast.equal_to m n) <-> m = n.
+    : forall (m : Nat0.Fast) (n : Nat0.Fast), Assert (Comparable.equal_to m n) <-> m = n.
   {
     intros m n.
     let proof facto
       := Biconditional.Law.transitivity
-          (Assert.Law.specification (Nat0.Fast.equal_to &m &n))
-          (Ordered.Law.comparison.equality.reflection &m &n).
+          (Assert.Law.specification (Comparable.equal_to &m &n))
+          (Comparable.reflection &m &n).
     ipso facto.
   }
   match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
@@ -617,24 +617,24 @@ Proof.
     lemma rel
       : Assert
           (Bool.or
-            (Nat0.Fast.equal_to (height &l) (height &r))
+            (Comparable.equal_to (height &l) (height &r))
             (Bool.or
-              (Nat0.Fast.equal_to (height &l) (++ (height &r)))
-              (Nat0.Fast.equal_to (height &r) (++ (height &l)))))
+              (Comparable.equal_to (height &l) (++ (height &r)))
+              (Comparable.equal_to (height &r) (++ (height &l)))))
         <-> height &l = height &r
           \/ height &l = ++ (height &r)
           \/ height &r = ++ (height &l).
     {
       let proof d1
         := Assert.Law.disjunction
-            (Nat0.Fast.equal_to (height &l) (height &r))
+            (Comparable.equal_to (height &l) (height &r))
             (Bool.or
-              (Nat0.Fast.equal_to (height &l) (++ (height &r)))
-              (Nat0.Fast.equal_to (height &r) (++ (height &l)))).
+              (Comparable.equal_to (height &l) (++ (height &r)))
+              (Comparable.equal_to (height &r) (++ (height &l)))).
       let proof d2
         := Assert.Law.disjunction
-            (Nat0.Fast.equal_to (height &l) (++ (height &r)))
-            (Nat0.Fast.equal_to (height &r) (++ (height &l))).
+            (Comparable.equal_to (height &l) (++ (height &r)))
+            (Comparable.equal_to (height &r) (++ (height &l))).
       divide et impera.
       - intro w.
         modus aequans &d1, &w |- w1.
@@ -689,7 +689,7 @@ Module order. (* Tree.Avl.Law.order *)
 (* Tree.Avl.Law.order.reflection *)
 Theorem reflection
   : forall {A : Type} {compare : A -> A -> Comparison} {lt : A -> A -> Prop},
-      Ordered.T compare lt ->
+      Ordered.Ordered compare lt ->
       forall (t : Avl A), Assert (test.ordered compare t) <-> Ordered lt t.
 Proof.
   intros A compare lt C t.
@@ -706,7 +706,7 @@ Module validity. (* Tree.Avl.Law.validity *)
 (* Tree.Avl.Law.validity.reflection *)
 Theorem reflection
   : forall {A : Type} {compare : A -> A -> Comparison} {lt : A -> A -> Prop},
-      Ordered.T compare lt ->
+      Ordered.Ordered compare lt ->
       forall (t : Avl A),
         Assert (test.valid compare t) <-> Measured t /\ Balanced t /\ Ordered lt t.
 Proof.
@@ -745,7 +745,7 @@ Module search. (* Tree.Avl.Law.search *)
 (* Tree.Avl.Law.search.specification *)
 Theorem specification
   : forall {A : Type} {compare : A -> A -> Comparison} {lt : A -> A -> Prop},
-      Ordered.T compare lt ->
+      Ordered.Ordered compare lt ->
       forall (a : A) (t : Avl A),
         Ordered lt t -> (test.member compare a t = true <-> Tree.Binary.Contains a (convert.into.tree t)).
 Proof.
@@ -823,7 +823,7 @@ Qed.
 
 (* Tree.Avl.Law.maximum_incrementation_left *)
 Local Lemma maximum_incrementation_left
-  : forall (n : Nat0.Fast), Nat0.Fast.max (++ n) n = ++ n.
+  : forall (n : Nat0.Fast), Ordered.max (++ n) n = ++ n.
 Proof.
   intros n.
   lemma r : Closure.Reflexive Nat0.Fast.LessThan &n (++ &n).
@@ -836,7 +836,7 @@ Qed.
 
 (* Tree.Avl.Law.maximum_incrementation_right *)
 Local Lemma maximum_incrementation_right
-  : forall (n : Nat0.Fast), Nat0.Fast.max n (++ n) = ++ n.
+  : forall (n : Nat0.Fast), Ordered.max n (++ n) = ++ n.
 Proof.
   intros n.
   leibniz (Ordered.Law.maximum.commutativity &n (++ &n)) in |- *.
@@ -860,7 +860,7 @@ Proof.
   intros A l a r.
   simpl rotate.right in |- *.
   match &l with | Leaf | Node ll c lr hl end; try? [quod idem est].
-  match (Nat0.Fast.equal_to (height &lr) (++ (height &ll))) with | | end |- t.
+  match (Comparable.equal_to (height &lr) (++ (height &ll))) with | | end |- t.
   - match &lr with | Leaf | Node lrl d lrr hlr end; try? [quod idem est].
     simpl node in |- *.
     simpl in |- *.
@@ -954,7 +954,7 @@ Proof.
     match &ordl with | cll c1 end.
     match &c1 with | clr c2 end.
     match &c2 with | oll olr end.
-    match (Nat0.Fast.equal_to (height &lr) (++ (height &ll))) with | | end |- t.
+    match (Comparable.equal_to (height &lr) (++ (height &ll))) with | | end |- t.
     + match &lr with | Leaf | Node lrl d lrr hlr end.
       * ipso &o.
       * simpl in &blr.
@@ -1005,7 +1005,7 @@ Proof.
   - let proof ml0 := simpl &ml.
     match &ml0 with | _ ml' end.
     match &ml' with | mll mlr end.
-    match (Nat0.Fast.equal_to (height &lr) (++ (height &ll))) with | | end |- t.
+    match (Comparable.equal_to (height &lr) (++ (height &ll))) with | | end |- t.
     + match &lr with | Leaf | Node lrl c lrr hlr end.
       * ipso (construction.measurement _ _ _ &ml &mr).
       * let proof mlr0 := simpl &mlr.
@@ -1045,9 +1045,9 @@ Proof.
     (* The subtrees of [l] are equally high: a single rotation. *)
     + leibniz <- &e in &mx.
       leibniz (Ordered.Law.maximum.idempotence (height &ll)) in &mx.
-      match (Nat0.Fast.equal_to (height &lr) (++ (height &ll))) with | | end |- t.
+      match (Comparable.equal_to (height &lr) (++ (height &ll))) with | | end |- t.
       * modus aequans
-          (Ordered.Law.comparison.equality.reflection (height &lr) (++ (height &ll))), &t
+          (Comparable.reflection (height &lr) (++ (height &ll))), &t
           |- e'.
         leibniz <- &e in &e'.
         ex (order_strict_distinction _ _ (incrementation_order_extensivity _) &e') quodlibet.
@@ -1067,10 +1067,10 @@ Proof.
           (maximum_incrementation_left (height &lr))
           in &mx.
         let proof mx2 := incrementation_injectivity _ _ &mx.
-        match (Nat0.Fast.equal_to (height &lr) (++ (height &ll))) with | | end |- t.
+        match (Comparable.equal_to (height &lr) (++ (height &ll))) with | | end |- t.
         --
           modus aequans
-          (Ordered.Law.comparison.equality.reflection (height &lr) (++ (height &ll))), &t
+          (Comparable.reflection (height &lr) (++ (height &ll))), &t
           |- e'.
           leibniz &e in &e'.
           ex (order_strict_distinction _ _ (incrementation_order_twice _) &e') quodlibet.
@@ -1091,7 +1091,7 @@ Proof.
           (maximum_incrementation_left (height &ll))
           in &mx.
         let proof mx2 := incrementation_injectivity _ _ &mx.
-        match (Nat0.Fast.equal_to (height &lr) (++ (height &ll))) with | | end |- t.
+        match (Comparable.equal_to (height &lr) (++ (height &ll))) with | | end |- t.
         --
           match &lr with | Leaf | Node lrl c lrr hlr end.
           ++ ex (order_strict_distinction _ _ (incrementation_order_positivity _) &e) quodlibet.
@@ -1162,7 +1162,7 @@ Proof.
                         (conjoin (disjoin (refl _), _), (conjoin &blrr, &br)))).
         --
           modus aequans
-          (Ordered.Law.comparison.equality.reflection (height &lr) (++ (height &ll))), &e
+          (Comparable.reflection (height &lr) (++ (height &ll))), &e
           |- t'.
           leibniz &t' in &t.
           ex &t quodlibet.
@@ -1193,9 +1193,9 @@ Proof.
     match &rel with | e | rel' end.
     + leibniz <- &e in &mx.
       leibniz (Ordered.Law.maximum.idempotence (height &ll)) in &mx.
-      match (Nat0.Fast.equal_to (height &lr) (++ (height &ll))) with | | end |- t.
+      match (Comparable.equal_to (height &lr) (++ (height &ll))) with | | end |- t.
       * modus aequans
-          (Ordered.Law.comparison.equality.reflection (height &lr) (++ (height &ll))), &t
+          (Comparable.reflection (height &lr) (++ (height &ll))), &t
           |- e'.
         leibniz <- &e in &e'.
         ex (order_strict_distinction _ _ (incrementation_order_extensivity _) &e') quodlibet.
@@ -1215,10 +1215,10 @@ Proof.
           (maximum_incrementation_left (height &lr))
           in &mx.
         let proof mx2 := incrementation_injectivity _ _ &mx.
-        match (Nat0.Fast.equal_to (height &lr) (++ (height &ll))) with | | end |- t.
+        match (Comparable.equal_to (height &lr) (++ (height &ll))) with | | end |- t.
         --
           modus aequans
-          (Ordered.Law.comparison.equality.reflection (height &lr) (++ (height &ll))), &t
+          (Comparable.reflection (height &lr) (++ (height &ll))), &t
           |- e'.
           leibniz &e in &e'.
           ex (order_strict_distinction _ _ (incrementation_order_twice _) &e') quodlibet.
@@ -1238,7 +1238,7 @@ Proof.
           (maximum_incrementation_left (height &ll))
           in &mx.
         let proof mx2 := incrementation_injectivity _ _ &mx.
-        match (Nat0.Fast.equal_to (height &lr) (++ (height &ll))) with | | end |- t.
+        match (Comparable.equal_to (height &lr) (++ (height &ll))) with | | end |- t.
         --
           match &lr with | Leaf | Node lrl c lrr hlr end.
           ++ ex (order_strict_distinction _ _ (incrementation_order_positivity _) &e) quodlibet.
@@ -1300,7 +1300,7 @@ Proof.
                   ipso (disjoin (refl _), _).
         --
           modus aequans
-          (Ordered.Law.comparison.equality.reflection (height &lr) (++ (height &ll))), &e
+          (Comparable.reflection (height &lr) (++ (height &ll))), &e
           |- t'.
           leibniz &t' in &t.
           ex &t quodlibet.
@@ -1319,7 +1319,7 @@ Proof.
   intros A l a r.
   simpl rotate.left in |- *.
   match &r with | Leaf | Node rl c rr hr end; try? [quod idem est].
-  match (Nat0.Fast.equal_to (height &rl) (++ (height &rr))) with | | end |- t.
+  match (Comparable.equal_to (height &rl) (++ (height &rr))) with | | end |- t.
   - match &rl with | Leaf | Node rll d rlr hrl end; try? [quod idem est].
     simpl node in |- *.
     simpl in |- *.
@@ -1400,7 +1400,7 @@ Proof.
     match &ordr with | crl c1 end.
     match &c1 with | crr c2 end.
     match &c2 with | orl orr end.
-    match (Nat0.Fast.equal_to (height &rl) (++ (height &rr))) with | | end |- t.
+    match (Comparable.equal_to (height &rl) (++ (height &rr))) with | | end |- t.
     + match &rl with | Leaf | Node rll d rlr hrl end.
       * ipso &o.
       * simpl in &arl.
@@ -1451,7 +1451,7 @@ Proof.
   - let proof mr0 := simpl &mr.
     match &mr0 with | _ mr' end.
     match &mr' with | mrl mrr end.
-    match (Nat0.Fast.equal_to (height &rl) (++ (height &rr))) with | | end |- t.
+    match (Comparable.equal_to (height &rl) (++ (height &rr))) with | | end |- t.
     + match &rl with | Leaf | Node rll c rlr hrl end.
       * ipso (construction.measurement _ _ _ &ml &mr).
       * let proof mrl0 := simpl &mrl.
@@ -1487,9 +1487,9 @@ Proof.
     (* The subtrees of [r] are equally high: a single rotation. *)
     + leibniz &e in &mx.
       leibniz (Ordered.Law.maximum.idempotence (height &rr)) in &mx.
-      match (Nat0.Fast.equal_to (height &rl) (++ (height &rr))) with | | end |- t.
+      match (Comparable.equal_to (height &rl) (++ (height &rr))) with | | end |- t.
       * modus aequans
-          (Ordered.Law.comparison.equality.reflection (height &rl) (++ (height &rr))), &t
+          (Comparable.reflection (height &rl) (++ (height &rr))), &t
           |- e'.
         leibniz &e in &e'.
         ex (order_strict_distinction _ _ (incrementation_order_extensivity _) &e') quodlibet.
@@ -1511,7 +1511,7 @@ Proof.
           (maximum_incrementation_left (height &rr))
           in &mx.
         let proof mx2 := incrementation_injectivity _ _ &mx.
-        match (Nat0.Fast.equal_to (height &rl) (++ (height &rr))) with | | end |- t.
+        match (Comparable.equal_to (height &rl) (++ (height &rr))) with | | end |- t.
         --
           match &rl with | Leaf | Node rll c rlr hrl end.
           ++ ex (order_strict_distinction _ _ (incrementation_order_positivity _) &e) quodlibet.
@@ -1582,7 +1582,7 @@ Proof.
                         (conjoin (disjoin (refl _), _), (conjoin &brlr, &brr)))).
         --
           modus aequans
-          (Ordered.Law.comparison.equality.reflection (height &rl) (++ (height &rr))), &e
+          (Comparable.reflection (height &rl) (++ (height &rr))), &e
           |- t'.
           leibniz &t' in &t.
           ex &t quodlibet.
@@ -1593,10 +1593,10 @@ Proof.
           (maximum_incrementation_left (height &rl))
           in &mx.
         let proof mx2 := incrementation_injectivity _ _ &mx.
-        match (Nat0.Fast.equal_to (height &rl) (++ (height &rr))) with | | end |- t.
+        match (Comparable.equal_to (height &rl) (++ (height &rr))) with | | end |- t.
         --
           modus aequans
-          (Ordered.Law.comparison.equality.reflection (height &rl) (++ (height &rr))), &t
+          (Comparable.reflection (height &rl) (++ (height &rr))), &t
           |- e'.
           leibniz &e in &e'.
           ex (order_strict_distinction _ _ (incrementation_order_twice _) &e') quodlibet.
@@ -1635,9 +1635,9 @@ Proof.
     match &rel with | e | rel' end.
     + leibniz &e in &mx.
       leibniz (Ordered.Law.maximum.idempotence (height &rr)) in &mx.
-      match (Nat0.Fast.equal_to (height &rl) (++ (height &rr))) with | | end |- t.
+      match (Comparable.equal_to (height &rl) (++ (height &rr))) with | | end |- t.
       * modus aequans
-          (Ordered.Law.comparison.equality.reflection (height &rl) (++ (height &rr))), &t
+          (Comparable.reflection (height &rl) (++ (height &rr))), &t
           |- e'.
         leibniz &e in &e'.
         ex (order_strict_distinction _ _ (incrementation_order_extensivity _) &e') quodlibet.
@@ -1657,7 +1657,7 @@ Proof.
           (maximum_incrementation_left (height &rr))
           in &mx.
         let proof mx2 := incrementation_injectivity _ _ &mx.
-        match (Nat0.Fast.equal_to (height &rl) (++ (height &rr))) with | | end |- t.
+        match (Comparable.equal_to (height &rl) (++ (height &rr))) with | | end |- t.
         --
           match &rl with | Leaf | Node rll c rlr hrl end.
           ++ ex (order_strict_distinction _ _ (incrementation_order_positivity _) &e) quodlibet.
@@ -1718,7 +1718,7 @@ Proof.
                   ipso (disjoin (refl _), _).
         --
           modus aequans
-          (Ordered.Law.comparison.equality.reflection (height &rl) (++ (height &rr))), &e
+          (Comparable.reflection (height &rl) (++ (height &rr))), &e
           |- t'.
           leibniz &t' in &t.
           ex &t quodlibet.
@@ -1728,10 +1728,10 @@ Proof.
           (maximum_incrementation_left (height &rl))
           in &mx.
         let proof mx2 := incrementation_injectivity _ _ &mx.
-        match (Nat0.Fast.equal_to (height &rl) (++ (height &rr))) with | | end |- t.
+        match (Comparable.equal_to (height &rl) (++ (height &rr))) with | | end |- t.
         --
           modus aequans
-          (Ordered.Law.comparison.equality.reflection (height &rl) (++ (height &rr))), &t
+          (Comparable.reflection (height &rl) (++ (height &rr))), &t
           |- e'.
           leibniz &e in &e'.
           ex (order_strict_distinction _ _ (incrementation_order_twice _) &e') quodlibet.
@@ -1761,9 +1761,9 @@ Theorem measurement
 Proof.
   intros A l a r ml mr.
   simpl balance in |- *.
-  match (Nat0.Fast.equal_to (height &l) (++ (++ (height &r)))) with | | end |- t1.
+  match (Comparable.equal_to (height &l) (++ (++ (height &r)))) with | | end |- t1.
   - ipso (rotation.right.measurement &l &a &r &ml &mr).
-  - match (Nat0.Fast.equal_to (height &r) (++ (++ (height &l)))) with | | end |- t2.
+  - match (Comparable.equal_to (height &r) (++ (++ (height &l)))) with | | end |- t2.
     + ipso (rotation.left.measurement &l &a &r &ml &mr).
     + ipso (construction.measurement &l &a &r &ml &mr).
 Qed.
@@ -1784,14 +1784,14 @@ Theorem balance
 Proof.
   intros A l a r ml mr bl br near.
   simpl balance in |- *.
-  match (Nat0.Fast.equal_to (height &l) (++ (++ (height &r)))) with | | end |- t1.
+  match (Comparable.equal_to (height &l) (++ (++ (height &r)))) with | | end |- t1.
   - modus aequans
-      (Ordered.Law.comparison.equality.reflection (height &l) (++ (++ (height &r)))), &t1
+      (Comparable.reflection (height &l) (++ (++ (height &r)))), &t1
       |- e.
     ipso (rotation.right.balance &l &a &r &ml &bl &br &e).
-  - match (Nat0.Fast.equal_to (height &r) (++ (++ (height &l)))) with | | end |- t2.
+  - match (Comparable.equal_to (height &r) (++ (++ (height &l)))) with | | end |- t2.
     + modus aequans
-        (Ordered.Law.comparison.equality.reflection (height &r) (++ (++ (height &l)))), &t2
+        (Comparable.reflection (height &r) (++ (++ (height &l)))), &t2
         |- e.
       ipso (rotation.left.balance &l &a &r &mr &bl &br &e).
     + lemma rel
@@ -1806,7 +1806,7 @@ Proof.
             * match &n3 with | e | e end.
               --
                 modus aequans
-                (Ordered.Law.comparison.equality.reflection
+                (Comparable.reflection
                   (height &l) (++ (++ (height &r)))),
                 &e
                 |- t.
@@ -1814,7 +1814,7 @@ Proof.
                 ex &t1 quodlibet.
               --
                 modus aequans
-                (Ordered.Law.comparison.equality.reflection
+                (Comparable.reflection
                   (height &r) (++ (++ (height &l)))),
                 &e
                 |- t.
@@ -1834,9 +1834,9 @@ Theorem membership
 Proof.
   intros A l a r b.
   simpl Tree.Avl.balance in |- *.
-  match (Nat0.Fast.equal_to (height &l) (++ (++ (height &r)))) with | | end |- t1.
+  match (Comparable.equal_to (height &l) (++ (++ (height &r)))) with | | end |- t1.
   - ipso (rotation.right.membership &l &a &r &b).
-  - match (Nat0.Fast.equal_to (height &r) (++ (++ (height &l)))) with | | end |- t2.
+  - match (Comparable.equal_to (height &r) (++ (++ (height &l)))) with | | end |- t2.
     + ipso (rotation.left.membership &l &a &r &b).
     + ipso (Biconditional.Law.reflexivity _).
 Qed.
@@ -1850,9 +1850,9 @@ Theorem order
 Proof.
   intros A lt tr l a r o.
   simpl Tree.Avl.balance in |- *.
-  match (Nat0.Fast.equal_to (height &l) (++ (++ (height &r)))) with | | end |- t1.
+  match (Comparable.equal_to (height &l) (++ (++ (height &r)))) with | | end |- t1.
   - ipso (rotation.right.order &tr &l &a &r &o).
-  - match (Nat0.Fast.equal_to (height &r) (++ (++ (height &l)))) with | | end |- t2.
+  - match (Comparable.equal_to (height &r) (++ (++ (height &l)))) with | | end |- t2.
     + ipso (rotation.left.order &tr &l &a &r &o).
     + ipso &o.
 Qed.
@@ -1864,9 +1864,9 @@ Theorem size
 Proof.
   intros A l a r.
   simpl Tree.Avl.balance in |- *.
-  match (Nat0.Fast.equal_to (height &l) (++ (++ (height &r)))) with | | end |- t1.
+  match (Comparable.equal_to (height &l) (++ (++ (height &r)))) with | | end |- t1.
   - ipso (rotation.right.size &l &a &r).
-  - match (Nat0.Fast.equal_to (height &r) (++ (++ (height &l)))) with | | end |- t2;
+  - match (Comparable.equal_to (height &r) (++ (++ (height &l)))) with | | end |- t2;
       try? [quod idem est].
     ipso (rotation.left.size &l &a &r).
 Qed.
@@ -1883,14 +1883,14 @@ Lemma left
       Measured r -> Balanced r ->
       h = height r \/ h = ++ (height r) \/ height r = ++ h ->
       height l = h \/ ++ (height l) = h ->
-      height (Tree.Avl.balance l a r) = ++ (Nat0.Fast.max h (height r))
-      \/ ++ (height (Tree.Avl.balance l a r)) = ++ (Nat0.Fast.max h (height r)).
+      height (Tree.Avl.balance l a r) = ++ (Ordered.max h (height r))
+      \/ ++ (height (Tree.Avl.balance l a r)) = ++ (Ordered.max h (height r)).
 Proof.
   intros A l a r h mr br rel g.
   simpl Tree.Avl.balance in |- *.
-  match (Nat0.Fast.equal_to (height &l) (++ (++ (height &r)))) with | | end |- t1.
+  match (Comparable.equal_to (height &l) (++ (++ (height &r)))) with | | end |- t1.
   - modus aequans
-      (Ordered.Law.comparison.equality.reflection (height &l) (++ (++ (height &r)))), &t1
+      (Comparable.reflection (height &l) (++ (++ (height &r)))), &t1
       |- e1.
     match &rel with | q | rel' end.
     + match &g with | k | k end.
@@ -1923,9 +1923,9 @@ Proof.
                 (incrementation_order_thrice _))
               &e1)
             quodlibet.
-  - match (Nat0.Fast.equal_to (height &r) (++ (++ (height &l)))) with | | end |- t2.
+  - match (Comparable.equal_to (height &r) (++ (++ (height &l)))) with | | end |- t2.
     + modus aequans
-        (Ordered.Law.comparison.equality.reflection (height &r) (++ (++ (height &l)))), &t2
+        (Comparable.reflection (height &r) (++ (++ (height &l)))), &t2
         |- e2.
       match &rel with | q | rel' end.
       * match &g with | k | k end.
@@ -2000,7 +2000,7 @@ Proof.
           ++
             leibniz (symm &k) in &q.
             modus aequans
-              (Ordered.Law.comparison.equality.reflection (height &r) (++ (++ (height &l)))),
+              (Comparable.reflection (height &r) (++ (++ (height &l)))),
               &q
               |- t.
             leibniz &t in &t2.
@@ -2014,14 +2014,14 @@ Lemma right
       Measured l -> Balanced l ->
       height l = h \/ height l = ++ h \/ h = ++ (height l) ->
       height r = h \/ ++ (height r) = h ->
-      height (Tree.Avl.balance l a r) = ++ (Nat0.Fast.max (height l) h)
-      \/ ++ (height (Tree.Avl.balance l a r)) = ++ (Nat0.Fast.max (height l) h).
+      height (Tree.Avl.balance l a r) = ++ (Ordered.max (height l) h)
+      \/ ++ (height (Tree.Avl.balance l a r)) = ++ (Ordered.max (height l) h).
 Proof.
   intros A l a r h ml bl rel g.
   simpl Tree.Avl.balance in |- *.
-  match (Nat0.Fast.equal_to (height &l) (++ (++ (height &r)))) with | | end |- t1.
+  match (Comparable.equal_to (height &l) (++ (++ (height &r)))) with | | end |- t1.
   - modus aequans
-      (Ordered.Law.comparison.equality.reflection (height &l) (++ (++ (height &r)))), &t1
+      (Comparable.reflection (height &l) (++ (++ (height &r)))), &t1
       |- e1.
     match &rel with | q | rel' end.
     + match &g with | k | k end.
@@ -2055,9 +2055,9 @@ Proof.
           let proof yl := incrementation_injectivity _ _ (trans &k, &q).
           leibniz &yl in &e1.
           ex (order_strict_distinction _ _ (incrementation_order_twice _) &e1) quodlibet.
-  - match (Nat0.Fast.equal_to (height &r) (++ (++ (height &l)))) with | | end |- t2.
+  - match (Comparable.equal_to (height &r) (++ (++ (height &l)))) with | | end |- t2.
     + modus aequans
-        (Ordered.Law.comparison.equality.reflection (height &r) (++ (++ (height &l)))), &t2
+        (Comparable.reflection (height &r) (++ (++ (height &l)))), &t2
         |- e2.
       match &rel with | q | rel' end.
       * match &g with | k | k end.
@@ -2078,7 +2078,7 @@ Proof.
           ++
             leibniz (symm &k) in &q.
             modus aequans
-              (Ordered.Law.comparison.equality.reflection (height &l) (++ (++ (height &r)))),
+              (Comparable.reflection (height &l) (++ (++ (height &r)))),
               &q
               |- t.
             leibniz &t in &t1.
@@ -2118,7 +2118,7 @@ Proof.
           ++
             leibniz (symm &k) in &q.
             modus aequans
-              (Ordered.Law.comparison.equality.reflection (height &l) (++ (++ (height &r)))),
+              (Comparable.reflection (height &l) (++ (++ (height &r)))),
               &q
               |- t.
             leibniz &t in &t1.
@@ -2150,7 +2150,7 @@ Module insertion. (* Tree.Avl.Law.insertion *)
 (* Tree.Avl.Law.insertion.membership *)
 Theorem membership
   : forall {A : Type} {compare : A -> A -> Comparison} {lt : A -> A -> Prop},
-      Ordered.T compare lt ->
+      Ordered.Ordered compare lt ->
       forall (a : A) (b : A) (t : Avl A),
         Tree.Binary.Contains b (convert.into.tree (insert compare a t))
         <-> b = a \/ Tree.Binary.Contains b (convert.into.tree t).
@@ -2274,7 +2274,7 @@ Qed.
 (* Tree.Avl.Law.insertion.preservation.order *)
 Theorem order
   : forall {A : Type} {compare : A -> A -> Comparison} {lt : A -> A -> Prop},
-      Ordered.T compare lt ->
+      Ordered.Ordered compare lt ->
       forall (a : A) (t : Avl A), Ordered lt t -> Ordered lt (insert compare a t).
 Proof.
   intros A compare lt C a t.
@@ -2423,10 +2423,10 @@ Proof.
         ipso facto.
       * leibniz &e in |- *.
         simpl balance in |- *.
-        match (Nat0.Fast.equal_to (height (insert &compare &a &l)) (++ (++ (height &r)))) with | | end |- t1.
+        match (Comparable.equal_to (height (insert &compare &a &l)) (++ (++ (height &r)))) with | | end |- t1.
         --
           modus aequans
-          (Ordered.Law.comparison.equality.reflection
+          (Comparable.reflection
             (height (insert &compare &a &l)) (++ (++ (height &r)))),
           &t1
           |- e1.
@@ -2465,10 +2465,10 @@ Proof.
                   leibniz &q in &e1'.
                   ex (order_strict_distinction _ _ (incrementation_order_twice _) &e1') quodlibet.
         --
-          match (Nat0.Fast.equal_to (height &r) (++ (++ (height (insert &compare &a &l))))) with | | end |- t2.
+          match (Comparable.equal_to (height &r) (++ (++ (height (insert &compare &a &l))))) with | | end |- t2.
           ++
             modus aequans
-              (Ordered.Law.comparison.equality.reflection
+              (Comparable.reflection
                 (height &r) (++ (++ (height (insert &compare &a &l))))),
               &t2
               |- e2.
@@ -2488,7 +2488,7 @@ Proof.
                         quodlibet.
                   +++ leibniz &q in &k.
                       modus aequans
-                        (Ordered.Law.comparison.equality.reflection
+                        (Comparable.reflection
                           (height (insert &compare &a &l)) (++ (++ (height &r)))),
                         &k
                         |- t.
@@ -2526,7 +2526,7 @@ Proof.
                       ipso (disjoin (refl _), _).
                   +++ leibniz &q in &k.
                       modus aequans
-                        (Ordered.Law.comparison.equality.reflection
+                        (Comparable.reflection
                           (height (insert &compare &a &l)) (++ (++ (height &r)))),
                         &k
                         |- t.
@@ -2578,10 +2578,10 @@ Proof.
         ipso facto.
       * leibniz &e in |- *.
         simpl balance in |- *.
-        match (Nat0.Fast.equal_to (height &l) (++ (++ (height (insert &compare &a &r))))) with | | end |- t1.
+        match (Comparable.equal_to (height &l) (++ (++ (height (insert &compare &a &r))))) with | | end |- t1.
         --
           modus aequans
-          (Ordered.Law.comparison.equality.reflection
+          (Comparable.reflection
             (height &l) (++ (++ (height (insert &compare &a &r))))),
           &t1
           |- e1.
@@ -2620,10 +2620,10 @@ Proof.
                       &e1)
                     quodlibet.
         --
-          match (Nat0.Fast.equal_to (height (insert &compare &a &r)) (++ (++ (height &l)))) with | | end |- t2.
+          match (Comparable.equal_to (height (insert &compare &a &r)) (++ (++ (height &l)))) with | | end |- t2.
           ++
             modus aequans
-              (Ordered.Law.comparison.equality.reflection
+              (Comparable.reflection
                 (height (insert &compare &a &r)) (++ (++ (height &l)))),
               &t2
               |- e2.
@@ -2700,7 +2700,7 @@ Proof.
                       ipso (disjoin (refl _), _).
                   +++ leibniz &q in &k.
                       modus aequans
-                        (Ordered.Law.comparison.equality.reflection
+                        (Comparable.reflection
                           (height (insert &compare &a &r)) (++ (++ (height &l)))),
                         &k
                         |- t.
@@ -3402,7 +3402,7 @@ Proof.
       simpl (~ _) in |- *.
       intro g.
       leibniz &e in &g.
-      ex (Ordered.Law.order.strict.irreflexivity &n &g) quodlibet.
+      ex (Ordered.irreflexivity &n &g) quodlibet.
     }
     disj _, &n'.
   - let proof g' := modus aequans (Ordered.Law.comparison.strict.transposition.specification &m &n), &c.
@@ -3416,7 +3416,7 @@ Proof.
   simpl (~ _) in |- *.
   intro g.
   let proof z := Ordered.transitivity 0 (++ &n) 0 (incrementation_order_positivity &n) &g.
-  ex (Ordered.Law.order.strict.irreflexivity 0 &z) quodlibet.
+  ex (Ordered.irreflexivity 0 &z) quodlibet.
 Qed.
 
 (* What is not below [z] and not more than one above it is [z] or one above. *)
@@ -3447,18 +3447,18 @@ Qed.
 (* Tree.Avl.Law.descent_bound *)
 Local Lemma descent_bound
   : forall (x : Nat0.Fast) (y : Nat0.Fast) (z : Nat0.Fast),
-      x = y \/ x = ++ y \/ y = ++ x -> ++ z < ++ (Nat0.Fast.max x y) -> z <= y.
+      x = y \/ x = ++ y \/ y = ++ x -> ++ z < ++ (Ordered.max x y) -> z <= y.
 Proof.
   intros x y z rel g.
-  let proof g' := incrementation_order_discreteness (++ &z) (Nat0.Fast.max &x &y) &g.
-  lemma zm : &z < Nat0.Fast.max &x &y.
+  let proof g' := incrementation_order_discreteness (++ &z) (Ordered.max &x &y) &g.
+  lemma zm : &z < Ordered.max &x &y.
   {
     simpl (_ <= _), Closure.Reflexive in &g'.
     match &g' with | e | s end.
     - leibniz <- &e in |- *.
       ipso (incrementation_order_extensivity &z).
     - let proof zz := incrementation_order_extensivity &z.
-      ipso (Ordered.transitivity &z (++ &z) (Nat0.Fast.max &x &y) &zz &s).
+      ipso (Ordered.transitivity &z (++ &z) (Ordered.max &x &y) &zz &s).
   }
   simpl (_ <= _), Closure.Reflexive in |- *.
   match &rel with | e | rel' end.
@@ -3502,7 +3502,7 @@ Qed.
 (* Tree.Avl.Law.node_height *)
 Local Lemma node_height
   : forall {A : Type} (p : Avl A) (b : A) (q : Avl A),
-      height (node p b q) = ++ (Nat0.Fast.max (height p) (height q)).
+      height (node p b q) = ++ (Ordered.max (height p) (height q)).
 Proof.
   intros A p b q.
   quod idem est.
@@ -3516,16 +3516,16 @@ Local Lemma balance_as_node
 Proof.
   intros A p b q rel.
   simpl Tree.Avl.balance in |- *.
-  match (Nat0.Fast.equal_to (height &p) (++ (++ (height &q)))) with | | end |- t1.
+  match (Comparable.equal_to (height &p) (++ (++ (height &q)))) with | | end |- t1.
   - let proof e1
       := modus aequans
-          (Ordered.Law.comparison.equality.reflection (height &p) (++ (++ (height &q)))), &t1.
+          (Comparable.reflection (height &p) (++ (++ (height &q)))), &t1.
     ex (gap_exclusion (height &p) (height &q) &e1 &rel) quodlibet.
-  - match (Nat0.Fast.equal_to (height &q) (++ (++ (height &p)))) with | | end |- t2;
+  - match (Comparable.equal_to (height &q) (++ (++ (height &p)))) with | | end |- t2;
       try? [quod idem est].
     let proof e2
       := modus aequans
-          (Ordered.Law.comparison.equality.reflection (height &q) (++ (++ (height &p)))), &t2.
+          (Comparable.reflection (height &q) (++ (++ (height &p)))), &t2.
     lemma flipped
       : height &q = height &p \/ height &q = ++ (height &p) \/ height &p = ++ (height &q).
     {
@@ -3545,20 +3545,20 @@ Local Lemma balance_as_rotation_left
 Proof.
   intros A p b q e.
   simpl Tree.Avl.balance in |- *.
-  match (Nat0.Fast.equal_to (height &p) (++ (++ (height &q)))) with | | end |- t1.
+  match (Comparable.equal_to (height &p) (++ (++ (height &q)))) with | | end |- t1.
   - let proof e1
       := modus aequans
-          (Ordered.Law.comparison.equality.reflection (height &p) (++ (++ (height &q)))), &t1.
+          (Comparable.reflection (height &p) (++ (++ (height &q)))), &t1.
     let proof pq := incrementation_order_twice (height &q).
     leibniz <- &e1 in &pq.
     let proof qp := incrementation_order_twice (height &p).
     leibniz <- &e in &qp.
     ex (Order.Partial.Strict.Law.asymmetry (height &q) (height &p) &pq &qp) quodlibet.
-  - match (Nat0.Fast.equal_to (height &q) (++ (++ (height &p)))) with | | end |- t2;
+  - match (Comparable.equal_to (height &q) (++ (++ (height &p)))) with | | end |- t2;
       try? [quod idem est].
     let proof n
       := modus aequans
-          (Ordered.Law.comparison.equality.refutation (height &q) (++ (++ (height &p)))), &t2.
+          (Comparable.Law.equality.refutation (height &q) (++ (++ (height &p)))), &t2.
     ex (&n &e) quodlibet.
 Qed.
 
@@ -3569,11 +3569,11 @@ Local Lemma balance_as_rotation_right
 Proof.
   intros A p b q e.
   simpl Tree.Avl.balance in |- *.
-  match (Nat0.Fast.equal_to (height &p) (++ (++ (height &q)))) with | | end |- t1;
+  match (Comparable.equal_to (height &p) (++ (++ (height &q)))) with | | end |- t1;
     try? [quod idem est].
   let proof n
     := modus aequans
-        (Ordered.Law.comparison.equality.refutation (height &p) (++ (++ (height &q)))), &t1.
+        (Comparable.Law.equality.refutation (height &p) (++ (++ (height &q)))), &t1.
   ex (&n &e) quodlibet.
 Qed.
 
@@ -3588,8 +3588,8 @@ Local Lemma rebalance_right
       height p = y \/ height p = ++ y \/ y = ++ (height p) ->
       height q = y \/ height q = ++ y ->
       Balanced (Tree.Avl.balance p b q)
-      /\ (height (Tree.Avl.balance p b q) = ++ (Nat0.Fast.max (height p) y)
-          \/ height (Tree.Avl.balance p b q) = ++ (++ (Nat0.Fast.max (height p) y))).
+      /\ (height (Tree.Avl.balance p b q) = ++ (Ordered.max (height p) y)
+          \/ height (Tree.Avl.balance p b q) = ++ (++ (Ordered.max (height p) y))).
 Proof.
   intros A p b q y mp mq bp bq rp rq.
   let proof m1 := maximum_incrementation_left (height &p).
@@ -3598,7 +3598,7 @@ Proof.
   - match &rq with | f | f end.
     + let proof rel : height &p = height &q := trans &e, (symm &f).
       let proof bal := balancing.balance &p &b &q &mp &mq &bp &bq (disjoin &rel, _).
-      lemma hb : height (Tree.Avl.balance &p &b &q) = ++ (Nat0.Fast.max (height &p) &y).
+      lemma hb : height (Tree.Avl.balance &p &b &q) = ++ (Ordered.max (height &p) &y).
       {
         leibniz
           (balance_as_node &p &b &q (disjoin &rel, _)), (node_height &p &b &q), &f
@@ -3613,7 +3613,7 @@ Proof.
       }
       let proof bal
         := balancing.balance &p &b &q &mp &mq &bp &bq (disjoin _, (disjoin _, (disjoin &rel, _))).
-      lemma hb : height (Tree.Avl.balance &p &b &q) = ++ (++ (Nat0.Fast.max (height &p) &y)).
+      lemma hb : height (Tree.Avl.balance &p &b &q) = ++ (++ (Ordered.max (height &p) &y)).
       {
         leibniz
           (balance_as_node &p &b &q (disjoin _, (disjoin _, &rel))), (node_height &p &b &q)
@@ -3630,7 +3630,7 @@ Proof.
           quod idem est.
         }
         let proof bal := balancing.balance &p &b &q &mp &mq &bp &bq (disjoin _, (disjoin &rel, _)).
-        lemma hb : height (Tree.Avl.balance &p &b &q) = ++ (Nat0.Fast.max (height &p) &y).
+        lemma hb : height (Tree.Avl.balance &p &b &q) = ++ (Ordered.max (height &p) &y).
         {
           leibniz
             (balance_as_node &p &b &q (disjoin _, (disjoin &rel, _))), (node_height &p &b &q)
@@ -3641,7 +3641,7 @@ Proof.
         ipso (conjoin &bal, (disjoin &hb, _)).
       * let proof rel : height &p = height &q := trans &e, (symm &f).
         let proof bal := balancing.balance &p &b &q &mp &mq &bp &bq (disjoin &rel, _).
-        lemma hb : height (Tree.Avl.balance &p &b &q) = ++ (Nat0.Fast.max (height &p) &y).
+        lemma hb : height (Tree.Avl.balance &p &b &q) = ++ (Ordered.max (height &p) &y).
         {
           leibniz (balance_as_node &p &b &q (disjoin &rel, _)), (node_height &p &b &q) in |- *.
           leibniz &e, &f, (Ordered.Law.maximum.idempotence (++ &y)) in |- *.
@@ -3655,7 +3655,7 @@ Proof.
       * let proof rel : height &q = ++ (height &p) := trans &f, &e.
         let proof bal
           := balancing.balance &p &b &q &mp &mq &bp &bq (disjoin _, (disjoin _, (disjoin &rel, _))).
-        lemma hb : height (Tree.Avl.balance &p &b &q) = ++ (Nat0.Fast.max (height &p) &y).
+        lemma hb : height (Tree.Avl.balance &p &b &q) = ++ (Ordered.max (height &p) &y).
         {
           leibniz
             (balance_as_node &p &b &q (disjoin _, (disjoin _, &rel))), (node_height &p &b &q)
@@ -3686,8 +3686,8 @@ Local Lemma rebalance_left
       y = height q \/ y = ++ (height q) \/ height q = ++ y ->
       height p = y \/ height p = ++ y ->
       Balanced (Tree.Avl.balance p b q)
-      /\ (height (Tree.Avl.balance p b q) = ++ (Nat0.Fast.max y (height q))
-          \/ height (Tree.Avl.balance p b q) = ++ (++ (Nat0.Fast.max y (height q)))).
+      /\ (height (Tree.Avl.balance p b q) = ++ (Ordered.max y (height q))
+          \/ height (Tree.Avl.balance p b q) = ++ (++ (Ordered.max y (height q)))).
 Proof.
   intros A p b q y mp mq bp bq rq rp.
   let proof m1 := maximum_incrementation_left (height &q).
@@ -3696,7 +3696,7 @@ Proof.
   - match &rp with | f | f end.
     + let proof rel : height &p = height &q := trans &f, &e.
       let proof bal := balancing.balance &p &b &q &mp &mq &bp &bq (disjoin &rel, _).
-      lemma hb : height (Tree.Avl.balance &p &b &q) = ++ (Nat0.Fast.max &y (height &q)).
+      lemma hb : height (Tree.Avl.balance &p &b &q) = ++ (Ordered.max &y (height &q)).
       {
         leibniz
           (balance_as_node &p &b &q (disjoin &rel, _)), (node_height &p &b &q), &f
@@ -3710,7 +3710,7 @@ Proof.
         quod idem est.
       }
       let proof bal := balancing.balance &p &b &q &mp &mq &bp &bq (disjoin _, (disjoin &rel, _)).
-      lemma hb : height (Tree.Avl.balance &p &b &q) = ++ (++ (Nat0.Fast.max &y (height &q))).
+      lemma hb : height (Tree.Avl.balance &p &b &q) = ++ (++ (Ordered.max &y (height &q))).
       {
         leibniz
           (balance_as_node &p &b &q (disjoin _, (disjoin &rel, _))), (node_height &p &b &q)
@@ -3723,7 +3723,7 @@ Proof.
     + match &rp with | f | f end.
       * let proof rel : height &p = ++ (height &q) := trans &f, &e.
         let proof bal := balancing.balance &p &b &q &mp &mq &bp &bq (disjoin _, (disjoin &rel, _)).
-        lemma hb : height (Tree.Avl.balance &p &b &q) = ++ (Nat0.Fast.max &y (height &q)).
+        lemma hb : height (Tree.Avl.balance &p &b &q) = ++ (Ordered.max &y (height &q)).
         {
           leibniz
             (balance_as_node &p &b &q (disjoin _, (disjoin &rel, _))), (node_height &p &b &q)
@@ -3750,7 +3750,7 @@ Proof.
         }
         let proof bal
           := balancing.balance &p &b &q &mp &mq &bp &bq (disjoin _, (disjoin _, (disjoin &rel, _))).
-        lemma hb : height (Tree.Avl.balance &p &b &q) = ++ (Nat0.Fast.max &y (height &q)).
+        lemma hb : height (Tree.Avl.balance &p &b &q) = ++ (Ordered.max &y (height &q)).
         {
           leibniz
             (balance_as_node &p &b &q (disjoin _, (disjoin _, &rel))), (node_height &p &b &q)
@@ -3761,7 +3761,7 @@ Proof.
         ipso (conjoin &bal, (disjoin &hb, _)).
       * let proof rel : height &p = height &q := trans &f, (symm &e).
         let proof bal := balancing.balance &p &b &q &mp &mq &bp &bq (disjoin &rel, _).
-        lemma hb : height (Tree.Avl.balance &p &b &q) = ++ (Nat0.Fast.max &y (height &q)).
+        lemma hb : height (Tree.Avl.balance &p &b &q) = ++ (Ordered.max &y (height &q)).
         {
           leibniz (balance_as_node &p &b &q (disjoin &rel, _)), (node_height &p &b &q) in |- *.
           leibniz &f, &e, (Ordered.Law.maximum.idempotence (++ &y)) in |- *.
@@ -4277,8 +4277,8 @@ Local Lemma link_invariance
   : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
       Measured l -> Measured r -> Balanced l -> Balanced r ->
       Balanced (link l a r)
-      /\ (height (link l a r) = Nat0.Fast.max (height l) (height r)
-          \/ height (link l a r) = ++ (Nat0.Fast.max (height l) (height r))).
+      /\ (height (link l a r) = Ordered.max (height l) (height r)
+          \/ height (link l a r) = ++ (Ordered.max (height l) (height r))).
 Proof.
   intros A l a r ml mr bl br.
   simpl link in |- *.
@@ -4377,8 +4377,8 @@ End preservation. (* Tree.Avl.Law.linking.preservation *)
 Theorem height
   : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
       Measured l -> Measured r -> Balanced l -> Balanced r ->
-      height (link l a r) = Nat0.Fast.max (height l) (height r)
-      \/ height (link l a r) = ++ (Nat0.Fast.max (height l) (height r)).
+      height (link l a r) = Ordered.max (height l) (height r)
+      \/ height (link l a r) = ++ (Ordered.max (height l) (height r)).
 Proof.
   intros A l a r ml mr bl br.
   match (linking.link_invariance &l &a &r &ml &mr &bl &br) with | bal h end.
@@ -4392,7 +4392,7 @@ Module removal. (* Tree.Avl.Law.removal *)
 (* Tree.Avl.Law.removal.membership *)
 Theorem membership
   : forall {A : Type} {compare : A -> A -> Comparison} {lt : A -> A -> Prop},
-      Ordered.T compare lt ->
+      Ordered.Ordered compare lt ->
       forall (a : A) (b : A) (t : Avl A),
         Ordered lt t ->
         (Tree.Binary.Contains b (convert.into.tree (remove compare a t))
@@ -4452,7 +4452,7 @@ Proof.
                 intro ba.
                 leibniz <- &ba in &ac.
                 leibniz &e in &ac.
-                ex (Ordered.Law.order.strict.irreflexivity &c &ac) quodlibet.
+                ex (Ordered.irreflexivity &c &ac) quodlibet.
               }
               ipso (conjoin (disjoin _, (disjoin &e, _)), &differs).
             * lemma differs : ~ (&b = &a).
@@ -4487,7 +4487,7 @@ Proof.
             let proof bc : &lt &b &c := &under &b &m.
             leibniz &ba in &bc.
             leibniz &ac in &bc.
-            ex (Ordered.Law.order.strict.irreflexivity &c &bc) quodlibet.
+            ex (Ordered.irreflexivity &c &bc) quodlibet.
           }
           ipso (conjoin (disjoin &m, _), &differs).
         --
@@ -4498,7 +4498,7 @@ Proof.
             let proof cb : &lt &c &b := &over &b &m.
             leibniz &ba in &cb.
             leibniz &ac in &cb.
-            ex (Ordered.Law.order.strict.irreflexivity &c &cb) quodlibet.
+            ex (Ordered.irreflexivity &c &cb) quodlibet.
           }
           ipso (conjoin (disjoin _, (disjoin _, &m)), &differs).
       * intro h.
@@ -4545,7 +4545,7 @@ Proof.
                 intro ba.
                 leibniz <- &ba in &ca.
                 leibniz &e in &ca.
-                ex (Ordered.Law.order.strict.irreflexivity &c &ca) quodlibet.
+                ex (Ordered.irreflexivity &c &ca) quodlibet.
               }
               ipso (conjoin (disjoin _, (disjoin &e, _)), &differs).
             * modus aequans &right, &m |- both.
@@ -4568,7 +4568,7 @@ Module preservation. (* Tree.Avl.Law.removal.preservation *)
 (* Tree.Avl.Law.removal.preservation.order *)
 Theorem order
   : forall {A : Type} {compare : A -> A -> Comparison} {lt : A -> A -> Prop},
-      Ordered.T compare lt ->
+      Ordered.Ordered compare lt ->
       forall (a : A) (t : Avl A), Ordered lt t -> Ordered lt (remove compare a t).
 Proof.
   intros A compare lt C a t.
@@ -4933,7 +4933,7 @@ Proof.
     quod idem est.
   - simpl in |- *.
     leibniz (mapping.invariance.height &f &lr), (mapping.invariance.height &f &ll) in |- *.
-    match (Nat0.Fast.equal_to (height &lr) (++ (height &ll))) with | | end.
+    match (Comparable.equal_to (height &lr) (++ (height &ll))) with | | end.
     + match &lr with | Leaf | Node lrl c lrr hlr end.
       * simpl in |- *.
         simpl node in |- *.
@@ -4973,7 +4973,7 @@ Proof.
     quod idem est.
   - simpl in |- *.
     leibniz (mapping.invariance.height &f &rl), (mapping.invariance.height &f &rr) in |- *.
-    match (Nat0.Fast.equal_to (height &rl) (++ (height &rr))) with | | end.
+    match (Comparable.equal_to (height &rl) (++ (height &rr))) with | | end.
     + match &rl with | Leaf | Node rll c rlr hrl end.
       * simpl in |- *.
         simpl node in |- *.
@@ -5008,9 +5008,9 @@ Proof.
   intros A B f l a r.
   simpl balance in |- *.
   leibniz (mapping.invariance.height &f &l), (mapping.invariance.height &f &r) in |- *.
-  match (Nat0.Fast.equal_to (height &l) (++ (++ (height &r)))) with | | end.
+  match (Comparable.equal_to (height &l) (++ (++ (height &r)))) with | | end.
   - ipso (mapping.commutation.rotation.right &f &l &a &r).
-  - match (Nat0.Fast.equal_to (height &r) (++ (++ (height &l)))) with | | end.
+  - match (Comparable.equal_to (height &r) (++ (++ (height &l)))) with | | end.
     + ipso (mapping.commutation.rotation.left &f &l &a &r).
     + ipso (mapping.commutation.construction &f &l &a &r).
 Qed.
@@ -5358,8 +5358,8 @@ Proof.
       modus aequans (Bool.Law.conjunction.truth.specification _ _), &rest2 |- s3.
       match &s3 with | er eh end.
       let proof ra : Comparable.equal_to &a &a2 = true <-> &a = &a2 := Comparable.reflection &a &a2.
-      let proof rh : Nat0.Fast.equal_to &h &h2 = true <-> &h = &h2
-        := Ordered.Law.comparison.equality.reflection &h &h2.
+      let proof rh : Comparable.equal_to &h &h2 = true <-> &h = &h2
+        := Comparable.reflection &h &h2.
       leibniz
         (&IHl &l2 &el), (modus aequans &ra, &ea), (&IHr &r2 &er), (modus aequans &rh, &eh)
         in |- *.
@@ -5371,17 +5371,17 @@ Proof.
       try? [quod idem est].
     let proof ra : Comparable.equal_to &a &a = true <-> &a = &a := Comparable.reflection &a &a.
     let proof ta := modus aequans &ra, (Identity.reflexivity &a).
-    let proof rh : Nat0.Fast.equal_to &h &h = true <-> &h = &h
-      := Ordered.Law.comparison.equality.reflection &h &h.
+    let proof rh : Comparable.equal_to &h &h = true <-> &h = &h
+      := Comparable.reflection &h &h.
     let proof th := modus aequans &rh, (Identity.reflexivity &h).
     let proof part3 := conjoin &IHr, &th.
     modus aequans
-      (Bool.Law.conjunction.truth.specification (equal_to Comparable.equal_to &r &r) (Nat0.Fast.equal_to &h &h)),
+      (Bool.Law.conjunction.truth.specification (equal_to Comparable.equal_to &r &r) (Comparable.equal_to &h &h)),
       &part3 |- test3.
     let proof part2 := conjoin &ta, &test3.
     modus aequans
       (Bool.Law.conjunction.truth.specification
-        (Comparable.equal_to &a &a) (Bool.and (equal_to Comparable.equal_to &r &r) (Nat0.Fast.equal_to &h &h))),
+        (Comparable.equal_to &a &a) (Bool.and (equal_to Comparable.equal_to &r &r) (Comparable.equal_to &h &h))),
       &part2 |- test2.
     let proof part1 := conjoin &IHl, &test2.
     modus aequans
@@ -5389,7 +5389,7 @@ Proof.
         (equal_to Comparable.equal_to &l &l)
         (Bool.and
           (Comparable.equal_to &a &a)
-          (Bool.and (equal_to Comparable.equal_to &r &r) (Nat0.Fast.equal_to &h &h)))),
+          (Bool.and (equal_to Comparable.equal_to &r &r) (Comparable.equal_to &h &h)))),
       &part1 |- whole.
     ipso &whole.
 Qed.
@@ -5439,7 +5439,7 @@ Qed.
 (* Tree.Avl.Law.closure_exclusion *)
 Local Lemma closure_exclusion
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop},
-      Ordered.T compare lt -> forall (x : K) (y : K), lt x y -> ~ Closure.Reflexive lt y x.
+      Ordered.Ordered compare lt -> forall (x : K) (y : K), lt x y -> ~ Closure.Reflexive lt y x.
 Proof.
   intros K compare lt C x y g.
   simpl (~ _) in |- *.
@@ -5447,7 +5447,7 @@ Proof.
   intro d.
   match &d with | e | g' end.
   - leibniz &e in &g.
-    ex (Ordered.Law.order.strict.irreflexivity &x &g) quodlibet.
+    ex (Ordered.irreflexivity &x &g) quodlibet.
   - ex (Order.Partial.Strict.Law.asymmetry &x &y &g &g') quodlibet.
 Qed.
 
@@ -5455,10 +5455,10 @@ Qed.
 (* Tree.Avl.Law.closure_complement *)
 Local Lemma closure_complement
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop},
-      Ordered.T compare lt -> forall (x : K) (y : K), ~ Closure.Reflexive lt y x -> lt x y.
+      Ordered.Ordered compare lt -> forall (x : K) (y : K), ~ Closure.Reflexive lt y x -> lt x y.
 Proof.
   intros K compare lt C x y n.
-  match (Ordered.Law.order.strict.trichotomy &x &y) with | g | d end.
+  match (Ordered.trichotomy &x &y) with | g | d end.
   - ipso &g.
   - lemma reflexive : Closure.Reflexive &lt &y &x.
     {
@@ -5498,7 +5498,7 @@ End absence. (* Tree.Avl.Law.minimum.absence *)
 (* Tree.Avl.Law.minimum.specification *)
 Theorem specification
   : forall {A : Type} {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop},
-      Ordered.T compare lt ->
+      Ordered.Ordered compare lt ->
       forall (key : A -> K) (a : A) (t : Avl A),
         Ordered lt (map key t)
         -> (minimum t = Some a
@@ -5636,7 +5636,7 @@ End absence. (* Tree.Avl.Law.maximum.absence *)
 (* Tree.Avl.Law.maximum.specification *)
 Theorem specification
   : forall {A : Type} {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop},
-      Ordered.T compare lt ->
+      Ordered.Ordered compare lt ->
       forall (key : A -> K) (a : A) (t : Avl A),
         Ordered lt (map key t)
         -> (maximum t = Some a
@@ -5753,7 +5753,7 @@ Module absence. (* Tree.Avl.Law.floor.absence *)
 (* Tree.Avl.Law.floor.absence.specification *)
 Theorem specification
   : forall {A : Type} {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop},
-      Ordered.T compare lt ->
+      Ordered.Ordered compare lt ->
       forall (key : A -> K) (k : K) (t : Avl A),
         Ordered lt (map key t)
         -> (floor compare key k t = None
@@ -5801,7 +5801,7 @@ Proof.
       * intro every.
         let proof g := &every &x (disjoin _, (disjoin (refl &x), _)).
         leibniz <- &kx in &g.
-        ex (Ordered.Law.order.strict.irreflexivity &k &g) quodlibet.
+        ex (Ordered.irreflexivity &k &g) quodlibet.
     + let proof xk
         := modus aequans (Ordered.Law.comparison.strict.transposition.specification &k (&key &x)), &c.
       divide et impera.
@@ -5817,7 +5817,7 @@ End absence. (* Tree.Avl.Law.floor.absence *)
 (* Tree.Avl.Law.floor.specification *)
 Theorem specification
   : forall {A : Type} {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop},
-      Ordered.T compare lt ->
+      Ordered.Ordered compare lt ->
       forall (key : A -> K) (k : K) (a : A) (t : Avl A),
         Ordered lt (map key t)
         -> (floor compare key k t = Some a
@@ -5940,7 +5940,7 @@ Proof.
               ex (Order.Partial.Strict.Law.asymmetry (&key &b) (&key &x) &bx &g) quodlibet.
             - match &m' with | same | mr end.
               + leibniz &same in &g.
-                ex (Ordered.Law.order.strict.irreflexivity (&key &x) &g) quodlibet.
+                ex (Ordered.irreflexivity (&key &x) &g) quodlibet.
               + ipso (closure_exclusion &C &k (&key &b) (&higher &b &mr)).
           }
           ipso (conjoin (disjoin _, (disjoin (refl &x), _)), (conjoin (disjoin _, &xk), &beyond)).
@@ -6012,7 +6012,7 @@ Module absence. (* Tree.Avl.Law.ceiling.absence *)
 (* Tree.Avl.Law.ceiling.absence.specification *)
 Theorem specification
   : forall {A : Type} {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop},
-      Ordered.T compare lt ->
+      Ordered.Ordered compare lt ->
       forall (key : A -> K) (k : K) (t : Avl A),
         Ordered lt (map key t)
         -> (ceiling compare key k t = None
@@ -6044,7 +6044,7 @@ Proof.
       * intro every.
         let proof g := &every &x (disjoin _, (disjoin (refl &x), _)).
         leibniz <- &kx in &g.
-        ex (Ordered.Law.order.strict.irreflexivity &k &g) quodlibet.
+        ex (Ordered.irreflexivity &k &g) quodlibet.
     + let proof xk
         := modus aequans (Ordered.Law.comparison.strict.transposition.specification &k (&key &x)), &c.
       divide et impera.
@@ -6076,7 +6076,7 @@ End absence. (* Tree.Avl.Law.ceiling.absence *)
 (* Tree.Avl.Law.ceiling.specification *)
 Theorem specification
   : forall {A : Type} {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop},
-      Ordered.T compare lt ->
+      Ordered.Ordered compare lt ->
       forall (key : A -> K) (k : K) (a : A) (t : Avl A),
         Ordered lt (map key t)
         -> (ceiling compare key k t = Some a
@@ -6119,7 +6119,7 @@ Proof.
             - ipso (closure_exclusion &C (&key &b) &k (&lower &b &mb)).
             - match &m' with | same | mr end.
               + leibniz &same in &g.
-                ex (Ordered.Law.order.strict.irreflexivity (&key &x) &g) quodlibet.
+                ex (Ordered.irreflexivity (&key &x) &g) quodlibet.
               + let proof xb := &above &b &mr.
                 ex (Order.Partial.Strict.Law.asymmetry (&key &x) (&key &b) &xb &g) quodlibet.
           }
@@ -6297,7 +6297,7 @@ Module splitting. (* Tree.Avl.Law.splitting *)
 (* Tree.Avl.Law.splitting.below *)
 Theorem below
   : forall {A : Type} {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop},
-      Ordered.T compare lt ->
+      Ordered.Ordered compare lt ->
       forall (key : A -> K) (k : K) (t : Avl A) (c : A),
         Ordered lt (map key t)
         -> (Tree.Binary.Contains c (convert.into.tree (Product.first (split compare key k t)))
@@ -6353,7 +6353,7 @@ Proof.
           match &m' with | e | mr end.
           ++
             leibniz &e, &kx in &g.
-            ex (Ordered.Law.order.strict.irreflexivity (&key &x) &g) quodlibet.
+            ex (Ordered.irreflexivity (&key &x) &g) quodlibet.
           ++
             leibniz &kx in &g.
             ex (Order.Partial.Strict.Law.asymmetry (&key &c) (&key &x) &g (&above &c &mr)) quodlibet.
@@ -6399,7 +6399,7 @@ Qed.
 (* Tree.Avl.Law.splitting.middle *)
 Theorem middle
   : forall {A : Type} {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop},
-      Ordered.T compare lt ->
+      Ordered.Ordered compare lt ->
       forall (key : A -> K) (k : K) (t : Avl A) (b : A),
         Ordered lt (map key t)
         -> (Product.first (Product.second (split compare key k t)) = Some b
@@ -6438,7 +6438,7 @@ Proof.
           ++
             leibniz &e in &f.
             leibniz &f in &kx.
-            ex (Ordered.Law.order.strict.irreflexivity &k &kx) quodlibet.
+            ex (Ordered.irreflexivity &k &kx) quodlibet.
           ++
             let proof xb := &above &b &mr.
             leibniz &f in &xb.
@@ -6455,7 +6455,7 @@ Proof.
         --
           let proof bx := &below &b &ml.
           leibniz &f, &kx in &bx.
-          ex (Ordered.Law.order.strict.irreflexivity (&key &x) &bx) quodlibet.
+          ex (Ordered.irreflexivity (&key &x) &bx) quodlibet.
         --
           match &m' with | e | mr end.
           ++
@@ -6464,7 +6464,7 @@ Proof.
           ++
             let proof xb := &above &b &mr.
             leibniz &f, &kx in &xb.
-            ex (Ordered.Law.order.strict.irreflexivity (&key &x) &xb) quodlibet.
+            ex (Ordered.irreflexivity (&key &x) &xb) quodlibet.
     + let proof xk
         := modus aequans (Ordered.Law.comparison.strict.transposition.specification &k (&key &x)), &cmp.
       let proof ih := &IHr &or.
@@ -6488,14 +6488,14 @@ Proof.
           ++
             leibniz &e in &f.
             leibniz &f in &xk.
-            ex (Ordered.Law.order.strict.irreflexivity &k &xk) quodlibet.
+            ex (Ordered.irreflexivity &k &xk) quodlibet.
           ++ ipso (modus aequans &ih, (conjoin &mr, &f)).
 Qed.
 
 (* Tree.Avl.Law.splitting.above *)
 Theorem above
   : forall {A : Type} {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop},
-      Ordered.T compare lt ->
+      Ordered.Ordered compare lt ->
       forall (key : A -> K) (k : K) (t : Avl A) (c : A),
         Ordered lt (map key t)
         -> (Tree.Binary.Contains c
@@ -6570,7 +6570,7 @@ Proof.
           match &m' with | e | mr end.
           ++
             leibniz &e, &kx in &g.
-            ex (Ordered.Law.order.strict.irreflexivity (&key &x) &g) quodlibet.
+            ex (Ordered.irreflexivity (&key &x) &g) quodlibet.
           ++ ipso &mr.
     + let proof xk
         := modus aequans (Ordered.Law.comparison.strict.transposition.specification &k (&key &x)), &cmp.
@@ -6676,7 +6676,7 @@ Qed.
 (* Tree.Avl.Law.splitting.preservation.order *)
 Theorem order
   : forall {A : Type} {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop},
-      Ordered.T compare lt ->
+      Ordered.Ordered compare lt ->
       forall (key : A -> K) (k : K) (t : Avl A),
         Ordered lt (map key t)
         -> Ordered lt (map key (Product.first (split compare key k t)))

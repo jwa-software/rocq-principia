@@ -308,11 +308,16 @@ End comparison. (* Interval.Allen.Law.comparison *)
 End Law1. (* Interval.Allen.Law *)
 Import Law1.
 
+Instance Interval_Allen_comparable
+  : Comparable Interval.Allen :=
+  Ordered.comparison.comparable Interval.Allen.Law1.comparison.specification.
+
 Instance Interval_Allen_ordered
-  : Ordered compare LessThan :=
-  {| Ordered.transitivity := @Interval.Allen.Law1.order.strict.transitivity
-   ; Ordered.specification := Interval.Allen.Law1.comparison.specification
-   ; Ordered.antisymmetry := Interval.Allen.Law1.comparison.antisymmetry |}.
+  : Ordered LessThan :=
+  Ordered.comparison.ordered
+    (@Interval.Allen.Law1.order.strict.transitivity)
+    Interval.Allen.Law1.comparison.specification
+    Interval.Allen.Law1.comparison.antisymmetry.
 
 (* Allen's composition table: [compose r s] is the set of the relations [t] such that some
  * [i], [j] and [k] have [i] in relation [r] to [j], [j] in relation [s] to [k], and [i] in
@@ -771,7 +776,7 @@ Local Definition ranking := fun {A : Type} {compare : A -> A -> Comparison}
 Local Definition spans := fun (l : List Nat0) .
   List.bind l
     (fun (m : Nat0) .
-      List.map (composition.span m) (List.filter (fun (n : Nat0) . Nat0.less_than m n) l)).
+      List.map (composition.span m) (List.filter (fun (n : Nat0) . Ordered.less_than m n) l)).
 
 (* Whether [p] holds at every element of [l]. *)
 (* Interval.Allen.composition.every *)
@@ -1323,22 +1328,22 @@ Local Lemma spans_membership
       -> List.Contains (composition.span m n) (composition.spans l).
 Proof.
   intros l m n hm hn c.
-  lemma below : Nat0.less_than &m &n = true.
+  lemma below : Ordered.less_than &m &n = true.
   {
     simpl Ordered.less_than in |- *.
     leibniz &c in |- *.
     quod idem est.
   }
   let proof f
-    : List.Contains &n (List.filter (fun (k : Nat0) . Nat0.less_than &m k) &l)
+    : List.Contains &n (List.filter (fun (k : Nat0) . Ordered.less_than &m k) &l)
     := List.Law.filtering.backward.specification (conjoin &hn, &below).
   let proof g
     : List.Contains (composition.span &m &n)
-        (List.map (composition.span &m) (List.filter (fun (k : Nat0) . Nat0.less_than &m k) &l))
+        (List.map (composition.span &m) (List.filter (fun (k : Nat0) . Ordered.less_than &m k) &l))
     := List.Law.mapping.preservation.membership (composition.span &m) &n _ &f.
   let proof s :=
     List.Law.binding.membership &l
-      (fun (q : Nat0) . List.map (composition.span q) (List.filter (fun (k : Nat0) . Nat0.less_than q k) &l))
+      (fun (q : Nat0) . List.map (composition.span q) (List.filter (fun (k : Nat0) . Ordered.less_than q k) &l))
       (composition.span &m &n).
   simpl composition.spans in |- *.
   ipso (modus aequans &s, (Exists.introduction &m (conjoin &hm, &g))).
@@ -1477,14 +1482,14 @@ Proof.
   let proof s :=
     List.Law.binding.membership &l
       (fun (q : Nat0) .
-        List.map (composition.span q) (List.filter (fun (k : Nat0) . Nat0.less_than q k) &l))
+        List.map (composition.span q) (List.filter (fun (k : Nat0) . Ordered.less_than q k) &l))
       &i.
   modus aequans &s, &h |- w.
   match &w with | m  d end.
   match &d with | dm g end.
   let proof t :=
     List.Law.mapping.membership.specification (composition.span &m) &i
-      (List.filter (fun (k : Nat0) . Nat0.less_than &m k) &l).
+      (List.filter (fun (k : Nat0) . Ordered.less_than &m k) &l).
   modus aequans &t, &g |- v.
   match &v with | n  f end.
   match &f with | fn e end.
@@ -1588,9 +1593,9 @@ Proof.
   match (any_specification _ _ &wk') with | k' wk'' end.
   match &wk'' with | sk q end.
   match (modus aequans (Bool.Law.conjunction.truth.specification _ _), &q) with | qs qt end.
-  let proof rr := modus aequans (Ordered.Law.comparison.equality.reflection _ _), &qr.
-  let proof rs := modus aequans (Ordered.Law.comparison.equality.reflection _ _), &qs.
-  let proof rt := modus aequans (Ordered.Law.comparison.equality.reflection _ _), &qt.
+  let proof rr := modus aequans (Comparable.reflection _ _), &qr.
+  let proof rs := modus aequans (Comparable.reflection _ _), &qs.
+  let proof rt := modus aequans (Comparable.reflection _ _), &qt.
   match (spans_inversion _ _ &si) with | a  xa end.
   match &xa with | b  xb end.
   match &xb with | ha xc end.
@@ -1850,4 +1855,5 @@ Abbreviation Allen := Allen.T.
 
 End Interval. (* Interval *)
 
+Existing Instance Interval.Allen.Interval_Allen_comparable.
 Existing Instance Interval.Allen.Interval_Allen_ordered.

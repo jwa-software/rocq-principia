@@ -135,9 +135,9 @@ Fixpoint evaluate (g : T) (s : State) : Bool :=
   match g with
   | Imp.Boolean.Constant v      => v
   | Imp.Boolean.Equal a b       =>
-      Integer.equal_to (Imp.Arithmetic.evaluate a s) (Imp.Arithmetic.evaluate b s)
+      Comparable.equal_to (Imp.Arithmetic.evaluate a s) (Imp.Arithmetic.evaluate b s)
   | Imp.Boolean.LessOrEqual a b =>
-      Integer.less_than_or_equal_to (Imp.Arithmetic.evaluate a s) (Imp.Arithmetic.evaluate b s)
+      Ordered.less_than_or_equal_to (Imp.Arithmetic.evaluate a s) (Imp.Arithmetic.evaluate b s)
   | Imp.Boolean.Negation e      => Bool.negate (evaluate e s)
   | Imp.Boolean.Conjunction e f => Bool.and (evaluate e s) (evaluate f s)
   | Imp.Boolean.Disjunction e f => Bool.or (evaluate e s) (evaluate f s)
@@ -556,7 +556,7 @@ Proof.
     match &y with | c2 s2 end.
     ipso (Step.sequence &c1 &c2 &d &s1 &s2 &k).
   }
-  simpl Reduction, Closure.Reflexive.T in &h |- *.
+  simpl Reduction, Closure.Reflexive in &h |- *.
   match &h with | e | chain end.
   - exue &e |- e1 e2.
     leibniz <- &e1, <- &e2 in |- *.
@@ -762,7 +762,7 @@ Theorem execution
       Reduction (c \product s) (Imp.Skip \product t) -> Execution c s t.
 Proof.
   intros c s t h.
-  simpl Reduction, Closure.Reflexive.T in &h.
+  simpl Reduction, Closure.Reflexive in &h.
   match &h with | e | chain end.
   - exue &e |- e1 e2.
     leibniz &e1, &e2 in |- *.

@@ -176,26 +176,6 @@ Definition compare := fun (x : Rational) (y : Rational) .
     (numerator x * denominator y)%z
     (numerator y * denominator x)%z.
 
-(* [Rational -> Rational -> Bool] *)
-Abbreviation equal_to := (Ordered.equal_to compare).
-
-(* [Rational -> Rational -> Bool] *)
-Abbreviation less_than_or_equal_to := (Ordered.less_than_or_equal_to compare).
-
-(* [Rational -> Rational -> Bool] *)
-Abbreviation less_than := (Ordered.less_than compare).
-
-(* [Rational -> Rational -> Bool] *)
-Abbreviation greater_than_or_equal_to := (Ordered.greater_than_or_equal_to compare).
-
-(* [Rational -> Rational -> Bool] *)
-Abbreviation greater_than := (Ordered.greater_than compare).
-
-(* [Rational -> Rational -> Rational] *)
-Abbreviation min := (Ordered.min compare).
-
-(* [Rational -> Rational -> Rational] *)
-Abbreviation max := (Ordered.max compare).
 
 (* [negate z] below zero, [z] otherwise. *)
 (* Rational.abs *)
@@ -909,7 +889,7 @@ Proof.
               (Integer.Law.multiplication.commutativity k &n) in &h'.
       ipso &h'.
     - intro h.
-      match (Ordered.Law.order.strict.trichotomy &m &n) with | below | rest end.
+      match (Ordered.trichotomy &m &n) with | below | rest end.
       + ipso &below.
       + match &rest with | equal | above end.
         * leibniz &equal in &h.
@@ -1923,7 +1903,7 @@ Proof.
 
   let proof chain := Integer.Law.order.strict.transitivity S1 S2.
 
-  match (Ordered.Law.order.strict.trichotomy
+  match (Ordered.trichotomy
           (a * f)%z
           (e * b)%z)
         with | lt | rest end.
@@ -2481,11 +2461,16 @@ Export (notations) Rational.
 Coercion Rational.convert.from.integer : Integer >-> Rational.
 Add Printing Coercion Rational.convert.from.integer.
 
+Instance Rational_comparable
+  : Comparable Rational :=
+  Ordered.comparison.comparable Rational.Law.comparison.specification.
+
 Instance Rational_ordered
-  : Ordered Rational.compare (<)%q :=
-  {| Ordered.transitivity  := Rational.Law.order.strict.transitivity
-   ; Ordered.specification := Rational.Law.comparison.specification
-   ; Ordered.antisymmetry  := Rational.Law.comparison.antisymmetry |}.
+  : Ordered (<)%q :=
+  Ordered.comparison.ordered
+    Rational.Law.order.strict.transitivity
+    Rational.Law.comparison.specification
+    Rational.Law.comparison.antisymmetry.
 
 Instance Rational_add_monoid : Monoid Rational.add Rational.Zero :=
   {| Monoid.semigroup :=

@@ -231,34 +231,19 @@ Notation "'(<)'" := LessThan (only parsing)
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
   : principia_i16_scope.
 
-(* [I16 -> I16 -> Bool] *)
-Abbreviation equal_to := (Ordered.equal_to compare).
-
-(* [I16 -> I16 -> Bool] *)
-Abbreviation less_than_or_equal_to := (Ordered.less_than_or_equal_to compare).
-
-(* [I16 -> I16 -> Bool] *)
-Abbreviation less_than := (Ordered.less_than compare).
-
-(* [I16 -> I16 -> Bool] *)
-Abbreviation greater_than_or_equal_to := (Ordered.greater_than_or_equal_to compare).
-
-(* [I16 -> I16 -> Bool] *)
-Abbreviation greater_than := (Ordered.greater_than compare).
-
-(* [I16 -> I16 -> I16] *)
-Abbreviation min := (Ordered.min compare).
-
-(* [I16 -> I16 -> I16] *)
-Abbreviation max := (Ordered.max compare).
 
 Local Open Scope principia_i16_scope.
 
+Instance I16_comparable
+  : Comparable I16 :=
+  Ordered.comparison.comparable I16.Law.comparison.specification.
+
 Instance I16_ordered
-  : Ordered compare (<) :=
-  {| Ordered.transitivity := @I16.Law.order.strict.transitivity
-   ; Ordered.specification := I16.Law.comparison.specification
-   ; Ordered.antisymmetry := I16.Law.comparison.antisymmetry |}.
+  : Ordered (<) :=
+  Ordered.comparison.ordered
+    (@I16.Law.order.strict.transitivity)
+    I16.Law.comparison.specification
+    I16.Law.comparison.antisymmetry.
 
 End I16. (* I16 *)
 
@@ -270,10 +255,10 @@ Export (notations) I16.
  * scope, [100%i16], [(-100)%i16] or [0x7F%i16], and a closed one prints
  * in decimal.
  *)
-Number Notation I16.T I16.convert.from.numeral I16.convert.into.numeral
+Number Notation I16 I16.convert.from.numeral I16.convert.into.numeral
   : principia_i16_scope.
 
-Bind Scope principia_i16_scope with I16.T.
+Bind Scope principia_i16_scope with I16.
 
 (* An [I16] stands wherever a [Bin.Signed] is expected, read as its value in
  * two's complement; the conversion is printed where it happened.
@@ -281,6 +266,7 @@ Bind Scope principia_i16_scope with I16.T.
 Coercion I16.convert.into.bin.signed : I16 >-> Bin.Signed.
 Add Printing Coercion I16.convert.into.bin.signed.
 
+Existing Instance I16.I16_comparable.
 Existing Instance I16.I16_ordered.
 
 Instance I16_add_monoid

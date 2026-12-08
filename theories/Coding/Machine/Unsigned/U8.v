@@ -178,34 +178,19 @@ Notation "'(<)'" := LessThan (only parsing)
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
   : principia_u8_scope.
 
-(* [U8 -> U8 -> Bool] *)
-Abbreviation equal_to := (Ordered.equal_to compare).
-
-(* [U8 -> U8 -> Bool] *)
-Abbreviation less_than_or_equal_to := (Ordered.less_than_or_equal_to compare).
-
-(* [U8 -> U8 -> Bool] *)
-Abbreviation less_than := (Ordered.less_than compare).
-
-(* [U8 -> U8 -> Bool] *)
-Abbreviation greater_than_or_equal_to := (Ordered.greater_than_or_equal_to compare).
-
-(* [U8 -> U8 -> Bool] *)
-Abbreviation greater_than := (Ordered.greater_than compare).
-
-(* [U8 -> U8 -> U8] *)
-Abbreviation min := (Ordered.min compare).
-
-(* [U8 -> U8 -> U8] *)
-Abbreviation max := (Ordered.max compare).
 
 Local Open Scope principia_u8_scope.
 
+Instance U8_comparable
+  : Comparable U8 :=
+  Ordered.comparison.comparable U8.Law.comparison.specification.
+
 Instance U8_ordered
-  : Ordered compare (<) :=
-  {| Ordered.transitivity := @U8.Law.order.strict.transitivity
-   ; Ordered.specification := U8.Law.comparison.specification
-   ; Ordered.antisymmetry := U8.Law.comparison.antisymmetry |}.
+  : Ordered (<) :=
+  Ordered.comparison.ordered
+    (@U8.Law.order.strict.transitivity)
+    U8.Law.comparison.specification
+    U8.Law.comparison.antisymmetry.
 
 End U8. (* U8 *)
 
@@ -216,10 +201,10 @@ Export (notations) U8.
 (* A number of the type is written in decimal or hexadecimal under its
  * scope, [200%u8] or [0xFF%u8], and a closed one prints in decimal.
  *)
-Number Notation U8.T U8.convert.from.numeral U8.convert.into.numeral
+Number Notation U8 U8.convert.from.numeral U8.convert.into.numeral
   : principia_u8_scope.
 
-Bind Scope principia_u8_scope with U8.T.
+Bind Scope principia_u8_scope with U8.
 
 (* A [U8] stands wherever a [Nat0.Fast] is expected, read as its value; the
  * conversion is printed where it happened.
@@ -227,6 +212,7 @@ Bind Scope principia_u8_scope with U8.T.
 Coercion U8.convert.into.nat0.fast : U8 >-> Nat0.Fast.
 Add Printing Coercion U8.convert.into.nat0.fast.
 
+Existing Instance U8.U8_comparable.
 Existing Instance U8.U8_ordered.
 
 Instance U8_add_monoid

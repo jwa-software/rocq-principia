@@ -150,26 +150,6 @@ Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
 (* [Ascii -> Ascii -> Comparison] *)
 Definition compare := fun (x : Ascii) (y : Ascii) . U8.compare (convert.into.u8 x) (convert.into.u8 y).
 
-(* [Ascii -> Ascii -> Bool] *)
-Abbreviation equal_to := (Ordered.equal_to compare).
-
-(* [Ascii -> Ascii -> Bool] *)
-Abbreviation less_than_or_equal_to := (Ordered.less_than_or_equal_to compare).
-
-(* [Ascii -> Ascii -> Bool] *)
-Abbreviation less_than := (Ordered.less_than compare).
-
-(* [Ascii -> Ascii -> Bool] *)
-Abbreviation greater_than_or_equal_to := (Ordered.greater_than_or_equal_to compare).
-
-(* [Ascii -> Ascii -> Bool] *)
-Abbreviation greater_than := (Ordered.greater_than compare).
-
-(* [Ascii -> Ascii -> Ascii] *)
-Abbreviation min := (Ordered.min compare).
-
-(* [Ascii -> Ascii -> Ascii] *)
-Abbreviation max := (Ordered.max compare).
 
 Module test. (* Ascii.test *)
 
@@ -178,8 +158,8 @@ Module test. (* Ascii.test *)
 (* [Ascii -> Bool] *)
 Definition digit := fun (c : Ascii) .
   Bool.and
-    (less_than_or_equal_to (convert.from.byte 0x30%byte) c)
-    (less_than_or_equal_to c (convert.from.byte 0x39%byte)).
+    (Ordered.comparison.less_than_or_equal_to compare (convert.from.byte 0x30%byte) c)
+    (Ordered.comparison.less_than_or_equal_to compare c (convert.from.byte 0x39%byte)).
 
 (* The letters of the English alphabet, [A] to [Z] in either case; other
  * alphabets have letters of their own.
@@ -191,16 +171,16 @@ Module en. (* Ascii.test.en *)
 (* [Ascii -> Bool] *)
 Definition upper := fun (c : Ascii) .
   Bool.and
-    (less_than_or_equal_to (convert.from.byte 0x41%byte) c)
-    (less_than_or_equal_to c (convert.from.byte 0x5a%byte)).
+    (Ordered.comparison.less_than_or_equal_to compare (convert.from.byte 0x41%byte) c)
+    (Ordered.comparison.less_than_or_equal_to compare c (convert.from.byte 0x5a%byte)).
 
 (* The lower case letters [a] to [z], codes 0x61 to 0x7a. *)
 (* Ascii.test.en.lower *)
 (* [Ascii -> Bool] *)
 Definition lower := fun (c : Ascii) .
   Bool.and
-    (less_than_or_equal_to (convert.from.byte 0x61%byte) c)
-    (less_than_or_equal_to c (convert.from.byte 0x7a%byte)).
+    (Ordered.comparison.less_than_or_equal_to compare (convert.from.byte 0x61%byte) c)
+    (Ordered.comparison.less_than_or_equal_to compare c (convert.from.byte 0x7a%byte)).
 
 (* The ASCII letters of either case; a Latin-1 letter is none of them. *)
 (* Ascii.test.en.letter *)
@@ -216,10 +196,10 @@ End en. (* Ascii.test.en *)
 (* [Ascii -> Bool] *)
 Definition whitespace := fun (c : Ascii) .
   Bool.or
-    (equal_to c (convert.from.byte 0x20%byte))
+    (Ordered.comparison.equal_to compare c (convert.from.byte 0x20%byte))
     (Bool.and
-      (less_than_or_equal_to (convert.from.byte 0x09%byte) c)
-      (less_than_or_equal_to c (convert.from.byte 0x0d%byte))).
+      (Ordered.comparison.less_than_or_equal_to compare (convert.from.byte 0x09%byte) c)
+      (Ordered.comparison.less_than_or_equal_to compare c (convert.from.byte 0x0d%byte))).
 
 End test. (* Ascii.test *)
 
@@ -386,11 +366,16 @@ End comparison. (* Ascii.comparison *)
 End Law1. (* Ascii.Law *)
 Import Law1.
 
+Instance Ascii_comparable
+  : Comparable Ascii :=
+  Ordered.comparison.comparable comparison.specification.
+
 Instance Ascii_ordered
-  : Ordered compare (<) :=
-  {| Ordered.transitivity := @order.strict.transitivity
-   ; Ordered.specification := comparison.specification
-   ; Ordered.antisymmetry := comparison.antisymmetry |}.
+  : Ordered (<) :=
+  Ordered.comparison.ordered
+    (@order.strict.transitivity)
+    comparison.specification
+    comparison.antisymmetry.
 
 Module Law2. (* Ascii.Law *)
 
@@ -402,14 +387,14 @@ Module range. (* Ascii.Law.classification.range *)
 (* Ascii.Law.classification.range.specification *)
 Lemma specification
   : forall (low : Ascii) (high : Ascii) (c : Ascii),
-      Bool.and (less_than_or_equal_to low c) (less_than_or_equal_to c high) = true
+      Bool.and (Ordered.less_than_or_equal_to low c) (Ordered.less_than_or_equal_to c high) = true
       <-> low <= c /\ c <= high.
 Proof.
   intros low high c.
-  let proof h := Ordered.Law.order.reflection (compare := compare) (lt := LessThan) &c &high.
+  let proof h := Ordered.Law.order.reflection (lt := LessThan) &c &high.
   simpl Bool.and in |- *.
-  match (less_than_or_equal_to &low &c) with | | end |- el.
-  - let proof l := Ordered.Law.order.reflection (compare := compare) (lt := LessThan) &low &c.
+  match (Ordered.less_than_or_equal_to &low &c) with | | end |- el.
+  - let proof l := Ordered.Law.order.reflection (lt := LessThan) &low &c.
     divide et impera.
     + intro e.
       divide et impera.
@@ -418,7 +403,7 @@ Proof.
     + intro p.
       match &p with | _ q end.
       ipso (modus aequans &h, &q).
-  - let proof l := Ordered.Law.order.reflection (compare := compare) (lt := LessThan) &low &c.
+  - let proof l := Ordered.Law.order.reflection (lt := LessThan) &low &c.
     divide et impera.
     + quod est absurdum.
     + intro p.
@@ -511,18 +496,18 @@ Proof.
     classification.range.specification (convert.from.byte 0x09%byte) (convert.from.byte 0x0d%byte) &c.
   simpl test.whitespace in |- *.
   simpl Bool.or in |- *.
-  match (equal_to &c (convert.from.byte 0x20%byte)) with | | end |- e.
+  match (Comparable.equal_to &c (convert.from.byte 0x20%byte)) with | | end |- e.
   - let proof s :=
-      Ordered.Law.comparison.equality.reflection
-        (compare := compare) (lt := LessThan) &c (convert.from.byte 0x20%byte).
+      Comparable.reflection
+        (lt := LessThan) &c (convert.from.byte 0x20%byte).
     divide et impera.
     + intro t.
       ipso (disjoin (modus aequans &s, &e), _).
     + intro d.
       quod idem est.
   - let proof s :=
-      Ordered.Law.comparison.equality.reflection
-        (compare := compare) (lt := LessThan) &c (convert.from.byte 0x20%byte).
+      Comparable.reflection
+        (lt := LessThan) &c (convert.from.byte 0x20%byte).
     divide et impera.
     + intro t.
       ipso (disjoin _, (modus aequans &r, &t)).
@@ -917,26 +902,6 @@ Notation "'(<)'" := LessThan (only parsing)
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
   : principia_ascii_string_scope.
 
-(* [String -> String -> Bool] *)
-Abbreviation equal_to := (Ordered.equal_to compare).
-
-(* [String -> String -> Bool] *)
-Abbreviation less_than_or_equal_to := (Ordered.less_than_or_equal_to compare).
-
-(* [String -> String -> Bool] *)
-Abbreviation less_than := (Ordered.less_than compare).
-
-(* [String -> String -> Bool] *)
-Abbreviation greater_than_or_equal_to := (Ordered.greater_than_or_equal_to compare).
-
-(* [String -> String -> Bool] *)
-Abbreviation greater_than := (Ordered.greater_than compare).
-
-(* [String -> String -> String] *)
-Abbreviation min := (Ordered.min compare).
-
-(* [String -> String -> String] *)
-Abbreviation max := (Ordered.max compare).
 
 Module conversion. (* Ascii.String.conversion *)
 
@@ -1363,7 +1328,7 @@ Qed.
 Theorem length
   : forall (s : String) (start : Nat0.Fast) (len : Nat0.Fast),
       length (substring s start len)
-      = Nat0.Fast.min len (Nat0.Fast.sub.saturating (length s) start).
+      = Ordered.min len (Nat0.Fast.sub.saturating (length s) start).
 Proof.
   intros s start len.
   match &s with | introduction l end.
@@ -1445,11 +1410,16 @@ End iteration. (* Ascii.String.iteration *)
 
 End Law. (* Ascii.String.Law *)
 
+Instance Ascii_String_comparable
+  : Comparable Ascii.String :=
+  Ordered.comparison.comparable Ascii.String.Law.comparison.specification.
+
 Instance Ascii_String_ordered
-  : Ordered compare LessThan :=
-  {| Ordered.transitivity := @Ascii.String.Law.order.strict.transitivity
-   ; Ordered.specification := Ascii.String.Law.comparison.specification
-   ; Ordered.antisymmetry := Ascii.String.Law.comparison.antisymmetry |}.
+  : Ordered LessThan :=
+  Ordered.comparison.ordered
+    (@Ascii.String.Law.order.strict.transitivity)
+    Ascii.String.Law.comparison.specification
+    Ascii.String.Law.comparison.antisymmetry.
 
 End String. (* Ascii.String *)
 
@@ -1464,11 +1434,12 @@ Export (notations) Ascii.
 (* A character is written as a string of one character under its key,
  * ["A"%ac], and a closed one prints back so.
  *)
-String Notation Ascii.T Ascii.convert.from.literal.bytes Ascii.convert.into.literal.bytes
+String Notation Ascii Ascii.convert.from.literal.bytes Ascii.convert.into.literal.bytes
   : principia_ascii_scope.
 
-Bind Scope principia_ascii_scope with Ascii.T.
+Bind Scope principia_ascii_scope with Ascii.
 
+Existing Instance Ascii.Ascii_comparable.
 Existing Instance Ascii.Ascii_ordered.
 
 
@@ -1477,11 +1448,12 @@ Export (notations) Ascii.String.
 (* A string is written as a string literal under its key, ["abc"%a], and a
  * closed one prints back so.
  *)
-String Notation Ascii.String.T Ascii.String.convert.from.literal.bytes Ascii.String.convert.into.literal.bytes
+String Notation Ascii.String Ascii.String.convert.from.literal.bytes Ascii.String.convert.into.literal.bytes
   : principia_ascii_string_scope.
 
-Bind Scope principia_ascii_string_scope with Ascii.String.T.
+Bind Scope principia_ascii_string_scope with Ascii.String.
 
+Existing Instance Ascii.String.Ascii_String_comparable.
 Existing Instance Ascii.String.Ascii_String_ordered.
 
 Existing Instance Ascii.String.Ascii_String_iterable.

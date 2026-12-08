@@ -609,10 +609,10 @@ Proof.
 Qed.
 
 Example core_tactic_all_delivers_modus_ponens_implicit_as_a_term
-  : forall (m : Nat) (n : Nat), Nat.compare m n = Comparison.Less -> (m < n)%n.
+  : forall (m : Nat) (n : Nat), (m < n)%n -> (Nat.Successor m < Nat.Successor n)%n.
 Proof.
-  intros m n c.
-  ipso (modus ponens Nat.Law.comparison.strict.forward.specification, c).
+  intros m n h.
+  ipso (modus ponens Nat.Law.successor.order.monotonicity, h).
 Qed.
 
 Example core_tactic_all_delivers_hypothetical_syllogism_short
@@ -734,16 +734,16 @@ Example core_tactic_all_delivers_simpl_ten_definitions
       Nat0.Even m /\ Nat0.Odd n
       /\ Nat0.Divides m n /\ Nat0.LessThan m n
       /\ Nat0.LessThanOrEqualTo m n /\ Nat0.add m n = Nat0.mul m n
-      /\ Nat0.sub m n = None /\ Nat0.less_than_or_equal_to m n = true /\ Nat0.min m n = m
+      /\ Nat0.sub m n = None /\ Ordered.less_than_or_equal_to m n = true /\ Ordered.min m n = m
       -> Nat0.Even m /\ Nat0.Odd n
         /\ Nat0.Divides m n /\ Nat0.LessThan m n
         /\ Nat0.LessThanOrEqualTo m n /\ Nat0.add m n = Nat0.mul m n
-        /\ Nat0.sub m n = None /\ Nat0.less_than_or_equal_to m n = true /\ Nat0.min m n = m.
+        /\ Nat0.sub m n = None /\ Ordered.less_than_or_equal_to m n = true /\ Ordered.min m n = m.
 Proof.
   intros m n e.
   simpl Nat0.Even, Nat0.Odd, Nat0.Divides,
       Nat0.LessThan, Nat0.LessThanOrEqualTo, Nat0.add,
-      Nat0.mul, Nat0.sub, Nat0.less_than_or_equal_to, Nat0.min in e.
+      Nat0.mul, Nat0.sub, Ordered.less_than_or_equal_to, Ordered.min in e.
   ipso e.
 Qed.
 
@@ -918,10 +918,10 @@ Proof.
 Qed.
 
 Example core_tactic_all_delivers_modus_ponens_implicit_turnstile
-  : forall (m : Nat) (n : Nat), Nat.compare m n = Comparison.Less -> (m < n)%n.
+  : forall (m : Nat) (n : Nat), (m < n)%n -> (Nat.Successor m < Nat.Successor n)%n.
 Proof.
-  intros m n c.
-  modus ponens Nat.Law.comparison.strict.forward.specification, c |- facto.
+  intros m n h.
+  modus ponens Nat.Law.successor.order.monotonicity, h |- facto.
   ipso facto.
 Qed.
 
@@ -2983,7 +2983,7 @@ Qed.
 Example core_tactic_all_delivers_per_reflexionem_with_a_law_of_a_class
   : (3 < 5)%n0 /\ ~ (5 < 3)%n0.
 Proof.
-  divide et impera; per reflexionem Ordered.Law.order.strict.reflection.
+  divide et impera; per reflexionem Ordered.reflection.
 Qed.
 
 Example core_tactic_all_delivers_per_reflexionem_with_a_law_stated_in_another_form

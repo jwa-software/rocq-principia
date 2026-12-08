@@ -109,7 +109,7 @@ Example coding_text_all_delivers_ascii_comparison_antisymmetry
 
 Example coding_text_all_delivers_ascii_ordered
   : forall (x : Ascii) (y : Ascii), (x < y)%ac \/ x = y \/ (y < x)%ac
-  := Ordered.Law.order.strict.trichotomy.
+  := Ordered.trichotomy.
 
 Example coding_text_all_computes_ascii_convert_into_u8
   : Ascii.convert.into.u8 "A"%ac = U8.convert.from.bits 0x41%byte
@@ -122,7 +122,7 @@ Example coding_text_all_computes_ascii_compare
   := conjoin (Identity.reflexivity _), (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
 
 Example coding_text_all_computes_ascii_min
-  : Ascii.min "z"%ac "0"%ac = "0"%ac
+  : Ordered.min "z"%ac "0"%ac = "0"%ac
   := Identity.reflexivity _.
 
 Example coding_text_all_delivers_ascii_digit_specification
@@ -329,7 +329,7 @@ Example coding_text_all_delivers_ascii_string_substring_identity
 Example coding_text_all_delivers_ascii_string_substring_length
   : forall (s : Ascii.String) (start : Nat0.Fast) (len : Nat0.Fast),
       Ascii.String.length (Ascii.String.substring s start len)
-      = Nat0.Fast.min len (Nat0.Fast.sub.saturating (Ascii.String.length s) start)
+      = Ordered.min len (Nat0.Fast.sub.saturating (Ascii.String.length s) start)
   := Ascii.String.Law.substring.length.
 
 Example coding_text_all_computes_ascii_string_get
@@ -355,7 +355,7 @@ Example coding_text_all_delivers_ascii_string_comparison_antisymmetry
 Example coding_text_all_delivers_ascii_string_ordered
   : forall (s : Ascii.String) (t : Ascii.String),
       (s < t \/ s = t \/ t < s)%a
-  := Ordered.Law.order.strict.trichotomy.
+  := Ordered.trichotomy.
 
 Example coding_text_all_computes_ascii_string_compare
   : Ascii.String.compare "Apple"%a "apple"%a = Comparison.Less
@@ -369,7 +369,7 @@ Example coding_text_all_computes_ascii_string_compare
           (conjoin (Identity.reflexivity _), (Identity.reflexivity _)))).
 
 Example coding_text_all_computes_ascii_string_min
-  : Ascii.String.min "pear"%a "peach"%a = "peach"%a
+  : Ordered.min "pear"%a "peach"%a = "peach"%a
   := Identity.reflexivity _.
 
 Example coding_text_all_computes_ascii_string_substring
@@ -782,7 +782,7 @@ Example coding_text_all_delivers_utf8_comparison_antisymmetry
 
 Example coding_text_all_delivers_utf8_ordered
   : forall (x : Utf8) (y : Utf8), (x < y)%utf8c \/ x = y \/ (y < x)%utf8c
-  := Ordered.Law.order.strict.trichotomy.
+  := Ordered.trichotomy.
 
 Example coding_text_all_computes_utf8_compare
   : Utf8.compare "A"%utf8c "a"%utf8c = Comparison.Less
@@ -791,7 +791,7 @@ Example coding_text_all_computes_utf8_compare
   := conjoin (Identity.reflexivity _), (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
 
 Example coding_text_all_computes_utf8_min
-  : Utf8.min "z"%utf8c "0"%utf8c = "0"%utf8c
+  : Ordered.min "z"%utf8c "0"%utf8c = "0"%utf8c
   := Identity.reflexivity _.
 
 Example coding_text_all_delivers_utf8_digit_specification
@@ -948,7 +948,7 @@ Example coding_text_all_delivers_utf8_string_substring_identity
 Example coding_text_all_delivers_utf8_string_substring_length
   : forall (s : Utf8.String) (start : Nat0.Fast) (len : Nat0.Fast),
       Utf8.String.length (Utf8.String.substring s start len)
-      = Nat0.Fast.min len (Nat0.Fast.sub.saturating (Utf8.String.length s) start)
+      = Ordered.min len (Nat0.Fast.sub.saturating (Utf8.String.length s) start)
   := Utf8.String.Law.substring.length.
 
 Example coding_text_all_computes_utf8_string_get
@@ -986,7 +986,7 @@ Example coding_text_all_delivers_utf8_string_comparison_antisymmetry
 
 Example coding_text_all_delivers_utf8_string_ordered
   : forall (s : Utf8.String) (t : Utf8.String), (s < t)%utf8 \/ s = t \/ (t < s)%utf8
-  := Ordered.Law.order.strict.trichotomy.
+  := Ordered.trichotomy.
 
 Example coding_text_all_computes_utf8_string_compare
   : Utf8.String.compare "Apple"%utf8 "apple"%utf8 = Comparison.Less
@@ -1001,7 +1001,7 @@ Example coding_text_all_computes_utf8_string_compare
         (conjoin (Identity.reflexivity _), (Identity.reflexivity _))).
 
 Example coding_text_all_computes_utf8_string_min
-  : Utf8.String.min "pear"%utf8 "peach"%utf8 = "peach"%utf8
+  : Ordered.min "pear"%utf8 "peach"%utf8 = "peach"%utf8
   := Identity.reflexivity _.
 
 Example coding_text_all_computes_ascii_string_test_member

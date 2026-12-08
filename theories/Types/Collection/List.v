@@ -2491,7 +2491,7 @@ End inversion. (* List.Law.zipping.inversion *)
 (* List.Law.zipping.length *)
 Theorem length
   : forall {A : Type} {B : Type} (l1 : List A) (l2 : List B),
-      length (zip l1 l2) = Nat0.Fast.min (length l1) (length l2).
+      length (zip l1 l2) = Ordered.min (length l1) (length l2).
 Proof.
   intros A B l1.
   match l1 with | | a l1' by IH end per List.induction.
@@ -2514,7 +2514,7 @@ Proof.
       mutatis mutandis in |- *.
       let x := Nat0.Fast.convert.into.nat0 (length &l1') in |- *.
       let y := Nat0.Fast.convert.into.nat0 (length &l2') in |- *.
-      leibniz (Nat0.Law.incrementation.specification (Nat0.min &x &y)) in |- *.
+      leibniz (Nat0.Law.incrementation.specification (Ordered.min &x &y)) in |- *.
       leibniz (Nat0.Law.minimum.left.distributivity.addition Nat.One &x &y) in |- *.
       leibniz (Nat0.Law.incrementation.specification &x) in |- *.
       leibniz (Nat0.Law.incrementation.specification &y) in |- *.
@@ -2989,7 +2989,7 @@ Qed.
 (* List.Law.taking.length *)
 Theorem length
   : forall {A : Type} (l : List A) (n : Nat0.Fast),
-      length (take n l) = Nat0.Fast.min n (length l).
+      length (take n l) = Ordered.min n (length l).
 Proof.
   intros A l.
   match l with | | a l' by IH end per List.induction.
@@ -3014,13 +3014,13 @@ Proof.
       mutatis mutandis in |- *.
       let x := Nat0.Fast.convert.into.nat0 &j in |- *.
       let y := Nat0.Fast.convert.into.nat0 (length &l') in |- *.
-      euclid (++ Nat0.min &x &y)%n0
-        = (Nat.One + Nat0.min &x &y)%n0
-            per Nat0.Law.incrementation.specification (Nat0.min &x &y)
-        = (Nat0.min (Nat.One + &x) (Nat.One + &y))%n0
+      euclid (++ Ordered.min &x &y)%n0
+        = (Nat.One + Ordered.min &x &y)%n0
+            per Nat0.Law.incrementation.specification (Ordered.min &x &y)
+        = (Ordered.min (Nat.One + &x) (Nat.One + &y))%n0
             per Nat0.Law.minimum.left.distributivity.addition Nat.One &x &y
-        = (Nat0.min (Nat.One + &x) (++ &y))%n0   per Nat0.Law.incrementation.specification &y
-        = (Nat0.min (++ &x) (++ &y))%n0          per Nat0.Law.incrementation.specification &x.
+        = (Ordered.min (Nat.One + &x) (++ &y))%n0   per Nat0.Law.incrementation.specification &y
+        = (Ordered.min (++ &x) (++ &y))%n0          per Nat0.Law.incrementation.specification &x.
 Qed.
 
 (* Taking as many as there are keeps them all. *)
@@ -5914,9 +5914,9 @@ Proof.
         match (&t z) with | | end |- d; try? [quod idem est].
         let proof kz := modus aequans (&ht z), &d.
         let proof lz
-          := modus aequans (Ordered.Law.order.strict.reflection (&key &x) (&key z)), &az.
+          := modus aequans (Ordered.reflection (&key &x) (&key z)), &az.
         leibniz &e, &kz in &lz.
-        ex (Ordered.Law.order.strict.irreflexivity &u &lz) quodlibet.
+        ex (Ordered.irreflexivity &u &lz) quodlibet.
       }
       leibniz (summation.rejection &t &g &l' &rest) in |- *.
       match (Monoid.identity (&g &x)) with | _ r end.
@@ -5927,9 +5927,9 @@ Proof.
         match (&t &x) with | | end |- d; try? [quod idem est].
         let proof kx := modus aequans (&ht &x), &d.
         let proof ly
-          := modus aequans (Ordered.Law.order.strict.reflection (&key &x) (&key &y)), &ay.
+          := modus aequans (Ordered.reflection (&key &x) (&key &y)), &ay.
         leibniz &kx, &e in &ly.
-        ex (Ordered.Law.order.strict.irreflexivity &u &ly) quodlibet.
+        ex (Ordered.irreflexivity &u &ly) quodlibet.
       }
       leibniz &tx, (&IH &sl &yl &e) in |- *.
       match (Monoid.identity (&g &y)) with | z _ end.
@@ -6019,7 +6019,7 @@ Export (notations) List.
  * builds a list by constructor position, so [Nil] stays the first
  * constructor and [Cons] the second.
  *)
-Register List.T as core.list.type.
+Register List as core.list.type.
 
 Instance List_concat_monoid
   : forall {A : Type}, Monoid (@List.concat A) List.Nil :=

@@ -92,7 +92,7 @@ Example types_collection_all_delivers_list_heterogeneous_concat
   := @List.Heterogeneous.concat.
 
 Example types_collection_all_delivers_list_heterogeneous_conversion
-  : forall (A : Type) (B : Type) (p : Product.T A B),
+  : forall (A : Type) (B : Type) (p : Product A B),
       List.Heterogeneous.convert.into.product (List.Heterogeneous.convert.from.product p) = p
   := @List.Heterogeneous.Law.conversion.product.retraction.
 
@@ -413,13 +413,13 @@ Example types_collection_all_delivers_tree_binary_quantification_any_specificati
   := @Tree.Binary.Law.quantification.any.specification.
 
 Example types_collection_all_computes_tree_binary_all
-  : Tree.Binary.all (Nat0.less_than_or_equal_to 2%n0)
+  : Tree.Binary.all (Ordered.less_than_or_equal_to 2%n0)
       (Tree.Binary.Node
         (Tree.Binary.Node Tree.Binary.Leaf 2%n0 Tree.Binary.Leaf)
         5%n0
         (Tree.Binary.Node Tree.Binary.Leaf 8%n0 Tree.Binary.Leaf))
     = true
-    /\ Tree.Binary.all (Nat0.less_than_or_equal_to 3%n0)
+    /\ Tree.Binary.all (Ordered.less_than_or_equal_to 3%n0)
         (Tree.Binary.Node
           (Tree.Binary.Node Tree.Binary.Leaf 2%n0 Tree.Binary.Leaf)
           5%n0
@@ -483,7 +483,7 @@ Example types_collection_all_delivers_tree_bst_order_sortedness
   : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop),
       Ordered compare lt ->
       forall (t : Tree.Binary A),
-        Tree.Bst.Ordered lt t -> List.Sorted (Ordered.less_than compare) (Tree.Binary.convert.into.list t)
+        Tree.Bst.Ordered lt t -> List.Sorted (Ordered.comparison.less_than compare) (Tree.Binary.convert.into.list t)
   := @Tree.Bst.Law.order.sortedness.
 
 Example types_collection_all_delivers_list_sortedness_concatenation
@@ -607,7 +607,7 @@ Example types_collection_all_delivers_list_sorting_insertion_preservation_count
   := @List.Law.sorting.insertion.preservation.count.
 
 Example types_collection_all_computes_list_sort_merge
-  : List.sort.merge Nat0.less_than_or_equal_to
+  : List.sort.merge Ordered.less_than_or_equal_to
       (5%n0 :: 3%n0 :: 9%n0 :: 1%n0 :: 3%n0 :: 7%n0 :: [])%list
     = (1%n0 :: 3%n0 :: 3%n0 :: 5%n0 :: 7%n0 :: 9%n0 :: [])%list
   := Identity.reflexivity _.
@@ -1553,27 +1553,27 @@ Qed.
 
 Example types_collection_all_computes_tree_heap_min_pop
   : Option.map Product.first
-      (Tree.Heap.Min.pop Nat0.less_than_or_equal_to
-        (Tree.Heap.Min.push Nat0.less_than_or_equal_to 2%n0
-          (Tree.Heap.Min.push Nat0.less_than_or_equal_to 1%n0
-            (Tree.Heap.Min.push Nat0.less_than_or_equal_to 3%n0 Tree.Heap.Leaf))))
+      (Tree.Heap.Min.pop Ordered.less_than_or_equal_to
+        (Tree.Heap.Min.push Ordered.less_than_or_equal_to 2%n0
+          (Tree.Heap.Min.push Ordered.less_than_or_equal_to 1%n0
+            (Tree.Heap.Min.push Ordered.less_than_or_equal_to 3%n0 Tree.Heap.Leaf))))
     = Some 1%n0
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_tree_heap_max_pop
   : Option.map Product.first
-      (Tree.Heap.Max.pop Nat0.less_than_or_equal_to
-        (Tree.Heap.Max.push Nat0.less_than_or_equal_to 2%n0
-          (Tree.Heap.Max.push Nat0.less_than_or_equal_to 1%n0
-            (Tree.Heap.Max.push Nat0.less_than_or_equal_to 3%n0 Tree.Heap.Leaf))))
+      (Tree.Heap.Max.pop Ordered.less_than_or_equal_to
+        (Tree.Heap.Max.push Ordered.less_than_or_equal_to 2%n0
+          (Tree.Heap.Max.push Ordered.less_than_or_equal_to 1%n0
+            (Tree.Heap.Max.push Ordered.less_than_or_equal_to 3%n0 Tree.Heap.Leaf))))
     = Some 3%n0
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_tree_heap_top
   : Tree.Heap.top
-      (Tree.Heap.Min.merge Nat0.less_than_or_equal_to
-        (Tree.Heap.Min.push Nat0.less_than_or_equal_to 4%n0 Tree.Heap.Leaf)
-        (Tree.Heap.Min.push Nat0.less_than_or_equal_to 2%n0 Tree.Heap.Leaf))
+      (Tree.Heap.Min.merge Ordered.less_than_or_equal_to
+        (Tree.Heap.Min.push Ordered.less_than_or_equal_to 4%n0 Tree.Heap.Leaf)
+        (Tree.Heap.Min.push Ordered.less_than_or_equal_to 2%n0 Tree.Heap.Leaf))
     = Some 2%n0
   := Identity.reflexivity _.
 
@@ -1644,8 +1644,8 @@ Example types_collection_all_delivers_tree_heap_iteration_specification
   := @Tree.Heap.Law.iteration.specification.
 
 Example types_collection_all_delivers_tree_heap_membership_notation
-  : 2%n0 \in Tree.Heap.Min.push Nat0.less_than_or_equal_to 2%n0
-      (Tree.Heap.Min.push Nat0.less_than_or_equal_to 1%n0 Tree.Heap.Leaf).
+  : 2%n0 \in Tree.Heap.Min.push Ordered.less_than_or_equal_to 2%n0
+      (Tree.Heap.Min.push Ordered.less_than_or_equal_to 1%n0 Tree.Heap.Leaf).
 Proof.
   simpl Container.Contains, Tree_Heap_container, Tree.Heap.Contains in |- *.
   simpl in |- *.
@@ -2424,7 +2424,7 @@ Example types_collection_all_delivers_bag_sorted_intersection_specification
   : forall (K : Type) (compare : K -> K -> Comparison) (lt : K -> K -> Prop) (C : Ordered compare lt)
       (x : Bag.Sorted compare) (y : Bag.Sorted compare) (u : K),
       Bag.Sorted.count u (Bag.Sorted.intersection x y)
-      = Nat0.Fast.min (Bag.Sorted.count u x) (Bag.Sorted.count u y)
+      = Ordered.min (Bag.Sorted.count u x) (Bag.Sorted.count u y)
   := @Bag.Sorted.Law.intersection.specification.
 
 Example types_collection_all_delivers_bag_sorted_inclusion_reflection
@@ -2486,7 +2486,7 @@ Example types_collection_all_delivers_bag_sorted_supremum_specification
   : forall (K : Type) (compare : K -> K -> Comparison) (lt : K -> K -> Prop) (C : Ordered compare lt)
       (x : Bag.Sorted compare) (y : Bag.Sorted compare) (u : K),
       Bag.Sorted.count u (Bag.Sorted.supremum x y)
-      = Nat0.Fast.max (Bag.Sorted.count u x) (Bag.Sorted.count u y)
+      = Ordered.max (Bag.Sorted.count u x) (Bag.Sorted.count u y)
   := @Bag.Sorted.Law.supremum.specification.
 
 Example types_collection_all_delivers_bag_sorted_supremum_congruence
@@ -2988,7 +2988,7 @@ Example types_collection_all_computes_map_sorted_keys_values_fold
 Example types_collection_all_delivers_map_sorted_keys_order
   : forall (K : Type) (compare : K -> K -> Comparison) (V : Type) (lt : K -> K -> Prop)
       (C : Ordered compare lt) (m : Map.Sorted compare V),
-      List.Sorted (Ordered.less_than compare) (Map.Sorted.keys m)
+      List.Sorted (Ordered.comparison.less_than compare) (Map.Sorted.keys m)
   := @Map.Sorted.Law.keys.order.
 
 Example types_collection_all_delivers_map_sorted_keys_length
@@ -3305,9 +3305,9 @@ Example types_collection_all_delivers_tree_avl_linking_height
   : forall (A : Type) (l : Tree.Avl A) (a : A) (r : Tree.Avl A),
       Tree.Avl.Measured l -> Tree.Avl.Measured r -> Tree.Avl.Balanced l -> Tree.Avl.Balanced r
       -> Tree.Avl.height (Tree.Avl.link l a r)
-        = Nat0.Fast.max (Tree.Avl.height l) (Tree.Avl.height r)
+        = Ordered.max (Tree.Avl.height l) (Tree.Avl.height r)
         \/ Tree.Avl.height (Tree.Avl.link l a r)
-            = Nat0.Fast.increment (Nat0.Fast.max (Tree.Avl.height l) (Tree.Avl.height r))
+            = Nat0.Fast.increment (Ordered.max (Tree.Avl.height l) (Tree.Avl.height r))
   := @Tree.Avl.Law.linking.height.
 
 Example types_collection_all_delivers_tree_avl_mapping_commutation_linking
@@ -4559,14 +4559,14 @@ Example types_collection_all_delivers_tree_binary_membership_reflection
 
 Example types_collection_all_computes_tree_heap_test_member
   : Tree.Heap.test.member 2%n0
-      (Tree.Heap.Min.push Nat0.less_than_or_equal_to 2%n0
-        (Tree.Heap.Min.push Nat0.less_than_or_equal_to 1%n0
-          (Tree.Heap.Min.push Nat0.less_than_or_equal_to 3%n0 Tree.Heap.Leaf)))
+      (Tree.Heap.Min.push Ordered.less_than_or_equal_to 2%n0
+        (Tree.Heap.Min.push Ordered.less_than_or_equal_to 1%n0
+          (Tree.Heap.Min.push Ordered.less_than_or_equal_to 3%n0 Tree.Heap.Leaf)))
     = true
     /\ Tree.Heap.test.member 4%n0
-        (Tree.Heap.Min.push Nat0.less_than_or_equal_to 2%n0
-          (Tree.Heap.Min.push Nat0.less_than_or_equal_to 1%n0
-            (Tree.Heap.Min.push Nat0.less_than_or_equal_to 3%n0 Tree.Heap.Leaf)))
+        (Tree.Heap.Min.push Ordered.less_than_or_equal_to 2%n0
+          (Tree.Heap.Min.push Ordered.less_than_or_equal_to 1%n0
+            (Tree.Heap.Min.push Ordered.less_than_or_equal_to 3%n0 Tree.Heap.Leaf)))
         = false
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 

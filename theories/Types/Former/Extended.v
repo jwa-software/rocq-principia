@@ -166,13 +166,12 @@ Module comparison. (* Extended.Law.comparison *)
 
 (* Extended.Law.comparison.specification *)
 Theorem specification
-  : forall {A : Type} {compare : A -> A -> Comparison} {lt : A -> A -> Prop},
-      Ordered compare lt ->
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt},
       forall (p : Extended A) (q : Extended A),
-        (Extended.compare compare p q = Comparison.Less <-> LessThan compare p q)
-        /\ (Extended.compare compare p q = Comparison.Equal <-> p = q).
+        (Extended.compare Ordered.compare p q = Comparison.Less <-> LessThan Ordered.compare p q)
+        /\ (Extended.compare Ordered.compare p q = Comparison.Equal <-> p = q).
 Proof.
-  intros A compare lt C p q.
+  intros A E lt O p q.
   divide et impera.
   - simpl LessThan in |- *.
     divide et impera; intro e; ipso &e.
@@ -183,39 +182,37 @@ Proof.
         simpl in &e;
         try? [quod idem est | ex &e quodlibet].
       let proof ab :=
-        modus aequans (@Ordered.Law.comparison.equality.specification _ &compare lt &C &a &b), &e.
+        modus aequans (Ordered.Law.comparison.equality.specification &a &b), &e.
       ipso (congru Extended.Finite, &ab).
     + intro e.
       leibniz &e in |- *.
       match &q with | NegativeInfinity | Finite b | PositiveInfinity end;
         simpl in |- *;
         try? [quod idem est].
-      ipso (@Ordered.Law.comparison.reflexivity _ &compare lt &C &b).
+      ipso (Ordered.Law.comparison.reflexivity &b).
 Qed.
 
 (* Extended.Law.comparison.antisymmetry *)
 Theorem antisymmetry
-  : forall {A : Type} {compare : A -> A -> Comparison} {lt : A -> A -> Prop},
-      Ordered compare lt ->
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt},
       forall (p : Extended A) (q : Extended A),
-        Extended.compare compare p q = Comparison.transpose (Extended.compare compare q p).
+        Extended.compare Ordered.compare p q = Comparison.transpose (Extended.compare Ordered.compare q p).
 Proof.
-  intros A compare lt C p q.
+  intros A E lt O p q.
   match &p with | NegativeInfinity | Finite a | PositiveInfinity end;
     match &q with | NegativeInfinity | Finite b | PositiveInfinity end;
     simpl in |- *;
     try? [quod idem est].
-  ipso (@Ordered.antisymmetry _ &compare lt &C &a &b).
+  ipso (Ordered.Law.comparison.antisymmetry &a &b).
 Qed.
 
 (* Extended.Law.comparison.transitivity *)
 Theorem transitivity
-  : forall {A : Type} {compare : A -> A -> Comparison} {lt : A -> A -> Prop},
-      Ordered compare lt ->
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt},
       forall (p : Extended A) (q : Extended A) (r : Extended A),
-        LessThan compare p q -> LessThan compare q r -> LessThan compare p r.
+        LessThan Ordered.compare p q -> LessThan Ordered.compare q r -> LessThan Ordered.compare p r.
 Proof.
-  intros A compare lt C p q r h1 h2.
+  intros A E lt O p q r h1 h2.
   simpl LessThan in &h1, &h2 |- *.
   match &p with | NegativeInfinity | Finite a | PositiveInfinity end;
     match &q with | NegativeInfinity | Finite b | PositiveInfinity end;
@@ -223,13 +220,13 @@ Proof.
     simpl in &h1, &h2 |- *;
     try? [quod idem est | ex &h1 quodlibet | ex &h2 quodlibet].
   let proof ab :=
-    modus aequans (@Ordered.Law.comparison.strict.specification _ &compare lt &C &a &b), &h1.
+    modus aequans (Ordered.Law.comparison.strict.specification &a &b), &h1.
   let proof bc :=
-    modus aequans (@Ordered.Law.comparison.strict.specification _ &compare lt &C &b &c), &h2.
+    modus aequans (Ordered.Law.comparison.strict.specification &b &c), &h2.
   let proof ac :=
-    @Ordered.transitivity _ &compare lt &C &a &b &c &ab &bc.
+    Ordered.transitivity &a &b &c &ab &bc.
   let proof facto :=
-    modus aequans (@Ordered.Law.comparison.strict.specification _ &compare lt &C &a &c), &ac.
+    modus aequans (Ordered.Law.comparison.strict.specification &a &c), &ac.
   ipso facto.
 Qed.
 
@@ -240,13 +237,12 @@ Module order. (* Extended.Law.order *)
 (* [Finite] keeps the order of [A] and brings no other. *)
 (* Extended.Law.order.embedding *)
 Theorem embedding
-  : forall {A : Type} {compare : A -> A -> Comparison} {lt : A -> A -> Prop},
-      Ordered compare lt ->
-      forall (a : A) (b : A), LessThan compare (Finite a) (Finite b) <-> lt a b.
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt},
+      forall (a : A) (b : A), LessThan Ordered.compare (Finite a) (Finite b) <-> lt a b.
 Proof.
-  intros A compare lt C a b.
+  intros A E lt O a b.
   simpl LessThan, Extended.compare in |- *.
-  ipso (@Ordered.Law.comparison.strict.specification _ &compare lt &C &a &b).
+  ipso (Ordered.Law.comparison.strict.specification &a &b).
 Qed.
 
 (* Extended.Law.order.bottom *)
@@ -282,7 +278,7 @@ Module left. (* Extended.Law.minimum.left *)
 (* Extended.Law.minimum.left.identity *)
 Theorem identity
   : forall {A : Type} (compare : A -> A -> Comparison) (e : Extended A),
-      Ordered.min (Extended.compare compare) +inf e = e.
+      Ordered.comparison.min (Extended.compare compare) +inf e = e.
 Proof.
   intros A compare e.
   match &e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
@@ -291,7 +287,7 @@ Qed.
 (* Extended.Law.minimum.left.absorption *)
 Theorem absorption
   : forall {A : Type} (compare : A -> A -> Comparison) (e : Extended A),
-      Ordered.min (Extended.compare compare) -inf e = -inf.
+      Ordered.comparison.min (Extended.compare compare) -inf e = -inf.
 Proof.
   intros A compare e.
   match &e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
@@ -304,7 +300,7 @@ Module right. (* Extended.Law.minimum.right *)
 (* Extended.Law.minimum.right.identity *)
 Theorem identity
   : forall {A : Type} (compare : A -> A -> Comparison) (e : Extended A),
-      Ordered.min (Extended.compare compare) e +inf = e.
+      Ordered.comparison.min (Extended.compare compare) e +inf = e.
 Proof.
   intros A compare e.
   match &e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
@@ -313,7 +309,7 @@ Qed.
 (* Extended.Law.minimum.right.absorption *)
 Theorem absorption
   : forall {A : Type} (compare : A -> A -> Comparison) (e : Extended A),
-      Ordered.min (Extended.compare compare) e -inf = -inf.
+      Ordered.comparison.min (Extended.compare compare) e -inf = -inf.
 Proof.
   intros A compare e.
   match &e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
@@ -330,7 +326,7 @@ Module left. (* Extended.Law.maximum.left *)
 (* Extended.Law.maximum.left.identity *)
 Theorem identity
   : forall {A : Type} (compare : A -> A -> Comparison) (e : Extended A),
-      Ordered.max (Extended.compare compare) -inf e = e.
+      Ordered.comparison.max (Extended.compare compare) -inf e = e.
 Proof.
   intros A compare e.
   match &e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
@@ -339,7 +335,7 @@ Qed.
 (* Extended.Law.maximum.left.absorption *)
 Theorem absorption
   : forall {A : Type} (compare : A -> A -> Comparison) (e : Extended A),
-      Ordered.max (Extended.compare compare) +inf e = +inf.
+      Ordered.comparison.max (Extended.compare compare) +inf e = +inf.
 Proof.
   intros A compare e.
   match &e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
@@ -352,7 +348,7 @@ Module right. (* Extended.Law.maximum.right *)
 (* Extended.Law.maximum.right.identity *)
 Theorem identity
   : forall {A : Type} (compare : A -> A -> Comparison) (e : Extended A),
-      Ordered.max (Extended.compare compare) e -inf = e.
+      Ordered.comparison.max (Extended.compare compare) e -inf = e.
 Proof.
   intros A compare e.
   match &e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
@@ -361,7 +357,7 @@ Qed.
 (* Extended.Law.maximum.right.absorption *)
 Theorem absorption
   : forall {A : Type} (compare : A -> A -> Comparison) (e : Extended A),
-      Ordered.max (Extended.compare compare) e +inf = +inf.
+      Ordered.comparison.max (Extended.compare compare) e +inf = +inf.
 Proof.
   intros A compare e.
   match &e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
@@ -382,84 +378,85 @@ Instance Extended_comparable
 
 (* The order of [A] with [-inf] below it and [+inf] above it. *)
 Instance Extended_ordered
-  : forall {A : Type} {compare : A -> A -> Comparison} {lt : A -> A -> Prop}
-      {C : Ordered compare lt},
-      Ordered (Extended.compare compare) (LessThan compare) :=
-  fun (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop) (C : Ordered compare lt) .
-    ({| Ordered.transitivity  := Extended.Law.comparison.transitivity C
-      ; Ordered.specification := Extended.Law.comparison.specification C
-      ; Ordered.antisymmetry  := Extended.Law.comparison.antisymmetry C |}).
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}
+      {O : Ordered lt},
+      Ordered (LessThan (A := A) Ordered.compare) :=
+  fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) .
+    Ordered.comparison.ordered
+      Extended.Law.comparison.transitivity
+      Extended.Law.comparison.specification
+      Extended.Law.comparison.antisymmetry.
 
 (* [+inf] is the identity of [min]. *)
 Instance Extended_min_monoid
-  : forall {A : Type} {compare : A -> A -> Comparison} {lt : A -> A -> Prop}
-      {C : Ordered compare lt},
-      Monoid (Ordered.min (Extended.compare compare)) +inf :=
-  fun (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop) (C : Ordered compare lt) .
-    ({| Monoid.semigroup := _
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}
+      {O : Ordered lt},
+      Monoid (Ordered.min (A := Extended A)) +inf :=
+  fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) .
+    ({| Monoid.semigroup := Ordered_min_semigroup
       ; Monoid.identity :=
           fun (e : Extended A) .
-            conjoin (Extended.Law.minimum.left.identity compare e),
-              (Extended.Law.minimum.right.identity compare e) |}).
+            conjoin (Extended.Law.minimum.left.identity Ordered.compare e),
+              (Extended.Law.minimum.right.identity Ordered.compare e) |}).
 
 (* [-inf] is the identity of [max]. *)
 Instance Extended_max_monoid
-  : forall {A : Type} {compare : A -> A -> Comparison} {lt : A -> A -> Prop}
-      {C : Ordered compare lt},
-      Monoid (Ordered.max (Extended.compare compare)) -inf :=
-  fun (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop) (C : Ordered compare lt) .
-    ({| Monoid.semigroup := _
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}
+      {O : Ordered lt},
+      Monoid (Ordered.max (A := Extended A)) -inf :=
+  fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) .
+    ({| Monoid.semigroup := Ordered_max_semigroup
       ; Monoid.identity :=
           fun (e : Extended A) .
-            conjoin (Extended.Law.maximum.left.identity compare e),
-              (Extended.Law.maximum.right.identity compare e) |}).
+            conjoin (Extended.Law.maximum.left.identity Ordered.compare e),
+              (Extended.Law.maximum.right.identity Ordered.compare e) |}).
 
 Instance Extended_min_abelian_monoid
-  : forall {A : Type} {compare : A -> A -> Comparison} {lt : A -> A -> Prop}
-      {C : Ordered compare lt},
-      Monoid.Abelian (Ordered.min (Extended.compare compare)) +inf :=
-  fun (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop) (C : Ordered compare lt) .
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}
+      {O : Ordered lt},
+      Monoid.Abelian (Ordered.min (A := Extended A)) +inf :=
+  fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) .
     ({| Monoid.Abelian.monoid := Extended_min_monoid
-      ; Monoid.Abelian.commutative := _ |}).
+      ; Monoid.Abelian.commutative := Ordered_min_commutative |}).
 
 Instance Extended_max_abelian_monoid
-  : forall {A : Type} {compare : A -> A -> Comparison} {lt : A -> A -> Prop}
-      {C : Ordered compare lt},
-      Monoid.Abelian (Ordered.max (Extended.compare compare)) -inf :=
-  fun (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop) (C : Ordered compare lt) .
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}
+      {O : Ordered lt},
+      Monoid.Abelian (Ordered.max (A := Extended A)) -inf :=
+  fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) .
     ({| Monoid.Abelian.monoid := Extended_max_monoid
-      ; Monoid.Abelian.commutative := _ |}).
+      ; Monoid.Abelian.commutative := Ordered_max_commutative |}).
 
 (* Under the [<=] of the order, [-inf] is the bottom of the lattice of [min] and [max]. *)
 Instance Extended_min_max_bounded_below_lattice
-  : forall {A : Type} {compare : A -> A -> Comparison} {lt : A -> A -> Prop}
-      {C : Ordered compare lt},
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}
+      {O : Ordered lt},
       Lattice.Bounded.Below
-        (Closure.Reflexive (LessThan compare))
-        (Ordered.min (Extended.compare compare)) (Ordered.max (Extended.compare compare)) -inf :=
-  fun (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop) (C : Ordered compare lt) .
-    ({| Lattice.Bounded.Below.lattice := _
-      ; Lattice.Bounded.Below.bottom := Extended.Law.order.bottom compare |}).
+        (Closure.Reflexive (LessThan Ordered.compare))
+        (Ordered.min (A := Extended A)) (Ordered.max (A := Extended A)) -inf :=
+  fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) .
+    ({| Lattice.Bounded.Below.lattice := Ordered_min_max_lattice
+      ; Lattice.Bounded.Below.bottom := Extended.Law.order.bottom Ordered.compare |}).
 
 (* Under the [<=] of the order, [+inf] is the top of the lattice of [min] and [max]. *)
 Instance Extended_min_max_bounded_above_lattice
-  : forall {A : Type} {compare : A -> A -> Comparison} {lt : A -> A -> Prop}
-      {C : Ordered compare lt},
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}
+      {O : Ordered lt},
       Lattice.Bounded.Above
-        (Closure.Reflexive (LessThan compare))
-        (Ordered.min (Extended.compare compare)) (Ordered.max (Extended.compare compare)) +inf :=
-  fun (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop) (C : Ordered compare lt) .
-    ({| Lattice.Bounded.Above.lattice := _
-      ; Lattice.Bounded.Above.top := Extended.Law.order.top compare |}).
+        (Closure.Reflexive (LessThan Ordered.compare))
+        (Ordered.min (A := Extended A)) (Ordered.max (A := Extended A)) +inf :=
+  fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) .
+    ({| Lattice.Bounded.Above.lattice := Ordered_min_max_lattice
+      ; Lattice.Bounded.Above.top := Extended.Law.order.top Ordered.compare |}).
 
 Instance Extended_min_max_bounded_lattice
-  : forall {A : Type} {compare : A -> A -> Comparison} {lt : A -> A -> Prop}
-      {C : Ordered compare lt},
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}
+      {O : Ordered lt},
       Lattice.Bounded
-        (Closure.Reflexive (LessThan compare))
-        (Ordered.min (Extended.compare compare)) (Ordered.max (Extended.compare compare))
+        (Closure.Reflexive (LessThan Ordered.compare))
+        (Ordered.min (A := Extended A)) (Ordered.max (A := Extended A))
         -inf +inf :=
-  fun (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop) (C : Ordered compare lt) .
+  fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) .
     ({| Lattice.Bounded.below := Extended_min_max_bounded_below_lattice
       ; Lattice.Bounded.above := Extended_min_max_bounded_above_lattice |}).
 

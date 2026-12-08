@@ -161,26 +161,6 @@ Definition compare := fun (m : Nat0) (n : Nat0) .
       end
   end.
 
-(* [Nat0 -> Nat0 -> Bool] *)
-Abbreviation equal_to := (Ordered.equal_to compare).
-
-(* [Nat0 -> Nat0 -> Bool] *)
-Abbreviation less_than_or_equal_to := (Ordered.less_than_or_equal_to compare).
-
-(* [Nat0 -> Nat0 -> Bool] *)
-Abbreviation less_than := (Ordered.less_than compare).
-
-(* [Nat0 -> Nat0 -> Bool] *)
-Abbreviation greater_than_or_equal_to := (Ordered.greater_than_or_equal_to compare).
-
-(* [Nat0 -> Nat0 -> Bool] *)
-Abbreviation greater_than := (Ordered.greater_than compare).
-
-(* [Nat0 -> Nat0 -> Nat0] *)
-Abbreviation min := (Ordered.min compare).
-
-(* [Nat0 -> Nat0 -> Nat0] *)
-Abbreviation max := (Ordered.max compare).
 
 Module sub. (* Nat0.sub *)
 
@@ -202,13 +182,6 @@ Definition saturating := fun (m : Nat0) (n : Nat0) .
 
 End sub. (* Nat0.sub *)
 
-(* Nat0.sub *)
-(* [Nat0 -> Nat0 -> Option Nat0] *)
-Definition sub := fun (m : Nat0) (n : Nat0) .
-  match less_than_or_equal_to n m with
-  | true  => Some (sub.saturating m n)
-  | false => None
-  end.
 
 Module convert. (* Nat0.convert *)
 
@@ -251,391 +224,6 @@ End from. (* Nat0.convert.from *)
 
 End convert. (* Nat0.convert *)
 
-(* Euclidean division of a positive by a positive, by walking the dividend
- * down: each step adds one to the remainder, and the quotient goes up when
- * the remainder reaches the divisor. The divisor is a [Nat], so it is never
- * zero. The result is the pair of quotient and remainder.
- *)
-
-Module div. (* Nat0.div *)
-
-(* [Nat -> Nat -> Product Nat0 Nat0] *)
-(* Nat0.div.nat *)
-Fixpoint nat (dividend : Nat) (divisor : Nat) : Product Nat0 Nat0 :=
-  match dividend with
-  | Nat.One =>
-      match divisor with
-      | Nat.One         => ((+ Nat.One) \product 0)
-      | Nat.Successor _ => (0 \product (+ Nat.One))
-      end
-  | Nat.Successor dividend' =>
-      match nat dividend' divisor with
-      | (quotient \product remainder) =>
-          match equal_to (++ remainder) (+ divisor) with
-          | true  => ((++ quotient) \product 0)
-          | false => (quotient \product (++ remainder))
-          end
-      end
-  end.
-
-End div. (* Nat0.div *)
-
-(* Zero is the one dividend [div.nat] cannot take, and it is handled here so
- * that [divide] and [modulo] are projections and nothing else.
- *)
-(* Nat0.div *)
-(* [Nat0 -> Nat -> Product Nat0 Nat0] *)
-Definition div := fun (n : Nat0) (divisor : Nat) .
-  match n with
-  | 0          => (0 \product 0)
-  | + dividend => div.nat dividend divisor
-  end.
-
-(* Nat0.divide *)
-(* [Nat0 -> Nat -> Nat0] *)
-Definition divide := fun (n : Nat0) (divisor : Nat) . \pi_1 (div n divisor).
-
-(* Nat0.modulo *)
-(* [Nat0 -> Nat -> Nat0] *)
-Definition modulo := fun (n : Nat0) (divisor : Nat) . \pi_2 (div n divisor).
-
-(* Both are always written in parentheses, so the dot that ends the token is
- * never next to the one that ends a command or separates a binder.
- *)
-Notation "m /. n" := (divide m n) (only parsing)
-  : principia_nat0_scope.
-Notation "m %. n" := (modulo m n) (only parsing)
-  : principia_nat0_scope.
-
-Module append. (* Nat0.append *)
-
-(* [n] with [bit] written after its lowest bit: [2n], or [2n + 1] when [bit]
- * is [true].
- *)
-(* Nat0.append.bit *)
-(* [Bool -> Nat0 -> Nat0] *)
-Definition bit := fun (bit : Bool) (n : Nat0) .
-  match bit with
-  | true  => ++ (n + n)
-  | false => n + n
-  end.
-
-End append. (* Nat0.append *)
-
-(* [n] with its lowest bit dropped. *)
-(* Nat0.halve *)
-(* [Nat0 -> Nat0] *)
-Definition halve := fun (n : Nat0) . n /. two.
-
-Module shift. (* Nat0.shift *)
-
-(* [n] with [k] 0s appended, [n * 2 ^ k]. *)
-(* Nat0.shift.left *)
-(* [Nat0 -> Nat0 -> Nat0] *)
-Definition left := fun (n : Nat0) (k : Nat0) . n * (+ two) ^ k.
-
-(* [n] with its [k] lowest bits dropped. *)
-(* Nat0.shift.right *)
-(* [Nat0 -> Nat0 -> Nat0] *)
-Definition right := fun (n : Nat0) (k : Nat0) .
-  match k with
-  | 0    => n
-  | + k' => n /. (two ^ k')%n
-  end.
-
-End shift. (* Nat0.shift *)
-
-(* [d] divides [n] when some multiple of [d] is [n]. It is a partial order:
- * reflexive with [Positive Nat.One], transitive by multiplying the witnesses,
- * antisymmetric since [Nat.One] is the only unit.
- *)
-(* Nat0.Divides *)
-(* [Nat0 -> Nat0 -> Prop] *)
-Definition Divides := fun (d : Nat0) (n : Nat0) .
-  forsome (k : Nat0), d * k = n.
-
-(* Nat0.Even *)
-(* [Nat0 -> Prop] *)
-Definition Even := fun (n : Nat0) . Divides (+ two) n.
-
-(* Nat0.Odd *)
-(* [Nat0 -> Prop] *)
-Definition Odd := fun (n : Nat0) .
-  forsome (k : Nat0), ((+ two) * k) + (+ Nat.One) = n.
-
-(* [divides d n] decides [Divides d n]: zero divides zero alone, and a
- * positive [d] divides [n] when it leaves no remainder.
- *)
-(* Nat0.divides *)
-(* [Nat0 -> Nat0 -> Bool] *)
-Definition divides := fun (d : Nat0) (n : Nat0) .
-  match d with
-  | 0   => equal_to n 0
-  | + p => equal_to (n %. p) 0
-  end.
-
-Module Euclid. (* Nat0.Euclid *)
-
-Module with'. (* Nat0.Euclid.with' *)
-
-(* Euclid's algorithm with fuel, so that it is structural and evaluates: each
- * call strips a [Successor]. From [gcd] the second argument never exceeds the
- * fuel, so at fuel [One] it is [+ One], and [+ q] is the right answer there.
- *)
-(* Nat0.Euclid.with'.fuel *)
-(* [Nat -> Nat0 -> Nat0 -> Nat0] *)
-Fixpoint fuel (bound : Nat) (a : Nat0) (b : Nat0) : Nat0 :=
-  match b with
-  | 0   => a
-  | + q =>
-      match bound with
-      | Nat.One          => + q
-      | Nat.Successor f' => fuel f' (+ q) (a %. q)
-      end
-  end.
-
-End with'. (* Nat0.Euclid.with' *)
-
-End Euclid. (* Nat0.Euclid *)
-
-(* Greatest Common Divisor, [b]'s own magnitude serving as the fuel. *)
-(* Nat0.gcd *)
-(* [Nat0 -> Nat0 -> Nat0] *)
-Definition gcd := fun (a : Nat0) (b : Nat0) .
-  match b with
-  | 0   => a
-  | + q => Euclid.with'.fuel q a (+ q)
-  end.
-
-(* Least Common Multiple, [a] times [b] divided by their [gcd], and [0] when both are [0]. *)
-(* Nat0.lcm *)
-(* [Nat0 -> Nat0 -> Nat0] *)
-Definition lcm := fun (a : Nat0) (b : Nat0) .
-  match gcd a b with
-  | 0   => 0
-  | + g => a * (b /. g)
-  end.
-
-(* [a] and [b] share no divisor but one. *)
-(* Nat0.Coprime *)
-(* [Nat0 -> Nat0 -> Prop] *)
-Definition Coprime := fun (a : Nat0) (b : Nat0) . gcd a b = + Nat.One.
-
-(* Nat0.coprime *)
-(* [Nat0 -> Nat0 -> Bool] *)
-Definition coprime := fun (a : Nat0) (b : Nat0) . equal_to (gcd a b) (+ Nat.One).
-
-(* [p] is above one and divisible by one and itself alone. *)
-(* Nat0.Prime *)
-(* [Nat0 -> Prop] *)
-Definition Prime := fun (p : Nat0) .
-  (+ Nat.One) < p /\ forall (d : Nat0), Divides d p -> d = + Nat.One \/ d = p.
-
-(* Trial division: whether one of the divisors [2] to [d + 1] divides [n]. *)
-(* Nat0.trial *)
-(* [Nat0 -> Nat -> Bool] *)
-Fixpoint trial (n : Nat0) (d : Nat) : Bool :=
-  match d with
-  | Nat.One          => divides (+ two) n
-  | Nat.Successor d' => Bool.or (divides (+ (Nat.Successor d)) n) (trial n d')
-  end.
-
-(* [n] has a divisor strictly between one and itself, which it names. *)
-(* Nat0.Composite *)
-(* [Nat0 -> Prop] *)
-Definition Composite := fun (n : Nat0) .
-  forsome (d : Nat0), (+ Nat.One) < d /\ d < n /\ Divides d n.
-
-Module test. (* Nat0.test *)
-
-(* Nat0.test.even *)
-(* [Nat0 -> Bool] *)
-Definition even := fun (n : Nat0) . divides (+ two) n.
-
-(* Nat0.test.odd *)
-(* [Nat0 -> Bool] *)
-Definition odd := fun (n : Nat0) . equal_to (n %. two) (+ Nat.One).
-
-(* Bit [i] of [n], [true] for 1, counted from 0 at the lowest bit. *)
-(* Nat0.test.bit *)
-(* [Nat0 -> Nat0 -> Bool] *)
-Definition bit := fun (n : Nat0) (i : Nat0) . test.odd (shift.right n i).
-
-(* [d + 2] is prime when none of [2] to [d + 1] divides it. *)
-(* Nat0.test.prime *)
-(* [Nat0 -> Bool] *)
-Definition prime := fun (n : Nat0) .
-  match n with
-  | 0                                   => false
-  | + Nat.One                           => false
-  | + (Nat.Successor Nat.One)           => true
-  | + (Nat.Successor (Nat.Successor d)) => Bool.negate (trial n d)
-  end.
-
-(* Nat0.test.composite *)
-(* [Nat0 -> Bool] *)
-Definition composite := fun (n : Nat0) .
-  match n with
-  | 0                                   => false
-  | + Nat.One                           => false
-  | + (Nat.Successor Nat.One)           => false
-  | + (Nat.Successor (Nat.Successor d)) => trial n d
-  end.
-
-End test. (* Nat0.test *)
-
-(* The operations that make one number out of two. *)
-Module combine. (* Nat0.combine *)
-
-Module bitwise. (* Nat0.combine.bitwise *)
-
-(* What stands for the bits of [n] above the highest bit of [m]: [n] itself
- * where [keep] holds, and [0] where it does not.
- *)
-(* Nat0.combine.bitwise.rest *)
-(* [Bool -> Nat0 -> Nat0] *)
-Definition rest := fun (keep : Bool) (n : Nat0) .
-  match keep with
-  | true  => n
-  | false => 0
-  end.
-
-(* [op] on the bits of [m] and [n], from the lowest, one step for each unit
- * of [bound]; the last step takes [m] to have no bit above its lowest, so
- * the answer is right once [m] is at most [bound]. [and], [or] and [xor] are
- * this one function at three operations of [Bool].
- *)
-(* Nat0.combine.bitwise.with_fuel *)
-(* [(Bool -> Bool -> Bool) -> Bool -> Nat -> Nat0 -> Nat0 -> Nat0] *)
-Local Fixpoint with_fuel (op : Bool -> Bool -> Bool) (keep : Bool) (bound : Nat)
-  (m : Nat0) (n : Nat0) : Nat0 :=
-  match m with
-  | 0   => combine.bitwise.rest keep n
-  | + _ =>
-      match bound with
-      | Nat.One =>
-          append.bit (op (test.bit m 0) (test.bit n 0)) (combine.bitwise.rest keep (halve n))
-      | Nat.Successor bound' =>
-          append.bit (op (test.bit m 0) (test.bit n 0))
-            (with_fuel op keep bound' (halve m) (halve n))
-      end
-  end.
-
-End bitwise. (* Nat0.combine.bitwise *)
-
-(* [m] and [n] read as binary numbers: bit [i] of the answer is [op] on bit
- * [i] of [m] and bit [i] of [n] up to the highest bit of [m], and bit [i] of
- * [combine.bitwise.rest keep n] above it.
- *)
-(* Nat0.combine.bitwise *)
-(* [(Bool -> Bool -> Bool) -> Bool -> Nat0 -> Nat0 -> Nat0] *)
-Definition bitwise
-  := fun (op : Bool -> Bool -> Bool) (keep : Bool) (m : Nat0) (n : Nat0) .
-  combine.bitwise.with_fuel op keep (successor m) m n.
-
-End combine. (* Nat0.combine *)
-
-Module and. (* Nat0.and *)
-
-Module with'. (* Nat0.and.with' *)
-
-(* Each bit the conjunction of the two; no bit of [n] stays above the highest
- * bit of [m].
- *)
-(* Nat0.and.with'.fuel *)
-(* [Nat -> Nat0 -> Nat0 -> Nat0] *)
-Definition fuel := combine.bitwise.with_fuel Bool.and false.
-
-End with'. (* Nat0.and.with' *)
-
-End and. (* Nat0.and *)
-
-(* [m] and [n] bit by bit, [m + 1] serving as the fuel. *)
-(* Nat0.and *)
-(* [Nat0 -> Nat0 -> Nat0] *)
-Definition and := fun (m : Nat0) (n : Nat0) . and.with'.fuel (successor m) m n.
-
-Notation "m && n" := (and m n) (only parsing)
-  : principia_nat0_scope.
-
-Module or. (* Nat0.or *)
-
-Module with'. (* Nat0.or.with' *)
-
-(* As [and.with'.fuel], each bit the disjunction of the two. *)
-(* Nat0.or.with'.fuel *)
-(* [Nat -> Nat0 -> Nat0 -> Nat0] *)
-Definition fuel := combine.bitwise.with_fuel Bool.or true.
-
-End with'. (* Nat0.or.with' *)
-
-End or. (* Nat0.or *)
-
-(* Nat0.or *)
-(* [Nat0 -> Nat0 -> Nat0] *)
-Definition or := fun (m : Nat0) (n : Nat0) . or.with'.fuel (successor m) m n.
-
-Notation "m || n" := (or m n) (only parsing)
-  : principia_nat0_scope.
-
-Module xor. (* Nat0.xor *)
-
-Module with'. (* Nat0.xor.with' *)
-
-(* As [and.with'.fuel], each bit the exclusive disjunction of the two. *)
-(* Nat0.xor.with'.fuel *)
-(* [Nat -> Nat0 -> Nat0 -> Nat0] *)
-Definition fuel := combine.bitwise.with_fuel Bool.xor true.
-
-End with'. (* Nat0.xor.with' *)
-
-End xor. (* Nat0.xor *)
-
-(* Nat0.xor *)
-(* [Nat0 -> Nat0 -> Nat0] *)
-Definition xor := fun (m : Nat0) (n : Nat0) . xor.with'.fuel (successor m) m n.
-
-Notation "m ^^ n" := (xor m n) (only parsing)
-  : principia_nat0_scope.
-
-(* The pair of Fibonacci numbers [p] and [p + 1], each step from the one
- * before, so that [p] steps compute both where the recurrence written out
- * would branch twice at every step.
- *)
-(* Nat0.fibonacci_pair *)
-(* [Nat -> Product Nat0 Nat0] *)
-Fixpoint fibonacci_pair (p : Nat) : Product Nat0 Nat0 :=
-  match p with
-  | Nat.One          => ((+ Nat.One) \product (+ Nat.One))
-  | Nat.Successor p' =>
-      let r := fibonacci_pair p' in
-      ((Product.second r) \product (Product.first r + Product.second r))
-  end.
-
-(* The Fibonacci numbers, from [fibonacci 0 = 0] and [fibonacci 1 = 1]. *)
-(* Nat0.fibonacci *)
-(* [Nat0 -> Nat0] *)
-Definition fibonacci := fun (n : Nat0) .
-  match n with
-  | 0   => 0
-  | + p => Product.first (fibonacci_pair p)
-  end.
-
-Module gcd. (* Nat0.gcd *)
-
-(* [gcd] with its [+] taken off. [gcd a (+ q)] is never [0], so the [0] arm
- * is never taken; it answers [Nat.One], not [q], so that the arm reads the
- * same whatever the arguments, which [recurrence] needs.
- *)
-(* [Nat0 -> Nat -> Nat] *)
-(* Nat0.gcd.nat *)
-Definition nat := fun (a : Nat0) (q : Nat) .
-  match gcd a (+ q) with
-  | 0   => Nat.One
-  | + g => g
-  end.
-
-End gcd. (* Nat0.gcd *)
 
 Module Law1. (* Nat0.Law *)
 
@@ -1747,7 +1335,8 @@ Proof.
     |
     | n' end; try? [quod idem est].
     simpl in |- *.
-    ipso (Ordered.Law.comparison.reflexivity n').
+    match (Nat.Law.comparison.specification n' n') with | _ s end.
+    ipso (modus aequans s, (refl n')).
 Qed.
 
 End equality. (* Nat0.Law.comparison.equality *)
@@ -1916,11 +1505,410 @@ End strict. (* Nat0.order.strict *)
 
 End order. (* Nat0.order *)
 
+Instance Nat0_comparable
+  : Comparable Nat0 :=
+  Ordered.comparison.comparable comparison.specification.
+
 Instance Nat0_ordered
-  : Ordered compare (<) :=
-  {| Ordered.transitivity  := @order.strict.transitivity
-   ; Ordered.specification := comparison.specification
-   ; Ordered.antisymmetry  := comparison.antisymmetry |}.
+  : Ordered (<) :=
+  Ordered.comparison.ordered
+    (@order.strict.transitivity)
+    comparison.specification
+    comparison.antisymmetry.
+
+(* Nat0.sub *)
+(* [Nat0 -> Nat0 -> Option Nat0] *)
+Definition sub := fun (m : Nat0) (n : Nat0) .
+  match Ordered.less_than_or_equal_to n m with
+  | true  => Some (sub.saturating m n)
+  | false => None
+  end.
+
+(* Euclidean division of a positive by a positive, by walking the dividend
+ * down: each step adds one to the remainder, and the quotient goes up when
+ * the remainder reaches the divisor. The divisor is a [Nat], so it is never
+ * zero. The result is the pair of quotient and remainder.
+ *)
+
+Module div. (* Nat0.div *)
+
+(* [Nat -> Nat -> Product Nat0 Nat0] *)
+(* Nat0.div.nat *)
+Fixpoint nat (dividend : Nat) (divisor : Nat) : Product Nat0 Nat0 :=
+  match dividend with
+  | Nat.One =>
+      match divisor with
+      | Nat.One         => ((+ Nat.One) \product 0)
+      | Nat.Successor _ => (0 \product (+ Nat.One))
+      end
+  | Nat.Successor dividend' =>
+      match nat dividend' divisor with
+      | (quotient \product remainder) =>
+          match Comparable.equal_to (++ remainder) (+ divisor) with
+          | true  => ((++ quotient) \product 0)
+          | false => (quotient \product (++ remainder))
+          end
+      end
+  end.
+
+End div. (* Nat0.div *)
+
+(* Zero is the one dividend [div.nat] cannot take, and it is handled here so
+ * that [divide] and [modulo] are projections and nothing else.
+ *)
+(* Nat0.div *)
+(* [Nat0 -> Nat -> Product Nat0 Nat0] *)
+Definition div := fun (n : Nat0) (divisor : Nat) .
+  match n with
+  | 0          => (0 \product 0)
+  | + dividend => div.nat dividend divisor
+  end.
+
+(* Nat0.divide *)
+(* [Nat0 -> Nat -> Nat0] *)
+Definition divide := fun (n : Nat0) (divisor : Nat) . \pi_1 (div n divisor).
+
+(* Nat0.modulo *)
+(* [Nat0 -> Nat -> Nat0] *)
+Definition modulo := fun (n : Nat0) (divisor : Nat) . \pi_2 (div n divisor).
+
+(* Both are always written in parentheses, so the dot that ends the token is
+ * never next to the one that ends a command or separates a binder.
+ *)
+Notation "m /. n" := (divide m n) (only parsing)
+  : principia_nat0_scope.
+Notation "m %. n" := (modulo m n) (only parsing)
+  : principia_nat0_scope.
+
+Module append. (* Nat0.append *)
+
+(* [n] with [bit] written after its lowest bit: [2n], or [2n + 1] when [bit]
+ * is [true].
+ *)
+(* Nat0.append.bit *)
+(* [Bool -> Nat0 -> Nat0] *)
+Definition bit := fun (bit : Bool) (n : Nat0) .
+  match bit with
+  | true  => ++ (n + n)
+  | false => n + n
+  end.
+
+End append. (* Nat0.append *)
+
+(* [n] with its lowest bit dropped. *)
+(* Nat0.halve *)
+(* [Nat0 -> Nat0] *)
+Definition halve := fun (n : Nat0) . n /. two.
+
+Module shift. (* Nat0.shift *)
+
+(* [n] with [k] 0s appended, [n * 2 ^ k]. *)
+(* Nat0.shift.left *)
+(* [Nat0 -> Nat0 -> Nat0] *)
+Definition left := fun (n : Nat0) (k : Nat0) . n * (+ two) ^ k.
+
+(* [n] with its [k] lowest bits dropped. *)
+(* Nat0.shift.right *)
+(* [Nat0 -> Nat0 -> Nat0] *)
+Definition right := fun (n : Nat0) (k : Nat0) .
+  match k with
+  | 0    => n
+  | + k' => n /. (two ^ k')%n
+  end.
+
+End shift. (* Nat0.shift *)
+
+(* [d] divides [n] when some multiple of [d] is [n]. It is a partial order:
+ * reflexive with [Positive Nat.One], transitive by multiplying the witnesses,
+ * antisymmetric since [Nat.One] is the only unit.
+ *)
+(* Nat0.Divides *)
+(* [Nat0 -> Nat0 -> Prop] *)
+Definition Divides := fun (d : Nat0) (n : Nat0) .
+  forsome (k : Nat0), d * k = n.
+
+(* Nat0.Even *)
+(* [Nat0 -> Prop] *)
+Definition Even := fun (n : Nat0) . Divides (+ two) n.
+
+(* Nat0.Odd *)
+(* [Nat0 -> Prop] *)
+Definition Odd := fun (n : Nat0) .
+  forsome (k : Nat0), ((+ two) * k) + (+ Nat.One) = n.
+
+(* [divides d n] decides [Divides d n]: zero divides zero alone, and a
+ * positive [d] divides [n] when it leaves no remainder.
+ *)
+(* Nat0.divides *)
+(* [Nat0 -> Nat0 -> Bool] *)
+Definition divides := fun (d : Nat0) (n : Nat0) .
+  match d with
+  | 0   => Comparable.equal_to n 0
+  | + p => Comparable.equal_to (n %. p) 0
+  end.
+
+Module Euclid. (* Nat0.Euclid *)
+
+Module with'. (* Nat0.Euclid.with' *)
+
+(* Euclid's algorithm with fuel, so that it is structural and evaluates: each
+ * call strips a [Successor]. From [gcd] the second argument never exceeds the
+ * fuel, so at fuel [One] it is [+ One], and [+ q] is the right answer there.
+ *)
+(* Nat0.Euclid.with'.fuel *)
+(* [Nat -> Nat0 -> Nat0 -> Nat0] *)
+Fixpoint fuel (bound : Nat) (a : Nat0) (b : Nat0) : Nat0 :=
+  match b with
+  | 0   => a
+  | + q =>
+      match bound with
+      | Nat.One          => + q
+      | Nat.Successor f' => fuel f' (+ q) (a %. q)
+      end
+  end.
+
+End with'. (* Nat0.Euclid.with' *)
+
+End Euclid. (* Nat0.Euclid *)
+
+(* Greatest Common Divisor, [b]'s own magnitude serving as the fuel. *)
+(* Nat0.gcd *)
+(* [Nat0 -> Nat0 -> Nat0] *)
+Definition gcd := fun (a : Nat0) (b : Nat0) .
+  match b with
+  | 0   => a
+  | + q => Euclid.with'.fuel q a (+ q)
+  end.
+
+(* Least Common Multiple, [a] times [b] divided by their [gcd], and [0] when both are [0]. *)
+(* Nat0.lcm *)
+(* [Nat0 -> Nat0 -> Nat0] *)
+Definition lcm := fun (a : Nat0) (b : Nat0) .
+  match gcd a b with
+  | 0   => 0
+  | + g => a * (b /. g)
+  end.
+
+(* [a] and [b] share no divisor but one. *)
+(* Nat0.Coprime *)
+(* [Nat0 -> Nat0 -> Prop] *)
+Definition Coprime := fun (a : Nat0) (b : Nat0) . gcd a b = + Nat.One.
+
+(* Nat0.coprime *)
+(* [Nat0 -> Nat0 -> Bool] *)
+Definition coprime := fun (a : Nat0) (b : Nat0) . Comparable.equal_to (gcd a b) (+ Nat.One).
+
+(* [p] is above one and divisible by one and itself alone. *)
+(* Nat0.Prime *)
+(* [Nat0 -> Prop] *)
+Definition Prime := fun (p : Nat0) .
+  (+ Nat.One) < p /\ forall (d : Nat0), Divides d p -> d = + Nat.One \/ d = p.
+
+(* Trial division: whether one of the divisors [2] to [d + 1] divides [n]. *)
+(* Nat0.trial *)
+(* [Nat0 -> Nat -> Bool] *)
+Fixpoint trial (n : Nat0) (d : Nat) : Bool :=
+  match d with
+  | Nat.One          => divides (+ two) n
+  | Nat.Successor d' => Bool.or (divides (+ (Nat.Successor d)) n) (trial n d')
+  end.
+
+(* [n] has a divisor strictly between one and itself, which it names. *)
+(* Nat0.Composite *)
+(* [Nat0 -> Prop] *)
+Definition Composite := fun (n : Nat0) .
+  forsome (d : Nat0), (+ Nat.One) < d /\ d < n /\ Divides d n.
+
+Module test. (* Nat0.test *)
+
+(* Nat0.test.even *)
+(* [Nat0 -> Bool] *)
+Definition even := fun (n : Nat0) . divides (+ two) n.
+
+(* Nat0.test.odd *)
+(* [Nat0 -> Bool] *)
+Definition odd := fun (n : Nat0) . Comparable.equal_to (n %. two) (+ Nat.One).
+
+(* Bit [i] of [n], [true] for 1, counted from 0 at the lowest bit. *)
+(* Nat0.test.bit *)
+(* [Nat0 -> Nat0 -> Bool] *)
+Definition bit := fun (n : Nat0) (i : Nat0) . test.odd (shift.right n i).
+
+(* [d + 2] is prime when none of [2] to [d + 1] divides it. *)
+(* Nat0.test.prime *)
+(* [Nat0 -> Bool] *)
+Definition prime := fun (n : Nat0) .
+  match n with
+  | 0                                   => false
+  | + Nat.One                           => false
+  | + (Nat.Successor Nat.One)           => true
+  | + (Nat.Successor (Nat.Successor d)) => Bool.negate (trial n d)
+  end.
+
+(* Nat0.test.composite *)
+(* [Nat0 -> Bool] *)
+Definition composite := fun (n : Nat0) .
+  match n with
+  | 0                                   => false
+  | + Nat.One                           => false
+  | + (Nat.Successor Nat.One)           => false
+  | + (Nat.Successor (Nat.Successor d)) => trial n d
+  end.
+
+End test. (* Nat0.test *)
+
+(* The operations that make one number out of two. *)
+Module combine. (* Nat0.combine *)
+
+Module bitwise. (* Nat0.combine.bitwise *)
+
+(* What stands for the bits of [n] above the highest bit of [m]: [n] itself
+ * where [keep] holds, and [0] where it does not.
+ *)
+(* Nat0.combine.bitwise.rest *)
+(* [Bool -> Nat0 -> Nat0] *)
+Definition rest := fun (keep : Bool) (n : Nat0) .
+  match keep with
+  | true  => n
+  | false => 0
+  end.
+
+(* [op] on the bits of [m] and [n], from the lowest, one step for each unit
+ * of [bound]; the last step takes [m] to have no bit above its lowest, so
+ * the answer is right once [m] is at most [bound]. [and], [or] and [xor] are
+ * this one function at three operations of [Bool].
+ *)
+(* Nat0.combine.bitwise.with_fuel *)
+(* [(Bool -> Bool -> Bool) -> Bool -> Nat -> Nat0 -> Nat0 -> Nat0] *)
+Local Fixpoint with_fuel (op : Bool -> Bool -> Bool) (keep : Bool) (bound : Nat)
+  (m : Nat0) (n : Nat0) : Nat0 :=
+  match m with
+  | 0   => combine.bitwise.rest keep n
+  | + _ =>
+      match bound with
+      | Nat.One =>
+          append.bit (op (test.bit m 0) (test.bit n 0)) (combine.bitwise.rest keep (halve n))
+      | Nat.Successor bound' =>
+          append.bit (op (test.bit m 0) (test.bit n 0))
+            (with_fuel op keep bound' (halve m) (halve n))
+      end
+  end.
+
+End bitwise. (* Nat0.combine.bitwise *)
+
+(* [m] and [n] read as binary numbers: bit [i] of the answer is [op] on bit
+ * [i] of [m] and bit [i] of [n] up to the highest bit of [m], and bit [i] of
+ * [combine.bitwise.rest keep n] above it.
+ *)
+(* Nat0.combine.bitwise *)
+(* [(Bool -> Bool -> Bool) -> Bool -> Nat0 -> Nat0 -> Nat0] *)
+Definition bitwise
+  := fun (op : Bool -> Bool -> Bool) (keep : Bool) (m : Nat0) (n : Nat0) .
+  combine.bitwise.with_fuel op keep (successor m) m n.
+
+End combine. (* Nat0.combine *)
+
+Module and. (* Nat0.and *)
+
+Module with'. (* Nat0.and.with' *)
+
+(* Each bit the conjunction of the two; no bit of [n] stays above the highest
+ * bit of [m].
+ *)
+(* Nat0.and.with'.fuel *)
+(* [Nat -> Nat0 -> Nat0 -> Nat0] *)
+Definition fuel := combine.bitwise.with_fuel Bool.and false.
+
+End with'. (* Nat0.and.with' *)
+
+End and. (* Nat0.and *)
+
+(* [m] and [n] bit by bit, [m + 1] serving as the fuel. *)
+(* Nat0.and *)
+(* [Nat0 -> Nat0 -> Nat0] *)
+Definition and := fun (m : Nat0) (n : Nat0) . and.with'.fuel (successor m) m n.
+
+Notation "m && n" := (and m n) (only parsing)
+  : principia_nat0_scope.
+
+Module or. (* Nat0.or *)
+
+Module with'. (* Nat0.or.with' *)
+
+(* As [and.with'.fuel], each bit the disjunction of the two. *)
+(* Nat0.or.with'.fuel *)
+(* [Nat -> Nat0 -> Nat0 -> Nat0] *)
+Definition fuel := combine.bitwise.with_fuel Bool.or true.
+
+End with'. (* Nat0.or.with' *)
+
+End or. (* Nat0.or *)
+
+(* Nat0.or *)
+(* [Nat0 -> Nat0 -> Nat0] *)
+Definition or := fun (m : Nat0) (n : Nat0) . or.with'.fuel (successor m) m n.
+
+Notation "m || n" := (or m n) (only parsing)
+  : principia_nat0_scope.
+
+Module xor. (* Nat0.xor *)
+
+Module with'. (* Nat0.xor.with' *)
+
+(* As [and.with'.fuel], each bit the exclusive disjunction of the two. *)
+(* Nat0.xor.with'.fuel *)
+(* [Nat -> Nat0 -> Nat0 -> Nat0] *)
+Definition fuel := combine.bitwise.with_fuel Bool.xor true.
+
+End with'. (* Nat0.xor.with' *)
+
+End xor. (* Nat0.xor *)
+
+(* Nat0.xor *)
+(* [Nat0 -> Nat0 -> Nat0] *)
+Definition xor := fun (m : Nat0) (n : Nat0) . xor.with'.fuel (successor m) m n.
+
+Notation "m ^^ n" := (xor m n) (only parsing)
+  : principia_nat0_scope.
+
+(* The pair of Fibonacci numbers [p] and [p + 1], each step from the one
+ * before, so that [p] steps compute both where the recurrence written out
+ * would branch twice at every step.
+ *)
+(* Nat0.fibonacci_pair *)
+(* [Nat -> Product Nat0 Nat0] *)
+Fixpoint fibonacci_pair (p : Nat) : Product Nat0 Nat0 :=
+  match p with
+  | Nat.One          => ((+ Nat.One) \product (+ Nat.One))
+  | Nat.Successor p' =>
+      let r := fibonacci_pair p' in
+      ((Product.second r) \product (Product.first r + Product.second r))
+  end.
+
+(* The Fibonacci numbers, from [fibonacci 0 = 0] and [fibonacci 1 = 1]. *)
+(* Nat0.fibonacci *)
+(* [Nat0 -> Nat0] *)
+Definition fibonacci := fun (n : Nat0) .
+  match n with
+  | 0   => 0
+  | + p => Product.first (fibonacci_pair p)
+  end.
+
+Module gcd. (* Nat0.gcd *)
+
+(* [gcd] with its [+] taken off. [gcd a (+ q)] is never [0], so the [0] arm
+ * is never taken; it answers [Nat.One], not [q], so that the arm reads the
+ * same whatever the arguments, which [recurrence] needs.
+ *)
+(* [Nat0 -> Nat -> Nat] *)
+(* Nat0.gcd.nat *)
+Definition nat := fun (a : Nat0) (q : Nat) .
+  match gcd a (+ q) with
+  | 0   => Nat.One
+  | + g => g
+  end.
+
+End gcd. (* Nat0.gcd *)
 
 Module Law2. (* Nat0.Law *)
 
@@ -1929,7 +1917,7 @@ Module maximum. (* Nat0.Law.maximum *)
 Module left. (* Nat0.Law.maximum.left *)
 
 (* Nat0.Law.maximum.left.identity *)
-Lemma identity : forall (n : Nat0), max 0 n = n.
+Lemma identity : forall (n : Nat0), Ordered.max 0 n = n.
 Proof.
   intros n.
   simpl Ordered.max in |- *.
@@ -1941,12 +1929,11 @@ End left. (* Nat0.Law.maximum.left *)
 Module right. (* Nat0.Law.maximum.right *)
 
 (* Nat0.Law.maximum.right.identity *)
-Lemma identity : forall (n : Nat0), max n 0 = n.
+Lemma identity : forall (n : Nat0), Ordered.max n 0 = n.
 Proof.
   intros n.
-  leibniz
-    -> (Ordered.Law.maximum.commutativity n 0)
-    in |- *.
+  let proof swap : Ordered.max n 0 = Ordered.max 0 n := Ordered.Law.maximum.commutativity n 0.
+  leibniz -> &swap in |- *.
   ipso (maximum.left.identity n).
 Qed.
 
@@ -1954,7 +1941,7 @@ End right. (* Nat0.Law.maximum.right *)
 
 (* Nat0.Law.maximum.identity *)
 Theorem identity
-  : forall (n : Nat0), (max 0 n = n) /\ (max n 0 = n).
+  : forall (n : Nat0), (Ordered.max 0 n = n) /\ (Ordered.max n 0 = n).
 Proof.
   intros n.
   divide et impera.
@@ -1969,7 +1956,7 @@ Module minimum. (* Nat0.Law.minimum *)
 Module left. (* Nat0.Law.minimum.left *)
 
 (* Nat0.Law.minimum.left.annihilation *)
-Lemma annihilation : forall (n : Nat0), min 0 n = 0.
+Lemma annihilation : forall (n : Nat0), Ordered.min 0 n = 0.
 Proof.
   intros n.
   simpl Ordered.min in |- *.
@@ -1981,7 +1968,7 @@ Module distributivity. (* Nat0.Law.minimum.left.distributivity *)
 (* Nat0.Law.minimum.left.distributivity.addition *)
 Theorem addition
   : forall (k : Nat0) (m : Nat0) (n : Nat0),
-      k + min m n = min (k + m) (k + n).
+      k + Ordered.min m n = Ordered.min (k + m) (k + n).
 Proof.
   intros k m n.
   let proof spec
@@ -1990,29 +1977,30 @@ Proof.
     := Closure.Reflexive.Law.totality m n.
   match &totality with | h | h end.
   -
-    let proof s := spec m n.
-    modus aequans s, h |- e1.
+    let proof e1 : Ordered.min m n = m := modus aequans (spec m n), h.
     leibniz e1 in |- *.
-
-    modus aequans
-      (Ordered.Law.minimum.specification (k + m) (k + n)),
-      (addition.order.monotonicity k m n h)
-    |- e2.
+     let proof law1 := Ordered.Law.minimum.specification (k + m) (k + n).
+     let proof e2 : Ordered.min (k + m) (k + n) = k + m
+      := modus aequans
+           &law1,
+           (addition.order.monotonicity k m n h).
     leibniz e2 in |- *.
 
     quod idem est.
   -
-    let proof comm := Ordered.Law.minimum.commutativity.
-    leibniz (comm m n) in |- *.
-    leibniz (comm (k + m) (k + n)) in |- *.
+    let proof c1 : Ordered.min m n = Ordered.min n m := Ordered.Law.minimum.commutativity m n.
+    let proof c2 : Ordered.min (k + m) (k + n) = Ordered.min (k + n) (k + m)
+      := Ordered.Law.minimum.commutativity (k + m) (k + n).
+    leibniz c1 in |- *.
+    leibniz c2 in |- *.
 
-    modus aequans (spec n m), h |- e1.
+    let proof e1 : Ordered.min n m = n := modus aequans (spec n m), h.
     leibniz e1 in |- *.
-
-    modus aequans
-      (Ordered.Law.minimum.specification (k + n) (k + m)),
-      (addition.order.monotonicity k n m h)
-    |- e2.
+     let proof law2 := Ordered.Law.minimum.specification (k + n) (k + m).
+     let proof e2 : Ordered.min (k + n) (k + m) = k + n
+      := modus aequans
+           &law2,
+           (addition.order.monotonicity k n m h).
     leibniz e2 in |- *.
 
     quod idem est.
@@ -2025,10 +2013,11 @@ End left. (* Nat0.Law.minimum.left *)
 Module right. (* Nat0.Law.minimum.right *)
 
 (* Nat0.Law.minimum.right.annihilation *)
-Lemma annihilation : forall (n : Nat0), min n 0 = 0.
+Lemma annihilation : forall (n : Nat0), Ordered.min n 0 = 0.
 Proof.
   intros n.
-  leibniz (Ordered.Law.minimum.commutativity n 0) in |- *.
+  let proof swap : Ordered.min n 0 = Ordered.min 0 n := Ordered.Law.minimum.commutativity n 0.
+  leibniz &swap in |- *.
   ipso (minimum.left.annihilation n).
 Qed.
 
@@ -2036,7 +2025,7 @@ End right. (* Nat0.Law.minimum.right *)
 
 (* Nat0.Law.minimum.annihilation *)
 Theorem annihilation
-  : forall (n : Nat0), (min 0 n = 0) /\ (min n 0 = 0).
+  : forall (n : Nat0), (Ordered.min 0 n = 0) /\ (Ordered.min n 0 = 0).
 Proof.
   intros n.
   divide et impera.
@@ -2219,11 +2208,9 @@ Theorem truncation
 Proof.
   intros m n h.
   simpl sub in |- *.
-  match (less_than_or_equal_to n m) with | | end |- c; try? [quod idem est].
-  modus aequans
-    (Ordered.Law.order.reflection n m),
-    c
-  |- order.
+  match (Ordered.less_than_or_equal_to n m) with | | end |- c; try? [quod idem est].
+  let proof r := Ordered.Law.order.reflection n m.
+  modus aequans r, c |- order.
   simpl Closure.Reflexive in order.
   match &order with | e | lt end.
   - leibniz e in h.
@@ -2247,10 +2234,11 @@ Proof.
   simpl sub in |- *.
   leibniz (subtraction.saturating
             .inversion.addition m n) in |- *.
-  modus aequans
-    (Ordered.Law.order.reflection n (m + n)),
-    (addition.right.order.extensivity m n)
-  |- e.
+  let proof law3 := Ordered.Law.order.reflection n (m + n).
+  let proof e : Ordered.less_than_or_equal_to n (m + n) = true
+    := modus aequans
+         &law3,
+         (addition.right.order.extensivity m n).
   leibniz e in |- *.
   quod idem est.
 Qed.
@@ -2268,12 +2256,10 @@ Proof.
   - intro e.
     symm in e.
     simpl sub in e.
-    match (less_than_or_equal_to n m) with | | end |- c; try? [quod est absurdum].
+    match (Ordered.less_than_or_equal_to n m) with | | end |- c; try? [quod est absurdum].
     let proof e' := Option.Law.some.injectivity e.
-    modus aequans
-      (Ordered.Law.order.reflection n m),
-      c
-    |- order.
+    let proof r := Ordered.Law.order.reflection n m.
+    modus aequans r, c |- order.
     leibniz e' in |- *.
     ipso (subtraction.saturating.specification order).
 
@@ -2313,9 +2299,10 @@ Proof.
     match (div.nat p' d) with | q r end |- D.
     simpl in e.
     simpl in lt.
-    match (equal_to (++ r) (+ d)) with | | end |- E; divide et impera; simpl in |- *.
-    * modus aequans
-        (Ordered.Law.comparison.equality.reflection (++ r) (+ d)),
+    match (Comparable.equal_to (++ r) (+ d)) with | | end |- E; divide et impera; simpl in |- *.
+    * let proof law4 := Comparable.reflection (++ r) (+ d).
+      modus aequans
+        &law4,
         E
       |- full.
       leibniz (incrementation.specification r) in full.
@@ -2357,11 +2344,9 @@ Proof.
       leibniz (incrementation.specification r) in |- *.
       leibniz (addition.commutativity (+ Nat.One) r) in |- *.
       match k with | | k' end.
+      let proof law5 := Comparable.reflection (r + (+ Nat.One)) (+ d).
       {
-        modus aequans
-          (Ordered.Law.comparison.equality.reflection (r + (+ Nat.One)) (+ d)),
-          ek
-        |- full.
+        let proof full : Comparable.equal_to (r + (+ Nat.One)) (+ d) = true := modus aequans &law5, ek.
         leibniz full in E.
         ex E quodlibet.
       }
@@ -2607,7 +2592,7 @@ Proof.
   lemma quotient : (n /. d) = m.
   {
     let proof t
-      := Ordered.Law.order.strict.trichotomy (n /. d) m.
+      := Ordered.trichotomy (n /. d) m.
     match &t with | below | rest end.
     - simpl ( _ < _ ) in below.
       match below with | k hk end.
@@ -2843,7 +2828,7 @@ Proof.
   lemma lowered : forall (a : Nat0) (b : Nat0), a * (+ d) < b * (+ d) -> a < b.
   {
     intros a b h.
-    match (Ordered.Law.order.strict.trichotomy &a &b) with | smaller | rest end.
+    match (Ordered.trichotomy &a &b) with | smaller | rest end.
     - ipso &smaller.
     - lemma reversed : b * (+ d) <= a * (+ d).
       {
@@ -2866,7 +2851,7 @@ Proof.
     }
     let proof f := Closure.Reflexive.Law.left.absorption &h &next.
     let proof g := &lowered &m (&q + (+ Nat.One)) &f.
-    match (Ordered.Law.order.strict.trichotomy &m &q) with | smaller | rest end.
+    match (Ordered.trichotomy &m &q) with | smaller | rest end.
     + disj _, &smaller.
     + match &rest with | same | greater end.
       * disj &same, _.
@@ -3572,7 +3557,8 @@ Proof.
   match d with | | p end; simpl divides in |- *.
   - divide et impera.
     + intro e.
-      modus aequans (Ordered.Law.comparison.equality.reflection n 0), e |- z.
+      let proof law6 := Comparable.reflection n 0.
+      modus aequans &law6, e |- z.
       simpl Divides in |- *.
       exists 0.
       leibniz z in |- *.
@@ -3581,10 +3567,10 @@ Proof.
       simpl Divides in h.
       match h with | k hk end.
       simpl in hk.
-      match (Ordered.Law.comparison.equality.reflection n 0) with | _ back end.
+      match (Comparable.reflection n 0) with | _ back end.
       ipso (back (Identity.symmetry hk)).
   - let proof facto := Biconditional.Law.transitivity
-      (Ordered.Law.comparison.equality.reflection (n %. p) 0)
+      (Comparable.reflection (n %. p) 0)
       (Biconditional.Law.symmetry (divisibility.remainder n p)).
     ipso facto.
 Qed.
@@ -4546,7 +4532,7 @@ Theorem reflection
 Proof.
   intros a b.
   simpl coprime, Coprime in |- *.
-  ipso (Ordered.Law.comparison.equality.reflection (gcd a b) (+ Nat.One)).
+  ipso (Comparable.reflection (gcd a b) (+ Nat.One)).
 Qed.
 
 
@@ -4750,7 +4736,7 @@ Proof.
   match &rest with | above rest' end.
   match &rest' with | below dv end.
   match &dv with | k e end.
-  match (Ordered.Law.order.strict.trichotomy (&d * &d) &n) with | small | rest'' end.
+  match (Ordered.trichotomy (&d * &d) &n) with | small | rest'' end.
   - exists &d.
     ipso (conjoin &above, (conjoin (disjoin _, &small), (Exists.introduction &k &e))).
   - match &rest'' with | same | big end.
@@ -4758,7 +4744,7 @@ Proof.
       ipso (conjoin &above, (conjoin (disjoin &same, _), (Exists.introduction &k &e))).
     + lemma smaller : k < d.
       {
-        match (Ordered.Law.order.strict.trichotomy &k &d) with | less | rest3 end.
+        match (Ordered.trichotomy &k &d) with | less | rest3 end.
         - ipso &less.
         - lemma lower : d <= k.
           {
@@ -5124,8 +5110,9 @@ Proof.
   simpl test.odd in |- *.
   divide et impera.
   - intro e.
+    let proof law7 := Comparable.reflection (n %. two) (+ Nat.One).
     modus aequans
-      (Ordered.Law.comparison.equality.reflection (n %. two) (+ Nat.One)),
+      &law7,
       e
     |- r1.
     simpl Odd in |- *.
@@ -5151,7 +5138,7 @@ Proof.
         quod idem est.
     }
     match (division.uniqueness n two k (+ Nat.One) witness) with | _ rest end.
-    match (Ordered.Law.comparison.equality.reflection
+    match (Comparable.reflection
             (n %. two)
             (+ Nat.One)) with
     | _ back
@@ -5174,8 +5161,9 @@ Proof.
   match (parity.odd.reflection n) with | _ back end.
   let proof o := back ho.
   simpl test.odd in o.
+  let proof law8 := Comparable.reflection (n %. two) (+ Nat.One).
   modus aequans
-    (Ordered.Law.comparison.equality.reflection (n %. two) (+ Nat.One)),
+    &law8,
     o
   |- one.
   leibniz zero in one.
@@ -5889,7 +5877,8 @@ Proof.
   simpl test.bit, shift.right, test.odd, halve in |- *.
   match (&n %. two) with | Zero | Positive p end |- e.
   -
-    simpl Ordered.equal_to, compare in |- *.
+    let proof z : Comparable.equal_to Zero (+ Nat.One) = false := refl false.
+    leibniz &z in |- *.
     simpl append.bit in |- *.
     leibniz (addition.right.identity ((&n /. two) + (&n /. two))) in &r.
     ipso &r.
@@ -5905,7 +5894,8 @@ Proof.
       match &p' with | One | Successor p'' end; ex &g quodlibet.
     }
     leibniz &one in &r |- *.
-    simpl Ordered.equal_to, compare in |- *.
+    let proof u : Comparable.equal_to (+ Nat.One) (+ Nat.One) = true := refl true.
+    leibniz &u in |- *.
     simpl in |- *.
     leibniz
       (incrementation.specification
@@ -6549,10 +6539,10 @@ Export (notations) Nat0.
  * 5000 or more stays the call [Nat0.convert.from.numeral] on its digits, not
  * 5000 constructors, until something computes it.
  *)
-Number Notation Nat0.T Nat0.convert.from.numeral Nat0.convert.into.numeral (abstract after 5000)
+Number Notation Nat0 Nat0.convert.from.numeral Nat0.convert.into.numeral (abstract after 5000)
   : principia_nat0_scope.
 
-Bind Scope principia_nat0_scope with Nat0.T.
+Bind Scope principia_nat0_scope with Nat0.
 
 (* A [Nat] stands wherever a [Nat0] is expected, read as its
  * [Positive], and the conversion is printed where it happened.
@@ -6560,6 +6550,7 @@ Bind Scope principia_nat0_scope with Nat0.T.
 Coercion Nat0.Positive : Nat >-> Nat0.
 Add Printing Coercion Nat0.Positive.
 
+Existing Instance Nat0.Nat0_comparable.
 Existing Instance Nat0.Nat0_ordered.
 
 Instance Nat0_less_than_well_founded
@@ -6600,22 +6591,26 @@ Instance Nat0_mul_commutative
   |}.
 
 Instance Nat0_min_semigroup
-  : Semi.Group Nat0.min :=
+  : Semi.Group Ordered.min :=
   {| Semi.Group.associativity := Ordered.Law.minimum.associativity |}.
 
 Instance Nat0_max_monoid
-  : Monoid Nat0.max Nat0.Zero :=
+  : Monoid Ordered.max Nat0.Zero :=
   {| Monoid.semigroup :=
       {| Semi.Group.associativity := Ordered.Law.maximum.associativity |}
    ; Monoid.identity := Nat0.Law.maximum.identity |}.
 
 Instance Nat0_min_commutative
-  : Commutative Nat0.min :=
+  : Commutative Ordered.min :=
   {| Commutative.commutativity := Ordered.Law.minimum.commutativity |}.
 
 Instance Nat0_max_commutative
-  : Commutative Nat0.max :=
+  : Commutative Ordered.max :=
   {| Commutative.commutativity := Ordered.Law.maximum.commutativity |}.
+
+Instance Nat0_min_idempotent
+  : Idempotent Ordered.min :=
+  {| Idempotent.idempotence := Ordered.Law.minimum.idempotence |}.
 
 Instance Nat0_semiring
   : Semi.Ring Nat0.add Nat0.Zero Nat0.mul
@@ -6641,22 +6636,22 @@ Instance Nat0_integral_semiring
  * [Infinity] as its zero and [Finite 0] as its one.
  *)
 Instance Nat0_tropical_semiring
-  : Semi.Ring (Tropical.Semi.Ring.add Nat0.min) Tropical.Semi.Ring.Infinity
+  : Semi.Ring (Tropical.Semi.Ring.add Ordered.min) Tropical.Semi.Ring.Infinity
       (Tropical.Semi.Ring.mul Nat0.add) (Tropical.Semi.Ring.Finite Nat0.Zero) :=
   Tropical_Semi_Ring_semiring Nat0.Law.minimum.left.distributivity.addition.
 
 Instance Nat0_tropical_idempotent_semiring
-  : Semi.Ring.Idempotent (Tropical.Semi.Ring.add Nat0.min) Tropical.Semi.Ring.Infinity
+  : Semi.Ring.Idempotent (Tropical.Semi.Ring.add Ordered.min) Tropical.Semi.Ring.Infinity
       (Tropical.Semi.Ring.mul Nat0.add) (Tropical.Semi.Ring.Finite Nat0.Zero) :=
   Tropical_Semi_Ring_idempotent_semiring Nat0.Law.minimum.left.distributivity.addition.
 
 Instance Nat0_tropical_conical_semiring
-  : Semi.Ring.Conical (Tropical.Semi.Ring.add Nat0.min) Tropical.Semi.Ring.Infinity
+  : Semi.Ring.Conical (Tropical.Semi.Ring.add Ordered.min) Tropical.Semi.Ring.Infinity
       (Tropical.Semi.Ring.mul Nat0.add) (Tropical.Semi.Ring.Finite Nat0.Zero) :=
   Tropical_Semi_Ring_conical_semiring Nat0.Law.minimum.left.distributivity.addition.
 
 Instance Nat0_tropical_integral_semiring
-  : Semi.Ring.Integral (Tropical.Semi.Ring.add Nat0.min) Tropical.Semi.Ring.Infinity
+  : Semi.Ring.Integral (Tropical.Semi.Ring.add Ordered.min) Tropical.Semi.Ring.Infinity
       (Tropical.Semi.Ring.mul Nat0.add) (Tropical.Semi.Ring.Finite Nat0.Zero) :=
   Tropical_Semi_Ring_integral_semiring Nat0.Law.minimum.left.distributivity.addition.
 
@@ -6672,6 +6667,6 @@ Instance Nat0_divides_partial_order
 
 (* Under [<=], [0] is below every number. *)
 #[export] Instance Nat0_min_max_bounded_below_lattice
-  : Lattice.Bounded.Below (Closure.Reflexive Nat0.LessThan) Nat0.min Nat0.max Nat0.Zero :=
+  : Lattice.Bounded.Below (Closure.Reflexive Nat0.LessThan) Ordered.min Ordered.max Nat0.Zero :=
   {| Lattice.Bounded.Below.lattice := Ordered_min_max_lattice
   ; Lattice.Bounded.Below.bottom := Nat0.Law.order.bottom |}.

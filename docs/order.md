@@ -112,7 +112,7 @@ Definition asymmetry_of_strings
   - `Ordered.transitivity`, of `lt`;
   - `Ordered.specification`: `(compare m n = Comparison.Less <-> lt m n) /\ (compare m n = Comparison.Equal <-> m = n)`;
   - `Ordered.antisymmetry`: `compare m n = Comparison.transpose (compare n m)`, the answer turned round when the arguments are.
-- **What an instance gives.** The `<=` of the type, which is `Closure.Reflexive lt`; the tests that answer a `Bool`, named by the type, such as `Nat0.less_than 3 5` and `Nat0.equal_to 5 5`; and the `min` and the `max` of two values.
+- **What an instance gives.** The `<=` of the type, which is `Closure.Reflexive lt`; the tests that answer a `Bool`, named by the type, such as `Ordered.less_than 3 5` and `Comparable.equal_to 5 5`; and the `min` and the `max` of two values.
 - **In a proof.** A computed answer becomes a proposition through the laws: `Ordered.Law.comparison.strict.specification 3 5` states `Nat0.compare 3 5 = Comparison.Less <-> 3 < 5`, and the left side holds by computation. `Ordered.Law.order.reflection` does the same for `less_than_or_equal_to` and `<=`.
 - **What it does not say.** Anything of an order that is not total: `Nat0.Divides` has no `Ordered` instance, since no `compare` could answer for `2` and `3`. And a type built from others is ordered only through theirs: a list is ordered where its elements are, and the sorted containers, such as `Menge.Sorted`, have no order.
 

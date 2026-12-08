@@ -512,12 +512,12 @@ Proof.
     match (Ordered.equal_to Integer.compare &b &a) with | | end |- t.
     + let proof q
         := modus aequans
-            (Ordered.Law.comparison.equality.reflection (compare := Integer.compare) &b &a), &t.
+            (Comparable.reflection &b &a), &t.
       leibniz &q in |- *.
       disj _, &n.
     + let proof q
         := modus aequans
-            (Ordered.Law.comparison.equality.refutation (compare := Integer.compare) &b &a), &t.
+            (Comparable.Law.equality.refutation &b &a), &t.
       leibniz (Map.Sorted.Law.insertion.independence &b &a &v &h1 &q) in |- *.
       ipso (&d &b).
   - simpl Map.Sorted.Equivalent in |- *.
@@ -525,7 +525,7 @@ Proof.
     match (Ordered.equal_to Integer.compare &b &a) with | | end |- t.
     + let proof q
         := modus aequans
-            (Ordered.Law.comparison.equality.reflection (compare := Integer.compare) &b &a), &t.
+            (Comparable.reflection &b &a), &t.
       leibniz &q in |- *.
       let proof l := Map.Sorted.Law.insertion.retrieval &a &v &h.
       let proof r
@@ -535,7 +535,7 @@ Proof.
       ipso (trans &l, (symm &r)).
     + let proof q
         := modus aequans
-            (Ordered.Law.comparison.equality.refutation (compare := Integer.compare) &b &a), &t.
+            (Comparable.Law.equality.refutation &b &a), &t.
       euclid Map.Sorted.find &b (Map.Sorted.insert &a &v &h)
         = Option.adjoin (fun (v1 : Integer) (v2 : Integer) . v1)
             (Map.Sorted.find &b &h1) (Map.Sorted.find &b &h0)
@@ -572,12 +572,12 @@ Proof.
     match (Ordered.equal_to Integer.compare &b &a) with | | end |- t.
     + let proof q
         := modus aequans
-            (Ordered.Law.comparison.equality.reflection (compare := Integer.compare) &b &a), &t.
+            (Comparable.reflection &b &a), &t.
       leibniz &q in |- *.
       disj _, &n.
     + let proof q
         := modus aequans
-            (Ordered.Law.comparison.equality.refutation (compare := Integer.compare) &b &a), &t.
+            (Comparable.Law.equality.refutation &b &a), &t.
       leibniz (Map.Sorted.Law.removal.independence &b &a &h1 &q) in |- *.
       ipso (&d &b).
   - simpl Map.Sorted.Equivalent in |- *.
@@ -585,14 +585,14 @@ Proof.
     match (Ordered.equal_to Integer.compare &b &a) with | | end |- t.
     + let proof q
         := modus aequans
-            (Ordered.Law.comparison.equality.reflection (compare := Integer.compare) &b &a), &t.
+            (Comparable.reflection &b &a), &t.
       leibniz &q, (Map.Sorted.Law.removal.absence &a &h) in |- *.
       let proof m := Memory.Heap.Law.union.retrieval (Map.Sorted.remove &a &h1) &h0 &a.
       leibniz (Map.Sorted.Law.removal.absence &a &h1), &n in &m.
       ipso (symm &m).
     + let proof q
         := modus aequans
-            (Ordered.Law.comparison.equality.refutation (compare := Integer.compare) &b &a), &t.
+            (Comparable.Law.equality.refutation &b &a), &t.
       euclid Map.Sorted.find &b (Map.Sorted.remove &a &h)
         = Option.adjoin (fun (v1 : Integer) (v2 : Integer) . v1)
             (Map.Sorted.find &b &h1) (Map.Sorted.find &b &h0)
@@ -667,13 +667,13 @@ Proof.
   match (Ordered.equal_to Integer.compare &b &a) with | | end |- t.
   - let proof q
       := modus aequans
-          (Ordered.Law.comparison.equality.reflection (compare := Integer.compare) &b &a), &t.
+          (Comparable.reflection &b &a), &t.
     leibniz &q in |- *.
     ipso (trans (Map.Sorted.Law.insertion.retrieval &a &w &h),
             (symm (Map.Sorted.Law.insertion.retrieval &a &w &m))).
   - let proof q
       := modus aequans
-          (Ordered.Law.comparison.equality.refutation (compare := Integer.compare) &b &a), &t.
+          (Comparable.Law.equality.refutation &b &a), &t.
     euclid Map.Sorted.find &b (Map.Sorted.insert &a &w &h)
       = Map.Sorted.find &b (Map.Sorted.insert &a &w &m)
         per Map.Sorted.Law.insertion.independence &b &a &w &h &q, &e &b,
@@ -694,12 +694,12 @@ Proof.
   match (Ordered.equal_to Integer.compare &b &a) with | | end |- t.
   - let proof q
       := modus aequans
-          (Ordered.Law.comparison.equality.reflection (compare := Integer.compare) &b &a), &t.
+          (Comparable.reflection &b &a), &t.
     leibniz &q in |- *.
     ipso (Map.Sorted.Law.removal.absence &a &h).
   - let proof q
       := modus aequans
-          (Ordered.Law.comparison.equality.refutation (compare := Integer.compare) &b &a), &t.
+          (Comparable.Law.equality.refutation &b &a), &t.
     euclid Map.Sorted.find &b (Map.Sorted.remove &a &h)
       = Map.Sorted.find &b Memory.Heap.empty
         per Map.Sorted.Law.removal.independence &b &a &h &q, &e &b,

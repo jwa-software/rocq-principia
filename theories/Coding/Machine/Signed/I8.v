@@ -231,34 +231,19 @@ Notation "'(<)'" := LessThan (only parsing)
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
   : principia_i8_scope.
 
-(* [I8 -> I8 -> Bool] *)
-Abbreviation equal_to := (Ordered.equal_to compare).
-
-(* [I8 -> I8 -> Bool] *)
-Abbreviation less_than_or_equal_to := (Ordered.less_than_or_equal_to compare).
-
-(* [I8 -> I8 -> Bool] *)
-Abbreviation less_than := (Ordered.less_than compare).
-
-(* [I8 -> I8 -> Bool] *)
-Abbreviation greater_than_or_equal_to := (Ordered.greater_than_or_equal_to compare).
-
-(* [I8 -> I8 -> Bool] *)
-Abbreviation greater_than := (Ordered.greater_than compare).
-
-(* [I8 -> I8 -> I8] *)
-Abbreviation min := (Ordered.min compare).
-
-(* [I8 -> I8 -> I8] *)
-Abbreviation max := (Ordered.max compare).
 
 Local Open Scope principia_i8_scope.
 
+Instance I8_comparable
+  : Comparable I8 :=
+  Ordered.comparison.comparable I8.Law.comparison.specification.
+
 Instance I8_ordered
-  : Ordered compare (<) :=
-  {| Ordered.transitivity := @I8.Law.order.strict.transitivity
-   ; Ordered.specification := I8.Law.comparison.specification
-   ; Ordered.antisymmetry := I8.Law.comparison.antisymmetry |}.
+  : Ordered (<) :=
+  Ordered.comparison.ordered
+    (@I8.Law.order.strict.transitivity)
+    I8.Law.comparison.specification
+    I8.Law.comparison.antisymmetry.
 
 End I8. (* I8 *)
 
@@ -270,10 +255,10 @@ Export (notations) I8.
  * scope, [100%i8], [(-100)%i8] or [0x7F%i8], and a closed one prints
  * in decimal.
  *)
-Number Notation I8.T I8.convert.from.numeral I8.convert.into.numeral
+Number Notation I8 I8.convert.from.numeral I8.convert.into.numeral
   : principia_i8_scope.
 
-Bind Scope principia_i8_scope with I8.T.
+Bind Scope principia_i8_scope with I8.
 
 (* An [I8] stands wherever a [Bin.Signed] is expected, read as its value in
  * two's complement; the conversion is printed where it happened.
@@ -281,6 +266,7 @@ Bind Scope principia_i8_scope with I8.T.
 Coercion I8.convert.into.bin.signed : I8 >-> Bin.Signed.
 Add Printing Coercion I8.convert.into.bin.signed.
 
+Existing Instance I8.I8_comparable.
 Existing Instance I8.I8_ordered.
 
 Instance I8_add_monoid

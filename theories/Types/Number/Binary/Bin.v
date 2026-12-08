@@ -419,26 +419,6 @@ Definition compare := fun (x : Signed) (y : Signed) .
       end
   end.
 
-(* [Signed -> Signed -> Bool] *)
-Abbreviation equal_to := (Ordered.equal_to compare).
-
-(* [Signed -> Signed -> Bool] *)
-Abbreviation less_than_or_equal_to := (Ordered.less_than_or_equal_to compare).
-
-(* [Signed -> Signed -> Bool] *)
-Abbreviation less_than := (Ordered.less_than compare).
-
-(* [Signed -> Signed -> Bool] *)
-Abbreviation greater_than_or_equal_to := (Ordered.greater_than_or_equal_to compare).
-
-(* [Signed -> Signed -> Bool] *)
-Abbreviation greater_than := (Ordered.greater_than compare).
-
-(* [Signed -> Signed -> Signed] *)
-Abbreviation min := (Ordered.min compare).
-
-(* [Signed -> Signed -> Signed] *)
-Abbreviation max := (Ordered.max compare).
 
 Module Law. (* Bin.Signed.Law *)
 
@@ -515,10 +495,10 @@ Module comparison. (* Bin.Signed.Law.conversion.comparison *)
 (* Bin.Signed.Law.conversion.comparison.equality *)
 Theorem equality
   : forall (x : Signed) (y : Signed),
-      equal_to x y = Integer.equal_to (convert.into.integer x) (convert.into.integer y).
+      Ordered.comparison.equal_to compare x y = Comparable.equal_to (convert.into.integer x) (convert.into.integer y).
 Proof.
   intros x y.
-  simpl Ordered.equal_to in |- *.
+  simpl Ordered.comparison.equal_to in |- *.
   leibniz (conversion.comparison &x &y) in |- *.
   quod idem est.
 Qed.
@@ -528,24 +508,24 @@ End comparison. (* Bin.Signed.Law.conversion.comparison *)
 (* Bin.Signed.Law.conversion.minimum *)
 Theorem minimum
   : forall (x : Signed) (y : Signed),
-      convert.into.integer (min x y)
-      = Integer.min (convert.into.integer x) (convert.into.integer y).
+      convert.into.integer (Ordered.comparison.min compare x y)
+      = Ordered.comparison.min Integer.compare (convert.into.integer x) (convert.into.integer y).
 Proof.
   intros x y.
-  simpl Ordered.min in |- *.
-  leibniz (conversion.comparison &x &y) in |- *.
-  match (Integer.compare (convert.into.integer &x) (convert.into.integer &y)) with | | | end;
+  simpl Ordered.comparison.min, Ordered.comparison.less_than in |- *.
+  leibniz (conversion.comparison &y &x) in |- *.
+  match (Integer.compare (convert.into.integer &y) (convert.into.integer &x)) with | | | end;
     quod idem est.
 Qed.
 
 (* Bin.Signed.Law.conversion.maximum *)
 Theorem maximum
   : forall (x : Signed) (y : Signed),
-      convert.into.integer (max x y)
-      = Integer.max (convert.into.integer x) (convert.into.integer y).
+      convert.into.integer (Ordered.comparison.max compare x y)
+      = Ordered.comparison.max Integer.compare (convert.into.integer x) (convert.into.integer y).
 Proof.
   intros x y.
-  simpl Ordered.max in |- *.
+  simpl Ordered.comparison.max, Ordered.comparison.less_than in |- *.
   leibniz (conversion.comparison &x &y) in |- *.
   match (Integer.compare (convert.into.integer &x) (convert.into.integer &y)) with | | | end;
     quod idem est.
@@ -1231,7 +1211,7 @@ Notation "- x" := (Bin.Signed.negate x)
  * [1011%b] for eleven and [(-1011)%b] for minus eleven, and a
  * closed one prints that way; a literal with any other digit is refused.
  *)
-Number Notation Bin.Signed.T Bin.Signed.convert.from.numeral Bin.Signed.convert.into.numeral
+Number Notation Bin.Signed Bin.Signed.convert.from.numeral Bin.Signed.convert.into.numeral
   : principia_bin_signed_scope.
 
 (* A [Nat.Fast] stands wherever a [Bin.Signed] is expected, read as its [Positive],
@@ -1254,11 +1234,16 @@ Instance Bin_Signed_magnitude_well_founded
   WF.induced.preservation (<)%nat0_fast Bin.Signed.abs
     Nat0_Fast_less_than_well_founded.
 
+Instance Bin_Signed_comparable
+  : Comparable Bin.Signed :=
+  Ordered.comparison.comparable Bin.Signed.Law.comparison.specification.
+
 Instance Bin_Signed_ordered
-  : Ordered Bin.Signed.compare (<)%b :=
-  {| Ordered.transitivity  := @Bin.Signed.Law.order.strict.transitivity
-   ; Ordered.specification := Bin.Signed.Law.comparison.specification
-   ; Ordered.antisymmetry  := Bin.Signed.Law.comparison.antisymmetry |}.
+  : Ordered (<)%b :=
+  Ordered.comparison.ordered
+    (@Bin.Signed.Law.order.strict.transitivity)
+    Bin.Signed.Law.comparison.specification
+    Bin.Signed.Law.comparison.antisymmetry.
 
 Instance Bin_Signed_add_monoid
   : Monoid Bin.Signed.add Bin.Signed.Zero :=

@@ -149,7 +149,7 @@ Proof.
       leibniz <- &later in |- *.
       simpl in |- *.
       mutatis mutandis in |- *.
-      match (Ordered.Law.order.strict.trichotomy
+      match (Ordered.trichotomy
               (Nat0.Positive (Nat.Fast.convert.into.nat &d))
               (Nat0.Positive (Nat.Fast.convert.into.nat &q)))
         with | below | rest end.
@@ -377,7 +377,7 @@ Proof.
   {
     intros p d.
     mutatis mutandis in |- *.
-    match (Ordered.Law.order.strict.trichotomy
+    match (Ordered.trichotomy
             (Nat0.Positive (Nat.Fast.convert.into.nat &d))
             (Nat0.Positive (Nat.Fast.convert.into.nat &p)))
       with | below | rest end.
@@ -437,7 +437,7 @@ Proof.
       ipso (Nat0.Law.addition.order.strict.cancellation _ _ _ &h).
     - intro h.
       mutatis mutandis in &h |- *.
-      match (Ordered.Law.order.strict.trichotomy
+      match (Ordered.trichotomy
               (Nat0.Positive (Nat.Fast.convert.into.nat &d))
               (Nat0.Positive (Nat.Fast.convert.into.nat &p)))
         with | below | rest end.

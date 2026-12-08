@@ -394,14 +394,14 @@ Proof.
   {
     lemma b'
       : Bool.negate
-          (Integer.equal_to (Imp.Arithmetic.evaluate (Imp.Arithmetic.Location &i) &s) 0%z)
+          (Comparable.equal_to (Imp.Arithmetic.evaluate (Imp.Arithmetic.Location &i) &s) 0%z)
         = false.
     {
       ipso &b.
     }
-    match (Integer.equal_to (Imp.Arithmetic.evaluate (Imp.Arithmetic.Location &i) &s) 0%z)
+    match (Comparable.equal_to (Imp.Arithmetic.evaluate (Imp.Arithmetic.Location &i) &s) 0%z)
       with | | end |- c.
-    - ipso (modus aequans (Ordered.Law.comparison.equality.reflection _ _), &c).
+    - ipso (modus aequans (Comparable.reflection _ _), &c).
     - ex &b' quodlibet.
   }
   simpl Imp.Pointer.Assertion.Conjunction.Separating in &x.
@@ -452,15 +452,15 @@ Proof.
   {
     lemma b'
       : Bool.negate
-          (Integer.equal_to (Imp.Arithmetic.evaluate (Imp.Arithmetic.Location &i) &s) 0%z)
+          (Comparable.equal_to (Imp.Arithmetic.evaluate (Imp.Arithmetic.Location &i) &s) 0%z)
         = true.
     {
       ipso &b.
     }
-    match (Integer.equal_to (Imp.Arithmetic.evaluate (Imp.Arithmetic.Location &i) &s) 0%z)
+    match (Comparable.equal_to (Imp.Arithmetic.evaluate (Imp.Arithmetic.Location &i) &s) 0%z)
       with | | end |- c.
     - ex &b' quodlibet.
-    - ipso (modus aequans (Ordered.Law.comparison.equality.refutation _ _), &c).
+    - ipso (modus aequans (Comparable.Law.equality.refutation _ _), &c).
   }
   simpl Imp.Pointer.Assertion.Conjunction.Separating in &x.
   match &x with | h1 x1 end.

@@ -235,34 +235,19 @@ Notation "'(<)'" := LessThan (only parsing)
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
   : principia_i64_scope.
 
-(* [I64 -> I64 -> Bool] *)
-Abbreviation equal_to := (Ordered.equal_to compare).
-
-(* [I64 -> I64 -> Bool] *)
-Abbreviation less_than_or_equal_to := (Ordered.less_than_or_equal_to compare).
-
-(* [I64 -> I64 -> Bool] *)
-Abbreviation less_than := (Ordered.less_than compare).
-
-(* [I64 -> I64 -> Bool] *)
-Abbreviation greater_than_or_equal_to := (Ordered.greater_than_or_equal_to compare).
-
-(* [I64 -> I64 -> Bool] *)
-Abbreviation greater_than := (Ordered.greater_than compare).
-
-(* [I64 -> I64 -> I64] *)
-Abbreviation min := (Ordered.min compare).
-
-(* [I64 -> I64 -> I64] *)
-Abbreviation max := (Ordered.max compare).
 
 Local Open Scope principia_i64_scope.
 
+Instance I64_comparable
+  : Comparable I64 :=
+  Ordered.comparison.comparable I64.Law.comparison.specification.
+
 Instance I64_ordered
-  : Ordered compare (<) :=
-  {| Ordered.transitivity := @I64.Law.order.strict.transitivity
-   ; Ordered.specification := I64.Law.comparison.specification
-   ; Ordered.antisymmetry := I64.Law.comparison.antisymmetry |}.
+  : Ordered (<) :=
+  Ordered.comparison.ordered
+    (@I64.Law.order.strict.transitivity)
+    I64.Law.comparison.specification
+    I64.Law.comparison.antisymmetry.
 
 End I64. (* I64 *)
 
@@ -274,10 +259,10 @@ Export (notations) I64.
  * scope, [100%i64], [(-100)%i64] or [0x7F%i64], and a closed one prints
  * in decimal.
  *)
-Number Notation I64.T I64.convert.from.numeral I64.convert.into.numeral
+Number Notation I64 I64.convert.from.numeral I64.convert.into.numeral
   : principia_i64_scope.
 
-Bind Scope principia_i64_scope with I64.T.
+Bind Scope principia_i64_scope with I64.
 
 (* An [I64] stands wherever a [Bin.Signed] is expected, read as its value in
  * two's complement; the conversion is printed where it happened.
@@ -285,6 +270,7 @@ Bind Scope principia_i64_scope with I64.T.
 Coercion I64.convert.into.bin.signed : I64 >-> Bin.Signed.
 Add Printing Coercion I64.convert.into.bin.signed.
 
+Existing Instance I64.I64_comparable.
 Existing Instance I64.I64_ordered.
 
 Instance I64_add_monoid

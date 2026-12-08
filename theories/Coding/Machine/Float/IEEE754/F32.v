@@ -189,14 +189,20 @@ Include IEEE754.Model Format.
 
 Abbreviation F32 := T.
 
+Instance F32_comparable
+  : Comparable F32 :=
+  Ordered.comparison.comparable F32.Law.comparison.totalOrder.specification.
+
 Instance F32_ordered
-  : Ordered compare.totalOrder totalOrder.LessThan :=
-  {| Ordered.transitivity  := F32.Law.comparison.totalOrder.transitivity
-   ; Ordered.specification := F32.Law.comparison.totalOrder.specification
-   ; Ordered.antisymmetry  := F32.Law.comparison.totalOrder.antisymmetry |}.
+  : Ordered totalOrder.LessThan :=
+  Ordered.comparison.ordered
+    F32.Law.comparison.totalOrder.transitivity
+    F32.Law.comparison.totalOrder.specification
+    F32.Law.comparison.totalOrder.antisymmetry.
 
 End F32. (* F32 *)
 
 Abbreviation F32 := F32.T.
 
+Existing Instance F32.F32_comparable.
 Existing Instance F32.F32_ordered.

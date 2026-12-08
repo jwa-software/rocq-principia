@@ -179,34 +179,19 @@ Notation "'(<)'" := LessThan (only parsing)
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
   : principia_u64_scope.
 
-(* [U64 -> U64 -> Bool] *)
-Abbreviation equal_to := (Ordered.equal_to compare).
-
-(* [U64 -> U64 -> Bool] *)
-Abbreviation less_than_or_equal_to := (Ordered.less_than_or_equal_to compare).
-
-(* [U64 -> U64 -> Bool] *)
-Abbreviation less_than := (Ordered.less_than compare).
-
-(* [U64 -> U64 -> Bool] *)
-Abbreviation greater_than_or_equal_to := (Ordered.greater_than_or_equal_to compare).
-
-(* [U64 -> U64 -> Bool] *)
-Abbreviation greater_than := (Ordered.greater_than compare).
-
-(* [U64 -> U64 -> U64] *)
-Abbreviation min := (Ordered.min compare).
-
-(* [U64 -> U64 -> U64] *)
-Abbreviation max := (Ordered.max compare).
 
 Local Open Scope principia_u64_scope.
 
+Instance U64_comparable
+  : Comparable U64 :=
+  Ordered.comparison.comparable U64.Law.comparison.specification.
+
 Instance U64_ordered
-  : Ordered compare (<) :=
-  {| Ordered.transitivity := @U64.Law.order.strict.transitivity
-   ; Ordered.specification := U64.Law.comparison.specification
-   ; Ordered.antisymmetry := U64.Law.comparison.antisymmetry |}.
+  : Ordered (<) :=
+  Ordered.comparison.ordered
+    (@U64.Law.order.strict.transitivity)
+    U64.Law.comparison.specification
+    U64.Law.comparison.antisymmetry.
 
 End U64. (* U64 *)
 
@@ -217,10 +202,10 @@ Export (notations) U64.
 (* A number of the type is written in decimal or hexadecimal under its
  * scope, [200%u64] or [0xFF%u64], and a closed one prints in decimal.
  *)
-Number Notation U64.T U64.convert.from.numeral U64.convert.into.numeral
+Number Notation U64 U64.convert.from.numeral U64.convert.into.numeral
   : principia_u64_scope.
 
-Bind Scope principia_u64_scope with U64.T.
+Bind Scope principia_u64_scope with U64.
 
 (* A [U64] stands wherever a [Nat0.Fast] is expected, read as its value; the
  * conversion is printed where it happened.
@@ -228,6 +213,7 @@ Bind Scope principia_u64_scope with U64.T.
 Coercion U64.convert.into.nat0.fast : U64 >-> Nat0.Fast.
 Add Printing Coercion U64.convert.into.nat0.fast.
 
+Existing Instance U64.U64_comparable.
 Existing Instance U64.U64_ordered.
 
 Instance U64_add_monoid

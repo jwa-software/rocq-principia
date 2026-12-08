@@ -95,7 +95,7 @@ Module test. (* Time.test *)
 (* [n] nanoseconds from midnight are still in the day. *)
 (* Time.test.valid *)
 (* [Nat0.Fast -> Bool] *)
-Definition valid := fun (n : Nat0.Fast) . Nat0.Fast.less_than n nanoseconds.in'.day.
+Definition valid := fun (n : Nat0.Fast) . Ordered.less_than n nanoseconds.in'.day.
 
 End test. (* Time.test *)
 
@@ -167,10 +167,10 @@ Definition make := fun (h : Nat0.Fast) (m : Nat0.Fast) (s : Nat0.Fast) (ns : Nat
   let n :=
     (h * nanoseconds.in'.hour) + (m * nanoseconds.in'.minute) + (s * nanoseconds.in'.second) + ns in
   match
-    (Nat0.Fast.less_than h hours.in'.day
-      && Nat0.Fast.less_than m minutes.in'.hour
-      && Nat0.Fast.less_than s seconds.in'.minute
-      && Nat0.Fast.less_than ns nanoseconds.in'.second)%bool
+    (Ordered.less_than h hours.in'.day
+      && Ordered.less_than m minutes.in'.hour
+      && Ordered.less_than s seconds.in'.minute
+      && Ordered.less_than ns nanoseconds.in'.second)%bool
   with
   | true  => convert.from.nanoseconds n
   | false => None
@@ -186,26 +186,6 @@ Definition midnight : Time := Time.introduction 0%nat0_fast I.
 Definition compare := fun (x1 : Time) (x2 : Time) .
   Nat0.Fast.compare (convert.into.nanoseconds x1) (convert.into.nanoseconds x2).
 
-(* [Time -> Time -> Bool] *)
-Abbreviation equal_to := (Ordered.equal_to compare).
-
-(* [Time -> Time -> Bool] *)
-Abbreviation less_than_or_equal_to := (Ordered.less_than_or_equal_to compare).
-
-(* [Time -> Time -> Bool] *)
-Abbreviation less_than := (Ordered.less_than compare).
-
-(* [Time -> Time -> Bool] *)
-Abbreviation greater_than_or_equal_to := (Ordered.greater_than_or_equal_to compare).
-
-(* [Time -> Time -> Bool] *)
-Abbreviation greater_than := (Ordered.greater_than compare).
-
-(* [Time -> Time -> Time] *)
-Abbreviation min := (Ordered.min compare).
-
-(* [Time -> Time -> Time] *)
-Abbreviation max := (Ordered.max compare).
 
 (* [x1] comes before [x2] in the day. *)
 (* Time.LessThan *)
@@ -306,7 +286,7 @@ Local Lemma division_quotient_boundedness
       n < (d * k)%nat_fast -> n /. d < k.
 Proof.
   intros n d k h.
-  match (Ordered.Law.order.strict.trichotomy (n /. d) k) with | smaller | rest end.
+  match (Ordered.trichotomy (n /. d) k) with | smaller | rest end.
   - ipso &smaller.
   - lemma above : k <= n /. d.
     {
@@ -354,7 +334,7 @@ Proof.
   match &x with | introduction n a end.
   simpl convert.into.nanoseconds in |- *.
   simpl test.valid in &a.
-  let proof facto := modus aequans (Ordered.Law.order.strict.reflection &n nanoseconds.in'.day),
+  let proof facto := modus aequans (Ordered.reflection &n nanoseconds.in'.day),
     (modus aequans (Assert.Law.specification _), &a).
   ipso facto.
 Qed.
@@ -513,20 +493,20 @@ Theorem retraction
 Proof.
   intro x.
   lemma tests
-    : (Nat0.Fast.less_than (hour x) hours.in'.day
-        && Nat0.Fast.less_than (minute x) minutes.in'.hour
-        && Nat0.Fast.less_than (second x) seconds.in'.minute
-        && Nat0.Fast.less_than (nanosecond x) nanoseconds.in'.second)%bool
+    : (Ordered.less_than (hour x) hours.in'.day
+        && Ordered.less_than (minute x) minutes.in'.hour
+        && Ordered.less_than (second x) seconds.in'.minute
+        && Ordered.less_than (nanosecond x) nanoseconds.in'.second)%bool
       = true.
   {
     leibniz
-      (modus aequans (Ordered.Law.order.strict.reflection (hour &x) hours.in'.day),
+      (modus aequans (Ordered.reflection (hour &x) hours.in'.day),
         (hour.boundedness &x)),
-      (modus aequans (Ordered.Law.order.strict.reflection (minute &x) minutes.in'.hour),
+      (modus aequans (Ordered.reflection (minute &x) minutes.in'.hour),
         (minute.boundedness &x)),
-      (modus aequans (Ordered.Law.order.strict.reflection (second &x) seconds.in'.minute),
+      (modus aequans (Ordered.reflection (second &x) seconds.in'.minute),
         (second.boundedness &x)),
-      (modus aequans (Ordered.Law.order.strict.reflection (nanosecond &x) nanoseconds.in'.second),
+      (modus aequans (Ordered.reflection (nanosecond &x) nanoseconds.in'.second),
         (nanosecond.boundedness &x))
       in |- *.
     quod idem est.
@@ -549,19 +529,19 @@ Proof.
     simpl make in &e.
     extro &e.
     match
-      (Nat0.Fast.less_than &h hours.in'.day
-        && Nat0.Fast.less_than &m minutes.in'.hour
-        && Nat0.Fast.less_than &s seconds.in'.minute
-        && Nat0.Fast.less_than &ns nanoseconds.in'.second)%bool
+      (Ordered.less_than &h hours.in'.day
+        && Ordered.less_than &m minutes.in'.hour
+        && Ordered.less_than &s seconds.in'.minute
+        && Ordered.less_than &ns nanoseconds.in'.second)%bool
     with | | end |- tests.
     + intro e.
       match (modus aequans (Bool.Law.conjunction.truth.specification _ _), &tests) with | upper tn end.
       match (modus aequans (Bool.Law.conjunction.truth.specification _ _), &upper) with | top ts end.
       match (modus aequans (Bool.Law.conjunction.truth.specification _ _), &top) with | _ tm end.
-      let proof bm := modus aequans (Ordered.Law.order.strict.reflection &m minutes.in'.hour), &tm.
-      let proof bs := modus aequans (Ordered.Law.order.strict.reflection &s seconds.in'.minute), &ts.
+      let proof bm := modus aequans (Ordered.reflection &m minutes.in'.hour), &tm.
+      let proof bs := modus aequans (Ordered.reflection &s seconds.in'.minute), &ts.
       let proof bn :=
-        modus aequans (Ordered.Law.order.strict.reflection &ns nanoseconds.in'.second), &tn.
+        modus aequans (Ordered.reflection &ns nanoseconds.in'.second), &tn.
       let proof c := modus aequans (conversion.nanoseconds.specification _ &x), &e.
       leibniz
         (Nat0.Fast.Law.addition.associativity
@@ -673,11 +653,16 @@ End comparison. (* Time.Law.comparison *)
 
 End Law. (* Time.Law *)
 
+Instance Time_comparable
+  : Comparable Time :=
+  Ordered.comparison.comparable Time.Law.comparison.specification.
+
 Instance Time_ordered
-  : Ordered compare LessThan :=
-  {| Ordered.transitivity := @Time.Law.order.strict.transitivity
-   ; Ordered.specification := Time.Law.comparison.specification
-   ; Ordered.antisymmetry := Time.Law.comparison.antisymmetry |}.
+  : Ordered LessThan :=
+  Ordered.comparison.ordered
+    (@Time.Law.order.strict.transitivity)
+    Time.Law.comparison.specification
+    Time.Law.comparison.antisymmetry.
 
 (* A moment as the nanoseconds from 1970-01-01 00:00 to it, negative before
  * it; every day has the same length, so there is no leap second.
@@ -729,26 +714,6 @@ Definition make := fun (d : Bin.Signed) (t : Time) .
 Definition compare := fun (u1 : Unix) (u2 : Unix) .
   Bin.Signed.compare (convert.into.nanoseconds u1) (convert.into.nanoseconds u2).
 
-(* [Unix -> Unix -> Bool] *)
-Abbreviation equal_to := (Ordered.equal_to compare).
-
-(* [Unix -> Unix -> Bool] *)
-Abbreviation less_than_or_equal_to := (Ordered.less_than_or_equal_to compare).
-
-(* [Unix -> Unix -> Bool] *)
-Abbreviation less_than := (Ordered.less_than compare).
-
-(* [Unix -> Unix -> Bool] *)
-Abbreviation greater_than_or_equal_to := (Ordered.greater_than_or_equal_to compare).
-
-(* [Unix -> Unix -> Bool] *)
-Abbreviation greater_than := (Ordered.greater_than compare).
-
-(* [Unix -> Unix -> Unix] *)
-Abbreviation min := (Ordered.min compare).
-
-(* [Unix -> Unix -> Unix] *)
-Abbreviation max := (Ordered.max compare).
 
 (* [u1] comes before [u2]. *)
 (* Time.Unix.LessThan *)
@@ -820,7 +785,7 @@ Proof.
   simpl test.valid in |- *.
   let proof facto := modus aequans (Assert.Law.specification _),
     (modus aequans
-      (Ordered.Law.order.strict.reflection
+      (Ordered.reflection
         (Bin.Signed.modulo.floored &n nanoseconds.in'.day) nanoseconds.in'.day),
       (floored_remainder_boundedness &n nanoseconds.in'.day)).
   ipso facto.
@@ -948,11 +913,16 @@ Import Law2.
 
 Module Law := Law1 <+ Law2. (* Time.Unix.Law *)
 
+Instance Time_Unix_comparable
+  : Comparable Time.Unix :=
+  Ordered.comparison.comparable Time.Unix.Law.comparison.specification.
+
 Instance Time_Unix_ordered
-  : Ordered compare LessThan :=
-  {| Ordered.transitivity := @Time.Unix.Law.order.strict.transitivity
-   ; Ordered.specification := Time.Unix.Law.comparison.specification
-   ; Ordered.antisymmetry := Time.Unix.Law.comparison.antisymmetry |}.
+  : Ordered LessThan :=
+  Ordered.comparison.ordered
+    (@Time.Unix.Law.order.strict.transitivity)
+    Time.Unix.Law.comparison.specification
+    Time.Unix.Law.comparison.antisymmetry.
 
 End Unix. (* Time.Unix *)
 
@@ -965,5 +935,7 @@ Abbreviation Time := Time.T.
 Export (notations) Time.
 Export (notations) Time.Unix.
 
+Existing Instance Time.Time_comparable.
 Existing Instance Time.Time_ordered.
+Existing Instance Time.Unix.Time_Unix_comparable.
 Existing Instance Time.Unix.Time_Unix_ordered.
