@@ -290,19 +290,26 @@ let () =
   in
   check
     "Map.Sorted.Annotated.annotation"
-    (int_of_nat0 (Map.Sorted.Annotated.annotation compare (nat0 0) (nat0 2) counts) = 5
-     && int_of_nat0 (Map.Sorted.Annotated.annotation compare (nat0 0) (nat0 4) counts) = 0
-    );
+    (int_of_nat0 (Coq_Map.Sorted.Annotated.annotation compare (nat0 0) (nat0 2) counts)
+     = 5
+     && int_of_nat0 (Coq_Map.Sorted.Annotated.annotation compare (nat0 0) (nat0 4) counts)
+        = 0);
   let parity k = Nat0.modulo k (Nat.Successor Nat.One) in
   let by_parity =
-    Map.Sorted.Annotated.Coq_push.forward compare Nat0.add (nat0 0) compare parity counts
+    Coq_Map.Sorted.Annotated.Coq_push.forward
+      compare
+      Nat0.add
+      (nat0 0)
+      compare
+      parity
+      counts
   in
   check "Map.Sorted.Annotated.push.forward" (numbers by_parity = [ 0, 5; 1, 10 ]);
   check
     "Map.Sorted.Annotated.sum"
-    (int_of_nat0 (Map.Sorted.Annotated.sum compare Nat0.add (nat0 0) by_parity) = 15);
+    (int_of_nat0 (Coq_Map.Sorted.Annotated.sum compare Nat0.add (nat0 0) by_parity) = 15);
   let by_sum =
-    Map.Sorted.Annotated.convolve
+    Coq_Map.Sorted.Annotated.convolve
       compare
       compare
       Nat0.add
@@ -316,26 +323,27 @@ let () =
   check
     "Map.Sorted.Annotated.convolve"
     (numbers by_sum = [ 2, 9; 3, 30; 4, 67; 5, 70; 6, 49 ]
-     && int_of_nat0 (Map.Sorted.Annotated.sum compare Nat0.add (nat0 0) by_sum) = 225);
+     && int_of_nat0 (Coq_Map.Sorted.Annotated.sum compare Nat0.add (nat0 0) by_sum) = 225
+    );
   let with_zero =
-    Map.Sorted.Annotated.add
+    Coq_Map.Sorted.Annotated.add
       compare
       Nat0.add
       (nat0 0)
       counts
-      (Map.Sorted.Annotated.singleton compare (nat0 4) (nat0 0))
+      (Coq_Map.Sorted.Annotated.singleton compare (nat0 4) (nat0 0))
   in
   let tester = Ordered.equal_to compare in
   check
     "Map.Sorted.Annotated.normalize"
     (numbers with_zero = [ 1, 3; 2, 5; 3, 7; 4, 0 ]
-     && numbers (Map.Sorted.Annotated.normalize compare tester (nat0 0) with_zero)
+     && numbers (Coq_Map.Sorted.Annotated.normalize compare tester (nat0 0) with_zero)
         = [ 1, 3; 2, 5; 3, 7 ]);
   check
     "Map.Sorted.Annotated.test.coincident"
-    (Map.Sorted.Annotated.Coq_test.coincident compare tester (nat0 0) counts with_zero
+    (Coq_Map.Sorted.Annotated.Coq_test.coincident compare tester (nat0 0) counts with_zero
      && not
-          (Map.Sorted.Annotated.Coq_test.coincident
+          (Coq_Map.Sorted.Annotated.Coq_test.coincident
              compare
              tester
              (nat0 0)

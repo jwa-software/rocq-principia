@@ -100,7 +100,8 @@ Extraction "Principia.ml"
   Principia.Types.Collection.Tree.Avl.Tree
   Principia.Types.Collection.Tree.Heap.Tree
   Principia.Types.Collection.Menge.Menge
-  Principia.Types.Collection.Map.Map
+  Principia.Types.Collection.Map.Sorted.Map
+  Principia.Types.Collection.Map.Sorted.Annotated.Map
   Principia.Coding.Text.Ascii.Ascii
   Principia.Coding.Text.Utf8.Utf8
   Principia.Coding.Serialization.Json.Json.
