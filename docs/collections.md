@@ -128,7 +128,7 @@ Compute Bag.Sorted.count 1 b.                                (* 10%nat0_fast, tw
 - **The operations.** `Map.Sorted.insert k v m` gives `k` the value `v`, in place of the value it had if it had one. `Map.Sorted.find k m` answers `Some` of the value, or `None` for a key the map does not hold. `Map.Sorted.remove`, `Map.Sorted.keys`, `Map.Sorted.map`, `Map.Sorted.filter`, etc., stand in the same file.
 - **Lookups by position.** `Map.Sorted.floor k m` is the pair whose key is the greatest at or below `k`, and `Map.Sorted.ceiling k m` the pair whose key is the least at or above `k`. `Map.Sorted.minimum m` and `Map.Sorted.maximum m` are the pairs at the two ends. Each answers `None` where no key fits.
 - **Union.** `Map.Sorted.union f m1 m2` holds the keys of both maps. At a key of both, `f` merges the value in `m1` with the value in `m2`; a key of one map keeps its value.
-- **Restriction.** `Map.Sorted.restrict i m` holds the pairs whose key lies in the `Interval` `i`, each end of which is closed, open or unbounded: with `i` the interval `Interval.introduction Nat0.compare (Interval.Bound.Closed 2) Interval.Bound.Unbounded`, it keeps the pairs from the key `2` up. It splits the tree at each end of `i`.
+- **Restriction.** `Map.Sorted.restrict i m` holds the pairs whose key lies in the `Interval` `i`: with `i` the interval `Interval.introduction Nat0.compare (Interval.Endpoint.Closed 2) (Interval.Endpoint.Open +inf)`, it keeps the pairs from the key `2` up. It splits the tree at each finite end of `i`.
 - **What it does not say.** That two maps with the same pairs are equal, for the reason that holds of sets. `Map.Sorted.Equivalent m1 m2` states `forall k, find k m1 = find k m2`.
 
 ---
@@ -162,7 +162,7 @@ Compute Bag.Sorted.count 1 b.                                (* 10%nat0_fast, tw
 
 ## Interval and Range
 
-- **`Interval compare`** holds the values between two ends, each closed, open or unbounded: `Interval.introduction Nat0.compare (Interval.Bound.Closed 2) (Interval.Bound.Open 5)` holds `2` and not `5`. It tests membership, `Interval.test.member`, and is not walked, since it knows no step from one value to the next.
+- **`Interval compare`** holds the values between two ends. A closed end, `Interval.Endpoint.Closed a`, holds the value `a`. An open end, `Interval.Endpoint.Open e`, stops short of `e`, a point of [`Extended`](former.md#extended) that may be `-inf` or `+inf`, so an end at an infinity is always open. `Interval.introduction Nat0.compare (Interval.Endpoint.Closed 2) (Interval.Endpoint.Open (Finite 5))` holds `2` and not `5`, and with `Interval.Endpoint.Open +inf` as its superior end it holds every value from `2` up. It tests membership, `Interval.test.member`, and is not walked, since it knows no step from one value to the next.
 - **`Range step steps compare`** is the interval that is walked: it holds the values from its `inferior` end up to its `superior` end, that end left out, one in every `stride` steps, where `step` gives the value after another. `Range.Inclusive` includes the upper end. `Range.convert.into.list` is the walk.
 
 ---
