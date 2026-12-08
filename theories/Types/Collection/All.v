@@ -14,6 +14,7 @@ From Principia Require Export Types.Base.Bool.
 From Principia Require Export Types.Base.Comparison.
 From Principia Require Export Types.Derived.Support.
 From Principia Require Export Types.Former.Assert.
+From Principia Require Export Types.Former.Extended.
 From Principia Require Export Types.Former.Option.
 From Principia Require Export Types.Former.Product.
 From Principia Require Export Types.Number.Nat.
