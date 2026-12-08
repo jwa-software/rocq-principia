@@ -4205,6 +4205,13 @@ Example types_collection_all_computes_interval_start_finish
         = +inf
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
+Example types_collection_all_delivers_interval_bounded
+  : Interval.Bounded
+      (Interval.introduction Nat0.compare
+        (Interval.Endpoint.Closed 2%n0) (Interval.Endpoint.Open (Finite 5%n0)))
+  := Exists.introduction 2%n0
+      (Exists.introduction 5%n0 (conjoin (Identity.reflexivity _), (Identity.reflexivity _))).
+
 Example types_collection_all_delivers_interval_allen_induction
   : forall (P : Interval.Allen -> Prop),
       P Interval.Allen.before -> P Interval.Allen.meets -> P Interval.Allen.overlaps
@@ -4313,6 +4320,54 @@ Example types_collection_all_computes_interval_allen_compose_membership
         (Interval.Allen.compose Interval.Allen.before Interval.Allen.before)
         = false
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Example types_collection_all_delivers_interval_allen_composition_soundness
+  : forall (i : Interval Nat0.compare) (j : Interval Nat0.compare) (k : Interval Nat0.compare),
+      Interval.Allen.Proper i -> Interval.Allen.Proper j -> Interval.Allen.Proper k
+      -> (Interval.Allen.compose (Interval.Allen.relate i j) (Interval.Allen.relate j k)
+          contains_member Interval.Allen.relate i k)%container
+  := Interval.Allen.Law.composition.soundness Nat0.Nat0_ordered.
+
+Example types_collection_all_delivers_interval_allen_composition_completeness
+  : forall (q0 : Extended Nat0) (q1 : Extended Nat0) (q2 : Extended Nat0) (q3 : Extended Nat0)
+      (q4 : Extended Nat0) (q5 : Extended Nat0),
+      Extended.LessThan Nat0.compare q0 q1 -> Extended.LessThan Nat0.compare q1 q2
+      -> Extended.LessThan Nat0.compare q2 q3 -> Extended.LessThan Nat0.compare q3 q4
+      -> Extended.LessThan Nat0.compare q4 q5
+      -> forall (r : Interval.Allen) (s : Interval.Allen) (t : Interval.Allen),
+        (Interval.Allen.compose r s contains_member t)%container
+        -> forsome (i : Interval Nat0.compare) (j : Interval Nat0.compare)
+            (k : Interval Nat0.compare),
+          Interval.Allen.Proper i /\ Interval.Allen.Proper j /\ Interval.Allen.Proper k
+          /\ Interval.Allen.relate i j = r /\ Interval.Allen.relate j k = s
+          /\ Interval.Allen.relate i k = t
+  := Interval.Allen.Law.composition.completeness Nat0.Nat0_ordered.
+
+Example types_collection_all_delivers_interval_allen_composition_completeness_bounded
+  : forall (a0 : Nat0) (a1 : Nat0) (a2 : Nat0) (a3 : Nat0) (a4 : Nat0) (a5 : Nat0),
+      (a0 < a1)%n0 -> (a1 < a2)%n0 -> (a2 < a3)%n0 -> (a3 < a4)%n0 -> (a4 < a5)%n0
+      -> forall (r : Interval.Allen) (s : Interval.Allen) (t : Interval.Allen),
+        (Interval.Allen.compose r s contains_member t)%container
+        -> forsome (i : Interval Nat0.compare) (j : Interval Nat0.compare)
+            (k : Interval Nat0.compare),
+          (Interval.Allen.Proper i /\ Interval.Bounded i)
+          /\ (Interval.Allen.Proper j /\ Interval.Bounded j)
+          /\ (Interval.Allen.Proper k /\ Interval.Bounded k)
+          /\ Interval.Allen.relate i j = r /\ Interval.Allen.relate j k = s
+          /\ Interval.Allen.relate i k = t
+  := Interval.Allen.Law.composition.completeness.bounded Nat0.Nat0_ordered.
+
+Example types_collection_all_delivers_interval_allen_composition_completeness_unbounded
+  : forall (a0 : Nat0) (a1 : Nat0) (a2 : Nat0) (a3 : Nat0),
+      (a0 < a1)%n0 -> (a1 < a2)%n0 -> (a2 < a3)%n0
+      -> forall (r : Interval.Allen) (s : Interval.Allen) (t : Interval.Allen),
+        (Interval.Allen.compose r s contains_member t)%container
+        -> forsome (i : Interval Nat0.compare) (j : Interval Nat0.compare)
+            (k : Interval Nat0.compare),
+          Interval.Allen.Proper i /\ Interval.Allen.Proper j /\ Interval.Allen.Proper k
+          /\ Interval.Allen.relate i j = r /\ Interval.Allen.relate j k = s
+          /\ Interval.Allen.relate i k = t
+  := Interval.Allen.Law.composition.completeness.unbounded Nat0.Nat0_ordered.
 
 Example types_collection_all_range
   : Range Nat0.Fast.increment

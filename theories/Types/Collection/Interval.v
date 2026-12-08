@@ -76,6 +76,12 @@ Definition finish := fun {A : Type} {compare : A -> A -> Comparison} (i : Interv
   | Interval.Endpoint.Open   e => e
   end.
 
+(* Both ends of [i] lie at values of [A], at neither [-inf] nor [+inf]. *)
+(* Interval.Bounded *)
+(* [forall {A : Type} {compare : A -> A -> Comparison}, Interval compare -> Prop] *)
+Definition Bounded := fun {A : Type} {compare : A -> A -> Comparison} (i : Interval compare) .
+  forsome (x : A) (y : A), start i = Finite x /\ finish i = Finite y.
+
 (* [x] lies in [i]: both its inferior and its superior end admit [x]. *)
 (* Interval.Contains *)
 (* [forall {A : Type} {compare : A -> A -> Comparison}, A -> Interval compare -> Prop] *)
