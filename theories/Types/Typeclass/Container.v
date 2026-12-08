@@ -20,17 +20,13 @@ End Container. (* Container *)
 
 Abbreviation Container := Container.T.
 
-(* [contains_member] and [belongs_to] are the same proposition with the
- * arguments swapped, so no law is stated for them.
+(* [a \in c] and [c \ni a] are the same proposition written two ways, so no law is stated for
+ * them; the first is the one printed.
  *)
-Notation "c 'contains_member' a" := (Container.Contains a c)
-  : principia_container_scope.
+Notation "a \in c" := (Container.Contains a c).
 
-Notation "a 'belongs_to' c" := (Container.Contains a c) (only parsing)
-  : principia_container_scope.
+Notation "c \ni a" := (Container.Contains a c) (only parsing).
 
-Notation "c 'does_not_contain_member' a" := (~ (Container.Contains a c))
-  : principia_container_scope.
+Notation "a \notin c" := (~ (Container.Contains a c)).
 
-Notation "a 'does_not_belong_to' c" := (~ (Container.Contains a c)) (only parsing)
-  : principia_container_scope.
+Notation "c \notni a" := (~ (Container.Contains a c)) (only parsing).

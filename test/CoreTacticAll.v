@@ -2861,13 +2861,13 @@ Proof.
 Qed.
 
 Example core_tactic_all_delivers_per_reflexionem_on_a_test_under_assert
-  : ((1%n0 :: 2%n0 :: 3%n0 :: [])%list contains_member 2%n0)%container.
+  : 2%n0 \in (1%n0 :: 2%n0 :: 3%n0 :: [])%list.
 Proof.
   per reflexionem.
 Qed.
 
 Example core_tactic_all_delivers_per_reflexionem_on_a_negation_with_a_test_under_assert
-  : ~ ((1%n0 :: 2%n0 :: 3%n0 :: [])%list contains_member 5%n0)%container.
+  : ~ (5%n0 \in (1%n0 :: 2%n0 :: 3%n0 :: [])%list).
 Proof.
   per reflexionem.
 Qed.
@@ -2924,7 +2924,7 @@ Qed.
 
 Example core_tactic_all_delivers_per_reflexionem_refusing_a_law_whose_class_has_no_instance
   : forall (A : Type) (a : A),
-      ((a :: [])%list contains_member a)%container -> ((a :: [])%list contains_member a)%container.
+      a \in (a :: [])%list -> a \in (a :: [])%list.
 Proof.
   intros A a h.
   refuses "per reflexionem: no registered law reflects the goal" per reflexionem.

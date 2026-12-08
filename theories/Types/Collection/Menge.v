@@ -24,8 +24,6 @@ From Principia Require Import Types.Typeclass.Sized.
 
 Local Unset Elimination Schemes.
 
-Local Open Scope principia_container_scope.
-
 (* [Menge] is the word Georg Cantor used for a set; [Set] is a keyword of
  * Rocq and names no module.
  *)
@@ -459,7 +457,7 @@ Theorem membership
   : forall {A : Type} {compare : A -> A -> Comparison} {lt : A -> A -> Prop}
       {C : Ordered compare lt} (a : A) (s0 : Sorted compare) (k : List A),
       test.member a (List.fold.left (fun (u : Sorted compare) (b : A) . insert b u) s0 k) = true
-      <-> test.member a s0 = true \/ (k contains_member a)%list.
+      <-> test.member a s0 = true \/ (a \in k)%list.
 Proof.
   intros A compare lt C a s0 k.
   let ins := fun (u : Sorted &compare) (b : &A) . insert b u.
@@ -664,7 +662,7 @@ Qed.
 Theorem membership
   : forall {A : Type} {compare : A -> A -> Comparison} {lt : A -> A -> Prop}
       {C : Ordered compare lt} (a : A) (s : Sorted compare),
-      test.member a s = true <-> (convert.into.list s contains_member a)%list.
+      test.member a s = true <-> (a \in convert.into.list s)%list.
 Proof.
   intros A compare lt C a s.
   match &s with | introduction t p end.
@@ -710,7 +708,7 @@ Qed.
 Theorem membership
   : forall {A : Type} (compare : A -> A -> Comparison) {lt : A -> A -> Prop}
       {C : Ordered compare lt} (a : A) (l : List A),
-      test.member a (convert.from.list compare l) = true <-> (l contains_member a)%list.
+      test.member a (convert.from.list compare l) = true <-> (a \in l)%list.
 Proof.
   intros A compare lt C a l.
   let proof g := insertion.iteration.membership &a (empty &compare) &l.
@@ -1596,7 +1594,7 @@ Proof.
   lemma general
     : forall (k : List &A) (b0 : Bool),
         List.fold.left &all b0 k = true
-        <-> b0 = true /\ (forall (x : &A), (k contains_member x)%list -> test.member x &t = true).
+        <-> b0 = true /\ (forall (x : &A), (x \in k)%list -> test.member x &t = true).
   {
     intro k.
     match &k with | | a k' by IH end per List.induction.
@@ -1628,7 +1626,7 @@ Proof.
         modus aequans &both, &head |- parts.
         match &parts with | e ta end.
         lemma every
-          : forall (x : &A), ((&a :: &k') contains_member x)%list -> test.member x &t = true.
+          : forall (x : &A), (x \in (&a :: &k'))%list -> test.member x &t = true.
         {
           intros x m.
           match &m with | xa | mk end.
@@ -1642,7 +1640,7 @@ Proof.
         let proof ta := &every &a (disjoin (refl &a), _).
         modus aequans &both, (conjoin &e, &ta) |- head.
         lemma rest
-          : forall (x : &A), (&k' contains_member x)%list -> test.member x &t = true.
+          : forall (x : &A), (x \in &k')%list -> test.member x &t = true.
         {
           intros x m.
           ipso (&every &x (disjoin _, &m)).
@@ -1660,7 +1658,7 @@ Proof.
     ipso (&every &x (modus aequans (conversion.membership &x &s), &c)).
   - intro h.
     lemma every
-      : forall (x : &A), (convert.into.list &s contains_member x)%list -> test.member x &t = true.
+      : forall (x : &A), (x \in convert.into.list &s)%list -> test.member x &t = true.
     {
       intros x m.
       ipso (&h &x (modus aequans (conversion.membership &x &s), &m)).

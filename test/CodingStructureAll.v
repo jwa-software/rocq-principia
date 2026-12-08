@@ -111,7 +111,7 @@ Example coding_structure_all_delivers_queue_iteration_specification
   := @Queue.Law.iteration.specification.
 
 Example coding_structure_all_delivers_queue_membership_notation
-  : (Queue.push 2%n0 (Queue.push 1%n0 Queue.empty) contains_member 2%n0)%container.
+  : 2%n0 \in Queue.push 2%n0 (Queue.push 1%n0 Queue.empty).
 Proof.
   simpl Container.Contains, Queue_container, Queue.Contains in |- *.
   simpl in |- *.
@@ -181,8 +181,7 @@ Example coding_structure_all_delivers_queue_de_iteration_specification
   := @Queue.DE.Law.iteration.specification.
 
 Example coding_structure_all_delivers_queue_de_membership_notation
-  : (Queue.DE.push.rear 2%n0 (Queue.DE.push.front 1%n0 Queue.DE.empty)
-      contains_member 2%n0)%container.
+  : 2%n0 \in Queue.DE.push.rear 2%n0 (Queue.DE.push.front 1%n0 Queue.DE.empty).
 Proof.
   simpl Container.Contains, Queue_DE_container, Queue.DE.Contains in |- *.
   simpl in |- *.

@@ -420,21 +420,21 @@ Example types_all_delivers_list_functor
   : List Bool
   := Functor.map (fun (b : Bool) . b) (List.Cons true List.Nil).
 
-Example types_all_delivers_contains
+Example types_all_delivers_in
   : Prop
-  := (List.Cons true List.Nil contains_member true)%container.
+  := true \in List.Cons true List.Nil.
 
-Example types_all_delivers_belongs_to
+Example types_all_delivers_ni
   : Prop
-  := (true belongs_to List.Cons true List.Nil)%container.
+  := List.Cons true List.Nil \ni true.
 
-Example types_all_delivers_does_not_contain_member
+Example types_all_delivers_notin
   : Prop
-  := (List.Nil does_not_contain_member true)%container.
+  := true \notin List.Nil.
 
-Example types_all_delivers_does_not_belong_to
+Example types_all_delivers_notni
   : Prop
-  := (true does_not_belong_to List.Nil)%container.
+  := @List.Nil Bool \notni true.
 
 Example types_all_delivers_nat_order
   : Prop

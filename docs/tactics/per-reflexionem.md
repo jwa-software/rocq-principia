@@ -75,7 +75,7 @@ A law of reflection is a biconditional. Its left side is the test, and its right
 | Left side | Example |
 |:---|:---|
 | `f x = true` | `Nat0.Law.primality.reflection : forall n : Nat0, Nat0.test.prime n = true <-> Nat0.Prime n` |
-| `Assert (f x)` | `List.Law.membership.reflection : forall (A : Type) (C : Comparable A) (a : A) (l : List A), Assert (List.test.member a l) <-> (l contains_member a)%container` |
+| `Assert (f x)` | `List.Law.membership.reflection : forall (A : Type) (C : Comparable A) (a : A) (l : List A), Assert (List.test.member a l) <-> a \in l` |
 
 The tactic computes the left side:
 
@@ -98,13 +98,13 @@ So `true` is not the only value that a test can give. A law `Nat0.compare m n = 
 | `Nat0.Law.divisibility.reflection` | `Nat0.Divides 7 91`, `~ Nat0.Divides 7 90` |
 | `Nat0.Law.coprimality.reflection` | `Nat0.Coprime 9 10` |
 | `Nat0.Law.parity.even.reflection` | `Nat0.Even 90` |
-| `List.Law.membership.reflection` | `((1%n0 :: 2%n0 :: 3%n0 :: [])%list contains_member 2%n0)%container`, `((1%n0 :: 2%n0 :: 3%n0 :: [])%list does_not_contain_member 5%n0)%container` |
+| `List.Law.membership.reflection` | `2%n0 \in (1%n0 :: 2%n0 :: 3%n0 :: [])%list`, `5%n0 \notin (1%n0 :: 2%n0 :: 3%n0 :: [])%list` |
 | `Comparison.Law.equality.reflection` | `Comparison.Less = Comparison.Less`, `~ Comparison.Less = Comparison.Equal` |
 | `Tree.Avl.Law.order.reflection` | `Tree.Avl.Ordered Nat0.LessThan (Tree.Avl.insert Nat0.compare 2%n0 Tree.Avl.Leaf)` |
 
 - A registered law has a line `Ltac2 Set PER_REFLEXIONEM.laws` after it in its file.
 - `Nat0.Prime` has two laws, and one of them is registered. `Nat0.Fast.Law.conversion.primality.reflection` tests on a binary number and is registered. `Nat0.Law.primality.reflection` tests in `Nat0` and is used by name.
-- A law can take an instance of a class before its statement. `Tree.Avl.Law.order.reflection` takes `Ordered compare lt`, and the tactic finds the instance of `Nat0`. A type with no instance has no such law: for `((a :: [])%list contains_member a)%container` with `a : A` and `A` a variable, the message is `per reflexionem: no registered law reflects the goal`.
+- A law can take an instance of a class before its statement. `Tree.Avl.Law.order.reflection` takes `Ordered compare lt`, and the tactic finds the instance of `Nat0`. A type with no instance has no such law: for `a \in (a :: [])%list` with `a : A` and `A` a variable, the message is `per reflexionem: no registered law reflects the goal`.
 - After a `;`, the tactic treats each goal by itself: `divide et impera; per reflexionem.` closes `Nat0.Prime 5 /\ ~ Nat0.Prime 6`.
 
 ---

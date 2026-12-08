@@ -26,8 +26,6 @@ From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Sized.
 
-Local Open Scope principia_container_scope.
-
 (* A graph is a set of vertices and the edges between them. *)
 Module Graph. (* Graph *)
 
@@ -340,7 +338,7 @@ Proof.
   lemma strictly
     : forall (p : &K -> Bool) (p' : &K -> Bool) (l : List &K) (w : &K),
         (forall (v : &K), p' v = true -> p v = true) ->
-        l contains_member w -> p w = true -> p' w = false ->
+        w \in l -> p w = true -> p' w = false ->
         (Nat0.Fast.convert.into.nat0 (List.count p' l)
         < Nat0.Fast.convert.into.nat0 (List.count p l))%n0.
   {
@@ -392,7 +390,7 @@ Proof.
   }
   lemma included
     : forall (l : List &K) (f : &K -> List (Product &K &K)) (y : &K),
-        l contains_member y ->
+        y \in l ->
         (Nat0.Fast.convert.into.nat0 (List.length (f y))
         <= Nat0.Fast.convert.into.nat0 (List.length (List.bind l f)))%n0.
   {
@@ -461,7 +459,7 @@ Proof.
         (List.length (Menge.Sorted.convert.into.list (successors &x &g))) (List.length &rest))
       in |- *.
     match (Bool.Law.dichotomy (Map.Sorted.test.member &x &g)) with | t | f end.
-    - let proof inside : vertices &g contains_member &x
+    - let proof inside : &x \in vertices &g
         := modus aequans (Map.Sorted.Law.keys.membership &x &g), &t.
       lemma px : Bool.negate (Menge.Sorted.test.member &x &s) = true.
       {
@@ -1009,11 +1007,11 @@ Definition Acyclic := fun {K : Type} {compare : K -> K -> Comparison} (g : Direc
 (* [forall {K : Type} {compare : K -> K -> Comparison}, List K -> Directed compare -> Prop] *)
 Definition Topological := fun {K : Type} {compare : K -> K -> Comparison} (l : List K)
                             (g : Directed compare) .
-  (forall (v : K), l contains_member v <-> Contains v g)
+  (forall (v : K), v \in l <-> Contains v g)
   /\ (forall (l1 : List K) (v : K) (l2 : List K),
         l = (l1 ++ v :: l2)%list ->
-        ~ (l2 contains_member v)
-        /\ (forall (u : K), (v :: l2)%list contains_member u -> ~ Edge u v g)).
+        ~ (v \in l2)
+        /\ (forall (u : K), u \in (v :: l2)%list -> ~ Edge u v g)).
 
 (* Every vertex of [l] is a vertex of [g], with an edge to the next one. *)
 (* Graph.Directed.Walk *)
@@ -1096,7 +1094,7 @@ Local Definition Front
   := fun {K : Type} {compare : K -> K -> Comparison} (F : List (List K))
       (T : Map.Sorted compare (List K)) (k : Nat0) .
   forall (q : List K),
-    F contains_member q ->
+    q \in F ->
     (forsome (v : K), List.head q = Some v /\ Map.Sorted.find v T = Some q) /\ Bounded q k.
 
 (* Every vertex with a walk to it from [u] of at most [k] vertices is a key of
@@ -1126,7 +1124,7 @@ Local Definition Open
   forall (v : K) (p : List K) (y : K),
     Map.Sorted.find v T = Some p -> Edge v y g -> Contains y g ->
     Map.Sorted.test.member y T = true
-    \/ forsome (q : List K), F contains_member q /\ List.head q = Some v.
+    \/ forsome (q : List K), q \in F /\ List.head q = Some v.
 
 (* A vertex that a key of [T] has an edge to is a key too. *)
 (* Graph.Directed.Closed *)
@@ -1618,7 +1616,7 @@ Module vertices. (* Graph.Directed.Law.vertices *)
 Theorem membership
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (v : K) (g : Directed compare),
-      test.member v g = true <-> vertices g contains_member v.
+      test.member v g = true <-> v \in vertices g.
 Proof.
   intros K compare lt C v g.
   ipso (Map.Sorted.Law.keys.membership &v &g).
@@ -1632,7 +1630,7 @@ Module edges. (* Graph.Directed.Law.edges *)
 Theorem adjacency
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (u : K) (v : K) (g : Directed compare),
-      test.edge u v g = true <-> edges g contains_member (Product.introduction u v).
+      test.edge u v g = true <-> (Product.introduction u v) \in edges g.
 Proof.
   intros K compare lt C u v g.
   simpl edges in |- *.
@@ -1698,7 +1696,7 @@ Theorem emptiness
 Proof.
   intros K compare lt C g.
   leibniz (counting.vertices.specification &g) in |- *.
-  lemma listed : forall (v : &K), test.member v &g = true <-> vertices &g contains_member v.
+  lemma listed : forall (v : &K), test.member v &g = true <-> v \in vertices &g.
   {
     intro v.
     ipso (vertices.membership &v &g).
@@ -1723,7 +1721,7 @@ Proof.
       }
       ex (&positive (List.length &l) &h) quodlibet.
     + intro h.
-      lemma first : (&b :: &l)%list contains_member &b.
+      lemma first : &b \in (&b :: &l)%list.
       {
         simpl Container.Contains, List.List_container, List.Contains in |- *.
         ipso (disjoin (refl &b), _).
@@ -1746,7 +1744,7 @@ Theorem adjacency
   : forall {K : Type} (compare : K -> K -> Comparison) {lt : K -> K -> Prop}
       {C : Ordered compare lt} (l : List (Product K K)) (x : K) (y : K),
       test.edge x y (convert.from.list compare l) = true
-      <-> l contains_member (Product.introduction x y).
+      <-> (Product.introduction x y) \in l.
 Proof.
   intros K compare lt C l x y.
   lemma folded
@@ -1757,7 +1755,7 @@ Proof.
               insert.edge (Product.first p) (Product.second p) g)
             g0 l')
         = true
-        <-> l' contains_member (Product.introduction &x &y) \/ test.edge &x &y g0 = true.
+        <-> (Product.introduction &x &y) \in l' \/ test.edge &x &y g0 = true.
   {
     intro l'.
     simpl Container.Contains, List.List_container in |- *.
@@ -1905,7 +1903,7 @@ Proof.
   lemma folded
     : forall (p : &K -> Bool) (l : List &K) (a : Bool),
         List.fold.left (fun (b : Bool) (u : &K) . (b && p u)%bool) a l = true
-        <-> a = true /\ (forall (u : &K), l contains_member u -> p u = true).
+        <-> a = true /\ (forall (u : &K), u \in l -> p u = true).
   {
     intros p l.
     match &l with | | w l' by IH end per List.induction.
@@ -1940,15 +1938,15 @@ Proof.
           -- ipso (&rest &u &c').
       + intro h.
         match &h with | ha all end.
-        lemma inw : (&w :: &l')%list contains_member &w.
+        lemma inw : &w \in (&w :: &l')%list.
         {
           simpl Container.Contains, List.List_container, List.Contains in |- *.
           ipso (disjoin (refl &w), _).
         }
-        lemma rest : forall (u : &K), &l' contains_member u -> &p u = true.
+        lemma rest : forall (u : &K), u \in &l' -> &p u = true.
         {
           intros u c.
-          lemma inl : (&w :: &l')%list contains_member &u.
+          lemma inl : &u \in (&w :: &l')%list.
           {
             simpl Container.Contains, List.List_container, List.Contains in |- *.
             simpl Container.Contains, List.List_container in &c.
@@ -2056,7 +2054,7 @@ Proof.
             (Ordered.transitivity &a &b &c &ab' &bc')).
       }
       lemma members
-        : forall (a : &K), vertices &g1 contains_member a <-> vertices &g2 contains_member a.
+        : forall (a : &K), a \in vertices &g1 <-> a \in vertices &g2.
       {
         intro a.
         let proof m1 := vertices.membership &a &g1.
@@ -2071,7 +2069,7 @@ Proof.
     }
     lemma each
       : forall (u : &K),
-          vertices &g1 contains_member u
+          u \in vertices &g1
           -> Menge.Sorted.test.equivalent (successors u &g1) (successors u &g2) = true.
     {
       intros u c.
@@ -2262,7 +2260,7 @@ Local Lemma soundness
       {C : Ordered compare lt} (g : Directed compare) (u : K)
       (p : Product (List K) (Menge.Sorted compare)),
       (forall (v : K), Menge.Sorted.test.member v (Product.second p) = true -> Reachable u v g) ->
-      (forall (v : K), Product.first p contains_member v -> Reachable u v g) ->
+      (forall (v : K), v \in Product.first p -> Reachable u v g) ->
       forall (v : K), Menge.Sorted.test.member v (search g p) = true -> Reachable u v g.
 Proof.
   intros K compare lt C g u p.
@@ -2272,11 +2270,11 @@ Proof.
           Induced (<)%n0 (measure &g) q' q ->
           (forall (v : &K),
             Menge.Sorted.test.member v (Product.second q') = true -> Reachable &u v &g) ->
-          (forall (v : &K), Product.first q' contains_member v -> Reachable &u v &g) ->
+          (forall (v : &K), v \in Product.first q' -> Reachable &u v &g) ->
           forall (v : &K), Menge.Sorted.test.member v (search &g q') = true -> Reachable &u v &g) ->
         (forall (v : &K),
           Menge.Sorted.test.member v (Product.second q) = true -> Reachable &u v &g) ->
-        (forall (v : &K), Product.first q contains_member v -> Reachable &u v &g) ->
+        (forall (v : &K), v \in Product.first q -> Reachable &u v &g) ->
         forall (v : &K), Menge.Sorted.test.member v (search &g q) = true -> Reachable &u v &g.
   {
     intros q IH visited listed v m.
@@ -2284,7 +2282,7 @@ Proof.
     match &todo with | | x rest end.
     - leibniz (searching.ending &g &s) in &m.
       ipso (&visited &v &m).
-    - lemma later : forall (w : &K), &rest contains_member w -> Reachable &u w &g.
+    - lemma later : forall (w : &K), w \in &rest -> Reachable &u w &g.
       {
         intros w c.
         ipso (&listed &w (disjoin _, &c)).
@@ -2306,8 +2304,7 @@ Proof.
         }
         lemma listed'
           : forall (w : &K),
-              List.concat (Menge.Sorted.convert.into.list (successors &x &g)) &rest
-              contains_member w
+              w \in List.concat (Menge.Sorted.convert.into.list (successors &x &g)) &rest
               -> Reachable &u w &g.
         {
           intros w c.
@@ -2328,7 +2325,7 @@ Proof.
       (fun (q : Product (List &K) (Menge.Sorted &compare)) .
         (forall (v : &K),
           Menge.Sorted.test.member v (Product.second q) = true -> Reachable &u v &g) ->
-        (forall (v : &K), Product.first q contains_member v -> Reachable &u v &g) ->
+        (forall (v : &K), v \in Product.first q -> Reachable &u v &g) ->
         forall (v : &K), Menge.Sorted.test.member v (search &g q) = true -> Reachable &u v &g)
       (WF.induced.preservation (<)%n0 (measure &g) Nat0_less_than_well_founded)
       &step &p).
@@ -2346,12 +2343,12 @@ Local Lemma completeness
       (forall (w : K) (y : K),
         Menge.Sorted.test.member w (Product.second p) = true -> Edge w y g ->
         Menge.Sorted.test.member y (Product.second p) = true
-        \/ Product.first p contains_member y) ->
+        \/ y \in Product.first p) ->
       (forall (v : K),
         Menge.Sorted.test.member v (Product.second p) = true ->
         Menge.Sorted.test.member v (search g p) = true)
       /\ (forall (v : K),
-            Product.first p contains_member v -> Menge.Sorted.test.member v (search g p) = true)
+            v \in Product.first p -> Menge.Sorted.test.member v (search g p) = true)
       /\ (forall (w : K) (y : K),
             Menge.Sorted.test.member w (search g p) = true -> Edge w y g ->
             Menge.Sorted.test.member y (search g p) = true).
@@ -2364,12 +2361,12 @@ Proof.
           (forall (w : &K) (y : &K),
             Menge.Sorted.test.member w (Product.second q') = true -> Edge w y &g ->
             Menge.Sorted.test.member y (Product.second q') = true
-            \/ Product.first q' contains_member y) ->
+            \/ y \in Product.first q') ->
           (forall (v : &K),
             Menge.Sorted.test.member v (Product.second q') = true ->
             Menge.Sorted.test.member v (search &g q') = true)
           /\ (forall (v : &K),
-                Product.first q' contains_member v
+                v \in Product.first q'
                 -> Menge.Sorted.test.member v (search &g q') = true)
           /\ (forall (w : &K) (y : &K),
                 Menge.Sorted.test.member w (search &g q') = true -> Edge w y &g ->
@@ -2377,12 +2374,12 @@ Proof.
         (forall (w : &K) (y : &K),
           Menge.Sorted.test.member w (Product.second q) = true -> Edge w y &g ->
           Menge.Sorted.test.member y (Product.second q) = true
-          \/ Product.first q contains_member y) ->
+          \/ y \in Product.first q) ->
         (forall (v : &K),
           Menge.Sorted.test.member v (Product.second q) = true ->
           Menge.Sorted.test.member v (search &g q) = true)
         /\ (forall (v : &K),
-              Product.first q contains_member v
+              v \in Product.first q
               -> Menge.Sorted.test.member v (search &g q) = true)
         /\ (forall (w : &K) (y : &K),
               Menge.Sorted.test.member w (search &g q) = true -> Edge w y &g ->
@@ -2407,7 +2404,7 @@ Proof.
         lemma closed'
           : forall (w : &K) (y : &K),
               Menge.Sorted.test.member w &s = true -> Edge w y &g ->
-              Menge.Sorted.test.member y &s = true \/ &rest contains_member y.
+              Menge.Sorted.test.member y &s = true \/ y \in &rest.
         {
           intros w y z f.
           let proof d := &closed &w &y &z &f.
@@ -2444,10 +2441,9 @@ Proof.
         }
         lemma joined
           : forall (w : &K),
-              List.concat (Menge.Sorted.convert.into.list (successors &x &g)) &rest
-              contains_member w
-              <-> Menge.Sorted.convert.into.list (successors &x &g) contains_member w
-                  \/ &rest contains_member w.
+              w \in List.concat (Menge.Sorted.convert.into.list (successors &x &g)) &rest
+              <-> w \in Menge.Sorted.convert.into.list (successors &x &g)
+                  \/ w \in &rest.
         {
           intro w.
           ipso
@@ -2458,8 +2454,7 @@ Proof.
           : forall (w : &K) (y : &K),
               Menge.Sorted.test.member w (Menge.Sorted.insert &x &s) = true -> Edge w y &g ->
               Menge.Sorted.test.member y (Menge.Sorted.insert &x &s) = true
-              \/ List.concat (Menge.Sorted.convert.into.list (successors &x &g)) &rest
-                  contains_member y.
+              \/ y \in List.concat (Menge.Sorted.convert.into.list (successors &x &g)) &rest.
         {
           intros w y z f.
           modus aequans (&inserted &w), &z |- d.
@@ -2499,12 +2494,12 @@ Proof.
         (forall (w : &K) (y : &K),
           Menge.Sorted.test.member w (Product.second q) = true -> Edge w y &g ->
           Menge.Sorted.test.member y (Product.second q) = true
-          \/ Product.first q contains_member y) ->
+          \/ y \in Product.first q) ->
         (forall (v : &K),
           Menge.Sorted.test.member v (Product.second q) = true ->
           Menge.Sorted.test.member v (search &g q) = true)
         /\ (forall (v : &K),
-              Product.first q contains_member v
+              v \in Product.first q
               -> Menge.Sorted.test.member v (search &g q) = true)
         /\ (forall (w : &K) (y : &K),
               Menge.Sorted.test.member w (search &g q) = true -> Edge w y &g ->
@@ -2542,7 +2537,7 @@ Proof.
       ex (&nothing &w &z) quodlibet.
     }
     lemma listed
-      : forall (w : &K), (List.Cons &u List.Nil) contains_member w -> Reachable &u w &g.
+      : forall (w : &K), w \in (List.Cons &u List.Nil) -> Reachable &u w &g.
     {
       intros w c.
       simpl Container.Contains, List.List_container, List.Contains in &c.
@@ -2560,7 +2555,7 @@ Proof.
       : forall (w : &K) (y : &K),
           Menge.Sorted.test.member w (Menge.Sorted.empty &compare) = true -> Edge w y &g ->
           Menge.Sorted.test.member y (Menge.Sorted.empty &compare) = true
-          \/ (List.Cons &u List.Nil) contains_member y.
+          \/ y \in (List.Cons &u List.Nil).
     {
       intros w y z f.
       ex (&nothing &w &z) quodlibet.
@@ -2629,7 +2624,7 @@ Module entering. (* Graph.Directed.Law.arranging.entering *)
 Local Lemma absence
   : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (v : K)
       (l : List K),
-      entered g v l = false -> forall (u : K), l contains_member u -> ~ Edge u v g.
+      entered g v l = false -> forall (u : K), u \in l -> ~ Edge u v g.
 Proof.
   intros K compare g v l.
   match &l with | | x l' by IH end per List.induction.
@@ -2651,7 +2646,7 @@ Qed.
 Local Lemma presence
   : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (v : K)
       (l : List K),
-      entered g v l = true -> forsome (u : K), l contains_member u /\ Edge u v g.
+      entered g v l = true -> forsome (u : K), u \in l /\ Edge u v g.
 Proof.
   intros K compare g v l.
   match &l with | | x l' by IH end per List.induction.
@@ -2680,7 +2675,7 @@ End entering. (* Graph.Directed.Law.arranging.entering *)
 Local Lemma selection
   : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (l : List K)
       (c : List K) (s : K),
-      source g l c = Some s -> c contains_member s /\ entered g s l = false.
+      source g l c = Some s -> s \in c /\ entered g s l = false.
 Proof.
   intros K compare g l c s.
   match &c with | | v c' by IH end per List.induction.
@@ -2705,7 +2700,7 @@ Qed.
 Local Lemma exhaustion
   : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (l : List K)
       (c : List K),
-      source g l c = None -> forall (v : K), c contains_member v -> entered g v l = true.
+      source g l c = None -> forall (v : K), v \in c -> entered g v l = true.
 Proof.
   intros K compare g l c.
   match &c with | | w c' by IH end per List.induction.
@@ -2724,7 +2719,7 @@ Qed.
 Local Lemma exclusion
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (s : K) (l : List K) (v : K),
-      others compare s l contains_member v <-> l contains_member v /\ ~ (v = s).
+      v \in others compare s l <-> v \in l /\ ~ (v = s).
 Proof.
   intros K compare lt C s l v.
   simpl others in |- *.
@@ -2823,7 +2818,7 @@ Qed.
 Local Lemma strictness
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (s : K) (l : List K) (x : K) (fuel : Nat0),
-      (x :: l)%list contains_member s -> Bounded l fuel ->
+      s \in (x :: l)%list -> Bounded l fuel ->
       Bounded (others compare s (x :: l)%list) fuel.
 Proof.
   intros K compare lt C s l.
@@ -2938,11 +2933,11 @@ End stepping. (* Graph.Directed.Law.arranging.stepping *)
 (* Graph.Directed.Law.arranging.emptiness *)
 Local Lemma emptiness
   : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare),
-      (forall (v : K), @List.Nil K contains_member v <-> @List.Nil K contains_member v)
+      (forall (v : K), v \in @List.Nil K <-> v \in @List.Nil K)
       /\ (forall (l1 : List K) (v : K) (l2 : List K),
             @List.Nil K = (l1 ++ v :: l2)%list ->
-            ~ (l2 contains_member v)
-            /\ (forall (u : K), (v :: l2)%list contains_member u -> ~ Edge u v g)).
+            ~ (v \in l2)
+            /\ (forall (u : K), u \in (v :: l2)%list -> ~ Edge u v g)).
 Proof.
   intros K compare g.
   divide et impera.
@@ -2964,9 +2959,9 @@ Qed.
 Local Lemma covering
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (s : K) (rest : List K) (l : List K),
-      l contains_member s ->
-      (forall (v : K), rest contains_member v <-> others compare s l contains_member v) ->
-      forall (v : K), (s :: rest)%list contains_member v <-> l contains_member v.
+      s \in l ->
+      (forall (v : K), v \in rest <-> v \in others compare s l) ->
+      forall (v : K), v \in (s :: rest)%list <-> v \in l.
 Proof.
   intros K compare lt C s rest l inside covered v.
   divide et impera.
@@ -2992,17 +2987,17 @@ Qed.
 Local Lemma ordering
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (g : Directed compare) (s : K) (rest : List K) (l : List K),
-      (forall (u : K), l contains_member u -> ~ Edge u s g) ->
-      (forall (v : K), rest contains_member v <-> others compare s l contains_member v) ->
-      (forall (v : K), (s :: rest)%list contains_member v <-> l contains_member v) ->
+      (forall (u : K), u \in l -> ~ Edge u s g) ->
+      (forall (v : K), v \in rest <-> v \in others compare s l) ->
+      (forall (v : K), v \in (s :: rest)%list <-> v \in l) ->
       (forall (l1 : List K) (v : K) (l2 : List K),
         rest = (l1 ++ v :: l2)%list ->
-        ~ (l2 contains_member v)
-        /\ (forall (u : K), (v :: l2)%list contains_member u -> ~ Edge u v g)) ->
+        ~ (v \in l2)
+        /\ (forall (u : K), u \in (v :: l2)%list -> ~ Edge u v g)) ->
       forall (l1 : List K) (v : K) (l2 : List K),
         (s :: rest)%list = (l1 ++ v :: l2)%list ->
-        ~ (l2 contains_member v)
-        /\ (forall (u : K), (v :: l2)%list contains_member u -> ~ Edge u v g).
+        ~ (v \in l2)
+        /\ (forall (u : K), u \in (v :: l2)%list -> ~ Edge u v g).
 Proof.
   intros K compare lt C g s rest l blocked covered coverage ordered l1 v l2.
   match &l1 with | | y l1' end.
@@ -3033,16 +3028,16 @@ Local Lemma placing
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (g : Directed compare) (l : List K) (s : K) (rest : List K),
       source g l l = Some s ->
-      (forall (v : K), rest contains_member v <-> others compare s l contains_member v) ->
+      (forall (v : K), v \in rest <-> v \in others compare s l) ->
       (forall (l1 : List K) (v : K) (l2 : List K),
         rest = (l1 ++ v :: l2)%list ->
-        ~ (l2 contains_member v)
-        /\ (forall (u : K), (v :: l2)%list contains_member u -> ~ Edge u v g)) ->
-      (forall (v : K), (s :: rest)%list contains_member v <-> l contains_member v)
+        ~ (v \in l2)
+        /\ (forall (u : K), u \in (v :: l2)%list -> ~ Edge u v g)) ->
+      (forall (v : K), v \in (s :: rest)%list <-> v \in l)
       /\ (forall (l1 : List K) (v : K) (l2 : List K),
             (s :: rest)%list = (l1 ++ v :: l2)%list ->
-            ~ (l2 contains_member v)
-            /\ (forall (u : K), (v :: l2)%list contains_member u -> ~ Edge u v g)).
+            ~ (v \in l2)
+            /\ (forall (u : K), u \in (v :: l2)%list -> ~ Edge u v g)).
 Proof.
   intros K compare lt C g l s rest choice covered ordered.
   match (arranging.selection &g &l &l &s &choice) with | inside free end.
@@ -3062,11 +3057,11 @@ Local Lemma soundness
       {C : Ordered compare lt} (g : Directed compare) (fuel : Nat0) (l : List K)
       (order : List K),
       arrange g fuel l = Some order ->
-      (forall (v : K), order contains_member v <-> l contains_member v)
+      (forall (v : K), v \in order <-> v \in l)
       /\ (forall (l1 : List K) (v : K) (l2 : List K),
             order = (l1 ++ v :: l2)%list ->
-            ~ (l2 contains_member v)
-            /\ (forall (u : K), (v :: l2)%list contains_member u -> ~ Edge u v g)).
+            ~ (v \in l2)
+            /\ (forall (u : K), u \in (v :: l2)%list -> ~ Edge u v g)).
 Proof.
   intros K compare lt C g fuel.
   match &fuel with | | p end.
@@ -3103,8 +3098,8 @@ Proof.
             match (arranging.emptiness &g) with | _ ordered end.
             lemma covered
               : forall (v : &K),
-                  @List.Nil &K contains_member v
-                  <-> others &compare &s (&x :: &l')%list contains_member v.
+                  v \in @List.Nil &K
+                  <-> v \in others &compare &s (&x :: &l')%list.
             {
               intro v.
               leibniz &none in |- *.
@@ -3142,10 +3137,10 @@ Qed.
 (* Graph.Directed.Law.arranging.cycle *)
 Local Lemma cycle
   : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (l : List K),
-      (forsome (w : K), l contains_member w) ->
-      (forall (m : K), l contains_member m ->
+      (forsome (w : K), w \in l) ->
+      (forall (m : K), m \in l ->
         forsome (u : K),
-          l contains_member u /\ Closure.Transitive (fun (x : K) (y : K) . Edge x y g) u m) ->
+          u \in l /\ Closure.Transitive (fun (x : K) (y : K) . Edge x y g) u m) ->
       forsome (v : K), Closure.Transitive (fun (x : K) (y : K) . Edge x y g) v v.
 Proof.
   intros K compare g l.
@@ -3161,9 +3156,9 @@ Proof.
       exists &x.
       ipso &t.
     + lemma all'
-        : forall (m : &K), &l' contains_member m ->
+        : forall (m : &K), m \in &l' ->
             forsome (p : &K),
-              &l' contains_member p
+              p \in &l'
               /\ Closure.Transitive (fun (a : &K) (b : &K) . Edge a b &g) p m.
       {
         intros m c.
@@ -3191,9 +3186,9 @@ Proof.
   intros K compare g x l a choice.
   let proof none := arranging.exhaustion &g (&x :: &l)%list (&x :: &l)%list &choice.
   lemma all
-    : forall (m : &K), (&x :: &l)%list contains_member m ->
+    : forall (m : &K), m \in (&x :: &l)%list ->
         forsome (u : &K),
-          (&x :: &l)%list contains_member u
+          u \in (&x :: &l)%list
           /\ Closure.Transitive (fun (p : &K) (q : &K) . Edge p q &g) u m.
   {
     intros m c.
@@ -3277,7 +3272,7 @@ Proof.
   match &h with | covered ordered end.
   lemma split
     : forall (a : &K) (l : List &K),
-        l contains_member a -> forsome (q : List &K), forsome (r : List &K), l = (q ++ a :: r)%list.
+        a \in l -> forsome (q : List &K), forsome (r : List &K), l = (q ++ a :: r)%list.
   {
     intros a l.
     match &l with | | y l' by IH end per List.induction.
@@ -3303,7 +3298,7 @@ Proof.
   }
   lemma before
     : forall (a : &K) (b : &K), Edge a b &g ->
-        forall (l1 : List &K) (l2 : List &K), &order = (l1 ++ b :: l2)%list -> l1 contains_member a.
+        forall (l1 : List &K) (l2 : List &K), &order = (l1 ++ b :: l2)%list -> a \in l1.
   {
     intros a b f l1 l2 e.
     let proof inside := modus aequans (&covered &a), (arranging.origin &a &b &g &f).
@@ -3318,8 +3313,8 @@ Proof.
   lemma beyond
     : forall (a : &K) (b : &K) (c : &K), Edge a b &g ->
         (forall (l1 : List &K) (l2 : List &K),
-          &order = (l1 ++ c :: l2)%list -> l1 contains_member b) ->
-        forall (l1 : List &K) (l2 : List &K), &order = (l1 ++ c :: l2)%list -> l1 contains_member a.
+          &order = (l1 ++ c :: l2)%list -> b \in l1) ->
+        forall (l1 : List &K) (l2 : List &K), &order = (l1 ++ c :: l2)%list -> a \in l1.
   {
     intros a b c f IH l1 l2 e.
     match (&split &b &l1 (&IH &l1 &l2 &e)) with | introduction q h' end.
@@ -3338,18 +3333,18 @@ Proof.
   lemma earlier
     : forall (a : &K) (b : &K),
         Closure.Transitive (fun (x : &K) (y : &K) . Edge x y &g) a b ->
-        forall (l1 : List &K) (l2 : List &K), &order = (l1 ++ b :: l2)%list -> l1 contains_member a.
+        forall (l1 : List &K) (l2 : List &K), &order = (l1 ++ b :: l2)%list -> a \in l1.
   {
     ipso
       (Closure.Transitive.induction &K (fun (x : &K) (y : &K) . Edge x y &g)
         (fun (a : &K) (b : &K) .
           forall (l1 : List &K) (l2 : List &K),
-            &order = (l1 ++ b :: l2)%list -> l1 contains_member a)
+            &order = (l1 ++ b :: l2)%list -> a \in l1)
         &before
         (fun (a : &K) (b : &K) (c : &K) (f : Edge a b &g)
             (_ : Closure.Transitive (fun (x : &K) (y : &K) . Edge x y &g) b c)
             (IH : forall (l1 : List &K) (l2 : List &K),
-              &order = (l1 ++ c :: l2)%list -> l1 contains_member b) .
+              &order = (l1 ++ c :: l2)%list -> b \in l1) .
           &beyond a b c f IH)).
   }
   simpl Acyclic in |- *.
@@ -3698,7 +3693,7 @@ Qed.
 
 (* Graph.Directed.Law.layering.bounding.emptiness *)
 Local Lemma emptiness
-  : forall {K : Type} (a : List K) (y : K), Bounded a Nat0.Zero -> a contains_member y -> Falsum.
+  : forall {K : Type} (a : List K) (y : K), Bounded a Nat0.Zero -> y \in a -> Falsum.
 Proof.
   intros K a y b c.
   match &a with | | x a' end; quod est absurdum.
@@ -3778,7 +3773,7 @@ Qed.
 (* Graph.Directed.Law.layering.bounding.shrinking *)
 Local Lemma shrinking
   : forall {K : Type} (q : K -> Bool) (q' : K -> Bool) (l : List K) (y : K) (n : Nat0),
-      (forall (x : K), q' x = true -> q x = true) -> l contains_member y -> q y = true ->
+      (forall (x : K), q' x = true -> q x = true) -> y \in l -> q y = true ->
       q' y = false -> Bounded (List.filter q l) (Nat0.increment n) ->
       Bounded (List.filter q' l) n.
 Proof.
@@ -3790,7 +3785,7 @@ Proof.
     match (Bool.Law.dichotomy (&q' &x)) with | t' | f' end.
     + leibniz &t' in |- *.
       leibniz (&s &x &t') in &h.
-      lemma later : &l' contains_member &y.
+      lemma later : &y \in &l'.
       {
         match &c with | same | later end.
         - leibniz &same in &q'y.
@@ -3799,7 +3794,7 @@ Proof.
         - ipso &later.
       }
       match &n with | | p end.
-      * lemma inside : List.filter &q &l' contains_member &y.
+      * lemma inside : &y \in List.filter &q &l'.
         {
           ipso (modus aequans (List.Law.filtering.specification &q &y &l'), (conjoin &later, &qy)).
         }
@@ -3814,7 +3809,7 @@ Proof.
           (layering.bounding.weakening &q &q' &l' &n &s
             (layering.bounding.descent (List.filter &q &l') &x &n &h)).
       * leibniz &f in &h.
-        lemma later : &l' contains_member &y.
+        lemma later : &y \in &l'.
         {
           match &c with | same | later end.
           - leibniz &same in &qy.
@@ -4010,7 +4005,7 @@ Local Lemma origin
       (T : Map.Sorted compare (List K)) (v : K) (p : List K),
       Map.Sorted.find v (Product.second (admit g c N T)) = Some p ->
       Map.Sorted.find v T = Some p
-      \/ (c contains_member p /\ List.head p = Some v /\ Contains v g
+      \/ (p \in c /\ List.head p = Some v /\ Contains v g
           /\ Map.Sorted.test.member v T = false).
 Proof.
   intros K compare lt C g c.
@@ -4019,9 +4014,9 @@ Proof.
     disj &e, _.
   - intros N T v p e.
     lemma shift
-      : (&c' contains_member &p /\ List.head &p = Some &v /\ Contains &v &g
+      : (&p \in &c' /\ List.head &p = Some &v /\ Contains &v &g
           /\ Map.Sorted.test.member &v &T = false) ->
-        (&q :: &c')%list contains_member &p /\ List.head &p = Some &v /\ Contains &v &g
+        &p \in (&q :: &c')%list /\ List.head &p = Some &v /\ Contains &v &g
         /\ Map.Sorted.test.member &v &T = false.
     {
       intro h.
@@ -4105,9 +4100,9 @@ Local Lemma frontier
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (g : Directed compare) (c : List (List K)) (N : List (List K))
       (T : Map.Sorted compare (List K)) (q : List K),
-      Product.first (admit g c N T) contains_member q ->
-      N contains_member q
-      \/ (c contains_member q
+      q \in Product.first (admit g c N T) ->
+      q \in N
+      \/ (q \in c
           /\ forsome (v : K),
                 List.head q = Some v /\ Contains v g
                 /\ Map.Sorted.find v (Product.second (admit g c N T)) = Some q
@@ -4173,7 +4168,7 @@ Local Lemma coverage
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (g : Directed compare) (c : List (List K)) (N : List (List K))
       (T : Map.Sorted compare (List K)) (q : List K) (y : K),
-      c contains_member q -> List.head q = Some y -> Contains y g ->
+      q \in c -> List.head q = Some y -> Contains y g ->
       Map.Sorted.test.member y (Product.second (admit g c N T)) = true.
 Proof.
   intros K compare lt C g c.
@@ -4229,7 +4224,7 @@ Local Lemma retention
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (g : Directed compare) (c : List (List K)) (N : List (List K))
       (T : Map.Sorted compare (List K)) (q : List K),
-      N contains_member q -> Product.first (admit g c N T) contains_member q.
+      q \in N -> q \in Product.first (admit g c N T).
 Proof.
   intros K compare lt C g c.
   match &c with | | q0 c' by IH end per List.induction.
@@ -4254,7 +4249,7 @@ Local Lemma queue
       {C : Ordered compare lt} (g : Directed compare) (c : List (List K)) (N : List (List K))
       (T : Map.Sorted compare (List K)) (v : K) (p : List K),
       Map.Sorted.find v (Product.second (admit g c N T)) = Some p ->
-      Map.Sorted.test.member v T = false -> Product.first (admit g c N T) contains_member p.
+      Map.Sorted.test.member v T = false -> p \in Product.first (admit g c N T).
 Proof.
   intros K compare lt C g c.
   match &c with | | q0 c' by IH end per List.induction.
@@ -4310,9 +4305,9 @@ End admitting. (* Graph.Directed.Law.layering.admitting *)
 Local Lemma candidacy
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (g : Directed compare) (F : List (List K)) (p : List K),
-      candidates g F contains_member p ->
+      p \in candidates g F ->
       forsome (q : List K),
-        F contains_member q
+        q \in F
         /\ forsome (y : K),
             p = (y :: q)%list /\ forsome (x : K), List.head q = Some x /\ Edge x y g.
 Proof.
@@ -4356,8 +4351,8 @@ Local Lemma offering
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
       {C : Ordered compare lt} (g : Directed compare) (F : List (List K)) (q : List K) (x : K)
       (y : K),
-      F contains_member q -> List.head q = Some x -> Edge x y g ->
-      candidates g F contains_member (y :: q)%list.
+      q \in F -> List.head q = Some x -> Edge x y g ->
+      (y :: q)%list \in candidates g F.
 Proof.
   intros K compare lt C g F q x y inside hd f.
   simpl candidates in |- *.
@@ -4394,7 +4389,7 @@ Local Lemma novelty
       Map.Sorted.find v (Product.second (admit g (candidates g F) List.Nil T)) = Some p ->
       Map.Sorted.test.member v T = false ->
       forsome (q : List K),
-        F contains_member q /\ p = (v :: q)%list
+        q \in F /\ p = (v :: q)%list
         /\ forsome (x : K), List.head q = Some x /\ Edge x v g.
 Proof.
   intros K compare lt C g F T v p e n.
@@ -4604,7 +4599,7 @@ Local Lemma shrinkage
       {C : Ordered compare lt} (g : Directed compare) (F : List (List K))
       (T : Map.Sorted compare (List K)) (q : List K) (n : Nat0),
       Bounded (unreached g T) (Nat0.increment n) ->
-      Product.first (admit g (candidates g F) List.Nil T) contains_member q ->
+      q \in Product.first (admit g (candidates g F) List.Nil T) ->
       Bounded (unreached g (Product.second (admit g (candidates g F) List.Nil T))) n.
 Proof.
   intros K compare lt C g F T q n b inq.
@@ -4630,7 +4625,7 @@ Proof.
       - leibniz &f in |- *.
         quod idem est.
     }
-    lemma inw : vertices &g contains_member &w.
+    lemma inw : &w \in vertices &g.
     {
       ipso (modus aequans (vertices.membership &w &g), &cw).
     }
@@ -4711,7 +4706,7 @@ Local Lemma loop
       (T : Map.Sorted compare (List K)) (j : Nat),
       Sound u g T -> Least u g T -> Front F T (Nat0.Positive j) -> Near u g T (Nat0.Positive j) ->
       Open g F T ->
-      (forall (q : List K), F contains_member q -> Bounded (unreached g T) (Nat0.Positive p)) ->
+      (forall (q : List K), q \in F -> Bounded (unreached g T) (Nat0.Positive p)) ->
       Sound u g (layers g (Nat0.Positive p) F T) /\ Least u g (layers g (Nat0.Positive p) F T)
       /\ Closed g (layers g (Nat0.Positive p) F T)
       /\ (forall (v : K),
@@ -4759,9 +4754,8 @@ Proof.
             with | t | nt end.
           + ipso &t.
           + lemma iny
-              : unreached &g
-                  (Product.second (admit &g (candidates &g (&q0 :: &F')%list) List.Nil &T))
-                contains_member &y.
+              : &y \in unreached &g
+                  (Product.second (admit &g (candidates &g (&q0 :: &F')%list) List.Nil &T)).
             {
               simpl unreached in |- *.
               lemma kept
@@ -4824,8 +4818,7 @@ Proof.
       let proof keep := layering.admitting.keeping &g (candidates &g (&q0 :: &F')%list) List.Nil &T.
       lemma fuel'
         : forall (q : List &K),
-            Product.first (admit &g (candidates &g (&q0 :: &F')%list) List.Nil &T)
-              contains_member q ->
+            q \in Product.first (admit &g (candidates &g (&q0 :: &F')%list) List.Nil &T) ->
             Bounded
               (unreached &g
                 (Product.second (admit &g (candidates &g (&q0 :: &F')%list) List.Nil &T)))
@@ -4885,7 +4878,7 @@ Proof.
       leibniz (counting.vertices.specification &g) in |- *.
       ipso (arranging.bounding.length (vertices &g)).
     }
-    lemma inu : vertices &g contains_member &u.
+    lemma inu : &u \in vertices &g.
     {
       ipso (modus aequans (vertices.membership &u &g), &m).
     }
@@ -4961,7 +4954,7 @@ Proof.
       }
       lemma fuel0
         : forall (q : List &K),
-            ((&u :: []) :: [])%list contains_member q ->
+            q \in ((&u :: []) :: [])%list ->
             Bounded
               (unreached &g (Map.Sorted.insert &u (&u :: [])%list (Map.Sorted.empty &compare)))
               (Nat0.Positive &p).
@@ -5246,11 +5239,11 @@ Local Lemma feeding
   : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (v : K)
       (done : List (List K)) (best : List K),
       (feeder g v done best = best
-        \/ (done contains_member feeder g v done best
+        \/ (feeder g v done best \in done
             /\ forsome (x : K), List.head (feeder g v done best) = Some x /\ Edge x v g))
       /\ (forall (n : Nat0), Bounded (feeder g v done best) n -> Bounded best n)
       /\ (forall (q : List K) (x : K),
-            done contains_member q -> List.head q = Some x -> Edge x v g ->
+            q \in done -> List.head q = Some x -> Edge x v g ->
             forall (n : Nat0), Bounded (feeder g v done best) n -> Bounded q n).
 Proof.
   intros K compare g v done.
@@ -5369,10 +5362,10 @@ Qed.
 (* Graph.Directed.Law.lengthening.tallness *)
 Local Lemma tallness
   : forall {K : Type} (done : List (List K)) (best : List K),
-      (tallest done best = best \/ done contains_member tallest done best)
+      (tallest done best = best \/ tallest done best \in done)
       /\ (forall (n : Nat0), Bounded (tallest done best) n -> Bounded best n)
       /\ (forall (q : List K),
-            done contains_member q ->
+            q \in done ->
             forall (n : Nat0), Bounded (tallest done best) n -> Bounded q n).
 Proof.
   intros K done.
@@ -5439,7 +5432,7 @@ Qed.
 Local Lemma precedence
   : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (order : List K)
       (a : K) (b : K) (l1 : List K) (l2 : List K),
-      Topological order g -> Edge a b g -> order = (l1 ++ b :: l2)%list -> l1 contains_member a.
+      Topological order g -> Edge a b g -> order = (l1 ++ b :: l2)%list -> a \in l1.
 Proof.
   intros K compare g order a b l1 l2 h f e.
   match &h with | covered ordered end.
@@ -5461,18 +5454,18 @@ Local Lemma chaining
   : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (order : List K)
       (rest : List K) (P : List K) (D : List (List K)),
       Topological order g -> order = (P ++ rest)%list ->
-      (forall (q : List K), D contains_member q -> Back q g) ->
-      (forall (x : K), P contains_member x ->
-        forsome (q : List K), D contains_member q /\ List.head q = Some x) ->
+      (forall (q : List K), q \in D -> Back q g) ->
+      (forall (x : K), x \in P ->
+        forsome (q : List K), q \in D /\ List.head q = Some x) ->
       (forall (q : List K),
-        D contains_member q ->
+        q \in D ->
         forall (r : List K),
           Back r g -> List.head r = List.head q -> forall (n : Nat0), Bounded q n -> Bounded r n) ->
-      (forall (q : List K), chain g rest D contains_member q -> Back q g)
-      /\ (forall (x : K), order contains_member x ->
-            forsome (q : List K), chain g rest D contains_member q /\ List.head q = Some x)
+      (forall (q : List K), q \in chain g rest D -> Back q g)
+      /\ (forall (x : K), x \in order ->
+            forsome (q : List K), q \in chain g rest D /\ List.head q = Some x)
       /\ (forall (q : List K),
-            chain g rest D contains_member q ->
+            q \in chain g rest D ->
             forall (r : List K),
               Back r g -> List.head r = List.head q ->
               forall (n : Nat0), Bounded q n -> Bounded r n).
@@ -5490,7 +5483,7 @@ Proof.
   - intros P D t e backs entries longest.
     match (lengthening.feeding &g &v &D List.Nil) with | first rest end.
     match &rest with | second third end.
-    lemma inv : &order contains_member &v.
+    lemma inv : &v \in &order.
     {
       leibniz &e in |- *.
       ipso
@@ -5503,7 +5496,7 @@ Proof.
     let proof cv := modus aequans (&covered &v), &inv.
     lemma backs'
       : forall (q : List &K),
-          ((&v :: feeder &g &v &D List.Nil) :: &D)%list contains_member q -> Back q &g.
+          q \in ((&v :: feeder &g &v &D List.Nil) :: &D)%list -> Back q &g.
     {
       intros q inq.
       match &inq with | same | later end.
@@ -5524,9 +5517,9 @@ Proof.
     }
     lemma entries'
       : forall (x : &K),
-          (&P ++ &v :: [])%list contains_member x ->
+          x \in (&P ++ &v :: [])%list ->
           forsome (q : List &K),
-            ((&v :: feeder &g &v &D List.Nil) :: &D)%list contains_member q
+            q \in ((&v :: feeder &g &v &D List.Nil) :: &D)%list
             /\ List.head q = Some x.
     {
       intros x inx.
@@ -5545,7 +5538,7 @@ Proof.
     }
     lemma longest'
       : forall (q : List &K),
-          ((&v :: feeder &g &v &D List.Nil) :: &D)%list contains_member q ->
+          q \in ((&v :: feeder &g &v &D List.Nil) :: &D)%list ->
           forall (r : List &K),
             Back r &g -> List.head r = List.head q ->
             forall (n : Nat0), Bounded q n -> Bounded r n.
@@ -5568,7 +5561,7 @@ Proof.
               match &rest'' with | exv' br' end.
               let proof vv := Option.Law.some.injectivity &hr.
               leibniz &vv in &exv'.
-              lemma inp : &P contains_member &x.
+              lemma inp : &x \in &P.
               {
                 ipso (lengthening.precedence &g &order &x &v &P &rest' &t &exv' &e).
               }
@@ -5696,30 +5689,30 @@ Module longest. (* Graph.Directed.Law.paths.longest *)
 Local Lemma start
   : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (order : List K),
       Topological order g ->
-      (forall (q : List K), chain g order List.Nil contains_member q -> Back q g)
-      /\ (forall (x : K), order contains_member x ->
-            forsome (q : List K), chain g order List.Nil contains_member q /\ List.head q = Some x)
+      (forall (q : List K), q \in chain g order List.Nil -> Back q g)
+      /\ (forall (x : K), x \in order ->
+            forsome (q : List K), q \in chain g order List.Nil /\ List.head q = Some x)
       /\ (forall (q : List K),
-            chain g order List.Nil contains_member q ->
+            q \in chain g order List.Nil ->
             forall (r : List K),
               Back r g -> List.head r = List.head q ->
               forall (n : Nat0), Bounded q n -> Bounded r n).
 Proof.
   intros K compare g order t.
-  lemma backs : forall (q : List &K), @List.Nil (List &K) contains_member q -> Back q &g.
+  lemma backs : forall (q : List &K), q \in @List.Nil (List &K) -> Back q &g.
   {
     quod est absurdum.
   }
   lemma entries
     : forall (x : &K),
-        @List.Nil &K contains_member x ->
-        forsome (q : List &K), @List.Nil (List &K) contains_member q /\ List.head q = Some x.
+        x \in @List.Nil &K ->
+        forsome (q : List &K), q \in @List.Nil (List &K) /\ List.head q = Some x.
   {
     quod est absurdum.
   }
   lemma longest
     : forall (q : List &K),
-        @List.Nil (List &K) contains_member q ->
+        q \in @List.Nil (List &K) ->
         forall (r : List &K),
           Back r &g -> List.head r = List.head q -> forall (n : Nat0), Bounded q n -> Bounded r n.
   {

@@ -7,7 +7,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 A collection holds several values of one type: a list, a tree, a set, a map. `theories/Types/Collection/` holds them, one family per file, and `From Principia Require Import Types.Collection.All` brings them.
 
-- **Membership is a proposition and a test.** Every collection states `<Type>.Contains a c`, and decides it with `<Type>.test.member`, which answers a `Bool`. One notation serves them all: `(c contains_member a)%container`.
+- **Membership is a proposition and a test.** Every collection states `<Type>.Contains a c`, and decides it with `<Type>.test.member`, which answers a `Bool`. One notation serves them all: `a \in c`, and `a \notin c` for its negation. `c \ni a` and `c \notni a` read the same, with the collection first.
 - **A count or a position is a binary number**, a `Nat0.Fast`, so that no count is walked one unit at a time: `List.length`, `List.nth`.
 - **An order is given by the user.** A sorted collection takes a `compare` as part of its type, `Menge.Sorted Nat0.compare`, and a sort takes a test `le`.
 - **The laws of a type stand in its file**, in its module `Law`, under the noun of each operation: `List.Law.concatenation.associativity` in `theories/Types/Collection/List.v`. `Search _ inside List.Law.concatenation.` lists the laws of one operation.
@@ -196,7 +196,7 @@ A class lets one name serve every collection that has an instance of it:
 | Class | Gives | Example |
 |:---|:---|:---|
 | `Sized C` | The number of elements | `Sized.cardinality l` is three, for a list as for a set |
-| `Container C A` | Membership, with the notation `contains_member` | `(l contains_member 3)%container` |
+| `Container C A` | Membership, with the notation `\in` | `3 \in l` |
 | `Iterable C A` | A walk through the elements, one at a time | `Iterable.seed c` starts it |
 | `Functor F` | One change applied to every element | `Functor.map Nat0.increment (Some 1)` is `Some 2` |
 | `Monad F` | Steps chained, each of which may fail | `Monad.bind`, `Monad.unit` |
