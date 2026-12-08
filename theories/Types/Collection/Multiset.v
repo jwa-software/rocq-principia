@@ -22,16 +22,16 @@ From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Sized.
 
-(* A bag, or multiset, holds each element some number of times. *)
-Module Bag. (* Bag *)
+(* A multiset holds each element some number of times. *)
+Module Multiset. (* Multiset *)
 
-(* A bag of elements kept in the order of the elements: a sorted map from the
+(* A multiset of elements kept in the order of the elements: a sorted map from the
  * elements to [Nat0.Fast], read as annotated, so an element the map does not hold
  * occurs zero times, as one it holds at zero does.
  *)
-Module Sorted. (* Bag.Sorted *)
+Module Sorted. (* Multiset.Sorted *)
 
-(* Bag.Sorted.T *)
+(* Multiset.Sorted.T *)
 (* [forall (K : Type) {E : Comparable K} {lt : K -> K -> Prop}, Ordered lt -> Type] *)
 Definition T
   := fun (K : Type) {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} .
@@ -42,7 +42,7 @@ Abbreviation Sorted := T.
 Local Open Scope principia_nat0_fast_scope.
 Local Open Scope principia_list_scope.
 
-(* Bag.Sorted.empty *)
+(* Multiset.Sorted.empty *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
  *   Ordered lt -> Sorted K]
  *)
@@ -50,7 +50,7 @@ Definition empty := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O :
   @Map.Sorted.empty K E lt O Nat0.Fast.
 
 (* How many times [a] occurs in [x]. *)
-(* Bag.Sorted.count *)
+(* Multiset.Sorted.count *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
  *   Ordered lt -> K -> Sorted K -> Nat0.Fast]
  *)
@@ -59,7 +59,7 @@ Definition count
       (x : Sorted K) .
   Map.Sorted.Annotated.annotation Nat0.Fast.Zero a x.
 
-(* Bag.Sorted.singleton *)
+(* Multiset.Sorted.singleton *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
  *   Ordered lt -> K -> Sorted K]
  *)
@@ -69,7 +69,7 @@ Definition singleton
   Map.Sorted.Annotated.singleton a (Nat0.Fast.Positive Nat.Fast.Unity).
 
 (* One occurrence more of [a]. *)
-(* Bag.Sorted.insert *)
+(* Multiset.Sorted.insert *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
  *   Ordered lt -> K -> Sorted K -> Sorted K]
  *)
@@ -79,7 +79,7 @@ Definition insert
   Map.Sorted.insert a (++ count a x) x.
 
 (* One occurrence fewer of [a], and none still where [a] has none. *)
-(* Bag.Sorted.remove *)
+(* Multiset.Sorted.remove *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
  *   Ordered lt -> K -> Sorted K -> Sorted K]
  *)
@@ -89,7 +89,7 @@ Definition remove
   Map.Sorted.insert a (Nat0.Fast.sub.saturating (count a x) (Nat0.Fast.Positive Nat.Fast.Unity)) x.
 
 (* The number of elements, each counted as often as it occurs. *)
-(* Bag.Sorted.size *)
+(* Multiset.Sorted.size *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
  *   Ordered lt -> Sorted K -> Nat0.Fast]
  *)
@@ -98,7 +98,7 @@ Definition size
   Map.Sorted.Annotated.sum Nat0.Fast.add Nat0.Fast.Zero x.
 
 (* Each element as often as in [x] and [y] together. *)
-(* Bag.Sorted.union *)
+(* Multiset.Sorted.union *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
  *   Ordered lt -> Sorted K -> Sorted K -> Sorted K]
  *)
@@ -110,7 +110,7 @@ Definition union
 (* Each count of [x] capped at the count in [y], which [scale] hands over as
  * the first argument.
  *)
-(* Bag.Sorted.intersection *)
+(* Multiset.Sorted.intersection *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
  *   Ordered lt -> Sorted K -> Sorted K -> Sorted K]
  *)
@@ -120,7 +120,7 @@ Definition intersection := fun {K : Type} {E : Comparable K} {lt : K -> K -> Pro
     (fun (c : Nat0.Fast) (n : Nat0.Fast) . Ordered.min n c) (fun (k : K) . count k y) x.
 
 (* Each element as often as in [x] or in [y], whichever is more. *)
-(* Bag.Sorted.supremum *)
+(* Multiset.Sorted.supremum *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
  *   Ordered lt -> Sorted K -> Sorted K -> Sorted K]
  *)
@@ -130,7 +130,7 @@ Definition supremum
   Map.Sorted.Annotated.add Ordered.max Nat0.Fast.Zero x y.
 
 (* Each count of [x] less the count in [y], down to zero at most. *)
-(* Bag.Sorted.difference *)
+(* Multiset.Sorted.difference *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
  *   Ordered lt -> Sorted K -> Sorted K -> Sorted K]
  *)
@@ -140,7 +140,7 @@ Definition difference := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
     (fun (c : Nat0.Fast) (n : Nat0.Fast) . Nat0.Fast.sub.saturating n c) (fun (k : K) . count k y) x.
 
 (* Every element occurs in [x] at most as often as in [y]. *)
-(* Bag.Sorted.Included *)
+(* Multiset.Sorted.Included *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
  *   Ordered lt -> Sorted K -> Sorted K -> Prop]
  *)
@@ -150,7 +150,7 @@ Definition Included
   forall (a : K), count a x <= count a y.
 
 (* [a] occurs in [x] at least once. *)
-(* Bag.Sorted.Contains *)
+(* Multiset.Sorted.Contains *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
  *   Ordered lt -> K -> Sorted K -> Prop]
  *)
@@ -159,10 +159,10 @@ Definition Contains
       (x : Sorted K) .
   ~ (count a x = Nat0.Fast.Zero).
 
-Module test. (* Bag.Sorted.test *)
+Module test. (* Multiset.Sorted.test *)
 
 (* Whether [a] occurs in [x] at least once. *)
-(* Bag.Sorted.test.member *)
+(* Multiset.Sorted.test.member *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
  *   Ordered lt -> K -> Sorted K -> Bool]
  *)
@@ -171,10 +171,10 @@ Definition member
       (x : Sorted K) .
   Support.test Nat0.Fast.Zero (count a x).
 
-(* [x] is a sub-bag of [y] when nothing of [x] is left after [y] is taken
+(* [x] is a submultiset of [y] when nothing of [x] is left after [y] is taken
  * away.
  *)
-(* Bag.Sorted.test.included *)
+(* Multiset.Sorted.test.included *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
  *   Ordered lt -> Sorted K -> Sorted K -> Bool]
  *)
@@ -183,10 +183,10 @@ Definition included
       (x : Sorted K) (y : Sorted K) .
   Map.Sorted.Annotated.test.coincident Nat0.Fast.Zero (difference x y) empty.
 
-End test. (* Bag.Sorted.test *)
+End test. (* Multiset.Sorted.test *)
 
 (* Each element of [x] once. *)
-(* Bag.Sorted.distinct *)
+(* Multiset.Sorted.distinct *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
  *   Ordered lt -> Sorted K -> Sorted K]
  *)
@@ -200,7 +200,7 @@ Definition distinct
 (* The occurrences of the elements [p] accepts: each count of [x] times one
  * or zero, which [scale] hands over as the second argument.
  *)
-(* Bag.Sorted.filter *)
+(* Multiset.Sorted.filter *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
  *   Ordered lt -> (K -> Bool) -> Sorted K -> Sorted K]
  *)
@@ -211,12 +211,12 @@ Definition filter := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O 
     (fun (k : K) . Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (p k))
     x.
 
-Module convert. (* Bag.Sorted.convert *)
+Module convert. (* Multiset.Sorted.convert *)
 
-Module into. (* Bag.Sorted.convert.into *)
+Module into. (* Multiset.Sorted.convert.into *)
 
 (* Each element as many times as it occurs, the elements in their order. *)
-(* Bag.Sorted.convert.into.list *)
+(* Multiset.Sorted.convert.into.list *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
  *   Ordered lt -> Sorted K -> List K]
  *)
@@ -225,12 +225,12 @@ Definition list
   List.bind (Map.Sorted.convert.into.list x)
     (fun (p : Product K Nat0.Fast) . List.replicate (Product.second p) (Product.first p)).
 
-End into. (* Bag.Sorted.convert.into *)
+End into. (* Multiset.Sorted.convert.into *)
 
-Module from. (* Bag.Sorted.convert.from *)
+Module from. (* Multiset.Sorted.convert.from *)
 
 (* Each element of [l] inserted in turn. *)
-(* Bag.Sorted.convert.from.list *)
+(* Multiset.Sorted.convert.from.list *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
  *   Ordered lt -> List K -> Sorted K]
  *)
@@ -239,12 +239,12 @@ Definition list
       (l : List K) .
   List.fold.left (fun (x : Sorted K) (a : K) . insert a x) empty l.
 
-End from. (* Bag.Sorted.convert.from *)
+End from. (* Multiset.Sorted.convert.from *)
 
-End convert. (* Bag.Sorted.convert *)
+End convert. (* Multiset.Sorted.convert *)
 
-(* A bag walks as the list of its elements, each as many times as it occurs. *)
-Instance Bag_Sorted_iterable
+(* A multiset walks as the list of its elements, each as many times as it occurs. *)
+Instance Multiset_Sorted_iterable
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
       {O : Ordered lt}, Iterable (Sorted K) K :=
   fun (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) .
@@ -253,12 +253,12 @@ Instance Bag_Sorted_iterable
       ; Iterable.iterator :=
           {| Iterator.next := fun (l : List K) . List.pop l ; Iterator.wf := List.wf |} |}).
 
-Module Law. (* Bag.Sorted.Law *)
+Module Law. (* Multiset.Sorted.Law *)
 
 (* [scale] reads each count through [times], so a count of zero stays zero
  * where [times] keeps zero at zero.
  *)
-(* Bag.Sorted.Law.scaling *)
+(* Multiset.Sorted.Law.scaling *)
 Lemma scaling
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (times : Nat0.Fast -> Nat0.Fast -> Nat0.Fast) (f : K -> Nat0.Fast) (u : K) (x : Sorted K),
@@ -279,9 +279,9 @@ Proof.
   - quod idem est.
 Qed.
 
-Module emptiness. (* Bag.Sorted.Law.emptiness *)
+Module emptiness. (* Multiset.Sorted.Law.emptiness *)
 
-(* Bag.Sorted.Law.emptiness.specification *)
+(* Multiset.Sorted.Law.emptiness.specification *)
 Theorem specification
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (u : K), count u empty = Nat0.Fast.Zero.
@@ -290,11 +290,11 @@ Proof.
   ipso (Map.Sorted.Annotated.Law.annotation.emptiness Nat0.Fast.Zero &u).
 Qed.
 
-End emptiness. (* Bag.Sorted.Law.emptiness *)
+End emptiness. (* Multiset.Sorted.Law.emptiness *)
 
-Module singleton. (* Bag.Sorted.Law.singleton *)
+Module singleton. (* Multiset.Sorted.Law.singleton *)
 
-(* Bag.Sorted.Law.singleton.specification *)
+(* Multiset.Sorted.Law.singleton.specification *)
 Theorem specification
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (a : K) (u : K),
@@ -305,11 +305,11 @@ Proof.
   ipso (Map.Sorted.Annotated.Law.singleton.specification Nat0.Fast.Zero &a (Nat0.Fast.Positive Nat.Fast.Unity) &u).
 Qed.
 
-End singleton. (* Bag.Sorted.Law.singleton *)
+End singleton. (* Multiset.Sorted.Law.singleton *)
 
-Module insertion. (* Bag.Sorted.Law.insertion *)
+Module insertion. (* Multiset.Sorted.Law.insertion *)
 
-(* Bag.Sorted.Law.insertion.specification *)
+(* Multiset.Sorted.Law.insertion.specification *)
 Theorem specification
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (a : K) (x : Sorted K) (u : K),
@@ -336,7 +336,7 @@ Proof.
     ipso &r.
 Qed.
 
-(* Bag.Sorted.Law.insertion.congruence *)
+(* Multiset.Sorted.Law.insertion.congruence *)
 Theorem congruence
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (a : K) (x : Sorted K) (x' : Sorted K),
@@ -355,11 +355,11 @@ Proof.
   ipso &g.
 Qed.
 
-End insertion. (* Bag.Sorted.Law.insertion *)
+End insertion. (* Multiset.Sorted.Law.insertion *)
 
-Module removal. (* Bag.Sorted.Law.removal *)
+Module removal. (* Multiset.Sorted.Law.removal *)
 
-(* Bag.Sorted.Law.removal.specification *)
+(* Multiset.Sorted.Law.removal.specification *)
 Theorem specification
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (a : K) (x : Sorted K) (u : K),
@@ -385,7 +385,7 @@ Proof.
     ipso (Nat0.Law.subtraction.saturating.right.identity (Nat0.Fast.convert.into.nat0 (count &u &x))).
 Qed.
 
-(* Bag.Sorted.Law.removal.congruence *)
+(* Multiset.Sorted.Law.removal.congruence *)
 Theorem congruence
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (a : K) (x : Sorted K) (x' : Sorted K),
@@ -404,11 +404,11 @@ Proof.
   ipso &g.
 Qed.
 
-End removal. (* Bag.Sorted.Law.removal *)
+End removal. (* Multiset.Sorted.Law.removal *)
 
-Module union. (* Bag.Sorted.Law.union *)
+Module union. (* Multiset.Sorted.Law.union *)
 
-(* Bag.Sorted.Law.union.specification *)
+(* Multiset.Sorted.Law.union.specification *)
 Theorem specification
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (x : Sorted K) (y : Sorted K) (u : K),
@@ -418,7 +418,7 @@ Proof.
   ipso (@Map.Sorted.Annotated.Law.addition.specification &K &E &lt &O Nat0.Fast Nat0.Fast.add Nat0.Fast.Zero _ &x &y &u).
 Qed.
 
-(* Bag.Sorted.Law.union.congruence *)
+(* Multiset.Sorted.Law.union.congruence *)
 Theorem congruence
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (x : Sorted K) (x' : Sorted K) (y : Sorted K) (y' : Sorted K),
@@ -432,11 +432,11 @@ Proof.
       &x &x' &y &y' &hx &hy).
 Qed.
 
-End union. (* Bag.Sorted.Law.union *)
+End union. (* Multiset.Sorted.Law.union *)
 
-Module intersection. (* Bag.Sorted.Law.intersection *)
+Module intersection. (* Multiset.Sorted.Law.intersection *)
 
-(* Bag.Sorted.Law.intersection.specification *)
+(* Multiset.Sorted.Law.intersection.specification *)
 Theorem specification
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (x : Sorted K) (y : Sorted K) (u : K),
@@ -454,7 +454,7 @@ Proof.
       &u &x &annihilation).
 Qed.
 
-(* Bag.Sorted.Law.intersection.congruence *)
+(* Multiset.Sorted.Law.intersection.congruence *)
 Theorem congruence
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (x : Sorted K) (x' : Sorted K) (y : Sorted K) (y' : Sorted K),
@@ -477,7 +477,7 @@ Proof.
   ipso &g.
 Qed.
 
-(* Bag.Sorted.Law.intersection.infimum *)
+(* Multiset.Sorted.Law.intersection.infimum *)
 Theorem infimum
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (x : Sorted K) (y : Sorted K) (z : Sorted K),
@@ -508,11 +508,11 @@ Proof.
       (Ordered.Law.minimum.universality (count &u &z) (count &u &x) (count &u &y) (&zx &u) (&zy &u)).
 Qed.
 
-End intersection. (* Bag.Sorted.Law.intersection *)
+End intersection. (* Multiset.Sorted.Law.intersection *)
 
-Module supremum. (* Bag.Sorted.Law.supremum *)
+Module supremum. (* Multiset.Sorted.Law.supremum *)
 
-(* Bag.Sorted.Law.supremum.specification *)
+(* Multiset.Sorted.Law.supremum.specification *)
 Theorem specification
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (x : Sorted K) (y : Sorted K) (u : K),
@@ -524,7 +524,7 @@ Proof.
       &K &E &lt &O Nat0.Fast Ordered.max Nat0.Fast.Zero _ &x &y &u).
 Qed.
 
-(* Bag.Sorted.Law.supremum.congruence *)
+(* Multiset.Sorted.Law.supremum.congruence *)
 Theorem congruence
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (x : Sorted K) (x' : Sorted K) (y : Sorted K) (y' : Sorted K),
@@ -547,7 +547,7 @@ Proof.
   ipso &g.
 Qed.
 
-(* Bag.Sorted.Law.supremum.characterization *)
+(* Multiset.Sorted.Law.supremum.characterization *)
 Theorem characterization
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (x : Sorted K) (y : Sorted K) (z : Sorted K),
@@ -578,12 +578,12 @@ Proof.
       (Ordered.Law.maximum.universality (count &u &z) (count &u &x) (count &u &y) (&xz &u) (&yz &u)).
 Qed.
 
-Module left. (* Bag.Sorted.Law.supremum.left *)
+Module left. (* Multiset.Sorted.Law.supremum.left *)
 
-Module distributivity. (* Bag.Sorted.Law.supremum.left.distributivity *)
+Module distributivity. (* Multiset.Sorted.Law.supremum.left.distributivity *)
 
 (* Count by count, this is [min] distributing over [max] in [Nat0.Fast]. *)
-(* Bag.Sorted.Law.supremum.left.distributivity.intersection *)
+(* Multiset.Sorted.Law.supremum.left.distributivity.intersection *)
 Local Lemma intersection
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (x : Sorted K) (y : Sorted K) (z : Sorted K),
@@ -623,15 +623,15 @@ Proof.
     ipso &back.
 Qed.
 
-End distributivity. (* Bag.Sorted.Law.supremum.left.distributivity *)
+End distributivity. (* Multiset.Sorted.Law.supremum.left.distributivity *)
 
-End left. (* Bag.Sorted.Law.supremum.left *)
+End left. (* Multiset.Sorted.Law.supremum.left *)
 
-End supremum. (* Bag.Sorted.Law.supremum *)
+End supremum. (* Multiset.Sorted.Law.supremum *)
 
-Module difference. (* Bag.Sorted.Law.difference *)
+Module difference. (* Multiset.Sorted.Law.difference *)
 
-(* Bag.Sorted.Law.difference.specification *)
+(* Multiset.Sorted.Law.difference.specification *)
 Theorem specification
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (x : Sorted K) (y : Sorted K) (u : K),
@@ -649,7 +649,7 @@ Proof.
       (fun (k : &K) . count k &y) &u &x &floor).
 Qed.
 
-(* Bag.Sorted.Law.difference.congruence *)
+(* Multiset.Sorted.Law.difference.congruence *)
 Theorem congruence
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (x : Sorted K) (x' : Sorted K) (y : Sorted K) (y' : Sorted K),
@@ -672,11 +672,11 @@ Proof.
   ipso &g.
 Qed.
 
-End difference. (* Bag.Sorted.Law.difference *)
+End difference. (* Multiset.Sorted.Law.difference *)
 
-Module inclusion. (* Bag.Sorted.Law.inclusion *)
+Module inclusion. (* Multiset.Sorted.Law.inclusion *)
 
-(* Bag.Sorted.Law.inclusion.reflection *)
+(* Multiset.Sorted.Law.inclusion.reflection *)
 Theorem reflection
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (x : Sorted K) (y : Sorted K),
@@ -712,7 +712,7 @@ Proof.
     ipso (modus aequans &r, &k).
 Qed.
 
-(* Bag.Sorted.Law.inclusion.reflexivity *)
+(* Multiset.Sorted.Law.inclusion.reflexivity *)
 Theorem reflexivity
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (x : Sorted K), Included x x.
@@ -723,7 +723,7 @@ Proof.
   ipso (Closure.Reflexive.Law.reflexivity (count &a &x)).
 Qed.
 
-(* Bag.Sorted.Law.inclusion.transitivity *)
+(* Multiset.Sorted.Law.inclusion.transitivity *)
 Theorem transitivity
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (x : Sorted K)
       (y : Sorted K)
@@ -736,7 +736,7 @@ Proof.
   ipso (Closure.Reflexive.Law.transitivity _ _ _ (&xy &a) (&yz &a)).
 Qed.
 
-(* Bag.Sorted.Law.inclusion.bottom *)
+(* Multiset.Sorted.Law.inclusion.bottom *)
 Theorem bottom
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (x : Sorted K), Included empty x.
@@ -749,11 +749,11 @@ Proof.
   ipso (Nat0.Law.order.bottom (Nat0.Fast.convert.into.nat0 (count &a &x))).
 Qed.
 
-End inclusion. (* Bag.Sorted.Law.inclusion *)
+End inclusion. (* Multiset.Sorted.Law.inclusion *)
 
-Module membership. (* Bag.Sorted.Law.membership *)
+Module membership. (* Multiset.Sorted.Law.membership *)
 
-(* Bag.Sorted.Law.membership.specification *)
+(* Multiset.Sorted.Law.membership.specification *)
 Theorem specification
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (a : K)
       (x : Sorted K),
@@ -763,7 +763,7 @@ Proof.
   ipso (Support.Law.testing.reflection Nat0.Fast.Zero (count &a &x)).
 Qed.
 
-(* Bag.Sorted.Law.membership.reflection *)
+(* Multiset.Sorted.Law.membership.reflection *)
 Theorem reflection
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (a : K)
       (x : Sorted K),
@@ -776,13 +776,13 @@ Proof.
 Qed.
 
 #[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Bag.Sorted.Law.membership.reflection) :: known ().
+  fun () => constr:(@Multiset.Sorted.Law.membership.reflection) :: known ().
 
-End membership. (* Bag.Sorted.Law.membership *)
+End membership. (* Multiset.Sorted.Law.membership *)
 
-Module distinct. (* Bag.Sorted.Law.distinct *)
+Module distinct. (* Multiset.Sorted.Law.distinct *)
 
-(* Bag.Sorted.Law.distinct.specification *)
+(* Multiset.Sorted.Law.distinct.specification *)
 Theorem specification
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (x : Sorted K)
       (u : K),
@@ -797,7 +797,7 @@ Proof.
       &u &x (Identity.reflexivity Nat0.Fast.Zero)).
 Qed.
 
-(* Bag.Sorted.Law.distinct.congruence *)
+(* Multiset.Sorted.Law.distinct.congruence *)
 Theorem congruence
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (x : Sorted K)
       (x' : Sorted K),
@@ -812,11 +812,11 @@ Proof.
       &x &x' (Identity.reflexivity Nat0.Fast.Zero) &h).
 Qed.
 
-End distinct. (* Bag.Sorted.Law.distinct *)
+End distinct. (* Multiset.Sorted.Law.distinct *)
 
-Module filtering. (* Bag.Sorted.Law.filtering *)
+Module filtering. (* Multiset.Sorted.Law.filtering *)
 
-(* Bag.Sorted.Law.filtering.specification *)
+(* Multiset.Sorted.Law.filtering.specification *)
 Theorem specification
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (p : K -> Bool) (x : Sorted K) (u : K),
@@ -840,7 +840,7 @@ Proof.
     ipso &r.
 Qed.
 
-(* Bag.Sorted.Law.filtering.congruence *)
+(* Multiset.Sorted.Law.filtering.congruence *)
 Theorem congruence
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (p : K -> Bool) (x : Sorted K) (x' : Sorted K),
@@ -859,11 +859,11 @@ Proof.
   ipso &g.
 Qed.
 
-End filtering. (* Bag.Sorted.Law.filtering *)
+End filtering. (* Multiset.Sorted.Law.filtering *)
 
-Module size. (* Bag.Sorted.Law.size *)
+Module size. (* Multiset.Sorted.Law.size *)
 
-(* Bag.Sorted.Law.size.emptiness *)
+(* Multiset.Sorted.Law.size.emptiness *)
 Theorem emptiness
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
       {O : Ordered lt}, size empty = Nat0.Fast.Zero.
@@ -872,7 +872,7 @@ Proof.
   ipso (Map.Sorted.Annotated.Law.sum.emptiness Nat0.Fast.add Nat0.Fast.Zero).
 Qed.
 
-(* Bag.Sorted.Law.size.additivity *)
+(* Multiset.Sorted.Law.size.additivity *)
 Theorem additivity
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (x : Sorted K) (y : Sorted K),
@@ -882,7 +882,7 @@ Proof.
   ipso (@Map.Sorted.Annotated.Law.sum.additivity &K &E &lt &O Nat0.Fast Nat0.Fast.add Nat0.Fast.Zero _ &x &y).
 Qed.
 
-(* Bag.Sorted.Law.size.insertion *)
+(* Multiset.Sorted.Law.size.insertion *)
 Theorem insertion
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (a : K) (x : Sorted K),
@@ -890,7 +890,7 @@ Theorem insertion
 Proof.
   intros K E lt O a x.
   (* [insert a x] and the union with [singleton a] differ as maps but
-   * coincide as bags, and coinciding bags have one size.
+   * coincide as multisets, and coinciding multisets have one size.
    *)
   lemma k
     : Map.Sorted.Annotated.Coincident Nat0.Fast.Zero (insert &a &x) (union (singleton &a) &x).
@@ -919,16 +919,16 @@ Proof.
   ipso (symm (Nat0.Law.incrementation.specification (Nat0.Fast.convert.into.nat0 (size &x)))).
 Qed.
 
-End size. (* Bag.Sorted.Law.size *)
+End size. (* Multiset.Sorted.Law.size *)
 
-Module conversion. (* Bag.Sorted.Law.conversion *)
+Module conversion. (* Multiset.Sorted.Law.conversion *)
 
-Module from. (* Bag.Sorted.Law.conversion.from *)
+Module from. (* Multiset.Sorted.Law.conversion.from *)
 
 (* Inserting the elements of [l] into [x] adds their count to the count in
  * [x].
  *)
-(* Bag.Sorted.Law.conversion.from.accumulation *)
+(* Multiset.Sorted.Law.conversion.from.accumulation *)
 Lemma accumulation
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (u : K) (l : List K) (x : Sorted K),
@@ -963,7 +963,7 @@ Proof.
         (List.count (fun (b : &K) . Comparable.equal_to b &u) &l')).
 Qed.
 
-(* Bag.Sorted.Law.conversion.from.specification *)
+(* Multiset.Sorted.Law.conversion.from.specification *)
 Theorem specification
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (l : List K) (u : K),
@@ -979,11 +979,11 @@ Proof.
   ipso &z.
 Qed.
 
-End from. (* Bag.Sorted.Law.conversion.from *)
+End from. (* Multiset.Sorted.Law.conversion.from *)
 
-Module into. (* Bag.Sorted.Law.conversion.into *)
+Module into. (* Multiset.Sorted.Law.conversion.into *)
 
-(* Bag.Sorted.Law.conversion.into.specification *)
+(* Multiset.Sorted.Law.conversion.into.specification *)
 Theorem specification
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (x : Sorted K) (u : K),
@@ -1032,13 +1032,13 @@ Proof.
     quod idem est.
 Qed.
 
-End into. (* Bag.Sorted.Law.conversion.into *)
+End into. (* Multiset.Sorted.Law.conversion.into *)
 
-End conversion. (* Bag.Sorted.Law.conversion *)
+End conversion. (* Multiset.Sorted.Law.conversion *)
 
-Module iteration. (* Bag.Sorted.Law.iteration *)
+Module iteration. (* Multiset.Sorted.Law.iteration *)
 
-(* Bag.Sorted.Law.iteration.specification *)
+(* Multiset.Sorted.Law.iteration.specification *)
 Theorem specification
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (x : Sorted K),
       List.convert.from.iterator (Iterable.seed x) = convert.into.list x.
@@ -1047,66 +1047,66 @@ Proof.
   ipso (List.Law.conversion.iterator.identity (convert.into.list &x)).
 Qed.
 
-End iteration. (* Bag.Sorted.Law.iteration *)
+End iteration. (* Multiset.Sorted.Law.iteration *)
 
-End Law. (* Bag.Sorted.Law *)
+End Law. (* Multiset.Sorted.Law *)
 
-End Sorted. (* Bag.Sorted *)
+End Sorted. (* Multiset.Sorted *)
 
 Abbreviation Sorted := Sorted.T.
 
-End Bag. (* Bag *)
+End Multiset. (* Multiset *)
 
-(* Instance search does not unfold a bag into the map it is, so that a bag finds the instances
- * of a bag and a map of counts those of a map.
+(* Instance search does not unfold a multiset into the map it is, so that a multiset finds the instances
+ * of a multiset and a map of counts those of a map.
  *)
-#[export] Typeclasses Opaque Bag.Sorted.
+#[export] Typeclasses Opaque Multiset.Sorted.
 
-Existing Instance Bag.Sorted.Bag_Sorted_iterable.
+Existing Instance Multiset.Sorted.Multiset_Sorted_iterable.
 
-(* The count is [Bag.Sorted.size], every element counted as often as it occurs. *)
-Instance Bag_Sorted_sized
+(* The count is [Multiset.Sorted.size], every element counted as often as it occurs. *)
+Instance Multiset_Sorted_sized
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
-      {O : Ordered lt}, Sized (Bag.Sorted K) :=
+      {O : Ordered lt}, Sized (Multiset.Sorted K) :=
   fun (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) .
-    ({| Sized.cardinality := @Bag.Sorted.size K E lt O |}).
+    ({| Sized.cardinality := @Multiset.Sorted.size K E lt O |}).
 
-Instance Bag_Sorted_container
+Instance Multiset_Sorted_container
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
-      {O : Ordered lt}, Container (Bag.Sorted K) K :=
+      {O : Ordered lt}, Container (Multiset.Sorted K) K :=
   fun (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) .
-    ({| Container.Contains := @Bag.Sorted.Contains K E lt O |}).
+    ({| Container.Contains := @Multiset.Sorted.Contains K E lt O |}).
 
 (* Under [Included], [intersection] is the greatest lower bound and [supremum] the least upper
  * bound.
  *)
-#[export] Instance Bag_Sorted_intersection_supremum_lattice
+#[export] Instance Multiset_Sorted_intersection_supremum_lattice
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt},
-      Lattice (@Bag.Sorted.Included K E lt O) (@Bag.Sorted.intersection K E lt O)
-        (@Bag.Sorted.supremum K E lt O) :=
+      Lattice (@Multiset.Sorted.Included K E lt O) (@Multiset.Sorted.intersection K E lt O)
+        (@Multiset.Sorted.supremum K E lt O) :=
   fun (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) .
     ({| Lattice.pre :=
           {| Order.Pre.reflexivity :=
-              {| Reflexive.reflexivity := Bag.Sorted.Law.inclusion.reflexivity |}
+              {| Reflexive.reflexivity := Multiset.Sorted.Law.inclusion.reflexivity |}
           ; Order.Pre.transitivity :=
-              {| Transitive.transitivity := Bag.Sorted.Law.inclusion.transitivity |} |}
-      ; Lattice.infimum := @Bag.Sorted.Law.intersection.infimum K E lt O
-      ; Lattice.supremum := Bag.Sorted.Law.supremum.characterization |}).
+              {| Transitive.transitivity := Multiset.Sorted.Law.inclusion.transitivity |} |}
+      ; Lattice.infimum := @Multiset.Sorted.Law.intersection.infimum K E lt O
+      ; Lattice.supremum := Multiset.Sorted.Law.supremum.characterization |}).
 
-(* The empty bag is included in every bag. *)
-#[export] Instance Bag_Sorted_intersection_supremum_bounded_below_lattice
+(* The empty multiset is included in every multiset. *)
+#[export] Instance Multiset_Sorted_intersection_supremum_bounded_below_lattice
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt},
-      Lattice.Bounded.Below (@Bag.Sorted.Included K E lt O) (@Bag.Sorted.intersection K E lt O)
-        (@Bag.Sorted.supremum K E lt O) Bag.Sorted.empty :=
+      Lattice.Bounded.Below (@Multiset.Sorted.Included K E lt O) (@Multiset.Sorted.intersection K E lt O)
+        (@Multiset.Sorted.supremum K E lt O) Multiset.Sorted.empty :=
   fun (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) .
-    ({| Lattice.Bounded.Below.lattice := Bag_Sorted_intersection_supremum_lattice
-      ; Lattice.Bounded.Below.bottom := Bag.Sorted.Law.inclusion.bottom |}).
+    ({| Lattice.Bounded.Below.lattice := Multiset_Sorted_intersection_supremum_lattice
+      ; Lattice.Bounded.Below.bottom := Multiset.Sorted.Law.inclusion.bottom |}).
 
-#[export] Instance Bag_Sorted_intersection_supremum_distributive_lattice
+#[export] Instance Multiset_Sorted_intersection_supremum_distributive_lattice
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt},
-      Lattice.Distributive (@Bag.Sorted.Included K E lt O) (@Bag.Sorted.intersection K E lt O)
-        (@Bag.Sorted.supremum K E lt O) :=
+      Lattice.Distributive (@Multiset.Sorted.Included K E lt O) (@Multiset.Sorted.intersection K E lt O)
+        (@Multiset.Sorted.supremum K E lt O) :=
   fun (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) .
-    ({| Lattice.Distributive.lattice := Bag_Sorted_intersection_supremum_lattice
+    ({| Lattice.Distributive.lattice := Multiset_Sorted_intersection_supremum_lattice
       ; Lattice.Distributive.distributivity :=
-          @Bag.Sorted.Law.supremum.left.distributivity.intersection K E lt O |}).
+          @Multiset.Sorted.Law.supremum.left.distributivity.intersection K E lt O |}).

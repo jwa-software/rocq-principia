@@ -33,7 +33,6 @@ From Principia Require Export Types.Typeclass.Iterator.
 From Principia Require Export Types.Typeclass.Monad.
 From Principia Require Export Types.Typeclass.Sized.
 
-From Principia Require Export Types.Collection.Bag.
 From Principia Require Export Types.Collection.Graph.
 From Principia Require Export Types.Collection.Interval.
 From Principia Require Export Types.Collection.Interval.Allen.
@@ -46,6 +45,7 @@ From Principia Require Export Types.Collection.Map.
 From Principia Require Export Types.Collection.Map.Sorted.
 From Principia Require Export Types.Collection.Map.Sorted.Annotated.
 From Principia Require Export Types.Collection.Menge.
+From Principia Require Export Types.Collection.Multiset.
 From Principia Require Export Types.Collection.Range.
 From Principia Require Export Types.Collection.Tree.
 From Principia Require Export Types.Collection.Tree.Avl.
