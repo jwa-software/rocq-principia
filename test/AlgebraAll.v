@@ -412,6 +412,33 @@ Example algebra_all_delivers_ring_homomorphism_negation
       (h : Ring.Homomorphism add zero negate mul one add' zero' negate' mul' one' f) .
       Ring.Homomorphism.Law.negation.
 
+Example algebra_all_delivers_field_semifield
+  : forall (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
+      (mul : A -> A -> A) (one : A) (inverse : A -> A),
+      Field add zero negate mul one inverse -> Semi.Field add zero mul one inverse
+  := fun (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
+      (mul : A -> A -> A) (one : A) (inverse : A -> A)
+      (f : Field add zero negate mul one inverse) . _.
+
+Example algebra_all_delivers_semifield_inversion_symmetry
+  : forall (A : Type) (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A)
+      (inverse : A -> A),
+      Semi.Field add zero mul one inverse
+      -> forall (x : A), ~ (x = zero) -> mul (inverse x) x = one
+  := fun (A : Type) (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A)
+      (inverse : A -> A) (f : Semi.Field add zero mul one inverse) .
+      Semi.Field.Law.inversion.symmetry.
+
+Example algebra_all_delivers_semifield_integrality
+  : forall (A : Type) (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A)
+      (inverse : A -> A),
+      Semi.Field add zero mul one inverse
+      -> (forall (x : A), x = zero \/ ~ (x = zero))
+      -> forall (x : A) (y : A), mul x y = zero -> x = zero \/ y = zero
+  := fun (A : Type) (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A)
+      (inverse : A -> A) (f : Semi.Field add zero mul one inverse) .
+      Semi.Field.Law.integrality.
+
 Example algebra_all_delivers_semiring_homomorphism_identity
   : forall (A : Type) (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A),
       Semi.Ring.Homomorphism add zero mul one add zero mul one (fun (x : A) . x)

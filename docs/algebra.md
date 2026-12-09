@@ -206,12 +206,23 @@ Definition neutrality_of_strings
 
 ---
 
+## Semi.Field and Field
+
+- **The problem.** In `Rational`, every value but `0` can be divided by: `(2/3) * (3/2)` is `1`. `Integer` cannot, since no `Integer` times `2` is `1`; and in the tropical semiring on `Integer`, where the product is `+`, every finite value has an inverse, `- a`.
+- **The classes.** `Semi.Field add zero mul one inverse` holds `Semi.Ring add zero mul one` and `Commutative mul`, and adds `Semi.Field.inversion x`, `~ (x = zero) -> mul x (inverse x) = one`, and `Semi.Field.nontriviality`, `~ (zero = one)`. `Field add zero negate mul one inverse` is the same over a `Ring`. Every field is a semifield, by `Field_semifield`.
+- **Why `inverse` is total.** `inverse : A -> A` is defined everywhere, and no law speaks of its value at `zero`. A partial inverse, `A -> Option A`, cannot be named here: `Option` is a type of the layer above, and the classes of algebra mention no type of their own. `Rational.inverse` keeps returning `None` at zero; `Rational.reciprocal` is it made total, sending `Rational.Zero` to itself, and that is the inverse of `Rational_field`.
+- **The instances.** `Rational_field` and `Rational_Fast_field`; `Bool_or_and_semifield`, where `true` is its own inverse; and `Tropical_Semi_Ring_semifield`.
+- **Integral.** `Semi.Field.Law.integrality` says that a product is `zero` only when a factor is, given a way to tell a value from `zero`. With `Comparable`, the instance `Semi_Field_integral` gives a `Semi.Ring.Integral` for every semifield, so `Rational` is integral by search.
+
+---
+
 ## Tropical.Semi.Ring
 
 - **The problem.** The shortest route through a graph adds the lengths along a path and keeps the smaller of two paths. `min` and `+` follow the laws of a semiring, with `min` as the sum and `+` as the product, except that the sum has no zero: no number is larger than every other.
 - **The type.** `Tropical.Semi.Ring A` is `A` and one more value, `Tropical.Semi.Ring.Infinity`, beside `Tropical.Semi.Ring.Finite a`. It is a type, not a class, and it is built for any `A`.
 - **The operations.** `Tropical.Semi.Ring.add min x y` is `min` on two finite values, and `Infinity` changes nothing: `add Ordered.min (Finite 3) (Finite 5)` is `Finite 3`. `Tropical.Semi.Ring.mul plus x y` is `plus` on two finite values, and `Infinity` when either is: `mul Nat0.add (Finite 3) (Finite 5)` is `Finite 8`.
-- **When it is a semiring.** The instance `Tropical_Semi_Ring_semiring` gives `Semi.Ring (add min) Infinity (mul plus) (Finite zero)` from a `Semi.Group min`, a `Commutative min`, a `Monoid.Abelian plus zero` and a `Distributive plus min`. The idempotent, the conical and the integral semiring come the same way, as `Tropical_Semi_Ring_idempotent_semiring`, etc. A type gives `Distributive plus min`, as `Nat0` does, and its tropical semirings are found.
+- **When it is a semiring.** The instance `Tropical_Semi_Ring_semiring` gives `Semi.Ring (add min) Infinity (mul plus) (Finite zero)` from a `Semi.Group min`, a `Commutative min`, a `Monoid.Abelian plus zero` and a `Distributive plus min`. The idempotent, the conical and the integral semiring come the same way, as `Tropical_Semi_Ring_idempotent_semiring`, etc. A type gives `Distributive plus min`, as `Nat0` and `Integer` do, and its tropical semirings are found.
+- **When it is a semifield.** Where `plus` is also a `Group plus zero negate`, as `+` on `Integer` is, `Tropical_Semi_Ring_semifield` gives a `Semi.Field` whose inverse, `Tropical.Semi.Ring.inverse negate`, negates a finite value and sends `Infinity` to itself.
 - **In a file.** Inside `Module Tropical`, the name `Semi.Ring` is `Tropical.Semi.Ring`, so the instances are declared after it. A file that writes `Import Tropical` loses the short name of the class the same way.
 
 ---

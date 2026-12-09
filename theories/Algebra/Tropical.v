@@ -3,8 +3,10 @@
  *)
 
 From Principia Require Import Algebra.Commutative.
+From Principia Require Import Algebra.Group.
 From Principia Require Import Algebra.Idempotent.
 From Principia Require Import Algebra.Monoid.
+From Principia Require Import Algebra.Semi.Field.
 From Principia Require Import Algebra.Semi.Group.
 From Principia Require Import Algebra.Semi.Ring.
 From Principia Require Import Core.All.
@@ -56,7 +58,27 @@ Definition mul := fun {A : Type} (plus : A -> A -> A) (x : Ring A) (y : Ring A) 
   | Infinity => Infinity
   end.
 
+(* [negate] on a finite value, its inverse under [mul] when [negate] inverts
+ * [plus]. [Infinity], which has no inverse, is sent to itself.
+ *)
+(* Tropical.Semi.Ring.inverse *)
+(* [(A -> A) -> Ring A -> Ring A] *)
+Definition inverse := fun {A : Type} (negate : A -> A) (x : Ring A) .
+  match x with
+  | Finite a => Finite (negate a)
+  | Infinity => Infinity
+  end.
+
 Module Law. (* Tropical.Semi.Ring.Law *)
+
+(* The zero of the sum, [Infinity], is not the one of the product. *)
+(* Tropical.Semi.Ring.Law.nontriviality *)
+Theorem nontriviality
+  : forall {A : Type} (zero : A), ~ (Infinity = Finite zero).
+Proof.
+  intros A zero e.
+  ex &e quodlibet.
+Qed.
 
 Module addition. (* Tropical.Semi.Ring.Law.addition *)
 
@@ -207,6 +229,21 @@ Proof.
   - ipso (disjoin (Identity.reflexivity _), _).
 Qed.
 
+(* A finite value times its inverse is [Finite zero], the one of [mul]. *)
+(* Tropical.Semi.Ring.Law.multiplication.inversion *)
+Theorem inversion
+  : forall {A : Type} {plus : A -> A -> A} {zero : A} {negate : A -> A}
+      {G : Group plus zero negate} (x : Ring A),
+      ~ (x = Infinity) -> mul plus x (inverse negate x) = Finite zero.
+Proof.
+  intros A plus zero negate G x n.
+  match &x with | a | end; simpl in |- *.
+  - match (Group.inverse (op := &plus) &a) with | _ r end.
+    leibniz &r in |- *.
+    quod idem est.
+  - ex (&n (Identity.reflexivity _)) quodlibet.
+Qed.
+
 Module distributivity. (* Tropical.Semi.Ring.Law.multiplication.distributivity *)
 
 Module over. (* Tropical.Semi.Ring.Law.multiplication.distributivity.over *)
@@ -345,3 +382,25 @@ Instance Tropical_Semi_Ring_integral_semiring
     {D : Distributive plus min} .
     ({| Semi.Ring.Integral.semiring    := Tropical_Semi_Ring_semiring
       ; Semi.Ring.Integral.integrality := Tropical.Semi.Ring.Law.multiplication.integrality |}).
+
+Instance Tropical_Semi_Ring_mul_commutative
+  : forall {A : Type} {plus : A -> A -> A},
+      Commutative plus -> Commutative (Tropical.Semi.Ring.mul plus) :=
+  fun {A : Type} {plus : A -> A -> A} (C : Commutative plus) .
+    ({| Commutative.commutativity := Tropical.Semi.Ring.Law.multiplication.commutativity |}).
+
+(* When [plus] is a group, every finite value has an inverse under [mul]. *)
+Instance Tropical_Semi_Ring_semifield
+  : forall {A : Type} {min : A -> A -> A} {plus : A -> A -> A} {zero : A} {negate : A -> A}
+      {S : Semi.Group min} {C : Commutative min} {M : Monoid.Abelian plus zero}
+      {D : Distributive plus min} {G : Group plus zero negate},
+      Semi.Field (Tropical.Semi.Ring.add min) Tropical.Semi.Ring.Infinity
+        (Tropical.Semi.Ring.mul plus) (Tropical.Semi.Ring.Finite zero)
+        (Tropical.Semi.Ring.inverse negate) :=
+  fun {A : Type} {min : A -> A -> A} {plus : A -> A -> A} {zero : A} {negate : A -> A}
+    {S : Semi.Group min} {C : Commutative min} {M : Monoid.Abelian plus zero}
+    {D : Distributive plus min} {G : Group plus zero negate} .
+    ({| Semi.Field.semiring      := Tropical_Semi_Ring_semiring
+      ; Semi.Field.commutativity := Tropical_Semi_Ring_mul_commutative Monoid.Abelian.commutativity
+      ; Semi.Field.inversion     := Tropical.Semi.Ring.Law.multiplication.inversion
+      ; Semi.Field.nontriviality := Tropical.Semi.Ring.Law.nontriviality zero |}).
