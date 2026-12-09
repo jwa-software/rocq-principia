@@ -517,9 +517,8 @@ Definition carry := fun (carried : Bit) (x : T) (y : T) .
 (* [T -> T -> Product Bit T] *)
 Definition overflow := fun (x : T) (y : T) .
   let flag :=
-    Bit.and
-      (Bit.flip (Bit.xor (bit.sign x) (bit.sign y)))
-      (Bit.xor (bit.sign (\pi_2 (add.with'.carry 0 x y))) (bit.sign x)) in
+    (\bnot ((bit.sign x) \bxor (bit.sign y))) \band
+      ((bit.sign (\pi_2 (add.with'.carry 0 x y))) \bxor (bit.sign x)) in
   (flag \product \pi_2 (add.with'.carry 0 x y)).
 
 End with'. (* Signed.Model.add.with' *)
@@ -570,9 +569,8 @@ Definition borrow := fun (borrowed : Bit) (x : T) (y : T) .
 (* [T -> T -> Product Bit T] *)
 Definition overflow := fun (x : T) (y : T) .
   let flag :=
-    Bit.and
-      (Bit.xor (bit.sign x) (bit.sign y))
-      (Bit.xor (bit.sign (\pi_2 (sub.with'.borrow 0 x y))) (bit.sign x)) in
+    ((bit.sign x) \bxor (bit.sign y)) \band
+      ((bit.sign (\pi_2 (sub.with'.borrow 0 x y))) \bxor (bit.sign x)) in
   (flag \product \pi_2 (sub.with'.borrow 0 x y)).
 
 End with'. (* Signed.Model.sub.with' *)
@@ -1533,9 +1531,8 @@ Proof.
     quod idem est.
   }
   lemma flag
-    : Bit.and
-        (Bit.flip (Bit.xor (bit.sign &x) (bit.sign &y)))
-        (Bit.xor (bit.sign (&x + &y)%signed) (bit.sign &x))
+    : (\bnot ((bit.sign &x) \bxor (bit.sign &y))) \band
+        ((bit.sign (&x + &y)%signed) \bxor (bit.sign &x))
       = 0%bit.
   {
     leibniz &summed in |- *.
@@ -2586,8 +2583,8 @@ Module addition. (* Signed.Model.Law.flag.addition *)
 Theorem specification
   : forall (x : T) (y : T),
       (\pi_1 (add.with'.overflow x y))
-      = Bit.and (Bit.flip (Bit.xor (bit.sign x) (bit.sign y)))
-          (Bit.xor (bit.sign (add x y)) (bit.sign x)).
+      = (\bnot ((bit.sign x) \bxor (bit.sign y))) \band
+          ((bit.sign (add x y)) \bxor (bit.sign x)).
 Proof.
   intros x y.
   match &x with | introduction a end.
@@ -2603,7 +2600,7 @@ Module subtraction. (* Signed.Model.Law.flag.subtraction *)
 Theorem specification
   : forall (x : T) (y : T),
       (\pi_1 (sub.with'.overflow x y))
-      = Bit.and (Bit.xor (bit.sign x) (bit.sign y)) (Bit.xor (bit.sign (sub x y)) (bit.sign x)).
+      = ((bit.sign x) \bxor (bit.sign y)) \band ((bit.sign (sub x y)) \bxor (bit.sign x)).
 Proof.
   intros x y.
   match &x with | introduction a end.

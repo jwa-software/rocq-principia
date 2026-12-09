@@ -11,27 +11,40 @@ Example coding_machine_all_delivers_bit
   := 1.
 
 Example coding_machine_all_delivers_bit_notation
-  : forall (b1 : Bit) (b2 : Bit), (b1 &. b2)%bit = (b2 &. b1)%bit
-  := Bit.Law.conjunction.commutativity.
+  : forall (b1 : Bit) (b2 : Bit), (b1 \band b2)%bit = (b2 \band b1)%bit
+  := Bit.Law.AND.commutativity.
 
 Example coding_machine_all_binds_bit_scope
-  : forall (b : Bit), Bit.flip (~. b) = b
-  := Bit.Law.flipping.involution.
+  : Bit.convert.into.bool 1 = true
+  := Identity.reflexivity _.
 
 Example coding_machine_all_delivers_bit_conjunction_idempotence
-  : forall (b : Bit), (b &. b)%bit = b
-  := Bit.Law.conjunction.idempotence.
+  : forall (b : Bit), (b \band b)%bit = b
+  := Bit.Law.AND.idempotence.
 
 Example coding_machine_all_delivers_bit_disjunction_idempotence
-  : forall (b : Bit), (b |. b)%bit = b
-  := Bit.Law.disjunction.idempotence.
+  : forall (b : Bit), (b \bor b)%bit = b
+  := Bit.Law.OR.idempotence.
+
+Example coding_machine_all_delivers_bit_words
+  : (\bnot 1 \bor 0 \band 1)%bit = 0%bit
+    /\ (1 \bnand 1)%bit = 0%bit /\ (0 \bnor 0)%bit = 1%bit /\ (1 \bxnor 0)%bit = 0%bit
+    /\ (1 \bimplies 0)%bit = 0%bit /\ (1 \bnimplies 0)%bit = 1%bit
+    /\ (0 \bimplies 1 \bimplies 0)%bit = 1%bit
+  := Identity.reflexivity _ \conj Identity.reflexivity _ \conj Identity.reflexivity _
+      \conj Identity.reflexivity _ \conj Identity.reflexivity _ \conj Identity.reflexivity _
+      \conj Identity.reflexivity _.
+
+Fail Example coding_machine_all_refuses_bit_words_on_bools
+  : Bit
+  := true \band false.
 
 Example coding_machine_all_delivers_bit_distinctness
   : ~ (0%bit = 1%bit) /\ ~ (1%bit = 0%bit)
   := Bit.Law.distinctness.
 
 Example coding_machine_all_delivers_bit_equality_refutation
-  : forall (b1 : Bit) (b2 : Bit), Bit.equal_to b1 b2 = false <-> b2 = (~. b1)%bit
+  : forall (b1 : Bit) (b2 : Bit), Bit.equal_to b1 b2 = false <-> b2 = (\bnot b1)%bit
   := Bit.Law.equality.refutation.
 
 Example coding_machine_all_delivers_bit_conversion_retraction
@@ -43,7 +56,7 @@ Example coding_machine_all_delivers_bit_conversion_section
   := Bit.Law.conversion.section.
 
 Example coding_machine_all_computes_bit_xor
-  : (1 ^. 1)%bit = 0%bit
+  : (1 \bxor 1)%bit = 0%bit
   := Identity.reflexivity 0%bit.
 
 Example coding_machine_all_delivers_byte
@@ -942,7 +955,7 @@ Example coding_machine_all_computes_u8_convert_from_bin_signed
   := Identity.reflexivity _.
 
 Example coding_machine_all_reads_bit_literal
-  : Bit.xor 1 1 = 0%bit
+  : (\bxor) 1 1 = 0%bit
   := Identity.reflexivity _.
 
 Fail Example coding_machine_all_refuses_bit_literal_two
