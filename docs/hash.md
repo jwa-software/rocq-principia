@@ -46,6 +46,21 @@ Each type reads itself by `X.hash.absorb`, and its instance of `Hash` refers to 
 | `Option` | `0` for `None`; `1`, then the value | `Option.v` |
 | `Coproduct`, `Result` | a bit for the side, then the value | `Coproduct.v`, `Result.v` |
 | `List` | each element after a `1`, then a `0` | `List.v` |
+| `Kleene3` | `00`, `01` or `10` | `Kleene3.v` |
+| `Interval.Allen` | its place among the constructors, as a `Nat0` | `Interval/Allen.v` |
+| `Extended` | `00` for `-inf`, `10` for `+inf`; `01`, then the value | `Extended.v` |
+| `Assignment` | the key, then the value | `Assignment.v` |
+| `Literal.DEC.Unsigned`, `Literal.HEX.Unsigned` | each digit as a `1` and four bits, then a `0` | `Literal/DEC.v`, `Literal/HEX.v` |
+| `Literal.DEC.Signed`, `Literal.HEX.Signed` | a bit for the sign, then the digits | `Literal/DEC.v`, `Literal/HEX.v` |
+| `Literal.DEC.Fractional`, `Literal.HEX.Fractional` | a bit for the form, then its parts | `Literal/DEC.v`, `Literal/HEX.v` |
+| `Literal.Unsigned`, `Literal.Signed`, `Literal.Fractional` | a bit for the base, then the literal | `Literal/Literal.v` |
+| `Literal.Byte` | its two hexadecimal digits | `Literal/Literal.v` |
+| `Bin.Signed` | `0` for zero; `10` or `11` for the sign, then the `Nat.Fast` | `Binary/Bin.v` |
+| `Rational`, `Rational.Fast` | the numerator, then the denominator | `Rational.v`, `Rational/Fast.v` |
+| `List.Plus` | as `List` reads the same elements | `List/Plus.v` |
+| `List.Fixed` | as `List` reads its elements | `List/Fixed.v` |
+| `Tree.Binary` | `0` for a leaf; `1`, then the left subtree, the element and the right subtree | `Tree.v` |
+| `Tree.Avl` | as `Tree.Binary`, each node followed by its height | `Tree/Avl.v` |
 
 `Bool` is read in `Hash.v`, beside the class, as `Bool_comparable` stands in `Comparable.v`: `Hasher.v` reads bits, so it comes after `Bool`.
 
