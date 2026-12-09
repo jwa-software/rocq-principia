@@ -94,7 +94,7 @@ Proof.
   let proof octet
     : (Nat0.Fast.append.bit b buffer && 11111111
        = Nat0.Fast.append.bit b buffer %. 100000000%nat_fast)%nat0_fast
-    := Nat0.Fast.Law.conjunction.remainder 1000%nat_fast 11111111%nat0_fast
+    := Nat0.Fast.Law.bitwise.AND.remainder 1000%nat_fast 11111111%nat0_fast
          (Nat0.Fast.append.bit b buffer) (Identity.reflexivity _).
   let proof word
     := R.Law.reduction.specification

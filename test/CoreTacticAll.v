@@ -2317,10 +2317,10 @@ Proof.
   intros m n o.
   mutatis mutandis in |- *.
   leibniz
-    (Nat0.Law.conjunction.commutativity
+    (Nat0.Law.bitwise.AND.commutativity
       (Nat0.Fast.convert.into.nat0 &m) (Nat0.Fast.convert.into.nat0 &n))
     in |- *.
-  ipso (Nat0.Law.disjunction.commutativity
+  ipso (Nat0.Law.bitwise.OR.commutativity
           (Nat0.and (Nat0.Fast.convert.into.nat0 &n) (Nat0.Fast.convert.into.nat0 &m))
           (Nat0.Fast.convert.into.nat0 &o)).
 Qed.
