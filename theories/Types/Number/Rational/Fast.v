@@ -25,6 +25,7 @@ From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Number.Rational.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Ordered.
@@ -766,18 +767,18 @@ Qed.
 (* Rational.Fast.Law.conversion.inverse *)
 Theorem inverse
   : forall (x : Fast),
-      Option.map convert.into.rational (inverse x) = Rational.inverse (convert.into.rational x).
+      \map convert.into.rational (inverse x) = Rational.inverse (convert.into.rational x).
 Proof.
   intro x.
   simpl Rational.inverse in |- *.
   leibniz <- (conversion.numerator &x), <- (conversion.denominator &x) in |- *.
   simpl inverse in |- *.
   match (Fast.numerator &x) with | p | | p end; simpl Bin.Signed.convert.into.integer in |- *.
-  - simpl Option.map in |- *.
+  - simpl (\map _ _), Option_functor, Option.map in |- *.
     leibniz (conversion.making (Bin.Signed.Negative (Fast.denominator &x)) &p) in |- *.
     quod idem est.
   - quod idem est.
-  - simpl Option.map in |- *.
+  - simpl (\map _ _), Option_functor, Option.map in |- *.
     leibniz (conversion.making (Bin.Signed.Positive (Fast.denominator &x)) &p) in |- *.
     quod idem est.
 Qed.
@@ -909,12 +910,12 @@ Proof.
     leibniz (conversion.multiplication x (reciprocal x)), conversion.one in |- *.
     simpl reciprocal in |- *.
     match (inverse x) with | | y end |- e.
-    - simpl Option.map in c.
+    - simpl (\map _ _), Option_functor, Option.map in c.
       symm in c.
       modus aequans (Rational.Law.inverse.definedness (convert.into.rational x)), c |- z.
       leibniz <- conversion.zero in z.
       ex (n (conversion.injectivity z)) quodlibet.
-    - simpl Option.map in c.
+    - simpl (\map _ _), Option_functor, Option.map in c.
       symm in c.
       ipso (Rational.Law.inverse.specification (convert.into.rational x) (convert.into.rational y) c).
   }

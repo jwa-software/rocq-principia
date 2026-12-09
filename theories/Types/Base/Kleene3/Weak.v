@@ -12,6 +12,7 @@ From Principia Require Import Types.Base.Kleene3.
 From Principia Require Import Types.Base.Kleene3.Logic.
 From Principia Require Import Types.Base.Kleene3.Strong.
 From Principia Require Import Types.Collection.List.
+From Principia Require Import Types.Typeclass.Functor.
 
 Module Kleene3. (* Kleene3 *)
 
@@ -686,7 +687,7 @@ End distributivity. (* Kleene3.Weak.Law.all.distributivity *)
 Module De. (* Kleene3.Weak.Law.all.De *)
 
 (* Kleene3.Weak.Law.all.De.Morgan *)
-Theorem Morgan : forall (l : List Kleene3), ! (all l) = any (List.map Kleene3.not l).
+Theorem Morgan : forall (l : List Kleene3), ! (all l) = any (\map Kleene3.not l).
 Proof.
   intros l.
   match &l with | | v l' by IH end per List.induction.
@@ -702,7 +703,7 @@ End De. (* Kleene3.Weak.Law.all.De *)
 Theorem conversion
   : forall (l : List Bool),
       Kleene3.convert.from.bool (List.summation (\and) Bool.true (fun (b : Bool) . b) l)
-      = all (List.map Kleene3.convert.from.bool l).
+      = all (\map Kleene3.convert.from.bool l).
 Proof.
   intros l.
   match &l with | | b l' by IH end per List.induction.
@@ -718,7 +719,7 @@ Module information. (* Kleene3.Weak.Law.all.information *)
 (* Kleene3.Weak.Law.all.information.monotonicity *)
 Theorem monotonicity
   : forall {X : Type} (f : X -> Kleene3) (g : X -> Kleene3) (l : List X),
-      List.All (fun (x : X) . f x [= g x) l -> all (List.map f l) [= all (List.map g l).
+      List.All (fun (x : X) . f x [= g x) l -> all (\map f l) [= all (\map g l).
 Proof.
   intros X f g l.
   match &l with | | x l' by IH end per List.induction.
@@ -809,7 +810,7 @@ End distributivity. (* Kleene3.Weak.Law.any.distributivity *)
 Module De. (* Kleene3.Weak.Law.any.De *)
 
 (* Kleene3.Weak.Law.any.De.Morgan *)
-Theorem Morgan : forall (l : List Kleene3), ! (any l) = all (List.map Kleene3.not l).
+Theorem Morgan : forall (l : List Kleene3), ! (any l) = all (\map Kleene3.not l).
 Proof.
   intros l.
   match &l with | | v l' by IH end per List.induction.
@@ -825,7 +826,7 @@ End De. (* Kleene3.Weak.Law.any.De *)
 Theorem conversion
   : forall (l : List Bool),
       Kleene3.convert.from.bool (List.summation (\or) Bool.false (fun (b : Bool) . b) l)
-      = any (List.map Kleene3.convert.from.bool l).
+      = any (\map Kleene3.convert.from.bool l).
 Proof.
   intros l.
   match &l with | | b l' by IH end per List.induction.
@@ -841,7 +842,7 @@ Module information. (* Kleene3.Weak.Law.any.information *)
 (* Kleene3.Weak.Law.any.information.monotonicity *)
 Theorem monotonicity
   : forall {X : Type} (f : X -> Kleene3) (g : X -> Kleene3) (l : List X),
-      List.All (fun (x : X) . f x [= g x) l -> any (List.map f l) [= any (List.map g l).
+      List.All (fun (x : X) . f x [= g x) l -> any (\map f l) [= any (\map g l).
 Proof.
   intros X f g l.
   match &l with | | x l' by IH end per List.induction.

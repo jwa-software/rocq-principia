@@ -17,6 +17,7 @@ From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Ordered.
 
 Import Nat.Fast.Bits.
@@ -2149,7 +2150,7 @@ Module division. (* Signed.Model.Law.conversion.division *)
 (* Signed.Model.Law.conversion.division.positive *)
 Theorem positive
   : forall (x : T) (y : T) (d : Nat.Fast),
-      convert.into.bin.signed y = Bin.Signed.Positive d -> Option.map convert.into.bin.signed (x /. y)%signed = Some (x /. d)%b.
+      convert.into.bin.signed y = Bin.Signed.Positive d -> \map convert.into.bin.signed (x /. y)%signed = Some (x /. d)%b.
 Proof.
   intros x y d e.
   lemma origin : convert.into.bin.signed (convert.from.bin.signed 0%b) = 0%b.
@@ -2202,7 +2203,7 @@ Proof.
   }
   simpl divide in |- *.
   leibniz &e in |- *.
-  simpl Option.map in |- *.
+  simpl (\map _ _), Option_functor, Option.map in |- *.
   leibniz &fits in |- *.
   quod idem est.
 Qed.
@@ -2212,7 +2213,7 @@ Theorem negative
   : forall (x : T) (y : T) (d : Nat.Fast),
       convert.into.bin.signed y = Bin.Signed.Negative d
       -> ~ (convert.into.bin.signed x = (Bin.Signed.Negative half) /\ d = Nat.Fast.Unity)
-      -> Option.map convert.into.bin.signed (x /. y)%signed = Some (Bin.Signed.negate (x /. d)%b).
+      -> \map convert.into.bin.signed (x /. y)%signed = Some (Bin.Signed.negate (x /. d)%b).
 Proof.
   intros x y d e h.
   lemma origin : convert.into.bin.signed (convert.from.bin.signed 0%b) = 0%b.
@@ -2314,7 +2315,7 @@ Proof.
   }
   simpl divide in |- *.
   leibniz &e in |- *.
-  simpl Option.map in |- *.
+  simpl (\map _ _), Option_functor, Option.map in |- *.
   leibniz &fits in |- *.
   quod idem est.
 Qed.
@@ -2375,7 +2376,7 @@ Qed.
 (* Signed.Model.Law.conversion.modulo.positive *)
 Theorem positive
   : forall (x : T) (y : T) (d : Nat.Fast),
-      convert.into.bin.signed y = Bin.Signed.Positive d -> Option.map convert.into.bin.signed (x %. y)%signed = Some (x %. d)%b.
+      convert.into.bin.signed y = Bin.Signed.Positive d -> \map convert.into.bin.signed (x %. y)%signed = Some (x %. d)%b.
 Proof.
   intros x y d e.
   let proof r := conversion.boundedness.positive &y &d &e.
@@ -2386,7 +2387,7 @@ Proof.
   }
   simpl modulo in |- *.
   leibniz &e in |- *.
-  simpl Option.map in |- *.
+  simpl (\map _ _), Option_functor, Option.map in |- *.
   leibniz (remainder_fitting &x &d &bounded) in |- *.
   quod idem est.
 Qed.
@@ -2394,12 +2395,12 @@ Qed.
 (* Signed.Model.Law.conversion.modulo.negative *)
 Theorem negative
   : forall (x : T) (y : T) (d : Nat.Fast),
-      convert.into.bin.signed y = Bin.Signed.Negative d -> Option.map convert.into.bin.signed (x %. y)%signed = Some (x %. d)%b.
+      convert.into.bin.signed y = Bin.Signed.Negative d -> \map convert.into.bin.signed (x %. y)%signed = Some (x %. d)%b.
 Proof.
   intros x y d e.
   simpl modulo in |- *.
   leibniz &e in |- *.
-  simpl Option.map in |- *.
+  simpl (\map _ _), Option_functor, Option.map in |- *.
   leibniz (remainder_fitting &x &d (conversion.boundedness.negative &y &d &e)) in |- *.
   quod idem est.
 Qed.

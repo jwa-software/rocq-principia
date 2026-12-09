@@ -24,6 +24,8 @@ From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Container.
+From Principia Require Import Types.Typeclass.Functor.
+From Principia Require Import Types.Typeclass.Monad.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Sized.
 
@@ -135,9 +137,9 @@ Definition vertices
  *)
 Definition edges
   := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (g : Directed K) .
-  List.bind (vertices g)
+  \bind (vertices g)
     (fun (u : K) .
-      List.map (Product.introduction u) (Menge.Ordered.convert.into.list (successors u g))).
+      \map (Product.introduction u) (Menge.Ordered.convert.into.list (successors u g))).
 
 Module count. (* Graph.Directed.count *)
 
@@ -411,30 +413,30 @@ Proof.
     : forall (l : List &K) (f : &K -> List (Product &K &K)) (y : &K),
         y \in l ->
         (Nat0.Fast.convert.into.nat0 (List.length (f y))
-        <= Nat0.Fast.convert.into.nat0 (List.length (List.bind l f)))%n0.
+        <= Nat0.Fast.convert.into.nat0 (List.length (\bind l f)))%n0.
   {
     intros l f y.
     match &l with | | a l' by IH end per List.induction.
     - quod est absurdum.
     - intro c.
       let proof bd
-        : List.bind (List.Cons &a &l') &f = List.concat (&f &a) (List.bind &l' &f)
+        : \bind (List.Cons &a &l') &f = List.concat (&f &a) (\bind &l' &f)
         := Identity.reflexivity _.
       leibniz
         &bd,
-        (List.Law.length.additivity.over.concatenation (&f &a) (List.bind &l' &f)),
-        (Nat0.Fast.Law.conversion.addition (List.length (&f &a)) (List.length (List.bind &l' &f)))
+        (List.Law.length.additivity.over.concatenation (&f &a) (\bind &l' &f)),
+        (Nat0.Fast.Law.conversion.addition (List.length (&f &a)) (List.length (\bind &l' &f)))
         in |- *.
       simpl (_ \in _), List.List_container, List.Contains in &c.
       match &c with | same | c' end.
       + leibniz &same in |- *.
         let proof z
           := Nat0.Law.addition.right.order.extensivity
-              (Nat0.Fast.convert.into.nat0 (List.length (List.bind &l' &f)))
+              (Nat0.Fast.convert.into.nat0 (List.length (\bind &l' &f)))
               (Nat0.Fast.convert.into.nat0 (List.length (&f &a))).
         leibniz
           (Nat0.Law.addition.commutativity
-            (Nat0.Fast.convert.into.nat0 (List.length (List.bind &l' &f)))
+            (Nat0.Fast.convert.into.nat0 (List.length (\bind &l' &f)))
             (Nat0.Fast.convert.into.nat0 (List.length (&f &a))))
           in &z.
         ipso &z.
@@ -442,7 +444,7 @@ Proof.
         let proof z
           := Nat0.Law.addition.right.order.extensivity
               (Nat0.Fast.convert.into.nat0 (List.length (&f &a)))
-              (Nat0.Fast.convert.into.nat0 (List.length (List.bind &l' &f))).
+              (Nat0.Fast.convert.into.nat0 (List.length (\bind &l' &f))).
         ipso (Closure.Reflexive.Law.transitivity _ _ _ &below &z).
   }
   lemma kept
@@ -500,13 +502,14 @@ Proof.
       let proof within
         : (Nat0.Fast.convert.into.nat0
             (List.length
-              (List.map (Product.introduction &x)
+              (\map (Product.introduction &x)
                 (Menge.Ordered.convert.into.list (successors &x &g))))
           <= Nat0.Fast.convert.into.nat0 (count.edges &g))%n0
         := &included (vertices &g)
             (fun (w : &K) .
-              List.map (Product.introduction w) (Menge.Ordered.convert.into.list (successors w &g)))
+              \map (Product.introduction w) (Menge.Ordered.convert.into.list (successors w &g)))
             &x &inside.
+      simpl (\map _ _), List_functor in &within.
       leibniz
         (List.Law.mapping.preservation.length (Product.introduction &x)
           (Menge.Ordered.convert.into.list (successors &x &g)))
@@ -755,12 +758,12 @@ End sort. (* Graph.Directed.sort *)
 Local Definition candidates
   := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (g : Directed K)
       (frontier : List (List K)) .
-  List.bind frontier
+  \bind frontier
     (fun (p : List K) .
       match p with
       | List.Nil      => List.Nil
       | List.Cons x _ =>
-          List.map (fun (y : K) . List.Cons y p)
+          \map (fun (y : K) . List.Cons y p)
             (Menge.Ordered.convert.into.list (successors x g))
       end).
 
@@ -943,7 +946,7 @@ Module path. (* Graph.Directed.path *)
 Definition shortest
   := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (u : K) (v : K) (g : Directed K) .
-  Option.map List.reverse (Map.Sorted.find v (reached u g)).
+  \map List.reverse (Map.Sorted.find v (reached u g)).
 
 (* A walk with the most edges, the critical path of [g], [None] exactly where
  * [g] has a cycle; found by taking the vertices in topological order, each with
@@ -1504,7 +1507,7 @@ Proof.
   - let proof same := modus aequans (Setoid.Decidable.reflection &x &v), &e.
     leibniz &same in |- *.
     leibniz (Map.Sorted.Law.removal.absence &v &g) in |- *.
-    simpl Option.map, Option.unwrap.or in |- *.
+    simpl (\map _ _), Option_functor, Option.map, Option.unwrap.or in |- *.
     leibniz (Menge.Ordered.Law.emptiness &y) in |- *.
     divide et impera.
     + quod est absurdum.
@@ -1515,14 +1518,14 @@ Proof.
   - let proof different := modus aequans (Setoid.Decidable.Law.equality.refutation &x &v), &n.
     leibniz (Map.Sorted.Law.removal.independence &x &v &g &different) in |- *.
     match (Map.Sorted.find &x &g) with | | s end.
-    + simpl Option.map, Option.unwrap.or in |- *.
+    + simpl (\map _ _), Option_functor, Option.map, Option.unwrap.or in |- *.
       leibniz (Menge.Ordered.Law.emptiness &y) in |- *.
       divide et impera.
       * quod est absurdum.
       * intro h.
         match &h with | f _ end.
         ex &f quodlibet.
-    + simpl Option.map, Option.unwrap.or in |- *.
+    + simpl (\map _ _), Option_functor, Option.map, Option.unwrap.or in |- *.
       let proof r := Menge.Ordered.Law.removal.membership &v &y &s.
       divide et impera.
       * intro h.
@@ -1720,7 +1723,7 @@ Proof.
   let proof b
     := List.Law.binding.membership (vertices &g)
         (fun (w : &K) .
-          List.map (Product.introduction w) (Menge.Ordered.convert.into.list (successors w &g)))
+          \map (Product.introduction w) (Menge.Ordered.convert.into.list (successors w &g)))
         (&u \product &v).
   divide et impera.
   - intro h.
@@ -4399,7 +4402,7 @@ Proof.
         match q with
         | List.Nil      => List.Nil
         | List.Cons x _ =>
-            List.map (fun (y : &K) . List.Cons y q)
+            \map (fun (y : &K) . List.Cons y q)
               (Menge.Ordered.convert.into.list (successors x &g))
         end)
       &p), &h |- d.
@@ -4444,6 +4447,9 @@ Proof.
     let proof listed
       := modus aequans (Menge.Ordered.Law.conversion.membership &y (successors &x &g)), &f.
     let proof mapped
+      : (&y :: &x :: &s)%list
+          \in \map (fun (z : &K) . List.Cons z (&x :: &s)%list)
+            (Menge.Ordered.convert.into.list (successors &x &g))
       := List.Law.mapping.preservation.membership (fun (z : &K) . List.Cons z (&x :: &s)%list) &y
           (Menge.Ordered.convert.into.list (successors &x &g)) &listed.
     ipso
@@ -4453,7 +4459,7 @@ Proof.
             match q with
             | List.Nil      => List.Nil
             | List.Cons x _ =>
-                List.map (fun (y : &K) . List.Cons y q)
+                \map (fun (y : &K) . List.Cons y q)
                   (Menge.Ordered.convert.into.list (successors x &g))
             end)
           (&y :: &x :: &s)%list),
@@ -5134,7 +5140,7 @@ Proof.
   match (layering.result &u &g) with | sound _ end.
   match (Map.Sorted.find &v (reached &u &g)) with | | p end |- f.
   - ex &e quodlibet.
-  - simpl Option.map in &e.
+  - simpl (\map _ _), Option_functor, Option.map in &e.
     let proof dp := Option.Law.some.injectivity &e.
     match (&sound &v &p &f) with | hp rest end.
     match &rest with | bp botp end.
@@ -5172,7 +5178,7 @@ Proof.
   match &rest with | least _ end.
   match (Map.Sorted.find &v (reached &u &g)) with | | p end |- f.
   - ex &e quodlibet.
-  - simpl Option.map in &e.
+  - simpl (\map _ _), Option_functor, Option.map in &e.
     let proof dp := Option.Law.some.injectivity &e.
     match (walking.backward &g &l &u &v &w &hl &ll) with | br rest' end.
     match &rest' with | hr botr end.
@@ -5687,7 +5693,7 @@ Proof.
   match (layering.result &u &g) with | sound _ end.
   match (Map.Sorted.find &v (reached &u &g)) with | | p end |- f.
   - ex &e quodlibet.
-  - simpl Option.map in &e.
+  - simpl (\map _ _), Option_functor, Option.map in &e.
     leibniz <- (Option.Law.some.injectivity &e) in |- *.
     match (&sound &v &p &f) with | hp rest end.
     match &rest with | bp botp end.
@@ -5709,7 +5715,7 @@ Proof.
   match &rest with | least _ end.
   match (Map.Sorted.find &v (reached &u &g)) with | | p end |- f.
   - ex &e quodlibet.
-  - simpl Option.map in &e.
+  - simpl (\map _ _), Option_functor, Option.map in &e.
     leibniz <- (Option.Law.some.injectivity &e) in |- *.
     match (walking.backward &g &l' &u &v &w &hl &ll) with | br rest' end.
     match &rest' with | hr botr end.
@@ -5740,7 +5746,7 @@ Proof.
     simpl path.shortest, distances in |- *.
     leibniz (Map.Sorted.Law.mapping.search stretch &v (reached &u &g)) in |- *.
     match (Map.Sorted.find &v (reached &u &g)) with | | p end.
-    - simpl Option.map in |- *.
+    - simpl (\map _ _), Option_functor, Option.map in |- *.
       divide et impera.
       + intro h.
         quod idem est.

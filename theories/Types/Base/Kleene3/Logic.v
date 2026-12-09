@@ -6,6 +6,7 @@ From Principia Require Import Core.All.
 From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Base.Kleene3.
 From Principia Require Import Types.Collection.List.
+From Principia Require Import Types.Typeclass.Functor.
 
 Module Kleene3. (* Kleene3 *)
 
@@ -297,7 +298,7 @@ Module De. (* Kleene3.Logic.Law.all.De *)
 
 (* Kleene3.Logic.Law.all.De.Morgan *)
 Parameter Morgan
-  : forall (l : List Kleene3), ! (all l) = any (List.map Kleene3.not l).
+  : forall (l : List Kleene3), ! (all l) = any (\map Kleene3.not l).
 
 End De. (* Kleene3.Logic.Law.all.De *)
 
@@ -305,14 +306,14 @@ End De. (* Kleene3.Logic.Law.all.De *)
 Parameter conversion
   : forall (l : List Bool),
       Kleene3.convert.from.bool (List.summation (\and) Bool.true (fun (b : Bool) . b) l)
-      = all (List.map Kleene3.convert.from.bool l).
+      = all (\map Kleene3.convert.from.bool l).
 
 Module information. (* Kleene3.Logic.Law.all.information *)
 
 (* Kleene3.Logic.Law.all.information.monotonicity *)
 Parameter monotonicity
   : forall {X : Type} (f : X -> Kleene3) (g : X -> Kleene3) (l : List X),
-      List.All (fun (x : X) . f x [= g x) l -> all (List.map f l) [= all (List.map g l).
+      List.All (fun (x : X) . f x [= g x) l -> all (\map f l) [= all (\map g l).
 
 End information. (* Kleene3.Logic.Law.all.information *)
 
@@ -345,7 +346,7 @@ Module De. (* Kleene3.Logic.Law.any.De *)
 
 (* Kleene3.Logic.Law.any.De.Morgan *)
 Parameter Morgan
-  : forall (l : List Kleene3), ! (any l) = all (List.map Kleene3.not l).
+  : forall (l : List Kleene3), ! (any l) = all (\map Kleene3.not l).
 
 End De. (* Kleene3.Logic.Law.any.De *)
 
@@ -353,14 +354,14 @@ End De. (* Kleene3.Logic.Law.any.De *)
 Parameter conversion
   : forall (l : List Bool),
       Kleene3.convert.from.bool (List.summation (\or) Bool.false (fun (b : Bool) . b) l)
-      = any (List.map Kleene3.convert.from.bool l).
+      = any (\map Kleene3.convert.from.bool l).
 
 Module information. (* Kleene3.Logic.Law.any.information *)
 
 (* Kleene3.Logic.Law.any.information.monotonicity *)
 Parameter monotonicity
   : forall {X : Type} (f : X -> Kleene3) (g : X -> Kleene3) (l : List X),
-      List.All (fun (x : X) . f x [= g x) l -> any (List.map f l) [= any (List.map g l).
+      List.All (fun (x : X) . f x [= g x) l -> any (\map f l) [= any (\map g l).
 
 End information. (* Kleene3.Logic.Law.any.information *)
 

@@ -257,7 +257,7 @@ Definition last := fun {A : Type} (l : List A) . head (reverse.fast l).
 (* List.initial *)
 (* [forall {A : Type}, List A -> Option (List A)] *)
 Definition initial := fun {A : Type} (l : List A) .
-  Option.map reverse.fast (tail (reverse.fast l)).
+  \map reverse.fast (tail (reverse.fast l)).
 
 (* [head] and [tail] in one answer: [None] on the empty list, else the
  * first element paired with the rest.
@@ -2672,7 +2672,7 @@ Module head. (* List.Law.popping.head *)
 
 (* List.Law.popping.head.projection *)
 Theorem projection
-  : forall {A : Type} (l : List A), Option.map \pi_1 (pop l) = head l.
+  : forall {A : Type} (l : List A), \map \pi_1 (pop l) = head l.
 Proof.
   intros A l.
   match l with | | a l' end; quod idem est.
@@ -2684,7 +2684,7 @@ Module tail. (* List.Law.popping.tail *)
 
 (* List.Law.popping.tail.projection *)
 Theorem projection
-  : forall {A : Type} (l : List A), Option.map \pi_2 (pop l) = tail l.
+  : forall {A : Type} (l : List A), \map \pi_2 (pop l) = tail l.
 Proof.
   intros A l.
   match l with | | a l' end; quod idem est.

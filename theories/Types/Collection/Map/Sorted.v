@@ -21,6 +21,7 @@ From Principia Require Import Types.Former.Product.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Container.
+From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Sized.
@@ -811,7 +812,7 @@ Proof.
   - lemma comm
       : Tree.Avl.split (fun (j : &K) . j) &a (Tree.Avl.map \pi_1 &u)
         = Product.map.both (Tree.Avl.map \pi_1)
-            (Product.map.both (Option.map \pi_1) (Tree.Avl.map \pi_1))
+            (Product.map.both ((\map) \pi_1) (Tree.Avl.map \pi_1))
             (Tree.Avl.split \pi_1 &a &u).
     {
       let proof facto
@@ -997,7 +998,7 @@ Proof.
       + lemma comm
         : Tree.Avl.split (fun (j : &K) . j) &a (Tree.Avl.map \pi_1 &u)
           = Product.map.both (Tree.Avl.map \pi_1)
-              (Product.map.both (Option.map \pi_1) (Tree.Avl.map \pi_1))
+              (Product.map.both ((\map) \pi_1) (Tree.Avl.map \pi_1))
               (Tree.Avl.split \pi_1 &a &u).
       {
         let proof facto
@@ -1114,7 +1115,7 @@ Proof.
   - lemma comm
       : Tree.Avl.split (fun (j : &K) . j) &c (Tree.Avl.map \pi_1 &u)
         = Product.map.both (Tree.Avl.map \pi_1)
-            (Product.map.both (Option.map \pi_1) (Tree.Avl.map \pi_1))
+            (Product.map.both ((\map) \pi_1) (Tree.Avl.map \pi_1))
             (Tree.Avl.split \pi_1 &c &u).
     {
       let proof facto
@@ -1299,7 +1300,7 @@ Proof.
       + lemma comm
         : Tree.Avl.split (fun (j : &K) . j) &c (Tree.Avl.map \pi_1 &u)
           = Product.map.both (Tree.Avl.map \pi_1)
-              (Product.map.both (Option.map \pi_1) (Tree.Avl.map \pi_1))
+              (Product.map.both ((\map) \pi_1) (Tree.Avl.map \pi_1))
               (Tree.Avl.split \pi_1 &c &u).
       {
         let proof facto
@@ -1656,7 +1657,7 @@ Definition size
 Definition keys
   := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
       (m : Sorted K V) .
-  List.map \pi_1 (convert.into.list m).
+  \map \pi_1 (convert.into.list m).
 
 (* The values in the order of their keys. *)
 (* Map.Sorted.values *)
@@ -1666,7 +1667,7 @@ Definition keys
 Definition values
   := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
       (m : Sorted K V) .
-  List.map \pi_2 (convert.into.list m).
+  \map \pi_2 (convert.into.list m).
 
 (* [f] applied to each key and its value in the order of the keys, the
  * accumulator first, as [List.fold.left] takes it.
@@ -2374,7 +2375,8 @@ Proof.
   simpl Tree.Avl.Ordered in &o.
   leibniz (Tree.Avl.Law.mapping.commutation.conversion.tree \pi_1 &t) in &o.
   let proof s
-    := Tree.Bst.Law.order.sortedness (Tree.Binary.map \pi_1 (Tree.Avl.convert.into.tree &t)) &o.
+    := Tree.Bst.Law.order.sortedness (\map \pi_1 (Tree.Avl.convert.into.tree &t)) &o.
+  simpl (\map _ _), Tree_Binary_functor in &s.
   leibniz (Tree.Binary.Law.conversion.mapping \pi_1 (Tree.Avl.convert.into.tree &t)) in &s.
   simpl convert.into.list, convert.into.avl in |- *.
   let proof facto
@@ -2491,7 +2493,7 @@ Theorem length
       List.length (keys m) = size m.
 Proof.
   intros K E lt O V m.
-  simpl keys in |- *.
+  simpl keys, (\map _ _), List_functor in |- *.
   leibniz (List.Law.mapping.preservation.length \pi_1 (convert.into.list &m)) in |- *.
   ipso (conversion.size &m).
 Qed.
@@ -2555,7 +2557,7 @@ Theorem length
       List.length (values m) = size m.
 Proof.
   intros K E lt O V m.
-  simpl values in |- *.
+  simpl values, (\map _ _), List_functor in |- *.
   leibniz (List.Law.mapping.preservation.length \pi_2 (convert.into.list &m)) in |- *.
   ipso (conversion.size &m).
 Qed.
@@ -2569,7 +2571,7 @@ Theorem search
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
       {W : Type}
       (f : V -> W) (k : K) (m : Sorted K V),
-      find k (map f m) = Option.map f (find k m).
+      find k (map f m) = \map f (find k m).
 Proof.
   intros K E lt O V W f k m.
   match &m with | introduction t p end.
@@ -2608,9 +2610,9 @@ Proof.
   intros K E lt O V W f m.
   match &m with | introduction t p end.
   simpl keys, map, convert.into.list, convert.into.avl in |- *.
-  euclid List.map \pi_1 (Tree.Binary.convert.into.list
+  euclid \map \pi_1 (Tree.Binary.convert.into.list
           (Tree.Avl.convert.into.tree (Tree.Avl.map (Product.map.second &f) &t)))
-    = Tree.Binary.convert.into.list (Tree.Binary.map \pi_1
+    = Tree.Binary.convert.into.list (\map \pi_1
           (Tree.Avl.convert.into.tree (Tree.Avl.map (Product.map.second &f) &t)))
         per Tree.Binary.Law.conversion.mapping
               \pi_1 (Tree.Avl.convert.into.tree (Tree.Avl.map (Product.map.second &f) &t))
@@ -2621,9 +2623,9 @@ Proof.
     = Tree.Binary.convert.into.list (Tree.Avl.convert.into.tree (Tree.Avl.map \pi_1 &t))
         per tree.mapping.projection &f &t
     = Tree.Binary.convert.into.list
-          (Tree.Binary.map \pi_1 (Tree.Avl.convert.into.tree &t))
+          (\map \pi_1 (Tree.Avl.convert.into.tree &t))
         per Tree.Avl.Law.mapping.commutation.conversion.tree \pi_1 &t
-    = List.map \pi_1 (Tree.Binary.convert.into.list (Tree.Avl.convert.into.tree &t))
+    = \map \pi_1 (Tree.Binary.convert.into.list (Tree.Avl.convert.into.tree &t))
         per Tree.Binary.Law.conversion.mapping \pi_1 (Tree.Avl.convert.into.tree &t).
 Qed.
 
@@ -2636,7 +2638,7 @@ Theorem values
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
       {W : Type}
       (f : V -> W) (m : Sorted K V),
-      values (map f m) = List.map f (values m).
+      values (map f m) = \map f (values m).
 Proof.
   intros K E lt O V W f m.
   match &m with | introduction t p end.
@@ -2652,12 +2654,12 @@ Proof.
     <- (Tree.Binary.Law.conversion.mapping
         \pi_2 (Tree.Avl.convert.into.tree (Tree.Avl.map (Product.map.second &f) &t))),
     <- (Tree.Binary.Law.conversion.mapping \pi_2 (Tree.Avl.convert.into.tree &t)),
+    <- (simpl (Tree.Avl.Law.mapping.commutation.conversion.tree
+        \pi_2 (Tree.Avl.map (Product.map.second &f) &t))),
+    <- (simpl (Tree.Avl.Law.mapping.commutation.conversion.tree \pi_2 &t)),
     <- (Tree.Binary.Law.conversion.mapping
-        &f (Tree.Binary.map \pi_2 (Tree.Avl.convert.into.tree &t))),
-    <- (Tree.Avl.Law.mapping.commutation.conversion.tree
-        \pi_2 (Tree.Avl.map (Product.map.second &f) &t)),
-    <- (Tree.Avl.Law.mapping.commutation.conversion.tree \pi_2 &t),
-    <- (Tree.Avl.Law.mapping.commutation.conversion.tree &f (Tree.Avl.map \pi_2 &t)),
+        &f (Tree.Avl.convert.into.tree (Tree.Avl.map \pi_2 &t))),
+    <- (simpl (Tree.Avl.Law.mapping.commutation.conversion.tree &f (Tree.Avl.map \pi_2 &t))),
     (Tree.Avl.Law.mapping.composition (Product.map.second &f) \pi_2 &t),
     (Tree.Avl.Law.mapping.composition \pi_2 &f &t),
     (Tree.Avl.Law.mapping.extensionality
@@ -2672,13 +2674,13 @@ Theorem conversion
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
       {W : Type}
       (f : V -> W) (m : Sorted K V),
-      convert.into.list (map f m) = List.map (Product.map.second f) (convert.into.list m).
+      convert.into.list (map f m) = \map (Product.map.second f) (convert.into.list m).
 Proof.
   intros K E lt O V W f m.
   match &m with | introduction t p end.
   simpl map, convert.into.list, convert.into.avl in |- *.
   leibniz
-    (Tree.Avl.Law.mapping.commutation.conversion.tree (Product.map.second &f) &t),
+    (simpl (Tree.Avl.Law.mapping.commutation.conversion.tree (Product.map.second &f) &t)),
     (Tree.Binary.Law.conversion.mapping (Product.map.second &f) (Tree.Avl.convert.into.tree &t))
     in |- *.
   quod idem est.

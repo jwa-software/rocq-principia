@@ -16,6 +16,7 @@ From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
@@ -853,7 +854,7 @@ Qed.
 Theorem division
   : forall (x : T) (y : T) (d : Nat.Fast),
       convert.into.nat0.fast y = Nat0.Fast.Positive d
-      -> Option.map convert.into.nat0.fast (x /. y)%unsigned = Some (x /. d)%nat0_fast.
+      -> \map convert.into.nat0.fast (x /. y)%unsigned = Some (x /. d)%nat0_fast.
 Proof.
   intros x y d e.
   lemma below : ((x /. &d) < modulus)%nat0_fast.
@@ -869,7 +870,7 @@ Proof.
   }
   simpl divide in |- *.
   leibniz &e in |- *.
-  simpl Option.map in |- *.
+  simpl (\map _ _), Option_functor, Option.map in |- *.
   leibniz
     (conversion.reduction (x /. &d)%nat0_fast),
     (Modular.Law.remainder.identity (x /. &d)%nat0_fast modulus &below)
@@ -881,7 +882,7 @@ Qed.
 Theorem modulo
   : forall (x : T) (y : T) (d : Nat.Fast),
       convert.into.nat0.fast y = Nat0.Fast.Positive d
-      -> Option.map convert.into.nat0.fast (x %. y)%unsigned = Some (x %. d)%nat0_fast.
+      -> \map convert.into.nat0.fast (x %. y)%unsigned = Some (x %. d)%nat0_fast.
 Proof.
   intros x y d e.
   lemma below : ((x %. &d) < modulus)%nat0_fast.
@@ -896,7 +897,7 @@ Proof.
   }
   simpl modulo in |- *.
   leibniz &e in |- *.
-  simpl Option.map in |- *.
+  simpl (\map _ _), Option_functor, Option.map in |- *.
   leibniz
     (conversion.reduction (x %. &d)%nat0_fast),
     (Modular.Law.remainder.identity (x %. &d)%nat0_fast modulus &below)
@@ -1839,11 +1840,11 @@ Proof.
     ex &eq quodlibet.
   - let proof dq := conversion.division &x &y &d &e.
     leibniz &eq in &dq.
-    simpl Option.map in &dq.
+    simpl (\map _ _), Option_functor, Option.map in &dq.
     let proof quotient := Option.Law.some.injectivity &dq.
     let proof dr := conversion.modulo &x &y &d &e.
     leibniz &er in &dr.
-    simpl Option.map in &dr.
+    simpl (\map _ _), Option_functor, Option.map in &dr.
     let proof remainder := Option.Law.some.injectivity &dr.
     lemma absorbed
       : forall (a : Nat0.Fast) (b : Nat0.Fast) (m : Nat.Fast),

@@ -14,6 +14,7 @@ From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
+From Principia Require Import Types.Typeclass.Functor.
 
 Module Word. (* Word *)
 
@@ -234,7 +235,7 @@ Qed.
 (* Word.W8.Width.Law.conversion.bytes.zero *)
 Theorem zero
   : forall (e : Endian) (x : T),
-      convert.into.bytes e Zero = List.map (fun (b : Byte) . Byte.Zero) (convert.into.bytes e x).
+      convert.into.bytes e Zero = \map (fun (b : Byte) . Byte.Zero) (convert.into.bytes e x).
 Proof.
   intros e x.
   quod idem est.
@@ -243,7 +244,7 @@ Qed.
 (* Word.W8.Width.Law.conversion.bytes.NOT *)
 Theorem NOT
   : forall (e : Endian) (x : T),
-      convert.into.bytes e (not x) = List.map Byte.not (convert.into.bytes e x).
+      convert.into.bytes e (not x) = \map Byte.not (convert.into.bytes e x).
 Proof.
   intros e x.
   quod idem est.
