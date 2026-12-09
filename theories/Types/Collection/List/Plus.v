@@ -700,7 +700,9 @@ Proof.
     + intros y e.
       match &y with | b | b y' end; try? [quod est absurdum].
       simpl in &e.
-      let proof ra : Comparable.equal_to &a &b = true <-> &a = &b := Comparable.reflection &a &b.
+      let proof ra
+        : Comparable.equal_to &a &b = true <-> &a = &b
+        := Comparable.reflection &a &b.
       leibniz (modus aequans &ra, &e) in |- *.
       quod idem est.
     + intros y e.
@@ -708,16 +710,22 @@ Proof.
       simpl in &e.
       modus aequans (Bool.Law.conjunction.truth.specification _ _), &e |- s.
       match &s with | ea er end.
-      let proof ra : Comparable.equal_to &a &b = true <-> &a = &b := Comparable.reflection &a &b.
+      let proof ra
+        : Comparable.equal_to &a &b = true <-> &a = &b
+        := Comparable.reflection &a &b.
       leibniz (modus aequans &ra, &ea), (&IH &y' &er) in |- *.
       quod idem est.
   - intro e.
     leibniz <- &e in |- *.
     rm &e.
     match &x with | One a | Cons a (x' by IH) end per Plus.induction.
-    + let proof ra : Comparable.equal_to &a &a = true <-> &a = &a := Comparable.reflection &a &a.
+    + let proof ra
+        : Comparable.equal_to &a &a = true <-> &a = &a
+        := Comparable.reflection &a &a.
       ipso (modus aequans &ra, (Identity.reflexivity &a)).
-    + let proof ra : Comparable.equal_to &a &a = true <-> &a = &a := Comparable.reflection &a &a.
+    + let proof ra
+        : Comparable.equal_to &a &a = true <-> &a = &a
+        := Comparable.reflection &a &a.
       let proof ta := modus aequans &ra, (Identity.reflexivity &a).
       let proof parts := conjoin &ta, &IH.
       modus aequans

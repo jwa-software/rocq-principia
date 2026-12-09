@@ -1684,8 +1684,8 @@ Proof.
     mutatis mutandis in |- *.
     ipso (Nat0.Law.division.dividend.reconstruction _ _).
   }
-  let proof spread :=
-    appending_decomposition
+  let proof spread
+    := appending_decomposition
       &r (&r /. &k)%nat0_fast (Nat0.Fast.Positive &k) (&r %. &k)%nat0_fast &x &decomposed.
   lemma remainder : (&r %. &k < Nat0.Fast.Positive &k)%nat0_fast.
   {
@@ -1806,8 +1806,8 @@ Theorem propagation
         = n %. (k * modulus)%nat_fast)%nat0_fast.
 Proof.
   intros n k.
-  let proof facto :=
-    appending.reduction
+  let proof facto
+    := appending.reduction
       (\pi_2 (split.nat0.fast &n)) &k (\pi_1 (split.nat0.fast &n)).
   leibniz (split_recomposition &n) in &facto.
   ipso &facto.

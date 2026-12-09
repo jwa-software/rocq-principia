@@ -478,7 +478,8 @@ Proof.
       match &y with | y0 y1 end.
       match &y1 with | y2 y3 end.
       match &y3 with | y4 y5 end.
-      let proof ba : (&bn ** &am)%imp_pointer &s &h
+      let proof ba
+        : (&bn ** &am)%imp_pointer &s &h
         := Exists.introduction &h1
             (Exists.introduction &h2 (conjoin &j, (conjoin &e, (conjoin &x1, &y5)))).
       let proof ab := Imp.Pointer.Assertion.Law.conjunction.separating.commutativity &bn &am &s &h &ba.
@@ -512,7 +513,9 @@ Proof.
       match &g1 with | g2 g3 end.
       match &g3 with | g4 g5 end.
       match &g5 with | g6 g7 end.
-      let proof none : forall (z : Nat0), Falsum -> Falsum := fun (z : Nat0) (q : Falsum) . q.
+      let proof none
+        : forall (z : Nat0), Falsum -> Falsum
+        := fun (z : Nat0) (q : Falsum) . q.
       ipso (conjoin (trans (symm (&f 0%n0 (&none 0%n0))), &g0),
               (conjoin (trans (symm (&f 1%n0 (&none 1%n0))), &g2),
                 (conjoin (trans (symm (&f 2%n0 (&none 2%n0))), &g4),
@@ -574,7 +577,8 @@ Proof.
         leibniz <- &y0, <- &y6 in |- *.
         ipso &x.
       }
-      let proof ab : (&an ** &bn)%imp_pointer &s &h
+      let proof ab
+        : (&an ** &bn)%imp_pointer &s &h
         := Exists.introduction &h1
             (Exists.introduction &h2 (conjoin &j, (conjoin &e, (conjoin &x', &y7)))).
       ipso (conjoin &y0, (conjoin &y2, (conjoin &y4, (conjoin &y6, &ab)))).
@@ -606,7 +610,9 @@ Proof.
       match &g1 with | g2 g3 end.
       match &g3 with | g4 g5 end.
       match &g5 with | g6 g7 end.
-      let proof none : forall (z : Nat0), Falsum -> Falsum := fun (z : Nat0) (q : Falsum) . q.
+      let proof none
+        : forall (z : Nat0), Falsum -> Falsum
+        := fun (z : Nat0) (q : Falsum) . q.
       ipso (conjoin (trans (symm (&f 0%n0 (&none 0%n0))), &g0),
               (conjoin (trans (symm (&f 1%n0 (&none 1%n0))), &g2),
                 (conjoin (trans (symm (&f 2%n0 (&none 2%n0))), &g4),
@@ -669,7 +675,8 @@ Proof.
         leibniz <- &y2, <- &y4 in |- *.
         ipso &x.
       }
-      let proof ba : (&bm ** &an)%imp_pointer &s &h
+      let proof ba
+        : (&bm ** &an)%imp_pointer &s &h
         := Exists.introduction &h1
             (Exists.introduction &h2 (conjoin &j, (conjoin &e, (conjoin &x', &y7)))).
       ipso (Imp.Pointer.Assertion.Law.conjunction.separating.commutativity &bm &an &s &h &ba).

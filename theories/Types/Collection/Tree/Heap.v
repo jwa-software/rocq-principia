@@ -190,7 +190,8 @@ Theorem counting
         + (List.count p (a :: []) + List.count p (convert.into.list r)).
 Proof.
   intros A p l a r k.
-  let proof e : convert.into.list (Node &l &a &r &k)
+  let proof e
+    : convert.into.list (Node &l &a &r &k)
                   = convert.into.list &l ++ (&a :: []) ++ convert.into.list &r
     := Identity.reflexivity _.
   leibniz &e in |- *.
@@ -541,7 +542,8 @@ Proof.
       match &q2'' with | sl2 sr2 end.
       match (&le &a1 &a2) with | | end |- c.
       * leibniz (merging.left.specification &le &l1 &a1 &r1 &k1 &l2 &a2 &r2 &k2 &c) in |- *.
-        let proof b2 : All (fun (b : &A) . &le &a1 b = true) (Node &l2 &a2 &r2 &k2)
+        let proof b2
+          : All (fun (b : &A) . &le &a1 b = true) (Node &l2 &a2 &r2 &k2)
           := Tree.Heap.Law.quantification.all.monotonicity
               (fun (b : &A) (t : &le &a2 b = true) . &transitive &a1 &a2 b &c t) &m2.
         let proof facto
@@ -557,7 +559,8 @@ Proof.
           + ipso &t.
         }
         leibniz (merging.right.specification &le &l1 &a1 &r1 &k1 &l2 &a2 &r2 &k2 &c) in |- *.
-        let proof b1 : All (fun (b : &A) . &le &a2 b = true) (Node &l1 &a1 &r1 &k1)
+        let proof b1
+          : All (fun (b : &A) . &le &a2 b = true) (Node &l1 &a1 &r1 &k1)
           := Tree.Heap.Law.quantification.all.monotonicity
               (fun (b : &A) (t : &le &a1 b = true) . &transitive &a2 &a1 b &d t) &m1.
         let proof facto
@@ -616,7 +619,8 @@ Proof.
     + leibniz (merging.right.identity &le (Node &l1 &a1 &r1 &k1)) in |- *.
       match (Nat0.Fast.Law.addition.identity (List.count &p (convert.into.list (Node &l1 &a1 &r1 &k1))))
         with | _ z end.
-      let proof e : List.count &p (convert.into.list (@Leaf &A)) = Nat0.Fast.Zero
+      let proof e
+        : List.count &p (convert.into.list (@Leaf &A)) = Nat0.Fast.Zero
         := Identity.reflexivity _.
       leibniz &e, &z in |- *.
       quod idem est.
@@ -701,9 +705,11 @@ Proof.
   intros A le p a h.
   simpl push in |- *.
   leibniz (merging.counting &le &p (node Leaf &a Leaf) &h) in |- *.
-  let proof e : convert.into.list (node Leaf &a Leaf) = &a :: []
+  let proof e
+    : convert.into.list (node Leaf &a Leaf) = &a :: []
     := Identity.reflexivity _.
-  let proof f : &a :: convert.into.list &h = (&a :: []) ++ convert.into.list &h
+  let proof f
+    : &a :: convert.into.list &h = (&a :: []) ++ convert.into.list &h
     := Identity.reflexivity _.
   leibniz &e, &f in |- *.
   leibniz (List.Law.counting.additivity.over.concatenation &p (&a :: []) (convert.into.list &h))
@@ -788,7 +794,8 @@ Proof.
   match (Product.Law.introduction.injectivity &f) with | ba g end.
   leibniz <- &g, <- &ba in |- *.
   leibniz (Tree.Heap.Law.conversion.counting &p &l &b &r &k) in |- *.
-  let proof d : &b :: convert.into.list (merge &le &l &r)
+  let proof d
+    : &b :: convert.into.list (merge &le &l &r)
                   = (&b :: []) ++ convert.into.list (merge &le &l &r)
     := Identity.reflexivity _.
   leibniz &d in |- *.

@@ -2588,7 +2588,9 @@ Example types_collection_all_delivers_multiset_sorted_membership_notation
 Proof.
   simpl Container.Contains, Multiset_Sorted_container, Multiset.Sorted.Contains in |- *.
   intro e.
-  let proof f : 1%nat0_fast = 0%nat0_fast := &e.
+  let proof f
+    : 1%nat0_fast = 0%nat0_fast
+    := &e.
   ex &f quodlibet.
 Qed.
 

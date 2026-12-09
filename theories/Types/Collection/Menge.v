@@ -809,9 +809,12 @@ Proof.
       intro a.
       simpl (~ _) in |- *.
       intro c.
-      let proof found : Tree.Avl.test.member &a &t = true
+      let proof found
+        : Tree.Avl.test.member &a &t = true
         := modus aequans (Tree.Avl.Law.search.specification &a &t &o), &c.
-      let proof absent : Tree.Avl.test.member &a &t = false := &none &a.
+      let proof absent
+        : Tree.Avl.test.member &a &t = false
+        := &none &a.
       leibniz &absent in &found.
       ex &found quodlibet.
     }
@@ -902,9 +905,12 @@ Proof.
       intro a.
       simpl (~ _) in |- *.
       intro c.
-      let proof found : Tree.Avl.test.member &a &t = true
+      let proof found
+        : Tree.Avl.test.member &a &t = true
         := modus aequans (Tree.Avl.Law.search.specification &a &t &o), &c.
-      let proof absent : Tree.Avl.test.member &a &t = false := &none &a.
+      let proof absent
+        : Tree.Avl.test.member &a &t = false
+        := &none &a.
       leibniz &absent in &found.
       ex &found quodlibet.
     }
@@ -1049,9 +1055,12 @@ Proof.
       intros c cc g.
       simpl (~ _) in |- *.
       intro r.
-      let proof fc : Tree.Avl.test.member &c &t = true
+      let proof fc
+        : Tree.Avl.test.member &c &t = true
         := modus aequans (Tree.Avl.Law.search.specification &c &t &o), &cc.
-      let proof none : Tree.Avl.test.member &c &t = false := &absent &c &g &r.
+      let proof none
+        : Tree.Avl.test.member &c &t = false
+        := &absent &c &g &r.
       leibniz &none in &fc.
       ex &fc quodlibet.
     }
@@ -1148,9 +1157,12 @@ Proof.
       intros c cc g.
       simpl (~ _) in |- *.
       intro r.
-      let proof fc : Tree.Avl.test.member &c &t = true
+      let proof fc
+        : Tree.Avl.test.member &c &t = true
         := modus aequans (Tree.Avl.Law.search.specification &c &t &o), &cc.
-      let proof none : Tree.Avl.test.member &c &t = false := &absent &c &g &r.
+      let proof none
+        : Tree.Avl.test.member &c &t = false
+        := &absent &c &g &r.
       leibniz &none in &fc.
       ex &fc quodlibet.
     }

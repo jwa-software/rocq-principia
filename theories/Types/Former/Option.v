@@ -316,7 +316,9 @@ Proof.
   - divide et impera; intro e; quod idem est.
   - divide et impera; intro e; ex &e quodlibet.
   - divide et impera; intro e; ex &e quodlibet.
-  - let proof r : Comparable.equal_to &a &b = true <-> &a = &b := Comparable.reflection &a &b.
+  - let proof r
+      : Comparable.equal_to &a &b = true <-> &a = &b
+      := Comparable.reflection &a &b.
     divide et impera.
     + intro e.
       leibniz (modus aequans &r, &e) in |- *.

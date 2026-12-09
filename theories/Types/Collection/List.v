@@ -1652,7 +1652,8 @@ Proof.
   leibniz (folding.left.reversal (fun (r : List &A) (a : &A) . a :: r) [] &l) in |- *.
   simpl in |- *.
   (* The folded function is [Cons] behind a [fun], and the stated type equates the two. *)
-  let proof c : fold.right (fun (a : &A) (r : List &A) . a :: r) [] (reverse &l)
+  let proof c
+    : fold.right (fun (a : &A) (r : List &A) . a :: r) [] (reverse &l)
                   = reverse &l ++ []
     := symm (concatenation.catamorphism (reverse &l) []).
   leibniz &c in |- *.
@@ -3507,7 +3508,9 @@ Proof.
               (fun (c : &A) (e : &le &a c = true) . &transitive &b &a c &ba e) &am.
         ipso facto.
       }
-      let proof bam : All (fun (c : &A) . &le &b c = true) (&a :: &m) := conjoin &ba, &bm.
+      let proof bam
+        : All (fun (c : &A) . &le &b c = true) (&a :: &m)
+        := conjoin &ba, &bm.
       let proof facto
         := quantification.all.backward.distributivity.over.concatenation (conjoin &bl, &bam).
       ipso facto.
@@ -3649,7 +3652,8 @@ Proof.
           let proof c2 := modus aequans (&same x), &c1.
           simpl in &c2.
           match &c2 with | e | c3 end.
-          + let proof ax : &lt &a x = true
+          + let proof ax
+              : &lt &a x = true
               := quantification.all.forward.specification &a1 x &c.
             leibniz &e, <- &ab in &ax.
             leibniz (&irreflexive &a) in &ax.
@@ -3664,7 +3668,8 @@ Proof.
           let proof c2 := modus aequans (&same x), &c1.
           simpl in &c2.
           match &c2 with | e | c3 end.
-          + let proof bx : &lt &b x = true
+          + let proof bx
+              : &lt &b x = true
               := quantification.all.forward.specification &b2 x &c.
             leibniz &e, &ab in &bx.
             leibniz (&irreflexive &b) in &bx.
@@ -4688,7 +4693,9 @@ Proof.
   match (Closure.Reflexive.Law.totality &start &stop) with | below | above end.
   - lemma reach : &start + Nat0.Fast.sub.saturating &stop &start = &stop.
     {
-      let proof le : &start <= &stop := &below.
+      let proof le
+        : &start <= &stop
+        := &below.
       mutatis mutandis in &le |- *.
       ipso (Nat0.Law.subtraction.saturating.specification &le).
     }
@@ -4696,7 +4703,9 @@ Proof.
     ipso &w.
   - lemma empty : Nat0.Fast.sub.saturating &stop &start = 0.
     {
-      let proof le : &stop <= &start := &above.
+      let proof le
+        : &stop <= &start
+        := &above.
       mutatis mutandis in &le |- *.
       ipso (Nat0.Law.subtraction.saturating.truncation &le).
     }
@@ -5332,7 +5341,9 @@ Proof.
     + intro e.
       lemma same : &a = &b.
       {
-        let proof s : &b = &a := Option.Law.some.injectivity e.
+        let proof s
+          : &b = &a
+          := Option.Law.some.injectivity e.
         leibniz &s in |- *.
         quod idem est.
       }

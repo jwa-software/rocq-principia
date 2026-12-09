@@ -332,7 +332,9 @@ Proof.
               (Tree.Binary.Law.quantification.all.specification (fun (x : &A) . &lt &b x) &r),
               &above
               |- each.
-            let proof ba : &lt &b &a := &each &a &m.
+            let proof ba
+              : &lt &b &a
+              := &each &a &m.
             ex (Order.Partial.Strict.Law.asymmetry &a &b &ab &ba) quodlibet.
     (* [a] is [b]: it is found at this node. *)
     + modus aequans (Ordered.Law.comparison.equality.specification &a &b), &c |- e.
@@ -355,7 +357,9 @@ Proof.
           (Tree.Binary.Law.quantification.all.specification (fun (x : &A) . &lt x &b) &l),
           &below
           |- each.
-          let proof ab : &lt &a &b := &each &a &m.
+          let proof ab
+            : &lt &a &b
+            := &each &a &m.
           ex (Order.Partial.Strict.Law.asymmetry &a &b &ab &ba) quodlibet.
         --
           match &h' with | e | m end.
@@ -689,7 +693,9 @@ Proof.
       modus aequans
         (Tree.Binary.Law.quantification.all.specification (fun (b : &A) . &lt b &a) &l), &below
         |- each.
-      let proof ma : &lt &m' &a := &each &m' &inside.
+      let proof ma
+        : &lt &m' &a
+        := &each &m' &inside.
       lemma beyond : Tree.Binary.All (fun (b : &A) . &lt &m' b) &r.
       {
         let proof facto
@@ -809,7 +815,9 @@ Proof.
     modus aequans
       (Tree.Binary.Law.quantification.all.specification (fun (x : &A) . &lt &b x) &r), &above
       |- each.
-    let proof bm : &lt &b &m := &each &m &inside.
+    let proof bm
+      : &lt &b &m
+      := &each &m &inside.
     lemma smaller : Tree.Binary.All (fun (x : &A) . &lt x &m) &l.
     {
       let proof facto
@@ -884,7 +892,9 @@ Proof.
             {
               simpl (~ _) in |- *.
               intro ba.
-              let proof cb : &lt &c &b := &over &b &m.
+              let proof cb
+                : &lt &c &b
+                := &over &b &m.
               leibniz &ba in &cb.
               ex (Order.Partial.Strict.Law.asymmetry &a &c &ac &cb) quodlibet.
             }
@@ -908,7 +918,9 @@ Proof.
           {
             simpl (~ _) in |- *.
             intro ba.
-            let proof bc : &lt &b &c := &under &b &m.
+            let proof bc
+              : &lt &b &c
+              := &under &b &m.
             leibniz &ba in &bc.
             leibniz &ac in &bc.
             ex (Ordered.irreflexivity &c &bc) quodlibet.
@@ -919,7 +931,9 @@ Proof.
           {
             simpl (~ _) in |- *.
             intro ba.
-            let proof cb : &lt &c &b := &over &b &m.
+            let proof cb
+              : &lt &c &b
+              := &over &b &m.
             leibniz &ba in &cb.
             leibniz &ac in &cb.
             ex (Ordered.irreflexivity &c &cb) quodlibet.
@@ -947,7 +961,9 @@ Proof.
           {
             simpl (~ _) in |- *.
             intro ba.
-            let proof bc : &lt &b &c := &under &b &m.
+            let proof bc
+              : &lt &b &c
+              := &under &b &m.
             leibniz &ba in &bc.
             ex (Order.Partial.Strict.Law.asymmetry &a &c &bc &ca) quodlibet.
           }

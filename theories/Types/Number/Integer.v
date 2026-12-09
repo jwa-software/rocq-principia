@@ -916,7 +916,9 @@ Proof.
     leibniz (difference.nat0.right.inversion.addition q c) in |- *.
     quod idem est.
   - leibniz (Nat0.Law.addition.commutativity c Nat0.Zero) in h.
-    let proof h : (p + d)%n0 = c := &h.
+    let proof h
+      : (p + d)%n0 = c
+      := &h.
     symm in h.
     leibniz h in |- *.
     leibniz (difference.nat0.left.inversion.addition p d) in |- *.
@@ -1261,7 +1263,9 @@ Theorem subtraction
   : forall (m : Integer) (n : Integer), (m - n) + n = m.
 Proof.
   intros m n.
-  let proof s : &m - &n = &m + negate &n := refl _.
+  let proof s
+    : &m - &n = &m + negate &n
+    := refl _.
   leibniz &s in |- *.
   leibniz (addition.associativity &m (negate &n) &n) in |- *.
   leibniz (addition.left.inverse &n) in |- *.
@@ -2915,8 +2919,8 @@ Proof.
   }
   lemma next : (q1 * (+ d)) + (+ d) <= q2 * (+ d).
   {
-    let proof scaled :=
-      multiplication.left.order.monotonicity (+ &d) _ _
+    let proof scaled
+      := multiplication.left.order.monotonicity (+ &d) _ _
         (order.embedding.nonnegativity (Nat0.Positive &d))
         (modus aequans (order.incrementation.specification &q1 &q2), &h).
     leibniz
@@ -2928,8 +2932,8 @@ Proof.
   }
   lemma last : q2 * (+ d) <= (q2 * (+ d)) + convert.from.nat0 r2.
   {
-    let proof grown :=
-      addition.order.monotonicity (&q2 * (+ &d)) _ _ (order.embedding.nonnegativity &r2).
+    let proof grown
+      := addition.order.monotonicity (&q2 * (+ &d)) _ _ (order.embedding.nonnegativity &r2).
     leibniz (addition.right.identity (&q2 * (+ &d))) in &grown.
     ipso &grown.
   }
@@ -2950,14 +2954,14 @@ Proof.
     match (order.strict.trichotomy (divide.floored &x &d) &q) : Disjunction with
     | introduction_left smaller | introduction_right rest
     end.
-    - let proof gap :=
-        quotient_separation &d _ (modulo.floored &x &d) &q &r &smaller &b0.
+    - let proof gap
+        := quotient_separation &d _ (modulo.floored &x &d) &q &r &smaller &b0.
       leibniz &e0, &e in &gap.
       ex (order.strict.irreflexivity _ &gap) quodlibet.
     - match &rest : Disjunction with | introduction_left same | introduction_right greater end.
       + ipso &same.
-      + let proof gap :=
-          quotient_separation &d &q &r _ (modulo.floored &x &d) &greater &b.
+      + let proof gap
+          := quotient_separation &d &q &r _ (modulo.floored &x &d) &greater &b.
         leibniz &e0, &e in &gap.
         ex (order.strict.irreflexivity _ &gap) quodlibet.
   }
@@ -3054,8 +3058,11 @@ Proof.
     ipso (multiplication.magnitude d k).
   - intro h.
     match d with | p | | p end.
-    + let proof x : (n /. p) * (+ p) = n := division.exactness n p h.
-      let proof flip : (- p) * (n /. p) = negate ((+ p) * (n /. p))
+    + let proof x
+        : (n /. p) * (+ p) = n
+        := division.exactness n p h.
+      let proof flip
+        : (- p) * (n /. p) = negate ((+ p) * (n /. p))
         := multiplication.left.negation (+ p) (n /. p).
       simpl Divides in |- *.
       exists (negate (n /. p)).
@@ -3072,7 +3079,9 @@ Proof.
         exists 0.
         quod idem est.
       * ex hk quodlibet.
-    + let proof x : (n /. p) * (+ p) = n := division.exactness n p h.
+    + let proof x
+        : (n /. p) * (+ p) = n
+        := division.exactness n p h.
       simpl Divides in |- *.
       exists (n /. p).
       leibniz (multiplication.commutativity (+ p) (n /. p)) in |- *.

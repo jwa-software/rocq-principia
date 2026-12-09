@@ -664,7 +664,9 @@ Proof.
         --
           match &d' with | eb | cr end.
           ++
-            let proof ek : &k = &bk := congru \pi_1, &eb.
+            let proof ek
+              : &k = &bk
+              := congru \pi_1, &eb.
             leibniz &ek in &lk.
             ex (Ordered.irreflexivity &bk &lk) quodlibet.
           ++
@@ -693,7 +695,9 @@ Proof.
         --
           match &d' with | eb | cr end.
           ++
-            let proof ev : &v = &bv := congru \pi_2, &eb.
+            let proof ev
+              : &v = &bv
+              := congru \pi_2, &eb.
             leibniz &ev in |- *.
             quod idem est.
           ++
@@ -719,7 +723,9 @@ Proof.
         --
           match &d' with | eb | cr end.
           ++
-            let proof ek : &k = &bk := congru \pi_1, &eb.
+            let proof ek
+              : &k = &bk
+              := congru \pi_1, &eb.
             leibniz &ek in &gk.
             ex (Ordered.irreflexivity &bk &gk) quodlibet.
           ++ ipso (modus aequans (&IHr &or), &cr).
@@ -1874,7 +1880,9 @@ Theorem retrieval
 Proof.
   intros K E V lt O k v m.
   match &m with | introduction t p end.
-  let proof o : Tree.Avl.Ordered &lt (Tree.Avl.map \pi_1 &t) := order (Map.Sorted.introduction &t &p).
+  let proof o
+    : Tree.Avl.Ordered &lt (Tree.Avl.map \pi_1 &t)
+    := order (Map.Sorted.introduction &t &p).
   let proof o'
     : Tree.Avl.Ordered &lt (Tree.Avl.map \pi_1 (tree.insert &k &v &t))
     := order (insert &k &v (Map.Sorted.introduction &t &p)).
@@ -1895,7 +1903,9 @@ Theorem independence
 Proof.
   intros K E V lt O j k v m ne.
   match &m with | introduction t p end.
-  let proof o : Tree.Avl.Ordered &lt (Tree.Avl.map \pi_1 &t) := order (Map.Sorted.introduction &t &p).
+  let proof o
+    : Tree.Avl.Ordered &lt (Tree.Avl.map \pi_1 &t)
+    := order (Map.Sorted.introduction &t &p).
   let proof o'
     : Tree.Avl.Ordered &lt (Tree.Avl.map \pi_1 (tree.insert &k &v &t))
     := order (insert &k &v (Map.Sorted.introduction &t &p)).
@@ -2141,7 +2151,8 @@ Proof.
         intro u.
         simpl (~ _) in |- *.
         intro cu.
-        let proof b : Ordered.less_than &j &j = true
+        let proof b
+          : Ordered.less_than &j &j = true
           := List.Law.quantification.all.forward.specification &below (&j \product u) &cu.
         let proof r := modus aequans (Ordered.reflection &j &j), &b.
         ex (Ordered.irreflexivity &j &r) quodlibet.
@@ -2168,7 +2179,9 @@ Theorem absence
 Proof.
   intros K E V lt O k m.
   match &m with | introduction t p end.
-  let proof o : Tree.Avl.Ordered &lt (Tree.Avl.map \pi_1 &t) := order (Map.Sorted.introduction &t &p).
+  let proof o
+    : Tree.Avl.Ordered &lt (Tree.Avl.map \pi_1 &t)
+    := order (Map.Sorted.introduction &t &p).
   let proof o'
     : Tree.Avl.Ordered &lt (Tree.Avl.map \pi_1 (tree.remove &k &t))
     := order (remove &k (Map.Sorted.introduction &t &p)).
@@ -2189,7 +2202,9 @@ Theorem independence
 Proof.
   intros K E V lt O j k m ne.
   match &m with | introduction t p end.
-  let proof o : Tree.Avl.Ordered &lt (Tree.Avl.map \pi_1 &t) := order (Map.Sorted.introduction &t &p).
+  let proof o
+    : Tree.Avl.Ordered &lt (Tree.Avl.map \pi_1 &t)
+    := order (Map.Sorted.introduction &t &p).
   let proof o'
     : Tree.Avl.Ordered &lt (Tree.Avl.map \pi_1 (tree.remove &k &t))
     := order (remove &k (Map.Sorted.introduction &t &p)).
@@ -2353,7 +2368,9 @@ Theorem order
 Proof.
   intros K E V lt O m.
   match &m with | introduction t p end.
-  let proof o : Tree.Avl.Ordered &lt (Tree.Avl.map \pi_1 &t) := order (Map.Sorted.introduction &t &p).
+  let proof o
+    : Tree.Avl.Ordered &lt (Tree.Avl.map \pi_1 &t)
+    := order (Map.Sorted.introduction &t &p).
   simpl Tree.Avl.Ordered in &o.
   leibniz (Tree.Avl.Law.mapping.commutation.conversion.tree \pi_1 &t) in &o.
   let proof s
@@ -2895,7 +2912,8 @@ Proof.
     simpl (~ _) in |- *.
     intro c.
     match &b with | introduction j w end.
-    let proof found : find &j &m = Some &w
+    let proof found
+      : find &j &m = Some &w
       := modus aequans (&search &j &w), &c.
     leibniz (&none &j) in &found.
     ex &found quodlibet.
@@ -3120,7 +3138,8 @@ Proof.
       match &b with | introduction j w end.
       simpl (~ _) in |- *.
       intro r.
-      let proof fj : find &j &m = Some &w
+      let proof fj
+        : find &j &m = Some &w
         := modus aequans (&search &j &w), &cb.
       leibniz (&absent &j &g &r) in &fj.
       ex &fj quodlibet.
@@ -3211,7 +3230,8 @@ Proof.
       match &b with | introduction j w end.
       simpl (~ _) in |- *.
       intro r.
-      let proof fj : find &j &m = Some &w
+      let proof fj
+        : find &j &m = Some &w
         := modus aequans (&search &j &w), &cb.
       leibniz (&absent &j &g &r) in &fj.
       ex &fj quodlibet.
@@ -3315,7 +3335,8 @@ Proof.
           intro z.
           simpl (~ _) in |- *.
           intro cz.
-          let proof b : Ordered.less_than &j &j = true
+          let proof b
+            : Ordered.less_than &j &j = true
             := List.Law.quantification.all.forward.specification &below (&j \product z) &cz.
           let proof r := modus aequans (Ordered.reflection &j &j), &b.
           ex (Ordered.irreflexivity &j &r) quodlibet.

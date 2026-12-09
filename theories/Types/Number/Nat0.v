@@ -1178,7 +1178,9 @@ Proof.
       {
         simpl ( _ < _ ) in |- *.
         exists k'.
-        let proof e : m + ((+ Nat.One) + (+ k')) = n + (+ Nat.One) := &e.
+        let proof e
+          : m + ((+ Nat.One) + (+ k')) = n + (+ Nat.One)
+          := &e.
         leibniz
           -> (addition.commutativity (+ Nat.One) (+ k'))
           in e.
@@ -1303,8 +1305,8 @@ Proof.
   match (multiplication.distributivity.over.addition &k &q (+ Nat.One)) with | spread _ end.
   leibniz (multiplication.right.identity &k) in &spread.
   leibniz <- &spread in &step.
-  let proof next :=
-    multiplication.left.order.monotonicity &k (&q + (+ Nat.One)) &b (order.succession &q &b &hq).
+  let proof next
+    := multiplication.left.order.monotonicity &k (&q + (+ Nat.One)) &b (order.succession &q &b &hq).
   match &next with | same | smaller end.
   - leibniz &same in &step.
     ipso &step.
@@ -1929,7 +1931,9 @@ Module right. (* Nat0.Law.maximum.right *)
 Lemma identity : forall (n : Nat0), Ordered.max n 0 = n.
 Proof.
   intros n.
-  let proof swap : Ordered.max n 0 = Ordered.max 0 n := Ordered.Law.maximum.commutativity n 0.
+  let proof swap
+    : Ordered.max n 0 = Ordered.max 0 n
+    := Ordered.Law.maximum.commutativity n 0.
   leibniz -> &swap in |- *.
   ipso (maximum.left.identity n).
 Qed.
@@ -1974,25 +1978,34 @@ Proof.
     := Closure.Reflexive.Law.totality m n.
   match &totality with | h | h end.
   -
-    let proof e1 : Ordered.min m n = m := modus aequans (spec m n), h.
+    let proof e1
+      : Ordered.min m n = m
+      := modus aequans (spec m n), h.
     leibniz e1 in |- *.
     let proof law1 := Ordered.Law.minimum.specification (k + m) (k + n).
-    let proof e2 : Ordered.min (k + m) (k + n) = k + m
+    let proof e2
+      : Ordered.min (k + m) (k + n) = k + m
       := modus aequans &law1, (addition.order.monotonicity k m n h).
     leibniz e2 in |- *.
 
     quod idem est.
   -
-    let proof c1 : Ordered.min m n = Ordered.min n m := Ordered.Law.minimum.commutativity m n.
-    let proof c2 : Ordered.min (k + m) (k + n) = Ordered.min (k + n) (k + m)
+    let proof c1
+      : Ordered.min m n = Ordered.min n m
+      := Ordered.Law.minimum.commutativity m n.
+    let proof c2
+      : Ordered.min (k + m) (k + n) = Ordered.min (k + n) (k + m)
       := Ordered.Law.minimum.commutativity (k + m) (k + n).
     leibniz c1 in |- *.
     leibniz c2 in |- *.
 
-    let proof e1 : Ordered.min n m = n := modus aequans (spec n m), h.
+    let proof e1
+      : Ordered.min n m = n
+      := modus aequans (spec n m), h.
     leibniz e1 in |- *.
     let proof law2 := Ordered.Law.minimum.specification (k + n) (k + m).
-    let proof e2 : Ordered.min (k + n) (k + m) = k + n
+    let proof e2
+      : Ordered.min (k + n) (k + m) = k + n
       := modus aequans &law2, (addition.order.monotonicity k n m h).
     leibniz e2 in |- *.
 
@@ -2009,7 +2022,9 @@ Module right. (* Nat0.Law.minimum.right *)
 Lemma annihilation : forall (n : Nat0), Ordered.min n 0 = 0.
 Proof.
   intros n.
-  let proof swap : Ordered.min n 0 = Ordered.min 0 n := Ordered.Law.minimum.commutativity n 0.
+  let proof swap
+    : Ordered.min n 0 = Ordered.min 0 n
+    := Ordered.Law.minimum.commutativity n 0.
   leibniz &swap in |- *.
   ipso (minimum.left.annihilation n).
 Qed.
@@ -2261,7 +2276,8 @@ Proof.
   leibniz (subtraction.saturating
             .inversion.addition m n) in |- *.
   let proof law3 := Ordered.Law.order.reflection n (m + n).
-  let proof e : Ordered.less_than_or_equal_to n (m + n) = true
+  let proof e
+    : Ordered.less_than_or_equal_to n (m + n) = true
     := modus aequans &law3, (addition.right.order.extensivity m n).
   leibniz e in |- *.
   quod idem est.
@@ -2370,7 +2386,9 @@ Proof.
       match k with | | k' end.
       let proof law5 := Comparable.reflection (r + (+ Nat.One)) (+ d).
       {
-        let proof full : Comparable.equal_to (r + (+ Nat.One)) (+ d) = true := modus aequans &law5, ek.
+        let proof full
+          : Comparable.equal_to (r + (+ Nat.One)) (+ d) = true
+          := modus aequans &law5, ek.
         leibniz full in E.
         ex E quodlibet.
       }
@@ -4309,7 +4327,9 @@ Proof.
     + let proof p := lcm.product &a &b.
       simpl lcm in &p.
       leibniz &e in &p.
-      let proof p : (+ &g) * (&a * (&b /. &g)) = &a * &b := &p.
+      let proof p
+        : (+ &g) * (&a * (&b /. &g)) = &a * &b
+        := &p.
       simpl Divides in &ha, &hb.
       match &ha with | s es end.
       match &hb with | t et end.
@@ -4418,13 +4438,18 @@ Proof.
       leibniz <- &ew in |- *.
       leibniz (lcm.left.annihilation (gcd &a &c)) in |- *.
       ipso (divisibility.top (gcd &a (lcm &b &c))).
-    - let proof ea : Divides (+ &k) &a :=
-        divisibility.transitivity &ed1 (gcd.left.divisibility &a &b).
-      let proof eb : Divides (+ &k) &b :=
-        divisibility.transitivity &ed1 (gcd.right.divisibility &a &b).
-      let proof ec : Divides (+ &k) &c :=
-        divisibility.transitivity &ed2 (gcd.right.divisibility &a &c).
-      let proof ebc : Divides (+ &k) (gcd &b &c) := gcd.universality &b &c (+ &k) &eb &ec.
+    - let proof ea
+        : Divides (+ &k) &a
+        := divisibility.transitivity &ed1 (gcd.left.divisibility &a &b).
+      let proof eb
+        : Divides (+ &k) &b
+        := divisibility.transitivity &ed1 (gcd.right.divisibility &a &b).
+      let proof ec
+        : Divides (+ &k) &c
+        := divisibility.transitivity &ed2 (gcd.right.divisibility &a &c).
+      let proof ebc
+        : Divides (+ &k) (gcd &b &c)
+        := gcd.universality &b &c (+ &k) &eb &ec.
       let proof ga := gcd.left.divisibility &a (lcm &b &c).
       let proof gl := gcd.right.divisibility &a (lcm &b &c).
       let proof aa := divisibility.multiplication.monotonicity &ga &ea.
@@ -4901,8 +4926,8 @@ Proof.
                                 (Nat.Successor (Nat.Successor d))) with
                         | forth _
                         end.
-                        let proof small :=
-                          Nat.Law.successor.order.monotonicity.inversion (forth below).
+                        let proof small
+                          := Nat.Law.successor.order.monotonicity.inversion (forth below).
                         match (Nat.Law.order.discreteness e d) with | down _ end.
                         match (trial.specification (+ (Nat.Successor (Nat.Successor d))) d)
                         with
@@ -5289,7 +5314,9 @@ Proof.
   intros m n.
   match n with | | p end.
   - leibniz (addition.right.identity m) in |- *.
-    let proof f1 : fibonacci (++ 0) = + Nat.One := refl (+ Nat.One).
+    let proof f1
+      : fibonacci (++ 0) = + Nat.One
+      := refl (+ Nat.One).
     leibniz f1 in |- *.
     leibniz fibonacci.zero in |- *.
     leibniz (multiplication.right.identity (fibonacci (++ m))) in |- *.
@@ -5313,7 +5340,9 @@ Proof.
         }
         leibniz &shift in |- *.
         leibniz (fibonacci.recurrence a) in |- *.
-        let proof f2 : fibonacci (++ (+ Nat.One)) = + Nat.One := refl (+ Nat.One).
+        let proof f2
+          : fibonacci (++ (+ Nat.One)) = + Nat.One
+          := refl (+ Nat.One).
         leibniz f2 in |- *.
         leibniz fibonacci.one in |- *.
         leibniz (multiplication.right.identity (fibonacci (++ a))) in |- *.
@@ -5322,7 +5351,8 @@ Proof.
       - intro a.
         lemma shift : a + (+ (Nat.Successor q')) = (++ a) + (+ q').
         {
-          let proof s : (+ (Nat.Successor q')) = (+ Nat.One) + (+ q')
+          let proof s
+            : (+ (Nat.Successor q')) = (+ Nat.One) + (+ q')
             := incrementation.specification (+ q').
           leibniz s in |- *.
           leibniz <- (addition.associativity a (+ Nat.One) (+ q')) in |- *.
@@ -5337,7 +5367,8 @@ Proof.
           : fibonacci (++ (+ (Nat.Successor q')))
             = fibonacci (++ (+ q')) + fibonacci (+ q')
           := fibonacci.recurrence (+ q').
-        let proof eb : fibonacci (+ (Nat.Successor q')) = fibonacci (++ (+ q'))
+        let proof eb
+          : fibonacci (+ (Nat.Successor q')) = fibonacci (++ (+ q'))
           := refl (fibonacci (++ (+ q'))).
         leibniz ea in |- *.
         leibniz eb in |- *.
@@ -5382,7 +5413,8 @@ Proof.
         ipso (divisibility.reflexivity (fibonacci (++ c))).
       + lemma index : (++ c) * (+ (Nat.Successor q')) = ++ (((++ c) * (+ q')) + c).
         {
-          let proof s : (+ (Nat.Successor q')) = (+ Nat.One) + (+ q')
+          let proof s
+            : (+ (Nat.Successor q')) = (+ Nat.One) + (+ q')
             := incrementation.specification (+ q').
           leibniz s in |- *.
           leibniz (addition.commutativity (+ Nat.One) (+ q')) in |- *.
@@ -5901,7 +5933,9 @@ Proof.
   simpl test.bit, shift.right, test.odd, halve in |- *.
   match (&n %. two) with | Zero | Positive p end |- e.
   -
-    let proof z : Comparable.equal_to Zero (+ Nat.One) = false := refl false.
+    let proof z
+      : Comparable.equal_to Zero (+ Nat.One) = false
+      := refl false.
     leibniz &z in |- *.
     simpl append.bit in |- *.
     leibniz (addition.right.identity ((&n /. two) + (&n /. two))) in &r.
@@ -5918,7 +5952,9 @@ Proof.
       match &p' with | One | Successor p'' end; ex &g quodlibet.
     }
     leibniz &one in &r |- *.
-    let proof u : Comparable.equal_to (+ Nat.One) (+ Nat.One) = true := refl true.
+    let proof u
+      : Comparable.equal_to (+ Nat.One) (+ Nat.One) = true
+      := refl true.
     leibniz &u in |- *.
     simpl in |- *.
     leibniz

@@ -245,8 +245,8 @@ Proof.
     let n := Nat0.Fast.convert.into.nat0 (Date.day.number (year's.january.fourth &y)) in |- *.
     let w := Nat.Fast.convert.into.nat Weekday.days.in'.week in |- *.
     match (Nat0.Law.division.specification &n &w) with | e _ end.
-    let proof f :=
-      Nat0.Law.subtraction.saturating.inversion.addition
+    let proof f
+      := Nat0.Law.subtraction.saturating.inversion.addition
         ((&n /. &w) * Nat0.Positive &w)%n0 (&n %. &w)%n0.
     leibniz &e in &f.
     ipso &f.
@@ -1063,8 +1063,8 @@ Proof.
     ipso (Nat0.Law.order.succession _ _ &inner).
   }
   simpl test.valid in |- *.
-  let proof checked :=
-    modus aequans
+  let proof checked
+    := modus aequans
       (Ordered.Law.order.reflection
         (Nat0.Fast.Positive (Nat0.Fast.successor (Nat0.Fast.sub.saturating &k &a))) (weeks.in'.year &y)),
       &fits.
@@ -1243,8 +1243,8 @@ Proof.
   {
     let proof checked := modus aequans (Assert.Law.specification _), &p.
     simpl test.valid in &checked.
-    let proof facto :=
-      modus aequans (Ordered.Law.order.reflection (Nat0.Fast.Positive &w) (weeks.in'.year &y)),
+    let proof facto
+      := modus aequans (Ordered.Law.order.reflection (Nat0.Fast.Positive &w) (weeks.in'.year &y)),
         &checked.
     ipso facto.
   }

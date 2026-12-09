@@ -2939,13 +2939,17 @@ Proof.
     match &w with | a t end.
     simpl annotation in &a.
     match (Map.Sorted.find &k &m) with | | v' end |- g.
-    + let proof z : &zero = &v := &a.
+    + let proof z
+        : &zero = &v
+        := &a.
       leibniz <- &z in &t.
       leibniz
         (modus aequans (Support.Law.testing.refutation &zero &zero), (Identity.reflexivity &zero))
         in &t.
       ex &t quodlibet.
-    + let proof z : &v' = &v := &a.
+    + let proof z
+        : &v' = &v
+        := &a.
       leibniz &z in &g.
       lemma both
         : ((&k \product &v) \in Map.Sorted.convert.into.list &m)%list

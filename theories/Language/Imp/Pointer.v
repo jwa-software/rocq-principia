@@ -809,9 +809,11 @@ Proof.
     intros c' d s' h' t k o' p IHc q IHd.
     match &o' with | u m | end.
     - intros x n.
-      let proof nc : ~ Imp.Pointer.Modifies &c' &x
+      let proof nc
+        : ~ Imp.Pointer.Modifies &c' &x
         := fun (j : Imp.Pointer.Modifies &c' &x) . &n (disjoin &j, _).
-      let proof nd : ~ Imp.Pointer.Modifies &d &x
+      let proof nd
+        : ~ Imp.Pointer.Modifies &d &x
         := fun (j : Imp.Pointer.Modifies &d &x) . &n (disjoin _, &j).
       ipso (trans (&IHc &x &nc), (&IHd &x &nd)).
     - ipso I.
@@ -1447,7 +1449,8 @@ Proof.
     let proof e2
       := Map.Sorted.Law.equivalence.transitivity _ _ _
           &e1 (Memory.Heap.Law.union.associativity &h1 &h2 &h3).
-    let proof qr : (&q ** &r) &s (Memory.Heap.union &h2 &h3)
+    let proof qr
+      : (&q ** &r) &s (Memory.Heap.union &h2 &h3)
       := Exists.introduction &h2
           (Exists.introduction &h3
             (conjoin &d23,
@@ -1484,7 +1487,8 @@ Proof.
     let proof e2
       := Map.Sorted.Law.equivalence.transitivity _ _ _
           &e1 (Map.Sorted.Law.equivalence.symmetry _ _ (Memory.Heap.Law.union.associativity &h1 &h2 &h3)).
-    let proof pq : (&p ** &q) &s (Memory.Heap.union &h1 &h2)
+    let proof pq
+      : (&p ** &q) &s (Memory.Heap.union &h1 &h2)
       := Exists.introduction &h1
           (Exists.introduction &h2
             (conjoin &d12,
@@ -1971,11 +1975,13 @@ Proof.
     intros p' s h g.
     divide et impera.
     - intro f.
-      let proof i : Imp.Pointer.Outcome.Fault = Imp.Pointer.Outcome.Normal &s &h
+      let proof i
+        : Imp.Pointer.Outcome.Fault = Imp.Pointer.Outcome.Normal &s &h
         := Law1.execution_inversion Imp.Pointer.Skip &s &h _ &f.
       ex &i quodlibet.
     - intros t k f.
-      let proof i : Imp.Pointer.Outcome.Normal &t &k = Imp.Pointer.Outcome.Normal &s &h
+      let proof i
+        : Imp.Pointer.Outcome.Normal &t &k = Imp.Pointer.Outcome.Normal &s &h
         := Law1.execution_inversion Imp.Pointer.Skip &s &h _ &f.
       exue &i |- et ek.
       leibniz &et, &ek in |- *.
@@ -2223,7 +2229,9 @@ Proof.
     intros p' b c' k v s h g.
     divide et impera.
     - intro f.
-      let proof z : Falsum := loop &p' &b &c' &v &s &h _ &f &g.
+      let proof z
+        : Falsum
+        := loop &p' &b &c' &v &s &h _ &f &g.
       ex &z quodlibet.
     - intros t k' f.
       ipso (loop &p' &b &c' &v &s &h _ &f &g).

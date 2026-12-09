@@ -1755,9 +1755,11 @@ Proof.
     match &k with | | b' | significand' exponent' | s' | l' | l' end; simpl in |- *.
     + divide et impera; intro e; ex &e quodlibet.
     + divide et impera; intro e; ex &e quodlibet.
-    + let proof rm : Comparable.equal_to &significand &significand' = true <-> &significand = &significand'
+    + let proof rm
+        : Comparable.equal_to &significand &significand' = true <-> &significand = &significand'
         := Comparable.reflection &significand &significand'.
-      let proof rx : Comparable.equal_to &exponent &exponent' = true <-> &exponent = &exponent'
+      let proof rx
+        : Comparable.equal_to &exponent &exponent' = true <-> &exponent = &exponent'
         := Comparable.reflection &exponent &exponent'.
       match (Comparable.equal_to &significand &significand') with | | end.
       * simpl in |- *.
@@ -1789,7 +1791,8 @@ Proof.
     + divide et impera; intro e; ex &e quodlibet.
     + divide et impera; intro e; ex &e quodlibet.
     + divide et impera; intro e; ex &e quodlibet.
-    + let proof rs : Comparable.equal_to &s &s' = true <-> &s = &s'
+    + let proof rs
+        : Comparable.equal_to &s &s' = true <-> &s = &s'
         := Comparable.reflection &s &s'.
       divide et impera.
       * intro e.
@@ -4091,7 +4094,8 @@ Proof.
       let proof w := reading.whitespace.consumption &l.
       match (List.drop.while test.whitespace &l) with | | c r0 end.
       * ex &e quodlibet.
-      * let proof w1 : forsome (q : List Utf8), &c :: &r0 = q ++ &r0
+      * let proof w1
+          : forsome (q : List Utf8), &c :: &r0 = q ++ &r0
           := Exists.introduction (&c :: []) (Identity.reflexivity _).
         match (Utf8.test.code.unit &c 0x5b%byte) with | | end.
         --
@@ -4161,7 +4165,8 @@ Proof.
           let proof w0 := reading.whitespace.consumption &r0.
           match (List.drop.while test.whitespace &r0) with | | c r1 end.
           { ex &e quodlibet. }
-          let proof w1 : forsome (q : List Utf8), &c :: &r1 = q ++ &r1
+          let proof w1
+            : forsome (q : List Utf8), &c :: &r1 = q ++ &r1
             := Exists.introduction (&c :: []) (Identity.reflexivity _).
           match (Utf8.test.code.unit &c 0x2c%byte) with | | end.
           --
@@ -4197,7 +4202,8 @@ Proof.
           let proof w0 := reading.whitespace.consumption &r0.
           match (List.drop.while test.whitespace &r0) with | | c r1 end.
           { ex &e quodlibet. }
-          let proof w1 : forsome (q : List Utf8), &c :: &r1 = q ++ &r1
+          let proof w1
+            : forsome (q : List Utf8), &c :: &r1 = q ++ &r1
             := Exists.introduction (&c :: []) (Identity.reflexivity _).
           let proof a1
             := List.Law.concatenation.suffix.transitivity &l &r0 &r1 &a0
@@ -4211,7 +4217,8 @@ Proof.
               let proof w2 := reading.whitespace.consumption &r2.
               match (List.drop.while test.whitespace &r2) with | | d r3 end.
               { ex &e quodlibet. }
-              let proof w3 : forsome (q : List Utf8), &d :: &r3 = q ++ &r3
+              let proof w3
+                : forsome (q : List Utf8), &d :: &r3 = q ++ &r3
                 := Exists.introduction (&d :: []) (Identity.reflexivity _).
               let proof a3
                 := List.Law.concatenation.suffix.transitivity &l &r2 &r3 &a2

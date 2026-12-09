@@ -1115,13 +1115,17 @@ Proof.
   -
     intro h.
     simpl in |- *.
-    let proof le : (Nat.Fast.convert.into.nat &p <= Nat.Fast.convert.into.nat &q)%n := disjoin _, &h.
+    let proof le
+      : (Nat.Fast.convert.into.nat &p <= Nat.Fast.convert.into.nat &q)%n
+      := disjoin _, &h.
     leibniz (Nat.Law.subtraction.truncation &le) in |- *.
     quod idem est.
   -
     intro h.
     simpl in |- *.
-    let proof le : (Nat.Fast.convert.into.nat &p <= Nat.Fast.convert.into.nat &q)%n := disjoin &h, _.
+    let proof le
+      : (Nat.Fast.convert.into.nat &p <= Nat.Fast.convert.into.nat &q)%n
+      := disjoin &h, _.
     leibniz (Nat.Law.subtraction.truncation &le) in |- *.
     quod idem est.
   -
@@ -1975,7 +1979,9 @@ Proof.
           quod idem est.
         -
           intro e.
-          let proof e : Nat0.Positive (&x + &k)%n = Nat0.Positive Nat.One := &e.
+          let proof e
+            : Nat0.Positive (&x + &k)%n = Nat0.Positive Nat.One
+            := &e.
           let proof e := Nat0.Law.positive.injectivity &e.
           match x with | | x' end; ex &e quodlibet.
       }
@@ -2846,8 +2852,8 @@ Proof.
           }
           lemma within : (&d <= convert.into.nat0 (+ &p))%n0.
           {
-            let proof scaled :=
-              Nat0.Law.multiplication.left.order.monotonicity &d _ _ (disjoin _, &big).
+            let proof scaled
+              := Nat0.Law.multiplication.left.order.monotonicity &d _ _ (disjoin _, &big).
             leibniz (Nat0.Law.multiplication.right.identity &d) in &scaled.
             ipso (Closure.Reflexive.Law.transitivity _ _ _ &scaled &small).
           }
@@ -2859,8 +2865,8 @@ Proof.
             exists two.
             ipso (Nat0.Law.addition.commutativity _ _).
           }
-          let proof hit :=
-            modus aequans &s,
+          let proof hit
+            := modus aequans &s,
               (Exists.introduction &d
                 (conjoin &low,
                   (conjoin (Closure.Reflexive.Law.left.absorption &within &ahead),
@@ -3590,13 +3596,17 @@ Proof.
     match &c with | | c' by IH | c' by IH end per Nat.Fast.induction.
     - divide et impera.
       + intros q rho e.
-        let proof e : ((+ Nat.Fast.Unity) \product 0) = (&q \product &rho) := &e.
+        let proof e
+          : ((+ Nat.Fast.Unity) \product 0) = (&q \product &rho)
+          := &e.
         match (Product.Law.introduction.injectivity &e) with | qe re end.
         leibniz <- &qe, <- &re in |- *.
         ipso (conjoin (refl _), (radication.square.order_bottom _)).
       + divide et impera.
         * intros q rho e.
-          let proof e : ((+ Nat.Fast.Unity) \product (+ Nat.Fast.Unity)) = (&q \product &rho) := &e.
+          let proof e
+            : ((+ Nat.Fast.Unity) \product (+ Nat.Fast.Unity)) = (&q \product &rho)
+            := &e.
           match (Product.Law.introduction.injectivity &e) with | qe re end.
           leibniz <- &qe, <- &re in |- *.
           lemma less : (+ Nat.Fast.Unity) < (+ Nat.Fast.Unity) + (+ Nat.Fast.Unity).
@@ -3607,7 +3617,9 @@ Proof.
           }
           ipso (conjoin (refl _), (Closure.Reflexive.Law.inclusion _ _ &less)).
         * intros q rho e.
-          let proof e : ((+ Nat.Fast.Unity) \product (+ 10%nat_fast)) = (&q \product &rho) := &e.
+          let proof e
+            : ((+ Nat.Fast.Unity) \product (+ 10%nat_fast)) = (&q \product &rho)
+            := &e.
           match (Product.Law.introduction.injectivity &e) with | qe re end.
           leibniz <- &qe, <- &re in |- *.
           ipso (conjoin (refl _), (Closure.Reflexive.Law.reflexivity _)).
@@ -3617,7 +3629,9 @@ Proof.
       + ipso &s0.
       + divide et impera.
         * intros q rho e.
-          let proof e : root.square.step (root.square.nat.fast &c') 0 = (&q \product &rho) := &e.
+          let proof e
+            : root.square.step (root.square.nat.fast &c') 0 = (&q \product &rho)
+            := &e.
           match (&lift &c' 0 &q &rho &s (radication.square.order_bottom _) &e) with | x y end.
           conj &x, &y.
         * intros q rho e.
@@ -3726,7 +3740,9 @@ Proof.
   lemma specified : &q * &q + &rho = &n /\ &rho <= &q + &q.
   {
     match &n with | | p end.
-    - let proof e : (0 \product 0) = (&q \product &rho) := &e.
+    - let proof e
+        : (0 \product 0) = (&q \product &rho)
+        := &e.
       match (Product.Law.introduction.injectivity &e) with | qe re end.
       leibniz <- &qe, <- &re in |- *.
       ipso (conjoin (refl _), (radication.square.order_bottom _)).

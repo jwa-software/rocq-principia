@@ -612,8 +612,8 @@ Proof.
       * match &l3 with | Nil | Cons w l4 end.
         --
           simpl convert.from.bytes in &h.
-          let proof k :=
-            Assert.Law.guarding.inversion
+          let proof k
+            := Assert.Law.guarding.inversion
               (test.bytes.three &x &y &z) (Utf8.ThreeBytes &x &y &z) &c &h.
           match &k with | p e end.
           leibniz <- &e in |- *.
@@ -622,8 +622,8 @@ Proof.
           match &l4 with | Nil | Cons v l5 end.
           ++
             simpl convert.from.bytes in &h.
-            let proof k :=
-              Assert.Law.guarding.inversion
+            let proof k
+              := Assert.Law.guarding.inversion
                 (test.bytes.four &x &y &z &w) (Utf8.FourBytes &x &y &z &w) &c &h.
             match &k with | p e end.
             leibniz <- &e in |- *.
@@ -1220,21 +1220,21 @@ Theorem specification
         \/ (Utf8.OneByte 0x09%byte I <= c /\ c <= Utf8.OneByte 0x0d%byte I).
 Proof.
   intros c.
-  let proof r :=
-    classification.range.specification
+  let proof r
+    := classification.range.specification
       (Utf8.OneByte 0x09%byte I) (Utf8.OneByte 0x0d%byte I) &c.
   simpl test.whitespace in |- *.
   simpl Bool.or in |- *.
   match (equal_to &c (Utf8.OneByte 0x20%byte I)) with | | end |- e.
-  - let proof s :=
-      equality.reflection &c (Utf8.OneByte 0x20%byte I).
+  - let proof s
+      := equality.reflection &c (Utf8.OneByte 0x20%byte I).
     divide et impera.
     + intro t.
       ipso (disjoin (modus aequans &s, &e), _).
     + intro d.
       quod idem est.
-  - let proof s :=
-      equality.reflection &c (Utf8.OneByte 0x20%byte I).
+  - let proof s
+      := equality.reflection &c (Utf8.OneByte 0x20%byte I).
     divide et impera.
     + intro t.
       ipso (disjoin _, (modus aequans &r, &t)).
@@ -1261,12 +1261,12 @@ Proof.
       let proof t := modus aequans (classification.lower.specification &c), &l.
       match &s with | _ high end.
       match &t with | low _ end.
-      let proof b :=
-        Closure.Reflexive.Law.transitivity
+      let proof b
+        := Closure.Reflexive.Law.transitivity
           (R := LessThan)
           (Utf8.OneByte 0x61%byte I) &c (Utf8.OneByte 0x5a%byte I) &low &high.
-      let proof r :=
-        Ordered.Law.order.reflection
+      let proof r
+        := Ordered.Law.order.reflection
           (lt := LessThan)
           (Utf8.OneByte 0x61%byte I) (Utf8.OneByte 0x5a%byte I).
       let proof f := modus aequans &r, &b.

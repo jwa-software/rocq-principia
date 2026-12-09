@@ -1335,8 +1335,8 @@ Proof.
     let proof spec := maximum.specification.
     let proof bound := conversion.boundedness &x.
     mutatis mutandis in &g, &spec, &bound.
-    let proof s :=
-      Nat0.Law.order.succession
+    let proof s
+      := Nat0.Law.order.succession
         (Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast Max))
         (Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &x)) &g.
     leibniz &spec in &s.
@@ -1417,8 +1417,8 @@ Proof.
     + quod est absurdum.
     + intro h.
       mutatis mutandis in &t, &h.
-      let proof at_least :=
-        Nat0.Law.addition.right.order.extensivity
+      let proof at_least
+        := Nat0.Law.addition.right.order.extensivity
           (Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast (&x + &y)))
           (Nat0.Positive (Nat.Fast.convert.into.nat modulus)).
       leibniz
@@ -1576,8 +1576,8 @@ Theorem specification
 Proof.
   intros x y.
   leibniz (flag.multiplication.specification &x &y) in |- *.
-  let proof s :=
-    Ordered.Law.comparison.specification
+  let proof s
+    := Ordered.Law.comparison.specification
       (convert.into.nat0.fast &x * convert.into.nat0.fast &y)%nat0_fast
       (Nat0.Fast.Positive modulus).
   match &s with | strict _ end.
@@ -1786,13 +1786,13 @@ Proof.
   {
     leibniz conversion.one in |- *.
     mutatis mutandis in &above |- *.
-    let proof facto :=
-      Nat0.Law.order.succession 0%n0 (Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &x))
+    let proof facto
+      := Nat0.Law.order.succession 0%n0 (Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &x))
         &above.
     ipso facto.
   }
-  let proof clear :=
-    modus aequans (overflow.subtraction.specification &x One), (reflection One &x &at_least).
+  let proof clear
+    := modus aequans (overflow.subtraction.specification &x One), (reflection One &x &at_least).
   let proof e := overflow.subtraction.exactness &x One &clear.
   leibniz
     conversion.one,

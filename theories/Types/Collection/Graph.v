@@ -267,7 +267,9 @@ Proof.
         (U' < U)%n0 -> (S < W)%n0 -> (W * U' + (S + R) < W * U + Nat0.increment R)%n0.
   {
     intros W U U' S R less small.
-    let proof a : (&R + &S < &R + &W)%n0 := Nat0.Law.addition.order.strict.monotonicity &R &S &W &small.
+    let proof a
+      : (&R + &S < &R + &W)%n0
+      := Nat0.Law.addition.order.strict.monotonicity &R &S &W &small.
     leibniz (Nat0.Law.addition.commutativity &R &S), (Nat0.Law.addition.commutativity &R &W) in &a.
     let proof b
       : (&W * &U' + (&S + &R) < &W * &U' + (&W + &R))%n0
@@ -475,7 +477,8 @@ Proof.
         (List.length (Menge.Sorted.convert.into.list (successors &x &g))) (List.length &rest))
       in |- *.
     match (Bool.Law.dichotomy (Map.Sorted.test.member &x &g)) with | t | f end.
-    - let proof inside : &x \in vertices &g
+    - let proof inside
+        : &x \in vertices &g
         := modus aequans (Map.Sorted.Law.keys.membership &x &g), &t.
       lemma px : Bool.negate (Menge.Sorted.test.member &x &s) = true.
       {
@@ -1355,7 +1358,9 @@ Proof.
   intros K E lt O v g valid x y h.
   simpl Edge in &h.
   leibniz (insertion.vertex.adjacency &v &x &y &g) in &h.
-  let proof inside : Contains &y &g := &valid &x &y &h.
+  let proof inside
+    : Contains &y &g
+    := &valid &x &y &h.
   simpl Contains in |- *.
   ipso (modus aequans (insertion.vertex.membership &v &y &g), (disjoin _, &inside)).
 Qed.
@@ -1458,7 +1463,9 @@ Proof.
   match &d with | both | found end.
   - match &both with | _ ye end.
     ipso (modus aequans (insertion.edge.membership &u &v &y &g), (disjoin _, (disjoin &ye, _))).
-  - let proof inside : Contains &y &g := &valid &x &y &found.
+  - let proof inside
+      : Contains &y &g
+      := &valid &x &y &found.
     ipso (modus aequans (insertion.edge.membership &u &v &y &g), (disjoin _, (disjoin _, &inside))).
 Qed.
 
@@ -1539,7 +1546,9 @@ Proof.
   modus aequans (removal.vertex.adjacency &v &x &y &g), &h |- p.
   match &p with | found rest end.
   match &rest with | _ yv end.
-  let proof inside : Contains &y &g := &valid &x &y &found.
+  let proof inside
+    : Contains &y &g
+    := &valid &x &y &found.
   simpl Contains in |- *.
   ipso (modus aequans (removal.vertex.membership &v &y &g), (conjoin &inside, &yv)).
 Qed.
@@ -1672,7 +1681,9 @@ Proof.
   simpl Edge in &h.
   modus aequans (removal.edge.adjacency &u &v &x &y &g), &h |- p.
   match &p with | found _ end.
-  let proof inside : Contains &y &g := &valid &x &y &found.
+  let proof inside
+    : Contains &y &g
+    := &valid &x &y &found.
   simpl Contains in |- *.
   leibniz (removal.edge.membership &u &v &y &g) in |- *.
   ipso &inside.
@@ -2380,7 +2391,8 @@ Proof.
             (List.Law.membership.distributivity.over.concatenation &w
               (Menge.Sorted.convert.into.list (successors &x &g)) &rest), &c |- d.
           match &d with | next | old end.
-          - let proof edge : Edge &x &w &g
+          - let proof edge
+              : Edge &x &w &g
               := modus aequans
                   (Menge.Sorted.Law.conversion.membership &w (successors &x &g)), &next.
             ipso (searching.extension &g &u &x &w (&listed &x (disjoin (refl &x), _)) &edge).
@@ -2803,7 +2815,9 @@ Proof.
   - intro h.
     modus aequans &f, &h |- d.
     match &d with | inside kept end.
-    let proof kept' : Bool.negate (Comparable.equal_to &v &s) = true := &kept.
+    let proof kept'
+      : Bool.negate (Comparable.equal_to &v &s) = true
+      := &kept.
     divide et impera.
     + ipso &inside.
     + match (Comparable.equal_to &v &s) with | true | false end |- q.
@@ -3091,7 +3105,9 @@ Proof.
     + intros u c.
       ipso (&blocked &u (modus aequans (&coverage &u), &c)).
   - intro e.
-    let proof e' : (&s :: &rest)%list = (&y :: (&l1' ++ &v :: &l2))%list := &e.
+    let proof e'
+      : (&s :: &rest)%list = (&y :: (&l1' ++ &v :: &l2))%list
+      := &e.
     match (List.Law.cons.injectivity &e') with | _ rl end.
     ipso (&ordered &l1' &v &l2 &rl).
 Qed.
@@ -3144,11 +3160,15 @@ Proof.
   - intros l order.
     match &l with | | x l' end.
     + intro e.
-      let proof e' : Some (@List.Nil &K) = Some &order := &e.
+      let proof e'
+        : Some (@List.Nil &K) = Some &order
+        := &e.
       leibniz <- (Option.Law.some.injectivity &e') in |- *.
       ipso (arranging.emptiness &g).
     + intro e.
-      let proof e' : @None (List &K) = Some &order := &e.
+      let proof e'
+        : @None (List &K) = Some &order
+        := &e.
       ex &e' quodlibet.
   - match &p with | | q by IH end per Nat.induction.
     + intros l order.
@@ -4288,8 +4308,8 @@ Proof.
                 (modus aequans (Map.Sorted.Law.insertion.membership &z &z (&z :: &s)%list &T),
                   (disjoin (refl &z), _))).
           ++
-            let proof facto :=
-              &IH ((&z :: &s) :: &N)%list (Map.Sorted.insert &z (&z :: &s)%list &T) &q &y
+            let proof facto
+              := &IH ((&z :: &s) :: &N)%list (Map.Sorted.insert &z (&z :: &s)%list &T) &q &y
                 &later &hd &cy.
             ipso facto.
       * match &h with | same | later end.
@@ -5821,7 +5841,9 @@ Proof.
   intros K E lt O g l e.
   simpl path.longest in &e.
   match (sort.topological &g) with | | order end |- s.
-  - let proof e' : @None (List &K) = Some &l := &e.
+  - let proof e'
+      : @None (List &K) = Some &l
+      := &e.
     ex &e' quodlibet.
   - let proof e'
       : Some (List.reverse (tallest (chain &g &order List.Nil) List.Nil)) = Some &l
@@ -5855,7 +5877,9 @@ Proof.
   intros K E lt O g l l' e w.
   simpl path.longest in &e.
   match (sort.topological &g) with | | order end |- s.
-  - let proof e' : @None (List &K) = Some &l := &e.
+  - let proof e'
+      : @None (List &K) = Some &l
+      := &e.
     ex &e' quodlibet.
   - let proof e'
       : Some (List.reverse (tallest (chain &g &order List.Nil) List.Nil)) = Some &l
@@ -5903,7 +5927,8 @@ Proof.
       }
       match (&entries &v (modus aequans (&covered &v), &cv)) with | introduction q h end.
       match &h with | inq hq end.
-      let proof hrq : List.head (List.reverse (&y :: &l'')%list) = List.head &q
+      let proof hrq
+        : List.head (List.reverse (&y :: &l'')%list) = List.head &q
         := trans &hr, (symm &hq).
       let proof bound
         := &longest &q &inq (List.reverse (&y :: &l'')%list) &br &hrq
@@ -5944,7 +5969,8 @@ Proof.
         quod idem est.
     - divide et impera.
       + intro h.
-        let proof h' : Some (List.reverse (tallest (chain &g &order List.Nil) List.Nil)) = None
+        let proof h'
+          : Some (List.reverse (tallest (chain &g &order List.Nil) List.Nil)) = None
           := &h.
         ex &h' quodlibet.
       + quod est absurdum.

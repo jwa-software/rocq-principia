@@ -690,7 +690,9 @@ Proof.
       match &x with | si x1 end.
       match &x1 with | sj x2 end.
       match &x2 with | sk x3 end.
-      let proof none : ~ Falsum := fun (q : Falsum) . q.
+      let proof none
+        : ~ Falsum
+        := fun (q : Falsum) . q.
       let proof facto
         := conjoin (trans (symm (&g &i &none)), &si),
             (conjoin (trans (symm (&g &j &none)), &sj),
@@ -805,8 +807,12 @@ Proof.
       match &g2 with | sk x end.
       let s1 : Imp.State := Assignment.McCarthy.store &s [&j := &s &i]%assignment.
       let s2 : Imp.State := Assignment.McCarthy.store &s1 [&i := &s1 &k]%assignment.
-      let proof kj : ~ (&k = &j) := fun (q : &k = &j) . &jk (symm &q).
-      let proof ji : ~ (&j = &i) := fun (q : &j = &i) . &ij (symm &q).
+      let proof kj
+        : ~ (&k = &j)
+        := fun (q : &k = &j) . &jk (symm &q).
+      let proof ji
+        : ~ (&j = &i)
+        := fun (q : &j = &i) . &ij (symm &q).
       let proof ti
         : Imp.Arithmetic.evaluate (Imp.Arithmetic.Location &i)
             &s2

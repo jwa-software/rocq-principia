@@ -105,8 +105,9 @@ Proof.
   intros h1 h2 h3.
   simpl Map.Sorted.Equivalent in |- *.
   intro a.
-  let proof g : Semi.Group (fun (v1 : Integer) (v2 : Integer) . v1) :=
-    {| Semi.Group.associativity
+  let proof g
+    : Semi.Group (fun (v1 : Integer) (v2 : Integer) . v1)
+    := {| Semi.Group.associativity
         := {| Associative.associativity
                 := fun (x : Integer) (y : Integer) (z : Integer) . Identity.reflexivity x |} |}.
   euclid Map.Sorted.find &a (union (union &h1 &h2) &h3)

@@ -153,8 +153,8 @@ Proof.
               (Nat0.Positive (Nat.Fast.convert.into.nat &d))
               (Nat0.Positive (Nat.Fast.convert.into.nat &q)))
         with | below | rest end.
-      + let proof whole :=
-          Nat0.Law.subtraction.saturating.specification (Closure.Reflexive.Law.inclusion _ _ &below).
+      + let proof whole
+          := Nat0.Law.subtraction.saturating.specification (Closure.Reflexive.Law.inclusion _ _ &below).
         simpl Nat0.LessThan in |- *.
         exists (Nat.Fast.convert.into.nat &d).
         ipso (trans (Nat0.Law.addition.commutativity _ _), &whole).
@@ -382,8 +382,8 @@ Proof.
             (Nat0.Positive (Nat.Fast.convert.into.nat &d))
             (Nat0.Positive (Nat.Fast.convert.into.nat &p)))
       with | below | rest end.
-    - let proof whole :=
-        Nat0.Law.subtraction.saturating.specification (Closure.Reflexive.Law.inclusion _ _ &below).
+    - let proof whole
+        := Nat0.Law.subtraction.saturating.specification (Closure.Reflexive.Law.inclusion _ _ &below).
       simpl Nat0.LessThan in |- *.
       exists (Nat.Fast.convert.into.nat &d).
       ipso (trans (Nat0.Law.addition.commutativity _ _), &whole).
@@ -425,12 +425,12 @@ Proof.
     divide et impera.
     - intro h.
       mutatis mutandis in &h |- *.
-      let proof under :=
-        Nat0.Law.addition.right.order.extensivity (Nat0.Fast.convert.into.nat0 &a)
+      let proof under
+        := Nat0.Law.addition.right.order.extensivity (Nat0.Fast.convert.into.nat0 &a)
           (Nat0.Positive (Nat.Fast.convert.into.nat &d)).
       let proof inside := Closure.Reflexive.Law.left.absorption &under &h.
-      let proof whole :=
-        Nat0.Law.subtraction.saturating.specification (Closure.Reflexive.Law.inclusion _ _ &inside).
+      let proof whole
+        := Nat0.Law.subtraction.saturating.specification (Closure.Reflexive.Law.inclusion _ _ &inside).
       leibniz <- &whole,
         (Nat0.Law.addition.commutativity (Nat0.Fast.convert.into.nat0 &a)
           (Nat0.Positive (Nat.Fast.convert.into.nat &d)))
@@ -442,10 +442,10 @@ Proof.
               (Nat0.Positive (Nat.Fast.convert.into.nat &d))
               (Nat0.Positive (Nat.Fast.convert.into.nat &p)))
         with | below | rest end.
-      + let proof whole :=
-          Nat0.Law.subtraction.saturating.specification (Closure.Reflexive.Law.inclusion _ _ &below).
-        let proof raised :=
-          Nat0.Law.addition.order.strict.monotonicity
+      + let proof whole
+          := Nat0.Law.subtraction.saturating.specification (Closure.Reflexive.Law.inclusion _ _ &below).
+        let proof raised
+          := Nat0.Law.addition.order.strict.monotonicity
             (Nat0.Positive (Nat.Fast.convert.into.nat &d)) _ _ &h.
         leibniz &whole,
           (Nat0.Law.addition.commutativity
@@ -470,8 +470,8 @@ Proof.
   {
     intro q.
     mutatis mutandis in |- *.
-    let proof whole :=
-      Nat0.Law.subtraction.saturating.specification (&unity (Nat.Fast.convert.into.nat &q)).
+    let proof whole
+      := Nat0.Law.subtraction.saturating.specification (&unity (Nat.Fast.convert.into.nat &q)).
     ipso (trans (Nat0.Law.addition.commutativity _ _), &whole).
   }
   lemma descent
@@ -505,8 +505,8 @@ Proof.
             (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) (Nat0.Fast.Positive &d))) \product &d)
           (Identity.reflexivity _))
         in |- *.
-      let proof ih :=
-        &recurse (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) (Nat0.Fast.Positive &d))
+      let proof ih
+        := &recurse (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) (Nat0.Fast.Positive &d))
           (&decrease &p &d) (advance &step (Nat0.Fast.Positive &d) &c) &d.
       simpl List.Contains in |- *.
       divide et impera.
@@ -790,8 +790,8 @@ Proof.
       mutatis mutandis in &h |- *.
       ipso (modus aequans (Nat0.Law.order.discreteness _ _), &h).
   }
-  let proof walk :=
-    Range.Law.conversion.iterator.membership &step &x (&steps &a &b + 1)%nat0_fast &a &d.
+  let proof walk
+    := Range.Law.conversion.iterator.membership &step &x (&steps &a &b + 1)%nat0_fast &a &d.
   divide et impera.
   - intro h.
     match (modus aequans &walk, &h) with | j both end.

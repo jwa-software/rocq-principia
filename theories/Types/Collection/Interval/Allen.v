@@ -1019,8 +1019,8 @@ Proof.
     + match &h with | h1 h23 end.
       match &h23 with | h2 h3 end.
       let proof c1 := reversal &sb &fa &h2.
-      let proof c2 :=
-        reversal &sa &fb (Ordered.Law.comparison.strict.transitivity &sa &sb &fb &h1 &pj).
+      let proof c2
+        := reversal &sa &fb (Ordered.Law.comparison.strict.transitivity &sa &sb &fb &h1 &pj).
       leibniz &c1, &c2, &h1, &h3 in |- *.
       ipso (refl Allen.overlaps).
     + match &h with | e h2 end.
@@ -1032,15 +1032,15 @@ Proof.
       leibniz (coincidence &sa &sb &e), &h2 in |- *.
       ipso (refl Allen.starts).
     + match &h with | h1 h2 end.
-      let proof c1 :=
-        reversal &sb &fa (Ordered.Law.comparison.strict.transitivity &sb &sa &fa &h1 &pi).
-      let proof c2 :=
-        reversal &sa &fb (Ordered.Law.comparison.strict.transitivity &sa &fa &fb &pi &h2).
+      let proof c1
+        := reversal &sb &fa (Ordered.Law.comparison.strict.transitivity &sb &sa &fa &h1 &pi).
+      let proof c2
+        := reversal &sa &fb (Ordered.Law.comparison.strict.transitivity &sa &fa &fb &pi &h2).
       leibniz &c1, &c2, (reversal &sb &sa &h1), &h2 in |- *.
       ipso (refl Allen.during).
     + match &h with | h1 e end.
-      let proof c1 :=
-        reversal &sb &fa (Ordered.Law.comparison.strict.transitivity &sb &sa &fa &h1 &pi).
+      let proof c1
+        := reversal &sb &fa (Ordered.Law.comparison.strict.transitivity &sb &sa &fa &h1 &pi).
       let proof safb := &pi.
       leibniz &e in &safb.
       leibniz &c1, (reversal &sa &fb &safb), (reversal &sb &sa &h1) in |- *.
@@ -1063,10 +1063,10 @@ Proof.
       leibniz &h1, (coincidence &fa &fb &e) in |- *.
       ipso (refl Allen.finished_by).
     + match &h with | h1 h2 end.
-      let proof c1 :=
-        reversal &sb &fa (Ordered.Law.comparison.strict.transitivity &sb &fb &fa &pj &h2).
-      let proof c2 :=
-        reversal &sa &fb (Ordered.Law.comparison.strict.transitivity &sa &sb &fb &h1 &pj).
+      let proof c1
+        := reversal &sb &fa (Ordered.Law.comparison.strict.transitivity &sb &fb &fa &pj &h2).
+      let proof c2
+        := reversal &sa &fb (Ordered.Law.comparison.strict.transitivity &sa &sb &fb &h1 &pj).
       leibniz &c1, &c2, &h1, (reversal &fb &fa &h2) in |- *.
       ipso (refl Allen.contains).
     + match &h with | e h2 end.
@@ -1079,20 +1079,20 @@ Proof.
       ipso (refl Allen.started_by).
     + match &h with | h1 h23 end.
       match &h23 with | h2 h3 end.
-      let proof c1 :=
-        reversal &sb &fa (Ordered.Law.comparison.strict.transitivity &sb &sa &fa &h1 &pi).
+      let proof c1
+        := reversal &sb &fa (Ordered.Law.comparison.strict.transitivity &sb &sa &fa &h1 &pi).
       leibniz &c1, (reversal &sa &fb &h2), (reversal &sb &sa &h1) in |- *.
       leibniz (reversal &fb &fa &h3) in |- *.
       ipso (refl Allen.overlapped_by).
     + let proof sbsa := &pj.
       leibniz &h in &sbsa.
-      let proof c1 :=
-        reversal &sb &fa (Ordered.Law.comparison.strict.transitivity &sb &sa &fa &sbsa &pi).
+      let proof c1
+        := reversal &sb &fa (Ordered.Law.comparison.strict.transitivity &sb &sa &fa &sbsa &pi).
       leibniz &c1, (coincidence &fb &sa &h) in |- *.
       ipso (refl Allen.met_by).
     + let proof sbsa := Ordered.Law.comparison.strict.transitivity &sb &fb &sa &pj &h.
-      let proof c1 :=
-        reversal &sb &fa (Ordered.Law.comparison.strict.transitivity &sb &sa &fa &sbsa &pi).
+      let proof c1
+        := reversal &sb &fa (Ordered.Law.comparison.strict.transitivity &sb &sa &fa &sbsa &pi).
       leibniz &c1, &h in |- *.
       ipso (refl Allen.after).
   - intro e.
@@ -1125,8 +1125,8 @@ Theorem converse
         Proper i -> Proper j -> relate j i = Allen.converse (relate i j).
 Proof.
   intros A E lt O i j pi pj.
-  let proof h :=
-    modus aequans (specification (relate &i &j) &i &j &pi &pj), (refl (relate &i &j)).
+  let proof h
+    := modus aequans (specification (relate &i &j) &i &j &pi &pj), (refl (relate &i &j)).
   lemma facto : Holds (Allen.converse (relate &i &j)) &j &i.
   {
     match (relate &i &j) with
@@ -1206,8 +1206,9 @@ Proof.
     disj (refl 0%n0).
   - simpl composition.rank in |- *.
     match (Ordered.compare &p &x) with | Less | Equal | Greater end |- c.
-    + let proof py : Ordered.compare &p &y = Comparison.Less :=
-        Ordered.Law.comparison.strict.transitivity &p &x &y &c &h.
+    + let proof py
+        : Ordered.compare &p &y = Comparison.Less
+        := Ordered.Law.comparison.strict.transitivity &p &x &y &c &h.
       leibniz &py in |- *.
       ipso (increment_order _ _ &IH).
     + match (Ordered.compare &p &y) with | Less | Equal | Greater end.
@@ -1240,8 +1241,9 @@ Proof.
     + let proof l := IH &m'.
       let proof s := Nat0.Law.incrementation.order.extensivity (composition.rank &y &ps').
       match (Ordered.compare &p &x) with | Less | Equal | Greater end |- c.
-      * let proof py : Ordered.compare &p &y = Comparison.Less :=
-          Ordered.Law.comparison.strict.transitivity &p &x &y &c &h.
+      * let proof py
+          : Ordered.compare &p &y = Comparison.Less
+          := Ordered.Law.comparison.strict.transitivity &p &x &y &c &h.
         leibniz &py in |- *.
         ipso (increment_strict _ _ &l).
       * match (Ordered.compare &p &y) with | Less | Equal | Greater end.
@@ -1264,14 +1266,14 @@ Local Lemma rank_preservation
 Proof.
   intros A E lt O ps x y mx my.
   match (Ordered.compare &x &y) with | Less | Equal | Greater end |- c.
-  - let proof s :=
-      Ordered.Law.comparison.strict.specification
+  - let proof s
+      := Ordered.Law.comparison.strict.specification
         (composition.rank &x &ps) (composition.rank &y &ps).
     ipso (modus aequans &s, (rank_strictness &ps &x &y &c &mx)).
   - leibniz (identification &x &y &c) in |- *.
     ipso (Ordered.Law.comparison.reflexivity (composition.rank &y &ps)).
-  - let proof s :=
-      Ordered.Law.comparison.strict.transposition.specification
+  - let proof s
+      := Ordered.Law.comparison.strict.transposition.specification
         (composition.rank &x &ps) (composition.rank &y &ps).
     ipso (modus aequans &s, (rank_strictness &ps &y &x (inversion &x &y &c) &my)).
 Qed.
@@ -1295,15 +1297,15 @@ Proof.
       := &h.
     match &h' with | e | g end.
     + ipso (disjoin &e, _).
-    + let proof s :=
-        List.Law.mapping.membership.specification
+    + let proof s
+        := List.Law.mapping.membership.specification
           (fun (m : Nat0) . (++ m)%n0) &n (composition.ranks &l').
       modus aequans &s, &g |- w.
       match &w with | m  d end.
       match &d with | dm e end.
       leibniz &e in |- *.
-      let proof facto :=
-        List.Law.mapping.preservation.membership
+      let proof facto
+        := List.Law.mapping.preservation.membership
           (fun (m : Nat0) . (++ m)%n0) &m (composition.ranks (&q' :: &l')) (IH &m &dm).
       ipso (disjoin _, facto).
 Qed.
@@ -1319,8 +1321,8 @@ Proof.
   - ipso (disjoin (refl 0%n0), _).
   - simpl composition.rank in |- *.
     match (Ordered.compare &p &x) with | Less | Equal | Greater end.
-    + let proof facto :=
-        List.Law.mapping.preservation.membership
+    + let proof facto
+        := List.Law.mapping.preservation.membership
           (fun (m : Nat0) . (++ m)%n0) _ (composition.ranks &ps') &IH.
       ipso (disjoin _, facto).
     + ipso (ranks_widening &p &ps' _ &IH).
@@ -1357,8 +1359,8 @@ Local Lemma ranking_relation
         -> relate (composition.ranking ps i) (composition.ranking ps j) = relate i j.
 Proof.
   intros A E lt O ps i j si fi sj fj.
-  let proof facto :=
-    transfer &i &j (composition.ranking &ps &i) (composition.ranking &ps &j)
+  let proof facto
+    := transfer &i &j (composition.ranking &ps &i) (composition.ranking &ps &j)
       (rank_preservation &ps _ _ &fi &sj)
       (rank_preservation &ps _ _ &fj &si)
       (rank_preservation &ps _ _ &si &sj)
@@ -1373,7 +1375,8 @@ Local Lemma spans_membership
       -> List.Contains (composition.span m n) (composition.spans l).
 Proof.
   intros l m n hm hn c.
-  let proof below : Ordered.less_than &m &n = true
+  let proof below
+    : Ordered.less_than &m &n = true
     := modus aequans (Ordered.reflection &m &n),
         (modus aequans (Ordered.Law.comparison.strict.specification &m &n), &c).
   let proof f
@@ -1383,8 +1386,8 @@ Proof.
     : List.Contains (composition.span &m &n)
         (List.map (composition.span &m) (List.filter (fun (k : Nat0) . Ordered.less_than &m k) &l))
     := List.Law.mapping.preservation.membership (composition.span &m) &n _ &f.
-  let proof s :=
-    List.Law.binding.membership &l
+  let proof s
+    := List.Law.binding.membership &l
       (fun (q : Nat0) . List.map (composition.span q) (List.filter (fun (k : Nat0) . Ordered.less_than q k) &l))
       (composition.span &m &n).
   simpl composition.spans in |- *.
@@ -1402,8 +1405,8 @@ Proof.
   simpl Proper in &p.
   let proof c := rank_preservation &ps _ _ &si &fi.
   leibniz &p in &c.
-  let proof facto :=
-    spans_membership (composition.ranks &ps)
+  let proof facto
+    := spans_membership (composition.ranks &ps)
       (composition.rank (Interval.start &i) &ps)
       (composition.rank (Interval.finish &i) &ps)
       (rank_boundedness &ps (Interval.start &i))
@@ -1452,33 +1455,42 @@ Theorem soundness
         -> relate i k \in compose (relate i j) (relate j k).
 Proof.
   intros A E lt O i j k pi pj pk.
-  let proof si : List.Contains (Interval.start &i) (composition.ends &i &j &k) :=
-    disjoin (refl (Interval.start &i)), _.
-  let proof fi : List.Contains (Interval.finish &i) (composition.ends &i &j &k) :=
-    disjoin _, (disjoin (refl (Interval.finish &i)), _).
-  let proof sj : List.Contains (Interval.start &j) (composition.ends &i &j &k) :=
-    disjoin _, (disjoin _, (disjoin (refl (Interval.start &j)), _)).
-  let proof fj : List.Contains (Interval.finish &j) (composition.ends &i &j &k) :=
-    disjoin _, (disjoin _, (disjoin _, (disjoin (refl (Interval.finish &j)), _))).
-  let proof sk : List.Contains (Interval.start &k) (composition.ends &i &j &k) :=
-    disjoin _, (disjoin _, (disjoin _, (disjoin _, (disjoin (refl (Interval.start &k)), _)))).
-  let proof fk : List.Contains (Interval.finish &k) (composition.ends &i &j &k) :=
-    disjoin _,
+  let proof si
+    : List.Contains (Interval.start &i) (composition.ends &i &j &k)
+    := disjoin (refl (Interval.start &i)), _.
+  let proof fi
+    : List.Contains (Interval.finish &i) (composition.ends &i &j &k)
+    := disjoin _, (disjoin (refl (Interval.finish &i)), _).
+  let proof sj
+    : List.Contains (Interval.start &j) (composition.ends &i &j &k)
+    := disjoin _, (disjoin _, (disjoin (refl (Interval.start &j)), _)).
+  let proof fj
+    : List.Contains (Interval.finish &j) (composition.ends &i &j &k)
+    := disjoin _, (disjoin _, (disjoin _, (disjoin (refl (Interval.finish &j)), _))).
+  let proof sk
+    : List.Contains (Interval.start &k) (composition.ends &i &j &k)
+    := disjoin _, (disjoin _, (disjoin _, (disjoin _, (disjoin (refl (Interval.start &k)), _)))).
+  let proof fk
+    : List.Contains (Interval.finish &k) (composition.ends &i &j &k)
+    := disjoin _,
       (disjoin _, (disjoin _, (disjoin _, (disjoin _, (disjoin (refl (Interval.finish &k)), _))))).
   let ps := composition.ends &i &j &k.
   let i' := composition.ranking &ps &i.
   let j' := composition.ranking &ps &j.
   let k' := composition.ranking &ps &k.
-  let proof rij : relate &i' &j' = relate &i &j :=
-    ranking_relation &ps &i &j &si &fi &sj &fj.
-  let proof rjk : relate &j' &k' = relate &j &k :=
-    ranking_relation &ps &j &k &sj &fj &sk &fk.
-  let proof rik : relate &i' &k' = relate &i &k :=
-    ranking_relation &ps &i &k &si &fi &sk &fk.
-  let proof h1 :=
-    every_specification _ _ _ (checking &i &j &k) (ranking_membership &ps &i &pi &si &fi).
-  let proof h2 :=
-    every_specification _ _ _ &h1 (ranking_membership &ps &j &pj &sj &fj).
+  let proof rij
+    : relate &i' &j' = relate &i &j
+    := ranking_relation &ps &i &j &si &fi &sj &fj.
+  let proof rjk
+    : relate &j' &k' = relate &j &k
+    := ranking_relation &ps &j &k &sj &fj &sk &fk.
+  let proof rik
+    : relate &i' &k' = relate &i &k
+    := ranking_relation &ps &i &k &si &fi &sk &fk.
+  let proof h1
+    := every_specification _ _ _ (checking &i &j &k) (ranking_membership &ps &i &pi &si &fi).
+  let proof h2
+    := every_specification _ _ _ &h1 (ranking_membership &ps &j &pj &sj &fj).
   let proof h3
     : Menge.Sorted.test.member (relate &i' &k') (compose (relate &i' &j') (relate &j' &k')) = true
     := every_specification _ _ _ &h2 (ranking_membership &ps &k &pk &sk &fk).
@@ -1519,22 +1531,23 @@ Local Lemma spans_inversion
 Proof.
   intros l i h.
   simpl composition.spans in &h.
-  let proof s :=
-    List.Law.binding.membership &l
+  let proof s
+    := List.Law.binding.membership &l
       (fun (q : Nat0) .
         List.map (composition.span q) (List.filter (fun (k : Nat0) . Ordered.less_than q k) &l))
       &i.
   modus aequans &s, &h |- w.
   match &w with | m  d end.
   match &d with | dm g end.
-  let proof t :=
-    List.Law.mapping.membership.specification (composition.span &m) &i
+  let proof t
+    := List.Law.mapping.membership.specification (composition.span &m) &i
       (List.filter (fun (k : Nat0) . Ordered.less_than &m k) &l).
   modus aequans &t, &g |- v.
   match &v with | n  f end.
   match &f with | fn e end.
   match (List.Law.filtering.forward.specification &fn) with | dn below end.
-  let proof c : Ordered.compare &m &n = Comparison.Less
+  let proof c
+    : Ordered.compare &m &n = Comparison.Less
     := modus aequans (Ordered.Law.comparison.strict.specification &m &n),
         (modus aequans (Ordered.reflection &m &n), &below).
   exists &m, &n.
@@ -1558,8 +1571,8 @@ Local Lemma lifting_relation
             = relate (composition.span a b) (composition.span c d).
 Proof.
   intros A E lt O f e a b c d ha hb hc hd.
-  let proof facto :=
-    transfer (composition.span &a &b) (composition.span &c &d)
+  let proof facto
+    := transfer (composition.span &a &b) (composition.span &c &d)
       (composition.lift &f &a &b) (composition.lift &f &c &d)
       (&e &b &c &hb &hc) (&e &d &a &hd &ha) (&e &a &c &ha &hc) (&e &b &d &hb &hd).
   ipso facto.
@@ -1670,8 +1683,9 @@ Local Lemma places_cases
       -> forall (n : Nat0), List.Contains n composition.places -> P n.
 Proof.
   intros P p0 p1 p2 p3 p4 p5 n h.
-  let proof a : List.All &P composition.places :=
-    conjoin &p0, (conjoin &p1, (conjoin &p2, (conjoin &p3, (conjoin &p4, (conjoin &p5, I))))).
+  let proof a
+    : List.All &P composition.places
+    := conjoin &p0, (conjoin &p1, (conjoin &p2, (conjoin &p3, (conjoin &p4, (conjoin &p5, I))))).
   ipso (List.Law.quantification.all.forward.specification &a &n &h).
 Qed.
 
@@ -1689,8 +1703,8 @@ Local Lemma places_pairs
 Proof.
   intros P p00 p01 p02 p03 p04 p05 p10 p11 p12 p13 p14 p15 p20 p21 p22 p23 p24 p25
     p30 p31 p32 p33 p34 p35 p40 p41 p42 p43 p44 p45 p50 p51 p52 p53 p54 p55 m n hm hn.
-  let proof facto :=
-    places_cases (fun (k : Nat0) . &P k &n)
+  let proof facto
+    := places_cases (fun (k : Nat0) . &P k &n)
       (places_cases (&P 0%n0) &p00 &p01 &p02 &p03 &p04 &p05 &n &hn)
       (places_cases (&P 1%n0) &p10 &p11 &p12 &p13 &p14 &p15 &n &hn)
       (places_cases (&P 2%n0) &p20 &p21 &p22 &p23 &p24 &p25 &n &hn)
@@ -1748,14 +1762,14 @@ Proof.
   let proof e33 := coincidence &q3 &q3 (refl &q3).
   let proof e44 := coincidence &q4 &q4 (refl &q4).
   let proof e55 := coincidence &q5 &q5 (refl &q5).
-  let proof pairs :=
-    places_pairs
+  let proof pairs
+    := places_pairs
       (fun (m : Nat0) (n : Nat0) .
         Ordered.compare (composition.position &q0 &q1 &q2 &q3 &q4 &q5 m)
           (composition.position &q0 &q1 &q2 &q3 &q4 &q5 n)
         = Ordered.compare m n).
-  let proof facto :=
-    &pairs
+  let proof facto
+    := &pairs
       &e00 &l01 &l02 &l03 &l04 &l05
       &g10 &e11 &l12 &l13 &l14 &l15
       &g20 &g21 &e22 &l23 &l24 &l25
@@ -1807,8 +1821,8 @@ Proof.
   intros A E lt O a0 a1 a2 a3 a4 a5 l01 l12 l23 l34 l45.
   let f := composition.position (Finite &a0) (Finite &a1) (Finite &a2) (Finite &a3)
     (Finite &a4) (Finite &a5).
-  let proof e :=
-    placement (Finite &a0) (Finite &a1) (Finite &a2) (Finite &a3) (Finite &a4) (Finite &a5)
+  let proof e
+    := placement (Finite &a0) (Finite &a1) (Finite &a2) (Finite &a3) (Finite &a4) (Finite &a5)
       (modus aequans (Ordered.Law.comparison.strict.specification (Finite &a0) (Finite &a1)), &l01)
       (modus aequans (Ordered.Law.comparison.strict.specification (Finite &a1) (Finite &a2)), &l12)
       (modus aequans (Ordered.Law.comparison.strict.specification (Finite &a2) (Finite &a3)), &l23)
@@ -1817,8 +1831,8 @@ Proof.
   lemma finite
     : forall (m : Nat0), List.Contains m composition.places -> forsome (x : &A), &f m = Finite x.
   {
-    let proof facto :=
-      places_cases (fun (m : Nat0) . forsome (x : &A), &f m = Finite x)
+    let proof facto
+      := places_cases (fun (m : Nat0) . forsome (x : &A), &f m = Finite x)
         (Exists.introduction &a0 (refl (Finite &a0)))
         (Exists.introduction &a1 (refl (Finite &a1)))
         (Exists.introduction &a2 (refl (Finite &a2)))
@@ -1841,8 +1855,8 @@ Proof.
       (lifting_properness &f &e &m &n &hm &hn &c),
       (Exists.introduction &x (Exists.introduction &y (conjoin &ex, &ey))).
   }
-  let proof facto :=
-    realization &f
+  let proof facto
+    := realization &f
       (fun (i : Interval &A) . Proper i /\ Interval.Bounded i) &e &boundedness.
   ipso facto.
 Qed.
@@ -1862,8 +1876,8 @@ Theorem unbounded
                 /\ relate i j = r /\ relate j k = s /\ relate i k = t.
 Proof.
   intros A E lt O a0 a1 a2 a3 l01 l12 l23.
-  let proof facto :=
-    composition.completeness -inf (Finite &a0) (Finite &a1) (Finite &a2) (Finite &a3) +inf
+  let proof facto
+    := composition.completeness -inf (Finite &a0) (Finite &a1) (Finite &a2) (Finite &a3) +inf
       (refl Comparison.Less)
       (modus aequans (Ordered.Law.comparison.strict.specification (Finite &a0) (Finite &a1)), &l01)
       (modus aequans (Ordered.Law.comparison.strict.specification (Finite &a1) (Finite &a2)), &l12)

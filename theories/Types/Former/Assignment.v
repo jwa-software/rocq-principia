@@ -113,7 +113,9 @@ Theorem preservation
 Proof.
   intros K V C f k v j h.
   simpl select, store, key, value in |- *.
-  let proof r : Comparable.equal_to &j &k = true <-> &j = &k := Comparable.reflection &j &k.
+  let proof r
+    : Comparable.equal_to &j &k = true <-> &j = &k
+    := Comparable.reflection &j &k.
   match (Comparable.equal_to &j &k) with | | end.
   - let proof e := modus aequans &r, (Identity.reflexivity true).
     ex (&h &e) quodlibet.
@@ -142,8 +144,12 @@ Theorem commutativity
 Proof.
   intros K V C f k1 v1 k2 v2 j h.
   simpl select, store, key, value in |- *.
-  let proof r1 : Comparable.equal_to &j &k1 = true <-> &j = &k1 := Comparable.reflection &j &k1.
-  let proof r2 : Comparable.equal_to &j &k2 = true <-> &j = &k2 := Comparable.reflection &j &k2.
+  let proof r1
+    : Comparable.equal_to &j &k1 = true <-> &j = &k1
+    := Comparable.reflection &j &k1.
+  let proof r2
+    : Comparable.equal_to &j &k2 = true <-> &j = &k2
+    := Comparable.reflection &j &k2.
   match (Comparable.equal_to &j &k1) with | | end;
     match (Comparable.equal_to &j &k2) with | | end.
   - let proof e1 := modus aequans &r1, (Identity.reflexivity true).
@@ -163,7 +169,9 @@ Theorem identity
 Proof.
   intros K V C f k j.
   simpl select, store, key, value in |- *.
-  let proof r : Comparable.equal_to &j &k = true <-> &j = &k := Comparable.reflection &j &k.
+  let proof r
+    : Comparable.equal_to &j &k = true <-> &j = &k
+    := Comparable.reflection &j &k.
   match (Comparable.equal_to &j &k) with | | end.
   - let proof e := modus aequans &r, (Identity.reflexivity true).
     leibniz &e in |- *.

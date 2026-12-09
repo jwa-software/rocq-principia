@@ -322,7 +322,9 @@ Example core_tactic_all_delivers_let_proof_with_a_type
   : forall (A : Prop) (B : Prop), (A -> B) -> A -> B.
 Proof.
   intros A B hab ha.
-  let proof facto : B := hab ha.
+  let proof facto
+    : B
+    := hab ha.
   lazy_match! Constr.type &facto with
   | B => ipso facto
   end.
@@ -342,7 +344,9 @@ Example core_tactic_all_delivers_let_proof_retyping_a_hypothesis
   : forall (A : Prop), ~ A -> ~ A.
 Proof.
   intros A h.
-  let proof h : A -> Falsum := h.
+  let proof h
+    : A -> Falsum
+    := h.
   lazy_match! Constr.type &h with
   | A -> Falsum => ipso h
   end.
@@ -401,7 +405,9 @@ Example core_tactic_all_delivers_let_proof_dropping_a_body_with_a_type
 Proof.
   intro m.
   let k := Nat.add m m.
-  let proof k : Nat := k.
+  let proof k
+    : Nat
+    := k.
   Fail lazy_match! goal with
   | [ _ := _ |- _ ] => ()
   end.
@@ -444,7 +450,9 @@ Example core_tactic_all_delivers_let_proof_leaving_a_hypothesis_alone
 Proof.
   intros A H.
   let proof H := H.
-  let proof H : A := H.
+  let proof H
+    : A
+    := H.
   ipso H.
 Qed.
 
@@ -1829,7 +1837,9 @@ Example core_tactic_all_delivers_let_refusing_a_type
 Proof.
   intros m n e.
   refuses "let proof: e has type (Nat.add 1 m = n), which is not convertible with (m = n)"
-    let proof f : m = n := &e.
+    let proof f
+      : m = n
+      := &e.
   refuses "let: e has type (Nat.add 1 m = n), which is not convertible with (m = n)"
     let f : m = n := &e.
   refuses "let: e has type (Nat.add 1 m = n), which is not convertible with Nat"
@@ -1842,7 +1852,9 @@ Proof.
     let proof f := (&e : Nat.Successor m = n).
   refuses "let proof: a type after the value is not taken; write it before :=, as let proof <x> :
           <T> := <e>"
-    let proof f : Nat.Successor m = n := &e : Nat.Successor m = n.
+    let proof f
+      : Nat.Successor m = n
+      := &e : Nat.Successor m = n.
   refuses "let: a type after the value is not taken; write it before :=, as let <x> : <T> := <e>"
     let k := Nat.add Nat.One &m : Nat.
   refuses "let: a type after the value is not taken; write it before :=, as let <x> : <T> := <e>"
@@ -2478,7 +2490,9 @@ Example core_tactic_all_delivers_euclid_as_a_term
   : forall (l : Nat) (m : Nat) (n : Nat), ((l + m) + n = n + (m + l))%n.
 Proof.
   intros l m n.
-  let proof e : ((&l + &m) + &n = (&m + &l) + &n)%n := euclid ((&l + &m) + &n)%n
+  let proof e
+    : ((&l + &m) + &n = (&m + &l) + &n)%n
+    := euclid ((&l + &m) + &n)%n
     = ((&m + &l) + &n)%n   per Nat.Law.addition.commutativity &l &m.
   ipso (euclid ((&l + &m) + &n)%n
     = ((&m + &l) + &n)%n   per &e
@@ -2643,7 +2657,9 @@ Example core_tactic_all_delivers_euclid_order_as_a_term
   : forall (a : Nat0) (b : Nat0) (c : Nat0), (a < b)%n0 -> (b < c)%n0 -> (a < c)%n0.
 Proof.
   intros a b c h k.
-  let proof l : (&a < &c)%n0 := euclid &a
+  let proof l
+    : (&a < &c)%n0
+    := euclid &a
     < &b   per &h
     < &c   per &k.
   ipso (euclid &a
@@ -2762,7 +2778,9 @@ Example core_tactic_all_delivers_euclid_conditional_as_a_term
   : forall (A : Prop) (B : Prop) (C : Prop), (A -> B) -> (B -> C) -> A -> C.
 Proof.
   intros A B C f g.
-  let proof h : &A -> &C := euclid &A
+  let proof h
+    : &A -> &C
+    := euclid &A
     -> &B   per &f
     -> &C   per &g.
   ipso (euclid &A
@@ -3063,7 +3081,9 @@ Proof.
   intros A a.
   refuses "ipso: a is in the context; write &a" ipso a.
   refuses "let proof: A is in the context; write &A" let proof b : A := &a.
-  let proof b : &A := &a.
+  let proof b
+    : &A
+    := &a.
   ipso &b.
 Qed.
 

@@ -746,10 +746,10 @@ Theorem clamping
       Assert (test.valid y m (Ordered.min n (days.in'.month y m))).
 Proof.
   intros y m n.
-  let proof below :=
-    Ordered.Law.minimum.right.projection &n (days.in'.month &y &m).
-  let proof checked :=
-    modus aequans
+  let proof below
+    := Ordered.Law.minimum.right.projection &n (days.in'.month &y &m).
+  let proof checked
+    := modus aequans
       (Ordered.Law.order.reflection (Ordered.min &n (days.in'.month &y &m)) (days.in'.month &y &m)),
       &below.
   simpl test.valid in |- *.
@@ -1692,8 +1692,8 @@ Proof.
       leibniz (Nat0.Law.successor.specification (Nat0.Fast.convert.into.nat0 &s)) in |- *.
       ipso (Nat0.Law.order.succession _ _ &inside).
     }
-    let proof checked :=
-      modus aequans
+    let proof checked
+      := modus aequans
         (Ordered.Law.order.reflection (Nat0.Fast.Positive (Nat0.Fast.successor &s)) (Nat0.Fast.Positive &k)),
         &fits.
     ipso (modus aequans (Assert.Law.specification _), &checked).
@@ -1779,7 +1779,9 @@ Proof.
     ipso (year.antecedence.restoration &d).
   }
   let s := Nat0.Fast.sub.saturating d 1 in &earlier |- *.
-  let proof restored : s + 1 = d := year.antecedence.restoration &d.
+  let proof restored
+    : s + 1 = d
+    := year.antecedence.restoration &d.
   let c := days.before.month y m in |- *.
   lemma lower : c <= c + s.
   {
@@ -2180,8 +2182,8 @@ Proof.
                     (div.clamped.at'.three (\pi_2 (div.clamped.at'.three (n %. 146097) 36524) %. 1461) 365))).
   {
     let proof bounded400 := division_remainder_boundedness &n 146097%nat_fast_decimal.
-    let proof clamped100 :=
-      division.clamped.remainder.boundedness (n %. 146097) 36524 &bounded400.
+    let proof clamped100
+      := division.clamped.remainder.boundedness (n %. 146097) 36524 &bounded400.
     let q400 := n /. 146097 in |- *.
     let proof q400 := &q400.
     let r400 := n %. 146097 in &clamped100 |- *.
@@ -2255,16 +2257,20 @@ Proof.
         {
           ipso (&absorption 400 &q400 &X).
         }
-        let proof y100 : (N %. 400) %. 100 = N %. 100
+        let proof y100
+          : (N %. 400) %. 100 = N %. 100
           := modulo_nesting &N 100%nat_fast_decimal 4%nat_fast_decimal.
         leibniz &y400 in &y100.
-        let proof outer100 : (X %. 400) %. 100 = X %. 100
+        let proof outer100
+          : (X %. 400) %. 100 = X %. 100
           := modulo_nesting &X 100%nat_fast_decimal 4%nat_fast_decimal.
         leibniz &outer100 in &y100.
-        let proof y4 : (N %. 100) %. 4 = N %. 4
+        let proof y4
+          : (N %. 100) %. 4 = N %. 4
           := modulo_nesting &N 4%nat_fast_decimal 25%nat_fast_decimal.
         leibniz <- &y100 in &y4.
-        let proof outer4 : (X %. 100) %. 4 = X %. 4
+        let proof outer4
+          : (X %. 100) %. 4 = X %. 4
           := modulo_nesting &X 4%nat_fast_decimal 25%nat_fast_decimal.
         leibniz &outer4 in &y4.
         let V := (4 * q4) + (3 + 1) in &X.
@@ -2281,7 +2287,8 @@ Proof.
         lemma n4 : N %. 4 = 0%nat0_fast.
         {
           leibniz <- &y4, <- &outer4, &x100 in |- *.
-          let proof nested : (V %. 100) %. 4 = V %. 4
+          let proof nested
+            : (V %. 100) %. 4 = V %. 4
             := modulo_nesting &V 4%nat_fast_decimal 25%nat_fast_decimal.
           leibniz &nested, &v4 in |- *.
           quod idem est.
@@ -2516,8 +2523,8 @@ Proof.
             <= &r100                                  per &part
             <= Nat0.Fast.Positive days.in'.century    per &century_bounded
             |- chain.
-          let proof t :=
-            modus aequans
+          let proof t
+            := modus aequans
               (Ordered.Law.order.reflection
                 ((24 + 1) * days.in'.quadrennium) (Nat0.Fast.Positive days.in'.century)),
               &chain.
@@ -2993,9 +3000,11 @@ Proof.
   let X := introduction y m d a in |- *.
   lemma within : Assert (Ordered.less_than_or_equal_to (day.of'.year X) (days.in'.year y)).
   {
-    let proof bounded : (day.of'.year X : Nat0.Fast) <= days.in'.year y := ordinal.boundedness &X.
-    let proof checked :=
-      modus aequans
+    let proof bounded
+      : (day.of'.year X : Nat0.Fast) <= days.in'.year y
+      := ordinal.boundedness &X.
+    let proof checked
+      := modus aequans
         (Ordered.Law.order.reflection
           (Nat0.Fast.Positive (day.of'.year &X)) (Nat0.Fast.Positive (days.in'.year &y))),
         &bounded.

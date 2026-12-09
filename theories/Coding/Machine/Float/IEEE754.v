@@ -914,8 +914,8 @@ Proof.
     ipso facto.
   }
   intros u v.
-  let proof balance :=
-    &signed_difference_specification
+  let proof balance
+    := &signed_difference_specification
       (Bin.Signed.ramp &u + Bin.Signed.ramp &v)%nat0_fast
       (Bin.Signed.ramp (Bin.Signed.negate &u) + Bin.Signed.ramp (Bin.Signed.negate &v))%nat0_fast.
   lemma facto
@@ -1200,8 +1200,8 @@ Local Lemma equality
       <-> (u * Nat0.Fast.Positive v' = u' * Nat0.Fast.Positive v)%nat0_fast.
 Proof.
   intros u v u' v'.
-  let proof c :=
-    Rational.Law.making.characterisation
+  let proof c
+    := Rational.Law.making.characterisation
       (Nat0.Fast.convert.into.nat0 &u) (Nat.Fast.convert.into.nat &v)
       (Nat0.Fast.convert.into.nat0 &u') (Nat.Fast.convert.into.nat &v').
   leibniz (fraction.embedding &u &v'), (fraction.embedding &u' &v) in &c.
@@ -1230,17 +1230,17 @@ Local Lemma order
       <-> (u * Nat0.Fast.Positive v' < u' * Nat0.Fast.Positive v)%nat0_fast.
 Proof.
   intros u v u' v'.
-  let proof c :=
-    Rational.Law.making.order.strict.characterisation
+  let proof c
+    := Rational.Law.making.order.strict.characterisation
       (Nat0.Fast.convert.into.nat0 &u) (Nat.Fast.convert.into.nat &v)
       (Nat0.Fast.convert.into.nat0 &u') (Nat.Fast.convert.into.nat &v').
   leibniz (fraction.embedding &u &v'), (fraction.embedding &u' &v) in &c.
-  let proof i :=
-    Ordered.Law.comparison.strict.specification
+  let proof i
+    := Ordered.Law.comparison.strict.specification
       (Nat0.Fast.convert.into.nat0 (&u * Nat0.Fast.Positive &v')%nat0_fast : Integer)
       (Nat0.Fast.convert.into.nat0 (&u' * Nat0.Fast.Positive &v)%nat0_fast : Integer).
-  let proof n :=
-    Ordered.Law.comparison.strict.specification
+  let proof n
+    := Ordered.Law.comparison.strict.specification
       (&u * Nat0.Fast.Positive &v')%nat0_fast (&u' * Nat0.Fast.Positive &v)%nat0_fast.
   leibniz
     (fraction.comparison
@@ -4012,8 +4012,8 @@ Proof.
     - simpl in |- *.
       ipso (Nat0.Fast.Law.order.strict.transitivity &h &twice).
     - simpl in |- *.
-      let proof sum :=
-        addition_order_strict_monotonicity
+      let proof sum
+        := addition_order_strict_monotonicity
           (Nat0.Fast.Positive (10 ^ F.width.exponent)%nat_fast) &exponent
           (Nat0.Fast.Positive (10 ^ F.width.exponent)%nat_fast)
           (Nat0.Fast.Positive (10 ^ F.width.exponent)%nat_fast)
@@ -4043,8 +4043,8 @@ Proof.
         (Nat0.Fast.Positive (10 * 10 ^ F.width.exponent)%nat_fast)
         &trailing &high &k).
   }
-  let proof r :=
-    F.Law.conversion.reduction
+  let proof r
+    := F.Law.conversion.reduction
       ((Bit.convert.into.nat0.fast &s * (10 ^ F.width.exponent)%nat_fast + &exponent)
           * (10 ^ F.width.significand.trailing)%nat_fast
         + &trailing)%nat0_fast.
@@ -4117,15 +4117,15 @@ Proof.
   {
     simpl (~ _) in |- *.
     intro h.
-    let proof q :=
-      modus aequans
+    let proof q
+      := modus aequans
         (division_characterization
           (Nat0.Fast.Positive 10%nat_fast)
           (F.convert.into.nat0.fast &x /. (10 ^ F.width.significand.trailing)%nat_fast)%nat0_fast
           (10 ^ F.width.exponent)%nat_fast),
         &h.
-    let proof n :=
-      modus aequans
+    let proof n
+      := modus aequans
         (division_characterization
           (Nat0.Fast.Positive 10%nat_fast * (10 ^ F.width.exponent)%nat_fast)%nat0_fast
           (F.convert.into.nat0.fast &x)
@@ -4377,8 +4377,8 @@ Proof.
           < (10 ^ F.precision)%nat_fast)%nat0_fast.
       {
         leibniz precision.doubling in |- *.
-        let proof m :=
-          addition_order_strict_monotonicity
+        let proof m
+          := addition_order_strict_monotonicity
             (Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast) &trailing
             (Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast)
             (Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast)
@@ -4656,7 +4656,9 @@ Proof.
           &payload (Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast)),
         &small.
     match &payload with | | p end.
-    + let proof f : false = true := &positive.
+    + let proof f
+        : false = true
+        := &positive.
       ex &f quodlibet.
     + simpl convert.from.representation in |- *.
       leibniz
@@ -4768,9 +4770,13 @@ Proof.
               &f).
       }
       match ((&e + F.width.significand.trailing + F.bias)%b) with | p | | q end |- y.
-      * let proof f : false = true := &lower.
+      * let proof f
+          : false = true
+          := &lower.
         ex &f quodlibet.
-      * let proof f : false = true := &lower.
+      * let proof f
+          : false = true
+          := &lower.
         ex &f quodlibet.
       * let proof top
           := modus aequans
@@ -4855,7 +4861,9 @@ Proof.
             (Representation.test.bounds.normal &m &e || Representation.test.bounds.subnormal &m &e)%bool),
           &a.
       leibniz &n in &either.
-      let proof t : Representation.test.bounds.subnormal &m &e = true := &either.
+      let proof t
+        : Representation.test.bounds.subnormal &m &e = true
+        := &either.
       simpl Representation.test.bounds.subnormal in &t.
       modus aequans (Bool.Law.conjunction.truth.specification _ _), &t |- t1.
       match &t1 with | t2 same end.
@@ -4872,7 +4880,9 @@ Proof.
             &m (Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast)),
           &small.
       match &m with | | p end.
-      * let proof f : false = true := &positive.
+      * let proof f
+          : false = true
+          := &positive.
         ex &f quodlibet.
       * leibniz
           &back,
@@ -5686,7 +5696,9 @@ Proof.
             : Bin.Signed.convert.from.nat0.fast (Nat0.Fast.Positive Nat.Fast.Unity)
               = Bin.Signed.convert.from.nat0.fast (Nat0.Fast.Positive (F.bias + F.bias)%nat_fast)
             := congru Bin.Signed.convert.from.nat0.fast, &equal.
-          let proof e' : 1%b = (F.bias + F.bias)%b := &e.
+          let proof e'
+            : 1%b = (F.bias + F.bias)%b
+            := &e.
           leibniz <- &e' in &g.
           ex (signed_order_strict_irreflexivity _ &g) quodlibet.
         * let proof b
@@ -7414,7 +7426,9 @@ Proof.
           &k (F.exponent.maximum - F.width.significand.trailing)%b)
         with | | end |- c.
       * ipso (disjoin (&guarded _ _ &h), _).
-      * let proof h : Representation.Infinity &s = Representation.Finite &s' &m &e' &a := &h.
+      * let proof h
+          : Representation.Infinity &s = Representation.Finite &s' &m &e' &a
+          := &h.
         ex &h quodlibet.
   - lemma unfolded
       : round.representation &s &m0 &k
@@ -7447,7 +7461,9 @@ Proof.
         (&k + 1)%b (F.exponent.maximum - F.width.significand.trailing)%b)
       with | | end |- c.
     + ipso (disjoin _, (&guarded _ _ &h)).
-    + let proof h : Representation.Infinity &s = Representation.Finite &s' &m &e' &a := &h.
+    + let proof h
+        : Representation.Infinity &s = Representation.Finite &s' &m &e' &a
+        := &h.
       ex &h quodlibet.
 Qed.
 
@@ -7510,12 +7526,16 @@ Proof.
       leibniz &mq in &p.
       ex (order_strict_irreflexivity _ &p) quodlibet.
     + match &hi with | _ f end.
-      let proof f : false = true := &f.
+      let proof f
+        : false = true
+        := &f.
       ex &f quodlibet.
   - match &t with | | u | u end.
     + match &c with | lo | hi end.
       * match &lo with | _ f end.
-        let proof f : true = false := &f.
+        let proof f
+          : true = false
+          := &f.
         ex &f quodlibet.
       * match &hi with | mq _ end.
         exists (Nat0.Fast.Positive Nat.Fast.Unity).
@@ -7527,11 +7547,15 @@ Proof.
         leibniz &mq in |- *.
         quod idem est.
       * match &hi with | _ f end.
-        let proof f : false = true := &f.
+        let proof f
+          : false = true
+          := &f.
         ex &f quodlibet.
     + match &c with | lo | hi end.
       * match &lo with | _ f end.
-        let proof f : true = false := &f.
+        let proof f
+          : true = false
+          := &f.
         ex &f quodlibet.
       * match &hi with | mq _ end.
         exists (Nat0.Fast.Positive (++ &u)%nat_fast).
@@ -8231,7 +8255,9 @@ Proof.
     + match &tie with | decided which end.
       match &decided with | down | up end.
       * match &down with | _ f0 end.
-        let proof f0 : true = false := &f0.
+        let proof f0
+          : true = false
+          := &f0.
         ex &f0 quodlibet.
       * match &up with | mq _ end.
         let proof ar
@@ -8571,7 +8597,9 @@ Proof.
     + let proof same
         := modus aequans
           (Ordered.Law.comparison.equality.specification _ _), &d.
-      let proof le : (&ay <= &ax)%nat0_fast := disjoin (symm &same), _.
+      let proof le
+        : (&ay <= &ax)%nat0_fast
+        := disjoin (symm &same), _.
       let proof back := subtraction_saturating_specification _ _ &le.
       exists &sx, (Nat0.Fast.sub.saturating &ax &ay).
       ipso
@@ -8626,7 +8654,8 @@ Proof.
       := modus aequans
         (Ordered.Law.comparison.equality.specification _ _), &c.
     leibniz <- &same in |- *.
-    let proof z : Nat0.Fast.sub.saturating &ax &ax = 0%nat0_fast
+    let proof z
+      : Nat0.Fast.sub.saturating &ax &ax = 0%nat0_fast
       := subtraction_saturating_inversion_addition 0%nat0_fast &ax.
     conj &z, &z.
   }
@@ -9309,7 +9338,9 @@ Proof.
     + leibniz (narrowing.rational.zero &y &sy &ry) in &hy.
       let proof wy := Option.Law.some.injectivity &hy.
       leibniz <- &wy in &hi.
-      let proof hi : None = Some &iy := &hi.
+      let proof hi
+        : None = Some &iy
+        := &hi.
       ex &hi quodlibet.
     + simpl convert.into.rational in &hy.
       leibniz &ry in &hy.
@@ -9548,7 +9579,9 @@ Proof.
     + match &h with | f | g end.
       * ex &f quodlibet.
       * match &g with | g' _ end.
-        let proof g' : false = true := &g'.
+        let proof g'
+          : false = true
+          := &g'.
         ex &g' quodlibet.
     + quod idem est.
   - quod idem est.
@@ -9556,7 +9589,9 @@ Proof.
     + match &h with | f | g end.
       * ex &f quodlibet.
       * match &g with | g' _ end.
-        let proof g' : false = true := &g'.
+        let proof g'
+          : false = true
+          := &g'.
         ex &g' quodlibet.
     + quod idem est.
 Qed.
@@ -10071,7 +10106,8 @@ Proof.
                 **  let proof above := value.positivity &a' Nat.Fast.Unity &k.
                     let proof up := Closure.Reflexive.Law.right.absorption &above &mid.
                     match &u with | | c' end.
-                    --- let proof zero : value 1%bit 0%nat0_fast Nat.Fast.Unity &k = Rational.Zero
+                    --- let proof zero
+                          : value 1%bit 0%nat0_fast Nat.Fast.Unity &k = Rational.Zero
                           := value.zero 1%bit Nat.Fast.Unity &k.
                         let proof up
                           : (Rational.Zero < value 1%bit 0%nat0_fast Nat.Fast.Unity &k)%q
@@ -11200,8 +11236,12 @@ Proof.
     (assembly.retraction 0%bit 0%nat0_fast 0%nat0_fast
       (positive_order_positivity _) (positive_order_positivity _))
     with | sp _ end.
-  let proof sn : field.sign (convert.into.bits zero.negative) = 1%bit := &sn.
-  let proof sp : field.sign (convert.into.bits zero.positive) = 0%bit := &sp.
+  let proof sn
+    : field.sign (convert.into.bits zero.negative) = 1%bit
+    := &sn.
+  let proof sp
+    : field.sign (convert.into.bits zero.positive) = 0%bit
+    := &sp.
   simpl totalOrder.LessThan in |- *.
   leibniz &sn, &sp in |- *.
   ipso I.
@@ -11243,13 +11283,17 @@ Proof.
             (Ordered.Law.comparison.strict.specification
               (Nat0.Fast.Positive &q) (Nat0.Fast.Positive (F.bias :: 1)%nat_fast)),
             &greater.
-        let proof reversed : Ordered.compare &q (F.bias :: 1)%nat_fast = Comparison.Less := &c.
+        let proof reversed
+          : Ordered.compare &q (F.bias :: 1)%nat_fast = Comparison.Less
+          := &c.
         ex (&l &reversed) quodlibet.
   }
   intros x h m.
   match (reading.infinity 0%bit) with | si rest end.
   match &rest with | ei ti end.
-  let proof si : field.sign (convert.into.bits infinity.positive) = 0%bit := &si.
+  let proof si
+    : field.sign (convert.into.bits infinity.positive) = 0%bit
+    := &si.
   let proof ei
     : field.exponent (convert.into.bits infinity.positive)
       = Nat0.Fast.Positive (F.bias :: 1)%nat_fast
@@ -11307,13 +11351,17 @@ Proof.
             (Ordered.Law.comparison.strict.specification
               (Nat0.Fast.Positive &q) (Nat0.Fast.Positive (F.bias :: 1)%nat_fast)),
             &greater.
-        let proof reversed : Ordered.compare &q (F.bias :: 1)%nat_fast = Comparison.Less := &c.
+        let proof reversed
+          : Ordered.compare &q (F.bias :: 1)%nat_fast = Comparison.Less
+          := &c.
         ex (&l &reversed) quodlibet.
   }
   intros x h m.
   match (reading.infinity 1%bit) with | si rest end.
   match &rest with | ei ti end.
-  let proof si : field.sign (convert.into.bits infinity.negative) = 1%bit := &si.
+  let proof si
+    : field.sign (convert.into.bits infinity.negative) = 1%bit
+    := &si.
   let proof ei
     : field.exponent (convert.into.bits infinity.negative)
       = Nat0.Fast.Positive (F.bias :: 1)%nat_fast
@@ -11602,7 +11650,9 @@ Proof.
   intros x h.
   match (reading.infinity 0%bit) with | si rest end.
   match &rest with | ei ti end.
-  let proof si : field.sign (convert.into.bits infinity.positive) = 0%bit := &si.
+  let proof si
+    : field.sign (convert.into.bits infinity.positive) = 0%bit
+    := &si.
   let proof ei
     : field.exponent (convert.into.bits infinity.positive)
       = Nat0.Fast.Positive (F.bias :: 1)%nat_fast
@@ -11694,7 +11744,9 @@ Proof.
   intros x h.
   match (reading.infinity 1%bit) with | si rest end.
   match &rest with | ei ti end.
-  let proof si : field.sign (convert.into.bits infinity.negative) = 1%bit := &si.
+  let proof si
+    : field.sign (convert.into.bits infinity.negative) = 1%bit
+    := &si.
   let proof ei
     : field.exponent (convert.into.bits infinity.negative)
       = Nat0.Fast.Positive (F.bias :: 1)%nat_fast

@@ -2779,7 +2779,9 @@ Proof.
   leibniz maximum.reading in |- *.
   match (Nat0.Fast.sub.saturating (Nat0.Fast.Positive half) 1%nat0_fast) with
   | Zero | Positive q end |- e.
-  - let proof one : (1 < Nat0.Fast.Positive half)%nat0_fast := W.Law.half.exceedance.
+  - let proof one
+      : (1 < Nat0.Fast.Positive half)%nat0_fast
+      := W.Law.half.exceedance.
     leibniz <- &sum in &one.
     mutatis mutandis in &one.
     ex (Nat0.Law.order.strict.irreflexivity _ &one) quodlibet.
@@ -3065,8 +3067,8 @@ Proof.
   let proof bound := reinterpretation.boundedness &x.
   mutatis mutandis in &bound |- *.
   let proof lifted := modus aequans (Integer.Law.order.embedding.preservation _ _), &bound.
-  let proof shifted :=
-    Integer.Law.order.subtraction.left.monotonicity
+  let proof shifted
+    := Integer.Law.order.subtraction.left.monotonicity
       (Integer.convert.from.nat0 (Nat0.Positive (Nat.Fast.convert.into.nat modulus))) _ _ &lifted.
   leibniz
     (subtraction_vanishing
@@ -3304,7 +3306,9 @@ Proof.
         (&product &p &q)
         in |- *.
       quod idem est.
-    + let proof e : convert.from.bin.signed (Bin.Signed.Negative &p * 0)%b = Zero := &zero.
+    + let proof e
+        : convert.from.bin.signed (Bin.Signed.Negative &p * 0)%b = Zero
+        := &zero.
       match (multiplication.annihilativity (- convert.from.nat0.fast (Nat0.Fast.Positive &p)))
         with | _ r end.
       leibniz &e, (&negative &p), &zero, &r in |- *.
@@ -3323,7 +3327,9 @@ Proof.
         (&product &p &q)
         in |- *.
       quod idem est.
-  - let proof e : convert.from.bin.signed (0 * &b)%b = Zero := &zero.
+  - let proof e
+      : convert.from.bin.signed (0 * &b)%b = Zero
+      := &zero.
     match (multiplication.annihilativity (convert.from.bin.signed &b)) with | l _ end.
     leibniz &e, &zero, &l in |- *.
     quod idem est.
@@ -3342,7 +3348,9 @@ Proof.
         (&product &p &q)
         in |- *.
       quod idem est.
-    + let proof e : convert.from.bin.signed (Bin.Signed.Positive &p * 0)%b = Zero := &zero.
+    + let proof e
+        : convert.from.bin.signed (Bin.Signed.Positive &p * 0)%b = Zero
+        := &zero.
       match (multiplication.annihilativity (convert.from.nat0.fast (Nat0.Fast.Positive &p)))
         with | _ r end.
       leibniz &e, (&positive &p), &zero, &r in |- *.
@@ -3750,8 +3758,8 @@ Proof.
         let proof nonnegative := sign.clear (&x + &y) &sxy.
         leibniz &same in &nonnegative.
         mutatis mutandis in &nx, &ny, &nonnegative.
-        let proof negative :=
-          Integer.Law.addition.order.mixed.monotonicity _ _ Integer.Zero Integer.Zero
+        let proof negative
+          := Integer.Law.addition.order.mixed.monotonicity _ _ Integer.Zero Integer.Zero
             (Closure.Reflexive.Law.inclusion _ Integer.Zero &nx) &ny.
         ex (Integer.Law.order.strict.irreflexivity Integer.Zero
               (Closure.Reflexive.Law.left.absorption &nonnegative &negative))
@@ -3835,8 +3843,8 @@ Proof.
   {
     let proof spec := modulus.specification.
     mutatis mutandis in &spec, &modulus_below |- *.
-    let proof reversed :=
-      modus aequans (Integer.Law.order.negation.strict.reversal _ _), &modulus_below.
+    let proof reversed
+      := modus aequans (Integer.Law.order.negation.strict.reversal _ _), &modulus_below.
     leibniz
       &spec,
       (Integer.Law.negation.additivity
@@ -4044,8 +4052,8 @@ Proof.
         leibniz &sum_successor in &under.
         leibniz &wrapped in |- *.
         mutatis mutandis in &under |- *.
-        let proof lowered :=
-          Integer.Law.order.subtraction.left.monotonicity
+        let proof lowered
+          := Integer.Law.order.subtraction.left.monotonicity
             (Integer.Positive (Nat.Fast.convert.into.nat modulus)) _ _ &under.
         leibniz
           (subtraction_vanishing (Integer.Positive (Nat.Fast.convert.into.nat modulus)))
@@ -4090,8 +4098,8 @@ Proof.
             let proof negative := sign.set &x &sx.
             let proof spec := maximum.specification.
             mutatis mutandis in &below_y, &negative, &spec |- *.
-            let proof shrunk :=
-              Integer.Law.addition.order.mixed.monotonicity _ _ _ _ &below_y &negative.
+            let proof shrunk
+              := Integer.Law.addition.order.mixed.monotonicity _ _ _ _ &below_y &negative.
             leibniz
               (Integer.Law.addition.commutativity
                 (Integer.negate (Bin.Signed.convert.into.integer (convert.into.bin.signed &y)))
@@ -4287,8 +4295,8 @@ Theorem exactness
 Proof.
   intros x y f.
   leibniz (wrapping.difference &x &y) in |- *.
-  let proof facto :=
-    wrapping.retraction (convert.into.bin.signed &x - convert.into.bin.signed &y)%b
+  let proof facto
+    := wrapping.retraction (convert.into.bin.signed &x - convert.into.bin.signed &y)%b
       (modus aequans (overflow.subtraction.specification &x &y), &f).
   ipso facto.
 Qed.
@@ -4364,16 +4372,16 @@ Theorem specification
 Proof.
   intros x y.
   leibniz (flag.multiplication.specification &x &y), minimum.specification in |- *.
-  let proof low :=
-    Ordered.Law.comparison.specification (convert.into.bin.signed &x * convert.into.bin.signed &y)%b (Bin.Signed.Negative half).
+  let proof low
+    := Ordered.Law.comparison.specification (convert.into.bin.signed &x * convert.into.bin.signed &y)%b (Bin.Signed.Negative half).
   match &low with | below equal end.
-  let proof above :=
-    Ordered.Law.comparison.strict.transposition.specification
+  let proof above
+    := Ordered.Law.comparison.strict.transposition.specification
       (convert.into.bin.signed &x * convert.into.bin.signed &y)%b (Bin.Signed.Negative half).
   let proof high := Ordered.Law.comparison.specification (convert.into.bin.signed &x * convert.into.bin.signed &y)%b (convert.into.bin.signed Max).
   match &high with | under top end.
-  let proof past :=
-    Ordered.Law.comparison.strict.transposition.specification
+  let proof past
+    := Ordered.Law.comparison.strict.transposition.specification
       (convert.into.bin.signed &x * convert.into.bin.signed &y)%b (convert.into.bin.signed Max).
   match (Ordered.compare (convert.into.bin.signed &x * convert.into.bin.signed &y)%b (Bin.Signed.Negative half))
     with | Less | Equal | Greater end |- c.

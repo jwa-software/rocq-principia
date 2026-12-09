@@ -560,8 +560,8 @@ Proof.
       match (modus aequans (Bool.Law.conjunction.truth.specification _ _), &top) with | _ tm end.
       let proof bm := modus aequans (Ordered.reflection &m minutes.in'.hour), &tm.
       let proof bs := modus aequans (Ordered.reflection &s seconds.in'.minute), &ts.
-      let proof bn :=
-        modus aequans (Ordered.reflection &ns nanoseconds.in'.second), &tn.
+      let proof bn
+        := modus aequans (Ordered.reflection &ns nanoseconds.in'.second), &tn.
       let proof c := modus aequans (conversion.nanoseconds.specification _ &x), &e.
       leibniz
         (Nat0.Fast.Law.addition.associativity

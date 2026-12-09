@@ -257,8 +257,8 @@ Proof.
       let proof facto := Closure.Reflexive.Law.transitivity &hr &sr (&sl + &sr)%n0 &IHr &summand.
       ipso facto.
     }
-    let proof together :=
-      Ordered.Law.maximum.universality (&sl + &sr)%n0 &hl &hr &leftward &rightward.
+    let proof together
+      := Ordered.Law.maximum.universality (&sl + &sr)%n0 &hl &hr &leftward &rightward.
     leibniz (Nat0.Law.incrementation.specification (Ordered.max &hl &hr)),
             (Nat0.Law.incrementation.specification (&sl + &sr)%n0) in |- *.
     let proof facto
@@ -782,7 +782,9 @@ Proof.
       match &s1 with | el rest end.
       modus aequans (Bool.Law.conjunction.truth.specification _ _), &rest |- s2.
       match &s2 with | ea er end.
-      let proof ra : Comparable.equal_to &a &a2 = true <-> &a = &a2 := Comparable.reflection &a &a2.
+      let proof ra
+        : Comparable.equal_to &a &a2 = true <-> &a = &a2
+        := Comparable.reflection &a &a2.
       leibniz (&IHl &l2 &el), (modus aequans &ra, &ea), (&IHr &r2 &er) in |- *.
       quod idem est.
   - intro e.
@@ -790,7 +792,9 @@ Proof.
     rm &e.
     match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
       try? [quod idem est].
-    let proof ra : Comparable.equal_to &a &a = true <-> &a = &a := Comparable.reflection &a &a.
+    let proof ra
+      : Comparable.equal_to &a &a = true <-> &a = &a
+      := Comparable.reflection &a &a.
     let proof ta := modus aequans &ra, (Identity.reflexivity &a).
     let proof right_part := conjoin &ta, &IHr.
     modus aequans

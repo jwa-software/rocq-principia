@@ -551,7 +551,8 @@ Module subtraction. (* Modular.Law.arithmetic.subtraction *)
 Theorem specification : forall (x : W.T) (y : W.T), x - y = x + (- y).
 Proof.
   intros x y.
-  let proof shifted : ((&x - &y) + &y) + (- &y) = &x + (- &y)
+  let proof shifted
+    : ((&x - &y) + &y) + (- &y) = &x + (- &y)
     := congru (fun (z : W.T) . z + (- &y)), (addition.inversion.subtraction &x &y).
   match (addition.inverse &y) with | _ r end.
   match (addition.identity (&x - &y)) with | _ i end.

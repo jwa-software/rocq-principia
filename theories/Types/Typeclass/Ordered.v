@@ -807,25 +807,29 @@ Proof.
     : Closure.Reflexive &lt (min &a (max &b &c)) (max (min &a &b) (min &a &c)).
   {
     match (Closure.Reflexive.Law.totality &b &c) with | bc | cb end.
-    - let proof top : Closure.Reflexive &lt (max &b &c) &c :=
-        maximum.universality &c &b &c &bc (Closure.Reflexive.Law.reflexivity &c).
+    - let proof top
+        : Closure.Reflexive &lt (max &b &c) &c
+        := maximum.universality &c &b &c &bc (Closure.Reflexive.Law.reflexivity &c).
       let proof narrowed := euclid min &a (max &b &c)
         <= max &b &c   per minimum.right.projection &a (max &b &c)
         <= &c          per &top.
-      let proof below : Closure.Reflexive &lt (min &a (max &b &c)) (min &a &c) :=
-        minimum.universality (min &a (max &b &c)) &a &c
+      let proof below
+        : Closure.Reflexive &lt (min &a (max &b &c)) (min &a &c)
+        := minimum.universality (min &a (max &b &c)) &a &c
           (minimum.left.projection &a (max &b &c)) &narrowed.
       euclid min &a (max &b &c)
         <= min &a &c                       per &below
         <= max (min &a &b) (min &a &c)
             per maximum.right.injection (min &a &b) (min &a &c).
-    - let proof top : Closure.Reflexive &lt (max &b &c) &b :=
-        maximum.universality &b &b &c (Closure.Reflexive.Law.reflexivity &b) &cb.
+    - let proof top
+        : Closure.Reflexive &lt (max &b &c) &b
+        := maximum.universality &b &b &c (Closure.Reflexive.Law.reflexivity &b) &cb.
       let proof narrowed := euclid min &a (max &b &c)
         <= max &b &c   per minimum.right.projection &a (max &b &c)
         <= &b          per &top.
-      let proof below : Closure.Reflexive &lt (min &a (max &b &c)) (min &a &b) :=
-        minimum.universality (min &a (max &b &c)) &a &b
+      let proof below
+        : Closure.Reflexive &lt (min &a (max &b &c)) (min &a &b)
+        := minimum.universality (min &a (max &b &c)) &a &b
           (minimum.left.projection &a (max &b &c)) &narrowed.
       euclid min &a (max &b &c)
         <= min &a &b                       per &below

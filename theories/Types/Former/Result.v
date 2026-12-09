@@ -393,7 +393,9 @@ Theorem reflection
 Proof.
   intros A E CA CE r1 r2.
   match &r1 with | a1 | e1 end; match &r2 with | a2 | e2 end; simpl in |- *.
-  - let proof h : Comparable.equal_to &a1 &a2 = true <-> &a1 = &a2 := Comparable.reflection &a1 &a2.
+  - let proof h
+      : Comparable.equal_to &a1 &a2 = true <-> &a1 = &a2
+      := Comparable.reflection &a1 &a2.
     divide et impera.
     + intro t.
       leibniz (modus aequans &h, &t) in |- *.
@@ -402,7 +404,9 @@ Proof.
       ipso (modus aequans &h, (ok.injectivity &t)).
   - divide et impera; intro t; ex &t quodlibet.
   - divide et impera; intro t; ex &t quodlibet.
-  - let proof h : Comparable.equal_to &e1 &e2 = true <-> &e1 = &e2 := Comparable.reflection &e1 &e2.
+  - let proof h
+      : Comparable.equal_to &e1 &e2 = true <-> &e1 = &e2
+      := Comparable.reflection &e1 &e2.
     divide et impera.
     + intro t.
       leibniz (modus aequans &h, &t) in |- *.

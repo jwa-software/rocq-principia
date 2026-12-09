@@ -309,8 +309,8 @@ Proof.
          (fun (s : Imp.State)
              (h : invariant &m &n s /\ Imp.Boolean.evaluate &test s = false) .
            match h with Conjunction.introduction a b => finish &m &n s a b end).
-  let proof facto :=
-    Imp.Hoare.Law.soundness _ _ _ (Imp.Hoare.Derivable.composition _ _ _ _ _ &initialization &loop).
+  let proof facto
+    := Imp.Hoare.Law.soundness _ _ _ (Imp.Hoare.Derivable.composition _ _ _ _ _ &initialization &loop).
   ipso facto.
 Qed.
 ```
@@ -385,8 +385,8 @@ Proof.
            (conjoin (conjoin I, I),
              (fun (s : Imp.State) h .
                match h with Conjunction.introduction a b => finish &m &n s a b end))).
-  let proof facto :=
-    Imp.Hoare.Law.soundness _ _ _
+  let proof facto
+    := Imp.Hoare.Law.soundness _ _ _
       (Imp.Hoare.Derivable.consequence _ _ _ _ _
         (fun (s : Imp.State) (h : s X = &m /\ s Y = &n) . start &m &n s h)
         (Imp.Hoare.Annotated.Law.conditions.soundness (annotated &m &n) &post &conditions)
@@ -407,4 +407,4 @@ Qed.
 
 ---
 
-*Last revision: 2026-12-08*
+*Last revision: 2026-12-09*

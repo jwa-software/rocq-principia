@@ -1218,8 +1218,8 @@ Proof.
   divide et impera.
   - intro e.
     simpl equal_to in &e.
-    let proof same :=
-      modus aequans (Literal.HEX.Unsigned.Law.equality.reflection (convert.into.hex &b1) (convert.into.hex &b2)), &e.
+    let proof same
+      := modus aequans (Literal.HEX.Unsigned.Law.equality.reflection (convert.into.hex &b1) (convert.into.hex &b2)), &e.
     congru convert.from.hex, &same |- f.
     leibniz (conversion.hex.section &b1), (conversion.hex.section &b2) in &f.
     ipso (Option.Law.some.injectivity &f).

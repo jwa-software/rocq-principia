@@ -1280,8 +1280,8 @@ Proof.
       | true
       | false
       end; try? [quod idem est].
-      let proof facto :=
-        conversion.difference.doubling.successor
+      let proof facto
+        := conversion.difference.doubling.successor
         (difference.with'.borrow false &a' Unity)
         (convert.into.nat &a')
         Nat.One
@@ -1293,14 +1293,14 @@ Proof.
       | false
       end.
       *
-        let proof h :=
-          conversion.difference.doubling
+        let proof h
+          := conversion.difference.doubling
             (difference.with'.borrow false &a' &b')
             (convert.into.nat &a')
             (convert.into.nat &b')
             (&IH false &b').
-        let proof facto :=
-          modus aequans
+        let proof facto
+          := modus aequans
             (conversion.difference.cancellation
               (Difference.append.zero (difference.with'.borrow false &a' &b'))
               (convert.into.nat &a' + convert.into.nat &a')%n
@@ -1318,8 +1318,8 @@ Proof.
       | false
       end.
       *
-        let proof facto :=
-          conversion.difference.doubling.successor
+        let proof facto
+          := conversion.difference.doubling.successor
             (difference.with'.borrow true &a' &b')
             (convert.into.nat &a')
             (Nat.Successor (convert.into.nat &b'))
@@ -1327,14 +1327,14 @@ Proof.
         leibniz (Nat.Law.addition.successor (convert.into.nat &b') (convert.into.nat &b')) in facto.
         ipso facto.
       *
-        let proof h :=
-          conversion.difference.doubling
+        let proof h
+          := conversion.difference.doubling
             (difference.with'.borrow false &a' &b')
             (convert.into.nat &a')
             (convert.into.nat &b')
             (&IH false &b').
-        let proof facto :=
-          modus aequans
+        let proof facto
+          := modus aequans
             (conversion.difference.cancellation
               (Difference.append.zero (difference.with'.borrow false &a' &b'))
               (convert.into.nat &a' + convert.into.nat &a')%n
@@ -1373,8 +1373,8 @@ Proof.
     | true
     | false
     end |- c; try? [quod idem est].
-    let proof e :=
-      modus aequans (Comparable.reflection (convert.into.nat &a) (convert.into.nat &b)), &c.
+    let proof e
+      := modus aequans (Comparable.reflection (convert.into.nat &a) (convert.into.nat &b)), &c.
     leibniz &e in &h.
     let proof falso := Nat.Law.order.strict.irreflexivity (convert.into.nat &b) &h.
     ex falso quodlibet.
@@ -1383,8 +1383,8 @@ Proof.
     | true
     | false
     end |- c; try? [quod idem est].
-    let proof e :=
-      modus aequans (Comparable.reflection (convert.into.nat &a) (convert.into.nat &b)), &c.
+    let proof e
+      := modus aequans (Comparable.reflection (convert.into.nat &a) (convert.into.nat &b)), &c.
     lemma greater
       : (convert.into.nat &b < convert.into.nat &a)%n.
     {
@@ -1411,16 +1411,16 @@ Proof.
     | true
     | false
     end |- c; try? [quod idem est].
-    let proof less :=
-      modus aequans (Ordered.reflection (convert.into.nat &a) (convert.into.nat &b)), &c.
+    let proof less
+      := modus aequans (Ordered.reflection (convert.into.nat &a) (convert.into.nat &b)), &c.
     leibniz &h in &less.
     ex (Nat.Law.order.strict.irreflexivity (convert.into.nat &b) &less) quodlibet.
   - match (Ordered.less_than (convert.into.nat &a) (convert.into.nat &b)) with
     | true
     | false
     end |- c; try? [quod idem est].
-    let proof less :=
-      modus aequans (Ordered.reflection (convert.into.nat &a) (convert.into.nat &b)), &c.
+    let proof less
+      := modus aequans (Ordered.reflection (convert.into.nat &a) (convert.into.nat &b)), &c.
     lemma greater
       : (convert.into.nat &b < convert.into.nat &a)%n.
     {

@@ -672,8 +672,9 @@ Theorem concatenation
   : forall (l1 : List Kleene3) (l2 : List Kleene3), all (l1 ++ l2) = all l1 && all l2.
 Proof.
   intros l1 l2.
-  let proof m : Monoid and Kleene3.true :=
-    {| Monoid.semigroup := {| Semi.Group.associativity := {| Associative.associativity := conjunction.associativity |} |}
+  let proof m
+    : Monoid and Kleene3.true
+    := {| Monoid.semigroup := {| Semi.Group.associativity := {| Associative.associativity := conjunction.associativity |} |}
      ; Monoid.identity  := conjunction.identity |}.
   ipso (List.Law.summation.concatenation (M := &m) (fun (v : Kleene3) . v) &l1 &l2).
 Qed.
@@ -706,8 +707,8 @@ Proof.
   intros l.
   match &l with | | b l' by IH end per List.induction.
   - quod idem est.
-  - let proof c :=
-      conversion.conjunction &b (List.summation Bool.and Bool.true (fun (b : Bool) . b) &l').
+  - let proof c
+      := conversion.conjunction &b (List.summation Bool.and Bool.true (fun (b : Bool) . b) &l').
     leibniz &IH in &c.
     ipso &c.
 Qed.
@@ -794,8 +795,9 @@ Theorem concatenation
   : forall (l1 : List Kleene3) (l2 : List Kleene3), any (l1 ++ l2) = any l1 || any l2.
 Proof.
   intros l1 l2.
-  let proof m : Monoid or Kleene3.false :=
-    {| Monoid.semigroup := {| Semi.Group.associativity := {| Associative.associativity := disjunction.associativity |} |}
+  let proof m
+    : Monoid or Kleene3.false
+    := {| Monoid.semigroup := {| Semi.Group.associativity := {| Associative.associativity := disjunction.associativity |} |}
      ; Monoid.identity  := disjunction.identity |}.
   ipso (List.Law.summation.concatenation (M := &m) (fun (v : Kleene3) . v) &l1 &l2).
 Qed.
@@ -828,8 +830,8 @@ Proof.
   intros l.
   match &l with | | b l' by IH end per List.induction.
   - quod idem est.
-  - let proof c :=
-      conversion.disjunction &b (List.summation Bool.or Bool.false (fun (b : Bool) . b) &l').
+  - let proof c
+      := conversion.disjunction &b (List.summation Bool.or Bool.false (fun (b : Bool) . b) &l').
     leibniz &IH in &c.
     ipso &c.
 Qed.

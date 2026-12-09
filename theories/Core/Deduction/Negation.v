@@ -227,7 +227,9 @@ Proof.
    * [let proof] keeps the type alone, [not_not_a : ~ ~ A].
    * [let] works here too, but keeps the body as well, [not_not_a := fun (not_a : ~ A) . not_a a : ~ ~ A].
    *)
-  let proof not_not_a : ~ ~ A := fun (not_a : ~ A) . not_a a.
+  let proof not_not_a
+    : ~ ~ A
+    := fun (not_a : ~ A) . not_a a.
   ipso (not_not_not_a not_not_a).
 Qed.
 

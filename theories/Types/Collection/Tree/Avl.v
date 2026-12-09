@@ -2983,7 +2983,9 @@ Proof.
         (Tree.Binary.Law.quantification.all.specification (fun (b : &A) . &lt b &a) (convert.into.tree &l)),
         &below
         |- each.
-      let proof ma : &lt &m' &a := &each &m' &inside.
+      let proof ma
+        : &lt &m' &a
+        := &each &m' &inside.
       lemma beyond : Tree.Binary.All (fun (b : &A) . &lt &m' b) (convert.into.tree &r).
       {
         let proof facto
@@ -3129,7 +3131,9 @@ Proof.
       * ipso &br.
       * leibniz &e in |- *.
         leibniz &empty in |- *.
-        let proof z : height (@Tree.Avl.Leaf &A) = Nat0.Fast.Zero := refl _.
+        let proof z
+          : height (@Tree.Avl.Leaf &A) = Nat0.Fast.Zero
+          := refl _.
         leibniz &z in |- *.
         match (Nat0.Fast.Law.maximum.identity (height &r)) with | left _ end.
         leibniz &left in |- *.
@@ -3332,7 +3336,9 @@ Proof.
       (Tree.Binary.Law.quantification.all.specification (fun (x : &A) . &lt &b x) (convert.into.tree &r)),
       &above
       |- each.
-    let proof bm : &lt &b &m := &each &m &inside.
+    let proof bm
+      : &lt &b &m
+      := &each &m &inside.
     lemma smaller : Tree.Binary.All (fun (x : &A) . &lt x &m) (convert.into.tree &l).
     {
       let proof facto
@@ -3637,7 +3643,9 @@ Proof.
   let proof m2 := maximum_incrementation_right (height &p).
   match &rp with | e | rp' end.
   - match &rq with | f | f end.
-    + let proof rel : height &p = height &q := trans &e, (symm &f).
+    + let proof rel
+        : height &p = height &q
+        := trans &e, (symm &f).
       let proof bal := balancing.balance &p &b &q &mp &mq &bp &bq (disjoin &rel, _).
       lemma hb : height (Tree.Avl.balance &p &b &q) = ++ (Ordered.max (height &p) &y).
       {
@@ -3680,7 +3688,9 @@ Proof.
           quod idem est.
         }
         ipso (conjoin &bal, (disjoin &hb, _)).
-      * let proof rel : height &p = height &q := trans &e, (symm &f).
+      * let proof rel
+          : height &p = height &q
+          := trans &e, (symm &f).
         let proof bal := balancing.balance &p &b &q &mp &mq &bp &bq (disjoin &rel, _).
         lemma hb : height (Tree.Avl.balance &p &b &q) = ++ (Ordered.max (height &p) &y).
         {
@@ -3693,7 +3703,9 @@ Proof.
         }
         ipso (conjoin &bal, (disjoin &hb, _)).
     + match &rq with | f | f end.
-      * let proof rel : height &q = ++ (height &p) := trans &f, &e.
+      * let proof rel
+          : height &q = ++ (height &p)
+          := trans &f, &e.
         let proof bal
           := balancing.balance &p &b &q &mp &mq &bp &bq (disjoin _, (disjoin _, (disjoin &rel, _))).
         lemma hb : height (Tree.Avl.balance &p &b &q) = ++ (Ordered.max (height &p) &y).
@@ -3705,7 +3717,8 @@ Proof.
           quod idem est.
         }
         ipso (conjoin &bal, (disjoin &hb, _)).
-      * let proof gap : height &q = ++ (++ (height &p))
+      * let proof gap
+          : height &q = ++ (++ (height &p))
           := trans &f, (congru Nat0.Fast.increment, &e).
         let proof bal
           := balancing.balance
@@ -3735,7 +3748,9 @@ Proof.
   let proof m2 := maximum_incrementation_right (height &q).
   match &rq with | e | rq' end.
   - match &rp with | f | f end.
-    + let proof rel : height &p = height &q := trans &f, &e.
+    + let proof rel
+        : height &p = height &q
+        := trans &f, &e.
       let proof bal := balancing.balance &p &b &q &mp &mq &bp &bq (disjoin &rel, _).
       lemma hb : height (Tree.Avl.balance &p &b &q) = ++ (Ordered.max &y (height &q)).
       {
@@ -3762,7 +3777,9 @@ Proof.
       ipso (conjoin &bal, (disjoin _, &hb)).
   - match &rq' with | e | e end.
     + match &rp with | f | f end.
-      * let proof rel : height &p = ++ (height &q) := trans &f, &e.
+      * let proof rel
+          : height &p = ++ (height &q)
+          := trans &f, &e.
         let proof bal := balancing.balance &p &b &q &mp &mq &bp &bq (disjoin _, (disjoin &rel, _)).
         lemma hb : height (Tree.Avl.balance &p &b &q) = ++ (Ordered.max &y (height &q)).
         {
@@ -3773,7 +3790,8 @@ Proof.
           quod idem est.
         }
         ipso (conjoin &bal, (disjoin &hb, _)).
-      * let proof gap : height &p = ++ (++ (height &q))
+      * let proof gap
+          : height &p = ++ (++ (height &q))
           := trans &f, (congru Nat0.Fast.increment, &e).
         let proof bal
           := balancing.balance
@@ -3800,7 +3818,9 @@ Proof.
           quod idem est.
         }
         ipso (conjoin &bal, (disjoin &hb, _)).
-      * let proof rel : height &p = height &q := trans &f, (symm &e).
+      * let proof rel
+          : height &p = height &q
+          := trans &f, (symm &e).
         let proof bal := balancing.balance &p &b &q &mp &mq &bp &bq (disjoin &rel, _).
         lemma hb : height (Tree.Avl.balance &p &b &q) = ++ (Ordered.max &y (height &q)).
         {
@@ -4501,7 +4521,9 @@ Proof.
               {
                 simpl (~ _) in |- *.
                 intro ba.
-                let proof cb : &lt &c &b := &over &b &m.
+                let proof cb
+                  : &lt &c &b
+                  := &over &b &m.
                 leibniz &ba in &cb.
                 ex (Order.Partial.Strict.Law.asymmetry &a &c &ac &cb) quodlibet.
               }
@@ -4526,7 +4548,9 @@ Proof.
           {
             simpl (~ _) in |- *.
             intro ba.
-            let proof bc : &lt &b &c := &under &b &m.
+            let proof bc
+              : &lt &b &c
+              := &under &b &m.
             leibniz &ba in &bc.
             leibniz &ac in &bc.
             ex (Ordered.irreflexivity &c &bc) quodlibet.
@@ -4537,7 +4561,9 @@ Proof.
           {
             simpl (~ _) in |- *.
             intro ba.
-            let proof cb : &lt &c &b := &over &b &m.
+            let proof cb
+              : &lt &c &b
+              := &over &b &m.
             leibniz &ba in &cb.
             leibniz &ac in &cb.
             ex (Ordered.irreflexivity &c &cb) quodlibet.
@@ -4575,7 +4601,9 @@ Proof.
             {
               simpl (~ _) in |- *.
               intro ba.
-              let proof bc : &lt &b &c := &under &b &m.
+              let proof bc
+                : &lt &b &c
+                := &under &b &m.
               leibniz &ba in &bc.
               ex (Order.Partial.Strict.Law.asymmetry &a &c &bc &ca) quodlibet.
             }
@@ -4781,7 +4809,9 @@ Proof.
         --
           modus aequans (popping.minimum.absence.specification &r), &found |- empty.
           leibniz &empty in |- *.
-          let proof z : height (@Tree.Avl.Leaf &A) = Nat0.Fast.Zero := refl _.
+          let proof z
+            : height (@Tree.Avl.Leaf &A) = Nat0.Fast.Zero
+            := refl _.
           leibniz &z in |- *.
           match (Nat0.Fast.Law.maximum.identity (height &l)) with | _ right end.
           leibniz &right in |- *.
@@ -5404,8 +5434,11 @@ Proof.
       match &s2 with | ea rest2 end.
       modus aequans (Bool.Law.conjunction.truth.specification _ _), &rest2 |- s3.
       match &s3 with | er eh end.
-      let proof ra : Comparable.equal_to &a &a2 = true <-> &a = &a2 := Comparable.reflection &a &a2.
-      let proof rh : Comparable.equal_to &h &h2 = true <-> &h = &h2
+      let proof ra
+        : Comparable.equal_to &a &a2 = true <-> &a = &a2
+        := Comparable.reflection &a &a2.
+      let proof rh
+        : Comparable.equal_to &h &h2 = true <-> &h = &h2
         := Comparable.reflection &h &h2.
       leibniz
         (&IHl &l2 &el), (modus aequans &ra, &ea), (&IHr &r2 &er), (modus aequans &rh, &eh)
@@ -5416,9 +5449,12 @@ Proof.
     rm &e.
     match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction;
       try? [quod idem est].
-    let proof ra : Comparable.equal_to &a &a = true <-> &a = &a := Comparable.reflection &a &a.
+    let proof ra
+      : Comparable.equal_to &a &a = true <-> &a = &a
+      := Comparable.reflection &a &a.
     let proof ta := modus aequans &ra, (Identity.reflexivity &a).
-    let proof rh : Comparable.equal_to &h &h = true <-> &h = &h
+    let proof rh
+      : Comparable.equal_to &h &h = true <-> &h = &h
       := Comparable.reflection &h &h.
     let proof th := modus aequans &rh, (Identity.reflexivity &h).
     let proof part3 := conjoin &IHr, &th.
@@ -6719,7 +6755,8 @@ Theorem order
           /\ Ordered lt (map key (\pi_2 (\pi_2 (split key k t)))).
 Proof.
   intros A K E lt O key k t.
-  let proof transitive : forall (x : &K) (y : &K) (z : &K), &lt x y -> &lt y z -> &lt x z
+  let proof transitive
+    : forall (x : &K) (y : &K) (z : &K), &lt x y -> &lt y z -> &lt x z
     := Ordered.transitivity.
   match &t with | Leaf | Node (l by IHl) x (r by IHr) h end per Tree.Avl.induction.
   - intro o.

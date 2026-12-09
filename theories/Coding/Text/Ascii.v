@@ -534,20 +534,20 @@ Theorem specification
       <-> c = convert.from.byte 0x20%byte \/ (convert.from.byte 0x09%byte <= c /\ c <= convert.from.byte 0x0d%byte).
 Proof.
   intros c.
-  let proof r :=
-    classification.range.specification (convert.from.byte 0x09%byte) (convert.from.byte 0x0d%byte) &c.
+  let proof r
+    := classification.range.specification (convert.from.byte 0x09%byte) (convert.from.byte 0x0d%byte) &c.
   simpl test.whitespace in |- *.
   simpl Bool.or in |- *.
   match (equal_to &c (convert.from.byte 0x20%byte)) with | | end |- e.
-  - let proof s :=
-      equality.reflection &c (convert.from.byte 0x20%byte).
+  - let proof s
+      := equality.reflection &c (convert.from.byte 0x20%byte).
     divide et impera.
     + intro t.
       ipso (disjoin (modus aequans &s, &e), _).
     + intro d.
       quod idem est.
-  - let proof s :=
-      equality.reflection &c (convert.from.byte 0x20%byte).
+  - let proof s
+      := equality.reflection &c (convert.from.byte 0x20%byte).
     divide et impera.
     + intro t.
       ipso (disjoin _, (modus aequans &r, &t)).
