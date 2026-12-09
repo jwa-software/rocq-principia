@@ -1172,9 +1172,9 @@ Proof.
   {
     quod idem est.
   }
-  match (Nat0.Fast.Law.multiplication.annihilation days.in'.century) with | _ century_zero end.
-  match (Nat0.Fast.Law.multiplication.annihilation days.in'.quadrennium) with | _ quadrennium_zero end.
-  match (Nat0.Fast.Law.multiplication.annihilation days.in'.year.common) with | _ common_zero end.
+  match (Nat0.Fast.Law.multiplication.annihilativity days.in'.century) with | _ century_zero end.
+  match (Nat0.Fast.Law.multiplication.annihilativity days.in'.quadrennium) with | _ quadrennium_zero end.
+  match (Nat0.Fast.Law.multiplication.annihilativity days.in'.year.common) with | _ common_zero end.
   match (&after _ _ &below400) with | carry400 | interior400 end.
   - (* [y] is divisible by 400. *)
     match (&carry _ _ &carry400) with | q400 r400 end.
@@ -2165,7 +2165,7 @@ Proof.
       <- (Nat0.Law.modulo.product.left.absorption (Nat0.Positive &K) &A &K),
       &whole
       in |- *.
-    match (Nat0.Law.multiplication.annihilation &A) with | left _ end.
+    match (Nat0.Law.multiplication.annihilativity &A) with | left _ end.
     leibniz &left, &empty, (Nat0.Law.addition.left.identity &B) in |- *.
     quod idem est.
   }

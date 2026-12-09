@@ -664,15 +664,15 @@ Proof.
     ipso &left.
 Qed.
 
-(* Modular.Law.arithmetic.multiplication.annihilation *)
-Theorem annihilation : forall (x : W.T), (W.Zero * x = W.Zero) /\ (x * W.Zero = W.Zero).
+(* Modular.Law.arithmetic.multiplication.annihilativity *)
+Theorem annihilativity : forall (x : W.T), (W.Zero * x = W.Zero) /\ (x * W.Zero = W.Zero).
 Proof.
   intros x.
   lemma right : &x * W.Zero = W.Zero.
   {
     lemma facto : W.convert.into.nat0.fast (&x * W.Zero) = W.convert.into.nat0.fast W.Zero.
     {
-      match (Nat0.Fast.Law.multiplication.annihilation (W.convert.into.nat0.fast &x)) with | _ r end.
+      match (Nat0.Fast.Law.multiplication.annihilativity (W.convert.into.nat0.fast &x)) with | _ r end.
       lemma positive : (0 < Nat0.Fast.Positive W.modulus)%nat0_fast.
       {
         simpl Nat0.Fast.LessThan in |- *.
@@ -748,7 +748,7 @@ Proof.
       in |- *.
     match (addition.inverse &x) with | l _ end.
     leibniz &l in |- *.
-    match (multiplication.annihilation &y) with | _ r end.
+    match (multiplication.annihilativity &y) with | _ r end.
     ipso &r.
   }
   match (addition.identity ((- &x) * &y)) with | _ i end.

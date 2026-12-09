@@ -2249,8 +2249,8 @@ Proof.
   - ipso (multiplication.right.identity n).
 Qed.
 
-(* Integer.Law.multiplication.annihilation *)
-Theorem annihilation
+(* Integer.Law.multiplication.annihilativity *)
+Theorem annihilativity
   : forall (n : Integer), (0 * n = 0) /\ (n * 0 = 0).
 Proof.
   intro n.

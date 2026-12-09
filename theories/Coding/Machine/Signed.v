@@ -3305,7 +3305,7 @@ Proof.
         in |- *.
       quod idem est.
     + let proof e : convert.from.bin.signed (Bin.Signed.Negative &p * 0)%b = Zero := &zero.
-      match (multiplication.annihilation (- convert.from.nat0.fast (Nat0.Fast.Positive &p)))
+      match (multiplication.annihilativity (- convert.from.nat0.fast (Nat0.Fast.Positive &p)))
         with | _ r end.
       leibniz &e, (&negative &p), &zero, &r in |- *.
       quod idem est.
@@ -3324,7 +3324,7 @@ Proof.
         in |- *.
       quod idem est.
   - let proof e : convert.from.bin.signed (0 * &b)%b = Zero := &zero.
-    match (multiplication.annihilation (convert.from.bin.signed &b)) with | l _ end.
+    match (multiplication.annihilativity (convert.from.bin.signed &b)) with | l _ end.
     leibniz &e, &zero, &l in |- *.
     quod idem est.
   - match &b with | q | | q end.
@@ -3343,7 +3343,7 @@ Proof.
         in |- *.
       quod idem est.
     + let proof e : convert.from.bin.signed (Bin.Signed.Positive &p * 0)%b = Zero := &zero.
-      match (multiplication.annihilation (convert.from.nat0.fast (Nat0.Fast.Positive &p)))
+      match (multiplication.annihilativity (convert.from.nat0.fast (Nat0.Fast.Positive &p)))
         with | _ r end.
       leibniz &e, (&positive &p), &zero, &r in |- *.
       quod idem est.

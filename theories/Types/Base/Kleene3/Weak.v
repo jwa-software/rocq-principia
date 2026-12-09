@@ -167,8 +167,8 @@ Proof.
 Qed.
 
 (* [unknown] decides a conjunction, where in [Kleene3.Strong] [false] does. *)
-(* Kleene3.Weak.Law.conjunction.annihilation *)
-Theorem annihilation
+(* Kleene3.Weak.Law.conjunction.annihilativity *)
+Theorem annihilativity
   : forall (v : Kleene3),
       (Kleene3.unknown && v = Kleene3.unknown) /\ (v && Kleene3.unknown = Kleene3.unknown).
 Proof.
@@ -322,8 +322,8 @@ Proof.
 Qed.
 
 (* [unknown] decides a disjunction, where in [Kleene3.Strong] [true] does. *)
-(* Kleene3.Weak.Law.disjunction.annihilation *)
-Theorem annihilation
+(* Kleene3.Weak.Law.disjunction.annihilativity *)
+Theorem annihilativity
   : forall (v : Kleene3),
       (Kleene3.unknown || v = Kleene3.unknown) /\ (v || Kleene3.unknown = Kleene3.unknown).
 Proof.

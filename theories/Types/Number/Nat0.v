@@ -697,8 +697,8 @@ Proof.
   quod idem est.
 Qed.
 
-(* Nat0.Law.multiplication.annihilation *)
-Theorem annihilation
+(* Nat0.Law.multiplication.annihilativity *)
+Theorem annihilativity
   : forall (n : Nat0), (0 * n = 0) /\ (n * 0 = 0).
 Proof.
   intros n.
@@ -871,8 +871,8 @@ Proof.
   - leibniz &same in |- *.
     ipso (disjoin (refl (&k * &n)), _).
   - match &k with | | c end.
-    + match (multiplication.annihilation &m) with | zm _ end.
-      match (multiplication.annihilation &n) with | zn _ end.
+    + match (multiplication.annihilativity &m) with | zm _ end.
+      match (multiplication.annihilativity &n) with | zn _ end.
       leibniz &zm, &zn in |- *.
       ipso (disjoin (refl 0), _).
     + ipso (disjoin _, (multiplication.left.order.strict.monotonicity &c &m &n &smaller)).
@@ -2052,8 +2052,8 @@ Qed.
 
 End distributivity. (* Nat0.Law.minimum.distributivity *)
 
-(* Nat0.Law.minimum.annihilation *)
-Theorem annihilation
+(* Nat0.Law.minimum.annihilativity *)
+Theorem annihilativity
   : forall (n : Nat0), (Ordered.min 0 n = 0) /\ (Ordered.min n 0 = 0).
 Proof.
   intros n.
@@ -2420,14 +2420,14 @@ Proof.
   intro e.
   let proof reconstruction := division.nat.dividend.reconstruction d g.
   leibniz e in reconstruction.
-  match (multiplication.annihilation (+ g)) with | annihilation _ end.
+  match (multiplication.annihilativity (+ g)) with | annihilation _ end.
   leibniz &annihilation in reconstruction.
   leibniz (addition.left.identity ((+ d) %. g)) in reconstruction.
   let proof bound := division.nat.remainder.boundedness d g.
   leibniz reconstruction in bound.
   match h with | k hk end.
   match &k with | | k' end.
-  - match (multiplication.annihilation (+ g)) with | _ annihilation' end.
+  - match (multiplication.annihilativity (+ g)) with | _ annihilation' end.
     leibniz annihilation' in hk.
     ex hk quodlibet.
   - match &k' with | | k'' end.
@@ -3297,7 +3297,7 @@ Proof.
       leibniz &reordered in |- *.
       leibniz <- (modulo.product.left.absorption (+ &d) ((&n /. (&d * &k)%n) * (+ &k)) &d) in |- *.
       leibniz &self in |- *.
-      match (multiplication.annihilation ((&n /. (&d * &k)%n) * (+ &k))) with | left _ end.
+      match (multiplication.annihilativity ((&n /. (&d * &k)%n) * (+ &k))) with | left _ end.
       leibniz &left in |- *.
       quod idem est.
     }
@@ -3438,9 +3438,9 @@ Proof.
   match h1 with | k1 e1 end.
   match h2 with | k2 e2 end.
   match &d with | | c end.
-  - match (multiplication.annihilation k1) with | z1 z2 end.
+  - match (multiplication.annihilativity k1) with | z1 z2 end.
     leibniz z1 in e1.
-    match (multiplication.annihilation k2) with | w1 w2 end.
+    match (multiplication.annihilativity k2) with | w1 w2 end.
     leibniz w1 in e2.
     leibniz <- e1 in e2.
     leibniz (addition.left.identity n) in e2.
@@ -4787,7 +4787,7 @@ Proof.
       exists &k.
       divide et impera.
       * match &k with | | p end.
-        { match (multiplication.annihilation &d) with | _ zero end.
+        { match (multiplication.annihilativity &d) with | _ zero end.
           leibniz &zero in &e.
           leibniz <- &e in &below.
           ex (order.strict.irreflexivity 0
@@ -5293,7 +5293,7 @@ Proof.
     leibniz f1 in |- *.
     leibniz fibonacci.zero in |- *.
     leibniz (multiplication.right.identity (fibonacci (++ m))) in |- *.
-    match (multiplication.annihilation (fibonacci m)) with | _ none end.
+    match (multiplication.annihilativity (fibonacci m)) with | _ none end.
     leibniz none in |- *.
     leibniz (addition.right.identity (fibonacci (++ m))) in |- *.
     quod idem est.
@@ -5373,7 +5373,7 @@ Proof.
   {
     intros c j.
     match j with | | q end.
-    - match (multiplication.annihilation (++ c)) with | _ none end.
+    - match (multiplication.annihilativity (++ c)) with | _ none end.
       leibniz none in |- *.
       leibniz fibonacci.zero in |- *.
       ipso (divisibility.top (fibonacci (++ c))).
@@ -6389,8 +6389,8 @@ Qed.
 
 Module conjunction. (* Nat0.Law.conjunction *)
 
-(* Nat0.Law.conjunction.annihilation *)
-Theorem annihilation
+(* Nat0.Law.conjunction.annihilativity *)
+Theorem annihilativity
   : forall (n : Nat0), (0 && n = 0) /\ (n && 0 = 0).
 Proof.
   intro n.
@@ -6587,7 +6587,7 @@ Proof.
     lemma base : halve &n && 0 = halve &n %. Nat.One.
     {
       leibniz (unity (halve &n)) in |- *.
-      match (conjunction.annihilation (halve &n)) with | _ z end.
+      match (conjunction.annihilativity (halve &n)) with | _ z end.
       ipso &z.
     }
     ipso (step (test.bit &n 0) (halve &n) 0 Nat.One &base).
@@ -6882,7 +6882,7 @@ Instance Nat0_semiring
   {| Semi.Ring.abelian_monoid := Nat0_add_abelian_monoid
    ; Semi.Ring.monoid         := Nat0_mul_monoid
    ; Semi.Ring.distributivity := {| Distributive.distributivity := Nat0.Law.multiplication.distributivity.over.addition |}
-   ; Semi.Ring.annihilation   := Nat0.Law.multiplication.annihilation |}.
+   ; Semi.Ring.annihilativity := {| Annihilative.annihilativity := Nat0.Law.multiplication.annihilativity |} |}.
 
 Instance Nat0_conical_semiring
   : Semi.Ring.Conical Nat0.add Nat0.Zero Nat0.mul

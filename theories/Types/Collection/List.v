@@ -5792,7 +5792,7 @@ Proof.
   intros X A plus zero times one S c g l.
   match &l with | | x l' by IH end per List.induction.
   - simpl in |- *.
-    match (Semi.Ring.annihilation &c) with | _ r end.
+    match (Annihilative.annihilativity &c) with | _ r end.
     ipso &r.
   - simpl in |- *.
     leibniz &IH in |- *.
@@ -5809,7 +5809,7 @@ Proof.
   intros X A plus zero times one S c g l.
   match &l with | | x l' by IH end per List.induction.
   - simpl in |- *.
-    match (Semi.Ring.annihilation &c) with | a _ end.
+    match (Annihilative.annihilativity &c) with | a _ end.
     ipso &a.
   - simpl in |- *.
     leibniz &IH in |- *.

@@ -194,8 +194,8 @@ Proof.
   match b with | | end; quod idem est.
 Qed.
 
-(* Bool.Law.conjunction.annihilation *)
-Theorem annihilation
+(* Bool.Law.conjunction.annihilativity *)
+Theorem annihilativity
   : forall (b : Bool), (false && b = false) /\ (b && false = false).
 Proof.
   intros b.
@@ -590,7 +590,7 @@ Instance Bool_or_and_semiring
        ; Monoid.Abelian.commutative := Bool_or_commutative |}
    ; Semi.Ring.monoid         := Bool_and_monoid
    ; Semi.Ring.distributivity := {| Distributive.distributivity := Bool.Law.conjunction.distributivity.over.disjunction |}
-   ; Semi.Ring.annihilation   := Bool.Law.conjunction.annihilation |}.
+   ; Semi.Ring.annihilativity := {| Annihilative.annihilativity := Bool.Law.conjunction.annihilativity |} |}.
 
 Instance Bool_or_and_conical_semiring
   : Semi.Ring.Conical Bool.or false Bool.and true :=

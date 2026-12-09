@@ -3063,8 +3063,8 @@ Proof.
     quod idem est.
 Qed.
 
-(* Nat0.Fast.Law.multiplication.annihilation *)
-Theorem annihilation
+(* Nat0.Fast.Law.multiplication.annihilativity *)
+Theorem annihilativity
   : forall (n : Fast), (0 * n = 0) /\ (n * 0 = 0).
 Proof.
   intro n.
@@ -4496,7 +4496,7 @@ Instance Nat0_Fast_semiring
   {| Semi.Ring.abelian_monoid := Nat0_Fast_add_abelian_monoid
    ; Semi.Ring.monoid         := Nat0_Fast_mul_monoid
    ; Semi.Ring.distributivity := {| Distributive.distributivity := Nat0.Fast.Law.multiplication.distributivity.over.addition |}
-   ; Semi.Ring.annihilation   := Nat0.Fast.Law.multiplication.annihilation |}.
+   ; Semi.Ring.annihilativity := {| Annihilative.annihilativity := Nat0.Fast.Law.multiplication.annihilativity |} |}.
 
 Instance Nat0_Fast_conical_semiring
   : Semi.Ring.Conical Nat0.Fast.add Nat0.Fast.Zero Nat0.Fast.mul

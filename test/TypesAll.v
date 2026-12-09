@@ -674,7 +674,7 @@ Example types_all_delivers_semiring
   : forall (n : Nat0),
       Nat0.mul Nat0.Zero n = Nat0.Zero
       /\ Nat0.mul n Nat0.Zero = Nat0.Zero
-  := Semi.Ring.annihilation.
+  := Annihilative.annihilativity.
 
 Example types_all_delivers_bool_or_and_semiring
   : forall (b1 : Bool) (b2 : Bool) (b3 : Bool),
@@ -1210,7 +1210,7 @@ Example types_all_delivers_semiring_from_ring
   : forall (x : Integer),
       Integer.mul Integer.Zero x = Integer.Zero
       /\ Integer.mul x Integer.Zero = Integer.Zero
-  := Semi.Ring.annihilation.
+  := Annihilative.annihilativity.
 
 Example types_all_delivers_ring_negation
   : forall (x : Integer) (y : Integer),

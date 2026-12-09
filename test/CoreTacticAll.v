@@ -2345,7 +2345,7 @@ Proof.
   mutatis mutandis in &h |- *.
   intro e.
   leibniz &e in &h.
-  match (Nat0.Law.multiplication.annihilation (Nat0.Fast.convert.into.nat0 &n)) with | l _ end.
+  match (Nat0.Law.multiplication.annihilativity (Nat0.Fast.convert.into.nat0 &n)) with | l _ end.
   ex (&h &l) quodlibet.
 Qed.
 

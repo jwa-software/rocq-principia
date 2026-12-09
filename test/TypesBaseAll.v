@@ -61,7 +61,7 @@ Example types_base_all_delivers_bool_disjunction_idempotence
 
 Example types_base_all_delivers_bool_conjunction_annihilation
   : forall (b : Bool), Bool.and false b = false /\ Bool.and b false = false
-  := Bool.Law.conjunction.annihilation.
+  := Bool.Law.conjunction.annihilativity.
 
 Example types_base_all_delivers_bool_conjunction_left_distributivity_over_disjunction
   : forall (b1 : Bool) (b2 : Bool) (b3 : Bool),
@@ -336,13 +336,13 @@ Example types_base_all_delivers_kleene3_weak_conjunction_annihilation
   : forall (v : Kleene3),
       (Kleene3.unknown && v)%k3_weak = Kleene3.unknown
     /\ (v && Kleene3.unknown)%k3_weak = Kleene3.unknown
-  := Kleene3.Weak.Law.conjunction.annihilation.
+  := Kleene3.Weak.Law.conjunction.annihilativity.
 
 Example types_base_all_delivers_kleene3_weak_disjunction_annihilation
   : forall (v : Kleene3),
       (Kleene3.unknown || v)%k3_weak = Kleene3.unknown
     /\ (v || Kleene3.unknown)%k3_weak = Kleene3.unknown
-  := Kleene3.Weak.Law.disjunction.annihilation.
+  := Kleene3.Weak.Law.disjunction.annihilativity.
 
 Example types_base_all_delivers_kleene3_weak_conjunction_unknown_specification
   : forall (v1 : Kleene3) (v2 : Kleene3),

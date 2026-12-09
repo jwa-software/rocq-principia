@@ -182,8 +182,8 @@ Proof.
   - divide et impera; quod idem est.
 Qed.
 
-(* Tropical.Semi.Ring.Law.multiplication.annihilation *)
-Theorem annihilation
+(* Tropical.Semi.Ring.Law.multiplication.annihilativity *)
+Theorem annihilativity
   : forall {A : Type} {plus : A -> A -> A} (x : Ring A),
       mul plus Infinity x = Infinity /\ mul plus x Infinity = Infinity.
 Proof.
@@ -307,7 +307,8 @@ Instance Tropical_Semi_Ring_semiring
       ; Semi.Ring.distributivity :=
           {| Distributive.distributivity :=
                Tropical.Semi.Ring.Law.multiplication.distributivity.over.addition |}
-      ; Semi.Ring.annihilation   := Tropical.Semi.Ring.Law.multiplication.annihilation |}).
+      ; Semi.Ring.annihilativity :=
+          {| Annihilative.annihilativity := Tropical.Semi.Ring.Law.multiplication.annihilativity |} |}).
 
 Instance Tropical_Semi_Ring_idempotent_semiring
   : forall {A : Type} {min : A -> A -> A} {plus : A -> A -> A} {zero : A}

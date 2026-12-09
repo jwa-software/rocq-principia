@@ -30,8 +30,8 @@ Module Law. (* Ring.Law *)
  * [mul zero x] is [mul (add zero zero) x], twice itself, and the only
  * value that is twice itself in a group is its identity.
  *)
-(* Ring.Law.annihilation *)
-Theorem annihilation
+(* Ring.Law.annihilativity *)
+Theorem annihilativity
   : forall {A : Type} {add : A -> A -> A} {zero : A} {negate : A -> A}
       {mul : A -> A -> A} {one : A} {R : Ring add zero negate mul one} (x : A),
       mul zero x = zero /\ mul x zero = zero.
@@ -56,7 +56,7 @@ Proof.
   intros A add zero negate mul one R x h.
   match (Monoid.identity (op := &mul) &x) with | l _ end.
   leibniz <- &l, &h in |- *.
-  match (annihilation &x) with | a _ end.
+  match (annihilativity &x) with | a _ end.
   ipso &a.
 Qed.
 
@@ -78,7 +78,7 @@ Proof.
   {
     match (Distributive.distributivity &y &x (&negate &x)) with | _ d end.
     match (Group.inverse (op := &add) &x) with | _ i end.
-    match (annihilation &y) with | a _ end.
+    match (annihilativity &y) with | a _ end.
     euclid &add (&mul &x &y) (&mul (&negate &x) &y)
       = &mul (&add &x (&negate &x)) &y   per &d
       = &mul &zero &y                    per &i
@@ -102,7 +102,7 @@ Proof.
   {
     match (Distributive.distributivity &x &y (&negate &y)) with | d _ end.
     match (Group.inverse (op := &add) &y) with | _ i end.
-    match (annihilation &x) with | _ a end.
+    match (annihilativity &x) with | _ a end.
     euclid &add (&mul &x &y) (&mul &x (&negate &y))
       = &mul &x (&add &y (&negate &y))   per &d
       = &mul &x &zero                    per &i
@@ -226,4 +226,4 @@ Instance Ring_semiring
     ({| Semi.Ring.abelian_monoid := Group_Abelian_abelian_monoid Ring.abelian_group
       ; Semi.Ring.monoid         := Ring.monoid
       ; Semi.Ring.distributivity := Ring.distributivity
-      ; Semi.Ring.annihilation   := Ring.Law.annihilation |}).
+      ; Semi.Ring.annihilativity := {| Annihilative.annihilativity := Ring.Law.annihilativity |} |}).

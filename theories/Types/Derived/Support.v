@@ -168,7 +168,7 @@ Proof.
         lemma z : &mul &x &y = &zero.
         {
           leibniz &zy in |- *.
-          match (Semi.Ring.annihilation &x) with | _ r end.
+          match (Annihilative.annihilativity &x) with | _ r end.
           ipso &r.
         }
         ipso (modus aequans (testing.refutation &zero (&mul &x &y)), &z).
@@ -176,7 +176,7 @@ Proof.
         lemma z : &mul &x &y = &zero.
         {
           leibniz &zx in |- *.
-          match (Semi.Ring.annihilation &y) with | l _ end.
+          match (Annihilative.annihilativity &y) with | l _ end.
           ipso &l.
         }
         ipso (modus aequans (testing.refutation &zero (&mul &x &y)), &z).
@@ -184,7 +184,7 @@ Proof.
         lemma z : &mul &x &y = &zero.
         {
           leibniz &zx in |- *.
-          match (Semi.Ring.annihilation &y) with | l _ end.
+          match (Annihilative.annihilativity &y) with | l _ end.
           ipso &l.
         }
         ipso (modus aequans (testing.refutation &zero (&mul &x &y)), &z).
@@ -210,7 +210,7 @@ Proof.
     divide et impera.
     + intro e.
       match (Monoid.identity (op := &mul) &x) with | _ r end.
-      match (Semi.Ring.annihilation &x) with | _ a end.
+      match (Annihilative.annihilativity &x) with | _ a end.
       leibniz &e in &r.
       leibniz &a in &r.
       ipso &r.
@@ -265,7 +265,7 @@ Proof.
       let proof t := modus aequans (testing.refutation &zero &zero), (Identity.reflexivity &zero).
       leibniz &t in |- *.
       quod idem est.
-    + match (Semi.Ring.annihilation &zero) with | l _ end.
+    + match (Annihilative.annihilativity &zero) with | l _ end.
       ipso &l.
 Qed.
 
@@ -283,12 +283,12 @@ Proof.
   - divide et impera.
     + match (Monoid.identity (op := &add) &one) with | _ r end.
       ipso &r.
-    + match (Semi.Ring.annihilation &one) with | _ r end.
+    + match (Annihilative.annihilativity &one) with | _ r end.
       ipso &r.
   - divide et impera.
     + match (Monoid.identity (op := &add) &one) with | l _ end.
       ipso &l.
-    + match (Semi.Ring.annihilation &one) with | l _ end.
+    + match (Annihilative.annihilativity &one) with | l _ end.
       ipso &l.
 Qed.
 
