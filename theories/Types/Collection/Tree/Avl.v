@@ -203,7 +203,7 @@ Fixpoint member {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered
   match t with
   | Tree.Avl.Leaf         => false
   | Tree.Avl.Node l b r _ =>
-      match Ordered.compare a b with
+      match (a <=> b) with
       | Comparison.Less    => member a l
       | Comparison.Equal   => true
       | Comparison.Greater => member a r
@@ -317,7 +317,7 @@ Fixpoint insert {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered
   match t with
   | Tree.Avl.Leaf         => node Tree.Avl.Leaf a Tree.Avl.Leaf
   | Tree.Avl.Node l b r h =>
-      match Ordered.compare a b with
+      match (a <=> b) with
       | Comparison.Less    => balance (insert a l) b r
       | Comparison.Equal   => Tree.Avl.Node l b r h
       | Comparison.Greater => balance l b (insert a r)
@@ -370,7 +370,7 @@ Fixpoint remove {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered
   match t with
   | Tree.Avl.Leaf         => Tree.Avl.Leaf
   | Tree.Avl.Node l b r _ =>
-      match Ordered.compare a b with
+      match (a <=> b) with
       | Comparison.Less    => balance (remove a l) b r
       | Comparison.Equal   => join l r
       | Comparison.Greater => balance l b (remove a r)
@@ -426,7 +426,7 @@ Fixpoint floor {A : Type} {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
   match t with
   | Tree.Avl.Leaf         => None
   | Tree.Avl.Node l b r _ =>
-      match Ordered.compare k (key b) with
+      match (k <=> (key b)) with
       | Comparison.Less    => floor key k l
       | Comparison.Equal   => Some b
       | Comparison.Greater =>
@@ -449,7 +449,7 @@ Fixpoint ceiling {A : Type} {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
   match t with
   | Tree.Avl.Leaf         => None
   | Tree.Avl.Node l b r _ =>
-      match Ordered.compare k (key b) with
+      match (k <=> (key b)) with
       | Comparison.Less    =>
           match ceiling key k l with
           | None   => Some b
@@ -470,7 +470,7 @@ Module link. (* Tree.Avl.link *)
 (* Tree.Avl.link.right *)
 (* [forall {A : Type}, Avl A -> A -> Avl A -> Avl A] *)
 Fixpoint right {A : Type} (l : Avl A) (a : A) (r : Avl A) : Avl A :=
-  match Ordered.compare (++ (height r)) (height l) with
+  match ((++ (height r)) <=> (height l)) with
   | Comparison.Less    =>
       match l with
       | Tree.Avl.Leaf           => node l a r
@@ -484,7 +484,7 @@ Fixpoint right {A : Type} (l : Avl A) (a : A) (r : Avl A) : Avl A :=
 (* Tree.Avl.link.left *)
 (* [forall {A : Type}, Avl A -> A -> Avl A -> Avl A] *)
 Fixpoint left {A : Type} (l : Avl A) (a : A) (r : Avl A) : Avl A :=
-  match Ordered.compare (++ (height l)) (height r) with
+  match ((++ (height l)) <=> (height r)) with
   | Comparison.Less    =>
       match r with
       | Tree.Avl.Leaf           => node l a r
@@ -503,7 +503,7 @@ End link. (* Tree.Avl.link *)
 (* Tree.Avl.link *)
 (* [forall {A : Type}, Avl A -> A -> Avl A -> Avl A] *)
 Definition link := fun {A : Type} (l : Avl A) (a : A) (r : Avl A) .
-  match Ordered.compare (height l) (height r) with
+  match ((height l) <=> (height r)) with
   | Comparison.Less    => link.left l a r
   | Comparison.Equal   => link.right l a r
   | Comparison.Greater => link.right l a r
@@ -526,7 +526,7 @@ Fixpoint split {A : Type} {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
   | Tree.Avl.Leaf         =>
       (Tree.Avl.Leaf \product (None \product Tree.Avl.Leaf))
   | Tree.Avl.Node l b r _ =>
-      match Ordered.compare k (key b) with
+      match (k <=> (key b)) with
       | Comparison.Less    =>
           match split key k l with
           | below \product (middle \product above) =>
@@ -786,7 +786,7 @@ Proof.
     match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per Tree.Avl.induction;
       try? [quod idem est].
     simpl in |- *.
-    match (Ordered.compare &a &b) with | Less | Equal | Greater end |- c.
+    match (&a <=> &b) with | Less | Equal | Greater end |- c.
     - ipso &IHl.
     - quod idem est.
     - ipso &IHr.
@@ -2189,7 +2189,7 @@ Proof.
       match &h with | e | f end; try? [quod est absurdum].
       ipso (_ \disj (&e \disj _)).
   - simpl in |- *.
-    match (Ordered.compare &a &c) with | Less | Equal | Greater end |- k.
+    match (&a <=> &c) with | Less | Equal | Greater end |- k.
     + let proof bm := balancing.membership (insert &a &l) &c &r &b.
       simpl node in &bm.
       simpl in &bm.
@@ -2286,7 +2286,7 @@ Proof.
     match &m0 with | _ m' end.
     match &m' with | ml mr end.
     simpl in |- *.
-    match (Ordered.compare &a &b) with | Less | Equal | Greater end |- c.
+    match (&a <=> &b) with | Less | Equal | Greater end |- c.
     + modus ponens &IHl, &ml |- ml'.
       ipso (balancing.measurement (insert &a &l) &b &r &ml' &mr).
     + ipso &m.
@@ -2313,7 +2313,7 @@ Proof.
     match &o2 with | ordl ordr end.
     simpl Ordered in |- *.
     simpl in |- *.
-    match (Ordered.compare &a &b) with | Less | Equal | Greater end |- c.
+    match (&a <=> &b) with | Less | Equal | Greater end |- c.
     (* [a] goes into the left subtree, and is below [b] as all of it is. *)
     + modus aequans (Ordered.Law.comparison.strict.specification &a &b), &c |- ab.
       modus ponens &IHl, &ordl |- kept.
@@ -2412,7 +2412,7 @@ Proof.
     match &b0 with | rel b' end.
     match &b' with | bl br end.
     simpl in |- *.
-    match (Ordered.compare &a &b) with | Less | Equal | Greater end |- c.
+    match (&a <=> &b) with | Less | Equal | Greater end |- c.
     (* [a] goes into the left subtree. *)
     + modus ponens &IHl, &ml |- IHl'.
       modus ponens &IHl', &bl |- ih.
@@ -2774,7 +2774,7 @@ Proof.
   - intro e.
     simpl in &e.
     simpl in |- *.
-    match (Ordered.compare &a &b) with | Less | Equal | Greater end |- c.
+    match (&a <=> &b) with | Less | Equal | Greater end |- c.
     + leibniz (balancing.size (insert &a &l) &b &r) in |- *.
       simpl node in |- *.
       simpl in |- *.
@@ -2813,7 +2813,7 @@ Proof.
   - intro e.
     simpl in &e.
     simpl in |- *.
-    match (Ordered.compare &a &b) with | Less | Equal | Greater end |- c.
+    match (&a <=> &b) with | Less | Equal | Greater end |- c.
     + leibniz (balancing.size (insert &a &l) &b &r) in |- *.
       simpl node in |- *.
       simpl in |- *.
@@ -3426,7 +3426,7 @@ Qed.
 Local Lemma strict_decision : forall (m : Nat0.Fast) (n : Nat0.Fast), m < n \/ ~ (m < n).
 Proof.
   intros m n.
-  match (Ordered.compare &m &n) with | Less | Equal | Greater end |- c.
+  match (&m <=> &n) with | Less | Equal | Greater end |- c.
   - ipso ((modus aequans (Ordered.Law.comparison.strict.specification &m &n), &c) \disj _).
   - let proof e := modus aequans (Ordered.Law.comparison.equality.specification &m &n), &c.
     lemma n' : ~ (&m < &n).
@@ -3457,7 +3457,7 @@ Local Lemma closeness
   : forall (z : Nat0.Fast) (w : Nat0.Fast), z <= w -> ~ (++ z < w) -> w = z \/ w = ++ z.
 Proof.
   intros z w le n.
-  match (Ordered.compare (++ &z) &w) with | Less | Equal | Greater end |- c.
+  match ((++ &z) <=> &w) with | Less | Equal | Greater end |- c.
   - let proof g := modus aequans (Ordered.Law.comparison.strict.specification (++ &z) &w), &c.
     ex (&n &g) quodlibet.
   - let proof e := modus aequans (Ordered.Law.comparison.equality.specification (++ &z) &w), &c.
@@ -3841,9 +3841,9 @@ Proof.
   intros A l a r n.
   match &l with | Leaf | Node ll b lr h end.
   - simpl in |- *.
-    match (Ordered.compare (++ (height &r)) 0) with | Less | Equal | Greater end; quod idem est.
+    match ((++ (height &r)) <=> 0) with | Less | Equal | Greater end; quod idem est.
   - simpl in |- *.
-    match (Ordered.compare (++ (height &r)) &h) with | Less | Equal | Greater end |- c;
+    match ((++ (height &r)) <=> &h) with | Less | Equal | Greater end |- c;
       try? [quod idem est].
     let proof g
       := modus aequans (Ordered.Law.comparison.strict.specification (++ (height &r)) &h), &c.
@@ -3871,9 +3871,9 @@ Proof.
   intros A l a r n.
   match &r with | Leaf | Node rl b rr h end.
   - simpl in |- *.
-    match (Ordered.compare (++ (height &l)) 0) with | Less | Equal | Greater end; quod idem est.
+    match ((++ (height &l)) <=> 0) with | Less | Equal | Greater end; quod idem est.
   - simpl in |- *.
-    match (Ordered.compare (++ (height &l)) &h) with | Less | Equal | Greater end |- c;
+    match ((++ (height &l)) <=> &h) with | Less | Equal | Greater end |- c;
       try? [quod idem est].
     let proof g
       := modus aequans (Ordered.Law.comparison.strict.specification (++ (height &l)) &h), &c.
@@ -4330,7 +4330,7 @@ Local Lemma link_invariance
 Proof.
   intros A l a r ml mr bl br.
   simpl link in |- *.
-  match (Ordered.compare (height &l) (height &r)) with | Less | Equal | Greater end |- c.
+  match ((height &l) <=> (height &r)) with | Less | Equal | Greater end |- c.
   - let proof g
       := modus aequans (Ordered.Law.comparison.strict.specification (height &l) (height &r)), &c.
     lemma le : height &l <= height &r.
@@ -4372,7 +4372,7 @@ Theorem membership
 Proof.
   intros A l a r c.
   simpl link in |- *.
-  match (Ordered.compare (height &l) (height &r)) with | Less | Equal | Greater end.
+  match ((height &l) <=> (height &r)) with | Less | Equal | Greater end.
   - ipso (linking.left.membership &l &a &r &c).
   - ipso (linking.right.membership &l &a &r &c).
   - ipso (linking.right.membership &l &a &r &c).
@@ -4389,7 +4389,7 @@ Theorem order
 Proof.
   intros A lt transitive l a r o.
   simpl link in |- *.
-  match (Ordered.compare (height &l) (height &r)) with | Less | Equal | Greater end.
+  match ((height &l) <=> (height &r)) with | Less | Equal | Greater end.
   - ipso (linking.left.order &transitive &l &a &r &o).
   - ipso (linking.right.order &transitive &l &a &r &o).
   - ipso (linking.right.order &transitive &l &a &r &o).
@@ -4402,7 +4402,7 @@ Theorem measurement
 Proof.
   intros A l a r ml mr.
   simpl link in |- *.
-  match (Ordered.compare (height &l) (height &r)) with | Less | Equal | Greater end.
+  match ((height &l) <=> (height &r)) with | Less | Equal | Greater end.
   - ipso (linking.left.measurement &l &a &r &ml &mr).
   - ipso (linking.right.measurement &l &a &r &ml &mr).
   - ipso (linking.right.measurement &l &a &r &ml &mr).
@@ -4471,7 +4471,7 @@ Proof.
       &above
       |- over.
     simpl in |- *.
-    match (Ordered.compare &a &c) with | Less | Equal | Greater end |- k.
+    match (&a <=> &c) with | Less | Equal | Greater end |- k.
     (* [a] is below [c]: it is removed from the left subtree. *)
     + modus aequans (Ordered.Law.comparison.strict.specification &a &c), &k |- ac.
       let proof bm := balancing.membership (remove &a &l) &c &r &b.
@@ -4636,7 +4636,7 @@ Proof.
     match &o1 with | above o2 end.
     match &o2 with | lower upper end.
     simpl in |- *.
-    match (Ordered.compare &a &c) with | Less | Equal | Greater end |- k.
+    match (&a <=> &c) with | Less | Equal | Greater end |- k.
     (* What is left of the left subtree was in it, so it is still below [c]. *)
     + modus ponens &IHl, &lower |- kept.
       modus aequans
@@ -4719,7 +4719,7 @@ Proof.
     match &m0 with | _ m' end.
     match &m' with | ml mr end.
     simpl in |- *.
-    match (Ordered.compare &a &c) with | Less | Equal | Greater end |- k.
+    match (&a <=> &c) with | Less | Equal | Greater end |- k.
     + modus ponens &IHl, &ml |- ml'.
       ipso (balancing.measurement (remove &a &l) &c &r &ml' &mr).
     + ipso (joining.preservation.measurement &l &r &ml &mr).
@@ -4751,7 +4751,7 @@ Proof.
     match &b0 with | rel b' end.
     match &b' with | bl br end.
     simpl in |- *.
-    match (Ordered.compare &a &c) with | Less | Equal | Greater end |- k.
+    match (&a <=> &c) with | Less | Equal | Greater end |- k.
     (* [a] is removed from the left subtree. *)
     + modus ponens &IHl, &ml |- IHl'.
       modus ponens &IHl', &bl |- ih.
@@ -4885,7 +4885,7 @@ Proof.
   - intro e.
     simpl in &e.
     simpl in |- *.
-    match (Ordered.compare &a &b) with | Less | Equal | Greater end |- c.
+    match (&a <=> &b) with | Less | Equal | Greater end |- c.
     + leibniz (balancing.size (remove &a &l) &b &r) in |- *.
       simpl node in |- *.
       simpl in |- *.
@@ -4928,7 +4928,7 @@ Proof.
   - intro e.
     simpl in &e.
     simpl in |- *.
-    match (Ordered.compare &a &b) with | Less | Equal | Greater end |- c.
+    match (&a <=> &b) with | Less | Equal | Greater end |- c.
     + leibniz (balancing.size (remove &a &l) &b &r) in |- *.
       simpl node in |- *.
       simpl in |- *.
@@ -5235,7 +5235,7 @@ Proof.
   intros A B f l a r.
   simpl link in |- *.
   leibniz (mapping.invariance.height &f &l), (mapping.invariance.height &f &r) in |- *.
-  match (Ordered.compare (height &l) (height &r)) with | Less | Equal | Greater end.
+  match ((height &l) <=> (height &r)) with | Less | Equal | Greater end.
   - ipso (link_left_mapping &f &l &a &r).
   - ipso (link_right_mapping &f &l &a &r).
   - ipso (link_right_mapping &f &l &a &r).
@@ -5256,7 +5256,7 @@ Proof.
   match &t with | Leaf | Node (l by IHl) x (r by IHr) h end per Tree.Avl.induction;
     try? [quod idem est].
   simpl in |- *.
-  match (Ordered.compare &k (&key (&f &x))) with | Less | Equal | Greater end.
+  match (&k <=> (&key (&f &x))) with | Less | Equal | Greater end.
   - leibniz &IHl in |- *.
     match (split (fun (a : &A) . &key (&f a)) &k &l) with | introduction s1 rest end.
     match &rest with | introduction mid s2 end.
@@ -5832,7 +5832,7 @@ Proof.
     match &rest with | above rest' end.
     match &rest' with | ol or end.
     simpl in |- *.
-    match (Ordered.compare &k (&key &x)) with | Less | Equal | Greater end |- c.
+    match (&k <=> (&key &x)) with | Less | Equal | Greater end |- c.
     + let proof kx := modus aequans (Ordered.Law.comparison.strict.specification &k (&key &x)), &c.
       divide et impera.
       * intros e a m.
@@ -5900,7 +5900,7 @@ Proof.
     match &rest with | above rest' end.
     match &rest' with | ol or end.
     simpl in |- *.
-    match (Ordered.compare &k (&key &x)) with | Less | Equal | Greater end |- c.
+    match (&k <=> (&key &x)) with | Less | Equal | Greater end |- c.
     + let proof kx := modus aequans (Ordered.Law.comparison.strict.specification &k (&key &x)), &c.
       divide et impera.
       * intro e.
@@ -6089,7 +6089,7 @@ Proof.
     match &rest with | above rest' end.
     match &rest' with | ol or end.
     simpl in |- *.
-    match (Ordered.compare &k (&key &x)) with | Less | Equal | Greater end |- c.
+    match (&k <=> (&key &x)) with | Less | Equal | Greater end |- c.
     + let proof kx := modus aequans (Ordered.Law.comparison.strict.specification &k (&key &x)), &c.
       divide et impera.
       * match (ceiling &key &k &l) with | None | Some y end |- found;
@@ -6157,7 +6157,7 @@ Proof.
     match &rest with | above rest' end.
     match &rest' with | ol or end.
     simpl in |- *.
-    match (Ordered.compare &k (&key &x)) with | Less | Equal | Greater end |- c.
+    match (&k <=> (&key &x)) with | Less | Equal | Greater end |- c.
     + let proof kx := modus aequans (Ordered.Law.comparison.strict.specification &k (&key &x)), &c.
       divide et impera.
       * match (ceiling &key &k &l) with | None | Some y end |- found.
@@ -6373,7 +6373,7 @@ Proof.
     match &rest with | above rest' end.
     match &rest' with | ol or end.
     simpl in |- *.
-    match (Ordered.compare &k (&key &x)) with | Less | Equal | Greater end |- cmp.
+    match (&k <=> (&key &x)) with | Less | Equal | Greater end |- cmp.
     + let proof kx := modus aequans (Ordered.Law.comparison.strict.specification &k (&key &x)), &cmp.
       let proof ih := &IHl &ol.
       match (split &key &k &l) with | introduction s1 rest2 end.
@@ -6474,7 +6474,7 @@ Proof.
     match &rest with | above rest' end.
     match &rest' with | ol or end.
     simpl in |- *.
-    match (Ordered.compare &k (&key &x)) with | Less | Equal | Greater end |- cmp.
+    match (&k <=> (&key &x)) with | Less | Equal | Greater end |- cmp.
     + let proof kx := modus aequans (Ordered.Law.comparison.strict.specification &k (&key &x)), &cmp.
       let proof ih := &IHl &ol.
       match (split &key &k &l) with | introduction s1 rest2 end.
@@ -6570,7 +6570,7 @@ Proof.
     match &rest with | above rest' end.
     match &rest' with | ol or end.
     simpl in |- *.
-    match (Ordered.compare &k (&key &x)) with | Less | Equal | Greater end |- cmp.
+    match (&k <=> (&key &x)) with | Less | Equal | Greater end |- cmp.
     + let proof kx := modus aequans (Ordered.Law.comparison.strict.specification &k (&key &x)), &cmp.
       let proof ih := &IHl &ol.
       match (split &key &k &l) with | introduction s1 rest2 end.
@@ -6672,7 +6672,7 @@ Proof.
     match &mt with | mh rest end.
     match &rest with | ml mr end.
     simpl in |- *.
-    match (Ordered.compare &k (&key &x)) with | Less | Equal | Greater end.
+    match (&k <=> (&key &x)) with | Less | Equal | Greater end.
     + let proof ih := &IHl &ml.
       match (split &key &k &l) with | introduction s1 rest2 end.
       match &rest2 with | introduction mid s2 end.
@@ -6708,7 +6708,7 @@ Proof.
     match &bt with | rel rest' end.
     match &rest' with | bl br end.
     simpl in |- *.
-    match (Ordered.compare &k (&key &x)) with | Less | Equal | Greater end.
+    match (&k <=> (&key &x)) with | Less | Equal | Greater end.
     + let proof ih := &IHl &ml &bl.
       let proof ms := splitting.preservation.measurement &key &k &l &ml.
       match (split &key &k &l) with | introduction s1 rest2 end.
@@ -6750,7 +6750,7 @@ Proof.
     match &rest with | above rest' end.
     match &rest' with | ol or end.
     simpl in |- *.
-    match (Ordered.compare &k (&key &x)) with | Less | Equal | Greater end.
+    match (&k <=> (&key &x)) with | Less | Equal | Greater end.
     + let proof ih := &IHl &ol.
       lemma sub
         : forall (c : &A),

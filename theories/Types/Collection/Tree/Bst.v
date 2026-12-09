@@ -61,10 +61,10 @@ Fixpoint ordered {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordere
   | Tree.Binary.Leaf       => true
   | Tree.Binary.Node l a r =>
       (Tree.Binary.all
-          (fun (b : A) . Ordered.less_than b a)
+          (fun (b : A) . (b \less_than a))
           l) \and
         ((Tree.Binary.all
-            (fun (b : A) . Ordered.less_than a b)
+            (fun (b : A) . (a \less_than b))
             r) \and
           ((ordered l) \and (ordered r)))
   end.
@@ -82,7 +82,7 @@ Fixpoint member {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered
   match t with
   | Tree.Binary.Leaf       => false
   | Tree.Binary.Node l b r =>
-      match Ordered.compare a b with
+      match (a <=> b) with
       | Comparison.Less    => member a l
       | Comparison.Equal   => true
       | Comparison.Greater => member a r
@@ -105,7 +105,7 @@ Fixpoint insert {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered
   match t with
   | Tree.Binary.Leaf       => Tree.Binary.Node Tree.Binary.Leaf a Tree.Binary.Leaf
   | Tree.Binary.Node l b r =>
-      match Ordered.compare a b with
+      match (a <=> b) with
       | Comparison.Less    => Tree.Binary.Node (insert a l) b r
       | Comparison.Equal   => Tree.Binary.Node l b r
       | Comparison.Greater => Tree.Binary.Node l b (insert a r)
@@ -157,7 +157,7 @@ Fixpoint remove {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered
   match t with
   | Tree.Binary.Leaf       => Tree.Binary.Leaf
   | Tree.Binary.Node l b r =>
-      match Ordered.compare a b with
+      match (a <=> b) with
       | Comparison.Less    => Tree.Binary.Node (remove a l) b r
       | Comparison.Equal   => join l r
       | Comparison.Greater => Tree.Binary.Node l b (remove a r)
@@ -174,7 +174,7 @@ Theorem reflection
       (t : Tree.Binary A), Assert (test.ordered t) <-> Ordered lt t.
 Proof.
   intros A E lt O t.
-  lemma equal : forall (x : &A) (y : &A), Assert (Ordered.less_than x y) <-> &lt x y.
+  lemma equal : forall (x : &A) (y : &A), Assert (x \less_than y) <-> &lt x y.
   {
     intros x y.
     ipso (Biconditional.Law.transitivity (Assert.Law.specification _) (Ordered.reflection &x &y)).
@@ -227,13 +227,13 @@ Qed.
 Theorem sortedness
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered.Ordered lt}
       (t : Tree.Binary A),
-        Ordered lt t -> List.Sorted Ordered.less_than (Tree.Binary.convert.into.list t).
+        Ordered lt t -> List.Sorted (\less_than) (Tree.Binary.convert.into.list t).
 Proof.
   intros A E lt O t.
   lemma transitive
     : forall (a : &A) (b : &A) (c : &A),
-        Ordered.less_than a b = true -> Ordered.less_than b c = true ->
-        Ordered.less_than a c = true.
+        (a \less_than b) = true -> (b \less_than c) = true ->
+        (a \less_than c) = true.
   {
     intros a b c ab bc.
     modus aequans (Ordered.reflection &a &b), &ab |- ab'.
@@ -256,7 +256,7 @@ Proof.
     modus aequans (Tree.Binary.Law.conversion.all _ _), &ar |- ar'.
     lemma below
       : List.All
-          (fun (x : &A) . Ordered.less_than x &a = true) (Tree.Binary.convert.into.list &l).
+          (fun (x : &A) . (x \less_than &a) = true) (Tree.Binary.convert.into.list &l).
     {
       let proof facto
         := List.Law.quantification.all.monotonicity
@@ -266,7 +266,7 @@ Proof.
     }
     lemma above
       : List.All
-          (fun (x : &A) . Ordered.less_than &a x = true) (Tree.Binary.convert.into.list &r).
+          (fun (x : &A) . (&a \less_than x) = true) (Tree.Binary.convert.into.list &r).
     {
       let proof facto
         := List.Law.quantification.all.monotonicity
@@ -277,7 +277,7 @@ Proof.
     simpl in |- *.
     let proof facto
       := List.Law.sortedness.concatenation
-          (Ordered.less_than) &transitive (Tree.Binary.convert.into.list &l) &a
+          (\less_than) &transitive (Tree.Binary.convert.into.list &l) &a
           (Tree.Binary.convert.into.list &r) (&IHl &ol) (&IHr &or) &below &above.
     ipso facto.
 Qed.
@@ -308,7 +308,7 @@ Proof.
     modus ponens &IHl, &lower |- left.
     modus ponens &IHr, &upper |- right.
     simpl in |- *.
-    match (Ordered.compare &a &b) with | Less | Equal | Greater end |- c.
+    match (&a <=> &b) with | Less | Equal | Greater end |- c.
     (* [a] is below [b]: it is in the left subtree or nowhere. *)
     + modus aequans (Ordered.Law.comparison.strict.specification &a &b), &c |- ab.
       divide et impera.
@@ -390,7 +390,7 @@ Proof.
       match &h with | pa v end.
       ipso (I \conj (&pa \conj I)).
   - simpl in |- *.
-    match (Ordered.compare &a &b) with | Less | Equal | Greater end |- c.
+    match (&a <=> &b) with | Less | Equal | Greater end |- c.
     + simpl in |- *.
       divide et impera.
       * intro h.
@@ -456,7 +456,7 @@ Proof.
       match &h with | e | f end; try? [quod est absurdum].
       ipso (_ \disj (&e \disj _)).
   - simpl in |- *.
-    match (Ordered.compare &a &c) with | Less | Equal | Greater end |- k.
+    match (&a <=> &c) with | Less | Equal | Greater end |- k.
     + simpl in |- *.
       divide et impera.
       * intro h.
@@ -535,7 +535,7 @@ Proof.
     match &o1 with | above o2 end.
     match &o2 with | lower upper end.
     simpl in |- *.
-    match (Ordered.compare &a &b) with | Less | Equal | Greater end |- c.
+    match (&a <=> &b) with | Less | Equal | Greater end |- c.
     (* [a] goes into the left subtree, and is below [b] as all of it is. *)
     + modus aequans (Ordered.Law.comparison.strict.specification &a &b), &c |- ab.
       simpl in |- *.
@@ -860,7 +860,7 @@ Proof.
       (Tree.Binary.Law.quantification.all.specification (fun (x : &A) . &lt &c x) &r), &above
       |- over.
     simpl in |- *.
-    match (Ordered.compare &a &c) with | Less | Equal | Greater end |- k.
+    match (&a <=> &c) with | Less | Equal | Greater end |- k.
     (* [a] is below [c]: it is removed from the left subtree. *)
     + modus aequans (Ordered.Law.comparison.strict.specification &a &c), &k |- ac.
       simpl in |- *.
@@ -1008,7 +1008,7 @@ Proof.
     match &o1 with | above o2 end.
     match &o2 with | lower upper end.
     simpl in |- *.
-    match (Ordered.compare &a &c) with | Less | Equal | Greater end |- k.
+    match (&a <=> &c) with | Less | Equal | Greater end |- k.
     (* What is left of the left subtree was in it, so it is still below [c]. *)
     + simpl in |- *.
       modus ponens &IHl, &lower |- kept.

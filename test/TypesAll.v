@@ -450,7 +450,7 @@ Example types_all_delivers_reversed_order
 
 Example types_all_delivers_compare
   : Comparison
-  := Ordered.compare Nat.One (Nat.Successor Nat.One).
+  := (Nat.One <=> (Nat.Successor Nat.One)).
 
 Example types_all_delivers_equal_to
   : Bool
@@ -458,8 +458,8 @@ Example types_all_delivers_equal_to
 
 Example types_all_delivers_ordered_specifications
   : forall (m : Nat) (n : Nat),
-      (Ordered.compare m n = Comparison.Less <-> Nat.LessThan m n)
-    /\ (Ordered.compare m n = Comparison.Greater <-> Nat.LessThan n m)
+      ((m <=> n) = Comparison.Less <-> Nat.LessThan m n)
+    /\ ((m <=> n) = Comparison.Greater <-> Nat.LessThan n m)
   := fun (m : Nat) (n : Nat) .
       (Ordered.Law.comparison.strict.specification m n) \conj
         (Ordered.Law.comparison.strict.transposition.specification m n).
@@ -479,7 +479,7 @@ Example types_all_delivers_closure_negation
 
 Example types_all_delivers_ordered_refutation
   : forall (m : Nat) (n : Nat),
-      Ordered.less_than_or_equal_to m n = false <-> Nat.LessThan n m
+      (m \less_than_or_equal_to n) = false <-> Nat.LessThan n m
   := Ordered.Law.order.refutation.
 
 Example types_all_delivers_ordered_equality_refutation
@@ -487,25 +487,25 @@ Example types_all_delivers_ordered_equality_refutation
   := Comparable.Law.equality.refutation.
 
 Example types_all_delivers_ordered_strict_reflection
-  : forall (m : Nat) (n : Nat), Ordered.less_than m n = true <-> Nat.LessThan m n
+  : forall (m : Nat) (n : Nat), (m \less_than n) = true <-> Nat.LessThan m n
   := Ordered.reflection.
 
 Example types_all_delivers_ordered_strict_refutation
   : forall (m : Nat) (n : Nat),
-      Ordered.less_than m n = false <-> Closure.Reflexive Nat.LessThan n m
+      (m \less_than n) = false <-> Closure.Reflexive Nat.LessThan n m
   := Ordered.Law.order.strict.refutation.
 
 Example types_all_delivers_ordered_strict_complement
   : forall (m : Nat) (n : Nat),
-      Ordered.less_than m n = \not (Ordered.less_than_or_equal_to n m)
+      (m \less_than n) = \not (n \less_than_or_equal_to m)
   := Ordered.Law.order.strict.complement.
 
 Example types_all_computes_ordered_less_than
-  : Ordered.less_than (Nat0.Positive Nat.One) (Nat0.Positive (Nat.Successor Nat.One)) = true
+  : ((Nat0.Positive Nat.One) \less_than (Nat0.Positive (Nat.Successor Nat.One))) = true
   := Identity.reflexivity _.
 
 Example types_all_computes_ordered_less_than_refusal
-  : Ordered.less_than Nat0.Zero Nat0.Zero = false
+  : (Nat0.Zero \less_than Nat0.Zero) = false
   := Identity.reflexivity _.
 
 Example types_all_delivers_closure_left_absorption
@@ -584,7 +584,7 @@ Example types_all_delivers_count
 
 Example types_all_delivers_sorting
   : forall (l : List Nat0),
-      List.Sorted Ordered.less_than_or_equal_to (List.sort.insertion Ordered.less_than_or_equal_to l)
+      List.Sorted (\less_than_or_equal_to) (List.sort.insertion (\less_than_or_equal_to) l)
   := List.Law.sorting.insertion.sortedness
       (fun (m : Nat0) (n : Nat0) .
           Biconditional.Law.backward.elimination
@@ -592,7 +592,7 @@ Example types_all_delivers_sorting
               (Ordered.Law.order.reflection m n) (Ordered.Law.order.reflection n m))
             (Closure.Reflexive.Law.totality m n))
       (fun (a : Nat0) (b : Nat0) (c : Nat0)
-          (h1 : Ordered.less_than_or_equal_to a b = true) (h2 : Ordered.less_than_or_equal_to b c = true) .
+          (h1 : (a \less_than_or_equal_to b) = true) (h2 : (b \less_than_or_equal_to c) = true) .
           Biconditional.Law.backward.elimination
             (Ordered.Law.order.reflection a c)
             (Closure.Reflexive.Law.transitivity a b c
@@ -648,8 +648,8 @@ Example types_all_delivers_range_inclusive
 
 Example types_all_delivers_extrema
   : Option Nat0 \Product Option Nat0
-  := ((List.maximum Ordered.less_than_or_equal_to (List.Cons Nat0.Zero List.Nil))
-    \product (List.minimum Ordered.less_than_or_equal_to (List.Cons Nat0.Zero List.Nil))).
+  := ((List.maximum (\less_than_or_equal_to) (List.Cons Nat0.Zero List.Nil))
+    \product (List.minimum (\less_than_or_equal_to) (List.Cons Nat0.Zero List.Nil))).
 
 Example types_all_delivers_gauss
   : Nat0.Fast.mul 2%nat0_fast_decimal (List.sum (List.range Nat0.Fast.Zero 2%nat0_fast_decimal))
@@ -1199,7 +1199,7 @@ Example types_all_delivers_ring
 
 Example types_all_delivers_rational_fast_ordered
   : forall (x : Rational.Fast) (y : Rational.Fast),
-      Ordered.compare x y = Comparison.transpose (Ordered.compare y x)
+      (x <=> y) = Comparison.transpose (y <=> x)
   := Ordered.Law.comparison.antisymmetry.
 
 Example types_all_delivers_rational_fast_add_monoid
@@ -1291,95 +1291,95 @@ Example types_all_delivers_ordered_transitivity
 
 Example types_all_delivers_ordered_comparison_specification
   : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) (m : A) (n : A),
-      (Ordered.compare m n = Comparison.Less <-> lt m n) /\ (Ordered.compare m n = Comparison.Equal <-> m = n)
+      ((m <=> n) = Comparison.Less <-> lt m n) /\ ((m <=> n) = Comparison.Equal <-> m = n)
   := fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) .
       Ordered.Law.comparison.specification.
 
 Example types_all_delivers_ordered_antisymmetry
   : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) (m : A) (n : A),
-      Ordered.compare m n = Comparison.transpose (Ordered.compare n m)
+      (m <=> n) = Comparison.transpose (n <=> m)
   := fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) .
       Ordered.Law.comparison.antisymmetry.
 
 Example types_all_delivers_ordered_strict_transposition
   : forall (m : Nat) (n : Nat),
-      Ordered.greater_than m n = Ordered.less_than n m
+      (m \greater_than n) = (n \less_than m)
   := Ordered.Law.order.strict.transposition.
 
 Example types_all_delivers_ordered_transposition
   : forall (m : Nat) (n : Nat),
-      Ordered.greater_than_or_equal_to m n = Ordered.less_than_or_equal_to n m
+      (m \greater_than_or_equal_to n) = (n \less_than_or_equal_to m)
   := Ordered.Law.order.transposition.
 
 Example types_all_computes_ordered_greater_than
-  : Ordered.greater_than (Nat0.Positive (Nat.Successor Nat.One)) (Nat0.Positive Nat.One) = true
+  : ((Nat0.Positive (Nat.Successor Nat.One)) \greater_than (Nat0.Positive Nat.One)) = true
   := Identity.reflexivity _.
 
 Example types_all_computes_ordered_greater_than_refusal
-  : Ordered.greater_than Nat0.Zero Nat0.Zero = false
+  : (Nat0.Zero \greater_than Nat0.Zero) = false
   := Identity.reflexivity _.
 
 Example types_all_computes_ordered_greater_than_or_equal_to
-  : Ordered.greater_than_or_equal_to Nat0.Zero Nat0.Zero = true
+  : (Nat0.Zero \greater_than_or_equal_to Nat0.Zero) = true
   := Identity.reflexivity _.
 
 Example types_all_computes_ordered_greater_than_or_equal_to_refusal
-  : Ordered.greater_than_or_equal_to Nat0.Zero (Nat0.Positive Nat.One) = false
+  : (Nat0.Zero \greater_than_or_equal_to (Nat0.Positive Nat.One)) = false
   := Identity.reflexivity _.
 
 Example types_all_delivers_nat_tests
   : forall (m : Nat) (n : Nat),
-      Ordered.greater_than m n = Ordered.less_than n m
-      /\ Ordered.greater_than_or_equal_to m n = Ordered.less_than_or_equal_to n m
+      (m \greater_than n) = (n \less_than m)
+      /\ (m \greater_than_or_equal_to n) = (n \less_than_or_equal_to m)
   := fun (m : Nat) (n : Nat) .
       (Ordered.Law.order.strict.transposition m n) \conj (Ordered.Law.order.transposition m n).
 
 Example types_all_delivers_nat0_tests
   : forall (m : Nat0) (n : Nat0),
-      Ordered.greater_than m n = Ordered.less_than n m
-      /\ Ordered.greater_than_or_equal_to m n = Ordered.less_than_or_equal_to n m
+      (m \greater_than n) = (n \less_than m)
+      /\ (m \greater_than_or_equal_to n) = (n \less_than_or_equal_to m)
   := fun (m : Nat0) (n : Nat0) .
       (Ordered.Law.order.strict.transposition m n) \conj (Ordered.Law.order.transposition m n).
 
 Example types_all_delivers_integer_tests
   : forall (m : Integer) (n : Integer),
-      Ordered.greater_than m n = Ordered.less_than n m
-      /\ Ordered.greater_than_or_equal_to m n = Ordered.less_than_or_equal_to n m
+      (m \greater_than n) = (n \less_than m)
+      /\ (m \greater_than_or_equal_to n) = (n \less_than_or_equal_to m)
   := fun (m : Integer) (n : Integer) .
       (Ordered.Law.order.strict.transposition m n) \conj (Ordered.Law.order.transposition m n).
 
 Example types_all_delivers_rational_tests
   : forall (m : Rational) (n : Rational),
-      Ordered.greater_than m n = Ordered.less_than n m
-      /\ Ordered.greater_than_or_equal_to m n = Ordered.less_than_or_equal_to n m
+      (m \greater_than n) = (n \less_than m)
+      /\ (m \greater_than_or_equal_to n) = (n \less_than_or_equal_to m)
   := fun (m : Rational) (n : Rational) .
       (Ordered.Law.order.strict.transposition m n) \conj (Ordered.Law.order.transposition m n).
 
 Example types_all_delivers_nat_fast_tests
   : forall (m : Nat.Fast) (n : Nat.Fast),
-      Ordered.greater_than m n = Ordered.less_than n m
-      /\ Ordered.greater_than_or_equal_to m n = Ordered.less_than_or_equal_to n m
+      (m \greater_than n) = (n \less_than m)
+      /\ (m \greater_than_or_equal_to n) = (n \less_than_or_equal_to m)
   := fun (m : Nat.Fast) (n : Nat.Fast) .
       (Ordered.Law.order.strict.transposition m n) \conj (Ordered.Law.order.transposition m n).
 
 Example types_all_delivers_nat0_fast_tests
   : forall (m : Nat0.Fast) (n : Nat0.Fast),
-      Ordered.greater_than m n = Ordered.less_than n m
-      /\ Ordered.greater_than_or_equal_to m n = Ordered.less_than_or_equal_to n m
+      (m \greater_than n) = (n \less_than m)
+      /\ (m \greater_than_or_equal_to n) = (n \less_than_or_equal_to m)
   := fun (m : Nat0.Fast) (n : Nat0.Fast) .
       (Ordered.Law.order.strict.transposition m n) \conj (Ordered.Law.order.transposition m n).
 
 Example types_all_delivers_bin_signed_tests
   : forall (m : Bin.Signed) (n : Bin.Signed),
-      Ordered.greater_than m n = Ordered.less_than n m
-      /\ Ordered.greater_than_or_equal_to m n = Ordered.less_than_or_equal_to n m
+      (m \greater_than n) = (n \less_than m)
+      /\ (m \greater_than_or_equal_to n) = (n \less_than_or_equal_to m)
   := fun (m : Bin.Signed) (n : Bin.Signed) .
       (Ordered.Law.order.strict.transposition m n) \conj (Ordered.Law.order.transposition m n).
 
 Example types_all_delivers_kleene3_tests
   : forall (m : Kleene3) (n : Kleene3),
-      Ordered.greater_than m n = Ordered.less_than n m
-      /\ Ordered.greater_than_or_equal_to m n = Ordered.less_than_or_equal_to n m
+      (m \greater_than n) = (n \less_than m)
+      /\ (m \greater_than_or_equal_to n) = (n \less_than_or_equal_to m)
   := fun (m : Kleene3) (n : Kleene3) .
       (Ordered.Law.order.strict.transposition m n) \conj (Ordered.Law.order.transposition m n).
 
@@ -1809,19 +1809,19 @@ Example types_all_delivers_map_sorted_annotated_coincident_equivalence
       Symmetric.symmetry m1 m2.
 
 Example types_all_computes_extended_compare_negative_infinity
-  : Ordered.compare -inf (Finite 0%n0) = Comparison.Less
+  : (<=>) -inf (Finite 0%n0) = Comparison.Less
   := Identity.reflexivity _.
 
 Example types_all_computes_extended_compare_positive_infinity
-  : Ordered.compare (Finite 3%n0) +inf = Comparison.Less
+  : (<=>) (Finite 3%n0) +inf = Comparison.Less
   := Identity.reflexivity _.
 
 Example types_all_computes_extended_compare_infinities
-  : Ordered.compare (+inf : Extended Nat0) -inf = Comparison.Greater
+  : (<=>) (+inf : Extended Nat0) -inf = Comparison.Greater
   := Identity.reflexivity _.
 
 Example types_all_computes_extended_compare_finite
-  : Ordered.compare (Finite 5%n0) (Finite 2%n0) = Comparison.Greater
+  : ((Finite 5%n0) <=> (Finite 2%n0)) = Comparison.Greater
   := Identity.reflexivity _.
 
 Example types_all_delivers_extended_order_strict_reflection
@@ -1845,7 +1845,7 @@ Example types_all_delivers_extended_order_strict_trichotomy
   := Extended.Law.order.strict.trichotomy.
 
 Example types_all_delivers_extended_ordered
-  : forall (p : Extended Nat0), Ordered.compare p p = Comparison.Equal
+  : forall (p : Extended Nat0), (p <=> p) = Comparison.Equal
   := Ordered.Law.comparison.reflexivity.
 
 Example types_all_delivers_extended_finite_injectivity

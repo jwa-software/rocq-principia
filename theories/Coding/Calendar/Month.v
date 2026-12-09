@@ -218,7 +218,7 @@ End hash. (* Month.hash *)
 (* Month.less_than *)
 (* [Month -> Month -> Bool] *)
 Definition less_than := fun (m1 : Month) (m2 : Month) .
-  Ordered.less_than (convert.into.nat.fast m1) (convert.into.nat.fast m2).
+  ((convert.into.nat.fast m1) \less_than (convert.into.nat.fast m2)).
 
 
 (* Month.LessThan *)

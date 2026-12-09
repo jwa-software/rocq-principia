@@ -81,7 +81,7 @@ Module test. (* IsoWeekDate.test *)
  *)
 (* IsoWeekDate.test.valid *)
 (* [Year -> Week -> Bool] *)
-Definition valid := fun (y : Year) (w : Week) . Ordered.less_than_or_equal_to (w : Nat0.Fast) (weeks.in'.year y).
+Definition valid := fun (y : Year) (w : Week) . ((w : Nat0.Fast) \less_than_or_equal_to (weeks.in'.year y)).
 
 End test. (* IsoWeekDate.test *)
 
@@ -325,7 +325,7 @@ Module year. (* IsoWeekDate.Law.year *)
 (* IsoWeekDate.Law.year.week_comparison_less *)
 Local Lemma week_comparison_less
   : forall (s : Nat0.Fast),
-      Ordered.compare s Weekday.days.in'.week = Comparison.Less -> s < Weekday.days.in'.week.
+      (s <=> Weekday.days.in'.week) = Comparison.Less -> s < Weekday.days.in'.week.
 Proof.
   intros s c.
   match (Ordered.Law.comparison.specification &s Weekday.days.in'.week) with | strict _ end.
@@ -1132,7 +1132,7 @@ End hash. (* IsoWeekDate.hash *)
 (* IsoWeekDate.less_than *)
 (* [IsoWeekDate -> IsoWeekDate -> Bool] *)
 Definition less_than := fun (x1 : IsoWeekDate) (x2 : IsoWeekDate) .
-  Ordered.less_than (convert.into.date x1) (convert.into.date x2).
+  ((convert.into.date x1) \less_than (convert.into.date x2)).
 
 
 (* IsoWeekDate.LessThan *)
@@ -1231,7 +1231,7 @@ Proof.
   {
     match (Ordered.Law.comparison.specification (Weekday.convert.into.nat0.fast &d) Weekday.days.in'.week)
       with | strict _ end.
-    lemma facto : Ordered.compare (Weekday.convert.into.nat0.fast d) Weekday.days.in'.week = Comparison.Less.
+    lemma facto : ((Weekday.convert.into.nat0.fast d) <=> Weekday.days.in'.week) = Comparison.Less.
     {
       match &d with
       | Monday | Tuesday | Wednesday | Thursday | Friday | Saturday | Sunday

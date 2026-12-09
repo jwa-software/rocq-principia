@@ -74,7 +74,7 @@ Definition less_than := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} 
   | _, -inf            => false
   | +inf, _            => false
   | _, +inf            => true
-  | Finite a, Finite b => Ordered.less_than a b
+  | Finite a, Finite b => (a \less_than b)
   end.
 
 (* Extended.LessThan *)

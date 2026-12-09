@@ -174,7 +174,7 @@ End hash. (* Nat0.hash *)
 Definition less_than := fun (m : Nat0) (n : Nat0) .
   match m, n with
   | 0,   + _ => true
-  | + p, + q => Ordered.less_than p q
+  | + p, + q => (p \less_than q)
   | _,   _   => false
   end.
 
@@ -1483,7 +1483,7 @@ Instance Nat0_ordered
 (* Nat0.sub *)
 (* [Nat0 -> Nat0 -> Option Nat0] *)
 Definition sub := fun (m : Nat0) (n : Nat0) .
-  match Ordered.less_than_or_equal_to n m with
+  match (n \less_than_or_equal_to m) with
   | true  => Some (sub.saturating m n)
   | false => None
   end.
@@ -1884,7 +1884,7 @@ Module right. (* Nat0.Law.comparison.right *)
 (* Nat0.Law.comparison.right.scaling *)
 Theorem scaling
   : forall (a : Nat0) (b : Nat0) (c : Nat),
-      Ordered.compare (a * (+ c)) (b * (+ c)) = Ordered.compare a b.
+      ((a * (+ c)) <=> (b * (+ c))) = (a <=> b).
 Proof.
   intros a b c.
   lemma scaled : forall (x : Nat0) (y : Nat0), x < y -> x * (+ &c) < y * (+ &c).
@@ -1898,7 +1898,7 @@ Proof.
   }
   let proof strict := Ordered.Law.comparison.strict.specification.
   let proof greater := Ordered.Law.comparison.strict.transposition.specification.
-  match (Ordered.compare &a &b) with | Less | Equal | Greater end |- k.
+  match (&a <=> &b) with | Less | Equal | Greater end |- k.
   - let proof l := modus aequans (&strict &a &b), &k.
     ipso (modus aequans (&strict (&a * (+ &c)) (&b * (+ &c))), (&scaled &a &b &l)).
   - leibniz (modus aequans (Ordered.Law.comparison.equality.specification &a &b), &k) in |- *.
@@ -2248,7 +2248,7 @@ Theorem truncation
 Proof.
   intros m n h.
   simpl sub in |- *.
-  match (Ordered.less_than_or_equal_to n m) with | | end |- c; try? [quod idem est].
+  match (n \less_than_or_equal_to m) with | | end |- c; try? [quod idem est].
   let proof r := Ordered.Law.order.reflection n m.
   modus aequans r, c |- order.
   simpl Closure.Reflexive in order.
@@ -2276,7 +2276,7 @@ Proof.
             .inversion.addition m n) in |- *.
   let proof law3 := Ordered.Law.order.reflection n (m + n).
   let proof e
-    : Ordered.less_than_or_equal_to n (m + n) = true
+    : (n \less_than_or_equal_to (m + n)) = true
     := modus aequans &law3, (addition.right.order.extensivity m n).
   leibniz e in |- *.
   quod idem est.
@@ -2295,7 +2295,7 @@ Proof.
   - intro e.
     symm in e.
     simpl sub in e.
-    match (Ordered.less_than_or_equal_to n m) with | | end |- c; try? [quod est absurdum].
+    match (n \less_than_or_equal_to m) with | | end |- c; try? [quod est absurdum].
     let proof e' := Option.Law.some.injectivity e.
     let proof r := Ordered.Law.order.reflection n m.
     modus aequans r, c |- order.

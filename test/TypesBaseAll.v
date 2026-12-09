@@ -143,7 +143,7 @@ Example types_base_all_delivers_kleene3_conversion_exclusion
   := Kleene3.Law.conversion.exclusion.
 
 Example types_base_all_delivers_kleene3_compare
-  : Ordered.compare Kleene3.unknown Kleene3.true = Comparison.Less
+  : (Kleene3.unknown <=> Kleene3.true) = Comparison.Less
   := Identity.reflexivity Comparison.Less.
 
 Example types_base_all_delivers_kleene3_truth_order

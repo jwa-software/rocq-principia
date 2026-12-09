@@ -443,7 +443,7 @@ Definition less_than := fun (x : Signed) (y : Signed) .
   match x with
   | - p =>
       match y with
-      | - q => Ordered.less_than q p
+      | - q => (q \less_than p)
       | 0   => true
       | + _ => true
       end
@@ -457,7 +457,7 @@ Definition less_than := fun (x : Signed) (y : Signed) .
       match y with
       | - _ => false
       | 0   => false
-      | + q => Ordered.less_than p q
+      | + q => (p \less_than q)
       end
   end.
 
@@ -535,7 +535,7 @@ Qed.
 (* Bin.Signed.Law.conversion.comparison.strict *)
 Theorem strict
   : forall (x : Signed) (y : Signed),
-      less_than x y = Ordered.less_than (convert.into.integer x) (convert.into.integer y).
+      less_than x y = ((convert.into.integer x) \less_than (convert.into.integer y)).
 Proof.
   intros x y.
   let proof r

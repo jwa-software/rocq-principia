@@ -146,7 +146,7 @@ Proof.
     try? [quod idem est].
   match &b with | introduction bk bv end.
   simpl in |- *.
-  match (Ordered.compare &k &bk) with | Less | Equal | Greater end |- c.
+  match (&k <=> &bk) with | Less | Equal | Greater end |- c.
   - ipso &IHl.
   - let proof e := modus aequans (Ordered.Law.comparison.equality.specification &k &bk), &c.
     leibniz &e in |- *.
@@ -745,7 +745,7 @@ Local Lemma ordering
       (q : Product K V),
       List.Sorted
         (fun (a : Product K V) (b : Product K V) .
-          Ordered.less_than (\pi_1 a) (\pi_1 b))
+          ((\pi_1 a) \less_than (\pi_1 b)))
         (p :: l)%list ->
       (q \in l)%list -> lt (\pi_1 p) (\pi_1 q).
 Proof.
@@ -755,7 +755,7 @@ Proof.
     := modus aequans
         (List.Law.quantification.all.specification
           (fun (b : Product &K &V) .
-            Ordered.less_than (\pi_1 &p) (\pi_1 b) = true)
+            ((\pi_1 &p) \less_than (\pi_1 b)) = true)
           &l),
         &a.
   let proof facto
@@ -771,7 +771,7 @@ Local Lemma absence
       {O : Ordered lt} {V : Type} (k : K) (p : Product K V) (l : List (Product K V)),
       List.Sorted
         (fun (a : Product K V) (b : Product K V) .
-          Ordered.less_than (\pi_1 a) (\pi_1 b))
+          ((\pi_1 a) \less_than (\pi_1 b)))
         (p :: l)%list ->
       lt k (\pi_1 p) ->
       forall (w : V), ~ ((k \product w) \in (p :: l)%list)%list.
@@ -821,11 +821,11 @@ Local Lemma merging
       (forall (k : K), f (k \product zeroV) = zero) ->
       List.Sorted
         (fun (a : Product K V) (b : Product K V) .
-          Ordered.less_than (\pi_1 a) (\pi_1 b))
+          ((\pi_1 a) \less_than (\pi_1 b)))
         l1 ->
       List.Sorted
         (fun (a : Product K V) (b : Product K V) .
-          Ordered.less_than (\pi_1 a) (\pi_1 b))
+          ((\pi_1 a) \less_than (\pi_1 b)))
         l2 ->
       (forall (k : K) (v1 : V) (v2 : V),
         ((k \product v1) \in l1)%list ->
@@ -928,7 +928,7 @@ Proof.
       match &s1c with | _ s1' end.
       let proof s2c := &s2.
       match &s2c with | _ s2' end.
-      match (Ordered.compare &k1 &k2) with | Less | Equal | Greater end |- c.
+      match (&k1 <=> &k2) with | Less | Equal | Greater end |- c.
       * let proof below := modus aequans (Ordered.Law.comparison.strict.specification &k1 &k2), &c.
         let proof miss
           := accumulation.absence &k1 (&k2 \product &v2) &l2' &s2 &below.
@@ -1144,18 +1144,18 @@ Qed.
 Local Lemma pairing
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
       (a : K -> V) (L : List K),
-      List.Sorted (Ordered.less_than) L ->
+      List.Sorted (\less_than) L ->
       List.Sorted
         (fun (p : Product K V) (q : Product K V) .
-          Ordered.less_than (\pi_1 p) (\pi_1 q))
+          ((\pi_1 p) \less_than (\pi_1 q)))
         (List.map (fun (k : K) . (k \product (a k))) L).
 Proof.
   intros K E lt O V a L.
   lemma all
     : forall (x : &K) (l : List &K),
-        List.All (fun (b : &K) . Ordered.less_than x b = true) l ->
+        List.All (fun (b : &K) . (x \less_than b) = true) l ->
         List.All
-          (fun (q : Product &K &V) . Ordered.less_than x (\pi_1 q) = true)
+          (fun (q : Product &K &V) . (x \less_than (\pi_1 q)) = true)
           (List.map (fun (k : &K) . (k \product (&a k))) l).
   {
     intros x l.
@@ -1374,7 +1374,7 @@ Theorem representation
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {A : Type} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
       (m : Map.Sorted K A) (L : List K),
-      List.Sorted (Ordered.less_than) L ->
+      List.Sorted (\less_than) L ->
       (forall (k : K), Map.Sorted.test.member k m = true -> (k \in L)%list) ->
       sum plus zero m = List.summation plus zero (fun (k : K) . annotation zero k m) L.
 Proof.
@@ -2976,7 +2976,7 @@ Proof.
   let proof s
     := List.Law.sortedness.filtering
         (fun (p : Product &K &A) (q : Product &K &A) .
-          Ordered.less_than (\pi_1 p) (\pi_1 q))
+          ((\pi_1 p) \less_than (\pi_1 q)))
         (fun (p : Product &K &A) . Support.test &zero (\pi_2 p))
         (Map.Sorted.convert.into.list &m) (Map.Sorted.Law.conversion.order &m).
   let proof c
@@ -3097,7 +3097,7 @@ Proof.
       ipso (modus aequans &r1, (&a \conj &t)).
   }
   lemma irreflexive
-    : forall (p : Product &K &A), Ordered.less_than (\pi_1 p) (\pi_1 p) = false.
+    : forall (p : Product &K &A), ((\pi_1 p) \less_than (\pi_1 p)) = false.
   {
     intro p.
     lemma le : Closure.Reflexive &lt (\pi_1 p) (\pi_1 p).
@@ -3112,9 +3112,9 @@ Proof.
   }
   lemma transitive
     : forall (p : Product &K &A) (q : Product &K &A) (r : Product &K &A),
-        Ordered.less_than (\pi_1 p) (\pi_1 q) = true ->
-        Ordered.less_than (\pi_1 q) (\pi_1 r) = true ->
-        Ordered.less_than (\pi_1 p) (\pi_1 r) = true.
+        ((\pi_1 p) \less_than (\pi_1 q)) = true ->
+        ((\pi_1 q) \less_than (\pi_1 r)) = true ->
+        ((\pi_1 p) \less_than (\pi_1 r)) = true.
   {
     intros p q r pq qr.
     let proof pq' := modus aequans (Ordered.reflection (\pi_1 p) (\pi_1 q)), &pq.
@@ -3127,7 +3127,7 @@ Proof.
   let proof lists
     := List.Law.sortedness.uniqueness
         (fun (p : Product &K &A) (q : Product &K &A) .
-          Ordered.less_than (\pi_1 p) (\pi_1 q))
+          ((\pi_1 p) \less_than (\pi_1 q)))
         &irreflexive &transitive
         (List.filter (fun (q : Product &K &A) . Support.test &zero (\pi_2 q))
           (Map.Sorted.convert.into.list &m1))
@@ -3135,12 +3135,12 @@ Proof.
           (Map.Sorted.convert.into.list &m2))
         (List.Law.sortedness.filtering
           (fun (p : Product &K &A) (q : Product &K &A) .
-            Ordered.less_than (\pi_1 p) (\pi_1 q))
+            ((\pi_1 p) \less_than (\pi_1 q)))
           (fun (q : Product &K &A) . Support.test &zero (\pi_2 q))
           (Map.Sorted.convert.into.list &m1) (Map.Sorted.Law.conversion.order &m1))
         (List.Law.sortedness.filtering
           (fun (p : Product &K &A) (q : Product &K &A) .
-            Ordered.less_than (\pi_1 p) (\pi_1 q))
+            ((\pi_1 p) \less_than (\pi_1 q)))
           (fun (q : Product &K &A) . Support.test &zero (\pi_2 q))
           (Map.Sorted.convert.into.list &m2) (Map.Sorted.Law.conversion.order &m2))
         &same.

@@ -196,9 +196,9 @@ Example coding_structure_all_delivers_queue_priority_is_the_heap
 
 Example coding_structure_all_computes_queue_priority_max
   : Queue.Priority.top
-      (Queue.Priority.Max.push Ordered.less_than_or_equal_to 2%n0
-        (Queue.Priority.Max.push Ordered.less_than_or_equal_to 3%n0
-          (Queue.Priority.Max.push Ordered.less_than_or_equal_to 1%n0 Queue.Priority.empty)))
+      (Queue.Priority.Max.push (\less_than_or_equal_to) 2%n0
+        (Queue.Priority.Max.push (\less_than_or_equal_to) 3%n0
+          (Queue.Priority.Max.push (\less_than_or_equal_to) 1%n0 Queue.Priority.empty)))
     = Some 3%n0
   := Identity.reflexivity _.
 

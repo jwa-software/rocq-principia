@@ -23,7 +23,7 @@ Definition l : List Nat0 := 3 :: 1 :: 2 :: [].
 Compute List.map Nat0.increment l.                           (* 4 :: 2 :: 3 :: [] *)
 Compute List.fold.right Nat0.add 0 l.                        (* 6 *)
 Compute List.head l.                                         (* Some 3 *)
-Compute List.sort.merge Ordered.less_than_or_equal_to l.        (* 1 :: 2 :: 3 :: [] *)
+Compute List.sort.merge (\less_than_or_equal_to) l.(* 1 :: 2 :: 3 :: [] *)
 
 Definition s := Menge.Sorted.convert.from.list l.
 Compute Menge.Sorted.convert.into.list s.                    (* 1 :: 2 :: 3 :: [] *)

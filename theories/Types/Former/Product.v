@@ -171,11 +171,11 @@ Definition less_than := fun {A : Type} {B : Type}
                         (p : Product A B) (q : Product A B) .
   match p, q return Bool with
   | (a1 \product b1), (a2 \product b2) =>
-      match Ordered.less_than a1 a2 with
+      match (a1 \less_than a2) with
       | true  => true
       | false =>
           match (a1 == a2) with
-          | true  => Ordered.less_than b1 b2
+          | true  => (b1 \less_than b2)
           | false => false
           end
       end
@@ -545,7 +545,7 @@ Proof.
   match &q : Product with | introduction a2 b2 end.
   simpl less_than, LessThan in |- *.
   simpl first, second in |- *.
-  match (Ordered.less_than &a1 &a2) with | true | false end |- c.
+  match (&a1 \less_than &a2) with | true | false end |- c.
   - divide et impera.
     + intro t.
       disj (modus aequans (Ordered.reflection &a1 &a2), &c), _.

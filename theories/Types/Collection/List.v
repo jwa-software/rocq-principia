@@ -709,7 +709,7 @@ Fixpoint less_than {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Orde
   | [],      _ :: _  => true
   | _ :: _,  []      => false
   | a :: l', b :: m' =>
-      match Ordered.less_than a b with
+      match (a \less_than b) with
       | true  => true
       | false =>
           match (a == b) with
@@ -4994,7 +4994,7 @@ Proof.
     + simpl in |- *.
       divide et impera; quod est absurdum.
     + simpl in |- *.
-      match (Ordered.less_than &a &b) with | true | false end |- c.
+      match (&a \less_than &b) with | true | false end |- c.
       * divide et impera.
         --
           intro t.
@@ -5939,7 +5939,7 @@ Theorem selection
       {O : Ordered lt} {A : Type} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
       (key : X -> K) (u : K) (t : X -> Bool) (g : X -> A) (l : List X) (y : X),
       (forall (x : X), t x = true <-> key x = u) ->
-      Sorted (fun (x1 : X) (x2 : X) . Ordered.less_than (key x1) (key x2)) l ->
+      Sorted (fun (x1 : X) (x2 : X) . ((key x1) \less_than (key x2))) l ->
       y \in l -> key y = u ->
       summation plus zero (fun (x : X) . Support.iverson zero (g x) (t x)) l = g y.
 Proof.

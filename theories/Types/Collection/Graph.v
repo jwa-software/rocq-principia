@@ -2114,7 +2114,7 @@ Proof.
     match &h with | m e end.
     lemma listed : vertices &g1 = vertices &g2.
     {
-      lemma irreflexive : forall (a : &K), Ordered.less_than a a = false.
+      lemma irreflexive : forall (a : &K), (a \less_than a) = false.
       {
         intro a.
         lemma le : Closure.Reflexive &lt &a &a.
@@ -2126,9 +2126,9 @@ Proof.
       }
       lemma transitive
         : forall (a : &K) (b : &K) (c : &K),
-            Ordered.less_than a b = true ->
-            Ordered.less_than b c = true ->
-            Ordered.less_than a c = true.
+            (a \less_than b) = true ->
+            (b \less_than c) = true ->
+            (a \less_than c) = true.
       {
         intros a b c ab bc.
         let proof ab' := modus aequans (Ordered.reflection &a &b), &ab.
@@ -2147,7 +2147,7 @@ Proof.
         ipso (Biconditional.Law.transitivity (Biconditional.Law.symmetry &m1) &m2).
       }
       ipso
-        (List.Law.sortedness.uniqueness (Ordered.less_than) &irreflexive &transitive
+        (List.Law.sortedness.uniqueness (\less_than) &irreflexive &transitive
           (vertices &g1) (vertices &g2) (Map.Sorted.Law.keys.order &g1) (Map.Sorted.Law.keys.order &g2)
           &members).
     }

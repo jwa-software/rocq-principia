@@ -203,7 +203,7 @@ End hash. (* Rational.hash *)
 (* Rational.less_than *)
 (* [Rational -> Rational -> Bool] *)
 Definition less_than := fun (x : Rational) (y : Rational) .
-  Ordered.less_than (numerator x * denominator y)%z (numerator y * denominator x)%z.
+  ((numerator x * denominator y)%z \less_than (numerator y * denominator x)%z).
 
 (* [negate z] below zero, [z] otherwise. *)
 (* Rational.abs *)

@@ -73,7 +73,7 @@ What this section says of `U8` holds of every unsigned width, and what it says o
 
 - **A float is its bits.** `F32.convert.from.bits` and `F32.convert.into.bits` cross to and from the `U32` that holds them: `F32.convert.from.bits 0x3F800000%u32` is 1. There are no float literals.
 - **The arithmetic takes its rounding mode first**: `F32.add IEEE754.Rounding.TiesToEven x y`. Each operation rounds the exact result once.
-- **There are two comparisons.** `F32.totalOrder.less_than` tests the `totalOrder` of IEEE 754: it orders every value, -0 before +0 and each NaN past the infinity of its sign. The `Ordered` instance of a float is this order, so `Ordered.compare` answers by it. `F32.numeric.compare` compares the values, and answers an `Option`: `None` when either side is a NaN, and `Some Comparison.Equal` for -0 against +0.
+- **There are two comparisons.** `F32.totalOrder.less_than` tests the `totalOrder` of IEEE 754: it orders every value, -0 before +0 and each NaN past the infinity of its sign. The `Ordered` instance of a float is this order, so `<=>` answers by it. `F32.numeric.compare` compares the values, and answers an `Option`: `None` when either side is a NaN, and `Some Comparison.Equal` for -0 against +0.
 - **Equality is equality of the bits.** `==` finds -0 and +0 different, and a NaN equal to itself.
 - **The exact value is a `Rational`.** `F32.convert.into.rational` gives it for a zero or a finite number, and `None` for an infinity or a NaN. It is for stating laws, not for computing.
 - **What they do not have.** A class of [Algebra](algebra.md). A sum of floats is rounded, so the library declares none for their arithmetic; the instances of a float are `Comparable`, by its bits, and `Ordered`, by `totalOrder`.

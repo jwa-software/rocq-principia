@@ -796,8 +796,8 @@ Fixpoint characters (l : List Utf8)
             | None     => Result.Error (Error.LoneSurrogate \product l)
             | Some low =>
                 match
-                  (Ordered.less_than_or_equal_to 1101110000000000%nat0_fast low
-                  \and Ordered.less_than_or_equal_to low 1101111111111111%nat0_fast)
+                  ((1101110000000000%nat0_fast \less_than_or_equal_to low)
+                  \and (low \less_than_or_equal_to 1101111111111111%nat0_fast))
                 with
                 | false => Result.Error (Error.LoneSurrogate \product l)
                 | true  =>
@@ -839,8 +839,8 @@ Fixpoint characters (l : List Utf8)
                               | None      => Result.Error (Error.InvalidEscape \product (c :: l'))
                               | Some high =>
                                   match
-                                    (Ordered.less_than_or_equal_to 1101100000000000%nat0_fast high
-                                      \and Ordered.less_than_or_equal_to high 1101101111111111%nat0_fast)
+                                    ((1101100000000000%nat0_fast \less_than_or_equal_to high)
+                                      \and (high \less_than_or_equal_to 1101101111111111%nat0_fast))
                                   with
                                   | false => unit high l'''
                                   | true  => pair high l'''
@@ -3104,8 +3104,8 @@ Proof.
             { ex &e quodlibet. }
             match (unescape.code.unit &h3 &h2 &h1 &h0) with | | high end.
             { ex &e quodlibet. }
-            match ((Ordered.less_than_or_equal_to 1101100000000000%nat0_fast &high
-                    \and Ordered.less_than_or_equal_to &high 1101101111111111%nat0_fast))
+            match (((1101100000000000%nat0_fast \less_than_or_equal_to &high)
+                    \and (&high \less_than_or_equal_to 1101101111111111%nat0_fast)))
             with | | end.
             **
               match &l5 with | | b l6 end.
@@ -3124,8 +3124,8 @@ Proof.
               { match (unescape.code.unit &k3 &k2 &k1 &k0) with | | low end.
                 { ex &e quodlibet. }
                 match
-                  ((Ordered.less_than_or_equal_to 1101110000000000%nat0_fast &low
-                    \and Ordered.less_than_or_equal_to &low 1101111111111111%nat0_fast))
+                  (((1101110000000000%nat0_fast \less_than_or_equal_to &low)
+                    \and (&low \less_than_or_equal_to 1101111111111111%nat0_fast)))
                 with | | end.
                 { match
                     (reading.characters.consumption.decoding _ _ &l11 &cs &r
@@ -3291,8 +3291,8 @@ Proof.
             { ex (refusal.reason &e) quodlibet. }
             match (unescape.code.unit &h3 &h2 &h1 &h0) with | | high end.
             { ex (refusal.reason &e) quodlibet. }
-            match ((Ordered.less_than_or_equal_to 1101100000000000%nat0_fast &high
-                    \and Ordered.less_than_or_equal_to &high 1101101111111111%nat0_fast))
+            match (((1101100000000000%nat0_fast \less_than_or_equal_to &high)
+                    \and (&high \less_than_or_equal_to 1101101111111111%nat0_fast)))
             with | | end.
             **
               match &l5 with | | b l6 end.
@@ -3311,8 +3311,8 @@ Proof.
               { match (unescape.code.unit &k3 &k2 &k1 &k0) with | | low end.
                 { ex (refusal.reason &e) quodlibet. }
                 match
-                  ((Ordered.less_than_or_equal_to 1101110000000000%nat0_fast &low
-                    \and Ordered.less_than_or_equal_to &low 1101111111111111%nat0_fast))
+                  (((1101110000000000%nat0_fast \less_than_or_equal_to &low)
+                    \and (&low \less_than_or_equal_to 1101111111111111%nat0_fast)))
                 with | | end.
                 { ipso
                     (reading.characters.inexhaustibility.decoding _ _ &l11 &r

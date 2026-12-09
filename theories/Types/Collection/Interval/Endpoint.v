@@ -83,8 +83,8 @@ Definition inferior
   := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
       (b : Endpoint A) (x : A) .
   match b with
-  | Endpoint.Closed a => Ordered.less_than_or_equal_to a x
-  | Endpoint.Open   e => Ordered.less_than e (Finite x)
+  | Endpoint.Closed a => (a \less_than_or_equal_to x)
+  | Endpoint.Open   e => (e \less_than (Finite x))
   end.
 
 (* Whether the superior end [b] admits [x]. *)
@@ -96,8 +96,8 @@ Definition superior
   := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
       (b : Endpoint A) (x : A) .
   match b with
-  | Endpoint.Closed c => Ordered.less_than_or_equal_to x c
-  | Endpoint.Open   e => Ordered.less_than (Finite x) e
+  | Endpoint.Closed c => (x \less_than_or_equal_to c)
+  | Endpoint.Open   e => ((Finite x) \less_than e)
   end.
 
 End test. (* Interval.Endpoint.test *)
@@ -114,8 +114,8 @@ Theorem reflection
 Proof.
   intros A E lt O b x.
   match &b with | Closed a | Open e end.
-  - simpl test.inferior, Inferior, Ordered.less_than_or_equal_to in |- *.
-    match (Ordered.less_than &x &a) with | true | false end |- c;
+  - simpl test.inferior, Inferior, (\less_than_or_equal_to) in |- *.
+    match (&x \less_than &a) with | true | false end |- c;
       simpl in |- *;
       divide et impera.
     + quod est absurdum.

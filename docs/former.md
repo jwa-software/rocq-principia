@@ -88,9 +88,9 @@ Compute Assignment.McCarthy.store constant [true := false] false.  (* true *)
 ```
 From Principia Require Import Types.All.
 
-Compute Ordered.compare -inf (Finite 0%n0).          (* Comparison.Less *)
-Compute Ordered.compare (Finite 3%n0) +inf.          (* Comparison.Less *)
-Compute Ordered.compare (Finite 5%n0) (Finite 2%n0). (* Comparison.Greater *)
+Compute -inf <=> Finite 0%n0.                    (* Comparison.Less *)
+Compute Finite 3%n0 <=> +inf.                    (* Comparison.Less *)
+Compute Finite 5%n0 <=> Finite 2%n0.            (* Comparison.Greater *)
 
 Definition depth : Extended Nat0 -> Nat0 :=
   fun (e : Extended Nat0) . match e with | -inf => 0%n0 | Finite n => n | +inf => 100%n0 end.

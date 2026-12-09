@@ -31,8 +31,7 @@ Example coding_calendar_gregorian_all_delivers_date_order_notation
   := Date.Law.number.order.
 
 Example coding_calendar_gregorian_all_computes_date_less_than_or_equal_to
-  : Ordered.less_than_or_equal_to
-      (Date.introduction 1970 Month.January 1 I) (Date.introduction 2000 Month.January 1 I)
+  : ((Date.introduction 1970 Month.January 1 I) \less_than_or_equal_to (Date.introduction 2000 Month.January 1 I))
     = true
   := Identity.reflexivity _.
 

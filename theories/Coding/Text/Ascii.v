@@ -166,7 +166,7 @@ End hash. (* Ascii.hash *)
 (* Ascii.less_than *)
 (* [Ascii -> Ascii -> Bool] *)
 Definition less_than := fun (x : Ascii) (y : Ascii) .
-  Ordered.less_than (convert.into.u8 x) (convert.into.u8 y).
+  ((convert.into.u8 x) \less_than (convert.into.u8 y)).
 
 
 Module test. (* Ascii.test *)
@@ -424,13 +424,13 @@ Module range. (* Ascii.Law.classification.range *)
 (* Ascii.Law.classification.range.specification *)
 Lemma specification
   : forall (low : Ascii) (high : Ascii) (c : Ascii),
-      (Ordered.less_than_or_equal_to low c) \and (Ordered.less_than_or_equal_to c high) = true
+      (low \less_than_or_equal_to c) \and (c \less_than_or_equal_to high) = true
       <-> low <= c /\ c <= high.
 Proof.
   intros low high c.
   let proof h := Ordered.Law.order.reflection (lt := LessThan) &c &high.
   simpl (\and) in |- *.
-  match (Ordered.less_than_or_equal_to &low &c) with | | end |- el.
+  match (&low \less_than_or_equal_to &c) with | | end |- el.
   - let proof l := Ordered.Law.order.reflection (lt := LessThan) &low &c.
     divide et impera.
     + intro e.
@@ -927,7 +927,7 @@ End hash. (* Ascii.String.hash *)
 (* Ascii.String.less_than *)
 (* [String -> String -> Bool] *)
 Definition less_than := fun (s : String) (t : String) .
-  Ordered.less_than (convert.into.list s) (convert.into.list t).
+  ((convert.into.list s) \less_than (convert.into.list t)).
 
 (* Ascii.String.LessThan *)
 (* [String -> String -> Prop] *)

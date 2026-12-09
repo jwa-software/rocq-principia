@@ -392,7 +392,7 @@ Definition signed := fun (x : W.T) (k : Nat0.Fast) .
   match k with
   | Nat0.Fast.Zero       => x
   | Nat0.Fast.Positive n =>
-      match Ordered.compare n W.bits with
+      match (n <=> W.bits) with
       | Comparison.Less => signed.nat.fast x n
       | _               => signed.nat.fast x W.bits
       end
@@ -409,7 +409,7 @@ Definition left := fun (x : W.T) (k : Nat0.Fast) .
   match k with
   | Nat0.Fast.Zero       => x
   | Nat0.Fast.Positive n =>
-      match Ordered.compare n W.bits with
+      match (n <=> W.bits) with
       | Comparison.Less => left.nat.fast x n
       | _               => W.Zero
       end
@@ -422,7 +422,7 @@ Definition right := fun (x : W.T) (k : Nat0.Fast) .
   match k with
   | Nat0.Fast.Zero       => x
   | Nat0.Fast.Positive n =>
-      match Ordered.compare n W.bits with
+      match (n <=> W.bits) with
       | Comparison.Less => right.nat.fast x n
       | _               => W.Zero
       end
@@ -902,7 +902,7 @@ Proof.
     let proof bound := W.Law.conversion.nat0.fast.boundedness &x.
     mutatis mutandis in &bound |- *.
     ipso (symm (Nat0.Law.modulo.identity _ _ &bound)).
-  - match (Ordered.compare &n W.bits) with | Less | Equal | Greater end |- c.
+  - match (&n <=> W.bits) with | Less | Equal | Greater end |- c.
     + lemma reduced
         : shift.left &x (Nat0.Fast.Positive &n) = shift.left.nat.fast &x &n.
       {
@@ -1104,7 +1104,7 @@ Proof.
     }
     leibniz &unchanged in |- *.
     quod idem est.
-  - match (Ordered.compare &n W.bits) with | Less | Equal | Greater end |- c.
+  - match (&n <=> W.bits) with | Less | Equal | Greater end |- c.
     + lemma reduced
         : shift.right &x (Nat0.Fast.Positive &n) = shift.right.nat.fast &x &n.
       {

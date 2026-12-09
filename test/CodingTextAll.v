@@ -115,9 +115,9 @@ Example coding_text_all_computes_ascii_convert_into_u8
   := Identity.reflexivity _.
 
 Example coding_text_all_computes_ascii_compare
-  : Ordered.compare "A"%ac "a"%ac = Comparison.Less
-    /\ Ordered.compare "a"%ac "a"%ac = Comparison.Equal
-    /\ Ordered.compare "b"%ac "a"%ac = Comparison.Greater
+  : (<=>) "A"%ac "a"%ac = Comparison.Less
+    /\ (<=>) "a"%ac "a"%ac = Comparison.Equal
+    /\ (<=>) "b"%ac "a"%ac = Comparison.Greater
   := (Identity.reflexivity _) \conj ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
 
 Example coding_text_all_computes_ascii_min
@@ -354,11 +354,11 @@ Example coding_text_all_delivers_ascii_string_ordered
   := Ordered.trichotomy.
 
 Example coding_text_all_computes_ascii_string_compare
-  : Ordered.compare "Apple"%a "apple"%a = Comparison.Less
-    /\ Ordered.compare "apple"%a "apply"%a = Comparison.Less
-    /\ Ordered.compare "app"%a "apple"%a = Comparison.Less
-    /\ Ordered.compare "apple"%a "apple"%a = Comparison.Equal
-    /\ Ordered.compare "b"%a "apple"%a = Comparison.Greater
+  : (<=>) "Apple"%a "apple"%a = Comparison.Less
+    /\ (<=>) "apple"%a "apply"%a = Comparison.Less
+    /\ (<=>) "app"%a "apple"%a = Comparison.Less
+    /\ (<=>) "apple"%a "apple"%a = Comparison.Equal
+    /\ (<=>) "b"%a "apple"%a = Comparison.Greater
   := (Identity.reflexivity _) \conj
       ((Identity.reflexivity _) \conj
         ((Identity.reflexivity _) \conj
@@ -779,9 +779,9 @@ Example coding_text_all_delivers_utf8_ordered
   := Ordered.trichotomy.
 
 Example coding_text_all_computes_utf8_compare
-  : Ordered.compare "A"%utf8c "a"%utf8c = Comparison.Less
-    /\ Ordered.compare "a"%utf8c "a"%utf8c = Comparison.Equal
-    /\ Ordered.compare (Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte I) "a"%utf8c = Comparison.Greater
+  : (<=>) "A"%utf8c "a"%utf8c = Comparison.Less
+    /\ (<=>) "a"%utf8c "a"%utf8c = Comparison.Equal
+    /\ (<=>) (Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte I) "a"%utf8c = Comparison.Greater
   := (Identity.reflexivity _) \conj ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
 
 Example coding_text_all_computes_utf8_min
@@ -980,10 +980,10 @@ Example coding_text_all_delivers_utf8_string_ordered
   := Ordered.trichotomy.
 
 Example coding_text_all_computes_utf8_string_compare
-  : Ordered.compare "Apple"%utf8 "apple"%utf8 = Comparison.Less
-    /\ Ordered.compare "app"%utf8 "apple"%utf8 = Comparison.Less
-    /\ Ordered.compare "apple"%utf8 "apple"%utf8 = Comparison.Equal
-    /\ Ordered.compare
+  : (<=>) "Apple"%utf8 "apple"%utf8 = Comparison.Less
+    /\ (<=>) "app"%utf8 "apple"%utf8 = Comparison.Less
+    /\ (<=>) "apple"%utf8 "apple"%utf8 = Comparison.Equal
+    /\ (<=>)
         (Utf8.String.convert.from.list (Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte I :: [])%list)
         "z"%utf8
         = Comparison.Greater

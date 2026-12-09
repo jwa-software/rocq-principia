@@ -241,7 +241,7 @@ Definition carry := fun (carried : Bit) (x : T) (y : T) .
       let sum :=
         (Bit.convert.into.nat0.fast carried
           + W.convert.into.nat0.fast a + W.convert.into.nat0.fast b)%nat0_fast in
-      (match Ordered.compare sum (Nat0.Fast.Positive modulus) with
+      (match (sum <=> (Nat0.Fast.Positive modulus)) with
        | Comparison.Less    => 0%bit
        | Comparison.Equal   => 1%bit
        | Comparison.Greater => 1%bit
@@ -278,7 +278,7 @@ Definition borrow := fun (borrowed : Bit) (x : T) (y : T) .
   | Model.introduction a, Model.introduction b =>
       let taken :=
         (Bit.convert.into.nat0.fast borrowed + W.convert.into.nat0.fast b)%nat0_fast in
-      (match Ordered.compare (W.convert.into.nat0.fast a) taken with
+      (match ((W.convert.into.nat0.fast a) <=> taken) with
        | Comparison.Less    => 1%bit
        | Comparison.Equal   => 0%bit
        | Comparison.Greater => 0%bit
@@ -416,7 +416,7 @@ Definition numeral := fun (u : Literal.Unsigned) .
     | Literal.Unsigned.DEC d => Nat0.Fast.convert.from.dec 0%nat0_fast d
     | Literal.Unsigned.HEX h => Nat0.Fast.convert.from.hex 0%nat0_fast h
     end in
-  match Ordered.compare value (Nat0.Fast.Positive modulus) with
+  match (value <=> (Nat0.Fast.Positive modulus)) with
   | Comparison.Less    => Some (convert.from.nat0.fast value)
   | Comparison.Equal   => None
   | Comparison.Greater => None
@@ -443,8 +443,8 @@ Module with'. (* Unsigned.Model.mul.with' *)
 (* Unsigned.Model.mul.with'.overflow *)
 (* [T -> T -> Product Bit T] *)
 Definition overflow := fun (x : T) (y : T) .
-  (match Ordered.compare (convert.into.nat0.fast x * convert.into.nat0.fast y)%nat0_fast
-          (Nat0.Fast.Positive modulus) with
+  (match ((convert.into.nat0.fast x * convert.into.nat0.fast y)%nat0_fast <=>
+          (Nat0.Fast.Positive modulus)) with
    | Comparison.Less    => 0%bit
    | Comparison.Equal   => 1%bit
    | Comparison.Greater => 1%bit
@@ -492,7 +492,7 @@ Definition equal_to := fun (x : T) (y : T) .
 (* Unsigned.Model.less_than *)
 (* [T -> T -> Bool] *)
 Definition less_than := fun (x : T) (y : T) .
-  Ordered.less_than (convert.into.nat0.fast x) (convert.into.nat0.fast y).
+  ((convert.into.nat0.fast x) \less_than (convert.into.nat0.fast y)).
 
 Local Notation "x + y" := (add x y) (only parsing)
   : principia_unsigned_scope.
@@ -918,7 +918,7 @@ Qed.
 (* Unsigned.Model.Law.conversion.comparison.strict *)
 Theorem strict
   : forall (x : T) (y : T),
-      less_than x y = Ordered.less_than (convert.into.nat0.fast x) (convert.into.nat0.fast y).
+      less_than x y = ((convert.into.nat0.fast x) \less_than (convert.into.nat0.fast y)).
 Proof.
   intros x y.
   quod idem est.
@@ -1246,8 +1246,8 @@ Module multiplication. (* Unsigned.Model.Law.flag.multiplication *)
 Theorem specification
   : forall (x : T) (y : T),
       mul.with'.overflow x y
-      = (match Ordered.compare (convert.into.nat0.fast x * convert.into.nat0.fast y)%nat0_fast
-                (Nat0.Fast.Positive modulus) with
+      = (match ((convert.into.nat0.fast x * convert.into.nat0.fast y)%nat0_fast <=>
+                (Nat0.Fast.Positive modulus)) with
          | Comparison.Less    => 0%bit
          | Comparison.Equal   => 1%bit
          | Comparison.Greater => 1%bit
@@ -1581,7 +1581,7 @@ Proof.
       (convert.into.nat0.fast &x * convert.into.nat0.fast &y)%nat0_fast
       (Nat0.Fast.Positive modulus).
   match &s with | strict _ end.
-  match (Ordered.compare (convert.into.nat0.fast &x * convert.into.nat0.fast &y)%nat0_fast
+  match ((convert.into.nat0.fast &x * convert.into.nat0.fast &y)%nat0_fast <=>
           (Nat0.Fast.Positive modulus))
     with | Less | Equal | Greater end |- c.
   - divide et impera.

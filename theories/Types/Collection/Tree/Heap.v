@@ -76,7 +76,7 @@ Definition rank := fun {A : Type} (h : Heap A) .
 (* Tree.Heap.node *)
 (* [forall {A : Type}, Heap A -> A -> Heap A -> Heap A] *)
 Definition node := fun {A : Type} (l : Heap A) (a : A) (r : Heap A) .
-  match Ordered.compare (rank l) (rank r) with
+  match ((rank l) <=> (rank r)) with
   | Comparison.Less    => Tree.Heap.Node r a l (++ rank l)
   | Comparison.Equal   => Tree.Heap.Node l a r (++ rank r)
   | Comparison.Greater => Tree.Heap.Node l a r (++ rank r)
@@ -240,7 +240,7 @@ Theorem quantification
 Proof.
   intros A P l a r pl pa pr.
   simpl node in |- *.
-  match (Ordered.compare (rank &l) (rank &r)) with | Less | Equal | Greater end.
+  match ((rank &l) <=> (rank &r)) with | Less | Equal | Greater end.
   - simpl in |- *.
     ipso (&pr \conj (&pa \conj &pl)).
   - simpl in |- *.
@@ -258,7 +258,7 @@ Theorem counting
 Proof.
   intros A p l a r.
   simpl node in |- *.
-  match (Ordered.compare (rank &l) (rank &r)) with | Less | Equal | Greater end;
+  match ((rank &l) <=> (rank &r)) with | Less | Equal | Greater end;
     try? [ipso (conversion.counting &p &l &a &r (++ rank &r))].
   leibniz (conversion.counting &p &r &a &l (++ rank &l)) in |- *.
   leibniz
@@ -285,7 +285,7 @@ Theorem rank
 Proof.
   intros A l a r rl rr.
   simpl node in |- *.
-  match (Ordered.compare (rank &l) (rank &r)) with | Less | Equal | Greater end |- c.
+  match ((rank &l) <=> (rank &r)) with | Less | Equal | Greater end |- c.
   - modus aequans (Ordered.Law.comparison.strict.specification (rank &l) (rank &r)), &c |- lt.
     simpl in |- *.
     ipso ((refl _) \conj ((_ \disj &lt) \conj (&rr \conj &rl))).
@@ -381,7 +381,7 @@ Theorem order
 Proof.
   intros A le l a r al ar sl sr.
   simpl node in |- *.
-  match (Ordered.compare (rank &l) (rank &r)) with | Less | Equal | Greater end.
+  match ((rank &l) <=> (rank &r)) with | Less | Equal | Greater end.
   - simpl in |- *.
     ipso (&ar \conj (&al \conj (&sr \conj &sl))).
   - simpl in |- *.

@@ -1432,7 +1432,7 @@ Proof.
   intro x.
   let proof strict := Ordered.reflection (convert.into.nat0.fast &x) modulus.
   lemma less
-    : Ordered.less_than (convert.into.nat0.fast &x) modulus = true.
+    : ((convert.into.nat0.fast &x) \less_than modulus) = true.
   {
     match &x with | x7 x6 x5 x4 x3 x2 x1 x0 end.
     match &x7 with | | end; match &x6 with | | end; match &x5 with | | end;
@@ -1647,7 +1647,7 @@ Proof.
   intros x h.
   let proof strict := Ordered.reflection (convert.into.nat0.fast &x) 10000000%nat0_fast.
   lemma less
-    : Ordered.less_than (convert.into.nat0.fast &x) 10000000%nat0_fast = true.
+    : ((convert.into.nat0.fast &x) \less_than 10000000%nat0_fast) = true.
   {
     match &x with | x7 x6 x5 x4 x3 x2 x1 x0 end.
     match &x7 with | | end.

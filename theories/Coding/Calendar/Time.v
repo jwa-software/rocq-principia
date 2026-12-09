@@ -98,7 +98,7 @@ Module test. (* Time.test *)
 (* [n] nanoseconds from midnight are still in the day. *)
 (* Time.test.valid *)
 (* [Nat0.Fast -> Bool] *)
-Definition valid := fun (n : Nat0.Fast) . Ordered.less_than n nanoseconds.in'.day.
+Definition valid := fun (n : Nat0.Fast) . (n \less_than nanoseconds.in'.day).
 
 End test. (* Time.test *)
 
@@ -170,10 +170,10 @@ Definition make := fun (h : Nat0.Fast) (m : Nat0.Fast) (s : Nat0.Fast) (ns : Nat
   let n :=
     (h * nanoseconds.in'.hour) + (m * nanoseconds.in'.minute) + (s * nanoseconds.in'.second) + ns in
   match
-    (Ordered.less_than h hours.in'.day
-      \and Ordered.less_than m minutes.in'.hour
-      \and Ordered.less_than s seconds.in'.minute
-      \and Ordered.less_than ns nanoseconds.in'.second)
+    ((h \less_than hours.in'.day)
+      \and (m \less_than minutes.in'.hour)
+      \and (s \less_than seconds.in'.minute)
+      \and (ns \less_than nanoseconds.in'.second))
   with
   | true  => convert.from.nanoseconds n
   | false => None
@@ -204,7 +204,7 @@ End hash. (* Time.hash *)
 (* Time.less_than *)
 (* [Time -> Time -> Bool] *)
 Definition less_than := fun (x1 : Time) (x2 : Time) .
-  Ordered.less_than (convert.into.nanoseconds x1) (convert.into.nanoseconds x2).
+  ((convert.into.nanoseconds x1) \less_than (convert.into.nanoseconds x2)).
 
 
 (* [x1] comes before [x2] in the day. *)
@@ -513,10 +513,10 @@ Theorem retraction
 Proof.
   intro x.
   lemma tests
-    : (Ordered.less_than (hour x) hours.in'.day
-        \and Ordered.less_than (minute x) minutes.in'.hour
-        \and Ordered.less_than (second x) seconds.in'.minute
-        \and Ordered.less_than (nanosecond x) nanoseconds.in'.second)
+    : (((hour x) \less_than hours.in'.day)
+        \and ((minute x) \less_than minutes.in'.hour)
+        \and ((second x) \less_than seconds.in'.minute)
+        \and ((nanosecond x) \less_than nanoseconds.in'.second))
       = true.
   {
     leibniz
@@ -549,10 +549,10 @@ Proof.
     simpl make in &e.
     extro &e.
     match
-      (Ordered.less_than &h hours.in'.day
-        \and Ordered.less_than &m minutes.in'.hour
-        \and Ordered.less_than &s seconds.in'.minute
-        \and Ordered.less_than &ns nanoseconds.in'.second)
+      ((&h \less_than hours.in'.day)
+        \and (&m \less_than minutes.in'.hour)
+        \and (&s \less_than seconds.in'.minute)
+        \and (&ns \less_than nanoseconds.in'.second))
     with | | end |- tests.
     + intro e.
       match (modus aequans (Bool.Law.AND.truth.specification _ _), &tests) with | upper tn end.
@@ -768,7 +768,7 @@ End hash. (* Time.Unix.hash *)
 (* Time.Unix.less_than *)
 (* [Unix -> Unix -> Bool] *)
 Definition less_than := fun (u1 : Unix) (u2 : Unix) .
-  Ordered.less_than (convert.into.nanoseconds u1) (convert.into.nanoseconds u2).
+  ((convert.into.nanoseconds u1) \less_than (convert.into.nanoseconds u2)).
 
 
 (* [u1] comes before [u2]. *)

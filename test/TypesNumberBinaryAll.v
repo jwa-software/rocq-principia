@@ -78,7 +78,7 @@ Example types_number_binary_all_delivers_bin_signed_conversion_modulo_floored
   := Bin.Signed.Law.conversion.modulo.floored.
 
 Example types_number_binary_all_delivers_bin_signed_comparison
-  : Ordered.compare (-1011)%b 1011%b = Comparison.Less
+  : ((-1011)%b <=> 1011%b) = Comparison.Less
   := Identity.reflexivity _.
 
 Example types_number_binary_all_delivers_bin_signed_maximum_computes
