@@ -49,6 +49,27 @@ Notation "'sejoin' a , b"
                       (Message.of_string " as in sejoin a, nb or sejoin na, b"))))))))
   (only parsing).
 
+(* [A _\/_ B] spelled by name. *)
+Notation "A \Sejunction B" := (Sejunction A B) (only parsing)
+  : principia_type_scope.
+
+(* [a \sej nb] : [A _\/_ B] from [a : A] and [nb : ~ B], and [na \sej b] from
+ * [na : ~ A] and [b : B]: the types of the two decide the side.
+ *)
+Notation "a \sej b"
+    := (ltac2:(Control.once_plus
+                (fun () => Control.refine (fun () =>
+                    constr:(Sejunction.introduction_left $preterm:a $preterm:b)))
+                (fun _ => Control.once_plus
+                    (fun () => Control.refine (fun () =>
+                      constr:(Sejunction.introduction_right $preterm:a $preterm:b)))
+                    (fun _ => Control.zero (Tactic_failure (Some (Message.concat
+                      (Message.of_string
+                          "\sej: give a proof of one side and a refutation of the other,")
+                      (Message.of_string " as in a \sej nb or na \sej b"))))))))
+  (only parsing)
+  : principia_type_scope.
+
 Module Law. (* Sejunction.Law *)
 
 (* Sejunction.Law.commutativity *)

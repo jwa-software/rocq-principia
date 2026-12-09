@@ -279,6 +279,15 @@ Reserved Notation "x \/ y"
   (at level 85, right associativity).
 Reserved Notation "x -/> y"
   (at level 90, no associativity).
+(* The four junctions spelled by name, each at the level of its symbol. *)
+Reserved Notation "x \Conjunction y"
+  (at level 80, right associativity).
+Reserved Notation "x \Sejunction y"
+  (at level 82, right associativity).
+Reserved Notation "x \Disjunction y"
+  (at level 85, right associativity).
+Reserved Notation "x \Abjunction y"
+  (at level 90, no associativity).
 Reserved Notation "x <-> y"
   (at level 95, no associativity).
 Reserved Notation "~ x"
@@ -422,6 +431,24 @@ Reserved Notation "'sejoin' A , B"
   (at level 10, A at next level, B at next level).
 Reserved Notation "'abjoin' A , B"
   (at level 10, A at next level, B at next level).
+
+(* The introduction of each junction written between its two proofs, at the
+ * level of the junction's symbol, so that a proof groups as its type does:
+ * [a \conj b \conj c] proves [A /\ B /\ C]. The meanings belong beside each
+ * connective in [Core.Deduction]. [_] marks the side of a disjunction that
+ * comes from the expected type.
+ *)
+Reserved Notation "a \conj b"
+  (at level 80, right associativity).
+Reserved Notation "a \sej b"
+  (at level 82, right associativity).
+#[warnings="-postfix-notation-not-level-1"]
+Reserved Notation "a \disj '_'"
+  (at level 85, right associativity).
+Reserved Notation "'_' \disj b"
+  (at level 85, right associativity).
+Reserved Notation "a \abj b"
+  (at level 90, no associativity).
 
 (* A chain of relations, each step with its reason, [euclid a = b per j = c
  * per k]. The first step stands beside the relation it opens with and takes

@@ -29,6 +29,14 @@ Notation "A -/> B" := (Abjunction A B)
 (* [abjoin a, nb] : [A -/> B], from [a : A] and [nb : ~ B]. *)
 Notation "'abjoin' a , nb" := (Abjunction.introduction a nb) (only parsing).
 
+(* [A -/> B] spelled by name. *)
+Notation "A \Abjunction B" := (Abjunction A B) (only parsing)
+  : principia_type_scope.
+
+(* [a \abj nb] : [A -/> B], from [a : A] and [nb : ~ B]. *)
+Notation "a \abj nb" := (Abjunction.introduction a nb)
+  : principia_type_scope.
+
 Module Law. (* Abjunction.Law *)
 
 Module exclusion. (* Abjunction.Law.exclusion *)

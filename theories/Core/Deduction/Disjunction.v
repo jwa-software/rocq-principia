@@ -35,6 +35,18 @@ Notation "A \/ B" := (Disjunction A B)
 Notation "'disjoin' a , '_'" := (Disjunction.introduction_left  a) (only parsing).
 Notation "'disjoin' '_' , b" := (Disjunction.introduction_right b) (only parsing).
 
+(* [A \/ B] spelled by name. *)
+Notation "A \Disjunction B" := (Disjunction A B) (only parsing)
+  : principia_type_scope.
+
+(* [a \disj _] : [A \/ B] from [a : A], and [_ \disj b] from [b : B]; the side
+ * written [_] comes from the expected type.
+ *)
+Notation "a \disj '_'" := (Disjunction.introduction_left a)
+  : principia_type_scope.
+Notation "'_' \disj b" := (Disjunction.introduction_right b)
+  : principia_type_scope.
+
 Module Law. (* Disjunction.Law *)
 
 (* Disjunction.Law.commutativity *)

@@ -22,8 +22,16 @@ Abbreviation Conjunction := T.
 Notation "A /\ B" := (Conjunction A B)
   : principia_type_scope.
 
+(* [A /\ B] spelled by name. *)
+Notation "A \Conjunction B" := (Conjunction A B) (only parsing)
+  : principia_type_scope.
+
 (* [conjoin a, b] : [A /\ B], from [a : A] and [b : B]. *)
 Notation "'conjoin' a , b" := (Conjunction.introduction a b) (only parsing).
+
+(* [a \conj b] : [A /\ B], from [a : A] and [b : B]. *)
+Notation "a \conj b" := (Conjunction.introduction a b)
+  : principia_type_scope.
 
 Module Law. (* Conjunction.Law *)
 
