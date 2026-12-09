@@ -670,7 +670,7 @@ Proof.
     }
     match
       (Nat0.Law.division.uniqueness &w Nat.One &w Nat0.Zero
-        (conjoin &sum, (Nat0.Law.positive.order.positivity Nat.One)))
+        (&sum \conj (Nat0.Law.positive.order.positivity Nat.One)))
       with | _ rest end.
     ipso &rest.
   }

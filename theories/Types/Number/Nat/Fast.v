@@ -151,13 +151,13 @@ Module with'. (* Nat.Fast.add.with' *)
 Fixpoint carry (carried : Bool) (a : Fast) (b : Fast) : Fast :=
   match a, b with
   | Unity, Unity     => append.bit carried Unity
-  | Unity, b' :: 0   => append.bit (Bool.negate carried) (add.bit carried b')
+  | Unity, b' :: 0   => append.bit (\not carried) (add.bit carried b')
   | Unity, b' :: 1   => append.bit carried (increment b')
-  | a' :: 0, Unity   => append.bit (Bool.negate carried) (add.bit carried a')
+  | a' :: 0, Unity   => append.bit (\not carried) (add.bit carried a')
   | a' :: 0, b' :: 0 => append.bit carried (carry false a' b')
-  | a' :: 0, b' :: 1 => append.bit (Bool.negate carried) (carry carried a' b')
+  | a' :: 0, b' :: 1 => append.bit (\not carried) (carry carried a' b')
   | a' :: 1, Unity   => append.bit carried (increment a')
-  | a' :: 1, b' :: 0 => append.bit (Bool.negate carried) (carry carried a' b')
+  | a' :: 1, b' :: 0 => append.bit (\not carried) (carry carried a' b')
   | a' :: 1, b' :: 1 => append.bit carried (carry true a' b')
   end.
 
@@ -283,15 +283,15 @@ Fixpoint borrow (borrowed : Bool) (a : Fast) (b : Fast) : Difference :=
       end
   | Unity, _ :: 0    => Difference.Less
   | Unity, _ :: 1    => Difference.Less
-  | a' :: 0, Unity   => Difference.append.bit (Bool.negate borrowed) (borrow false a' Unity)
+  | a' :: 0, Unity   => Difference.append.bit (\not borrowed) (borrow false a' Unity)
   | a' :: 0, b' :: 0 => Difference.append.bit borrowed (borrow borrowed a' b')
-  | a' :: 0, b' :: 1 => Difference.append.bit (Bool.negate borrowed) (borrow true a' b')
+  | a' :: 0, b' :: 1 => Difference.append.bit (\not borrowed) (borrow true a' b')
   | a' :: 1, Unity   =>
       match borrowed with
       | true  => Difference.append.bit true (borrow false a' Unity)
       | false => Difference.Greater (a' :: 0)
       end
-  | a' :: 1, b' :: 0 => Difference.append.bit (Bool.negate borrowed) (borrow false a' b')
+  | a' :: 1, b' :: 0 => Difference.append.bit (\not borrowed) (borrow false a' b')
   | a' :: 1, b' :: 1 => Difference.append.bit borrowed (borrow borrowed a' b')
   end.
 
@@ -1280,12 +1280,12 @@ Proof.
       | true
       | false
       end; try? [quod idem est].
-      let proof facto :=
-        conversion.difference.doubling.successor
-        (difference.with'.borrow false &a' Unity)
-        (convert.into.nat &a')
-        Nat.One
-        (&IH false Unity).
+      let proof facto
+        := conversion.difference.doubling.successor
+          (difference.with'.borrow false &a' Unity)
+          (convert.into.nat &a')
+          Nat.One
+          (&IH false Unity).
       ipso facto.
     +
       match borrow with
@@ -1293,19 +1293,19 @@ Proof.
       | false
       end.
       *
-        let proof h :=
-          conversion.difference.doubling
+        let proof h
+          := conversion.difference.doubling
             (difference.with'.borrow false &a' &b')
             (convert.into.nat &a')
             (convert.into.nat &b')
             (&IH false &b').
-        let proof facto :=
-          modus aequans
-            (conversion.difference.cancellation
-              (Difference.append.zero (difference.with'.borrow false &a' &b'))
-              (convert.into.nat &a' + convert.into.nat &a')%n
-              (convert.into.nat &b' + convert.into.nat &b')%n),
-          &h.
+        let proof facto
+          := modus aequans
+              (conversion.difference.cancellation
+                (Difference.append.zero (difference.with'.borrow false &a' &b'))
+                (convert.into.nat &a' + convert.into.nat &a')%n
+                (convert.into.nat &b' + convert.into.nat &b')%n),
+            &h.
         ipso facto.
       *
         let proof facto := conversion.difference.doubling.successor
@@ -1318,8 +1318,8 @@ Proof.
       | false
       end.
       *
-        let proof facto :=
-          conversion.difference.doubling.successor
+        let proof facto
+          := conversion.difference.doubling.successor
             (difference.with'.borrow true &a' &b')
             (convert.into.nat &a')
             (Nat.Successor (convert.into.nat &b'))
@@ -1327,14 +1327,14 @@ Proof.
         leibniz (Nat.Law.addition.successor (convert.into.nat &b') (convert.into.nat &b')) in facto.
         ipso facto.
       *
-        let proof h :=
-          conversion.difference.doubling
+        let proof h
+          := conversion.difference.doubling
             (difference.with'.borrow false &a' &b')
             (convert.into.nat &a')
             (convert.into.nat &b')
             (&IH false &b').
-        let proof facto :=
-          modus aequans
+        let proof facto
+          := modus aequans
             (conversion.difference.cancellation
               (Difference.append.zero (difference.with'.borrow false &a' &b'))
               (convert.into.nat &a' + convert.into.nat &a')%n
@@ -1373,8 +1373,8 @@ Proof.
     | true
     | false
     end |- c; try? [quod idem est].
-    let proof e :=
-      modus aequans (Comparable.reflection (convert.into.nat &a) (convert.into.nat &b)), &c.
+    let proof e
+      := modus aequans (Comparable.reflection (convert.into.nat &a) (convert.into.nat &b)), &c.
     leibniz &e in &h.
     let proof falso := Nat.Law.order.strict.irreflexivity (convert.into.nat &b) &h.
     ex falso quodlibet.
@@ -1383,8 +1383,8 @@ Proof.
     | true
     | false
     end |- c; try? [quod idem est].
-    let proof e :=
-      modus aequans (Comparable.reflection (convert.into.nat &a) (convert.into.nat &b)), &c.
+    let proof e
+      := modus aequans (Comparable.reflection (convert.into.nat &a) (convert.into.nat &b)), &c.
     lemma greater
       : (convert.into.nat &b < convert.into.nat &a)%n.
     {
@@ -1411,16 +1411,16 @@ Proof.
     | true
     | false
     end |- c; try? [quod idem est].
-    let proof less :=
-      modus aequans (Ordered.reflection (convert.into.nat &a) (convert.into.nat &b)), &c.
+    let proof less
+      := modus aequans (Ordered.reflection (convert.into.nat &a) (convert.into.nat &b)), &c.
     leibniz &h in &less.
     ex (Nat.Law.order.strict.irreflexivity (convert.into.nat &b) &less) quodlibet.
   - match (Ordered.less_than (convert.into.nat &a) (convert.into.nat &b)) with
     | true
     | false
     end |- c; try? [quod idem est].
-    let proof less :=
-      modus aequans (Ordered.reflection (convert.into.nat &a) (convert.into.nat &b)), &c.
+    let proof less
+      := modus aequans (Ordered.reflection (convert.into.nat &a) (convert.into.nat &b)), &c.
     lemma greater
       : (convert.into.nat &b < convert.into.nat &a)%n.
     {
@@ -1456,7 +1456,7 @@ Proof.
     simpl in |- *.
     let proof le
       : (convert.into.nat &a <= convert.into.nat &b)%n
-      := disjoin _, &h.
+      := _ \disj &h.
     leibniz (Nat.Law.subtraction.truncation &le) in |- *.
     quod idem est.
   -
@@ -1464,7 +1464,7 @@ Proof.
     simpl in |- *.
     let proof le
       : (convert.into.nat &a <= convert.into.nat &b)%n
-      := disjoin &h, _.
+      := &h \disj _.
     leibniz (Nat.Law.subtraction.truncation &le) in |- *.
     quod idem est.
   -
@@ -1780,8 +1780,8 @@ Proof.
   match &t : Disjunction with | introduction_left less | introduction_right rest end.
   - disj (modus aequans (conversion.order &a &b), &less), _.
   - match &rest : Disjunction with | introduction_left equal | introduction_right greater end.
-    + ipso (disjoin _, (disjoin (conversion.injectivity &equal), _)).
-    + ipso (disjoin _, (disjoin _, (modus aequans (conversion.order &b &a), &greater))).
+    + ipso (_ \disj ((conversion.injectivity &equal) \disj _)).
+    + ipso (_ \disj (_ \disj (modus aequans (conversion.order &b &a), &greater))).
 Qed.
 
 (* Nat.Fast.Law.order.strict.reflection *)
@@ -1933,7 +1933,7 @@ Proof.
     leibniz (Nat.Law.addition.commutativity (convert.into.nat &b) Nat.One) in |- *.
     quod idem est.
   }
-  ipso (conjoin (&right _ _ _ &below (&tight &b)), (&lower &b)).
+  ipso ((&right _ _ _ &below (&tight &b)) \conj (&lower &b)).
 Qed.
 
 End length. (* Nat.Fast.Law.length *)

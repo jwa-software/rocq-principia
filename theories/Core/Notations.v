@@ -49,16 +49,9 @@ Delimit Scope principia_menge_scope with menge.
 Declare Scope principia_assignment_scope.
 Delimit Scope principia_assignment_scope with assignment.
 
-(* The [Bool] operations, delimited but not opened. The spellings are
- * contested: [&&] and [||] are what a closed notation elsewhere would take
- * away, and [!] is the boolean negation beside the logical [~], which stays
- * in [principia_type_scope] because a proposition is what the tree is mostly about.
- *)
-Declare Scope principia_bool_scope.
-Delimit Scope principia_bool_scope with bool.
-
-(* The [Kleene3] negation and orders, delimited but not opened, under the [Bool]
- * spellings: a [Kleene3] is a truth value too, with one more value between.
+(* The [Kleene3] negation and orders, delimited but not opened, under the
+ * symbols [!], [&&] and [||]: a [Kleene3] is a truth value too, with one more
+ * value between. [Bool] itself is written with words, [\not], [\and], [\or].
  *)
 Declare Scope principia_kleene3_scope.
 Delimit Scope principia_kleene3_scope with k3.
@@ -255,6 +248,13 @@ Delimit Scope principia_imp_pointer_scope with imp_pointer.
   that boolean row what [~] is to this one, below all of it. *)
 Reserved Notation "x -> y"
   (at level 99, right associativity, y at level 200).
+(* [->] between two propositions, spelled by the name of its connective and by
+ * its start.
+ *)
+Reserved Notation "x \Conditional y"
+  (at level 99, right associativity, y at level 200).
+Reserved Notation "x \cond y"
+  (at level 99, right associativity, y at level 200).
 Reserved Notation "x = y"
   (at level 70, no associativity).
 Reserved Notation "x < y"
@@ -279,14 +279,54 @@ Reserved Notation "x \/ y"
   (at level 85, right associativity).
 Reserved Notation "x -/> y"
   (at level 90, no associativity).
+(* The four junctions spelled by name, each at the level of its symbol. *)
+Reserved Notation "x \Conjunction y"
+  (at level 80, right associativity).
+Reserved Notation "x \Sejunction y"
+  (at level 82, right associativity).
+Reserved Notation "x \Disjunction y"
+  (at level 85, right associativity).
+Reserved Notation "x \Abjunction y"
+  (at level 90, no associativity).
 Reserved Notation "x <-> y"
   (at level 95, no associativity).
+Reserved Notation "x \Biconditional y"
+  (at level 95, no associativity).
 Reserved Notation "~ x"
+  (at level 75, right associativity).
+(* [~] spelled by the name of its connective, as the junctions are. *)
+Reserved Notation "\Negation x"
   (at level 75, right associativity).
 Reserved Notation "x ^ y"
   (at level 30, right associativity).
 Reserved Notation "! b"
   (at level 35, right associativity).
+(* The operations of [Bool] written as words, each at the level of its
+ * symbol: [\not] as [!], [\and] and [\nand] as [&&], [\xor] and [\xnor] as
+ * [^^], [\or] and [\nor] as [||].
+ *)
+Reserved Notation "\not b"
+  (at level 35, right associativity).
+Reserved Notation "x \and y"
+  (at level 40, left associativity).
+Reserved Notation "x \nand y"
+  (at level 40, left associativity).
+Reserved Notation "x \xor y"
+  (at level 45, left associativity).
+Reserved Notation "x \xnor y"
+  (at level 45, left associativity).
+Reserved Notation "x \or y"
+  (at level 50, left associativity).
+Reserved Notation "x \nor y"
+  (at level 50, left associativity).
+(* The two implications of [Bool] stand below [\or] and above [=], as [-/>] and
+ * [->] stand below [\/] for propositions: [a \and b \implies c = true] is
+ * [((a \and b) \implies c) = true].
+ *)
+Reserved Notation "x \nimplies y"
+  (at level 56, no associativity).
+Reserved Notation "x \implies y"
+  (at level 58, right associativity).
 (* [~] is reserved below [=] for propositions, so the bit complement takes a
  * token of its own at the level of [!].
  *)
@@ -406,22 +446,27 @@ Reserved Notation "'trans' H1 , H2"
 Reserved Notation "'congru' F , H"
   (at level 10, F at next level, H at next level).
 
-(* The introduction of each junction written as a term, at the same level.
- * Their meanings belong beside each connective in [Core.Deduction], and the
- * tactics of the same names to [Core.Tactic.Join]. [_] marks the side of a
- * disjunction that comes from the expected type.
+(* The introduction of each junction written between its two proofs, at the
+ * level of the junction's symbol, so that a proof groups as its type does:
+ * [a \conj b \conj c] proves [A /\ B /\ C]. The meanings belong beside each
+ * connective in [Core.Deduction], and the tactics [conj], [disj], [sej] and
+ * [abj] to [Core.Tactic.Join]. [_] marks the side of a disjunction that comes
+ * from the expected type.
  *)
-Reserved Notation "'conjoin' A , B"
-  (at level 10, A at next level, B at next level).
-#[warnings="-closed-notation-not-level-0"]
-Reserved Notation "'disjoin' A , '_'"
-  (at level 10, A at next level).
-Reserved Notation "'disjoin' '_' , B"
-  (at level 10, B at next level).
-Reserved Notation "'sejoin' A , B"
-  (at level 10, A at next level, B at next level).
-Reserved Notation "'abjoin' A , B"
-  (at level 10, A at next level, B at next level).
+Reserved Notation "a \conj b"
+  (at level 80, right associativity).
+Reserved Notation "a \sej b"
+  (at level 82, right associativity).
+#[warnings="-postfix-notation-not-level-1"]
+Reserved Notation "a \disj '_'"
+  (at level 85, right associativity).
+Reserved Notation "'_' \disj b"
+  (at level 85, right associativity).
+Reserved Notation "a \abj b"
+  (at level 90, no associativity).
+(* The introduction of [<->] in the same way, between its two directions. *)
+Reserved Notation "f \iff g"
+  (at level 95, no associativity).
 
 (* A chain of relations, each step with its reason, [euclid a = b per j = c
  * per k]. The first step stands beside the relation it opens with and takes

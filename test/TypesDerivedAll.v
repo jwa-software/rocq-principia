@@ -17,13 +17,13 @@ Example types_derived_all_delivers_power_specialization
 
 Example types_derived_all_computes_support
   : Support.test 0%n0 5%n0 = true /\ Support.indicator 0%n0 1%n0 5%n0 = 1%n0
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_derived_all_delivers_support_homomorphism
   : forall (A : Type) (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A)
       (N : Semi.Ring.Conical add zero mul one) (D : Semi.Ring.Integral add zero mul one)
       (C : Comparable A),
       ~ (one = zero) ->
-      Semi.Ring.Homomorphism add zero mul one Bool.or false Bool.and true
+      Semi.Ring.Homomorphism add zero mul one (\or) false (\and) true
         (@Support.test A C zero)
   := @Support.Law.testing.homomorphism.

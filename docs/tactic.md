@@ -76,7 +76,7 @@ Each tactic has a page. A page shows the state before and after the tactic as Ro
 |:---|:---|
 | [`modus ponens` and the other moods](tactics/modus.md) | Conclude from a statement with a connective and a statement about one of its sides. |
 | [`hs`, `barbara`](tactics/syllogism.md) | Join two premises that have a middle term. |
-| [`conjoin`, `disjoin`, `sejoin`, `abjoin`](tactics/join.md) | Build a statement with a connective from proofs about its sides. |
+| [`\conj`, `\disj`, `\sej`, `\abj`](tactics/join.md) | Build a statement with a connective from proofs about its sides. |
 | [`refl`, `symm`, `trans`, `congru`](tactics/equality.md) | The rules of `=`. |
 | [`dni`, `tnr`, `de morgan`, `dne`](tactics/negation.md) | The rules of `~`. |
 
@@ -146,12 +146,12 @@ The laws of `=` and the introductions of the connectives are written the same wa
 | [Symmetry](tactics/equality.md) | `x = y` | `y = x` | `symm &e` |
 | [Transitivity](tactics/equality.md) | `x = y`, `y = z` | `x = z` | `trans &e1, &e2` |
 | [Congruence](tactics/equality.md) | `x = y` | `f x = f y` | `congru &f, &e` |
-| [Conjunction](tactics/join.md) | `A`, `B` | `A /\ B` | `conjoin &a, &b` |
-| [Disjunction](tactics/join.md) | `A` | `A \/ B` | `disjoin &a, _` |
-| [Sejunction](tactics/join.md) | `A`, `~ B` | `A _\/_ B` | `sejoin &a, &nb` |
-| [Abjunction](tactics/join.md) | `A`, `~ B` | `A -/> B` | `abjoin &a, &nb` |
+| [Conjunction](tactics/join.md) | `A`, `B` | `A /\ B` | `&a \conj &b` |
+| [Disjunction](tactics/join.md) | `A` | `A \/ B` | `&a \disj _` |
+| [Sejunction](tactics/join.md) | `A`, `~ B` | `A _\/_ B` | `&a \sej &nb` |
+| [Abjunction](tactics/join.md) | `A`, `~ B` | `A -/> B` | `&a \abj &nb` |
 
-**A rule is a term or a tactic.** Bare, it is a term, which stands where its conclusion is wanted: `ipso (modus tollens &f, &nb)`. Followed by `|- <p>`, it is a tactic that adds the conclusion to the context under the name `<p>`. The page of each rule shows the two forms.
+**A rule is a term or a tactic.** Bare, it is a term, which stands where its conclusion is wanted: `ipso (modus tollens &f, &nb)`. Followed by `|- <p>`, it is a tactic that adds the conclusion to the context under the name `<p>`. The page of each rule shows the two forms. The introductions of the connectives are terms only, written between their proofs; `let proof <p> := &a \conj &b.` adds one to the context.
 
 **An equation may be given the other way round.** `ipso`, the second premise of every modus and each side of `conj`, `disj`, `sej` and `abj` also take an equation flipped, beneath any number of `~`:
 
@@ -249,10 +249,10 @@ The page of [`mutatis mutandis`](tactics/mutatis-mutandis.md) shows what moves a
 - **The proof mode is Ltac2.** `theories/Tactic/Ltac.v` exports `Ltac2.Init` and never `Ltac2.Notations`, the file that declares the syntax of Rocq's tactics. A tactic therefore exists only once the library declares it; `intro` and `intros` are borrowed as they are.
 - **Every file with a proof imports the language**, through `Core.All` or `Tactic.All`. A file that does not is in Rocq's default proof mode, with Rocq's own tactics.
 - **`Principia.Tactic`** declares the tactics that name no definition of the library, and **`Core.Tactic`**, inside `Principia.Core`, those that apply the laws of `Core`.
-- **Each tactic has its file.** The moods, the syllogisms and the introductions each have a folder: `Core/Tactic/Modus/MODUS_PONENS.v`, `Core/Tactic/Syllogism/BARBARA.v`, `Core/Tactic/Join/CONJOIN.v`.
+- **Each tactic has its file.** The moods, the syllogisms and the introductions each have a folder: `Core/Tactic/Modus/MODUS_PONENS.v`, `Core/Tactic/Syllogism/BARBARA.v`, `Core/Tactic/Join/CONJ.v`.
 
 **`let` and `match` take over Ltac2's own `let ... in` and `match ... with ... end`.** In a proof, and in any file that imports `Tactic.All` or `Core.All`, those Ltac2 constructs no longer parse. Ltac2 code is therefore written only in files that import `Tactic.Ltac` and no tactic file, as the files of `Principia.Tactic` and `Core.Tactic` do. A function that several tactics share lives in `Tactic/Auxiliary.v`; `Tactic/Local.v` holds the `&` check and its switch.
 
 ---
 
-*Last revision: 2026-12-08*
+*Last revision: 2026-12-09*

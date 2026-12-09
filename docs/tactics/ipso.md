@@ -44,7 +44,7 @@ The proof after `ipso` is a name of the context, or a term that is built from na
 | `ipso &a.` | `a : A`, goal `A` | `a` proves `A`. |
 | `ipso (f &a).` | `f : A -> B`, `a : A`, goal `B` | `f &a` proves `B`. Rocq's `apply f` is written this way. |
 | `ipso (Nat.Law.addition.commutativity &m &n).` | Goal `Nat.add m n = Nat.add n m` | The law, with `m` and `n`, proves the goal. |
-| `ipso (disjoin &a, _).` | `a : A`, goal `A \/ B` | `ipso` fills the `_` from the goal. |
+| `ipso (&a \disj _).` | `a : A`, goal `A \/ B` | `ipso` fills the `_` from the goal. |
 | `ipso (refl _).` | Goal `Nat.add 1 1 = 2%n` | Both sides compute to the same number. `ipso` accepts a proof whose statement computes to the goal. |
 | `ipso &e.` | `e : m = n`, goal `n = m` | The goal is the equation of `e` with its sides exchanged. `ipso` accepts an equation in both directions. |
 | `ipso &h.` | `h : ~ (m = n)`, goal `~ (n = m)` | The same, under `~`. |
@@ -86,4 +86,4 @@ The header of [`theories/Tactic/IPSO.v`](../../theories/Tactic/IPSO.v).
 
 ---
 
-*Last revision: 2026-12-08*
+*Last revision: 2026-12-09*

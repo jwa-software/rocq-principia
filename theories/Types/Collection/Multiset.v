@@ -348,7 +348,9 @@ Proof.
   intro u.
   lemma g : count &u (insert &a &x) = count &u (insert &a &x').
   {
-    let proof e : count &u &x = count &u &x' := &h &u.
+    let proof e
+      : count &u &x = count &u &x'
+      := &h &u.
     leibniz (insertion.specification &a &x &u), (insertion.specification &a &x' &u), &e in |- *.
     quod idem est.
   }
@@ -397,7 +399,9 @@ Proof.
   intro u.
   lemma g : count &u (remove &a &x) = count &u (remove &a &x').
   {
-    let proof e : count &u &x = count &u &x' := &h &u.
+    let proof e
+      : count &u &x = count &u &x'
+      := &h &u.
     leibniz (removal.specification &a &x &u), (removal.specification &a &x' &u), &e in |- *.
     quod idem est.
   }
@@ -467,8 +471,12 @@ Proof.
   intro u.
   lemma g : count &u (intersection &x &y) = count &u (intersection &x' &y').
   {
-    let proof ex : count &u &x = count &u &x' := &hx &u.
-    let proof ey : count &u &y = count &u &y' := &hy &u.
+    let proof ex
+      : count &u &x = count &u &x'
+      := &hx &u.
+    let proof ey
+      : count &u &y = count &u &y'
+      := &hy &u.
     leibniz
       (intersection.specification &x &y &u), (intersection.specification &x' &y' &u), &ex, &ey
       in |- *.
@@ -537,8 +545,12 @@ Proof.
   intro u.
   lemma g : count &u (supremum &x &y) = count &u (supremum &x' &y').
   {
-    let proof ex : count &u &x = count &u &x' := &hx &u.
-    let proof ey : count &u &y = count &u &y' := &hy &u.
+    let proof ex
+      : count &u &x = count &u &x'
+      := &hx &u.
+    let proof ey
+      : count &u &y = count &u &y'
+      := &hy &u.
     leibniz
       (supremum.specification &x &y &u), (supremum.specification &x' &y' &u), &ex, &ey
       in |- *.
@@ -601,8 +613,8 @@ Proof.
       (intersection.specification &x &y &u),
       (intersection.specification &x &z &u)
       in |- *.
-    let proof d :=
-      Lattice.Distributive.Law.meeting.left.distributivity.over.joining
+    let proof d
+      := Lattice.Distributive.Law.meeting.left.distributivity.over.joining
         (count &u &x) (count &u &y) (count &u &z).
     simpl Lattice.Equivalent in &d.
     match &d with | forth _ end.
@@ -615,8 +627,8 @@ Proof.
       (intersection.specification &x &y &u),
       (intersection.specification &x &z &u)
       in |- *.
-    let proof d :=
-      Lattice.Distributive.Law.meeting.left.distributivity.over.joining
+    let proof d
+      := Lattice.Distributive.Law.meeting.left.distributivity.over.joining
         (count &u &x) (count &u &y) (count &u &z).
     simpl Lattice.Equivalent in &d.
     match &d with | _ back end.
@@ -662,8 +674,12 @@ Proof.
   intro u.
   lemma g : count &u (difference &x &y) = count &u (difference &x' &y').
   {
-    let proof ex : count &u &x = count &u &x' := &hx &u.
-    let proof ey : count &u &y = count &u &y' := &hy &u.
+    let proof ex
+      : count &u &x = count &u &x'
+      := &hx &u.
+    let proof ey
+      : count &u &y = count &u &y'
+      := &hy &u.
     leibniz
       (difference.specification &x &y &u), (difference.specification &x' &y' &u), &ex, &ey
       in |- *.
@@ -691,7 +707,9 @@ Proof.
   - intros i a.
     modus aequans &r, &i |- k.
     simpl Map.Sorted.Annotated.Coincident in &k.
-    let proof e : count &a (difference &x &y) = count &a empty := &k &a.
+    let proof e
+      : count &a (difference &x &y) = count &a empty
+      := &k &a.
     leibniz (difference.specification &x &y &a), (emptiness.specification &a) in &e.
     mutatis mutandis in &e |- *.
     ipso (modus aequans (Nat0.Law.subtraction.saturating.zero.specification _ _), &e).
@@ -852,7 +870,9 @@ Proof.
   intro u.
   lemma g : count &u (filter &p &x) = count &u (filter &p &x').
   {
-    let proof e : count &u &x = count &u &x' := &h &u.
+    let proof e
+      : count &u &x = count &u &x'
+      := &h &u.
     leibniz (filtering.specification &p &x &u), (filtering.specification &p &x' &u), &e in |- *.
     quod idem est.
   }
@@ -908,11 +928,13 @@ Proof.
     }
     ipso &g.
   }
-  let proof s : size (insert &a &x) = size (union (singleton &a) &x)
+  let proof s
+    : size (insert &a &x) = size (union (singleton &a) &x)
     := @Map.Sorted.Annotated.Law.sum.congruence
         &K &E &lt &O Nat0.Fast Nat0.Fast.add Nat0.Fast.Zero _ _ _ &k.
   leibniz &s, (size.additivity (singleton &a) &x) in |- *.
-  let proof o : size (singleton &a) = Nat0.Fast.Positive Nat.Fast.Unity
+  let proof o
+    : size (singleton &a) = Nat0.Fast.Positive Nat.Fast.Unity
     := Identity.reflexivity _.
   leibniz &o in |- *.
   mutatis mutandis in |- *.

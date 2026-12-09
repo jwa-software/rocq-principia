@@ -41,7 +41,6 @@ Module List. (* List *)
 
 Local Open Scope principia_list_scope.
 Local Open Scope principia_nat0_fast_scope.
-Local Open Scope principia_bool_scope.
 
 Module Plus. (* List.Plus *)
 
@@ -233,7 +232,7 @@ Definition equal_to := fun {A : Type} (tester : A -> A -> Bool) .
   fix go (x : Plus A) (y : Plus A) : Bool :=
     match x, y with
     | One a,     One b     => tester a b
-    | Cons a x', Cons b y' => (tester a b && go x' y')%bool
+    | Cons a x', Cons b y' => (tester a b \and go x' y')
     | _,         _         => false
     end.
 
@@ -264,7 +263,7 @@ Module test. (* List.Plus.test *)
 Fixpoint member {A : Type} {C : Comparable A} (a : A) (x : Plus A) : Bool :=
   match x with
   | One  b    => Comparable.equal_to a b
-  | Cons b x' => (Comparable.equal_to a b || member a x')%bool
+  | Cons b x' => (Comparable.equal_to a b \or member a x')
   end.
 
 End test. (* List.Plus.test *)
@@ -347,20 +346,20 @@ Proof.
     divide et impera.
     + intro h.
       match h with | e | h' end.
-      * ipso (disjoin (disjoin e, _), _).
+      * ipso ((e \disj _) \disj _).
       * modus aequans IH, h' |- d.
         match d with | m | m end.
-        -- ipso (disjoin (disjoin _, m), _).
-        -- ipso (disjoin _, m).
+        -- ipso ((_ \disj m) \disj _).
+        -- ipso (_ \disj m).
     + intro h.
       match h with | c | m end.
       * match c with | e | m end.
-        -- ipso (disjoin e, _).
+        -- ipso (e \disj _).
         --
-          modus aequans IH, (disjoin m, _) |- h'.
-          ipso (disjoin _, h').
-      * modus aequans IH, (disjoin _, m) |- h'.
-        ipso (disjoin _, h').
+          modus aequans IH, (m \disj _) |- h'.
+          ipso (_ \disj h').
+      * modus aequans IH, (_ \disj m) |- h'.
+        ipso (_ \disj h').
 Qed.
 
 End over. (* List.Plus.Law.membership.distributivity.over *)
@@ -481,7 +480,7 @@ Proof.
         quod idem est.
       }
       disj facto, _.
-    + ipso (disjoin _, (IH h')).
+    + ipso (_ \disj (IH h')).
 Qed.
 
 End preservation. (* List.Plus.Law.mapping.preservation *)
@@ -534,8 +533,8 @@ Proof.
   match x with | b | b x' by IH end per Plus.induction; try? [quod idem est].
   simpl in |- *.
   match (le b (maximum le x')) with end |- s.
-  - ipso (disjoin _, IH).
-  - ipso (disjoin (refl b), _).
+  - ipso (_ \disj IH).
+  - ipso ((refl b) \disj _).
 Qed.
 
 End maximum. (* List.Plus.Law.maximum *)
@@ -582,8 +581,8 @@ Proof.
   match x with | b | b x' by IH end per Plus.induction; try? [quod idem est].
   simpl in |- *.
   match (le b (minimum le x')) with end |- s.
-  - ipso (disjoin (refl b), _).
-  - ipso (disjoin _, IH).
+  - ipso ((refl b) \disj _).
+  - ipso (_ \disj IH).
 Qed.
 
 End minimum. (* List.Plus.Law.minimum *)
@@ -636,7 +635,7 @@ Proof.
   - simpl in |- *.
     divide et impera.
     + intro e.
-      ipso (disjoin e, _).
+      ipso (e \disj _).
     + intro h.
       match h with | e | f end; try? [quod est absurdum].
       ipso e.
@@ -644,14 +643,14 @@ Proof.
     divide et impera.
     + intro h.
       match h with | e | m end.
-      * ipso (disjoin e, _).
+      * ipso (e \disj _).
       * modus aequans IH, m |- m'.
-        ipso (disjoin _, m').
+        ipso (_ \disj m').
     + intro h.
       match h with | e | m end.
-      * ipso (disjoin e, _).
+      * ipso (e \disj _).
       * modus aequans IH, m |- m'.
-        ipso (disjoin _, m').
+        ipso (_ \disj m').
 Qed.
 
 (* The [Option] that [List]'s extrema carry is about emptiness and nothing
@@ -700,28 +699,36 @@ Proof.
     + intros y e.
       match &y with | b | b y' end; try? [quod est absurdum].
       simpl in &e.
-      let proof ra : Comparable.equal_to &a &b = true <-> &a = &b := Comparable.reflection &a &b.
+      let proof ra
+        : Comparable.equal_to &a &b = true <-> &a = &b
+        := Comparable.reflection &a &b.
       leibniz (modus aequans &ra, &e) in |- *.
       quod idem est.
     + intros y e.
       match &y with | b | b y' end; try? [quod est absurdum].
       simpl in &e.
-      modus aequans (Bool.Law.conjunction.truth.specification _ _), &e |- s.
+      modus aequans (Bool.Law.AND.truth.specification _ _), &e |- s.
       match &s with | ea er end.
-      let proof ra : Comparable.equal_to &a &b = true <-> &a = &b := Comparable.reflection &a &b.
+      let proof ra
+        : Comparable.equal_to &a &b = true <-> &a = &b
+        := Comparable.reflection &a &b.
       leibniz (modus aequans &ra, &ea), (&IH &y' &er) in |- *.
       quod idem est.
   - intro e.
     leibniz <- &e in |- *.
     rm &e.
     match &x with | One a | Cons a (x' by IH) end per Plus.induction.
-    + let proof ra : Comparable.equal_to &a &a = true <-> &a = &a := Comparable.reflection &a &a.
+    + let proof ra
+        : Comparable.equal_to &a &a = true <-> &a = &a
+        := Comparable.reflection &a &a.
       ipso (modus aequans &ra, (Identity.reflexivity &a)).
-    + let proof ra : Comparable.equal_to &a &a = true <-> &a = &a := Comparable.reflection &a &a.
+    + let proof ra
+        : Comparable.equal_to &a &a = true <-> &a = &a
+        := Comparable.reflection &a &a.
       let proof ta := modus aequans &ra, (Identity.reflexivity &a).
-      let proof parts := conjoin &ta, &IH.
+      let proof parts := &ta \conj &IH.
       modus aequans
-        (Bool.Law.conjunction.truth.specification
+        (Bool.Law.AND.truth.specification
           (Comparable.equal_to &a &a) (equal_to Comparable.equal_to &x' &x')),
         &parts |- whole.
       ipso &whole.

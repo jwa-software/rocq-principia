@@ -133,7 +133,7 @@ Theorem reflexivity
 Proof.
   intros A le meet join L a.
   simpl Equivalent in |- *.
-  ipso (conjoin (Reflexive.reflexivity &a), (Reflexive.reflexivity &a)).
+  ipso ((Reflexive.reflexivity &a) \conj (Reflexive.reflexivity &a)).
 Qed.
 
 (* Lattice.Law.equivalence.symmetry *)
@@ -159,8 +159,7 @@ Proof.
   match &h1 with | ab ba end.
   match &h2 with | bc cb end.
   ipso
-    (conjoin
-      (Transitive.transitivity &a &b &c &ab &bc),
+    ((Transitive.transitivity &a &b &c &ab &bc) \conj
       (Transitive.transitivity &c &b &a &cb &ba)).
 Qed.
 
@@ -261,8 +260,8 @@ Theorem intensivity
       meet a b [= a.
 Proof.
   intros A le meet join L a b.
-  let proof bounds :=
-    modus aequans (Lattice.infimum &a &b (&meet &a &b)), (Reflexive.reflexivity (&meet &a &b)).
+  let proof bounds
+    := modus aequans (Lattice.infimum &a &b (&meet &a &b)), (Reflexive.reflexivity (&meet &a &b)).
   match &bounds with | below_a _ end.
   ipso &below_a.
 Qed.
@@ -278,8 +277,8 @@ Theorem intensivity
       meet a b [= b.
 Proof.
   intros A le meet join L a b.
-  let proof bounds :=
-    modus aequans (Lattice.infimum &a &b (&meet &a &b)), (Reflexive.reflexivity (&meet &a &b)).
+  let proof bounds
+    := modus aequans (Lattice.infimum &a &b (&meet &a &b)), (Reflexive.reflexivity (&meet &a &b)).
   match &bounds with | _ below_b end.
   ipso &below_b.
 Qed.
@@ -293,7 +292,7 @@ Theorem universality
       c [= a -> c [= b -> c [= meet a b.
 Proof.
   intros A le meet join L a b c ca cb.
-  ipso (modus aequans (Lattice.infimum &a &b &c), (conjoin &ca, &cb)).
+  ipso (modus aequans (Lattice.infimum &a &b &c), (&ca \conj &cb)).
 Qed.
 
 (* Lattice.Law.meeting.commutativity *)
@@ -322,23 +321,31 @@ Proof.
   intros A le meet join L a b c.
   simpl Equivalent in |- *.
   divide et impera.
-  - let proof below_a : &meet (&meet &a &b) &c [= &a := euclid &meet (&meet &a &b) &c
-      [= &meet &a &b   per meeting.left.intensivity (&meet &a &b) &c
-      [= &a            per meeting.left.intensivity &a &b.
-    let proof below_b : &meet (&meet &a &b) &c [= &b := euclid &meet (&meet &a &b) &c
-      [= &meet &a &b   per meeting.left.intensivity (&meet &a &b) &c
-      [= &b            per meeting.right.intensivity &a &b.
+  - let proof below_a
+      : &meet (&meet &a &b) &c [= &a
+      := euclid &meet (&meet &a &b) &c
+        [= &meet &a &b   per meeting.left.intensivity (&meet &a &b) &c
+        [= &a            per meeting.left.intensivity &a &b.
+    let proof below_b
+      : &meet (&meet &a &b) &c [= &b
+      := euclid &meet (&meet &a &b) &c
+        [= &meet &a &b   per meeting.left.intensivity (&meet &a &b) &c
+        [= &b            per meeting.right.intensivity &a &b.
     let proof below_c := meeting.right.intensivity (&meet &a &b) &c.
     ipso
       (meeting.universality &a (&meet &b &c) (&meet (&meet &a &b) &c)
         &below_a (meeting.universality &b &c (&meet (&meet &a &b) &c) &below_b &below_c)).
   - let proof below_a := meeting.left.intensivity &a (&meet &b &c).
-    let proof below_b : &meet &a (&meet &b &c) [= &b := euclid &meet &a (&meet &b &c)
-      [= &meet &b &c   per meeting.right.intensivity &a (&meet &b &c)
-      [= &b            per meeting.left.intensivity &b &c.
-    let proof below_c : &meet &a (&meet &b &c) [= &c := euclid &meet &a (&meet &b &c)
-      [= &meet &b &c   per meeting.right.intensivity &a (&meet &b &c)
-      [= &c            per meeting.right.intensivity &b &c.
+    let proof below_b
+      : &meet &a (&meet &b &c) [= &b
+      := euclid &meet &a (&meet &b &c)
+        [= &meet &b &c   per meeting.right.intensivity &a (&meet &b &c)
+        [= &b            per meeting.left.intensivity &b &c.
+    let proof below_c
+      : &meet &a (&meet &b &c) [= &c
+      := euclid &meet &a (&meet &b &c)
+        [= &meet &b &c   per meeting.right.intensivity &a (&meet &b &c)
+        [= &c            per meeting.right.intensivity &b &c.
     ipso
       (meeting.universality (&meet &a &b) &c (&meet &a (&meet &b &c))
         (meeting.universality &a &b (&meet &a (&meet &b &c)) &below_a &below_b) &below_c).
@@ -364,12 +371,16 @@ Theorem monotonicity
       a [= a' -> b [= b' -> meet a b [= meet a' b'.
 Proof.
   intros A le meet join L a a' b b' ha hb.
-  let proof below_a : &meet &a &b [= &a' := euclid &meet &a &b
-    [= &a    per meeting.left.intensivity &a &b
-    [= &a'   per &ha.
-  let proof below_b : &meet &a &b [= &b' := euclid &meet &a &b
-    [= &b    per meeting.right.intensivity &a &b
-    [= &b'   per &hb.
+  let proof below_a
+    : &meet &a &b [= &a'
+    := euclid &meet &a &b
+      [= &a    per meeting.left.intensivity &a &b
+      [= &a'   per &ha.
+  let proof below_b
+    : &meet &a &b [= &b'
+    := euclid &meet &a &b
+      [= &b    per meeting.right.intensivity &a &b
+      [= &b'   per &hb.
   ipso (meeting.universality &a' &b' (&meet &a &b) &below_a &below_b).
 Qed.
 
@@ -383,8 +394,8 @@ Proof.
   simpl Equivalent in |- *.
   divide et impera.
   - ipso (meeting.left.intensivity &a (&join &a &b)).
-  - let proof bounds :=
-      modus aequans (Lattice.supremum &a &b (&join &a &b)), (Reflexive.reflexivity (&join &a &b)).
+  - let proof bounds
+      := modus aequans (Lattice.supremum &a &b (&join &a &b)), (Reflexive.reflexivity (&join &a &b)).
     match &bounds with | above_a _ end.
     ipso (meeting.universality &a (&join &a &b) &a (Reflexive.reflexivity &a) &above_a).
 Qed.
@@ -733,28 +744,32 @@ Proof.
           (Lattice.Law.joining.left.extensivity &a &b) (Lattice.Law.joining.left.extensivity &a &c))
         (Lattice.Law.meeting.monotonicity &b (&join &a &b) &c (&join &a &c)
           (Lattice.Law.joining.right.extensivity &a &b) (Lattice.Law.joining.right.extensivity &a &c))).
-  - let proof outer :=
-      meeting.left.distributivity.over.joining (&join &a &b) &a &c.
+  - let proof outer
+      := meeting.left.distributivity.over.joining (&join &a &b) &a &c.
     simpl Equivalent in &outer.
     match &outer with | outer_below _ end.
     let proof inner := meeting.left.distributivity.over.joining &c &a &b.
     simpl Equivalent in &inner.
     match &inner with | inner_below _ end.
-    let proof term_a : &meet (&join &a &b) &a [= &join &a (&meet &b &c) :=
-      euclid &meet (&join &a &b) &a
+    let proof term_a
+      : &meet (&join &a &b) &a [= &join &a (&meet &b &c)
+      := euclid &meet (&join &a &b) &a
         [= &a                       per Lattice.Law.meeting.right.intensivity (&join &a &b) &a
         [= &join &a (&meet &b &c)   per Lattice.Law.joining.left.extensivity &a (&meet &b &c).
-    let proof swap : &meet (&join &a &b) &c [= &meet &c (&join &a &b) :=
-      Lattice.Law.meeting.universality &c (&join &a &b) (&meet (&join &a &b) &c)
+    let proof swap
+      : &meet (&join &a &b) &c [= &meet &c (&join &a &b)
+      := Lattice.Law.meeting.universality &c (&join &a &b) (&meet (&join &a &b) &c)
         (Lattice.Law.meeting.right.intensivity (&join &a &b) &c)
         (Lattice.Law.meeting.left.intensivity (&join &a &b) &c).
-    let proof narrow : &join (&meet &c &a) (&meet &c &b) [= &join &a (&meet &b &c) :=
-      Lattice.Law.joining.monotonicity (&meet &c &a) &a (&meet &c &b) (&meet &b &c)
+    let proof narrow
+      : &join (&meet &c &a) (&meet &c &b) [= &join &a (&meet &b &c)
+      := Lattice.Law.joining.monotonicity (&meet &c &a) &a (&meet &c &b) (&meet &b &c)
         (Lattice.Law.meeting.right.intensivity &c &a)
         (Lattice.Law.meeting.universality &b &c (&meet &c &b)
           (Lattice.Law.meeting.right.intensivity &c &b) (Lattice.Law.meeting.left.intensivity &c &b)).
-    let proof term_c : &meet (&join &a &b) &c [= &join &a (&meet &b &c) :=
-      euclid &meet (&join &a &b) &c
+    let proof term_c
+      : &meet (&join &a &b) &c [= &join &a (&meet &b &c)
+      := euclid &meet (&join &a &b) &c
         [= &meet &c (&join &a &b)              per &swap
         [= &join (&meet &c &a) (&meet &c &b)   per &inner_below
         [= &join &a (&meet &b &c)              per &narrow.
@@ -982,9 +997,8 @@ Context
   : Absorptive meet join :=
   {| Absorptive.absorptivity :=
       fun (a : A) (b : A) .
-        conjoin
-          (Lattice.Law.equivalence.antisymmetry (meet a (join a b)) a
-             (Lattice.Law.meeting.absorption a b)),
+        (Lattice.Law.equivalence.antisymmetry (meet a (join a b)) a
+             (Lattice.Law.meeting.absorption a b)) \conj
           (Lattice.Law.equivalence.antisymmetry (join a (meet a b)) a
              (Lattice.Law.joining.absorption a b)) |}.
 

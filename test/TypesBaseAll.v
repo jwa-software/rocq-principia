@@ -14,15 +14,30 @@ Example types_base_all_delivers_bool
   : Bool
   := true.
 
+Example types_base_all_delivers_bool_words
+  : (\not true \or false \and true) = false
+    /\ (true \nand true) = false /\ (false \nor false) = true
+    /\ (true \xnor false) = false /\ (true \xor false \xnor true) = true
+    /\ (true \implies false) = false /\ (false \implies false) = true
+    /\ (true \nimplies false) = true /\ (true \and false \implies false) = true
+    /\ (false \implies true \implies false) = true
+  := Identity.reflexivity _ \conj Identity.reflexivity _ \conj Identity.reflexivity _
+      \conj Identity.reflexivity _ \conj Identity.reflexivity _ \conj Identity.reflexivity _
+      \conj Identity.reflexivity _ \conj Identity.reflexivity _ \conj Identity.reflexivity _
+      \conj Identity.reflexivity _.
+
+Fail Example types_base_all_refuses_bool_words_on_propositions
+  : Bool
+  := Verum \and Verum.
+
 Example types_base_all_delivers_bool_lattice
-  : forall (a : Bool) (b : Bool), (Bool.and a b [= a /\ a [= Bool.or a b)%lattice
+  : forall (a : Bool) (b : Bool), (a \and b [= a /\ a [= a \or b)%lattice
   := fun (a : Bool) (b : Bool) .
-      conjoin (Lattice.Law.meeting.left.intensivity a b), (Lattice.Law.joining.left.extensivity a b).
+      (Lattice.Law.meeting.left.intensivity a b) \conj (Lattice.Law.joining.left.extensivity a b).
 
 Example types_base_all_delivers_bool_lattice_order
   : (false [= true)%lattice /\ ~ (true [= false)%lattice
-  := conjoin
-      (fun (_ : false = true) . Identity.reflexivity true),
+  := (fun (_ : false = true) . Identity.reflexivity true) \conj
       (fun (h : (true [= false)%lattice) .
         Bool.Law.distinctness.backward (h (Identity.reflexivity true))).
 
@@ -31,63 +46,63 @@ Example types_base_all_delivers_bool_dichotomy
   := Bool.Law.dichotomy.
 
 Example types_base_all_delivers_bool_and_or_bounded_lattice
-  : Lattice.Bounded Bool.LessThanOrEqualTo Bool.and Bool.or false true
+  : Lattice.Bounded Bool.LessThanOrEqualTo (\and) (\or) false true
   := _.
 
 Example types_base_all_delivers_bool_and_or_distributive_lattice
-  : Lattice.Distributive Bool.LessThanOrEqualTo Bool.and Bool.or
+  : Lattice.Distributive Bool.LessThanOrEqualTo (\and) (\or)
   := _.
 
 Example types_base_all_delivers_bool_lattice_meeting_right_annihilation
-  : forall (a : Bool), Lattice.Equivalent (Bool.and a false) false
+  : forall (a : Bool), Lattice.Equivalent (a \and false) false
   := Lattice.Bounded.Below.Law.meeting.right.annihilation.
 
 Example types_base_all_delivers_bool_lattice_joining_right_annihilation
-  : forall (a : Bool), Lattice.Equivalent (Bool.or a true) true
+  : forall (a : Bool), Lattice.Equivalent (a \or true) true
   := Lattice.Bounded.Above.Law.joining.right.annihilation.
 
 Example types_base_all_delivers_bool_lattice_distributivity
   : forall (a : Bool) (b : Bool) (c : Bool),
-      Lattice.Equivalent (Bool.and a (Bool.or b c)) (Bool.or (Bool.and a b) (Bool.and a c))
+      Lattice.Equivalent (a \and (b \or c)) ((a \and b) \or (a \and c))
   := Lattice.Distributive.Law.meeting.left.distributivity.over.joining.
 
 Example types_base_all_delivers_bool_conjunction_idempotence
-  : forall (b : Bool), Bool.and b b = b
-  := Bool.Law.conjunction.idempotence.
+  : forall (b : Bool), b \and b = b
+  := Bool.Law.AND.idempotence.
 
 Example types_base_all_delivers_bool_disjunction_idempotence
-  : forall (b : Bool), Bool.or b b = b
-  := Bool.Law.disjunction.idempotence.
+  : forall (b : Bool), b \or b = b
+  := Bool.Law.OR.idempotence.
 
 Example types_base_all_delivers_bool_conjunction_annihilation
-  : forall (b : Bool), Bool.and false b = false /\ Bool.and b false = false
-  := Bool.Law.conjunction.annihilativity.
+  : forall (b : Bool), false \and b = false /\ b \and false = false
+  := Bool.Law.AND.annihilativity.
 
 Example types_base_all_delivers_bool_conjunction_left_distributivity_over_disjunction
   : forall (b1 : Bool) (b2 : Bool) (b3 : Bool),
-      Bool.and b1 (Bool.or b2 b3) = Bool.or (Bool.and b1 b2) (Bool.and b1 b3)
-  := Bool.Law.conjunction.left.distributivity.over.disjunction.
+      b1 \and (b2 \or b3) = (b1 \and b2) \or (b1 \and b3)
+  := Bool.Law.AND.left.distributivity.over.OR.
 
 Example types_base_all_delivers_bool_conjunction_right_distributivity_over_disjunction
   : forall (b1 : Bool) (b2 : Bool) (b3 : Bool),
-      Bool.and (Bool.or b2 b3) b1 = Bool.or (Bool.and b2 b1) (Bool.and b3 b1)
-  := Bool.Law.conjunction.right.distributivity.over.disjunction.
+      (b2 \or b3) \and b1 = (b2 \and b1) \or (b3 \and b1)
+  := Bool.Law.AND.right.distributivity.over.OR.
 
 Example types_base_all_delivers_bool_conjunction_distributivity_over_disjunction
   : forall (b1 : Bool) (b2 : Bool) (b3 : Bool),
-      Bool.and b1 (Bool.or b2 b3) = Bool.or (Bool.and b1 b2) (Bool.and b1 b3)
-      /\ Bool.and (Bool.or b2 b3) b1 = Bool.or (Bool.and b2 b1) (Bool.and b3 b1)
-  := Bool.Law.conjunction.distributivity.over.disjunction.
+      b1 \and (b2 \or b3) = (b1 \and b2) \or (b1 \and b3)
+      /\ (b2 \or b3) \and b1 = (b2 \and b1) \or (b3 \and b1)
+  := Bool.Law.AND.distributivity.over.OR.
 
 Example types_base_all_delivers_bool_disjunction_conicality
   : forall (b1 : Bool) (b2 : Bool),
-      Bool.or b1 b2 = false -> b1 = false /\ b2 = false
-  := Bool.Law.disjunction.conicality.
+      b1 \or b2 = false -> b1 = false /\ b2 = false
+  := Bool.Law.OR.conicality.
 
 Example types_base_all_delivers_bool_conjunction_integrality
   : forall (b1 : Bool) (b2 : Bool),
-      Bool.and b1 b2 = false -> b1 = false \/ b2 = false
-  := Bool.Law.conjunction.integrality.
+      b1 \and b2 = false -> b1 = false \/ b2 = false
+  := Bool.Law.AND.integrality.
 
 Example types_base_all_delivers_comparison
   : Comparison
@@ -254,7 +269,7 @@ Example types_base_all_delivers_kleene3_test_weakening
 
 Example types_base_all_delivers_kleene3_test_absorption
   : forall (v : Kleene3),
-      Bool.and (Kleene3.test.not.false v) (Kleene3.test.true v) = Kleene3.test.true v
+      (Kleene3.test.not.false v) \and (Kleene3.test.true v) = Kleene3.test.true v
   := Kleene3.Law.testing.absorption.
 
 Example types_base_all_delivers_kleene3_test_truth_conversion
@@ -268,35 +283,35 @@ Example types_base_all_delivers_kleene3_test_falsity_conversion
 Example types_base_all_delivers_kleene3_strong_test_truth_conjunction
   : forall (v1 : Kleene3) (v2 : Kleene3),
       Kleene3.test.true (v1 && v2)%k3_strong
-      = Bool.and (Kleene3.test.true v1) (Kleene3.test.true v2)
+      = (Kleene3.test.true v1) \and (Kleene3.test.true v2)
   := Kleene3.Strong.Law.testing.truth.conjunction.
 
 Example types_base_all_delivers_kleene3_strong_test_truth_disjunction
   : forall (v1 : Kleene3) (v2 : Kleene3),
       Kleene3.test.true (v1 || v2)%k3_strong
-      = Bool.or (Kleene3.test.true v1) (Kleene3.test.true v2)
+      = (Kleene3.test.true v1) \or (Kleene3.test.true v2)
   := Kleene3.Strong.Law.testing.truth.disjunction.
 
 Example types_base_all_delivers_kleene3_strong_test_falsity_conjunction
   : forall (v1 : Kleene3) (v2 : Kleene3),
       Kleene3.test.not.false (v1 && v2)%k3_strong
-      = Bool.and (Kleene3.test.not.false v1) (Kleene3.test.not.false v2)
+      = (Kleene3.test.not.false v1) \and (Kleene3.test.not.false v2)
   := Kleene3.Strong.Law.testing.falsity.conjunction.
 
 Example types_base_all_delivers_kleene3_strong_test_falsity_disjunction
   : forall (v1 : Kleene3) (v2 : Kleene3),
       Kleene3.test.not.false (v1 || v2)%k3_strong
-      = Bool.or (Kleene3.test.not.false v1) (Kleene3.test.not.false v2)
+      = (Kleene3.test.not.false v1) \or (Kleene3.test.not.false v2)
   := Kleene3.Strong.Law.testing.falsity.disjunction.
 
 Example types_base_all_delivers_kleene3_test_truth_negation
   : forall (v : Kleene3),
-      Kleene3.test.true (! v)%k3 = Bool.negate (Kleene3.test.not.false v)
+      Kleene3.test.true (! v)%k3 = \not (Kleene3.test.not.false v)
   := Kleene3.Law.testing.truth.negation.
 
 Example types_base_all_delivers_kleene3_test_falsity_negation
   : forall (v : Kleene3),
-      Kleene3.test.not.false (! v)%k3 = Bool.negate (Kleene3.test.true v)
+      Kleene3.test.not.false (! v)%k3 = \not (Kleene3.test.true v)
   := Kleene3.Law.testing.falsity.negation.
 
 Example types_base_all_computes_kleene3_convert_into_bool_unknown

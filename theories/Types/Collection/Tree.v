@@ -159,7 +159,7 @@ Fixpoint Any {A : Type} (P : A -> Prop) (t : Binary A) : Prop :=
 Fixpoint all {A : Type} (p : A -> Bool) (t : Binary A) : Bool :=
   match t with
   | Leaf       => true
-  | Node l a r => Bool.and (all p l) (Bool.and (p a) (all p r))
+  | Node l a r => (all p l) \and ((p a) \and (all p r))
   end.
 
 (* The same shape, and [tester] passes the two elements at each node.
@@ -172,7 +172,7 @@ Definition equal_to := fun {A : Type} (tester : A -> A -> Bool) .
   fix go (t : Binary A) (u : Binary A) : Bool :=
     match t, u with
     | Leaf,         Leaf         => true
-    | Node l1 a1 r1, Node l2 a2 r2 => (go l1 l2 && (tester a1 a2 && go r1 r2))%bool
+    | Node l1 a1 r1, Node l2 a2 r2 => (go l1 l2 \and (tester a1 a2 \and go r1 r2))
     | _,            _            => false
     end.
 
@@ -206,7 +206,7 @@ Module test. (* Tree.Binary.test *)
 Fixpoint member {A : Type} {C : Comparable A} (a : A) (t : Binary A) : Bool :=
   match t with
   | Leaf       => false
-  | Node l b r => (member a l || (Comparable.equal_to a b || member a r))%bool
+  | Node l b r => (member a l \or (Comparable.equal_to a b \or member a r))
   end.
 
 End test. (* Tree.Binary.test *)
@@ -257,8 +257,8 @@ Proof.
       let proof facto := Closure.Reflexive.Law.transitivity &hr &sr (&sl + &sr)%n0 &IHr &summand.
       ipso facto.
     }
-    let proof together :=
-      Ordered.Law.maximum.universality (&sl + &sr)%n0 &hl &hr &leftward &rightward.
+    let proof together
+      := Ordered.Law.maximum.universality (&sl + &sr)%n0 &hl &hr &leftward &rightward.
     leibniz (Nat0.Law.incrementation.specification (Ordered.max &hl &hr)),
             (Nat0.Law.incrementation.specification (&sl + &sr)%n0) in |- *.
     let proof facto
@@ -347,9 +347,9 @@ Proof.
           leibniz &e in |- *.
           quod idem est.
         }
-        ipso (disjoin _, (disjoin &facto, _)).
+        ipso (_ \disj (&facto \disj _)).
       * modus ponens &IHr, &m |- m'.
-        ipso (disjoin _, (disjoin _, &m')).
+        ipso (_ \disj (_ \disj &m')).
 Qed.
 
 End preservation. (* Tree.Binary.Law.mapping.preservation *)
@@ -412,18 +412,18 @@ Proof.
     + intro h.
       match &h with | m | h' end.
       * modus aequans &IHr, &m |- m'.
-        ipso (disjoin _, (disjoin _, &m')).
+        ipso (_ \disj (_ \disj &m')).
       * match &h' with | e | m end.
-        -- ipso (disjoin _, (disjoin &e, _)).
+        -- ipso (_ \disj (&e \disj _)).
         --
           modus aequans &IHl, &m |- m'.
           disj &m', _.
     + intro h.
       match &h with | m | h' end.
       * modus aequans &IHl, &m |- m'.
-        ipso (disjoin _, (disjoin _, &m')).
+        ipso (_ \disj (_ \disj &m')).
       * match &h' with | e | m end.
-        -- ipso (disjoin _, (disjoin &e, _)).
+        -- ipso (_ \disj (&e \disj _)).
         --
           modus aequans &IHr, &m |- m'.
           disj &m', _.
@@ -520,9 +520,9 @@ Proof.
         - modus aequans &IHl, &m |- m'.
           disj &m', _.
         - match &h' with | e | m end.
-          + ipso (disjoin _, (disjoin &e, _)).
+          + ipso (_ \disj (&e \disj _)).
           + modus aequans &IHr, &m |- m'.
-            ipso (disjoin _, (disjoin _, &m')).
+            ipso (_ \disj (_ \disj &m')).
       }
       ipso (modus aequans &split, &facto).
     + intro h.
@@ -531,10 +531,10 @@ Proof.
       * modus aequans &IHl, &m |- m'.
         disj &m', _.
       * match &d' with | e | m end.
-        -- ipso (disjoin _, (disjoin &e, _)).
+        -- ipso (_ \disj (&e \disj _)).
         --
           modus aequans &IHr, &m |- m'.
-          ipso (disjoin _, (disjoin _, &m')).
+          ipso (_ \disj (_ \disj &m')).
 Qed.
 
 (* Tree.Binary.Law.conversion.all *)
@@ -558,14 +558,14 @@ Proof.
       match &h' with | pa hr end.
       modus aequans &IHl, &hl |- hl'.
       modus aequans &IHr, &hr |- hr'.
-      ipso (modus aequans &split, (conjoin &hl', (conjoin &pa, &hr'))).
+      ipso (modus aequans &split, (&hl' \conj (&pa \conj &hr'))).
     + intro h.
       modus aequans &split, &h |- c.
       match &c with | hl c' end.
       match &c' with | pa hr end.
       modus aequans &IHl, &hl |- hl'.
       modus aequans &IHr, &hr |- hr'.
-      ipso (conjoin &hl', (conjoin &pa, &hr')).
+      ipso (&hl' \conj (&pa \conj &hr')).
 Qed.
 
 (* Tree.Binary.Law.conversion.any *)
@@ -592,9 +592,9 @@ Proof.
         - modus aequans &IHl, &m |- m'.
           disj &m', _.
         - match &h' with | pa | m end.
-          + ipso (disjoin _, (disjoin &pa, _)).
+          + ipso (_ \disj (&pa \disj _)).
           + modus aequans &IHr, &m |- m'.
-            ipso (disjoin _, (disjoin _, &m')).
+            ipso (_ \disj (_ \disj &m')).
       }
       ipso (modus aequans &split, &facto).
     + intro h.
@@ -603,10 +603,10 @@ Proof.
       * modus aequans &IHl, &m |- m'.
         disj &m', _.
       * match &d' with | pa | m end.
-        -- ipso (disjoin _, (disjoin &pa, _)).
+        -- ipso (_ \disj (&pa \disj _)).
         --
           modus aequans &IHr, &m |- m'.
-          ipso (disjoin _, (disjoin _, &m')).
+          ipso (_ \disj (_ \disj &m')).
 Qed.
 
 End conversion. (* Tree.Binary.Law.conversion *)
@@ -668,7 +668,7 @@ Proof.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
   - simpl in |- *.
     ipso (Biconditional.Law.reflexivity _).
-  - let proof c1 := Assert.Law.conjunction (all &p &l) (Bool.and (&p &a) (all &p &r)).
+  - let proof c1 := Assert.Law.conjunction (all &p &l) ((&p &a) \and (all &p &r)).
     let proof c2 := Assert.Law.conjunction (&p &a) (all &p &r).
     divide et impera.
     + intro h.
@@ -677,15 +677,15 @@ Proof.
       modus aequans &c2, &h' |- h2.
       match &h2 with | ha hr end.
       let proof facto
-        := conjoin (modus aequans &IHl, &hl), (conjoin &ha, (modus aequans &IHr, &hr)).
+        := (modus aequans &IHl, &hl) \conj (&ha \conj (modus aequans &IHr, &hr)).
       ipso facto.
     + intro h.
       match &h with | hl h' end.
       match &h' with | ha hr end.
       modus aequans &IHl, &hl |- al.
       modus aequans &IHr, &hr |- ar.
-      modus aequans &c2, (conjoin &ha, &ar) |- h2.
-      ipso (modus aequans &c1, (conjoin &al, &h2)).
+      modus aequans &c2, (&ha \conj &ar) |- h2.
+      ipso (modus aequans &c1, (&al \conj &h2)).
 Qed.
 
 #[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
@@ -778,11 +778,13 @@ Proof.
     + intros u e.
       match &u with | | l2 a2 r2 end; try? [quod est absurdum].
       simpl in &e.
-      modus aequans (Bool.Law.conjunction.truth.specification _ _), &e |- s1.
+      modus aequans (Bool.Law.AND.truth.specification _ _), &e |- s1.
       match &s1 with | el rest end.
-      modus aequans (Bool.Law.conjunction.truth.specification _ _), &rest |- s2.
+      modus aequans (Bool.Law.AND.truth.specification _ _), &rest |- s2.
       match &s2 with | ea er end.
-      let proof ra : Comparable.equal_to &a &a2 = true <-> &a = &a2 := Comparable.reflection &a &a2.
+      let proof ra
+        : Comparable.equal_to &a &a2 = true <-> &a = &a2
+        := Comparable.reflection &a &a2.
       leibniz (&IHl &l2 &el), (modus aequans &ra, &ea), (&IHr &r2 &er) in |- *.
       quod idem est.
   - intro e.
@@ -790,18 +792,20 @@ Proof.
     rm &e.
     match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
       try? [quod idem est].
-    let proof ra : Comparable.equal_to &a &a = true <-> &a = &a := Comparable.reflection &a &a.
+    let proof ra
+      : Comparable.equal_to &a &a = true <-> &a = &a
+      := Comparable.reflection &a &a.
     let proof ta := modus aequans &ra, (Identity.reflexivity &a).
-    let proof right_part := conjoin &ta, &IHr.
+    let proof right_part := &ta \conj &IHr.
     modus aequans
-      (Bool.Law.conjunction.truth.specification
+      (Bool.Law.AND.truth.specification
         (Comparable.equal_to &a &a) (equal_to Comparable.equal_to &r &r)),
       &right_part |- right_test.
-    let proof both_parts := conjoin &IHl, &right_test.
+    let proof both_parts := &IHl \conj &right_test.
     modus aequans
-      (Bool.Law.conjunction.truth.specification
+      (Bool.Law.AND.truth.specification
         (equal_to Comparable.equal_to &l &l)
-        (Bool.and (Comparable.equal_to &a &a) (equal_to Comparable.equal_to &r &r))),
+        ((Comparable.equal_to &a &a) \and (equal_to Comparable.equal_to &r &r))),
       &both_parts |- whole.
     ipso &whole.
 Qed.

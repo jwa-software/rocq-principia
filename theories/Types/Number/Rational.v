@@ -711,7 +711,9 @@ Proof.
   lemma unit : make Integer.Zero Nat.One = Zero.
   {
     let proof r := making.retraction Zero.
-    let proof r : make Integer.Zero Nat.One = Zero := &r.
+    let proof r
+      : make Integer.Zero Nat.One = Zero
+      := &r.
     ipso r.
   }
 
@@ -909,8 +911,8 @@ Proof.
     intros m n k.
     divide et impera.
     - intro h.
-      let proof h' :=
-        Integer.Law.multiplication.left.order.strict.monotonicity
+      let proof h'
+        := Integer.Law.multiplication.left.order.strict.monotonicity
           k &m &n (Integer.Law.order.sign.positivity &k) &h.
       leibniz (Integer.Law.multiplication.commutativity k &m),
               (Integer.Law.multiplication.commutativity k &n) in &h'.
@@ -922,8 +924,8 @@ Proof.
         * leibniz &equal in &h.
           ex (Integer.Law.order.strict.irreflexivity (&n * k)%z &h)
             quodlibet.
-        * let proof back :=
-            Integer.Law.multiplication.left.order.strict.monotonicity
+        * let proof back
+            := Integer.Law.multiplication.left.order.strict.monotonicity
               k &n &m (Integer.Law.order.sign.positivity &k) &above.
           leibniz (Integer.Law.multiplication.commutativity k &n),
                   (Integer.Law.multiplication.commutativity k &m) in &back.
@@ -1273,7 +1275,9 @@ Theorem subtraction
   : forall (x : Rational) (y : Rational), (x - y) + y = x.
 Proof.
   intros x y.
-  let proof s : &x - &y = &x + (negate &y) := refl _.
+  let proof s
+    : &x - &y = &x + (negate &y)
+    := refl _.
   leibniz &s in |- *.
   leibniz (addition.associativity &x (negate &y) &y) in |- *.
   leibniz (addition.left.inverse &y) in |- *.
@@ -1766,7 +1770,9 @@ Proof.
   lemma unit : make Nat.One Nat.One = One.
   {
     let proof r := making.retraction One.
-    let proof r : make Nat.One Nat.One = One := &r.
+    let proof r
+      : make Nat.One Nat.One = One
+      := &r.
     ipso r.
   }
 
@@ -2029,8 +2035,8 @@ Proof.
   match &t : Disjunction with | introduction_left less | introduction_right rest end.
   - disj &less, _.
   - match &rest : Disjunction with | introduction_left cross | introduction_right greater end.
-    + ipso (disjoin _, (disjoin (modus aequans (characterisation &x &y), &cross), _)).
-    + ipso (disjoin _, (disjoin _, &greater)).
+    + ipso (_ \disj ((modus aequans (characterisation &x &y), &cross) \disj _)).
+    + ipso (_ \disj (_ \disj &greater)).
 Qed.
 
 End strict. (* Rational.Law.order.strict *)
@@ -2428,12 +2434,12 @@ Proof.
   - intro e.
     match (convert.into.integer x) with | None | Some z end |- t.
     + modus aequans (narrowing.integer.failure x), t |- nd.
-      ipso (disjoin nd, _).
+      ipso (nd \disj _).
     + modus aequans (Integer.Law.narrowing.nat0.failure z), e |- neg.
       modus aequans (narrowing.integer.specification x z), t |- ex.
       leibniz ex, (embedding.introduction z) in |- *.
       simpl numerator in |- *.
-      ipso (disjoin _, neg).
+      ipso (_ \disj neg).
   - intro d.
     match d with | nd | neg end.
     + modus aequans (narrowing.integer.failure x), nd |- t.
@@ -2499,12 +2505,12 @@ Proof.
     | Some z
     end |- t.
     + modus aequans (narrowing.integer.failure x), t |- nd.
-      ipso (disjoin nd, _).
+      ipso (nd \disj _).
     + modus aequans (Integer.Law.narrowing.nat.failure z), e |- nonpositive.
       modus aequans (narrowing.integer.specification x z), t |- ex.
       leibniz ex, (embedding.introduction z) in |- *.
       simpl numerator in |- *.
-      ipso (disjoin _, nonpositive).
+      ipso (_ \disj nonpositive).
   - intro d.
     match d with | nd | nonpositive end.
     + modus aequans (narrowing.integer.failure x), nd |- t.

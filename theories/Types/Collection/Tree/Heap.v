@@ -173,7 +173,7 @@ Proof.
     match &p0 with | pl p1 end.
     match &p1 with | pa pr end.
     simpl in |- *.
-    ipso (conjoin (&IHl &pl), (conjoin (&weaker &a &pa), (&IHr &pr))).
+    ipso ((&IHl &pl) \conj ((&weaker &a &pa) \conj (&IHr &pr))).
 Qed.
 
 End all. (* Tree.Heap.Law.quantification.all *)
@@ -190,7 +190,8 @@ Theorem counting
         + (List.count p (a :: []) + List.count p (convert.into.list r)).
 Proof.
   intros A p l a r k.
-  let proof e : convert.into.list (Node &l &a &r &k)
+  let proof e
+    : convert.into.list (Node &l &a &r &k)
                   = convert.into.list &l ++ (&a :: []) ++ convert.into.list &r
     := Identity.reflexivity _.
   leibniz &e in |- *.
@@ -241,11 +242,11 @@ Proof.
   simpl node in |- *.
   match (Ordered.compare (rank &l) (rank &r)) with | Less | Equal | Greater end.
   - simpl in |- *.
-    ipso (conjoin &pr, (conjoin &pa, &pl)).
+    ipso (&pr \conj (&pa \conj &pl)).
   - simpl in |- *.
-    ipso (conjoin &pl, (conjoin &pa, &pr)).
+    ipso (&pl \conj (&pa \conj &pr)).
   - simpl in |- *.
-    ipso (conjoin &pl, (conjoin &pa, &pr)).
+    ipso (&pl \conj (&pa \conj &pr)).
 Qed.
 
 (* Tree.Heap.Law.construction.counting *)
@@ -287,16 +288,16 @@ Proof.
   match (Ordered.compare (rank &l) (rank &r)) with | Less | Equal | Greater end |- c.
   - modus aequans (Ordered.Law.comparison.strict.specification (rank &l) (rank &r)), &c |- lt.
     simpl in |- *.
-    ipso (conjoin (refl _), (conjoin (disjoin _, &lt), (conjoin &rr, &rl))).
+    ipso ((refl _) \conj ((_ \disj &lt) \conj (&rr \conj &rl))).
   - modus aequans (Ordered.Law.comparison.equality.specification (rank &l) (rank &r)), &c |- e.
     simpl in |- *.
-    ipso (conjoin (refl _), (conjoin (disjoin (symm &e), _), (conjoin &rl, &rr))).
+    ipso ((refl _) \conj (((symm &e) \disj _) \conj (&rl \conj &rr))).
   - let proof t := Ordered.Law.comparison.antisymmetry (rank &r) (rank &l).
     leibniz &c in &t.
     simpl in &t.
     modus aequans (Ordered.Law.comparison.strict.specification (rank &r) (rank &l)), &t |- lt.
     simpl in |- *.
-    ipso (conjoin (refl _), (conjoin (disjoin _, &lt), (conjoin &rl, &rr))).
+    ipso ((refl _) \conj ((_ \disj &lt) \conj (&rl \conj &rr))).
 Qed.
 
 End construction. (* Tree.Heap.Law.construction *)
@@ -382,11 +383,11 @@ Proof.
   simpl node in |- *.
   match (Ordered.compare (rank &l) (rank &r)) with | Less | Equal | Greater end.
   - simpl in |- *.
-    ipso (conjoin &ar, (conjoin &al, (conjoin &sr, &sl))).
+    ipso (&ar \conj (&al \conj (&sr \conj &sl))).
   - simpl in |- *.
-    ipso (conjoin &al, (conjoin &ar, (conjoin &sl, &sr))).
+    ipso (&al \conj (&ar \conj (&sl \conj &sr))).
   - simpl in |- *.
-    ipso (conjoin &al, (conjoin &ar, (conjoin &sl, &sr))).
+    ipso (&al \conj (&ar \conj (&sl \conj &sr))).
 Qed.
 
 End construction. (* Tree.Heap.Min.Law.construction *)
@@ -413,7 +414,7 @@ Proof.
   }
   leibniz <- &am in |- *.
   simpl in |- *.
-  ipso (conjoin &al, (conjoin &aa, &ar)).
+  ipso (&al \conj (&aa \conj &ar)).
 Qed.
 
 End top. (* Tree.Heap.Min.Law.top *)
@@ -541,7 +542,8 @@ Proof.
       match &q2'' with | sl2 sr2 end.
       match (&le &a1 &a2) with | | end |- c.
       * leibniz (merging.left.specification &le &l1 &a1 &r1 &k1 &l2 &a2 &r2 &k2 &c) in |- *.
-        let proof b2 : All (fun (b : &A) . &le &a1 b = true) (Node &l2 &a2 &r2 &k2)
+        let proof b2
+          : All (fun (b : &A) . &le &a1 b = true) (Node &l2 &a2 &r2 &k2)
           := Tree.Heap.Law.quantification.all.monotonicity
               (fun (b : &A) (t : &le &a2 b = true) . &transitive &a1 &a2 b &c t) &m2.
         let proof facto
@@ -557,7 +559,8 @@ Proof.
           + ipso &t.
         }
         leibniz (merging.right.specification &le &l1 &a1 &r1 &k1 &l2 &a2 &r2 &k2 &c) in |- *.
-        let proof b1 : All (fun (b : &A) . &le &a2 b = true) (Node &l1 &a1 &r1 &k1)
+        let proof b1
+          : All (fun (b : &A) . &le &a2 b = true) (Node &l1 &a1 &r1 &k1)
           := Tree.Heap.Law.quantification.all.monotonicity
               (fun (b : &A) (t : &le &a1 b = true) . &transitive &a2 &a1 b &d t) &m1.
         let proof facto
@@ -616,7 +619,8 @@ Proof.
     + leibniz (merging.right.identity &le (Node &l1 &a1 &r1 &k1)) in |- *.
       match (Nat0.Fast.Law.addition.identity (List.count &p (convert.into.list (Node &l1 &a1 &r1 &k1))))
         with | _ z end.
-      let proof e : List.count &p (convert.into.list (@Leaf &A)) = Nat0.Fast.Zero
+      let proof e
+        : List.count &p (convert.into.list (@Leaf &A)) = Nat0.Fast.Zero
         := Identity.reflexivity _.
       leibniz &e, &z in |- *.
       quod idem est.
@@ -701,9 +705,11 @@ Proof.
   intros A le p a h.
   simpl push in |- *.
   leibniz (merging.counting &le &p (node Leaf &a Leaf) &h) in |- *.
-  let proof e : convert.into.list (node Leaf &a Leaf) = &a :: []
+  let proof e
+    : convert.into.list (node Leaf &a Leaf) = &a :: []
     := Identity.reflexivity _.
-  let proof f : &a :: convert.into.list &h = (&a :: []) ++ convert.into.list &h
+  let proof f
+    : &a :: convert.into.list &h = (&a :: []) ++ convert.into.list &h
     := Identity.reflexivity _.
   leibniz &e, &f in |- *.
   leibniz (List.Law.counting.additivity.over.concatenation &p (&a :: []) (convert.into.list &h))
@@ -788,7 +794,8 @@ Proof.
   match (Product.Law.introduction.injectivity &f) with | ba g end.
   leibniz <- &g, <- &ba in |- *.
   leibniz (Tree.Heap.Law.conversion.counting &p &l &b &r &k) in |- *.
-  let proof d : &b :: convert.into.list (merge &le &l &r)
+  let proof d
+    : &b :: convert.into.list (merge &le &l &r)
                   = (&b :: []) ++ convert.into.list (merge &le &l &r)
     := Identity.reflexivity _.
   leibniz &d in |- *.

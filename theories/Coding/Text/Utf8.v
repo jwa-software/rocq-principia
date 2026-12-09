@@ -100,7 +100,7 @@ Definition three := fun (x : Byte) (y : Byte) (z : Byte) .
       | _ => false
       end
   | Byte.introduction 1 1 1 0 _ _ _ _ =>
-      Bool.and (bytes.tail y) (bytes.tail z)
+      (bytes.tail y) \and (bytes.tail z)
   | _ => false
   end.
 
@@ -119,17 +119,17 @@ Definition four := fun (x : Byte) (y : Byte) (z : Byte) (w : Byte) .
   | Byte.introduction 1 1 1 1 0 0 0 0 =>
       match y with
       | Byte.introduction 1 0 0 0 _ _ _ _ => false
-      | Byte.introduction 1 0 _ _ _ _ _ _ => Bool.and (bytes.tail z) (bytes.tail w)
+      | Byte.introduction 1 0 _ _ _ _ _ _ => (bytes.tail z) \and (bytes.tail w)
       | _ => false
       end
   | Byte.introduction 1 1 1 1 0 1 0 0 =>
       match y with
       | Byte.introduction 1 0 0 0 _ _ _ _ =>
-          Bool.and (bytes.tail z) (bytes.tail w)
+          (bytes.tail z) \and (bytes.tail w)
       | _ => false
       end
   | Byte.introduction 1 1 1 1 0 0 _ _ =>
-      Bool.and (bytes.tail y) (Bool.and (bytes.tail z) (bytes.tail w))
+      (bytes.tail y) \and ((bytes.tail z) \and (bytes.tail w))
   | _ => false
   end.
 
@@ -455,9 +455,8 @@ Module bytes := bytes. (* Utf8.test.bytes *)
 (* Utf8.test.digit *)
 (* [Utf8 -> Bool] *)
 Definition digit := fun (c : Utf8) .
-  Bool.and
-    (Bool.negate (less_than c (Utf8.OneByte 0x30%byte I)))
-    (Bool.negate (less_than (Utf8.OneByte 0x39%byte I) c)).
+  (\not (less_than c (Utf8.OneByte 0x30%byte I))) \and
+    (\not (less_than (Utf8.OneByte 0x39%byte I) c)).
 
 (* The letters of the English alphabet, [A] to [Z] in either case; other
  * alphabets have letters of their own.
@@ -468,22 +467,20 @@ Module en. (* Utf8.test.en *)
 (* Utf8.test.en.upper *)
 (* [Utf8 -> Bool] *)
 Definition upper := fun (c : Utf8) .
-  Bool.and
-    (Bool.negate (less_than c (Utf8.OneByte 0x41%byte I)))
-    (Bool.negate (less_than (Utf8.OneByte 0x5a%byte I) c)).
+  (\not (less_than c (Utf8.OneByte 0x41%byte I))) \and
+    (\not (less_than (Utf8.OneByte 0x5a%byte I) c)).
 
 (* The lower case letters [a] to [z], U+0061 to U+007A. *)
 (* Utf8.test.en.lower *)
 (* [Utf8 -> Bool] *)
 Definition lower := fun (c : Utf8) .
-  Bool.and
-    (Bool.negate (less_than c (Utf8.OneByte 0x61%byte I)))
-    (Bool.negate (less_than (Utf8.OneByte 0x7a%byte I) c)).
+  (\not (less_than c (Utf8.OneByte 0x61%byte I))) \and
+    (\not (less_than (Utf8.OneByte 0x7a%byte I) c)).
 
 (* The ASCII letters of either case; no other letter is one of them. *)
 (* Utf8.test.en.letter *)
 (* [Utf8 -> Bool] *)
-Definition letter := fun (c : Utf8) . Bool.or (test.en.upper c) (test.en.lower c).
+Definition letter := fun (c : Utf8) . (test.en.upper c) \or (test.en.lower c).
 
 End en. (* Utf8.test.en *)
 
@@ -493,11 +490,9 @@ End en. (* Utf8.test.en *)
 (* Utf8.test.whitespace *)
 (* [Utf8 -> Bool] *)
 Definition whitespace := fun (c : Utf8) .
-  Bool.or
-    (equal_to c (Utf8.OneByte 0x20%byte I))
-    (Bool.and
-      (Bool.negate (less_than c (Utf8.OneByte 0x09%byte I)))
-      (Bool.negate (less_than (Utf8.OneByte 0x0d%byte I) c))).
+  (equal_to c (Utf8.OneByte 0x20%byte I)) \or
+    ((\not (less_than c (Utf8.OneByte 0x09%byte I))) \and
+      (\not (less_than (Utf8.OneByte 0x0d%byte I) c))).
 
 Module c0. (* Utf8.test.c0 *)
 
@@ -612,8 +607,8 @@ Proof.
       * match &l3 with | Nil | Cons w l4 end.
         --
           simpl convert.from.bytes in &h.
-          let proof k :=
-            Assert.Law.guarding.inversion
+          let proof k
+            := Assert.Law.guarding.inversion
               (test.bytes.three &x &y &z) (Utf8.ThreeBytes &x &y &z) &c &h.
           match &k with | p e end.
           leibniz <- &e in |- *.
@@ -622,8 +617,8 @@ Proof.
           match &l4 with | Nil | Cons v l5 end.
           ++
             simpl convert.from.bytes in &h.
-            let proof k :=
-              Assert.Law.guarding.inversion
+            let proof k
+              := Assert.Law.guarding.inversion
                 (test.bytes.four &x &y &z &w) (Utf8.FourBytes &x &y &z &w) &c &h.
             match &k with | p e end.
             leibniz <- &e in |- *.
@@ -1059,8 +1054,8 @@ Proof.
   match &t : Disjunction with | introduction_left less | introduction_right rest end.
   - disj &less, _.
   - match &rest : Disjunction with | introduction_left equal | introduction_right greater end.
-    + ipso (disjoin _, (disjoin (conversion.u32.injectivity &equal), _)).
-    + ipso (disjoin _, (disjoin _, &greater)).
+    + ipso (_ \disj ((conversion.u32.injectivity &equal) \disj _)).
+    + ipso (_ \disj (_ \disj &greater)).
 Qed.
 
 (* Utf8.Law.order.strict.reflection *)
@@ -1108,12 +1103,12 @@ Module range. (* Utf8.Law.classification.range *)
 (* Utf8.Law.classification.range.specification *)
 Lemma specification
   : forall (low : Utf8) (high : Utf8) (c : Utf8),
-      Bool.and (Ordered.less_than_or_equal_to low c) (Ordered.less_than_or_equal_to c high) = true
+      (Ordered.less_than_or_equal_to low c) \and (Ordered.less_than_or_equal_to c high) = true
       <-> low <= c /\ c <= high.
 Proof.
   intros low high c.
   let proof h := Ordered.Law.order.reflection (lt := LessThan) &c &high.
-  simpl Bool.and in |- *.
+  simpl (\and) in |- *.
   match (Ordered.less_than_or_equal_to &low &c) with | | end |- el.
   - let proof l := Ordered.Law.order.reflection (lt := LessThan) &low &c.
     divide et impera.
@@ -1192,16 +1187,16 @@ Theorem specification
 Proof.
   intros c.
   simpl test.en.letter in |- *.
-  simpl Bool.or in |- *.
+  simpl (\or) in |- *.
   match (test.en.upper &c) with | | end.
   - divide et impera.
     + intro e.
-      ipso (disjoin e, _).
+      ipso (e \disj _).
     + intro d.
       quod idem est.
   - divide et impera.
     + intro e.
-      ipso (disjoin _, e).
+      ipso (_ \disj e).
     + intro d.
       match &d with | e | e end.
       * ex e quodlibet.
@@ -1220,24 +1215,24 @@ Theorem specification
         \/ (Utf8.OneByte 0x09%byte I <= c /\ c <= Utf8.OneByte 0x0d%byte I).
 Proof.
   intros c.
-  let proof r :=
-    classification.range.specification
+  let proof r
+    := classification.range.specification
       (Utf8.OneByte 0x09%byte I) (Utf8.OneByte 0x0d%byte I) &c.
   simpl test.whitespace in |- *.
-  simpl Bool.or in |- *.
+  simpl (\or) in |- *.
   match (equal_to &c (Utf8.OneByte 0x20%byte I)) with | | end |- e.
-  - let proof s :=
-      equality.reflection &c (Utf8.OneByte 0x20%byte I).
+  - let proof s
+      := equality.reflection &c (Utf8.OneByte 0x20%byte I).
     divide et impera.
     + intro t.
-      ipso (disjoin (modus aequans &s, &e), _).
+      ipso ((modus aequans &s, &e) \disj _).
     + intro d.
       quod idem est.
-  - let proof s :=
-      equality.reflection &c (Utf8.OneByte 0x20%byte I).
+  - let proof s
+      := equality.reflection &c (Utf8.OneByte 0x20%byte I).
     divide et impera.
     + intro t.
-      ipso (disjoin _, (modus aequans &r, &t)).
+      ipso (_ \disj (modus aequans &r, &t)).
     + intro d.
       match &d with | q | q end.
       * let proof t := modus aequans &s, &q.
@@ -1252,7 +1247,7 @@ End whitespace. (* Utf8.Law.classification.whitespace *)
  * between [a] and [Z], and [Z] comes before [a].
  *)
 (* Utf8.Law.classification.exclusion *)
-Theorem exclusion : forall (c : Utf8), Bool.and (test.en.upper c) (test.en.lower c) = false.
+Theorem exclusion : forall (c : Utf8), (test.en.upper c) \and (test.en.lower c) = false.
 Proof.
   intros c.
   match (test.en.upper &c) with | | end |- u.
@@ -1261,12 +1256,12 @@ Proof.
       let proof t := modus aequans (classification.lower.specification &c), &l.
       match &s with | _ high end.
       match &t with | low _ end.
-      let proof b :=
-        Closure.Reflexive.Law.transitivity
+      let proof b
+        := Closure.Reflexive.Law.transitivity
           (R := LessThan)
           (Utf8.OneByte 0x61%byte I) &c (Utf8.OneByte 0x5a%byte I) &low &high.
-      let proof r :=
-        Ordered.Law.order.reflection
+      let proof r
+        := Ordered.Law.order.reflection
           (lt := LessThan)
           (Utf8.OneByte 0x61%byte I) (Utf8.OneByte 0x5a%byte I).
       let proof f := modus aequans &r, &b.
@@ -1357,7 +1352,7 @@ Proof.
   intros c h.
   let proof x := classification.exclusion &c.
   leibniz &h in &x.
-  match (Bool.Law.conjunction.identity (test.en.lower &c)) with | l _ end.
+  match (Bool.Law.AND.identity (test.en.lower &c)) with | l _ end.
   leibniz &l in &x.
   leibniz (casing.en.upper.absorption &c) in |- *.
   ipso (casing.en.upper.invariance &c &x).
@@ -1443,7 +1438,7 @@ Proof.
   intros c h.
   let proof x := classification.exclusion &c.
   leibniz &h in &x.
-  match (Bool.Law.conjunction.identity (test.en.upper &c)) with | _ r end.
+  match (Bool.Law.AND.identity (test.en.upper &c)) with | _ r end.
   leibniz &r in &x.
   leibniz (casing.en.lower.absorption &c) in |- *.
   ipso (casing.en.lower.invariance &c &x).
@@ -2420,8 +2415,8 @@ Proof.
   end.
   - disj &less, _.
   - match &rest : Disjunction with | introduction_left same | introduction_right greater end.
-    + disj _, (disjoin (congru Utf8.String.introduction, &same), _).
-    + disj _, (disjoin _, &greater).
+    + disj _, ((congru Utf8.String.introduction, &same) \disj _).
+    + disj _, (_ \disj &greater).
 Qed.
 
 (* Utf8.String.Law.order.strict.reflection *)

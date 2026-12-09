@@ -171,7 +171,7 @@ Proof.
       leibniz (Nat0.Law.multiplication.left.identity (Nat0.Positive &k)) in |- *.
       ipso &split.
     }
-    match (Nat0.Law.division.uniqueness _ _ _ _ (conjoin &sum, &small)) with | _ rest end.
+    match (Nat0.Law.division.uniqueness _ _ _ _ (&sum \conj &small)) with | _ rest end.
     leibniz &rest in |- *.
     ipso &split.
   }
@@ -305,7 +305,7 @@ Proof.
       leibniz (Nat0.Law.multiplication.left.identity (Nat0.Positive &k)) in |- *.
       ipso (Nat0.Law.addition.left.cancellation &whole).
     }
-    match (Nat0.Law.division.uniqueness _ _ _ _ (conjoin &sum, &rest)) with | _ remainder end.
+    match (Nat0.Law.division.uniqueness _ _ _ _ (&sum \conj &rest)) with | _ remainder end.
     leibniz &remainder in |- *.
     ipso &near.
   }
@@ -551,7 +551,8 @@ Module subtraction. (* Modular.Law.arithmetic.subtraction *)
 Theorem specification : forall (x : W.T) (y : W.T), x - y = x + (- y).
 Proof.
   intros x y.
-  let proof shifted : ((&x - &y) + &y) + (- &y) = &x + (- &y)
+  let proof shifted
+    : ((&x - &y) + &y) + (- &y) = &x + (- &y)
     := congru (fun (z : W.T) . z + (- &y)), (addition.inversion.subtraction &x &y).
   match (addition.inverse &y) with | _ r end.
   match (addition.identity (&x - &y)) with | _ i end.

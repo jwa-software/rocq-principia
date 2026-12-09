@@ -14,8 +14,6 @@ From Principia Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
 
-Local Open Scope principia_bool_scope.
-
 Module Interval. (* Interval *)
 
 (* The values between an [inferior] and a [superior] end, in the order of [A]. No end holds
@@ -120,7 +118,7 @@ Definition member
   := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
       (x : A) (i : Interval A) .
   Interval.Endpoint.test.inferior (inferior i) x
-  && Interval.Endpoint.test.superior (superior i) x.
+  \and Interval.Endpoint.test.superior (superior i) x.
 
 End test. (* Interval.test *)
 

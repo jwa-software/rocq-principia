@@ -178,7 +178,9 @@ Proof.
     match &q with | NegativeInfinity | Finite b | PositiveInfinity end;
     simpl in |- *;
     try? [divide et impera; intro e; quod idem est | divide et impera; intro e; ex &e quodlibet].
-  let proof r : Comparable.equal_to &a &b = true <-> &a = &b := Comparable.reflection &a &b.
+  let proof r
+    : Comparable.equal_to &a &b = true <-> &a = &b
+    := Comparable.reflection &a &b.
   divide et impera.
   - intro e.
     leibniz (modus aequans &r, &e) in |- *.
@@ -252,11 +254,11 @@ Proof.
   intros A E lt O p q.
   match &p with | NegativeInfinity | Finite a | PositiveInfinity end.
   - match &q with | NegativeInfinity | Finite b | PositiveInfinity end.
-    + ipso (disjoin _, (disjoin (refl -inf), _)).
+    + ipso (_ \disj ((refl -inf) \disj _)).
     + disj I, _.
     + disj I, _.
   - match &q with | NegativeInfinity | Finite b | PositiveInfinity end.
-    + ipso (disjoin _, (disjoin _, I)).
+    + ipso (_ \disj (_ \disj I)).
     + match (Ordered.trichotomy &a &b) : Disjunction with
       | introduction_left l | introduction_right rest
       end.
@@ -264,13 +266,13 @@ Proof.
       * match &rest : Disjunction with | introduction_left e | introduction_right g end.
         --
           leibniz &e in |- *.
-          ipso (disjoin _, (disjoin (refl (Finite &b)), _)).
-        -- ipso (disjoin _, (disjoin _, &g)).
+          ipso (_ \disj ((refl (Finite &b)) \disj _)).
+        -- ipso (_ \disj (_ \disj &g)).
     + disj I, _.
   - match &q with | NegativeInfinity | Finite b | PositiveInfinity end.
-    + ipso (disjoin _, (disjoin _, I)).
-    + ipso (disjoin _, (disjoin _, I)).
-    + ipso (disjoin _, (disjoin (refl +inf), _)).
+    + ipso (_ \disj (_ \disj I)).
+    + ipso (_ \disj (_ \disj I)).
+    + ipso (_ \disj ((refl +inf) \disj _)).
 Qed.
 
 End strict. (* Extended.Law.order.strict *)
@@ -487,7 +489,7 @@ Instance Extended_min_monoid
     ({| Monoid.semigroup := Ordered_min_semigroup
       ; Monoid.identity :=
           fun (e : Extended A) .
-            conjoin (Extended.Law.minimum.left.identity e),
+            (Extended.Law.minimum.left.identity e) \conj
               (Extended.Law.minimum.right.identity e) |}).
 
 (* [-inf] is the identity of [max]. *)
@@ -499,7 +501,7 @@ Instance Extended_max_monoid
     ({| Monoid.semigroup := Ordered_max_semigroup
       ; Monoid.identity :=
           fun (e : Extended A) .
-            conjoin (Extended.Law.maximum.left.identity e),
+            (Extended.Law.maximum.left.identity e) \conj
               (Extended.Law.maximum.right.identity e) |}).
 
 (* [-inf] annihilates under [min]. *)

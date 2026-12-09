@@ -287,7 +287,7 @@ Theorem equality
           (convert.into.bytes Endian.Big x) (convert.into.bytes Endian.Big y).
 Proof.
   intros x y.
-  match (Bool.Law.conjunction.identity (Byte.equal_to &x &y)) with | _ right end.
+  match (Bool.Law.AND.identity (Byte.equal_to &x &y)) with | _ right end.
   ipso &right.
 Qed.
 
@@ -355,7 +355,7 @@ Proof.
     }
     match
       (Nat0.Law.division.uniqueness &w Nat.One &w Nat0.Zero
-        (conjoin &sum, (Nat0.Law.positive.order.positivity Nat.One)))
+        (&sum \conj (Nat0.Law.positive.order.positivity Nat.One)))
       with | _ rest end.
     ipso &rest.
   }

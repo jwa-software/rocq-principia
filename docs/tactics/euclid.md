@@ -155,9 +155,11 @@ A formula that contains one of the relations of a chain stands in parentheses. T
 **Inside a term, the chain is a proof of what it states.**
 
 ```
-  let proof l : &a < &c := euclid &a
-    < &b   per &h
-    < &c   per &k.
+  let proof l
+    : &a < &c
+    := euclid &a
+      < &b   per &h
+      < &c   per &k.
 ```
 
 ```
@@ -239,4 +241,4 @@ The header of [`theories/Core/Tactic/EUCLID.v`](../../theories/Core/Tactic/EUCLI
 
 ---
 
-*Last revision: 2026-12-08*
+*Last revision: 2026-12-09*

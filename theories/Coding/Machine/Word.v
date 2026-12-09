@@ -846,7 +846,7 @@ Proof.
     leibniz (Nat0.Law.shifting.left.multiplication &w &t), <- &s in |- *.
     match
       (Nat0.Law.division.uniqueness (&w * Nat0.Positive &u)%n0 &u &w Nat0.Zero
-        (conjoin (Nat0.Law.addition.right.identity (&w * Nat0.Positive &u)%n0),
+        ((Nat0.Law.addition.right.identity (&w * Nat0.Positive &u)%n0) \conj
           (Nat0.Law.positive.order.positivity &u)))
       with | _ rest end.
     ipso &rest.
@@ -866,7 +866,7 @@ Proof.
     match
       (Nat0.Law.division.uniqueness
         (Nat0.shift.left Nat0.Zero (Nat0.Fast.convert.into.nat0 &j)) &u Nat0.Zero Nat0.Zero
-        (conjoin (Identity.reflexivity _), (Nat0.Law.positive.order.positivity &u)))
+        ((Identity.reflexivity _) \conj (Nat0.Law.positive.order.positivity &u)))
       with | _ rest end.
     ipso &rest.
   }
@@ -1043,7 +1043,7 @@ Proof.
     leibniz &s in &bound.
     match
       (Nat0.Law.division.uniqueness &w &d Nat0.Zero &w
-        (conjoin (Nat0.Law.addition.left.identity &w), &bound))
+        ((Nat0.Law.addition.left.identity &w) \conj &bound))
       with | quotient _ end.
     ipso &quotient.
   }

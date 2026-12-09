@@ -126,7 +126,7 @@ Theorem normality : forall (v1 : Kleene3) (v2 : Kleene3), v1 && ! v1 <= v2 || ! 
 Proof.
   intros v1 v2.
   match &v1 with | | | end; match &v2 with | | | end; simpl (_ <= _) in |- *;
-    simpl in |- *; try [ipso (disjoin _, I) | ipso (disjoin (refl Kleene3.unknown), _)].
+    simpl in |- *; try [ipso (_ \disj I) | ipso ((refl Kleene3.unknown) \disj _)].
 Qed.
 
 End negation. (* Kleene3.Weak.Law.negation *)
@@ -251,7 +251,7 @@ Proof.
   divide et impera.
   - intro e.
     match &v1 with | | | end; match &v2 with | | | end;
-      try [ex &e quodlibet | ipso (conjoin (refl Kleene3.true), (refl Kleene3.true))].
+      try [ex &e quodlibet | ipso ((refl Kleene3.true) \conj (refl Kleene3.true))].
   - intro h.
     match &h with | e1 e2 end.
     leibniz &e1, &e2 in |- *.
@@ -272,10 +272,10 @@ Proof.
   - intro e.
     match &v1 with | | | end.
     + match &v2 with | | | end;
-        try [ex &e quodlibet | ipso (disjoin _, (refl Kleene3.unknown))].
-    + ipso (disjoin (refl Kleene3.unknown), _).
+        try [ex &e quodlibet | ipso (_ \disj (refl Kleene3.unknown))].
+    + ipso ((refl Kleene3.unknown) \disj _).
     + match &v2 with | | | end;
-        try [ex &e quodlibet | ipso (disjoin _, (refl Kleene3.unknown))].
+        try [ex &e quodlibet | ipso (_ \disj (refl Kleene3.unknown))].
   - intro h.
     match &h with | e | e end; leibniz &e in |- *.
     + quod idem est.
@@ -406,7 +406,7 @@ Proof.
   divide et impera.
   - intro e.
     match &v1 with | | | end; match &v2 with | | | end;
-      try [ex &e quodlibet | ipso (conjoin (refl Kleene3.false), (refl Kleene3.false))].
+      try [ex &e quodlibet | ipso ((refl Kleene3.false) \conj (refl Kleene3.false))].
   - intro h.
     match &h with | e1 e2 end.
     leibniz &e1, &e2 in |- *.
@@ -427,10 +427,10 @@ Proof.
   - intro e.
     match &v1 with | | | end.
     + match &v2 with | | | end;
-        try [ex &e quodlibet | ipso (disjoin _, (refl Kleene3.unknown))].
-    + ipso (disjoin (refl Kleene3.unknown), _).
+        try [ex &e quodlibet | ipso (_ \disj (refl Kleene3.unknown))].
+    + ipso ((refl Kleene3.unknown) \disj _).
     + match &v2 with | | | end;
-        try [ex &e quodlibet | ipso (disjoin _, (refl Kleene3.unknown))].
+        try [ex &e quodlibet | ipso (_ \disj (refl Kleene3.unknown))].
   - intro h.
     match &h with | e | e end; leibniz &e in |- *.
     + quod idem est.
@@ -458,7 +458,7 @@ Module conversion. (* Kleene3.Weak.Law.conversion *)
 (* Kleene3.Weak.Law.conversion.conjunction *)
 Theorem conjunction
   : forall (b1 : Bool) (b2 : Bool),
-      Kleene3.convert.from.bool (Bool.and b1 b2)
+      Kleene3.convert.from.bool (b1 \and b2)
       = Kleene3.convert.from.bool b1 && Kleene3.convert.from.bool b2.
 Proof.
   intros b1 b2.
@@ -468,7 +468,7 @@ Qed.
 (* Kleene3.Weak.Law.conversion.disjunction *)
 Theorem disjunction
   : forall (b1 : Bool) (b2 : Bool),
-      Kleene3.convert.from.bool (Bool.or b1 b2)
+      Kleene3.convert.from.bool (b1 \or b2)
       = Kleene3.convert.from.bool b1 || Kleene3.convert.from.bool b2.
 Proof.
   intros b1 b2.
@@ -478,7 +478,7 @@ Qed.
 (* Kleene3.Weak.Law.conversion.implication *)
 Theorem implication
   : forall (b1 : Bool) (b2 : Bool),
-      Kleene3.convert.from.bool (Bool.or (Bool.negate b1) b2)
+      Kleene3.convert.from.bool ((\not b1) \or b2)
       = implies (Kleene3.convert.from.bool b1) (Kleene3.convert.from.bool b2).
 Proof.
   intros b1 b2.
@@ -494,7 +494,7 @@ Module truth. (* Kleene3.Weak.Law.testing.truth *)
 (* Kleene3.Weak.Law.testing.truth.conjunction *)
 Theorem conjunction
   : forall (v1 : Kleene3) (v2 : Kleene3),
-      Kleene3.test.true (v1 && v2) = Bool.and (Kleene3.test.true v1) (Kleene3.test.true v2).
+      Kleene3.test.true (v1 && v2) = (Kleene3.test.true v1) \and (Kleene3.test.true v2).
 Proof.
   intros v1 v2.
   match &v1 with | | | end; match &v2 with | | | end; quod idem est.
@@ -508,7 +508,7 @@ Module falsity. (* Kleene3.Weak.Law.testing.falsity *)
 Theorem disjunction
   : forall (v1 : Kleene3) (v2 : Kleene3),
       Kleene3.test.not.false (v1 || v2)
-      = Bool.or (Kleene3.test.not.false v1) (Kleene3.test.not.false v2).
+      = (Kleene3.test.not.false v1) \or (Kleene3.test.not.false v2).
 Proof.
   intros v1 v2.
   match &v1 with | | | end; match &v2 with | | | end; quod idem est.
@@ -531,13 +531,13 @@ Proof.
   simpl (_ [= _) in &h1, &h2 |- *.
   match &h1 with | a1 | e1 end; match &h2 with | a2 | e2 end.
   - leibniz &a1 in |- *.
-    ipso (disjoin (refl Kleene3.unknown), _).
+    ipso ((refl Kleene3.unknown) \disj _).
   - leibniz &a1 in |- *.
-    ipso (disjoin (refl Kleene3.unknown), _).
+    ipso ((refl Kleene3.unknown) \disj _).
   - leibniz &a2 in |- *.
-    match &v1 with | | | end; ipso (disjoin (refl Kleene3.unknown), _).
+    match &v1 with | | | end; ipso ((refl Kleene3.unknown) \disj _).
   - leibniz &e1, &e2 in |- *.
-    ipso (disjoin _, (refl (&v1' && &v2'))).
+    ipso (_ \disj (refl (&v1' && &v2'))).
 Qed.
 
 (* Kleene3.Weak.Law.information.monotonicity.disjunction *)
@@ -549,13 +549,13 @@ Proof.
   simpl (_ [= _) in &h1, &h2 |- *.
   match &h1 with | a1 | e1 end; match &h2 with | a2 | e2 end.
   - leibniz &a1 in |- *.
-    ipso (disjoin (refl Kleene3.unknown), _).
+    ipso ((refl Kleene3.unknown) \disj _).
   - leibniz &a1 in |- *.
-    ipso (disjoin (refl Kleene3.unknown), _).
+    ipso ((refl Kleene3.unknown) \disj _).
   - leibniz &a2 in |- *.
-    match &v1 with | | | end; ipso (disjoin (refl Kleene3.unknown), _).
+    match &v1 with | | | end; ipso ((refl Kleene3.unknown) \disj _).
   - leibniz &e1, &e2 in |- *.
-    ipso (disjoin _, (refl (&v1' || &v2'))).
+    ipso (_ \disj (refl (&v1' || &v2'))).
 Qed.
 
 (* Kleene3.Weak.Law.information.monotonicity.implication *)
@@ -583,7 +583,7 @@ Proof.
   intros v1 v2.
   simpl (_ [= _) in |- *.
   match &v1 with | | | end; match &v2 with | | | end;
-    try [ipso (disjoin (refl Kleene3.unknown), _) | ipso (disjoin _, (refl _))].
+    try [ipso ((refl Kleene3.unknown) \disj _) | ipso (_ \disj (refl _))].
 Qed.
 
 (* Kleene3.Weak.Law.information.approximation.disjunction *)
@@ -593,7 +593,7 @@ Proof.
   intros v1 v2.
   simpl (_ [= _) in |- *.
   match &v1 with | | | end; match &v2 with | | | end;
-    try [ipso (disjoin (refl Kleene3.unknown), _) | ipso (disjoin _, (refl _))].
+    try [ipso ((refl Kleene3.unknown) \disj _) | ipso (_ \disj (refl _))].
 Qed.
 
 (* Kleene3.Weak.Law.information.approximation.implication *)
@@ -603,7 +603,7 @@ Proof.
   intros v1 v2.
   simpl (_ [= _) in |- *.
   match &v1 with | | | end; match &v2 with | | | end;
-    try [ipso (disjoin (refl Kleene3.unknown), _) | ipso (disjoin _, (refl _))].
+    try [ipso ((refl Kleene3.unknown) \disj _) | ipso (_ \disj (refl _))].
 Qed.
 
 End approximation. (* Kleene3.Weak.Law.information.approximation *)
@@ -628,10 +628,10 @@ Proof.
     divide et impera.
     + intro e.
       match (modus aequans &c, &e) with | a b end.
-      ipso (conjoin &a, (modus aequans &IH, &b)).
+      ipso (&a \conj (modus aequans &IH, &b)).
     + intro h.
       match &h with | a b end.
-      ipso (modus aequans &c, (conjoin &a, (modus aequans &IH, &b))).
+      ipso (modus aequans &c, (&a \conj (modus aequans &IH, &b))).
 Qed.
 
 End truth. (* Kleene3.Weak.Law.all.truth *)
@@ -654,11 +654,11 @@ Proof.
     + intro e.
       match (modus aequans &c, &e) with | a | b end.
       * disj &a, _.
-      * ipso (disjoin _, (modus aequans &IH, &b)).
+      * ipso (_ \disj (modus aequans &IH, &b)).
     + intro h.
       match &h with | a | b end.
-      * ipso (modus aequans &c, (disjoin &a, _)).
-      * ipso (modus aequans &c, (disjoin _, (modus aequans &IH, &b))).
+      * ipso (modus aequans &c, (&a \disj _)).
+      * ipso (modus aequans &c, (_ \disj (modus aequans &IH, &b))).
 Qed.
 
 End unknown. (* Kleene3.Weak.Law.all.unknown *)
@@ -672,8 +672,9 @@ Theorem concatenation
   : forall (l1 : List Kleene3) (l2 : List Kleene3), all (l1 ++ l2) = all l1 && all l2.
 Proof.
   intros l1 l2.
-  let proof m : Monoid and Kleene3.true :=
-    {| Monoid.semigroup := {| Semi.Group.associativity := {| Associative.associativity := conjunction.associativity |} |}
+  let proof m
+    : Monoid and Kleene3.true
+    := {| Monoid.semigroup := {| Semi.Group.associativity := {| Associative.associativity := conjunction.associativity |} |}
      ; Monoid.identity  := conjunction.identity |}.
   ipso (List.Law.summation.concatenation (M := &m) (fun (v : Kleene3) . v) &l1 &l2).
 Qed.
@@ -700,14 +701,14 @@ End De. (* Kleene3.Weak.Law.all.De *)
 (* Kleene3.Weak.Law.all.conversion *)
 Theorem conversion
   : forall (l : List Bool),
-      Kleene3.convert.from.bool (List.summation Bool.and Bool.true (fun (b : Bool) . b) l)
+      Kleene3.convert.from.bool (List.summation (\and) Bool.true (fun (b : Bool) . b) l)
       = all (List.map Kleene3.convert.from.bool l).
 Proof.
   intros l.
   match &l with | | b l' by IH end per List.induction.
   - quod idem est.
-  - let proof c :=
-      conversion.conjunction &b (List.summation Bool.and Bool.true (fun (b : Bool) . b) &l').
+  - let proof c
+      := conversion.conjunction &b (List.summation (\and) Bool.true (fun (b : Bool) . b) &l').
     leibniz &IH in &c.
     ipso &c.
 Qed.
@@ -750,10 +751,10 @@ Proof.
     divide et impera.
     + intro e.
       match (modus aequans &c, &e) with | a b end.
-      ipso (conjoin &a, (modus aequans &IH, &b)).
+      ipso (&a \conj (modus aequans &IH, &b)).
     + intro h.
       match &h with | a b end.
-      ipso (modus aequans &c, (conjoin &a, (modus aequans &IH, &b))).
+      ipso (modus aequans &c, (&a \conj (modus aequans &IH, &b))).
 Qed.
 
 End falsity. (* Kleene3.Weak.Law.any.falsity *)
@@ -776,11 +777,11 @@ Proof.
     + intro e.
       match (modus aequans &c, &e) with | a | b end.
       * disj &a, _.
-      * ipso (disjoin _, (modus aequans &IH, &b)).
+      * ipso (_ \disj (modus aequans &IH, &b)).
     + intro h.
       match &h with | a | b end.
-      * ipso (modus aequans &c, (disjoin &a, _)).
-      * ipso (modus aequans &c, (disjoin _, (modus aequans &IH, &b))).
+      * ipso (modus aequans &c, (&a \disj _)).
+      * ipso (modus aequans &c, (_ \disj (modus aequans &IH, &b))).
 Qed.
 
 End unknown. (* Kleene3.Weak.Law.any.unknown *)
@@ -794,8 +795,9 @@ Theorem concatenation
   : forall (l1 : List Kleene3) (l2 : List Kleene3), any (l1 ++ l2) = any l1 || any l2.
 Proof.
   intros l1 l2.
-  let proof m : Monoid or Kleene3.false :=
-    {| Monoid.semigroup := {| Semi.Group.associativity := {| Associative.associativity := disjunction.associativity |} |}
+  let proof m
+    : Monoid or Kleene3.false
+    := {| Monoid.semigroup := {| Semi.Group.associativity := {| Associative.associativity := disjunction.associativity |} |}
      ; Monoid.identity  := disjunction.identity |}.
   ipso (List.Law.summation.concatenation (M := &m) (fun (v : Kleene3) . v) &l1 &l2).
 Qed.
@@ -822,14 +824,14 @@ End De. (* Kleene3.Weak.Law.any.De *)
 (* Kleene3.Weak.Law.any.conversion *)
 Theorem conversion
   : forall (l : List Bool),
-      Kleene3.convert.from.bool (List.summation Bool.or Bool.false (fun (b : Bool) . b) l)
+      Kleene3.convert.from.bool (List.summation (\or) Bool.false (fun (b : Bool) . b) l)
       = any (List.map Kleene3.convert.from.bool l).
 Proof.
   intros l.
   match &l with | | b l' by IH end per List.induction.
   - quod idem est.
-  - let proof c :=
-      conversion.disjunction &b (List.summation Bool.or Bool.false (fun (b : Bool) . b) &l').
+  - let proof c
+      := conversion.disjunction &b (List.summation (\or) Bool.false (fun (b : Bool) . b) &l').
     leibniz &IH in &c.
     ipso &c.
 Qed.

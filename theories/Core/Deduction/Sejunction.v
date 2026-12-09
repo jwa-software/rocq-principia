@@ -33,10 +33,14 @@ Abbreviation Sejunction := T.
 Notation "A _\/_ B" := (Sejunction A B)
   : principia_type_scope.
 
-(* [sejoin a, nb] : [A _\/_ B] from [a : A] and [nb : ~ B], and [sejoin na, b]
- * from [na : ~ A] and [b : B]: the types of the two decide the side.
+(* [A _\/_ B] spelled by name. *)
+Notation "A \Sejunction B" := (Sejunction A B) (only parsing)
+  : principia_type_scope.
+
+(* [a \sej nb] : [A _\/_ B] from [a : A] and [nb : ~ B], and [na \sej b] from
+ * [na : ~ A] and [b : B]: the types of the two decide the side.
  *)
-Notation "'sejoin' a , b"
+Notation "a \sej b"
     := (ltac2:(Control.once_plus
                 (fun () => Control.refine (fun () =>
                     constr:(Sejunction.introduction_left $preterm:a $preterm:b)))
@@ -45,9 +49,10 @@ Notation "'sejoin' a , b"
                       constr:(Sejunction.introduction_right $preterm:a $preterm:b)))
                     (fun _ => Control.zero (Tactic_failure (Some (Message.concat
                       (Message.of_string
-                          "sejoin: give a proof of one side and a refutation of the other,")
-                      (Message.of_string " as in sejoin a, nb or sejoin na, b"))))))))
-  (only parsing).
+                          "\sej: give a proof of one side and a refutation of the other,")
+                      (Message.of_string " as in a \sej nb or na \sej b"))))))))
+  (only parsing)
+  : principia_type_scope.
 
 Module Law. (* Sejunction.Law *)
 
@@ -63,8 +68,8 @@ Proof.
    * - one with [na : ~ A] and [b : B].
    *)
   match h with | a nb | na b end.
-  - ipso (sejoin nb, a).
-  - ipso (sejoin b, na).
+  - ipso (nb \sej a).
+  - ipso (b \sej na).
 Qed.
 
 Module decomposition. (* Sejunction.Law.decomposition *)
@@ -82,14 +87,14 @@ Proof.
   divide et impera.
   - intro h.
     match h with | a nb | na b end.
-    + ipso (disjoin (abjoin a, nb), _).
-    + ipso (disjoin _, (abjoin b, na)).
+    + ipso ((a \abj nb) \disj _).
+    + ipso (_ \disj (b \abj na)).
   - intro h.
     match h with | ab | ba end.
     + match ab with | a nb end.
-      ipso (sejoin a, nb).
+      ipso (a \sej nb).
     + match ba with | b na end.
-      ipso (sejoin na, b).
+      ipso (na \sej b).
 Qed.
 
 End into. (* Sejunction.Law.decomposition.into *)
@@ -107,12 +112,12 @@ Proof.
   divide et impera.
   - intro h.
     match h with | a nb | na b end; divide et impera.
-    + ipso (disjoin a, _).
+    + ipso (a \disj _).
     + simpl (~ _) in nb |- *.
       intro ab.
       match ab with | _ b end.
       ipso (nb b).
-    + ipso (disjoin _, b).
+    + ipso (_ \disj b).
     + simpl (~ _) in na |- *.
       intro ab.
       match ab with | a _ end.
@@ -121,10 +126,14 @@ Proof.
     match h with | ab nab end.
     simpl (~ _) in nab.
     match ab with | a | b end.
-    + let proof nb : ~ B := fun (b : B) . nab (conjoin a, b).
-      ipso (sejoin a, nb).
-    + let proof na : ~ A := fun (a : A) . nab (conjoin a, b).
-      ipso (sejoin na, b).
+    + let proof nb
+        : ~ B
+        := fun (b : B) . nab (a \conj b).
+      ipso (a \sej nb).
+    + let proof na
+        : ~ A
+        := fun (a : A) . nab (a \conj b).
+      ipso (na \sej b).
 Qed.
 
 (* Sejunction.Law.congruence *)
@@ -139,15 +148,23 @@ Proof.
   match eb with | b12 b21 end.
   divide et impera; intro h.
   - match h with | a1 nb1 | na1 b1 end.
-    + let proof nb2 : ~ B2 := fun (b2 : B2) . nb1 (b21 b2).
-      ipso (sejoin (a12 a1), nb2).
-    + let proof na2 : ~ A2 := fun (a2 : A2) . na1 (a21 a2).
-      ipso (sejoin na2, (b12 b1)).
+    + let proof nb2
+        : ~ B2
+        := fun (b2 : B2) . nb1 (b21 b2).
+      ipso ((a12 a1) \sej nb2).
+    + let proof na2
+        : ~ A2
+        := fun (a2 : A2) . na1 (a21 a2).
+      ipso (na2 \sej (b12 b1)).
   - match h with | a2 nb2 | na2 b2 end.
-    + let proof nb1 : ~ B1 := fun (b1 : B1) . nb2 (b12 b1).
-      ipso (sejoin (a21 a2), nb1).
-    + let proof na1 : ~ A1 := fun (a1 : A1) . na2 (a12 a1).
-      ipso (sejoin na1, (b21 b2)).
+    + let proof nb1
+        : ~ B1
+        := fun (b1 : B1) . nb2 (b12 b1).
+      ipso ((a21 a2) \sej nb1).
+    + let proof na1
+        : ~ A1
+        := fun (a1 : A1) . na2 (a12 a1).
+      ipso (na1 \sej (b21 b2)).
 Qed.
 
 Module weakening. (* Sejunction.Law.weakening *)
@@ -162,8 +179,8 @@ Proof.
   intros A B.
   intro h.
   match h with | a nb | na b end.
-  - ipso (disjoin a, _).
-  - ipso (disjoin _, b).
+  - ipso (a \disj _).
+  - ipso (_ \disj b).
 Qed.
 
 End to. (* Sejunction.Law.weakening.to *)
@@ -219,7 +236,7 @@ End Sejunction. (* Sejunction *)
 
 Abbreviation Sejunction := Sejunction.T.
 
-(* Makes [_\/_] and [sejoin], declared in [Module Sejunction], usable in
+(* Makes [_\/_] and [\sej], declared in [Module Sejunction], usable in
  * every file that imports this one.
  *)
 Export (notations) Sejunction.

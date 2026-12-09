@@ -31,7 +31,7 @@ A term of the lambda calculus is a variable, an application `f u`, or an abstrac
 
 ## Notations
 
-A term can be written between `lambda<{` and `}>` with indices, as in the middle column above, with no space between `lambda` and `<{`. Each row is one form:
+A term can be written between `\lambda<{` and `}>` with indices, as in the middle column above, with no space between `lambda` and `<{`. Each row is one form:
 
 | Notation | Textbook | `Lambda` |
 |:---|:---|:---|
@@ -48,7 +48,7 @@ The combinator `fun x . fun y . fun z . x z (y z)` with the notation and with th
 From Principia Require Import Language.All.
 
 Example s_combinator
-  : lambda<{ lambda . lambda . lambda . 2 0 (1 0) }>
+  : \lambda<{ lambda . lambda . lambda . 2 0 (1 0) }>
     = Lambda.Abstraction
         (Lambda.Abstraction
           (Lambda.Abstraction
@@ -109,8 +109,8 @@ A term computes by contracting a redex, an abstraction applied to an argument: `
 ```
 From Principia Require Import Language.All.
 
-Compute Lambda.develop lambda<{ (lambda . 0) ((lambda . 0) 0) }>.
-(* lambda<{ 0 }> *)
+Compute Lambda.develop \lambda<{ (lambda . 0) ((lambda . 0) 0) }>.
+(* \lambda<{ 0 }> *)
 ```
 
 The term is `(fun x . x) ((fun y . y) z)`, with `z` the free variable `0`. It has two redexes, and `develop` contracts both.
@@ -127,13 +127,13 @@ So the order in which a term is computed never decides where it can still go. A 
 
 ## Types
 
-A simple type is a base type or the type of a function. `Lambda.Simple.Base n` is the base type numbered `n`, and `Lambda.Simple.Arrow a b` is the type of a function from `a` to `b`. A type can be written between `simple<{` and `}>`, each base type as its number, and `->` groups to the right as in the textbook. With `o` for the base type `0`:
+A simple type is a base type or the type of a function. `Lambda.Simple.Base n` is the base type numbered `n`, and `Lambda.Simple.Arrow a b` is the type of a function from `a` to `b`. A type can be written between `\simple<{` and `}>`, each base type as its number, and `->` groups to the right as in the textbook. With `o` for the base type `0`:
 
 | Textbook | Notation | `Lambda.Simple` |
 |:---|:---|:---|
-| `o` | `simple<{ 0 }>` | `Base 0` |
-| `o -> o` | `simple<{ 0 -> 0 }>` | `Arrow (Base 0) (Base 0)` |
-| `(o -> o) -> o -> o` | `simple<{ (0 -> 0) -> 0 -> 0 }>` | `Arrow (Arrow (Base 0) (Base 0)) (Arrow (Base 0) (Base 0))` |
+| `o` | `\simple<{ 0 }>` | `Base 0` |
+| `o -> o` | `\simple<{ 0 -> 0 }>` | `Arrow (Base 0) (Base 0)` |
+| `(o -> o) -> o -> o` | `\simple<{ (0 -> 0) -> 0 -> 0 }>` | `Arrow (Arrow (Base 0) (Base 0)) (Arrow (Base 0) (Base 0))` |
 
 A term does not carry its type. `Lambda.Simple.Typing c t a` says that the term `t` has the type `a`. The context `c : Lambda.Simple.Context` gives the type of each free index, or `None` for an index without one. `Typing` has three rules:
 
@@ -147,7 +147,7 @@ A term does not carry its type. `Lambda.Simple.Typing c t a` says that the term 
 From Principia Require Import Language.All.
 
 Example identity
-  : Lambda.Simple.Typing (fun (n : Nat0) . None) lambda<{ lambda . 0 }> simple<{ 0 -> 0 }>
+  : Lambda.Simple.Typing (fun (n : Nat0) . None) \lambda<{ lambda . 0 }> \simple<{ 0 -> 0 }>
   := Lambda.Simple.Typing.abstraction _ _ _ _
        (Lambda.Simple.Typing.index _ 0%n0 _ (Identity.reflexivity _)).
 ```
@@ -194,4 +194,4 @@ With them, every term with a type is reducible at its type, and so strongly norm
 
 ---
 
-*Last revision: 2026-12-08*
+*Last revision: 2026-12-09*

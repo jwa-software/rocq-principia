@@ -916,7 +916,9 @@ Proof.
     leibniz (difference.nat0.right.inversion.addition q c) in |- *.
     quod idem est.
   - leibniz (Nat0.Law.addition.commutativity c Nat0.Zero) in h.
-    let proof h : (p + d)%n0 = c := &h.
+    let proof h
+      : (p + d)%n0 = c
+      := &h.
     symm in h.
     leibniz h in |- *.
     leibniz (difference.nat0.left.inversion.addition p d) in |- *.
@@ -1261,7 +1263,9 @@ Theorem subtraction
   : forall (m : Integer) (n : Integer), (m - n) + n = m.
 Proof.
   intros m n.
-  let proof s : &m - &n = &m + negate &n := refl _.
+  let proof s
+    : &m - &n = &m + negate &n
+    := refl _.
   leibniz &s in |- *.
   leibniz (addition.associativity &m (negate &n) &n) in |- *.
   leibniz (addition.left.inverse &n) in |- *.
@@ -1313,8 +1317,8 @@ Proof.
   intros x y z h.
   match &h with | e | smaller end.
   - leibniz &e in |- *.
-    ipso (disjoin (refl (&x + &z)), _).
-  - ipso (disjoin _, (addition.order.strict.monotonicity &x &y &z &smaller)).
+    ipso ((refl (&x + &z)) \disj _).
+  - ipso (_ \disj (addition.order.strict.monotonicity &x &y &z &smaller)).
 Qed.
 
 Module mixed. (* Integer.Law.addition.order.mixed *)
@@ -1365,7 +1369,7 @@ Proof.
     let proof s := addition.order.monotonicity &d &a &c &h.
     leibniz (addition.commutativity &d &a), (addition.commutativity &d &c) in &s.
     ipso &s.
-  - ipso (disjoin _, (addition.order.mixed.monotonicity &a &b &c &d &h &smaller)).
+  - ipso (_ \disj (addition.order.mixed.monotonicity &a &b &c &d &h &smaller)).
 Qed.
 
 End order. (* Integer.Law.addition.order *)
@@ -1558,25 +1562,25 @@ Proof.
     + disj (&below (- &p) (- &q) (modus aequans (Ordered.reflection &q &p), &l)), _.
     + match &rest : Disjunction with | introduction_left e | introduction_right g end.
       * leibniz &e in |- *.
-        ipso (disjoin _, (disjoin (refl (- &p)), _)).
+        ipso (_ \disj ((refl (- &p)) \disj _)).
       * let proof facto := &below (- &q) (- &p) (modus aequans (Ordered.reflection &p &q), &g).
-        ipso (disjoin _, (disjoin _, facto)).
+        ipso (_ \disj (_ \disj facto)).
   - disj (&below (- &p) 0 (refl true)), _.
   - disj (&below (- &p) (+ &q) (refl true)), _.
-  - ipso (disjoin _, (disjoin _, (&below (- &q) 0 (refl true)))).
-  - ipso (disjoin _, (disjoin (refl 0), _)).
+  - ipso (_ \disj (_ \disj (&below (- &q) 0 (refl true)))).
+  - ipso (_ \disj ((refl 0) \disj _)).
   - disj (&below 0 (+ &q) (refl true)), _.
-  - ipso (disjoin _, (disjoin _, (&below (- &q) (+ &p) (refl true)))).
-  - ipso (disjoin _, (disjoin _, (&below 0 (+ &p) (refl true)))).
+  - ipso (_ \disj (_ \disj (&below (- &q) (+ &p) (refl true)))).
+  - ipso (_ \disj (_ \disj (&below 0 (+ &p) (refl true)))).
   - match (Nat.Law.order.strict.trichotomy &p &q) : Disjunction with
     | introduction_left l | introduction_right rest
     end.
     + disj (&below (+ &p) (+ &q) (modus aequans (Ordered.reflection &p &q), &l)), _.
     + match &rest : Disjunction with | introduction_left e | introduction_right g end.
       * leibniz &e in |- *.
-        ipso (disjoin _, (disjoin (refl (+ &q)), _)).
+        ipso (_ \disj ((refl (+ &q)) \disj _)).
       * let proof facto := &below (+ &q) (+ &p) (modus aequans (Ordered.reflection &q &p), &g).
-        ipso (disjoin _, (disjoin _, facto)).
+        ipso (_ \disj (_ \disj facto)).
 Qed.
 
 End strict. (* Integer.Law.order.strict *)
@@ -1650,8 +1654,8 @@ Proof.
   intros x y h.
   match &h with | e | smaller end.
   - leibniz &e in |- *.
-    ipso (disjoin (refl (negate &y)), _).
-  - ipso (disjoin _, (modus aequans (order.negation.strict.reversal &x &y), &smaller)).
+    ipso ((refl (negate &y)) \disj _).
+  - ipso (_ \disj (modus aequans (order.negation.strict.reversal &x &y), &smaller)).
 Qed.
 
 End negation. (* Integer.Law.order.negation *)
@@ -1817,12 +1821,12 @@ Proof.
   - intro h.
     match (modus aequans (order.incrementation.specification &x (&y + (+ Nat.One))), &h)
       with | e | smaller end.
-    + ipso (disjoin (addition.right.cancellation &e), _).
+    + ipso ((addition.right.cancellation &e) \disj _).
     + leibniz
         (addition.commutativity &x (+ Nat.One)),
         (addition.commutativity &y (+ Nat.One))
         in &smaller.
-      ipso (disjoin _, (addition.order.strict.cancellation (+ Nat.One) &x &y &smaller)).
+      ipso (_ \disj (addition.order.strict.cancellation (+ Nat.One) &x &y &smaller)).
   - intro h.
     match &h with | e | smaller end.
     + leibniz &e in |- *.
@@ -1870,8 +1874,8 @@ Theorem nonnegativity : forall (n : Nat0), 0 <= convert.from.nat0 n.
 Proof.
   intro n.
   match &n with | | p end.
-  - ipso (disjoin (refl 0), _).
-  - ipso (disjoin _, (order.sign.positivity &p)).
+  - ipso ((refl 0) \disj _).
+  - ipso (_ \disj (order.sign.positivity &p)).
 Qed.
 
 End embedding. (* Integer.Law.order.embedding *)
@@ -2175,11 +2179,11 @@ Proof.
   match &hk with | zero | positive end.
   - leibniz <- &zero in |- *.
     leibniz (multiplication.left.annihilation &m), (multiplication.left.annihilation &n) in |- *.
-    ipso (disjoin (refl 0), _).
+    ipso ((refl 0) \disj _).
   - match &h with | e | smaller end.
     + leibniz &e in |- *.
-      ipso (disjoin (refl (&k * &n)), _).
-    + ipso (disjoin _,
+      ipso ((refl (&k * &n)) \disj _).
+    + ipso (_ \disj
               (multiplication.left.order.strict.monotonicity &k &m &n &positive &smaller)).
 Qed.
 
@@ -2915,8 +2919,8 @@ Proof.
   }
   lemma next : (q1 * (+ d)) + (+ d) <= q2 * (+ d).
   {
-    let proof scaled :=
-      multiplication.left.order.monotonicity (+ &d) _ _
+    let proof scaled
+      := multiplication.left.order.monotonicity (+ &d) _ _
         (order.embedding.nonnegativity (Nat0.Positive &d))
         (modus aequans (order.incrementation.specification &q1 &q2), &h).
     leibniz
@@ -2928,8 +2932,8 @@ Proof.
   }
   lemma last : q2 * (+ d) <= (q2 * (+ d)) + convert.from.nat0 r2.
   {
-    let proof grown :=
-      addition.order.monotonicity (&q2 * (+ &d)) _ _ (order.embedding.nonnegativity &r2).
+    let proof grown
+      := addition.order.monotonicity (&q2 * (+ &d)) _ _ (order.embedding.nonnegativity &r2).
     leibniz (addition.right.identity (&q2 * (+ &d))) in &grown.
     ipso &grown.
   }
@@ -2950,14 +2954,14 @@ Proof.
     match (order.strict.trichotomy (divide.floored &x &d) &q) : Disjunction with
     | introduction_left smaller | introduction_right rest
     end.
-    - let proof gap :=
-        quotient_separation &d _ (modulo.floored &x &d) &q &r &smaller &b0.
+    - let proof gap
+        := quotient_separation &d _ (modulo.floored &x &d) &q &r &smaller &b0.
       leibniz &e0, &e in &gap.
       ex (order.strict.irreflexivity _ &gap) quodlibet.
     - match &rest : Disjunction with | introduction_left same | introduction_right greater end.
       + ipso &same.
-      + let proof gap :=
-          quotient_separation &d &q &r _ (modulo.floored &x &d) &greater &b.
+      + let proof gap
+          := quotient_separation &d &q &r _ (modulo.floored &x &d) &greater &b.
         leibniz &e0, &e in &gap.
         ex (order.strict.irreflexivity _ &gap) quodlibet.
   }
@@ -3054,8 +3058,11 @@ Proof.
     ipso (multiplication.magnitude d k).
   - intro h.
     match d with | p | | p end.
-    + let proof x : (n /. p) * (+ p) = n := division.exactness n p h.
-      let proof flip : (- p) * (n /. p) = negate ((+ p) * (n /. p))
+    + let proof x
+        : (n /. p) * (+ p) = n
+        := division.exactness n p h.
+      let proof flip
+        : (- p) * (n /. p) = negate ((+ p) * (n /. p))
         := multiplication.left.negation (+ p) (n /. p).
       simpl Divides in |- *.
       exists (negate (n /. p)).
@@ -3072,7 +3079,9 @@ Proof.
         exists 0.
         quod idem est.
       * ex hk quodlibet.
-    + let proof x : (n /. p) * (+ p) = n := division.exactness n p h.
+    + let proof x
+        : (n /. p) * (+ p) = n
+        := division.exactness n p h.
       simpl Divides in |- *.
       exists (n /. p).
       leibniz (multiplication.commutativity (+ p) (n /. p)) in |- *.
@@ -3304,7 +3313,7 @@ Proof.
     exists Nat0.Zero.
     quod idem est.
   }
-  ipso (Nat0.Law.parity.exclusion (Nat0.Positive Nat.One) (conjoin &ev, &od)).
+  ipso (Nat0.Law.parity.exclusion (Nat0.Positive Nat.One) (&ev \conj &od)).
 Qed.
 
 Module odd. (* Integer.Law.parity.odd *)
@@ -3355,12 +3364,12 @@ Proof.
   - intro h.
     match (Nat0.Law.parity.totality (abs n)) with | ev | od end.
     + match (parity.even.magnitude n) with | _ back end.
-      ex (parity.exclusion n (conjoin (back ev), h)) quodlibet.
+      ex (parity.exclusion n ((back ev) \conj h)) quodlibet.
     + ipso od.
   - intro h.
     match (parity.totality n) with | ev | od end.
     + match (parity.even.magnitude n) with | forth _ end.
-      ex (Nat0.Law.parity.exclusion (abs n) (conjoin (forth ev), h)) quodlibet.
+      ex (Nat0.Law.parity.exclusion (abs n) ((forth ev) \conj h)) quodlibet.
     + ipso od.
 Qed.
 
@@ -3507,8 +3516,8 @@ Proof.
         exists p.
         ipso (addition.left.inverse (+ p)).
       }
-      ipso (disjoin _, below).
-    + ipso (disjoin (refl 0), _).
+      ipso (_ \disj below).
+    + ipso ((refl 0) \disj _).
     + ex e quodlibet.
   - intro h.
     simpl ( _ <= _ ) in h.

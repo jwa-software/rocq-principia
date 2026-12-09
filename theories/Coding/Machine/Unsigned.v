@@ -766,7 +766,7 @@ Proof.
   }
   match &witness with | sum below end.
   mutatis mutandis in &sum, &below |- *.
-  match (Nat0.Law.division.uniqueness _ _ _ _ (conjoin &sum, &below)) with | _ facto end.
+  match (Nat0.Law.division.uniqueness _ _ _ _ (&sum \conj &below)) with | _ facto end.
   ipso facto.
 Qed.
 
@@ -1156,8 +1156,8 @@ Proof.
   match &t : Disjunction with | introduction_left less | introduction_right rest end.
   - disj (modus aequans (order.strict.specification &x &y), &less), _.
   - match &rest : Disjunction with | introduction_left equal | introduction_right greater end.
-    + ipso (disjoin _, (disjoin (conversion.injectivity &equal), _)).
-    + ipso (disjoin _, (disjoin _, (modus aequans (order.strict.specification &y &x), &greater))).
+    + ipso (_ \disj ((conversion.injectivity &equal) \disj _)).
+    + ipso (_ \disj (_ \disj (modus aequans (order.strict.specification &y &x), &greater))).
 Qed.
 
 (* Unsigned.Model.Law.order.strict.reflection *)
@@ -1299,8 +1299,8 @@ Proof.
   intros x y h.
   match (modus aequans (order.specification &x &y), &h) with | e | smaller end.
   - leibniz &e in |- *.
-    ipso (disjoin (refl (convert.into.nat0.fast &y)), _).
-  - ipso (disjoin _, (modus aequans (order.strict.specification &x &y), &smaller)).
+    ipso ((refl (convert.into.nat0.fast &y)) \disj _).
+  - ipso (_ \disj (modus aequans (order.strict.specification &x &y), &smaller)).
 Qed.
 
 (* The order of the values is the order of the type. *)
@@ -1313,10 +1313,10 @@ Proof.
   intros x y h.
   match &h with | e | smaller end.
   - let proof facto := modus aequans (order.specification &x &y),
-      (disjoin (conversion.injectivity &e), _).
+      ((conversion.injectivity &e) \disj _).
     ipso facto.
   - let proof facto := modus aequans (order.specification &x &y),
-      (disjoin _, (modus aequans (order.strict.specification &x &y), &smaller)).
+      (_ \disj (modus aequans (order.strict.specification &x &y), &smaller)).
     ipso facto.
 Qed.
 
@@ -1335,8 +1335,8 @@ Proof.
     let proof spec := maximum.specification.
     let proof bound := conversion.boundedness &x.
     mutatis mutandis in &g, &spec, &bound.
-    let proof s :=
-      Nat0.Law.order.succession
+    let proof s
+      := Nat0.Law.order.succession
         (Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast Max))
         (Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &x)) &g.
     leibniz &spec in &s.
@@ -1359,7 +1359,7 @@ Proof.
   {
     leibniz conversion.zero in |- *.
     match (convert.into.nat0.fast &x) with | | p end.
-    - ipso (disjoin (refl 0%nat0_fast), _).
+    - ipso ((refl 0%nat0_fast) \disj _).
     - lemma facto : (0 < Nat0.Fast.Positive p)%nat0_fast.
       {
         simpl Nat0.Fast.LessThan in |- *.
@@ -1417,8 +1417,8 @@ Proof.
     + quod est absurdum.
     + intro h.
       mutatis mutandis in &t, &h.
-      let proof at_least :=
-        Nat0.Law.addition.right.order.extensivity
+      let proof at_least
+        := Nat0.Law.addition.right.order.extensivity
           (Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast (&x + &y)))
           (Nat0.Positive (Nat.Fast.convert.into.nat modulus)).
       leibniz
@@ -1576,8 +1576,8 @@ Theorem specification
 Proof.
   intros x y.
   leibniz (flag.multiplication.specification &x &y) in |- *.
-  let proof s :=
-    Ordered.Law.comparison.specification
+  let proof s
+    := Ordered.Law.comparison.specification
       (convert.into.nat0.fast &x * convert.into.nat0.fast &y)%nat0_fast
       (Nat0.Fast.Positive modulus).
   match &s with | strict _ end.
@@ -1786,13 +1786,13 @@ Proof.
   {
     leibniz conversion.one in |- *.
     mutatis mutandis in &above |- *.
-    let proof facto :=
-      Nat0.Law.order.succession 0%n0 (Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &x))
+    let proof facto
+      := Nat0.Law.order.succession 0%n0 (Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &x))
         &above.
     ipso facto.
   }
-  let proof clear :=
-    modus aequans (overflow.subtraction.specification &x One), (reflection One &x &at_least).
+  let proof clear
+    := modus aequans (overflow.subtraction.specification &x One), (reflection One &x &at_least).
   let proof e := overflow.subtraction.exactness &x One &clear.
   leibniz
     conversion.one,

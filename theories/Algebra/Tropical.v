@@ -224,9 +224,9 @@ Proof.
   intros A plus x y e.
   match &x with | a | end; match &y with | b | end; simpl in &e.
   - ex &e quodlibet.
-  - ipso (disjoin _, (Identity.reflexivity _)).
-  - ipso (disjoin (Identity.reflexivity _), _).
-  - ipso (disjoin (Identity.reflexivity _), _).
+  - ipso (_ \disj (Identity.reflexivity _)).
+  - ipso ((Identity.reflexivity _) \disj _).
+  - ipso ((Identity.reflexivity _) \disj _).
 Qed.
 
 (* A finite value times its inverse is [Finite zero], the one of [mul]. *)

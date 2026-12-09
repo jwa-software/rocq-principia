@@ -159,7 +159,7 @@ Example types_typeclass_all_computes_iterator_fold_with_fuel
     /\ Iterator.fold.with'.fuel (I := types_typeclass_all_countdown) 2%nat_fast_decimal
         Nat0.add 0%n0 3%n0
         = (5%n0 \product (Some 1%n0))
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_typeclass_all_delivers_iterator_unfolding
   : forall (S : Type) (A : Type) (I : Iterator S A) (P : Type)

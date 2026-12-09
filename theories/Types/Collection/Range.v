@@ -27,8 +27,6 @@ From Principia Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
 
-Local Open Scope principia_bool_scope.
-
 Module Range. (* Range *)
 
 (* The values from [inferior] up to [superior], [superior] left out, one in every [stride]
@@ -153,8 +151,8 @@ Proof.
               (Nat0.Positive (Nat.Fast.convert.into.nat &d))
               (Nat0.Positive (Nat.Fast.convert.into.nat &q)))
         with | below | rest end.
-      + let proof whole :=
-          Nat0.Law.subtraction.saturating.specification (Closure.Reflexive.Law.inclusion _ _ &below).
+      + let proof whole
+          := Nat0.Law.subtraction.saturating.specification (Closure.Reflexive.Law.inclusion _ _ &below).
         simpl Nat0.LessThan in |- *.
         exists (Nat.Fast.convert.into.nat &d).
         ipso (trans (Nat0.Law.addition.commutativity _ _), &whole).
@@ -164,7 +162,7 @@ Proof.
         {
           match &rest with | equal | above end.
           - leibniz &equal in |- *.
-            ipso (disjoin (refl _), _).
+            ipso ((refl _) \disj _).
           - disj _, &above.
         }
         leibniz (Nat0.Law.subtraction.saturating.truncation &short) in |- *.
@@ -265,7 +263,7 @@ Module test. (* Range.test *)
 Definition member :=
   fun {A : Type} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast}
     (x : A) (r : Range step steps) .
-    List.fold.right (fun (y : A) (b : Bool) . Comparable.equal_to x y || b) false
+    List.fold.right (fun (y : A) (b : Bool) . Comparable.equal_to x y \or b) false
       (convert.into.list r).
 
 End test. (* Range.test *)
@@ -308,7 +306,7 @@ Proof.
              (fun (f : A -> A) (g : A -> A) (h : A -> A) . Identity.reflexivity _)).
     ipso {| Monoid.semigroup := &associative
           ; Monoid.identity :=
-              fun (f : A -> A) . conjoin (Identity.reflexivity f), (Identity.reflexivity f) |}.
+              fun (f : A -> A) . (Identity.reflexivity f) \conj (Identity.reflexivity f) |}.
   }
   lemma additivity
     : forall (m : Nat0.Fast) (n : Nat0.Fast) (a : &A),
@@ -362,7 +360,7 @@ Proof.
   {
     intro t.
     match &t with | One | Successor u end.
-    - ipso (disjoin (refl _), _).
+    - ipso ((refl _) \disj _).
     - lemma below : (Nat0.Positive Nat.One < Nat0.Positive (Nat.Successor u))%n0.
       {
         simpl Nat0.LessThan in |- *.
@@ -382,8 +380,8 @@ Proof.
             (Nat0.Positive (Nat.Fast.convert.into.nat &d))
             (Nat0.Positive (Nat.Fast.convert.into.nat &p)))
       with | below | rest end.
-    - let proof whole :=
-        Nat0.Law.subtraction.saturating.specification (Closure.Reflexive.Law.inclusion _ _ &below).
+    - let proof whole
+        := Nat0.Law.subtraction.saturating.specification (Closure.Reflexive.Law.inclusion _ _ &below).
       simpl Nat0.LessThan in |- *.
       exists (Nat.Fast.convert.into.nat &d).
       ipso (trans (Nat0.Law.addition.commutativity _ _), &whole).
@@ -393,7 +391,7 @@ Proof.
       {
         match &rest with | equal | above end.
         - leibniz &equal in |- *.
-          ipso (disjoin (refl _), _).
+          ipso ((refl _) \disj _).
         - disj _, &above.
       }
       leibniz (Nat0.Law.subtraction.saturating.truncation &short) in |- *.
@@ -425,12 +423,12 @@ Proof.
     divide et impera.
     - intro h.
       mutatis mutandis in &h |- *.
-      let proof under :=
-        Nat0.Law.addition.right.order.extensivity (Nat0.Fast.convert.into.nat0 &a)
+      let proof under
+        := Nat0.Law.addition.right.order.extensivity (Nat0.Fast.convert.into.nat0 &a)
           (Nat0.Positive (Nat.Fast.convert.into.nat &d)).
       let proof inside := Closure.Reflexive.Law.left.absorption &under &h.
-      let proof whole :=
-        Nat0.Law.subtraction.saturating.specification (Closure.Reflexive.Law.inclusion _ _ &inside).
+      let proof whole
+        := Nat0.Law.subtraction.saturating.specification (Closure.Reflexive.Law.inclusion _ _ &inside).
       leibniz <- &whole,
         (Nat0.Law.addition.commutativity (Nat0.Fast.convert.into.nat0 &a)
           (Nat0.Positive (Nat.Fast.convert.into.nat &d)))
@@ -442,10 +440,10 @@ Proof.
               (Nat0.Positive (Nat.Fast.convert.into.nat &d))
               (Nat0.Positive (Nat.Fast.convert.into.nat &p)))
         with | below | rest end.
-      + let proof whole :=
-          Nat0.Law.subtraction.saturating.specification (Closure.Reflexive.Law.inclusion _ _ &below).
-        let proof raised :=
-          Nat0.Law.addition.order.strict.monotonicity
+      + let proof whole
+          := Nat0.Law.subtraction.saturating.specification (Closure.Reflexive.Law.inclusion _ _ &below).
+        let proof raised
+          := Nat0.Law.addition.order.strict.monotonicity
             (Nat0.Positive (Nat.Fast.convert.into.nat &d)) _ _ &h.
         leibniz &whole,
           (Nat0.Law.addition.commutativity
@@ -458,7 +456,7 @@ Proof.
         {
           match &rest with | equal | above end.
           - leibniz &equal in |- *.
-            ipso (disjoin (refl _), _).
+            ipso ((refl _) \disj _).
           - disj _, &above.
         }
         leibniz (Nat0.Law.subtraction.saturating.truncation &short) in &h.
@@ -470,8 +468,8 @@ Proof.
   {
     intro q.
     mutatis mutandis in |- *.
-    let proof whole :=
-      Nat0.Law.subtraction.saturating.specification (&unity (Nat.Fast.convert.into.nat &q)).
+    let proof whole
+      := Nat0.Law.subtraction.saturating.specification (&unity (Nat.Fast.convert.into.nat &q)).
     ipso (trans (Nat0.Law.addition.commutativity _ _), &whole).
   }
   lemma descent
@@ -505,15 +503,15 @@ Proof.
             (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) (Nat0.Fast.Positive &d))) \product &d)
           (Identity.reflexivity _))
         in |- *.
-      let proof ih :=
-        &recurse (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) (Nat0.Fast.Positive &d))
+      let proof ih
+        := &recurse (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) (Nat0.Fast.Positive &d))
           (&decrease &p &d) (advance &step (Nat0.Fast.Positive &d) &c) &d.
       simpl List.Contains in |- *.
       divide et impera.
       + intro h.
         match &h with | same | later end.
         * exists Nat0.Fast.Zero.
-          ipso (conjoin (&positivity &p), &same).
+          ipso ((&positivity &p) \conj &same).
         * let proof r := modus aequans &ih, &later.
           match &r with | j b end.
           match &b with | below e end.
@@ -555,7 +553,7 @@ Proof.
                 in |- *.
               ipso &e.
           }
-          ipso (disjoin _, (modus aequans &ih, &witness)).
+          ipso (_ \disj (modus aequans &ih, &witness)).
   }
   intros c d.
   ipso (Accessible.recursion &descent &bound (WF.accessibility &bound) &c &d).
@@ -592,7 +590,7 @@ Proof.
   intros A E step steps x r.
   lemma listed
     : forall (l : List &A),
-        Assert (List.fold.right (fun (y : &A) (b : Bool) . Comparable.equal_to &x y || b) false l)
+        Assert (List.fold.right (fun (y : &A) (b : Bool) . Comparable.equal_to &x y \or b) false l)
         <-> List.Contains &x l.
   {
     intro l.
@@ -743,7 +741,7 @@ Module test. (* Range.Inclusive.test *)
 Definition member :=
   fun {A : Type} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast}
     (x : A) (r : Inclusive step steps) .
-    List.fold.right (fun (y : A) (b : Bool) . Comparable.equal_to x y || b) false
+    List.fold.right (fun (y : A) (b : Bool) . Comparable.equal_to x y \or b) false
       (convert.into.list r).
 
 End test. (* Range.Inclusive.test *)
@@ -790,14 +788,14 @@ Proof.
       mutatis mutandis in &h |- *.
       ipso (modus aequans (Nat0.Law.order.discreteness _ _), &h).
   }
-  let proof walk :=
-    Range.Law.conversion.iterator.membership &step &x (&steps &a &b + 1)%nat0_fast &a &d.
+  let proof walk
+    := Range.Law.conversion.iterator.membership &step &x (&steps &a &b + 1)%nat0_fast &a &d.
   divide et impera.
   - intro h.
     match (modus aequans &walk, &h) with | j both end.
     match &both with | below e end.
     exists &j.
-    ipso (conjoin (modus aequans (&discrete &j), &below), &e).
+    ipso ((modus aequans (&discrete &j), &below) \conj &e).
   - intro h.
     match &h with | j both end.
     match &both with | below e end.
@@ -807,7 +805,7 @@ Proof.
           /\ x = Range.advance step (i * Nat0.Fast.Positive d)%nat0_fast a.
     {
       exists &j.
-      ipso (conjoin (modus aequans (&discrete &j), &below), &e).
+      ipso ((modus aequans (&discrete &j), &below) \conj &e).
     }
     ipso (modus aequans &walk, &witness).
 Qed.
@@ -827,7 +825,7 @@ Proof.
   intros A E step steps x r.
   lemma listed
     : forall (l : List &A),
-        Assert (List.fold.right (fun (y : &A) (b : Bool) . Comparable.equal_to &x y || b) false l)
+        Assert (List.fold.right (fun (y : &A) (b : Bool) . Comparable.equal_to &x y \or b) false l)
         <-> List.Contains &x l.
   {
     intro l.

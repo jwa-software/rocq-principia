@@ -53,9 +53,9 @@ Definition modulus := 100000000%nat_fast.
 Definition equal_to := fun (x : Byte) (y : Byte) .
   match x, y with
   | Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0, Byte.introduction y7 y6 y5 y4 y3 y2 y1 y0 =>
-      (Bit.equal_to x7 y7 && (Bit.equal_to x6 y6 && (Bit.equal_to x5 y5
-        && (Bit.equal_to x4 y4 && (Bit.equal_to x3 y3 && (Bit.equal_to x2 y2
-        && (Bit.equal_to x1 y1 && Bit.equal_to x0 y0)))))))%bool
+      (Bit.equal_to x7 y7 \and (Bit.equal_to x6 y6 \and (Bit.equal_to x5 y5
+        \and (Bit.equal_to x4 y4 \and (Bit.equal_to x3 y3 \and (Bit.equal_to x2 y2
+        \and (Bit.equal_to x1 y1 \and Bit.equal_to x0 y0)))))))
   end.
 
 Module hash. (* Byte.hash *)
@@ -1434,7 +1434,7 @@ Proof.
   }
   match &witness with | sum below end.
   mutatis mutandis in &sum, &below.
-  match (Nat0.Law.division.uniqueness _ _ _ _ (conjoin &sum, &below)) with | quotient remainder end.
+  match (Nat0.Law.division.uniqueness _ _ _ _ (&sum \conj &below)) with | quotient remainder end.
   divide et impera.
   - mutatis mutandis in |- *.
     ipso &quotient.
@@ -1684,8 +1684,8 @@ Proof.
     mutatis mutandis in |- *.
     ipso (Nat0.Law.division.dividend.reconstruction _ _).
   }
-  let proof spread :=
-    appending_decomposition
+  let proof spread
+    := appending_decomposition
       &r (&r /. &k)%nat0_fast (Nat0.Fast.Positive &k) (&r %. &k)%nat0_fast &x &decomposed.
   lemma remainder : (&r %. &k < Nat0.Fast.Positive &k)%nat0_fast.
   {
@@ -1704,7 +1704,7 @@ Proof.
   }
   match &witness with | sum below end.
   mutatis mutandis in &sum, &below.
-  match (Nat0.Law.division.uniqueness _ _ _ _ (conjoin &sum, &below)) with | _ rest end.
+  match (Nat0.Law.division.uniqueness _ _ _ _ (&sum \conj &below)) with | _ rest end.
   mutatis mutandis in |- *.
   ipso &rest.
 Qed.
@@ -1806,8 +1806,8 @@ Theorem propagation
         = n %. (k * modulus)%nat_fast)%nat0_fast.
 Proof.
   intros n k.
-  let proof facto :=
-    appending.reduction
+  let proof facto
+    := appending.reduction
       (\pi_2 (split.nat0.fast &n)) &k (\pi_1 (split.nat0.fast &n)).
   leibniz (split_recomposition &n) in &facto.
   ipso &facto.
@@ -1883,19 +1883,19 @@ Proof.
     match &x with | x7 x6 x5 x4 x3 x2 x1 x0 end.
     match &y with | y7 y6 y5 y4 y3 y2 y1 y0 end.
     simpl in &e.
-    modus aequans (Bool.Law.conjunction.truth.specification _ _), &e |- s7.
+    modus aequans (Bool.Law.AND.truth.specification _ _), &e |- s7.
     match &s7 with | e7 r7 end.
-    modus aequans (Bool.Law.conjunction.truth.specification _ _), &r7 |- s6.
+    modus aequans (Bool.Law.AND.truth.specification _ _), &r7 |- s6.
     match &s6 with | e6 r6 end.
-    modus aequans (Bool.Law.conjunction.truth.specification _ _), &r6 |- s5.
+    modus aequans (Bool.Law.AND.truth.specification _ _), &r6 |- s5.
     match &s5 with | e5 r5 end.
-    modus aequans (Bool.Law.conjunction.truth.specification _ _), &r5 |- s4.
+    modus aequans (Bool.Law.AND.truth.specification _ _), &r5 |- s4.
     match &s4 with | e4 r4 end.
-    modus aequans (Bool.Law.conjunction.truth.specification _ _), &r4 |- s3.
+    modus aequans (Bool.Law.AND.truth.specification _ _), &r4 |- s3.
     match &s3 with | e3 r3 end.
-    modus aequans (Bool.Law.conjunction.truth.specification _ _), &r3 |- s2.
+    modus aequans (Bool.Law.AND.truth.specification _ _), &r3 |- s2.
     match &s2 with | e2 r2 end.
-    modus aequans (Bool.Law.conjunction.truth.specification _ _), &r2 |- s1.
+    modus aequans (Bool.Law.AND.truth.specification _ _), &r2 |- s1.
     match &s1 with | e1 e0 end.
     leibniz
       (modus aequans (Bit.Law.equality.reflection &x7 &y7), &e7),

@@ -138,7 +138,7 @@ Definition direct := fun {A : Type} {B : Type}
 Definition equal_to := fun {A : Type} {B : Type}
                     (tester : Product (A -> A -> Bool) (B -> B -> Bool))
                     (p : Product A B) (q : Product A B) .
-  (first tester (first p) (first q) && second tester (second p) (second q))%bool.
+  (first tester (first p) (first q) \and second tester (second p) (second q)).
 
 Module hash. (* Product.hash *)
 
@@ -205,7 +205,7 @@ Proof.
   intros A B a1 b1 a2 b2 e.
   congru first,  e |- a. simpl in a.
   congru second, e |- b. simpl in b.
-  ipso (conjoin a, b).
+  ipso (a \conj b).
 Qed.
 
 (* Product.Law.introduction.surjectivity *)
@@ -555,7 +555,7 @@ Proof.
     + let proof e := modus aequans (Comparable.reflection &a1 &a2), &d.
       divide et impera.
       * intro t.
-        disj _, (conjoin &e, (modus aequans (Ordered.reflection &b1 &b2), &t)).
+        disj _, (&e \conj (modus aequans (Ordered.reflection &b1 &b2), &t)).
       * intro h.
         match &h : Disjunction with | introduction_left l | introduction_right r end.
         --
@@ -624,7 +624,7 @@ Proof.
     disj &l2, _.
   - match &r1 : Conjunction with | introduction e12 s12 end.
     match &r2 : Conjunction with | introduction e23 s23 end.
-    disj _, (conjoin (trans &e12, &e23), (Ordered.transitivity &b1 &b2 &b3 &s12 &s23)).
+    disj _, ((trans &e12, &e23) \conj (Ordered.transitivity &b1 &b2 &b3 &s12 &s23)).
 Qed.
 
 (* Product.Law.order.strict.trichotomy *)
@@ -643,19 +643,19 @@ Proof.
   match (Ordered.trichotomy &a1 &a2) : Disjunction with
   | introduction_left l | introduction_right rest
   end.
-  - disj (disjoin &l, _), _.
+  - disj (&l \disj _), _.
   - match &rest : Disjunction with | introduction_left e | introduction_right g end.
     + leibniz &e in |- *.
       match (Ordered.trichotomy &b1 &b2) : Disjunction with
       | introduction_left l | introduction_right rest'
       end.
-      * disj (disjoin _, (conjoin (refl &a2), &l)), _.
+      * disj (_ \disj ((refl &a2) \conj &l)), _.
       * match &rest' : Disjunction with | introduction_left e' | introduction_right g' end.
         --
           leibniz &e' in |- *.
-          ipso (disjoin _, (disjoin (refl (&a2 \product &b2)), _)).
-        -- ipso (disjoin _, (disjoin _, (disjoin _, (conjoin (refl &a2), &g')))).
-    + ipso (disjoin _, (disjoin _, (disjoin &g, _))).
+          ipso (_ \disj ((refl (&a2 \product &b2)) \disj _)).
+        -- ipso (_ \disj (_ \disj (_ \disj ((refl &a2) \conj &g')))).
+    + ipso (_ \disj (_ \disj (&g \disj _))).
 Qed.
 
 End strict. (* Product.Law.order.strict *)

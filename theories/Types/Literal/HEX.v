@@ -703,9 +703,9 @@ Abbreviation Fractional := T.
 Definition equal_to := fun (f1 : Fractional) (f2 : Fractional) .
   match f1, f2 with
   | Fractional.Point s1 d1, Fractional.Point s2 d2 =>
-      (Signed.equal_to s1 s2 && Unsigned.equal_to d1 d2)%bool
+      (Signed.equal_to s1 s2 \and Unsigned.equal_to d1 d2)
   | Fractional.PointExponent s1 d1 x1, Fractional.PointExponent s2 d2 x2 =>
-      (Signed.equal_to s1 s2 && (Unsigned.equal_to d1 d2 && Literal.DEC.Signed.equal_to x1 x2))%bool
+      (Signed.equal_to s1 s2 \and (Unsigned.equal_to d1 d2 \and Literal.DEC.Signed.equal_to x1 x2))
   | _, _ => false
   end.
 
@@ -740,7 +740,7 @@ Proof.
   - intro e.
     match &f1 with | s1 d1 | s1 d1 x1 end; match &f2 with | s2 d2 | s2 d2 x2 end;
       simpl in &e.
-    + modus aequans (Bool.Law.conjunction.truth.specification _ _), &e |- c.
+    + modus aequans (Bool.Law.AND.truth.specification _ _), &e |- c.
       match &c with | es ed end.
       leibniz
         (modus aequans (Signed.Law.equality.reflection &s1 &s2), &es),
@@ -749,9 +749,9 @@ Proof.
       quod idem est.
     + ex &e quodlibet.
     + ex &e quodlibet.
-    + modus aequans (Bool.Law.conjunction.truth.specification _ _), &e |- c.
+    + modus aequans (Bool.Law.AND.truth.specification _ _), &e |- c.
       match &c with | es rest end.
-      modus aequans (Bool.Law.conjunction.truth.specification _ _), &rest |- c'.
+      modus aequans (Bool.Law.AND.truth.specification _ _), &rest |- c'.
       match &c' with | ed ex end.
       leibniz
         (modus aequans (Signed.Law.equality.reflection &s1 &s2), &es),

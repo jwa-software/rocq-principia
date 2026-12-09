@@ -61,7 +61,7 @@ Proof.
   match &vs with | Nil | Cons v vs' end;
     simpl Imp.Pointer.Assertion.LinkedList in &l.
   - match &l with | z' m end.
-    ipso (conjoin (Identity.reflexivity _), &m).
+    ipso ((Identity.reflexivity _) \conj &m).
   - match &l with | n _ end.
     ex (&n &z) quodlibet.
 Qed.
@@ -89,7 +89,7 @@ Proof.
     exists &v.
     exists &vs'.
     exists &j.
-    ipso (conjoin (Identity.reflexivity _), &b).
+    ipso ((Identity.reflexivity _) \conj &b).
 Qed.
 
 (* Imp.Pointer.Assertion.Law.linkage.invariance *)
@@ -129,7 +129,7 @@ Proof.
       divide et impera; try? [ipso &a].
       exists &h3.
       exists &h4.
-      let proof facto := conjoin &d', (conjoin &f', (conjoin &a', &r')).
+      let proof facto := &d' \conj (&f' \conj (&a' \conj &r')).
       ipso facto.
 Qed.
 
@@ -147,7 +147,7 @@ Proof.
     simpl Imp.Pointer.Assertion.LinkedList in &l |- *.
   - match &l with | z m end.
     simpl Imp.Pointer.Assertion.Empty in &m |- *.
-    let proof facto := conjoin &z, (Map.Sorted.Law.equivalence.transitivity _ _ _ &q' &m).
+    let proof facto := &z \conj (Map.Sorted.Law.equivalence.transitivity _ _ _ &q' &m).
     ipso facto.
   - match &l with | n k end.
     match &k with | j b end.
@@ -162,7 +162,7 @@ Proof.
     + exists &j.
       exists &h1.
       exists &h2.
-      let proof facto := conjoin &d, (conjoin &f', &b4).
+      let proof facto := &d \conj (&f' \conj &b4).
       ipso facto.
 Qed.
 
@@ -212,7 +212,7 @@ Proof.
       divide et impera; try? [ipso &a].
       exists &h3.
       exists &h4.
-      let proof facto := conjoin &d', (conjoin &f', (conjoin &a', &r')).
+      let proof facto := &d' \conj (&f' \conj (&a' \conj &r')).
       ipso facto.
 Qed.
 
@@ -316,7 +316,7 @@ Proof.
   match &g4 with | a b end.
   exists &h1.
   exists &h2.
-  let proof facto := conjoin &d, (conjoin &e, (conjoin (&f &h1 &a), (&f' &h2 &b))).
+  let proof facto := &d \conj (&e \conj ((&f &h1 &a) \conj (&f' &h2 &b))).
   ipso facto.
 Qed.
 
@@ -345,7 +345,7 @@ Proof.
     {
       simpl Memory.Heap.Disjoint in |- *.
       intro a.
-      ipso (disjoin _, (Identity.reflexivity _)).
+      ipso (_ \disj (Identity.reflexivity _)).
     }
     let proof e
       := Map.Sorted.Law.equivalence.symmetry _ _
@@ -366,10 +366,10 @@ Proof.
         = 0%z
       := Assignment.McCarthy.Law.inverse &s &j 0%z.
     let proof facto
-      := conjoin &d,
-          (conjoin &e,
-            (conjoin &l',
-              (conjoin &sj, (Map.Sorted.Law.equivalence.reflexivity Memory.Heap.empty)))).
+      := &d \conj
+          (&e \conj
+            (&l' \conj
+              (&sj \conj (Map.Sorted.Law.equivalence.reflexivity Memory.Heap.empty)))).
     ipso facto.
 Qed.
 
@@ -394,8 +394,7 @@ Proof.
   lemma z : Imp.Arithmetic.evaluate (Imp.Arithmetic.Location &i) &s = 0%z.
   {
     lemma b'
-      : Bool.negate
-          (Comparable.equal_to (Imp.Arithmetic.evaluate (Imp.Arithmetic.Location &i) &s) 0%z)
+      : \not (Comparable.equal_to (Imp.Arithmetic.evaluate (Imp.Arithmetic.Location &i) &s) 0%z)
         = false.
     {
       ipso &b.
@@ -452,8 +451,7 @@ Proof.
   lemma nz : ~ (Imp.Arithmetic.evaluate (Imp.Arithmetic.Location &i) &s = 0%z).
   {
     lemma b'
-      : Bool.negate
-          (Comparable.equal_to (Imp.Arithmetic.evaluate (Imp.Arithmetic.Location &i) &s) 0%z)
+      : \not (Comparable.equal_to (Imp.Arithmetic.evaluate (Imp.Arithmetic.Location &i) &s) 0%z)
         = true.
     {
       ipso &b.
@@ -486,7 +484,7 @@ Proof.
     simpl Imp.Pointer.Assertion.Conjunction.Separating in |- *.
     exists &h1.
     exists &h2.
-    let proof facto := conjoin &d, (conjoin &e, (conjoin &y, &l2')).
+    let proof facto := &d \conj (&e \conj (&y \conj &l2')).
     ipso facto.
   }
   modus aequans (Imp.Pointer.Assertion.Law.conjunction.separating.associativity _ _ _ _ _), &big
@@ -506,7 +504,7 @@ Proof.
   exists &r.
   exists &nz.
   let proof facto
-    := conjoin (Identity.reflexivity (&s &i)), (conjoin (Identity.reflexivity (&s &j)), &big2).
+    := (Identity.reflexivity (&s &i)) \conj ((Identity.reflexivity (&s &j)) \conj &big2).
   ipso facto.
 Qed.
 
@@ -603,8 +601,8 @@ Proof.
       match &x with | si x1 end.
       match &x1 with | sj x2 end.
       let proof facto
-        := conjoin (trans (symm (&g &i &ik)), &si),
-            (conjoin (trans (symm (&g &j &jk)), &sj), (&fixed &s &t &m &x2)).
+        := (trans (symm (&g &i &ik)), &si) \conj
+            ((trans (symm (&g &j &jk)), &sj) \conj (&fixed &s &t &m &x2)).
       ipso facto.
     }
     lemma pre
@@ -632,7 +630,7 @@ Proof.
       exists &h1.
       exists &h2.
       let proof facto
-        := conjoin &d, (conjoin &e, (conjoin (conjoin &q, &b), (conjoin &si, (conjoin &sj, &c)))).
+        := &d \conj (&e \conj ((&q \conj &b) \conj (&si \conj (&sj \conj &c)))).
       ipso facto.
     }
     lemma post
@@ -658,10 +656,10 @@ Proof.
         simpl Imp.Pointer.Assertion.Conjunction.Separating in |- *.
         exists &h1.
         exists &h2.
-        let proof facto := conjoin &d, (conjoin &e, (conjoin &b, &c)).
+        let proof facto := &d \conj (&e \conj (&b \conj &c)).
         ipso facto.
       }
-      let proof facto := conjoin &si, (conjoin &sj, (conjoin &sk, &heap)).
+      let proof facto := &si \conj (&sj \conj (&sk \conj &heap)).
       ipso facto.
     }
     let proof facto
@@ -690,11 +688,13 @@ Proof.
       match &x with | si x1 end.
       match &x1 with | sj x2 end.
       match &x2 with | sk x3 end.
-      let proof none : ~ Falsum := fun (q : Falsum) . q.
+      let proof none
+        : ~ Falsum
+        := fun (q : Falsum) . q.
       let proof facto
-        := conjoin (trans (symm (&g &i &none)), &si),
-            (conjoin (trans (symm (&g &j &none)), &sj),
-              (conjoin (trans (symm (&g &k &none)), &sk), (&fixed &s &t &m &x3))).
+        := (trans (symm (&g &i &none)), &si) \conj
+            ((trans (symm (&g &j &none)), &sj) \conj
+              ((trans (symm (&g &k &none)), &sk) \conj (&fixed &s &t &m &x3))).
       ipso facto.
     }
     lemma pre
@@ -733,8 +733,8 @@ Proof.
       exists &h1.
       exists &h2.
       let proof facto
-        := conjoin &d,
-            (conjoin &e, (conjoin &b', (conjoin &si, (conjoin &sj, (conjoin &sk, &c))))).
+        := &d \conj
+            (&e \conj (&b' \conj (&si \conj (&sj \conj (&sk \conj &c))))).
       ipso facto.
     }
     lemma post
@@ -767,10 +767,10 @@ Proof.
         simpl Imp.Pointer.Assertion.Conjunction.Separating in |- *.
         exists &h1.
         exists &h2.
-        let proof facto := conjoin &d, (conjoin &e, (conjoin &x', &c)).
+        let proof facto := &d \conj (&e \conj (&x' \conj &c)).
         ipso facto.
       }
-      let proof facto := conjoin &si, (conjoin &sj, (conjoin &sk, &heap)).
+      let proof facto := &si \conj (&sj \conj (&sk \conj &heap)).
       ipso facto.
     }
     let proof facto
@@ -805,8 +805,12 @@ Proof.
       match &g2 with | sk x end.
       let s1 : Imp.State := Assignment.McCarthy.store &s [&j := &s &i]%assignment.
       let s2 : Imp.State := Assignment.McCarthy.store &s1 [&i := &s1 &k]%assignment.
-      let proof kj : ~ (&k = &j) := fun (q : &k = &j) . &jk (symm &q).
-      let proof ji : ~ (&j = &i) := fun (q : &j = &i) . &ij (symm &q).
+      let proof kj
+        : ~ (&k = &j)
+        := fun (q : &k = &j) . &jk (symm &q).
+      let proof ji
+        : ~ (&j = &i)
+        := fun (q : &j = &i) . &ij (symm &q).
       let proof ti
         : Imp.Arithmetic.evaluate (Imp.Arithmetic.Location &i)
             &s2

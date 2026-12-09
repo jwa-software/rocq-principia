@@ -52,7 +52,7 @@ Definition value := fun {K : Type} {V : Type} (a : Assignment K V) .
  *)
 Definition equal_to := fun {K : Type} {V : Type} {CK : Comparable K} {CV : Comparable V}
                         (a : Assignment K V) (b : Assignment K V) .
-  (Comparable.equal_to (key a) (key b) && Comparable.equal_to (value a) (value b))%bool.
+  (Comparable.equal_to (key a) (key b) \and Comparable.equal_to (value a) (value b)).
 
 Module hash. (* Assignment.hash *)
 
@@ -113,7 +113,9 @@ Theorem preservation
 Proof.
   intros K V C f k v j h.
   simpl select, store, key, value in |- *.
-  let proof r : Comparable.equal_to &j &k = true <-> &j = &k := Comparable.reflection &j &k.
+  let proof r
+    : Comparable.equal_to &j &k = true <-> &j = &k
+    := Comparable.reflection &j &k.
   match (Comparable.equal_to &j &k) with | | end.
   - let proof e := modus aequans &r, (Identity.reflexivity true).
     ex (&h &e) quodlibet.
@@ -142,8 +144,12 @@ Theorem commutativity
 Proof.
   intros K V C f k1 v1 k2 v2 j h.
   simpl select, store, key, value in |- *.
-  let proof r1 : Comparable.equal_to &j &k1 = true <-> &j = &k1 := Comparable.reflection &j &k1.
-  let proof r2 : Comparable.equal_to &j &k2 = true <-> &j = &k2 := Comparable.reflection &j &k2.
+  let proof r1
+    : Comparable.equal_to &j &k1 = true <-> &j = &k1
+    := Comparable.reflection &j &k1.
+  let proof r2
+    : Comparable.equal_to &j &k2 = true <-> &j = &k2
+    := Comparable.reflection &j &k2.
   match (Comparable.equal_to &j &k1) with | | end;
     match (Comparable.equal_to &j &k2) with | | end.
   - let proof e1 := modus aequans &r1, (Identity.reflexivity true).
@@ -163,7 +169,9 @@ Theorem identity
 Proof.
   intros K V C f k j.
   simpl select, store, key, value in |- *.
-  let proof r : Comparable.equal_to &j &k = true <-> &j = &k := Comparable.reflection &j &k.
+  let proof r
+    : Comparable.equal_to &j &k = true <-> &j = &k
+    := Comparable.reflection &j &k.
   match (Comparable.equal_to &j &k) with | | end.
   - let proof e := modus aequans &r, (Identity.reflexivity true).
     leibniz &e in |- *.
@@ -191,7 +199,7 @@ Proof.
     match &a with | k1 v1 end.
     match &b with | k2 v2 end.
     simpl equal_to, key, value in &e.
-    modus aequans (Bool.Law.conjunction.truth.specification _ _), &e |- s.
+    modus aequans (Bool.Law.AND.truth.specification _ _), &e |- s.
     match &s with | ek ev end.
     leibniz
       (modus aequans (Comparable.reflection &k1 &k2), &ek),

@@ -211,8 +211,8 @@ Proof.
   let proof facto
     := Biconditional.Law.backward.elimination
         (Tree.Avl.Law.validity.reflection (Tree.Avl.insert &k (Tree.Avl.map \pi_1 &t)))
-        (conjoin (Tree.Avl.Law.insertion.preservation.measurement &k (Tree.Avl.map \pi_1 &t) &m),
-          (conjoin (Tree.Avl.Law.insertion.preservation.balance &k (Tree.Avl.map \pi_1 &t) &m &b),
+        ((Tree.Avl.Law.insertion.preservation.measurement &k (Tree.Avl.map \pi_1 &t) &m) \conj
+          ((Tree.Avl.Law.insertion.preservation.balance &k (Tree.Avl.map \pi_1 &t) &m &b) \conj
             (Tree.Avl.Law.insertion.preservation.order &k (Tree.Avl.map \pi_1 &t) &o))).
   ipso facto.
 Qed.
@@ -241,7 +241,7 @@ Proof.
       disj &e, _.
     + intro d.
       match &d with | e | c end.
-      * ipso (disjoin _, (disjoin &e, _)).
+      * ipso (_ \disj (&e \disj _)).
       * match &c with | f _ end.
         ex &f quodlibet.
   - intro o.
@@ -272,7 +272,7 @@ Proof.
           ++ disj &e, _.
           ++
             match &w with | cl ne end.
-            ipso (disjoin _, (conjoin (disjoin &cl, _), &ne)).
+            ipso (_ \disj ((&cl \disj _) \conj &ne)).
         --
           match &y' with | eb | cr end.
           ++
@@ -284,7 +284,7 @@ Proof.
               leibniz &e in &lk.
               ex (Ordered.irreflexivity &k &lk) quodlibet.
             }
-            ipso (disjoin _, (conjoin (disjoin _, (disjoin &eb, _)), &ne)).
+            ipso (_ \disj ((_ \disj (&eb \disj _)) \conj &ne)).
           ++
             lemma ne : ~ (\pi_1 &p = &k).
             {
@@ -295,19 +295,19 @@ Proof.
               leibniz &e in &ka.
               ex (Order.Partial.Strict.Law.asymmetry &k &bk &lk &ka) quodlibet.
             }
-            ipso (disjoin _, (conjoin (disjoin _, (disjoin _, &cr)), &ne)).
+            ipso (_ \disj ((_ \disj (_ \disj &cr)) \conj &ne)).
       * intro x.
         match &x with | e | w end.
         --
-          modus aequans &il, (disjoin &e, _) |- ci.
-          ipso (modus aequans &bm, (disjoin &ci, _)).
+          modus aequans &il, (&e \disj _) |- ci.
+          ipso (modus aequans &bm, (&ci \disj _)).
         --
           match &w with | d ne end.
           match &d with | cl | d' end.
           ++
-            modus aequans &il, (disjoin _, (conjoin &cl, &ne)) |- ci.
-            ipso (modus aequans &bm, (disjoin &ci, _)).
-          ++ ipso (modus aequans &bm, (disjoin _, &d')).
+            modus aequans &il, (_ \disj (&cl \conj &ne)) |- ci.
+            ipso (modus aequans &bm, (&ci \disj _)).
+          ++ ipso (modus aequans &bm, (_ \disj &d')).
     + let proof ek := modus aequans (Ordered.Law.comparison.equality.specification &k &bk), &c.
       leibniz <- &ek in &below, &above |- *.
       simpl in |- *.
@@ -324,7 +324,7 @@ Proof.
             leibniz &e in &kl.
             ex (Ordered.irreflexivity &k &kl) quodlibet.
           }
-          ipso (disjoin _, (conjoin (disjoin &cl, _), &ne)).
+          ipso (_ \disj ((&cl \disj _) \conj &ne)).
         --
           match &x' with | e | cr end.
           ++ disj &e, _.
@@ -338,10 +338,10 @@ Proof.
               leibniz &e in &ka.
               ex (Ordered.irreflexivity &k &ka) quodlibet.
             }
-            ipso (disjoin _, (conjoin (disjoin _, (disjoin _, &cr)), &ne)).
+            ipso (_ \disj ((_ \disj (_ \disj &cr)) \conj &ne)).
       * intro x.
         match &x with | e | w end.
-        -- ipso (disjoin _, (disjoin &e, _)).
+        -- ipso (_ \disj (&e \disj _)).
         --
           match &w with | d ne end.
           match &d with | cl | d' end.
@@ -349,7 +349,7 @@ Proof.
           ++
             match &d' with | eb | cr end.
             ** ex (&ne (congru \pi_1, &eb)) quodlibet.
-            ** ipso (disjoin _, (disjoin _, &cr)).
+            ** ipso (_ \disj (_ \disj &cr)).
     + let proof gk
         := modus aequans (Ordered.Law.comparison.strict.transposition.specification &k &bk), &c.
       let proof ir := &IHr &or.
@@ -371,7 +371,7 @@ Proof.
             leibniz &e in &kl.
             ex (Order.Partial.Strict.Law.asymmetry &bk &k &gk &kl) quodlibet.
           }
-          ipso (disjoin _, (conjoin (disjoin &cl, _), &ne)).
+          ipso (_ \disj ((&cl \disj _) \conj &ne)).
         --
           match &y' with | eb | ci end.
           ++
@@ -383,29 +383,29 @@ Proof.
               leibniz &e in &gk.
               ex (Ordered.irreflexivity &k &gk) quodlibet.
             }
-            ipso (disjoin _, (conjoin (disjoin _, (disjoin &eb, _)), &ne)).
+            ipso (_ \disj ((_ \disj (&eb \disj _)) \conj &ne)).
           ++
             modus aequans &ir, &ci |- z.
             match &z with | e | w end.
             ** disj &e, _.
             **
               match &w with | cr ne end.
-              ipso (disjoin _, (conjoin (disjoin _, (disjoin _, &cr)), &ne)).
+              ipso (_ \disj ((_ \disj (_ \disj &cr)) \conj &ne)).
       * intro x.
         match &x with | e | w end.
         --
-          modus aequans &ir, (disjoin &e, _) |- ci.
-          ipso (modus aequans &bm, (disjoin _, (disjoin _, &ci))).
+          modus aequans &ir, (&e \disj _) |- ci.
+          ipso (modus aequans &bm, (_ \disj (_ \disj &ci))).
         --
           match &w with | d ne end.
           match &d with | cl | d' end.
-          ++ ipso (modus aequans &bm, (disjoin &cl, _)).
+          ++ ipso (modus aequans &bm, (&cl \disj _)).
           ++
             match &d' with | eb | cr end.
-            ** ipso (modus aequans &bm, (disjoin _, (disjoin &eb, _))).
+            ** ipso (modus aequans &bm, (_ \disj (&eb \disj _))).
             **
-              modus aequans &ir, (disjoin _, (conjoin &cr, &ne)) |- ci.
-              ipso (modus aequans &bm, (disjoin _, (disjoin _, &ci))).
+              modus aequans &ir, (_ \disj (&cr \conj &ne)) |- ci.
+              ipso (modus aequans &bm, (_ \disj (_ \disj &ci))).
 Qed.
 
 End insertion. (* Map.Sorted.Law.tree.insertion *)
@@ -451,8 +451,8 @@ Proof.
   let proof facto
     := Biconditional.Law.backward.elimination
         (Tree.Avl.Law.validity.reflection (Tree.Avl.remove &k (Tree.Avl.map \pi_1 &t)))
-        (conjoin (Tree.Avl.Law.removal.preservation.measurement &k (Tree.Avl.map \pi_1 &t) &m),
-          (conjoin (Tree.Avl.Law.removal.preservation.balance &k (Tree.Avl.map \pi_1 &t) &m &b),
+        ((Tree.Avl.Law.removal.preservation.measurement &k (Tree.Avl.map \pi_1 &t) &m) \conj
+          ((Tree.Avl.Law.removal.preservation.balance &k (Tree.Avl.map \pi_1 &t) &m &b) \conj
             (Tree.Avl.Law.removal.preservation.order &k (Tree.Avl.map \pi_1 &t) &o))).
   ipso facto.
 Qed.
@@ -502,7 +502,7 @@ Proof.
         --
           modus aequans &il, &ci |- z.
           match &z with | cl ne end.
-          ipso (conjoin (disjoin &cl, _), &ne).
+          ipso ((&cl \disj _) \conj &ne).
         --
           match &y' with | eb | cr end.
           ++
@@ -514,7 +514,7 @@ Proof.
               leibniz &e in &lk.
               ex (Ordered.irreflexivity &k &lk) quodlibet.
             }
-            ipso (conjoin (disjoin _, (disjoin &eb, _)), &ne).
+            ipso ((_ \disj (&eb \disj _)) \conj &ne).
           ++
             lemma ne : ~ (\pi_1 &p = &k).
             {
@@ -525,14 +525,14 @@ Proof.
               leibniz &e in &ka.
               ex (Order.Partial.Strict.Law.asymmetry &k &bk &lk &ka) quodlibet.
             }
-            ipso (conjoin (disjoin _, (disjoin _, &cr)), &ne).
+            ipso ((_ \disj (_ \disj &cr)) \conj &ne).
       * intro x.
         match &x with | d ne end.
         match &d with | cl | d' end.
         --
-          modus aequans &il, (conjoin &cl, &ne) |- ci.
-          ipso (modus aequans &bm, (disjoin &ci, _)).
-        -- ipso (modus aequans &bm, (disjoin _, &d')).
+          modus aequans &il, (&cl \conj &ne) |- ci.
+          ipso (modus aequans &bm, (&ci \disj _)).
+        -- ipso (modus aequans &bm, (_ \disj &d')).
     + let proof ek := modus aequans (Ordered.Law.comparison.equality.specification &k &bk), &c.
       leibniz <- &ek in &below, &above |- *.
       let proof jm := Tree.Avl.Law.joining.membership &l &r &p.
@@ -550,7 +550,7 @@ Proof.
             leibniz &e in &kl.
             ex (Ordered.irreflexivity &k &kl) quodlibet.
           }
-          ipso (conjoin (disjoin &cl, _), &ne).
+          ipso ((&cl \disj _) \conj &ne).
         --
           lemma ne : ~ (\pi_1 &p = &k).
           {
@@ -561,15 +561,15 @@ Proof.
             leibniz &e in &ka.
             ex (Ordered.irreflexivity &k &ka) quodlibet.
           }
-          ipso (conjoin (disjoin _, (disjoin _, &cr)), &ne).
+          ipso ((_ \disj (_ \disj &cr)) \conj &ne).
       * intro x.
         match &x with | d ne end.
         match &d with | cl | d' end.
-        -- ipso (modus aequans &jm, (disjoin &cl, _)).
+        -- ipso (modus aequans &jm, (&cl \disj _)).
         --
           match &d' with | eb | cr end.
           ++ ex (&ne (congru \pi_1, &eb)) quodlibet.
-          ++ ipso (modus aequans &jm, (disjoin _, &cr)).
+          ++ ipso (modus aequans &jm, (_ \disj &cr)).
     + let proof gk
         := modus aequans (Ordered.Law.comparison.strict.transposition.specification &k &bk), &c.
       let proof ir := &IHr &or.
@@ -591,7 +591,7 @@ Proof.
             leibniz &e in &kl.
             ex (Order.Partial.Strict.Law.asymmetry &bk &k &gk &kl) quodlibet.
           }
-          ipso (conjoin (disjoin &cl, _), &ne).
+          ipso ((&cl \disj _) \conj &ne).
         --
           match &y' with | eb | ci end.
           ++
@@ -603,21 +603,21 @@ Proof.
               leibniz &e in &gk.
               ex (Ordered.irreflexivity &k &gk) quodlibet.
             }
-            ipso (conjoin (disjoin _, (disjoin &eb, _)), &ne).
+            ipso ((_ \disj (&eb \disj _)) \conj &ne).
           ++
             modus aequans &ir, &ci |- z.
             match &z with | cr ne end.
-            ipso (conjoin (disjoin _, (disjoin _, &cr)), &ne).
+            ipso ((_ \disj (_ \disj &cr)) \conj &ne).
       * intro x.
         match &x with | d ne end.
         match &d with | cl | d' end.
-        -- ipso (modus aequans &bm, (disjoin &cl, _)).
+        -- ipso (modus aequans &bm, (&cl \disj _)).
         --
           match &d' with | eb | cr end.
-          ++ ipso (modus aequans &bm, (disjoin _, (disjoin &eb, _))).
+          ++ ipso (modus aequans &bm, (_ \disj (&eb \disj _))).
           ++
-            modus aequans &ir, (conjoin &cr, &ne) |- ci.
-            ipso (modus aequans &bm, (disjoin _, (disjoin _, &ci))).
+            modus aequans &ir, (&cr \conj &ne) |- ci.
+            ipso (modus aequans &bm, (_ \disj (_ \disj &ci))).
 Qed.
 
 End removal. (* Map.Sorted.Law.tree.removal *)
@@ -657,14 +657,16 @@ Proof.
       let proof lk := modus aequans (Ordered.Law.comparison.strict.specification &k &bk), &c.
       divide et impera.
       * intro e.
-        ipso (disjoin (modus aequans (&IHl &ol), &e), _).
+        ipso ((modus aequans (&IHl &ol), &e) \disj _).
       * intro d.
         match &d with | cl | d' end.
         -- ipso (modus aequans (&IHl &ol), &cl).
         --
           match &d' with | eb | cr end.
           ++
-            let proof ek : &k = &bk := congru \pi_1, &eb.
+            let proof ek
+              : &k = &bk
+              := congru \pi_1, &eb.
             leibniz &ek in &lk.
             ex (Ordered.irreflexivity &bk &lk) quodlibet.
           ++
@@ -681,7 +683,7 @@ Proof.
       * intro s.
         let proof ev := Option.Law.some.injectivity &s.
         leibniz &ev in |- *.
-        ipso (disjoin _, (disjoin (Identity.reflexivity _), _)).
+        ipso (_ \disj ((Identity.reflexivity _) \disj _)).
       * intro d.
         match &d with | cl | d' end.
         --
@@ -693,7 +695,9 @@ Proof.
         --
           match &d' with | eb | cr end.
           ++
-            let proof ev : &v = &bv := congru \pi_2, &eb.
+            let proof ev
+              : &v = &bv
+              := congru \pi_2, &eb.
             leibniz &ev in |- *.
             quod idem est.
           ++
@@ -707,7 +711,7 @@ Proof.
         := modus aequans (Ordered.Law.comparison.strict.transposition.specification &k &bk), &c.
       divide et impera.
       * intro e.
-        ipso (disjoin _, (disjoin _, (modus aequans (&IHr &or), &e))).
+        ipso (_ \disj (_ \disj (modus aequans (&IHr &or), &e))).
       * intro d.
         match &d with | cl | d' end.
         --
@@ -719,7 +723,9 @@ Proof.
         --
           match &d' with | eb | cr end.
           ++
-            let proof ek : &k = &bk := congru \pi_1, &eb.
+            let proof ek
+              : &k = &bk
+              := congru \pi_1, &eb.
             leibniz &ek in &gk.
             ex (Ordered.irreflexivity &bk &gk) quodlibet.
           ++ ipso (modus aequans (&IHr &or), &cr).
@@ -862,17 +868,17 @@ Proof.
             simpl Closure.Reflexive in |- *.
             disj _, &g.
           }
-          ipso (conjoin &mu, (modus aequans &closed, &le)).
+          ipso (&mu \conj (modus aequans &closed, &le)).
         - intro d.
           match &d with | mu inf end.
           modus aequans &closed, &inf |- le.
           simpl Closure.Reflexive in &le.
           match &le with | f | g end.
-          + let proof none := modus aequans (&sm &p), (conjoin &mu, (symm &f)).
+          + let proof none := modus aequans (&sm &p), (&mu \conj (symm &f)).
             ex &none quodlibet.
-          + ipso (modus aequans (&sa &p), (conjoin &mu, &g)).
+          + ipso (modus aequans (&sa &p), (&mu \conj &g)).
       }
-      ipso (conjoin &o2, (conjoin &shape, &members)).
+      ipso (&o2 \conj (&shape \conj &members)).
     + match &q with | introduction kq vq end.
       simpl in |- *.
       modus aequans
@@ -924,7 +930,7 @@ Proof.
             lemma le : Closure.Reflexive &lt &a &kq.
             {
               simpl Closure.Reflexive in |- *.
-              ipso (disjoin (symm &qa), _).
+              ipso ((symm &qa) \disj _).
             }
             let proof inf
               := modus aequans (Interval.Endpoint.Law.inferiority.closed.specification &a &kq), &le.
@@ -937,17 +943,17 @@ Proof.
               simpl Closure.Reflexive in |- *.
               disj _, &g.
             }
-            ipso (conjoin &mu, (modus aequans &closed, &le)).
+            ipso (&mu \conj (modus aequans &closed, &le)).
         - intro d.
           match &d with | mu inf end.
           modus aequans &closed, &inf |- le.
           simpl Closure.Reflexive in &le.
           match &le with | f | g end.
-          + let proof same := modus aequans (&sm &p), (conjoin &mu, (symm &f)).
+          + let proof same := modus aequans (&sm &p), (&mu \conj (symm &f)).
             let proof qp := Option.Law.some.injectivity &same.
-            let proof facto := Biconditional.Law.backward.elimination &im (disjoin (symm &qp), _).
+            let proof facto := Biconditional.Law.backward.elimination &im ((symm &qp) \disj _).
             ipso facto.
-          + let proof ms := modus aequans (&sa &p), (conjoin &mu, &g).
+          + let proof ms := modus aequans (&sa &p), (&mu \conj &g).
             lemma ne : ~ (\pi_1 &p = &kq).
             {
               simpl (~ _) in |- *.
@@ -956,10 +962,10 @@ Proof.
               ex (Ordered.irreflexivity &a &g) quodlibet.
             }
             let proof facto
-              := Biconditional.Law.backward.elimination &im (disjoin _, (conjoin &ms, &ne)).
+              := Biconditional.Law.backward.elimination &im (_ \disj (&ms \conj &ne)).
             ipso facto.
       }
-      ipso (conjoin &ordered, (conjoin &shape', &members)).
+      ipso (&ordered \conj (&shape' \conj &members)).
   - match &z with | NegativeInfinity | Finite a | PositiveInfinity end.
       + lemma members
         : forall (p : Product &K &V),
@@ -987,7 +993,7 @@ Proof.
         intros mu bu.
         conj &mu, &bu.
       }
-      ipso (conjoin &o, (conjoin &shape, &members)).
+      ipso (&o \conj (&shape \conj &members)).
       + lemma comm
         : Tree.Avl.split (fun (j : &K) . j) &a (Tree.Avl.map \pi_1 &u)
           = Product.map.both (Tree.Avl.map \pi_1)
@@ -1039,13 +1045,13 @@ Proof.
         - intro m.
           modus aequans (&sa &p), &m |- d.
           match &d with | mu g end.
-          ipso (conjoin &mu, (modus aequans &open, &g)).
+          ipso (&mu \conj (modus aequans &open, &g)).
         - intro d.
           match &d with | mu inf end.
-          let proof facto := modus aequans (&sa &p), (conjoin &mu, (modus aequans &open, &inf)).
+          let proof facto := modus aequans (&sa &p), (&mu \conj (modus aequans &open, &inf)).
           ipso facto.
       }
-      ipso (conjoin &o2, (conjoin &shape, &members)).
+      ipso (&o2 \conj (&shape \conj &members)).
     + lemma members
         : forall (p : Product &K &V),
             Tree.Binary.Contains p (Tree.Avl.convert.into.tree (@Tree.Avl.Leaf (Product &K &V)))
@@ -1071,7 +1077,7 @@ Proof.
         intros mu bu.
         conj I, I.
       }
-      ipso (conjoin I, (conjoin &shape, &members)).
+      ipso (I \conj (&shape \conj &members)).
 Qed.
 
 (* The cut at the superior end of [restrict], the mirror of [inferior_cut]. *)
@@ -1165,17 +1171,17 @@ Proof.
             simpl Closure.Reflexive in |- *.
             disj _, &g.
           }
-          ipso (conjoin &mu, (modus aequans &closed, &le)).
+          ipso (&mu \conj (modus aequans &closed, &le)).
         - intro d.
           match &d with | mu sup end.
           modus aequans &closed, &sup |- le.
           simpl Closure.Reflexive in &le.
           match &le with | f | g end.
-          + let proof none := modus aequans (&sm &p), (conjoin &mu, &f).
+          + let proof none := modus aequans (&sm &p), (&mu \conj &f).
             ex &none quodlibet.
-          + ipso (modus aequans (&sb &p), (conjoin &mu, &g)).
+          + ipso (modus aequans (&sb &p), (&mu \conj &g)).
       }
-      ipso (conjoin &o1, (conjoin &shape, &members)).
+      ipso (&o1 \conj (&shape \conj &members)).
     + match &q with | introduction kq vq end.
       simpl in |- *.
       modus aequans
@@ -1240,17 +1246,17 @@ Proof.
               simpl Closure.Reflexive in |- *.
               disj _, &g.
             }
-            ipso (conjoin &mu, (modus aequans &closed, &le)).
+            ipso (&mu \conj (modus aequans &closed, &le)).
         - intro d.
           match &d with | mu sup end.
           modus aequans &closed, &sup |- le.
           simpl Closure.Reflexive in &le.
           match &le with | f | g end.
-          + let proof same := modus aequans (&sm &p), (conjoin &mu, &f).
+          + let proof same := modus aequans (&sm &p), (&mu \conj &f).
             let proof qp := Option.Law.some.injectivity &same.
-            let proof facto := Biconditional.Law.backward.elimination &im (disjoin (symm &qp), _).
+            let proof facto := Biconditional.Law.backward.elimination &im ((symm &qp) \disj _).
             ipso facto.
-          + let proof ms := modus aequans (&sb &p), (conjoin &mu, &g).
+          + let proof ms := modus aequans (&sb &p), (&mu \conj &g).
             lemma ne : ~ (\pi_1 &p = &kq).
             {
               simpl (~ _) in |- *.
@@ -1259,10 +1265,10 @@ Proof.
               ex (Ordered.irreflexivity &c &g) quodlibet.
             }
             let proof facto
-              := Biconditional.Law.backward.elimination &im (disjoin _, (conjoin &ms, &ne)).
+              := Biconditional.Law.backward.elimination &im (_ \disj (&ms \conj &ne)).
             ipso facto.
       }
-      ipso (conjoin &ordered, (conjoin &shape', &members)).
+      ipso (&ordered \conj (&shape' \conj &members)).
   - match &z with | NegativeInfinity | Finite c | PositiveInfinity end.
     + lemma members
         : forall (p : Product &K &V),
@@ -1289,7 +1295,7 @@ Proof.
         intros mu bu.
         conj I, I.
       }
-      ipso (conjoin I, (conjoin &shape, &members)).
+      ipso (I \conj (&shape \conj &members)).
       + lemma comm
         : Tree.Avl.split (fun (j : &K) . j) &c (Tree.Avl.map \pi_1 &u)
           = Product.map.both (Tree.Avl.map \pi_1)
@@ -1341,13 +1347,13 @@ Proof.
         - intro m.
           modus aequans (&sb &p), &m |- d.
           match &d with | mu g end.
-          ipso (conjoin &mu, (modus aequans &open, &g)).
+          ipso (&mu \conj (modus aequans &open, &g)).
         - intro d.
           match &d with | mu sup end.
-          let proof facto := modus aequans (&sb &p), (conjoin &mu, (modus aequans &open, &sup)).
+          let proof facto := modus aequans (&sb &p), (&mu \conj (modus aequans &open, &sup)).
           ipso facto.
       }
-      ipso (conjoin &o1, (conjoin &shape, &members)).
+      ipso (&o1 \conj (&shape \conj &members)).
       + lemma members
         : forall (p : Product &K &V),
             Tree.Binary.Contains p (Tree.Avl.convert.into.tree &u)
@@ -1374,7 +1380,7 @@ Proof.
         intros mu bu.
         conj &mu, &bu.
       }
-      ipso (conjoin &o, (conjoin &shape, &members)).
+      ipso (&o \conj (&shape \conj &members)).
 Qed.
 
 (* Both cuts keep the keys ordered, measured and balanced. *)
@@ -1401,7 +1407,7 @@ Proof.
   match (&shape2 &m1 &b1) with | m2 b2 end.
   let proof facto
     := Biconditional.Law.backward.elimination
-        (Tree.Avl.Law.validity.reflection _) (conjoin &m2, (conjoin &b2, &o2)).
+        (Tree.Avl.Law.validity.reflection _) (&m2 \conj (&b2 \conj &o2)).
   ipso facto.
 Qed.
 
@@ -1429,13 +1435,13 @@ Proof.
     match &d with | ml sup end.
     modus aequans &m1, &ml |- d'.
     match &d' with | mt inf end.
-    ipso (conjoin &mt, (conjoin &inf, &sup)).
+    ipso (&mt \conj (&inf \conj &sup)).
   - intro d.
     match &d with | mt c end.
     simpl Interval.Contains in &c.
     match &c with | inf sup end.
-    let proof ml := modus aequans &m1, (conjoin &mt, &inf).
-    ipso (modus aequans &m2, (conjoin &ml, &sup)).
+    let proof ml := modus aequans &m1, (&mt \conj &inf).
+    ipso (modus aequans &m2, (&ml \conj &sup)).
 Qed.
 
 End restriction. (* Map.Sorted.Law.tree.restriction *)
@@ -1874,14 +1880,16 @@ Theorem retrieval
 Proof.
   intros K E V lt O k v m.
   match &m with | introduction t p end.
-  let proof o : Tree.Avl.Ordered &lt (Tree.Avl.map \pi_1 &t) := order (Map.Sorted.introduction &t &p).
+  let proof o
+    : Tree.Avl.Ordered &lt (Tree.Avl.map \pi_1 &t)
+    := order (Map.Sorted.introduction &t &p).
   let proof o'
     : Tree.Avl.Ordered &lt (Tree.Avl.map \pi_1 (tree.insert &k &v &t))
     := order (insert &k &v (Map.Sorted.introduction &t &p)).
   simpl find, insert, convert.into.avl in |- *.
   modus aequans
     (tree.insertion.membership &k &v &t (&k \product &v) &o),
-    (disjoin (Identity.reflexivity _), _) |- ci.
+    ((Identity.reflexivity _) \disj _) |- ci.
   let proof facto
     := modus aequans (tree.search.specification &k &v (tree.insert &k &v &t) &o'), &ci.
   ipso facto.
@@ -1895,7 +1903,9 @@ Theorem independence
 Proof.
   intros K E V lt O j k v m ne.
   match &m with | introduction t p end.
-  let proof o : Tree.Avl.Ordered &lt (Tree.Avl.map \pi_1 &t) := order (Map.Sorted.introduction &t &p).
+  let proof o
+    : Tree.Avl.Ordered &lt (Tree.Avl.map \pi_1 &t)
+    := order (Map.Sorted.introduction &t &p).
   let proof o'
     : Tree.Avl.Ordered &lt (Tree.Avl.map \pi_1 (tree.insert &k &v &t))
     := order (insert &k &v (Map.Sorted.introduction &t &p)).
@@ -1915,7 +1925,7 @@ Proof.
   - modus aequans (tree.search.specification &j &w &t &o), &e |- cj.
     modus aequans
       (tree.insertion.membership &k &v &t (&j \product &w) &o),
-      (disjoin _, (conjoin &cj, &ne)) |- ci.
+      (_ \disj (&cj \conj &ne)) |- ci.
     let proof facto
       := modus aequans
           (tree.search.specification &j &w (tree.insert &k &v &t) &o'), &ci.
@@ -1936,7 +1946,7 @@ Proof.
     leibniz (insertion.retrieval &k &v &m) in |- *.
     divide et impera.
     + intro h.
-      ipso (disjoin (refl &k), _).
+      ipso ((refl &k) \disj _).
     + intro h.
       quod idem est.
   - let proof different := modus aequans (Comparable.Law.equality.refutation &j &k), &n.
@@ -2081,7 +2091,7 @@ Proof.
       {
         simpl in |- *.
         leibniz &e in |- *.
-        ipso (disjoin (Identity.reflexivity (&j \product &w)), _).
+        ipso ((Identity.reflexivity (&j \product &w)) \disj _).
       }
       ex (&h &w &c) quodlibet.
     }
@@ -2141,7 +2151,8 @@ Proof.
         intro u.
         simpl (~ _) in |- *.
         intro cu.
-        let proof b : Ordered.less_than &j &j = true
+        let proof b
+          : Ordered.less_than &j &j = true
           := List.Law.quantification.all.forward.specification &below (&j \product u) &cu.
         let proof r := modus aequans (Ordered.reflection &j &j), &b.
         ex (Ordered.irreflexivity &j &r) quodlibet.
@@ -2168,7 +2179,9 @@ Theorem absence
 Proof.
   intros K E V lt O k m.
   match &m with | introduction t p end.
-  let proof o : Tree.Avl.Ordered &lt (Tree.Avl.map \pi_1 &t) := order (Map.Sorted.introduction &t &p).
+  let proof o
+    : Tree.Avl.Ordered &lt (Tree.Avl.map \pi_1 &t)
+    := order (Map.Sorted.introduction &t &p).
   let proof o'
     : Tree.Avl.Ordered &lt (Tree.Avl.map \pi_1 (tree.remove &k &t))
     := order (remove &k (Map.Sorted.introduction &t &p)).
@@ -2189,7 +2202,9 @@ Theorem independence
 Proof.
   intros K E V lt O j k m ne.
   match &m with | introduction t p end.
-  let proof o : Tree.Avl.Ordered &lt (Tree.Avl.map \pi_1 &t) := order (Map.Sorted.introduction &t &p).
+  let proof o
+    : Tree.Avl.Ordered &lt (Tree.Avl.map \pi_1 &t)
+    := order (Map.Sorted.introduction &t &p).
   let proof o'
     : Tree.Avl.Ordered &lt (Tree.Avl.map \pi_1 (tree.remove &k &t))
     := order (remove &k (Map.Sorted.introduction &t &p)).
@@ -2206,7 +2221,7 @@ Proof.
     ex (trans (symm &e), &f) quodlibet.
   - modus aequans (tree.search.specification &j &w &t &o), &e |- cj.
     modus aequans
-      (tree.removal.membership &k &t (&j \product &w) &o), (conjoin &cj, &ne)
+      (tree.removal.membership &k &t (&j \product &w) &o), (&cj \conj &ne)
       |- ci.
     let proof facto
       := modus aequans (tree.search.specification &j &w (tree.remove &k &t) &o'), &ci.
@@ -2353,7 +2368,9 @@ Theorem order
 Proof.
   intros K E V lt O m.
   match &m with | introduction t p end.
-  let proof o : Tree.Avl.Ordered &lt (Tree.Avl.map \pi_1 &t) := order (Map.Sorted.introduction &t &p).
+  let proof o
+    : Tree.Avl.Ordered &lt (Tree.Avl.map \pi_1 &t)
+    := order (Map.Sorted.introduction &t &p).
   simpl Tree.Avl.Ordered in &o.
   leibniz (Tree.Avl.Law.mapping.commutation.conversion.tree \pi_1 &t) in &o.
   let proof s
@@ -2508,7 +2525,7 @@ Proof.
     let proof facto
       := modus aequans &ks,
           (Exists.introduction
-            (&k \product &v) (conjoin &cl, (Identity.reflexivity &k))).
+            (&k \product &v) (&cl \conj (Identity.reflexivity &k))).
     ipso facto.
   - intro c.
     modus aequans &ks, &c |- x.
@@ -2769,9 +2786,9 @@ Proof.
                 ((&k \product w) \in &l')%list -> &p &k w = true.
           {
             intros w mk.
-            ipso (&every &w (disjoin _, &mk)).
+            ipso (&every &w (_ \disj &mk)).
           }
-          ipso (modus aequans &i, (conjoin &fa, &rest)).
+          ipso (modus aequans &i, (&fa \conj &rest)).
       + let proof i := &IH (remove &j &acc).
         match (Comparable.equal_to &k &j) with | true | false end |- d.
         * modus aequans (Comparable.reflection &k &j), &d |- kj.
@@ -2787,7 +2804,7 @@ Proof.
           --
             intro h.
             match &h with | _ every end.
-            let proof pu := &every &u (disjoin (refl (&j \product &u)), _).
+            let proof pu := &every &u ((refl (&j \product &u)) \disj _).
             leibniz &c in &pu.
             ex &pu quodlibet.
         * modus aequans (Comparable.Law.equality.refutation &k &j), &d |- nkj.
@@ -2819,9 +2836,9 @@ Proof.
                   ((&k \product w) \in &l')%list -> &p &k w = true.
             {
               intros w mk.
-              ipso (&every &w (disjoin _, &mk)).
+              ipso (&every &w (_ \disj &mk)).
             }
-            ipso (modus aequans &i, (conjoin &fa, &rest)).
+            ipso (modus aequans &i, (&fa \conj &rest)).
   }
   let proof g := &general (convert.into.list &m) &m.
   divide et impera.
@@ -2829,7 +2846,7 @@ Proof.
     modus aequans &g, &h |- both.
     match &both with | fa every end.
     let proof facto
-      := conjoin &fa, (&every &v (modus aequans (conversion.retrieval &k &v &m), &fa)).
+      := &fa \conj (&every &v (modus aequans (conversion.retrieval &k &v &m), &fa)).
     ipso facto.
   - intro h.
     match &h with | fa pv end.
@@ -2845,7 +2862,7 @@ Proof.
       leibniz <- &vw in |- *.
       ipso &pv.
     }
-    ipso (modus aequans &g, (conjoin &fa, &every)).
+    ipso (modus aequans &g, (&fa \conj &every)).
 Qed.
 
 (* Map.Sorted.Law.filtering.congruence *)
@@ -2862,12 +2879,12 @@ Proof.
     modus aequans (filtering.retrieval &p &k &w &m2), &f2 |- z.
     match &z with | fw pw end.
     leibniz <- (&h &k) in &fw.
-    modus aequans (filtering.retrieval &p &k &w &m1), (conjoin &fw, &pw) |- g.
+    modus aequans (filtering.retrieval &p &k &w &m1), (&fw \conj &pw) |- g.
     ex (trans (symm &f1), &g) quodlibet.
   - modus aequans (filtering.retrieval &p &k &v &m1), &f1 |- z.
     match &z with | fv pv end.
     leibniz (&h &k) in &fv.
-    modus aequans (filtering.retrieval &p &k &v &m2), (conjoin &fv, &pv) |- g.
+    modus aequans (filtering.retrieval &p &k &v &m2), (&fv \conj &pv) |- g.
     ipso &g.
 Qed.
 
@@ -2895,7 +2912,8 @@ Proof.
     simpl (~ _) in |- *.
     intro c.
     match &b with | introduction j w end.
-    let proof found : find &j &m = Some &w
+    let proof found
+      : find &j &m = Some &w
       := modus aequans (&search &j &w), &c.
     leibniz (&none &j) in &found.
     ex &found quodlibet.
@@ -2965,7 +2983,7 @@ Proof.
       let proof fj := modus aequans (&search &j &w), &cb.
       ipso (&least &j &w &fj).
     }
-    ipso (modus aequans &lookup, (conjoin &c, &least')).
+    ipso (modus aequans &lookup, (&c \conj &least')).
 Qed.
 
 End minimum. (* Map.Sorted.Law.minimum *)
@@ -3034,7 +3052,7 @@ Proof.
       let proof fj := modus aequans (&search &j &w), &cb.
       ipso (&greatest &j &w &fj).
     }
-    ipso (modus aequans &lookup, (conjoin &c, &greatest')).
+    ipso (modus aequans &lookup, (&c \conj &greatest')).
 Qed.
 
 End maximum. (* Map.Sorted.Law.maximum *)
@@ -3106,7 +3124,7 @@ Proof.
       let proof cj := modus aequans (&search &j &w), &fj.
       ex (&between (&j \product &w) &cj &g &r) quodlibet.
     }
-    ipso (conjoin &found, (conjoin &below, &absent)).
+    ipso (&found \conj (&below \conj &absent)).
   - intro d.
     match &d with | found rest end.
     match &rest with | below absent end.
@@ -3120,12 +3138,13 @@ Proof.
       match &b with | introduction j w end.
       simpl (~ _) in |- *.
       intro r.
-      let proof fj : find &j &m = Some &w
+      let proof fj
+        : find &j &m = Some &w
         := modus aequans (&search &j &w), &cb.
       leibniz (&absent &j &g &r) in &fj.
       ex &fj quodlibet.
     }
-    ipso (modus aequans &lookup, (conjoin &c, (conjoin &below, &between))).
+    ipso (modus aequans &lookup, (&c \conj (&below \conj &between))).
 Qed.
 
 End floor. (* Map.Sorted.Law.floor *)
@@ -3197,7 +3216,7 @@ Proof.
       let proof cj := modus aequans (&search &j &w), &fj.
       ex (&between (&j \product &w) &cj &g &r) quodlibet.
     }
-    ipso (conjoin &found, (conjoin &above, &absent)).
+    ipso (&found \conj (&above \conj &absent)).
   - intro d.
     match &d with | found rest end.
     match &rest with | above absent end.
@@ -3211,12 +3230,13 @@ Proof.
       match &b with | introduction j w end.
       simpl (~ _) in |- *.
       intro r.
-      let proof fj : find &j &m = Some &w
+      let proof fj
+        : find &j &m = Some &w
         := modus aequans (&search &j &w), &cb.
       leibniz (&absent &j &g &r) in &fj.
       ex &fj quodlibet.
     }
-    ipso (modus aequans &lookup, (conjoin &c, (conjoin &above, &between))).
+    ipso (modus aequans &lookup, (&c \conj (&above \conj &between))).
 Qed.
 
 End ceiling. (* Map.Sorted.Law.ceiling *)
@@ -3259,7 +3279,7 @@ Proof.
         {
           simpl in |- *.
           leibniz &e in |- *.
-          ipso (disjoin (Identity.reflexivity (&j \product &w)), _).
+          ipso ((Identity.reflexivity (&j \product &w)) \disj _).
         }
         ex (&h &w &c) quodlibet.
       }
@@ -3315,7 +3335,8 @@ Proof.
           intro z.
           simpl (~ _) in |- *.
           intro cz.
-          let proof b : Ordered.less_than &j &j = true
+          let proof b
+            : Ordered.less_than &j &j = true
             := List.Law.quantification.all.forward.specification &below (&j \product z) &cz.
           let proof r := modus aequans (Ordered.reflection &j &j), &b.
           ex (Ordered.irreflexivity &j &r) quodlibet.
@@ -3388,11 +3409,11 @@ Proof.
     modus aequans &after, &f |- c.
     modus aequans &members, &c |- d.
     match &d with | ct inside end.
-    ipso (conjoin (modus aequans &before, &ct), &inside).
+    ipso ((modus aequans &before, &ct) \conj &inside).
   - intro d.
     match &d with | f inside end.
     let proof ct := modus aequans &before, &f.
-    let proof c := modus aequans &members, (conjoin &ct, &inside).
+    let proof c := modus aequans &members, (&ct \conj &inside).
     ipso (modus aequans &after, &c).
 Qed.
 
@@ -3513,7 +3534,7 @@ Proof.
         lemma le : Closure.Reflexive &lt (\pi_1 p) (\pi_1 p).
         {
           simpl Closure.Reflexive in |- *.
-          ipso (disjoin (Identity.reflexivity (\pi_1 p)), _).
+          ipso ((Identity.reflexivity (\pi_1 p)) \disj _).
         }
         let proof facto
           := modus aequans

@@ -29,11 +29,17 @@ Abbreviation Disjunction := T.
 Notation "A \/ B" := (Disjunction A B)
   : principia_type_scope.
 
-(* [disjoin a, _] : [A \/ B] from [a : A], and [disjoin _, b] from [b : B];
- * the side written [_] comes from the expected type.
+(* [A \/ B] spelled by name. *)
+Notation "A \Disjunction B" := (Disjunction A B) (only parsing)
+  : principia_type_scope.
+
+(* [a \disj _] : [A \/ B] from [a : A], and [_ \disj b] from [b : B]; the side
+ * written [_] comes from the expected type.
  *)
-Notation "'disjoin' a , '_'" := (Disjunction.introduction_left  a) (only parsing).
-Notation "'disjoin' '_' , b" := (Disjunction.introduction_right b) (only parsing).
+Notation "a \disj '_'" := (Disjunction.introduction_left a)
+  : principia_type_scope.
+Notation "'_' \disj b" := (Disjunction.introduction_right b)
+  : principia_type_scope.
 
 Module Law. (* Disjunction.Law *)
 
@@ -48,8 +54,8 @@ Proof.
    * - one with [b : B].
    *)
   match h with | a | b end.
-  - ipso (disjoin _, a).
-  - ipso (disjoin b, _).
+  - ipso (_ \disj a).
+  - ipso (b \disj _).
 Qed.
 
 (* Disjunction.Law.associativity *)
@@ -61,15 +67,15 @@ Proof.
   - intro h.
     match h with | ab | c end.
     + match ab with | a | b end.
-      * ipso (disjoin a, _).
-      * ipso (disjoin _, (disjoin b, _)).
-    + ipso (disjoin _, (disjoin _, c)).
+      * ipso (a \disj _).
+      * ipso (_ \disj (b \disj _)).
+    + ipso (_ \disj (_ \disj c)).
   - intro h.
     match h with | a | bc end.
-    + ipso (disjoin (disjoin a, _), _).
+    + ipso ((a \disj _) \disj _).
     + match bc with | b | c end.
-      * ipso (disjoin (disjoin _, b), _).
-      * ipso (disjoin _, c).
+      * ipso ((_ \disj b) \disj _).
+      * ipso (_ \disj c).
 Qed.
 
 Module distributivity. (* Disjunction.Law.distributivity *)
@@ -85,19 +91,19 @@ Proof.
   - intro h.
     match h with | a | bc end.
     + divide et impera.
-      * ipso (disjoin a, _).
-      * ipso (disjoin a, _).
+      * ipso (a \disj _).
+      * ipso (a \disj _).
     + match bc with | b c end.
       divide et impera.
-      * ipso (disjoin _, b).
-      * ipso (disjoin _, c).
+      * ipso (_ \disj b).
+      * ipso (_ \disj c).
   - intro h.
     match h  with | ab ac end.
     match ab with | a | b end.
-    + ipso (disjoin a, _).
+    + ipso (a \disj _).
     + match ac with | a | c end.
-      * ipso (disjoin a, _).
-      * ipso (disjoin _, (conjoin b, c)).
+      * ipso (a \disj _).
+      * ipso (_ \disj (b \conj c)).
 Qed.
 
 End over. (* Disjunction.Law.distributivity.over *)
@@ -113,9 +119,9 @@ Proof.
   - intro f.
     divide et impera.
     + intro a.
-      ipso (f (disjoin a, _)).
+      ipso (f (a \disj _)).
     + intro b.
-      ipso (f (disjoin _, b)).
+      ipso (f (_ \disj b)).
   - intro h.
     match h with | ac bc end.
     intro ab.
@@ -138,15 +144,15 @@ Proof.
   - (* [h : A1 \/ B1]: [|- A2 \/ B2] *)
     match h with | a1 | b1 end.
     + let proof a2 := a12 a1.
-      ipso (disjoin a2, _).
+      ipso (a2 \disj _).
     + let proof b2 := b12 b1.
-      ipso (disjoin _, b2).
+      ipso (_ \disj b2).
   - (* [h : A2 \/ B2]: [|- A1 \/ B1] *)
     match h with | a2 | b2 end.
     + let proof a1 := a21 a2.
-      ipso (disjoin a1, _).
+      ipso (a1 \disj _).
     + let proof b1 := b21 b2.
-      ipso (disjoin _, b1).
+      ipso (_ \disj b1).
 Qed.
 
 End Law. (* Disjunction.Law *)
@@ -155,7 +161,7 @@ End Disjunction. (* Disjunction *)
 
 Abbreviation Disjunction := Disjunction.T.
 
-(* Makes [\/] and [disjoin], declared in [Module Disjunction], usable in
+(* Makes [\/] and [\disj], declared in [Module Disjunction], usable in
  * every file that imports this one.
  *)
 Export (notations) Disjunction.
@@ -177,18 +183,18 @@ Proof.
   - intro h.
     match h with | a bc end.
     match bc with | b | c end.
-    + ipso (disjoin (conjoin a, b), _).
-    + ipso (disjoin _, (conjoin a, c)).
+    + ipso ((a \conj b) \disj _).
+    + ipso (_ \disj (a \conj c)).
   - intro h.
     match h with | ab | ac end.
     + match ab with | a b end.
       divide et impera.
       * ipso a.
-      * ipso (disjoin b, _).
+      * ipso (b \disj _).
     + match ac with | a c end.
       divide et impera.
       * ipso a.
-      * ipso (disjoin _, c).
+      * ipso (_ \disj c).
 Qed.
 
 End over. (* Conjunction.Law.distributivity.over *)

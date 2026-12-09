@@ -117,7 +117,7 @@ Example coding_structure_all_delivers_queue_membership_notation
 Proof.
   simpl Container.Contains, Queue_container, Queue.Contains in |- *.
   simpl in |- *.
-  ipso (disjoin _, (disjoin (refl 2%n0), _)).
+  ipso (_ \disj ((refl 2%n0) \disj _)).
 Qed.
 
 Example coding_structure_all_computes_queue_de_convert_into_list
@@ -187,7 +187,7 @@ Example coding_structure_all_delivers_queue_de_membership_notation
 Proof.
   simpl Container.Contains, Queue_DE_container, Queue.DE.Contains in |- *.
   simpl in |- *.
-  ipso (disjoin _, (disjoin (refl 2%n0), _)).
+  ipso (_ \disj ((refl 2%n0) \disj _)).
 Qed.
 
 Example coding_structure_all_delivers_queue_priority_is_the_heap
@@ -217,7 +217,7 @@ Example coding_structure_all_computes_queue_test_member
     /\ Queue.test.member (C := Comparable.Bool_comparable) Bool.false
         (Queue.push Bool.true (Queue.push Bool.true Queue.empty))
         = Bool.false
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_structure_all_delivers_queue_membership_reflection
   : forall (A : Type) (C : Comparable.Comparable A) (a : A) (q : Queue A),
@@ -231,7 +231,7 @@ Example coding_structure_all_computes_queue_de_test_member
     /\ Queue.DE.test.member (C := Comparable.Bool_comparable) Bool.false
         (Queue.DE.push.front Bool.true (Queue.DE.push.rear Bool.true Queue.DE.empty))
         = Bool.false
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_structure_all_computes_queue_priority_test_member
   : Queue.Priority.test.member (C := Comparable.Bool_comparable) Bool.true
@@ -240,7 +240,7 @@ Example coding_structure_all_computes_queue_priority_test_member
     /\ Queue.Priority.test.member (C := Comparable.Bool_comparable) Bool.false
         (Queue.Priority.node Queue.Priority.empty Bool.true Queue.Priority.empty)
         = Bool.false
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_structure_all_delivers_queue_priority_membership_reflection
   : forall (A : Type) (C : Comparable.Comparable A) (a : A) (h : Queue.Priority A),

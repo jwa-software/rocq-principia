@@ -353,7 +353,7 @@ Example algebra_all_delivers_semiring_homomorphism_projections
       (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A)
       (add' : B -> B -> B) (zero' : B) (mul' : B -> B -> B) (one' : B) (f : A -> B)
       (h : Semi.Ring.Homomorphism add zero mul one add' zero' mul' one' f) .
-      conjoin Additive.additivity, Multiplicative.multiplicativity.
+      Additive.additivity \conj Multiplicative.multiplicativity.
 
 Example algebra_all_delivers_additive_composition
   : forall (A : Type) (B : Type) (C : Type)

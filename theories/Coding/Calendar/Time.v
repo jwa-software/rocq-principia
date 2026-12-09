@@ -171,9 +171,9 @@ Definition make := fun (h : Nat0.Fast) (m : Nat0.Fast) (s : Nat0.Fast) (ns : Nat
     (h * nanoseconds.in'.hour) + (m * nanoseconds.in'.minute) + (s * nanoseconds.in'.second) + ns in
   match
     (Ordered.less_than h hours.in'.day
-      && Ordered.less_than m minutes.in'.hour
-      && Ordered.less_than s seconds.in'.minute
-      && Ordered.less_than ns nanoseconds.in'.second)%bool
+      \and Ordered.less_than m minutes.in'.hour
+      \and Ordered.less_than s seconds.in'.minute
+      \and Ordered.less_than ns nanoseconds.in'.second)
   with
   | true  => convert.from.nanoseconds n
   | false => None
@@ -279,7 +279,7 @@ Local Lemma division_uniqueness
 Proof.
   intros n d q r e h.
   mutatis mutandis in &e, &h.
-  match (Nat0.Law.division.uniqueness _ _ _ _ (conjoin &e, &h)) with | quotient remainder end.
+  match (Nat0.Law.division.uniqueness _ _ _ _ (&e \conj &h)) with | quotient remainder end.
   divide et impera.
   - mutatis mutandis in |- *.
     ipso &quotient.
@@ -514,9 +514,9 @@ Proof.
   intro x.
   lemma tests
     : (Ordered.less_than (hour x) hours.in'.day
-        && Ordered.less_than (minute x) minutes.in'.hour
-        && Ordered.less_than (second x) seconds.in'.minute
-        && Ordered.less_than (nanosecond x) nanoseconds.in'.second)%bool
+        \and Ordered.less_than (minute x) minutes.in'.hour
+        \and Ordered.less_than (second x) seconds.in'.minute
+        \and Ordered.less_than (nanosecond x) nanoseconds.in'.second)
       = true.
   {
     leibniz
@@ -550,18 +550,18 @@ Proof.
     extro &e.
     match
       (Ordered.less_than &h hours.in'.day
-        && Ordered.less_than &m minutes.in'.hour
-        && Ordered.less_than &s seconds.in'.minute
-        && Ordered.less_than &ns nanoseconds.in'.second)%bool
+        \and Ordered.less_than &m minutes.in'.hour
+        \and Ordered.less_than &s seconds.in'.minute
+        \and Ordered.less_than &ns nanoseconds.in'.second)
     with | | end |- tests.
     + intro e.
-      match (modus aequans (Bool.Law.conjunction.truth.specification _ _), &tests) with | upper tn end.
-      match (modus aequans (Bool.Law.conjunction.truth.specification _ _), &upper) with | top ts end.
-      match (modus aequans (Bool.Law.conjunction.truth.specification _ _), &top) with | _ tm end.
+      match (modus aequans (Bool.Law.AND.truth.specification _ _), &tests) with | upper tn end.
+      match (modus aequans (Bool.Law.AND.truth.specification _ _), &upper) with | top ts end.
+      match (modus aequans (Bool.Law.AND.truth.specification _ _), &top) with | _ tm end.
       let proof bm := modus aequans (Ordered.reflection &m minutes.in'.hour), &tm.
       let proof bs := modus aequans (Ordered.reflection &s seconds.in'.minute), &ts.
-      let proof bn :=
-        modus aequans (Ordered.reflection &ns nanoseconds.in'.second), &tn.
+      let proof bn
+        := modus aequans (Ordered.reflection &ns nanoseconds.in'.second), &tn.
       let proof c := modus aequans (conversion.nanoseconds.specification _ &x), &e.
       leibniz
         (Nat0.Fast.Law.addition.associativity
@@ -604,7 +604,7 @@ Proof.
         ipso facto.
       }
       leibniz &innermost in &rs.
-      ipso (conjoin &qh, (conjoin &qm, (conjoin &qs, &rs))).
+      ipso (&qh \conj (&qm \conj (&qs \conj &rs))).
     + quod est absurdum.
   - intro c.
     match &c with | eh rest end.
@@ -665,8 +665,8 @@ Proof.
   match &t : Disjunction with | introduction_left less | introduction_right rest end.
   - disj &less, _.
   - match &rest : Disjunction with | introduction_left equal | introduction_right greater end.
-    + ipso (disjoin _, (disjoin (extensionality &x1 &x2 &equal), _)).
-    + ipso (disjoin _, (disjoin _, &greater)).
+    + ipso (_ \disj ((extensionality &x1 &x2 &equal) \disj _)).
+    + ipso (_ \disj (_ \disj &greater)).
 Qed.
 
 (* Time.Law.order.strict.reflection *)
@@ -958,8 +958,8 @@ Proof.
   match &t : Disjunction with | introduction_left less | introduction_right rest end.
   - disj &less, _.
   - match &rest : Disjunction with | introduction_left equal | introduction_right greater end.
-    + ipso (disjoin _, (disjoin (extensionality &u1 &u2 &equal), _)).
-    + ipso (disjoin _, (disjoin _, &greater)).
+    + ipso (_ \disj ((extensionality &u1 &u2 &equal) \disj _)).
+    + ipso (_ \disj (_ \disj &greater)).
 Qed.
 
 (* Time.Unix.Law.order.strict.reflection *)

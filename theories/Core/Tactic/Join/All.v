@@ -2,20 +2,18 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-(* The introduction of each junction, written as the rule reads:
+(* The introduction of each junction, written between its two proofs:
  *
- *   conjoin <a>, <b>       <a> : A, <b> : B         |- A /\ B
- *   disjoin <a>, _         <a> : A                  |- A \/ B
- *   disjoin _, <b>         <b> : B                  |- A \/ B
- *   sejoin <a>, <nb>       <a> : A, <nb> : ~ B      |- A _\/_ B
- *   sejoin <na>, <b>       <na> : ~ A, <b> : B      |- A _\/_ B
- *   abjoin <a>, <nb>       <a> : A, <nb> : ~ B      |- A -/> B
+ *   <a> \conj <b>          <a> : A, <b> : B         |- A /\ B
+ *   <a> \disj _            <a> : A                  |- A \/ B
+ *   _ \disj <b>            <b> : B                  |- A \/ B
+ *   <a> \sej <nb>          <a> : A, <nb> : ~ B      |- A _\/_ B
+ *   <na> \sej <b>          <na> : ~ A, <b> : B      |- A _\/_ B
+ *   <a> \abj <nb>          <a> : A, <nb> : ~ B      |- A -/> B
  *
- * Bare, each is a term, defined beside its connective in [Core.Deduction]. With
- * [|- <p>], [conjoin], [sejoin] and [abjoin] are also tactics that add the
- * conclusion as <p>. [disjoin] has no such form: the side written [_] is
- * known only from an expected type, so it is written inside [ipso (...)] or
- * [let proof <p> : A \/ B := ...].
+ * Each is a term, defined beside its connective in [Core.Deduction]. The side
+ * written [_] is known only from an expected type, so a disjunction is
+ * written inside [ipso (...)] or [let proof <p> : A \/ B := ...].
  *
  * The tactics that close a goal of each junction, each proof checked against
  * its side as [ipso] checks a goal:
@@ -32,9 +30,6 @@
  * as it was when it is not closed.
  *)
 From Principia Require Export Core.Tactic.Join.ABJ.
-From Principia Require Export Core.Tactic.Join.ABJOIN.
 From Principia Require Export Core.Tactic.Join.CONJ.
-From Principia Require Export Core.Tactic.Join.CONJOIN.
 From Principia Require Export Core.Tactic.Join.DISJ.
 From Principia Require Export Core.Tactic.Join.SEJ.
-From Principia Require Export Core.Tactic.Join.SEJOIN.

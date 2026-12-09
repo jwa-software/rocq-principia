@@ -641,10 +641,10 @@ Fixpoint trial (n : Fast) (lo : Fast) (w : Nat.Fast) : Bool :=
               | + _ => false
               end
           end
-      | (w' :: 0)%nat_fast => Bool.or (trial n lo w') (trial n (lo + (+ w')) w')
+      | (w' :: 0)%nat_fast => (trial n lo w') \or (trial n (lo + (+ w')) w')
       | (w' :: 1)%nat_fast =>
-          Bool.or (trial n lo w')
-            (Bool.or (trial n (lo + (+ w')) w')
+          (trial n lo w') \or
+            ((trial n (lo + (+ w')) w') \or
               match less_than n ((lo + (+ (w' :: 0)%nat_fast)) * (lo + (+ (w' :: 0)%nat_fast))) with
               | true  => false
               | false =>
@@ -681,7 +681,7 @@ Definition prime := fun (n : Fast) .
   match n with
   | 0                => false
   | + Nat.Fast.Unity => false
-  | + p              => Bool.negate (trial n (+ 10%nat_fast) p)
+  | + p              => \not (trial n (+ 10%nat_fast) p)
   end.
 
 End test. (* Nat0.Fast.test *)
@@ -1115,13 +1115,17 @@ Proof.
   -
     intro h.
     simpl in |- *.
-    let proof le : (Nat.Fast.convert.into.nat &p <= Nat.Fast.convert.into.nat &q)%n := disjoin _, &h.
+    let proof le
+      : (Nat.Fast.convert.into.nat &p <= Nat.Fast.convert.into.nat &q)%n
+      := _ \disj &h.
     leibniz (Nat.Law.subtraction.truncation &le) in |- *.
     quod idem est.
   -
     intro h.
     simpl in |- *.
-    let proof le : (Nat.Fast.convert.into.nat &p <= Nat.Fast.convert.into.nat &q)%n := disjoin &h, _.
+    let proof le
+      : (Nat.Fast.convert.into.nat &p <= Nat.Fast.convert.into.nat &q)%n
+      := &h \disj _.
     leibniz (Nat.Law.subtraction.truncation &le) in |- *.
     quod idem est.
   -
@@ -1193,13 +1197,13 @@ Proof.
   -
     intro h.
     match &h with | e | l end.
-    + ipso (disjoin (congru convert.into.nat0, &e), _).
-    + ipso (disjoin _, (modus aequans (conversion.order &m &n), &l)).
+    + ipso ((congru convert.into.nat0, &e) \disj _).
+    + ipso (_ \disj (modus aequans (conversion.order &m &n), &l)).
   -
     intro h.
     match &h with | e | l end.
-    + ipso (disjoin (conversion.injectivity &e), _).
-    + ipso (disjoin _, (modus aequans (conversion.order &m &n), &l)).
+    + ipso ((conversion.injectivity &e) \disj _).
+    + ipso (_ \disj (modus aequans (conversion.order &m &n), &l)).
 Qed.
 
 End reflexive. (* Nat0.Fast.Law.conversion.reflexive *)
@@ -1975,7 +1979,9 @@ Proof.
           quod idem est.
         -
           intro e.
-          let proof e : Nat0.Positive (&x + &k)%n = Nat0.Positive Nat.One := &e.
+          let proof e
+            : Nat0.Positive (&x + &k)%n = Nat0.Positive Nat.One
+            := &e.
           let proof e := Nat0.Law.positive.injectivity &e.
           match x with | | x' end; ex &e quodlibet.
       }
@@ -2003,7 +2009,7 @@ Proof.
         leibniz &same in |- *.
         disj _, &step.
       -
-        ipso (disjoin _, (Nat0.Law.order.strict.transitivity &less &step)).
+        ipso (_ \disj (Nat0.Law.order.strict.transitivity &less &step)).
     }
     lemma same : Euclid.with'.fuel (&f :: 0)%nat_fast &a &b = Euclid.with'.fuel (&f :: 1)%nat_fast &a &b.
     {
@@ -2064,8 +2070,8 @@ Qed.
 (* Nat0.Fast.Law.conversion.every_operation *)
 Local Lemma every_operation
   : forall (op : Bool -> Bool -> Bool) (keep : Bool) (f : Fast -> Fast -> Fast),
-      (forall (c : Bool), op false c = Bool.and keep c) ->
-      (forall (b : Bool), op b false = Bool.and keep b) ->
+      (forall (c : Bool), op false c = keep \and c) ->
+      (forall (b : Bool), op b false = keep \and b) ->
       (forall (n : Fast),
         convert.into.nat0 (f 0 n) = Nat0.combine.bitwise.rest keep (convert.into.nat0 n)) ->
       (forall (m : Fast),
@@ -2131,7 +2137,7 @@ Theorem conjunction
   : forall (m : Fast) (n : Fast),
       convert.into.nat0 (m && n) = Nat0.and (convert.into.nat0 m) (convert.into.nat0 n).
 Proof.
-  lemma right : forall (b : Bool), (b && false)%bool = (false && b)%bool.
+  lemma right : forall (b : Bool), (b \and false) = (false \and b).
   {
     intro b.
     match &b with | | end; quod idem est.
@@ -2148,14 +2154,14 @@ Proof.
   }
   lemma appended
     : forall (b : Bool) (c : Bool) (m : Fast) (n : Fast),
-        append.bit (b && c)%bool (m && n) = append.bit b m && append.bit c n.
+        append.bit (b \and c) (m && n) = append.bit b m && append.bit c n.
   {
     intros b c m n.
     match &m with | | p end; match &n with | | q end; match &b with | | end;
       match &c with | | end; quod idem est.
   }
   let proof facto
-    := every_operation Bool.and false Fast.and (fun (c : Bool) . Identity.reflexivity _) &right
+    := every_operation (\and) false Fast.and (fun (c : Bool) . Identity.reflexivity _) &right
         &former &latter &appended.
   ipso facto.
 Qed.
@@ -2165,7 +2171,7 @@ Theorem disjunction
   : forall (m : Fast) (n : Fast),
       convert.into.nat0 (m || n) = Nat0.or (convert.into.nat0 m) (convert.into.nat0 n).
 Proof.
-  lemma right : forall (b : Bool), (b || false)%bool = (true && b)%bool.
+  lemma right : forall (b : Bool), (b \or false) = (true \and b).
   {
     intro b.
     match &b with | | end; quod idem est.
@@ -2182,14 +2188,14 @@ Proof.
   }
   lemma appended
     : forall (b : Bool) (c : Bool) (m : Fast) (n : Fast),
-        append.bit (b || c)%bool (m || n) = append.bit b m || append.bit c n.
+        append.bit (b \or c) (m || n) = append.bit b m || append.bit c n.
   {
     intros b c m n.
     match &m with | | p end; match &n with | | q end; match &b with | | end;
       match &c with | | end; quod idem est.
   }
   let proof facto
-    := every_operation Bool.or true Fast.or (fun (c : Bool) . Identity.reflexivity _) &right
+    := every_operation (\or) true Fast.or (fun (c : Bool) . Identity.reflexivity _) &right
         &former &latter &appended.
   ipso facto.
 Qed.
@@ -2199,7 +2205,7 @@ Theorem sejunction
   : forall (m : Fast) (n : Fast),
       convert.into.nat0 (m ^^ n) = Nat0.xor (convert.into.nat0 m) (convert.into.nat0 n).
 Proof.
-  lemma right : forall (b : Bool), (b ^^ false)%bool = (true && b)%bool.
+  lemma right : forall (b : Bool), (b \xor false) = (true \and b).
   {
     intro b.
     match &b with | | end; quod idem est.
@@ -2216,14 +2222,14 @@ Proof.
   }
   lemma appended
     : forall (b : Bool) (c : Bool) (m : Fast) (n : Fast),
-        append.bit (b ^^ c)%bool (m ^^ n) = append.bit b m ^^ append.bit c n.
+        append.bit (b \xor c) (m ^^ n) = append.bit b m ^^ append.bit c n.
   {
     intros b c m n.
     match &m with | | p end; match &n with | | q end; match &b with | | end;
       match &c with | | end; quod idem est.
   }
   let proof facto
-    := every_operation Bool.xor true Fast.xor (fun (c : Bool) . Identity.reflexivity _) &right
+    := every_operation (\xor) true Fast.xor (fun (c : Bool) . Identity.reflexivity _) &right
         &former &latter &appended.
   ipso facto.
 Qed.
@@ -2397,9 +2403,9 @@ Proof.
       mutatis mutandis in &c;
       leibniz <- (&magnitude &q) in &c.
     - let proof below := modus aequans (Ordered.reflection _ _), &c.
-      ipso (disjoin (conjoin &below, (refl false)), _).
+      ipso ((&below \conj (refl false)) \disj _).
     - let proof above := modus aequans (Ordered.Law.order.strict.refutation _ _), &c.
-      ipso (disjoin _, (conjoin &above, (refl &y))).
+      ipso (_ \disj (&above \conj (refl &y))).
   }
   lemma raising
     : forall (a : Nat0) (b : Nat0) (c : Nat0),
@@ -2417,7 +2423,7 @@ Proof.
     match &rest with | high rest' end.
     exists &d.
     let proof facto
-      := conjoin &low, (conjoin (Closure.Reflexive.Law.right.absorption &high &bc), &rest').
+      := &low \conj ((Closure.Reflexive.Law.right.absorption &high &bc) \conj &rest').
     ipso facto.
   }
   lemma lowering
@@ -2434,7 +2440,7 @@ Proof.
     match &r with | d hd end.
     match &hd with | low rest end.
     exists &d.
-    ipso (conjoin (Closure.Reflexive.Law.transitivity &a &b &d &ab &low), &rest).
+    ipso ((Closure.Reflexive.Law.transitivity &a &b &d &ab &low) \conj &rest).
   }
   lemma splitting
     : forall (a : Nat0) (b : Nat0) (c : Nat0),
@@ -2454,15 +2460,15 @@ Proof.
     match &rest with | high rest' end.
     match (Ordered.trichotomy &d &b) with | below | rest'' end.
     -
-      ipso (disjoin (Exists.introduction &d (conjoin &low, (conjoin &below, &rest'))), _).
+      ipso ((Exists.introduction &d (&low \conj (&below \conj &rest'))) \disj _).
     -
       match &rest'' with | same | above end.
       +
-        ipso (disjoin _,
-          (Exists.introduction &d (conjoin (disjoin (symm &same), _), (conjoin &high, &rest')))).
+        ipso (_ \disj
+          (Exists.introduction &d (((symm &same) \disj _) \conj (&high \conj &rest')))).
       +
-        ipso (disjoin _,
-          (Exists.introduction &d (conjoin (disjoin _, &above), (conjoin &high, &rest')))).
+        ipso (_ \disj
+          (Exists.introduction &d ((_ \disj &above) \conj (&high \conj &rest')))).
   }
   lemma extension : forall (a : Nat0) (b : Nat0), (a <= a + b)%n0.
   {
@@ -2552,8 +2558,8 @@ Proof.
           mutatis mutandis in &m.
           modus aequans (Nat0.Law.divisibility.remainder _ _), &m |- dv.
           leibniz <- (&magnitude &q) in &dv.
-          ipso (conjoin (disjoin (refl (convert.into.nat0 (+ &q))), _),
-            (conjoin &step, (conjoin &reached, &dv))).
+          ipso (((refl (convert.into.nat0 (+ &q))) \disj _) \conj
+            (&step \conj (&reached \conj &dv))).
         *
           intro h.
           quod idem est.
@@ -2595,7 +2601,7 @@ Proof.
         : trial &n (+ &q) (&w' :: 0)%nat_fast
           = match less_than &n ((+ &q) * (+ &q)) with
             | true  => false
-            | false => Bool.or (trial &n (+ &q) &w') (trial &n (+ (&q + &w')%nat_fast) &w')
+            | false => (trial &n (+ &q) &w') \or (trial &n (+ (&q + &w')%nat_fast) &w')
             end.
       {
         quod idem est.
@@ -2607,7 +2613,7 @@ Proof.
         (Nat0.Law.addition.associativity
           (convert.into.nat0 (+ &q)) (convert.into.nat0 (+ &w')) (convert.into.nat0 (+ &w')))
         in &second.
-      match (&guard &q (Bool.or (trial &n (+ &q) &w') (trial &n (+ (&q + &w')%nat_fast) &w')))
+      match (&guard &q ((trial &n (+ &q) &w') \or (trial &n (+ (&q + &w')%nat_fast) &w')))
       with
       | failed | passed
       end.
@@ -2635,7 +2641,7 @@ Proof.
             intro h.
             quod idem est.
         *
-          simpl Bool.or in |- *.
+          simpl (\or) in |- *.
           divide et impera.
           --
             intro t.
@@ -2658,8 +2664,8 @@ Proof.
           = match less_than &n ((+ &q) * (+ &q)) with
             | true  => false
             | false =>
-                Bool.or (trial &n (+ &q) &w')
-                  (Bool.or (trial &n (+ (&q + &w')%nat_fast) &w')
+                (trial &n (+ &q) &w') \or
+                  ((trial &n (+ (&q + &w')%nat_fast) &w') \or
                     (trial &n (+ (&q + (&w' :: 0))%nat_fast) Nat.Fast.Unity))
             end.
       {
@@ -2680,8 +2686,8 @@ Proof.
           (convert.into.nat0 (+ Nat.Fast.Unity)))
         in &third.
       match (&guard &q
-              (Bool.or (trial &n (+ &q) &w')
-                (Bool.or (trial &n (+ (&q + &w')%nat_fast) &w')
+              ((trial &n (+ &q) &w') \or
+                ((trial &n (+ (&q + &w')%nat_fast) &w') \or
                   (trial &n (+ (&q + (&w' :: 0))%nat_fast) Nat.Fast.Unity))))
       with
       | failed | passed
@@ -2720,7 +2726,7 @@ Proof.
             intro h.
             quod idem est.
         *
-          simpl Bool.or in |- *.
+          simpl (\or) in |- *.
           match (trial &n (+ (&q + &w')%nat_fast) &w') with | | end |- b.
           --
             divide et impera.
@@ -2775,7 +2781,7 @@ Proof.
   match &n with | | p end; try? [quod idem est].
   lemma decision
     : (Nat0.Positive Nat.One < convert.into.nat0 (+ &p))%n0 ->
-      Bool.negate (trial (+ &p) (+ 10%nat_fast) &p)
+      \not (trial (+ &p) (+ 10%nat_fast) &p)
       = Nat0.test.prime (convert.into.nat0 (+ &p)).
   {
     intro above.
@@ -2846,8 +2852,8 @@ Proof.
           }
           lemma within : (&d <= convert.into.nat0 (+ &p))%n0.
           {
-            let proof scaled :=
-              Nat0.Law.multiplication.left.order.monotonicity &d _ _ (disjoin _, &big).
+            let proof scaled
+              := Nat0.Law.multiplication.left.order.monotonicity &d _ _ (_ \disj &big).
             leibniz (Nat0.Law.multiplication.right.identity &d) in &scaled.
             ipso (Closure.Reflexive.Law.transitivity _ _ _ &scaled &small).
           }
@@ -2859,16 +2865,16 @@ Proof.
             exists two.
             ipso (Nat0.Law.addition.commutativity _ _).
           }
-          let proof hit :=
-            modus aequans &s,
+          let proof hit
+            := modus aequans &s,
               (Exists.introduction &d
-                (conjoin &low,
-                  (conjoin (Closure.Reflexive.Law.left.absorption &within &ahead),
-                    (conjoin &small, &dv)))).
+                (&low \conj
+                  ((Closure.Reflexive.Law.left.absorption &within &ahead) \conj
+                    (&small \conj &dv)))).
           ex &hit quodlibet.
       }
       modus aequans (Nat0.Law.primality.reflection _), &prime |- e.
-      lemma truth : Bool.negate false = true.
+      lemma truth : \not false = true.
       {
         quod idem est.
       }
@@ -2881,7 +2887,7 @@ Proof.
   -
     lemma unfolding
       : test.prime (+ (&p' :: 0)%nat_fast)
-        = Bool.negate (trial (+ (&p' :: 0)%nat_fast) (+ 10%nat_fast) (&p' :: 0)%nat_fast).
+        = \not (trial (+ (&p' :: 0)%nat_fast) (+ 10%nat_fast) (&p' :: 0)%nat_fast).
     {
       quod idem est.
     }
@@ -2897,7 +2903,7 @@ Proof.
   -
     lemma unfolding
       : test.prime (+ (&p' :: 1)%nat_fast)
-        = Bool.negate (trial (+ (&p' :: 1)%nat_fast) (+ 10%nat_fast) (&p' :: 1)%nat_fast).
+        = \not (trial (+ (&p' :: 1)%nat_fast) (+ 10%nat_fast) (&p' :: 1)%nat_fast).
     {
       quod idem est.
     }
@@ -3079,10 +3085,10 @@ Proof.
   intros m n e.
   match m with | | p end.
   -
-    ipso (disjoin (refl 0), _).
+    ipso ((refl 0) \disj _).
   -
     match n with | | q end; try? [quod est absurdum].
-    ipso (disjoin _, (refl 0)).
+    ipso (_ \disj (refl 0)).
 Qed.
 
 Module distributivity. (* Nat0.Fast.Law.multiplication.distributivity *)
@@ -3183,8 +3189,8 @@ Proof.
   match &t : Disjunction with | introduction_left less | introduction_right rest end.
   - disj (modus aequans (conversion.order &m &n), &less), _.
   - match &rest : Disjunction with | introduction_left equal | introduction_right greater end.
-    + ipso (disjoin _, (disjoin (conversion.injectivity &equal), _)).
-    + ipso (disjoin _, (disjoin _, (modus aequans (conversion.order &n &m), &greater))).
+    + ipso (_ \disj ((conversion.injectivity &equal) \disj _)).
+    + ipso (_ \disj (_ \disj (modus aequans (conversion.order &n &m), &greater))).
 Qed.
 
 (* Nat0.Fast.Law.order.strict.reflection *)
@@ -3590,13 +3596,17 @@ Proof.
     match &c with | | c' by IH | c' by IH end per Nat.Fast.induction.
     - divide et impera.
       + intros q rho e.
-        let proof e : ((+ Nat.Fast.Unity) \product 0) = (&q \product &rho) := &e.
+        let proof e
+          : ((+ Nat.Fast.Unity) \product 0) = (&q \product &rho)
+          := &e.
         match (Product.Law.introduction.injectivity &e) with | qe re end.
         leibniz <- &qe, <- &re in |- *.
-        ipso (conjoin (refl _), (radication.square.order_bottom _)).
+        ipso ((refl _) \conj (radication.square.order_bottom _)).
       + divide et impera.
         * intros q rho e.
-          let proof e : ((+ Nat.Fast.Unity) \product (+ Nat.Fast.Unity)) = (&q \product &rho) := &e.
+          let proof e
+            : ((+ Nat.Fast.Unity) \product (+ Nat.Fast.Unity)) = (&q \product &rho)
+            := &e.
           match (Product.Law.introduction.injectivity &e) with | qe re end.
           leibniz <- &qe, <- &re in |- *.
           lemma less : (+ Nat.Fast.Unity) < (+ Nat.Fast.Unity) + (+ Nat.Fast.Unity).
@@ -3605,19 +3615,23 @@ Proof.
             exists Nat.Fast.Unity.
             quod idem est.
           }
-          ipso (conjoin (refl _), (Closure.Reflexive.Law.inclusion _ _ &less)).
+          ipso ((refl _) \conj (Closure.Reflexive.Law.inclusion _ _ &less)).
         * intros q rho e.
-          let proof e : ((+ Nat.Fast.Unity) \product (+ 10%nat_fast)) = (&q \product &rho) := &e.
+          let proof e
+            : ((+ Nat.Fast.Unity) \product (+ 10%nat_fast)) = (&q \product &rho)
+            := &e.
           match (Product.Law.introduction.injectivity &e) with | qe re end.
           leibniz <- &qe, <- &re in |- *.
-          ipso (conjoin (refl _), (Closure.Reflexive.Law.reflexivity _)).
+          ipso ((refl _) \conj (Closure.Reflexive.Law.reflexivity _)).
     - match &IH with | s rest end.
       match &rest with | s0 _ end.
       divide et impera.
       + ipso &s0.
       + divide et impera.
         * intros q rho e.
-          let proof e : root.square.step (root.square.nat.fast &c') 0 = (&q \product &rho) := &e.
+          let proof e
+            : root.square.step (root.square.nat.fast &c') 0 = (&q \product &rho)
+            := &e.
           match (&lift &c' 0 &q &rho &s (radication.square.order_bottom _) &e) with | x y end.
           conj &x, &y.
         * intros q rho e.
@@ -3726,10 +3740,12 @@ Proof.
   lemma specified : &q * &q + &rho = &n /\ &rho <= &q + &q.
   {
     match &n with | | p end.
-    - let proof e : (0 \product 0) = (&q \product &rho) := &e.
+    - let proof e
+        : (0 \product 0) = (&q \product &rho)
+        := &e.
       match (Product.Law.introduction.injectivity &e) with | qe re end.
       leibniz <- &qe, <- &re in |- *.
-      ipso (conjoin (refl _), (radication.square.order_bottom _)).
+      ipso ((refl _) \conj (radication.square.order_bottom _)).
     - ipso (radication.square.nat.fast.specification &p &q &rho &e).
   }
   match &specified with | h hr end.
@@ -4055,7 +4071,7 @@ Proof.
 Qed.
 
 (* [Group.inverse] for [^^], whose inverse is the identity: both of its sides
- * are [n ^^ n = 0], as in [Bool.Law.sejunction.inverse].
+ * are [n ^^ n = 0], as in [Bool.Law.XOR.inverse].
  *)
 (* Nat0.Fast.Law.sejunction.inverse *)
 Theorem inverse
@@ -4510,7 +4526,7 @@ Instance Nat0_Fast_integral_semiring
   {| Semi.Ring.Integral.semiring    := Nat0_Fast_semiring
    ; Semi.Ring.Integral.integrality := Nat0.Fast.Law.multiplication.integrality |}.
 
-(* The bitwise operators, as [Bool] declares them. [&&] is a semigroup and no
+(* The bitwise operators, as [Bool] declares its own. [&&] is a semigroup and no
  * more: [0] annihilates it, and its identity would need every bit set, which
  * no number of this type has. So there is no [Ring] here as [Bool] has.
  *)

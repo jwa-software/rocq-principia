@@ -19,6 +19,10 @@ Definition Negation := fun (A : Prop) . A -> Falsum.
 Notation "~ A" := (Negation A)
   : principia_type_scope.
 
+(* [~ A] spelled by name. *)
+Notation "\Negation A" := (Negation A) (only parsing)
+  : principia_type_scope.
+
 Module Negation. (* Negation *)
 
 Module Law. (* Negation.Law *)
@@ -40,9 +44,9 @@ Proof.
   - intro h.
     divide et impera.
     + intro a.
-      ipso (h (disjoin a, _)).
+      ipso (h (a \disj _)).
     + intro b.
-      ipso (h (disjoin _, b)).
+      ipso (h (_ \disj b)).
   - intro h.
     match h with | not_a not_b end.
     intro ab.
@@ -165,7 +169,7 @@ Proof.
   intro a.
   intro b.
 
-  ipso (h (conjoin a, b)).
+  ipso (h (a \conj b)).
 Qed.
 
 End left. (* Negation.Law.exclusion.left *)
@@ -186,7 +190,7 @@ Proof.
   intro b.
   intro a.
 
-  ipso (h (conjoin a, b)).
+  ipso (h (a \conj b)).
 Qed.
 
 End right. (* Negation.Law.exclusion.right *)
@@ -227,7 +231,9 @@ Proof.
    * [let proof] keeps the type alone, [not_not_a : ~ ~ A].
    * [let] works here too, but keeps the body as well, [not_not_a := fun (not_a : ~ A) . not_a a : ~ ~ A].
    *)
-  let proof not_not_a : ~ ~ A := fun (not_a : ~ A) . not_a a.
+  let proof not_not_a
+    : ~ ~ A
+    := fun (not_a : ~ A) . not_a a.
   ipso (not_not_not_a not_not_a).
 Qed.
 

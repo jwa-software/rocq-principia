@@ -33,14 +33,14 @@ A lattice is an order in which any two values have a greatest value below both, 
 - **`[=` is the order.** `(a [= b)%lattice` is `le a b` of the lattice found for the type of `a`: on `Nat0` it is `a <= b`, and on `Bool` it is `a = true -> b = true`.
 - **`[[` is the strict order.** `(a [[ b)%lattice` is `a [= b /\ ~ (b [= a)`.
 - **The scope is delimited, not opened.** Both live under the key `%lattice`, so they never take the place of another notation.
-- **`meet`, `join` and `Equivalent` have no notation.** They are written by name: `Ordered.min`, `Bool.and`, `Lattice.Equivalent a b`.
+- **`meet`, `join` and `Equivalent` have no notation.** They are written as the type writes them: `Ordered.min`, `\and`, `Lattice.Equivalent a b`.
 
 ---
 
 ## The lattice of a type
 
 - **Every ordered type is a lattice**, with its `min` as the meet and its `max` as the join.
-- **`Bool` is one**, with `Bool.and` and `Bool.or`.
+- **`Bool` is one**, with `\and` and `\or`.
 - **The sets are lattices under inclusion**, with their intersection and their union.
 - **A multiset's join is not its union.** `Multiset.Sorted.union` adds the counts of an element, and `Multiset.Sorted.supremum` takes the greater one. The supremum is the join of the inclusion of multisets.
 - **Divisibility is a theorem, not an instance.** `Nat0.Law.lattice.divisibility` proves `Lattice Nat0.Divides Nat0.gcd Nat0.lcm`. It is never registered, so `[=` on `Nat0` always means `<=`, and a proof names the theorem where it wants divisibility.
@@ -78,7 +78,7 @@ Definition absorption_of_numbers
 
 ## Lattice.Bounded
 
-- **The problem.** Some lattices have a value below every other: `false` among the booleans, `0` among the numbers under `<=`, the empty set among the sets. Some have one above every other: `true`, or `0` under divisibility, since every number divides `0`. A proof about such a value needs its laws: `Bool.and a false` is `false`, and `Bool.or a false` is `a`.
+- **The problem.** Some lattices have a value below every other: `false` among the booleans, `0` among the numbers under `<=`, the empty set among the sets. Some have one above every other: `true`, or `0` under divisibility, since every number divides `0`. A proof about such a value needs its laws: `a \and false` is `false`, and `a \or false` is `a`.
 - **The classes.**
   - `Lattice.Bounded.Below le meet join bottom` holds `Lattice le meet join` and adds `Lattice.Bounded.Below.bottom`: `le bottom a` for every `a`.
   - `Lattice.Bounded.Above le meet join top` holds `Lattice le meet join` and adds `Lattice.Bounded.Above.top`: `le a top` for every `a`.
@@ -89,7 +89,7 @@ Definition absorption_of_numbers
 
 ## Lattice.Distributive
 
-- **The problem.** `Bool.and a (Bool.or b c)` is `Bool.or (Bool.and a b) (Bool.and a c)`, and `Ordered.min a (Ordered.max b c)` is `Ordered.max (Ordered.min a b) (Ordered.min a c)`. Not every lattice has this law, so it is a class of its own.
+- **The problem.** `a \and (b \or c)` is `(a \and b) \or (a \and c)`, and `Ordered.min a (Ordered.max b c)` is `Ordered.max (Ordered.min a b) (Ordered.min a c)`. Not every lattice has this law, so it is a class of its own.
 - **The class.** `Lattice.Distributive le meet join` holds `Lattice le meet join` and adds `Lattice.Distributive.distributivity`: `Lattice.Equivalent (meet a (join b c)) (join (meet a b) (meet a c))`. That `join` distributes over `meet` is proved from it, so an instance gives one law and gets both.
 - **What it does not say.** That the lattice is bounded. `Nat0` under `<=` is distributive and has no greatest number: the two kinds are independent.
 

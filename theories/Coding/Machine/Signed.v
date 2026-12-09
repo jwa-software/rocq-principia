@@ -872,7 +872,7 @@ Proof.
       quod idem est.
     }
     match
-      (Nat0.Law.division.uniqueness _ _ _ _ (conjoin &sum, (Nat0.Law.positive.order.positivity &u)))
+      (Nat0.Law.division.uniqueness _ _ _ _ (&sum \conj (Nat0.Law.positive.order.positivity &u)))
       with | _ rest end.
     ipso &rest.
 Qed.
@@ -1149,7 +1149,7 @@ Proof.
   }
   match &witness with | sum below end.
   mutatis mutandis in &sum, &below |- *.
-  match (Nat0.Law.division.uniqueness _ _ _ _ (conjoin &sum, &below)) with | _ facto end.
+  match (Nat0.Law.division.uniqueness _ _ _ _ (&sum \conj &below)) with | _ facto end.
   ipso facto.
 Qed.
 
@@ -2187,7 +2187,7 @@ Proof.
           - leibniz &same in &b.
             ipso &b.
           - simpl Nat0.Fast.LessThanOrEqualTo in |- *.
-            ipso (disjoin _, (Closure.Reflexive.Law.left.absorption &b &smaller)).
+            ipso (_ \disj (Closure.Reflexive.Law.left.absorption &b &smaller)).
         }
         ipso (conversion.retraction.negative &q &bounded).
     - simpl Bin.Signed.divide in |- *.
@@ -2244,8 +2244,7 @@ Proof.
             leibniz &k in &h.
             ex
               (&h
-                (conjoin
-                  (refl (Bin.Signed.Negative half)),
+                ((refl (Bin.Signed.Negative half)) \conj
                   (refl Nat.Fast.Unity)))
               quodlibet.
           + lemma differ : ~ (Nat.Fast.convert.into.nat (&d' :: 0)%nat_fast = Nat.One).
@@ -2312,7 +2311,7 @@ Proof.
         lemma bounded : (q <= half)%nat0_fast.
         {
           simpl Nat0.Fast.LessThanOrEqualTo in |- *.
-          ipso (disjoin _, (Closure.Reflexive.Law.left.absorption &b &r)).
+          ipso (_ \disj (Closure.Reflexive.Law.left.absorption &b &r)).
         }
         ipso (conversion.retraction.negative &q &bounded).
   }
@@ -2548,8 +2547,8 @@ Proof.
   match &t : Disjunction with | introduction_left less | introduction_right rest end.
   - disj (modus aequans (order.strict.specification &x &y), &less), _.
   - match &rest : Disjunction with | introduction_left equal | introduction_right greater end.
-    + ipso (disjoin _, (disjoin (conversion.injectivity &equal), _)).
-    + ipso (disjoin _, (disjoin _, (modus aequans (order.strict.specification &y &x), &greater))).
+    + ipso (_ \disj ((conversion.injectivity &equal) \disj _)).
+    + ipso (_ \disj (_ \disj (modus aequans (order.strict.specification &y &x), &greater))).
 Qed.
 
 (* Signed.Model.Law.order.strict.reflection *)
@@ -2779,7 +2778,9 @@ Proof.
   leibniz maximum.reading in |- *.
   match (Nat0.Fast.sub.saturating (Nat0.Fast.Positive half) 1%nat0_fast) with
   | Zero | Positive q end |- e.
-  - let proof one : (1 < Nat0.Fast.Positive half)%nat0_fast := W.Law.half.exceedance.
+  - let proof one
+      : (1 < Nat0.Fast.Positive half)%nat0_fast
+      := W.Law.half.exceedance.
     leibniz <- &sum in &one.
     mutatis mutandis in &one.
     ex (Nat0.Law.order.strict.irreflexivity _ &one) quodlibet.
@@ -2872,7 +2873,7 @@ Lemma ordered : (Bin.Signed.Negative half <= convert.into.bin.signed Max)%b.
 Proof.
   let proof positive := maximum.positivity.
   mutatis mutandis in &positive |- *.
-  ipso (disjoin _, (Integer.Law.order.strict.transitivity (Integer.Law.order.sign.negativity _) &positive)).
+  ipso (_ \disj (Integer.Law.order.strict.transitivity (Integer.Law.order.sign.negativity _) &positive)).
 Qed.
 
 (* [- (- x)] is [- (- x) + (- x + x)], and the first two add up to zero. *)
@@ -2948,7 +2949,7 @@ Proof.
           ipso facto.
         }
         leibniz &facto in |- *.
-        ipso (disjoin (refl (Bin.Signed.Negative &p)), _).
+        ipso ((refl (Bin.Signed.Negative &p)) \disj _).
       * lemma facto : (Bin.Signed.Negative half < Bin.Signed.Negative p)%b.
         {
           mutatis mutandis in &smaller |- *.
@@ -2958,16 +2959,16 @@ Proof.
         disj _, &facto.
     + let proof positive := maximum.positivity.
       mutatis mutandis in &positive |- *.
-      ipso (disjoin _,
+      ipso (_ \disj
             (Integer.Law.order.strict.transitivity (Integer.Law.order.sign.negativity _) &positive)).
   - divide et impera.
     + mutatis mutandis in |- *.
-      ipso (disjoin _, (Integer.Law.order.sign.negativity _)).
-    + ipso (disjoin _, maximum.positivity).
+      ipso (_ \disj (Integer.Law.order.sign.negativity _)).
+    + ipso (_ \disj maximum.positivity).
   - let proof b := conversion.boundedness.positive &x &p &e.
     divide et impera.
     + mutatis mutandis in |- *.
-      ipso (disjoin _,
+      ipso (_ \disj
             (Integer.Law.order.strict.transitivity
               (Integer.Law.order.sign.negativity _) (Integer.Law.order.sign.positivity _))).
     + lemma facto : (Bin.Signed.Positive p < convert.into.bin.signed Max + 1)%b.
@@ -2991,13 +2992,13 @@ Proof.
       leibniz minimum.specification in |- *.
       ipso &same.
     }
-    ipso (modus aequans (order.specification Min &x), (disjoin (injectivity &facto), _)).
+    ipso (modus aequans (order.specification Min &x), ((injectivity &facto) \disj _)).
   - lemma facto : Min < x.
     {
       leibniz <- minimum.specification in &smaller.
       ipso (modus aequans (order.strict.specification Min &x), &smaller).
     }
-    ipso (modus aequans (order.specification Min &x), (disjoin _, &facto)).
+    ipso (modus aequans (order.specification Min &x), (_ \disj &facto)).
 Qed.
 
 (* Signed.Model.Law.bound.upper *)
@@ -3006,9 +3007,9 @@ Proof.
   intro x.
   match (bound.range &x) with | _ high end.
   match &high with | same | smaller end.
-  - ipso (modus aequans (order.specification &x Max), (disjoin (injectivity &same), _)).
+  - ipso (modus aequans (order.specification &x Max), ((injectivity &same) \disj _)).
   - let proof facto := modus aequans (order.specification &x Max),
-      (disjoin _, (modus aequans (order.strict.specification &x Max), &smaller)).
+      (_ \disj (modus aequans (order.strict.specification &x Max), &smaller)).
     ipso facto.
 Qed.
 
@@ -3065,8 +3066,8 @@ Proof.
   let proof bound := reinterpretation.boundedness &x.
   mutatis mutandis in &bound |- *.
   let proof lifted := modus aequans (Integer.Law.order.embedding.preservation _ _), &bound.
-  let proof shifted :=
-    Integer.Law.order.subtraction.left.monotonicity
+  let proof shifted
+    := Integer.Law.order.subtraction.left.monotonicity
       (Integer.convert.from.nat0 (Nat0.Positive (Nat.Fast.convert.into.nat modulus))) _ _ &lifted.
   leibniz
     (subtraction_vanishing
@@ -3304,7 +3305,9 @@ Proof.
         (&product &p &q)
         in |- *.
       quod idem est.
-    + let proof e : convert.from.bin.signed (Bin.Signed.Negative &p * 0)%b = Zero := &zero.
+    + let proof e
+        : convert.from.bin.signed (Bin.Signed.Negative &p * 0)%b = Zero
+        := &zero.
       match (multiplication.annihilativity (- convert.from.nat0.fast (Nat0.Fast.Positive &p)))
         with | _ r end.
       leibniz &e, (&negative &p), &zero, &r in |- *.
@@ -3323,7 +3326,9 @@ Proof.
         (&product &p &q)
         in |- *.
       quod idem est.
-  - let proof e : convert.from.bin.signed (0 * &b)%b = Zero := &zero.
+  - let proof e
+      : convert.from.bin.signed (0 * &b)%b = Zero
+      := &zero.
     match (multiplication.annihilativity (convert.from.bin.signed &b)) with | l _ end.
     leibniz &e, &zero, &l in |- *.
     quod idem est.
@@ -3342,7 +3347,9 @@ Proof.
         (&product &p &q)
         in |- *.
       quod idem est.
-    + let proof e : convert.from.bin.signed (Bin.Signed.Positive &p * 0)%b = Zero := &zero.
+    + let proof e
+        : convert.from.bin.signed (Bin.Signed.Positive &p * 0)%b = Zero
+        := &zero.
       match (multiplication.annihilativity (convert.from.nat0.fast (Nat0.Fast.Positive &p)))
         with | _ r end.
       leibniz &e, (&positive &p), &zero, &r in |- *.
@@ -3380,10 +3387,10 @@ Proof.
           ipso facto.
         }
         leibniz &facto in |- *.
-        ipso (disjoin (refl (Nat0.Fast.Positive &p)), _).
+        ipso ((refl (Nat0.Fast.Positive &p)) \disj _).
       + mutatis mutandis in &smaller |- *.
         let proof reversed := modus aequans (Integer.Law.order.negation.strict.reversal _ _), &smaller.
-        ipso (disjoin _,
+        ipso (_ \disj
                 (modus aequans
                   (Integer.Law.order.embedding.preservation
                     (Nat0.Positive (Nat.Fast.convert.into.nat &p))
@@ -3473,7 +3480,7 @@ Proof.
     leibniz maximum.specification in &least.
     match &least with | same | smaller end.
     + leibniz <- &same, &folded in |- *.
-      ipso (disjoin (refl (Bin.Signed.Negative half)), _).
+      ipso ((refl (Bin.Signed.Negative half)) \disj _).
     + lemma lowered
         : (Bin.Signed.Positive half - Bin.Signed.Positive modulus
           < s - Bin.Signed.Positive modulus)%b.
@@ -3508,7 +3515,7 @@ Proof.
     ipso (modus aequans (Integer.Law.order.discreteness _ _), &lowered).
   }
   leibniz &shifted in |- *.
-  ipso (wrapping.retraction (&s - Bin.Signed.Positive modulus)%b (conjoin &low, &high)).
+  ipso (wrapping.retraction (&s - Bin.Signed.Positive modulus)%b (&low \conj &high)).
 Qed.
 
 (* Signed.Model.Law.wrapping.lower *)
@@ -3592,7 +3599,7 @@ Proof.
     ipso (modus aequans (Integer.Law.order.discreteness _ _), &raised).
   }
   leibniz &shifted in |- *.
-  ipso (wrapping.retraction (&s + Bin.Signed.Positive modulus)%b (conjoin &low, &high)).
+  ipso (wrapping.retraction (&s + Bin.Signed.Positive modulus)%b (&low \conj &high)).
 Qed.
 
 End wrapping. (* Signed.Model.Law.wrapping *)
@@ -3750,8 +3757,8 @@ Proof.
         let proof nonnegative := sign.clear (&x + &y) &sxy.
         leibniz &same in &nonnegative.
         mutatis mutandis in &nx, &ny, &nonnegative.
-        let proof negative :=
-          Integer.Law.addition.order.mixed.monotonicity _ _ Integer.Zero Integer.Zero
+        let proof negative
+          := Integer.Law.addition.order.mixed.monotonicity _ _ Integer.Zero Integer.Zero
             (Closure.Reflexive.Law.inclusion _ Integer.Zero &nx) &ny.
         ex (Integer.Law.order.strict.irreflexivity Integer.Zero
               (Closure.Reflexive.Law.left.absorption &nonnegative &negative))
@@ -3835,8 +3842,8 @@ Proof.
   {
     let proof spec := modulus.specification.
     mutatis mutandis in &spec, &modulus_below |- *.
-    let proof reversed :=
-      modus aequans (Integer.Law.order.negation.strict.reversal _ _), &modulus_below.
+    let proof reversed
+      := modus aequans (Integer.Law.order.negation.strict.reversal _ _), &modulus_below.
     leibniz
       &spec,
       (Integer.Law.negation.additivity
@@ -3848,20 +3855,20 @@ Proof.
   match (Ordered.trichotomy (convert.into.bin.signed Max) (convert.into.bin.signed &x + convert.into.bin.signed &y)%b)
     with | above | rest end.
   - let proof below := Closure.Reflexive.Law.left.absorption &top &sum_below.
-    ipso (disjoin (wrapping.upper (convert.into.bin.signed &x + convert.into.bin.signed &y)%b (conjoin &above, &below)), _).
+    ipso ((wrapping.upper (convert.into.bin.signed &x + convert.into.bin.signed &y)%b (&above \conj &below)) \disj _).
   - match &rest with | same | under end.
     + lemma inside
         : (Bin.Signed.Negative half <= convert.into.bin.signed x + convert.into.bin.signed y
           /\ convert.into.bin.signed x + convert.into.bin.signed y <= convert.into.bin.signed Max)%b.
       {
         leibniz <- &same in |- *.
-        ipso (conjoin ordered, (disjoin (refl (convert.into.bin.signed Max)), _)).
+        ipso (ordered \conj ((refl (convert.into.bin.signed Max)) \disj _)).
       }
       ex (&outside &inside) quodlibet.
     + match (Ordered.trichotomy (convert.into.bin.signed &x + convert.into.bin.signed &y)%b (Bin.Signed.Negative half))
         with | beneath | remainder end.
       * let proof above := Closure.Reflexive.Law.right.absorption &sum_above &bottom.
-        ipso (disjoin _, (wrapping.lower (convert.into.bin.signed &x + convert.into.bin.signed &y)%b (conjoin &beneath, &above))).
+        ipso (_ \disj (wrapping.lower (convert.into.bin.signed &x + convert.into.bin.signed &y)%b (&beneath \conj &above))).
       * lemma inside
           : (Bin.Signed.Negative half <= convert.into.bin.signed x + convert.into.bin.signed y
             /\ convert.into.bin.signed x + convert.into.bin.signed y <= convert.into.bin.signed Max)%b.
@@ -3870,10 +3877,10 @@ Proof.
           {
             match &remainder with | same | over end.
             - leibniz &same in |- *.
-              ipso (disjoin (refl (Bin.Signed.Negative half)), _).
+              ipso ((refl (Bin.Signed.Negative half)) \disj _).
             - disj _, &over.
           }
-          ipso (conjoin &low, (disjoin _, &under)).
+          ipso (&low \conj (_ \disj &under)).
         }
         ex (&outside &inside) quodlibet.
 Qed.
@@ -4030,7 +4037,7 @@ Proof.
         : convert.into.bin.signed (x - y) = (convert.into.bin.signed x - convert.into.bin.signed y - Bin.Signed.Positive modulus)%b.
       {
         leibniz (wrapping.difference &x &y) in |- *.
-        ipso (wrapping.upper (convert.into.bin.signed &x - convert.into.bin.signed &y)%b (conjoin &above, &below)).
+        ipso (wrapping.upper (convert.into.bin.signed &x - convert.into.bin.signed &y)%b (&above \conj &below)).
       }
       lemma negative : (convert.into.bin.signed (x - y) < 0)%b.
       {
@@ -4044,8 +4051,8 @@ Proof.
         leibniz &sum_successor in &under.
         leibniz &wrapped in |- *.
         mutatis mutandis in &under |- *.
-        let proof lowered :=
-          Integer.Law.order.subtraction.left.monotonicity
+        let proof lowered
+          := Integer.Law.order.subtraction.left.monotonicity
             (Integer.Positive (Nat.Fast.convert.into.nat modulus)) _ _ &under.
         leibniz
           (subtraction_vanishing (Integer.Positive (Nat.Fast.convert.into.nat modulus)))
@@ -4090,8 +4097,8 @@ Proof.
             let proof negative := sign.set &x &sx.
             let proof spec := maximum.specification.
             mutatis mutandis in &below_y, &negative, &spec |- *.
-            let proof shrunk :=
-              Integer.Law.addition.order.mixed.monotonicity _ _ _ _ &below_y &negative.
+            let proof shrunk
+              := Integer.Law.addition.order.mixed.monotonicity _ _ _ _ &below_y &negative.
             leibniz
               (Integer.Law.addition.commutativity
                 (Integer.negate (Bin.Signed.convert.into.integer (convert.into.bin.signed &y)))
@@ -4111,7 +4118,7 @@ Proof.
             /\ convert.into.bin.signed x - convert.into.bin.signed y <= convert.into.bin.signed Max)%b.
         {
           leibniz <- &same in |- *.
-          ipso (conjoin ordered, (disjoin (refl (convert.into.bin.signed Max)), _)).
+          ipso (ordered \conj ((refl (convert.into.bin.signed Max)) \disj _)).
         }
         ipso &inside.
       * match (Ordered.trichotomy (convert.into.bin.signed &x - convert.into.bin.signed &y)%b
@@ -4126,7 +4133,7 @@ Proof.
             : convert.into.bin.signed (x - y) = (convert.into.bin.signed x - convert.into.bin.signed y + Bin.Signed.Positive modulus)%b.
           {
             leibniz (wrapping.difference &x &y) in |- *.
-            ipso (wrapping.lower (convert.into.bin.signed &x - convert.into.bin.signed &y)%b (conjoin &beneath, &above)).
+            ipso (wrapping.lower (convert.into.bin.signed &x - convert.into.bin.signed &y)%b (&beneath \conj &above)).
           }
           lemma nonnegative : (0 <= convert.into.bin.signed (x - y))%b.
           {
@@ -4210,10 +4217,10 @@ Proof.
               match &remainder with | same | over end.
               ++
                 leibniz &same in |- *.
-                ipso (disjoin (refl (Bin.Signed.Negative half)), _).
+                ipso ((refl (Bin.Signed.Negative half)) \disj _).
               ++ disj _, &over.
             }
-            ipso (conjoin &low, (disjoin _, &under)).
+            ipso (&low \conj (_ \disj &under)).
           }
           ipso &inside.
   - intro r.
@@ -4287,8 +4294,8 @@ Theorem exactness
 Proof.
   intros x y f.
   leibniz (wrapping.difference &x &y) in |- *.
-  let proof facto :=
-    wrapping.retraction (convert.into.bin.signed &x - convert.into.bin.signed &y)%b
+  let proof facto
+    := wrapping.retraction (convert.into.bin.signed &x - convert.into.bin.signed &y)%b
       (modus aequans (overflow.subtraction.specification &x &y), &f).
   ipso facto.
 Qed.
@@ -4364,16 +4371,16 @@ Theorem specification
 Proof.
   intros x y.
   leibniz (flag.multiplication.specification &x &y), minimum.specification in |- *.
-  let proof low :=
-    Ordered.Law.comparison.specification (convert.into.bin.signed &x * convert.into.bin.signed &y)%b (Bin.Signed.Negative half).
+  let proof low
+    := Ordered.Law.comparison.specification (convert.into.bin.signed &x * convert.into.bin.signed &y)%b (Bin.Signed.Negative half).
   match &low with | below equal end.
-  let proof above :=
-    Ordered.Law.comparison.strict.transposition.specification
+  let proof above
+    := Ordered.Law.comparison.strict.transposition.specification
       (convert.into.bin.signed &x * convert.into.bin.signed &y)%b (Bin.Signed.Negative half).
   let proof high := Ordered.Law.comparison.specification (convert.into.bin.signed &x * convert.into.bin.signed &y)%b (convert.into.bin.signed Max).
   match &high with | under top end.
-  let proof past :=
-    Ordered.Law.comparison.strict.transposition.specification
+  let proof past
+    := Ordered.Law.comparison.strict.transposition.specification
       (convert.into.bin.signed &x * convert.into.bin.signed &y)%b (convert.into.bin.signed Max).
   match (Ordered.compare (convert.into.bin.signed &x * convert.into.bin.signed &y)%b (Bin.Signed.Negative half))
     with | Less | Equal | Greater end |- c.
@@ -4389,7 +4396,7 @@ Proof.
     + intro e.
       let proof q := modus aequans &equal, (refl Comparison.Equal).
       leibniz &q in |- *.
-      ipso (conjoin (disjoin (refl (Bin.Signed.Negative half)), _), ordered).
+      ipso (((refl (Bin.Signed.Negative half)) \disj _) \conj ordered).
     + intro r.
       quod idem est.
   - let proof g := modus aequans &above, (refl Comparison.Greater).
@@ -4397,12 +4404,12 @@ Proof.
       with | Less | Equal | Greater end |- d.
     + divide et impera.
       * intro e.
-        ipso (conjoin (disjoin _, &g), (disjoin _, (modus aequans &under, (refl Comparison.Less)))).
+        ipso ((_ \disj &g) \conj (_ \disj (modus aequans &under, (refl Comparison.Less)))).
       * intro r.
         quod idem est.
     + divide et impera.
       * intro e.
-        ipso (conjoin (disjoin _, &g), (disjoin (modus aequans &top, (refl Comparison.Equal)), _)).
+        ipso ((_ \disj &g) \conj ((modus aequans &top, (refl Comparison.Equal)) \disj _)).
       * intro r.
         quod idem est.
     + divide et impera.
@@ -4555,7 +4562,7 @@ Proof.
       mutatis mutandis in &high |- *.
       ipso (Integer.Law.order.negation.reversal _ _ &high).
     }
-    ipso (disjoin _, (Closure.Reflexive.Law.right.absorption &negated_below &reversed)).
+    ipso (_ \disj (Closure.Reflexive.Law.right.absorption &negated_below &reversed)).
   }
   lemma negated_high : (Bin.Signed.negate (convert.into.bin.signed x) <= convert.into.bin.signed Max)%b.
   {
@@ -4568,7 +4575,7 @@ Proof.
     mutatis mutandis in &reversed |- *.
     ipso (modus aequans (Integer.Law.order.discreteness _ _), &reversed).
   }
-  ipso (wrapping.retraction (Bin.Signed.negate (convert.into.bin.signed &x)) (conjoin &negated_low, &negated_high)).
+  ipso (wrapping.retraction (Bin.Signed.negate (convert.into.bin.signed &x)) (&negated_low \conj &negated_high)).
 Qed.
 
 (* Signed.Model.Law.negation.reversal *)
@@ -4638,14 +4645,14 @@ Proof.
       mutatis mutandis in |- *.
       ipso (Integer.Law.order.incrementation.extensivity _).
     }
-    ipso (disjoin _, (Closure.Reflexive.Law.left.absorption &low &raised)).
+    ipso (_ \disj (Closure.Reflexive.Law.left.absorption &low &raised)).
   }
   lemma raised_high : (convert.into.bin.signed x + 1 <= convert.into.bin.signed Max)%b.
   {
     mutatis mutandis in &below |- *.
     ipso (modus aequans (Integer.Law.order.incrementation.specification _ _), &below).
   }
-  ipso (wrapping.retraction (convert.into.bin.signed &x + 1)%b (conjoin &raised_low, &raised_high)).
+  ipso (wrapping.retraction (convert.into.bin.signed &x + 1)%b (&raised_low \conj &raised_high)).
 Qed.
 
 (* Signed.Model.Law.incrementation.extensivity *)
@@ -4689,10 +4696,10 @@ Proof.
       leibniz (incrementation.exactness &x &below) in |- *.
       ipso &same.
     }
-    ipso (modus aequans (order.specification (&x + One) &y), (disjoin (injectivity &e), _)).
+    ipso (modus aequans (order.specification (&x + One) &y), ((injectivity &e) \disj _)).
   - leibniz <- (incrementation.exactness &x &below) in &smaller.
     let proof facto := modus aequans (order.specification (&x + One) &y),
-      (disjoin _, (modus aequans (order.strict.specification (&x + One) &y), &smaller)).
+      (_ \disj (modus aequans (order.strict.specification (&x + One) &y), &smaller)).
     ipso facto.
 Qed.
 
@@ -4755,7 +4762,7 @@ Proof.
     }
     match &least with | same | smaller end.
     - leibniz <- &same, &restored in |- *.
-      ipso (disjoin (refl (Bin.Signed.Negative half)), _).
+      ipso ((refl (Bin.Signed.Negative half)) \disj _).
     - lemma lowered
         : (Bin.Signed.Negative half + 1 - 1 < convert.into.bin.signed x - 1)%b.
       {
@@ -4772,9 +4779,9 @@ Proof.
       mutatis mutandis in |- *.
       ipso (Integer.Law.order.decrementation.extensivity _).
     }
-    ipso (disjoin _, (Closure.Reflexive.Law.right.absorption &lowered &high)).
+    ipso (_ \disj (Closure.Reflexive.Law.right.absorption &lowered &high)).
   }
-  ipso (wrapping.retraction (convert.into.bin.signed &x - 1)%b (conjoin &lowered_low, &lowered_high)).
+  ipso (wrapping.retraction (convert.into.bin.signed &x - 1)%b (&lowered_low \conj &lowered_high)).
 Qed.
 
 (* Signed.Model.Law.decrementation.extensivity *)

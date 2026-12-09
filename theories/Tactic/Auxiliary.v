@@ -184,7 +184,7 @@ Ltac2 shadow_with (x : ident) (y : ident) :=
   Std.rename [(y, x)].
 
 (* <e> read with <T> as its expected type, so that what only <T> decides,
- * such as the side [disjoin a, _] leaves open, is inferred. An <e> that
+ * such as the side [a \disj _] leaves open, is inferred. An <e> that
  * reads on its own but not as <T> is refused in the words of [retype]; one
  * that does not read at all keeps Rocq's error, which says why.
  *)
@@ -333,12 +333,6 @@ Ltac2 must_be_new (who : string) (p : Std.intro_pattern) :=
       else ()
   | _ => ()
   end.
-
-Ltac2 join (who : string) (a : preterm) (b : preterm) (built : unit -> constr)
-  (p : Std.intro_pattern) :=
-  Control.enter (fun () =>
-    (Local.check_preterms who [a; b];
-      Std.specialize (built (), Std.NoBindings) (Some p))).
 
 (* The two sides of the goal, a junction [<head> A B] once the head of the goal
  * is computed, so that a definition standing for a junction is one; any other

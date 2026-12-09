@@ -25,7 +25,7 @@ Theorem identity
 Proof.
   intros A add zero.
   ipso {| additivity :=
-            conjoin (fun (x : A) (y : A) . Identity.reflexivity (add x y)),
+            (fun (x : A) (y : A) . Identity.reflexivity (add x y)) \conj
               (Identity.reflexivity zero) |}.
 Qed.
 
@@ -55,7 +55,7 @@ Proof.
     leibniz &fz, &gz in |- *.
     quod idem est.
   }
-  ipso {| additivity := conjoin &sum, &unit |}.
+  ipso {| additivity := &sum \conj &unit |}.
 Qed.
 
 End Law. (* Additive.Law *)

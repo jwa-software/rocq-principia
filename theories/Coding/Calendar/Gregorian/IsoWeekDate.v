@@ -245,8 +245,8 @@ Proof.
     let n := Nat0.Fast.convert.into.nat0 (Date.day.number (year's.january.fourth &y)) in |- *.
     let w := Nat.Fast.convert.into.nat Weekday.days.in'.week in |- *.
     match (Nat0.Law.division.specification &n &w) with | e _ end.
-    let proof f :=
-      Nat0.Law.subtraction.saturating.inversion.addition
+    let proof f
+      := Nat0.Law.subtraction.saturating.inversion.addition
         ((&n /. &w) * Nat0.Positive &w)%n0 (&n %. &w)%n0.
     leibniz &e in &f.
     ipso &f.
@@ -269,7 +269,7 @@ Proof.
   lemma remainder : (&q * Weekday.days.in'.week) %. Weekday.days.in'.week = 0%nat0_fast.
   {
     mutatis mutandis in &vanishing, &positive |- *.
-    match (Nat0.Law.division.uniqueness _ _ _ _ (conjoin &vanishing, &positive)) with | _ facto end.
+    match (Nat0.Law.division.uniqueness _ _ _ _ (&vanishing \conj &positive)) with | _ facto end.
     ipso &facto.
   }
   simpl Date.weekday.of'.day.number in |- *.
@@ -379,7 +379,7 @@ Proof.
     quod idem est.
   }
   mutatis mutandis in &whole, &below |- *.
-  match (Nat0.Law.division.uniqueness _ _ _ _ (conjoin &whole, &below)) with | facto _ end.
+  match (Nat0.Law.division.uniqueness _ _ _ _ (&whole \conj &below)) with | facto _ end.
   ipso &facto.
 Qed.
 
@@ -419,7 +419,7 @@ Proof.
     in |- *.
   match (Nat0.Fast.Law.addition.identity (&w * Weekday.days.in'.week)) with | _ vanishing end.
   mutatis mutandis in &vanishing, &positive |- *.
-  match (Nat0.Law.division.uniqueness _ _ _ _ (conjoin &vanishing, &positive)) with | facto _ end.
+  match (Nat0.Law.division.uniqueness _ _ _ _ (&vanishing \conj &positive)) with | facto _ end.
   ipso &facto.
 Qed.
 
@@ -443,38 +443,38 @@ Proof.
     match (Date.weekday.of'.day.number (Date.days.before.year &y)) with
     | Monday | Tuesday | Wednesday | Thursday | Friday | Saturday | Sunday
     end; intro weekday.
-    + ipso (disjoin (quotient &y 52 4 &weekday &common (Identity.reflexivity _)
-                      (week_comparison_less 4 (Identity.reflexivity _))), _).
-    + ipso (disjoin (quotient &y 52 5 &weekday &common (Identity.reflexivity _)
-                      (week_comparison_less 5 (Identity.reflexivity _))), _).
-    + ipso (disjoin (quotient &y 52 6 &weekday &common (Identity.reflexivity _)
-                      (week_comparison_less 6 (Identity.reflexivity _))), _).
-    + ipso (disjoin _, (quotient &y 53 0%nat0_fast &weekday &common (Identity.reflexivity _)
+    + ipso ((quotient &y 52 4 &weekday &common (Identity.reflexivity _)
+                      (week_comparison_less 4 (Identity.reflexivity _))) \disj _).
+    + ipso ((quotient &y 52 5 &weekday &common (Identity.reflexivity _)
+                      (week_comparison_less 5 (Identity.reflexivity _))) \disj _).
+    + ipso ((quotient &y 52 6 &weekday &common (Identity.reflexivity _)
+                      (week_comparison_less 6 (Identity.reflexivity _))) \disj _).
+    + ipso (_ \disj (quotient &y 53 0%nat0_fast &weekday &common (Identity.reflexivity _)
                           (week_comparison_less 0%nat0_fast (Identity.reflexivity _)))).
-    + ipso (disjoin (quotient &y 52 1 &weekday &common (Identity.reflexivity _)
-                      (week_comparison_less 1 (Identity.reflexivity _))), _).
-    + ipso (disjoin (quotient &y 52 2 &weekday &common (Identity.reflexivity _)
-                      (week_comparison_less 2 (Identity.reflexivity _))), _).
-    + ipso (disjoin (quotient &y 52 3 &weekday &common (Identity.reflexivity _)
-                      (week_comparison_less 3 (Identity.reflexivity _))), _).
+    + ipso ((quotient &y 52 1 &weekday &common (Identity.reflexivity _)
+                      (week_comparison_less 1 (Identity.reflexivity _))) \disj _).
+    + ipso ((quotient &y 52 2 &weekday &common (Identity.reflexivity _)
+                      (week_comparison_less 2 (Identity.reflexivity _))) \disj _).
+    + ipso ((quotient &y 52 3 &weekday &common (Identity.reflexivity _)
+                      (week_comparison_less 3 (Identity.reflexivity _))) \disj _).
   -
     match (Date.weekday.of'.day.number (Date.days.before.year &y)) with
     | Monday | Tuesday | Wednesday | Thursday | Friday | Saturday | Sunday
     end; intro weekday.
-    + ipso (disjoin (quotient &y 52 5 &weekday &leap (Identity.reflexivity _)
-                      (week_comparison_less 5 (Identity.reflexivity _))), _).
-    + ipso (disjoin (quotient &y 52 6 &weekday &leap (Identity.reflexivity _)
-                      (week_comparison_less 6 (Identity.reflexivity _))), _).
-    + ipso (disjoin _, (quotient &y 53 0%nat0_fast &weekday &leap (Identity.reflexivity _)
+    + ipso ((quotient &y 52 5 &weekday &leap (Identity.reflexivity _)
+                      (week_comparison_less 5 (Identity.reflexivity _))) \disj _).
+    + ipso ((quotient &y 52 6 &weekday &leap (Identity.reflexivity _)
+                      (week_comparison_less 6 (Identity.reflexivity _))) \disj _).
+    + ipso (_ \disj (quotient &y 53 0%nat0_fast &weekday &leap (Identity.reflexivity _)
                           (week_comparison_less 0%nat0_fast (Identity.reflexivity _)))).
-    + ipso (disjoin _, (quotient &y 53 1 &weekday &leap (Identity.reflexivity _)
+    + ipso (_ \disj (quotient &y 53 1 &weekday &leap (Identity.reflexivity _)
                           (week_comparison_less 1 (Identity.reflexivity _)))).
-    + ipso (disjoin (quotient &y 52 2 &weekday &leap (Identity.reflexivity _)
-                      (week_comparison_less 2 (Identity.reflexivity _))), _).
-    + ipso (disjoin (quotient &y 52 3 &weekday &leap (Identity.reflexivity _)
-                      (week_comparison_less 3 (Identity.reflexivity _))), _).
-    + ipso (disjoin (quotient &y 52 4 &weekday &leap (Identity.reflexivity _)
-                      (week_comparison_less 4 (Identity.reflexivity _))), _).
+    + ipso ((quotient &y 52 2 &weekday &leap (Identity.reflexivity _)
+                      (week_comparison_less 2 (Identity.reflexivity _))) \disj _).
+    + ipso ((quotient &y 52 3 &weekday &leap (Identity.reflexivity _)
+                      (week_comparison_less 3 (Identity.reflexivity _))) \disj _).
+    + ipso ((quotient &y 52 4 &weekday &leap (Identity.reflexivity _)
+                      (week_comparison_less 4 (Identity.reflexivity _))) \disj _).
 Qed.
 
 (* IsoWeekDate.Law.year.length.dichotomy *)
@@ -482,8 +482,8 @@ Theorem dichotomy : forall (y : Year), weeks.in'.year y = 52 \/ weeks.in'.year y
 Proof.
   intro y.
   match (year.length.tabulation &y) with | short | long end.
-  - ipso (disjoin (year.length.count &y 52 &short), _).
-  - ipso (disjoin _, (year.length.count &y 53 &long)).
+  - ipso ((year.length.count &y 52 &short) \disj _).
+  - ipso (_ \disj (year.length.count &y 53 &long)).
 Qed.
 
 (* A year of 53 weeks is one whose January 1 is a Thursday, or a leap year
@@ -565,7 +565,7 @@ Proof.
                           (week_comparison_less 0%nat0_fast (Identity.reflexivity _))).
       divide et impera.
       * intro h.
-        ipso (disjoin (Identity.reflexivity Weekday.Thursday), _).
+        ipso ((Identity.reflexivity Weekday.Thursday) \disj _).
       * intro h.
         ipso &c.
     + let proof c := year.length.count &y 52
@@ -646,7 +646,7 @@ Proof.
                           (week_comparison_less 0%nat0_fast (Identity.reflexivity _))).
       divide et impera.
       * intro h.
-        ipso (disjoin _, (conjoin &leap_year, (Identity.reflexivity Weekday.Wednesday))).
+        ipso (_ \disj (&leap_year \conj (Identity.reflexivity Weekday.Wednesday))).
       * intro h.
         ipso &c.
     + let proof c := year.length.count &y 53
@@ -654,7 +654,7 @@ Proof.
                           (week_comparison_less 1 (Identity.reflexivity _))).
       divide et impera.
       * intro h.
-        ipso (disjoin (Identity.reflexivity Weekday.Thursday), _).
+        ipso ((Identity.reflexivity Weekday.Thursday) \disj _).
       * intro h.
         ipso &c.
     + let proof c := year.length.count &y 52
@@ -820,7 +820,7 @@ Proof.
       ex (Nat0.Law.order.strict.irreflexivity _ &g) quodlibet.
     +
       match &rest with | same | greater end.
-      * ipso (disjoin (symm &same), _).
+      * ipso ((symm &same) \disj _).
       * disj _, &greater.
   -
     lemma s : &k * Weekday.days.in'.week + 3 + 1 <= Date.days.before.year (y + 1)%nat_fast.
@@ -956,7 +956,7 @@ Proof.
     {
       match &lower with | same | smaller end.
       - leibniz &same in |- *.
-        ipso (disjoin (Identity.reflexivity (&k * Weekday.days.in'.week)), _).
+        ipso ((Identity.reflexivity (&k * Weekday.days.in'.week)) \disj _).
       - leibniz
           (Nat0.Fast.Law.multiplication.commutativity &a Weekday.days.in'.week),
           (Nat0.Fast.Law.multiplication.commutativity &k Weekday.days.in'.week)
@@ -1063,8 +1063,8 @@ Proof.
     ipso (Nat0.Law.order.succession _ _ &inner).
   }
   simpl test.valid in |- *.
-  let proof checked :=
-    modus aequans
+  let proof checked
+    := modus aequans
       (Ordered.Law.order.reflection
         (Nat0.Fast.Positive (Nat0.Fast.successor (Nat0.Fast.sub.saturating &k &a))) (weeks.in'.year &y)),
       &fits.
@@ -1243,8 +1243,8 @@ Proof.
   {
     let proof checked := modus aequans (Assert.Law.specification _), &p.
     simpl test.valid in &checked.
-    let proof facto :=
-      modus aequans (Ordered.Law.order.reflection (Nat0.Fast.Positive &w) (weeks.in'.year &y)),
+    let proof facto
+      := modus aequans (Ordered.Law.order.reflection (Nat0.Fast.Positive &w) (weeks.in'.year &y)),
         &checked.
     ipso facto.
   }
@@ -1285,7 +1285,7 @@ Proof.
   {
     intros q v r h.
     mutatis mutandis in &h.
-    match (Nat0.Law.division.uniqueness _ _ (Nat0.Fast.convert.into.nat0 &q) _ (conjoin (refl _), &h))
+    match (Nat0.Law.division.uniqueness _ _ (Nat0.Fast.convert.into.nat0 &q) _ ((refl _) \conj &h))
     with | quotient remainder end.
     divide et impera.
     - mutatis mutandis in |- *.
@@ -1503,8 +1503,8 @@ Proof.
   match &t : Disjunction with | introduction_left less | introduction_right rest end.
   - disj &less, _.
   - match &rest : Disjunction with | introduction_left equal | introduction_right greater end.
-    + ipso (disjoin _, (disjoin (conversion.date.injectivity &equal), _)).
-    + ipso (disjoin _, (disjoin _, &greater)).
+    + ipso (_ \disj ((conversion.date.injectivity &equal) \disj _)).
+    + ipso (_ \disj (_ \disj &greater)).
 Qed.
 
 (* IsoWeekDate.Law.order.strict.reflection *)

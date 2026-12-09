@@ -50,7 +50,7 @@ Compute Map.Sorted.find 6%z (Memory.Heap.block 5%z (7%z :: [8%z])%list_plus).
 
 ## Programs as values
 
-`Imp.Pointer` has the commands of `Imp` and four more. Values and addresses are both integers, and the expressions are those of `Imp`. A program can be written between `pointer<{` and `}>`:
+`Imp.Pointer` has the commands of `Imp` and four more. Values and addresses are both integers, and the expressions are those of `Imp`. A program can be written between `\pointer<{` and `}>`:
 
 | Notation | Textbook | Constructor | What it does |
 |:---|:---|:---|:---|
@@ -69,7 +69,7 @@ Definition X : Nat0 := 0%n0.
 Definition Y : Nat0 := 1%n0.
 
 Example pair
-  : pointer<{ #X := alloc (1, 2) ; #Y := [#X + 1] ; free #X }>
+  : \pointer<{ #X := alloc (1, 2) ; #Y := [#X + 1] ; free #X }>
     = Imp.Pointer.Sequence
         (Imp.Pointer.Allocation X
           (Imp.Arithmetic.Number 1%z :: [Imp.Arithmetic.Number 2%z])%list_plus)
@@ -101,21 +101,20 @@ The program below allocates one cell that holds `7`, here at the address `5`, an
 Example run
   : forsome (t : Imp.State),
       forsome (h : Memory.Heap),
-        Imp.Pointer.Execution pointer<{ #X := alloc (7) ; #Y := [#X] }>
+        Imp.Pointer.Execution \pointer<{ #X := alloc (7) ; #Y := [#X] }>
           (fun (n : Nat0) . 0%z) Memory.Heap.empty (Imp.Pointer.Outcome.Normal t h)
         /\ t Y = 7%z
   := Exists.introduction _
        (Exists.introduction _
-         (conjoin
-           (Imp.Pointer.Execution.sequence _ _ _ _ _ _ _
+         ((Imp.Pointer.Execution.sequence _ _ _ _ _ _ _
              (Imp.Pointer.Execution.allocation
                X [Imp.Arithmetic.Number 7%z]%list_plus (fun (n : Nat0) . 0%z)
-               Memory.Heap.empty 5%z (fun (a : Integer) . disjoin (Identity.reflexivity _), _))
+               Memory.Heap.empty 5%z (fun (a : Integer) . (Identity.reflexivity _) \disj _))
              (Imp.Pointer.Execution.lookup
                Y (Imp.Arithmetic.Location X)
                (Assignment.McCarthy.store (fun (n : Nat0) . 0%z) [X := 5%z]%assignment)
                (Memory.Heap.union Memory.Heap.empty (Memory.Heap.block 5%z [7%z]%list_plus))
-               7%z (Identity.reflexivity _))),
+               7%z (Identity.reflexivity _))) \conj
            (Identity.reflexivity _))).
 ```
 
@@ -123,9 +122,9 @@ A lookup in the empty heap faults:
 
 ```
 Example fault
-  : Imp.Pointer.Execution pointer<{ #Y := [3] }>
+  : Imp.Pointer.Execution \pointer<{ #Y := [3] }>
       (fun (n : Nat0) . 0%z) Memory.Heap.empty Imp.Pointer.Outcome.Fault
-  := Imp.Pointer.Execution.fault pointer<{ #Y := [3] }> (fun (n : Nat0) . 0%z)
+  := Imp.Pointer.Execution.fault \pointer<{ #Y := [3] }> (fun (n : Nat0) . 0%z)
        Memory.Heap.empty 3%z (Identity.reflexivity _) (Identity.reflexivity _).
 ```
 
@@ -247,4 +246,4 @@ The loop keeps two lists apart: the list at `i`, not yet reversed, and the list 
 
 ---
 
-*Last revision: 2026-12-08*
+*Last revision: 2026-12-09*

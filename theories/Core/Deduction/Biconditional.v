@@ -21,6 +21,14 @@ Abbreviation Biconditional := T.
 Notation "P <-> Q" := (Biconditional P Q)
   : principia_type_scope.
 
+(* [P <-> Q] spelled by name. *)
+Notation "P \Biconditional Q" := (Biconditional P Q) (only parsing)
+  : principia_type_scope.
+
+(* [f \iff g] : [P <-> Q], from [f : P -> Q] and [g : Q -> P]. *)
+Notation "f \iff g" := (Biconditional.introduction f g)
+  : principia_type_scope.
+
 Module Law. (* Biconditional.Law *)
 
 (* Biconditional.Law.reflexivity *)

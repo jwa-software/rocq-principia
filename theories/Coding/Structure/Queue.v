@@ -342,7 +342,9 @@ Lemma conversion
 Proof.
   intros A k l.
   simpl in |- *.
-  let proof z : List.reverse.fast (@List.Nil &A) = [] := Identity.reflexivity _.
+  let proof z
+    : List.reverse.fast (@List.Nil &A) = []
+    := Identity.reflexivity _.
   leibniz &z, (List.Law.concatenation.right.identity &l) in |- *.
   leibniz (List.Law.reversal.fast.specification (List.drop &k &l)) in |- *.
   leibniz (List.Law.reversal.fast.specification (List.reverse (List.drop &k &l))) in |- *.
@@ -384,7 +386,8 @@ Theorem conversion
 Proof.
   intros A a d.
   match &d with | f r end.
-  let proof e : push.front &a (DE.introduction &f &r) = balance (DE.introduction (&a :: &f) &r)
+  let proof e
+    : push.front &a (DE.introduction &f &r) = balance (DE.introduction (&a :: &f) &r)
     := Identity.reflexivity _.
   leibniz &e in |- *.
   leibniz (balancing.conversion (DE.introduction (&a :: &f) &r)) in |- *.
@@ -402,7 +405,8 @@ Theorem conversion
 Proof.
   intros A a d.
   match &d with | f r end.
-  let proof e : push.rear &a (DE.introduction &f &r) = balance (DE.introduction &f (&a :: &r))
+  let proof e
+    : push.rear &a (DE.introduction &f &r) = balance (DE.introduction &f (&a :: &r))
     := Identity.reflexivity _.
   leibniz &e in |- *.
   leibniz (balancing.conversion (DE.introduction &f (&a :: &r))) in |- *.
@@ -441,7 +445,8 @@ Proof.
           | a :: f => Some (a \product (balance (DE.introduction f [])))
           end
       := Identity.reflexivity _.
-    let proof e' : convert.into.list (DE.introduction [] &r) = List.reverse.fast &r
+    let proof e'
+      : convert.into.list (DE.introduction [] &r) = List.reverse.fast &r
       := Identity.reflexivity _.
     leibniz &e, &e' in |- *.
     match (List.reverse.fast &r) with | | a f end.
@@ -454,7 +459,9 @@ Proof.
       leibniz &g in |- *.
       leibniz (balancing.conversion (DE.introduction &f [])) in |- *.
       simpl in |- *.
-      let proof z : List.reverse.fast (@List.Nil &A) = [] := Identity.reflexivity _.
+      let proof z
+        : List.reverse.fast (@List.Nil &A) = []
+        := Identity.reflexivity _.
       leibniz &z, (List.Law.concatenation.right.identity &f) in |- *.
       quod idem est.
   - let proof g
@@ -490,9 +497,12 @@ Proof.
           | a :: r => Some (a \product (balance (DE.introduction [] r)))
           end
       := Identity.reflexivity _.
-    let proof e' : convert.into.list (DE.introduction &f []) = &f ++ List.reverse.fast []
+    let proof e'
+      : convert.into.list (DE.introduction &f []) = &f ++ List.reverse.fast []
       := Identity.reflexivity _.
-    let proof z : List.reverse.fast (@List.Nil &A) = [] := Identity.reflexivity _.
+    let proof z
+      : List.reverse.fast (@List.Nil &A) = []
+      := Identity.reflexivity _.
     leibniz &e, &e', &z, (List.Law.concatenation.right.identity &f) in |- *.
     leibniz (List.Law.reversal.fast.specification &f) in |- *.
     match (List.reverse &f) with | | a r end.
@@ -516,7 +526,8 @@ Proof.
       := Identity.reflexivity _.
     leibniz &g in |- *.
     leibniz (balancing.conversion (DE.introduction &f &r')) in |- *.
-    let proof h : convert.into.list (DE.introduction &f &r') = &f ++ List.reverse.fast &r'
+    let proof h
+      : convert.into.list (DE.introduction &f &r') = &f ++ List.reverse.fast &r'
       := Identity.reflexivity _.
     let proof h'
       : convert.into.list (DE.introduction &f (&a :: &r')) = &f ++ List.reverse.fast (&a :: &r')
@@ -527,7 +538,8 @@ Proof.
       (List.Law.reversal.fast.specification (&a :: &r'))
       in |- *.
     leibniz (List.Law.reversal.antidistributivity.over.concatenation &f (List.reverse &r')) in |- *.
-    let proof s : List.reverse (&a :: &r') = List.append (List.reverse &r') &a
+    let proof s
+      : List.reverse (&a :: &r') = List.append (List.reverse &r') &a
       := Identity.reflexivity _.
     leibniz &s in |- *.
     leibniz
@@ -573,20 +585,26 @@ Proof.
   match &d with | f r end.
   simpl List.last in |- *.
   match &r with | | a r' end.
-  - let proof e : top.rear (DE.introduction &f []) = List.head (List.reverse.fast &f)
+  - let proof e
+      : top.rear (DE.introduction &f []) = List.head (List.reverse.fast &f)
       := Identity.reflexivity _.
-    let proof e' : convert.into.list (DE.introduction &f []) = &f ++ List.reverse.fast []
+    let proof e'
+      : convert.into.list (DE.introduction &f []) = &f ++ List.reverse.fast []
       := Identity.reflexivity _.
-    let proof z : List.reverse.fast (@List.Nil &A) = [] := Identity.reflexivity _.
+    let proof z
+      : List.reverse.fast (@List.Nil &A) = []
+      := Identity.reflexivity _.
     leibniz &e, &e', &z, (List.Law.concatenation.right.identity &f) in |- *.
     leibniz (List.Law.reversal.fast.specification &f) in |- *.
     quod idem est.
-  - let proof e : top.rear (DE.introduction &f (&a :: &r')) = Some &a
+  - let proof e
+      : top.rear (DE.introduction &f (&a :: &r')) = Some &a
       := Identity.reflexivity _.
     let proof e'
       : convert.into.list (DE.introduction &f (&a :: &r')) = &f ++ List.reverse.fast (&a :: &r')
       := Identity.reflexivity _.
-    let proof s : List.reverse (&a :: &r') = List.append (List.reverse &r') &a
+    let proof s
+      : List.reverse (&a :: &r') = List.append (List.reverse &r') &a
       := Identity.reflexivity _.
     leibniz &e, &e', (List.Law.reversal.fast.specification (&a :: &r')), &s in |- *.
     leibniz (List.Law.reversal.fast.specification (&f ++ List.append (List.reverse &r') &a)) in |- *.
@@ -733,7 +751,8 @@ Theorem conversion
 Proof.
   intros A a q.
   match &q with | front rear end.
-  let proof e : push &a (Queue.introduction &front &rear)
+  let proof e
+    : push &a (Queue.introduction &front &rear)
                   = balance (Queue.introduction &front (&a :: &rear))
     := Identity.reflexivity _.
   leibniz &e in |- *.

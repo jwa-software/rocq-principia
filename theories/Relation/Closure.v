@@ -32,7 +32,7 @@ Theorem reflexivity
       Reflexive R x x.
 Proof.
   intros A R x.
-  ipso (disjoin (Identity.reflexivity &x), _).
+  ipso ((Identity.reflexivity &x) \disj _).
 Qed.
 
 (* Closure.Reflexive.Law.inclusion *)
@@ -57,7 +57,7 @@ Proof.
   - match &h2 with | e2 | below2 end.
     + leibniz &e2 in &below1.
       disj _, &below1.
-    + ipso (disjoin _, (Transitive.transitivity &l &m &n &below1 &below2)).
+    + ipso (_ \disj (Transitive.transitivity &l &m &n &below1 &below2)).
 Qed.
 
 Module left. (* Closure.Reflexive.Law.left *)
@@ -125,10 +125,10 @@ Proof.
   intros A R Tc m n.
   simpl T in |- *.
   match (Trichotomous.trichotomy &m &n) with | below | rest end.
-  - ipso (disjoin (disjoin _, &below), _).
+  - ipso ((_ \disj &below) \disj _).
   - match &rest with | e | above end.
-    + ipso (disjoin (disjoin &e, _), _).
-    + ipso (disjoin _, (disjoin _, &above)).
+    + ipso ((&e \disj _) \disj _).
+    + ipso (_ \disj (_ \disj &above)).
 Qed.
 
 (* By trichotomy one of [R m n], [m = n] and [R n m] holds, so ruling out the
@@ -147,7 +147,7 @@ Proof.
     match (Trichotomous.trichotomy &m &n) with | below | rest end.
     + ex (&h &below) quodlibet.
     + match &rest with | e | above end.
-      * ipso (disjoin (Identity.symmetry &e), _).
+      * ipso ((Identity.symmetry &e) \disj _).
       * disj _, &above.
   - intro h.
     simpl (~ _) in |- *.

@@ -36,7 +36,7 @@ The expressions have types of their own:
 
 ## Notations
 
-A program can be written between `imp<{` and `}>`, close to the textbook, with no space between `imp` and `<{`. The name in front says which language's grammar reads the program, so another language of the layer can have its own brackets the same way. Each row is one form, written three ways:
+A program can be written between `\imp<{` and `}>`, close to the textbook, with no space between `imp` and `<{`. The name in front says which language's grammar reads the program, so another language of the layer can have its own brackets the same way. Each row is one form, written three ways:
 
 | Notation | Textbook | Constructors |
 |:---|:---|:---|
@@ -72,7 +72,7 @@ Definition X : Nat0 := 0%n0.
 Definition Y : Nat0 := 1%n0.
 
 Example factorial
-  : imp<{
+  : \imp<{
       #Y := 1 ;
       while ~ #X = 0 do
         #Y := #Y * #X ;
@@ -121,7 +121,7 @@ Compute Imp.Arithmetic.evaluate
 | `Imp.Step (c \product s) (c' \product s')` | The small-step semantics: one step takes the command `c` in the state `s` to the command `c'` in the state `s'`. |
 | `Imp.Reduction (c \product s) (c' \product s')` | Zero steps or more: `Closure.Reflexive (Closure.Transitive Step)`. |
 
-`Execution` is a relation, not a function, since a program may never stop: `imp<{ while true do skip end }>` has no state `t` that it stops in. A step computes each expression it needs at once.
+`Execution` is a relation, not a function, since a program may never stop: `\imp<{ while true do skip end }>` has no state `t` that it stops in. A step computes each expression it needs at once.
 
 The program `x := 1 ; y := x + 1`, started where every location holds `0`, stops with `y` at `2`:
 
@@ -133,12 +133,11 @@ Definition Y : Nat0 := 1%n0.
 
 Example run
   : forsome (t : Imp.State),
-      Imp.Execution imp<{ #X := 1 ; #Y := #X + 1 }> (fun (n : Nat0) . 0%z) t
+      Imp.Execution \imp<{ #X := 1 ; #Y := #X + 1 }> (fun (n : Nat0) . 0%z) t
       /\ t Y = 2%z
   := Exists.introduction _
-       (conjoin
-         (Imp.Execution.sequence _ _ _ _ _
-           (Imp.Execution.assignment _ _ _) (Imp.Execution.assignment _ _ _)),
+       ((Imp.Execution.sequence _ _ _ _ _
+           (Imp.Execution.assignment _ _ _) (Imp.Execution.assignment _ _ _)) \conj
          (Identity.reflexivity _)).
 ```
 
@@ -200,7 +199,7 @@ Definition Y : Nat0 := 1%n0.
 Definition Z : Nat0 := 2%n0.
 
 Definition multiplication : Imp :=
-  imp<{
+  \imp<{
     #Z := 0 ;
     while ~ #X = 0 do
       #Z := #Z + #Y ;
@@ -251,13 +250,14 @@ Qed.
 Lemma finish
   : forall (m : Integer) (n : Integer) (s : Imp.State),
       (s Z + s X * s Y = m * n)%z
-      -> Bool.negate (Comparable.equal_to (s X) 0%z) = false
+      -> \not (Comparable.equal_to (s X) 0%z) = false
       -> s Z = (m * n)%z.
 Proof.
   intros m n s h f.
-  let proof g := congru Bool.negate, &f.
-  leibniz (Bool.Law.negation.involution (Comparable.equal_to (&s X) 0%z)) in &g.
-  let proof x0 := modus aequans (Ordered.Law.comparison.equality.reflection (&s X) 0%z), &g.
+  let proof g := congru (fun (b : Bool) . \not b), &f.
+  simpl in &g.
+  leibniz (Bool.Law.NOT.involution (Comparable.equal_to (&s X) 0%z)) in &g.
+  let proof x0 := modus aequans (Comparable.reflection (&s X) 0%z), &g.
   leibniz &x0, (Integer.Law.multiplication.left.annihilation (&s Y)),
     (Integer.Law.addition.right.identity (&s Z)) in &h.
   ipso &h.
@@ -278,7 +278,7 @@ Proof.
                 (Imp.Boolean.Equal (Imp.Arithmetic.Location X) (Imp.Arithmetic.Number 0%z)).
   let proof initialization
     : Imp.Hoare.Derivable
-        (fun (s : Imp.State) . s X = &m /\ s Y = &n) imp<{ #Z := 0 }> (invariant &m &n)
+        (fun (s : Imp.State) . s X = &m /\ s Y = &n) \imp<{ #Z := 0 }> (invariant &m &n)
     := Imp.Hoare.Derivable.consequence _ _ _ _ _
          (fun (s : Imp.State) (h : s X = &m /\ s Y = &n) . start &m &n s h)
          (Imp.Hoare.Derivable.assignment (invariant &m &n) Z (Imp.Arithmetic.Number 0%z))
@@ -286,7 +286,7 @@ Proof.
   let proof body
     : Imp.Hoare.Derivable
         (fun (s : Imp.State) . invariant &m &n s /\ Imp.Boolean.evaluate &test s = true)
-        imp<{ #Z := #Z + #Y ; #X := #X - 1 }>
+        \imp<{ #Z := #Z + #Y ; #X := #X - 1 }>
         (invariant &m &n)
     := Imp.Hoare.Derivable.consequence _ _ _ _ _
          (fun (s : Imp.State)
@@ -301,7 +301,7 @@ Proof.
          (fun (s : Imp.State) (h : invariant &m &n s) . h).
   let proof loop
     : Imp.Hoare.Derivable
-        (invariant &m &n) (Imp.While &test imp<{ #Z := #Z + #Y ; #X := #X - 1 }>)
+        (invariant &m &n) (Imp.While &test \imp<{ #Z := #Z + #Y ; #X := #X - 1 }>)
         (fun (s : Imp.State) . s Z = (&m * &n)%z)
     := Imp.Hoare.Derivable.consequence _ _ _ _ _
          (fun (s : Imp.State) (h : invariant &m &n s) . h)
@@ -309,8 +309,8 @@ Proof.
          (fun (s : Imp.State)
              (h : invariant &m &n s /\ Imp.Boolean.evaluate &test s = false) .
            match h with Conjunction.introduction a b => finish &m &n s a b end).
-  let proof facto :=
-    Imp.Hoare.Law.soundness _ _ _ (Imp.Hoare.Derivable.composition _ _ _ _ _ &initialization &loop).
+  let proof facto
+    := Imp.Hoare.Law.soundness _ _ _ (Imp.Hoare.Derivable.composition _ _ _ _ _ &initialization &loop).
   ipso facto.
 Qed.
 ```
@@ -378,15 +378,14 @@ Proof.
   let post := fun (s : Imp.State) . s Z = (&m * &n)%z.
   let proof conditions
     : Imp.Hoare.Annotated.Conditions (annotated &m &n) &post
-    := conjoin I,
-         (conjoin
-           (fun (s : Imp.State) h .
-             match h with Conjunction.introduction a _ => round &m &n s a end),
-           (conjoin (conjoin I, I),
+    := I \conj
+         ((fun (s : Imp.State) h .
+             match h with Conjunction.introduction a _ => round &m &n s a end) \conj
+           ((I \conj I) \conj
              (fun (s : Imp.State) h .
                match h with Conjunction.introduction a b => finish &m &n s a b end))).
-  let proof facto :=
-    Imp.Hoare.Law.soundness _ _ _
+  let proof facto
+    := Imp.Hoare.Law.soundness _ _ _
       (Imp.Hoare.Derivable.consequence _ _ _ _ _
         (fun (s : Imp.State) (h : s X = &m /\ s Y = &n) . start &m &n s h)
         (Imp.Hoare.Annotated.Law.conditions.soundness (annotated &m &n) &post &conditions)
@@ -407,4 +406,4 @@ Qed.
 
 ---
 
-*Last revision: 2026-12-08*
+*Last revision: 2026-12-09*

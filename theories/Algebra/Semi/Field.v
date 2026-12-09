@@ -62,7 +62,7 @@ Theorem integrality
 Proof.
   intros A add zero mul one inverse F decision x y h.
   match (&decision &x) with | z | n end.
-  - ipso (disjoin &z, _).
+  - ipso (&z \disj _).
   - lemma u : &mul (&inverse &x) &x = &one.
     {
       ipso (inversion.symmetry &x &n).
@@ -75,7 +75,7 @@ Proof.
       match (Annihilative.annihilativity (op := &mul) (&inverse &x)) with | _ r end.
       ipso &r.
     }
-    ipso (disjoin _, &w).
+    ipso (_ \disj &w).
 Qed.
 
 End Law. (* Semi.Field.Law *)

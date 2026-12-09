@@ -61,7 +61,7 @@ Definition compare
 (* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}, Ordered lt -> A -> A -> Bool] *)
 Definition less_than_or_equal_to
   := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (m : A) (n : A) .
-  Bool.negate (Ordered.less_than n m).
+  \not (Ordered.less_than n m).
 
 (* Ordered.greater_than *)
 (* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}, Ordered lt -> A -> A -> Bool] *)
@@ -330,8 +330,8 @@ Proof.
       leibniz &t in &f.
       ex &f quodlibet.
     + match &rest with | same | greater end.
-      * ipso (disjoin (symm &same), _).
-      * ipso (disjoin _, &greater).
+      * ipso ((symm &same) \disj _).
+      * ipso (_ \disj &greater).
   - intro h.
     match (Ordered.less_than &m &n) with | | end |- t.
     + let proof less := modus aequans (Ordered.reflection &m &n), &t.
@@ -350,7 +350,7 @@ Theorem complement
       {lt : A -> A -> Prop}
       {O : Ordered lt}
       (m : A) (n : A),
-    Ordered.less_than m n = Bool.negate (less_than_or_equal_to n m).
+    Ordered.less_than m n = \not (less_than_or_equal_to n m).
 Proof.
   intros A E lt O m n.
   simpl less_than_or_equal_to in |- *.
@@ -525,7 +525,7 @@ Proof.
     divide et impera.
     + intro e.
       simpl Closure.Reflexive in |- *.
-      ipso (disjoin (symm &e), _).
+      ipso ((symm &e) \disj _).
     + intro h.
       simpl Closure.Reflexive in &h.
       match &h with | same | greater end.
@@ -553,8 +553,8 @@ Proof.
   simpl min in |- *.
   simpl Closure.Reflexive in |- *.
   match (Ordered.less_than &r &l) with | | end |- c.
-  - ipso (disjoin _, (modus aequans (Ordered.reflection &r &l), &c)).
-  - ipso (disjoin (refl &l), _).
+  - ipso (_ \disj (modus aequans (Ordered.reflection &r &l), &c)).
+  - ipso ((refl &l) \disj _).
 Qed.
 
 End left. (* Ordered.Law.minimum.left *)
@@ -574,7 +574,7 @@ Proof.
   simpl min in |- *.
   match (Ordered.less_than &r &l) with | | end |- c.
   - simpl Closure.Reflexive in |- *.
-    ipso (disjoin (refl &r), _).
+    ipso ((refl &r) \disj _).
   - ipso (modus aequans (order.strict.refutation &r &l), &c).
 Qed.
 
@@ -722,7 +722,7 @@ Proof.
     divide et impera.
     + intro e.
       simpl Closure.Reflexive in |- *.
-      ipso (disjoin &e, _).
+      ipso (&e \disj _).
     + intro h.
       simpl Closure.Reflexive in &h.
       match &h with | same | greater end.
@@ -750,7 +750,7 @@ Proof.
   simpl max in |- *.
   match (Ordered.less_than &l &r) with | | end |- c.
   - simpl Closure.Reflexive in |- *.
-    ipso (disjoin (refl &r), _).
+    ipso ((refl &r) \disj _).
   - ipso (modus aequans (order.strict.refutation &l &r), &c).
 Qed.
 
@@ -786,8 +786,8 @@ Proof.
   simpl max in |- *.
   simpl Closure.Reflexive in |- *.
   match (Ordered.less_than &l &r) with | | end |- c.
-  - ipso (disjoin _, (modus aequans (Ordered.reflection &l &r), &c)).
-  - ipso (disjoin (refl &l), _).
+  - ipso (_ \disj (modus aequans (Ordered.reflection &l &r), &c)).
+  - ipso ((refl &l) \disj _).
 Qed.
 
 Module distributivity. (* Ordered.Law.maximum.left.distributivity *)
@@ -807,25 +807,29 @@ Proof.
     : Closure.Reflexive &lt (min &a (max &b &c)) (max (min &a &b) (min &a &c)).
   {
     match (Closure.Reflexive.Law.totality &b &c) with | bc | cb end.
-    - let proof top : Closure.Reflexive &lt (max &b &c) &c :=
-        maximum.universality &c &b &c &bc (Closure.Reflexive.Law.reflexivity &c).
+    - let proof top
+        : Closure.Reflexive &lt (max &b &c) &c
+        := maximum.universality &c &b &c &bc (Closure.Reflexive.Law.reflexivity &c).
       let proof narrowed := euclid min &a (max &b &c)
         <= max &b &c   per minimum.right.projection &a (max &b &c)
         <= &c          per &top.
-      let proof below : Closure.Reflexive &lt (min &a (max &b &c)) (min &a &c) :=
-        minimum.universality (min &a (max &b &c)) &a &c
+      let proof below
+        : Closure.Reflexive &lt (min &a (max &b &c)) (min &a &c)
+        := minimum.universality (min &a (max &b &c)) &a &c
           (minimum.left.projection &a (max &b &c)) &narrowed.
       euclid min &a (max &b &c)
         <= min &a &c                       per &below
         <= max (min &a &b) (min &a &c)
             per maximum.right.injection (min &a &b) (min &a &c).
-    - let proof top : Closure.Reflexive &lt (max &b &c) &b :=
-        maximum.universality &b &b &c (Closure.Reflexive.Law.reflexivity &b) &cb.
+    - let proof top
+        : Closure.Reflexive &lt (max &b &c) &b
+        := maximum.universality &b &b &c (Closure.Reflexive.Law.reflexivity &b) &cb.
       let proof narrowed := euclid min &a (max &b &c)
         <= max &b &c   per minimum.right.projection &a (max &b &c)
         <= &b          per &top.
-      let proof below : Closure.Reflexive &lt (min &a (max &b &c)) (min &a &b) :=
-        minimum.universality (min &a (max &b &c)) &a &b
+      let proof below
+        : Closure.Reflexive &lt (min &a (max &b &c)) (min &a &b)
+        := minimum.universality (min &a (max &b &c)) &a &b
           (minimum.left.projection &a (max &b &c)) &narrowed.
       euclid min &a (max &b &c)
         <= min &a &b                       per &below
@@ -1017,24 +1021,20 @@ Context
   {| Lattice.pre := Order.Partial.pre
   ; Lattice.infimum :=
       fun (a : A) (b : A) (c : A) .
-        Biconditional.introduction
           (fun (h : Closure.Reflexive lt c (Ordered.min a b)) .
-            conjoin
-              (Closure.Reflexive.Law.transitivity c (Ordered.min a b) a h
-                (Ordered.Law.minimum.left.projection a b)),
+            (Closure.Reflexive.Law.transitivity c (Ordered.min a b) a h
+                (Ordered.Law.minimum.left.projection a b)) \conj
               (Closure.Reflexive.Law.transitivity c (Ordered.min a b) b h
-                (Ordered.Law.minimum.right.projection a b)))
+                (Ordered.Law.minimum.right.projection a b))) \iff
           (Biconditional.Law.backward.elimination
             (Conjunction.Law.currying _ _ _) (Ordered.Law.minimum.universality c a b))
   ; Lattice.supremum :=
       fun (a : A) (b : A) (c : A) .
-        Biconditional.introduction
           (fun (h : Closure.Reflexive lt (Ordered.max a b) c) .
-            conjoin
-              (Closure.Reflexive.Law.transitivity a (Ordered.max a b) c
-                (Ordered.Law.maximum.left.injection a b) h),
+            (Closure.Reflexive.Law.transitivity a (Ordered.max a b) c
+                (Ordered.Law.maximum.left.injection a b) h) \conj
               (Closure.Reflexive.Law.transitivity b (Ordered.max a b) c
-                (Ordered.Law.maximum.right.injection a b) h))
+                (Ordered.Law.maximum.right.injection a b) h)) \iff
           (Biconditional.Law.backward.elimination
             (Conjunction.Law.currying _ _ _) (Ordered.Law.maximum.universality c a b)) |}.
 

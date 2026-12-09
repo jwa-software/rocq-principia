@@ -7,6 +7,8 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 These are the rules of `~`. `dni` adds two negations: from `A`, `~ ~ A`. `tnr` removes two of three negations: from `~ ~ ~ A`, `~ A`. `de morgan` moves a negation into a disjunction: from `~ (A \/ B)`, `~ A /\ ~ B`. `dne` removes two negations: from `~ ~ A`, `A`. `dne` is the only rule of the four that needs an axiom. Rocq has no tactics with these names.
 
+`~ A` can also be written by the name of its connective, `\Negation A`, as the junctions are; it binds as `~` does, so `\Negation A /\ B` is `(~ A) /\ B`. The word `\not` belongs to `Bool` (see [Base types](../base.md)).
+
 Back to [The tactic language](../tactic.md).
 
 ---
@@ -167,4 +169,4 @@ The headers of [`DNI.v`](../../theories/Core/Tactic/DNI.v), [`TNR.v`](../../theo
 
 ---
 
-*Last revision: 2026-12-08*
+*Last revision: 2026-12-09*
