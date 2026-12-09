@@ -21,6 +21,8 @@ From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Hash.
+From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
@@ -55,6 +57,22 @@ Definition equal_to := fun (x : Byte) (y : Byte) .
         && (Bit.equal_to x4 y4 && (Bit.equal_to x3 y3 && (Bit.equal_to x2 y2
         && (Bit.equal_to x1 y1 && Bit.equal_to x0 y0)))))))%bool
   end.
+
+Module hash. (* Byte.hash *)
+
+(* [x] read into a hasher as its eight bits, the most significant first.
+ * Every byte gives eight, so those of one byte never begin another's.
+ *)
+(* Byte.hash.absorb *)
+(* [forall {S : Type} {Code : Type}, Hasher S Code -> Byte -> S -> S] *)
+Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (x : Byte) (s : S) .
+  match x with
+  | Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0 =>
+      Bit.hash.absorb x0 (Bit.hash.absorb x1 (Bit.hash.absorb x2 (Bit.hash.absorb x3
+        (Bit.hash.absorb x4 (Bit.hash.absorb x5 (Bit.hash.absorb x6 (Bit.hash.absorb x7 s)))))))
+  end.
+
+End hash. (* Byte.hash *)
 
 (* Byte.flip *)
 (* [Byte -> Byte] *)
@@ -1916,11 +1934,16 @@ Instance Byte_comparable
   {| Comparable.equal_to := equal_to
    ; Comparable.reflection := Byte.Law.equality.reflection |}.
 
+Instance Byte_hash
+  : Hash T :=
+  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
+
 End Byte. (* Byte *)
 
 Abbreviation Byte := Byte.T.
 
 Existing Instance Byte.Byte_comparable.
+Existing Instance Byte.Byte_hash.
 
 Export (notations) Byte.
 

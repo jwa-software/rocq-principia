@@ -5,6 +5,8 @@
 From Principia Require Import Core.All.
 From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Hash.
+From Principia Require Import Types.Typeclass.Hasher.
 
 Local Unset Elimination Schemes.
 
@@ -28,6 +30,19 @@ Definition equal_to := fun (e1 : Endian) (e2 : Endian) .
   | Big,    Big    => true
   | _,      _      => false
   end.
+
+Module hash. (* Endian.hash *)
+
+(* [e] read into a hasher as one bit: [Little] as [false], [Big] as [true]. *)
+(* Endian.hash.absorb *)
+(* [forall {S : Type} {Code : Type}, Hasher S Code -> Endian -> S -> S] *)
+Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (e : Endian) (s : S) .
+  match e with
+  | Little => Hasher.absorb false s
+  | Big    => Hasher.absorb true s
+  end.
+
+End hash. (* Endian.hash *)
 
 Module Law. (* Endian.Law *)
 
@@ -54,8 +69,13 @@ Instance Endian_comparable
   {| Comparable.equal_to := equal_to
    ; Comparable.reflection := Endian.Law.equality.reflection |}.
 
+Instance Endian_hash
+  : Hash T :=
+  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
+
 End Endian. (* Endian *)
 
 Abbreviation Endian := Endian.T.
 
 Existing Instance Endian.Endian_comparable.
+Existing Instance Endian.Endian_hash.
