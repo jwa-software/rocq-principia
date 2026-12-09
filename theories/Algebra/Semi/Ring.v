@@ -2,6 +2,7 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
+From Principia Require Export Algebra.Annihilative.
 From Principia Require Export Algebra.Distributive.
 From Principia Require Import Algebra.Idempotent.
 From Principia Require Import Algebra.Monoid.
@@ -22,9 +23,8 @@ Class T {A : Type}
     :: Monoid mul one
   ; distributivity
     :: Distributive mul add
-  ; annihilation
-    : forall (x : A),
-      mul zero x = zero /\ mul x zero = zero }.
+  ; annihilativity
+    :: Annihilative mul zero }.
 
 Abbreviation Ring := T.
 
@@ -198,6 +198,7 @@ End Semi. (* Semi *)
 #[export] Existing Instance Semi.Ring.abelian_monoid.
 #[export] Existing Instance Semi.Ring.monoid.
 #[export] Existing Instance Semi.Ring.distributivity.
+#[export] Existing Instance Semi.Ring.annihilativity.
 #[export] Existing Instance Semi.Ring.Conical.semiring.
 #[export] Existing Instance Semi.Ring.Integral.semiring.
 #[export] Existing Instance Semi.Ring.Idempotent.semiring.

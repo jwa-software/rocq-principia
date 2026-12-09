@@ -127,10 +127,18 @@ Definition neutrality_of_strings
 
 ---
 
+## Annihilative
+
+- **The problem.** `0 * 5` is `0`, and so is `5 * 0`: a value that, on either side, gives back itself whatever the other operand. Not every operation has one: no `n` makes `n + 5` equal `n`.
+- **The class.** `Annihilative op zero` has one field, `Annihilative.annihilativity x`: `op zero x = zero /\ op x zero = zero`, from the left and from the right.
+- **One side only is not annihilativity.** A law that states one side keeps the name `left.annihilation` or `right.annihilation`, such as `Integer.Law.multiplication.left.annihilation`.
+
+---
+
 ## Semi.Ring
 
 - **The problem.** Arithmetic has two operations that work together: `2 * (3 + 4)` and `2 * 3 + 2 * 4` are both `14`, and `0 * 5` is `0`. Neither fact is about `+` alone or about `*` alone.
-- **The class.** `Semi.Ring add zero mul one` holds `Monoid.Abelian add zero`, `Monoid mul one` and `Distributive mul add`. It adds one field, `Semi.Ring.annihilation x`, `mul zero x = zero /\ mul x zero = zero`.
+- **The class.** `Semi.Ring add zero mul one` holds `Monoid.Abelian add zero`, `Monoid mul one`, `Distributive mul add` and `Annihilative mul zero`, and adds no field of its own.
 - **One field, two operations.** `Monoid.identity` serves both the sum and the product: the goal decides whether it is `0 + n = n` or `1 * n = n`.
 - **What it does not say.** That a sum can be undone; that is `Ring`. Nor that the factors change places: `Nat0_mul_commutative` is an instance of its own.
 
@@ -159,7 +167,7 @@ Definition neutrality_of_strings
 
 - **The problem.** With negative numbers, every sum can be undone, and the two operations still work together: `Integer` adds, negates and multiplies.
 - **The class.** `Ring add zero negate mul one` holds `Group.Abelian add zero negate`, `Monoid mul one` and `Distributive mul add`, and adds no field of its own.
-- **Every ring is a semiring**, by the instance `Ring_semiring`, so the laws of `Semi.Ring` hold in every ring. That zero annihilates is not a field of `Ring`: it is proved, as `Ring.Law.annihilation`.
+- **Every ring is a semiring**, by the instance `Ring_semiring`, so the laws of `Semi.Ring` hold in every ring. That zero annihilates is not a field of `Ring`: it is proved, as `Ring.Law.annihilativity`, and `Annihilative mul zero` reaches every ring through `Ring_semiring`.
 - **What it does not say.** That a product can be undone: no `Integer` is half of `1`. That the factors change places.
 
 ---

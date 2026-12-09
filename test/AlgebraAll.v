@@ -64,6 +64,18 @@ Example algebra_all_delivers_semi_ring_distributive
   := fun (A : Type) (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A)
       (s : Semi.Ring add zero mul one) . Semi.Ring.distributivity.
 
+Example algebra_all_delivers_semi_ring_annihilative
+  : forall (A : Type) (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A),
+      Semi.Ring add zero mul one -> Annihilative mul zero
+  := fun (A : Type) (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A)
+      (s : Semi.Ring add zero mul one) . Semi.Ring.annihilativity.
+
+Example algebra_all_delivers_ring_annihilative
+  : forall (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A) (mul : A -> A -> A) (one : A),
+      Ring add zero negate mul one -> Annihilative mul zero
+  := fun (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A) (mul : A -> A -> A) (one : A)
+      (r : Ring add zero negate mul one) . _.
+
 Example algebra_all_delivers_ring_distributive
   : forall (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A) (mul : A -> A -> A) (one : A),
       Ring add zero negate mul one -> Distributive mul add
@@ -410,7 +422,7 @@ Example algebra_all_delivers_ring_annihilation
       mul zero x = zero /\ mul x zero = zero
   := fun (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
       (mul : A -> A -> A) (one : A) (r : Ring add zero negate mul one) .
-      Ring.Law.annihilation.
+      Ring.Law.annihilativity.
 
 Example algebra_all_delivers_ring_triviality
   : forall (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
