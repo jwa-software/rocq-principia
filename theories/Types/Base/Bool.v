@@ -252,6 +252,25 @@ End Morgan. (* Bool.Law.NOT.De.Morgan *)
 
 End De. (* Bool.Law.NOT.De *)
 
+Module truth. (* Bool.Law.NOT.truth *)
+
+(* Bool.Law.NOT.truth.specification *)
+Theorem specification : forall (b : Bool), \not b = true <-> b = false.
+Proof.
+  intro b.
+  match &b with | true | false end; simpl in |- *.
+  - divide et impera.
+    + quod est absurdum.
+    + quod est absurdum.
+  - divide et impera.
+    + intro e.
+      quod idem est.
+    + intro e.
+      quod idem est.
+Qed.
+
+End truth. (* Bool.Law.NOT.truth *)
+
 End NOT. (* Bool.Law.NOT *)
 
 Module AND. (* Bool.Law.AND *)
@@ -558,6 +577,37 @@ Proof.
     + simpl in &e.
       ipso (&h2 &e).
 Qed.
+
+Module truth. (* Bool.Law.OR.truth *)
+
+(* Bool.Law.OR.truth.specification *)
+Theorem specification
+  : forall (b1 : Bool) (b2 : Bool), b1 \or b2 = true <-> b1 = true \/ b2 = true.
+Proof.
+  intros b1 b2.
+  match &b1 with | true | false end; match &b2 with | true | false end; simpl in |- *.
+  - divide et impera.
+    + intro e.
+      disj &e, _.
+    + intro h.
+      quod idem est.
+  - divide et impera.
+    + intro e.
+      disj &e, _.
+    + intro h.
+      quod idem est.
+  - divide et impera.
+    + intro e.
+      disj _, &e.
+    + intro h.
+      quod idem est.
+  - divide et impera.
+    + quod est absurdum.
+    + intro h.
+      match &h with | e | f end; quod est absurdum.
+Qed.
+
+End truth. (* Bool.Law.OR.truth *)
 
 Module distributivity. (* Bool.Law.OR.distributivity *)
 

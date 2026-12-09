@@ -44,6 +44,12 @@ Example types_typeclass_all_delivers_setoid_transitivity
   := fun (A : Type) (R : A -> A -> Prop) (S : Setoid.Decidable R) .
     Setoid.Decidable.Law.equality.transitivity.
 
+Example types_typeclass_all_delivers_setoid_respect
+  : forall (A : Type) (R : A -> A -> Prop) (S : Setoid.Decidable R) (b : A) (c : A) (a : A),
+      R b c -> (b == a) = (c == a)
+  := fun (A : Type) (R : A -> A -> Prop) (S : Setoid.Decidable R) .
+    Setoid.Decidable.Law.equality.respect.
+
 Example types_typeclass_all_delivers_container_membership_notation
   : forall (C : Type) (A : Type) (T : Container C A) (a : A) (c : C),
       c \ni a <-> a \in c

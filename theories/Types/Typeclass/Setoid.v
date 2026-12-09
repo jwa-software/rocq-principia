@@ -111,6 +111,30 @@ Proof.
     (Transitive.transitivity &a &b &c &ab &bc)).
 Qed.
 
+(* A value related to [b] is told apart from the same values as [b]. *)
+(* Setoid.Decidable.Law.equality.respect *)
+Theorem respect
+  : forall {A : Type} {R : A -> A -> Prop} {S : Decidable R} (b : A) (c : A) (a : A),
+      R b c -> Setoid.Decidable.equal_to b a = Setoid.Decidable.equal_to c a.
+Proof.
+  intros A R S b c a r.
+  let proof bc := modus aequans (Setoid.Decidable.reflection &b &c), &r.
+  let proof cb := trans (symm (equality.symmetry &b &c)), &bc.
+  lemma forward
+    : Setoid.Decidable.equal_to &b &a = true -> Setoid.Decidable.equal_to &c &a = true.
+  {
+    intro h.
+    ipso (equality.transitivity &c &b &a &cb &h).
+  }
+  lemma backward
+    : Setoid.Decidable.equal_to &c &a = true -> Setoid.Decidable.equal_to &b &a = true.
+  {
+    intro h.
+    ipso (equality.transitivity &b &c &a &bc &h).
+  }
+  ipso (Bool.Law.truth.extensionality _ _ (&forward \iff &backward)).
+Qed.
+
 End equality. (* Setoid.Decidable.Law.equality *)
 
 Module inequality. (* Setoid.Decidable.Law.inequality *)

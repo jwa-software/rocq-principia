@@ -928,7 +928,51 @@ Fixpoint member {A : Type} {C : Comparable A} (a : A) (l : List A) : Bool :=
   | b :: l' => ((a == b) \or member a l')
   end.
 
+(* Whether some element of [l] passes [p]. *)
+(* List.test.any *)
+(* [forall {A : Type}, (A -> Bool) -> List A -> Bool] *)
+Fixpoint any {A : Type} (p : A -> Bool) (l : List A) : Bool :=
+  match l with
+  | []      => false
+  | a :: l' => p a \or any p l'
+  end.
+
+(* Whether every element of [l] passes [p]. *)
+(* List.test.all *)
+(* [forall {A : Type}, (A -> Bool) -> List A -> Bool] *)
+Fixpoint all {A : Type} (p : A -> Bool) (l : List A) : Bool :=
+  match l with
+  | []      => true
+  | a :: l' => p a \and all p l'
+  end.
+
+(* Whether no two elements of [l] are related by the equivalence that [==] decides. *)
+(* List.test.distinct *)
+(* [forall {A : Type} {R : A -> A -> Prop}, Setoid.Decidable R -> List A -> Bool] *)
+Fixpoint distinct {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (l : List A) : Bool :=
+  match l with
+  | []      => true
+  | a :: l' => \not (test.any (fun (b : A) . a == b) l') \and distinct l'
+  end.
+
 End test. (* List.test *)
+
+(* Operations on lists of which no two elements are related by the equivalence that [==]
+ * decides, each keeping the list so.
+ *)
+Module distinct. (* List.distinct *)
+
+(* [a] put in front of [l]; a list that holds an element related to [a] is left as it is. *)
+(* List.distinct.insert *)
+(* [forall {A : Type} {R : A -> A -> Prop}, Setoid.Decidable R -> A -> List A -> List A] *)
+Definition insert
+  := fun {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (a : A) (l : List A) .
+  match test.any (fun (b : A) . a == b) l with
+  | true  => l
+  | false => a :: l
+  end.
+
+End distinct. (* List.distinct *)
 
 (* A list is its own starting state, walked by [pop]. Both fields are written as functions,
  * the iterator not named [iterator], so that the OCaml extraction of the record is a value
@@ -1980,6 +2024,35 @@ Proof.
   - ipso (@filtering.forward.specification  A p a l).
   - ipso (@filtering.backward.specification A p a l).
 Qed.
+
+Module any. (* List.Law.filtering.any *)
+
+(* An element of [filter p l] that passes [q] is an element of [l] that passes [q]. *)
+(* List.Law.filtering.any.monotonicity *)
+Theorem monotonicity
+  : forall {A : Type} (p : A -> Bool) (q : A -> Bool) (l : List A),
+      test.any q (filter p l) = true -> test.any q l = true.
+Proof.
+  intros A p q l.
+  match &l with | Nil | Cons a (l' by IH) end per List.induction.
+  - intro h.
+    ipso &h.
+  - let proof o := Bool.Law.OR.truth.specification (&q &a) (test.any &q &l').
+    simpl filter in |- *.
+    match (&p &a) with | true | false end |- e.
+    + simpl test.any in |- *.
+      intro h.
+      modus aequans (Bool.Law.OR.truth.specification _ _), &h |- d.
+      match &d with | x | y end.
+      * ipso (modus aequans &o, (&x \disj _)).
+      * ipso (modus aequans &o, (_ \disj (&IH &y))).
+    + intro h.
+      simpl test.any in |- *.
+      ipso (modus aequans &o, (_ \disj (&IH &h))).
+Qed.
+
+End any. (* List.Law.filtering.any *)
+
 
 End filtering. (* List.Law.filtering *)
 
@@ -5775,6 +5848,207 @@ Qed.
 End deduplication. (* List.Law.sorted.deduplication *)
 
 End sorted. (* List.Law.sorted *)
+
+Module distinct. (* List.Law.distinct *)
+
+Module membership. (* List.Law.distinct.membership *)
+
+(* A value related to [b] is in the same lists as [b], up to [==]. *)
+(* List.Law.distinct.membership.respect *)
+Theorem respect
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (b : A) (c : A) (l : List A),
+      R b c -> test.any (fun (x : A) . b == x) l = test.any (fun (x : A) . c == x) l.
+Proof.
+  intros A R D b c l r.
+  match &l with | Nil | Cons a (l' by IH) end per List.induction.
+  - quod idem est.
+  - lemma step
+      : forall (d : &A),
+          test.any (fun (x : &A) . d == x) (&a :: &l')
+          = (d == &a) \or test.any (fun (x : &A) . d == x) &l'.
+    {
+      intro d.
+      quod idem est.
+    }
+    leibniz (&step &b), (&step &c) in |- *.
+    leibniz (Setoid.Decidable.Law.equality.respect &b &c &a &r), &IH in |- *.
+    quod idem est.
+Qed.
+
+End membership. (* List.Law.distinct.membership *)
+
+Module insertion. (* List.Law.distinct.insertion *)
+
+(* List.Law.distinct.insertion.membership *)
+Theorem membership
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (a : A) (b : A) (l : List A),
+      test.any (fun (x : A) . b == x) (distinct.insert a l) = true
+      <-> R b a \/ test.any (fun (x : A) . b == x) l = true.
+Proof.
+  intros A R D a b l.
+  simpl distinct.insert in |- *.
+  match (test.any (fun (x : &A) . &a == x) &l) with | true | false end |- h.
+  - divide et impera.
+    + intro c.
+      disj _, &c.
+    + intro d.
+      match &d with | r | c end.
+      * leibniz (distinct.membership.respect &b &a &l &r) in |- *.
+        ipso &h.
+      * ipso &c.
+  - simpl test.any in |- *.
+    let proof o
+      := Bool.Law.OR.truth.specification (&b == &a) (test.any (fun (x : &A) . &b == x) &l).
+    let proof r := Setoid.Decidable.reflection &b &a.
+    divide et impera.
+    + intro c.
+      modus aequans &o, &c |- d.
+      match &d with | e | f end.
+      * ipso ((modus aequans &r, &e) \disj _).
+      * ipso (_ \disj &f).
+    + intro d.
+      match &d with | e | f end.
+      * ipso (modus aequans &o, ((modus aequans &r, &e) \disj _)).
+      * ipso (modus aequans &o, (_ \disj &f)).
+Qed.
+
+(* List.Law.distinct.insertion.distinctness *)
+Theorem distinctness
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (a : A) (l : List A),
+      test.distinct l = true -> test.distinct (distinct.insert a l) = true.
+Proof.
+  intros A R D a l d.
+  simpl distinct.insert in |- *.
+  match (test.any (fun (x : &A) . &a == x) &l) with | true | false end |- h.
+  - ipso &d.
+  - lemma step
+      : test.distinct (&a :: &l)
+        = \not (test.any (fun (x : &A) . &a == x) &l) \and test.distinct &l.
+    {
+      quod idem est.
+    }
+    leibniz &step, &h, &d in |- *.
+    quod idem est.
+Qed.
+
+End insertion. (* List.Law.distinct.insertion *)
+
+Module filtering. (* List.Law.distinct.filtering *)
+
+(* List.Law.distinct.filtering.distinctness *)
+Theorem distinctness
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (p : A -> Bool) (l : List A),
+      test.distinct l = true -> test.distinct (filter p l) = true.
+Proof.
+  intros A R D p l.
+  match &l with | Nil | Cons a (l' by IH) end per List.induction.
+  - intro d.
+    ipso &d.
+  - intro d.
+    let proof d'
+      : (\not (test.any (fun (b : &A) . &a == b) &l') \and test.distinct &l') = true
+      := &d.
+    modus aequans (Bool.Law.AND.truth.specification _ _), &d' |- parts.
+    match &parts with | n dl end.
+    match (Bool.Law.dichotomy (&p &a)) with | e | e end.
+    + lemma unfolding : filter &p (&a :: &l') = &a :: filter &p &l'.
+      {
+        simpl filter in |- *.
+        leibniz &e in |- *.
+        quod idem est.
+      }
+      leibniz &unfolding in |- *.
+      lemma step
+        : test.distinct (&a :: filter &p &l')
+          = \not (test.any (fun (b : &A) . &a == b) (filter &p &l'))
+            \and test.distinct (filter &p &l').
+      {
+        quod idem est.
+      }
+      leibniz &step in |- *.
+      lemma absent : test.any (fun (b : &A) . &a == b) (filter &p &l') = false.
+      {
+        match (test.any (fun (b : &A) . &a == b) (filter &p &l')) with | true | false end |- x.
+        - let proof y := filtering.any.monotonicity &p _ &l' &x.
+          leibniz &y in &n.
+          ex &n quodlibet.
+        - quod idem est.
+      }
+      leibniz &absent, (&IH &dl) in |- *.
+      quod idem est.
+    + lemma unfolding : filter &p (&a :: &l') = filter &p &l'.
+      {
+        simpl filter in |- *.
+        leibniz &e in |- *.
+        quod idem est.
+      }
+      leibniz &unfolding in |- *.
+      ipso (&IH &dl).
+Qed.
+
+(* Filtering by a test that gives related values the same answer keeps what passes it. *)
+(* List.Law.distinct.filtering.membership *)
+Theorem membership
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (p : A -> Bool) (b : A)
+      (l : List A),
+      (forall (x : A) (y : A), R x y -> p x = p y) ->
+      test.any (fun (x : A) . b == x) (filter p l) = true
+      <-> test.any (fun (x : A) . b == x) l = true /\ p b = true.
+Proof.
+  intros A R D p b l respectful.
+  match &l with | Nil | Cons a (l' by IH) end per List.induction.
+  - divide et impera.
+    + quod est absurdum.
+    + intro h.
+      match &h with | f _ end.
+      ex &f quodlibet.
+  - let proof o
+      := Bool.Law.OR.truth.specification (&b == &a) (test.any (fun (x : &A) . &b == x) &l').
+    let proof r := Setoid.Decidable.reflection &b &a.
+    simpl filter in |- *.
+    match (&p &a) with | true | false end |- e.
+    + simpl test.any in |- *.
+      let proof o'
+        := Bool.Law.OR.truth.specification (&b == &a)
+            (test.any (fun (x : &A) . &b == x) (filter &p &l')).
+      divide et impera.
+      * intro h.
+        modus aequans &o', &h |- d.
+        match &d with | ba | rest end.
+        --
+          let proof pb := trans (&respectful &b &a (modus aequans &r, &ba)), &e.
+          ipso ((modus aequans &o, (&ba \disj _)) \conj &pb).
+        --
+          modus aequans &IH, &rest |- both.
+          match &both with | c pb end.
+          ipso ((modus aequans &o, (_ \disj &c)) \conj &pb).
+      * intro h.
+        match &h with | c pb end.
+        modus aequans &o, &c |- d.
+        match &d with | ba | rest end.
+        -- ipso (modus aequans &o', (&ba \disj _)).
+        -- ipso (modus aequans &o', (_ \disj (modus aequans &IH, (&rest \conj &pb)))).
+    + divide et impera.
+      * intro h.
+        modus aequans &IH, &h |- both.
+        match &both with | c pb end.
+        simpl test.any in |- *.
+        ipso ((modus aequans &o, (_ \disj &c)) \conj &pb).
+      * intro h.
+        match &h with | c pb end.
+        simpl test.any in &c.
+        modus aequans &o, &c |- d.
+        match &d with | ba | rest end.
+        --
+          let proof same := &respectful &b &a (modus aequans &r, &ba).
+          leibniz &same, &e in &pb.
+          ex &pb quodlibet.
+        -- ipso (modus aequans &IH, (&rest \conj &pb)).
+Qed.
+
+End filtering. (* List.Law.distinct.filtering *)
+
+End distinct. (* List.Law.distinct *)
 
 (* The laws of [range] and of the operations in the module [range], under a
  * noun of their own since [range] names that module.
