@@ -27,6 +27,8 @@ From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Iterable.
+From Principia Require Import Types.Typeclass.Hash.
+From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Iterator.
 From Principia Require Import Types.Typeclass.Monad.
 From Principia Require Import Types.Typeclass.Ordered.
@@ -371,7 +373,7 @@ End zip. (* List.zip *)
 (* List.unzip *)
 (* [forall {A : Type} {B : Type}, List (A \Product B) -> List A \Product List B] *)
 Definition unzip := fun {A : Type} {B : Type} (l : List (A \Product B)) .
-  ((map Product.first l) \product (map Product.second l)).
+  ((map \pi_1 l) \product (map \pi_2 l)).
 
 (* Splits a list into the elements [p] accepts and the ones it rejects, in
  * one pass; the recursive result is opened by a [match] so both halves
@@ -742,6 +744,23 @@ Definition equal_to := fun {A : Type} (tester : A -> A -> Bool) .
     | a :: l', b :: m' => tester a b && go l' m'
     | _,       _       => false
     end.
+
+Module hash. (* List.hash *)
+
+(* [l] read into a hasher: each element, from the first, after a [1] by
+ * [absorber], then a [0], so that the bits of one list never begin those of
+ * another.
+ *)
+(* List.hash.absorb *)
+(* [forall {A : Type} {S : Type} {Code : Type},
+ *    Hasher S Code -> (A -> S -> S) -> List A -> S -> S]
+ *)
+Definition absorb := fun {A : Type} {S : Type} {Code : Type} {H : Hasher S Code}
+                    (absorber : A -> S -> S) (l : List A) (s : S) .
+  Hasher.absorb false
+    (fold.left (fun (t : S) (a : A) . absorber a (Hasher.absorb true t)) s l).
+
+End hash. (* List.hash *)
 
 Module convert. (* List.convert *)
 
@@ -2447,7 +2466,7 @@ Module head. (* List.Law.popping.head *)
 
 (* List.Law.popping.head.projection *)
 Theorem projection
-  : forall {A : Type} (l : List A), Option.map Product.first (pop l) = head l.
+  : forall {A : Type} (l : List A), Option.map \pi_1 (pop l) = head l.
 Proof.
   intros A l.
   match l with | | a l' end; quod idem est.
@@ -2459,7 +2478,7 @@ Module tail. (* List.Law.popping.tail *)
 
 (* List.Law.popping.tail.projection *)
 Theorem projection
-  : forall {A : Type} (l : List A), Option.map Product.second (pop l) = tail l.
+  : forall {A : Type} (l : List A), Option.map \pi_2 (pop l) = tail l.
 Proof.
   intros A l.
   match l with | | a l' end; quod idem est.
@@ -2479,7 +2498,7 @@ Module inversion. (* List.Law.zipping.inversion *)
 (* List.Law.zipping.inversion.unzipping *)
 Theorem unzipping
   : forall {A : Type} {B : Type} (l : List (A \Product B)),
-      zip (Product.first (unzip l)) (Product.second (unzip l)) = l.
+      zip (\pi_1 (unzip l)) (\pi_2 (unzip l)) = l.
 Proof.
   intros A B l.
   match l with | | p l' by IH end per List.induction; try? [quod idem est].
@@ -5451,10 +5470,10 @@ Proof.
     - intros y x y' x' e.
       simpl in &e.
       match (Iterator.next &x) with | | p end |- en.
-      + congru Product.second, &e |- e'.
+      + congru \pi_2, &e |- e'.
         ex &e' quodlibet.
       + match &p with | a x1 end.
-        congru Product.second, &e |- e'.
+        congru \pi_2, &e |- e'.
         simpl in &e'.
         let proof same := Option.Law.some.injectivity &e'.
         leibniz <- &same in |- *.
@@ -5464,7 +5483,7 @@ Proof.
       simpl in &e.
       match (Iterator.fold.with'.fuel &b &f &y &x) with | y1 o end |- e1.
       match &o with | | x1 end.
-      + congru Product.second, &e |- e'.
+      + congru \pi_2, &e |- e'.
         ex &e' quodlibet.
       + let proof h1 := &IH &y &x &y1 &x1 &e1.
         let proof h2 := &IH &y1 &x1 &y' &x' &e.
@@ -5486,12 +5505,12 @@ Proof.
     - intros y x y' x' e.
       simpl in &e.
       match (Iterator.next &x) with | | p end |- en.
-      + congru Product.second, &e |- e'.
+      + congru \pi_2, &e |- e'.
         ex &e' quodlibet.
       + match &p with | a x0 end.
         match (Iterator.fold.with'.fuel &b &f (&f &y &a) &x0) with | y1 o end |- e1.
         match &o with | | x1 end.
-        * congru Product.second, &e |- e'.
+        * congru \pi_2, &e |- e'.
           ex &e' quodlibet.
         * let proof h1 := &IH (&f &y &a) &x0 &y1 &x1 &e1.
           let proof h2 := &IH &y1 &x1 &y' &x' &e.
@@ -6014,6 +6033,11 @@ Instance List_comparable
     ({| Comparable.equal_to := equal_to Comparable.equal_to
       ; Comparable.reflection := List.Law.equality.reflection |}).
 
+Instance List_hash
+  : forall {A : Type} {X : Hash A}, Hash (List A) :=
+  fun (A : Type) (X : Hash A) .
+    ({| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb Hash.absorb |}).
+
 (* A list is ordered lexicographically when its elements are ordered. *)
 Instance List_ordered
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt},
@@ -6030,6 +6054,8 @@ End List. (* List *)
 Abbreviation List := List.T.
 
 Existing Instance List.List_comparable.
+
+Existing Instance List.List_hash.
 
 Existing Instance List.List_ordered.
 
