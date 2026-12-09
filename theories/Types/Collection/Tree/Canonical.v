@@ -14,7 +14,12 @@ From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Container.
+From Principia Require Import Types.Typeclass.Hash.
+From Principia Require Import Types.Typeclass.Hasher.
+From Principia Require Import Types.Typeclass.Iterable.
+From Principia Require Import Types.Typeclass.Iterator.
 From Principia Require Import Types.Typeclass.Ordered.
+From Principia Require Import Types.Typeclass.Sized.
 
 Local Unset Elimination Schemes.
 
@@ -143,6 +148,53 @@ Definition member
   Tree.Bst.test.member a (convert.into.tree t).
 
 End test. (* Tree.Canonical.test *)
+
+(* Whether [s] and [t] hold the same tree, which is whether they hold the
+ * same elements.
+ *)
+(* Tree.Canonical.equal_to *)
+(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
+ *    Ordered lt -> Canonical A -> Canonical A -> Bool]
+ *)
+Definition equal_to
+  := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+      (s : Canonical A) (t : Canonical A) .
+  (convert.into.tree s) == (convert.into.tree t).
+
+(* [a] is an element of [t]. *)
+(* Tree.Canonical.Contains *)
+(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
+ *    Ordered lt -> A -> Canonical A -> Prop]
+ *)
+Definition Contains
+  := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (a : A)
+      (t : Canonical A) .
+  Tree.Binary.Contains a (convert.into.tree t).
+
+(* The number of elements. *)
+(* Tree.Canonical.size *)
+(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
+ *    Ordered lt -> Canonical A -> Nat0.Fast]
+ *)
+Definition size
+  := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+      (t : Canonical A) .
+  Tree.Binary.size (convert.into.tree t).
+
+Module hash. (* Tree.Canonical.hash *)
+
+(* A value is read as its tree. *)
+(* Tree.Canonical.hash.absorb *)
+(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
+ *    Ordered lt -> forall {S : Type} {Code : Type},
+ *    Hasher S Code -> Hash A -> Canonical A -> S -> S]
+ *)
+Definition absorb
+  := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+      {S : Type} {Code : Type} {H : Hasher S Code} {X : Hash A} (t : Canonical A) .
+  Hash.absorb (convert.into.tree t).
+
+End hash. (* Tree.Canonical.hash *)
 
 Module Law. (* Tree.Canonical.Law *)
 
@@ -684,7 +736,54 @@ Proof.
   ipso (Biconditional.Law.transitivity &found &listed).
 Qed.
 
+(* Tree.Canonical.Law.membership.reflection *)
+Theorem reflection
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+      (a : A) (t : Canonical A),
+      test.member a t = true <-> Contains a t.
+Proof.
+  intros A E lt O a t.
+  match &t : Canonical with | introduction u p end.
+  simpl test.canonical in &p.
+  modus aequans (Assert.Law.conjunction _ _), &p |- parts.
+  match &parts with | o _ end.
+  modus aequans (Tree.Bst.Law.order.reflection &u), &o |- o'.
+  ipso (Tree.Bst.Law.search.specification &a &u &o').
+Qed.
+
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Tree.Canonical.Law.membership.reflection) :: known ().
+
 End membership. (* Tree.Canonical.Law.membership *)
+
+Module equality. (* Tree.Canonical.Law.equality *)
+
+(* Tree.Canonical.Law.equality.reflection *)
+Theorem reflection
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+      (s : Canonical A) (t : Canonical A),
+      equal_to s t = true <-> s = t.
+Proof.
+  intros A E lt O s t.
+  lemma forward : equal_to &s &t = true -> &s = &t.
+  {
+    intro e.
+    simpl equal_to in &e.
+    modus aequans (Comparable.Law.equality.reflection _ _), &e |- same.
+    let proof listed := congru Tree.Binary.convert.into.list, &same.
+    ipso (extensionality &s &t &listed).
+  }
+  lemma backward : &s = &t -> equal_to &s &t = true.
+  {
+    intro e.
+    match &e with end.
+    simpl equal_to in |- *.
+    ipso (modus aequans (Comparable.Law.equality.reflection _ _), (refl (convert.into.tree &s))).
+  }
+  ipso (&forward \iff &backward).
+Qed.
+
+End equality. (* Tree.Canonical.Law.equality *)
 
 End Law. (* Tree.Canonical.Law *)
 
@@ -693,3 +792,39 @@ End Canonical. (* Tree.Canonical *)
 Abbreviation Canonical := Canonical.T.
 
 End Tree. (* Tree *)
+
+(* Two values are equal exactly when they hold the same elements. *)
+Instance Tree_Canonical_comparable
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt},
+      Comparable (Tree.Canonical A) :=
+  fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) .
+    ({| Setoid.Decidable.equal_to := @Tree.Canonical.equal_to A E lt O
+      ; Setoid.Decidable.reflection := @Tree.Canonical.Law.equality.reflection A E lt O |}).
+
+Instance Tree_Canonical_container
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}
+      {O : Ordered lt}, Container (Tree.Canonical A) A :=
+  fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) .
+    ({| Container.Contains := @Tree.Canonical.Contains A E lt O |}).
+
+Instance Tree_Canonical_sized
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}
+      {O : Ordered lt}, Sized (Tree.Canonical A) :=
+  fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) .
+    ({| Sized.cardinality := @Tree.Canonical.size A E lt O |}).
+
+(* A canonical tree walks as the list of its elements in order. *)
+Instance Tree_Canonical_iterable
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}
+      {O : Ordered lt}, Iterable (Tree.Canonical A) A :=
+  fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) .
+    ({| Iterable.State := List A
+      ; Iterable.seed := fun (t : Tree.Canonical A) . Tree.Canonical.convert.into.list t
+      ; Iterable.iterator :=
+          {| Iterator.next := fun (l : List A) . List.pop l ; Iterator.wf := List.wf |} |}).
+
+Instance Tree_Canonical_hash
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} {X : Hash A},
+      Hash (Tree.Canonical A) :=
+  fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) (X : Hash A) .
+    ({| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . Tree.Canonical.hash.absorb |}).
