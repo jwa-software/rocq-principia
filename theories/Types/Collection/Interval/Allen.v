@@ -352,8 +352,8 @@ Import Law1.
 
 Instance Interval_Allen_comparable
   : Comparable Allen :=
-  {| Comparable.equal_to   := equal_to
-   ; Comparable.reflection := Interval.Allen.Law1.equality.reflection |}.
+  {| Setoid.Decidable.equal_to   := equal_to
+   ; Setoid.Decidable.reflection := Interval.Allen.Law1.equality.reflection |}.
 
 Instance Interval_Allen_hash
   : Hash Allen :=
@@ -1640,9 +1640,9 @@ Proof.
   match (any_specification _ _ &wk') with | k' wk'' end.
   match &wk'' with | sk q end.
   match (modus aequans (Bool.Law.AND.truth.specification _ _), &q) with | qs qt end.
-  let proof rr := modus aequans (Comparable.reflection _ _), &qr.
-  let proof rs := modus aequans (Comparable.reflection _ _), &qs.
-  let proof rt := modus aequans (Comparable.reflection _ _), &qt.
+  let proof rr := modus aequans (Setoid.Decidable.reflection _ _), &qr.
+  let proof rs := modus aequans (Setoid.Decidable.reflection _ _), &qs.
+  let proof rt := modus aequans (Setoid.Decidable.reflection _ _), &qt.
   match (spans_inversion _ _ &si) with | a  xa end.
   match &xa with | b  xb end.
   match &xb with | ha xc end.

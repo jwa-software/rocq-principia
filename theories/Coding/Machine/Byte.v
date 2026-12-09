@@ -2007,8 +2007,8 @@ End Law. (* Byte.Law *)
 
 Instance Byte_comparable
   : Comparable T :=
-  {| Comparable.equal_to := equal_to
-   ; Comparable.reflection := Byte.Law.equality.reflection |}.
+  {| Setoid.Decidable.equal_to := equal_to
+   ; Setoid.Decidable.reflection := Byte.Law.equality.reflection |}.
 
 Instance Byte_hash
   : Hash T :=

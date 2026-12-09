@@ -66,8 +66,8 @@ End Law. (* Endian.Law *)
 
 Instance Endian_comparable
   : Comparable T :=
-  {| Comparable.equal_to := equal_to
-   ; Comparable.reflection := Endian.Law.equality.reflection |}.
+  {| Setoid.Decidable.equal_to := equal_to
+   ; Setoid.Decidable.reflection := Endian.Law.equality.reflection |}.
 
 Instance Endian_hash
   : Hash T :=

@@ -180,7 +180,7 @@ Proof.
     try? [divide et impera; intro e; quod idem est | divide et impera; intro e; ex &e quodlibet].
   let proof r
     : (&a == &b) = true <-> &a = &b
-    := Comparable.reflection &a &b.
+    := Setoid.Decidable.reflection &a &b.
   divide et impera.
   - intro e.
     leibniz (modus aequans &r, &e) in |- *.
@@ -324,8 +324,8 @@ Import Law1.
 Instance Extended_comparable
   : forall {A : Type} {C : Comparable A}, Comparable (Extended A) :=
   fun (A : Type) (C : Comparable A) .
-    ({| Comparable.equal_to   := equal_to (==)
-      ; Comparable.reflection := Extended.Law1.equality.reflection |}).
+    ({| Setoid.Decidable.equal_to   := equal_to (==)
+      ; Setoid.Decidable.reflection := Extended.Law1.equality.reflection |}).
 
 Instance Extended_hash
   : forall {A : Type} {X : Hash A}, Hash (Extended A) :=

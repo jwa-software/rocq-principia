@@ -1039,8 +1039,8 @@ End Law. (* Bit.Law *)
 
 Instance Bit_comparable
   : Comparable T :=
-  {| Comparable.equal_to := equal_to
-   ; Comparable.reflection := Bit.Law.equality.reflection |}.
+  {| Setoid.Decidable.equal_to := equal_to
+   ; Setoid.Decidable.reflection := Bit.Law.equality.reflection |}.
 
 Instance Bit_hash
   : Hash T :=

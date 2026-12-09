@@ -1014,7 +1014,7 @@ Theorem reflection : forall (x : Utf8) (y : Utf8), equal_to x y = true <-> x = y
 Proof.
   intros x y.
   simpl equal_to in |- *.
-  let proof r := Comparable.reflection (convert.into.u32 &x) (convert.into.u32 &y).
+  let proof r := Setoid.Decidable.reflection (convert.into.u32 &x) (convert.into.u32 &y).
   divide et impera.
   - intro c.
     ipso (conversion.u32.injectivity (modus aequans &r, &c)).
@@ -1078,8 +1078,8 @@ Import Law1.
 
 Instance Utf8_comparable
   : Comparable Utf8 :=
-  {| Comparable.equal_to   := equal_to
-   ; Comparable.reflection := equality.reflection |}.
+  {| Setoid.Decidable.equal_to   := equal_to
+   ; Setoid.Decidable.reflection := equality.reflection |}.
 
 Instance Utf8_hash
   : Hash Utf8 :=
@@ -2369,7 +2369,7 @@ Proof.
   match &s with | introduction l end.
   match &t with | introduction m end.
   simpl equal_to, convert.into.list in |- *.
-  let proof r := Comparable.reflection &l &m.
+  let proof r := Setoid.Decidable.reflection &l &m.
   divide et impera.
   - intro e.
     ipso (congru Utf8.String.introduction, (modus aequans &r, &e)).
@@ -2450,8 +2450,8 @@ End Law. (* Utf8.String.Law *)
 
 Instance Utf8_String_comparable
   : Comparable String :=
-  {| Comparable.equal_to   := equal_to
-   ; Comparable.reflection := Utf8.String.Law.equality.reflection |}.
+  {| Setoid.Decidable.equal_to   := equal_to
+   ; Setoid.Decidable.reflection := Utf8.String.Law.equality.reflection |}.
 
 Instance Utf8_String_hash
   : Hash String :=

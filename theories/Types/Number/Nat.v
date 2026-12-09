@@ -1364,8 +1364,8 @@ Import Law1.
 
 Instance Nat_comparable
   : Comparable Nat :=
-  {| Comparable.equal_to   := equal_to
-   ; Comparable.reflection := equality.reflection |}.
+  {| Setoid.Decidable.equal_to   := equal_to
+   ; Setoid.Decidable.reflection := equality.reflection |}.
 
 Instance Nat_hash
   : Hash Nat :=

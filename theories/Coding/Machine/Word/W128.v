@@ -1587,8 +1587,8 @@ Include Word.Model Width.
 
 Instance W128_comparable
   : Comparable T :=
-  {| Comparable.equal_to := equal_to
-   ; Comparable.reflection := Word.W128.Law.equality.reflection |}.
+  {| Setoid.Decidable.equal_to := equal_to
+   ; Setoid.Decidable.reflection := Word.W128.Law.equality.reflection |}.
 
 Instance W128_hash
   : Hash T :=

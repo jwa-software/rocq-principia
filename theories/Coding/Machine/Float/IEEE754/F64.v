@@ -212,8 +212,8 @@ End hash. (* F64.hash *)
 
 Instance F64_comparable
   : Comparable F64 :=
-  {| Comparable.equal_to   := equal_to
-   ; Comparable.reflection := F64.Law.equality.reflection |}.
+  {| Setoid.Decidable.equal_to   := equal_to
+   ; Setoid.Decidable.reflection := F64.Law.equality.reflection |}.
 
 Instance F64_hash
   : Hash F64 :=

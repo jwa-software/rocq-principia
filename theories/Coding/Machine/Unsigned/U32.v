@@ -200,8 +200,8 @@ End hash. (* U32.hash *)
 
 Instance U32_comparable
   : Comparable U32 :=
-  {| Comparable.equal_to   := equal_to
-   ; Comparable.reflection := U32.Law.equality.reflection |}.
+  {| Setoid.Decidable.equal_to   := equal_to
+   ; Setoid.Decidable.reflection := U32.Law.equality.reflection |}.
 
 Instance U32_hash
   : Hash U32 :=

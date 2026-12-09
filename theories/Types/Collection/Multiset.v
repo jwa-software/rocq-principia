@@ -323,7 +323,7 @@ Proof.
     := Map.Sorted.Annotated.Law.annotation.insertion Nat0.Fast.Zero &a (++ count &a &x) &u &x.
   leibniz &e in |- *.
   match (&a == &u) with | true | false end |- c.
-  - modus aequans (Comparable.reflection &a &u), &c |- d.
+  - modus aequans (Setoid.Decidable.reflection &a &u), &c |- d.
     leibniz &d in |- *.
     simpl Support.iverson in |- *.
     mutatis mutandis in |- *.
@@ -379,7 +379,7 @@ Proof.
         (Nat0.Fast.sub.saturating (count &a &x) (Nat0.Fast.Positive Nat.Fast.Unity)) &u &x.
   leibniz &e in |- *.
   match (&a == &u) with | true | false end |- c.
-  - modus aequans (Comparable.reflection &a &u), &c |- d.
+  - modus aequans (Setoid.Decidable.reflection &a &u), &c |- d.
     leibniz &d in |- *.
     quod idem est.
   - simpl Support.iverson in |- *.

@@ -251,8 +251,8 @@ End hash. (* I16.hash *)
 
 Instance I16_comparable
   : Comparable I16 :=
-  {| Comparable.equal_to   := equal_to
-   ; Comparable.reflection := I16.Law.equality.reflection |}.
+  {| Setoid.Decidable.equal_to   := equal_to
+   ; Setoid.Decidable.reflection := I16.Law.equality.reflection |}.
 
 Instance I16_hash
   : Hash I16 :=

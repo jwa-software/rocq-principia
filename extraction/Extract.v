@@ -55,6 +55,7 @@ Extraction "Principia.ml"
   Principia.Coding.Calendar.Weekday.Weekday
   Principia.Coding.Calendar.Gregorian.Date.Date
   Principia.Coding.Calendar.Gregorian.IsoWeekDate.IsoWeekDate
+  Principia.Types.Typeclass.Setoid.Setoid
   Principia.Types.Typeclass.Comparable.Comparable
   Principia.Types.Former.Coproduct.Coproduct
   Principia.Types.Former.Option.Option

@@ -1940,8 +1940,8 @@ Instance Sorted_comparable
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt},
       Comparable (Sorted A) :=
   fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) .
-    ({| Comparable.equal_to := equal_to (==)
-      ; Comparable.reflection := Menge.Sorted.Law.equality.reflection |}).
+    ({| Setoid.Decidable.equal_to := equal_to (==)
+      ; Setoid.Decidable.reflection := Menge.Sorted.Law.equality.reflection |}).
 
 End Sorted. (* Menge.Sorted *)
 

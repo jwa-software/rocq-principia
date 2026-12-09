@@ -201,8 +201,8 @@ End hash. (* U64.hash *)
 
 Instance U64_comparable
   : Comparable U64 :=
-  {| Comparable.equal_to   := equal_to
-   ; Comparable.reflection := U64.Law.equality.reflection |}.
+  {| Setoid.Decidable.equal_to   := equal_to
+   ; Setoid.Decidable.reflection := U64.Law.equality.reflection |}.
 
 Instance U64_hash
   : Hash U64 :=

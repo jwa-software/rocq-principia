@@ -510,7 +510,7 @@ Theorem reflection : forall (m1 : Month) (m2 : Month), equal_to m1 m2 = true <->
 Proof.
   intros m1 m2.
   simpl equal_to in |- *.
-  let proof r := Comparable.reflection (convert.into.nat.fast &m1) (convert.into.nat.fast &m2).
+  let proof r := Setoid.Decidable.reflection (convert.into.nat.fast &m1) (convert.into.nat.fast &m2).
   divide et impera.
   - intro c.
     ipso (conversion.nat.fast.injectivity (modus aequans &r, &c)).
@@ -576,8 +576,8 @@ End Law. (* Month.Law *)
 
 Instance Month_comparable
   : Comparable Month :=
-  {| Comparable.equal_to   := equal_to
-   ; Comparable.reflection := Month.Law.equality.reflection |}.
+  {| Setoid.Decidable.equal_to   := equal_to
+   ; Setoid.Decidable.reflection := Month.Law.equality.reflection |}.
 
 Instance Month_hash
   : Hash Month :=

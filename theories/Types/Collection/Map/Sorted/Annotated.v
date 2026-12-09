@@ -323,12 +323,12 @@ Theorem insertion
 Proof.
   intros K E lt O A zero k a u m.
   match (&k == &u) with | true | false end |- c.
-  - let proof e := modus aequans (Comparable.reflection &k &u), &c.
+  - let proof e := modus aequans (Setoid.Decidable.reflection &k &u), &c.
     leibniz &e in |- *.
     simpl annotation in |- *.
     leibniz (Map.Sorted.Law.insertion.retrieval &u &a &m) in |- *.
     quod idem est.
-  - let proof n := modus aequans (Comparable.Law.equality.refutation &k &u), &c.
+  - let proof n := modus aequans (Setoid.Decidable.Law.equality.refutation &k &u), &c.
     simpl annotation in |- *.
     leibniz
       (Map.Sorted.Law.insertion.independence &u &k &a &m
@@ -358,7 +358,7 @@ Proof.
         ((\pi_1 p) == &u) = true <-> \pi_1 p = &u.
   {
     intro p.
-    ipso (Comparable.reflection (\pi_1 p) &u).
+    ipso (Setoid.Decidable.reflection (\pi_1 p) &u).
   }
   simpl annotation in |- *.
   match (Map.Sorted.find &u &m) with | | v end |- f.
@@ -370,7 +370,7 @@ Proof.
       match &p with | introduction k v end.
       simpl \pi_1 in |- *.
       match (&k == &u) with | true | false end |- d; try? [quod idem est].
-      let proof e := modus aequans (Comparable.reflection &k &u), &d.
+      let proof e := modus aequans (Setoid.Decidable.reflection &k &u), &d.
       leibniz &e in &cp.
       let proof found := modus aequans (Map.Sorted.Law.conversion.retrieval &u &v &m), &cp.
       leibniz &f in &found.
@@ -423,11 +423,11 @@ Proof.
   intros K E lt O A j k a m h.
   simpl Map.Sorted.test.member in |- *.
   match (&j == &k) with | true | false end |- c.
-  - let proof e := modus aequans (Comparable.reflection &j &k), &c.
+  - let proof e := modus aequans (Setoid.Decidable.reflection &j &k), &c.
     leibniz &e in |- *.
     leibniz (Map.Sorted.Law.insertion.retrieval &k &a &m) in |- *.
     quod idem est.
-  - let proof n := modus aequans (Comparable.Law.equality.refutation &j &k), &c.
+  - let proof n := modus aequans (Setoid.Decidable.Law.equality.refutation &j &k), &c.
     leibniz (Map.Sorted.Law.insertion.independence &j &k &a &m &n) in |- *.
     match &h with | e | p end.
     + ex (&n &e) quodlibet.
@@ -693,7 +693,7 @@ Proof.
       (annotation.insertion &zero (&h k) (&plus (annotation &zero (&h k) acc) (&g k v)) &u acc)
       in |- *.
     match ((&h k) == &u) with | true | false end |- c.
-    - let proof e := modus aequans (Comparable.reflection (&h k) &u), &c.
+    - let proof e := modus aequans (Setoid.Decidable.reflection (&h k) &u), &c.
       simpl Support.iverson in |- *.
       leibniz &e in |- *.
       quod idem est.
@@ -1714,7 +1714,7 @@ Proof.
       in |- *.
     leibniz (annotation.insertion &zero &u (&plus (annotation &zero &u &acc) &w) k &acc) in |- *.
     match (&u == k) with | true | false end |- c.
-    - let proof e := modus aequans (Comparable.reflection &u k), &c.
+    - let proof e := modus aequans (Setoid.Decidable.reflection &u k), &c.
       simpl Support.iverson in |- *.
       leibniz &e in |- *.
       match (Distributive.distributivity (&f k) (annotation &zero k &acc) &w) with | d _ end.
@@ -1727,7 +1727,7 @@ Proof.
   lemma ht : forall (k : &K), (&u == k) = true <-> k = &u.
   {
     intro k.
-    let proof r := Comparable.reflection &u k.
+    let proof r := Setoid.Decidable.reflection &u k.
     divide et impera.
     - intro d.
       ipso (modus aequans &r, &d).
@@ -2503,13 +2503,13 @@ Proof.
     intro k.
     match (&inverse &k) with | e | z end.
     - match (&k == (&g &u)) with | true | false end |- d.
-      + let proof ek := modus aequans (Comparable.reflection &k (&g &u)), &d.
+      + let proof ek := modus aequans (Setoid.Decidable.reflection &k (&g &u)), &d.
         leibniz &ek in |- *.
         ipso ((refl _) \disj _).
       + match ((&h &k) == &u) with | true | false end |- d'.
-        * let proof hk := modus aequans (Comparable.reflection (&h &k) &u), &d'.
+        * let proof hk := modus aequans (Setoid.Decidable.reflection (&h &k) &u), &d'.
           leibniz &hk in &e.
-          match (Comparable.reflection &k (&g &u)) with | _ back end.
+          match (Setoid.Decidable.reflection &k (&g &u)) with | _ back end.
           let proof t := &back (Identity.symmetry &e).
           leibniz &d in &t.
           ex &t quodlibet.

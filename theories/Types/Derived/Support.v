@@ -63,7 +63,7 @@ Theorem reflection
 Proof.
   intros A C zero x.
   simpl test in |- *.
-  let proof r := Comparable.Law.equality.refutation &x &zero.
+  let proof r := Setoid.Decidable.Law.equality.refutation &x &zero.
   match (&x == &zero) with | | end; simpl in |- *.
   - divide et impera.
     + quod est absurdum.
@@ -87,7 +87,7 @@ Theorem refutation
 Proof.
   intros A C zero x.
   simpl test in |- *.
-  let proof r := Comparable.reflection &x &zero.
+  let proof r := Setoid.Decidable.reflection &x &zero.
   match (&x == &zero) with | | end; simpl in |- *.
   - divide et impera.
     + intro e.

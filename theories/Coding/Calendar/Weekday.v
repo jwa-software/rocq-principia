@@ -401,7 +401,7 @@ Theorem reflection : forall (w1 : Weekday) (w2 : Weekday), equal_to w1 w2 = true
 Proof.
   intros w1 w2.
   simpl equal_to in |- *.
-  let proof r := Comparable.reflection (convert.into.nat.fast &w1) (convert.into.nat.fast &w2).
+  let proof r := Setoid.Decidable.reflection (convert.into.nat.fast &w1) (convert.into.nat.fast &w2).
   divide et impera.
   - intro c.
     ipso (conversion.nat.fast.injectivity (modus aequans &r, &c)).
@@ -467,8 +467,8 @@ End Law. (* Weekday.Law *)
 
 Instance Weekday_comparable
   : Comparable Weekday :=
-  {| Comparable.equal_to   := equal_to
-   ; Comparable.reflection := Weekday.Law.equality.reflection |}.
+  {| Setoid.Decidable.equal_to   := equal_to
+   ; Setoid.Decidable.reflection := Weekday.Law.equality.reflection |}.
 
 Instance Weekday_hash
   : Hash Weekday :=

@@ -401,7 +401,7 @@ Proof.
     }
     match ((Imp.Arithmetic.evaluate (Imp.Arithmetic.Location &i) &s) == 0%z)
       with | | end |- c.
-    - ipso (modus aequans (Comparable.reflection _ _), &c).
+    - ipso (modus aequans (Setoid.Decidable.reflection _ _), &c).
     - ex &b' quodlibet.
   }
   simpl Imp.Pointer.Assertion.Conjunction.Separating in &x.
@@ -459,7 +459,7 @@ Proof.
     match ((Imp.Arithmetic.evaluate (Imp.Arithmetic.Location &i) &s) == 0%z)
       with | | end |- c.
     - ex &b' quodlibet.
-    - ipso (modus aequans (Comparable.Law.equality.refutation _ _), &c).
+    - ipso (modus aequans (Setoid.Decidable.Law.equality.refutation _ _), &c).
   }
   simpl Imp.Pointer.Assertion.Conjunction.Separating in &x.
   match &x with | h1 x1 end.

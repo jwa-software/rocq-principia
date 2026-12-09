@@ -1607,12 +1607,12 @@ Proof.
       + match (&name == (\pi_1 &p)) with | | end |- q.
         * let proof q'
             := modus aequans
-                (Comparable.reflection &name (\pi_1 &p)), &q.
+                (Setoid.Decidable.reflection &name (\pi_1 &p)), &q.
           leibniz &q' in |- *.
           ipso (Map.Sorted.Law.insertion.retrieval (\pi_1 &p) (\pi_2 &p) &m0).
         * let proof ne
             := modus aequans
-                (Comparable.Law.equality.refutation &name (\pi_1 &p)), &q.
+                (Setoid.Decidable.Law.equality.refutation &name (\pi_1 &p)), &q.
           ipso
             (Map.Sorted.Law.insertion.independence
               &name (\pi_1 &p) (\pi_2 &p) &m0 &ne).
@@ -1757,10 +1757,10 @@ Proof.
     + divide et impera; intro e; ex &e quodlibet.
     + let proof rm
         : (&significand == &significand') = true <-> &significand = &significand'
-        := Comparable.reflection &significand &significand'.
+        := Setoid.Decidable.reflection &significand &significand'.
       let proof rx
         : (&exponent == &exponent') = true <-> &exponent = &exponent'
-        := Comparable.reflection &exponent &exponent'.
+        := Setoid.Decidable.reflection &exponent &exponent'.
       match (&significand == &significand') with | | end.
       * simpl in |- *.
         let proof em := modus aequans &rm, (Identity.reflexivity true).
@@ -1793,7 +1793,7 @@ Proof.
     + divide et impera; intro e; ex &e quodlibet.
     + let proof rs
         : (&s == &s') = true <-> &s = &s'
-        := Comparable.reflection &s &s'.
+        := Setoid.Decidable.reflection &s &s'.
       divide et impera.
       * intro e.
         leibniz (modus aequans &rs, &e) in |- *.
@@ -1837,7 +1837,7 @@ Proof.
                       equal_to (\pi_2 p) k = true <-> \pi_2 p = k) .
               Product.Law.equality.local.reflection ((==) \product equal_to) p
                 (fun (n : Utf8.String) .
-                  Comparable.reflection (\pi_1 p) n)
+                  Setoid.Decidable.reflection (\pi_1 p) n)
                 h)
             &all).
       }
@@ -6230,8 +6230,8 @@ Module Law := Law1 <+ Law2. (* Json.Law *)
 
 Instance Json_comparable
   : Comparable T :=
-  {| Comparable.equal_to := equal_to
-   ; Comparable.reflection := Json.Law.equality.reflection |}.
+  {| Setoid.Decidable.equal_to := equal_to
+   ; Setoid.Decidable.reflection := Json.Law.equality.reflection |}.
 
 Instance Json_hash
   : Hash T :=

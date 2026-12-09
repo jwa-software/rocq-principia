@@ -4319,7 +4319,7 @@ Proof.
               (Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast)),
             &k),
           (modus aequans
-            (Comparable.reflection
+            (Setoid.Decidable.reflection
               (F.exponent.minimum - F.width.significand.trailing)%b
               (F.exponent.minimum - F.width.significand.trailing)%b),
             (refl (F.exponent.minimum - F.width.significand.trailing)%b))
@@ -4847,7 +4847,7 @@ Proof.
       match &t3 with | positive small end.
       let proof exponent
         := modus aequans
-          (Comparable.reflection
+          (Setoid.Decidable.reflection
             &e (F.exponent.minimum - F.width.significand.trailing)%b),
           &same.
       let proof below
@@ -5747,7 +5747,7 @@ Proof.
     modus aequans
       (Ordered.reflection _ _), &narrow' |- n.
     modus aequans
-      (Comparable.reflection _ _), &same' |- q.
+      (Setoid.Decidable.reflection _ _), &same' |- q.
     leibniz &q in |- *.
     ipso
       (&p \conj
@@ -10115,18 +10115,18 @@ Proof.
     simpl equal_to in &e.
     match (field.sign (convert.into.bits &x)) : Bit with | Zero | One end |- sx;
       match (field.sign (convert.into.bits &y)) : Bit with | Zero | One end |- sy.
-    + let proof same := modus aequans (Comparable.reflection _ _), &e.
+    + let proof same := modus aequans (Setoid.Decidable.reflection _ _), &e.
       ipso (equality.fields &x &y (trans &sx, (symm &sy)) &same).
     + ex &e quodlibet.
     + ex &e quodlibet.
-    + let proof same := modus aequans (Comparable.reflection _ _), &e.
+    + let proof same := modus aequans (Setoid.Decidable.reflection _ _), &e.
       ipso (equality.fields &x &y (trans &sx, (symm &sy)) (symm &same)).
   - intro e.
     leibniz &e in |- *.
     simpl equal_to in |- *.
     match (field.sign (convert.into.bits &y)) : Bit with | Zero | One end.
-    + ipso (Comparable.Law.equality.reflexivity _).
-    + ipso (Comparable.Law.equality.reflexivity _).
+    + ipso (Setoid.Decidable.Law.equality.reflexivity _).
+    + ipso (Setoid.Decidable.Law.equality.reflexivity _).
 Qed.
 
 End equality. (* IEEE754.Model.Law.equality *)

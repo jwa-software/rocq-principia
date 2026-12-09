@@ -470,8 +470,8 @@ End Law. (* List.Fixed.Law *)
 Instance List_Fixed_comparable
   : forall {n : Nat0} {A : Type} {C : Comparable A}, Comparable (Fixed n A) :=
   fun (n : Nat0) (A : Type) (C : Comparable A) .
-    ({| Comparable.equal_to := equal_to (==)
-      ; Comparable.reflection := List.Fixed.Law.equality.reflection |}).
+    ({| Setoid.Decidable.equal_to := equal_to (==)
+      ; Setoid.Decidable.reflection := List.Fixed.Law.equality.reflection |}).
 
 Instance List_Fixed_hash
   : forall {n : Nat0} {A : Type} {X : Hash A}, Hash (Fixed n A) :=

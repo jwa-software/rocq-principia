@@ -2141,7 +2141,7 @@ Proof.
   intros x y.
   simpl equal_to in |- *.
   let proof r
-    := Comparable.reflection (numerator &x * denominator &y)%z (numerator &y * denominator &x)%z.
+    := Setoid.Decidable.reflection (numerator &x * denominator &y)%z (numerator &y * denominator &x)%z.
   divide et impera.
   - intro c.
     ipso (modus aequans (characterisation &x &y), (modus aequans &r, &c)).
@@ -2547,8 +2547,8 @@ Add Printing Coercion Rational.convert.from.integer.
 
 Instance Rational_comparable
   : Comparable Rational :=
-  {| Comparable.equal_to   := Rational.equal_to
-   ; Comparable.reflection := Rational.Law.equality.reflection |}.
+  {| Setoid.Decidable.equal_to   := Rational.equal_to
+   ; Setoid.Decidable.reflection := Rational.Law.equality.reflection |}.
 
 Instance Rational_hash
   : Hash Rational :=

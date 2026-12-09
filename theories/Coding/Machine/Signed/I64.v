@@ -255,8 +255,8 @@ End hash. (* I64.hash *)
 
 Instance I64_comparable
   : Comparable I64 :=
-  {| Comparable.equal_to   := equal_to
-   ; Comparable.reflection := I64.Law.equality.reflection |}.
+  {| Setoid.Decidable.equal_to   := equal_to
+   ; Setoid.Decidable.reflection := I64.Law.equality.reflection |}.
 
 Instance I64_hash
   : Hash I64 :=

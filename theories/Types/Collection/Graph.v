@@ -1332,7 +1332,7 @@ Proof.
   intros K E lt O v x y g.
   simpl test.edge, insert.vertex in |- *.
   match (Bool.Law.dichotomy (&x == &v)) with | e | n end.
-  - let proof same := modus aequans (Comparable.reflection &x &v), &e.
+  - let proof same := modus aequans (Setoid.Decidable.reflection &x &v), &e.
     leibniz &same in |- *.
     simpl successors in |- *.
     leibniz
@@ -1340,7 +1340,7 @@ Proof.
         (Option.unwrap.or Menge.Sorted.empty (Map.Sorted.find &v &g)) &g)
       in |- *.
     quod idem est.
-  - let proof different := modus aequans (Comparable.Law.equality.refutation &x &v), &n.
+  - let proof different := modus aequans (Setoid.Decidable.Law.equality.refutation &x &v), &n.
     simpl successors in |- *.
     leibniz
       (Map.Sorted.Law.insertion.independence &x &v
@@ -1414,7 +1414,7 @@ Proof.
   simpl test.edge in &kept.
   simpl test.edge, insert.edge in |- *.
   match (Bool.Law.dichotomy (&x == &u)) with | e | n end.
-  - let proof same := modus aequans (Comparable.reflection &x &u), &e.
+  - let proof same := modus aequans (Setoid.Decidable.reflection &x &u), &e.
     leibniz &same in |- *.
     leibniz &same in &kept.
     leibniz
@@ -1434,7 +1434,7 @@ Proof.
       * match &both with | _ ye end.
         ipso (modus aequans &m, (&ye \disj _)).
       * ipso (modus aequans &m, (_ \disj &found)).
-  - let proof different := modus aequans (Comparable.Law.equality.refutation &x &u), &n.
+  - let proof different := modus aequans (Setoid.Decidable.Law.equality.refutation &x &u), &n.
     leibniz
       (&there &x &u (Menge.Sorted.insert &v (successors &u (insert.vertex &v &g)))
         (insert.vertex &v &g) &different)
@@ -1501,7 +1501,7 @@ Proof.
   simpl test.edge, remove.vertex, successors in |- *.
   leibniz (Map.Sorted.Law.mapping.search (Menge.Sorted.remove &v) &x (Map.Sorted.remove &v &g)) in |- *.
   match (Bool.Law.dichotomy (&x == &v)) with | e | n end.
-  - let proof same := modus aequans (Comparable.reflection &x &v), &e.
+  - let proof same := modus aequans (Setoid.Decidable.reflection &x &v), &e.
     leibniz &same in |- *.
     leibniz (Map.Sorted.Law.removal.absence &v &g) in |- *.
     simpl Option.map, Option.unwrap.or in |- *.
@@ -1512,7 +1512,7 @@ Proof.
       match &h with | _ rest end.
       match &rest with | xv _ end.
       ex (&xv (refl &v)) quodlibet.
-  - let proof different := modus aequans (Comparable.Law.equality.refutation &x &v), &n.
+  - let proof different := modus aequans (Setoid.Decidable.Law.equality.refutation &x &v), &n.
     leibniz (Map.Sorted.Law.removal.independence &x &v &g &different) in |- *.
     match (Map.Sorted.find &x &g) with | | s end.
     + simpl Option.map, Option.unwrap.or in |- *.
@@ -1568,12 +1568,12 @@ Proof.
   match (Map.Sorted.find &u &g) with | | s end |- f.
   - quod idem est.
   - match (Bool.Law.dichotomy (&x == &u)) with | e | n end.
-    + let proof same := modus aequans (Comparable.reflection &x &u), &e.
+    + let proof same := modus aequans (Setoid.Decidable.reflection &x &u), &e.
       leibniz &same in |- *.
       simpl Map.Sorted.test.member in |- *.
       leibniz (Map.Sorted.Law.insertion.retrieval &u (Menge.Sorted.remove &v &s) &g), &f in |- *.
       quod idem est.
-    + let proof different := modus aequans (Comparable.Law.equality.refutation &x &u), &n.
+    + let proof different := modus aequans (Setoid.Decidable.Law.equality.refutation &x &u), &n.
       simpl Map.Sorted.test.member in |- *.
       leibniz (Map.Sorted.Law.insertion.independence &x &u (Menge.Sorted.remove &v &s) &g &different)
         in |- *.
@@ -1624,7 +1624,7 @@ Proof.
       match &h with | found _ end.
       ipso &found.
   - match (Bool.Law.dichotomy (&x == &u)) with | e | n end.
-    + let proof same := modus aequans (Comparable.reflection &x &u), &e.
+    + let proof same := modus aequans (Setoid.Decidable.reflection &x &u), &e.
       leibniz &same in |- *.
       leibniz (&here &u (Menge.Sorted.remove &v &s) &g) in |- *.
       lemma at' : successors &u &g = &s.
@@ -1655,7 +1655,7 @@ Proof.
           ex (&other ((refl &u) \conj &ye)) quodlibet.
         }
         ipso (modus aequans &r, (&found \conj &yv)).
-    + let proof different := modus aequans (Comparable.Law.equality.refutation &x &u), &n.
+    + let proof different := modus aequans (Setoid.Decidable.Law.equality.refutation &x &u), &n.
       leibniz (&there &x &u (Menge.Sorted.remove &v &s) &g &different) in |- *.
       divide et impera.
       * intro h.
@@ -2822,12 +2822,12 @@ Proof.
     + ipso &inside.
     + match (&v == &s) with | true | false end |- q.
       * ex &kept' quodlibet.
-      * ipso (modus aequans (Comparable.Law.equality.refutation &v &s), &q).
+      * ipso (modus aequans (Setoid.Decidable.Law.equality.refutation &v &s), &q).
   - intro h.
     match &h with | inside other end.
     lemma q : (&v == &s) = false.
     {
-      ipso (modus aequans (Comparable.Law.equality.refutation &v &s), &other).
+      ipso (modus aequans (Setoid.Decidable.Law.equality.refutation &v &s), &other).
     }
     lemma kept : \not (&v == &s) = true.
     {
@@ -2915,7 +2915,7 @@ Proof.
     match (&x == &s) with | true | false end |- q.
     + ipso I.
     + match &c with | same | z end.
-      * let proof other := modus aequans (Comparable.Law.equality.refutation &x &s), &q.
+      * let proof other := modus aequans (Setoid.Decidable.Law.equality.refutation &x &s), &q.
         ex (&other (symm &same)) quodlibet.
       * ex &z quodlibet.
   - intros x fuel c b.
@@ -2926,7 +2926,7 @@ Proof.
           (fun (v : &K) . \not (v == &s)) (&y :: &l')%list &fuel
           &b).
     + match &c with | same | later end.
-      * let proof other := modus aequans (Comparable.Law.equality.refutation &x &s), &q.
+      * let proof other := modus aequans (Setoid.Decidable.Law.equality.refutation &x &s), &q.
         ex (&other (symm &same)) quodlibet.
       * match &fuel with | | r end.
         -- ex &b quodlibet.
@@ -3064,8 +3064,8 @@ Proof.
       ipso &i.
   - intro h.
     match (Bool.Law.dichotomy (&v == &s)) with | q | q end.
-    + ipso ((modus aequans (Comparable.reflection &v &s), &q) \disj _).
-    + let proof other := modus aequans (Comparable.Law.equality.refutation &v &s), &q.
+    + ipso ((modus aequans (Setoid.Decidable.reflection &v &s), &q) \disj _).
+    + let proof other := modus aequans (Setoid.Decidable.Law.equality.refutation &v &s), &q.
       let proof o := modus aequans (arranging.exclusion &s &l &v), (&h \conj &other).
       ipso (_ \disj (modus aequans (&covered &v), &o)).
 Qed.
@@ -4052,12 +4052,12 @@ Local Lemma insertion
 Proof.
   intros K E lt O T y q v p n e.
   match (Bool.Law.dichotomy (&v == &y)) with | t | f end.
-  - let proof same := modus aequans (Comparable.reflection &v &y), &t.
+  - let proof same := modus aequans (Setoid.Decidable.reflection &v &y), &t.
     leibniz &same in &e.
     let proof mem := modus aequans (layering.membership &y &T), (Exists.introduction &p &e).
     leibniz &n in &mem.
     ex &mem quodlibet.
-  - let proof other := modus aequans (Comparable.Law.equality.refutation &v &y), &f.
+  - let proof other := modus aequans (Setoid.Decidable.Law.equality.refutation &v &y), &f.
     leibniz (Map.Sorted.Law.insertion.independence &v &y &q &T &other) in |- *.
     ipso &e.
 Qed.
@@ -4143,7 +4143,7 @@ Proof.
           ++
             match (Bool.Law.dichotomy (&v == &y)) with | t | f end.
             **
-              let proof same := modus aequans (Comparable.reflection &v &y), &t.
+              let proof same := modus aequans (Setoid.Decidable.reflection &v &y), &t.
               leibniz &same in &old |- *.
               leibniz (Map.Sorted.Law.insertion.retrieval &y (&y :: &s)%list &T) in &old.
               let proof pe := Option.Law.some.injectivity &old.
@@ -4153,7 +4153,7 @@ Proof.
                   (((refl _) \disj _) \conj
                     ((refl _) \conj (&m \conj &n)))).
             **
-              let proof other := modus aequans (Comparable.Law.equality.refutation &v &y), &f.
+              let proof other := modus aequans (Setoid.Decidable.Law.equality.refutation &v &y), &f.
               leibniz (Map.Sorted.Law.insertion.independence &v &y (&y :: &s)%list &T &other) in &old.
               disj &old, _.
           ++
@@ -4370,7 +4370,7 @@ Proof.
         --
           match (Bool.Law.dichotomy (&v == &y)) with | t | f end.
           ++
-            let proof same := modus aequans (Comparable.reflection &v &y), &t.
+            let proof same := modus aequans (Setoid.Decidable.reflection &v &y), &t.
             leibniz &same in &e.
             let proof found
               := layering.admitting.persistence &g &c' ((&y :: &s) :: &N)%list
@@ -4383,7 +4383,7 @@ Proof.
               (layering.admitting.retention &g &c' ((&y :: &s) :: &N)%list
                 (Map.Sorted.insert &y (&y :: &s)%list &T) (&y :: &s)%list ((refl _) \disj _)).
           ++
-            let proof other := modus aequans (Comparable.Law.equality.refutation &v &y), &f.
+            let proof other := modus aequans (Setoid.Decidable.Law.equality.refutation &v &y), &f.
             lemma n' : Map.Sorted.test.member &v (Map.Sorted.insert &y (&y :: &s)%list &T) = false.
             {
               match (Bool.Law.dichotomy
@@ -4947,11 +4947,11 @@ Local Lemma beginning
 Proof.
   intros K E lt O u v p e.
   match (Bool.Law.dichotomy (&v == &u)) with | t | f end.
-  - let proof same := modus aequans (Comparable.reflection &v &u), &t.
+  - let proof same := modus aequans (Setoid.Decidable.reflection &v &u), &t.
     leibniz &same in &e |- *.
     leibniz (Map.Sorted.Law.insertion.retrieval &u (&u :: [])%list Map.Sorted.empty) in &e.
     ipso ((refl &u) \conj (symm (Option.Law.some.injectivity &e))).
-  - let proof other := modus aequans (Comparable.Law.equality.refutation &v &u), &f.
+  - let proof other := modus aequans (Setoid.Decidable.Law.equality.refutation &v &u), &f.
     leibniz
       (Map.Sorted.Law.insertion.independence &v &u (&u :: [])%list Map.Sorted.empty &other),
       (Map.Sorted.Law.emptiness (List &K) &v)

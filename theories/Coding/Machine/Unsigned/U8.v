@@ -200,8 +200,8 @@ End hash. (* U8.hash *)
 
 Instance U8_comparable
   : Comparable U8 :=
-  {| Comparable.equal_to   := equal_to
-   ; Comparable.reflection := U8.Law.equality.reflection |}.
+  {| Setoid.Decidable.equal_to   := equal_to
+   ; Setoid.Decidable.reflection := U8.Law.equality.reflection |}.
 
 Instance U8_hash
   : Hash U8 :=

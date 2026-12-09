@@ -72,8 +72,8 @@ End Law. (* Unit.Law *)
 
 Instance Unit_comparable
   : Comparable T :=
-  {| Comparable.equal_to := equal_to
-   ; Comparable.reflection := Unit.Law.equality.reflection |}.
+  {| Setoid.Decidable.equal_to := equal_to
+   ; Setoid.Decidable.reflection := Unit.Law.equality.reflection |}.
 
 Instance Unit_hash
   : Hash T :=

@@ -1126,7 +1126,7 @@ Theorem reflection
 Proof.
   intros x y.
   leibniz (conversion.comparison.equality &x &y) in |- *.
-  let proof r := Comparable.reflection (convert.into.rational &x) (convert.into.rational &y).
+  let proof r := Setoid.Decidable.reflection (convert.into.rational &x) (convert.into.rational &y).
   divide et impera.
   - intro e.
     ipso (conversion.injectivity (modus aequans &r, &e)).
@@ -1187,8 +1187,8 @@ Number Notation Rational.Fast Rational.Fast.convert.from.numeral
 
 Instance Rational_Fast_comparable
   : Comparable Rational.Fast :=
-  {| Comparable.equal_to   := Rational.Fast.equal_to
-   ; Comparable.reflection := Rational.Fast.Law.equality.reflection |}.
+  {| Setoid.Decidable.equal_to   := Rational.Fast.equal_to
+   ; Setoid.Decidable.reflection := Rational.Fast.Law.equality.reflection |}.
 
 Instance Rational_Fast_hash
   : Hash Rational.Fast :=

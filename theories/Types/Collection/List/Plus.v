@@ -376,7 +376,7 @@ Proof.
   {
     intro b.
     let proof facto
-      := Biconditional.Law.transitivity (Assert.Law.specification _) (Comparable.reflection &a b).
+      := Biconditional.Law.transitivity (Assert.Law.specification _) (Setoid.Decidable.reflection &a b).
     ipso facto.
   }
   simpl Container.Contains, List_Plus_container in |- *.
@@ -701,7 +701,7 @@ Proof.
       simpl in &e.
       let proof ra
         : (&a == &b) = true <-> &a = &b
-        := Comparable.reflection &a &b.
+        := Setoid.Decidable.reflection &a &b.
       leibniz (modus aequans &ra, &e) in |- *.
       quod idem est.
     + intros y e.
@@ -711,7 +711,7 @@ Proof.
       match &s with | ea er end.
       let proof ra
         : (&a == &b) = true <-> &a = &b
-        := Comparable.reflection &a &b.
+        := Setoid.Decidable.reflection &a &b.
       leibniz (modus aequans &ra, &ea), (&IH &y' &er) in |- *.
       quod idem est.
   - intro e.
@@ -720,11 +720,11 @@ Proof.
     match &x with | One a | Cons a (x' by IH) end per Plus.induction.
     + let proof ra
         : (&a == &a) = true <-> &a = &a
-        := Comparable.reflection &a &a.
+        := Setoid.Decidable.reflection &a &a.
       ipso (modus aequans &ra, (Identity.reflexivity &a)).
     + let proof ra
         : (&a == &a) = true <-> &a = &a
-        := Comparable.reflection &a &a.
+        := Setoid.Decidable.reflection &a &a.
       let proof ta := modus aequans &ra, (Identity.reflexivity &a).
       let proof parts := &ta \conj &IH.
       modus aequans
@@ -755,8 +755,8 @@ End Law. (* List.Plus.Law *)
 Instance List_Plus_comparable
   : forall {A : Type} {C : Comparable A}, Comparable (Plus A) :=
   fun (A : Type) (C : Comparable A) .
-    ({| Comparable.equal_to := equal_to (==)
-      ; Comparable.reflection := List.Plus.Law.equality.reflection |}).
+    ({| Setoid.Decidable.equal_to := equal_to (==)
+      ; Setoid.Decidable.reflection := List.Plus.Law.equality.reflection |}).
 
 Instance List_Plus_hash
   : forall {A : Type} {X : Hash A}, Hash (Plus A) :=

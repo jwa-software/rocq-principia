@@ -1940,7 +1940,7 @@ Theorem membership
 Proof.
   intros K E V lt O j k v m.
   match (Bool.Law.dichotomy (&j == &k)) with | e | n end.
-  - let proof same := modus aequans (Comparable.reflection &j &k), &e.
+  - let proof same := modus aequans (Setoid.Decidable.reflection &j &k), &e.
     leibniz &same in |- *.
     simpl test.member in |- *.
     leibniz (insertion.retrieval &k &v &m) in |- *.
@@ -1949,7 +1949,7 @@ Proof.
       ipso ((refl &k) \disj _).
     + intro h.
       quod idem est.
-  - let proof different := modus aequans (Comparable.Law.equality.refutation &j &k), &n.
+  - let proof different := modus aequans (Setoid.Decidable.Law.equality.refutation &j &k), &n.
     simpl test.member in |- *.
     leibniz (insertion.independence &j &k &v &m &different) in |- *.
     divide et impera.
@@ -1971,11 +1971,11 @@ Proof.
   simpl Equivalent in &h |- *.
   intro j.
   match (&j == &k) with | true | false end |- t.
-  - let proof e := modus aequans (Comparable.reflection &j &k), &t.
+  - let proof e := modus aequans (Setoid.Decidable.reflection &j &k), &t.
     leibniz &e in |- *.
     leibniz (insertion.retrieval &k &v &m1), (insertion.retrieval &k &v &m2) in |- *.
     quod idem est.
-  - let proof ne := modus aequans (Comparable.Law.equality.refutation &j &k), &t.
+  - let proof ne := modus aequans (Setoid.Decidable.Law.equality.refutation &j &k), &t.
     leibniz (insertion.independence &j &k &v &m1 &ne), (insertion.independence &j &k &v &m2 &ne)
       in |- *.
     ipso (&h &j).
@@ -1992,20 +1992,20 @@ Proof.
   simpl Equivalent in |- *.
   intro i.
   match (&i == &j) with | true | false end |- t.
-  - let proof e := modus aequans (Comparable.reflection &i &j), &t.
+  - let proof e := modus aequans (Setoid.Decidable.reflection &i &j), &t.
     leibniz &e in |- *.
     leibniz (insertion.retrieval &j &v (insert &k &w &m)) in |- *.
     leibniz (insertion.independence &j &k &w (insert &j &v &m) &ne) in |- *.
     leibniz (insertion.retrieval &j &v &m) in |- *.
     quod idem est.
-  - let proof nij := modus aequans (Comparable.Law.equality.refutation &i &j), &t.
+  - let proof nij := modus aequans (Setoid.Decidable.Law.equality.refutation &i &j), &t.
     match (&i == &k) with | true | false end |- s.
-    + let proof e := modus aequans (Comparable.reflection &i &k), &s.
+    + let proof e := modus aequans (Setoid.Decidable.reflection &i &k), &s.
       leibniz &e in &nij |- *.
       leibniz (insertion.independence &k &j &v (insert &k &w &m) &nij) in |- *.
       leibniz (insertion.retrieval &k &w &m), (insertion.retrieval &k &w (insert &j &v &m)) in |- *.
       quod idem est.
-    + let proof nik := modus aequans (Comparable.Law.equality.refutation &i &k), &s.
+    + let proof nik := modus aequans (Setoid.Decidable.Law.equality.refutation &i &k), &s.
       leibniz (insertion.independence &i &j &v (insert &k &w &m) &nij) in |- *.
       leibniz (insertion.independence &i &k &w &m &nik) in |- *.
       leibniz (insertion.independence &i &k &w (insert &j &v &m) &nik) in |- *.
@@ -2236,7 +2236,7 @@ Theorem membership
 Proof.
   intros K E V lt O j k m.
   match (Bool.Law.dichotomy (&j == &k)) with | e | n end.
-  - let proof same := modus aequans (Comparable.reflection &j &k), &e.
+  - let proof same := modus aequans (Setoid.Decidable.reflection &j &k), &e.
     leibniz &same in |- *.
     simpl test.member in |- *.
     leibniz (removal.absence &k &m) in |- *.
@@ -2245,7 +2245,7 @@ Proof.
     + intro h.
       match &h with | _ different end.
       ex (&different (refl &k)) quodlibet.
-  - let proof different := modus aequans (Comparable.Law.equality.refutation &j &k), &n.
+  - let proof different := modus aequans (Setoid.Decidable.Law.equality.refutation &j &k), &n.
     simpl test.member in |- *.
     leibniz (removal.independence &j &k &m &different) in |- *.
     divide et impera.
@@ -2266,11 +2266,11 @@ Proof.
   simpl Equivalent in &h |- *.
   intro j.
   match (&j == &k) with | true | false end |- t.
-  - let proof e := modus aequans (Comparable.reflection &j &k), &t.
+  - let proof e := modus aequans (Setoid.Decidable.reflection &j &k), &t.
     leibniz &e in |- *.
     leibniz (removal.absence &k &m1), (removal.absence &k &m2) in |- *.
     quod idem est.
-  - let proof ne := modus aequans (Comparable.Law.equality.refutation &j &k), &t.
+  - let proof ne := modus aequans (Setoid.Decidable.Law.equality.refutation &j &k), &t.
     leibniz (removal.independence &j &k &m1 &ne), (removal.independence &j &k &m2 &ne) in |- *.
     ipso (&h &j).
 Qed.
@@ -2791,7 +2791,7 @@ Proof.
           ipso (modus aequans &i, (&fa \conj &rest)).
       + let proof i := &IH (remove &j &acc).
         match (&k == &j) with | true | false end |- d.
-        * modus aequans (Comparable.reflection &k &j), &d |- kj.
+        * modus aequans (Setoid.Decidable.reflection &k &j), &d |- kj.
           leibniz &kj in |- *.
           leibniz &kj in &i.
           divide et impera.
@@ -2807,7 +2807,7 @@ Proof.
             let proof pu := &every &u ((refl (&j \product &u)) \disj _).
             leibniz &c in &pu.
             ex &pu quodlibet.
-        * modus aequans (Comparable.Law.equality.refutation &k &j), &d |- nkj.
+        * modus aequans (Setoid.Decidable.Law.equality.refutation &k &j), &d |- nkj.
           let proof same := removal.independence &k &j &acc &nkj.
           leibniz &same in &i.
           divide et impera.
@@ -3604,8 +3604,8 @@ Instance Sorted_comparable
       Comparable (Sorted K V) :=
   fun (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (V : Type)
     (C : Comparable (Product K V)) .
-    ({| Comparable.equal_to := equal_to (==)
-      ; Comparable.reflection := Map.Sorted.Law.equality.reflection |}).
+    ({| Setoid.Decidable.equal_to := equal_to (==)
+      ; Setoid.Decidable.reflection := Map.Sorted.Law.equality.reflection |}).
 
 End Sorted. (* Map.Sorted *)
 

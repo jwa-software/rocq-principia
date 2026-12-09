@@ -3219,7 +3219,7 @@ Theorem reflection
 Proof.
   intros m n.
   leibniz (conversion.comparison.equality &m &n) in |- *.
-  let proof r := Comparable.reflection (convert.into.nat0 &m) (convert.into.nat0 &n).
+  let proof r := Setoid.Decidable.reflection (convert.into.nat0 &m) (convert.into.nat0 &n).
   divide et impera.
   - intro e.
     ipso (conversion.injectivity (modus aequans &r, &e)).
@@ -3279,8 +3279,8 @@ Import Law1.
 
 Instance Nat0_Fast_comparable
   : Comparable Fast :=
-  {| Comparable.equal_to   := equal_to
-   ; Comparable.reflection := equality.reflection |}.
+  {| Setoid.Decidable.equal_to   := equal_to
+   ; Setoid.Decidable.reflection := equality.reflection |}.
 
 Instance Nat0_Fast_hash
   : Hash Fast :=

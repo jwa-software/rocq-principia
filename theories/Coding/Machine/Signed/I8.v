@@ -251,8 +251,8 @@ End hash. (* I8.hash *)
 
 Instance I8_comparable
   : Comparable I8 :=
-  {| Comparable.equal_to   := equal_to
-   ; Comparable.reflection := I8.Law.equality.reflection |}.
+  {| Setoid.Decidable.equal_to   := equal_to
+   ; Setoid.Decidable.reflection := I8.Law.equality.reflection |}.
 
 Instance I8_hash
   : Hash I8 :=

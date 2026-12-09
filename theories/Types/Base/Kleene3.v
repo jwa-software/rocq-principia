@@ -591,8 +591,8 @@ End Law. (* Kleene3.Law *)
 
 Instance Kleene3_comparable
   : Comparable Kleene3 :=
-  {| Comparable.equal_to   := Kleene3.equal_to
-   ; Comparable.reflection := Kleene3.Law.equality.reflection |}.
+  {| Setoid.Decidable.equal_to   := Kleene3.equal_to
+   ; Setoid.Decidable.reflection := Kleene3.Law.equality.reflection |}.
 
 Instance Kleene3_hash
   : Hash Kleene3 :=

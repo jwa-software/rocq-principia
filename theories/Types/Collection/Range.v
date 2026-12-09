@@ -603,7 +603,7 @@ Proof.
     - lemma head : Assert (&x == &y) <-> &x = &y.
       {
         let proof facto
-          := Biconditional.Law.transitivity (Assert.Law.specification _) (Comparable.reflection &x &y).
+          := Biconditional.Law.transitivity (Assert.Law.specification _) (Setoid.Decidable.reflection &x &y).
         ipso facto.
       }
       simpl List.fold.right, List.Contains in |- *.
@@ -838,7 +838,7 @@ Proof.
     - lemma head : Assert (&x == &y) <-> &x = &y.
       {
         let proof facto
-          := Biconditional.Law.transitivity (Assert.Law.specification _) (Comparable.reflection &x &y).
+          := Biconditional.Law.transitivity (Assert.Law.specification _) (Setoid.Decidable.reflection &x &y).
         ipso facto.
       }
       simpl List.fold.right, List.Contains in |- *.

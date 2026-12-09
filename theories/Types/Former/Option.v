@@ -318,7 +318,7 @@ Proof.
   - divide et impera; intro e; ex &e quodlibet.
   - let proof r
       : (&a == &b) = true <-> &a = &b
-      := Comparable.reflection &a &b.
+      := Setoid.Decidable.reflection &a &b.
     divide et impera.
     + intro e.
       leibniz (modus aequans &r, &e) in |- *.
@@ -412,8 +412,8 @@ End Law. (* Option.Law *)
 Instance Option_comparable
   : forall {A : Type} {C : Comparable A}, Comparable (Option A) :=
   fun (A : Type) (C : Comparable A) .
-    ({| Comparable.equal_to := equal_to (==)
-      ; Comparable.reflection := Option.Law.equality.reflection |}).
+    ({| Setoid.Decidable.equal_to := equal_to (==)
+      ; Setoid.Decidable.reflection := Option.Law.equality.reflection |}).
 
 Instance Option_hash
   : forall {A : Type} {X : Hash A}, Hash (Option A) :=

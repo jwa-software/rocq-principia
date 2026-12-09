@@ -252,8 +252,8 @@ End hash. (* I32.hash *)
 
 Instance I32_comparable
   : Comparable I32 :=
-  {| Comparable.equal_to   := equal_to
-   ; Comparable.reflection := I32.Law.equality.reflection |}.
+  {| Setoid.Decidable.equal_to   := equal_to
+   ; Setoid.Decidable.reflection := I32.Law.equality.reflection |}.
 
 Instance I32_hash
   : Hash I32 :=

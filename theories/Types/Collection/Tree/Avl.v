@@ -600,7 +600,7 @@ Proof.
     let proof q
       := Biconditional.Law.transitivity
           (Assert.Law.specification (&h == (++ (\max (height &l) (height &r)))))
-          (Comparable.reflection
+          (Setoid.Decidable.reflection
             &h (++ (\max (height &l) (height &r)))).
     divide et impera.
     + intro w.
@@ -644,7 +644,7 @@ Proof.
     let proof facto
       := Biconditional.Law.transitivity
           (Assert.Law.specification (&m == &n))
-          (Comparable.reflection &m &n).
+          (Setoid.Decidable.reflection &m &n).
     ipso facto.
   }
   match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
@@ -1078,7 +1078,7 @@ Proof.
       leibniz (Ordered.Law.maximum.idempotence (height &ll)) in &mx.
       match ((height &lr) == (++ (height &ll))) with | | end |- t.
       * modus aequans
-          (Comparable.reflection (height &lr) (++ (height &ll))), &t
+          (Setoid.Decidable.reflection (height &lr) (++ (height &ll))), &t
           |- e'.
         leibniz <- &e in &e'.
         ex (order_strict_distinction _ _ (incrementation_order_extensivity _) &e') quodlibet.
@@ -1101,7 +1101,7 @@ Proof.
         match ((height &lr) == (++ (height &ll))) with | | end |- t.
         --
           modus aequans
-          (Comparable.reflection (height &lr) (++ (height &ll))), &t
+          (Setoid.Decidable.reflection (height &lr) (++ (height &ll))), &t
           |- e'.
           leibniz &e in &e'.
           ex (order_strict_distinction _ _ (incrementation_order_twice _) &e') quodlibet.
@@ -1190,7 +1190,7 @@ Proof.
                         (((refl _) \disj _) \conj (&blrr \conj &br)))).
         --
           modus aequans
-          (Comparable.reflection (height &lr) (++ (height &ll))), &e
+          (Setoid.Decidable.reflection (height &lr) (++ (height &ll))), &e
           |- t'.
           leibniz &t' in &t.
           ex &t quodlibet.
@@ -1223,7 +1223,7 @@ Proof.
       leibniz (Ordered.Law.maximum.idempotence (height &ll)) in &mx.
       match ((height &lr) == (++ (height &ll))) with | | end |- t.
       * modus aequans
-          (Comparable.reflection (height &lr) (++ (height &ll))), &t
+          (Setoid.Decidable.reflection (height &lr) (++ (height &ll))), &t
           |- e'.
         leibniz <- &e in &e'.
         ex (order_strict_distinction _ _ (incrementation_order_extensivity _) &e') quodlibet.
@@ -1246,7 +1246,7 @@ Proof.
         match ((height &lr) == (++ (height &ll))) with | | end |- t.
         --
           modus aequans
-          (Comparable.reflection (height &lr) (++ (height &ll))), &t
+          (Setoid.Decidable.reflection (height &lr) (++ (height &ll))), &t
           |- e'.
           leibniz &e in &e'.
           ex (order_strict_distinction _ _ (incrementation_order_twice _) &e') quodlibet.
@@ -1328,7 +1328,7 @@ Proof.
                   ipso ((refl _) \disj _).
         --
           modus aequans
-          (Comparable.reflection (height &lr) (++ (height &ll))), &e
+          (Setoid.Decidable.reflection (height &lr) (++ (height &ll))), &e
           |- t'.
           leibniz &t' in &t.
           ex &t quodlibet.
@@ -1517,7 +1517,7 @@ Proof.
       leibniz (Ordered.Law.maximum.idempotence (height &rr)) in &mx.
       match ((height &rl) == (++ (height &rr))) with | | end |- t.
       * modus aequans
-          (Comparable.reflection (height &rl) (++ (height &rr))), &t
+          (Setoid.Decidable.reflection (height &rl) (++ (height &rr))), &t
           |- e'.
         leibniz &e in &e'.
         ex (order_strict_distinction _ _ (incrementation_order_extensivity _) &e') quodlibet.
@@ -1606,7 +1606,7 @@ Proof.
                         (((refl _) \disj _) \conj (&brlr \conj &brr)))).
         --
           modus aequans
-          (Comparable.reflection (height &rl) (++ (height &rr))), &e
+          (Setoid.Decidable.reflection (height &rl) (++ (height &rr))), &e
           |- t'.
           leibniz &t' in &t.
           ex &t quodlibet.
@@ -1620,7 +1620,7 @@ Proof.
         match ((height &rl) == (++ (height &rr))) with | | end |- t.
         --
           modus aequans
-          (Comparable.reflection (height &rl) (++ (height &rr))), &t
+          (Setoid.Decidable.reflection (height &rl) (++ (height &rr))), &t
           |- e'.
           leibniz &e in &e'.
           ex (order_strict_distinction _ _ (incrementation_order_twice _) &e') quodlibet.
@@ -1660,7 +1660,7 @@ Proof.
       leibniz (Ordered.Law.maximum.idempotence (height &rr)) in &mx.
       match ((height &rl) == (++ (height &rr))) with | | end |- t.
       * modus aequans
-          (Comparable.reflection (height &rl) (++ (height &rr))), &t
+          (Setoid.Decidable.reflection (height &rl) (++ (height &rr))), &t
           |- e'.
         leibniz &e in &e'.
         ex (order_strict_distinction _ _ (incrementation_order_extensivity _) &e') quodlibet.
@@ -1741,7 +1741,7 @@ Proof.
                   ipso ((refl _) \disj _).
         --
           modus aequans
-          (Comparable.reflection (height &rl) (++ (height &rr))), &e
+          (Setoid.Decidable.reflection (height &rl) (++ (height &rr))), &e
           |- t'.
           leibniz &t' in &t.
           ex &t quodlibet.
@@ -1754,7 +1754,7 @@ Proof.
         match ((height &rl) == (++ (height &rr))) with | | end |- t.
         --
           modus aequans
-          (Comparable.reflection (height &rl) (++ (height &rr))), &t
+          (Setoid.Decidable.reflection (height &rl) (++ (height &rr))), &t
           |- e'.
           leibniz &e in &e'.
           ex (order_strict_distinction _ _ (incrementation_order_twice _) &e') quodlibet.
@@ -1809,12 +1809,12 @@ Proof.
   simpl balance in |- *.
   match ((height &l) == (++ (++ (height &r)))) with | | end |- t1.
   - modus aequans
-      (Comparable.reflection (height &l) (++ (++ (height &r)))), &t1
+      (Setoid.Decidable.reflection (height &l) (++ (++ (height &r)))), &t1
       |- e.
     ipso (rotation.right.balance &l &a &r &ml &bl &br &e).
   - match ((height &r) == (++ (++ (height &l)))) with | | end |- t2.
     + modus aequans
-        (Comparable.reflection (height &r) (++ (++ (height &l)))), &t2
+        (Setoid.Decidable.reflection (height &r) (++ (++ (height &l)))), &t2
         |- e.
       ipso (rotation.left.balance &l &a &r &mr &bl &br &e).
     + lemma rel
@@ -1829,7 +1829,7 @@ Proof.
             * match &n3 with | e | e end.
               --
                 modus aequans
-                (Comparable.reflection
+                (Setoid.Decidable.reflection
                   (height &l) (++ (++ (height &r)))),
                 &e
                 |- t.
@@ -1837,7 +1837,7 @@ Proof.
                 ex &t1 quodlibet.
               --
                 modus aequans
-                (Comparable.reflection
+                (Setoid.Decidable.reflection
                   (height &r) (++ (++ (height &l)))),
                 &e
                 |- t.
@@ -1913,7 +1913,7 @@ Proof.
   simpl Tree.Avl.balance in |- *.
   match ((height &l) == (++ (++ (height &r)))) with | | end |- t1.
   - modus aequans
-      (Comparable.reflection (height &l) (++ (++ (height &r)))), &t1
+      (Setoid.Decidable.reflection (height &l) (++ (++ (height &r)))), &t1
       |- e1.
     match &rel with | q | rel' end.
     + match &g with | k | k end.
@@ -1948,7 +1948,7 @@ Proof.
             quodlibet.
   - match ((height &r) == (++ (++ (height &l)))) with | | end |- t2.
     + modus aequans
-        (Comparable.reflection (height &r) (++ (++ (height &l)))), &t2
+        (Setoid.Decidable.reflection (height &r) (++ (++ (height &l)))), &t2
         |- e2.
       match &rel with | q | rel' end.
       * match &g with | k | k end.
@@ -2023,7 +2023,7 @@ Proof.
           ++
             leibniz (symm &k) in &q.
             modus aequans
-              (Comparable.reflection (height &r) (++ (++ (height &l)))),
+              (Setoid.Decidable.reflection (height &r) (++ (++ (height &l)))),
               &q
               |- t.
             leibniz &t in &t2.
@@ -2044,7 +2044,7 @@ Proof.
   simpl Tree.Avl.balance in |- *.
   match ((height &l) == (++ (++ (height &r)))) with | | end |- t1.
   - modus aequans
-      (Comparable.reflection (height &l) (++ (++ (height &r)))), &t1
+      (Setoid.Decidable.reflection (height &l) (++ (++ (height &r)))), &t1
       |- e1.
     match &rel with | q | rel' end.
     + match &g with | k | k end.
@@ -2080,7 +2080,7 @@ Proof.
           ex (order_strict_distinction _ _ (incrementation_order_twice _) &e1) quodlibet.
   - match ((height &r) == (++ (++ (height &l)))) with | | end |- t2.
     + modus aequans
-        (Comparable.reflection (height &r) (++ (++ (height &l)))), &t2
+        (Setoid.Decidable.reflection (height &r) (++ (++ (height &l)))), &t2
         |- e2.
       match &rel with | q | rel' end.
       * match &g with | k | k end.
@@ -2101,7 +2101,7 @@ Proof.
           ++
             leibniz (symm &k) in &q.
             modus aequans
-              (Comparable.reflection (height &l) (++ (++ (height &r)))),
+              (Setoid.Decidable.reflection (height &l) (++ (++ (height &r)))),
               &q
               |- t.
             leibniz &t in &t1.
@@ -2141,7 +2141,7 @@ Proof.
           ++
             leibniz (symm &k) in &q.
             modus aequans
-              (Comparable.reflection (height &l) (++ (++ (height &r)))),
+              (Setoid.Decidable.reflection (height &l) (++ (++ (height &r)))),
               &q
               |- t.
             leibniz &t in &t1.
@@ -2448,7 +2448,7 @@ Proof.
         match ((height (insert &a &l)) == (++ (++ (height &r)))) with | true | false end |- t1.
         --
           modus aequans
-          (Comparable.reflection
+          (Setoid.Decidable.reflection
             (height (insert &a &l)) (++ (++ (height &r)))),
           &t1
           |- e1.
@@ -2490,7 +2490,7 @@ Proof.
           match ((height &r) == (++ (++ (height (insert &a &l))))) with | true | false end |- t2.
           ++
             modus aequans
-              (Comparable.reflection
+              (Setoid.Decidable.reflection
                 (height &r) (++ (++ (height (insert &a &l))))),
               &t2
               |- e2.
@@ -2510,7 +2510,7 @@ Proof.
                         quodlibet.
                   +++ leibniz &q in &k.
                       modus aequans
-                        (Comparable.reflection
+                        (Setoid.Decidable.reflection
                           (height (insert &a &l)) (++ (++ (height &r)))),
                         &k
                         |- t.
@@ -2548,7 +2548,7 @@ Proof.
                       ipso ((refl _) \disj _).
                   +++ leibniz &q in &k.
                       modus aequans
-                        (Comparable.reflection
+                        (Setoid.Decidable.reflection
                           (height (insert &a &l)) (++ (++ (height &r)))),
                         &k
                         |- t.
@@ -2603,7 +2603,7 @@ Proof.
         match ((height &l) == (++ (++ (height (insert &a &r))))) with | true | false end |- t1.
         --
           modus aequans
-          (Comparable.reflection
+          (Setoid.Decidable.reflection
             (height &l) (++ (++ (height (insert &a &r))))),
           &t1
           |- e1.
@@ -2645,7 +2645,7 @@ Proof.
           match ((height (insert &a &r)) == (++ (++ (height &l)))) with | true | false end |- t2.
           ++
             modus aequans
-              (Comparable.reflection
+              (Setoid.Decidable.reflection
                 (height (insert &a &r)) (++ (++ (height &l)))),
               &t2
               |- e2.
@@ -2722,7 +2722,7 @@ Proof.
                       ipso ((refl _) \disj _).
                   +++ leibniz &q in &k.
                       modus aequans
-                        (Comparable.reflection
+                        (Setoid.Decidable.reflection
                           (height (insert &a &r)) (++ (++ (height &l)))),
                         &k
                         |- t.
@@ -3551,13 +3551,13 @@ Proof.
   match ((height &p) == (++ (++ (height &q)))) with | | end |- t1.
   - let proof e1
       := modus aequans
-          (Comparable.reflection (height &p) (++ (++ (height &q)))), &t1.
+          (Setoid.Decidable.reflection (height &p) (++ (++ (height &q)))), &t1.
     ex (gap_exclusion (height &p) (height &q) &e1 &rel) quodlibet.
   - match ((height &q) == (++ (++ (height &p)))) with | | end |- t2;
       try? [quod idem est].
     let proof e2
       := modus aequans
-          (Comparable.reflection (height &q) (++ (++ (height &p)))), &t2.
+          (Setoid.Decidable.reflection (height &q) (++ (++ (height &p)))), &t2.
     lemma flipped
       : height &q = height &p \/ height &q = ++ (height &p) \/ height &p = ++ (height &q).
     {
@@ -3580,7 +3580,7 @@ Proof.
   match ((height &p) == (++ (++ (height &q)))) with | | end |- t1.
   - let proof e1
       := modus aequans
-          (Comparable.reflection (height &p) (++ (++ (height &q)))), &t1.
+          (Setoid.Decidable.reflection (height &p) (++ (++ (height &q)))), &t1.
     let proof pq := incrementation_order_twice (height &q).
     leibniz <- &e1 in &pq.
     let proof qp := incrementation_order_twice (height &p).
@@ -3590,7 +3590,7 @@ Proof.
       try? [quod idem est].
     let proof n
       := modus aequans
-          (Comparable.Law.equality.refutation (height &q) (++ (++ (height &p)))), &t2.
+          (Setoid.Decidable.Law.equality.refutation (height &q) (++ (++ (height &p)))), &t2.
     ex (&n &e) quodlibet.
 Qed.
 
@@ -3605,7 +3605,7 @@ Proof.
     try? [quod idem est].
   let proof n
     := modus aequans
-        (Comparable.Law.equality.refutation (height &p) (++ (++ (height &q)))), &t1.
+        (Setoid.Decidable.Law.equality.refutation (height &p) (++ (++ (height &q)))), &t1.
   ex (&n &e) quodlibet.
 Qed.
 
@@ -5421,10 +5421,10 @@ Proof.
       match &s3 with | er eh end.
       let proof ra
         : (&a == &a2) = true <-> &a = &a2
-        := Comparable.reflection &a &a2.
+        := Setoid.Decidable.reflection &a &a2.
       let proof rh
         : (&h == &h2) = true <-> &h = &h2
-        := Comparable.reflection &h &h2.
+        := Setoid.Decidable.reflection &h &h2.
       leibniz
         (&IHl &l2 &el), (modus aequans &ra, &ea), (&IHr &r2 &er), (modus aequans &rh, &eh)
         in |- *.
@@ -5436,11 +5436,11 @@ Proof.
       try? [quod idem est].
     let proof ra
       : (&a == &a) = true <-> &a = &a
-      := Comparable.reflection &a &a.
+      := Setoid.Decidable.reflection &a &a.
     let proof ta := modus aequans &ra, (Identity.reflexivity &a).
     let proof rh
       : (&h == &h) = true <-> &h = &h
-      := Comparable.reflection &h &h.
+      := Setoid.Decidable.reflection &h &h.
     let proof th := modus aequans &rh, (Identity.reflexivity &h).
     let proof part3 := &IHr \conj &th.
     modus aequans
@@ -6833,8 +6833,8 @@ End Law. (* Tree.Avl.Law *)
 Instance Avl_comparable
   : forall {A : Type} {C : Comparable A}, Comparable (Avl A) :=
   fun (A : Type) (C : Comparable A) .
-    ({| Comparable.equal_to := equal_to (==)
-      ; Comparable.reflection := Tree.Avl.Law.equality.reflection |}).
+    ({| Setoid.Decidable.equal_to := equal_to (==)
+      ; Setoid.Decidable.reflection := Tree.Avl.Law.equality.reflection |}).
 
 Instance Avl_hash
   : forall {A : Type} {X : Hash A}, Hash (Avl A) :=
