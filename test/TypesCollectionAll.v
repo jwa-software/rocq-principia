@@ -2993,14 +2993,14 @@ Example types_collection_all_delivers_map_sorted_values_length
 
 Example types_collection_all_computes_map_sorted_map
   : Map.Sorted.find 2%n0
-      (Map.Sorted.map (fun (b : Bool) . \not b)
+      (Map.Sorted.map (\not)
         (Map.Sorted.insert 2%n0 false
           (Map.Sorted.insert 3%n0 true
             (Map.Sorted.insert 1%n0 true
               (Map.Sorted.insert 2%n0 true (Map.Sorted.empty))))))
     = Some true
     /\ Map.Sorted.values
-        (Map.Sorted.map (fun (b : Bool) . \not b)
+        (Map.Sorted.map (\not)
           (Map.Sorted.insert 2%n0 false
             (Map.Sorted.insert 3%n0 true
               (Map.Sorted.insert 1%n0 true

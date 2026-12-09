@@ -184,7 +184,7 @@ Example types_all_delivers_result_comparable
 
 Example types_all_delivers_result_functor
   : Result Bool Nat0
-  := Functor.map (F := fun (A : Type) . Result A Nat0) (fun (b : Bool) . \not b) (Ok true).
+  := Functor.map (F := fun (A : Type) . Result A Nat0) (\not) (Ok true).
 
 Example types_all_delivers_result_monad
   : Result Bool Nat0
@@ -192,11 +192,11 @@ Example types_all_delivers_result_monad
       (fun (b : Bool) . Monad.unit (\not b)).
 
 Example types_all_computes_result_map
-  : Result.map (fun (b : Bool) . \not b) (@Ok Bool Nat0 true) = Ok false
+  : Result.map (\not) (@Ok Bool Nat0 true) = Ok false
   := Identity.reflexivity _.
 
 Example types_all_computes_result_map_of_an_error
-  : Result.map (fun (b : Bool) . \not b) (@Error Bool Nat0 Nat0.Zero) = Error Nat0.Zero
+  : Result.map (\not) (@Error Bool Nat0 Nat0.Zero) = Error Nat0.Zero
   := Identity.reflexivity _.
 
 Example types_all_computes_result_map_error
@@ -692,8 +692,8 @@ Example types_all_delivers_bool_and_xor_distributive
   := _.
 
 Example types_all_delivers_bool_not_homomorphisms
-  : Monoid.Homomorphism (\and) true (\or) false (fun (b : Bool) . \not b)
-    /\ Monoid.Homomorphism (\or) false (\and) true (fun (b : Bool) . \not b)
+  : Monoid.Homomorphism (\and) true (\or) false (\not)
+    /\ Monoid.Homomorphism (\or) false (\and) true (\not)
   := _ \conj _.
 
 Example types_all_delivers_nat0_conical_semiring

@@ -254,8 +254,7 @@ Lemma finish
       -> s Z = (m * n)%z.
 Proof.
   intros m n s h f.
-  let proof g := congru (fun (b : Bool) . \not b), &f.
-  simpl in &g.
+  let proof g := congru (\not), &f.
   leibniz (Bool.Law.NOT.involution (Comparable.equal_to (&s X) 0%z)) in &g.
   let proof x0 := modus aequans (Comparable.reflection (&s X) 0%z), &g.
   leibniz &x0, (Integer.Law.multiplication.left.annihilation (&s Y)),

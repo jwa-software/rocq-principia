@@ -110,11 +110,13 @@ Definition nimplies := fun (b1 : Bool) (b2 : Bool) .
  * operations are written only so.
  *)
 
-(* A binary operation by itself, as a function: [(\and)] is [and]. Each is
- * declared before its infix form, so that [and a b] prints as [a \and b] and
- * a lone [and] as [(\and)]. [\not] has no such form, since [( \not )] reads as
- * the start of [\not b]; [not] by itself is [fun (b : Bool) . \not b].
+(* An operation by itself, as a function: [(\not)] is [not], [(\and)] is
+ * [and]. Each is declared before its own form, so that [and a b] prints as
+ * [a \and b] and a lone [and] as [(\and)]; declared after, [( \not] would be
+ * read as the start of [\not b].
  *)
+Notation "( \not )" := not
+  : principia_type_scope.
 Notation "( \and )" := and
   : principia_type_scope.
 Notation "( \or )" := or
@@ -806,14 +808,14 @@ Instance Bool_or_and_distributive
 
 (* De Morgan: [not] carries [and] and [true] to [or] and [false]. *)
 Instance Bool_not_and_or_homomorphism
-  : Monoid.Homomorphism (\and) true (\or) false Bool.not :=
+  : Monoid.Homomorphism (\and) true (\or) false (\not) :=
   {| Monoid.Homomorphism.homomorphism :=
        {| Semi.Group.Homomorphism.preservation := Bool.Law.NOT.De.Morgan.AND |}
    ; Monoid.Homomorphism.unitality := Identity.reflexivity false : \not true = false |}.
 
 (* De Morgan: [not] carries [or] and [false] to [and] and [true]. *)
 Instance Bool_not_or_and_homomorphism
-  : Monoid.Homomorphism (\or) false (\and) true Bool.not :=
+  : Monoid.Homomorphism (\or) false (\and) true (\not) :=
   {| Monoid.Homomorphism.homomorphism :=
        {| Semi.Group.Homomorphism.preservation := Bool.Law.NOT.De.Morgan.OR |}
    ; Monoid.Homomorphism.unitality := Identity.reflexivity true : \not false = true |}.

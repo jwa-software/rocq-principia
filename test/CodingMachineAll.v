@@ -39,6 +39,10 @@ Fail Example coding_machine_all_refuses_bit_words_on_bools
   : Bit
   := true \band false.
 
+Example coding_machine_all_delivers_bit_not_by_itself
+  : (\bnot) = Bit.bnot /\ (fun (f : Bit -> Bit) . f 1%bit) (\bnot) = 0%bit
+  := Identity.reflexivity _ \conj Identity.reflexivity _.
+
 Example coding_machine_all_delivers_bit_distinctness
   : ~ (0%bit = 1%bit) /\ ~ (1%bit = 0%bit)
   := Bit.Law.distinctness.

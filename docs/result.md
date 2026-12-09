@@ -22,8 +22,8 @@ From Principia Require Import Types.All.
 Definition good : Result Bool Nat0 := Ok true.
 Definition bad : Result Bool Nat0 := Error 3%n0.
 
-Compute Result.map (fun (b : Bool) . \not b) good.                (* Ok false *)
-Compute Result.map (fun (b : Bool) . \not b) bad.                 (* Error 3%n0 *)
+Compute Result.map (\not) good.                (* Ok false *)
+Compute Result.map (\not) bad.                 (* Error 3%n0 *)
 Compute Result.map.error (Nat0.add 1%n0) bad.       (* Error 4%n0 *)
 Compute Result.unwrap.or false bad.                 (* false *)
 Compute Result.test.ok good.                        (* true *)

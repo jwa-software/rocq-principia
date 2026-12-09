@@ -30,6 +30,11 @@ Fail Example types_base_all_refuses_bool_words_on_propositions
   : Bool
   := Verum \and Verum.
 
+Example types_base_all_delivers_bool_not_by_itself
+  : (\not) = Bool.not /\ (fun (f : Bool -> Bool) . f true) (\not) = false
+    /\ (\not \not true) = true
+  := Identity.reflexivity _ \conj Identity.reflexivity _ \conj Identity.reflexivity _.
+
 Example types_base_all_delivers_bool_lattice
   : forall (a : Bool) (b : Bool), (a \and b [= a /\ a [= a \or b)%lattice
   := fun (a : Bool) (b : Bool) .
