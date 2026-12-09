@@ -6315,7 +6315,7 @@ Theorem below
   : forall {A : Type} {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered.Ordered lt}
       (key : A -> K) (k : K) (t : Avl A) (c : A),
         Ordered lt (map key t)
-        -> (Tree.Binary.Contains c (convert.into.tree (Product.first (split key k t)))
+        -> (Tree.Binary.Contains c (convert.into.tree (\pi_1 (split key k t)))
             <-> Tree.Binary.Contains c (convert.into.tree t) /\ lt (key c) k).
 Proof.
   intros A K E lt O key k t c.
@@ -6416,7 +6416,7 @@ Theorem middle
   : forall {A : Type} {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered.Ordered lt}
       (key : A -> K) (k : K) (t : Avl A) (b : A),
         Ordered lt (map key t)
-        -> (Product.first (Product.second (split key k t)) = Some b
+        -> (\pi_1 (\pi_2 (split key k t)) = Some b
             <-> Tree.Binary.Contains b (convert.into.tree t) /\ key b = k).
 Proof.
   intros A K E lt O key k t b.
@@ -6512,7 +6512,7 @@ Theorem above
       (key : A -> K) (k : K) (t : Avl A) (c : A),
         Ordered lt (map key t)
         -> (Tree.Binary.Contains c
-              (convert.into.tree (Product.second (Product.second (split key k t))))
+              (convert.into.tree (\pi_2 (\pi_2 (split key k t))))
             <-> Tree.Binary.Contains c (convert.into.tree t) /\ lt k (key c)).
 Proof.
   intros A K E lt O key k t c.
@@ -6618,8 +6618,8 @@ Theorem measurement
       (key : A -> K) (k : K)
       (t : Avl A),
       Measured t
-      -> Measured (Product.first (split key k t))
-        /\ Measured (Product.second (Product.second (split key k t))).
+      -> Measured (\pi_1 (split key k t))
+        /\ Measured (\pi_2 (\pi_2 (split key k t))).
 Proof.
   intros A K E lt O key k t.
   match &t with | Leaf | Node (l by IHl) x (r by IHr) h end per Tree.Avl.induction.
@@ -6652,8 +6652,8 @@ Theorem balance
       (key : A -> K) (k : K)
       (t : Avl A),
       Measured t -> Balanced t
-      -> Balanced (Product.first (split key k t))
-        /\ Balanced (Product.second (Product.second (split key k t))).
+      -> Balanced (\pi_1 (split key k t))
+        /\ Balanced (\pi_2 (\pi_2 (split key k t))).
 Proof.
   intros A K E lt O key k t.
   match &t with | Leaf | Node (l by IHl) x (r by IHr) h end per Tree.Avl.induction.
@@ -6693,8 +6693,8 @@ Theorem order
   : forall {A : Type} {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered.Ordered lt}
       (key : A -> K) (k : K) (t : Avl A),
         Ordered lt (map key t)
-        -> Ordered lt (map key (Product.first (split key k t)))
-          /\ Ordered lt (map key (Product.second (Product.second (split key k t)))).
+        -> Ordered lt (map key (\pi_1 (split key k t)))
+          /\ Ordered lt (map key (\pi_2 (\pi_2 (split key k t)))).
 Proof.
   intros A K E lt O key k t.
   let proof transitive : forall (x : &K) (y : &K) (z : &K), &lt x y -> &lt y z -> &lt x z
@@ -6712,7 +6712,7 @@ Proof.
       lemma sub
         : forall (c : &A),
             Tree.Binary.Contains c
-              (convert.into.tree (Product.second (Product.second (split &key &k &l))))
+              (convert.into.tree (\pi_2 (\pi_2 (split &key &k &l))))
             -> Tree.Binary.Contains c (convert.into.tree &l).
       {
         intros c m.
@@ -6739,7 +6739,7 @@ Proof.
     + let proof ih := &IHr &or.
       lemma sub
         : forall (c : &A),
-            Tree.Binary.Contains c (convert.into.tree (Product.first (split &key &k &r)))
+            Tree.Binary.Contains c (convert.into.tree (\pi_1 (split &key &k &r)))
             -> Tree.Binary.Contains c (convert.into.tree &r).
       {
         intros c m.

@@ -10517,7 +10517,7 @@ Proof.
   }
   intros E1 T1 q1 E2 T2 q2 bound h1 h2 c.
   simpl Product.LessThan in &c.
-  simpl Product.first, Product.second in &c.
+  simpl \pi_1, \pi_2 in &c.
   match &c : Disjunction with | introduction_left less | introduction_right rest end.
   - match &h1 : Disjunction with | introduction_left z1 | introduction_right n1 end;
       match &h2 : Disjunction with | introduction_left z2 | introduction_right n2 end.
@@ -11229,7 +11229,7 @@ Proof.
   {
     intros q n a l.
     simpl Product.LessThan in |- *.
-    simpl Product.first, Product.second in |- *.
+    simpl \pi_1, \pi_2 in |- *.
     let proof t
       := Ordered.trichotomy (Nat0.Fast.Positive (F.bias :: 1)%nat_fast) (Nat0.Fast.Positive &q).
     match &t : Disjunction with | introduction_left less | introduction_right rest end.
@@ -11293,7 +11293,7 @@ Proof.
   {
     intros q n a l.
     simpl Product.LessThan in |- *.
-    simpl Product.first, Product.second in |- *.
+    simpl \pi_1, \pi_2 in |- *.
     let proof t
       := Ordered.trichotomy (Nat0.Fast.Positive (F.bias :: 1)%nat_fast) (Nat0.Fast.Positive &q).
     match &t : Disjunction with | introduction_left less | introduction_right rest end.

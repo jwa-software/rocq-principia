@@ -1930,7 +1930,7 @@ Proof.
         ex (Nat0.Law.order.strict.irreflexivity _ &loop) quodlibet.
   }
   simpl div.clamped.at'.three in |- *.
-  simpl Product.first, Product.second, Ordered.min in |- *.
+  simpl \pi_1, \pi_2, Ordered.min in |- *.
   lemma reconstruction : ((r /. d) * d) + (r %. d) = r.
   {
     mutatis mutandis in |- *.
@@ -2037,7 +2037,7 @@ Lemma reconstruction
 Proof.
   intros r d.
   simpl div.clamped.at'.three in |- *.
-  simpl Product.first, Product.second in |- *.
+  simpl \pi_1, \pi_2 in |- *.
   let q := Ordered.min (r /. d) 3 in |- *.
   lemma below : q <= r /. d.
   {
@@ -2096,7 +2096,7 @@ Lemma boundedness : forall (r : Nat0.Fast) (d : Nat.Fast), \pi_1 (div.clamped.at
 Proof.
   intros r d.
   simpl div.clamped.at'.three in |- *.
-  simpl Product.first in |- *.
+  simpl \pi_1 in |- *.
   ipso (Ordered.Law.minimum.right.projection (r /. d) 3).
 Qed.
 
@@ -3014,10 +3014,10 @@ Proof.
   }
   let proof month_found
     : month.after.days y (Nat0.Fast.sub.saturating (day.of'.year X) 1) = m
-    := congru Product.first, &located.
+    := congru \pi_1, &located.
   let proof day_found
     : day.after.days y (Nat0.Fast.sub.saturating (day.of'.year X) 1) = d
-    := congru Product.second, &located.
+    := congru \pi_2, &located.
   lemma same
     : Date.introduction y
         (month.after.days y (Nat0.Fast.sub.saturating (day.of'.year X) 1))
@@ -3179,7 +3179,7 @@ Proof.
     match &d1 with | introduction y1 m1 d1 a1 end.
     match &d2 with | introduction y2 m2 d2 a2 end.
     simpl Product.LessThan, year, month, day in &h.
-    simpl Product.first, Product.second in &h.
+    simpl \pi_1, \pi_2 in &h.
     match &h : Disjunction with | introduction_left earlier | introduction_right rest end.
     - match &earlier with | k e end.
       let proof through := ordinal.boundedness (introduction &y1 &m1 &d1 &a1).

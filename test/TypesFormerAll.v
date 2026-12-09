@@ -23,7 +23,7 @@ Example types_former_all_computes_option_map
   := Identity.reflexivity _.
 
 Example types_former_all_computes_product_first
-  : Product.first (true \product false) = true
+  : \pi_1 (true \product false) = true
   := Identity.reflexivity _.
 
 Example types_former_all_delivers_assignment

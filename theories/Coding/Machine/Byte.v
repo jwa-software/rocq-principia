@@ -1647,8 +1647,8 @@ Proof.
     (splitting.inversion.appending &b &z)
     in &s.
   divide et impera.
-  - ipso (congru Product.second, &s).
-  - ipso (congru Product.first, &s).
+  - ipso (congru \pi_2, &s).
+  - ipso (congru \pi_1, &s).
 Qed.
 
 (* Appending a byte keeps a remainder: the remainder by [k] with the byte

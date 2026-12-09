@@ -113,9 +113,9 @@ Definition equal_to := fun {A : Type} {B : Type}
                     (c1 : Coproduct A B) (c2 : Coproduct A B) .
   match c1, c2 with
   | (a1 \coproduct _), (a2 \coproduct _) =>
-      Product.first tester a1 a2
+      \pi_1 tester a1 a2
   | (_ \coproduct b1), (_ \coproduct b2) =>
-      Product.second tester b1 b2
+      \pi_2 tester b1 b2
   | _,                 _                 => false
   end.
 

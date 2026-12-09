@@ -342,7 +342,7 @@ Example coding_all_delivers_json_induction
       (forall (s : Utf8.String), P (Json.String s)) ->
       (forall (l : List Json), List.All P l -> P (Json.Array l)) ->
       (forall (l : List (Utf8.String \Product Json)),
-        List.All (fun (p : Utf8.String \Product Json) . P (Product.second p)) l
+        List.All (fun (p : Utf8.String \Product Json) . P (\pi_2 p)) l
         -> P (Json.Object l)) ->
       (forall (j : Json), P j)
   := Json.induction.
@@ -464,7 +464,7 @@ Example coding_all_delivers_json_member_retrieval
 Example coding_all_delivers_json_member_independence
   : forall (name : Utf8.String) (l : List (Utf8.String \Product Json))
       (p : Utf8.String \Product Json),
-      ~ (name = Product.first p) ->
+      ~ (name = \pi_1 p) ->
       Json.member name (Json.Object (List.append l p)) = Json.member name (Json.Object l)
   := Json.Law.member.independence.
 
@@ -758,7 +758,7 @@ Example coding_all_delivers_json_reading_literal_consumption
 
 Example coding_all_delivers_json_reading_digits_consumption
   : forall (l : List Utf8),
-      forsome (p : List Utf8), l = (p ++ Product.second (Json.read.digits l))%list
+      forsome (p : List Utf8), l = (p ++ \pi_2 (Json.read.digits l))%list
   := Json.Law.reading.digits.consumption.
 
 Example coding_all_delivers_json_reading_integer_consumption

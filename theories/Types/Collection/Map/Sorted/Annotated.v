@@ -89,7 +89,7 @@ Module tree. (* Map.Sorted.Annotated.tree *)
 (* Map.Sorted.Annotated.tree.revalue *)
 (* [forall {K : Type} {V : Type} {W : Type}, (K -> V -> W) -> Product K V -> Product K W] *)
 Definition revalue := fun {K : Type} {V : Type} {W : Type} (g : K -> V -> W) (q : Product K V) .
-  ((Product.first q) \product (g (Product.first q) (Product.second q))).
+  ((\pi_1 q) \product (g (\pi_1 q) (\pi_2 q))).
 
 End tree. (* Map.Sorted.Annotated.tree *)
 
@@ -104,20 +104,20 @@ Module revaluation. (* Map.Sorted.Annotated.Law.tree.revaluation *)
 (* Map.Sorted.Annotated.Law.tree.revaluation.projection *)
 Theorem projection
   : forall {K : Type} {V : Type} {W : Type} (g : K -> V -> W) (t : Tree.Avl (Product K V)),
-      Tree.Avl.map Product.first (Tree.Avl.map (revalue g) t) = Tree.Avl.map Product.first t.
+      Tree.Avl.map \pi_1 (Tree.Avl.map (revalue g) t) = Tree.Avl.map \pi_1 t.
 Proof.
   intros K V W g t.
   lemma same
-    : forall (q : Product &K &V), Product.first (revalue &g q) = Product.first q.
+    : forall (q : Product &K &V), \pi_1 (revalue &g q) = \pi_1 q.
   {
     intro q.
     match &q with | introduction a b end.
     quod idem est.
   }
-  leibniz (Tree.Avl.Law.mapping.composition (revalue &g) Product.first &t) in |- *.
+  leibniz (Tree.Avl.Law.mapping.composition (revalue &g) \pi_1 &t) in |- *.
   let proof facto
     := Tree.Avl.Law.mapping.extensionality
-        (fun (q : Product &K &V) . Product.first (revalue &g q)) Product.first &t &same.
+        (fun (q : Product &K &V) . \pi_1 (revalue &g q)) \pi_1 &t &same.
   ipso facto.
 Qed.
 
@@ -126,8 +126,8 @@ Theorem validity
   : forall {K : Type} {V : Type} {W : Type} {E : Comparable K} {lt : K -> K -> Prop}
       {O : Ordered lt} (g : K -> V -> W)
       (t : Tree.Avl (Product K V)),
-      Assert (Tree.Avl.test.valid (Tree.Avl.map Product.first t)) ->
-      Assert (Tree.Avl.test.valid (Tree.Avl.map Product.first (Tree.Avl.map (revalue g) t))).
+      Assert (Tree.Avl.test.valid (Tree.Avl.map \pi_1 t)) ->
+      Assert (Tree.Avl.test.valid (Tree.Avl.map \pi_1 (Tree.Avl.map (revalue g) t))).
 Proof.
   intros K V W E lt O g t p.
   leibniz (revaluation.projection &g &t) in |- *.
@@ -276,7 +276,7 @@ Definition normalize
       {A : Type} {D : Comparable A} (zero : A)
       (m : Map.Sorted K A) .
   Map.Sorted.convert.from.list
-    (List.filter (fun (p : Product K A) . Support.test zero (Product.second p))
+    (List.filter (fun (p : Product K A) . Support.test zero (\pi_2 p))
       (Map.Sorted.convert.into.list m)).
 
 Module test. (* Map.Sorted.Annotated.test *)
@@ -348,27 +348,27 @@ Theorem expansion
       annotation zero u m
       = List.summation plus zero
           (fun (p : Product K A) .
-            Support.iverson zero (Product.second p) (Comparable.equal_to (Product.first p) u))
+            Support.iverson zero (\pi_2 p) (Comparable.equal_to (\pi_1 p) u))
           (Map.Sorted.convert.into.list m).
 Proof.
   intros K E lt O A plus zero M u m.
   let proof s := Map.Sorted.Law.conversion.order &m.
   lemma ht
     : forall (p : Product &K &A),
-        Comparable.equal_to (Product.first p) &u = true <-> Product.first p = &u.
+        Comparable.equal_to (\pi_1 p) &u = true <-> \pi_1 p = &u.
   {
     intro p.
-    ipso (Comparable.reflection (Product.first p) &u).
+    ipso (Comparable.reflection (\pi_1 p) &u).
   }
   simpl annotation in |- *.
   match (Map.Sorted.find &u &m) with | | v end |- f.
   - lemma none
       : forall (p : Product &K &A), (p \in Map.Sorted.convert.into.list &m)%list ->
-          Comparable.equal_to (Product.first p) &u = false.
+          Comparable.equal_to (\pi_1 p) &u = false.
     {
       intros p cp.
       match &p with | introduction k v end.
-      simpl Product.first in |- *.
+      simpl \pi_1 in |- *.
       match (Comparable.equal_to &k &u) with | true | false end |- d; try? [quod idem est].
       let proof e := modus aequans (Comparable.reflection &k &u), &d.
       leibniz &e in &cp.
@@ -379,15 +379,15 @@ Proof.
     let proof facto
       := Identity.symmetry
           (List.Law.summation.rejection
-            (fun (p : Product &K &A) . Comparable.equal_to (Product.first p) &u)
-            Product.second (Map.Sorted.convert.into.list &m) &none).
+            (fun (p : Product &K &A) . Comparable.equal_to (\pi_1 p) &u)
+            \pi_2 (Map.Sorted.convert.into.list &m) &none).
     ipso facto.
   - let proof cp := modus aequans (Map.Sorted.Law.conversion.retrieval &u &v &m), &f.
     let proof facto
       := Identity.symmetry
-          (List.Law.summation.selection Product.first &u
-            (fun (p : Product &K &A) . Comparable.equal_to (Product.first p) &u)
-            Product.second (Map.Sorted.convert.into.list &m) (&u \product &v) &ht &s &cp
+          (List.Law.summation.selection \pi_1 &u
+            (fun (p : Product &K &A) . Comparable.equal_to (\pi_1 p) &u)
+            \pi_2 (Map.Sorted.convert.into.list &m) (&u \product &v) &ht &s &cp
             (Identity.reflexivity &u)).
     ipso facto.
 Qed.
@@ -460,7 +460,7 @@ Theorem accumulation
       (u : K'),
       Map.Sorted.test.member u init = true
       \/ (forsome (p : Product K V),
-            (p \in Map.Sorted.convert.into.list m)%list /\ h (Product.first p) = u) ->
+            (p \in Map.Sorted.convert.into.list m)%list /\ h (\pi_1 p) = u) ->
       Map.Sorted.test.member u (accumulate plus zero h g m init) = true.
 Proof.
   intros K E lt O V A K' E' lt' O' plus zero h g m init u hu.
@@ -470,9 +470,9 @@ Proof.
         Map.Sorted.test.member &u
           (List.fold.left
             (fun (acc0 : Map.Sorted &K' &A) (p : Product &K &V) .
-              Map.Sorted.insert (&h (Product.first p))
-                (&plus (annotation &zero (&h (Product.first p)) acc0)
-                  (&g (Product.first p) (Product.second p)))
+              Map.Sorted.insert (&h (\pi_1 p))
+                (&plus (annotation &zero (&h (\pi_1 p)) acc0)
+                  (&g (\pi_1 p) (\pi_2 p)))
                 acc0)
             acc l)
         = true.
@@ -483,25 +483,25 @@ Proof.
     - intros acc c.
       let proof facto
         := &IH
-            (Map.Sorted.insert (&h (Product.first &p))
-              (&plus (annotation &zero (&h (Product.first &p)) acc)
-                (&g (Product.first &p) (Product.second &p)))
+            (Map.Sorted.insert (&h (\pi_1 &p))
+              (&plus (annotation &zero (&h (\pi_1 &p)) acc)
+                (&g (\pi_1 &p) (\pi_2 &p)))
               acc)
-            (membership.insertion &u (&h (Product.first &p))
-              (&plus (annotation &zero (&h (Product.first &p)) acc)
-                (&g (Product.first &p) (Product.second &p)))
+            (membership.insertion &u (&h (\pi_1 &p))
+              (&plus (annotation &zero (&h (\pi_1 &p)) acc)
+                (&g (\pi_1 &p) (\pi_2 &p)))
               acc (disjoin _, &c)).
       ipso facto.
   }
   lemma added
     : forall (l : List (Product &K &V)) (acc : Map.Sorted &K' &A),
-        (forsome (p : Product &K &V), (p \in l)%list /\ &h (Product.first p) = &u) ->
+        (forsome (p : Product &K &V), (p \in l)%list /\ &h (\pi_1 p) = &u) ->
         Map.Sorted.test.member &u
           (List.fold.left
             (fun (acc0 : Map.Sorted &K' &A) (p : Product &K &V) .
-              Map.Sorted.insert (&h (Product.first p))
-                (&plus (annotation &zero (&h (Product.first p)) acc0)
-                  (&g (Product.first p) (Product.second p)))
+              Map.Sorted.insert (&h (\pi_1 p))
+                (&plus (annotation &zero (&h (\pi_1 p)) acc0)
+                  (&g (\pi_1 p) (\pi_2 p)))
                 acc0)
             acc l)
         = true.
@@ -520,26 +520,26 @@ Proof.
       + leibniz &pq in &e.
         let proof facto
           := &kept &l'
-              (Map.Sorted.insert (&h (Product.first &q))
-                (&plus (annotation &zero (&h (Product.first &q)) acc)
-                  (&g (Product.first &q) (Product.second &q)))
+              (Map.Sorted.insert (&h (\pi_1 &q))
+                (&plus (annotation &zero (&h (\pi_1 &q)) acc)
+                  (&g (\pi_1 &q) (\pi_2 &q)))
                 acc)
-              (membership.insertion &u (&h (Product.first &q))
-                (&plus (annotation &zero (&h (Product.first &q)) acc)
-                  (&g (Product.first &q) (Product.second &q)))
+              (membership.insertion &u (&h (\pi_1 &q))
+                (&plus (annotation &zero (&h (\pi_1 &q)) acc)
+                  (&g (\pi_1 &q) (\pi_2 &q)))
                 acc (disjoin (Identity.symmetry &e), _)).
         ipso facto.
       + lemma w'
-          : forsome (p0 : Product &K &V), (p0 \in &l')%list /\ &h (Product.first p0) = &u.
+          : forsome (p0 : Product &K &V), (p0 \in &l')%list /\ &h (\pi_1 p0) = &u.
         {
           exists &p.
           conj &pl, &e.
         }
         let proof facto
           := &IH
-              (Map.Sorted.insert (&h (Product.first &q))
-                (&plus (annotation &zero (&h (Product.first &q)) acc)
-                  (&g (Product.first &q) (Product.second &q)))
+              (Map.Sorted.insert (&h (\pi_1 &q))
+                (&plus (annotation &zero (&h (\pi_1 &q)) acc)
+                  (&g (\pi_1 &q) (\pi_2 &q)))
                 acc)
               &w'.
         ipso facto.
@@ -569,7 +569,7 @@ Proof.
     lemma w
       : forsome (p : Product &K &A),
           (p \in Map.Sorted.convert.into.list &m2)%list
-          /\ (fun (j : &K) . j) (Product.first p) = &k.
+          /\ (fun (j : &K) . j) (\pi_1 p) = &k.
     {
       exists (&k \product &v).
       ipso (conjoin &cp, (Identity.reflexivity &k)).
@@ -676,8 +676,8 @@ Theorem specification
       = plus (annotation zero u init)
           (List.summation plus zero
             (fun (p : Product K V) .
-              Support.iverson zero (g (Product.first p) (Product.second p))
-                (Comparable.equal_to (h (Product.first p)) u))
+              Support.iverson zero (g (\pi_1 p) (\pi_2 p))
+                (Comparable.equal_to (h (\pi_1 p)) u))
             (Map.Sorted.convert.into.list m)).
 Proof.
   intros K E lt O V A K' E' lt' O' plus zero M h g m init u.
@@ -706,16 +706,16 @@ Proof.
         annotation &zero &u
           (List.fold.left
             (fun (acc0 : Map.Sorted &K' &A) (p : Product &K &V) .
-              Map.Sorted.insert (&h (Product.first p))
-                (&plus (annotation &zero (&h (Product.first p)) acc0)
-                  (&g (Product.first p) (Product.second p)))
+              Map.Sorted.insert (&h (\pi_1 p))
+                (&plus (annotation &zero (&h (\pi_1 p)) acc0)
+                  (&g (\pi_1 p) (\pi_2 p)))
                 acc0)
             acc l)
         = &plus (annotation &zero &u acc)
             (List.summation &plus &zero
               (fun (p : Product &K &V) .
-                Support.iverson &zero (&g (Product.first p) (Product.second p))
-                  (Comparable.equal_to (&h (Product.first p)) &u))
+                Support.iverson &zero (&g (\pi_1 p) (\pi_2 p))
+                  (Comparable.equal_to (&h (\pi_1 p)) &u))
               l).
   {
     intro l.
@@ -727,11 +727,11 @@ Proof.
     - intro acc.
       let proof i
         := &IH
-            (Map.Sorted.insert (&h (Product.first &p))
-              (&plus (annotation &zero (&h (Product.first &p)) acc)
-                (&g (Product.first &p) (Product.second &p)))
+            (Map.Sorted.insert (&h (\pi_1 &p))
+              (&plus (annotation &zero (&h (\pi_1 &p)) acc)
+                (&g (\pi_1 &p) (\pi_2 &p)))
               acc).
-      leibniz (&step acc (Product.first &p) (Product.second &p)) in &i.
+      leibniz (&step acc (\pi_1 &p) (\pi_2 &p)) in &i.
       ipso (Identity.transitivity &i (Semi.Group.associativity _ _ _)).
   }
   ipso (&general (Map.Sorted.convert.into.list &m) &init).
@@ -745,9 +745,9 @@ Local Lemma ordering
       (q : Product K V),
       List.Sorted
         (fun (a : Product K V) (b : Product K V) .
-          Ordered.less_than (Product.first a) (Product.first b))
+          Ordered.less_than (\pi_1 a) (\pi_1 b))
         (p :: l)%list ->
-      (q \in l)%list -> lt (Product.first p) (Product.first q).
+      (q \in l)%list -> lt (\pi_1 p) (\pi_1 q).
 Proof.
   intros K E lt O V p l q s c.
   match &s with | a _ end.
@@ -755,11 +755,11 @@ Proof.
     := modus aequans
         (List.Law.quantification.all.specification
           (fun (b : Product &K &V) .
-            Ordered.less_than (Product.first &p) (Product.first b) = true)
+            Ordered.less_than (\pi_1 &p) (\pi_1 b) = true)
           &l),
         &a.
   let proof facto
-    := modus aequans (Ordered.reflection (Product.first &p) (Product.first &q)),
+    := modus aequans (Ordered.reflection (\pi_1 &p) (\pi_1 &q)),
         (&r &q &c).
   ipso facto.
 Qed.
@@ -771,9 +771,9 @@ Local Lemma absence
       {O : Ordered lt} {V : Type} (k : K) (p : Product K V) (l : List (Product K V)),
       List.Sorted
         (fun (a : Product K V) (b : Product K V) .
-          Ordered.less_than (Product.first a) (Product.first b))
+          Ordered.less_than (\pi_1 a) (\pi_1 b))
         (p :: l)%list ->
-      lt k (Product.first p) ->
+      lt k (\pi_1 p) ->
       forall (w : V), ~ ((k \product w) \in (p :: l)%list)%list.
 Proof.
   intros K E lt O V k p l s below w.
@@ -785,7 +785,7 @@ Proof.
   - let proof above := accumulation.ordering &p &l (&k \product &w) &s &later.
     ex
       (Ordered.irreflexivity &k
-        (Ordered.transitivity &k (Product.first &p) &k &below &above))
+        (Ordered.transitivity &k (\pi_1 &p) &k &below &above))
       quodlibet.
 Qed.
 
@@ -821,11 +821,11 @@ Local Lemma merging
       (forall (k : K), f (k \product zeroV) = zero) ->
       List.Sorted
         (fun (a : Product K V) (b : Product K V) .
-          Ordered.less_than (Product.first a) (Product.first b))
+          Ordered.less_than (\pi_1 a) (\pi_1 b))
         l1 ->
       List.Sorted
         (fun (a : Product K V) (b : Product K V) .
-          Ordered.less_than (Product.first a) (Product.first b))
+          Ordered.less_than (\pi_1 a) (\pi_1 b))
         l2 ->
       (forall (k : K) (v1 : V) (v2 : V),
         ((k \product v1) \in l1)%list ->
@@ -1147,7 +1147,7 @@ Local Lemma pairing
       List.Sorted (Ordered.less_than) L ->
       List.Sorted
         (fun (p : Product K V) (q : Product K V) .
-          Ordered.less_than (Product.first p) (Product.first q))
+          Ordered.less_than (\pi_1 p) (\pi_1 q))
         (List.map (fun (k : K) . (k \product (a k))) L).
 Proof.
   intros K E lt O V a L.
@@ -1155,7 +1155,7 @@ Proof.
     : forall (x : &K) (l : List &K),
         List.All (fun (b : &K) . Ordered.less_than x b = true) l ->
         List.All
-          (fun (q : Product &K &V) . Ordered.less_than x (Product.first q) = true)
+          (fun (q : Product &K &V) . Ordered.less_than x (\pi_1 q) = true)
           (List.map (fun (k : &K) . (k \product (&a k))) l).
   {
     intros x l.
@@ -1253,8 +1253,8 @@ Proof.
   lemma z'
     : forall (k : &K),
         (fun (p : Product &K &V) .
-          Support.iverson &zero (&g (Product.first p) (Product.second p))
-            (Comparable.equal_to (&h (Product.first p)) &u))
+          Support.iverson &zero (&g (\pi_1 p) (\pi_2 p))
+            (Comparable.equal_to (&h (\pi_1 p)) &u))
           (k \product &zeroV)
         = &zero.
   {
@@ -1270,8 +1270,8 @@ Proof.
   leibniz
     (accumulation.coincidence &zeroV
       (fun (p : Product &K &V) .
-        Support.iverson &zero (&g (Product.first p) (Product.second p))
-          (Comparable.equal_to (&h (Product.first p)) &u))
+        Support.iverson &zero (&g (\pi_1 p) (\pi_2 p))
+          (Comparable.equal_to (&h (\pi_1 p)) &u))
       &m1 &m2 &z' &e)
     in |- *.
   quod idem est.
@@ -1355,14 +1355,14 @@ Theorem expansion
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {A : Type}
       {plus : A -> A -> A} {zero : A}
       {M : Monoid plus zero} (m : Map.Sorted K A),
-      sum plus zero m = List.summation plus zero Product.second (Map.Sorted.convert.into.list m).
+      sum plus zero m = List.summation plus zero \pi_2 (Map.Sorted.convert.into.list m).
 Proof.
   intros K E lt O A plus zero M m.
-  match (Monoid.identity (List.summation &plus &zero Product.second (Map.Sorted.convert.into.list &m)))
+  match (Monoid.identity (List.summation &plus &zero \pi_2 (Map.Sorted.convert.into.list &m)))
     with | z _ end.
   let proof facto
     := Identity.transitivity
-        (List.Law.summation.folding Product.second (Map.Sorted.convert.into.list &m) &zero) &z.
+        (List.Law.summation.folding \pi_2 (Map.Sorted.convert.into.list &m) &zero) &z.
   ipso facto.
 Qed.
 
@@ -1444,11 +1444,11 @@ Proof.
     := Identity.transitivity
         (sum.expansion &m)
         (Identity.transitivity
-          (accumulation.merging &zero Product.second (Map.Sorted.convert.into.list &m)
+          (accumulation.merging &zero \pi_2 (Map.Sorted.convert.into.list &m)
             (List.map (fun (j : &K) . (j \product (annotation &zero j &m))) &L)
             (fun (k : &K) . Identity.reflexivity &zero) (Map.Sorted.Law.conversion.order &m)
             (accumulation.pairing (fun (j : &K) . annotation &zero j &m) &L &sL) &h1 &h2 &h3)
-          (List.Law.summation.mapping &plus &zero Product.second
+          (List.Law.summation.mapping &plus &zero \pi_2
             (fun (j : &K) . (j \product (annotation &zero j &m))) &L)).
   ipso facto.
 Qed.
@@ -1475,7 +1475,7 @@ Proof.
     := Identity.transitivity
         (sum.expansion &m)
         (Identity.symmetry
-          (List.Law.summation.mapping &plus &zero (fun (a : &A) . a) Product.second
+          (List.Law.summation.mapping &plus &zero (fun (a : &A) . a) \pi_2
             (Map.Sorted.convert.into.list &m))).
   ipso facto.
 Qed.
@@ -1486,14 +1486,14 @@ Theorem scaling
       {plus : A -> A -> A} {zero : A}
       {M : Monoid plus zero} (times : A -> A -> A) (f : K -> A) (m : Map.Sorted K A),
       sum plus zero (scale times f m)
-      = List.summation plus zero (fun (p : Product K A) . times (f (Product.first p)) (Product.second p))
+      = List.summation plus zero (fun (p : Product K A) . times (f (\pi_1 p)) (\pi_2 p))
           (Map.Sorted.convert.into.list m).
 Proof.
   intros K E lt O A plus zero M times f m.
   leibniz (sum.expansion (scale &times &f &m)) in |- *.
   leibniz (scaling.conversion &times &f &m) in |- *.
   let proof facto
-    := List.Law.summation.mapping &plus &zero Product.second
+    := List.Law.summation.mapping &plus &zero \pi_2
         (tree.revalue (fun (k : &K) (a : &A) . &times (&f k) a)) (Map.Sorted.convert.into.list &m).
   ipso facto.
 Qed.
@@ -1509,7 +1509,7 @@ Proof.
   intros K E lt O A plus zero M m1 m2 h.
   leibniz (sum.expansion &m1), (sum.expansion &m2) in |- *.
   let proof facto
-    := accumulation.coincidence &zero Product.second &m1 &m2
+    := accumulation.coincidence &zero \pi_2 &m1 &m2
         (fun (k : &K) . Identity.reflexivity &zero) &h.
   ipso facto.
 Qed.
@@ -1573,7 +1573,7 @@ Proof.
   let proof facto
     := Identity.transitivity
         (sum.scaling (plus := &plus) &times (fun (_ : &K) . &a) &m)
-        (List.Law.summation.homogeneity.left &a Product.second (Map.Sorted.convert.into.list &m)).
+        (List.Law.summation.homogeneity.left &a \pi_2 (Map.Sorted.convert.into.list &m)).
   ipso facto.
 Qed.
 
@@ -1592,24 +1592,24 @@ Proof.
   lemma point
     : forall (q : Product &K &A),
         (q \in Map.Sorted.convert.into.list &m)%list ->
-        Product.second q
-        = &plus (&times (Support.iverson &zero &one (&p (Product.first q))) (Product.second q))
-            (&times (Support.iverson &zero &one (Bool.negate (&p (Product.first q))))
-              (Product.second q)).
+        \pi_2 q
+        = &plus (&times (Support.iverson &zero &one (&p (\pi_1 q))) (\pi_2 q))
+            (&times (Support.iverson &zero &one (Bool.negate (&p (\pi_1 q))))
+              (\pi_2 q)).
   {
     intros q _.
-    match (&p (Product.first q)) with | | end.
+    match (&p (\pi_1 q)) with | | end.
     - simpl Support.iverson, Bool.negate in |- *.
-      match (Monoid.identity (op := &times) (Product.second q)) with | o _ end.
-      match (Semi.Ring.annihilation (Product.second q)) with | z _ end.
+      match (Monoid.identity (op := &times) (\pi_2 q)) with | o _ end.
+      match (Semi.Ring.annihilation (\pi_2 q)) with | z _ end.
       leibniz &o, &z in |- *.
-      match (Monoid.identity (op := &plus) (Product.second q)) with | _ r end.
+      match (Monoid.identity (op := &plus) (\pi_2 q)) with | _ r end.
       ipso &r.
     - simpl Support.iverson, Bool.negate in |- *.
-      match (Monoid.identity (op := &times) (Product.second q)) with | o _ end.
-      match (Semi.Ring.annihilation (Product.second q)) with | z _ end.
+      match (Monoid.identity (op := &times) (\pi_2 q)) with | o _ end.
+      match (Semi.Ring.annihilation (\pi_2 q)) with | z _ end.
       leibniz &o, &z in |- *.
-      match (Monoid.identity (op := &plus) (Product.second q)) with | l0 _ end.
+      match (Monoid.identity (op := &plus) (\pi_2 q)) with | l0 _ end.
       ipso &l0.
   }
   leibniz
@@ -1621,18 +1621,18 @@ Proof.
     := Identity.transitivity
         (sum.expansion (plus := &plus) &m)
         (Identity.transitivity
-          (List.Law.summation.extensionality &plus &zero Product.second
+          (List.Law.summation.extensionality &plus &zero \pi_2
             (fun (q : Product &K &A) .
-              &plus (&times (Support.iverson &zero &one (&p (Product.first q))) (Product.second q))
-                (&times (Support.iverson &zero &one (Bool.negate (&p (Product.first q))))
-                  (Product.second q)))
+              &plus (&times (Support.iverson &zero &one (&p (\pi_1 q))) (\pi_2 q))
+                (&times (Support.iverson &zero &one (Bool.negate (&p (\pi_1 q))))
+                  (\pi_2 q)))
             (Map.Sorted.convert.into.list &m) &point)
           (List.Law.summation.additivity
             (fun (q : Product &K &A) .
-              &times (Support.iverson &zero &one (&p (Product.first q))) (Product.second q))
+              &times (Support.iverson &zero &one (&p (\pi_1 q))) (\pi_2 q))
             (fun (q : Product &K &A) .
-              &times (Support.iverson &zero &one (Bool.negate (&p (Product.first q))))
-                (Product.second q))
+              &times (Support.iverson &zero &one (Bool.negate (&p (\pi_1 q))))
+                (\pi_2 q))
             (Map.Sorted.convert.into.list &m))).
   ipso facto.
 Qed.
@@ -1792,7 +1792,7 @@ Theorem weighting
       = plus (sum plus zero (scale times f init))
           (List.summation plus zero
             (fun (p : Product K V) .
-              times (f (h (Product.first p))) (g (Product.first p) (Product.second p)))
+              times (f (h (\pi_1 p))) (g (\pi_1 p) (\pi_2 p)))
             (Map.Sorted.convert.into.list m)).
 Proof.
   intros K E lt O V A K' E' lt' O' plus zero times one S f h g m init.
@@ -1802,15 +1802,15 @@ Proof.
           (scale &times &f
             (List.fold.left
               (fun (acc0 : Map.Sorted &K' &A) (p : Product &K &V) .
-                Map.Sorted.insert (&h (Product.first p))
-                  (&plus (annotation &zero (&h (Product.first p)) acc0)
-                    (&g (Product.first p) (Product.second p)))
+                Map.Sorted.insert (&h (\pi_1 p))
+                  (&plus (annotation &zero (&h (\pi_1 p)) acc0)
+                    (&g (\pi_1 p) (\pi_2 p)))
                   acc0)
               acc l))
         = &plus (sum &plus &zero (scale &times &f acc))
             (List.summation &plus &zero
               (fun (p : Product &K &V) .
-                &times (&f (&h (Product.first p))) (&g (Product.first p) (Product.second p)))
+                &times (&f (&h (\pi_1 p))) (&g (\pi_1 p) (\pi_2 p)))
               l).
   {
     intro l.
@@ -1822,13 +1822,13 @@ Proof.
     - intro acc.
       let proof i
         := &IH
-            (Map.Sorted.insert (&h (Product.first &p))
-              (&plus (annotation &zero (&h (Product.first &p)) acc)
-                (&g (Product.first &p) (Product.second &p)))
+            (Map.Sorted.insert (&h (\pi_1 &p))
+              (&plus (annotation &zero (&h (\pi_1 &p)) acc)
+                (&g (\pi_1 &p) (\pi_2 &p)))
               acc).
       leibniz
-        (sum.insertion (plus := &plus) &f (&h (Product.first &p))
-          (&g (Product.first &p) (Product.second &p)) acc)
+        (sum.insertion (plus := &plus) &f (&h (\pi_1 &p))
+          (&g (\pi_1 &p) (\pi_2 &p)) acc)
         in &i.
       let proof facto := Identity.transitivity &i (Semi.Group.associativity (op := &plus) _ _ _).
       ipso facto.
@@ -1872,7 +1872,7 @@ Proof.
   match
     (Monoid.identity (op := &plus)
       (List.summation &plus &zero
-        (fun (p : Product &K &A) . &times &one (Product.second p))
+        (fun (p : Product &K &A) . &times &one (\pi_2 p))
         (Map.Sorted.convert.into.list &m)))
     with | z _ end.
   let proof facto
@@ -1896,28 +1896,28 @@ Proof.
   lemma inner
     : forall (a : &A),
         List.summation &plus &zero
-          (fun (p : Product &K2 &A) . &times &one (&times a (Product.second p)))
+          (fun (p : Product &K2 &A) . &times &one (&times a (\pi_2 p)))
           (Map.Sorted.convert.into.list &m2)
         = &times a (sum &plus &zero &m2).
   {
     intro a.
     lemma unit
       : forall (p : Product &K2 &A), (p \in Map.Sorted.convert.into.list &m2)%list ->
-          &times &one (&times a (Product.second p))
-          = (fun (q : Product &K2 &A) . &times a (Product.second q)) p.
+          &times &one (&times a (\pi_2 p))
+          = (fun (q : Product &K2 &A) . &times a (\pi_2 q)) p.
     {
       intros p _.
-      match (Monoid.identity (op := &times) (&times a (Product.second p))) with | o _ end.
+      match (Monoid.identity (op := &times) (&times a (\pi_2 p))) with | o _ end.
       ipso &o.
     }
     leibniz (sum.expansion (plus := &plus) &m2) in |- *.
     let proof facto
       := Identity.transitivity
           (List.Law.summation.extensionality &plus &zero
-            (fun (p : Product &K2 &A) . &times &one (&times a (Product.second p)))
-            (fun (q : Product &K2 &A) . &times a (Product.second q))
+            (fun (p : Product &K2 &A) . &times &one (&times a (\pi_2 p)))
+            (fun (q : Product &K2 &A) . &times a (\pi_2 q))
             (Map.Sorted.convert.into.list &m2) &unit)
-          (List.Law.summation.homogeneity.left a Product.second (Map.Sorted.convert.into.list &m2)).
+          (List.Law.summation.homogeneity.left a \pi_2 (Map.Sorted.convert.into.list &m2)).
     ipso facto.
   }
   lemma step
@@ -1945,12 +1945,12 @@ Proof.
         sum &plus &zero
           (List.fold.left
             (fun (acc0 : Map.Sorted &K' &A) (p : Product &K1 &A) .
-              accumulate &plus &zero (&h (Product.first p))
-                (fun (_ : &K2) (b : &A) . &times (Product.second p) b) &m2 acc0)
+              accumulate &plus &zero (&h (\pi_1 p))
+                (fun (_ : &K2) (b : &A) . &times (\pi_2 p) b) &m2 acc0)
             acc l)
         = &plus (sum &plus &zero acc)
             (List.summation &plus &zero
-              (fun (p : Product &K1 &A) . &times (Product.second p) (sum &plus &zero &m2)) l).
+              (fun (p : Product &K1 &A) . &times (\pi_2 p) (sum &plus &zero &m2)) l).
   {
     intro l.
     match &l with | | p l' by IH end per List.induction.
@@ -1960,9 +1960,9 @@ Proof.
     - intro acc.
       let proof i
         := &IH
-            (accumulate &plus &zero (&h (Product.first &p))
-              (fun (_ : &K2) (b : &A) . &times (Product.second &p) b) &m2 acc).
-      leibniz (&step (Product.first &p) (Product.second &p) acc) in &i.
+            (accumulate &plus &zero (&h (\pi_1 &p))
+              (fun (_ : &K2) (b : &A) . &times (\pi_2 &p) b) &m2 acc).
+      leibniz (&step (\pi_1 &p) (\pi_2 &p) acc) in &i.
       let proof facto := Identity.transitivity &i (Semi.Group.associativity (op := &plus) _ _ _).
       ipso facto.
   }
@@ -1970,7 +1970,7 @@ Proof.
     : sum &plus &zero (convolve &plus &zero &times &h &m1 &m2)
       = &plus &zero
           (List.summation &plus &zero
-            (fun (p : Product &K1 &A) . &times (Product.second p) (sum &plus &zero &m2))
+            (fun (p : Product &K1 &A) . &times (\pi_2 p) (sum &plus &zero &m2))
             (Map.Sorted.convert.into.list &m1)).
   {
     let proof facto := &general (Map.Sorted.convert.into.list &m1) Map.Sorted.empty.
@@ -1980,12 +1980,12 @@ Proof.
   match
     (Monoid.identity (op := &plus)
       (List.summation &plus &zero
-        (fun (p : Product &K1 &A) . &times (Product.second p) (sum &plus &zero &m2))
+        (fun (p : Product &K1 &A) . &times (\pi_2 p) (sum &plus &zero &m2))
         (Map.Sorted.convert.into.list &m1)))
     with | z _ end.
   leibniz &z in |- *.
   leibniz
-    (List.Law.summation.homogeneity.right (sum &plus &zero &m2) Product.second
+    (List.Law.summation.homogeneity.right (sum &plus &zero &m2) \pi_2
       (Map.Sorted.convert.into.list &m1))
     in |- *.
   leibniz <- (sum.expansion (plus := &plus) &m1) in |- *.
@@ -2010,8 +2010,8 @@ Theorem convolution
           (fun (p1 : Product K1 A) .
             List.summation plus zero
               (fun (p2 : Product K2 A) .
-                times (f (h (Product.first p1) (Product.first p2)))
-                  (times (Product.second p1) (Product.second p2)))
+                times (f (h (\pi_1 p1) (\pi_1 p2)))
+                  (times (\pi_2 p1) (\pi_2 p2)))
               (Map.Sorted.convert.into.list m2))
           (Map.Sorted.convert.into.list m1).
 Proof.
@@ -2022,16 +2022,16 @@ Proof.
           (scale &times &f
             (List.fold.left
               (fun (acc0 : Map.Sorted &K' &A) (p : Product &K1 &A) .
-                accumulate &plus &zero (&h (Product.first p))
-                  (fun (_ : &K2) (b : &A) . &times (Product.second p) b) &m2 acc0)
+                accumulate &plus &zero (&h (\pi_1 p))
+                  (fun (_ : &K2) (b : &A) . &times (\pi_2 p) b) &m2 acc0)
               acc l))
         = &plus (sum &plus &zero (scale &times &f acc))
             (List.summation &plus &zero
               (fun (p1 : Product &K1 &A) .
                 List.summation &plus &zero
                   (fun (p2 : Product &K2 &A) .
-                    &times (&f (&h (Product.first p1) (Product.first p2)))
-                      (&times (Product.second p1) (Product.second p2)))
+                    &times (&f (&h (\pi_1 p1) (\pi_1 p2)))
+                      (&times (\pi_2 p1) (\pi_2 p2)))
                   (Map.Sorted.convert.into.list &m2))
               l).
   {
@@ -2043,11 +2043,11 @@ Proof.
     - intro acc.
       let proof i
         := &IH
-            (accumulate &plus &zero (&h (Product.first &p))
-              (fun (_ : &K2) (b : &A) . &times (Product.second &p) b) &m2 &acc).
+            (accumulate &plus &zero (&h (\pi_1 &p))
+              (fun (_ : &K2) (b : &A) . &times (\pi_2 &p) b) &m2 &acc).
       leibniz
-        (sum.weighting (plus := &plus) &f (&h (Product.first &p))
-          (fun (_ : &K2) (b : &A) . &times (Product.second &p) b) &m2 &acc)
+        (sum.weighting (plus := &plus) &f (&h (\pi_1 &p))
+          (fun (_ : &K2) (b : &A) . &times (\pi_2 &p) b) &m2 &acc)
         in &i.
       let proof facto := Identity.transitivity &i (Semi.Group.associativity (op := &plus) _ _ _).
       ipso facto.
@@ -2059,8 +2059,8 @@ Proof.
             (fun (p1 : Product &K1 &A) .
               List.summation &plus &zero
                 (fun (p2 : Product &K2 &A) .
-                  &times (&f (&h (Product.first p1) (Product.first p2)))
-                    (&times (Product.second p1) (Product.second p2)))
+                  &times (&f (&h (\pi_1 p1) (\pi_1 p2)))
+                    (&times (\pi_2 p1) (\pi_2 p2)))
                 (Map.Sorted.convert.into.list &m2))
             (Map.Sorted.convert.into.list &m1)).
   {
@@ -2074,8 +2074,8 @@ Proof.
         (fun (p1 : Product &K1 &A) .
           List.summation &plus &zero
             (fun (p2 : Product &K2 &A) .
-              &times (&f (&h (Product.first p1) (Product.first p2)))
-                (&times (Product.second p1) (Product.second p2)))
+              &times (&f (&h (\pi_1 p1) (\pi_1 p2)))
+                (&times (\pi_2 p1) (\pi_2 p2)))
             (Map.Sorted.convert.into.list &m2))
         (Map.Sorted.convert.into.list &m1)))
     with | z _ end.
@@ -2270,24 +2270,24 @@ Proof.
   intros K E lt O A K' E' lt' O' plus zero times one S h m u.
   lemma point
     : forall (p : Product &K &A), (p \in Map.Sorted.convert.into.list &m)%list ->
-        Support.iverson &zero (Product.second p) (Comparable.equal_to (&h (Product.first p)) &u)
-        = &times (Support.iverson &zero &one (Comparable.equal_to (&h (Product.first p)) &u))
-            (Product.second p).
+        Support.iverson &zero (\pi_2 p) (Comparable.equal_to (&h (\pi_1 p)) &u)
+        = &times (Support.iverson &zero &one (Comparable.equal_to (&h (\pi_1 p)) &u))
+            (\pi_2 p).
   {
     intros p _.
-    match (Comparable.equal_to (&h (Product.first p)) &u) with | true | false end.
+    match (Comparable.equal_to (&h (\pi_1 p)) &u) with | true | false end.
     - simpl Support.iverson in |- *.
-      match (Monoid.identity (op := &times) (Product.second p)) with | o _ end.
+      match (Monoid.identity (op := &times) (\pi_2 p)) with | o _ end.
       ipso &o.
     - simpl Support.iverson in |- *.
-      match (Semi.Ring.annihilation (Product.second p)) with | z _ end.
+      match (Semi.Ring.annihilation (\pi_2 p)) with | z _ end.
       ipso &z.
   }
   lemma e
     : annotation &zero &u (push.forward &plus &zero &h &m)
       = List.summation &plus &zero
           (fun (p : Product &K &A) .
-            Support.iverson &zero (Product.second p) (Comparable.equal_to (&h (Product.first p)) &u))
+            Support.iverson &zero (\pi_2 p) (Comparable.equal_to (&h (\pi_1 p)) &u))
           (Map.Sorted.convert.into.list &m).
   {
     simpl push.forward in |- *.
@@ -2300,8 +2300,8 @@ Proof.
       (Monoid.identity (op := &plus)
         (List.summation &plus &zero
           (fun (p : Product &K &A) .
-            Support.iverson &zero (Product.second p)
-              (Comparable.equal_to (&h (Product.first p)) &u))
+            Support.iverson &zero (\pi_2 p)
+              (Comparable.equal_to (&h (\pi_1 p)) &u))
           (Map.Sorted.convert.into.list &m)))
       with | z _ end.
     ipso &z.
@@ -2311,11 +2311,11 @@ Proof.
     := Identity.transitivity
         (List.Law.summation.extensionality &plus &zero
           (fun (p : Product &K &A) .
-            Support.iverson &zero (Product.second p) (Comparable.equal_to (&h (Product.first p)) &u))
+            Support.iverson &zero (\pi_2 p) (Comparable.equal_to (&h (\pi_1 p)) &u))
           (fun (p : Product &K &A) .
             &times
-              (Support.iverson &zero &one (Comparable.equal_to (&h (Product.first p)) &u))
-              (Product.second p))
+              (Support.iverson &zero &one (Comparable.equal_to (&h (\pi_1 p)) &u))
+              (\pi_2 p))
           (Map.Sorted.convert.into.list &m) &point)
         (Identity.symmetry
           (sum.scaling (plus := &plus) &times
@@ -2369,8 +2369,8 @@ Proof.
     (Monoid.identity (op := &plus)
       (List.summation &plus &zero
         (fun (p : Product &K &A) .
-          &times (Support.iverson &zero &one (Comparable.equal_to (&h2 (&h1 (Product.first p))) &w))
-            (Product.second p))
+          &times (Support.iverson &zero &one (Comparable.equal_to (&h2 (&h1 (\pi_1 p))) &w))
+            (\pi_2 p))
         (Map.Sorted.convert.into.list &m)))
     with | z _ end.
   let proof facto
@@ -2543,16 +2543,16 @@ Proof.
         &times
           (Support.iverson &zero
             (Support.iverson &zero &one (Comparable.equal_to (&h (&g &u)) &u))
-            (Comparable.equal_to (Product.first p) (&g &u)))
-          (Product.second p)
+            (Comparable.equal_to (\pi_1 p) (&g &u)))
+          (\pi_2 p)
         = &times (Support.iverson &zero &one (Comparable.equal_to (&h (&g &u)) &u))
-            (Support.iverson &zero (Product.second p)
-              (Comparable.equal_to (Product.first p) (&g &u))).
+            (Support.iverson &zero (\pi_2 p)
+              (Comparable.equal_to (\pi_1 p) (&g &u))).
   {
     intros p _.
-    match (Comparable.equal_to (Product.first &p) (&g &u)) with | true | false end;
+    match (Comparable.equal_to (\pi_1 &p) (&g &u)) with | true | false end;
       try? [quod idem est].
-    match (Semi.Ring.annihilation (Product.second &p)) with | zl _ end.
+    match (Semi.Ring.annihilation (\pi_2 &p)) with | zl _ end.
     match
       (Semi.Ring.annihilation
         (Support.iverson &zero &one (Comparable.equal_to (&h (&g &u)) &u)))
@@ -2583,8 +2583,8 @@ Proof.
       <- (List.Law.summation.homogeneity.left
           (Support.iverson &zero &one (Comparable.equal_to (&h (&g &u)) &u))
           (fun (p : Product &K &A) .
-            Support.iverson &zero (Product.second p)
-              (Comparable.equal_to (Product.first p) (&g &u)))
+            Support.iverson &zero (\pi_2 p)
+              (Comparable.equal_to (\pi_1 p) (&g &u)))
           (Map.Sorted.convert.into.list &m))
       in |- *.
     let proof facto
@@ -2593,12 +2593,12 @@ Proof.
             &times
               (Support.iverson &zero
                 (Support.iverson &zero &one (Comparable.equal_to (&h (&g &u)) &u))
-                (Comparable.equal_to (Product.first p) (&g &u)))
-              (Product.second p))
+                (Comparable.equal_to (\pi_1 p) (&g &u)))
+              (\pi_2 p))
           (fun (p : Product &K &A) .
             &times (Support.iverson &zero &one (Comparable.equal_to (&h (&g &u)) &u))
-              (Support.iverson &zero (Product.second p)
-                (Comparable.equal_to (Product.first p) (&g &u))))
+              (Support.iverson &zero (\pi_2 p)
+                (Comparable.equal_to (\pi_1 p) (&g &u))))
           (Map.Sorted.convert.into.list &m) &point.
     ipso facto.
   }
@@ -2641,16 +2641,16 @@ Proof.
         annotation &zero &u
           (List.fold.left
             (fun (acc0 : Map.Sorted &K' &A) (p : Product &K1 &A) .
-              accumulate &plus &zero (&h (Product.first p))
-                (fun (_ : &K2) (b : &A) . &times (Product.second p) b) &m2 acc0)
+              accumulate &plus &zero (&h (\pi_1 p))
+                (fun (_ : &K2) (b : &A) . &times (\pi_2 p) b) &m2 acc0)
             acc l)
         = &plus (annotation &zero &u acc)
             (List.summation &plus &zero
               (fun (p1 : Product &K1 &A) .
                 List.summation &plus &zero
                   (fun (p2 : Product &K2 &A) .
-                    Support.iverson &zero (&times (Product.second p1) (Product.second p2))
-                      (Comparable.equal_to (&h (Product.first p1) (Product.first p2)) &u))
+                    Support.iverson &zero (&times (\pi_2 p1) (\pi_2 p2))
+                      (Comparable.equal_to (&h (\pi_1 p1) (\pi_1 p2)) &u))
                   (Map.Sorted.convert.into.list &m2))
               l).
   {
@@ -2662,11 +2662,11 @@ Proof.
     - intro acc.
       let proof i
         := &IH
-            (accumulate &plus &zero (&h (Product.first &p))
-              (fun (_ : &K2) (b : &A) . &times (Product.second &p) b) &m2 acc).
+            (accumulate &plus &zero (&h (\pi_1 &p))
+              (fun (_ : &K2) (b : &A) . &times (\pi_2 &p) b) &m2 acc).
       leibniz
-        (accumulation.specification (plus := &plus) (&h (Product.first &p))
-          (fun (_ : &K2) (b : &A) . &times (Product.second &p) b) &m2 acc &u)
+        (accumulation.specification (plus := &plus) (&h (\pi_1 &p))
+          (fun (_ : &K2) (b : &A) . &times (\pi_2 &p) b) &m2 acc &u)
         in &i.
       let proof facto := Identity.transitivity &i (Semi.Group.associativity (op := &plus) _ _ _).
       ipso facto.
@@ -2677,8 +2677,8 @@ Proof.
           (fun (p1 : Product &K1 &A) .
             List.summation &plus &zero
               (fun (p2 : Product &K2 &A) .
-                Support.iverson &zero (&times (Product.second p1) (Product.second p2))
-                  (Comparable.equal_to (&h (Product.first p1) (Product.first p2)) &u))
+                Support.iverson &zero (&times (\pi_2 p1) (\pi_2 p2))
+                  (Comparable.equal_to (&h (\pi_1 p1) (\pi_1 p2)) &u))
               (Map.Sorted.convert.into.list &m2))
           (Map.Sorted.convert.into.list &m1).
   {
@@ -2690,8 +2690,8 @@ Proof.
           (fun (p1 : Product &K1 &A) .
             List.summation &plus &zero
               (fun (p2 : Product &K2 &A) .
-                Support.iverson &zero (&times (Product.second p1) (Product.second p2))
-                  (Comparable.equal_to (&h (Product.first p1) (Product.first p2)) &u))
+                Support.iverson &zero (&times (\pi_2 p1) (\pi_2 p2))
+                  (Comparable.equal_to (&h (\pi_1 p1) (\pi_1 p2)) &u))
               (Map.Sorted.convert.into.list &m2))
           (Map.Sorted.convert.into.list &m1)))
       with | z _ end.
@@ -2719,8 +2719,8 @@ Proof.
         annotation &zero &u (push.forward &plus &zero (fun (k1 : &K1) . &h k1 k2) &m1)
         = List.summation &plus &zero
             (fun (p1 : Product &K1 &A) .
-              &times (Support.iverson &zero &one (Comparable.equal_to (&h (Product.first p1) k2) &u))
-                (Product.second p1))
+              &times (Support.iverson &zero &one (Comparable.equal_to (&h (\pi_1 p1) k2) &u))
+                (\pi_2 p1))
             (Map.Sorted.convert.into.list &m1).
   {
     intro k2.
@@ -2737,23 +2737,23 @@ Proof.
     : forall (p2 : Product &K2 &A), (p2 \in Map.Sorted.convert.into.list &m2)%list ->
         &times
           (annotation &zero &u
-            (push.forward &plus &zero (fun (k1 : &K1) . &h k1 (Product.first p2)) &m1))
-          (Product.second p2)
+            (push.forward &plus &zero (fun (k1 : &K1) . &h k1 (\pi_1 p2)) &m1))
+          (\pi_2 p2)
         = List.summation &plus &zero
             (fun (p1 : Product &K1 &A) .
-              Support.iverson &zero (&times (Product.second p1) (Product.second p2))
-                (Comparable.equal_to (&h (Product.first p1) (Product.first p2)) &u))
+              Support.iverson &zero (&times (\pi_2 p1) (\pi_2 p2))
+                (Comparable.equal_to (&h (\pi_1 p1) (\pi_1 p2)) &u))
             (Map.Sorted.convert.into.list &m1).
   {
     intros p2 _.
-    leibniz (&inner (Product.first p2)) in |- *.
+    leibniz (&inner (\pi_1 p2)) in |- *.
     leibniz
-      <- (List.Law.summation.homogeneity.right (Product.second p2)
+      <- (List.Law.summation.homogeneity.right (\pi_2 p2)
           (fun (p1 : Product &K1 &A) .
             &times
               (Support.iverson &zero &one
-                (Comparable.equal_to (&h (Product.first p1) (Product.first p2)) &u))
-              (Product.second p1))
+                (Comparable.equal_to (&h (\pi_1 p1) (\pi_1 p2)) &u))
+              (\pi_2 p1))
           (Map.Sorted.convert.into.list &m1))
       in |- *.
     lemma each
@@ -2761,16 +2761,16 @@ Proof.
           &times
             (&times
               (Support.iverson &zero &one
-                (Comparable.equal_to (&h (Product.first p1) (Product.first p2)) &u))
-              (Product.second p1))
-            (Product.second p2)
-          = Support.iverson &zero (&times (Product.second p1) (Product.second p2))
-              (Comparable.equal_to (&h (Product.first p1) (Product.first p2)) &u).
+                (Comparable.equal_to (&h (\pi_1 p1) (\pi_1 p2)) &u))
+              (\pi_2 p1))
+            (\pi_2 p2)
+          = Support.iverson &zero (&times (\pi_2 p1) (\pi_2 p2))
+              (Comparable.equal_to (&h (\pi_1 p1) (\pi_1 p2)) &u).
     {
       intros p1 _.
       let proof facto
-        := &cell (Product.second p1) (Product.second p2)
-            (Comparable.equal_to (&h (Product.first p1) (Product.first p2)) &u).
+        := &cell (\pi_2 p1) (\pi_2 p2)
+            (Comparable.equal_to (&h (\pi_1 p1) (\pi_1 p2)) &u).
       ipso facto.
     }
     let proof facto
@@ -2779,12 +2779,12 @@ Proof.
             &times
               (&times
                 (Support.iverson &zero &one
-                  (Comparable.equal_to (&h (Product.first p1) (Product.first p2)) &u))
-                (Product.second p1))
-              (Product.second p2))
+                  (Comparable.equal_to (&h (\pi_1 p1) (\pi_1 p2)) &u))
+                (\pi_2 p1))
+              (\pi_2 p2))
           (fun (p1 : Product &K1 &A) .
-            Support.iverson &zero (&times (Product.second p1) (Product.second p2))
-              (Comparable.equal_to (&h (Product.first p1) (Product.first p2)) &u))
+            Support.iverson &zero (&times (\pi_2 p1) (\pi_2 p2))
+              (Comparable.equal_to (&h (\pi_1 p1) (\pi_1 p2)) &u))
           (Map.Sorted.convert.into.list &m1) &each.
     ipso facto.
   }
@@ -2799,21 +2799,21 @@ Proof.
     := Identity.transitivity
         (List.Law.summation.interchange
           (fun (p1 : Product &K1 &A) (p2 : Product &K2 &A) .
-            Support.iverson &zero (&times (Product.second p1) (Product.second p2))
-              (Comparable.equal_to (&h (Product.first p1) (Product.first p2)) &u))
+            Support.iverson &zero (&times (\pi_2 p1) (\pi_2 p2))
+              (Comparable.equal_to (&h (\pi_1 p1) (\pi_1 p2)) &u))
           (Map.Sorted.convert.into.list &m1) (Map.Sorted.convert.into.list &m2))
         (Identity.symmetry
           (List.Law.summation.extensionality &plus &zero
             (fun (p2 : Product &K2 &A) .
               &times
                 (annotation &zero &u
-                  (push.forward &plus &zero (fun (k1 : &K1) . &h k1 (Product.first p2)) &m1))
-                (Product.second p2))
+                  (push.forward &plus &zero (fun (k1 : &K1) . &h k1 (\pi_1 p2)) &m1))
+                (\pi_2 p2))
             (fun (p2 : Product &K2 &A) .
               List.summation &plus &zero
                 (fun (p1 : Product &K1 &A) .
-                  Support.iverson &zero (&times (Product.second p1) (Product.second p2))
-                    (Comparable.equal_to (&h (Product.first p1) (Product.first p2)) &u))
+                  Support.iverson &zero (&times (\pi_2 p1) (\pi_2 p2))
+                    (Comparable.equal_to (&h (\pi_1 p1) (\pi_1 p2)) &u))
                 (Map.Sorted.convert.into.list &m1))
             (Map.Sorted.convert.into.list &m2) &point)).
   ipso facto.
@@ -2843,16 +2843,16 @@ Proof.
     : forall (p : Product &K2 &A), (p \in Map.Sorted.convert.into.list &m2')%list ->
         &times
           (annotation &zero &u
-            (push.forward &plus &zero (fun (k1 : &K1) . &h k1 (Product.first p)) &m1))
-          (Product.second p)
+            (push.forward &plus &zero (fun (k1 : &K1) . &h k1 (\pi_1 p)) &m1))
+          (\pi_2 p)
         = &times
             (annotation &zero &u
-              (push.forward &plus &zero (fun (k1 : &K1) . &h k1 (Product.first p)) &m1'))
-            (Product.second p).
+              (push.forward &plus &zero (fun (k1 : &K1) . &h k1 (\pi_1 p)) &m1'))
+            (\pi_2 p).
   {
     intros p _.
     leibniz
-      (pushing.forward.congruence (fun (k1 : &K1) . &h k1 (Product.first p)) &m1 &m1' &c1 &u)
+      (pushing.forward.congruence (fun (k1 : &K1) . &h k1 (\pi_1 p)) &m1 &m1' &c1 &u)
       in |- *.
     quod idem est.
   }
@@ -2885,13 +2885,13 @@ Proof.
               (fun (p : Product &K2 &A) .
                 &times
                   (annotation &zero &u
-                    (push.forward &plus &zero (fun (k1 : &K1) . &h k1 (Product.first p)) &m1))
-                  (Product.second p))
+                    (push.forward &plus &zero (fun (k1 : &K1) . &h k1 (\pi_1 p)) &m1))
+                  (\pi_2 p))
               (fun (p : Product &K2 &A) .
                 &times
                   (annotation &zero &u
-                    (push.forward &plus &zero (fun (k1 : &K1) . &h k1 (Product.first p)) &m1'))
-                  (Product.second p))
+                    (push.forward &plus &zero (fun (k1 : &K1) . &h k1 (\pi_1 p)) &m1'))
+                  (\pi_2 p))
               (Map.Sorted.convert.into.list &m2') &same)
             (Identity.symmetry
               (sum.scaling (plus := &plus) &times
@@ -2915,14 +2915,14 @@ Theorem membership
       {A : Type} {D : Comparable A} (zero : A)
       (m : Map.Sorted K A) (k : K) (v : A),
       ((k \product v)
-        \in List.filter (fun (p : Product K A) . Support.test zero (Product.second p))
+        \in List.filter (fun (p : Product K A) . Support.test zero (\pi_2 p))
           (Map.Sorted.convert.into.list m))%list
       <-> annotation zero k m = v /\ Support.test zero v = true.
 Proof.
   intros K E lt O A D zero m k v.
   let proof f
     := List.Law.filtering.specification
-        (fun (p : Product &K &A) . Support.test &zero (Product.second p))
+        (fun (p : Product &K &A) . Support.test &zero (\pi_2 p))
         (&k \product &v) (Map.Sorted.convert.into.list &m).
   let proof r := Map.Sorted.Law.conversion.retrieval &k &v &m.
   divide et impera.
@@ -2948,7 +2948,7 @@ Proof.
       leibniz &z in &g.
       lemma both
         : ((&k \product &v) \in Map.Sorted.convert.into.list &m)%list
-          /\ (fun (p : Product &K &A) . Support.test &zero (Product.second p))
+          /\ (fun (p : Product &K &A) . Support.test &zero (\pi_2 p))
               (&k \product &v)
               = true.
       {
@@ -2971,8 +2971,8 @@ Proof.
   let proof s
     := List.Law.sortedness.filtering
         (fun (p : Product &K &A) (q : Product &K &A) .
-          Ordered.less_than (Product.first p) (Product.first q))
-        (fun (p : Product &K &A) . Support.test &zero (Product.second p))
+          Ordered.less_than (\pi_1 p) (\pi_1 q))
+        (fun (p : Product &K &A) . Support.test &zero (\pi_2 p))
         (Map.Sorted.convert.into.list &m) (Map.Sorted.Law.conversion.order &m).
   let proof c
     := modus aequans (normalization.membership &zero &m &k (annotation &zero &k &m)),
@@ -2980,7 +2980,7 @@ Proof.
   let proof facto
     := Map.Sorted.Law.insertion.iteration.presence
         &k (annotation &zero &k &m) Map.Sorted.empty
-        (List.filter (fun (p : Product &K &A) . Support.test &zero (Product.second p))
+        (List.filter (fun (p : Product &K &A) . Support.test &zero (\pi_2 p))
           (Map.Sorted.convert.into.list &m))
         &s &c.
   ipso facto.
@@ -2998,7 +2998,7 @@ Proof.
   lemma none
     : forall (v : &A),
         ~ ((&k \product v)
-          \in List.filter (fun (p : Product &K &A) . Support.test &zero (Product.second p))
+          \in List.filter (fun (p : Product &K &A) . Support.test &zero (\pi_2 p))
             (Map.Sorted.convert.into.list &m))%list.
   {
     intro v.
@@ -3011,7 +3011,7 @@ Proof.
   let proof facto
     := Identity.transitivity
         (Map.Sorted.Law.insertion.iteration.absence &k Map.Sorted.empty
-          (List.filter (fun (p : Product &K &A) . Support.test &zero (Product.second p))
+          (List.filter (fun (p : Product &K &A) . Support.test &zero (\pi_2 p))
             (Map.Sorted.convert.into.list &m))
           &none)
         (Map.Sorted.Law.emptiness &A &k).
@@ -3072,9 +3072,9 @@ Proof.
   simpl Coincident in &h.
   lemma same
     : forall (p : Product &K &A),
-        (p \in List.filter (fun (q : Product &K &A) . Support.test &zero (Product.second q))
+        (p \in List.filter (fun (q : Product &K &A) . Support.test &zero (\pi_2 q))
           (Map.Sorted.convert.into.list &m1))%list
-        <-> (p \in List.filter (fun (q : Product &K &A) . Support.test &zero (Product.second q))
+        <-> (p \in List.filter (fun (q : Product &K &A) . Support.test &zero (\pi_2 q))
               (Map.Sorted.convert.into.list &m2))%list.
   {
     intro p.
@@ -3092,51 +3092,51 @@ Proof.
       ipso (modus aequans &r1, (conjoin &a, &t)).
   }
   lemma irreflexive
-    : forall (p : Product &K &A), Ordered.less_than (Product.first p) (Product.first p) = false.
+    : forall (p : Product &K &A), Ordered.less_than (\pi_1 p) (\pi_1 p) = false.
   {
     intro p.
-    lemma le : Closure.Reflexive &lt (Product.first p) (Product.first p).
+    lemma le : Closure.Reflexive &lt (\pi_1 p) (\pi_1 p).
     {
       simpl Closure.Reflexive in |- *.
-      ipso (disjoin (Identity.reflexivity (Product.first p)), _).
+      ipso (disjoin (Identity.reflexivity (\pi_1 p)), _).
     }
     let proof facto
       := modus aequans
-          (Ordered.Law.order.strict.refutation (Product.first p) (Product.first p)), &le.
+          (Ordered.Law.order.strict.refutation (\pi_1 p) (\pi_1 p)), &le.
     ipso facto.
   }
   lemma transitive
     : forall (p : Product &K &A) (q : Product &K &A) (r : Product &K &A),
-        Ordered.less_than (Product.first p) (Product.first q) = true ->
-        Ordered.less_than (Product.first q) (Product.first r) = true ->
-        Ordered.less_than (Product.first p) (Product.first r) = true.
+        Ordered.less_than (\pi_1 p) (\pi_1 q) = true ->
+        Ordered.less_than (\pi_1 q) (\pi_1 r) = true ->
+        Ordered.less_than (\pi_1 p) (\pi_1 r) = true.
   {
     intros p q r pq qr.
-    let proof pq' := modus aequans (Ordered.reflection (Product.first p) (Product.first q)), &pq.
-    let proof qr' := modus aequans (Ordered.reflection (Product.first q) (Product.first r)), &qr.
+    let proof pq' := modus aequans (Ordered.reflection (\pi_1 p) (\pi_1 q)), &pq.
+    let proof qr' := modus aequans (Ordered.reflection (\pi_1 q) (\pi_1 r)), &qr.
     let proof facto
-      := modus aequans (Ordered.reflection (Product.first p) (Product.first r)),
-          (Ordered.transitivity (Product.first p) (Product.first q) (Product.first r) &pq' &qr').
+      := modus aequans (Ordered.reflection (\pi_1 p) (\pi_1 r)),
+          (Ordered.transitivity (\pi_1 p) (\pi_1 q) (\pi_1 r) &pq' &qr').
     ipso facto.
   }
   let proof lists
     := List.Law.sortedness.uniqueness
         (fun (p : Product &K &A) (q : Product &K &A) .
-          Ordered.less_than (Product.first p) (Product.first q))
+          Ordered.less_than (\pi_1 p) (\pi_1 q))
         &irreflexive &transitive
-        (List.filter (fun (q : Product &K &A) . Support.test &zero (Product.second q))
+        (List.filter (fun (q : Product &K &A) . Support.test &zero (\pi_2 q))
           (Map.Sorted.convert.into.list &m1))
-        (List.filter (fun (q : Product &K &A) . Support.test &zero (Product.second q))
+        (List.filter (fun (q : Product &K &A) . Support.test &zero (\pi_2 q))
           (Map.Sorted.convert.into.list &m2))
         (List.Law.sortedness.filtering
           (fun (p : Product &K &A) (q : Product &K &A) .
-            Ordered.less_than (Product.first p) (Product.first q))
-          (fun (q : Product &K &A) . Support.test &zero (Product.second q))
+            Ordered.less_than (\pi_1 p) (\pi_1 q))
+          (fun (q : Product &K &A) . Support.test &zero (\pi_2 q))
           (Map.Sorted.convert.into.list &m1) (Map.Sorted.Law.conversion.order &m1))
         (List.Law.sortedness.filtering
           (fun (p : Product &K &A) (q : Product &K &A) .
-            Ordered.less_than (Product.first p) (Product.first q))
-          (fun (q : Product &K &A) . Support.test &zero (Product.second q))
+            Ordered.less_than (\pi_1 p) (\pi_1 q))
+          (fun (q : Product &K &A) . Support.test &zero (\pi_2 q))
           (Map.Sorted.convert.into.list &m2) (Map.Sorted.Law.conversion.order &m2))
         &same.
   ipso (congru (Map.Sorted.convert.from.list), &lists).

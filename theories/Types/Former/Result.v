@@ -135,8 +135,8 @@ Definition equal_to := fun {A : Type} {E : Type}
                     (tester : (A -> A -> Bool) \Product (E -> E -> Bool))
                     (r1 : Result A E) (r2 : Result A E) .
   match r1, r2 with
-  | Ok a1,    Ok a2    => Product.first tester a1 a2
-  | Error e1, Error e2 => Product.second tester e1 e2
+  | Ok a1,    Ok a2    => \pi_1 tester a1 a2
+  | Error e1, Error e2 => \pi_2 tester e1 e2
   | _,               _               => false
   end.
 

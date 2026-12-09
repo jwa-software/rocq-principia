@@ -247,7 +247,7 @@ Module inversion. (* List.Heterogeneous.Law.concatenation.inversion *)
 (* List.Heterogeneous.Law.concatenation.inversion.splitting *)
 Theorem splitting
   : forall {types1 : List Type} {types2 : List Type} (z : Heterogeneous (types1 ++ types2)),
-      concat (Product.first (split z)) (Product.second (split z)) = z.
+      concat (\pi_1 (split z)) (\pi_2 (split z)) = z.
 Proof.
   intros types1 types2.
   match types1 with | | A types1' by IH end per List.induction.

@@ -113,7 +113,7 @@ Example types_collection_all_delivers_list_heterogeneous_concatenation
   : forall (types1 : List Type) (types2 : List Type)
       (z : List.Heterogeneous (types1 ++ types2)%list),
       List.Heterogeneous.concat
-        (Product.first (List.Heterogeneous.split z)) (Product.second (List.Heterogeneous.split z))
+        (\pi_1 (List.Heterogeneous.split z)) (\pi_2 (List.Heterogeneous.split z))
       = z
   := @List.Heterogeneous.Law.concatenation.inversion.splitting.
 
@@ -716,7 +716,7 @@ Proof.
         match &r with | a e end.
         simpl in &e.
         congru (fun (o : Option (Nat0 \Product Nat0)) .
-                  match o with | Some q => Product.second q | None => Nat0.Zero end), &e |- e'.
+                  match o with | Some q => \pi_2 q | None => Nat0.Zero end), &e |- e'.
         simpl in &e'.
         leibniz <- &e' in |- *.
         ipso &zero.
@@ -730,7 +730,7 @@ Proof.
         match &r with | a e end.
         simpl in &e.
         congru (fun (o : Option (Nat0 \Product Nat0)) .
-                  match o with | Some q => Product.second q | None => Nat0.Zero end), &e |- e'.
+                  match o with | Some q => \pi_2 q | None => Nat0.Zero end), &e |- e'.
         simpl in &e'.
         leibniz <- &e' in |- *.
         ipso &IH.
@@ -911,7 +911,7 @@ Example types_collection_all_delivers_tree_bst_insertion_preservation
 
 Example types_collection_all_delivers_product
   : forall (A : Type) (l : List A), Option A
-  := fun (A : Type) (l : List A) . Option.map Product.first (List.pop l).
+  := fun (A : Type) (l : List A) . Option.map \pi_1 (List.pop l).
 
 Example types_collection_all_delivers_tree_binary_quantification_all_monotonicity
   : forall (A : Type) (P : A -> Prop) (Q : A -> Prop) (t : Tree.Binary A),
@@ -1540,7 +1540,7 @@ Proof.
 Qed.
 
 Example types_collection_all_computes_tree_heap_min_pop
-  : Option.map Product.first
+  : Option.map \pi_1
       (Tree.Heap.Min.pop Ordered.less_than_or_equal_to
         (Tree.Heap.Min.push Ordered.less_than_or_equal_to 2%n0
           (Tree.Heap.Min.push Ordered.less_than_or_equal_to 1%n0
@@ -1549,7 +1549,7 @@ Example types_collection_all_computes_tree_heap_min_pop
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_tree_heap_max_pop
-  : Option.map Product.first
+  : Option.map \pi_1
       (Tree.Heap.Max.pop Ordered.less_than_or_equal_to
         (Tree.Heap.Max.push Ordered.less_than_or_equal_to 2%n0
           (Tree.Heap.Max.push Ordered.less_than_or_equal_to 1%n0
@@ -2767,51 +2767,51 @@ Example types_collection_all_computes_map_sorted_remove
 Example types_collection_all_delivers_map_sorted_tree_insertion_projection
   : forall (K : Type) (V : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt),
       forall (k : K) (v : V) (t : Tree.Avl (Product K V)),
-        Tree.Avl.map Product.first (Map.Sorted.tree.insert k v t)
-        = Tree.Avl.insert k (Tree.Avl.map Product.first t)
+        Tree.Avl.map \pi_1 (Map.Sorted.tree.insert k v t)
+        = Tree.Avl.insert k (Tree.Avl.map \pi_1 t)
   := @Map.Sorted.Law.tree.insertion.projection.
 
 Example types_collection_all_delivers_map_sorted_tree_insertion_validity
   : forall (K : Type) (V : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt),
       forall (k : K) (v : V) (t : Tree.Avl (Product K V)),
-        Assert (Tree.Avl.test.valid (Tree.Avl.map Product.first t)) ->
-        Assert (Tree.Avl.test.valid (Tree.Avl.map Product.first (Map.Sorted.tree.insert k v t)))
+        Assert (Tree.Avl.test.valid (Tree.Avl.map \pi_1 t)) ->
+        Assert (Tree.Avl.test.valid (Tree.Avl.map \pi_1 (Map.Sorted.tree.insert k v t)))
   := @Map.Sorted.Law.tree.insertion.validity.
 
 Example types_collection_all_delivers_map_sorted_tree_removal_projection
   : forall (K : Type) (V : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (k : K) (t : Tree.Avl (Product K V)),
-      Tree.Avl.map Product.first (Map.Sorted.tree.remove k t)
-      = Tree.Avl.remove k (Tree.Avl.map Product.first t)
+      Tree.Avl.map \pi_1 (Map.Sorted.tree.remove k t)
+      = Tree.Avl.remove k (Tree.Avl.map \pi_1 t)
   := @Map.Sorted.Law.tree.removal.projection.
 
 Example types_collection_all_delivers_map_sorted_tree_removal_validity
   : forall (K : Type) (V : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt),
       forall (k : K) (t : Tree.Avl (Product K V)),
-        Assert (Tree.Avl.test.valid (Tree.Avl.map Product.first t)) ->
-        Assert (Tree.Avl.test.valid (Tree.Avl.map Product.first (Map.Sorted.tree.remove k t)))
+        Assert (Tree.Avl.test.valid (Tree.Avl.map \pi_1 t)) ->
+        Assert (Tree.Avl.test.valid (Tree.Avl.map \pi_1 (Map.Sorted.tree.remove k t)))
   := @Map.Sorted.Law.tree.removal.validity.
 
 Example types_collection_all_delivers_map_sorted_tree_insertion_membership
   : forall (K : Type) (V : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt),
       forall (k : K) (v : V) (t : Tree.Avl (Product K V)) (p : Product K V),
-        Tree.Avl.Ordered lt (Tree.Avl.map Product.first t) ->
+        Tree.Avl.Ordered lt (Tree.Avl.map \pi_1 t) ->
         (Tree.Binary.Contains p (Tree.Avl.convert.into.tree (Map.Sorted.tree.insert k v t))
           <-> p = (k \product v)
-              \/ (Tree.Binary.Contains p (Tree.Avl.convert.into.tree t) /\ ~ (Product.first p = k)))
+              \/ (Tree.Binary.Contains p (Tree.Avl.convert.into.tree t) /\ ~ (\pi_1 p = k)))
   := @Map.Sorted.Law.tree.insertion.membership.
 
 Example types_collection_all_delivers_map_sorted_tree_removal_membership
   : forall (K : Type) (V : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt),
       forall (k : K) (t : Tree.Avl (Product K V)) (p : Product K V),
-        Tree.Avl.Ordered lt (Tree.Avl.map Product.first t) ->
+        Tree.Avl.Ordered lt (Tree.Avl.map \pi_1 t) ->
         (Tree.Binary.Contains p (Tree.Avl.convert.into.tree (Map.Sorted.tree.remove k t))
-          <-> Tree.Binary.Contains p (Tree.Avl.convert.into.tree t) /\ ~ (Product.first p = k))
+          <-> Tree.Binary.Contains p (Tree.Avl.convert.into.tree t) /\ ~ (\pi_1 p = k))
   := @Map.Sorted.Law.tree.removal.membership.
 
 Example types_collection_all_delivers_map_sorted_tree_search_specification
   : forall (K : Type) (V : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt),
       forall (k : K) (v : V) (t : Tree.Avl (Product K V)),
-        Tree.Avl.Ordered lt (Tree.Avl.map Product.first t) ->
+        Tree.Avl.Ordered lt (Tree.Avl.map \pi_1 t) ->
         (Map.Sorted.tree.find k t = Some v
           <-> Tree.Binary.Contains (k \product v) (Tree.Avl.convert.into.tree t))
   := @Map.Sorted.Law.tree.search.specification.
@@ -2832,14 +2832,14 @@ Example types_collection_all_delivers_map_sorted_conversion_order
       (O : Ordered lt) (m : Map.Sorted K V),
       List.Sorted
         (fun (p : Product K V) (q : Product K V) .
-          Ordered.less_than (Product.first p) (Product.first q))
+          Ordered.less_than (\pi_1 p) (\pi_1 q))
         (Map.Sorted.convert.into.list m)
   := @Map.Sorted.Law.conversion.order.
 
 Example types_collection_all_delivers_map_sorted_order
   : forall (K : Type) (E : Comparable K) (V : Type) (lt : K -> K -> Prop)
       (O : Ordered lt) (m : Map.Sorted K V),
-      Tree.Avl.Ordered lt (Tree.Avl.map Product.first (Map.Sorted.convert.into.avl m))
+      Tree.Avl.Ordered lt (Tree.Avl.map \pi_1 (Map.Sorted.convert.into.avl m))
   := @Map.Sorted.Law.order.
 
 Example types_collection_all_delivers_map_sorted_emptiness
@@ -2850,7 +2850,7 @@ Example types_collection_all_delivers_map_sorted_emptiness
 Example types_collection_all_delivers_map_sorted_membership_projection
   : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (V : Type) (k : K) (m : Map.Sorted K V),
       Map.Sorted.test.member k m
-      = Tree.Avl.test.member k (Tree.Avl.map Product.first (Map.Sorted.convert.into.avl m))
+      = Tree.Avl.test.member k (Tree.Avl.map \pi_1 (Map.Sorted.convert.into.avl m))
   := @Map.Sorted.Law.membership.projection.
 
 Example types_collection_all_delivers_map_sorted_membership_specification
@@ -2928,7 +2928,7 @@ Example types_collection_all_delivers_map_sorted_conversion_list_appending
   : forall (K : Type) (E : Comparable K) (V : Type) (lt : K -> K -> Prop)
       (O : Ordered lt) (l : List (Product K V)) (p : Product K V),
       Map.Sorted.convert.from.list (List.append l p)
-      = Map.Sorted.insert (Product.first p) (Product.second p) (Map.Sorted.convert.from.list l)
+      = Map.Sorted.insert (\pi_1 p) (\pi_2 p) (Map.Sorted.convert.from.list l)
   := @Map.Sorted.Law.conversion.list.appending.
 
 Example types_collection_all_delivers_map_sorted_conversion_list_retrieval
@@ -2941,7 +2941,7 @@ Example types_collection_all_delivers_map_sorted_conversion_list_retrieval
 Example types_collection_all_delivers_map_sorted_conversion_list_independence
   : forall (K : Type) (E : Comparable K) (V : Type) (lt : K -> K -> Prop)
       (O : Ordered lt) (l : List (Product K V)) (p : Product K V) (j : K),
-      ~ (j = Product.first p) ->
+      ~ (j = \pi_1 p) ->
       Map.Sorted.find j (Map.Sorted.convert.from.list (List.append l p))
       = Map.Sorted.find j (Map.Sorted.convert.from.list l)
   := @Map.Sorted.Law.conversion.list.independence.
@@ -3172,14 +3172,14 @@ Example types_collection_all_computes_tree_avl_link
 Example types_collection_all_computes_tree_avl_split
   : Tree.Binary.convert.into.list
       (Tree.Avl.convert.into.tree
-        (Product.first
+        (\pi_1
           (Tree.Avl.split (fun (n : Nat0) . n) 3%n0
             (Menge.Sorted.convert.into.avl
               (Menge.Sorted.convert.from.list
                 (1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: 5%n0 :: [])%list)))))
     = (1%n0 :: 2%n0 :: [])%list
-    /\ Product.first
-        (Product.second
+    /\ \pi_1
+        (\pi_2
           (Tree.Avl.split (fun (n : Nat0) . n) 3%n0
             (Menge.Sorted.convert.into.avl
               (Menge.Sorted.convert.from.list
@@ -3187,8 +3187,8 @@ Example types_collection_all_computes_tree_avl_split
         = Some 3%n0
     /\ Tree.Binary.convert.into.list
         (Tree.Avl.convert.into.tree
-          (Product.second
-            (Product.second
+          (\pi_2
+            (\pi_2
               (Tree.Avl.split (fun (n : Nat0) . n) 3%n0
                 (Menge.Sorted.convert.into.avl
                   (Menge.Sorted.convert.from.list
@@ -3305,7 +3305,7 @@ Example types_collection_all_delivers_tree_avl_splitting_below
       forall (key : A -> K) (k : K) (t : Tree.Avl A) (c : A),
         Tree.Avl.Ordered lt (Tree.Avl.map key t)
         -> (Tree.Binary.Contains c
-              (Tree.Avl.convert.into.tree (Product.first (Tree.Avl.split key k t)))
+              (Tree.Avl.convert.into.tree (\pi_1 (Tree.Avl.split key k t)))
             <-> Tree.Binary.Contains c (Tree.Avl.convert.into.tree t) /\ lt (key c) k)
   := @Tree.Avl.Law.splitting.below.
 
@@ -3313,7 +3313,7 @@ Example types_collection_all_delivers_tree_avl_splitting_middle
   : forall (A : Type) (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt),
       forall (key : A -> K) (k : K) (t : Tree.Avl A) (b : A),
         Tree.Avl.Ordered lt (Tree.Avl.map key t)
-        -> (Product.first (Product.second (Tree.Avl.split key k t)) = Some b
+        -> (\pi_1 (\pi_2 (Tree.Avl.split key k t)) = Some b
             <-> Tree.Binary.Contains b (Tree.Avl.convert.into.tree t) /\ key b = k)
   := @Tree.Avl.Law.splitting.middle.
 
@@ -3323,7 +3323,7 @@ Example types_collection_all_delivers_tree_avl_splitting_above
         Tree.Avl.Ordered lt (Tree.Avl.map key t)
         -> (Tree.Binary.Contains c
               (Tree.Avl.convert.into.tree
-                (Product.second (Product.second (Tree.Avl.split key k t))))
+                (\pi_2 (\pi_2 (Tree.Avl.split key k t))))
             <-> Tree.Binary.Contains c (Tree.Avl.convert.into.tree t) /\ lt k (key c))
   := @Tree.Avl.Law.splitting.above.
 
@@ -3331,38 +3331,38 @@ Example types_collection_all_delivers_tree_avl_splitting_preservation_measuremen
   : forall (A : Type) (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (key : A -> K) (k : K)
       (t : Tree.Avl A),
       Tree.Avl.Measured t
-      -> Tree.Avl.Measured (Product.first (Tree.Avl.split key k t))
-        /\ Tree.Avl.Measured (Product.second (Product.second (Tree.Avl.split key k t)))
+      -> Tree.Avl.Measured (\pi_1 (Tree.Avl.split key k t))
+        /\ Tree.Avl.Measured (\pi_2 (\pi_2 (Tree.Avl.split key k t)))
   := @Tree.Avl.Law.splitting.preservation.measurement.
 
 Example types_collection_all_delivers_tree_avl_splitting_preservation_balance
   : forall (A : Type) (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (key : A -> K) (k : K)
       (t : Tree.Avl A),
       Tree.Avl.Measured t -> Tree.Avl.Balanced t
-      -> Tree.Avl.Balanced (Product.first (Tree.Avl.split key k t))
-        /\ Tree.Avl.Balanced (Product.second (Product.second (Tree.Avl.split key k t)))
+      -> Tree.Avl.Balanced (\pi_1 (Tree.Avl.split key k t))
+        /\ Tree.Avl.Balanced (\pi_2 (\pi_2 (Tree.Avl.split key k t)))
   := @Tree.Avl.Law.splitting.preservation.balance.
 
 Example types_collection_all_delivers_tree_avl_splitting_preservation_order
   : forall (A : Type) (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt),
       forall (key : A -> K) (k : K) (t : Tree.Avl A),
         Tree.Avl.Ordered lt (Tree.Avl.map key t)
-        -> Tree.Avl.Ordered lt (Tree.Avl.map key (Product.first (Tree.Avl.split key k t)))
+        -> Tree.Avl.Ordered lt (Tree.Avl.map key (\pi_1 (Tree.Avl.split key k t)))
           /\ Tree.Avl.Ordered lt
               (Tree.Avl.map key
-                (Product.second (Product.second (Tree.Avl.split key k t))))
+                (\pi_2 (\pi_2 (Tree.Avl.split key k t))))
   := @Tree.Avl.Law.splitting.preservation.order.
 
 Example types_collection_all_delivers_map_sorted_tree_mapping_projection
   : forall (K : Type) (V : Type) (W : Type) (f : V -> W) (t : Tree.Avl (Product K V)),
-      Tree.Avl.map Product.first (Tree.Avl.map (Product.map.second f) t) = Tree.Avl.map Product.first t
+      Tree.Avl.map \pi_1 (Tree.Avl.map (Product.map.second f) t) = Tree.Avl.map \pi_1 t
   := @Map.Sorted.Law.tree.mapping.projection.
 
 Example types_collection_all_delivers_map_sorted_tree_mapping_validity
   : forall (K : Type) (V : Type) (W : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (f : V -> W)
       (t : Tree.Avl (Product K V)),
-      Assert (Tree.Avl.test.valid (Tree.Avl.map Product.first t)) ->
-      Assert (Tree.Avl.test.valid (Tree.Avl.map Product.first (Tree.Avl.map (Product.map.second f) t)))
+      Assert (Tree.Avl.test.valid (Tree.Avl.map \pi_1 t)) ->
+      Assert (Tree.Avl.test.valid (Tree.Avl.map \pi_1 (Tree.Avl.map (Product.map.second f) t)))
   := @Map.Sorted.Law.tree.mapping.validity.
 
 Example types_collection_all_delivers_map_sorted_mapping_search
@@ -3584,19 +3584,19 @@ Example types_collection_all_computes_map_sorted_restrict_empty
 Example types_collection_all_delivers_map_sorted_tree_restriction_validity
   : forall (K : Type) (V : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt),
       forall (i : Interval K) (t : Tree.Avl (Product K V)),
-        Assert (Tree.Avl.test.valid (Tree.Avl.map Product.first t))
+        Assert (Tree.Avl.test.valid (Tree.Avl.map \pi_1 t))
         -> Assert
             (Tree.Avl.test.valid
-              (Tree.Avl.map Product.first (Map.Sorted.tree.restrict i t)))
+              (Tree.Avl.map \pi_1 (Map.Sorted.tree.restrict i t)))
   := @Map.Sorted.Law.tree.restriction.validity.
 
 Example types_collection_all_delivers_map_sorted_tree_restriction_membership
   : forall (K : Type) (V : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt),
       forall (i : Interval K) (t : Tree.Avl (Product K V)) (p : Product K V),
-        Tree.Avl.Ordered lt (Tree.Avl.map Product.first t) ->
+        Tree.Avl.Ordered lt (Tree.Avl.map \pi_1 t) ->
         (Tree.Binary.Contains p (Tree.Avl.convert.into.tree (Map.Sorted.tree.restrict i t))
           <-> Tree.Binary.Contains p (Tree.Avl.convert.into.tree t)
-              /\ Interval.Contains (Product.first p) i)
+              /\ Interval.Contains (\pi_1 p) i)
   := @Map.Sorted.Law.tree.restriction.membership.
 
 Example types_collection_all_delivers_map_sorted_restriction_retrieval
@@ -3765,7 +3765,7 @@ Example types_collection_all_delivers_map_sorted_insertion_iteration_absence
       Map.Sorted.find k
         (List.fold.left
           (fun (m : Map.Sorted Nat0 Bool) (p : Product Nat0 Bool) .
-            Map.Sorted.insert (Product.first p) (Product.second p) m)
+            Map.Sorted.insert (\pi_1 p) (\pi_2 p) m)
           m0 l)
       = Map.Sorted.find k m0
   := Map.Sorted.Law.insertion.iteration.absence.
@@ -3775,13 +3775,13 @@ Example types_collection_all_delivers_map_sorted_insertion_iteration_presence
       (l : List (Product Nat0 Bool)),
       List.Sorted
         (fun (p : Product Nat0 Bool) (q : Product Nat0 Bool) .
-          Ordered.less_than (Product.first p) (Product.first q))
+          Ordered.less_than (\pi_1 p) (\pi_1 q))
         l ->
       (k \product v) \in l ->
       Map.Sorted.find k
         (List.fold.left
           (fun (m : Map.Sorted Nat0 Bool) (p : Product Nat0 Bool) .
-            Map.Sorted.insert (Product.first p) (Product.second p) m)
+            Map.Sorted.insert (\pi_1 p) (\pi_2 p) m)
           m0 l)
       = Some v
   := Map.Sorted.Law.insertion.iteration.presence.
@@ -3908,8 +3908,8 @@ Example types_collection_all_delivers_map_sorted_annotated_sum_weighting_convolu
           (fun (p1 : Product Nat0 Nat0) .
             List.summation Nat0.add Nat0.Zero
               (fun (p2 : Product Nat0 Nat0) .
-                Nat0.mul (f (h (Product.first p1) (Product.first p2)))
-                  (Nat0.mul (Product.second p1) (Product.second p2)))
+                Nat0.mul (f (h (\pi_1 p1) (\pi_1 p2)))
+                  (Nat0.mul (\pi_2 p1) (\pi_2 p2)))
               (Map.Sorted.convert.into.list m2))
           (Map.Sorted.convert.into.list m1)
   := Map.Sorted.Annotated.Law.sum.weighting.convolution.
@@ -3924,7 +3924,7 @@ Example types_collection_all_delivers_map_sorted_annotated_sum_weighting
           (Map.Sorted.Annotated.sum Nat0.add Nat0.Zero (Map.Sorted.Annotated.scale Nat0.mul f init))
           (List.summation Nat0.add Nat0.Zero
             (fun (p : Product Nat0 Nat0) .
-              Nat0.mul (f (h (Product.first p))) (g (Product.first p) (Product.second p)))
+              Nat0.mul (f (h (\pi_1 p))) (g (\pi_1 p) (\pi_2 p)))
             (Map.Sorted.convert.into.list m))
   := Map.Sorted.Annotated.Law.sum.weighting.
 
