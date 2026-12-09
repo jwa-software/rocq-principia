@@ -342,7 +342,7 @@ Example coding_all_delivers_json_induction
       (forall (s : Utf8.String), P (Json.String s)) ->
       (forall (l : List Json), List.All P l -> P (Json.Array l)) ->
       (forall (l : List (Utf8.String \Product Json)),
-        List.All (fun (p : Utf8.String \Product Json) . P (Product.second p)) l
+        List.All (fun (p : Utf8.String \Product Json) . P (\pi_2 p)) l
         -> P (Json.Object l)) ->
       (forall (j : Json), P j)
   := Json.induction.
@@ -464,7 +464,7 @@ Example coding_all_delivers_json_member_retrieval
 Example coding_all_delivers_json_member_independence
   : forall (name : Utf8.String) (l : List (Utf8.String \Product Json))
       (p : Utf8.String \Product Json),
-      ~ (name = Product.first p) ->
+      ~ (name = \pi_1 p) ->
       Json.member name (Json.Object (List.append l p)) = Json.member name (Json.Object l)
   := Json.Law.member.independence.
 
@@ -758,7 +758,7 @@ Example coding_all_delivers_json_reading_literal_consumption
 
 Example coding_all_delivers_json_reading_digits_consumption
   : forall (l : List Utf8),
-      forsome (p : List Utf8), l = (p ++ Product.second (Json.read.digits l))%list
+      forsome (p : List Utf8), l = (p ++ \pi_2 (Json.read.digits l))%list
   := Json.Law.reading.digits.consumption.
 
 Example coding_all_delivers_json_reading_integer_consumption
@@ -1110,4 +1110,26 @@ Example coding_all_computes_json_convert_from_utf8_string_fast_of_an_empty_text
 Example coding_all_computes_json_convert_from_utf8_string_fast_of_a_trailing_comma_in_an_array
   : Json.convert.from.utf8.string.fast "[1,]"%utf8
     = Error (Json.Error.UnexpectedCharacter \product 3%nat0_fast_decimal)
+  := Identity.reflexivity _.
+
+Example coding_all_computes_u8_hash
+  : Hash.digest Hasher.Polynomial 65%u8 = Hash.digest Hasher.Polynomial 0x41%byte
+  := Identity.reflexivity _.
+
+Example coding_all_computes_u32_hash_octet
+  : Hash.digest Hasher.Polynomial.Octet 0x01020304%u32
+    = Hash.digest Hasher.Polynomial.Octet
+        ((0x01%byte \product 0x02%byte) \product (0x03%byte \product 0x04%byte))
+  := Identity.reflexivity _.
+
+Example coding_all_computes_utf8_string_hash
+  : Hash.digest Hasher.Polynomial "ab"%utf8
+    = Hash.digest Hasher.Polynomial (Utf8.String.convert.into.list "ab"%utf8)
+  := Identity.reflexivity _.
+
+Example coding_all_computes_json_hash
+  : Hash.digest Hasher.Polynomial (Json.Array (Json.Null :: [])%list)
+    = Hash.digest Hasher.Polynomial
+        ((true \product (false \product false))
+          \product ((false \product (false \product false)) :: [])%list)
   := Identity.reflexivity _.

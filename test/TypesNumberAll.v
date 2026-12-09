@@ -2398,3 +2398,34 @@ Example types_number_all_delivers_rational_magnitude_nonnegativity
 Example types_number_all_delivers_rational_negation_magnitude
   : forall (w : Rational), Rational.abs (Rational.negate w) = Rational.abs w
   := Rational.Law.negation.magnitude.
+
+Example types_number_all_delivers_nat0_fast_remainder_boundedness
+  : forall (n : Nat0.Fast) (d : Nat.Fast), (n %. d < Nat0.Fast.Positive d)%nat0_fast
+  := Nat0.Fast.Law.division.remainder.boundedness.
+
+Example types_number_all_delivers_nat0_conjunction_remainder
+  : forall (k : Nat) (m : Nat0) (n : Nat0),
+      (m + Nat0.Positive Nat.One = Nat0.Positive (Nat.power (Nat.Successor Nat.One) k))%n0
+      -> (n && m)%n0 = Nat0.modulo n (Nat.power (Nat.Successor Nat.One) k)
+  := Nat0.Law.conjunction.remainder.
+
+Example types_number_all_delivers_nat0_fast_conjunction_remainder
+  : forall (k : Nat.Fast) (m : Nat0.Fast) (n : Nat0.Fast),
+      (m + Nat0.Fast.Positive Nat.Fast.Unity = Nat0.Fast.Positive (Nat.Fast.power 10%nat_fast k))%nat0_fast
+      -> (n && m = n %. Nat.Fast.power 10%nat_fast k)%nat0_fast
+  := Nat0.Fast.Law.conjunction.remainder.
+
+Example types_number_all_delivers_nat0_conjunction_folding
+  : forall (k : Nat) (d : Nat) (n : Nat0),
+      (Nat0.Positive d + Nat0.Positive Nat.One = Nat0.Positive (Nat.power (Nat.Successor Nat.One) k))%n0
+      -> Nat0.modulo n d
+         = Nat0.modulo ((n && Nat0.Positive d) + Nat0.shift.right n (Nat0.Positive k))%n0 d
+  := Nat0.Law.conjunction.folding.
+
+Example types_number_all_delivers_nat0_fast_conjunction_folding
+  : forall (k : Nat.Fast) (d : Nat.Fast) (n : Nat0.Fast),
+      (Nat0.Fast.Positive d + Nat0.Fast.Positive Nat.Fast.Unity
+       = Nat0.Fast.Positive (Nat.Fast.power 10%nat_fast k))%nat0_fast
+      -> (n %. d
+          = ((n && Nat0.Fast.Positive d) + Nat0.Fast.shift.right n (Nat0.Fast.Positive k)) %. d)%nat0_fast
+  := Nat0.Fast.Law.conjunction.folding.

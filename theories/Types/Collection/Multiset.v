@@ -223,7 +223,7 @@ Module into. (* Multiset.Sorted.convert.into *)
 Definition list
   := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (x : Sorted K) .
   List.bind (Map.Sorted.convert.into.list x)
-    (fun (p : Product K Nat0.Fast) . List.replicate (Product.second p) (Product.first p)).
+    (fun (p : Product K Nat0.Fast) . List.replicate (\pi_2 p) (\pi_1 p)).
 
 End into. (* Multiset.Sorted.convert.into *)
 
@@ -994,8 +994,8 @@ Proof.
     : count &u &x
       = List.summation Nat0.Fast.add Nat0.Fast.Zero
           (fun (p : Product &K Nat0.Fast) .
-            Support.iverson Nat0.Fast.Zero (Product.second p)
-              (Comparable.equal_to (Product.first p) &u))
+            Support.iverson Nat0.Fast.Zero (\pi_2 p)
+              (Comparable.equal_to (\pi_1 p) &u))
           (Map.Sorted.convert.into.list &x)
     := @Map.Sorted.Annotated.Law.annotation.expansion &K &E &lt &O Nat0.Fast Nat0.Fast.add Nat0.Fast.Zero _ &u &x.
   leibniz &e in |- *.
@@ -1008,26 +1008,26 @@ Proof.
   - quod idem est.
   - let proof b
       : List.bind (&q :: &ps')
-          (fun (p : Product &K Nat0.Fast) . List.replicate (Product.second p) (Product.first p))
-        = List.replicate (Product.second &q) (Product.first &q)
+          (fun (p : Product &K Nat0.Fast) . List.replicate (\pi_2 p) (\pi_1 p))
+        = List.replicate (\pi_2 &q) (\pi_1 &q)
           ++ List.bind &ps'
-              (fun (p : Product &K Nat0.Fast) . List.replicate (Product.second p) (Product.first p))
+              (fun (p : Product &K Nat0.Fast) . List.replicate (\pi_2 p) (\pi_1 p))
       := Identity.reflexivity _.
     leibniz &b in |- *.
     leibniz
       (List.Law.counting.additivity.over.concatenation
         (fun (b : &K) . Comparable.equal_to b &u)
-        (List.replicate (Product.second &q) (Product.first &q))
+        (List.replicate (\pi_2 &q) (\pi_1 &q))
         (List.bind &ps'
-          (fun (p : Product &K Nat0.Fast) . List.replicate (Product.second p) (Product.first p))))
+          (fun (p : Product &K Nat0.Fast) . List.replicate (\pi_2 p) (\pi_1 p))))
       in |- *.
     leibniz &IH in |- *.
     let proof r
       : List.count (fun (b : &K) . Comparable.equal_to b &u)
-          (List.replicate (Product.second &q) (Product.first &q))
-        = Support.iverson Nat0.Fast.Zero (Product.second &q)
-            (Comparable.equal_to (Product.first &q) &u)
-      := List.Law.counting.replication _ (Product.second &q) (Product.first &q).
+          (List.replicate (\pi_2 &q) (\pi_1 &q))
+        = Support.iverson Nat0.Fast.Zero (\pi_2 &q)
+            (Comparable.equal_to (\pi_1 &q) &u)
+      := List.Law.counting.replication _ (\pi_2 &q) (\pi_1 &q).
     leibniz &r in |- *.
     quod idem est.
 Qed.

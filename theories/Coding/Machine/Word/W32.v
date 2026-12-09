@@ -24,6 +24,8 @@ From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Hash.
+From Principia Require Import Types.Typeclass.Hasher.
 
 Local Unset Elimination Schemes.
 
@@ -374,6 +376,19 @@ End convert. (* Word.W32.convert *)
 (* [W32 -> W32 -> Bool] *)
 Definition equal_to := fun (x : W32) (y : W32) .
   List.equal_to Byte.equal_to (convert.into.bytes Endian.Big x) (convert.into.bytes Endian.Big y).
+
+Module hash. (* Word.W32.hash *)
+
+(* [x] read into a hasher as its bytes, the most significant first, each by
+ * [Byte.hash.absorb]. Every value gives thirty-two bits, so those of one
+ * never begin another's.
+ *)
+(* Word.W32.hash.absorb *)
+(* [forall {S : Type} {Code : Type}, Hasher S Code -> W32 -> S -> S] *)
+Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (x : W32) (s : S) .
+  List.fold.left (fun (t : S) (b : Byte) . Byte.hash.absorb b t) s (convert.into.bytes Endian.Big x).
+
+End hash. (* Word.W32.hash *)
 
 Local Open Scope principia_w32_scope.
 
@@ -934,6 +949,10 @@ Instance W32_comparable
   {| Comparable.equal_to := equal_to
    ; Comparable.reflection := Word.W32.Law.equality.reflection |}.
 
+Instance W32_hash
+  : Hash T :=
+  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
+
 End W32. (* Word.W32 *)
 
 Abbreviation W32 := W32.T.
@@ -941,6 +960,7 @@ Abbreviation W32 := W32.T.
 End Word. (* Word *)
 
 Existing Instance Word.W32.W32_comparable.
+Existing Instance Word.W32.W32_hash.
 
 Export (notations) Word.W32.
 

@@ -91,7 +91,7 @@ A property of a number is stated as a proposition and decided by a `Bool` test o
 - **They are written in binary digits**: `1011%nat_fast`, `1011%nat0_fast` and `1011%b` are eleven, and `(-1011)%b` is minus eleven. A closed value prints the same way.
 - **`Nat.Fast` and `Nat0.Fast` also read decimal digits**, under a key of their own: `2024%nat_fast_decimal` is the same term as `11111101000%nat_fast`.
 - **Division takes a `Nat.Fast` divisor, which is never zero**: `(1011 /. 11%nat_fast)%nat0_fast` is three, `11%nat0_fast`.
-- **Their operations go past those of the unary types**: the bitwise `&&`, `||` and `^^`, the shifts, the square root `Nat0.Fast.root.square`, etc.
+- **Their operations go past those of the unary types**: the bitwise `&&`, `||` and `^^`, the shifts, the square root `Nat0.Fast.root.square`, etc. `Nat0.Fast.Law.conjunction.remainder` joins `&&` to the remainder: when `m + 1` is `2^k`, `n && m` is `n %. 2^k`, so keeping the low bits takes the place of a division. It is proved once on `Nat0`, as `Nat0.Law.conjunction.remainder`, and moved by `mutatis mutandis`. `Nat0.Fast.Law.conjunction.folding` does the like for a Mersenne number: when `d + 1` is `2^k`, `n %. d` is `((n && d) + shift.right n k) %. d`, a remainder of a number about `k` bits shorter.
 - **Their laws are those of the unary types.** `Nat0.Fast.convert.into.nat0` converts a value, and a law per operation says what the operation becomes in `Nat0`, such as `Nat0.Fast.Law.conversion.addition`. The tactic `mutatis mutandis` uses those laws to move a whole statement.
 
 ---
@@ -104,4 +104,4 @@ A property of a number is stated as a proposition and decided by a `Bool` test o
 
 ---
 
-*Last revision: 2026-12-08*
+*Last revision: 2026-12-09*

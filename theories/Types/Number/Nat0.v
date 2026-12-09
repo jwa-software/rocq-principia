@@ -26,6 +26,8 @@ From Principia Require Import Types.Former.Product.
 From Principia Require Import Types.Literal.Literal.
 From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Hash.
+From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
@@ -153,6 +155,19 @@ Definition equal_to := fun (m : Nat0) (n : Nat0) .
   | + p, + q => Comparable.equal_to p q
   | _,   _   => false
   end.
+
+Module hash. (* Nat0.hash *)
+
+(* A bit for the constructor, then the [Nat] by [Nat.hash.absorb]. *)
+(* Nat0.hash.absorb *)
+(* [forall {S : Type} {Code : Type}, Hasher S Code -> Nat0 -> S -> S] *)
+Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (n : Nat0) (s : S) .
+  match n with
+  | 0   => Hasher.absorb false s
+  | + p => Nat.hash.absorb p (Hasher.absorb true s)
+  end.
+
+End hash. (* Nat0.hash *)
 
 (* Nat0.less_than *)
 (* [Nat0 -> Nat0 -> Bool] *)
@@ -1451,6 +1466,10 @@ Instance Nat0_comparable
   {| Comparable.equal_to   := equal_to
    ; Comparable.reflection := equality.reflection |}.
 
+Instance Nat0_hash
+  : Hash Nat0 :=
+  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
+
 Instance Nat0_ordered
   : Ordered (<) :=
   {| Ordered.less_than     := less_than
@@ -1825,7 +1844,7 @@ Fixpoint fibonacci_pair (p : Nat) : Product Nat0 Nat0 :=
   | Nat.One          => ((+ Nat.One) \product (+ Nat.One))
   | Nat.Successor p' =>
       let r := fibonacci_pair p' in
-      ((Product.second r) \product (Product.first r + Product.second r))
+      ((\pi_2 r) \product (\pi_1 r + \pi_2 r))
   end.
 
 (* The Fibonacci numbers, from [fibonacci 0 = 0] and [fibonacci 1 = 1]. *)
@@ -1834,7 +1853,7 @@ Fixpoint fibonacci_pair (p : Nat) : Product Nat0 Nat0 :=
 Definition fibonacci := fun (n : Nat0) .
   match n with
   | 0   => 0
-  | + p => Product.first (fibonacci_pair p)
+  | + p => \pi_1 (fibonacci_pair p)
   end.
 
 Module gcd. (* Nat0.gcd *)
@@ -5163,8 +5182,8 @@ Proof.
   match n with | | p end; try? [quod idem est].
   simpl in |- *.
   leibniz (addition.commutativity
-            (Product.first (fibonacci_pair p))
-            (Product.second (fibonacci_pair p))) in |- *.
+            (\pi_1 (fibonacci_pair p))
+            (\pi_2 (fibonacci_pair p))) in |- *.
   quod idem est.
 Qed.
 
@@ -5189,8 +5208,8 @@ Proof.
       ipso (disjoin (refl (+ Nat.One)), _).
     + simpl in |- *.
       let proof facto := addition.right.order.extensivity
-        (Product.first (fibonacci_pair q))
-        (Product.second (fibonacci_pair q)).
+        (\pi_1 (fibonacci_pair q))
+        (\pi_2 (fibonacci_pair q)).
       ipso facto.
 Qed.
 
@@ -5201,8 +5220,8 @@ Proof.
   simpl Coprime in |- *.
   lemma core
   : forall (p : Nat) (d : Nat0),
-      Divides d (Product.first (fibonacci_pair p))
-      -> Divides d (Product.second (fibonacci_pair p))
+      Divides d (\pi_1 (fibonacci_pair p))
+      -> Divides d (\pi_2 (fibonacci_pair p))
       -> Divides d (+ Nat.One).
   {
     intros p.
@@ -5211,8 +5230,8 @@ Proof.
     - intros d h1 h2.
       simpl in h1, h2.
       leibniz (addition.commutativity
-                (Product.first (fibonacci_pair q))
-                (Product.second (fibonacci_pair q))) in h2.
+                (\pi_1 (fibonacci_pair q))
+                (\pi_2 (fibonacci_pair q))) in h2.
       ipso (IH d (divisibility.addition.cancellation h1 h2) h1).
   }
   match n with | | p end; try? [quod idem est].
@@ -6375,6 +6394,245 @@ Proof.
   ipso facto.
 Qed.
 
+Module remainder. (* Nat0.Law.conjunction.remainder *)
+
+(* The Mersenne number [2^k - 1], whose [k] binary digits are all [1]. *)
+(* Nat0.Law.conjunction.remainder.mersenne *)
+(* [Nat -> Nat0] *)
+Local Fixpoint mersenne (k : Nat) : Nat0 :=
+  match k with
+  | Nat.One          => + Nat.One
+  | Nat.Successor k' => append.bit true (mersenne k')
+  end.
+
+(* Nat0.Law.conjunction.remainder.succession *)
+Local Lemma succession
+  : forall (k : Nat), mersenne k + (+ Nat.One) = + (two ^ k)%n.
+Proof.
+  intros k.
+  match k with | | k' by IH end per Nat.induction.
+  - quod idem est.
+  - lemma next : mersenne (Nat.Successor &k') = append.bit true (mersenne &k').
+    { quod idem est. }
+    lemma twice : + (two ^ Nat.Successor &k')%n = (+ (two ^ &k')%n) + (+ (two ^ &k')%n).
+    { quod idem est. }
+    leibniz &next, &twice, <- &IH in |- *.
+    simpl append.bit in |- *.
+    leibniz
+      (incrementation.specification (mersenne &k' + mersenne &k')),
+      (addition.commutativity (+ Nat.One) (mersenne &k' + mersenne &k')),
+      (addition.associativity (mersenne &k') (mersenne &k') (+ Nat.One)),
+      (addition.associativity (mersenne &k') (mersenne &k' + (+ Nat.One)) (+ Nat.One)),
+      (addition.associativity (mersenne &k') (+ Nat.One) (mersenne &k' + (+ Nat.One))),
+      (addition.commutativity (+ Nat.One) (mersenne &k' + (+ Nat.One)))
+      in |- *.
+    quod idem est.
+Qed.
+
+(* Nat0.Law.conjunction.remainder.rearrangement *)
+Local Lemma rearrangement
+  : forall (a : Nat0) (r : Nat0), (a + a) + (r + r) = (a + r) + (a + r).
+Proof.
+  intros a r.
+  leibniz
+    (addition.associativity &a &a (&r + &r)),
+    <- (addition.associativity &a &r &r),
+    (addition.commutativity (&a + &r) &r),
+    <- (addition.associativity &a &r (&a + &r))
+    in |- *.
+  quod idem est.
+Qed.
+
+(* Nat0.Law.conjunction.remainder.appending *)
+Local Lemma appending
+  : forall (b : Bool) (a : Nat0) (r : Nat0),
+      (a + a) + append.bit b r = append.bit b (a + r).
+Proof.
+  intros b a r.
+  match &b with | | end; simpl append.bit in |- *.
+  - leibniz
+      (incrementation.specification (&r + &r)),
+      (incrementation.specification ((&a + &r) + (&a + &r))),
+      <- (rearrangement &a &r),
+      <- (addition.associativity (&a + &a) (+ Nat.One) (&r + &r)),
+      (addition.commutativity (&a + &a) (+ Nat.One)),
+      (addition.associativity (+ Nat.One) (&a + &a) (&r + &r))
+      in |- *.
+    quod idem est.
+  - ipso (rearrangement &a &r).
+Qed.
+
+(* Nat0.Law.conjunction.remainder.boundedness *)
+Local Lemma boundedness
+  : forall (b : Bool) (r : Nat0) (d : Nat0), r < d -> append.bit b r < d + d.
+Proof.
+  intros b r d h.
+  match &b with | | end; simpl append.bit in |- *.
+  - ipso (order.doubling &r &d &h).
+  - ipso (order.strict.transitivity
+            (incrementation.order.extensivity (&r + &r))
+            (order.doubling &r &d &h)).
+Qed.
+
+(* A bit appended to [h] is appended to its remainder modulo [d], once the
+ * divisor is doubled.
+ *)
+(* Nat0.Law.conjunction.remainder.doubling *)
+Local Lemma doubling
+  : forall (b : Bool) (h : Nat0) (d : Nat),
+      append.bit b h %. (two * d)%n = append.bit b (h %. d).
+Proof.
+  intros b h d.
+  lemma twice : + (two * &d)%n = (+ &d) + (+ &d).
+  { quod idem est. }
+  lemma sum : (&h /. &d) * (+ (two * &d)%n) + append.bit &b (&h %. &d) = append.bit &b &h.
+  {
+    leibniz &twice,
+      (multiplication.left.distributivity.over.addition (&h /. &d) (+ &d) (+ &d)),
+      (appending &b (&h /. &d * (+ &d)) (&h %. &d)),
+      (division.dividend.reconstruction &h &d)
+      in |- *.
+    quod idem est.
+  }
+  lemma bound : append.bit &b (&h %. &d) < + (two * &d)%n.
+  {
+    leibniz &twice in |- *.
+    ipso (boundedness &b (&h %. &d) (+ &d) (division.remainder.boundedness &h &d)).
+  }
+  let proof u := division.uniqueness (append.bit &b &h) (two * &d)%n
+                   (&h /. &d) (append.bit &b (&h %. &d)) (conjoin &sum, &bound).
+  match &u with | _ r end.
+  ipso &r.
+Qed.
+
+(* Nat0.Law.conjunction.remainder.unity *)
+Local Lemma unity : forall (h : Nat0), h %. Nat.One = 0.
+Proof.
+  intros h.
+  lemma sum : &h * (+ Nat.One) + 0 = &h.
+  {
+    leibniz (addition.right.identity (&h * (+ Nat.One))),
+      (multiplication.right.identity &h) in |- *.
+    quod idem est.
+  }
+  let proof u := division.uniqueness &h Nat.One &h 0
+                   (conjoin &sum, (incrementation.order.positivity 0)).
+  match &u with | _ r end.
+  ipso &r.
+Qed.
+
+(* Nat0.Law.conjunction.remainder.step *)
+Local Lemma step
+  : forall (b : Bool) (h : Nat0) (m : Nat0) (d : Nat),
+      h && m = h %. d -> append.bit b h && append.bit true m = append.bit b h %. (two * d)%n.
+Proof.
+  intros b h m d e.
+  leibniz <- (appending.distributivity.over.conjunction &b true &h &m),
+    (doubling &b &h &d), &e in |- *.
+  match &b with | | end; quod idem est.
+Qed.
+
+(* [n] with all but its [k] lowest bits cleared is its remainder modulo
+ * [2^k].
+ *)
+(* Nat0.Law.conjunction.remainder.characterization *)
+Local Lemma characterization
+  : forall (k : Nat) (n : Nat0), n && mersenne k = n %. (two ^ k)%n.
+Proof.
+  intros k.
+  match k with | | k' by IH end per Nat.induction.
+  - intros n.
+    leibniz <- (appending.decomposition &n) in |- *.
+    lemma one : mersenne Nat.One = append.bit true 0.
+    { quod idem est. }
+    lemma two : (two ^ Nat.One)%n = (two * Nat.One)%n.
+    { quod idem est. }
+    leibniz &one, &two in |- *.
+    lemma base : halve &n && 0 = halve &n %. Nat.One.
+    {
+      leibniz (unity (halve &n)) in |- *.
+      match (conjunction.annihilation (halve &n)) with | _ z end.
+      ipso &z.
+    }
+    ipso (step (test.bit &n 0) (halve &n) 0 Nat.One &base).
+  - intros n.
+    leibniz <- (appending.decomposition &n) in |- *.
+    lemma next : mersenne (Nat.Successor &k') = append.bit true (mersenne &k').
+    { quod idem est. }
+    lemma twice : (two ^ Nat.Successor &k')%n = (two * two ^ &k')%n.
+    { quod idem est. }
+    leibniz &next, &twice in |- *.
+    ipso (step (test.bit &n 0) (halve &n) (mersenne &k') (two ^ &k')%n (&IH (halve &n))).
+Qed.
+
+End remainder. (* Nat0.Law.conjunction.remainder *)
+
+(* A number one below [2^k] has the [k] lowest bits set, so [n] with only
+ * those bits kept is its remainder modulo [2^k]: a remainder by a power of
+ * two may be computed by [&&], which walks the bits once, in place of a
+ * division.
+ *)
+(* Nat0.Law.conjunction.remainder *)
+Theorem remainder
+  : forall (k : Nat) (m : Nat0) (n : Nat0),
+      m + (+ Nat.One) = + (two ^ k)%n -> n && m = n %. (two ^ k)%n.
+Proof.
+  intros k m n e.
+  leibniz <- (remainder.succession &k) in &e.
+  let proof same := addition.right.cancellation &e.
+  leibniz &same in |- *.
+  ipso (remainder.characterization &k &n).
+Qed.
+
+(* Since [2^k] is one more than [d], [n] is [(n /. 2^k) * d] plus its bits
+ * above the [k] lowest, shifted down, plus those [k] bits: modulo [d] the
+ * first term vanishes, so a remainder by a Mersenne number may be taken of a
+ * number about [k] bits shorter.
+ *)
+(* Nat0.Law.conjunction.folding *)
+Theorem folding
+  : forall (k : Nat) (d : Nat) (n : Nat0),
+      (+ d) + (+ Nat.One) = + (two ^ k)%n
+      -> n %. d = ((n && (+ d)) + shift.right n (+ k)) %. d.
+Proof.
+  intros k d n e.
+  leibniz (remainder &k (+ &d) &n &e) in |- *.
+  simpl shift.right in |- *.
+  let proof r := division.dividend.reconstruction &n (two ^ &k)%n.
+  leibniz <- &e in &r.
+  leibniz (multiplication.left.distributivity.over.addition (&n /. (two ^ &k)%n) (+ &d) (+ Nat.One)),
+    (multiplication.right.identity (&n /. (two ^ &k)%n)) in &r.
+  lemma multiple : ((&n /. (two ^ &k)%n) * (+ &d)) %. &d = 0.
+  {
+    lemma divides : Divides (+ &d) ((&n /. (two ^ &k)%n) * (+ &d)).
+    {
+      simpl Divides in |- *.
+      exists (&n /. (two ^ &k)%n).
+      ipso (multiplication.commutativity (+ &d) (&n /. (two ^ &k)%n)).
+    }
+    modus aequans (divisibility.remainder ((&n /. (two ^ &k)%n) * (+ &d)) &d), &divides |- m.
+    ipso &m.
+  }
+  lemma swap
+    : ((&n /. (two ^ &k)%n) * (+ &d) + (&n /. (two ^ &k)%n)) + (&n %. (two ^ &k)%n)
+      = ((&n %. (two ^ &k)%n) + (&n /. (two ^ &k)%n)) + (&n /. (two ^ &k)%n) * (+ &d).
+  {
+    leibniz
+      (addition.associativity ((&n /. (two ^ &k)%n) * (+ &d)) (&n /. (two ^ &k)%n)
+         (&n %. (two ^ &k)%n)),
+      (addition.commutativity ((&n /. (two ^ &k)%n) * (+ &d))
+         ((&n /. (two ^ &k)%n) + (&n %. (two ^ &k)%n))),
+      (addition.commutativity (&n /. (two ^ &k)%n) (&n %. (two ^ &k)%n))
+      in |- *.
+    quod idem est.
+  }
+  let proof v
+    := modulo.sum.right.invariance ((&n %. (two ^ &k)%n) + (&n /. (two ^ &k)%n))
+         ((&n /. (two ^ &k)%n) * (+ &d)) &d &multiple.
+  leibniz <- &swap, &r in &v.
+  ipso &v.
+Qed.
+
 End conjunction. (* Nat0.Law.conjunction *)
 
 Module disjunction. (* Nat0.Law.disjunction *)
@@ -6520,6 +6778,7 @@ Coercion Nat0.Positive : Nat >-> Nat0.
 Add Printing Coercion Nat0.Positive.
 
 Existing Instance Nat0.Nat0_comparable.
+Existing Instance Nat0.Nat0_hash.
 Existing Instance Nat0.Nat0_ordered.
 
 Instance Nat0_less_than_well_founded

@@ -15,6 +15,8 @@ From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Hash.
+From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
@@ -1116,6 +1118,16 @@ End convert. (* IsoWeekDate.convert *)
 Definition equal_to := fun (x1 : IsoWeekDate) (x2 : IsoWeekDate) .
   Comparable.equal_to (convert.into.date x1) (convert.into.date x2).
 
+Module hash. (* IsoWeekDate.hash *)
+
+(* [x] read into a hasher as the date it stands for, by [Date.hash.absorb]. *)
+(* IsoWeekDate.hash.absorb *)
+(* [forall {S : Type} {Code : Type}, Hasher S Code -> IsoWeekDate -> S -> S] *)
+Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (x : IsoWeekDate) (s : S) .
+  Date.hash.absorb (convert.into.date x) s.
+
+End hash. (* IsoWeekDate.hash *)
+
 (* The order of the dates the two stand for. *)
 (* IsoWeekDate.less_than *)
 (* [IsoWeekDate -> IsoWeekDate -> Bool] *)
@@ -1520,6 +1532,10 @@ Instance IsoWeekDate_comparable
   {| Comparable.equal_to   := equal_to
    ; Comparable.reflection := IsoWeekDate.Law.equality.reflection |}.
 
+Instance IsoWeekDate_hash
+  : Hash IsoWeekDate :=
+  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
+
 Instance IsoWeekDate_ordered
   : Ordered LessThan :=
   {| Ordered.less_than     := less_than
@@ -1533,4 +1549,5 @@ End IsoWeekDate. (* IsoWeekDate *)
 Abbreviation IsoWeekDate := IsoWeekDate.T.
 
 Existing Instance IsoWeekDate.IsoWeekDate_comparable.
+Existing Instance IsoWeekDate.IsoWeekDate_hash.
 Existing Instance IsoWeekDate.IsoWeekDate_ordered.

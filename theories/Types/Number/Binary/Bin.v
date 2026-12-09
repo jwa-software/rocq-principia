@@ -23,6 +23,8 @@ From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Hash.
+From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
@@ -414,6 +416,22 @@ Definition equal_to := fun (x : Signed) (y : Signed) .
       | + q => Comparable.equal_to p q
       end
   end.
+
+Module hash. (* Bin.Signed.hash *)
+
+(* [x] read into a hasher as [Integer] is: [0] for zero; [10] or [11] for
+ * the sign, then the magnitude by [Nat.Fast.hash.absorb].
+ *)
+(* Bin.Signed.hash.absorb *)
+(* [forall {S : Type} {Code : Type}, Hasher S Code -> Signed -> S -> S] *)
+Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (x : Signed) (s : S) .
+  match x with
+  | - p => Nat.Fast.hash.absorb p (Hasher.absorb true (Hasher.absorb true s))
+  | 0   => Hasher.absorb false s
+  | + p => Nat.Fast.hash.absorb p (Hasher.absorb false (Hasher.absorb true s))
+  end.
+
+End hash. (* Bin.Signed.hash *)
 
 (* Between two negatives the order reverses, the larger magnitude being the
  * smaller number, so those two arguments reach [Ordered.less_than] the other way
@@ -1261,6 +1279,10 @@ Instance Bin_Signed_comparable
   : Comparable Bin.Signed :=
   {| Comparable.equal_to   := Bin.Signed.equal_to
    ; Comparable.reflection := Bin.Signed.Law.equality.reflection |}.
+
+Instance Bin_Signed_hash
+  : Hash Bin.Signed :=
+  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . Bin.Signed.hash.absorb |}.
 
 Instance Bin_Signed_ordered
   : Ordered (<)%b :=

@@ -175,7 +175,7 @@ Definition list
       (l : List (Product K K)) .
   List.fold.left
     (fun (g : Directed K) (p : Product K K) .
-      insert.edge (Product.first p) (Product.second p) g)
+      insert.edge (\pi_1 p) (\pi_2 p) g)
     empty l.
 
 End from. (* Graph.Directed.convert.from *)
@@ -202,8 +202,8 @@ Local Definition measure := fun {K : Type} {E : Comparable K} {lt : K -> K -> Pr
                               (g : Directed K)
                               (p : Product (List K) (Menge.Sorted K)) .
   (Nat0.increment (Nat0.increment (Nat0.Fast.convert.into.nat0 (count.edges g)))
-    * unvisited g (Product.second p)
-  + Nat0.Fast.convert.into.nat0 (List.length (Product.first p)))%n0.
+    * unvisited g (\pi_2 p)
+  + Nat0.Fast.convert.into.nat0 (List.length (\pi_1 p)))%n0.
 
 Module Law1. (* Graph.Directed.Law *)
 
@@ -222,7 +222,7 @@ Proof.
     : (measure &g (&rest \product &s)
       < measure &g ((List.Cons &x &rest) \product &s))%n0.
   {
-    simpl measure, Product.first, Product.second in |- *.
+    simpl measure, \pi_1, \pi_2 in |- *.
     let proof one
       : List.length (List.Cons &x &rest) = Nat0.Fast.increment (List.length &rest)
       := Identity.reflexivity _.
@@ -462,7 +462,7 @@ Proof.
           (Menge.Sorted.insert &x &s))
       < measure &g ((List.Cons &x &rest) \product &s))%n0.
   {
-    simpl measure, unvisited, Product.first, Product.second in |- *.
+    simpl measure, unvisited, \pi_1, \pi_2 in |- *.
     let proof one
       : List.length (List.Cons &x &rest) = Nat0.Fast.increment (List.length &rest)
       := Identity.reflexivity _.
@@ -1824,7 +1824,7 @@ Proof.
         test.edge &x &y
           (List.fold.left
             (fun (g : Directed &K) (p : Product &K &K) .
-              insert.edge (Product.first p) (Product.second p) g)
+              insert.edge (\pi_1 p) (\pi_2 p) g)
             g0 l')
         = true
         <-> (&x \product &y) \in l' \/ test.edge &x &y g0 = true.
@@ -1846,7 +1846,7 @@ Proof.
       match &p with | a c end.
       let proof step := &IH (insert.edge &a &c &g0).
       let proof added := insertion.edge.adjacency &a &c &x &y &g0.
-      simpl Product.first, Product.second in |- *.
+      simpl \pi_1, \pi_2 in |- *.
       divide et impera.
       + intro h.
         modus aequans &step, &h |- d.
@@ -1896,7 +1896,7 @@ Proof.
         -> Valid
             (List.fold.left
               (fun (g : Directed &K) (p : Product &K &K) .
-                insert.edge (Product.first p) (Product.second p) g)
+                insert.edge (\pi_1 p) (\pi_2 p) g)
               g0 l').
   {
     intro l'.
@@ -1905,8 +1905,8 @@ Proof.
     - intros g0 valid.
       simpl List.fold.left in |- *.
       ipso
-        (&IH (insert.edge (Product.first &p) (Product.second &p) &g0)
-          (insertion.edge.validity (Product.first &p) (Product.second &p) &g0 &valid)).
+        (&IH (insert.edge (\pi_1 &p) (\pi_2 &p) &g0)
+          (insertion.edge.validity (\pi_1 &p) (\pi_2 &p) &g0 &valid)).
   }
   simpl convert.from.list in |- *.
   ipso (&folded &l empty (emptiness.validity)).
@@ -2327,8 +2327,8 @@ Local Lemma soundness
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
       {O : Ordered lt} (g : Directed K) (u : K)
       (p : Product (List K) (Menge.Sorted K)),
-      (forall (v : K), Menge.Sorted.test.member v (Product.second p) = true -> Reachable u v g) ->
-      (forall (v : K), v \in Product.first p -> Reachable u v g) ->
+      (forall (v : K), Menge.Sorted.test.member v (\pi_2 p) = true -> Reachable u v g) ->
+      (forall (v : K), v \in \pi_1 p -> Reachable u v g) ->
       forall (v : K), Menge.Sorted.test.member v (search g p) = true -> Reachable u v g.
 Proof.
   intros K E lt O g u p.
@@ -2337,12 +2337,12 @@ Proof.
         (forall (q' : Product (List &K) (Menge.Sorted &K)),
           Induced (<)%n0 (measure &g) q' q ->
           (forall (v : &K),
-            Menge.Sorted.test.member v (Product.second q') = true -> Reachable &u v &g) ->
-          (forall (v : &K), v \in Product.first q' -> Reachable &u v &g) ->
+            Menge.Sorted.test.member v (\pi_2 q') = true -> Reachable &u v &g) ->
+          (forall (v : &K), v \in \pi_1 q' -> Reachable &u v &g) ->
           forall (v : &K), Menge.Sorted.test.member v (search &g q') = true -> Reachable &u v &g) ->
         (forall (v : &K),
-          Menge.Sorted.test.member v (Product.second q) = true -> Reachable &u v &g) ->
-        (forall (v : &K), v \in Product.first q -> Reachable &u v &g) ->
+          Menge.Sorted.test.member v (\pi_2 q) = true -> Reachable &u v &g) ->
+        (forall (v : &K), v \in \pi_1 q -> Reachable &u v &g) ->
         forall (v : &K), Menge.Sorted.test.member v (search &g q) = true -> Reachable &u v &g.
   {
     intros q IH visited listed v m.
@@ -2392,8 +2392,8 @@ Proof.
     (@WF.recursion (Product (List &K) (Menge.Sorted &K)) (Induced (<)%n0 (measure &g))
       (fun (q : Product (List &K) (Menge.Sorted &K)) .
         (forall (v : &K),
-          Menge.Sorted.test.member v (Product.second q) = true -> Reachable &u v &g) ->
-        (forall (v : &K), v \in Product.first q -> Reachable &u v &g) ->
+          Menge.Sorted.test.member v (\pi_2 q) = true -> Reachable &u v &g) ->
+        (forall (v : &K), v \in \pi_1 q -> Reachable &u v &g) ->
         forall (v : &K), Menge.Sorted.test.member v (search &g q) = true -> Reachable &u v &g)
       (WF.induced.preservation (<)%n0 (measure &g) Nat0_less_than_well_founded)
       &step &p).
@@ -2409,14 +2409,14 @@ Local Lemma completeness
       {O : Ordered lt} (g : Directed K)
       (p : Product (List K) (Menge.Sorted K)),
       (forall (w : K) (y : K),
-        Menge.Sorted.test.member w (Product.second p) = true -> Edge w y g ->
-        Menge.Sorted.test.member y (Product.second p) = true
-        \/ y \in Product.first p) ->
+        Menge.Sorted.test.member w (\pi_2 p) = true -> Edge w y g ->
+        Menge.Sorted.test.member y (\pi_2 p) = true
+        \/ y \in \pi_1 p) ->
       (forall (v : K),
-        Menge.Sorted.test.member v (Product.second p) = true ->
+        Menge.Sorted.test.member v (\pi_2 p) = true ->
         Menge.Sorted.test.member v (search g p) = true)
       /\ (forall (v : K),
-            v \in Product.first p -> Menge.Sorted.test.member v (search g p) = true)
+            v \in \pi_1 p -> Menge.Sorted.test.member v (search g p) = true)
       /\ (forall (w : K) (y : K),
             Menge.Sorted.test.member w (search g p) = true -> Edge w y g ->
             Menge.Sorted.test.member y (search g p) = true).
@@ -2427,27 +2427,27 @@ Proof.
         (forall (q' : Product (List &K) (Menge.Sorted &K)),
           Induced (<)%n0 (measure &g) q' q ->
           (forall (w : &K) (y : &K),
-            Menge.Sorted.test.member w (Product.second q') = true -> Edge w y &g ->
-            Menge.Sorted.test.member y (Product.second q') = true
-            \/ y \in Product.first q') ->
+            Menge.Sorted.test.member w (\pi_2 q') = true -> Edge w y &g ->
+            Menge.Sorted.test.member y (\pi_2 q') = true
+            \/ y \in \pi_1 q') ->
           (forall (v : &K),
-            Menge.Sorted.test.member v (Product.second q') = true ->
+            Menge.Sorted.test.member v (\pi_2 q') = true ->
             Menge.Sorted.test.member v (search &g q') = true)
           /\ (forall (v : &K),
-                v \in Product.first q'
+                v \in \pi_1 q'
                 -> Menge.Sorted.test.member v (search &g q') = true)
           /\ (forall (w : &K) (y : &K),
                 Menge.Sorted.test.member w (search &g q') = true -> Edge w y &g ->
                 Menge.Sorted.test.member y (search &g q') = true)) ->
         (forall (w : &K) (y : &K),
-          Menge.Sorted.test.member w (Product.second q) = true -> Edge w y &g ->
-          Menge.Sorted.test.member y (Product.second q) = true
-          \/ y \in Product.first q) ->
+          Menge.Sorted.test.member w (\pi_2 q) = true -> Edge w y &g ->
+          Menge.Sorted.test.member y (\pi_2 q) = true
+          \/ y \in \pi_1 q) ->
         (forall (v : &K),
-          Menge.Sorted.test.member v (Product.second q) = true ->
+          Menge.Sorted.test.member v (\pi_2 q) = true ->
           Menge.Sorted.test.member v (search &g q) = true)
         /\ (forall (v : &K),
-              v \in Product.first q
+              v \in \pi_1 q
               -> Menge.Sorted.test.member v (search &g q) = true)
         /\ (forall (w : &K) (y : &K),
               Menge.Sorted.test.member w (search &g q) = true -> Edge w y &g ->
@@ -2455,7 +2455,7 @@ Proof.
   {
     intros q IH closed.
     match &q with | introduction todo s end.
-    simpl Product.first, Product.second in &closed |- *.
+    simpl \pi_1, \pi_2 in &closed |- *.
     match &todo with | | x rest end.
     - leibniz (searching.ending &g &s) in |- *.
       divide et impera.
@@ -2560,14 +2560,14 @@ Proof.
     (@WF.recursion (Product (List &K) (Menge.Sorted &K)) (Induced (<)%n0 (measure &g))
       (fun (q : Product (List &K) (Menge.Sorted &K)) .
         (forall (w : &K) (y : &K),
-          Menge.Sorted.test.member w (Product.second q) = true -> Edge w y &g ->
-          Menge.Sorted.test.member y (Product.second q) = true
-          \/ y \in Product.first q) ->
+          Menge.Sorted.test.member w (\pi_2 q) = true -> Edge w y &g ->
+          Menge.Sorted.test.member y (\pi_2 q) = true
+          \/ y \in \pi_1 q) ->
         (forall (v : &K),
-          Menge.Sorted.test.member v (Product.second q) = true ->
+          Menge.Sorted.test.member v (\pi_2 q) = true ->
           Menge.Sorted.test.member v (search &g q) = true)
         /\ (forall (v : &K),
-              v \in Product.first q
+              v \in \pi_1 q
               -> Menge.Sorted.test.member v (search &g q) = true)
         /\ (forall (w : &K) (y : &K),
               Menge.Sorted.test.member w (search &g q) = true -> Edge w y &g ->
@@ -4047,7 +4047,7 @@ Local Lemma persistence
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
       {O : Ordered lt} (g : Directed K) (c : List (List K)) (N : List (List K))
       (T : Map.Sorted K (List K)) (v : K) (p : List K),
-      Map.Sorted.find v T = Some p -> Map.Sorted.find v (Product.second (admit g c N T)) = Some p.
+      Map.Sorted.find v T = Some p -> Map.Sorted.find v (\pi_2 (admit g c N T)) = Some p.
 Proof.
   intros K E lt O g c.
   match &c with | | q c' by IH end per List.induction.
@@ -4072,12 +4072,12 @@ Local Lemma keeping
       {O : Ordered lt} (g : Directed K) (c : List (List K)) (N : List (List K))
       (T : Map.Sorted K (List K)) (v : K),
       Map.Sorted.test.member v T = true ->
-      Map.Sorted.test.member v (Product.second (admit g c N T)) = true.
+      Map.Sorted.test.member v (\pi_2 (admit g c N T)) = true.
 Proof.
   intros K E lt O g c N T v h.
   match (modus aequans (layering.membership &v &T), &h) with | introduction p e end.
   ipso
-    (modus aequans (layering.membership &v (Product.second (admit &g &c &N &T))),
+    (modus aequans (layering.membership &v (\pi_2 (admit &g &c &N &T))),
       (Exists.introduction &p (layering.admitting.persistence &g &c &N &T &v &p &e))).
 Qed.
 
@@ -4086,7 +4086,7 @@ Local Lemma origin
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
       {O : Ordered lt} (g : Directed K) (c : List (List K)) (N : List (List K))
       (T : Map.Sorted K (List K)) (v : K) (p : List K),
-      Map.Sorted.find v (Product.second (admit g c N T)) = Some p ->
+      Map.Sorted.find v (\pi_2 (admit g c N T)) = Some p ->
       Map.Sorted.find v T = Some p
       \/ (p \in c /\ List.head p = Some v /\ Contains v g
           /\ Map.Sorted.test.member v T = false).
@@ -4183,12 +4183,12 @@ Local Lemma frontier
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
       {O : Ordered lt} (g : Directed K) (c : List (List K)) (N : List (List K))
       (T : Map.Sorted K (List K)) (q : List K),
-      q \in Product.first (admit g c N T) ->
+      q \in \pi_1 (admit g c N T) ->
       q \in N
       \/ (q \in c
           /\ forsome (v : K),
                 List.head q = Some v /\ Contains v g
-                /\ Map.Sorted.find v (Product.second (admit g c N T)) = Some q
+                /\ Map.Sorted.find v (\pi_2 (admit g c N T)) = Some q
                 /\ Map.Sorted.test.member v T = false).
 Proof.
   intros K E lt O g c.
@@ -4252,7 +4252,7 @@ Local Lemma coverage
       {O : Ordered lt} (g : Directed K) (c : List (List K)) (N : List (List K))
       (T : Map.Sorted K (List K)) (q : List K) (y : K),
       q \in c -> List.head q = Some y -> Contains y g ->
-      Map.Sorted.test.member y (Product.second (admit g c N T)) = true.
+      Map.Sorted.test.member y (\pi_2 (admit g c N T)) = true.
 Proof.
   intros K E lt O g c.
   match &c with | | q0 c' by IH end per List.induction.
@@ -4307,7 +4307,7 @@ Local Lemma retention
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
       {O : Ordered lt} (g : Directed K) (c : List (List K)) (N : List (List K))
       (T : Map.Sorted K (List K)) (q : List K),
-      q \in N -> q \in Product.first (admit g c N T).
+      q \in N -> q \in \pi_1 (admit g c N T).
 Proof.
   intros K E lt O g c.
   match &c with | | q0 c' by IH end per List.induction.
@@ -4331,8 +4331,8 @@ Local Lemma queue
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
       {O : Ordered lt} (g : Directed K) (c : List (List K)) (N : List (List K))
       (T : Map.Sorted K (List K)) (v : K) (p : List K),
-      Map.Sorted.find v (Product.second (admit g c N T)) = Some p ->
-      Map.Sorted.test.member v T = false -> p \in Product.first (admit g c N T).
+      Map.Sorted.find v (\pi_2 (admit g c N T)) = Some p ->
+      Map.Sorted.test.member v T = false -> p \in \pi_1 (admit g c N T).
 Proof.
   intros K E lt O g c.
   match &c with | | q0 c' by IH end per List.induction.
@@ -4469,7 +4469,7 @@ Local Lemma novelty
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
       {O : Ordered lt} (g : Directed K) (F : List (List K))
       (T : Map.Sorted K (List K)) (v : K) (p : List K),
-      Map.Sorted.find v (Product.second (admit g (candidates g F) List.Nil T)) = Some p ->
+      Map.Sorted.find v (\pi_2 (admit g (candidates g F) List.Nil T)) = Some p ->
       Map.Sorted.test.member v T = false ->
       forsome (q : List K),
         q \in F /\ p = (v :: q)%list
@@ -4501,7 +4501,7 @@ Local Lemma soundness
       {O : Ordered lt} (u : K) (g : Directed K) (F : List (List K))
       (T : Map.Sorted K (List K)) (j : Nat),
       Sound u g T -> Front F T (Nat0.Positive j) ->
-      Sound u g (Product.second (admit g (candidates g F) List.Nil T)).
+      Sound u g (\pi_2 (admit g (candidates g F) List.Nil T)).
 Proof.
   intros K E lt O u g F T j s f.
   simpl Sound in |- *.
@@ -4545,7 +4545,7 @@ Local Lemma leastness
       {O : Ordered lt} (u : K) (g : Directed K) (F : List (List K))
       (T : Map.Sorted K (List K)) (j : Nat),
       Least u g T -> Front F T (Nat0.Positive j) -> Near u g T (Nat0.Positive j) ->
-      Least u g (Product.second (admit g (candidates g F) List.Nil T)).
+      Least u g (\pi_2 (admit g (candidates g F) List.Nil T)).
 Proof.
   intros K E lt O u g F T j l f near.
   simpl Least in |- *.
@@ -4580,8 +4580,8 @@ Local Lemma front
       {O : Ordered lt} (g : Directed K) (F : List (List K))
       (T : Map.Sorted K (List K)) (j : Nat),
       Front F T (Nat0.Positive j) ->
-      Front (Product.first (admit g (candidates g F) List.Nil T))
-        (Product.second (admit g (candidates g F) List.Nil T)) (Nat0.Positive (Nat.Successor j)).
+      Front (\pi_1 (admit g (candidates g F) List.Nil T))
+        (\pi_2 (admit g (candidates g F) List.Nil T)) (Nat0.Positive (Nat.Successor j)).
 Proof.
   intros K E lt O g F T j f.
   simpl Front in |- *.
@@ -4611,7 +4611,7 @@ Local Lemma nearness
       {O : Ordered lt} (u : K) (g : Directed K) (F : List (List K))
       (T : Map.Sorted K (List K)) (j : Nat),
       Near u g T (Nat0.Positive j) -> Open g F T ->
-      Near u g (Product.second (admit g (candidates g F) List.Nil T))
+      Near u g (\pi_2 (admit g (candidates g F) List.Nil T))
         (Nat0.Positive (Nat.Successor j)).
 Proof.
   intros K E lt O u g F T j near open.
@@ -4647,8 +4647,8 @@ Local Lemma openness
       {O : Ordered lt} (g : Directed K) (F : List (List K))
       (T : Map.Sorted K (List K)),
       Open g F T ->
-      Open g (Product.first (admit g (candidates g F) List.Nil T))
-        (Product.second (admit g (candidates g F) List.Nil T)).
+      Open g (\pi_1 (admit g (candidates g F) List.Nil T))
+        (\pi_2 (admit g (candidates g F) List.Nil T)).
 Proof.
   intros K E lt O g F T open.
   simpl Open in |- *.
@@ -4682,8 +4682,8 @@ Local Lemma shrinkage
       {O : Ordered lt} (g : Directed K) (F : List (List K))
       (T : Map.Sorted K (List K)) (q : List K) (n : Nat0),
       Bounded (unreached g T) (Nat0.increment n) ->
-      q \in Product.first (admit g (candidates g F) List.Nil T) ->
-      Bounded (unreached g (Product.second (admit g (candidates g F) List.Nil T))) n.
+      q \in \pi_1 (admit g (candidates g F) List.Nil T) ->
+      Bounded (unreached g (\pi_2 (admit g (candidates g F) List.Nil T))) n.
 Proof.
   intros K E lt O g F T q n b inq.
   match (layering.admitting.frontier &g (candidates &g &F) List.Nil &T &q &inq)
@@ -4697,7 +4697,7 @@ Proof.
     lemma sub
       : forall (x : &K),
           Bool.negate
-            (Map.Sorted.test.member x (Product.second (admit &g (candidates &g &F) List.Nil &T)))
+            (Map.Sorted.test.member x (\pi_2 (admit &g (candidates &g &F) List.Nil &T)))
           = true ->
           Bool.negate (Map.Sorted.test.member x &T) = true.
     {
@@ -4719,12 +4719,12 @@ Proof.
     }
     lemma q'w
       : Bool.negate
-          (Map.Sorted.test.member &w (Product.second (admit &g (candidates &g &F) List.Nil &T)))
+          (Map.Sorted.test.member &w (\pi_2 (admit &g (candidates &g &F) List.Nil &T)))
         = false.
     {
       leibniz
         (modus aequans
-          (layering.membership &w (Product.second (admit &g (candidates &g &F) List.Nil &T))),
+          (layering.membership &w (\pi_2 (admit &g (candidates &g &F) List.Nil &T))),
           (Exists.introduction &q &fw))
         in |- *.
       quod idem est.
@@ -4733,7 +4733,7 @@ Proof.
       (layering.bounding.shrinking (fun (x : &K) . Bool.negate (Map.Sorted.test.member x &T))
         (fun (x : &K) .
           Bool.negate
-            (Map.Sorted.test.member x (Product.second (admit &g (candidates &g &F) List.Nil &T))))
+            (Map.Sorted.test.member x (\pi_2 (admit &g (candidates &g &F) List.Nil &T))))
         (vertices &g) &w &n &sub &inw &qw &q'w &b).
 Qed.
 
@@ -4757,7 +4757,7 @@ Local Lemma last
       {O : Ordered lt} (g : Directed K) (q : List K) (F : List (List K))
       (T : Map.Sorted K (List K)),
       layers g (Nat0.Positive Nat.One) (q :: F)%list T
-      = Product.second (admit g (candidates g (q :: F)%list) List.Nil T).
+      = \pi_2 (admit g (candidates g (q :: F)%list) List.Nil T).
 Proof.
   intros K E lt O g q F T.
   quod idem est.
@@ -4820,7 +4820,7 @@ Proof.
       let proof l' := layering.growth.leastness &u &g (&q0 :: &F')%list &T &j &l &f &near.
       let proof open' := layering.growth.openness &g (&q0 :: &F')%list &T &open.
       lemma closed
-        : Closed &g (Product.second (admit &g (candidates &g (&q0 :: &F')%list) List.Nil &T)).
+        : Closed &g (\pi_2 (admit &g (candidates &g (&q0 :: &F')%list) List.Nil &T)).
       {
         simpl Closed in |- *.
         intros v p y e e' cy.
@@ -4833,18 +4833,18 @@ Proof.
                 (&fuel &q0 (disjoin (refl &q0), _)) &inq.
           match (Bool.Law.dichotomy
                   (Map.Sorted.test.member &y
-                    (Product.second (admit &g (candidates &g (&q0 :: &F')%list) List.Nil &T))))
+                    (\pi_2 (admit &g (candidates &g (&q0 :: &F')%list) List.Nil &T))))
             with | t | nt end.
           + ipso &t.
           + lemma iny
               : &y \in unreached &g
-                  (Product.second (admit &g (candidates &g (&q0 :: &F')%list) List.Nil &T)).
+                  (\pi_2 (admit &g (candidates &g (&q0 :: &F')%list) List.Nil &T)).
             {
               simpl unreached in |- *.
               lemma kept
                 : Bool.negate
                     (Map.Sorted.test.member &y
-                      (Product.second (admit &g (candidates &g (&q0 :: &F')%list) List.Nil &T)))
+                      (\pi_2 (admit &g (candidates &g (&q0 :: &F')%list) List.Nil &T)))
                   = true.
               {
                 leibniz &nt in |- *.
@@ -4856,7 +4856,7 @@ Proof.
                     (fun (x : &K) .
                       Bool.negate
                         (Map.Sorted.test.member x
-                          (Product.second
+                          (\pi_2
                             (admit &g (candidates &g (&q0 :: &F')%list) List.Nil &T))))
                     &y (vertices &g)),
                   (conjoin (modus aequans (vertices.membership &y &g), &cy), &kept)).
@@ -4864,7 +4864,7 @@ Proof.
             ex
               (layering.bounding.emptiness
                 (unreached &g
-                  (Product.second (admit &g (candidates &g (&q0 :: &F')%list) List.Nil &T)))
+                  (\pi_2 (admit &g (candidates &g (&q0 :: &F')%list) List.Nil &T)))
                 &y &none &iny)
               quodlibet.
       }
@@ -4901,10 +4901,10 @@ Proof.
       let proof keep := layering.admitting.keeping &g (candidates &g (&q0 :: &F')%list) List.Nil &T.
       lemma fuel'
         : forall (q : List &K),
-            q \in Product.first (admit &g (candidates &g (&q0 :: &F')%list) List.Nil &T) ->
+            q \in \pi_1 (admit &g (candidates &g (&q0 :: &F')%list) List.Nil &T) ->
             Bounded
               (unreached &g
-                (Product.second (admit &g (candidates &g (&q0 :: &F')%list) List.Nil &T)))
+                (\pi_2 (admit &g (candidates &g (&q0 :: &F')%list) List.Nil &T)))
               (Nat0.Positive &p').
       {
         intros q inq.

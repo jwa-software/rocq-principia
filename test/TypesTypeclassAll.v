@@ -106,7 +106,7 @@ Proof.
         match &r with | a e end.
         simpl in &e.
         congru (fun (o : Option (Nat0 \Product Nat0)) .
-                  match o with | Some q => Product.second q | None => Nat0.Zero end), &e |- e'.
+                  match o with | Some q => \pi_2 q | None => Nat0.Zero end), &e |- e'.
         simpl in &e'.
         leibniz <- &e' in |- *.
         ipso &zero.
@@ -120,7 +120,7 @@ Proof.
         match &r with | a e end.
         simpl in &e.
         congru (fun (o : Option (Nat0 \Product Nat0)) .
-                  match o with | Some q => Product.second q | None => Nat0.Zero end), &e |- e'.
+                  match o with | Some q => \pi_2 q | None => Nat0.Zero end), &e |- e'.
         simpl in &e'.
         leibniz <- &e' in |- *.
         ipso &IH.
@@ -192,3 +192,101 @@ Example types_typeclass_all_delivers_iterator_folding_fuel_resumption
         | (z' \product (Some s')) => Iterator.fold f z' s'
         end
   := @Iterator.Law.folding.fuel.resumption.
+
+Example types_typeclass_all_delivers_hash_classes
+  : forall (A : Type) (S : Type) (Code : Type), Hash A -> Hasher S Code -> A -> Code
+  := fun (A : Type) (S : Type) (Code : Type) (X : Hash A) (H : Hasher S Code) .
+       Hash.digest S.
+
+Example types_typeclass_all_computes_hash_bool
+  : Hash.digest Hasher.Polynomial true = 1000004%nat0_fast_decimal
+  := Identity.reflexivity _.
+
+Example types_typeclass_all_computes_hash_product
+  : Hash.digest Hasher.Polynomial (true \product 3%n0) = 11010297038195748907%nat0_fast_decimal
+  := Identity.reflexivity _.
+
+Example types_typeclass_all_computes_hash_option
+  : Hash.digest Hasher.Polynomial (Some false) = 1000007000012%nat0_fast_decimal
+  := Identity.reflexivity _.
+
+Example types_typeclass_all_delivers_hash_digest_congruence
+  : forall (A : Type) (S : Type) (Code : Type) (X : Hash A) (H : Hasher S Code) (a : A) (b : A),
+      a = b -> Hash.digest S a = Hash.digest S b
+  := fun (A : Type) (S : Type) (Code : Type) (X : Hash A) (H : Hasher S Code) .
+       Hash.Law.digest.congruence S.
+
+Example types_typeclass_all_delivers_hash_digest_separation
+  : forall (A : Type) (S : Type) (Code : Type) (X : Hash A) (H : Hasher S Code) (a : A) (b : A),
+      ~ (Hash.digest S a = Hash.digest S b) -> ~ (a = b)
+  := fun (A : Type) (S : Type) (Code : Type) (X : Hash A) (H : Hasher S Code) .
+       Hash.Law.digest.separation S.
+
+Example types_typeclass_all_delivers_hasher_polynomial_absorb_specification
+  : forall (b : Bool) (h : Nat0.Fast),
+      Hasher.Polynomial.hasher.absorb b (Hasher.Polynomial.introduction h)
+      = Hasher.Polynomial.introduction
+          ((h * Hasher.Polynomial.radix + Hasher.Polynomial.digit b) %. Hasher.Polynomial.modulus)%nat0_fast
+  := Hasher.Polynomial.Law.absorbing.specification.
+
+Example types_typeclass_all_computes_hash_bool_octet
+  : Hash.digest Hasher.Polynomial.Octet true = 1000006%nat0_fast_decimal
+  := Identity.reflexivity _.
+
+Example types_typeclass_all_delivers_hasher_polynomial_octet_absorb_completion
+  : forall (b : Bool) (h : Nat0.Fast) (buffer : Nat0.Fast),
+      Nat0.Fast.test.bit (Nat0.Fast.append.bit b buffer) 1000%nat0_fast = true
+      -> Hasher.Polynomial.Octet.hasher.absorb b (Hasher.Polynomial.Octet.introduction h buffer)
+         = Hasher.Polynomial.Octet.introduction
+             ((h * Hasher.Polynomial.radix + (Nat0.Fast.append.bit b buffer %. 100000000%nat_fast))
+                %. Hasher.Polynomial.modulus)%nat0_fast
+             1%nat0_fast
+  := Hasher.Polynomial.Octet.Law.absorbing.completion.
+
+Example types_typeclass_all_delivers_hasher_polynomial_octet_absorb_accumulation
+  : forall (b : Bool) (h : Nat0.Fast) (buffer : Nat0.Fast),
+      Nat0.Fast.test.bit (Nat0.Fast.append.bit b buffer) 1000%nat0_fast = false
+      -> Hasher.Polynomial.Octet.hasher.absorb b (Hasher.Polynomial.Octet.introduction h buffer)
+         = Hasher.Polynomial.Octet.introduction h (Nat0.Fast.append.bit b buffer)
+  := Hasher.Polynomial.Octet.Law.absorbing.accumulation.
+
+Example types_typeclass_all_delivers_hasher_polynomial_octet_squeeze_boundedness
+  : forall (p : Hasher.Polynomial.Octet),
+      (Hasher.Polynomial.Octet.hasher.squeeze p < Nat0.Fast.Positive Hasher.Polynomial.modulus)%nat0_fast
+  := Hasher.Polynomial.Octet.Law.squeezing.boundedness.
+
+Example types_typeclass_all_delivers_hasher_polynomial_squeeze_boundedness
+  : forall (p : Hasher.Polynomial),
+      (Hasher.Polynomial.hasher.squeeze p < Nat0.Fast.Positive Hasher.Polynomial.modulus)%nat0_fast
+  := Hasher.Polynomial.Law.squeezing.boundedness.
+
+Example types_typeclass_all_computes_hash_bool_mersenne
+  : Hash.digest Hasher.Polynomial.Mersenne true = 1000004%nat0_fast_decimal
+  := Identity.reflexivity _.
+
+Example types_typeclass_all_computes_hash_bool_mersenne_octet
+  : Hash.digest Hasher.Polynomial.Mersenne.Octet true = 1000006%nat0_fast_decimal
+  := Identity.reflexivity _.
+
+Example types_typeclass_all_computes_hash_product_mersenne
+  : Hash.digest Hasher.Polynomial.Mersenne (true \product 3%n0) = 1786925435028781031%nat0_fast_decimal
+  := Identity.reflexivity _.
+
+Example types_typeclass_all_delivers_hasher_polynomial_prime_reduction_specification
+  : forall (n : Nat0.Fast),
+      Hasher.Polynomial.Prime.reduce n = (n %. Hasher.Polynomial.Prime.modulus)%nat0_fast
+  := Hasher.Polynomial.Prime.Law.reduction.specification.
+
+Example types_typeclass_all_delivers_hasher_polynomial_mersenne_absorb_specification
+  : forall (b : Bool) (h : Nat0.Fast),
+      Hasher.Polynomial.Mersenne.hasher.absorb b (Hasher.Polynomial.Mersenne.introduction h)
+      = Hasher.Polynomial.Mersenne.introduction
+          ((h * Hasher.Polynomial.Mersenne.radix + Hasher.Polynomial.Mersenne.digit b)
+             %. Hasher.Polynomial.Mersenne.modulus)%nat0_fast
+  := Hasher.Polynomial.Mersenne.Law.absorbing.specification.
+
+Example types_typeclass_all_delivers_hasher_polynomial_mersenne_squeeze_boundedness
+  : forall (p : Hasher.Polynomial.Mersenne),
+      (Hasher.Polynomial.Mersenne.hasher.squeeze p
+       < Nat0.Fast.Positive Hasher.Polynomial.Mersenne.modulus)%nat0_fast
+  := Hasher.Polynomial.Mersenne.Law.squeezing.boundedness.

@@ -23,6 +23,8 @@ From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Hash.
+From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Ordered.
 
 Import Nat.Fast.Bits.
@@ -184,10 +186,26 @@ Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
 
 Local Open Scope principia_u8_scope.
 
+Module hash. (* U8.hash *)
+
+(* [x] read into a hasher as the bits of its word, by [Byte.hash.absorb]. *)
+(* U8.hash.absorb *)
+(* [forall {S : Type} {Code : Type}, Hasher S Code -> U8 -> S -> S] *)
+Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (x : U8) (s : S) .
+  match x with
+  | introduction w => Byte.hash.absorb w s
+  end.
+
+End hash. (* U8.hash *)
+
 Instance U8_comparable
   : Comparable U8 :=
   {| Comparable.equal_to   := equal_to
    ; Comparable.reflection := U8.Law.equality.reflection |}.
+
+Instance U8_hash
+  : Hash U8 :=
+  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
 
 Instance U8_ordered
   : Ordered (<) :=
@@ -218,6 +236,7 @@ Coercion U8.convert.into.nat0.fast : U8 >-> Nat0.Fast.
 Add Printing Coercion U8.convert.into.nat0.fast.
 
 Existing Instance U8.U8_comparable.
+Existing Instance U8.U8_hash.
 Existing Instance U8.U8_ordered.
 
 Instance U8_add_monoid

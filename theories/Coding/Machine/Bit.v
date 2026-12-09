@@ -18,6 +18,8 @@ From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Hash.
+From Principia Require Import Types.Typeclass.Hasher.
 
 Local Unset Elimination Schemes.
 
@@ -182,6 +184,19 @@ Definition equal_to := fun (b1 : Bit) (b2 : Bit) .
   | One,  One  => true
   | _,    _    => false
   end.
+
+Module hash. (* Bit.hash *)
+
+(* [b] read into a hasher as one bit: [Zero] as [false], [One] as [true]. *)
+(* Bit.hash.absorb *)
+(* [forall {S : Type} {Code : Type}, Hasher S Code -> Bit -> S -> S] *)
+Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (b : Bit) (s : S) .
+  match b with
+  | Zero => Hasher.absorb false s
+  | One  => Hasher.absorb true s
+  end.
+
+End hash. (* Bit.hash *)
 
 Local Open Scope principia_bit_scope.
 
@@ -881,11 +896,16 @@ Instance Bit_comparable
   {| Comparable.equal_to := equal_to
    ; Comparable.reflection := Bit.Law.equality.reflection |}.
 
+Instance Bit_hash
+  : Hash T :=
+  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
+
 End Bit. (* Bit *)
 
 Abbreviation Bit := Bit.T.
 
 Existing Instance Bit.Bit_comparable.
+Existing Instance Bit.Bit_hash.
 
 Export (notations) Bit.
 

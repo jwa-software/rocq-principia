@@ -19,6 +19,8 @@ From Principia Require Import Types.Literal.Literal.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Hash.
+From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Ordered.
@@ -428,6 +430,16 @@ Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
 (* [Utf8 -> Utf8 -> Bool] *)
 Definition equal_to := fun (x : Utf8) (y : Utf8) .
   Comparable.equal_to (convert.into.u32 x) (convert.into.u32 y).
+
+Module hash. (* Utf8.hash *)
+
+(* [x] read into a hasher as its code point, by [U32.hash.absorb]. *)
+(* Utf8.hash.absorb *)
+(* [forall {S : Type} {Code : Type}, Hasher S Code -> Utf8 -> S -> S] *)
+Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (x : Utf8) (s : S) .
+  U32.hash.absorb (convert.into.u32 x) s.
+
+End hash. (* Utf8.hash *)
 
 (* Utf8.less_than *)
 (* [Utf8 -> Utf8 -> Bool] *)
@@ -1074,6 +1086,10 @@ Instance Utf8_comparable
   {| Comparable.equal_to   := equal_to
    ; Comparable.reflection := equality.reflection |}.
 
+Instance Utf8_hash
+  : Hash Utf8 :=
+  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
+
 Instance Utf8_ordered
   : Ordered (<) :=
   {| Ordered.less_than     := less_than
@@ -1703,6 +1719,18 @@ Definition substring := fun (s : String) (start : Nat0.Fast) (len : Nat0.Fast) .
 (* [String -> String -> Bool] *)
 Definition equal_to := fun (s : String) (t : String) .
   Comparable.equal_to (convert.into.list s) (convert.into.list t).
+
+Module hash. (* Utf8.String.hash *)
+
+(* [s] read into a hasher as the list of its characters, each by
+ * [Utf8.hash.absorb].
+ *)
+(* Utf8.String.hash.absorb *)
+(* [forall {S : Type} {Code : Type}, Hasher S Code -> String -> S -> S] *)
+Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (t : String) (s : S) .
+  List.hash.absorb Utf8.hash.absorb (convert.into.list t) s.
+
+End hash. (* Utf8.String.hash *)
 
 (* Utf8.String.less_than *)
 (* [String -> String -> Bool] *)
@@ -2430,6 +2458,10 @@ Instance Utf8_String_comparable
   {| Comparable.equal_to   := equal_to
    ; Comparable.reflection := Utf8.String.Law.equality.reflection |}.
 
+Instance Utf8_String_hash
+  : Hash String :=
+  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
+
 Instance Utf8_String_ordered
   : Ordered LessThan :=
   {| Ordered.less_than     := less_than
@@ -2457,6 +2489,7 @@ String Notation Utf8 Utf8.convert.from.literal.bytes Utf8.convert.into.literal.b
 Bind Scope principia_utf8_scope with Utf8.
 
 Existing Instance Utf8.Utf8_comparable.
+Existing Instance Utf8.Utf8_hash.
 Existing Instance Utf8.Utf8_ordered.
 
 
@@ -2471,6 +2504,7 @@ String Notation Utf8.String Utf8.String.convert.from.literal.bytes Utf8.String.c
 Bind Scope principia_utf8_string_scope with Utf8.String.
 
 Existing Instance Utf8.String.Utf8_String_comparable.
+Existing Instance Utf8.String.Utf8_String_hash.
 Existing Instance Utf8.String.Utf8_String_ordered.
 
 Existing Instance Utf8.String.Utf8_String_iterable.

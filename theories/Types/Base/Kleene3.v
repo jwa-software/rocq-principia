@@ -8,6 +8,8 @@ From Principia Require Import Relation.Order.
 From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Former.Option.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Hash.
+From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
@@ -109,6 +111,22 @@ Definition equal_to := fun (v1 : Kleene3) (v2 : Kleene3) .
   | false,   false   => Bool.true
   | _,       _       => Bool.false
   end.
+
+Module hash. (* Kleene3.hash *)
+
+(* [v] read into a hasher as two bits: [true] as 00, [unknown] as 01 and
+ * [false] as 10.
+ *)
+(* Kleene3.hash.absorb *)
+(* [forall {S : Type} {Code : Type}, Hasher S Code -> Kleene3 -> S -> S] *)
+Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (v : Kleene3) (s : S) .
+  match v with
+  | true    => Hasher.absorb Bool.false (Hasher.absorb Bool.false s)
+  | unknown => Hasher.absorb Bool.true (Hasher.absorb Bool.false s)
+  | false   => Hasher.absorb Bool.false (Hasher.absorb Bool.true s)
+  end.
+
+End hash. (* Kleene3.hash *)
 
 (* Whether [v1] is below [v2] in the truth order, [false] below [unknown] below [true]. *)
 (* Kleene3.less_than *)
@@ -576,6 +594,10 @@ Instance Kleene3_comparable
   {| Comparable.equal_to   := Kleene3.equal_to
    ; Comparable.reflection := Kleene3.Law.equality.reflection |}.
 
+Instance Kleene3_hash
+  : Hash Kleene3 :=
+  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
+
 Instance Kleene3_ordered
   : Ordered (<) :=
   {| Ordered.less_than     := Kleene3.less_than
@@ -591,6 +613,7 @@ Abbreviation Kleene3 := Kleene3.T.
 Export (notations) Kleene3.
 
 Existing Instance Kleene3.Kleene3_comparable.
+Existing Instance Kleene3.Kleene3_hash.
 Existing Instance Kleene3.Kleene3_ordered.
 
 Instance Kleene3_information_partial_order

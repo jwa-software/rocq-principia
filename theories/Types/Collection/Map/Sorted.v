@@ -43,7 +43,7 @@ Inductive T (K : Type) {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
   : Type :=
   | introduction
       : forall (t : Tree.Avl (Product K V)),
-          Assert (Tree.Avl.test.valid (Tree.Avl.map Product.first t)) -> T K V.
+          Assert (Tree.Avl.test.valid (Tree.Avl.map \pi_1 t)) -> T K V.
 
 Arguments introduction {K} {E} {lt} {O} {V} t p.
 
@@ -68,7 +68,7 @@ Fixpoint insert {K : Type} {V : Type} {E : Comparable K} {lt : K -> K -> Prop} {
   match t with
   | Tree.Avl.Leaf         => Tree.Avl.node Tree.Avl.Leaf (k \product v) Tree.Avl.Leaf
   | Tree.Avl.Node l b r h =>
-      match Ordered.compare k (Product.first b) with
+      match Ordered.compare k (\pi_1 b) with
       | Comparison.Less    => Tree.Avl.balance (insert k v l) b r
       | Comparison.Equal   => Tree.Avl.Node l (k \product v) r h
       | Comparison.Greater => Tree.Avl.balance l b (insert k v r)
@@ -88,7 +88,7 @@ Fixpoint remove {K : Type} {V : Type} {E : Comparable K} {lt : K -> K -> Prop} {
   match t with
   | Tree.Avl.Leaf         => Tree.Avl.Leaf
   | Tree.Avl.Node l b r _ =>
-      match Ordered.compare k (Product.first b) with
+      match Ordered.compare k (\pi_1 b) with
       | Comparison.Less    => Tree.Avl.balance (remove k l) b r
       | Comparison.Equal   => Tree.Avl.join l r
       | Comparison.Greater => Tree.Avl.balance l b (remove k r)
@@ -105,9 +105,9 @@ Fixpoint find {K : Type} {V : Type} {E : Comparable K} {lt : K -> K -> Prop} {O 
   match t with
   | Tree.Avl.Leaf         => None
   | Tree.Avl.Node l b r _ =>
-      match Ordered.compare k (Product.first b) with
+      match Ordered.compare k (\pi_1 b) with
       | Comparison.Less    => find k l
-      | Comparison.Equal   => Some (Product.second b)
+      | Comparison.Equal   => Some (\pi_2 b)
       | Comparison.Greater => find k r
       end
   end.
@@ -126,25 +126,25 @@ Definition restrict
   let above :=
     match Interval.inferior i with
     | Interval.Endpoint.Closed a        =>
-        match Tree.Avl.split Product.first a t with
+        match Tree.Avl.split \pi_1 a t with
         | _ \product (None \product s)     => s
         | _ \product ((Some q) \product s) =>
-            insert (Product.first q) (Product.second q) s
+            insert (\pi_1 q) (\pi_2 q) s
         end
     | Interval.Endpoint.Open (Finite a) =>
-        Product.second (Product.second (Tree.Avl.split Product.first a t))
+        \pi_2 (\pi_2 (Tree.Avl.split \pi_1 a t))
     | Interval.Endpoint.Open -inf       => t
     | Interval.Endpoint.Open +inf       => Tree.Avl.Leaf
     end in
   match Interval.superior i with
   | Interval.Endpoint.Closed c        =>
-      match Tree.Avl.split Product.first c above with
+      match Tree.Avl.split \pi_1 c above with
       | s \product (None \product _)     => s
       | s \product ((Some q) \product _) =>
-          insert (Product.first q) (Product.second q) s
+          insert (\pi_1 q) (\pi_2 q) s
       end
   | Interval.Endpoint.Open (Finite c) =>
-      Product.first (Tree.Avl.split Product.first c above)
+      \pi_1 (Tree.Avl.split \pi_1 c above)
   | Interval.Endpoint.Open -inf       => Tree.Avl.Leaf
   | Interval.Endpoint.Open +inf       => above
   end.
@@ -167,29 +167,29 @@ Module insertion. (* Map.Sorted.Law.tree.insertion *)
 Theorem projection
   : forall {K : Type} {V : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (k : K) (v : V) (t : Tree.Avl (Product K V)),
-        Tree.Avl.map Product.first (insert k v t) = Tree.Avl.insert k (Tree.Avl.map Product.first t).
+        Tree.Avl.map \pi_1 (insert k v t) = Tree.Avl.insert k (Tree.Avl.map \pi_1 t).
 Proof.
   intros K V E lt O k v t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per Tree.Avl.induction.
   - simpl insert in |- *.
     leibniz
       (Tree.Avl.Law.mapping.commutation.construction
-        Product.first Tree.Avl.Leaf (&k \product &v) Tree.Avl.Leaf)
+        \pi_1 Tree.Avl.Leaf (&k \product &v) Tree.Avl.Leaf)
       in |- *.
     quod idem est.
   - simpl in |- *.
-    match (Ordered.compare &k (Product.first &b)) with | Less | Equal | Greater end |- c.
+    match (Ordered.compare &k (\pi_1 &b)) with | Less | Equal | Greater end |- c.
     + leibniz
-        (Tree.Avl.Law.mapping.commutation.balancing Product.first (insert &k &v &l) &b &r), &IHl
+        (Tree.Avl.Law.mapping.commutation.balancing \pi_1 (insert &k &v &l) &b &r), &IHl
         in |- *.
       quod idem est.
     + let proof e
-        := modus aequans (Ordered.Law.comparison.equality.specification &k (Product.first &b)), &c.
+        := modus aequans (Ordered.Law.comparison.equality.specification &k (\pi_1 &b)), &c.
       simpl in |- *.
       leibniz &e in |- *.
       quod idem est.
     + leibniz
-        (Tree.Avl.Law.mapping.commutation.balancing Product.first &l &b (insert &k &v &r)), &IHr
+        (Tree.Avl.Law.mapping.commutation.balancing \pi_1 &l &b (insert &k &v &r)), &IHr
         in |- *.
       quod idem est.
 Qed.
@@ -198,22 +198,22 @@ Qed.
 Theorem validity
   : forall {K : Type} {V : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (k : K) (v : V) (t : Tree.Avl (Product K V)),
-        Assert (Tree.Avl.test.valid (Tree.Avl.map Product.first t)) ->
-        Assert (Tree.Avl.test.valid (Tree.Avl.map Product.first (insert k v t))).
+        Assert (Tree.Avl.test.valid (Tree.Avl.map \pi_1 t)) ->
+        Assert (Tree.Avl.test.valid (Tree.Avl.map \pi_1 (insert k v t))).
 Proof.
   intros K V E lt O k v t p.
   leibniz (tree.insertion.projection &k &v &t) in |- *.
   let proof parts
     := Biconditional.Law.forward.elimination
-        (Tree.Avl.Law.validity.reflection (Tree.Avl.map Product.first &t)) &p.
+        (Tree.Avl.Law.validity.reflection (Tree.Avl.map \pi_1 &t)) &p.
   match &parts with | m rest end.
   match &rest with | b o end.
   let proof facto
     := Biconditional.Law.backward.elimination
-        (Tree.Avl.Law.validity.reflection (Tree.Avl.insert &k (Tree.Avl.map Product.first &t)))
-        (conjoin (Tree.Avl.Law.insertion.preservation.measurement &k (Tree.Avl.map Product.first &t) &m),
-          (conjoin (Tree.Avl.Law.insertion.preservation.balance &k (Tree.Avl.map Product.first &t) &m &b),
-            (Tree.Avl.Law.insertion.preservation.order &k (Tree.Avl.map Product.first &t) &o))).
+        (Tree.Avl.Law.validity.reflection (Tree.Avl.insert &k (Tree.Avl.map \pi_1 &t)))
+        (conjoin (Tree.Avl.Law.insertion.preservation.measurement &k (Tree.Avl.map \pi_1 &t) &m),
+          (conjoin (Tree.Avl.Law.insertion.preservation.balance &k (Tree.Avl.map \pi_1 &t) &m &b),
+            (Tree.Avl.Law.insertion.preservation.order &k (Tree.Avl.map \pi_1 &t) &o))).
   ipso facto.
 Qed.
 
@@ -224,10 +224,10 @@ Qed.
 Theorem membership
   : forall {K : Type} {V : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (k : K) (v : V) (t : Tree.Avl (Product K V)) (p : Product K V),
-        Tree.Avl.Ordered lt (Tree.Avl.map Product.first t) ->
+        Tree.Avl.Ordered lt (Tree.Avl.map \pi_1 t) ->
         (Tree.Binary.Contains p (Tree.Avl.convert.into.tree (insert k v t))
           <-> p = (k \product v)
-              \/ (Tree.Binary.Contains p (Tree.Avl.convert.into.tree t) /\ ~ (Product.first p = k))).
+              \/ (Tree.Binary.Contains p (Tree.Avl.convert.into.tree t) /\ ~ (\pi_1 p = k))).
 Proof.
   intros K V E lt O k v t p.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per Tree.Avl.induction.
@@ -276,7 +276,7 @@ Proof.
         --
           match &y' with | eb | cr end.
           ++
-            lemma ne : ~ (Product.first &p = &k).
+            lemma ne : ~ (\pi_1 &p = &k).
             {
               intro e.
               leibniz &eb in &e.
@@ -286,12 +286,12 @@ Proof.
             }
             ipso (disjoin _, (conjoin (disjoin _, (disjoin &eb, _)), &ne)).
           ++
-            lemma ne : ~ (Product.first &p = &k).
+            lemma ne : ~ (\pi_1 &p = &k).
             {
               intro e.
               let proof ka
-                := &above (Product.first &p)
-                    (Tree.Avl.Law.mapping.preservation.membership Product.first &p &r &cr).
+                := &above (\pi_1 &p)
+                    (Tree.Avl.Law.mapping.preservation.membership \pi_1 &p &r &cr).
               leibniz &e in &ka.
               ex (Order.Partial.Strict.Law.asymmetry &k &bk &lk &ka) quodlibet.
             }
@@ -315,12 +315,12 @@ Proof.
       * intro x.
         match &x with | cl | x' end.
         --
-          lemma ne : ~ (Product.first &p = &k).
+          lemma ne : ~ (\pi_1 &p = &k).
           {
             intro e.
             let proof kl
-              := &below (Product.first &p)
-                  (Tree.Avl.Law.mapping.preservation.membership Product.first &p &l &cl).
+              := &below (\pi_1 &p)
+                  (Tree.Avl.Law.mapping.preservation.membership \pi_1 &p &l &cl).
             leibniz &e in &kl.
             ex (Ordered.irreflexivity &k &kl) quodlibet.
           }
@@ -329,12 +329,12 @@ Proof.
           match &x' with | e | cr end.
           ++ disj &e, _.
           ++
-            lemma ne : ~ (Product.first &p = &k).
+            lemma ne : ~ (\pi_1 &p = &k).
             {
               intro e.
               let proof ka
-                := &above (Product.first &p)
-                    (Tree.Avl.Law.mapping.preservation.membership Product.first &p &r &cr).
+                := &above (\pi_1 &p)
+                    (Tree.Avl.Law.mapping.preservation.membership \pi_1 &p &r &cr).
               leibniz &e in &ka.
               ex (Ordered.irreflexivity &k &ka) quodlibet.
             }
@@ -348,7 +348,7 @@ Proof.
           ++ disj &cl, _.
           ++
             match &d' with | eb | cr end.
-            ** ex (&ne (congru Product.first, &eb)) quodlibet.
+            ** ex (&ne (congru \pi_1, &eb)) quodlibet.
             ** ipso (disjoin _, (disjoin _, &cr)).
     + let proof gk
         := modus aequans (Ordered.Law.comparison.strict.transposition.specification &k &bk), &c.
@@ -362,12 +362,12 @@ Proof.
         modus aequans &bm, &x |- y.
         match &y with | cl | y' end.
         --
-          lemma ne : ~ (Product.first &p = &k).
+          lemma ne : ~ (\pi_1 &p = &k).
           {
             intro e.
             let proof kl
-              := &below (Product.first &p)
-                  (Tree.Avl.Law.mapping.preservation.membership Product.first &p &l &cl).
+              := &below (\pi_1 &p)
+                  (Tree.Avl.Law.mapping.preservation.membership \pi_1 &p &l &cl).
             leibniz &e in &kl.
             ex (Order.Partial.Strict.Law.asymmetry &bk &k &gk &kl) quodlibet.
           }
@@ -375,7 +375,7 @@ Proof.
         --
           match &y' with | eb | ci end.
           ++
-            lemma ne : ~ (Product.first &p = &k).
+            lemma ne : ~ (\pi_1 &p = &k).
             {
               intro e.
               leibniz &eb in &e.
@@ -416,20 +416,20 @@ Module removal. (* Map.Sorted.Law.tree.removal *)
 Theorem projection
   : forall {K : Type} {V : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (k : K)
       (t : Tree.Avl (Product K V)),
-      Tree.Avl.map Product.first (remove k t) = Tree.Avl.remove k (Tree.Avl.map Product.first t).
+      Tree.Avl.map \pi_1 (remove k t) = Tree.Avl.remove k (Tree.Avl.map \pi_1 t).
 Proof.
   intros K V E lt O k t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per Tree.Avl.induction;
     try? [quod idem est].
   simpl in |- *.
-  match (Ordered.compare &k (Product.first &b)) with | Less | Equal | Greater end.
+  match (Ordered.compare &k (\pi_1 &b)) with | Less | Equal | Greater end.
   - leibniz
-      (Tree.Avl.Law.mapping.commutation.balancing Product.first (remove &k &l) &b &r), &IHl
+      (Tree.Avl.Law.mapping.commutation.balancing \pi_1 (remove &k &l) &b &r), &IHl
       in |- *.
     quod idem est.
-  - ipso (Tree.Avl.Law.mapping.commutation.joining Product.first &l &r).
+  - ipso (Tree.Avl.Law.mapping.commutation.joining \pi_1 &l &r).
   - leibniz
-      (Tree.Avl.Law.mapping.commutation.balancing Product.first &l &b (remove &k &r)), &IHr
+      (Tree.Avl.Law.mapping.commutation.balancing \pi_1 &l &b (remove &k &r)), &IHr
       in |- *.
     quod idem est.
 Qed.
@@ -438,22 +438,22 @@ Qed.
 Theorem validity
   : forall {K : Type} {V : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (k : K) (t : Tree.Avl (Product K V)),
-        Assert (Tree.Avl.test.valid (Tree.Avl.map Product.first t)) ->
-        Assert (Tree.Avl.test.valid (Tree.Avl.map Product.first (remove k t))).
+        Assert (Tree.Avl.test.valid (Tree.Avl.map \pi_1 t)) ->
+        Assert (Tree.Avl.test.valid (Tree.Avl.map \pi_1 (remove k t))).
 Proof.
   intros K V E lt O k t p.
   leibniz (tree.removal.projection &k &t) in |- *.
   let proof parts
     := Biconditional.Law.forward.elimination
-        (Tree.Avl.Law.validity.reflection (Tree.Avl.map Product.first &t)) &p.
+        (Tree.Avl.Law.validity.reflection (Tree.Avl.map \pi_1 &t)) &p.
   match &parts with | m rest end.
   match &rest with | b o end.
   let proof facto
     := Biconditional.Law.backward.elimination
-        (Tree.Avl.Law.validity.reflection (Tree.Avl.remove &k (Tree.Avl.map Product.first &t)))
-        (conjoin (Tree.Avl.Law.removal.preservation.measurement &k (Tree.Avl.map Product.first &t) &m),
-          (conjoin (Tree.Avl.Law.removal.preservation.balance &k (Tree.Avl.map Product.first &t) &m &b),
-            (Tree.Avl.Law.removal.preservation.order &k (Tree.Avl.map Product.first &t) &o))).
+        (Tree.Avl.Law.validity.reflection (Tree.Avl.remove &k (Tree.Avl.map \pi_1 &t)))
+        (conjoin (Tree.Avl.Law.removal.preservation.measurement &k (Tree.Avl.map \pi_1 &t) &m),
+          (conjoin (Tree.Avl.Law.removal.preservation.balance &k (Tree.Avl.map \pi_1 &t) &m &b),
+            (Tree.Avl.Law.removal.preservation.order &k (Tree.Avl.map \pi_1 &t) &o))).
   ipso facto.
 Qed.
 
@@ -464,9 +464,9 @@ Qed.
 Theorem membership
   : forall {K : Type} {V : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (k : K) (t : Tree.Avl (Product K V)) (p : Product K V),
-        Tree.Avl.Ordered lt (Tree.Avl.map Product.first t) ->
+        Tree.Avl.Ordered lt (Tree.Avl.map \pi_1 t) ->
         (Tree.Binary.Contains p (Tree.Avl.convert.into.tree (remove k t))
-          <-> Tree.Binary.Contains p (Tree.Avl.convert.into.tree t) /\ ~ (Product.first p = k)).
+          <-> Tree.Binary.Contains p (Tree.Avl.convert.into.tree t) /\ ~ (\pi_1 p = k)).
 Proof.
   intros K V E lt O k t p.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per Tree.Avl.induction.
@@ -506,7 +506,7 @@ Proof.
         --
           match &y' with | eb | cr end.
           ++
-            lemma ne : ~ (Product.first &p = &k).
+            lemma ne : ~ (\pi_1 &p = &k).
             {
               intro e.
               leibniz &eb in &e.
@@ -516,12 +516,12 @@ Proof.
             }
             ipso (conjoin (disjoin _, (disjoin &eb, _)), &ne).
           ++
-            lemma ne : ~ (Product.first &p = &k).
+            lemma ne : ~ (\pi_1 &p = &k).
             {
               intro e.
               let proof ka
-                := &above (Product.first &p)
-                    (Tree.Avl.Law.mapping.preservation.membership Product.first &p &r &cr).
+                := &above (\pi_1 &p)
+                    (Tree.Avl.Law.mapping.preservation.membership \pi_1 &p &r &cr).
               leibniz &e in &ka.
               ex (Order.Partial.Strict.Law.asymmetry &k &bk &lk &ka) quodlibet.
             }
@@ -541,23 +541,23 @@ Proof.
         modus aequans &jm, &x |- y.
         match &y with | cl | cr end.
         --
-          lemma ne : ~ (Product.first &p = &k).
+          lemma ne : ~ (\pi_1 &p = &k).
           {
             intro e.
             let proof kl
-              := &below (Product.first &p)
-                  (Tree.Avl.Law.mapping.preservation.membership Product.first &p &l &cl).
+              := &below (\pi_1 &p)
+                  (Tree.Avl.Law.mapping.preservation.membership \pi_1 &p &l &cl).
             leibniz &e in &kl.
             ex (Ordered.irreflexivity &k &kl) quodlibet.
           }
           ipso (conjoin (disjoin &cl, _), &ne).
         --
-          lemma ne : ~ (Product.first &p = &k).
+          lemma ne : ~ (\pi_1 &p = &k).
           {
             intro e.
             let proof ka
-              := &above (Product.first &p)
-                  (Tree.Avl.Law.mapping.preservation.membership Product.first &p &r &cr).
+              := &above (\pi_1 &p)
+                  (Tree.Avl.Law.mapping.preservation.membership \pi_1 &p &r &cr).
             leibniz &e in &ka.
             ex (Ordered.irreflexivity &k &ka) quodlibet.
           }
@@ -568,7 +568,7 @@ Proof.
         -- ipso (modus aequans &jm, (disjoin &cl, _)).
         --
           match &d' with | eb | cr end.
-          ++ ex (&ne (congru Product.first, &eb)) quodlibet.
+          ++ ex (&ne (congru \pi_1, &eb)) quodlibet.
           ++ ipso (modus aequans &jm, (disjoin _, &cr)).
     + let proof gk
         := modus aequans (Ordered.Law.comparison.strict.transposition.specification &k &bk), &c.
@@ -582,12 +582,12 @@ Proof.
         modus aequans &bm, &x |- y.
         match &y with | cl | y' end.
         --
-          lemma ne : ~ (Product.first &p = &k).
+          lemma ne : ~ (\pi_1 &p = &k).
           {
             intro e.
             let proof kl
-              := &below (Product.first &p)
-                  (Tree.Avl.Law.mapping.preservation.membership Product.first &p &l &cl).
+              := &below (\pi_1 &p)
+                  (Tree.Avl.Law.mapping.preservation.membership \pi_1 &p &l &cl).
             leibniz &e in &kl.
             ex (Order.Partial.Strict.Law.asymmetry &bk &k &gk &kl) quodlibet.
           }
@@ -595,7 +595,7 @@ Proof.
         --
           match &y' with | eb | ci end.
           ++
-            lemma ne : ~ (Product.first &p = &k).
+            lemma ne : ~ (\pi_1 &p = &k).
             {
               intro e.
               leibniz &eb in &e.
@@ -631,7 +631,7 @@ Module search. (* Map.Sorted.Law.tree.search *)
 Theorem specification
   : forall {K : Type} {V : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (k : K) (v : V) (t : Tree.Avl (Product K V)),
-        Tree.Avl.Ordered lt (Tree.Avl.map Product.first t) ->
+        Tree.Avl.Ordered lt (Tree.Avl.map \pi_1 t) ->
         (find k t = Some v
           <-> Tree.Binary.Contains (k \product v) (Tree.Avl.convert.into.tree t)).
 Proof.
@@ -664,14 +664,14 @@ Proof.
         --
           match &d' with | eb | cr end.
           ++
-            let proof ek : &k = &bk := congru Product.first, &eb.
+            let proof ek : &k = &bk := congru \pi_1, &eb.
             leibniz &ek in &lk.
             ex (Ordered.irreflexivity &bk &lk) quodlibet.
           ++
             let proof gk
               := &above &k
                   (Tree.Avl.Law.mapping.preservation.membership
-                    Product.first (&k \product &v) &r &cr).
+                    \pi_1 (&k \product &v) &r &cr).
             ex (Order.Partial.Strict.Law.asymmetry &k &bk &lk &gk) quodlibet.
     + let proof ek := modus aequans (Ordered.Law.comparison.equality.specification &k &bk), &c.
       leibniz <- &ek in &al, &ar |- *.
@@ -688,19 +688,19 @@ Proof.
           let proof lk
           := &below &k
               (Tree.Avl.Law.mapping.preservation.membership
-                Product.first (&k \product &v) &l &cl).
+                \pi_1 (&k \product &v) &l &cl).
           ex (Ordered.irreflexivity &k &lk) quodlibet.
         --
           match &d' with | eb | cr end.
           ++
-            let proof ev : &v = &bv := congru Product.second, &eb.
+            let proof ev : &v = &bv := congru \pi_2, &eb.
             leibniz &ev in |- *.
             quod idem est.
           ++
             let proof gk
               := &above &k
                   (Tree.Avl.Law.mapping.preservation.membership
-                    Product.first (&k \product &v) &r &cr).
+                    \pi_1 (&k \product &v) &r &cr).
             ex (Ordered.irreflexivity &k &gk) quodlibet.
     + modus aequans (Tree.Binary.Law.quantification.all.specification _ _), &al |- below.
       let proof gk
@@ -714,12 +714,12 @@ Proof.
           let proof lk
           := &below &k
               (Tree.Avl.Law.mapping.preservation.membership
-                Product.first (&k \product &v) &l &cl).
+                \pi_1 (&k \product &v) &l &cl).
           ex (Order.Partial.Strict.Law.asymmetry &bk &k &gk &lk) quodlibet.
         --
           match &d' with | eb | cr end.
           ++
-            let proof ek : &k = &bk := congru Product.first, &eb.
+            let proof ek : &k = &bk := congru \pi_1, &eb.
             leibniz &ek in &gk.
             ex (Ordered.irreflexivity &bk &gk) quodlibet.
           ++ ipso (modus aequans (&IHr &or), &cr).
@@ -733,20 +733,20 @@ Module mapping. (* Map.Sorted.Law.tree.mapping *)
 (* Map.Sorted.Law.tree.mapping.projection *)
 Theorem projection
   : forall {K : Type} {V : Type} {W : Type} (f : V -> W) (t : Tree.Avl (Product K V)),
-      Tree.Avl.map Product.first (Tree.Avl.map (Product.map.second f) t) = Tree.Avl.map Product.first t.
+      Tree.Avl.map \pi_1 (Tree.Avl.map (Product.map.second f) t) = Tree.Avl.map \pi_1 t.
 Proof.
   intros K V W f t.
   lemma same
-    : forall (p : Product &K &V), Product.first (Product.map.second &f p) = Product.first p.
+    : forall (p : Product &K &V), \pi_1 (Product.map.second &f p) = \pi_1 p.
   {
     intro p.
     match &p with | introduction a b end.
     quod idem est.
   }
-  leibniz (Tree.Avl.Law.mapping.composition (Product.map.second &f) Product.first &t) in |- *.
+  leibniz (Tree.Avl.Law.mapping.composition (Product.map.second &f) \pi_1 &t) in |- *.
   let proof facto
     := Tree.Avl.Law.mapping.extensionality
-        (fun (p : Product &K &V) . Product.first (Product.map.second &f p)) Product.first &t
+        (fun (p : Product &K &V) . \pi_1 (Product.map.second &f p)) \pi_1 &t
         &same.
   ipso facto.
 Qed.
@@ -756,8 +756,8 @@ Theorem validity
   : forall {K : Type} {V : Type} {W : Type} {E : Comparable K} {lt : K -> K -> Prop}
       {O : Ordered lt} (f : V -> W)
       (t : Tree.Avl (Product K V)),
-      Assert (Tree.Avl.test.valid (Tree.Avl.map Product.first t)) ->
-      Assert (Tree.Avl.test.valid (Tree.Avl.map Product.first (Tree.Avl.map (Product.map.second f) t))).
+      Assert (Tree.Avl.test.valid (Tree.Avl.map \pi_1 t)) ->
+      Assert (Tree.Avl.test.valid (Tree.Avl.map \pi_1 (Tree.Avl.map (Product.map.second f) t))).
 Proof.
   intros K V W E lt O f t p.
   leibniz (tree.mapping.projection &f &t) in |- *.
@@ -776,65 +776,65 @@ Module restriction. (* Map.Sorted.Law.tree.restriction *)
 Local Lemma inferior_cut
   : forall {K : Type} {V : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (b : Interval.Endpoint K) (u : Tree.Avl (Product K V)) (w : Tree.Avl (Product K V)),
-        Tree.Avl.Ordered lt (Tree.Avl.map Product.first u) ->
+        Tree.Avl.Ordered lt (Tree.Avl.map \pi_1 u) ->
         w = match b with
             | Interval.Endpoint.Closed a        =>
-                match Tree.Avl.split Product.first a u with
+                match Tree.Avl.split \pi_1 a u with
                 | _ \product (None \product s)     => s
                 | _ \product ((Some q) \product s) =>
-                    insert (Product.first q) (Product.second q) s
+                    insert (\pi_1 q) (\pi_2 q) s
                 end
             | Interval.Endpoint.Open (Finite a) =>
-                Product.second (Product.second (Tree.Avl.split Product.first a u))
+                \pi_2 (\pi_2 (Tree.Avl.split \pi_1 a u))
             | Interval.Endpoint.Open -inf       => u
             | Interval.Endpoint.Open +inf       => Tree.Avl.Leaf
             end ->
-        Tree.Avl.Ordered lt (Tree.Avl.map Product.first w)
-        /\ (Tree.Avl.Measured (Tree.Avl.map Product.first u)
-            -> Tree.Avl.Balanced (Tree.Avl.map Product.first u)
-            -> Tree.Avl.Measured (Tree.Avl.map Product.first w)
-              /\ Tree.Avl.Balanced (Tree.Avl.map Product.first w))
+        Tree.Avl.Ordered lt (Tree.Avl.map \pi_1 w)
+        /\ (Tree.Avl.Measured (Tree.Avl.map \pi_1 u)
+            -> Tree.Avl.Balanced (Tree.Avl.map \pi_1 u)
+            -> Tree.Avl.Measured (Tree.Avl.map \pi_1 w)
+              /\ Tree.Avl.Balanced (Tree.Avl.map \pi_1 w))
         /\ (forall (p : Product K V),
               Tree.Binary.Contains p (Tree.Avl.convert.into.tree w)
               <-> Tree.Binary.Contains p (Tree.Avl.convert.into.tree u)
-                  /\ Interval.Endpoint.Inferior lt b (Product.first p)).
+                  /\ Interval.Endpoint.Inferior lt b (\pi_1 p)).
 Proof.
   intros K V E lt O b u w o e.
   leibniz &e in |- *.
   match &b with | Closed a | Open z end.
   - lemma comm
-      : Tree.Avl.split (fun (j : &K) . j) &a (Tree.Avl.map Product.first &u)
-        = Product.map.both (Tree.Avl.map Product.first)
-            (Product.map.both (Option.map Product.first) (Tree.Avl.map Product.first))
-            (Tree.Avl.split Product.first &a &u).
+      : Tree.Avl.split (fun (j : &K) . j) &a (Tree.Avl.map \pi_1 &u)
+        = Product.map.both (Tree.Avl.map \pi_1)
+            (Product.map.both (Option.map \pi_1) (Tree.Avl.map \pi_1))
+            (Tree.Avl.split \pi_1 &a &u).
     {
       let proof facto
         := Tree.Avl.Law.mapping.commutation.splitting
-            (fun (j : &K) . j) Product.first &a &u.
+            (fun (j : &K) . j) \pi_1 &a &u.
       ipso facto.
     }
-    let proof so := Tree.Avl.Law.splitting.preservation.order Product.first &a &u &o.
+    let proof so := Tree.Avl.Law.splitting.preservation.order \pi_1 &a &u &o.
     let proof sa
-      := fun (p : Product &K &V) . Tree.Avl.Law.splitting.above Product.first &a &u p &o.
+      := fun (p : Product &K &V) . Tree.Avl.Law.splitting.above \pi_1 &a &u p &o.
     let proof sm
-      := fun (q : Product &K &V) . Tree.Avl.Law.splitting.middle Product.first &a &u q &o.
-    match (Tree.Avl.split Product.first &a &u) with | introduction s1 rest end.
+      := fun (q : Product &K &V) . Tree.Avl.Law.splitting.middle \pi_1 &a &u q &o.
+    match (Tree.Avl.split \pi_1 &a &u) with | introduction s1 rest end.
     match &rest with | introduction mid s2 end.
     simpl in &comm, &so, &sa, &sm.
     match &so with | o1 o2 end.
     lemma shape
-      : Tree.Avl.Measured (Tree.Avl.map Product.first &u)
-        -> Tree.Avl.Balanced (Tree.Avl.map Product.first &u)
-        -> Tree.Avl.Measured (Tree.Avl.map Product.first &s2)
-          /\ Tree.Avl.Balanced (Tree.Avl.map Product.first &s2).
+      : Tree.Avl.Measured (Tree.Avl.map \pi_1 &u)
+        -> Tree.Avl.Balanced (Tree.Avl.map \pi_1 &u)
+        -> Tree.Avl.Measured (Tree.Avl.map \pi_1 &s2)
+          /\ Tree.Avl.Balanced (Tree.Avl.map \pi_1 &s2).
     {
       intros mu bu.
       let proof sm'
         := Tree.Avl.Law.splitting.preservation.measurement
-            (fun (j : &K) . j) &a (Tree.Avl.map Product.first &u) &mu.
+            (fun (j : &K) . j) &a (Tree.Avl.map \pi_1 &u) &mu.
       let proof sb'
         := Tree.Avl.Law.splitting.preservation.balance
-            (fun (j : &K) . j) &a (Tree.Avl.map Product.first &u) &mu &bu.
+            (fun (j : &K) . j) &a (Tree.Avl.map \pi_1 &u) &mu &bu.
       leibniz &comm in &sm', &sb'.
       simpl in &sm', &sb'.
       match &sm' with | m1 m2 end.
@@ -848,16 +848,16 @@ Proof.
             Tree.Binary.Contains p (Tree.Avl.convert.into.tree &s2)
             <-> Tree.Binary.Contains p (Tree.Avl.convert.into.tree &u)
                 /\ Interval.Endpoint.Inferior &lt (Interval.Endpoint.Closed &a)
-                    (Product.first p).
+                    (\pi_1 p).
       {
         intro p.
         let proof closed
-          := Interval.Endpoint.Law.inferiority.closed.specification &a (Product.first &p).
+          := Interval.Endpoint.Law.inferiority.closed.specification &a (\pi_1 &p).
         divide et impera.
         - intro m.
           modus aequans (&sa &p), &m |- d.
           match &d with | mu g end.
-          lemma le : Closure.Reflexive &lt &a (Product.first &p).
+          lemma le : Closure.Reflexive &lt &a (\pi_1 &p).
           {
             simpl Closure.Reflexive in |- *.
             disj _, &g.
@@ -881,28 +881,28 @@ Proof.
       match &dq with | qu qa end.
       simpl in &qa.
       lemma ordered
-        : Tree.Avl.Ordered &lt (Tree.Avl.map Product.first (insert &kq &vq &s2)).
+        : Tree.Avl.Ordered &lt (Tree.Avl.map \pi_1 (insert &kq &vq &s2)).
       {
         leibniz (tree.insertion.projection &kq &vq &s2) in |- *.
         let proof facto
-          := Tree.Avl.Law.insertion.preservation.order &kq (Tree.Avl.map Product.first &s2) &o2.
+          := Tree.Avl.Law.insertion.preservation.order &kq (Tree.Avl.map \pi_1 &s2) &o2.
         ipso facto.
       }
       lemma shape'
-        : Tree.Avl.Measured (Tree.Avl.map Product.first &u)
-          -> Tree.Avl.Balanced (Tree.Avl.map Product.first &u)
-          -> Tree.Avl.Measured (Tree.Avl.map Product.first (insert &kq &vq &s2))
-            /\ Tree.Avl.Balanced (Tree.Avl.map Product.first (insert &kq &vq &s2)).
+        : Tree.Avl.Measured (Tree.Avl.map \pi_1 &u)
+          -> Tree.Avl.Balanced (Tree.Avl.map \pi_1 &u)
+          -> Tree.Avl.Measured (Tree.Avl.map \pi_1 (insert &kq &vq &s2))
+            /\ Tree.Avl.Balanced (Tree.Avl.map \pi_1 (insert &kq &vq &s2)).
       {
         intros mu bu.
         match (&shape &mu &bu) with | m2 b2 end.
         leibniz (tree.insertion.projection &kq &vq &s2) in |- *.
         let proof m2'
           := Tree.Avl.Law.insertion.preservation.measurement
-              &kq (Tree.Avl.map Product.first &s2) &m2.
+              &kq (Tree.Avl.map \pi_1 &s2) &m2.
         let proof b2'
           := Tree.Avl.Law.insertion.preservation.balance
-              &kq (Tree.Avl.map Product.first &s2) &m2 &b2.
+              &kq (Tree.Avl.map \pi_1 &s2) &m2 &b2.
         conj &m2', &b2'.
       }
       lemma members
@@ -910,11 +910,11 @@ Proof.
             Tree.Binary.Contains p (Tree.Avl.convert.into.tree (insert &kq &vq &s2))
             <-> Tree.Binary.Contains p (Tree.Avl.convert.into.tree &u)
                 /\ Interval.Endpoint.Inferior &lt (Interval.Endpoint.Closed &a)
-                    (Product.first p).
+                    (\pi_1 p).
       {
         intro p.
         let proof closed
-          := Interval.Endpoint.Law.inferiority.closed.specification &a (Product.first &p).
+          := Interval.Endpoint.Law.inferiority.closed.specification &a (\pi_1 &p).
         let proof im := tree.insertion.membership &kq &vq &s2 &p &o2.
         divide et impera.
         - intro m.
@@ -932,7 +932,7 @@ Proof.
           + match &d' with | ms ne end.
             modus aequans (&sa &p), &ms |- d''.
             match &d'' with | mu g end.
-            lemma le : Closure.Reflexive &lt &a (Product.first &p).
+            lemma le : Closure.Reflexive &lt &a (\pi_1 &p).
             {
               simpl Closure.Reflexive in |- *.
               disj _, &g.
@@ -948,7 +948,7 @@ Proof.
             let proof facto := Biconditional.Law.backward.elimination &im (disjoin (symm &qp), _).
             ipso facto.
           + let proof ms := modus aequans (&sa &p), (conjoin &mu, &g).
-            lemma ne : ~ (Product.first &p = &kq).
+            lemma ne : ~ (\pi_1 &p = &kq).
             {
               simpl (~ _) in |- *.
               intro f.
@@ -966,59 +966,59 @@ Proof.
             Tree.Binary.Contains p (Tree.Avl.convert.into.tree &u)
             <-> Tree.Binary.Contains p (Tree.Avl.convert.into.tree &u)
                 /\ Interval.Endpoint.Inferior lt (Interval.Endpoint.Open -inf)
-                    (Product.first p).
+                    (\pi_1 p).
       {
         intro p.
         divide et impera.
         - intro m.
           let proof inf
-            := Interval.Endpoint.Law.inferiority.negative.universality &lt (Product.first &p).
+            := Interval.Endpoint.Law.inferiority.negative.universality &lt (\pi_1 &p).
           conj &m, &inf.
         - intro d.
           match &d with | m inf end.
           ipso &m.
       }
       lemma shape
-        : Tree.Avl.Measured (Tree.Avl.map Product.first &u)
-          -> Tree.Avl.Balanced (Tree.Avl.map Product.first &u)
-          -> Tree.Avl.Measured (Tree.Avl.map Product.first &u)
-            /\ Tree.Avl.Balanced (Tree.Avl.map Product.first &u).
+        : Tree.Avl.Measured (Tree.Avl.map \pi_1 &u)
+          -> Tree.Avl.Balanced (Tree.Avl.map \pi_1 &u)
+          -> Tree.Avl.Measured (Tree.Avl.map \pi_1 &u)
+            /\ Tree.Avl.Balanced (Tree.Avl.map \pi_1 &u).
       {
         intros mu bu.
         conj &mu, &bu.
       }
       ipso (conjoin &o, (conjoin &shape, &members)).
       + lemma comm
-        : Tree.Avl.split (fun (j : &K) . j) &a (Tree.Avl.map Product.first &u)
-          = Product.map.both (Tree.Avl.map Product.first)
-              (Product.map.both (Option.map Product.first) (Tree.Avl.map Product.first))
-              (Tree.Avl.split Product.first &a &u).
+        : Tree.Avl.split (fun (j : &K) . j) &a (Tree.Avl.map \pi_1 &u)
+          = Product.map.both (Tree.Avl.map \pi_1)
+              (Product.map.both (Option.map \pi_1) (Tree.Avl.map \pi_1))
+              (Tree.Avl.split \pi_1 &a &u).
       {
         let proof facto
           := Tree.Avl.Law.mapping.commutation.splitting
-              (fun (j : &K) . j) Product.first &a &u.
+              (fun (j : &K) . j) \pi_1 &a &u.
         ipso facto.
       }
-      let proof so := Tree.Avl.Law.splitting.preservation.order Product.first &a &u &o.
+      let proof so := Tree.Avl.Law.splitting.preservation.order \pi_1 &a &u &o.
       let proof sa
-        := fun (p : Product &K &V) . Tree.Avl.Law.splitting.above Product.first &a &u p &o.
-      match (Tree.Avl.split Product.first &a &u) with | introduction s1 rest end.
+        := fun (p : Product &K &V) . Tree.Avl.Law.splitting.above \pi_1 &a &u p &o.
+      match (Tree.Avl.split \pi_1 &a &u) with | introduction s1 rest end.
       match &rest with | introduction mid s2 end.
       simpl in &comm, &so, &sa |- *.
       match &so with | o1 o2 end.
       lemma shape
-        : Tree.Avl.Measured (Tree.Avl.map Product.first &u)
-          -> Tree.Avl.Balanced (Tree.Avl.map Product.first &u)
-          -> Tree.Avl.Measured (Tree.Avl.map Product.first &s2)
-            /\ Tree.Avl.Balanced (Tree.Avl.map Product.first &s2).
+        : Tree.Avl.Measured (Tree.Avl.map \pi_1 &u)
+          -> Tree.Avl.Balanced (Tree.Avl.map \pi_1 &u)
+          -> Tree.Avl.Measured (Tree.Avl.map \pi_1 &s2)
+            /\ Tree.Avl.Balanced (Tree.Avl.map \pi_1 &s2).
       {
         intros mu bu.
         let proof sm'
           := Tree.Avl.Law.splitting.preservation.measurement
-              (fun (j : &K) . j) &a (Tree.Avl.map Product.first &u) &mu.
+              (fun (j : &K) . j) &a (Tree.Avl.map \pi_1 &u) &mu.
         let proof sb'
           := Tree.Avl.Law.splitting.preservation.balance
-              (fun (j : &K) . j) &a (Tree.Avl.map Product.first &u) &mu &bu.
+              (fun (j : &K) . j) &a (Tree.Avl.map \pi_1 &u) &mu &bu.
         leibniz &comm in &sm', &sb'.
         simpl in &sm', &sb'.
         match &sm' with | m1 m2 end.
@@ -1030,11 +1030,11 @@ Proof.
             Tree.Binary.Contains p (Tree.Avl.convert.into.tree &s2)
             <-> Tree.Binary.Contains p (Tree.Avl.convert.into.tree &u)
                 /\ Interval.Endpoint.Inferior &lt (Interval.Endpoint.Open (Finite &a))
-                    (Product.first p).
+                    (\pi_1 p).
       {
         intro p.
         let proof open
-          := Interval.Endpoint.Law.inferiority.open.specification &lt &a (Product.first &p).
+          := Interval.Endpoint.Law.inferiority.open.specification &lt &a (\pi_1 &p).
         divide et impera.
         - intro m.
           modus aequans (&sa &p), &m |- d.
@@ -1051,7 +1051,7 @@ Proof.
             Tree.Binary.Contains p (Tree.Avl.convert.into.tree (@Tree.Avl.Leaf (Product &K &V)))
             <-> Tree.Binary.Contains p (Tree.Avl.convert.into.tree &u)
                 /\ Interval.Endpoint.Inferior lt (Interval.Endpoint.Open +inf)
-                    (Product.first p).
+                    (\pi_1 p).
       {
         intro p.
         divide et impera.
@@ -1059,14 +1059,14 @@ Proof.
         - intro d.
           match &d with | m inf end.
           let proof none
-            := Interval.Endpoint.Law.inferiority.positive.exclusion &lt (Product.first &p).
+            := Interval.Endpoint.Law.inferiority.positive.exclusion &lt (\pi_1 &p).
           ex (&none &inf) quodlibet.
       }
       lemma shape
-        : Tree.Avl.Measured (Tree.Avl.map Product.first &u)
-          -> Tree.Avl.Balanced (Tree.Avl.map Product.first &u)
-          -> Tree.Avl.Measured (Tree.Avl.map Product.first (@Tree.Avl.Leaf (Product &K &V)))
-            /\ Tree.Avl.Balanced (Tree.Avl.map Product.first (@Tree.Avl.Leaf (Product &K &V))).
+        : Tree.Avl.Measured (Tree.Avl.map \pi_1 &u)
+          -> Tree.Avl.Balanced (Tree.Avl.map \pi_1 &u)
+          -> Tree.Avl.Measured (Tree.Avl.map \pi_1 (@Tree.Avl.Leaf (Product &K &V)))
+            /\ Tree.Avl.Balanced (Tree.Avl.map \pi_1 (@Tree.Avl.Leaf (Product &K &V))).
       {
         intros mu bu.
         conj I, I.
@@ -1079,65 +1079,65 @@ Qed.
 Local Lemma superior_cut
   : forall {K : Type} {V : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (b : Interval.Endpoint K) (u : Tree.Avl (Product K V)) (w : Tree.Avl (Product K V)),
-        Tree.Avl.Ordered lt (Tree.Avl.map Product.first u) ->
+        Tree.Avl.Ordered lt (Tree.Avl.map \pi_1 u) ->
         w = match b with
             | Interval.Endpoint.Closed c        =>
-                match Tree.Avl.split Product.first c u with
+                match Tree.Avl.split \pi_1 c u with
                 | s \product (None \product _)     => s
                 | s \product ((Some q) \product _) =>
-                    insert (Product.first q) (Product.second q) s
+                    insert (\pi_1 q) (\pi_2 q) s
                 end
             | Interval.Endpoint.Open (Finite c) =>
-                Product.first (Tree.Avl.split Product.first c u)
+                \pi_1 (Tree.Avl.split \pi_1 c u)
             | Interval.Endpoint.Open -inf       => Tree.Avl.Leaf
             | Interval.Endpoint.Open +inf       => u
             end ->
-        Tree.Avl.Ordered lt (Tree.Avl.map Product.first w)
-        /\ (Tree.Avl.Measured (Tree.Avl.map Product.first u)
-            -> Tree.Avl.Balanced (Tree.Avl.map Product.first u)
-            -> Tree.Avl.Measured (Tree.Avl.map Product.first w)
-              /\ Tree.Avl.Balanced (Tree.Avl.map Product.first w))
+        Tree.Avl.Ordered lt (Tree.Avl.map \pi_1 w)
+        /\ (Tree.Avl.Measured (Tree.Avl.map \pi_1 u)
+            -> Tree.Avl.Balanced (Tree.Avl.map \pi_1 u)
+            -> Tree.Avl.Measured (Tree.Avl.map \pi_1 w)
+              /\ Tree.Avl.Balanced (Tree.Avl.map \pi_1 w))
         /\ (forall (p : Product K V),
               Tree.Binary.Contains p (Tree.Avl.convert.into.tree w)
               <-> Tree.Binary.Contains p (Tree.Avl.convert.into.tree u)
-                  /\ Interval.Endpoint.Superior lt b (Product.first p)).
+                  /\ Interval.Endpoint.Superior lt b (\pi_1 p)).
 Proof.
   intros K V E lt O b u w o e.
   leibniz &e in |- *.
   match &b with | Closed c | Open z end.
   - lemma comm
-      : Tree.Avl.split (fun (j : &K) . j) &c (Tree.Avl.map Product.first &u)
-        = Product.map.both (Tree.Avl.map Product.first)
-            (Product.map.both (Option.map Product.first) (Tree.Avl.map Product.first))
-            (Tree.Avl.split Product.first &c &u).
+      : Tree.Avl.split (fun (j : &K) . j) &c (Tree.Avl.map \pi_1 &u)
+        = Product.map.both (Tree.Avl.map \pi_1)
+            (Product.map.both (Option.map \pi_1) (Tree.Avl.map \pi_1))
+            (Tree.Avl.split \pi_1 &c &u).
     {
       let proof facto
         := Tree.Avl.Law.mapping.commutation.splitting
-            (fun (j : &K) . j) Product.first &c &u.
+            (fun (j : &K) . j) \pi_1 &c &u.
       ipso facto.
     }
-    let proof so := Tree.Avl.Law.splitting.preservation.order Product.first &c &u &o.
+    let proof so := Tree.Avl.Law.splitting.preservation.order \pi_1 &c &u &o.
     let proof sb
-      := fun (p : Product &K &V) . Tree.Avl.Law.splitting.below Product.first &c &u p &o.
+      := fun (p : Product &K &V) . Tree.Avl.Law.splitting.below \pi_1 &c &u p &o.
     let proof sm
-      := fun (q : Product &K &V) . Tree.Avl.Law.splitting.middle Product.first &c &u q &o.
-    match (Tree.Avl.split Product.first &c &u) with | introduction s1 rest end.
+      := fun (q : Product &K &V) . Tree.Avl.Law.splitting.middle \pi_1 &c &u q &o.
+    match (Tree.Avl.split \pi_1 &c &u) with | introduction s1 rest end.
     match &rest with | introduction mid s2 end.
     simpl in &comm, &so, &sb, &sm.
     match &so with | o1 o2 end.
     lemma shape
-      : Tree.Avl.Measured (Tree.Avl.map Product.first &u)
-        -> Tree.Avl.Balanced (Tree.Avl.map Product.first &u)
-        -> Tree.Avl.Measured (Tree.Avl.map Product.first &s1)
-          /\ Tree.Avl.Balanced (Tree.Avl.map Product.first &s1).
+      : Tree.Avl.Measured (Tree.Avl.map \pi_1 &u)
+        -> Tree.Avl.Balanced (Tree.Avl.map \pi_1 &u)
+        -> Tree.Avl.Measured (Tree.Avl.map \pi_1 &s1)
+          /\ Tree.Avl.Balanced (Tree.Avl.map \pi_1 &s1).
     {
       intros mu bu.
       let proof sm'
         := Tree.Avl.Law.splitting.preservation.measurement
-            (fun (j : &K) . j) &c (Tree.Avl.map Product.first &u) &mu.
+            (fun (j : &K) . j) &c (Tree.Avl.map \pi_1 &u) &mu.
       let proof sb'
         := Tree.Avl.Law.splitting.preservation.balance
-            (fun (j : &K) . j) &c (Tree.Avl.map Product.first &u) &mu &bu.
+            (fun (j : &K) . j) &c (Tree.Avl.map \pi_1 &u) &mu &bu.
       leibniz &comm in &sm', &sb'.
       simpl in &sm', &sb'.
       match &sm' with | m1 m2 end.
@@ -1151,16 +1151,16 @@ Proof.
             Tree.Binary.Contains p (Tree.Avl.convert.into.tree &s1)
             <-> Tree.Binary.Contains p (Tree.Avl.convert.into.tree &u)
                 /\ Interval.Endpoint.Superior &lt (Interval.Endpoint.Closed &c)
-                    (Product.first p).
+                    (\pi_1 p).
       {
         intro p.
         let proof closed
-          := Interval.Endpoint.Law.superiority.closed.specification &c (Product.first &p).
+          := Interval.Endpoint.Law.superiority.closed.specification &c (\pi_1 &p).
         divide et impera.
         - intro m.
           modus aequans (&sb &p), &m |- d.
           match &d with | mu g end.
-          lemma le : Closure.Reflexive &lt (Product.first &p) &c.
+          lemma le : Closure.Reflexive &lt (\pi_1 &p) &c.
           {
             simpl Closure.Reflexive in |- *.
             disj _, &g.
@@ -1184,28 +1184,28 @@ Proof.
       match &dq with | qu qa end.
       simpl in &qa.
       lemma ordered
-        : Tree.Avl.Ordered &lt (Tree.Avl.map Product.first (insert &kq &vq &s1)).
+        : Tree.Avl.Ordered &lt (Tree.Avl.map \pi_1 (insert &kq &vq &s1)).
       {
         leibniz (tree.insertion.projection &kq &vq &s1) in |- *.
         let proof facto
-          := Tree.Avl.Law.insertion.preservation.order &kq (Tree.Avl.map Product.first &s1) &o1.
+          := Tree.Avl.Law.insertion.preservation.order &kq (Tree.Avl.map \pi_1 &s1) &o1.
         ipso facto.
       }
       lemma shape'
-        : Tree.Avl.Measured (Tree.Avl.map Product.first &u)
-          -> Tree.Avl.Balanced (Tree.Avl.map Product.first &u)
-          -> Tree.Avl.Measured (Tree.Avl.map Product.first (insert &kq &vq &s1))
-            /\ Tree.Avl.Balanced (Tree.Avl.map Product.first (insert &kq &vq &s1)).
+        : Tree.Avl.Measured (Tree.Avl.map \pi_1 &u)
+          -> Tree.Avl.Balanced (Tree.Avl.map \pi_1 &u)
+          -> Tree.Avl.Measured (Tree.Avl.map \pi_1 (insert &kq &vq &s1))
+            /\ Tree.Avl.Balanced (Tree.Avl.map \pi_1 (insert &kq &vq &s1)).
       {
         intros mu bu.
         match (&shape &mu &bu) with | m1 b1 end.
         leibniz (tree.insertion.projection &kq &vq &s1) in |- *.
         let proof m1'
           := Tree.Avl.Law.insertion.preservation.measurement
-              &kq (Tree.Avl.map Product.first &s1) &m1.
+              &kq (Tree.Avl.map \pi_1 &s1) &m1.
         let proof b1'
           := Tree.Avl.Law.insertion.preservation.balance
-              &kq (Tree.Avl.map Product.first &s1) &m1 &b1.
+              &kq (Tree.Avl.map \pi_1 &s1) &m1 &b1.
         conj &m1', &b1'.
       }
       lemma members
@@ -1213,11 +1213,11 @@ Proof.
             Tree.Binary.Contains p (Tree.Avl.convert.into.tree (insert &kq &vq &s1))
             <-> Tree.Binary.Contains p (Tree.Avl.convert.into.tree &u)
                 /\ Interval.Endpoint.Superior &lt (Interval.Endpoint.Closed &c)
-                    (Product.first p).
+                    (\pi_1 p).
       {
         intro p.
         let proof closed
-          := Interval.Endpoint.Law.superiority.closed.specification &c (Product.first &p).
+          := Interval.Endpoint.Law.superiority.closed.specification &c (\pi_1 &p).
         let proof im := tree.insertion.membership &kq &vq &s1 &p &o1.
         divide et impera.
         - intro m.
@@ -1235,7 +1235,7 @@ Proof.
           + match &d' with | ms ne end.
             modus aequans (&sb &p), &ms |- d''.
             match &d'' with | mu g end.
-            lemma le : Closure.Reflexive &lt (Product.first &p) &c.
+            lemma le : Closure.Reflexive &lt (\pi_1 &p) &c.
             {
               simpl Closure.Reflexive in |- *.
               disj _, &g.
@@ -1251,7 +1251,7 @@ Proof.
             let proof facto := Biconditional.Law.backward.elimination &im (disjoin (symm &qp), _).
             ipso facto.
           + let proof ms := modus aequans (&sb &p), (conjoin &mu, &g).
-            lemma ne : ~ (Product.first &p = &kq).
+            lemma ne : ~ (\pi_1 &p = &kq).
             {
               simpl (~ _) in |- *.
               intro f.
@@ -1269,7 +1269,7 @@ Proof.
             Tree.Binary.Contains p (Tree.Avl.convert.into.tree (@Tree.Avl.Leaf (Product &K &V)))
             <-> Tree.Binary.Contains p (Tree.Avl.convert.into.tree &u)
                 /\ Interval.Endpoint.Superior lt (Interval.Endpoint.Open -inf)
-                    (Product.first p).
+                    (\pi_1 p).
       {
         intro p.
         divide et impera.
@@ -1277,50 +1277,50 @@ Proof.
         - intro d.
           match &d with | m sup end.
           let proof none
-            := Interval.Endpoint.Law.superiority.negative.exclusion &lt (Product.first &p).
+            := Interval.Endpoint.Law.superiority.negative.exclusion &lt (\pi_1 &p).
           ex (&none &sup) quodlibet.
       }
       lemma shape
-        : Tree.Avl.Measured (Tree.Avl.map Product.first &u)
-          -> Tree.Avl.Balanced (Tree.Avl.map Product.first &u)
-          -> Tree.Avl.Measured (Tree.Avl.map Product.first (@Tree.Avl.Leaf (Product &K &V)))
-            /\ Tree.Avl.Balanced (Tree.Avl.map Product.first (@Tree.Avl.Leaf (Product &K &V))).
+        : Tree.Avl.Measured (Tree.Avl.map \pi_1 &u)
+          -> Tree.Avl.Balanced (Tree.Avl.map \pi_1 &u)
+          -> Tree.Avl.Measured (Tree.Avl.map \pi_1 (@Tree.Avl.Leaf (Product &K &V)))
+            /\ Tree.Avl.Balanced (Tree.Avl.map \pi_1 (@Tree.Avl.Leaf (Product &K &V))).
       {
         intros mu bu.
         conj I, I.
       }
       ipso (conjoin I, (conjoin &shape, &members)).
       + lemma comm
-        : Tree.Avl.split (fun (j : &K) . j) &c (Tree.Avl.map Product.first &u)
-          = Product.map.both (Tree.Avl.map Product.first)
-              (Product.map.both (Option.map Product.first) (Tree.Avl.map Product.first))
-              (Tree.Avl.split Product.first &c &u).
+        : Tree.Avl.split (fun (j : &K) . j) &c (Tree.Avl.map \pi_1 &u)
+          = Product.map.both (Tree.Avl.map \pi_1)
+              (Product.map.both (Option.map \pi_1) (Tree.Avl.map \pi_1))
+              (Tree.Avl.split \pi_1 &c &u).
       {
         let proof facto
           := Tree.Avl.Law.mapping.commutation.splitting
-              (fun (j : &K) . j) Product.first &c &u.
+              (fun (j : &K) . j) \pi_1 &c &u.
         ipso facto.
       }
-      let proof so := Tree.Avl.Law.splitting.preservation.order Product.first &c &u &o.
+      let proof so := Tree.Avl.Law.splitting.preservation.order \pi_1 &c &u &o.
       let proof sb
-        := fun (p : Product &K &V) . Tree.Avl.Law.splitting.below Product.first &c &u p &o.
-      match (Tree.Avl.split Product.first &c &u) with | introduction s1 rest end.
+        := fun (p : Product &K &V) . Tree.Avl.Law.splitting.below \pi_1 &c &u p &o.
+      match (Tree.Avl.split \pi_1 &c &u) with | introduction s1 rest end.
       match &rest with | introduction mid s2 end.
       simpl in &comm, &so, &sb |- *.
       match &so with | o1 o2 end.
       lemma shape
-        : Tree.Avl.Measured (Tree.Avl.map Product.first &u)
-          -> Tree.Avl.Balanced (Tree.Avl.map Product.first &u)
-          -> Tree.Avl.Measured (Tree.Avl.map Product.first &s1)
-            /\ Tree.Avl.Balanced (Tree.Avl.map Product.first &s1).
+        : Tree.Avl.Measured (Tree.Avl.map \pi_1 &u)
+          -> Tree.Avl.Balanced (Tree.Avl.map \pi_1 &u)
+          -> Tree.Avl.Measured (Tree.Avl.map \pi_1 &s1)
+            /\ Tree.Avl.Balanced (Tree.Avl.map \pi_1 &s1).
       {
         intros mu bu.
         let proof sm'
           := Tree.Avl.Law.splitting.preservation.measurement
-              (fun (j : &K) . j) &c (Tree.Avl.map Product.first &u) &mu.
+              (fun (j : &K) . j) &c (Tree.Avl.map \pi_1 &u) &mu.
         let proof sb'
           := Tree.Avl.Law.splitting.preservation.balance
-              (fun (j : &K) . j) &c (Tree.Avl.map Product.first &u) &mu &bu.
+              (fun (j : &K) . j) &c (Tree.Avl.map \pi_1 &u) &mu &bu.
         leibniz &comm in &sm', &sb'.
         simpl in &sm', &sb'.
         match &sm' with | m1 m2 end.
@@ -1332,11 +1332,11 @@ Proof.
             Tree.Binary.Contains p (Tree.Avl.convert.into.tree &s1)
             <-> Tree.Binary.Contains p (Tree.Avl.convert.into.tree &u)
                 /\ Interval.Endpoint.Superior &lt (Interval.Endpoint.Open (Finite &c))
-                    (Product.first p).
+                    (\pi_1 p).
       {
         intro p.
         let proof open
-          := Interval.Endpoint.Law.superiority.open.specification &lt &c (Product.first &p).
+          := Interval.Endpoint.Law.superiority.open.specification &lt &c (\pi_1 &p).
         divide et impera.
         - intro m.
           modus aequans (&sb &p), &m |- d.
@@ -1353,23 +1353,23 @@ Proof.
             Tree.Binary.Contains p (Tree.Avl.convert.into.tree &u)
             <-> Tree.Binary.Contains p (Tree.Avl.convert.into.tree &u)
                 /\ Interval.Endpoint.Superior lt (Interval.Endpoint.Open +inf)
-                    (Product.first p).
+                    (\pi_1 p).
       {
         intro p.
         divide et impera.
         - intro m.
           let proof sup
-            := Interval.Endpoint.Law.superiority.positive.universality &lt (Product.first &p).
+            := Interval.Endpoint.Law.superiority.positive.universality &lt (\pi_1 &p).
           conj &m, &sup.
         - intro d.
           match &d with | m sup end.
           ipso &m.
       }
       lemma shape
-        : Tree.Avl.Measured (Tree.Avl.map Product.first &u)
-          -> Tree.Avl.Balanced (Tree.Avl.map Product.first &u)
-          -> Tree.Avl.Measured (Tree.Avl.map Product.first &u)
-            /\ Tree.Avl.Balanced (Tree.Avl.map Product.first &u).
+        : Tree.Avl.Measured (Tree.Avl.map \pi_1 &u)
+          -> Tree.Avl.Balanced (Tree.Avl.map \pi_1 &u)
+          -> Tree.Avl.Measured (Tree.Avl.map \pi_1 &u)
+            /\ Tree.Avl.Balanced (Tree.Avl.map \pi_1 &u).
       {
         intros mu bu.
         conj &mu, &bu.
@@ -1382,13 +1382,13 @@ Qed.
 Theorem validity
   : forall {K : Type} {V : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (i : Interval K) (t : Tree.Avl (Product K V)),
-        Assert (Tree.Avl.test.valid (Tree.Avl.map Product.first t))
-        -> Assert (Tree.Avl.test.valid (Tree.Avl.map Product.first (restrict i t))).
+        Assert (Tree.Avl.test.valid (Tree.Avl.map \pi_1 t))
+        -> Assert (Tree.Avl.test.valid (Tree.Avl.map \pi_1 (restrict i t))).
 Proof.
   intros K V E lt O i t p.
   let proof parts
     := Biconditional.Law.forward.elimination
-        (Tree.Avl.Law.validity.reflection (Tree.Avl.map Product.first &t)) &p.
+        (Tree.Avl.Law.validity.reflection (Tree.Avl.map \pi_1 &t)) &p.
   match &parts with | m rest end.
   match &rest with | b o end.
   let proof lower := inferior_cut (Interval.inferior &i) &t _ &o (Identity.reflexivity _).
@@ -1409,10 +1409,10 @@ Qed.
 Theorem membership
   : forall {K : Type} {V : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (i : Interval K) (t : Tree.Avl (Product K V)) (p : Product K V),
-        Tree.Avl.Ordered lt (Tree.Avl.map Product.first t) ->
+        Tree.Avl.Ordered lt (Tree.Avl.map \pi_1 t) ->
         (Tree.Binary.Contains p (Tree.Avl.convert.into.tree (restrict i t))
           <-> Tree.Binary.Contains p (Tree.Avl.convert.into.tree t)
-              /\ Interval.Contains (Product.first p) i).
+              /\ Interval.Contains (\pi_1 p) i).
 Proof.
   intros K V E lt O i t p o.
   let proof lower := inferior_cut (Interval.inferior &i) &t _ &o (Identity.reflexivity _).
@@ -1523,7 +1523,7 @@ Definition list
   := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
       (l : List (Product K V)) .
   List.fold.left
-    (fun (m : Sorted K V) (p : Product K V) . insert (Product.first p) (Product.second p) m)
+    (fun (m : Sorted K V) (p : Product K V) . insert (\pi_1 p) (\pi_2 p) m)
     empty l.
 
 End from. (* Map.Sorted.convert.from *)
@@ -1574,7 +1574,7 @@ Definition floor
   := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
       (k : K)
                     (m : Sorted K V) .
-  Tree.Avl.floor Product.first k (convert.into.avl m).
+  Tree.Avl.floor \pi_1 k (convert.into.avl m).
 
 (* The pair whose key is the least at or above [k]; [None] where every key is
  * below [k].
@@ -1587,7 +1587,7 @@ Definition ceiling
   := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
       (k : K)
                       (m : Sorted K V) .
-  Tree.Avl.ceiling Product.first k (convert.into.avl m).
+  Tree.Avl.ceiling \pi_1 k (convert.into.avl m).
 
 Module test. (* Map.Sorted.test *)
 
@@ -1650,7 +1650,7 @@ Definition size
 Definition keys
   := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
       (m : Sorted K V) .
-  List.map Product.first (convert.into.list m).
+  List.map \pi_1 (convert.into.list m).
 
 (* The values in the order of their keys. *)
 (* Map.Sorted.values *)
@@ -1660,7 +1660,7 @@ Definition keys
 Definition values
   := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
       (m : Sorted K V) .
-  List.map Product.second (convert.into.list m).
+  List.map \pi_2 (convert.into.list m).
 
 (* [f] applied to each key and its value in the order of the keys, the
  * accumulator first, as [List.fold.left] takes it.
@@ -1675,7 +1675,7 @@ Definition fold
       {B : Type}
                     (f : B -> K -> V -> B) (z : B) (m : Sorted K V) .
   List.fold.left
-    (fun (acc : B) (p : Product K V) . f acc (Product.first p) (Product.second p))
+    (fun (acc : B) (p : Product K V) . f acc (\pi_1 p) (\pi_2 p))
     z (convert.into.list m).
 
 (* [f] applied to every value, the keys left as they are, with the proof
@@ -1795,13 +1795,13 @@ Module Law2. (* Map.Sorted.Law *)
 Theorem order
   : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
       {O : Ordered lt} (m : Sorted K V),
-      Tree.Avl.Ordered lt (Tree.Avl.map Product.first (convert.into.avl m)).
+      Tree.Avl.Ordered lt (Tree.Avl.map \pi_1 (convert.into.avl m)).
 Proof.
   intros K E V lt O m.
   match &m with | introduction t p end.
   let proof parts
     := Biconditional.Law.forward.elimination
-        (Tree.Avl.Law.validity.reflection (Tree.Avl.map Product.first &t)) &p.
+        (Tree.Avl.Law.validity.reflection (Tree.Avl.map \pi_1 &t)) &p.
   match &parts with | _ rest end.
   match &rest with | _ o end.
   ipso &o.
@@ -1825,7 +1825,7 @@ Module membership. (* Map.Sorted.Law.membership *)
 Theorem projection
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type} (k : K)
       (m : Sorted K V),
-      test.member k m = Tree.Avl.test.member k (Tree.Avl.map Product.first (convert.into.avl m)).
+      test.member k m = Tree.Avl.test.member k (Tree.Avl.map \pi_1 (convert.into.avl m)).
 Proof.
   intros K E lt O V k m.
   match &m with | introduction t p end.
@@ -1834,7 +1834,7 @@ Proof.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per Tree.Avl.induction;
     try? [quod idem est].
   simpl in |- *.
-  match (Ordered.compare &k (Product.first &b)) with | Less | Equal | Greater end.
+  match (Ordered.compare &k (\pi_1 &b)) with | Less | Equal | Greater end.
   - ipso &IHl.
   - quod idem est.
   - ipso &IHr.
@@ -1874,9 +1874,9 @@ Theorem retrieval
 Proof.
   intros K E V lt O k v m.
   match &m with | introduction t p end.
-  let proof o : Tree.Avl.Ordered &lt (Tree.Avl.map Product.first &t) := order (Map.Sorted.introduction &t &p).
+  let proof o : Tree.Avl.Ordered &lt (Tree.Avl.map \pi_1 &t) := order (Map.Sorted.introduction &t &p).
   let proof o'
-    : Tree.Avl.Ordered &lt (Tree.Avl.map Product.first (tree.insert &k &v &t))
+    : Tree.Avl.Ordered &lt (Tree.Avl.map \pi_1 (tree.insert &k &v &t))
     := order (insert &k &v (Map.Sorted.introduction &t &p)).
   simpl find, insert, convert.into.avl in |- *.
   modus aequans
@@ -1895,9 +1895,9 @@ Theorem independence
 Proof.
   intros K E V lt O j k v m ne.
   match &m with | introduction t p end.
-  let proof o : Tree.Avl.Ordered &lt (Tree.Avl.map Product.first &t) := order (Map.Sorted.introduction &t &p).
+  let proof o : Tree.Avl.Ordered &lt (Tree.Avl.map \pi_1 &t) := order (Map.Sorted.introduction &t &p).
   let proof o'
-    : Tree.Avl.Ordered &lt (Tree.Avl.map Product.first (tree.insert &k &v &t))
+    : Tree.Avl.Ordered &lt (Tree.Avl.map \pi_1 (tree.insert &k &v &t))
     := order (insert &k &v (Map.Sorted.introduction &t &p)).
   simpl find, insert, convert.into.avl in |- *.
   match (tree.find &j &t) with | | w end |- e.
@@ -1908,7 +1908,7 @@ Proof.
     modus aequans (tree.insertion.membership &k &v &t (&j \product &w) &o), &ci
       |- z.
     match &z with | eq | x end.
-    + ex (&ne (congru Product.first, &eq)) quodlibet.
+    + ex (&ne (congru \pi_1, &eq)) quodlibet.
     + match &x with | cj _ end.
       modus aequans (tree.search.specification &j &w &t &o), &cj |- f.
       ex (trans (symm &e), &f) quodlibet.
@@ -2017,12 +2017,12 @@ Proof.
   simpl convert.into.avl in &e.
   simpl size, insert, convert.into.avl in |- *.
   leibniz
-    <- (Tree.Avl.Law.mapping.preservation.size Product.first (tree.insert &k &v &t)),
-    <- (Tree.Avl.Law.mapping.preservation.size Product.first &t),
+    <- (Tree.Avl.Law.mapping.preservation.size \pi_1 (tree.insert &k &v &t)),
+    <- (Tree.Avl.Law.mapping.preservation.size \pi_1 &t),
     (tree.insertion.projection &k &v &t)
     in |- *.
   let proof facto
-    := Tree.Avl.Law.insertion.size.growth &k (Tree.Avl.map Product.first &t) &e.
+    := Tree.Avl.Law.insertion.size.growth &k (Tree.Avl.map \pi_1 &t) &e.
   ipso facto.
 Qed.
 
@@ -2038,12 +2038,12 @@ Proof.
   simpl convert.into.avl in &e.
   simpl size, insert, convert.into.avl in |- *.
   leibniz
-    <- (Tree.Avl.Law.mapping.preservation.size Product.first (tree.insert &k &v &t)),
-    <- (Tree.Avl.Law.mapping.preservation.size Product.first &t),
+    <- (Tree.Avl.Law.mapping.preservation.size \pi_1 (tree.insert &k &v &t)),
+    <- (Tree.Avl.Law.mapping.preservation.size \pi_1 &t),
     (tree.insertion.projection &k &v &t)
     in |- *.
   let proof facto
-    := Tree.Avl.Law.insertion.size.invariance &k (Tree.Avl.map Product.first &t) &e.
+    := Tree.Avl.Law.insertion.size.invariance &k (Tree.Avl.map \pi_1 &t) &e.
   ipso facto.
 Qed.
 
@@ -2062,7 +2062,7 @@ Theorem absence
       (forall (v : V), ~ ((k \product v) \in l)%list) ->
       find k
         (List.fold.left
-          (fun (m : Sorted K V) (p : Product K V) . insert (Product.first p) (Product.second p) m)
+          (fun (m : Sorted K V) (p : Product K V) . insert (\pi_1 p) (\pi_2 p) m)
           m0 l)
       = find k m0.
 Proof.
@@ -2113,12 +2113,12 @@ Theorem presence
       {O : Ordered lt} (k : K) (v : V) (m0 : Sorted K V) (l : List (Product K V)),
       List.Sorted
         (fun (p : Product K V) (q : Product K V) .
-          Ordered.less_than (Product.first p) (Product.first q))
+          Ordered.less_than (\pi_1 p) (\pi_1 q))
         l ->
       ((k \product v) \in l)%list ->
       find k
         (List.fold.left
-          (fun (m : Sorted K V) (p : Product K V) . insert (Product.first p) (Product.second p) m)
+          (fun (m : Sorted K V) (p : Product K V) . insert (\pi_1 p) (\pi_2 p) m)
           m0 l)
       = Some v.
 Proof.
@@ -2132,8 +2132,8 @@ Proof.
     match &s with | below s' end.
     simpl in &c.
     match &c with | e | c' end.
-    + let proof kj := congru Product.first, &e.
-      let proof vw := congru Product.second, &e.
+    + let proof kj := congru \pi_1, &e.
+      let proof vw := congru \pi_2, &e.
       simpl in &kj, &vw.
       leibniz &kj, &vw in |- *.
       lemma none : forall (u : &V), ~ ((&j \product u) \in &l')%list.
@@ -2168,9 +2168,9 @@ Theorem absence
 Proof.
   intros K E V lt O k m.
   match &m with | introduction t p end.
-  let proof o : Tree.Avl.Ordered &lt (Tree.Avl.map Product.first &t) := order (Map.Sorted.introduction &t &p).
+  let proof o : Tree.Avl.Ordered &lt (Tree.Avl.map \pi_1 &t) := order (Map.Sorted.introduction &t &p).
   let proof o'
-    : Tree.Avl.Ordered &lt (Tree.Avl.map Product.first (tree.remove &k &t))
+    : Tree.Avl.Ordered &lt (Tree.Avl.map \pi_1 (tree.remove &k &t))
     := order (remove &k (Map.Sorted.introduction &t &p)).
   simpl find, remove, convert.into.avl in |- *.
   match (tree.find &k (tree.remove &k &t)) with | | w end |- e;
@@ -2189,9 +2189,9 @@ Theorem independence
 Proof.
   intros K E V lt O j k m ne.
   match &m with | introduction t p end.
-  let proof o : Tree.Avl.Ordered &lt (Tree.Avl.map Product.first &t) := order (Map.Sorted.introduction &t &p).
+  let proof o : Tree.Avl.Ordered &lt (Tree.Avl.map \pi_1 &t) := order (Map.Sorted.introduction &t &p).
   let proof o'
-    : Tree.Avl.Ordered &lt (Tree.Avl.map Product.first (tree.remove &k &t))
+    : Tree.Avl.Ordered &lt (Tree.Avl.map \pi_1 (tree.remove &k &t))
     := order (remove &k (Map.Sorted.introduction &t &p)).
   simpl find, remove, convert.into.avl in |- *.
   match (tree.find &j &t) with | | w end |- e.
@@ -2274,12 +2274,12 @@ Proof.
   simpl convert.into.avl in &e.
   simpl size, remove, convert.into.avl in |- *.
   leibniz
-    <- (Tree.Avl.Law.mapping.preservation.size Product.first (tree.remove &k &t)),
-    <- (Tree.Avl.Law.mapping.preservation.size Product.first &t),
+    <- (Tree.Avl.Law.mapping.preservation.size \pi_1 (tree.remove &k &t)),
+    <- (Tree.Avl.Law.mapping.preservation.size \pi_1 &t),
     (tree.removal.projection &k &t)
     in |- *.
   let proof facto
-    := Tree.Avl.Law.removal.size.shrinkage &k (Tree.Avl.map Product.first &t) &e.
+    := Tree.Avl.Law.removal.size.shrinkage &k (Tree.Avl.map \pi_1 &t) &e.
   ipso facto.
 Qed.
 
@@ -2295,12 +2295,12 @@ Proof.
   simpl convert.into.avl in &e.
   simpl size, remove, convert.into.avl in |- *.
   leibniz
-    <- (Tree.Avl.Law.mapping.preservation.size Product.first (tree.remove &k &t)),
-    <- (Tree.Avl.Law.mapping.preservation.size Product.first &t),
+    <- (Tree.Avl.Law.mapping.preservation.size \pi_1 (tree.remove &k &t)),
+    <- (Tree.Avl.Law.mapping.preservation.size \pi_1 &t),
     (tree.removal.projection &k &t)
     in |- *.
   let proof facto
-    := Tree.Avl.Law.removal.size.invariance &k (Tree.Avl.map Product.first &t) &e.
+    := Tree.Avl.Law.removal.size.invariance &k (Tree.Avl.map \pi_1 &t) &e.
   ipso facto.
 Qed.
 
@@ -2348,22 +2348,22 @@ Theorem order
       {O : Ordered lt} (m : Sorted K V),
       List.Sorted
         (fun (p : Product K V) (q : Product K V) .
-          Ordered.less_than (Product.first p) (Product.first q))
+          Ordered.less_than (\pi_1 p) (\pi_1 q))
         (convert.into.list m).
 Proof.
   intros K E V lt O m.
   match &m with | introduction t p end.
-  let proof o : Tree.Avl.Ordered &lt (Tree.Avl.map Product.first &t) := order (Map.Sorted.introduction &t &p).
+  let proof o : Tree.Avl.Ordered &lt (Tree.Avl.map \pi_1 &t) := order (Map.Sorted.introduction &t &p).
   simpl Tree.Avl.Ordered in &o.
-  leibniz (Tree.Avl.Law.mapping.commutation.conversion.tree Product.first &t) in &o.
+  leibniz (Tree.Avl.Law.mapping.commutation.conversion.tree \pi_1 &t) in &o.
   let proof s
-    := Tree.Bst.Law.order.sortedness (Tree.Binary.map Product.first (Tree.Avl.convert.into.tree &t)) &o.
-  leibniz (Tree.Binary.Law.conversion.mapping Product.first (Tree.Avl.convert.into.tree &t)) in &s.
+    := Tree.Bst.Law.order.sortedness (Tree.Binary.map \pi_1 (Tree.Avl.convert.into.tree &t)) &o.
+  leibniz (Tree.Binary.Law.conversion.mapping \pi_1 (Tree.Avl.convert.into.tree &t)) in &s.
   simpl convert.into.list, convert.into.avl in |- *.
   let proof facto
     := modus aequans
         (List.Law.sortedness.mapping
-          (Ordered.less_than) Product.first
+          (Ordered.less_than) \pi_1
           (Tree.Binary.convert.into.list (Tree.Avl.convert.into.tree &t))),
         &s.
   ipso facto.
@@ -2380,7 +2380,7 @@ Theorem retrieval
 Proof.
   intros K E V lt O k v m.
   let proof o
-    : Tree.Avl.Ordered &lt (Tree.Avl.map Product.first (convert.into.avl &m)) := Law2.order &m.
+    : Tree.Avl.Ordered &lt (Tree.Avl.map \pi_1 (convert.into.avl &m)) := Law2.order &m.
   let proof found := tree.search.specification &k &v (convert.into.avl &m) &o.
   let proof listed
     := Tree.Binary.Law.conversion.membership
@@ -2406,7 +2406,7 @@ Theorem appending
   : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
       {O : Ordered lt} (l : List (Product K V)) (p : Product K V),
       convert.from.list (List.append l p)
-      = insert (Product.first p) (Product.second p) (convert.from.list l).
+      = insert (\pi_1 p) (\pi_2 p) (convert.from.list l).
 Proof.
   intros K E V lt O l p.
   simpl convert.from.list in |- *.
@@ -2414,7 +2414,7 @@ Proof.
     (List.Law.appending.specification &l &p),
     (List.Law.folding.left.composition.over.concatenation
       (fun (m : Sorted &K &V) (q : Product &K &V) .
-        insert (Product.first q) (Product.second q) m)
+        insert (\pi_1 q) (\pi_2 q) m)
       (empty) &l (&p :: [])%list)
     in |- *.
   quod idem est.
@@ -2435,14 +2435,14 @@ Qed.
 Theorem independence
   : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
       {O : Ordered lt} (l : List (Product K V)) (p : Product K V) (j : K),
-      ~ (j = Product.first p) ->
+      ~ (j = \pi_1 p) ->
       find j (convert.from.list (List.append l p)) = find j (convert.from.list l).
 Proof.
   intros K E V lt O l p j ne.
   leibniz (conversion.list.appending &l &p) in |- *.
   let proof facto
     := insertion.independence
-        &j (Product.first &p) (Product.second &p) (convert.from.list &l) &ne.
+        &j (\pi_1 &p) (\pi_2 &p) (convert.from.list &l) &ne.
   ipso facto.
 Qed.
 
@@ -2462,7 +2462,7 @@ Proof.
   simpl keys in |- *.
   let proof facto
     := modus aequans
-        (List.Law.sortedness.mapping (Ordered.less_than) Product.first (convert.into.list &m)),
+        (List.Law.sortedness.mapping (Ordered.less_than) \pi_1 (convert.into.list &m)),
         (conversion.order &m).
   ipso facto.
 Qed.
@@ -2475,7 +2475,7 @@ Theorem length
 Proof.
   intros K E lt O V m.
   simpl keys in |- *.
-  leibniz (List.Law.mapping.preservation.length Product.first (convert.into.list &m)) in |- *.
+  leibniz (List.Law.mapping.preservation.length \pi_1 (convert.into.list &m)) in |- *.
   ipso (conversion.size &m).
 Qed.
 
@@ -2490,9 +2490,9 @@ Theorem membership
 Proof.
   intros K E V lt O k m.
   let proof o
-    : Tree.Avl.Ordered &lt (Tree.Avl.map Product.first (convert.into.avl &m)) := Law2.order &m.
+    : Tree.Avl.Ordered &lt (Tree.Avl.map \pi_1 (convert.into.avl &m)) := Law2.order &m.
   let proof cs := membership.specification &k &m.
-  let proof ks := List.Law.mapping.membership.specification Product.first &k (convert.into.list &m).
+  let proof ks := List.Law.mapping.membership.specification \pi_1 &k (convert.into.list &m).
   simpl keys in |- *.
   divide et impera.
   - intro c.
@@ -2539,7 +2539,7 @@ Theorem length
 Proof.
   intros K E lt O V m.
   simpl values in |- *.
-  leibniz (List.Law.mapping.preservation.length Product.second (convert.into.list &m)) in |- *.
+  leibniz (List.Law.mapping.preservation.length \pi_2 (convert.into.list &m)) in |- *.
   ipso (conversion.size &m).
 Qed.
 
@@ -2591,23 +2591,23 @@ Proof.
   intros K E lt O V W f m.
   match &m with | introduction t p end.
   simpl keys, map, convert.into.list, convert.into.avl in |- *.
-  euclid List.map Product.first (Tree.Binary.convert.into.list
+  euclid List.map \pi_1 (Tree.Binary.convert.into.list
           (Tree.Avl.convert.into.tree (Tree.Avl.map (Product.map.second &f) &t)))
-    = Tree.Binary.convert.into.list (Tree.Binary.map Product.first
+    = Tree.Binary.convert.into.list (Tree.Binary.map \pi_1
           (Tree.Avl.convert.into.tree (Tree.Avl.map (Product.map.second &f) &t)))
         per Tree.Binary.Law.conversion.mapping
-              Product.first (Tree.Avl.convert.into.tree (Tree.Avl.map (Product.map.second &f) &t))
+              \pi_1 (Tree.Avl.convert.into.tree (Tree.Avl.map (Product.map.second &f) &t))
     = Tree.Binary.convert.into.list (Tree.Avl.convert.into.tree
-          (Tree.Avl.map Product.first (Tree.Avl.map (Product.map.second &f) &t)))
+          (Tree.Avl.map \pi_1 (Tree.Avl.map (Product.map.second &f) &t)))
         per Tree.Avl.Law.mapping.commutation.conversion.tree
-              Product.first (Tree.Avl.map (Product.map.second &f) &t)
-    = Tree.Binary.convert.into.list (Tree.Avl.convert.into.tree (Tree.Avl.map Product.first &t))
+              \pi_1 (Tree.Avl.map (Product.map.second &f) &t)
+    = Tree.Binary.convert.into.list (Tree.Avl.convert.into.tree (Tree.Avl.map \pi_1 &t))
         per tree.mapping.projection &f &t
     = Tree.Binary.convert.into.list
-          (Tree.Binary.map Product.first (Tree.Avl.convert.into.tree &t))
-        per Tree.Avl.Law.mapping.commutation.conversion.tree Product.first &t
-    = List.map Product.first (Tree.Binary.convert.into.list (Tree.Avl.convert.into.tree &t))
-        per Tree.Binary.Law.conversion.mapping Product.first (Tree.Avl.convert.into.tree &t).
+          (Tree.Binary.map \pi_1 (Tree.Avl.convert.into.tree &t))
+        per Tree.Avl.Law.mapping.commutation.conversion.tree \pi_1 &t
+    = List.map \pi_1 (Tree.Binary.convert.into.list (Tree.Avl.convert.into.tree &t))
+        per Tree.Binary.Law.conversion.mapping \pi_1 (Tree.Avl.convert.into.tree &t).
 Qed.
 
 (* Both sides are carried to the tree, where taking the values after [f]
@@ -2625,7 +2625,7 @@ Proof.
   match &m with | introduction t p end.
   simpl values, map, convert.into.list, convert.into.avl in |- *.
   lemma same
-    : forall (q : Product &K &V), Product.second (Product.map.second &f q) = &f (Product.second q).
+    : forall (q : Product &K &V), \pi_2 (Product.map.second &f q) = &f (\pi_2 q).
   {
     intro q.
     match &q with | introduction a b end.
@@ -2633,19 +2633,19 @@ Proof.
   }
   leibniz
     <- (Tree.Binary.Law.conversion.mapping
-        Product.second (Tree.Avl.convert.into.tree (Tree.Avl.map (Product.map.second &f) &t))),
-    <- (Tree.Binary.Law.conversion.mapping Product.second (Tree.Avl.convert.into.tree &t)),
+        \pi_2 (Tree.Avl.convert.into.tree (Tree.Avl.map (Product.map.second &f) &t))),
+    <- (Tree.Binary.Law.conversion.mapping \pi_2 (Tree.Avl.convert.into.tree &t)),
     <- (Tree.Binary.Law.conversion.mapping
-        &f (Tree.Binary.map Product.second (Tree.Avl.convert.into.tree &t))),
+        &f (Tree.Binary.map \pi_2 (Tree.Avl.convert.into.tree &t))),
     <- (Tree.Avl.Law.mapping.commutation.conversion.tree
-        Product.second (Tree.Avl.map (Product.map.second &f) &t)),
-    <- (Tree.Avl.Law.mapping.commutation.conversion.tree Product.second &t),
-    <- (Tree.Avl.Law.mapping.commutation.conversion.tree &f (Tree.Avl.map Product.second &t)),
-    (Tree.Avl.Law.mapping.composition (Product.map.second &f) Product.second &t),
-    (Tree.Avl.Law.mapping.composition Product.second &f &t),
+        \pi_2 (Tree.Avl.map (Product.map.second &f) &t)),
+    <- (Tree.Avl.Law.mapping.commutation.conversion.tree \pi_2 &t),
+    <- (Tree.Avl.Law.mapping.commutation.conversion.tree &f (Tree.Avl.map \pi_2 &t)),
+    (Tree.Avl.Law.mapping.composition (Product.map.second &f) \pi_2 &t),
+    (Tree.Avl.Law.mapping.composition \pi_2 &f &t),
     (Tree.Avl.Law.mapping.extensionality
-      (fun (q : Product &K &V) . Product.second (Product.map.second &f q))
-      (fun (q : Product &K &V) . &f (Product.second q)) &t &same)
+      (fun (q : Product &K &V) . \pi_2 (Product.map.second &f q))
+      (fun (q : Product &K &V) . &f (\pi_2 q)) &t &same)
     in |- *.
   quod idem est.
 Qed.
@@ -2715,9 +2715,9 @@ Proof.
         find &k
           (List.fold.left
             (fun (a : Sorted &K &V) (q : Product &K &V) .
-              match &p (Product.first q) (Product.second q) with
+              match &p (\pi_1 q) (\pi_2 q) with
               | true  => a
-              | false => remove (Product.first q) a
+              | false => remove (\pi_1 q) a
               end)
             acc l)
           = Some &v
@@ -2938,7 +2938,7 @@ Proof.
     := fun (j : &K) (w : &V) . tree.search.specification j w (convert.into.avl &m) &o.
   let proof lookup
     := Tree.Avl.Law.minimum.specification
-        Product.first (&k \product &v) (convert.into.avl &m) &o.
+        \pi_1 (&k \product &v) (convert.into.avl &m) &o.
   divide et impera.
   - intro e.
     modus aequans &lookup, &e |- d.
@@ -2958,7 +2958,7 @@ Proof.
     lemma least'
       : forall (b : Product &K &V),
           Tree.Binary.Contains b (Tree.Avl.convert.into.tree (convert.into.avl &m))
-          -> Closure.Reflexive &lt &k (Product.first b).
+          -> Closure.Reflexive &lt &k (\pi_1 b).
     {
       intros b cb.
       match &b with | introduction j w end.
@@ -3007,7 +3007,7 @@ Proof.
     := fun (j : &K) (w : &V) . tree.search.specification j w (convert.into.avl &m) &o.
   let proof lookup
     := Tree.Avl.Law.maximum.specification
-        Product.first (&k \product &v) (convert.into.avl &m) &o.
+        \pi_1 (&k \product &v) (convert.into.avl &m) &o.
   divide et impera.
   - intro e.
     modus aequans &lookup, &e |- d.
@@ -3027,7 +3027,7 @@ Proof.
     lemma greatest'
       : forall (b : Product &K &V),
           Tree.Binary.Contains b (Tree.Avl.convert.into.tree (convert.into.avl &m))
-          -> Closure.Reflexive &lt (Product.first b) &k.
+          -> Closure.Reflexive &lt (\pi_1 b) &k.
     {
       intros b cb.
       match &b with | introduction j w end.
@@ -3054,7 +3054,7 @@ Proof.
   let proof search
     := fun (j : &K) (w : &V) . tree.search.specification j w (convert.into.avl &m) &o.
   let proof lookup
-    := Tree.Avl.Law.floor.absence.specification Product.first &k (convert.into.avl &m) &o.
+    := Tree.Avl.Law.floor.absence.specification \pi_1 &k (convert.into.avl &m) &o.
   divide et impera.
   - intros e j w fj.
     modus aequans &lookup, &e |- above.
@@ -3064,7 +3064,7 @@ Proof.
     lemma above'
       : forall (b : Product &K &V),
           Tree.Binary.Contains b (Tree.Avl.convert.into.tree (convert.into.avl &m))
-          -> &lt &k (Product.first b).
+          -> &lt &k (\pi_1 b).
     {
       intros b cb.
       match &b with | introduction j w end.
@@ -3091,7 +3091,7 @@ Proof.
     := fun (j : &K) (w : &V) . tree.search.specification j w (convert.into.avl &m) &o.
   let proof lookup
     := Tree.Avl.Law.floor.specification
-        Product.first &k (&k' \product &v) (convert.into.avl &m) &o.
+        \pi_1 &k (&k' \product &v) (convert.into.avl &m) &o.
   divide et impera.
   - intro e.
     modus aequans &lookup, &e |- d.
@@ -3114,7 +3114,7 @@ Proof.
     lemma between
       : forall (b : Product &K &V),
           Tree.Binary.Contains b (Tree.Avl.convert.into.tree (convert.into.avl &m))
-          -> &lt &k' (Product.first b) -> ~ Closure.Reflexive &lt (Product.first b) &k.
+          -> &lt &k' (\pi_1 b) -> ~ Closure.Reflexive &lt (\pi_1 b) &k.
     {
       intros b cb g.
       match &b with | introduction j w end.
@@ -3145,7 +3145,7 @@ Proof.
   let proof search
     := fun (j : &K) (w : &V) . tree.search.specification j w (convert.into.avl &m) &o.
   let proof lookup
-    := Tree.Avl.Law.ceiling.absence.specification Product.first &k (convert.into.avl &m) &o.
+    := Tree.Avl.Law.ceiling.absence.specification \pi_1 &k (convert.into.avl &m) &o.
   divide et impera.
   - intros e j w fj.
     modus aequans &lookup, &e |- below.
@@ -3155,7 +3155,7 @@ Proof.
     lemma below'
       : forall (b : Product &K &V),
           Tree.Binary.Contains b (Tree.Avl.convert.into.tree (convert.into.avl &m))
-          -> &lt (Product.first b) &k.
+          -> &lt (\pi_1 b) &k.
     {
       intros b cb.
       match &b with | introduction j w end.
@@ -3182,7 +3182,7 @@ Proof.
     := fun (j : &K) (w : &V) . tree.search.specification j w (convert.into.avl &m) &o.
   let proof lookup
     := Tree.Avl.Law.ceiling.specification
-        Product.first &k (&k' \product &v) (convert.into.avl &m) &o.
+        \pi_1 &k (&k' \product &v) (convert.into.avl &m) &o.
   divide et impera.
   - intro e.
     modus aequans &lookup, &e |- d.
@@ -3205,7 +3205,7 @@ Proof.
     lemma between
       : forall (b : Product &K &V),
           Tree.Binary.Contains b (Tree.Avl.convert.into.tree (convert.into.avl &m))
-          -> &lt (Product.first b) &k' -> ~ Closure.Reflexive &lt &k (Product.first b).
+          -> &lt (\pi_1 b) &k' -> ~ Closure.Reflexive &lt &k (\pi_1 b).
     {
       intros b cb g.
       match &b with | introduction j w end.
@@ -3240,7 +3240,7 @@ Proof.
         -> find i
             (List.fold.left
               (fun (a : Sorted &K &V) (p : Product &K &V) .
-                insert (Product.first p) (g (Product.first p) (Product.second p)) a)
+                insert (\pi_1 p) (g (\pi_1 p) (\pi_2 p)) a)
               acc l)
           = find i acc.
   {
@@ -3287,13 +3287,13 @@ Proof.
         (acc : Sorted &K &V),
         List.Sorted
           (fun (p : Product &K &V) (q : Product &K &V) .
-            Ordered.less_than (Product.first p) (Product.first q))
+            Ordered.less_than (\pi_1 p) (\pi_1 q))
           l
         -> ((i \product w) \in l)%list
         -> find i
             (List.fold.left
               (fun (a : Sorted &K &V) (p : Product &K &V) .
-                insert (Product.first p) (g (Product.first p) (Product.second p)) a)
+                insert (\pi_1 p) (g (\pi_1 p) (\pi_2 p)) a)
               acc l)
           = Some (g i w).
   {
@@ -3306,8 +3306,8 @@ Proof.
       match &s with | below s' end.
       simpl in &c.
       match &c with | e | c' end.
-      + let proof ij := congru Product.first, &e.
-        let proof wu := congru Product.second, &e.
+      + let proof ij := congru \pi_1, &e.
+        let proof wu := congru \pi_2, &e.
         simpl in &ij, &wu.
         leibniz &ij, &wu in |- *.
         lemma none : forall (z : &V), ~ ((&j \product z) \in &l')%list.
@@ -3507,41 +3507,41 @@ Proof.
       }
       lemma irreflexive
         : forall (p : Product &K &V),
-            Ordered.less_than (Product.first p) (Product.first p) = false.
+            Ordered.less_than (\pi_1 p) (\pi_1 p) = false.
       {
         intro p.
-        lemma le : Closure.Reflexive &lt (Product.first p) (Product.first p).
+        lemma le : Closure.Reflexive &lt (\pi_1 p) (\pi_1 p).
         {
           simpl Closure.Reflexive in |- *.
-          ipso (disjoin (Identity.reflexivity (Product.first p)), _).
+          ipso (disjoin (Identity.reflexivity (\pi_1 p)), _).
         }
         let proof facto
           := modus aequans
-              (Ordered.Law.order.strict.refutation (Product.first p) (Product.first p)), &le.
+              (Ordered.Law.order.strict.refutation (\pi_1 p) (\pi_1 p)), &le.
         ipso facto.
       }
       lemma transitive
         : forall (p : Product &K &V) (q : Product &K &V) (s : Product &K &V),
-            Ordered.less_than (Product.first p) (Product.first q) = true ->
-            Ordered.less_than (Product.first q) (Product.first s) = true ->
-            Ordered.less_than (Product.first p) (Product.first s) = true.
+            Ordered.less_than (\pi_1 p) (\pi_1 q) = true ->
+            Ordered.less_than (\pi_1 q) (\pi_1 s) = true ->
+            Ordered.less_than (\pi_1 p) (\pi_1 s) = true.
       {
         intros p q s pq qs.
         let proof pq'
-          := modus aequans (Ordered.reflection (Product.first p) (Product.first q)), &pq.
+          := modus aequans (Ordered.reflection (\pi_1 p) (\pi_1 q)), &pq.
         let proof qs'
-          := modus aequans (Ordered.reflection (Product.first q) (Product.first s)), &qs.
+          := modus aequans (Ordered.reflection (\pi_1 q) (\pi_1 s)), &qs.
         let proof facto
           := modus aequans
-              (Ordered.reflection (Product.first p) (Product.first s)),
-              (Ordered.transitivity (Product.first p) (Product.first q) (Product.first s)
+              (Ordered.reflection (\pi_1 p) (\pi_1 s)),
+              (Ordered.transitivity (\pi_1 p) (\pi_1 q) (\pi_1 s)
                 &pq' &qs').
         ipso facto.
       }
       let proof facto
         := List.Law.sortedness.uniqueness
             (fun (p : Product &K &V) (q : Product &K &V) .
-              Ordered.less_than (Product.first p) (Product.first q))
+              Ordered.less_than (\pi_1 p) (\pi_1 q))
             &irreflexive &transitive
             (convert.into.list &m1) (convert.into.list &m2)
             (conversion.order &m1) (conversion.order &m2)

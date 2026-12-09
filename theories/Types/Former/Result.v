@@ -8,6 +8,8 @@ From Principia Require Import Types.Former.Option.
 From Principia Require Import Types.Former.Product.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Functor.
+From Principia Require Import Types.Typeclass.Hash.
+From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Monad.
 
 Local Unset Elimination Schemes.
@@ -133,10 +135,27 @@ Definition equal_to := fun {A : Type} {E : Type}
                     (tester : (A -> A -> Bool) \Product (E -> E -> Bool))
                     (r1 : Result A E) (r2 : Result A E) .
   match r1, r2 with
-  | Ok a1,    Ok a2    => Product.first tester a1 a2
-  | Error e1, Error e2 => Product.second tester e1 e2
+  | Ok a1,    Ok a2    => \pi_1 tester a1 a2
+  | Error e1, Error e2 => \pi_2 tester e1 e2
   | _,               _               => false
   end.
+
+Module hash. (* Result.hash *)
+
+(* A bit for the constructor, then the value or the error by its absorber. *)
+(* Result.hash.absorb *)
+(* [forall {A : Type} {E : Type} {S : Type} {Code : Type},
+ *    Hasher S Code -> (A -> S -> S) \Product (E -> S -> S) -> Result A E -> S -> S]
+ *)
+Definition absorb := fun {A : Type} {E : Type} {S : Type} {Code : Type} {H : Hasher S Code}
+                    (absorber : (A -> S -> S) \Product (E -> S -> S))
+                    (r : Result A E) (s : S) .
+  match r with
+  | Ok a    => \pi_1 absorber a (Hasher.absorb false s)
+  | Error e => \pi_2 absorber e (Hasher.absorb true s)
+  end.
+
+End hash. (* Result.hash *)
 
 Module Law. (* Result.Law *)
 
@@ -404,11 +423,18 @@ Instance Result_comparable
     ({| Comparable.equal_to := equal_to (Comparable.equal_to \product Comparable.equal_to)
       ; Comparable.reflection := Result.Law.equality.reflection |}).
 
+Instance Result_hash
+  : forall {A : Type} {E : Type} {XA : Hash A} {XE : Hash E}, Hash (Result A E) :=
+  fun (A : Type) (E : Type) (XA : Hash A) (XE : Hash E) .
+    ({| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) .
+          hash.absorb (Hash.absorb \product Hash.absorb) |}).
+
 End Result. (* Result *)
 
 Abbreviation Result := Result.T.
 
 Existing Instance Result.Result_comparable.
+Existing Instance Result.Result_hash.
 
 (* [Ok] and [Error] stay reachable unprefixed, as patterns too. A later file
  * declaring its own [Ok] or [Error] rebinds this one with no warning.

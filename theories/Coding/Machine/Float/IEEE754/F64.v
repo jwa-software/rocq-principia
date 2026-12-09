@@ -11,6 +11,8 @@ From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Hash.
+From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Ordered.
 
 Import Nat.Fast.Bits.
@@ -194,10 +196,28 @@ Include IEEE754.Model Format.
 
 Abbreviation F64 := T.
 
+Module hash. (* F64.hash *)
+
+(* [x] read into a hasher as its bits, by [U64.hash.absorb]: [equal_to]
+ * compares the bits, so [-0] and [+0] differ and a NaN equals itself.
+ *)
+(* F64.hash.absorb *)
+(* [forall {S : Type} {Code : Type}, Hasher S Code -> F64 -> S -> S] *)
+Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (x : F64) (s : S) .
+  match x with
+  | introduction u => U64.hash.absorb u s
+  end.
+
+End hash. (* F64.hash *)
+
 Instance F64_comparable
   : Comparable F64 :=
   {| Comparable.equal_to   := equal_to
    ; Comparable.reflection := F64.Law.equality.reflection |}.
+
+Instance F64_hash
+  : Hash F64 :=
+  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
 
 Instance F64_ordered
   : Ordered totalOrder.LessThan :=
@@ -212,4 +232,5 @@ End F64. (* F64 *)
 Abbreviation F64 := F64.T.
 
 Existing Instance F64.F64_comparable.
+Existing Instance F64.F64_hash.
 Existing Instance F64.F64_ordered.

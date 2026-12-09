@@ -11,6 +11,8 @@ From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Hash.
+From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Ordered.
 
 Import Nat.Fast.Bits.
@@ -193,10 +195,28 @@ Include IEEE754.Model Format.
 
 Abbreviation F32 := T.
 
+Module hash. (* F32.hash *)
+
+(* [x] read into a hasher as its bits, by [U32.hash.absorb]: [equal_to]
+ * compares the bits, so [-0] and [+0] differ and a NaN equals itself.
+ *)
+(* F32.hash.absorb *)
+(* [forall {S : Type} {Code : Type}, Hasher S Code -> F32 -> S -> S] *)
+Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (x : F32) (s : S) .
+  match x with
+  | introduction u => U32.hash.absorb u s
+  end.
+
+End hash. (* F32.hash *)
+
 Instance F32_comparable
   : Comparable F32 :=
   {| Comparable.equal_to   := equal_to
    ; Comparable.reflection := F32.Law.equality.reflection |}.
+
+Instance F32_hash
+  : Hash F32 :=
+  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
 
 Instance F32_ordered
   : Ordered totalOrder.LessThan :=
@@ -211,4 +231,5 @@ End F32. (* F32 *)
 Abbreviation F32 := F32.T.
 
 Existing Instance F32.F32_comparable.
+Existing Instance F32.F32_hash.
 Existing Instance F32.F32_ordered.

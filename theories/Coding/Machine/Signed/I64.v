@@ -24,6 +24,8 @@ From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Hash.
+From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Ordered.
 
 Import Nat.Fast.Bits.
@@ -239,10 +241,26 @@ Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
 
 Local Open Scope principia_i64_scope.
 
+Module hash. (* I64.hash *)
+
+(* [x] read into a hasher as the bits of its word, by [Word.W64.hash.absorb]. *)
+(* I64.hash.absorb *)
+(* [forall {S : Type} {Code : Type}, Hasher S Code -> I64 -> S -> S] *)
+Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (x : I64) (s : S) .
+  match x with
+  | introduction w => Word.W64.hash.absorb w s
+  end.
+
+End hash. (* I64.hash *)
+
 Instance I64_comparable
   : Comparable I64 :=
   {| Comparable.equal_to   := equal_to
    ; Comparable.reflection := I64.Law.equality.reflection |}.
+
+Instance I64_hash
+  : Hash I64 :=
+  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
 
 Instance I64_ordered
   : Ordered (<) :=
@@ -274,6 +292,7 @@ Coercion I64.convert.into.bin.signed : I64 >-> Bin.Signed.
 Add Printing Coercion I64.convert.into.bin.signed.
 
 Existing Instance I64.I64_comparable.
+Existing Instance I64.I64_hash.
 Existing Instance I64.I64_ordered.
 
 Instance I64_add_monoid

@@ -24,6 +24,8 @@ From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Number.Rational.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Hash.
+From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
@@ -256,6 +258,18 @@ Definition equal_to := fun (x : Fast) (y : Fast) .
   Comparable.equal_to
     (numerator x * Bin.Signed.Positive (denominator y))%b
     (numerator y * Bin.Signed.Positive (denominator x))%b.
+
+Module hash. (* Rational.Fast.hash *)
+
+(* [x] read into a hasher: its numerator, then its denominator. A value is
+ * in lowest terms, so equal values give the same bits.
+ *)
+(* Rational.Fast.hash.absorb *)
+(* [forall {S : Type} {Code : Type}, Hasher S Code -> Fast -> S -> S] *)
+Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (x : Fast) (s : S) .
+  Nat.Fast.hash.absorb (denominator x) (Bin.Signed.hash.absorb (numerator x) s).
+
+End hash. (* Rational.Fast.hash *)
 
 (* Rational.Fast.less_than *)
 (* [Fast -> Fast -> Bool] *)
@@ -1128,6 +1142,10 @@ Instance Rational_Fast_comparable
   : Comparable Rational.Fast :=
   {| Comparable.equal_to   := Rational.Fast.equal_to
    ; Comparable.reflection := Rational.Fast.Law.equality.reflection |}.
+
+Instance Rational_Fast_hash
+  : Hash Rational.Fast :=
+  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . Rational.Fast.hash.absorb |}.
 
 Instance Rational_Fast_ordered
   : Ordered (<)%q_fast :=

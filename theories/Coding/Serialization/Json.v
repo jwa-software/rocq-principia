@@ -26,6 +26,8 @@ From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Hash.
+From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
@@ -63,7 +65,7 @@ Definition induction
       (forall (s : Utf8.String), P (Json.String s)) ->
       (forall (l : List Json), List.All P l -> P (Json.Array l)) ->
       (forall (l : List (Utf8.String \Product Json)),
-        List.All (fun (p : Utf8.String \Product Json) . P (Product.second p)) l
+        List.All (fun (p : Utf8.String \Product Json) . P (\pi_2 p)) l
         -> P (Json.Object l)) ->
       (forall (j : Json), P j)
   := fun (P : Json -> Prop) (null : P Json.Null)
@@ -73,7 +75,7 @@ Definition induction
       (string : forall (s : Utf8.String), P (Json.String s))
       (array : forall (l : List Json), List.All P l -> P (Json.Array l))
       (object : forall (l : List (Utf8.String \Product Json)),
-        List.All (fun (p : Utf8.String \Product Json) . P (Product.second p)) l
+        List.All (fun (p : Utf8.String \Product Json) . P (\pi_2 p)) l
         -> P (Json.Object l)) .
       fix go (j : Json) : P j :=
         match j with
@@ -91,12 +93,12 @@ Definition induction
         | Json.Object l                 =>
             object l
               ((fix all (l : List (Utf8.String \Product Json))
-                  : List.All (fun (p : Utf8.String \Product Json) . P (Product.second p)) l :=
+                  : List.All (fun (p : Utf8.String \Product Json) . P (\pi_2 p)) l :=
                   match l with
                   | []      => I
                   | p :: l' =>
                       Conjunction.introduction
-                        (match p as q return P (Product.second q) with
+                        (match p as q return P (\pi_2 q) with
                          | _ \product v => go v
                          end)
                         (all l')
@@ -218,8 +220,8 @@ Definition member := fun (name : Utf8.String) (j : Json) .
           match later with
           | Some _ => later
           | None   =>
-              match Comparable.equal_to name (Product.first p) with
-              | true  => Some (Product.second p)
+              match Comparable.equal_to name (\pi_1 p) with
+              | true  => Some (\pi_2 p)
               | false => None
               end
           end)
@@ -312,6 +314,34 @@ Fixpoint equal_to (j : Json) (k : Json) : Bool :=
       List.equal_to (Product.equal_to (Comparable.equal_to \product equal_to)) l1 l2
   | _,                 _                 => false
   end.
+
+Module hash. (* Json.hash *)
+
+(* [j] read into a hasher: three bits for the constructor, [Null] as 000 up
+ * to [Object] as 101, then its contents. An array is read as a list of
+ * values, an object as a list of pairs of a name and a value.
+ *)
+(* Json.hash.absorb *)
+(* [forall {S : Type} {Code : Type}, Hasher S Code -> Json -> S -> S] *)
+Fixpoint absorb {S : Type} {Code : Type} {H : Hasher S Code} (j : Json) (s : S) : S :=
+  match j with
+  | Json.Null =>
+      Hasher.absorb false (Hasher.absorb false (Hasher.absorb false s))
+  | Json.Boolean b =>
+      Hasher.absorb b (Hasher.absorb true (Hasher.absorb false (Hasher.absorb false s)))
+  | Json.Number m x =>
+      Bin.Signed.hash.absorb x (Bin.Signed.hash.absorb m
+        (Hasher.absorb false (Hasher.absorb true (Hasher.absorb false s))))
+  | Json.String t =>
+      Utf8.String.hash.absorb t (Hasher.absorb true (Hasher.absorb true (Hasher.absorb false s)))
+  | Json.Array l =>
+      List.hash.absorb absorb l (Hasher.absorb false (Hasher.absorb false (Hasher.absorb true s)))
+  | Json.Object l =>
+      List.hash.absorb (Product.hash.absorb (Utf8.String.hash.absorb \product absorb)) l
+        (Hasher.absorb true (Hasher.absorb false (Hasher.absorb true s)))
+  end.
+
+End hash. (* Json.hash *)
 
 Local Open Scope principia_bit_scope.
 
@@ -639,15 +669,15 @@ Definition exponent := fun (l : List Utf8) .
                         end
                     end
                 end in
-    match read.digits (Product.second sign) with
+    match read.digits (\pi_2 sign) with
     | Literal.DEC.Unsigned.End \product _ =>
-        match Product.second sign with
+        match \pi_2 sign with
         | []        => Result.Error (Error.UnexpectedEnd \product [])
         | d :: l''' => Result.Error (Error.UnexpectedCharacter \product (d :: l'''))
         end
     | x \product l'' =>
         Result.Ok
-          (match Product.first sign with
+          (match \pi_1 sign with
            | true  => Bin.Signed.negate (Bin.Signed.convert.from.nat0.fast (Nat0.Fast.convert.from.dec 0%nat0_fast x))
            | false => Bin.Signed.convert.from.nat0.fast (Nat0.Fast.convert.from.dec 0%nat0_fast x)
            end \product
@@ -1531,7 +1561,7 @@ Proof.
   intros name l.
   let ins
     := fun (m : Map.Sorted Utf8.String Json) (p : Utf8.String \Product Json) .
-        Map.Sorted.insert (Product.first p) (Product.second p) m.
+        Map.Sorted.insert (\pi_1 p) (\pi_2 p) m.
   lemma general
     : forall (k : List (Utf8.String \Product Json)) (m0 : Map.Sorted Utf8.String Json),
         Map.Sorted.find &name (List.fold.left &ins m0 k)
@@ -1556,8 +1586,8 @@ Proof.
           = match member &name (Json.Object &k') with
             | Some v => Some v
             | None   =>
-                match Comparable.equal_to &name (Product.first &p) with
-                | true  => Some (Product.second &p)
+                match Comparable.equal_to &name (\pi_1 &p) with
+                | true  => Some (\pi_2 &p)
                 | false => None
                 end
             end.
@@ -1574,18 +1604,18 @@ Proof.
       }
       leibniz &cons in |- *.
       match (member &name (Json.Object &k')) with | | v end.
-      + match (Comparable.equal_to &name (Product.first &p)) with | | end |- q.
+      + match (Comparable.equal_to &name (\pi_1 &p)) with | | end |- q.
         * let proof q'
             := modus aequans
-                (Comparable.reflection &name (Product.first &p)), &q.
+                (Comparable.reflection &name (\pi_1 &p)), &q.
           leibniz &q' in |- *.
-          ipso (Map.Sorted.Law.insertion.retrieval (Product.first &p) (Product.second &p) &m0).
+          ipso (Map.Sorted.Law.insertion.retrieval (\pi_1 &p) (\pi_2 &p) &m0).
         * let proof ne
             := modus aequans
-                (Comparable.Law.equality.refutation &name (Product.first &p)), &q.
+                (Comparable.Law.equality.refutation &name (\pi_1 &p)), &q.
           ipso
             (Map.Sorted.Law.insertion.independence
-              &name (Product.first &p) (Product.second &p) &m0 &ne).
+              &name (\pi_1 &p) (\pi_2 &p) &m0 &ne).
       + quod idem est.
   }
   simpl Map.Sorted.convert.from.list in |- *.
@@ -1613,7 +1643,7 @@ Qed.
 Theorem independence
   : forall (name : Utf8.String) (l : List (Utf8.String \Product Json))
       (p : Utf8.String \Product Json),
-      ~ (name = Product.first p) ->
+      ~ (name = \pi_1 p) ->
       member name (Json.Object (List.append l p)) = member name (Json.Object l).
 Proof.
   intros name l p ne.
@@ -1801,10 +1831,10 @@ Proof.
           (List.Law.quantification.all.monotonicity
             (fun (p : Utf8.String \Product Json)
               (h : forall (k : Json),
-                      equal_to (Product.second p) k = true <-> Product.second p = k) .
+                      equal_to (\pi_2 p) k = true <-> \pi_2 p = k) .
               Product.Law.equality.local.reflection (Comparable.equal_to \product equal_to) p
                 (fun (n : Utf8.String) .
-                  Comparable.reflection (Product.first p) n)
+                  Comparable.reflection (\pi_1 p) n)
                 h)
             &all).
       }
@@ -2038,7 +2068,7 @@ Qed.
 
 (* Json.Law.reading.digits.consumption *)
 Theorem consumption
-  : forall (l : List Utf8), forsome (p : List Utf8), l = p ++ Product.second (read.digits l).
+  : forall (l : List Utf8), forsome (p : List Utf8), l = p ++ \pi_2 (read.digits l).
 Proof.
   intro l.
   match &l with | | c l' by IH end per List.induction.
@@ -3793,9 +3823,9 @@ Lemma inversion
             read.fraction l = Result.Ok (None \product l) ->
             read.exponent l = Result.Ok (Bin.Signed.Zero \product l) ->
             read.value
-              (fuel f (Utf8.String.convert.into.list (generator.utf8.string (Product.second p)) ++ l))
-              (Utf8.String.convert.into.list (generator.utf8.string (Product.second p)) ++ l)
-            = Result.Ok ((Product.second p) \product l))
+              (fuel f (Utf8.String.convert.into.list (generator.utf8.string (\pi_2 p)) ++ l))
+              (Utf8.String.convert.into.list (generator.utf8.string (\pi_2 p)) ++ l)
+            = Result.Ok ((\pi_2 p) \product l))
         ms ->
       forall (n : Utf8.String) (w : Json),
         (forall (f : Nat.Fast) (l : List Utf8),
@@ -6196,8 +6226,13 @@ Instance Json_comparable
   {| Comparable.equal_to := equal_to
    ; Comparable.reflection := Json.Law.equality.reflection |}.
 
+Instance Json_hash
+  : Hash T :=
+  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
+
 End Json. (* Json *)
 
 Abbreviation Json := Json.T.
 
 Existing Instance Json.Json_comparable.
+Existing Instance Json.Json_hash.

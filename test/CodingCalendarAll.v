@@ -390,14 +390,14 @@ Example coding_calendar_all_delivers_date_calendar_reconstruction
 
 Example coding_calendar_all_delivers_date_division_year_boundedness
   : forall (n : Nat0.Fast),
-      (Product.second (Date.div.year n)
-        < Date.days.in'.year (Nat0.Fast.successor (Product.first (Date.div.year n))))%nat0_fast
+      (\pi_2 (Date.div.year n)
+        < Date.days.in'.year (Nat0.Fast.successor (\pi_1 (Date.div.year n))))%nat0_fast
   := Date.Law.division.year.boundedness.
 
 Example coding_calendar_all_delivers_date_division_year_reconstruction
   : forall (n : Nat0.Fast),
-      (Date.days.before.year (Nat0.Fast.successor (Product.first (Date.div.year n)))
-        + Product.second (Date.div.year n))%nat0_fast
+      (Date.days.before.year (Nat0.Fast.successor (\pi_1 (Date.div.year n)))
+        + \pi_2 (Date.div.year n))%nat0_fast
       = n
   := Date.Law.division.year.reconstruction.
 

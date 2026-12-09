@@ -21,6 +21,8 @@ From Principia Require Import Types.Number.Integer.
 From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Hash.
+From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
@@ -173,6 +175,18 @@ Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
 (* [Rational -> Rational -> Bool] *)
 Definition equal_to := fun (x : Rational) (y : Rational) .
   Comparable.equal_to (numerator x * denominator y)%z (numerator y * denominator x)%z.
+
+Module hash. (* Rational.hash *)
+
+(* [x] read into a hasher: its numerator, then its denominator. A value is
+ * in lowest terms, so equal values give the same bits.
+ *)
+(* Rational.hash.absorb *)
+(* [forall {S : Type} {Code : Type}, Hasher S Code -> Rational -> S -> S] *)
+Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (x : Rational) (s : S) .
+  Nat.hash.absorb (denominator x) (Integer.hash.absorb (numerator x) s).
+
+End hash. (* Rational.hash *)
 
 (* Rational.less_than *)
 (* [Rational -> Rational -> Bool] *)
@@ -2469,6 +2483,10 @@ Instance Rational_comparable
   : Comparable Rational :=
   {| Comparable.equal_to   := Rational.equal_to
    ; Comparable.reflection := Rational.Law.equality.reflection |}.
+
+Instance Rational_hash
+  : Hash Rational :=
+  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . Rational.hash.absorb |}.
 
 Instance Rational_ordered
   : Ordered (<)%q :=

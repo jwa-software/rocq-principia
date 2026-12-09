@@ -27,6 +27,8 @@ From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Container.
+From Principia Require Import Types.Typeclass.Hash.
+From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Iterator.
 From Principia Require Import Types.Typeclass.Monad.
@@ -234,6 +236,25 @@ Definition equal_to := fun {A : Type} (tester : A -> A -> Bool) .
     | Cons a x', Cons b y' => (tester a b && go x' y')%bool
     | _,         _         => false
     end.
+
+Module hash. (* List.Plus.hash *)
+
+(* [x] read into a hasher as [List.hash.absorb] reads its elements: each,
+ * from the first, after a [1] by [absorber], then a [0].
+ *)
+(* List.Plus.hash.absorb *)
+(* [forall {A : Type} {S : Type} {Code : Type},
+ *    Hasher S Code -> (A -> S -> S) -> Plus A -> S -> S]
+ *)
+Definition absorb := fun {A : Type} {S : Type} {Code : Type} {H : Hasher S Code}
+                    (absorber : A -> S -> S) .
+  fix go (x : Plus A) (s : S) : S :=
+    match x with
+    | One a     => Hasher.absorb false (absorber a (Hasher.absorb true s))
+    | Cons a x' => go x' (absorber a (Hasher.absorb true s))
+    end.
+
+End hash. (* List.Plus.hash *)
 
 Module test. (* List.Plus.test *)
 
@@ -730,6 +751,11 @@ Instance List_Plus_comparable
     ({| Comparable.equal_to := equal_to Comparable.equal_to
       ; Comparable.reflection := List.Plus.Law.equality.reflection |}).
 
+Instance List_Plus_hash
+  : forall {A : Type} {X : Hash A}, Hash (Plus A) :=
+  fun (A : Type) (X : Hash A) .
+    ({| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb Hash.absorb |}).
+
 End Plus. (* List.Plus *)
 
 Abbreviation Plus := Plus.T.
@@ -740,6 +766,8 @@ Notation "'List+'" := Plus.
 End List. (* List *)
 
 Existing Instance List.Plus.List_Plus_comparable.
+
+Existing Instance List.Plus.List_Plus_hash.
 
 Existing Instance List.Plus.List_Plus_container.
 

@@ -24,6 +24,8 @@ From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Hash.
+From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Ordered.
 
 Import Nat.Fast.Bits.
@@ -235,10 +237,26 @@ Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
 
 Local Open Scope principia_i8_scope.
 
+Module hash. (* I8.hash *)
+
+(* [x] read into a hasher as the bits of its word, by [Byte.hash.absorb]. *)
+(* I8.hash.absorb *)
+(* [forall {S : Type} {Code : Type}, Hasher S Code -> I8 -> S -> S] *)
+Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (x : I8) (s : S) .
+  match x with
+  | introduction w => Byte.hash.absorb w s
+  end.
+
+End hash. (* I8.hash *)
+
 Instance I8_comparable
   : Comparable I8 :=
   {| Comparable.equal_to   := equal_to
    ; Comparable.reflection := I8.Law.equality.reflection |}.
+
+Instance I8_hash
+  : Hash I8 :=
+  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
 
 Instance I8_ordered
   : Ordered (<) :=
@@ -270,6 +288,7 @@ Coercion I8.convert.into.bin.signed : I8 >-> Bin.Signed.
 Add Printing Coercion I8.convert.into.bin.signed.
 
 Existing Instance I8.I8_comparable.
+Existing Instance I8.I8_hash.
 Existing Instance I8.I8_ordered.
 
 Instance I8_add_monoid

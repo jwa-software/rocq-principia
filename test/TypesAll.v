@@ -244,7 +244,7 @@ Example types_all_delivers_product
   := (true  \product false).
 
 Example types_all_delivers_first
-  : forall (A : Type) (a : A) (b : A), Product.first (a  \product b) = a
+  : forall (A : Type) (a : A) (b : A), \pi_1 (a  \product b) = a
   := fun (A : Type) (a : A) (b : A) . Identity.reflexivity a.
 
 Example types_all_delivers_projections
@@ -1405,9 +1405,9 @@ Example types_all_delivers_product_equality_local_reflection
   : forall (A : Type) (B : Type) (tester : (A -> A -> Bool) \Product (B -> B -> Bool))
       (p : A \Product B),
       (forall (a : A),
-        Product.first tester (Product.first p) a = true <-> Product.first p = a) ->
+        \pi_1 tester (\pi_1 p) a = true <-> \pi_1 p = a) ->
       (forall (b : B),
-        Product.second tester (Product.second p) b = true <-> Product.second p = b) ->
+        \pi_2 tester (\pi_2 p) b = true <-> \pi_2 p = b) ->
       forall (q : A \Product B), Product.equal_to tester p q = true <-> p = q
   := @Product.Law.equality.local.reflection.
 
@@ -1884,4 +1884,45 @@ Example types_all_delivers_extended_equality_reflection
 
 Example types_all_computes_extended_map
   : Extended.map (fun (n : Nat0) . (n + 1)%n0) (Finite 2%n0) = Finite 3%n0
+  := Identity.reflexivity _.
+
+Example types_all_computes_list_hash
+  : Hash.digest Hasher.Polynomial (1%n0 :: 2%n0 :: [])%list = 3418550939315663610%nat0_fast_decimal
+  := Identity.reflexivity _.
+
+Example types_all_computes_list_hash_octet
+  : Hash.digest Hasher.Polynomial.Octet (1%n0 :: 2%n0 :: [])%list = 1000226000670%nat0_fast_decimal
+  := Identity.reflexivity _.
+
+Example types_all_computes_list_hash_mersenne
+  : Hash.digest Hasher.Polynomial.Mersenne (1%n0 :: 2%n0 :: [])%list
+    = 2273206794279108291%nat0_fast_decimal
+  := Identity.reflexivity _.
+
+Example types_all_computes_integer_hash
+  : Hash.digest Hasher.Polynomial (-3)%z = Hash.digest Hasher.Polynomial (true \product 3%n0)
+  := Identity.reflexivity _.
+
+Example types_all_computes_kleene3_hash
+  : Hash.digest Hasher.Polynomial Kleene3.unknown = Hash.digest Hasher.Polynomial Comparison.Equal
+  := Identity.reflexivity _.
+
+Example types_all_computes_extended_hash
+  : Hash.digest Hasher.Polynomial (Finite 3%n0)
+    = Hash.digest Hasher.Polynomial (Comparison.Equal \product 3%n0)
+  := Identity.reflexivity _.
+
+Example types_all_computes_list_plus_hash
+  : Hash.digest Hasher.Polynomial (1%n0 :: [2%n0])%list_plus
+    = Hash.digest Hasher.Polynomial (1%n0 :: 2%n0 :: [])%list
+  := Identity.reflexivity _.
+
+Example types_all_delivers_rational_hash
+  : forall (x : Rational),
+      Hash.digest Hasher.Polynomial x
+      = Hash.digest Hasher.Polynomial (Rational.numerator x \product Rational.denominator x)
+  := fun (x : Rational) . Identity.reflexivity _.
+
+Example types_all_computes_tree_binary_hash
+  : Hash.digest Hasher.Polynomial (Tree.Binary.Leaf (A := Nat0)) = Hash.digest Hasher.Polynomial false
   := Identity.reflexivity _.

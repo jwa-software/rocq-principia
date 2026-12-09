@@ -16,6 +16,8 @@ From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Container.
+From Principia Require Import Types.Typeclass.Hash.
+From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Sized.
@@ -173,6 +175,26 @@ Definition equal_to := fun {A : Type} (tester : A -> A -> Bool) .
     | Node l1 a1 r1, Node l2 a2 r2 => (go l1 l2 && (tester a1 a2 && go r1 r2))%bool
     | _,            _            => false
     end.
+
+Module hash. (* Tree.Binary.hash *)
+
+(* [t] read into a hasher: a [0] for a leaf; for a node a [1], then its left
+ * subtree, its element by [absorber], and its right subtree. A tree's bits
+ * end where its last leaf does, so those of one tree never begin another's.
+ *)
+(* Tree.Binary.hash.absorb *)
+(* [forall {A : Type} {S : Type} {Code : Type},
+ *    Hasher S Code -> (A -> S -> S) -> Binary A -> S -> S]
+ *)
+Definition absorb := fun {A : Type} {S : Type} {Code : Type} {H : Hasher S Code}
+                    (absorber : A -> S -> S) .
+  fix go (t : Binary A) (s : S) : S :=
+    match t with
+    | Leaf       => Hasher.absorb false s
+    | Node l a r => go r (absorber a (go l (Hasher.absorb true s)))
+    end.
+
+End hash. (* Tree.Binary.hash *)
 
 Module test. (* Tree.Binary.test *)
 
@@ -808,6 +830,11 @@ Instance Binary_comparable
     ({| Comparable.equal_to := equal_to Comparable.equal_to
       ; Comparable.reflection := Tree.Binary.Law.equality.reflection |}).
 
+Instance Binary_hash
+  : forall {A : Type} {X : Hash A}, Hash (Binary A) :=
+  fun (A : Type) (X : Hash A) .
+    ({| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb Hash.absorb |}).
+
 End Binary. (* Tree.Binary *)
 
 Abbreviation Binary := Binary.T.
@@ -815,6 +842,8 @@ Abbreviation Binary := Binary.T.
 End Tree. (* Tree *)
 
 Existing Instance Tree.Binary.Binary_comparable.
+
+Existing Instance Tree.Binary.Binary_hash.
 
 Existing Instance Tree.Binary.Tree_Binary_iterable.
 

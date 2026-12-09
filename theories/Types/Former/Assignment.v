@@ -5,6 +5,8 @@
 From Principia Require Import Core.All.
 From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Hash.
+From Principia Require Import Types.Typeclass.Hasher.
 
 Local Unset Elimination Schemes.
 
@@ -51,6 +53,20 @@ Definition value := fun {K : Type} {V : Type} (a : Assignment K V) .
 Definition equal_to := fun {K : Type} {V : Type} {CK : Comparable K} {CV : Comparable V}
                         (a : Assignment K V) (b : Assignment K V) .
   (Comparable.equal_to (key a) (key b) && Comparable.equal_to (value a) (value b))%bool.
+
+Module hash. (* Assignment.hash *)
+
+(* [a] read into a hasher: its key, then its value. *)
+(* Assignment.hash.absorb *)
+(* [forall {K : Type} {V : Type} {XK : Hash K} {XV : Hash V} {S : Type} {Code : Type},
+ *    Hasher S Code -> Assignment K V -> S -> S]
+ *)
+Definition absorb := fun {K : Type} {V : Type} {XK : Hash K} {XV : Hash V}
+                    {S : Type} {Code : Type} {H : Hasher S Code}
+                    (a : Assignment K V) (s : S) .
+  Hash.absorb (value a) (Hash.absorb (key a) s).
+
+End hash. (* Assignment.hash *)
 
 (* [select] and [store] of McCarthy's theory of arrays, on functions. Rocq
  * cannot prove two functions equal from their agreeing at every key, so the
@@ -205,10 +221,16 @@ Instance Assignment_comparable
     ({| Comparable.equal_to := equal_to
       ; Comparable.reflection := Assignment.Law.equality.reflection |}).
 
+Instance Assignment_hash
+  : forall {K : Type} {V : Type} {XK : Hash K} {XV : Hash V}, Hash (Assignment K V) :=
+  fun (K : Type) (V : Type) (XK : Hash K) (XV : Hash V) .
+    ({| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}).
+
 End Assignment. (* Assignment *)
 
 Abbreviation Assignment := Assignment.T.
 
 Existing Instance Assignment.Assignment_comparable.
+Existing Instance Assignment.Assignment_hash.
 
 Export (notations) Assignment.

@@ -71,7 +71,7 @@ Example coding_structure_all_delivers_stack_popping_inversion_pushing
   := @Stack.Law.popping.inversion.pushing.
 
 Example coding_structure_all_computes_queue_pop
-  : Option.map Product.first
+  : Option.map \pi_1
       (Queue.pop (Queue.push 3%n0 (Queue.push 2%n0 (Queue.push 1%n0 Queue.empty))))
     = Some 1%n0
   := Identity.reflexivity _.
@@ -127,7 +127,7 @@ Example coding_structure_all_computes_queue_de_convert_into_list
   := Identity.reflexivity _.
 
 Example coding_structure_all_computes_queue_de_pop_rear
-  : Option.map Product.first
+  : Option.map \pi_1
       (Queue.DE.pop.rear
         (Queue.DE.push.front 3%n0
           (Queue.DE.push.front 2%n0 (Queue.DE.push.front 1%n0 Queue.DE.empty))))
@@ -135,7 +135,7 @@ Example coding_structure_all_computes_queue_de_pop_rear
   := Identity.reflexivity _.
 
 Example coding_structure_all_computes_queue_de_pop_front
-  : Option.map Product.first
+  : Option.map \pi_1
       (Queue.DE.pop.front
         (Queue.DE.push.rear 3%n0
           (Queue.DE.push.rear 2%n0 (Queue.DE.push.rear 1%n0 Queue.DE.empty))))

@@ -24,6 +24,8 @@ From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Hash.
+From Principia Require Import Types.Typeclass.Hasher.
 
 Local Unset Elimination Schemes.
 
@@ -658,6 +660,19 @@ End convert. (* Word.W128.convert *)
 (* [W128 -> W128 -> Bool] *)
 Definition equal_to := fun (x : W128) (y : W128) .
   List.equal_to Byte.equal_to (convert.into.bytes Endian.Big x) (convert.into.bytes Endian.Big y).
+
+Module hash. (* Word.W128.hash *)
+
+(* [x] read into a hasher as its bytes, the most significant first, each by
+ * [Byte.hash.absorb]. Every value gives one hundred twenty-eight bits, so
+ * those of one never begin another's.
+ *)
+(* Word.W128.hash.absorb *)
+(* [forall {S : Type} {Code : Type}, Hasher S Code -> W128 -> S -> S] *)
+Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (x : W128) (s : S) .
+  List.fold.left (fun (t : S) (b : Byte) . Byte.hash.absorb b t) s (convert.into.bytes Endian.Big x).
+
+End hash. (* Word.W128.hash *)
 
 Local Open Scope principia_w128_scope.
 
@@ -1575,6 +1590,10 @@ Instance W128_comparable
   {| Comparable.equal_to := equal_to
    ; Comparable.reflection := Word.W128.Law.equality.reflection |}.
 
+Instance W128_hash
+  : Hash T :=
+  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
+
 End W128. (* Word.W128 *)
 
 Abbreviation W128 := W128.T.
@@ -1582,6 +1601,7 @@ Abbreviation W128 := W128.T.
 End Word. (* Word *)
 
 Existing Instance Word.W128.W128_comparable.
+Existing Instance Word.W128.W128_hash.
 
 Export (notations) Word.W128.
 

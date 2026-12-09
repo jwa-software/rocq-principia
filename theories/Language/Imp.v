@@ -549,8 +549,8 @@ Proof.
     : forall (x : Imp \Product State) (y : Imp \Product State),
         Step x y
         -> Step
-            ((Imp.Sequence (Product.first x) &d) \product (Product.second x))
-            ((Imp.Sequence (Product.first y) &d) \product (Product.second y)).
+            ((Imp.Sequence (\pi_1 x) &d) \product (\pi_2 x))
+            ((Imp.Sequence (\pi_1 y) &d) \product (\pi_2 y)).
   {
     intros x y k.
     match &x with | c1 s1 end.
@@ -566,15 +566,15 @@ Proof.
       Closure.Transitive.induction (Imp \Product State) Step
         (fun (x : Imp \Product State) (y : Imp \Product State) .
           Closure.Transitive Step
-            ((Imp.Sequence (Product.first x) &d) \product (Product.second x))
-            ((Imp.Sequence (Product.first y) &d) \product (Product.second y)))
+            ((Imp.Sequence (\pi_1 x) &d) \product (\pi_2 x))
+            ((Imp.Sequence (\pi_1 y) &d) \product (\pi_2 y)))
         (fun (x : Imp \Product State) (y : Imp \Product State) (k : Step x y) .
           Closure.Transitive.Law.inclusion _ _ (&lifted x y k))
         (fun (x : Imp \Product State) (y : Imp \Product State) (z : Imp \Product State)
             (k : Step x y) _
             (IH : Closure.Transitive Step
-                    ((Imp.Sequence (Product.first y) &d) \product (Product.second y))
-                    ((Imp.Sequence (Product.first z) &d) \product (Product.second z))) .
+                    ((Imp.Sequence (\pi_1 y) &d) \product (\pi_2 y))
+                    ((Imp.Sequence (\pi_1 z) &d) \product (\pi_2 z))) .
           Closure.Transitive.extension Step _ _ _ (&lifted x y k) IH)
         (&c \product &s) (&c' \product &s') &chain.
     disj _, facto.
@@ -686,8 +686,8 @@ Local Lemma step_execution
   : forall (x : Imp \Product State) (y : Imp \Product State),
       Step x y
       -> forall (t : State),
-          Execution (Product.first y) (Product.second y) t
-          -> Execution (Product.first x) (Product.second x) t.
+          Execution (\pi_1 y) (\pi_2 y) t
+          -> Execution (\pi_1 x) (\pi_2 x) t.
 Proof.
   intros x y h.
   lemma at_assignment
@@ -740,8 +740,8 @@ Proof.
     Step.induction
       (fun (x : Imp \Product State) (y : Imp \Product State) .
         forall (t : State),
-          Execution (Product.first y) (Product.second y) t
-          -> Execution (Product.first x) (Product.second x) t)
+          Execution (\pi_1 y) (\pi_2 y) t
+          -> Execution (\pi_1 x) (\pi_2 x) t)
       &at_assignment &at_sequence
       (fun (d : Imp) (s : State) (t : State) (g : Execution d s t) .
         Execution.sequence Imp.Skip d s s t (Execution.skip s) g)
@@ -772,15 +772,15 @@ Proof.
       Closure.Transitive.induction (Imp \Product State) Step
         (fun (x : Imp \Product State) (y : Imp \Product State) .
           forall (t : State),
-            Execution (Product.first y) (Product.second y) t
-            -> Execution (Product.first x) (Product.second x) t)
+            Execution (\pi_1 y) (\pi_2 y) t
+            -> Execution (\pi_1 x) (\pi_2 x) t)
         reduction.step_execution
         (fun (x : Imp \Product State) (y : Imp \Product State) (z : Imp \Product State)
             (k : Step x y) _
             (IH : forall (t : State),
-                    Execution (Product.first z) (Product.second z) t
-                    -> Execution (Product.first y) (Product.second y) t)
-            (t : State) (g : Execution (Product.first z) (Product.second z) t) .
+                    Execution (\pi_1 z) (\pi_2 z) t
+                    -> Execution (\pi_1 y) (\pi_2 y) t)
+            (t : State) (g : Execution (\pi_1 z) (\pi_2 z) t) .
           reduction.step_execution x y k t (IH t g))
         (&c \product &s) (Imp.Skip \product &t) &chain &t (Execution.skip &t).
     ipso facto.

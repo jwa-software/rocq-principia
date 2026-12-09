@@ -17,6 +17,8 @@ From Principia Require Import Types.Former.Option.
 From Principia Require Import Types.Former.Product.
 From Principia Require Import Types.Literal.Literal.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Hash.
+From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
@@ -131,6 +133,21 @@ Fixpoint equal_to (m : Nat) (n : Nat) : Bool :=
   | S _, 1     => false
   | S m', S n' => equal_to m' n'
   end.
+
+Module hash. (* Nat.hash *)
+
+(* [n] read into a hasher in unary: a [1] for each [Successor], then a [0]
+ * for [One], so that the bits of one number never begin those of another.
+ *)
+(* Nat.hash.absorb *)
+(* [forall {S : Type} {Code : Type}, Hasher S Code -> Nat -> S -> S] *)
+Fixpoint absorb {S : Type} {Code : Type} {H : Hasher S Code} (n : Nat) (s : S) : S :=
+  match n with
+  | 1    => Hasher.absorb false s
+  | S n' => absorb n' (Hasher.absorb true s)
+  end.
+
+End hash. (* Nat.hash *)
 
 (* Nat.less_than *)
 (* [Nat -> Nat -> Bool] *)
@@ -1350,6 +1367,10 @@ Instance Nat_comparable
   {| Comparable.equal_to   := equal_to
    ; Comparable.reflection := equality.reflection |}.
 
+Instance Nat_hash
+  : Hash Nat :=
+  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
+
 Instance Nat_ordered
   : Ordered (<) :=
   {| Ordered.less_than     := less_than
@@ -1459,6 +1480,7 @@ Instance Nat_less_than_well_founded
   {| WF.accessibility := Nat.order.strict.wellfoundedness |}.
 
 Existing Instance Nat.Nat_comparable.
+Existing Instance Nat.Nat_hash.
 Existing Instance Nat.Nat_ordered.
 
 Instance Nat_add_semigroup

@@ -7,6 +7,8 @@ From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Former.Product.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Functor.
+From Principia Require Import Types.Typeclass.Hash.
+From Principia Require Import Types.Typeclass.Hasher.
 
 Local Unset Elimination Schemes.
 
@@ -111,11 +113,28 @@ Definition equal_to := fun {A : Type} {B : Type}
                     (c1 : Coproduct A B) (c2 : Coproduct A B) .
   match c1, c2 with
   | (a1 \coproduct _), (a2 \coproduct _) =>
-      Product.first tester a1 a2
+      \pi_1 tester a1 a2
   | (_ \coproduct b1), (_ \coproduct b2) =>
-      Product.second tester b1 b2
+      \pi_2 tester b1 b2
   | _,                 _                 => false
   end.
+
+Module hash. (* Coproduct.hash *)
+
+(* A bit for the side, then the value by the absorber of that side. *)
+(* Coproduct.hash.absorb *)
+(* [forall {A : Type} {B : Type} {S : Type} {Code : Type},
+ *    Hasher S Code -> (A -> S -> S) \Product (B -> S -> S) -> Coproduct A B -> S -> S]
+ *)
+Definition absorb := fun {A : Type} {B : Type} {S : Type} {Code : Type} {H : Hasher S Code}
+                    (absorber : (A -> S -> S) \Product (B -> S -> S))
+                    (c : Coproduct A B) (s : S) .
+  match c with
+  | a \coproduct _ => \pi_1 absorber a (Hasher.absorb false s)
+  | _ \coproduct b => \pi_2 absorber b (Hasher.absorb true s)
+  end.
+
+End hash. (* Coproduct.hash *)
 
 Module Law. (* Coproduct.Law *)
 
@@ -333,6 +352,12 @@ Instance Coproduct_comparable
     ({| Comparable.equal_to := equal_to (Comparable.equal_to \product Comparable.equal_to)
       ; Comparable.reflection := Coproduct.Law.equality.reflection |}).
 
+Instance Coproduct_hash
+  : forall {A : Type} {B : Type} {XA : Hash A} {XB : Hash B}, Hash (Coproduct A B) :=
+  fun (A : Type) (B : Type) (XA : Hash A) (XB : Hash B) .
+    ({| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) .
+          hash.absorb (Hash.absorb \product Hash.absorb) |}).
+
 End Coproduct. (* Coproduct *)
 
 Export (notations) Coproduct.
@@ -340,6 +365,7 @@ Export (notations) Coproduct.
 Abbreviation Coproduct := Coproduct.T.
 
 Existing Instance Coproduct.Coproduct_comparable.
+Existing Instance Coproduct.Coproduct_hash.
 
 Notation "A \Coproduct B" := (Coproduct A B).
 

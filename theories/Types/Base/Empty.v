@@ -5,6 +5,8 @@
 From Principia Require Import Core.All.
 From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Hash.
+From Principia Require Import Types.Typeclass.Hasher.
 
 Local Unset Elimination Schemes.
 
@@ -39,6 +41,16 @@ Definition elimination := fun (A : Type) (e : Empty) .
 (* [Empty -> Empty -> Bool] *)
 Definition equal_to := fun (e1 : Empty) (e2 : Empty) . elimination Bool e1.
 
+Module hash. (* Empty.hash *)
+
+(* There is no element to read. *)
+(* Empty.hash.absorb *)
+(* [forall {S : Type} {Code : Type}, Hasher S Code -> Empty -> S -> S] *)
+Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (e : Empty) (s : S) .
+  elimination S e.
+
+End hash. (* Empty.hash *)
+
 Module Law. (* Empty.Law *)
 
 Module equality. (* Empty.Law.equality *)
@@ -59,8 +71,13 @@ Instance Empty_comparable
   {| Comparable.equal_to := equal_to
    ; Comparable.reflection := Empty.Law.equality.reflection |}.
 
+Instance Empty_hash
+  : Hash T :=
+  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
+
 End Empty. (* Empty *)
 
 Abbreviation Empty := Empty.T.
 
 Existing Instance Empty.Empty_comparable.
+Existing Instance Empty.Empty_hash.

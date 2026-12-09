@@ -8,6 +8,8 @@ From Principia Require Import Core.All.
 From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Former.Option.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Hash.
+From Principia Require Import Types.Typeclass.Hasher.
 
 (* Loads the plugin behind [Number Notation] and [String Notation]; a file that
  * declares either requires this one.
@@ -42,6 +44,19 @@ Definition equal_to := fun (u1 : Unsigned) (u2 : Unsigned) .
   | Unsigned.HEX h1, Unsigned.HEX h2 => Literal.HEX.Unsigned.equal_to h1 h2
   | _,                       _                       => false
   end.
+
+Module hash. (* Literal.Unsigned.hash *)
+
+(* [u] read into a hasher: [0] for [DEC] or [1] for [HEX], then the digits. *)
+(* Literal.Unsigned.hash.absorb *)
+(* [forall {S : Type} {Code : Type}, Hasher S Code -> Unsigned -> S -> S] *)
+Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (u : Unsigned) (s : S) .
+  match u with
+  | Unsigned.DEC d => Literal.DEC.Unsigned.hash.absorb d (Hasher.absorb false s)
+  | Unsigned.HEX h => Literal.HEX.Unsigned.hash.absorb h (Hasher.absorb true s)
+  end.
+
+End hash. (* Literal.Unsigned.hash *)
 
 Module Law. (* Literal.Unsigned.Law *)
 
@@ -81,6 +96,10 @@ Instance Unsigned_comparable
   {| Comparable.equal_to := equal_to
    ; Comparable.reflection := Literal.Unsigned.Law.equality.reflection |}.
 
+Instance Unsigned_hash
+  : Hash T :=
+  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
+
 End Unsigned. (* Literal.Unsigned *)
 
 Abbreviation Unsigned := Unsigned.T.
@@ -103,6 +122,21 @@ Definition equal_to := fun (s1 : Signed) (s2 : Signed) .
   | Signed.HEX h1, Signed.HEX h2 => Literal.HEX.Signed.equal_to h1 h2
   | _,                     _                     => false
   end.
+
+Module hash. (* Literal.Signed.hash *)
+
+(* [z] read into a hasher: [0] for [DEC] or [1] for [HEX], then the signed
+ * digits.
+ *)
+(* Literal.Signed.hash.absorb *)
+(* [forall {S : Type} {Code : Type}, Hasher S Code -> Signed -> S -> S] *)
+Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (z : Signed) (s : S) .
+  match z with
+  | Signed.DEC d => Literal.DEC.Signed.hash.absorb d (Hasher.absorb false s)
+  | Signed.HEX h => Literal.HEX.Signed.hash.absorb h (Hasher.absorb true s)
+  end.
+
+End hash. (* Literal.Signed.hash *)
 
 Module Law. (* Literal.Signed.Law *)
 
@@ -142,6 +176,10 @@ Instance Signed_comparable
   {| Comparable.equal_to := equal_to
    ; Comparable.reflection := Literal.Signed.Law.equality.reflection |}.
 
+Instance Signed_hash
+  : Hash T :=
+  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
+
 End Signed. (* Literal.Signed *)
 
 Abbreviation Signed := Signed.T.
@@ -164,6 +202,19 @@ Definition equal_to := fun (f1 : Fractional) (f2 : Fractional) .
   | Fractional.HEX h1, Fractional.HEX h2 => Literal.HEX.Fractional.equal_to h1 h2
   | _,                         _                         => false
   end.
+
+Module hash. (* Literal.Fractional.hash *)
+
+(* [f] read into a hasher: [0] for [DEC] or [1] for [HEX], then its parts. *)
+(* Literal.Fractional.hash.absorb *)
+(* [forall {S : Type} {Code : Type}, Hasher S Code -> Fractional -> S -> S] *)
+Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (f : Fractional) (s : S) .
+  match f with
+  | Fractional.DEC d => Literal.DEC.Fractional.hash.absorb d (Hasher.absorb false s)
+  | Fractional.HEX h => Literal.HEX.Fractional.hash.absorb h (Hasher.absorb true s)
+  end.
+
+End hash. (* Literal.Fractional.hash *)
 
 Module Law. (* Literal.Fractional.Law *)
 
@@ -203,6 +254,10 @@ Instance Fractional_comparable
   : Comparable T :=
   {| Comparable.equal_to := equal_to
    ; Comparable.reflection := Literal.Fractional.Law.equality.reflection |}.
+
+Instance Fractional_hash
+  : Hash T :=
+  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
 
 End Fractional. (* Literal.Fractional *)
 
@@ -1108,6 +1163,16 @@ End convert. (* Literal.Byte.convert *)
 Definition equal_to := fun (b1 : Byte) (b2 : Byte) .
   Literal.HEX.Unsigned.equal_to (convert.into.hex b1) (convert.into.hex b2).
 
+Module hash. (* Literal.Byte.hash *)
+
+(* [b] read into a hasher as its two hexadecimal digits. *)
+(* Literal.Byte.hash.absorb *)
+(* [forall {S : Type} {Code : Type}, Hasher S Code -> Byte -> S -> S] *)
+Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (b : Byte) (s : S) .
+  Literal.HEX.Unsigned.hash.absorb (convert.into.hex b) s.
+
+End hash. (* Literal.Byte.hash *)
+
 Module Law. (* Literal.Byte.Law *)
 
 Module conversion. (* Literal.Byte.Law.conversion *)
@@ -1175,6 +1240,10 @@ Instance Literal_Byte_comparable
   {| Comparable.equal_to := equal_to
    ; Comparable.reflection := Literal.Byte.Law.equality.reflection |}.
 
+Instance Literal_Byte_hash
+  : Hash T :=
+  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
+
 End Byte. (* Literal.Byte *)
 
 Abbreviation Byte := Byte.T.
@@ -1182,9 +1251,13 @@ Abbreviation Byte := Byte.T.
 End Literal. (* Literal *)
 
 Existing Instance Literal.Unsigned.Unsigned_comparable.
+Existing Instance Literal.Unsigned.Unsigned_hash.
 Existing Instance Literal.Signed.Signed_comparable.
+Existing Instance Literal.Signed.Signed_hash.
 Existing Instance Literal.Fractional.Fractional_comparable.
+Existing Instance Literal.Fractional.Fractional_hash.
 Existing Instance Literal.Byte.Literal_Byte_comparable.
+Existing Instance Literal.Byte.Literal_Byte_hash.
 
 Register Literal.Unsigned               as num.num_uint.type.
 Register Literal.Signed                 as num.num_int.type.

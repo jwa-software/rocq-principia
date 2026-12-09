@@ -17,6 +17,8 @@ From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Hash.
+From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
@@ -439,6 +441,18 @@ Definition equal_to := fun (x1 : Date) (x2 : Date) .
   Comparable.equal_to
     ((year x1) \product ((month x1) \product (day x1)))
     ((year x2) \product ((month x2) \product (day x2))).
+
+Module hash. (* Date.hash *)
+
+(* [x] read into a hasher as [equal_to] compares it: its year, its month,
+ * then its day.
+ *)
+(* Date.hash.absorb *)
+(* [forall {S : Type} {Code : Type}, Hasher S Code -> Date -> S -> S] *)
+Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (x : Date) (s : S) .
+  Nat.Fast.hash.absorb (day x) (Month.hash.absorb (month x) (Nat.Fast.hash.absorb (year x) s)).
+
+End hash. (* Date.hash *)
 
 (* The order of time: by year, then by month, then by day. *)
 (* Date.less_than *)
@@ -1930,7 +1944,7 @@ Proof.
         ex (Nat0.Law.order.strict.irreflexivity _ &loop) quodlibet.
   }
   simpl div.clamped.at'.three in |- *.
-  simpl Product.first, Product.second, Ordered.min in |- *.
+  simpl \pi_1, \pi_2, Ordered.min in |- *.
   lemma reconstruction : ((r /. d) * d) + (r %. d) = r.
   {
     mutatis mutandis in |- *.
@@ -2037,7 +2051,7 @@ Lemma reconstruction
 Proof.
   intros r d.
   simpl div.clamped.at'.three in |- *.
-  simpl Product.first, Product.second in |- *.
+  simpl \pi_1, \pi_2 in |- *.
   let q := Ordered.min (r /. d) 3 in |- *.
   lemma below : q <= r /. d.
   {
@@ -2096,7 +2110,7 @@ Lemma boundedness : forall (r : Nat0.Fast) (d : Nat.Fast), \pi_1 (div.clamped.at
 Proof.
   intros r d.
   simpl div.clamped.at'.three in |- *.
-  simpl Product.first in |- *.
+  simpl \pi_1 in |- *.
   ipso (Ordered.Law.minimum.right.projection (r /. d) 3).
 Qed.
 
@@ -3014,10 +3028,10 @@ Proof.
   }
   let proof month_found
     : month.after.days y (Nat0.Fast.sub.saturating (day.of'.year X) 1) = m
-    := congru Product.first, &located.
+    := congru \pi_1, &located.
   let proof day_found
     : day.after.days y (Nat0.Fast.sub.saturating (day.of'.year X) 1) = d
-    := congru Product.second, &located.
+    := congru \pi_2, &located.
   lemma same
     : Date.introduction y
         (month.after.days y (Nat0.Fast.sub.saturating (day.of'.year X) 1))
@@ -3179,7 +3193,7 @@ Proof.
     match &d1 with | introduction y1 m1 d1 a1 end.
     match &d2 with | introduction y2 m2 d2 a2 end.
     simpl Product.LessThan, year, month, day in &h.
-    simpl Product.first, Product.second in &h.
+    simpl \pi_1, \pi_2 in &h.
     match &h : Disjunction with | introduction_left earlier | introduction_right rest end.
     - match &earlier with | k e end.
       let proof through := ordinal.boundedness (introduction &y1 &m1 &d1 &a1).
@@ -4638,6 +4652,10 @@ Instance Date_comparable
   {| Comparable.equal_to   := equal_to
    ; Comparable.reflection := Date.Law.equality.reflection |}.
 
+Instance Date_hash
+  : Hash Date :=
+  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
+
 Instance Date_ordered
   : Ordered LessThan :=
   {| Ordered.less_than     := less_than
@@ -4653,4 +4671,5 @@ Abbreviation Date := Date.T.
 Export (notations) Date.
 
 Existing Instance Date.Date_comparable.
+Existing Instance Date.Date_hash.
 Existing Instance Date.Date_ordered.

@@ -23,6 +23,8 @@ From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Hash.
+From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Ordered.
 
 Import Nat.Fast.Bits.
@@ -184,10 +186,26 @@ Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
 
 Local Open Scope principia_u32_scope.
 
+Module hash. (* U32.hash *)
+
+(* [x] read into a hasher as the bits of its word, by [Word.W32.hash.absorb]. *)
+(* U32.hash.absorb *)
+(* [forall {S : Type} {Code : Type}, Hasher S Code -> U32 -> S -> S] *)
+Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (x : U32) (s : S) .
+  match x with
+  | introduction w => Word.W32.hash.absorb w s
+  end.
+
+End hash. (* U32.hash *)
+
 Instance U32_comparable
   : Comparable U32 :=
   {| Comparable.equal_to   := equal_to
    ; Comparable.reflection := U32.Law.equality.reflection |}.
+
+Instance U32_hash
+  : Hash U32 :=
+  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
 
 Instance U32_ordered
   : Ordered (<) :=
@@ -218,6 +236,7 @@ Coercion U32.convert.into.nat0.fast : U32 >-> Nat0.Fast.
 Add Printing Coercion U32.convert.into.nat0.fast.
 
 Existing Instance U32.U32_comparable.
+Existing Instance U32.U32_hash.
 Existing Instance U32.U32_ordered.
 
 Instance U32_add_monoid
