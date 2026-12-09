@@ -23,7 +23,7 @@ Example relation_order_delivers_preorder_transitivity
 
 Example relation_order_delivers_partial_order_preorder
   : forall (A : Type) (R : A -> A -> Prop), Order.Partial R -> Order.Pre R
-  := fun (A : Type) (R : A -> A -> Prop) (p : Order.Partial R) . Order.Partial.pre.
+  := fun (A : Type) (R : A -> A -> Prop) (p : Order.Partial R) . Order.Partial.order.
 
 Example relation_order_delivers_trichotomy
   : forall (A : Type) (R : A -> A -> Prop) (s : Order.Total.Strict R) (x : A) (y : A),

@@ -15,7 +15,7 @@ Class T {A : Type}
         (add : A -> A -> A) (zero : A) (negate : A -> A)
         (mul : A -> A -> A) (one : A)
         : Prop :=
-  { abelian_group
+  { group
     :: Group.Abelian add zero negate
   ; monoid
     :: Monoid mul one
@@ -293,7 +293,7 @@ End Ring. (* Ring *)
 
 Abbreviation Ring := Ring.T.
 
-#[export] Existing Instance Ring.abelian_group.
+#[export] Existing Instance Ring.group.
 #[export] Existing Instance Ring.monoid.
 #[export] Existing Instance Ring.distributivity.
 #[export] Existing Instance Ring.Homomorphism.homomorphism.
@@ -304,7 +304,7 @@ Instance Ring_semiring
       Ring add zero negate mul one -> Semi.Ring add zero mul one :=
   fun {A : Type} {add : A -> A -> A} {zero : A} {negate : A -> A}
     {mul : A -> A -> A} {one : A} (R : Ring add zero negate mul one) .
-    ({| Semi.Ring.abelian_monoid := Group_Abelian_abelian_monoid Ring.abelian_group
+    ({| Semi.Ring.abelian_monoid := Group_Abelian_abelian_monoid Ring.group
       ; Semi.Ring.monoid         := Ring.monoid
       ; Semi.Ring.distributivity := Ring.distributivity
       ; Semi.Ring.annihilativity := {| Annihilative.annihilativity := Ring.Law.annihilativity |} |}).

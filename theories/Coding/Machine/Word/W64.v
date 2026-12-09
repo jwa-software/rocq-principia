@@ -1231,6 +1231,6 @@ Instance W64_ring
   : Ring
       Word.W64.xor Word.W64.Zero (fun (x : Word.W64) . x)
       Word.W64.and (Word.W64.not Word.W64.Zero) :=
-  {| Ring.abelian_group := W64_xor_abelian_group
+  {| Ring.group := W64_xor_abelian_group
    ; Ring.monoid := W64_and_monoid
    ; Ring.distributivity := {| Distributive.distributivity := Word.W64.Law.AND.distributivity.over.XOR |} |}.

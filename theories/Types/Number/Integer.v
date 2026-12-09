@@ -3619,6 +3619,6 @@ Instance Integer_add_min_distributive
 Instance Integer_ring
   : Ring Integer.add Integer.Zero Integer.negate Integer.mul
       Nat.One :=
-  {| Ring.abelian_group  := Integer_add_abelian_group
+  {| Ring.group  := Integer_add_abelian_group
    ; Ring.monoid         := Integer_mul_monoid
    ; Ring.distributivity := {| Distributive.distributivity := Integer.Law.multiplication.distributivity.over.addition |} |}.

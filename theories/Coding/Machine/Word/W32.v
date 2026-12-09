@@ -1025,6 +1025,6 @@ Instance W32_ring
   : Ring
       Word.W32.xor Word.W32.Zero (fun (x : Word.W32) . x)
       Word.W32.and (Word.W32.not Word.W32.Zero) :=
-  {| Ring.abelian_group := W32_xor_abelian_group
+  {| Ring.group := W32_xor_abelian_group
    ; Ring.monoid := W32_and_monoid
    ; Ring.distributivity := {| Distributive.distributivity := Word.W32.Law.AND.distributivity.over.XOR |} |}.

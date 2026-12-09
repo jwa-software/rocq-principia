@@ -323,6 +323,6 @@ Instance I16_add_abelian_group
 
 Instance I16_ring
   : Ring I16.add I16.Zero I16.negate I16.mul I16.One :=
-  {| Ring.abelian_group := I16_add_abelian_group
+  {| Ring.group := I16_add_abelian_group
    ; Ring.monoid := I16_mul_monoid
    ; Ring.distributivity := {| Distributive.distributivity := I16.Law.multiplication.distributivity.over.addition |} |}.

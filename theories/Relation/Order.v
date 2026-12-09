@@ -34,7 +34,7 @@ Module Partial. (* Order.Partial *)
 
 (* Order.Partial.T *)
 Class T {A : Type} (R : A -> A -> Prop) : Prop :=
-  { pre          :: Order.Pre     R
+  { order        :: Order.Pre     R
   ; antisymmetry :: Antisymmetric R }.
 
 Abbreviation Partial := T.
@@ -79,7 +79,7 @@ Module Total. (* Order.Total *)
 
 (* Order.Total.T *)
 Class T {A : Type} (R : A -> A -> Prop) : Prop :=
-  { partial  :: Order.Partial        R
+  { order    :: Order.Partial        R
   ; totality :: Relation.Total.Total R }.
 
 Abbreviation Total := T.
@@ -88,7 +88,7 @@ Module Strict. (* Order.Total.Strict *)
 
 (* Order.Total.Strict.T *)
 Class T {A : Type} (R : A -> A -> Prop) : Prop :=
-  { partial    :: Order.Partial.Strict R
+  { order      :: Order.Partial.Strict R
   ; trichotomy :: Trichotomous         R }.
 
 Abbreviation Strict := T.
@@ -105,11 +105,11 @@ End Order. (* Order *)
 
 #[export] Existing Instance Order.Pre.reflexivity.
 #[export] Existing Instance Order.Pre.transitivity.
-#[export] Existing Instance Order.Partial.pre.
+#[export] Existing Instance Order.Partial.order.
 #[export] Existing Instance Order.Partial.antisymmetry.
 #[export] Existing Instance Order.Partial.Strict.irreflexivity.
 #[export] Existing Instance Order.Partial.Strict.transitivity.
-#[export] Existing Instance Order.Total.partial.
+#[export] Existing Instance Order.Total.order.
 #[export] Existing Instance Order.Total.totality.
-#[export] Existing Instance Order.Total.Strict.partial.
+#[export] Existing Instance Order.Total.Strict.order.
 #[export] Existing Instance Order.Total.Strict.trichotomy.

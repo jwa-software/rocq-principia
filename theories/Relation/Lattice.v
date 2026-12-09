@@ -16,7 +16,7 @@ Module Lattice. (* Lattice *)
  *)
 (* Lattice.T *)
 Class T {A : Type} (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A) : Prop :=
-  { pre
+  { order
     :: Order.Pre le
   ; infimum
     : forall (a : A) (b : A) (c : A), le c (meet a b) <-> (le c a /\ le c b)
@@ -413,7 +413,7 @@ Theorem duality
 Proof.
   intros A le meet join L.
   ipso
-    {| Lattice.pre :=
+    {| Lattice.order :=
         {| Order.Pre.reflexivity :=
             {| Reflexive.reflexivity := fun (a : &A) . Reflexive.reflexivity (R := &le) a |}
          ; Order.Pre.transitivity :=
@@ -916,7 +916,7 @@ Abbreviation Lattice := Lattice.T.
 
 Export (notations) Lattice.
 
-#[export] Existing Instance Lattice.pre.
+#[export] Existing Instance Lattice.order.
 #[export] Existing Instance Lattice.Bounded.Below.lattice.
 #[export] Existing Instance Lattice.Bounded.Above.lattice.
 #[export] Existing Instance Lattice.Bounded.below.

@@ -323,6 +323,6 @@ Instance I8_add_abelian_group
 
 Instance I8_ring
   : Ring I8.add I8.Zero I8.negate I8.mul I8.One :=
-  {| Ring.abelian_group := I8_add_abelian_group
+  {| Ring.group := I8_add_abelian_group
    ; Ring.monoid := I8_mul_monoid
    ; Ring.distributivity := {| Distributive.distributivity := I8.Law.multiplication.distributivity.over.addition |} |}.

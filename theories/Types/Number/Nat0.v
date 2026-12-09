@@ -4517,7 +4517,7 @@ Module lattice. (* Nat0.Law.lattice *)
 Theorem divisibility : Lattice Divides gcd lcm.
 Proof.
   let proof facto
-    := {| Lattice.pre :=
+    := {| Lattice.order :=
             {| Order.Pre.reflexivity :=
                 {| Reflexive.reflexivity := divisibility.reflexivity |}
             ; Order.Pre.transitivity :=
@@ -6943,7 +6943,7 @@ Instance Nat0_add_min_distributive
 
 Instance Nat0_divides_partial_order
   : Order.Partial Nat0.Divides :=
-  {| Order.Partial.pre :=
+  {| Order.Partial.order :=
       {| Order.Pre.reflexivity :=
           {| Reflexive.reflexivity := Nat0.Law.divisibility.reflexivity |}
       ; Order.Pre.transitivity :=

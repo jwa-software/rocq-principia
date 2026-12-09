@@ -2591,7 +2591,7 @@ Instance Rational_add_abelian_group
 Instance Rational_ring
   : Ring Rational.add Rational.Zero Rational.negate
       Rational.mul Rational.One :=
-  {| Ring.abelian_group  := Rational_add_abelian_group
+  {| Ring.group  := Rational_add_abelian_group
    ; Ring.monoid         := Rational_mul_monoid
    ; Ring.distributivity :=
       {| Distributive.distributivity := Rational.Law.multiplication.distributivity.over.addition |} |}.

@@ -1111,6 +1111,6 @@ Instance Bit_xor_abelian_group
 
 Instance Bit_ring
   : Ring (\bxor) 0%bit (fun (b : Bit) . b) (\band) 1%bit :=
-  {| Ring.abelian_group := Bit_xor_abelian_group
+  {| Ring.group := Bit_xor_abelian_group
    ; Ring.monoid := Bit_and_monoid
    ; Ring.distributivity := {| Distributive.distributivity := Bit.Law.AND.distributivity.over.XOR |} |}.

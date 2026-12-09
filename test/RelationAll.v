@@ -144,7 +144,7 @@ Example relation_all_delivers_lattice
   : forall (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A),
       Lattice le meet join -> Order.Pre le
   := fun (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
-      (L : Lattice le meet join) . Lattice.pre.
+      (L : Lattice le meet join) . Lattice.order.
 
 Example relation_all_delivers_lattice_below
   : forall (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)

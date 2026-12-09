@@ -1667,6 +1667,6 @@ Instance W128_ring
   : Ring
       Word.W128.xor Word.W128.Zero (fun (x : Word.W128) . x)
       Word.W128.and (Word.W128.not Word.W128.Zero) :=
-  {| Ring.abelian_group := W128_xor_abelian_group
+  {| Ring.group := W128_xor_abelian_group
    ; Ring.monoid := W128_and_monoid
    ; Ring.distributivity := {| Distributive.distributivity := Word.W128.Law.AND.distributivity.over.XOR |} |}.

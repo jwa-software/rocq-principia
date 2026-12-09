@@ -272,6 +272,6 @@ Instance U64_add_abelian_group
 
 Instance U64_ring
   : Ring U64.add U64.Zero U64.negate U64.mul U64.One :=
-  {| Ring.abelian_group := U64_add_abelian_group
+  {| Ring.group := U64_add_abelian_group
    ; Ring.monoid := U64_mul_monoid
    ; Ring.distributivity := {| Distributive.distributivity := U64.Law.multiplication.distributivity.over.addition |} |}.

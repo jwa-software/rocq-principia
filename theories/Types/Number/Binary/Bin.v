@@ -1348,6 +1348,6 @@ Instance Bin_Signed_mul_commutative : Commutative Bin.Signed.mul :=
 Instance Bin_Signed_ring
   : Ring Bin.Signed.add Bin.Signed.Zero Bin.Signed.negate Bin.Signed.mul
       Nat.Fast.Unity :=
-  {| Ring.abelian_group  := Bin_Signed_add_abelian_group
+  {| Ring.group  := Bin_Signed_add_abelian_group
    ; Ring.monoid         := Bin_Signed_mul_monoid
    ; Ring.distributivity := {| Distributive.distributivity := Bin.Signed.Law.multiplication.distributivity.over.addition |} |}.

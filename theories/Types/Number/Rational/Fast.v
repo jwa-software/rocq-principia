@@ -1253,7 +1253,7 @@ Instance Rational_Fast_add_abelian_group
 Instance Rational_Fast_ring
   : Ring Rational.Fast.add Rational.Fast.Zero Rational.Fast.negate
       Rational.Fast.mul Rational.Fast.One :=
-  {| Ring.abelian_group  := Rational_Fast_add_abelian_group
+  {| Ring.group  := Rational_Fast_add_abelian_group
    ; Ring.monoid         := Rational_Fast_mul_monoid
    ; Ring.distributivity :=
       {| Distributive.distributivity := Rational.Fast.Law.multiplication.distributivity.over.addition |} |}.

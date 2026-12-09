@@ -618,7 +618,7 @@ Existing Instance Kleene3.Kleene3_ordered.
 
 Instance Kleene3_information_partial_order
   : Order.Partial Kleene3.InformationLessThanOrEqualTo :=
-  {| Order.Partial.pre :=
+  {| Order.Partial.order :=
       {| Order.Pre.reflexivity :=
           {| Reflexive.reflexivity := Kleene3.Law.information.reflexivity |}
       ; Order.Pre.transitivity :=

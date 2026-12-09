@@ -2081,6 +2081,6 @@ Instance Byte_xor_abelian_group
 
 Instance Byte_ring
   : Ring Byte.xor Byte.Zero (fun (x : Byte) . x) Byte.and (Byte.not Byte.Zero) :=
-  {| Ring.abelian_group := Byte_xor_abelian_group
+  {| Ring.group := Byte_xor_abelian_group
    ; Ring.monoid := Byte_and_monoid
    ; Ring.distributivity := {| Distributive.distributivity := Byte.Law.AND.distributivity.over.XOR |} |}.

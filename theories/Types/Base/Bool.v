@@ -754,7 +754,7 @@ Instance Bool_xor_abelian_group
 
 Instance Bool_ring
   : Ring (\xor) false (fun (b : Bool) . b) (\and) true :=
-  {| Ring.abelian_group  := Bool_xor_abelian_group
+  {| Ring.group  := Bool_xor_abelian_group
    ; Ring.monoid         := Bool_and_monoid
    ; Ring.distributivity := {| Distributive.distributivity := Bool.Law.AND.distributivity.over.XOR |} |}.
 
@@ -822,7 +822,7 @@ Instance Bool_not_or_and_homomorphism
 
 #[export] Instance Bool_and_or_lattice
   : Lattice Bool.LessThanOrEqualTo (\and) (\or) :=
-  {| Lattice.pre :=
+  {| Lattice.order :=
       {| Order.Pre.reflexivity :=
           {| Reflexive.reflexivity := fun (b : Bool) (h : b = true) . h |}
       ; Order.Pre.transitivity :=
