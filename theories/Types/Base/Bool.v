@@ -185,6 +185,20 @@ Qed.
 
 End distinctness. (* Bool.Law.distinctness *)
 
+Module truth. (* Bool.Law.truth *)
+
+(* Two values that are [true] together are the same. *)
+(* Bool.Law.truth.extensionality *)
+Theorem extensionality
+  : forall (b1 : Bool) (b2 : Bool), (b1 = true <-> b2 = true) -> b1 = b2.
+Proof.
+  intros b1 b2 h.
+  match &b1 with | true | false end; match &b2 with | true | false end;
+    try [quod idem est | ex (modus aequans &h, (refl true)) quodlibet].
+Qed.
+
+End truth. (* Bool.Law.truth *)
+
 (* Bool.Law.distinctness *)
 Theorem distinctness : ~ (true = false) /\ ~ (false = true).
 Proof.

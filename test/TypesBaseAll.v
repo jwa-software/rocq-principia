@@ -50,6 +50,10 @@ Example types_base_all_delivers_bool_dichotomy
   : forall (b : Bool), b = true \/ b = false
   := Bool.Law.dichotomy.
 
+Example types_base_all_delivers_bool_truth_extensionality
+  : forall (b1 : Bool) (b2 : Bool), (b1 = true <-> b2 = true) -> b1 = b2
+  := Bool.Law.truth.extensionality.
+
 Example types_base_all_delivers_bool_and_or_bounded_lattice
   : Lattice.Bounded Bool.LessThanOrEqualTo (\and) (\or) false true
   := _.

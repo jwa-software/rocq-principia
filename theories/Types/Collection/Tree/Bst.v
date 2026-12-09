@@ -302,19 +302,6 @@ Theorem sortedness
         Ordered lt t -> List.Sorted (\less_than) (Tree.Binary.convert.into.list t).
 Proof.
   intros A E lt O t.
-  lemma transitive
-    : forall (a : &A) (b : &A) (c : &A),
-        (a \less_than b) = true -> (b \less_than c) = true ->
-        (a \less_than c) = true.
-  {
-    intros a b c ab bc.
-    modus aequans (Ordered.reflection &a &b), &ab |- ab'.
-    modus aequans (Ordered.reflection &b &c), &bc |- bc'.
-    let proof facto
-      := modus aequans
-          (Ordered.reflection &a &c), (Ordered.transitivity &a &b &c &ab' &bc').
-    ipso facto.
-  }
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
   - intro o.
     simpl in |- *.
@@ -349,7 +336,7 @@ Proof.
     simpl in |- *.
     let proof facto
       := List.Law.sortedness.concatenation
-          (\less_than) &transitive (Tree.Binary.convert.into.list &l) &a
+          (\less_than) Ordered.Law.order.strict.transitivity (Tree.Binary.convert.into.list &l) &a
           (Tree.Binary.convert.into.list &r) (&IHl &ol) (&IHr &or) &below &above.
     ipso facto.
 Qed.
