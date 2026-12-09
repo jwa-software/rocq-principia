@@ -3,23 +3,16 @@
  *)
 
 From Principia Require Import Core.All.
-From Principia Require Import Relation.Equivalence.
 From Principia Require Import Relation.Lattice.
 From Principia Require Import Relation.Symmetric.
+From Principia Require Import Tactic.EX_FALSO_QUODLIBET.
 From Principia Require Import Types.Base.Bool.
-From Principia Require Import Types.Base.Comparison.
 From Principia Require Import Types.Collection.List.
-From Principia Require Import Types.Collection.Tree.
-From Principia Require Import Types.Collection.Tree.Avl.
-From Principia Require Import Types.Collection.Tree.Bst.
 From Principia Require Import Types.Former.Assert.
-From Principia Require Import Types.Former.Option.
-From Principia Require Import Types.Number.Nat0.
-From Principia Require Import Types.Number.Nat0.Fast.
-From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Iterable.
-From Principia Require Import Types.Typeclass.Ordered.
+From Principia Require Import Types.Typeclass.Iterator.
+From Principia Require Import Types.Typeclass.Setoid.
 From Principia Require Import Types.Typeclass.Sized.
 
 Local Unset Elimination Schemes.
@@ -29,489 +22,309 @@ Local Unset Elimination Schemes.
  *)
 Module Menge. (* Menge *)
 
-(* A set of elements kept in the order of the elements: an AVL tree together
- * with the proof that it passes [Tree.Avl.test.valid], so that every value of the
- * type is measured, balanced and ordered, and no law needs those premises.
+(* A set of elements in no order: a list of which no two elements are related by the
+ * equivalence that [==] decides.
  *)
-Module Sorted. (* Menge.Sorted *)
+(* Menge.T *)
+Inductive T (A : Type) {R : A -> A -> Prop} {D : Setoid.Decidable R} : Type :=
+  | introduction : forall (l : List A), Assert (List.test.distinct l) -> T A.
 
-(* The proof is a [Bool] check under [Assert], whose proofs are all equal,
- * so two sets with the same tree are the same set.
- *)
-(* Menge.Sorted.T *)
-Inductive T (A : Type) {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} : Type :=
-  | introduction : forall (t : Tree.Avl A), Assert (Tree.Avl.test.valid t) -> T A.
+Arguments introduction {A} {R} {D} l p.
 
-Arguments introduction {A} {E} {lt} {O} t p.
+Abbreviation Menge := T.
 
-Abbreviation Sorted := T.
+Bind Scope principia_menge_scope with Menge.T.
 
-Bind Scope principia_menge_scope with Menge.Sorted.T.
+Local Open Scope principia_list_scope.
 
-(* The set with no element. The check computes to [true] on a leaf, so
- * [Verum]'s proof [I] is its proof.
- *)
-(* Menge.Sorted.empty *)
-(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}, Ordered lt -> Sorted A] *)
-Definition empty := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} .
-  @Menge.Sorted.introduction A E lt O Tree.Avl.Leaf I.
+(* The set with no element. *)
+(* Menge.empty *)
+(* [forall {A : Type} {R : A -> A -> Prop}, Setoid.Decidable R -> Menge A] *)
+Definition empty := fun {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} .
+  @Menge.introduction A R D [] I.
 
 (* The empty set. *)
-Notation "{}" := Menge.Sorted.empty
+Notation "{}" := Menge.empty
   : principia_menge_scope.
 
-(* [Tree.Avl.insert], with the proof rebuilt from the three [preservation] laws
- * of [Tree.Avl.insertion].
- *)
-(* Menge.Sorted.insert *)
-(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
- *   Ordered lt -> A -> Sorted A -> Sorted A]
- *)
+(* [s] with [a] added; a set that holds an element related to [a] is left as it is. *)
+(* Menge.insert *)
+(* [forall {A : Type} {R : A -> A -> Prop}, Setoid.Decidable R -> A -> Menge A -> Menge A] *)
 Definition insert
-  := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (a : A)
-      (s : Sorted A) .
+  := fun {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (a : A) (s : T A) .
   match s with
-  | Menge.Sorted.introduction t p =>
-      Menge.Sorted.introduction
-        (Tree.Avl.insert a t)
+  | Menge.introduction l p =>
+      Menge.introduction (List.distinct.insert a l)
         (Biconditional.Law.backward.elimination
-          (Tree.Avl.Law.validity.reflection (Tree.Avl.insert a t))
-          (match Biconditional.Law.forward.elimination (Tree.Avl.Law.validity.reflection t) p with
-           | Conjunction.introduction m (Conjunction.introduction b o) =>
-            (Tree.Avl.Law.insertion.preservation.measurement a t m) \conj
-              ((Tree.Avl.Law.insertion.preservation.balance a t m b) \conj
-                (Tree.Avl.Law.insertion.preservation.order a t o))
-           end))
+          (Assert.Law.specification _)
+          (List.Law.distinct.insertion.distinctness a l
+            (Biconditional.Law.forward.elimination (Assert.Law.specification _) p)))
   end.
 
-(* [Tree.Avl.remove], with the proof rebuilt from the three [preservation] laws
- * of [Tree.Avl.removal].
+(* The elements of [s] that pass [p]. *)
+(* Menge.filter *)
+(* [forall {A : Type} {R : A -> A -> Prop},
+ *    Setoid.Decidable R -> (A -> Bool) -> Menge A -> Menge A]
  *)
-(* Menge.Sorted.remove *)
-(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
- *   Ordered lt -> A -> Sorted A -> Sorted A]
- *)
+Definition filter
+  := fun {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (p : A -> Bool) (s : T A) .
+  match s with
+  | Menge.introduction l q =>
+      Menge.introduction (List.filter p l)
+        (Biconditional.Law.backward.elimination
+          (Assert.Law.specification _)
+          (List.Law.distinct.filtering.distinctness p l
+            (Biconditional.Law.forward.elimination (Assert.Law.specification _) q)))
+  end.
+
+(* [s] without the elements related to [a]. *)
+(* Menge.remove *)
+(* [forall {A : Type} {R : A -> A -> Prop}, Setoid.Decidable R -> A -> Menge A -> Menge A] *)
 Definition remove
-  := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (a : A)
-      (s : Sorted A) .
+  := fun {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (a : A) (s : T A) .
+  filter (fun (b : A) . a =/= b) s.
+
+Module convert. (* Menge.convert *)
+
+Module into. (* Menge.convert.into *)
+
+(* The elements, in the order the list inside holds them. *)
+(* Menge.convert.into.list *)
+(* [forall {A : Type} {R : A -> A -> Prop}, Setoid.Decidable R -> Menge A -> List A] *)
+Definition list
+  := fun {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A) .
   match s with
-  | Menge.Sorted.introduction t p =>
-      Menge.Sorted.introduction
-        (Tree.Avl.remove a t)
-        (Biconditional.Law.backward.elimination
-          (Tree.Avl.Law.validity.reflection (Tree.Avl.remove a t))
-          (match Biconditional.Law.forward.elimination (Tree.Avl.Law.validity.reflection t) p with
-           | Conjunction.introduction m (Conjunction.introduction b o) =>
-            (Tree.Avl.Law.removal.preservation.measurement a t m) \conj
-              ((Tree.Avl.Law.removal.preservation.balance a t m b) \conj
-                (Tree.Avl.Law.removal.preservation.order a t o))
-           end))
+  | Menge.introduction l _ => l
   end.
 
-Module convert. (* Menge.Sorted.convert *)
+End into. (* Menge.convert.into *)
 
-Module into. (* Menge.Sorted.convert.into *)
+Module from. (* Menge.convert.from *)
 
-(* The tree inside. *)
-(* Menge.Sorted.convert.into.avl *)
-(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
- *   Ordered lt -> Sorted A -> Tree.Avl A]
- *)
-Definition avl
-  := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (s : Sorted A) .
-  match s with
-  | Menge.Sorted.introduction t _ => t
-  end.
-
-(* The elements in order. *)
-(* Menge.Sorted.convert.into.list *)
-(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
- *   Ordered lt -> Sorted A -> List A]
- *)
+(* The set of the elements of [l], which may hold related elements. *)
+(* Menge.convert.from.list *)
+(* [forall {A : Type} {R : A -> A -> Prop}, Setoid.Decidable R -> List A -> Menge A] *)
 Definition list
-  := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (s : Sorted A) .
-  Tree.Binary.convert.into.list (Tree.Avl.convert.into.tree (convert.into.avl s)).
+  := fun {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (l : List A) .
+  List.fold.left (fun (s : T A) (a : A) . insert a s) empty l.
 
-End into. (* Menge.Sorted.convert.into *)
+End from. (* Menge.convert.from *)
 
-Module from. (* Menge.Sorted.convert.from *)
-
-(* The elements of [l] inserted from the left; an element that occurs twice
- * is held once.
- *)
-(* Menge.Sorted.convert.from.list *)
-(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
- *   Ordered lt -> List A -> Sorted A]
- *)
-Definition list
-  := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (l : List A) .
-  List.fold.left (fun (s : Sorted A) (a : A) . insert a s) empty l.
-
-End from. (* Menge.Sorted.convert.from *)
-
-End convert. (* Menge.Sorted.convert *)
+End convert. (* Menge.convert *)
 
 (* The set of the elements written, in any order and with repeats: [{ 3, 1, 3 }] is
- * [{ 1, 3 }].
+ * [{ 3, 1 }].
  *)
 Notation "{ x , .. , y }" :=
-  (Menge.Sorted.convert.from.list (List.Cons x .. (List.Cons y List.Nil) ..))
+  (Menge.convert.from.list (List.Cons x .. (List.Cons y List.Nil) ..))
   : principia_menge_scope.
 
 (* The number of elements. *)
-(* Menge.Sorted.size *)
-(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
- *   Ordered lt -> Sorted A -> Nat0.Fast]
- *)
+(* Menge.size *)
+(* [forall {A : Type} {R : A -> A -> Prop}, Setoid.Decidable R -> Menge A -> Nat0.Fast] *)
 Definition size
-  := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (s : Sorted A) .
-  Tree.Binary.size (Tree.Avl.convert.into.tree (convert.into.avl s)).
+  := fun {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A) .
+  List.length (convert.into.list s).
 
-(* [f] applied to the elements in order, the accumulator first, as
+(* [f] applied to the elements as the list inside holds them, the accumulator first, as
  * [List.fold.left] takes it.
  *)
-(* Menge.Sorted.fold *)
-(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
- *   Ordered lt -> forall {B : Type}, (B -> A -> B) -> B -> Sorted A -> B]
+(* Menge.fold *)
+(* [forall {A : Type} {R : A -> A -> Prop},
+ *    Setoid.Decidable R -> forall {B : Type}, (B -> A -> B) -> B -> Menge A -> B]
  *)
 Definition fold
-  := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} {B : Type}
-      (f : B -> A -> B)
-      (z : B) (s : Sorted A) .
+  := fun {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} {B : Type}
+      (f : B -> A -> B) (z : B) (s : T A) .
   List.fold.left f z (convert.into.list s).
 
-Module test. (* Menge.Sorted.test *)
+Module test. (* Menge.test *)
 
-(* The search of [Tree.Avl.test.member] on the tree inside; it needs no proof. *)
-(* Menge.Sorted.test.member *)
-(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
- *   Ordered lt -> A -> Sorted A -> Bool]
- *)
+(* Whether [s] holds an element related to [a]. *)
+(* Menge.test.member *)
+(* [forall {A : Type} {R : A -> A -> Prop}, Setoid.Decidable R -> A -> Menge A -> Bool] *)
 Definition member
-  := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (a : A)
-      (s : Sorted A) .
-  Tree.Avl.test.member a (convert.into.avl s).
+  := fun {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (a : A) (s : T A) .
+  List.test.any (fun (b : A) . a == b) (convert.into.list s).
 
-(* Whether every element of [s] is in [t], asked of the elements in order;
- * [test.included s t] reads as [test.member a s] does, the container last.
- *)
-(* Menge.Sorted.test.included *)
-(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
- *   Ordered lt -> Sorted A -> Sorted A -> Bool]
+(* Whether every element of [s] is in [t]. *)
+(* Menge.test.included *)
+(* [forall {A : Type} {R : A -> A -> Prop},
+ *    Setoid.Decidable R -> Menge A -> Menge A -> Bool]
  *)
 Definition included
-  := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (s : Sorted A)
-      (t : Sorted A) .
-  fold (fun (b : Bool) (a : A) . b \and (test.member a t)) true s.
+  := fun {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A) (t : T A) .
+  List.test.all (fun (a : A) . test.member a t) (convert.into.list s).
 
-(* Whether two sets hold the same elements: each is included in the other. *)
-(* Menge.Sorted.test.equivalent *)
-(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
- *   Ordered lt -> Sorted A -> Sorted A -> Bool]
- *)
-Definition equivalent
-  := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (s : Sorted A)
-      (t : Sorted A) .
-  (test.included s t) \and (test.included t s).
+End test. (* Menge.test *)
 
-End test. (* Menge.Sorted.test *)
-
-(* [a] is an element of [s], which [test.member] decides. *)
-(* Menge.Sorted.Contains *)
-(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
- *   Ordered lt -> A -> Sorted A -> Prop]
- *)
+(* [s] holds an element related to [a], which [test.member] decides. *)
+(* Menge.Contains *)
+(* [forall {A : Type} {R : A -> A -> Prop}, Setoid.Decidable R -> A -> Menge A -> Prop] *)
 Definition Contains
-  := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (a : A)
-      (s : Sorted A) .
+  := fun {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (a : A) (s : T A) .
   test.member a s = true.
 
-(* The smallest element; [None] on the empty set. *)
-(* Menge.Sorted.minimum *)
-(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
- *   Ordered lt -> Sorted A -> Option A]
- *)
-Definition minimum
-  := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (s : Sorted A) .
-  Tree.Avl.minimum (convert.into.avl s).
-
-(* The greatest element; [None] on the empty set. *)
-(* Menge.Sorted.maximum *)
-(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
- *   Ordered lt -> Sorted A -> Option A]
- *)
-Definition maximum
-  := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (s : Sorted A) .
-  Tree.Avl.maximum (convert.into.avl s).
-
-(* The greatest element at or below [a]; [None] where every element is above
- * [a].
- *)
-(* Menge.Sorted.floor *)
-(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
- *   Ordered lt -> A -> Sorted A -> Option A]
- *)
-Definition floor
-  := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (a : A)
-      (s : Sorted A) .
-  Tree.Avl.floor (fun (b : A) . b) a (convert.into.avl s).
-
-(* The least element at or above [a]; [None] where every element is below
- * [a].
- *)
-(* Menge.Sorted.ceiling *)
-(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
- *   Ordered lt -> A -> Sorted A -> Option A]
- *)
-Definition ceiling
-  := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (a : A)
-      (s : Sorted A) .
-  Tree.Avl.ceiling (fun (b : A) . b) a (convert.into.avl s).
-
-(* The elements that pass [p], gathered into a set of their own. *)
-(* Menge.Sorted.filter *)
-(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
- *   Ordered lt -> (A -> Bool) -> Sorted A -> Sorted A]
- *)
-Definition filter
-  := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (p : A -> Bool)
-      (s : Sorted A) .
-  convert.from.list (List.filter p (convert.into.list s)).
-
-(* The elements of [t] inserted into [s] one by one. *)
-(* Menge.Sorted.union *)
-(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
- *   Ordered lt -> Sorted A -> Sorted A -> Sorted A]
+(* The elements of [s] or of [t]. *)
+(* Menge.union *)
+(* [forall {A : Type} {R : A -> A -> Prop},
+ *    Setoid.Decidable R -> Menge A -> Menge A -> Menge A]
  *)
 Definition union
-  := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (s : Sorted A)
-      (t : Sorted A) .
-  fold (fun (u : Sorted A) (a : A) . insert a u) s t.
+  := fun {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A) (t : T A) .
+  fold (fun (u : T A) (a : A) . insert a u) s t.
 
-Notation "s ++ t" := (Menge.Sorted.union s t)
+Notation "s ++ t" := (Menge.union s t)
   : principia_menge_scope.
 
 (* The same union under a word, read but never printed. *)
-Notation "s \union t" := (Menge.Sorted.union s t)
+Notation "s \union t" := (Menge.union s t)
   (at level 60, right associativity, only parsing)
   : principia_menge_scope.
 
-(* Menge.Sorted.intersection *)
-(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
- *   Ordered lt -> Sorted A -> Sorted A -> Sorted A]
+(* The elements of [s] that are in [t]. *)
+(* Menge.intersection *)
+(* [forall {A : Type} {R : A -> A -> Prop},
+ *    Setoid.Decidable R -> Menge A -> Menge A -> Menge A]
  *)
 Definition intersection
-  := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (s : Sorted A)
-      (t : Sorted A) .
+  := fun {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A) (t : T A) .
   filter (fun (a : A) . test.member a t) s.
 
-Notation "s ** t" := (Menge.Sorted.intersection s t)
+Notation "s ** t" := (Menge.intersection s t)
   (at level 40, left associativity)
   : principia_menge_scope.
 
 (* The same intersection under a word, read but never printed. *)
-Notation "s \intersection t" := (Menge.Sorted.intersection s t)
+Notation "s \intersection t" := (Menge.intersection s t)
   (at level 40, left associativity, only parsing)
   : principia_menge_scope.
 
-(* Menge.Sorted.difference *)
-(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
- *   Ordered lt -> Sorted A -> Sorted A -> Sorted A]
+(* The elements of [s] that are not in [t]. *)
+(* Menge.difference *)
+(* [forall {A : Type} {R : A -> A -> Prop},
+ *    Setoid.Decidable R -> Menge A -> Menge A -> Menge A]
  *)
-Definition difference
-  := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (s : Sorted A)
-      (t : Sorted A) .
+Definition difference :=
+  fun {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A) (t : T A) .
   filter (fun (a : A) . \not (test.member a t)) s.
 
-Notation "s -- t" := (Menge.Sorted.difference s t)
+Notation "s -- t" := (Menge.difference s t)
   (at level 50, left associativity)
   : principia_menge_scope.
 
 (* The same difference under a word, read but never printed. *)
-Notation "s \difference t" := (Menge.Sorted.difference s t)
+Notation "s \difference t" := (Menge.difference s t)
   (at level 50, left associativity, only parsing)
   : principia_menge_scope.
 
 (* Every element of [s] is in [t]. *)
-(* Menge.Sorted.Included *)
-(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
- *   Ordered lt -> Sorted A -> Sorted A -> Prop]
+(* Menge.Included *)
+(* [forall {A : Type} {R : A -> A -> Prop},
+ *    Setoid.Decidable R -> Menge A -> Menge A -> Prop]
  *)
 Definition Included
-  := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (s : Sorted A)
-      (t : Sorted A) .
+  := fun {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A) (t : T A) .
   forall (a : A), test.member a s = true -> test.member a t = true.
 
-(* The same tree inside: two sets of the same elements in trees of two
- * shapes are two values.
+(* The same elements, whatever the order of the lists inside. *)
+(* Menge.Equivalent *)
+(* [forall {A : Type} {R : A -> A -> Prop},
+ *    Setoid.Decidable R -> Menge A -> Menge A -> Prop]
  *)
-(* Menge.Sorted.equal_to *)
-(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
- *   Ordered lt -> (A -> A -> Bool) -> Sorted A -> Sorted A -> Bool]
- *)
-Definition equal_to
-  := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
-      (tester : A -> A -> Bool)
-      (s1 : Sorted A) (s2 : Sorted A) .
-  Tree.Avl.equal_to tester (convert.into.avl s1) (convert.into.avl s2).
-
-(* The same answer of [test.member] at every element: the sets hold the same
- * elements, whatever the shapes of their trees.
- *)
-(* Menge.Sorted.Equivalent *)
-(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
- *   Ordered lt -> Sorted A -> Sorted A -> Prop]
- *)
-Definition Equivalent
-  := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (s : Sorted A)
-      (t : Sorted A) .
+Definition Equivalent :=
+  fun {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A) (t : T A) .
   forall (a : A), test.member a s = test.member a t.
 
-(* A set walks as the list of its elements in order. *)
-Instance Menge_Sorted_iterable
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}
-      {O : Ordered lt}, Iterable (Sorted A) A :=
-  fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) .
+(* Whether [s] and [t] hold the same elements. *)
+(* Menge.equal_to *)
+(* [forall {A : Type} {R : A -> A -> Prop},
+ *    Setoid.Decidable R -> Menge A -> Menge A -> Bool]
+ *)
+Definition equal_to :=
+  fun {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A) (t : T A) .
+  test.included s t \and test.included t s.
+
+(* A set walks as the list inside. *)
+Instance Menge_iterable
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R}, Iterable (T A) A :=
+  fun (A : Type) (R : A -> A -> Prop) (D : Setoid.Decidable R) .
     ({| Iterable.State := List A
-      ; Iterable.seed := fun (s : Sorted A) . convert.into.list s
+      ; Iterable.seed := fun (s : T A) . convert.into.list s
       ; Iterable.iterator :=
           {| Iterator.next := fun (l : List A) . List.pop l ; Iterator.wf := List.wf |} |}).
 
-Module Law. (* Menge.Sorted.Law *)
+Module Law. (* Menge.Law *)
 
-(* Menge.Sorted.Law.emptiness *)
+(* Menge.Law.emptiness *)
 Theorem emptiness
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
-      (a : A), test.member a empty = false.
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (a : A),
+      test.member a empty = false.
 Proof.
-  intros A E lt O a.
+  intros A R D a.
   quod idem est.
 Qed.
 
-Module insertion. (* Menge.Sorted.Law.insertion *)
+Module membership. (* Menge.Law.membership *)
 
-(* The search on the tree after [Tree.Avl.insert] answers the tree's membership,
- * since the tree is still ordered; the membership law of [Tree.Avl.insert] then
- * carries it back to a search on the tree before.
- *)
-(* Menge.Sorted.Law.insertion.membership *)
+(* Menge.Law.membership.reflection *)
+Theorem reflection
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (a : A) (s : T A),
+      test.member a s = true <-> Contains a s.
+Proof.
+  intros A R D a s.
+  simpl Contains in |- *.
+  divide et impera; ut supra.
+Qed.
+
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Menge.Law.membership.reflection) :: known ().
+
+(* Related values are in the same sets. *)
+(* Menge.Law.membership.respect *)
+Theorem respect
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (a : A) (b : A) (s : T A),
+      R a b -> test.member a s = test.member b s.
+Proof.
+  intros A R D a b s r.
+  ipso (List.Law.distinct.membership.respect &a &b (convert.into.list &s) &r).
+Qed.
+
+End membership. (* Menge.Law.membership *)
+
+Module insertion. (* Menge.Law.insertion *)
+
+(* Menge.Law.insertion.membership *)
 Theorem membership
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}
-      {O : Ordered lt} (a : A) (b : A) (s : Sorted A),
-      test.member b (insert a s) = true <-> b = a \/ test.member b s = true.
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (a : A) (b : A) (s : T A),
+      test.member b (insert a s) = true <-> R b a \/ test.member b s = true.
 Proof.
-  intros A E lt O a b s.
-  match &s with | introduction t p end.
-  let proof parts := Biconditional.Law.forward.elimination (Tree.Avl.Law.validity.reflection &t) &p.
-  match &parts with | m rest end.
-  match &rest with | bt o end.
-  let proof o' := Tree.Avl.Law.insertion.preservation.order &a &t &o.
-  let proof after := Tree.Avl.Law.search.specification &b (Tree.Avl.insert &a &t) &o'.
-  let proof added := Tree.Avl.Law.insertion.membership &a &b &t.
-  let proof before := Tree.Avl.Law.search.specification &b &t &o.
-  lemma shown
-    : Tree.Avl.test.member &b (Tree.Avl.insert &a &t) = true
-      <-> &b = &a \/ Tree.Avl.test.member &b &t = true.
-  {
-    divide et impera.
-    - intro h.
-      modus aequans &after, &h |- h1.
-      modus aequans &added, &h1 |- h2.
-      match &h2 with | e | inside end.
-      + disj &e, _.
-      + ipso (_ \disj (modus aequans &before, &inside)).
-    - intro h.
-      match &h with | e | found end.
-      + modus aequans &added, (&e \disj _) |- h1.
-        ipso (modus aequans &after, &h1).
-      + modus aequans &before, &found |- inside.
-        modus aequans &added, (_ \disj &inside) |- h1.
-        ipso (modus aequans &after, &h1).
-  }
-  ipso &shown.
+  intros A R D a b s.
+  match &s : T with | introduction l p end.
+  ipso (List.Law.distinct.insertion.membership &a &b &l).
 Qed.
 
-(* Menge.Sorted.Law.insertion.congruence *)
-Theorem congruence
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}
-      {O : Ordered lt} (a : A) (s : Sorted A) (s' : Sorted A),
-      Equivalent s s' -> Equivalent (insert a s) (insert a s').
-Proof.
-  intros A E lt O a s s' h.
-  simpl Equivalent in &h |- *.
-  intro b.
-  match (test.member &b (insert &a &s)) with | | end |- x.
-  - let proof l := insertion.membership &a &b &s.
-    leibniz (&h &b) in &l.
-    let proof r := insertion.membership &a &b &s'.
-    ipso (modus aequans &r, (modus aequans &l, &x)).
-  - match (test.member &b (insert &a &s')) with | | end |- y.
-    + let proof l := insertion.membership &a &b &s.
-      leibniz (&h &b) in &l.
-      let proof r := insertion.membership &a &b &s'.
-      let proof t := modus aequans &l, (modus aequans &r, &y).
-      ex (trans (symm &x), &t) quodlibet.
-    + quod idem est.
-Qed.
+Module iteration. (* Menge.Law.insertion.iteration *)
 
-(* Two insertions hold the same elements in either order. *)
-(* Menge.Sorted.Law.insertion.commutation *)
-Theorem commutation
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}
-      {O : Ordered lt} (a : A) (b : A) (s : Sorted A),
-      Equivalent (insert a (insert b s)) (insert b (insert a s)).
-Proof.
-  intros A E lt O a b s.
-  lemma one
-    : forall (x : &A) (y : &A) (c : &A),
-        test.member c (insert x (insert y &s)) = true -> test.member c (insert y (insert x &s)) = true.
-  {
-    intros x y c m.
-    modus aequans (insertion.membership &x &c (insert &y &s)), &m |- z.
-    match &z with | e | n end.
-    - lemma inner : test.member &c (insert &x &s) = true.
-      {
-        ipso (modus aequans (insertion.membership &x &c &s), (&e \disj _)).
-      }
-      ipso (modus aequans (insertion.membership &y &c (insert &x &s)), (_ \disj &inner)).
-    - modus aequans (insertion.membership &y &c &s), &n |- w.
-      match &w with | e | o end.
-      + ipso (modus aequans (insertion.membership &y &c (insert &x &s)), (&e \disj _)).
-      + lemma inner : test.member &c (insert &x &s) = true.
-        {
-          ipso (modus aequans (insertion.membership &x &c &s), (_ \disj &o)).
-        }
-        ipso (modus aequans (insertion.membership &y &c (insert &x &s)), (_ \disj &inner)).
-  }
-  simpl Equivalent in |- *.
-  intro c.
-  match (test.member &c (insert &a (insert &b &s))) with | | end |- x.
-  - ipso (&one &a &b &c &x).
-  - match (test.member &c (insert &b (insert &a &s))) with | | end |- y.
-    + let proof t := &one &b &a &c &y.
-      ex (trans (symm &x), &t) quodlibet.
-    + quod idem est.
-Qed.
-
-Module iteration. (* Menge.Sorted.Law.insertion.iteration *)
-
-(* The elements of [k] inserted into [s0] from the left: an element is in
- * the end exactly when it was in [s0] or is in [k].
+(* The elements of [k] inserted into [s0] from the left: a value is in the end exactly when
+ * it was in [s0] or is related to an element of [k].
  *)
-(* Menge.Sorted.Law.insertion.iteration.membership *)
+(* Menge.Law.insertion.iteration.membership *)
 Theorem membership
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}
-      {O : Ordered lt} (a : A) (s0 : Sorted A) (k : List A),
-      test.member a (List.fold.left (fun (u : Sorted A) (b : A) . insert b u) s0 k) = true
-      <-> test.member a s0 = true \/ (a \in k)%list.
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (a : A) (s0 : T A)
+      (k : List A),
+      test.member a (List.fold.left (fun (u : T A) (b : A) . insert b u) s0 k) = true
+      <-> test.member a s0 = true \/ List.test.any (fun (x : A) . a == x) k = true.
 Proof.
-  intros A E lt O a s0 k.
-  let ins := fun (u : Sorted &A) (b : &A) . insert b u.
+  intros A R D a s0 k.
+  let ins := fun (u : T &A) (b : &A) . insert b u.
   let &ins in |- *.
   extro &s0.
-  match &k with | | b k' by IH end per List.induction.
+  match &k with
+  | Nil
+  | Cons b (k' by IH)
+  end per List.induction.
   - intro s0.
-    simpl in |- *.
     divide et impera.
     + intro c.
       disj &c, _.
@@ -521,849 +334,124 @@ Proof.
       * ex &f quodlibet.
   - intro s0.
     lemma step
-      : List.fold.left &ins &s0 (&b :: &k')%list = List.fold.left &ins (&ins &s0 &b) &k'.
+      : List.fold.left &ins &s0 (&b :: &k') = List.fold.left &ins (&ins &s0 &b) &k'.
     {
       quod idem est.
     }
     leibniz &step in |- *.
     let proof i := &IH (&ins &s0 &b).
     let proof m := insertion.membership &b &a &s0.
+    let proof o
+      := Bool.Law.OR.truth.specification
+          (&a == &b)
+          (List.test.any (fun (x : &A) . &a == x) &k').
+    let proof r := Setoid.Decidable.reflection &a &b.
     divide et impera.
     + intro c.
       modus aequans &i, &c |- d.
       match &d with | c1 | c2 end.
       * modus aequans &m, &c1 |- e.
         match &e with | e1 | e2 end.
-        -- ipso (_ \disj (&e1 \disj _)).
+        -- ipso (_ \disj (modus aequans &o, ((modus aequans &r, &e1) \disj _))).
         -- disj &e2, _.
-      * ipso (_ \disj (_ \disj &c2)).
+      * ipso (_ \disj (modus aequans &o, (_ \disj &c2))).
     + intro d.
       match &d with | c0 | d' end.
       * modus aequans &m, (_ \disj &c0) |- c1.
         ipso (modus aequans &i, (&c1 \disj _)).
-      * match &d' with | e | ck end.
+      * modus aequans &o, &d' |- e.
+        match &e with | eb | ck end.
         --
-          modus aequans &m, (&e \disj _) |- c1.
+          modus aequans &m, ((modus aequans &r, &eb) \disj _) |- c1.
           ipso (modus aequans &i, (&c1 \disj _)).
-        -- ipso (modus aequans &i, (_ \disj &ck)).
+        --
+          ipso (modus aequans &i, (_ \disj &ck)).
 Qed.
 
-End iteration. (* Menge.Sorted.Law.insertion.iteration *)
+End iteration. (* Menge.Law.insertion.iteration *)
 
-Module size. (* Menge.Sorted.Law.insertion.size *)
+End insertion. (* Menge.Law.insertion *)
 
-(* Menge.Sorted.Law.insertion.size.growth *)
-Theorem growth
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}
-      {O : Ordered lt} (a : A) (s : Sorted A),
-      test.member a s = false -> size (insert a s) = (++ (size s))%nat0_fast.
-Proof.
-  intros A E lt O a s.
-  match &s with | introduction t p end.
-  simpl test.member, size, insert, convert.into.avl in |- *.
-  ipso (Tree.Avl.Law.insertion.size.growth &a &t).
-Qed.
+Module filtering. (* Menge.Law.filtering *)
 
-(* Menge.Sorted.Law.insertion.size.invariance *)
-Theorem invariance
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}
-      {O : Ordered lt} (a : A) (s : Sorted A),
-      test.member a s = true -> size (insert a s) = size s.
-Proof.
-  intros A E lt O a s.
-  match &s with | introduction t p end.
-  simpl test.member, size, insert, convert.into.avl in |- *.
-  ipso (Tree.Avl.Law.insertion.size.invariance &a &t).
-Qed.
-
-End size. (* Menge.Sorted.Law.insertion.size *)
-
-End insertion. (* Menge.Sorted.Law.insertion *)
-
-Module removal. (* Menge.Sorted.Law.removal *)
-
-(* The search on the tree after [Tree.Avl.remove] answers the tree's membership,
- * since the tree is still ordered; the membership law of [Tree.Avl.remove] then
- * carries it back to a search on the tree before.
- *)
-(* Menge.Sorted.Law.removal.membership *)
+(* Filtering by a test that gives related values the same answer keeps what passes it. *)
+(* Menge.Law.filtering.membership *)
 Theorem membership
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}
-      {O : Ordered lt} (a : A) (b : A) (s : Sorted A),
-      test.member b (remove a s) = true <-> test.member b s = true /\ ~ (b = a).
-Proof.
-  intros A E lt O a b s.
-  match &s with | introduction t p end.
-  let proof parts := Biconditional.Law.forward.elimination (Tree.Avl.Law.validity.reflection &t) &p.
-  match &parts with | m rest end.
-  match &rest with | bt o end.
-  let proof o' := Tree.Avl.Law.removal.preservation.order &a &t &o.
-  let proof after := Tree.Avl.Law.search.specification &b (Tree.Avl.remove &a &t) &o'.
-  let proof removed := Tree.Avl.Law.removal.membership &a &b &t &o.
-  let proof before := Tree.Avl.Law.search.specification &b &t &o.
-  lemma shown
-    : Tree.Avl.test.member &b (Tree.Avl.remove &a &t) = true
-      <-> Tree.Avl.test.member &b &t = true /\ ~ (&b = &a).
-  {
-    divide et impera.
-    - intro h.
-      modus aequans &after, &h |- h1.
-      modus aequans &removed, &h1 |- h2.
-      match &h2 with | inside differs end.
-      ipso ((modus aequans &before, &inside) \conj &differs).
-    - intro h.
-      match &h with | found differs end.
-      modus aequans &before, &found |- inside.
-      modus aequans &removed, (&inside \conj &differs) |- h1.
-      ipso (modus aequans &after, &h1).
-  }
-  ipso &shown.
-Qed.
-
-(* Menge.Sorted.Law.removal.congruence *)
-Theorem congruence
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}
-      {O : Ordered lt} (a : A) (s : Sorted A) (s' : Sorted A),
-      Equivalent s s' -> Equivalent (remove a s) (remove a s').
-Proof.
-  intros A E lt O a s s' h.
-  simpl Equivalent in &h |- *.
-  intro b.
-  match (test.member &b (remove &a &s)) with | | end |- x.
-  - let proof l := removal.membership &a &b &s.
-    leibniz (&h &b) in &l.
-    let proof r := removal.membership &a &b &s'.
-    ipso (modus aequans &r, (modus aequans &l, &x)).
-  - match (test.member &b (remove &a &s')) with | | end |- y.
-    + let proof l := removal.membership &a &b &s.
-      leibniz (&h &b) in &l.
-      let proof r := removal.membership &a &b &s'.
-      let proof t := modus aequans &l, (modus aequans &r, &y).
-      ex (trans (symm &x), &t) quodlibet.
-    + quod idem est.
-Qed.
-
-Module size. (* Menge.Sorted.Law.removal.size *)
-
-(* Menge.Sorted.Law.removal.size.shrinkage *)
-Theorem shrinkage
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}
-      {O : Ordered lt} (a : A) (s : Sorted A),
-      test.member a s = true -> (++ (size (remove a s)))%nat0_fast = size s.
-Proof.
-  intros A E lt O a s.
-  match &s with | introduction t p end.
-  simpl test.member, size, remove, convert.into.avl in |- *.
-  ipso (Tree.Avl.Law.removal.size.shrinkage &a &t).
-Qed.
-
-(* Menge.Sorted.Law.removal.size.invariance *)
-Theorem invariance
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}
-      {O : Ordered lt} (a : A) (s : Sorted A),
-      test.member a s = false -> size (remove a s) = size s.
-Proof.
-  intros A E lt O a s.
-  match &s with | introduction t p end.
-  simpl test.member, size, remove, convert.into.avl in |- *.
-  ipso (Tree.Avl.Law.removal.size.invariance &a &t).
-Qed.
-
-End size. (* Menge.Sorted.Law.removal.size *)
-
-End removal. (* Menge.Sorted.Law.removal *)
-
-Module conversion. (* Menge.Sorted.Law.conversion *)
-
-(* Menge.Sorted.Law.conversion.injectivity *)
-Theorem injectivity
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (s1 : Sorted A)
-      (s2 : Sorted A),
-      convert.into.avl s1 = convert.into.avl s2 -> s1 = s2.
-Proof.
-  intros A E lt O s1 s2.
-  match &s1 with | introduction t1 p1 end.
-  match &s2 with | introduction t2 p2 end.
-  simpl convert.into.avl in |- *.
-  intro e.
-  extro &p2.
-  match &e with end.
-  intro p2.
-  ipso (congru (Menge.Sorted.introduction &t1), (Assert.Law.uniqueness _ &p1 &p2)).
-Qed.
-
-(* Menge.Sorted.Law.conversion.size *)
-Theorem size
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (s : Sorted A),
-      List.length (convert.into.list s) = size s.
-Proof.
-  intros A E lt O s.
-  match &s with | introduction t p end.
-  ipso (Tree.Binary.Law.conversion.size (Tree.Avl.convert.into.tree &t)).
-Qed.
-
-(* The search answers the membership of the tree, since the tree is ordered,
- * and the tree's members are those of its list.
- *)
-(* Menge.Sorted.Law.conversion.membership *)
-Theorem membership
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}
-      {O : Ordered lt} (a : A) (s : Sorted A),
-      test.member a s = true <-> (a \in convert.into.list s)%list.
-Proof.
-  intros A E lt O a s.
-  match &s with | introduction t p end.
-  let proof parts := Biconditional.Law.forward.elimination (Tree.Avl.Law.validity.reflection &t) &p.
-  match &parts with | m rest end.
-  match &rest with | bt o end.
-  let proof found := Tree.Avl.Law.search.specification &a &t &o.
-  let proof listed := Tree.Binary.Law.conversion.membership &a (Tree.Avl.convert.into.tree &t).
-  ipso (Biconditional.Law.transitivity &found &listed).
-Qed.
-
-Module list. (* Menge.Sorted.Law.conversion.list *)
-
-(* Menge.Sorted.Law.conversion.list.emptiness *)
-Theorem emptiness
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}
-      {O : Ordered lt},
-      @convert.from.list A E lt O []%list = empty.
-Proof.
-  intros A E lt O.
-  quod idem est.
-Qed.
-
-(* The last element of the list is inserted last. *)
-(* Menge.Sorted.Law.conversion.list.appending *)
-Theorem appending
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}
-      {O : Ordered lt} (l : List A) (a : A),
-      convert.from.list (List.append l a) = insert a (convert.from.list l).
-Proof.
-  intros A E lt O l a.
-  simpl convert.from.list in |- *.
-  leibniz
-    (List.Law.appending.specification &l &a),
-    (List.Law.folding.left.composition.over.concatenation
-      (fun (s : Sorted &A) (b : &A) . insert b s) empty &l (&a :: [])%list)
-    in |- *.
-  quod idem est.
-Qed.
-
-(* [insertion.iteration.membership] from the empty set, which holds nothing. *)
-(* Menge.Sorted.Law.conversion.list.membership *)
-Theorem membership
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}
-      {O : Ordered lt} (a : A) (l : List A),
-      test.member a (convert.from.list l) = true <-> (a \in l)%list.
-Proof.
-  intros A E lt O a l.
-  let proof g := insertion.iteration.membership &a empty &l.
-  let proof ce := Menge.Sorted.Law.emptiness &a.
-  divide et impera.
-  - intro c.
-    modus aequans &g, &c |- d.
-    match &d with | c0 | cl end.
-    + leibniz &ce in &c0.
-      ex &c0 quodlibet.
-    + ipso &cl.
-  - intro cl.
-    ipso (modus aequans &g, (_ \disj &cl)).
-Qed.
-
-End list. (* Menge.Sorted.Law.conversion.list *)
-
-End conversion. (* Menge.Sorted.Law.conversion *)
-
-Module minimum. (* Menge.Sorted.Law.minimum *)
-
-Module absence. (* Menge.Sorted.Law.minimum.absence *)
-
-(* Menge.Sorted.Law.minimum.absence.specification *)
-Theorem specification
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}
-      {O : Ordered lt} (s : Sorted A),
-      minimum s = None <-> (forall (a : A), test.member a s = false).
-Proof.
-  intros A E lt O s.
-  match &s with | introduction t p end.
-  let proof parts := Biconditional.Law.forward.elimination (Tree.Avl.Law.validity.reflection &t) &p.
-  match &parts with | m rest end.
-  match &rest with | bt o end.
-  let proof lookup := Tree.Avl.Law.minimum.absence.specification &t.
-  divide et impera.
-  - intro e.
-    modus aequans &lookup, &e |- empty.
-    lemma facto : forall (a : &A), Tree.Avl.test.member a &t = false.
-    {
-      intro a.
-      match (Tree.Avl.test.member &a &t) with | true | false end |- found.
-      - let proof c := modus aequans (Tree.Avl.Law.search.specification &a &t &o), &found.
-        ex (&empty &a &c) quodlibet.
-      - quod idem est.
-    }
-    ipso facto.
-  - intro none.
-    lemma empty : forall (a : &A), ~ Tree.Binary.Contains a (Tree.Avl.convert.into.tree &t).
-    {
-      intro a.
-      simpl (~ _) in |- *.
-      intro c.
-      let proof found
-        : Tree.Avl.test.member &a &t = true
-        := modus aequans (Tree.Avl.Law.search.specification &a &t &o), &c.
-      let proof absent
-        : Tree.Avl.test.member &a &t = false
-        := &none &a.
-      leibniz &absent in &found.
-      ex &found quodlibet.
-    }
-    ipso (modus aequans &lookup, &empty).
-Qed.
-
-End absence. (* Menge.Sorted.Law.minimum.absence *)
-
-(* Menge.Sorted.Law.minimum.specification *)
-Theorem specification
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}
-      {O : Ordered lt} (a : A) (s : Sorted A),
-      minimum s = Some a
-      <-> test.member a s = true
-          /\ (forall (b : A), test.member b s = true -> Closure.Reflexive lt a b).
-Proof.
-  intros A E lt O a s.
-  match &s with | introduction t p end.
-  let proof parts := Biconditional.Law.forward.elimination (Tree.Avl.Law.validity.reflection &t) &p.
-  match &parts with | m rest end.
-  match &rest with | bt o end.
-  lemma o' : Tree.Avl.Ordered &lt (Tree.Avl.map (fun (x : &A) . x) &t).
-  {
-    leibniz (Tree.Avl.Law.mapping.identity &t) in |- *.
-    ipso &o.
-  }
-  let proof lookup := Tree.Avl.Law.minimum.specification (fun (x : &A) . x) &a &t &o'.
-  divide et impera.
-  - intro e.
-    modus aequans &lookup, &e |- d.
-    match &d with | c least end.
-    let proof found := modus aequans (Tree.Avl.Law.search.specification &a &t &o), &c.
-    lemma least'
-      : forall (b : &A), Tree.Avl.test.member b &t = true -> Closure.Reflexive &lt &a b.
-    {
-      intros b fb.
-      let proof cb := modus aequans (Tree.Avl.Law.search.specification &b &t &o), &fb.
-      ipso (&least &b &cb).
-    }
-    conj &found, &least'.
-  - intro d.
-    match &d with | found least end.
-    let proof c := modus aequans (Tree.Avl.Law.search.specification &a &t &o), &found.
-    lemma least'
-      : forall (b : &A),
-          Tree.Binary.Contains b (Tree.Avl.convert.into.tree &t) -> Closure.Reflexive &lt &a b.
-    {
-      intros b cb.
-      let proof fb := modus aequans (Tree.Avl.Law.search.specification &b &t &o), &cb.
-      ipso (&least &b &fb).
-    }
-    ipso (modus aequans &lookup, (&c \conj &least')).
-Qed.
-
-End minimum. (* Menge.Sorted.Law.minimum *)
-
-Module maximum. (* Menge.Sorted.Law.maximum *)
-
-Module absence. (* Menge.Sorted.Law.maximum.absence *)
-
-(* Menge.Sorted.Law.maximum.absence.specification *)
-Theorem specification
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}
-      {O : Ordered lt} (s : Sorted A),
-      maximum s = None <-> (forall (a : A), test.member a s = false).
-Proof.
-  intros A E lt O s.
-  match &s with | introduction t p end.
-  let proof parts := Biconditional.Law.forward.elimination (Tree.Avl.Law.validity.reflection &t) &p.
-  match &parts with | m rest end.
-  match &rest with | bt o end.
-  let proof lookup := Tree.Avl.Law.maximum.absence.specification &t.
-  divide et impera.
-  - intro e.
-    modus aequans &lookup, &e |- empty.
-    lemma facto : forall (a : &A), Tree.Avl.test.member a &t = false.
-    {
-      intro a.
-      match (Tree.Avl.test.member &a &t) with | true | false end |- found.
-      - let proof c := modus aequans (Tree.Avl.Law.search.specification &a &t &o), &found.
-        ex (&empty &a &c) quodlibet.
-      - quod idem est.
-    }
-    ipso facto.
-  - intro none.
-    lemma empty : forall (a : &A), ~ Tree.Binary.Contains a (Tree.Avl.convert.into.tree &t).
-    {
-      intro a.
-      simpl (~ _) in |- *.
-      intro c.
-      let proof found
-        : Tree.Avl.test.member &a &t = true
-        := modus aequans (Tree.Avl.Law.search.specification &a &t &o), &c.
-      let proof absent
-        : Tree.Avl.test.member &a &t = false
-        := &none &a.
-      leibniz &absent in &found.
-      ex &found quodlibet.
-    }
-    ipso (modus aequans &lookup, &empty).
-Qed.
-
-End absence. (* Menge.Sorted.Law.maximum.absence *)
-
-(* Menge.Sorted.Law.maximum.specification *)
-Theorem specification
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}
-      {O : Ordered lt} (a : A) (s : Sorted A),
-      maximum s = Some a
-      <-> test.member a s = true
-          /\ (forall (b : A), test.member b s = true -> Closure.Reflexive lt b a).
-Proof.
-  intros A E lt O a s.
-  match &s with | introduction t p end.
-  let proof parts := Biconditional.Law.forward.elimination (Tree.Avl.Law.validity.reflection &t) &p.
-  match &parts with | m rest end.
-  match &rest with | bt o end.
-  lemma o' : Tree.Avl.Ordered &lt (Tree.Avl.map (fun (x : &A) . x) &t).
-  {
-    leibniz (Tree.Avl.Law.mapping.identity &t) in |- *.
-    ipso &o.
-  }
-  let proof lookup := Tree.Avl.Law.maximum.specification (fun (x : &A) . x) &a &t &o'.
-  divide et impera.
-  - intro e.
-    modus aequans &lookup, &e |- d.
-    match &d with | c greatest end.
-    let proof found := modus aequans (Tree.Avl.Law.search.specification &a &t &o), &c.
-    lemma greatest'
-      : forall (b : &A), Tree.Avl.test.member b &t = true -> Closure.Reflexive &lt b &a.
-    {
-      intros b fb.
-      let proof cb := modus aequans (Tree.Avl.Law.search.specification &b &t &o), &fb.
-      ipso (&greatest &b &cb).
-    }
-    conj &found, &greatest'.
-  - intro d.
-    match &d with | found greatest end.
-    let proof c := modus aequans (Tree.Avl.Law.search.specification &a &t &o), &found.
-    lemma greatest'
-      : forall (b : &A),
-          Tree.Binary.Contains b (Tree.Avl.convert.into.tree &t) -> Closure.Reflexive &lt b &a.
-    {
-      intros b cb.
-      let proof fb := modus aequans (Tree.Avl.Law.search.specification &b &t &o), &cb.
-      ipso (&greatest &b &fb).
-    }
-    ipso (modus aequans &lookup, (&c \conj &greatest')).
-Qed.
-
-End maximum. (* Menge.Sorted.Law.maximum *)
-
-Module floor. (* Menge.Sorted.Law.floor *)
-
-Module absence. (* Menge.Sorted.Law.floor.absence *)
-
-(* Menge.Sorted.Law.floor.absence.specification *)
-Theorem specification
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}
-      {O : Ordered lt} (a : A) (s : Sorted A),
-      floor a s = None <-> (forall (b : A), test.member b s = true -> lt a b).
-Proof.
-  intros A E lt O a s.
-  match &s with | introduction t p end.
-  let proof parts := Biconditional.Law.forward.elimination (Tree.Avl.Law.validity.reflection &t) &p.
-  match &parts with | m rest end.
-  match &rest with | bt o end.
-  lemma o' : Tree.Avl.Ordered &lt (Tree.Avl.map (fun (x : &A) . x) &t).
-  {
-    leibniz (Tree.Avl.Law.mapping.identity &t) in |- *.
-    ipso &o.
-  }
-  let proof lookup := Tree.Avl.Law.floor.absence.specification (fun (x : &A) . x) &a &t &o'.
-  divide et impera.
-  - intros e b fb.
-    modus aequans &lookup, &e |- above.
-    let proof cb := modus aequans (Tree.Avl.Law.search.specification &b &t &o), &fb.
-    ipso (&above &b &cb).
-  - intro above.
-    lemma above'
-      : forall (b : &A), Tree.Binary.Contains b (Tree.Avl.convert.into.tree &t) -> &lt &a b.
-    {
-      intros b cb.
-      let proof fb := modus aequans (Tree.Avl.Law.search.specification &b &t &o), &cb.
-      ipso (&above &b &fb).
-    }
-    ipso (modus aequans &lookup, &above').
-Qed.
-
-End absence. (* Menge.Sorted.Law.floor.absence *)
-
-(* Menge.Sorted.Law.floor.specification *)
-Theorem specification
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}
-      {O : Ordered lt} (a : A) (b : A) (s : Sorted A),
-      floor a s = Some b
-      <-> test.member b s = true
-          /\ Closure.Reflexive lt b a
-          /\ (forall (c : A), lt b c -> Closure.Reflexive lt c a -> test.member c s = false).
-Proof.
-  intros A E lt O a b s.
-  match &s with | introduction t p end.
-  let proof parts := Biconditional.Law.forward.elimination (Tree.Avl.Law.validity.reflection &t) &p.
-  match &parts with | m rest end.
-  match &rest with | bt o end.
-  lemma o' : Tree.Avl.Ordered &lt (Tree.Avl.map (fun (x : &A) . x) &t).
-  {
-    leibniz (Tree.Avl.Law.mapping.identity &t) in |- *.
-    ipso &o.
-  }
-  let proof lookup := Tree.Avl.Law.floor.specification (fun (x : &A) . x) &a &b &t &o'.
-  divide et impera.
-  - intro e.
-    modus aequans &lookup, &e |- d.
-    match &d with | cb rest2 end.
-    match &rest2 with | below between end.
-    let proof found := modus aequans (Tree.Avl.Law.search.specification &b &t &o), &cb.
-    lemma absent
-      : forall (c : &A),
-          &lt &b c -> Closure.Reflexive &lt c &a -> Tree.Avl.test.member c &t = false.
-    {
-      intros c g r.
-      match (Tree.Avl.test.member &c &t) with | true | false end |- fc.
-      - let proof cc := modus aequans (Tree.Avl.Law.search.specification &c &t &o), &fc.
-        ex (&between &c &cc &g &r) quodlibet.
-      - quod idem est.
-    }
-    ipso (&found \conj (&below \conj &absent)).
-  - intro d.
-    match &d with | found rest2 end.
-    match &rest2 with | below absent end.
-    let proof cb := modus aequans (Tree.Avl.Law.search.specification &b &t &o), &found.
-    lemma between
-      : forall (c : &A),
-          Tree.Binary.Contains c (Tree.Avl.convert.into.tree &t)
-          -> &lt &b c -> ~ Closure.Reflexive &lt c &a.
-    {
-      intros c cc g.
-      simpl (~ _) in |- *.
-      intro r.
-      let proof fc
-        : Tree.Avl.test.member &c &t = true
-        := modus aequans (Tree.Avl.Law.search.specification &c &t &o), &cc.
-      let proof none
-        : Tree.Avl.test.member &c &t = false
-        := &absent &c &g &r.
-      leibniz &none in &fc.
-      ex &fc quodlibet.
-    }
-    ipso (modus aequans &lookup, (&cb \conj (&below \conj &between))).
-Qed.
-
-End floor. (* Menge.Sorted.Law.floor *)
-
-Module ceiling. (* Menge.Sorted.Law.ceiling *)
-
-Module absence. (* Menge.Sorted.Law.ceiling.absence *)
-
-(* Menge.Sorted.Law.ceiling.absence.specification *)
-Theorem specification
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}
-      {O : Ordered lt} (a : A) (s : Sorted A),
-      ceiling a s = None <-> (forall (b : A), test.member b s = true -> lt b a).
-Proof.
-  intros A E lt O a s.
-  match &s with | introduction t p end.
-  let proof parts := Biconditional.Law.forward.elimination (Tree.Avl.Law.validity.reflection &t) &p.
-  match &parts with | m rest end.
-  match &rest with | bt o end.
-  lemma o' : Tree.Avl.Ordered &lt (Tree.Avl.map (fun (x : &A) . x) &t).
-  {
-    leibniz (Tree.Avl.Law.mapping.identity &t) in |- *.
-    ipso &o.
-  }
-  let proof lookup := Tree.Avl.Law.ceiling.absence.specification (fun (x : &A) . x) &a &t &o'.
-  divide et impera.
-  - intros e b fb.
-    modus aequans &lookup, &e |- below.
-    let proof cb := modus aequans (Tree.Avl.Law.search.specification &b &t &o), &fb.
-    ipso (&below &b &cb).
-  - intro below.
-    lemma below'
-      : forall (b : &A), Tree.Binary.Contains b (Tree.Avl.convert.into.tree &t) -> &lt b &a.
-    {
-      intros b cb.
-      let proof fb := modus aequans (Tree.Avl.Law.search.specification &b &t &o), &cb.
-      ipso (&below &b &fb).
-    }
-    ipso (modus aequans &lookup, &below').
-Qed.
-
-End absence. (* Menge.Sorted.Law.ceiling.absence *)
-
-(* Menge.Sorted.Law.ceiling.specification *)
-Theorem specification
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}
-      {O : Ordered lt} (a : A) (b : A) (s : Sorted A),
-      ceiling a s = Some b
-      <-> test.member b s = true
-          /\ Closure.Reflexive lt a b
-          /\ (forall (c : A), lt c b -> Closure.Reflexive lt a c -> test.member c s = false).
-Proof.
-  intros A E lt O a b s.
-  match &s with | introduction t p end.
-  let proof parts := Biconditional.Law.forward.elimination (Tree.Avl.Law.validity.reflection &t) &p.
-  match &parts with | m rest end.
-  match &rest with | bt o end.
-  lemma o' : Tree.Avl.Ordered &lt (Tree.Avl.map (fun (x : &A) . x) &t).
-  {
-    leibniz (Tree.Avl.Law.mapping.identity &t) in |- *.
-    ipso &o.
-  }
-  let proof lookup := Tree.Avl.Law.ceiling.specification (fun (x : &A) . x) &a &b &t &o'.
-  divide et impera.
-  - intro e.
-    modus aequans &lookup, &e |- d.
-    match &d with | cb rest2 end.
-    match &rest2 with | above between end.
-    let proof found := modus aequans (Tree.Avl.Law.search.specification &b &t &o), &cb.
-    lemma absent
-      : forall (c : &A),
-          &lt c &b -> Closure.Reflexive &lt &a c -> Tree.Avl.test.member c &t = false.
-    {
-      intros c g r.
-      match (Tree.Avl.test.member &c &t) with | true | false end |- fc.
-      - let proof cc := modus aequans (Tree.Avl.Law.search.specification &c &t &o), &fc.
-        ex (&between &c &cc &g &r) quodlibet.
-      - quod idem est.
-    }
-    ipso (&found \conj (&above \conj &absent)).
-  - intro d.
-    match &d with | found rest2 end.
-    match &rest2 with | above absent end.
-    let proof cb := modus aequans (Tree.Avl.Law.search.specification &b &t &o), &found.
-    lemma between
-      : forall (c : &A),
-          Tree.Binary.Contains c (Tree.Avl.convert.into.tree &t)
-          -> &lt c &b -> ~ Closure.Reflexive &lt &a c.
-    {
-      intros c cc g.
-      simpl (~ _) in |- *.
-      intro r.
-      let proof fc
-        : Tree.Avl.test.member &c &t = true
-        := modus aequans (Tree.Avl.Law.search.specification &c &t &o), &cc.
-      let proof none
-        : Tree.Avl.test.member &c &t = false
-        := &absent &c &g &r.
-      leibniz &none in &fc.
-      ex &fc quodlibet.
-    }
-    ipso (modus aequans &lookup, (&cb \conj (&above \conj &between))).
-Qed.
-
-End ceiling. (* Menge.Sorted.Law.ceiling *)
-
-(* A law of [Nat0] stated for [Nat0.Fast], which the proofs below share. *)
-(* Menge.Sorted.Law.incrementation_order_extensivity *)
-Local Lemma incrementation_order_extensivity : forall (n : Nat0.Fast), (n < ++ n)%nat0_fast.
-Proof.
-  intros n.
-  mutatis mutandis in |- *.
-  ipso (Nat0.Law.incrementation.order.extensivity _).
-Qed.
-
-Module filtering. (* Menge.Sorted.Law.filtering *)
-
-(* Menge.Sorted.Law.filtering.membership *)
-Theorem membership
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}
-      {O : Ordered lt} (p : A -> Bool) (b : A) (s : Sorted A),
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (p : A -> Bool) (b : A)
+      (s : T A),
+      (forall (x : A) (y : A), R x y -> p x = p y) ->
       test.member b (filter p s) = true <-> test.member b s = true /\ p b = true.
 Proof.
-  intros A E lt O p b s.
-  let proof built := conversion.list.membership &b (List.filter &p (convert.into.list &s)).
-  let proof kept := List.Law.filtering.specification &p &b (convert.into.list &s).
-  let proof held := conversion.membership &b &s.
-  divide et impera.
-  - intro c.
-    modus aequans &built, &c |- m.
-    modus aequans &kept, &m |- both.
-    match &both with | ms pb end.
-    ipso ((modus aequans &held, &ms) \conj &pb).
-  - intro h.
-    match &h with | cs pb end.
-    modus aequans &held, &cs |- ms.
-    modus aequans &kept, (&ms \conj &pb) |- m.
-    ipso (modus aequans &built, &m).
+  intros A R D p b s respectful.
+  match &s : T with | introduction l q end.
+  ipso (List.Law.distinct.filtering.membership &p &b &l &respectful).
 Qed.
 
-(* Menge.Sorted.Law.filtering.congruence *)
-Theorem congruence
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}
-      {O : Ordered lt} (p : A -> Bool) (s : Sorted A) (s' : Sorted A),
-      Equivalent s s' -> Equivalent (filter p s) (filter p s').
-Proof.
-  intros A E lt O p s s' h.
-  simpl Equivalent in &h |- *.
-  intro b.
-  match (test.member &b (filter &p &s)) with | | end |- x.
-  - let proof l := filtering.membership &p &b &s.
-    leibniz (&h &b) in &l.
-    let proof r := filtering.membership &p &b &s'.
-    ipso (modus aequans &r, (modus aequans &l, &x)).
-  - match (test.member &b (filter &p &s')) with | | end |- y.
-    + let proof l := filtering.membership &p &b &s.
-      leibniz (&h &b) in &l.
-      let proof r := filtering.membership &p &b &s'.
-      let proof t := modus aequans &l, (modus aequans &r, &y).
-      ex (trans (symm &x), &t) quodlibet.
-    + quod idem est.
-Qed.
+End filtering. (* Menge.Law.filtering *)
 
-Module size. (* Menge.Sorted.Law.filtering.size *)
+Module removal. (* Menge.Law.removal *)
 
-(* Each insert adds at most one element, so the set built from the filtered
- * list has no more elements than that list, and the filtered list no more
- * than the list of [s].
- *)
-(* Menge.Sorted.Law.filtering.size.bound *)
-Theorem bound
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}
-      {O : Ordered lt} (p : A -> Bool) (s : Sorted A),
-      (size (filter p s) <= size s)%nat0_fast.
+(* Menge.Law.removal.membership *)
+Theorem membership
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (a : A) (b : A) (s : T A),
+      test.member b (remove a s) = true <-> test.member b s = true /\ ~ (R b a).
 Proof.
-  intros A E lt O p s.
-  lemma monotonicity
-    : forall (k : Nat0.Fast) (m : Nat0.Fast) (n : Nat0.Fast),
-        (m <= n -> k + m <= k + n)%nat0_fast.
+  intros A R D a b s.
+  lemma respectful : forall (x : &A) (y : &A), &R x y -> (&a =/= x) = (&a =/= y).
   {
-    intros k m n h.
-    mutatis mutandis in &h |- *.
-    ipso (Nat0.Law.addition.order.monotonicity _ _ _ &h).
-  }
-  lemma lift : forall (m : Nat0.Fast) (n : Nat0.Fast), (m <= n -> ++ m <= ++ n)%nat0_fast.
-  {
-    intros m n h.
-    mutatis mutandis in &h |- *.
-    leibniz (Nat0.Law.incrementation.specification (Nat0.Fast.convert.into.nat0 &m)),
-            (Nat0.Law.incrementation.specification (Nat0.Fast.convert.into.nat0 &n)) in |- *.
-    ipso (Nat0.Law.addition.order.monotonicity 1%n0 _ _ &h).
-  }
-  lemma carry : forall (m : Nat0.Fast) (n : Nat0.Fast), (m + ++ n = ++ m + n)%nat0_fast.
-  {
-    intros m n.
-    mutatis mutandis in |- *.
-    let x := Nat0.Fast.convert.into.nat0 &m in |- *.
-    let y := Nat0.Fast.convert.into.nat0 &n in |- *.
-    euclid (&x + ++ &y)%n0
-      = (&x + (1 + &y))%n0   per Nat0.Law.incrementation.specification &y
-      = (&x + 1 + &y)%n0     per Nat0.Law.addition.associativity &x 1%n0 &y
-      = (1 + &x + &y)%n0     per Nat0.Law.addition.commutativity &x 1%n0
-      = (++ &x + &y)%n0      per Nat0.Law.incrementation.specification &x.
-  }
-  lemma built
-    : forall (k : List &A) (s0 : Sorted &A),
-        (size (List.fold.left (fun (u : Sorted &A) (c : &A) . insert c u) s0 k)
-          <= List.length k + size s0)%nat0_fast.
-  {
-    intro k.
-    match &k with | | b k' by IH end per List.induction.
-    - intro s0.
-      simpl in |- *.
-      ipso (Closure.Reflexive.Law.reflexivity (size &s0)).
-    - intro s0.
-      lemma step
-        : List.fold.left (fun (u : Sorted &A) (c : &A) . insert c u) &s0 (&b :: &k')%list
-          = List.fold.left (fun (u : Sorted &A) (c : &A) . insert c u) (insert &b &s0) &k'.
-      {
-        quod idem est.
-      }
-      leibniz &step in |- *.
-      lemma grow : (size (insert &b &s0) <= ++ (size &s0))%nat0_fast.
-      {
-        match (test.member &b &s0) with | | end |- c.
-        - leibniz (insertion.size.invariance &b &s0 &c) in |- *.
-          ipso (Closure.Reflexive.Law.inclusion _ _ (incrementation_order_extensivity (size &s0))).
-        - leibniz (insertion.size.growth &b &s0 &c) in |- *.
-          ipso (Closure.Reflexive.Law.reflexivity _).
-      }
-      let proof i := &IH (insert &b &s0).
-      let proof shift := &monotonicity (List.length &k') _ _ &grow.
-      let proof chain := Closure.Reflexive.Law.transitivity _ _ _ &i &shift.
-      leibniz (&carry (List.length &k') (size &s0)) in &chain.
-      ipso &chain.
-  }
-  lemma kept
-    : forall (l : List &A), (List.length (List.filter &p l) <= List.length l)%nat0_fast.
-  {
-    intro l.
-    match &l with | | a l' by IH end per List.induction.
-    - simpl in |- *.
-      ipso (Closure.Reflexive.Law.reflexivity _).
-    - simpl in |- *.
-      match (&p &a) with | | end |- c.
-      + simpl in |- *.
-        ipso (&lift _ _ &IH).
-      + ipso
-          (Closure.Reflexive.Law.transitivity _ _ _ &IH
-            (Closure.Reflexive.Law.inclusion _ _ (incrementation_order_extensivity (List.length &l')))).
-  }
-  let proof l1 := &built (List.filter &p (convert.into.list &s)) empty.
-  lemma z : size empty = 0%nat0_fast.
-  {
+    intros x y r.
+    simpl (_ =/= _) in |- *.
+    leibniz
+      (Setoid.Decidable.Law.equality.symmetry &a &x),
+      (Setoid.Decidable.Law.equality.symmetry &a &y) in |- *.
+    leibniz (Setoid.Decidable.Law.equality.respect &x &y &a &r) in |- *.
     quod idem est.
   }
-  leibniz &z in &l1.
-  match (Nat0.Fast.Law.addition.identity (List.length (List.filter &p (convert.into.list &s))))
-    with | _ r end.
-  leibniz &r in &l1.
-  let proof l2 := &kept (convert.into.list &s).
-  leibniz (conversion.size &s) in &l2.
-  ipso (Closure.Reflexive.Law.transitivity _ _ _ &l1 &l2).
+  let proof f := filtering.membership (fun (x : &A) . &a =/= x) &b &s &respectful.
+  let proof n := Setoid.Decidable.Law.inequality.reflection &a &b.
+  divide et impera.
+  - intro h.
+    modus aequans &f, &h |- both.
+    match &both with | c nab end.
+    let proof nr := modus aequans &n, &nab.
+    lemma nba : ~ (&R &b &a).
+    {
+      intro rba.
+      let proof falso := &nr (Symmetric.symmetry &b &a &rba).
+      ex &falso quodlibet.
+    }
+    ipso (&c \conj &nba).
+  - intro h.
+    match &h with | c nba end.
+    lemma nab : ~ (&R &a &b).
+    {
+      intro rab.
+      let proof falso := &nba (Symmetric.symmetry &a &b &rab).
+      ex &falso quodlibet.
+    }
+    ipso (modus aequans &f, (&c \conj (modus aequans &n, &nab))).
 Qed.
 
-End size. (* Menge.Sorted.Law.filtering.size *)
+End removal. (* Menge.Law.removal *)
 
-End filtering. (* Menge.Sorted.Law.filtering *)
+Module union. (* Menge.Law.union *)
 
-Module union. (* Menge.Sorted.Law.union *)
-
-(* Menge.Sorted.Law.union.membership *)
+(* Menge.Law.union.membership *)
 Theorem membership
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}
-      {O : Ordered lt} (b : A) (s : Sorted A) (t : Sorted A),
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (b : A) (s : T A) (t : T A),
       test.member b (union s t) = true <-> test.member b s = true \/ test.member b t = true.
 Proof.
-  intros A E lt O b s t.
-  let proof g := insertion.iteration.membership &b &s (convert.into.list &t).
-  let proof held := conversion.membership &b &t.
-  divide et impera.
-  - intro c.
-    modus aequans &g, &c |- d.
-    match &d with | cs | m end.
-    + disj &cs, _.
-    + ipso (_ \disj (modus aequans &held, &m)).
-  - intro d.
-    match &d with | cs | ct end.
-    + ipso (modus aequans &g, (&cs \disj _)).
-    + ipso (modus aequans &g, (_ \disj (modus aequans &held, &ct))).
+  intros A R D b s t.
+  ipso (insertion.iteration.membership &b &s (convert.into.list &t)).
 Qed.
 
-(* Menge.Sorted.Law.union.supremum *)
+(* Menge.Law.union.supremum *)
 Theorem supremum
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}
-      {O : Ordered lt} (s : Sorted A) (t : Sorted A) (u : Sorted A),
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A) (t : T A)
+      (u : T A),
       Included (union s t) u <-> (Included s u /\ Included t u).
 Proof.
-  intros A E lt O s t u.
+  intros A R D s t u.
   simpl Included in |- *.
   divide et impera.
   - intro h.
@@ -1381,93 +469,28 @@ Proof.
     + ipso (&tu &a &ct).
 Qed.
 
-(* Menge.Sorted.Law.union.congruence *)
-Theorem congruence
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}
-      {O : Ordered lt} (s : Sorted A) (s' : Sorted A) (t : Sorted A)
-      (t' : Sorted A),
-      Equivalent s s' -> Equivalent t t' -> Equivalent (union s t) (union s' t').
-Proof.
-  intros A E lt O s s' t t' h1 h2.
-  simpl Equivalent in &h1, &h2 |- *.
-  intro b.
-  match (test.member &b (union &s &t)) with | | end |- x.
-  - let proof l := union.membership &b &s &t.
-    leibniz (&h1 &b), (&h2 &b) in &l.
-    let proof r := union.membership &b &s' &t'.
-    ipso (modus aequans &r, (modus aequans &l, &x)).
-  - match (test.member &b (union &s' &t')) with | | end |- y.
-    + let proof l := union.membership &b &s &t.
-      leibniz (&h1 &b), (&h2 &b) in &l.
-      let proof r := union.membership &b &s' &t'.
-      let proof u := modus aequans &l, (modus aequans &r, &y).
-      ex (trans (symm &x), &u) quodlibet.
-    + quod idem est.
-Qed.
+End union. (* Menge.Law.union *)
 
-Module size. (* Menge.Sorted.Law.union.size *)
+Module intersection. (* Menge.Law.intersection *)
 
-(* No insert loses an element, so the union holds at least what [s] holds. *)
-(* Menge.Sorted.Law.union.size.extensivity *)
-Theorem extensivity
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}
-      {O : Ordered lt} (s : Sorted A) (t : Sorted A),
-      (size s <= size (union s t))%nat0_fast.
-Proof.
-  intros A E lt O s t.
-  lemma general
-    : forall (k : List &A) (s0 : Sorted &A),
-        (size s0 <= size (List.fold.left (fun (u : Sorted &A) (c : &A) . insert c u) s0 k))%nat0_fast.
-  {
-    intro k.
-    match &k with | | b k' by IH end per List.induction.
-    - intro s0.
-      simpl in |- *.
-      ipso (Closure.Reflexive.Law.reflexivity (size &s0)).
-    - intro s0.
-      lemma step
-        : List.fold.left (fun (u : Sorted &A) (c : &A) . insert c u) &s0 (&b :: &k')%list
-          = List.fold.left (fun (u : Sorted &A) (c : &A) . insert c u) (insert &b &s0) &k'.
-      {
-        quod idem est.
-      }
-      leibniz &step in |- *.
-      lemma grow : (size &s0 <= size (insert &b &s0))%nat0_fast.
-      {
-        match (test.member &b &s0) with | | end |- c.
-        - leibniz (insertion.size.invariance &b &s0 &c) in |- *.
-          ipso (Closure.Reflexive.Law.reflexivity _).
-        - leibniz (insertion.size.growth &b &s0 &c) in |- *.
-          ipso (Closure.Reflexive.Law.inclusion _ _ (incrementation_order_extensivity (size &s0))).
-      }
-      ipso (Closure.Reflexive.Law.transitivity _ _ _ &grow (&IH (insert &b &s0))).
-  }
-  ipso (&general (convert.into.list &t) &s).
-Qed.
-
-End size. (* Menge.Sorted.Law.union.size *)
-
-End union. (* Menge.Sorted.Law.union *)
-
-Module intersection. (* Menge.Sorted.Law.intersection *)
-
-(* Menge.Sorted.Law.intersection.membership *)
+(* Menge.Law.intersection.membership *)
 Theorem membership
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}
-      {O : Ordered lt} (b : A) (s : Sorted A) (t : Sorted A),
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (b : A) (s : T A) (t : T A),
       test.member b (intersection s t) = true <-> test.member b s = true /\ test.member b t = true.
 Proof.
-  intros A E lt O b s t.
-  ipso (filtering.membership (fun (a : &A) . test.member a &t) &b &s).
+  intros A R D b s t.
+  let proof respectful
+    := fun (x : &A) (y : &A) (r : &R x y) . membership.respect x y &t r.
+  ipso (filtering.membership (fun (a : &A) . test.member a &t) &b &s &respectful).
 Qed.
 
-(* Menge.Sorted.Law.intersection.infimum *)
+(* Menge.Law.intersection.infimum *)
 Theorem infimum
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}
-      {O : Ordered lt} (s : Sorted A) (t : Sorted A) (u : Sorted A),
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A) (t : T A)
+      (u : T A),
       Included u (intersection s t) <-> (Included u s /\ Included u t).
 Proof.
-  intros A E lt O s t u.
+  intros A R D s t u.
   simpl Included in |- *.
   divide et impera.
   - intro h.
@@ -1486,45 +509,21 @@ Proof.
     ipso (modus aequans (intersection.membership &a &s &t), ((&us &a &c) \conj (&ut &a &c))).
 Qed.
 
-(* Menge.Sorted.Law.intersection.congruence *)
-Theorem congruence
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}
-      {O : Ordered lt} (s : Sorted A) (s' : Sorted A) (t : Sorted A)
-      (t' : Sorted A),
-      Equivalent s s' -> Equivalent t t' -> Equivalent (intersection s t) (intersection s' t').
-Proof.
-  intros A E lt O s s' t t' h1 h2.
-  simpl Equivalent in &h1, &h2 |- *.
-  intro b.
-  match (test.member &b (intersection &s &t)) with | | end |- x.
-  - let proof l := intersection.membership &b &s &t.
-    leibniz (&h1 &b), (&h2 &b) in &l.
-    let proof r := intersection.membership &b &s' &t'.
-    ipso (modus aequans &r, (modus aequans &l, &x)).
-  - match (test.member &b (intersection &s' &t')) with | | end |- y.
-    + let proof l := intersection.membership &b &s &t.
-      leibniz (&h1 &b), (&h2 &b) in &l.
-      let proof r := intersection.membership &b &s' &t'.
-      let proof u := modus aequans &l, (modus aequans &r, &y).
-      ex (trans (symm &x), &u) quodlibet.
-    + quod idem est.
-Qed.
+Module left. (* Menge.Law.intersection.left *)
 
-Module left. (* Menge.Sorted.Law.intersection.left *)
+Module distributivity. (* Menge.Law.intersection.left.distributivity *)
 
-Module distributivity. (* Menge.Sorted.Law.intersection.left.distributivity *)
-
-Module over. (* Menge.Sorted.Law.intersection.left.distributivity.over *)
+Module over. (* Menge.Law.intersection.left.distributivity.over *)
 
 (* Each side holds an element exactly when [s] holds it and [t] or [u] does. *)
-(* Menge.Sorted.Law.intersection.left.distributivity.over.union *)
+(* Menge.Law.intersection.left.distributivity.over.union *)
 Local Lemma union
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}
-      {O : Ordered lt} (s : Sorted A) (t : Sorted A) (u : Sorted A),
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A) (t : T A)
+      (u : T A),
       Included (intersection s (union t u)) (union (intersection s t) (intersection s u))
       /\ Included (union (intersection s t) (intersection s u)) (intersection s (union t u)).
 Proof.
-  intros A E lt O s t u.
+  intros A R D s t u.
   simpl Included in |- *.
   divide et impera.
   - intros a h.
@@ -1553,661 +552,308 @@ Proof.
           (&cs \conj (modus aequans (union.membership &a &t &u), (_ \disj &cu)))).
 Qed.
 
-End over. (* Menge.Sorted.Law.intersection.left.distributivity.over *)
+End over. (* Menge.Law.intersection.left.distributivity.over *)
 
-End distributivity. (* Menge.Sorted.Law.intersection.left.distributivity *)
+End distributivity. (* Menge.Law.intersection.left.distributivity *)
 
-End left. (* Menge.Sorted.Law.intersection.left *)
+End left. (* Menge.Law.intersection.left *)
 
-Module size. (* Menge.Sorted.Law.intersection.size *)
+End intersection. (* Menge.Law.intersection *)
 
-(* Menge.Sorted.Law.intersection.size.bound *)
-Theorem bound
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}
-      {O : Ordered lt} (s : Sorted A) (t : Sorted A),
-      (size (intersection s t) <= size s)%nat0_fast.
-Proof.
-  intros A E lt O s t.
-  ipso (filtering.size.bound (fun (a : &A) . test.member a &t) &s).
-Qed.
+Module difference. (* Menge.Law.difference *)
 
-End size. (* Menge.Sorted.Law.intersection.size *)
-
-End intersection. (* Menge.Sorted.Law.intersection *)
-
-Module difference. (* Menge.Sorted.Law.difference *)
-
-(* Menge.Sorted.Law.difference.membership *)
+(* Menge.Law.difference.membership *)
 Theorem membership
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}
-      {O : Ordered lt} (b : A) (s : Sorted A) (t : Sorted A),
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (b : A) (s : T A) (t : T A),
       test.member b (difference s t) = true <-> test.member b s = true /\ test.member b t = false.
 Proof.
-  intros A E lt O b s t.
-  let proof f := filtering.membership (fun (a : &A) . \not (test.member a &t)) &b &s.
-  match (test.member &b &t) with | | end |- c.
-  - divide et impera.
-    + intro h.
-      modus aequans &f, &h |- both.
-      match &both with | cs n end.
-      leibniz &c in &n.
-      ex &n quodlibet.
-    + intro h.
-      match &h with | cs f' end.
-      ex &f' quodlibet.
-  - divide et impera.
-    + intro h.
-      modus aequans &f, &h |- both.
-      match &both with | cs n end.
-      ipso (&cs \conj (refl Bool.false)).
-    + intro h.
-      match &h with | cs e end.
-      lemma n : \not (test.member &b &t) = true.
-      {
-        leibniz &c in |- *.
-        quod idem est.
-      }
-      ipso (modus aequans &f, (&cs \conj &n)).
-Qed.
-
-(* Menge.Sorted.Law.difference.congruence *)
-Theorem congruence
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}
-      {O : Ordered lt} (s : Sorted A) (s' : Sorted A) (t : Sorted A)
-      (t' : Sorted A),
-      Equivalent s s' -> Equivalent t t' -> Equivalent (difference s t) (difference s' t').
-Proof.
-  intros A E lt O s s' t t' h1 h2.
-  simpl Equivalent in &h1, &h2 |- *.
-  intro b.
-  match (test.member &b (difference &s &t)) with | | end |- x.
-  - let proof l := difference.membership &b &s &t.
-    leibniz (&h1 &b), (&h2 &b) in &l.
-    let proof r := difference.membership &b &s' &t'.
-    ipso (modus aequans &r, (modus aequans &l, &x)).
-  - match (test.member &b (difference &s' &t')) with | | end |- y.
-    + let proof l := difference.membership &b &s &t.
-      leibniz (&h1 &b), (&h2 &b) in &l.
-      let proof r := difference.membership &b &s' &t'.
-      let proof u := modus aequans &l, (modus aequans &r, &y).
-      ex (trans (symm &x), &u) quodlibet.
-    + quod idem est.
-Qed.
-
-End difference. (* Menge.Sorted.Law.difference *)
-
-Module inclusion. (* Menge.Sorted.Law.inclusion *)
-
-(* The test runs over a [Bool] [b0] that stands for the elements already
- * asked: it answers [true] in the end exactly when [b0] was [true] and every
- * element of the rest of the list is in [t].
- *)
-(* Menge.Sorted.Law.inclusion.reflection *)
-Theorem reflection
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}
-      {O : Ordered lt} (s : Sorted A) (t : Sorted A),
-      test.included s t = true <-> (forall (x : A), test.member x s = true -> test.member x t = true).
-Proof.
-  intros A E lt O s t.
-  let all := fun (b : Bool) (a : &A) . b \and (test.member a &t).
-  lemma general
-    : forall (k : List &A) (b0 : Bool),
-        List.fold.left &all b0 k = true
-        <-> b0 = true /\ (forall (x : &A), (x \in k)%list -> test.member x &t = true).
-  {
-    intro k.
-    match &k with | | a k' by IH end per List.induction.
-    - intro b0.
-      simpl in |- *.
-      divide et impera.
-      + intro e.
-        lemma none : forall (x : &A), Falsum -> test.member x &t = true.
-        {
-          quod est absurdum.
-        }
-        conj &e, &none.
-      + intro h.
-        match &h with | e _ end.
-        ipso &e.
-    - intro b0.
-      lemma step
-        : List.fold.left &all &b0 (&a :: &k')%list = List.fold.left &all (&all &b0 &a) &k'.
-      {
-        quod idem est.
-      }
-      leibniz &step in |- *.
-      let proof i := &IH (&all &b0 &a).
-      let proof both := Bool.Law.AND.truth.specification &b0 (test.member &a &t).
-      divide et impera.
-      + intro h.
-        modus aequans &i, &h |- h'.
-        match &h' with | head rest end.
-        modus aequans &both, &head |- parts.
-        match &parts with | e ta end.
-        lemma every
-          : forall (x : &A), (x \in (&a :: &k'))%list -> test.member x &t = true.
-        {
-          intros x m.
-          match &m with | xa | mk end.
-          - leibniz &xa in |- *.
-            ipso &ta.
-          - ipso (&rest &x &mk).
-        }
-        conj &e, &every.
-      + intro h.
-        match &h with | e every end.
-        let proof ta := &every &a ((refl &a) \disj _).
-        modus aequans &both, (&e \conj &ta) |- head.
-        lemma rest
-          : forall (x : &A), (x \in &k')%list -> test.member x &t = true.
-        {
-          intros x m.
-          ipso (&every &x (_ \disj &m)).
-        }
-        ipso (modus aequans &i, (&head \conj &rest)).
-  }
-  simpl test.included, fold in |- *.
-  let &all in |- *.
-  let proof g := &general (convert.into.list &s) Bool.true.
+  intros A R D b s t.
+  let proof respectful
+    := fun (x : &A) (y : &A) (r : &R x y) . congru (\not), (membership.respect x y &t r).
+  let proof f := filtering.membership (fun (a : &A) . \not (test.member a &t)) &b &s &respectful.
+  let proof n := Bool.Law.NOT.truth.specification (test.member &b &t).
   divide et impera.
   - intro h.
-    modus aequans &g, &h |- h'.
-    match &h' with | _ every end.
-    intros x c.
-    ipso (&every &x (modus aequans (conversion.membership &x &s), &c)).
+    modus aequans &f, &h |- both.
+    match &both with | c nb end.
+    ipso (&c \conj (modus aequans &n, &nb)).
   - intro h.
-    lemma every
-      : forall (x : &A), (x \in convert.into.list &s)%list -> test.member x &t = true.
-    {
-      intros x m.
-      ipso (&h &x (modus aequans (conversion.membership &x &s), &m)).
-    }
-    ipso (modus aequans &g, ((refl Bool.true) \conj &every)).
+    match &h with | c nb end.
+    ipso (modus aequans &f, (&c \conj (modus aequans &n, &nb))).
 Qed.
 
-(* Menge.Sorted.Law.inclusion.reflexivity *)
-Theorem reflexivity
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
-      (s : Sorted A), Included s s.
+End difference. (* Menge.Law.difference *)
+
+Module inclusion. (* Menge.Law.inclusion *)
+
+(* The test over a list: every element of [l] is in [t] exactly when every value related
+ * to an element of [l] is.
+ *)
+(* Menge.Law.inclusion.listing *)
+Local Lemma listing
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (l : List A) (t : T A),
+      List.test.all (fun (a : A) . test.member a t) l = true
+      <-> (forall (a : A), List.test.any (fun (x : A) . a == x) l = true -> test.member a t = true).
 Proof.
-  intros A E lt O s.
+  intros A R D l t.
+  match &l with | Nil | Cons x (l' by IH) end per List.induction.
+  - divide et impera.
+    + intros h a c.
+      ex &c quodlibet.
+    + intro h.
+      quod idem est.
+  - let proof both
+      := Bool.Law.AND.truth.specification (test.member &x &t)
+          (List.test.all (fun (a : &A) . test.member a &t) &l').
+    divide et impera.
+    + intro h.
+      modus aequans &both, &h |- parts.
+      match &parts with | mx rest end.
+      let proof all := modus aequans &IH, &rest.
+      intros a c.
+      let proof o
+        := Bool.Law.OR.truth.specification (&a == &x) (List.test.any (fun (y : &A) . &a == y) &l').
+      modus aequans &o, &c |- d.
+      match &d with | ax | al end.
+      * let proof r := modus aequans (Setoid.Decidable.reflection &a &x), &ax.
+        leibniz (membership.respect &a &x &t &r) in |- *.
+        ipso &mx.
+      * ipso (&all &a &al).
+    + intro h.
+      lemma mx : test.member &x &t = true.
+      {
+        let proof o
+          := Bool.Law.OR.truth.specification (&x == &x)
+              (List.test.any (fun (y : &A) . &x == y) &l').
+        let proof c := modus aequans &o, ((Setoid.Decidable.Law.equality.reflexivity &x) \disj _).
+        ipso (&h &x &c).
+      }
+      lemma rest : List.test.all (fun (a : &A) . test.member a &t) &l' = true.
+      {
+        lemma below
+          : forall (a : &A),
+              List.test.any (fun (y : &A) . a == y) &l' = true -> test.member a &t = true.
+        {
+          intros a al.
+          let proof o
+            := Bool.Law.OR.truth.specification (&a == &x)
+                (List.test.any (fun (y : &A) . &a == y) &l').
+          let proof c := modus aequans &o, (_ \disj &al).
+          ipso (&h &a &c).
+        }
+        ipso (modus aequans &IH, &below).
+      }
+      ipso (modus aequans &both, (&mx \conj &rest)).
+Qed.
+
+(* Menge.Law.inclusion.reflection *)
+Theorem reflection
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A) (t : T A),
+      test.included s t = true <-> Included s t.
+Proof.
+  intros A R D s t.
+  ipso (inclusion.listing (convert.into.list &s) &t).
+Qed.
+
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Menge.Law.inclusion.reflection) :: known ().
+
+(* Menge.Law.inclusion.reflexivity *)
+Theorem reflexivity
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A),
+      Included s s.
+Proof.
+  intros A R D s.
   simpl Included in |- *.
   ut supra.
 Qed.
 
-(* Menge.Sorted.Law.inclusion.transitivity *)
+(* Menge.Law.inclusion.transitivity *)
 Theorem transitivity
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (s : Sorted A)
-      (t : Sorted A)
-      (u : Sorted A),
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A) (t : T A)
+      (u : T A),
       Included s t -> Included t u -> Included s u.
 Proof.
-  intros A E lt O s t u st tu.
+  intros A R D s t u st tu.
   simpl Included in &st, &tu |- *.
   intros a c.
   ipso (&tu &a (&st &a &c)).
 Qed.
 
-(* Menge.Sorted.Law.inclusion.bottom *)
+(* Menge.Law.inclusion.bottom *)
 Theorem bottom
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
-      (s : Sorted A), Included empty s.
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A),
+      Included empty s.
 Proof.
-  intros A E lt O s.
+  intros A R D s.
   simpl Included in |- *.
   intros a c.
   leibniz (emptiness &a) in &c.
   ex &c quodlibet.
 Qed.
 
-End inclusion. (* Menge.Sorted.Law.inclusion *)
+End inclusion. (* Menge.Law.inclusion *)
 
-Module equality. (* Menge.Sorted.Law.equality *)
+Module equivalence. (* Menge.Law.equivalence *)
 
-(* Menge.Sorted.Law.equality.reflection *)
-Theorem reflection
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
-      (s1 : Sorted A) (s2 : Sorted A),
-      equal_to (==) s1 s2 = true <-> s1 = s2.
-Proof.
-  intros A E lt O s1 s2.
-  simpl equal_to in |- *.
-  let proof r := Tree.Avl.Law.equality.reflection (convert.into.avl &s1) (convert.into.avl &s2).
-  divide et impera.
-  - intro e.
-    ipso (conversion.injectivity &s1 &s2 (modus aequans &r, &e)).
-  - intro e.
-    ipso (modus aequans &r, (congru convert.into.avl, &e)).
-Qed.
-
-End equality. (* Menge.Sorted.Law.equality *)
-
-Module equivalence. (* Menge.Sorted.Law.equivalence *)
-
-(* Menge.Sorted.Law.equivalence.reflexivity *)
+(* Menge.Law.equivalence.reflexivity *)
 Theorem reflexivity
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (s : Sorted A),
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A),
       Equivalent s s.
 Proof.
-  intros A E lt O s.
+  intros A R D s.
   simpl Equivalent in |- *.
   intro a.
   quod idem est.
 Qed.
 
-(* Menge.Sorted.Law.equivalence.symmetry *)
+(* Menge.Law.equivalence.symmetry *)
 Theorem symmetry
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (s : Sorted A)
-      (t : Sorted A),
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A) (t : T A),
       Equivalent s t -> Equivalent t s.
 Proof.
-  intros A E lt O s t h.
-  simpl Equivalent in &h |- *.
+  intros A R D s t e.
+  simpl Equivalent in &e |- *.
   intro a.
-  ipso (&h &a).
+  ipso (symm (&e &a)).
 Qed.
 
-(* Menge.Sorted.Law.equivalence.transitivity *)
+(* Menge.Law.equivalence.transitivity *)
 Theorem transitivity
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
-      (s : Sorted A) (t : Sorted A) (u : Sorted A),
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A) (t : T A)
+      (u : T A),
       Equivalent s t -> Equivalent t u -> Equivalent s u.
 Proof.
-  intros A E lt O s t u h1 h2.
-  simpl Equivalent in &h1, &h2 |- *.
+  intros A R D s t u st tu.
+  simpl Equivalent in &st, &tu |- *.
   intro a.
-  ipso (Identity.transitivity (&h1 &a) (&h2 &a)).
+  ipso (trans (&st &a), (&tu &a)).
 Qed.
 
-(* Each inclusion the test asks is read by [inclusion.reflection]; two sets
- * included in each other answer [test.member] alike, which a case on that
- * answer shows.
- *)
-(* Menge.Sorted.Law.equivalence.reflection *)
+End equivalence. (* Menge.Law.equivalence *)
+
+Module equality. (* Menge.Law.equality *)
+
+(* Menge.Law.equality.reflection *)
 Theorem reflection
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}
-      {O : Ordered lt} (s : Sorted A) (t : Sorted A),
-      test.equivalent s t = true <-> Equivalent s t.
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A) (t : T A),
+      equal_to s t = true <-> Equivalent s t.
 Proof.
-  intros A E lt O s t.
-  simpl test.equivalent in |- *.
-  let proof c := Bool.Law.AND.truth.specification (test.included &s &t) (test.included &t &s).
+  intros A R D s t.
+  let proof both := Bool.Law.AND.truth.specification (test.included &s &t) (test.included &t &s).
   let proof st := inclusion.reflection &s &t.
   let proof ts := inclusion.reflection &t &s.
-  simpl Equivalent in |- *.
-  divide et impera.
-  - intro e.
-    modus aequans &c, &e |- both.
-    match &both with | ist its end.
-    let proof fst := modus aequans &st, &ist.
-    let proof fts := modus aequans &ts, &its.
-    intro a.
-    match (test.member &a &s) with | | end |- x.
-    + ipso (&fst &a &x).
-    + match (test.member &a &t) with | | end |- y.
-      * let proof u := &fts &a &y.
-        ex (trans (symm &x), &u) quodlibet.
-      * quod idem est.
-  - intro h.
-    lemma ist : test.included &s &t = true.
-    {
-      lemma f : forall (x : &A), test.member x &s = true -> test.member x &t = true.
-      {
-        intros x m.
-        leibniz (&h &x) in &m.
-        ipso &m.
-      }
-      ipso (modus aequans &st, &f).
-    }
-    lemma its : test.included &t &s = true.
-    {
-      lemma f : forall (x : &A), test.member x &t = true -> test.member x &s = true.
-      {
-        intros x m.
-        leibniz <- (&h &x) in &m.
-        ipso &m.
-      }
-      ipso (modus aequans &ts, &f).
-    }
-    ipso (modus aequans &c, (&ist \conj &its)).
-Qed.
-
-#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Menge.Sorted.Law.equivalence.reflection) :: known ().
-
-(* The lattice of the sets under [Included] calls two sets equivalent when
- * each is below the other; that is the same relation. The instance is an
- * argument, since the lattice of the sets is declared after this module.
- *)
-(* Menge.Sorted.Law.equivalence.lattice *)
-Theorem lattice
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}
-      {O : Ordered lt}
-      {L : Lattice (@Included A E lt O) (@intersection A E lt O) (@union A E lt O)}
-      (s : Sorted A) (t : Sorted A),
-      Equivalent s t <-> Lattice.Equivalent s t.
-Proof.
-  intros A E lt O L s t.
-  simpl Lattice.Equivalent in |- *.
-  simpl Lattice.Below in |- *.
-  simpl Included in |- *.
-  simpl Equivalent in |- *.
   divide et impera.
   - intro h.
-    lemma st : forall (x : &A), test.member x &s = true -> test.member x &t = true.
-    {
-      intros x m.
-      leibniz (&h &x) in &m.
-      ipso &m.
-    }
-    lemma ts : forall (x : &A), test.member x &t = true -> test.member x &s = true.
-    {
-      intros x m.
-      leibniz <- (&h &x) in &m.
-      ipso &m.
-    }
-    conj &st, &ts.
-  - intro e.
-    match &e with | st ts end.
+    modus aequans &both, &h |- parts.
+    match &parts with | i j end.
+    let proof sti := modus aequans &st, &i.
+    let proof tsi := modus aequans &ts, &j.
+    simpl Equivalent in |- *.
     intro a.
-    match (test.member &a &s) with | | end |- x.
-    + ipso (&st &a &x).
-    + match (test.member &a &t) with | | end |- y.
-      * let proof u := &ts &a &y.
-        ex (trans (symm &x), &u) quodlibet.
-      * quod idem est.
+    ipso (Bool.Law.truth.extensionality _ _ ((&sti &a) \iff (&tsi &a))).
+  - intro e.
+    simpl Equivalent in &e.
+    lemma sti : Included &s &t.
+    {
+      simpl Included in |- *.
+      intros a c.
+      leibniz (&e &a) in &c.
+      ipso &c.
+    }
+    lemma tsi : Included &t &s.
+    {
+      simpl Included in |- *.
+      intros a c.
+      leibniz <- (&e &a) in &c.
+      ipso &c.
+    }
+    ipso (modus aequans &both, ((modus aequans &st, &sti) \conj (modus aequans &ts, &tsi))).
 Qed.
 
-End equivalence. (* Menge.Sorted.Law.equivalence *)
+End equality. (* Menge.Law.equality *)
 
-Module iteration. (* Menge.Sorted.Law.iteration *)
+Module iteration. (* Menge.Law.iteration *)
 
-(* Menge.Sorted.Law.iteration.specification *)
+(* Menge.Law.iteration.specification *)
 Theorem specification
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (s : Sorted A),
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A),
       List.convert.from.iterator (Iterable.seed s) = convert.into.list s.
 Proof.
-  intros A E lt O s.
+  intros A R D s.
   ipso (List.Law.conversion.iterator.identity (convert.into.list &s)).
 Qed.
 
-End iteration. (* Menge.Sorted.Law.iteration *)
+End iteration. (* Menge.Law.iteration *)
 
-End Law. (* Menge.Sorted.Law *)
-
-(* A set tells its values apart when its elements do. *)
-Instance Sorted_comparable
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt},
-      Comparable (Sorted A) :=
-  fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) .
-    ({| Setoid.Decidable.equal_to := equal_to (==)
-      ; Setoid.Decidable.reflection := Menge.Sorted.Law.equality.reflection |}).
-
-End Sorted. (* Menge.Sorted *)
-
-Abbreviation Sorted := Sorted.T.
-
-(* A set given by the proposition its members satisfy: it may be infinite, and nothing
- * decides whether a value is a member.
- *)
-Module Predicate. (* Menge.Predicate *)
-
-(* Menge.Predicate.T *)
-(* [Type -> Type] *)
-Definition T := fun (A : Type) . A -> Prop.
-
-Abbreviation Predicate := T.
-
-(* [a] is in [s]. *)
-(* Menge.Predicate.Contains *)
-(* [forall {A : Type}, A -> Predicate A -> Prop] *)
-Definition Contains := fun {A : Type} (a : A) (s : Predicate A) . s a.
-
-(* Every member of [s] is in [t]. *)
-(* Menge.Predicate.Included *)
-(* [forall {A : Type}, Predicate A -> Predicate A -> Prop] *)
-Definition Included := fun {A : Type} (s : Predicate A) (t : Predicate A) .
-  forall (a : A), Contains a s -> Contains a t.
-
-(* The elements in [s] or in [t]. *)
-(* Menge.Predicate.union *)
-(* [forall {A : Type}, Predicate A -> Predicate A -> Predicate A] *)
-Definition union
-  : forall {A : Type}, Predicate A -> Predicate A -> Predicate A
-  := fun {A : Type} (s : Predicate A) (t : Predicate A) (a : A) . Contains a s \/ Contains a t.
-
-(* The elements in both [s] and [t]. *)
-(* Menge.Predicate.intersection *)
-(* [forall {A : Type}, Predicate A -> Predicate A -> Predicate A] *)
-Definition intersection
-  : forall {A : Type}, Predicate A -> Predicate A -> Predicate A
-  := fun {A : Type} (s : Predicate A) (t : Predicate A) (a : A) . Contains a s /\ Contains a t.
-
-Module Law. (* Menge.Predicate.Law *)
-
-Module union. (* Menge.Predicate.Law.union *)
-
-(* Menge.Predicate.Law.union.membership *)
-Theorem membership
-  : forall {A : Type} (b : A) (s : Predicate A) (t : Predicate A),
-      Contains b (union s t) <-> Contains b s \/ Contains b t.
-Proof.
-  intros A b s t.
-  simpl union in |- *.
-  ipso (Biconditional.Law.reflexivity (Contains &b &s \/ Contains &b &t)).
-Qed.
-
-(* Menge.Predicate.Law.union.supremum *)
-Theorem supremum
-  : forall {A : Type} (s : Predicate A) (t : Predicate A) (u : Predicate A),
-      Included (union s t) u <-> (Included s u /\ Included t u).
-Proof.
-  intros A s t u.
-  simpl Included in |- *.
-  divide et impera.
-  - intro h.
-    divide et impera.
-    + intros a m.
-      ipso (&h &a (modus aequans (union.membership &a &s &t), (&m \disj _))).
-    + intros a m.
-      ipso (&h &a (modus aequans (union.membership &a &s &t), (_ \disj &m))).
-  - intro h.
-    match &h with | su tu end.
-    intros a m.
-    modus aequans (union.membership &a &s &t), &m |- d.
-    match &d with | ms | mt end.
-    + ipso (&su &a &ms).
-    + ipso (&tu &a &mt).
-Qed.
-
-End union. (* Menge.Predicate.Law.union *)
-
-Module intersection. (* Menge.Predicate.Law.intersection *)
-
-(* Menge.Predicate.Law.intersection.membership *)
-Theorem membership
-  : forall {A : Type} (b : A) (s : Predicate A) (t : Predicate A),
-      Contains b (intersection s t) <-> Contains b s /\ Contains b t.
-Proof.
-  intros A b s t.
-  simpl intersection in |- *.
-  ipso (Biconditional.Law.reflexivity (Contains &b &s /\ Contains &b &t)).
-Qed.
-
-(* Menge.Predicate.Law.intersection.infimum *)
-Theorem infimum
-  : forall {A : Type} (s : Predicate A) (t : Predicate A) (u : Predicate A),
-      Included u (intersection s t) <-> (Included u s /\ Included u t).
-Proof.
-  intros A s t u.
-  simpl Included in |- *.
-  divide et impera.
-  - intro h.
-    divide et impera.
-    + intros a m.
-      modus aequans (intersection.membership &a &s &t), (&h &a &m) |- both.
-      match &both with | ms _ end.
-      ipso &ms.
-    + intros a m.
-      modus aequans (intersection.membership &a &s &t), (&h &a &m) |- both.
-      match &both with | _ mt end.
-      ipso &mt.
-  - intro h.
-    match &h with | us ut end.
-    intros a m.
-    ipso (modus aequans (intersection.membership &a &s &t), ((&us &a &m) \conj (&ut &a &m))).
-Qed.
-
-End intersection. (* Menge.Predicate.Law.intersection *)
-
-Module inclusion. (* Menge.Predicate.Law.inclusion *)
-
-(* Menge.Predicate.Law.inclusion.reflexivity *)
-Theorem reflexivity : forall {A : Type} (s : Predicate A), Included s s.
-Proof.
-  intros A s.
-  simpl Included in |- *.
-  ut supra.
-Qed.
-
-(* Menge.Predicate.Law.inclusion.transitivity *)
-Theorem transitivity
-  : forall {A : Type} (s : Predicate A) (t : Predicate A) (u : Predicate A),
-      Included s t -> Included t u -> Included s u.
-Proof.
-  intros A s t u st tu.
-  simpl Included in &st, &tu |- *.
-  intros a m.
-  ipso (&tu &a (&st &a &m)).
-Qed.
-
-End inclusion. (* Menge.Predicate.Law.inclusion *)
-
-End Law. (* Menge.Predicate.Law *)
-
-End Predicate. (* Menge.Predicate *)
-
-Abbreviation Predicate := Predicate.T.
+End Law. (* Menge.Law *)
 
 End Menge. (* Menge *)
 
-Export (notations) Menge.Sorted.
+Abbreviation Menge := Menge.T.
 
-Existing Instance Menge.Sorted.Sorted_comparable.
+Export (notations) Menge.
 
-Existing Instance Menge.Sorted.Menge_Sorted_iterable.
+Existing Instance Menge.Menge_iterable.
 
-Instance Menge_Sorted_sized
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}
-      {O : Ordered lt}, Sized (Menge.Sorted A) :=
-  fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) .
-    ({| Sized.cardinality := @Menge.Sorted.size A E lt O |}).
-
-Instance Menge_Sorted_container
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}
-      {O : Ordered lt}, Container (Menge.Sorted A) A :=
-  fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) .
-    ({| Container.Contains := @Menge.Sorted.Contains A E lt O |}).
-
-Instance Menge_Sorted_Equivalent_equivalence
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt},
-      Equivalence (@Menge.Sorted.Equivalent A E lt O) :=
-  fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} .
+Instance Menge_Equivalent_equivalence
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R},
+      Equivalence (@Menge.Equivalent A R D) :=
+  fun (A : Type) (R : A -> A -> Prop) (D : Setoid.Decidable R) .
     ({| Equivalence.reflexivity :=
-          {| Reflexive.reflexivity := Menge.Sorted.Law.equivalence.reflexivity |}
+          {| Reflexive.reflexivity := Menge.Law.equivalence.reflexivity |}
       ; Equivalence.symmetry :=
-          {| Symmetric.symmetry := Menge.Sorted.Law.equivalence.symmetry |}
+          {| Symmetric.symmetry := Menge.Law.equivalence.symmetry |}
       ; Equivalence.transitivity :=
-          {| Transitive.transitivity := Menge.Sorted.Law.equivalence.transitivity |} |}).
+          {| Transitive.transitivity := Menge.Law.equivalence.transitivity |} |}).
 
-Instance Menge_Predicate_container
-  : forall {A : Type}, Container (Menge.Predicate A) A :=
-  fun (A : Type) . ({| Container.Contains := @Menge.Predicate.Contains A |}).
+(* Two sets are equivalent when they hold the same elements, which [==] decides. *)
+Instance Menge_Equivalent_setoid_decidable
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R},
+      Setoid.Decidable (@Menge.Equivalent A R D) :=
+  fun (A : Type) (R : A -> A -> Prop) (D : Setoid.Decidable R) .
+    ({| Setoid.Decidable.equal_to := @Menge.equal_to A R D
+      ; Setoid.Decidable.reflection := @Menge.Law.equality.reflection A R D |}).
+
+Instance Menge_container
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R}, Container (Menge A) A :=
+  fun (A : Type) (R : A -> A -> Prop) (D : Setoid.Decidable R) .
+    ({| Container.Contains := @Menge.Contains A R D |}).
+
+Instance Menge_sized
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R}, Sized (Menge A) :=
+  fun (A : Type) (R : A -> A -> Prop) (D : Setoid.Decidable R) .
+    ({| Sized.cardinality := @Menge.size A R D |}).
 
 (* Under [Included], [intersection] is the greatest lower bound and [union] the least upper
  * bound.
  *)
-#[export] Instance Menge_Sorted_intersection_union_lattice
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt},
-      Lattice (@Menge.Sorted.Included A E lt O) (@Menge.Sorted.intersection A E lt O)
-        (@Menge.Sorted.union A E lt O) :=
-  fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) .
+#[export] Instance Menge_intersection_union_lattice
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R},
+      Lattice (@Menge.Included A R D) (@Menge.intersection A R D) (@Menge.union A R D) :=
+  fun (A : Type) (R : A -> A -> Prop) (D : Setoid.Decidable R) .
     ({| Lattice.pre_order :=
           {| Order.Pre.reflexivity :=
-              {| Reflexive.reflexivity := Menge.Sorted.Law.inclusion.reflexivity |}
+              {| Reflexive.reflexivity := Menge.Law.inclusion.reflexivity |}
           ; Order.Pre.transitivity :=
-              {| Transitive.transitivity := Menge.Sorted.Law.inclusion.transitivity |} |}
-      ; Lattice.infimum := Menge.Sorted.Law.intersection.infimum
-      ; Lattice.supremum := Menge.Sorted.Law.union.supremum |}).
+              {| Transitive.transitivity := Menge.Law.inclusion.transitivity |} |}
+      ; Lattice.infimum := Menge.Law.intersection.infimum
+      ; Lattice.supremum := Menge.Law.union.supremum |}).
 
 (* The empty set is included in every set. *)
-#[export] Instance Menge_Sorted_intersection_union_bounded_below_lattice
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt},
-      Lattice.Bounded.Below (@Menge.Sorted.Included A E lt O) (@Menge.Sorted.intersection A E lt O)
-        (@Menge.Sorted.union A E lt O) Menge.Sorted.empty :=
-  fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) .
-    ({| Lattice.Bounded.Below.lattice := Menge_Sorted_intersection_union_lattice
-      ; Lattice.Bounded.Below.bottom := Menge.Sorted.Law.inclusion.bottom |}).
+#[export] Instance Menge_intersection_union_bounded_below_lattice
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R},
+      Lattice.Bounded.Below (@Menge.Included A R D) (@Menge.intersection A R D)
+        (@Menge.union A R D) Menge.empty :=
+  fun (A : Type) (R : A -> A -> Prop) (D : Setoid.Decidable R) .
+    ({| Lattice.Bounded.Below.lattice := Menge_intersection_union_lattice
+      ; Lattice.Bounded.Below.bottom := Menge.Law.inclusion.bottom |}).
 
-#[export] Instance Menge_Sorted_intersection_union_distributive_lattice
-  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt},
-      Lattice.Distributive (@Menge.Sorted.Included A E lt O) (@Menge.Sorted.intersection A E lt O)
-        (@Menge.Sorted.union A E lt O) :=
-  fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) .
-    ({| Lattice.Distributive.lattice := Menge_Sorted_intersection_union_lattice
+#[export] Instance Menge_intersection_union_distributive_lattice
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R},
+      Lattice.Distributive (@Menge.Included A R D) (@Menge.intersection A R D)
+        (@Menge.union A R D) :=
+  fun (A : Type) (R : A -> A -> Prop) (D : Setoid.Decidable R) .
+    ({| Lattice.Distributive.lattice := Menge_intersection_union_lattice
       ; Lattice.Distributive.distributivity :=
-          Menge.Sorted.Law.intersection.left.distributivity.over.union |}).
-
-(* Under [Included], [intersection] is the greatest lower bound and [union] the least upper
- * bound. Two sets with the same members are equivalent, not equal.
- *)
-#[export] Instance Menge_Predicate_intersection_union_lattice
-  : forall {A : Type},
-      Lattice (@Menge.Predicate.Included A) (@Menge.Predicate.intersection A)
-        (@Menge.Predicate.union A) :=
-  fun (A : Type) .
-    ({| Lattice.pre_order :=
-          {| Order.Pre.reflexivity :=
-              {| Reflexive.reflexivity := Menge.Predicate.Law.inclusion.reflexivity |}
-          ; Order.Pre.transitivity :=
-              {| Transitive.transitivity := Menge.Predicate.Law.inclusion.transitivity |} |}
-      ; Lattice.infimum := Menge.Predicate.Law.intersection.infimum
-      ; Lattice.supremum := Menge.Predicate.Law.union.supremum |}).
-
-(* The infimum of a set of sets holds the elements in every member, and the supremum those
- * in some member.
- *)
-#[export] Instance Menge_Predicate_intersection_union_complete_lattice
-  : forall {A : Type},
-      Lattice.Complete (@Menge.Predicate.Included A) (@Menge.Predicate.intersection A)
-        (@Menge.Predicate.union A) :=
-  fun (A : Type) .
-    ({| Lattice.Complete.lattice := Menge_Predicate_intersection_union_lattice
-      ; Lattice.Complete.infimum :=
-          fun (S : Menge.Predicate A -> Prop) .
-            Exists.introduction (P := fun (m : Menge.Predicate A) . Lattice.Infimum S m)
-              (fun (a : A) . forall (s : Menge.Predicate A), S s -> Menge.Predicate.Contains a s)
-              (fun (c : Menge.Predicate A) .
-                  (fun (h : forall (a : A), Menge.Predicate.Contains a c
-                          -> forall (s : Menge.Predicate A), S s -> Menge.Predicate.Contains a s)
-                      (s : Menge.Predicate A) (e : S s) (a : A) (m : Menge.Predicate.Contains a c) .
-                    h a m s e) \iff
-                  (fun (h : forall (s : Menge.Predicate A), S s -> Menge.Predicate.Included c s)
-                      (a : A) (m : Menge.Predicate.Contains a c) (s : Menge.Predicate A) (e : S s) .
-                    h s e a m))
-      ; Lattice.Complete.supremum :=
-          fun (S : Menge.Predicate A -> Prop) .
-            Exists.introduction (P := fun (m : Menge.Predicate A) . Lattice.Supremum S m)
-              (fun (a : A) . forsome (s : Menge.Predicate A), S s /\ Menge.Predicate.Contains a s)
-              (fun (c : Menge.Predicate A) .
-                  (fun (h : forall (a : A),
-                          (forsome (s : Menge.Predicate A), S s /\ Menge.Predicate.Contains a s)
-                          -> Menge.Predicate.Contains a c)
-                      (s : Menge.Predicate A) (e : S s) (a : A) (m : Menge.Predicate.Contains a s) .
-                    h a (Exists.introduction s (e \conj m))) \iff
-                  (fun (h : forall (s : Menge.Predicate A), S s -> Menge.Predicate.Included s c)
-                      (a : A)
-                      (m : forsome (s : Menge.Predicate A), S s /\ Menge.Predicate.Contains a s) .
-                    match m with
-                    | Exists.introduction s (Conjunction.introduction e n) => h s e a n
-                    end)) |}).
+          Menge.Law.intersection.left.distributivity.over.union |}).

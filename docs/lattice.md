@@ -22,7 +22,7 @@ A lattice is an order in which any two values have a greatest value below both, 
   - `Lattice.pre_order`, an `Order.Pre le`: `le` is reflexive and transitive. See [Order](order.md).
   - `Lattice.infimum`: `le c (meet a b) <-> (le c a /\ le c b)`. `meet a b` is below `a` and `b`, and above everything that is below both.
   - `Lattice.supremum`: `le (join a b) c <-> (le a c /\ le b c)`, the same for `join` from above.
-- **Why a preorder.** A partial order also asks that two values each below the other be equal. That fails on sets kept as trees: `Menge.Sorted.intersection s t` and `Menge.Sorted.intersection t s` hold the same elements, so each is included in the other, but they may be two trees and so two values. A class over a partial order could not take the inclusion of such sets at all.
+- **Why a preorder.** A partial order also asks that two values each below the other be equal. That fails on sets known by a proposition: `Menge.Predicate.intersection s t` and `Menge.Predicate.intersection t s` hold the same members, so each is included in the other, but they are two functions and so two values. A class over a partial order could not take the inclusion of such sets at all.
 - **Equivalence instead of equality.** `Lattice.Equivalent a b` says that each of `a` and `b` is below the other. Every law of a lattice that would be an equation is stated with it: `Lattice.Law.meeting.commutativity a b` proves `Lattice.Equivalent (meet a b) (meet b a)`, which holds on every lattice, sets included.
 - **Back to an equation.** Where the order is a partial order, `Lattice.Law.equivalence.antisymmetry` turns `Lattice.Equivalent a b` into `a = b`. Over a partial order the meet and the join are also a `Semi.Group`, a `Commutative` and an `Idempotent` of [Algebra](algebra.md), and together an `Absorptive meet join`, by the instance `Lattice_meet_join_absorptive`.
 
@@ -97,8 +97,8 @@ Definition absorption_of_numbers
 
 ## Sets given by a predicate
 
-- **The problem.** `Menge.Sorted` keeps its elements in a tree, so it is finite. The even numbers, or the numbers a rule reaches, fit in no tree: such a set is known only by the proposition its members satisfy.
-- **The type.** `Menge.Predicate A`, in `theories/Types/Collection/Menge.v`, is `A -> Prop`. It is a definition that unfolds, so a predicate is a set as it stands: `fun (n : Nat0) . n = 0%n0` is the set that holds `0`. `Menge.Predicate.Contains a s` is `s a`, and `Menge.Predicate.Included`, `Menge.Predicate.intersection` and `Menge.Predicate.union` are its order, its meet and its join.
+- **The problem.** `Menge.Ordered` keeps its elements in a tree, so it is finite. The even numbers, or the numbers a rule reaches, fit in no tree: such a set is known only by the proposition its members satisfy.
+- **The type.** `Menge.Predicate A`, in `theories/Types/Collection/Menge/Predicate.v`, is `A -> Prop`. It is a definition that unfolds, so a predicate is a set as it stands: `fun (n : Nat0) . n = 0%n0` is the set that holds `0`. `Menge.Predicate.Contains a s` is `s a`, and `Menge.Predicate.Included`, `Menge.Predicate.intersection` and `Menge.Predicate.union` are its order, its meet and its join.
 - **Equivalent, not equal.** `Menge.Predicate.intersection s t` and `Menge.Predicate.intersection t s` have the same members, so they are `Lattice.Equivalent`. They are two functions, and the library proves no two functions equal from their values, so the order is a preorder.
 
 ---

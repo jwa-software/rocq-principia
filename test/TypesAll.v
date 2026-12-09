@@ -1656,13 +1656,13 @@ Example types_all_delivers_tree_avl_comparable
       (a : Tree.Avl A) (b : Tree.Avl A) .
       (Setoid.Decidable.reflection a b) \conj (Setoid.Decidable.Law.equality.refutation a b).
 
-Example types_all_delivers_menge_sorted_comparable
+Example types_all_delivers_menge_ordered_comparable
   : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt)
-      (a : Menge.Sorted A) (b : Menge.Sorted A),
+      (a : Menge.Ordered A) (b : Menge.Ordered A),
       ((a == b) = true <-> a = b)
       /\ ((a == b) = false <-> ~ (a = b))
   := fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt)
-      (a : Menge.Sorted A) (b : Menge.Sorted A) .
+      (a : Menge.Ordered A) (b : Menge.Ordered A) .
       (Setoid.Decidable.reflection a b) \conj (Setoid.Decidable.Law.equality.refutation a b).
 
 Example types_all_delivers_map_sorted_comparable

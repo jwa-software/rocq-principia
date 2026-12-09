@@ -614,17 +614,151 @@ Definition merge := fun {A : Type} (le : A -> A -> Bool) (l : List A) .
 
 End sort. (* List.sort *)
 
-(* Sortedness: every element may precede all that follow it. Stated with
- * [All] rather than on neighbours, so that [insert] is checked one element
- * at a time.
+(* Sortedness by the test [r]: every element passes [r] with each that
+ * follows it, so [(\less_than)] asks for a strictly increasing list and
+ * [(\less_than_or_equal_to)] for a non-decreasing one. Stated with [All]
+ * rather than on neighbours, so that [insert] is checked one element at a
+ * time.
  *)
 (* List.Sorted *)
 (* [forall {A : Type}, (A -> A -> Bool) -> List A -> Prop] *)
-Fixpoint Sorted {A : Type} (le : A -> A -> Bool) (l : List A) : Prop :=
+Fixpoint Sorted {A : Type} (r : A -> A -> Bool) (l : List A) : Prop :=
   match l with
   | []      => Verum
-  | a :: l' => All (fun (b : A) . le a b = true) l' /\ Sorted le l'
+  | a :: l' => All (fun (b : A) . r a b = true) l' /\ Sorted r l'
   end.
+
+(* Operations on lists strictly increasing by the order of their elements, each in one pass
+ * that keeps the list strictly increasing.
+ *)
+Module sorted. (* List.sorted *)
+
+(* [l] with [a] put in its place; a list that holds [a] is left as it is. *)
+(* List.sorted.insert *)
+(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
+ *    Ordered lt -> A -> List A -> List A]
+ *)
+Fixpoint insert {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+  (a : A) (l : List A) : List A :=
+  match l with
+  | []      => a :: []
+  | b :: l' =>
+      match (a <=> b) with
+      | Comparison.Less    => a :: l
+      | Comparison.Equal   => l
+      | Comparison.Greater => b :: insert a l'
+      end
+  end.
+
+(* [l] without [a], walked no further than the place of [a]. *)
+(* List.sorted.remove *)
+(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
+ *    Ordered lt -> A -> List A -> List A]
+ *)
+Fixpoint remove {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+  (a : A) (l : List A) : List A :=
+  match l with
+  | []      => []
+  | b :: l' =>
+      match (a <=> b) with
+      | Comparison.Less    => l
+      | Comparison.Equal   => l'
+      | Comparison.Greater => b :: remove a l'
+      end
+  end.
+
+(* The elements of [l] or of [m]. The two lists are walked together, the smaller of their
+ * first elements taken first; the inner [fix] walks [m] while [l] stays, so each recursion is
+ * on one list.
+ *)
+(* List.sorted.union *)
+(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
+ *    Ordered lt -> List A -> List A -> List A]
+ *)
+Fixpoint union {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+  (l : List A) (m : List A) : List A :=
+  match l with
+  | []      => m
+  | a :: l' =>
+      (fix go (m : List A) : List A :=
+        match m with
+        | []      => l
+        | b :: m' =>
+            match (a <=> b) with
+            | Comparison.Less    => a :: union l' m
+            | Comparison.Equal   => a :: union l' m'
+            | Comparison.Greater => b :: go m'
+            end
+        end)
+        m
+  end.
+
+(* The elements of both [l] and [m], the two lists walked together. *)
+(* List.sorted.intersection *)
+(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
+ *    Ordered lt -> List A -> List A -> List A]
+ *)
+Fixpoint intersection {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+  (l : List A) (m : List A) : List A :=
+  match l with
+  | []      => []
+  | a :: l' =>
+      (fix go (m : List A) : List A :=
+        match m with
+        | []      => []
+        | b :: m' =>
+            match (a <=> b) with
+            | Comparison.Less    => intersection l' m
+            | Comparison.Equal   => a :: intersection l' m'
+            | Comparison.Greater => go m'
+            end
+        end)
+        m
+  end.
+
+(* The elements of [l] that are not in [m], the two lists walked together. *)
+(* List.sorted.difference *)
+(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
+ *    Ordered lt -> List A -> List A -> List A]
+ *)
+Fixpoint difference {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+  (l : List A) (m : List A) : List A :=
+  match l with
+  | []      => []
+  | a :: l' =>
+      (fix go (m : List A) : List A :=
+        match m with
+        | []      => l
+        | b :: m' =>
+            match (a <=> b) with
+            | Comparison.Less    => a :: difference l' m
+            | Comparison.Equal   => difference l' m'
+            | Comparison.Greater => go m'
+            end
+        end)
+        m
+  end.
+
+(* [l] with each run of equal neighbours kept once, so a list increasing but for repeats
+ * becomes strictly increasing.
+ *)
+(* List.sorted.deduplicate *)
+(* [forall {A : Type} {E : Comparable A}, List A -> List A] *)
+Fixpoint deduplicate {A : Type} {E : Comparable A} (l : List A) : List A :=
+  match l with
+  | []      => []
+  | a :: l' =>
+      match l' with
+      | []     => a :: []
+      | b :: _ =>
+          match (a == b) with
+          | true  => deduplicate l'
+          | false => a :: deduplicate l'
+          end
+      end
+  end.
+
+End sorted. (* List.sorted *)
 
 Module range. (* List.range *)
 
@@ -794,7 +928,51 @@ Fixpoint member {A : Type} {C : Comparable A} (a : A) (l : List A) : Bool :=
   | b :: l' => ((a == b) \or member a l')
   end.
 
+(* Whether some element of [l] passes [p]. *)
+(* List.test.any *)
+(* [forall {A : Type}, (A -> Bool) -> List A -> Bool] *)
+Fixpoint any {A : Type} (p : A -> Bool) (l : List A) : Bool :=
+  match l with
+  | []      => false
+  | a :: l' => p a \or any p l'
+  end.
+
+(* Whether every element of [l] passes [p]. *)
+(* List.test.all *)
+(* [forall {A : Type}, (A -> Bool) -> List A -> Bool] *)
+Fixpoint all {A : Type} (p : A -> Bool) (l : List A) : Bool :=
+  match l with
+  | []      => true
+  | a :: l' => p a \and all p l'
+  end.
+
+(* Whether no two elements of [l] are related by the equivalence that [==] decides. *)
+(* List.test.distinct *)
+(* [forall {A : Type} {R : A -> A -> Prop}, Setoid.Decidable R -> List A -> Bool] *)
+Fixpoint distinct {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (l : List A) : Bool :=
+  match l with
+  | []      => true
+  | a :: l' => \not (test.any (fun (b : A) . a == b) l') \and distinct l'
+  end.
+
 End test. (* List.test *)
+
+(* Operations on lists of which no two elements are related by the equivalence that [==]
+ * decides, each keeping the list so.
+ *)
+Module distinct. (* List.distinct *)
+
+(* [a] put in front of [l]; a list that holds an element related to [a] is left as it is. *)
+(* List.distinct.insert *)
+(* [forall {A : Type} {R : A -> A -> Prop}, Setoid.Decidable R -> A -> List A -> List A] *)
+Definition insert
+  := fun {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (a : A) (l : List A) .
+  match test.any (fun (b : A) . a == b) l with
+  | true  => l
+  | false => a :: l
+  end.
+
+End distinct. (* List.distinct *)
 
 (* A list is its own starting state, walked by [pop]. Both fields are written as functions,
  * the iterator not named [iterator], so that the OCaml extraction of the record is a value
@@ -1846,6 +2024,35 @@ Proof.
   - ipso (@filtering.forward.specification  A p a l).
   - ipso (@filtering.backward.specification A p a l).
 Qed.
+
+Module any. (* List.Law.filtering.any *)
+
+(* An element of [filter p l] that passes [q] is an element of [l] that passes [q]. *)
+(* List.Law.filtering.any.monotonicity *)
+Theorem monotonicity
+  : forall {A : Type} (p : A -> Bool) (q : A -> Bool) (l : List A),
+      test.any q (filter p l) = true -> test.any q l = true.
+Proof.
+  intros A p q l.
+  match &l with | Nil | Cons a (l' by IH) end per List.induction.
+  - intro h.
+    ipso &h.
+  - let proof o := Bool.Law.OR.truth.specification (&q &a) (test.any &q &l').
+    simpl filter in |- *.
+    match (&p &a) with | true | false end |- e.
+    + simpl test.any in |- *.
+      intro h.
+      modus aequans (Bool.Law.OR.truth.specification _ _), &h |- d.
+      match &d with | x | y end.
+      * ipso (modus aequans &o, (&x \disj _)).
+      * ipso (modus aequans &o, (_ \disj (&IH &y))).
+    + intro h.
+      simpl test.any in |- *.
+      ipso (modus aequans &o, (_ \disj (&IH &h))).
+Qed.
+
+End any. (* List.Law.filtering.any *)
+
 
 End filtering. (* List.Law.filtering *)
 
@@ -3708,6 +3915,119 @@ Proof.
       quod idem est.
 Qed.
 
+Module length. (* List.Law.sortedness.length *)
+
+(* Under a strict order, a sorted list whose elements all lie in another sorted list is no
+ * longer than it, since neither repeats an element.
+ *)
+(* List.Law.sortedness.length.monotonicity *)
+Theorem monotonicity
+  : forall {A : Type} (lt : A -> A -> Bool),
+      (forall (a : A), lt a a = false) ->
+      (forall (a : A) (b : A) (c : A), lt a b = true -> lt b c = true -> lt a c = true) ->
+      forall (l : List A) (m : List A),
+        Sorted lt l -> Sorted lt m -> (forall (a : A), a \in l -> a \in m) -> length l <= length m.
+Proof.
+  intros A lt irreflexive transitive l m.
+  lemma bottom : forall (x : Nat0.Fast), 0 <= x.
+  {
+    intro x.
+    mutatis mutandis in |- *.
+    ipso (Nat0.Law.order.bottom _).
+  }
+  lemma lift : forall (x : Nat0.Fast) (y : Nat0.Fast), x <= y -> ++ x <= ++ y.
+  {
+    intros x y h.
+    mutatis mutandis in &h |- *.
+    leibniz (Nat0.Law.incrementation.specification (Nat0.Fast.convert.into.nat0 &x)),
+            (Nat0.Law.incrementation.specification (Nat0.Fast.convert.into.nat0 &y)) in |- *.
+    ipso (Nat0.Law.addition.order.monotonicity 1%n0 _ _ &h).
+  }
+  lemma step : forall (x : Nat0.Fast) (y : Nat0.Fast), x <= y -> x <= ++ y.
+  {
+    intros x y h.
+    lemma g : &y < ++ &y.
+    {
+      mutatis mutandis in |- *.
+      ipso (Nat0.Law.incrementation.order.extensivity _).
+    }
+    ipso (Closure.Reflexive.Law.transitivity _ _ _ &h (Closure.Reflexive.Law.inclusion _ _ &g)).
+  }
+  extro &l.
+  match &m with | Nil | Cons b (m' by IH) end per List.induction.
+  - intros l sl sm inside.
+    match &l with | Nil | Cons a l' end.
+    + ipso (Closure.Reflexive.Law.reflexivity _).
+    + lemma held : &a \in (&a :: &l').
+      {
+        simpl in |- *.
+        ipso ((Identity.reflexivity &a) \disj _).
+      }
+      ex (&inside &a &held) quodlibet.
+  - intros l sl sm inside.
+    match &l with | Nil | Cons a l' end.
+    + ipso (&bottom _).
+    + let proof sl0 := simpl &sl.
+      match &sl0 with | al rl end.
+      let proof sm0 := simpl &sm.
+      match &sm0 with | bm rm end.
+      lemma held : &a \in (&a :: &l').
+      {
+        simpl in |- *.
+        ipso ((Identity.reflexivity &a) \disj _).
+      }
+      let proof am := &inside &a &held.
+      simpl in &am.
+      match &am with | ab | am' end.
+      * lemma within : forall (x : &A), x \in &l' -> x \in &m'.
+        {
+          intros x xl.
+          lemma xl' : &x \in (&a :: &l').
+          {
+            simpl in |- *.
+            disj _, &xl.
+          }
+          let proof xm := &inside &x &xl'.
+          simpl in &xm.
+          match &xm with | xb | xm' end.
+          - let proof ax
+              : &lt &a &x = true
+              := quantification.all.forward.specification &al &x &xl.
+            leibniz &xb, <- &ab in &ax.
+            leibniz (&irreflexive &a) in &ax.
+            ex &ax quodlibet.
+          - ipso &xm'.
+        }
+        ipso (&lift _ _ (&IH &l' &rl &rm &within)).
+      * let proof ba
+          : &lt &b &a = true
+          := quantification.all.forward.specification &bm &a &am'.
+        lemma within : forall (x : &A), x \in (&a :: &l') -> x \in &m'.
+        {
+          intros x xl.
+          let proof xm := &inside &x &xl.
+          simpl in &xm.
+          match &xm with | xb | xm' end.
+          - simpl in &xl.
+            match &xl with | xa | xl' end.
+            + leibniz &xa in &xb.
+              leibniz &xb in &ba.
+              leibniz (&irreflexive &b) in &ba.
+              ex &ba quodlibet.
+            + let proof ax
+                : &lt &a &x = true
+                := quantification.all.forward.specification &al &x &xl'.
+              leibniz &xb in &ax.
+              let proof aa := &transitive &a &b &a &ax &ba.
+              leibniz (&irreflexive &a) in &aa.
+              ex &aa quodlibet.
+          - ipso &xm'.
+        }
+        ipso (&step _ _ (&IH (&a :: &l') &sl &rm &within)).
+Qed.
+
+End length. (* List.Law.sortedness.length *)
+
 End sortedness. (* List.Law.sortedness *)
 
 Module insertion. (* List.Law.insertion *)
@@ -4574,6 +4894,1161 @@ End preservation. (* List.Law.sorting.merge.preservation *)
 End merge. (* List.Law.sorting.merge *)
 
 End sorting. (* List.Law.sorting *)
+
+Module sorted. (* List.Law.sorted *)
+
+Module insertion. (* List.Law.sorted.insertion *)
+
+(* List.Law.sorted.insertion.membership *)
+Theorem membership
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+      (a : A) (b : A) (l : List A),
+      b \in sorted.insert a l <-> b = a \/ b \in l.
+Proof.
+  intros A E lt O a b l.
+  match &l with | Nil | Cons c (l' by IH) end per List.induction.
+  - simpl in |- *.
+    ipso (Biconditional.Law.reflexivity _).
+  - simpl in |- *.
+    match (&a <=> &c) with | Less | Equal | Greater end |- e.
+    + simpl in |- *.
+      ipso (Biconditional.Law.reflexivity _).
+    + simpl in |- *.
+      modus aequans (Ordered.Law.comparison.equality.specification &a &c), &e |- ac.
+      divide et impera.
+      * intro h.
+        disj _, &h.
+      * intro h.
+        match &h with | ba | inside end.
+        --
+          leibniz &ac in &ba.
+          disj &ba, _.
+        -- ipso &inside.
+    + simpl in |- *.
+      divide et impera.
+      * intro h.
+        match &h with | bc | inside end.
+        -- ipso (_ \disj (&bc \disj _)).
+        --
+          modus aequans &IH, &inside |- d.
+          match &d with | ba | bl end.
+          ++ disj &ba, _.
+          ++ ipso (_ \disj (_ \disj &bl)).
+      * intro h.
+        match &h with | ba | rest end.
+        -- ipso (_ \disj (modus aequans &IH, (&ba \disj _))).
+        --
+          match &rest with | bc | bl end.
+          ++ disj &bc, _.
+          ++ ipso (_ \disj (modus aequans &IH, (_ \disj &bl))).
+Qed.
+
+(* List.Law.sorted.insertion.sortedness *)
+Theorem sortedness
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+      (a : A) (l : List A),
+      Sorted (\less_than) l -> Sorted (\less_than) (sorted.insert a l).
+Proof.
+  intros A E lt O a l.
+  match &l with | Nil | Cons c (l' by IH) end per List.induction.
+  - intro s.
+    ipso (I \conj I).
+  - intro s.
+    let proof s0 := simpl &s.
+    match &s0 with | cl sl end.
+    simpl in |- *.
+    match (&a <=> &c) with | Less | Equal | Greater end |- e.
+    + modus aequans (Ordered.Law.comparison.strict.specification &a &c), &e |- ac.
+      modus aequans (Ordered.reflection &a &c), &ac |- ac'.
+      let proof al
+        := quantification.all.monotonicity
+            (fun (x : &A) (h : (&c \less_than x) = true) .
+              Ordered.Law.order.strict.transitivity &a &c x &ac' h)
+            &cl.
+      ipso ((&ac' \conj &al) \conj (&cl \conj &sl)).
+    + ipso (&cl \conj &sl).
+    + modus aequans (Ordered.Law.comparison.strict.transposition.specification &a &c), &e |- ca.
+      modus aequans (Ordered.reflection &c &a), &ca |- ca'.
+      lemma above : forall (x : &A), x \in sorted.insert &a &l' -> (&c \less_than x) = true.
+      {
+        intros x m.
+        modus aequans (sorted.insertion.membership &a &x &l'), &m |- d.
+        match &d with | xa | xl end.
+        - leibniz &xa in |- *.
+          ipso &ca'.
+        - ipso (quantification.all.forward.specification &cl &x &xl).
+      }
+      ipso ((quantification.all.backward.specification &above) \conj (&IH &sl)).
+Qed.
+
+Module length. (* List.Law.sorted.insertion.length *)
+
+(* List.Law.sorted.insertion.length.growth *)
+Theorem growth
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+      (a : A) (l : List A),
+      ~ (a \in l) -> length (sorted.insert a l) = ++ length l.
+Proof.
+  intros A E lt O a l.
+  match &l with | Nil | Cons c (l' by IH) end per List.induction.
+  - intro n.
+    quod idem est.
+  - intro n.
+    simpl in |- *.
+    match (&a <=> &c) with | Less | Equal | Greater end |- e.
+    + quod idem est.
+    + modus aequans (Ordered.Law.comparison.equality.specification &a &c), &e |- ac.
+      lemma held : &a \in (&c :: &l').
+      {
+        simpl in |- *.
+        disj &ac, _.
+      }
+      ex (&n &held) quodlibet.
+    + lemma n' : ~ (&a \in &l').
+      {
+        simpl (~ _) in |- *.
+        intro h.
+        lemma held : &a \in (&c :: &l').
+        {
+          simpl in |- *.
+          disj _, &h.
+        }
+        ex (&n &held) quodlibet.
+      }
+      simpl in |- *.
+      leibniz (&IH &n') in |- *.
+      quod idem est.
+Qed.
+
+(* List.Law.sorted.insertion.length.invariance *)
+Theorem invariance
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+      (a : A) (l : List A),
+      Sorted (\less_than) l -> a \in l -> length (sorted.insert a l) = length l.
+Proof.
+  intros A E lt O a l.
+  match &l with | Nil | Cons c (l' by IH) end per List.induction.
+  - intros s h.
+    ex &h quodlibet.
+  - intros s h.
+    let proof s0 := simpl &s.
+    match &s0 with | cl sl end.
+    simpl in &h.
+    simpl in |- *.
+    match (&a <=> &c) with | Less | Equal | Greater end |- e.
+    + modus aequans (Ordered.Law.comparison.strict.specification &a &c), &e |- ac.
+      match &h with | ac' | al end.
+      * leibniz &ac' in &ac.
+        ex (Ordered.irreflexivity &c &ac) quodlibet.
+      * let proof ca
+          : (&c \less_than &a) = true
+          := quantification.all.forward.specification &cl &a &al.
+        modus aequans (Ordered.reflection &c &a), &ca |- ca'.
+        ex (Order.Partial.Strict.Law.asymmetry &a &c &ac &ca') quodlibet.
+    + quod idem est.
+    + modus aequans (Ordered.Law.comparison.strict.transposition.specification &a &c), &e |- ca.
+      match &h with | ac' | al end.
+      * leibniz &ac' in &ca.
+        ex (Ordered.irreflexivity &c &ca) quodlibet.
+      * simpl in |- *.
+        leibniz (&IH &sl &al) in |- *.
+        quod idem est.
+Qed.
+
+End length. (* List.Law.sorted.insertion.length *)
+
+End insertion. (* List.Law.sorted.insertion *)
+
+Module removal. (* List.Law.sorted.removal *)
+
+(* List.Law.sorted.removal.membership *)
+Theorem membership
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+      (a : A) (b : A) (l : List A),
+      Sorted (\less_than) l -> (b \in sorted.remove a l <-> b \in l /\ ~ (b = a)).
+Proof.
+  intros A E lt O a b l.
+  match &l with | Nil | Cons c (l' by IH) end per List.induction.
+  - intro s.
+    simpl in |- *.
+    divide et impera.
+    + quod est absurdum.
+    + intro h.
+      match &h with | f _ end.
+      ex &f quodlibet.
+  - intro s.
+    let proof s0 := simpl &s.
+    match &s0 with | cl sl end.
+    simpl in |- *.
+    match (&a <=> &c) with | Less | Equal | Greater end |- e.
+    + simpl in |- *.
+      modus aequans (Ordered.Law.comparison.strict.specification &a &c), &e |- ac.
+      lemma differs : &b \in (&c :: &l') -> ~ (&b = &a).
+      {
+        intro h.
+        simpl (~ _) in |- *.
+        intro ba.
+        simpl in &h.
+        match &h with | bc | bl end.
+        - leibniz &ba in &bc.
+          leibniz &bc in &ac.
+          ex (Ordered.irreflexivity &c &ac) quodlibet.
+        - let proof cb
+            : (&c \less_than &b) = true
+            := quantification.all.forward.specification &cl &b &bl.
+          modus aequans (Ordered.reflection &c &b), &cb |- cb'.
+          leibniz &ba in &cb'.
+          ex (Order.Partial.Strict.Law.asymmetry &a &c &ac &cb') quodlibet.
+      }
+      divide et impera.
+      * intro h.
+        ipso (&h \conj (&differs &h)).
+      * intro h.
+        match &h with | inside _ end.
+        ipso &inside.
+    + modus aequans (Ordered.Law.comparison.equality.specification &a &c), &e |- ac.
+      divide et impera.
+      * intro h.
+        lemma differs : ~ (&b = &a).
+        {
+          simpl (~ _) in |- *.
+          intro ba.
+          let proof cb
+            : (&c \less_than &b) = true
+            := quantification.all.forward.specification &cl &b &h.
+          modus aequans (Ordered.reflection &c &b), &cb |- cb'.
+          leibniz &ba, &ac in &cb'.
+          ex (Ordered.irreflexivity &c &cb') quodlibet.
+        }
+        ipso ((_ \disj &h) \conj &differs).
+      * intro h.
+        match &h with | d n end.
+        match &d with | bc | bl end.
+        -- ex (&n (trans &bc, (symm &ac))) quodlibet.
+        -- ipso &bl.
+    + simpl in |- *.
+      modus aequans (Ordered.Law.comparison.strict.transposition.specification &a &c), &e |- ca.
+      let proof r := &IH &sl.
+      divide et impera.
+      * intro h.
+        match &h with | bc | inside end.
+        --
+          lemma differs : ~ (&b = &a).
+          {
+            simpl (~ _) in |- *.
+            intro ba.
+            leibniz &bc in &ba.
+            leibniz &ba in &ca.
+            ex (Ordered.irreflexivity &a &ca) quodlibet.
+          }
+          ipso ((&bc \disj _) \conj &differs).
+        --
+          modus aequans &r, &inside |- d.
+          match &d with | bl n end.
+          ipso ((_ \disj &bl) \conj &n).
+      * intro h.
+        match &h with | d n end.
+        match &d with | bc | bl end.
+        -- disj &bc, _.
+        -- ipso (_ \disj (modus aequans &r, (&bl \conj &n))).
+Qed.
+
+(* List.Law.sorted.removal.sortedness *)
+Theorem sortedness
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+      (a : A) (l : List A),
+      Sorted (\less_than) l -> Sorted (\less_than) (sorted.remove a l).
+Proof.
+  intros A E lt O a l.
+  match &l with | Nil | Cons c (l' by IH) end per List.induction.
+  - ut supra.
+  - intro s.
+    let proof s0 := simpl &s.
+    match &s0 with | cl sl end.
+    simpl in |- *.
+    match (&a <=> &c) with | Less | Equal | Greater end |- e.
+    + ipso (&cl \conj &sl).
+    + ipso &sl.
+    + lemma above : forall (x : &A), x \in sorted.remove &a &l' -> (&c \less_than x) = true.
+      {
+        intros x m.
+        modus aequans (sorted.removal.membership &a &x &l' &sl), &m |- d.
+        match &d with | xl _ end.
+        ipso (quantification.all.forward.specification &cl &x &xl).
+      }
+      ipso ((quantification.all.backward.specification &above) \conj (&IH &sl)).
+Qed.
+
+Module length. (* List.Law.sorted.removal.length *)
+
+(* List.Law.sorted.removal.length.shrinkage *)
+Theorem shrinkage
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+      (a : A) (l : List A),
+      Sorted (\less_than) l -> a \in l -> ++ length (sorted.remove a l) = length l.
+Proof.
+  intros A E lt O a l.
+  match &l with | Nil | Cons c (l' by IH) end per List.induction.
+  - intros s h.
+    ex &h quodlibet.
+  - intros s h.
+    let proof s0 := simpl &s.
+    match &s0 with | cl sl end.
+    simpl in &h.
+    simpl in |- *.
+    match (&a <=> &c) with | Less | Equal | Greater end |- e.
+    + modus aequans (Ordered.Law.comparison.strict.specification &a &c), &e |- ac.
+      match &h with | ac' | al end.
+      * leibniz &ac' in &ac.
+        ex (Ordered.irreflexivity &c &ac) quodlibet.
+      * let proof ca
+          : (&c \less_than &a) = true
+          := quantification.all.forward.specification &cl &a &al.
+        modus aequans (Ordered.reflection &c &a), &ca |- ca'.
+        ex (Order.Partial.Strict.Law.asymmetry &a &c &ac &ca') quodlibet.
+    + quod idem est.
+    + modus aequans (Ordered.Law.comparison.strict.transposition.specification &a &c), &e |- ca.
+      match &h with | ac' | al end.
+      * leibniz &ac' in &ca.
+        ex (Ordered.irreflexivity &c &ca) quodlibet.
+      * simpl in |- *.
+        leibniz (&IH &sl &al) in |- *.
+        quod idem est.
+Qed.
+
+(* List.Law.sorted.removal.length.invariance *)
+Theorem invariance
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+      (a : A) (l : List A),
+      ~ (a \in l) -> length (sorted.remove a l) = length l.
+Proof.
+  intros A E lt O a l.
+  match &l with | Nil | Cons c (l' by IH) end per List.induction.
+  - intro n.
+    quod idem est.
+  - intro n.
+    simpl in |- *.
+    match (&a <=> &c) with | Less | Equal | Greater end |- e.
+    + quod idem est.
+    + modus aequans (Ordered.Law.comparison.equality.specification &a &c), &e |- ac.
+      lemma held : &a \in (&c :: &l').
+      {
+        simpl in |- *.
+        disj &ac, _.
+      }
+      ex (&n &held) quodlibet.
+    + lemma n' : ~ (&a \in &l').
+      {
+        simpl (~ _) in |- *.
+        intro h.
+        lemma held : &a \in (&c :: &l').
+        {
+          simpl in |- *.
+          disj _, &h.
+        }
+        ex (&n &held) quodlibet.
+      }
+      simpl in |- *.
+      leibniz (&IH &n') in |- *.
+      quod idem est.
+Qed.
+
+End length. (* List.Law.sorted.removal.length *)
+
+End removal. (* List.Law.sorted.removal *)
+
+Module union. (* List.Law.sorted.union *)
+
+(* List.Law.sorted.union.membership *)
+Theorem membership
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+      (l : List A) (m : List A) (b : A),
+      b \in sorted.union l m <-> b \in l \/ b \in m.
+Proof.
+  intros A E lt O l.
+  match &l with | Nil | Cons a (l' by IH1) end per List.induction.
+  - intros m b.
+    simpl in |- *.
+    divide et impera.
+    + intro h.
+      disj _, &h.
+    + intro h.
+      match &h with | f | h' end; try? [quod est absurdum].
+      ipso &h'.
+  - intro m.
+    match &m with | Nil | Cons c (m' by IH2) end per List.induction.
+    + intro b.
+      simpl in |- *.
+      divide et impera.
+      * intro h.
+        disj &h, _.
+      * intro h.
+        match &h with | h' | f end; try? [quod est absurdum].
+        ipso &h'.
+    + intro b.
+      simpl in |- *.
+      match (&a <=> &c) with | Less | Equal | Greater end |- e.
+      * simpl in |- *.
+        let proof r := &IH1 (&c :: &m') &b.
+        divide et impera.
+        --
+          intro h.
+          match &h with | ba | inside end.
+          ++ ipso ((&ba \disj _) \disj _).
+          ++
+            match (modus aequans &r, &inside) with | bl | bm end.
+            ** ipso ((_ \disj &bl) \disj _).
+            ** disj _, &bm.
+        --
+          intro h.
+          match &h with | d | bm end.
+          ++
+            match &d with | ba | bl end.
+            ** disj &ba, _.
+            ** ipso (_ \disj (modus aequans &r, (&bl \disj _))).
+          ++ ipso (_ \disj (modus aequans &r, (_ \disj &bm))).
+      * simpl in |- *.
+        modus aequans (Ordered.Law.comparison.equality.specification &a &c), &e |- ac.
+        let proof r := &IH1 &m' &b.
+        divide et impera.
+        --
+          intro h.
+          match &h with | ba | inside end.
+          ++ ipso ((&ba \disj _) \disj _).
+          ++
+            match (modus aequans &r, &inside) with | bl | bm end.
+            ** ipso ((_ \disj &bl) \disj _).
+            ** ipso (_ \disj (_ \disj &bm)).
+        --
+          intro h.
+          match &h with | d | d end.
+          ++
+            match &d with | ba | bl end.
+            ** disj &ba, _.
+            ** ipso (_ \disj (modus aequans &r, (&bl \disj _))).
+          ++
+            match &d with | bc | bm end.
+            ** ipso ((trans &bc, (symm &ac)) \disj _).
+            ** ipso (_ \disj (modus aequans &r, (_ \disj &bm))).
+      * simpl in |- *.
+        let proof r := &IH2 &b.
+        divide et impera.
+        --
+          intro h.
+          match &h with | bc | inside end.
+          ++ ipso (_ \disj (&bc \disj _)).
+          ++
+            match (modus aequans &r, &inside) with | bl | bm end.
+            ** disj &bl, _.
+            ** ipso (_ \disj (_ \disj &bm)).
+        --
+          intro h.
+          match &h with | bl | d end.
+          ++ ipso (_ \disj (modus aequans &r, (&bl \disj _))).
+          ++
+            match &d with | bc | bm end.
+            ** disj &bc, _.
+            ** ipso (_ \disj (modus aequans &r, (_ \disj &bm))).
+Qed.
+
+(* List.Law.sorted.union.sortedness *)
+Theorem sortedness
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+      (l : List A) (m : List A),
+      Sorted (\less_than) l -> Sorted (\less_than) m -> Sorted (\less_than) (sorted.union l m).
+Proof.
+  intros A E lt O l.
+  match &l with | Nil | Cons a (l' by IH1) end per List.induction.
+  - ut supra.
+  - intro m.
+    match &m with | Nil | Cons c (m' by IH2) end per List.induction.
+    + ut supra.
+    + intros s1 s2.
+      let proof s1' := simpl &s1.
+      match &s1' with | al rl end.
+      let proof s2' := simpl &s2.
+      match &s2' with | cm rm end.
+      simpl in |- *.
+      match (&a <=> &c) with | Less | Equal | Greater end |- e.
+      * modus aequans (Ordered.Law.comparison.strict.specification &a &c), &e |- ac.
+        modus aequans (Ordered.reflection &a &c), &ac |- ac'.
+        lemma above
+          : forall (x : &A), x \in sorted.union &l' (&c :: &m') -> (&a \less_than x) = true.
+        {
+          intros x h.
+          match (modus aequans (sorted.union.membership &l' (&c :: &m') &x), &h) with | xl | xm end.
+          - ipso (quantification.all.forward.specification &al &x &xl).
+          - simpl in &xm.
+            match &xm with | xc | xm' end.
+            + leibniz &xc in |- *.
+              ipso &ac'.
+            + let proof cx := quantification.all.forward.specification &cm &x &xm'.
+              ipso (Ordered.Law.order.strict.transitivity &a &c &x &ac' &cx).
+        }
+        ipso ((quantification.all.backward.specification &above) \conj (&IH1 (&c :: &m') &rl &s2)).
+      * modus aequans (Ordered.Law.comparison.equality.specification &a &c), &e |- ac.
+        lemma above
+          : forall (x : &A), x \in sorted.union &l' &m' -> (&a \less_than x) = true.
+        {
+          intros x h.
+          match (modus aequans (sorted.union.membership &l' &m' &x), &h) with | xl | xm end.
+          - ipso (quantification.all.forward.specification &al &x &xl).
+          - let proof cx
+              : (&c \less_than &x) = true
+              := quantification.all.forward.specification &cm &x &xm.
+            leibniz <- &ac in &cx.
+            ipso &cx.
+        }
+        ipso ((quantification.all.backward.specification &above) \conj (&IH1 &m' &rl &rm)).
+      * modus aequans (Ordered.Law.comparison.strict.transposition.specification &a &c), &e |- ca.
+        modus aequans (Ordered.reflection &c &a), &ca |- ca'.
+        lemma above
+          : forall (x : &A), x \in sorted.union (&a :: &l') &m' -> (&c \less_than x) = true.
+        {
+          intros x h.
+          match (modus aequans (sorted.union.membership (&a :: &l') &m' &x), &h) with | xl | xm end.
+          - simpl in &xl.
+            match &xl with | xa | xl' end.
+            + leibniz &xa in |- *.
+              ipso &ca'.
+            + let proof ax := quantification.all.forward.specification &al &x &xl'.
+              ipso (Ordered.Law.order.strict.transitivity &c &a &x &ca' &ax).
+          - ipso (quantification.all.forward.specification &cm &x &xm).
+        }
+        ipso ((quantification.all.backward.specification &above) \conj (&IH2 &s1 &rm)).
+Qed.
+
+End union. (* List.Law.sorted.union *)
+
+Module intersection. (* List.Law.sorted.intersection *)
+
+(* List.Law.sorted.intersection.membership *)
+Theorem membership
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+      (l : List A) (m : List A) (b : A),
+      Sorted (\less_than) l -> Sorted (\less_than) m
+      -> (b \in sorted.intersection l m <-> b \in l /\ b \in m).
+Proof.
+  intros A E lt O l.
+  match &l with | Nil | Cons a (l' by IH1) end per List.induction.
+  - intros m b s1 s2.
+    simpl in |- *.
+    divide et impera.
+    + quod est absurdum.
+    + intro h.
+      match &h with | f _ end.
+      ex &f quodlibet.
+  - intro m.
+    match &m with | Nil | Cons c (m' by IH2) end per List.induction.
+    + intros b s1 s2.
+      simpl in |- *.
+      divide et impera.
+      * quod est absurdum.
+      * intro h.
+        match &h with | _ f end.
+        ex &f quodlibet.
+    + intros b s1 s2.
+      let proof s1' := simpl &s1.
+      match &s1' with | al rl end.
+      let proof s2' := simpl &s2.
+      match &s2' with | cm rm end.
+      simpl in |- *.
+      match (&a <=> &c) with | Less | Equal | Greater end |- e.
+      * modus aequans (Ordered.Law.comparison.strict.specification &a &c), &e |- ac.
+        let proof r := &IH1 (&c :: &m') &b &rl &s2.
+        divide et impera.
+        --
+          intro h.
+          modus aequans &r, &h |- both.
+          match &both with | bl bm end.
+          ipso ((_ \disj &bl) \conj &bm).
+        --
+          intro h.
+          match &h with | d bm end.
+          match &d with | ba | bl end.
+          ++
+            leibniz &ba in &bm.
+            match &bm with | ac' | am end.
+            **
+              leibniz &ac' in &ac.
+              ex (Ordered.irreflexivity &c &ac) quodlibet.
+            **
+              let proof ca
+                : (&c \less_than &a) = true
+                := quantification.all.forward.specification &cm &a &am.
+              modus aequans (Ordered.reflection &c &a), &ca |- ca'.
+              ex (Order.Partial.Strict.Law.asymmetry &a &c &ac &ca') quodlibet.
+          ++ ipso (modus aequans &r, (&bl \conj &bm)).
+      * simpl in |- *.
+        modus aequans (Ordered.Law.comparison.equality.specification &a &c), &e |- ac.
+        let proof r := &IH1 &m' &b &rl &rm.
+        divide et impera.
+        --
+          intro h.
+          match &h with | ba | inside end.
+          ++ ipso ((&ba \disj _) \conj ((trans &ba, &ac) \disj _)).
+          ++
+            modus aequans &r, &inside |- both.
+            match &both with | bl bm end.
+            ipso ((_ \disj &bl) \conj (_ \disj &bm)).
+        --
+          intro h.
+          match &h with | d1 d2 end.
+          match &d1 with | ba | bl end.
+          ++ disj &ba, _.
+          ++
+            match &d2 with | bc | bm end.
+            ** disj (trans &bc, (symm &ac)), _.
+            ** ipso (_ \disj (modus aequans &r, (&bl \conj &bm))).
+      * modus aequans (Ordered.Law.comparison.strict.transposition.specification &a &c), &e |- ca.
+        let proof r := &IH2 &b &s1 &rm.
+        divide et impera.
+        --
+          intro h.
+          modus aequans &r, &h |- both.
+          match &both with | bl bm end.
+          ipso (&bl \conj (_ \disj &bm)).
+        --
+          intro h.
+          match &h with | bl d end.
+          match &d with | bc | bm end.
+          ++
+            leibniz &bc in &bl.
+            match &bl with | ca' | cl end.
+            **
+              leibniz &ca' in &ca.
+              ex (Ordered.irreflexivity &a &ca) quodlibet.
+            **
+              let proof ac
+                : (&a \less_than &c) = true
+                := quantification.all.forward.specification &al &c &cl.
+              modus aequans (Ordered.reflection &a &c), &ac |- ac'.
+              ex (Order.Partial.Strict.Law.asymmetry &a &c &ac' &ca) quodlibet.
+          ++ ipso (modus aequans &r, (&bl \conj &bm)).
+Qed.
+
+(* List.Law.sorted.intersection.sortedness *)
+Theorem sortedness
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+      (l : List A) (m : List A),
+      Sorted (\less_than) l -> Sorted (\less_than) m
+      -> Sorted (\less_than) (sorted.intersection l m).
+Proof.
+  intros A E lt O l.
+  match &l with | Nil | Cons a (l' by IH1) end per List.induction.
+  - intros m s1 s2.
+    ipso I.
+  - intro m.
+    match &m with | Nil | Cons c (m' by IH2) end per List.induction.
+    + intros s1 s2.
+      ipso I.
+    + intros s1 s2.
+      let proof s1' := simpl &s1.
+      match &s1' with | al rl end.
+      let proof s2' := simpl &s2.
+      match &s2' with | cm rm end.
+      simpl in |- *.
+      match (&a <=> &c) with | Less | Equal | Greater end |- e.
+      * ipso (&IH1 (&c :: &m') &rl &s2).
+      * lemma above
+          : forall (x : &A), x \in sorted.intersection &l' &m' -> (&a \less_than x) = true.
+        {
+          intros x h.
+          modus aequans (sorted.intersection.membership &l' &m' &x &rl &rm), &h |- both.
+          match &both with | xl _ end.
+          ipso (quantification.all.forward.specification &al &x &xl).
+        }
+        ipso ((quantification.all.backward.specification &above) \conj (&IH1 &m' &rl &rm)).
+      * ipso (&IH2 &s1 &rm).
+Qed.
+
+End intersection. (* List.Law.sorted.intersection *)
+
+Module difference. (* List.Law.sorted.difference *)
+
+(* List.Law.sorted.difference.membership *)
+Theorem membership
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+      (l : List A) (m : List A) (b : A),
+      Sorted (\less_than) l -> Sorted (\less_than) m
+      -> (b \in sorted.difference l m <-> b \in l /\ ~ (b \in m)).
+Proof.
+  intros A E lt O l.
+  match &l with | Nil | Cons a (l' by IH1) end per List.induction.
+  - intros m b s1 s2.
+    simpl in |- *.
+    divide et impera.
+    + quod est absurdum.
+    + intro h.
+      match &h with | f _ end.
+      ex &f quodlibet.
+  - intro m.
+    match &m with | Nil | Cons c (m' by IH2) end per List.induction.
+    + intros b s1 s2.
+      lemma absent : ~ (&b \in ([] : List &A)).
+      {
+        quod est absurdum.
+      }
+      divide et impera.
+      * intro h.
+        ipso (&h \conj &absent).
+      * intro h.
+        match &h with | inside _ end.
+        ipso &inside.
+    + intros b s1 s2.
+      let proof s1' := simpl &s1.
+      match &s1' with | al rl end.
+      let proof s2' := simpl &s2.
+      match &s2' with | cm rm end.
+      simpl in |- *.
+      match (&a <=> &c) with | Less | Equal | Greater end |- e.
+      * simpl in |- *.
+        modus aequans (Ordered.Law.comparison.strict.specification &a &c), &e |- ac.
+        let proof r := &IH1 (&c :: &m') &b &rl &s2.
+        lemma outside : ~ (&a \in (&c :: &m')).
+        {
+          simpl (~ _) in |- *.
+          intro h.
+          simpl in &h.
+          match &h with | ac' | am end.
+          - leibniz &ac' in &ac.
+            ex (Ordered.irreflexivity &c &ac) quodlibet.
+          - let proof ca
+              : (&c \less_than &a) = true
+              := quantification.all.forward.specification &cm &a &am.
+            modus aequans (Ordered.reflection &c &a), &ca |- ca'.
+            ex (Order.Partial.Strict.Law.asymmetry &a &c &ac &ca') quodlibet.
+        }
+        divide et impera.
+        --
+          intro h.
+          match &h with | ba | inside end.
+          ++
+            leibniz <- &ba in &outside.
+            ipso ((&ba \disj _) \conj &outside).
+          ++
+            modus aequans &r, &inside |- both.
+            match &both with | bl n end.
+            ipso ((_ \disj &bl) \conj &n).
+        --
+          intro h.
+          match &h with | d n end.
+          match &d with | ba | bl end.
+          ++ disj &ba, _.
+          ++ ipso (_ \disj (modus aequans &r, (&bl \conj &n))).
+      * modus aequans (Ordered.Law.comparison.equality.specification &a &c), &e |- ac.
+        let proof r := &IH1 &m' &b &rl &rm.
+        divide et impera.
+        --
+          intro h.
+          modus aequans &r, &h |- both.
+          match &both with | bl n end.
+          lemma outside : ~ (&b = &c \/ &b \in &m').
+          {
+            simpl (~ _) in |- *.
+            intro d.
+            match &d with | bc | bm end.
+            - leibniz &bc, <- &ac in &bl.
+              let proof aa
+                : (&a \less_than &a) = true
+                := quantification.all.forward.specification &al &a &bl.
+              modus aequans (Ordered.reflection &a &a), &aa |- aa'.
+              ex (Ordered.irreflexivity &a &aa') quodlibet.
+            - ex (&n &bm) quodlibet.
+          }
+          ipso ((_ \disj &bl) \conj &outside).
+        --
+          intro h.
+          match &h with | d n end.
+          match &d with | ba | bl end.
+          ++
+            let proof bc := trans &ba, &ac.
+            ex (&n (&bc \disj _)) quodlibet.
+          ++
+            lemma n' : ~ (&b \in &m').
+            {
+              simpl (~ _) in |- *.
+              intro bm.
+              ex (&n (_ \disj &bm)) quodlibet.
+            }
+            ipso (modus aequans &r, (&bl \conj &n')).
+      * modus aequans (Ordered.Law.comparison.strict.transposition.specification &a &c), &e |- ca.
+        let proof r := &IH2 &b &s1 &rm.
+        divide et impera.
+        --
+          intro h.
+          modus aequans &r, &h |- both.
+          match &both with | bl n end.
+          lemma outside : ~ (&b = &c \/ &b \in &m').
+          {
+            simpl (~ _) in |- *.
+            intro d.
+            match &d with | bc | bm end.
+            - leibniz &bc in &bl.
+              simpl in &bl.
+              match &bl with | ca' | cl end.
+              + leibniz &ca' in &ca.
+                ex (Ordered.irreflexivity &a &ca) quodlibet.
+              + let proof ac
+                  : (&a \less_than &c) = true
+                  := quantification.all.forward.specification &al &c &cl.
+                modus aequans (Ordered.reflection &a &c), &ac |- ac'.
+                ex (Order.Partial.Strict.Law.asymmetry &a &c &ac' &ca) quodlibet.
+            - ex (&n &bm) quodlibet.
+          }
+          ipso (&bl \conj &outside).
+        --
+          intro h.
+          match &h with | bl n end.
+          lemma n' : ~ (&b \in &m').
+          {
+            simpl (~ _) in |- *.
+            intro bm.
+            ex (&n (_ \disj &bm)) quodlibet.
+          }
+          ipso (modus aequans &r, (&bl \conj &n')).
+Qed.
+
+(* List.Law.sorted.difference.sortedness *)
+Theorem sortedness
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+      (l : List A) (m : List A),
+      Sorted (\less_than) l -> Sorted (\less_than) m
+      -> Sorted (\less_than) (sorted.difference l m).
+Proof.
+  intros A E lt O l.
+  match &l with | Nil | Cons a (l' by IH1) end per List.induction.
+  - intros m s1 s2.
+    ipso I.
+  - intro m.
+    match &m with | Nil | Cons c (m' by IH2) end per List.induction.
+    + ut supra.
+    + intros s1 s2.
+      let proof s1' := simpl &s1.
+      match &s1' with | al rl end.
+      let proof s2' := simpl &s2.
+      match &s2' with | cm rm end.
+      simpl in |- *.
+      match (&a <=> &c) with | Less | Equal | Greater end |- e.
+      * lemma above
+          : forall (x : &A), x \in sorted.difference &l' (&c :: &m') -> (&a \less_than x) = true.
+        {
+          intros x h.
+          modus aequans (sorted.difference.membership &l' (&c :: &m') &x &rl &s2), &h |- both.
+          match &both with | xl _ end.
+          ipso (quantification.all.forward.specification &al &x &xl).
+        }
+        ipso ((quantification.all.backward.specification &above) \conj (&IH1 (&c :: &m') &rl &s2)).
+      * ipso (&IH1 &m' &rl &rm).
+      * ipso (&IH2 &s1 &rm).
+Qed.
+
+End difference. (* List.Law.sorted.difference *)
+
+Module deduplication. (* List.Law.sorted.deduplication *)
+
+(* List.Law.sorted.deduplication.membership *)
+Theorem membership
+  : forall {A : Type} {E : Comparable A} (b : A) (l : List A),
+      b \in sorted.deduplicate l <-> b \in l.
+Proof.
+  intros A E b l.
+  match &l with | Nil | Cons a (l' by IH) end per List.induction.
+  - ipso (Biconditional.Law.reflexivity _).
+  - match &l' with | Nil | Cons c k end.
+    + ipso (Biconditional.Law.reflexivity _).
+    + simpl in |- *.
+      match (&a == &c) with | true | false end |- e.
+      * modus aequans (Comparable.Law.equality.reflection &a &c), &e |- ac.
+        divide et impera.
+        --
+          intro h.
+          ipso (_ \disj (modus aequans &IH, &h)).
+        --
+          intro h.
+          match &h with | ba | inside end.
+          ++ ipso (modus aequans &IH, ((trans &ba, &ac) \disj _)).
+          ++ ipso (modus aequans &IH, &inside).
+      * simpl in |- *.
+        divide et impera.
+        --
+          intro h.
+          match &h with | ba | inside end.
+          ++ disj &ba, _.
+          ++ ipso (_ \disj (modus aequans &IH, &inside)).
+        --
+          intro h.
+          match &h with | ba | inside end.
+          ++ disj &ba, _.
+          ++ ipso (_ \disj (modus aequans &IH, &inside)).
+Qed.
+
+(* List.Law.sorted.deduplication.sortedness *)
+Theorem sortedness
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (l : List A),
+      Sorted (\less_than_or_equal_to) l -> Sorted (\less_than) (sorted.deduplicate l).
+Proof.
+  intros A E lt O l.
+  match &l with | Nil | Cons a (l' by IH) end per List.induction.
+  - ut supra.
+  - match &l' with | Nil | Cons c k end.
+    + intro s.
+      ipso (I \conj I).
+    + intro s.
+      let proof s0
+        : All (fun (x : &A) . (&a \less_than_or_equal_to x) = true) (&c :: &k)
+          /\ Sorted (\less_than_or_equal_to) (&c :: &k)
+        := &s.
+      match &s0 with | al sc end.
+      simpl in |- *.
+      match (&a == &c) with | true | false end |- e.
+      * ipso (&IH &sc).
+      * modus aequans (Setoid.Decidable.Law.equality.refutation &a &c), &e |- ac.
+        lemma held : &c \in (&c :: &k).
+        {
+          simpl in |- *.
+          ipso ((Identity.reflexivity &c) \disj _).
+        }
+        let proof below
+          : (&a \less_than_or_equal_to &c) = true
+          := quantification.all.forward.specification &al &c &held.
+        lemma above
+          : forall (x : &A), x \in sorted.deduplicate (&c :: &k) -> (&a \less_than x) = true.
+        {
+          intros x h.
+          modus aequans (sorted.deduplication.membership &x (&c :: &k)), &h |- xm.
+          let proof ax
+            : (&a \less_than_or_equal_to &x) = true
+            := quantification.all.forward.specification &al &x &xm.
+          modus aequans (Ordered.Law.order.reflection &a &x), &ax |- ax'.
+          simpl Closure.Reflexive in &ax'.
+          match &ax' with | same | less end.
+          - leibniz <- &same in &xm.
+            simpl in &xm.
+            match &xm with | same' | ak end.
+            + ex (&ac &same') quodlibet.
+            + let proof sc0
+                : All (fun (y : &A) . (&c \less_than_or_equal_to y) = true) &k
+                  /\ Sorted (\less_than_or_equal_to) &k
+                := &sc.
+              match &sc0 with | ck _ end.
+              let proof above
+                : (&c \less_than_or_equal_to &a) = true
+                := quantification.all.forward.specification &ck &a &ak.
+              let proof equal
+                := Closure.Reflexive.Law.antisymmetry &a &c
+                    (modus aequans (Ordered.Law.order.reflection &a &c), &below)
+                    (modus aequans (Ordered.Law.order.reflection &c &a), &above).
+              ex (&ac &equal) quodlibet.
+          - ipso (modus aequans (Ordered.reflection &a &x), &less).
+        }
+        ipso ((quantification.all.backward.specification &above) \conj (&IH &sc)).
+Qed.
+
+End deduplication. (* List.Law.sorted.deduplication *)
+
+End sorted. (* List.Law.sorted *)
+
+Module distinct. (* List.Law.distinct *)
+
+Module membership. (* List.Law.distinct.membership *)
+
+(* A value related to [b] is in the same lists as [b], up to [==]. *)
+(* List.Law.distinct.membership.respect *)
+Theorem respect
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (b : A) (c : A) (l : List A),
+      R b c -> test.any (fun (x : A) . b == x) l = test.any (fun (x : A) . c == x) l.
+Proof.
+  intros A R D b c l r.
+  match &l with | Nil | Cons a (l' by IH) end per List.induction.
+  - quod idem est.
+  - lemma step
+      : forall (d : &A),
+          test.any (fun (x : &A) . d == x) (&a :: &l')
+          = (d == &a) \or test.any (fun (x : &A) . d == x) &l'.
+    {
+      intro d.
+      quod idem est.
+    }
+    leibniz (&step &b), (&step &c) in |- *.
+    leibniz (Setoid.Decidable.Law.equality.respect &b &c &a &r), &IH in |- *.
+    quod idem est.
+Qed.
+
+End membership. (* List.Law.distinct.membership *)
+
+Module insertion. (* List.Law.distinct.insertion *)
+
+(* List.Law.distinct.insertion.membership *)
+Theorem membership
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (a : A) (b : A) (l : List A),
+      test.any (fun (x : A) . b == x) (distinct.insert a l) = true
+      <-> R b a \/ test.any (fun (x : A) . b == x) l = true.
+Proof.
+  intros A R D a b l.
+  simpl distinct.insert in |- *.
+  match (test.any (fun (x : &A) . &a == x) &l) with | true | false end |- h.
+  - divide et impera.
+    + intro c.
+      disj _, &c.
+    + intro d.
+      match &d with | r | c end.
+      * leibniz (distinct.membership.respect &b &a &l &r) in |- *.
+        ipso &h.
+      * ipso &c.
+  - simpl test.any in |- *.
+    let proof o
+      := Bool.Law.OR.truth.specification (&b == &a) (test.any (fun (x : &A) . &b == x) &l).
+    let proof r := Setoid.Decidable.reflection &b &a.
+    divide et impera.
+    + intro c.
+      modus aequans &o, &c |- d.
+      match &d with | e | f end.
+      * ipso ((modus aequans &r, &e) \disj _).
+      * ipso (_ \disj &f).
+    + intro d.
+      match &d with | e | f end.
+      * ipso (modus aequans &o, ((modus aequans &r, &e) \disj _)).
+      * ipso (modus aequans &o, (_ \disj &f)).
+Qed.
+
+(* List.Law.distinct.insertion.distinctness *)
+Theorem distinctness
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (a : A) (l : List A),
+      test.distinct l = true -> test.distinct (distinct.insert a l) = true.
+Proof.
+  intros A R D a l d.
+  simpl distinct.insert in |- *.
+  match (test.any (fun (x : &A) . &a == x) &l) with | true | false end |- h.
+  - ipso &d.
+  - lemma step
+      : test.distinct (&a :: &l)
+        = \not (test.any (fun (x : &A) . &a == x) &l) \and test.distinct &l.
+    {
+      quod idem est.
+    }
+    leibniz &step, &h, &d in |- *.
+    quod idem est.
+Qed.
+
+End insertion. (* List.Law.distinct.insertion *)
+
+Module filtering. (* List.Law.distinct.filtering *)
+
+(* List.Law.distinct.filtering.distinctness *)
+Theorem distinctness
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (p : A -> Bool) (l : List A),
+      test.distinct l = true -> test.distinct (filter p l) = true.
+Proof.
+  intros A R D p l.
+  match &l with | Nil | Cons a (l' by IH) end per List.induction.
+  - intro d.
+    ipso &d.
+  - intro d.
+    let proof d'
+      : (\not (test.any (fun (b : &A) . &a == b) &l') \and test.distinct &l') = true
+      := &d.
+    modus aequans (Bool.Law.AND.truth.specification _ _), &d' |- parts.
+    match &parts with | n dl end.
+    match (Bool.Law.dichotomy (&p &a)) with | e | e end.
+    + lemma unfolding : filter &p (&a :: &l') = &a :: filter &p &l'.
+      {
+        simpl filter in |- *.
+        leibniz &e in |- *.
+        quod idem est.
+      }
+      leibniz &unfolding in |- *.
+      lemma step
+        : test.distinct (&a :: filter &p &l')
+          = \not (test.any (fun (b : &A) . &a == b) (filter &p &l'))
+            \and test.distinct (filter &p &l').
+      {
+        quod idem est.
+      }
+      leibniz &step in |- *.
+      lemma absent : test.any (fun (b : &A) . &a == b) (filter &p &l') = false.
+      {
+        match (test.any (fun (b : &A) . &a == b) (filter &p &l')) with | true | false end |- x.
+        - let proof y := filtering.any.monotonicity &p _ &l' &x.
+          leibniz &y in &n.
+          ex &n quodlibet.
+        - quod idem est.
+      }
+      leibniz &absent, (&IH &dl) in |- *.
+      quod idem est.
+    + lemma unfolding : filter &p (&a :: &l') = filter &p &l'.
+      {
+        simpl filter in |- *.
+        leibniz &e in |- *.
+        quod idem est.
+      }
+      leibniz &unfolding in |- *.
+      ipso (&IH &dl).
+Qed.
+
+(* Filtering by a test that gives related values the same answer keeps what passes it. *)
+(* List.Law.distinct.filtering.membership *)
+Theorem membership
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (p : A -> Bool) (b : A)
+      (l : List A),
+      (forall (x : A) (y : A), R x y -> p x = p y) ->
+      test.any (fun (x : A) . b == x) (filter p l) = true
+      <-> test.any (fun (x : A) . b == x) l = true /\ p b = true.
+Proof.
+  intros A R D p b l respectful.
+  match &l with | Nil | Cons a (l' by IH) end per List.induction.
+  - divide et impera.
+    + quod est absurdum.
+    + intro h.
+      match &h with | f _ end.
+      ex &f quodlibet.
+  - let proof o
+      := Bool.Law.OR.truth.specification (&b == &a) (test.any (fun (x : &A) . &b == x) &l').
+    let proof r := Setoid.Decidable.reflection &b &a.
+    simpl filter in |- *.
+    match (&p &a) with | true | false end |- e.
+    + simpl test.any in |- *.
+      let proof o'
+        := Bool.Law.OR.truth.specification (&b == &a)
+            (test.any (fun (x : &A) . &b == x) (filter &p &l')).
+      divide et impera.
+      * intro h.
+        modus aequans &o', &h |- d.
+        match &d with | ba | rest end.
+        --
+          let proof pb := trans (&respectful &b &a (modus aequans &r, &ba)), &e.
+          ipso ((modus aequans &o, (&ba \disj _)) \conj &pb).
+        --
+          modus aequans &IH, &rest |- both.
+          match &both with | c pb end.
+          ipso ((modus aequans &o, (_ \disj &c)) \conj &pb).
+      * intro h.
+        match &h with | c pb end.
+        modus aequans &o, &c |- d.
+        match &d with | ba | rest end.
+        -- ipso (modus aequans &o', (&ba \disj _)).
+        -- ipso (modus aequans &o', (_ \disj (modus aequans &IH, (&rest \conj &pb)))).
+    + divide et impera.
+      * intro h.
+        modus aequans &IH, &h |- both.
+        match &both with | c pb end.
+        simpl test.any in |- *.
+        ipso ((modus aequans &o, (_ \disj &c)) \conj &pb).
+      * intro h.
+        match &h with | c pb end.
+        simpl test.any in &c.
+        modus aequans &o, &c |- d.
+        match &d with | ba | rest end.
+        --
+          let proof same := &respectful &b &a (modus aequans &r, &ba).
+          leibniz &same, &e in &pb.
+          ex &pb quodlibet.
+        -- ipso (modus aequans &IH, (&rest \conj &pb)).
+Qed.
+
+End filtering. (* List.Law.distinct.filtering *)
+
+End distinct. (* List.Law.distinct *)
 
 (* The laws of [range] and of the operations in the module [range], under a
  * noun of their own since [range] names that module.

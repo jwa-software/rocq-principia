@@ -3526,44 +3526,13 @@ Proof.
           leibniz <- (&h &k) in &f.
           ipso (modus aequans &r1, &f).
       }
-      lemma irreflexive
-        : forall (p : Product &K &V),
-            ((\pi_1 p) \less_than (\pi_1 p)) = false.
-      {
-        intro p.
-        lemma le : Closure.Reflexive &lt (\pi_1 p) (\pi_1 p).
-        {
-          simpl Closure.Reflexive in |- *.
-          ipso ((Identity.reflexivity (\pi_1 p)) \disj _).
-        }
-        let proof facto
-          := modus aequans
-              (Ordered.Law.order.strict.refutation (\pi_1 p) (\pi_1 p)), &le.
-        ipso facto.
-      }
-      lemma transitive
-        : forall (p : Product &K &V) (q : Product &K &V) (s : Product &K &V),
-            ((\pi_1 p) \less_than (\pi_1 q)) = true ->
-            ((\pi_1 q) \less_than (\pi_1 s)) = true ->
-            ((\pi_1 p) \less_than (\pi_1 s)) = true.
-      {
-        intros p q s pq qs.
-        let proof pq'
-          := modus aequans (Ordered.reflection (\pi_1 p) (\pi_1 q)), &pq.
-        let proof qs'
-          := modus aequans (Ordered.reflection (\pi_1 q) (\pi_1 s)), &qs.
-        let proof facto
-          := modus aequans
-              (Ordered.reflection (\pi_1 p) (\pi_1 s)),
-              (Ordered.transitivity (\pi_1 p) (\pi_1 q) (\pi_1 s)
-                &pq' &qs').
-        ipso facto.
-      }
       let proof facto
         := List.Law.sortedness.uniqueness
             (fun (p : Product &K &V) (q : Product &K &V) .
               ((\pi_1 p) \less_than (\pi_1 q)))
-            &irreflexive &transitive
+            (fun (p : Product &K &V) . Ordered.Law.order.strict.irreflexivity (\pi_1 p))
+            (fun (p : Product &K &V) (q : Product &K &V) (s : Product &K &V) .
+              Ordered.Law.order.strict.transitivity (\pi_1 p) (\pi_1 q) (\pi_1 s))
             (convert.into.list &m1) (convert.into.list &m2)
             (conversion.order &m1) (conversion.order &m2)
             &same.

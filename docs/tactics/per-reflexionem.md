@@ -245,7 +245,7 @@ With a law named, the first three errors are the same.
 - **A test on a variable does not compute.** For `Nat0.Prime n` with `n` a variable, the test stays as it is. Give `n` its values first, by `match`.
 - **The goal is one statement, or one statement under one `~`.** The tactic does not take `Nat0.Prime 5 /\ Nat0.Prime 7` or `~ ~ Nat0.Prime 5` apart. For both the message is `per reflexionem: no registered law reflects the goal`.
 - **Some goals have two registered laws.** `Sized.cardinality ([] : List Nat0)%list = 0%nat0_fast` has `Sized.Law.emptiness.reflection` and `Comparable.Law.equality.reflection`, since a size is a number and numbers have an instance of `Comparable`. `per reflexionem Sized.Law.emptiness.reflection.` closes it. The same holds for its negation.
-- **Some laws are used only by name.** The tactic finds a registered law by the head of its right side. The right side of `Ordered.reflection` is `lt m n`, and `lt` is a variable. The right sides of `Multiset.Sorted.Law.inclusion.reflection` and `Menge.Sorted.Law.inclusion.reflection` begin with `forall`.
+- **Some laws are used only by name.** The tactic finds a registered law by the head of its right side. The right side of `Ordered.reflection` is `lt m n`, and `lt` is a variable. The right sides of `Multiset.Sorted.Law.inclusion.reflection` and `Menge.Ordered.Law.inclusion.reflection` begin with `forall`.
 - **A registered law is found by the name that the goal is written with.** With `Definition Dozens (n : Nat0) : Prop := Nat0.Divides 12%n0 n.`, the goal `Dozens 144` has no registered law. `per reflexionem Nat0.Law.divisibility.reflection.` closes it, and so does `simpl Dozens in |- *.` before `per reflexionem.`
 
 ---

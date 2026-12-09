@@ -182,48 +182,51 @@ let () =
   let e = Nat0.coq_Nat0_comparable in
   let o = Nat0.coq_Nat0_ordered in
   let s =
-    Menge.Sorted.insert
+    Menge.Ordered.insert
       e
       o
       (nat0 2)
-      (Menge.Sorted.insert
+      (Menge.Ordered.insert
          e
          o
          (nat0 3)
-         (Menge.Sorted.insert e o (nat0 1) (Menge.Sorted.empty e o)))
+         (Menge.Ordered.insert e o (nat0 1) (Menge.Ordered.empty e o)))
   in
   check
-    "Menge.Sorted.convert.into.list"
-    (ints (Menge.Sorted.Coq_convert.Coq_into.list e o s) = [ 1; 2; 3 ]);
-  check "Menge.Sorted.test.member" (Menge.Sorted.Coq_test.member e o (nat0 2) s);
+    "Menge.Ordered.convert.into.list"
+    (ints (Menge.Ordered.Coq_convert.Coq_into.list e o s) = [ 1; 2; 3 ]);
+  check "Menge.Ordered.test.member" (Menge.Ordered.Coq_test.member e o (nat0 2) s);
   check
-    "Menge.Sorted.test.member, absent"
-    (not (Menge.Sorted.Coq_test.member e o (nat0 4) s));
-  let t = Menge.Sorted.remove e o (nat0 2) s in
+    "Menge.Ordered.test.member, absent"
+    (not (Menge.Ordered.Coq_test.member e o (nat0 4) s));
+  let t = Menge.Ordered.remove e o (nat0 2) s in
   check
-    "Menge.Sorted.remove"
-    (ints (Menge.Sorted.Coq_convert.Coq_into.list e o t) = [ 1; 3 ]);
-  check "Menge.Sorted.size" (int_of_bin0 (Menge.Sorted.size e o t) = 2);
-  let u = Menge.Sorted.Coq_convert.Coq_from.list e o [ nat0 3; nat0 1; nat0 3; nat0 2 ] in
+    "Menge.Ordered.remove"
+    (ints (Menge.Ordered.Coq_convert.Coq_into.list e o t) = [ 1; 3 ]);
+  check "Menge.Ordered.size" (int_of_bin0 (Menge.Ordered.size e o t) = 2);
+  let u =
+    Menge.Ordered.Coq_convert.Coq_from.list e o [ nat0 3; nat0 1; nat0 3; nat0 2 ]
+  in
   check
-    "Menge.Sorted.convert.from.list"
-    (ints (Menge.Sorted.Coq_convert.Coq_into.list e o u) = [ 1; 2; 3 ]);
-  check "Menge.Sorted.fold" (int_of_nat0 (Menge.Sorted.fold e o Nat0.add (nat0 0) u) = 6);
-  let v = Menge.Sorted.Coq_convert.Coq_from.list e o [ nat0 3; nat0 4 ] in
+    "Menge.Ordered.convert.from.list"
+    (ints (Menge.Ordered.Coq_convert.Coq_into.list e o u) = [ 1; 2; 3 ]);
+  check "Menge.Ordered.fold" (int_of_nat0 (Menge.Ordered.fold e o Nat0.add (nat0 0) u) = 6);
+  let v = Menge.Ordered.Coq_convert.Coq_from.list e o [ nat0 3; nat0 4 ] in
   check
-    "Menge.Sorted.union"
-    (ints (Menge.Sorted.Coq_convert.Coq_into.list e o (Menge.Sorted.union e o u v))
+    "Menge.Ordered.union"
+    (ints (Menge.Ordered.Coq_convert.Coq_into.list e o (Menge.Ordered.union e o u v))
      = [ 1; 2; 3; 4 ]);
   check
-    "Menge.Sorted.intersection"
-    (ints (Menge.Sorted.Coq_convert.Coq_into.list e o (Menge.Sorted.intersection e o u v))
+    "Menge.Ordered.intersection"
+    (ints
+       (Menge.Ordered.Coq_convert.Coq_into.list e o (Menge.Ordered.intersection e o u v))
      = [ 3 ]);
   check
-    "Menge.Sorted.difference"
-    (ints (Menge.Sorted.Coq_convert.Coq_into.list e o (Menge.Sorted.difference e o u v))
+    "Menge.Ordered.difference"
+    (ints (Menge.Ordered.Coq_convert.Coq_into.list e o (Menge.Ordered.difference e o u v))
      = [ 1; 2 ]);
-  check "Menge.Sorted.test.included" (Menge.Sorted.Coq_test.included e o t u);
-  check "Menge.Sorted.test.included, not" (not (Menge.Sorted.Coq_test.included e o v u));
+  check "Menge.Ordered.test.included" (Menge.Ordered.Coq_test.included e o t u);
+  check "Menge.Ordered.test.included, not" (not (Menge.Ordered.Coq_test.included e o v u));
   let m =
     Map.Sorted.insert
       e

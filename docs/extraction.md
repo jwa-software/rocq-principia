@@ -24,9 +24,9 @@ A definition proved correct in Rocq can be run outside it. Rocq's extraction tur
 
 ## What the output looks like
 
-- **Each type keeps its module.** `Menge.Sorted.insert` is `Principia.Menge.Sorted.insert`.
+- **Each type keeps its module.** `Menge.Ordered.insert` is `Principia.Menge.Ordered.insert`.
 - **Some names take a prefix.** The extractor escapes a name that OCaml reserves, or that would clash, with `coq_` or `Coq_`: `Bool.and` is `Principia.Bool.coq_and`, and a type `T` is `coq_T`. A lowercase module takes `Coq_` too, since an OCaml module is capitalized: `U8.convert.into.nat0.fast` is `Principia.U8.Coq_convert.Coq_into.Coq_nat0.fast`.
-- **Proofs disappear.** `Menge.Sorted` holds a tree and a proof that the tree is valid; in OCaml it is the tree alone, and `Menge.Sorted.insert` takes `compare`, the element and the set, the `Ordered` instance gone.
+- **Proofs disappear.** `Menge.Ordered` holds a tree and a proof that the tree is canonical; in OCaml it is the tree alone, and `Menge.Ordered.insert` takes the element type's `Comparable` and `Ordered` instances, the element and the set, the relation `lt` gone.
 - **A descent becomes plain recursion.** A function defined by well-founded recursion extracts to a `let rec`, the proof of accessibility gone.
 - **A case that a proof ruled out becomes `assert false`.** A division by a number proved nonzero has a zero branch that cannot run, and it extracts so.
 - **The numbers keep their own form.** The unary types are written for proofs, so `1000` as a `Nat` is a chain of a thousand constructors, and arithmetic on large values is slow. Code that needs speed computes on the binary types, such as `Nat0.Fast` and `Bin.Signed`.
@@ -67,4 +67,4 @@ A definition proved correct in Rocq can be run outside it. Rocq's extraction tur
 
 ---
 
-*Last revision: 2026-12-08*
+*Last revision: 2026-12-09*

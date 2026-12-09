@@ -51,7 +51,7 @@ Definition asymmetry_of_strings
 
 ## Order.Pre
 
-- **The problem.** Two values can each be below the other and still be two values. `Menge.Sorted.intersection s t` and `Menge.Sorted.intersection t s` hold the same elements, so each is included in the other, but they may be two trees. Inclusion is reflexive and transitive, and not antisymmetric.
+- **The problem.** Two values can each be below the other and still be two values. `Menge.Predicate.intersection s t` and `Menge.Predicate.intersection t s` hold the same members, so each is included in the other, but they are two functions. Inclusion is reflexive and transitive, and not antisymmetric.
 - **The class.** `Order.Pre R` holds `Reflexive R` and `Transitive R`. Every `Order.Partial` holds one, and so does every [lattice](lattice.md), whose order is a preorder.
 - **What it does not say.** That two values each below the other are equal; that is `Order.Partial`.
 
@@ -116,7 +116,7 @@ Definition asymmetry_of_strings
 - **What an instance gives.** The `<=` of the type, which is `Closure.Reflexive lt`; the tests built once on `less_than` for every ordered type: `Ordered.less_than_or_equal_to`, `Ordered.greater_than`, `Ordered.greater_than_or_equal_to`, and `Ordered.compare`, which answers `Comparison.Less`, `Comparison.Equal` or `Comparison.Greater` from `==` and `less_than`; and the `Ordered.min` and the `Ordered.max` of two values.
 - **In a proof.** A computed answer becomes a proposition through the laws: `Ordered.reflection 3 5` states `(3 \less_than 5) = true <-> 3 < 5`, and the left side holds by computation. `Ordered.Law.order.reflection` does the same for `less_than_or_equal_to` and `<=`.
 - **Written as operations.** For every ordered type, `m <=> n` is `Ordered.compare m n`; `m \less_than n`, `m \less_than_or_equal_to n`, `m \greater_than n` and `m \greater_than_or_equal_to n` are the four tests, words because `<` and `<=` are the propositions; and `\max l m n` and `\min l m n` take the greatest and the least of two or more values. Each operation by itself is in parentheses, `(<=>)`, `(\less_than)`, `(\max)`. Rocq prints them so, and outside `Ordered.v` they are written only so: `(2 <=> 3)%n0` is `Comparison.Less`, `(\max 4 9 2)%n0` is `9%n0`.
-- **What it does not say.** Anything of an order that is not total: `Nat0.Divides` has no `Ordered` instance, since `2` and `3` do not compare. And a type built from others is ordered only through theirs: a list is ordered where its elements are, and the sorted containers, such as `Menge.Sorted`, have no order.
+- **What it does not say.** Anything of an order that is not total: `Nat0.Divides` has no `Ordered` instance, since `2` and `3` do not compare. And a type built from others is ordered only through theirs: a list is ordered where its elements are, and so is `Menge.Ordered`, as the list of its elements; the other sorted containers, such as `Map.Sorted`, have no order.
 
 ---
 
