@@ -3938,6 +3938,19 @@ Proof.
           (Fast.convert.into.nat0 &m) (Fast.convert.into.nat0 &n) &e).
 Qed.
 
+(* [Nat0.Law.conjunction.folding], moved into [Fast]. *)
+(* Nat0.Fast.Law.conjunction.folding *)
+Theorem folding
+  : forall (k : Nat.Fast) (d : Nat.Fast) (n : Fast),
+      (+ d) + (+ Nat.Fast.Unity) = + (Nat.Fast.power 10%nat_fast k)
+      -> n %. d = ((n && (+ d)) + shift.right n (+ k)) %. d.
+Proof.
+  intros k d n e.
+  mutatis mutandis in &e |- *.
+  ipso (Nat0.Law.conjunction.folding (Nat.Fast.convert.into.nat &k) (Nat.Fast.convert.into.nat &d)
+          (Fast.convert.into.nat0 &n) &e).
+Qed.
+
 End conjunction. (* Nat0.Fast.Law.conjunction *)
 
 Module disjunction. (* Nat0.Fast.Law.disjunction *)

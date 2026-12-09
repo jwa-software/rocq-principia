@@ -6584,6 +6584,55 @@ Proof.
   ipso (remainder.characterization &k &n).
 Qed.
 
+(* Since [2^k] is one more than [d], [n] is [(n /. 2^k) * d] plus its bits
+ * above the [k] lowest, shifted down, plus those [k] bits: modulo [d] the
+ * first term vanishes, so a remainder by a Mersenne number may be taken of a
+ * number about [k] bits shorter.
+ *)
+(* Nat0.Law.conjunction.folding *)
+Theorem folding
+  : forall (k : Nat) (d : Nat) (n : Nat0),
+      (+ d) + (+ Nat.One) = + (two ^ k)%n
+      -> n %. d = ((n && (+ d)) + shift.right n (+ k)) %. d.
+Proof.
+  intros k d n e.
+  leibniz (remainder &k (+ &d) &n &e) in |- *.
+  simpl shift.right in |- *.
+  let proof r := division.dividend.reconstruction &n (two ^ &k)%n.
+  leibniz <- &e in &r.
+  leibniz (multiplication.left.distributivity.over.addition (&n /. (two ^ &k)%n) (+ &d) (+ Nat.One)),
+    (multiplication.right.identity (&n /. (two ^ &k)%n)) in &r.
+  lemma multiple : ((&n /. (two ^ &k)%n) * (+ &d)) %. &d = 0.
+  {
+    lemma divides : Divides (+ &d) ((&n /. (two ^ &k)%n) * (+ &d)).
+    {
+      simpl Divides in |- *.
+      exists (&n /. (two ^ &k)%n).
+      ipso (multiplication.commutativity (+ &d) (&n /. (two ^ &k)%n)).
+    }
+    modus aequans (divisibility.remainder ((&n /. (two ^ &k)%n) * (+ &d)) &d), &divides |- m.
+    ipso &m.
+  }
+  lemma swap
+    : ((&n /. (two ^ &k)%n) * (+ &d) + (&n /. (two ^ &k)%n)) + (&n %. (two ^ &k)%n)
+      = ((&n %. (two ^ &k)%n) + (&n /. (two ^ &k)%n)) + (&n /. (two ^ &k)%n) * (+ &d).
+  {
+    leibniz
+      (addition.associativity ((&n /. (two ^ &k)%n) * (+ &d)) (&n /. (two ^ &k)%n)
+         (&n %. (two ^ &k)%n)),
+      (addition.commutativity ((&n /. (two ^ &k)%n) * (+ &d))
+         ((&n /. (two ^ &k)%n) + (&n %. (two ^ &k)%n))),
+      (addition.commutativity (&n /. (two ^ &k)%n) (&n %. (two ^ &k)%n))
+      in |- *.
+    quod idem est.
+  }
+  let proof v
+    := modulo.sum.right.invariance ((&n %. (two ^ &k)%n) + (&n /. (two ^ &k)%n))
+         ((&n /. (two ^ &k)%n) * (+ &d)) &d &multiple.
+  leibniz <- &swap, &r in &v.
+  ipso &v.
+Qed.
+
 End conjunction. (* Nat0.Law.conjunction *)
 
 Module disjunction. (* Nat0.Law.disjunction *)
