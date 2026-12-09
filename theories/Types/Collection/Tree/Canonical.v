@@ -1,0 +1,830 @@
+(* SPDX-FileCopyrightText: Junzhe Wang <research@junzhewang.de>
+ * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+ *)
+
+From Principia Require Import Core.All.
+From Principia Require Import Tactic.EX_FALSO_QUODLIBET.
+From Principia Require Import Types.Base.Bool.
+From Principia Require Import Types.Collection.List.
+From Principia Require Import Types.Collection.Tree.
+From Principia Require Import Types.Collection.Tree.Bst.
+From Principia Require Import Types.Former.Assert.
+From Principia Require Import Types.Former.Product.
+From Principia Require Import Types.Number.Nat0.
+From Principia Require Import Types.Number.Nat0.Fast.
+From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Container.
+From Principia Require Import Types.Typeclass.Hash.
+From Principia Require Import Types.Typeclass.Hasher.
+From Principia Require Import Types.Typeclass.Iterable.
+From Principia Require Import Types.Typeclass.Iterator.
+From Principia Require Import Types.Typeclass.Ordered.
+From Principia Require Import Types.Typeclass.Sized.
+
+Local Unset Elimination Schemes.
+
+Module Tree. (* Tree *)
+
+(* A canonical tree is a search tree whose shape its elements alone fix: the
+ * lower middle element at the root, the smaller ones in the left subtree and
+ * the greater ones in the right, each subtree built the same way. Two values
+ * with the same elements are therefore equal.
+ *)
+Module Canonical. (* Tree.Canonical *)
+
+Local Open Scope principia_nat0_fast_scope.
+Local Open Scope principia_list_scope.
+
+(* The constructor asserts [canonical], which reads [build] and [fill], so
+ * the three stand before the [Inductive], and [test] takes [canonical] by
+ * abbreviation.
+ *)
+
+(* The canonical shape of [n] places, filled from left to right with the
+ * first [n] elements of [l], beside the elements left over. The root is the
+ * lower middle of the [n]: the left subtree takes the smaller half of the
+ * others, the right subtree the larger. [fuel] bounds the recursion, one
+ * level per element, and suffices where [n] is at most its length.
+ *)
+(* Tree.Canonical.fill *)
+(* [forall {A : Type}, List A -> Nat0.Fast -> List A -> Tree.Binary A \Product List A] *)
+Fixpoint fill {A : Type} (fuel : List A) (n : Nat0.Fast) (l : List A)
+  : Tree.Binary A \Product List A :=
+  match fuel with
+  | []         => Tree.Binary.Leaf \product l
+  | _ :: fuel' =>
+      match n with
+      | Nat0.Fast.Zero       => Tree.Binary.Leaf \product l
+      | Nat0.Fast.Positive _ =>
+          match fill fuel' (Nat0.Fast.halve (Nat0.Fast.sub.saturating n 1)) l with
+          | left \product rest =>
+              match rest with
+              | []         => left \product []
+              | a :: rest' =>
+                  match fill fuel' (Nat0.Fast.halve n) rest' with
+                  | right \product rest'' => (Tree.Binary.Node left a right) \product rest''
+                  end
+              end
+          end
+      end
+  end.
+
+(* The tree that lists the elements of [l] in their order, each root the
+ * lower middle of its subtree; it is canonical where [l] is sorted.
+ *)
+(* Tree.Canonical.build *)
+(* [forall {A : Type}, List A -> Tree.Binary A] *)
+Definition build := fun {A : Type} (l : List A) . \pi_1 (fill l (List.length l) l).
+
+(* Whether [t] is ordered and is the tree [build] makes of its elements. *)
+(* Tree.Canonical.canonical *)
+(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
+ *    Ordered lt -> Tree.Binary A -> Bool]
+ *)
+Definition canonical
+  := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+      (t : Tree.Binary A) .
+  (Tree.Bst.test.ordered t) \and (t == build (Tree.Binary.convert.into.list t)).
+
+(* The proof is a [Bool] check under [Assert], whose proofs are all equal,
+ * so two values with the same tree are the same value.
+ *)
+(* Tree.Canonical.T *)
+Inductive T (A : Type) {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} : Type :=
+  | introduction : forall (t : Tree.Binary A), Assert (canonical t) -> T A.
+
+Arguments introduction {A} {E} {lt} {O} t p.
+
+Abbreviation Canonical := T.
+
+Module convert. (* Tree.Canonical.convert *)
+
+Module into. (* Tree.Canonical.convert.into *)
+
+(* The tree inside. *)
+(* Tree.Canonical.convert.into.tree *)
+(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
+ *    Ordered lt -> Canonical A -> Tree.Binary A]
+ *)
+Definition tree
+  := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+      (t : Canonical A) .
+  match t with
+  | Tree.Canonical.introduction u _ => u
+  end.
+
+(* The elements in order. *)
+(* Tree.Canonical.convert.into.list *)
+(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
+ *    Ordered lt -> Canonical A -> List A]
+ *)
+Definition list
+  := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+      (t : Canonical A) .
+  Tree.Binary.convert.into.list (convert.into.tree t).
+
+End into. (* Tree.Canonical.convert.into *)
+
+End convert. (* Tree.Canonical.convert *)
+
+Module test. (* Tree.Canonical.test *)
+
+(* Tree.Canonical.test.canonical *)
+(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
+ *    Ordered lt -> Tree.Binary A -> Bool]
+ *)
+Abbreviation canonical := Tree.Canonical.canonical.
+
+(* The search of [Tree.Bst.test.member] on the tree inside, which follows
+ * one path from the root.
+ *)
+(* Tree.Canonical.test.member *)
+(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
+ *    Ordered lt -> A -> Canonical A -> Bool]
+ *)
+Definition member
+  := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (a : A)
+      (t : Canonical A) .
+  Tree.Bst.test.member a (convert.into.tree t).
+
+End test. (* Tree.Canonical.test *)
+
+(* Whether [s] and [t] hold the same tree, which is whether they hold the
+ * same elements.
+ *)
+(* Tree.Canonical.equal_to *)
+(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
+ *    Ordered lt -> Canonical A -> Canonical A -> Bool]
+ *)
+Definition equal_to
+  := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+      (s : Canonical A) (t : Canonical A) .
+  (convert.into.tree s) == (convert.into.tree t).
+
+(* [a] is an element of [t]. *)
+(* Tree.Canonical.Contains *)
+(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
+ *    Ordered lt -> A -> Canonical A -> Prop]
+ *)
+Definition Contains
+  := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (a : A)
+      (t : Canonical A) .
+  Tree.Binary.Contains a (convert.into.tree t).
+
+(* The number of elements. *)
+(* Tree.Canonical.size *)
+(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
+ *    Ordered lt -> Canonical A -> Nat0.Fast]
+ *)
+Definition size
+  := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+      (t : Canonical A) .
+  Tree.Binary.size (convert.into.tree t).
+
+Module hash. (* Tree.Canonical.hash *)
+
+(* A value is read as its tree. *)
+(* Tree.Canonical.hash.absorb *)
+(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
+ *    Ordered lt -> forall {S : Type} {Code : Type},
+ *    Hasher S Code -> Hash A -> Canonical A -> S -> S]
+ *)
+Definition absorb
+  := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+      {S : Type} {Code : Type} {H : Hasher S Code} {X : Hash A} (t : Canonical A) .
+  Hash.absorb (convert.into.tree t).
+
+End hash. (* Tree.Canonical.hash *)
+
+Module Law. (* Tree.Canonical.Law *)
+
+(* Tree.Canonical.Law.halving_partition *)
+Local Lemma halving_partition
+  : forall (n : Nat0.Fast),
+      ~ (n = 0) -> ++ (Nat0.Fast.halve (Nat0.Fast.sub.saturating n 1) + Nat0.Fast.halve n) = n.
+Proof.
+  intros n h.
+  mutatis mutandis in &h |- *.
+  lemma facto
+    : forall (m : Nat0),
+        ~ (m = 0%n0) -> (++ (Nat0.halve (Nat0.sub.saturating m 1) + Nat0.halve m) = m)%n0.
+  {
+    intros m z.
+    match &m : Nat0 with | Zero | Positive q end.
+    - ex (&z (refl 0%n0)) quodlibet.
+    - let proof one
+        : (1 <= q)%n0
+        := Nat0.Law.order.succession 0%n0 q (Nat0.Law.positive.order.positivity &q).
+      let proof e := Nat0.Law.subtraction.saturating.specification &one.
+      leibniz <- (Nat0.Law.incrementation.specification (Nat0.sub.saturating q 1)) in &e.
+      let m := Nat0.sub.saturating q 1 in &e |- *.
+      leibniz <- &e in |- *.
+      leibniz (Nat0.Law.halving.partition &m) in |- *.
+      quod idem est.
+  }
+  ipso (&facto (Nat0.Fast.convert.into.nat0 &n) &h).
+Qed.
+
+(* Tree.Canonical.Law.summand_bounds *)
+Local Lemma summand_bounds
+  : forall (k : Nat0.Fast) (j : Nat0.Fast) (n : Nat0.Fast) (f : Nat0.Fast) (l : Nat0.Fast),
+      ++ (k + j) = n -> n <= ++ f -> n <= l -> k <= f /\ j <= f /\ k <= l.
+Proof.
+  lemma facto
+    : forall (k : Nat0) (j : Nat0) (n : Nat0) (f : Nat0) (l : Nat0),
+        (++ (k + j) = n -> n <= ++ f -> n <= l -> k <= f /\ j <= f /\ k <= l)%n0.
+  {
+    intros k j n f l e hf hl.
+    let proof below := Nat0.Law.incrementation.order.extensivity (&k + &j)%n0.
+    leibniz &e in &below.
+    let proof within := Closure.Reflexive.Law.right.absorption &below &hf.
+    leibniz (Nat0.Law.incrementation.specification &f),
+            (Nat0.Law.addition.commutativity 1%n0 &f) in &within.
+    modus aequans (Nat0.Law.order.discreteness (&k + &j)%n0 &f), &within |- sum.
+    let proof left := Nat0.Law.addition.right.order.extensivity &j &k.
+    leibniz (Nat0.Law.addition.commutativity &j &k) in &left.
+    let proof right := Nat0.Law.addition.right.order.extensivity &k &j.
+    let proof kn
+      := Closure.Reflexive.Law.inclusion &k &n (Closure.Reflexive.Law.left.absorption &left &below).
+    let proof kl := Closure.Reflexive.Law.transitivity &k &n &l &kn &hl.
+    let proof kf := Closure.Reflexive.Law.transitivity &k (&k + &j)%n0 &f &left &sum.
+    let proof jf := Closure.Reflexive.Law.transitivity &j (&k + &j)%n0 &f &right &sum.
+    ipso (&kf \conj &jf \conj &kl).
+  }
+  intros k j n f l e hf hl.
+  mutatis mutandis in &e, &hf, &hl.
+  let proof bounds := &facto _ _ _ _ _ &e &hf &hl.
+  match &bounds with | kf rest end.
+  match &rest with | jf kl end.
+  divide et impera.
+  - mutatis mutandis in |- *.
+    ipso &kf.
+  - divide et impera.
+    + mutatis mutandis in |- *.
+      ipso &jf.
+    + mutatis mutandis in |- *.
+      ipso &kl.
+Qed.
+
+(* Tree.Canonical.Law.remainder_bound *)
+Local Lemma remainder_bound
+  : forall (k : Nat0.Fast) (j : Nat0.Fast) (n : Nat0.Fast) (l : Nat0.Fast) (r : Nat0.Fast),
+      ++ (k + j) = n -> n <= l -> l = k + r -> ++ j <= r.
+Proof.
+  lemma facto
+    : forall (k : Nat0) (j : Nat0) (n : Nat0) (l : Nat0) (r : Nat0),
+        (++ (k + j) = n -> n <= l -> l = k + r -> ++ j <= r)%n0.
+  {
+    intros k j n l r e hl d.
+    leibniz <- &e, &d in &hl.
+    leibniz (Nat0.Law.incrementation.specification (&k + &j)%n0),
+            (Nat0.Law.addition.left.commutativity 1%n0 &k &j),
+            <- (Nat0.Law.incrementation.specification &j) in &hl.
+    ipso (Nat0.Law.addition.order.cancellation &k (++ &j)%n0 &r &hl).
+  }
+  intros k j n l r e hl d.
+  mutatis mutandis in &e, &hl, &d |- *.
+  ipso (&facto _ _ _ _ _ &e &hl &d).
+Qed.
+
+(* Tree.Canonical.Law.bottom_uniqueness *)
+Local Lemma bottom_uniqueness : forall (n : Nat0.Fast), n <= 0 -> n = 0.
+Proof.
+  intros n h.
+  mutatis mutandis in &h |- *.
+  ipso (Closure.Reflexive.Law.antisymmetry _ 0%n0 &h (Nat0.Law.order.bottom _)).
+Qed.
+
+(* Tree.Canonical.Law.increment_absence *)
+Local Lemma increment_absence : forall (n : Nat0.Fast), ~ (++ n = 0).
+Proof.
+  intro n.
+  simpl (~ _) in |- *.
+  intro e.
+  mutatis mutandis in &e.
+  let proof positive := Nat0.Law.incrementation.order.positivity (Nat0.Fast.convert.into.nat0 &n).
+  leibniz &e in &positive.
+  ex (Nat0.Law.order.strict.irreflexivity 0%n0 &positive) quodlibet.
+Qed.
+
+(* Tree.Canonical.Law.increment_bottom *)
+Local Lemma increment_bottom : forall (n : Nat0.Fast), ~ (++ n <= 0).
+Proof.
+  intro n.
+  simpl (~ _) in |- *.
+  intro h.
+  mutatis mutandis in &h.
+  let proof positive := Nat0.Law.incrementation.order.positivity (Nat0.Fast.convert.into.nat0 &n).
+  let proof falso := Closure.Reflexive.Law.right.absorption &positive &h.
+  ex (Nat0.Law.order.strict.irreflexivity 0%n0 &falso) quodlibet.
+Qed.
+
+(* Tree.Canonical.Law.increment_cancellation *)
+Local Lemma increment_cancellation : forall (m : Nat0.Fast) (n : Nat0.Fast), ++ m <= ++ n -> m <= n.
+Proof.
+  intros m n h.
+  mutatis mutandis in &h |- *.
+  leibniz (Nat0.Law.incrementation.specification (Nat0.Fast.convert.into.nat0 &m)),
+          (Nat0.Law.incrementation.specification (Nat0.Fast.convert.into.nat0 &n)) in &h.
+  ipso (Nat0.Law.addition.order.cancellation 1%n0 _ _ &h).
+Qed.
+
+(* Tree.Canonical.Law.addition_vanishing *)
+Local Lemma addition_vanishing : forall (m : Nat0.Fast) (n : Nat0.Fast), m = m + n -> n = 0.
+Proof.
+  intros m n e.
+  mutatis mutandis in &e |- *.
+  trans (Nat0.Law.addition.right.identity (Nat0.Fast.convert.into.nat0 &m)), &e |- e'.
+  ipso (symm (Nat0.Law.addition.left.cancellation &e')).
+Qed.
+
+(* Tree.Canonical.Law.halving_boundedness *)
+Local Lemma halving_boundedness
+  : forall (n : Nat0.Fast), Nat0.Fast.halve n + Nat0.Fast.halve n <= n.
+Proof.
+  intro n.
+  mutatis mutandis in |- *.
+  ipso (Nat0.Law.halving.doubling.boundedness _).
+Qed.
+
+(* Tree.Canonical.Law.halving_predecessor *)
+Local Lemma halving_predecessor
+  : forall (n : Nat0.Fast),
+      Nat0.Fast.halve (Nat0.Fast.sub.saturating n 1)
+      + Nat0.Fast.halve (Nat0.Fast.sub.saturating n 1) <= n.
+Proof.
+  lemma facto : forall (m : Nat0), (Nat0.sub.saturating m 1 <= m)%n0.
+  {
+    intro m.
+    match &m : Nat0 with | Zero | Positive q end.
+    - ipso (Closure.Reflexive.Law.reflexivity 0%n0).
+    - let proof one
+        : (1 <= q)%n0
+        := Nat0.Law.order.succession 0%n0 q (Nat0.Law.positive.order.positivity &q).
+      let proof e := Nat0.Law.subtraction.saturating.specification &one.
+      let proof grow := Nat0.Law.addition.right.order.extensivity 1%n0 (Nat0.sub.saturating q 1).
+      leibniz &e in &grow.
+      ipso &grow.
+  }
+  intro n.
+  mutatis mutandis in |- *.
+  let m := Nat0.sub.saturating (Nat0.Fast.convert.into.nat0 &n) 1 in |- *.
+  let proof facto
+    := Closure.Reflexive.Law.transitivity _ &m _
+        (Nat0.Law.halving.doubling.boundedness &m) (&facto (Nat0.Fast.convert.into.nat0 &n)).
+  ipso facto.
+Qed.
+
+(* Tree.Canonical.Law.power_doubling *)
+Local Lemma power_doubling
+  : forall (n : Nat0.Fast) (x : Nat0.Fast) (h : Nat0.Fast),
+      ~ (n = 0) -> x + x <= n -> (h = 0 \/ 2%nat0_fast_decimal ^ h <= x + x) -> 2%nat0_fast_decimal ^ (++ h) <= n + n.
+Proof.
+  lemma facto
+    : forall (n : Nat0) (h : Nat0),
+        ~ (n = 0%n0) -> (h = 0 \/ 2 ^ h <= n)%n0 -> (2 ^ (++ h) <= n + n)%n0.
+  {
+    intros n h z c.
+    lemma one : (1 <= n)%n0.
+    {
+      match &n : Nat0 with | Zero | Positive q end.
+      - ex (&z (refl 0%n0)) quodlibet.
+      - ipso (Nat0.Law.order.succession 0%n0 q (Nat0.Law.positive.order.positivity &q)).
+    }
+    match &c with | e | b end.
+    - leibniz &e in |- *.
+      ipso (Nat0.Law.addition.order.accumulation _ _ _ _ &one &one).
+    - lemma twice : (2 ^ (++ h) = 2 ^ h + 2 ^ h)%n0.
+      {
+        leibniz (Nat0.Law.incrementation.specification &h),
+                (Nat0.Law.exponentiation.addition.homomorphism 2%n0 1%n0 &h) in |- *.
+        ipso (Nat0.Law.multiplication.left.doubling (2 ^ &h)%n0).
+      }
+      leibniz &twice in |- *.
+      ipso (Nat0.Law.addition.order.accumulation _ _ _ _ &b &b).
+  }
+  intros n x h z s c.
+  match &c with | e | b end.
+  - mutatis mutandis in &z, &e |- *.
+    ipso (&facto _ _ &z (&e \disj _)).
+  - mutatis mutandis in &z, &s, &b |- *.
+    let proof below := Closure.Reflexive.Law.transitivity _ _ _ &b &s.
+    ipso (&facto _ _ &z (_ \disj &below)).
+Qed.
+
+(* Tree.Canonical.Law.power_bound *)
+Local Lemma power_bound
+  : forall (n : Nat0.Fast) (h : Nat0.Fast), (h = 0 \/ 2%nat0_fast_decimal ^ h <= n + n) -> 2%nat0_fast_decimal ^ h <= 2%nat0_fast_decimal * n + 1.
+Proof.
+  lemma facto
+    : forall (n : Nat0) (h : Nat0), (h = 0 \/ 2 ^ h <= n + n -> 2 ^ h <= 2 * n + 1)%n0.
+  {
+    intros n h c.
+    let proof d : (2 * n = n + n)%n0 := Nat0.Law.multiplication.left.doubling &n.
+    leibniz &d in |- *.
+    match &c with | e | b end.
+    - leibniz &e in |- *.
+      ipso (Nat0.Law.addition.right.order.extensivity (&n + &n)%n0 1%n0).
+    - let proof grow := Nat0.Law.addition.right.order.extensivity 1%n0 (&n + &n)%n0.
+      leibniz (Nat0.Law.addition.commutativity 1%n0 (&n + &n)%n0) in &grow.
+      ipso (Closure.Reflexive.Law.transitivity _ _ _ &b &grow).
+  }
+  intros n h c.
+  match &c with | e | b end.
+  - mutatis mutandis in &e |- *.
+    ipso (&facto _ _ (&e \disj _)).
+  - mutatis mutandis in &b |- *.
+    ipso (&facto _ _ (_ \disj &b)).
+Qed.
+
+(* Tree.Canonical.Law.maximum_selection *)
+Local Lemma maximum_selection
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (a : A) (b : A),
+      \max a b = a \/ \max a b = b.
+Proof.
+  intros A E lt O a b.
+  match (Ordered.trichotomy &a &b) with | ab | rest end.
+  - let proof r
+      := modus aequans
+          (Ordered.Law.maximum.specification &b &a), (Closure.Reflexive.Law.inclusion &a &b &ab).
+    leibniz (Ordered.Law.maximum.commutativity &b &a) in &r.
+    disj _, &r.
+  - match &rest with | e | ba end.
+    + leibniz &e in |- *.
+      disj (Ordered.Law.maximum.idempotence &b), _.
+    + let proof r
+        := modus aequans
+            (Ordered.Law.maximum.specification &a &b), (Closure.Reflexive.Law.inclusion &b &a &ba).
+      disj &r, _.
+Qed.
+
+(* Tree.Canonical.Law.zero_dichotomy *)
+Local Lemma zero_dichotomy : forall (n : Nat0.Fast), n = 0 \/ ~ (n = 0).
+Proof.
+  intro n.
+  match &n : Nat0.Fast with | Zero | Positive p end.
+  - disj (refl Nat0.Fast.Zero), _.
+  - lemma facto : ~ (Nat0.Fast.Positive &p = 0).
+    {
+      simpl (~ _) in |- *.
+      intro e.
+      ex &e quodlibet.
+    }
+    disj _, &facto.
+Qed.
+
+Module filling. (* Tree.Canonical.Law.filling *)
+
+(* [fill] one step unfolded, on a count other than [0] kept as it is. *)
+(* Tree.Canonical.Law.filling.unfolding *)
+Local Lemma unfolding
+  : forall {A : Type} (b : A) (fuel : List A) (n : Nat0.Fast) (l : List A),
+      ~ (n = 0) ->
+        fill (b :: fuel) n l
+        = match fill fuel (Nat0.Fast.halve (Nat0.Fast.sub.saturating n 1)) l with
+          | left \product rest =>
+              match rest with
+              | []         => left \product []
+              | a :: rest' =>
+                  match fill fuel (Nat0.Fast.halve n) rest' with
+                  | right \product rest'' => (Tree.Binary.Node left a right) \product rest''
+                  end
+              end
+          end.
+Proof.
+  intros A b fuel n l z.
+  match &n : Nat0.Fast with | Zero | Positive p end.
+  - ex (&z (refl Nat0.Fast.Zero)) quodlibet.
+  - quod idem est.
+Qed.
+
+(* Tree.Canonical.Law.filling.specification *)
+Theorem specification
+  : forall {A : Type} (fuel : List A) (n : Nat0.Fast) (l : List A),
+      n <= List.length fuel -> n <= List.length l ->
+        Tree.Binary.convert.into.list (\pi_1 (fill fuel n l)) ++ \pi_2 (fill fuel n l) = l
+        /\ Tree.Binary.size (\pi_1 (fill fuel n l)) = n.
+Proof.
+  intros A fuel.
+  match &fuel with | | b (fuel' by IH) end per List.induction.
+  - intros n l hf hl.
+    simpl in &hf |- *.
+    let proof zero := bottom_uniqueness &n &hf.
+    conj (refl &l), (symm &zero).
+  - intros n l hf hl.
+    simpl in &hf.
+    match (zero_dichotomy &n) with | z | z end.
+    + leibniz &z in |- *.
+      simpl in |- *.
+      conj (refl &l), (refl Nat0.Fast.Zero).
+    + leibniz (filling.unfolding &b &fuel' &n &l &z) in |- *.
+      let proof e := halving_partition &n &z.
+      let k := Nat0.Fast.halve (Nat0.Fast.sub.saturating &n 1) in &e |- *.
+      let j := Nat0.Fast.halve &n in &e |- *.
+      let proof bounds
+        := summand_bounds &k &j &n (List.length &fuel') (List.length &l) &e &hf &hl.
+      match &bounds with | kf rest end.
+      match &rest with | jf kl end.
+      let proof first := &IH &k &l &kf &kl.
+      match (fill &fuel' &k &l) with | t rest end.
+      simpl in &first.
+      match &first with | tl tk end.
+      let proof len
+        := List.Law.length.additivity.over.concatenation (Tree.Binary.convert.into.list &t) &rest.
+      leibniz &tl, (Tree.Binary.Law.conversion.size &t), &tk in &len.
+      let proof r := remainder_bound &k &j &n (List.length &l) (List.length &rest) &e &hl &len.
+      match &rest with | | a rest' end.
+      * simpl in &r.
+        ex (increment_bottom &j &r) quodlibet.
+      * simpl in &r.
+        let proof jr := increment_cancellation &j (List.length &rest') &r.
+        let proof second := &IH &j &rest' &jf &jr.
+        match (fill &fuel' &j &rest') with | u rest'' end.
+        simpl in &second |- *.
+        match &second with | ur uj end.
+        divide et impera.
+        --
+          leibniz
+            (List.Law.concatenation.associativity
+              (Tree.Binary.convert.into.list &t) (&a :: Tree.Binary.convert.into.list &u) &rest'')
+            in |- *.
+          simpl in |- *.
+          leibniz &ur in |- *.
+          ipso &tl.
+        --
+          leibniz &tk, &uj in |- *.
+          ipso &e.
+Qed.
+
+(* A tree of [n] elements is a leaf, or [2 ^ h <= n + n] for its height [h]. *)
+(* Tree.Canonical.Law.filling.height *)
+Local Lemma height
+  : forall {A : Type} (fuel : List A) (n : Nat0.Fast) (l : List A),
+      n <= List.length fuel -> n <= List.length l ->
+        Tree.Binary.height (\pi_1 (fill fuel n l)) = 0
+        \/ 2%nat0_fast_decimal ^ Tree.Binary.height (\pi_1 (fill fuel n l)) <= n + n.
+Proof.
+  intros A fuel.
+  match &fuel with | | b (fuel' by IH) end per List.induction.
+  - intros n l hf hl.
+    simpl in |- *.
+    disj (refl Nat0.Fast.Zero), _.
+  - intros n l hf hl.
+    simpl in &hf.
+    match (zero_dichotomy &n) with | z | z end.
+    + leibniz &z in |- *.
+      simpl in |- *.
+      disj (refl Nat0.Fast.Zero), _.
+    + leibniz (filling.unfolding &b &fuel' &n &l &z) in |- *.
+      let proof e := halving_partition &n &z.
+      let proof kn := halving_predecessor &n.
+      let proof jn := halving_boundedness &n.
+      let k := Nat0.Fast.halve (Nat0.Fast.sub.saturating &n 1) in &e, &kn |- *.
+      let j := Nat0.Fast.halve &n in &e, &jn |- *.
+      let proof bounds
+        := summand_bounds &k &j &n (List.length &fuel') (List.length &l) &e &hf &hl.
+      match &bounds with | kf rest end.
+      match &rest with | jf kl end.
+      let proof first := filling.specification &fuel' &k &l &kf &kl.
+      let proof low := &IH &k &l &kf &kl.
+      match (fill &fuel' &k &l) with | t rest end.
+      simpl in &first, &low.
+      match &first with | tl tk end.
+      let proof len
+        := List.Law.length.additivity.over.concatenation (Tree.Binary.convert.into.list &t) &rest.
+      leibniz &tl, (Tree.Binary.Law.conversion.size &t), &tk in &len.
+      let proof r := remainder_bound &k &j &n (List.length &l) (List.length &rest) &e &hl &len.
+      match &rest with | | a rest' end.
+      * simpl in &r.
+        ex (increment_bottom &j &r) quodlibet.
+      * simpl in &r.
+        let proof jr := increment_cancellation &j (List.length &rest') &r.
+        let proof high := &IH &j &rest' &jf &jr.
+        match (fill &fuel' &j &rest') with | u rest'' end.
+        simpl in &high |- *.
+        match (maximum_selection (Tree.Binary.height &t) (Tree.Binary.height &u)) with | m | m end.
+        --
+          leibniz &m in |- *.
+          disj _, (power_doubling &n &k (Tree.Binary.height &t) &z &kn &low).
+        --
+          leibniz &m in |- *.
+          disj _, (power_doubling &n &j (Tree.Binary.height &u) &z &jn &high).
+Qed.
+
+End filling. (* Tree.Canonical.Law.filling *)
+
+Module building. (* Tree.Canonical.Law.building *)
+
+(* Tree.Canonical.Law.building.flattening *)
+Theorem flattening
+  : forall {A : Type} (l : List A), Tree.Binary.convert.into.list (build l) = l.
+Proof.
+  intros A l.
+  let proof whole
+    : List.length &l <= List.length &l
+    := Closure.Reflexive.Law.reflexivity (List.length &l).
+  let proof parts := filling.specification &l (List.length &l) &l &whole &whole.
+  simpl build in |- *.
+  match (fill &l (List.length &l) &l) with | t rest end.
+  simpl in &parts |- *.
+  match &parts with | tl ts end.
+  let proof len
+    := List.Law.length.additivity.over.concatenation (Tree.Binary.convert.into.list &t) &rest.
+  leibniz &tl, (Tree.Binary.Law.conversion.size &t), &ts in &len.
+  let proof empty := addition_vanishing _ _ &len.
+  match &rest with | | a rest' end.
+  - leibniz (List.Law.concatenation.right.identity (Tree.Binary.convert.into.list &t)) in &tl.
+    ipso &tl.
+  - simpl in &empty.
+    ex (increment_absence _ &empty) quodlibet.
+Qed.
+
+(* Tree.Canonical.Law.building.order *)
+Theorem order
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (l : List A),
+      List.Sorted (\less_than) l -> Tree.Bst.Ordered lt (build l).
+Proof.
+  intros A E lt O l s.
+  let proof c := Tree.Bst.Law.order.characterization (build &l).
+  leibniz (building.flattening &l) in &c.
+  ipso (modus aequans &c, &s).
+Qed.
+
+(* Tree.Canonical.Law.building.canonicity *)
+Theorem canonicity
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (l : List A),
+      List.Sorted (\less_than) l -> test.canonical (build l) = true.
+Proof.
+  intros A E lt O l s.
+  simpl test.canonical in |- *.
+  leibniz (building.flattening &l) in |- *.
+  modus aequans (Tree.Bst.Law.order.reflection (build &l)), (building.order &l &s) |- o.
+  modus aequans (Assert.Law.specification _), &o |- o'.
+  modus aequans (Comparable.Law.equality.reflection (build &l) (build &l)), (refl (build &l)) |- q.
+  ipso (modus aequans (Bool.Law.AND.truth.specification _ _), (&o' \conj &q)).
+Qed.
+
+(* The height of a canonical tree of [n] elements is at most the base-two
+ * logarithm of [2 * n + 1].
+ *)
+(* Tree.Canonical.Law.building.height *)
+Theorem height
+  : forall {A : Type} (l : List A),
+      2%nat0_fast_decimal ^ Tree.Binary.height (build l) <= 2%nat0_fast_decimal * List.length l + 1.
+Proof.
+  intros A l.
+  let proof whole
+    : List.length &l <= List.length &l
+    := Closure.Reflexive.Law.reflexivity (List.length &l).
+  let proof bound := filling.height &l (List.length &l) &l &whole &whole.
+  simpl build in |- *.
+  ipso (power_bound _ _ &bound).
+Qed.
+
+End building. (* Tree.Canonical.Law.building *)
+
+(* Tree.Canonical.Law.extensionality *)
+Theorem extensionality
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+      (s : Canonical A) (t : Canonical A),
+      convert.into.list s = convert.into.list t -> s = t.
+Proof.
+  intros A E lt O s t.
+  lemma fixed
+    : forall (w : Tree.Binary &A),
+        Assert (test.canonical w) -> w = build (Tree.Binary.convert.into.list w).
+  {
+    intros w c.
+    simpl test.canonical in &c.
+    modus aequans (Assert.Law.conjunction _ _), &c |- parts.
+    match &parts with | _ same end.
+    modus aequans (Assert.Law.specification _), &same |- same'.
+    ipso (modus aequans (Comparable.Law.equality.reflection _ _), &same').
+  }
+  match &s : Canonical with | introduction u p end.
+  match &t : Canonical with | introduction v q end.
+  simpl convert.into.list, convert.into.tree in |- *.
+  intro e.
+  let proof uv
+    : &u = &v
+    := euclid &u
+        = build (Tree.Binary.convert.into.list &u) per &fixed &u &p
+        = build (Tree.Binary.convert.into.list &v) per &e
+        = &v per &fixed &v &q.
+  extro &q.
+  match &uv with end.
+  intro q.
+  ipso (congru (Tree.Canonical.introduction &u), (Assert.Law.uniqueness _ &p &q)).
+Qed.
+
+Module membership. (* Tree.Canonical.Law.membership *)
+
+(* Tree.Canonical.Law.membership.specification *)
+Theorem specification
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+      (a : A) (t : Canonical A),
+      test.member a t = true <-> (a \in convert.into.list t)%list.
+Proof.
+  intros A E lt O a t.
+  match &t : Canonical with | introduction u p end.
+  simpl test.canonical in &p.
+  modus aequans (Assert.Law.conjunction _ _), &p |- parts.
+  match &parts with | o _ end.
+  modus aequans (Tree.Bst.Law.order.reflection &u), &o |- o'.
+  let proof found := Tree.Bst.Law.search.specification &a &u &o'.
+  let proof listed := Tree.Binary.Law.conversion.membership &a &u.
+  ipso (Biconditional.Law.transitivity &found &listed).
+Qed.
+
+(* Tree.Canonical.Law.membership.reflection *)
+Theorem reflection
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+      (a : A) (t : Canonical A),
+      test.member a t = true <-> Contains a t.
+Proof.
+  intros A E lt O a t.
+  match &t : Canonical with | introduction u p end.
+  simpl test.canonical in &p.
+  modus aequans (Assert.Law.conjunction _ _), &p |- parts.
+  match &parts with | o _ end.
+  modus aequans (Tree.Bst.Law.order.reflection &u), &o |- o'.
+  ipso (Tree.Bst.Law.search.specification &a &u &o').
+Qed.
+
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Tree.Canonical.Law.membership.reflection) :: known ().
+
+End membership. (* Tree.Canonical.Law.membership *)
+
+Module equality. (* Tree.Canonical.Law.equality *)
+
+(* Tree.Canonical.Law.equality.reflection *)
+Theorem reflection
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+      (s : Canonical A) (t : Canonical A),
+      equal_to s t = true <-> s = t.
+Proof.
+  intros A E lt O s t.
+  lemma forward : equal_to &s &t = true -> &s = &t.
+  {
+    intro e.
+    simpl equal_to in &e.
+    modus aequans (Comparable.Law.equality.reflection _ _), &e |- same.
+    let proof listed := congru Tree.Binary.convert.into.list, &same.
+    ipso (extensionality &s &t &listed).
+  }
+  lemma backward : &s = &t -> equal_to &s &t = true.
+  {
+    intro e.
+    match &e with end.
+    simpl equal_to in |- *.
+    ipso (modus aequans (Comparable.Law.equality.reflection _ _), (refl (convert.into.tree &s))).
+  }
+  ipso (&forward \iff &backward).
+Qed.
+
+End equality. (* Tree.Canonical.Law.equality *)
+
+End Law. (* Tree.Canonical.Law *)
+
+End Canonical. (* Tree.Canonical *)
+
+Abbreviation Canonical := Canonical.T.
+
+End Tree. (* Tree *)
+
+(* Two values are equal exactly when they hold the same elements. *)
+Instance Tree_Canonical_comparable
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt},
+      Comparable (Tree.Canonical A) :=
+  fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) .
+    ({| Setoid.Decidable.equal_to := @Tree.Canonical.equal_to A E lt O
+      ; Setoid.Decidable.reflection := @Tree.Canonical.Law.equality.reflection A E lt O |}).
+
+Instance Tree_Canonical_container
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}
+      {O : Ordered lt}, Container (Tree.Canonical A) A :=
+  fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) .
+    ({| Container.Contains := @Tree.Canonical.Contains A E lt O |}).
+
+Instance Tree_Canonical_sized
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}
+      {O : Ordered lt}, Sized (Tree.Canonical A) :=
+  fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) .
+    ({| Sized.cardinality := @Tree.Canonical.size A E lt O |}).
+
+(* A canonical tree walks as the list of its elements in order. *)
+Instance Tree_Canonical_iterable
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}
+      {O : Ordered lt}, Iterable (Tree.Canonical A) A :=
+  fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) .
+    ({| Iterable.State := List A
+      ; Iterable.seed := fun (t : Tree.Canonical A) . Tree.Canonical.convert.into.list t
+      ; Iterable.iterator :=
+          {| Iterator.next := fun (l : List A) . List.pop l ; Iterator.wf := List.wf |} |}).
+
+Instance Tree_Canonical_hash
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} {X : Hash A},
+      Hash (Tree.Canonical A) :=
+  fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) (X : Hash A) .
+    ({| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . Tree.Canonical.hash.absorb |}).

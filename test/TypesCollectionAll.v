@@ -8,6 +8,9 @@ From Principia Require Import Relation.Equivalence.
 From Principia Require Import Relation.Lattice.
 From Principia Require Import Types.Collection.All.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Hash.
+From Principia Require Import Types.Typeclass.Hasher.
+From Principia Require Import Types.Typeclass.Hasher.Polynomial.
 From Principia Require Import Types.Typeclass.Ordered.
 
 Example types_collection_all_delivers
@@ -3352,6 +3355,86 @@ Example types_collection_all_delivers_tree_avl_splitting_preservation_order
               (Tree.Avl.map key
                 (\pi_2 (\pi_2 (Tree.Avl.split key k t))))
   := @Tree.Avl.Law.splitting.preservation.order.
+
+Example types_collection_all_computes_tree_canonical_build
+  : Tree.Canonical.build (1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: 5%n0 :: [])%list
+    = Tree.Binary.Node
+        (Tree.Binary.Node Tree.Binary.Leaf 1%n0 (Tree.Binary.Node Tree.Binary.Leaf 2%n0 Tree.Binary.Leaf))
+        3%n0
+        (Tree.Binary.Node Tree.Binary.Leaf 4%n0 (Tree.Binary.Node Tree.Binary.Leaf 5%n0 Tree.Binary.Leaf))
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_tree_canonical_test_canonical
+  : Tree.Canonical.test.canonical
+      (Tree.Canonical.build (1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: 5%n0 :: [])%list)
+    = true
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_tree_canonical_test_canonical_refusal
+  : Tree.Canonical.test.canonical
+      (Tree.Binary.Node
+        (Tree.Binary.Node (Tree.Binary.Node Tree.Binary.Leaf 1%n0 Tree.Binary.Leaf) 2%n0 Tree.Binary.Leaf)
+        3%n0
+        (Tree.Binary.Node Tree.Binary.Leaf 4%n0 Tree.Binary.Leaf))
+    = false
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_tree_canonical_test_member
+  : let t : Tree.Canonical Nat0 :=
+      Tree.Canonical.introduction
+        (Tree.Canonical.build (1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: 5%n0 :: [])%list) I in
+    Tree.Canonical.test.member 4%n0 t = true /\ Tree.Canonical.test.member 6%n0 t = false
+  := Identity.reflexivity _ \conj Identity.reflexivity _.
+
+Example types_collection_all_computes_tree_canonical_convert_into_list
+  : let t : Tree.Canonical Nat0 :=
+      Tree.Canonical.introduction
+        (Tree.Canonical.build (1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: 5%n0 :: [])%list) I in
+    Tree.Canonical.convert.into.list t = (1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: 5%n0 :: [])%list
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_tree_canonical_instances
+  : let t : Tree.Canonical Nat0 :=
+      Tree.Canonical.introduction
+        (Tree.Canonical.build (1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: 5%n0 :: [])%list) I in
+    Sized.cardinality t = 5%nat0_fast_decimal /\ (t == t) = true
+    /\ Hash.digest Hasher.Polynomial t
+       = Hash.digest Hasher.Polynomial (Tree.Canonical.convert.into.tree t)
+  := Identity.reflexivity _ \conj Identity.reflexivity _ \conj Identity.reflexivity _.
+
+Example types_collection_all_computes_tree_canonical_height
+  : Tree.Binary.height (Tree.Canonical.build (List.range 0%nat0_fast 2000%nat0_fast_decimal))
+    = 11%nat0_fast_decimal
+  := Identity.reflexivity _.
+
+Example types_collection_all_delivers_tree_canonical_building_flattening
+  : forall (l : List Nat0), Tree.Binary.convert.into.list (Tree.Canonical.build l) = l
+  := Tree.Canonical.Law.building.flattening.
+
+Example types_collection_all_delivers_tree_canonical_building_canonicity
+  : forall (l : List Nat0),
+      List.Sorted (\less_than) l -> Tree.Canonical.test.canonical (Tree.Canonical.build l) = true
+  := Tree.Canonical.Law.building.canonicity.
+
+Example types_collection_all_delivers_tree_canonical_building_height
+  : forall (l : List Nat0),
+      (2%nat0_fast_decimal ^ Tree.Binary.height (Tree.Canonical.build l)
+        <= 2%nat0_fast_decimal * List.length l + 1)%nat0_fast
+  := Tree.Canonical.Law.building.height.
+
+Example types_collection_all_delivers_tree_canonical_extensionality
+  : forall (s : Tree.Canonical Nat0) (t : Tree.Canonical Nat0),
+      Tree.Canonical.convert.into.list s = Tree.Canonical.convert.into.list t -> s = t
+  := Tree.Canonical.Law.extensionality.
+
+Example types_collection_all_delivers_tree_canonical_membership_reflection
+  : forall (a : Nat0) (t : Tree.Canonical Nat0),
+      Tree.Canonical.test.member a t = true <-> a \in t
+  := Tree.Canonical.Law.membership.reflection.
+
+Example types_collection_all_delivers_tree_canonical_equality_reflection
+  : forall (s : Tree.Canonical Nat0) (t : Tree.Canonical Nat0), (s == t) = true <-> s = t
+  := Comparable.Law.equality.reflection.
 
 Example types_collection_all_delivers_map_sorted_tree_mapping_projection
   : forall (K : Type) (V : Type) (W : Type) (f : V -> W) (t : Tree.Avl (Product K V)),
