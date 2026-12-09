@@ -17,6 +17,8 @@ From Principia Require Import Types.Literal.Literal.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Hash.
+From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Ordered.
@@ -150,6 +152,16 @@ Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
 (* [Ascii -> Ascii -> Bool] *)
 Definition equal_to := fun (x : Ascii) (y : Ascii) .
   Comparable.equal_to (convert.into.u8 x) (convert.into.u8 y).
+
+Module hash. (* Ascii.hash *)
+
+(* [x] read into a hasher as its code, by [U8.hash.absorb]. *)
+(* Ascii.hash.absorb *)
+(* [forall {S : Type} {Code : Type}, Hasher S Code -> Ascii -> S -> S] *)
+Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (x : Ascii) (s : S) .
+  U8.hash.absorb (convert.into.u8 x) s.
+
+End hash. (* Ascii.hash *)
 
 (* Ascii.less_than *)
 (* [Ascii -> Ascii -> Bool] *)
@@ -394,6 +406,10 @@ Instance Ascii_comparable
   : Comparable Ascii :=
   {| Comparable.equal_to   := equal_to
    ; Comparable.reflection := equality.reflection |}.
+
+Instance Ascii_hash
+  : Hash Ascii :=
+  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
 
 Instance Ascii_ordered
   : Ordered (<) :=
@@ -900,6 +916,18 @@ Definition substring := fun (s : String) (start : Nat0.Fast) (len : Nat0.Fast) .
 (* [String -> String -> Bool] *)
 Definition equal_to := fun (s : String) (t : String) .
   Comparable.equal_to (convert.into.list s) (convert.into.list t).
+
+Module hash. (* Ascii.String.hash *)
+
+(* [s] read into a hasher as the list of its characters, each by
+ * [Ascii.hash.absorb].
+ *)
+(* Ascii.String.hash.absorb *)
+(* [forall {S : Type} {Code : Type}, Hasher S Code -> String -> S -> S] *)
+Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (t : String) (s : S) .
+  List.hash.absorb Ascii.hash.absorb (convert.into.list t) s.
+
+End hash. (* Ascii.String.hash *)
 
 (* Ascii.String.less_than *)
 (* [String -> String -> Bool] *)
@@ -1464,6 +1492,10 @@ Instance Ascii_String_comparable
   {| Comparable.equal_to   := equal_to
    ; Comparable.reflection := Ascii.String.Law.equality.reflection |}.
 
+Instance Ascii_String_hash
+  : Hash String :=
+  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
+
 Instance Ascii_String_ordered
   : Ordered LessThan :=
   {| Ordered.less_than     := less_than
@@ -1491,6 +1523,7 @@ String Notation Ascii Ascii.convert.from.literal.bytes Ascii.convert.into.litera
 Bind Scope principia_ascii_scope with Ascii.
 
 Existing Instance Ascii.Ascii_comparable.
+Existing Instance Ascii.Ascii_hash.
 Existing Instance Ascii.Ascii_ordered.
 
 
@@ -1505,6 +1538,7 @@ String Notation Ascii.String Ascii.String.convert.from.literal.bytes Ascii.Strin
 Bind Scope principia_ascii_string_scope with Ascii.String.
 
 Existing Instance Ascii.String.Ascii_String_comparable.
+Existing Instance Ascii.String.Ascii_String_hash.
 Existing Instance Ascii.String.Ascii_String_ordered.
 
 Existing Instance Ascii.String.Ascii_String_iterable.
