@@ -1282,10 +1282,10 @@ Proof.
       end; try? [quod idem est].
       let proof facto
         := conversion.difference.doubling.successor
-        (difference.with'.borrow false &a' Unity)
-        (convert.into.nat &a')
-        Nat.One
-        (&IH false Unity).
+          (difference.with'.borrow false &a' Unity)
+          (convert.into.nat &a')
+          Nat.One
+          (&IH false Unity).
       ipso facto.
     +
       match borrow with
@@ -1301,11 +1301,11 @@ Proof.
             (&IH false &b').
         let proof facto
           := modus aequans
-            (conversion.difference.cancellation
-              (Difference.append.zero (difference.with'.borrow false &a' &b'))
-              (convert.into.nat &a' + convert.into.nat &a')%n
-              (convert.into.nat &b' + convert.into.nat &b')%n),
-          &h.
+              (conversion.difference.cancellation
+                (Difference.append.zero (difference.with'.borrow false &a' &b'))
+                (convert.into.nat &a' + convert.into.nat &a')%n
+                (convert.into.nat &b' + convert.into.nat &b')%n),
+            &h.
         ipso facto.
       *
         let proof facto := conversion.difference.doubling.successor

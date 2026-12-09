@@ -236,8 +236,8 @@ Ltac2 eliminated (rule : constr) (instance : constr) (premise : constr) : constr
  * [Identity.reflexivity] or by [I] where the test computes so.
  *)
 Ltac2 affirm (instance : constr) (left : constr) :=
-  let proof 
-    := match Constr.Unsafe.kind left with
+  let proof :=
+    match Constr.Unsafe.kind left with
     | Constr.Unsafe.App f args =>
         if Constr.equal f constr:(@Identity)
         then

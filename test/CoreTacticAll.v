@@ -2493,7 +2493,7 @@ Proof.
   let proof e
     : ((&l + &m) + &n = (&m + &l) + &n)%n
     := euclid ((&l + &m) + &n)%n
-    = ((&m + &l) + &n)%n   per Nat.Law.addition.commutativity &l &m.
+      = ((&m + &l) + &n)%n   per Nat.Law.addition.commutativity &l &m.
   ipso (euclid ((&l + &m) + &n)%n
     = ((&m + &l) + &n)%n   per &e
     = (&n + (&m + &l))%n   per Nat.Law.addition.commutativity (&m + &l)%n &n).
@@ -2660,8 +2660,8 @@ Proof.
   let proof l
     : (&a < &c)%n0
     := euclid &a
-    < &b   per &h
-    < &c   per &k.
+      < &b   per &h
+      < &c   per &k.
   ipso (euclid &a
     < &b   per &h
     < &c   per &k).
@@ -2781,8 +2781,8 @@ Proof.
   let proof h
     : &A -> &C
     := euclid &A
-    -> &B   per &f
-    -> &C   per &g.
+      -> &B   per &f
+      -> &C   per &g.
   ipso (euclid &A
     -> &B   per &f
     -> &C   per &g).

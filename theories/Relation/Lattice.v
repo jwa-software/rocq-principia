@@ -325,13 +325,13 @@ Proof.
   - let proof below_a
       : &meet (&meet &a &b) &c [= &a
       := euclid &meet (&meet &a &b) &c
-      [= &meet &a &b   per meeting.left.intensivity (&meet &a &b) &c
-      [= &a            per meeting.left.intensivity &a &b.
+        [= &meet &a &b   per meeting.left.intensivity (&meet &a &b) &c
+        [= &a            per meeting.left.intensivity &a &b.
     let proof below_b
       : &meet (&meet &a &b) &c [= &b
       := euclid &meet (&meet &a &b) &c
-      [= &meet &a &b   per meeting.left.intensivity (&meet &a &b) &c
-      [= &b            per meeting.right.intensivity &a &b.
+        [= &meet &a &b   per meeting.left.intensivity (&meet &a &b) &c
+        [= &b            per meeting.right.intensivity &a &b.
     let proof below_c := meeting.right.intensivity (&meet &a &b) &c.
     ipso
       (meeting.universality &a (&meet &b &c) (&meet (&meet &a &b) &c)
@@ -340,13 +340,13 @@ Proof.
     let proof below_b
       : &meet &a (&meet &b &c) [= &b
       := euclid &meet &a (&meet &b &c)
-      [= &meet &b &c   per meeting.right.intensivity &a (&meet &b &c)
-      [= &b            per meeting.left.intensivity &b &c.
+        [= &meet &b &c   per meeting.right.intensivity &a (&meet &b &c)
+        [= &b            per meeting.left.intensivity &b &c.
     let proof below_c
       : &meet &a (&meet &b &c) [= &c
       := euclid &meet &a (&meet &b &c)
-      [= &meet &b &c   per meeting.right.intensivity &a (&meet &b &c)
-      [= &c            per meeting.right.intensivity &b &c.
+        [= &meet &b &c   per meeting.right.intensivity &a (&meet &b &c)
+        [= &c            per meeting.right.intensivity &b &c.
     ipso
       (meeting.universality (&meet &a &b) &c (&meet &a (&meet &b &c))
         (meeting.universality &a &b (&meet &a (&meet &b &c)) &below_a &below_b) &below_c).
@@ -375,13 +375,13 @@ Proof.
   let proof below_a
     : &meet &a &b [= &a'
     := euclid &meet &a &b
-    [= &a    per meeting.left.intensivity &a &b
-    [= &a'   per &ha.
+      [= &a    per meeting.left.intensivity &a &b
+      [= &a'   per &ha.
   let proof below_b
     : &meet &a &b [= &b'
     := euclid &meet &a &b
-    [= &b    per meeting.right.intensivity &a &b
-    [= &b'   per &hb.
+      [= &b    per meeting.right.intensivity &a &b
+      [= &b'   per &hb.
   ipso (meeting.universality &a' &b' (&meet &a &b) &below_a &below_b).
 Qed.
 

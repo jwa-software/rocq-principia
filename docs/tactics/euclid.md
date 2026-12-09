@@ -158,8 +158,8 @@ A formula that contains one of the relations of a chain stands in parentheses. T
   let proof l
     : &a < &c
     := euclid &a
-    < &b   per &h
-    < &c   per &k.
+      < &b   per &h
+      < &c   per &k.
 ```
 
 ```
