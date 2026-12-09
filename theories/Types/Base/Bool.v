@@ -69,6 +69,52 @@ Definition xor := fun (b1 : Bool) (b2 : Bool) .
 Notation "b1 ^^ b2" := (xor b1 b2) (only parsing)
   : principia_bool_scope.
 
+(* [true] unless both are [true]. *)
+(* Bool.nand *)
+(* [Bool -> Bool -> Bool] *)
+Definition nand := fun (b1 : Bool) (b2 : Bool) .
+  match b1 with
+  | true  => negate b2
+  | false => true
+  end.
+
+(* [true] when both are [false]. *)
+(* Bool.nor *)
+(* [Bool -> Bool -> Bool] *)
+Definition nor := fun (b1 : Bool) (b2 : Bool) .
+  match b1 with
+  | true  => false
+  | false => negate b2
+  end.
+
+(* [true] when the two are the same. *)
+(* Bool.xnor *)
+(* [Bool -> Bool -> Bool] *)
+Definition xnor := fun (b1 : Bool) (b2 : Bool) .
+  match b1 with
+  | true  => b2
+  | false => negate b2
+  end.
+
+(* The operations written as words, in the global scope. Each takes only
+ * [Bool]s and binds as the symbol of the same operation: [\not] as [!], [\and]
+ * and [\nand] as [&&], [\xor] and [\xnor] as [^^], [\or] and [\nor] as [||].
+ *)
+Notation "\not b" := (negate b) (only parsing)
+  : principia_type_scope.
+Notation "b1 \and b2" := (and b1 b2) (only parsing)
+  : principia_type_scope.
+Notation "b1 \or b2" := (or b1 b2) (only parsing)
+  : principia_type_scope.
+Notation "b1 \xor b2" := (xor b1 b2) (only parsing)
+  : principia_type_scope.
+Notation "b1 \nand b2" := (nand b1 b2) (only parsing)
+  : principia_type_scope.
+Notation "b1 \nor b2" := (nor b1 b2) (only parsing)
+  : principia_type_scope.
+Notation "b1 \xnor b2" := (xnor b1 b2) (only parsing)
+  : principia_type_scope.
+
 (* Bool.equal_to *)
 (* [Bool -> Bool -> Bool] *)
 Definition equal_to := fun (b1 : Bool) (b2 : Bool) .
@@ -511,6 +557,49 @@ Proof.
 Qed.
 
 End sejunction. (* Bool.Law.sejunction *)
+
+Module denial. (* Bool.Law.denial *)
+
+Module alternative. (* Bool.Law.denial.alternative *)
+
+(* [nand] is the negation of [and]. *)
+(* Bool.Law.denial.alternative.specification *)
+Theorem specification
+  : forall (b1 : Bool) (b2 : Bool), b1 \nand b2 = \not (b1 \and b2).
+Proof.
+  intros b1 b2.
+  match b1 with | | end; match b2 with | | end; quod idem est.
+Qed.
+
+End alternative. (* Bool.Law.denial.alternative *)
+
+Module joint. (* Bool.Law.denial.joint *)
+
+(* [nor] is the negation of [or]. *)
+(* Bool.Law.denial.joint.specification *)
+Theorem specification
+  : forall (b1 : Bool) (b2 : Bool), b1 \nor b2 = \not (b1 \or b2).
+Proof.
+  intros b1 b2.
+  match b1 with | | end; match b2 with | | end; quod idem est.
+Qed.
+
+End joint. (* Bool.Law.denial.joint *)
+
+End denial. (* Bool.Law.denial *)
+
+Module biconditional. (* Bool.Law.biconditional *)
+
+(* [xnor] is the negation of [xor]. *)
+(* Bool.Law.biconditional.specification *)
+Theorem specification
+  : forall (b1 : Bool) (b2 : Bool), b1 \xnor b2 = \not (b1 \xor b2).
+Proof.
+  intros b1 b2.
+  match b1 with | | end; match b2 with | | end; quod idem est.
+Qed.
+
+End biconditional. (* Bool.Law.biconditional *)
 
 Module equality. (* Bool.Law.equality *)
 

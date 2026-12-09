@@ -14,6 +14,17 @@ Example types_base_all_delivers_bool
   : Bool
   := true.
 
+Example types_base_all_delivers_bool_words
+  : (\not true \or false \and true) = false
+    /\ (true \nand true) = false /\ (false \nor false) = true
+    /\ (true \xnor false) = false /\ (true \xor false \xnor true) = true
+  := Identity.reflexivity _ \conj Identity.reflexivity _ \conj Identity.reflexivity _
+      \conj Identity.reflexivity _ \conj Identity.reflexivity _.
+
+Fail Example types_base_all_refuses_bool_words_on_propositions
+  : Bool
+  := Verum \and Verum.
+
 Example types_base_all_delivers_bool_lattice
   : forall (a : Bool) (b : Bool), (Bool.and a b [= a /\ a [= Bool.or a b)%lattice
   := fun (a : Bool) (b : Bool) .

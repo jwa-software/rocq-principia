@@ -36,6 +36,7 @@ A base type is built from no other type: every constructor takes no argument, so
 - **The problem.** A proposition cannot be computed: `n = 3` is a statement, not an answer. A test that a program runs needs a value that it can return and that a `match` can take apart.
 - **The type.** `Bool` has `true` and `false`.
 - **The operations.** `Bool.negate`, `Bool.and`, `Bool.or` and `Bool.xor`, written `!`, `&&`, `||` and `^^` under `%bool`. `!` binds tightest, then `&&`, `^^` and `||`: `(! true || false && true)%bool` is `false`.
+- **The words.** `Bool.nand`, `Bool.nor` and `Bool.xnor` join them, the negations of `and`, `or` and `xor` (`Bool.Law.denial.alternative.specification`, `Bool.Law.denial.joint.specification`, `Bool.Law.biconditional.specification`). All seven are written as words in every file, with no scope to open: `\not`, `\and`, `\or`, `\xor`, `\nand`, `\nor` and `\xnor`. Each takes only `Bool`s and binds as its symbol, `\nand` as `\and`, `\xnor` as `\xor` and `\nor` as `\or`: `\not true \or false \and true` is `false`.
 - **As a proposition.** `Assert b`, in `Types.Former.Assert`, reads a `Bool` as the proposition that it is `true`, for the laws that tie a test to its statement.
 - **What it does not say.** That a value may be unknown; that is `Kleene3`.
 

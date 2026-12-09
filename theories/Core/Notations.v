@@ -303,17 +303,31 @@ Reserved Notation "x \Biconditional y"
   (at level 95, no associativity).
 Reserved Notation "~ x"
   (at level 75, right associativity).
-(* [~] spelled as a word, and by the name of its connective as the junctions
- * are.
- *)
-Reserved Notation "\not x"
-  (at level 75, right associativity).
+(* [~] spelled by the name of its connective, as the junctions are. *)
 Reserved Notation "\Negation x"
   (at level 75, right associativity).
 Reserved Notation "x ^ y"
   (at level 30, right associativity).
 Reserved Notation "! b"
   (at level 35, right associativity).
+(* The operations of [Bool] written as words, each at the level of its
+ * symbol: [\not] as [!], [\and] and [\nand] as [&&], [\xor] and [\xnor] as
+ * [^^], [\or] and [\nor] as [||].
+ *)
+Reserved Notation "\not b"
+  (at level 35, right associativity).
+Reserved Notation "x \and y"
+  (at level 40, left associativity).
+Reserved Notation "x \nand y"
+  (at level 40, left associativity).
+Reserved Notation "x \xor y"
+  (at level 45, left associativity).
+Reserved Notation "x \xnor y"
+  (at level 45, left associativity).
+Reserved Notation "x \or y"
+  (at level 50, left associativity).
+Reserved Notation "x \nor y"
+  (at level 50, left associativity).
 (* [~] is reserved below [=] for propositions, so the bit complement takes a
  * token of its own at the level of [!].
  *)
