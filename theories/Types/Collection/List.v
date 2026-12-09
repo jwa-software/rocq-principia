@@ -3515,6 +3515,36 @@ Proof.
     + ipso (&IH &sl' &sm &al' &am).
 Qed.
 
+(* A sorted list around [a] is sorted on each side, with [a] above its left
+ * side and below its right side.
+ *)
+(* List.Law.sortedness.decomposition *)
+Theorem decomposition
+  : forall {A : Type} (le : A -> A -> Bool) (l : List A) (a : A) (m : List A),
+      Sorted le (l ++ a :: m) ->
+        Sorted le l /\ Sorted le m
+        /\ All (fun (b : A) . le b a = true) l /\ All (fun (b : A) . le a b = true) m.
+Proof.
+  intros A le l a m.
+  match &l with | | b l' by IH end per List.induction.
+  - intro s.
+    let proof s0 := simpl &s.
+    match &s0 with | am sm end.
+    ipso (I \conj &sm \conj I \conj &am).
+  - intro s.
+    let proof s0 := simpl &s.
+    match &s0 with | bl sl end.
+    let proof parts := &IH &sl.
+    match &parts with | sl' rest end.
+    match &rest with | sm rest' end.
+    match &rest' with | al am end.
+    let proof halves := quantification.all.forward.distributivity.over.concatenation &bl.
+    match &halves with | bl' bam end.
+    let proof bam0 := simpl &bam.
+    match &bam0 with | ba _ end.
+    ipso ((&bl' \conj &sl') \conj &sm \conj (&ba \conj &al) \conj &am).
+Qed.
+
 (* List.Law.sortedness.mapping *)
 Theorem mapping
   : forall {A : Type} {B : Type} (le : B -> B -> Bool) (f : A -> B) (l : List A),

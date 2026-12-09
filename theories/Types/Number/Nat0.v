@@ -5678,6 +5678,69 @@ Proof.
   ipso &quotient.
 Qed.
 
+(* [halve n] and [halve (++ n)] are the two halves of [n], the smaller first. *)
+(* Nat0.Law.halving.partition *)
+Theorem partition : forall (n : Nat0), halve n + halve (++ n) = n.
+Proof.
+  intro n.
+  match &n with | Zero | Positive p end.
+  - quod idem est.
+  - match &p with | One | Successor (p' by IH) end per Nat.induction.
+    + quod idem est.
+    + lemma shift : ++ (++ (+ &p')) = (+ &p') + (+ two).
+      {
+        euclid ++ (++ (+ &p'))
+          = (+ Nat.One) + (++ (+ &p')) per incrementation.specification (++ (+ &p'))
+          = (+ Nat.One) + ((+ Nat.One) + (+ &p')) per incrementation.specification (+ &p')
+          = ((+ Nat.One) + (+ Nat.One)) + (+ &p')
+            per addition.associativity (+ Nat.One) (+ Nat.One) (+ &p')
+          = (+ two) + (+ &p') per definitionem
+          = (+ &p') + (+ two) per addition.commutativity (+ two) (+ &p').
+      }
+      lemma two_more : halve (++ (++ (+ &p'))) = halve (+ &p') + (+ Nat.One).
+      {
+        simpl halve in |- *.
+        leibniz &shift in |- *.
+        ipso (division.translation (+ &p') two).
+      }
+      lemma one_more : (+ &p') + (+ Nat.One) = ++ (+ &p').
+      {
+        euclid (+ &p') + (+ Nat.One)
+          = (+ Nat.One) + (+ &p') per addition.commutativity (+ &p') (+ Nat.One)
+          = ++ (+ &p') per incrementation.specification (+ &p').
+      }
+      lemma facto : halve (++ (+ &p')) + halve (++ (++ (+ &p'))) = ++ (+ &p').
+      {
+        euclid halve (++ (+ &p')) + halve (++ (++ (+ &p')))
+          = halve (++ (+ &p')) + (halve (+ &p') + (+ Nat.One)) per &two_more
+          = halve (+ &p') + (halve (++ (+ &p')) + (+ Nat.One))
+            per addition.left.commutativity (halve (++ (+ &p'))) (halve (+ &p')) (+ Nat.One)
+          = (halve (+ &p') + halve (++ (+ &p'))) + (+ Nat.One)
+            per addition.associativity (halve (+ &p')) (halve (++ (+ &p'))) (+ Nat.One)
+          = (+ &p') + (+ Nat.One) per &IH
+          = ++ (+ &p') per &one_more.
+      }
+      ipso facto.
+Qed.
+
+Module doubling. (* Nat0.Law.halving.doubling *)
+
+(* Twice [halve n] is [n] without its lowest bit. *)
+(* Nat0.Law.halving.doubling.boundedness *)
+Theorem boundedness : forall (n : Nat0), halve n + halve n <= n.
+Proof.
+  intro n.
+  let proof whole := division.dividend.reconstruction &n two.
+  let proof twice := multiplication.right.doubling (&n /. two).
+  leibniz &twice, (addition.commutativity (&n /. two + &n /. two) (&n %. two)) in &whole.
+  let proof grow := addition.right.order.extensivity (&n %. two) (&n /. two + &n /. two).
+  leibniz &whole in &grow.
+  simpl halve in |- *.
+  ipso &grow.
+Qed.
+
+End doubling. (* Nat0.Law.halving.doubling *)
+
 Module strict. (* Nat0.Law.halving.strict *)
 
 (* Nat0.Law.halving.strict.boundedness *)

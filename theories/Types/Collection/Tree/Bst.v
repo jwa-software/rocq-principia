@@ -282,6 +282,45 @@ Proof.
     ipso facto.
 Qed.
 
+(* A tree is ordered exactly when it lists its elements in increasing order. *)
+(* Tree.Bst.Law.order.characterization *)
+Theorem characterization
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered.Ordered lt}
+      (t : Tree.Binary A),
+        Ordered lt t <-> List.Sorted (\less_than) (Tree.Binary.convert.into.list t).
+Proof.
+  intros A E lt O t.
+  lemma backward
+    : forall (u : Tree.Binary &A),
+        List.Sorted (\less_than) (Tree.Binary.convert.into.list u) -> Ordered &lt u.
+  {
+    intro u.
+    match &u with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
+    - intro s.
+      simpl in |- *.
+      ipso I.
+    - intro s.
+      let proof s0 := simpl &s.
+      let proof parts := List.Law.sortedness.decomposition (\less_than) _ &a _ &s0.
+      match &parts with | sl rest end.
+      match &rest with | sr rest' end.
+      match &rest' with | al ar end.
+      let proof al'
+        := List.Law.quantification.all.monotonicity
+            (fun (b : &A) (h : (b \less_than &a) = true) . modus aequans (Ordered.reflection b &a), h)
+            &al.
+      let proof ar'
+        := List.Law.quantification.all.monotonicity
+            (fun (b : &A) (h : (&a \less_than b) = true) . modus aequans (Ordered.reflection &a b), h)
+            &ar.
+      modus aequans (Tree.Binary.Law.conversion.all _ &l), &al' |- below.
+      modus aequans (Tree.Binary.Law.conversion.all _ &r), &ar' |- above.
+      simpl in |- *.
+      ipso (&below \conj &above \conj (&IHl &sl) \conj (&IHr &sr)).
+  }
+  ipso ((order.sortedness &t) \iff (&backward &t)).
+Qed.
+
 End order. (* Tree.Bst.Law.order *)
 
 Module search. (* Tree.Bst.Law.search *)
