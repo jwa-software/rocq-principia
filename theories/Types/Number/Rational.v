@@ -4,6 +4,7 @@
 
 From Principia Require Import Algebra.Cancellative.
 From Principia Require Import Algebra.Commutative.
+From Principia Require Import Algebra.Field.
 From Principia Require Import Algebra.Group.
 From Principia Require Import Algebra.Monoid.
 From Principia Require Import Algebra.Ring.
@@ -144,6 +145,17 @@ Definition inverse := fun (x : Rational) .
   | Integer.Negative n => let d := Integer.Negative d in Some (make d n)
   | Integer.Zero       => None
   | Integer.Positive n => let d : Integer := d in Some (make d n)
+  end.
+
+(* [inverse] made total, for [Field]: [Zero], which has no inverse, is sent
+ * to [Zero].
+ *)
+(* Rational.reciprocal *)
+(* [Rational -> Rational] *)
+Definition reciprocal := fun (x : Rational) .
+  match inverse x with
+  | Some y => y
+  | None   => Zero
   end.
 
 (* Rational.LessThan *)
@@ -1837,7 +1849,55 @@ Proof.
     ipso facto.
 Qed.
 
+(* Only [Zero] has no inverse: a value with numerator [Integer.Zero] is
+ * [make Integer.Zero d], which is [Zero].
+ *)
+(* Rational.Law.inverse.definedness *)
+Theorem definedness
+  : forall (x : Rational), inverse x = None <-> x = Zero.
+Proof.
+  intros x.
+  divide et impera.
+  - intros e.
+    simpl inverse in e.
+    match (numerator x) with | p | | p end |- E.
+    + ex e quodlibet.
+    + let proof r := making.retraction x.
+      leibniz E, (making.annihilation (denominator x)) in r.
+      symm in r.
+      ipso r.
+    + ex e quodlibet.
+  - intros e.
+    leibniz e in |- *.
+    quod idem est.
+Qed.
+
 End inverse. (* Rational.Law.inverse *)
+
+Module reciprocal. (* Rational.Law.reciprocal *)
+
+(* Rational.Law.reciprocal.inversion *)
+Theorem inversion
+  : forall (x : Rational), ~ (x = Zero) -> x * reciprocal x = One.
+Proof.
+  intros x n.
+  simpl reciprocal in |- *.
+  match (inverse x) with | | y end |- e.
+  - modus aequans (inverse.definedness x), e |- z.
+    ex (n z) quodlibet.
+  - ipso (inverse.specification x y e).
+Qed.
+
+End reciprocal. (* Rational.Law.reciprocal *)
+
+(* The zero of [Rational] is not its one: their numerators differ. *)
+(* Rational.Law.nontriviality *)
+Theorem nontriviality : ~ (Zero = One).
+Proof.
+  intros e.
+  congru numerator, e |- f.
+  ex f quodlibet.
+Qed.
 
 Module order. (* Rational.Law.order *)
 
@@ -2529,3 +2589,11 @@ Instance Rational_ring
    ; Ring.monoid         := Rational_mul_monoid
    ; Ring.distributivity :=
       {| Distributive.distributivity := Rational.Law.multiplication.distributivity.over.addition |} |}.
+
+Instance Rational_field
+  : Field Rational.add Rational.Zero Rational.negate
+      Rational.mul Rational.One Rational.reciprocal :=
+  {| Field.ring          := Rational_ring
+   ; Field.commutativity := Rational_mul_commutative
+   ; Field.inversion     := Rational.Law.reciprocal.inversion
+   ; Field.nontriviality := Rational.Law.nontriviality |}.

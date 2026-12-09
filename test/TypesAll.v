@@ -1907,6 +1907,34 @@ Example types_all_computes_list_hash_octet
   : Hash.digest Hasher.Polynomial.Octet (1%n0 :: 2%n0 :: [])%list = 1000226000670%nat0_fast_decimal
   := Identity.reflexivity _.
 
+Example types_all_delivers_rational_field
+  : Field Rational.add Rational.Zero Rational.negate Rational.mul Rational.One Rational.reciprocal
+  := _.
+
+Example types_all_delivers_rational_fast_field
+  : Field Rational.Fast.add Rational.Fast.Zero Rational.Fast.negate
+      Rational.Fast.mul Rational.Fast.One Rational.Fast.reciprocal
+  := _.
+
+Example types_all_delivers_rational_integral_semiring
+  : Semi.Ring.Integral Rational.add Rational.Zero Rational.mul Rational.One
+  := _.
+
+Example types_all_delivers_bool_or_and_semifield
+  : Semi.Field Bool.or false Bool.and true (fun (b : Bool) . b)
+  := _.
+
+Example types_all_delivers_integer_tropical_semifield
+  : Semi.Field (Tropical.Semi.Ring.add Ordered.min) Tropical.Semi.Ring.Infinity
+      (Tropical.Semi.Ring.mul Integer.add) (Tropical.Semi.Ring.Finite Integer.Zero)
+      (Tropical.Semi.Ring.inverse Integer.negate)
+  := _.
+
+Example types_all_computes_rational_reciprocal
+  : Rational.reciprocal (Rational.make 2%z 3%n) = Rational.make 3%z 2%n
+    /\ Rational.reciprocal Rational.Zero = Rational.Zero
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
 Example types_all_delivers_list_length_homomorphism
   : forall (A : Type) (l : List A) (m : List A),
       List.length (List.concat l m) = Nat0.Fast.add (List.length l) (List.length m)

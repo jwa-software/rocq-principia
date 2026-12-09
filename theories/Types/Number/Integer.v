@@ -2526,6 +2526,46 @@ End distributivity. (* Integer.Law.minimum.left.distributivity *)
 
 End left. (* Integer.Law.minimum.left *)
 
+Module right. (* Integer.Law.minimum.right *)
+
+Module distributivity. (* Integer.Law.minimum.right.distributivity *)
+
+(* Integer.Law.minimum.right.distributivity.addition *)
+Theorem addition
+  : forall (z : Integer) (x : Integer) (y : Integer),
+      Ordered.min x y + z = Ordered.min (x + z) (y + z).
+Proof.
+  intros z x y.
+  euclid Ordered.min &x &y + &z
+    = &z + Ordered.min &x &y            per addition.commutativity (Ordered.min &x &y) &z
+    = Ordered.min (&z + &x) (&z + &y)   per minimum.left.distributivity.addition &z &x &y
+    = Ordered.min (&x + &z) (&z + &y)   per addition.commutativity &z &x
+    = Ordered.min (&x + &z) (&y + &z)   per addition.commutativity &z &y.
+Qed.
+
+End distributivity. (* Integer.Law.minimum.right.distributivity *)
+
+End right. (* Integer.Law.minimum.right *)
+
+Module distributivity. (* Integer.Law.minimum.distributivity *)
+
+(* Addition distributes over [min] from both sides, so that [Integer] with
+ * [min] as its sum and [+] as its product is a tropical semifield.
+ *)
+(* Integer.Law.minimum.distributivity.addition *)
+Theorem addition
+  : forall (z : Integer) (x : Integer) (y : Integer),
+      z + Ordered.min x y = Ordered.min (z + x) (z + y)
+      /\ Ordered.min x y + z = Ordered.min (x + z) (y + z).
+Proof.
+  intros z x y.
+  divide et impera.
+  - ipso (minimum.left.distributivity.addition z x y).
+  - ipso (minimum.right.distributivity.addition z x y).
+Qed.
+
+End distributivity. (* Integer.Law.minimum.distributivity *)
+
 (* [negate] reverses the order, so the smaller of two values turns into the greater of
  * their negations.
  *)
@@ -3559,6 +3599,13 @@ Instance Integer_add_abelian_group
   : Group.Abelian Integer.add Integer.Zero Integer.negate :=
   {| Group.Abelian.group       := Integer_add_group
    ; Group.Abelian.commutativity := Integer_add_commutative |}.
+
+(* [+] distributes over [min], so that the tropical semiring on [Integer] is
+ * found by its instances, and, [+] being a group, it is a semifield.
+ *)
+Instance Integer_add_min_distributive
+  : Distributive Integer.add Ordered.min :=
+  {| Distributive.distributivity := Integer.Law.minimum.distributivity.addition |}.
 
 Instance Integer_ring
   : Ring Integer.add Integer.Zero Integer.negate Integer.mul

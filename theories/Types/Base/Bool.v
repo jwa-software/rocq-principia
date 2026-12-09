@@ -7,6 +7,7 @@ From Principia Require Import Algebra.Group.
 From Principia Require Import Algebra.Idempotent.
 From Principia Require Import Algebra.Monoid.
 From Principia Require Import Algebra.Ring.
+From Principia Require Import Algebra.Semi.Field.
 From Principia Require Import Algebra.Semi.Group.
 From Principia Require Import Algebra.Semi.Ring.
 From Principia Require Import Core.All.
@@ -202,6 +203,17 @@ Proof.
   divide et impera.
   - quod idem est.
   - match b with | | end; quod idem est.
+Qed.
+
+(* The one value that is not [false] is its own inverse under [&&]. *)
+(* Bool.Law.conjunction.inversion *)
+Theorem inversion
+  : forall (b : Bool), ~ (b = false) -> b && b = true.
+Proof.
+  intros b n.
+  match b with | | end.
+  - quod idem est.
+  - ex (n (Identity.reflexivity false)) quodlibet.
 Qed.
 
 (* Bool.Law.conjunction.integrality *)
@@ -591,6 +603,14 @@ Instance Bool_or_and_semiring
    ; Semi.Ring.monoid         := Bool_and_monoid
    ; Semi.Ring.distributivity := {| Distributive.distributivity := Bool.Law.conjunction.distributivity.over.disjunction |}
    ; Semi.Ring.annihilativity := {| Annihilative.annihilativity := Bool.Law.conjunction.annihilativity |} |}.
+
+(* [true] is its own inverse; [false], which has none, is sent to itself. *)
+Instance Bool_or_and_semifield
+  : Semi.Field Bool.or false Bool.and true (fun (b : Bool) . b) :=
+  {| Semi.Field.semiring      := Bool_or_and_semiring
+   ; Semi.Field.commutativity := Bool_and_commutative
+   ; Semi.Field.inversion     := Bool.Law.conjunction.inversion
+   ; Semi.Field.nontriviality := Bool.Law.distinctness.backward |}.
 
 Instance Bool_or_and_conical_semiring
   : Semi.Ring.Conical Bool.or false Bool.and true :=

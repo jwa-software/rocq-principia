@@ -3,6 +3,7 @@
  *)
 
 From Principia Require Import Algebra.Monoid.
+From Principia Require Import Algebra.Semi.Field.
 From Principia Require Import Algebra.Semi.Ring.
 From Principia Require Import Core.All.
 From Principia Require Import Types.Base.Bool.
@@ -98,6 +99,17 @@ Proof.
     + intro h.
       let proof t := modus aequans &r, &h.
       ex &t quodlibet.
+Qed.
+
+(* Every value is [zero] or is not, as [test] answers. *)
+(* Support.Law.testing.decision *)
+Theorem decision
+  : forall {A : Type} {C : Comparable A} (zero : A) (x : A), x = zero \/ ~ (x = zero).
+Proof.
+  intros A C zero x.
+  match (test &zero &x) with | | end |- t.
+  - ipso (disjoin _, (modus aequans (reflection &zero &x), &t)).
+  - ipso (disjoin (modus aequans (refutation &zero &x), &t), _).
 Qed.
 
 (* Without [~ (one = zero)], [test zero one] is [false] where [true] is due.
@@ -299,3 +311,16 @@ End indicator. (* Support.Law.indicator *)
 End Law. (* Support.Law *)
 
 End Support. (* Support *)
+
+(* A semifield is integral once a value can be told from [zero], as
+ * [Comparable] tells it; the law is [Semi.Field.Law.integrality].
+ *)
+Instance Semi_Field_integral
+  : forall {A : Type} {add : A -> A -> A} {zero : A} {mul : A -> A -> A} {one : A}
+      {inverse : A -> A} {C : Comparable A},
+      Semi.Field add zero mul one inverse -> Semi.Ring.Integral add zero mul one :=
+  fun {A : Type} {add : A -> A -> A} {zero : A} {mul : A -> A -> A} {one : A}
+    {inverse : A -> A} {C : Comparable A} (F : Semi.Field add zero mul one inverse) .
+    ({| Semi.Ring.Integral.semiring    := Semi.Field.semiring
+      ; Semi.Ring.Integral.integrality :=
+          Semi.Field.Law.integrality (Support.Law.testing.decision zero) |}).

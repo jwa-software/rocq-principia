@@ -4,6 +4,7 @@
 
 From Principia Require Import Algebra.Cancellative.
 From Principia Require Import Algebra.Commutative.
+From Principia Require Import Algebra.Field.
 From Principia Require Import Algebra.Group.
 From Principia Require Import Algebra.Monoid.
 From Principia Require Import Algebra.Ring.
@@ -222,6 +223,17 @@ Definition inverse := fun (x : Fast) .
   | Bin.Signed.Negative p => Some (make (Bin.Signed.Negative (denominator x)) p)
   | Bin.Signed.Zero       => None
   | Bin.Signed.Positive p => Some (make (Bin.Signed.Positive (denominator x)) p)
+  end.
+
+(* [inverse] made total, for [Field]: [Zero], which has no inverse, is sent
+ * to [Zero].
+ *)
+(* Rational.Fast.reciprocal *)
+(* [Fast -> Fast] *)
+Definition reciprocal := fun (x : Fast) .
+  match inverse x with
+  | Some y => y
+  | None   => Zero
   end.
 
 (* Rational.Fast.LessThan *)
@@ -885,6 +897,45 @@ End reflexive. (* Rational.Fast.Law.conversion.reflexive *)
 
 End conversion. (* Rational.Fast.Law.conversion *)
 
+Module reciprocal. (* Rational.Fast.Law.reciprocal *)
+
+(* Read in [Rational], where [Rational.Law.inverse] holds: an inverse is one,
+ * and only [Zero] has none.
+ *)
+(* Rational.Fast.Law.reciprocal.inversion *)
+Theorem inversion
+  : forall (x : Fast), ~ (x = Zero) -> (x * reciprocal x)%q_fast = One.
+Proof.
+  intros x n.
+  let proof c := conversion.inverse x.
+  lemma image : convert.into.rational (x * reciprocal x)%q_fast = convert.into.rational One.
+  {
+    leibniz (conversion.multiplication x (reciprocal x)), conversion.one in |- *.
+    simpl reciprocal in |- *.
+    match (inverse x) with | | y end |- e.
+    - simpl Option.map in c.
+      symm in c.
+      modus aequans (Rational.Law.inverse.definedness (convert.into.rational x)), c |- z.
+      leibniz <- conversion.zero in z.
+      ex (n (conversion.injectivity z)) quodlibet.
+    - simpl Option.map in c.
+      symm in c.
+      ipso (Rational.Law.inverse.specification (convert.into.rational x) (convert.into.rational y) c).
+  }
+  ipso (conversion.injectivity image).
+Qed.
+
+End reciprocal. (* Rational.Fast.Law.reciprocal *)
+
+(* Rational.Fast.Law.nontriviality *)
+Theorem nontriviality : ~ (Zero = One).
+Proof.
+  intros e.
+  congru convert.into.rational, e |- f.
+  leibniz conversion.zero, conversion.one in f.
+  ipso (Rational.Law.nontriviality f).
+Qed.
+
 (* The laws [mutatis mutandis] reads: from here on a statement of this type is moved into
  * [Rational] and proved by [Rational]'s laws.
  *)
@@ -1210,3 +1261,11 @@ Instance Rational_Fast_ring
    ; Ring.monoid         := Rational_Fast_mul_monoid
    ; Ring.distributivity :=
       {| Distributive.distributivity := Rational.Fast.Law.multiplication.distributivity.over.addition |} |}.
+
+Instance Rational_Fast_field
+  : Field Rational.Fast.add Rational.Fast.Zero Rational.Fast.negate
+      Rational.Fast.mul Rational.Fast.One Rational.Fast.reciprocal :=
+  {| Field.ring          := Rational_Fast_ring
+   ; Field.commutativity := Rational_Fast_mul_commutative
+   ; Field.inversion     := Rational.Fast.Law.reciprocal.inversion
+   ; Field.nontriviality := Rational.Fast.Law.nontriviality |}.
