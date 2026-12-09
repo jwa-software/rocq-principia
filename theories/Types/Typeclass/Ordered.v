@@ -1128,9 +1128,11 @@ Context
   : Commutative Ordered.max :=
   {| Commutative.commutativity := Ordered.Law.maximum.commutativity |}.
 
-(* Under the [<=] of [lt], [min] is the greatest lower bound and [max] the least upper bound. *)
+(* Under the [<=] of [lt], [min] is the greatest lower bound and [max] the least upper bound;
+ * a lattice that a type declares itself is found first.
+ *)
 #[export] Instance Ordered_min_max_lattice
-  : Lattice (Closure.Reflexive lt) Ordered.min Ordered.max :=
+  : Lattice (Closure.Reflexive lt) Ordered.min Ordered.max | 10 :=
   {| Lattice.pre_order := Order.Partial.pre_order
   ; Lattice.infimum :=
       fun (a : A) (b : A) (c : A) .
@@ -1151,9 +1153,11 @@ Context
           (Biconditional.Law.backward.elimination
             (Conjunction.Law.currying _ _ _) (Ordered.Law.maximum.universality c a b)) |}.
 
-(* The [min] of every ordered type distributes over its [max]. *)
+(* The [min] of every ordered type distributes over its [max]; a distributive lattice that a
+ * type declares itself is found first.
+ *)
 #[export] Instance Ordered_min_max_distributive_lattice
-  : Lattice.Distributive (Closure.Reflexive lt) Ordered.min Ordered.max :=
+  : Lattice.Distributive (Closure.Reflexive lt) Ordered.min Ordered.max | 10 :=
   {| Lattice.Distributive.lattice := Ordered_min_max_lattice
   ; Lattice.Distributive.distributivity :=
       fun (a : A) (b : A) (c : A) .
