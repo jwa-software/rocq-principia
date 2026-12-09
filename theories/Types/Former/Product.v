@@ -138,7 +138,7 @@ Definition direct := fun {A : Type} {B : Type}
 Definition equal_to := fun {A : Type} {B : Type}
                     (tester : Product (A -> A -> Bool) (B -> B -> Bool))
                     (p : Product A B) (q : Product A B) .
-  (first tester (first p) (first q) && second tester (second p) (second q))%bool.
+  (first tester (first p) (first q) \and second tester (second p) (second q)).
 
 Module hash. (* Product.hash *)
 

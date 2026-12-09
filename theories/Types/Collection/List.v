@@ -84,8 +84,6 @@ Definition induction
  *)
 Local Open Scope principia_nat0_fast_scope.
 
-Local Open Scope principia_bool_scope.
-
 (* Recursion is on the first list: [concat Nil l2] is [l2], and each [Cons]
  * of [l1] is put back in front of the result.
  *)
@@ -741,7 +739,7 @@ Definition equal_to := fun {A : Type} (tester : A -> A -> Bool) .
   fix go (l : List A) (m : List A) : Bool :=
     match l, m with
     | [],      []      => true
-    | a :: l', b :: m' => tester a b && go l' m'
+    | a :: l', b :: m' => tester a b \and go l' m'
     | _,       _       => false
     end.
 
@@ -793,7 +791,7 @@ Module test. (* List.test *)
 Fixpoint member {A : Type} {C : Comparable A} (a : A) (l : List A) : Bool :=
   match l with
   | []      => false
-  | b :: l' => (Comparable.equal_to a b || member a l')%bool
+  | b :: l' => (Comparable.equal_to a b \or member a l')
   end.
 
 End test. (* List.test *)
@@ -2753,7 +2751,7 @@ Module partitioning. (* List.Law.partitioning *)
 Theorem specification
   : forall {A : Type} (p : A -> Bool) (l : List A),
       partition p l
-      = ((filter p l) \product (filter (fun (a : A) . ! p a) l)).
+      = ((filter p l) \product (filter (fun (a : A) . \not p a) l)).
 Proof.
   intros A p l.
   match l with | | a l' by IH end per List.induction; try? [quod idem est].

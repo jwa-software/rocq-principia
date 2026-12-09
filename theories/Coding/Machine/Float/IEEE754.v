@@ -3096,7 +3096,7 @@ Module bounds. (* IEEE754.Model.Representation.bounds *)
 (* [Nat0.Fast -> Bool] *)
 Definition payload := fun (n : Nat0.Fast) .
   (Ordered.less_than 0%nat0_fast n
-    && Ordered.less_than n (10 ^ F.width.significand.trailing)%nat_fast)%bool.
+    \and Ordered.less_than n (10 ^ F.width.significand.trailing)%nat_fast).
 
 (* [m] has exactly [p] bits and [e] runs from [emin - (p - 1)] to
  * [emax - (p - 1)], [p - 1] being [t].
@@ -3105,19 +3105,19 @@ Definition payload := fun (n : Nat0.Fast) .
 (* [Nat0.Fast -> Bin.Signed -> Bool] *)
 Definition normal := fun (m : Nat0.Fast) (e : Bin.Signed) .
   (Ordered.less_than_or_equal_to ((10 ^ F.width.significand.trailing)%nat_fast : Nat0.Fast) m
-    && Ordered.less_than m (10 ^ F.precision)%nat_fast
-    && Ordered.less_than_or_equal_to
+    \and Ordered.less_than m (10 ^ F.precision)%nat_fast
+    \and Ordered.less_than_or_equal_to
       (F.exponent.minimum - F.width.significand.trailing)%b e
-    && Ordered.less_than_or_equal_to
-      e (F.exponent.maximum - F.width.significand.trailing)%b)%bool.
+    \and Ordered.less_than_or_equal_to
+      e (F.exponent.maximum - F.width.significand.trailing)%b).
 
 (* [m] is positive with fewer than [p] bits and [e] is [emin - (p - 1)]. *)
 (* IEEE754.Model.Representation.bounds.subnormal *)
 (* [Nat0.Fast -> Bin.Signed -> Bool] *)
 Definition subnormal := fun (m : Nat0.Fast) (e : Bin.Signed) .
   (Ordered.less_than 0%nat0_fast m
-    && Ordered.less_than m (10 ^ F.width.significand.trailing)%nat_fast
-    && Comparable.equal_to e (F.exponent.minimum - F.width.significand.trailing)%b)%bool.
+    \and Ordered.less_than m (10 ^ F.width.significand.trailing)%nat_fast
+    \and Comparable.equal_to e (F.exponent.minimum - F.width.significand.trailing)%b).
 
 End bounds. (* IEEE754.Model.Representation.bounds *)
 
@@ -3130,7 +3130,7 @@ Inductive T : Type :=
         Assert (bounds.payload payload) -> T
   | Finite
     : forall (s : Bit) (m : Nat0.Fast) (e : Bin.Signed),
-        Assert (bounds.normal m e || bounds.subnormal m e)%bool -> T.
+        Assert (bounds.normal m e \or bounds.subnormal m e) -> T.
 
 Abbreviation Representation := T.
 
@@ -3212,8 +3212,8 @@ Local Definition decode := fun (s : Bit) (exponent : Nat0.Fast) (trailing : Nat0
             (Assert.guard
               (Representation.test.bounds.normal
                 trailing (F.exponent.minimum - F.width.significand.trailing)%b
-                || Representation.test.bounds.subnormal
-                  trailing (F.exponent.minimum - F.width.significand.trailing)%b)%bool
+                \or Representation.test.bounds.subnormal
+                  trailing (F.exponent.minimum - F.width.significand.trailing)%b)
               (Representation.Finite
                 s trailing (F.exponent.minimum - F.width.significand.trailing)%b))
       end
@@ -3225,9 +3225,9 @@ Local Definition decode := fun (s : Bit) (exponent : Nat0.Fast) (trailing : Nat0
               (Representation.test.bounds.normal
                 (trailing + (10 ^ F.width.significand.trailing)%nat_fast)%nat0_fast
                 (exponent - F.bias - F.width.significand.trailing)%b
-                || Representation.test.bounds.subnormal
+                \or Representation.test.bounds.subnormal
                   (trailing + (10 ^ F.width.significand.trailing)%nat_fast)%nat0_fast
-                  (exponent - F.bias - F.width.significand.trailing)%b)%bool
+                  (exponent - F.bias - F.width.significand.trailing)%b)
               (Representation.Finite
                 s
                 (trailing + (10 ^ F.width.significand.trailing)%nat_fast)%nat0_fast
@@ -3575,10 +3575,10 @@ Module numeric. (* IEEE754.Model.numeric *)
 (* IEEE754.Model.numeric.compare *)
 (* [T -> T -> Option Comparison] *)
 Definition compare := fun (x : T) (y : T) .
-  match (test.nan x || test.nan y)%bool with
+  match (test.nan x \or test.nan y) with
   | true  => None
   | false =>
-      match (test.zero x && test.zero y)%bool with
+      match (test.zero x \and test.zero y) with
       | true  => Some Comparison.Equal
       | false =>
           Some
@@ -3690,7 +3690,7 @@ Local Definition representation := fun (s : Bit) (m : Nat0.Fast) (k : Bin.Signed
           Option.unwrap.or (Representation.Infinity s)
             (Assert.guard
               (Representation.test.bounds.normal significand exponent
-                || Representation.test.bounds.subnormal significand exponent)%bool
+                \or Representation.test.bounds.subnormal significand exponent)
               (Representation.Finite s significand exponent))
       | false => Representation.Infinity s
       end
@@ -4347,9 +4347,9 @@ Proof.
         : Assert
             (Representation.test.bounds.normal
               (Nat0.Fast.Positive &r) (F.exponent.minimum - F.width.significand.trailing)%b
-            || Representation.test.bounds.subnormal
+            \or Representation.test.bounds.subnormal
               (Nat0.Fast.Positive &r)
-              (F.exponent.minimum - F.width.significand.trailing)%b)%bool.
+              (F.exponent.minimum - F.width.significand.trailing)%b).
       {
         leibniz &short, &sub in |- *.
         simpl in |- *.
@@ -4454,9 +4454,9 @@ Proof.
             (Representation.test.bounds.normal
               (&trailing + (10 ^ F.width.significand.trailing)%nat_fast)%nat0_fast
               (Bin.Signed.Positive &q - F.bias - F.width.significand.trailing)%b
-            || Representation.test.bounds.subnormal
+            \or Representation.test.bounds.subnormal
               (&trailing + (10 ^ F.width.significand.trailing)%nat_fast)%nat0_fast
-              (Bin.Signed.Positive &q - F.bias - F.width.significand.trailing)%b)%bool.
+              (Bin.Signed.Positive &q - F.bias - F.width.significand.trailing)%b).
       {
         leibniz &normal in |- *.
         simpl in |- *.
@@ -4469,9 +4469,9 @@ Proof.
                 (Representation.test.bounds.normal
                   (&trailing + (10 ^ F.width.significand.trailing)%nat_fast)%nat0_fast
                   (Bin.Signed.Positive &q - F.bias - F.width.significand.trailing)%b
-                || Representation.test.bounds.subnormal
+                \or Representation.test.bounds.subnormal
                   (&trailing + (10 ^ F.width.significand.trailing)%nat_fast)%nat0_fast
-                  (Bin.Signed.Positive &q - F.bias - F.width.significand.trailing)%b)%bool
+                  (Bin.Signed.Positive &q - F.bias - F.width.significand.trailing)%b)
                 (Representation.Finite
                   &s
                   (&trailing + (10 ^ F.width.significand.trailing)%nat_fast)%nat0_fast
@@ -4639,7 +4639,7 @@ Proof.
     quod idem est.
   - let proof t
       : (Ordered.less_than 0%nat0_fast &payload
-        && Ordered.less_than &payload (10 ^ F.width.significand.trailing)%nat_fast)%bool
+        \and Ordered.less_than &payload (10 ^ F.width.significand.trailing)%nat_fast)
         = true
       := modus aequans (Assert.Law.specification (Representation.test.bounds.payload &payload)), &a.
     modus aequans (Bool.Law.conjunction.truth.specification _ _), &t |- parts.
@@ -4814,10 +4814,10 @@ Proof.
                     (Nat0.Fast.sub.saturating &m (10 ^ F.width.significand.trailing)%nat_fast
                       + (10 ^ F.width.significand.trailing)%nat_fast)%nat0_fast
                     (Bin.Signed.Positive &q - F.bias - F.width.significand.trailing)%b
-                  || Representation.test.bounds.subnormal
+                  \or Representation.test.bounds.subnormal
                     (Nat0.Fast.sub.saturating &m (10 ^ F.width.significand.trailing)%nat_fast
                       + (10 ^ F.width.significand.trailing)%nat_fast)%nat0_fast
-                    (Bin.Signed.Positive &q - F.bias - F.width.significand.trailing)%b)%bool
+                    (Bin.Signed.Positive &q - F.bias - F.width.significand.trailing)%b)
                   (Representation.Finite
                     &s
                     (Nat0.Fast.sub.saturating &m (10 ^ F.width.significand.trailing)%nat_fast
@@ -4852,7 +4852,7 @@ Proof.
       let proof either
         := modus aequans
           (Assert.Law.specification
-            (Representation.test.bounds.normal &m &e || Representation.test.bounds.subnormal &m &e)%bool),
+            (Representation.test.bounds.normal &m &e \or Representation.test.bounds.subnormal &m &e)),
           &a.
       leibniz &n in &either.
       let proof t
@@ -5136,7 +5136,7 @@ Theorem positive
   : forall (x : T),
       classify x = Classification.PositiveNormal
       <-> forsome (m : Nat0.Fast) (e : Bin.Signed)
-            (a : Assert (Representation.test.bounds.normal m e || Representation.test.bounds.subnormal m e)%bool),
+            (a : Assert (Representation.test.bounds.normal m e \or Representation.test.bounds.subnormal m e)),
             convert.into.representation x = Representation.Finite 0%bit m e a
             /\ Representation.test.bounds.normal m e = true.
 Proof.
@@ -5181,7 +5181,7 @@ Theorem negative
   : forall (x : T),
       classify x = Classification.NegativeNormal
       <-> forsome (m : Nat0.Fast) (e : Bin.Signed)
-            (a : Assert (Representation.test.bounds.normal m e || Representation.test.bounds.subnormal m e)%bool),
+            (a : Assert (Representation.test.bounds.normal m e \or Representation.test.bounds.subnormal m e)),
             convert.into.representation x = Representation.Finite 1%bit m e a
             /\ Representation.test.bounds.normal m e = true.
 Proof.
@@ -5230,7 +5230,7 @@ Theorem positive
   : forall (x : T),
       classify x = Classification.PositiveSubnormal
       <-> forsome (m : Nat0.Fast) (e : Bin.Signed)
-            (a : Assert (Representation.test.bounds.normal m e || Representation.test.bounds.subnormal m e)%bool),
+            (a : Assert (Representation.test.bounds.normal m e \or Representation.test.bounds.subnormal m e)),
             convert.into.representation x = Representation.Finite 0%bit m e a
             /\ Representation.test.bounds.normal m e = false.
 Proof.
@@ -5275,7 +5275,7 @@ Theorem negative
   : forall (x : T),
       classify x = Classification.NegativeSubnormal
       <-> forsome (m : Nat0.Fast) (e : Bin.Signed)
-            (a : Assert (Representation.test.bounds.normal m e || Representation.test.bounds.subnormal m e)%bool),
+            (a : Assert (Representation.test.bounds.normal m e \or Representation.test.bounds.subnormal m e)),
             convert.into.representation x = Representation.Finite 1%bit m e a
             /\ Representation.test.bounds.normal m e = false.
 Proof.
@@ -5341,7 +5341,7 @@ Qed.
 (* IEEE754.Model.Law.narrowing.rational.finite *)
 Theorem finite
   : forall (x : T) (s : Bit) (m : Nat0.Fast) (e : Bin.Signed)
-      (a : Assert (Representation.test.bounds.normal m e || Representation.test.bounds.subnormal m e)%bool),
+      (a : Assert (Representation.test.bounds.normal m e \or Representation.test.bounds.subnormal m e)),
       convert.into.representation x = Representation.Finite s m e a
       -> convert.into.rational x = Some (value s m Nat.Fast.Unity e).
 Proof.
@@ -5430,7 +5430,7 @@ Proof.
         (guarding
           (Representation.Infinity &s)
           (Representation.test.bounds.normal (Nat0.Fast.Positive &a) &k'
-            || Representation.test.bounds.subnormal (Nat0.Fast.Positive &a) &k')%bool
+            \or Representation.test.bounds.subnormal (Nat0.Fast.Positive &a) &k')
           (Representation.Finite &s (Nat0.Fast.Positive &a) &k'))
         with | g | g end.
       * leibniz &g in |- *.
@@ -5714,7 +5714,7 @@ Qed.
 (* IEEE754.Model.Law.rounding.unpacking *)
 Local Lemma unpacking
   : forall (m : Nat0.Fast) (e : Bin.Signed),
-      Assert (Representation.test.bounds.normal m e || Representation.test.bounds.subnormal m e)%bool
+      Assert (Representation.test.bounds.normal m e \or Representation.test.bounds.subnormal m e)
       -> (0 < m)%nat0_fast
         /\ (m < Nat0.Fast.Positive (10 ^ F.precision)%nat_fast)%nat0_fast
         /\ (F.exponent.minimum - F.width.significand.trailing <= e)%b
@@ -5796,7 +5796,7 @@ Qed.
 (* IEEE754.Model.Law.rounding.encoding *)
 Local Lemma encoding
   : forall (s : Bit) (m : Nat0.Fast) (k : Bin.Signed)
-      (h : Assert (Representation.test.bounds.normal m k || Representation.test.bounds.subnormal m k)%bool),
+      (h : Assert (Representation.test.bounds.normal m k \or Representation.test.bounds.subnormal m k)),
       round.representation s m k = Representation.Finite s m k h.
 Proof.
   intros s m k h.
@@ -5826,7 +5826,7 @@ Proof.
             | true  =>
                 Option.unwrap.or (Representation.Infinity &s)
                   (Assert.guard
-                    (Representation.test.bounds.normal &m &k || Representation.test.bounds.subnormal &m &k)%bool
+                    (Representation.test.bounds.normal &m &k \or Representation.test.bounds.subnormal &m &k)
                     (Representation.Finite &s &m &k))
             | false => Representation.Infinity &s
             end
@@ -5879,7 +5879,7 @@ Proof.
                 Option.unwrap.or (Representation.Infinity &s)
                   (Assert.guard
                     (Representation.test.bounds.normal (Nat0.Fast.Positive &mm) &k
-                      || Representation.test.bounds.subnormal (Nat0.Fast.Positive &mm) &k)%bool
+                      \or Representation.test.bounds.subnormal (Nat0.Fast.Positive &mm) &k)
                     (Representation.Finite &s (Nat0.Fast.Positive &mm) &k))
             | false => Representation.Infinity &s
             end.
@@ -5913,9 +5913,9 @@ Proof.
                   (Representation.test.bounds.normal
                     (Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast)
                     (&k + 1)%b
-                    || Representation.test.bounds.subnormal
+                    \or Representation.test.bounds.subnormal
                       (Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast)
-                      (&k + 1)%b)%bool
+                      (&k + 1)%b)
                   (Representation.Finite
                     &s (Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast)
                     (&k + 1)%b))
@@ -6615,7 +6615,7 @@ Proof.
           (convert.from.representation
             (Option.unwrap.or (Representation.Infinity &s)
               (Assert.guard
-                (Representation.test.bounds.normal m' k' || Representation.test.bounds.subnormal m' k')%bool
+                (Representation.test.bounds.normal m' k' \or Representation.test.bounds.subnormal m' k')
                 (Representation.Finite &s m' k'))))
         = Some &r
         -> &r = value &s m' Nat.Fast.Unity k'.
@@ -6623,7 +6623,7 @@ Proof.
     intros m' k' g.
     match
       (guarding (Representation.Infinity &s)
-        (Representation.test.bounds.normal &m' &k' || Representation.test.bounds.subnormal &m' &k')%bool
+        (Representation.test.bounds.normal &m' &k' \or Representation.test.bounds.subnormal &m' &k')
         (Representation.Finite &s &m' &k'))
       with | i | f end.
     - leibniz &i, &empty in &g.
@@ -6649,7 +6649,7 @@ Proof.
               | true  =>
                   Option.unwrap.or (Representation.Infinity &s)
                     (Assert.guard
-                      (Representation.test.bounds.normal &m &k || Representation.test.bounds.subnormal &m &k)%bool
+                      (Representation.test.bounds.normal &m &k \or Representation.test.bounds.subnormal &m &k)
                       (Representation.Finite &s &m &k))
               | false => Representation.Infinity &s
               end
@@ -6696,9 +6696,9 @@ Proof.
                   (Representation.test.bounds.normal
                     (Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast)
                     (&k + 1)%b
-                    || Representation.test.bounds.subnormal
+                    \or Representation.test.bounds.subnormal
                       (Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast)
-                      (&k + 1)%b)%bool
+                      (&k + 1)%b)
                   (Representation.Finite
                     &s (Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast)
                     (&k + 1)%b))
@@ -7320,7 +7320,7 @@ Qed.
 (* IEEE754.Model.Law.rounding.encoded *)
 Local Lemma encoded
   : forall (r : Representation) (s : Bit) (m : Nat0.Fast) (e : Bin.Signed)
-      (a : Assert (Representation.test.bounds.normal m e || Representation.test.bounds.subnormal m e)%bool),
+      (a : Assert (Representation.test.bounds.normal m e \or Representation.test.bounds.subnormal m e)),
       convert.into.representation (convert.from.representation r) = Representation.Finite s m e a
       -> r = Representation.Finite s m e a.
 Proof.
@@ -7335,7 +7335,7 @@ Qed.
 (* IEEE754.Model.Law.rounding.significand *)
 Local Lemma significand
   : forall (s : Bit) (m0 : Nat0.Fast) (k : Bin.Signed) (s' : Bit) (m : Nat0.Fast) (e' : Bin.Signed)
-      (a : Assert (Representation.test.bounds.normal m e' || Representation.test.bounds.subnormal m e')%bool),
+      (a : Assert (Representation.test.bounds.normal m e' \or Representation.test.bounds.subnormal m e')),
       round.representation s m0 k = Representation.Finite s' m e' a
       -> m = m0 \/ m = Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast.
 Proof.
@@ -7356,7 +7356,7 @@ Proof.
     : forall (m1 : Nat0.Fast) (k1 : Bin.Signed),
         Option.unwrap.or (Representation.Infinity &s)
           (Assert.guard
-            (Representation.test.bounds.normal m1 k1 || Representation.test.bounds.subnormal m1 k1)%bool
+            (Representation.test.bounds.normal m1 k1 \or Representation.test.bounds.subnormal m1 k1)
             (Representation.Finite &s m1 k1))
         = Representation.Finite &s' &m &e' &a
         -> &m = m1.
@@ -7364,7 +7364,7 @@ Proof.
     intros m1 k1 g.
     match
       (guarding (Representation.Infinity &s)
-        (Representation.test.bounds.normal &m1 &k1 || Representation.test.bounds.subnormal &m1 &k1)%bool
+        (Representation.test.bounds.normal &m1 &k1 \or Representation.test.bounds.subnormal &m1 &k1)
         (Representation.Finite &s &m1 &k1))
       with | i | f end.
     - leibniz &i in &g.
@@ -7387,8 +7387,8 @@ Proof.
               | true  =>
                   Option.unwrap.or (Representation.Infinity &s)
                     (Assert.guard
-                      (Representation.test.bounds.normal &m0 &k || Representation.test.bounds.subnormal &m0
-                        &k)%bool
+                      (Representation.test.bounds.normal &m0 &k \or Representation.test.bounds.subnormal &m0
+                        &k)
                       (Representation.Finite &s &m0 &k))
               | false => Representation.Infinity &s
               end
@@ -7422,9 +7422,9 @@ Proof.
                   (Representation.test.bounds.normal
                     (Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast)
                     (&k + 1)%b
-                    || Representation.test.bounds.subnormal
+                    \or Representation.test.bounds.subnormal
                       (Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast)
-                      (&k + 1)%b)%bool
+                      (&k + 1)%b)
                   (Representation.Finite
                     &s (Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast)
                     (&k + 1)%b))
@@ -8162,7 +8162,7 @@ Module even. (* IEEE754.Model.Law.rounding.ties.even *)
 Theorem parity
   : forall (s : Bit) (n : Nat0.Fast) (d : Nat.Fast) (e : Bin.Signed) (z : T) (r : Rational)
       (w : Rational) (s' : Bit) (m : Nat0.Fast) (e' : Bin.Signed)
-      (a : Assert (Representation.test.bounds.normal m e' || Representation.test.bounds.subnormal m e')%bool),
+      (a : Assert (Representation.test.bounds.normal m e' \or Representation.test.bounds.subnormal m e')),
       convert.into.representation (round.ties.even s n d e) = Representation.Finite s' m e' a
       -> convert.into.rational (round.ties.even s n d e) = Some r
       -> convert.into.rational z = Some w
@@ -8806,7 +8806,7 @@ Theorem zero
       -> convert.into.rational y = Some vy
       -> (vx + vy)%q = Rational.Zero
       -> add m x y
-        = match (test.sign.minus x && test.sign.minus y)%bool with
+        = match (test.sign.minus x \and test.sign.minus y) with
           | true  => zero.negative
           | false => zero.positive
           end.
@@ -9030,7 +9030,7 @@ Theorem zero
       -> convert.into.rational y = Some vy
       -> (vx - vy)%q = Rational.Zero
       -> sub m x y
-        = match (test.sign.minus x && ! test.sign.minus y)%bool with
+        = match (test.sign.minus x \and \not test.sign.minus y) with
           | true  => zero.negative
           | false => zero.positive
           end.
@@ -9163,7 +9163,7 @@ Theorem infinity
       -> test.zero x = false
       -> test.zero y = false
       -> mul m x y
-        = match (test.sign.minus x ^^ test.sign.minus y)%bool with
+        = match (test.sign.minus x \xor test.sign.minus y) with
           | true  => infinity.negative
           | false => infinity.positive
           end.
@@ -9198,7 +9198,7 @@ Theorem zero
       -> test.finite x = true
       -> test.finite y = true
       -> mul m x y
-        = match (test.sign.minus x ^^ test.sign.minus y)%bool with
+        = match (test.sign.minus x \xor test.sign.minus y) with
           | true  => zero.negative
           | false => zero.positive
           end.
@@ -9430,7 +9430,7 @@ Theorem infinity
       -> test.finite y = true
       -> test.infinite x = true \/ test.zero y = true
       -> div m x y
-        = match (test.sign.minus x ^^ test.sign.minus y)%bool with
+        = match (test.sign.minus x \xor test.sign.minus y) with
           | true  => infinity.negative
           | false => infinity.positive
           end.
@@ -9467,7 +9467,7 @@ Theorem zero
       -> test.zero y = false
       -> test.zero x = true \/ test.infinite y = true
       -> div m x y
-        = match (test.sign.minus x ^^ test.sign.minus y)%bool with
+        = match (test.sign.minus x \xor test.sign.minus y) with
           | true  => zero.negative
           | false => zero.positive
           end.
@@ -10195,7 +10195,7 @@ Qed.
 Local Lemma finite
   : forall (x : T) (s : Bit) (m : Nat0.Fast) (e : Bin.Signed)
       (a : Assert (Representation.test.bounds.normal m e
-                    || Representation.test.bounds.subnormal m e)%bool),
+                    \or Representation.test.bounds.subnormal m e)),
       convert.into.representation x = Representation.Finite s m e a
       -> field.sign (convert.into.bits x) = s
         /\ ((field.exponent (convert.into.bits x) = 0%nat0_fast
@@ -10212,10 +10212,10 @@ Proof.
   lemma injectivity
     : forall (s1 : Bit) (m1 : Nat0.Fast) (e1 : Bin.Signed)
         (a1 : Assert (Representation.test.bounds.normal m1 e1
-                      || Representation.test.bounds.subnormal m1 e1)%bool)
+                      \or Representation.test.bounds.subnormal m1 e1))
         (s2 : Bit) (m2 : Nat0.Fast) (e2 : Bin.Signed)
         (a2 : Assert (Representation.test.bounds.normal m2 e2
-                      || Representation.test.bounds.subnormal m2 e2)%bool),
+                      \or Representation.test.bounds.subnormal m2 e2)),
         Representation.Finite s1 m1 e1 a1 = Representation.Finite s2 m2 e2 a2
         -> s1 = s2 /\ m1 = m2 /\ e1 = e2.
   {
@@ -11465,7 +11465,7 @@ Proof.
   simpl numeric.compare in |- *.
   leibniz (&finite &x &qx &hx), (&finite &y &qy &hy) in |- *.
   simpl Bool.or in |- *.
-  match (test.zero &x && test.zero &y)%bool with | true | false end |- zz.
+  match (test.zero &x \and test.zero &y) with | true | false end |- zz.
   - match (test.zero &x) with | true | false end |- zx.
     + match (test.zero &y) with | true | false end |- zy.
       * leibniz (&zeroed &x &qx &hx &zx), (&zeroed &y &qy &hy &zy) in |- *.

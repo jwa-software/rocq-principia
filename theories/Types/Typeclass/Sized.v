@@ -21,8 +21,6 @@ Class T (C : Type) : Type :=
 
 Abbreviation Sized := T.
 
-Local Open Scope principia_bool_scope.
-
 Module test. (* Sized.test *)
 
 (* Sized.test.empty *)
@@ -37,7 +35,7 @@ Module not. (* Sized.test.not *)
 
 (* Sized.test.not.empty *)
 (* [forall {C : Type} {S : Sized C}, C -> Bool] *)
-Definition empty := fun {C : Type} {S : Sized C} (x : C) . ! test.empty x.
+Definition empty := fun {C : Type} {S : Sized C} (x : C) . \not test.empty x.
 
 End not. (* Sized.test.not *)
 

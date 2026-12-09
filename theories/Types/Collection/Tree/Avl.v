@@ -226,7 +226,7 @@ Definition equal_to := fun {A : Type} (tester : A -> A -> Bool) .
     match t, u with
     | Leaf,             Leaf             => true
     | Node l1 a1 r1 h1, Node l2 a2 r2 h2 =>
-        (go l1 l2 && (tester a1 a2 && (go r1 r2 && Comparable.equal_to h1 h2)))%bool
+        (go l1 l2 \and (tester a1 a2 \and (go r1 r2 \and Comparable.equal_to h1 h2)))
     | _,                _                => false
     end.
 

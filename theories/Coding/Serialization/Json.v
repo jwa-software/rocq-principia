@@ -161,7 +161,7 @@ Definition object := fun (j : Json) .
 (* Json.test.whitespace *)
 (* [Utf8 -> Bool] *)
 Definition whitespace := fun (c : Utf8) .
-  (Utf8.test.code.unit c 0x20%byte || Utf8.test.code.unit c 0x09%byte || Utf8.test.code.unit c 0x0a%byte || Utf8.test.code.unit c 0x0d%byte)%bool.
+  (Utf8.test.code.unit c 0x20%byte \or Utf8.test.code.unit c 0x09%byte \or Utf8.test.code.unit c 0x0a%byte \or Utf8.test.code.unit c 0x0d%byte).
 
 End test. (* Json.test *)
 
@@ -307,7 +307,7 @@ Fixpoint equal_to (j : Json) (k : Json) : Bool :=
   match j, k with
   | Json.Null,         Json.Null         => true
   | Json.Boolean b1,   Json.Boolean b2   => Bool.equal_to b1 b2
-  | Json.Number m1 x1, Json.Number m2 x2 => (Comparable.equal_to m1 m2 && Comparable.equal_to x1 x2)%bool
+  | Json.Number m1 x1, Json.Number m2 x2 => (Comparable.equal_to m1 m2 \and Comparable.equal_to x1 x2)
   | Json.String s1,    Json.String s2    => Comparable.equal_to s1 s2
   | Json.Array l1,     Json.Array l2     => List.equal_to equal_to l1 l2
   | Json.Object l1,    Json.Object l2    =>
@@ -686,7 +686,7 @@ Definition exponent := fun (l : List Utf8) .
   match l with
   | []      => Result.Ok (Bin.Signed.Zero \product l)
   | c :: l' =>
-      match (Utf8.test.code.unit c 0x65%byte || Utf8.test.code.unit c 0x45%byte)%bool with
+      match (Utf8.test.code.unit c 0x65%byte \or Utf8.test.code.unit c 0x45%byte) with
       | true  => signed l'
       | false => Result.Ok (Bin.Signed.Zero \product l)
       end
@@ -788,7 +788,7 @@ Fixpoint characters (l : List Utf8)
     match l' with
     | b :: u :: k3 :: k2 :: k1 :: k0 :: l'' =>
         match
-          (Utf8.test.code.unit b 0x5c%byte && Utf8.test.code.unit u 0x75%byte)%bool
+          (Utf8.test.code.unit b 0x5c%byte \and Utf8.test.code.unit u 0x75%byte)
         with
         | false => Result.Error (Error.LoneSurrogate \product l)
         | true  =>
@@ -797,7 +797,7 @@ Fixpoint characters (l : List Utf8)
             | Some low =>
                 match
                   (Ordered.less_than_or_equal_to 1101110000000000%nat0_fast low
-                  && Ordered.less_than_or_equal_to low 1101111111111111%nat0_fast)%bool
+                  \and Ordered.less_than_or_equal_to low 1101111111111111%nat0_fast)
                 with
                 | false => Result.Error (Error.LoneSurrogate \product l)
                 | true  =>
@@ -840,7 +840,7 @@ Fixpoint characters (l : List Utf8)
                               | Some high =>
                                   match
                                     (Ordered.less_than_or_equal_to 1101100000000000%nat0_fast high
-                                      && Ordered.less_than_or_equal_to high 1101101111111111%nat0_fast)%bool
+                                      \and Ordered.less_than_or_equal_to high 1101101111111111%nat0_fast)
                                   with
                                   | false => unit high l'''
                                   | true  => pair high l'''
@@ -2465,7 +2465,7 @@ Proof.
     leibniz <- &er in |- *.
     quod idem est.
   - simpl read.exponent in &e.
-    match ((Utf8.test.code.unit &c 0x65%byte || Utf8.test.code.unit &c 0x45%byte)%bool) with | | end.
+    match ((Utf8.test.code.unit &c 0x65%byte \or Utf8.test.code.unit &c 0x45%byte)) with | | end.
     + match &l' with | | s l'' end.
       * ex &e quodlibet.
       * match (Utf8.test.code.unit &s 0x2d%byte) with | | end.
@@ -2519,7 +2519,7 @@ Proof.
   match &l with | | c l' end.
   - ex &e quodlibet.
   - simpl read.exponent in &e.
-    match ((Utf8.test.code.unit &c 0x65%byte || Utf8.test.code.unit &c 0x45%byte)%bool) with | | end.
+    match ((Utf8.test.code.unit &c 0x65%byte \or Utf8.test.code.unit &c 0x45%byte)) with | | end.
     + match &l' with | | s l'' end.
       * ex (refusal.reason &e) quodlibet.
       * match (Utf8.test.code.unit &s 0x2d%byte) with | | end.
@@ -3105,7 +3105,7 @@ Proof.
             match (unescape.code.unit &h3 &h2 &h1 &h0) with | | high end.
             { ex &e quodlibet. }
             match ((Ordered.less_than_or_equal_to 1101100000000000%nat0_fast &high
-                    && Ordered.less_than_or_equal_to &high 1101101111111111%nat0_fast)%bool)
+                    \and Ordered.less_than_or_equal_to &high 1101101111111111%nat0_fast))
             with | | end.
             **
               match &l5 with | | b l6 end.
@@ -3120,12 +3120,12 @@ Proof.
               { ex &e quodlibet. }
               match &l10 with | | k0 l11 end.
               { ex &e quodlibet. }
-              match ((Utf8.test.code.unit &b 0x5c%byte && Utf8.test.code.unit &u 0x75%byte)%bool) with | | end.
+              match ((Utf8.test.code.unit &b 0x5c%byte \and Utf8.test.code.unit &u 0x75%byte)) with | | end.
               { match (unescape.code.unit &k3 &k2 &k1 &k0) with | | low end.
                 { ex &e quodlibet. }
                 match
                   ((Ordered.less_than_or_equal_to 1101110000000000%nat0_fast &low
-                    && Ordered.less_than_or_equal_to &low 1101111111111111%nat0_fast)%bool)
+                    \and Ordered.less_than_or_equal_to &low 1101111111111111%nat0_fast))
                 with | | end.
                 { match
                     (reading.characters.consumption.decoding _ _ &l11 &cs &r
@@ -3292,7 +3292,7 @@ Proof.
             match (unescape.code.unit &h3 &h2 &h1 &h0) with | | high end.
             { ex (refusal.reason &e) quodlibet. }
             match ((Ordered.less_than_or_equal_to 1101100000000000%nat0_fast &high
-                    && Ordered.less_than_or_equal_to &high 1101101111111111%nat0_fast)%bool)
+                    \and Ordered.less_than_or_equal_to &high 1101101111111111%nat0_fast))
             with | | end.
             **
               match &l5 with | | b l6 end.
@@ -3307,12 +3307,12 @@ Proof.
               { ex (refusal.reason &e) quodlibet. }
               match &l10 with | | k0 l11 end.
               { ex (refusal.reason &e) quodlibet. }
-              match ((Utf8.test.code.unit &b 0x5c%byte && Utf8.test.code.unit &u 0x75%byte)%bool) with | | end.
+              match ((Utf8.test.code.unit &b 0x5c%byte \and Utf8.test.code.unit &u 0x75%byte)) with | | end.
               { match (unescape.code.unit &k3 &k2 &k1 &k0) with | | low end.
                 { ex (refusal.reason &e) quodlibet. }
                 match
                   ((Ordered.less_than_or_equal_to 1101110000000000%nat0_fast &low
-                    && Ordered.less_than_or_equal_to &low 1101111111111111%nat0_fast)%bool)
+                    \and Ordered.less_than_or_equal_to &low 1101111111111111%nat0_fast))
                 with | | end.
                 { ipso
                     (reading.characters.inexhaustibility.decoding _ _ &l11 &r

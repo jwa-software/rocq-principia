@@ -41,7 +41,6 @@ Module List. (* List *)
 
 Local Open Scope principia_list_scope.
 Local Open Scope principia_nat0_fast_scope.
-Local Open Scope principia_bool_scope.
 
 Module Plus. (* List.Plus *)
 
@@ -233,7 +232,7 @@ Definition equal_to := fun {A : Type} (tester : A -> A -> Bool) .
   fix go (x : Plus A) (y : Plus A) : Bool :=
     match x, y with
     | One a,     One b     => tester a b
-    | Cons a x', Cons b y' => (tester a b && go x' y')%bool
+    | Cons a x', Cons b y' => (tester a b \and go x' y')
     | _,         _         => false
     end.
 
@@ -264,7 +263,7 @@ Module test. (* List.Plus.test *)
 Fixpoint member {A : Type} {C : Comparable A} (a : A) (x : Plus A) : Bool :=
   match x with
   | One  b    => Comparable.equal_to a b
-  | Cons b x' => (Comparable.equal_to a b || member a x')%bool
+  | Cons b x' => (Comparable.equal_to a b \or member a x')
   end.
 
 End test. (* List.Plus.test *)

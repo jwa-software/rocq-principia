@@ -835,7 +835,7 @@ Local Definition spans := fun (l : List Nat0) .
 Local Fixpoint every {B : Type} (p : B -> Bool) (l : List B) : Bool :=
   match l with
   | []      => true
-  | b :: l' => (p b && every p l')%bool
+  | b :: l' => (p b \and every p l')
   end.
 
 (* Whether every three intervals [i], [j] and [k] of [spans l] have the relation of [i] to [k]
@@ -866,7 +866,7 @@ Local Definition places := 0%n0 :: 1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: 5%n0 :: [].
 Local Fixpoint any {B : Type} (p : B -> Bool) (l : List B) : Bool :=
   match l with
   | []      => false
-  | b :: l' => (p b || any p l')%bool
+  | b :: l' => (p b \or any p l')
   end.
 
 (* Whether some three intervals [i], [j] and [k] of [spans l] have [i] in relation [r] to [j],
@@ -880,10 +880,10 @@ Local Definition realizable := fun (l : List Nat0) (r : Allen) (s : Allen) (t : 
       composition.any
         (fun (j : Interval Nat0) .
           (Comparable.equal_to (relate i j) r
-            && composition.any
+            \and composition.any
               (fun (k : Interval Nat0) .
-                Comparable.equal_to (relate j k) s && Comparable.equal_to (relate i k) t)
-              (composition.spans l))%bool)
+                Comparable.equal_to (relate j k) s \and Comparable.equal_to (relate i k) t)
+              (composition.spans l)))
         (composition.spans l))
     (composition.spans l).
 

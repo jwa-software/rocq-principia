@@ -2137,7 +2137,7 @@ Theorem conjunction
   : forall (m : Fast) (n : Fast),
       convert.into.nat0 (m && n) = Nat0.and (convert.into.nat0 m) (convert.into.nat0 n).
 Proof.
-  lemma right : forall (b : Bool), (b && false)%bool = (false && b)%bool.
+  lemma right : forall (b : Bool), (b \and false) = (false \and b).
   {
     intro b.
     match &b with | | end; quod idem est.
@@ -2154,7 +2154,7 @@ Proof.
   }
   lemma appended
     : forall (b : Bool) (c : Bool) (m : Fast) (n : Fast),
-        append.bit (b && c)%bool (m && n) = append.bit b m && append.bit c n.
+        append.bit (b \and c) (m && n) = append.bit b m && append.bit c n.
   {
     intros b c m n.
     match &m with | | p end; match &n with | | q end; match &b with | | end;
@@ -2171,7 +2171,7 @@ Theorem disjunction
   : forall (m : Fast) (n : Fast),
       convert.into.nat0 (m || n) = Nat0.or (convert.into.nat0 m) (convert.into.nat0 n).
 Proof.
-  lemma right : forall (b : Bool), (b || false)%bool = (true && b)%bool.
+  lemma right : forall (b : Bool), (b \or false) = (true \and b).
   {
     intro b.
     match &b with | | end; quod idem est.
@@ -2188,7 +2188,7 @@ Proof.
   }
   lemma appended
     : forall (b : Bool) (c : Bool) (m : Fast) (n : Fast),
-        append.bit (b || c)%bool (m || n) = append.bit b m || append.bit c n.
+        append.bit (b \or c) (m || n) = append.bit b m || append.bit c n.
   {
     intros b c m n.
     match &m with | | p end; match &n with | | q end; match &b with | | end;
@@ -2205,7 +2205,7 @@ Theorem sejunction
   : forall (m : Fast) (n : Fast),
       convert.into.nat0 (m ^^ n) = Nat0.xor (convert.into.nat0 m) (convert.into.nat0 n).
 Proof.
-  lemma right : forall (b : Bool), (b ^^ false)%bool = (true && b)%bool.
+  lemma right : forall (b : Bool), (b \xor false) = (true \and b).
   {
     intro b.
     match &b with | | end; quod idem est.
@@ -2222,7 +2222,7 @@ Proof.
   }
   lemma appended
     : forall (b : Bool) (c : Bool) (m : Fast) (n : Fast),
-        append.bit (b ^^ c)%bool (m ^^ n) = append.bit b m ^^ append.bit c n.
+        append.bit (b \xor c) (m ^^ n) = append.bit b m ^^ append.bit c n.
   {
     intros b c m n.
     match &m with | | p end; match &n with | | q end; match &b with | | end;
@@ -4526,7 +4526,7 @@ Instance Nat0_Fast_integral_semiring
   {| Semi.Ring.Integral.semiring    := Nat0_Fast_semiring
    ; Semi.Ring.Integral.integrality := Nat0.Fast.Law.multiplication.integrality |}.
 
-(* The bitwise operators, as [Bool] declares them. [&&] is a semigroup and no
+(* The bitwise operators, as [Bool] declares its own. [&&] is a semigroup and no
  * more: [0] annihilates it, and its identity would need every bit set, which
  * no number of this type has. So there is no [Ring] here as [Bool] has.
  *)

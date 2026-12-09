@@ -107,7 +107,7 @@ Definition neutrality_of_strings
 
 ## Idempotent
 
-- **The problem.** `max 3 3` is `3`, and `true || true` is `true`: an operand combined with itself comes back unchanged. `3 + 3` is `6`, so not every operation allows it.
+- **The problem.** `max 3 3` is `3`, and `true \or true` is `true`: an operand combined with itself comes back unchanged. `3 + 3` is `6`, so not every operation allows it.
 - **The class.** `Idempotent op` has one field, `Idempotent.idempotence x`: `op x x = x`.
 - **What it does not say.** Anything else. It holds no other class: an idempotent monoid is a `Monoid op e` together with an `Idempotent op`, as a commutative one is a `Monoid op e` together with a `Commutative op`.
 
@@ -182,7 +182,7 @@ Definition neutrality_of_strings
 
 ### Semi.Ring.Idempotent
 
-`Semi.Ring.Idempotent add zero mul one` holds a `Semi.Ring add zero mul one` and an `Idempotent add`: `add x x = x`. `min` with `+`, `max` with `*`, and `||` with `&&` are such semirings. No ring is one unless it is trivial: an inverse `y` of `x` under `add` gives `x = add x (add x y) = add x y = zero`.
+`Semi.Ring.Idempotent add zero mul one` holds a `Semi.Ring add zero mul one` and an `Idempotent add`: `add x x = x`. `min` with `+`, `max` with `*`, and `\or` with `\and` are such semirings. No ring is one unless it is trivial: an inverse `y` of `x` under `add` gives `x = add x (add x y) = add x y = zero`.
 
 ### Semi.Ring.Homomorphism
 

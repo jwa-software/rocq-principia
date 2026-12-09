@@ -1749,17 +1749,17 @@ Example types_number_all_delivers_nat0_appending_induction
 
 Example types_number_all_delivers_nat0_appending_distributivity_over_conjunction
   : forall (b : Bool) (c : Bool) (m : Nat0) (n : Nat0),
-      Nat0.append.bit (b && c)%bool (m && n)%n0 = (Nat0.append.bit b m && Nat0.append.bit c n)%n0
+      Nat0.append.bit (b \and c) (m && n)%n0 = (Nat0.append.bit b m && Nat0.append.bit c n)%n0
   := Nat0.Law.appending.distributivity.over.conjunction.
 
 Example types_number_all_delivers_nat0_appending_distributivity_over_disjunction
   : forall (b : Bool) (c : Bool) (m : Nat0) (n : Nat0),
-      Nat0.append.bit (b || c)%bool (m || n)%n0 = (Nat0.append.bit b m || Nat0.append.bit c n)%n0
+      Nat0.append.bit (b \or c) (m || n)%n0 = (Nat0.append.bit b m || Nat0.append.bit c n)%n0
   := Nat0.Law.appending.distributivity.over.disjunction.
 
 Example types_number_all_delivers_nat0_appending_distributivity_over_sejunction
   : forall (b : Bool) (c : Bool) (m : Nat0) (n : Nat0),
-      Nat0.append.bit (b ^^ c)%bool (m ^^ n)%n0 = (Nat0.append.bit b m ^^ Nat0.append.bit c n)%n0
+      Nat0.append.bit (b \xor c) (m ^^ n)%n0 = (Nat0.append.bit b m ^^ Nat0.append.bit c n)%n0
   := Nat0.Law.appending.distributivity.over.sejunction.
 
 Example types_number_all_delivers_nat0_conjunction_annihilation

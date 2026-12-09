@@ -25,8 +25,6 @@ Definition Assert := fun (b : Bool) .
  *)
 Module Assert. (* Assert *)
 
-Local Open Scope principia_bool_scope.
-
 (* [Some (f I)] when [b] is [true], [None] otherwise: [f] is applied only
  * where its premise holds, so a value that needs a proof of [Assert b] is
  * built from a [b] computed at run time.
@@ -44,7 +42,7 @@ Module Law. (* Assert.Law *)
 (* Assert.Law.conjunction *)
 Theorem conjunction
   : forall (b1 : Bool) (b2 : Bool),
-      Assert (b1 && b2) <-> Assert b1 /\ Assert b2.
+      Assert (b1 \and b2) <-> Assert b1 /\ Assert b2.
 Proof.
   intros b1 b2.
   match b1 with | | end; match b2 with | | end; simpl in |- *; divide et impera; intro h.
@@ -64,7 +62,7 @@ Qed.
 (* Assert.Law.disjunction *)
 Theorem disjunction
   : forall (b1 : Bool) (b2 : Bool),
-      Assert (b1 || b2) <-> Assert b1 \/ Assert b2.
+      Assert (b1 \or b2) <-> Assert b1 \/ Assert b2.
 Proof.
   intros b1 b2.
   match b1 with | | end; match b2 with | | end; simpl in |- *; divide et impera; intro h.
@@ -81,7 +79,7 @@ Qed.
 (* Assert.Law.sejunction *)
 Theorem sejunction
   : forall (b1 : Bool) (b2 : Bool),
-      Assert (b1 ^^ b2) <-> Assert b1 _\/_ Assert b2.
+      Assert (b1 \xor b2) <-> Assert b1 _\/_ Assert b2.
 Proof.
   intros b1 b2.
   match b1 with | | end; match b2 with | | end; simpl in |- *; divide et impera; intro h.
@@ -97,7 +95,7 @@ Qed.
 
 (* Assert.Law.negation *)
 Theorem negation
-  : forall (b : Bool), Assert (! b) <-> ~ Assert b.
+  : forall (b : Bool), Assert (\not b) <-> ~ Assert b.
 Proof.
   intros b.
   simpl (~ _) in |- *.

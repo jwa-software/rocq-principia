@@ -27,8 +27,6 @@ From Principia Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
 
-Local Open Scope principia_bool_scope.
-
 Module Range. (* Range *)
 
 (* The values from [inferior] up to [superior], [superior] left out, one in every [stride]
@@ -265,7 +263,7 @@ Module test. (* Range.test *)
 Definition member :=
   fun {A : Type} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast}
     (x : A) (r : Range step steps) .
-    List.fold.right (fun (y : A) (b : Bool) . Comparable.equal_to x y || b) false
+    List.fold.right (fun (y : A) (b : Bool) . Comparable.equal_to x y \or b) false
       (convert.into.list r).
 
 End test. (* Range.test *)
@@ -592,7 +590,7 @@ Proof.
   intros A E step steps x r.
   lemma listed
     : forall (l : List &A),
-        Assert (List.fold.right (fun (y : &A) (b : Bool) . Comparable.equal_to &x y || b) false l)
+        Assert (List.fold.right (fun (y : &A) (b : Bool) . Comparable.equal_to &x y \or b) false l)
         <-> List.Contains &x l.
   {
     intro l.
@@ -743,7 +741,7 @@ Module test. (* Range.Inclusive.test *)
 Definition member :=
   fun {A : Type} {E : Comparable A} {step : A -> A} {steps : A -> A -> Nat0.Fast}
     (x : A) (r : Inclusive step steps) .
-    List.fold.right (fun (y : A) (b : Bool) . Comparable.equal_to x y || b) false
+    List.fold.right (fun (y : A) (b : Bool) . Comparable.equal_to x y \or b) false
       (convert.into.list r).
 
 End test. (* Range.Inclusive.test *)
@@ -827,7 +825,7 @@ Proof.
   intros A E step steps x r.
   lemma listed
     : forall (l : List &A),
-        Assert (List.fold.right (fun (y : &A) (b : Bool) . Comparable.equal_to &x y || b) false l)
+        Assert (List.fold.right (fun (y : &A) (b : Bool) . Comparable.equal_to &x y \or b) false l)
         <-> List.Contains &x l.
   {
     intro l.

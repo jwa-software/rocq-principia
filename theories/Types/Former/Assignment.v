@@ -52,7 +52,7 @@ Definition value := fun {K : Type} {V : Type} (a : Assignment K V) .
  *)
 Definition equal_to := fun {K : Type} {V : Type} {CK : Comparable K} {CV : Comparable V}
                         (a : Assignment K V) (b : Assignment K V) .
-  (Comparable.equal_to (key a) (key b) && Comparable.equal_to (value a) (value b))%bool.
+  (Comparable.equal_to (key a) (key b) \and Comparable.equal_to (value a) (value b)).
 
 Module hash. (* Assignment.hash *)
 

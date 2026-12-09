@@ -5876,42 +5876,42 @@ End bit. (* Nat0.Law.bit *)
  * [^^], where every bit is.
  *)
 (* Nat0.Law.bitwise_and_left *)
-Local Lemma bitwise_and_left : forall (c : Bool), (false && c)%bool = (false && c)%bool.
+Local Lemma bitwise_and_left : forall (c : Bool), (false \and c) = (false \and c).
 Proof.
   intro c.
   quod idem est.
 Qed.
 
 (* Nat0.Law.bitwise_and_right *)
-Local Lemma bitwise_and_right : forall (b : Bool), (b && false)%bool = (false && b)%bool.
+Local Lemma bitwise_and_right : forall (b : Bool), (b \and false) = (false \and b).
 Proof.
   intro b.
   match &b with | | end; quod idem est.
 Qed.
 
 (* Nat0.Law.bitwise_or_left *)
-Local Lemma bitwise_or_left : forall (c : Bool), (false || c)%bool = (true && c)%bool.
+Local Lemma bitwise_or_left : forall (c : Bool), (false \or c) = (true \and c).
 Proof.
   intro c.
   quod idem est.
 Qed.
 
 (* Nat0.Law.bitwise_or_right *)
-Local Lemma bitwise_or_right : forall (b : Bool), (b || false)%bool = (true && b)%bool.
+Local Lemma bitwise_or_right : forall (b : Bool), (b \or false) = (true \and b).
 Proof.
   intro b.
   match &b with | | end; quod idem est.
 Qed.
 
 (* Nat0.Law.bitwise_xor_left *)
-Local Lemma bitwise_xor_left : forall (c : Bool), (false ^^ c)%bool = (true && c)%bool.
+Local Lemma bitwise_xor_left : forall (c : Bool), (false \xor c) = (true \and c).
 Proof.
   intro c.
   quod idem est.
 Qed.
 
 (* Nat0.Law.bitwise_xor_right *)
-Local Lemma bitwise_xor_right : forall (b : Bool), (b ^^ false)%bool = (true && b)%bool.
+Local Lemma bitwise_xor_right : forall (b : Bool), (b \xor false) = (true \and b).
 Proof.
   intro b.
   match &b with | | end; quod idem est.
@@ -6194,7 +6194,7 @@ End combination. (* Nat0.Law.appending.distributivity.over.combination *)
 (* Nat0.Law.appending.distributivity.over.conjunction *)
 Theorem conjunction
   : forall (b : Bool) (c : Bool) (m : Nat0) (n : Nat0),
-      append.bit (b && c)%bool (m && n) = append.bit b m && append.bit c n.
+      append.bit (b \and c) (m && n) = append.bit b m && append.bit c n.
 Proof.
   let proof facto
     := appending.distributivity.over.combination.bitwise Bool.and false bitwise_and_left.
@@ -6204,7 +6204,7 @@ Qed.
 (* Nat0.Law.appending.distributivity.over.disjunction *)
 Theorem disjunction
   : forall (b : Bool) (c : Bool) (m : Nat0) (n : Nat0),
-      append.bit (b || c)%bool (m || n) = append.bit b m || append.bit c n.
+      append.bit (b \or c) (m || n) = append.bit b m || append.bit c n.
 Proof.
   let proof facto := appending.distributivity.over.combination.bitwise Bool.or true bitwise_or_left.
   ipso facto.
@@ -6213,7 +6213,7 @@ Qed.
 (* Nat0.Law.appending.distributivity.over.sejunction *)
 Theorem sejunction
   : forall (b : Bool) (c : Bool) (m : Nat0) (n : Nat0),
-      append.bit (b ^^ c)%bool (m ^^ n) = append.bit b m ^^ append.bit c n.
+      append.bit (b \xor c) (m ^^ n) = append.bit b m ^^ append.bit c n.
 Proof.
   let proof facto
     := appending.distributivity.over.combination.bitwise Bool.xor true bitwise_xor_left.

@@ -9,7 +9,7 @@ A base type is built from no other type: every constructor takes no argument, so
 
 - **Each type lives in a module of its name.** The type is written by that name, `Bool`, and the constructors stand behind it: `Comparison.Less`, `Kleene3.unknown`.
 - **Only `Bool` gives its constructors bare.** `true` and `false` are `Bool.true` and `Bool.false`. Every other constructor is written with the prefix of its type, so a bare `true` is the one of `Bool`, beside `Kleene3.true`.
-- **The notations are in a scope of their own**, which is not opened: `(b1 && b2)%bool` for `Bool`, and `%k3` and `%k3_strong` for `Kleene3`.
+- **`Bool` is written with words, the other types with symbols.** `b1 \and b2` needs no scope. The symbols of `Kleene3` are in scopes of their own, which are not opened: `%k3` and `%k3_strong`.
 - **The laws of a type stand in its file**, in its module `Law`: those of `Bool` in `theories/Types/Base/Bool.v`, such as `Bool.Law.conjunction.commutativity`. `Search _ inside Bool.Law.` lists them.
 
 `From Principia Require Import Types.Base.All` brings the types and their notations.
@@ -35,8 +35,7 @@ A base type is built from no other type: every constructor takes no argument, so
 
 - **The problem.** A proposition cannot be computed: `n = 3` is a statement, not an answer. A test that a program runs needs a value that it can return and that a `match` can take apart.
 - **The type.** `Bool` has `true` and `false`.
-- **The operations.** `Bool.negate`, `Bool.and`, `Bool.or` and `Bool.xor`, written `!`, `&&`, `||` and `^^` under `%bool`. `!` binds tightest, then `&&`, `^^` and `||`: `(! true || false && true)%bool` is `false`.
-- **The words.** `Bool.nand`, `Bool.nor` and `Bool.xnor` join them, the negations of `and`, `or` and `xor` (`Bool.Law.denial.alternative.specification`, `Bool.Law.denial.joint.specification`, `Bool.Law.biconditional.specification`). All seven are written as words in every file, with no scope to open: `\not`, `\and`, `\or`, `\xor`, `\nand`, `\nor` and `\xnor`. Each takes only `Bool`s and binds as its symbol, `\nand` as `\and`, `\xnor` as `\xor` and `\nor` as `\or`: `\not true \or false \and true` is `false`.
+- **The operations.** `Bool.negate`, `Bool.and`, `Bool.or` and `Bool.xor`, and their negations `Bool.nand`, `Bool.nor` and `Bool.xnor` (`Bool.Law.denial.alternative.specification`, `Bool.Law.denial.joint.specification`, `Bool.Law.biconditional.specification`). They are written as words in every file, with no scope to open: `\not`, `\and`, `\or`, `\xor`, `\nand`, `\nor` and `\xnor`. Each takes only `Bool`s. `\not` binds tightest, then `\and` and `\nand`, `\xor` and `\xnor`, and `\or` and `\nor`, as `!`, `&&`, `^^` and `||` do for the other types: `\not true \or false \and true` is `false`.
 - **As a proposition.** `Assert b`, in `Types.Former.Assert`, reads a `Bool` as the proposition that it is `true`, for the laws that tie a test to its statement.
 - **What it does not say.** That a value may be unknown; that is `Kleene3`.
 

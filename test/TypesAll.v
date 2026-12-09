@@ -369,7 +369,7 @@ Example types_all_computes_monad
 
 Example types_all_delivers_bool_operations
   : Bool
-  := ((true || false) && (! false ^^ true))%bool.
+  := ((true \or false) \and (\not false \xor true)).
 
 Example types_all_delivers_bool_monoids
   : forall (b : Bool), Bool.and true b = b /\ Bool.and b true = b

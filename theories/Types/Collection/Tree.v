@@ -172,7 +172,7 @@ Definition equal_to := fun {A : Type} (tester : A -> A -> Bool) .
   fix go (t : Binary A) (u : Binary A) : Bool :=
     match t, u with
     | Leaf,         Leaf         => true
-    | Node l1 a1 r1, Node l2 a2 r2 => (go l1 l2 && (tester a1 a2 && go r1 r2))%bool
+    | Node l1 a1 r1, Node l2 a2 r2 => (go l1 l2 \and (tester a1 a2 \and go r1 r2))
     | _,            _            => false
     end.
 
@@ -206,7 +206,7 @@ Module test. (* Tree.Binary.test *)
 Fixpoint member {A : Type} {C : Comparable A} (a : A) (t : Binary A) : Bool :=
   match t with
   | Leaf       => false
-  | Node l b r => (member a l || (Comparable.equal_to a b || member a r))%bool
+  | Node l b r => (member a l \or (Comparable.equal_to a b \or member a r))
   end.
 
 End test. (* Tree.Binary.test *)

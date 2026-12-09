@@ -171,9 +171,9 @@ Definition make := fun (h : Nat0.Fast) (m : Nat0.Fast) (s : Nat0.Fast) (ns : Nat
     (h * nanoseconds.in'.hour) + (m * nanoseconds.in'.minute) + (s * nanoseconds.in'.second) + ns in
   match
     (Ordered.less_than h hours.in'.day
-      && Ordered.less_than m minutes.in'.hour
-      && Ordered.less_than s seconds.in'.minute
-      && Ordered.less_than ns nanoseconds.in'.second)%bool
+      \and Ordered.less_than m minutes.in'.hour
+      \and Ordered.less_than s seconds.in'.minute
+      \and Ordered.less_than ns nanoseconds.in'.second)
   with
   | true  => convert.from.nanoseconds n
   | false => None
@@ -514,9 +514,9 @@ Proof.
   intro x.
   lemma tests
     : (Ordered.less_than (hour x) hours.in'.day
-        && Ordered.less_than (minute x) minutes.in'.hour
-        && Ordered.less_than (second x) seconds.in'.minute
-        && Ordered.less_than (nanosecond x) nanoseconds.in'.second)%bool
+        \and Ordered.less_than (minute x) minutes.in'.hour
+        \and Ordered.less_than (second x) seconds.in'.minute
+        \and Ordered.less_than (nanosecond x) nanoseconds.in'.second)
       = true.
   {
     leibniz
@@ -550,9 +550,9 @@ Proof.
     extro &e.
     match
       (Ordered.less_than &h hours.in'.day
-        && Ordered.less_than &m minutes.in'.hour
-        && Ordered.less_than &s seconds.in'.minute
-        && Ordered.less_than &ns nanoseconds.in'.second)%bool
+        \and Ordered.less_than &m minutes.in'.hour
+        \and Ordered.less_than &s seconds.in'.minute
+        \and Ordered.less_than &ns nanoseconds.in'.second)
     with | | end |- tests.
     + intro e.
       match (modus aequans (Bool.Law.conjunction.truth.specification _ _), &tests) with | upper tn end.

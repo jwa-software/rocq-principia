@@ -79,8 +79,8 @@ End years. (* Date.years *)
 (* [Year -> Bool] *)
 Definition leap := fun (y : Year) .
   (Comparable.equal_to (y %. years.in'.quadrennium) 0%nat0_fast
-    && (! Comparable.equal_to (y %. years.in'.century) 0%nat0_fast
-          || Comparable.equal_to (y %. years.in'.quadricentennium) 0%nat0_fast))%bool.
+    \and (\not Comparable.equal_to (y %. years.in'.century) 0%nat0_fast
+          \or Comparable.equal_to (y %. years.in'.quadricentennium) 0%nat0_fast)).
 
 Module days. (* Date.days *)
 

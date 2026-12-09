@@ -49,16 +49,9 @@ Delimit Scope principia_menge_scope with menge.
 Declare Scope principia_assignment_scope.
 Delimit Scope principia_assignment_scope with assignment.
 
-(* The [Bool] operations, delimited but not opened. The spellings are
- * contested: [&&] and [||] are what a closed notation elsewhere would take
- * away, and [!] is the boolean negation beside the logical [~], which stays
- * in [principia_type_scope] because a proposition is what the tree is mostly about.
- *)
-Declare Scope principia_bool_scope.
-Delimit Scope principia_bool_scope with bool.
-
-(* The [Kleene3] negation and orders, delimited but not opened, under the [Bool]
- * spellings: a [Kleene3] is a truth value too, with one more value between.
+(* The [Kleene3] negation and orders, delimited but not opened, under the
+ * symbols [!], [&&] and [||]: a [Kleene3] is a truth value too, with one more
+ * value between. [Bool] itself is written with words, [\not], [\and], [\or].
  *)
 Declare Scope principia_kleene3_scope.
 Delimit Scope principia_kleene3_scope with k3.

@@ -993,10 +993,10 @@ Definition equivalent
   := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (g1 : Directed K)
       (g2 : Directed K) .
   (List.equal_to (Comparable.equal_to) (vertices g1) (vertices g2)
-  && List.fold.left
+  \and List.fold.left
       (fun (b : Bool) (u : K) .
-        b && Menge.Sorted.test.equivalent (successors u g1) (successors u g2))
-      true (vertices g1))%bool.
+        b \and Menge.Sorted.test.equivalent (successors u g1) (successors u g2))
+      true (vertices g1)).
 
 (* Whether [v] is reached from [u], found by a depth-first search. *)
 (* Graph.Directed.test.reachable *)
@@ -1986,7 +1986,7 @@ Proof.
   intros K E lt O g1 g2.
   lemma folded
     : forall (p : &K -> Bool) (l : List &K) (a : Bool),
-        List.fold.left (fun (b : Bool) (u : &K) . (b && p u)%bool) a l = true
+        List.fold.left (fun (b : Bool) (u : &K) . (b \and p u)) a l = true
         <-> a = true /\ (forall (u : &K), u \in l -> p u = true).
   {
     intros p l.
@@ -2003,7 +2003,7 @@ Proof.
         ipso &ha.
     - intro a.
       simpl List.fold.left in |- *.
-      let proof step := &IH (&a && &p &w)%bool.
+      let proof step := &IH (&a \and &p &w).
       let proof split := Bool.Law.conjunction.truth.specification &a (&p &w).
       divide et impera.
       + intro h.
@@ -2054,7 +2054,7 @@ Proof.
         (List.equal_to (Comparable.equal_to) (vertices &g1) (vertices &g2))
         (List.fold.left
           (fun (b : Bool) (u : &K) .
-            (b && Menge.Sorted.test.equivalent (successors u &g1) (successors u &g2))%bool)
+            (b \and Menge.Sorted.test.equivalent (successors u &g1) (successors u &g2)))
           true (vertices &g1)).
   let proof lists := List.Law.equality.reflection (vertices &g1) (vertices &g2).
   let proof all
