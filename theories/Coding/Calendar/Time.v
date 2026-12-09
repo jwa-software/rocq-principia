@@ -623,7 +623,7 @@ Theorem reflection : forall (x1 : Time) (x2 : Time), equal_to x1 x2 = true <-> x
 Proof.
   intros x1 x2.
   simpl equal_to in |- *.
-  let proof r := Comparable.reflection (convert.into.nanoseconds &x1) (convert.into.nanoseconds &x2).
+  let proof r := Setoid.Decidable.reflection (convert.into.nanoseconds &x1) (convert.into.nanoseconds &x2).
   divide et impera.
   - intro c.
     ipso (extensionality &x1 &x2 (modus aequans &r, &c)).
@@ -688,8 +688,8 @@ End Law. (* Time.Law *)
 
 Instance Time_comparable
   : Comparable Time :=
-  {| Comparable.equal_to   := equal_to
-   ; Comparable.reflection := Time.Law.equality.reflection |}.
+  {| Setoid.Decidable.equal_to   := equal_to
+   ; Setoid.Decidable.reflection := Time.Law.equality.reflection |}.
 
 Instance Time_hash
   : Hash Time :=
@@ -916,7 +916,7 @@ Theorem reflection : forall (u1 : Unix) (u2 : Unix), equal_to u1 u2 = true <-> u
 Proof.
   intros u1 u2.
   simpl equal_to in |- *.
-  let proof r := Comparable.reflection (convert.into.nanoseconds &u1) (convert.into.nanoseconds &u2).
+  let proof r := Setoid.Decidable.reflection (convert.into.nanoseconds &u1) (convert.into.nanoseconds &u2).
   divide et impera.
   - intro c.
     ipso (extensionality &u1 &u2 (modus aequans &r, &c)).
@@ -984,8 +984,8 @@ Module Law := Law1 <+ Law2. (* Time.Unix.Law *)
 
 Instance Time_Unix_comparable
   : Comparable Unix :=
-  {| Comparable.equal_to   := equal_to
-   ; Comparable.reflection := Time.Unix.Law.equality.reflection |}.
+  {| Setoid.Decidable.equal_to   := equal_to
+   ; Setoid.Decidable.reflection := Time.Unix.Law.equality.reflection |}.
 
 Instance Time_Unix_hash
   : Hash Unix :=

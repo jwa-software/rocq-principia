@@ -200,8 +200,8 @@ End hash. (* U8.hash *)
 
 Instance U8_comparable
   : Comparable U8 :=
-  {| Comparable.equal_to   := equal_to
-   ; Comparable.reflection := U8.Law.equality.reflection |}.
+  {| Setoid.Decidable.equal_to   := equal_to
+   ; Setoid.Decidable.reflection := U8.Law.equality.reflection |}.
 
 Instance U8_hash
   : Hash U8 :=
@@ -241,13 +241,13 @@ Existing Instance U8.U8_ordered.
 
 Instance U8_add_monoid
   : Monoid U8.add U8.Zero :=
-  {| Monoid.semigroup :=
+  {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := U8.Law.addition.associativity |} |}
    ; Monoid.identity := U8.Law.addition.identity |}.
 
 Instance U8_mul_monoid
   : Monoid U8.mul U8.One :=
-  {| Monoid.semigroup :=
+  {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := U8.Law.multiplication.associativity |} |}
    ; Monoid.identity := U8.Law.multiplication.identity |}.
 

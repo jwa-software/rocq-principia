@@ -1374,17 +1374,17 @@ Proof.
     | false
     end |- c; try? [quod idem est].
     let proof e
-      := modus aequans (Comparable.reflection (convert.into.nat &a) (convert.into.nat &b)), &c.
+      := modus aequans (Setoid.Decidable.reflection (convert.into.nat &a) (convert.into.nat &b)), &c.
     leibniz &e in &h.
     let proof falso := Nat.Law.order.strict.irreflexivity (convert.into.nat &b) &h.
     ex falso quodlibet.
-  - ipso (modus aequans (Comparable.reflection (convert.into.nat &a) (convert.into.nat &b)), &h).
+  - ipso (modus aequans (Setoid.Decidable.reflection (convert.into.nat &a) (convert.into.nat &b)), &h).
   - match ((convert.into.nat &a) == (convert.into.nat &b)) with
     | true
     | false
     end |- c; try? [quod idem est].
     let proof e
-      := modus aequans (Comparable.reflection (convert.into.nat &a) (convert.into.nat &b)), &c.
+      := modus aequans (Setoid.Decidable.reflection (convert.into.nat &a) (convert.into.nat &b)), &c.
     lemma greater
       : (convert.into.nat &b < convert.into.nat &a)%n.
     {
@@ -1810,7 +1810,7 @@ Theorem reflection
 Proof.
   intros a b.
   leibniz (conversion.comparison.equality &a &b) in |- *.
-  let proof r := Comparable.reflection (convert.into.nat &a) (convert.into.nat &b).
+  let proof r := Setoid.Decidable.reflection (convert.into.nat &a) (convert.into.nat &b).
   divide et impera.
   - intro e.
     ipso (conversion.injectivity (modus aequans &r, &e)).
@@ -2043,8 +2043,8 @@ Import Law1.
 
 Instance Nat_Fast_comparable
   : Comparable Fast :=
-  {| Comparable.equal_to   := equal_to
-   ; Comparable.reflection := equality.reflection |}.
+  {| Setoid.Decidable.equal_to   := equal_to
+   ; Setoid.Decidable.reflection := equality.reflection |}.
 
 Instance Nat_Fast_hash
   : Hash Fast :=
@@ -2177,7 +2177,7 @@ Instance Nat_Fast_mul_cancellative
 
 Instance Nat_Fast_mul_monoid
   : Monoid Nat.Fast.mul Nat.Fast.Unity :=
-  {| Monoid.semigroup :=
+  {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Nat.Fast.Law.multiplication.associativity |} |}
    ; Monoid.identity := Nat.Fast.Law.multiplication.identity |}.
 
@@ -2195,7 +2195,7 @@ Instance Nat_Fast_min_semigroup
 
 Instance Nat_Fast_max_monoid
   : Monoid (\max) Nat.Fast.Unity :=
-  {| Monoid.semigroup :=
+  {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Ordered.Law.maximum.associativity |} |}
    ; Monoid.identity := Nat.Fast.Law.maximum.identity |}.
 

@@ -2,7 +2,8 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-(* [Ordered] and [Comparable] order and tell apart the values of a type;
+(* [Ordered] and [Comparable] order and tell apart the values of a type, and
+ * [Setoid.Decidable] tells whether two values are equivalent;
  * [Container], [Functor], [Monad] and [Sized] describe a container;
  * [Iterator] and [Iterable] walk through one; [Hash] reads a value into a
  * [Hasher], such as [Hasher.Polynomial], which gives its code.
@@ -38,5 +39,6 @@ From Principia Require Export Types.Typeclass.Iterable.
 From Principia Require Export Types.Typeclass.Iterator.
 From Principia Require Export Types.Typeclass.Monad.
 From Principia Require Export Types.Typeclass.Ordered.
+From Principia Require Export Types.Typeclass.Setoid.
 From Principia Require Export Types.Typeclass.Sized.
 

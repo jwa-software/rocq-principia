@@ -706,19 +706,19 @@ Export (notations) Bool.
 
 Instance Bool_and_monoid
   : Monoid (\and) true :=
-  {| Monoid.semigroup      :=
+  {| Monoid.semi_group      :=
       {| Semi.Group.associativity := {| Associative.associativity := Bool.Law.AND.associativity |} |}
    ; Monoid.identity       := Bool.Law.AND.identity |}.
 
 Instance Bool_or_monoid
   : Monoid (\or) false :=
-  {| Monoid.semigroup      :=
+  {| Monoid.semi_group      :=
       {| Semi.Group.associativity := {| Associative.associativity := Bool.Law.OR.associativity |} |}
    ; Monoid.identity       := Bool.Law.OR.identity |}.
 
 Instance Bool_xor_monoid
   : Monoid (\xor) false :=
-  {| Monoid.semigroup      :=
+  {| Monoid.semi_group      :=
       {| Semi.Group.associativity := {| Associative.associativity := Bool.Law.XOR.associativity |} |}
    ; Monoid.identity       := Bool.Law.XOR.identity |}.
 
@@ -773,24 +773,24 @@ Instance Bool_or_and_semiring
 (* [true] is its own inverse; [false], which has none, is sent to itself. *)
 Instance Bool_or_and_semifield
   : Semi.Field (\or) false (\and) true (fun (b : Bool) . b) :=
-  {| Semi.Field.semiring      := Bool_or_and_semiring
+  {| Semi.Field.semi_ring      := Bool_or_and_semiring
    ; Semi.Field.commutativity := Bool_and_commutative
    ; Semi.Field.inversion     := Bool.Law.AND.inversion
    ; Semi.Field.nontriviality := Bool.Law.distinctness.backward |}.
 
 Instance Bool_or_and_conical_semiring
   : Semi.Ring.Conical (\or) false (\and) true :=
-  {| Semi.Ring.Conical.semiring   := Bool_or_and_semiring
+  {| Semi.Ring.Conical.semi_ring   := Bool_or_and_semiring
    ; Semi.Ring.Conical.conicality := Bool.Law.OR.conicality |}.
 
 Instance Bool_or_and_integral_semiring
   : Semi.Ring.Integral (\or) false (\and) true :=
-  {| Semi.Ring.Integral.semiring    := Bool_or_and_semiring
+  {| Semi.Ring.Integral.semi_ring    := Bool_or_and_semiring
    ; Semi.Ring.Integral.integrality := Bool.Law.AND.integrality |}.
 
 Instance Bool_or_and_idempotent_semiring
   : Semi.Ring.Idempotent (\or) false (\and) true :=
-  {| Semi.Ring.Idempotent.semiring   := Bool_or_and_semiring
+  {| Semi.Ring.Idempotent.semi_ring   := Bool_or_and_semiring
    ; Semi.Ring.Idempotent.idempotence := Bool_or_idempotent |}.
 
 Instance Bool_and_xor_distributive
@@ -809,20 +809,20 @@ Instance Bool_or_and_distributive
 (* De Morgan: [not] carries [and] and [true] to [or] and [false]. *)
 Instance Bool_not_and_or_homomorphism
   : Monoid.Homomorphism (\and) true (\or) false (\not) :=
-  {| Monoid.Homomorphism.homomorphism :=
+  {| Monoid.Homomorphism.semi_group_homomorphism :=
        {| Semi.Group.Homomorphism.preservation := Bool.Law.NOT.De.Morgan.AND |}
    ; Monoid.Homomorphism.unitality := Identity.reflexivity false : \not true = false |}.
 
 (* De Morgan: [not] carries [or] and [false] to [and] and [true]. *)
 Instance Bool_not_or_and_homomorphism
   : Monoid.Homomorphism (\or) false (\and) true (\not) :=
-  {| Monoid.Homomorphism.homomorphism :=
+  {| Monoid.Homomorphism.semi_group_homomorphism :=
        {| Semi.Group.Homomorphism.preservation := Bool.Law.NOT.De.Morgan.OR |}
    ; Monoid.Homomorphism.unitality := Identity.reflexivity true : \not false = true |}.
 
 #[export] Instance Bool_and_or_lattice
   : Lattice Bool.LessThanOrEqualTo (\and) (\or) :=
-  {| Lattice.pre :=
+  {| Lattice.pre_order :=
       {| Order.Pre.reflexivity :=
           {| Reflexive.reflexivity := fun (b : Bool) (h : b = true) . h |}
       ; Order.Pre.transitivity :=
@@ -837,12 +837,12 @@ Instance Bool_not_or_and_homomorphism
 (* [false] is below every value, and every value is below [true]. *)
 #[export] Instance Bool_and_or_bounded_lattice
   : Lattice.Bounded Bool.LessThanOrEqualTo (\and) (\or) false true :=
-  {| Lattice.Bounded.below :=
+  {| Lattice.Bounded.bounded_below_lattice :=
       {| Lattice.Bounded.Below.lattice := Bool_and_or_lattice
       ; Lattice.Bounded.Below.bottom :=
           fun (b : Bool) (h : false = true) .
             Falsum.Law.elimination (b = true) (Bool.Law.distinctness.backward h) |}
-  ; Lattice.Bounded.above :=
+  ; Lattice.Bounded.bounded_above_lattice :=
       {| Lattice.Bounded.Above.lattice := Bool_and_or_lattice
       ; Lattice.Bounded.Above.top :=
           fun (b : Bool) (_ : b = true) . Identity.reflexivity true |} |}.

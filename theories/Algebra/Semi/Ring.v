@@ -95,7 +95,7 @@ Class T {A : Type}
         (add : A -> A -> A) (zero : A)
         (mul : A -> A -> A) (one  : A)
         : Prop :=
-  { semiring
+  { semi_ring
     :: Ring add zero mul one
   ; conicality
     : forall (x : A) (y : A),
@@ -115,7 +115,7 @@ Class T {A : Type}
         (add : A -> A -> A) (zero : A)
         (mul : A -> A -> A) (one  : A)
         : Prop :=
-  { semiring
+  { semi_ring
     :: Ring add zero mul one
   ; integrality
     : forall (x : A) (y : A),
@@ -138,7 +138,7 @@ Class T {A : Type}
         (add : A -> A -> A) (zero : A)
         (mul : A -> A -> A) (one  : A)
         : Prop :=
-  { semiring
+  { semi_ring
     :: Ring add zero mul one
   ; idempotence
     :: Idempotent add }.
@@ -179,9 +179,9 @@ End Semi. (* Semi *)
 #[export] Existing Instance Semi.Ring.monoid.
 #[export] Existing Instance Semi.Ring.distributivity.
 #[export] Existing Instance Semi.Ring.annihilativity.
-#[export] Existing Instance Semi.Ring.Conical.semiring.
-#[export] Existing Instance Semi.Ring.Integral.semiring.
-#[export] Existing Instance Semi.Ring.Idempotent.semiring.
+#[export] Existing Instance Semi.Ring.Conical.semi_ring.
+#[export] Existing Instance Semi.Ring.Integral.semi_ring.
+#[export] Existing Instance Semi.Ring.Idempotent.semi_ring.
 #[export] Existing Instance Semi.Ring.Idempotent.idempotence.
 #[export] Existing Instance Semi.Ring.Homomorphism.additivity.
 #[export] Existing Instance Semi.Ring.Homomorphism.multiplicativity.

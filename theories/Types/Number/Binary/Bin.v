@@ -1213,7 +1213,7 @@ Theorem reflection
 Proof.
   intros x y.
   leibniz (conversion.comparison.equality &x &y) in |- *.
-  let proof r := Comparable.reflection (convert.into.integer &x) (convert.into.integer &y).
+  let proof r := Setoid.Decidable.reflection (convert.into.integer &x) (convert.into.integer &y).
   divide et impera.
   - intro e.
     ipso (conversion.injectivity (modus aequans &r, &e)).
@@ -1277,8 +1277,8 @@ Instance Bin_Signed_magnitude_well_founded
 
 Instance Bin_Signed_comparable
   : Comparable Bin.Signed :=
-  {| Comparable.equal_to   := Bin.Signed.equal_to
-   ; Comparable.reflection := Bin.Signed.Law.equality.reflection |}.
+  {| Setoid.Decidable.equal_to   := Bin.Signed.equal_to
+   ; Setoid.Decidable.reflection := Bin.Signed.Law.equality.reflection |}.
 
 Instance Bin_Signed_hash
   : Hash Bin.Signed :=
@@ -1316,7 +1316,7 @@ Instance Bin_Signed_ordered
 
 Instance Bin_Signed_add_monoid
   : Monoid Bin.Signed.add Bin.Signed.Zero :=
-  {| Monoid.semigroup :=
+  {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Bin.Signed.Law.addition.associativity |} |}
    ; Monoid.identity := Bin.Signed.Law.addition.identity |}.
 
@@ -1338,7 +1338,7 @@ Instance Bin_Signed_add_abelian_group
 
 Instance Bin_Signed_mul_monoid
   : Monoid Bin.Signed.mul Nat.Fast.Unity :=
-  {| Monoid.semigroup :=
+  {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Bin.Signed.Law.multiplication.associativity |} |}
    ; Monoid.identity := Bin.Signed.Law.multiplication.identity |}.
 

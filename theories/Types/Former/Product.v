@@ -521,8 +521,8 @@ Proof.
   intros A B CA CB p q.
   ipso
     (equality.local.reflection ((==) \product (==)) &p
-      (fun (a : A) . Comparable.reflection (first &p) a)
-      (fun (b : B) . Comparable.reflection (second &p) b)
+      (fun (a : A) . Setoid.Decidable.reflection (first &p) a)
+      (fun (b : B) . Setoid.Decidable.reflection (second &p) b)
       &q).
 Qed.
 
@@ -552,7 +552,7 @@ Proof.
     + intro h.
       quod idem est.
   - match (&a1 == &a2) with | true | false end |- d.
-    + let proof e := modus aequans (Comparable.reflection &a1 &a2), &d.
+    + let proof e := modus aequans (Setoid.Decidable.reflection &a1 &a2), &d.
       divide et impera.
       * intro t.
         disj _, (&e \conj (modus aequans (Ordered.reflection &b1 &b2), &t)).
@@ -575,7 +575,7 @@ Proof.
           ex &t quodlibet.
         --
           match &r : Conjunction with | introduction e _ end.
-          let proof t := modus aequans (Comparable.reflection &a1 &a2), &e.
+          let proof t := modus aequans (Setoid.Decidable.reflection &a1 &a2), &e.
           leibniz &d in &t.
           ex &t quodlibet.
 Qed.
@@ -669,8 +669,8 @@ Instance Product_comparable
   : forall {A : Type} {B : Type} {CA : Comparable A} {CB : Comparable B},
       Comparable (Product A B) :=
   fun (A : Type) (B : Type) (CA : Comparable A) (CB : Comparable B) .
-    ({| Comparable.equal_to := equal_to ((==) \product (==))
-      ; Comparable.reflection := Product.Law.equality.reflection |}).
+    ({| Setoid.Decidable.equal_to := equal_to ((==) \product (==))
+      ; Setoid.Decidable.reflection := Product.Law.equality.reflection |}).
 
 Instance Product_hash
   : forall {A : Type} {B : Type} {XA : Hash A} {XB : Hash B}, Hash (Product A B) :=
@@ -748,7 +748,7 @@ Instance Product_monoid
     (B : Type) (opB : B -> B -> B) (eB : B)
     (MA : Monoid opA eA)
     (MB : Monoid opB eB) .
-    ({| Monoid.semigroup := Product_semigroup A opA B opB _ _
+    ({| Monoid.semi_group := Product_semigroup A opA B opB _ _
       ; Monoid.identity  := Product.Law.direct.identity MA MB |}).
 
 Instance Product_commutative

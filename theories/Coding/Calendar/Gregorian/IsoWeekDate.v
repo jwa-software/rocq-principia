@@ -1461,7 +1461,7 @@ Theorem reflection : forall (x1 : IsoWeekDate) (x2 : IsoWeekDate), equal_to x1 x
 Proof.
   intros x1 x2.
   simpl equal_to in |- *.
-  let proof r := Comparable.reflection (convert.into.date &x1) (convert.into.date &x2).
+  let proof r := Setoid.Decidable.reflection (convert.into.date &x1) (convert.into.date &x2).
   divide et impera.
   - intro c.
     ipso (conversion.date.injectivity (modus aequans &r, &c)).
@@ -1529,8 +1529,8 @@ Module Law := Law1 <+ Law2. (* IsoWeekDate.Law *)
 
 Instance IsoWeekDate_comparable
   : Comparable IsoWeekDate :=
-  {| Comparable.equal_to   := equal_to
-   ; Comparable.reflection := IsoWeekDate.Law.equality.reflection |}.
+  {| Setoid.Decidable.equal_to   := equal_to
+   ; Setoid.Decidable.reflection := IsoWeekDate.Law.equality.reflection |}.
 
 Instance IsoWeekDate_hash
   : Hash IsoWeekDate :=

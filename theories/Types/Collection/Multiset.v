@@ -323,7 +323,7 @@ Proof.
     := Map.Sorted.Annotated.Law.annotation.insertion Nat0.Fast.Zero &a (++ count &a &x) &u &x.
   leibniz &e in |- *.
   match (&a == &u) with | true | false end |- c.
-  - modus aequans (Comparable.reflection &a &u), &c |- d.
+  - modus aequans (Setoid.Decidable.reflection &a &u), &c |- d.
     leibniz &d in |- *.
     simpl Support.iverson in |- *.
     mutatis mutandis in |- *.
@@ -379,7 +379,7 @@ Proof.
         (Nat0.Fast.sub.saturating (count &a &x) (Nat0.Fast.Positive Nat.Fast.Unity)) &u &x.
   leibniz &e in |- *.
   match (&a == &u) with | true | false end |- c.
-  - modus aequans (Comparable.reflection &a &u), &c |- d.
+  - modus aequans (Setoid.Decidable.reflection &a &u), &c |- d.
     leibniz &d in |- *.
     quod idem est.
   - simpl Support.iverson in |- *.
@@ -1107,7 +1107,7 @@ Instance Multiset_Sorted_container
       Lattice (@Multiset.Sorted.Included K E lt O) (@Multiset.Sorted.intersection K E lt O)
         (@Multiset.Sorted.supremum K E lt O) :=
   fun (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) .
-    ({| Lattice.pre :=
+    ({| Lattice.pre_order :=
           {| Order.Pre.reflexivity :=
               {| Reflexive.reflexivity := Multiset.Sorted.Law.inclusion.reflexivity |}
           ; Order.Pre.transitivity :=

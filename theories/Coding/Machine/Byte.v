@@ -2007,8 +2007,8 @@ End Law. (* Byte.Law *)
 
 Instance Byte_comparable
   : Comparable T :=
-  {| Comparable.equal_to := equal_to
-   ; Comparable.reflection := Byte.Law.equality.reflection |}.
+  {| Setoid.Decidable.equal_to := equal_to
+   ; Setoid.Decidable.reflection := Byte.Law.equality.reflection |}.
 
 Instance Byte_hash
   : Hash T :=
@@ -2033,19 +2033,19 @@ Bind Scope principia_byte_scope with Byte.
 
 Instance Byte_and_monoid
   : Monoid Byte.and (Byte.not Byte.Zero) :=
-  {| Monoid.semigroup :=
+  {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Byte.Law.AND.associativity |} |}
    ; Monoid.identity := Byte.Law.AND.identity |}.
 
 Instance Byte_or_monoid
   : Monoid Byte.or Byte.Zero :=
-  {| Monoid.semigroup :=
+  {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Byte.Law.OR.associativity |} |}
    ; Monoid.identity := Byte.Law.OR.identity |}.
 
 Instance Byte_xor_monoid
   : Monoid Byte.xor Byte.Zero :=
-  {| Monoid.semigroup :=
+  {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Byte.Law.XOR.associativity |} |}
    ; Monoid.identity := Byte.Law.XOR.identity |}.
 

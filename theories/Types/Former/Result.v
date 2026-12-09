@@ -395,7 +395,7 @@ Proof.
   match &r1 with | a1 | e1 end; match &r2 with | a2 | e2 end; simpl in |- *.
   - let proof h
       : (&a1 == &a2) = true <-> &a1 = &a2
-      := Comparable.reflection &a1 &a2.
+      := Setoid.Decidable.reflection &a1 &a2.
     divide et impera.
     + intro t.
       leibniz (modus aequans &h, &t) in |- *.
@@ -406,7 +406,7 @@ Proof.
   - divide et impera; intro t; ex &t quodlibet.
   - let proof h
       : (&e1 == &e2) = true <-> &e1 = &e2
-      := Comparable.reflection &e1 &e2.
+      := Setoid.Decidable.reflection &e1 &e2.
     divide et impera.
     + intro t.
       leibniz (modus aequans &h, &t) in |- *.
@@ -424,8 +424,8 @@ Instance Result_comparable
   : forall {A : Type} {E : Type} {CA : Comparable A} {CE : Comparable E},
       Comparable (Result A E) :=
   fun (A : Type) (E : Type) (CA : Comparable A) (CE : Comparable E) .
-    ({| Comparable.equal_to := equal_to ((==) \product (==))
-      ; Comparable.reflection := Result.Law.equality.reflection |}).
+    ({| Setoid.Decidable.equal_to := equal_to ((==) \product (==))
+      ; Setoid.Decidable.reflection := Result.Law.equality.reflection |}).
 
 Instance Result_hash
   : forall {A : Type} {E : Type} {XA : Hash A} {XE : Hash E}, Hash (Result A E) :=

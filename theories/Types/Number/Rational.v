@@ -2141,7 +2141,7 @@ Proof.
   intros x y.
   simpl equal_to in |- *.
   let proof r
-    := Comparable.reflection (numerator &x * denominator &y)%z (numerator &y * denominator &x)%z.
+    := Setoid.Decidable.reflection (numerator &x * denominator &y)%z (numerator &y * denominator &x)%z.
   divide et impera.
   - intro c.
     ipso (modus aequans (characterisation &x &y), (modus aequans &r, &c)).
@@ -2547,8 +2547,8 @@ Add Printing Coercion Rational.convert.from.integer.
 
 Instance Rational_comparable
   : Comparable Rational :=
-  {| Comparable.equal_to   := Rational.equal_to
-   ; Comparable.reflection := Rational.Law.equality.reflection |}.
+  {| Setoid.Decidable.equal_to   := Rational.equal_to
+   ; Setoid.Decidable.reflection := Rational.Law.equality.reflection |}.
 
 Instance Rational_hash
   : Hash Rational :=
@@ -2563,7 +2563,7 @@ Instance Rational_ordered
    ; Ordered.trichotomy    := Rational.Law.order.strict.trichotomy |}.
 
 Instance Rational_add_monoid : Monoid Rational.add Rational.Zero :=
-  {| Monoid.semigroup :=
+  {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Rational.Law.addition.associativity |} |}
    ; Monoid.identity := Rational.Law.addition.identity |}.
 
@@ -2571,7 +2571,7 @@ Instance Rational_add_commutative : Commutative Rational.add :=
   {| Commutative.commutativity := Rational.Law.addition.commutativity |}.
 
 Instance Rational_mul_monoid : Monoid Rational.mul Rational.One :=
-  {| Monoid.semigroup :=
+  {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Rational.Law.multiplication.associativity |} |}
    ; Monoid.identity := Rational.Law.multiplication.identity |}.
 

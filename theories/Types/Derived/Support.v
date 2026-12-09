@@ -63,7 +63,7 @@ Theorem reflection
 Proof.
   intros A C zero x.
   simpl test in |- *.
-  let proof r := Comparable.Law.equality.refutation &x &zero.
+  let proof r := Setoid.Decidable.Law.equality.refutation &x &zero.
   match (&x == &zero) with | | end; simpl in |- *.
   - divide et impera.
     + quod est absurdum.
@@ -87,7 +87,7 @@ Theorem refutation
 Proof.
   intros A C zero x.
   simpl test in |- *.
-  let proof r := Comparable.reflection &x &zero.
+  let proof r := Setoid.Decidable.reflection &x &zero.
   match (&x == &zero) with | | end; simpl in |- *.
   - divide et impera.
     + intro e.
@@ -321,6 +321,6 @@ Instance Semi_Field_integral
       Semi.Field add zero mul one inverse -> Semi.Ring.Integral add zero mul one :=
   fun {A : Type} {add : A -> A -> A} {zero : A} {mul : A -> A -> A} {one : A}
     {inverse : A -> A} {C : Comparable A} (F : Semi.Field add zero mul one inverse) .
-    ({| Semi.Ring.Integral.semiring    := Semi.Field.semiring
+    ({| Semi.Ring.Integral.semi_ring    := Semi.Field.semi_ring
       ; Semi.Ring.Integral.integrality :=
           Semi.Field.Law.integrality (Support.Law.testing.decision zero) |}).

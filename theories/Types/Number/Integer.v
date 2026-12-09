@@ -1892,11 +1892,11 @@ Proof.
   match &m with | Negative m' | Zero | Positive m' end;
     match &n with | Negative n' | Zero | Positive n' end; divide et impera; simpl in |- *.
   - intro c.
-    leibniz (modus aequans (Comparable.reflection &m' &n'), &c) in |- *.
+    leibniz (modus aequans (Setoid.Decidable.reflection &m' &n'), &c) in |- *.
     quod idem est.
   - intro e.
     leibniz (magnitude.negative.injectivity &e) in |- *.
-    ipso (Comparable.Law.equality.reflexivity &n').
+    ipso (Setoid.Decidable.Law.equality.reflexivity &n').
   - quod est absurdum.
   - quod est absurdum.
   - quod est absurdum.
@@ -1914,11 +1914,11 @@ Proof.
   - quod est absurdum.
   - quod est absurdum.
   - intro c.
-    leibniz (modus aequans (Comparable.reflection &m' &n'), &c) in |- *.
+    leibniz (modus aequans (Setoid.Decidable.reflection &m' &n'), &c) in |- *.
     quod idem est.
   - intro e.
     leibniz (magnitude.positive.injectivity &e) in |- *.
-    ipso (Comparable.Law.equality.reflexivity &n').
+    ipso (Setoid.Decidable.Law.equality.reflexivity &n').
 Qed.
 
 End equality. (* Integer.Law.equality *)
@@ -2426,8 +2426,8 @@ Import Law1.
 
 Instance Integer_comparable
   : Comparable Integer :=
-  {| Comparable.equal_to   := equal_to
-   ; Comparable.reflection := equality.reflection |}.
+  {| Setoid.Decidable.equal_to   := equal_to
+   ; Setoid.Decidable.reflection := equality.reflection |}.
 
 Instance Integer_hash
   : Hash Integer :=
@@ -3584,7 +3584,7 @@ Existing Instance Integer.Integer_hash.
 Existing Instance Integer.Integer_ordered.
 
 Instance Integer_add_monoid : Monoid Integer.add Integer.Zero :=
-  {| Monoid.semigroup :=
+  {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Integer.Law.addition.associativity |} |}
    ; Monoid.identity := Integer.Law.addition.identity |}.
 
@@ -3592,7 +3592,7 @@ Instance Integer_add_commutative : Commutative Integer.add :=
   {| Commutative.commutativity := Integer.Law.addition.commutativity |}.
 
 Instance Integer_mul_monoid : Monoid Integer.mul Nat.One :=
-  {| Monoid.semigroup :=
+  {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Integer.Law.multiplication.associativity |} |}
    ; Monoid.identity := Integer.Law.multiplication.identity |}.
 

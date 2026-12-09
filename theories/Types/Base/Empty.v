@@ -68,8 +68,8 @@ End Law. (* Empty.Law *)
 
 Instance Empty_comparable
   : Comparable T :=
-  {| Comparable.equal_to := equal_to
-   ; Comparable.reflection := Empty.Law.equality.reflection |}.
+  {| Setoid.Decidable.equal_to := equal_to
+   ; Setoid.Decidable.reflection := Empty.Law.equality.reflection |}.
 
 Instance Empty_hash
   : Hash T :=

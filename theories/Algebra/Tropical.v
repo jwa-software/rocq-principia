@@ -297,7 +297,7 @@ Instance Tropical_Semi_Ring_add_monoid
   : forall {A : Type} {min : A -> A -> A},
       Semi.Group min -> Monoid (Tropical.Semi.Ring.add min) Tropical.Semi.Ring.Infinity :=
   fun {A : Type} {min : A -> A -> A} (S : Semi.Group min) .
-    ({| Monoid.semigroup :=
+    ({| Monoid.semi_group :=
           {| Semi.Group.associativity := {| Associative.associativity := Tropical.Semi.Ring.Law.addition.associativity |} |}
       ; Monoid.identity := Tropical.Semi.Ring.Law.addition.identity |}).
 
@@ -325,7 +325,7 @@ Instance Tropical_Semi_Ring_mul_monoid
   : forall {A : Type} {plus : A -> A -> A} {zero : A},
       Monoid plus zero -> Monoid (Tropical.Semi.Ring.mul plus) (Tropical.Semi.Ring.Finite zero) :=
   fun {A : Type} {plus : A -> A -> A} {zero : A} (M : Monoid plus zero) .
-    ({| Monoid.semigroup :=
+    ({| Monoid.semi_group :=
           {| Semi.Group.associativity := {| Associative.associativity := Tropical.Semi.Ring.Law.multiplication.associativity |} |}
       ; Monoid.identity := Tropical.Semi.Ring.Law.multiplication.identity |}).
 
@@ -356,7 +356,7 @@ Instance Tropical_Semi_Ring_idempotent_semiring
   fun {A : Type} {min : A -> A -> A} {plus : A -> A -> A} {zero : A}
     {S : Semi.Group min} {C : Commutative min} {I : Idempotent min}
     {M : Monoid.Abelian plus zero} {D : Distributive plus min} .
-    ({| Semi.Ring.Idempotent.semiring   := Tropical_Semi_Ring_semiring
+    ({| Semi.Ring.Idempotent.semi_ring   := Tropical_Semi_Ring_semiring
       ; Semi.Ring.Idempotent.idempotence := Tropical_Semi_Ring_add_idempotent I |}).
 
 Instance Tropical_Semi_Ring_conical_semiring
@@ -368,7 +368,7 @@ Instance Tropical_Semi_Ring_conical_semiring
   fun {A : Type} {min : A -> A -> A} {plus : A -> A -> A} {zero : A}
     {S : Semi.Group min} {C : Commutative min} {M : Monoid.Abelian plus zero}
     {D : Distributive plus min} .
-    ({| Semi.Ring.Conical.semiring   := Tropical_Semi_Ring_semiring
+    ({| Semi.Ring.Conical.semi_ring   := Tropical_Semi_Ring_semiring
       ; Semi.Ring.Conical.conicality := Tropical.Semi.Ring.Law.addition.conicality |}).
 
 Instance Tropical_Semi_Ring_integral_semiring
@@ -380,7 +380,7 @@ Instance Tropical_Semi_Ring_integral_semiring
   fun {A : Type} {min : A -> A -> A} {plus : A -> A -> A} {zero : A}
     {S : Semi.Group min} {C : Commutative min} {M : Monoid.Abelian plus zero}
     {D : Distributive plus min} .
-    ({| Semi.Ring.Integral.semiring    := Tropical_Semi_Ring_semiring
+    ({| Semi.Ring.Integral.semi_ring    := Tropical_Semi_Ring_semiring
       ; Semi.Ring.Integral.integrality := Tropical.Semi.Ring.Law.multiplication.integrality |}).
 
 Instance Tropical_Semi_Ring_mul_commutative
@@ -400,7 +400,7 @@ Instance Tropical_Semi_Ring_semifield
   fun {A : Type} {min : A -> A -> A} {plus : A -> A -> A} {zero : A} {negate : A -> A}
     {S : Semi.Group min} {C : Commutative min} {M : Monoid.Abelian plus zero}
     {D : Distributive plus min} {G : Group plus zero negate} .
-    ({| Semi.Field.semiring      := Tropical_Semi_Ring_semiring
+    ({| Semi.Field.semi_ring      := Tropical_Semi_Ring_semiring
       ; Semi.Field.commutativity := Tropical_Semi_Ring_mul_commutative Monoid.Abelian.commutativity
       ; Semi.Field.inversion     := Tropical.Semi.Ring.Law.multiplication.inversion
       ; Semi.Field.nontriviality := Tropical.Semi.Ring.Law.nontriviality zero |}).

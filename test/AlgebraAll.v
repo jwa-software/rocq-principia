@@ -466,7 +466,7 @@ Example algebra_all_delivers_semiring_conical_semiring
       Semi.Ring.Conical add zero mul one -> Semi.Ring add zero mul one
   := fun (A : Type) (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A)
       (c : Semi.Ring.Conical add zero mul one) .
-      Semi.Ring.Conical.semiring.
+      Semi.Ring.Conical.semi_ring.
 
 Example algebra_all_delivers_semiring_conical_conicality
   : forall (A : Type) (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A),
@@ -481,7 +481,7 @@ Example algebra_all_delivers_semiring_integral_semiring
       Semi.Ring.Integral add zero mul one -> Semi.Ring add zero mul one
   := fun (A : Type) (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A)
       (i : Semi.Ring.Integral add zero mul one) .
-      Semi.Ring.Integral.semiring.
+      Semi.Ring.Integral.semi_ring.
 
 Example algebra_all_delivers_semiring_integral_integrality
   : forall (A : Type) (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A),

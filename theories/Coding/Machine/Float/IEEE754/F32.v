@@ -211,8 +211,8 @@ End hash. (* F32.hash *)
 
 Instance F32_comparable
   : Comparable F32 :=
-  {| Comparable.equal_to   := equal_to
-   ; Comparable.reflection := F32.Law.equality.reflection |}.
+  {| Setoid.Decidable.equal_to   := equal_to
+   ; Setoid.Decidable.reflection := F32.Law.equality.reflection |}.
 
 Instance F32_hash
   : Hash F32 :=

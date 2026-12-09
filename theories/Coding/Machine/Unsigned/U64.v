@@ -201,8 +201,8 @@ End hash. (* U64.hash *)
 
 Instance U64_comparable
   : Comparable U64 :=
-  {| Comparable.equal_to   := equal_to
-   ; Comparable.reflection := U64.Law.equality.reflection |}.
+  {| Setoid.Decidable.equal_to   := equal_to
+   ; Setoid.Decidable.reflection := U64.Law.equality.reflection |}.
 
 Instance U64_hash
   : Hash U64 :=
@@ -242,13 +242,13 @@ Existing Instance U64.U64_ordered.
 
 Instance U64_add_monoid
   : Monoid U64.add U64.Zero :=
-  {| Monoid.semigroup :=
+  {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := U64.Law.addition.associativity |} |}
    ; Monoid.identity := U64.Law.addition.identity |}.
 
 Instance U64_mul_monoid
   : Monoid U64.mul U64.One :=
-  {| Monoid.semigroup :=
+  {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := U64.Law.multiplication.associativity |} |}
    ; Monoid.identity := U64.Law.multiplication.identity |}.
 

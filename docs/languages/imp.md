@@ -256,7 +256,7 @@ Proof.
   intros m n s h f.
   let proof g := congru (\not), &f.
   leibniz (Bool.Law.NOT.involution ((&s X) == 0%z)) in &g.
-  let proof x0 := modus aequans (Comparable.reflection (&s X) 0%z), &g.
+  let proof x0 := modus aequans (Setoid.Decidable.reflection (&s X) 0%z), &g.
   leibniz &x0, (Integer.Law.multiplication.left.annihilation (&s Y)),
     (Integer.Law.addition.right.identity (&s Z)) in &h.
   ipso &h.

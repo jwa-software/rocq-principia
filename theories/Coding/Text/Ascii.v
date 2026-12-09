@@ -335,7 +335,7 @@ Theorem reflection : forall (x : Ascii) (y : Ascii), equal_to x y = true <-> x =
 Proof.
   intros x y.
   simpl equal_to in |- *.
-  let proof r := Comparable.reflection (convert.into.u8 &x) (convert.into.u8 &y).
+  let proof r := Setoid.Decidable.reflection (convert.into.u8 &x) (convert.into.u8 &y).
   divide et impera.
   - intro c.
     ipso (conversion.u8.injectivity (modus aequans &r, &c)).
@@ -399,8 +399,8 @@ Import Law1.
 
 Instance Ascii_comparable
   : Comparable Ascii :=
-  {| Comparable.equal_to   := equal_to
-   ; Comparable.reflection := equality.reflection |}.
+  {| Setoid.Decidable.equal_to   := equal_to
+   ; Setoid.Decidable.reflection := equality.reflection |}.
 
 Instance Ascii_hash
   : Hash Ascii :=
@@ -1403,7 +1403,7 @@ Proof.
   match &s with | introduction l end.
   match &t with | introduction m end.
   simpl equal_to, convert.into.list in |- *.
-  let proof r := Comparable.reflection &l &m.
+  let proof r := Setoid.Decidable.reflection &l &m.
   divide et impera.
   - intro e.
     ipso (congru Ascii.String.introduction, (modus aequans &r, &e)).
@@ -1484,8 +1484,8 @@ End Law. (* Ascii.String.Law *)
 
 Instance Ascii_String_comparable
   : Comparable String :=
-  {| Comparable.equal_to   := equal_to
-   ; Comparable.reflection := Ascii.String.Law.equality.reflection |}.
+  {| Setoid.Decidable.equal_to   := equal_to
+   ; Setoid.Decidable.reflection := Ascii.String.Law.equality.reflection |}.
 
 Instance Ascii_String_hash
   : Hash String :=
@@ -1540,7 +1540,7 @@ Existing Instance Ascii.String.Ascii_String_iterable.
 
 Instance Ascii_String_concat_monoid
   : Monoid Ascii.String.concat Ascii.String.empty :=
-  {| Monoid.semigroup :=
+  {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Ascii.String.Law.concatenation.associativity |} |}
    ; Monoid.identity := Ascii.String.Law.concatenation.identity |}.
 

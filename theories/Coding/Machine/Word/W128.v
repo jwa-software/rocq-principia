@@ -1587,8 +1587,8 @@ Include Word.Model Width.
 
 Instance W128_comparable
   : Comparable T :=
-  {| Comparable.equal_to := equal_to
-   ; Comparable.reflection := Word.W128.Law.equality.reflection |}.
+  {| Setoid.Decidable.equal_to := equal_to
+   ; Setoid.Decidable.reflection := Word.W128.Law.equality.reflection |}.
 
 Instance W128_hash
   : Hash T :=
@@ -1617,19 +1617,19 @@ Bind Scope principia_w128_scope with Word.W128.
 
 Instance W128_and_monoid
   : Monoid Word.W128.and (Word.W128.not Word.W128.Zero) :=
-  {| Monoid.semigroup :=
+  {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Word.W128.Law.AND.associativity |} |}
    ; Monoid.identity := Word.W128.Law.AND.identity |}.
 
 Instance W128_or_monoid
   : Monoid Word.W128.or Word.W128.Zero :=
-  {| Monoid.semigroup :=
+  {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Word.W128.Law.OR.associativity |} |}
    ; Monoid.identity := Word.W128.Law.OR.identity |}.
 
 Instance W128_xor_monoid
   : Monoid Word.W128.xor Word.W128.Zero :=
-  {| Monoid.semigroup :=
+  {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Word.W128.Law.XOR.associativity |} |}
    ; Monoid.identity := Word.W128.Law.XOR.identity |}.
 

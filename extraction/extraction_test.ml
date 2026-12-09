@@ -435,13 +435,13 @@ let () =
     (Result.Coq_convert.Coq_into.option (Error 1 : (bool, int) result) = None
      && Result.Coq_unwrap.coq_or false (Error 1) = false);
   check
-    "Comparable.equal_to Result.equal_to"
-    (Comparable.equal_to
+    "Setoid.Decidable.equal_to Result.equal_to"
+    (Setoid.Decidable.equal_to
        (Result.equal_to (Bool.equal_to, Bool.equal_to))
        (Ok true)
        (Ok true)
      && not
-          (Comparable.equal_to
+          (Setoid.Decidable.equal_to
              (Result.equal_to (Bool.equal_to, Bool.equal_to))
              (Ok true)
              (Error true)));
@@ -608,11 +608,11 @@ let () =
        (Json.Coq_convert.Coq_into.Coq_utf8.string (Json.String (utf8_string "\xc3\xa9")))
      = "\"\xc3\xa9\"");
   check
-    "Comparable.equal_to Json.equal_to"
-    (Comparable.equal_to Json.equal_to json_value json_value);
+    "Setoid.Decidable.equal_to Json.equal_to"
+    (Setoid.Decidable.equal_to Json.equal_to json_value json_value);
   check
-    "not Comparable.equal_to Json.equal_to"
-    (not (Comparable.equal_to Json.equal_to json_value Json.Null));
+    "not Setoid.Decidable.equal_to Json.equal_to"
+    (not (Setoid.Decidable.equal_to Json.equal_to json_value Json.Null));
   check
     "Json.select"
     (match
@@ -620,7 +620,7 @@ let () =
          [ Json.Selector.Name (utf8_string "a"); Json.Selector.Index (bin0 3) ]
          json_value
      with
-     | Some v -> Comparable.equal_to Json.equal_to v (Json.String (utf8_string "b"))
+     | Some v -> Setoid.Decidable.equal_to Json.equal_to v (Json.String (utf8_string "b"))
      | None -> false);
   check
     "Json.select, no such part"
@@ -674,7 +674,7 @@ let check_json_reader name read =
   let parsed s = read (utf8_string s) in
   let reads s v =
     match parsed s with
-    | Ok w -> Comparable.equal_to Json.equal_to w v
+    | Ok w -> Setoid.Decidable.equal_to Json.equal_to w v
     | Error _ -> false
   in
   let refused s =
@@ -689,7 +689,7 @@ let check_json_reader name read =
   check
     (name ^ " of Json.convert.into.utf8.string")
     (match read (Json.Coq_convert.Coq_into.Coq_utf8.string json_value) with
-     | Ok w -> Comparable.equal_to Json.equal_to w json_value
+     | Ok w -> Setoid.Decidable.equal_to Json.equal_to w json_value
      | Error _ -> false);
   check
     (name ^ ", a surrogate pair")

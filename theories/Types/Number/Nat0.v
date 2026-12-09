@@ -1344,7 +1344,7 @@ Proof.
   - divide et impera; intro e; quod idem est.
   - divide et impera; quod est absurdum.
   - divide et impera; quod est absurdum.
-  - let proof r := Comparable.reflection &p &q.
+  - let proof r := Setoid.Decidable.reflection &p &q.
     divide et impera.
     + intro c.
       leibniz (modus aequans &r, &c) in |- *.
@@ -1465,8 +1465,8 @@ End order. (* Nat0.order *)
 
 Instance Nat0_comparable
   : Comparable Nat0 :=
-  {| Comparable.equal_to   := equal_to
-   ; Comparable.reflection := equality.reflection |}.
+  {| Setoid.Decidable.equal_to   := equal_to
+   ; Setoid.Decidable.reflection := equality.reflection |}.
 
 Instance Nat0_hash
   : Hash Nat0 :=
@@ -2339,7 +2339,7 @@ Proof.
     simpl in e.
     simpl in lt.
     match ((++ r) == (+ d)) with | | end |- E; divide et impera; simpl in |- *.
-    * let proof law4 := Comparable.reflection (++ r) (+ d).
+    * let proof law4 := Setoid.Decidable.reflection (++ r) (+ d).
       modus aequans
         &law4,
         E
@@ -2383,7 +2383,7 @@ Proof.
       leibniz (incrementation.specification r) in |- *.
       leibniz (addition.commutativity (+ Nat.One) r) in |- *.
       match k with | | k' end.
-      let proof law5 := Comparable.reflection (r + (+ Nat.One)) (+ d).
+      let proof law5 := Setoid.Decidable.reflection (r + (+ Nat.One)) (+ d).
       {
         let proof full
           : ((r + (+ Nat.One)) == (+ d)) = true
@@ -3598,7 +3598,7 @@ Proof.
   match d with | | p end; simpl divides in |- *.
   - divide et impera.
     + intro e.
-      let proof law6 := Comparable.reflection n 0.
+      let proof law6 := Setoid.Decidable.reflection n 0.
       modus aequans &law6, e |- z.
       simpl Divides in |- *.
       exists 0.
@@ -3608,10 +3608,10 @@ Proof.
       simpl Divides in h.
       match h with | k hk end.
       simpl in hk.
-      match (Comparable.reflection n 0) with | _ back end.
+      match (Setoid.Decidable.reflection n 0) with | _ back end.
       ipso (back (Identity.symmetry hk)).
   - let proof facto := Biconditional.Law.transitivity
-      (Comparable.reflection (n %. p) 0)
+      (Setoid.Decidable.reflection (n %. p) 0)
       (Biconditional.Law.symmetry (divisibility.remainder n p)).
     ipso facto.
 Qed.
@@ -4517,7 +4517,7 @@ Module lattice. (* Nat0.Law.lattice *)
 Theorem divisibility : Lattice Divides gcd lcm.
 Proof.
   let proof facto
-    := {| Lattice.pre :=
+    := {| Lattice.pre_order :=
             {| Order.Pre.reflexivity :=
                 {| Reflexive.reflexivity := divisibility.reflexivity |}
             ; Order.Pre.transitivity :=
@@ -4535,10 +4535,10 @@ Module divisibility. (* Nat0.Law.lattice.divisibility *)
 Theorem bounded : Lattice.Bounded Divides gcd lcm (+ Nat.One) 0.
 Proof.
   let proof facto
-    := {| Lattice.Bounded.below :=
+    := {| Lattice.Bounded.bounded_below_lattice :=
             {| Lattice.Bounded.Below.lattice := lattice.divisibility
             ; Lattice.Bounded.Below.bottom := divisibility.bottom |}
-        ; Lattice.Bounded.above :=
+        ; Lattice.Bounded.bounded_above_lattice :=
             {| Lattice.Bounded.Above.lattice := lattice.divisibility
             ; Lattice.Bounded.Above.top := divisibility.top |} |}.
   ipso facto.
@@ -4578,7 +4578,7 @@ Theorem reflection
 Proof.
   intros a b.
   simpl coprime, Coprime in |- *.
-  ipso (Comparable.reflection (gcd a b) (+ Nat.One)).
+  ipso (Setoid.Decidable.reflection (gcd a b) (+ Nat.One)).
 Qed.
 
 
@@ -5156,7 +5156,7 @@ Proof.
   simpl test.odd in |- *.
   divide et impera.
   - intro e.
-    let proof law7 := Comparable.reflection (n %. two) (+ Nat.One).
+    let proof law7 := Setoid.Decidable.reflection (n %. two) (+ Nat.One).
     modus aequans
       &law7,
       e
@@ -5184,7 +5184,7 @@ Proof.
         quod idem est.
     }
     match (division.uniqueness n two k (+ Nat.One) witness) with | _ rest end.
-    match (Comparable.reflection
+    match (Setoid.Decidable.reflection
             (n %. two)
             (+ Nat.One)) with
     | _ back
@@ -5207,7 +5207,7 @@ Proof.
   match (parity.odd.reflection n) with | _ back end.
   let proof o := back ho.
   simpl test.odd in o.
-  let proof law8 := Comparable.reflection (n %. two) (+ Nat.One).
+  let proof law8 := Setoid.Decidable.reflection (n %. two) (+ Nat.One).
   modus aequans
     &law8,
     o
@@ -6860,7 +6860,7 @@ Instance Nat0_less_than_well_founded
 
 Instance Nat0_add_monoid
   : Monoid Nat0.add Nat0.Zero := {|
-    Monoid.semigroup :=
+    Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Nat0.Law.addition.associativity |} |}
   ; Monoid.identity := Nat0.Law.addition.identity
   |}.
@@ -6872,7 +6872,7 @@ Instance Nat0_add_cancellative
 
 Instance Nat0_mul_monoid
   : Monoid Nat0.mul Nat.One := {|
-    Monoid.semigroup := {|
+    Monoid.semi_group := {|
       Semi.Group.associativity := {| Associative.associativity := Nat0.Law.multiplication.associativity |} |}
   ; Monoid.identity := Nat0.Law.multiplication.identity |}.
 
@@ -6897,7 +6897,7 @@ Instance Nat0_min_semigroup
 
 Instance Nat0_max_monoid
   : Monoid (\max) Nat0.Zero :=
-  {| Monoid.semigroup :=
+  {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Ordered.Law.maximum.associativity |} |}
    ; Monoid.identity := Nat0.Law.maximum.identity |}.
 
@@ -6924,13 +6924,13 @@ Instance Nat0_semiring
 Instance Nat0_conical_semiring
   : Semi.Ring.Conical Nat0.add Nat0.Zero Nat0.mul
       Nat.One :=
-  {| Semi.Ring.Conical.semiring   := Nat0_semiring
+  {| Semi.Ring.Conical.semi_ring   := Nat0_semiring
    ; Semi.Ring.Conical.conicality := Nat0.Law.addition.conicality |}.
 
 Instance Nat0_integral_semiring
   : Semi.Ring.Integral Nat0.add Nat0.Zero Nat0.mul
       Nat.One :=
-  {| Semi.Ring.Integral.semiring    := Nat0_semiring
+  {| Semi.Ring.Integral.semi_ring    := Nat0_semiring
    ; Semi.Ring.Integral.integrality := Nat0.Law.multiplication.integrality |}.
 
 (* [+] distributes over [min], so that the tropical semiring on [Nat0], with
@@ -6943,7 +6943,7 @@ Instance Nat0_add_min_distributive
 
 Instance Nat0_divides_partial_order
   : Order.Partial Nat0.Divides :=
-  {| Order.Partial.pre :=
+  {| Order.Partial.pre_order :=
       {| Order.Pre.reflexivity :=
           {| Reflexive.reflexivity := Nat0.Law.divisibility.reflexivity |}
       ; Order.Pre.transitivity :=

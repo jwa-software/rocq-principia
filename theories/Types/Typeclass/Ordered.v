@@ -109,7 +109,7 @@ Proof.
   intros A E lt O m n.
   simpl compare in |- *.
   match (&m == &n) with | | end |- c.
-  - let proof same := modus aequans (Comparable.reflection &m &n), &c.
+  - let proof same := modus aequans (Setoid.Decidable.reflection &m &n), &c.
     divide et impera; divide et impera.
     + quod est absurdum.
     + intro h.
@@ -119,7 +119,7 @@ Proof.
       ipso &same.
     + intro e.
       quod idem est.
-  - let proof distinct := modus aequans (Comparable.Law.equality.refutation &m &n), &c.
+  - let proof distinct := modus aequans (Setoid.Decidable.Law.equality.refutation &m &n), &c.
     match (Ordered.less_than &m &n) with | | end |- d.
     + divide et impera; divide et impera.
       * intro e.
@@ -472,7 +472,7 @@ End Law1. (* Ordered.Law *)
 Import Law1.
 
 #[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
-  fun () => constr:(@Comparable.reflection) :: known ().
+  fun () => constr:(@Comparable.Law.equality.reflection) :: known ().
 
 #[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
   fun () => constr:(@Ordered.Law1.order.reflection) :: known ().
@@ -499,7 +499,7 @@ Context
 
 #[export] Instance Ordered_strict_total_order
   : Order.Total.Strict lt :=
-  {| Order.Total.Strict.partial    := Ordered_strict_partial_order
+  {| Order.Total.Strict.strict_partial_order    := Ordered_strict_partial_order
    ; Order.Total.Strict.trichotomy :=
       {| Trichotomous.trichotomy := Ordered.trichotomy |} |}.
 
@@ -1056,7 +1056,7 @@ Context
 (* Under the [<=] of [lt], [min] is the greatest lower bound and [max] the least upper bound. *)
 #[export] Instance Ordered_min_max_lattice
   : Lattice (Closure.Reflexive lt) Ordered.min Ordered.max :=
-  {| Lattice.pre := Order.Partial.pre
+  {| Lattice.pre_order := Order.Partial.pre_order
   ; Lattice.infimum :=
       fun (a : A) (b : A) (c : A) .
           (fun (h : Closure.Reflexive lt c (Ordered.min a b)) .

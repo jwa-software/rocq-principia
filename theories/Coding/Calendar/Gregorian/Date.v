@@ -2858,7 +2858,7 @@ Proof.
   intros x1 x2.
   simpl equal_to in |- *.
   let proof r
-    := Comparable.reflection
+    := Setoid.Decidable.reflection
         ((year &x1) \product ((month &x1) \product (day &x1)))
         ((year &x2) \product ((month &x2) \product (day &x2))).
   divide et impera.
@@ -2869,7 +2869,7 @@ Proof.
     ipso (extensionality &x1 &x2 &ey &em &ed).
   - intro e.
     leibniz &e in |- *.
-    ipso (Comparable.Law.equality.reflexivity _).
+    ipso (Setoid.Decidable.Law.equality.reflexivity _).
 Qed.
 
 End equality. (* Date.Law.equality *)
@@ -4653,8 +4653,8 @@ Module Law := Law1 <+ Law2. (* Date.Law *)
 
 Instance Date_comparable
   : Comparable Date :=
-  {| Comparable.equal_to   := equal_to
-   ; Comparable.reflection := Date.Law.equality.reflection |}.
+  {| Setoid.Decidable.equal_to   := equal_to
+   ; Setoid.Decidable.reflection := Date.Law.equality.reflection |}.
 
 Instance Date_hash
   : Hash Date :=

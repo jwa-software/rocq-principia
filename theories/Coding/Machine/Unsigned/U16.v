@@ -200,8 +200,8 @@ End hash. (* U16.hash *)
 
 Instance U16_comparable
   : Comparable U16 :=
-  {| Comparable.equal_to   := equal_to
-   ; Comparable.reflection := U16.Law.equality.reflection |}.
+  {| Setoid.Decidable.equal_to   := equal_to
+   ; Setoid.Decidable.reflection := U16.Law.equality.reflection |}.
 
 Instance U16_hash
   : Hash U16 :=
@@ -241,13 +241,13 @@ Existing Instance U16.U16_ordered.
 
 Instance U16_add_monoid
   : Monoid U16.add U16.Zero :=
-  {| Monoid.semigroup :=
+  {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := U16.Law.addition.associativity |} |}
    ; Monoid.identity := U16.Law.addition.identity |}.
 
 Instance U16_mul_monoid
   : Monoid U16.mul U16.One :=
-  {| Monoid.semigroup :=
+  {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := U16.Law.multiplication.associativity |} |}
    ; Monoid.identity := U16.Law.multiplication.identity |}.
 

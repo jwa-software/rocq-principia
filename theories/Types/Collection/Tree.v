@@ -741,7 +741,7 @@ Proof.
   {
     intro b.
     let proof facto
-      := Biconditional.Law.transitivity (Assert.Law.specification _) (Comparable.reflection &a b).
+      := Biconditional.Law.transitivity (Assert.Law.specification _) (Setoid.Decidable.reflection &a b).
     ipso facto.
   }
   match &t with | Leaf | Node (l by IHl) b (r by IHr) end per Tree.Binary.induction.
@@ -784,7 +784,7 @@ Proof.
       match &s2 with | ea er end.
       let proof ra
         : (&a == &a2) = true <-> &a = &a2
-        := Comparable.reflection &a &a2.
+        := Setoid.Decidable.reflection &a &a2.
       leibniz (&IHl &l2 &el), (modus aequans &ra, &ea), (&IHr &r2 &er) in |- *.
       quod idem est.
   - intro e.
@@ -794,7 +794,7 @@ Proof.
       try? [quod idem est].
     let proof ra
       : (&a == &a) = true <-> &a = &a
-      := Comparable.reflection &a &a.
+      := Setoid.Decidable.reflection &a &a.
     let proof ta := modus aequans &ra, (Identity.reflexivity &a).
     let proof right_part := &ta \conj &IHr.
     modus aequans
@@ -831,8 +831,8 @@ End Law. (* Tree.Binary.Law *)
 Instance Binary_comparable
   : forall {A : Type} {C : Comparable A}, Comparable (Binary A) :=
   fun (A : Type) (C : Comparable A) .
-    ({| Comparable.equal_to := equal_to (==)
-      ; Comparable.reflection := Tree.Binary.Law.equality.reflection |}).
+    ({| Setoid.Decidable.equal_to := equal_to (==)
+      ; Setoid.Decidable.reflection := Tree.Binary.Law.equality.reflection |}).
 
 Instance Binary_hash
   : forall {A : Type} {X : Hash A}, Hash (Binary A) :=

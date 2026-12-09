@@ -1098,7 +1098,7 @@ Theorem reflection : forall (x : T) (y : T), equal_to x y = true <-> x = y.
 Proof.
   intros x y.
   leibniz (conversion.comparison.equality &x &y) in |- *.
-  let proof r := Comparable.reflection (convert.into.nat0.fast &x) (convert.into.nat0.fast &y).
+  let proof r := Setoid.Decidable.reflection (convert.into.nat0.fast &x) (convert.into.nat0.fast &y).
   divide et impera.
   - intro c.
     ipso (conversion.injectivity (modus aequans &r, &c)).

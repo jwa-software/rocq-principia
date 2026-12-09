@@ -1502,7 +1502,7 @@ Proof.
   {
     intro b.
     let proof facto
-      := Biconditional.Law.transitivity (Assert.Law.specification _) (Comparable.reflection &a b).
+      := Biconditional.Law.transitivity (Assert.Law.specification _) (Setoid.Decidable.reflection &a b).
     ipso facto.
   }
   simpl Container.Contains, List_container in |- *.
@@ -5002,9 +5002,9 @@ Proof.
         --
           intro h.
           quod idem est.
-      * match (Comparable.equal_to &a &b) with | true | false end |- d.
+      * match (Setoid.Decidable.equal_to &a &b) with | true | false end |- d.
         --
-          let proof e := modus aequans (Comparable.reflection &a &b), &d.
+          let proof e := modus aequans (Setoid.Decidable.reflection &a &b), &d.
           divide et impera.
           ++
             intro t.
@@ -5031,7 +5031,7 @@ Proof.
               ex &t quodlibet.
             **
               match &r : Conjunction with | introduction e _ end.
-              let proof t := modus aequans (Comparable.reflection &a &b), &e.
+              let proof t := modus aequans (Setoid.Decidable.reflection &a &b), &e.
               leibniz &d in &t.
               ex &t quodlibet.
 Qed.
@@ -5703,7 +5703,7 @@ Proof.
   {
     let proof facto
       := quantification.all.backward.specification
-          (fun (a : A) (c : Contains a &l) . Comparable.reflection a).
+          (fun (a : A) (c : Contains a &l) . Setoid.Decidable.reflection a).
     ipso facto.
   }
   ipso (equality.local.reflection (==) &l &all &m).
@@ -6034,8 +6034,8 @@ End Law. (* List.Law *)
 Instance List_comparable
   : forall {A : Type} {C : Comparable A}, Comparable (List A) :=
   fun (A : Type) (C : Comparable A) .
-    ({| Comparable.equal_to := equal_to (==)
-      ; Comparable.reflection := List.Law.equality.reflection |}).
+    ({| Setoid.Decidable.equal_to := equal_to (==)
+      ; Setoid.Decidable.reflection := List.Law.equality.reflection |}).
 
 Instance List_hash
   : forall {A : Type} {X : Hash A}, Hash (List A) :=
@@ -6082,7 +6082,7 @@ Register List as core.list.type.
 Instance List_concat_monoid
   : forall {A : Type}, Monoid (@List.concat A) List.Nil :=
   fun (A : Type) .
-    ({| Monoid.semigroup :=
+    ({| Monoid.semi_group :=
           {| Semi.Group.associativity := {| Associative.associativity := @List.Law.concatenation.associativity A |} |}
       ; Monoid.identity := @List.Law.concatenation.identity A |}).
 
@@ -6091,7 +6091,7 @@ Instance List_length_homomorphism
   : forall {A : Type},
       Monoid.Homomorphism (@List.concat A) List.Nil Nat0.Fast.add Nat0.Fast.Zero (@List.length A) :=
   fun (A : Type) .
-    ({| Monoid.Homomorphism.homomorphism :=
+    ({| Monoid.Homomorphism.semi_group_homomorphism :=
           {| Semi.Group.Homomorphism.preservation :=
                @List.Law.length.additivity.over.concatenation A |}
       ; Monoid.Homomorphism.unitality :=

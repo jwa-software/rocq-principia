@@ -599,8 +599,8 @@ End Law. (* Literal.HEX.Unsigned.Law *)
 
 Instance Unsigned_comparable
   : Comparable T :=
-  {| Comparable.equal_to := equal_to
-   ; Comparable.reflection := Literal.HEX.Unsigned.Law.equality.reflection |}.
+  {| Setoid.Decidable.equal_to := equal_to
+   ; Setoid.Decidable.reflection := Literal.HEX.Unsigned.Law.equality.reflection |}.
 
 Instance Unsigned_hash
   : Hash T :=
@@ -676,8 +676,8 @@ End Law. (* Literal.HEX.Signed.Law *)
 
 Instance Signed_comparable
   : Comparable T :=
-  {| Comparable.equal_to := equal_to
-   ; Comparable.reflection := Literal.HEX.Signed.Law.equality.reflection |}.
+  {| Setoid.Decidable.equal_to := equal_to
+   ; Setoid.Decidable.reflection := Literal.HEX.Signed.Law.equality.reflection |}.
 
 Instance Signed_hash
   : Hash T :=
@@ -782,8 +782,8 @@ End Law. (* Literal.HEX.Fractional.Law *)
 
 Instance Fractional_comparable
   : Comparable T :=
-  {| Comparable.equal_to := equal_to
-   ; Comparable.reflection := Literal.HEX.Fractional.Law.equality.reflection |}.
+  {| Setoid.Decidable.equal_to := equal_to
+   ; Setoid.Decidable.reflection := Literal.HEX.Fractional.Law.equality.reflection |}.
 
 Instance Fractional_hash
   : Hash T :=

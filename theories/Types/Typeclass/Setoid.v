@@ -1,0 +1,168 @@
+(* SPDX-FileCopyrightText: Junzhe Wang <research@junzhewang.de>
+ * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+ *)
+
+From Principia Require Import Core.All.
+From Principia Require Export Relation.Equivalence.
+From Principia Require Import Relation.Reflexive.
+From Principia Require Import Relation.Symmetric.
+From Principia Require Import Relation.Transitive.
+From Principia Require Import Types.Base.Bool.
+
+Module Setoid. (* Setoid *)
+
+(* A setoid is a type together with an equivalence [R] on it. *)
+(* Setoid.T *)
+(* [forall {A : Type}, (A -> A -> Prop) -> Prop] *)
+Abbreviation T R := (Equivalence R).
+
+Module Decidable. (* Setoid.Decidable *)
+
+(* A setoid is decidable when [equal_to] answers [true] exactly on values
+ * that [R] relates.
+ *)
+(* Setoid.Decidable.T *)
+Class T {A : Type} (R : A -> A -> Prop) : Type :=
+  { setoid
+    :: Setoid.T R
+  ; equal_to
+    : A -> A -> Bool
+  ; reflection
+    : forall (a : A) (b : A),
+      equal_to a b = true <-> R a b }.
+
+Arguments equal_to : simpl never.
+
+Abbreviation Decidable := T.
+
+(* [true] when [equal_to] finds the values apart. *)
+(* Setoid.Decidable.not_equal_to *)
+(* [forall {A : Type} {R : A -> A -> Prop}, Decidable R -> A -> A -> Bool] *)
+Definition not_equal_to
+  := fun {A : Type} {R : A -> A -> Prop} {S : Decidable R} (a : A) (b : A) .
+  \not (equal_to a b).
+
+Module Law. (* Setoid.Decidable.Law *)
+
+Module equality. (* Setoid.Decidable.Law.equality *)
+
+(* Setoid.Decidable.Law.equality.reflexivity *)
+Theorem reflexivity
+  : forall {A : Type} {R : A -> A -> Prop} {S : Decidable R} (a : A),
+      Setoid.Decidable.equal_to a a = true.
+Proof.
+  intros A R S a.
+  ipso (modus aequans (Setoid.Decidable.reflection &a &a), (Reflexive.reflexivity &a)).
+Qed.
+
+(* Setoid.Decidable.Law.equality.refutation *)
+Theorem refutation
+  : forall {A : Type} {R : A -> A -> Prop} {S : Decidable R} (a : A) (b : A),
+      Setoid.Decidable.equal_to a b = false <-> ~ (R a b).
+Proof.
+  intros A R S a b.
+  let proof r := Setoid.Decidable.reflection &a &b.
+  match (Setoid.Decidable.equal_to &a &b) with | | end.
+  - divide et impera.
+    + quod est absurdum.
+    + intro n.
+      ex (&n (modus aequans &r, (Identity.reflexivity true))) quodlibet.
+  - divide et impera.
+    + intro e.
+      simpl (~ _) in |- *.
+      intro h.
+      let proof t := modus aequans &r, &h.
+      ex &t quodlibet.
+    + intro n.
+      quod idem est.
+Qed.
+
+(* Setoid.Decidable.Law.equality.symmetry *)
+Theorem symmetry
+  : forall {A : Type} {R : A -> A -> Prop} {S : Decidable R} (a : A) (b : A),
+      Setoid.Decidable.equal_to a b = Setoid.Decidable.equal_to b a.
+Proof.
+  intros A R S a b.
+  let proof forth := Setoid.Decidable.reflection &a &b.
+  let proof back := Setoid.Decidable.reflection &b &a.
+  match (Setoid.Decidable.equal_to &a &b) with | | end;
+    match (Setoid.Decidable.equal_to &b &a) with | | end.
+  - quod idem est.
+  - let proof ab := modus aequans &forth, (Identity.reflexivity true).
+    let proof t := modus aequans &back, (Symmetric.symmetry &a &b &ab).
+    ex &t quodlibet.
+  - let proof ba := modus aequans &back, (Identity.reflexivity true).
+    let proof t := modus aequans &forth, (Symmetric.symmetry &b &a &ba).
+    ex &t quodlibet.
+  - quod idem est.
+Qed.
+
+(* Setoid.Decidable.Law.equality.transitivity *)
+Theorem transitivity
+  : forall {A : Type} {R : A -> A -> Prop} {S : Decidable R} (a : A) (b : A) (c : A),
+      Setoid.Decidable.equal_to a b = true ->
+      Setoid.Decidable.equal_to b c = true ->
+      Setoid.Decidable.equal_to a c = true.
+Proof.
+  intros A R S a b c h k.
+  let proof ab := modus aequans (Setoid.Decidable.reflection &a &b), &h.
+  let proof bc := modus aequans (Setoid.Decidable.reflection &b &c), &k.
+  ipso (modus aequans (Setoid.Decidable.reflection &a &c),
+    (Transitive.transitivity &a &b &c &ab &bc)).
+Qed.
+
+End equality. (* Setoid.Decidable.Law.equality *)
+
+Module inequality. (* Setoid.Decidable.Law.inequality *)
+
+(* [not_equal_to] answers [true] exactly on values that [R] does not relate. *)
+(* Setoid.Decidable.Law.inequality.reflection *)
+Theorem reflection
+  : forall {A : Type} {R : A -> A -> Prop} {S : Decidable R} (a : A) (b : A),
+      not_equal_to a b = true <-> ~ (R a b).
+Proof.
+  intros A R S a b.
+  simpl not_equal_to in |- *.
+  let proof r := Setoid.Decidable.Law.equality.refutation &a &b.
+  match (Setoid.Decidable.equal_to &a &b) with | | end.
+  - divide et impera.
+    + quod est absurdum.
+    + intro n.
+      ex (modus aequans &r, &n) quodlibet.
+  - divide et impera.
+    + intro e.
+      ipso (modus aequans &r, (Identity.reflexivity false)).
+    + intro n.
+      quod idem est.
+Qed.
+
+End inequality. (* Setoid.Decidable.Law.inequality *)
+
+End Law. (* Setoid.Decidable.Law *)
+
+End Decidable. (* Setoid.Decidable *)
+
+Abbreviation Decidable := Decidable.T.
+
+End Setoid. (* Setoid *)
+
+Abbreviation Setoid R := (Setoid.T R).
+
+#[export] Existing Instance Setoid.Decidable.setoid.
+
+(* [a == b] asks whether [a] and [b] are equivalent and [a =/= b] whether they
+ * are not, for every decidable setoid; for a [Comparable] type, equivalent
+ * means equal. Each test by itself is in parentheses, [(==)], declared before
+ * its infix form so that both are read and printed.
+ *)
+Notation "( == )" := Setoid.Decidable.equal_to
+  : principia_type_scope.
+
+Notation "( =/= )" := Setoid.Decidable.not_equal_to
+  : principia_type_scope.
+
+Notation "a == b" := (Setoid.Decidable.equal_to a b)
+  : principia_type_scope.
+
+Notation "a =/= b" := (Setoid.Decidable.not_equal_to a b)
+  : principia_type_scope.

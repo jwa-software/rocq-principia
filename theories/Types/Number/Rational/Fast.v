@@ -1126,7 +1126,7 @@ Theorem reflection
 Proof.
   intros x y.
   leibniz (conversion.comparison.equality &x &y) in |- *.
-  let proof r := Comparable.reflection (convert.into.rational &x) (convert.into.rational &y).
+  let proof r := Setoid.Decidable.reflection (convert.into.rational &x) (convert.into.rational &y).
   divide et impera.
   - intro e.
     ipso (conversion.injectivity (modus aequans &r, &e)).
@@ -1187,8 +1187,8 @@ Number Notation Rational.Fast Rational.Fast.convert.from.numeral
 
 Instance Rational_Fast_comparable
   : Comparable Rational.Fast :=
-  {| Comparable.equal_to   := Rational.Fast.equal_to
-   ; Comparable.reflection := Rational.Fast.Law.equality.reflection |}.
+  {| Setoid.Decidable.equal_to   := Rational.Fast.equal_to
+   ; Setoid.Decidable.reflection := Rational.Fast.Law.equality.reflection |}.
 
 Instance Rational_Fast_hash
   : Hash Rational.Fast :=
@@ -1225,7 +1225,7 @@ Instance Rational_Fast_ordered
     :: known ().
 
 Instance Rational_Fast_add_monoid : Monoid Rational.Fast.add Rational.Fast.Zero :=
-  {| Monoid.semigroup :=
+  {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Rational.Fast.Law.addition.associativity |} |}
    ; Monoid.identity := Rational.Fast.Law.addition.identity |}.
 
@@ -1233,7 +1233,7 @@ Instance Rational_Fast_add_commutative : Commutative Rational.Fast.add :=
   {| Commutative.commutativity := Rational.Fast.Law.addition.commutativity |}.
 
 Instance Rational_Fast_mul_monoid : Monoid Rational.Fast.mul Rational.Fast.One :=
-  {| Monoid.semigroup :=
+  {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Rational.Fast.Law.multiplication.associativity |} |}
    ; Monoid.identity := Rational.Fast.Law.multiplication.identity |}.
 

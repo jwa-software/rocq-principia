@@ -236,7 +236,7 @@ Instance Closure_Reflexive_partial_order
   : forall {A : Type} {R : A -> A -> Prop} {S : Order.Partial.Strict R},
       Order.Partial (Closure.Reflexive R) :=
   fun {A : Type} {R : A -> A -> Prop} {S : Order.Partial.Strict R} .
-    ({| Order.Partial.pre :=
+    ({| Order.Partial.pre_order :=
           {| Order.Pre.reflexivity :=
               {| Reflexive.reflexivity := Closure.Reflexive.Law.reflexivity |}
           ; Order.Pre.transitivity :=
@@ -248,7 +248,7 @@ Instance Closure_Reflexive_total_order
   : forall {A : Type} {R : A -> A -> Prop} {S : Order.Total.Strict R},
       Order.Total (Closure.Reflexive R) :=
   fun {A : Type} {R : A -> A -> Prop} {S : Order.Total.Strict R} .
-    ({| Order.Total.partial := Closure_Reflexive_partial_order
+    ({| Order.Total.partial_order := Closure_Reflexive_partial_order
       ; Order.Total.totality :=
           {| Total.totality := Closure.Reflexive.Law.totality |} |}).
 

@@ -1039,8 +1039,8 @@ End Law. (* Bit.Law *)
 
 Instance Bit_comparable
   : Comparable T :=
-  {| Comparable.equal_to := equal_to
-   ; Comparable.reflection := Bit.Law.equality.reflection |}.
+  {| Setoid.Decidable.equal_to := equal_to
+   ; Setoid.Decidable.reflection := Bit.Law.equality.reflection |}.
 
 Instance Bit_hash
   : Hash T :=
@@ -1063,19 +1063,19 @@ Bind Scope principia_bit_scope with Bit.
 
 Instance Bit_and_monoid
   : Monoid (\band) 1%bit :=
-  {| Monoid.semigroup :=
+  {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Bit.Law.AND.associativity |} |}
    ; Monoid.identity := Bit.Law.AND.identity |}.
 
 Instance Bit_or_monoid
   : Monoid (\bor) 0%bit :=
-  {| Monoid.semigroup :=
+  {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Bit.Law.OR.associativity |} |}
    ; Monoid.identity := Bit.Law.OR.identity |}.
 
 Instance Bit_xor_monoid
   : Monoid (\bxor) 0%bit :=
-  {| Monoid.semigroup :=
+  {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Bit.Law.XOR.associativity |} |}
    ; Monoid.identity := Bit.Law.XOR.identity |}.
 

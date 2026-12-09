@@ -180,7 +180,7 @@ Example types_all_delivers_result_comparable
       ((a == b) = true <-> a = b) /\ ((a == b) = false <-> ~ (a = b))
   := fun (A : Type) (E : Type) (CA : Comparable A) (CE : Comparable E)
       (a : Result A E) (b : Result A E) .
-      (Comparable.reflection a b) \conj (Comparable.Law.equality.refutation a b).
+      (Setoid.Decidable.reflection a b) \conj (Setoid.Decidable.Law.equality.refutation a b).
 
 Example types_all_delivers_result_functor
   : Result Bool Nat0
@@ -484,7 +484,7 @@ Example types_all_delivers_ordered_refutation
 
 Example types_all_delivers_ordered_equality_refutation
   : forall (m : Nat) (n : Nat), (m == n) = false <-> ~ (m = n)
-  := Comparable.Law.equality.refutation.
+  := Setoid.Decidable.Law.equality.refutation.
 
 Example types_all_delivers_ordered_strict_reflection
   : forall (m : Nat) (n : Nat), (m \less_than n) = true <-> Nat.LessThan m n
@@ -849,7 +849,7 @@ Example types_all_computes_comparison_notations
 
 Example types_all_delivers_comparable_inequality_reflection
   : forall (a : Nat0) (b : Nat0), (a =/= b) = true <-> ~ (a = b)
-  := Comparable.Law.inequality.reflection.
+  := Setoid.Decidable.Law.inequality.reflection.
 
 (* [<=>] is one token, and [<=] and the [=>] of a [match] are read as before. *)
 Example types_all_delivers_order_beside_compare
@@ -891,10 +891,10 @@ Example types_all_delivers_nat0_lattice_divisibility_bounded
   := fun (a : Nat0) .
       (Lattice.Law.equivalence.antisymmetry (Nat0.gcd a 1%n0) 1%n0
           (Lattice.Bounded.Below.Law.meeting.right.annihilation
-            (B := Lattice.Bounded.below (T := Nat0.Law.lattice.divisibility.bounded)) a)) \conj
+            (B := Lattice.Bounded.bounded_below_lattice (T := Nat0.Law.lattice.divisibility.bounded)) a)) \conj
         (Lattice.Law.equivalence.antisymmetry (Nat0.lcm a 0%n0) 0%n0
           (Lattice.Bounded.Above.Law.joining.right.annihilation
-            (B := Lattice.Bounded.above (T := Nat0.Law.lattice.divisibility.bounded)) a)).
+            (B := Lattice.Bounded.bounded_above_lattice (T := Nat0.Law.lattice.divisibility.bounded)) a)).
 
 Example types_all_delivers_nat0_lattice_divisibility_distributive
   : forall (a : Nat0) (b : Nat0) (c : Nat0),
@@ -1388,7 +1388,7 @@ Example types_all_delivers_rational_equal_to_min_max
       ((m == n) = true <-> m = n)
       /\ \min m n = \min n m /\ \max m n = \max n m
   := fun (m : Rational) (n : Rational) .
-      (Comparable.reflection m n) \conj
+      (Setoid.Decidable.reflection m n) \conj
         ((Ordered.Law.minimum.commutativity m n) \conj (Ordered.Law.maximum.commutativity m n)).
 
 Example types_all_delivers_kleene3_equal_to_min_max
@@ -1396,32 +1396,32 @@ Example types_all_delivers_kleene3_equal_to_min_max
       ((m == n) = true <-> m = n)
       /\ \min m n = \min n m /\ \max m n = \max n m
   := fun (m : Kleene3) (n : Kleene3) .
-      (Comparable.reflection m n) \conj
+      (Setoid.Decidable.reflection m n) \conj
         ((Ordered.Law.minimum.commutativity m n) \conj (Ordered.Law.maximum.commutativity m n)).
 
 Example types_all_delivers_comparable_reflection
   : forall (A : Type) (C : Comparable A) (a : A) (b : A),
       (a == b) = true <-> a = b
   := fun (A : Type) (C : Comparable A) .
-      Comparable.reflection.
+      Setoid.Decidable.reflection.
 
 Example types_all_delivers_comparable_equality_reflexivity
   : forall (A : Type) (C : Comparable A) (a : A),
       (a == a) = true
   := fun (A : Type) (C : Comparable A) .
-      Comparable.Law.equality.reflexivity.
+      Setoid.Decidable.Law.equality.reflexivity.
 
 Example types_all_delivers_comparable_equality_refutation
   : forall (A : Type) (C : Comparable A) (a : A) (b : A),
       (a == b) = false <-> ~ (a = b)
   := fun (A : Type) (C : Comparable A) .
-      Comparable.Law.equality.refutation.
+      Setoid.Decidable.Law.equality.refutation.
 
 Example types_all_delivers_comparable_equality_symmetry
   : forall (A : Type) (C : Comparable A) (a : A) (b : A),
       (a == b) = (b == a)
   := fun (A : Type) (C : Comparable A) .
-      Comparable.Law.equality.symmetry.
+      Setoid.Decidable.Law.equality.symmetry.
 
 Example types_all_delivers_bool_and_truth_specification
   : forall (b1 : Bool) (b2 : Bool), b1 \and b2 = true <-> b1 = true /\ b2 = true
@@ -1471,74 +1471,74 @@ Example types_all_delivers_bool_comparable
   : forall (a : Bool) (b : Bool),
       ((a == b) = true <-> a = b) /\ ((a == b) = false <-> ~ (a = b))
   := fun (a : Bool) (b : Bool) .
-      (Comparable.reflection a b) \conj (Comparable.Law.equality.refutation a b).
+      (Setoid.Decidable.reflection a b) \conj (Setoid.Decidable.Law.equality.refutation a b).
 
 Example types_all_delivers_comparison_comparable
   : forall (a : Comparison) (b : Comparison),
       ((a == b) = true <-> a = b)
       /\ ((a == b) = false <-> ~ (a = b))
   := fun (a : Comparison) (b : Comparison) .
-      (Comparable.reflection a b) \conj (Comparable.Law.equality.refutation a b).
+      (Setoid.Decidable.reflection a b) \conj (Setoid.Decidable.Law.equality.refutation a b).
 
 Example types_all_delivers_unit_comparable
   : forall (a : Unit) (b : Unit),
       ((a == b) = true <-> a = b) /\ ((a == b) = false <-> ~ (a = b))
   := fun (a : Unit) (b : Unit) .
-      (Comparable.reflection a b) \conj (Comparable.Law.equality.refutation a b).
+      (Setoid.Decidable.reflection a b) \conj (Setoid.Decidable.Law.equality.refutation a b).
 
 Example types_all_delivers_empty_comparable
   : forall (a : Empty) (b : Empty),
       ((a == b) = true <-> a = b) /\ ((a == b) = false <-> ~ (a = b))
   := fun (a : Empty) (b : Empty) .
-      (Comparable.reflection a b) \conj (Comparable.Law.equality.refutation a b).
+      (Setoid.Decidable.reflection a b) \conj (Setoid.Decidable.Law.equality.refutation a b).
 
 Example types_all_delivers_nat_comparable
   : forall (a : Nat) (b : Nat),
       ((a == b) = true <-> a = b) /\ ((a == b) = false <-> ~ (a = b))
   := fun (a : Nat) (b : Nat) .
-      (Comparable.reflection a b) \conj (Comparable.Law.equality.refutation a b).
+      (Setoid.Decidable.reflection a b) \conj (Setoid.Decidable.Law.equality.refutation a b).
 
 Example types_all_delivers_nat0_comparable
   : forall (a : Nat0) (b : Nat0),
       ((a == b) = true <-> a = b) /\ ((a == b) = false <-> ~ (a = b))
   := fun (a : Nat0) (b : Nat0) .
-      (Comparable.reflection a b) \conj (Comparable.Law.equality.refutation a b).
+      (Setoid.Decidable.reflection a b) \conj (Setoid.Decidable.Law.equality.refutation a b).
 
 Example types_all_delivers_integer_comparable
   : forall (a : Integer) (b : Integer),
       ((a == b) = true <-> a = b) /\ ((a == b) = false <-> ~ (a = b))
   := fun (a : Integer) (b : Integer) .
-      (Comparable.reflection a b) \conj (Comparable.Law.equality.refutation a b).
+      (Setoid.Decidable.reflection a b) \conj (Setoid.Decidable.Law.equality.refutation a b).
 
 Example types_all_delivers_rational_comparable
   : forall (a : Rational) (b : Rational),
       ((a == b) = true <-> a = b) /\ ((a == b) = false <-> ~ (a = b))
   := fun (a : Rational) (b : Rational) .
-      (Comparable.reflection a b) \conj (Comparable.Law.equality.refutation a b).
+      (Setoid.Decidable.reflection a b) \conj (Setoid.Decidable.Law.equality.refutation a b).
 
 Example types_all_delivers_nat_fast_comparable
   : forall (a : Nat.Fast) (b : Nat.Fast),
       ((a == b) = true <-> a = b) /\ ((a == b) = false <-> ~ (a = b))
   := fun (a : Nat.Fast) (b : Nat.Fast) .
-      (Comparable.reflection a b) \conj (Comparable.Law.equality.refutation a b).
+      (Setoid.Decidable.reflection a b) \conj (Setoid.Decidable.Law.equality.refutation a b).
 
 Example types_all_delivers_nat0_fast_comparable
   : forall (a : Nat0.Fast) (b : Nat0.Fast),
       ((a == b) = true <-> a = b) /\ ((a == b) = false <-> ~ (a = b))
   := fun (a : Nat0.Fast) (b : Nat0.Fast) .
-      (Comparable.reflection a b) \conj (Comparable.Law.equality.refutation a b).
+      (Setoid.Decidable.reflection a b) \conj (Setoid.Decidable.Law.equality.refutation a b).
 
 Example types_all_delivers_bin_signed_comparable
   : forall (a : Bin.Signed) (b : Bin.Signed),
       ((a == b) = true <-> a = b) /\ ((a == b) = false <-> ~ (a = b))
   := fun (a : Bin.Signed) (b : Bin.Signed) .
-      (Comparable.reflection a b) \conj (Comparable.Law.equality.refutation a b).
+      (Setoid.Decidable.reflection a b) \conj (Setoid.Decidable.Law.equality.refutation a b).
 
 Example types_all_delivers_kleene3_comparable
   : forall (a : Kleene3) (b : Kleene3),
       ((a == b) = true <-> a = b) /\ ((a == b) = false <-> ~ (a = b))
   := fun (a : Kleene3) (b : Kleene3) .
-      (Comparable.reflection a b) \conj (Comparable.Law.equality.refutation a b).
+      (Setoid.Decidable.reflection a b) \conj (Setoid.Decidable.Law.equality.refutation a b).
 
 Example types_all_delivers_list_comparable
   : forall (A : Type) (C : Comparable A)
@@ -1546,7 +1546,7 @@ Example types_all_delivers_list_comparable
       ((a == b) = true <-> a = b) /\ ((a == b) = false <-> ~ (a = b))
   := fun (A : Type) (C : Comparable A)
       (a : List A) (b : List A) .
-      (Comparable.reflection a b) \conj (Comparable.Law.equality.refutation a b).
+      (Setoid.Decidable.reflection a b) \conj (Setoid.Decidable.Law.equality.refutation a b).
 
 Example types_all_computes_well_founded_recursion_on_the_length
   : @WF.recursion _ _ (fun (_ : List Nat) . Nat0)
@@ -1618,13 +1618,13 @@ Example types_all_delivers_list_plus_comparable
       /\ ((a == b) = false <-> ~ (a = b))
   := fun (A : Type) (C : Comparable A)
       (a : List+ A) (b : List+ A) .
-      (Comparable.reflection a b) \conj (Comparable.Law.equality.refutation a b).
+      (Setoid.Decidable.reflection a b) \conj (Setoid.Decidable.Law.equality.refutation a b).
 
 Example types_all_delivers_list_fixed_comparable
   : forall (n : Nat0) (A : Type) (C : Comparable A) (x : List.Fixed n A) (y : List.Fixed n A),
       (x == y) = true <-> x = y
   := fun (n : Nat0) (A : Type) (C : Comparable A) (x : List.Fixed n A) (y : List.Fixed n A) .
-      Comparable.reflection x y.
+      Setoid.Decidable.reflection x y.
 
 Example types_all_delivers_list_heterogeneous_comparable
   : List.Heterogeneous (Nat0 :: Bool :: [])%list
@@ -1637,7 +1637,7 @@ Example types_all_delivers_option_comparable
       ((a == b) = true <-> a = b) /\ ((a == b) = false <-> ~ (a = b))
   := fun (A : Type) (C : Comparable A)
       (a : Option A) (b : Option A) .
-      (Comparable.reflection a b) \conj (Comparable.Law.equality.refutation a b).
+      (Setoid.Decidable.reflection a b) \conj (Setoid.Decidable.Law.equality.refutation a b).
 
 Example types_all_delivers_tree_binary_comparable
   : forall (A : Type) (C : Comparable A)
@@ -1646,7 +1646,7 @@ Example types_all_delivers_tree_binary_comparable
       /\ ((a == b) = false <-> ~ (a = b))
   := fun (A : Type) (C : Comparable A)
       (a : Tree.Binary A) (b : Tree.Binary A) .
-      (Comparable.reflection a b) \conj (Comparable.Law.equality.refutation a b).
+      (Setoid.Decidable.reflection a b) \conj (Setoid.Decidable.Law.equality.refutation a b).
 
 Example types_all_delivers_tree_avl_comparable
   : forall (A : Type) (C : Comparable A)
@@ -1654,7 +1654,7 @@ Example types_all_delivers_tree_avl_comparable
       ((a == b) = true <-> a = b) /\ ((a == b) = false <-> ~ (a = b))
   := fun (A : Type) (C : Comparable A)
       (a : Tree.Avl A) (b : Tree.Avl A) .
-      (Comparable.reflection a b) \conj (Comparable.Law.equality.refutation a b).
+      (Setoid.Decidable.reflection a b) \conj (Setoid.Decidable.Law.equality.refutation a b).
 
 Example types_all_delivers_menge_sorted_comparable
   : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt)
@@ -1663,7 +1663,7 @@ Example types_all_delivers_menge_sorted_comparable
       /\ ((a == b) = false <-> ~ (a = b))
   := fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt)
       (a : Menge.Sorted A) (b : Menge.Sorted A) .
-      (Comparable.reflection a b) \conj (Comparable.Law.equality.refutation a b).
+      (Setoid.Decidable.reflection a b) \conj (Setoid.Decidable.Law.equality.refutation a b).
 
 Example types_all_delivers_map_sorted_comparable
   : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (V : Type)
@@ -1674,7 +1674,7 @@ Example types_all_delivers_map_sorted_comparable
   := fun (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (V : Type)
       (CV : Comparable V)
       (a : Map.Sorted K V) (b : Map.Sorted K V) .
-      (Comparable.reflection a b) \conj (Comparable.Law.equality.refutation a b).
+      (Setoid.Decidable.reflection a b) \conj (Setoid.Decidable.Law.equality.refutation a b).
 
 Example types_all_computes_map_sorted_equal
   : ((Map.Sorted.insert 2%n0 true (Map.Sorted.insert 1%n0 false Map.Sorted.empty)) ==
@@ -1693,7 +1693,7 @@ Example types_all_delivers_product_comparable
   := fun (A : Type) (B : Type)
       (CA : Comparable A) (CB : Comparable B)
       (a : A \Product B) (b : A \Product B) .
-      (Comparable.reflection a b) \conj (Comparable.Law.equality.refutation a b).
+      (Setoid.Decidable.reflection a b) \conj (Setoid.Decidable.Law.equality.refutation a b).
 
 Example types_all_delivers_coproduct_comparable
   : forall (A : Type) (B : Type)
@@ -1704,7 +1704,7 @@ Example types_all_delivers_coproduct_comparable
   := fun (A : Type) (B : Type)
       (CA : Comparable A) (CB : Comparable B)
       (a : Coproduct A B) (b : Coproduct A B) .
-      (Comparable.reflection a b) \conj (Comparable.Law.equality.refutation a b).
+      (Setoid.Decidable.reflection a b) \conj (Setoid.Decidable.Law.equality.refutation a b).
 
 Example types_all_delivers_numeral_decimal_digits_induction
   : forall (P : Literal.DEC.Unsigned -> Prop),
@@ -1744,63 +1744,63 @@ Example types_all_delivers_numeral_decimal_digits_comparable
       ((a == b) = true <-> a = b)
       /\ ((a == b) = false <-> ~ (a = b))
   := fun (a : Literal.DEC.Unsigned) (b : Literal.DEC.Unsigned) .
-      (Comparable.reflection a b) \conj (Comparable.Law.equality.refutation a b).
+      (Setoid.Decidable.reflection a b) \conj (Setoid.Decidable.Law.equality.refutation a b).
 
 Example types_all_delivers_numeral_decimal_signed_comparable
   : forall (a : Literal.DEC.Signed) (b : Literal.DEC.Signed),
       ((a == b) = true <-> a = b)
       /\ ((a == b) = false <-> ~ (a = b))
   := fun (a : Literal.DEC.Signed) (b : Literal.DEC.Signed) .
-      (Comparable.reflection a b) \conj (Comparable.Law.equality.refutation a b).
+      (Setoid.Decidable.reflection a b) \conj (Setoid.Decidable.Law.equality.refutation a b).
 
 Example types_all_delivers_numeral_decimal_fractional_comparable
   : forall (a : Literal.DEC.Fractional) (b : Literal.DEC.Fractional),
       ((a == b) = true <-> a = b)
       /\ ((a == b) = false <-> ~ (a = b))
   := fun (a : Literal.DEC.Fractional) (b : Literal.DEC.Fractional) .
-      (Comparable.reflection a b) \conj (Comparable.Law.equality.refutation a b).
+      (Setoid.Decidable.reflection a b) \conj (Setoid.Decidable.Law.equality.refutation a b).
 
 Example types_all_delivers_numeral_hexadecimal_digits_comparable
   : forall (a : Literal.HEX.Unsigned) (b : Literal.HEX.Unsigned),
       ((a == b) = true <-> a = b)
       /\ ((a == b) = false <-> ~ (a = b))
   := fun (a : Literal.HEX.Unsigned) (b : Literal.HEX.Unsigned) .
-      (Comparable.reflection a b) \conj (Comparable.Law.equality.refutation a b).
+      (Setoid.Decidable.reflection a b) \conj (Setoid.Decidable.Law.equality.refutation a b).
 
 Example types_all_delivers_numeral_hexadecimal_signed_comparable
   : forall (a : Literal.HEX.Signed) (b : Literal.HEX.Signed),
       ((a == b) = true <-> a = b)
       /\ ((a == b) = false <-> ~ (a = b))
   := fun (a : Literal.HEX.Signed) (b : Literal.HEX.Signed) .
-      (Comparable.reflection a b) \conj (Comparable.Law.equality.refutation a b).
+      (Setoid.Decidable.reflection a b) \conj (Setoid.Decidable.Law.equality.refutation a b).
 
 Example types_all_delivers_numeral_hexadecimal_fractional_comparable
   : forall (a : Literal.HEX.Fractional) (b : Literal.HEX.Fractional),
       ((a == b) = true <-> a = b)
       /\ ((a == b) = false <-> ~ (a = b))
   := fun (a : Literal.HEX.Fractional) (b : Literal.HEX.Fractional) .
-      (Comparable.reflection a b) \conj (Comparable.Law.equality.refutation a b).
+      (Setoid.Decidable.reflection a b) \conj (Setoid.Decidable.Law.equality.refutation a b).
 
 Example types_all_delivers_numeral_unsigned_comparable
   : forall (a : Literal.Unsigned) (b : Literal.Unsigned),
       ((a == b) = true <-> a = b)
       /\ ((a == b) = false <-> ~ (a = b))
   := fun (a : Literal.Unsigned) (b : Literal.Unsigned) .
-      (Comparable.reflection a b) \conj (Comparable.Law.equality.refutation a b).
+      (Setoid.Decidable.reflection a b) \conj (Setoid.Decidable.Law.equality.refutation a b).
 
 Example types_all_delivers_numeral_signed_comparable
   : forall (a : Literal.Signed) (b : Literal.Signed),
       ((a == b) = true <-> a = b)
       /\ ((a == b) = false <-> ~ (a = b))
   := fun (a : Literal.Signed) (b : Literal.Signed) .
-      (Comparable.reflection a b) \conj (Comparable.Law.equality.refutation a b).
+      (Setoid.Decidable.reflection a b) \conj (Setoid.Decidable.Law.equality.refutation a b).
 
 Example types_all_delivers_numeral_fractional_comparable
   : forall (a : Literal.Fractional) (b : Literal.Fractional),
       ((a == b) = true <-> a = b)
       /\ ((a == b) = false <-> ~ (a = b))
   := fun (a : Literal.Fractional) (b : Literal.Fractional) .
-      (Comparable.reflection a b) \conj (Comparable.Law.equality.refutation a b).
+      (Setoid.Decidable.reflection a b) \conj (Setoid.Decidable.Law.equality.refutation a b).
 
 Example types_all_delivers_map_sorted_annotated_coincident_equivalence
   : forall (zero : Nat0) (m1 : Map.Sorted Nat0 Nat0) (m2 : Map.Sorted Nat0 Nat0),

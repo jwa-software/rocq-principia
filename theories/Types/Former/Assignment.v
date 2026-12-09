@@ -101,7 +101,7 @@ Theorem inverse
 Proof.
   intros K V C f k v.
   simpl select, store, key, value in |- *.
-  leibniz (modus aequans (Comparable.reflection &k &k), (Identity.reflexivity &k)) in |- *.
+  leibniz (modus aequans (Setoid.Decidable.reflection &k &k), (Identity.reflexivity &k)) in |- *.
   quod idem est.
 Qed.
 
@@ -115,7 +115,7 @@ Proof.
   simpl select, store, key, value in |- *.
   let proof r
     : (&j == &k) = true <-> &j = &k
-    := Comparable.reflection &j &k.
+    := Setoid.Decidable.reflection &j &k.
   match (&j == &k) with | | end.
   - let proof e := modus aequans &r, (Identity.reflexivity true).
     ex (&h &e) quodlibet.
@@ -146,10 +146,10 @@ Proof.
   simpl select, store, key, value in |- *.
   let proof r1
     : (&j == &k1) = true <-> &j = &k1
-    := Comparable.reflection &j &k1.
+    := Setoid.Decidable.reflection &j &k1.
   let proof r2
     : (&j == &k2) = true <-> &j = &k2
-    := Comparable.reflection &j &k2.
+    := Setoid.Decidable.reflection &j &k2.
   match (&j == &k1) with | | end;
     match (&j == &k2) with | | end.
   - let proof e1 := modus aequans &r1, (Identity.reflexivity true).
@@ -171,7 +171,7 @@ Proof.
   simpl select, store, key, value in |- *.
   let proof r
     : (&j == &k) = true <-> &j = &k
-    := Comparable.reflection &j &k.
+    := Setoid.Decidable.reflection &j &k.
   match (&j == &k) with | | end.
   - let proof e := modus aequans &r, (Identity.reflexivity true).
     leibniz &e in |- *.
@@ -202,8 +202,8 @@ Proof.
     modus aequans (Bool.Law.AND.truth.specification _ _), &e |- s.
     match &s with | ek ev end.
     leibniz
-      (modus aequans (Comparable.reflection &k1 &k2), &ek),
-      (modus aequans (Comparable.reflection &v1 &v2), &ev)
+      (modus aequans (Setoid.Decidable.reflection &k1 &k2), &ek),
+      (modus aequans (Setoid.Decidable.reflection &v1 &v2), &ev)
       in |- *.
     quod idem est.
   - intro e.
@@ -211,8 +211,8 @@ Proof.
     match &a with | k v end.
     simpl equal_to, key, value in |- *.
     leibniz
-      (modus aequans (Comparable.reflection &k &k), (Identity.reflexivity &k)),
-      (modus aequans (Comparable.reflection &v &v), (Identity.reflexivity &v))
+      (modus aequans (Setoid.Decidable.reflection &k &k), (Identity.reflexivity &k)),
+      (modus aequans (Setoid.Decidable.reflection &v &v), (Identity.reflexivity &v))
       in |- *.
     quod idem est.
 Qed.
@@ -226,8 +226,8 @@ Instance Assignment_comparable
   : forall {K : Type} {V : Type} {CK : Comparable K} {CV : Comparable V},
       Comparable (Assignment K V) :=
   fun (K : Type) (V : Type) (CK : Comparable K) (CV : Comparable V) .
-    ({| Comparable.equal_to := equal_to
-      ; Comparable.reflection := Assignment.Law.equality.reflection |}).
+    ({| Setoid.Decidable.equal_to := equal_to
+      ; Setoid.Decidable.reflection := Assignment.Law.equality.reflection |}).
 
 Instance Assignment_hash
   : forall {K : Type} {V : Type} {XK : Hash K} {XV : Hash V}, Hash (Assignment K V) :=

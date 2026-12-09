@@ -20,7 +20,7 @@ Example types_typeclass_all_delivers_order_classes
 Example types_typeclass_all_delivers_comparison_reflection
   : forall (A : Type) (E : Comparable A) (m : A) (n : A),
       (m == n) = true <-> m = n
-  := fun (A : Type) (E : Comparable A) . Comparable.reflection.
+  := fun (A : Type) (E : Comparable A) . Setoid.Decidable.reflection.
 
 Example types_typeclass_all_computes_nat0_equal_to
   : (Nat0.Zero == Nat0.Zero) = true
@@ -29,6 +29,20 @@ Example types_typeclass_all_computes_nat0_equal_to
 Example types_typeclass_all_delivers_bool_comparable
   : Bool
   := (true == false).
+
+Example types_typeclass_all_delivers_setoid_classes
+  : forall (A : Type) (R : A -> A -> Prop), Setoid R -> Setoid.Decidable R -> Verum
+  := fun (A : Type) (R : A -> A -> Prop) (_ : Setoid R) (_ : Setoid.Decidable R) . I.
+
+Example types_typeclass_all_delivers_comparable_as_decidable_setoid
+  : forall (A : Type), Comparable A -> Setoid.Decidable (@Identity A)
+  := fun (A : Type) (E : Comparable A) . E.
+
+Example types_typeclass_all_delivers_setoid_transitivity
+  : forall (A : Type) (R : A -> A -> Prop) (S : Setoid.Decidable R) (a : A) (b : A) (c : A),
+      (a == b) = true -> (b == c) = true -> (a == c) = true
+  := fun (A : Type) (R : A -> A -> Prop) (S : Setoid.Decidable R) .
+    Setoid.Decidable.Law.equality.transitivity.
 
 Example types_typeclass_all_delivers_container_membership_notation
   : forall (C : Type) (A : Type) (T : Container C A) (a : A) (c : C),

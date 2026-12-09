@@ -19,7 +19,7 @@ A lattice is an order in which any two values have a greatest value below both, 
 
 - **The problem.** The smaller of two numbers, the `\and` of two booleans, the intersection of two sets and the greatest common divisor of two numbers are one idea: the greatest value below both. Each has the same laws, commutativity, associativity, absorption, and each would otherwise prove them again.
 - **The class.** `Lattice le meet join` has three fields:
-  - `Lattice.pre`, an `Order.Pre le`: `le` is reflexive and transitive. See [Order](order.md).
+  - `Lattice.pre_order`, an `Order.Pre le`: `le` is reflexive and transitive. See [Order](order.md).
   - `Lattice.infimum`: `le c (meet a b) <-> (le c a /\ le c b)`. `meet a b` is below `a` and `b`, and above everything that is below both.
   - `Lattice.supremum`: `le (join a b) c <-> (le a c /\ le b c)`, the same for `join` from above.
 - **Why a preorder.** A partial order also asks that two values each below the other be equal. That fails on sets kept as trees: `Menge.Sorted.intersection s t` and `Menge.Sorted.intersection t s` hold the same elements, so each is included in the other, but they may be two trees and so two values. A class over a partial order could not take the inclusion of such sets at all.

@@ -322,7 +322,7 @@ Proof.
   match &c1 with | a1 | b1 end; match &c2 with | a2 | b2 end; simpl in |- *.
   - let proof r
       : (&a1 == &a2) = true <-> &a1 = &a2
-      := Comparable.reflection &a1 &a2.
+      := Setoid.Decidable.reflection &a1 &a2.
     divide et impera.
     + intro e.
       leibniz (modus aequans &r, &e) in |- *.
@@ -333,7 +333,7 @@ Proof.
   - divide et impera; intro e; ex &e quodlibet.
   - let proof r
       : (&b1 == &b2) = true <-> &b1 = &b2
-      := Comparable.reflection &b1 &b2.
+      := Setoid.Decidable.reflection &b1 &b2.
     divide et impera.
     + intro e.
       leibniz (modus aequans &r, &e) in |- *.
@@ -351,8 +351,8 @@ Instance Coproduct_comparable
   : forall {A : Type} {B : Type} {CA : Comparable A} {CB : Comparable B},
       Comparable (Coproduct A B) :=
   fun (A : Type) (B : Type) (CA : Comparable A) (CB : Comparable B) .
-    ({| Comparable.equal_to := equal_to ((==) \product (==))
-      ; Comparable.reflection := Coproduct.Law.equality.reflection |}).
+    ({| Setoid.Decidable.equal_to := equal_to ((==) \product (==))
+      ; Setoid.Decidable.reflection := Coproduct.Law.equality.reflection |}).
 
 Instance Coproduct_hash
   : forall {A : Type} {B : Type} {XA : Hash A} {XB : Hash B}, Hash (Coproduct A B) :=

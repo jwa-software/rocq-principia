@@ -200,8 +200,8 @@ End hash. (* U32.hash *)
 
 Instance U32_comparable
   : Comparable U32 :=
-  {| Comparable.equal_to   := equal_to
-   ; Comparable.reflection := U32.Law.equality.reflection |}.
+  {| Setoid.Decidable.equal_to   := equal_to
+   ; Setoid.Decidable.reflection := U32.Law.equality.reflection |}.
 
 Instance U32_hash
   : Hash U32 :=
@@ -241,13 +241,13 @@ Existing Instance U32.U32_ordered.
 
 Instance U32_add_monoid
   : Monoid U32.add U32.Zero :=
-  {| Monoid.semigroup :=
+  {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := U32.Law.addition.associativity |} |}
    ; Monoid.identity := U32.Law.addition.identity |}.
 
 Instance U32_mul_monoid
   : Monoid U32.mul U32.One :=
-  {| Monoid.semigroup :=
+  {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := U32.Law.multiplication.associativity |} |}
    ; Monoid.identity := U32.Law.multiplication.identity |}.
 

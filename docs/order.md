@@ -113,20 +113,22 @@ Definition asymmetry_of_strings
   - `Ordered.reflection`: `less_than m n = true <-> lt m n`, the test and the relation agree;
   - `Ordered.irreflexivity` and `Ordered.transitivity` of `lt`;
   - `Ordered.trichotomy`: `lt m n \/ m = n \/ lt n m`, so every two values compare.
-- **What an instance gives.** The `<=` of the type, which is `Closure.Reflexive lt`; the tests built once on `less_than` for every ordered type: `Ordered.less_than_or_equal_to`, `Ordered.greater_than`, `Ordered.greater_than_or_equal_to`, and `Ordered.compare`, which answers `Comparison.Less`, `Comparison.Equal` or `Comparison.Greater` from `Comparable.equal_to` and `less_than`; and the `Ordered.min` and the `Ordered.max` of two values.
+- **What an instance gives.** The `<=` of the type, which is `Closure.Reflexive lt`; the tests built once on `less_than` for every ordered type: `Ordered.less_than_or_equal_to`, `Ordered.greater_than`, `Ordered.greater_than_or_equal_to`, and `Ordered.compare`, which answers `Comparison.Less`, `Comparison.Equal` or `Comparison.Greater` from `==` and `less_than`; and the `Ordered.min` and the `Ordered.max` of two values.
 - **In a proof.** A computed answer becomes a proposition through the laws: `Ordered.reflection 3 5` states `(3 \less_than 5) = true <-> 3 < 5`, and the left side holds by computation. `Ordered.Law.order.reflection` does the same for `less_than_or_equal_to` and `<=`.
 - **Written as operations.** For every ordered type, `m <=> n` is `Ordered.compare m n`; `m \less_than n`, `m \less_than_or_equal_to n`, `m \greater_than n` and `m \greater_than_or_equal_to n` are the four tests, words because `<` and `<=` are the propositions; and `\max l m n` and `\min l m n` take the greatest and the least of two or more values. Each operation by itself is in parentheses, `(<=>)`, `(\less_than)`, `(\max)`. Rocq prints them so, and outside `Ordered.v` they are written only so: `(2 <=> 3)%n0` is `Comparison.Less`, `(\max 4 9 2)%n0` is `9%n0`.
 - **What it does not say.** Anything of an order that is not total: `Nat0.Divides` has no `Ordered` instance, since `2` and `3` do not compare. And a type built from others is ordered only through theirs: a list is ordered where its elements are, and the sorted containers, such as `Menge.Sorted`, have no order.
 
 ---
 
-## Comparable
+## Setoid and Comparable
 
-- **The problem.** Not every type has an order, yet almost every type can say whether two of its values are the same. `Ordered` cannot serve a type with no order, so the test of equality has an interface of its own.
-- **The class.** `Comparable A`, in `theories/Types/Typeclass/Comparable.v`, has two fields: `Comparable.equal_to`, a function `A -> A -> Bool`, and `Comparable.reflection`, `equal_to a b = true <-> a = b`.
-- **One function for every type.** `a == b`, that is `Comparable.equal_to a b`, finds the instance from the type of `a` and `b`: `true == true` is `true`, and `(3 == 5)%n0` is `false`.
-- **Written as operations.** `a == b` is `Comparable.equal_to a b` and `a =/= b` is `Comparable.not_equal_to a b`, its negation, with `Comparable.Law.inequality.reflection`, `a =/= b = true <-> ~ (a = b)`; `a = b` stays the proposition. By themselves they are `(==)` and `(=/=)`.
-- **An ordered type is comparable already**, by the instance `Ordered_comparable`. A type with no order, such as `Bool` or `Json`, supplies its own test.
+- **The problem.** Not every type has an order, yet almost every type can say whether two of its values are the same. `Ordered` cannot serve a type with no order, so the test of equality has an interface of its own. And some types can say only whether two values are equivalent: a set kept as a list holds `{1, 2}` as `[1; 2]` or as `[2; 1]`, two values with the same elements.
+- **`Setoid R`**, in `theories/Types/Typeclass/Setoid.v`, is `Equivalence R`: a type together with an equivalence on it.
+- **`Setoid.Decidable R`** adds a test: `Setoid.Decidable.equal_to : A -> A -> Bool` and `Setoid.Decidable.reflection`, `equal_to a b = true <-> R a b`. Its laws are under `Setoid.Decidable.Law`: `equality.reflexivity`, `equality.symmetry`, `equality.transitivity`, `equality.refutation` and `inequality.reflection`.
+- **`Comparable A`**, in `theories/Types/Typeclass/Comparable.v`, is `Setoid.Decidable (@Identity A)`: the decidable setoid whose equivalence is `=`. It is a name, not a class of its own, so an instance is written as a `Setoid.Decidable` record. Its laws are `Comparable.Law.equality.reflection`, `(a == b) = true <-> a = b` with `=` written out, which `per reflexionem` finds, and `Comparable.Law.equality.injection`: an injective function keeps the answer of `==`.
+- **One function for every type.** `a == b` is `Setoid.Decidable.equal_to a b` and finds the instance from the type of `a` and `b`: `true == true` is `true`, and `(3 == 5)%n0` is `false`. `a =/= b` is `Setoid.Decidable.not_equal_to a b`, its negation, with `Setoid.Decidable.Law.inequality.reflection`, `a =/= b = true <-> ~ R a b`; `a = b` stays the proposition. By themselves they are `(==)` and `(=/=)`.
+- **Equivalent or equal.** Only a `Comparable` instance turns `(a == b) = true` into `a = b`. For any other decidable setoid it gives `R a b` and nothing more, so a value cannot be replaced by an equivalent one.
+- **`Ordered` stands on `Comparable`**: a type is ordered only once its equality is decided. A type with no order, such as `Bool` or `Json`, has `Comparable` alone.
 - **A container asks its elements.** `List.equal_to tester` takes the test of the elements, and a container is comparable where its elements are.
 - **What it does not say.** That equal means "the same to the reader". A sorted set is compared as its tree, so two sets of the same elements in trees of two shapes are two values; and a number literal is compared as it is written, so `007` and `7` differ as literals while the numbers they are read into are equal.
 

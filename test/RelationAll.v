@@ -144,7 +144,7 @@ Example relation_all_delivers_lattice
   : forall (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A),
       Lattice le meet join -> Order.Pre le
   := fun (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
-      (L : Lattice le meet join) . Lattice.pre.
+      (L : Lattice le meet join) . Lattice.pre_order.
 
 Example relation_all_delivers_lattice_below
   : forall (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
@@ -308,7 +308,7 @@ Example relation_all_delivers_lattice_bounded
       -> Lattice.Bounded.Below le meet join bottom /\ Lattice.Bounded.Above le meet join top
   := fun (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
       (bottom : A) (top : A) (B : Lattice.Bounded le meet join bottom top) .
-      Lattice.Bounded.below \conj Lattice.Bounded.above.
+      Lattice.Bounded.bounded_below_lattice \conj Lattice.Bounded.bounded_above_lattice.
 
 Example relation_all_delivers_lattice_distributive
   : forall (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A),

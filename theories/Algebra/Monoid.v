@@ -11,7 +11,7 @@ Module Monoid. (* Monoid *)
 
 (* Monoid.T *)
 Class T {A : Type} (op : A -> A -> A) (identity : A) : Prop :=
-  { semigroup
+  { semi_group
     :: Semi.Group op
   ; identity
     : forall (x : A), op identity x = x /\ op x identity = x }.
@@ -143,7 +143,7 @@ Module Homomorphism. (* Monoid.Homomorphism *)
 Class T {A : Type} {B : Type}
         (op : A -> A -> A) (identity : A) (op' : B -> B -> B) (identity' : B) (f : A -> B)
         : Prop :=
-  { homomorphism
+  { semi_group_homomorphism
     :: Semi.Group.Homomorphism op op' f
   ; unitality
     : f identity = identity' }.
@@ -157,7 +157,7 @@ Theorem identity
   : forall {A : Type} {op : A -> A -> A} {e : A}, Homomorphism op e op e (fun (x : A) . x).
 Proof.
   intros A op e.
-  ipso {| homomorphism := Semi.Group.Homomorphism.Law.identity
+  ipso {| semi_group_homomorphism :=Semi.Group.Homomorphism.Law.identity
         ; unitality := Identity.reflexivity e |}.
 Qed.
 
@@ -178,7 +178,7 @@ Proof.
     leibniz &fu, &gu in |- *.
     quod idem est.
   }
-  ipso {| homomorphism := Semi.Group.Homomorphism.Law.composition &fh &gh
+  ipso {| semi_group_homomorphism :=Semi.Group.Homomorphism.Law.composition &fh &gh
         ; unitality := &unit |}.
 Qed.
 
@@ -192,7 +192,7 @@ End Monoid. (* Monoid *)
 
 Abbreviation Monoid := Monoid.T.
 
-#[export] Existing Instance Monoid.semigroup.
+#[export] Existing Instance Monoid.semi_group.
 #[export] Existing Instance Monoid.Abelian.monoid.
 #[export] Existing Instance Monoid.Abelian.commutativity.
-#[export] Existing Instance Monoid.Homomorphism.homomorphism.
+#[export] Existing Instance Monoid.Homomorphism.semi_group_homomorphism.

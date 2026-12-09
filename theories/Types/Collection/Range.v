@@ -304,7 +304,7 @@ Proof.
       := @Semi.Group.Build_T (&A -> &A) (fun (f : &A -> &A) (g : &A -> &A) (y : &A) . f (g y)) _
           (@Associative.Build_T (&A -> &A) (fun (f : &A -> &A) (g : &A -> &A) (y : &A) . f (g y))
              (fun (f : A -> A) (g : A -> A) (h : A -> A) . Identity.reflexivity _)).
-    ipso {| Monoid.semigroup := &associative
+    ipso {| Monoid.semi_group := &associative
           ; Monoid.identity :=
               fun (f : A -> A) . (Identity.reflexivity f) \conj (Identity.reflexivity f) |}.
   }
@@ -323,7 +323,7 @@ Proof.
       let proof facto := congru (fun (f : A -> A) . f a),
         (@Power.Law.nat0.fast.conversion (&A -> &A)
           (fun (f : &A -> &A) (g : &A -> &A) (y : &A) . f (g y)) (fun (y : &A) . y)
-          (Monoid.semigroup (T := &composition)) &step &k).
+          (Monoid.semi_group (T := &composition)) &step &k).
       ipso facto.
     }
     intros m n a.
@@ -603,7 +603,7 @@ Proof.
     - lemma head : Assert (&x == &y) <-> &x = &y.
       {
         let proof facto
-          := Biconditional.Law.transitivity (Assert.Law.specification _) (Comparable.reflection &x &y).
+          := Biconditional.Law.transitivity (Assert.Law.specification _) (Setoid.Decidable.reflection &x &y).
         ipso facto.
       }
       simpl List.fold.right, List.Contains in |- *.
@@ -838,7 +838,7 @@ Proof.
     - lemma head : Assert (&x == &y) <-> &x = &y.
       {
         let proof facto
-          := Biconditional.Law.transitivity (Assert.Law.specification _) (Comparable.reflection &x &y).
+          := Biconditional.Law.transitivity (Assert.Law.specification _) (Setoid.Decidable.reflection &x &y).
         ipso facto.
       }
       simpl List.fold.right, List.Contains in |- *.

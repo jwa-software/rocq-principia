@@ -118,8 +118,8 @@ End Law. (* Comparison.Law *)
 
 Instance Comparison_comparable
   : Comparable T :=
-  {| Comparable.equal_to := equal_to
-   ; Comparable.reflection := Comparison.Law.equality.reflection |}.
+  {| Setoid.Decidable.equal_to := equal_to
+   ; Setoid.Decidable.reflection := Comparison.Law.equality.reflection |}.
 
 Instance Comparison_hash
   : Hash T :=

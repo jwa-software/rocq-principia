@@ -251,8 +251,8 @@ End hash. (* I8.hash *)
 
 Instance I8_comparable
   : Comparable I8 :=
-  {| Comparable.equal_to   := equal_to
-   ; Comparable.reflection := I8.Law.equality.reflection |}.
+  {| Setoid.Decidable.equal_to   := equal_to
+   ; Setoid.Decidable.reflection := I8.Law.equality.reflection |}.
 
 Instance I8_hash
   : Hash I8 :=
@@ -293,13 +293,13 @@ Existing Instance I8.I8_ordered.
 
 Instance I8_add_monoid
   : Monoid I8.add I8.Zero :=
-  {| Monoid.semigroup :=
+  {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := I8.Law.addition.associativity |} |}
    ; Monoid.identity := I8.Law.addition.identity |}.
 
 Instance I8_mul_monoid
   : Monoid I8.mul I8.One :=
-  {| Monoid.semigroup :=
+  {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := I8.Law.multiplication.associativity |} |}
    ; Monoid.identity := I8.Law.multiplication.identity |}.
 

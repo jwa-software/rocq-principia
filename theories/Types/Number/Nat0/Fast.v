@@ -3219,7 +3219,7 @@ Theorem reflection
 Proof.
   intros m n.
   leibniz (conversion.comparison.equality &m &n) in |- *.
-  let proof r := Comparable.reflection (convert.into.nat0 &m) (convert.into.nat0 &n).
+  let proof r := Setoid.Decidable.reflection (convert.into.nat0 &m) (convert.into.nat0 &n).
   divide et impera.
   - intro e.
     ipso (conversion.injectivity (modus aequans &r, &e)).
@@ -3279,8 +3279,8 @@ Import Law1.
 
 Instance Nat0_Fast_comparable
   : Comparable Fast :=
-  {| Comparable.equal_to   := equal_to
-   ; Comparable.reflection := equality.reflection |}.
+  {| Setoid.Decidable.equal_to   := equal_to
+   ; Setoid.Decidable.reflection := equality.reflection |}.
 
 Instance Nat0_Fast_hash
   : Hash Fast :=
@@ -4459,7 +4459,7 @@ Instance Nat0_Fast_less_than_well_founded
 
 Instance Nat0_Fast_add_monoid
   : Monoid Nat0.Fast.add Nat0.Fast.Zero := {|
-    Monoid.semigroup :=
+    Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Nat0.Fast.Law.addition.associativity |} |}
   ; Monoid.identity := Nat0.Fast.Law.addition.identity
   |}.
@@ -4471,7 +4471,7 @@ Instance Nat0_Fast_add_cancellative
 
 Instance Nat0_Fast_mul_monoid
   : Monoid Nat0.Fast.mul Nat.Fast.Unity := {|
-    Monoid.semigroup := {|
+    Monoid.semi_group := {|
       Semi.Group.associativity := {| Associative.associativity := Nat0.Fast.Law.multiplication.associativity |} |}
   ; Monoid.identity := Nat0.Fast.Law.multiplication.identity |}.
 
@@ -4496,7 +4496,7 @@ Instance Nat0_Fast_min_semigroup
 
 Instance Nat0_Fast_max_monoid
   : Monoid (\max) Nat0.Fast.Zero :=
-  {| Monoid.semigroup :=
+  {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Ordered.Law.maximum.associativity |} |}
    ; Monoid.identity := Nat0.Fast.Law.maximum.identity |}.
 
@@ -4519,13 +4519,13 @@ Instance Nat0_Fast_semiring
 Instance Nat0_Fast_conical_semiring
   : Semi.Ring.Conical Nat0.Fast.add Nat0.Fast.Zero Nat0.Fast.mul
       Nat.Fast.Unity :=
-  {| Semi.Ring.Conical.semiring   := Nat0_Fast_semiring
+  {| Semi.Ring.Conical.semi_ring   := Nat0_Fast_semiring
    ; Semi.Ring.Conical.conicality := Nat0.Fast.Law.addition.conicality |}.
 
 Instance Nat0_Fast_integral_semiring
   : Semi.Ring.Integral Nat0.Fast.add Nat0.Fast.Zero Nat0.Fast.mul
       Nat.Fast.Unity :=
-  {| Semi.Ring.Integral.semiring    := Nat0_Fast_semiring
+  {| Semi.Ring.Integral.semi_ring    := Nat0_Fast_semiring
    ; Semi.Ring.Integral.integrality := Nat0.Fast.Law.multiplication.integrality |}.
 
 (* The bitwise operators, as [Bool] declares its own. [&&] is a semigroup and no
@@ -4538,13 +4538,13 @@ Instance Nat0_Fast_and_semigroup
 
 Instance Nat0_Fast_or_monoid
   : Monoid Nat0.Fast.or Nat0.Fast.Zero :=
-  {| Monoid.semigroup      :=
+  {| Monoid.semi_group      :=
       {| Semi.Group.associativity := {| Associative.associativity := Nat0.Fast.Law.bitwise.OR.associativity |} |}
    ; Monoid.identity       := Nat0.Fast.Law.bitwise.OR.identity |}.
 
 Instance Nat0_Fast_xor_monoid
   : Monoid Nat0.Fast.xor Nat0.Fast.Zero :=
-  {| Monoid.semigroup      :=
+  {| Monoid.semi_group      :=
       {| Semi.Group.associativity := {| Associative.associativity := Nat0.Fast.Law.bitwise.XOR.associativity |} |}
    ; Monoid.identity       := Nat0.Fast.Law.bitwise.XOR.identity |}.
 

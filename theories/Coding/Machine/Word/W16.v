@@ -836,8 +836,8 @@ Include Word.Model Width.
 
 Instance W16_comparable
   : Comparable T :=
-  {| Comparable.equal_to := equal_to
-   ; Comparable.reflection := Word.W16.Law.equality.reflection |}.
+  {| Setoid.Decidable.equal_to := equal_to
+   ; Setoid.Decidable.reflection := Word.W16.Law.equality.reflection |}.
 
 Instance W16_hash
   : Hash T :=
@@ -865,19 +865,19 @@ Bind Scope principia_w16_scope with Word.W16.
 
 Instance W16_and_monoid
   : Monoid Word.W16.and (Word.W16.not Word.W16.Zero) :=
-  {| Monoid.semigroup :=
+  {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Word.W16.Law.AND.associativity |} |}
    ; Monoid.identity := Word.W16.Law.AND.identity |}.
 
 Instance W16_or_monoid
   : Monoid Word.W16.or Word.W16.Zero :=
-  {| Monoid.semigroup :=
+  {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Word.W16.Law.OR.associativity |} |}
    ; Monoid.identity := Word.W16.Law.OR.identity |}.
 
 Instance W16_xor_monoid
   : Monoid Word.W16.xor Word.W16.Zero :=
-  {| Monoid.semigroup :=
+  {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Word.W16.Law.XOR.associativity |} |}
    ; Monoid.identity := Word.W16.Law.XOR.identity |}.
 

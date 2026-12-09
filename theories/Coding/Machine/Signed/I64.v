@@ -255,8 +255,8 @@ End hash. (* I64.hash *)
 
 Instance I64_comparable
   : Comparable I64 :=
-  {| Comparable.equal_to   := equal_to
-   ; Comparable.reflection := I64.Law.equality.reflection |}.
+  {| Setoid.Decidable.equal_to   := equal_to
+   ; Setoid.Decidable.reflection := I64.Law.equality.reflection |}.
 
 Instance I64_hash
   : Hash I64 :=
@@ -297,13 +297,13 @@ Existing Instance I64.I64_ordered.
 
 Instance I64_add_monoid
   : Monoid I64.add I64.Zero :=
-  {| Monoid.semigroup :=
+  {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := I64.Law.addition.associativity |} |}
    ; Monoid.identity := I64.Law.addition.identity |}.
 
 Instance I64_mul_monoid
   : Monoid I64.mul I64.One :=
-  {| Monoid.semigroup :=
+  {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := I64.Law.multiplication.associativity |} |}
    ; Monoid.identity := I64.Law.multiplication.identity |}.
 
