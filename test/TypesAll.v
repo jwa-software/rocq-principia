@@ -1402,7 +1402,7 @@ Example types_all_delivers_comparable_equality_symmetry
   := fun (A : Type) (C : Comparable A) .
       Comparable.Law.equality.symmetry.
 
-Example types_all_delivers_bool_conjunction_truth_specification
+Example types_all_delivers_bool_and_truth_specification
   : forall (b1 : Bool) (b2 : Bool), b1 \and b2 = true <-> b1 = true /\ b2 = true
   := Bool.Law.AND.truth.specification.
 

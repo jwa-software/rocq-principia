@@ -81,13 +81,13 @@ Local Open Scope principia_kleene3_strong_scope.
 (* [Kleene3 -> Kleene3 -> Kleene3] *)
 Definition implies := fun (v1 : Kleene3) (v2 : Kleene3) . ! v1 || v2.
 
-(* The conjunction of the values of a list, [true] for the empty list. *)
+(* The [and] of the values of a list, [true] for the empty list. *)
 (* Kleene3.Strong.all *)
 (* [List Kleene3 -> Kleene3] *)
 Definition all := fun (l : List Kleene3) .
   List.summation and Kleene3.true (fun (v : Kleene3) . v) l.
 
-(* The disjunction of the values of a list, [false] for the empty list. *)
+(* The [or] of the values of a list, [false] for the empty list. *)
 (* Kleene3.Strong.any *)
 (* [List Kleene3 -> Kleene3] *)
 Definition any := fun (l : List Kleene3) .
@@ -794,7 +794,7 @@ End truth. (* Kleene3.Strong.Law.all.truth *)
 
 Module falsity. (* Kleene3.Strong.Law.all.falsity *)
 
-(* A [false] decides the conjunction of a list, whatever the other values are. *)
+(* A [false] decides the [and] of a list, whatever the other values are. *)
 (* Kleene3.Strong.Law.all.falsity.specification *)
 Theorem specification
   : forall (l : List Kleene3),
@@ -895,7 +895,7 @@ Module any. (* Kleene3.Strong.Law.any *)
 
 Module truth. (* Kleene3.Strong.Law.any.truth *)
 
-(* A [true] decides the disjunction of a list, whatever the other values are. *)
+(* A [true] decides the [or] of a list, whatever the other values are. *)
 (* Kleene3.Strong.Law.any.truth.specification *)
 Theorem specification
   : forall (l : List Kleene3),

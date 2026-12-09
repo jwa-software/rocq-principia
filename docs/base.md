@@ -102,12 +102,12 @@ The two logics give different results only where one argument is `unknown` and t
 
 - **What it keeps.** Every law of `Kleene3.Logic`: associativity, distributivity, De Morgan, etc.
 - **What it loses.** Absorption: `(Kleene3.false && (Kleene3.false || Kleene3.unknown))%k3_weak` is `Kleene3.unknown`, not `Kleene3.false`. So `Kleene3.Weak.and` is not the minimum of the truth order, and the weak logic gives no lattice.
-- **`unknown` decides.** `Kleene3.Weak.Law.AND.annihilativity` says that `unknown && v` and `v && unknown` are `unknown`, and `Kleene3.Weak.Law.AND.unknown.specification` that a conjunction is `unknown` exactly when an argument is. `Kleene3.Weak.Law.OR` has the same two laws.
+- **`unknown` decides.** `Kleene3.Weak.Law.AND.annihilativity` says that `unknown && v` and `v && unknown` are `unknown`, and `Kleene3.Weak.Law.AND.unknown.specification` that an `&&` is `unknown` exactly when an argument is. `Kleene3.Weak.Law.OR` has the same two laws.
 - **The weak result is below the strong one** in the information order: `Kleene3.Weak.Law.information.approximation.AND` says `(Kleene3.Weak.and v1 v2 [= Kleene3.Strong.and v1 v2)%k3`. Where the two results differ, the weak one is `unknown`.
 
 ### All and any
 
-Each logic folds a list of values into one: `all` is the conjunction of the values, `true` for the empty list, and `any` their disjunction, `false` for the empty list. They are `List.summation` of the logic's `and` and `or`.
+Each logic folds a list of values into one: `all` is the `&&` of the values, `true` for the empty list, and `any` their `||`, `false` for the empty list. They are `List.summation` of the logic's `and` and `or`.
 
 | The values of the list | `Kleene3.Strong.all` | `Kleene3.Weak.all` | `Kleene3.Strong.any` | `Kleene3.Weak.any` |
 |:---|:---|:---|:---|:---|

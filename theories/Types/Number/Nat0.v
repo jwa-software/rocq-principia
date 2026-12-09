@@ -1776,7 +1776,7 @@ Module and. (* Nat0.and *)
 
 Module with'. (* Nat0.and.with' *)
 
-(* Each bit the conjunction of the two; no bit of [n] stays above the highest
+(* Each bit the [and] of the two; no bit of [n] stays above the highest
  * bit of [m].
  *)
 (* Nat0.and.with'.fuel *)
@@ -1799,7 +1799,7 @@ Module or. (* Nat0.or *)
 
 Module with'. (* Nat0.or.with' *)
 
-(* As [and.with'.fuel], each bit the disjunction of the two. *)
+(* As [and.with'.fuel], each bit the [or] of the two. *)
 (* Nat0.or.with'.fuel *)
 (* [Nat -> Nat0 -> Nat0 -> Nat0] *)
 Definition fuel := combine.bitwise.with_fuel (\or) true.
@@ -1819,7 +1819,7 @@ Module xor. (* Nat0.xor *)
 
 Module with'. (* Nat0.xor.with' *)
 
-(* As [and.with'.fuel], each bit the exclusive disjunction of the two. *)
+(* As [and.with'.fuel], each bit the [xor] of the two. *)
 (* Nat0.xor.with'.fuel *)
 (* [Nat -> Nat0 -> Nat0 -> Nat0] *)
 Definition fuel := combine.bitwise.with_fuel (\xor) true.

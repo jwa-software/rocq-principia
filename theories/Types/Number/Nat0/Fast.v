@@ -485,7 +485,7 @@ Module or. (* Nat0.Fast.or *)
 
 Module nat. (* Nat0.Fast.or.nat *)
 
-(* As [and.nat.fast], each bit the disjunction of the two. *)
+(* As [and.nat.fast], each bit the [or] of the two. *)
 (* Nat0.Fast.or.nat.fast *)
 (* [Nat.Fast -> Nat.Fast -> Fast] *)
 Fixpoint fast (p : Nat.Fast) (q : Nat.Fast) : Fast :=
@@ -524,7 +524,7 @@ Module xor. (* Nat0.Fast.xor *)
 
 Module nat. (* Nat0.Fast.xor.nat *)
 
-(* As [and.nat.fast], each bit the exclusive disjunction of the two. *)
+(* As [and.nat.fast], each bit the [xor] of the two. *)
 (* Nat0.Fast.xor.nat.fast *)
 (* [Nat.Fast -> Nat.Fast -> Fast] *)
 Fixpoint fast (p : Nat.Fast) (q : Nat.Fast) : Fast :=

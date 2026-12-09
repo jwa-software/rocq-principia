@@ -18,11 +18,11 @@ Example coding_machine_all_binds_bit_scope
   : Bit.convert.into.bool 1 = true
   := Identity.reflexivity _.
 
-Example coding_machine_all_delivers_bit_conjunction_idempotence
+Example coding_machine_all_delivers_bit_and_idempotence
   : forall (b : Bit), (b \band b)%bit = b
   := Bit.Law.AND.idempotence.
 
-Example coding_machine_all_delivers_bit_disjunction_idempotence
+Example coding_machine_all_delivers_bit_or_idempotence
   : forall (b : Bit), (b \bor b)%bit = b
   := Bit.Law.OR.idempotence.
 
@@ -71,11 +71,11 @@ Example coding_machine_all_binds_byte_scope
   : forall (x : Byte), Byte.not (~. x) = x
   := Byte.Law.NOT.involution.
 
-Example coding_machine_all_delivers_byte_conjunction_idempotence
+Example coding_machine_all_delivers_byte_and_idempotence
   : forall (x : Byte), (x && x)%byte = x
   := Byte.Law.AND.idempotence.
 
-Example coding_machine_all_delivers_byte_disjunction_idempotence
+Example coding_machine_all_delivers_byte_or_idempotence
   : forall (x : Byte), (x || x)%byte = x
   := Byte.Law.OR.idempotence.
 
@@ -1715,7 +1715,7 @@ Example coding_machine_all_reads_w16_literal
   : 0x1234%w16 = Word.W16.introduction 0x12%byte 0x34%byte
   := Identity.reflexivity _.
 
-Example coding_machine_all_computes_w16_conjunction
+Example coding_machine_all_computes_w16_and
   : (0x00FF && 0x0F0F)%w16 = 0x000F%w16
   := Identity.reflexivity _.
 
@@ -1747,7 +1747,7 @@ Example coding_machine_all_delivers_w16_bytes_injectivity
       Word.W16.convert.into.bytes e x = Word.W16.convert.into.bytes e y -> x = y
   := Word.W16.Law.conversion.bytes.injectivity.
 
-Example coding_machine_all_delivers_w16_conversion_bytes_conjunction
+Example coding_machine_all_delivers_w16_conversion_bytes_and
   : forall (e : Endian) (x : Word.W16) (y : Word.W16),
       Word.W16.convert.into.bytes e (x && y)%w16
       = List.zip.with' Byte.and (Word.W16.convert.into.bytes e x) (Word.W16.convert.into.bytes e y)
@@ -1760,19 +1760,19 @@ Module coding_machine_all_delivers_word_width_w64 : Word.Width := Word.W64.Width
 Module coding_machine_all_delivers_word_width_w128 : Word.Width := Word.W128.Width.
 Module coding_machine_all_delivers_word_width_arm : Word.Width := Word.ARM.Q.Width.
 
-Example coding_machine_all_delivers_w128_sejunction_irreflexivity
+Example coding_machine_all_delivers_w128_xor_irreflexivity
   : forall (x : Word.W128), (x ^^ x)%w128 = Word.W128.Zero
   := Word.W128.Law.XOR.irreflexivity.
 
-Example coding_machine_all_delivers_w128_sejunction_inverse
+Example coding_machine_all_delivers_w128_xor_inverse
   : forall (x : Word.W128), (x ^^ x)%w128 = Word.W128.Zero /\ (x ^^ x)%w128 = Word.W128.Zero
   := Word.W128.Law.XOR.inverse.
 
-Example coding_machine_all_delivers_w128_conjunction_idempotence
+Example coding_machine_all_delivers_w128_and_idempotence
   : forall (x : Word.W128), (x && x)%w128 = x
   := Word.W128.Law.AND.idempotence.
 
-Example coding_machine_all_delivers_w128_disjunction_idempotence
+Example coding_machine_all_delivers_w128_or_idempotence
   : forall (x : Word.W128), (x || x)%w128 = x
   := Word.W128.Law.OR.idempotence.
 
@@ -2143,7 +2143,7 @@ Example coding_machine_all_reads_w32_literal
   : 0x12345678%w32 = Word.W32.introduction 0x12%byte 0x34%byte 0x56%byte 0x78%byte
   := Identity.reflexivity _.
 
-Example coding_machine_all_computes_w32_conjunction
+Example coding_machine_all_computes_w32_and
   : (0x0000FFFF && 0x0F0F0F0F)%w32 = 0x00000F0F%w32
   := Identity.reflexivity _.
 
@@ -2544,7 +2544,7 @@ Example coding_machine_all_reads_w64_literal
         0x01%byte 0x23%byte 0x45%byte 0x67%byte 0x89%byte 0xAB%byte 0xCD%byte 0xEF%byte
   := Identity.reflexivity _.
 
-Example coding_machine_all_computes_w64_disjunction
+Example coding_machine_all_computes_w64_or
   : (0x00000000000000F0 || 0x000000000000000F)%w64 = 0x00000000000000FF%w64
   := Identity.reflexivity _.
 
@@ -2946,11 +2946,11 @@ Example coding_machine_all_reads_w128_literal
         0x08%byte 0x09%byte 0x0A%byte 0x0B%byte 0x0C%byte 0x0D%byte 0x0E%byte 0x0F%byte
   := Identity.reflexivity _.
 
-Example coding_machine_all_computes_w128_sejunction
+Example coding_machine_all_computes_w128_xor_of_equals
   : (0x0123456789ABCDEF0123456789ABCDEF ^^ 0x0123456789ABCDEF0123456789ABCDEF)%w128 = 0x0%w128
   := Identity.reflexivity _.
 
-Example coding_machine_all_computes_w128_exclusive_disjunction
+Example coding_machine_all_computes_w128_xor
   : Word.W128.xor 0xFF 0xF0 = 0x0F%w128
   := Identity.reflexivity _.
 

@@ -17,7 +17,7 @@ A lattice is an order in which any two values have a greatest value below both, 
 
 ## Lattice
 
-- **The problem.** The smaller of two numbers, the conjunction of two booleans, the intersection of two sets and the greatest common divisor of two numbers are one idea: the greatest value below both. Each has the same laws, commutativity, associativity, absorption, and each would otherwise prove them again.
+- **The problem.** The smaller of two numbers, the `\and` of two booleans, the intersection of two sets and the greatest common divisor of two numbers are one idea: the greatest value below both. Each has the same laws, commutativity, associativity, absorption, and each would otherwise prove them again.
 - **The class.** `Lattice le meet join` has three fields:
   - `Lattice.pre`, an `Order.Pre le`: `le` is reflexive and transitive. See [Order](order.md).
   - `Lattice.infimum`: `le c (meet a b) <-> (le c a /\ le c b)`. `meet a b` is below `a` and `b`, and above everything that is below both.

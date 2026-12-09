@@ -12,8 +12,8 @@ Module Kleene3. (* Kleene3 *)
 Local Open Scope principia_kleene3_scope.
 Local Open Scope principia_list_scope.
 
-(* A logic on these values: its connectives, the conjunction and the
- * disjunction of a list, and the laws every such logic has. They are stated by
+(* A logic on these values: its connectives, the [and] and the
+ * [or] of a list, and the laws every such logic has. They are stated by
  * name, since each logic writes them in a scope of its own.
  *)
 Module Type Logic. (* Kleene3.Logic *)

@@ -78,13 +78,13 @@ Local Open Scope principia_kleene3_weak_scope.
 (* [Kleene3 -> Kleene3 -> Kleene3] *)
 Definition implies := fun (v1 : Kleene3) (v2 : Kleene3) . ! v1 || v2.
 
-(* The conjunction of the values of a list, [true] for the empty list. *)
+(* The [and] of the values of a list, [true] for the empty list. *)
 (* Kleene3.Weak.all *)
 (* [List Kleene3 -> Kleene3] *)
 Definition all := fun (l : List Kleene3) .
   List.summation and Kleene3.true (fun (v : Kleene3) . v) l.
 
-(* The disjunction of the values of a list, [false] for the empty list. *)
+(* The [or] of the values of a list, [false] for the empty list. *)
 (* Kleene3.Weak.any *)
 (* [List Kleene3 -> Kleene3] *)
 Definition any := fun (l : List Kleene3) .
@@ -166,7 +166,7 @@ Proof.
   match &v with | | | end; quod idem est.
 Qed.
 
-(* [unknown] decides a conjunction, where in [Kleene3.Strong] [false] does. *)
+(* [unknown] decides an [and], where in [Kleene3.Strong] [false] does. *)
 (* Kleene3.Weak.Law.AND.annihilativity *)
 Theorem annihilativity
   : forall (v : Kleene3),
@@ -321,7 +321,7 @@ Proof.
   match &v with | | | end; quod idem est.
 Qed.
 
-(* [unknown] decides a disjunction, where in [Kleene3.Strong] [true] does. *)
+(* [unknown] decides an [or], where in [Kleene3.Strong] [true] does. *)
 (* Kleene3.Weak.Law.OR.annihilativity *)
 Theorem annihilativity
   : forall (v : Kleene3),
@@ -638,7 +638,7 @@ End truth. (* Kleene3.Weak.Law.all.truth *)
 
 Module unknown. (* Kleene3.Weak.Law.all.unknown *)
 
-(* An [unknown] decides the conjunction of a list, whatever the other values are. *)
+(* An [unknown] decides the [and] of a list, whatever the other values are. *)
 (* Kleene3.Weak.Law.all.unknown.specification *)
 Theorem specification
   : forall (l : List Kleene3),
@@ -761,7 +761,7 @@ End falsity. (* Kleene3.Weak.Law.any.falsity *)
 
 Module unknown. (* Kleene3.Weak.Law.any.unknown *)
 
-(* An [unknown] decides the disjunction of a list, whatever the other values are. *)
+(* An [unknown] decides the [or] of a list, whatever the other values are. *)
 (* Kleene3.Weak.Law.any.unknown.specification *)
 Theorem specification
   : forall (l : List Kleene3),
