@@ -526,7 +526,7 @@ End XOR. (* Bit.Law.XOR *)
 
 Module NAND. (* Bit.Law.NAND *)
 
-(* [bnand] is the negation of [band]. *)
+(* [bnand] is [band] followed by [bnot]. *)
 (* Bit.Law.NAND.specification *)
 Theorem specification
   : forall (b1 : Bit) (b2 : Bit), b1 \bnand b2 = \bnot (b1 \band b2).
@@ -539,7 +539,7 @@ End NAND. (* Bit.Law.NAND *)
 
 Module NOR. (* Bit.Law.NOR *)
 
-(* [bnor] is the negation of [bor]. *)
+(* [bnor] is [bor] followed by [bnot]. *)
 (* Bit.Law.NOR.specification *)
 Theorem specification
   : forall (b1 : Bit) (b2 : Bit), b1 \bnor b2 = \bnot (b1 \bor b2).
@@ -552,7 +552,7 @@ End NOR. (* Bit.Law.NOR *)
 
 Module XNOR. (* Bit.Law.XNOR *)
 
-(* [bxnor] is the negation of [bxor]. *)
+(* [bxnor] is [bxor] followed by [bnot]. *)
 (* Bit.Law.XNOR.specification *)
 Theorem specification
   : forall (b1 : Bit) (b2 : Bit), b1 \bxnor b2 = \bnot (b1 \bxor b2).
@@ -578,7 +578,7 @@ End IMPLIES. (* Bit.Law.IMPLIES *)
 
 Module NIMPLIES. (* Bit.Law.NIMPLIES *)
 
-(* [bnimplies] is the negation of [bimplies]. *)
+(* [bnimplies] is [bimplies] followed by [bnot]. *)
 (* Bit.Law.NIMPLIES.specification *)
 Theorem specification
   : forall (b1 : Bit) (b2 : Bit), b1 \bnimplies b2 = \bnot (b1 \bimplies b2).
@@ -1018,7 +1018,7 @@ Proof.
   - divide et impera; intro e; quod idem est.
 Qed.
 
-(* Two bits [equal_to] finds different are a bit and its negation. *)
+(* Two bits [equal_to] finds different are a bit and its [bnot]. *)
 (* Bit.Law.equality.refutation *)
 Theorem refutation
   : forall (b1 : Bit) (b2 : Bit), equal_to b1 b2 = false <-> b2 = \bnot b1.
