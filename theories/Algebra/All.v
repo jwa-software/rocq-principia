@@ -6,6 +6,7 @@
 
 From Principia Require Export Core.All.
 
+From Principia Require Export Algebra.Associative.
 From Principia Require Export Algebra.Cancellative.
 From Principia Require Export Algebra.Commutative.
 From Principia Require Export Algebra.Group.

@@ -9,7 +9,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 - **A class is about an operation, not about a type.** `Monoid Nat0.add Nat0.Zero` and `Monoid Nat0.mul Nat.One` are two instances on the one type `Nat0`.
 - **A class is a proposition, and its fields are its laws.** A field is written behind the name of its class and gives the law for the operation of the goal: `Monoid.identity x`, `Group.inverse x`.
-- **A class gives the fields of the classes it holds.** With a `Group` in hand, `Monoid.identity` and `Semi.Group.associativity` are found without being asked for.
+- **A class gives the fields of the classes it holds.** With a `Group` in hand, `Monoid.identity` and `Associative.associativity` are found without being asked for.
 - **The laws that follow from the fields stand in the file of the class**, in its module `Law`: those of `Monoid` in `theories/Algebra/Monoid.v`. `Search _ inside Monoid.Law.` lists them.
 - **An instance is named after its type, its operation and its class**, and comes with the file of its type: `Nat0_add_monoid` with `Nat0`. `Print Instances Monoid.` lists the instances of a class.
 
@@ -52,10 +52,18 @@ Definition neutrality_of_strings
 
 ---
 
+## Associative
+
+- **The problem.** A sum of three numbers needs no parentheses: `(2 + 3) + 4` and `2 + (3 + 4)` are both `9`. A proof that regroups a sum, a product or a concatenation needs that fact, under one name for every operation. Not every operation allows it: `((8 - 4) - 2)%z` is `2`, and `(8 - (4 - 2))%z` is `6`.
+- **The class.** `Associative op` has one field, `Associative.associativity x y z`: `op (op x y) z = op x (op y z)`.
+- **What it does not say.** Anything else. It holds no other class.
+
+---
+
 ## Semi.Group
 
-- **The problem.** A sum of three numbers needs no parentheses: `(2 + 3) + 4` and `2 + (3 + 4)` are both `9`. A proof that regroups a sum, a product or a concatenation needs that fact, under one name for every operation.
-- **The class.** `Semi.Group op` has one field, `Semi.Group.associativity x y z`: `op (op x y) z = op x (op y z)`. It holds `Magma op`, which states no law: every operation is a magma, by the instance `Operation_magma`.
+- **The problem.** Most operations that regroup freely are studied together with nothing more than that: a semigroup is an operation with only associativity asked of it.
+- **The class.** `Semi.Group op` holds `Magma op` and `Associative op`, and adds no field of its own. `Magma op` states no law: every operation is a magma, by the instance `Operation_magma`.
 - **What it does not say.** That some value changes nothing. `Nat` starts at `1`, so no `Nat` added to `5` gives `5`, and an identity of `Ordered.min` would have to be at least every number. These two operations are semigroups and not monoids.
 
 ---
@@ -188,4 +196,4 @@ The laws stand in `theories/Types/Derived/Support.v`. A map whose values lie in 
 
 ---
 
-*Last revision: 2026-12-08*
+*Last revision: 2026-12-09*

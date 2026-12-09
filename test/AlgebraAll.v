@@ -52,7 +52,11 @@ Example algebra_all_delivers_ring_projection
 Example algebra_all_delivers_monoid_associativity
   : forall (A : Type) (op : A -> A -> A) (e : A) (m : Monoid op e) (x : A) (y : A) (z : A),
       op (op x y) z = op x (op y z)
-  := fun (A : Type) (op : A -> A -> A) (e : A) (m : Monoid op e) . Semi.Group.associativity.
+  := fun (A : Type) (op : A -> A -> A) (e : A) (m : Monoid op e) . Associative.associativity.
+
+Example algebra_all_delivers_semi_group_associative
+  : forall (A : Type) (op : A -> A -> A), Semi.Group op -> Associative op
+  := fun (A : Type) (op : A -> A -> A) (s : Semi.Group op) . Semi.Group.associativity.
 
 Example algebra_all_delivers_group_identity
   : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) (x : A),

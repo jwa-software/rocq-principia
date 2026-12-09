@@ -2,6 +2,7 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
+From Principia Require Export Algebra.Associative.
 From Principia Require Import Algebra.Magma.
 From Principia Require Import Core.All.
 
@@ -14,7 +15,7 @@ Class T {A : Type} (op : A -> A -> A) : Prop :=
   { magma
     :: Magma op
   ; associativity
-    : forall (x : A) (y : A) (z : A), op (op x y) z = op x (op y z) }.
+    :: Associative op }.
 
 Abbreviation Group := T.
 
@@ -27,8 +28,8 @@ Theorem reassociation
 Proof.
   intros A op S w x y z.
   leibniz
-    (associativity &w &x (&op &y &z)),
-    <- (associativity &x &y &z)
+    (Associative.associativity &w &x (&op &y &z)),
+    <- (Associative.associativity &x &y &z)
     in |- *.
   quod idem est.
 Qed.
@@ -42,3 +43,4 @@ Abbreviation Group := Group.T.
 End Semi. (* Semi *)
 
 #[export] Existing Instance Semi.Group.magma.
+#[export] Existing Instance Semi.Group.associativity.
