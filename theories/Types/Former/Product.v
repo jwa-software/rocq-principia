@@ -10,6 +10,8 @@ From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Base.Comparison.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Functor.
+From Principia Require Import Types.Typeclass.Hash.
+From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
@@ -137,6 +139,22 @@ Definition equal_to := fun {A : Type} {B : Type}
                     (tester : Product (A -> A -> Bool) (B -> B -> Bool))
                     (p : Product A B) (q : Product A B) .
   (first tester (first p) (first q) && second tester (second p) (second q))%bool.
+
+Module hash. (* Product.hash *)
+
+(* The first component by the first absorber, then the second component by
+ * the second.
+ *)
+(* Product.hash.absorb *)
+(* [forall {A : Type} {B : Type} {S : Type} {Code : Type},
+ *    Hasher S Code -> Product (A -> S -> S) (B -> S -> S) -> Product A B -> S -> S]
+ *)
+Definition absorb := fun {A : Type} {B : Type} {S : Type} {Code : Type} {H : Hasher S Code}
+                    (absorber : Product (A -> S -> S) (B -> S -> S))
+                    (p : Product A B) (s : S) .
+  second absorber (second p) (first absorber (first p) s).
+
+End hash. (* Product.hash *)
 
 (* Lexicographic: the first components by their order, the second components by
  * theirs only when the first are equal.
@@ -654,6 +672,12 @@ Instance Product_comparable
     ({| Comparable.equal_to := equal_to (Comparable.equal_to \product Comparable.equal_to)
       ; Comparable.reflection := Product.Law.equality.reflection |}).
 
+Instance Product_hash
+  : forall {A : Type} {B : Type} {XA : Hash A} {XB : Hash B}, Hash (Product A B) :=
+  fun (A : Type) (B : Type) (XA : Hash A) (XB : Hash B) .
+    ({| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) .
+          hash.absorb (Hash.absorb \product Hash.absorb) |}).
+
 (* A product is ordered lexicographically when both components are ordered. *)
 Instance Product_ordered
   : forall {A : Type} {B : Type}
@@ -674,6 +698,7 @@ End Product. (* Product *)
 Abbreviation Product := Product.T.
 
 Existing Instance Product.Product_comparable.
+Existing Instance Product.Product_hash.
 
 Existing Instance Product.Product_ordered.
 

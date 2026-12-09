@@ -10,6 +10,8 @@ From Principia Require Import Core.All.
 From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Functor.
+From Principia Require Import Types.Typeclass.Hash.
+From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Monad.
 
 Local Unset Elimination Schemes.
@@ -98,6 +100,22 @@ Definition equal_to := fun {A : Type} (tester : A -> A -> Bool) (o1 : Option A) 
   | Some a, Some b => tester a b
   | _,      _      => false
   end.
+
+Module hash. (* Option.hash *)
+
+(* A bit for the constructor, then the value by [absorber]. *)
+(* Option.hash.absorb *)
+(* [forall {A : Type} {S : Type} {Code : Type},
+ *    Hasher S Code -> (A -> S -> S) -> Option A -> S -> S]
+ *)
+Definition absorb := fun {A : Type} {S : Type} {Code : Type} {H : Hasher S Code}
+                    (absorber : A -> S -> S) (o : Option A) (s : S) .
+  match o with
+  | None   => Hasher.absorb false s
+  | Some a => absorber a (Hasher.absorb true s)
+  end.
+
+End hash. (* Option.hash *)
 
 (* [op] with [None] adjoined as its identity: two values combine by [op], and
  * [None] leaves the other side as it is.
@@ -395,11 +413,17 @@ Instance Option_comparable
     ({| Comparable.equal_to := equal_to Comparable.equal_to
       ; Comparable.reflection := Option.Law.equality.reflection |}).
 
+Instance Option_hash
+  : forall {A : Type} {X : Hash A}, Hash (Option A) :=
+  fun (A : Type) (X : Hash A) .
+    ({| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb Hash.absorb |}).
+
 End Option. (* Option *)
 
 Abbreviation Option := Option.T.
 
 Existing Instance Option.Option_comparable.
+Existing Instance Option.Option_hash.
 
 (* [Some] and [None] stay reachable unprefixed, as patterns too. A later
  * file declaring its own [Some] rebinds this one with no warning.
