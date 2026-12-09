@@ -5,7 +5,11 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 # Changelog
 
-The releases 0.7.1 to 0.30.1 list their pull requests; each pull request's description lists its breaking changes, every name removed or renamed with what replaces it.
+The releases 0.7.1 to 0.31.0 list their pull requests; each pull request's description lists its breaking changes, every name removed or renamed with what replaces it.
+
+## 0.31.0 -- 2026-12-09
+
+- refactor(Types)!: replace Menge.Sorted with Menge.Ordered, the ordered set, and Menge, the set over a decidable equivalence (#318)
 
 ## 0.30.1 -- 2026-12-09
 
