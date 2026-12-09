@@ -150,7 +150,7 @@ Module count. (* Graph.Directed.count *)
  *)
 Definition vertices
   := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (g : Directed K) .
-  Map.Sorted.size g.
+  \cardinality g.
 
 (* The number of edges, called the size of the graph in graph theory. *)
 (* Graph.Directed.count.edges *)
@@ -159,7 +159,7 @@ Definition vertices
  *)
 Definition edges
   := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (g : Directed K) .
-  List.length (Graph.Directed.edges g).
+  \cardinality (Graph.Directed.edges g).
 
 End count. (* Graph.Directed.count *)
 
@@ -205,7 +205,7 @@ Local Definition measure := fun {K : Type} {E : Comparable K} {lt : K -> K -> Pr
                               (p : Product (List K) (Menge.Ordered K)) .
   (Nat0.increment (Nat0.increment (Nat0.Fast.convert.into.nat0 (count.edges g)))
     * unvisited g (\pi_2 p)
-  + Nat0.Fast.convert.into.nat0 (List.length (\pi_1 p)))%n0.
+  + Nat0.Fast.convert.into.nat0 (\cardinality (\pi_1 p)))%n0.
 
 Module Law1. (* Graph.Directed.Law *)
 
@@ -226,9 +226,9 @@ Proof.
   {
     simpl measure, \pi_1, \pi_2 in |- *.
     let proof one
-      : List.length (List.Cons &x &rest) = Nat0.Fast.increment (List.length &rest)
+      : \cardinality (List.Cons &x &rest) = Nat0.Fast.increment (\cardinality &rest)
       := Identity.reflexivity _.
-    leibniz &one, (Nat0.Fast.Law.conversion.incrementation (List.length &rest)) in |- *.
+    leibniz &one, (Nat0.Fast.Law.conversion.incrementation (\cardinality &rest)) in |- *.
     ipso (Nat0.Law.addition.order.strict.monotonicity _ _ _ (Nat0.Law.incrementation.order.extensivity _)).
   }
   ipso (Induced.Law.introduction &less).
@@ -412,8 +412,8 @@ Proof.
   lemma included
     : forall (l : List &K) (f : &K -> List (Product &K &K)) (y : &K),
         y \in l ->
-        (Nat0.Fast.convert.into.nat0 (List.length (f y))
-        <= Nat0.Fast.convert.into.nat0 (List.length (\bind l f)))%n0.
+        (Nat0.Fast.convert.into.nat0 (\cardinality (f y))
+        <= Nat0.Fast.convert.into.nat0 (\cardinality (\bind l f)))%n0.
   {
     intros l f y.
     match &l with | | a l' by IH end per List.induction.
@@ -422,29 +422,33 @@ Proof.
       let proof bd
         : \bind (List.Cons &a &l') &f = List.concat (&f &a) (\bind &l' &f)
         := Identity.reflexivity _.
+      let proof additivity
+        : \cardinality (List.concat (&f &a) (\bind &l' &f))
+          = ((\cardinality (&f &a)) + (\cardinality (\bind &l' &f)))%nat0_fast
+        := List.Law.length.additivity.over.concatenation (&f &a) (\bind &l' &f).
       leibniz
         &bd,
-        (List.Law.length.additivity.over.concatenation (&f &a) (\bind &l' &f)),
-        (Nat0.Fast.Law.conversion.addition (List.length (&f &a)) (List.length (\bind &l' &f)))
+        &additivity,
+        (Nat0.Fast.Law.conversion.addition (\cardinality (&f &a)) (\cardinality (\bind &l' &f)))
         in |- *.
       simpl (_ \in _), List.List_container, List.Contains in &c.
       match &c with | same | c' end.
       + leibniz &same in |- *.
         let proof z
           := Nat0.Law.addition.right.order.extensivity
-              (Nat0.Fast.convert.into.nat0 (List.length (\bind &l' &f)))
-              (Nat0.Fast.convert.into.nat0 (List.length (&f &a))).
+              (Nat0.Fast.convert.into.nat0 (\cardinality (\bind &l' &f)))
+              (Nat0.Fast.convert.into.nat0 (\cardinality (&f &a))).
         leibniz
           (Nat0.Law.addition.commutativity
-            (Nat0.Fast.convert.into.nat0 (List.length (\bind &l' &f)))
-            (Nat0.Fast.convert.into.nat0 (List.length (&f &a))))
+            (Nat0.Fast.convert.into.nat0 (\cardinality (\bind &l' &f)))
+            (Nat0.Fast.convert.into.nat0 (\cardinality (&f &a))))
           in &z.
         ipso &z.
       + let proof below := &IH &c'.
         let proof z
           := Nat0.Law.addition.right.order.extensivity
-              (Nat0.Fast.convert.into.nat0 (List.length (&f &a)))
-              (Nat0.Fast.convert.into.nat0 (List.length (\bind &l' &f))).
+              (Nat0.Fast.convert.into.nat0 (\cardinality (&f &a)))
+              (Nat0.Fast.convert.into.nat0 (\cardinality (\bind &l' &f))).
         ipso (Closure.Reflexive.Law.transitivity _ _ _ &below &z).
   }
   lemma kept
@@ -468,15 +472,20 @@ Proof.
   {
     simpl measure, unvisited, \pi_1, \pi_2 in |- *.
     let proof one
-      : List.length (List.Cons &x &rest) = Nat0.Fast.increment (List.length &rest)
+      : \cardinality (List.Cons &x &rest) = Nat0.Fast.increment (\cardinality &rest)
       := Identity.reflexivity _.
+    let proof additivity
+      : \cardinality (List.concat (Menge.Ordered.convert.into.list (successors &x &g)) &rest)
+        = ((\cardinality (Menge.Ordered.convert.into.list (successors &x &g)))
+          + (\cardinality &rest))%nat0_fast
+      := List.Law.length.additivity.over.concatenation
+          (Menge.Ordered.convert.into.list (successors &x &g)) &rest.
     leibniz
       &one,
-      (Nat0.Fast.Law.conversion.incrementation (List.length &rest)),
-      (List.Law.length.additivity.over.concatenation
-        (Menge.Ordered.convert.into.list (successors &x &g)) &rest),
+      (Nat0.Fast.Law.conversion.incrementation (\cardinality &rest)),
+      &additivity,
       (Nat0.Fast.Law.conversion.addition
-        (List.length (Menge.Ordered.convert.into.list (successors &x &g))) (List.length &rest))
+        (\cardinality (Menge.Ordered.convert.into.list (successors &x &g))) (\cardinality &rest))
       in |- *.
     match (Bool.Law.dichotomy (Map.Sorted.test.member &x &g)) with | t | f end.
     - let proof inside
@@ -501,7 +510,7 @@ Proof.
             (vertices &g) &x &kept &inside &px &px'.
       let proof within
         : (Nat0.Fast.convert.into.nat0
-            (List.length
+            (\cardinality
               (\map (Product.introduction &x)
                 (Menge.Ordered.convert.into.list (successors &x &g))))
           <= Nat0.Fast.convert.into.nat0 (count.edges &g))%n0
@@ -509,14 +518,14 @@ Proof.
             (fun (w : &K) .
               \map (Product.introduction w) (Menge.Ordered.convert.into.list (successors w &g)))
             &x &inside.
-      simpl (\map _ _), List_functor in &within.
+      simpl (\map _ _), List_functor, (\cardinality _), List_sized in &within.
       leibniz
         (List.Law.mapping.preservation.length (Product.introduction &x)
           (Menge.Ordered.convert.into.list (successors &x &g)))
         in &within.
       let proof small
         : (Nat0.Fast.convert.into.nat0
-            (List.length (Menge.Ordered.convert.into.list (successors &x &g)))
+            (\cardinality (Menge.Ordered.convert.into.list (successors &x &g)))
           < Nat0.increment (Nat0.increment (Nat0.Fast.convert.into.nat0 (count.edges &g))))%n0
         := Closure.Reflexive.Law.left.absorption &within
             (Nat0.Law.order.strict.transitivity
@@ -850,7 +859,7 @@ Local Definition reached
 Local Definition stretch := fun {K : Type} (p : List K) .
   match p with
   | List.Nil       => Nat0.Fast.Zero
-  | List.Cons _ p' => List.length p'
+  | List.Cons _ p' => \cardinality p'
   end.
 
 (* Each vertex reached from [u] with the fewest edges on a walk to it from [u],
@@ -1767,7 +1776,7 @@ Module vertices. (* Graph.Directed.Law.counting.vertices *)
 (* Graph.Directed.Law.counting.vertices.specification *)
 Theorem specification
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (g : Directed K),
-      count.vertices g = List.length (vertices g).
+      count.vertices g = \cardinality (vertices g).
 Proof.
   intros K E lt O g.
   simpl count.vertices, vertices in |- *.
@@ -1805,7 +1814,7 @@ Proof.
         intro e.
         match &n with | | p end; ex &e quodlibet.
       }
-      ex (&positive (List.length &l) &h) quodlibet.
+      ex (&positive _ &h) quodlibet.
     + intro h.
       lemma first : &b \in (&b :: &l)%list.
       {
@@ -2821,19 +2830,19 @@ Module bounding. (* Graph.Directed.Law.arranging.bounding *)
 
 (* Graph.Directed.Law.arranging.bounding.length *)
 Local Lemma length
-  : forall {K : Type} (l : List K), Bounded l (Nat0.Fast.convert.into.nat0 (List.length l)).
+  : forall {K : Type} (l : List K), Bounded l (Nat0.Fast.convert.into.nat0 (\cardinality l)).
 Proof.
   intros K l.
   match &l with | | x l' by IH end per List.induction.
   - ipso I.
   - lemma step
-      : Nat0.Fast.convert.into.nat0 (List.length (&x :: &l')%list)
-        = Nat0.increment (Nat0.Fast.convert.into.nat0 (List.length &l')).
+      : Nat0.Fast.convert.into.nat0 (\cardinality (&x :: &l')%list)
+        = Nat0.increment (Nat0.Fast.convert.into.nat0 (\cardinality &l')).
     {
-      ipso (Nat0.Fast.Law.conversion.incrementation (List.length &l')).
+      ipso (Nat0.Fast.Law.conversion.incrementation (\cardinality &l')).
     }
     leibniz &step in |- *.
-    match (Nat0.Fast.convert.into.nat0 (List.length &l')) with | | p end |- e.
+    match (Nat0.Fast.convert.into.nat0 (\cardinality &l')) with | | p end |- e.
     + ipso &IH.
     + ipso &IH.
 Qed.
@@ -3668,7 +3677,7 @@ Qed.
 
 (* Graph.Directed.Law.walking.length *)
 Local Lemma length
-  : forall {K : Type} (l : List K), List.length (List.reverse l) = List.length l.
+  : forall {K : Type} (l : List K), \cardinality (List.reverse l) = \cardinality l.
 Proof.
   intros K l.
   match &l with | | x l' by IH end per List.induction.
@@ -3678,20 +3687,23 @@ Proof.
       ipso (List.Law.appending.specification (List.reverse &l') &x).
     }
     leibniz &e in |- *.
-    leibniz (List.Law.length.additivity.over.concatenation (List.reverse &l') (&x :: [])%list), &IH
-      in |- *.
+    let proof additivity
+      : \cardinality (List.reverse &l' ++ &x :: [])%list
+        = ((\cardinality (List.reverse &l')) + (\cardinality (&x :: [])%list))%nat0_fast
+      := List.Law.length.additivity.over.concatenation (List.reverse &l') (&x :: [])%list.
+    leibniz &additivity, &IH in |- *.
     lemma one
-      : List.length (&x :: &l')%list = Nat0.Fast.increment (List.length &l').
+      : \cardinality (&x :: &l')%list = Nat0.Fast.increment (\cardinality &l').
     {
       quod idem est.
     }
-    lemma unit : List.length (&x :: [])%list = Nat0.Fast.increment Nat0.Fast.Zero.
+    lemma unit : \cardinality (&x :: [])%list = Nat0.Fast.increment Nat0.Fast.Zero.
     {
       quod idem est.
     }
     leibniz &one, &unit in |- *.
     mutatis mutandis in |- *.
-    let n := Nat0.Fast.convert.into.nat0 (List.length &l') in |- *.
+    let n := Nat0.Fast.convert.into.nat0 (\cardinality &l') in |- *.
     leibniz (Nat0.Law.incrementation.specification &n),
       (Nat0.Law.addition.commutativity &n (Nat0.increment Nat0.Zero)) in |- *.
     quod idem est.
@@ -3948,7 +3960,7 @@ Qed.
 (* Graph.Directed.Law.layering.bounding.order *)
 Local Lemma order
   : forall {K : Type} (l : List K) (n : Nat0),
-      Bounded l n -> (Nat0.Fast.convert.into.nat0 (List.length l) <= n)%n0.
+      Bounded l n -> (Nat0.Fast.convert.into.nat0 (\cardinality l) <= n)%n0.
 Proof.
   intros K l.
   match &l with | | x l' by IH end per List.induction.
@@ -3956,10 +3968,10 @@ Proof.
     ipso (Nat0.Law.order.bottom &n).
   - intros n h.
     lemma step
-      : Nat0.Fast.convert.into.nat0 (List.length (&x :: &l')%list)
-        = Nat0.increment (Nat0.Fast.convert.into.nat0 (List.length &l')).
+      : Nat0.Fast.convert.into.nat0 (\cardinality (&x :: &l')%list)
+        = Nat0.increment (Nat0.Fast.convert.into.nat0 (\cardinality &l')).
     {
-      ipso (Nat0.Fast.Law.conversion.incrementation (List.length &l')).
+      ipso (Nat0.Fast.Law.conversion.incrementation (\cardinality &l')).
     }
     leibniz &step in |- *.
     match &n with | | m end.
@@ -5132,7 +5144,7 @@ Theorem soundness
       Map.Sorted.find v (distances u g) = Some d ->
       forsome (l : List K),
         Walk l g /\ List.head l = Some u /\ List.last l = Some v
-        /\ List.length l = (++ d)%nat0_fast.
+        /\ \cardinality l = (++ d)%nat0_fast.
 Proof.
   intros K E lt O u v g d e.
   simpl distances in &e.
@@ -5169,7 +5181,7 @@ Theorem minimality
       (l : List K),
       Map.Sorted.find v (distances u g) = Some d ->
       Walk l g -> List.head l = Some u -> List.last l = Some v ->
-      (d < List.length l)%nat0_fast.
+      (d < \cardinality l)%nat0_fast.
 Proof.
   intros K E lt O u v g d l e w hl ll.
   simpl distances in &e.
@@ -5184,24 +5196,24 @@ Proof.
     match &rest' with | hr botr end.
     let proof bound
       := &least &v &p &f (List.reverse &l) &br &hr &botr
-          (Nat0.Fast.convert.into.nat0 (List.length &l))
-          (layering.bounding.reversal &l (Nat0.Fast.convert.into.nat0 (List.length &l))
+          (Nat0.Fast.convert.into.nat0 (\cardinality &l))
+          (layering.bounding.reversal &l (Nat0.Fast.convert.into.nat0 (\cardinality &l))
             (arranging.bounding.length &l)).
     let proof order
-      := layering.bounding.order &p (Nat0.Fast.convert.into.nat0 (List.length &l)) &bound.
+      := layering.bounding.order &p (Nat0.Fast.convert.into.nat0 (\cardinality &l)) &bound.
     match (&sound &v &p &f) with | hp _ end.
     match &p with | | x p' end.
     + ex &hp quodlibet.
     + lemma step
-        : Nat0.Fast.convert.into.nat0 (List.length (&x :: &p')%list)
+        : Nat0.Fast.convert.into.nat0 (\cardinality (&x :: &p')%list)
           = Nat0.increment (Nat0.Fast.convert.into.nat0 &d).
       {
         leibniz <- &dp in |- *.
-        ipso (Nat0.Fast.Law.conversion.incrementation (List.length &p')).
+        ipso (Nat0.Fast.Law.conversion.incrementation (\cardinality &p')).
       }
       leibniz &step in &order.
       lemma below
-        : (Nat0.Fast.convert.into.nat0 &d < Nat0.Fast.convert.into.nat0 (List.length &l))%n0.
+        : (Nat0.Fast.convert.into.nat0 &d < Nat0.Fast.convert.into.nat0 (\cardinality &l))%n0.
       {
         let proof up := Nat0.Law.incrementation.order.extensivity (Nat0.Fast.convert.into.nat0 &d).
         match &order with | same | smaller end.
@@ -5209,7 +5221,7 @@ Proof.
           ipso &up.
         - ipso (Nat0.Law.order.strict.transitivity &up &smaller).
       }
-      ipso (modus aequans (Nat0.Fast.Law.conversion.order &d (List.length &l)), &below).
+      ipso (modus aequans (Nat0.Fast.Law.conversion.order &d (\cardinality &l)), &below).
 Qed.
 
 (* Graph.Directed.Law.distances.failure *)
@@ -5707,7 +5719,7 @@ Theorem minimality
       (l' : List K),
       path.shortest u v g = Some l ->
       Walk l' g -> List.head l' = Some u -> List.last l' = Some v ->
-      (List.length l <= List.length l')%nat0_fast.
+      (\cardinality l <= \cardinality l')%nat0_fast.
 Proof.
   intros K E lt O u v g l l' e w hl ll.
   simpl path.shortest in &e.
@@ -5721,15 +5733,15 @@ Proof.
     match &rest' with | hr botr end.
     let proof bound
       := &least &v &p &f (List.reverse &l') &br &hr &botr
-          (Nat0.Fast.convert.into.nat0 (List.length &l'))
-          (layering.bounding.reversal &l' (Nat0.Fast.convert.into.nat0 (List.length &l'))
+          (Nat0.Fast.convert.into.nat0 (\cardinality &l'))
+          (layering.bounding.reversal &l' (Nat0.Fast.convert.into.nat0 (\cardinality &l'))
             (arranging.bounding.length &l')).
     let proof order
-      := layering.bounding.order (List.reverse &p) (Nat0.Fast.convert.into.nat0 (List.length &l'))
-          (layering.bounding.reversal &p (Nat0.Fast.convert.into.nat0 (List.length &l')) &bound).
+      := layering.bounding.order (List.reverse &p) (Nat0.Fast.convert.into.nat0 (\cardinality &l'))
+          (layering.bounding.reversal &p (Nat0.Fast.convert.into.nat0 (\cardinality &l')) &bound).
     ipso
       (modus aequans
-        (Nat0.Fast.Law.conversion.reflexive.order (List.length (List.reverse &p)) (List.length &l')),
+        (Nat0.Fast.Law.conversion.reflexive.order (\cardinality (List.reverse &p)) (\cardinality &l')),
         &order).
 Qed.
 
@@ -5848,7 +5860,7 @@ Qed.
 Theorem maximality
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
       {O : Ordered lt} (g : Directed K) (l : List K) (l' : List K),
-      path.longest g = Some l -> Walk l' g -> (List.length l' <= List.length l)%nat0_fast.
+      path.longest g = Some l -> Walk l' g -> (\cardinality l' <= \cardinality l)%nat0_fast.
 Proof.
   intros K E lt O g l l' e w.
   simpl path.longest in &e.
@@ -5873,7 +5885,7 @@ Proof.
     + ipso
         (modus aequans
           (Nat0.Fast.Law.conversion.reflexive.order Nat0.Fast.Zero
-            (List.length (tallest (chain &g &order List.Nil) List.Nil))),
+            (\cardinality (tallest (chain &g &order List.Nil) List.Nil))),
           (Nat0.Law.order.bottom _)).
     + lemma final : forsome (v : &K), List.last (&y :: &l'')%list = Some v.
       {
@@ -5909,21 +5921,21 @@ Proof.
       let proof bound
         := &longest &q &inq (List.reverse (&y :: &l'')%list) &br &hrq
             (Nat0.Fast.convert.into.nat0
-              (List.length (tallest (chain &g &order List.Nil) List.Nil)))
+              (\cardinality (tallest (chain &g &order List.Nil) List.Nil)))
             (&third &q &inq
               (Nat0.Fast.convert.into.nat0
-                (List.length (tallest (chain &g &order List.Nil) List.Nil)))
+                (\cardinality (tallest (chain &g &order List.Nil) List.Nil)))
               (arranging.bounding.length (tallest (chain &g &order List.Nil) List.Nil))).
       let proof below
         := layering.bounding.order (List.reverse (&y :: &l'')%list)
             (Nat0.Fast.convert.into.nat0
-              (List.length (tallest (chain &g &order List.Nil) List.Nil)))
+              (\cardinality (tallest (chain &g &order List.Nil) List.Nil)))
             &bound.
       leibniz (walking.length (&y :: &l'')%list) in &below.
       ipso
         (modus aequans
-          (Nat0.Fast.Law.conversion.reflexive.order (List.length (&y :: &l'')%list)
-            (List.length (tallest (chain &g &order List.Nil) List.Nil))),
+          (Nat0.Fast.Law.conversion.reflexive.order (\cardinality (&y :: &l'')%list)
+            (\cardinality (tallest (chain &g &order List.Nil) List.Nil))),
           &below).
 Qed.
 

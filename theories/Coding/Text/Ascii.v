@@ -854,7 +854,7 @@ Notation "s ++ t" := (concat s t) (only parsing)
 
 (* Ascii.String.length *)
 (* [String -> Nat0.Fast] *)
-Definition length := fun (s : String) . List.length (convert.into.list s).
+Definition length := fun (s : String) . \cardinality (convert.into.list s).
 
 (* [c] is a character of [s]. *)
 (* Ascii.String.Contains *)
@@ -1372,7 +1372,7 @@ Theorem identity : forall (s : String), substring s Nat0.Fast.Zero (length s) = 
 Proof.
   intros s.
   match &s with | introduction l end.
-  simpl substring, length, convert.into.list in |- *.
+  simpl substring, length, convert.into.list, (\cardinality _), List_sized in |- *.
   leibniz (List.Law.dropping.identity &l), (List.Law.taking.identity &l) in |- *.
   quod idem est.
 Qed.
@@ -1385,7 +1385,7 @@ Theorem length
 Proof.
   intros s start len.
   match &s with | introduction l end.
-  simpl length, substring, convert.into.list in |- *.
+  simpl length, substring, convert.into.list, (\cardinality _), List_sized in |- *.
   leibniz
     (List.Law.taking.length (List.drop &start &l) &len),
     (List.Law.dropping.length &l &start)

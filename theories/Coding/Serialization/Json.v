@@ -30,6 +30,7 @@ From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Ordered.
+From Principia Require Import Types.Typeclass.Sized.
 
 Local Unset Elimination Schemes.
 
@@ -1148,12 +1149,12 @@ Definition Suffix := fun {A : Type} (l : List Utf8)
 Definition measure := fun (k : Key) .
   match k with
   | l \coproduct _                =>
-      (Nat0.Fast.convert.into.nat0 (List.length l) + Nat0.Fast.convert.into.nat0 (List.length l))%n0
+      (Nat0.Fast.convert.into.nat0 (\cardinality l) + Nat0.Fast.convert.into.nat0 (\cardinality l))%n0
   | _ \coproduct (l \coproduct _) =>
-      (++ (Nat0.Fast.convert.into.nat0 (List.length l)
-          + Nat0.Fast.convert.into.nat0 (List.length l)))%n0
+      (++ (Nat0.Fast.convert.into.nat0 (\cardinality l)
+          + Nat0.Fast.convert.into.nat0 (\cardinality l)))%n0
   | _ \coproduct (_ \coproduct l) =>
-      (Nat0.Fast.convert.into.nat0 (List.length l) + Nat0.Fast.convert.into.nat0 (List.length l))%n0
+      (Nat0.Fast.convert.into.nat0 (\cardinality l) + Nat0.Fast.convert.into.nat0 (\cardinality l))%n0
   end.
 
 (* The answer of each reader with the evidence about what follows it. *)
@@ -5183,8 +5184,8 @@ Proof.
     (Induced.Law.introduction
       (Nat0.Law.order.strict.transitivity
         (Nat0.Law.incrementation.order.extensivity
-          (Nat0.Fast.convert.into.nat0 (List.length &r)
-          + Nat0.Fast.convert.into.nat0 (List.length &r))%n0)
+          (Nat0.Fast.convert.into.nat0 (\cardinality &r)
+          + Nat0.Fast.convert.into.nat0 (\cardinality &r))%n0)
         (Nat0.Law.order.doubling _ _ &shorter))).
 Qed.
 
@@ -5201,8 +5202,8 @@ Proof.
   ipso
     (Induced.Law.introduction
       (Nat0.Law.incrementation.order.extensivity
-        (Nat0.Fast.convert.into.nat0 (List.length &l)
-        + Nat0.Fast.convert.into.nat0 (List.length &l))%n0)).
+        (Nat0.Fast.convert.into.nat0 (\cardinality &l)
+        + Nat0.Fast.convert.into.nat0 (\cardinality &l))%n0)).
 Qed.
 
 (* Json.Law.measure.elements.elements *)
@@ -5213,23 +5214,25 @@ Lemma elements
         (_ \coproduct (r \coproduct _)) (_ \coproduct (l \coproduct _)).
 Proof.
   intros l c r h.
-  let proof shorter := List.Law.length.suffix.strictness &l &c &r &h.
+  let proof shorter
+    : (\cardinality &r < \cardinality &l)%nat0_fast
+    := List.Law.length.suffix.strictness &l &c &r &h.
   mutatis mutandis in &shorter.
   let proof double
     := Nat0.Law.order.strict.transitivity
         (Nat0.Law.incrementation.order.extensivity
-          (Nat0.Fast.convert.into.nat0 (List.length &r)
-          + Nat0.Fast.convert.into.nat0 (List.length &r))%n0)
+          (Nat0.Fast.convert.into.nat0 (\cardinality &r)
+          + Nat0.Fast.convert.into.nat0 (\cardinality &r))%n0)
         (Nat0.Law.order.doubling _ _ &shorter).
   let proof raised
     := Nat0.Law.addition.order.strict.monotonicity (Nat0.Positive Nat.One) _ _ &double.
   leibniz
     <- (Nat0.Law.incrementation.specification
-          (Nat0.Fast.convert.into.nat0 (List.length &r)
-          + Nat0.Fast.convert.into.nat0 (List.length &r))%n0),
+          (Nat0.Fast.convert.into.nat0 (\cardinality &r)
+          + Nat0.Fast.convert.into.nat0 (\cardinality &r))%n0),
     <- (Nat0.Law.incrementation.specification
-          (Nat0.Fast.convert.into.nat0 (List.length &l)
-          + Nat0.Fast.convert.into.nat0 (List.length &l))%n0)
+          (Nat0.Fast.convert.into.nat0 (\cardinality &l)
+          + Nat0.Fast.convert.into.nat0 (\cardinality &l))%n0)
     in &raised.
   ipso (Induced.Law.introduction &raised).
 Qed.
@@ -5251,8 +5254,8 @@ Proof.
     (Induced.Law.introduction
       (Nat0.Law.order.strict.transitivity
         (Nat0.Law.incrementation.order.extensivity
-          (Nat0.Fast.convert.into.nat0 (List.length &r)
-          + Nat0.Fast.convert.into.nat0 (List.length &r))%n0)
+          (Nat0.Fast.convert.into.nat0 (\cardinality &r)
+          + Nat0.Fast.convert.into.nat0 (\cardinality &r))%n0)
         (Nat0.Law.order.doubling _ _ &shorter))).
 Qed.
 
@@ -5270,8 +5273,8 @@ Proof.
     (Induced.Law.introduction
       (Nat0.Law.order.strict.transitivity
         (Nat0.Law.incrementation.order.extensivity
-          (Nat0.Fast.convert.into.nat0 (List.length &r)
-          + Nat0.Fast.convert.into.nat0 (List.length &r))%n0)
+          (Nat0.Fast.convert.into.nat0 (\cardinality &r)
+          + Nat0.Fast.convert.into.nat0 (\cardinality &r))%n0)
         (Nat0.Law.order.doubling _ _ &shorter))).
 Qed.
 
@@ -5624,7 +5627,7 @@ Module string. (* Json.convert.from.utf8.string *)
 (* [Utf8.String -> Result Json (Error \Product Nat0.Fast)] *)
 Definition fast := fun (s : Utf8.String) .
   let l := Utf8.String.convert.into.list s in
-  let position := fun (r : List Utf8) . Nat0.Fast.sub.saturating (List.length l) (List.length r) in
+  let position := fun (r : List Utf8) . Nat0.Fast.sub.saturating (\cardinality l) (\cardinality r) in
   match read.value (fuel 1%nat_fast l) l with
   | Result.Error (e \product r) => Result.Error (e \product (position r))
   | Result.Ok (v \product r)    =>
@@ -5644,7 +5647,7 @@ End string. (* Json.convert.from.utf8.string *)
 (* [Utf8.String -> Result Json (Error \Product Nat0.Fast)] *)
 Definition string := fun (s : Utf8.String) .
   let l := Utf8.String.convert.into.list s in
-  let position := fun (r : List Utf8) . Nat0.Fast.sub.saturating (List.length l) (List.length r) in
+  let position := fun (r : List Utf8) . Nat0.Fast.sub.saturating (\cardinality l) (\cardinality r) in
   match descend.value l with
   | Result.Error (e \product r) => Result.Error (e \product (position r))
   | Result.Ok (v \product r)    =>
@@ -6092,8 +6095,8 @@ Proof.
             Result.Error
               (e \product
                 (Nat0.Fast.sub.saturating
-                  (List.length (Utf8.String.convert.into.list (convert.into.utf8.string &v)))
-                  (List.length r)))
+                  (\cardinality (Utf8.String.convert.into.list (convert.into.utf8.string &v)))
+                  (\cardinality r)))
         | Result.Ok (w \product r) =>
             match List.drop.while test.whitespace r with
             | []      => Result.Ok w
@@ -6101,8 +6104,8 @@ Proof.
                 Result.Error
                   (Error.TrailingInput \product
                     (Nat0.Fast.sub.saturating
-                      (List.length (Utf8.String.convert.into.list (convert.into.utf8.string &v)))
-                      (List.length (c :: r'))))
+                      (\cardinality (Utf8.String.convert.into.list (convert.into.utf8.string &v)))
+                      (\cardinality (c :: r'))))
             end
         end.
   { quod idem est. }
@@ -6134,7 +6137,7 @@ Proof.
             Result.Error
               (e \product
                 (Nat0.Fast.sub.saturating
-                  (List.length (Utf8.String.convert.into.list &s)) (List.length r)))
+                  (\cardinality (Utf8.String.convert.into.list &s)) (\cardinality r)))
         | Result.Ok (w \product r) =>
             match List.drop.while test.whitespace r with
             | []      => Result.Ok w
@@ -6142,8 +6145,8 @@ Proof.
                 Result.Error
                   (Error.TrailingInput \product
                     (Nat0.Fast.sub.saturating
-                      (List.length (Utf8.String.convert.into.list &s))
-                      (List.length (c :: r'))))
+                      (\cardinality (Utf8.String.convert.into.list &s))
+                      (\cardinality (c :: r'))))
             end
         end.
   { quod idem est. }

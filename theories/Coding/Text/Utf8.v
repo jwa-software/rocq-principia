@@ -1657,7 +1657,7 @@ Notation "s ++ t" := (concat s t) (only parsing)
 (* The number of characters, which is not the number of bytes. *)
 (* Utf8.String.length *)
 (* [String -> Nat0.Fast] *)
-Definition length := fun (s : String) . List.length (convert.into.list s).
+Definition length := fun (s : String) . \cardinality (convert.into.list s).
 
 (* [c] is a character of [s]. *)
 (* Utf8.String.Contains *)
@@ -2075,10 +2075,10 @@ Qed.
 Module preservation. (* Utf8.String.Law.conversion.ascii.string.preservation *)
 
 (* Utf8.String.Law.conversion.ascii.string.preservation.length *)
-Theorem length : forall (s : Ascii.String), length (convert.from.ascii.string s) = Ascii.String.length s.
+Theorem length : forall (s : Ascii.String), length (convert.from.ascii.string s) = \cardinality s.
 Proof.
   intros s.
-  simpl length, convert.from.ascii.string, convert.into.list, Ascii.String.length in |- *.
+  simpl length, convert.from.ascii.string, convert.into.list in |- *.
   ipso (List.Law.mapping.preservation.length Utf8.convert.from.ascii (Ascii.String.convert.into.list &s)).
 Qed.
 
@@ -2340,7 +2340,7 @@ Theorem identity : forall (s : String), substring s Nat0.Fast.Zero (length s) = 
 Proof.
   intros s.
   match &s with | introduction l end.
-  simpl substring, length, convert.into.list in |- *.
+  simpl substring, length, convert.into.list, (\cardinality _), List_sized in |- *.
   leibniz (List.Law.dropping.identity &l), (List.Law.taking.identity &l) in |- *.
   quod idem est.
 Qed.
@@ -2353,7 +2353,7 @@ Theorem length
 Proof.
   intros s start len.
   match &s with | introduction l end.
-  simpl length, substring, convert.into.list in |- *.
+  simpl length, substring, convert.into.list, (\cardinality _), List_sized in |- *.
   leibniz
     (List.Law.taking.length (List.drop &start &l) &len),
     (List.Law.dropping.length &l &start)

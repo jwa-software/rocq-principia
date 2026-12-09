@@ -1647,7 +1647,7 @@ Definition Contains
 Definition size
   := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
       (m : Sorted K V) .
-  Tree.Binary.size (Tree.Avl.convert.into.tree (convert.into.avl m)).
+  \cardinality (Tree.Avl.convert.into.tree (convert.into.avl m)).
 
 (* The keys in increasing order. *)
 (* Map.Sorted.keys *)
@@ -2348,7 +2348,7 @@ Qed.
 Theorem size
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
       (m : Sorted K V),
-      List.length (convert.into.list m) = size m.
+      \cardinality (convert.into.list m) = size m.
 Proof.
   intros K E lt O V m.
   match &m with | introduction t p end.
@@ -2490,10 +2490,10 @@ Qed.
 Theorem length
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
       (m : Sorted K V),
-      List.length (keys m) = size m.
+      \cardinality (keys m) = size m.
 Proof.
   intros K E lt O V m.
-  simpl keys, (\map _ _), List_functor in |- *.
+  simpl keys, (\map _ _), List_functor, (\cardinality _), List_sized in |- *.
   leibniz (List.Law.mapping.preservation.length \pi_1 (convert.into.list &m)) in |- *.
   ipso (conversion.size &m).
 Qed.
@@ -2554,10 +2554,10 @@ Module values. (* Map.Sorted.Law.values *)
 Theorem length
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
       (m : Sorted K V),
-      List.length (values m) = size m.
+      \cardinality (values m) = size m.
 Proof.
   intros K E lt O V m.
-  simpl values, (\map _ _), List_functor in |- *.
+  simpl values, (\map _ _), List_functor, (\cardinality _), List_sized in |- *.
   leibniz (List.Law.mapping.preservation.length \pi_2 (convert.into.list &m)) in |- *.
   ipso (conversion.size &m).
 Qed.

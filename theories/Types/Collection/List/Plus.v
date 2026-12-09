@@ -616,9 +616,10 @@ End distributivity. (* List.Plus.Law.conversion.distributivity *)
 (* List.Plus.Law.conversion.length *)
 Theorem length
   : forall {A : Type} (x : Plus A),
-      List.length (convert.into.list x) = length x.
+      \cardinality (convert.into.list x) = length x.
 Proof.
   intros A x.
+  simpl (\cardinality _), List_sized in |- *.
   match x with | a | a x' by IH end per Plus.induction; try? [quod idem est].
   simpl in |- *.
   leibniz IH in |- *.

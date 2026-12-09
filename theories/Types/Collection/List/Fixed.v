@@ -161,9 +161,10 @@ Qed.
 (* List.Fixed.Plus.Law.conversion.list.length *)
 Theorem length
   : forall {A : Type} {k : Nat} (x : Plus k A),
-      List.length (convert.into.list x) = Nat.Fast.convert.from.nat k.
+      \cardinality (convert.into.list x) = Nat.Fast.convert.from.nat k.
 Proof.
   intros A k.
+  simpl (\cardinality _), List_sized in |- *.
   match k with | | k' by IH end per Nat.induction.
   - intro x.
     match &x with | a u end.
@@ -350,7 +351,7 @@ Qed.
 (* List.Fixed.Law.conversion.list.length *)
 Theorem length
   : forall {n : Nat0} {A : Type} (x : Fixed n A),
-      List.length (convert.into.list x) = Nat0.Fast.convert.from.nat0 n.
+      \cardinality (convert.into.list x) = Nat0.Fast.convert.from.nat0 n.
 Proof.
   intros n A x.
   match &n with | | k end; try? [quod idem est].

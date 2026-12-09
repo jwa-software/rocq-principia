@@ -74,7 +74,7 @@ Fixpoint fill {A : Type} (fuel : List A) (n : Nat0.Fast) (l : List A)
  *)
 (* Tree.Canonical.build *)
 (* [forall {A : Type}, List A -> Tree.Binary A] *)
-Definition build := fun {A : Type} (l : List A) . \pi_1 (fill l (List.length l) l).
+Definition build := fun {A : Type} (l : List A) . \pi_1 (fill l (\cardinality l) l).
 
 (* Whether [t] is ordered and is the tree [build] makes of its elements. *)
 (* Tree.Canonical.canonical *)
@@ -179,7 +179,7 @@ Definition Contains
 Definition size
   := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
       (t : Canonical A) .
-  Tree.Binary.size (convert.into.tree t).
+  \cardinality (convert.into.tree t).
 
 Module hash. (* Tree.Canonical.hash *)
 
@@ -501,9 +501,9 @@ Qed.
 (* Tree.Canonical.Law.filling.specification *)
 Theorem specification
   : forall {A : Type} (fuel : List A) (n : Nat0.Fast) (l : List A),
-      n <= List.length fuel -> n <= List.length l ->
+      n <= \cardinality fuel -> n <= \cardinality l ->
         Tree.Binary.convert.into.list (\pi_1 (fill fuel n l)) ++ \pi_2 (fill fuel n l) = l
-        /\ Tree.Binary.size (\pi_1 (fill fuel n l)) = n.
+        /\ \cardinality (\pi_1 (fill fuel n l)) = n.
 Proof.
   intros A fuel.
   match &fuel with | | b (fuel' by IH) end per List.induction.
@@ -522,7 +522,7 @@ Proof.
       let k := Nat0.Fast.halve (Nat0.Fast.sub.saturating &n 1) in &e |- *.
       let j := Nat0.Fast.halve &n in &e |- *.
       let proof bounds
-        := summand_bounds &k &j &n (List.length &fuel') (List.length &l) &e &hf &hl.
+        := summand_bounds &k &j &n _ (\cardinality &l) &e &hf &hl.
       match &bounds with | kf rest end.
       match &rest with | jf kl end.
       let proof first := &IH &k &l &kf &kl.
@@ -531,13 +531,13 @@ Proof.
       match &first with | tl tk end.
       let proof len
         := List.Law.length.additivity.over.concatenation (Tree.Binary.convert.into.list &t) &rest.
-      leibniz &tl, (Tree.Binary.Law.conversion.size &t), &tk in &len.
-      let proof r := remainder_bound &k &j &n (List.length &l) (List.length &rest) &e &hl &len.
+      leibniz &tl, (simpl (Tree.Binary.Law.conversion.size &t)), &tk in &len.
+      let proof r := remainder_bound &k &j &n (\cardinality &l) _ &e &hl &len.
       match &rest with | | a rest' end.
       * simpl in &r.
         ex (increment_bottom &j &r) quodlibet.
       * simpl in &r.
-        let proof jr := increment_cancellation &j (List.length &rest') &r.
+        let proof jr := increment_cancellation &j _ &r.
         let proof second := &IH &j &rest' &jf &jr.
         match (fill &fuel' &j &rest') with | u rest'' end.
         simpl in &second |- *.
@@ -560,7 +560,7 @@ Qed.
 (* Tree.Canonical.Law.filling.height *)
 Local Lemma height
   : forall {A : Type} (fuel : List A) (n : Nat0.Fast) (l : List A),
-      n <= List.length fuel -> n <= List.length l ->
+      n <= \cardinality fuel -> n <= \cardinality l ->
         Tree.Binary.height (\pi_1 (fill fuel n l)) = 0
         \/ 2%nat0_fast_decimal ^ Tree.Binary.height (\pi_1 (fill fuel n l)) <= n + n.
 Proof.
@@ -582,7 +582,7 @@ Proof.
       let k := Nat0.Fast.halve (Nat0.Fast.sub.saturating &n 1) in &e, &kn |- *.
       let j := Nat0.Fast.halve &n in &e, &jn |- *.
       let proof bounds
-        := summand_bounds &k &j &n (List.length &fuel') (List.length &l) &e &hf &hl.
+        := summand_bounds &k &j &n _ (\cardinality &l) &e &hf &hl.
       match &bounds with | kf rest end.
       match &rest with | jf kl end.
       let proof first := filling.specification &fuel' &k &l &kf &kl.
@@ -592,13 +592,13 @@ Proof.
       match &first with | tl tk end.
       let proof len
         := List.Law.length.additivity.over.concatenation (Tree.Binary.convert.into.list &t) &rest.
-      leibniz &tl, (Tree.Binary.Law.conversion.size &t), &tk in &len.
-      let proof r := remainder_bound &k &j &n (List.length &l) (List.length &rest) &e &hl &len.
+      leibniz &tl, (simpl (Tree.Binary.Law.conversion.size &t)), &tk in &len.
+      let proof r := remainder_bound &k &j &n (\cardinality &l) _ &e &hl &len.
       match &rest with | | a rest' end.
       * simpl in &r.
         ex (increment_bottom &j &r) quodlibet.
       * simpl in &r.
-        let proof jr := increment_cancellation &j (List.length &rest') &r.
+        let proof jr := increment_cancellation &j _ &r.
         let proof high := &IH &j &rest' &jf &jr.
         match (fill &fuel' &j &rest') with | u rest'' end.
         simpl in &high |- *.
@@ -621,16 +621,16 @@ Theorem flattening
 Proof.
   intros A l.
   let proof whole
-    : List.length &l <= List.length &l
-    := Closure.Reflexive.Law.reflexivity (List.length &l).
-  let proof parts := filling.specification &l (List.length &l) &l &whole &whole.
+    : \cardinality &l <= \cardinality &l
+    := Closure.Reflexive.Law.reflexivity (\cardinality &l).
+  let proof parts := filling.specification &l (\cardinality &l) &l &whole &whole.
   simpl build in |- *.
-  match (fill &l (List.length &l) &l) with | t rest end.
+  match (fill &l (\cardinality &l) &l) with | t rest end.
   simpl in &parts |- *.
   match &parts with | tl ts end.
   let proof len
     := List.Law.length.additivity.over.concatenation (Tree.Binary.convert.into.list &t) &rest.
-  leibniz &tl, (Tree.Binary.Law.conversion.size &t), &ts in &len.
+  leibniz &tl, (simpl (Tree.Binary.Law.conversion.size &t)), &ts in &len.
   let proof empty := addition_vanishing _ _ &len.
   match &rest with | | a rest' end.
   - leibniz (List.Law.concatenation.right.identity (Tree.Binary.convert.into.list &t)) in &tl.
@@ -670,13 +670,13 @@ Qed.
 (* Tree.Canonical.Law.building.height *)
 Theorem height
   : forall {A : Type} (l : List A),
-      2%nat0_fast_decimal ^ Tree.Binary.height (build l) <= 2%nat0_fast_decimal * List.length l + 1.
+      2%nat0_fast_decimal ^ Tree.Binary.height (build l) <= 2%nat0_fast_decimal * (\cardinality l) + 1.
 Proof.
   intros A l.
   let proof whole
-    : List.length &l <= List.length &l
-    := Closure.Reflexive.Law.reflexivity (List.length &l).
-  let proof bound := filling.height &l (List.length &l) &l &whole &whole.
+    : \cardinality &l <= \cardinality &l
+    := Closure.Reflexive.Law.reflexivity (\cardinality &l).
+  let proof bound := filling.height &l (\cardinality &l) &l &whole &whole.
   simpl build in |- *.
   ipso (power_bound _ _ &bound).
 Qed.

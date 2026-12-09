@@ -176,10 +176,10 @@ Definition balance := fun {A : Type} (d : DE A) .
   | DE.introduction front rear =>
       match front, rear with
       | [], _ :: _ :: _ =>
-          let k := Nat0.Fast.halve (List.length rear) in
+          let k := Nat0.Fast.halve (\cardinality rear) in
           DE.introduction (List.reverse.fast (List.drop k rear)) (List.take k rear)
       | _ :: _ :: _, [] =>
-          let k := Nat0.Fast.halve (List.length front) in
+          let k := Nat0.Fast.halve (\cardinality front) in
           DE.introduction (List.take k front) (List.reverse.fast (List.drop k front))
       | _, _ => d
       end
@@ -862,7 +862,7 @@ Existing Instance Queue.DE.Queue_DE_iterable.
 Instance Queue_sized
   : forall {A : Type}, Sized (Queue A) :=
   fun (A : Type) .
-    ({| Sized.cardinality := fun (q : Queue A) . List.length (Queue.convert.into.list q) |}).
+    ({| Sized.cardinality := fun (q : Queue A) . \cardinality (Queue.convert.into.list q) |}).
 
 Instance Queue_container
   : forall {A : Type}, Container (Queue A) A :=
@@ -871,7 +871,7 @@ Instance Queue_container
 Instance Queue_DE_sized
   : forall {A : Type}, Sized (Queue.DE A) :=
   fun (A : Type) .
-    ({| Sized.cardinality := fun (d : Queue.DE A) . List.length (Queue.DE.convert.into.list d) |}).
+    ({| Sized.cardinality := fun (d : Queue.DE A) . \cardinality (Queue.DE.convert.into.list d) |}).
 
 Instance Queue_DE_container
   : forall {A : Type}, Container (Queue.DE A) A :=

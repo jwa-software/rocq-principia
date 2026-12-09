@@ -118,7 +118,7 @@ Fixpoint concat {types1 : List Type} {types2 : List Type}
         end
   end.
 
-(* The inverse of [concat]: the first [length types1] places, and the rest. *)
+(* The inverse of [concat]: the first [\cardinality types1] places, and the rest. *)
 (* List.Heterogeneous.split *)
 (* [forall {types1 : List Type} {types2 : List Type},
  *    Heterogeneous (types1 ++ types2) -> Product (Heterogeneous types1) (Heterogeneous types2)]
@@ -215,7 +215,7 @@ Qed.
 (* List.Heterogeneous.Law.retrieval.boundary *)
 Theorem boundary
   : forall {types : List Type} (x : Heterogeneous types),
-      get x (Nat0.Fast.convert.into.nat0 (List.length types)) = None.
+      get x (Nat0.Fast.convert.into.nat0 (\cardinality types)) = None.
 Proof.
   intro types.
   match types with | | A types' by IH end per List.induction.
@@ -224,13 +224,13 @@ Proof.
   - intro x.
     match &x with | a x' end.
     lemma cons
-      : Nat0.Fast.convert.into.nat0 (List.length (&A :: &types'))
-        = Nat0.increment (Nat0.Fast.convert.into.nat0 (List.length &types')).
+      : Nat0.Fast.convert.into.nat0 (\cardinality (&A :: &types'))
+        = Nat0.increment (Nat0.Fast.convert.into.nat0 (\cardinality &types')).
     {
-      ipso (Nat0.Fast.Law.conversion.incrementation (List.length &types')).
+      ipso (Nat0.Fast.Law.conversion.incrementation (\cardinality &types')).
     }
     leibniz &cons in |- *.
-    match (Nat0.Fast.convert.into.nat0 (List.length &types')) with | | p end.
+    match (Nat0.Fast.convert.into.nat0 (\cardinality &types')) with | | p end.
     + simpl in |- *.
       ipso (&IH &x').
     + simpl in |- *.

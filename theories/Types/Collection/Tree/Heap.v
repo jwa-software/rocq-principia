@@ -1113,7 +1113,7 @@ Instance Tree_Heap_sized
   : forall {A : Type}, Sized (Tree.Heap A) :=
   fun (A : Type) .
     ({| Sized.cardinality :=
-          fun (h : Tree.Heap A) . List.length (Tree.Heap.convert.into.list h) |}).
+          fun (h : Tree.Heap A) . \cardinality (Tree.Heap.convert.into.list h) |}).
 
 Instance Tree_Heap_container
   : forall {A : Type}, Container (Tree.Heap A) A :=

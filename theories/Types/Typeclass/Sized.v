@@ -91,3 +91,10 @@ End Law. (* Sized.Law *)
 End Sized. (* Sized *)
 
 Abbreviation Sized := Sized.T.
+
+(* [\cardinality c] counts the elements of [c]; [(\cardinality)] is the operation by itself. *)
+Notation "( \cardinality )" := Sized.cardinality
+  : principia_type_scope.
+Notation "\cardinality c" := (Sized.cardinality c)
+  (at level 10, c at level 9)
+  : principia_type_scope.
