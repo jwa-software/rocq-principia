@@ -130,8 +130,8 @@ Local Definition decided
     (decide : forall (x : A) (y : A), x = y \/ ~ (x = y))
     (x : A) (y : A) (e : x = y) .
     match decide x y with
-    | disjoin l, _ => l
-    | disjoin _, r => let falsum: Falsum := (r e) in Falsum.Law.elimination (x = y) falsum
+    | l \disj _ => l
+    | _ \disj r => let falsum: Falsum := (r e) in Falsum.Law.elimination (x = y) falsum
     end.
 
 End Hedberg. (* Identity.Hedberg *)

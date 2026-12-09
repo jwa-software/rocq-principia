@@ -336,8 +336,8 @@ Proof.
   end.
   - disj &l, _.
   - match &rest : Disjunction with | introduction_left e | introduction_right g end.
-    + ipso (disjoin _, (disjoin (index_injectivity &r &s &e), _)).
-    + ipso (disjoin _, (disjoin _, &g)).
+    + ipso (_ \disj ((index_injectivity &r &s &e) \disj _)).
+    + ipso (_ \disj (_ \disj &g)).
 Qed.
 
 End strict. (* Interval.Allen.Law.order.strict *)
@@ -1107,7 +1107,7 @@ Proof.
         let proof safb := inversion &fb &sa &c2.
         match (Ordered.compare &sa &sb) with | Less | Equal | Greater end |- c3;
           match (Ordered.compare &fa &fb) with | Less | Equal | Greater end |- c4.
-        -- conj (refl Comparison.Less), (conjoin &sbfa, (refl Comparison.Less)).
+        -- conj (refl Comparison.Less), (&sbfa \conj (refl Comparison.Less)).
         -- conj (refl Comparison.Less), (identification &fa &fb &c4).
         -- conj (refl Comparison.Less), (inversion &fa &fb &c4).
         -- conj (identification &sa &sb &c3), (refl Comparison.Less).
@@ -1115,7 +1115,7 @@ Proof.
         -- conj (identification &sa &sb &c3), (inversion &fa &fb &c4).
         -- conj (inversion &sa &sb &c3), (refl Comparison.Less).
         -- conj (inversion &sa &sb &c3), (identification &fa &fb &c4).
-        -- conj (inversion &sa &sb &c3), (conjoin &safb, (inversion &fa &fb &c4)).
+        -- conj (inversion &sa &sb &c3), (&safb \conj (inversion &fa &fb &c4)).
 Qed.
 
 (* Interval.Allen.Law.relation.converse *)
@@ -1288,7 +1288,7 @@ Proof.
   - intros n h.
     simpl composition.ranks, List.Contains in &h.
     match &h with | e | f end.
-    + ipso (disjoin &e, _).
+    + ipso (&e \disj _).
     + ex &f quodlibet.
   - intros n h.
     let proof h'
@@ -1296,7 +1296,7 @@ Proof.
         \/ List.Contains &n (List.map (fun (m : Nat0) . (++ m)%n0) (composition.ranks &l'))
       := &h.
     match &h' with | e | g end.
-    + ipso (disjoin &e, _).
+    + ipso (&e \disj _).
     + let proof s
         := List.Law.mapping.membership.specification
           (fun (m : Nat0) . (++ m)%n0) &n (composition.ranks &l').
@@ -1307,7 +1307,7 @@ Proof.
       let proof facto
         := List.Law.mapping.preservation.membership
           (fun (m : Nat0) . (++ m)%n0) &m (composition.ranks (&q' :: &l')) (IH &m &dm).
-      ipso (disjoin _, facto).
+      ipso (_ \disj facto).
 Qed.
 
 (* Interval.Allen.Law.composition.rank_boundedness *)
@@ -1318,13 +1318,13 @@ Local Lemma rank_boundedness
 Proof.
   intros A E lt O ps x.
   match &ps with | Nil | Cons p (ps' by IH) end per List.induction.
-  - ipso (disjoin (refl 0%n0), _).
+  - ipso ((refl 0%n0) \disj _).
   - simpl composition.rank in |- *.
     match (Ordered.compare &p &x) with | Less | Equal | Greater end.
     + let proof facto
         := List.Law.mapping.preservation.membership
           (fun (m : Nat0) . (++ m)%n0) _ (composition.ranks &ps') &IH.
-      ipso (disjoin _, facto).
+      ipso (_ \disj facto).
     + ipso (ranks_widening &p &ps' _ &IH).
     + ipso (ranks_widening &p &ps' _ &IH).
 Qed.
@@ -1381,7 +1381,7 @@ Proof.
         (modus aequans (Ordered.Law.comparison.strict.specification &m &n), &c).
   let proof f
     : List.Contains &n (List.filter (fun (k : Nat0) . Ordered.less_than &m k) &l)
-    := List.Law.filtering.backward.specification (conjoin &hn, &below).
+    := List.Law.filtering.backward.specification (&hn \conj &below).
   let proof g
     : List.Contains (composition.span &m &n)
         (List.map (composition.span &m) (List.filter (fun (k : Nat0) . Ordered.less_than &m k) &l))
@@ -1391,7 +1391,7 @@ Proof.
       (fun (q : Nat0) . List.map (composition.span q) (List.filter (fun (k : Nat0) . Ordered.less_than q k) &l))
       (composition.span &m &n).
   simpl composition.spans in |- *.
-  ipso (modus aequans &s, (Exists.introduction &m (conjoin &hm, &g))).
+  ipso (modus aequans &s, (Exists.introduction &m (&hm \conj &g))).
 Qed.
 
 (* Interval.Allen.Law.composition.ranking_membership *)
@@ -1457,23 +1457,23 @@ Proof.
   intros A E lt O i j k pi pj pk.
   let proof si
     : List.Contains (Interval.start &i) (composition.ends &i &j &k)
-    := disjoin (refl (Interval.start &i)), _.
+    := (refl (Interval.start &i)) \disj _.
   let proof fi
     : List.Contains (Interval.finish &i) (composition.ends &i &j &k)
-    := disjoin _, (disjoin (refl (Interval.finish &i)), _).
+    := _ \disj ((refl (Interval.finish &i)) \disj _).
   let proof sj
     : List.Contains (Interval.start &j) (composition.ends &i &j &k)
-    := disjoin _, (disjoin _, (disjoin (refl (Interval.start &j)), _)).
+    := _ \disj (_ \disj ((refl (Interval.start &j)) \disj _)).
   let proof fj
     : List.Contains (Interval.finish &j) (composition.ends &i &j &k)
-    := disjoin _, (disjoin _, (disjoin _, (disjoin (refl (Interval.finish &j)), _))).
+    := _ \disj (_ \disj (_ \disj ((refl (Interval.finish &j)) \disj _))).
   let proof sk
     : List.Contains (Interval.start &k) (composition.ends &i &j &k)
-    := disjoin _, (disjoin _, (disjoin _, (disjoin _, (disjoin (refl (Interval.start &k)), _)))).
+    := _ \disj (_ \disj (_ \disj (_ \disj ((refl (Interval.start &k)) \disj _)))).
   let proof fk
     : List.Contains (Interval.finish &k) (composition.ends &i &j &k)
-    := disjoin _,
-      (disjoin _, (disjoin _, (disjoin _, (disjoin _, (disjoin (refl (Interval.finish &k)), _))))).
+    := _ \disj
+      (_ \disj (_ \disj (_ \disj (_ \disj ((refl (Interval.finish &k)) \disj _))))).
   let ps := composition.ends &i &j &k.
   let i' := composition.ranking &ps &i.
   let j' := composition.ranking &ps &j.
@@ -1513,12 +1513,12 @@ Proof.
     match (&p &b) with | true | false end |- c.
     + intro h.
       exists &b.
-      conj (disjoin (refl &b), _), &c.
+      conj ((refl &b) \disj _), &c.
     + intro h.
       match (IH &h) with | x hx end.
       match &hx with | m e end.
       exists &x.
-      conj (disjoin _, &m), &e.
+      conj (_ \disj &m), &e.
 Qed.
 
 (* Interval.Allen.Law.composition.spans_inversion *)
@@ -1551,7 +1551,7 @@ Proof.
     := modus aequans (Ordered.Law.comparison.strict.specification &m &n),
         (modus aequans (Ordered.reflection &m &n), &below).
   exists &m, &n.
-  conj &dm, (conjoin &dn, (conjoin &c, &e)).
+  conj &dm, (&dn \conj (&c \conj &e)).
 Qed.
 
 (* The relations of every two intervals of [Nat0] are passed on to the intervals of [A] at the
@@ -1665,14 +1665,10 @@ Proof.
     (composition.lift &f &g &g').
   conj
     (&p &a &b &ha &hb &ab),
-    (conjoin
-      (&p &c &d &hc &hd &cd),
-      (conjoin
-        (&p &g &g' &hg &hg' &gg),
-        (conjoin
-          (trans (lifting_relation &f &e &a &b &c &d &ha &hb &hc &hd), &rr),
-          (conjoin
-            (trans (lifting_relation &f &e &c &d &g &g' &hc &hd &hg &hg'), &rs),
+    ((&p &c &d &hc &hd &cd) \conj
+      ((&p &g &g' &hg &hg' &gg) \conj
+        ((trans (lifting_relation &f &e &a &b &c &d &ha &hb &hc &hd), &rr) \conj
+          ((trans (lifting_relation &f &e &c &d &g &g' &hc &hd &hg &hg'), &rs) \conj
             (trans (lifting_relation &f &e &a &b &g &g' &ha &hb &hg &hg'), &rt))))).
 Qed.
 
@@ -1685,7 +1681,7 @@ Proof.
   intros P p0 p1 p2 p3 p4 p5 n h.
   let proof a
     : List.All &P composition.places
-    := conjoin &p0, (conjoin &p1, (conjoin &p2, (conjoin &p3, (conjoin &p4, (conjoin &p5, I))))).
+    := &p0 \conj (&p1 \conj (&p2 \conj (&p3 \conj (&p4 \conj (&p5 \conj I))))).
   ipso (List.Law.quantification.all.forward.specification &a &n &h).
 Qed.
 
@@ -1853,7 +1849,7 @@ Proof.
     match (finite &n &hn) with | y ey end.
     conj
       (lifting_properness &f &e &m &n &hm &hn &c),
-      (Exists.introduction &x (Exists.introduction &y (conjoin &ex, &ey))).
+      (Exists.introduction &x (Exists.introduction &y (&ex \conj &ey))).
   }
   let proof facto
     := realization &f

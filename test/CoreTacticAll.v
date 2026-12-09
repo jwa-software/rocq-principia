@@ -507,7 +507,7 @@ Example core_tactic_all_delivers_leibniz_hypotheses
 Proof.
   intros A P Q x y e p q.
   leibniz e in p, q.
-  ipso (conjoin p, q).
+  ipso (p \conj q).
 Qed.
 
 Example core_tactic_all_delivers_leibniz_hypotheses_and_goal
@@ -2073,7 +2073,7 @@ Example core_tactic_all_delivers_conjoin_turnstile
   : forall (A : Prop) (B : Prop), A -> B -> A /\ B.
 Proof.
   intros A B a b.
-  conjoin &a, &b |- c.
+  let proof c := &a \conj &b.
   ipso &c.
 Qed.
 
@@ -2109,7 +2109,7 @@ Example core_tactic_all_delivers_sejoin_turnstile
   : forall (A : Prop) (B : Prop), A -> ~ B -> A _\/_ B.
 Proof.
   intros A B a nb.
-  sejoin &a, &nb |- s.
+  let proof s := &a \sej &nb.
   ipso &s.
 Qed.
 
@@ -2117,9 +2117,9 @@ Example core_tactic_all_delivers_sejoin_refusing
   : forall (A : Prop) (B : Prop), A -> B -> A.
 Proof.
   intros A B a b.
-  refuses "sejoin: give a proof of one side and a refutation of the other, as in sejoin a, nb or
-          sejoin na, b"
-    sejoin &a, &b |- s.
+  refuses "\sej: give a proof of one side and a refutation of the other, as in a \sej nb or
+          na \sej b"
+    let proof s := &a \sej &b.
   ipso &a.
 Qed.
 
@@ -2134,7 +2134,7 @@ Example core_tactic_all_delivers_abjoin_turnstile
   : forall (A : Prop) (B : Prop), A -> ~ B -> A -/> B.
 Proof.
   intros A B a nb.
-  abjoin &a, &nb |- s.
+  let proof s := &a \abj &nb.
   ipso &s.
 Qed.
 

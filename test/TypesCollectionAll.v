@@ -178,7 +178,7 @@ Example types_collection_all_computes_list_length
 Example types_collection_all_computes_list_nth
   : List.nth (7%n0 :: 8%n0 :: 9%n0 :: [])%list 2%nat0_fast_decimal = Some 9%n0
     /\ List.nth (7%n0 :: 8%n0 :: 9%n0 :: [])%list 3%nat0_fast_decimal = None
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_computes_list_split_at
   : List.split.at' 2%nat0_fast_decimal (7%n0 :: 8%n0 :: 9%n0 :: [])%list
@@ -201,7 +201,7 @@ Example types_collection_all_computes_list_range_inclusive
     = (3%nat0_fast_decimal :: 4%nat0_fast_decimal :: 5%nat0_fast_decimal
         :: 6%nat0_fast_decimal :: [])%list
     /\ List.range.inclusive 6%nat0_fast_decimal 3%nat0_fast_decimal = []%list
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_delivers_list_cons_injectivity
   : forall (A : Type) (a : A) (b : A) (l : List A) (m : List A),
@@ -428,7 +428,7 @@ Example types_collection_all_computes_tree_binary_all
           5%n0
           (Tree.Binary.Node Tree.Binary.Leaf 8%n0 Tree.Binary.Leaf))
         = false
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_delivers_tree_binary_quantification_all_reflection
   : forall (A : Type) (p : A -> Bool) (t : Tree.Binary A),
@@ -452,7 +452,7 @@ Example types_collection_all_computes_tree_bst_test_member
           5%n0
           (Tree.Binary.Node Tree.Binary.Leaf 8%n0 Tree.Binary.Leaf))
         = false
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_delivers_tree_bst_search_specification
   : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt),
@@ -473,7 +473,7 @@ Example types_collection_all_computes_tree_bst_test_ordered
           5%n0
           (Tree.Binary.Node Tree.Binary.Leaf 2%n0 Tree.Binary.Leaf))
         = false
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_delivers_tree_bst_order_reflection
   : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt),
@@ -677,7 +677,7 @@ Example types_collection_all_delivers_list_conversion_option_membership
 Example types_collection_all_computes_list_convert_from_option
   : List.convert.from.option (Some 7%n0) = (7%n0 :: [])%list
     /\ List.convert.from.option (@None Nat0) = []%list
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_countdown_next
   : Nat0 -> Option (Nat0 \Product Nat0)
@@ -754,7 +754,7 @@ Example types_collection_all_computes_list_convert_from_iterator
   : List.convert.from.iterator (I := types_collection_all_countdown) 3%n0
     = (3%n0 :: 2%n0 :: 1%n0 :: [])%list
     /\ List.convert.from.iterator (I := types_collection_all_countdown) 0%n0 = []%list
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_delivers_list_conversion_iterator_exhaustion
   : forall (S : Type) (A : Type) (I : Iterator S A) (s : S),
@@ -794,7 +794,7 @@ Example types_collection_all_computes_list_iterator
     /\ Iterator.fold (I := List.iterator)
         (fun (acc : Nat0) (a : Nat0) . (acc + a)%n0) 0%n0 (1%n0 :: 2%n0 :: 3%n0 :: [])%list
         = 6%n0
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_delivers_list_conversion_iterator_identity
   : forall (A : Type) (l : List A), List.convert.from.iterator (I := List.iterator) l = l
@@ -805,7 +805,7 @@ Example types_collection_all_computes_list_iterable
     /\ Iterator.fold
         (fun (acc : Nat0) (a : Nat0) . (acc + a)%n0) 0%n0 (Iterable.seed (1%n0 :: 2%n0 :: [])%list)
         = 3%n0
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_delivers_list_iteration_specification
   : forall (A : Type) (l : List A), List.convert.from.iterator (Iterable.seed l) = l
@@ -1137,7 +1137,7 @@ Example types_collection_all_computes_tree_avl_test_member
         (Tree.Avl.insert 3%n0
           (Tree.Avl.insert 2%n0 (Tree.Avl.insert 1%n0 Tree.Avl.Leaf)))
         = false
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_computes_tree_avl_insert_in_order
   : Tree.Binary.convert.into.list
@@ -1249,7 +1249,7 @@ Example types_collection_all_computes_tree_avl_remove_rotation
                         (Tree.Avl.insert 2%n0
                           (Tree.Avl.insert 1%n0 Tree.Avl.Leaf))))))))))
         = 3%nat0_fast_decimal
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_delivers_tree_avl_popping_minimum_absence_specification
   : forall (A : Type) (t : Tree.Avl A), Tree.Avl.pop.minimum t = None <-> t = Tree.Avl.Leaf
@@ -1375,9 +1375,9 @@ Example types_collection_all_computes_tree_avl_test_valid
           (Tree.Avl.Node Tree.Avl.Leaf 3%n0 Tree.Avl.Leaf 1%nat0_fast_decimal) 2%n0 Tree.Avl.Leaf
           2%nat0_fast_decimal)
         = false
-  := conjoin (Identity.reflexivity _),
-      (conjoin (Identity.reflexivity _),
-        (conjoin (Identity.reflexivity _), (Identity.reflexivity _))).
+  := (Identity.reflexivity _) \conj
+      ((Identity.reflexivity _) \conj
+        ((Identity.reflexivity _) \conj (Identity.reflexivity _))).
 
 Example types_collection_all_delivers_tree_avl_measurement_reflection
   : forall (A : Type) (t : Tree.Avl A), Assert (Tree.Avl.test.measured t) <-> Tree.Avl.Measured t
@@ -1536,7 +1536,7 @@ Example types_collection_all_delivers_tree_avl_membership_notation
 Proof.
   simpl Container.Contains, Tree_Avl_container, Tree.Avl.Contains in |- *.
   simpl in |- *.
-  ipso (disjoin _, (disjoin _, (disjoin _, (disjoin (refl 2%n0), _)))).
+  ipso (_ \disj (_ \disj (_ \disj ((refl 2%n0) \disj _)))).
 Qed.
 
 Example types_collection_all_computes_tree_heap_min_pop
@@ -1637,7 +1637,7 @@ Example types_collection_all_delivers_tree_heap_membership_notation
 Proof.
   simpl Container.Contains, Tree_Heap_container, Tree.Heap.Contains in |- *.
   simpl in |- *.
-  ipso (disjoin (refl 2%n0), _).
+  ipso ((refl 2%n0) \disj _).
 Qed.
 
 Example types_collection_all_delivers_menge_sorted
@@ -1669,8 +1669,8 @@ Example types_collection_all_computes_menge_sorted_operation_notations
     /\ Menge.Sorted.convert.into.list
         ({ 1%n0, 2%n0 } -- { 2%n0, 3%n0 })
         = (1%n0 :: [])%list
-  := conjoin (Identity.reflexivity _),
-      (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
+  := (Identity.reflexivity _) \conj
+      ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
 
 Example types_collection_all_computes_menge_sorted_operation_words
   : Menge.Sorted.union { 1%n0, 2%n0 } { 2%n0, 3%n0 }
@@ -1679,8 +1679,8 @@ Example types_collection_all_computes_menge_sorted_operation_words
         = ({ 1%n0, 2%n0 } \intersection { 2%n0, 3%n0 })%menge
     /\ Menge.Sorted.difference { 1%n0, 2%n0 } { 2%n0, 3%n0 }
         = ({ 1%n0, 2%n0 } \difference { 2%n0, 3%n0 })%menge
-  := conjoin (Identity.reflexivity _),
-      (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
+  := (Identity.reflexivity _) \conj
+      ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
 
 Example types_collection_all_computes_menge_sorted_test_member
   : Menge.Sorted.test.member 3%n0
@@ -1691,7 +1691,7 @@ Example types_collection_all_computes_menge_sorted_test_member
         (Menge.Sorted.insert 2%n0
           (Menge.Sorted.insert 3%n0 (Menge.Sorted.insert 1%n0 (Menge.Sorted.empty))))
         = false
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_computes_menge_sorted_insert_present
   : Menge.Sorted.insert 1%n0 (Menge.Sorted.insert 1%n0 (Menge.Sorted.empty))
@@ -1729,7 +1729,7 @@ Example types_collection_all_computes_menge_sorted_remove
           (Menge.Sorted.insert 2%n0
             (Menge.Sorted.insert 3%n0 (Menge.Sorted.insert 1%n0 (Menge.Sorted.empty)))))
         = 2%nat0_fast_decimal
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_delivers_menge_sorted_removal_membership
   : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop)
@@ -1777,7 +1777,7 @@ Example types_collection_all_computes_menge_sorted_convert_from_list_fold
         (fun (acc : Nat0) (a : Nat0) . (acc + a)%n0) 0%n0
         (Menge.Sorted.convert.from.list (3%n0 :: 1%n0 :: 3%n0 :: 2%n0 :: [])%list)
         = 6%n0
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_delivers_menge_sorted_conversion_list_emptiness
   : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt),
@@ -1817,9 +1817,9 @@ Example types_collection_all_computes_menge_sorted_operations
         (Menge.Sorted.convert.from.list (2%n0 :: 3%n0 :: [])%list)
         (Menge.Sorted.convert.from.list (1%n0 :: 2%n0 :: 3%n0 :: [])%list)
         = true
-  := conjoin (Identity.reflexivity _),
-      (conjoin (Identity.reflexivity _),
-        (conjoin (Identity.reflexivity _), (Identity.reflexivity _))).
+  := (Identity.reflexivity _) \conj
+      ((Identity.reflexivity _) \conj
+        ((Identity.reflexivity _) \conj (Identity.reflexivity _))).
 
 Example types_collection_all_delivers_menge_sorted_insertion_iteration_membership
   : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop)
@@ -2016,7 +2016,7 @@ Example types_collection_all_computes_menge_sorted_test_equivalent
         (Menge.Sorted.insert 1%n0 (Menge.Sorted.empty))
         (Menge.Sorted.insert 2%n0 (Menge.Sorted.empty))
         = false
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_computes_menge_sorted_equal_to
   : Menge.Sorted.equal_to (Comparable.equal_to)
@@ -2102,10 +2102,10 @@ Example types_collection_all_computes_menge_sorted_lookups
     /\ Menge.Sorted.ceiling 6%n0
         (Menge.Sorted.convert.from.list (3%n0 :: 1%n0 :: 5%n0 :: [])%list)
         = None
-  := conjoin (Identity.reflexivity _),
-      (conjoin (Identity.reflexivity _),
-        (conjoin (Identity.reflexivity _),
-          (conjoin (Identity.reflexivity _), (Identity.reflexivity _)))).
+  := (Identity.reflexivity _) \conj
+      ((Identity.reflexivity _) \conj
+        ((Identity.reflexivity _) \conj
+          ((Identity.reflexivity _) \conj (Identity.reflexivity _)))).
 
 Example types_collection_all_delivers_menge_sorted_minimum_absence_specification
   : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop)
@@ -2257,7 +2257,7 @@ Proof.
     - disj &z, _.
     - match &successor with | m both end.
       match &both with | ms e end.
-      ipso (disjoin _, (Exists.introduction &m (conjoin (&st &m &ms), &e))).
+      ipso (_ \disj (Exists.introduction &m ((&st &m &ms) \conj &e))).
   }
   match (Lattice.Complete.Law.Knaster.Tarski.minimum _ &monotone) with | x h end.
   match &h with | fixed _ end.
@@ -2278,7 +2278,7 @@ Proof.
     }
     lemma zero : Menge.Predicate.Contains 0%n0 &x.
     {
-      ipso (&step 0%n0 (disjoin (refl 0%n0), _)).
+      ipso (&step 0%n0 ((refl 0%n0) \disj _)).
     }
     intro n.
     match &n with | | p end.
@@ -2286,10 +2286,10 @@ Proof.
     + match &p with | | p' by IH end per Nat.induction.
       * ipso
           (&step (Nat0.Positive Nat.One)
-            (disjoin _, (Exists.introduction 0%n0 (conjoin &zero, (refl _))))).
+            (_ \disj (Exists.introduction 0%n0 (&zero \conj (refl _))))).
       * ipso
           (&step (Nat0.Positive (Nat.Successor &p'))
-            (disjoin _, (Exists.introduction (Nat0.Positive &p') (conjoin &IH, (refl _))))).
+            (_ \disj (Exists.introduction (Nat0.Positive &p') (&IH \conj (refl _))))).
 Qed.
 
 Example types_collection_all_delivers_menge_predicate_container
@@ -2304,7 +2304,7 @@ Proof.
   simpl Container.Contains, Menge_Predicate_container, Menge.Predicate.Contains in |- *.
   simpl Menge.Predicate.union in |- *.
   simpl Menge.Predicate.Contains in |- *.
-  ipso (disjoin _, (refl 2%n0)).
+  ipso (_ \disj (refl 2%n0)).
 Qed.
 
 Example types_collection_all_computes_multiset_sorted_count
@@ -2362,7 +2362,7 @@ Example types_collection_all_computes_multiset_sorted_test_member
     /\ Multiset.Sorted.test.member 3%n0
         (Multiset.Sorted.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: [])%list)
         = false
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_computes_multiset_sorted_distinct
   : Multiset.Sorted.convert.into.list
@@ -2460,7 +2460,7 @@ Example types_collection_all_computes_multiset_sorted_supremum
           (Multiset.Sorted.convert.from.list (1%n0 :: [])%list)
           (Multiset.Sorted.convert.from.list (1%n0 :: [])%list))
         = 1%nat0_fast_decimal
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_computes_multiset_sorted_supremum_convert_into_list
   : Multiset.Sorted.convert.into.list
@@ -2621,7 +2621,7 @@ Example types_collection_all_computes_map_sorted_find
             (Map.Sorted.insert 1%n0 true
               (Map.Sorted.insert 2%n0 true (Map.Sorted.empty)))))
         = None
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_delivers_list_ordered
   : Ordered (List.LessThan Nat0.LessThan)
@@ -2638,7 +2638,7 @@ Example types_collection_all_computes_product_compare
     /\ Ordered.compare
         (1%n0 \product 5%n0) (1%n0 \product 3%n0)
         = Comparison.Greater
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_computes_map_sorted_find_list_key
   : Map.Sorted.find (1%n0 :: 2%n0 :: [])%list
@@ -2651,7 +2651,7 @@ Example types_collection_all_computes_map_sorted_find_list_key
           (Map.Sorted.insert (1%n0 :: [])%list false
             Map.Sorted.empty))
         = None
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_computes_map_sorted_find_product_key
   : Map.Sorted.find (1%n0 \product 2%n0)
@@ -2664,7 +2664,7 @@ Example types_collection_all_computes_map_sorted_find_product_key
           (Map.Sorted.insert (2%n0 \product 1%n0) false
             Map.Sorted.empty))
         = None
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_computes_map_sorted_test_equivalent
   : Map.Sorted.test.equivalent
@@ -2677,7 +2677,7 @@ Example types_collection_all_computes_map_sorted_test_equivalent
         (Map.Sorted.insert 1%n0 10%n0 (Map.Sorted.empty))
         (Map.Sorted.insert 1%n0 20%n0 (Map.Sorted.empty))
         = false
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_computes_map_sorted_equal_to
   : Map.Sorted.equal_to
@@ -2742,7 +2742,7 @@ Example types_collection_all_computes_map_sorted_test_member
             (Map.Sorted.insert 1%n0 true
               (Map.Sorted.insert 2%n0 true (Map.Sorted.empty)))))
         = false
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_computes_map_sorted_size
   : Map.Sorted.size
@@ -2764,7 +2764,7 @@ Example types_collection_all_computes_map_sorted_remove
             (Map.Sorted.insert 1%n0 true
               (Map.Sorted.insert 2%n0 true (Map.Sorted.empty)))))
         = None
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_delivers_map_sorted_tree_insertion_projection
   : forall (K : Type) (V : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt),
@@ -2967,7 +2967,7 @@ Example types_collection_all_computes_map_sorted_keys_values_fold
             (Map.Sorted.insert 1%n0 true
               (Map.Sorted.insert 2%n0 true (Map.Sorted.empty)))))
         = 6%n0
-  := conjoin (Identity.reflexivity _), (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
+  := (Identity.reflexivity _) \conj ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
 
 Example types_collection_all_delivers_map_sorted_keys_order
   : forall (K : Type) (E : Comparable K) (V : Type) (lt : K -> K -> Prop)
@@ -3006,7 +3006,7 @@ Example types_collection_all_computes_map_sorted_map
               (Map.Sorted.insert 1%n0 true
                 (Map.Sorted.insert 2%n0 true (Map.Sorted.empty))))))
         = (false :: true :: false :: [])%list
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_delivers_map_sorted_contains
   : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (V : Type) (k : K) (m : Map.Sorted K V),
@@ -3067,7 +3067,7 @@ Example types_collection_all_computes_tree_avl_minimum_maximum
           (Tree.Avl.insert 1%n0 (Tree.Avl.insert 3%n0 Tree.Avl.Leaf)))
         = Some 5%n0
     /\ Tree.Avl.minimum (@Tree.Avl.Leaf Nat0) = None
-  := conjoin (Identity.reflexivity _), (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
+  := (Identity.reflexivity _) \conj ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
 
 Example types_collection_all_computes_tree_avl_floor_ceiling
   : Tree.Avl.floor (fun (n : Nat0) . n) 4%n0
@@ -3082,7 +3082,7 @@ Example types_collection_all_computes_tree_avl_floor_ceiling
         (Tree.Avl.insert 5%n0
           (Tree.Avl.insert 1%n0 (Tree.Avl.insert 3%n0 Tree.Avl.Leaf)))
         = None
-  := conjoin (Identity.reflexivity _), (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
+  := (Identity.reflexivity _) \conj ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
 
 Example types_collection_all_delivers_tree_avl_minimum_absence_specification
   : forall (A : Type) (t : Tree.Avl A),
@@ -3196,8 +3196,8 @@ Example types_collection_all_computes_tree_avl_split
                   (Menge.Sorted.convert.from.list
                     (1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: 5%n0 :: [])%list))))))
         = (4%n0 :: 5%n0 :: [])%list
-  := conjoin (Identity.reflexivity _),
-      (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
+  := (Identity.reflexivity _) \conj
+      ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
 
 Example types_collection_all_delivers_tree_avl_linking_right_membership
   : forall (A : Type) (l : Tree.Avl A) (a : A) (r : Tree.Avl A) (c : A),
@@ -3459,10 +3459,10 @@ Example types_collection_all_computes_map_sorted_lookups
             :: (5%n0 \product true)
             :: [])%list)
         = None
-  := conjoin (Identity.reflexivity _),
-      (conjoin (Identity.reflexivity _),
-        (conjoin (Identity.reflexivity _),
-          (conjoin (Identity.reflexivity _), (Identity.reflexivity _)))).
+  := (Identity.reflexivity _) \conj
+      ((Identity.reflexivity _) \conj
+        ((Identity.reflexivity _) \conj
+          ((Identity.reflexivity _) \conj (Identity.reflexivity _)))).
 
 Example types_collection_all_computes_map_sorted_union
   : Map.Sorted.convert.into.list
@@ -3623,7 +3623,7 @@ Example types_collection_all_delivers_list_summation_specialization
       List.summation Nat0.Fast.add Nat0.Fast.Zero (fun (x : Nat0.Fast) . x) l = List.sum l
       /\ List.summation Nat0.Fast.mul 1%nat0_fast (fun (x : Nat0.Fast) . x) l = List.product l
   := fun (l : List Nat0.Fast) .
-      conjoin (List.Law.summation.specialization.sum l), (List.Law.summation.specialization.product l).
+      (List.Law.summation.specialization.sum l) \conj (List.Law.summation.specialization.product l).
 
 Example types_collection_all_delivers_list_summation_mapping
   : forall (X : Type) (Y : Type) (A : Type) (plus : A -> A -> A) (zero : A) (g : Y -> A)
@@ -3665,7 +3665,7 @@ Example types_collection_all_computes_map_sorted_annotated_annotation
   : Map.Sorted.Annotated.annotation Nat0.Zero 2%n0 types_collection_all_delivers_map_sorted_annotated = 5%n0
     /\ Map.Sorted.Annotated.annotation Nat0.Zero 4%n0 types_collection_all_delivers_map_sorted_annotated
         = Nat0.Zero
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_computes_map_sorted_annotated_singleton
   : Map.Sorted.Annotated.annotation Nat0.Zero 7%n0 (Map.Sorted.Annotated.singleton 7%n0 4%n0)
@@ -3720,7 +3720,7 @@ Example types_collection_all_computes_map_sorted_annotated_convolve
         (Map.Sorted.Annotated.convolve Nat0.add Nat0.Zero Nat0.mul Nat0.add
           types_collection_all_delivers_map_sorted_annotated types_collection_all_delivers_map_sorted_annotated)
         = 225%n0
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 (* Adding [0] at the key [4] holds one key more and coincides; the normal
  * form drops it again.
@@ -3744,7 +3744,7 @@ Example types_collection_all_computes_map_sorted_annotated_test_coincident
     /\ Map.Sorted.Annotated.test.coincident Nat0.Zero types_collection_all_delivers_map_sorted_annotated
         (Map.Sorted.Annotated.singleton 1%n0 3%n0)
         = false
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_delivers_list_sortedness_uniqueness
   : forall (A : Type) (lt : A -> A -> Bool),
@@ -4037,14 +4037,14 @@ Example types_collection_all_computes_interval_endpoint_test_inferior
     /\ Interval.Endpoint.test.inferior (Interval.Endpoint.Open (Finite 2%n0)) 2%n0
         = false
     /\ Interval.Endpoint.test.inferior (Interval.Endpoint.Open -inf) 0%n0 = true
-  := conjoin (Identity.reflexivity _), (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
+  := (Identity.reflexivity _) \conj ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
 
 Example types_collection_all_computes_interval_endpoint_test_superior
   : Interval.Endpoint.test.superior (Interval.Endpoint.Closed 5%n0) 5%n0 = true
     /\ Interval.Endpoint.test.superior (Interval.Endpoint.Open (Finite 5%n0)) 5%n0
         = false
     /\ Interval.Endpoint.test.superior (Interval.Endpoint.Open +inf) 9%n0 = true
-  := conjoin (Identity.reflexivity _), (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
+  := (Identity.reflexivity _) \conj ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
 
 Example types_collection_all_computes_interval_inferior
   : Interval.inferior
@@ -4073,7 +4073,7 @@ Example types_collection_all_computes_interval_test_member
         (Interval.introduction
           (Interval.Endpoint.Closed 2%n0) (Interval.Endpoint.Open +inf))
         = false
-  := conjoin (Identity.reflexivity _), (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
+  := (Identity.reflexivity _) \conj ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
 
 Example types_collection_all_delivers_interval_container
   : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) (x : A) (i : Interval A),
@@ -4159,14 +4159,14 @@ Example types_collection_all_computes_interval_start_finish
         (Interval.introduction
           (Interval.Endpoint.Closed 2%n0) (Interval.Endpoint.Open +inf))
         = +inf
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_delivers_interval_bounded
   : Interval.Bounded
       (Interval.introduction
         (Interval.Endpoint.Closed 2%n0) (Interval.Endpoint.Open (Finite 5%n0)))
   := Exists.introduction 2%n0
-      (Exists.introduction 5%n0 (conjoin (Identity.reflexivity _), (Identity.reflexivity _))).
+      (Exists.introduction 5%n0 ((Identity.reflexivity _) \conj (Identity.reflexivity _))).
 
 Example types_collection_all_delivers_interval_allen_induction
   : forall (P : Interval.Allen -> Prop),
@@ -4181,7 +4181,7 @@ Example types_collection_all_delivers_interval_allen_induction
 Example types_collection_all_computes_interval_allen_converse
   : Interval.Allen.converse Interval.Allen.meets = Interval.Allen.met_by
     /\ Interval.Allen.converse Interval.Allen.equals = Interval.Allen.equals
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_computes_interval_allen_relate_meets
   : Interval.Allen.relate
@@ -4196,7 +4196,7 @@ Example types_collection_all_computes_interval_allen_relate_meets
         (Interval.introduction
           (Interval.Endpoint.Closed 1%n0) (Interval.Endpoint.Closed 2%n0))
         = Interval.Allen.meets
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_computes_interval_allen_relate_equals
   : Interval.Allen.relate
@@ -4220,7 +4220,7 @@ Example types_collection_all_computes_interval_allen_relate_infinite_end
         (Interval.introduction
           (Interval.Endpoint.Open -inf) (Interval.Endpoint.Open +inf))
         = Interval.Allen.during
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_delivers_interval_allen_relation_specification
   : forall (r : Interval.Allen) (i : Interval Nat0) (j : Interval Nat0),
@@ -4238,8 +4238,8 @@ Example types_collection_all_computes_interval_allen_compare
   : Ordered.compare Interval.Allen.before Interval.Allen.after = Comparison.Less
     /\ Ordered.compare Interval.Allen.equals Interval.Allen.equals = Comparison.Equal
     /\ Ordered.compare Interval.Allen.met_by Interval.Allen.meets = Comparison.Greater
-  := conjoin (Identity.reflexivity _),
-      (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
+  := (Identity.reflexivity _) \conj
+      ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
 
 Example types_collection_all_delivers_interval_allen_ordered
   : Ordered Interval.Allen.LessThan
@@ -4275,14 +4275,14 @@ Example types_collection_all_computes_interval_allen_compose
     /\ Menge.Sorted.convert.into.list
         (Interval.Allen.compose Interval.Allen.overlaps Interval.Allen.overlaps)
         = (Interval.Allen.before :: Interval.Allen.meets :: Interval.Allen.overlaps :: [])%list
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_computes_interval_allen_compose_membership
   : Interval.Allen.equals \in Interval.Allen.compose Interval.Allen.during Interval.Allen.contains
     /\ Menge.Sorted.test.member Interval.Allen.after
         (Interval.Allen.compose Interval.Allen.before Interval.Allen.before)
         = false
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_delivers_interval_allen_composition_soundness
   : forall (i : Interval Nat0) (j : Interval Nat0) (k : Interval Nat0),
@@ -4358,7 +4358,7 @@ Example types_collection_all_computes_range_fields
   : Range.inferior types_collection_all_range = 2%nat0_fast_decimal
     /\ Range.superior types_collection_all_range = 8%nat0_fast_decimal
     /\ Range.stride types_collection_all_range = 3%nat_fast_decimal
-  := conjoin (Identity.reflexivity _), (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
+  := (Identity.reflexivity _) \conj ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
 
 Example types_collection_all_computes_range_advance
   : Range.advance Nat0.Fast.increment 3%nat0_fast_decimal 2%nat0_fast_decimal
@@ -4374,7 +4374,7 @@ Example types_collection_all_computes_range_test_member
   : Range.test.member 5%nat0_fast_decimal types_collection_all_range = true
     /\ Range.test.member 8%nat0_fast_decimal types_collection_all_range = false
     /\ Range.test.member 3%nat0_fast_decimal types_collection_all_range = false
-  := conjoin (Identity.reflexivity _), (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
+  := (Identity.reflexivity _) \conj ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
 
 Example types_collection_all_delivers_range_wf
   : forall (A : Type) (step : A -> A),
@@ -4439,7 +4439,7 @@ Example types_collection_all_computes_range_inclusive_fields
   : Range.Inclusive.inferior types_collection_all_range_inclusive = 2%nat0_fast_decimal
     /\ Range.Inclusive.superior types_collection_all_range_inclusive = 8%nat0_fast_decimal
     /\ Range.Inclusive.stride types_collection_all_range_inclusive = 3%nat_fast_decimal
-  := conjoin (Identity.reflexivity _), (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
+  := (Identity.reflexivity _) \conj ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
 
 Example types_collection_all_computes_range_inclusive_convert_into_list
   : Range.Inclusive.convert.into.list types_collection_all_range_inclusive
@@ -4450,7 +4450,7 @@ Example types_collection_all_computes_range_inclusive_test_member
   : Range.Inclusive.test.member 8%nat0_fast_decimal types_collection_all_range_inclusive = true
     /\ Range.Inclusive.test.member 9%nat0_fast_decimal types_collection_all_range_inclusive
         = false
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_delivers_range_inclusive_conversion_list_membership
   : forall (A : Type) (E : Comparable A) (step : A -> A) (steps : A -> A -> Nat0.Fast)
@@ -4486,7 +4486,7 @@ Example types_collection_all_delivers_range_inclusive_iteration_specification
 Example types_collection_all_computes_list_test_member
   : List.test.member 3%n0 (1%n0 :: 3%n0 :: 5%n0 :: [])%list = true
     /\ List.test.member 4%n0 (1%n0 :: 3%n0 :: 5%n0 :: [])%list = false
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_delivers_list_membership_reflection
   : forall (a : Nat0) (l : List Nat0), Assert (List.test.member a l) <-> Container.Contains a l
@@ -4495,7 +4495,7 @@ Example types_collection_all_delivers_list_membership_reflection
 Example types_collection_all_computes_list_plus_test_member
   : List.Plus.test.member 3%n0 (List.Plus.Cons 1%n0 (List.Plus.One 3%n0)) = true
     /\ List.Plus.test.member 2%n0 (List.Plus.Cons 1%n0 (List.Plus.One 3%n0)) = false
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_delivers_list_plus_membership_reflection
   : forall (a : Nat0) (x : List.Plus Nat0),
@@ -4505,7 +4505,7 @@ Example types_collection_all_delivers_list_plus_membership_reflection
 Example types_collection_all_computes_list_fixed_test_member
   : List.Fixed.test.member Nat0.Zero types_collection_all_delivers_list_fixed = true
     /\ List.Fixed.test.member 1%n0 types_collection_all_delivers_list_fixed = false
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_delivers_list_fixed_membership_reflection
   : forall (n : Nat0) (a : Nat0) (x : List.Fixed n Nat0),
@@ -4525,7 +4525,7 @@ Example types_collection_all_computes_tree_binary_test_member
           5%n0
           (Tree.Binary.Node Tree.Binary.Leaf 8%n0 Tree.Binary.Leaf))
         = false
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_delivers_tree_binary_membership_reflection
   : forall (a : Nat0) (t : Tree.Binary Nat0),
@@ -4543,7 +4543,7 @@ Example types_collection_all_computes_tree_heap_test_member
           (Tree.Heap.Min.push Ordered.less_than_or_equal_to 1%n0
             (Tree.Heap.Min.push Ordered.less_than_or_equal_to 3%n0 Tree.Heap.Leaf)))
         = false
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_delivers_tree_heap_membership_reflection
   : forall (a : Nat0) (h : Tree.Heap Nat0),
@@ -4569,12 +4569,12 @@ Example types_collection_all_computes_graph_directed_edges
 Example types_collection_all_computes_graph_directed_count
   : Graph.Directed.count.vertices types_collection_all_graph_directed = 3%nat0_fast_decimal
     /\ Graph.Directed.count.edges types_collection_all_graph_directed = 3%nat0_fast_decimal
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_computes_graph_directed_test_edge
   : Graph.Directed.test.edge 1%n0 2%n0 types_collection_all_graph_directed = true
     /\ Graph.Directed.test.edge 2%n0 1%n0 types_collection_all_graph_directed = false
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_computes_graph_directed_remove_vertex
   : Graph.Directed.edges (Graph.Directed.remove.vertex 2%n0 types_collection_all_graph_directed)
@@ -4597,7 +4597,7 @@ Example types_collection_all_computes_graph_directed_test_equivalent
 Example types_collection_all_computes_graph_directed_sized
   : Sized.test.empty (Graph.Directed.empty : Graph.Directed Nat0) = true
     /\ Sized.cardinality types_collection_all_graph_directed = 3%nat0_fast_decimal
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_delivers_graph_directed_container
   : forall (v : Nat0) (g : Graph.Directed Nat0),
@@ -4647,12 +4647,12 @@ Example types_collection_all_computes_graph_directed_reachable
     /\ Menge.Sorted.convert.into.list
         (Graph.Directed.reachable 9%n0 types_collection_all_graph_directed)
         = (9%n0 :: [])%list
-  := conjoin (Identity.reflexivity _), (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
+  := (Identity.reflexivity _) \conj ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
 
 Example types_collection_all_computes_graph_directed_test_reachable
   : Graph.Directed.test.reachable 1%n0 3%n0 types_collection_all_graph_directed = true
     /\ Graph.Directed.test.reachable 3%n0 1%n0 types_collection_all_graph_directed = false
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_delivers_graph_directed_reachability_reflection
   : forall (u : Nat0) (v : Nat0) (g : Graph.Directed Nat0),
@@ -4665,14 +4665,14 @@ Example types_collection_all_computes_graph_directed_sort_topological
     /\ Graph.Directed.sort.topological
         (Graph.Directed.insert.edge 3%n0 1%n0 types_collection_all_graph_directed)
         = None
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_computes_graph_directed_test_acyclic
   : Graph.Directed.test.acyclic types_collection_all_graph_directed = true
     /\ Graph.Directed.test.acyclic
         (Graph.Directed.insert.edge 3%n0 1%n0 types_collection_all_graph_directed)
         = false
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_delivers_graph_directed_sorting_topological_soundness
   : forall (g : Graph.Directed Nat0) (l : List Nat0),
@@ -4700,7 +4700,7 @@ Example types_collection_all_computes_graph_directed_path_shortest
   : Graph.Directed.path.shortest 1%n0 3%n0 types_collection_all_graph_directed
     = Some (1%n0 :: 3%n0 :: [])%list
     /\ Graph.Directed.path.shortest 3%n0 1%n0 types_collection_all_graph_directed = None
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_computes_graph_directed_path_longest
   : Graph.Directed.path.longest types_collection_all_graph_directed
@@ -4708,7 +4708,7 @@ Example types_collection_all_computes_graph_directed_path_longest
     /\ Graph.Directed.path.longest
         (Graph.Directed.insert.edge 3%n0 1%n0 types_collection_all_graph_directed)
         = None
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_delivers_graph_directed_distances_soundness
   : forall (u : Nat0) (v : Nat0) (g : Graph.Directed Nat0) (d : Nat0.Fast),

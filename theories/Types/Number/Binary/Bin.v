@@ -759,13 +759,13 @@ Proof.
   -
     intro h.
     match &h with | e | l end.
-    + ipso (disjoin (congru convert.into.integer, &e), _).
-    + ipso (disjoin _, (modus aequans (conversion.order &x &y), &l)).
+    + ipso ((congru convert.into.integer, &e) \disj _).
+    + ipso (_ \disj (modus aequans (conversion.order &x &y), &l)).
   -
     intro h.
     match &h with | e | l end.
-    + ipso (disjoin (conversion.injectivity &e), _).
-    + ipso (disjoin _, (modus aequans (conversion.order &x &y), &l)).
+    + ipso ((conversion.injectivity &e) \disj _).
+    + ipso (_ \disj (modus aequans (conversion.order &x &y), &l)).
 Qed.
 
 End reflexive. (* Bin.Signed.Law.conversion.reflexive *)
@@ -1127,8 +1127,8 @@ Proof.
   match &t : Disjunction with | introduction_left less | introduction_right rest end.
   - disj (modus aequans (conversion.order &x &y), &less), _.
   - match &rest : Disjunction with | introduction_left equal | introduction_right greater end.
-    + ipso (disjoin _, (disjoin (conversion.injectivity &equal), _)).
-    + ipso (disjoin _, (disjoin _, (modus aequans (conversion.order &y &x), &greater))).
+    + ipso (_ \disj ((conversion.injectivity &equal) \disj _)).
+    + ipso (_ \disj (_ \disj (modus aequans (conversion.order &y &x), &greater))).
 Qed.
 
 (* Bin.Signed.Law.order.strict.reflection *)

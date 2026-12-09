@@ -494,7 +494,7 @@ Proof.
   simpl ( _ <= _ ) in |- *.
   match &m with | | m' end.
   - simpl in |- *.
-    ipso (disjoin (refl n), _).
+    ipso ((refl n) \disj _).
   - lemma facto : &n < (+ &m') + &n.
     {
       simpl ( _ < _ ) in |- *.
@@ -611,9 +611,9 @@ Proof.
   match h with | e | lt end.
   - leibniz e in |- *.
     simpl ( _ <= _ ) in |- *.
-    ipso (disjoin (refl (k + n)), _).
+    ipso ((refl (k + n)) \disj _).
   - simpl ( _ <= _ ) in |- *.
-    ipso (disjoin _, (addition.order.strict.monotonicity k m n &lt)).
+    ipso (_ \disj (addition.order.strict.monotonicity k m n &lt)).
 Qed.
 
 (* Nat0.Law.addition.order.cancellation *)
@@ -623,8 +623,8 @@ Proof.
   intros k m n h.
   simpl ( _ <= _ ) in &h |- *.
   match &h with | same | smaller end.
-  - ipso (disjoin (addition.left.cancellation &same), _).
-  - ipso (disjoin _, (addition.order.strict.cancellation &k &m &n &smaller)).
+  - ipso ((addition.left.cancellation &same) \disj _).
+  - ipso (_ \disj (addition.order.strict.cancellation &k &m &n &smaller)).
 Qed.
 
 (* Both sums move up by the two gaps, the gap of [a + b] below [c + d] being their sum. *)
@@ -637,12 +637,12 @@ Proof.
   match &hac with | ac | ac end.
   - match &hbd with | bd | bd end.
     + leibniz &ac, &bd in |- *.
-      ipso (disjoin (refl (&c + &d)), _).
+      ipso ((refl (&c + &d)) \disj _).
     + leibniz &ac in |- *.
-      ipso (disjoin _, (addition.order.strict.monotonicity &c &b &d &bd)).
+      ipso (_ \disj (addition.order.strict.monotonicity &c &b &d &bd)).
   - match &hbd with | bd | bd end.
     + leibniz &bd, (addition.commutativity &a &d), (addition.commutativity &c &d) in |- *.
-      ipso (disjoin _, (addition.order.strict.monotonicity &d &a &c &ac)).
+      ipso (_ \disj (addition.order.strict.monotonicity &d &a &c &ac)).
     + lemma strict : &a + &b < &c + &d.
       {
         simpl ( _ < _ ) in &ac, &bd |- *.
@@ -713,9 +713,9 @@ Theorem integrality
 Proof.
   intros m n e.
   match m with | | m' end.
-  - ipso (disjoin (refl 0), _).
+  - ipso ((refl 0) \disj _).
   - match n with | | n' end; try? [quod est absurdum].
-    ipso (disjoin _, (refl 0)).
+    ipso (_ \disj (refl 0)).
 Qed.
 
 (* Nat0.Law.multiplication.interchange *)
@@ -869,13 +869,13 @@ Proof.
   simpl ( _ <= _ ) in &h |- *.
   match &h with | same | smaller end.
   - leibniz &same in |- *.
-    ipso (disjoin (refl (&k * &n)), _).
+    ipso ((refl (&k * &n)) \disj _).
   - match &k with | | c end.
     + match (multiplication.annihilativity &m) with | zm _ end.
       match (multiplication.annihilativity &n) with | zn _ end.
       leibniz &zm, &zn in |- *.
-      ipso (disjoin (refl 0), _).
-    + ipso (disjoin _, (multiplication.left.order.strict.monotonicity &c &m &n &smaller)).
+      ipso ((refl 0) \disj _).
+    + ipso (_ \disj (multiplication.left.order.strict.monotonicity &c &m &n &smaller)).
 Qed.
 
 (* Nat0.Law.multiplication.left.order.cancellation *)
@@ -885,8 +885,8 @@ Proof.
   intros k m n h l.
   simpl ( _ <= _ ) in &l |- *.
   match &l with | same | less end.
-  - ipso (disjoin (multiplication.left.cancellation &k &m &n &h &same), _).
-  - ipso (disjoin _, (multiplication.left.order.strict.cancellation &k &m &n &less)).
+  - ipso ((multiplication.left.cancellation &k &m &n &h &same) \disj _).
+  - ipso (_ \disj (multiplication.left.order.strict.cancellation &k &m &n &less)).
 Qed.
 
 End order. (* Nat0.Law.multiplication.left.order *)
@@ -944,10 +944,10 @@ Proof.
   simpl ( _ <= _ ) in |- *.
   match &n with | | p end.
   - simpl in |- *.
-    ipso (disjoin (refl 0), _).
+    ipso ((refl 0) \disj _).
   - match &k with | | k' end.
     + simpl in |- *.
-      ipso (disjoin (refl (+ p)), _).
+      ipso ((refl (+ p)) \disj _).
     + lemma facto
       : (+ &p) < (+ Nat.Successor &k') * (+ &p).
       {
@@ -1101,7 +1101,7 @@ Theorem trichotomy
 Proof.
   intros m n.
   match &m with | Zero | Positive p end; match &n with | Zero | Positive q end.
-  - ipso (disjoin _, (disjoin (refl 0), _)).
+  - ipso (_ \disj ((refl 0) \disj _)).
   - lemma facto : 0 < + &q.
     {
       simpl ( _ < _ ) in |- *.
@@ -1115,15 +1115,15 @@ Proof.
       exists &p.
       quod idem est.
     }
-    ipso (disjoin _, (disjoin _, facto)).
+    ipso (_ \disj (_ \disj facto)).
   - match (Nat.Law.order.strict.trichotomy &p &q) : Disjunction with
     | introduction_left less | introduction_right rest
     end.
     + disj (modus aequans (positive.order.embedding &p &q), &less), _.
     + match &rest : Disjunction with | introduction_left same | introduction_right greater end.
       * leibniz &same in |- *.
-        ipso (disjoin _, (disjoin (refl (+ &q)), _)).
-      * ipso (disjoin _, (disjoin _, (modus aequans (positive.order.embedding &q &p), &greater))).
+        ipso (_ \disj ((refl (+ &q)) \disj _)).
+      * ipso (_ \disj (_ \disj (modus aequans (positive.order.embedding &q &p), &greater))).
 Qed.
 
 (* Nat0.Law.order.strict.reflection *)
@@ -1173,7 +1173,7 @@ Proof.
     simpl ( _ <= _ ) in |- *.
     match h with | k e end.
     match k with | | k' end.
-    + ipso (disjoin (addition.right.cancellation e), _).
+    + ipso ((addition.right.cancellation e) \disj _).
     + lemma facto : &m < &n.
       {
         simpl ( _ < _ ) in |- *.
@@ -1258,7 +1258,7 @@ Theorem bottom : forall (n : Nat0), 0 <= n.
 Proof.
   intros n.
   match &n with | | p end.
-  - ipso (disjoin (refl 0), _).
+  - ipso ((refl 0) \disj _).
   - lemma facto : 0 < (+ &p).
     {
       simpl LessThan in |- *.
@@ -2141,8 +2141,7 @@ Proof.
     simpl in |- *.
     leibniz (Nat.Law
               .subtraction
-              .truncation (disjoin
-                            _,
+              .truncation (_ \disj
                             (Nat.Law.addition.order.extensivity m' k))) in |- *.
     quod idem est.
 Qed.
@@ -2200,7 +2199,7 @@ Proof.
     leibniz (Nat.Law
               .subtraction
               .truncation
-                (disjoin _, (Nat.Law.addition.order.extensivity k' n'))) in |- *.
+                (_ \disj (Nat.Law.addition.order.extensivity k' n'))) in |- *.
     quod idem est.
   - simpl in |- *.
     leibniz (Nat.Law
@@ -2231,7 +2230,7 @@ Proof.
     + disj _, &l.
     + match &rest : Disjunction with | introduction_left e | introduction_right l end.
       * disj &e, _.
-      * let proof s := @subtraction.saturating.specification &m &n (disjoin _, &l).
+      * let proof s := @subtraction.saturating.specification &m &n (_ \disj &l).
         leibniz &z in &s.
         leibniz (addition.right.identity &n) in &s.
         ex (order.strict.distinction &l &s) quodlibet.
@@ -2535,7 +2534,7 @@ Proof.
   - match &padded with | same | below' end.
     + leibniz &same in &below.
       disj _, &below.
-    + ipso (disjoin _, (order.strict.transitivity &below &below')).
+    + ipso (_ \disj (order.strict.transitivity &below &below')).
 Qed.
 
 Module strict. (* Nat0.Law.division.quotient.strict *)
@@ -2843,7 +2842,7 @@ Proof.
   }
   match (division.uniqueness &n (&a * &b)%n ((&n /. &a) /. &b)
       ((((&n /. &a) %. &b) * (+ &a)) + (&n %. &a))
-      (conjoin &reconstruction, &bound))
+      (&reconstruction \conj &bound))
     with | quotient _ end.
   ipso &quotient.
 Qed.
@@ -2862,10 +2861,10 @@ Proof.
     intros a b h.
     match &h with | same | smaller end.
     - leibniz &same in |- *.
-      ipso (disjoin (Identity.reflexivity (&b * (+ &d))), _).
+      ipso ((Identity.reflexivity (&b * (+ &d))) \disj _).
     - leibniz (multiplication.commutativity &a (+ &d)), (multiplication.commutativity &b (+ &d))
         in |- *.
-      ipso (disjoin _, (multiplication.left.order.strict.monotonicity &d &a &b &smaller)).
+      ipso (_ \disj (multiplication.left.order.strict.monotonicity &d &a &b &smaller)).
   }
   lemma lowered : forall (a : Nat0) (b : Nat0), a * (+ d) < b * (+ d) -> a < b.
   {
@@ -2875,8 +2874,8 @@ Proof.
     - lemma reversed : b * (+ d) <= a * (+ d).
       {
         match &rest with | same | greater end.
-        - ipso (&raised &b &a (disjoin (symm &same), _)).
-        - ipso (&raised &b &a (disjoin _, &greater)).
+        - ipso (&raised &b &a ((symm &same) \disj _)).
+        - ipso (&raised &b &a (_ \disj &greater)).
       }
       ex (order.strict.irreflexivity (&a * (+ &d))
             (Closure.Reflexive.Law.right.absorption &h &reversed)) quodlibet.
@@ -2937,7 +2936,7 @@ Proof.
       = &n + (+ &d)   per &e.
   }
   match (division.uniqueness (&n + (+ &d)) &d ((&n /. &d) + (+ Nat.One)) (&n %. &d)
-          (conjoin &sum, &lt))
+          (&sum \conj &lt))
     with | quotient _ end.
   ipso &quotient.
 Qed.
@@ -2959,7 +2958,7 @@ Proof.
     quod idem est.
   }
   let proof facto := division.uniqueness (&n + (+ Nat.One)) &d (&n /. &d) ((&n %. &d) + (+ Nat.One))
-    (conjoin &sum, &h).
+    (&sum \conj &h).
   ipso facto.
 Qed.
 
@@ -2996,7 +2995,7 @@ Proof.
     quod idem est.
   }
   let proof facto := division.uniqueness (&n + (+ Nat.One)) &d ((&n /. &d) + (+ Nat.One)) 0
-    (conjoin &sum, &positive).
+    (&sum \conj &positive).
   ipso facto.
 Qed.
 
@@ -3293,7 +3292,7 @@ Proof.
         in |- *.
       quod idem est.
     }
-    match (division.uniqueness (+ &d) &d (+ Nat.One) 0 (conjoin &sum, &positive))
+    match (division.uniqueness (+ &d) &d (+ Nat.One) 0 (&sum \conj &positive))
       with | _ remainder end.
     ipso &remainder.
   }
@@ -3765,7 +3764,7 @@ Proof.
     {
       let proof facto := fuel.exhaustion (&a %. Nat.One) Nat.One
         (division.remainder.boundedness &a Nat.One)
-        (disjoin (refl _), _).
+        ((refl _) \disj _).
       ipso facto.
     }
     leibniz &r in |- *.
@@ -3782,8 +3781,8 @@ Proof.
       leibniz &E in &B.
       let proof facto := fuel.sufficiency &q' &r (+ Nat.Successor &q') (+ &r)
         (fuel.bound (+ &r) (Nat.Successor &q') &q' &B
-          (disjoin (refl _), _))
-        (disjoin (refl _), _).
+          ((refl _) \disj _))
+        ((refl _) \disj _).
       ipso facto.
 Qed.
 
@@ -3976,8 +3975,7 @@ Proof.
   divide et impera.
   - intro h.
     let proof facto
-      := conjoin
-          (divisibility.transitivity &h (gcd.left.divisibility &a &b)),
+      := (divisibility.transitivity &h (gcd.left.divisibility &a &b)) \conj
           (divisibility.transitivity &h (gcd.right.divisibility &a &b)).
     ipso facto.
   - intro h.
@@ -4500,8 +4498,7 @@ Proof.
   divide et impera.
   - intro h.
     let proof facto
-      := conjoin
-          (divisibility.transitivity (lcm.left.divisibility &a &b) &h),
+      := (divisibility.transitivity (lcm.left.divisibility &a &b) &h) \conj
           (divisibility.transitivity (lcm.right.divisibility &a &b) &h).
     ipso facto.
   - intro h.
@@ -4603,7 +4600,7 @@ Proof.
       modus aequans (divisibility.reflection (+ two) n), h |- dv.
       exists Nat.One.
       divide et impera.
-      * ipso (disjoin (refl Nat.One), _).
+      * ipso ((refl Nat.One) \disj _).
       * ipso dv.
     + intro h.
       match h with | e he end.
@@ -4625,7 +4622,7 @@ Proof.
         |- dv.
         exists (Nat.Successor d').
         divide et impera.
-        -- ipso (disjoin (refl (Nat.Successor d')), _).
+        -- ipso ((refl (Nat.Successor d')) \disj _).
         -- ipso dv.
       * simpl in h.
         modus aequans IH, h |- w.
@@ -4634,7 +4631,7 @@ Proof.
         match (Nat.Law.order.discreteness e d') with | _ back end.
         exists e.
         divide et impera.
-        -- ipso (disjoin _, (back bounded)).
+        -- ipso (_ \disj (back bounded)).
         -- ipso dv.
     + intro h.
       match h with | e he end.
@@ -4649,7 +4646,7 @@ Proof.
         match IH with | _ back end.
         lemma rest : trial n d' = true.
         {
-          ipso (back (Exists.introduction e (conjoin (forth below), dv))).
+          ipso (back (Exists.introduction e ((forth below) \conj dv))).
         }
         match (divides (+ (Nat.Successor (Nat.Successor d'))) n) with | | end;
           simpl in |- *.
@@ -4766,7 +4763,7 @@ Proof.
               match (trial.specification (+ (Nat.Successor (Nat.Successor d))) d) with
               | _ back
               end.
-              ipso (back (Exists.introduction e (conjoin (down small), dv))).
+              ipso (back (Exists.introduction e ((down small) \conj dv))).
 Qed.
 
 
@@ -4787,10 +4784,10 @@ Proof.
   match &dv with | k e end.
   match (Ordered.trichotomy (&d * &d) &n) with | small | rest'' end.
   - exists &d.
-    ipso (conjoin &above, (conjoin (disjoin _, &small), (Exists.introduction &k &e))).
+    ipso (&above \conj ((_ \disj &small) \conj (Exists.introduction &k &e))).
   - match &rest'' with | same | big end.
     + exists &d.
-      ipso (conjoin &above, (conjoin (disjoin &same, _), (Exists.introduction &k &e))).
+      ipso (&above \conj ((&same \disj _) \conj (Exists.introduction &k &e))).
     + lemma smaller : k < d.
       {
         match (Ordered.trichotomy &k &d) with | less | rest3 end.
@@ -4798,7 +4795,7 @@ Proof.
         - lemma lower : d <= k.
           {
             match &rest3 with | same' | greater end.
-            - ipso (disjoin (symm &same'), _).
+            - ipso ((symm &same') \disj _).
             - disj _, &greater.
           }
           lemma reached : d * d <= n.
@@ -4829,7 +4826,7 @@ Proof.
         quod idem est.
       * divide et impera.
         { leibniz <- &e, (multiplication.commutativity &d &k) in |- *.
-          let proof facto := multiplication.left.order.monotonicity &k &k &d (disjoin _, &smaller).
+          let proof facto := multiplication.left.order.monotonicity &k &k &d (_ \disj &smaller).
           ipso facto.
         }
         ipso (Exists.introduction &d (trans (multiplication.commutativity &k &d), &e)).
@@ -4877,14 +4874,14 @@ Proof.
           ++
             intros k hk.
             match (divisibility.bound k two hk) with | same | below end.
-            ** ipso (disjoin _, same).
+            ** ipso (_ \disj same).
             **
               match k with | | q end.
               --- simpl Divides in hk.
                   match hk with | j ej end.
                   ex ej quodlibet.
               --- match q with | | e end.
-                  +++ ipso (disjoin (refl (+ Nat.One)), _).
+                  +++ ipso ((refl (+ Nat.One)) \disj _).
                   +++ match (positive.order.embedding
                               (Nat.Successor e)
                               two) with
@@ -4914,13 +4911,13 @@ Proof.
             match (divisibility.bound k (Nat.Successor (Nat.Successor d)) hk) with
             | same | below
             end.
-            **  ipso (disjoin _, same).
+            **  ipso (_ \disj same).
             **  match k with | | q end.
                 --- simpl Divides in hk.
                     match hk with | j ej end.
                     ex ej quodlibet.
                 --- match q with | | e end.
-                    +++ ipso (disjoin (refl (+ Nat.One)), _).
+                    +++ ipso ((refl (+ Nat.One)) \disj _).
                     +++ match (positive.order.embedding
                                 (Nat.Successor e)
                                 (Nat.Successor (Nat.Successor d))) with
@@ -4933,7 +4930,7 @@ Proof.
                         with
                         | _ back
                         end.
-                        let proof hit := back (Exists.introduction e (conjoin (down small), hk)).
+                        let proof hit := back (Exists.introduction e ((down small) \conj hk)).
                         leibniz tried in hit.
                         ex hit quodlibet.
         --
@@ -5010,7 +5007,7 @@ Proof.
           match (compositeness.reflection (+ (Nat.Successor (Nat.Successor d)))) with
           | forth _
           end.
-          ipso (disjoin _, (forth tried)).
+          ipso (_ \disj (forth tried)).
         --
           lemma prime : test.prime (+ (Nat.Successor (Nat.Successor d))) = true.
           {
@@ -5019,7 +5016,7 @@ Proof.
             quod idem est.
           }
           match (primality.reflection (+ (Nat.Successor (Nat.Successor d)))) with | forth _ end.
-          ipso (disjoin (forth &prime), _).
+          ipso ((forth &prime) \disj _).
 Qed.
 
 End primality. (* Nat0.Law.primality *)
@@ -5266,7 +5263,7 @@ Proof.
     match p with | | q end.
     + simpl in |- *.
       simpl ( _ <= _ ) in |- *.
-      ipso (disjoin (refl (+ Nat.One)), _).
+      ipso ((refl (+ Nat.One)) \disj _).
     + simpl in |- *.
       let proof facto := addition.right.order.extensivity
         (\pi_1 (fibonacci_pair q))
@@ -5655,7 +5652,7 @@ Proof.
       quod idem est.
     }
     let proof facto
-      := division.uniqueness (append.bit true &n) two &n (+ Nat.One) (conjoin &sum, &below).
+      := division.uniqueness (append.bit true &n) two &n (+ Nat.One) (&sum \conj &below).
     ipso facto.
   -
     lemma sum : &n * (+ two) + 0 = append.bit false &n.
@@ -5665,7 +5662,7 @@ Proof.
     }
     let proof facto
       := division.uniqueness (append.bit false &n) two &n 0
-          (conjoin &sum, (addition.right.order.positivity 0 two)).
+          (&sum \conj (addition.right.order.positivity 0 two)).
     ipso facto.
 Qed.
 
@@ -5734,7 +5731,7 @@ Proof.
     }
     match (division.uniqueness (&n * (+ (two ^ &k')%n))
       (two ^ &k')%n &n 0
-      (conjoin &sum, (addition.right.order.positivity 0 (two ^ &k')%n)))
+      (&sum \conj (addition.right.order.positivity 0 (two ^ &k')%n)))
     with | quotient _ end.
     ipso &quotient.
 Qed.
@@ -6138,7 +6135,7 @@ Proof.
     ex (addition.right.identity.absence (&m + &m) Nat.One &e) quodlibet.
   - simpl append.bit in &e.
     match (addition.conicality &m &m &e) with | z _ end.
-    ipso (conjoin (Identity.reflexivity false), &z).
+    ipso ((Identity.reflexivity false) \conj &z).
 Qed.
 
 End fuel. (* Nat0.Law.appending.fuel *)
@@ -6431,7 +6428,7 @@ Theorem annihilativity
 Proof.
   intro n.
   let proof facto
-    := conjoin (bitwise_left_zero Bool.and false &n),
+    := (bitwise_left_zero Bool.and false &n) \conj
         (combination.bitwise.right.zero Bool.and false bitwise_and_left bitwise_and_right &n).
   ipso facto.
 Qed.
@@ -6572,7 +6569,7 @@ Proof.
     ipso (boundedness &b (&h %. &d) (+ &d) (division.remainder.boundedness &h &d)).
   }
   let proof u := division.uniqueness (append.bit &b &h) (two * &d)%n
-                   (&h /. &d) (append.bit &b (&h %. &d)) (conjoin &sum, &bound).
+                   (&h /. &d) (append.bit &b (&h %. &d)) (&sum \conj &bound).
   match &u with | _ r end.
   ipso &r.
 Qed.
@@ -6588,7 +6585,7 @@ Proof.
     quod idem est.
   }
   let proof u := division.uniqueness &h Nat.One &h 0
-                   (conjoin &sum, (incrementation.order.positivity 0)).
+                   (&sum \conj (incrementation.order.positivity 0)).
   match &u with | _ r end.
   ipso &r.
 Qed.
@@ -6715,7 +6712,7 @@ Theorem identity
 Proof.
   intro n.
   let proof facto
-    := conjoin (bitwise_left_zero Bool.or true &n),
+    := (bitwise_left_zero Bool.or true &n) \conj
         (combination.bitwise.right.zero Bool.or true bitwise_or_left bitwise_or_right &n).
   ipso facto.
 Qed.
@@ -6759,7 +6756,7 @@ Theorem identity
 Proof.
   intro n.
   let proof facto
-    := conjoin (bitwise_left_zero Bool.xor true &n),
+    := (bitwise_left_zero Bool.xor true &n) \conj
         (combination.bitwise.right.zero Bool.xor true bitwise_xor_left bitwise_xor_right &n).
   ipso facto.
 Qed.

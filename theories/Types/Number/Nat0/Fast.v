@@ -1117,7 +1117,7 @@ Proof.
     simpl in |- *.
     let proof le
       : (Nat.Fast.convert.into.nat &p <= Nat.Fast.convert.into.nat &q)%n
-      := disjoin _, &h.
+      := _ \disj &h.
     leibniz (Nat.Law.subtraction.truncation &le) in |- *.
     quod idem est.
   -
@@ -1125,7 +1125,7 @@ Proof.
     simpl in |- *.
     let proof le
       : (Nat.Fast.convert.into.nat &p <= Nat.Fast.convert.into.nat &q)%n
-      := disjoin &h, _.
+      := &h \disj _.
     leibniz (Nat.Law.subtraction.truncation &le) in |- *.
     quod idem est.
   -
@@ -1197,13 +1197,13 @@ Proof.
   -
     intro h.
     match &h with | e | l end.
-    + ipso (disjoin (congru convert.into.nat0, &e), _).
-    + ipso (disjoin _, (modus aequans (conversion.order &m &n), &l)).
+    + ipso ((congru convert.into.nat0, &e) \disj _).
+    + ipso (_ \disj (modus aequans (conversion.order &m &n), &l)).
   -
     intro h.
     match &h with | e | l end.
-    + ipso (disjoin (conversion.injectivity &e), _).
-    + ipso (disjoin _, (modus aequans (conversion.order &m &n), &l)).
+    + ipso ((conversion.injectivity &e) \disj _).
+    + ipso (_ \disj (modus aequans (conversion.order &m &n), &l)).
 Qed.
 
 End reflexive. (* Nat0.Fast.Law.conversion.reflexive *)
@@ -2009,7 +2009,7 @@ Proof.
         leibniz &same in |- *.
         disj _, &step.
       -
-        ipso (disjoin _, (Nat0.Law.order.strict.transitivity &less &step)).
+        ipso (_ \disj (Nat0.Law.order.strict.transitivity &less &step)).
     }
     lemma same : Euclid.with'.fuel (&f :: 0)%nat_fast &a &b = Euclid.with'.fuel (&f :: 1)%nat_fast &a &b.
     {
@@ -2403,9 +2403,9 @@ Proof.
       mutatis mutandis in &c;
       leibniz <- (&magnitude &q) in &c.
     - let proof below := modus aequans (Ordered.reflection _ _), &c.
-      ipso (disjoin (conjoin &below, (refl false)), _).
+      ipso ((&below \conj (refl false)) \disj _).
     - let proof above := modus aequans (Ordered.Law.order.strict.refutation _ _), &c.
-      ipso (disjoin _, (conjoin &above, (refl &y))).
+      ipso (_ \disj (&above \conj (refl &y))).
   }
   lemma raising
     : forall (a : Nat0) (b : Nat0) (c : Nat0),
@@ -2423,7 +2423,7 @@ Proof.
     match &rest with | high rest' end.
     exists &d.
     let proof facto
-      := conjoin &low, (conjoin (Closure.Reflexive.Law.right.absorption &high &bc), &rest').
+      := &low \conj ((Closure.Reflexive.Law.right.absorption &high &bc) \conj &rest').
     ipso facto.
   }
   lemma lowering
@@ -2440,7 +2440,7 @@ Proof.
     match &r with | d hd end.
     match &hd with | low rest end.
     exists &d.
-    ipso (conjoin (Closure.Reflexive.Law.transitivity &a &b &d &ab &low), &rest).
+    ipso ((Closure.Reflexive.Law.transitivity &a &b &d &ab &low) \conj &rest).
   }
   lemma splitting
     : forall (a : Nat0) (b : Nat0) (c : Nat0),
@@ -2460,15 +2460,15 @@ Proof.
     match &rest with | high rest' end.
     match (Ordered.trichotomy &d &b) with | below | rest'' end.
     -
-      ipso (disjoin (Exists.introduction &d (conjoin &low, (conjoin &below, &rest'))), _).
+      ipso ((Exists.introduction &d (&low \conj (&below \conj &rest'))) \disj _).
     -
       match &rest'' with | same | above end.
       +
-        ipso (disjoin _,
-          (Exists.introduction &d (conjoin (disjoin (symm &same), _), (conjoin &high, &rest')))).
+        ipso (_ \disj
+          (Exists.introduction &d (((symm &same) \disj _) \conj (&high \conj &rest')))).
       +
-        ipso (disjoin _,
-          (Exists.introduction &d (conjoin (disjoin _, &above), (conjoin &high, &rest')))).
+        ipso (_ \disj
+          (Exists.introduction &d ((_ \disj &above) \conj (&high \conj &rest')))).
   }
   lemma extension : forall (a : Nat0) (b : Nat0), (a <= a + b)%n0.
   {
@@ -2558,8 +2558,8 @@ Proof.
           mutatis mutandis in &m.
           modus aequans (Nat0.Law.divisibility.remainder _ _), &m |- dv.
           leibniz <- (&magnitude &q) in &dv.
-          ipso (conjoin (disjoin (refl (convert.into.nat0 (+ &q))), _),
-            (conjoin &step, (conjoin &reached, &dv))).
+          ipso (((refl (convert.into.nat0 (+ &q))) \disj _) \conj
+            (&step \conj (&reached \conj &dv))).
         *
           intro h.
           quod idem est.
@@ -2853,7 +2853,7 @@ Proof.
           lemma within : (&d <= convert.into.nat0 (+ &p))%n0.
           {
             let proof scaled
-              := Nat0.Law.multiplication.left.order.monotonicity &d _ _ (disjoin _, &big).
+              := Nat0.Law.multiplication.left.order.monotonicity &d _ _ (_ \disj &big).
             leibniz (Nat0.Law.multiplication.right.identity &d) in &scaled.
             ipso (Closure.Reflexive.Law.transitivity _ _ _ &scaled &small).
           }
@@ -2868,9 +2868,9 @@ Proof.
           let proof hit
             := modus aequans &s,
               (Exists.introduction &d
-                (conjoin &low,
-                  (conjoin (Closure.Reflexive.Law.left.absorption &within &ahead),
-                    (conjoin &small, &dv)))).
+                (&low \conj
+                  ((Closure.Reflexive.Law.left.absorption &within &ahead) \conj
+                    (&small \conj &dv)))).
           ex &hit quodlibet.
       }
       modus aequans (Nat0.Law.primality.reflection _), &prime |- e.
@@ -3085,10 +3085,10 @@ Proof.
   intros m n e.
   match m with | | p end.
   -
-    ipso (disjoin (refl 0), _).
+    ipso ((refl 0) \disj _).
   -
     match n with | | q end; try? [quod est absurdum].
-    ipso (disjoin _, (refl 0)).
+    ipso (_ \disj (refl 0)).
 Qed.
 
 Module distributivity. (* Nat0.Fast.Law.multiplication.distributivity *)
@@ -3189,8 +3189,8 @@ Proof.
   match &t : Disjunction with | introduction_left less | introduction_right rest end.
   - disj (modus aequans (conversion.order &m &n), &less), _.
   - match &rest : Disjunction with | introduction_left equal | introduction_right greater end.
-    + ipso (disjoin _, (disjoin (conversion.injectivity &equal), _)).
-    + ipso (disjoin _, (disjoin _, (modus aequans (conversion.order &n &m), &greater))).
+    + ipso (_ \disj ((conversion.injectivity &equal) \disj _)).
+    + ipso (_ \disj (_ \disj (modus aequans (conversion.order &n &m), &greater))).
 Qed.
 
 (* Nat0.Fast.Law.order.strict.reflection *)
@@ -3601,7 +3601,7 @@ Proof.
           := &e.
         match (Product.Law.introduction.injectivity &e) with | qe re end.
         leibniz <- &qe, <- &re in |- *.
-        ipso (conjoin (refl _), (radication.square.order_bottom _)).
+        ipso ((refl _) \conj (radication.square.order_bottom _)).
       + divide et impera.
         * intros q rho e.
           let proof e
@@ -3615,14 +3615,14 @@ Proof.
             exists Nat.Fast.Unity.
             quod idem est.
           }
-          ipso (conjoin (refl _), (Closure.Reflexive.Law.inclusion _ _ &less)).
+          ipso ((refl _) \conj (Closure.Reflexive.Law.inclusion _ _ &less)).
         * intros q rho e.
           let proof e
             : ((+ Nat.Fast.Unity) \product (+ 10%nat_fast)) = (&q \product &rho)
             := &e.
           match (Product.Law.introduction.injectivity &e) with | qe re end.
           leibniz <- &qe, <- &re in |- *.
-          ipso (conjoin (refl _), (Closure.Reflexive.Law.reflexivity _)).
+          ipso ((refl _) \conj (Closure.Reflexive.Law.reflexivity _)).
     - match &IH with | s rest end.
       match &rest with | s0 _ end.
       divide et impera.
@@ -3745,7 +3745,7 @@ Proof.
         := &e.
       match (Product.Law.introduction.injectivity &e) with | qe re end.
       leibniz <- &qe, <- &re in |- *.
-      ipso (conjoin (refl _), (radication.square.order_bottom _)).
+      ipso ((refl _) \conj (radication.square.order_bottom _)).
     - ipso (radication.square.nat.fast.specification &p &q &rho &e).
   }
   match &specified with | h hr end.

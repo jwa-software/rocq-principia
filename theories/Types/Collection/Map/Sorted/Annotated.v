@@ -490,7 +490,7 @@ Proof.
             (membership.insertion &u (&h (\pi_1 &p))
               (&plus (annotation &zero (&h (\pi_1 &p)) acc)
                 (&g (\pi_1 &p) (\pi_2 &p)))
-              acc (disjoin _, &c)).
+              acc (_ \disj &c)).
       ipso facto.
   }
   lemma added
@@ -527,7 +527,7 @@ Proof.
               (membership.insertion &u (&h (\pi_1 &q))
                 (&plus (annotation &zero (&h (\pi_1 &q)) acc)
                   (&g (\pi_1 &q) (\pi_2 &q)))
-                acc (disjoin (Identity.symmetry &e), _)).
+                acc ((Identity.symmetry &e) \disj _)).
         ipso facto.
       + lemma w'
           : forsome (p0 : Product &K &V), (p0 \in &l')%list /\ &h (\pi_1 p0) = &u.
@@ -561,7 +561,7 @@ Proof.
   match &h with | c1 | c2 end.
   - let proof facto
       := membership.accumulation &plus &zero (fun (j : &K) . j) (fun (_ : &K) (a : &A) . a)
-          &m2 &m1 &k (disjoin &c1, _).
+          &m2 &m1 &k (&c1 \disj _).
     ipso facto.
   - simpl Map.Sorted.test.member in &c2.
     match (Map.Sorted.find &k &m2) with | | v end |- f; try? [quod est absurdum].
@@ -572,11 +572,11 @@ Proof.
           /\ (fun (j : &K) . j) (\pi_1 p) = &k.
     {
       exists (&k \product &v).
-      ipso (conjoin &cp, (Identity.reflexivity &k)).
+      ipso (&cp \conj (Identity.reflexivity &k)).
     }
     let proof facto
       := membership.accumulation &plus &zero (fun (j : &K) . j) (fun (_ : &K) (a : &A) . a)
-          &m2 &m1 &k (disjoin _, &w).
+          &m2 &m1 &k (_ \disj &w).
     ipso facto.
 Qed.
 
@@ -852,7 +852,7 @@ Proof.
       {
         quod est absurdum.
       }
-      let proof v0 := &h3 &k2 &v2 (disjoin (refl _), _) &none.
+      let proof v0 := &h3 &k2 &v2 ((refl _) \disj _) &none.
       leibniz &v0 in |- *.
       leibniz (accumulation.dropping &f (&k2 \product &zeroV) &l2' (&z &k2)) in |- *.
       match &s2 with | _ s2' end.
@@ -879,7 +879,7 @@ Proof.
             v = &zeroV.
       {
         intros k v cb n.
-        ipso (&h3 k v (disjoin _, &cb) &n).
+        ipso (&h3 k v (_ \disj &cb) &n).
       }
       ipso (&IH2 &z &s1 &s2' &h1' &h2' &h3').
   - intro l2.
@@ -892,7 +892,7 @@ Proof.
       {
         quod est absurdum.
       }
-      let proof v0 := &h2 &k1 &v1 (disjoin (refl _), _) &none.
+      let proof v0 := &h2 &k1 &v1 ((refl _) \disj _) &none.
       leibniz &v0 in |- *.
       leibniz (accumulation.dropping &f (&k1 \product &zeroV) &l1' (&z &k1)) in |- *.
       match &s1 with | _ s1' end.
@@ -911,7 +911,7 @@ Proof.
             v = &zeroV.
       {
         intros k v ca n.
-        ipso (&h2 k v (disjoin _, &ca) &n).
+        ipso (&h2 k v (_ \disj &ca) &n).
       }
       lemma h3'
         : forall (k : &K) (v : &V),
@@ -932,7 +932,7 @@ Proof.
       * let proof below := modus aequans (Ordered.Law.comparison.strict.specification &k1 &k2), &c.
         let proof miss
           := accumulation.absence &k1 (&k2 \product &v2) &l2' &s2 &below.
-        let proof v0 := &h2 &k1 &v1 (disjoin (refl _), _) &miss.
+        let proof v0 := &h2 &k1 &v1 ((refl _) \disj _) &miss.
         leibniz &v0 in |- *.
         leibniz (accumulation.dropping &f (&k1 \product &zeroV) &l1' (&z &k1)) in |- *.
         lemma h1'
@@ -942,7 +942,7 @@ Proof.
               a = b.
         {
           intros k a b ca cb.
-          ipso (&h1 k a b (disjoin _, &ca) &cb).
+          ipso (&h1 k a b (_ \disj &ca) &cb).
         }
         lemma h2'
           : forall (k : &K) (v : &V),
@@ -953,7 +953,7 @@ Proof.
               v = &zeroV.
         {
           intros k v ca n.
-          ipso (&h2 k v (disjoin _, &ca) &n).
+          ipso (&h2 k v (_ \disj &ca) &n).
         }
         lemma h3'
           : forall (k : &K) (v : &V),
@@ -982,7 +982,7 @@ Proof.
         ipso facto.
       * let proof same := modus aequans (Ordered.Law.comparison.equality.specification &k1 &k2), &c.
         leibniz <- &same in &s2, &h1, &h2, &h3 |- *.
-        let proof vv := &h1 &k1 &v1 &v2 (disjoin (refl _), _) (disjoin (refl _), _).
+        let proof vv := &h1 &k1 &v1 &v2 ((refl _) \disj _) ((refl _) \disj _).
         leibniz <- &vv in &s2, &h1, &h2, &h3 |- *.
         lemma step1
           : List.summation &plus &zero &f ((&k1 \product &v1) :: &l1')%list
@@ -1003,7 +1003,7 @@ Proof.
               ((k \product b) \in &l2')%list -> a = b.
         {
           intros k a b ca cb.
-          ipso (&h1 k a b (disjoin _, &ca) (disjoin _, &cb)).
+          ipso (&h1 k a b (_ \disj &ca) (_ \disj &cb)).
         }
         lemma h2'
           : forall (k : &K) (v : &V),
@@ -1028,7 +1028,7 @@ Proof.
               ex (Ordered.irreflexivity &k1 &above) quodlibet.
             - ex (&n &w &later) quodlibet.
           }
-          ipso (&h2 k v (disjoin _, &ca) &n').
+          ipso (&h2 k v (_ \disj &ca) &n').
         }
         lemma h3'
           : forall (k : &K) (v : &V),
@@ -1053,7 +1053,7 @@ Proof.
               ex (Ordered.irreflexivity &k1 &above) quodlibet.
             - ex (&n &w &later) quodlibet.
           }
-          ipso (&h3 k v (disjoin _, &cb) &n').
+          ipso (&h3 k v (_ \disj &cb) &n').
         }
         leibniz (&IH1 &l2' &z &s1' &s2' &h1' &h2' &h3') in |- *.
         quod idem est.
@@ -1061,7 +1061,7 @@ Proof.
           := modus aequans (Ordered.Law.comparison.strict.transposition.specification &k1 &k2), &c.
         let proof miss
           := accumulation.absence &k2 (&k1 \product &v1) &l1' &s1 &above.
-        let proof v0 := &h3 &k2 &v2 (disjoin (refl _), _) &miss.
+        let proof v0 := &h3 &k2 &v2 ((refl _) \disj _) &miss.
         leibniz &v0 in |- *.
         leibniz (accumulation.dropping &f (&k2 \product &zeroV) &l2' (&z &k2)) in |- *.
         lemma h1'
@@ -1070,7 +1070,7 @@ Proof.
               ((k \product b) \in &l2')%list -> a = b.
         {
           intros k a b ca cb.
-          ipso (&h1 k a b &ca (disjoin _, &cb)).
+          ipso (&h1 k a b &ca (_ \disj &cb)).
         }
         lemma h2'
           : forall (k : &K) (v : &V),
@@ -1103,7 +1103,7 @@ Proof.
               v = &zeroV.
         {
           intros k v cb n.
-          ipso (&h3 k v (disjoin _, &cb) &n).
+          ipso (&h3 k v (_ \disj &cb) &n).
         }
         ipso (&IH2 &z &s1 &s2' &h1' &h2' &h3').
 Qed.
@@ -1164,14 +1164,14 @@ Proof.
       ipso I.
     - intro h.
       match &h with | hy hl end.
-      ipso (conjoin &hy, (&IH &hl)).
+      ipso (&hy \conj (&IH &hl)).
   }
   match &L with | | x L' by IH end per List.induction.
   - intro s.
     ipso I.
   - intro s.
     match &s with | hx sL' end.
-    ipso (conjoin (&all &x &L' &hx), (&IH &sL')).
+    ipso ((&all &x &L' &hx) \conj (&IH &sL')).
 Qed.
 
 (* Coinciding maps have one sum over their lists of pairs under an [f] that sends
@@ -1326,7 +1326,7 @@ Proof.
   intros K E lt O A plus zero m1 m2 k c.
   let proof facto
     := modus aequans (Map.Sorted.Law.keys.membership &k (add &plus &zero &m1 &m2)),
-        (membership.addition &plus &zero &m1 &m2 &k (disjoin &c, _)).
+        (membership.addition &plus &zero &m1 &m2 &k (&c \disj _)).
   ipso facto.
 Qed.
 
@@ -1342,7 +1342,7 @@ Proof.
   intros K E lt O A plus zero m1 m2 k c.
   let proof facto
     := modus aequans (Map.Sorted.Law.keys.membership &k (add &plus &zero &m1 &m2)),
-        (membership.addition &plus &zero &m1 &m2 &k (disjoin _, &c)).
+        (membership.addition &plus &zero &m1 &m2 &k (_ \disj &c)).
   ipso facto.
 Qed.
 
@@ -1682,7 +1682,7 @@ Proof.
       := modus aequans
           (Map.Sorted.Law.keys.membership k
             (Map.Sorted.insert &u (&plus (annotation &zero &u &acc) &w) &acc)),
-          (membership.insertion k &u (&plus (annotation &zero &u &acc) &w) &acc (disjoin _, &c)).
+          (membership.insertion k &u (&plus (annotation &zero &u &acc) &w) &acc (_ \disj &c)).
     ipso facto.
   }
   lemma inu
@@ -1694,7 +1694,7 @@ Proof.
           (Map.Sorted.Law.keys.membership &u
             (Map.Sorted.insert &u (&plus (annotation &zero &u &acc) &w) &acc)),
           (membership.insertion &u &u (&plus (annotation &zero &u &acc) &w) &acc
-            (disjoin (Identity.reflexivity &u), _)).
+            ((Identity.reflexivity &u) \disj _)).
     ipso facto.
   }
   lemma point
@@ -2405,7 +2405,7 @@ Proof.
     intro k.
     match (&h k) with | e | z end.
     - leibniz &e in |- *.
-      ipso (disjoin (refl _), _).
+      ipso ((refl _) \disj _).
     - disj _, &z.
   }
   leibniz
@@ -2505,7 +2505,7 @@ Proof.
     - match (Comparable.equal_to &k (&g &u)) with | true | false end |- d.
       + let proof ek := modus aequans (Comparable.reflection &k (&g &u)), &d.
         leibniz &ek in |- *.
-        ipso (disjoin (refl _), _).
+        ipso ((refl _) \disj _).
       + match (Comparable.equal_to (&h &k) &u) with | true | false end |- d'.
         * let proof hk := modus aequans (Comparable.reflection (&h &k) &u), &d'.
           leibniz &hk in &e.
@@ -2513,7 +2513,7 @@ Proof.
           let proof t := &back (Identity.symmetry &e).
           leibniz &d in &t.
           ex &t quodlibet.
-        * ipso (disjoin (refl _), _).
+        * ipso ((refl _) \disj _).
     - disj _, &z.
   }
   lemma moved
@@ -2958,7 +2958,7 @@ Proof.
               = true.
       {
         let proof facto
-          := conjoin (modus aequans (Map.Sorted.Law.conversion.retrieval &k &v &m), &g), &t.
+          := (modus aequans (Map.Sorted.Law.conversion.retrieval &k &v &m), &g) \conj &t.
         ipso facto.
       }
       ipso (modus aequans &f, &both).
@@ -2981,7 +2981,7 @@ Proof.
         (Map.Sorted.convert.into.list &m) (Map.Sorted.Law.conversion.order &m).
   let proof c
     := modus aequans (normalization.membership &zero &m &k (annotation &zero &k &m)),
-        (conjoin (Identity.reflexivity (annotation &zero &k &m)), &t).
+        ((Identity.reflexivity (annotation &zero &k &m)) \conj &t).
   let proof facto
     := Map.Sorted.Law.insertion.iteration.presence
         &k (annotation &zero &k &m) Map.Sorted.empty
@@ -3090,11 +3090,11 @@ Proof.
     - intro c.
       match (modus aequans &r1, &c) with | a t end.
       leibniz (&h &k) in &a.
-      ipso (modus aequans &r2, (conjoin &a, &t)).
+      ipso (modus aequans &r2, (&a \conj &t)).
     - intro c.
       match (modus aequans &r2, &c) with | a t end.
       leibniz <- (&h &k) in &a.
-      ipso (modus aequans &r1, (conjoin &a, &t)).
+      ipso (modus aequans &r1, (&a \conj &t)).
   }
   lemma irreflexive
     : forall (p : Product &K &A), Ordered.less_than (\pi_1 p) (\pi_1 p) = false.
@@ -3103,7 +3103,7 @@ Proof.
     lemma le : Closure.Reflexive &lt (\pi_1 p) (\pi_1 p).
     {
       simpl Closure.Reflexive in |- *.
-      ipso (disjoin (Identity.reflexivity (\pi_1 p)), _).
+      ipso ((Identity.reflexivity (\pi_1 p)) \disj _).
     }
     let proof facto
       := modus aequans

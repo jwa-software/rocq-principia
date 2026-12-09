@@ -17,7 +17,7 @@ Example types_derived_all_delivers_power_specialization
 
 Example types_derived_all_computes_support
   : Support.test 0%n0 5%n0 = true /\ Support.indicator 0%n0 1%n0 5%n0 = 1%n0
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_derived_all_delivers_support_homomorphism
   : forall (A : Type) (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A)

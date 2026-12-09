@@ -452,7 +452,7 @@ Proof.
   {
     intros v h.
     match (Bool.Law.dichotomy (Menge.Sorted.test.member &v &s)) with | t | f end.
-    - let proof m := modus aequans (Menge.Sorted.Law.insertion.membership &x &v &s), (disjoin _, &t).
+    - let proof m := modus aequans (Menge.Sorted.Law.insertion.membership &x &v &s), (_ \disj &t).
       leibniz &m in &h.
       ex &h quodlibet.
     - leibniz &f in |- *.
@@ -488,7 +488,7 @@ Proof.
       lemma px' : Bool.negate (Menge.Sorted.test.member &x (Menge.Sorted.insert &x &s)) = false.
       {
         leibniz
-          (modus aequans (Menge.Sorted.Law.insertion.membership &x &x &s), (disjoin (refl &x), _))
+          (modus aequans (Menge.Sorted.Law.insertion.membership &x &x &s), ((refl &x) \disj _))
           in |- *.
         quod idem est.
       }
@@ -1362,7 +1362,7 @@ Proof.
     : Contains &y &g
     := &valid &x &y &h.
   simpl Contains in |- *.
-  ipso (modus aequans (insertion.vertex.membership &v &y &g), (disjoin _, &inside)).
+  ipso (modus aequans (insertion.vertex.membership &v &y &g), (_ \disj &inside)).
 Qed.
 
 End vertex. (* Graph.Directed.Law.insertion.vertex *)
@@ -1427,13 +1427,13 @@ Proof.
     + intro h.
       modus aequans &m, &h |- d.
       match &d with | ye | found end.
-      * ipso (disjoin (conjoin (refl &u), &ye), _).
+      * ipso (((refl &u) \conj &ye) \disj _).
       * disj _, &found.
     + intro h.
       match &h with | both | found end.
       * match &both with | _ ye end.
-        ipso (modus aequans &m, (disjoin &ye, _)).
-      * ipso (modus aequans &m, (disjoin _, &found)).
+        ipso (modus aequans &m, (&ye \disj _)).
+      * ipso (modus aequans &m, (_ \disj &found)).
   - let proof different := modus aequans (Comparable.Law.equality.refutation &x &u), &n.
     leibniz
       (&there &x &u (Menge.Sorted.insert &v (successors &u (insert.vertex &v &g)))
@@ -1462,11 +1462,11 @@ Proof.
   simpl Contains in |- *.
   match &d with | both | found end.
   - match &both with | _ ye end.
-    ipso (modus aequans (insertion.edge.membership &u &v &y &g), (disjoin _, (disjoin &ye, _))).
+    ipso (modus aequans (insertion.edge.membership &u &v &y &g), (_ \disj (&ye \disj _))).
   - let proof inside
       : Contains &y &g
       := &valid &x &y &found.
-    ipso (modus aequans (insertion.edge.membership &u &v &y &g), (disjoin _, (disjoin _, &inside))).
+    ipso (modus aequans (insertion.edge.membership &u &v &y &g), (_ \disj (_ \disj &inside))).
 Qed.
 
 End edge. (* Graph.Directed.Law.insertion.edge *)
@@ -1528,11 +1528,11 @@ Proof.
       * intro h.
         modus aequans &r, &h |- p.
         match &p with | found yv end.
-        ipso (conjoin &found, (conjoin &different, &yv)).
+        ipso (&found \conj (&different \conj &yv)).
       * intro h.
         match &h with | found rest end.
         match &rest with | _ yv end.
-        ipso (modus aequans &r, (conjoin &found, &yv)).
+        ipso (modus aequans &r, (&found \conj &yv)).
 Qed.
 
 (* Graph.Directed.Law.removal.vertex.validity *)
@@ -1550,7 +1550,7 @@ Proof.
     : Contains &y &g
     := &valid &x &y &found.
   simpl Contains in |- *.
-  ipso (modus aequans (removal.vertex.membership &v &y &g), (conjoin &inside, &yv)).
+  ipso (modus aequans (removal.vertex.membership &v &y &g), (&inside \conj &yv)).
 Qed.
 
 End vertex. (* Graph.Directed.Law.removal.vertex *)
@@ -1652,9 +1652,9 @@ Proof.
         {
           simpl (~ _) in |- *.
           intro ye.
-          ex (&other (conjoin (refl &u), &ye)) quodlibet.
+          ex (&other ((refl &u) \conj &ye)) quodlibet.
         }
-        ipso (modus aequans &r, (conjoin &found, &yv)).
+        ipso (modus aequans &r, (&found \conj &yv)).
     + let proof different := modus aequans (Comparable.Law.equality.refutation &x &u), &n.
       leibniz (&there &x &u (Menge.Sorted.remove &v &s) &g &different) in |- *.
       divide et impera.
@@ -1740,7 +1740,7 @@ Proof.
     let proof mapped
       := List.Law.mapping.preservation.membership (Product.introduction &u) &v
           (Menge.Sorted.convert.into.list (successors &u &g)) &inside.
-    ipso (modus aequans &b, (Exists.introduction &u (conjoin &listed, &mapped))).
+    ipso (modus aequans &b, (Exists.introduction &u (&listed \conj &mapped))).
   - intro h.
     modus aequans &b, &h |- w.
     match &w with | w' c end.
@@ -1807,7 +1807,7 @@ Proof.
       lemma first : &b \in (&b :: &l)%list.
       {
         simpl Container.Contains, List.List_container, List.Contains in |- *.
-        ipso (disjoin (refl &b), _).
+        ipso ((refl &b) \disj _).
       }
       modus aequans (&listed &b), &first |- m.
       leibniz (&h &b) in &m.
@@ -1862,13 +1862,13 @@ Proof.
       + intro h.
         modus aequans &step, &h |- d.
         match &d with | later | edge end.
-        * ipso (disjoin (disjoin _, &later), _).
+        * ipso ((_ \disj &later) \disj _).
         * modus aequans &added, &edge |- d'.
           match &d' with | both | old end.
           --
             match &both with | xa yc end.
             leibniz &xa, &yc in |- *.
-            ipso (disjoin (disjoin (refl _), _), _).
+            ipso (((refl _) \disj _) \disj _).
           -- disj _, &old.
       + intro h.
         match &h with | front | old end.
@@ -1877,9 +1877,9 @@ Proof.
             match (Product.Law.introduction.injectivity &e) with | xa yc end.
             ipso
               (modus aequans &step,
-                (disjoin _, (modus aequans &added, (disjoin (conjoin &xa, &yc), _)))).
-          -- ipso (modus aequans &step, (disjoin &later, _)).
-        * ipso (modus aequans &step, (disjoin _, (modus aequans &added, (disjoin _, &old)))).
+                (_ \disj (modus aequans &added, ((&xa \conj &yc) \disj _)))).
+          -- ipso (modus aequans &step, (&later \disj _)).
+        * ipso (modus aequans &step, (_ \disj (modus aequans &added, (_ \disj &old)))).
   }
   simpl convert.from.list in |- *.
   let proof f := &folded &l empty.
@@ -1891,7 +1891,7 @@ Proof.
     + ipso &inside.
     + ex &z quodlibet.
   - intro h.
-    ipso (modus aequans &f, (disjoin &h, _)).
+    ipso (modus aequans &f, (&h \disj _)).
 Qed.
 
 (* Graph.Directed.Law.conversion.list.validity *)
@@ -2025,7 +2025,7 @@ Proof.
         lemma inw : &w \in (&w :: &l')%list.
         {
           simpl Container.Contains, List.List_container, List.Contains in |- *.
-          ipso (disjoin (refl &w), _).
+          ipso ((refl &w) \disj _).
         }
         lemma rest : forall (u : &K), u \in &l' -> &p u = true.
         {
@@ -2040,7 +2040,7 @@ Proof.
         }
         ipso
           (modus aequans &step,
-            (conjoin (modus aequans &split, (conjoin &ha, (&all &w &inw))), &rest)).
+            ((modus aequans &split, (&ha \conj (&all &w &inw))) \conj &rest)).
   }
   lemma bools : forall (b1 : Bool) (b2 : Bool), (b1 = true <-> b2 = true) -> b1 = b2.
   {
@@ -2120,7 +2120,7 @@ Proof.
         lemma le : Closure.Reflexive &lt &a &a.
         {
           simpl Closure.Reflexive in |- *.
-          ipso (disjoin (Identity.reflexivity &a), _).
+          ipso ((Identity.reflexivity &a) \disj _).
         }
         ipso (modus aequans (Ordered.Law.order.strict.refutation &a &a), &le).
       }
@@ -2163,8 +2163,8 @@ Proof.
     }
     ipso
       (modus aequans &both,
-        (conjoin (modus aequans &lists, &listed),
-          (modus aequans &all, (conjoin (refl true), &each)))).
+        ((modus aequans &lists, &listed) \conj
+          (modus aequans &all, ((refl true) \conj &each)))).
 Qed.
 
 End equivalence. (* Graph.Directed.Law.equivalence *)
@@ -2324,9 +2324,9 @@ Proof.
   simpl Reachable in &r |- *.
   match &r with | same | path end.
   - leibniz &same in |- *.
-    ipso (disjoin _, (Closure.Transitive.step _ &x &w &e)).
+    ipso (_ \disj (Closure.Transitive.step _ &x &w &e)).
   - ipso
-      (disjoin _,
+      (_ \disj
         (Closure.Transitive.Law.transitivity &u &x &w &path (Closure.Transitive.step _ &x &w &e))).
 Qed.
 
@@ -2364,7 +2364,7 @@ Proof.
     - lemma later : forall (w : &K), w \in &rest -> Reachable &u w &g.
       {
         intros w c.
-        ipso (&listed &w (disjoin _, &c)).
+        ipso (&listed &w (_ \disj &c)).
       }
       match (Bool.Law.dichotomy (Menge.Sorted.test.member &x &s)) with | t | e end.
       + leibniz (searching.skipping &g &x &rest &s &t) in &m.
@@ -2378,7 +2378,7 @@ Proof.
           modus aequans (Menge.Sorted.Law.insertion.membership &x &w &s), &z |- d.
           match &d with | same | old end.
           - leibniz &same in |- *.
-            ipso (&listed &x (disjoin (refl &x), _)).
+            ipso (&listed &x ((refl &x) \disj _)).
           - ipso (&visited &w &old).
         }
         lemma listed'
@@ -2395,7 +2395,7 @@ Proof.
               : Edge &x &w &g
               := modus aequans
                   (Menge.Sorted.Law.conversion.membership &w (successors &x &g)), &next.
-            ipso (searching.extension &g &u &x &w (&listed &x (disjoin (refl &x), _)) &edge).
+            ipso (searching.extension &g &u &x &w (&listed &x ((refl &x) \disj _)) &edge).
           - ipso (&later &w &old).
         }
         ipso (&IH _ (Law1.measure.visiting &g &x &rest &s &e) &visited' &listed' &v &m).
@@ -2542,21 +2542,21 @@ Proof.
           - leibniz &same in &f.
             let proof next
               := modus aequans (Menge.Sorted.Law.conversion.membership &y (successors &x &g)), &f.
-            ipso (disjoin _, (modus aequans (&joined &y), (disjoin &next, _))).
+            ipso (_ \disj (modus aequans (&joined &y), (&next \disj _))).
           - let proof d' := &closed &w &y &old &f.
             match &d' with | inside | c end.
-            + ipso (disjoin (modus aequans (&inserted &y), (disjoin _, &inside)), _).
+            + ipso ((modus aequans (&inserted &y), (_ \disj &inside)) \disj _).
             + simpl Container.Contains, List.List_container, List.Contains in &c.
               match &c with | same | later end.
-              * ipso (disjoin (modus aequans (&inserted &y), (disjoin &same, _)), _).
-              * ipso (disjoin _, (modus aequans (&joined &y), (disjoin _, &later))).
+              * ipso ((modus aequans (&inserted &y), (&same \disj _)) \disj _).
+              * ipso (_ \disj (modus aequans (&joined &y), (_ \disj &later))).
         }
         let proof all := &IH _ (Law1.measure.visiting &g &x &rest &s &n) &closed'.
         match &all with | kept rest' end.
         match &rest' with | listed closure end.
         divide et impera.
         * intros v z.
-          ipso (&kept &v (modus aequans (&inserted &v), (disjoin _, &z))).
+          ipso (&kept &v (modus aequans (&inserted &v), (_ \disj &z))).
         * divide et impera.
           --
             intros v c.
@@ -2564,8 +2564,8 @@ Proof.
             match &c with | same | later end.
             ++
               leibniz &same in |- *.
-              ipso (&kept &x (modus aequans (&inserted &x), (disjoin (refl &x), _))).
-            ++ ipso (&listed &v (modus aequans (&joined &v), (disjoin _, &later))).
+              ipso (&kept &x (modus aequans (&inserted &x), ((refl &x) \disj _))).
+            ++ ipso (&listed &v (modus aequans (&joined &v), (_ \disj &later))).
           -- ipso &closure.
   }
   ipso
@@ -2647,7 +2647,7 @@ Proof.
     match &rest with | listed closure end.
     lemma start : Menge.Sorted.test.member &u (reachable &u &g) = true.
     {
-      ipso (&listed &u (disjoin (refl &u), _)).
+      ipso (&listed &u ((refl &u) \disj _)).
     }
     lemma along
       : forall (a : &K) (b : &K),
@@ -2740,7 +2740,7 @@ Proof.
     + intro e.
       exists &x.
       divide et impera.
-      * ipso (disjoin (refl &x), _).
+      * ipso ((refl &x) \disj _).
       * simpl Edge, test.edge in |- *.
         ipso &m.
     + intro e.
@@ -2776,7 +2776,7 @@ Proof.
       let proof same := Option.Law.some.injectivity &e.
       leibniz <- &same in |- *.
       divide et impera.
-      * ipso (disjoin (refl &v), _).
+      * ipso ((refl &v) \disj _).
       * ipso &n.
 Qed.
 
@@ -2834,7 +2834,7 @@ Proof.
       leibniz &q in |- *.
       quod idem est.
     }
-    ipso (modus aequans &f, (conjoin &inside, &kept)).
+    ipso (modus aequans &f, (&inside \conj &kept)).
 Qed.
 
 Module bounding. (* Graph.Directed.Law.arranging.bounding *)
@@ -3064,10 +3064,10 @@ Proof.
       ipso &i.
   - intro h.
     match (Bool.Law.dichotomy (Comparable.equal_to &v &s)) with | q | q end.
-    + ipso (disjoin (modus aequans (Comparable.reflection &v &s), &q), _).
+    + ipso ((modus aequans (Comparable.reflection &v &s), &q) \disj _).
     + let proof other := modus aequans (Comparable.Law.equality.refutation &v &s), &q.
-      let proof o := modus aequans (arranging.exclusion &s &l &v), (conjoin &h, &other).
-      ipso (disjoin _, (modus aequans (&covered &v), &o)).
+      let proof o := modus aequans (arranging.exclusion &s &l &v), (&h \conj &other).
+      ipso (_ \disj (modus aequans (&covered &v), &o)).
 Qed.
 
 (* A source [s] of [l] put before a sound order of the rest keeps every vertex
@@ -3246,7 +3246,7 @@ Proof.
     match &w with | introduction w' inside end.
     ex &inside quodlibet.
   - intros w all.
-    match (&all &x (disjoin (refl &x), _)) with | introduction u h end.
+    match (&all &x ((refl &x) \disj _)) with | introduction u h end.
     match &h with | inside t end.
     match &inside with | same | later end.
     + leibniz &same in &t.
@@ -3259,7 +3259,7 @@ Proof.
               /\ Closure.Transitive (fun (a : &K) (b : &K) . Edge a b &g) p m.
       {
         intros m c.
-        match (&all m (disjoin _, &c)) with | introduction p hp end.
+        match (&all m (_ \disj &c)) with | introduction p hp end.
         match &hp with | pin tp end.
         match &pin with | px | pl end.
         - leibniz &px in &tp.
@@ -3298,7 +3298,7 @@ Proof.
     - ipso &inside.
     - ipso (Closure.Transitive.Law.inclusion &u &m &edge).
   }
-  match (arranging.cycle &g (&x :: &l)%list (Exists.introduction &x (disjoin (refl &x), _)) &all)
+  match (arranging.cycle &g (&x :: &l)%list (Exists.introduction &x ((refl &x) \disj _)) &all)
     with | introduction v t end.
   ex (&a &v &t) quodlibet.
 Qed.
@@ -3427,7 +3427,7 @@ Proof.
     leibniz &e' in |- *.
     ipso
       (modus aequans (List.Law.membership.distributivity.over.concatenation &a &q (&b :: &r)%list),
-        (disjoin &ina, _)).
+        (&ina \disj _)).
   }
   lemma earlier
     : forall (a : &K) (b : &K),
@@ -3477,7 +3477,7 @@ Proof.
   ipso
     (&once
       (modus aequans (List.Law.membership.distributivity.over.concatenation &v &r (&v :: &l2)%list),
-        (disjoin _, (disjoin (refl &v), _)))).
+        (_ \disj ((refl &v) \disj _)))).
 Qed.
 
 End arranging. (* Graph.Directed.Law.arranging *)
@@ -3614,36 +3614,36 @@ Proof.
   - divide et impera.
     + intro h.
       match &h with | cx _ end.
-      ipso (conjoin I, (conjoin &cx, I)).
+      ipso (I \conj (&cx \conj I)).
     + intro h.
       match &h with | _ rest end.
       match &rest with | cx _ end.
-      ipso (conjoin &cx, (conjoin I, I)).
+      ipso (&cx \conj (I \conj I)).
   - match &r' with | | w r'' end.
     + divide et impera.
       * intro h.
         match &h with | cv rest end.
         match &rest with | e bx end.
         match &bx with | cx _ end.
-        ipso (conjoin (conjoin &cv, (conjoin I, I)), (conjoin &cx, &e)).
+        ipso ((&cv \conj (I \conj I)) \conj (&cx \conj &e)).
       * intro h.
         match &h with | bv rest end.
         match &bv with | cv _ end.
         match &rest with | cx e end.
-        ipso (conjoin &cv, (conjoin &e, (conjoin &cx, (conjoin I, I)))).
+        ipso (&cv \conj (&e \conj (&cx \conj (I \conj I)))).
     + divide et impera.
       * intro h.
         match &h with | cv rest end.
         match &rest with | e b end.
         match (modus aequans &IH, &b) with | bw rest' end.
         match &rest' with | cx f end.
-        ipso (conjoin (conjoin &cv, (conjoin &e, &bw)), (conjoin &cx, &f)).
+        ipso ((&cv \conj (&e \conj &bw)) \conj (&cx \conj &f)).
       * intro h.
         match &h with | bv rest end.
         match &bv with | cv rest' end.
         match &rest' with | e bw end.
         match &rest with | cx f end.
-        ipso (conjoin &cv, (conjoin &e, (modus aequans &IH, (conjoin &bw, (conjoin &cx, &f))))).
+        ipso (&cv \conj (&e \conj (modus aequans &IH, (&bw \conj (&cx \conj &f))))).
 Qed.
 
 (* Graph.Directed.Law.walking.reversal *)
@@ -3670,20 +3670,20 @@ Proof.
     + divide et impera.
       * intro h.
         match &h with | cx _ end.
-        ipso (modus aequans &b, (conjoin I, (conjoin &cx, I))).
+        ipso (modus aequans &b, (I \conj (&cx \conj I))).
       * intro h.
         match (modus aequans &b, &h) with | _ rest end.
         match &rest with | cx _ end.
-        ipso (conjoin &cx, (conjoin I, I)).
+        ipso (&cx \conj (I \conj I)).
     + divide et impera.
       * intro h.
         match &h with | cx rest end.
         match &rest with | f w end.
-        ipso (modus aequans &b, (conjoin (modus aequans &IH, &w), (conjoin &cx, &f))).
+        ipso (modus aequans &b, ((modus aequans &IH, &w) \conj (&cx \conj &f))).
       * intro h.
         match (modus aequans &b, &h) with | br rest end.
         match &rest with | cx f end.
-        ipso (conjoin &cx, (conjoin &f, (modus aequans &IH, &br))).
+        ipso (&cx \conj (&f \conj (modus aequans &IH, &br))).
 Qed.
 
 (* Graph.Directed.Law.walking.length *)
@@ -3899,7 +3899,7 @@ Proof.
       match &n with | | p end.
       * lemma inside : &y \in List.filter &q &l'.
         {
-          ipso (modus aequans (List.Law.filtering.specification &q &y &l'), (conjoin &later, &qy)).
+          ipso (modus aequans (List.Law.filtering.specification &q &y &l'), (&later \conj &qy)).
         }
         ex (layering.bounding.emptiness (List.filter &q &l') &y &h &inside) quodlibet.
       * match &p with | | p' end.
@@ -4124,19 +4124,19 @@ Proof.
     {
       intro h.
       match &h with | inside rest end.
-      ipso (conjoin (disjoin _, &inside), &rest).
+      ipso ((_ \disj &inside) \conj &rest).
     }
     match &q with | | y s end.
     + match (&IH &N &T &v &p &e) with | old | new end.
       * disj &old, _.
-      * ipso (disjoin _, (&shift &new)).
+      * ipso (_ \disj (&shift &new)).
     + leibniz (layering.admitting.step &g &y &s &c' &N &T) in &e.
       match (Map.Sorted.test.member &y &g) with | | end |- m.
       * match (Map.Sorted.test.member &y &T) with | | end |- n.
         --
           match (&IH &N &T &v &p &e) with | old | new end.
           ++ disj &old, _.
-          ++ ipso (disjoin _, (&shift &new)).
+          ++ ipso (_ \disj (&shift &new)).
         --
           match (&IH ((&y :: &s) :: &N)%list (Map.Sorted.insert &y (&y :: &s)%list &T) &v &p &e)
           with | old | new end.
@@ -4149,9 +4149,9 @@ Proof.
               let proof pe := Option.Law.some.injectivity &old.
               leibniz <- &pe in |- *.
               ipso
-                (disjoin _,
-                  (conjoin (disjoin (refl _), _),
-                    (conjoin (refl _), (conjoin &m, &n)))).
+                (_ \disj
+                  (((refl _) \disj _) \conj
+                    ((refl _) \conj (&m \conj &n)))).
             **
               let proof other := modus aequans (Comparable.Law.equality.refutation &v &y), &f.
               leibniz (Map.Sorted.Law.insertion.independence &v &y (&y :: &s)%list &T &other) in &old.
@@ -4168,16 +4168,16 @@ Proof.
                 {
                   ipso
                     (modus aequans
-                      (Map.Sorted.Law.insertion.membership &v &y (&y :: &s)%list &T), (disjoin _, &t)).
+                      (Map.Sorted.Law.insertion.membership &v &y (&y :: &s)%list &T), (_ \disj &t)).
                 }
                 leibniz &nv in &both.
                 ex &both quodlibet.
               - ipso &f.
             }
-            ipso (disjoin _, (&shift (conjoin &inside, (conjoin &hd, (conjoin &cv, &nv'))))).
+            ipso (_ \disj (&shift (&inside \conj (&hd \conj (&cv \conj &nv'))))).
       * match (&IH &N &T &v &p &e) with | old | new end.
         -- disj &old, _.
-        -- ipso (disjoin _, (&shift &new)).
+        -- ipso (_ \disj (&shift &new)).
 Qed.
 
 (* Graph.Directed.Law.layering.admitting.absence *)
@@ -4191,7 +4191,7 @@ Proof.
   match (Bool.Law.dichotomy (Map.Sorted.test.member &v &T)) with | t | f end.
   - lemma both : Map.Sorted.test.member &v (Map.Sorted.insert &y &q &T) = true.
     {
-      ipso (modus aequans (Map.Sorted.Law.insertion.membership &v &y &q &T), (disjoin _, &t)).
+      ipso (modus aequans (Map.Sorted.Law.insertion.membership &v &y &q &T), (_ \disj &t)).
     }
     leibniz &h in &both.
     ex &both quodlibet.
@@ -4220,7 +4220,7 @@ Proof.
     + match (&IH &N &T &q &h) with | old | new end.
       * disj &old, _.
       * match &new with | inside rest end.
-        ipso (disjoin _, (conjoin (disjoin _, &inside), &rest)).
+        ipso (_ \disj ((_ \disj &inside) \conj &rest)).
     + leibniz (layering.admitting.step &g &y &s &c' &N &T) in &h |- *.
       match (Map.Sorted.test.member &y &g) with | | end |- m.
       * match (Map.Sorted.test.member &y &T) with | | end |- n.
@@ -4229,7 +4229,7 @@ Proof.
           ++ disj &old, _.
           ++
             match &new with | inside rest end.
-            ipso (disjoin _, (conjoin (disjoin _, &inside), &rest)).
+            ipso (_ \disj ((_ \disj &inside) \conj &rest)).
         --
           match (&IH ((&y :: &s) :: &N)%list (Map.Sorted.insert &y (&y :: &s)%list &T) &q &h)
           with | old | new end.
@@ -4242,10 +4242,10 @@ Proof.
                     (Map.Sorted.insert &y (&y :: &s)%list &T) &y (&y :: &s)%list
                     (Map.Sorted.Law.insertion.retrieval &y (&y :: &s)%list &T).
               ipso
-                (disjoin _,
-                  (conjoin (disjoin (refl _), _),
+                (_ \disj
+                  (((refl _) \disj _) \conj
                     (Exists.introduction &y
-                      (conjoin (refl _), (conjoin &m, (conjoin &found, &n)))))).
+                      ((refl _) \conj (&m \conj (&found \conj &n)))))).
             ** disj &older, _.
           ++
             match &new with | inside rest end.
@@ -4256,14 +4256,14 @@ Proof.
             let proof nv'
               := layering.admitting.absence &T &y (&y :: &s)%list &v &nv.
             ipso
-              (disjoin _,
-                (conjoin (disjoin _, &inside),
-                  (Exists.introduction &v (conjoin &hd, (conjoin &cv, (conjoin &fv, &nv')))))).
+              (_ \disj
+                ((_ \disj &inside) \conj
+                  (Exists.introduction &v (&hd \conj (&cv \conj (&fv \conj &nv')))))).
       * match (&IH &N &T &q &h) with | old | new end.
         -- disj &old, _.
         --
           match &new with | inside rest end.
-          ipso (disjoin _, (conjoin (disjoin _, &inside), &rest)).
+          ipso (_ \disj ((_ \disj &inside) \conj &rest)).
 Qed.
 
 (* Graph.Directed.Law.layering.admitting.coverage *)
@@ -4306,7 +4306,7 @@ Proof.
               (layering.admitting.keeping &g &c' ((&z :: &s) :: &N)%list
                 (Map.Sorted.insert &z (&z :: &s)%list &T) &z
                 (modus aequans (Map.Sorted.Law.insertion.membership &z &z (&z :: &s)%list &T),
-                  (disjoin (refl &z), _))).
+                  ((refl &z) \disj _))).
           ++
             let proof facto
               := &IH ((&z :: &s) :: &N)%list (Map.Sorted.insert &z (&z :: &s)%list &T) &q &y
@@ -4342,7 +4342,7 @@ Proof.
         --
           ipso
           (&IH ((&y :: &s) :: &N)%list (Map.Sorted.insert &y (&y :: &s)%list &T) &q
-            (disjoin _, &h)).
+            (_ \disj &h)).
       * ipso (&IH &N &T &q &h).
 Qed.
 
@@ -4381,7 +4381,7 @@ Proof.
             leibniz <- &pe in |- *.
             ipso
               (layering.admitting.retention &g &c' ((&y :: &s) :: &N)%list
-                (Map.Sorted.insert &y (&y :: &s)%list &T) (&y :: &s)%list (disjoin (refl _), _)).
+                (Map.Sorted.insert &y (&y :: &s)%list &T) (&y :: &s)%list ((refl _) \disj _)).
           ++
             let proof other := modus aequans (Comparable.Law.equality.refutation &v &y), &f.
             lemma n' : Map.Sorted.test.member &v (Map.Sorted.insert &y (&y :: &s)%list &T) = false.
@@ -4480,7 +4480,7 @@ Proof.
                   (Menge.Sorted.convert.into.list (successors x &g))
             end)
           (&y :: &x :: &s)%list),
-        (Exists.introduction (&x :: &s)%list (conjoin &inside, &mapped))).
+        (Exists.introduction (&x :: &s)%list (&inside \conj &mapped))).
 Qed.
 
 (* A walk of a new entry is a walk of [F] extended by one vertex. *)
@@ -4510,7 +4510,7 @@ Proof.
     let proof yv := Option.Law.some.injectivity &hd.
     leibniz &yv in &pe, &h3.
     exists &q.
-    ipso (conjoin &inq, (conjoin &pe, &h3)).
+    ipso (&inq \conj (&pe \conj &h3)).
 Qed.
 
 Module growth. (* Graph.Directed.Law.layering.growth *)
@@ -4556,7 +4556,7 @@ Proof.
       * let proof xx := Option.Law.some.injectivity &hq.
         leibniz <- &xx in &exv.
         ipso
-          (conjoin (Identity.reflexivity _), (conjoin (conjoin &cv, (conjoin &exv, &bq)), &botq)).
+          ((Identity.reflexivity _) \conj ((&cv \conj (&exv \conj &bq)) \conj &botq)).
 Qed.
 
 (* Graph.Directed.Law.layering.growth.leastness *)
@@ -4676,13 +4676,12 @@ Proof.
   match (Bool.Law.dichotomy (Map.Sorted.test.member &v &T)) with | t | nv end.
   - match (modus aequans (layering.membership &v &T), &t) with | introduction p' e' end.
     match (&open &v &p' &y &e' &f &cy) with | old | frontal end.
-    + ipso (disjoin (layering.admitting.keeping &g (candidates &g &F) List.Nil &T &y &old), _).
+    + ipso ((layering.admitting.keeping &g (candidates &g &F) List.Nil &T &y &old) \disj _).
     + match &frontal with | introduction q h end.
       match &h with | inq hq end.
       ipso
-        (disjoin
-          (layering.admitting.coverage &g (candidates &g &F) List.Nil &T (&y :: &q)%list &y
-            (layering.offering &g &F &q &v &y &inq &hq &f) (Identity.reflexivity _) &cy),
+        ((layering.admitting.coverage &g (candidates &g &F) List.Nil &T (&y :: &q)%list &y
+            (layering.offering &g &F &q &v &y &inq &hq &f) (Identity.reflexivity _) &cy) \disj
           _).
   - match (layering.novelty &g &F &T &v &p &e &nv) with | introduction q h end.
     match &h with | _ h' end.
@@ -4690,7 +4689,7 @@ Proof.
     let proof inn := layering.admitting.queue &g (candidates &g &F) List.Nil &T &v &p &e &nv.
     leibniz &pe in &inn.
     ipso
-      (disjoin _, (Exists.introduction (&v :: &q)%list (conjoin &inn, (Identity.reflexivity _)))).
+      (_ \disj (Exists.introduction (&v :: &q)%list (&inn \conj (Identity.reflexivity _)))).
 Qed.
 
 End growth. (* Graph.Directed.Law.layering.growth *)
@@ -4832,9 +4831,9 @@ Proof.
           ex &inq quodlibet.
       }
       ipso
-        (conjoin &s,
-          (conjoin &l,
-            (conjoin &closed, (fun (v : &K) (h : Map.Sorted.test.member v &T = true) . h)))).
+        (&s \conj
+          (&l \conj
+            (&closed \conj (fun (v : &K) (h : Map.Sorted.test.member v &T = true) . h)))).
     + leibniz (layering.unfolding.last &g &q0 &F' &T) in |- *.
       let proof s' := layering.growth.soundness &u &g (&q0 :: &F')%list &T &j &s &f.
       let proof l' := layering.growth.leastness &u &g (&q0 :: &F')%list &T &j &l &f &near.
@@ -4850,7 +4849,7 @@ Proof.
           match &h with | inq _ end.
           let proof none
             := layering.shrinkage &g (&q0 :: &F')%list &T &q Nat0.Zero
-                (&fuel &q0 (disjoin (refl &q0), _)) &inq.
+                (&fuel &q0 ((refl &q0) \disj _)) &inq.
           match (Bool.Law.dichotomy
                   (Map.Sorted.test.member &y
                     (\pi_2 (admit &g (candidates &g (&q0 :: &F')%list) List.Nil &T))))
@@ -4879,7 +4878,7 @@ Proof.
                           (\pi_2
                             (admit &g (candidates &g (&q0 :: &F')%list) List.Nil &T))))
                     &y (vertices &g)),
-                  (conjoin (modus aequans (vertices.membership &y &g), &cy), &kept)).
+                  ((modus aequans (vertices.membership &y &g), &cy) \conj &kept)).
             }
             ex
               (layering.bounding.emptiness
@@ -4889,9 +4888,9 @@ Proof.
               quodlibet.
       }
       ipso
-        (conjoin &s',
-          (conjoin &l',
-            (conjoin &closed,
+        (&s' \conj
+          (&l' \conj
+            (&closed \conj
               (fun (v : &K) (h : Map.Sorted.test.member v &T = true) .
                 layering.admitting.keeping &g (candidates &g (&q0 :: &F')%list) List.Nil &T v
                   &h)))).
@@ -4909,9 +4908,9 @@ Proof.
           ex &inq quodlibet.
       }
       ipso
-        (conjoin &s,
-          (conjoin &l,
-            (conjoin &closed, (fun (v : &K) (h : Map.Sorted.test.member v &T = true) . h)))).
+        (&s \conj
+          (&l \conj
+            (&closed \conj (fun (v : &K) (h : Map.Sorted.test.member v &T = true) . h)))).
     + leibniz (layering.unfolding.next &g &p' &q0 &F' &T) in |- *.
       let proof s' := layering.growth.soundness &u &g (&q0 :: &F')%list &T &j &s &f.
       let proof l' := layering.growth.leastness &u &g (&q0 :: &F')%list &T &j &l &f &near.
@@ -4930,7 +4929,7 @@ Proof.
         intros q inq.
         ipso
           (layering.shrinkage &g (&q0 :: &F')%list &T q (Nat0.Positive &p')
-            (&fuel &q0 (disjoin (refl &q0), _)) &inq).
+            (&fuel &q0 ((refl &q0) \disj _)) &inq).
       }
       match (admit &g (candidates &g (&q0 :: &F')%list) List.Nil &T) with | introduction N T' end
         |- e.
@@ -4938,9 +4937,9 @@ Proof.
       match &rest with | l'' rest' end.
       match &rest' with | closed keep' end.
       ipso
-        (conjoin &s'',
-          (conjoin &l'',
-            (conjoin &closed,
+        (&s'' \conj
+          (&l'' \conj
+            (&closed \conj
               (fun (v : &K) (h : Map.Sorted.test.member v &T = true) . &keep' v (&keep v &h))))).
 Qed.
 
@@ -4956,7 +4955,7 @@ Proof.
   - let proof same := modus aequans (Comparable.reflection &v &u), &t.
     leibniz &same in &e |- *.
     leibniz (Map.Sorted.Law.insertion.retrieval &u (&u :: [])%list Map.Sorted.empty) in &e.
-    ipso (conjoin (refl &u), (symm (Option.Law.some.injectivity &e))).
+    ipso ((refl &u) \conj (symm (Option.Law.some.injectivity &e))).
   - let proof other := modus aequans (Comparable.Law.equality.refutation &v &u), &f.
     leibniz
       (Map.Sorted.Law.insertion.independence &v &u (&u :: [])%list Map.Sorted.empty &other),
@@ -4993,7 +4992,7 @@ Proof.
         intros v p0 e.
         match (layering.beginning &u &v &p0 &e) with | vu pu end.
         leibniz &vu, &pu in |- *.
-        ipso (conjoin (refl _), (conjoin (conjoin &m, (conjoin I, I)), (refl _))).
+        ipso ((refl _) \conj ((&m \conj (I \conj I)) \conj (refl _))).
       }
       lemma l0 : Least &u &g (Map.Sorted.insert &u (&u :: [])%list Map.Sorted.empty).
       {
@@ -5019,7 +5018,7 @@ Proof.
           divide et impera.
           + exists &u.
             ipso
-              (conjoin (refl _),
+              ((refl _) \conj
                 (Map.Sorted.Law.insertion.retrieval &u (&u :: [])%list Map.Sorted.empty)).
           + ipso I.
         - ex &none quodlibet.
@@ -5040,7 +5039,7 @@ Proof.
             ipso
               (modus aequans
                 (Map.Sorted.Law.insertion.membership &u &u (&u :: [])%list Map.Sorted.empty),
-                (disjoin (refl &u), _)).
+                ((refl &u) \disj _)).
           + ex &b quodlibet.
       }
       lemma o0
@@ -5052,8 +5051,8 @@ Proof.
         match (layering.beginning &u &v &p0 &e) with | vu _ end.
         leibniz &vu in |- *.
         ipso
-          (disjoin _,
-            (Exists.introduction (&u :: [])%list (conjoin (disjoin (refl _), _), (refl _)))).
+          (_ \disj
+            (Exists.introduction (&u :: [])%list (((refl _) \disj _) \conj (refl _)))).
       }
       lemma fuel0
         : forall (q : List &K),
@@ -5085,11 +5084,11 @@ Proof.
         ipso
           (modus aequans
             (Map.Sorted.Law.insertion.membership &u &u (&u :: [])%list Map.Sorted.empty),
-            (disjoin (refl &u), _)).
+            ((refl &u) \disj _)).
       }
       ipso
-        (conjoin &s,
-          (conjoin &l, (conjoin &closed, (fun (_ : Contains &u &g) . &keep &u &inside)))).
+        (&s \conj
+          (&l \conj (&closed \conj (fun (_ : Contains &u &g) . &keep &u &inside)))).
   - lemma nothing
       : forall (v : &K) (p : List &K),
           Map.Sorted.find v Map.Sorted.empty = Some p -> Falsum.
@@ -5356,7 +5355,7 @@ Proof.
   match &done with | | q0 done' by IH end per List.induction.
   - intro best.
     divide et impera.
-    + ipso (disjoin (refl &best), _).
+    + ipso ((refl &best) \disj _).
     + divide et impera.
       * ut supra.
       * intros q x inq.
@@ -5370,7 +5369,7 @@ Proof.
         -- disj &same, _.
         --
           match &inside with | ins rest' end.
-          ipso (disjoin _, (conjoin (disjoin _, &ins), &rest')).
+          ipso (_ \disj ((_ \disj &ins) \conj &rest')).
       * divide et impera.
         -- ipso &second.
         --
@@ -5392,7 +5391,7 @@ Proof.
             ** disj &same, _.
             **
               match &inside with | ins rest' end.
-              ipso (disjoin _, (conjoin (disjoin _, &ins), &rest')).
+              ipso (_ \disj ((_ \disj &ins) \conj &rest')).
           ++
             divide et impera.
             ** ipso &second.
@@ -5422,12 +5421,12 @@ Proof.
             **
               leibniz &same in |- *.
               ipso
-                (disjoin _,
-                  (conjoin (disjoin (refl _), _),
-                    (Exists.introduction &x0 (conjoin (Identity.reflexivity _), &m)))).
+                (_ \disj
+                  (((refl _) \disj _) \conj
+                    (Exists.introduction &x0 ((Identity.reflexivity _) \conj &m)))).
             **
               match &inside with | ins rest' end.
-              ipso (disjoin _, (conjoin (disjoin _, &ins), &rest')).
+              ipso (_ \disj ((_ \disj &ins) \conj &rest')).
           ++
             divide et impera.
             ** ipso &back.
@@ -5445,7 +5444,7 @@ Proof.
           ++ disj &same, _.
           ++
             match &inside with | ins rest' end.
-            ipso (disjoin _, (conjoin (disjoin _, &ins), &rest')).
+            ipso (_ \disj ((_ \disj &ins) \conj &rest')).
         --
           divide et impera.
           ++ ipso &second.
@@ -5478,7 +5477,7 @@ Proof.
   match &done with | | q0 done' by IH end per List.induction.
   - intro best.
     divide et impera.
-    + ipso (disjoin (refl &best), _).
+    + ipso ((refl &best) \disj _).
     + divide et impera.
       * ut supra.
       * intros q inq.
@@ -5500,7 +5499,7 @@ Proof.
       divide et impera.
       * match &first with | same | inside end.
         -- disj &same, _.
-        -- ipso (disjoin _, (disjoin _, &inside)).
+        -- ipso (_ \disj (_ \disj &inside)).
       * divide et impera.
         -- ipso &second.
         --
@@ -5516,8 +5515,8 @@ Proof.
       * match &first with | same | inside end.
         --
           leibniz &same in |- *.
-          ipso (disjoin _, (disjoin (refl _), _)).
-        -- ipso (disjoin _, (disjoin _, &inside)).
+          ipso (_ \disj ((refl _) \disj _)).
+        -- ipso (_ \disj (_ \disj &inside)).
       * divide et impera.
         --
           intros n bound.
@@ -5597,7 +5596,7 @@ Proof.
       ipso
         (modus aequans
           (List.Law.membership.distributivity.over.concatenation &v &P (&v :: &rest')%list),
-          (disjoin _, (disjoin (refl &v), _))).
+          (_ \disj ((refl &v) \disj _))).
     }
     let proof t' := &t.
     match &t' with | covered _ end.
@@ -5611,16 +5610,16 @@ Proof.
       - leibniz &same in |- *.
         match &first with | none | some end.
         + leibniz &none in |- *.
-          ipso (conjoin &cv, (conjoin I, I)).
+          ipso (&cv \conj (I \conj I)).
         + match &some with | ins h end.
           match &h with | introduction x h' end.
           match &h' with | hx exv end.
           let proof bf := &backs (feeder &g &v &D List.Nil) &ins.
           match (feeder &g &v &D List.Nil) with | | x' f' end |- ef.
-          * ipso (conjoin &cv, (conjoin I, I)).
+          * ipso (&cv \conj (I \conj I)).
           * let proof xx := Option.Law.some.injectivity &hx.
             leibniz &xx in &bf |- *.
-            ipso (conjoin &cv, (conjoin &exv, &bf)).
+            ipso (&cv \conj (&exv \conj &bf)).
       - ipso (&backs &q &later).
     }
     lemma entries'
@@ -5637,11 +5636,11 @@ Proof.
       - match (&entries &x &inp) with | introduction q h end.
         match &h with | inq hq end.
         exists &q.
-        ipso (conjoin (disjoin _, &inq), &hq).
+        ipso ((_ \disj &inq) \conj &hq).
       - match &inv' with | same | none end.
         + leibniz &same in |- *.
           exists (&v :: feeder &g &v &D List.Nil)%list.
-          ipso (conjoin (disjoin (refl _), _), (Identity.reflexivity _)).
+          ipso (((refl _) \disj _) \conj (Identity.reflexivity _)).
         + ex &none quodlibet.
     }
     lemma longest'

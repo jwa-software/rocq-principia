@@ -116,8 +116,8 @@ Theorem dichotomy : forall (b : Bool), b = true \/ b = false.
 Proof.
   intro b.
   match &b with | | end.
-  - ipso (disjoin (refl true), _).
-  - ipso (disjoin _, (refl false)).
+  - ipso ((refl true) \disj _).
+  - ipso (_ \disj (refl false)).
 Qed.
 
 Module negation. (* Bool.Law.negation *)
@@ -224,8 +224,8 @@ Proof.
   match b1 with | | end.
   - match b2 with | | end.
     + ex e quodlibet.
-    + ipso (disjoin _, (Identity.reflexivity false)).
-  - ipso (disjoin (Identity.reflexivity false), _).
+    + ipso (_ \disj (Identity.reflexivity false)).
+  - ipso ((Identity.reflexivity false) \disj _).
 Qed.
 
 Module truth. (* Bool.Law.conjunction.truth *)
@@ -238,7 +238,7 @@ Proof.
   match &b1 with | | end; match &b2 with | | end; simpl in |- *.
   - divide et impera.
     + intro e.
-      ipso (conjoin (Identity.reflexivity true), (Identity.reflexivity true)).
+      ipso ((Identity.reflexivity true) \conj (Identity.reflexivity true)).
     + intro h.
       quod idem est.
   - divide et impera.
@@ -282,7 +282,7 @@ Proof.
   - intro h.
     match &h with | h1 h2 end.
     intro hc.
-    ipso (modus aequans (conjunction.truth.specification &b1 &b2), (conjoin (&h1 &hc), (&h2 &hc))).
+    ipso (modus aequans (conjunction.truth.specification &b1 &b2), ((&h1 &hc) \conj (&h2 &hc))).
 Qed.
 
 Module left. (* Bool.Law.conjunction.left *)

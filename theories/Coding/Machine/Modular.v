@@ -171,7 +171,7 @@ Proof.
       leibniz (Nat0.Law.multiplication.left.identity (Nat0.Positive &k)) in |- *.
       ipso &split.
     }
-    match (Nat0.Law.division.uniqueness _ _ _ _ (conjoin &sum, &small)) with | _ rest end.
+    match (Nat0.Law.division.uniqueness _ _ _ _ (&sum \conj &small)) with | _ rest end.
     leibniz &rest in |- *.
     ipso &split.
   }
@@ -305,7 +305,7 @@ Proof.
       leibniz (Nat0.Law.multiplication.left.identity (Nat0.Positive &k)) in |- *.
       ipso (Nat0.Law.addition.left.cancellation &whole).
     }
-    match (Nat0.Law.division.uniqueness _ _ _ _ (conjoin &sum, &rest)) with | _ remainder end.
+    match (Nat0.Law.division.uniqueness _ _ _ _ (&sum \conj &rest)) with | _ remainder end.
     leibniz &remainder in |- *.
     ipso &near.
   }

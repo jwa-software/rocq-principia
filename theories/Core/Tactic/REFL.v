@@ -13,7 +13,7 @@ From Ltac2 Require Control Std.
  *
  *   refl <x>    |- x = x
  *
- * Bare, it is a term: [ipso (refl &n)], [disjoin (refl unknown), _]. Only
+ * Bare, it is a term: [ipso (refl &n)], [(refl unknown) \disj _]. Only
  * [refl <x> |- <p>] is a tactic, and <p> must be new. A goal [x = x] is
  * closed by [quod idem est]. Nothing anywhere may be named [refl].
  *)

@@ -330,8 +330,8 @@ Proof.
       leibniz &t in &f.
       ex &f quodlibet.
     + match &rest with | same | greater end.
-      * ipso (disjoin (symm &same), _).
-      * ipso (disjoin _, &greater).
+      * ipso ((symm &same) \disj _).
+      * ipso (_ \disj &greater).
   - intro h.
     match (Ordered.less_than &m &n) with | | end |- t.
     + let proof less := modus aequans (Ordered.reflection &m &n), &t.
@@ -525,7 +525,7 @@ Proof.
     divide et impera.
     + intro e.
       simpl Closure.Reflexive in |- *.
-      ipso (disjoin (symm &e), _).
+      ipso ((symm &e) \disj _).
     + intro h.
       simpl Closure.Reflexive in &h.
       match &h with | same | greater end.
@@ -553,8 +553,8 @@ Proof.
   simpl min in |- *.
   simpl Closure.Reflexive in |- *.
   match (Ordered.less_than &r &l) with | | end |- c.
-  - ipso (disjoin _, (modus aequans (Ordered.reflection &r &l), &c)).
-  - ipso (disjoin (refl &l), _).
+  - ipso (_ \disj (modus aequans (Ordered.reflection &r &l), &c)).
+  - ipso ((refl &l) \disj _).
 Qed.
 
 End left. (* Ordered.Law.minimum.left *)
@@ -574,7 +574,7 @@ Proof.
   simpl min in |- *.
   match (Ordered.less_than &r &l) with | | end |- c.
   - simpl Closure.Reflexive in |- *.
-    ipso (disjoin (refl &r), _).
+    ipso ((refl &r) \disj _).
   - ipso (modus aequans (order.strict.refutation &r &l), &c).
 Qed.
 
@@ -722,7 +722,7 @@ Proof.
     divide et impera.
     + intro e.
       simpl Closure.Reflexive in |- *.
-      ipso (disjoin &e, _).
+      ipso (&e \disj _).
     + intro h.
       simpl Closure.Reflexive in &h.
       match &h with | same | greater end.
@@ -750,7 +750,7 @@ Proof.
   simpl max in |- *.
   match (Ordered.less_than &l &r) with | | end |- c.
   - simpl Closure.Reflexive in |- *.
-    ipso (disjoin (refl &r), _).
+    ipso ((refl &r) \disj _).
   - ipso (modus aequans (order.strict.refutation &l &r), &c).
 Qed.
 
@@ -786,8 +786,8 @@ Proof.
   simpl max in |- *.
   simpl Closure.Reflexive in |- *.
   match (Ordered.less_than &l &r) with | | end |- c.
-  - ipso (disjoin _, (modus aequans (Ordered.reflection &l &r), &c)).
-  - ipso (disjoin (refl &l), _).
+  - ipso (_ \disj (modus aequans (Ordered.reflection &l &r), &c)).
+  - ipso ((refl &l) \disj _).
 Qed.
 
 Module distributivity. (* Ordered.Law.maximum.left.distributivity *)
@@ -1023,9 +1023,8 @@ Context
       fun (a : A) (b : A) (c : A) .
         Biconditional.introduction
           (fun (h : Closure.Reflexive lt c (Ordered.min a b)) .
-            conjoin
-              (Closure.Reflexive.Law.transitivity c (Ordered.min a b) a h
-                (Ordered.Law.minimum.left.projection a b)),
+            (Closure.Reflexive.Law.transitivity c (Ordered.min a b) a h
+                (Ordered.Law.minimum.left.projection a b)) \conj
               (Closure.Reflexive.Law.transitivity c (Ordered.min a b) b h
                 (Ordered.Law.minimum.right.projection a b)))
           (Biconditional.Law.backward.elimination
@@ -1034,9 +1033,8 @@ Context
       fun (a : A) (b : A) (c : A) .
         Biconditional.introduction
           (fun (h : Closure.Reflexive lt (Ordered.max a b) c) .
-            conjoin
-              (Closure.Reflexive.Law.transitivity a (Ordered.max a b) c
-                (Ordered.Law.maximum.left.injection a b) h),
+            (Closure.Reflexive.Law.transitivity a (Ordered.max a b) c
+                (Ordered.Law.maximum.left.injection a b) h) \conj
               (Closure.Reflexive.Law.transitivity b (Ordered.max a b) c
                 (Ordered.Law.maximum.right.injection a b) h))
           (Biconditional.Law.backward.elimination

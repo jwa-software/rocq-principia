@@ -68,7 +68,7 @@ Proof.
     {
       simpl (~ _) in |- *.
       intro b.
-      ipso (&h (conjoin &a, &b)).
+      ipso (&h (&a \conj &b)).
     }
     disj _, &nb.
   - disj &na, _.
@@ -116,7 +116,7 @@ Proof.
   divide et impera.
   - intro h.
     match (excluded.middle &A) with | a | na end.
-    + ipso (disjoin _, (&h &a)).
+    + ipso (_ \disj (&h &a)).
     + disj &na, _.
   - intro h.
     intro a.
@@ -213,7 +213,7 @@ Proof.
         ipso
           (&none
             (Exists.introduction &k
-              (conjoin &pk,
+              (&pk \conj
                 (fun (h : Nat0) (ph : &P h) (lt : Nat0.LessThan h &k) . &below h lt ph)))).
       }
       ex (Accessible.recursion &descent &n (Nat0.order.strict.wellfoundedness &n) &pn) quodlibet.
@@ -254,7 +254,7 @@ Proof.
             ~ (g = Nat0.Zero)
             /\ (forall (c : Nat0),
                   (forall (a : Nat0), &S a -> Nat0.Divides c a) -> Nat0.Divides c g))
-          &a0 (conjoin &positive0, &lower0))
+          &a0 (&positive0 \conj &lower0))
       with | g hg end.
       match &hg with | pg minimal end.
       match &pg with | positive greatest end.
@@ -280,7 +280,7 @@ Proof.
             }
             ex
               (&minimal (Nat0.gcd (Nat0.Positive &p) &a)
-                (conjoin (&nonzero _ &p &below), &common) &lt)
+                ((&nonzero _ &p &below) \conj &common) &lt)
               quodlibet.
         }
         exists (Nat0.Positive &p).
@@ -297,7 +297,7 @@ Proof.
         match &a with | | q end.
         * ipso (Nat0.Law.divisibility.top &c).
         * ex
-            (&none (Exists.introduction (Nat0.Positive &q) (conjoin &member, (&positivity &q))))
+            (&none (Exists.introduction (Nat0.Positive &q) (&member \conj (&positivity &q))))
             quodlibet.
       + intros _.
         ipso (Nat0.Law.divisibility.top &c).
@@ -318,7 +318,7 @@ Proof.
       match
         (&least
           (fun (g : Nat0) . ~ (g = Nat0.Zero) /\ (forall (a : Nat0), &S a -> Nat0.Divides a g))
-          &u0 (conjoin &positive0, &upper0))
+          &u0 (&positive0 \conj &upper0))
       with | g hg end.
       match &hg with | pg minimal end.
       match &pg with | positive upper end.
@@ -344,7 +344,7 @@ Proof.
             }
             ex
               (&minimal (Nat0.gcd (Nat0.Positive &p) &c)
-                (conjoin (&nonzero _ &p &below), &common) &lt)
+                ((&nonzero _ &p &below) \conj &common) &lt)
               quodlibet.
         }
         exists (Nat0.Positive &p).
@@ -367,7 +367,7 @@ Proof.
         match &c with | | q end.
         * ipso (Nat0.Law.divisibility.reflexivity Nat0.Zero).
         * ex
-            (&none (Exists.introduction (Nat0.Positive &q) (conjoin &h, (&positivity &q))))
+            (&none (Exists.introduction (Nat0.Positive &q) (&h \conj (&positivity &q))))
             quodlibet.
   }
   ipso

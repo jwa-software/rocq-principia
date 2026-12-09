@@ -108,8 +108,8 @@ Theorem decision
 Proof.
   intros A C zero x.
   match (test &zero &x) with | | end |- t.
-  - ipso (disjoin _, (modus aequans (reflection &zero &x), &t)).
-  - ipso (disjoin (modus aequans (refutation &zero &x), &t), _).
+  - ipso (_ \disj (modus aequans (reflection &zero &x), &t)).
+  - ipso ((modus aequans (refutation &zero &x), &t) \disj _).
 Qed.
 
 (* Without [~ (one = zero)], [test zero one] is [false] where [true] is due.

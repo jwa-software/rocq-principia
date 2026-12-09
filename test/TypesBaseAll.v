@@ -17,12 +17,11 @@ Example types_base_all_delivers_bool
 Example types_base_all_delivers_bool_lattice
   : forall (a : Bool) (b : Bool), (Bool.and a b [= a /\ a [= Bool.or a b)%lattice
   := fun (a : Bool) (b : Bool) .
-      conjoin (Lattice.Law.meeting.left.intensivity a b), (Lattice.Law.joining.left.extensivity a b).
+      (Lattice.Law.meeting.left.intensivity a b) \conj (Lattice.Law.joining.left.extensivity a b).
 
 Example types_base_all_delivers_bool_lattice_order
   : (false [= true)%lattice /\ ~ (true [= false)%lattice
-  := conjoin
-      (fun (_ : false = true) . Identity.reflexivity true),
+  := (fun (_ : false = true) . Identity.reflexivity true) \conj
       (fun (h : (true [= false)%lattice) .
         Bool.Law.distinctness.backward (h (Identity.reflexivity true))).
 

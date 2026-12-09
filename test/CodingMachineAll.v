@@ -1114,7 +1114,7 @@ Example coding_machine_all_delivers_i8_distributivity
 Example coding_machine_all_reads_i8_literal_bounds
   : I8.convert.into.bin.signed (-128)%i8 = (-10000000)%b
     /\ I8.convert.into.bin.signed 127%i8 = 1111111%b
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_machine_all_computes_i8_wrap
   : (127 + 1 = -128)%i8
@@ -1601,7 +1601,7 @@ Example coding_machine_all_computes_i8_signed_comparison
 
 Example coding_machine_all_computes_i8_arithmetic_shift
   : I8.shift.right (-4) 1%nat0_fast = (-2)%i8 /\ I8.shift.right (-1) 11%nat0_fast = (-1)%i8
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_machine_all_reads_i8_literal_hexadecimal
   : 0x7F%i8 = 127%i8
@@ -1645,26 +1645,26 @@ Example coding_machine_all_computes_byte_reinterpretation
 Example coding_machine_all_delivers_arm_names
   : Word.ARM.H.T = Word.W16 /\ Word.ARM.W.T = Word.W32
     /\ Word.ARM.D.T = Word.W64 /\ Word.ARM.Q.T = Word.W128
-  := conjoin (Identity.reflexivity _),
-      (conjoin (Identity.reflexivity _),
-        (conjoin (Identity.reflexivity _), (Identity.reflexivity _))).
+  := (Identity.reflexivity _) \conj
+      ((Identity.reflexivity _) \conj
+        ((Identity.reflexivity _) \conj (Identity.reflexivity _))).
 
 Example coding_machine_all_delivers_x86_names
   : Word.X86.W.T = Word.W16 /\ Word.X86.D.T = Word.W32 /\ Word.X86.Q.T = Word.W64
-  := conjoin (Identity.reflexivity _),
-      (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
+  := (Identity.reflexivity _) \conj
+      ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
 
 Example coding_machine_all_delivers_mips_names
   : Word.MIPS.H.T = Word.W16 /\ Word.MIPS.W.T = Word.W32 /\ Word.MIPS.D.T = Word.W64
-  := conjoin (Identity.reflexivity _),
-      (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
+  := (Identity.reflexivity _) \conj
+      ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
 
 Example coding_machine_all_delivers_riscv_names
   : Word.RISCV.H.T = Word.W16 /\ Word.RISCV.W.T = Word.W32
     /\ Word.RISCV.D.T = Word.W64 /\ Word.RISCV.Q.T = Word.W128
-  := conjoin (Identity.reflexivity _),
-      (conjoin (Identity.reflexivity _),
-        (conjoin (Identity.reflexivity _), (Identity.reflexivity _))).
+  := (Identity.reflexivity _) \conj
+      ((Identity.reflexivity _) \conj
+        ((Identity.reflexivity _) \conj (Identity.reflexivity _))).
 
 (* Two names of one width share its functions, not copies of them. *)
 Example coding_machine_all_delivers_architecture_alias
@@ -1706,12 +1706,12 @@ Example coding_machine_all_computes_w16_rotate_left
 Example coding_machine_all_computes_w16_convert_into_bytes
   : Word.W16.convert.into.bytes Endian.Little 0x1234 = (0x34%byte :: 0x12%byte :: [])%list
     /\ Word.W16.convert.into.bytes Endian.Big 0x1234 = (0x12%byte :: 0x34%byte :: [])%list
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_machine_all_computes_w16_convert_from_bytes
   : Word.W16.convert.from.bytes Endian.Little (0x34%byte :: 0x12%byte :: [])%list = Some 0x1234%w16
     /\ Word.W16.convert.from.bytes Endian.Big (0x12%byte :: 0x34%byte :: [])%list = Some 0x1234%w16
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_machine_all_delivers_w16_bytes_section
   : forall (e : Endian) (x : Word.W16),
@@ -1755,7 +1755,7 @@ Example coding_machine_all_delivers_w128_disjunction_idempotence
 Example coding_machine_all_computes_w64_equal_to
   : Word.W64.equal_to 0x0123456789ABCDEF 0x0123456789ABCDEF = true
     /\ Word.W64.equal_to 0x0123456789ABCDEF 0x0123456789ABCDEE = false
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Fail Example coding_machine_all_refuses_w16_literal_decimal
   : Word.W16
@@ -2030,7 +2030,7 @@ Example coding_machine_all_delivers_i16_distributivity
 Example coding_machine_all_reads_i16_literal_bounds
   : I16.convert.into.bin.signed (-32768)%i16 = (-1000000000000000)%b
     /\ I16.convert.into.bin.signed 32767%i16 = 111111111111111%b
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_machine_all_computes_i16_wrap
   : (32767 + 1 = -32768)%i16
@@ -2058,7 +2058,7 @@ Example coding_machine_all_computes_i16_signed_comparison
 
 Example coding_machine_all_computes_i16_arithmetic_shift
   : I16.shift.right (-4) 1%nat0_fast = (-2)%i16 /\ I16.shift.right (-1) 1111%nat0_fast = (-1)%i16
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_machine_all_reads_i16_literal_hexadecimal
   : 0x7FFF%i16 = 32767%i16
@@ -2140,14 +2140,14 @@ Example coding_machine_all_computes_w32_convert_into_bytes
       = (0x78%byte :: 0x56%byte :: 0x34%byte :: 0x12%byte :: [])%list
     /\ Word.W32.convert.into.bytes Endian.Big 0x12345678
         = (0x12%byte :: 0x34%byte :: 0x56%byte :: 0x78%byte :: [])%list
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_machine_all_computes_w32_convert_from_bytes
   : Word.W32.convert.from.bytes Endian.Little
       (0x78%byte :: 0x56%byte :: 0x34%byte :: 0x12%byte :: [])%list = Some 0x12345678%w32
     /\ Word.W32.convert.from.bytes Endian.Big
         (0x12%byte :: 0x34%byte :: 0x56%byte :: 0x78%byte :: [])%list = Some 0x12345678%w32
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_machine_all_delivers_w32_bytes_section
   : forall (e : Endian) (x : Word.W32),
@@ -2429,7 +2429,7 @@ Example coding_machine_all_delivers_i32_distributivity
 Example coding_machine_all_reads_i32_literal_bounds
   : I32.convert.into.bin.signed (-2147483648)%i32 = (-10000000000000000000000000000000)%b
     /\ I32.convert.into.bin.signed 2147483647%i32 = 1111111111111111111111111111111%b
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_machine_all_computes_i32_wrap
   : (2147483647 + 1 = -2147483648)%i32
@@ -2457,7 +2457,7 @@ Example coding_machine_all_computes_i32_signed_comparison
 
 Example coding_machine_all_computes_i32_arithmetic_shift
   : I32.shift.right (-4) 1%nat0_fast = (-2)%i32 /\ I32.shift.right (-1) 11111%nat0_fast = (-1)%i32
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_machine_all_reads_i32_literal_hexadecimal
   : 0x7FFFFFFF%i32 = 2147483647%i32
@@ -2539,7 +2539,7 @@ Example coding_machine_all_computes_w64_convert_into_bytes
     /\ Word.W64.convert.into.bytes Endian.Little 0x0123456789ABCDEF
         = (0xEF%byte :: 0xCD%byte :: 0xAB%byte :: 0x89%byte
             :: 0x67%byte :: 0x45%byte :: 0x23%byte :: 0x01%byte :: [])%list
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_machine_all_delivers_w64_bytes_section
   : forall (e : Endian) (x : Word.W64),
@@ -2830,7 +2830,7 @@ Example coding_machine_all_reads_i64_literal_bounds
       = (-1000000000000000000000000000000000000000000000000000000000000000)%b
     /\ I64.convert.into.bin.signed 9223372036854775807%i64
         = 111111111111111111111111111111111111111111111111111111111111111%b
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_machine_all_computes_i64_wrap
   : (9223372036854775807 + 1 = -9223372036854775808)%i64
@@ -2858,7 +2858,7 @@ Example coding_machine_all_computes_i64_signed_comparison
 
 Example coding_machine_all_computes_i64_arithmetic_shift
   : I64.shift.right (-4) 1%nat0_fast = (-2)%i64 /\ I64.shift.right (-1) 111111%nat0_fast = (-1)%i64
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_machine_all_reads_i64_literal_hexadecimal
   : 0x7FFFFFFFFFFFFFFF%i64 = 9223372036854775807%i64
@@ -2985,7 +2985,7 @@ Example coding_machine_all_delivers_i64_ordered
 
 Example coding_machine_all_computes_u8_subtraction
   : (3 - 5)%u8 = U8.negate 2%u8 /\ ((10 - 3) - 2)%u8 = 5%u8
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_machine_all_delivers_u8_subtraction_specification
   : forall (x : U8) (y : U8), (x - y = x + (- y))%u8
@@ -3005,7 +3005,7 @@ Example coding_machine_all_delivers_u8_subtraction_right_identity
 
 Example coding_machine_all_computes_u16_subtraction
   : (3 - 5)%u16 = U16.negate 2%u16 /\ ((10 - 3) - 2)%u16 = 5%u16
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_machine_all_delivers_u16_subtraction_specification
   : forall (x : U16) (y : U16), (x - y = x + (- y))%u16
@@ -3025,7 +3025,7 @@ Example coding_machine_all_delivers_u16_subtraction_right_identity
 
 Example coding_machine_all_computes_u32_subtraction
   : (3 - 5)%u32 = U32.negate 2%u32 /\ ((10 - 3) - 2)%u32 = 5%u32
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_machine_all_delivers_u32_subtraction_specification
   : forall (x : U32) (y : U32), (x - y = x + (- y))%u32
@@ -3045,7 +3045,7 @@ Example coding_machine_all_delivers_u32_subtraction_right_identity
 
 Example coding_machine_all_computes_u64_subtraction
   : (3 - 5)%u64 = U64.negate 2%u64 /\ ((10 - 3) - 2)%u64 = 5%u64
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_machine_all_delivers_u64_subtraction_specification
   : forall (x : U64) (y : U64), (x - y = x + (- y))%u64
@@ -3065,7 +3065,7 @@ Example coding_machine_all_delivers_u64_subtraction_right_identity
 
 Example coding_machine_all_computes_i8_subtraction
   : (3 - 5)%i8 = (-2)%i8 /\ ((10 - 3) - 2)%i8 = 5%i8
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_machine_all_delivers_i8_subtraction_specification
   : forall (x : I8) (y : I8), (x - y = x + (- y))%i8
@@ -3085,7 +3085,7 @@ Example coding_machine_all_delivers_i8_subtraction_right_identity
 
 Example coding_machine_all_computes_i16_subtraction
   : (3 - 5)%i16 = (-2)%i16 /\ ((10 - 3) - 2)%i16 = 5%i16
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_machine_all_delivers_i16_subtraction_specification
   : forall (x : I16) (y : I16), (x - y = x + (- y))%i16
@@ -3105,7 +3105,7 @@ Example coding_machine_all_delivers_i16_subtraction_right_identity
 
 Example coding_machine_all_computes_i32_subtraction
   : (3 - 5)%i32 = (-2)%i32 /\ ((10 - 3) - 2)%i32 = 5%i32
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_machine_all_delivers_i32_subtraction_specification
   : forall (x : I32) (y : I32), (x - y = x + (- y))%i32
@@ -3125,7 +3125,7 @@ Example coding_machine_all_delivers_i32_subtraction_right_identity
 
 Example coding_machine_all_computes_i64_subtraction
   : (3 - 5)%i64 = (-2)%i64 /\ ((10 - 3) - 2)%i64 = 5%i64
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_machine_all_delivers_i64_subtraction_specification
   : forall (x : I64) (y : I64), (x - y = x + (- y))%i64
@@ -3184,8 +3184,8 @@ Example coding_machine_all_computes_f32_test_sign_minus
   : F32.test.sign.minus F32.infinity.negative = true
     /\ F32.test.sign.minus (F32.convert.from.bits 0xFFC00000%u32) = true
     /\ F32.test.sign.minus (F32.convert.from.bits 0x7FC00000%u32) = false
-  := conjoin (Identity.reflexivity _),
-      (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
+  := (Identity.reflexivity _) \conj
+      ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
 
 Example coding_machine_all_computes_f32_test_nan_signaling
   : F32.test.nan.signaling (F32.convert.from.bits 0x7F800001%u32) = true
@@ -3236,7 +3236,7 @@ Example coding_machine_all_computes_f32_round_ties_even_underflow
     /\ F32.round.ties.even
         1 1%nat0_fast (2%nat_fast_decimal ^ 150%nat_fast_decimal)%nat_fast 0%b
         = F32.zero.negative
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_machine_all_computes_f32_round_ties_away_underflow
   : F32.convert.into.representation
@@ -3258,9 +3258,9 @@ Example coding_machine_all_computes_f32_round_overflow
     /\ F32.round.ties.away
         1 (2%nat0_fast_decimal ^ 128%nat0_fast_decimal)%nat0_fast 1%nat_fast 0%b
         = F32.infinity.negative
-  := conjoin (Identity.reflexivity _),
-      (conjoin (Identity.reflexivity _),
-        (conjoin (Identity.reflexivity _), (Identity.reflexivity _))).
+  := (Identity.reflexivity _) \conj
+      ((Identity.reflexivity _) \conj
+        ((Identity.reflexivity _) \conj (Identity.reflexivity _))).
 
 Example coding_machine_all_computes_f32_round_ties_even_representable
   : F32.convert.into.representation
@@ -3322,7 +3322,7 @@ Example coding_machine_all_computes_f64_nan_quiet
 Example coding_machine_all_computes_f64_test_sign_minus
   : F64.test.sign.minus (F64.convert.from.bits 0xFFF8000000000000%u64) = true
     /\ F64.test.sign.minus (F64.convert.from.bits 0x7FF8000000000000%u64) = false
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_machine_all_delivers_f64_conversion_representation_retraction
   : forall (r : F64.Representation),
@@ -3340,7 +3340,7 @@ Example coding_machine_all_computes_f64_round_ties_even_tie
     /\ F64.convert.into.representation
         (F64.round.ties.even 0 9007199254740997%nat0_fast_decimal 1%nat_fast 0%b)
         = F64.Representation.Finite 0 4503599627370498%nat0_fast_decimal 1%b I
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_machine_all_computes_f64_round_ties_away_tie
   : F64.convert.into.representation
@@ -3359,7 +3359,7 @@ Example coding_machine_all_computes_f64_add
 Example coding_machine_all_computes_f64_add_zero
   : F64.add IEEE754.Rounding.TiesToEven F64.zero.negative F64.zero.positive = F64.zero.positive
     /\ F64.add IEEE754.Rounding.TiesToEven F64.zero.negative F64.zero.negative = F64.zero.negative
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_machine_all_computes_f64_sub_nan
   : F64.sub IEEE754.Rounding.TiesToEven F64.infinity.positive F64.infinity.positive = F64.nan.quiet
@@ -3388,7 +3388,7 @@ Example coding_machine_all_computes_f64_div_infinity
     /\ F64.div IEEE754.Rounding.TiesToEven
         (F64.convert.from.bits 0x3FF0000000000000%u64) F64.zero.negative
         = F64.infinity.negative
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_machine_all_computes_f64_root_square
   : F64.convert.into.bits
@@ -3422,7 +3422,7 @@ Example coding_machine_all_computes_f32_totalOrder_nan
     /\ Ordered.compare
         (F32.convert.from.bits 0xFFC00000%u32) F32.infinity.negative
         = Comparison.Less
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_machine_all_computes_f32_totalOrder_numbers
   : Ordered.compare
@@ -3431,7 +3431,7 @@ Example coding_machine_all_computes_f32_totalOrder_numbers
     /\ Ordered.compare
         (F32.convert.from.bits 0xC0000000%u32) (F32.convert.from.bits 0xBF800000%u32)
         = Comparison.Less
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_machine_all_computes_f64_totalOrder_zero
   : Ordered.compare F64.zero.negative F64.zero.positive = Comparison.Less
@@ -3443,7 +3443,7 @@ Example coding_machine_all_computes_f32_numeric_compare
     /\ F32.numeric.compare
         (F32.convert.from.bits 0x40000000%u32) (F32.convert.from.bits 0x3F800000%u32)
         = Some Comparison.Greater
-  := conjoin (Identity.reflexivity _), (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
+  := (Identity.reflexivity _) \conj ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
 
 Example coding_machine_all_computes_f64_numeric_compare
   : F64.numeric.compare F64.infinity.negative F64.zero.positive = Some Comparison.Less

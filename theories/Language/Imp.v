@@ -409,19 +409,19 @@ Proof.
       (fun (x : Nat0) (a : Arithmetic) (s : State) . refl _)
       (fun (c : Imp) (d : Imp) (s : State) (t : State) (u : State)
           (p : Execution c s t) _ (q : Execution d t u) _ .
-        Exists.introduction t (conjoin p, q))
+        Exists.introduction t (p \conj q))
       (fun (b : Boolean) (c : Imp) (d : Imp) (s : State) (t : State)
           (e : Imp.Boolean.evaluate b s = true) (p : Execution c s t) _ .
-        disjoin (conjoin e, p), _)
+        (e \conj p) \disj _)
       (fun (b : Boolean) (c : Imp) (d : Imp) (s : State) (t : State)
           (e : Imp.Boolean.evaluate b s = false) (p : Execution d s t) _ .
-        disjoin _, (conjoin e, p))
+        _ \disj (e \conj p))
       (fun (b : Boolean) (c : Imp) (s : State) (e : Imp.Boolean.evaluate b s = false) .
-        disjoin (conjoin e, (refl s)), _)
+        (e \conj (refl s)) \disj _)
       (fun (b : Boolean) (c : Imp) (s : State) (t : State) (u : State)
           (e : Imp.Boolean.evaluate b s = true) (p : Execution c s t) _
           (q : Execution (Imp.While b c) t u) _ .
-        disjoin _, (conjoin e, (Exists.introduction t (conjoin p, q))))
+        _ \disj (e \conj (Exists.introduction t (p \conj q))))
       &c &s &u &h.
   ipso facto.
 Qed.
@@ -561,7 +561,7 @@ Proof.
   match &h with | e | chain end.
   - exue &e |- e1 e2.
     leibniz <- &e1, <- &e2 in |- *.
-    ipso (disjoin (refl _), _).
+    ipso ((refl _) \disj _).
   - let proof facto
       := Closure.Transitive.induction (Imp \Product State) Step
         (fun (x : Imp \Product State) (y : Imp \Product State) .
@@ -1131,7 +1131,7 @@ Proof.
         (fun (b : Boolean) (c : Imp) (d : Imp) (u : State) (v : State) _ _ _ . I)
         (fun (b : Boolean) (d : Imp) (u : State) (e : Imp.Boolean.evaluate b u = false)
             _ (g : &r u) .
-          conjoin g, e)
+          g \conj e)
         (fun (b : Boolean) (d : Imp) (u : State) (v : State) (w : State)
             (e : Imp.Boolean.evaluate b u = true) (j : Execution d u v) _ _
             (IH : (forall (u' : State) (v' : State),
@@ -1140,7 +1140,7 @@ Proof.
             (body : forall (u' : State) (v' : State),
                       &r u' /\ Imp.Boolean.evaluate b u' = true -> Execution d u' v' -> &r v')
             (g : &r u) .
-          IH body (body u v (conjoin g, e) j))
+          IH body (body u v (g \conj e) j))
         &x &s &t &k.
     ipso facto.
   }
@@ -1190,9 +1190,9 @@ Proof.
     let proof i := Imp.Law.execution_inversion (Imp.Conditional &b &c' &d) &s &t &j.
     match &i with | i1 | i2 end.
     - match &i1 with | e m end.
-      ipso (&IHc &s &t (conjoin &g, &e) &m).
+      ipso (&IHc &s &t (&g \conj &e) &m).
     - match &i2 with | e m end.
-      ipso (&IHd &s &t (conjoin &g, &e) &m).
+      ipso (&IHd &s &t (&g \conj &e) &m).
   }
   lemma at_iteration
     : forall (p : Assertion) (b : Boolean) (c : Imp),

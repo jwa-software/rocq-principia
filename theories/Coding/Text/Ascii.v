@@ -380,8 +380,8 @@ Proof.
   match &t : Disjunction with | introduction_left less | introduction_right rest end.
   - disj &less, _.
   - match &rest : Disjunction with | introduction_left equal | introduction_right greater end.
-    + ipso (disjoin _, (disjoin (conversion.u8.injectivity &equal), _)).
-    + ipso (disjoin _, (disjoin _, &greater)).
+    + ipso (_ \disj ((conversion.u8.injectivity &equal) \disj _)).
+    + ipso (_ \disj (_ \disj &greater)).
 Qed.
 
 (* Ascii.Law.order.strict.reflection *)
@@ -511,12 +511,12 @@ Proof.
   match (test.en.upper &c) with | | end.
   - divide et impera.
     + intro e.
-      ipso (disjoin e, _).
+      ipso (e \disj _).
     + intro d.
       quod idem est.
   - divide et impera.
     + intro e.
-      ipso (disjoin _, e).
+      ipso (_ \disj e).
     + intro d.
       match &d with | e | e end.
       * ex e quodlibet.
@@ -543,14 +543,14 @@ Proof.
       := equality.reflection &c (convert.from.byte 0x20%byte).
     divide et impera.
     + intro t.
-      ipso (disjoin (modus aequans &s, &e), _).
+      ipso ((modus aequans &s, &e) \disj _).
     + intro d.
       quod idem est.
   - let proof s
       := equality.reflection &c (convert.from.byte 0x20%byte).
     divide et impera.
     + intro t.
-      ipso (disjoin _, (modus aequans &r, &t)).
+      ipso (_ \disj (modus aequans &r, &t)).
     + intro d.
       match &d with | q | q end.
       * let proof t := modus aequans &s, &q.
@@ -1454,8 +1454,8 @@ Proof.
   end.
   - disj &less, _.
   - match &rest : Disjunction with | introduction_left same | introduction_right greater end.
-    + disj _, (disjoin (congru Ascii.String.introduction, &same), _).
-    + disj _, (disjoin _, &greater).
+    + disj _, ((congru Ascii.String.introduction, &same) \disj _).
+    + disj _, (_ \disj &greater).
 Qed.
 
 (* Ascii.String.Law.order.strict.reflection *)

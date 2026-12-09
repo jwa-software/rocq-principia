@@ -164,7 +164,7 @@ Proof.
         {
           match &rest with | equal | above end.
           - leibniz &equal in |- *.
-            ipso (disjoin (refl _), _).
+            ipso ((refl _) \disj _).
           - disj _, &above.
         }
         leibniz (Nat0.Law.subtraction.saturating.truncation &short) in |- *.
@@ -308,7 +308,7 @@ Proof.
              (fun (f : A -> A) (g : A -> A) (h : A -> A) . Identity.reflexivity _)).
     ipso {| Monoid.semigroup := &associative
           ; Monoid.identity :=
-              fun (f : A -> A) . conjoin (Identity.reflexivity f), (Identity.reflexivity f) |}.
+              fun (f : A -> A) . (Identity.reflexivity f) \conj (Identity.reflexivity f) |}.
   }
   lemma additivity
     : forall (m : Nat0.Fast) (n : Nat0.Fast) (a : &A),
@@ -362,7 +362,7 @@ Proof.
   {
     intro t.
     match &t with | One | Successor u end.
-    - ipso (disjoin (refl _), _).
+    - ipso ((refl _) \disj _).
     - lemma below : (Nat0.Positive Nat.One < Nat0.Positive (Nat.Successor u))%n0.
       {
         simpl Nat0.LessThan in |- *.
@@ -393,7 +393,7 @@ Proof.
       {
         match &rest with | equal | above end.
         - leibniz &equal in |- *.
-          ipso (disjoin (refl _), _).
+          ipso ((refl _) \disj _).
         - disj _, &above.
       }
       leibniz (Nat0.Law.subtraction.saturating.truncation &short) in |- *.
@@ -458,7 +458,7 @@ Proof.
         {
           match &rest with | equal | above end.
           - leibniz &equal in |- *.
-            ipso (disjoin (refl _), _).
+            ipso ((refl _) \disj _).
           - disj _, &above.
         }
         leibniz (Nat0.Law.subtraction.saturating.truncation &short) in &h.
@@ -513,7 +513,7 @@ Proof.
       + intro h.
         match &h with | same | later end.
         * exists Nat0.Fast.Zero.
-          ipso (conjoin (&positivity &p), &same).
+          ipso ((&positivity &p) \conj &same).
         * let proof r := modus aequans &ih, &later.
           match &r with | j b end.
           match &b with | below e end.
@@ -555,7 +555,7 @@ Proof.
                 in |- *.
               ipso &e.
           }
-          ipso (disjoin _, (modus aequans &ih, &witness)).
+          ipso (_ \disj (modus aequans &ih, &witness)).
   }
   intros c d.
   ipso (Accessible.recursion &descent &bound (WF.accessibility &bound) &c &d).
@@ -797,7 +797,7 @@ Proof.
     match (modus aequans &walk, &h) with | j both end.
     match &both with | below e end.
     exists &j.
-    ipso (conjoin (modus aequans (&discrete &j), &below), &e).
+    ipso ((modus aequans (&discrete &j), &below) \conj &e).
   - intro h.
     match &h with | j both end.
     match &both with | below e end.
@@ -807,7 +807,7 @@ Proof.
           /\ x = Range.advance step (i * Nat0.Fast.Positive d)%nat0_fast a.
     {
       exists &j.
-      ipso (conjoin (modus aequans (&discrete &j), &below), &e).
+      ipso ((modus aequans (&discrete &j), &below) \conj &e).
     }
     ipso (modus aequans &walk, &witness).
 Qed.

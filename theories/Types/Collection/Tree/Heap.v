@@ -173,7 +173,7 @@ Proof.
     match &p0 with | pl p1 end.
     match &p1 with | pa pr end.
     simpl in |- *.
-    ipso (conjoin (&IHl &pl), (conjoin (&weaker &a &pa), (&IHr &pr))).
+    ipso ((&IHl &pl) \conj ((&weaker &a &pa) \conj (&IHr &pr))).
 Qed.
 
 End all. (* Tree.Heap.Law.quantification.all *)
@@ -242,11 +242,11 @@ Proof.
   simpl node in |- *.
   match (Ordered.compare (rank &l) (rank &r)) with | Less | Equal | Greater end.
   - simpl in |- *.
-    ipso (conjoin &pr, (conjoin &pa, &pl)).
+    ipso (&pr \conj (&pa \conj &pl)).
   - simpl in |- *.
-    ipso (conjoin &pl, (conjoin &pa, &pr)).
+    ipso (&pl \conj (&pa \conj &pr)).
   - simpl in |- *.
-    ipso (conjoin &pl, (conjoin &pa, &pr)).
+    ipso (&pl \conj (&pa \conj &pr)).
 Qed.
 
 (* Tree.Heap.Law.construction.counting *)
@@ -288,16 +288,16 @@ Proof.
   match (Ordered.compare (rank &l) (rank &r)) with | Less | Equal | Greater end |- c.
   - modus aequans (Ordered.Law.comparison.strict.specification (rank &l) (rank &r)), &c |- lt.
     simpl in |- *.
-    ipso (conjoin (refl _), (conjoin (disjoin _, &lt), (conjoin &rr, &rl))).
+    ipso ((refl _) \conj ((_ \disj &lt) \conj (&rr \conj &rl))).
   - modus aequans (Ordered.Law.comparison.equality.specification (rank &l) (rank &r)), &c |- e.
     simpl in |- *.
-    ipso (conjoin (refl _), (conjoin (disjoin (symm &e), _), (conjoin &rl, &rr))).
+    ipso ((refl _) \conj (((symm &e) \disj _) \conj (&rl \conj &rr))).
   - let proof t := Ordered.Law.comparison.antisymmetry (rank &r) (rank &l).
     leibniz &c in &t.
     simpl in &t.
     modus aequans (Ordered.Law.comparison.strict.specification (rank &r) (rank &l)), &t |- lt.
     simpl in |- *.
-    ipso (conjoin (refl _), (conjoin (disjoin _, &lt), (conjoin &rl, &rr))).
+    ipso ((refl _) \conj ((_ \disj &lt) \conj (&rl \conj &rr))).
 Qed.
 
 End construction. (* Tree.Heap.Law.construction *)
@@ -383,11 +383,11 @@ Proof.
   simpl node in |- *.
   match (Ordered.compare (rank &l) (rank &r)) with | Less | Equal | Greater end.
   - simpl in |- *.
-    ipso (conjoin &ar, (conjoin &al, (conjoin &sr, &sl))).
+    ipso (&ar \conj (&al \conj (&sr \conj &sl))).
   - simpl in |- *.
-    ipso (conjoin &al, (conjoin &ar, (conjoin &sl, &sr))).
+    ipso (&al \conj (&ar \conj (&sl \conj &sr))).
   - simpl in |- *.
-    ipso (conjoin &al, (conjoin &ar, (conjoin &sl, &sr))).
+    ipso (&al \conj (&ar \conj (&sl \conj &sr))).
 Qed.
 
 End construction. (* Tree.Heap.Min.Law.construction *)
@@ -414,7 +414,7 @@ Proof.
   }
   leibniz <- &am in |- *.
   simpl in |- *.
-  ipso (conjoin &al, (conjoin &aa, &ar)).
+  ipso (&al \conj (&aa \conj &ar)).
 Qed.
 
 End top. (* Tree.Heap.Min.Law.top *)

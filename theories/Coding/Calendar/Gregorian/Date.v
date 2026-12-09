@@ -906,8 +906,8 @@ Proof.
   intro y.
   simpl days.in'.year in |- *.
   match (test.leap &y) with | | end.
-  - ipso (disjoin _, (refl 366)).
-  - ipso (disjoin (refl 365), _).
+  - ipso (_ \disj (refl 366)).
+  - ipso ((refl 365) \disj _).
 Qed.
 
 (* Date.Law.year.length.specification *)
@@ -1453,7 +1453,7 @@ Proof.
   - lemma facto : days.before.year y + days.in'.year y <= days.before.year (y + 1)%nat_fast.
     {
       leibniz (year.succession &y) in |- *.
-      ipso (disjoin (refl (days.before.year &y + days.in'.year &y)), _).
+      ipso ((refl (days.before.year &y + days.in'.year &y)) \disj _).
     }
     ipso &facto.
   - lemma shift : forall (b : Nat.Fast), (y + (++ b))%nat_fast = ((y + b) + 1)%nat_fast.
@@ -1569,8 +1569,7 @@ Proof.
         -> days.before.month y m <= days /\ days < days.before.month y m + days.in'.month y m.
   {
     intros m after before.
-    let proof facto := conjoin
-      (modus aequans (Ordered.Law.order.reflection (days.before.month &y &m) &days), &after),
+    let proof facto := (modus aequans (Ordered.Law.order.reflection (days.before.month &y &m) &days), &after) \conj
       &before.
     ipso facto.
   }
@@ -1582,7 +1581,7 @@ Proof.
     - lemma reached : x <= days.
       {
         match &rest with | same | greater end.
-        - ipso (disjoin (symm &same), _).
+        - ipso ((symm &same) \disj _).
         - disj _, &greater.
       }
       let proof t := modus aequans (Ordered.Law.order.reflection &x &days), &reached.
@@ -1721,7 +1720,7 @@ Proof.
   lemma within : (d : Nat0.Fast) <= days.in'.year y.
   {
     match &b with | e | s end.
-    - ipso (disjoin (congru Nat0.Fast.Positive, &e), _).
+    - ipso ((congru Nat0.Fast.Positive, &e) \disj _).
     - match &s with | k e end.
       lemma facto : (d : Nat0.Fast) < days.in'.year y.
       {
@@ -1762,7 +1761,7 @@ Proof.
   lemma fits : (d : Nat0.Fast) <= days.in'.month y m.
   {
     match &b with | e | s end.
-    - ipso (disjoin (congru Nat0.Fast.Positive, &e), _).
+    - ipso ((congru Nat0.Fast.Positive, &e) \disj _).
     - match &s with | k e end.
       lemma facto : (d : Nat0.Fast) < days.in'.month y m.
       {
@@ -1990,7 +1989,7 @@ Proof.
   {
     match &four with | same | smaller end.
     - leibniz <- &same in |- *.
-      ipso (disjoin (refl (4 * d)), _).
+      ipso ((refl (4 * d)) \disj _).
     - lemma f : d * 4 < d * (r /. d).
       {
         mutatis mutandis in &smaller |- *.
@@ -2064,7 +2063,7 @@ Proof.
   {
     match &below with | same | smaller end.
     - leibniz &same in |- *.
-      ipso (disjoin (refl ((r /. d) * d)), _).
+      ipso ((refl ((r /. d) * d)) \disj _).
     - lemma f : d * q < d * (r /. d).
       {
         mutatis mutandis in &smaller |- *.
@@ -2151,7 +2150,7 @@ Proof.
         quod idem est.
       }
       mutatis mutandis in &sum, &below |- *.
-      match (Nat0.Law.division.uniqueness _ _ _ _ (conjoin &sum, &below)) with | _ r end.
+      match (Nat0.Law.division.uniqueness _ _ _ _ (&sum \conj &below)) with | _ r end.
       ipso &r.
     }
     lemma empty : 0%nat0_fast %. k = 0%nat0_fast.
@@ -2370,7 +2369,7 @@ Proof.
             lemma quotient : 36524 /. 1461 = q4.
             {
               mutatis mutandis in &e4, &within |- *.
-              match (Nat0.Law.division.uniqueness _ _ _ _ (conjoin &e4, &within)) with | facto _ end.
+              match (Nat0.Law.division.uniqueness _ _ _ _ (&e4 \conj &within)) with | facto _ end.
               ipso &facto.
             }
             leibniz <- &quotient in |- *.
@@ -2402,7 +2401,7 @@ Proof.
     intros k a b h.
     match &h with | same | smaller end.
     - leibniz &same in |- *.
-      ipso (disjoin (refl (&b * k)), _).
+      ipso ((refl (&b * k)) \disj _).
     - lemma f : k * a < k * b.
       {
         mutatis mutandis in &smaller |- *.
@@ -2434,7 +2433,7 @@ Proof.
   {
     intros m d r h.
     mutatis mutandis in &h.
-    match (Nat0.Law.division.uniqueness _ _ (Nat0.Fast.convert.into.nat0 &m) _ (conjoin (refl _), &h))
+    match (Nat0.Law.division.uniqueness _ _ (Nat0.Fast.convert.into.nat0 &m) _ ((refl _) \conj &h))
     with | quotient remainder end.
     divide et impera.
     - mutatis mutandis in |- *.
@@ -2916,8 +2915,8 @@ Proof.
   - match &rest : Disjunction with | introduction_left same | introduction_right greater end.
     + match (Product.Law.introduction.injectivity &same) : Conjunction with | introduction ey rest' end.
       match (Product.Law.introduction.injectivity &rest') : Conjunction with | introduction em ed end.
-      disj _, (disjoin (extensionality &x1 &x2 &ey &em &ed), _).
-    + disj _, (disjoin _, &greater).
+      disj _, ((extensionality &x1 &x2 &ey &em &ed) \disj _).
+    + disj _, (_ \disj &greater).
 Qed.
 
 (* Date.Law.order.strict.reflection *)
@@ -2961,7 +2960,7 @@ Proof.
   lemma widened : (d : Nat0.Fast) <= days.in'.month y m.
   {
     match &b with | e | s end.
-    - ipso (disjoin (congru Nat0.Fast.Positive, &e), _).
+    - ipso ((congru Nat0.Fast.Positive, &e) \disj _).
     - match &s with | k e end.
       lemma facto : (d : Nat0.Fast) < days.in'.month y m.
       {
@@ -2976,7 +2975,7 @@ Proof.
   {
     match &widened with | e | s end.
     - leibniz &e in |- *.
-      ipso (disjoin (refl (days.before.month &y &m + days.in'.month &y &m)), _).
+      ipso ((refl (days.before.month &y &m + days.in'.month &y &m)) \disj _).
     - lemma strict : days.before.month y m + d < days.before.month y m + days.in'.month y m.
       {
         mutatis mutandis in &s |- *.
@@ -3080,7 +3079,7 @@ Proof.
   let proof t := modus aequans (Assert.Law.specification _), &a.
   let proof b := modus aequans (Ordered.Law.order.reflection &d (days.in'.month &y &m)), &t.
   match &b with | e | s end.
-  - ipso (disjoin (congru Nat0.Fast.Positive, &e), _).
+  - ipso ((congru Nat0.Fast.Positive, &e) \disj _).
   - match &s with | k e end.
     lemma facto : (d : Nat0.Fast) < days.in'.month y m.
     {
@@ -3212,7 +3211,7 @@ Proof.
       {
         match &through with | same | smaller end.
         - leibniz &same in |- *.
-          ipso (disjoin (refl (days.before.year &y1 + days.in'.year &y1)), _).
+          ipso ((refl (days.before.year &y1 + days.in'.year &y1)) \disj _).
         - lemma strict
             : days.before.year y1 + day.of'.year (introduction y1 m1 d1 a1)
               < days.before.year y1 + days.in'.year y1.
@@ -3268,7 +3267,7 @@ Proof.
           {
             match &valid with | same | smaller end.
             - leibniz &same in |- *.
-              ipso (disjoin (refl (days.before.month &y1 &m1 + days.in'.month &y1 &m1)), _).
+              ipso ((refl (days.before.month &y1 &m1 + days.in'.month &y1 &m1)) \disj _).
             - lemma strict
                 : days.before.month y1 m1 + d1 < days.before.month y1 m1 + days.in'.month y1 m1.
               {
@@ -3669,7 +3668,7 @@ Theorem specification
       /\ day (month's.first.day d) = 1.
 Proof.
   intro d.
-  ipso (conjoin (refl (year &d)), (conjoin (refl (month &d)), (refl 1))).
+  ipso ((refl (year &d)) \conj ((refl (month &d)) \conj (refl 1))).
 Qed.
 
 (* Date.Law.first.month.decomposition *)
@@ -3721,7 +3720,7 @@ Theorem specification
       /\ day (year's.first.day d) = 1.
 Proof.
   intro d.
-  ipso (conjoin (refl (year &d)), (conjoin (refl Month.January), (refl 1))).
+  ipso ((refl (year &d)) \conj ((refl Month.January) \conj (refl 1))).
 Qed.
 
 (* Date.Law.first.year.decomposition *)
@@ -3783,8 +3782,8 @@ Theorem specification
       /\ day (month's.last.day d) = days.in'.month (year d) (month d).
 Proof.
   intro d.
-  let proof facto := conjoin (refl (year &d)),
-    (conjoin (refl (month &d)), (refl (days.in'.month (year &d) (month &d)))).
+  let proof facto := (refl (year &d)) \conj
+    ((refl (month &d)) \conj (refl (days.in'.month (year &d) (month &d)))).
   ipso facto.
 Qed.
 
@@ -3848,7 +3847,7 @@ Theorem specification
       /\ day (year's.last.day d) = 31.
 Proof.
   intro d.
-  ipso (conjoin (refl (year &d)), (conjoin (refl Month.December), (refl 31))).
+  ipso ((refl (year &d)) \conj ((refl Month.December) \conj (refl 31))).
 Qed.
 
 (* One more than the day number of the year's last day counts the days
@@ -3991,7 +3990,7 @@ Proof.
     with | facto _ end.
     ipso &facto.
   }
-  ipso (conjoin &facto, (refl (day (add.months &d &k)))).
+  ipso (&facto \conj (refl (day (add.months &d &k)))).
 Qed.
 
 (* Date.Law.addition.months.preservation *)
@@ -4049,7 +4048,7 @@ Proof.
   {
     intros q d r h.
     mutatis mutandis in &h.
-    match (Nat0.Law.division.uniqueness _ _ (Nat0.Fast.convert.into.nat0 &q) _ (conjoin (refl _), &h))
+    match (Nat0.Law.division.uniqueness _ _ (Nat0.Fast.convert.into.nat0 &q) _ ((refl _) \conj &h))
     with | quotient remainder end.
     divide et impera.
     - mutatis mutandis in |- *.
@@ -4139,7 +4138,7 @@ Proof.
     leibniz (year.antecedence.restoration (year &d)) in |- *.
     quod idem est.
   }
-  ipso (conjoin &facto, (conjoin (refl (month &d)), (refl (day (add.years &d &k))))).
+  ipso (&facto \conj ((refl (month &d)) \conj (refl (day (add.years &d &k))))).
 Qed.
 
 (* Date.Law.addition.years.preservation *)
@@ -4259,7 +4258,7 @@ Proof.
   {
     intros q w r t sum bound.
     mutatis mutandis in &sum, &bound.
-    match (Nat0.Law.division.uniqueness _ _ _ _ (conjoin &sum, &bound)) with | quotient remainder end.
+    match (Nat0.Law.division.uniqueness _ _ _ _ (&sum \conj &bound)) with | quotient remainder end.
     divide et impera.
     - mutatis mutandis in |- *.
       ipso &quotient.
@@ -4435,7 +4434,7 @@ Proof.
         lemma reached : k <= day.number x.
         {
           match &rest with | same | greater end.
-          - ipso (disjoin (symm &same), _).
+          - ipso ((symm &same) \disj _).
           - disj _, &greater.
         }
         let proof t := modus aequans (Ordered.Law.order.reflection &k (day.number &x)), &reached.

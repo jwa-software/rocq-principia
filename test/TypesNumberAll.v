@@ -93,7 +93,7 @@ Example types_number_all_delivers_lcm_right_annihilation
 Example types_number_all_delivers_lcm_divisibility
   : forall (a : Nat0) (b : Nat0), Nat0.Divides a (Nat0.lcm a b) /\ Nat0.Divides b (Nat0.lcm a b)
   := fun (a : Nat0) (b : Nat0) .
-      conjoin (Nat0.Law.lcm.left.divisibility a b), (Nat0.Law.lcm.right.divisibility a b).
+      (Nat0.Law.lcm.left.divisibility a b) \conj (Nat0.Law.lcm.right.divisibility a b).
 
 Example types_number_all_delivers_lcm_universality
   : forall (a : Nat0) (b : Nat0) (c : Nat0),
@@ -116,7 +116,7 @@ Example types_number_all_delivers_lcm_left_distributivity_gcd
 Example types_number_all_delivers_lcm_left_distributivity_gcd_computes
   : Nat0.gcd 12%n0 (Nat0.lcm 8%n0 18%n0) = 12%n0
     /\ Nat0.lcm (Nat0.gcd 12%n0 8%n0) (Nat0.gcd 12%n0 18%n0) = 12%n0
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_number_all_delivers_nat0_order_bottom
   : forall (n : Nat0), (0 <= n)%n0
@@ -181,22 +181,22 @@ Example types_number_all_computes_nat0_divides
     /\ Nat0.divides 5%n0 12%n0 = false
     /\ Nat0.divides 0%n0 0%n0 = true
     /\ Nat0.divides 0%n0 7%n0 = false
-  := conjoin (Identity.reflexivity _),
-    (conjoin (Identity.reflexivity _),
-    (conjoin (Identity.reflexivity _), (Identity.reflexivity _))).
+  := (Identity.reflexivity _) \conj
+    ((Identity.reflexivity _) \conj
+    ((Identity.reflexivity _) \conj (Identity.reflexivity _))).
 
 Example types_number_all_computes_nat0_parity
   : Nat0.test.even 6%n0 = true
     /\ Nat0.test.even 7%n0 = false
     /\ Nat0.test.odd 7%n0 = true
     /\ Nat0.test.odd 0%n0 = false
-  := conjoin (Identity.reflexivity _),
-    (conjoin (Identity.reflexivity _),
-    (conjoin (Identity.reflexivity _), (Identity.reflexivity _))).
+  := (Identity.reflexivity _) \conj
+    ((Identity.reflexivity _) \conj
+    ((Identity.reflexivity _) \conj (Identity.reflexivity _))).
 
 Example types_number_all_computes_nat0_coprime
   : Nat0.coprime 8%n0 15%n0 = true /\ Nat0.coprime 6%n0 9%n0 = false
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_number_all_delivers_nat_order_discreteness
   : forall (m : Nat) (n : Nat), (m < Nat.Successor n)%n <-> (m <= n)%n
@@ -223,10 +223,10 @@ Example types_number_all_computes_nat0_test_prime
     /\ Nat0.test.prime 2%n0 = true
     /\ Nat0.test.prime 9%n0 = false
     /\ Nat0.test.prime 13%n0 = true
-  := conjoin (Identity.reflexivity _),
-    (conjoin (Identity.reflexivity _),
-    (conjoin (Identity.reflexivity _),
-    (conjoin (Identity.reflexivity _), (Identity.reflexivity _)))).
+  := (Identity.reflexivity _) \conj
+    ((Identity.reflexivity _) \conj
+    ((Identity.reflexivity _) \conj
+    ((Identity.reflexivity _) \conj (Identity.reflexivity _)))).
 
 Example types_number_all_delivers_nat0_compositeness_reflection
   : forall (n : Nat0), Nat0.test.composite n = true <-> Nat0.Composite n
@@ -252,9 +252,9 @@ Example types_number_all_computes_nat0_test_composite
     /\ Nat0.test.composite 2%n0 = false
     /\ Nat0.test.composite 9%n0 = true
     /\ Nat0.test.composite 13%n0 = false
-  := conjoin (Identity.reflexivity _),
-    (conjoin (Identity.reflexivity _),
-    (conjoin (Identity.reflexivity _), (Identity.reflexivity _))).
+  := (Identity.reflexivity _) \conj
+    ((Identity.reflexivity _) \conj
+    ((Identity.reflexivity _) \conj (Identity.reflexivity _))).
 
 Example types_number_all_delivers_nat0_fibonacci_zero
   : Nat0.fibonacci Nat0.Zero = Nat0.Zero
@@ -299,8 +299,8 @@ Example types_number_all_computes_nat0_fibonacci
   : Nat0.fibonacci 2%n0 = 1%n0
     /\ Nat0.fibonacci 10%n0 = 55%n0
     /\ Nat0.gcd (Nat0.fibonacci 12%n0) (Nat0.fibonacci 8%n0) = Nat0.fibonacci 4%n0
-  := conjoin (Identity.reflexivity _),
-    (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
+  := (Identity.reflexivity _) \conj
+    ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
 
 Example types_number_all_delivers_integer_divisibility_magnitude
   : forall (d : Integer) (n : Integer),
@@ -340,31 +340,31 @@ Example types_number_all_computes_integer_deciders
     /\ Integer.test.odd (-7)%z = true
     /\ Integer.test.even (-7)%z = false
     /\ Integer.coprime (-8)%z 15%z = true
-  := conjoin (Identity.reflexivity _),
-    (conjoin (Identity.reflexivity _),
-    (conjoin (Identity.reflexivity _), (Identity.reflexivity _))).
+  := (Identity.reflexivity _) \conj
+    ((Identity.reflexivity _) \conj
+    ((Identity.reflexivity _) \conj (Identity.reflexivity _))).
 
 Example types_number_all_delivers_rational_make_computes
   : Rational.numerator (Rational.make 6%z 4%n) = 3%z
     /\ Rational.denominator (Rational.make 6%z 4%n) = 2%n
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_number_all_delivers_rational_addition_computes
   : Rational.numerator (Rational.add (Rational.make 1%z 2%n) (Rational.make 1%z 3%n)) = 5%z
     /\ Rational.denominator (Rational.add (Rational.make 1%z 2%n) (Rational.make 1%z 3%n)) = 6%n
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_number_all_delivers_integer_subtraction_notation
   : (3 - 5)%z = (-2)%z /\ ((1 - 2) - 3)%z = (-4)%z /\ ((-3) - 2)%z = (-5)%z
-  := conjoin (Identity.reflexivity _),
-      (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
+  := (Identity.reflexivity _) \conj
+      ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
 
 Example types_number_all_delivers_rational_subtraction_notation
   : Rational.numerator ((Rational.make 1%z 2%n) - (Rational.make 1%z 3%n))%q = 1%z
     /\ Rational.denominator ((Rational.make 1%z 2%n) - (Rational.make 1%z 3%n))%q = 6%n
     /\ Rational.numerator (- (Rational.make 1%z 2%n))%q = (-1)%z
-  := conjoin (Identity.reflexivity _),
-      (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
+  := (Identity.reflexivity _) \conj
+      ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
 
 Example types_number_all_delivers_integer_subtraction_specification
   : forall (m : Integer) (n : Integer), (m - n)%z = (m + Integer.negate n)%z
@@ -409,8 +409,7 @@ Example types_number_all_delivers_gcd_left_right_divisibility
       Nat0.Divides (Nat0.gcd a b) a
       /\ Nat0.Divides (Nat0.gcd a b) b
   := fun (a : Nat0) (b : Nat0) .
-      conjoin
-        (Nat0.Law.gcd.left.divisibility a b), (Nat0.Law.gcd.right.divisibility a b).
+      (Nat0.Law.gcd.left.divisibility a b) \conj (Nat0.Law.gcd.right.divisibility a b).
 
 Example types_number_all_delivers_gcd_universality
   : forall (a : Nat0) (b : Nat0) (d : Nat0),
@@ -434,9 +433,9 @@ Example types_number_all_computes_integer_modulo
     /\ ((-7) %. 3%n)%z = (-1)%z
     /\ ((-6) %. 3%n)%z = 0%z
     /\ ((-1) %. 3%n)%z = (-1)%z
-  := conjoin (Identity.reflexivity _),
-    (conjoin (Identity.reflexivity _),
-    (conjoin (Identity.reflexivity _), (Identity.reflexivity _))).
+  := (Identity.reflexivity _) \conj
+    ((Identity.reflexivity _) \conj
+    ((Identity.reflexivity _) \conj (Identity.reflexivity _))).
 
 Example types_number_all_delivers_integer_division_dividend_reconstruction
   : forall (x : Integer) (d : Nat),
@@ -453,18 +452,18 @@ Example types_number_all_computes_integer_divide_floored
     /\ Integer.divide.floored (-6)%z 3%n = (-2)%z
     /\ Integer.divide.floored (-7)%z 3%n = (-3)%z
     /\ Integer.divide.floored (-1)%z 3%n = (-1)%z
-  := conjoin (Identity.reflexivity _),
-    (conjoin (Identity.reflexivity _),
-    (conjoin (Identity.reflexivity _), (Identity.reflexivity _))).
+  := (Identity.reflexivity _) \conj
+    ((Identity.reflexivity _) \conj
+    ((Identity.reflexivity _) \conj (Identity.reflexivity _))).
 
 Example types_number_all_computes_integer_modulo_floored
   : Integer.modulo.floored 7%z 3%n = 1%n0
     /\ Integer.modulo.floored (-6)%z 3%n = 0%n0
     /\ Integer.modulo.floored (-7)%z 3%n = 2%n0
     /\ Integer.modulo.floored (-1)%z 3%n = 2%n0
-  := conjoin (Identity.reflexivity _),
-    (conjoin (Identity.reflexivity _),
-    (conjoin (Identity.reflexivity _), (Identity.reflexivity _))).
+  := (Identity.reflexivity _) \conj
+    ((Identity.reflexivity _) \conj
+    ((Identity.reflexivity _) \conj (Identity.reflexivity _))).
 
 Example types_number_all_delivers_integer_division_floored_dividend_reconstruction
   : forall (x : Integer) (d : Nat),
@@ -1632,7 +1631,7 @@ Example types_number_all_delivers_nat0_subtraction_saturating_zero_specification
 
 Example types_number_all_computes_nat0_increment
   : Nat0.increment 4%n0 = 5%n0 /\ Nat.increment 4%n = 5%n
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_number_all_computes_nat_square
   : Nat.square 3%n = 9%n
@@ -1640,44 +1639,44 @@ Example types_number_all_computes_nat_square
 
 Example types_number_all_computes_nat_append_bit
   : Nat.append.bit true 2%n = 5%n /\ Nat.append.bit false 2%n = 4%n
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_number_all_computes_nat0_successor
   : Nat0.successor 0%n0 = 1%n /\ Nat0.successor 4%n0 = 5%n
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_number_all_computes_nat0_append_bit
   : Nat0.append.bit true 5%n0 = 11%n0 /\ Nat0.append.bit false 0%n0 = 0%n0
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_number_all_computes_nat0_halve
   : Nat0.halve 7%n0 = 3%n0 /\ Nat0.halve 0%n0 = 0%n0
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_number_all_computes_nat0_and
   : (12 && 10)%n0 = 8%n0 /\ (0 && 5)%n0 = 0%n0 /\ (5 && 0)%n0 = 0%n0
-  := conjoin (Identity.reflexivity _), (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
+  := (Identity.reflexivity _) \conj ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
 
 Example types_number_all_computes_nat0_or
   : (12 || 10)%n0 = 14%n0 /\ (1 || 12)%n0 = 13%n0 /\ (5 || 0)%n0 = 5%n0
-  := conjoin (Identity.reflexivity _), (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
+  := (Identity.reflexivity _) \conj ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
 
 Example types_number_all_computes_nat0_xor
   : (12 ^^ 10)%n0 = 6%n0 /\ (7 ^^ 7)%n0 = 0%n0 /\ (0 ^^ 5)%n0 = 5%n0
-  := conjoin (Identity.reflexivity _), (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
+  := (Identity.reflexivity _) \conj ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
 
 Example types_number_all_computes_nat0_shift_left
   : Nat0.shift.left 3%n0 2%n0 = 12%n0 /\ Nat0.shift.left 3%n0 0%n0 = 3%n0
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_number_all_computes_nat0_shift_right
   : Nat0.shift.right 13%n0 2%n0 = 3%n0 /\ Nat0.shift.right 13%n0 0%n0 = 13%n0
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_number_all_computes_nat0_test_bit
   : Nat0.test.bit 6%n0 1%n0 = true /\ Nat0.test.bit 6%n0 0%n0 = false
     /\ Nat0.test.bit 6%n0 3%n0 = false
-  := conjoin (Identity.reflexivity _), (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
+  := (Identity.reflexivity _) \conj ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
 
 Example types_number_all_delivers_nat0_successor_specification
   : forall (n : Nat0), Nat0.Positive (Nat0.successor n) = (n + 1)%n0
@@ -1885,11 +1884,11 @@ Example types_number_all_computes_nat0_fast_test_prime
     /\ Nat0.Fast.test.prime 97%nat0_fast_decimal = true
     /\ Nat0.Fast.test.prime 65537%nat0_fast_decimal = true
     /\ Nat0.Fast.test.prime 4294967297%nat0_fast_decimal = false
-  := conjoin (Identity.reflexivity _),
-    (conjoin (Identity.reflexivity _),
-      (conjoin (Identity.reflexivity _),
-        (conjoin (Identity.reflexivity _),
-          (conjoin (Identity.reflexivity _), (Identity.reflexivity _))))).
+  := (Identity.reflexivity _) \conj
+    ((Identity.reflexivity _) \conj
+      ((Identity.reflexivity _) \conj
+        ((Identity.reflexivity _) \conj
+          ((Identity.reflexivity _) \conj (Identity.reflexivity _))))).
 
 Example types_number_all_delivers_nat_fast_conversion_squaring
   : forall (b : Nat.Fast),
@@ -1910,7 +1909,7 @@ Example types_number_all_delivers_nat_fast_conversion_reflexive_order
 Example types_number_all_computes_nat0_fast_coprime
   : Nat0.Fast.coprime 4%nat0_fast_decimal 9%nat0_fast_decimal = true
     /\ Nat0.Fast.coprime 4%nat0_fast_decimal 6%nat0_fast_decimal = false
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_number_all_delivers_nat0_fast_conversion_coprime
   : forall (a : Nat0.Fast) (b : Nat0.Fast),
@@ -1933,8 +1932,8 @@ Example types_number_all_computes_rational_fast_make
     /\ Rational.Fast.numerator
         (Rational.Fast.make (Bin.Signed.Negative 4%nat_fast_decimal) 6%nat_fast_decimal)
         = Bin.Signed.Negative 2%nat_fast_decimal
-  := conjoin (Identity.reflexivity _),
-      (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
+  := (Identity.reflexivity _) \conj
+      ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
 
 Example types_number_all_computes_rational_fast_make_zero
   : Rational.Fast.make Bin.Signed.Zero 5%nat_fast_decimal = Rational.Fast.Zero
@@ -1945,9 +1944,9 @@ Example types_number_all_computes_rational_fast_constants
     /\ Rational.Fast.denominator Rational.Fast.Zero = Nat.Fast.Unity
     /\ Rational.Fast.numerator Rational.Fast.One = Bin.Signed.Positive Nat.Fast.Unity
     /\ Rational.Fast.denominator Rational.Fast.One = Nat.Fast.Unity
-  := conjoin (Identity.reflexivity _),
-      (conjoin (Identity.reflexivity _),
-        (conjoin (Identity.reflexivity _), (Identity.reflexivity _))).
+  := (Identity.reflexivity _) \conj
+      ((Identity.reflexivity _) \conj
+        ((Identity.reflexivity _) \conj (Identity.reflexivity _))).
 
 Example types_number_all_computes_rational_fast_convert_into_bin_signed
   : Rational.Fast.convert.into.bin.signed
@@ -1956,7 +1955,7 @@ Example types_number_all_computes_rational_fast_convert_into_bin_signed
     /\ Rational.Fast.convert.into.bin.signed
         (Rational.Fast.make (Bin.Signed.Positive 1%nat_fast_decimal) 2%nat_fast_decimal)
         = None
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_number_all_computes_rational_fast_convert_from_bin_signed
   : Rational.Fast.numerator
@@ -1965,7 +1964,7 @@ Example types_number_all_computes_rational_fast_convert_from_bin_signed
     /\ Rational.Fast.denominator
         (Rational.Fast.convert.from.bin.signed (Bin.Signed.Negative 5%nat_fast_decimal))
         = Nat.Fast.Unity
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_number_all_computes_rational_fast_convert_into_rational
   : Rational.numerator
@@ -1976,7 +1975,7 @@ Example types_number_all_computes_rational_fast_convert_into_rational
         (Rational.Fast.convert.into.rational
           (Rational.Fast.make (Bin.Signed.Negative 4%nat_fast_decimal) 6%nat_fast_decimal))
         = 3%n
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_number_all_delivers_rational_fast_making_irreducibility
   : forall (n : Bin.Signed) (d : Nat.Fast) (g : Nat.Fast) (d' : Nat.Fast),
@@ -2037,7 +2036,7 @@ Example types_number_all_computes_rational_fast_addition
     /\ Rational.Fast.denominator
         (types_number_all_rational_fast_half + types_number_all_rational_fast_third)%q_fast
         = 6%nat_fast_decimal
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_number_all_computes_rational_fast_subtraction
   : Rational.Fast.numerator
@@ -2046,7 +2045,7 @@ Example types_number_all_computes_rational_fast_subtraction
     /\ Rational.Fast.denominator
         (types_number_all_rational_fast_half - types_number_all_rational_fast_third)%q_fast
         = 6%nat_fast_decimal
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_number_all_computes_rational_fast_multiplication
   : Rational.Fast.numerator
@@ -2057,14 +2056,14 @@ Example types_number_all_computes_rational_fast_multiplication
         (Rational.Fast.make (Bin.Signed.Positive 2%nat_fast_decimal) 3%nat_fast_decimal
           * Rational.Fast.make (Bin.Signed.Positive 3%nat_fast_decimal) 4%nat_fast_decimal)%q_fast
         = 2%nat_fast_decimal
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_number_all_computes_rational_fast_negation
   : Rational.Fast.numerator (- types_number_all_rational_fast_half)%q_fast
     = Bin.Signed.Negative 1%nat_fast_decimal
     /\ Rational.Fast.denominator (- types_number_all_rational_fast_half)%q_fast
         = 2%nat_fast_decimal
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_number_all_computes_rational_fast_inverse
   : Option.map Rational.Fast.numerator
@@ -2076,7 +2075,7 @@ Example types_number_all_computes_rational_fast_inverse
           (Rational.Fast.make (Bin.Signed.Negative 2%nat_fast_decimal) 3%nat_fast_decimal))
         = Some 2%nat_fast_decimal
     /\ Rational.Fast.inverse Rational.Fast.Zero = None
-  := conjoin (Identity.reflexivity _), (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
+  := (Identity.reflexivity _) \conj ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
 
 Example types_number_all_computes_rational_fast_comparison
   : Ordered.compare types_number_all_rational_fast_third types_number_all_rational_fast_half
@@ -2091,9 +2090,9 @@ Example types_number_all_computes_rational_fast_comparison
     /\ Rational.Fast.denominator
         (Ordered.max types_number_all_rational_fast_third types_number_all_rational_fast_half)
         = 2%nat_fast_decimal
-  := conjoin (Identity.reflexivity _),
-      (conjoin (Identity.reflexivity _),
-        (conjoin (Identity.reflexivity _), (Identity.reflexivity _))).
+  := (Identity.reflexivity _) \conj
+      ((Identity.reflexivity _) \conj
+        ((Identity.reflexivity _) \conj (Identity.reflexivity _))).
 
 Example types_number_all_delivers_rational_fast_conversion_negation
   : forall (x : Rational.Fast),
@@ -2225,21 +2224,21 @@ Example types_number_all_computes_rational_fast_literal
         = Rational.Fast.make (Bin.Signed.Negative 1%nat_fast_decimal) 4%nat_fast_decimal
     /\ 15e-1%q_fast = 1.5%q_fast
     /\ 7%q_fast = Rational.Fast.convert.from.bin.signed (Bin.Signed.Positive 7%nat_fast_decimal)
-  := conjoin (Identity.reflexivity _),
-      (conjoin (Identity.reflexivity _),
-        (conjoin (Identity.reflexivity _), (Identity.reflexivity _))).
+  := (Identity.reflexivity _) \conj
+      ((Identity.reflexivity _) \conj
+        ((Identity.reflexivity _) \conj (Identity.reflexivity _))).
 
 Example types_number_all_computes_rational_fast_convert_from_scientific
   : Rational.Fast.convert.from.scientific 1111%b (-1)%b = 1.5%q_fast
     /\ Rational.Fast.convert.from.scientific 101%b 10%b = 500%q_fast
     /\ Rational.Fast.convert.from.scientific 111%b 0%b = 7%q_fast
-  := conjoin (Identity.reflexivity _), (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
+  := (Identity.reflexivity _) \conj ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
 
 Example types_number_all_computes_rational_fast_literal_arithmetic
   : (0.5 + 0.25)%q_fast = 0.75%q_fast
     /\ (0.1 * 0.1)%q_fast = 0.01%q_fast
     /\ (1 - 2.5)%q_fast = (-1.5)%q_fast
-  := conjoin (Identity.reflexivity _), (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
+  := (Identity.reflexivity _) \conj ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
 
 Example types_number_all_computes_rational_fast_convert_into_numeral
   : Rational.Fast.convert.into.numeral 0.05%q_fast
@@ -2251,7 +2250,7 @@ Example types_number_all_computes_rational_fast_convert_into_numeral
     /\ Rational.Fast.convert.into.numeral
         (Rational.Fast.make (Bin.Signed.Positive 1%nat_fast_decimal) 3%nat_fast_decimal)
         = None
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_number_all_delivers_nat_exponentiation_order_extensivity
   : forall (m : Nat) (n : Nat), (m <= m ^ n)%n
@@ -2263,7 +2262,7 @@ Example types_number_all_delivers_nat_fast_length
 
 Example types_number_all_computes_nat_fast_length
   : Nat.Fast.length 1%nat_fast = 1%nat_fast /\ Nat.Fast.length 1011%nat_fast = 100%nat_fast
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_number_all_delivers_nat_fast_length_boundedness
   : forall (b : Nat.Fast),
@@ -2322,7 +2321,7 @@ Example types_number_all_delivers_nat0_fast_root_square
 Example types_number_all_computes_nat0_fast_root_square
   : Nat0.Fast.root.square 0%nat0_fast = (0%nat0_fast \product 0%nat0_fast)
     /\ Nat0.Fast.root.square 1010%nat0_fast = (11%nat0_fast \product 1%nat0_fast)
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_number_all_delivers_nat0_fast_radication_square_step
   : forall (q : Nat0.Fast) (rho : Nat0.Fast) (n : Nat0.Fast) (b : Nat0.Fast) (q' : Nat0.Fast)
@@ -2365,7 +2364,7 @@ Example types_number_all_delivers_rational_abs
 Example types_number_all_computes_rational_abs
   : Rational.numerator (Rational.abs (Rational.make (-3)%z 4%n)) = 3%z
     /\ Rational.numerator (Rational.abs (Rational.make 3%z 4%n)) = 3%z
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_number_all_delivers_rational_subtraction_anticommutativity
   : forall (a : Rational) (b : Rational), Rational.negate (b - a)%q = (a - b)%q

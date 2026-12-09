@@ -184,7 +184,7 @@ Ltac2 shadow_with (x : ident) (y : ident) :=
   Std.rename [(y, x)].
 
 (* <e> read with <T> as its expected type, so that what only <T> decides,
- * such as the side [disjoin a, _] leaves open, is inferred. An <e> that
+ * such as the side [a \disj _] leaves open, is inferred. An <e> that
  * reads on its own but not as <T> is refused in the words of [retype]; one
  * that does not read at all keeps Rocq's error, which says why.
  *)

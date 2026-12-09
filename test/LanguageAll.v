@@ -33,9 +33,8 @@ Example language_all_delivers_imp_execution
         (fun (n : Nat0) . 0%z) t
       /\ t 1%n0 = 2%z
   := Exists.introduction _
-      (conjoin
-        (Imp.Execution.sequence _ _ _ _ _
-          (Imp.Execution.assignment _ _ _) (Imp.Execution.assignment _ _ _)),
+      ((Imp.Execution.sequence _ _ _ _ _
+          (Imp.Execution.assignment _ _ _) (Imp.Execution.assignment _ _ _)) \conj
         (Identity.reflexivity _)).
 
 Example language_all_parses_imp_assignment
@@ -192,7 +191,7 @@ Example language_all_delivers_imp_pointer_modifies
         (Imp.Pointer.Mutation (Imp.Arithmetic.Location 0%n0) (Imp.Arithmetic.Number 1%z))
         (Imp.Pointer.Lookup 1%n0 (Imp.Arithmetic.Location 0%n0)))
       1%n0
-  := disjoin _, (Identity.reflexivity _).
+  := _ \disj (Identity.reflexivity _).
 
 Example language_all_delivers_imp_pointer_execution
   : forsome (t : Imp.State),
@@ -205,16 +204,15 @@ Example language_all_delivers_imp_pointer_execution
         /\ t 1%n0 = 7%z
   := Exists.introduction _
       (Exists.introduction _
-        (conjoin
-          (Imp.Pointer.Execution.sequence _ _ _ _ _ _ _
+        ((Imp.Pointer.Execution.sequence _ _ _ _ _ _ _
             (Imp.Pointer.Execution.allocation
               0%n0 [Imp.Arithmetic.Number 7%z]%list_plus (fun (n : Nat0) . 0%z)
-              Memory.Heap.empty 5%z (fun (a : Integer) . disjoin (Identity.reflexivity _), _))
+              Memory.Heap.empty 5%z (fun (a : Integer) . (Identity.reflexivity _) \disj _))
             (Imp.Pointer.Execution.lookup
               1%n0 (Imp.Arithmetic.Location 0%n0)
               (Assignment.McCarthy.store (fun (n : Nat0) . 0%z) [0%n0 := 5%z]%assignment)
               (Memory.Heap.union Memory.Heap.empty (Memory.Heap.block 5%z [7%z]%list_plus))
-              7%z (Identity.reflexivity _))),
+              7%z (Identity.reflexivity _))) \conj
           (Identity.reflexivity _))).
 
 Example language_all_delivers_imp_pointer_execution_fault
@@ -363,8 +361,8 @@ Proof.
       intros s t h f g.
       match &g with | g0 g1 end.
       match &g1 with | g2 g3 end.
-      ipso (conjoin (trans (symm (&f 0%n0 &n02)), &g0),
-              (conjoin (trans (symm (&f 1%n0 &n12)), &g2), &g3)).
+      ipso ((trans (symm (&f 0%n0 &n02)), &g0) \conj
+              ((trans (symm (&f 1%n0 &n12)), &g2) \conj &g3)).
     }
     lemma pre
       : forall (s : Imp.State) (h : Memory.Heap),
@@ -384,8 +382,8 @@ Proof.
       match &k4 with | x y end.
       exists &h1.
       exists &h2.
-      ipso (conjoin &j,
-              (conjoin &e, (conjoin (conjoin &g0, &x), (conjoin &g0, (conjoin &g2, &y))))).
+      ipso (&j \conj
+              (&e \conj ((&g0 \conj &x) \conj (&g0 \conj (&g2 \conj &y))))).
     }
     lemma post
       : forall (s : Imp.State) (h : Memory.Heap),
@@ -402,9 +400,9 @@ Proof.
       match &x with | x0 x1 end.
       match &y with | y0 y1 end.
       match &y1 with | y2 y3 end.
-      ipso (conjoin &y0, (conjoin &y2, (conjoin &x0,
+      ipso (&y0 \conj (&y2 \conj (&x0 \conj
               (Exists.introduction &h1
-                (Exists.introduction &h2 (conjoin &j, (conjoin &e, (conjoin &x1, &y3)))))))).
+                (Exists.introduction &h2 (&j \conj (&e \conj (&x1 \conj &y3)))))))).
     }
     ipso (Imp.Pointer.Separation.Derivable.consequence _ _ _ _ _ &pre
             (Imp.Pointer.Separation.Derivable.frame _ _ &r _
@@ -432,9 +430,9 @@ Proof.
       match &g with | g0 g1 end.
       match &g1 with | g2 g3 end.
       match &g3 with | g4 g5 end.
-      ipso (conjoin (trans (symm (&f 0%n0 &n03)), &g0),
-              (conjoin (trans (symm (&f 1%n0 &n13)), &g2),
-                (conjoin (trans (symm (&f 2%n0 &n23)), &g4), &g5))).
+      ipso ((trans (symm (&f 0%n0 &n03)), &g0) \conj
+              ((trans (symm (&f 1%n0 &n13)), &g2) \conj
+                ((trans (symm (&f 2%n0 &n23)), &g4) \conj &g5))).
     }
     lemma pre
       : forall (s : Imp.State) (h : Memory.Heap),
@@ -457,9 +455,9 @@ Proof.
       match &k4 with | x y end.
       exists &h1.
       exists &h2.
-      ipso (conjoin &j,
-              (conjoin &e,
-                (conjoin (conjoin &g2, &x), (conjoin &g0, (conjoin &g2, (conjoin &g4, &y)))))).
+      ipso (&j \conj
+              (&e \conj
+                ((&g2 \conj &x) \conj (&g0 \conj (&g2 \conj (&g4 \conj &y)))))).
     }
     lemma post
       : forall (s : Imp.State) (h : Memory.Heap),
@@ -481,9 +479,9 @@ Proof.
       let proof ba
         : (&bn ** &am)%imp_pointer &s &h
         := Exists.introduction &h1
-            (Exists.introduction &h2 (conjoin &j, (conjoin &e, (conjoin &x1, &y5)))).
+            (Exists.introduction &h2 (&j \conj (&e \conj (&x1 \conj &y5)))).
       let proof ab := Imp.Pointer.Assertion.Law.conjunction.separating.commutativity &bn &am &s &h &ba.
-      ipso (conjoin &y0, (conjoin &y2, (conjoin &y4, (conjoin &x0, &ab)))).
+      ipso (&y0 \conj (&y2 \conj (&y4 \conj (&x0 \conj &ab)))).
     }
     ipso (Imp.Pointer.Separation.Derivable.consequence _ _ _ _ _ &pre
             (Imp.Pointer.Separation.Derivable.frame _ _ &r _
@@ -516,10 +514,10 @@ Proof.
       let proof none
         : forall (z : Nat0), Falsum -> Falsum
         := fun (z : Nat0) (q : Falsum) . q.
-      ipso (conjoin (trans (symm (&f 0%n0 (&none 0%n0))), &g0),
-              (conjoin (trans (symm (&f 1%n0 (&none 1%n0))), &g2),
-                (conjoin (trans (symm (&f 2%n0 (&none 2%n0))), &g4),
-                  (conjoin (trans (symm (&f 3%n0 (&none 3%n0))), &g6), &g7)))).
+      ipso ((trans (symm (&f 0%n0 (&none 0%n0))), &g0) \conj
+              ((trans (symm (&f 1%n0 (&none 1%n0))), &g2) \conj
+                ((trans (symm (&f 2%n0 (&none 2%n0))), &g4) \conj
+                  ((trans (symm (&f 3%n0 (&none 3%n0))), &g6) \conj &g7)))).
     }
     lemma pre
       : forall (s : Imp.State) (h : Memory.Heap),
@@ -549,10 +547,10 @@ Proof.
       }
       exists &h1.
       exists &h2.
-      ipso (conjoin &j,
-              (conjoin &e,
-                (conjoin (Exists.introduction &m &x'),
-                  (conjoin &g0, (conjoin &g2, (conjoin &g4, (conjoin &g6, &y))))))).
+      ipso (&j \conj
+              (&e \conj
+                ((Exists.introduction &m &x') \conj
+                  (&g0 \conj (&g2 \conj (&g4 \conj (&g6 \conj &y))))))).
     }
     lemma post
       : forall (s : Imp.State) (h : Memory.Heap),
@@ -580,8 +578,8 @@ Proof.
       let proof ab
         : (&an ** &bn)%imp_pointer &s &h
         := Exists.introduction &h1
-            (Exists.introduction &h2 (conjoin &j, (conjoin &e, (conjoin &x', &y7)))).
-      ipso (conjoin &y0, (conjoin &y2, (conjoin &y4, (conjoin &y6, &ab)))).
+            (Exists.introduction &h2 (&j \conj (&e \conj (&x' \conj &y7)))).
+      ipso (&y0 \conj (&y2 \conj (&y4 \conj (&y6 \conj &ab)))).
     }
     ipso (Imp.Pointer.Separation.Derivable.consequence _ _ _ _ _ &pre
             (Imp.Pointer.Separation.Derivable.frame _ _ &r _
@@ -613,10 +611,10 @@ Proof.
       let proof none
         : forall (z : Nat0), Falsum -> Falsum
         := fun (z : Nat0) (q : Falsum) . q.
-      ipso (conjoin (trans (symm (&f 0%n0 (&none 0%n0))), &g0),
-              (conjoin (trans (symm (&f 1%n0 (&none 1%n0))), &g2),
-                (conjoin (trans (symm (&f 2%n0 (&none 2%n0))), &g4),
-                  (conjoin (trans (symm (&f 3%n0 (&none 3%n0))), &g6), &g7)))).
+      ipso ((trans (symm (&f 0%n0 (&none 0%n0))), &g0) \conj
+              ((trans (symm (&f 1%n0 (&none 1%n0))), &g2) \conj
+                ((trans (symm (&f 2%n0 (&none 2%n0))), &g4) \conj
+                  ((trans (symm (&f 3%n0 (&none 3%n0))), &g6) \conj &g7)))).
     }
     lemma pre
       : forall (s : Imp.State) (h : Memory.Heap),
@@ -648,10 +646,10 @@ Proof.
       }
       exists &h1.
       exists &h2.
-      ipso (conjoin &j,
-              (conjoin &e,
-                (conjoin (Exists.introduction &n &x'),
-                  (conjoin &g0, (conjoin &g2, (conjoin &g4, (conjoin &g6, &y))))))).
+      ipso (&j \conj
+              (&e \conj
+                ((Exists.introduction &n &x') \conj
+                  (&g0 \conj (&g2 \conj (&g4 \conj (&g6 \conj &y))))))).
     }
     lemma post
       : forall (s : Imp.State) (h : Memory.Heap),
@@ -678,7 +676,7 @@ Proof.
       let proof ba
         : (&bm ** &an)%imp_pointer &s &h
         := Exists.introduction &h1
-            (Exists.introduction &h2 (conjoin &j, (conjoin &e, (conjoin &x', &y7)))).
+            (Exists.introduction &h2 (&j \conj (&e \conj (&x' \conj &y7)))).
       ipso (Imp.Pointer.Assertion.Law.conjunction.separating.commutativity &bm &an &s &h &ba).
     }
     ipso (Imp.Pointer.Separation.Derivable.consequence _ _ _ _ _ &pre
@@ -698,7 +696,7 @@ Qed.
 Example language_all_delivers_imp_pointer_assertion_linked_list
   : Imp.Pointer.Assertion.LinkedList []%list (Imp.Arithmetic.Number 0%z)
       (fun (n : Nat0) . 0%z) Memory.Heap.empty
-  := conjoin (Identity.reflexivity _), (Map.Sorted.Law.equivalence.reflexivity _).
+  := (Identity.reflexivity _) \conj (Map.Sorted.Law.equivalence.reflexivity _).
 
 Example language_all_delivers_imp_pointer_assertion_linkage_termination
   : forall (vs : List Integer) (e : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap),
@@ -806,12 +804,12 @@ Example language_all_parses_lambda_application
 Example language_all_computes_binding_de_bruijn_extend
   : Binding.De.Bruijn.extend 7%n0 (fun (n : Nat0) . n) 0%n0 = 7%n0
     /\ Binding.De.Bruijn.extend 7%n0 (fun (n : Nat0) . n) 3%n0 = 2%n0
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example language_all_computes_binding_de_bruijn_lift
   : Binding.De.Bruijn.lift (fun (n : Nat0) . Nat0.add n 5%n0) 0%n0 = 0%n0
     /\ Binding.De.Bruijn.lift (fun (n : Nat0) . Nat0.add n 5%n0) 3%n0 = 8%n0
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example language_all_computes_lambda_rename
   : Lambda.rename Nat0.increment

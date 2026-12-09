@@ -279,7 +279,7 @@ Local Lemma division_uniqueness
 Proof.
   intros n d q r e h.
   mutatis mutandis in &e, &h.
-  match (Nat0.Law.division.uniqueness _ _ _ _ (conjoin &e, &h)) with | quotient remainder end.
+  match (Nat0.Law.division.uniqueness _ _ _ _ (&e \conj &h)) with | quotient remainder end.
   divide et impera.
   - mutatis mutandis in |- *.
     ipso &quotient.
@@ -604,7 +604,7 @@ Proof.
         ipso facto.
       }
       leibniz &innermost in &rs.
-      ipso (conjoin &qh, (conjoin &qm, (conjoin &qs, &rs))).
+      ipso (&qh \conj (&qm \conj (&qs \conj &rs))).
     + quod est absurdum.
   - intro c.
     match &c with | eh rest end.
@@ -665,8 +665,8 @@ Proof.
   match &t : Disjunction with | introduction_left less | introduction_right rest end.
   - disj &less, _.
   - match &rest : Disjunction with | introduction_left equal | introduction_right greater end.
-    + ipso (disjoin _, (disjoin (extensionality &x1 &x2 &equal), _)).
-    + ipso (disjoin _, (disjoin _, &greater)).
+    + ipso (_ \disj ((extensionality &x1 &x2 &equal) \disj _)).
+    + ipso (_ \disj (_ \disj &greater)).
 Qed.
 
 (* Time.Law.order.strict.reflection *)
@@ -958,8 +958,8 @@ Proof.
   match &t : Disjunction with | introduction_left less | introduction_right rest end.
   - disj &less, _.
   - match &rest : Disjunction with | introduction_left equal | introduction_right greater end.
-    + ipso (disjoin _, (disjoin (extensionality &u1 &u2 &equal), _)).
-    + ipso (disjoin _, (disjoin _, &greater)).
+    + ipso (_ \disj ((extensionality &u1 &u2 &equal) \disj _)).
+    + ipso (_ \disj (_ \disj &greater)).
 Qed.
 
 (* Time.Unix.Law.order.strict.reflection *)

@@ -347,9 +347,9 @@ Proof.
           leibniz &e in |- *.
           quod idem est.
         }
-        ipso (disjoin _, (disjoin &facto, _)).
+        ipso (_ \disj (&facto \disj _)).
       * modus ponens &IHr, &m |- m'.
-        ipso (disjoin _, (disjoin _, &m')).
+        ipso (_ \disj (_ \disj &m')).
 Qed.
 
 End preservation. (* Tree.Binary.Law.mapping.preservation *)
@@ -412,18 +412,18 @@ Proof.
     + intro h.
       match &h with | m | h' end.
       * modus aequans &IHr, &m |- m'.
-        ipso (disjoin _, (disjoin _, &m')).
+        ipso (_ \disj (_ \disj &m')).
       * match &h' with | e | m end.
-        -- ipso (disjoin _, (disjoin &e, _)).
+        -- ipso (_ \disj (&e \disj _)).
         --
           modus aequans &IHl, &m |- m'.
           disj &m', _.
     + intro h.
       match &h with | m | h' end.
       * modus aequans &IHl, &m |- m'.
-        ipso (disjoin _, (disjoin _, &m')).
+        ipso (_ \disj (_ \disj &m')).
       * match &h' with | e | m end.
-        -- ipso (disjoin _, (disjoin &e, _)).
+        -- ipso (_ \disj (&e \disj _)).
         --
           modus aequans &IHr, &m |- m'.
           disj &m', _.
@@ -520,9 +520,9 @@ Proof.
         - modus aequans &IHl, &m |- m'.
           disj &m', _.
         - match &h' with | e | m end.
-          + ipso (disjoin _, (disjoin &e, _)).
+          + ipso (_ \disj (&e \disj _)).
           + modus aequans &IHr, &m |- m'.
-            ipso (disjoin _, (disjoin _, &m')).
+            ipso (_ \disj (_ \disj &m')).
       }
       ipso (modus aequans &split, &facto).
     + intro h.
@@ -531,10 +531,10 @@ Proof.
       * modus aequans &IHl, &m |- m'.
         disj &m', _.
       * match &d' with | e | m end.
-        -- ipso (disjoin _, (disjoin &e, _)).
+        -- ipso (_ \disj (&e \disj _)).
         --
           modus aequans &IHr, &m |- m'.
-          ipso (disjoin _, (disjoin _, &m')).
+          ipso (_ \disj (_ \disj &m')).
 Qed.
 
 (* Tree.Binary.Law.conversion.all *)
@@ -558,14 +558,14 @@ Proof.
       match &h' with | pa hr end.
       modus aequans &IHl, &hl |- hl'.
       modus aequans &IHr, &hr |- hr'.
-      ipso (modus aequans &split, (conjoin &hl', (conjoin &pa, &hr'))).
+      ipso (modus aequans &split, (&hl' \conj (&pa \conj &hr'))).
     + intro h.
       modus aequans &split, &h |- c.
       match &c with | hl c' end.
       match &c' with | pa hr end.
       modus aequans &IHl, &hl |- hl'.
       modus aequans &IHr, &hr |- hr'.
-      ipso (conjoin &hl', (conjoin &pa, &hr')).
+      ipso (&hl' \conj (&pa \conj &hr')).
 Qed.
 
 (* Tree.Binary.Law.conversion.any *)
@@ -592,9 +592,9 @@ Proof.
         - modus aequans &IHl, &m |- m'.
           disj &m', _.
         - match &h' with | pa | m end.
-          + ipso (disjoin _, (disjoin &pa, _)).
+          + ipso (_ \disj (&pa \disj _)).
           + modus aequans &IHr, &m |- m'.
-            ipso (disjoin _, (disjoin _, &m')).
+            ipso (_ \disj (_ \disj &m')).
       }
       ipso (modus aequans &split, &facto).
     + intro h.
@@ -603,10 +603,10 @@ Proof.
       * modus aequans &IHl, &m |- m'.
         disj &m', _.
       * match &d' with | pa | m end.
-        -- ipso (disjoin _, (disjoin &pa, _)).
+        -- ipso (_ \disj (&pa \disj _)).
         --
           modus aequans &IHr, &m |- m'.
-          ipso (disjoin _, (disjoin _, &m')).
+          ipso (_ \disj (_ \disj &m')).
 Qed.
 
 End conversion. (* Tree.Binary.Law.conversion *)
@@ -677,15 +677,15 @@ Proof.
       modus aequans &c2, &h' |- h2.
       match &h2 with | ha hr end.
       let proof facto
-        := conjoin (modus aequans &IHl, &hl), (conjoin &ha, (modus aequans &IHr, &hr)).
+        := (modus aequans &IHl, &hl) \conj (&ha \conj (modus aequans &IHr, &hr)).
       ipso facto.
     + intro h.
       match &h with | hl h' end.
       match &h' with | ha hr end.
       modus aequans &IHl, &hl |- al.
       modus aequans &IHr, &hr |- ar.
-      modus aequans &c2, (conjoin &ha, &ar) |- h2.
-      ipso (modus aequans &c1, (conjoin &al, &h2)).
+      modus aequans &c2, (&ha \conj &ar) |- h2.
+      ipso (modus aequans &c1, (&al \conj &h2)).
 Qed.
 
 #[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
@@ -796,12 +796,12 @@ Proof.
       : Comparable.equal_to &a &a = true <-> &a = &a
       := Comparable.reflection &a &a.
     let proof ta := modus aequans &ra, (Identity.reflexivity &a).
-    let proof right_part := conjoin &ta, &IHr.
+    let proof right_part := &ta \conj &IHr.
     modus aequans
       (Bool.Law.conjunction.truth.specification
         (Comparable.equal_to &a &a) (equal_to Comparable.equal_to &r &r)),
       &right_part |- right_test.
-    let proof both_parts := conjoin &IHl, &right_test.
+    let proof both_parts := &IHl \conj &right_test.
     modus aequans
       (Bool.Law.conjunction.truth.specification
         (equal_to Comparable.equal_to &l &l)

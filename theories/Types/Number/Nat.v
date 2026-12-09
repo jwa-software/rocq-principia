@@ -750,7 +750,7 @@ Proof.
     let proof id
       : 1 = 1
       := refl 1.
-    ipso (disjoin _, (disjoin id, _)).
+    ipso (_ \disj (id \disj _)).
   -
     lemma facto : 1 < Successor &n'.
     {
@@ -766,12 +766,12 @@ Proof.
       exists m'.
       quod idem est.
     }
-    ipso (disjoin _, (disjoin _, facto)).
+    ipso (_ \disj (_ \disj facto)).
   -
     let proof t := IH n'.
     match t : Disjunction with | introduction_left lt | introduction_right rest end.
     +
-      ipso (disjoin (successor.order.monotonicity &lt), _).
+      ipso ((successor.order.monotonicity &lt) \disj _).
     +
       match rest : Disjunction with | introduction_left eq | introduction_right gt end.
       *
@@ -780,9 +780,9 @@ Proof.
           leibniz &eq in |- *.
           quod idem est.
         }
-        ipso (disjoin _, (disjoin facto, _)).
+        ipso (_ \disj (facto \disj _)).
       *
-        ipso (disjoin _, (disjoin _, (successor.order.monotonicity &gt))).
+        ipso (_ \disj (_ \disj (successor.order.monotonicity &gt))).
 Qed.
 
 (* Nat.Law.order.strict.reflection *)
@@ -832,7 +832,7 @@ Proof.
     match k with | One | Successor k' end.
     + leibniz (addition.commutativity m 1) in e.
       simpl in e.
-      ipso (disjoin (successor.injectivity e), _).
+      ipso ((successor.injectivity e) \disj _).
     + leibniz (addition.right.successor m k') in e.
       lemma below : m < n.
       {
@@ -1178,7 +1178,7 @@ Theorem decidability
 Proof.
   intros m n.
   match (equal_to &m &n) with | true | false end |- e.
-  - ipso (disjoin (modus aequans (equality.reflection &m &n), &e), _).
+  - ipso ((modus aequans (equality.reflection &m &n), &e) \disj _).
   - lemma facto : ~ (&m = &n).
     {
       simpl (~ _) in |- *.

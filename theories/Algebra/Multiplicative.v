@@ -25,7 +25,7 @@ Theorem identity
 Proof.
   intros A mul one.
   ipso {| multiplicativity :=
-            conjoin (fun (x : A) (y : A) . Identity.reflexivity (mul x y)),
+            (fun (x : A) (y : A) . Identity.reflexivity (mul x y)) \conj
               (Identity.reflexivity one) |}.
 Qed.
 
@@ -55,7 +55,7 @@ Proof.
     leibniz &fo, &go in |- *.
     quod idem est.
   }
-  ipso {| multiplicativity := conjoin &product, &unit |}.
+  ipso {| multiplicativity := &product \conj &unit |}.
 Qed.
 
 End Law. (* Multiplicative.Law *)

@@ -448,15 +448,15 @@ Proof.
   intros v1 v2.
   match &v1 with | true | unknown | false end;
     match &v2 with | true | unknown | false end.
-  - ipso (disjoin _, (disjoin (refl true), _)).
-  - ipso (disjoin _, (disjoin _, I)).
-  - ipso (disjoin _, (disjoin _, I)).
-  - ipso (disjoin I, _).
-  - ipso (disjoin _, (disjoin (refl unknown), _)).
-  - ipso (disjoin _, (disjoin _, I)).
-  - ipso (disjoin I, _).
-  - ipso (disjoin I, _).
-  - ipso (disjoin _, (disjoin (refl false), _)).
+  - ipso (_ \disj ((refl true) \disj _)).
+  - ipso (_ \disj (_ \disj I)).
+  - ipso (_ \disj (_ \disj I)).
+  - ipso (I \disj _).
+  - ipso (_ \disj ((refl unknown) \disj _)).
+  - ipso (_ \disj (_ \disj I)).
+  - ipso (I \disj _).
+  - ipso (I \disj _).
+  - ipso (_ \disj ((refl false) \disj _)).
 Qed.
 
 (* Kleene3.Law.truth.strict.reflection *)
@@ -486,7 +486,7 @@ Proof.
   intros v.
   simpl TruthLessThanOrEqualTo, Closure.Reflexive in |- *.
   match &v with | true | unknown | false end; simpl in |- *;
-    try [ipso (disjoin _, I) | ipso (disjoin (refl false), _)].
+    try [ipso (_ \disj I) | ipso ((refl false) \disj _)].
 Qed.
 
 (* Kleene3.Law.truth.top *)
@@ -495,7 +495,7 @@ Proof.
   intros v.
   simpl TruthLessThanOrEqualTo, Closure.Reflexive in |- *.
   match &v with | true | unknown | false end; simpl in |- *;
-    try [ipso (disjoin _, I) | ipso (disjoin (refl true), _)].
+    try [ipso (_ \disj I) | ipso ((refl true) \disj _)].
 Qed.
 
 End truth. (* Kleene3.Law.truth *)
@@ -525,7 +525,7 @@ Theorem reflexivity : forall (v : Kleene3), v [= v.
 Proof.
   intros v.
   simpl (_ [= _) in |- *.
-  ipso (disjoin _, (refl &v)).
+  ipso (_ \disj (refl &v)).
 Qed.
 
 (* Kleene3.Law.information.antisymmetry *)
@@ -558,7 +558,7 @@ Theorem bottom : forall (v : Kleene3), unknown [= v.
 Proof.
   intros v.
   simpl (_ [= _) in |- *.
-  ipso (disjoin (refl unknown), _).
+  ipso ((refl unknown) \disj _).
 Qed.
 
 (* Kleene3.Law.information.incomparability *)
@@ -578,9 +578,9 @@ Proof.
   match &h : Disjunction with | introduction_left a | introduction_right e end.
   - leibniz &a in |- *.
     simpl in |- *.
-    ipso (disjoin (refl unknown), _).
+    ipso ((refl unknown) \disj _).
   - leibniz &e in |- *.
-    ipso (disjoin _, (refl (! &v2))).
+    ipso (_ \disj (refl (! &v2))).
 Qed.
 
 End monotonicity. (* Kleene3.Law.information.monotonicity *)

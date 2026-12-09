@@ -137,7 +137,7 @@ Proof.
     match &v2 with | true | unknown | false end;
     simpl (_ <= _) in |- *;
     simpl in |- *;
-    try [ipso (disjoin _, I) | ipso (disjoin (refl Kleene3.unknown), _)].
+    try [ipso (_ \disj I) | ipso ((refl Kleene3.unknown) \disj _)].
 Qed.
 
 End negation. (* Kleene3.Strong.Law.negation *)
@@ -284,7 +284,7 @@ Proof.
   - simpl in |- *.
     divide et impera.
     + intro e.
-      ipso (conjoin (refl Kleene3.true), &e).
+      ipso ((refl Kleene3.true) \conj &e).
     + intro h.
       match &h : Conjunction with | introduction _ e end.
       ipso &e.
@@ -338,13 +338,13 @@ Proof.
       match &h : Disjunction with | introduction_left e | introduction_right e end;
         ex &e quodlibet.
     + intro e.
-      ipso (disjoin _, (refl Kleene3.false)).
+      ipso (_ \disj (refl Kleene3.false)).
     + intro h.
       quod idem est.
   - simpl in |- *.
     divide et impera.
     + intro e.
-      ipso (disjoin (refl Kleene3.false), _).
+      ipso ((refl Kleene3.false) \disj _).
     + intro h.
       quod idem est.
 Qed.
@@ -495,12 +495,12 @@ Proof.
   - simpl in |- *.
     divide et impera.
     + intro e.
-      ipso (disjoin (refl Kleene3.true), _).
+      ipso ((refl Kleene3.true) \disj _).
     + intro h.
       quod idem est.
   - match &v2 with | true | unknown | false end; simpl in |- *; divide et impera.
     + intro e.
-      ipso (disjoin _, (refl Kleene3.true)).
+      ipso (_ \disj (refl Kleene3.true)).
     + intro h.
       quod idem est.
     + quod est absurdum.
@@ -554,7 +554,7 @@ Proof.
   - simpl in |- *.
     divide et impera.
     + intro e.
-      ipso (conjoin (refl Kleene3.false), &e).
+      ipso ((refl Kleene3.false) \conj &e).
     + intro h.
       match &h : Conjunction with | introduction _ e end.
       ipso &e.
@@ -698,25 +698,25 @@ Proof.
     match &h2 : Disjunction with | introduction_left a2 | introduction_right e2 end.
   - leibniz &a1, &a2 in |- *.
     simpl in |- *.
-    ipso (disjoin (refl Kleene3.unknown), _).
+    ipso ((refl Kleene3.unknown) \disj _).
   - leibniz &a1, &e2 in |- *.
     match &v2' with | true | unknown | false end.
     + simpl in |- *.
-      ipso (disjoin (refl Kleene3.unknown), _).
+      ipso ((refl Kleene3.unknown) \disj _).
     + simpl in |- *.
-      ipso (disjoin (refl Kleene3.unknown), _).
+      ipso ((refl Kleene3.unknown) \disj _).
     + match &v1' with | true | unknown | false end; simpl in |- *;
-        ipso (disjoin _, (refl Kleene3.false)).
+        ipso (_ \disj (refl Kleene3.false)).
   - leibniz &e1, &a2 in |- *.
     match &v1' with | true | unknown | false end.
     + simpl in |- *.
-      ipso (disjoin (refl Kleene3.unknown), _).
+      ipso ((refl Kleene3.unknown) \disj _).
     + simpl in |- *.
-      ipso (disjoin (refl Kleene3.unknown), _).
+      ipso ((refl Kleene3.unknown) \disj _).
     + simpl in |- *.
-      ipso (disjoin _, (refl Kleene3.false)).
+      ipso (_ \disj (refl Kleene3.false)).
   - leibniz &e1, &e2 in |- *.
-    ipso (disjoin _, (refl (&v1' && &v2'))).
+    ipso (_ \disj (refl (&v1' && &v2'))).
 Qed.
 
 (* Kleene3.Strong.Law.information.monotonicity.disjunction *)
@@ -730,25 +730,25 @@ Proof.
     match &h2 : Disjunction with | introduction_left a2 | introduction_right e2 end.
   - leibniz &a1, &a2 in |- *.
     simpl in |- *.
-    ipso (disjoin (refl Kleene3.unknown), _).
+    ipso ((refl Kleene3.unknown) \disj _).
   - leibniz &a1, &e2 in |- *.
     match &v2' with | true | unknown | false end.
     + match &v1' with | true | unknown | false end; simpl in |- *;
-        ipso (disjoin _, (refl Kleene3.true)).
+        ipso (_ \disj (refl Kleene3.true)).
     + simpl in |- *.
-      ipso (disjoin (refl Kleene3.unknown), _).
+      ipso ((refl Kleene3.unknown) \disj _).
     + simpl in |- *.
-      ipso (disjoin (refl Kleene3.unknown), _).
+      ipso ((refl Kleene3.unknown) \disj _).
   - leibniz &e1, &a2 in |- *.
     match &v1' with | true | unknown | false end.
     + simpl in |- *.
-      ipso (disjoin _, (refl Kleene3.true)).
+      ipso (_ \disj (refl Kleene3.true)).
     + simpl in |- *.
-      ipso (disjoin (refl Kleene3.unknown), _).
+      ipso ((refl Kleene3.unknown) \disj _).
     + simpl in |- *.
-      ipso (disjoin (refl Kleene3.unknown), _).
+      ipso ((refl Kleene3.unknown) \disj _).
   - leibniz &e1, &e2 in |- *.
-    ipso (disjoin _, (refl (&v1' || &v2'))).
+    ipso (_ \disj (refl (&v1' || &v2'))).
 Qed.
 
 (* Kleene3.Strong.Law.information.monotonicity.implication *)
@@ -784,10 +784,10 @@ Proof.
     divide et impera.
     + intro e.
       match (modus aequans &c, &e) : Conjunction with | introduction a b end.
-      ipso (conjoin &a, (modus aequans &IH, &b)).
+      ipso (&a \conj (modus aequans &IH, &b)).
     + intro h.
       match &h : Conjunction with | introduction a b end.
-      ipso (modus aequans &c, (conjoin &a, (modus aequans &IH, &b))).
+      ipso (modus aequans &c, (&a \conj (modus aequans &IH, &b))).
 Qed.
 
 End truth. (* Kleene3.Strong.Law.all.truth *)
@@ -812,11 +812,11 @@ Proof.
       | introduction_left a | introduction_right b
       end.
       * disj &a, _.
-      * ipso (disjoin _, (modus aequans &IH, &b)).
+      * ipso (_ \disj (modus aequans &IH, &b)).
     + intro h.
       match &h : Disjunction with | introduction_left a | introduction_right b end.
-      * ipso (modus aequans &c, (disjoin &a, _)).
-      * ipso (modus aequans &c, (disjoin _, (modus aequans &IH, &b))).
+      * ipso (modus aequans &c, (&a \disj _)).
+      * ipso (modus aequans &c, (_ \disj (modus aequans &IH, &b))).
 Qed.
 
 End falsity. (* Kleene3.Strong.Law.all.falsity *)
@@ -913,11 +913,11 @@ Proof.
       | introduction_left a | introduction_right b
       end.
       * disj &a, _.
-      * ipso (disjoin _, (modus aequans &IH, &b)).
+      * ipso (_ \disj (modus aequans &IH, &b)).
     + intro h.
       match &h : Disjunction with | introduction_left a | introduction_right b end.
-      * ipso (modus aequans &c, (disjoin &a, _)).
-      * ipso (modus aequans &c, (disjoin _, (modus aequans &IH, &b))).
+      * ipso (modus aequans &c, (&a \disj _)).
+      * ipso (modus aequans &c, (_ \disj (modus aequans &IH, &b))).
 Qed.
 
 End truth. (* Kleene3.Strong.Law.any.truth *)
@@ -938,10 +938,10 @@ Proof.
     divide et impera.
     + intro e.
       match (modus aequans &c, &e) : Conjunction with | introduction a b end.
-      ipso (conjoin &a, (modus aequans &IH, &b)).
+      ipso (&a \conj (modus aequans &IH, &b)).
     + intro h.
       match &h : Conjunction with | introduction a b end.
-      ipso (modus aequans &c, (conjoin &a, (modus aequans &IH, &b))).
+      ipso (modus aequans &c, (&a \conj (modus aequans &IH, &b))).
 Qed.
 
 End falsity. (* Kleene3.Strong.Law.any.falsity *)

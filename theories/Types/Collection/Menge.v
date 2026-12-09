@@ -78,8 +78,8 @@ Definition insert
           (Tree.Avl.Law.validity.reflection (Tree.Avl.insert a t))
           (match Biconditional.Law.forward.elimination (Tree.Avl.Law.validity.reflection t) p with
            | Conjunction.introduction m (Conjunction.introduction b o) =>
-            conjoin (Tree.Avl.Law.insertion.preservation.measurement a t m),
-              (conjoin (Tree.Avl.Law.insertion.preservation.balance a t m b),
+            (Tree.Avl.Law.insertion.preservation.measurement a t m) \conj
+              ((Tree.Avl.Law.insertion.preservation.balance a t m b) \conj
                 (Tree.Avl.Law.insertion.preservation.order a t o))
            end))
   end.
@@ -102,8 +102,8 @@ Definition remove
           (Tree.Avl.Law.validity.reflection (Tree.Avl.remove a t))
           (match Biconditional.Law.forward.elimination (Tree.Avl.Law.validity.reflection t) p with
            | Conjunction.introduction m (Conjunction.introduction b o) =>
-            conjoin (Tree.Avl.Law.removal.preservation.measurement a t m),
-              (conjoin (Tree.Avl.Law.removal.preservation.balance a t m b),
+            (Tree.Avl.Law.removal.preservation.measurement a t m) \conj
+              ((Tree.Avl.Law.removal.preservation.balance a t m b) \conj
                 (Tree.Avl.Law.removal.preservation.order a t o))
            end))
   end.
@@ -419,13 +419,13 @@ Proof.
       modus aequans &added, &h1 |- h2.
       match &h2 with | e | inside end.
       + disj &e, _.
-      + ipso (disjoin _, (modus aequans &before, &inside)).
+      + ipso (_ \disj (modus aequans &before, &inside)).
     - intro h.
       match &h with | e | found end.
-      + modus aequans &added, (disjoin &e, _) |- h1.
+      + modus aequans &added, (&e \disj _) |- h1.
         ipso (modus aequans &after, &h1).
       + modus aequans &before, &found |- inside.
-        modus aequans &added, (disjoin _, &inside) |- h1.
+        modus aequans &added, (_ \disj &inside) |- h1.
         ipso (modus aequans &after, &h1).
   }
   ipso &shown.
@@ -471,17 +471,17 @@ Proof.
     match &z with | e | n end.
     - lemma inner : test.member &c (insert &x &s) = true.
       {
-        ipso (modus aequans (insertion.membership &x &c &s), (disjoin &e, _)).
+        ipso (modus aequans (insertion.membership &x &c &s), (&e \disj _)).
       }
-      ipso (modus aequans (insertion.membership &y &c (insert &x &s)), (disjoin _, &inner)).
+      ipso (modus aequans (insertion.membership &y &c (insert &x &s)), (_ \disj &inner)).
     - modus aequans (insertion.membership &y &c &s), &n |- w.
       match &w with | e | o end.
-      + ipso (modus aequans (insertion.membership &y &c (insert &x &s)), (disjoin &e, _)).
+      + ipso (modus aequans (insertion.membership &y &c (insert &x &s)), (&e \disj _)).
       + lemma inner : test.member &c (insert &x &s) = true.
         {
-          ipso (modus aequans (insertion.membership &x &c &s), (disjoin _, &o)).
+          ipso (modus aequans (insertion.membership &x &c &s), (_ \disj &o)).
         }
-        ipso (modus aequans (insertion.membership &y &c (insert &x &s)), (disjoin _, &inner)).
+        ipso (modus aequans (insertion.membership &y &c (insert &x &s)), (_ \disj &inner)).
   }
   simpl Equivalent in |- *.
   intro c.
@@ -534,18 +534,18 @@ Proof.
       match &d with | c1 | c2 end.
       * modus aequans &m, &c1 |- e.
         match &e with | e1 | e2 end.
-        -- ipso (disjoin _, (disjoin &e1, _)).
+        -- ipso (_ \disj (&e1 \disj _)).
         -- disj &e2, _.
-      * ipso (disjoin _, (disjoin _, &c2)).
+      * ipso (_ \disj (_ \disj &c2)).
     + intro d.
       match &d with | c0 | d' end.
-      * modus aequans &m, (disjoin _, &c0) |- c1.
-        ipso (modus aequans &i, (disjoin &c1, _)).
+      * modus aequans &m, (_ \disj &c0) |- c1.
+        ipso (modus aequans &i, (&c1 \disj _)).
       * match &d' with | e | ck end.
         --
-          modus aequans &m, (disjoin &e, _) |- c1.
-          ipso (modus aequans &i, (disjoin &c1, _)).
-        -- ipso (modus aequans &i, (disjoin _, &ck)).
+          modus aequans &m, (&e \disj _) |- c1.
+          ipso (modus aequans &i, (&c1 \disj _)).
+        -- ipso (modus aequans &i, (_ \disj &ck)).
 Qed.
 
 End iteration. (* Menge.Sorted.Law.insertion.iteration *)
@@ -610,11 +610,11 @@ Proof.
       modus aequans &after, &h |- h1.
       modus aequans &removed, &h1 |- h2.
       match &h2 with | inside differs end.
-      ipso (conjoin (modus aequans &before, &inside), &differs).
+      ipso ((modus aequans &before, &inside) \conj &differs).
     - intro h.
       match &h with | found differs end.
       modus aequans &before, &found |- inside.
-      modus aequans &removed, (conjoin &inside, &differs) |- h1.
+      modus aequans &removed, (&inside \conj &differs) |- h1.
       ipso (modus aequans &after, &h1).
   }
   ipso &shown.
@@ -768,7 +768,7 @@ Proof.
       ex &c0 quodlibet.
     + ipso &cl.
   - intro cl.
-    ipso (modus aequans &g, (disjoin _, &cl)).
+    ipso (modus aequans &g, (_ \disj &cl)).
 Qed.
 
 End list. (* Menge.Sorted.Law.conversion.list *)
@@ -866,7 +866,7 @@ Proof.
       let proof fb := modus aequans (Tree.Avl.Law.search.specification &b &t &o), &cb.
       ipso (&least &b &fb).
     }
-    ipso (modus aequans &lookup, (conjoin &c, &least')).
+    ipso (modus aequans &lookup, (&c \conj &least')).
 Qed.
 
 End minimum. (* Menge.Sorted.Law.minimum *)
@@ -962,7 +962,7 @@ Proof.
       let proof fb := modus aequans (Tree.Avl.Law.search.specification &b &t &o), &cb.
       ipso (&greatest &b &fb).
     }
-    ipso (modus aequans &lookup, (conjoin &c, &greatest')).
+    ipso (modus aequans &lookup, (&c \conj &greatest')).
 Qed.
 
 End maximum. (* Menge.Sorted.Law.maximum *)
@@ -1042,7 +1042,7 @@ Proof.
         ex (&between &c &cc &g &r) quodlibet.
       - quod idem est.
     }
-    ipso (conjoin &found, (conjoin &below, &absent)).
+    ipso (&found \conj (&below \conj &absent)).
   - intro d.
     match &d with | found rest2 end.
     match &rest2 with | below absent end.
@@ -1064,7 +1064,7 @@ Proof.
       leibniz &none in &fc.
       ex &fc quodlibet.
     }
-    ipso (modus aequans &lookup, (conjoin &cb, (conjoin &below, &between))).
+    ipso (modus aequans &lookup, (&cb \conj (&below \conj &between))).
 Qed.
 
 End floor. (* Menge.Sorted.Law.floor *)
@@ -1144,7 +1144,7 @@ Proof.
         ex (&between &c &cc &g &r) quodlibet.
       - quod idem est.
     }
-    ipso (conjoin &found, (conjoin &above, &absent)).
+    ipso (&found \conj (&above \conj &absent)).
   - intro d.
     match &d with | found rest2 end.
     match &rest2 with | above absent end.
@@ -1166,7 +1166,7 @@ Proof.
       leibniz &none in &fc.
       ex &fc quodlibet.
     }
-    ipso (modus aequans &lookup, (conjoin &cb, (conjoin &above, &between))).
+    ipso (modus aequans &lookup, (&cb \conj (&above \conj &between))).
 Qed.
 
 End ceiling. (* Menge.Sorted.Law.ceiling *)
@@ -1197,11 +1197,11 @@ Proof.
     modus aequans &built, &c |- m.
     modus aequans &kept, &m |- both.
     match &both with | ms pb end.
-    ipso (conjoin (modus aequans &held, &ms), &pb).
+    ipso ((modus aequans &held, &ms) \conj &pb).
   - intro h.
     match &h with | cs pb end.
     modus aequans &held, &cs |- ms.
-    modus aequans &kept, (conjoin &ms, &pb) |- m.
+    modus aequans &kept, (&ms \conj &pb) |- m.
     ipso (modus aequans &built, &m).
 Qed.
 
@@ -1350,11 +1350,11 @@ Proof.
     modus aequans &g, &c |- d.
     match &d with | cs | m end.
     + disj &cs, _.
-    + ipso (disjoin _, (modus aequans &held, &m)).
+    + ipso (_ \disj (modus aequans &held, &m)).
   - intro d.
     match &d with | cs | ct end.
-    + ipso (modus aequans &g, (disjoin &cs, _)).
-    + ipso (modus aequans &g, (disjoin _, (modus aequans &held, &ct))).
+    + ipso (modus aequans &g, (&cs \disj _)).
+    + ipso (modus aequans &g, (_ \disj (modus aequans &held, &ct))).
 Qed.
 
 (* Menge.Sorted.Law.union.supremum *)
@@ -1369,9 +1369,9 @@ Proof.
   - intro h.
     divide et impera.
     + intros a c.
-      ipso (&h &a (modus aequans (union.membership &a &s &t), (disjoin &c, _))).
+      ipso (&h &a (modus aequans (union.membership &a &s &t), (&c \disj _))).
     + intros a c.
-      ipso (&h &a (modus aequans (union.membership &a &s &t), (disjoin _, &c))).
+      ipso (&h &a (modus aequans (union.membership &a &s &t), (_ \disj &c))).
   - intro h.
     match &h with | su tu end.
     intros a c.
@@ -1483,7 +1483,7 @@ Proof.
   - intro h.
     match &h with | us ut end.
     intros a c.
-    ipso (modus aequans (intersection.membership &a &s &t), (conjoin (&us &a &c), (&ut &a &c))).
+    ipso (modus aequans (intersection.membership &a &s &t), ((&us &a &c) \conj (&ut &a &c))).
 Qed.
 
 (* Menge.Sorted.Law.intersection.congruence *)
@@ -1534,10 +1534,10 @@ Proof.
     match &either with | ct | cu end.
     + ipso
         (modus aequans (union.membership &a (intersection &s &t) (intersection &s &u)),
-          (disjoin (modus aequans (intersection.membership &a &s &t), (conjoin &cs, &ct)), _)).
+          ((modus aequans (intersection.membership &a &s &t), (&cs \conj &ct)) \disj _)).
     + ipso
         (modus aequans (union.membership &a (intersection &s &t) (intersection &s &u)),
-          (disjoin _, (modus aequans (intersection.membership &a &s &u), (conjoin &cs, &cu)))).
+          (_ \disj (modus aequans (intersection.membership &a &s &u), (&cs \conj &cu)))).
   - intros a h.
     modus aequans (union.membership &a (intersection &s &t) (intersection &s &u)), &h |- either.
     match &either with | cst | csu end.
@@ -1545,12 +1545,12 @@ Proof.
       match &both with | cs ct end.
       ipso
         (modus aequans (intersection.membership &a &s (union &t &u)),
-          (conjoin &cs, (modus aequans (union.membership &a &t &u), (disjoin &ct, _)))).
+          (&cs \conj (modus aequans (union.membership &a &t &u), (&ct \disj _)))).
     + modus aequans (intersection.membership &a &s &u), &csu |- both.
       match &both with | cs cu end.
       ipso
         (modus aequans (intersection.membership &a &s (union &t &u)),
-          (conjoin &cs, (modus aequans (union.membership &a &t &u), (disjoin _, &cu)))).
+          (&cs \conj (modus aequans (union.membership &a &t &u), (_ \disj &cu)))).
 Qed.
 
 End over. (* Menge.Sorted.Law.intersection.left.distributivity.over *)
@@ -1599,7 +1599,7 @@ Proof.
     + intro h.
       modus aequans &f, &h |- both.
       match &both with | cs n end.
-      ipso (conjoin &cs, (refl Bool.false)).
+      ipso (&cs \conj (refl Bool.false)).
     + intro h.
       match &h with | cs e end.
       lemma n : Bool.negate (test.member &b &t) = true.
@@ -1607,7 +1607,7 @@ Proof.
         leibniz &c in |- *.
         quod idem est.
       }
-      ipso (modus aequans &f, (conjoin &cs, &n)).
+      ipso (modus aequans &f, (&cs \conj &n)).
 Qed.
 
 (* Menge.Sorted.Law.difference.congruence *)
@@ -1696,15 +1696,15 @@ Proof.
         conj &e, &every.
       + intro h.
         match &h with | e every end.
-        let proof ta := &every &a (disjoin (refl &a), _).
-        modus aequans &both, (conjoin &e, &ta) |- head.
+        let proof ta := &every &a ((refl &a) \disj _).
+        modus aequans &both, (&e \conj &ta) |- head.
         lemma rest
           : forall (x : &A), (x \in &k')%list -> test.member x &t = true.
         {
           intros x m.
-          ipso (&every &x (disjoin _, &m)).
+          ipso (&every &x (_ \disj &m)).
         }
-        ipso (modus aequans &i, (conjoin &head, &rest)).
+        ipso (modus aequans &i, (&head \conj &rest)).
   }
   simpl test.included, fold in |- *.
   let &all in |- *.
@@ -1722,7 +1722,7 @@ Proof.
       intros x m.
       ipso (&h &x (modus aequans (conversion.membership &x &s), &m)).
     }
-    ipso (modus aequans &g, (conjoin (refl Bool.true), &every)).
+    ipso (modus aequans &g, ((refl Bool.true) \conj &every)).
 Qed.
 
 (* Menge.Sorted.Law.inclusion.reflexivity *)
@@ -1869,7 +1869,7 @@ Proof.
       }
       ipso (modus aequans &ts, &f).
     }
-    ipso (modus aequans &c, (conjoin &ist, &its)).
+    ipso (modus aequans &c, (&ist \conj &its)).
 Qed.
 
 #[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
@@ -2008,9 +2008,9 @@ Proof.
   - intro h.
     divide et impera.
     + intros a m.
-      ipso (&h &a (modus aequans (union.membership &a &s &t), (disjoin &m, _))).
+      ipso (&h &a (modus aequans (union.membership &a &s &t), (&m \disj _))).
     + intros a m.
-      ipso (&h &a (modus aequans (union.membership &a &s &t), (disjoin _, &m))).
+      ipso (&h &a (modus aequans (union.membership &a &s &t), (_ \disj &m))).
   - intro h.
     match &h with | su tu end.
     intros a m.
@@ -2055,7 +2055,7 @@ Proof.
   - intro h.
     match &h with | us ut end.
     intros a m.
-    ipso (modus aequans (intersection.membership &a &s &t), (conjoin (&us &a &m), (&ut &a &m))).
+    ipso (modus aequans (intersection.membership &a &s &t), ((&us &a &m) \conj (&ut &a &m))).
 Qed.
 
 End intersection. (* Menge.Predicate.Law.intersection *)
@@ -2206,7 +2206,7 @@ Instance Menge_Predicate_container
                           (forsome (s : Menge.Predicate A), S s /\ Menge.Predicate.Contains a s)
                           -> Menge.Predicate.Contains a c)
                       (s : Menge.Predicate A) (e : S s) (a : A) (m : Menge.Predicate.Contains a s) .
-                    h a (Exists.introduction s (conjoin e, m)))
+                    h a (Exists.introduction s (e \conj m)))
                   (fun (h : forall (s : Menge.Predicate A), S s -> Menge.Predicate.Included s c)
                       (a : A)
                       (m : forsome (s : Menge.Predicate A), S s /\ Menge.Predicate.Contains a s) .

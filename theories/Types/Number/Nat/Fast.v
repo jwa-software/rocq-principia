@@ -1456,7 +1456,7 @@ Proof.
     simpl in |- *.
     let proof le
       : (convert.into.nat &a <= convert.into.nat &b)%n
-      := disjoin _, &h.
+      := _ \disj &h.
     leibniz (Nat.Law.subtraction.truncation &le) in |- *.
     quod idem est.
   -
@@ -1464,7 +1464,7 @@ Proof.
     simpl in |- *.
     let proof le
       : (convert.into.nat &a <= convert.into.nat &b)%n
-      := disjoin &h, _.
+      := &h \disj _.
     leibniz (Nat.Law.subtraction.truncation &le) in |- *.
     quod idem est.
   -
@@ -1780,8 +1780,8 @@ Proof.
   match &t : Disjunction with | introduction_left less | introduction_right rest end.
   - disj (modus aequans (conversion.order &a &b), &less), _.
   - match &rest : Disjunction with | introduction_left equal | introduction_right greater end.
-    + ipso (disjoin _, (disjoin (conversion.injectivity &equal), _)).
-    + ipso (disjoin _, (disjoin _, (modus aequans (conversion.order &b &a), &greater))).
+    + ipso (_ \disj ((conversion.injectivity &equal) \disj _)).
+    + ipso (_ \disj (_ \disj (modus aequans (conversion.order &b &a), &greater))).
 Qed.
 
 (* Nat.Fast.Law.order.strict.reflection *)
@@ -1933,7 +1933,7 @@ Proof.
     leibniz (Nat.Law.addition.commutativity (convert.into.nat &b) Nat.One) in |- *.
     quod idem est.
   }
-  ipso (conjoin (&right _ _ _ &below (&tight &b)), (&lower &b)).
+  ipso ((&right _ _ _ &below (&tight &b)) \conj (&lower &b)).
 Qed.
 
 End length. (* Nat.Fast.Law.length *)

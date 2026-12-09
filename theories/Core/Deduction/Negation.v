@@ -40,9 +40,9 @@ Proof.
   - intro h.
     divide et impera.
     + intro a.
-      ipso (h (disjoin a, _)).
+      ipso (h (a \disj _)).
     + intro b.
-      ipso (h (disjoin _, b)).
+      ipso (h (_ \disj b)).
   - intro h.
     match h with | not_a not_b end.
     intro ab.
@@ -165,7 +165,7 @@ Proof.
   intro a.
   intro b.
 
-  ipso (h (conjoin a, b)).
+  ipso (h (a \conj b)).
 Qed.
 
 End left. (* Negation.Law.exclusion.left *)
@@ -186,7 +186,7 @@ Proof.
   intro b.
   intro a.
 
-  ipso (h (conjoin a, b)).
+  ipso (h (a \conj b)).
 Qed.
 
 End right. (* Negation.Law.exclusion.right *)

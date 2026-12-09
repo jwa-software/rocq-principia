@@ -33,7 +33,7 @@ Example coding_text_all_computes_literal_byte_convert_from_byte
 Example coding_text_all_computes_literal_byte_ends
   : Byte.convert.from.literal.byte Literal.Byte.x00 = Byte.Zero
     /\ Byte.convert.into.literal.byte 0xff%byte = Literal.Byte.xff
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_text_all_delivers_ascii
   : Ascii
@@ -118,7 +118,7 @@ Example coding_text_all_computes_ascii_compare
   : Ordered.compare "A"%ac "a"%ac = Comparison.Less
     /\ Ordered.compare "a"%ac "a"%ac = Comparison.Equal
     /\ Ordered.compare "b"%ac "a"%ac = Comparison.Greater
-  := conjoin (Identity.reflexivity _), (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
+  := (Identity.reflexivity _) \conj ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
 
 Example coding_text_all_computes_ascii_min
   : Ordered.min "z"%ac "0"%ac = "0"%ac
@@ -195,23 +195,23 @@ Example coding_text_all_computes_ascii_classes
     /\ Ascii.test.digit "a"%ac = false
     /\ Ascii.test.whitespace " "%ac = true
     /\ Ascii.test.whitespace (Ascii.convert.from.byte 0x0a%byte) = true
-  := conjoin (Identity.reflexivity _),
-      (conjoin (Identity.reflexivity _),
-        (conjoin (Identity.reflexivity _), (Identity.reflexivity _))).
+  := (Identity.reflexivity _) \conj
+      ((Identity.reflexivity _) \conj
+        ((Identity.reflexivity _) \conj (Identity.reflexivity _))).
 
 Example coding_text_all_computes_ascii_latin1_letter
   : Ascii.test.en.letter (Ascii.convert.from.byte 0xe9%byte) = false
     /\ Ascii.case.en.upper (Ascii.convert.from.byte 0xe9%byte) = Ascii.convert.from.byte 0xe9%byte
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_text_all_computes_ascii_case
   : Ascii.case.en.upper "a"%ac = "A"%ac
     /\ Ascii.case.en.upper "A"%ac = "A"%ac
     /\ Ascii.case.en.upper "1"%ac = "1"%ac
     /\ Ascii.case.en.lower "Q"%ac = "q"%ac
-  := conjoin (Identity.reflexivity _),
-      (conjoin (Identity.reflexivity _),
-        (conjoin (Identity.reflexivity _), (Identity.reflexivity _))).
+  := (Identity.reflexivity _) \conj
+      ((Identity.reflexivity _) \conj
+        ((Identity.reflexivity _) \conj (Identity.reflexivity _))).
 
 Example coding_text_all_delivers_ascii_string
   : Ascii.String
@@ -232,7 +232,7 @@ Example coding_text_all_delivers_ascii_string_literal_bytes_section
 Example coding_text_all_computes_ascii_string_convert_from_dec
   : Ascii.String.convert.from.dec (Nat0.Fast.convert.into.dec 1100%nat0_fast) = "12"%a
     /\ Ascii.String.convert.from.dec (Nat0.Fast.convert.into.dec 0%nat0_fast) = "0"%a
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_text_all_delivers_ascii_string_conversion_dec_injectivity
   : forall {d1 : Literal.DEC.Unsigned} {d2 : Literal.DEC.Unsigned},
@@ -280,7 +280,7 @@ Example coding_text_all_delivers_ascii_string_membership_notation
 Proof.
   simpl Container.Contains, Ascii_String_container, Ascii.String.Contains in |- *.
   simpl in |- *.
-  ipso (disjoin _, (disjoin (refl "b"%ac), _)).
+  ipso (_ \disj ((refl "b"%ac) \disj _)).
 Qed.
 
 Example coding_text_all_delivers_ascii_string_casing_en_upper_length
@@ -304,7 +304,7 @@ Example coding_text_all_delivers_ascii_string_casing_en_lower_distributivity
 Example coding_text_all_computes_ascii_string_case
   : Ascii.String.case.en.upper "Hello, World"%a = "HELLO, WORLD"%a
     /\ Ascii.String.case.en.lower "Hello, World"%a = "hello, world"%a
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_text_all_delivers_ascii_string_indexing_specification
   : forall (s : Ascii.String) (i : Nat0.Fast),
@@ -334,7 +334,7 @@ Example coding_text_all_delivers_ascii_string_substring_length
 Example coding_text_all_computes_ascii_string_get
   : Ascii.String.get "abc"%a 1%nat0_fast_decimal = Some "b"%ac
     /\ Ascii.String.get "abc"%a 3%nat0_fast_decimal = None
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_text_all_delivers_ascii_string_order_transitivity
   : forall (s : Ascii.String) (t : Ascii.String) (u : Ascii.String), (s < t -> t < u -> s < u)%a
@@ -359,10 +359,10 @@ Example coding_text_all_computes_ascii_string_compare
     /\ Ordered.compare "app"%a "apple"%a = Comparison.Less
     /\ Ordered.compare "apple"%a "apple"%a = Comparison.Equal
     /\ Ordered.compare "b"%a "apple"%a = Comparison.Greater
-  := conjoin (Identity.reflexivity _),
-      (conjoin (Identity.reflexivity _),
-        (conjoin (Identity.reflexivity _),
-          (conjoin (Identity.reflexivity _), (Identity.reflexivity _)))).
+  := (Identity.reflexivity _) \conj
+      ((Identity.reflexivity _) \conj
+        ((Identity.reflexivity _) \conj
+          ((Identity.reflexivity _) \conj (Identity.reflexivity _)))).
 
 Example coding_text_all_computes_ascii_string_min
   : Ordered.min "pear"%a "peach"%a = "peach"%a
@@ -372,8 +372,8 @@ Example coding_text_all_computes_ascii_string_substring
   : Ascii.String.substring "Hello, World"%a 7%nat0_fast_decimal 5%nat0_fast_decimal = "World"%a
     /\ Ascii.String.substring "abc"%a 2%nat0_fast_decimal 5%nat0_fast_decimal = "c"%a
     /\ Ascii.String.substring "abc"%a 5%nat0_fast_decimal 1%nat0_fast_decimal = ""%a
-  := conjoin (Identity.reflexivity _),
-      (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
+  := (Identity.reflexivity _) \conj
+      ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
 
 Example coding_text_all_reads_ascii_string_literal
   : Ascii.String.convert.into.list "ab"%a = ("a"%ac :: "b"%ac :: [])%list
@@ -596,7 +596,7 @@ Example coding_text_all_delivers_utf8_string_membership_notation
 Proof.
   simpl Container.Contains, Utf8_String_container, Utf8.String.Contains in |- *.
   simpl in |- *.
-  ipso (disjoin _, (disjoin (refl "b"%utf8c), _)).
+  ipso (_ \disj ((refl "b"%utf8c) \disj _)).
 Qed.
 
 Example coding_text_all_reads_utf8_string_literal
@@ -672,17 +672,17 @@ Example coding_text_all_delivers_utf8_ascii_inversion
 Example coding_text_all_computes_utf8_convert_from_ascii
   : Utf8.convert.from.ascii "A"%ac = "A"%utf8c
     /\ Utf8.convert.from.ascii (Ascii.convert.from.byte 0xe9%byte) = Utf8.TwoBytes 0xc3%byte 0xa9%byte I
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_text_all_computes_utf8_convert_into_ascii
   : Utf8.convert.into.ascii "A"%utf8c = Some "A"%ac
     /\ Utf8.convert.into.ascii (Utf8.TwoBytes 0xc3%byte 0xa9%byte I) = Some (Ascii.convert.from.byte 0xe9%byte)
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_text_all_refuses_utf8_convert_into_ascii_beyond_latin1
   : Utf8.convert.into.ascii (Utf8.TwoBytes 0xc4%byte 0x80%byte I) = None
     /\ Utf8.convert.into.ascii (Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte I) = None
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_text_all_delivers_utf8_string_ascii_string_retraction
   : forall (s : Ascii.String), Utf8.String.convert.into.ascii.string (Utf8.String.convert.from.ascii.string s) = Some s
@@ -702,7 +702,7 @@ Example coding_text_all_computes_utf8_string_convert_from_ascii_string
     /\ Utf8.String.convert.from.ascii.string (Ascii.String.convert.from.list ("h"%ac :: Ascii.convert.from.byte 0xe9%byte :: [])%list)
         = Utf8.String.convert.from.list
             ("h"%utf8c :: Utf8.TwoBytes 0xc3%byte 0xa9%byte I :: [])%list
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_text_all_computes_utf8_string_convert_into_ascii_string
   : Utf8.String.convert.into.ascii.string
@@ -739,7 +739,7 @@ Example coding_text_all_delivers_utf8_conversion_u32_injectivity
 Example coding_text_all_computes_utf8_convert_into_u32
   : Utf8.convert.into.u32 "A"%utf8c = 0x41%u32
     /\ Utf8.convert.into.u32 (Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte I) = 0x20ac%u32
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_text_all_computes_utf8_convert_into_u32_last
   : Utf8.convert.into.u32 (Utf8.FourBytes 0xf4%byte 0x8f%byte 0xbf%byte 0xbf%byte I) = 0x10ffff%u32
@@ -748,7 +748,7 @@ Example coding_text_all_computes_utf8_convert_into_u32_last
 Example coding_text_all_computes_utf8_convert_from_u32
   : Utf8.convert.from.u32 0x41%u32 = Some "A"%utf8c
     /\ Utf8.convert.from.u32 0x20ac%u32 = Some (Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte I)
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_text_all_computes_utf8_u32_round_trip_last
   : Option.map Utf8.convert.into.u32 (Utf8.convert.from.u32 0x10ffff%u32) = Some 0x10ffff%u32
@@ -756,11 +756,11 @@ Example coding_text_all_computes_utf8_u32_round_trip_last
 
 Example coding_text_all_refuses_utf8_convert_from_u32_surrogate
   : Utf8.convert.from.u32 0xd800%u32 = None /\ Utf8.convert.from.u32 0xdfff%u32 = None
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_text_all_refuses_utf8_convert_from_u32_beyond_last
   : Utf8.convert.from.u32 0x110000%u32 = None /\ Utf8.convert.from.u32 0xffffffff%u32 = None
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_text_all_delivers_utf8_order_transitivity
   : forall (x : Utf8) (y : Utf8) (z : Utf8), (x < y)%utf8c -> (y < z)%utf8c -> (x < z)%utf8c
@@ -782,7 +782,7 @@ Example coding_text_all_computes_utf8_compare
   : Ordered.compare "A"%utf8c "a"%utf8c = Comparison.Less
     /\ Ordered.compare "a"%utf8c "a"%utf8c = Comparison.Equal
     /\ Ordered.compare (Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte I) "a"%utf8c = Comparison.Greater
-  := conjoin (Identity.reflexivity _), (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
+  := (Identity.reflexivity _) \conj ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
 
 Example coding_text_all_computes_utf8_min
   : Ordered.min "z"%utf8c "0"%utf8c = "0"%utf8c
@@ -875,21 +875,21 @@ Example coding_text_all_computes_utf8_classes
     /\ Utf8.test.digit "a"%utf8c = false
     /\ Utf8.test.whitespace " "%utf8c = true
     /\ Utf8.test.en.letter (Utf8.TwoBytes 0xc3%byte 0xa9%byte I) = false
-  := conjoin (Identity.reflexivity _),
-      (conjoin (Identity.reflexivity _),
-        (conjoin (Identity.reflexivity _), (Identity.reflexivity _))).
+  := (Identity.reflexivity _) \conj
+      ((Identity.reflexivity _) \conj
+        ((Identity.reflexivity _) \conj (Identity.reflexivity _))).
 
 Example coding_text_all_computes_utf8_case
   : Utf8.case.en.upper "a"%utf8c = "A"%utf8c
     /\ Utf8.case.en.upper "1"%utf8c = "1"%utf8c
     /\ Utf8.case.en.lower "Q"%utf8c = "q"%utf8c
-  := conjoin (Identity.reflexivity _), (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
+  := (Identity.reflexivity _) \conj ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
 
 Example coding_text_all_computes_utf8_case_beyond_ascii
   : Utf8.case.en.upper (Utf8.TwoBytes 0xc3%byte 0xa9%byte I) = Utf8.TwoBytes 0xc3%byte 0xa9%byte I
     /\ Utf8.case.en.lower (Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte I)
         = Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte I
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_text_all_delivers_utf8_string_casing_en_upper_length
   : forall (s : Utf8.String), Utf8.String.length (Utf8.String.case.en.upper s) = Utf8.String.length s
@@ -912,7 +912,7 @@ Example coding_text_all_delivers_utf8_string_casing_en_lower_distributivity
 Example coding_text_all_computes_utf8_string_case
   : Utf8.String.case.en.upper "Hello, World"%utf8 = "HELLO, WORLD"%utf8
     /\ Utf8.String.case.en.lower "Hello, World"%utf8 = "hello, world"%utf8
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_text_all_computes_utf8_string_case_beyond_ascii
   : Utf8.String.case.en.upper
@@ -952,7 +952,7 @@ Example coding_text_all_computes_utf8_string_get
       2%nat0_fast_decimal
     = Some "b"%utf8c
     /\ Utf8.String.get "abc"%utf8 3%nat0_fast_decimal = None
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_text_all_computes_utf8_string_substring
   : Utf8.String.substring "Hello, World"%utf8 7%nat0_fast_decimal 5%nat0_fast_decimal = "World"%utf8
@@ -961,7 +961,7 @@ Example coding_text_all_computes_utf8_string_substring
           ("a"%utf8c :: Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte I :: "b"%utf8c :: [])%list)
         1%nat0_fast_decimal 1%nat0_fast_decimal
         = Utf8.String.convert.from.list (Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte I :: [])%list
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_text_all_delivers_utf8_string_order_transitivity
   : forall (s : Utf8.String) (t : Utf8.String) (u : Utf8.String), (s < t -> t < u -> s < u)%utf8
@@ -987,9 +987,9 @@ Example coding_text_all_computes_utf8_string_compare
         (Utf8.String.convert.from.list (Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte I :: [])%list)
         "z"%utf8
         = Comparison.Greater
-  := conjoin (Identity.reflexivity _),
-      (conjoin (Identity.reflexivity _),
-        (conjoin (Identity.reflexivity _), (Identity.reflexivity _))).
+  := (Identity.reflexivity _) \conj
+      ((Identity.reflexivity _) \conj
+        ((Identity.reflexivity _) \conj (Identity.reflexivity _))).
 
 Example coding_text_all_computes_utf8_string_min
   : Ordered.min "pear"%utf8 "peach"%utf8 = "peach"%utf8
@@ -998,7 +998,7 @@ Example coding_text_all_computes_utf8_string_min
 Example coding_text_all_computes_ascii_string_test_member
   : Ascii.String.test.member "b"%ac "abc"%a = true
     /\ Ascii.String.test.member "B"%ac "abc"%a = false
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_text_all_delivers_ascii_string_membership_reflection
   : forall (c : Ascii) (s : Ascii.String),
@@ -1008,7 +1008,7 @@ Example coding_text_all_delivers_ascii_string_membership_reflection
 Example coding_text_all_computes_utf8_string_test_member
   : Utf8.String.test.member "b"%utf8c "abc"%utf8 = true
     /\ Utf8.String.test.member "B"%utf8c "abc"%utf8 = false
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_text_all_delivers_utf8_string_membership_reflection
   : forall (c : Utf8) (s : Utf8.String),

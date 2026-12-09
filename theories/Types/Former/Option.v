@@ -451,7 +451,7 @@ Instance Option_monad
    ; Monad.bind          := fun (A : Type) (B : Type) . Option.bind
    ; Monad.identity      :=
       fun (A : Type) (B : Type) (a : A) (f : A -> Option B) (o : Option A) .
-        conjoin (Option.Law.binding.left.identity a f), (Option.Law.binding.right.identity o)
+        (Option.Law.binding.left.identity a f) \conj (Option.Law.binding.right.identity o)
    ; Monad.associativity := @Option.Law.binding.associativity |}.
 
 (* An associative operation with [None] adjoined is a monoid. *)
@@ -462,7 +462,7 @@ Instance Option_adjoin_monoid
           {| Semi.Group.associativity := {| Associative.associativity := @Option.Law.adjoining.associativity A op S |} |}
       ; Monoid.identity :=
           fun (o : Option A) .
-            conjoin (Option.Law.adjoining.left.identity op o),
+            (Option.Law.adjoining.left.identity op o) \conj
               (Option.Law.adjoining.right.identity op o) |}).
 
 Instance Option_adjoin_commutative

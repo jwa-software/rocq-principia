@@ -133,7 +133,7 @@ Theorem reflexivity
 Proof.
   intros A le meet join L a.
   simpl Equivalent in |- *.
-  ipso (conjoin (Reflexive.reflexivity &a), (Reflexive.reflexivity &a)).
+  ipso ((Reflexive.reflexivity &a) \conj (Reflexive.reflexivity &a)).
 Qed.
 
 (* Lattice.Law.equivalence.symmetry *)
@@ -159,8 +159,7 @@ Proof.
   match &h1 with | ab ba end.
   match &h2 with | bc cb end.
   ipso
-    (conjoin
-      (Transitive.transitivity &a &b &c &ab &bc),
+    ((Transitive.transitivity &a &b &c &ab &bc) \conj
       (Transitive.transitivity &c &b &a &cb &ba)).
 Qed.
 
@@ -293,7 +292,7 @@ Theorem universality
       c [= a -> c [= b -> c [= meet a b.
 Proof.
   intros A le meet join L a b c ca cb.
-  ipso (modus aequans (Lattice.infimum &a &b &c), (conjoin &ca, &cb)).
+  ipso (modus aequans (Lattice.infimum &a &b &c), (&ca \conj &cb)).
 Qed.
 
 (* Lattice.Law.meeting.commutativity *)
@@ -998,9 +997,8 @@ Context
   : Absorptive meet join :=
   {| Absorptive.absorptivity :=
       fun (a : A) (b : A) .
-        conjoin
-          (Lattice.Law.equivalence.antisymmetry (meet a (join a b)) a
-             (Lattice.Law.meeting.absorption a b)),
+        (Lattice.Law.equivalence.antisymmetry (meet a (join a b)) a
+             (Lattice.Law.meeting.absorption a b)) \conj
           (Lattice.Law.equivalence.antisymmetry (join a (meet a b)) a
              (Lattice.Law.joining.absorption a b)) |}.
 

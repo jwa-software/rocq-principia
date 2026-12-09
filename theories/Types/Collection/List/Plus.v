@@ -347,20 +347,20 @@ Proof.
     divide et impera.
     + intro h.
       match h with | e | h' end.
-      * ipso (disjoin (disjoin e, _), _).
+      * ipso ((e \disj _) \disj _).
       * modus aequans IH, h' |- d.
         match d with | m | m end.
-        -- ipso (disjoin (disjoin _, m), _).
-        -- ipso (disjoin _, m).
+        -- ipso ((_ \disj m) \disj _).
+        -- ipso (_ \disj m).
     + intro h.
       match h with | c | m end.
       * match c with | e | m end.
-        -- ipso (disjoin e, _).
+        -- ipso (e \disj _).
         --
-          modus aequans IH, (disjoin m, _) |- h'.
-          ipso (disjoin _, h').
-      * modus aequans IH, (disjoin _, m) |- h'.
-        ipso (disjoin _, h').
+          modus aequans IH, (m \disj _) |- h'.
+          ipso (_ \disj h').
+      * modus aequans IH, (_ \disj m) |- h'.
+        ipso (_ \disj h').
 Qed.
 
 End over. (* List.Plus.Law.membership.distributivity.over *)
@@ -481,7 +481,7 @@ Proof.
         quod idem est.
       }
       disj facto, _.
-    + ipso (disjoin _, (IH h')).
+    + ipso (_ \disj (IH h')).
 Qed.
 
 End preservation. (* List.Plus.Law.mapping.preservation *)
@@ -534,8 +534,8 @@ Proof.
   match x with | b | b x' by IH end per Plus.induction; try? [quod idem est].
   simpl in |- *.
   match (le b (maximum le x')) with end |- s.
-  - ipso (disjoin _, IH).
-  - ipso (disjoin (refl b), _).
+  - ipso (_ \disj IH).
+  - ipso ((refl b) \disj _).
 Qed.
 
 End maximum. (* List.Plus.Law.maximum *)
@@ -582,8 +582,8 @@ Proof.
   match x with | b | b x' by IH end per Plus.induction; try? [quod idem est].
   simpl in |- *.
   match (le b (minimum le x')) with end |- s.
-  - ipso (disjoin (refl b), _).
-  - ipso (disjoin _, IH).
+  - ipso ((refl b) \disj _).
+  - ipso (_ \disj IH).
 Qed.
 
 End minimum. (* List.Plus.Law.minimum *)
@@ -636,7 +636,7 @@ Proof.
   - simpl in |- *.
     divide et impera.
     + intro e.
-      ipso (disjoin e, _).
+      ipso (e \disj _).
     + intro h.
       match h with | e | f end; try? [quod est absurdum].
       ipso e.
@@ -644,14 +644,14 @@ Proof.
     divide et impera.
     + intro h.
       match h with | e | m end.
-      * ipso (disjoin e, _).
+      * ipso (e \disj _).
       * modus aequans IH, m |- m'.
-        ipso (disjoin _, m').
+        ipso (_ \disj m').
     + intro h.
       match h with | e | m end.
-      * ipso (disjoin e, _).
+      * ipso (e \disj _).
       * modus aequans IH, m |- m'.
-        ipso (disjoin _, m').
+        ipso (_ \disj m').
 Qed.
 
 (* The [Option] that [List]'s extrema carry is about emptiness and nothing
@@ -727,7 +727,7 @@ Proof.
         : Comparable.equal_to &a &a = true <-> &a = &a
         := Comparable.reflection &a &a.
       let proof ta := modus aequans &ra, (Identity.reflexivity &a).
-      let proof parts := conjoin &ta, &IH.
+      let proof parts := &ta \conj &IH.
       modus aequans
         (Bool.Law.conjunction.truth.specification
           (Comparable.equal_to &a &a) (equal_to Comparable.equal_to &x' &x')),

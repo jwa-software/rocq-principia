@@ -757,7 +757,7 @@ Proof.
     match &padded with | same | above end.
     + leibniz <- &same in |- *.
       disj _, &twice.
-    + ipso (disjoin _, (Nat0.Law.order.strict.transitivity &twice &above)).
+    + ipso (_ \disj (Nat0.Law.order.strict.transitivity &twice &above)).
 Qed.
 
 End lower. (* Bit.Law.conversion.binary.boundedness.lower *)

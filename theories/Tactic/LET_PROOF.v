@@ -33,7 +33,7 @@ From Ltac2 Require Constr Control Fresh Std.
  * Ltac2's [let ... in] no longer parses. <T> and <e> are terms at level
  * 200, so that neither an application nor an operator needs parentheses.
  * When <T> is given, <e> is read against it, so
- * [let proof h : A \/ B := disjoin a, _] finds the side left open. The type
+ * [let proof h : A \/ B := a \disj _] finds the side left open. The type
  * is written before [:=] only: a cast at the top of <e> is refused.
  *)
 

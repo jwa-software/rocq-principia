@@ -461,6 +461,6 @@ Instance Result_monad
       ; Monad.bind          := fun (A : Type) (B : Type) . @Result.bind A B E
       ; Monad.identity      :=
           fun (A : Type) (B : Type) (a : A) (f : A -> Result B E) (r : Result A E) .
-            conjoin (Result.Law.binding.left.identity a f), (Result.Law.binding.right.identity r)
+            (Result.Law.binding.left.identity a f) \conj (Result.Law.binding.right.identity r)
       ; Monad.associativity :=
           fun (A : Type) (B : Type) (C : Type) . @Result.Law.binding.associativity A B C E |}).

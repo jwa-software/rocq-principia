@@ -895,11 +895,11 @@ Proof.
         | _ => Verum
         end)
       (fun (b : Lambda) (a : Lambda) .
-        disjoin (Exists.introduction b (conjoin (refl _), (refl _))), _)
+        (Exists.introduction b ((refl _) \conj (refl _))) \disj _)
       (fun (g : Lambda) (g' : Lambda) (a : Lambda) (s : Step g g') _ .
-        disjoin _, (disjoin (Exists.introduction g' (conjoin s, (refl _))), _))
+        _ \disj ((Exists.introduction g' (s \conj (refl _))) \disj _))
       (fun (g : Lambda) (a : Lambda) (a' : Lambda) (s : Step a a') _ .
-        disjoin _, (disjoin _, (Exists.introduction a' (conjoin s, (refl _)))))
+        _ \disj (_ \disj (Exists.introduction a' (s \conj (refl _)))))
       (fun (b : Lambda) (b' : Lambda) _ _ . I)
       (Lambda.Application &f &u) &v &h.
   ipso facto.
@@ -924,7 +924,7 @@ Proof.
       (fun (f : Lambda) (f' : Lambda) (a : Lambda) _ _ . I)
       (fun (f : Lambda) (a : Lambda) (a' : Lambda) _ _ . I)
       (fun (c : Lambda) (c' : Lambda) (s : Step c c') _ .
-        Exists.introduction c' (conjoin s, (refl _)))
+        Exists.introduction c' (s \conj (refl _)))
       (Lambda.Abstraction &b) &v &h.
   ipso facto.
 Qed.
@@ -1411,7 +1411,7 @@ Proof.
   intros F c x y h.
   simpl Reduction, Closure.Reflexive in &h |- *.
   match &h with | e | chain end.
-  - ipso (disjoin (congru &F, &e), _).
+  - ipso ((congru &F, &e) \disj _).
   - let proof facto
       := Closure.Transitive.induction Lambda Step
         (fun (a : Lambda) (b : Lambda) . Closure.Transitive Step (&F a) (&F b))
@@ -1985,7 +1985,7 @@ Proof.
       (fun (c' : Context) (m : Nat0) (d : Simple) _ . I)
       (fun (c' : Context) (g : Lambda) (v : Lambda) (a : Simple) (d : Simple)
           (p : Typing c' g (Lambda.Simple.Arrow a d)) _ (q : Typing c' v a) _ .
-        Exists.introduction a (conjoin p, q))
+        Exists.introduction a (p \conj q))
       (fun (c' : Context) (t : Lambda) (a : Simple) (d : Simple) _ _ . I)
       &c (Lambda.Application &f &u) &b &h.
   ipso facto.
@@ -2393,10 +2393,10 @@ Proof.
     match (&IHf &k) with | l | r end.
     - match &l with | g e end.
       leibniz &e in |- *.
-      ipso (disjoin _, (Exists.introduction (instantiate &u &g) (Step.contraction &g &u))).
+      ipso (_ \disj (Exists.introduction (instantiate &u &g) (Step.contraction &g &u))).
     - match &r with | f' s end.
       let proof facto := Step.function &f &f' &u &s.
-      ipso (disjoin _, (Exists.introduction (Lambda.Application &f' &u) facto)).
+      ipso (_ \disj (Exists.introduction (Lambda.Application &f' &u) facto)).
   }
   lemma at_abstraction
     : forall (c : Context) (t : Lambda) (a : Simple) (b : Simple),
@@ -2409,7 +2409,7 @@ Proof.
           \/ (forsome (v : Lambda), Step (Lambda.Abstraction t) v).
   {
     intros c t' a' b p IHt k.
-    ipso (disjoin (Exists.introduction &t' (refl (Lambda.Abstraction &t'))), _).
+    ipso ((Exists.introduction &t' (refl (Lambda.Abstraction &t'))) \disj _).
   }
   let proof facto
     := Typing.induction

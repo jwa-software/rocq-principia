@@ -1434,7 +1434,7 @@ Proof.
   }
   match &witness with | sum below end.
   mutatis mutandis in &sum, &below.
-  match (Nat0.Law.division.uniqueness _ _ _ _ (conjoin &sum, &below)) with | quotient remainder end.
+  match (Nat0.Law.division.uniqueness _ _ _ _ (&sum \conj &below)) with | quotient remainder end.
   divide et impera.
   - mutatis mutandis in |- *.
     ipso &quotient.
@@ -1704,7 +1704,7 @@ Proof.
   }
   match &witness with | sum below end.
   mutatis mutandis in &sum, &below.
-  match (Nat0.Law.division.uniqueness _ _ _ _ (conjoin &sum, &below)) with | _ rest end.
+  match (Nat0.Law.division.uniqueness _ _ _ _ (&sum \conj &below)) with | _ rest end.
   mutatis mutandis in |- *.
   ipso &rest.
 Qed.

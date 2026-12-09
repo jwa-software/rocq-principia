@@ -1113,7 +1113,7 @@ Proof.
         quod idem est.
       }
       disj &side, _.
-    + ipso (disjoin _, (&IH &h')).
+    + ipso (_ \disj (&IH &h')).
 Qed.
 
 (* List.Law.mapping.preservation.length *)
@@ -1150,12 +1150,12 @@ Proof.
       intro h.
       match h with | e | h' end.
       * exists &a.
-        ipso (conjoin (disjoin (refl &a), _), &e).
+        ipso (((refl &a) \disj _) \conj &e).
       * let proof w := IH h'.
         match w with | a' c end.
         match c with | m e end.
         exists &a'.
-        ipso (conjoin (disjoin _, &m), &e).
+        ipso ((_ \disj &m) \conj &e).
   - intro w.
     match w with | a c end.
     match c with | m e end.
@@ -1267,17 +1267,17 @@ Proof.
         divide et impera.
         + intro h.
           match &h with | e | h' end.
-          * ipso (disjoin (disjoin &e, _), _).
+          * ipso ((&e \disj _) \disj _).
           * modus aequans &IHc, &h' |- d.
             match &d with | x | y end.
-            -- ipso (disjoin (disjoin _, &x), _).
+            -- ipso ((_ \disj &x) \disj _).
             -- disj _, &y.
         + intro h.
           match &h with | x | y end.
           * match &x with | e | x' end.
             -- disj &e, _.
-            -- ipso (disjoin _, (modus aequans &IHc, (disjoin &x', _))).
-          * ipso (disjoin _, (modus aequans &IHc, (disjoin _, &y))).
+            -- ipso (_ \disj (modus aequans &IHc, (&x' \disj _))).
+          * ipso (_ \disj (modus aequans &IHc, (_ \disj &y))).
     }
     let proof split := &joined (&f &a) (bind &l' &f).
     divide et impera.
@@ -1285,22 +1285,22 @@ Proof.
       modus aequans &split, &h |- d.
       match &d with | here | later end.
       * exists &a.
-        ipso (conjoin (disjoin (refl &a), _), &here).
+        ipso (((refl &a) \disj _) \conj &here).
       * modus aequans &IH, &later |- w.
         match &w with | a' c end.
         match &c with | m n end.
         exists &a'.
-        ipso (conjoin (disjoin _, &m), &n).
+        ipso ((_ \disj &m) \conj &n).
     + intro w.
       match &w with | a' c end.
       match &c with | m n end.
       simpl Container.Contains, List_container, Contains in &m.
       match &m with | e | m' end.
       * leibniz &e in &n.
-        ipso (modus aequans &split, (disjoin &n, _)).
+        ipso (modus aequans &split, (&n \disj _)).
       * let proof facto
           := modus aequans &split,
-              (disjoin _, (modus aequans &IH, (Exists.introduction &a' (conjoin &m', &n)))).
+              (_ \disj (modus aequans &IH, (Exists.introduction &a' (&m' \conj &n)))).
         ipso facto.
 Qed.
 
@@ -1413,14 +1413,14 @@ Proof.
   match l1 with | | b l1' by IH end per List.induction.
   - simpl in |- *.
     intro h.
-    ipso (disjoin _, h).
+    ipso (_ \disj h).
   - simpl in |- *.
     intro h.
     match h with | e | h' end.
-    + ipso (disjoin (disjoin e, _), _).
+    + ipso ((e \disj _) \disj _).
     + match (IH h') with | h1 | h2 end.
-      * ipso (disjoin (disjoin _, h1), _).
-      * ipso (disjoin _, h2).
+      * ipso ((_ \disj h1) \disj _).
+      * ipso (_ \disj h2).
 Qed.
 
 End over. (* List.Law.membership.forward.distributivity.over *)
@@ -1450,9 +1450,9 @@ Proof.
     intro h.
     match h with | h1 | h2 end.
     + match h1 with | e | h1' end.
-      * ipso (disjoin e, _).
-      * ipso (disjoin _, (&IH (disjoin &h1', _))).
-    + ipso (disjoin _, (&IH (disjoin _, &h2))).
+      * ipso (e \disj _).
+      * ipso (_ \disj (&IH (&h1' \disj _))).
+    + ipso (_ \disj (&IH (_ \disj &h2))).
 Qed.
 
 End over. (* List.Law.membership.backward.distributivity.over *)
@@ -1583,10 +1583,10 @@ Proof.
   - simpl in |- *.
     intro h.
     match (membership.forward.distributivity.over.concatenation h) with | h1 | h2 end.
-    + ipso (disjoin _, (&IH &h1)).
+    + ipso (_ \disj (&IH &h1)).
     + simpl in h2.
       match h2 with | e | f end; try? [quod est absurdum].
-      ipso (disjoin e, _).
+      ipso (e \disj _).
 Qed.
 
 End preservation. (* List.Law.reversal.forward.preservation *)
@@ -1614,10 +1614,10 @@ Proof.
       + lemma singleton : &a \in (&b :: []).
         {
           simpl in |- *.
-          ipso (disjoin e, _).
+          ipso (e \disj _).
         }
         disj _, &singleton.
-      + ipso (disjoin (&IH &h'), _).
+      + ipso ((&IH &h') \disj _).
     }
     ipso (membership.backward.distributivity.over.concatenation facto).
 Qed.
@@ -1700,10 +1700,10 @@ Proof.
   divide et impera.
   - intro h.
     match (membership.forward.distributivity.over.concatenation h) with | h1 | h2 end.
-    + ipso (disjoin _, h1).
+    + ipso (_ \disj h1).
     + simpl in h2.
       match h2 with | e | f end; try? [quod est absurdum].
-      ipso (disjoin e, _).
+      ipso (e \disj _).
   - intro h.
     lemma facto : &b \in &l \/ &b \in (&a :: []).
     {
@@ -1711,10 +1711,10 @@ Proof.
       + lemma singleton : &b \in (&a :: []).
         {
           simpl in |- *.
-          ipso (disjoin e, _).
+          ipso (e \disj _).
         }
         disj _, &singleton.
-      + ipso (disjoin h', _).
+      + ipso (h' \disj _).
     }
     ipso (membership.backward.distributivity.over.concatenation facto).
 Qed.
@@ -1792,18 +1792,18 @@ Proof.
       intro h.
       match h with | e | h' end.
       * divide et impera.
-        -- ipso (disjoin e, _).
+        -- ipso (e \disj _).
         --
           leibniz e in |- *.
           ipso pb.
       * match (IH h') with | hl pa end.
         divide et impera.
-        -- ipso (disjoin _, hl).
+        -- ipso (_ \disj hl).
         -- ipso pa.
     + intro h'.
       match (IH h') with | hl pa end.
       divide et impera.
-      * ipso (disjoin _, hl).
+      * ipso (_ \disj hl).
       * ipso pa.
 Qed.
 
@@ -1829,11 +1829,11 @@ Proof.
     + leibniz e in pa.
       leibniz pa in |- *.
       simpl in |- *.
-      ipso (disjoin e, _).
+      ipso (e \disj _).
     + match (p b) with | | end.
       * simpl in |- *.
-        ipso (disjoin _, (&IH (conjoin &h', &pa))).
-      * ipso (&IH (conjoin &h', &pa)).
+        ipso (_ \disj (&IH (&h' \conj &pa))).
+      * ipso (&IH (&h' \conj &pa)).
 Qed.
 
 End backward. (* List.Law.filtering.backward *)
@@ -1930,7 +1930,7 @@ Proof.
     match h1 with | pb h1' end.
     divide et impera.
     + ipso pb.
-    + ipso (&IH (conjoin &h1', &h2)).
+    + ipso (&IH (&h1' \conj &h2)).
 Qed.
 
 End over. (* List.Law.quantification.all.backward.distributivity.over *)
@@ -1950,11 +1950,11 @@ Proof.
   - simpl in |- *.
     intro h.
     divide et impera.
-    + ipso (&h &b (disjoin (refl &b), _)).
+    + ipso (&h &b ((refl &b) \disj _)).
     + lemma members : forall (a : &A), a \in &l' -> &P a.
       {
         intros a ha.
-        ipso (&h &a (disjoin _, &ha)).
+        ipso (&h &a (_ \disj &ha)).
       }
       ipso (&IH &members).
 Qed.
@@ -2005,7 +2005,7 @@ Proof.
   - simpl in |- *.
     intro c.
     match c with | pb all' end.
-    ipso (conjoin (h b pb), (IH all')).
+    ipso ((h b pb) \conj (IH all')).
 Qed.
 
 (* List.Law.quantification.all.catamorphism *)
@@ -2040,14 +2040,14 @@ Proof.
   match l1 with | | b l1' by IH end per List.induction.
   - simpl in |- *.
     intro h.
-    ipso (disjoin _, h).
+    ipso (_ \disj h).
   - simpl in |- *.
     intro h.
     match h with | pb | h' end.
-    + ipso (disjoin (disjoin pb, _), _).
+    + ipso ((pb \disj _) \disj _).
     + match (IH h') with | h1 | h2 end.
-      * ipso (disjoin (disjoin _, h1), _).
-      * ipso (disjoin _, h2).
+      * ipso ((_ \disj h1) \disj _).
+      * ipso (_ \disj h2).
 Qed.
 
 End over. (* List.Law.quantification.any.forward.distributivity.over *)
@@ -2068,13 +2068,13 @@ Proof.
     match h with | pb | h' end.
     + exists b.
       divide et impera.
-      * ipso (disjoin (refl b), _).
+      * ipso ((refl b) \disj _).
       * ipso pb.
     + match (IH h') with | a ha end.
       match ha with | ha' pa end.
       exists a.
       divide et impera.
-      * ipso (disjoin _, ha').
+      * ipso (_ \disj ha').
       * ipso pa.
 Qed.
 
@@ -2101,9 +2101,9 @@ Proof.
     intro h.
     match h with | h1 | h2 end.
     + match h1 with | pb | h1' end.
-      * ipso (disjoin pb, _).
-      * ipso (disjoin _, (&IH (disjoin &h1', _))).
-    + ipso (disjoin _, (&IH (disjoin _, &h2))).
+      * ipso (pb \disj _).
+      * ipso (_ \disj (&IH (&h1' \disj _))).
+    + ipso (_ \disj (&IH (_ \disj &h2))).
 Qed.
 
 End over. (* List.Law.quantification.any.backward.distributivity.over *)
@@ -2128,13 +2128,13 @@ Proof.
     match ha with | ha' pa end.
     match ha' with | e | ha'' end.
     + leibniz e in pa.
-      ipso (disjoin pa, _).
+      ipso (pa \disj _).
     + lemma witness : forsome (x : &A), x \in &l' /\ &P x.
       {
         exists &a.
         conj &ha'', &pa.
       }
-      ipso (disjoin _, (&IH &witness)).
+      ipso (_ \disj (&IH &witness)).
 Qed.
 
 End backward. (* List.Law.quantification.any.backward *)
@@ -2979,7 +2979,7 @@ Local Lemma incrementation_exhaustion
 Proof.
   intros n.
   match &n with | | p end.
-  - ipso (disjoin (refl Nat0.Fast.Zero), _).
+  - ipso ((refl Nat0.Fast.Zero) \disj _).
   - lemma facto : forsome (j : Nat0.Fast), Nat0.Fast.Positive &p = ++ j.
     {
       exists (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) 1).
@@ -3464,7 +3464,7 @@ Proof.
     + divide et impera.
       * intro e.
         modus aequans IH, e |- all'.
-        ipso (conjoin (refl false), all').
+        ipso ((refl false) \conj all').
       * intro c.
         match c with | e all' end.
         ipso (modus aequans IH, all').
@@ -3510,9 +3510,9 @@ Proof.
       }
       let proof bam
         : All (fun (c : &A) . &le &b c = true) (&a :: &m)
-        := conjoin &ba, &bm.
+        := &ba \conj &bm.
       let proof facto
-        := quantification.all.backward.distributivity.over.concatenation (conjoin &bl, &bam).
+        := quantification.all.backward.distributivity.over.concatenation (&bl \conj &bam).
       ipso facto.
     + ipso (&IH &sl' &sm &al' &am).
 Qed.
@@ -3535,10 +3535,10 @@ Proof.
       divide et impera.
       + intro w.
         match &w with | pa rest end.
-        ipso (conjoin &pa, (modus aequans &IH, &rest)).
+        ipso (&pa \conj (modus aequans &IH, &rest)).
       + intro w.
         match &w with | pa rest end.
-        ipso (conjoin &pa, (modus aequans &IH, &rest)).
+        ipso (&pa \conj (modus aequans &IH, &rest)).
   }
   match &l with | | a l' by IH end per List.induction.
   - simpl in |- *.
@@ -3548,10 +3548,10 @@ Proof.
     divide et impera.
     + intro w.
       match &w with | al sl end.
-      ipso (conjoin (modus aequans &q, &al), (modus aequans &IH, &sl)).
+      ipso ((modus aequans &q, &al) \conj (modus aequans &IH, &sl)).
     + intro w.
       match &w with | al sl end.
-      ipso (conjoin (modus aequans &q, &al), (modus aequans &IH, &sl)).
+      ipso ((modus aequans &q, &al) \conj (modus aequans &IH, &sl)).
 Qed.
 
 (* List.Law.sortedness.filtering *)
@@ -3575,7 +3575,7 @@ Proof.
         match &m with | cb _ end.
         ipso (quantification.all.forward.specification &al b &cb).
       }
-      let proof facto := conjoin (quantification.all.backward.specification &below), (&IH &sl).
+      let proof facto := (quantification.all.backward.specification &below) \conj (&IH &sl).
       ipso facto.
     + ipso (&IH &sl).
 Qed.
@@ -3601,7 +3601,7 @@ Proof.
     lemma held : &b \in (&b :: &l2').
     {
       simpl in |- *.
-      ipso (disjoin (Identity.reflexivity &b), _).
+      ipso ((Identity.reflexivity &b) \disj _).
     }
     let proof c := modus aequans (&same &b), &held.
     ex &c quodlibet.
@@ -3609,7 +3609,7 @@ Proof.
     lemma held : &a \in (&a :: &l1').
     {
       simpl in |- *.
-      ipso (disjoin (Identity.reflexivity &a), _).
+      ipso ((Identity.reflexivity &a) \disj _).
     }
     match &l2 with | | b l2' end.
     + let proof c := modus aequans (&same &a), &held.
@@ -3628,7 +3628,7 @@ Proof.
           lemma bheld : &b \in (&b :: &l2').
           {
             simpl in |- *.
-            ipso (disjoin (Identity.reflexivity &b), _).
+            ipso ((Identity.reflexivity &b) \disj _).
           }
           let proof bin := modus aequans (&same &b), &bheld.
           simpl in &bin.
@@ -3695,15 +3695,15 @@ Proof.
   match l with | | b l' by IH end per List.induction.
   - simpl in |- *.
     intro v.
-    ipso (conjoin pa, v).
+    ipso (pa \conj v).
   - simpl in |- *.
     intro c.
     match c with | pb all' end.
     match (le a b) with | | end.
     + simpl in |- *.
-      ipso (conjoin pa, (conjoin pb, all')).
+      ipso (pa \conj (pb \conj all')).
     + simpl in |- *.
-      ipso (conjoin pb, (IH all')).
+      ipso (pb \conj (IH all')).
 Qed.
 
 End preservation. (* List.Law.insertion.preservation *)
@@ -3720,7 +3720,7 @@ Proof.
   match l with | | b l' by IH end per List.induction.
   - simpl in |- *.
     intro v.
-    ipso (conjoin v, v).
+    ipso (v \conj v).
   - simpl in |- *.
     intro s.
     match s with | below sorted' end.
@@ -3728,18 +3728,16 @@ Proof.
     + simpl in |- *.
       let proof below_a := quantification.all.monotonicity
                     (fun (x : A) (h : le b x = true) . transitive a b x c h) below.
-      let proof facto := conjoin
-        (conjoin c, below_a),
-        (conjoin below, sorted').
+      let proof facto := (c \conj below_a) \conj
+        (below \conj sorted').
       ipso facto.
     + simpl in |- *.
       let proof t := total a b.
       match t with | ab | ba end.
       * leibniz c in ab.
         ex ab quodlibet.
-      * let proof facto := conjoin
-          (insertion.preservation.all
-              le (fun (x : A) . le b x = true) a l' ba below),
+      * let proof facto := (insertion.preservation.all
+              le (fun (x : A) . le b x = true) a l' ba below) \conj
           (IH sorted').
         ipso facto.
 Qed.
@@ -3764,11 +3762,11 @@ Proof.
     + simpl in |- *.
       intro h.
       match h with | e | h' end.
-      * ipso (disjoin _, (disjoin e, _)).
+      * ipso (_ \disj (e \disj _)).
       * modus ponens IH, h' |- h''.
         match h'' with | e | h''' end.
-        { ipso (disjoin e, _). }
-        { ipso (disjoin _, (disjoin _, h''')). }
+        { ipso (e \disj _). }
+        { ipso (_ \disj (_ \disj h''')). }
 Qed.
 
 End forward. (* List.Law.insertion.forward *)
@@ -3791,10 +3789,10 @@ Proof.
     + simpl in |- *.
       intro h.
       match h with | e | h' end.
-      * ipso (disjoin _, (IH (disjoin e, _))).
+      * ipso (_ \disj (IH (e \disj _))).
       * match h' with | e | h'' end.
-        { ipso (disjoin e, _). }
-        { ipso (disjoin _, (IH (disjoin _, h''))). }
+        { ipso (e \disj _). }
+        { ipso (_ \disj (IH (_ \disj h''))). }
 Qed.
 
 End backward. (* List.Law.insertion.backward *)
@@ -3878,10 +3876,10 @@ Proof.
         --
           intro h.
           match &h with | e | h' end.
-          ++ ipso (disjoin (disjoin &e, _), _).
+          ++ ipso ((&e \disj _) \disj _).
           ++
             match (modus aequans &m, &h') with | k1 | k2 end.
-            ** ipso (disjoin (disjoin _, &k1), _).
+            ** ipso ((_ \disj &k1) \disj _).
             ** disj _, &k2.
         --
           intro h.
@@ -3889,27 +3887,27 @@ Proof.
           ++
             match &h1 with | e | h1' end.
             ** disj &e, _.
-            ** ipso (disjoin _, (modus aequans &m, (disjoin &h1', _))).
-          ++ ipso (disjoin _, (modus aequans &m, (disjoin _, &h2))).
+            ** ipso (_ \disj (modus aequans &m, (&h1' \disj _))).
+          ++ ipso (_ \disj (modus aequans &m, (_ \disj &h2))).
       * simpl in |- *.
         let proof m := &IH2 &b.
         divide et impera.
         --
           intro h.
           match &h with | e | h' end.
-          ++ ipso (disjoin _, (disjoin &e, _)).
+          ++ ipso (_ \disj (&e \disj _)).
           ++
             match (modus aequans &m, &h') with | k1 | k2 end.
             ** disj &k1, _.
-            ** ipso (disjoin _, (disjoin _, &k2)).
+            ** ipso (_ \disj (_ \disj &k2)).
         --
           intro h.
           match &h with | h1 | h2 end.
-          ++ ipso (disjoin _, (modus aequans &m, (disjoin &h1, _))).
+          ++ ipso (_ \disj (modus aequans &m, (&h1 \disj _))).
           ++
             match &h2 with | e | h2' end.
             ** disj &e, _.
-            ** ipso (disjoin _, (modus aequans &m, (disjoin _, &h2'))).
+            ** ipso (_ \disj (modus aequans &m, (_ \disj &h2'))).
 Qed.
 
 (* List.Law.merging.length *)
@@ -4038,8 +4036,7 @@ Proof.
                 := &transitive &a &c &x &e (quantification.all.forward.specification &c2 &x &k').
               ipso facto.
         }
-        let proof facto := conjoin
-          (quantification.all.backward.specification &each),
+        let proof facto := (quantification.all.backward.specification &each) \conj
           (&IH1 (&c :: &l2') &r1 &s2).
         ipso facto.
       * simpl in |- *.
@@ -4065,8 +4062,7 @@ Proof.
               ipso facto.
           - ipso (quantification.all.forward.specification &c2 &x &k2).
         }
-        let proof facto := conjoin
-          (quantification.all.backward.specification &each),
+        let proof facto := (quantification.all.backward.specification &each) \conj
           (&IH2 &s1 &r2).
         ipso facto.
 Qed.
@@ -4112,8 +4108,8 @@ Proof.
     intro h.
     let proof h' := insertion.forward.membership h.
     match h' with | e | h'' end.
-    + ipso (disjoin e, _).
-    + ipso (disjoin _, (IH h'')).
+    + ipso (e \disj _).
+    + ipso (_ \disj (IH h'')).
 Qed.
 
 End preservation. (* List.Law.sorting.insertion.forward.preservation *)
@@ -4138,8 +4134,8 @@ Proof.
     lemma facto : &a = &b \/ &a \in sort.insertion &le &l'.
     {
       match h with | e | h' end.
-      + ipso (disjoin e, _).
-      + ipso (disjoin _, (IH h')).
+      + ipso (e \disj _).
+      + ipso (_ \disj (IH h')).
     }
     let proof facto := insertion.backward.membership &le &b &a (sort.insertion &le &l') facto.
     ipso facto.
@@ -4249,19 +4245,19 @@ Proof.
         --
           match (modus aequans &q, &k1) with | j1 | j2 end.
           ++ disj &j1, _.
-          ++ ipso (disjoin _, (modus aequans &r, (disjoin &j2, _))).
-        -- ipso (disjoin _, (modus aequans &r, (disjoin _, &k2))).
+          ++ ipso (_ \disj (modus aequans &r, (&j2 \disj _))).
+        -- ipso (_ \disj (modus aequans &r, (_ \disj &k2))).
       * intro h.
         match &h with | h1 | h2 end.
         --
-          let proof facto := modus aequans &p, (disjoin (modus aequans &q, (disjoin &h1, _)), _).
+          let proof facto := modus aequans &p, ((modus aequans &q, (&h1 \disj _)) \disj _).
           ipso facto.
         --
           match (modus aequans &r, &h2) with | j1 | j2 end.
           ++
-            let proof facto := modus aequans &p, (disjoin (modus aequans &q, (disjoin _, &j1)), _).
+            let proof facto := modus aequans &p, ((modus aequans &q, (_ \disj &j1)) \disj _).
             ipso facto.
-          ++ ipso (modus aequans &p, (disjoin _, &j2)).
+          ++ ipso (modus aequans &p, (_ \disj &j2)).
 Qed.
 
 (* List.Law.sorting.merge.push.length *)
@@ -4336,7 +4332,7 @@ Proof.
   match &s with | | m s' by IH end per List.induction.
   - intros l sl all.
     simpl in |- *.
-    ipso (conjoin &sl, I).
+    ipso (&sl \conj I).
   - intros l sl all.
     let proof all' := simpl &all.
     match &all' with | sm rest end.
@@ -4344,8 +4340,7 @@ Proof.
     + simpl in |- *.
       conj &sl, &rest.
     + simpl in |- *.
-      let proof facto := conjoin
-        I,
+      let proof facto := I \conj
         (&IH (List.merge &le &l (&d :: &m'))
           (merging.sortedness &total &transitive &l (&d :: &m') &sl &sm)
           &rest).
@@ -4375,7 +4370,7 @@ Proof.
       lemma single : Sorted &le (&a :: []).
       {
         simpl in |- *.
-        ipso (conjoin I, I).
+        ipso (I \conj I).
       }
       let proof facto := sorting.merge.push.sortedness &total &transitive _ (&a :: []) &single &IH.
       ipso facto.
@@ -4424,7 +4419,7 @@ Proof.
       simpl in |- *.
       disj &e, _.
     + simpl in |- *.
-      ipso (disjoin _, (&IH &k2)).
+      ipso (_ \disj (&IH &k2)).
 Qed.
 
 End preservation. (* List.Law.sorting.merge.forward.preservation *)
@@ -4460,7 +4455,7 @@ Proof.
           disj &e, _.
         }
         disj &single, _.
-      + ipso (disjoin _, (&IH &h')).
+      + ipso (_ \disj (&IH &h')).
     }
     let proof facto := modus aequans
       (sorting.merge.push.membership &le
@@ -4667,7 +4662,7 @@ Proof.
             leibniz (Nat0.Law.addition.right.identity &x) in &up.
             ipso &up.
           }
-          ipso (conjoin (Closure.Reflexive.Law.reflexivity &n), &above).
+          ipso ((Closure.Reflexive.Law.reflexivity &n) \conj &above).
         * modus aequans (&IH (++ &n) &j), &m |- c.
           match &c with | low high end.
           divide et impera.
@@ -4681,10 +4676,10 @@ Proof.
       + intro c.
         match &c with | low high end.
         match &low with | e | lt end.
-        * ipso (disjoin (symm &e), _).
+        * ipso ((symm &e) \disj _).
         * leibniz <- (&shift &n (List.length &l')) in &high.
           ipso
-            (disjoin _, (modus aequans (&IH (++ &n) &j), (conjoin (&succession _ _ &lt), &high))).
+            (_ \disj (modus aequans (&IH (++ &n) &j), ((&succession _ _ &lt) \conj &high))).
   }
   simpl range in |- *.
   let proof w
@@ -4924,12 +4919,12 @@ Proof.
   - intro h.
     modus aequans (enumeration.membership.specification start (++ stop) i), h |- c.
     match c with | low high end.
-    ipso (conjoin low, (&lower _ _ high)).
+    ipso (low \conj (&lower _ _ high)).
   - intro c.
     match c with | low high end.
     lemma bounds : start <= i /\ i < ++ stop.
     {
-      ipso (conjoin low, (&upper _ _ high)).
+      ipso (low \conj (&upper _ _ high)).
     }
     let proof facto
       := modus aequans (enumeration.membership.specification start (++ stop) i), bounds.
@@ -5015,7 +5010,7 @@ Proof.
           divide et impera.
           ++
             intro t.
-            disj _, (conjoin &e, (modus aequans (&IH &m'), &t)).
+            disj _, (&e \conj (modus aequans (&IH &m'), &t)).
           ++
             intro h.
             match &h : Disjunction with | introduction_left l | introduction_right r end.
@@ -5093,7 +5088,7 @@ Proof.
       disj &l2, _.
     + match &r1 : Conjunction with | introduction e12 s12 end.
       match &r2 : Conjunction with | introduction e23 s23 end.
-      disj _, (conjoin (trans &e12, &e23), (&IH &m' &n' &s12 &s23)).
+      disj _, ((trans &e12, &e23) \conj (&IH &m' &n' &s12 &s23)).
 Qed.
 
 (* List.Law.order.strict.trichotomy *)
@@ -5106,29 +5101,29 @@ Proof.
   match &l with | Nil | Cons a (l' by IH) end per List.induction.
   - intro m.
     match &m with | Nil | Cons b m' end.
-    + ipso (disjoin _, (disjoin (refl (@List.Nil &A)), _)).
+    + ipso (_ \disj ((refl (@List.Nil &A)) \disj _)).
     + disj I, _.
   - intro m.
     match &m with | Nil | Cons b m' end.
-    + ipso (disjoin _, (disjoin _, I)).
+    + ipso (_ \disj (_ \disj I)).
     + match (Ordered.trichotomy &a &b) : Disjunction with
       | introduction_left l | introduction_right rest
       end.
-      * disj (disjoin &l, _), _.
+      * disj (&l \disj _), _.
       * match &rest : Disjunction with | introduction_left e | introduction_right g end.
         --
           leibniz &e in |- *.
           match (&IH &m') : Disjunction with
           | introduction_left l | introduction_right rest'
           end.
-          ++ disj (disjoin _, (conjoin (refl &b), &l)), _.
+          ++ disj (_ \disj ((refl &b) \conj &l)), _.
           ++
             match &rest' : Disjunction with | introduction_left e' | introduction_right g' end.
             **
               leibniz &e' in |- *.
-              ipso (disjoin _, (disjoin (refl (&b :: &m')), _)).
-            ** ipso (disjoin _, (disjoin _, (disjoin _, (conjoin (refl &b), &g')))).
-        -- ipso (disjoin _, (disjoin _, (disjoin &g, _))).
+              ipso (_ \disj ((refl (&b :: &m')) \disj _)).
+            ** ipso (_ \disj (_ \disj (_ \disj ((refl &b) \conj &g')))).
+        -- ipso (_ \disj (_ \disj (&g \disj _))).
 Qed.
 
 End strict. (* List.Law.order.strict *)
@@ -5214,15 +5209,15 @@ Proof.
     match (maximum le l') with | | m' end |- r.
     + let proof e' := Option.Law.some.injectivity e.
       simpl in |- *.
-      ipso (disjoin (symm e'), _).
+      ipso ((symm e') \disj _).
     + match (le a m') with end |- s.
       * let proof e' := Option.Law.some.injectivity e.
         leibniz <- e' in |- *.
         simpl in |- *.
-        ipso (disjoin _, (&IH &m' (refl (Some &m')))).
+        ipso (_ \disj (&IH &m' (refl (Some &m')))).
       * let proof e' := Option.Law.some.injectivity e.
         simpl in |- *.
-        ipso (disjoin (symm e'), _).
+        ipso ((symm e') \disj _).
 Qed.
 
 End maximum. (* List.Law.maximum *)
@@ -5305,15 +5300,15 @@ Proof.
     match (minimum le l') with | | m' end |- r.
     + let proof e' := Option.Law.some.injectivity e.
       simpl in |- *.
-      ipso (disjoin (symm e'), _).
+      ipso ((symm e') \disj _).
     + match (le a m') with end |- s.
       * let proof e' := Option.Law.some.injectivity e.
         simpl in |- *.
-        ipso (disjoin (symm e'), _).
+        ipso ((symm e') \disj _).
       * let proof e' := Option.Law.some.injectivity e.
         leibniz <- e' in |- *.
         simpl in |- *.
-        ipso (disjoin _, (&IH &m' (refl (Some &m')))).
+        ipso (_ \disj (&IH &m' (refl (Some &m')))).
 Qed.
 
 End minimum. (* List.Law.minimum *)
@@ -5846,7 +5841,7 @@ Proof.
     lemma cx : &x \in (&x :: &l').
     {
       simpl in |- *.
-      ipso (disjoin (Identity.reflexivity &x), _).
+      ipso ((Identity.reflexivity &x) \disj _).
     }
     lemma h' : forall (y : &X), y \in &l' -> &g1 y = &g2 y.
     {
@@ -6116,7 +6111,7 @@ Instance List_monad
    ; Monad.bind          := fun (A : Type) (B : Type) . List.bind
    ; Monad.identity      :=
       fun (A : Type) (B : Type) (a : A) (f : A -> List B) (l : List A) .
-        conjoin (List.Law.binding.left.identity a f), (List.Law.binding.right.identity l)
+        (List.Law.binding.left.identity a f) \conj (List.Law.binding.right.identity l)
    ; Monad.associativity := @List.Law.binding.associativity |}.
 
 Instance List_sized

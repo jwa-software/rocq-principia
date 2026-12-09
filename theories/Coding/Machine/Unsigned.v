@@ -766,7 +766,7 @@ Proof.
   }
   match &witness with | sum below end.
   mutatis mutandis in &sum, &below |- *.
-  match (Nat0.Law.division.uniqueness _ _ _ _ (conjoin &sum, &below)) with | _ facto end.
+  match (Nat0.Law.division.uniqueness _ _ _ _ (&sum \conj &below)) with | _ facto end.
   ipso facto.
 Qed.
 
@@ -1156,8 +1156,8 @@ Proof.
   match &t : Disjunction with | introduction_left less | introduction_right rest end.
   - disj (modus aequans (order.strict.specification &x &y), &less), _.
   - match &rest : Disjunction with | introduction_left equal | introduction_right greater end.
-    + ipso (disjoin _, (disjoin (conversion.injectivity &equal), _)).
-    + ipso (disjoin _, (disjoin _, (modus aequans (order.strict.specification &y &x), &greater))).
+    + ipso (_ \disj ((conversion.injectivity &equal) \disj _)).
+    + ipso (_ \disj (_ \disj (modus aequans (order.strict.specification &y &x), &greater))).
 Qed.
 
 (* Unsigned.Model.Law.order.strict.reflection *)
@@ -1299,8 +1299,8 @@ Proof.
   intros x y h.
   match (modus aequans (order.specification &x &y), &h) with | e | smaller end.
   - leibniz &e in |- *.
-    ipso (disjoin (refl (convert.into.nat0.fast &y)), _).
-  - ipso (disjoin _, (modus aequans (order.strict.specification &x &y), &smaller)).
+    ipso ((refl (convert.into.nat0.fast &y)) \disj _).
+  - ipso (_ \disj (modus aequans (order.strict.specification &x &y), &smaller)).
 Qed.
 
 (* The order of the values is the order of the type. *)
@@ -1313,10 +1313,10 @@ Proof.
   intros x y h.
   match &h with | e | smaller end.
   - let proof facto := modus aequans (order.specification &x &y),
-      (disjoin (conversion.injectivity &e), _).
+      ((conversion.injectivity &e) \disj _).
     ipso facto.
   - let proof facto := modus aequans (order.specification &x &y),
-      (disjoin _, (modus aequans (order.strict.specification &x &y), &smaller)).
+      (_ \disj (modus aequans (order.strict.specification &x &y), &smaller)).
     ipso facto.
 Qed.
 
@@ -1359,7 +1359,7 @@ Proof.
   {
     leibniz conversion.zero in |- *.
     match (convert.into.nat0.fast &x) with | | p end.
-    - ipso (disjoin (refl 0%nat0_fast), _).
+    - ipso ((refl 0%nat0_fast) \disj _).
     - lemma facto : (0 < Nat0.Fast.Positive p)%nat0_fast.
       {
         simpl Nat0.Fast.LessThan in |- *.

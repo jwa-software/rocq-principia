@@ -196,13 +196,11 @@ Proof.
       modus aequans (Tree.Binary.Law.quantification.all.reflection _ &l), &hb |- bl.
       modus aequans (Tree.Binary.Law.quantification.all.reflection _ &r), &ha |- ar.
       let proof facto
-        := conjoin
-            (Tree.Binary.Law.quantification.all.monotonicity
-              (fun (x : &A) . Biconditional.Law.forward.elimination (&equal x &a)) &bl),
-            (conjoin
-              (Tree.Binary.Law.quantification.all.monotonicity
-                (fun (x : &A) . Biconditional.Law.forward.elimination (&equal &a x)) &ar),
-              (conjoin (modus aequans &IHl, &ol), (modus aequans &IHr, &or))).
+        := (Tree.Binary.Law.quantification.all.monotonicity
+              (fun (x : &A) . Biconditional.Law.forward.elimination (&equal x &a)) &bl) \conj
+            ((Tree.Binary.Law.quantification.all.monotonicity
+                (fun (x : &A) . Biconditional.Law.forward.elimination (&equal &a x)) &ar) \conj
+              ((modus aequans &IHl, &ol) \conj (modus aequans &IHr, &or))).
       ipso facto.
     + intro h.
       match &h with | bl h2 end.
@@ -218,9 +216,9 @@ Proof.
       modus aequans (Tree.Binary.Law.quantification.all.reflection _ &r), &ar' |- ha.
       modus aequans &IHl, &ol |- il.
       modus aequans &IHr, &or |- ir.
-      modus aequans (Assert.Law.conjunction _ _), (conjoin &il, &ir) |- h5.
-      modus aequans (Assert.Law.conjunction _ _), (conjoin &ha, &h5) |- h4.
-      ipso (modus aequans (Assert.Law.conjunction _ _), (conjoin &hb, &h4)).
+      modus aequans (Assert.Law.conjunction _ _), (&il \conj &ir) |- h5.
+      modus aequans (Assert.Law.conjunction _ _), (&ha \conj &h5) |- h4.
+      ipso (modus aequans (Assert.Law.conjunction _ _), (&hb \conj &h4)).
 Qed.
 
 #[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
@@ -340,7 +338,7 @@ Proof.
     + modus aequans (Ordered.Law.comparison.equality.specification &a &b), &c |- e.
       divide et impera.
       * intro h.
-        ipso (disjoin _, (disjoin &e, _)).
+        ipso (_ \disj (&e \disj _)).
       * intro h.
         quod idem est.
     (* [a] is above [b]: it is in the right subtree or nowhere. *)
@@ -349,7 +347,7 @@ Proof.
       divide et impera.
       * intro e.
         modus aequans &right, &e |- m.
-        ipso (disjoin _, (disjoin _, &m)).
+        ipso (_ \disj (_ \disj &m)).
       * intro h.
         match &h with | m | h' end.
         --
@@ -389,10 +387,10 @@ Proof.
     + intro h.
       match &h with | v h' end.
       match &h' with | pa v' end.
-      ipso (conjoin &pa, I).
+      ipso (&pa \conj I).
     + intro h.
       match &h with | pa v end.
-      ipso (conjoin I, (conjoin &pa, I)).
+      ipso (I \conj (&pa \conj I)).
   - simpl in |- *.
     match (Ordered.compare &a &b) with | Less | Equal | Greater end |- c.
     + simpl in |- *.
@@ -401,11 +399,11 @@ Proof.
         match &h with | inserted rest end.
         modus aequans &IHl, &inserted |- both.
         match &both with | pa pl end.
-        ipso (conjoin &pa, (conjoin &pl, &rest)).
+        ipso (&pa \conj (&pl \conj &rest)).
       * intro h.
         match &h with | pa h' end.
         match &h' with | pl rest end.
-        modus aequans &IHl, (conjoin &pa, &pl) |- inserted.
+        modus aequans &IHl, (&pa \conj &pl) |- inserted.
         conj &inserted, &rest.
     (* [a] is [b], already in the tree: [P a] is [P b]. *)
     + modus aequans (Ordered.Law.comparison.equality.specification &a &b), &c |- e.
@@ -419,7 +417,7 @@ Proof.
           leibniz &e in |- *.
           ipso &pb.
         }
-        ipso (conjoin &pa, (conjoin &pl, (conjoin &pb, &pr))).
+        ipso (&pa \conj (&pl \conj (&pb \conj &pr))).
       * intro h.
         match &h with | pa rest end.
         ipso &rest.
@@ -430,13 +428,13 @@ Proof.
         match &h' with | pb inserted end.
         modus aequans &IHr, &inserted |- both.
         match &both with | pa pr end.
-        ipso (conjoin &pa, (conjoin &pl, (conjoin &pb, &pr))).
+        ipso (&pa \conj (&pl \conj (&pb \conj &pr))).
       * intro h.
         match &h with | pa h1 end.
         match &h1 with | pl h2 end.
         match &h2 with | pb pr end.
-        modus aequans &IHr, (conjoin &pa, &pr) |- inserted.
-        ipso (conjoin &pl, (conjoin &pb, &inserted)).
+        modus aequans &IHr, (&pa \conj &pr) |- inserted.
+        ipso (&pl \conj (&pb \conj &inserted)).
 Qed.
 
 (* This law asks for no ordered tree: [insert] adds [a] and loses nothing
@@ -458,7 +456,7 @@ Proof.
       disj &e, _.
     + intro h.
       match &h with | e | f end; try? [quod est absurdum].
-      ipso (disjoin _, (disjoin &e, _)).
+      ipso (_ \disj (&e \disj _)).
   - simpl in |- *.
     match (Ordered.compare &a &c) with | Less | Equal | Greater end |- k.
     + simpl in |- *.
@@ -469,17 +467,17 @@ Proof.
           modus aequans &IHl, &m |- found.
           match &found with | e | m' end.
           ++ disj &e, _.
-          ++ ipso (disjoin _, (disjoin &m', _)).
-        -- ipso (disjoin _, (disjoin _, &rest)).
+          ++ ipso (_ \disj (&m' \disj _)).
+        -- ipso (_ \disj (_ \disj &rest)).
       * intro h.
         match &h with | e | h' end.
         --
-          modus aequans &IHl, (disjoin &e, _) |- m.
+          modus aequans &IHl, (&e \disj _) |- m.
           disj &m, _.
         --
           match &h' with | m | rest end.
           ++
-            modus aequans &IHl, (disjoin _, &m) |- m'.
+            modus aequans &IHl, (_ \disj &m) |- m'.
             disj &m', _.
           ++ disj _, &rest.
     (* [a] is [c], already in the tree: [b = a] is [b = c]. *)
@@ -492,35 +490,35 @@ Proof.
         match &h with | e | present end.
         --
           trans &e, &ac |- bc.
-          ipso (disjoin _, (disjoin &bc, _)).
+          ipso (_ \disj (&bc \disj _)).
         -- ipso &present.
     + simpl in |- *.
       divide et impera.
       * intro h.
         match &h with | m | h' end.
-        -- ipso (disjoin _, (disjoin &m, _)).
+        -- ipso (_ \disj (&m \disj _)).
         --
           match &h' with | e | m end.
-          ++ ipso (disjoin _, (disjoin _, (disjoin &e, _))).
+          ++ ipso (_ \disj (_ \disj (&e \disj _))).
           ++
             modus aequans &IHr, &m |- found.
             match &found with | e | m' end.
             ** disj &e, _.
-            ** ipso (disjoin _, (disjoin _, (disjoin _, &m'))).
+            ** ipso (_ \disj (_ \disj (_ \disj &m'))).
       * intro h.
         match &h with | e | h1 end.
         --
-          modus aequans &IHr, (disjoin &e, _) |- m.
-          ipso (disjoin _, (disjoin _, &m)).
+          modus aequans &IHr, (&e \disj _) |- m.
+          ipso (_ \disj (_ \disj &m)).
         --
           match &h1 with | m | h2 end.
           ++ disj &m, _.
           ++
             match &h2 with | e | m end.
-            ** ipso (disjoin _, (disjoin &e, _)).
+            ** ipso (_ \disj (&e \disj _)).
             **
-              modus aequans &IHr, (disjoin _, &m) |- m'.
-              ipso (disjoin _, (disjoin _, &m')).
+              modus aequans &IHr, (_ \disj &m) |- m'.
+              ipso (_ \disj (_ \disj &m')).
 Qed.
 
 (* Tree.Bst.Law.insertion.preservation *)
@@ -532,7 +530,7 @@ Proof.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) end per Tree.Binary.induction.
   - intro o.
     simpl in |- *.
-    ipso (conjoin I, (conjoin I, (conjoin I, I))).
+    ipso (I \conj (I \conj (I \conj I))).
   - intro o.
     simpl in &o.
     match &o with | below o1 end.
@@ -547,11 +545,11 @@ Proof.
         : Tree.Binary.All (fun (x : &A) . &lt x &b) (insert &a &l)
           <-> &lt &a &b /\ Tree.Binary.All (fun (x : &A) . &lt x &b) &l
         := insertion.all (fun (x : &A) . &lt x &b) &a &l.
-      modus aequans &spec, (conjoin &ab, &below) |- inserted.
+      modus aequans &spec, (&ab \conj &below) |- inserted.
       modus ponens &IHl, &lower |- kept.
-      ipso (conjoin &inserted, (conjoin &above, (conjoin &kept, &upper))).
+      ipso (&inserted \conj (&above \conj (&kept \conj &upper))).
     + simpl in |- *.
-      ipso (conjoin &below, (conjoin &above, (conjoin &lower, &upper))).
+      ipso (&below \conj (&above \conj (&lower \conj &upper))).
     (* [a] goes into the right subtree, and is above [b] as all of it is. *)
     + modus aequans
         (Ordered.Law.comparison.strict.transposition.specification &a &b), &c |- ba.
@@ -560,9 +558,9 @@ Proof.
         : Tree.Binary.All (fun (x : &A) . &lt &b x) (insert &a &r)
           <-> &lt &b &a /\ Tree.Binary.All (fun (x : &A) . &lt &b x) &r
         := insertion.all (fun (x : &A) . &lt &b x) &a &r.
-      modus aequans &spec, (conjoin &ba, &above) |- inserted.
+      modus aequans &spec, (&ba \conj &above) |- inserted.
       modus ponens &IHr, &upper |- kept.
-      ipso (conjoin &below, (conjoin &inserted, (conjoin &lower, &kept))).
+      ipso (&below \conj (&inserted \conj (&lower \conj &kept))).
 Qed.
 
 End insertion. (* Tree.Bst.Law.insertion *)
@@ -634,17 +632,17 @@ Proof.
           modus aequans &spec, &inside |- d.
           match &d with | least | kept end.
           ++ disj &least, _.
-          ++ ipso (disjoin _, (disjoin &kept, _)).
-        -- ipso (disjoin _, (disjoin _, &others)).
+          ++ ipso (_ \disj (&kept \disj _)).
+        -- ipso (_ \disj (_ \disj &others)).
       * intro h.
         match &h with | least | h' end.
         --
-          modus aequans &spec, (disjoin &least, _) |- inside.
+          modus aequans &spec, (&least \disj _) |- inside.
           disj &inside, _.
         --
           match &h' with | kept | others end.
           ++
-            modus aequans &spec, (disjoin _, &kept) |- inside.
+            modus aequans &spec, (_ \disj &kept) |- inside.
             disj &inside, _.
           ++ disj _, &others.
 Qed.
@@ -686,7 +684,7 @@ Proof.
       lemma inside : Tree.Binary.Contains &m' &l.
       {
         modus aequans
-          (popping.minimum.membership &l &m' &l' &found &m'), (disjoin (refl &m'), _)
+          (popping.minimum.membership &l &m' &l' &found &m'), ((refl &m') \disj _)
           |- member.
         ipso &member.
       }
@@ -703,7 +701,7 @@ Proof.
               (fun (b : &A) (ab : &lt &a b) . &transitive &m' &a b &ma ab) &above.
         ipso facto.
       }
-      ipso (conjoin &smaller, (conjoin &ma, &beyond)).
+      ipso (&smaller \conj (&ma \conj &beyond)).
 Qed.
 
 (* Tree.Bst.Law.popping.minimum.preservation *)
@@ -738,7 +736,7 @@ Proof.
       lemma every : forall (x : &A), Tree.Binary.Contains x &l' -> &lt x &a.
       {
         intros x member.
-        modus aequans (popping.minimum.membership &l &m' &l' &found &x), (disjoin _, &member) |- inside.
+        modus aequans (popping.minimum.membership &l &m' &l' &found &x), (_ \disj &member) |- inside.
         ipso (&each &x &inside).
       }
       let proof after
@@ -746,7 +744,7 @@ Proof.
           <-> (forall (x : &A), Tree.Binary.Contains x &l' -> &lt x &a)
         := Tree.Binary.Law.quantification.all.specification (fun (b : &A) . &lt b &a) &l'.
       modus aequans &after, &every |- smaller.
-      ipso (conjoin &smaller, (conjoin &above, (conjoin &kept, &upper))).
+      ipso (&smaller \conj (&above \conj (&kept \conj &upper))).
 Qed.
 
 End minimum. (* Tree.Bst.Law.popping.minimum *)
@@ -779,7 +777,7 @@ Proof.
     + intro h.
       match &h with | inside | rest end.
       * disj &inside, _.
-      * ipso (disjoin _, (modus aequans &spec, &rest)).
+      * ipso (_ \disj (modus aequans &spec, &rest)).
     + intro h.
       match &h with | inside | beyond end.
       * disj &inside, _.
@@ -808,7 +806,7 @@ Proof.
     lemma inside : Tree.Binary.Contains &m &r.
     {
       modus aequans
-        (popping.minimum.membership &r &m &r' &found &m), (disjoin (refl &m), _)
+        (popping.minimum.membership &r &m &r' &found &m), ((refl &m) \disj _)
         |- member.
       ipso &member.
     }
@@ -827,7 +825,7 @@ Proof.
     }
     let proof larger := popping.minimum.minimality &transitive &r &m &r' &upper &found.
     let proof kept := popping.minimum.preservation &r &m &r' &upper &found.
-    ipso (conjoin &smaller, (conjoin &larger, (conjoin &lower, &kept))).
+    ipso (&smaller \conj (&larger \conj (&lower \conj &kept))).
 Qed.
 
 End joining. (* Tree.Bst.Law.joining *)
@@ -874,7 +872,7 @@ Proof.
         --
           modus aequans &left, &m |- both.
           match &both with | inside differs end.
-          ipso (conjoin (disjoin &inside, _), &differs).
+          ipso ((&inside \disj _) \conj &differs).
         --
           match &h' with | e | m end.
           ++
@@ -886,7 +884,7 @@ Proof.
               leibniz &e in &ac.
               ex (Ordered.irreflexivity &c &ac) quodlibet.
             }
-            ipso (conjoin (disjoin _, (disjoin &e, _)), &differs).
+            ipso ((_ \disj (&e \disj _)) \conj &differs).
           ++
             lemma differs : ~ (&b = &a).
             {
@@ -898,12 +896,12 @@ Proof.
               leibniz &ba in &cb.
               ex (Order.Partial.Strict.Law.asymmetry &a &c &ac &cb) quodlibet.
             }
-            ipso (conjoin (disjoin _, (disjoin _, &m)), &differs).
+            ipso ((_ \disj (_ \disj &m)) \conj &differs).
       * intro h.
         match &h with | present differs end.
         match &present with | m | rest end.
         --
-          modus aequans &left, (conjoin &m, &differs) |- kept.
+          modus aequans &left, (&m \conj &differs) |- kept.
           disj &kept, _.
         -- disj _, &rest.
     (* [a] is [c]: the node goes, and its two subtrees are joined. *)
@@ -925,7 +923,7 @@ Proof.
             leibniz &ac in &bc.
             ex (Ordered.irreflexivity &c &bc) quodlibet.
           }
-          ipso (conjoin (disjoin &m, _), &differs).
+          ipso ((&m \disj _) \conj &differs).
         --
           lemma differs : ~ (&b = &a).
           {
@@ -938,17 +936,17 @@ Proof.
             leibniz &ac in &cb.
             ex (Ordered.irreflexivity &c &cb) quodlibet.
           }
-          ipso (conjoin (disjoin _, (disjoin _, &m)), &differs).
+          ipso ((_ \disj (_ \disj &m)) \conj &differs).
       * intro h.
         match &h with | present differs end.
         match &present with | m | rest end.
-        -- ipso (modus aequans &joined, (disjoin &m, _)).
+        -- ipso (modus aequans &joined, (&m \disj _)).
         --
           match &rest with | e | m end.
           ++
             trans &e, (symm &ac) |- ba.
             ex (&differs &ba) quodlibet.
-          ++ ipso (modus aequans &joined, (disjoin _, &m)).
+          ++ ipso (modus aequans &joined, (_ \disj &m)).
     (* [a] is above [c]: it is removed from the right subtree. *)
     + modus aequans
         (Ordered.Law.comparison.strict.transposition.specification &a &c), &k |- ca.
@@ -967,7 +965,7 @@ Proof.
             leibniz &ba in &bc.
             ex (Order.Partial.Strict.Law.asymmetry &a &c &bc &ca) quodlibet.
           }
-          ipso (conjoin (disjoin &m, _), &differs).
+          ipso ((&m \disj _) \conj &differs).
         --
           match &h' with | e | m end.
           ++
@@ -979,21 +977,21 @@ Proof.
               leibniz &e in &ca.
               ex (Ordered.irreflexivity &c &ca) quodlibet.
             }
-            ipso (conjoin (disjoin _, (disjoin &e, _)), &differs).
+            ipso ((_ \disj (&e \disj _)) \conj &differs).
           ++
             modus aequans &right, &m |- both.
             match &both with | inside differs end.
-            ipso (conjoin (disjoin _, (disjoin _, &inside)), &differs).
+            ipso ((_ \disj (_ \disj &inside)) \conj &differs).
       * intro h.
         match &h with | present differs end.
         match &present with | m | rest end.
         -- disj &m, _.
         --
           match &rest with | e | m end.
-          ++ ipso (disjoin _, (disjoin &e, _)).
+          ++ ipso (_ \disj (&e \disj _)).
           ++
-            modus aequans &right, (conjoin &m, &differs) |- kept.
-            ipso (disjoin _, (disjoin _, &kept)).
+            modus aequans &right, (&m \conj &differs) |- kept.
+            ipso (_ \disj (_ \disj &kept)).
 Qed.
 
 (* Tree.Bst.Law.removal.preservation *)
@@ -1032,7 +1030,7 @@ Proof.
         := Tree.Binary.Law.quantification.all.specification
           (fun (x : &A) . &lt x &c) (remove &a &l).
       modus aequans &after, &every |- smaller.
-      ipso (conjoin &smaller, (conjoin &above, (conjoin &kept, &upper))).
+      ipso (&smaller \conj (&above \conj (&kept \conj &upper))).
     + let proof facto
         := joining.preservation
             (fun (x : &A) (y : &A) (z : &A) . Ordered.transitivity x y z)
@@ -1057,7 +1055,7 @@ Proof.
         := Tree.Binary.Law.quantification.all.specification
           (fun (x : &A) . &lt &c x) (remove &a &r).
       modus aequans &after, &every |- larger.
-      ipso (conjoin &below, (conjoin &larger, (conjoin &lower, &kept))).
+      ipso (&below \conj (&larger \conj (&lower \conj &kept))).
 Qed.
 
 End removal. (* Tree.Bst.Law.removal *)

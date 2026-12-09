@@ -68,11 +68,11 @@ Theorem disjunction
 Proof.
   intros b1 b2.
   match b1 with | | end; match b2 with | | end; simpl in |- *; divide et impera; intro h.
-  - ipso (disjoin I, _).
+  - ipso (I \disj _).
   - ipso I.
-  - ipso (disjoin I, _).
+  - ipso (I \disj _).
   - ipso I.
-  - ipso (disjoin _, I).
+  - ipso (_ \disj I).
   - ipso I.
   - ex h quodlibet.
   - match h with | h1 | h2 end; ut supra.
@@ -87,9 +87,9 @@ Proof.
   match b1 with | | end; match b2 with | | end; simpl in |- *; divide et impera; intro h.
   - ex h quodlibet.
   - match h with | t nt | nt t end; ipso (modus ponens nt, t).
-  - ipso (sejoin I, (fun (f : Falsum) . f)).
+  - ipso (I \sej (fun (f : Falsum) . f)).
   - ipso I.
-  - ipso (sejoin (fun (f : Falsum) . f), I).
+  - ipso ((fun (f : Falsum) . f) \sej I).
   - ipso I.
   - ex h quodlibet.
   - match h with | f _ | _ f end; ipso f.

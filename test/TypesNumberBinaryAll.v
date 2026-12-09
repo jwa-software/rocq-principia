@@ -24,7 +24,7 @@ Example types_number_binary_all_delivers_bin_signed_notation
 
 Example types_number_binary_all_delivers_bin_signed_subtraction_notation
   : (11 - 1011)%b = (-1000)%b /\ ((1011 - 11) - 1)%b = 111%b
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_number_binary_all_delivers_bin_signed_distributivity
   : forall (x : Bin.Signed) (y : Bin.Signed) (z : Bin.Signed),

@@ -33,7 +33,7 @@ Example types_former_all_delivers_assignment
 Example types_former_all_computes_assignment_key_and_value
   : Assignment.key [true := false]%assignment = true
     /\ Assignment.value [true := false]%assignment = false
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_former_all_delivers_assignment_comparable
   : Comparable (Assignment Bool Bool)
@@ -47,7 +47,7 @@ Example types_former_all_computes_assignment_mccarthy_store
       (Assignment.McCarthy.store (fun (_ : Bool) . true) [true := false]) true = false
     /\ Assignment.McCarthy.select
         (Assignment.McCarthy.store (fun (_ : Bool) . true) [true := false]) false = true
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_former_all_delivers_assignment_mccarthy_inverse
   : forall (K : Type) (V : Type) (C : Comparable K) (f : K -> V) (k : K) (v : V),
