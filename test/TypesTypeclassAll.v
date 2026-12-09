@@ -13,6 +13,10 @@ Example types_typeclass_all_delivers_container_classes
   := fun (F : Type -> Type) (C : Type) (A : Type) (_ : Functor F) (_ : Monad F)
       (_ : Container C A) (_ : Sized C) . I.
 
+Example types_typeclass_all_delivers_bifunctor
+  : forall (F : Type -> Type -> Type), Bifunctor F -> Verum
+  := fun (F : Type -> Type -> Type) (_ : Bifunctor F) . I.
+
 Example types_typeclass_all_delivers_order_classes
   : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop), Ordered lt -> Verum
   := fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (_ : Ordered lt) . I.

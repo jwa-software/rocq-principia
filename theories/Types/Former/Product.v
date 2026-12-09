@@ -8,8 +8,8 @@ From Principia Require Import Algebra.Semi.Group.
 From Principia Require Import Core.All.
 From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Base.Comparison.
+From Principia Require Import Types.Typeclass.Bifunctor.
 From Principia Require Import Types.Typeclass.Comparable.
-From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Ordered.
@@ -68,6 +68,17 @@ Definition swap := fun {A : Type} {B : Type} (p : Product A B) .
   | (a \product b) => (b \product a)
   end.
 
+(* Product.map *)
+(* [forall {A : Type} {B : Type} {C : Type} {D : Type},
+ *    (A -> C) -> (B -> D) -> Product A B -> Product C D]
+ *)
+Definition map := fun {A : Type} {B : Type} {C : Type} {D : Type}
+                    (f : A -> C) (g : B -> D)
+                    (p : Product A B) .
+  match p return Product C D with
+  | (a \product b) => ((f a) \product (g b))
+  end.
+
 Module map. (* Product.map *)
 
 (* Product.map.first *)
@@ -88,17 +99,6 @@ Definition second := fun {A : Type} {B : Type} {C : Type}
                       (f : B -> C) (p : Product A B) .
   match p return Product A C with
   | (a \product b) => (a \product (f b))
-  end.
-
-(* Product.map.both *)
-(* [forall {A : Type} {B : Type} {C : Type} {D : Type},
- *    (A -> C) -> (B -> D) -> Product A B -> Product C D]
- *)
-Definition both := fun {A : Type} {B : Type} {C : Type} {D : Type}
-                    (f : A -> C) (g : B -> D)
-                    (p : Product A B) .
-  match p return Product C D with
-  | (a \product b) => ((f a) \product (g b))
   end.
 
 End map. (* Product.map *)
@@ -291,41 +291,37 @@ Proof.
   quod idem est.
 Qed.
 
-Module both. (* Product.Law.mapping.both *)
-
-(* Product.Law.mapping.both.identity *)
+(* Product.Law.mapping.identity *)
 Theorem identity
   : forall {A : Type} {B : Type} (p : Product A B),
-      map.both (fun (a : A) . a) (fun (b : B) . b) p = p.
+      map (fun (a : A) . a) (fun (b : B) . b) p = p.
 Proof.
   intros A B p.
   match p with | a b end.
   quod idem est.
 Qed.
 
-(* Product.Law.mapping.both.composition *)
+(* Product.Law.mapping.composition *)
 Theorem composition
   : forall {A : Type} {B : Type} {C : Type} {D : Type} {E : Type} {F : Type}
       (f1 : A -> C) (f2 : B -> D) (g1 : C -> E) (g2 : D -> F) (p : Product A B),
-      map.both g1 g2 (map.both f1 f2 p) = map.both (fun (a : A) . g1 (f1 a)) (fun (b : B) . g2 (f2 b)) p.
+      map g1 g2 (map f1 f2 p) = map (fun (a : A) . g1 (f1 a)) (fun (b : B) . g2 (f2 b)) p.
 Proof.
   intros A B C D E F f1 f2 g1 g2 p.
   match p with | a b end.
   quod idem est.
 Qed.
 
-(* Product.Law.mapping.both.decomposition *)
+(* Product.Law.mapping.decomposition *)
 Theorem decomposition
   : forall {A : Type} {B : Type} {C : Type} {D : Type}
       (f : A -> C) (g : B -> D) (p : Product A B),
-      map.both f g p = map.first f (map.second g p).
+      map f g p = map.first f (map.second g p).
 Proof.
   intros A B C D f g p.
   match p with | a b end.
   quod idem est.
 Qed.
-
-End both. (* Product.Law.mapping.both *)
 
 End mapping. (* Product.Law.mapping *)
 
@@ -714,16 +710,11 @@ Notation "A \Product B" := (Product A B).
 Notation "'\pi_1'" := Product.first (only parsing).
 Notation "'\pi_2'" := Product.second (only parsing).
 
-(* [Product A] is a functor in its second component, for every [A]. [B] and
- * [C] are bound first because the type arguments of [map.second] are
- * maximally inserted, as in [Types.Former.Option].
- *)
-Instance Product_functor
-  : forall (A : Type), Functor (Product A) :=
-  fun (A : Type) .
-    ({| Functor.map         := fun (B : Type) (C : Type) . Product.map.second
-      ; Functor.identity    := @Product.Law.mapping.second.identity A
-      ; Functor.composition := @Product.Law.mapping.second.composition A |}).
+Instance Product_bifunctor
+  : Bifunctor Product :=
+  {| Bifunctor.map         := @Product.map
+   ; Bifunctor.identity    := @Product.Law.mapping.identity
+   ; Bifunctor.composition := @Product.Law.mapping.composition |}.
 
 Instance Product_semigroup
   : forall (A : Type) (opA : A -> A -> A)

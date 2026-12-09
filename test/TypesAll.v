@@ -251,9 +251,9 @@ Example types_all_delivers_projections
   : Bool \Product Bool
   := (\pi_2 (true  \product false)  \product \pi_1 (true  \product false)).
 
-Example types_all_delivers_product_functor
+Example types_all_delivers_product_bifunctor
   : Bool \Product Bool
-  := Functor.map (fun (b : Bool) . b) (true  \product false).
+  := Bifunctor.map (fun (b : Bool) . b) (fun (b : Bool) . b) (true  \product false).
 
 Example types_all_delivers_product_monoid
   : forall (p : Bool \Product Bool),
@@ -271,9 +271,9 @@ Example types_all_delivers_copair
   := fun (A : Type) (B : Type) (f : A -> Bool) (g : B -> Bool) (b : B) .
       Identity.reflexivity (g b).
 
-Example types_all_delivers_coproduct_functor
+Example types_all_delivers_coproduct_bifunctor
   : Bool \Coproduct Bool
-  := Functor.map (fun (b : Bool) . b) (_ \coproduct true).
+  := Bifunctor.map (fun (b : Bool) . b) (fun (b : Bool) . b) (_ \coproduct true).
 
 Example types_all_delivers_unit
   : forall (u : Unit), u = Unit.introduction
@@ -1270,6 +1270,19 @@ Example types_all_delivers_functor_composition
       (A : Type) (B : Type) (C : Type) (f : A -> B) (g : B -> C) (x : F A),
       Functor.map g (Functor.map f x) = Functor.map (fun (a : A) . g (f a)) x
   := fun (F : Type -> Type) (t : Functor F) . Functor.composition.
+
+Example types_all_delivers_bifunctor_identity
+  : forall (F : Type -> Type -> Type) (t : Bifunctor F) (A : Type) (B : Type) (x : F A B),
+      Bifunctor.map (fun (a : A) . a) (fun (b : B) . b) x = x
+  := fun (F : Type -> Type -> Type) (t : Bifunctor F) . Bifunctor.identity.
+
+Example types_all_delivers_bifunctor_composition
+  : forall (F : Type -> Type -> Type) (t : Bifunctor F)
+      (A : Type) (B : Type) (C : Type) (D : Type) (E : Type) (G : Type)
+      (f1 : A -> C) (f2 : B -> D) (g1 : C -> E) (g2 : D -> G) (x : F A B),
+      Bifunctor.map g1 g2 (Bifunctor.map f1 f2 x)
+      = Bifunctor.map (fun (a : A) . g1 (f1 a)) (fun (b : B) . g2 (f2 b)) x
+  := fun (F : Type -> Type -> Type) (t : Bifunctor F) . Bifunctor.composition.
 
 Example types_all_delivers_monad_identity
   : forall (F : Type -> Type) (t : Monad F) (A : Type) (B : Type) (a : A) (f : A -> F B)

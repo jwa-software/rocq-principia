@@ -5082,7 +5082,7 @@ Module popping. (* Tree.Avl.Law.mapping.commutation.popping *)
 (* Tree.Avl.Law.mapping.commutation.popping.minimum *)
 Theorem minimum
   : forall {A : Type} {B : Type} (f : A -> B) (t : Avl A),
-      pop.minimum (map f t) = \map (Product.map.both f (map f)) (pop.minimum t).
+      pop.minimum (map f t) = \map (Product.map f (map f)) (pop.minimum t).
 Proof.
   intros A B f t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction;
@@ -5249,7 +5249,7 @@ Theorem splitting
   : forall {A : Type} {B : Type} {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
       {O : Ordered.Ordered lt} (key : B -> K) (f : A -> B) (k : K) (t : Avl A),
       split key k (map f t)
-      = Product.map.both (map f) (Product.map.both ((\map) f) (map f))
+      = Product.map (map f) (Product.map ((\map) f) (map f))
           (split (fun (a : A) . key (f a)) k t).
 Proof.
   intros A B K E lt O key f k t.

@@ -1504,7 +1504,7 @@ Example types_collection_all_delivers_tree_avl_mapping_commutation_balancing
 
 Example types_collection_all_delivers_tree_avl_mapping_commutation_popping_minimum
   : forall (A : Type) (B : Type) (f : A -> B) (t : Tree.Avl A),
-      Tree.Avl.pop.minimum (Tree.Avl.map f t) = Option.map (Product.map.both f (Tree.Avl.map f)) (Tree.Avl.pop.minimum t)
+      Tree.Avl.pop.minimum (Tree.Avl.map f t) = Option.map (Product.map f (Tree.Avl.map f)) (Tree.Avl.pop.minimum t)
   := @Tree.Avl.Law.mapping.commutation.popping.minimum.
 
 Example types_collection_all_delivers_tree_avl_mapping_commutation_joining
@@ -3435,7 +3435,7 @@ Example types_collection_all_delivers_tree_avl_mapping_commutation_splitting
   : forall (A : Type) (B : Type) (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (key : B -> K)
       (f : A -> B) (k : K) (t : Tree.Avl A),
       Tree.Avl.split key k (Tree.Avl.map f t)
-      = Product.map.both (Tree.Avl.map f) (Product.map.both (Option.map f) (Tree.Avl.map f))
+      = Product.map (Tree.Avl.map f) (Product.map (Option.map f) (Tree.Avl.map f))
           (Tree.Avl.split (fun (a : A) . key (f a)) k t)
   := @Tree.Avl.Law.mapping.commutation.splitting.
 

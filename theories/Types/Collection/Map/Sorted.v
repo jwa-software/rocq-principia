@@ -811,8 +811,8 @@ Proof.
   match &b with | Closed a | Open z end.
   - lemma comm
       : Tree.Avl.split (fun (j : &K) . j) &a (Tree.Avl.map \pi_1 &u)
-        = Product.map.both (Tree.Avl.map \pi_1)
-            (Product.map.both ((\map) \pi_1) (Tree.Avl.map \pi_1))
+        = Product.map (Tree.Avl.map \pi_1)
+            (Product.map ((\map) \pi_1) (Tree.Avl.map \pi_1))
             (Tree.Avl.split \pi_1 &a &u).
     {
       let proof facto
@@ -997,8 +997,8 @@ Proof.
       ipso (&o \conj (&shape \conj &members)).
       + lemma comm
         : Tree.Avl.split (fun (j : &K) . j) &a (Tree.Avl.map \pi_1 &u)
-          = Product.map.both (Tree.Avl.map \pi_1)
-              (Product.map.both ((\map) \pi_1) (Tree.Avl.map \pi_1))
+          = Product.map (Tree.Avl.map \pi_1)
+              (Product.map ((\map) \pi_1) (Tree.Avl.map \pi_1))
               (Tree.Avl.split \pi_1 &a &u).
       {
         let proof facto
@@ -1114,8 +1114,8 @@ Proof.
   match &b with | Closed c | Open z end.
   - lemma comm
       : Tree.Avl.split (fun (j : &K) . j) &c (Tree.Avl.map \pi_1 &u)
-        = Product.map.both (Tree.Avl.map \pi_1)
-            (Product.map.both ((\map) \pi_1) (Tree.Avl.map \pi_1))
+        = Product.map (Tree.Avl.map \pi_1)
+            (Product.map ((\map) \pi_1) (Tree.Avl.map \pi_1))
             (Tree.Avl.split \pi_1 &c &u).
     {
       let proof facto
@@ -1299,8 +1299,8 @@ Proof.
       ipso (I \conj (&shape \conj &members)).
       + lemma comm
         : Tree.Avl.split (fun (j : &K) . j) &c (Tree.Avl.map \pi_1 &u)
-          = Product.map.both (Tree.Avl.map \pi_1)
-              (Product.map.both ((\map) \pi_1) (Tree.Avl.map \pi_1))
+          = Product.map (Tree.Avl.map \pi_1)
+              (Product.map ((\map) \pi_1) (Tree.Avl.map \pi_1))
               (Tree.Avl.split \pi_1 &c &u).
       {
         let proof facto
