@@ -88,7 +88,7 @@ Definition induction
               ((fix all (l : List Json) : List.All P l :=
                   match l with
                   | []      => I
-                  | a :: l' => Conjunction.introduction (go a) (all l')
+                  | a :: l' => (go a) \conj (all l')
                   end) l)
         | Json.Object l                 =>
             object l
@@ -97,11 +97,10 @@ Definition induction
                   match l with
                   | []      => I
                   | p :: l' =>
-                      Conjunction.introduction
-                        (match p as q return P (\pi_2 q) with
-                         | _ \product v => go v
-                         end)
-                        (all l')
+                      (match p as q return P (\pi_2 q) with
+                       | _ \product v => go v
+                       end)
+                      \conj (all l')
                   end) l)
         end.
 

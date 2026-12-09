@@ -3613,7 +3613,7 @@ Instance Integer_add_abelian_group
  * found by its instances, and, [+] being a group, it is a semifield.
  *)
 Instance Integer_add_min_distributive
-  : Distributive Integer.add Ordered.min :=
+  : Distributive Integer.add (\min) :=
   {| Distributive.distributivity := Integer.Law.minimum.distributivity.addition |}.
 
 Instance Integer_ring

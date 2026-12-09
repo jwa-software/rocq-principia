@@ -379,7 +379,7 @@ Proof.
       := Biconditional.Law.transitivity (Assert.Law.specification _) (Setoid.Decidable.reflection &a b).
     ipso facto.
   }
-  simpl Container.Contains, List_Plus_container in |- *.
+  simpl (_ \in _), List_Plus_container in |- *.
   match &x with | b | b x' by IH end per Plus.induction.
   - simpl test.member, Plus.Contains in |- *.
     ipso (&head &b).

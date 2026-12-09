@@ -1252,7 +1252,7 @@ Proof.
           &b \in l1 ++ l2 <-> &b \in l1 \/ &b \in l2.
     {
       intros l1 l2.
-      simpl Container.Contains, List_container in |- *.
+      simpl (_ \in _), List_container in |- *.
       match &l1 with | | c l1' by IHc end per List.induction.
       - simpl in |- *.
         divide et impera.
@@ -1292,7 +1292,7 @@ Proof.
     + intro w.
       match &w with | a' c end.
       match &c with | m n end.
-      simpl Container.Contains, List_container, Contains in &m.
+      simpl (_ \in _), List_container, Contains in &m.
       match &m with | e | m' end.
       * leibniz &e in &n.
         ipso (modus aequans &split, (&n \disj _)).
@@ -1485,7 +1485,7 @@ Theorem catamorphism
       = fold.right (fun (b : A) (rest : Prop) . a = b \/ rest) Falsum l.
 Proof.
   intros A a l.
-  simpl Container.Contains, List_container in |- *.
+  simpl (_ \in _), List_container in |- *.
   match l with | | b l' by IH end per List.induction; try? [quod idem est].
   simpl in |- *.
   leibniz IH in |- *.
@@ -1505,7 +1505,7 @@ Proof.
       := Biconditional.Law.transitivity (Assert.Law.specification _) (Setoid.Decidable.reflection &a b).
     ipso facto.
   }
-  simpl Container.Contains, List_container in |- *.
+  simpl (_ \in _), List_container in |- *.
   match &l with | | b l' by IH end per List.induction.
   - simpl in |- *.
     divide et impera.
@@ -5002,7 +5002,7 @@ Proof.
         --
           intro h.
           quod idem est.
-      * match (Setoid.Decidable.equal_to &a &b) with | true | false end |- d.
+      * match (&a == &b) with | true | false end |- d.
         --
           let proof e := modus aequans (Setoid.Decidable.reflection &a &b), &d.
           divide et impera.

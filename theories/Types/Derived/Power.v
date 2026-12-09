@@ -325,7 +325,7 @@ Qed.
 
 (* Under an idempotent operation only whether the count is [0] matters, so
  * the count can be replaced by its indicator. The indicator reduces on [0]
- * and on [Nat0.Positive p] alike, its test being [Setoid.Decidable.equal_to] of
+ * and on [Nat0.Positive p] alike, its test being [==] of
  * [Nat0], so each case holds by computation.
  *)
 (* Power.Law.nat0.support *)
@@ -410,7 +410,7 @@ Proof.
 Qed.
 
 (* As [nat0.support], the indicator of a [Nat0.Fast] reducing on [0] and on
- * [Nat0.Fast.Positive p] alike through [Setoid.Decidable.equal_to] of [Nat0.Fast].
+ * [Nat0.Fast.Positive p] alike through [==] of [Nat0.Fast].
  *)
 (* Power.Law.nat0.fast.support *)
 Theorem support

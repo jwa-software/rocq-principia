@@ -383,7 +383,7 @@ Proof.
       let proof up := Nat0.Law.incrementation.order.extensivity
         (Nat0.Fast.convert.into.nat0 (List.count &p &l')).
       leibniz <- (Nat0.Fast.Law.conversion.incrementation (List.count &p &l')) in &up.
-      simpl Container.Contains, List.List_container, List.Contains in &c.
+      simpl (_ \in _), List.List_container, List.Contains in &c.
       match &c with | same | c' end.
       + leibniz <- &same in |- *.
         leibniz &pw, &pw' in |- *.
@@ -425,7 +425,7 @@ Proof.
         (List.Law.length.additivity.over.concatenation (&f &a) (List.bind &l' &f)),
         (Nat0.Fast.Law.conversion.addition (List.length (&f &a)) (List.length (List.bind &l' &f)))
         in |- *.
-      simpl Container.Contains, List.List_container, List.Contains in &c.
+      simpl (_ \in _), List.List_container, List.Contains in &c.
       match &c with | same | c' end.
       + leibniz &same in |- *.
         let proof z
@@ -1806,7 +1806,7 @@ Proof.
     + intro h.
       lemma first : &b \in (&b :: &l)%list.
       {
-        simpl Container.Contains, List.List_container, List.Contains in |- *.
+        simpl (_ \in _), List.List_container, List.Contains in |- *.
         ipso ((refl &b) \disj _).
       }
       modus aequans (&listed &b), &first |- m.
@@ -1841,7 +1841,7 @@ Proof.
         <-> (&x \product &y) \in l' \/ test.edge &x &y g0 = true.
   {
     intro l'.
-    simpl Container.Contains, List.List_container in |- *.
+    simpl (_ \in _), List.List_container in |- *.
     match &l' with | | p l'' by IH end per List.induction.
     - intro g0.
       simpl in |- *.
@@ -2014,7 +2014,7 @@ Proof.
         divide et impera.
         * ipso &ha.
         * intros u c.
-          simpl Container.Contains, List.List_container, List.Contains in &c.
+          simpl (_ \in _), List.List_container, List.Contains in &c.
           match &c with | uw | c' end.
           --
             leibniz &uw in |- *.
@@ -2024,7 +2024,7 @@ Proof.
         match &h with | ha all end.
         lemma inw : &w \in (&w :: &l')%list.
         {
-          simpl Container.Contains, List.List_container, List.Contains in |- *.
+          simpl (_ \in _), List.List_container, List.Contains in |- *.
           ipso ((refl &w) \disj _).
         }
         lemma rest : forall (u : &K), u \in &l' -> &p u = true.
@@ -2032,8 +2032,8 @@ Proof.
           intros u c.
           lemma inl : &u \in (&w :: &l')%list.
           {
-            simpl Container.Contains, List.List_container, List.Contains in |- *.
-            simpl Container.Contains, List.List_container in &c.
+            simpl (_ \in _), List.List_container, List.Contains in |- *.
+            simpl (_ \in _), List.List_container in &c.
             disj _, &c.
           }
           ipso (&all &u &inl).
@@ -2490,7 +2490,7 @@ Proof.
           let proof d := &closed &w &y &z &f.
           match &d with | inside | c end.
           - disj &inside, _.
-          - simpl Container.Contains, List.List_container, List.Contains in &c.
+          - simpl (_ \in _), List.List_container, List.Contains in &c.
             match &c with | same | later end.
             + leibniz &same in |- *.
               disj &e, _.
@@ -2504,7 +2504,7 @@ Proof.
         * divide et impera.
           --
             intros v c.
-            simpl Container.Contains, List.List_container, List.Contains in &c.
+            simpl (_ \in _), List.List_container, List.Contains in &c.
             match &c with | same | later end.
             ++
               leibniz &same in |- *.
@@ -2546,7 +2546,7 @@ Proof.
           - let proof d' := &closed &w &y &old &f.
             match &d' with | inside | c end.
             + ipso ((modus aequans (&inserted &y), (_ \disj &inside)) \disj _).
-            + simpl Container.Contains, List.List_container, List.Contains in &c.
+            + simpl (_ \in _), List.List_container, List.Contains in &c.
               match &c with | same | later end.
               * ipso ((modus aequans (&inserted &y), (&same \disj _)) \disj _).
               * ipso (_ \disj (modus aequans (&joined &y), (_ \disj &later))).
@@ -2560,7 +2560,7 @@ Proof.
         * divide et impera.
           --
             intros v c.
-            simpl Container.Contains, List.List_container, List.Contains in &c.
+            simpl (_ \in _), List.List_container, List.Contains in &c.
             match &c with | same | later end.
             ++
               leibniz &same in |- *.
@@ -2620,7 +2620,7 @@ Proof.
       : forall (w : &K), w \in (List.Cons &u List.Nil) -> Reachable &u w &g.
     {
       intros w c.
-      simpl Container.Contains, List.List_container, List.Contains in &c.
+      simpl (_ \in _), List.List_container, List.Contains in &c.
       match &c with | same | z end.
       - leibniz &same in |- *.
         ipso (Closure.Reflexive.Law.reflexivity &u).

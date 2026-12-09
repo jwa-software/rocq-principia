@@ -69,7 +69,7 @@ Fixpoint ordered {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordere
           ((ordered l) \and (ordered r)))
   end.
 
-(* [Ordered.compare a b] picks one subtree at each node, so the search follows one path
+(* [a <=> b] picks one subtree at each node, so the search follows one path
  * and never reads the other subtree. Its answer is the tree's membership
  * only where the tree is [Ordered].
  *)

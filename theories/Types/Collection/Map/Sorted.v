@@ -161,7 +161,7 @@ Module insertion. (* Map.Sorted.Law.tree.insertion *)
 
 (* The keys of the tree after [insert] are the keys before with
  * [Tree.Avl.insert] applied. A replaced pair keeps the key it had, which
- * [Ordered.compare] finds equal to the new key.
+ * [<=>] finds equal to the new key.
  *)
 (* Map.Sorted.Law.tree.insertion.projection *)
 Theorem projection
@@ -2355,7 +2355,7 @@ Proof.
 Qed.
 
 (* The pairs come in increasing order of their keys, the order of the tree
- * of the keys carried over by [Product.first].
+ * of the keys carried over by [\pi_1].
  *)
 (* Map.Sorted.Law.conversion.order *)
 Theorem order
