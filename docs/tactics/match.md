@@ -128,7 +128,7 @@ In the second goal, `false` is written for `b`:
 ```
   b : Bool
   ============================
-  Bool.not (Bool.not b) = b
+  \not \not b = b
 ```
 
 After `match &b with | | end |- e.`, the first goal has `e : b = true`, and `b` stays in the context:
@@ -138,10 +138,10 @@ After `match &b with | | end |- e.`, the first goal has `e : b = true`, and `b` 
   b : Bool
   e : b = true
   ============================
-  Bool.not (Bool.not true) = true
+  \not \not true = true
 
 goal 2 is:
- Bool.not (Bool.not false) = false
+ \not \not false = false
 ```
 
 The second goal has `e : b = false`:
@@ -150,28 +150,28 @@ The second goal has `e : b = false`:
   b : Bool
   e : b = false
   ============================
-  Bool.not (Bool.not false) = false
+  \not \not false = false
 ```
 
 ---
 
 ## A term that is not a name
 
-`match` also takes a term that is built from names. An application stands in parentheses. `h` and the goal contain `Bool.not b`:
+`match` also takes a term that is built from names. An application stands in parentheses. `h` and the goal contain `\not b`:
 
 ```
   b, c : Bool
-  h : Bool.not b = c
+  h : \not b = c
   ============================
-  c = Bool.not b
+  c = \not b
 ```
 
-After `match (Bool.not &b) with | | end |- e.`, `true` is written for `Bool.not b` in `h` and in the goal. `e` keeps the fact that `Bool.not b` is `true`:
+After `match (\not &b) with | | end |- e.`, `true` is written for `\not b` in `h` and in the goal. `e` keeps the fact that `\not b` is `true`:
 
 ```
 2 goals
   b, c : Bool
-  e : Bool.not b = true
+  e : \not b = true
   h : true = c
   ============================
   c = true
@@ -184,13 +184,13 @@ The second goal:
 
 ```
   b, c : Bool
-  e : Bool.not b = false
+  e : \not b = false
   h : false = c
   ============================
   c = false
 ```
 
-Without `|- e`, the two goals have `h : true = c` and `h : false = c`, and nothing in the context says what `Bool.not b` is.
+Without `|- e`, the two goals have `h : true = c` and `h : false = c`, and nothing in the context says what `\not b` is.
 
 ---
 
@@ -321,7 +321,7 @@ In the state `A, B : Prop`, `h : A \/ B`, with the goal `B \/ A`, unless the cau
 | <code>match &amp;k with &#124; a &#124; b end.</code> | `k` is not in the context | `Hypothesis "k" not found` |
 | <code>match &amp;h with &#124; [a b] &#124; c end.</code> | `h : (A /\ B) \/ C`. The first branch splits its argument | `match: a branch takes names and _ only; name the part and match it again` |
 | <code>match &amp;f with &#124; x end.</code> | `f : A -> B`. The type of `f` has no constructors | `Not an inductive definition.` |
-| <code>match Bool.not &amp;b with &#124; &#124; end.</code> | `b : Bool`. The application has no parentheses | `Syntax error: 'with' expected after [constr] (in [ltac2_expr]).` |
+| <code>match Nat0.successor &amp;n with &#124; &#124; end.</code> | `n : Nat0`. The application has no parentheses | `Syntax error: ':' or 'with' expected after [constr] (in [ltac2_expr]).` |
 | <code>match &amp;n with &#124; &#124; n' by IH end.</code> | `n : Nat`. `by` without `per` | `match: n' by names an induction hypothesis; add per <eliminator> after end` |
 
 ### Induction
@@ -345,7 +345,7 @@ In the state `n : Nat`, with the goal `n = n`, unless the cause gives another st
 ## Limits
 
 - A branch does not split an argument. Give the argument a name, and write a second `match` for it.
-- A term that the hypotheses and the goal do not contain is not an error. With the goal `c = c`, `match (Bool.not &b) with | | end.` gives the goal `c = c` twice.
+- A term that the hypotheses and the goal do not contain is not an error. With the goal `c = c`, `match (\not &b) with | | end.` gives the goal `c = c` twice.
 - In a proof, and in a file that imports the tactics, Ltac2's own `match ... with ... end` does not parse. This `match` is in its place.
 
 ---

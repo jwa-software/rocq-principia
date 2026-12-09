@@ -37,7 +37,7 @@ Example types_all_computes_option_bind
   := Identity.reflexivity _.
 
 Example types_all_computes_option_bind_of_a_value
-  : Option.bind (Some false) (fun (b : Bool) . Some (Bool.not b)) = Some true
+  : Option.bind (Some false) (fun (b : Bool) . Some (\not b)) = Some true
   := Identity.reflexivity _.
 
 Example types_all_delivers_option_unwrapping_or_retraction
@@ -184,19 +184,19 @@ Example types_all_delivers_result_comparable
 
 Example types_all_delivers_result_functor
   : Result Bool Nat0
-  := Functor.map (F := fun (A : Type) . Result A Nat0) Bool.not (Ok true).
+  := Functor.map (F := fun (A : Type) . Result A Nat0) (fun (b : Bool) . \not b) (Ok true).
 
 Example types_all_delivers_result_monad
   : Result Bool Nat0
   := Monad.bind (F := fun (A : Type) . Result A Nat0) (Ok true)
-      (fun (b : Bool) . Monad.unit (Bool.not b)).
+      (fun (b : Bool) . Monad.unit (\not b)).
 
 Example types_all_computes_result_map
-  : Result.map Bool.not (@Ok Bool Nat0 true) = Ok false
+  : Result.map (fun (b : Bool) . \not b) (@Ok Bool Nat0 true) = Ok false
   := Identity.reflexivity _.
 
 Example types_all_computes_result_map_of_an_error
-  : Result.map Bool.not (@Error Bool Nat0 Nat0.Zero) = Error Nat0.Zero
+  : Result.map (fun (b : Bool) . \not b) (@Error Bool Nat0 Nat0.Zero) = Error Nat0.Zero
   := Identity.reflexivity _.
 
 Example types_all_computes_result_map_error
@@ -211,7 +211,7 @@ Example types_all_computes_result_bind
   := Identity.reflexivity _.
 
 Example types_all_computes_result_bind_of_an_error
-  : Result.bind (@Error Bool Nat0 Nat0.Zero) (fun (b : Bool) . Ok (Bool.not b))
+  : Result.bind (@Error Bool Nat0 Nat0.Zero) (fun (b : Bool) . Ok (\not b))
     = Error Nat0.Zero
   := Identity.reflexivity _.
 
@@ -257,8 +257,8 @@ Example types_all_delivers_product_functor
 
 Example types_all_delivers_product_monoid
   : forall (p : Bool \Product Bool),
-      Product.direct Bool.and Bool.or (true  \product false) p = p
-      /\ Product.direct Bool.and Bool.or p (true  \product false) = p
+      Product.direct (\and) (\or) (true  \product false) p = p
+      /\ Product.direct (\and) (\or) p (true  \product false) = p
   := Monoid.identity.
 
 Example types_all_delivers_coproduct
@@ -351,8 +351,8 @@ Example types_all_delivers_mul_monoid
 
 Example types_all_delivers_commutative
   : forall (p1 : Nat \Product Bool) (p2 : Nat \Product Bool),
-      Product.direct Nat.mul Bool.xor p1 p2
-      = Product.direct Nat.mul Bool.xor p2 p1
+      Product.direct Nat.mul (\xor) p1 p2
+      = Product.direct Nat.mul (\xor) p2 p1
   := Commutative.commutativity.
 
 Example types_all_delivers_functor
@@ -361,10 +361,10 @@ Example types_all_delivers_functor
 
 Example types_all_delivers_monad
   : Option Bool
-  := Monad.bind (Some true) (fun (b : Bool) . Monad.unit (Bool.not b)).
+  := Monad.bind (Some true) (fun (b : Bool) . Monad.unit (\not b)).
 
 Example types_all_computes_monad
-  : Monad.bind (Some true) (fun (b : Bool) . Monad.unit (Bool.not b)) = Some false
+  : Monad.bind (Some true) (fun (b : Bool) . Monad.unit (\not b)) = Some false
   := Identity.reflexivity _.
 
 Example types_all_delivers_bool_operations
@@ -372,12 +372,12 @@ Example types_all_delivers_bool_operations
   := ((true \or false) \and (\not false \xor true)).
 
 Example types_all_delivers_bool_monoids
-  : forall (b : Bool), Bool.and true b = b /\ Bool.and b true = b
+  : forall (b : Bool), true \and b = b /\ b \and true = b
   := Monoid.identity.
 
 Example types_all_delivers_bool_bridge
   : forall (b1 : Bool) (b2 : Bool),
-      Assert (Bool.and b1 b2) <-> Assert b1 /\ Assert b2
+      Assert (b1 \and b2) <-> Assert b1 /\ Assert b2
   := Assert.Law.conjunction.
 
 Example types_all_delivers_assert_uniqueness
@@ -497,7 +497,7 @@ Example types_all_delivers_ordered_strict_refutation
 
 Example types_all_delivers_ordered_strict_complement
   : forall (m : Nat) (n : Nat),
-      Ordered.less_than m n = Bool.not (Ordered.less_than_or_equal_to n m)
+      Ordered.less_than m n = \not (Ordered.less_than_or_equal_to n m)
   := Ordered.Law.order.strict.complement.
 
 Example types_all_computes_ordered_less_than
@@ -677,23 +677,23 @@ Example types_all_delivers_semiring
 
 Example types_all_delivers_bool_or_and_semiring
   : forall (b1 : Bool) (b2 : Bool) (b3 : Bool),
-      Bool.and b1 (Bool.or b2 b3) = Bool.or (Bool.and b1 b2) (Bool.and b1 b3)
-      /\ Bool.and (Bool.or b2 b3) b1 = Bool.or (Bool.and b2 b1) (Bool.and b3 b1)
+      b1 \and (b2 \or b3) = (b1 \and b2) \or (b1 \and b3)
+      /\ (b2 \or b3) \and b1 = (b2 \and b1) \or (b3 \and b1)
   := Distributive.distributivity.
 
 Example types_all_delivers_bool_or_and_distributive
   : forall (b1 : Bool) (b2 : Bool) (b3 : Bool),
-      Bool.or b1 (Bool.and b2 b3) = Bool.and (Bool.or b1 b2) (Bool.or b1 b3)
-      /\ Bool.or (Bool.and b2 b3) b1 = Bool.and (Bool.or b2 b1) (Bool.or b3 b1)
+      b1 \or (b2 \and b3) = (b1 \or b2) \and (b1 \or b3)
+      /\ (b2 \and b3) \or b1 = (b2 \or b1) \and (b3 \or b1)
   := Distributive.distributivity.
 
 Example types_all_delivers_bool_and_xor_distributive
-  : Distributive Bool.and Bool.xor
+  : Distributive (\and) (\xor)
   := _.
 
 Example types_all_delivers_bool_not_homomorphisms
-  : Monoid.Homomorphism Bool.and true Bool.or false Bool.not
-    /\ Monoid.Homomorphism Bool.or false Bool.and true Bool.not
+  : Monoid.Homomorphism (\and) true (\or) false (fun (b : Bool) . \not b)
+    /\ Monoid.Homomorphism (\or) false (\and) true (fun (b : Bool) . \not b)
   := _ \conj _.
 
 Example types_all_delivers_nat0_conical_semiring
@@ -718,12 +718,12 @@ Example types_all_delivers_nat0_fast_integral_semiring
 
 Example types_all_delivers_bool_or_and_conical_semiring
   : forall (b1 : Bool) (b2 : Bool),
-      Bool.or b1 b2 = false -> b1 = false /\ b2 = false
+      b1 \or b2 = false -> b1 = false /\ b2 = false
   := Semi.Ring.Conical.conicality.
 
 Example types_all_delivers_bool_or_and_integral_semiring
   : forall (b1 : Bool) (b2 : Bool),
-      Bool.and b1 b2 = false -> b1 = false \/ b2 = false
+      b1 \and b2 = false -> b1 = false \/ b2 = false
   := Semi.Ring.Integral.integrality.
 
 Example types_all_computes_nat0_tropical_add
@@ -910,11 +910,11 @@ Example types_all_delivers_integer_min_idempotent
   := Idempotent.idempotence.
 
 Example types_all_delivers_bool_and_idempotent
-  : forall (b : Bool), Bool.and b b = b
+  : forall (b : Bool), b \and b = b
   := Idempotent.idempotence.
 
 Example types_all_delivers_bool_or_idempotent
-  : forall (b : Bool), Bool.or b b = b
+  : forall (b : Bool), b \or b = b
   := Idempotent.idempotence.
 
 Example types_all_delivers_nat0_fast_and_idempotent
@@ -1001,7 +1001,7 @@ Example types_all_delivers_kleene3_weak_any_de_morgan
 
 Example types_all_delivers_kleene3_strong_all_conversion
   : forall (l : List Bool),
-      Kleene3.convert.from.bool (List.summation Bool.and true (fun (b : Bool) . b) l)
+      Kleene3.convert.from.bool (List.summation (\and) true (fun (b : Bool) . b) l)
       = Kleene3.Strong.all (List.map Kleene3.convert.from.bool l)
   := Kleene3.Strong.Law.all.conversion.
 
@@ -1041,7 +1041,7 @@ Example types_all_delivers_power_nat0_exponent_multiplication
   := Power.Law.nat0.exponent.multiplication.
 
 Example types_all_delivers_power_nat0_identity
-  : forall (k : Nat0), Power.nat0 Bool.and true k true = true
+  : forall (k : Nat0), Power.nat0 (\and) true k true = true
   := Power.Law.nat0.identity.
 
 Example types_all_delivers_power_nat0_distributivity
@@ -1051,7 +1051,7 @@ Example types_all_delivers_power_nat0_distributivity
   := Power.Law.nat0.distributivity.
 
 Example types_all_delivers_power_nat0_idempotence
-  : forall (x : Bool) (a : Nat0), ~ (a = Nat0.Zero) -> Power.nat0 Bool.or false a x = x
+  : forall (x : Bool) (a : Nat0), ~ (a = Nat0.Zero) -> Power.nat0 (\or) false a x = x
   := Power.Law.nat0.idempotence.
 
 Example types_all_delivers_power_nat0_replication
@@ -1087,22 +1087,22 @@ Example types_all_delivers_power_nat0_fast_specialization
 
 Example types_all_delivers_power_nat0_support
   : forall (x : Bool) (a : Nat0),
-      Power.nat0 Bool.or false a x
-      = Power.nat0 Bool.or false (Support.indicator Nat0.Zero (Nat0.Positive Nat.One) a) x
+      Power.nat0 (\or) false a x
+      = Power.nat0 (\or) false (Support.indicator Nat0.Zero (Nat0.Positive Nat.One) a) x
   := Power.Law.nat0.support.
 
 Example types_all_delivers_power_nat_fast_idempotence
-  : forall (x : Bool) (k : Nat.Fast), Power.nat.fast Bool.or k x = x
+  : forall (x : Bool) (k : Nat.Fast), Power.nat.fast (\or) k x = x
   := Power.Law.nat.fast.idempotence.
 
 Example types_all_delivers_power_nat0_fast_idempotence
-  : forall (x : Bool) (a : Nat0.Fast), ~ (a = Nat0.Fast.Zero) -> Power.nat0.fast Bool.or false a x = x
+  : forall (x : Bool) (a : Nat0.Fast), ~ (a = Nat0.Fast.Zero) -> Power.nat0.fast (\or) false a x = x
   := Power.Law.nat0.fast.idempotence.
 
 Example types_all_delivers_power_nat0_fast_support
   : forall (x : Bool) (a : Nat0.Fast),
-      Power.nat0.fast Bool.or false a x
-      = Power.nat0.fast Bool.or false (Support.indicator Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) a) x
+      Power.nat0.fast (\or) false a x
+      = Power.nat0.fast (\or) false (Support.indicator Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) a) x
   := Power.Law.nat0.fast.support.
 
 Example types_all_computes_support_test
@@ -1128,7 +1128,7 @@ Example types_all_delivers_support_testing_refutation
 Example types_all_delivers_support_testing_homomorphism
   : ~ (Nat0.Positive Nat.One = Nat0.Zero)
     -> Semi.Ring.Homomorphism Nat0.add Nat0.Zero Nat0.mul (Nat0.Positive Nat.One)
-        Bool.or false Bool.and true (Support.test Nat0.Zero)
+        (\or) false (\and) true (Support.test Nat0.Zero)
   := Support.Law.testing.homomorphism.
 
 Example types_all_delivers_support_indicator_specification
@@ -1148,8 +1148,8 @@ Example types_all_delivers_support_indicator_idempotence
 
 Example types_all_delivers_support_indicator_complementarity
   : forall (b : Bool),
-      Bool.or (Support.indicator false true b) (Support.complement.indicator false true b) = true
-      /\ Bool.and (Support.indicator false true b) (Support.complement.indicator false true b)
+      (Support.indicator false true b) \or (Support.complement.indicator false true b) = true
+      /\ (Support.indicator false true b) \and (Support.complement.indicator false true b)
           = false
   := Support.Law.indicator.complementarity.
 
@@ -1159,7 +1159,7 @@ Example types_all_delivers_support_indicator_complementarity
 Example types_all_delivers_map_sorted_annotated_mapping_homomorphism
   : ~ (Nat0.Positive Nat.One = Nat0.Zero) ->
     forall (m : Map.Sorted Nat0 Nat0),
-      Map.Sorted.Annotated.sum Bool.or false (Map.Sorted.Annotated.map (Support.test Nat0.Zero) m)
+      Map.Sorted.Annotated.sum (\or) false (Map.Sorted.Annotated.map (Support.test Nat0.Zero) m)
       = Support.test Nat0.Zero (Map.Sorted.Annotated.sum Nat0.add Nat0.Zero m)
   := fun (n : ~ (Nat0.Positive Nat.One = Nat0.Zero)) (m : Map.Sorted Nat0 Nat0) .
       Map.Sorted.Annotated.Law.mapping.homomorphism (Support.test Nat0.Zero) m (Support.Law.testing.homomorphism n).
@@ -1230,8 +1230,8 @@ Example types_all_delivers_ring_negation
 
 Example types_all_delivers_boolean_ring
   : forall (b1 : Bool) (b2 : Bool) (b3 : Bool),
-      Bool.and b1 (Bool.xor b2 b3) = Bool.xor (Bool.and b1 b2) (Bool.and b1 b3)
-      /\ Bool.and (Bool.xor b2 b3) b1 = Bool.xor (Bool.and b2 b1) (Bool.and b3 b1)
+      b1 \and (b2 \xor b3) = (b1 \and b2) \xor (b1 \and b3)
+      /\ (b2 \xor b3) \and b1 = (b2 \and b1) \xor (b3 \and b1)
   := Distributive.distributivity.
 
 Example types_all_delivers_mul_cancellative
@@ -1403,7 +1403,7 @@ Example types_all_delivers_comparable_equality_symmetry
       Comparable.Law.equality.symmetry.
 
 Example types_all_delivers_bool_conjunction_truth_specification
-  : forall (b1 : Bool) (b2 : Bool), Bool.and b1 b2 = true <-> b1 = true /\ b2 = true
+  : forall (b1 : Bool) (b2 : Bool), b1 \and b2 = true <-> b1 = true /\ b2 = true
   := Bool.Law.AND.truth.specification.
 
 Example types_all_delivers_list_equality_local_reflection
@@ -1932,7 +1932,7 @@ Example types_all_delivers_rational_integral_semiring
   := _.
 
 Example types_all_delivers_bool_or_and_semifield
-  : Semi.Field Bool.or false Bool.and true (fun (b : Bool) . b)
+  : Semi.Field (\or) false (\and) true (fun (b : Bool) . b)
   := _.
 
 Example types_all_delivers_integer_tropical_semifield

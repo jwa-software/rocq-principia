@@ -8399,7 +8399,7 @@ Proof.
 Qed.
 
 (* IEEE754.Model.Law.negation.sign *)
-Theorem sign : forall (x : T), test.sign.minus (negate x) = Bool.not (test.sign.minus x).
+Theorem sign : forall (x : T), test.sign.minus (negate x) = \not (test.sign.minus x).
 Proof.
   intro x.
   simpl test.sign.minus in |- *.
@@ -8968,7 +8968,7 @@ Proof.
     + ipso (addition.nan &m &x (negate &y) (_ \disj (&ny \disj _))).
     + match &both with | ix rest' end.
       match &rest' with | iy same end.
-      lemma contrary : forall (b : Bool), ~ (b = Bool.not b).
+      lemma contrary : forall (b : Bool), ~ (b = \not b).
       {
         intro b.
         simpl (~ _) in |- *.
@@ -11464,7 +11464,7 @@ Proof.
   intros x y qx qy hx hy.
   simpl numeric.compare in |- *.
   leibniz (&finite &x &qx &hx), (&finite &y &qy &hy) in |- *.
-  simpl Bool.or in |- *.
+  simpl (\or) in |- *.
   match (test.zero &x \and test.zero &y) with | true | false end |- zz.
   - match (test.zero &x) with | true | false end |- zx.
     + match (test.zero &y) with | true | false end |- zy.
@@ -11534,7 +11534,7 @@ Proof.
   intros x h.
   simpl numeric.compare in |- *.
   leibniz &h in |- *.
-  simpl Bool.or in |- *.
+  simpl (\or) in |- *.
   leibniz (modus aequans (equality.reflection &x &x), (refl &x)) in |- *.
   match (test.zero &x) with | true | false end; quod idem est.
 Qed.
@@ -11634,7 +11634,7 @@ Proof.
   match (Bool.Law.AND.annihilativity (test.zero &x)) with | za zb end.
   simpl numeric.compare in |- *.
   leibniz &h, &ni in |- *.
-  simpl Bool.or in |- *.
+  simpl (\or) in |- *.
   leibniz &zi, &zb in |- *.
   leibniz (testing.nan &x) in &h.
   match (convert.into.representation &x) with | s | s | s n a | s m e a end |- r.
@@ -11728,7 +11728,7 @@ Proof.
   match (Bool.Law.AND.annihilativity (test.zero &x)) with | za zb end.
   simpl numeric.compare in |- *.
   leibniz &ni, &h in |- *.
-  simpl Bool.or in |- *.
+  simpl (\or) in |- *.
   leibniz &zi, &za in |- *.
   leibniz (testing.nan &x) in &h.
   match (convert.into.representation &x) with | s | s | s n a | s m e a end |- r.

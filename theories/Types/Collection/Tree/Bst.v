@@ -60,15 +60,13 @@ Fixpoint ordered {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordere
   match t with
   | Tree.Binary.Leaf       => true
   | Tree.Binary.Node l a r =>
-      Bool.and
-        (Tree.Binary.all
+      (Tree.Binary.all
           (fun (b : A) . Ordered.less_than b a)
-          l)
-        (Bool.and
-          (Tree.Binary.all
+          l) \and
+        ((Tree.Binary.all
             (fun (b : A) . Ordered.less_than a b)
-            r)
-          (Bool.and (ordered l) (ordered r)))
+            r) \and
+          ((ordered l) \and (ordered r)))
   end.
 
 (* [Ordered.compare a b] picks one subtree at each node, so the search follows one path

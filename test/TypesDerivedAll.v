@@ -24,6 +24,6 @@ Example types_derived_all_delivers_support_homomorphism
       (N : Semi.Ring.Conical add zero mul one) (D : Semi.Ring.Integral add zero mul one)
       (C : Comparable A),
       ~ (one = zero) ->
-      Semi.Ring.Homomorphism add zero mul one Bool.or false Bool.and true
+      Semi.Ring.Homomorphism add zero mul one (\or) false (\and) true
         (@Support.test A C zero)
   := @Support.Law.testing.homomorphism.

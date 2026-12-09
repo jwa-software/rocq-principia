@@ -133,7 +133,7 @@ Module completeness. (* Classical.Law.completeness *)
  * [false] and [true] are in a set.
  *)
 (* Classical.Law.completeness.bool *)
-Theorem bool : Lattice.Complete Bool.LessThanOrEqualTo Bool.and Bool.or.
+Theorem bool : Lattice.Complete Bool.LessThanOrEqualTo (\and) (\or).
 Proof.
   lemma infimum : forall (S : Bool -> Prop), forsome (m : Bool), Lattice.Infimum S m.
   {

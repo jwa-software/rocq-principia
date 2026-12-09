@@ -70,7 +70,7 @@ goal 2 is:
 A class. `Monoid` has two fields, `semigroup` and `identity`:
 
 ```
-Example monoid : Monoid Bool.and true.
+Example monoid : Monoid (\and) true.
 Proof.
 ```
 
@@ -79,10 +79,10 @@ After `divide et impera.` there is one goal for each field:
 ```
 2 goals
   ============================
-  Semi.Group.T Bool.and
+  Semi.Group.T (\and)
 
 goal 2 is:
- forall x : Bool, Bool.and true x = x /\ Bool.and x true = x
+ forall x : Bool, true \and x = x /\ x \and true = x
 ```
 
 ---
@@ -95,8 +95,8 @@ The constructor of `/\` has two arguments, a proof of `A` and a proof of `B`. Th
 |:---|:---|:---|
 | `A /\ B` | `A` and `B` | The two arguments of the constructor of `/\`. |
 | `A /\ B <-> B /\ A` | `A /\ B -> B /\ A` and `B /\ A -> A /\ B` | The two arguments of the constructor of `<->`. |
-| `Monoid Bool.and true` | `Semi.Group.T Bool.and` and `forall x : Bool, Bool.and true x = x /\ Bool.and x true = x` | The two fields of `Monoid`. |
-| `Commutative Bool.and` | `forall x y : Bool, Bool.and x y = Bool.and y x` | `Commutative` has one field. |
+| `Monoid (\and) true` | `Semi.Group.T (\and)` and `forall x : Bool, true \and x = x /\ x \and true = x` | The two fields of `Monoid`. |
+| `Commutative (\and)` | `forall x y : Bool, x \and y = y \and x` | `Commutative` has one field. |
 | `Three A B C`, with <code>Inductive Three (A : Prop) (B : Prop) (C : Prop) : Prop := &#124; introduction : A -> B -> C -> Three A B C.</code> | `A`, `B` and `C` | The three arguments of `introduction`. A type of your own with one constructor is split in the same way. |
 | `Nat \Product Bool` | `Nat` and `Bool` | The two arguments of the constructor of a pair. Each goal asks for a value. |
 | `A /\ B /\ C` | `A` and `B /\ C` | The line splits the first `/\` only. |
@@ -151,4 +151,4 @@ The header of [`theories/Tactic/DIVIDE_ET_IMPERA.v`](../../theories/Tactic/DIVID
 
 ---
 
-*Last revision: 2026-12-08*
+*Last revision: 2026-12-09*

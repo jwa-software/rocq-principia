@@ -641,10 +641,10 @@ Fixpoint trial (n : Fast) (lo : Fast) (w : Nat.Fast) : Bool :=
               | + _ => false
               end
           end
-      | (w' :: 0)%nat_fast => Bool.or (trial n lo w') (trial n (lo + (+ w')) w')
+      | (w' :: 0)%nat_fast => (trial n lo w') \or (trial n (lo + (+ w')) w')
       | (w' :: 1)%nat_fast =>
-          Bool.or (trial n lo w')
-            (Bool.or (trial n (lo + (+ w')) w')
+          (trial n lo w') \or
+            ((trial n (lo + (+ w')) w') \or
               match less_than n ((lo + (+ (w' :: 0)%nat_fast)) * (lo + (+ (w' :: 0)%nat_fast))) with
               | true  => false
               | false =>
@@ -681,7 +681,7 @@ Definition prime := fun (n : Fast) .
   match n with
   | 0                => false
   | + Nat.Fast.Unity => false
-  | + p              => Bool.not (trial n (+ 10%nat_fast) p)
+  | + p              => \not (trial n (+ 10%nat_fast) p)
   end.
 
 End test. (* Nat0.Fast.test *)
@@ -2070,8 +2070,8 @@ Qed.
 (* Nat0.Fast.Law.conversion.every_operation *)
 Local Lemma every_operation
   : forall (op : Bool -> Bool -> Bool) (keep : Bool) (f : Fast -> Fast -> Fast),
-      (forall (c : Bool), op false c = Bool.and keep c) ->
-      (forall (b : Bool), op b false = Bool.and keep b) ->
+      (forall (c : Bool), op false c = keep \and c) ->
+      (forall (b : Bool), op b false = keep \and b) ->
       (forall (n : Fast),
         convert.into.nat0 (f 0 n) = Nat0.combine.bitwise.rest keep (convert.into.nat0 n)) ->
       (forall (m : Fast),
@@ -2161,7 +2161,7 @@ Proof.
       match &c with | | end; quod idem est.
   }
   let proof facto
-    := every_operation Bool.and false Fast.and (fun (c : Bool) . Identity.reflexivity _) &right
+    := every_operation (\and) false Fast.and (fun (c : Bool) . Identity.reflexivity _) &right
         &former &latter &appended.
   ipso facto.
 Qed.
@@ -2195,7 +2195,7 @@ Proof.
       match &c with | | end; quod idem est.
   }
   let proof facto
-    := every_operation Bool.or true Fast.or (fun (c : Bool) . Identity.reflexivity _) &right
+    := every_operation (\or) true Fast.or (fun (c : Bool) . Identity.reflexivity _) &right
         &former &latter &appended.
   ipso facto.
 Qed.
@@ -2229,7 +2229,7 @@ Proof.
       match &c with | | end; quod idem est.
   }
   let proof facto
-    := every_operation Bool.xor true Fast.xor (fun (c : Bool) . Identity.reflexivity _) &right
+    := every_operation (\xor) true Fast.xor (fun (c : Bool) . Identity.reflexivity _) &right
         &former &latter &appended.
   ipso facto.
 Qed.
@@ -2601,7 +2601,7 @@ Proof.
         : trial &n (+ &q) (&w' :: 0)%nat_fast
           = match less_than &n ((+ &q) * (+ &q)) with
             | true  => false
-            | false => Bool.or (trial &n (+ &q) &w') (trial &n (+ (&q + &w')%nat_fast) &w')
+            | false => (trial &n (+ &q) &w') \or (trial &n (+ (&q + &w')%nat_fast) &w')
             end.
       {
         quod idem est.
@@ -2613,7 +2613,7 @@ Proof.
         (Nat0.Law.addition.associativity
           (convert.into.nat0 (+ &q)) (convert.into.nat0 (+ &w')) (convert.into.nat0 (+ &w')))
         in &second.
-      match (&guard &q (Bool.or (trial &n (+ &q) &w') (trial &n (+ (&q + &w')%nat_fast) &w')))
+      match (&guard &q ((trial &n (+ &q) &w') \or (trial &n (+ (&q + &w')%nat_fast) &w')))
       with
       | failed | passed
       end.
@@ -2641,7 +2641,7 @@ Proof.
             intro h.
             quod idem est.
         *
-          simpl Bool.or in |- *.
+          simpl (\or) in |- *.
           divide et impera.
           --
             intro t.
@@ -2664,8 +2664,8 @@ Proof.
           = match less_than &n ((+ &q) * (+ &q)) with
             | true  => false
             | false =>
-                Bool.or (trial &n (+ &q) &w')
-                  (Bool.or (trial &n (+ (&q + &w')%nat_fast) &w')
+                (trial &n (+ &q) &w') \or
+                  ((trial &n (+ (&q + &w')%nat_fast) &w') \or
                     (trial &n (+ (&q + (&w' :: 0))%nat_fast) Nat.Fast.Unity))
             end.
       {
@@ -2686,8 +2686,8 @@ Proof.
           (convert.into.nat0 (+ Nat.Fast.Unity)))
         in &third.
       match (&guard &q
-              (Bool.or (trial &n (+ &q) &w')
-                (Bool.or (trial &n (+ (&q + &w')%nat_fast) &w')
+              ((trial &n (+ &q) &w') \or
+                ((trial &n (+ (&q + &w')%nat_fast) &w') \or
                   (trial &n (+ (&q + (&w' :: 0))%nat_fast) Nat.Fast.Unity))))
       with
       | failed | passed
@@ -2726,7 +2726,7 @@ Proof.
             intro h.
             quod idem est.
         *
-          simpl Bool.or in |- *.
+          simpl (\or) in |- *.
           match (trial &n (+ (&q + &w')%nat_fast) &w') with | | end |- b.
           --
             divide et impera.
@@ -2781,7 +2781,7 @@ Proof.
   match &n with | | p end; try? [quod idem est].
   lemma decision
     : (Nat0.Positive Nat.One < convert.into.nat0 (+ &p))%n0 ->
-      Bool.not (trial (+ &p) (+ 10%nat_fast) &p)
+      \not (trial (+ &p) (+ 10%nat_fast) &p)
       = Nat0.test.prime (convert.into.nat0 (+ &p)).
   {
     intro above.
@@ -2874,7 +2874,7 @@ Proof.
           ex &hit quodlibet.
       }
       modus aequans (Nat0.Law.primality.reflection _), &prime |- e.
-      lemma truth : Bool.not false = true.
+      lemma truth : \not false = true.
       {
         quod idem est.
       }
@@ -2887,7 +2887,7 @@ Proof.
   -
     lemma unfolding
       : test.prime (+ (&p' :: 0)%nat_fast)
-        = Bool.not (trial (+ (&p' :: 0)%nat_fast) (+ 10%nat_fast) (&p' :: 0)%nat_fast).
+        = \not (trial (+ (&p' :: 0)%nat_fast) (+ 10%nat_fast) (&p' :: 0)%nat_fast).
     {
       quod idem est.
     }
@@ -2903,7 +2903,7 @@ Proof.
   -
     lemma unfolding
       : test.prime (+ (&p' :: 1)%nat_fast)
-        = Bool.not (trial (+ (&p' :: 1)%nat_fast) (+ 10%nat_fast) (&p' :: 1)%nat_fast).
+        = \not (trial (+ (&p' :: 1)%nat_fast) (+ 10%nat_fast) (&p' :: 1)%nat_fast).
     {
       quod idem est.
     }

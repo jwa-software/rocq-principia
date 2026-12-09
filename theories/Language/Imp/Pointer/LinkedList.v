@@ -394,8 +394,7 @@ Proof.
   lemma z : Imp.Arithmetic.evaluate (Imp.Arithmetic.Location &i) &s = 0%z.
   {
     lemma b'
-      : Bool.not
-          (Comparable.equal_to (Imp.Arithmetic.evaluate (Imp.Arithmetic.Location &i) &s) 0%z)
+      : \not (Comparable.equal_to (Imp.Arithmetic.evaluate (Imp.Arithmetic.Location &i) &s) 0%z)
         = false.
     {
       ipso &b.
@@ -452,8 +451,7 @@ Proof.
   lemma nz : ~ (Imp.Arithmetic.evaluate (Imp.Arithmetic.Location &i) &s = 0%z).
   {
     lemma b'
-      : Bool.not
-          (Comparable.equal_to (Imp.Arithmetic.evaluate (Imp.Arithmetic.Location &i) &s) 0%z)
+      : \not (Comparable.equal_to (Imp.Arithmetic.evaluate (Imp.Arithmetic.Location &i) &s) 0%z)
         = true.
     {
       ipso &b.

@@ -155,7 +155,7 @@ Example coding_text_all_delivers_ascii_whitespace_specification
   := Ascii.Law.classification.whitespace.specification.
 
 Example coding_text_all_delivers_ascii_exclusion
-  : forall (c : Ascii), Bool.and (Ascii.test.en.upper c) (Ascii.test.en.lower c) = false
+  : forall (c : Ascii), (Ascii.test.en.upper c) \and (Ascii.test.en.lower c) = false
   := Ascii.Law.classification.exclusion.
 
 Example coding_text_all_delivers_ascii_casing_en_upper_invariance
@@ -819,7 +819,7 @@ Example coding_text_all_delivers_utf8_whitespace_specification
   := Utf8.Law.classification.whitespace.specification.
 
 Example coding_text_all_delivers_utf8_exclusion
-  : forall (c : Utf8), Bool.and (Utf8.test.en.upper c) (Utf8.test.en.lower c) = false
+  : forall (c : Utf8), (Utf8.test.en.upper c) \and (Utf8.test.en.lower c) = false
   := Utf8.Law.classification.exclusion.
 
 Example coding_text_all_delivers_utf8_ascii_classification_upper

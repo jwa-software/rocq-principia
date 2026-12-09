@@ -152,7 +152,7 @@ Qed.
 
 `flip` is an operation of `Switch`. `Bool.not` is an operation of `Bool`: it exchanges `false` and `true`. The two do the same thing, each in its own type. The table shows it for the two values of `Switch`:
 
-| `s` | `flip s` | `into (flip s)` | `into s` | `Bool.not (into s)` |
+| `s` | `flip s` | `into (flip s)` | `into s` | `\not (into s)` |
 |:---|:---|:---|:---|:---|
 | `Off` | `On` | `true` | `false` | `true` |
 | `On` | `Off` | `false` | `true` | `false` |
@@ -160,20 +160,20 @@ Qed.
 The third column is "flip, then convert". The fifth column is "convert, then negate". They are equal in each row. The law states this equation:
 
 ```
-Theorem flipping : forall (s : Switch), into (flip s) = Bool.not (into s).
+Theorem flipping : forall (s : Switch), into (flip s) = \not (into s).
 Proof.
   intros s.
   match &s with | | end; quod idem est.
 Qed.
 ```
 
-The tactic does not find that `Bool.not` is the operation for `flip`. You find it, and you prove the law. The tactic reads the law: where it sees the left side, `into (flip ...)`, it writes the right side, `Bool.not (into ...)`.
+The tactic does not find that `Bool.not` is the operation for `flip`. You find it, and you prove the law. The tactic reads the law: where it sees the left side, `into (flip ...)`, it writes the right side, `\not (into ...)`.
 
 A law has one of two shapes:
 
 | For | Shape | Example |
 |:---|:---|:---|
-| An operation | `into (f x) = g (into x)` | `into (flip s) = Bool.not (into s)` |
+| An operation | `into (f x) = g (into x)` | `into (flip s) = \not (into s)` |
 | A relation | `R x y <-> R' (into x) (into y)` | `Nat.Fast.Law.conversion.order`: `LessThan a b <-> Nat.LessThan (convert.into.nat a) (convert.into.nat b)` |
 
 ### Step 4: the two lines that register
@@ -217,7 +217,7 @@ After `mutatis mutandis in |- *.`:
 ```
   s : Switch
   ============================
-  Bool.not (Bool.not (into s)) = into s
+  \not \not into s = into s
 ```
 
 The new goal follows from the old goal in three steps, one for each use of a registered law:
@@ -226,8 +226,8 @@ The new goal follows from the old goal in three steps, one for each use of a reg
 |:---|:---|:---|
 | | `flip (flip s) = s` | |
 | 1 | `into (flip (flip s)) = into s` | The injectivity law. |
-| 2 | `Bool.not (into (flip s)) = into s` | `flipping (flip s)` |
-| 3 | `Bool.not (Bool.not (into s)) = into s` | `flipping s` |
+| 2 | `\not (into (flip s)) = into s` | `flipping (flip s)` |
+| 3 | `\not (\not (into s)) = into s` | `flipping s` |
 
 `into s` stays, because `s` is a variable. A law of `Bool` proves the last goal: `ipso (Bool.Law.NOT.involution (into &s)).`
 
@@ -237,13 +237,13 @@ What each step of the registration gives:
 |:---|:---|
 | Nothing | Error: `mutatis mutandis: the goal has nothing to move` |
 | The conversion only | `into (flip (flip s)) = into s`. The tactic has no law for `flip`, so the conversion stays on `flip (flip s)`. |
-| The conversion and `flipping` | `Bool.not (Bool.not (into s)) = into s` |
+| The conversion and `flipping` | `\not (\not (into s)) = into s` |
 
 The conversion is computed on a constructor. With `e : flip s = On` and the goal `s = Off`, `mutatis mutandis in &e |- *.` gives:
 
 ```
   s : Switch
-  e : Bool.not (into s) = true
+  e : \not into s = true
   ============================
   into s = false
 ```

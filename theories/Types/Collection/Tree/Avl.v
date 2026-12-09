@@ -154,9 +154,8 @@ Fixpoint measured {A : Type} (t : Avl A) : Bool :=
   match t with
   | Tree.Avl.Leaf         => true
   | Tree.Avl.Node l _ r h =>
-      Bool.and
-        (Comparable.equal_to h (++ (Ordered.max (height l) (height r))))
-        (Bool.and (measured l) (measured r))
+      (Comparable.equal_to h (++ (Ordered.max (height l) (height r)))) \and
+        ((measured l) \and (measured r))
   end.
 
 (* The test that a tree is [Balanced], answered as a [Bool]. *)
@@ -166,11 +165,9 @@ Fixpoint balanced {A : Type} (t : Avl A) : Bool :=
   match t with
   | Tree.Avl.Leaf         => true
   | Tree.Avl.Node l _ r _ =>
-      Bool.and
-        (Bool.or
-          (Comparable.equal_to (height l) (height r))
-          (Bool.or (Comparable.equal_to (height l) (++ (height r))) (Comparable.equal_to (height r) (++ (height l)))))
-        (Bool.and (balanced l) (balanced r))
+      ((Comparable.equal_to (height l) (height r)) \or
+          ((Comparable.equal_to (height l) (++ (height r))) \or (Comparable.equal_to (height r) (++ (height l))))) \and
+        ((balanced l) \and (balanced r))
   end.
 
 (* The test that a tree is ordered, read on the tree without its heights. *)
@@ -191,7 +188,7 @@ Definition ordered
  *)
 Definition valid
   := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered.Ordered lt} (t : Avl A) .
-  Bool.and (test.measured t) (Bool.and (test.balanced t) (test.ordered t)).
+  (test.measured t) \and ((test.balanced t) \and (test.ordered t)).
 
 (* [Ordered.compare a b] picks one subtree at each node, so the search follows one path
  * from the root down. Its answer is the tree's membership only where the
@@ -656,10 +653,8 @@ Proof.
   - simpl in |- *.
     lemma rel
       : Assert
-          (Bool.or
-            (Comparable.equal_to (height &l) (height &r))
-            (Bool.or
-              (Comparable.equal_to (height &l) (++ (height &r)))
+          ((Comparable.equal_to (height &l) (height &r)) \or
+            ((Comparable.equal_to (height &l) (++ (height &r))) \or
               (Comparable.equal_to (height &r) (++ (height &l)))))
         <-> height &l = height &r
           \/ height &l = ++ (height &r)
@@ -668,8 +663,7 @@ Proof.
       let proof d1
         := Assert.Law.disjunction
             (Comparable.equal_to (height &l) (height &r))
-            (Bool.or
-              (Comparable.equal_to (height &l) (++ (height &r)))
+            ((Comparable.equal_to (height &l) (++ (height &r))) \or
               (Comparable.equal_to (height &r) (++ (height &l)))).
       let proof d2
         := Assert.Law.disjunction
@@ -5455,15 +5449,14 @@ Proof.
     let proof part2 := &ta \conj &test3.
     modus aequans
       (Bool.Law.AND.truth.specification
-        (Comparable.equal_to &a &a) (Bool.and (equal_to Comparable.equal_to &r &r) (Comparable.equal_to &h &h))),
+        (Comparable.equal_to &a &a) ((equal_to Comparable.equal_to &r &r) \and (Comparable.equal_to &h &h))),
       &part2 |- test2.
     let proof part1 := &IHl \conj &test2.
     modus aequans
       (Bool.Law.AND.truth.specification
         (equal_to Comparable.equal_to &l &l)
-        (Bool.and
-          (Comparable.equal_to &a &a)
-          (Bool.and (equal_to Comparable.equal_to &r &r) (Comparable.equal_to &h &h)))),
+        ((Comparable.equal_to &a &a) \and
+          ((equal_to Comparable.equal_to &r &r) \and (Comparable.equal_to &h &h)))),
       &part1 |- whole.
     ipso &whole.
 Qed.

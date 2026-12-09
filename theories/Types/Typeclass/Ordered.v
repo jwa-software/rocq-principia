@@ -61,7 +61,7 @@ Definition compare
 (* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}, Ordered lt -> A -> A -> Bool] *)
 Definition less_than_or_equal_to
   := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (m : A) (n : A) .
-  Bool.not (Ordered.less_than n m).
+  \not (Ordered.less_than n m).
 
 (* Ordered.greater_than *)
 (* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}, Ordered lt -> A -> A -> Bool] *)
@@ -350,7 +350,7 @@ Theorem complement
       {lt : A -> A -> Prop}
       {O : Ordered lt}
       (m : A) (n : A),
-    Ordered.less_than m n = Bool.not (less_than_or_equal_to n m).
+    Ordered.less_than m n = \not (less_than_or_equal_to n m).
 Proof.
   intros A E lt O m n.
   simpl less_than_or_equal_to in |- *.

@@ -595,7 +595,7 @@ Module conversion. (* Kleene3.Strong.Law.conversion *)
 (* Kleene3.Strong.Law.conversion.conjunction *)
 Theorem conjunction
   : forall (b1 : Bool) (b2 : Bool),
-      Kleene3.convert.from.bool (Bool.and b1 b2)
+      Kleene3.convert.from.bool (b1 \and b2)
       = Kleene3.convert.from.bool b1 && Kleene3.convert.from.bool b2.
 Proof.
   intros b1 b2.
@@ -605,7 +605,7 @@ Qed.
 (* Kleene3.Strong.Law.conversion.disjunction *)
 Theorem disjunction
   : forall (b1 : Bool) (b2 : Bool),
-      Kleene3.convert.from.bool (Bool.or b1 b2)
+      Kleene3.convert.from.bool (b1 \or b2)
       = Kleene3.convert.from.bool b1 || Kleene3.convert.from.bool b2.
 Proof.
   intros b1 b2.
@@ -615,7 +615,7 @@ Qed.
 (* Kleene3.Strong.Law.conversion.implication *)
 Theorem implication
   : forall (b1 : Bool) (b2 : Bool),
-      Kleene3.convert.from.bool (Bool.or (Bool.not b1) b2)
+      Kleene3.convert.from.bool ((\not b1) \or b2)
       = implies (Kleene3.convert.from.bool b1) (Kleene3.convert.from.bool b2).
 Proof.
   intros b1 b2.
@@ -632,7 +632,7 @@ Module truth. (* Kleene3.Strong.Law.testing.truth *)
 (* Kleene3.Strong.Law.testing.truth.conjunction *)
 Theorem conjunction
   : forall (v1 : Kleene3) (v2 : Kleene3),
-      Kleene3.test.true (v1 && v2) = Bool.and (Kleene3.test.true v1) (Kleene3.test.true v2).
+      Kleene3.test.true (v1 && v2) = (Kleene3.test.true v1) \and (Kleene3.test.true v2).
 Proof.
   intros v1 v2.
   match &v1 with | true | unknown | false end;
@@ -643,7 +643,7 @@ Qed.
 (* Kleene3.Strong.Law.testing.truth.disjunction *)
 Theorem disjunction
   : forall (v1 : Kleene3) (v2 : Kleene3),
-      Kleene3.test.true (v1 || v2) = Bool.or (Kleene3.test.true v1) (Kleene3.test.true v2).
+      Kleene3.test.true (v1 || v2) = (Kleene3.test.true v1) \or (Kleene3.test.true v2).
 Proof.
   intros v1 v2.
   match &v1 with | true | unknown | false end;
@@ -659,7 +659,7 @@ Module falsity. (* Kleene3.Strong.Law.testing.falsity *)
 Theorem conjunction
   : forall (v1 : Kleene3) (v2 : Kleene3),
       Kleene3.test.not.false (v1 && v2)
-      = Bool.and (Kleene3.test.not.false v1) (Kleene3.test.not.false v2).
+      = (Kleene3.test.not.false v1) \and (Kleene3.test.not.false v2).
 Proof.
   intros v1 v2.
   match &v1 with | true | unknown | false end;
@@ -671,7 +671,7 @@ Qed.
 Theorem disjunction
   : forall (v1 : Kleene3) (v2 : Kleene3),
       Kleene3.test.not.false (v1 || v2)
-      = Bool.or (Kleene3.test.not.false v1) (Kleene3.test.not.false v2).
+      = (Kleene3.test.not.false v1) \or (Kleene3.test.not.false v2).
 Proof.
   intros v1 v2.
   match &v1 with | true | unknown | false end;
@@ -859,14 +859,14 @@ End De. (* Kleene3.Strong.Law.all.De *)
 (* Kleene3.Strong.Law.all.conversion *)
 Theorem conversion
   : forall (l : List Bool),
-      Kleene3.convert.from.bool (List.summation Bool.and Bool.true (fun (b : Bool) . b) l)
+      Kleene3.convert.from.bool (List.summation (\and) Bool.true (fun (b : Bool) . b) l)
       = all (List.map Kleene3.convert.from.bool l).
 Proof.
   intros l.
   match &l with | Nil | Cons b (l' by IH) end per List.induction.
   - quod idem est.
   - let proof c
-      := conversion.conjunction &b (List.summation Bool.and Bool.true (fun (b : Bool) . b) &l').
+      := conversion.conjunction &b (List.summation (\and) Bool.true (fun (b : Bool) . b) &l').
     leibniz &IH in &c.
     ipso &c.
 Qed.
@@ -984,14 +984,14 @@ End De. (* Kleene3.Strong.Law.any.De *)
 (* Kleene3.Strong.Law.any.conversion *)
 Theorem conversion
   : forall (l : List Bool),
-      Kleene3.convert.from.bool (List.summation Bool.or Bool.false (fun (b : Bool) . b) l)
+      Kleene3.convert.from.bool (List.summation (\or) Bool.false (fun (b : Bool) . b) l)
       = any (List.map Kleene3.convert.from.bool l).
 Proof.
   intros l.
   match &l with | Nil | Cons b (l' by IH) end per List.induction.
   - quod idem est.
   - let proof c
-      := conversion.disjunction &b (List.summation Bool.or Bool.false (fun (b : Bool) . b) &l').
+      := conversion.disjunction &b (List.summation (\or) Bool.false (fun (b : Bool) . b) &l').
     leibniz &IH in &c.
     ipso &c.
 Qed.

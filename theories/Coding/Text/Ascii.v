@@ -175,9 +175,8 @@ Module test. (* Ascii.test *)
 (* Ascii.test.digit *)
 (* [Ascii -> Bool] *)
 Definition digit := fun (c : Ascii) .
-  Bool.and
-    (Bool.not (less_than c (convert.from.byte 0x30%byte)))
-    (Bool.not (less_than (convert.from.byte 0x39%byte) c)).
+  (\not (less_than c (convert.from.byte 0x30%byte))) \and
+    (\not (less_than (convert.from.byte 0x39%byte) c)).
 
 (* The letters of the English alphabet, [A] to [Z] in either case; other
  * alphabets have letters of their own.
@@ -188,22 +187,20 @@ Module en. (* Ascii.test.en *)
 (* Ascii.test.en.upper *)
 (* [Ascii -> Bool] *)
 Definition upper := fun (c : Ascii) .
-  Bool.and
-    (Bool.not (less_than c (convert.from.byte 0x41%byte)))
-    (Bool.not (less_than (convert.from.byte 0x5a%byte) c)).
+  (\not (less_than c (convert.from.byte 0x41%byte))) \and
+    (\not (less_than (convert.from.byte 0x5a%byte) c)).
 
 (* The lower case letters [a] to [z], codes 0x61 to 0x7a. *)
 (* Ascii.test.en.lower *)
 (* [Ascii -> Bool] *)
 Definition lower := fun (c : Ascii) .
-  Bool.and
-    (Bool.not (less_than c (convert.from.byte 0x61%byte)))
-    (Bool.not (less_than (convert.from.byte 0x7a%byte) c)).
+  (\not (less_than c (convert.from.byte 0x61%byte))) \and
+    (\not (less_than (convert.from.byte 0x7a%byte) c)).
 
 (* The ASCII letters of either case; a Latin-1 letter is none of them. *)
 (* Ascii.test.en.letter *)
 (* [Ascii -> Bool] *)
-Definition letter := fun (c : Ascii) . Bool.or (test.en.upper c) (test.en.lower c).
+Definition letter := fun (c : Ascii) . (test.en.upper c) \or (test.en.lower c).
 
 End en. (* Ascii.test.en *)
 
@@ -213,11 +210,9 @@ End en. (* Ascii.test.en *)
 (* Ascii.test.whitespace *)
 (* [Ascii -> Bool] *)
 Definition whitespace := fun (c : Ascii) .
-  Bool.or
-    (equal_to c (convert.from.byte 0x20%byte))
-    (Bool.and
-      (Bool.not (less_than c (convert.from.byte 0x09%byte)))
-      (Bool.not (less_than (convert.from.byte 0x0d%byte) c))).
+  (equal_to c (convert.from.byte 0x20%byte)) \or
+    ((\not (less_than c (convert.from.byte 0x09%byte))) \and
+      (\not (less_than (convert.from.byte 0x0d%byte) c))).
 
 End test. (* Ascii.test *)
 
@@ -429,12 +424,12 @@ Module range. (* Ascii.Law.classification.range *)
 (* Ascii.Law.classification.range.specification *)
 Lemma specification
   : forall (low : Ascii) (high : Ascii) (c : Ascii),
-      Bool.and (Ordered.less_than_or_equal_to low c) (Ordered.less_than_or_equal_to c high) = true
+      (Ordered.less_than_or_equal_to low c) \and (Ordered.less_than_or_equal_to c high) = true
       <-> low <= c /\ c <= high.
 Proof.
   intros low high c.
   let proof h := Ordered.Law.order.reflection (lt := LessThan) &c &high.
-  simpl Bool.and in |- *.
+  simpl (\and) in |- *.
   match (Ordered.less_than_or_equal_to &low &c) with | | end |- el.
   - let proof l := Ordered.Law.order.reflection (lt := LessThan) &low &c.
     divide et impera.
@@ -507,7 +502,7 @@ Theorem specification
 Proof.
   intros c.
   simpl test.en.letter in |- *.
-  simpl Bool.or in |- *.
+  simpl (\or) in |- *.
   match (test.en.upper &c) with | | end.
   - divide et impera.
     + intro e.
@@ -537,7 +532,7 @@ Proof.
   let proof r
     := classification.range.specification (convert.from.byte 0x09%byte) (convert.from.byte 0x0d%byte) &c.
   simpl test.whitespace in |- *.
-  simpl Bool.or in |- *.
+  simpl (\or) in |- *.
   match (equal_to &c (convert.from.byte 0x20%byte)) with | | end |- e.
   - let proof s
       := equality.reflection &c (convert.from.byte 0x20%byte).
@@ -563,7 +558,7 @@ End whitespace. (* Ascii.Law.classification.whitespace *)
 
 (* No character is both upper and lower case. *)
 (* Ascii.Law.classification.exclusion *)
-Theorem exclusion : forall (c : Ascii), Bool.and (test.en.upper c) (test.en.lower c) = false.
+Theorem exclusion : forall (c : Ascii), (test.en.upper c) \and (test.en.lower c) = false.
 Proof.
   intros c.
   match &c with | introduction b end.

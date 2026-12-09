@@ -159,7 +159,7 @@ Fixpoint Any {A : Type} (P : A -> Prop) (t : Binary A) : Prop :=
 Fixpoint all {A : Type} (p : A -> Bool) (t : Binary A) : Bool :=
   match t with
   | Leaf       => true
-  | Node l a r => Bool.and (all p l) (Bool.and (p a) (all p r))
+  | Node l a r => (all p l) \and ((p a) \and (all p r))
   end.
 
 (* The same shape, and [tester] passes the two elements at each node.
@@ -668,7 +668,7 @@ Proof.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
   - simpl in |- *.
     ipso (Biconditional.Law.reflexivity _).
-  - let proof c1 := Assert.Law.conjunction (all &p &l) (Bool.and (&p &a) (all &p &r)).
+  - let proof c1 := Assert.Law.conjunction (all &p &l) ((&p &a) \and (all &p &r)).
     let proof c2 := Assert.Law.conjunction (&p &a) (all &p &r).
     divide et impera.
     + intro h.
@@ -805,7 +805,7 @@ Proof.
     modus aequans
       (Bool.Law.AND.truth.specification
         (equal_to Comparable.equal_to &l &l)
-        (Bool.and (Comparable.equal_to &a &a) (equal_to Comparable.equal_to &r &r))),
+        ((Comparable.equal_to &a &a) \and (equal_to Comparable.equal_to &r &r))),
       &both_parts |- whole.
     ipso &whole.
 Qed.

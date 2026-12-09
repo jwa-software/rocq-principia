@@ -202,7 +202,7 @@ Definition member
 Definition included
   := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (s : Sorted A)
       (t : Sorted A) .
-  fold (fun (b : Bool) (a : A) . Bool.and b (test.member a t)) true s.
+  fold (fun (b : Bool) (a : A) . b \and (test.member a t)) true s.
 
 (* Whether two sets hold the same elements: each is included in the other. *)
 (* Menge.Sorted.test.equivalent *)
@@ -212,7 +212,7 @@ Definition included
 Definition equivalent
   := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (s : Sorted A)
       (t : Sorted A) .
-  Bool.and (test.included s t) (test.included t s).
+  (test.included s t) \and (test.included t s).
 
 End test. (* Menge.Sorted.test *)
 
@@ -321,7 +321,7 @@ Notation "s \intersection t" := (Menge.Sorted.intersection s t)
 Definition difference
   := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (s : Sorted A)
       (t : Sorted A) .
-  filter (fun (a : A) . Bool.not (test.member a t)) s.
+  filter (fun (a : A) . \not (test.member a t)) s.
 
 Notation "s -- t" := (Menge.Sorted.difference s t)
   (at level 50, left associativity)
@@ -1584,7 +1584,7 @@ Theorem membership
       test.member b (difference s t) = true <-> test.member b s = true /\ test.member b t = false.
 Proof.
   intros A E lt O b s t.
-  let proof f := filtering.membership (fun (a : &A) . Bool.not (test.member a &t)) &b &s.
+  let proof f := filtering.membership (fun (a : &A) . \not (test.member a &t)) &b &s.
   match (test.member &b &t) with | | end |- c.
   - divide et impera.
     + intro h.
@@ -1602,7 +1602,7 @@ Proof.
       ipso (&cs \conj (refl Bool.false)).
     + intro h.
       match &h with | cs e end.
-      lemma n : Bool.not (test.member &b &t) = true.
+      lemma n : \not (test.member &b &t) = true.
       {
         leibniz &c in |- *.
         quod idem est.
@@ -1649,7 +1649,7 @@ Theorem reflection
       test.included s t = true <-> (forall (x : A), test.member x s = true -> test.member x t = true).
 Proof.
   intros A E lt O s t.
-  let all := fun (b : Bool) (a : &A) . Bool.and b (test.member a &t).
+  let all := fun (b : Bool) (a : &A) . b \and (test.member a &t).
   lemma general
     : forall (k : List &A) (b0 : Bool),
         List.fold.left &all b0 k = true

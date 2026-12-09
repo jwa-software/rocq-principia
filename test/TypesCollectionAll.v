@@ -2993,14 +2993,14 @@ Example types_collection_all_delivers_map_sorted_values_length
 
 Example types_collection_all_computes_map_sorted_map
   : Map.Sorted.find 2%n0
-      (Map.Sorted.map Bool.not
+      (Map.Sorted.map (fun (b : Bool) . \not b)
         (Map.Sorted.insert 2%n0 false
           (Map.Sorted.insert 3%n0 true
             (Map.Sorted.insert 1%n0 true
               (Map.Sorted.insert 2%n0 true (Map.Sorted.empty))))))
     = Some true
     /\ Map.Sorted.values
-        (Map.Sorted.map Bool.not
+        (Map.Sorted.map (fun (b : Bool) . \not b)
           (Map.Sorted.insert 2%n0 false
             (Map.Sorted.insert 3%n0 true
               (Map.Sorted.insert 1%n0 true
@@ -3466,7 +3466,7 @@ Example types_collection_all_computes_map_sorted_lookups
 
 Example types_collection_all_computes_map_sorted_union
   : Map.Sorted.convert.into.list
-      (Map.Sorted.union Bool.and
+      (Map.Sorted.union (\and)
         (Map.Sorted.convert.from.list
           ((1%n0 \product true) :: (2%n0 \product true) :: [])%list)
         (Map.Sorted.convert.from.list
@@ -3848,7 +3848,7 @@ Example types_collection_all_delivers_map_sorted_annotated_sum_splitting
           (Map.Sorted.Annotated.sum Nat0.add Nat0.Zero
             (Map.Sorted.Annotated.scale Nat0.mul
               (fun (k : Nat0) .
-                Support.iverson Nat0.Zero (Nat0.Positive Nat.One) (Bool.not (p k)))
+                Support.iverson Nat0.Zero (Nat0.Positive Nat.One) (\not (p k)))
               m))
   := Map.Sorted.Annotated.Law.sum.splitting.
 

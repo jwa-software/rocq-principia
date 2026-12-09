@@ -21,7 +21,7 @@ Module Support. (* Support *)
 (* [forall {A : Type} {C : Comparable A}, A -> A -> Bool] *)
 Definition test := fun {A : Type} {C : Comparable A}
                     (zero : A) (x : A) .
-  Bool.not (Comparable.equal_to x zero).
+  \not (Comparable.equal_to x zero).
 
 (* [one] for [true] and [zero] for [false]: the Iverson bracket, read in a
  * semiring.
@@ -48,7 +48,7 @@ Module complement. (* Support.complement *)
 (* [forall {A : Type} {C : Comparable A}, A -> A -> A -> A] *)
 Definition indicator := fun {A : Type} {C : Comparable A}
                           (zero : A) (one : A) (x : A) .
-  iverson zero one (Bool.not (test zero x)).
+  iverson zero one (\not (test zero x)).
 
 End complement. (* Support.complement *)
 
@@ -122,7 +122,7 @@ Theorem homomorphism
       {N : Semi.Ring.Conical add zero mul one} {D : Semi.Ring.Integral add zero mul one}
       {C : Comparable A},
       ~ (one = zero)
-      -> Semi.Ring.Homomorphism add zero mul one Bool.or false Bool.and true (test zero).
+      -> Semi.Ring.Homomorphism add zero mul one (\or) false (\and) true (test zero).
 Proof.
   intros A add zero mul one N D C h.
   divide et impera.

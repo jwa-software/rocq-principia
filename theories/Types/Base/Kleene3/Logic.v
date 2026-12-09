@@ -211,17 +211,17 @@ Module conversion. (* Kleene3.Logic.Law.conversion *)
 (* Kleene3.Logic.Law.conversion.conjunction *)
 Parameter conjunction
   : forall (b1 : Bool) (b2 : Bool),
-      Kleene3.convert.from.bool (Bool.and b1 b2)
+      Kleene3.convert.from.bool (b1 \and b2)
       = and (Kleene3.convert.from.bool b1) (Kleene3.convert.from.bool b2).
 (* Kleene3.Logic.Law.conversion.disjunction *)
 Parameter disjunction
   : forall (b1 : Bool) (b2 : Bool),
-      Kleene3.convert.from.bool (Bool.or b1 b2)
+      Kleene3.convert.from.bool (b1 \or b2)
       = or (Kleene3.convert.from.bool b1) (Kleene3.convert.from.bool b2).
 (* Kleene3.Logic.Law.conversion.implication *)
 Parameter implication
   : forall (b1 : Bool) (b2 : Bool),
-      Kleene3.convert.from.bool (Bool.or (Bool.not b1) b2)
+      Kleene3.convert.from.bool ((\not b1) \or b2)
       = implies (Kleene3.convert.from.bool b1) (Kleene3.convert.from.bool b2).
 
 End conversion. (* Kleene3.Logic.Law.conversion *)
@@ -233,7 +233,7 @@ Module truth. (* Kleene3.Logic.Law.testing.truth *)
 (* Kleene3.Logic.Law.testing.truth.conjunction *)
 Parameter conjunction
   : forall (v1 : Kleene3) (v2 : Kleene3),
-      Kleene3.test.true (and v1 v2) = Bool.and (Kleene3.test.true v1) (Kleene3.test.true v2).
+      Kleene3.test.true (and v1 v2) = (Kleene3.test.true v1) \and (Kleene3.test.true v2).
 
 End truth. (* Kleene3.Logic.Law.testing.truth *)
 
@@ -243,7 +243,7 @@ Module falsity. (* Kleene3.Logic.Law.testing.falsity *)
 Parameter disjunction
   : forall (v1 : Kleene3) (v2 : Kleene3),
       Kleene3.test.not.false (or v1 v2)
-      = Bool.or (Kleene3.test.not.false v1) (Kleene3.test.not.false v2).
+      = (Kleene3.test.not.false v1) \or (Kleene3.test.not.false v2).
 
 End falsity. (* Kleene3.Logic.Law.testing.falsity *)
 
@@ -304,7 +304,7 @@ End De. (* Kleene3.Logic.Law.all.De *)
 (* Kleene3.Logic.Law.all.conversion *)
 Parameter conversion
   : forall (l : List Bool),
-      Kleene3.convert.from.bool (List.summation Bool.and Bool.true (fun (b : Bool) . b) l)
+      Kleene3.convert.from.bool (List.summation (\and) Bool.true (fun (b : Bool) . b) l)
       = all (List.map Kleene3.convert.from.bool l).
 
 Module information. (* Kleene3.Logic.Law.all.information *)
@@ -352,7 +352,7 @@ End De. (* Kleene3.Logic.Law.any.De *)
 (* Kleene3.Logic.Law.any.conversion *)
 Parameter conversion
   : forall (l : List Bool),
-      Kleene3.convert.from.bool (List.summation Bool.or Bool.false (fun (b : Bool) . b) l)
+      Kleene3.convert.from.bool (List.summation (\or) Bool.false (fun (b : Bool) . b) l)
       = any (List.map Kleene3.convert.from.bool l).
 
 Module information. (* Kleene3.Logic.Law.any.information *)

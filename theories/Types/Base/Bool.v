@@ -33,7 +33,7 @@ Definition not := fun (b : Bool) .
   | false => true
   end.
 
-(* Bool.and *)
+(* (\and) *)
 (* [Bool -> Bool -> Bool] *)
 Definition and := fun (b1 : Bool) (b2 : Bool) .
   match b1 with
@@ -41,7 +41,7 @@ Definition and := fun (b1 : Bool) (b2 : Bool) .
   | false => false
   end.
 
-(* Bool.or *)
+(* (\or) *)
 (* [Bool -> Bool -> Bool] *)
 Definition or := fun (b1 : Bool) (b2 : Bool) .
   match b1 with
@@ -49,7 +49,7 @@ Definition or := fun (b1 : Bool) (b2 : Bool) .
   | false => b2
   end.
 
-(* Bool.xor *)
+(* (\xor) *)
 (* [Bool -> Bool -> Bool] *)
 Definition xor := fun (b1 : Bool) (b2 : Bool) .
   match b1 with
@@ -58,7 +58,7 @@ Definition xor := fun (b1 : Bool) (b2 : Bool) .
   end.
 
 (* [true] unless both are [true]. *)
-(* Bool.nand *)
+(* (\nand) *)
 (* [Bool -> Bool -> Bool] *)
 Definition nand := fun (b1 : Bool) (b2 : Bool) .
   match b1 with
@@ -67,7 +67,7 @@ Definition nand := fun (b1 : Bool) (b2 : Bool) .
   end.
 
 (* [true] when both are [false]. *)
-(* Bool.nor *)
+(* (\nor) *)
 (* [Bool -> Bool -> Bool] *)
 Definition nor := fun (b1 : Bool) (b2 : Bool) .
   match b1 with
@@ -76,7 +76,7 @@ Definition nor := fun (b1 : Bool) (b2 : Bool) .
   end.
 
 (* [true] when the two are the same. *)
-(* Bool.xnor *)
+(* (\xnor) *)
 (* [Bool -> Bool -> Bool] *)
 Definition xnor := fun (b1 : Bool) (b2 : Bool) .
   match b1 with
@@ -85,7 +85,7 @@ Definition xnor := fun (b1 : Bool) (b2 : Bool) .
   end.
 
 (* [false] only when [b1] is [true] and [b2] is [false]. *)
-(* Bool.implies *)
+(* (\implies) *)
 (* [Bool -> Bool -> Bool] *)
 Definition implies := fun (b1 : Bool) (b2 : Bool) .
   match b1 with
@@ -94,7 +94,7 @@ Definition implies := fun (b1 : Bool) (b2 : Bool) .
   end.
 
 (* [true] only when [b1] is [true] and [b2] is [false]. *)
-(* Bool.nimplies *)
+(* (\nimplies) *)
 (* [Bool -> Bool -> Bool] *)
 Definition nimplies := fun (b1 : Bool) (b2 : Bool) .
   match b1 with
@@ -106,25 +106,49 @@ Definition nimplies := fun (b1 : Bool) (b2 : Bool) .
  * Each takes only [Bool]s and binds as the symbol of the same operation does
  * on the other types: [\not] as [!], [\and] and [\nand] as [&&], [\xor] and
  * [\xnor] as [^^], [\or] and [\nor] as [||]; [\nimplies] and [\implies] stand
- * below [\or], as [-/>] and [->] stand below [\/].
+ * below [\or], as [-/>] and [->] stand below [\/]. Outside this file the
+ * operations are written only so.
  *)
-Notation "\not b" := (not b) (only parsing)
+
+(* A binary operation by itself, as a function: [(\and)] is [and]. Each is
+ * declared before its infix form, so that [and a b] prints as [a \and b] and
+ * a lone [and] as [(\and)]. [\not] has no such form, since [( \not )] reads as
+ * the start of [\not b]; [not] by itself is [fun (b : Bool) . \not b].
+ *)
+Notation "( \and )" := and
   : principia_type_scope.
-Notation "b1 \and b2" := (and b1 b2) (only parsing)
+Notation "( \or )" := or
   : principia_type_scope.
-Notation "b1 \or b2" := (or b1 b2) (only parsing)
+Notation "( \xor )" := xor
   : principia_type_scope.
-Notation "b1 \xor b2" := (xor b1 b2) (only parsing)
+Notation "( \nand )" := nand
   : principia_type_scope.
-Notation "b1 \nand b2" := (nand b1 b2) (only parsing)
+Notation "( \nor )" := nor
   : principia_type_scope.
-Notation "b1 \nor b2" := (nor b1 b2) (only parsing)
+Notation "( \xnor )" := xnor
   : principia_type_scope.
-Notation "b1 \xnor b2" := (xnor b1 b2) (only parsing)
+Notation "( \implies )" := implies
   : principia_type_scope.
-Notation "b1 \implies b2" := (implies b1 b2) (only parsing)
+Notation "( \nimplies )" := nimplies
   : principia_type_scope.
-Notation "b1 \nimplies b2" := (nimplies b1 b2) (only parsing)
+
+Notation "\not b" := (not b)
+  : principia_type_scope.
+Notation "b1 \and b2" := (and b1 b2)
+  : principia_type_scope.
+Notation "b1 \or b2" := (or b1 b2)
+  : principia_type_scope.
+Notation "b1 \xor b2" := (xor b1 b2)
+  : principia_type_scope.
+Notation "b1 \nand b2" := (nand b1 b2)
+  : principia_type_scope.
+Notation "b1 \nor b2" := (nor b1 b2)
+  : principia_type_scope.
+Notation "b1 \xnor b2" := (xnor b1 b2)
+  : principia_type_scope.
+Notation "b1 \implies b2" := (implies b1 b2)
+  : principia_type_scope.
+Notation "b1 \nimplies b2" := (nimplies b1 b2)
   : principia_type_scope.
 
 (* Bool.equal_to *)
@@ -679,55 +703,55 @@ Abbreviation false := Bool.false.
 Export (notations) Bool.
 
 Instance Bool_and_monoid
-  : Monoid Bool.and true :=
+  : Monoid (\and) true :=
   {| Monoid.semigroup      :=
       {| Semi.Group.associativity := {| Associative.associativity := Bool.Law.AND.associativity |} |}
    ; Monoid.identity       := Bool.Law.AND.identity |}.
 
 Instance Bool_or_monoid
-  : Monoid Bool.or false :=
+  : Monoid (\or) false :=
   {| Monoid.semigroup      :=
       {| Semi.Group.associativity := {| Associative.associativity := Bool.Law.OR.associativity |} |}
    ; Monoid.identity       := Bool.Law.OR.identity |}.
 
 Instance Bool_xor_monoid
-  : Monoid Bool.xor false :=
+  : Monoid (\xor) false :=
   {| Monoid.semigroup      :=
       {| Semi.Group.associativity := {| Associative.associativity := Bool.Law.XOR.associativity |} |}
    ; Monoid.identity       := Bool.Law.XOR.identity |}.
 
 Instance Bool_and_commutative
-  : Commutative Bool.and :=
+  : Commutative (\and) :=
   {| Commutative.commutativity := Bool.Law.AND.commutativity |}.
 
 Instance Bool_or_commutative
-  : Commutative Bool.or :=
+  : Commutative (\or) :=
   {| Commutative.commutativity := Bool.Law.OR.commutativity |}.
 
 Instance Bool_xor_commutative
-  : Commutative Bool.xor :=
+  : Commutative (\xor) :=
   {| Commutative.commutativity := Bool.Law.XOR.commutativity |}.
 
 Instance Bool_and_idempotent
-  : Idempotent Bool.and :=
+  : Idempotent (\and) :=
   {| Idempotent.idempotence := Bool.Law.AND.idempotence |}.
 
 Instance Bool_or_idempotent
-  : Idempotent Bool.or :=
+  : Idempotent (\or) :=
   {| Idempotent.idempotence := Bool.Law.OR.idempotence |}.
 
 Instance Bool_xor_group
-  : Group Bool.xor false (fun (b : Bool) . b) :=
+  : Group (\xor) false (fun (b : Bool) . b) :=
   {| Group.monoid  := Bool_xor_monoid
    ; Group.inverse := Bool.Law.XOR.inverse |}.
 
 Instance Bool_xor_abelian_group
-  : Group.Abelian Bool.xor false (fun (b : Bool) . b) :=
+  : Group.Abelian (\xor) false (fun (b : Bool) . b) :=
   {| Group.Abelian.group       := Bool_xor_group
    ; Group.Abelian.commutativity := Bool_xor_commutative |}.
 
 Instance Bool_ring
-  : Ring Bool.xor false (fun (b : Bool) . b) Bool.and true :=
+  : Ring (\xor) false (fun (b : Bool) . b) (\and) true :=
   {| Ring.abelian_group  := Bool_xor_abelian_group
    ; Ring.monoid         := Bool_and_monoid
    ; Ring.distributivity := {| Distributive.distributivity := Bool.Law.AND.distributivity.over.XOR |} |}.
@@ -736,7 +760,7 @@ Instance Bool_ring
  * product [and].
  *)
 Instance Bool_or_and_semiring
-  : Semi.Ring Bool.or false Bool.and true :=
+  : Semi.Ring (\or) false (\and) true :=
   {| Semi.Ring.abelian_monoid :=
       {| Monoid.Abelian.monoid      := Bool_or_monoid
        ; Monoid.Abelian.commutativity := Bool_or_commutative |}
@@ -746,56 +770,56 @@ Instance Bool_or_and_semiring
 
 (* [true] is its own inverse; [false], which has none, is sent to itself. *)
 Instance Bool_or_and_semifield
-  : Semi.Field Bool.or false Bool.and true (fun (b : Bool) . b) :=
+  : Semi.Field (\or) false (\and) true (fun (b : Bool) . b) :=
   {| Semi.Field.semiring      := Bool_or_and_semiring
    ; Semi.Field.commutativity := Bool_and_commutative
    ; Semi.Field.inversion     := Bool.Law.AND.inversion
    ; Semi.Field.nontriviality := Bool.Law.distinctness.backward |}.
 
 Instance Bool_or_and_conical_semiring
-  : Semi.Ring.Conical Bool.or false Bool.and true :=
+  : Semi.Ring.Conical (\or) false (\and) true :=
   {| Semi.Ring.Conical.semiring   := Bool_or_and_semiring
    ; Semi.Ring.Conical.conicality := Bool.Law.OR.conicality |}.
 
 Instance Bool_or_and_integral_semiring
-  : Semi.Ring.Integral Bool.or false Bool.and true :=
+  : Semi.Ring.Integral (\or) false (\and) true :=
   {| Semi.Ring.Integral.semiring    := Bool_or_and_semiring
    ; Semi.Ring.Integral.integrality := Bool.Law.AND.integrality |}.
 
 Instance Bool_or_and_idempotent_semiring
-  : Semi.Ring.Idempotent Bool.or false Bool.and true :=
+  : Semi.Ring.Idempotent (\or) false (\and) true :=
   {| Semi.Ring.Idempotent.semiring   := Bool_or_and_semiring
    ; Semi.Ring.Idempotent.idempotence := Bool_or_idempotent |}.
 
 Instance Bool_and_xor_distributive
-  : Distributive Bool.and Bool.xor :=
+  : Distributive (\and) (\xor) :=
   {| Distributive.distributivity := Bool.Law.AND.distributivity.over.XOR |}.
 
 Instance Bool_and_or_distributive
-  : Distributive Bool.and Bool.or :=
+  : Distributive (\and) (\or) :=
   {| Distributive.distributivity := Bool.Law.AND.distributivity.over.OR |}.
 
 (* Unlike the sum of a ring, [or] distributes over [and] too. *)
 Instance Bool_or_and_distributive
-  : Distributive Bool.or Bool.and :=
+  : Distributive (\or) (\and) :=
   {| Distributive.distributivity := Bool.Law.OR.distributivity.over.AND |}.
 
 (* De Morgan: [not] carries [and] and [true] to [or] and [false]. *)
 Instance Bool_not_and_or_homomorphism
-  : Monoid.Homomorphism Bool.and true Bool.or false Bool.not :=
+  : Monoid.Homomorphism (\and) true (\or) false Bool.not :=
   {| Monoid.Homomorphism.homomorphism :=
        {| Semi.Group.Homomorphism.preservation := Bool.Law.NOT.De.Morgan.AND |}
-   ; Monoid.Homomorphism.unitality := Identity.reflexivity false : Bool.not true = false |}.
+   ; Monoid.Homomorphism.unitality := Identity.reflexivity false : \not true = false |}.
 
 (* De Morgan: [not] carries [or] and [false] to [and] and [true]. *)
 Instance Bool_not_or_and_homomorphism
-  : Monoid.Homomorphism Bool.or false Bool.and true Bool.not :=
+  : Monoid.Homomorphism (\or) false (\and) true Bool.not :=
   {| Monoid.Homomorphism.homomorphism :=
        {| Semi.Group.Homomorphism.preservation := Bool.Law.NOT.De.Morgan.OR |}
-   ; Monoid.Homomorphism.unitality := Identity.reflexivity true : Bool.not false = true |}.
+   ; Monoid.Homomorphism.unitality := Identity.reflexivity true : \not false = true |}.
 
 #[export] Instance Bool_and_or_lattice
-  : Lattice Bool.LessThanOrEqualTo Bool.and Bool.or :=
+  : Lattice Bool.LessThanOrEqualTo (\and) (\or) :=
   {| Lattice.pre :=
       {| Order.Pre.reflexivity :=
           {| Reflexive.reflexivity := fun (b : Bool) (h : b = true) . h |}
@@ -810,7 +834,7 @@ Instance Bool_not_or_and_homomorphism
 
 (* [false] is below every value, and every value is below [true]. *)
 #[export] Instance Bool_and_or_bounded_lattice
-  : Lattice.Bounded Bool.LessThanOrEqualTo Bool.and Bool.or false true :=
+  : Lattice.Bounded Bool.LessThanOrEqualTo (\and) (\or) false true :=
   {| Lattice.Bounded.below :=
       {| Lattice.Bounded.Below.lattice := Bool_and_or_lattice
       ; Lattice.Bounded.Below.bottom :=
@@ -822,10 +846,10 @@ Instance Bool_not_or_and_homomorphism
           fun (b : Bool) (_ : b = true) . Identity.reflexivity true |} |}.
 
 #[export] Instance Bool_and_or_distributive_lattice
-  : Lattice.Distributive Bool.LessThanOrEqualTo Bool.and Bool.or :=
+  : Lattice.Distributive Bool.LessThanOrEqualTo (\and) (\or) :=
   {| Lattice.Distributive.lattice := Bool_and_or_lattice
   ; Lattice.Distributive.distributivity :=
       fun (a : Bool) (b : Bool) (c : Bool) .
-        Identity.Leibniz (fun (d : Bool) . Lattice.Equivalent (Bool.and a (Bool.or b c)) d)
+        Identity.Leibniz (fun (d : Bool) . Lattice.Equivalent (a \and (b \or c)) d)
           (Bool.Law.AND.left.distributivity.over.OR a b c)
-          (Lattice.Law.equivalence.reflexivity (Bool.and a (Bool.or b c))) |}.
+          (Lattice.Law.equivalence.reflexivity (a \and (b \or c))) |}.

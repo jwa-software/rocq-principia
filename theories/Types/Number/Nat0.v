@@ -1674,7 +1674,7 @@ Definition Prime := fun (p : Nat0) .
 Fixpoint trial (n : Nat0) (d : Nat) : Bool :=
   match d with
   | Nat.One          => divides (+ two) n
-  | Nat.Successor d' => Bool.or (divides (+ (Nat.Successor d)) n) (trial n d')
+  | Nat.Successor d' => (divides (+ (Nat.Successor d)) n) \or (trial n d')
   end.
 
 (* [n] has a divisor strictly between one and itself, which it names. *)
@@ -1706,7 +1706,7 @@ Definition prime := fun (n : Nat0) .
   | 0                                   => false
   | + Nat.One                           => false
   | + (Nat.Successor Nat.One)           => true
-  | + (Nat.Successor (Nat.Successor d)) => Bool.not (trial n d)
+  | + (Nat.Successor (Nat.Successor d)) => \not (trial n d)
   end.
 
 (* Nat0.test.composite *)
@@ -1781,7 +1781,7 @@ Module with'. (* Nat0.and.with' *)
  *)
 (* Nat0.and.with'.fuel *)
 (* [Nat -> Nat0 -> Nat0 -> Nat0] *)
-Definition fuel := combine.bitwise.with_fuel Bool.and false.
+Definition fuel := combine.bitwise.with_fuel (\and) false.
 
 End with'. (* Nat0.and.with' *)
 
@@ -1802,7 +1802,7 @@ Module with'. (* Nat0.or.with' *)
 (* As [and.with'.fuel], each bit the disjunction of the two. *)
 (* Nat0.or.with'.fuel *)
 (* [Nat -> Nat0 -> Nat0 -> Nat0] *)
-Definition fuel := combine.bitwise.with_fuel Bool.or true.
+Definition fuel := combine.bitwise.with_fuel (\or) true.
 
 End with'. (* Nat0.or.with' *)
 
@@ -1822,7 +1822,7 @@ Module with'. (* Nat0.xor.with' *)
 (* As [and.with'.fuel], each bit the exclusive disjunction of the two. *)
 (* Nat0.xor.with'.fuel *)
 (* [Nat -> Nat0 -> Nat0 -> Nat0] *)
-Definition fuel := combine.bitwise.with_fuel Bool.xor true.
+Definition fuel := combine.bitwise.with_fuel (\xor) true.
 
 End with'. (* Nat0.xor.with' *)
 
@@ -6076,7 +6076,7 @@ Lemma conjunction
   : forall (f : Nat) (g : Nat) (m : Nat0) (n : Nat0),
       m <= + f -> m <= + g -> and.with'.fuel f m n = and.with'.fuel g m n.
 Proof.
-  ipso (appending.fuel.every_operation Bool.and false).
+  ipso (appending.fuel.every_operation (\and) false).
 Qed.
 
 (* Nat0.Law.appending.fuel.disjunction *)
@@ -6084,7 +6084,7 @@ Lemma disjunction
   : forall (f : Nat) (g : Nat) (m : Nat0) (n : Nat0),
       m <= + f -> m <= + g -> or.with'.fuel f m n = or.with'.fuel g m n.
 Proof.
-  ipso (appending.fuel.every_operation Bool.or true).
+  ipso (appending.fuel.every_operation (\or) true).
 Qed.
 
 (* Nat0.Law.appending.fuel.sejunction *)
@@ -6092,7 +6092,7 @@ Lemma sejunction
   : forall (f : Nat) (g : Nat) (m : Nat0) (n : Nat0),
       m <= + f -> m <= + g -> xor.with'.fuel f m n = xor.with'.fuel g m n.
 Proof.
-  ipso (appending.fuel.every_operation Bool.xor true).
+  ipso (appending.fuel.every_operation (\xor) true).
 Qed.
 
 (* The fuel [successor m] covers [m]. *)
@@ -6152,7 +6152,7 @@ Module combination. (* Nat0.Law.appending.distributivity.over.combination *)
 (* Nat0.Law.appending.distributivity.over.combination.bitwise *)
 Theorem bitwise
   : forall (op : Bool -> Bool -> Bool) (keep : Bool),
-      (forall (c : Bool), op false c = Bool.and keep c) ->
+      (forall (c : Bool), op false c = keep \and c) ->
       forall (b : Bool) (c : Bool) (m : Nat0) (n : Nat0),
         append.bit (op b c) (combine.bitwise op keep m n)
         = combine.bitwise op keep (append.bit b m) (append.bit c n).
@@ -6197,7 +6197,7 @@ Theorem conjunction
       append.bit (b \and c) (m && n) = append.bit b m && append.bit c n.
 Proof.
   let proof facto
-    := appending.distributivity.over.combination.bitwise Bool.and false bitwise_and_left.
+    := appending.distributivity.over.combination.bitwise (\and) false bitwise_and_left.
   ipso facto.
 Qed.
 
@@ -6206,7 +6206,7 @@ Theorem disjunction
   : forall (b : Bool) (c : Bool) (m : Nat0) (n : Nat0),
       append.bit (b \or c) (m || n) = append.bit b m || append.bit c n.
 Proof.
-  let proof facto := appending.distributivity.over.combination.bitwise Bool.or true bitwise_or_left.
+  let proof facto := appending.distributivity.over.combination.bitwise (\or) true bitwise_or_left.
   ipso facto.
 Qed.
 
@@ -6216,7 +6216,7 @@ Theorem sejunction
       append.bit (b \xor c) (m ^^ n) = append.bit b m ^^ append.bit c n.
 Proof.
   let proof facto
-    := appending.distributivity.over.combination.bitwise Bool.xor true bitwise_xor_left.
+    := appending.distributivity.over.combination.bitwise (\xor) true bitwise_xor_left.
   ipso facto.
 Qed.
 
@@ -6251,8 +6251,8 @@ Module right. (* Nat0.Law.combination.bitwise.right *)
 (* Nat0.Law.combination.bitwise.right.zero *)
 Theorem zero
   : forall (op : Bool -> Bool -> Bool) (keep : Bool),
-      (forall (c : Bool), op false c = Bool.and keep c) ->
-      (forall (b : Bool), op b false = Bool.and keep b) ->
+      (forall (c : Bool), op false c = keep \and c) ->
+      (forall (b : Bool), op b false = keep \and b) ->
       forall (n : Nat0), combine.bitwise op keep n 0 = combine.bitwise.rest keep n.
 Proof.
   intros op keep left right n.
@@ -6285,8 +6285,8 @@ End combination. (* Nat0.Law.combination *)
 (* Nat0.Law.bitwise_commutativity *)
 Local Lemma bitwise_commutativity
   : forall (op : Bool -> Bool -> Bool) (keep : Bool),
-      (forall (c : Bool), op false c = Bool.and keep c) ->
-      (forall (b : Bool), op b false = Bool.and keep b) ->
+      (forall (c : Bool), op false c = keep \and c) ->
+      (forall (b : Bool), op b false = keep \and b) ->
       (forall (b : Bool) (c : Bool), op b c = op c b) ->
       forall (m : Nat0) (n : Nat0), combine.bitwise op keep m n = combine.bitwise op keep n m.
 Proof.
@@ -6319,8 +6319,8 @@ Qed.
 (* Nat0.Law.bitwise_associativity *)
 Local Lemma bitwise_associativity
   : forall (op : Bool -> Bool -> Bool) (keep : Bool),
-      (forall (c : Bool), op false c = Bool.and keep c) ->
-      (forall (b : Bool), op b false = Bool.and keep b) ->
+      (forall (c : Bool), op false c = keep \and c) ->
+      (forall (b : Bool), op b false = keep \and b) ->
       (forall (b : Bool) (c : Bool) (d : Bool), op (op b c) d = op b (op c d)) ->
       forall (m : Nat0) (n : Nat0) (o : Nat0),
         combine.bitwise op keep (combine.bitwise op keep m n) o
@@ -6383,7 +6383,7 @@ Qed.
 (* Nat0.Law.bitwise_idempotence *)
 Local Lemma bitwise_idempotence
   : forall (op : Bool -> Bool -> Bool) (keep : Bool),
-      (forall (c : Bool), op false c = Bool.and keep c) ->
+      (forall (c : Bool), op false c = keep \and c) ->
       (forall (b : Bool), op b b = b) ->
       forall (n : Nat0), combine.bitwise op keep n n = n.
 Proof.
@@ -6403,7 +6403,7 @@ Qed.
 (* Nat0.Law.bitwise_nilpotence *)
 Local Lemma bitwise_nilpotence
   : forall (op : Bool -> Bool -> Bool) (keep : Bool),
-      (forall (c : Bool), op false c = Bool.and keep c) ->
+      (forall (c : Bool), op false c = keep \and c) ->
       (forall (b : Bool), op b b = false) ->
       forall (n : Nat0), combine.bitwise op keep n n = 0.
 Proof.
@@ -6428,8 +6428,8 @@ Theorem annihilativity
 Proof.
   intro n.
   let proof facto
-    := (bitwise_left_zero Bool.and false &n) \conj
-        (combination.bitwise.right.zero Bool.and false bitwise_and_left bitwise_and_right &n).
+    := (bitwise_left_zero (\and) false &n) \conj
+        (combination.bitwise.right.zero (\and) false bitwise_and_left bitwise_and_right &n).
   ipso facto.
 Qed.
 
@@ -6438,7 +6438,7 @@ Theorem commutativity
   : forall (m : Nat0) (n : Nat0), m && n = n && m.
 Proof.
   let proof facto
-    := bitwise_commutativity Bool.and false bitwise_and_left bitwise_and_right
+    := bitwise_commutativity (\and) false bitwise_and_left bitwise_and_right
         Bool.Law.AND.commutativity.
   ipso facto.
 Qed.
@@ -6449,7 +6449,7 @@ Theorem associativity
       (m && n) && o = m && (n && o).
 Proof.
   let proof facto
-    := bitwise_associativity Bool.and false bitwise_and_left bitwise_and_right
+    := bitwise_associativity (\and) false bitwise_and_left bitwise_and_right
         Bool.Law.AND.associativity.
   ipso facto.
 Qed.
@@ -6459,7 +6459,7 @@ Theorem idempotence
   : forall (n : Nat0), n && n = n.
 Proof.
   let proof facto
-    := bitwise_idempotence Bool.and false bitwise_and_left Bool.Law.AND.idempotence.
+    := bitwise_idempotence (\and) false bitwise_and_left Bool.Law.AND.idempotence.
   ipso facto.
 Qed.
 
@@ -6712,8 +6712,8 @@ Theorem identity
 Proof.
   intro n.
   let proof facto
-    := (bitwise_left_zero Bool.or true &n) \conj
-        (combination.bitwise.right.zero Bool.or true bitwise_or_left bitwise_or_right &n).
+    := (bitwise_left_zero (\or) true &n) \conj
+        (combination.bitwise.right.zero (\or) true bitwise_or_left bitwise_or_right &n).
   ipso facto.
 Qed.
 
@@ -6722,7 +6722,7 @@ Theorem commutativity
   : forall (m : Nat0) (n : Nat0), m || n = n || m.
 Proof.
   let proof facto
-    := bitwise_commutativity Bool.or true bitwise_or_left bitwise_or_right
+    := bitwise_commutativity (\or) true bitwise_or_left bitwise_or_right
         Bool.Law.OR.commutativity.
   ipso facto.
 Qed.
@@ -6733,7 +6733,7 @@ Theorem associativity
       (m || n) || o = m || (n || o).
 Proof.
   let proof facto
-    := bitwise_associativity Bool.or true bitwise_or_left bitwise_or_right
+    := bitwise_associativity (\or) true bitwise_or_left bitwise_or_right
         Bool.Law.OR.associativity.
   ipso facto.
 Qed.
@@ -6742,7 +6742,7 @@ Qed.
 Theorem idempotence
   : forall (n : Nat0), n || n = n.
 Proof.
-  let proof facto := bitwise_idempotence Bool.or true bitwise_or_left Bool.Law.OR.idempotence.
+  let proof facto := bitwise_idempotence (\or) true bitwise_or_left Bool.Law.OR.idempotence.
   ipso facto.
 Qed.
 
@@ -6756,8 +6756,8 @@ Theorem identity
 Proof.
   intro n.
   let proof facto
-    := (bitwise_left_zero Bool.xor true &n) \conj
-        (combination.bitwise.right.zero Bool.xor true bitwise_xor_left bitwise_xor_right &n).
+    := (bitwise_left_zero (\xor) true &n) \conj
+        (combination.bitwise.right.zero (\xor) true bitwise_xor_left bitwise_xor_right &n).
   ipso facto.
 Qed.
 
@@ -6766,7 +6766,7 @@ Theorem commutativity
   : forall (m : Nat0) (n : Nat0), m ^^ n = n ^^ m.
 Proof.
   let proof facto
-    := bitwise_commutativity Bool.xor true bitwise_xor_left bitwise_xor_right
+    := bitwise_commutativity (\xor) true bitwise_xor_left bitwise_xor_right
         Bool.Law.XOR.commutativity.
   ipso facto.
 Qed.
@@ -6777,7 +6777,7 @@ Theorem associativity
       (m ^^ n) ^^ o = m ^^ (n ^^ o).
 Proof.
   let proof facto
-    := bitwise_associativity Bool.xor true bitwise_xor_left bitwise_xor_right
+    := bitwise_associativity (\xor) true bitwise_xor_left bitwise_xor_right
         Bool.Law.XOR.associativity.
   ipso facto.
 Qed.
@@ -6787,7 +6787,7 @@ Theorem irreflexivity
   : forall (n : Nat0), n ^^ n = 0.
 Proof.
   let proof facto
-    := bitwise_nilpotence Bool.xor true bitwise_xor_left Bool.Law.XOR.irreflexivity.
+    := bitwise_nilpotence (\xor) true bitwise_xor_left Bool.Law.XOR.irreflexivity.
   ipso facto.
 Qed.
 
