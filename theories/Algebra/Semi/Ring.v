@@ -2,6 +2,7 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
+From Principia Require Export Algebra.Distributive.
 From Principia Require Import Algebra.Idempotent.
 From Principia Require Import Algebra.Monoid.
 From Principia Require Import Core.All.
@@ -20,9 +21,7 @@ Class T {A : Type}
   ; monoid
     :: Monoid mul one
   ; distributivity
-    : forall (x : A) (y : A) (z : A),
-      mul x (add y z) = add (mul x y) (mul x z)
-    /\ mul (add y z) x = add (mul y x) (mul z x)
+    :: Distributive mul add
   ; annihilation
     : forall (x : A),
       mul zero x = zero /\ mul x zero = zero }.
@@ -179,9 +178,9 @@ Theorem expansion
       mul (add w x) (add y z) = add (add (mul w y) (mul w z)) (add (mul x y) (mul x z)).
 Proof.
   intros A add zero mul one S w x y z.
-  match (distributivity (&add &y &z) &w &x) with | _ r end.
-  match (distributivity &w &y &z) with | v _ end.
-  match (distributivity &x &y &z) with | u _ end.
+  match (Distributive.distributivity (&add &y &z) &w &x) with | _ r end.
+  match (Distributive.distributivity &w &y &z) with | v _ end.
+  match (Distributive.distributivity &x &y &z) with | u _ end.
   euclid &mul (&add &w &x) (&add &y &z)
     = &add (&mul &w (&add &y &z)) (&mul &x (&add &y &z))                       per &r
     = &add (&add (&mul &w &y) (&mul &w &z)) (&mul &x (&add &y &z))             per &v
@@ -198,6 +197,7 @@ End Semi. (* Semi *)
 
 #[export] Existing Instance Semi.Ring.abelian_monoid.
 #[export] Existing Instance Semi.Ring.monoid.
+#[export] Existing Instance Semi.Ring.distributivity.
 #[export] Existing Instance Semi.Ring.Conical.semiring.
 #[export] Existing Instance Semi.Ring.Integral.semiring.
 #[export] Existing Instance Semi.Ring.Idempotent.semiring.

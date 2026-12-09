@@ -119,10 +119,18 @@ Definition neutrality_of_strings
 
 ---
 
+## Distributive
+
+- **The problem.** `2 * (3 + 4)` and `2 * 3 + 2 * 4` are both `14`: a product spreads over a sum. Not every pair of operations allows it: `2 + (3 * 4)` is `14`, and `(2 + 3) * (2 + 4)` is `30`.
+- **The class.** `Distributive mul add` has one field, `Distributive.distributivity x y z`: `mul x (add y z) = add (mul x y) (mul x z) /\ mul (add y z) x = add (mul y x) (mul z x)`, from the left and from the right.
+- **What it does not say.** Anything about either operation alone: `Nat0.add` distributes over `Ordered.min`, by the instance `Nat0_add_min_distributive`, though `min` has no identity in `Nat0`.
+
+---
+
 ## Semi.Ring
 
 - **The problem.** Arithmetic has two operations that work together: `2 * (3 + 4)` and `2 * 3 + 2 * 4` are both `14`, and `0 * 5` is `0`. Neither fact is about `+` alone or about `*` alone.
-- **The class.** `Semi.Ring add zero mul one` holds `Monoid.Abelian add zero` and `Monoid mul one`. It adds two fields: `Semi.Ring.distributivity x y z`, `mul x (add y z) = add (mul x y) (mul x z) /\ mul (add y z) x = add (mul y x) (mul z x)`, and `Semi.Ring.annihilation x`, `mul zero x = zero /\ mul x zero = zero`.
+- **The class.** `Semi.Ring add zero mul one` holds `Monoid.Abelian add zero`, `Monoid mul one` and `Distributive mul add`. It adds one field, `Semi.Ring.annihilation x`, `mul zero x = zero /\ mul x zero = zero`.
 - **One field, two operations.** `Monoid.identity` serves both the sum and the product: the goal decides whether it is `0 + n = n` or `1 * n = n`.
 - **What it does not say.** That a sum can be undone; that is `Ring`. Nor that the factors change places: `Nat0_mul_commutative` is an instance of its own.
 
@@ -150,7 +158,7 @@ Definition neutrality_of_strings
 ## Ring
 
 - **The problem.** With negative numbers, every sum can be undone, and the two operations still work together: `Integer` adds, negates and multiplies.
-- **The class.** `Ring add zero negate mul one` holds `Group.Abelian add zero negate` and `Monoid mul one`, and adds the field `Ring.distributivity x y z`, the same two equations as `Semi.Ring.distributivity`.
+- **The class.** `Ring add zero negate mul one` holds `Group.Abelian add zero negate`, `Monoid mul one` and `Distributive mul add`, and adds no field of its own.
 - **Every ring is a semiring**, by the instance `Ring_semiring`, so the laws of `Semi.Ring` hold in every ring. That zero annihilates is not a field of `Ring`: it is proved, as `Ring.Law.annihilation`.
 - **What it does not say.** That a product can be undone: no `Integer` is half of `1`. That the factors change places.
 
@@ -161,7 +169,7 @@ Definition neutrality_of_strings
 - **The problem.** The shortest route through a graph adds the lengths along a path and keeps the smaller of two paths. `min` and `+` follow the laws of a semiring, with `min` as the sum and `+` as the product, except that the sum has no zero: no number is larger than every other.
 - **The type.** `Tropical.Semi.Ring A` is `A` and one more value, `Tropical.Semi.Ring.Infinity`, beside `Tropical.Semi.Ring.Finite a`. It is a type, not a class, and it is built for any `A`.
 - **The operations.** `Tropical.Semi.Ring.add min x y` is `min` on two finite values, and `Infinity` changes nothing: `add Ordered.min (Finite 3) (Finite 5)` is `Finite 3`. `Tropical.Semi.Ring.mul plus x y` is `plus` on two finite values, and `Infinity` when either is: `mul Nat0.add (Finite 3) (Finite 5)` is `Finite 8`.
-- **When it is a semiring.** `Tropical_Semi_Ring_semiring d` gives `Semi.Ring (add min) Infinity (mul plus) (Finite zero)` from a `Semi.Group min`, a `Commutative min`, a `Monoid.Abelian plus zero`, and `d`, the law that `plus` distributes over `min`: `plus a (min b c) = min (plus a b) (plus a c)`. `d` is an argument, not a class, so a type gives its own instance from it. The idempotent, the conical and the integral semiring come the same way, as `Tropical_Semi_Ring_idempotent_semiring d`, etc.
+- **When it is a semiring.** The instance `Tropical_Semi_Ring_semiring` gives `Semi.Ring (add min) Infinity (mul plus) (Finite zero)` from a `Semi.Group min`, a `Commutative min`, a `Monoid.Abelian plus zero` and a `Distributive plus min`. The idempotent, the conical and the integral semiring come the same way, as `Tropical_Semi_Ring_idempotent_semiring`, etc. A type gives `Distributive plus min`, as `Nat0` does, and its tropical semirings are found.
 - **In a file.** Inside `Module Tropical`, the name `Semi.Ring` is `Tropical.Semi.Ring`, so the instances are declared after it. A file that writes `Import Tropical` loses the short name of the class the same way.
 
 ---

@@ -2014,7 +2014,43 @@ Proof.
   ipso (minimum.left.annihilation n).
 Qed.
 
+Module distributivity. (* Nat0.Law.minimum.right.distributivity *)
+
+(* Nat0.Law.minimum.right.distributivity.addition *)
+Theorem addition
+  : forall (k : Nat0) (m : Nat0) (n : Nat0),
+      Ordered.min m n + k = Ordered.min (m + k) (n + k).
+Proof.
+  intros k m n.
+  euclid Ordered.min &m &n + &k
+    = &k + Ordered.min &m &n            per addition.commutativity (Ordered.min &m &n) &k
+    = Ordered.min (&k + &m) (&k + &n)   per minimum.left.distributivity.addition &k &m &n
+    = Ordered.min (&m + &k) (&k + &n)   per addition.commutativity &k &m
+    = Ordered.min (&m + &k) (&n + &k)   per addition.commutativity &k &n.
+Qed.
+
+End distributivity. (* Nat0.Law.minimum.right.distributivity *)
+
 End right. (* Nat0.Law.minimum.right *)
+
+Module distributivity. (* Nat0.Law.minimum.distributivity *)
+
+(* Addition distributes over [min] from both sides, so that [Nat0] with [min]
+ * as its sum and [+] as its product is a tropical semiring.
+ *)
+(* Nat0.Law.minimum.distributivity.addition *)
+Theorem addition
+  : forall (k : Nat0) (m : Nat0) (n : Nat0),
+      k + Ordered.min m n = Ordered.min (k + m) (k + n)
+      /\ Ordered.min m n + k = Ordered.min (m + k) (n + k).
+Proof.
+  intros k m n.
+  divide et impera.
+  - ipso (minimum.left.distributivity.addition k m n).
+  - ipso (minimum.right.distributivity.addition k m n).
+Qed.
+
+End distributivity. (* Nat0.Law.minimum.distributivity *)
 
 (* Nat0.Law.minimum.annihilation *)
 Theorem annihilation
@@ -6845,7 +6881,7 @@ Instance Nat0_semiring
       Nat.One :=
   {| Semi.Ring.abelian_monoid := Nat0_add_abelian_monoid
    ; Semi.Ring.monoid         := Nat0_mul_monoid
-   ; Semi.Ring.distributivity := Nat0.Law.multiplication.distributivity.over.addition
+   ; Semi.Ring.distributivity := {| Distributive.distributivity := Nat0.Law.multiplication.distributivity.over.addition |}
    ; Semi.Ring.annihilation   := Nat0.Law.multiplication.annihilation |}.
 
 Instance Nat0_conical_semiring
@@ -6860,28 +6896,13 @@ Instance Nat0_integral_semiring
   {| Semi.Ring.Integral.semiring    := Nat0_semiring
    ; Semi.Ring.Integral.integrality := Nat0.Law.multiplication.integrality |}.
 
-(* The tropical semiring on [Nat0]: [min] as its sum, [+] as its product,
- * [Infinity] as its zero and [Finite 0] as its one.
+(* [+] distributes over [min], so that the tropical semiring on [Nat0], with
+ * [min] as its sum, [+] as its product, [Infinity] as its zero and
+ * [Finite 0] as its one, is found by its instances.
  *)
-Instance Nat0_tropical_semiring
-  : Semi.Ring (Tropical.Semi.Ring.add Ordered.min) Tropical.Semi.Ring.Infinity
-      (Tropical.Semi.Ring.mul Nat0.add) (Tropical.Semi.Ring.Finite Nat0.Zero) :=
-  Tropical_Semi_Ring_semiring Nat0.Law.minimum.left.distributivity.addition.
-
-Instance Nat0_tropical_idempotent_semiring
-  : Semi.Ring.Idempotent (Tropical.Semi.Ring.add Ordered.min) Tropical.Semi.Ring.Infinity
-      (Tropical.Semi.Ring.mul Nat0.add) (Tropical.Semi.Ring.Finite Nat0.Zero) :=
-  Tropical_Semi_Ring_idempotent_semiring Nat0.Law.minimum.left.distributivity.addition.
-
-Instance Nat0_tropical_conical_semiring
-  : Semi.Ring.Conical (Tropical.Semi.Ring.add Ordered.min) Tropical.Semi.Ring.Infinity
-      (Tropical.Semi.Ring.mul Nat0.add) (Tropical.Semi.Ring.Finite Nat0.Zero) :=
-  Tropical_Semi_Ring_conical_semiring Nat0.Law.minimum.left.distributivity.addition.
-
-Instance Nat0_tropical_integral_semiring
-  : Semi.Ring.Integral (Tropical.Semi.Ring.add Ordered.min) Tropical.Semi.Ring.Infinity
-      (Tropical.Semi.Ring.mul Nat0.add) (Tropical.Semi.Ring.Finite Nat0.Zero) :=
-  Tropical_Semi_Ring_integral_semiring Nat0.Law.minimum.left.distributivity.addition.
+Instance Nat0_add_min_distributive
+  : Distributive Nat0.add Ordered.min :=
+  {| Distributive.distributivity := Nat0.Law.minimum.distributivity.addition |}.
 
 Instance Nat0_divides_partial_order
   : Order.Partial Nat0.Divides :=

@@ -2,6 +2,7 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
+From Principia Require Export Algebra.Distributive.
 From Principia Require Import Algebra.Group.
 From Principia Require Import Algebra.Monoid.
 From Principia Require Import Algebra.Semi.Ring.
@@ -19,9 +20,7 @@ Class T {A : Type}
   ; monoid
     :: Monoid mul one
   ; distributivity
-    : forall (x : A) (y : A) (z : A),
-      mul x (add y z) = add (mul x y) (mul x z)
-    /\ mul (add y z) x = add (mul y x) (mul z x) }.
+    :: Distributive mul add }.
 
 Abbreviation Ring := T.
 
@@ -39,7 +38,7 @@ Theorem annihilation
 Proof.
   intros A add zero negate mul one R x.
   match (Monoid.identity (op := &add) &zero) with | z _ end.
-  match (distributivity &x &zero &zero) with | l r end.
+  match (Distributive.distributivity &x &zero &zero) with | l r end.
   leibniz &z in l.
   leibniz &z in r.
   divide et impera.
@@ -77,7 +76,7 @@ Proof.
   intros A add zero negate mul one R x y.
   lemma sum : &add (&mul &x &y) (&mul (&negate &x) &y) = &zero.
   {
-    match (distributivity &y &x (&negate &x)) with | _ d end.
+    match (Distributive.distributivity &y &x (&negate &x)) with | _ d end.
     match (Group.inverse (op := &add) &x) with | _ i end.
     match (annihilation &y) with | a _ end.
     euclid &add (&mul &x &y) (&mul (&negate &x) &y)
@@ -101,7 +100,7 @@ Proof.
   intros A add zero negate mul one R x y.
   lemma sum : &add (&mul &x &y) (&mul &x (&negate &y)) = &zero.
   {
-    match (distributivity &x &y (&negate &y)) with | d _ end.
+    match (Distributive.distributivity &x &y (&negate &y)) with | d _ end.
     match (Group.inverse (op := &add) &y) with | _ i end.
     match (annihilation &x) with | _ a end.
     euclid &add (&mul &x &y) (&mul &x (&negate &y))
@@ -130,7 +129,7 @@ Theorem difference
       /\ mul (add y (negate z)) x = add (mul y x) (negate (mul z x)).
 Proof.
   intros A add zero negate mul one R x y z.
-  match (distributivity &x &y (&negate &z)) with | l r end.
+  match (Distributive.distributivity &x &y (&negate &z)) with | l r end.
   divide et impera.
   - leibniz &l, (multiplication.right.negation &x &z) in |- *.
     quod idem est.
@@ -216,6 +215,7 @@ Abbreviation Ring := Ring.T.
 
 #[export] Existing Instance Ring.abelian_group.
 #[export] Existing Instance Ring.monoid.
+#[export] Existing Instance Ring.distributivity.
 
 Instance Ring_semiring
   : forall {A : Type} {add : A -> A -> A} {zero : A} {negate : A -> A}
