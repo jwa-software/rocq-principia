@@ -18,6 +18,8 @@ From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Container.
+From Principia Require Import Types.Typeclass.Hash.
+From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Sized.
@@ -227,6 +229,26 @@ Definition equal_to := fun {A : Type} (tester : A -> A -> Bool) .
         (go l1 l2 && (tester a1 a2 && (go r1 r2 && Comparable.equal_to h1 h2)))%bool
     | _,                _                => false
     end.
+
+Module hash. (* Tree.Avl.hash *)
+
+(* [t] read into a hasher as [Tree.Binary.hash.absorb] reads a tree, each
+ * node followed by its height by [Nat0.Fast.hash.absorb], since [equal_to]
+ * compares the heights too.
+ *)
+(* Tree.Avl.hash.absorb *)
+(* [forall {A : Type} {S : Type} {Code : Type},
+ *    Hasher S Code -> (A -> S -> S) -> Avl A -> S -> S]
+ *)
+Definition absorb := fun {A : Type} {S : Type} {Code : Type} {H : Hasher S Code}
+                    (absorber : A -> S -> S) .
+  fix go (t : Avl A) (s : S) : S :=
+    match t with
+    | Leaf         => Hasher.absorb false s
+    | Node l a r h => Nat0.Fast.hash.absorb h (go r (absorber a (go l (Hasher.absorb true s))))
+    end.
+
+End hash. (* Tree.Avl.hash *)
 
 Module rotate. (* Tree.Avl.rotate *)
 
@@ -6793,6 +6815,11 @@ Instance Avl_comparable
     ({| Comparable.equal_to := equal_to Comparable.equal_to
       ; Comparable.reflection := Tree.Avl.Law.equality.reflection |}).
 
+Instance Avl_hash
+  : forall {A : Type} {X : Hash A}, Hash (Avl A) :=
+  fun (A : Type) (X : Hash A) .
+    ({| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb Hash.absorb |}).
+
 End Avl. (* Tree.Avl *)
 
 Abbreviation Avl := Avl.T.
@@ -6800,6 +6827,8 @@ Abbreviation Avl := Avl.T.
 End Tree. (* Tree *)
 
 Existing Instance Tree.Avl.Avl_comparable.
+
+Existing Instance Tree.Avl.Avl_hash.
 
 Existing Instance Tree.Avl.Tree_Avl_iterable.
 

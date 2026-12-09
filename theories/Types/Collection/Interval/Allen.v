@@ -13,6 +13,8 @@ From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Container.
+From Principia Require Import Types.Typeclass.Hash.
+From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
@@ -140,6 +142,18 @@ Local Definition index := fun (r : Allen) .
   | Allen.met_by        => 11%n0
   | Allen.after         => 12%n0
   end.
+
+Module hash. (* Interval.Allen.hash *)
+
+(* [r] read into a hasher as its place among the constructors, by
+ * [Nat0.hash.absorb].
+ *)
+(* Interval.Allen.hash.absorb *)
+(* [forall {S : Type} {Code : Type}, Hasher S Code -> Allen -> S -> S] *)
+Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (r : Allen) (s : S) .
+  Nat0.hash.absorb (index r) s.
+
+End hash. (* Interval.Allen.hash *)
 
 (* The order of the constructors, [before] first and [after] last. *)
 (* Interval.Allen.less_than *)
@@ -340,6 +354,10 @@ Instance Interval_Allen_comparable
   : Comparable Allen :=
   {| Comparable.equal_to   := equal_to
    ; Comparable.reflection := Interval.Allen.Law1.equality.reflection |}.
+
+Instance Interval_Allen_hash
+  : Hash Allen :=
+  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
 
 Instance Interval_Allen_ordered
   : Ordered LessThan :=
@@ -1870,4 +1888,5 @@ Abbreviation Allen := Allen.T.
 End Interval. (* Interval *)
 
 Existing Instance Interval.Allen.Interval_Allen_comparable.
+Existing Instance Interval.Allen.Interval_Allen_hash.
 Existing Instance Interval.Allen.Interval_Allen_ordered.

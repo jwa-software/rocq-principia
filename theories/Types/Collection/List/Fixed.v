@@ -27,6 +27,8 @@ From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Container.
+From Principia Require Import Types.Typeclass.Hash.
+From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Iterator.
 From Principia Require Import Types.Typeclass.Monad.
@@ -285,6 +287,19 @@ Definition equal_to := fun {n : Nat0} {A : Type} (tester : A -> A -> Bool) (x : 
                         (y : Fixed n A) .
   List.equal_to tester (convert.into.list x) (convert.into.list y).
 
+Module hash. (* List.Fixed.hash *)
+
+(* [x] read into a hasher as the list of its elements. *)
+(* List.Fixed.hash.absorb *)
+(* [forall {n : Nat0} {A : Type} {S : Type} {Code : Type},
+ *    Hasher S Code -> (A -> S -> S) -> Fixed n A -> S -> S]
+ *)
+Definition absorb := fun {n : Nat0} {A : Type} {S : Type} {Code : Type} {H : Hasher S Code}
+                    (absorber : A -> S -> S) (x : Fixed n A) (s : S) .
+  List.hash.absorb absorber (convert.into.list x) s.
+
+End hash. (* List.Fixed.hash *)
+
 (* [a] is an element of [x], read on the list of its elements. *)
 (* List.Fixed.Contains *)
 (* [forall {n : Nat0} {A : Type}, A -> Fixed n A -> Prop] *)
@@ -459,6 +474,11 @@ Instance List_Fixed_comparable
     ({| Comparable.equal_to := equal_to Comparable.equal_to
       ; Comparable.reflection := List.Fixed.Law.equality.reflection |}).
 
+Instance List_Fixed_hash
+  : forall {n : Nat0} {A : Type} {X : Hash A}, Hash (Fixed n A) :=
+  fun (n : Nat0) (A : Type) (X : Hash A) .
+    ({| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb Hash.absorb |}).
+
 End Fixed. (* List.Fixed *)
 
 Abbreviation Fixed := Fixed.T.
@@ -466,6 +486,8 @@ Abbreviation Fixed := Fixed.T.
 End List. (* List *)
 
 Existing Instance List.Fixed.List_Fixed_comparable.
+
+Existing Instance List.Fixed.List_Fixed_hash.
 
 Existing Instance List.Fixed.List_Fixed_iterable.
 
