@@ -5,6 +5,8 @@
 From Principia Require Import Core.All.
 From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Hash.
+From Principia Require Import Types.Typeclass.Hasher.
 
 Local Unset Elimination Schemes.
 
@@ -97,6 +99,44 @@ Fixpoint equal_to (d1 : Unsigned) (d2 : Unsigned) : Bool :=
   | Unsigned.Nine d1',  Unsigned.Nine d2'  => equal_to d1' d2'
   | _,                _                => false
   end.
+
+Module hash. (* Literal.DEC.Unsigned.hash *)
+
+Module absorb. (* Literal.DEC.Unsigned.hash.absorb *)
+
+(* A [1], then the four bits of a digit, the most significant first. *)
+(* Literal.DEC.Unsigned.hash.absorb.digit *)
+(* [forall {S : Type} {Code : Type},
+ *    Hasher S Code -> Bool -> Bool -> Bool -> Bool -> S -> S]
+ *)
+Definition digit := fun {S : Type} {Code : Type} {H : Hasher S Code}
+                    (b3 : Bool) (b2 : Bool) (b1 : Bool) (b0 : Bool) (s : S) .
+  Hasher.absorb b0 (Hasher.absorb b1 (Hasher.absorb b2 (Hasher.absorb b3 (Hasher.absorb true s)))).
+
+End absorb. (* Literal.DEC.Unsigned.hash.absorb *)
+
+(* [d] read into a hasher: each digit, from the first, as a [1] and its four
+ * bits, then a [0], so that the bits of one literal never begin those of
+ * another.
+ *)
+(* Literal.DEC.Unsigned.hash.absorb *)
+(* [forall {S : Type} {Code : Type}, Hasher S Code -> Unsigned -> S -> S] *)
+Fixpoint absorb {S : Type} {Code : Type} {H : Hasher S Code} (d : Unsigned) (s : S) : S :=
+  match d with
+  | Unsigned.End      => Hasher.absorb false s
+  | Unsigned.Zero d'  => absorb d' (absorb.digit false false false false s)
+  | Unsigned.One d'   => absorb d' (absorb.digit false false false true s)
+  | Unsigned.Two d'   => absorb d' (absorb.digit false false true false s)
+  | Unsigned.Three d' => absorb d' (absorb.digit false false true true s)
+  | Unsigned.Four d'  => absorb d' (absorb.digit false true false false s)
+  | Unsigned.Five d'  => absorb d' (absorb.digit false true false true s)
+  | Unsigned.Six d'   => absorb d' (absorb.digit false true true false s)
+  | Unsigned.Seven d' => absorb d' (absorb.digit false true true true s)
+  | Unsigned.Eight d' => absorb d' (absorb.digit true false false false s)
+  | Unsigned.Nine d'  => absorb d' (absorb.digit true false false true s)
+  end.
+
+End hash. (* Literal.DEC.Unsigned.hash *)
 
 Module Law. (* Literal.DEC.Unsigned.Law *)
 
@@ -317,6 +357,10 @@ Instance Unsigned_comparable
   {| Comparable.equal_to := equal_to
    ; Comparable.reflection := Literal.DEC.Unsigned.Law.equality.reflection |}.
 
+Instance Unsigned_hash
+  : Hash T :=
+  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
+
 End Unsigned. (* Literal.DEC.Unsigned *)
 
 Abbreviation Unsigned := Unsigned.T.
@@ -339,6 +383,21 @@ Definition equal_to := fun (s1 : Signed) (s2 : Signed) .
   | Signed.Negative d1, Signed.Negative d2 => Unsigned.equal_to d1 d2
   | _,                  _                  => false
   end.
+
+Module hash. (* Literal.DEC.Signed.hash *)
+
+(* [z] read into a hasher: [0] for [Positive] or [1] for [Negative], then
+ * the digits by [Unsigned.hash.absorb].
+ *)
+(* Literal.DEC.Signed.hash.absorb *)
+(* [forall {S : Type} {Code : Type}, Hasher S Code -> Signed -> S -> S] *)
+Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (z : Signed) (s : S) .
+  match z with
+  | Signed.Positive d => Unsigned.hash.absorb d (Hasher.absorb false s)
+  | Signed.Negative d => Unsigned.hash.absorb d (Hasher.absorb true s)
+  end.
+
+End hash. (* Literal.DEC.Signed.hash *)
 
 Module Law. (* Literal.DEC.Signed.Law *)
 
@@ -375,6 +434,10 @@ Instance Signed_comparable
   {| Comparable.equal_to := equal_to
    ; Comparable.reflection := Literal.DEC.Signed.Law.equality.reflection |}.
 
+Instance Signed_hash
+  : Hash T :=
+  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
+
 End Signed. (* Literal.DEC.Signed *)
 
 Abbreviation Signed := Signed.T.
@@ -400,6 +463,23 @@ Definition equal_to := fun (f1 : Fractional) (f2 : Fractional) .
       (Signed.equal_to s1 s2 && (Unsigned.equal_to d1 d2 && Signed.equal_to x1 x2))%bool
   | _, _ => false
   end.
+
+Module hash. (* Literal.DEC.Fractional.hash *)
+
+(* [f] read into a hasher: [0] for [Point] or [1] for [PointExponent], then
+ * its parts in order.
+ *)
+(* Literal.DEC.Fractional.hash.absorb *)
+(* [forall {S : Type} {Code : Type}, Hasher S Code -> Fractional -> S -> S] *)
+Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (f : Fractional) (s : S) .
+  match f with
+  | Fractional.Point z d =>
+      Unsigned.hash.absorb d (Signed.hash.absorb z (Hasher.absorb false s))
+  | Fractional.PointExponent z d x =>
+      Signed.hash.absorb x (Unsigned.hash.absorb d (Signed.hash.absorb z (Hasher.absorb true s)))
+  end.
+
+End hash. (* Literal.DEC.Fractional.hash *)
 
 Module Law. (* Literal.DEC.Fractional.Law *)
 
@@ -459,6 +539,10 @@ Instance Fractional_comparable
   {| Comparable.equal_to := equal_to
    ; Comparable.reflection := Literal.DEC.Fractional.Law.equality.reflection |}.
 
+Instance Fractional_hash
+  : Hash T :=
+  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
+
 End Fractional. (* Literal.DEC.Fractional *)
 
 Abbreviation Fractional := Fractional.T.
@@ -468,8 +552,11 @@ End DEC. (* Literal.DEC *)
 End Literal. (* Literal *)
 
 Existing Instance Literal.DEC.Unsigned.Unsigned_comparable.
+Existing Instance Literal.DEC.Unsigned.Unsigned_hash.
 Existing Instance Literal.DEC.Signed.Signed_comparable.
+Existing Instance Literal.DEC.Signed.Signed_hash.
 Existing Instance Literal.DEC.Fractional.Fractional_comparable.
+Existing Instance Literal.DEC.Fractional.Fractional_hash.
 
 Register Literal.DEC.Unsigned   as num.uint.type.
 Register Literal.DEC.Signed     as num.int.type.
