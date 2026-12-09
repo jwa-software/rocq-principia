@@ -20,7 +20,7 @@ Local Unset Elimination Schemes.
 
 Local Open Scope principia_imp_pointer_scope.
 
-(* The grammar of a program written between [pointer<{] and [}>]:
+(* The grammar of a program written between [\pointer<{] and [}>]:
  * [imp_pointer] reads the commands, [imp_expression] the expressions in
  * them, and [imp_pointer_cells] the values that an allocation stores.
  *)
@@ -2278,11 +2278,12 @@ End Separation. (* Imp.Pointer.Separation *)
 
 (* The notations stand after every definition that uses their words: [alloc]
  * and [free] become keywords. A location is a global name, [#X] where it is
- * read and where it is written: [ pointer<{ #X := [#X + 1] }> ] is
+ * read and where it is written: [ \pointer<{ #X := [#X + 1] }> ] is
  * [Lookup X (Addition (Location X) (Number 1))].
  *)
 
-Notation "pointer<{ c }>" := c (c custom imp_pointer at level 99).
+Notation "\pointer<{ c }>" := c (c custom imp_pointer at level 99)
+  : principia_type_scope.
 
 Notation "e" := (List.Plus.One e)
   (in custom imp_pointer_cells at level 1, e custom imp_expression at level 99).

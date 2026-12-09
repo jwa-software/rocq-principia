@@ -14,7 +14,7 @@ From Principia Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
 
-(* The grammar of a program written between [imp<{] and [}>]: [imp] reads the
+(* The grammar of a program written between [\imp<{] and [}>]: [imp] reads the
  * commands, [imp_expression] the expressions in them.
  *)
 Declare Custom Entry imp.
@@ -1348,11 +1348,12 @@ End Hoare. (* Imp.Hoare *)
 
 (* The notations stand after every definition that uses their words: [skip],
  * [while] and [do] become keywords. A location is a global name, [#X] where
- * it is read and where it is written: [imp<{ #X := #X + 1 }>] is
+ * it is read and where it is written: [\imp<{ #X := #X + 1 }>] is
  * [Assignment X (Addition (Location X) (Number 1))].
  *)
 
-Notation "imp<{ c }>" := c (c custom imp at level 99).
+Notation "\imp<{ c }>" := c (c custom imp at level 99)
+  : principia_type_scope.
 
 Notation "( e )" := e
   (in custom imp_expression at level 0, e custom imp_expression at level 99).

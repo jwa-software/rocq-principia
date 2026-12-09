@@ -50,7 +50,7 @@ Compute Map.Sorted.find 6%z (Memory.Heap.block 5%z (7%z :: [8%z])%list_plus).
 
 ## Programs as values
 
-`Imp.Pointer` has the commands of `Imp` and four more. Values and addresses are both integers, and the expressions are those of `Imp`. A program can be written between `pointer<{` and `}>`:
+`Imp.Pointer` has the commands of `Imp` and four more. Values and addresses are both integers, and the expressions are those of `Imp`. A program can be written between `\pointer<{` and `}>`:
 
 | Notation | Textbook | Constructor | What it does |
 |:---|:---|:---|:---|
@@ -69,7 +69,7 @@ Definition X : Nat0 := 0%n0.
 Definition Y : Nat0 := 1%n0.
 
 Example pair
-  : pointer<{ #X := alloc (1, 2) ; #Y := [#X + 1] ; free #X }>
+  : \pointer<{ #X := alloc (1, 2) ; #Y := [#X + 1] ; free #X }>
     = Imp.Pointer.Sequence
         (Imp.Pointer.Allocation X
           (Imp.Arithmetic.Number 1%z :: [Imp.Arithmetic.Number 2%z])%list_plus)
@@ -101,7 +101,7 @@ The program below allocates one cell that holds `7`, here at the address `5`, an
 Example run
   : forsome (t : Imp.State),
       forsome (h : Memory.Heap),
-        Imp.Pointer.Execution pointer<{ #X := alloc (7) ; #Y := [#X] }>
+        Imp.Pointer.Execution \pointer<{ #X := alloc (7) ; #Y := [#X] }>
           (fun (n : Nat0) . 0%z) Memory.Heap.empty (Imp.Pointer.Outcome.Normal t h)
         /\ t Y = 7%z
   := Exists.introduction _
@@ -122,9 +122,9 @@ A lookup in the empty heap faults:
 
 ```
 Example fault
-  : Imp.Pointer.Execution pointer<{ #Y := [3] }>
+  : Imp.Pointer.Execution \pointer<{ #Y := [3] }>
       (fun (n : Nat0) . 0%z) Memory.Heap.empty Imp.Pointer.Outcome.Fault
-  := Imp.Pointer.Execution.fault pointer<{ #Y := [3] }> (fun (n : Nat0) . 0%z)
+  := Imp.Pointer.Execution.fault \pointer<{ #Y := [3] }> (fun (n : Nat0) . 0%z)
        Memory.Heap.empty 3%z (Identity.reflexivity _) (Identity.reflexivity _).
 ```
 

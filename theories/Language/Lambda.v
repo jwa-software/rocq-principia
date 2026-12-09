@@ -13,8 +13,8 @@ From Principia Require Import Types.Number.Nat0.
 
 Local Unset Elimination Schemes.
 
-(* The grammar of a term written between [lambda<{] and [}>], and of a simple
- * type written between [simple<{] and [}>].
+(* The grammar of a term written between [\lambda<{] and [}>], and of a simple
+ * type written between [\simple<{] and [}>].
  *)
 Declare Custom Entry lambda.
 Declare Custom Entry lambda_type.
@@ -34,12 +34,13 @@ Inductive T : Type :=
 
 Abbreviation Lambda := T.
 
-(* [fun x . fun y . x y] is written [lambda<{ lambda . lambda . 1 0 }>]: the body
+(* [fun x . fun y . x y] is written [\lambda<{ lambda . lambda . 1 0 }>]: the body
  * of [lambda .] reaches as far right as it can, and an application groups to
  * the left. [lambda] becomes a keyword.
  *)
 
-Notation "lambda<{ t }>" := t (t custom lambda at level 99).
+Notation "\lambda<{ t }>" := t (t custom lambda at level 99)
+  : principia_type_scope.
 
 Notation "( t )" := t (in custom lambda at level 0, t custom lambda at level 99).
 
@@ -1613,11 +1614,12 @@ Inductive T : Type :=
 
 Abbreviation Simple := T.
 
-(* [(o -> o) -> o -> o] is written [simple<{ (0 -> 0) -> 0 -> 0 }>], each base
+(* [(o -> o) -> o -> o] is written [\simple<{ (0 -> 0) -> 0 -> 0 }>], each base
  * type as its number.
  *)
 
-Notation "simple<{ a }>" := a (a custom lambda_type at level 99).
+Notation "\simple<{ a }>" := a (a custom lambda_type at level 99)
+  : principia_type_scope.
 
 Notation "( a )" := a (in custom lambda_type at level 0, a custom lambda_type at level 99).
 

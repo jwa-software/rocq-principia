@@ -38,13 +38,13 @@ Example language_all_delivers_imp_execution
         (Identity.reflexivity _)).
 
 Example language_all_parses_imp_assignment
-  : imp<{ #Nat0.Zero := #Nat0.Zero + 1 }>
+  : \imp<{ #Nat0.Zero := #Nat0.Zero + 1 }>
     = Imp.Assignment Nat0.Zero
         (Imp.Arithmetic.Addition (Imp.Arithmetic.Location Nat0.Zero) (Imp.Arithmetic.Number 1%z))
   := Identity.reflexivity _.
 
 Example language_all_parses_imp_while
-  : imp<{ while ~ #Nat0.Zero = 0 && true do #Nat0.Zero := #Nat0.Zero * 2 - 1 ; skip end }>
+  : \imp<{ while ~ #Nat0.Zero = 0 && true do #Nat0.Zero := #Nat0.Zero * 2 - 1 ; skip end }>
     = Imp.While
         (Imp.Boolean.Conjunction
           (Imp.Boolean.Negation
@@ -60,7 +60,7 @@ Example language_all_parses_imp_while
   := Identity.reflexivity _.
 
 Example language_all_parses_imp_conditional
-  : imp<{ if #Nat0.Zero <= 1 || false then skip else #Nat0.Zero := 0 end }>
+  : \imp<{ if #Nat0.Zero <= 1 || false then skip else #Nat0.Zero := 0 end }>
     = Imp.Conditional
         (Imp.Boolean.Disjunction
           (Imp.Boolean.LessOrEqual (Imp.Arithmetic.Location Nat0.Zero) (Imp.Arithmetic.Number 1%z))
@@ -94,7 +94,7 @@ Example language_all_computes_imp_hoare_annotated_erase
   : Imp.Hoare.Annotated.erase
       (Imp.Hoare.Annotated.While
         (fun (s : Imp.State) . Verum) (Imp.Boolean.Constant true) Imp.Hoare.Annotated.Skip)
-    = imp<{ while true do skip end }>
+    = \imp<{ while true do skip end }>
   := Identity.reflexivity _.
 
 Example language_all_delivers_imp_hoare_annotated_conditions_soundness
@@ -105,14 +105,14 @@ Example language_all_delivers_imp_hoare_annotated_conditions_soundness
 
 Example language_all_delivers_imp_hoare_valid
   : ({{ fun (s : Imp.State) . s Nat0.Zero = 1%z }}
-      imp<{ skip }>
+      \imp<{ skip }>
     {{ fun (s : Imp.State) . s Nat0.Zero = 1%z }})%imp
   := Imp.Hoare.Law.soundness _ _ _ (Imp.Hoare.Derivable.skip _).
 
 Example language_all_delivers_imp_hoare_derivable_assignment
   : Imp.Hoare.Derivable
       (fun (s : Imp.State) . (s Nat0.Zero + 1 = 2)%z)
-      imp<{ #Nat0.Zero := #Nat0.Zero + 1 }>
+      \imp<{ #Nat0.Zero := #Nat0.Zero + 1 }>
       (fun (s : Imp.State) . s Nat0.Zero = 2%z)
   := Imp.Hoare.Derivable.assignment _ _ _.
 
@@ -281,13 +281,13 @@ Example language_all_delivers_imp_pointer_separation_soundness
   := Imp.Pointer.Separation.Law.soundness.
 
 Example language_all_parses_imp_pointer_lookup
-  : pointer<{ #Nat0.Zero := [#Nat0.Zero + 1] }>
+  : \pointer<{ #Nat0.Zero := [#Nat0.Zero + 1] }>
     = Imp.Pointer.Lookup Nat0.Zero
         (Imp.Arithmetic.Addition (Imp.Arithmetic.Location Nat0.Zero) (Imp.Arithmetic.Number 1%z))
   := Identity.reflexivity _.
 
 Example language_all_parses_imp_pointer_allocation
-  : pointer<{ #Nat0.Zero := alloc (1, 2) ; [#Nat0.Zero] := 3 ; free #Nat0.Zero }>
+  : \pointer<{ #Nat0.Zero := alloc (1, 2) ; [#Nat0.Zero] := 3 ; free #Nat0.Zero }>
     = Imp.Pointer.Sequence
         (Imp.Pointer.Allocation Nat0.Zero
           (Imp.Arithmetic.Number 1%z :: [Imp.Arithmetic.Number 2%z])%list_plus)
@@ -789,13 +789,13 @@ Example language_all_delivers_lambda
   := Lambda.Abstraction (Lambda.Abstraction (Lambda.Index 1%n0)).
 
 Example language_all_parses_lambda_abstraction
-  : lambda<{ lambda . lambda . 1 0 }>
+  : \lambda<{ lambda . lambda . 1 0 }>
     = Lambda.Abstraction
         (Lambda.Abstraction (Lambda.Application (Lambda.Index 1%n0) (Lambda.Index 0%n0)))
   := Identity.reflexivity _.
 
 Example language_all_parses_lambda_application
-  : lambda<{ 2 1 (lambda . 0 0) }>
+  : \lambda<{ 2 1 (lambda . 0 0) }>
     = Lambda.Application
         (Lambda.Application (Lambda.Index 2%n0) (Lambda.Index 1%n0))
         (Lambda.Abstraction (Lambda.Application (Lambda.Index 0%n0) (Lambda.Index 0%n0)))
@@ -971,7 +971,7 @@ Example language_all_delivers_lambda_simple
   := Lambda.Simple.Arrow (Lambda.Simple.Base 0%n0) (Lambda.Simple.Base 0%n0).
 
 Example language_all_parses_lambda_simple_arrow
-  : simple<{ (0 -> 1) -> 0 -> 1 }>
+  : \simple<{ (0 -> 1) -> 0 -> 1 }>
     = Lambda.Simple.Arrow
         (Lambda.Simple.Arrow (Lambda.Simple.Base 0%n0) (Lambda.Simple.Base 1%n0))
         (Lambda.Simple.Arrow (Lambda.Simple.Base 0%n0) (Lambda.Simple.Base 1%n0))
