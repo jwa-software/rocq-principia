@@ -267,7 +267,7 @@ Instance U32_add_group
 Instance U32_add_abelian_group
   : Group.Abelian U32.add U32.Zero U32.negate :=
   {| Group.Abelian.group := U32_add_group
-   ; Group.Abelian.commutative := U32_add_commutative |}.
+   ; Group.Abelian.commutativity := U32_add_commutative |}.
 
 Instance U32_ring
   : Ring U32.add U32.Zero U32.negate U32.mul U32.One :=

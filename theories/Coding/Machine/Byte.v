@@ -2001,7 +2001,7 @@ Instance Byte_xor_group
 Instance Byte_xor_abelian_group
   : Group.Abelian Byte.xor Byte.Zero (fun (x : Byte) . x) :=
   {| Group.Abelian.group := Byte_xor_group
-   ; Group.Abelian.commutative := Byte_xor_commutative |}.
+   ; Group.Abelian.commutativity := Byte_xor_commutative |}.
 
 Instance Byte_ring
   : Ring Byte.xor Byte.Zero (fun (x : Byte) . x) Byte.and (Byte.flip Byte.Zero) :=

@@ -267,7 +267,7 @@ Instance U8_add_group
 Instance U8_add_abelian_group
   : Group.Abelian U8.add U8.Zero U8.negate :=
   {| Group.Abelian.group := U8_add_group
-   ; Group.Abelian.commutative := U8_add_commutative |}.
+   ; Group.Abelian.commutativity := U8_add_commutative |}.
 
 Instance U8_ring
   : Ring U8.add U8.Zero U8.negate U8.mul U8.One :=

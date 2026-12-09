@@ -6847,7 +6847,7 @@ Instance Nat0_add_commutative
 Instance Nat0_add_abelian_monoid
   : Monoid.Abelian Nat0.add Nat0.Zero :=
   {| Monoid.Abelian.monoid      := Nat0_add_monoid
-   ; Monoid.Abelian.commutative := Nat0_add_commutative |}.
+   ; Monoid.Abelian.commutativity := Nat0_add_commutative |}.
 
 Instance Nat0_mul_commutative
   : Commutative Nat0.mul := {|

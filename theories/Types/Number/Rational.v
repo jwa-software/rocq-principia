@@ -2520,7 +2520,7 @@ Instance Rational_add_group
 Instance Rational_add_abelian_group
   : Group.Abelian Rational.add Rational.Zero Rational.negate :=
   {| Group.Abelian.group       := Rational_add_group
-   ; Group.Abelian.commutative := Rational_add_commutative |}.
+   ; Group.Abelian.commutativity := Rational_add_commutative |}.
 
 Instance Rational_ring
   : Ring Rational.add Rational.Zero Rational.negate

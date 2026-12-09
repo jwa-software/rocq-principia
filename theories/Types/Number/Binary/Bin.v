@@ -1334,7 +1334,7 @@ Instance Bin_Signed_add_group
 Instance Bin_Signed_add_abelian_group
   : Group.Abelian Bin.Signed.add Bin.Signed.Zero Bin.Signed.negate :=
   {| Group.Abelian.group       := Bin_Signed_add_group
-   ; Group.Abelian.commutative := Bin_Signed_add_commutative |}.
+   ; Group.Abelian.commutativity := Bin_Signed_add_commutative |}.
 
 Instance Bin_Signed_mul_monoid
   : Monoid Bin.Signed.mul Nat.Fast.Unity :=

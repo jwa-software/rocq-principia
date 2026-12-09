@@ -319,7 +319,7 @@ Instance I16_add_group
 Instance I16_add_abelian_group
   : Group.Abelian I16.add I16.Zero I16.negate :=
   {| Group.Abelian.group := I16_add_group
-   ; Group.Abelian.commutative := I16_add_commutative |}.
+   ; Group.Abelian.commutativity := I16_add_commutative |}.
 
 Instance I16_ring
   : Ring I16.add I16.Zero I16.negate I16.mul I16.One :=

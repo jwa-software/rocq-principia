@@ -961,7 +961,7 @@ Instance Bit_xor_group
 Instance Bit_xor_abelian_group
   : Group.Abelian Bit.xor 0%bit (fun (b : Bit) . b) :=
   {| Group.Abelian.group := Bit_xor_group
-   ; Group.Abelian.commutative := Bit_xor_commutative |}.
+   ; Group.Abelian.commutativity := Bit_xor_commutative |}.
 
 Instance Bit_ring
   : Ring Bit.xor 0%bit (fun (b : Bit) . b) Bit.and 1%bit :=

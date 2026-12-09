@@ -572,7 +572,7 @@ Instance Bool_xor_group
 Instance Bool_xor_abelian_group
   : Group.Abelian Bool.xor false (fun (b : Bool) . b) :=
   {| Group.Abelian.group       := Bool_xor_group
-   ; Group.Abelian.commutative := Bool_xor_commutative |}.
+   ; Group.Abelian.commutativity := Bool_xor_commutative |}.
 
 Instance Bool_ring
   : Ring Bool.xor false (fun (b : Bool) . b) Bool.and true :=
@@ -587,7 +587,7 @@ Instance Bool_or_and_semiring
   : Semi.Ring Bool.or false Bool.and true :=
   {| Semi.Ring.abelian_monoid :=
       {| Monoid.Abelian.monoid      := Bool_or_monoid
-       ; Monoid.Abelian.commutative := Bool_or_commutative |}
+       ; Monoid.Abelian.commutativity := Bool_or_commutative |}
    ; Semi.Ring.monoid         := Bool_and_monoid
    ; Semi.Ring.distributivity := {| Distributive.distributivity := Bool.Law.conjunction.distributivity.over.disjunction |}
    ; Semi.Ring.annihilativity := {| Annihilative.annihilativity := Bool.Law.conjunction.annihilativity |} |}.
@@ -605,7 +605,7 @@ Instance Bool_or_and_integral_semiring
 Instance Bool_or_and_idempotent_semiring
   : Semi.Ring.Idempotent Bool.or false Bool.and true :=
   {| Semi.Ring.Idempotent.semiring   := Bool_or_and_semiring
-   ; Semi.Ring.Idempotent.idempotent := Bool_or_idempotent |}.
+   ; Semi.Ring.Idempotent.idempotence := Bool_or_idempotent |}.
 
 #[export] Instance Bool_and_or_lattice
   : Lattice Bool.LessThanOrEqualTo Bool.and Bool.or :=

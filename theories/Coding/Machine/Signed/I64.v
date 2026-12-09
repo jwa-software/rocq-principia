@@ -323,7 +323,7 @@ Instance I64_add_group
 Instance I64_add_abelian_group
   : Group.Abelian I64.add I64.Zero I64.negate :=
   {| Group.Abelian.group := I64_add_group
-   ; Group.Abelian.commutative := I64_add_commutative |}.
+   ; Group.Abelian.commutativity := I64_add_commutative |}.
 
 Instance I64_ring
   : Ring I64.add I64.Zero I64.negate I64.mul I64.One :=

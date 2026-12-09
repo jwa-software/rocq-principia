@@ -909,7 +909,7 @@ Instance W16_xor_group
 Instance W16_xor_abelian_group
   : Group.Abelian Word.W16.xor Word.W16.Zero (fun (x : Word.W16) . x) :=
   {| Group.Abelian.group := W16_xor_group
-   ; Group.Abelian.commutative := W16_xor_commutative |}.
+   ; Group.Abelian.commutativity := W16_xor_commutative |}.
 
 Instance W16_ring
   : Ring

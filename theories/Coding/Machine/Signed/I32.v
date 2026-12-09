@@ -320,7 +320,7 @@ Instance I32_add_group
 Instance I32_add_abelian_group
   : Group.Abelian I32.add I32.Zero I32.negate :=
   {| Group.Abelian.group := I32_add_group
-   ; Group.Abelian.commutative := I32_add_commutative |}.
+   ; Group.Abelian.commutativity := I32_add_commutative |}.
 
 Instance I32_ring
   : Ring I32.add I32.Zero I32.negate I32.mul I32.One :=

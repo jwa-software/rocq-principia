@@ -524,7 +524,7 @@ Instance Extended_min_abelian_monoid
       Monoid.Abelian (Ordered.min (A := Extended A)) +inf :=
   fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) .
     ({| Monoid.Abelian.monoid := Extended_min_monoid
-      ; Monoid.Abelian.commutative := Ordered_min_commutative |}).
+      ; Monoid.Abelian.commutativity := Ordered_min_commutative |}).
 
 Instance Extended_max_abelian_monoid
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}
@@ -532,7 +532,7 @@ Instance Extended_max_abelian_monoid
       Monoid.Abelian (Ordered.max (A := Extended A)) -inf :=
   fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) .
     ({| Monoid.Abelian.monoid := Extended_max_monoid
-      ; Monoid.Abelian.commutative := Ordered_max_commutative |}).
+      ; Monoid.Abelian.commutativity := Ordered_max_commutative |}).
 
 (* Under the [<=] of the order, [-inf] is the bottom of the lattice of [min] and [max]. *)
 Instance Extended_min_max_bounded_below_lattice

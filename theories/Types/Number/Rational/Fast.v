@@ -1201,7 +1201,7 @@ Instance Rational_Fast_add_group
 Instance Rational_Fast_add_abelian_group
   : Group.Abelian Rational.Fast.add Rational.Fast.Zero Rational.Fast.negate :=
   {| Group.Abelian.group       := Rational_Fast_add_group
-   ; Group.Abelian.commutative := Rational_Fast_add_commutative |}.
+   ; Group.Abelian.commutativity := Rational_Fast_add_commutative |}.
 
 Instance Rational_Fast_ring
   : Ring Rational.Fast.add Rational.Fast.Zero Rational.Fast.negate

@@ -1225,7 +1225,7 @@ Instance W64_xor_group
 Instance W64_xor_abelian_group
   : Group.Abelian Word.W64.xor Word.W64.Zero (fun (x : Word.W64) . x) :=
   {| Group.Abelian.group := W64_xor_group
-   ; Group.Abelian.commutative := W64_xor_commutative |}.
+   ; Group.Abelian.commutativity := W64_xor_commutative |}.
 
 Instance W64_ring
   : Ring

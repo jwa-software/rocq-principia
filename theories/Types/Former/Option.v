@@ -473,7 +473,7 @@ Instance Option_adjoin_abelian_monoid
       Monoid.Abelian (Option.adjoin op) None :=
   fun (A : Type) (op : A -> A -> A) (S : Semi.Group op) (C : Commutative op) .
     ({| Monoid.Abelian.monoid := Option_adjoin_monoid
-      ; Monoid.Abelian.commutative := Option_adjoin_commutative |}).
+      ; Monoid.Abelian.commutativity := Option_adjoin_commutative |}).
 
 Instance Option_adjoin_idempotent
   : forall {A : Type} {op : A -> A -> A} {D : Idempotent op}, Idempotent (Option.adjoin op) :=

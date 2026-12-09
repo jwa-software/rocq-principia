@@ -4465,7 +4465,7 @@ Instance Nat0_Fast_add_commutative
 Instance Nat0_Fast_add_abelian_monoid
   : Monoid.Abelian Nat0.Fast.add Nat0.Fast.Zero :=
   {| Monoid.Abelian.monoid      := Nat0_Fast_add_monoid
-   ; Monoid.Abelian.commutative := Nat0_Fast_add_commutative |}.
+   ; Monoid.Abelian.commutativity := Nat0_Fast_add_commutative |}.
 
 Instance Nat0_Fast_mul_commutative
   : Commutative Nat0.Fast.mul := {|
@@ -4558,4 +4558,4 @@ Instance Nat0_Fast_xor_group
 Instance Nat0_Fast_xor_abelian_group
   : Group.Abelian Nat0.Fast.xor Nat0.Fast.Zero (fun (n : Nat0.Fast) . n) :=
   {| Group.Abelian.group       := Nat0_Fast_xor_group
-   ; Group.Abelian.commutative := Nat0_Fast_xor_commutative |}.
+   ; Group.Abelian.commutativity := Nat0_Fast_xor_commutative |}.

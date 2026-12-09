@@ -1661,7 +1661,7 @@ Instance W128_xor_group
 Instance W128_xor_abelian_group
   : Group.Abelian Word.W128.xor Word.W128.Zero (fun (x : Word.W128) . x) :=
   {| Group.Abelian.group := W128_xor_group
-   ; Group.Abelian.commutative := W128_xor_commutative |}.
+   ; Group.Abelian.commutativity := W128_xor_commutative |}.
 
 Instance W128_ring
   : Ring

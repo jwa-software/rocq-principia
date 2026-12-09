@@ -3558,7 +3558,7 @@ Instance Integer_add_group
 Instance Integer_add_abelian_group
   : Group.Abelian Integer.add Integer.Zero Integer.negate :=
   {| Group.Abelian.group       := Integer_add_group
-   ; Group.Abelian.commutative := Integer_add_commutative |}.
+   ; Group.Abelian.commutativity := Integer_add_commutative |}.
 
 Instance Integer_ring
   : Ring Integer.add Integer.Zero Integer.negate Integer.mul

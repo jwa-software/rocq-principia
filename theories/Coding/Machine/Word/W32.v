@@ -1019,7 +1019,7 @@ Instance W32_xor_group
 Instance W32_xor_abelian_group
   : Group.Abelian Word.W32.xor Word.W32.Zero (fun (x : Word.W32) . x) :=
   {| Group.Abelian.group := W32_xor_group
-   ; Group.Abelian.commutative := W32_xor_commutative |}.
+   ; Group.Abelian.commutativity := W32_xor_commutative |}.
 
 Instance W32_ring
   : Ring
