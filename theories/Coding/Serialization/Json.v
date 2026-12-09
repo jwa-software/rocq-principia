@@ -26,6 +26,8 @@ From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Hash.
+From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
@@ -312,6 +314,34 @@ Fixpoint equal_to (j : Json) (k : Json) : Bool :=
       List.equal_to (Product.equal_to (Comparable.equal_to \product equal_to)) l1 l2
   | _,                 _                 => false
   end.
+
+Module hash. (* Json.hash *)
+
+(* [j] read into a hasher: three bits for the constructor, [Null] as 000 up
+ * to [Object] as 101, then its contents. An array is read as a list of
+ * values, an object as a list of pairs of a name and a value.
+ *)
+(* Json.hash.absorb *)
+(* [forall {S : Type} {Code : Type}, Hasher S Code -> Json -> S -> S] *)
+Fixpoint absorb {S : Type} {Code : Type} {H : Hasher S Code} (j : Json) (s : S) : S :=
+  match j with
+  | Json.Null =>
+      Hasher.absorb false (Hasher.absorb false (Hasher.absorb false s))
+  | Json.Boolean b =>
+      Hasher.absorb b (Hasher.absorb true (Hasher.absorb false (Hasher.absorb false s)))
+  | Json.Number m x =>
+      Bin.Signed.hash.absorb x (Bin.Signed.hash.absorb m
+        (Hasher.absorb false (Hasher.absorb true (Hasher.absorb false s))))
+  | Json.String t =>
+      Utf8.String.hash.absorb t (Hasher.absorb true (Hasher.absorb true (Hasher.absorb false s)))
+  | Json.Array l =>
+      List.hash.absorb absorb l (Hasher.absorb false (Hasher.absorb false (Hasher.absorb true s)))
+  | Json.Object l =>
+      List.hash.absorb (Product.hash.absorb (Utf8.String.hash.absorb \product absorb)) l
+        (Hasher.absorb true (Hasher.absorb false (Hasher.absorb true s)))
+  end.
+
+End hash. (* Json.hash *)
 
 Local Open Scope principia_bit_scope.
 
@@ -6196,8 +6226,13 @@ Instance Json_comparable
   {| Comparable.equal_to := equal_to
    ; Comparable.reflection := Json.Law.equality.reflection |}.
 
+Instance Json_hash
+  : Hash T :=
+  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
+
 End Json. (* Json *)
 
 Abbreviation Json := Json.T.
 
 Existing Instance Json.Json_comparable.
+Existing Instance Json.Json_hash.
