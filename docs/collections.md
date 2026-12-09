@@ -8,7 +8,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 A collection holds several values of one type: a list, a tree, a set, a map. `theories/Types/Collection/` holds them, one family per file, and `From Principia Require Import Types.Collection.All` brings them.
 
 - **Membership is a proposition and a test.** Every collection states `<Type>.Contains a c`, and decides it with `<Type>.test.member`, which answers a `Bool`. One notation serves them all: `a \in c`, and `a \notin c` for its negation. `c \ni a` and `c \notni a` read the same, with the collection first.
-- **A count or a position is a binary number**, a `Nat0.Fast`, so that no count is walked one unit at a time: `List.length`, `List.nth`.
+- **A count or a position is a binary number**, a `Nat0.Fast`, so that no count is walked one unit at a time: `\cardinality c`, `List.nth`.
 - **An order is the element type's.** A sorted collection reads the `Ordered` instance of the type of its elements or keys, `Menge.Ordered Nat0`, and a sort takes a test `le`.
 - **The laws of a type stand in its file**, in its module `Law`, under the noun of each operation: `List.Law.concatenation.associativity` in `theories/Types/Collection/List.v`. `Search _ inside List.Law.concatenation.` lists the laws of one operation.
 
@@ -20,7 +20,7 @@ Local Open Scope principia_nat0_scope.
 
 Definition l : List Nat0 := 3 :: 1 :: 2 :: [].
 
-Compute List.map Nat0.increment l.                           (* 4 :: 2 :: 3 :: [] *)
+Compute \map Nat0.increment l.                               (* 4 :: 2 :: 3 :: [] *)
 Compute List.fold.right Nat0.add 0 l.                        (* 6 *)
 Compute List.head l.                                         (* Some 3 *)
 Compute List.sort.merge (\less_than_or_equal_to) l.          (* 1 :: 2 :: 3 :: [] *)
@@ -47,7 +47,7 @@ Compute Multiset.Sorted.count 1 b.                           (* 10%nat0_fast, tw
 
 - **The problem.** Most data is a sequence: the digits of a number, the characters of a text, the steps of a path. A sequence has an order and may repeat an element.
 - **The type.** `List A` is empty, `[]`, or an element before a list, `a :: l`, both under the key `%list`. The constructors are `List.Nil` and `List.Cons`.
-- **The operations.** `l1 ++ l2` joins two lists, `List.map f l` changes every element, `List.filter p l` keeps the elements that pass, and `List.fold.right f z l` combines them into one value. `List.length`, `List.reverse`, `List.nth`, `List.take`, etc., stand in the same file.
+- **The operations.** `l1 ++ l2` joins two lists, `\map f l` changes every element, `List.filter p l` keeps the elements that pass, and `List.fold.right f z l` combines them into one value. `\cardinality l` counts the elements. `List.reverse`, `List.nth`, `List.take`, etc., stand in the same file.
 - **An end is an `Option`.** `List.head`, `List.last` and `List.tail` answer `None` on the empty list, since it has no end.
 - **Sorting takes a test.** `List.sort.merge le l` sorts by a test `le : A -> A -> Bool`, and `List.sort.insertion` does the same more slowly. Their laws take the totality and the transitivity of `le` as premises.
 - **What it does not say.** That a list has an element; that is `List.Plus`. Nor that its elements are distinct or in order; those are the sorted collections below.
@@ -76,7 +76,7 @@ Compute Multiset.Sorted.count 1 b.                           (* 10%nat0_fast, tw
 
 - **The problem.** A list reaches its last element through every other. A tree branches, so a path from the root to an element can be short.
 - **The type.** `Tree.Binary A` is `Tree.Binary.Leaf`, which holds nothing, or `Tree.Binary.Node l a r`, the element `a` between the subtrees `l` and `r`. It has no notation.
-- **The operations.** `Tree.Binary.size` counts the elements and `Tree.Binary.height` the levels. `Tree.Binary.convert.into.list` reads the tree in order: the left subtree, the element, the right subtree. `Tree.Binary.map`, `Tree.Binary.mirror`, etc., stand in the same file.
+- **The operations.** `\cardinality t` counts the elements and `Tree.Binary.height t` the levels. `Tree.Binary.convert.into.list` reads the tree in order: the left subtree, the element, the right subtree. `\map f t` changes every element. `Tree.Binary.mirror`, etc., stand in the same file.
 - **What it does not say.** That two trees with the same elements are equal. They may differ in shape, so a statement about what a tree holds goes through `convert.into.list` or `Contains`, not through `=`.
 
 ---
@@ -215,16 +215,19 @@ A class lets one name serve every collection that has an instance of it:
 
 | Class | Gives | Example |
 |:---|:---|:---|
-| `Sized C` | The number of elements | `Sized.cardinality l` is three, for a list as for a set |
+| `Sized C` | The number of elements, with the notation `\cardinality` | `\cardinality l` is three, for a list as for a set |
 | `Container C A` | Membership, with the notation `\in` | `3 \in l` |
 | `Iterable C A` | A walk through the elements, one at a time | `Iterable.seed c` starts it |
-| `Functor F` | One change applied to every element | `Functor.map Nat0.increment (Some 1)` is `Some 2` |
-| `Monad F` | Steps chained, each of which may fail | `Monad.bind`, `Monad.unit` |
+| `Functor F` | One change applied to every element, with the notation `\map` | `\map Nat0.increment (Some 1)` is `Some 2` |
+| `Bifunctor F` | Two changes, one applied to each side | `Bifunctor.map f g (a \product b)` is `(f a) \product (g b)` |
+| `Monad F` | Steps chained, each of which may fail, with the notation `\bind` | `\bind m f`, `Monad.unit` |
 
 - **`Sized` and `Container` are classes over the collection's own type**, so that a type whose parameters do not show its elements, such as `Range step steps`, has an instance too.
 - **`Functor` and `Monad` are classes over a container `F : Type -> Type`**, such as `List` and `Option`, and each states its laws as fields.
+- **`Bifunctor` is a class over a former of two types `F : Type -> Type -> Type`**, such as `Product` and `Coproduct`, and states its laws as fields too.
+- **The operations are written by their notations**: `\cardinality c`, `\map f x` and `\bind m f`, and `(\cardinality)`, `(\map)` and `(\bind)` for an operation by itself. `Bifunctor.map` has no notation.
 - **What they do not say.** `Sized` and `Container` state no law: a count alone, or a relation alone, constrains nothing. And a `Functor` does not say how many elements there are, or in which order.
 
 ---
 
-*Last revision: 2026-12-09*
+*Last revision: 2026-12-10*

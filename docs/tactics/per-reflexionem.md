@@ -134,7 +134,7 @@ So `true` is not the only value that a test can give. A law `(m <=> n) = Compari
 | `Nat0.Prime 91` | The goal stays. | The statement is false. |
 | `Nat0.Prime n`, with `n : Nat0` in the context | The goal stays. | The test does not compute to `true` or to `false`. |
 | `Nat0.Prime 5 /\ Nat0.Prime 7` | The goal stays. | No registered law reflects the goal. |
-| `Sized.cardinality ([] : List Nat0)%list = 0%nat0_fast` | The goal stays. | More than one registered law reflects the goal. |
+| `\cardinality ([] : List Nat0)%list = 0%nat0_fast` | The goal stays. | More than one registered law reflects the goal. |
 
 After a `;`, the tactic treats each goal by itself: `divide et impera; per reflexionem?.` on `Nat0.Prime 5 /\ Nat0.Prime n` closes `Nat0.Prime 5` and leaves `Nat0.Prime n`.
 
@@ -231,7 +231,7 @@ What each step gives, on the goal `Lit On`:
 | `per reflexionem.` | `~ Nat0.Prime 97` | `per reflexionem: the statement is true, so its negation is not provable` |
 | `per reflexionem.` | `Nat0.Prime n`, with `n : Nat0` in the context | `per reflexionem: the test does not compute to true or to false` |
 | `per reflexionem.` | `Nat0.Prime 5 /\ Nat0.Prime 7` | `per reflexionem: no registered law reflects the goal` |
-| `per reflexionem.` | `Sized.cardinality ([] : List Nat0)%list = 0%nat0_fast` | `per reflexionem: more than one registered law reflects the goal; name one` |
+| `per reflexionem.` | `\cardinality ([] : List Nat0)%list = 0%nat0_fast` | `per reflexionem: more than one registered law reflects the goal; name one` |
 | `per reflexionem Nat0.Law.coprimality.reflection.` | `Nat0.Prime 97` | `per reflexionem: the law does not reflect the goal` |
 | `per reflexionem Nat0.Law.addition.commutativity.` | `Nat0.Prime 97` | `per reflexionem: the law is not a biconditional` |
 
@@ -244,7 +244,7 @@ With a law named, the first three errors are the same.
 - **The time is the time of the test.** The tactic computes the test once, and `Qed` computes it once more. The registered law of `Nat0.Prime` tests on a binary number and tries only the divisors `d` with `d * d <= n`: on `Nat0.Prime 65537%n0` the tactic takes less than half a second. `Nat0.Law.primality.reflection` tests in `Nat0`, which is unary, and tries every divisor: with `per reflexionem Nat0.Law.primality.reflection.`, `Nat0.Prime 97%n0` takes a part of a second, and `Nat0.Prime 997%n0` does not end in a minute.
 - **A test on a variable does not compute.** For `Nat0.Prime n` with `n` a variable, the test stays as it is. Give `n` its values first, by `match`.
 - **The goal is one statement, or one statement under one `~`.** The tactic does not take `Nat0.Prime 5 /\ Nat0.Prime 7` or `~ ~ Nat0.Prime 5` apart. For both the message is `per reflexionem: no registered law reflects the goal`.
-- **Some goals have two registered laws.** `Sized.cardinality ([] : List Nat0)%list = 0%nat0_fast` has `Sized.Law.emptiness.reflection` and `Comparable.Law.equality.reflection`, since a size is a number and numbers have an instance of `Comparable`. `per reflexionem Sized.Law.emptiness.reflection.` closes it. The same holds for its negation.
+- **Some goals have two registered laws.** `\cardinality ([] : List Nat0)%list = 0%nat0_fast` has `Sized.Law.emptiness.reflection` and `Comparable.Law.equality.reflection`, since a size is a number and numbers have an instance of `Comparable`. `per reflexionem Sized.Law.emptiness.reflection.` closes it. The same holds for its negation.
 - **Some laws are used only by name.** The tactic finds a registered law by the head of its right side. The right side of `Ordered.reflection` is `lt m n`, and `lt` is a variable. The right sides of `Multiset.Sorted.Law.inclusion.reflection` and `Menge.Ordered.Law.inclusion.reflection` begin with `forall`.
 - **A registered law is found by the name that the goal is written with.** With `Definition Dozens (n : Nat0) : Prop := Nat0.Divides 12%n0 n.`, the goal `Dozens 144` has no registered law. `per reflexionem Nat0.Law.divisibility.reflection.` closes it, and so does `simpl Dozens in |- *.` before `per reflexionem.`
 
@@ -262,4 +262,4 @@ The header of [`theories/Core/Tactic/PER_REFLEXIONEM.v`](../../theories/Core/Tac
 
 ---
 
-*Last revision: 2026-12-09*
+*Last revision: 2026-12-10*

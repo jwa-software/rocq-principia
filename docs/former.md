@@ -34,7 +34,7 @@ Compute Assignment.McCarthy.store constant [true := false] false.  (* true *)
 
 - **The problem.** A function gives one answer, and some answers have two parts: a quotient with its remainder, a key with its value. The two parts need one type.
 - **The type.** `Product A B`, written `A \Product B`, has one constructor, `Product.introduction a b`, written `a \product b`.
-- **The operations.** `Product.first` and `Product.second` give the two parts, also written `\pi_1` and `\pi_2`, and `Product.swap` exchanges them. `Product.curry`, `Product.map.both`, etc., stand in the same file.
+- **The operations.** `Product.first` and `Product.second` give the two parts, also written `\pi_1` and `\pi_2`, and `Product.swap` exchanges them. `Product.map f g` applies `f` to the first part and `g` to the second, which makes `Product` a `Bifunctor` (`Bifunctor.map f g`). `Product.curry`, `Product.map.first`, etc., stand in the same file.
 - **What it does not say.** Which part is the answer. A pair of a value and its key says so by a type of its own, as `Assignment` does below.
 
 ---
@@ -43,7 +43,7 @@ Compute Assignment.McCarthy.store constant [true := false] false.  (* true *)
 
 - **The problem.** Some values are one of two kinds: a number or a text, a result or the reason there is none. One type has to hold either, and say which it holds.
 - **The type.** `Coproduct A B`, written `A \Coproduct B`, has two constructors: `Coproduct.introduction_left a`, written `a \coproduct _`, and `Coproduct.introduction_right b`, written `_ \coproduct b`. The `_` stands for the side that holds nothing, and `_ \coproduct _` reads as the right one.
-- **The operations.** `Coproduct.copair f g c` answers with `f` on a left value and with `g` on a right one, which is how a value of either kind is used. `Coproduct.swap`, `Coproduct.map.left`, etc., stand in the same file.
+- **The operations.** `Coproduct.copair f g c` answers with `f` on a left value and with `g` on a right one, which is how a value of either kind is used. `Coproduct.map f g` applies `f` to a left value and `g` to a right one, which makes `Coproduct` a `Bifunctor` (`Bifunctor.map f g`). `Coproduct.swap`, `Coproduct.map.left`, etc., stand in the same file.
 - **What it does not say.** What the two sides mean. Where one side is the answer and the other an error, the type is [Result](result.md).
 
 ---
@@ -82,7 +82,7 @@ Compute Assignment.McCarthy.store constant [true := false] false.  (* true *)
 - **The type.** `Extended A` holds each value `a` of `A` as `Finite a`, and two more values: `-inf` below every other value and `+inf` above every other value. `Finite` is written bare, as `Some` is. `-inf` and `+inf` are written so in every scope, patterns included.
 - **The order.** `Extended.less_than` puts `-inf` first and `+inf` last, and orders two finite values as the type does. Where the type is `Ordered`, the instance `Extended_ordered` makes `Extended A` `Ordered` too, so every law of `Ordered` holds for it. `Finite` keeps the order of the type and adds no other (`Extended.Law.order.embedding`).
 - **The structures of the two ends.** `+inf` is the identity of `min` and `-inf` the identity of `max`, so each is a commutative monoid. Under the order, `-inf` is the bottom and `+inf` the top of the lattice of `min` and `max`, a bounded lattice. `Search _ inside Extended.Law.` lists the laws.
-- **Without an order.** `Extended.map f` applies `f` to a finite value and leaves the infinities, which makes `Extended` a `Functor`. Extended values can be told apart where the values of the type can (`Comparable`).
+- **Without an order.** `Extended.map f` applies `f` to a finite value and leaves the infinities, which makes `Extended` a `Functor`, written `\map f e` outside `Extended.v`. Extended values can be told apart where the values of the type can (`Comparable`).
 - **What it does not say.** Arithmetic. `Extended` adds the two infinities to the order of a type, and `-inf + +inf` has no value.
 
 ```
@@ -108,4 +108,4 @@ Two formers have a guide of their own:
 
 ---
 
-*Last revision: 2026-12-09*
+*Last revision: 2026-12-10*
