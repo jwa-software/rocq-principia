@@ -19,6 +19,14 @@ Definition Negation := fun (A : Prop) . A -> Falsum.
 Notation "~ A" := (Negation A)
   : principia_type_scope.
 
+(* [~ A] spelled as a word. *)
+Notation "\not A" := (Negation A) (only parsing)
+  : principia_type_scope.
+
+(* [~ A] spelled by name. *)
+Notation "\Negation A" := (Negation A) (only parsing)
+  : principia_type_scope.
+
 Module Negation. (* Negation *)
 
 Module Law. (* Negation.Law *)

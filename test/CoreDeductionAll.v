@@ -23,6 +23,14 @@ Example core_deduction_all_delivers_junction_names
     Identity.reflexivity _ \conj Identity.reflexivity _
       \conj Identity.reflexivity _ \conj Identity.reflexivity _.
 
+Example core_deduction_all_delivers_negation_names
+  : forall (A : Prop) (B : Prop),
+      (\not A) = (~ A) /\ (\Negation A) = (~ A)
+      /\ (\not A /\ B) = (~ A /\ B) /\ (\not \not A) = (~ ~ A)
+  := fun (A : Prop) (B : Prop) .
+    Identity.reflexivity _ \conj Identity.reflexivity _
+      \conj Identity.reflexivity _ \conj Identity.reflexivity _.
+
 Example core_deduction_all_delivers_junction_proofs
   : forall (A : Prop) (B : Prop) (C : Prop) (a : A) (b : B) (c : C) (na : ~ A) (nb : ~ B),
       (a \conj b \conj c) = Conjunction.introduction a (Conjunction.introduction b c)

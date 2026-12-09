@@ -292,6 +292,13 @@ Reserved Notation "x <-> y"
   (at level 95, no associativity).
 Reserved Notation "~ x"
   (at level 75, right associativity).
+(* [~] spelled as a word, and by the name of its connective as the junctions
+ * are.
+ *)
+Reserved Notation "\not x"
+  (at level 75, right associativity).
+Reserved Notation "\Negation x"
+  (at level 75, right associativity).
 Reserved Notation "x ^ y"
   (at level 30, right associativity).
 Reserved Notation "! b"
