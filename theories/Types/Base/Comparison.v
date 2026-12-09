@@ -5,6 +5,8 @@
 From Principia Require Import Core.All.
 From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Hash.
+From Principia Require Import Types.Typeclass.Hasher.
 
 Local Unset Elimination Schemes.
 
@@ -61,6 +63,22 @@ Definition equal_to := fun (c1 : Comparison) (c2 : Comparison) .
   | _,       _       => false
   end.
 
+Module hash. (* Comparison.hash *)
+
+(* [c] read into a hasher as two bits: [Less] as 00, [Equal] as 01 and
+ * [Greater] as 10.
+ *)
+(* Comparison.hash.absorb *)
+(* [forall {S : Type} {Code : Type}, Hasher S Code -> Comparison -> S -> S] *)
+Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (c : Comparison) (s : S) .
+  match c with
+  | Less    => Hasher.absorb false (Hasher.absorb false s)
+  | Equal   => Hasher.absorb true (Hasher.absorb false s)
+  | Greater => Hasher.absorb false (Hasher.absorb true s)
+  end.
+
+End hash. (* Comparison.hash *)
+
 Module Law. (* Comparison.Law *)
 
 Module transposition. (* Comparison.Law.transposition *)
@@ -103,8 +121,13 @@ Instance Comparison_comparable
   {| Comparable.equal_to := equal_to
    ; Comparable.reflection := Comparison.Law.equality.reflection |}.
 
+Instance Comparison_hash
+  : Hash T :=
+  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
+
 End Comparison. (* Comparison *)
 
 Abbreviation Comparison := Comparison.T.
 
 Existing Instance Comparison.Comparison_comparable.
+Existing Instance Comparison.Comparison_hash.

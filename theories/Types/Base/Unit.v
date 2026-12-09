@@ -5,6 +5,8 @@
 From Principia Require Import Core.All.
 From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Hash.
+From Principia Require Import Types.Typeclass.Hasher.
 
 Local Unset Elimination Schemes.
 
@@ -32,6 +34,15 @@ Definition induction
 (* Unit.equal_to *)
 (* [Unit -> Unit -> Bool] *)
 Definition equal_to := fun (u1 : Unit) (u2 : Unit) . true.
+
+Module hash. (* Unit.hash *)
+
+(* The one element carries nothing, so no bit is read. *)
+(* Unit.hash.absorb *)
+(* [forall {S : Type} {Code : Type}, Hasher S Code -> Unit -> S -> S] *)
+Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (u : Unit) (s : S) . s.
+
+End hash. (* Unit.hash *)
 
 Module Law. (* Unit.Law *)
 
@@ -64,8 +75,13 @@ Instance Unit_comparable
   {| Comparable.equal_to := equal_to
    ; Comparable.reflection := Unit.Law.equality.reflection |}.
 
+Instance Unit_hash
+  : Hash T :=
+  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
+
 End Unit. (* Unit *)
 
 Abbreviation Unit := Unit.T.
 
 Existing Instance Unit.Unit_comparable.
+Existing Instance Unit.Unit_hash.
