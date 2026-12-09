@@ -152,7 +152,7 @@ Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
 Definition equal_to := fun (m : Nat0) (n : Nat0) .
   match m, n with
   | 0,   0   => true
-  | + p, + q => Comparable.equal_to p q
+  | + p, + q => (p == q)
   | _,   _   => false
   end.
 
@@ -174,7 +174,7 @@ End hash. (* Nat0.hash *)
 Definition less_than := fun (m : Nat0) (n : Nat0) .
   match m, n with
   | 0,   + _ => true
-  | + p, + q => Ordered.less_than p q
+  | + p, + q => (p \less_than q)
   | _,   _   => false
   end.
 
@@ -1483,7 +1483,7 @@ Instance Nat0_ordered
 (* Nat0.sub *)
 (* [Nat0 -> Nat0 -> Option Nat0] *)
 Definition sub := fun (m : Nat0) (n : Nat0) .
-  match Ordered.less_than_or_equal_to n m with
+  match (n \less_than_or_equal_to m) with
   | true  => Some (sub.saturating m n)
   | false => None
   end.
@@ -1508,7 +1508,7 @@ Fixpoint nat (dividend : Nat) (divisor : Nat) : Product Nat0 Nat0 :=
   | Nat.Successor dividend' =>
       match nat dividend' divisor with
       | (quotient \product remainder) =>
-          match Comparable.equal_to (++ remainder) (+ divisor) with
+          match ((++ remainder) == (+ divisor)) with
           | true  => ((++ quotient) \product 0)
           | false => (quotient \product (++ remainder))
           end
@@ -1607,8 +1607,8 @@ Definition Odd := fun (n : Nat0) .
 (* [Nat0 -> Nat0 -> Bool] *)
 Definition divides := fun (d : Nat0) (n : Nat0) .
   match d with
-  | 0   => Comparable.equal_to n 0
-  | + p => Comparable.equal_to (n %. p) 0
+  | 0   => (n == 0)
+  | + p => ((n %. p) == 0)
   end.
 
 Module Euclid. (* Nat0.Euclid *)
@@ -1660,7 +1660,7 @@ Definition Coprime := fun (a : Nat0) (b : Nat0) . gcd a b = + Nat.One.
 
 (* Nat0.coprime *)
 (* [Nat0 -> Nat0 -> Bool] *)
-Definition coprime := fun (a : Nat0) (b : Nat0) . Comparable.equal_to (gcd a b) (+ Nat.One).
+Definition coprime := fun (a : Nat0) (b : Nat0) . ((gcd a b) == (+ Nat.One)).
 
 (* [p] is above one and divisible by one and itself alone. *)
 (* Nat0.Prime *)
@@ -1691,7 +1691,7 @@ Definition even := fun (n : Nat0) . divides (+ two) n.
 
 (* Nat0.test.odd *)
 (* [Nat0 -> Bool] *)
-Definition odd := fun (n : Nat0) . Comparable.equal_to (n %. two) (+ Nat.One).
+Definition odd := fun (n : Nat0) . ((n %. two) == (+ Nat.One)).
 
 (* Bit [i] of [n], [true] for 1, counted from 0 at the lowest bit. *)
 (* Nat0.test.bit *)
@@ -1884,7 +1884,7 @@ Module right. (* Nat0.Law.comparison.right *)
 (* Nat0.Law.comparison.right.scaling *)
 Theorem scaling
   : forall (a : Nat0) (b : Nat0) (c : Nat),
-      Ordered.compare (a * (+ c)) (b * (+ c)) = Ordered.compare a b.
+      ((a * (+ c)) <=> (b * (+ c))) = (a <=> b).
 Proof.
   intros a b c.
   lemma scaled : forall (x : Nat0) (y : Nat0), x < y -> x * (+ &c) < y * (+ &c).
@@ -1898,7 +1898,7 @@ Proof.
   }
   let proof strict := Ordered.Law.comparison.strict.specification.
   let proof greater := Ordered.Law.comparison.strict.transposition.specification.
-  match (Ordered.compare &a &b) with | Less | Equal | Greater end |- k.
+  match (&a <=> &b) with | Less | Equal | Greater end |- k.
   - let proof l := modus aequans (&strict &a &b), &k.
     ipso (modus aequans (&strict (&a * (+ &c)) (&b * (+ &c))), (&scaled &a &b &l)).
   - leibniz (modus aequans (Ordered.Law.comparison.equality.specification &a &b), &k) in |- *.
@@ -1916,10 +1916,10 @@ Module maximum. (* Nat0.Law.maximum *)
 Module left. (* Nat0.Law.maximum.left *)
 
 (* Nat0.Law.maximum.left.identity *)
-Lemma identity : forall (n : Nat0), Ordered.max 0 n = n.
+Lemma identity : forall (n : Nat0), \max 0 n = n.
 Proof.
   intros n.
-  simpl Ordered.max in |- *.
+  simpl (\max) in |- *.
   match n with | | n' end; quod idem est.
 Qed.
 
@@ -1928,11 +1928,11 @@ End left. (* Nat0.Law.maximum.left *)
 Module right. (* Nat0.Law.maximum.right *)
 
 (* Nat0.Law.maximum.right.identity *)
-Lemma identity : forall (n : Nat0), Ordered.max n 0 = n.
+Lemma identity : forall (n : Nat0), \max n 0 = n.
 Proof.
   intros n.
   let proof swap
-    : Ordered.max n 0 = Ordered.max 0 n
+    : \max n 0 = \max 0 n
     := Ordered.Law.maximum.commutativity n 0.
   leibniz -> &swap in |- *.
   ipso (maximum.left.identity n).
@@ -1942,7 +1942,7 @@ End right. (* Nat0.Law.maximum.right *)
 
 (* Nat0.Law.maximum.identity *)
 Theorem identity
-  : forall (n : Nat0), (Ordered.max 0 n = n) /\ (Ordered.max n 0 = n).
+  : forall (n : Nat0), (\max 0 n = n) /\ (\max n 0 = n).
 Proof.
   intros n.
   divide et impera.
@@ -1957,10 +1957,10 @@ Module minimum. (* Nat0.Law.minimum *)
 Module left. (* Nat0.Law.minimum.left *)
 
 (* Nat0.Law.minimum.left.annihilation *)
-Lemma annihilation : forall (n : Nat0), Ordered.min 0 n = 0.
+Lemma annihilation : forall (n : Nat0), \min 0 n = 0.
 Proof.
   intros n.
-  simpl Ordered.min in |- *.
+  simpl (\min) in |- *.
   match n with | | n' end; quod idem est.
 Qed.
 
@@ -1969,7 +1969,7 @@ Module distributivity. (* Nat0.Law.minimum.left.distributivity *)
 (* Nat0.Law.minimum.left.distributivity.addition *)
 Theorem addition
   : forall (k : Nat0) (m : Nat0) (n : Nat0),
-      k + Ordered.min m n = Ordered.min (k + m) (k + n).
+      k + (\min) m n = \min (k + m) (k + n).
 Proof.
   intros k m n.
   let proof spec
@@ -1979,33 +1979,33 @@ Proof.
   match &totality with | h | h end.
   -
     let proof e1
-      : Ordered.min m n = m
+      : \min m n = m
       := modus aequans (spec m n), h.
     leibniz e1 in |- *.
     let proof law1 := Ordered.Law.minimum.specification (k + m) (k + n).
     let proof e2
-      : Ordered.min (k + m) (k + n) = k + m
+      : \min (k + m) (k + n) = k + m
       := modus aequans &law1, (addition.order.monotonicity k m n h).
     leibniz e2 in |- *.
 
     quod idem est.
   -
     let proof c1
-      : Ordered.min m n = Ordered.min n m
+      : \min m n = \min n m
       := Ordered.Law.minimum.commutativity m n.
     let proof c2
-      : Ordered.min (k + m) (k + n) = Ordered.min (k + n) (k + m)
+      : \min (k + m) (k + n) = \min (k + n) (k + m)
       := Ordered.Law.minimum.commutativity (k + m) (k + n).
     leibniz c1 in |- *.
     leibniz c2 in |- *.
 
     let proof e1
-      : Ordered.min n m = n
+      : \min n m = n
       := modus aequans (spec n m), h.
     leibniz e1 in |- *.
     let proof law2 := Ordered.Law.minimum.specification (k + n) (k + m).
     let proof e2
-      : Ordered.min (k + n) (k + m) = k + n
+      : \min (k + n) (k + m) = k + n
       := modus aequans &law2, (addition.order.monotonicity k n m h).
     leibniz e2 in |- *.
 
@@ -2019,11 +2019,11 @@ End left. (* Nat0.Law.minimum.left *)
 Module right. (* Nat0.Law.minimum.right *)
 
 (* Nat0.Law.minimum.right.annihilation *)
-Lemma annihilation : forall (n : Nat0), Ordered.min n 0 = 0.
+Lemma annihilation : forall (n : Nat0), \min n 0 = 0.
 Proof.
   intros n.
   let proof swap
-    : Ordered.min n 0 = Ordered.min 0 n
+    : \min n 0 = \min 0 n
     := Ordered.Law.minimum.commutativity n 0.
   leibniz &swap in |- *.
   ipso (minimum.left.annihilation n).
@@ -2034,14 +2034,14 @@ Module distributivity. (* Nat0.Law.minimum.right.distributivity *)
 (* Nat0.Law.minimum.right.distributivity.addition *)
 Theorem addition
   : forall (k : Nat0) (m : Nat0) (n : Nat0),
-      Ordered.min m n + k = Ordered.min (m + k) (n + k).
+      \min m n + k = \min (m + k) (n + k).
 Proof.
   intros k m n.
-  euclid Ordered.min &m &n + &k
-    = &k + Ordered.min &m &n            per addition.commutativity (Ordered.min &m &n) &k
-    = Ordered.min (&k + &m) (&k + &n)   per minimum.left.distributivity.addition &k &m &n
-    = Ordered.min (&m + &k) (&k + &n)   per addition.commutativity &k &m
-    = Ordered.min (&m + &k) (&n + &k)   per addition.commutativity &k &n.
+  euclid (\min) &m &n + &k
+    = &k + (\min) &m &n            per addition.commutativity (\min &m &n) &k
+    = \min (&k + &m) (&k + &n)   per minimum.left.distributivity.addition &k &m &n
+    = \min (&m + &k) (&k + &n)   per addition.commutativity &k &m
+    = \min (&m + &k) (&n + &k)   per addition.commutativity &k &n.
 Qed.
 
 End distributivity. (* Nat0.Law.minimum.right.distributivity *)
@@ -2056,8 +2056,8 @@ Module distributivity. (* Nat0.Law.minimum.distributivity *)
 (* Nat0.Law.minimum.distributivity.addition *)
 Theorem addition
   : forall (k : Nat0) (m : Nat0) (n : Nat0),
-      k + Ordered.min m n = Ordered.min (k + m) (k + n)
-      /\ Ordered.min m n + k = Ordered.min (m + k) (n + k).
+      k + (\min) m n = \min (k + m) (k + n)
+      /\ \min m n + k = \min (m + k) (n + k).
 Proof.
   intros k m n.
   divide et impera.
@@ -2069,7 +2069,7 @@ End distributivity. (* Nat0.Law.minimum.distributivity *)
 
 (* Nat0.Law.minimum.annihilativity *)
 Theorem annihilativity
-  : forall (n : Nat0), (Ordered.min 0 n = 0) /\ (Ordered.min n 0 = 0).
+  : forall (n : Nat0), (\min 0 n = 0) /\ (\min n 0 = 0).
 Proof.
   intros n.
   divide et impera.
@@ -2248,7 +2248,7 @@ Theorem truncation
 Proof.
   intros m n h.
   simpl sub in |- *.
-  match (Ordered.less_than_or_equal_to n m) with | | end |- c; try? [quod idem est].
+  match (n \less_than_or_equal_to m) with | | end |- c; try? [quod idem est].
   let proof r := Ordered.Law.order.reflection n m.
   modus aequans r, c |- order.
   simpl Closure.Reflexive in order.
@@ -2276,7 +2276,7 @@ Proof.
             .inversion.addition m n) in |- *.
   let proof law3 := Ordered.Law.order.reflection n (m + n).
   let proof e
-    : Ordered.less_than_or_equal_to n (m + n) = true
+    : (n \less_than_or_equal_to (m + n)) = true
     := modus aequans &law3, (addition.right.order.extensivity m n).
   leibniz e in |- *.
   quod idem est.
@@ -2295,7 +2295,7 @@ Proof.
   - intro e.
     symm in e.
     simpl sub in e.
-    match (Ordered.less_than_or_equal_to n m) with | | end |- c; try? [quod est absurdum].
+    match (n \less_than_or_equal_to m) with | | end |- c; try? [quod est absurdum].
     let proof e' := Option.Law.some.injectivity e.
     let proof r := Ordered.Law.order.reflection n m.
     modus aequans r, c |- order.
@@ -2338,7 +2338,7 @@ Proof.
     match (div.nat p' d) with | q r end |- D.
     simpl in e.
     simpl in lt.
-    match (Comparable.equal_to (++ r) (+ d)) with | | end |- E; divide et impera; simpl in |- *.
+    match ((++ r) == (+ d)) with | | end |- E; divide et impera; simpl in |- *.
     * let proof law4 := Comparable.reflection (++ r) (+ d).
       modus aequans
         &law4,
@@ -2386,7 +2386,7 @@ Proof.
       let proof law5 := Comparable.reflection (r + (+ Nat.One)) (+ d).
       {
         let proof full
-          : Comparable.equal_to (r + (+ Nat.One)) (+ d) = true
+          : ((r + (+ Nat.One)) == (+ d)) = true
           := modus aequans &law5, ek.
         leibniz full in E.
         ex E quodlibet.
@@ -5931,7 +5931,7 @@ Proof.
   match (&n %. two) with | Zero | Positive p end |- e.
   -
     let proof z
-      : Comparable.equal_to Zero (+ Nat.One) = false
+      : (Zero == (+ Nat.One)) = false
       := refl false.
     leibniz &z in |- *.
     simpl append.bit in |- *.
@@ -5950,7 +5950,7 @@ Proof.
     }
     leibniz &one in &r |- *.
     let proof u
-      : Comparable.equal_to (+ Nat.One) (+ Nat.One) = true
+      : ((+ Nat.One) == (+ Nat.One)) = true
       := refl true.
     leibniz &u in |- *.
     simpl in |- *.
@@ -6896,7 +6896,7 @@ Instance Nat0_min_semigroup
   {| Semi.Group.associativity := {| Associative.associativity := Ordered.Law.minimum.associativity |} |}.
 
 Instance Nat0_max_monoid
-  : Monoid Ordered.max Nat0.Zero :=
+  : Monoid (\max) Nat0.Zero :=
   {| Monoid.semigroup :=
       {| Semi.Group.associativity := {| Associative.associativity := Ordered.Law.maximum.associativity |} |}
    ; Monoid.identity := Nat0.Law.maximum.identity |}.
@@ -6953,6 +6953,6 @@ Instance Nat0_divides_partial_order
 
 (* Under [<=], [0] is below every number. *)
 #[export] Instance Nat0_min_max_bounded_below_lattice
-  : Lattice.Bounded.Below (Closure.Reflexive Nat0.LessThan) Ordered.min Ordered.max Nat0.Zero :=
+  : Lattice.Bounded.Below (Closure.Reflexive Nat0.LessThan) (\min) (\max) Nat0.Zero :=
   {| Lattice.Bounded.Below.lattice := Ordered_min_max_lattice
   ; Lattice.Bounded.Below.bottom := Nat0.Law.order.bottom |}.

@@ -267,9 +267,8 @@ Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
 (* Rational.Fast.equal_to *)
 (* [Fast -> Fast -> Bool] *)
 Definition equal_to := fun (x : Fast) (y : Fast) .
-  Comparable.equal_to
-    (numerator x * Bin.Signed.Positive (denominator y))%b
-    (numerator y * Bin.Signed.Positive (denominator x))%b.
+  ((numerator x * Bin.Signed.Positive (denominator y))%b ==
+    (numerator y * Bin.Signed.Positive (denominator x))%b).
 
 Module hash. (* Rational.Fast.hash *)
 
@@ -286,9 +285,8 @@ End hash. (* Rational.Fast.hash *)
 (* Rational.Fast.less_than *)
 (* [Fast -> Fast -> Bool] *)
 Definition less_than := fun (x : Fast) (y : Fast) .
-  Ordered.less_than
-    (numerator x * Bin.Signed.Positive (denominator y))%b
-    (numerator y * Bin.Signed.Positive (denominator x))%b.
+  ((numerator x * Bin.Signed.Positive (denominator y))%b \less_than
+    (numerator y * Bin.Signed.Positive (denominator x))%b).
 
 
 Module convert. (* Rational.Fast.convert *)
@@ -789,16 +787,15 @@ Module comparison. (* Rational.Fast.Law.conversion.comparison *)
 (* Rational.Fast.Law.conversion.comparison.equality *)
 Theorem equality
   : forall (x : Fast) (y : Fast),
-      equal_to x y = Comparable.equal_to (convert.into.rational x) (convert.into.rational y).
+      equal_to x y = ((convert.into.rational x) == (convert.into.rational y)).
 Proof.
   intros x y.
   lemma unfolded
-    : Comparable.equal_to (convert.into.rational &x) (convert.into.rational &y)
-      = Comparable.equal_to
-          (Rational.numerator (convert.into.rational &x)
-            * Rational.denominator (convert.into.rational &y))%z
+    : ((convert.into.rational &x) == (convert.into.rational &y))
+      = ((Rational.numerator (convert.into.rational &x)
+            * Rational.denominator (convert.into.rational &y))%z ==
           (Rational.numerator (convert.into.rational &y)
-            * Rational.denominator (convert.into.rational &x))%z.
+            * Rational.denominator (convert.into.rational &x))%z).
   {
     quod idem est.
   }
@@ -820,16 +817,15 @@ Qed.
 (* Rational.Fast.Law.conversion.comparison.strict *)
 Theorem strict
   : forall (x : Fast) (y : Fast),
-      less_than x y = Ordered.less_than (convert.into.rational x) (convert.into.rational y).
+      less_than x y = ((convert.into.rational x) \less_than (convert.into.rational y)).
 Proof.
   intros x y.
   lemma unfolded
-    : Ordered.less_than (convert.into.rational &x) (convert.into.rational &y)
-      = Ordered.less_than
-          (Rational.numerator (convert.into.rational &x)
-            * Rational.denominator (convert.into.rational &y))%z
+    : ((convert.into.rational &x) \less_than (convert.into.rational &y))
+      = ((Rational.numerator (convert.into.rational &x)
+            * Rational.denominator (convert.into.rational &y))%z \less_than
           (Rational.numerator (convert.into.rational &y)
-            * Rational.denominator (convert.into.rational &x))%z.
+            * Rational.denominator (convert.into.rational &x))%z).
   {
     quod idem est.
   }

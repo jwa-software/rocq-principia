@@ -502,7 +502,7 @@ Definition carry := fun (carried : Bit) (x : T) (y : T) .
       let sum :=
         (Bit.convert.into.nat0.fast carried
           + W.convert.into.nat0.fast a + W.convert.into.nat0.fast b)%nat0_fast in
-      (match Ordered.compare sum (Nat0.Fast.Positive modulus) with
+      (match (sum <=> (Nat0.Fast.Positive modulus)) with
        | Comparison.Less    => 0%bit
        | Comparison.Equal   => 1%bit
        | Comparison.Greater => 1%bit
@@ -550,7 +550,7 @@ Definition borrow := fun (borrowed : Bit) (x : T) (y : T) .
   | Model.introduction a, Model.introduction b =>
       let taken :=
         (Bit.convert.into.nat0.fast borrowed + W.convert.into.nat0.fast b)%nat0_fast in
-      (match Ordered.compare (W.convert.into.nat0.fast a) taken with
+      (match ((W.convert.into.nat0.fast a) <=> taken) with
        | Comparison.Less    => 1%bit
        | Comparison.Equal   => 0%bit
        | Comparison.Greater => 0%bit
@@ -700,13 +700,13 @@ End bin. (* Signed.Model.convert.from.bin *)
 (* [Literal.Signed -> Option T] *)
 Definition numeral := fun (s : Literal.Signed) .
   let positive := fun (v : Nat0.Fast) .
-    match Ordered.compare v (Nat0.Fast.Positive half) with
+    match (v <=> (Nat0.Fast.Positive half)) with
     | Comparison.Less    => Some (convert.from.nat0.fast v)
     | Comparison.Equal   => None
     | Comparison.Greater => None
     end in
   let negative := fun (v : Nat0.Fast) .
-    match Ordered.compare v (Nat0.Fast.Positive half) with
+    match (v <=> (Nat0.Fast.Positive half)) with
     | Comparison.Less    => Some (negate (convert.from.nat0.fast v))
     | Comparison.Equal   => Some (negate (convert.from.nat0.fast v))
     | Comparison.Greater => None
@@ -742,11 +742,11 @@ Module with'. (* Signed.Model.mul.with' *)
 (* Signed.Model.mul.with'.overflow *)
 (* [T -> T -> Product Bit T] *)
 Definition overflow := fun (x : T) (y : T) .
-  (match Ordered.compare (convert.into.bin.signed x * convert.into.bin.signed y)%b (convert.into.bin.signed Min) with
+  (match ((convert.into.bin.signed x * convert.into.bin.signed y)%b <=> (convert.into.bin.signed Min)) with
    | Comparison.Less    => 1%bit
    | Comparison.Equal   => 0%bit
    | Comparison.Greater =>
-    match Ordered.compare (convert.into.bin.signed x * convert.into.bin.signed y)%b (convert.into.bin.signed Max) with
+    match ((convert.into.bin.signed x * convert.into.bin.signed y)%b <=> (convert.into.bin.signed Max)) with
     | Comparison.Less    => 0%bit
     | Comparison.Equal   => 0%bit
     | Comparison.Greater => 1%bit
@@ -795,12 +795,12 @@ Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 (* Signed.Model.equal_to *)
 (* [T -> T -> Bool] *)
 Definition equal_to := fun (x : T) (y : T) .
-  Comparable.equal_to (convert.into.bin.signed x) (convert.into.bin.signed y).
+  ((convert.into.bin.signed x) == (convert.into.bin.signed y)).
 
 (* Signed.Model.less_than *)
 (* [T -> T -> Bool] *)
 Definition less_than := fun (x : T) (y : T) .
-  Ordered.less_than (convert.into.bin.signed x) (convert.into.bin.signed y).
+  ((convert.into.bin.signed x) \less_than (convert.into.bin.signed y)).
 
 Local Notation "x + y" := (add x y) (only parsing)
   : principia_signed_scope.
@@ -2430,7 +2430,7 @@ Module comparison. (* Signed.Model.Law.conversion.comparison *)
 (* Signed.Model.Law.conversion.comparison.equality *)
 Theorem equality
   : forall (x : T) (y : T),
-      equal_to x y = Comparable.equal_to (convert.into.bin.signed x) (convert.into.bin.signed y).
+      equal_to x y = ((convert.into.bin.signed x) == (convert.into.bin.signed y)).
 Proof.
   intros x y.
   quod idem est.
@@ -2439,7 +2439,7 @@ Qed.
 (* Signed.Model.Law.conversion.comparison.strict *)
 Theorem strict
   : forall (x : T) (y : T),
-      less_than x y = Ordered.less_than (convert.into.bin.signed x) (convert.into.bin.signed y).
+      less_than x y = ((convert.into.bin.signed x) \less_than (convert.into.bin.signed y)).
 Proof.
   intros x y.
   quod idem est.
@@ -2616,11 +2616,11 @@ Module multiplication. (* Signed.Model.Law.flag.multiplication *)
 Theorem specification
   : forall (x : T) (y : T),
       mul.with'.overflow x y
-      = (match Ordered.compare (convert.into.bin.signed x * convert.into.bin.signed y)%b (convert.into.bin.signed Min) with
+      = (match ((convert.into.bin.signed x * convert.into.bin.signed y)%b <=> (convert.into.bin.signed Min)) with
          | Comparison.Less    => 1%bit
          | Comparison.Equal   => 0%bit
          | Comparison.Greater =>
-            match Ordered.compare (convert.into.bin.signed x * convert.into.bin.signed y)%b (convert.into.bin.signed Max) with
+            match ((convert.into.bin.signed x * convert.into.bin.signed y)%b <=> (convert.into.bin.signed Max)) with
             | Comparison.Less    => 0%bit
             | Comparison.Equal   => 0%bit
             | Comparison.Greater => 1%bit
@@ -4379,7 +4379,7 @@ Proof.
   let proof past
     := Ordered.Law.comparison.strict.transposition.specification
       (convert.into.bin.signed &x * convert.into.bin.signed &y)%b (convert.into.bin.signed Max).
-  match (Ordered.compare (convert.into.bin.signed &x * convert.into.bin.signed &y)%b (Bin.Signed.Negative half))
+  match ((convert.into.bin.signed &x * convert.into.bin.signed &y)%b <=> (Bin.Signed.Negative half))
     with | Less | Equal | Greater end |- c.
   - divide et impera.
     + quod est absurdum.
@@ -4397,7 +4397,7 @@ Proof.
     + intro r.
       quod idem est.
   - let proof g := modus aequans &above, (refl Comparison.Greater).
-    match (Ordered.compare (convert.into.bin.signed &x * convert.into.bin.signed &y)%b (convert.into.bin.signed Max))
+    match ((convert.into.bin.signed &x * convert.into.bin.signed &y)%b <=> (convert.into.bin.signed Max))
       with | Less | Equal | Greater end |- d.
     + divide et impera.
       * intro e.

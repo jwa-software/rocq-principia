@@ -165,7 +165,7 @@ Definition prev := fun (w : Weekday) .
 (* Weekday.equal_to *)
 (* [Weekday -> Weekday -> Bool] *)
 Definition equal_to := fun (w1 : Weekday) (w2 : Weekday) .
-  Comparable.equal_to (convert.into.nat.fast w1) (convert.into.nat.fast w2).
+  ((convert.into.nat.fast w1) == (convert.into.nat.fast w2)).
 
 Module hash. (* Weekday.hash *)
 
@@ -183,7 +183,7 @@ End hash. (* Weekday.hash *)
 (* Weekday.less_than *)
 (* [Weekday -> Weekday -> Bool] *)
 Definition less_than := fun (w1 : Weekday) (w2 : Weekday) .
-  Ordered.less_than (convert.into.nat.fast w1) (convert.into.nat.fast w2).
+  ((convert.into.nat.fast w1) \less_than (convert.into.nat.fast w2)).
 
 
 (* Weekday.LessThan *)

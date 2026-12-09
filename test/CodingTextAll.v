@@ -115,13 +115,13 @@ Example coding_text_all_computes_ascii_convert_into_u8
   := Identity.reflexivity _.
 
 Example coding_text_all_computes_ascii_compare
-  : Ordered.compare "A"%ac "a"%ac = Comparison.Less
-    /\ Ordered.compare "a"%ac "a"%ac = Comparison.Equal
-    /\ Ordered.compare "b"%ac "a"%ac = Comparison.Greater
+  : (<=>) "A"%ac "a"%ac = Comparison.Less
+    /\ (<=>) "a"%ac "a"%ac = Comparison.Equal
+    /\ (<=>) "b"%ac "a"%ac = Comparison.Greater
   := (Identity.reflexivity _) \conj ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
 
 Example coding_text_all_computes_ascii_min
-  : Ordered.min "z"%ac "0"%ac = "0"%ac
+  : (\min) "z"%ac "0"%ac = "0"%ac
   := Identity.reflexivity _.
 
 Example coding_text_all_delivers_ascii_digit_specification
@@ -328,7 +328,7 @@ Example coding_text_all_delivers_ascii_string_substring_identity
 Example coding_text_all_delivers_ascii_string_substring_length
   : forall (s : Ascii.String) (start : Nat0.Fast) (len : Nat0.Fast),
       Ascii.String.length (Ascii.String.substring s start len)
-      = Ordered.min len (Nat0.Fast.sub.saturating (Ascii.String.length s) start)
+      = \min len (Nat0.Fast.sub.saturating (Ascii.String.length s) start)
   := Ascii.String.Law.substring.length.
 
 Example coding_text_all_computes_ascii_string_get
@@ -354,18 +354,18 @@ Example coding_text_all_delivers_ascii_string_ordered
   := Ordered.trichotomy.
 
 Example coding_text_all_computes_ascii_string_compare
-  : Ordered.compare "Apple"%a "apple"%a = Comparison.Less
-    /\ Ordered.compare "apple"%a "apply"%a = Comparison.Less
-    /\ Ordered.compare "app"%a "apple"%a = Comparison.Less
-    /\ Ordered.compare "apple"%a "apple"%a = Comparison.Equal
-    /\ Ordered.compare "b"%a "apple"%a = Comparison.Greater
+  : (<=>) "Apple"%a "apple"%a = Comparison.Less
+    /\ (<=>) "apple"%a "apply"%a = Comparison.Less
+    /\ (<=>) "app"%a "apple"%a = Comparison.Less
+    /\ (<=>) "apple"%a "apple"%a = Comparison.Equal
+    /\ (<=>) "b"%a "apple"%a = Comparison.Greater
   := (Identity.reflexivity _) \conj
       ((Identity.reflexivity _) \conj
         ((Identity.reflexivity _) \conj
           ((Identity.reflexivity _) \conj (Identity.reflexivity _)))).
 
 Example coding_text_all_computes_ascii_string_min
-  : Ordered.min "pear"%a "peach"%a = "peach"%a
+  : (\min) "pear"%a "peach"%a = "peach"%a
   := Identity.reflexivity _.
 
 Example coding_text_all_computes_ascii_string_substring
@@ -779,13 +779,13 @@ Example coding_text_all_delivers_utf8_ordered
   := Ordered.trichotomy.
 
 Example coding_text_all_computes_utf8_compare
-  : Ordered.compare "A"%utf8c "a"%utf8c = Comparison.Less
-    /\ Ordered.compare "a"%utf8c "a"%utf8c = Comparison.Equal
-    /\ Ordered.compare (Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte I) "a"%utf8c = Comparison.Greater
+  : (<=>) "A"%utf8c "a"%utf8c = Comparison.Less
+    /\ (<=>) "a"%utf8c "a"%utf8c = Comparison.Equal
+    /\ (<=>) (Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte I) "a"%utf8c = Comparison.Greater
   := (Identity.reflexivity _) \conj ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
 
 Example coding_text_all_computes_utf8_min
-  : Ordered.min "z"%utf8c "0"%utf8c = "0"%utf8c
+  : (\min) "z"%utf8c "0"%utf8c = "0"%utf8c
   := Identity.reflexivity _.
 
 Example coding_text_all_delivers_utf8_digit_specification
@@ -942,7 +942,7 @@ Example coding_text_all_delivers_utf8_string_substring_identity
 Example coding_text_all_delivers_utf8_string_substring_length
   : forall (s : Utf8.String) (start : Nat0.Fast) (len : Nat0.Fast),
       Utf8.String.length (Utf8.String.substring s start len)
-      = Ordered.min len (Nat0.Fast.sub.saturating (Utf8.String.length s) start)
+      = \min len (Nat0.Fast.sub.saturating (Utf8.String.length s) start)
   := Utf8.String.Law.substring.length.
 
 Example coding_text_all_computes_utf8_string_get
@@ -980,10 +980,10 @@ Example coding_text_all_delivers_utf8_string_ordered
   := Ordered.trichotomy.
 
 Example coding_text_all_computes_utf8_string_compare
-  : Ordered.compare "Apple"%utf8 "apple"%utf8 = Comparison.Less
-    /\ Ordered.compare "app"%utf8 "apple"%utf8 = Comparison.Less
-    /\ Ordered.compare "apple"%utf8 "apple"%utf8 = Comparison.Equal
-    /\ Ordered.compare
+  : (<=>) "Apple"%utf8 "apple"%utf8 = Comparison.Less
+    /\ (<=>) "app"%utf8 "apple"%utf8 = Comparison.Less
+    /\ (<=>) "apple"%utf8 "apple"%utf8 = Comparison.Equal
+    /\ (<=>)
         (Utf8.String.convert.from.list (Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte I :: [])%list)
         "z"%utf8
         = Comparison.Greater
@@ -992,7 +992,7 @@ Example coding_text_all_computes_utf8_string_compare
         ((Identity.reflexivity _) \conj (Identity.reflexivity _))).
 
 Example coding_text_all_computes_utf8_string_min
-  : Ordered.min "pear"%utf8 "peach"%utf8 = "peach"%utf8
+  : (\min) "pear"%utf8 "peach"%utf8 = "peach"%utf8
   := Identity.reflexivity _.
 
 Example coding_text_all_computes_ascii_string_test_member

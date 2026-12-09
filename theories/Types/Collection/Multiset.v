@@ -117,7 +117,7 @@ Definition union
 Definition intersection := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
                             (x : Sorted K) (y : Sorted K) .
   Map.Sorted.Annotated.scale
-    (fun (c : Nat0.Fast) (n : Nat0.Fast) . Ordered.min n c) (fun (k : K) . count k y) x.
+    (fun (c : Nat0.Fast) (n : Nat0.Fast) . \min n c) (fun (k : K) . count k y) x.
 
 (* Each element as often as in [x] or in [y], whichever is more. *)
 (* Multiset.Sorted.supremum *)
@@ -127,7 +127,7 @@ Definition intersection := fun {K : Type} {E : Comparable K} {lt : K -> K -> Pro
 Definition supremum
   := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (x : Sorted K) (y : Sorted K) .
-  Map.Sorted.Annotated.add Ordered.max Nat0.Fast.Zero x y.
+  Map.Sorted.Annotated.add (\max) Nat0.Fast.Zero x y.
 
 (* Each count of [x] less the count in [y], down to zero at most. *)
 (* Multiset.Sorted.difference *)
@@ -299,7 +299,7 @@ Theorem specification
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (a : K) (u : K),
       count u (singleton a)
-      = Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (Comparable.equal_to a u).
+      = Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (a == u).
 Proof.
   intros K E lt O a u.
   ipso (Map.Sorted.Annotated.Law.singleton.specification Nat0.Fast.Zero &a (Nat0.Fast.Positive Nat.Fast.Unity) &u).
@@ -314,15 +314,15 @@ Theorem specification
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (a : K) (x : Sorted K) (u : K),
       count u (insert a x)
-      = count u x + Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (Comparable.equal_to a u).
+      = count u x + Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (a == u).
 Proof.
   intros K E lt O a x u.
   let proof e
     : count &u (insert &a &x)
-      = Support.iverson (count &u &x) (++ count &a &x) (Comparable.equal_to &a &u)
+      = Support.iverson (count &u &x) (++ count &a &x) (&a == &u)
     := Map.Sorted.Annotated.Law.annotation.insertion Nat0.Fast.Zero &a (++ count &a &x) &u &x.
   leibniz &e in |- *.
-  match (Comparable.equal_to &a &u) with | true | false end |- c.
+  match (&a == &u) with | true | false end |- c.
   - modus aequans (Comparable.reflection &a &u), &c |- d.
     leibniz &d in |- *.
     simpl Support.iverson in |- *.
@@ -367,18 +367,18 @@ Theorem specification
       (a : K) (x : Sorted K) (u : K),
       count u (remove a x)
       = Nat0.Fast.sub.saturating (count u x)
-          (Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (Comparable.equal_to a u)).
+          (Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (a == u)).
 Proof.
   intros K E lt O a x u.
   let proof e
     : count &u (remove &a &x)
       = Support.iverson (count &u &x)
           (Nat0.Fast.sub.saturating (count &a &x) (Nat0.Fast.Positive Nat.Fast.Unity))
-          (Comparable.equal_to &a &u)
+          (&a == &u)
     := Map.Sorted.Annotated.Law.annotation.insertion Nat0.Fast.Zero &a
         (Nat0.Fast.sub.saturating (count &a &x) (Nat0.Fast.Positive Nat.Fast.Unity)) &u &x.
   leibniz &e in |- *.
-  match (Comparable.equal_to &a &u) with | true | false end |- c.
+  match (&a == &u) with | true | false end |- c.
   - modus aequans (Comparable.reflection &a &u), &c |- d.
     leibniz &d in |- *.
     quod idem est.
@@ -444,17 +444,17 @@ Module intersection. (* Multiset.Sorted.Law.intersection *)
 Theorem specification
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (x : Sorted K) (y : Sorted K) (u : K),
-      count u (intersection x y) = Ordered.min (count u x) (count u y).
+      count u (intersection x y) = \min (count u x) (count u y).
 Proof.
   intros K E lt O x y u.
-  lemma annihilation : forall (c : Nat0.Fast), Ordered.min 0 c = 0.
+  lemma annihilation : forall (c : Nat0.Fast), \min 0 c = 0.
   {
     intros c.
     mutatis mutandis in |- *.
     ipso (Nat0.Law.minimum.left.annihilation _).
   }
   ipso
-    (scaling (fun (c : Nat0.Fast) (n : Nat0.Fast) . Ordered.min n c) (fun (k : &K) . count k &y)
+    (scaling (fun (c : Nat0.Fast) (n : Nat0.Fast) . \min n c) (fun (k : &K) . count k &y)
       &u &x &annihilation).
 Qed.
 
@@ -524,12 +524,12 @@ Module supremum. (* Multiset.Sorted.Law.supremum *)
 Theorem specification
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (x : Sorted K) (y : Sorted K) (u : K),
-      count u (supremum x y) = Ordered.max (count u x) (count u y).
+      count u (supremum x y) = \max (count u x) (count u y).
 Proof.
   intros K E lt O x y u.
   ipso
     (@Map.Sorted.Annotated.Law.addition.specification
-      &K &E &lt &O Nat0.Fast Ordered.max Nat0.Fast.Zero _ &x &y &u).
+      &K &E &lt &O Nat0.Fast (\max) Nat0.Fast.Zero _ &x &y &u).
 Qed.
 
 (* Multiset.Sorted.Law.supremum.congruence *)
@@ -955,7 +955,7 @@ Lemma accumulation
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (u : K) (l : List K) (x : Sorted K),
       count u (List.fold.left (fun (y : Sorted K) (a : K) . insert a y) x l)
-      = count u x + List.count (fun (b : K) . Comparable.equal_to b u) l.
+      = count u x + List.count (fun (b : K) . (b == u)) l.
 Proof.
   intros K E lt O u l.
   match &l with | | a l' by IH end per List.induction.
@@ -969,34 +969,34 @@ Proof.
         = List.fold.left (fun (y : Sorted &K) (b : &K) . insert b y) (insert &a &x) &l'
       := Identity.reflexivity _.
     let proof e
-      : List.count (fun (b : &K) . Comparable.equal_to b &u) (&a :: &l')
-        = List.count (fun (b : &K) . Comparable.equal_to b &u) (&a :: [])
-          + List.count (fun (b : &K) . Comparable.equal_to b &u) &l'
+      : List.count (fun (b : &K) . (b == &u)) (&a :: &l')
+        = List.count (fun (b : &K) . (b == &u)) (&a :: [])
+          + List.count (fun (b : &K) . (b == &u)) &l'
       := List.Law.counting.additivity.over.concatenation _ (&a :: []) &l'.
     let proof s
-      : List.count (fun (b : &K) . Comparable.equal_to b &u) (&a :: [])
-        = Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (Comparable.equal_to &a &u)
+      : List.count (fun (b : &K) . (b == &u)) (&a :: [])
+        = Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (&a == &u)
       := List.Law.counting.replication _ (Nat0.Fast.Positive Nat.Fast.Unity) &a.
     leibniz &f, (&IH (insert &a &x)), (insertion.specification &a &x &u), &e, &s in |- *.
     ipso
       (Nat0.Fast.Law.addition.associativity
         (count &u &x)
-        (Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (Comparable.equal_to &a &u))
-        (List.count (fun (b : &K) . Comparable.equal_to b &u) &l')).
+        (Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (&a == &u))
+        (List.count (fun (b : &K) . (b == &u)) &l')).
 Qed.
 
 (* Multiset.Sorted.Law.conversion.from.specification *)
 Theorem specification
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (l : List K) (u : K),
-      count u (convert.from.list l) = List.count (fun (b : K) . Comparable.equal_to b u) l.
+      count u (convert.from.list l) = List.count (fun (b : K) . (b == u)) l.
 Proof.
   intros K E lt O l u.
   simpl convert.from.list in |- *.
   leibniz
     (conversion.from.accumulation &u &l empty), (emptiness.specification &u)
     in |- *.
-  match (Nat0.Fast.Law.addition.identity (List.count (fun (b : &K) . Comparable.equal_to b &u) &l))
+  match (Nat0.Fast.Law.addition.identity (List.count (fun (b : &K) . (b == &u)) &l))
     with | z _ end.
   ipso &z.
 Qed.
@@ -1009,7 +1009,7 @@ Module into. (* Multiset.Sorted.Law.conversion.into *)
 Theorem specification
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (x : Sorted K) (u : K),
-      List.count (fun (b : K) . Comparable.equal_to b u) (convert.into.list x) = count u x.
+      List.count (fun (b : K) . (b == u)) (convert.into.list x) = count u x.
 Proof.
   intros K E lt O x u.
   let proof e
@@ -1017,7 +1017,7 @@ Proof.
       = List.summation Nat0.Fast.add Nat0.Fast.Zero
           (fun (p : Product &K Nat0.Fast) .
             Support.iverson Nat0.Fast.Zero (\pi_2 p)
-              (Comparable.equal_to (\pi_1 p) &u))
+              ((\pi_1 p) == &u))
           (Map.Sorted.convert.into.list &x)
     := @Map.Sorted.Annotated.Law.annotation.expansion &K &E &lt &O Nat0.Fast Nat0.Fast.add Nat0.Fast.Zero _ &u &x.
   leibniz &e in |- *.
@@ -1038,17 +1038,17 @@ Proof.
     leibniz &b in |- *.
     leibniz
       (List.Law.counting.additivity.over.concatenation
-        (fun (b : &K) . Comparable.equal_to b &u)
+        (fun (b : &K) . (b == &u))
         (List.replicate (\pi_2 &q) (\pi_1 &q))
         (List.bind &ps'
           (fun (p : Product &K Nat0.Fast) . List.replicate (\pi_2 p) (\pi_1 p))))
       in |- *.
     leibniz &IH in |- *.
     let proof r
-      : List.count (fun (b : &K) . Comparable.equal_to b &u)
+      : List.count (fun (b : &K) . (b == &u))
           (List.replicate (\pi_2 &q) (\pi_1 &q))
         = Support.iverson Nat0.Fast.Zero (\pi_2 &q)
-            (Comparable.equal_to (\pi_1 &q) &u)
+            ((\pi_1 &q) == &u)
       := List.Law.counting.replication _ (\pi_2 &q) (\pi_1 &q).
     leibniz &r in |- *.
     quod idem est.

@@ -79,7 +79,7 @@ Fixpoint size {A : Type} (t : Binary A) : Nat0.Fast :=
 Fixpoint height {A : Type} (t : Binary A) : Nat0.Fast :=
   match t with
   | Leaf       => Nat0.Fast.Zero
-  | Node l _ r => ++ (Ordered.max (height l) (height r))
+  | Node l _ r => ++ (\max (height l) (height r))
   end.
 
 Module convert. (* Tree.Binary.convert *)
@@ -206,7 +206,7 @@ Module test. (* Tree.Binary.test *)
 Fixpoint member {A : Type} {C : Comparable A} (a : A) (t : Binary A) : Bool :=
   match t with
   | Leaf       => false
-  | Node l b r => (member a l \or (Comparable.equal_to a b \or member a r))
+  | Node l b r => (member a l \or ((a == b) \or member a r))
   end.
 
 End test. (* Tree.Binary.test *)
@@ -259,10 +259,10 @@ Proof.
     }
     let proof together
       := Ordered.Law.maximum.universality (&sl + &sr)%n0 &hl &hr &leftward &rightward.
-    leibniz (Nat0.Law.incrementation.specification (Ordered.max &hl &hr)),
+    leibniz (Nat0.Law.incrementation.specification (\max &hl &hr)),
             (Nat0.Law.incrementation.specification (&sl + &sr)%n0) in |- *.
     let proof facto
-      := Nat0.Law.addition.order.monotonicity Nat.One (Ordered.max &hl &hr) (&sl + &sr)%n0 &together.
+      := Nat0.Law.addition.order.monotonicity Nat.One (\max &hl &hr) (&sl + &sr)%n0 &together.
     ipso facto.
 Qed.
 
@@ -737,7 +737,7 @@ Theorem reflection
       Assert (test.member a t) <-> Contains a t.
 Proof.
   intros A C a t.
-  lemma head : forall (b : &A), Assert (Comparable.equal_to &a b) <-> &a = b.
+  lemma head : forall (b : &A), Assert (&a == b) <-> &a = b.
   {
     intro b.
     let proof facto
@@ -766,7 +766,7 @@ Module equality. (* Tree.Binary.Law.equality *)
 (* Tree.Binary.Law.equality.reflection *)
 Theorem reflection
   : forall {A : Type} {C : Comparable A} (t : Binary A) (u : Binary A),
-      equal_to Comparable.equal_to t u = true <-> t = u.
+      equal_to (==) t u = true <-> t = u.
 Proof.
   intros A C t u.
   divide et impera.
@@ -783,7 +783,7 @@ Proof.
       modus aequans (Bool.Law.AND.truth.specification _ _), &rest |- s2.
       match &s2 with | ea er end.
       let proof ra
-        : Comparable.equal_to &a &a2 = true <-> &a = &a2
+        : (&a == &a2) = true <-> &a = &a2
         := Comparable.reflection &a &a2.
       leibniz (&IHl &l2 &el), (modus aequans &ra, &ea), (&IHr &r2 &er) in |- *.
       quod idem est.
@@ -793,19 +793,19 @@ Proof.
     match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
       try? [quod idem est].
     let proof ra
-      : Comparable.equal_to &a &a = true <-> &a = &a
+      : (&a == &a) = true <-> &a = &a
       := Comparable.reflection &a &a.
     let proof ta := modus aequans &ra, (Identity.reflexivity &a).
     let proof right_part := &ta \conj &IHr.
     modus aequans
       (Bool.Law.AND.truth.specification
-        (Comparable.equal_to &a &a) (equal_to Comparable.equal_to &r &r)),
+        (&a == &a) (equal_to (==) &r &r)),
       &right_part |- right_test.
     let proof both_parts := &IHl \conj &right_test.
     modus aequans
       (Bool.Law.AND.truth.specification
-        (equal_to Comparable.equal_to &l &l)
-        ((Comparable.equal_to &a &a) \and (equal_to Comparable.equal_to &r &r))),
+        (equal_to (==) &l &l)
+        ((&a == &a) \and (equal_to (==) &r &r))),
       &both_parts |- whole.
     ipso &whole.
 Qed.
@@ -831,7 +831,7 @@ End Law. (* Tree.Binary.Law *)
 Instance Binary_comparable
   : forall {A : Type} {C : Comparable A}, Comparable (Binary A) :=
   fun (A : Type) (C : Comparable A) .
-    ({| Comparable.equal_to := equal_to Comparable.equal_to
+    ({| Comparable.equal_to := equal_to (==)
       ; Comparable.reflection := Tree.Binary.Law.equality.reflection |}).
 
 Instance Binary_hash

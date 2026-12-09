@@ -39,6 +39,10 @@ Fail Example coding_machine_all_refuses_bit_words_on_bools
   : Bit
   := true \band false.
 
+Example coding_machine_all_delivers_bit_not_by_itself
+  : (\bnot) = Bit.bnot /\ (fun (f : Bit -> Bit) . f 1%bit) (\bnot) = 0%bit
+  := Identity.reflexivity _ \conj Identity.reflexivity _.
+
 Example coding_machine_all_delivers_bit_distinctness
   : ~ (0%bit = 1%bit) /\ ~ (1%bit = 0%bit)
   := Bit.Law.distinctness.
@@ -287,7 +291,7 @@ Example coding_machine_all_delivers_modular_sum_wrapping
       (s < Nat0.Fast.Positive d + Nat0.Fast.Positive d)%nat0_fast ->
       s
       = (Bit.convert.into.nat0.fast
-          match Ordered.compare s (Nat0.Fast.Positive d) with
+          match (s <=> (Nat0.Fast.Positive d)) with
           | Comparison.Less    => 0%bit
           | Comparison.Equal   => 1%bit
           | Comparison.Greater => 1%bit
@@ -302,7 +306,7 @@ Example coding_machine_all_delivers_modular_difference_wrapping
       (t <= Nat0.Fast.Positive d)%nat0_fast ->
       (x
         + Bit.convert.into.nat0.fast
-            match Ordered.compare x t with
+            match (x <=> t) with
             | Comparison.Less    => 1%bit
             | Comparison.Equal   => 0%bit
             | Comparison.Greater => 0%bit
@@ -925,7 +929,7 @@ Example coding_machine_all_computes_u8_carry_out
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_u8_comparison
-  : Ordered.compare 0%u8 1%u8 = Comparison.Less
+  : (0%u8 <=> 1%u8) = Comparison.Less
   := Identity.reflexivity _.
 
 Example coding_machine_all_delivers_u8_division
@@ -1620,7 +1624,7 @@ Example coding_machine_all_computes_i8_negation
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_i8_signed_comparison
-  : Ordered.compare (-1)%i8 1%i8 = Comparison.Less
+  : ((-1)%i8 <=> 1%i8) = Comparison.Less
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_i8_arithmetic_shift
@@ -1864,7 +1868,7 @@ Example coding_machine_all_computes_u16_carry_out
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_u16_comparison
-  : Ordered.compare 255%u16 256%u16 = Comparison.Less
+  : (255%u16 <=> 256%u16) = Comparison.Less
   := Identity.reflexivity _.
 
 Example coding_machine_all_delivers_u16_division
@@ -2077,7 +2081,7 @@ Example coding_machine_all_computes_i16_negation
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_i16_signed_comparison
-  : Ordered.compare (-1)%i16 1%i16 = Comparison.Less
+  : ((-1)%i16 <=> 1%i16) = Comparison.Less
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_i16_arithmetic_shift
@@ -2261,7 +2265,7 @@ Example coding_machine_all_computes_u32_carry_out
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_u32_comparison
-  : Ordered.compare 65535%u32 65536%u32 = Comparison.Less
+  : (65535%u32 <=> 65536%u32) = Comparison.Less
   := Identity.reflexivity _.
 
 Example coding_machine_all_delivers_u32_division
@@ -2476,7 +2480,7 @@ Example coding_machine_all_computes_i32_negation
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_i32_signed_comparison
-  : Ordered.compare (-1)%i32 1%i32 = Comparison.Less
+  : ((-1)%i32 <=> 1%i32) = Comparison.Less
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_i32_arithmetic_shift
@@ -2657,7 +2661,7 @@ Example coding_machine_all_computes_u64_carry_out
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_u64_comparison
-  : Ordered.compare 4294967295%u64 4294967296%u64 = Comparison.Less
+  : (4294967295%u64 <=> 4294967296%u64) = Comparison.Less
   := Identity.reflexivity _.
 
 Example coding_machine_all_delivers_u64_division
@@ -2877,7 +2881,7 @@ Example coding_machine_all_computes_i64_negation
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_i64_signed_comparison
-  : Ordered.compare (-1)%i64 1%i64 = Comparison.Less
+  : ((-1)%i64 <=> 1%i64) = Comparison.Less
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_i64_arithmetic_shift
@@ -3438,27 +3442,24 @@ Example coding_machine_all_delivers_f64_ordered
   := Ordered.trichotomy.
 
 Example coding_machine_all_computes_f32_totalOrder_zero
-  : Ordered.compare F32.zero.negative F32.zero.positive = Comparison.Less
+  : (F32.zero.negative <=> F32.zero.positive) = Comparison.Less
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_f32_totalOrder_nan
-  : Ordered.compare F32.infinity.positive F32.nan.quiet = Comparison.Less
-    /\ Ordered.compare
-        (F32.convert.from.bits 0xFFC00000%u32) F32.infinity.negative
+  : (F32.infinity.positive <=> F32.nan.quiet) = Comparison.Less
+    /\ ((F32.convert.from.bits 0xFFC00000%u32) <=> F32.infinity.negative)
         = Comparison.Less
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_machine_all_computes_f32_totalOrder_numbers
-  : Ordered.compare
-      (F32.convert.from.bits 0x3F800000%u32) (F32.convert.from.bits 0x40000000%u32)
+  : ((F32.convert.from.bits 0x3F800000%u32) <=> (F32.convert.from.bits 0x40000000%u32))
       = Comparison.Less
-    /\ Ordered.compare
-        (F32.convert.from.bits 0xC0000000%u32) (F32.convert.from.bits 0xBF800000%u32)
+    /\ ((F32.convert.from.bits 0xC0000000%u32) <=> (F32.convert.from.bits 0xBF800000%u32))
         = Comparison.Less
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_machine_all_computes_f64_totalOrder_zero
-  : Ordered.compare F64.zero.negative F64.zero.positive = Comparison.Less
+  : (F64.zero.negative <=> F64.zero.positive) = Comparison.Less
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_f32_numeric_compare
@@ -3507,7 +3508,7 @@ Example coding_machine_all_delivers_f32_comparison_numeric_agreement
   : forall (x : F32) (y : F32) (qx : Rational.Rational) (qy : Rational.Rational),
       F32.convert.into.rational x = Some qx
       -> F32.convert.into.rational y = Some qy
-      -> F32.numeric.compare x y = Some (Ordered.compare qx qy)
+      -> F32.numeric.compare x y = Some (qx <=> qy)
   := F32.Law.comparison.numeric.agreement.
 
 Example coding_machine_all_delivers_f64_comparison_numeric_nan

@@ -789,7 +789,7 @@ Qed.
 (* IEEE754.signed_comparison_right_translation *)
 Local Lemma signed_comparison_right_translation
   : forall (x : Bin.Signed) (y : Bin.Signed) (z : Bin.Signed),
-      Ordered.compare (x + z)%b (y + z)%b = Ordered.compare x y.
+      ((x + z)%b <=> (y + z)%b) = (x <=> y).
 Proof.
   intros x y z.
   mutatis mutandis in |- *.
@@ -802,7 +802,7 @@ Qed.
 (* IEEE754.signed_order_strict_right_translation *)
 Local Lemma signed_order_strict_right_translation
   : forall (x : Bin.Signed) (y : Bin.Signed) (z : Bin.Signed),
-      Ordered.less_than (x + z)%b (y + z)%b = Ordered.less_than x y.
+      ((x + z)%b \less_than (y + z)%b) = (x \less_than y).
 Proof.
   intros x y z.
   lemma shift : forall (m : Bin.Signed) (n : Bin.Signed), (m < n <-> m + z < n + z)%b.
@@ -818,7 +818,7 @@ Proof.
       ipso (modus aequans &p, (modus aequans &q, &h)).
   }
   let proof facto
-    : Ordered.less_than x y = Ordered.less_than (x + z)%b (y + z)%b
+    : (x \less_than y) = ((x + z)%b \less_than (y + z)%b)
     := Ordered.Law.order.strict.embedding (fun (w : Bin.Signed) . (w + z)%b) &shift &x &y.
   ipso (symm facto).
 Qed.
@@ -1178,9 +1178,8 @@ Qed.
 (* IEEE754.fraction.comparison *)
 Local Lemma comparison
   : forall (x : Nat0.Fast) (y : Nat0.Fast),
-      Ordered.compare
-        (Nat0.Fast.convert.into.nat0 x : Integer) (Nat0.Fast.convert.into.nat0 y : Integer)
-      = Ordered.compare x y.
+      ((Nat0.Fast.convert.into.nat0 x : Integer) <=> (Nat0.Fast.convert.into.nat0 y : Integer))
+      = (x <=> y).
 Proof.
   intros x y.
   let proof e
@@ -1616,9 +1615,8 @@ Local Lemma bounds
   : forall (a : Nat.Fast) (d : Nat.Fast) (e : Bin.Signed) (E : Bin.Signed),
       E
       = match
-          Ordered.less_than
-            ((10 ^ Nat.Fast.length d * a)%nat_fast : Nat0.Fast)
-            ((10 ^ Nat.Fast.length a * d)%nat_fast : Nat0.Fast)
+          (((10 ^ Nat.Fast.length d * a)%nat_fast : Nat0.Fast) \less_than
+            ((10 ^ Nat.Fast.length a * d)%nat_fast : Nat0.Fast))
         with
         | true  => (Nat.Fast.length a - Nat.Fast.length d + e - 1)%b
         | false => (Nat.Fast.length a - Nat.Fast.length d + e)%b
@@ -1691,8 +1689,7 @@ Proof.
       (Nat0.Fast.Positive (scale (Nat.Fast.length d - Nat.Fast.length a)%b) * a)%nat0_fast)
     with | _ unit end.
   match
-    (Ordered.less_than
-      ((10 ^ Nat.Fast.length &d * &a)%nat_fast : Nat0.Fast)
+    (((10 ^ Nat.Fast.length &d * &a)%nat_fast : Nat0.Fast) \less_than
       ((10 ^ Nat.Fast.length &a * &d)%nat_fast : Nat0.Fast))
     with | true | false end |- c.
   - leibniz &h in |- *.
@@ -2060,7 +2057,7 @@ Proof.
           (value s a &v &g + value (\bnot s)%bit b &v &g)%q = value t u &v &g.
   {
     intros s a b.
-    match (Ordered.less_than &a &b) with | | end |- c.
+    match (&a \less_than &b) with | | end |- c.
     - let proof lt
         := modus aequans (Ordered.reflection _ _), &c.
       let proof back
@@ -3095,8 +3092,8 @@ Module bounds. (* IEEE754.Model.Representation.bounds *)
 (* IEEE754.Model.Representation.bounds.payload *)
 (* [Nat0.Fast -> Bool] *)
 Definition payload := fun (n : Nat0.Fast) .
-  (Ordered.less_than 0%nat0_fast n
-    \and Ordered.less_than n (10 ^ F.width.significand.trailing)%nat_fast).
+  ((0%nat0_fast \less_than n)
+    \and (n \less_than (10 ^ F.width.significand.trailing)%nat_fast)).
 
 (* [m] has exactly [p] bits and [e] runs from [emin - (p - 1)] to
  * [emax - (p - 1)], [p - 1] being [t].
@@ -3104,20 +3101,18 @@ Definition payload := fun (n : Nat0.Fast) .
 (* IEEE754.Model.Representation.bounds.normal *)
 (* [Nat0.Fast -> Bin.Signed -> Bool] *)
 Definition normal := fun (m : Nat0.Fast) (e : Bin.Signed) .
-  (Ordered.less_than_or_equal_to ((10 ^ F.width.significand.trailing)%nat_fast : Nat0.Fast) m
-    \and Ordered.less_than m (10 ^ F.precision)%nat_fast
-    \and Ordered.less_than_or_equal_to
-      (F.exponent.minimum - F.width.significand.trailing)%b e
-    \and Ordered.less_than_or_equal_to
-      e (F.exponent.maximum - F.width.significand.trailing)%b).
+  ((((10 ^ F.width.significand.trailing)%nat_fast : Nat0.Fast) \less_than_or_equal_to m)
+    \and (m \less_than (10 ^ F.precision)%nat_fast)
+    \and ((F.exponent.minimum - F.width.significand.trailing)%b \less_than_or_equal_to e)
+    \and (e \less_than_or_equal_to (F.exponent.maximum - F.width.significand.trailing)%b)).
 
 (* [m] is positive with fewer than [p] bits and [e] is [emin - (p - 1)]. *)
 (* IEEE754.Model.Representation.bounds.subnormal *)
 (* [Nat0.Fast -> Bin.Signed -> Bool] *)
 Definition subnormal := fun (m : Nat0.Fast) (e : Bin.Signed) .
-  (Ordered.less_than 0%nat0_fast m
-    \and Ordered.less_than m (10 ^ F.width.significand.trailing)%nat_fast
-    \and Comparable.equal_to e (F.exponent.minimum - F.width.significand.trailing)%b).
+  ((0%nat0_fast \less_than m)
+    \and (m \less_than (10 ^ F.width.significand.trailing)%nat_fast)
+    \and (e == (F.exponent.minimum - F.width.significand.trailing)%b)).
 
 End bounds. (* IEEE754.Model.Representation.bounds *)
 
@@ -3144,8 +3139,7 @@ Module bounds := bounds. (* IEEE754.Model.Representation.test.bounds *)
 (* IEEE754.Model.Representation.test.quiet *)
 (* [Nat0.Fast -> Bool] *)
 Definition quiet := fun (n : Nat0.Fast) .
-  Ordered.less_than_or_equal_to
-    ((10 ^ F.width.significand.trailing)%nat_fast : Nat0.Fast) (10 * n)%nat0_fast.
+  (((10 ^ F.width.significand.trailing)%nat_fast : Nat0.Fast) \less_than_or_equal_to (10 * n)%nat0_fast).
 
 End test. (* IEEE754.Model.Representation.test *)
 
@@ -3218,7 +3212,7 @@ Local Definition decode := fun (s : Bit) (exponent : Nat0.Fast) (trailing : Nat0
                 s trailing (F.exponent.minimum - F.width.significand.trailing)%b))
       end
   | Nat0.Fast.Positive q =>
-      match Ordered.compare q (F.bias :: 1)%nat_fast with
+      match (q <=> (F.bias :: 1)%nat_fast) with
       | Comparison.Less =>
           Option.unwrap.or (Representation.Zero s)
             (Assert.guard
@@ -3507,13 +3501,11 @@ Definition equal_to := fun (x : T) (y : T) .
   let b := convert.into.bits y in
   match field.sign a, field.sign b with
   | Bit.Zero, Bit.Zero =>
-      Comparable.equal_to
-        ((field.exponent a) \product (field.significand.trailing a))
-        ((field.exponent b) \product (field.significand.trailing b))
+      (((field.exponent a) \product (field.significand.trailing a)) ==
+        ((field.exponent b) \product (field.significand.trailing b)))
   | Bit.One, Bit.One =>
-      Comparable.equal_to
-        ((field.exponent b) \product (field.significand.trailing b))
-        ((field.exponent a) \product (field.significand.trailing a))
+      (((field.exponent b) \product (field.significand.trailing b)) ==
+        ((field.exponent a) \product (field.significand.trailing a)))
   | Bit.Zero, Bit.One => false
   | Bit.One, Bit.Zero => false
   end.
@@ -3552,13 +3544,11 @@ Definition less_than := fun (x : T) (y : T) .
   let b := convert.into.bits y in
   match field.sign a, field.sign b with
   | Bit.Zero, Bit.Zero =>
-      Ordered.less_than
-        ((field.exponent a) \product (field.significand.trailing a))
-        ((field.exponent b) \product (field.significand.trailing b))
+      (((field.exponent a) \product (field.significand.trailing a)) \less_than
+        ((field.exponent b) \product (field.significand.trailing b)))
   | Bit.One, Bit.One =>
-      Ordered.less_than
-        ((field.exponent b) \product (field.significand.trailing b))
-        ((field.exponent a) \product (field.significand.trailing a))
+      (((field.exponent b) \product (field.significand.trailing b)) \less_than
+        ((field.exponent a) \product (field.significand.trailing a)))
   | Bit.Zero, Bit.One => false
   | Bit.One, Bit.Zero => true
   end.
@@ -3617,9 +3607,8 @@ Module round. (* IEEE754.Model.round *)
 (* [Nat.Fast -> Nat.Fast -> Bin.Signed -> Bin.Signed] *)
 Local Definition exponent := fun (a : Nat.Fast) (d : Nat.Fast) (e : Bin.Signed) .
   match
-    Ordered.less_than
-      ((10 ^ Nat.Fast.length d * a)%nat_fast : Nat0.Fast)
-      ((10 ^ Nat.Fast.length a * d)%nat_fast : Nat0.Fast)
+    (((10 ^ Nat.Fast.length d * a)%nat_fast : Nat0.Fast) \less_than
+      ((10 ^ Nat.Fast.length a * d)%nat_fast : Nat0.Fast))
   with
   | true  => (Nat.Fast.length a - Nat.Fast.length d + e - 1)%b
   | false => (Nat.Fast.length a - Nat.Fast.length d + e)%b
@@ -3631,8 +3620,7 @@ Local Definition exponent := fun (a : Nat.Fast) (d : Nat.Fast) (e : Bin.Signed) 
 (* IEEE754.Model.round.quantum *)
 (* [Nat.Fast -> Nat.Fast -> Bin.Signed -> Bin.Signed] *)
 Local Definition quantum := fun (a : Nat.Fast) (d : Nat.Fast) (e : Bin.Signed) .
-  Ordered.max
-    (round.exponent a d e - F.width.significand.trailing)%b
+  \max (round.exponent a d e - F.width.significand.trailing)%b
     (F.exponent.minimum - F.width.significand.trailing)%b.
 
 (* [x / y] rounded to the nearest integer; at a tie it goes up when [up] says
@@ -3641,7 +3629,7 @@ Local Definition quantum := fun (a : Nat.Fast) (d : Nat.Fast) (e : Bin.Signed) .
 (* IEEE754.Model.round.division *)
 (* [(Nat0.Fast -> Bool) -> Nat.Fast -> Nat.Fast -> Nat0.Fast] *)
 Local Definition division := fun (up : Nat0.Fast -> Bool) (x : Nat.Fast) (y : Nat.Fast) .
-  match Ordered.compare (x %. y + x %. y)%nat0_fast y with
+  match ((x %. y + x %. y)%nat0_fast <=> y) with
   | Comparison.Less    => (x /. y)%nat0_fast
   | Comparison.Equal   =>
       match up (x /. y)%nat0_fast with
@@ -3668,13 +3656,13 @@ Local Definition quotient :=
 (* [Bit -> Nat0.Fast -> Bin.Signed -> Representation] *)
 Local Definition representation := fun (s : Bit) (m : Nat0.Fast) (k : Bin.Signed) .
   let significand :=
-    match Ordered.less_than m (10 ^ F.precision)%nat_fast with
+    match (m \less_than (10 ^ F.precision)%nat_fast) with
     | true  => m
     | false => Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast
     end
   in
   let exponent :=
-    match Ordered.less_than m (10 ^ F.precision)%nat_fast with
+    match (m \less_than (10 ^ F.precision)%nat_fast) with
     | true  => k
     | false => (k + 1)%b
     end
@@ -3683,8 +3671,7 @@ Local Definition representation := fun (s : Bit) (m : Nat0.Fast) (k : Bin.Signed
   | Nat0.Fast.Zero       => Representation.Zero s
   | Nat0.Fast.Positive _ =>
       match
-        Ordered.less_than_or_equal_to
-          exponent (F.exponent.maximum - F.width.significand.trailing)%b
+        (exponent \less_than_or_equal_to (F.exponent.maximum - F.width.significand.trailing)%b)
       with
       | true  =>
           Option.unwrap.or (Representation.Infinity s)
@@ -3778,13 +3765,13 @@ Module add. (* IEEE754.Model.add *)
 Local Definition finite :=
   fun (m : Rounding) (sx : Bit) (mx : Nat0.Fast) (ex : Bin.Signed) (sy : Bit) (my : Nat0.Fast)
     (ey : Bin.Signed) .
-  let e  := Ordered.min ex ey in
+  let e  := \min ex ey in
   let ax := (Nat0.Fast.Positive (scale (ex - e)%b) * mx)%nat0_fast in
   let ay := (Nat0.Fast.Positive (scale (ey - e)%b) * my)%nat0_fast in
   match Bit.equal_to sx sy with
   | true  => round m sx (ax + ay)%nat0_fast Nat.Fast.Unity e
   | false =>
-      match Ordered.compare ax ay with
+      match (ax <=> ay) with
       | Comparison.Less    => round m sy (Nat0.Fast.sub.saturating ay ax) Nat.Fast.Unity e
       | Comparison.Equal   => round m sx (Nat0.Fast.sub.saturating ax ay) Nat.Fast.Unity e
       | Comparison.Greater => round m sx (Nat0.Fast.sub.saturating ax ay) Nat.Fast.Unity e
@@ -4197,13 +4184,11 @@ Module biasing. (* IEEE754.Model.Law.biasing *)
 (* IEEE754.Model.Law.biasing.minimum *)
 Local Lemma minimum
   : forall (e : Bin.Signed),
-      Ordered.less_than_or_equal_to
-        (F.exponent.minimum - F.width.significand.trailing)%b e
-      = Ordered.less_than_or_equal_to
-          1%b (e + F.width.significand.trailing + F.bias)%b.
+      ((F.exponent.minimum - F.width.significand.trailing)%b \less_than_or_equal_to e)
+      = (1%b \less_than_or_equal_to (e + F.width.significand.trailing + F.bias)%b).
 Proof.
   intro e.
-  simpl Ordered.less_than_or_equal_to in |- *.
+  simpl (\less_than_or_equal_to) in |- *.
   leibniz
     <- (signed_order_strict_right_translation
           &e (F.exponent.minimum - F.width.significand.trailing)%b
@@ -4224,10 +4209,8 @@ Qed.
 (* IEEE754.Model.Law.biasing.maximum *)
 Local Lemma maximum
   : forall (e : Bin.Signed),
-      Ordered.less_than_or_equal_to
-        e (F.exponent.maximum - F.width.significand.trailing)%b
-      = Ordered.less_than_or_equal_to
-          (e + F.width.significand.trailing + F.bias)%b (F.bias :: 0)%nat_fast.
+      (e \less_than_or_equal_to (F.exponent.maximum - F.width.significand.trailing)%b)
+      = ((e + F.width.significand.trailing + F.bias)%b \less_than_or_equal_to (F.bias :: 0)%nat_fast).
 Proof.
   intro e.
   lemma twice
@@ -4236,7 +4219,7 @@ Proof.
   {
     ipso (congru Bin.Signed.Positive, (nat_fast_addition_doubling F.bias)).
   }
-  simpl Ordered.less_than_or_equal_to in |- *.
+  simpl (\less_than_or_equal_to) in |- *.
   leibniz
     <- (signed_order_strict_right_translation
           (F.exponent.maximum - F.width.significand.trailing)%b &e
@@ -4365,7 +4348,7 @@ Proof.
       simpl Option.unwrap.or, convert.from.representation in |- *.
       leibniz &short in |- *.
       quod idem est.
-  - match (Ordered.compare &q (F.bias :: 1)%nat_fast) with | Less | Equal | Greater end |- c.
+  - match (&q <=> (F.bias :: 1)%nat_fast) with | Less | Equal | Greater end |- c.
     + lemma above
         : (&trailing + (10 ^ F.width.significand.trailing)%nat_fast
           < (10 ^ F.precision)%nat_fast)%nat0_fast.
@@ -4397,7 +4380,7 @@ Proof.
           (signed_order_incrementation_specification 0%b (Bin.Signed.Positive &q)),
           (signed_order_sign_positivity &q).
       let proof signed
-        : Ordered.compare (Bin.Signed.Positive &q) (Bin.Signed.Positive (F.bias :: 1)%nat_fast)
+        : ((Bin.Signed.Positive &q) <=> (Bin.Signed.Positive (F.bias :: 1)%nat_fast))
           = Comparison.Less
         := &c.
       let proof below
@@ -4570,13 +4553,13 @@ Proof.
           &same
           in |- *.
         quod idem est.
-    + lemma reversed : Ordered.compare (F.bias :: 1)%nat_fast &q = Comparison.Less.
+    + lemma reversed : ((F.bias :: 1)%nat_fast <=> &q) = Comparison.Less.
       {
         leibniz (Ordered.Law.comparison.antisymmetry (F.bias :: 1)%nat_fast &q), &c in |- *.
         quod idem est.
       }
       let proof widened
-        : Ordered.compare (Nat0.Fast.Positive (F.bias :: 1)%nat_fast) (Nat0.Fast.Positive &q)
+        : ((Nat0.Fast.Positive (F.bias :: 1)%nat_fast) <=> (Nat0.Fast.Positive &q))
           = Comparison.Less
         := &reversed.
       let proof above
@@ -4638,8 +4621,8 @@ Proof.
       in |- *.
     quod idem est.
   - let proof t
-      : (Ordered.less_than 0%nat0_fast &payload
-        \and Ordered.less_than &payload (10 ^ F.width.significand.trailing)%nat_fast)
+      : ((0%nat0_fast \less_than &payload)
+        \and (&payload \less_than (10 ^ F.width.significand.trailing)%nat_fast))
         = true
       := modus aequans (Assert.Law.specification (Representation.test.bounds.payload &payload)), &a.
     modus aequans (Bool.Law.AND.truth.specification _ _), &t |- parts.
@@ -4735,8 +4718,7 @@ Proof.
               + Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast)%nat0_fast
           := &most.
         match
-          (Ordered.less_than_or_equal_to
-            ((10 ^ F.width.significand.trailing)%nat_fast : Nat0.Fast)
+          (((10 ^ F.width.significand.trailing)%nat_fast : Nat0.Fast) \less_than_or_equal_to
             (Nat0.Fast.sub.saturating &m (10 ^ F.width.significand.trailing)%nat_fast))
           with | | end |- f.
         - let proof g
@@ -4784,13 +4766,13 @@ Proof.
               (Bin.Signed.Positive &q) (Bin.Signed.Positive (F.bias :: 0)%nat_fast)),
             &top.
         let proof c
-          : Ordered.compare &q (F.bias :: 1)%nat_fast = Comparison.Less
+          : (&q <=> (F.bias :: 1)%nat_fast) = Comparison.Less
           := modus aequans
             (Ordered.Law.comparison.strict.specification
               (Bin.Signed.Positive &q) (Bin.Signed.Positive (F.bias :: 1)%nat_fast)),
             &below.
         let proof unsigned
-          : Ordered.compare (Nat0.Fast.Positive &q) (Nat0.Fast.Positive (F.bias :: 1)%nat_fast)
+          : ((Nat0.Fast.Positive &q) <=> (Nat0.Fast.Positive (F.bias :: 1)%nat_fast))
             = Comparison.Less
           := &c.
         let proof below_all_ones
@@ -5407,13 +5389,13 @@ Proof.
   leibniz (conversion.representation.retraction (round.representation &s &m &k)) in |- *.
   simpl round.representation in |- *.
   let m' :=
-    match Ordered.less_than &m (10 ^ F.precision)%nat_fast with
+    match (&m \less_than (10 ^ F.precision)%nat_fast) with
     | true  => &m
     | false => Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast
     end
     in |- *.
   let k' :=
-    match Ordered.less_than &m (10 ^ F.precision)%nat_fast with
+    match (&m \less_than (10 ^ F.precision)%nat_fast) with
     | true  => &k
     | false => (&k + 1)%b
     end
@@ -5423,8 +5405,7 @@ Proof.
   match &m' with | | a end.
   - quod idem est.
   - match
-      (Ordered.less_than_or_equal_to
-        &k' (F.exponent.maximum - F.width.significand.trailing)%b)
+      (&k' \less_than_or_equal_to (F.exponent.maximum - F.width.significand.trailing)%b)
       with | | end.
     + match
         (guarding
@@ -5474,10 +5455,9 @@ Local Lemma quantum
               < F.exponent.minimum - F.width.significand.trailing)%b).
 Proof.
   intros a d e.
-  simpl round.quantum, Ordered.max, Bin.Signed.LessThanOrEqualTo, Closure.Reflexive in |- *.
+  simpl round.quantum, (\max), Bin.Signed.LessThanOrEqualTo, Closure.Reflexive in |- *.
   match
-    (Ordered.less_than
-      (round.exponent &a &d &e - F.width.significand.trailing)%b
+    ((round.exponent &a &d &e - F.width.significand.trailing)%b \less_than
       (F.exponent.minimum - F.width.significand.trailing)%b)
     with | true | false end |- c.
   - ipso (_ \disj ((refl _) \conj (modus aequans (Ordered.reflection _ _), &c))).
@@ -5820,8 +5800,7 @@ Proof.
         | Nat0.Fast.Zero       => Representation.Zero &s
         | Nat0.Fast.Positive _ =>
             match
-              Ordered.less_than_or_equal_to
-                &k (F.exponent.maximum - F.width.significand.trailing)%b
+              (&k \less_than_or_equal_to (F.exponent.maximum - F.width.significand.trailing)%b)
             with
             | true  =>
                 Option.unwrap.or (Representation.Infinity &s)
@@ -5865,15 +5844,14 @@ Proof.
     ipso (Integer.Law.order.incrementation.extensivity (Bin.Signed.convert.into.integer &x)).
   }
   intros s m k p h c.
-  match (Ordered.less_than &m (Nat0.Fast.Positive (10 ^ F.precision)%nat_fast))
+  match (&m \less_than (Nat0.Fast.Positive (10 ^ F.precision)%nat_fast))
     with | | end |- lt.
   - match &m with | | mm end.
     + ex (order_strict_irreflexivity _ &p) quodlibet.
     + lemma unfolded
         : round.representation &s (Nat0.Fast.Positive &mm) &k
           = match
-              Ordered.less_than_or_equal_to
-                &k (F.exponent.maximum - F.width.significand.trailing)%b
+              (&k \less_than_or_equal_to (F.exponent.maximum - F.width.significand.trailing)%b)
             with
             | true  =>
                 Option.unwrap.or (Representation.Infinity &s)
@@ -5904,8 +5882,7 @@ Proof.
   - lemma unfolded
       : round.representation &s &m &k
         = match
-            Ordered.less_than_or_equal_to
-              (&k + 1)%b (F.exponent.maximum - F.width.significand.trailing)%b
+            ((&k + 1)%b \less_than_or_equal_to (F.exponent.maximum - F.width.significand.trailing)%b)
           with
           | true  =>
               Option.unwrap.or (Representation.Infinity &s)
@@ -6280,7 +6257,7 @@ Proof.
           in &hB''.
         ipso (addition_order_cancellation _ _ _ &hB'').
       }
-      match (Ordered.compare (&rr + &rr)%nat0_fast (Nat0.Fast.Positive &y))
+      match ((&rr + &rr)%nat0_fast <=> (Nat0.Fast.Positive &y))
         with | Less | Equal | Greater end |- c.
       * let proof l
           := modus aequans
@@ -6306,7 +6283,7 @@ Proof.
           := Closure.Reflexive.Law.right.absorption
             (positive_order_positivity (10 ^ F.width.significand.trailing)%nat_fast) &qbound.
         let proof top := Closure.Reflexive.Law.inclusion _ _ &after.
-        match (Ordered.compare (&rr + &rr)%nat0_fast (Nat0.Fast.Positive &y))
+        match ((&rr + &rr)%nat0_fast <=> (Nat0.Fast.Positive &y))
           with | Less | Equal | Greater end.
         --  ipso (rounding.infinity &s &q &k &qpos &top (_ \disj &after)).
         --  match (&up &q) with | | end.
@@ -6635,7 +6612,7 @@ Proof.
         in &g.
       ipso (symm (Option.Law.some.injectivity &g)).
   }
-  match (Ordered.less_than &m (Nat0.Fast.Positive (10 ^ F.precision)%nat_fast))
+  match (&m \less_than (Nat0.Fast.Positive (10 ^ F.precision)%nat_fast))
     with | | end |- lt.
   - lemma unfolded
       : round.representation &s &m &k
@@ -6643,8 +6620,7 @@ Proof.
           | Nat0.Fast.Zero       => Representation.Zero &s
           | Nat0.Fast.Positive _ =>
               match
-                Ordered.less_than_or_equal_to
-                  &k (F.exponent.maximum - F.width.significand.trailing)%b
+                (&k \less_than_or_equal_to (F.exponent.maximum - F.width.significand.trailing)%b)
               with
               | true  =>
                   Option.unwrap.or (Representation.Infinity &s)
@@ -6668,8 +6644,7 @@ Proof.
       leibniz (value.zero &s Nat.Fast.Unity &k) in |- *.
       ipso (symm (Option.Law.some.injectivity &v)).
     + match
-        (Ordered.less_than_or_equal_to
-          &k (F.exponent.maximum - F.width.significand.trailing)%b)
+        (&k \less_than_or_equal_to (F.exponent.maximum - F.width.significand.trailing)%b)
         with | | end |- c.
       * ipso (&guarded _ _ &v).
       * let proof v
@@ -6687,8 +6662,7 @@ Proof.
     lemma unfolded
       : round.representation &s &m &k
         = match
-            Ordered.less_than_or_equal_to
-              (&k + 1)%b (F.exponent.maximum - F.width.significand.trailing)%b
+            ((&k + 1)%b \less_than_or_equal_to (F.exponent.maximum - F.width.significand.trailing)%b)
           with
           | true  =>
               Option.unwrap.or (Representation.Infinity &s)
@@ -6711,8 +6685,7 @@ Proof.
     }
     leibniz &unfolded in &v.
     match
-      (Ordered.less_than_or_equal_to
-        (&k + 1)%b (F.exponent.maximum - F.width.significand.trailing)%b)
+      ((&k + 1)%b \less_than_or_equal_to (F.exponent.maximum - F.width.significand.trailing)%b)
       with | | end |- c.
     + leibniz (&guarded _ _ &v) in |- *.
       leibniz
@@ -6750,7 +6723,7 @@ Proof.
   simpl round.division in |- *.
   let R := (Nat0.Fast.Positive &x %. &y)%nat0_fast in &h |- *.
   let Q := (Nat0.Fast.Positive &x /. &y)%nat0_fast in |- *.
-  match (Ordered.compare (&R + &R)%nat0_fast (Nat0.Fast.Positive &y))
+  match ((&R + &R)%nat0_fast <=> (Nat0.Fast.Positive &y))
     with | Less | Equal | Greater end |- c.
   - let proof l
       := modus aequans
@@ -7373,7 +7346,7 @@ Proof.
       leibniz &q in &g.
       ipso (&pick _ &g).
   }
-  match (Ordered.less_than &m0 (Nat0.Fast.Positive (10 ^ F.precision)%nat_fast))
+  match (&m0 \less_than (Nat0.Fast.Positive (10 ^ F.precision)%nat_fast))
     with | | end |- lt.
   - lemma unfolded
       : round.representation &s &m0 &k
@@ -7381,8 +7354,7 @@ Proof.
           | Nat0.Fast.Zero       => Representation.Zero &s
           | Nat0.Fast.Positive _ =>
               match
-                Ordered.less_than_or_equal_to
-                  &k (F.exponent.maximum - F.width.significand.trailing)%b
+                (&k \less_than_or_equal_to (F.exponent.maximum - F.width.significand.trailing)%b)
               with
               | true  =>
                   Option.unwrap.or (Representation.Infinity &s)
@@ -7402,8 +7374,7 @@ Proof.
     match &m0 with | | mm end.
     + ex &h quodlibet.
     + match
-        (Ordered.less_than_or_equal_to
-          &k (F.exponent.maximum - F.width.significand.trailing)%b)
+        (&k \less_than_or_equal_to (F.exponent.maximum - F.width.significand.trailing)%b)
         with | | end |- c.
       * ipso ((&guarded _ _ &h) \disj _).
       * let proof h
@@ -7413,8 +7384,7 @@ Proof.
   - lemma unfolded
       : round.representation &s &m0 &k
         = match
-            Ordered.less_than_or_equal_to
-              (&k + 1)%b (F.exponent.maximum - F.width.significand.trailing)%b
+            ((&k + 1)%b \less_than_or_equal_to (F.exponent.maximum - F.width.significand.trailing)%b)
           with
           | true  =>
               Option.unwrap.or (Representation.Infinity &s)
@@ -7437,8 +7407,7 @@ Proof.
     }
     leibniz &unfolded in &h.
     match
-      (Ordered.less_than_or_equal_to
-        (&k + 1)%b (F.exponent.maximum - F.width.significand.trailing)%b)
+      ((&k + 1)%b \less_than_or_equal_to (F.exponent.maximum - F.width.significand.trailing)%b)
       with | | end |- c.
     + ipso (_ \disj (&guarded _ _ &h)).
     + let proof h
@@ -7829,9 +7798,9 @@ Local Lemma proportion
 Proof.
   lemma comparison_right_scaling
     : forall (a : Nat0.Fast) (b : Nat0.Fast) (c : Nat.Fast),
-        Ordered.compare (a * (Nat0.Fast.Positive c))%nat0_fast
-          (b * (Nat0.Fast.Positive c))%nat0_fast
-        = Ordered.compare a b.
+        ((a * (Nat0.Fast.Positive c))%nat0_fast <=>
+          (b * (Nat0.Fast.Positive c))%nat0_fast)
+        = (a <=> b).
   {
     intros a b c.
     mutatis mutandis in |- *.
@@ -7909,12 +7878,10 @@ Proof.
   let proof qe := trans (symm &q1), &q2.
   let proof re := trans (symm &r1), &r2.
   lemma ce
-    : Ordered.compare
-        (Nat0.Fast.Positive &x1 %. &y1 + Nat0.Fast.Positive &x1 %. &y1)%nat0_fast
-        (Nat0.Fast.Positive &y1)
-      = Ordered.compare
-          (Nat0.Fast.Positive &x2 %. &y2 + Nat0.Fast.Positive &x2 %. &y2)%nat0_fast
-          (Nat0.Fast.Positive &y2).
+    : ((Nat0.Fast.Positive &x1 %. &y1 + Nat0.Fast.Positive &x1 %. &y1)%nat0_fast <=>
+        (Nat0.Fast.Positive &y1))
+      = ((Nat0.Fast.Positive &x2 %. &y2 + Nat0.Fast.Positive &x2 %. &y2)%nat0_fast <=>
+          (Nat0.Fast.Positive &y2)).
   {
     leibniz
       <- (&comparison_right_scaling
@@ -8466,36 +8433,35 @@ Local Lemma unfolding
       = match Bit.equal_to sx sy with
         | true  =>
             round m sx
-              ((Nat0.Fast.Positive (scale (ex - Ordered.min ex ey)%b) * mx)
-                + (Nat0.Fast.Positive (scale (ey - Ordered.min ex ey)%b) * my))%nat0_fast
-              Nat.Fast.Unity (Ordered.min ex ey)
+              ((Nat0.Fast.Positive (scale (ex - (\min) ex ey)%b) * mx)
+                + (Nat0.Fast.Positive (scale (ey - (\min) ex ey)%b) * my))%nat0_fast
+              Nat.Fast.Unity (\min ex ey)
         | false =>
             match
-              Ordered.compare
-                (Nat0.Fast.Positive (scale (ex - Ordered.min ex ey)%b) * mx)%nat0_fast
-                (Nat0.Fast.Positive (scale (ey - Ordered.min ex ey)%b) * my)%nat0_fast
+              ((Nat0.Fast.Positive (scale (ex - (\min) ex ey)%b) * mx)%nat0_fast <=>
+                (Nat0.Fast.Positive (scale (ey - (\min) ex ey)%b) * my)%nat0_fast)
             with
             | Comparison.Less    =>
                 round m sy
                   (Nat0.Fast.sub.saturating
-                    (Nat0.Fast.Positive (scale (ey - Ordered.min ex ey)%b) * my)
-                    (Nat0.Fast.Positive (scale (ex - Ordered.min ex ey)%b) * mx)
+                    (Nat0.Fast.Positive (scale (ey - (\min) ex ey)%b) * my)
+                    (Nat0.Fast.Positive (scale (ex - (\min) ex ey)%b) * mx)
                   )%nat0_fast
-                  Nat.Fast.Unity (Ordered.min ex ey)
+                  Nat.Fast.Unity (\min ex ey)
             | Comparison.Equal   =>
                 round m sx
                   (Nat0.Fast.sub.saturating
-                    (Nat0.Fast.Positive (scale (ex - Ordered.min ex ey)%b) * mx)
-                    (Nat0.Fast.Positive (scale (ey - Ordered.min ex ey)%b) * my)
+                    (Nat0.Fast.Positive (scale (ex - (\min) ex ey)%b) * mx)
+                    (Nat0.Fast.Positive (scale (ey - (\min) ex ey)%b) * my)
                   )%nat0_fast
-                  Nat.Fast.Unity (Ordered.min ex ey)
+                  Nat.Fast.Unity (\min ex ey)
             | Comparison.Greater =>
                 round m sx
                   (Nat0.Fast.sub.saturating
-                    (Nat0.Fast.Positive (scale (ex - Ordered.min ex ey)%b) * mx)
-                    (Nat0.Fast.Positive (scale (ey - Ordered.min ex ey)%b) * my)
+                    (Nat0.Fast.Positive (scale (ex - (\min) ex ey)%b) * mx)
+                    (Nat0.Fast.Positive (scale (ey - (\min) ex ey)%b) * my)
                   )%nat0_fast
-                  Nat.Fast.Unity (Ordered.min ex ey)
+                  Nat.Fast.Unity (\min ex ey)
             end
         end.
 Proof.
@@ -8511,26 +8477,26 @@ Local Lemma alignment
   : forall (m : Rounding) (sx : Bit) (mx : Nat0.Fast) (ex : Bin.Signed) (sy : Bit) (my : Nat0.Fast)
       (ey : Bin.Signed),
       forsome (s : Bit) (n : Nat0.Fast),
-        add.finite m sx mx ex sy my ey = round m s n Nat.Fast.Unity (Ordered.min ex ey)
-        /\ value s n Nat.Fast.Unity (Ordered.min ex ey)
+        add.finite m sx mx ex sy my ey = round m s n Nat.Fast.Unity (\min ex ey)
+        /\ value s n Nat.Fast.Unity (\min ex ey)
             = (value sx mx Nat.Fast.Unity ex + value sy my Nat.Fast.Unity ey)%q.
 Proof.
   intros m sx mx ex sy my ey.
   lemma rescale
     : forall (s : Bit) (k : Nat0.Fast) (f : Bin.Signed),
-        (Ordered.min &ex &ey <= f)%b
+        (\min &ex &ey <= f)%b
         -> value s k Nat.Fast.Unity f
-          = value s (Nat0.Fast.Positive (scale (f - Ordered.min &ex &ey)%b) * k)%nat0_fast
-              Nat.Fast.Unity (Ordered.min &ex &ey).
+          = value s (Nat0.Fast.Positive (scale (f - (\min) &ex &ey)%b) * k)%nat0_fast
+              Nat.Fast.Unity (\min &ex &ey).
   {
     intros s k f h.
     let proof r
-      := distance.rescaling &s &k Nat.Fast.Unity (&f - Ordered.min &ex &ey)%b
-        (Ordered.min &ex &ey).
+      := distance.rescaling &s &k Nat.Fast.Unity (&f - (\min) &ex &ey)%b
+        (\min &ex &ey).
     leibniz
-      (signed_addition_inversion_subtraction &f (Ordered.min &ex &ey)),
+      (signed_addition_inversion_subtraction &f (\min &ex &ey)),
       (scaling.negation
-        (&f - Ordered.min &ex &ey)%b
+        (&f - (\min) &ex &ey)%b
         (modus aequans (signed_order_subtraction_nonnegativity _ _), &h))
       in &r.
     ipso &r.
@@ -8542,7 +8508,7 @@ Proof.
     := rescale &sy &my &ey
       (Ordered.Law.minimum.right.projection &ex &ey).
   leibniz &vx, &vy, (addition.finite.unfolding &m &sx &mx &ex &sy &my &ey) in |- *.
-  let e := Ordered.min &ex &ey in |- *.
+  let e := \min &ex &ey in |- *.
   let ax := (Nat0.Fast.Positive (scale (&ex - &e)%b) * &mx)%nat0_fast in |- *.
   let ay := (Nat0.Fast.Positive (scale (&ey - &e)%b) * &my)%nat0_fast in |- *.
   match (Bit.equal_to &sx &sy) with | | end |- c.
@@ -8550,7 +8516,7 @@ Proof.
     exists &sx, (&ax + &ay)%nat0_fast.
     ipso ((refl _) \conj (symm (combination.sum &sx &ax &ay Nat.Fast.Unity &e))).
   - leibniz (modus aequans (Bit.Law.equality.refutation &sx &sy), &c) in |- *.
-    match (Ordered.compare &ax &ay) with | Less | Equal | Greater end |- d.
+    match (&ax <=> &ay) with | Less | Equal | Greater end |- d.
     + let proof lt
         := modus aequans
           (Ordered.Law.comparison.strict.specification _ _), &d.
@@ -8614,7 +8580,7 @@ Proof.
     (addition.finite.unfolding &m &sy &my &ey &sx &mx &ex),
     (Ordered.Law.minimum.commutativity &ey &ex)
     in |- *.
-  let e := Ordered.min &ex &ey in |- *.
+  let e := \min &ex &ey in |- *.
   let ax := (Nat0.Fast.Positive (scale (&ex - &e)%b) * &mx)%nat0_fast in |- *.
   let ay := (Nat0.Fast.Positive (scale (&ey - &e)%b) * &my)%nat0_fast in |- *.
   leibniz
@@ -8622,7 +8588,7 @@ Proof.
     (Nat0.Fast.Law.addition.commutativity &ay &ax)
     in |- *.
   lemma null
-    : Ordered.compare &ax &ay = Comparison.Equal
+    : (&ax <=> &ay) = Comparison.Equal
       -> Nat0.Fast.sub.saturating &ax &ay = 0%nat0_fast
         /\ Nat0.Fast.sub.saturating &ay &ax = 0%nat0_fast.
   {
@@ -8638,13 +8604,13 @@ Proof.
   }
   match &sx with | | end; match &sy with | | end.
   - quod idem est.
-  - match (Ordered.compare &ax &ay) with | Less | Equal | Greater end |- c.
+  - match (&ax <=> &ay) with | Less | Equal | Greater end |- c.
     + quod idem est.
     + match (&null (refl _)) with | z1 z2 end.
       leibniz &z1, &z2 in |- *.
       match &m with | | end; quod idem est.
     + quod idem est.
-  - match (Ordered.compare &ax &ay) with | Less | Equal | Greater end |- c.
+  - match (&ax <=> &ay) with | Less | Equal | Greater end |- c.
     + quod idem est.
     + match (&null (refl _)) with | z1 z2 end.
       leibniz &z1, &z2 in |- *.
@@ -8716,7 +8682,7 @@ Proof.
       ipso
         (trans
           &f,
-          (coincidence &m &s' &n' Nat.Fast.Unity (Ordered.min &ex &ey) &s &n &d &e (symm &hq))).
+          (coincidence &m &s' &n' Nat.Fast.Unity (\min &ex &ey) &s &n &d &e (symm &hq))).
 Qed.
 
 (* A NaN operand, and infinities of opposite signs, give [nan.quiet]. *)
@@ -8865,7 +8831,7 @@ Proof.
         match &n' with | | c end.
         - leibniz &f in |- *.
           match &m with | | end; quod idem est.
-        - ex (combination.nonvanishing &s' &c Nat.Fast.Unity (Ordered.min &ex &ey) &hn)
+        - ex (combination.nonvanishing &s' &c Nat.Fast.Unity (\min &ex &ey) &hn)
             quodlibet.
       }
       match (rounding.unpacking &my &ey &ay) with | py _ end.
@@ -10203,7 +10169,7 @@ Local Lemma finite
               /\ e = (F.exponent.minimum - F.width.significand.trailing)%b)
             \/ (forsome (p : Nat.Fast),
                   field.exponent (convert.into.bits x) = Nat0.Fast.Positive p
-                  /\ Ordered.compare p (F.bias :: 1)%nat_fast = Comparison.Less
+                  /\ (p <=> (F.bias :: 1)%nat_fast) = Comparison.Less
                   /\ m
                       = (field.significand.trailing (convert.into.bits x)
                         + Nat0.Fast.Positive (10 ^ F.width.significand.trailing)%nat_fast)%nat0_fast
@@ -10249,7 +10215,7 @@ Proof.
         match (&injectivity _ _ _ _ _ _ _ _ &k) with | es rest end.
         match &rest with | em ee end.
         ipso (&es \conj (((refl _) \conj ((symm &em) \conj (symm &ee))) \disj _)).
-  - match (Ordered.compare &p (F.bias :: 1)%nat_fast) with | Less | Equal | Greater end |- c.
+  - match (&p <=> (F.bias :: 1)%nat_fast) with | Less | Equal | Greater end |- c.
     + match (option_unwrapping_or_guard _ _ _ _ _ &h) with | z | w end.
       * ex &z quodlibet.
       * match &w with | g k end.
@@ -10287,7 +10253,7 @@ Local Lemma nan
         /\ field.significand.trailing (convert.into.bits x) = n
         /\ forsome (q : Nat.Fast),
             field.exponent (convert.into.bits x) = Nat0.Fast.Positive q
-            /\ ~ (Ordered.compare q (F.bias :: 1)%nat_fast = Comparison.Less).
+            /\ ~ ((q <=> (F.bias :: 1)%nat_fast) = Comparison.Less).
 Proof.
   lemma injectivity
     : forall (s1 : Bit) (n1 : Nat0.Fast) (a1 : Assert (Representation.test.bounds.payload n1))
@@ -10314,7 +10280,7 @@ Proof.
       * ex &z quodlibet.
       * match &w with | g k end.
         ex &k quodlibet.
-  - match (Ordered.compare &p (F.bias :: 1)%nat_fast) with | Less | Equal | Greater end |- c.
+  - match (&p <=> (F.bias :: 1)%nat_fast) with | Less | Equal | Greater end |- c.
     + match (option_unwrapping_or_guard _ _ _ _ _ &h) with | z | w end.
       * ex &z quodlibet.
       * match &w with | g k end.
@@ -10326,7 +10292,7 @@ Proof.
         --
           match &w with | g k end.
           match (&injectivity _ _ _ _ _ _ &k) with | es en end.
-          lemma differs : ~ (Ordered.compare &p (F.bias :: 1)%nat_fast = Comparison.Less).
+          lemma differs : ~ ((&p <=> (F.bias :: 1)%nat_fast) = Comparison.Less).
           {
             simpl (~ _) in |- *.
             intro l.
@@ -10343,7 +10309,7 @@ Proof.
         --
           match &w with | g k end.
           match (&injectivity _ _ _ _ _ _ &k) with | es en end.
-          lemma differs : ~ (Ordered.compare &p (F.bias :: 1)%nat_fast = Comparison.Less).
+          lemma differs : ~ ((&p <=> (F.bias :: 1)%nat_fast) = Comparison.Less).
           {
             simpl (~ _) in |- *.
             intro l.
@@ -11235,7 +11201,7 @@ Proof.
   lemma beyond
     : forall (q : Nat.Fast) (n : Nat0.Fast),
         Assert (Representation.test.bounds.payload n)
-        -> ~ (Ordered.compare q (F.bias :: 1)%nat_fast = Comparison.Less)
+        -> ~ ((q <=> (F.bias :: 1)%nat_fast) = Comparison.Less)
         -> Product.LessThan Nat0.Fast.LessThan Nat0.Fast.LessThan
             ((Nat0.Fast.Positive (F.bias :: 1)%nat_fast) \product 0%nat0_fast)
             ((Nat0.Fast.Positive q) \product n).
@@ -11257,7 +11223,7 @@ Proof.
               (Nat0.Fast.Positive &q) (Nat0.Fast.Positive (F.bias :: 1)%nat_fast)),
             &greater.
         let proof reversed
-          : Ordered.compare &q (F.bias :: 1)%nat_fast = Comparison.Less
+          : (&q <=> (F.bias :: 1)%nat_fast) = Comparison.Less
           := &c.
         ex (&l &reversed) quodlibet.
   }
@@ -11303,7 +11269,7 @@ Proof.
   lemma beyond
     : forall (q : Nat.Fast) (n : Nat0.Fast),
         Assert (Representation.test.bounds.payload n)
-        -> ~ (Ordered.compare q (F.bias :: 1)%nat_fast = Comparison.Less)
+        -> ~ ((q <=> (F.bias :: 1)%nat_fast) = Comparison.Less)
         -> Product.LessThan Nat0.Fast.LessThan Nat0.Fast.LessThan
             ((Nat0.Fast.Positive (F.bias :: 1)%nat_fast) \product 0%nat0_fast)
             ((Nat0.Fast.Positive q) \product n).
@@ -11325,7 +11291,7 @@ Proof.
               (Nat0.Fast.Positive &q) (Nat0.Fast.Positive (F.bias :: 1)%nat_fast)),
             &greater.
         let proof reversed
-          : Ordered.compare &q (F.bias :: 1)%nat_fast = Comparison.Less
+          : (&q <=> (F.bias :: 1)%nat_fast) = Comparison.Less
           := &c.
         ex (&l &reversed) quodlibet.
   }
@@ -11429,7 +11395,7 @@ Theorem agreement
   : forall (x : T) (y : T) (qx : Rational) (qy : Rational),
       convert.into.rational x = Some qx
       -> convert.into.rational y = Some qy
-      -> numeric.compare x y = Some (Ordered.compare qx qy).
+      -> numeric.compare x y = Some (qx <=> qy).
 Proof.
   lemma finite
     : forall (z : T) (q : Rational), convert.into.rational z = Some q -> test.nan z = false.
@@ -11482,7 +11448,7 @@ Proof.
       leibniz &zx, &zy in &zz.
       ex &zz quodlibet.
     }
-    match (Ordered.compare &qx &qy) with | Less | Equal | Greater end |- c.
+    match (&qx <=> &qy) with | Less | Equal | Greater end |- c.
     + let proof lt := modus aequans (Ordered.Law.comparison.strict.specification _ _), &c.
       let proof up := comparison.totalOrder.agreement &x &y &qx &qy &hx &hy &lt.
       match (comparison.numeric.precedence &x &y &up) : Conjunction with | introduction ne less end.
@@ -11514,7 +11480,7 @@ Proof.
           ++
             match &both : Conjunction with | introduction zy zx end.
             ex (&bothless (&zx \conj &zy)) quodlibet.
-    + lemma flipped : Ordered.compare &qy &qx = Comparison.Less.
+    + lemma flipped : (&qy <=> &qx) = Comparison.Less.
       {
         leibniz (Ordered.Law.comparison.antisymmetry &qy &qx), &c in |- *.
         quod idem est.
@@ -11601,15 +11567,14 @@ Proof.
   }
   lemma below
     : forall (p : Nat.Fast) (t : Nat0.Fast) (u : Nat0.Fast),
-        Ordered.compare p (F.bias :: 1)%nat_fast = Comparison.Less
-        -> Ordered.compare
-            ((Nat0.Fast.Positive p) \product t)
-            ((Nat0.Fast.Positive (F.bias :: 1)%nat_fast) \product u)
+        (p <=> (F.bias :: 1)%nat_fast) = Comparison.Less
+        -> (((Nat0.Fast.Positive p) \product t) <=>
+            ((Nat0.Fast.Positive (F.bias :: 1)%nat_fast) \product u))
           = Comparison.Less.
   {
     intros p t u l.
     let proof c
-      : Ordered.compare (Nat0.Fast.Positive &p) (Nat0.Fast.Positive (F.bias :: 1)%nat_fast)
+      : ((Nat0.Fast.Positive &p) <=> (Nat0.Fast.Positive (F.bias :: 1)%nat_fast))
         = Comparison.Less
       := &l.
     let proof less := modus aequans (Ordered.Law.comparison.strict.specification _ _), &c.
@@ -11695,15 +11660,14 @@ Proof.
   }
   lemma below
     : forall (p : Nat.Fast) (t : Nat0.Fast) (u : Nat0.Fast),
-        Ordered.compare p (F.bias :: 1)%nat_fast = Comparison.Less
-        -> Ordered.compare
-            ((Nat0.Fast.Positive p) \product t)
-            ((Nat0.Fast.Positive (F.bias :: 1)%nat_fast) \product u)
+        (p <=> (F.bias :: 1)%nat_fast) = Comparison.Less
+        -> (((Nat0.Fast.Positive p) \product t) <=>
+            ((Nat0.Fast.Positive (F.bias :: 1)%nat_fast) \product u))
           = Comparison.Less.
   {
     intros p t u l.
     let proof c
-      : Ordered.compare (Nat0.Fast.Positive &p) (Nat0.Fast.Positive (F.bias :: 1)%nat_fast)
+      : ((Nat0.Fast.Positive &p) <=> (Nat0.Fast.Positive (F.bias :: 1)%nat_fast))
         = Comparison.Less
       := &l.
     let proof less := modus aequans (Ordered.Law.comparison.strict.specification _ _), &c.

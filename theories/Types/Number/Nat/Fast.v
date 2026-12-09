@@ -1362,14 +1362,14 @@ Module comparison. (* Nat.Fast.Law.conversion.comparison *)
 (* Nat.Fast.Law.conversion.comparison.equality *)
 Theorem equality
   : forall (a : Fast) (b : Fast),
-      equal_to a b = Comparable.equal_to (convert.into.nat a) (convert.into.nat b).
+      equal_to a b = ((convert.into.nat a) == (convert.into.nat b)).
 Proof.
   intros a b.
   simpl equal_to in |- *.
   let proof h := conversion.difference &a &b.
   extro &h.
   match (Nat.Fast.difference &a &b) : Difference with | Less | Equal | Greater p end; intro h.
-  - match (Comparable.equal_to (convert.into.nat &a) (convert.into.nat &b)) with
+  - match ((convert.into.nat &a) == (convert.into.nat &b)) with
     | true
     | false
     end |- c; try? [quod idem est].
@@ -1379,7 +1379,7 @@ Proof.
     let proof falso := Nat.Law.order.strict.irreflexivity (convert.into.nat &b) &h.
     ex falso quodlibet.
   - ipso (modus aequans (Comparable.reflection (convert.into.nat &a) (convert.into.nat &b)), &h).
-  - match (Comparable.equal_to (convert.into.nat &a) (convert.into.nat &b)) with
+  - match ((convert.into.nat &a) == (convert.into.nat &b)) with
     | true
     | false
     end |- c; try? [quod idem est].
@@ -1399,7 +1399,7 @@ Qed.
 (* Nat.Fast.Law.conversion.comparison.strict *)
 Theorem strict
   : forall (a : Fast) (b : Fast),
-      less_than a b = Ordered.less_than (convert.into.nat a) (convert.into.nat b).
+      less_than a b = ((convert.into.nat a) \less_than (convert.into.nat b)).
 Proof.
   intros a b.
   simpl less_than in |- *.
@@ -1407,7 +1407,7 @@ Proof.
   extro &h.
   match (Nat.Fast.difference &a &b) : Difference with | Less | Equal | Greater p end; intro h.
   - ipso (modus aequans (Ordered.reflection (convert.into.nat &a) (convert.into.nat &b)), &h).
-  - match (Ordered.less_than (convert.into.nat &a) (convert.into.nat &b)) with
+  - match ((convert.into.nat &a) \less_than (convert.into.nat &b)) with
     | true
     | false
     end |- c; try? [quod idem est].
@@ -1415,7 +1415,7 @@ Proof.
       := modus aequans (Ordered.reflection (convert.into.nat &a) (convert.into.nat &b)), &c.
     leibniz &h in &less.
     ex (Nat.Law.order.strict.irreflexivity (convert.into.nat &b) &less) quodlibet.
-  - match (Ordered.less_than (convert.into.nat &a) (convert.into.nat &b)) with
+  - match ((convert.into.nat &a) \less_than (convert.into.nat &b)) with
     | true
     | false
     end |- c; try? [quod idem est].
@@ -2086,14 +2086,14 @@ Module maximum. (* Nat.Fast.Law.maximum *)
 
 (* Nat.Fast.Law.maximum.identity *)
 Theorem identity
-  : forall (b : Fast), (Ordered.max Unity b = b) /\ (Ordered.max b Unity = b).
+  : forall (b : Fast), (\max Unity b = b) /\ (\max b Unity = b).
 Proof.
   intro b.
   divide et impera.
   - match &b with | Unity | AppendZero b' | AppendOne b' end; quod idem est.
-  - simpl Ordered.max in |- *.
+  - simpl (\max) in |- *.
     let proof e
-      : Ordered.less_than &b Unity = Ordered.less_than (convert.into.nat &b) Nat.One
+      : (&b \less_than Unity) = ((convert.into.nat &b) \less_than Nat.One)
       := conversion.comparison.strict &b Unity.
     leibniz &e in |- *.
     match (convert.into.nat &b) with | One | Successor n end; quod idem est.
@@ -2194,7 +2194,7 @@ Instance Nat_Fast_min_semigroup
   {| Semi.Group.associativity := {| Associative.associativity := Ordered.Law.minimum.associativity |} |}.
 
 Instance Nat_Fast_max_monoid
-  : Monoid Ordered.max Nat.Fast.Unity :=
+  : Monoid (\max) Nat.Fast.Unity :=
   {| Monoid.semigroup :=
       {| Semi.Group.associativity := {| Associative.associativity := Ordered.Law.maximum.associativity |} |}
    ; Monoid.identity := Nat.Fast.Law.maximum.identity |}.

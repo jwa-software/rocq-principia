@@ -1385,7 +1385,7 @@ Module maximum. (* Nat.Law.maximum *)
 
 (* Nat.Law.maximum.identity *)
 Theorem identity
-  : forall (n : Nat), (Ordered.max 1 n = n) /\ (Ordered.max n 1 = n).
+  : forall (n : Nat), (\max 1 n = n) /\ (\max n 1 = n).
 Proof.
   intros n.
   match &n with | One | Successor n' end; divide et impera; quod idem est.
@@ -1514,7 +1514,7 @@ Instance Nat_min_semigroup
   {| Semi.Group.associativity := {| Associative.associativity := Ordered.Law.minimum.associativity |} |}.
 
 Instance Nat_max_monoid
-  : Monoid Ordered.max Nat.One :=
+  : Monoid (\max) Nat.One :=
   {| Monoid.semigroup :=
       {| Semi.Group.associativity := {| Associative.associativity := Ordered.Law.maximum.associativity |} |}
    ; Monoid.identity := Nat.Law.maximum.identity |}.

@@ -78,15 +78,15 @@ Example types_number_binary_all_delivers_bin_signed_conversion_modulo_floored
   := Bin.Signed.Law.conversion.modulo.floored.
 
 Example types_number_binary_all_delivers_bin_signed_comparison
-  : Ordered.compare (-1011)%b 1011%b = Comparison.Less
+  : ((-1011)%b <=> 1011%b) = Comparison.Less
   := Identity.reflexivity _.
 
 Example types_number_binary_all_delivers_bin_signed_maximum_computes
-  : Ordered.max (-1011)%b 1011%b = 1011%b
+  : \max (-1011)%b 1011%b = 1011%b
   := Identity.reflexivity _.
 
 Example types_number_binary_all_delivers_bin_signed_minimum_computes
-  : Ordered.min (-1011)%b 1011%b = (-1011)%b
+  : \min (-1011)%b 1011%b = (-1011)%b
   := Identity.reflexivity _.
 
 Example types_number_binary_all_delivers_narrowing_nat0_fast_retraction
@@ -123,20 +123,20 @@ Example types_number_binary_all_delivers_bin_signed_conversion_reflexive_order
 
 Example types_number_binary_all_delivers_bin_signed_conversion_minimum
   : forall (x : Bin.Signed) (y : Bin.Signed),
-      Bin.Signed.convert.into.integer (Ordered.min x y)
-      = Ordered.min (Bin.Signed.convert.into.integer x) (Bin.Signed.convert.into.integer y)
+      Bin.Signed.convert.into.integer (\min x y)
+      = \min (Bin.Signed.convert.into.integer x) (Bin.Signed.convert.into.integer y)
   := Ordered.Law.minimum.embedding Bin.Signed.convert.into.integer Bin.Signed.Law.conversion.order.
 
 Example types_number_binary_all_delivers_bin_signed_conversion_maximum
   : forall (x : Bin.Signed) (y : Bin.Signed),
-      Bin.Signed.convert.into.integer (Ordered.max x y)
-      = Ordered.max (Bin.Signed.convert.into.integer x) (Bin.Signed.convert.into.integer y)
+      Bin.Signed.convert.into.integer (\max x y)
+      = \max (Bin.Signed.convert.into.integer x) (Bin.Signed.convert.into.integer y)
   := Ordered.Law.maximum.embedding Bin.Signed.convert.into.integer Bin.Signed.Law.conversion.order.
 
 Example types_number_binary_all_delivers_bin_signed_conversion_comparison_equality
   : forall (x : Bin.Signed) (y : Bin.Signed),
-      Comparable.equal_to x y
-      = Comparable.equal_to (Bin.Signed.convert.into.integer x) (Bin.Signed.convert.into.integer y)
+      (x == y)
+      = ((Bin.Signed.convert.into.integer x) == (Bin.Signed.convert.into.integer y))
   := Bin.Signed.Law.conversion.comparison.equality.
 
 Example types_number_binary_all_delivers_bin_signed_conversion_magnitude

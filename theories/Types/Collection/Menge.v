@@ -1768,7 +1768,7 @@ Module equality. (* Menge.Sorted.Law.equality *)
 Theorem reflection
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
       (s1 : Sorted A) (s2 : Sorted A),
-      equal_to Comparable.equal_to s1 s2 = true <-> s1 = s2.
+      equal_to (==) s1 s2 = true <-> s1 = s2.
 Proof.
   intros A E lt O s1 s2.
   simpl equal_to in |- *.
@@ -1940,7 +1940,7 @@ Instance Sorted_comparable
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt},
       Comparable (Sorted A) :=
   fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) .
-    ({| Comparable.equal_to := equal_to Comparable.equal_to
+    ({| Comparable.equal_to := equal_to (==)
       ; Comparable.reflection := Menge.Sorted.Law.equality.reflection |}).
 
 End Sorted. (* Menge.Sorted *)

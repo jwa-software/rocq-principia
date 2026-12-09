@@ -20,6 +20,12 @@ Arguments equal_to : simpl never.
 
 Abbreviation Comparable := T.
 
+(* [true] when [equal_to] finds the values different. *)
+(* Comparable.not_equal_to *)
+(* [forall {A : Type}, Comparable A -> A -> A -> Bool] *)
+Definition not_equal_to := fun {A : Type} {C : Comparable A} (a : A) (b : A) .
+  \not (equal_to a b).
+
 Module Law. (* Comparable.Law *)
 
 Module equality. (* Comparable.Law.equality *)
@@ -95,11 +101,50 @@ Qed.
 
 End equality. (* Comparable.Law.equality *)
 
+Module inequality. (* Comparable.Law.inequality *)
+
+(* [not_equal_to] answers [true] exactly on different values. *)
+(* Comparable.Law.inequality.reflection *)
+Theorem reflection
+  : forall {A : Type} {C : Comparable A} (a : A) (b : A),
+      not_equal_to a b = true <-> ~ (a = b).
+Proof.
+  intros A C a b.
+  simpl not_equal_to in |- *.
+  let proof r := Comparable.Law.equality.refutation &a &b.
+  match (Comparable.equal_to &a &b) with | | end.
+  - divide et impera.
+    + quod est absurdum.
+    + intro n.
+      ex (modus aequans &r, &n) quodlibet.
+  - divide et impera.
+    + intro e.
+      ipso (modus aequans &r, (Identity.reflexivity false)).
+    + intro n.
+      quod idem est.
+Qed.
+
+End inequality. (* Comparable.Law.inequality *)
+
 End Law. (* Comparable.Law *)
 
 End Comparable. (* Comparable *)
 
 Abbreviation Comparable := Comparable.T.
+
+(* [a == b] asks whether [a] and [b] are equal and [a =/= b] whether they
+ * differ, for every [Comparable] type; [a = b] is the proposition. Each test
+ * by itself is in parentheses, [(==)], declared before its infix form so that
+ * both are read and printed.
+ *)
+Notation "( == )" := Comparable.equal_to
+  : principia_type_scope.
+Notation "( =/= )" := Comparable.not_equal_to
+  : principia_type_scope.
+Notation "a == b" := (Comparable.equal_to a b)
+  : principia_type_scope.
+Notation "a =/= b" := (Comparable.not_equal_to a b)
+  : principia_type_scope.
 
 (* Declared here and not in [Bool.v], which this file imports. *)
 #[export] Instance Bool_comparable

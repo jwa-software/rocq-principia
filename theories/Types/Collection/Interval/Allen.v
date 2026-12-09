@@ -159,7 +159,7 @@ End hash. (* Interval.Allen.hash *)
 (* Interval.Allen.less_than *)
 (* [Allen -> Allen -> Bool] *)
 Definition less_than := fun (r : Allen) (s : Allen) .
-  Ordered.less_than (index r) (index s).
+  ((index r) \less_than (index s)).
 
 (* Interval.Allen.LessThan *)
 (* [Allen -> Allen -> Prop] *)
@@ -175,7 +175,7 @@ Definition LessThan := fun (r : Allen) (s : Allen) .
  *)
 Definition Proper
   := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (i : Interval A) .
-  Ordered.compare (Interval.start i) (Interval.finish i) = Comparison.Less.
+  ((Interval.start i) <=> (Interval.finish i)) = Comparison.Less.
 
 (* The relation [r] such that [i] stands in relation [r] to [j], read off four comparisons
  * of their ends.
@@ -186,16 +186,16 @@ Definition Proper
  *)
 Definition relate := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
                       (i : Interval A) (j : Interval A) .
-  match Ordered.compare (Interval.finish i) (Interval.start j) with
+  match ((Interval.finish i) <=> (Interval.start j)) with
   | Comparison.Less    => Allen.before
   | Comparison.Equal   => Allen.meets
   | Comparison.Greater =>
-      match Ordered.compare (Interval.finish j) (Interval.start i) with
+      match ((Interval.finish j) <=> (Interval.start i)) with
       | Comparison.Less    => Allen.after
       | Comparison.Equal   => Allen.met_by
       | Comparison.Greater =>
-          match Ordered.compare (Interval.start i) (Interval.start j),
-                Ordered.compare (Interval.finish i) (Interval.finish j) with
+          match ((Interval.start i) <=> (Interval.start j)),
+                ((Interval.finish i) <=> (Interval.finish j)) with
           | Comparison.Less,    Comparison.Less    => Allen.overlaps
           | Comparison.Less,    Comparison.Equal   => Allen.finished_by
           | Comparison.Less,    Comparison.Greater => Allen.contains
@@ -218,42 +218,42 @@ Definition Holds := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O :
                     (r : Allen) (i : Interval A) (j : Interval A) .
   match r with
   | Allen.before        =>
-      Ordered.compare (Interval.finish i) (Interval.start j) = Comparison.Less
+      ((Interval.finish i) <=> (Interval.start j)) = Comparison.Less
   | Allen.meets         =>
       Interval.finish i = Interval.start j
   | Allen.overlaps      =>
-      Ordered.compare (Interval.start i) (Interval.start j) = Comparison.Less
-      /\ Ordered.compare (Interval.start j) (Interval.finish i) = Comparison.Less
-      /\ Ordered.compare (Interval.finish i) (Interval.finish j) = Comparison.Less
+      ((Interval.start i) <=> (Interval.start j)) = Comparison.Less
+      /\ ((Interval.start j) <=> (Interval.finish i)) = Comparison.Less
+      /\ ((Interval.finish i) <=> (Interval.finish j)) = Comparison.Less
   | Allen.starts        =>
       Interval.start i = Interval.start j
-      /\ Ordered.compare (Interval.finish i) (Interval.finish j) = Comparison.Less
+      /\ ((Interval.finish i) <=> (Interval.finish j)) = Comparison.Less
   | Allen.during        =>
-      Ordered.compare (Interval.start j) (Interval.start i) = Comparison.Less
-      /\ Ordered.compare (Interval.finish i) (Interval.finish j) = Comparison.Less
+      ((Interval.start j) <=> (Interval.start i)) = Comparison.Less
+      /\ ((Interval.finish i) <=> (Interval.finish j)) = Comparison.Less
   | Allen.finishes      =>
-      Ordered.compare (Interval.start j) (Interval.start i) = Comparison.Less
+      ((Interval.start j) <=> (Interval.start i)) = Comparison.Less
       /\ Interval.finish i = Interval.finish j
   | Allen.equals        =>
       Interval.start i = Interval.start j
       /\ Interval.finish i = Interval.finish j
   | Allen.finished_by   =>
-      Ordered.compare (Interval.start i) (Interval.start j) = Comparison.Less
+      ((Interval.start i) <=> (Interval.start j)) = Comparison.Less
       /\ Interval.finish i = Interval.finish j
   | Allen.contains      =>
-      Ordered.compare (Interval.start i) (Interval.start j) = Comparison.Less
-      /\ Ordered.compare (Interval.finish j) (Interval.finish i) = Comparison.Less
+      ((Interval.start i) <=> (Interval.start j)) = Comparison.Less
+      /\ ((Interval.finish j) <=> (Interval.finish i)) = Comparison.Less
   | Allen.started_by    =>
       Interval.start i = Interval.start j
-      /\ Ordered.compare (Interval.finish j) (Interval.finish i) = Comparison.Less
+      /\ ((Interval.finish j) <=> (Interval.finish i)) = Comparison.Less
   | Allen.overlapped_by =>
-      Ordered.compare (Interval.start j) (Interval.start i) = Comparison.Less
-      /\ Ordered.compare (Interval.start i) (Interval.finish j) = Comparison.Less
-      /\ Ordered.compare (Interval.finish j) (Interval.finish i) = Comparison.Less
+      ((Interval.start j) <=> (Interval.start i)) = Comparison.Less
+      /\ ((Interval.start i) <=> (Interval.finish j)) = Comparison.Less
+      /\ ((Interval.finish j) <=> (Interval.finish i)) = Comparison.Less
   | Allen.met_by        =>
       Interval.finish j = Interval.start i
   | Allen.after         =>
-      Ordered.compare (Interval.finish j) (Interval.start i) = Comparison.Less
+      ((Interval.finish j) <=> (Interval.start i)) = Comparison.Less
   end.
 
 Module Law1. (* Interval.Allen.Law *)
@@ -779,7 +779,7 @@ Local Fixpoint rank {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ord
   match ps with
   | []       => 0%n0
   | p :: ps' =>
-      match Ordered.compare p x with
+      match (p <=> x) with
       | Comparison.Less => (++ rank x ps')%n0
       | _               => rank x ps'
       end
@@ -827,7 +827,7 @@ Local Definition ranking := fun {A : Type} {E : Comparable A} {lt : A -> A -> Pr
 Local Definition spans := fun (l : List Nat0) .
   List.bind l
     (fun (m : Nat0) .
-      List.map (composition.span m) (List.filter (fun (n : Nat0) . Ordered.less_than m n) l)).
+      List.map (composition.span m) (List.filter (fun (n : Nat0) . (m \less_than n)) l)).
 
 (* Whether [p] holds at every element of [l]. *)
 (* Interval.Allen.composition.every *)
@@ -879,10 +879,10 @@ Local Definition realizable := fun (l : List Nat0) (r : Allen) (s : Allen) (t : 
     (fun (i : Interval Nat0) .
       composition.any
         (fun (j : Interval Nat0) .
-          (Comparable.equal_to (relate i j) r
+          (((relate i j) == r)
             \and composition.any
               (fun (k : Interval Nat0) .
-                Comparable.equal_to (relate j k) s \and Comparable.equal_to (relate i k) t)
+                ((relate j k) == s) \and ((relate i k) == t))
               (composition.spans l)))
         (composition.spans l))
     (composition.spans l).
@@ -934,8 +934,8 @@ Module Law2. (* Interval.Allen.Law *)
 Local Lemma reversal
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
       (x : Extended A) (y : Extended A),
-        Ordered.compare x y = Comparison.Less
-        -> Ordered.compare y x = Comparison.Greater.
+        (x <=> y) = Comparison.Less
+        -> (y <=> x) = Comparison.Greater.
 Proof.
   intros A E lt O x y h.
   leibniz (Ordered.Law.comparison.antisymmetry &y &x), &h in |- *.
@@ -947,8 +947,8 @@ Qed.
 Local Lemma inversion
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
       (x : Extended A) (y : Extended A),
-        Ordered.compare x y = Comparison.Greater
-        -> Ordered.compare y x = Comparison.Less.
+        (x <=> y) = Comparison.Greater
+        -> (y <=> x) = Comparison.Less.
 Proof.
   intros A E lt O x y h.
   leibniz (Ordered.Law.comparison.antisymmetry &y &x), &h in |- *.
@@ -960,7 +960,7 @@ Qed.
 Local Lemma coincidence
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
       (x : Extended A) (y : Extended A),
-        x = y -> Ordered.compare x y = Comparison.Equal.
+        x = y -> (x <=> y) = Comparison.Equal.
 Proof.
   intros A E lt O x y e.
   let proof s := Ordered.Law.comparison.equality.specification &x &y.
@@ -971,7 +971,7 @@ Qed.
 Local Lemma identification
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
       (x : Extended A) (y : Extended A),
-        Ordered.compare x y = Comparison.Equal -> x = y.
+        (x <=> y) = Comparison.Equal -> x = y.
 Proof.
   intros A E lt O x y e.
   let proof s := Ordered.Law.comparison.equality.specification &x &y.
@@ -1097,16 +1097,16 @@ Proof.
       ipso (refl Allen.after).
   - intro e.
     leibniz <- &e in |- *.
-    match (Ordered.compare &fa &sb) with | Less | Equal | Greater end |- c1.
+    match (&fa <=> &sb) with | Less | Equal | Greater end |- c1.
     + quod idem est.
     + ipso (identification &fa &sb &c1).
-    + match (Ordered.compare &fb &sa) with | Less | Equal | Greater end |- c2.
+    + match (&fb <=> &sa) with | Less | Equal | Greater end |- c2.
       * quod idem est.
       * ipso (identification &fb &sa &c2).
       * let proof sbfa := inversion &fa &sb &c1.
         let proof safb := inversion &fb &sa &c2.
-        match (Ordered.compare &sa &sb) with | Less | Equal | Greater end |- c3;
-          match (Ordered.compare &fa &fb) with | Less | Equal | Greater end |- c4.
+        match (&sa <=> &sb) with | Less | Equal | Greater end |- c3;
+          match (&fa <=> &fb) with | Less | Equal | Greater end |- c4.
         -- conj (refl Comparison.Less), (&sbfa \conj (refl Comparison.Less)).
         -- conj (refl Comparison.Less), (identification &fa &fb &c4).
         -- conj (refl Comparison.Less), (inversion &fa &fb &c4).
@@ -1197,7 +1197,7 @@ Qed.
 Local Lemma rank_monotonicity
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
       (ps : List (Extended A)) (x : Extended A) (y : Extended A),
-        Ordered.compare x y = Comparison.Less
+        (x <=> y) = Comparison.Less
         -> (composition.rank x ps <= composition.rank y ps)%n0.
 Proof.
   intros A E lt O ps x y h.
@@ -1205,17 +1205,17 @@ Proof.
   - simpl composition.rank in |- *.
     disj (refl 0%n0).
   - simpl composition.rank in |- *.
-    match (Ordered.compare &p &x) with | Less | Equal | Greater end |- c.
+    match (&p <=> &x) with | Less | Equal | Greater end |- c.
     + let proof py
-        : Ordered.compare &p &y = Comparison.Less
+        : (&p <=> &y) = Comparison.Less
         := Ordered.Law.comparison.strict.transitivity &p &x &y &c &h.
       leibniz &py in |- *.
       ipso (increment_order _ _ &IH).
-    + match (Ordered.compare &p &y) with | Less | Equal | Greater end.
+    + match (&p <=> &y) with | Less | Equal | Greater end.
       * disj _, (increment_lift _ _ &IH).
       * ipso &IH.
       * ipso &IH.
-    + match (Ordered.compare &p &y) with | Less | Equal | Greater end.
+    + match (&p <=> &y) with | Less | Equal | Greater end.
       * disj _, (increment_lift _ _ &IH).
       * ipso &IH.
       * ipso &IH.
@@ -1225,7 +1225,7 @@ Qed.
 Local Lemma rank_strictness
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
       (ps : List (Extended A)) (x : Extended A) (y : Extended A),
-        Ordered.compare x y = Comparison.Less -> List.Contains x ps
+        (x <=> y) = Comparison.Less -> List.Contains x ps
         -> (composition.rank x ps < composition.rank y ps)%n0.
 Proof.
   intros A E lt O ps x y h.
@@ -1240,9 +1240,9 @@ Proof.
       ipso (increment_lift _ _ (rank_monotonicity &ps' &x &y &h)).
     + let proof l := IH &m'.
       let proof s := Nat0.Law.incrementation.order.extensivity (composition.rank &y &ps').
-      match (Ordered.compare &p &x) with | Less | Equal | Greater end |- c.
+      match (&p <=> &x) with | Less | Equal | Greater end |- c.
       * let proof py
-          : Ordered.compare &p &y = Comparison.Less
+          : (&p <=> &y) = Comparison.Less
           := Ordered.Law.comparison.strict.transitivity &p &x &y &c &h.
         leibniz &py in |- *.
         ipso (increment_strict _ _ &l).
@@ -1261,11 +1261,11 @@ Local Lemma rank_preservation
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
       (ps : List (Extended A)) (x : Extended A) (y : Extended A),
         List.Contains x ps -> List.Contains y ps
-        -> Ordered.compare (composition.rank x ps) (composition.rank y ps)
-          = Ordered.compare x y.
+        -> ((composition.rank x ps) <=> (composition.rank y ps))
+          = (x <=> y).
 Proof.
   intros A E lt O ps x y mx my.
-  match (Ordered.compare &x &y) with | Less | Equal | Greater end |- c.
+  match (&x <=> &y) with | Less | Equal | Greater end |- c.
   - let proof s
       := Ordered.Law.comparison.strict.specification
         (composition.rank &x &ps) (composition.rank &y &ps).
@@ -1320,7 +1320,7 @@ Proof.
   match &ps with | Nil | Cons p (ps' by IH) end per List.induction.
   - ipso ((refl 0%n0) \disj _).
   - simpl composition.rank in |- *.
-    match (Ordered.compare &p &x) with | Less | Equal | Greater end.
+    match (&p <=> &x) with | Less | Equal | Greater end.
     + let proof facto
         := List.Law.mapping.preservation.membership
           (fun (m : Nat0) . (++ m)%n0) _ (composition.ranks &ps') &IH.
@@ -1334,14 +1334,14 @@ Local Lemma transfer
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} {B : Type}
       {E2 : Comparable B} {lt2 : B -> B -> Prop} {O2 : Ordered lt2}
       (i : Interval A) (j : Interval A) (i' : Interval B) (j' : Interval B),
-      Ordered.compare (Interval.finish i') (Interval.start j')
-        = Ordered.compare (Interval.finish i) (Interval.start j)
-      -> Ordered.compare (Interval.finish j') (Interval.start i')
-        = Ordered.compare (Interval.finish j) (Interval.start i)
-      -> Ordered.compare (Interval.start i') (Interval.start j')
-        = Ordered.compare (Interval.start i) (Interval.start j)
-      -> Ordered.compare (Interval.finish i') (Interval.finish j')
-        = Ordered.compare (Interval.finish i) (Interval.finish j)
+      ((Interval.finish i') <=> (Interval.start j'))
+        = ((Interval.finish i) <=> (Interval.start j))
+      -> ((Interval.finish j') <=> (Interval.start i'))
+        = ((Interval.finish j) <=> (Interval.start i))
+      -> ((Interval.start i') <=> (Interval.start j'))
+        = ((Interval.start i) <=> (Interval.start j))
+      -> ((Interval.finish i') <=> (Interval.finish j'))
+        = ((Interval.finish i) <=> (Interval.finish j))
       -> relate i' j' = relate i j.
 Proof.
   intros A E lt O B E2 lt2 O2 i j i' j' h1 h2 h3 h4.
@@ -1371,24 +1371,24 @@ Qed.
 (* Interval.Allen.Law.composition.spans_membership *)
 Local Lemma spans_membership
   : forall (l : List Nat0) (m : Nat0) (n : Nat0),
-      List.Contains m l -> List.Contains n l -> Ordered.compare m n = Comparison.Less
+      List.Contains m l -> List.Contains n l -> (m <=> n) = Comparison.Less
       -> List.Contains (composition.span m n) (composition.spans l).
 Proof.
   intros l m n hm hn c.
   let proof below
-    : Ordered.less_than &m &n = true
+    : (&m \less_than &n) = true
     := modus aequans (Ordered.reflection &m &n),
         (modus aequans (Ordered.Law.comparison.strict.specification &m &n), &c).
   let proof f
-    : List.Contains &n (List.filter (fun (k : Nat0) . Ordered.less_than &m k) &l)
+    : List.Contains &n (List.filter (fun (k : Nat0) . (&m \less_than k)) &l)
     := List.Law.filtering.backward.specification (&hn \conj &below).
   let proof g
     : List.Contains (composition.span &m &n)
-        (List.map (composition.span &m) (List.filter (fun (k : Nat0) . Ordered.less_than &m k) &l))
+        (List.map (composition.span &m) (List.filter (fun (k : Nat0) . (&m \less_than k)) &l))
     := List.Law.mapping.preservation.membership (composition.span &m) &n _ &f.
   let proof s
     := List.Law.binding.membership &l
-      (fun (q : Nat0) . List.map (composition.span q) (List.filter (fun (k : Nat0) . Ordered.less_than q k) &l))
+      (fun (q : Nat0) . List.map (composition.span q) (List.filter (fun (k : Nat0) . (q \less_than k)) &l))
       (composition.span &m &n).
   simpl composition.spans in |- *.
   ipso (modus aequans &s, (Exists.introduction &m (&hm \conj &g))).
@@ -1526,7 +1526,7 @@ Local Lemma spans_inversion
   : forall (l : List Nat0) (i : Interval Nat0),
       List.Contains i (composition.spans l)
       -> forsome (m : Nat0) (n : Nat0),
-          List.Contains m l /\ List.Contains n l /\ Ordered.compare m n = Comparison.Less
+          List.Contains m l /\ List.Contains n l /\ (m <=> n) = Comparison.Less
           /\ i = composition.span m n.
 Proof.
   intros l i h.
@@ -1534,20 +1534,20 @@ Proof.
   let proof s
     := List.Law.binding.membership &l
       (fun (q : Nat0) .
-        List.map (composition.span q) (List.filter (fun (k : Nat0) . Ordered.less_than q k) &l))
+        List.map (composition.span q) (List.filter (fun (k : Nat0) . (q \less_than k)) &l))
       &i.
   modus aequans &s, &h |- w.
   match &w with | m  d end.
   match &d with | dm g end.
   let proof t
     := List.Law.mapping.membership.specification (composition.span &m) &i
-      (List.filter (fun (k : Nat0) . Ordered.less_than &m k) &l).
+      (List.filter (fun (k : Nat0) . (&m \less_than k)) &l).
   modus aequans &t, &g |- v.
   match &v with | n  f end.
   match &f with | fn e end.
   match (List.Law.filtering.forward.specification &fn) with | dn below end.
   let proof c
-    : Ordered.compare &m &n = Comparison.Less
+    : (&m <=> &n) = Comparison.Less
     := modus aequans (Ordered.Law.comparison.strict.specification &m &n),
         (modus aequans (Ordered.reflection &m &n), &below).
   exists &m, &n.
@@ -1563,7 +1563,7 @@ Local Lemma lifting_relation
       (f : Nat0 -> Extended A),
       (forall (m : Nat0) (n : Nat0),
         List.Contains m composition.places -> List.Contains n composition.places
-        -> Ordered.compare (f m) (f n) = Ordered.compare m n)
+        -> ((f m) <=> (f n)) = (m <=> n))
       -> forall (a : Nat0) (b : Nat0) (c : Nat0) (d : Nat0),
           List.Contains a composition.places -> List.Contains b composition.places
           -> List.Contains c composition.places -> List.Contains d composition.places
@@ -1599,10 +1599,10 @@ Local Lemma lifting_properness
       (f : Nat0 -> Extended A),
       (forall (m : Nat0) (n : Nat0),
         List.Contains m composition.places -> List.Contains n composition.places
-        -> Ordered.compare (f m) (f n) = Ordered.compare m n)
+        -> ((f m) <=> (f n)) = (m <=> n))
       -> forall (m : Nat0) (n : Nat0),
           List.Contains m composition.places -> List.Contains n composition.places
-          -> Ordered.compare m n = Comparison.Less -> Proper (composition.lift f m n).
+          -> (m <=> n) = Comparison.Less -> Proper (composition.lift f m n).
 Proof.
   intros A E lt O f e m n hm hn c.
   ipso (trans (&e &m &n &hm &hn), &c).
@@ -1619,10 +1619,10 @@ Local Lemma realization
       (P : Interval A -> Prop),
       (forall (m : Nat0) (n : Nat0),
         List.Contains m composition.places -> List.Contains n composition.places
-        -> Ordered.compare (f m) (f n) = Ordered.compare m n)
+        -> ((f m) <=> (f n)) = (m <=> n))
       -> (forall (m : Nat0) (n : Nat0),
           List.Contains m composition.places -> List.Contains n composition.places
-          -> Ordered.compare m n = Comparison.Less -> P (composition.lift f m n))
+          -> (m <=> n) = Comparison.Less -> P (composition.lift f m n))
       -> forall (r : Allen) (s : Allen) (t : Allen),
           t \in compose r s
           -> forsome (i : Interval A) (j : Interval A) (k : Interval A),
@@ -1717,14 +1717,14 @@ Local Lemma placement
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
       (q0 : Extended A) (q1 : Extended A) (q2 : Extended A) (q3 : Extended A)
         (q4 : Extended A) (q5 : Extended A),
-        Ordered.compare q0 q1 = Comparison.Less -> Ordered.compare q1 q2 = Comparison.Less
-        -> Ordered.compare q2 q3 = Comparison.Less -> Ordered.compare q3 q4 = Comparison.Less
-        -> Ordered.compare q4 q5 = Comparison.Less
+        (q0 <=> q1) = Comparison.Less -> (q1 <=> q2) = Comparison.Less
+        -> (q2 <=> q3) = Comparison.Less -> (q3 <=> q4) = Comparison.Less
+        -> (q4 <=> q5) = Comparison.Less
         -> forall (m : Nat0) (n : Nat0),
             List.Contains m composition.places -> List.Contains n composition.places
-            -> Ordered.compare (composition.position q0 q1 q2 q3 q4 q5 m)
-                (composition.position q0 q1 q2 q3 q4 q5 n)
-              = Ordered.compare m n.
+            -> ((composition.position q0 q1 q2 q3 q4 q5 m) <=>
+                (composition.position q0 q1 q2 q3 q4 q5 n))
+              = (m <=> n).
 Proof.
   intros A E lt O q0 q1 q2 q3 q4 q5 l01 l12 l23 l34 l45.
   let proof l02 := Ordered.Law.comparison.strict.transitivity &q0 &q1 &q2 &l01 &l12.
@@ -1761,9 +1761,9 @@ Proof.
   let proof pairs
     := places_pairs
       (fun (m : Nat0) (n : Nat0) .
-        Ordered.compare (composition.position &q0 &q1 &q2 &q3 &q4 &q5 m)
-          (composition.position &q0 &q1 &q2 &q3 &q4 &q5 n)
-        = Ordered.compare m n).
+        ((composition.position &q0 &q1 &q2 &q3 &q4 &q5 m) <=>
+          (composition.position &q0 &q1 &q2 &q3 &q4 &q5 n))
+        = (m <=> n)).
   let proof facto
     := &pairs
       &e00 &l01 &l02 &l03 &l04 &l05
@@ -1784,9 +1784,9 @@ Theorem completeness
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
       (q0 : Extended A) (q1 : Extended A) (q2 : Extended A) (q3 : Extended A)
         (q4 : Extended A) (q5 : Extended A),
-        Ordered.compare q0 q1 = Comparison.Less -> Ordered.compare q1 q2 = Comparison.Less
-        -> Ordered.compare q2 q3 = Comparison.Less -> Ordered.compare q3 q4 = Comparison.Less
-        -> Ordered.compare q4 q5 = Comparison.Less
+        (q0 <=> q1) = Comparison.Less -> (q1 <=> q2) = Comparison.Less
+        -> (q2 <=> q3) = Comparison.Less -> (q3 <=> q4) = Comparison.Less
+        -> (q4 <=> q5) = Comparison.Less
         -> forall (r : Allen) (s : Allen) (t : Allen),
             t \in compose r s
             -> forsome (i : Interval A) (j : Interval A) (k : Interval A),
@@ -1840,7 +1840,7 @@ Proof.
   lemma boundedness
     : forall (m : Nat0) (n : Nat0),
         List.Contains m composition.places -> List.Contains n composition.places
-        -> Ordered.compare m n = Comparison.Less
+        -> (m <=> n) = Comparison.Less
         -> Proper (composition.lift &f m n)
           /\ Interval.Bounded (composition.lift &f m n).
   {

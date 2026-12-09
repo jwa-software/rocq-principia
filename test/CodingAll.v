@@ -32,292 +32,292 @@ Example coding_all_delivers_byte_or_idempotent
 
 Example coding_all_delivers_u8_tests
   : forall (m : U8) (n : U8),
-      Ordered.greater_than m n = Ordered.less_than n m
-      /\ Ordered.greater_than_or_equal_to m n = Ordered.less_than_or_equal_to n m
+      (m \greater_than n) = (n \less_than m)
+      /\ (m \greater_than_or_equal_to n) = (n \less_than_or_equal_to m)
   := fun (m : U8) (n : U8) .
       (Ordered.Law.order.strict.transposition m n) \conj (Ordered.Law.order.transposition m n).
 
 Example coding_all_delivers_u16_tests
   : forall (m : U16) (n : U16),
-      Ordered.greater_than m n = Ordered.less_than n m
-      /\ Ordered.greater_than_or_equal_to m n = Ordered.less_than_or_equal_to n m
+      (m \greater_than n) = (n \less_than m)
+      /\ (m \greater_than_or_equal_to n) = (n \less_than_or_equal_to m)
   := fun (m : U16) (n : U16) .
       (Ordered.Law.order.strict.transposition m n) \conj (Ordered.Law.order.transposition m n).
 
 Example coding_all_delivers_u32_tests
   : forall (m : U32) (n : U32),
-      Ordered.greater_than m n = Ordered.less_than n m
-      /\ Ordered.greater_than_or_equal_to m n = Ordered.less_than_or_equal_to n m
+      (m \greater_than n) = (n \less_than m)
+      /\ (m \greater_than_or_equal_to n) = (n \less_than_or_equal_to m)
   := fun (m : U32) (n : U32) .
       (Ordered.Law.order.strict.transposition m n) \conj (Ordered.Law.order.transposition m n).
 
 Example coding_all_delivers_u64_tests
   : forall (m : U64) (n : U64),
-      Ordered.greater_than m n = Ordered.less_than n m
-      /\ Ordered.greater_than_or_equal_to m n = Ordered.less_than_or_equal_to n m
+      (m \greater_than n) = (n \less_than m)
+      /\ (m \greater_than_or_equal_to n) = (n \less_than_or_equal_to m)
   := fun (m : U64) (n : U64) .
       (Ordered.Law.order.strict.transposition m n) \conj (Ordered.Law.order.transposition m n).
 
 Example coding_all_delivers_i8_tests
   : forall (m : I8) (n : I8),
-      Ordered.greater_than m n = Ordered.less_than n m
-      /\ Ordered.greater_than_or_equal_to m n = Ordered.less_than_or_equal_to n m
+      (m \greater_than n) = (n \less_than m)
+      /\ (m \greater_than_or_equal_to n) = (n \less_than_or_equal_to m)
   := fun (m : I8) (n : I8) .
       (Ordered.Law.order.strict.transposition m n) \conj (Ordered.Law.order.transposition m n).
 
 Example coding_all_delivers_i16_tests
   : forall (m : I16) (n : I16),
-      Ordered.greater_than m n = Ordered.less_than n m
-      /\ Ordered.greater_than_or_equal_to m n = Ordered.less_than_or_equal_to n m
+      (m \greater_than n) = (n \less_than m)
+      /\ (m \greater_than_or_equal_to n) = (n \less_than_or_equal_to m)
   := fun (m : I16) (n : I16) .
       (Ordered.Law.order.strict.transposition m n) \conj (Ordered.Law.order.transposition m n).
 
 Example coding_all_delivers_i32_tests
   : forall (m : I32) (n : I32),
-      Ordered.greater_than m n = Ordered.less_than n m
-      /\ Ordered.greater_than_or_equal_to m n = Ordered.less_than_or_equal_to n m
+      (m \greater_than n) = (n \less_than m)
+      /\ (m \greater_than_or_equal_to n) = (n \less_than_or_equal_to m)
   := fun (m : I32) (n : I32) .
       (Ordered.Law.order.strict.transposition m n) \conj (Ordered.Law.order.transposition m n).
 
 Example coding_all_delivers_i64_tests
   : forall (m : I64) (n : I64),
-      Ordered.greater_than m n = Ordered.less_than n m
-      /\ Ordered.greater_than_or_equal_to m n = Ordered.less_than_or_equal_to n m
+      (m \greater_than n) = (n \less_than m)
+      /\ (m \greater_than_or_equal_to n) = (n \less_than_or_equal_to m)
   := fun (m : I64) (n : I64) .
       (Ordered.Law.order.strict.transposition m n) \conj (Ordered.Law.order.transposition m n).
 
 Example coding_all_delivers_ascii_tests
   : forall (m : Ascii) (n : Ascii),
-      Ordered.greater_than m n = Ordered.less_than n m
-      /\ Ordered.greater_than_or_equal_to m n = Ordered.less_than_or_equal_to n m
+      (m \greater_than n) = (n \less_than m)
+      /\ (m \greater_than_or_equal_to n) = (n \less_than_or_equal_to m)
   := fun (m : Ascii) (n : Ascii) .
       (Ordered.Law.order.strict.transposition m n) \conj (Ordered.Law.order.transposition m n).
 
 Example coding_all_delivers_ascii_string_tests
   : forall (m : Ascii.String) (n : Ascii.String),
-      Ordered.greater_than m n = Ordered.less_than n m
-      /\ Ordered.greater_than_or_equal_to m n = Ordered.less_than_or_equal_to n m
+      (m \greater_than n) = (n \less_than m)
+      /\ (m \greater_than_or_equal_to n) = (n \less_than_or_equal_to m)
   := fun (m : Ascii.String) (n : Ascii.String) .
       (Ordered.Law.order.strict.transposition m n) \conj (Ordered.Law.order.transposition m n).
 
 Example coding_all_delivers_utf8_tests
   : forall (m : Utf8) (n : Utf8),
-      Ordered.greater_than m n = Ordered.less_than n m
-      /\ Ordered.greater_than_or_equal_to m n = Ordered.less_than_or_equal_to n m
+      (m \greater_than n) = (n \less_than m)
+      /\ (m \greater_than_or_equal_to n) = (n \less_than_or_equal_to m)
   := fun (m : Utf8) (n : Utf8) .
       (Ordered.Law.order.strict.transposition m n) \conj (Ordered.Law.order.transposition m n).
 
 Example coding_all_delivers_utf8_string_tests
   : forall (m : Utf8.String) (n : Utf8.String),
-      Ordered.greater_than m n = Ordered.less_than n m
-      /\ Ordered.greater_than_or_equal_to m n = Ordered.less_than_or_equal_to n m
+      (m \greater_than n) = (n \less_than m)
+      /\ (m \greater_than_or_equal_to n) = (n \less_than_or_equal_to m)
   := fun (m : Utf8.String) (n : Utf8.String) .
       (Ordered.Law.order.strict.transposition m n) \conj (Ordered.Law.order.transposition m n).
 
 Example coding_all_delivers_month_tests
   : forall (m : Month) (n : Month),
-      Ordered.greater_than m n = Ordered.less_than n m
-      /\ Ordered.greater_than_or_equal_to m n = Ordered.less_than_or_equal_to n m
+      (m \greater_than n) = (n \less_than m)
+      /\ (m \greater_than_or_equal_to n) = (n \less_than_or_equal_to m)
   := fun (m : Month) (n : Month) .
       (Ordered.Law.order.strict.transposition m n) \conj (Ordered.Law.order.transposition m n).
 
 Example coding_all_delivers_date_tests
   : forall (m : Date) (n : Date),
-      Ordered.greater_than m n = Ordered.less_than n m
-      /\ Ordered.greater_than_or_equal_to m n = Ordered.less_than_or_equal_to n m
+      (m \greater_than n) = (n \less_than m)
+      /\ (m \greater_than_or_equal_to n) = (n \less_than_or_equal_to m)
   := fun (m : Date) (n : Date) .
       (Ordered.Law.order.strict.transposition m n) \conj (Ordered.Law.order.transposition m n).
 
 Example coding_all_delivers_weekday_tests
   : forall (m : Weekday) (n : Weekday),
-      Ordered.greater_than m n = Ordered.less_than n m
-      /\ Ordered.greater_than_or_equal_to m n = Ordered.less_than_or_equal_to n m
+      (m \greater_than n) = (n \less_than m)
+      /\ (m \greater_than_or_equal_to n) = (n \less_than_or_equal_to m)
   := fun (m : Weekday) (n : Weekday) .
       (Ordered.Law.order.strict.transposition m n) \conj (Ordered.Law.order.transposition m n).
 
 Example coding_all_delivers_iso_week_date_tests
   : forall (m : IsoWeekDate) (n : IsoWeekDate),
-      Ordered.greater_than m n = Ordered.less_than n m
-      /\ Ordered.greater_than_or_equal_to m n = Ordered.less_than_or_equal_to n m
+      (m \greater_than n) = (n \less_than m)
+      /\ (m \greater_than_or_equal_to n) = (n \less_than_or_equal_to m)
   := fun (m : IsoWeekDate) (n : IsoWeekDate) .
       (Ordered.Law.order.strict.transposition m n) \conj (Ordered.Law.order.transposition m n).
 
 Example coding_all_delivers_month_equal_to_min_max
   : forall (m : Month) (n : Month),
-      (Comparable.equal_to m n = true <-> m = n)
-      /\ Ordered.min m n = Ordered.min n m /\ Ordered.max m n = Ordered.max n m
+      ((m == n) = true <-> m = n)
+      /\ \min m n = \min n m /\ \max m n = \max n m
   := fun (m : Month) (n : Month) .
       (Comparable.reflection m n) \conj
         ((Ordered.Law.minimum.commutativity m n) \conj (Ordered.Law.maximum.commutativity m n)).
 
 Example coding_all_delivers_date_equal_to_min_max
   : forall (m : Date) (n : Date),
-      (Comparable.equal_to m n = true <-> m = n)
-      /\ Ordered.min m n = Ordered.min n m /\ Ordered.max m n = Ordered.max n m
+      ((m == n) = true <-> m = n)
+      /\ \min m n = \min n m /\ \max m n = \max n m
   := fun (m : Date) (n : Date) .
       (Comparable.reflection m n) \conj
         ((Ordered.Law.minimum.commutativity m n) \conj (Ordered.Law.maximum.commutativity m n)).
 
 Example coding_all_delivers_weekday_equal_to_min_max
   : forall (m : Weekday) (n : Weekday),
-      (Comparable.equal_to m n = true <-> m = n)
-      /\ Ordered.min m n = Ordered.min n m /\ Ordered.max m n = Ordered.max n m
+      ((m == n) = true <-> m = n)
+      /\ \min m n = \min n m /\ \max m n = \max n m
   := fun (m : Weekday) (n : Weekday) .
       (Comparable.reflection m n) \conj
         ((Ordered.Law.minimum.commutativity m n) \conj (Ordered.Law.maximum.commutativity m n)).
 
 Example coding_all_delivers_iso_week_date_equal_to_min_max
   : forall (m : IsoWeekDate) (n : IsoWeekDate),
-      (Comparable.equal_to m n = true <-> m = n)
-      /\ Ordered.min m n = Ordered.min n m
-      /\ Ordered.max m n = Ordered.max n m
+      ((m == n) = true <-> m = n)
+      /\ \min m n = \min n m
+      /\ \max m n = \max n m
   := fun (m : IsoWeekDate) (n : IsoWeekDate) .
       (Comparable.reflection m n) \conj
         ((Ordered.Law.minimum.commutativity m n) \conj (Ordered.Law.maximum.commutativity m n)).
 
 Example coding_all_delivers_endian_comparable
   : forall (a : Endian) (b : Endian),
-      (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
+      ((a == b) = true <-> a = b) /\ ((a == b) = false <-> ~ (a = b))
   := fun (a : Endian) (b : Endian) .
       (Comparable.reflection a b) \conj (Comparable.Law.equality.refutation a b).
 
 Example coding_all_delivers_bit_comparable
   : forall (a : Bit) (b : Bit),
-      (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
+      ((a == b) = true <-> a = b) /\ ((a == b) = false <-> ~ (a = b))
   := fun (a : Bit) (b : Bit) .
       (Comparable.reflection a b) \conj (Comparable.Law.equality.refutation a b).
 
 Example coding_all_delivers_byte_comparable
   : forall (a : Byte) (b : Byte),
-      (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
+      ((a == b) = true <-> a = b) /\ ((a == b) = false <-> ~ (a = b))
   := fun (a : Byte) (b : Byte) .
       (Comparable.reflection a b) \conj (Comparable.Law.equality.refutation a b).
 
 Example coding_all_delivers_w16_comparable
   : forall (a : Word.W16) (b : Word.W16),
-      (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
+      ((a == b) = true <-> a = b) /\ ((a == b) = false <-> ~ (a = b))
   := fun (a : Word.W16) (b : Word.W16) .
       (Comparable.reflection a b) \conj (Comparable.Law.equality.refutation a b).
 
 Example coding_all_delivers_w32_comparable
   : forall (a : Word.W32) (b : Word.W32),
-      (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
+      ((a == b) = true <-> a = b) /\ ((a == b) = false <-> ~ (a = b))
   := fun (a : Word.W32) (b : Word.W32) .
       (Comparable.reflection a b) \conj (Comparable.Law.equality.refutation a b).
 
 Example coding_all_delivers_w64_comparable
   : forall (a : Word.W64) (b : Word.W64),
-      (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
+      ((a == b) = true <-> a = b) /\ ((a == b) = false <-> ~ (a = b))
   := fun (a : Word.W64) (b : Word.W64) .
       (Comparable.reflection a b) \conj (Comparable.Law.equality.refutation a b).
 
 Example coding_all_delivers_w128_comparable
   : forall (a : Word.W128) (b : Word.W128),
-      (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
+      ((a == b) = true <-> a = b) /\ ((a == b) = false <-> ~ (a = b))
   := fun (a : Word.W128) (b : Word.W128) .
       (Comparable.reflection a b) \conj (Comparable.Law.equality.refutation a b).
 
 Example coding_all_delivers_literal_byte_comparable
   : forall (a : Literal.Byte) (b : Literal.Byte),
-      (Comparable.equal_to a b = true <-> a = b)
-      /\ (Comparable.equal_to a b = false <-> ~ (a = b))
+      ((a == b) = true <-> a = b)
+      /\ ((a == b) = false <-> ~ (a = b))
   := fun (a : Literal.Byte) (b : Literal.Byte) .
       (Comparable.reflection a b) \conj (Comparable.Law.equality.refutation a b).
 
 Example coding_all_delivers_u8_comparable
   : forall (a : U8) (b : U8),
-      (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
+      ((a == b) = true <-> a = b) /\ ((a == b) = false <-> ~ (a = b))
   := fun (a : U8) (b : U8) .
       (Comparable.reflection a b) \conj (Comparable.Law.equality.refutation a b).
 
 Example coding_all_delivers_u16_comparable
   : forall (a : U16) (b : U16),
-      (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
+      ((a == b) = true <-> a = b) /\ ((a == b) = false <-> ~ (a = b))
   := fun (a : U16) (b : U16) .
       (Comparable.reflection a b) \conj (Comparable.Law.equality.refutation a b).
 
 Example coding_all_delivers_u32_comparable
   : forall (a : U32) (b : U32),
-      (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
+      ((a == b) = true <-> a = b) /\ ((a == b) = false <-> ~ (a = b))
   := fun (a : U32) (b : U32) .
       (Comparable.reflection a b) \conj (Comparable.Law.equality.refutation a b).
 
 Example coding_all_delivers_u64_comparable
   : forall (a : U64) (b : U64),
-      (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
+      ((a == b) = true <-> a = b) /\ ((a == b) = false <-> ~ (a = b))
   := fun (a : U64) (b : U64) .
       (Comparable.reflection a b) \conj (Comparable.Law.equality.refutation a b).
 
 Example coding_all_delivers_i8_comparable
   : forall (a : I8) (b : I8),
-      (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
+      ((a == b) = true <-> a = b) /\ ((a == b) = false <-> ~ (a = b))
   := fun (a : I8) (b : I8) .
       (Comparable.reflection a b) \conj (Comparable.Law.equality.refutation a b).
 
 Example coding_all_delivers_i16_comparable
   : forall (a : I16) (b : I16),
-      (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
+      ((a == b) = true <-> a = b) /\ ((a == b) = false <-> ~ (a = b))
   := fun (a : I16) (b : I16) .
       (Comparable.reflection a b) \conj (Comparable.Law.equality.refutation a b).
 
 Example coding_all_delivers_i32_comparable
   : forall (a : I32) (b : I32),
-      (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
+      ((a == b) = true <-> a = b) /\ ((a == b) = false <-> ~ (a = b))
   := fun (a : I32) (b : I32) .
       (Comparable.reflection a b) \conj (Comparable.Law.equality.refutation a b).
 
 Example coding_all_delivers_i64_comparable
   : forall (a : I64) (b : I64),
-      (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
+      ((a == b) = true <-> a = b) /\ ((a == b) = false <-> ~ (a = b))
   := fun (a : I64) (b : I64) .
       (Comparable.reflection a b) \conj (Comparable.Law.equality.refutation a b).
 
 Example coding_all_delivers_ascii_comparable
   : forall (a : Ascii) (b : Ascii),
-      (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
+      ((a == b) = true <-> a = b) /\ ((a == b) = false <-> ~ (a = b))
   := fun (a : Ascii) (b : Ascii) .
       (Comparable.reflection a b) \conj (Comparable.Law.equality.refutation a b).
 
 Example coding_all_delivers_ascii_string_comparable
   : forall (a : Ascii.String) (b : Ascii.String),
-      (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
+      ((a == b) = true <-> a = b) /\ ((a == b) = false <-> ~ (a = b))
   := fun (a : Ascii.String) (b : Ascii.String) .
       (Comparable.reflection a b) \conj (Comparable.Law.equality.refutation a b).
 
 Example coding_all_delivers_utf8_comparable
   : forall (a : Utf8) (b : Utf8),
-      (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
+      ((a == b) = true <-> a = b) /\ ((a == b) = false <-> ~ (a = b))
   := fun (a : Utf8) (b : Utf8) .
       (Comparable.reflection a b) \conj (Comparable.Law.equality.refutation a b).
 
 Example coding_all_delivers_utf8_string_comparable
   : forall (a : Utf8.String) (b : Utf8.String),
-      (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
+      ((a == b) = true <-> a = b) /\ ((a == b) = false <-> ~ (a = b))
   := fun (a : Utf8.String) (b : Utf8.String) .
       (Comparable.reflection a b) \conj (Comparable.Law.equality.refutation a b).
 
 Example coding_all_delivers_month_comparable
   : forall (a : Month) (b : Month),
-      (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
+      ((a == b) = true <-> a = b) /\ ((a == b) = false <-> ~ (a = b))
   := fun (a : Month) (b : Month) .
       (Comparable.reflection a b) \conj (Comparable.Law.equality.refutation a b).
 
 Example coding_all_delivers_weekday_comparable
   : forall (a : Weekday) (b : Weekday),
-      (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
+      ((a == b) = true <-> a = b) /\ ((a == b) = false <-> ~ (a = b))
   := fun (a : Weekday) (b : Weekday) .
       (Comparable.reflection a b) \conj (Comparable.Law.equality.refutation a b).
 
 Example coding_all_delivers_date_comparable
   : forall (a : Date) (b : Date),
-      (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
+      ((a == b) = true <-> a = b) /\ ((a == b) = false <-> ~ (a = b))
   := fun (a : Date) (b : Date) .
       (Comparable.reflection a b) \conj (Comparable.Law.equality.refutation a b).
 
 Example coding_all_delivers_iso_week_date_comparable
   : forall (a : IsoWeekDate) (b : IsoWeekDate),
-      (Comparable.equal_to a b = true <-> a = b)
-      /\ (Comparable.equal_to a b = false <-> ~ (a = b))
+      ((a == b) = true <-> a = b)
+      /\ ((a == b) = false <-> ~ (a = b))
   := fun (a : IsoWeekDate) (b : IsoWeekDate) .
       (Comparable.reflection a b) \conj (Comparable.Law.equality.refutation a b).
 
@@ -595,35 +595,33 @@ Example coding_all_delivers_json_equality_reflection
 
 Example coding_all_delivers_json_comparable
   : forall (a : Json) (b : Json),
-      (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
+      ((a == b) = true <-> a = b) /\ ((a == b) = false <-> ~ (a = b))
   := fun (a : Json) (b : Json) .
       (Comparable.reflection a b) \conj (Comparable.Law.equality.refutation a b).
 
 Example coding_all_computes_json_equal_of_one_value
-  : Comparable.equal_to coding_all_delivers_json coding_all_delivers_json = true
+  : (coding_all_delivers_json == coding_all_delivers_json) = true
   := Identity.reflexivity _.
 
 Example coding_all_computes_json_equal_of_two_kinds
-  : Comparable.equal_to Json.Null (Json.Boolean false) = false
+  : (Json.Null == (Json.Boolean false)) = false
   := Identity.reflexivity _.
 
 Example coding_all_computes_json_equal_of_two_forms_of_a_number
-  : Comparable.equal_to
-      (Json.Number 15%nat_fast_decimal (- 1%nat0_fast_decimal)%b)
-      (Json.Number 150%nat_fast_decimal (- 2%nat0_fast_decimal)%b)
+  : ((Json.Number 15%nat_fast_decimal (- 1%nat0_fast_decimal)%b) ==
+      (Json.Number 150%nat_fast_decimal (- 2%nat0_fast_decimal)%b))
     = false
   := Identity.reflexivity _.
 
 Example coding_all_computes_json_equal_of_two_orders_of_members
-  : Comparable.equal_to
-      (Json.Object (("a"%utf8 \product Json.Null) :: ("b"%utf8 \product Json.Null) :: [])%list)
-      (Json.Object (("b"%utf8 \product Json.Null) :: ("a"%utf8 \product Json.Null) :: [])%list)
+  : ((Json.Object (("a"%utf8 \product Json.Null) :: ("b"%utf8 \product Json.Null) :: [])%list) ==
+      (Json.Object (("b"%utf8 \product Json.Null) :: ("a"%utf8 \product Json.Null) :: [])%list))
     = false
   := Identity.reflexivity _.
 
 Example coding_all_computes_json_equal_in_a_list
-  : Comparable.equal_to (Json.Null :: Json.Boolean true :: [])%list
-      (Json.Null :: Json.Boolean true :: [])%list
+  : ((Json.Null :: Json.Boolean true :: [])%list ==
+      (Json.Null :: Json.Boolean true :: [])%list)
     = true
   := Identity.reflexivity _.
 

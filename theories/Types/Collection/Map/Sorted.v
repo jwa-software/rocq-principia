@@ -68,7 +68,7 @@ Fixpoint insert {K : Type} {V : Type} {E : Comparable K} {lt : K -> K -> Prop} {
   match t with
   | Tree.Avl.Leaf         => Tree.Avl.node Tree.Avl.Leaf (k \product v) Tree.Avl.Leaf
   | Tree.Avl.Node l b r h =>
-      match Ordered.compare k (\pi_1 b) with
+      match (k <=> (\pi_1 b)) with
       | Comparison.Less    => Tree.Avl.balance (insert k v l) b r
       | Comparison.Equal   => Tree.Avl.Node l (k \product v) r h
       | Comparison.Greater => Tree.Avl.balance l b (insert k v r)
@@ -88,7 +88,7 @@ Fixpoint remove {K : Type} {V : Type} {E : Comparable K} {lt : K -> K -> Prop} {
   match t with
   | Tree.Avl.Leaf         => Tree.Avl.Leaf
   | Tree.Avl.Node l b r _ =>
-      match Ordered.compare k (\pi_1 b) with
+      match (k <=> (\pi_1 b)) with
       | Comparison.Less    => Tree.Avl.balance (remove k l) b r
       | Comparison.Equal   => Tree.Avl.join l r
       | Comparison.Greater => Tree.Avl.balance l b (remove k r)
@@ -105,7 +105,7 @@ Fixpoint find {K : Type} {V : Type} {E : Comparable K} {lt : K -> K -> Prop} {O 
   match t with
   | Tree.Avl.Leaf         => None
   | Tree.Avl.Node l b r _ =>
-      match Ordered.compare k (\pi_1 b) with
+      match (k <=> (\pi_1 b)) with
       | Comparison.Less    => find k l
       | Comparison.Equal   => Some (\pi_2 b)
       | Comparison.Greater => find k r
@@ -178,7 +178,7 @@ Proof.
       in |- *.
     quod idem est.
   - simpl in |- *.
-    match (Ordered.compare &k (\pi_1 &b)) with | Less | Equal | Greater end |- c.
+    match (&k <=> (\pi_1 &b)) with | Less | Equal | Greater end |- c.
     + leibniz
         (Tree.Avl.Law.mapping.commutation.balancing \pi_1 (insert &k &v &l) &b &r), &IHl
         in |- *.
@@ -255,7 +255,7 @@ Proof.
     modus aequans (Tree.Binary.Law.quantification.all.specification _ _), &al |- below.
     modus aequans (Tree.Binary.Law.quantification.all.specification _ _), &ar |- above.
     simpl in |- *.
-    match (Ordered.compare &k &bk) with | Less | Equal | Greater end |- c.
+    match (&k <=> &bk) with | Less | Equal | Greater end |- c.
     + let proof lk := modus aequans (Ordered.Law.comparison.strict.specification &k &bk), &c.
       let proof il := &IHl &ol.
       let proof bm
@@ -422,7 +422,7 @@ Proof.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per Tree.Avl.induction;
     try? [quod idem est].
   simpl in |- *.
-  match (Ordered.compare &k (\pi_1 &b)) with | Less | Equal | Greater end.
+  match (&k <=> (\pi_1 &b)) with | Less | Equal | Greater end.
   - leibniz
       (Tree.Avl.Law.mapping.commutation.balancing \pi_1 (remove &k &l) &b &r), &IHl
       in |- *.
@@ -488,7 +488,7 @@ Proof.
     modus aequans (Tree.Binary.Law.quantification.all.specification _ _), &al |- below.
     modus aequans (Tree.Binary.Law.quantification.all.specification _ _), &ar |- above.
     simpl in |- *.
-    match (Ordered.compare &k &bk) with | Less | Equal | Greater end |- c.
+    match (&k <=> &bk) with | Less | Equal | Greater end |- c.
     + let proof lk := modus aequans (Ordered.Law.comparison.strict.specification &k &bk), &c.
       let proof il := &IHl &ol.
       let proof bm
@@ -652,7 +652,7 @@ Proof.
     match &rest with | ar rest' end.
     match &rest' with | ol or end.
     simpl in |- *.
-    match (Ordered.compare &k &bk) with | Less | Equal | Greater end |- c.
+    match (&k <=> &bk) with | Less | Equal | Greater end |- c.
     + modus aequans (Tree.Binary.Law.quantification.all.specification _ _), &ar |- above.
       let proof lk := modus aequans (Ordered.Law.comparison.strict.specification &k &bk), &c.
       divide et impera.
@@ -1622,7 +1622,7 @@ Definition member
 Definition equivalent
   := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
       {D : Comparable V} (m1 : Sorted K V) (m2 : Sorted K V) .
-  List.equal_to (Product.equal_to ((Comparable.equal_to) \product Comparable.equal_to))
+  List.equal_to (Product.equal_to ((==) \product (==)))
     (convert.into.list m1) (convert.into.list m2).
 
 End test. (* Map.Sorted.test *)
@@ -1840,7 +1840,7 @@ Proof.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per Tree.Avl.induction;
     try? [quod idem est].
   simpl in |- *.
-  match (Ordered.compare &k (\pi_1 &b)) with | Less | Equal | Greater end.
+  match (&k <=> (\pi_1 &b)) with | Less | Equal | Greater end.
   - ipso &IHl.
   - quod idem est.
   - ipso &IHr.
@@ -1939,7 +1939,7 @@ Theorem membership
       test.member j (insert k v m) = true <-> j = k \/ test.member j m = true.
 Proof.
   intros K E V lt O j k v m.
-  match (Bool.Law.dichotomy (Comparable.equal_to &j &k)) with | e | n end.
+  match (Bool.Law.dichotomy (&j == &k)) with | e | n end.
   - let proof same := modus aequans (Comparable.reflection &j &k), &e.
     leibniz &same in |- *.
     simpl test.member in |- *.
@@ -1970,7 +1970,7 @@ Proof.
   intros K E V lt O k v m1 m2 h.
   simpl Equivalent in &h |- *.
   intro j.
-  match (Comparable.equal_to &j &k) with | true | false end |- t.
+  match (&j == &k) with | true | false end |- t.
   - let proof e := modus aequans (Comparable.reflection &j &k), &t.
     leibniz &e in |- *.
     leibniz (insertion.retrieval &k &v &m1), (insertion.retrieval &k &v &m2) in |- *.
@@ -1991,7 +1991,7 @@ Proof.
   intros K E V lt O j k v w m ne.
   simpl Equivalent in |- *.
   intro i.
-  match (Comparable.equal_to &i &j) with | true | false end |- t.
+  match (&i == &j) with | true | false end |- t.
   - let proof e := modus aequans (Comparable.reflection &i &j), &t.
     leibniz &e in |- *.
     leibniz (insertion.retrieval &j &v (insert &k &w &m)) in |- *.
@@ -1999,7 +1999,7 @@ Proof.
     leibniz (insertion.retrieval &j &v &m) in |- *.
     quod idem est.
   - let proof nij := modus aequans (Comparable.Law.equality.refutation &i &j), &t.
-    match (Comparable.equal_to &i &k) with | true | false end |- s.
+    match (&i == &k) with | true | false end |- s.
     + let proof e := modus aequans (Comparable.reflection &i &k), &s.
       leibniz &e in &nij |- *.
       leibniz (insertion.independence &k &j &v (insert &k &w &m) &nij) in |- *.
@@ -2123,7 +2123,7 @@ Theorem presence
       {O : Ordered lt} (k : K) (v : V) (m0 : Sorted K V) (l : List (Product K V)),
       List.Sorted
         (fun (p : Product K V) (q : Product K V) .
-          Ordered.less_than (\pi_1 p) (\pi_1 q))
+          ((\pi_1 p) \less_than (\pi_1 q)))
         l ->
       ((k \product v) \in l)%list ->
       find k
@@ -2152,7 +2152,7 @@ Proof.
         simpl (~ _) in |- *.
         intro cu.
         let proof b
-          : Ordered.less_than &j &j = true
+          : (&j \less_than &j) = true
           := List.Law.quantification.all.forward.specification &below (&j \product u) &cu.
         let proof r := modus aequans (Ordered.reflection &j &j), &b.
         ex (Ordered.irreflexivity &j &r) quodlibet.
@@ -2235,7 +2235,7 @@ Theorem membership
       test.member j (remove k m) = true <-> test.member j m = true /\ ~ (j = k).
 Proof.
   intros K E V lt O j k m.
-  match (Bool.Law.dichotomy (Comparable.equal_to &j &k)) with | e | n end.
+  match (Bool.Law.dichotomy (&j == &k)) with | e | n end.
   - let proof same := modus aequans (Comparable.reflection &j &k), &e.
     leibniz &same in |- *.
     simpl test.member in |- *.
@@ -2265,7 +2265,7 @@ Proof.
   intros K E V lt O k m1 m2 h.
   simpl Equivalent in &h |- *.
   intro j.
-  match (Comparable.equal_to &j &k) with | true | false end |- t.
+  match (&j == &k) with | true | false end |- t.
   - let proof e := modus aequans (Comparable.reflection &j &k), &t.
     leibniz &e in |- *.
     leibniz (removal.absence &k &m1), (removal.absence &k &m2) in |- *.
@@ -2363,7 +2363,7 @@ Theorem order
       {O : Ordered lt} (m : Sorted K V),
       List.Sorted
         (fun (p : Product K V) (q : Product K V) .
-          Ordered.less_than (\pi_1 p) (\pi_1 q))
+          ((\pi_1 p) \less_than (\pi_1 q)))
         (convert.into.list m).
 Proof.
   intros K E V lt O m.
@@ -2380,7 +2380,7 @@ Proof.
   let proof facto
     := modus aequans
         (List.Law.sortedness.mapping
-          (Ordered.less_than) \pi_1
+          (\less_than) \pi_1
           (Tree.Binary.convert.into.list (Tree.Avl.convert.into.tree &t))),
         &s.
   ipso facto.
@@ -2473,13 +2473,13 @@ Module keys. (* Map.Sorted.Law.keys *)
 Theorem order
   : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
       {O : Ordered lt} (m : Sorted K V),
-      List.Sorted (Ordered.less_than) (keys m).
+      List.Sorted (\less_than) (keys m).
 Proof.
   intros K E V lt O m.
   simpl keys in |- *.
   let proof facto
     := modus aequans
-        (List.Law.sortedness.mapping (Ordered.less_than) \pi_1 (convert.into.list &m)),
+        (List.Law.sortedness.mapping (\less_than) \pi_1 (convert.into.list &m)),
         (conversion.order &m).
   ipso facto.
 Qed.
@@ -2579,7 +2579,7 @@ Proof.
     try? [quod idem est].
   match &b with | introduction bk bv end.
   simpl in |- *.
-  match (Ordered.compare &k &bk) with | Less | Equal | Greater end.
+  match (&k <=> &bk) with | Less | Equal | Greater end.
   - ipso &IHl.
   - quod idem est.
   - ipso &IHr.
@@ -2790,7 +2790,7 @@ Proof.
           }
           ipso (modus aequans &i, (&fa \conj &rest)).
       + let proof i := &IH (remove &j &acc).
-        match (Comparable.equal_to &k &j) with | true | false end |- d.
+        match (&k == &j) with | true | false end |- d.
         * modus aequans (Comparable.reflection &k &j), &d |- kj.
           leibniz &kj in |- *.
           leibniz &kj in &i.
@@ -3307,7 +3307,7 @@ Proof.
         (acc : Sorted &K &V),
         List.Sorted
           (fun (p : Product &K &V) (q : Product &K &V) .
-            Ordered.less_than (\pi_1 p) (\pi_1 q))
+            ((\pi_1 p) \less_than (\pi_1 q)))
           l
         -> ((i \product w) \in l)%list
         -> find i
@@ -3336,7 +3336,7 @@ Proof.
           simpl (~ _) in |- *.
           intro cz.
           let proof b
-            : Ordered.less_than &j &j = true
+            : (&j \less_than &j) = true
             := List.Law.quantification.all.forward.specification &below (&j \product z) &cz.
           let proof r := modus aequans (Ordered.reflection &j &j), &b.
           ex (Ordered.irreflexivity &j &r) quodlibet.
@@ -3426,7 +3426,7 @@ Theorem reflection
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
       {C : Comparable (Product K V)}
       (m1 : Sorted K V) (m2 : Sorted K V),
-      equal_to Comparable.equal_to m1 m2 = true <-> m1 = m2.
+      equal_to (==) m1 m2 = true <-> m1 = m2.
 Proof.
   intros K E lt O V C m1 m2.
   simpl equal_to in |- *.
@@ -3528,7 +3528,7 @@ Proof.
       }
       lemma irreflexive
         : forall (p : Product &K &V),
-            Ordered.less_than (\pi_1 p) (\pi_1 p) = false.
+            ((\pi_1 p) \less_than (\pi_1 p)) = false.
       {
         intro p.
         lemma le : Closure.Reflexive &lt (\pi_1 p) (\pi_1 p).
@@ -3543,9 +3543,9 @@ Proof.
       }
       lemma transitive
         : forall (p : Product &K &V) (q : Product &K &V) (s : Product &K &V),
-            Ordered.less_than (\pi_1 p) (\pi_1 q) = true ->
-            Ordered.less_than (\pi_1 q) (\pi_1 s) = true ->
-            Ordered.less_than (\pi_1 p) (\pi_1 s) = true.
+            ((\pi_1 p) \less_than (\pi_1 q)) = true ->
+            ((\pi_1 q) \less_than (\pi_1 s)) = true ->
+            ((\pi_1 p) \less_than (\pi_1 s)) = true.
       {
         intros p q s pq qs.
         let proof pq'
@@ -3562,7 +3562,7 @@ Proof.
       let proof facto
         := List.Law.sortedness.uniqueness
             (fun (p : Product &K &V) (q : Product &K &V) .
-              Ordered.less_than (\pi_1 p) (\pi_1 q))
+              ((\pi_1 p) \less_than (\pi_1 q)))
             &irreflexive &transitive
             (convert.into.list &m1) (convert.into.list &m2)
             (conversion.order &m1) (conversion.order &m2)
@@ -3604,7 +3604,7 @@ Instance Sorted_comparable
       Comparable (Sorted K V) :=
   fun (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (V : Type)
     (C : Comparable (Product K V)) .
-    ({| Comparable.equal_to := equal_to Comparable.equal_to
+    ({| Comparable.equal_to := equal_to (==)
       ; Comparable.reflection := Map.Sorted.Law.equality.reflection |}).
 
 End Sorted. (* Map.Sorted *)

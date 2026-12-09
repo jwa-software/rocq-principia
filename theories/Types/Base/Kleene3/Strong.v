@@ -261,7 +261,7 @@ End distributivity. (* Kleene3.Strong.Law.AND.distributivity *)
 
 (* Kleene3.Strong.Law.AND.minimum *)
 Theorem minimum
-  : forall (v1 : Kleene3) (v2 : Kleene3), v1 && v2 = Ordered.min v1 v2.
+  : forall (v1 : Kleene3) (v2 : Kleene3), v1 && v2 = \min v1 v2.
 Proof.
   intros v1 v2.
   match &v1 with | true | unknown | false end;
@@ -472,7 +472,7 @@ End distributivity. (* Kleene3.Strong.Law.OR.distributivity *)
 
 (* Kleene3.Strong.Law.OR.maximum *)
 Theorem maximum
-  : forall (v1 : Kleene3) (v2 : Kleene3), v1 || v2 = Ordered.max v1 v2.
+  : forall (v1 : Kleene3) (v2 : Kleene3), v1 || v2 = \max v1 v2.
 Proof.
   intros v1 v2.
   match &v1 with | true | unknown | false end;

@@ -18,7 +18,7 @@ Compute Product.first (2%n0 \product true).                (* 2%n0 *)
 Compute Product.swap (2%n0 \product true).                 (* true \product 2%n0 *)
 
 Definition left : Bool \Coproduct Nat0 := true \coproduct _.
-Compute Coproduct.copair (fun (b : Bool) . \not b) (fun (n : Nat0) . true) left.   (* false *)
+Compute Coproduct.copair (\not) (fun (n : Nat0) . true) left.   (* false *)
 
 Compute Assert.guard true (fun (_ : Assert true) . 3%n0).  (* Some 3%n0 *)
 Compute Assert.guard false (fun (_ : Assert false) . 3%n0).  (* None *)
@@ -88,9 +88,9 @@ Compute Assignment.McCarthy.store constant [true := false] false.  (* true *)
 ```
 From Principia Require Import Types.All.
 
-Compute Ordered.compare -inf (Finite 0%n0).          (* Comparison.Less *)
-Compute Ordered.compare (Finite 3%n0) +inf.          (* Comparison.Less *)
-Compute Ordered.compare (Finite 5%n0) (Finite 2%n0). (* Comparison.Greater *)
+Compute -inf <=> Finite 0%n0.                    (* Comparison.Less *)
+Compute Finite 3%n0 <=> +inf.                    (* Comparison.Less *)
+Compute Finite 5%n0 <=> Finite 2%n0.            (* Comparison.Greater *)
 
 Definition depth : Extended Nat0 -> Nat0 :=
   fun (e : Extended Nat0) . match e with | -inf => 0%n0 | Finite n => n | +inf => 100%n0 end.

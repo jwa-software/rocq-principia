@@ -78,9 +78,9 @@ End years. (* Date.years *)
 (* Date.leap *)
 (* [Year -> Bool] *)
 Definition leap := fun (y : Year) .
-  (Comparable.equal_to (y %. years.in'.quadrennium) 0%nat0_fast
-    \and (\not Comparable.equal_to (y %. years.in'.century) 0%nat0_fast
-          \or Comparable.equal_to (y %. years.in'.quadricentennium) 0%nat0_fast)).
+  (((y %. years.in'.quadrennium) == 0%nat0_fast)
+    \and (\not ((y %. years.in'.century) == 0%nat0_fast)
+          \or ((y %. years.in'.quadricentennium) == 0%nat0_fast))).
 
 Module days. (* Date.days *)
 
@@ -219,7 +219,7 @@ Abbreviation leap := Date.leap.
 (* Date.test.valid *)
 (* [Year -> Month -> Day -> Bool] *)
 Definition valid := fun (y : Year) (m : Month) (d : Day) .
-  Ordered.less_than_or_equal_to d (days.in'.month y m).
+  (d \less_than_or_equal_to (days.in'.month y m)).
 
 End test. (* Date.test *)
 
@@ -272,7 +272,7 @@ Module at'. (* Date.div.clamped.at' *)
 (* Date.div.clamped.at'.three *)
 (* [Nat0.Fast -> Nat.Fast -> Product Nat0.Fast Nat0.Fast] *)
 Definition three := fun (r : Nat0.Fast) (d : Nat.Fast) .
-  let quotient := Ordered.min (r /. d) 3 in
+  let quotient := \min (r /. d) 3 in
   (quotient \product (Nat0.Fast.sub.saturating r (quotient * d))).
 
 End at'. (* Date.div.clamped.at' *)
@@ -302,7 +302,7 @@ End div. (* Date.div *)
 (* Date.calendar *)
 (* [Year -> Days -> Product Month Day] *)
 Definition calendar := fun (y : Year) (days : Days) .
-  let begun := fun (m : Month) . Ordered.less_than_or_equal_to (days.before.month y m) days in
+  let begun := fun (m : Month) . ((days.before.month y m) \less_than_or_equal_to days) in
   let month :=
     match begun Month.December with
     | true  => Month.December
@@ -438,9 +438,8 @@ Definition weekday := fun (x : Date) . weekday.of'.day.number (day.number x).
 (* Date.equal_to *)
 (* [Date -> Date -> Bool] *)
 Definition equal_to := fun (x1 : Date) (x2 : Date) .
-  Comparable.equal_to
-    ((year x1) \product ((month x1) \product (day x1)))
-    ((year x2) \product ((month x2) \product (day x2))).
+  (((year x1) \product ((month x1) \product (day x1))) ==
+    ((year x2) \product ((month x2) \product (day x2)))).
 
 Module hash. (* Date.hash *)
 
@@ -458,9 +457,8 @@ End hash. (* Date.hash *)
 (* Date.less_than *)
 (* [Date -> Date -> Bool] *)
 Definition less_than := fun (x1 : Date) (x2 : Date) .
-  Ordered.less_than
-    ((year x1) \product ((month x1) \product (day x1)))
-    ((year x2) \product ((month x2) \product (day x2))).
+  (((year x1) \product ((month x1) \product (day x1))) \less_than
+    ((year x2) \product ((month x2) \product (day x2)))).
 
 
 (* [x1] comes before [x2] in the order of time. *)
@@ -573,18 +571,18 @@ Theorem boundedness
   : forall (y : Year) (m : Month), 28 <= days.in'.month y m /\ days.in'.month y m <= 31.
 Proof.
   intros y m.
-  lemma lower : Ordered.less_than_or_equal_to 28 (days.in'.month y m) = true.
+  lemma lower : (28 \less_than_or_equal_to (days.in'.month y m)) = true.
   {
-    simpl days.in'.month, Ordered.less_than_or_equal_to in |- *.
+    simpl days.in'.month, (\less_than_or_equal_to) in |- *.
     match (test.leap &y) with | | end;
       match &m with
       | January | February | March | April | May | June
       | July | August | September | October | November | December
       end; quod idem est.
   }
-  lemma upper : Ordered.less_than_or_equal_to (days.in'.month y m) 31 = true.
+  lemma upper : ((days.in'.month y m) \less_than_or_equal_to 31) = true.
   {
-    simpl days.in'.month, Ordered.less_than_or_equal_to in |- *.
+    simpl days.in'.month, (\less_than_or_equal_to) in |- *.
     match (test.leap &y) with | | end;
       match &m with
       | January | February | March | April | May | June
@@ -644,11 +642,10 @@ Theorem boundedness
 Proof.
   intros y m.
   lemma facto
-    : Ordered.less_than_or_equal_to
-        (days.before.month y m + days.in'.month y m) (days.in'.year y)
+    : ((days.before.month y m + days.in'.month y m) \less_than_or_equal_to (days.in'.year y))
       = true.
   {
-    simpl days.before.month, days.in'.month, days.in'.year, Ordered.less_than_or_equal_to
+    simpl days.before.month, days.in'.month, days.in'.year, (\less_than_or_equal_to)
       in |- *.
     match (test.leap &y) with | | end;
       match &m with
@@ -670,22 +667,21 @@ Qed.
 (* Date.Law.months.monotonicity *)
 Theorem monotonicity
   : forall (y : Year) (m1 : Month) (m2 : Month),
-      Ordered.compare m1 m2 = Comparison.Less
+      (m1 <=> m2) = Comparison.Less
       -> days.before.month y m1 + days.in'.month y m1 <= days.before.month y m2.
 Proof.
   intros y m1 m2 h.
   lemma facto
-    : match Ordered.compare m1 m2 with
+    : match (m1 <=> m2) with
       | Comparison.Less    =>
-          Ordered.less_than_or_equal_to
-            (days.before.month y m1 + days.in'.month y m1) (days.before.month y m2)
+          ((days.before.month y m1 + days.in'.month y m1) \less_than_or_equal_to (days.before.month y m2))
       | Comparison.Equal   => true
       | Comparison.Greater => true
       end
       = true.
   {
-    simpl Ordered.compare in |- *.
-    simpl days.before.month, days.in'.month, Ordered.less_than_or_equal_to
+    simpl (<=>) in |- *.
+    simpl days.before.month, days.in'.month, (\less_than_or_equal_to)
       in |- *.
     match (test.leap &y) with | | end;
       match &m1 with
@@ -713,7 +709,7 @@ Proof.
   intros y m.
   lemma facto : test.valid y m 1 = true.
   {
-    simpl test.valid, days.in'.month, Ordered.less_than_or_equal_to in |- *.
+    simpl test.valid, days.in'.month, (\less_than_or_equal_to) in |- *.
     match (test.leap &y) with | | end;
       match &m with
       | January | February | March | April | May | June
@@ -729,7 +725,7 @@ Proof.
   intros y m.
   lemma facto : test.valid y m (days.in'.month y m) = true.
   {
-    simpl test.valid, days.in'.month, Ordered.less_than_or_equal_to in |- *.
+    simpl test.valid, days.in'.month, (\less_than_or_equal_to) in |- *.
     match (test.leap &y) with | | end;
       match &m with
       | January | February | March | April | May | June
@@ -743,14 +739,14 @@ Qed.
 (* Date.Law.months.validity.clamping *)
 Theorem clamping
   : forall (y : Year) (m : Month) (n : Day),
-      Assert (test.valid y m (Ordered.min n (days.in'.month y m))).
+      Assert (test.valid y m (\min n (days.in'.month y m))).
 Proof.
   intros y m n.
   let proof below
     := Ordered.Law.minimum.right.projection &n (days.in'.month &y &m).
   let proof checked
     := modus aequans
-      (Ordered.Law.order.reflection (Ordered.min &n (days.in'.month &y &m)) (days.in'.month &y &m)),
+      (Ordered.Law.order.reflection (\min &n (days.in'.month &y &m)) (days.in'.month &y &m)),
       &below.
   simpl test.valid in |- *.
   ipso (modus aequans (Assert.Law.specification _), &checked).
@@ -1564,7 +1560,7 @@ Proof.
   intros y days h.
   lemma placed
     : forall (m : Month),
-        Ordered.less_than_or_equal_to (days.before.month y m) days = true
+        ((days.before.month y m) \less_than_or_equal_to days) = true
         -> days < days.before.month y m + days.in'.month y m
         -> days.before.month y m <= days /\ days < days.before.month y m + days.in'.month y m.
   {
@@ -1573,7 +1569,7 @@ Proof.
       &before.
     ipso facto.
   }
-  lemma below : forall (x : Nat0.Fast), Ordered.less_than_or_equal_to x days = false -> days < x.
+  lemma below : forall (x : Nat0.Fast), (x \less_than_or_equal_to days) = false -> days < x.
   {
     intros x f.
     match (Ordered.trichotomy days x) with | smaller | rest end.
@@ -1588,9 +1584,9 @@ Proof.
       leibniz &f in &t.
       ex &t quodlibet.
   }
-  lemma first : Ordered.less_than_or_equal_to (days.before.month y Month.January) days = true.
+  lemma first : ((days.before.month y Month.January) \less_than_or_equal_to days) = true.
   {
-    simpl days.before.month, Ordered.less_than_or_equal_to in |- *.
+    simpl days.before.month, (\less_than_or_equal_to) in |- *.
     match &days with | | p end; quod idem est.
   }
   lemma last : days < days.before.month y Month.December + days.in'.month y Month.December.
@@ -1599,47 +1595,47 @@ Proof.
     ipso &h.
   }
   simpl month.after.days, calendar in |- *.
-  match (Ordered.less_than_or_equal_to (days.before.month y Month.December) days) with | | end |- december.
+  match ((days.before.month y Month.December) \less_than_or_equal_to days) with | | end |- december.
   {
     ipso (&placed Month.December &december &last).
   }
-  match (Ordered.less_than_or_equal_to (days.before.month y Month.November) days) with | | end |- november.
+  match ((days.before.month y Month.November) \less_than_or_equal_to days) with | | end |- november.
   {
     ipso (&placed Month.November &november (&below _ &december)).
   }
-  match (Ordered.less_than_or_equal_to (days.before.month y Month.October) days) with | | end |- october.
+  match ((days.before.month y Month.October) \less_than_or_equal_to days) with | | end |- october.
   {
     ipso (&placed Month.October &october (&below _ &november)).
   }
-  match (Ordered.less_than_or_equal_to (days.before.month y Month.September) days) with | | end |- september.
+  match ((days.before.month y Month.September) \less_than_or_equal_to days) with | | end |- september.
   {
     ipso (&placed Month.September &september (&below _ &october)).
   }
-  match (Ordered.less_than_or_equal_to (days.before.month y Month.August) days) with | | end |- august.
+  match ((days.before.month y Month.August) \less_than_or_equal_to days) with | | end |- august.
   {
     ipso (&placed Month.August &august (&below _ &september)).
   }
-  match (Ordered.less_than_or_equal_to (days.before.month y Month.July) days) with | | end |- july.
+  match ((days.before.month y Month.July) \less_than_or_equal_to days) with | | end |- july.
   {
     ipso (&placed Month.July &july (&below _ &august)).
   }
-  match (Ordered.less_than_or_equal_to (days.before.month y Month.June) days) with | | end |- june.
+  match ((days.before.month y Month.June) \less_than_or_equal_to days) with | | end |- june.
   {
     ipso (&placed Month.June &june (&below _ &july)).
   }
-  match (Ordered.less_than_or_equal_to (days.before.month y Month.May) days) with | | end |- may.
+  match ((days.before.month y Month.May) \less_than_or_equal_to days) with | | end |- may.
   {
     ipso (&placed Month.May &may (&below _ &june)).
   }
-  match (Ordered.less_than_or_equal_to (days.before.month y Month.April) days) with | | end |- april.
+  match ((days.before.month y Month.April) \less_than_or_equal_to days) with | | end |- april.
   {
     ipso (&placed Month.April &april (&below _ &may)).
   }
-  match (Ordered.less_than_or_equal_to (days.before.month y Month.March) days) with | | end |- march.
+  match ((days.before.month y Month.March) \less_than_or_equal_to days) with | | end |- march.
   {
     ipso (&placed Month.March &march (&below _ &april)).
   }
-  match (Ordered.less_than_or_equal_to (days.before.month y Month.February) days) with | | end |- february.
+  match ((days.before.month y Month.February) \less_than_or_equal_to days) with | | end |- february.
   {
     ipso (&placed Month.February &february (&below _ &march)).
   }
@@ -1708,7 +1704,7 @@ Module ordinal. (* Date.Law.calendar.ordinal *)
 (* Date.Law.calendar.ordinal.validity *)
 Theorem validity
   : forall (y : Year) (d : Day),
-      Assert (Ordered.less_than_or_equal_to d (days.in'.year y))
+      Assert (d \less_than_or_equal_to (days.in'.year y))
       -> Assert
           (test.valid y
               (month.after.days y (Nat0.Fast.sub.saturating d 1))
@@ -1806,7 +1802,7 @@ Proof.
   match (calendar.boundedness &y (&c + &s) &inside) with | started before end.
   lemma same : month.after.days y (c + s) = m.
   {
-    match (Ordered.compare &m (month.after.days &y (&c + &s))) with | | | end |- order.
+    match (&m <=> (month.after.days &y (&c + &s))) with | | | end |- order.
     - let proof through := months.monotonicity &y &m (month.after.days &y (&c + &s)) &order.
       euclid days.before.month &y &m + days.in'.month &y &m
         <= days.before.month &y (month.after.days &y (&c + &s))   per &through
@@ -1818,7 +1814,7 @@ Proof.
     - match (Ordered.Law.comparison.specification &m (month.after.days &y (&c + &s)))
         with | _ equality end.
       ipso (modus aequans &equality, &order).
-    - lemma reversed : Ordered.compare (month.after.days y (c + s)) m = Comparison.Less.
+    - lemma reversed : ((month.after.days y (c + s)) <=> m) = Comparison.Less.
       {
         leibniz (Ordered.Law.comparison.antisymmetry (month.after.days &y (&c + &s)) &m), &order
           in |- *.
@@ -1945,7 +1941,7 @@ Proof.
         ex (Nat0.Law.order.strict.irreflexivity _ &loop) quodlibet.
   }
   simpl div.clamped.at'.three in |- *.
-  simpl \pi_1, \pi_2, Ordered.min in |- *.
+  simpl \pi_1, \pi_2, (\min) in |- *.
   lemma reconstruction : ((r /. d) * d) + (r %. d) = r.
   {
     mutatis mutandis in |- *.
@@ -1977,7 +1973,7 @@ Proof.
     leibniz &inverted in |- *.
     ipso &bounded.
   }
-  match (Ordered.less_than (3 : Nat0.Fast) (r /. d)) with | true | false end |- c;
+  match ((3 : Nat0.Fast) \less_than (r /. d)) with | true | false end |- c;
     try? [disj &remainder, _].
   let proof three := modus aequans (Ordered.reflection (3 : Nat0.Fast) (r /. d)), &c.
   lemma four : 3 + 1 <= r /. d.
@@ -2053,7 +2049,7 @@ Proof.
   intros r d.
   simpl div.clamped.at'.three in |- *.
   simpl \pi_1, \pi_2 in |- *.
-  let q := Ordered.min (r /. d) 3 in |- *.
+  let q := \min (r /. d) 3 in |- *.
   lemma below : q <= r /. d.
   {
     ipso (Ordered.Law.minimum.left.projection (r /. d) 3).
@@ -2722,8 +2718,8 @@ Definition days := fun (n : Days) .
 (* Date.convert.from.ordinal *)
 (* [Year -> Day -> Option Date] *)
 Definition ordinal := fun (y : Year) (d : Day) .
-  Assert.guard (Ordered.less_than_or_equal_to d (days.in'.year y))
-    (fun (a : Assert (Ordered.less_than_or_equal_to d (days.in'.year y))) .
+  Assert.guard (d \less_than_or_equal_to (days.in'.year y))
+    (fun (a : Assert (d \less_than_or_equal_to (days.in'.year y))) .
       let days := Nat0.Fast.sub.saturating d 1 in
       Date.introduction y (month.after.days y days) (day.after.days y days)
         (calendar.ordinal.validity y d a)).
@@ -2763,7 +2759,7 @@ Definition months := fun (d : Date) (k : Nat0.Fast) .
     | Some m => m
     | None   => Month.January
     end in
-  Date.introduction y m (Ordered.min (day d) (days.in'.month y m)) (months.validity.clamping y m (day d)).
+  Date.introduction y m (\min (day d) (days.in'.month y m)) (months.validity.clamping y m (day d)).
 
 (* The date [k] years after [d], its day held at the length of its month in
  * the new year, so February 29 becomes February 28 in a common year.
@@ -2772,7 +2768,7 @@ Definition months := fun (d : Date) (k : Nat0.Fast) .
 (* [Date -> Nat0.Fast -> Date] *)
 Definition years := fun (d : Date) (k : Nat0.Fast) .
   let y := Nat0.Fast.successor (years.before (year d) + k) in
-  Date.introduction y (month d) (Ordered.min (day d) (days.in'.month y (month d)))
+  Date.introduction y (month d) (\min (day d) (days.in'.month y (month d)))
     (months.validity.clamping y (month d) (day d)).
 
 End add. (* Date.add *)
@@ -2783,7 +2779,7 @@ Module sub. (* Date.sub *)
 (* Date.sub.days *)
 (* [Date -> Days -> Option Date] *)
 Definition days := fun (x : Date) (k : Days) .
-  match Ordered.less_than_or_equal_to k (day.number x) with
+  match (k \less_than_or_equal_to (day.number x)) with
   | true  => Some (convert.from.days (Nat0.Fast.sub.saturating (day.number x) k))
   | false => None
   end.
@@ -2997,7 +2993,7 @@ Proof.
   intro d.
   match &d with | introduction y m d a end.
   let X := introduction y m d a in |- *.
-  lemma within : Assert (Ordered.less_than_or_equal_to (day.of'.year X) (days.in'.year y)).
+  lemma within : Assert ((day.of'.year X) \less_than_or_equal_to (days.in'.year y)).
   {
     let proof bounded
       : (day.of'.year X : Nat0.Fast) <= days.in'.year y
@@ -3949,7 +3945,7 @@ Theorem specification
   : forall (d : Date) (k : Nat0.Fast),
       month.number (add.months d k) = month.number d + k
       /\ day (add.months d k)
-          = Ordered.min (day d) (days.in'.month (year (add.months d k)) (month (add.months d k))).
+          = \min (day d) (days.in'.month (year (add.months d k)) (month (add.months d k))).
 Proof.
   intros d k.
   lemma facto
@@ -4007,7 +4003,7 @@ Proof.
     ipso &h.
   }
   lemma facto
-    : Ordered.min (day d) (days.in'.month (year (add.months d k)) (month (add.months d k))) = day d.
+    : \min (day d) (days.in'.month (year (add.months d k)) (month (add.months d k))) = day d.
   {
     let proof facto := modus aequans
       (Ordered.Law.minimum.specification
@@ -4029,7 +4025,7 @@ Proof.
   let X := Date.introduction y m n a in |- *.
   lemma bounded : Month.convert.into.nat0.fast m < Month.months.in'.year.
   {
-    lemma facto : Ordered.compare (Month.convert.into.nat0.fast m) Month.months.in'.year = Comparison.Less.
+    lemma facto : ((Month.convert.into.nat0.fast m) <=> Month.months.in'.year) = Comparison.Less.
     {
       simpl Month.months.in'.year in |- *.
       match &m with
@@ -4098,7 +4094,7 @@ Proof.
       ipso facto.
     }
     lemma facto
-      : Ordered.min n (days.in'.month (year (add.months X 0%nat0_fast)) (month (add.months X 0%nat0_fast))) = n.
+      : \min n (days.in'.month (year (add.months X 0%nat0_fast)) (month (add.months X 0%nat0_fast))) = n.
     {
       leibniz &same_year, &same_month in |- *.
       ipso (modus aequans (Ordered.Law.minimum.specification &n (days.in'.month &y &m)), &below).
@@ -4117,7 +4113,7 @@ Theorem specification
   : forall (d : Date) (k : Nat0.Fast),
       (year (add.years d k) : Nat0.Fast) = year d + k
       /\ month (add.years d k) = month d
-      /\ day (add.years d k) = Ordered.min (day d) (days.in'.month (year (add.years d k)) (month d)).
+      /\ day (add.years d k) = \min (day d) (days.in'.month (year (add.years d k)) (month d)).
 Proof.
   intros d k.
   lemma facto : (Nat0.Fast.successor (years.before (year d) + k) : Nat0.Fast) = year d + k.
@@ -4153,7 +4149,7 @@ Proof.
   {
     ipso &h.
   }
-  lemma facto : Ordered.min (day d) (days.in'.month (year (add.years d k)) (month d)) = day d.
+  lemma facto : \min (day d) (days.in'.month (year (add.years d k)) (month d)) = day d.
   {
     let proof facto := modus aequans
       (Ordered.Law.minimum.specification
@@ -4192,7 +4188,7 @@ Proof.
         (modus aequans (Assert.Law.specification _), &a).
       ipso facto.
     }
-    lemma facto : Ordered.min n (days.in'.month (year (add.years X 0%nat0_fast)) m) = n.
+    lemma facto : \min n (days.in'.month (year (add.years X 0%nat0_fast)) m) = n.
     {
       leibniz &same_year in |- *.
       ipso (modus aequans (Ordered.Law.minimum.specification &n (days.in'.month &y &m)), &below).
@@ -4214,7 +4210,7 @@ Proof.
   let X := Date.introduction y m n a in |- *.
   lemma bounded : Month.convert.into.nat0.fast m < Month.months.in'.year.
   {
-    lemma facto : Ordered.compare (Month.convert.into.nat0.fast m) Month.months.in'.year = Comparison.Less.
+    lemma facto : ((Month.convert.into.nat0.fast m) <=> Month.months.in'.year) = Comparison.Less.
     {
       simpl Month.months.in'.year in |- *.
       match &m with
@@ -4302,8 +4298,8 @@ Proof.
   lemma same_day : day (add.years X k) = day (add.months X (k * Month.months.in'.year)).
   {
     lemma facto
-      : Ordered.min n (days.in'.month (year (add.years X k)) (month (add.years X k)))
-        = Ordered.min n
+      : \min n (days.in'.month (year (add.years X k)) (month (add.years X k)))
+        = \min n
             (days.in'.month
               (year (add.months X (k * Month.months.in'.year)))
               (month (add.months X (k * Month.months.in'.year)))).
@@ -4332,7 +4328,7 @@ Proof.
   intros x k.
   simpl sub.days in |- *.
   leibniz (addition.days.specification &x &k) in |- *.
-  lemma below : Ordered.less_than_or_equal_to k (day.number x + k) = true.
+  lemma below : (k \less_than_or_equal_to (day.number x + k)) = true.
   {
     lemma within : k <= day.number x + k.
     {
@@ -4368,7 +4364,7 @@ Proof.
   divide et impera.
   -
     simpl sub.days in |- *.
-    match (Ordered.less_than_or_equal_to &k (day.number &x)) with | | end |- c.
+    match (&k \less_than_or_equal_to (day.number &x)) with | | end |- c.
     +
       intro e.
       let proof same := Option.Law.some.injectivity &e.
@@ -4403,7 +4399,7 @@ Theorem failure : forall (x : Date) (k : Days), sub.days x k = None <-> day.numb
 Proof.
   intros x k.
   simpl sub.days in |- *.
-  match (Ordered.less_than_or_equal_to &k (day.number &x)) with | | end |- c.
+  match (&k \less_than_or_equal_to (day.number &x)) with | | end |- c.
   -
     lemma below : k <= day.number x.
     {

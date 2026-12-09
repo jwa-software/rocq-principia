@@ -394,12 +394,12 @@ Proof.
   lemma z : Imp.Arithmetic.evaluate (Imp.Arithmetic.Location &i) &s = 0%z.
   {
     lemma b'
-      : \not (Comparable.equal_to (Imp.Arithmetic.evaluate (Imp.Arithmetic.Location &i) &s) 0%z)
+      : \not ((Imp.Arithmetic.evaluate (Imp.Arithmetic.Location &i) &s) == 0%z)
         = false.
     {
       ipso &b.
     }
-    match (Comparable.equal_to (Imp.Arithmetic.evaluate (Imp.Arithmetic.Location &i) &s) 0%z)
+    match ((Imp.Arithmetic.evaluate (Imp.Arithmetic.Location &i) &s) == 0%z)
       with | | end |- c.
     - ipso (modus aequans (Comparable.reflection _ _), &c).
     - ex &b' quodlibet.
@@ -451,12 +451,12 @@ Proof.
   lemma nz : ~ (Imp.Arithmetic.evaluate (Imp.Arithmetic.Location &i) &s = 0%z).
   {
     lemma b'
-      : \not (Comparable.equal_to (Imp.Arithmetic.evaluate (Imp.Arithmetic.Location &i) &s) 0%z)
+      : \not ((Imp.Arithmetic.evaluate (Imp.Arithmetic.Location &i) &s) == 0%z)
         = true.
     {
       ipso &b.
     }
-    match (Comparable.equal_to (Imp.Arithmetic.evaluate (Imp.Arithmetic.Location &i) &s) 0%z)
+    match ((Imp.Arithmetic.evaluate (Imp.Arithmetic.Location &i) &s) == 0%z)
       with | | end |- c.
     - ex &b' quodlibet.
     - ipso (modus aequans (Comparable.Law.equality.refutation _ _), &c).

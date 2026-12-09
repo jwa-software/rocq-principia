@@ -19,7 +19,7 @@ Example types_former_all_delivers_assert
   := I.
 
 Example types_former_all_computes_option_map
-  : Option.map (fun (b : Bool) . \not b) (Some true) = Some false
+  : Option.map (\not) (Some true) = Some false
   := Identity.reflexivity _.
 
 Example types_former_all_computes_product_first
@@ -100,11 +100,11 @@ Example types_former_all_computes_sigma_witness
 
 Example types_former_all_delivers_option_functor
   : Option Bool
-  := Functor.map (fun (b : Bool) . \not b) (Some true).
+  := Functor.map (\not) (Some true).
 
 Example types_former_all_delivers_option_comparable
   : Bool
-  := Comparable.equal_to (Some true) (Some true).
+  := ((Some true) == (Some true)).
 
 Example types_former_all_delivers_extended
   : forall (A : Type), A -> Product (Extended A) (Extended A)
@@ -117,11 +117,11 @@ Example types_former_all_computes_extended_match
 
 Example types_former_all_delivers_extended_functor
   : Extended Bool
-  := Functor.map (fun (b : Bool) . \not b) (Finite true).
+  := Functor.map (\not) (Finite true).
 
 Example types_former_all_delivers_extended_comparable
   : Bool
-  := Comparable.equal_to (Finite true) +inf.
+  := (==) (Finite true) +inf.
 
 Example types_former_all_computes_result_match
   : (fun (r : Result Bool Bool) . match r with | Ok b => b | Error b => \not b end) (Error true)

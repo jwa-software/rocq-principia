@@ -159,7 +159,7 @@ Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
 Definition equal_to := fun (m : Fast) (n : Fast) .
   match m, n with
   | 0,   0   => true
-  | + p, + q => Comparable.equal_to p q
+  | + p, + q => (p == q)
   | _,   _   => false
   end.
 
@@ -181,7 +181,7 @@ End hash. (* Nat0.Fast.hash *)
 Definition less_than := fun (m : Fast) (n : Fast) .
   match m, n with
   | 0,   + _ => true
-  | + p, + q => Ordered.less_than p q
+  | + p, + q => (p \less_than q)
   | _,   _   => false
   end.
 
@@ -957,7 +957,7 @@ Module comparison. (* Nat0.Fast.Law.conversion.comparison *)
 (* Nat0.Fast.Law.conversion.comparison.equality *)
 Theorem equality
   : forall (m : Fast) (n : Fast),
-      equal_to m n = Comparable.equal_to (convert.into.nat0 m) (convert.into.nat0 n).
+      equal_to m n = ((convert.into.nat0 m) == (convert.into.nat0 n)).
 Proof.
   intros m n.
   match &m with | Zero | Positive p end; match &n with | Zero | Positive q end;
@@ -971,7 +971,7 @@ Qed.
 (* Nat0.Fast.Law.conversion.comparison.strict *)
 Theorem strict
   : forall (m : Fast) (n : Fast),
-      less_than m n = Ordered.less_than (convert.into.nat0 m) (convert.into.nat0 n).
+      less_than m n = ((convert.into.nat0 m) \less_than (convert.into.nat0 n)).
 Proof.
   intros m n.
   match &m with | Zero | Positive p end; match &n with | Zero | Positive q end;
@@ -3415,8 +3415,7 @@ Proof.
   lemma unfolded
     : root.square.step (&q \product &rho) &b
       = match
-          Ordered.less_than
-            ((+ 100%nat_fast) * &rho + &b) ((+ 100%nat_fast) * &q + (+ Nat.Fast.Unity))
+          (((+ 100%nat_fast) * &rho + &b) \less_than ((+ 100%nat_fast) * &q + (+ Nat.Fast.Unity)))
         with
         | true  => (((+ 10%nat_fast) * &q) \product ((+ 100%nat_fast) * &rho + &b))
         | false =>
@@ -3451,8 +3450,7 @@ Proof.
     ipso &spread.
   }
   match
-    (Ordered.less_than
-      ((+ 100%nat_fast) * &rho + &b) ((+ 100%nat_fast) * &q + (+ Nat.Fast.Unity)))
+    (((+ 100%nat_fast) * &rho + &b) \less_than ((+ 100%nat_fast) * &q + (+ Nat.Fast.Unity)))
     with | true | false end |- c.
   - let proof e
       : (((+ 10%nat_fast) * &q) \product ((+ 100%nat_fast) * &rho + &b)) = (&q' \product &rho')
@@ -3831,10 +3829,10 @@ Module maximum. (* Nat0.Fast.Law.maximum *)
 
 (* Nat0.Fast.Law.maximum.identity *)
 Theorem identity
-  : forall (n : Fast), (Ordered.max 0 n = n) /\ (Ordered.max n 0 = n).
+  : forall (n : Fast), (\max 0 n = n) /\ (\max n 0 = n).
 Proof.
   intro n.
-  simpl Ordered.max in |- *.
+  simpl (\max) in |- *.
   divide et impera; match n with | | p end; quod idem est.
 Qed.
 
@@ -4497,7 +4495,7 @@ Instance Nat0_Fast_min_semigroup
   {| Semi.Group.associativity := {| Associative.associativity := Ordered.Law.minimum.associativity |} |}.
 
 Instance Nat0_Fast_max_monoid
-  : Monoid Ordered.max Nat0.Fast.Zero :=
+  : Monoid (\max) Nat0.Fast.Zero :=
   {| Monoid.semigroup :=
       {| Semi.Group.associativity := {| Associative.associativity := Ordered.Law.maximum.associativity |} |}
    ; Monoid.identity := Nat0.Fast.Law.maximum.identity |}.

@@ -146,7 +146,7 @@ Proof.
     try? [quod idem est].
   match &b with | introduction bk bv end.
   simpl in |- *.
-  match (Ordered.compare &k &bk) with | Less | Equal | Greater end |- c.
+  match (&k <=> &bk) with | Less | Equal | Greater end |- c.
   - ipso &IHl.
   - let proof e := modus aequans (Ordered.Law.comparison.equality.specification &k &bk), &c.
     leibniz &e in |- *.
@@ -293,7 +293,7 @@ Definition coincident
   := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {A : Type} {D : Comparable A} (zero : A)
       (m1 : Map.Sorted K A) (m2 : Map.Sorted K A) .
-  Map.Sorted.equal_to (Product.equal_to ((Comparable.equal_to) \product Comparable.equal_to))
+  Map.Sorted.equal_to (Product.equal_to ((==) \product (==)))
     (normalize zero m1) (normalize zero m2).
 
 End test. (* Map.Sorted.Annotated.test *)
@@ -319,10 +319,10 @@ Theorem insertion
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {A : Type} (zero : A) (k : K) (a : A) (u : K) (m : Map.Sorted K A),
       annotation zero u (Map.Sorted.insert k a m)
-      = Support.iverson (annotation zero u m) a (Comparable.equal_to k u).
+      = Support.iverson (annotation zero u m) a (k == u).
 Proof.
   intros K E lt O A zero k a u m.
-  match (Comparable.equal_to &k &u) with | true | false end |- c.
+  match (&k == &u) with | true | false end |- c.
   - let proof e := modus aequans (Comparable.reflection &k &u), &c.
     leibniz &e in |- *.
     simpl annotation in |- *.
@@ -348,14 +348,14 @@ Theorem expansion
       annotation zero u m
       = List.summation plus zero
           (fun (p : Product K A) .
-            Support.iverson zero (\pi_2 p) (Comparable.equal_to (\pi_1 p) u))
+            Support.iverson zero (\pi_2 p) ((\pi_1 p) == u))
           (Map.Sorted.convert.into.list m).
 Proof.
   intros K E lt O A plus zero M u m.
   let proof s := Map.Sorted.Law.conversion.order &m.
   lemma ht
     : forall (p : Product &K &A),
-        Comparable.equal_to (\pi_1 p) &u = true <-> \pi_1 p = &u.
+        ((\pi_1 p) == &u) = true <-> \pi_1 p = &u.
   {
     intro p.
     ipso (Comparable.reflection (\pi_1 p) &u).
@@ -364,12 +364,12 @@ Proof.
   match (Map.Sorted.find &u &m) with | | v end |- f.
   - lemma none
       : forall (p : Product &K &A), (p \in Map.Sorted.convert.into.list &m)%list ->
-          Comparable.equal_to (\pi_1 p) &u = false.
+          ((\pi_1 p) == &u) = false.
     {
       intros p cp.
       match &p with | introduction k v end.
       simpl \pi_1 in |- *.
-      match (Comparable.equal_to &k &u) with | true | false end |- d; try? [quod idem est].
+      match (&k == &u) with | true | false end |- d; try? [quod idem est].
       let proof e := modus aequans (Comparable.reflection &k &u), &d.
       leibniz &e in &cp.
       let proof found := modus aequans (Map.Sorted.Law.conversion.retrieval &u &v &m), &cp.
@@ -379,14 +379,14 @@ Proof.
     let proof facto
       := Identity.symmetry
           (List.Law.summation.rejection
-            (fun (p : Product &K &A) . Comparable.equal_to (\pi_1 p) &u)
+            (fun (p : Product &K &A) . ((\pi_1 p) == &u))
             \pi_2 (Map.Sorted.convert.into.list &m) &none).
     ipso facto.
   - let proof cp := modus aequans (Map.Sorted.Law.conversion.retrieval &u &v &m), &f.
     let proof facto
       := Identity.symmetry
           (List.Law.summation.selection \pi_1 &u
-            (fun (p : Product &K &A) . Comparable.equal_to (\pi_1 p) &u)
+            (fun (p : Product &K &A) . ((\pi_1 p) == &u))
             \pi_2 (Map.Sorted.convert.into.list &m) (&u \product &v) &ht &s &cp
             (Identity.reflexivity &u)).
     ipso facto.
@@ -400,7 +400,7 @@ Module singleton. (* Map.Sorted.Annotated.Law.singleton *)
 Theorem specification
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {A : Type} (zero : A) (k : K) (a : A) (u : K),
-      annotation zero u (singleton k a) = Support.iverson zero a (Comparable.equal_to k u).
+      annotation zero u (singleton k a) = Support.iverson zero a (k == u).
 Proof.
   intros K E lt O A zero k a u.
   simpl singleton in |- *.
@@ -422,7 +422,7 @@ Theorem insertion
 Proof.
   intros K E lt O A j k a m h.
   simpl Map.Sorted.test.member in |- *.
-  match (Comparable.equal_to &j &k) with | true | false end |- c.
+  match (&j == &k) with | true | false end |- c.
   - let proof e := modus aequans (Comparable.reflection &j &k), &c.
     leibniz &e in |- *.
     leibniz (Map.Sorted.Law.insertion.retrieval &k &a &m) in |- *.
@@ -677,7 +677,7 @@ Theorem specification
           (List.summation plus zero
             (fun (p : Product K V) .
               Support.iverson zero (g (\pi_1 p) (\pi_2 p))
-                (Comparable.equal_to (h (\pi_1 p)) u))
+                ((h (\pi_1 p)) == u))
             (Map.Sorted.convert.into.list m)).
 Proof.
   intros K E lt O V A K' E' lt' O' plus zero M h g m init u.
@@ -686,13 +686,13 @@ Proof.
         annotation &zero &u
           (Map.Sorted.insert (&h k) (&plus (annotation &zero (&h k) acc) (&g k v)) acc)
         = &plus (annotation &zero &u acc)
-            (Support.iverson &zero (&g k v) (Comparable.equal_to (&h k) &u)).
+            (Support.iverson &zero (&g k v) ((&h k) == &u)).
   {
     intros acc k v.
     leibniz
       (annotation.insertion &zero (&h k) (&plus (annotation &zero (&h k) acc) (&g k v)) &u acc)
       in |- *.
-    match (Comparable.equal_to (&h k) &u) with | true | false end |- c.
+    match ((&h k) == &u) with | true | false end |- c.
     - let proof e := modus aequans (Comparable.reflection (&h k) &u), &c.
       simpl Support.iverson in |- *.
       leibniz &e in |- *.
@@ -715,7 +715,7 @@ Proof.
             (List.summation &plus &zero
               (fun (p : Product &K &V) .
                 Support.iverson &zero (&g (\pi_1 p) (\pi_2 p))
-                  (Comparable.equal_to (&h (\pi_1 p)) &u))
+                  ((&h (\pi_1 p)) == &u))
               l).
   {
     intro l.
@@ -745,7 +745,7 @@ Local Lemma ordering
       (q : Product K V),
       List.Sorted
         (fun (a : Product K V) (b : Product K V) .
-          Ordered.less_than (\pi_1 a) (\pi_1 b))
+          ((\pi_1 a) \less_than (\pi_1 b)))
         (p :: l)%list ->
       (q \in l)%list -> lt (\pi_1 p) (\pi_1 q).
 Proof.
@@ -755,7 +755,7 @@ Proof.
     := modus aequans
         (List.Law.quantification.all.specification
           (fun (b : Product &K &V) .
-            Ordered.less_than (\pi_1 &p) (\pi_1 b) = true)
+            ((\pi_1 &p) \less_than (\pi_1 b)) = true)
           &l),
         &a.
   let proof facto
@@ -771,7 +771,7 @@ Local Lemma absence
       {O : Ordered lt} {V : Type} (k : K) (p : Product K V) (l : List (Product K V)),
       List.Sorted
         (fun (a : Product K V) (b : Product K V) .
-          Ordered.less_than (\pi_1 a) (\pi_1 b))
+          ((\pi_1 a) \less_than (\pi_1 b)))
         (p :: l)%list ->
       lt k (\pi_1 p) ->
       forall (w : V), ~ ((k \product w) \in (p :: l)%list)%list.
@@ -821,11 +821,11 @@ Local Lemma merging
       (forall (k : K), f (k \product zeroV) = zero) ->
       List.Sorted
         (fun (a : Product K V) (b : Product K V) .
-          Ordered.less_than (\pi_1 a) (\pi_1 b))
+          ((\pi_1 a) \less_than (\pi_1 b)))
         l1 ->
       List.Sorted
         (fun (a : Product K V) (b : Product K V) .
-          Ordered.less_than (\pi_1 a) (\pi_1 b))
+          ((\pi_1 a) \less_than (\pi_1 b)))
         l2 ->
       (forall (k : K) (v1 : V) (v2 : V),
         ((k \product v1) \in l1)%list ->
@@ -928,7 +928,7 @@ Proof.
       match &s1c with | _ s1' end.
       let proof s2c := &s2.
       match &s2c with | _ s2' end.
-      match (Ordered.compare &k1 &k2) with | Less | Equal | Greater end |- c.
+      match (&k1 <=> &k2) with | Less | Equal | Greater end |- c.
       * let proof below := modus aequans (Ordered.Law.comparison.strict.specification &k1 &k2), &c.
         let proof miss
           := accumulation.absence &k1 (&k2 \product &v2) &l2' &s2 &below.
@@ -1144,18 +1144,18 @@ Qed.
 Local Lemma pairing
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
       (a : K -> V) (L : List K),
-      List.Sorted (Ordered.less_than) L ->
+      List.Sorted (\less_than) L ->
       List.Sorted
         (fun (p : Product K V) (q : Product K V) .
-          Ordered.less_than (\pi_1 p) (\pi_1 q))
+          ((\pi_1 p) \less_than (\pi_1 q)))
         (List.map (fun (k : K) . (k \product (a k))) L).
 Proof.
   intros K E lt O V a L.
   lemma all
     : forall (x : &K) (l : List &K),
-        List.All (fun (b : &K) . Ordered.less_than x b = true) l ->
+        List.All (fun (b : &K) . (x \less_than b) = true) l ->
         List.All
-          (fun (q : Product &K &V) . Ordered.less_than x (\pi_1 q) = true)
+          (fun (q : Product &K &V) . (x \less_than (\pi_1 q)) = true)
           (List.map (fun (k : &K) . (k \product (&a k))) l).
   {
     intros x l.
@@ -1254,16 +1254,16 @@ Proof.
     : forall (k : &K),
         (fun (p : Product &K &V) .
           Support.iverson &zero (&g (\pi_1 p) (\pi_2 p))
-            (Comparable.equal_to (&h (\pi_1 p)) &u))
+            ((&h (\pi_1 p)) == &u))
           (k \product &zeroV)
         = &zero.
   {
     intro k.
     lemma reduced
-      : Support.iverson &zero (&g k &zeroV) (Comparable.equal_to (&h k) &u) = &zero.
+      : Support.iverson &zero (&g k &zeroV) ((&h k) == &u) = &zero.
     {
       leibniz (&z k) in |- *.
-      match (Comparable.equal_to (&h k) &u) with | true | false end; quod idem est.
+      match ((&h k) == &u) with | true | false end; quod idem est.
     }
     ipso &reduced.
   }
@@ -1271,7 +1271,7 @@ Proof.
     (accumulation.coincidence &zeroV
       (fun (p : Product &K &V) .
         Support.iverson &zero (&g (\pi_1 p) (\pi_2 p))
-          (Comparable.equal_to (&h (\pi_1 p)) &u))
+          ((&h (\pi_1 p)) == &u))
       &m1 &m2 &z' &e)
     in |- *.
   quod idem est.
@@ -1374,7 +1374,7 @@ Theorem representation
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {A : Type} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
       (m : Map.Sorted K A) (L : List K),
-      List.Sorted (Ordered.less_than) L ->
+      List.Sorted (\less_than) L ->
       (forall (k : K), Map.Sorted.test.member k m = true -> (k \in L)%list) ->
       sum plus zero m = List.summation plus zero (fun (k : K) . annotation zero k m) L.
 Proof.
@@ -1704,7 +1704,7 @@ Proof.
         annotation &zero k
           (scale &times &f (Map.Sorted.insert &u (&plus (annotation &zero &u &acc) &w) &acc))
         = &plus (annotation &zero k (scale &times &f &acc))
-            (Support.iverson &zero (&times (&f k) &w) (Comparable.equal_to &u k)).
+            (Support.iverson &zero (&times (&f k) &w) (&u == k)).
   {
     intros k _.
     leibniz
@@ -1713,7 +1713,7 @@ Proof.
       (scaling.specification (plus := &plus) &f k &acc)
       in |- *.
     leibniz (annotation.insertion &zero &u (&plus (annotation &zero &u &acc) &w) k &acc) in |- *.
-    match (Comparable.equal_to &u k) with | true | false end |- c.
+    match (&u == k) with | true | false end |- c.
     - let proof e := modus aequans (Comparable.reflection &u k), &c.
       simpl Support.iverson in |- *.
       leibniz &e in |- *.
@@ -1724,7 +1724,7 @@ Proof.
       | _ r end.
       ipso &r.
   }
-  lemma ht : forall (k : &K), Comparable.equal_to &u k = true <-> k = &u.
+  lemma ht : forall (k : &K), (&u == k) = true <-> k = &u.
   {
     intro k.
     let proof r := Comparable.reflection &u k.
@@ -1736,13 +1736,13 @@ Proof.
   }
   lemma sel
     : List.summation &plus &zero
-        (fun (k : &K) . Support.iverson &zero (&times (&f k) &w) (Comparable.equal_to &u k))
+        (fun (k : &K) . Support.iverson &zero (&times (&f k) &w) (&u == k))
         (Map.Sorted.keys (Map.Sorted.insert &u (&plus (annotation &zero &u &acc) &w) &acc))
       = &times (&f &u) &w.
   {
     let proof facto
       := List.Law.summation.selection (plus := &plus) (fun (j : &K) . j) &u
-          (fun (k : &K) . Comparable.equal_to &u k) (fun (k : &K) . &times (&f k) &w)
+          (fun (k : &K) . (&u == k)) (fun (k : &K) . &times (&f k) &w)
           (Map.Sorted.keys (Map.Sorted.insert &u (&plus (annotation &zero &u &acc) &w) &acc))
           &u &ht &sL &inu (Identity.reflexivity &u).
     ipso facto.
@@ -1766,13 +1766,13 @@ Proof.
                 (scale &times &f (Map.Sorted.insert &u (&plus (annotation &zero &u &acc) &w) &acc)))
             (fun (k : &K) .
               &plus (annotation &zero k (scale &times &f &acc))
-                (Support.iverson &zero (&times (&f k) &w) (Comparable.equal_to &u k)))
+                (Support.iverson &zero (&times (&f k) &w) (&u == k)))
             (Map.Sorted.keys (Map.Sorted.insert &u (&plus (annotation &zero &u &acc) &w) &acc))
             &point)
           (List.Law.summation.additivity
             (fun (k : &K) . annotation &zero k (scale &times &f &acc))
             (fun (k : &K) .
-              Support.iverson &zero (&times (&f k) &w) (Comparable.equal_to &u k))
+              Support.iverson &zero (&times (&f k) &w) (&u == k))
             (Map.Sorted.keys (Map.Sorted.insert &u (&plus (annotation &zero &u &acc) &w) &acc)))).
   ipso facto.
 Qed.
@@ -2266,17 +2266,17 @@ Theorem specification
       {S : Semi.Ring plus zero times one} (h : K -> K') (m : Map.Sorted K A) (u : K'),
       annotation zero u (push.forward plus zero h m)
       = sum plus zero
-          (scale times (fun (k : K) . Support.iverson zero one (Comparable.equal_to (h k) u)) m).
+          (scale times (fun (k : K) . Support.iverson zero one ((h k) == u)) m).
 Proof.
   intros K E lt O A K' E' lt' O' plus zero times one S h m u.
   lemma point
     : forall (p : Product &K &A), (p \in Map.Sorted.convert.into.list &m)%list ->
-        Support.iverson &zero (\pi_2 p) (Comparable.equal_to (&h (\pi_1 p)) &u)
-        = &times (Support.iverson &zero &one (Comparable.equal_to (&h (\pi_1 p)) &u))
+        Support.iverson &zero (\pi_2 p) ((&h (\pi_1 p)) == &u)
+        = &times (Support.iverson &zero &one ((&h (\pi_1 p)) == &u))
             (\pi_2 p).
   {
     intros p _.
-    match (Comparable.equal_to (&h (\pi_1 p)) &u) with | true | false end.
+    match ((&h (\pi_1 p)) == &u) with | true | false end.
     - simpl Support.iverson in |- *.
       match (Monoid.identity (op := &times) (\pi_2 p)) with | o _ end.
       ipso &o.
@@ -2288,7 +2288,7 @@ Proof.
     : annotation &zero &u (push.forward &plus &zero &h &m)
       = List.summation &plus &zero
           (fun (p : Product &K &A) .
-            Support.iverson &zero (\pi_2 p) (Comparable.equal_to (&h (\pi_1 p)) &u))
+            Support.iverson &zero (\pi_2 p) ((&h (\pi_1 p)) == &u))
           (Map.Sorted.convert.into.list &m).
   {
     simpl push.forward in |- *.
@@ -2302,7 +2302,7 @@ Proof.
         (List.summation &plus &zero
           (fun (p : Product &K &A) .
             Support.iverson &zero (\pi_2 p)
-              (Comparable.equal_to (&h (\pi_1 p)) &u))
+              ((&h (\pi_1 p)) == &u))
           (Map.Sorted.convert.into.list &m)))
       with | z _ end.
     ipso &z.
@@ -2312,15 +2312,15 @@ Proof.
     := Identity.transitivity
         (List.Law.summation.extensionality &plus &zero
           (fun (p : Product &K &A) .
-            Support.iverson &zero (\pi_2 p) (Comparable.equal_to (&h (\pi_1 p)) &u))
+            Support.iverson &zero (\pi_2 p) ((&h (\pi_1 p)) == &u))
           (fun (p : Product &K &A) .
             &times
-              (Support.iverson &zero &one (Comparable.equal_to (&h (\pi_1 p)) &u))
+              (Support.iverson &zero &one ((&h (\pi_1 p)) == &u))
               (\pi_2 p))
           (Map.Sorted.convert.into.list &m) &point)
         (Identity.symmetry
           (sum.scaling (plus := &plus) &times
-            (fun (k : &K) . Support.iverson &zero &one (Comparable.equal_to (&h k) &u)) &m)).
+            (fun (k : &K) . Support.iverson &zero &one ((&h k) == &u)) &m)).
   ipso facto.
 Qed.
 
@@ -2363,14 +2363,14 @@ Proof.
   simpl push.forward in |- *.
   leibniz
     (sum.weighting (plus := &plus)
-      (fun (k1 : &K1) . Support.iverson &zero &one (Comparable.equal_to (&h2 k1) &w)) &h1
+      (fun (k1 : &K1) . Support.iverson &zero &one ((&h2 k1) == &w)) &h1
       (fun (_ : &K) (a : &A) . a) &m Map.Sorted.empty)
     in |- *.
   match
     (Monoid.identity (op := &plus)
       (List.summation &plus &zero
         (fun (p : Product &K &A) .
-          &times (Support.iverson &zero &one (Comparable.equal_to (&h2 (&h1 (\pi_1 p))) &w))
+          &times (Support.iverson &zero &one ((&h2 (&h1 (\pi_1 p))) == &w))
             (\pi_2 p))
         (Map.Sorted.convert.into.list &m)))
     with | z _ end.
@@ -2379,7 +2379,7 @@ Proof.
         (Identity.symmetry
           (sum.scaling (plus := &plus) &times
             (fun (k : &K) .
-              Support.iverson &zero &one (Comparable.equal_to (&h2 (&h1 k)) &w))
+              Support.iverson &zero &one ((&h2 (&h1 k)) == &w))
             &m)).
   ipso facto.
 Qed.
@@ -2398,8 +2398,8 @@ Proof.
   intro u.
   lemma weights
     : forall (k : &K),
-        Support.iverson &zero &one (Comparable.equal_to (&h1 k) &u)
-        = Support.iverson &zero &one (Comparable.equal_to (&h2 k) &u)
+        Support.iverson &zero &one ((&h1 k) == &u)
+        = Support.iverson &zero &one ((&h2 k) == &u)
         \/ annotation &zero k &m = &zero.
   {
     intro k.
@@ -2415,8 +2415,8 @@ Proof.
   let proof facto
     := sum.congruence _ _
         (scaling.extensionality
-          (fun (k : &K) . Support.iverson &zero &one (Comparable.equal_to (&h1 k) &u))
-          (fun (k : &K) . Support.iverson &zero &one (Comparable.equal_to (&h2 k) &u))
+          (fun (k : &K) . Support.iverson &zero &one ((&h1 k) == &u))
+          (fun (k : &K) . Support.iverson &zero &one ((&h2 k) == &u))
           &m &weights).
   ipso facto.
 Qed.
@@ -2443,22 +2443,22 @@ Proof.
         &R
           (annotation &zero k
             (scale &times
-              (fun (j : &K) . Support.iverson &zero &one (Comparable.equal_to (&h j) &u))
+              (fun (j : &K) . Support.iverson &zero &one ((&h j) == &u))
               &m1))
           (annotation &zero k
             (scale &times
-              (fun (j : &K) . Support.iverson &zero &one (Comparable.equal_to (&h j) &u))
+              (fun (j : &K) . Support.iverson &zero &one ((&h j) == &u))
               &m2)).
   {
     intro k.
     leibniz
       (scaling.specification
-        (fun (j : &K) . Support.iverson &zero &one (Comparable.equal_to (&h j) &u)) &k &m1),
+        (fun (j : &K) . Support.iverson &zero &one ((&h j) == &u)) &k &m1),
       (scaling.specification
-        (fun (j : &K) . Support.iverson &zero &one (Comparable.equal_to (&h j) &u)) &k &m2)
+        (fun (j : &K) . Support.iverson &zero &one ((&h j) == &u)) &k &m2)
       in |- *.
     simpl in |- *.
-    match (Comparable.equal_to (&h &k) &u) with | true | false end.
+    match ((&h &k) == &u) with | true | false end.
     - simpl Support.iverson in |- *.
       match (Monoid.identity (op := &times) (annotation &zero &k &m1)) with | o1 _ end.
       match (Monoid.identity (op := &times) (annotation &zero &k &m2)) with | o2 _ end.
@@ -2489,24 +2489,24 @@ Theorem inversion
       (u : K'),
       (forall (k : K), g (h k) = k \/ annotation zero k m = zero) ->
       annotation zero u (push.forward plus zero h m)
-      = Support.iverson zero (annotation zero (g u) m) (Comparable.equal_to (h (g u)) u).
+      = Support.iverson zero (annotation zero (g u) m) ((h (g u)) == u).
 Proof.
   intros K E lt O A K' E' lt' O' plus zero times one S h g m u inverse.
   lemma weights
     : forall (k : &K),
-        Support.iverson &zero &one (Comparable.equal_to (&h k) &u)
+        Support.iverson &zero &one ((&h k) == &u)
         = Support.iverson &zero
-            (Support.iverson &zero &one (Comparable.equal_to (&h (&g &u)) &u))
-            (Comparable.equal_to k (&g &u))
+            (Support.iverson &zero &one ((&h (&g &u)) == &u))
+            (k == (&g &u))
         \/ annotation &zero k &m = &zero.
   {
     intro k.
     match (&inverse &k) with | e | z end.
-    - match (Comparable.equal_to &k (&g &u)) with | true | false end |- d.
+    - match (&k == (&g &u)) with | true | false end |- d.
       + let proof ek := modus aequans (Comparable.reflection &k (&g &u)), &d.
         leibniz &ek in |- *.
         ipso ((refl _) \disj _).
-      + match (Comparable.equal_to (&h &k) &u) with | true | false end |- d'.
+      + match ((&h &k) == &u) with | true | false end |- d'.
         * let proof hk := modus aequans (Comparable.reflection (&h &k) &u), &d'.
           leibniz &hk in &e.
           match (Comparable.reflection &k (&g &u)) with | _ back end.
@@ -2519,23 +2519,23 @@ Proof.
   lemma moved
     : sum &plus &zero
         (scale &times
-          (fun (k : &K) . Support.iverson &zero &one (Comparable.equal_to (&h k) &u)) &m)
+          (fun (k : &K) . Support.iverson &zero &one ((&h k) == &u)) &m)
       = sum &plus &zero
           (scale &times
             (fun (k : &K) .
               Support.iverson &zero
-                (Support.iverson &zero &one (Comparable.equal_to (&h (&g &u)) &u))
-                (Comparable.equal_to k (&g &u)))
+                (Support.iverson &zero &one ((&h (&g &u)) == &u))
+                (k == (&g &u)))
             &m).
   {
     let proof facto
       := sum.congruence _ _
           (scaling.extensionality
-            (fun (k : &K) . Support.iverson &zero &one (Comparable.equal_to (&h k) &u))
+            (fun (k : &K) . Support.iverson &zero &one ((&h k) == &u))
             (fun (k : &K) .
               Support.iverson &zero
-                (Support.iverson &zero &one (Comparable.equal_to (&h (&g &u)) &u))
-                (Comparable.equal_to k (&g &u)))
+                (Support.iverson &zero &one ((&h (&g &u)) == &u))
+                (k == (&g &u)))
             &m &weights).
     ipso facto.
   }
@@ -2543,20 +2543,20 @@ Proof.
     : forall (p : Product &K &A), (p \in Map.Sorted.convert.into.list &m)%list ->
         &times
           (Support.iverson &zero
-            (Support.iverson &zero &one (Comparable.equal_to (&h (&g &u)) &u))
-            (Comparable.equal_to (\pi_1 p) (&g &u)))
+            (Support.iverson &zero &one ((&h (&g &u)) == &u))
+            ((\pi_1 p) == (&g &u)))
           (\pi_2 p)
-        = &times (Support.iverson &zero &one (Comparable.equal_to (&h (&g &u)) &u))
+        = &times (Support.iverson &zero &one ((&h (&g &u)) == &u))
             (Support.iverson &zero (\pi_2 p)
-              (Comparable.equal_to (\pi_1 p) (&g &u))).
+              ((\pi_1 p) == (&g &u))).
   {
     intros p _.
-    match (Comparable.equal_to (\pi_1 &p) (&g &u)) with | true | false end;
+    match ((\pi_1 &p) == (&g &u)) with | true | false end;
       try? [quod idem est].
     match (Annihilative.annihilativity (\pi_2 &p)) with | zl _ end.
     match
       (Annihilative.annihilativity
-        (Support.iverson &zero &one (Comparable.equal_to (&h (&g &u)) &u)))
+        (Support.iverson &zero &one ((&h (&g &u)) == &u)))
       with | _ zr end.
     ipso (Identity.transitivity &zl (Identity.symmetry &zr)).
   }
@@ -2565,27 +2565,27 @@ Proof.
         (scale &times
           (fun (k : &K) .
             Support.iverson &zero
-              (Support.iverson &zero &one (Comparable.equal_to (&h (&g &u)) &u))
-              (Comparable.equal_to k (&g &u)))
+              (Support.iverson &zero &one ((&h (&g &u)) == &u))
+              (k == (&g &u)))
           &m)
-      = &times (Support.iverson &zero &one (Comparable.equal_to (&h (&g &u)) &u))
+      = &times (Support.iverson &zero &one ((&h (&g &u)) == &u))
           (annotation &zero (&g &u) &m).
   {
     leibniz
       (sum.scaling (plus := &plus) &times
         (fun (k : &K) .
           Support.iverson &zero
-            (Support.iverson &zero &one (Comparable.equal_to (&h (&g &u)) &u))
-            (Comparable.equal_to k (&g &u)))
+            (Support.iverson &zero &one ((&h (&g &u)) == &u))
+            (k == (&g &u)))
         &m),
       (annotation.expansion (plus := &plus) (&g &u) &m)
       in |- *.
     leibniz
       <- (List.Law.summation.homogeneity.left
-          (Support.iverson &zero &one (Comparable.equal_to (&h (&g &u)) &u))
+          (Support.iverson &zero &one ((&h (&g &u)) == &u))
           (fun (p : Product &K &A) .
             Support.iverson &zero (\pi_2 p)
-              (Comparable.equal_to (\pi_1 p) (&g &u)))
+              ((\pi_1 p) == (&g &u)))
           (Map.Sorted.convert.into.list &m))
       in |- *.
     let proof facto
@@ -2593,18 +2593,18 @@ Proof.
           (fun (p : Product &K &A) .
             &times
               (Support.iverson &zero
-                (Support.iverson &zero &one (Comparable.equal_to (&h (&g &u)) &u))
-                (Comparable.equal_to (\pi_1 p) (&g &u)))
+                (Support.iverson &zero &one ((&h (&g &u)) == &u))
+                ((\pi_1 p) == (&g &u)))
               (\pi_2 p))
           (fun (p : Product &K &A) .
-            &times (Support.iverson &zero &one (Comparable.equal_to (&h (&g &u)) &u))
+            &times (Support.iverson &zero &one ((&h (&g &u)) == &u))
               (Support.iverson &zero (\pi_2 p)
-                (Comparable.equal_to (\pi_1 p) (&g &u))))
+                ((\pi_1 p) == (&g &u))))
           (Map.Sorted.convert.into.list &m) &point.
     ipso facto.
   }
   leibniz (pushing.forward.specification (times := &times) &h &m &u), &moved, &selection in |- *.
-  match (Comparable.equal_to (&h (&g &u)) &u) with | true | false end.
+  match ((&h (&g &u)) == &u) with | true | false end.
   - match (Monoid.identity (op := &times) (annotation &zero (&g &u) &m)) with | o _ end.
     ipso &o.
   - match (Annihilative.annihilativity (annotation &zero (&g &u) &m)) with | z _ end.
@@ -2651,7 +2651,7 @@ Proof.
                 List.summation &plus &zero
                   (fun (p2 : Product &K2 &A) .
                     Support.iverson &zero (&times (\pi_2 p1) (\pi_2 p2))
-                      (Comparable.equal_to (&h (\pi_1 p1) (\pi_1 p2)) &u))
+                      ((&h (\pi_1 p1) (\pi_1 p2)) == &u))
                   (Map.Sorted.convert.into.list &m2))
               l).
   {
@@ -2679,7 +2679,7 @@ Proof.
             List.summation &plus &zero
               (fun (p2 : Product &K2 &A) .
                 Support.iverson &zero (&times (\pi_2 p1) (\pi_2 p2))
-                  (Comparable.equal_to (&h (\pi_1 p1) (\pi_1 p2)) &u))
+                  ((&h (\pi_1 p1) (\pi_1 p2)) == &u))
               (Map.Sorted.convert.into.list &m2))
           (Map.Sorted.convert.into.list &m1).
   {
@@ -2692,7 +2692,7 @@ Proof.
             List.summation &plus &zero
               (fun (p2 : Product &K2 &A) .
                 Support.iverson &zero (&times (\pi_2 p1) (\pi_2 p2))
-                  (Comparable.equal_to (&h (\pi_1 p1) (\pi_1 p2)) &u))
+                  ((&h (\pi_1 p1) (\pi_1 p2)) == &u))
               (Map.Sorted.convert.into.list &m2))
           (Map.Sorted.convert.into.list &m1)))
       with | z _ end.
@@ -2720,7 +2720,7 @@ Proof.
         annotation &zero &u (push.forward &plus &zero (fun (k1 : &K1) . &h k1 k2) &m1)
         = List.summation &plus &zero
             (fun (p1 : Product &K1 &A) .
-              &times (Support.iverson &zero &one (Comparable.equal_to (&h (\pi_1 p1) k2) &u))
+              &times (Support.iverson &zero &one ((&h (\pi_1 p1) k2) == &u))
                 (\pi_2 p1))
             (Map.Sorted.convert.into.list &m1).
   {
@@ -2730,7 +2730,7 @@ Proof.
           (pushing.forward.specification (times := &times) (fun (k1 : &K1) . &h k1 k2) &m1 &u)
           (sum.scaling (plus := &plus) &times
             (fun (k1 : &K1) .
-              Support.iverson &zero &one (Comparable.equal_to ((fun (k0 : &K1) . &h k0 k2) k1) &u))
+              Support.iverson &zero &one (((fun (k0 : &K1) . &h k0 k2) k1) == &u))
             &m1).
     ipso facto.
   }
@@ -2743,7 +2743,7 @@ Proof.
         = List.summation &plus &zero
             (fun (p1 : Product &K1 &A) .
               Support.iverson &zero (&times (\pi_2 p1) (\pi_2 p2))
-                (Comparable.equal_to (&h (\pi_1 p1) (\pi_1 p2)) &u))
+                ((&h (\pi_1 p1) (\pi_1 p2)) == &u))
             (Map.Sorted.convert.into.list &m1).
   {
     intros p2 _.
@@ -2753,7 +2753,7 @@ Proof.
           (fun (p1 : Product &K1 &A) .
             &times
               (Support.iverson &zero &one
-                (Comparable.equal_to (&h (\pi_1 p1) (\pi_1 p2)) &u))
+                ((&h (\pi_1 p1) (\pi_1 p2)) == &u))
               (\pi_2 p1))
           (Map.Sorted.convert.into.list &m1))
       in |- *.
@@ -2762,16 +2762,16 @@ Proof.
           &times
             (&times
               (Support.iverson &zero &one
-                (Comparable.equal_to (&h (\pi_1 p1) (\pi_1 p2)) &u))
+                ((&h (\pi_1 p1) (\pi_1 p2)) == &u))
               (\pi_2 p1))
             (\pi_2 p2)
           = Support.iverson &zero (&times (\pi_2 p1) (\pi_2 p2))
-              (Comparable.equal_to (&h (\pi_1 p1) (\pi_1 p2)) &u).
+              ((&h (\pi_1 p1) (\pi_1 p2)) == &u).
     {
       intros p1 _.
       let proof facto
         := &cell (\pi_2 p1) (\pi_2 p2)
-            (Comparable.equal_to (&h (\pi_1 p1) (\pi_1 p2)) &u).
+            ((&h (\pi_1 p1) (\pi_1 p2)) == &u).
       ipso facto.
     }
     let proof facto
@@ -2780,12 +2780,12 @@ Proof.
             &times
               (&times
                 (Support.iverson &zero &one
-                  (Comparable.equal_to (&h (\pi_1 p1) (\pi_1 p2)) &u))
+                  ((&h (\pi_1 p1) (\pi_1 p2)) == &u))
                 (\pi_2 p1))
               (\pi_2 p2))
           (fun (p1 : Product &K1 &A) .
             Support.iverson &zero (&times (\pi_2 p1) (\pi_2 p2))
-              (Comparable.equal_to (&h (\pi_1 p1) (\pi_1 p2)) &u))
+              ((&h (\pi_1 p1) (\pi_1 p2)) == &u))
           (Map.Sorted.convert.into.list &m1) &each.
     ipso facto.
   }
@@ -2801,7 +2801,7 @@ Proof.
         (List.Law.summation.interchange
           (fun (p1 : Product &K1 &A) (p2 : Product &K2 &A) .
             Support.iverson &zero (&times (\pi_2 p1) (\pi_2 p2))
-              (Comparable.equal_to (&h (\pi_1 p1) (\pi_1 p2)) &u))
+              ((&h (\pi_1 p1) (\pi_1 p2)) == &u))
           (Map.Sorted.convert.into.list &m1) (Map.Sorted.convert.into.list &m2))
         (Identity.symmetry
           (List.Law.summation.extensionality &plus &zero
@@ -2814,7 +2814,7 @@ Proof.
               List.summation &plus &zero
                 (fun (p1 : Product &K1 &A) .
                   Support.iverson &zero (&times (\pi_2 p1) (\pi_2 p2))
-                    (Comparable.equal_to (&h (\pi_1 p1) (\pi_1 p2)) &u))
+                    ((&h (\pi_1 p1) (\pi_1 p2)) == &u))
                 (Map.Sorted.convert.into.list &m1))
             (Map.Sorted.convert.into.list &m2) &point)).
   ipso facto.
@@ -2976,7 +2976,7 @@ Proof.
   let proof s
     := List.Law.sortedness.filtering
         (fun (p : Product &K &A) (q : Product &K &A) .
-          Ordered.less_than (\pi_1 p) (\pi_1 q))
+          ((\pi_1 p) \less_than (\pi_1 q)))
         (fun (p : Product &K &A) . Support.test &zero (\pi_2 p))
         (Map.Sorted.convert.into.list &m) (Map.Sorted.Law.conversion.order &m).
   let proof c
@@ -3097,7 +3097,7 @@ Proof.
       ipso (modus aequans &r1, (&a \conj &t)).
   }
   lemma irreflexive
-    : forall (p : Product &K &A), Ordered.less_than (\pi_1 p) (\pi_1 p) = false.
+    : forall (p : Product &K &A), ((\pi_1 p) \less_than (\pi_1 p)) = false.
   {
     intro p.
     lemma le : Closure.Reflexive &lt (\pi_1 p) (\pi_1 p).
@@ -3112,9 +3112,9 @@ Proof.
   }
   lemma transitive
     : forall (p : Product &K &A) (q : Product &K &A) (r : Product &K &A),
-        Ordered.less_than (\pi_1 p) (\pi_1 q) = true ->
-        Ordered.less_than (\pi_1 q) (\pi_1 r) = true ->
-        Ordered.less_than (\pi_1 p) (\pi_1 r) = true.
+        ((\pi_1 p) \less_than (\pi_1 q)) = true ->
+        ((\pi_1 q) \less_than (\pi_1 r)) = true ->
+        ((\pi_1 p) \less_than (\pi_1 r)) = true.
   {
     intros p q r pq qr.
     let proof pq' := modus aequans (Ordered.reflection (\pi_1 p) (\pi_1 q)), &pq.
@@ -3127,7 +3127,7 @@ Proof.
   let proof lists
     := List.Law.sortedness.uniqueness
         (fun (p : Product &K &A) (q : Product &K &A) .
-          Ordered.less_than (\pi_1 p) (\pi_1 q))
+          ((\pi_1 p) \less_than (\pi_1 q)))
         &irreflexive &transitive
         (List.filter (fun (q : Product &K &A) . Support.test &zero (\pi_2 q))
           (Map.Sorted.convert.into.list &m1))
@@ -3135,12 +3135,12 @@ Proof.
           (Map.Sorted.convert.into.list &m2))
         (List.Law.sortedness.filtering
           (fun (p : Product &K &A) (q : Product &K &A) .
-            Ordered.less_than (\pi_1 p) (\pi_1 q))
+            ((\pi_1 p) \less_than (\pi_1 q)))
           (fun (q : Product &K &A) . Support.test &zero (\pi_2 q))
           (Map.Sorted.convert.into.list &m1) (Map.Sorted.Law.conversion.order &m1))
         (List.Law.sortedness.filtering
           (fun (p : Product &K &A) (q : Product &K &A) .
-            Ordered.less_than (\pi_1 p) (\pi_1 q))
+            ((\pi_1 p) \less_than (\pi_1 q)))
           (fun (q : Product &K &A) . Support.test &zero (\pi_2 q))
           (Map.Sorted.convert.into.list &m2) (Map.Sorted.Law.conversion.order &m2))
         &same.

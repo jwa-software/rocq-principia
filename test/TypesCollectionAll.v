@@ -416,13 +416,13 @@ Example types_collection_all_delivers_tree_binary_quantification_any_specificati
   := @Tree.Binary.Law.quantification.any.specification.
 
 Example types_collection_all_computes_tree_binary_all
-  : Tree.Binary.all (Ordered.less_than_or_equal_to 2%n0)
+  : Tree.Binary.all ((\less_than_or_equal_to) 2%n0)
       (Tree.Binary.Node
         (Tree.Binary.Node Tree.Binary.Leaf 2%n0 Tree.Binary.Leaf)
         5%n0
         (Tree.Binary.Node Tree.Binary.Leaf 8%n0 Tree.Binary.Leaf))
     = true
-    /\ Tree.Binary.all (Ordered.less_than_or_equal_to 3%n0)
+    /\ Tree.Binary.all ((\less_than_or_equal_to) 3%n0)
         (Tree.Binary.Node
           (Tree.Binary.Node Tree.Binary.Leaf 2%n0 Tree.Binary.Leaf)
           5%n0
@@ -483,7 +483,7 @@ Example types_collection_all_delivers_tree_bst_order_reflection
 Example types_collection_all_delivers_tree_bst_order_sortedness
   : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt),
       forall (t : Tree.Binary A),
-        Tree.Bst.Ordered lt t -> List.Sorted Ordered.less_than (Tree.Binary.convert.into.list t)
+        Tree.Bst.Ordered lt t -> List.Sorted (\less_than) (Tree.Binary.convert.into.list t)
   := @Tree.Bst.Law.order.sortedness.
 
 Example types_collection_all_delivers_list_sortedness_concatenation
@@ -607,7 +607,7 @@ Example types_collection_all_delivers_list_sorting_insertion_preservation_count
   := @List.Law.sorting.insertion.preservation.count.
 
 Example types_collection_all_computes_list_sort_merge
-  : List.sort.merge Ordered.less_than_or_equal_to
+  : List.sort.merge (\less_than_or_equal_to)
       (5%n0 :: 3%n0 :: 9%n0 :: 1%n0 :: 3%n0 :: 7%n0 :: [])%list
     = (1%n0 :: 3%n0 :: 3%n0 :: 5%n0 :: 7%n0 :: 9%n0 :: [])%list
   := Identity.reflexivity _.
@@ -1541,27 +1541,27 @@ Qed.
 
 Example types_collection_all_computes_tree_heap_min_pop
   : Option.map \pi_1
-      (Tree.Heap.Min.pop Ordered.less_than_or_equal_to
-        (Tree.Heap.Min.push Ordered.less_than_or_equal_to 2%n0
-          (Tree.Heap.Min.push Ordered.less_than_or_equal_to 1%n0
-            (Tree.Heap.Min.push Ordered.less_than_or_equal_to 3%n0 Tree.Heap.Leaf))))
+      (Tree.Heap.Min.pop (\less_than_or_equal_to)
+        (Tree.Heap.Min.push (\less_than_or_equal_to) 2%n0
+          (Tree.Heap.Min.push (\less_than_or_equal_to) 1%n0
+            (Tree.Heap.Min.push (\less_than_or_equal_to) 3%n0 Tree.Heap.Leaf))))
     = Some 1%n0
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_tree_heap_max_pop
   : Option.map \pi_1
-      (Tree.Heap.Max.pop Ordered.less_than_or_equal_to
-        (Tree.Heap.Max.push Ordered.less_than_or_equal_to 2%n0
-          (Tree.Heap.Max.push Ordered.less_than_or_equal_to 1%n0
-            (Tree.Heap.Max.push Ordered.less_than_or_equal_to 3%n0 Tree.Heap.Leaf))))
+      (Tree.Heap.Max.pop (\less_than_or_equal_to)
+        (Tree.Heap.Max.push (\less_than_or_equal_to) 2%n0
+          (Tree.Heap.Max.push (\less_than_or_equal_to) 1%n0
+            (Tree.Heap.Max.push (\less_than_or_equal_to) 3%n0 Tree.Heap.Leaf))))
     = Some 3%n0
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_tree_heap_top
   : Tree.Heap.top
-      (Tree.Heap.Min.merge Ordered.less_than_or_equal_to
-        (Tree.Heap.Min.push Ordered.less_than_or_equal_to 4%n0 Tree.Heap.Leaf)
-        (Tree.Heap.Min.push Ordered.less_than_or_equal_to 2%n0 Tree.Heap.Leaf))
+      (Tree.Heap.Min.merge (\less_than_or_equal_to)
+        (Tree.Heap.Min.push (\less_than_or_equal_to) 4%n0 Tree.Heap.Leaf)
+        (Tree.Heap.Min.push (\less_than_or_equal_to) 2%n0 Tree.Heap.Leaf))
     = Some 2%n0
   := Identity.reflexivity _.
 
@@ -1632,8 +1632,8 @@ Example types_collection_all_delivers_tree_heap_iteration_specification
   := @Tree.Heap.Law.iteration.specification.
 
 Example types_collection_all_delivers_tree_heap_membership_notation
-  : 2%n0 \in Tree.Heap.Min.push Ordered.less_than_or_equal_to 2%n0
-      (Tree.Heap.Min.push Ordered.less_than_or_equal_to 1%n0 Tree.Heap.Leaf).
+  : 2%n0 \in Tree.Heap.Min.push (\less_than_or_equal_to) 2%n0
+      (Tree.Heap.Min.push (\less_than_or_equal_to) 1%n0 Tree.Heap.Leaf).
 Proof.
   simpl Container.Contains, Tree_Heap_container, Tree.Heap.Contains in |- *.
   simpl in |- *.
@@ -2019,7 +2019,7 @@ Example types_collection_all_computes_menge_sorted_test_equivalent
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_computes_menge_sorted_equal_to
-  : Menge.Sorted.equal_to (Comparable.equal_to)
+  : Menge.Sorted.equal_to (==)
       (Menge.Sorted.insert 4%n0 (Menge.Sorted.insert 3%n0
         (Menge.Sorted.insert 2%n0 (Menge.Sorted.insert 1%n0 (Menge.Sorted.empty)))))
       (Menge.Sorted.insert 3%n0 (Menge.Sorted.insert 4%n0
@@ -2412,7 +2412,7 @@ Example types_collection_all_delivers_multiset_sorted_intersection_specification
   : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt)
       (x : Multiset.Sorted K) (y : Multiset.Sorted K) (u : K),
       Multiset.Sorted.count u (Multiset.Sorted.intersection x y)
-      = Ordered.min (Multiset.Sorted.count u x) (Multiset.Sorted.count u y)
+      = \min (Multiset.Sorted.count u x) (Multiset.Sorted.count u y)
   := @Multiset.Sorted.Law.intersection.specification.
 
 Example types_collection_all_delivers_multiset_sorted_inclusion_reflection
@@ -2439,13 +2439,13 @@ Example types_collection_all_delivers_multiset_sorted_conversion_from_specificat
   : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt)
       (l : List K) (u : K),
       Multiset.Sorted.count u (Multiset.Sorted.convert.from.list l)
-      = List.count (fun (b : K) . Comparable.equal_to b u) l
+      = List.count (fun (b : K) . (b == u)) l
   := @Multiset.Sorted.Law.conversion.from.specification.
 
 Example types_collection_all_delivers_multiset_sorted_conversion_into_specification
   : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt)
       (x : Multiset.Sorted K) (u : K),
-      List.count (fun (b : K) . Comparable.equal_to b u) (Multiset.Sorted.convert.into.list x)
+      List.count (fun (b : K) . (b == u)) (Multiset.Sorted.convert.into.list x)
       = Multiset.Sorted.count u x
   := @Multiset.Sorted.Law.conversion.into.specification.
 
@@ -2474,7 +2474,7 @@ Example types_collection_all_delivers_multiset_sorted_supremum_specification
   : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt)
       (x : Multiset.Sorted K) (y : Multiset.Sorted K) (u : K),
       Multiset.Sorted.count u (Multiset.Sorted.supremum x y)
-      = Ordered.max (Multiset.Sorted.count u x) (Multiset.Sorted.count u y)
+      = \max (Multiset.Sorted.count u x) (Multiset.Sorted.count u y)
   := @Multiset.Sorted.Law.supremum.specification.
 
 Example types_collection_all_delivers_multiset_sorted_supremum_congruence
@@ -2632,11 +2632,9 @@ Example types_collection_all_delivers_product_ordered
   := _.
 
 Example types_collection_all_computes_product_compare
-  : Ordered.compare
-      (1%n0 \product 5%n0) (2%n0 \product 0%n0)
+  : ((1%n0 \product 5%n0) <=> (2%n0 \product 0%n0))
     = Comparison.Less
-    /\ Ordered.compare
-        (1%n0 \product 5%n0) (1%n0 \product 3%n0)
+    /\ ((1%n0 \product 5%n0) <=> (1%n0 \product 3%n0))
         = Comparison.Greater
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
@@ -2681,7 +2679,7 @@ Example types_collection_all_computes_map_sorted_test_equivalent
 
 Example types_collection_all_computes_map_sorted_equal_to
   : Map.Sorted.equal_to
-      (Product.equal_to ((Comparable.equal_to) \product Bool.equal_to))
+      (Product.equal_to ((==) \product Bool.equal_to))
       (Map.Sorted.insert 4%n0 true (Map.Sorted.insert 3%n0 true
         (Map.Sorted.insert 2%n0 true (Map.Sorted.insert 1%n0 true (Map.Sorted.empty)))))
       (Map.Sorted.insert 3%n0 true (Map.Sorted.insert 4%n0 true
@@ -2834,7 +2832,7 @@ Example types_collection_all_delivers_map_sorted_conversion_order
       (O : Ordered lt) (m : Map.Sorted K V),
       List.Sorted
         (fun (p : Product K V) (q : Product K V) .
-          Ordered.less_than (\pi_1 p) (\pi_1 q))
+          ((\pi_1 p) \less_than (\pi_1 q)))
         (Map.Sorted.convert.into.list m)
   := @Map.Sorted.Law.conversion.order.
 
@@ -2972,7 +2970,7 @@ Example types_collection_all_computes_map_sorted_keys_values_fold
 Example types_collection_all_delivers_map_sorted_keys_order
   : forall (K : Type) (E : Comparable K) (V : Type) (lt : K -> K -> Prop)
       (O : Ordered lt) (m : Map.Sorted K V),
-      List.Sorted Ordered.less_than (Map.Sorted.keys m)
+      List.Sorted (\less_than) (Map.Sorted.keys m)
   := @Map.Sorted.Law.keys.order.
 
 Example types_collection_all_delivers_map_sorted_keys_length
@@ -2993,14 +2991,14 @@ Example types_collection_all_delivers_map_sorted_values_length
 
 Example types_collection_all_computes_map_sorted_map
   : Map.Sorted.find 2%n0
-      (Map.Sorted.map (fun (b : Bool) . \not b)
+      (Map.Sorted.map (\not)
         (Map.Sorted.insert 2%n0 false
           (Map.Sorted.insert 3%n0 true
             (Map.Sorted.insert 1%n0 true
               (Map.Sorted.insert 2%n0 true (Map.Sorted.empty))))))
     = Some true
     /\ Map.Sorted.values
-        (Map.Sorted.map (fun (b : Bool) . \not b)
+        (Map.Sorted.map (\not)
           (Map.Sorted.insert 2%n0 false
             (Map.Sorted.insert 3%n0 true
               (Map.Sorted.insert 1%n0 true
@@ -3283,9 +3281,9 @@ Example types_collection_all_delivers_tree_avl_linking_height
   : forall (A : Type) (l : Tree.Avl A) (a : A) (r : Tree.Avl A),
       Tree.Avl.Measured l -> Tree.Avl.Measured r -> Tree.Avl.Balanced l -> Tree.Avl.Balanced r
       -> Tree.Avl.height (Tree.Avl.link l a r)
-        = Ordered.max (Tree.Avl.height l) (Tree.Avl.height r)
+        = \max (Tree.Avl.height l) (Tree.Avl.height r)
         \/ Tree.Avl.height (Tree.Avl.link l a r)
-            = Nat0.Fast.increment (Ordered.max (Tree.Avl.height l) (Tree.Avl.height r))
+            = Nat0.Fast.increment (\max (Tree.Avl.height l) (Tree.Avl.height r))
   := @Tree.Avl.Law.linking.height.
 
 Example types_collection_all_delivers_tree_avl_mapping_commutation_linking
@@ -3777,7 +3775,7 @@ Example types_collection_all_delivers_map_sorted_insertion_iteration_presence
       (l : List (Product Nat0 Bool)),
       List.Sorted
         (fun (p : Product Nat0 Bool) (q : Product Nat0 Bool) .
-          Ordered.less_than (\pi_1 p) (\pi_1 q))
+          ((\pi_1 p) \less_than (\pi_1 q)))
         l ->
       (k \product v) \in l ->
       Map.Sorted.find k
@@ -3825,7 +3823,7 @@ Example types_collection_all_delivers_map_sorted_annotated_coincidence_symmetry
 Example types_collection_all_delivers_map_sorted_annotated_singleton_specification
   : forall (k : Nat0) (a : Nat0) (u : Nat0),
       Map.Sorted.Annotated.annotation Nat0.Zero u (Map.Sorted.Annotated.singleton k a)
-      = Support.iverson Nat0.Zero a (Comparable.equal_to k u)
+      = Support.iverson Nat0.Zero a (k == u)
   := Map.Sorted.Annotated.Law.singleton.specification Nat0.Zero.
 
 Example types_collection_all_delivers_map_sorted_annotated_pushing_forward_specification
@@ -3834,7 +3832,7 @@ Example types_collection_all_delivers_map_sorted_annotated_pushing_forward_speci
       = Map.Sorted.Annotated.sum Nat0.add Nat0.Zero
           (Map.Sorted.Annotated.scale Nat0.mul
             (fun (k : Nat0) .
-              Support.iverson Nat0.Zero (Nat0.Positive Nat.One) (Comparable.equal_to (h k) u))
+              Support.iverson Nat0.Zero (Nat0.Positive Nat.One) ((h k) == u))
             m)
   := Map.Sorted.Annotated.Law.pushing.forward.specification.
 
@@ -3996,7 +3994,7 @@ Example types_collection_all_delivers_map_sorted_annotated_pushing_forward_inver
       Map.Sorted.Annotated.annotation Nat0.Zero u
         (Map.Sorted.Annotated.push.forward Nat0.add Nat0.Zero h m)
       = Support.iverson Nat0.Zero (Map.Sorted.Annotated.annotation Nat0.Zero (g u) m)
-          (Comparable.equal_to (h (g u)) u)
+          ((h (g u)) == u)
   := Map.Sorted.Annotated.Law.pushing.forward.inversion.
 
 Example types_collection_all_delivers_map_sorted_annotated_convolution_specification
@@ -4235,9 +4233,9 @@ Example types_collection_all_delivers_interval_allen_relation_converse
   := @Interval.Allen.Law.relation.converse Nat0 _ _ _.
 
 Example types_collection_all_computes_interval_allen_compare
-  : Ordered.compare Interval.Allen.before Interval.Allen.after = Comparison.Less
-    /\ Ordered.compare Interval.Allen.equals Interval.Allen.equals = Comparison.Equal
-    /\ Ordered.compare Interval.Allen.met_by Interval.Allen.meets = Comparison.Greater
+  : (Interval.Allen.before <=> Interval.Allen.after) = Comparison.Less
+    /\ (Interval.Allen.equals <=> Interval.Allen.equals) = Comparison.Equal
+    /\ (Interval.Allen.met_by <=> Interval.Allen.meets) = Comparison.Greater
   := (Identity.reflexivity _) \conj
       ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
 
@@ -4294,9 +4292,9 @@ Example types_collection_all_delivers_interval_allen_composition_soundness
 Example types_collection_all_delivers_interval_allen_composition_completeness
   : forall (q0 : Extended Nat0) (q1 : Extended Nat0) (q2 : Extended Nat0) (q3 : Extended Nat0)
       (q4 : Extended Nat0) (q5 : Extended Nat0),
-      Ordered.compare q0 q1 = Comparison.Less -> Ordered.compare q1 q2 = Comparison.Less
-      -> Ordered.compare q2 q3 = Comparison.Less -> Ordered.compare q3 q4 = Comparison.Less
-      -> Ordered.compare q4 q5 = Comparison.Less
+      (q0 <=> q1) = Comparison.Less -> (q1 <=> q2) = Comparison.Less
+      -> (q2 <=> q3) = Comparison.Less -> (q3 <=> q4) = Comparison.Less
+      -> (q4 <=> q5) = Comparison.Less
       -> forall (r : Interval.Allen) (s : Interval.Allen) (t : Interval.Allen),
         t \in Interval.Allen.compose r s
         -> forsome (i : Interval Nat0) (j : Interval Nat0)
@@ -4534,14 +4532,14 @@ Example types_collection_all_delivers_tree_binary_membership_reflection
 
 Example types_collection_all_computes_tree_heap_test_member
   : Tree.Heap.test.member 2%n0
-      (Tree.Heap.Min.push Ordered.less_than_or_equal_to 2%n0
-        (Tree.Heap.Min.push Ordered.less_than_or_equal_to 1%n0
-          (Tree.Heap.Min.push Ordered.less_than_or_equal_to 3%n0 Tree.Heap.Leaf)))
+      (Tree.Heap.Min.push (\less_than_or_equal_to) 2%n0
+        (Tree.Heap.Min.push (\less_than_or_equal_to) 1%n0
+          (Tree.Heap.Min.push (\less_than_or_equal_to) 3%n0 Tree.Heap.Leaf)))
     = true
     /\ Tree.Heap.test.member 4%n0
-        (Tree.Heap.Min.push Ordered.less_than_or_equal_to 2%n0
-          (Tree.Heap.Min.push Ordered.less_than_or_equal_to 1%n0
-            (Tree.Heap.Min.push Ordered.less_than_or_equal_to 3%n0 Tree.Heap.Leaf)))
+        (Tree.Heap.Min.push (\less_than_or_equal_to) 2%n0
+          (Tree.Heap.Min.push (\less_than_or_equal_to) 1%n0
+            (Tree.Heap.Min.push (\less_than_or_equal_to) 3%n0 Tree.Heap.Leaf)))
         = false
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 

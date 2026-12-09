@@ -30,6 +30,11 @@ Fail Example types_base_all_refuses_bool_words_on_propositions
   : Bool
   := Verum \and Verum.
 
+Example types_base_all_delivers_bool_not_by_itself
+  : (\not) = Bool.not /\ (fun (f : Bool -> Bool) . f true) (\not) = false
+    /\ (\not \not true) = true
+  := Identity.reflexivity _ \conj Identity.reflexivity _ \conj Identity.reflexivity _.
+
 Example types_base_all_delivers_bool_lattice
   : forall (a : Bool) (b : Bool), (a \and b [= a /\ a [= a \or b)%lattice
   := fun (a : Bool) (b : Bool) .
@@ -138,7 +143,7 @@ Example types_base_all_delivers_kleene3_conversion_exclusion
   := Kleene3.Law.conversion.exclusion.
 
 Example types_base_all_delivers_kleene3_compare
-  : Ordered.compare Kleene3.unknown Kleene3.true = Comparison.Less
+  : (Kleene3.unknown <=> Kleene3.true) = Comparison.Less
   := Identity.reflexivity Comparison.Less.
 
 Example types_base_all_delivers_kleene3_truth_order
@@ -159,24 +164,24 @@ Example types_base_all_delivers_kleene3_truth_top
   := Kleene3.Law.truth.top.
 
 Example types_base_all_delivers_kleene3_min_max_bounded_lattice
-  : Lattice.Bounded Kleene3.TruthLessThanOrEqualTo Ordered.min Ordered.max
+  : Lattice.Bounded Kleene3.TruthLessThanOrEqualTo (\min) (\max)
       Kleene3.false Kleene3.true
   := _.
 
 Example types_base_all_delivers_kleene3_lattice_meeting_right_identity
-  : forall (v : Kleene3), Lattice.Equivalent (Ordered.min v Kleene3.true) v
+  : forall (v : Kleene3), Lattice.Equivalent (\min v Kleene3.true) v
   := Lattice.Bounded.Above.Law.meeting.right.identity.
 
 Example types_base_all_delivers_kleene3_lattice_joining_right_identity
-  : forall (v : Kleene3), Lattice.Equivalent (Ordered.max v Kleene3.false) v
+  : forall (v : Kleene3), Lattice.Equivalent (\max v Kleene3.false) v
   := Lattice.Bounded.Below.Law.joining.right.identity.
 
 Example types_base_all_delivers_kleene3_strong_and_minimum
-  : forall (v1 : Kleene3) (v2 : Kleene3), (v1 && v2)%k3_strong = Ordered.min v1 v2
+  : forall (v1 : Kleene3) (v2 : Kleene3), (v1 && v2)%k3_strong = \min v1 v2
   := Kleene3.Strong.Law.AND.minimum.
 
 Example types_base_all_delivers_kleene3_strong_or_maximum
-  : forall (v1 : Kleene3) (v2 : Kleene3), (v1 || v2)%k3_strong = Ordered.max v1 v2
+  : forall (v1 : Kleene3) (v2 : Kleene3), (v1 || v2)%k3_strong = \max v1 v2
   := Kleene3.Strong.Law.OR.maximum.
 
 Example types_base_all_delivers_kleene3_strong_kleene_condition

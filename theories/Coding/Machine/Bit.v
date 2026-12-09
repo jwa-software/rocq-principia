@@ -123,10 +123,12 @@ Definition bnimplies := fun (b1 : Bit) (b2 : Bit) .
  * operations are written only so.
  *)
 
-(* A binary operation by itself, as a function: [(\band)] is [band]. Each is
- * declared before its infix form, so that [band a b] prints as [a \band b].
- * [\bnot] has no such form: [bnot] by itself is [fun (b : Bit) . \bnot b].
+(* An operation by itself, as a function: [(\bnot)] is [bnot], [(\band)] is
+ * [band]. Each is declared before its own form, so that [band a b] prints as
+ * [a \band b].
  *)
+Notation "( \bnot )" := bnot
+  : principia_type_scope.
 Notation "( \band )" := band
   : principia_type_scope.
 Notation "( \bor )" := bor

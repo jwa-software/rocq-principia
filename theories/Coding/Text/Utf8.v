@@ -429,7 +429,7 @@ Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
 (* Utf8.equal_to *)
 (* [Utf8 -> Utf8 -> Bool] *)
 Definition equal_to := fun (x : Utf8) (y : Utf8) .
-  Comparable.equal_to (convert.into.u32 x) (convert.into.u32 y).
+  ((convert.into.u32 x) == (convert.into.u32 y)).
 
 Module hash. (* Utf8.hash *)
 
@@ -444,7 +444,7 @@ End hash. (* Utf8.hash *)
 (* Utf8.less_than *)
 (* [Utf8 -> Utf8 -> Bool] *)
 Definition less_than := fun (x : Utf8) (y : Utf8) .
-  Ordered.less_than (convert.into.u32 x) (convert.into.u32 y).
+  ((convert.into.u32 x) \less_than (convert.into.u32 y)).
 
 
 Module test. (* Utf8.test *)
@@ -1103,13 +1103,13 @@ Module range. (* Utf8.Law.classification.range *)
 (* Utf8.Law.classification.range.specification *)
 Lemma specification
   : forall (low : Utf8) (high : Utf8) (c : Utf8),
-      (Ordered.less_than_or_equal_to low c) \and (Ordered.less_than_or_equal_to c high) = true
+      (low \less_than_or_equal_to c) \and (c \less_than_or_equal_to high) = true
       <-> low <= c /\ c <= high.
 Proof.
   intros low high c.
   let proof h := Ordered.Law.order.reflection (lt := LessThan) &c &high.
   simpl (\and) in |- *.
-  match (Ordered.less_than_or_equal_to &low &c) with | | end |- el.
+  match (&low \less_than_or_equal_to &c) with | | end |- el.
   - let proof l := Ordered.Law.order.reflection (lt := LessThan) &low &c.
     divide et impera.
     + intro e.
@@ -1713,7 +1713,7 @@ Definition substring := fun (s : String) (start : Nat0.Fast) (len : Nat0.Fast) .
 (* Utf8.String.equal_to *)
 (* [String -> String -> Bool] *)
 Definition equal_to := fun (s : String) (t : String) .
-  Comparable.equal_to (convert.into.list s) (convert.into.list t).
+  ((convert.into.list s) == (convert.into.list t)).
 
 Module hash. (* Utf8.String.hash *)
 
@@ -1730,7 +1730,7 @@ End hash. (* Utf8.String.hash *)
 (* Utf8.String.less_than *)
 (* [String -> String -> Bool] *)
 Definition less_than := fun (s : String) (t : String) .
-  Ordered.less_than (convert.into.list s) (convert.into.list t).
+  ((convert.into.list s) \less_than (convert.into.list t)).
 
 (* Utf8.String.LessThan *)
 (* [String -> String -> Prop] *)
@@ -2346,7 +2346,7 @@ Qed.
 Theorem length
   : forall (s : String) (start : Nat0.Fast) (len : Nat0.Fast),
       length (substring s start len)
-      = Ordered.min len (Nat0.Fast.sub.saturating (length s) start).
+      = \min len (Nat0.Fast.sub.saturating (length s) start).
 Proof.
   intros s start len.
   match &s with | introduction l end.
