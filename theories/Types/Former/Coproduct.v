@@ -130,8 +130,8 @@ Definition absorb := fun {A : Type} {B : Type} {S : Type} {Code : Type} {H : Has
                     (absorber : (A -> S -> S) \Product (B -> S -> S))
                     (c : Coproduct A B) (s : S) .
   match c with
-  | a \coproduct _ => Product.first absorber a (Hasher.absorb false s)
-  | _ \coproduct b => Product.second absorber b (Hasher.absorb true s)
+  | a \coproduct _ => \pi_1 absorber a (Hasher.absorb false s)
+  | _ \coproduct b => \pi_2 absorber b (Hasher.absorb true s)
   end.
 
 End hash. (* Coproduct.hash *)

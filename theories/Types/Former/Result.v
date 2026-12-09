@@ -151,8 +151,8 @@ Definition absorb := fun {A : Type} {E : Type} {S : Type} {Code : Type} {H : Has
                     (absorber : (A -> S -> S) \Product (E -> S -> S))
                     (r : Result A E) (s : S) .
   match r with
-  | Ok a    => Product.first absorber a (Hasher.absorb false s)
-  | Error e => Product.second absorber e (Hasher.absorb true s)
+  | Ok a    => \pi_1 absorber a (Hasher.absorb false s)
+  | Error e => \pi_2 absorber e (Hasher.absorb true s)
   end.
 
 End hash. (* Result.hash *)
