@@ -3925,6 +3925,19 @@ Proof.
   ipso (conversion.injectivity &facto).
 Qed.
 
+(* [Nat0.Law.conjunction.remainder], moved into [Fast]. *)
+(* Nat0.Fast.Law.conjunction.remainder *)
+Theorem remainder
+  : forall (k : Nat.Fast) (m : Fast) (n : Fast),
+      m + (+ Nat.Fast.Unity) = + (Nat.Fast.power 10%nat_fast k)
+      -> n && m = n %. Nat.Fast.power 10%nat_fast k.
+Proof.
+  intros k m n e.
+  mutatis mutandis in &e |- *.
+  ipso (Nat0.Law.conjunction.remainder (Nat.Fast.convert.into.nat &k)
+          (Fast.convert.into.nat0 &m) (Fast.convert.into.nat0 &n) &e).
+Qed.
+
 End conjunction. (* Nat0.Fast.Law.conjunction *)
 
 Module disjunction. (* Nat0.Fast.Law.disjunction *)
