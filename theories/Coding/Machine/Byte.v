@@ -1883,19 +1883,19 @@ Proof.
     match &x with | x7 x6 x5 x4 x3 x2 x1 x0 end.
     match &y with | y7 y6 y5 y4 y3 y2 y1 y0 end.
     simpl in &e.
-    modus aequans (Bool.Law.conjunction.truth.specification _ _), &e |- s7.
+    modus aequans (Bool.Law.AND.truth.specification _ _), &e |- s7.
     match &s7 with | e7 r7 end.
-    modus aequans (Bool.Law.conjunction.truth.specification _ _), &r7 |- s6.
+    modus aequans (Bool.Law.AND.truth.specification _ _), &r7 |- s6.
     match &s6 with | e6 r6 end.
-    modus aequans (Bool.Law.conjunction.truth.specification _ _), &r6 |- s5.
+    modus aequans (Bool.Law.AND.truth.specification _ _), &r6 |- s5.
     match &s5 with | e5 r5 end.
-    modus aequans (Bool.Law.conjunction.truth.specification _ _), &r5 |- s4.
+    modus aequans (Bool.Law.AND.truth.specification _ _), &r5 |- s4.
     match &s4 with | e4 r4 end.
-    modus aequans (Bool.Law.conjunction.truth.specification _ _), &r4 |- s3.
+    modus aequans (Bool.Law.AND.truth.specification _ _), &r4 |- s3.
     match &s3 with | e3 r3 end.
-    modus aequans (Bool.Law.conjunction.truth.specification _ _), &r3 |- s2.
+    modus aequans (Bool.Law.AND.truth.specification _ _), &r3 |- s2.
     match &s2 with | e2 r2 end.
-    modus aequans (Bool.Law.conjunction.truth.specification _ _), &r2 |- s1.
+    modus aequans (Bool.Law.AND.truth.specification _ _), &r2 |- s1.
     match &s1 with | e1 e0 end.
     leibniz
       (modus aequans (Bit.Law.equality.reflection &x7 &y7), &e7),

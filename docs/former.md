@@ -18,7 +18,7 @@ Compute Product.first (2%n0 \product true).                (* 2%n0 *)
 Compute Product.swap (2%n0 \product true).                 (* true \product 2%n0 *)
 
 Definition left : Bool \Coproduct Nat0 := true \coproduct _.
-Compute Coproduct.copair Bool.negate (fun (n : Nat0) . true) left.   (* false *)
+Compute Coproduct.copair Bool.not (fun (n : Nat0) . true) left.   (* false *)
 
 Compute Assert.guard true (fun (_ : Assert true) . 3%n0).  (* Some 3%n0 *)
 Compute Assert.guard false (fun (_ : Assert false) . 3%n0).  (* None *)
@@ -108,4 +108,4 @@ Two formers have a guide of their own:
 
 ---
 
-*Last revision: 2026-12-08*
+*Last revision: 2026-12-09*

@@ -18,8 +18,13 @@ Example types_base_all_delivers_bool_words
   : (\not true \or false \and true) = false
     /\ (true \nand true) = false /\ (false \nor false) = true
     /\ (true \xnor false) = false /\ (true \xor false \xnor true) = true
+    /\ (true \implies false) = false /\ (false \implies false) = true
+    /\ (true \nimplies false) = true /\ (true \and false \implies false) = true
+    /\ (false \implies true \implies false) = true
   := Identity.reflexivity _ \conj Identity.reflexivity _ \conj Identity.reflexivity _
-      \conj Identity.reflexivity _ \conj Identity.reflexivity _.
+      \conj Identity.reflexivity _ \conj Identity.reflexivity _ \conj Identity.reflexivity _
+      \conj Identity.reflexivity _ \conj Identity.reflexivity _ \conj Identity.reflexivity _
+      \conj Identity.reflexivity _.
 
 Fail Example types_base_all_refuses_bool_words_on_propositions
   : Bool
@@ -63,41 +68,41 @@ Example types_base_all_delivers_bool_lattice_distributivity
 
 Example types_base_all_delivers_bool_conjunction_idempotence
   : forall (b : Bool), Bool.and b b = b
-  := Bool.Law.conjunction.idempotence.
+  := Bool.Law.AND.idempotence.
 
 Example types_base_all_delivers_bool_disjunction_idempotence
   : forall (b : Bool), Bool.or b b = b
-  := Bool.Law.disjunction.idempotence.
+  := Bool.Law.OR.idempotence.
 
 Example types_base_all_delivers_bool_conjunction_annihilation
   : forall (b : Bool), Bool.and false b = false /\ Bool.and b false = false
-  := Bool.Law.conjunction.annihilativity.
+  := Bool.Law.AND.annihilativity.
 
 Example types_base_all_delivers_bool_conjunction_left_distributivity_over_disjunction
   : forall (b1 : Bool) (b2 : Bool) (b3 : Bool),
       Bool.and b1 (Bool.or b2 b3) = Bool.or (Bool.and b1 b2) (Bool.and b1 b3)
-  := Bool.Law.conjunction.left.distributivity.over.disjunction.
+  := Bool.Law.AND.left.distributivity.over.OR.
 
 Example types_base_all_delivers_bool_conjunction_right_distributivity_over_disjunction
   : forall (b1 : Bool) (b2 : Bool) (b3 : Bool),
       Bool.and (Bool.or b2 b3) b1 = Bool.or (Bool.and b2 b1) (Bool.and b3 b1)
-  := Bool.Law.conjunction.right.distributivity.over.disjunction.
+  := Bool.Law.AND.right.distributivity.over.OR.
 
 Example types_base_all_delivers_bool_conjunction_distributivity_over_disjunction
   : forall (b1 : Bool) (b2 : Bool) (b3 : Bool),
       Bool.and b1 (Bool.or b2 b3) = Bool.or (Bool.and b1 b2) (Bool.and b1 b3)
       /\ Bool.and (Bool.or b2 b3) b1 = Bool.or (Bool.and b2 b1) (Bool.and b3 b1)
-  := Bool.Law.conjunction.distributivity.over.disjunction.
+  := Bool.Law.AND.distributivity.over.OR.
 
 Example types_base_all_delivers_bool_disjunction_conicality
   : forall (b1 : Bool) (b2 : Bool),
       Bool.or b1 b2 = false -> b1 = false /\ b2 = false
-  := Bool.Law.disjunction.conicality.
+  := Bool.Law.OR.conicality.
 
 Example types_base_all_delivers_bool_conjunction_integrality
   : forall (b1 : Bool) (b2 : Bool),
       Bool.and b1 b2 = false -> b1 = false \/ b2 = false
-  := Bool.Law.conjunction.integrality.
+  := Bool.Law.AND.integrality.
 
 Example types_base_all_delivers_comparison
   : Comparison
@@ -301,12 +306,12 @@ Example types_base_all_delivers_kleene3_strong_test_falsity_disjunction
 
 Example types_base_all_delivers_kleene3_test_truth_negation
   : forall (v : Kleene3),
-      Kleene3.test.true (! v)%k3 = Bool.negate (Kleene3.test.not.false v)
+      Kleene3.test.true (! v)%k3 = Bool.not (Kleene3.test.not.false v)
   := Kleene3.Law.testing.truth.negation.
 
 Example types_base_all_delivers_kleene3_test_falsity_negation
   : forall (v : Kleene3),
-      Kleene3.test.not.false (! v)%k3 = Bool.negate (Kleene3.test.true v)
+      Kleene3.test.not.false (! v)%k3 = Bool.not (Kleene3.test.true v)
   := Kleene3.Law.testing.falsity.negation.
 
 Example types_base_all_computes_kleene3_convert_into_bool_unknown

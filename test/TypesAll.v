@@ -37,7 +37,7 @@ Example types_all_computes_option_bind
   := Identity.reflexivity _.
 
 Example types_all_computes_option_bind_of_a_value
-  : Option.bind (Some false) (fun (b : Bool) . Some (Bool.negate b)) = Some true
+  : Option.bind (Some false) (fun (b : Bool) . Some (Bool.not b)) = Some true
   := Identity.reflexivity _.
 
 Example types_all_delivers_option_unwrapping_or_retraction
@@ -184,19 +184,19 @@ Example types_all_delivers_result_comparable
 
 Example types_all_delivers_result_functor
   : Result Bool Nat0
-  := Functor.map (F := fun (A : Type) . Result A Nat0) Bool.negate (Ok true).
+  := Functor.map (F := fun (A : Type) . Result A Nat0) Bool.not (Ok true).
 
 Example types_all_delivers_result_monad
   : Result Bool Nat0
   := Monad.bind (F := fun (A : Type) . Result A Nat0) (Ok true)
-      (fun (b : Bool) . Monad.unit (Bool.negate b)).
+      (fun (b : Bool) . Monad.unit (Bool.not b)).
 
 Example types_all_computes_result_map
-  : Result.map Bool.negate (@Ok Bool Nat0 true) = Ok false
+  : Result.map Bool.not (@Ok Bool Nat0 true) = Ok false
   := Identity.reflexivity _.
 
 Example types_all_computes_result_map_of_an_error
-  : Result.map Bool.negate (@Error Bool Nat0 Nat0.Zero) = Error Nat0.Zero
+  : Result.map Bool.not (@Error Bool Nat0 Nat0.Zero) = Error Nat0.Zero
   := Identity.reflexivity _.
 
 Example types_all_computes_result_map_error
@@ -211,7 +211,7 @@ Example types_all_computes_result_bind
   := Identity.reflexivity _.
 
 Example types_all_computes_result_bind_of_an_error
-  : Result.bind (@Error Bool Nat0 Nat0.Zero) (fun (b : Bool) . Ok (Bool.negate b))
+  : Result.bind (@Error Bool Nat0 Nat0.Zero) (fun (b : Bool) . Ok (Bool.not b))
     = Error Nat0.Zero
   := Identity.reflexivity _.
 
@@ -361,10 +361,10 @@ Example types_all_delivers_functor
 
 Example types_all_delivers_monad
   : Option Bool
-  := Monad.bind (Some true) (fun (b : Bool) . Monad.unit (Bool.negate b)).
+  := Monad.bind (Some true) (fun (b : Bool) . Monad.unit (Bool.not b)).
 
 Example types_all_computes_monad
-  : Monad.bind (Some true) (fun (b : Bool) . Monad.unit (Bool.negate b)) = Some false
+  : Monad.bind (Some true) (fun (b : Bool) . Monad.unit (Bool.not b)) = Some false
   := Identity.reflexivity _.
 
 Example types_all_delivers_bool_operations
@@ -497,7 +497,7 @@ Example types_all_delivers_ordered_strict_refutation
 
 Example types_all_delivers_ordered_strict_complement
   : forall (m : Nat) (n : Nat),
-      Ordered.less_than m n = Bool.negate (Ordered.less_than_or_equal_to n m)
+      Ordered.less_than m n = Bool.not (Ordered.less_than_or_equal_to n m)
   := Ordered.Law.order.strict.complement.
 
 Example types_all_computes_ordered_less_than
@@ -680,6 +680,21 @@ Example types_all_delivers_bool_or_and_semiring
       Bool.and b1 (Bool.or b2 b3) = Bool.or (Bool.and b1 b2) (Bool.and b1 b3)
       /\ Bool.and (Bool.or b2 b3) b1 = Bool.or (Bool.and b2 b1) (Bool.and b3 b1)
   := Distributive.distributivity.
+
+Example types_all_delivers_bool_or_and_distributive
+  : forall (b1 : Bool) (b2 : Bool) (b3 : Bool),
+      Bool.or b1 (Bool.and b2 b3) = Bool.and (Bool.or b1 b2) (Bool.or b1 b3)
+      /\ Bool.or (Bool.and b2 b3) b1 = Bool.and (Bool.or b2 b1) (Bool.or b3 b1)
+  := Distributive.distributivity.
+
+Example types_all_delivers_bool_and_xor_distributive
+  : Distributive Bool.and Bool.xor
+  := _.
+
+Example types_all_delivers_bool_not_homomorphisms
+  : Monoid.Homomorphism Bool.and true Bool.or false Bool.not
+    /\ Monoid.Homomorphism Bool.or false Bool.and true Bool.not
+  := _ \conj _.
 
 Example types_all_delivers_nat0_conical_semiring
   : forall (m : Nat0) (n : Nat0),
@@ -1389,7 +1404,7 @@ Example types_all_delivers_comparable_equality_symmetry
 
 Example types_all_delivers_bool_conjunction_truth_specification
   : forall (b1 : Bool) (b2 : Bool), Bool.and b1 b2 = true <-> b1 = true /\ b2 = true
-  := Bool.Law.conjunction.truth.specification.
+  := Bool.Law.AND.truth.specification.
 
 Example types_all_delivers_list_equality_local_reflection
   : forall (A : Type) (tester : A -> A -> Bool) (l : List A),

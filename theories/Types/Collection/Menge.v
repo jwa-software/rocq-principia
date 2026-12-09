@@ -321,7 +321,7 @@ Notation "s \intersection t" := (Menge.Sorted.intersection s t)
 Definition difference
   := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (s : Sorted A)
       (t : Sorted A) .
-  filter (fun (a : A) . Bool.negate (test.member a t)) s.
+  filter (fun (a : A) . Bool.not (test.member a t)) s.
 
 Notation "s -- t" := (Menge.Sorted.difference s t)
   (at level 50, left associativity)
@@ -1584,7 +1584,7 @@ Theorem membership
       test.member b (difference s t) = true <-> test.member b s = true /\ test.member b t = false.
 Proof.
   intros A E lt O b s t.
-  let proof f := filtering.membership (fun (a : &A) . Bool.negate (test.member a &t)) &b &s.
+  let proof f := filtering.membership (fun (a : &A) . Bool.not (test.member a &t)) &b &s.
   match (test.member &b &t) with | | end |- c.
   - divide et impera.
     + intro h.
@@ -1602,7 +1602,7 @@ Proof.
       ipso (&cs \conj (refl Bool.false)).
     + intro h.
       match &h with | cs e end.
-      lemma n : Bool.negate (test.member &b &t) = true.
+      lemma n : Bool.not (test.member &b &t) = true.
       {
         leibniz &c in |- *.
         quod idem est.
@@ -1677,7 +1677,7 @@ Proof.
       }
       leibniz &step in |- *.
       let proof i := &IH (&all &b0 &a).
-      let proof both := Bool.Law.conjunction.truth.specification &b0 (test.member &a &t).
+      let proof both := Bool.Law.AND.truth.specification &b0 (test.member &a &t).
       divide et impera.
       + intro h.
         modus aequans &i, &h |- h'.
@@ -1831,7 +1831,7 @@ Theorem reflection
 Proof.
   intros A E lt O s t.
   simpl test.equivalent in |- *.
-  let proof c := Bool.Law.conjunction.truth.specification (test.included &s &t) (test.included &t &s).
+  let proof c := Bool.Law.AND.truth.specification (test.included &s &t) (test.included &t &s).
   let proof st := inclusion.reflection &s &t.
   let proof ts := inclusion.reflection &t &s.
   simpl Equivalent in |- *.

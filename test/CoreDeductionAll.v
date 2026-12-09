@@ -32,13 +32,13 @@ Example core_deduction_all_delivers_negation_names
 
 Example core_deduction_all_delivers_conditional_names
   : forall (A : Prop) (B : Prop),
-      (A \Conditional B) = (A -> B) /\ (A \cond B) = (A -> B) /\ (A \implies B) = (A -> B)
-      /\ (A \implies B \implies A) = (A -> B -> A)
-      /\ (A /\ B \implies ~ A) = (A /\ B -> ~ A)
+      (A \Conditional B) = (A -> B) /\ (A \cond B) = (A -> B)
+      /\ (A \cond B \cond A) = (A -> B -> A)
+      /\ (A /\ B \cond ~ A) = (A /\ B -> ~ A)
       /\ (A \Biconditional B) = (A <-> B)
   := fun (A : Prop) (B : Prop) .
     Identity.reflexivity _ \conj Identity.reflexivity _ \conj Identity.reflexivity _
-      \conj Identity.reflexivity _ \conj Identity.reflexivity _ \conj Identity.reflexivity _.
+      \conj Identity.reflexivity _ \conj Identity.reflexivity _.
 
 Fail Example core_deduction_all_refuses_conditional_of_a_type
   : Type -> Prop
@@ -47,10 +47,6 @@ Fail Example core_deduction_all_refuses_conditional_of_a_type
 Fail Example core_deduction_all_refuses_cond_of_a_type
   : Type -> Prop
   := fun (A : Type) . A \cond A.
-
-Fail Example core_deduction_all_refuses_implies_of_a_type
-  : Type -> Prop
-  := fun (A : Type) . A \implies A.
 
 Example core_deduction_all_delivers_biconditional_proof
   : forall (A : Prop) (B : Prop) (f : A -> B) (g : B -> A),

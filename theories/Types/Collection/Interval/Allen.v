@@ -1636,10 +1636,10 @@ Proof.
   match &wi with | si wj end.
   match (any_specification _ _ &wj) with | j' wj' end.
   match &wj' with | sj wk end.
-  match (modus aequans (Bool.Law.conjunction.truth.specification _ _), &wk) with | qr wk' end.
+  match (modus aequans (Bool.Law.AND.truth.specification _ _), &wk) with | qr wk' end.
   match (any_specification _ _ &wk') with | k' wk'' end.
   match &wk'' with | sk q end.
-  match (modus aequans (Bool.Law.conjunction.truth.specification _ _), &q) with | qs qt end.
+  match (modus aequans (Bool.Law.AND.truth.specification _ _), &q) with | qs qt end.
   let proof rr := modus aequans (Comparable.reflection _ _), &qr.
   let proof rs := modus aequans (Comparable.reflection _ _), &qs.
   let proof rt := modus aequans (Comparable.reflection _ _), &qt.

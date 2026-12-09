@@ -21,8 +21,8 @@ From Principia Require Import Coding.All.
 Compute Ascii.String.get "abc" 1%nat0_fast_decimal.       (* Some "b"%ac *)
 Compute Ascii.String.get "abc" 3%nat0_fast_decimal.       (* None *)
 
-Compute Option.map Bool.negate (Some true).               (* Some false *)
-Compute Option.map Bool.negate None.                      (* None *)
+Compute Option.map Bool.not (Some true).               (* Some false *)
+Compute Option.map Bool.not None.                      (* None *)
 Compute Option.unwrap.or false None.                      (* false *)
 Compute Option.test.some (Some true).                     (* true *)
 Compute Option.adjoin Nat0.add (Some 2%n0) (Some 3%n0).   (* Some 5%n0 *)
@@ -51,4 +51,4 @@ The laws of each operation stand in `theories/Types/Former/Option.v`, in the mod
 
 ---
 
-*Last revision: 2026-12-08*
+*Last revision: 2026-12-09*

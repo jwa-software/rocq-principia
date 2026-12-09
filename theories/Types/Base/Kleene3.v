@@ -261,7 +261,7 @@ Proof.
 Qed.
 
 (* Kleene3.Law.conversion.negation *)
-Theorem negation : forall (b : Bool), convert.from.bool (Bool.negate b) = ! convert.from.bool b.
+Theorem negation : forall (b : Bool), convert.from.bool (Bool.not b) = ! convert.from.bool b.
 Proof.
   intros b.
   match b with | true | false end; quod idem est.
@@ -361,7 +361,7 @@ Proof.
 Qed.
 
 (* Kleene3.Law.testing.truth.negation *)
-Theorem negation : forall (v : Kleene3), test.true (! v) = Bool.negate (test.not.false v).
+Theorem negation : forall (v : Kleene3), test.true (! v) = Bool.not (test.not.false v).
 Proof.
   intros v.
   match &v with | true | unknown | false end; quod idem est.
@@ -387,7 +387,7 @@ Proof.
 Qed.
 
 (* Kleene3.Law.testing.falsity.negation *)
-Theorem negation : forall (v : Kleene3), test.not.false (! v) = Bool.negate (test.true v).
+Theorem negation : forall (v : Kleene3), test.not.false (! v) = Bool.not (test.true v).
 Proof.
   intros v.
   match &v with | true | unknown | false end; quod idem est.

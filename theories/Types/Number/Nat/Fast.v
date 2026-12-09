@@ -151,13 +151,13 @@ Module with'. (* Nat.Fast.add.with' *)
 Fixpoint carry (carried : Bool) (a : Fast) (b : Fast) : Fast :=
   match a, b with
   | Unity, Unity     => append.bit carried Unity
-  | Unity, b' :: 0   => append.bit (Bool.negate carried) (add.bit carried b')
+  | Unity, b' :: 0   => append.bit (Bool.not carried) (add.bit carried b')
   | Unity, b' :: 1   => append.bit carried (increment b')
-  | a' :: 0, Unity   => append.bit (Bool.negate carried) (add.bit carried a')
+  | a' :: 0, Unity   => append.bit (Bool.not carried) (add.bit carried a')
   | a' :: 0, b' :: 0 => append.bit carried (carry false a' b')
-  | a' :: 0, b' :: 1 => append.bit (Bool.negate carried) (carry carried a' b')
+  | a' :: 0, b' :: 1 => append.bit (Bool.not carried) (carry carried a' b')
   | a' :: 1, Unity   => append.bit carried (increment a')
-  | a' :: 1, b' :: 0 => append.bit (Bool.negate carried) (carry carried a' b')
+  | a' :: 1, b' :: 0 => append.bit (Bool.not carried) (carry carried a' b')
   | a' :: 1, b' :: 1 => append.bit carried (carry true a' b')
   end.
 
@@ -283,15 +283,15 @@ Fixpoint borrow (borrowed : Bool) (a : Fast) (b : Fast) : Difference :=
       end
   | Unity, _ :: 0    => Difference.Less
   | Unity, _ :: 1    => Difference.Less
-  | a' :: 0, Unity   => Difference.append.bit (Bool.negate borrowed) (borrow false a' Unity)
+  | a' :: 0, Unity   => Difference.append.bit (Bool.not borrowed) (borrow false a' Unity)
   | a' :: 0, b' :: 0 => Difference.append.bit borrowed (borrow borrowed a' b')
-  | a' :: 0, b' :: 1 => Difference.append.bit (Bool.negate borrowed) (borrow true a' b')
+  | a' :: 0, b' :: 1 => Difference.append.bit (Bool.not borrowed) (borrow true a' b')
   | a' :: 1, Unity   =>
       match borrowed with
       | true  => Difference.append.bit true (borrow false a' Unity)
       | false => Difference.Greater (a' :: 0)
       end
-  | a' :: 1, b' :: 0 => Difference.append.bit (Bool.negate borrowed) (borrow false a' b')
+  | a' :: 1, b' :: 0 => Difference.append.bit (Bool.not borrowed) (borrow false a' b')
   | a' :: 1, b' :: 1 => Difference.append.bit borrowed (borrow borrowed a' b')
   end.
 

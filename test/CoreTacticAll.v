@@ -1176,7 +1176,7 @@ Proof.
 Qed.
 
 Example core_tactic_all_delivers_ex_quodlibet_on_what_computes_to_a_clash
-  : forall (A : Prop), Bool.negate Bool.true = Bool.true -> A.
+  : forall (A : Prop), Bool.not Bool.true = Bool.true -> A.
 Proof.
   intros A e.
   ex &e quodlibet.
@@ -1669,15 +1669,15 @@ Proof.
 Qed.
 
 Example core_tactic_all_delivers_match_with_an_equation
-  : forall (b : Bool), Bool.negate b = Bool.negate b.
+  : forall (b : Bool), Bool.not b = Bool.not b.
 Proof.
   intro b.
-  match (Bool.negate &b) with | | end |- e.
+  match (Bool.not &b) with | | end |- e.
   - lazy_match! Constr.type &e with
-    | Bool.negate b = Bool.true => quod idem est
+    | Bool.not b = Bool.true => quod idem est
     end.
   - lazy_match! Constr.type &e with
-    | Bool.negate b = Bool.false => quod idem est
+    | Bool.not b = Bool.false => quod idem est
     end.
 Qed.
 

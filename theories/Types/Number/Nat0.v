@@ -1706,7 +1706,7 @@ Definition prime := fun (n : Nat0) .
   | 0                                   => false
   | + Nat.One                           => false
   | + (Nat.Successor Nat.One)           => true
-  | + (Nat.Successor (Nat.Successor d)) => Bool.negate (trial n d)
+  | + (Nat.Successor (Nat.Successor d)) => Bool.not (trial n d)
   end.
 
 (* Nat0.test.composite *)
@@ -6439,7 +6439,7 @@ Theorem commutativity
 Proof.
   let proof facto
     := bitwise_commutativity Bool.and false bitwise_and_left bitwise_and_right
-        Bool.Law.conjunction.commutativity.
+        Bool.Law.AND.commutativity.
   ipso facto.
 Qed.
 
@@ -6450,7 +6450,7 @@ Theorem associativity
 Proof.
   let proof facto
     := bitwise_associativity Bool.and false bitwise_and_left bitwise_and_right
-        Bool.Law.conjunction.associativity.
+        Bool.Law.AND.associativity.
   ipso facto.
 Qed.
 
@@ -6459,7 +6459,7 @@ Theorem idempotence
   : forall (n : Nat0), n && n = n.
 Proof.
   let proof facto
-    := bitwise_idempotence Bool.and false bitwise_and_left Bool.Law.conjunction.idempotence.
+    := bitwise_idempotence Bool.and false bitwise_and_left Bool.Law.AND.idempotence.
   ipso facto.
 Qed.
 
@@ -6723,7 +6723,7 @@ Theorem commutativity
 Proof.
   let proof facto
     := bitwise_commutativity Bool.or true bitwise_or_left bitwise_or_right
-        Bool.Law.disjunction.commutativity.
+        Bool.Law.OR.commutativity.
   ipso facto.
 Qed.
 
@@ -6734,7 +6734,7 @@ Theorem associativity
 Proof.
   let proof facto
     := bitwise_associativity Bool.or true bitwise_or_left bitwise_or_right
-        Bool.Law.disjunction.associativity.
+        Bool.Law.OR.associativity.
   ipso facto.
 Qed.
 
@@ -6742,7 +6742,7 @@ Qed.
 Theorem idempotence
   : forall (n : Nat0), n || n = n.
 Proof.
-  let proof facto := bitwise_idempotence Bool.or true bitwise_or_left Bool.Law.disjunction.idempotence.
+  let proof facto := bitwise_idempotence Bool.or true bitwise_or_left Bool.Law.OR.idempotence.
   ipso facto.
 Qed.
 
@@ -6767,7 +6767,7 @@ Theorem commutativity
 Proof.
   let proof facto
     := bitwise_commutativity Bool.xor true bitwise_xor_left bitwise_xor_right
-        Bool.Law.sejunction.commutativity.
+        Bool.Law.XOR.commutativity.
   ipso facto.
 Qed.
 
@@ -6778,7 +6778,7 @@ Theorem associativity
 Proof.
   let proof facto
     := bitwise_associativity Bool.xor true bitwise_xor_left bitwise_xor_right
-        Bool.Law.sejunction.associativity.
+        Bool.Law.XOR.associativity.
   ipso facto.
 Qed.
 
@@ -6787,12 +6787,12 @@ Theorem irreflexivity
   : forall (n : Nat0), n ^^ n = 0.
 Proof.
   let proof facto
-    := bitwise_nilpotence Bool.xor true bitwise_xor_left Bool.Law.sejunction.irreflexivity.
+    := bitwise_nilpotence Bool.xor true bitwise_xor_left Bool.Law.XOR.irreflexivity.
   ipso facto.
 Qed.
 
 (* [Group.inverse] for [^^], whose inverse is the identity: both of its sides
- * are [irreflexivity], as in [Bool.Law.sejunction.inverse].
+ * are [irreflexivity], as in [Bool.Law.XOR.inverse].
  *)
 (* Nat0.Law.sejunction.inverse *)
 Theorem inverse

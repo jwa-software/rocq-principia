@@ -478,7 +478,7 @@ Qed.
 (* Kleene3.Weak.Law.conversion.implication *)
 Theorem implication
   : forall (b1 : Bool) (b2 : Bool),
-      Kleene3.convert.from.bool (Bool.or (Bool.negate b1) b2)
+      Kleene3.convert.from.bool (Bool.or (Bool.not b1) b2)
       = implies (Kleene3.convert.from.bool b1) (Kleene3.convert.from.bool b2).
 Proof.
   intros b1 b2.

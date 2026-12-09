@@ -191,7 +191,7 @@ Local Definition unvisited
   := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (g : Directed K) (s : Menge.Sorted K) .
   Nat0.Fast.convert.into.nat0
-    (List.count (fun (v : K) . Bool.negate (Menge.Sorted.test.member v s)) (vertices g)).
+    (List.count (fun (v : K) . Bool.not (Menge.Sorted.test.member v s)) (vertices g)).
 
 (* What every step of the search lowers. *)
 (* Graph.Directed.measure *)
@@ -447,8 +447,8 @@ Proof.
   }
   lemma kept
     : forall (v : &K),
-        Bool.negate (Menge.Sorted.test.member v (Menge.Sorted.insert &x &s)) = true ->
-        Bool.negate (Menge.Sorted.test.member v &s) = true.
+        Bool.not (Menge.Sorted.test.member v (Menge.Sorted.insert &x &s)) = true ->
+        Bool.not (Menge.Sorted.test.member v &s) = true.
   {
     intros v h.
     match (Bool.Law.dichotomy (Menge.Sorted.test.member &v &s)) with | t | f end.
@@ -480,12 +480,12 @@ Proof.
     - let proof inside
         : &x \in vertices &g
         := modus aequans (Map.Sorted.Law.keys.membership &x &g), &t.
-      lemma px : Bool.negate (Menge.Sorted.test.member &x &s) = true.
+      lemma px : Bool.not (Menge.Sorted.test.member &x &s) = true.
       {
         leibniz &e in |- *.
         quod idem est.
       }
-      lemma px' : Bool.negate (Menge.Sorted.test.member &x (Menge.Sorted.insert &x &s)) = false.
+      lemma px' : Bool.not (Menge.Sorted.test.member &x (Menge.Sorted.insert &x &s)) = false.
       {
         leibniz
           (modus aequans (Menge.Sorted.Law.insertion.membership &x &x &s), ((refl &x) \disj _))
@@ -494,8 +494,8 @@ Proof.
       }
       let proof fewer
         := &strictly
-            (fun (v : &K) . Bool.negate (Menge.Sorted.test.member v &s))
-            (fun (v : &K) . Bool.negate (Menge.Sorted.test.member v (Menge.Sorted.insert &x &s)))
+            (fun (v : &K) . Bool.not (Menge.Sorted.test.member v &s))
+            (fun (v : &K) . Bool.not (Menge.Sorted.test.member v (Menge.Sorted.insert &x &s)))
             (vertices &g) &x &kept &inside &px &px'.
       let proof within
         : (Nat0.Fast.convert.into.nat0
@@ -530,8 +530,8 @@ Proof.
       leibniz &none in |- *.
       let proof fewer
         := &monotone
-            (fun (v : &K) . Bool.negate (Menge.Sorted.test.member v &s))
-            (fun (v : &K) . Bool.negate (Menge.Sorted.test.member v (Menge.Sorted.insert &x &s)))
+            (fun (v : &K) . Bool.not (Menge.Sorted.test.member v &s))
+            (fun (v : &K) . Bool.not (Menge.Sorted.test.member v (Menge.Sorted.insert &x &s)))
             (vertices &g) &kept.
       ipso (&weak _ _ _ _ &fewer).
   }
@@ -664,7 +664,7 @@ Local Fixpoint source {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : O
  *)
 Local Definition others
   := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (s : K) (l : List K) .
-  List.filter (fun (v : K) . Bool.negate (Comparable.equal_to v s)) l.
+  List.filter (fun (v : K) . Bool.not (Comparable.equal_to v s)) l.
 
 (* The empty list where [l] is empty, [None] otherwise. *)
 (* Graph.Directed.finish *)
@@ -1214,7 +1214,7 @@ Local Definition Closed
 Local Definition unreached
   := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (g : Directed K)
       (T : Map.Sorted K (List K)) .
-  List.filter (fun (v : K) . Bool.negate (Map.Sorted.test.member v T)) (vertices g).
+  List.filter (fun (v : K) . Bool.not (Map.Sorted.test.member v T)) (vertices g).
 
 (* Every successor is a vertex: the operations keep it, but a map written by
  * hand need not have it.
@@ -2004,7 +2004,7 @@ Proof.
     - intro a.
       simpl List.fold.left in |- *.
       let proof step := &IH (&a \and &p &w).
-      let proof split := Bool.Law.conjunction.truth.specification &a (&p &w).
+      let proof split := Bool.Law.AND.truth.specification &a (&p &w).
       divide et impera.
       + intro h.
         modus aequans &step, &h |- d.
@@ -2050,7 +2050,7 @@ Proof.
   }
   simpl test.equivalent in |- *.
   let proof both
-    := Bool.Law.conjunction.truth.specification
+    := Bool.Law.AND.truth.specification
         (List.equal_to (Comparable.equal_to) (vertices &g1) (vertices &g2))
         (List.fold.left
           (fun (b : Bool) (u : &K) .
@@ -2810,13 +2810,13 @@ Proof.
   simpl others in |- *.
   let proof f
     := List.Law.filtering.specification
-        (fun (w : &K) . Bool.negate (Comparable.equal_to w &s)) &v &l.
+        (fun (w : &K) . Bool.not (Comparable.equal_to w &s)) &v &l.
   divide et impera.
   - intro h.
     modus aequans &f, &h |- d.
     match &d with | inside kept end.
     let proof kept'
-      : Bool.negate (Comparable.equal_to &v &s) = true
+      : Bool.not (Comparable.equal_to &v &s) = true
       := &kept.
     divide et impera.
     + ipso &inside.
@@ -2829,7 +2829,7 @@ Proof.
     {
       ipso (modus aequans (Comparable.Law.equality.refutation &v &s), &other).
     }
-    lemma kept : Bool.negate (Comparable.equal_to &v &s) = true.
+    lemma kept : Bool.not (Comparable.equal_to &v &s) = true.
     {
       leibniz &q in |- *.
       quod idem est.
@@ -2923,7 +2923,7 @@ Proof.
     match (Comparable.equal_to &x &s) with | true | false end |- q.
     + ipso
         (arranging.bounding.filtering
-          (fun (v : &K) . Bool.negate (Comparable.equal_to v &s)) (&y :: &l')%list &fuel
+          (fun (v : &K) . Bool.not (Comparable.equal_to v &s)) (&y :: &l')%list &fuel
           &b).
     + match &c with | same | later end.
       * let proof other := modus aequans (Comparable.Law.equality.refutation &x &s), &q.
@@ -4715,10 +4715,10 @@ Proof.
     match &rest'' with | fw nw end.
     lemma sub
       : forall (x : &K),
-          Bool.negate
+          Bool.not
             (Map.Sorted.test.member x (\pi_2 (admit &g (candidates &g &F) List.Nil &T)))
           = true ->
-          Bool.negate (Map.Sorted.test.member x &T) = true.
+          Bool.not (Map.Sorted.test.member x &T) = true.
     {
       intros x h'.
       match (Bool.Law.dichotomy (Map.Sorted.test.member x &T)) with | t | f end.
@@ -4731,13 +4731,13 @@ Proof.
     {
       ipso (modus aequans (vertices.membership &w &g), &cw).
     }
-    lemma qw : Bool.negate (Map.Sorted.test.member &w &T) = true.
+    lemma qw : Bool.not (Map.Sorted.test.member &w &T) = true.
     {
       leibniz &nw in |- *.
       quod idem est.
     }
     lemma q'w
-      : Bool.negate
+      : Bool.not
           (Map.Sorted.test.member &w (\pi_2 (admit &g (candidates &g &F) List.Nil &T)))
         = false.
     {
@@ -4749,9 +4749,9 @@ Proof.
       quod idem est.
     }
     ipso
-      (layering.bounding.shrinking (fun (x : &K) . Bool.negate (Map.Sorted.test.member x &T))
+      (layering.bounding.shrinking (fun (x : &K) . Bool.not (Map.Sorted.test.member x &T))
         (fun (x : &K) .
-          Bool.negate
+          Bool.not
             (Map.Sorted.test.member x (\pi_2 (admit &g (candidates &g &F) List.Nil &T))))
         (vertices &g) &w &n &sub &inw &qw &q'w &b).
 Qed.
@@ -4861,7 +4861,7 @@ Proof.
             {
               simpl unreached in |- *.
               lemma kept
-                : Bool.negate
+                : Bool.not
                     (Map.Sorted.test.member &y
                       (\pi_2 (admit &g (candidates &g (&q0 :: &F')%list) List.Nil &T)))
                   = true.
@@ -4873,7 +4873,7 @@ Proof.
                 (modus aequans
                   (List.Law.filtering.specification
                     (fun (x : &K) .
-                      Bool.negate
+                      Bool.not
                         (Map.Sorted.test.member x
                           (\pi_2
                             (admit &g (candidates &g (&q0 :: &F')%list) List.Nil &T))))
@@ -5065,7 +5065,7 @@ Proof.
         ipso
           (arranging.bounding.filtering
             (fun (x : &K) .
-              Bool.negate
+              Bool.not
                 (Map.Sorted.test.member x
                   (Map.Sorted.insert &u (&u :: [])%list Map.Sorted.empty)))
             (vertices &g) (Nat0.Positive &p) &start).

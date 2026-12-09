@@ -1586,7 +1586,7 @@ Theorem splitting
       sum plus zero m
       = plus (sum plus zero (scale times (fun (k : K) . Support.iverson zero one (p k)) m))
           (sum plus zero
-            (scale times (fun (k : K) . Support.iverson zero one (Bool.negate (p k))) m)).
+            (scale times (fun (k : K) . Support.iverson zero one (Bool.not (p k))) m)).
 Proof.
   intros K E lt O A plus zero times one S p m.
   lemma point
@@ -1594,18 +1594,18 @@ Proof.
         (q \in Map.Sorted.convert.into.list &m)%list ->
         \pi_2 q
         = &plus (&times (Support.iverson &zero &one (&p (\pi_1 q))) (\pi_2 q))
-            (&times (Support.iverson &zero &one (Bool.negate (&p (\pi_1 q))))
+            (&times (Support.iverson &zero &one (Bool.not (&p (\pi_1 q))))
               (\pi_2 q)).
   {
     intros q _.
     match (&p (\pi_1 q)) with | | end.
-    - simpl Support.iverson, Bool.negate in |- *.
+    - simpl Support.iverson, Bool.not in |- *.
       match (Monoid.identity (op := &times) (\pi_2 q)) with | o _ end.
       match (Annihilative.annihilativity (\pi_2 q)) with | z _ end.
       leibniz &o, &z in |- *.
       match (Monoid.identity (op := &plus) (\pi_2 q)) with | _ r end.
       ipso &r.
-    - simpl Support.iverson, Bool.negate in |- *.
+    - simpl Support.iverson, Bool.not in |- *.
       match (Monoid.identity (op := &times) (\pi_2 q)) with | o _ end.
       match (Annihilative.annihilativity (\pi_2 q)) with | z _ end.
       leibniz &o, &z in |- *.
@@ -1615,7 +1615,7 @@ Proof.
   leibniz
     (sum.scaling (plus := &plus) &times (fun (k : &K) . Support.iverson &zero &one (&p k)) &m),
     (sum.scaling (plus := &plus) &times
-      (fun (k : &K) . Support.iverson &zero &one (Bool.negate (&p k))) &m)
+      (fun (k : &K) . Support.iverson &zero &one (Bool.not (&p k))) &m)
     in |- *.
   let proof facto
     := Identity.transitivity
@@ -1624,14 +1624,14 @@ Proof.
           (List.Law.summation.extensionality &plus &zero \pi_2
             (fun (q : Product &K &A) .
               &plus (&times (Support.iverson &zero &one (&p (\pi_1 q))) (\pi_2 q))
-                (&times (Support.iverson &zero &one (Bool.negate (&p (\pi_1 q))))
+                (&times (Support.iverson &zero &one (Bool.not (&p (\pi_1 q))))
                   (\pi_2 q)))
             (Map.Sorted.convert.into.list &m) &point)
           (List.Law.summation.additivity
             (fun (q : Product &K &A) .
               &times (Support.iverson &zero &one (&p (\pi_1 q))) (\pi_2 q))
             (fun (q : Product &K &A) .
-              &times (Support.iverson &zero &one (Bool.negate (&p (\pi_1 q))))
+              &times (Support.iverson &zero &one (Bool.not (&p (\pi_1 q))))
                 (\pi_2 q))
             (Map.Sorted.convert.into.list &m))).
   ipso facto.

@@ -199,7 +199,7 @@ Proof.
     match &a with | k1 v1 end.
     match &b with | k2 v2 end.
     simpl equal_to, key, value in &e.
-    modus aequans (Bool.Law.conjunction.truth.specification _ _), &e |- s.
+    modus aequans (Bool.Law.AND.truth.specification _ _), &e |- s.
     match &s with | ek ev end.
     leibniz
       (modus aequans (Comparable.reflection &k1 &k2), &ek),

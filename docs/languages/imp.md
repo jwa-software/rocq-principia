@@ -250,12 +250,12 @@ Qed.
 Lemma finish
   : forall (m : Integer) (n : Integer) (s : Imp.State),
       (s Z + s X * s Y = m * n)%z
-      -> Bool.negate (Comparable.equal_to (s X) 0%z) = false
+      -> Bool.not (Comparable.equal_to (s X) 0%z) = false
       -> s Z = (m * n)%z.
 Proof.
   intros m n s h f.
-  let proof g := congru Bool.negate, &f.
-  leibniz (Bool.Law.negation.involution (Comparable.equal_to (&s X) 0%z)) in &g.
+  let proof g := congru Bool.not, &f.
+  leibniz (Bool.Law.NOT.involution (Comparable.equal_to (&s X) 0%z)) in &g.
   let proof x0 := modus aequans (Ordered.Law.comparison.equality.reflection (&s X) 0%z), &g.
   leibniz &x0, (Integer.Law.multiplication.left.annihilation (&s Y)),
     (Integer.Law.addition.right.identity (&s Z)) in &h.

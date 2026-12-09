@@ -131,7 +131,7 @@ A message that does not start with the name of a rule is Rocq's.
 | <code>symm in &#124;- *.</code> | The goal is `Nat.LessThan n m` | `symm: the goal is not an equation` |
 | `symm in &z.` | `z` is not in the context | `symm: z is not in the context` |
 | <code>symm &amp;e &#124;- e.</code> | `e : m = n` is in the context | `symm: e is already in the context` |
-| <code>congru Bool.negate, &amp;e &#124;- f.</code> | `e : m = n`, with `m, n : Nat`. `Bool.negate` takes a `Bool` | `congru: Bool.negate has type (Bool -> Bool), which does not take the sides of (m = n)` |
+| <code>congru Bool.not, &amp;e &#124;- f.</code> | `e : m = n`, with `m, n : Nat`. `Bool.not` takes a `Bool` | `congru: Bool.not has type (Bool -> Bool), which does not take the sides of (m = n)` |
 | <code>congru &amp;e, Nat.Successor &#124;- f.</code> | The function and the equation are exchanged | `congru: Nat.Successor proves (Nat -> Nat), which is not an equation` |
 | <code>congru Nat.Successor, &amp;l &#124;- f.</code> | `l : Nat.LessThan m n` | `congru: l proves (Nat.LessThan m n), which is not an equation` |
 | <code>refl &amp;n &#124;- f.</code> | `f` is in the context | `refl: f is already in the context` |
@@ -167,4 +167,4 @@ The headers of [`REFL.v`](../../theories/Core/Tactic/REFL.v), [`SYMM.v`](../../t
 
 ---
 
-*Last revision: 2026-12-06*
+*Last revision: 2026-12-09*

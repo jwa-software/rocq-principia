@@ -248,14 +248,12 @@ Delimit Scope principia_imp_pointer_scope with imp_pointer.
   that boolean row what [~] is to this one, below all of it. *)
 Reserved Notation "x -> y"
   (at level 99, right associativity, y at level 200).
-(* [->] between two propositions, spelled by the name of its connective, by its
- * start, and as a word.
+(* [->] between two propositions, spelled by the name of its connective and by
+ * its start.
  *)
 Reserved Notation "x \Conditional y"
   (at level 99, right associativity, y at level 200).
 Reserved Notation "x \cond y"
-  (at level 99, right associativity, y at level 200).
-Reserved Notation "x \implies y"
   (at level 99, right associativity, y at level 200).
 Reserved Notation "x = y"
   (at level 70, no associativity).
@@ -321,6 +319,14 @@ Reserved Notation "x \or y"
   (at level 50, left associativity).
 Reserved Notation "x \nor y"
   (at level 50, left associativity).
+(* The two implications of [Bool] stand below [\or] and above [=], as [-/>] and
+ * [->] stand below [\/] for propositions: [a \and b \implies c = true] is
+ * [((a \and b) \implies c) = true].
+ *)
+Reserved Notation "x \nimplies y"
+  (at level 56, no associativity).
+Reserved Notation "x \implies y"
+  (at level 58, right associativity).
 (* [~] is reserved below [=] for propositions, so the bit complement takes a
  * token of its own at the level of [!].
  *)

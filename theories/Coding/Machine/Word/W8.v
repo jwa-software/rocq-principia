@@ -287,7 +287,7 @@ Theorem equality
           (convert.into.bytes Endian.Big x) (convert.into.bytes Endian.Big y).
 Proof.
   intros x y.
-  match (Bool.Law.conjunction.identity (Byte.equal_to &x &y)) with | _ right end.
+  match (Bool.Law.AND.identity (Byte.equal_to &x &y)) with | _ right end.
   ipso &right.
 Qed.
 

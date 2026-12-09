@@ -176,8 +176,8 @@ Module test. (* Ascii.test *)
 (* [Ascii -> Bool] *)
 Definition digit := fun (c : Ascii) .
   Bool.and
-    (Bool.negate (less_than c (convert.from.byte 0x30%byte)))
-    (Bool.negate (less_than (convert.from.byte 0x39%byte) c)).
+    (Bool.not (less_than c (convert.from.byte 0x30%byte)))
+    (Bool.not (less_than (convert.from.byte 0x39%byte) c)).
 
 (* The letters of the English alphabet, [A] to [Z] in either case; other
  * alphabets have letters of their own.
@@ -189,16 +189,16 @@ Module en. (* Ascii.test.en *)
 (* [Ascii -> Bool] *)
 Definition upper := fun (c : Ascii) .
   Bool.and
-    (Bool.negate (less_than c (convert.from.byte 0x41%byte)))
-    (Bool.negate (less_than (convert.from.byte 0x5a%byte) c)).
+    (Bool.not (less_than c (convert.from.byte 0x41%byte)))
+    (Bool.not (less_than (convert.from.byte 0x5a%byte) c)).
 
 (* The lower case letters [a] to [z], codes 0x61 to 0x7a. *)
 (* Ascii.test.en.lower *)
 (* [Ascii -> Bool] *)
 Definition lower := fun (c : Ascii) .
   Bool.and
-    (Bool.negate (less_than c (convert.from.byte 0x61%byte)))
-    (Bool.negate (less_than (convert.from.byte 0x7a%byte) c)).
+    (Bool.not (less_than c (convert.from.byte 0x61%byte)))
+    (Bool.not (less_than (convert.from.byte 0x7a%byte) c)).
 
 (* The ASCII letters of either case; a Latin-1 letter is none of them. *)
 (* Ascii.test.en.letter *)
@@ -216,8 +216,8 @@ Definition whitespace := fun (c : Ascii) .
   Bool.or
     (equal_to c (convert.from.byte 0x20%byte))
     (Bool.and
-      (Bool.negate (less_than c (convert.from.byte 0x09%byte)))
-      (Bool.negate (less_than (convert.from.byte 0x0d%byte) c))).
+      (Bool.not (less_than c (convert.from.byte 0x09%byte)))
+      (Bool.not (less_than (convert.from.byte 0x0d%byte) c))).
 
 End test. (* Ascii.test *)
 
@@ -641,7 +641,7 @@ Proof.
   intros c h.
   let proof x := classification.exclusion &c.
   leibniz &h in &x.
-  match (Bool.Law.conjunction.identity (test.en.lower &c)) with | l _ end.
+  match (Bool.Law.AND.identity (test.en.lower &c)) with | l _ end.
   leibniz &l in &x.
   leibniz (casing.en.upper.absorption &c) in |- *.
   ipso (casing.en.upper.invariance &c &x).
@@ -707,7 +707,7 @@ Proof.
   intros c h.
   let proof x := classification.exclusion &c.
   leibniz &h in &x.
-  match (Bool.Law.conjunction.identity (test.en.upper &c)) with | _ r end.
+  match (Bool.Law.AND.identity (test.en.upper &c)) with | _ r end.
   leibniz &r in &x.
   leibniz (casing.en.lower.absorption &c) in |- *.
   ipso (casing.en.lower.invariance &c &x).

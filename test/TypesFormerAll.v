@@ -19,7 +19,7 @@ Example types_former_all_delivers_assert
   := I.
 
 Example types_former_all_computes_option_map
-  : Option.map Bool.negate (Some true) = Some false
+  : Option.map Bool.not (Some true) = Some false
   := Identity.reflexivity _.
 
 Example types_former_all_computes_product_first
@@ -90,7 +90,7 @@ Example types_former_all_delivers_coproduct
   := (true \coproduct _).
 
 Example types_former_all_computes_result_bind
-  : Result.bind (@Ok Bool Bool true) (fun (b : Bool) . Ok (Bool.negate b))
+  : Result.bind (@Ok Bool Bool true) (fun (b : Bool) . Ok (Bool.not b))
     = Ok false
   := Identity.reflexivity _.
 
@@ -100,7 +100,7 @@ Example types_former_all_computes_sigma_witness
 
 Example types_former_all_delivers_option_functor
   : Option Bool
-  := Functor.map Bool.negate (Some true).
+  := Functor.map Bool.not (Some true).
 
 Example types_former_all_delivers_option_comparable
   : Bool
@@ -117,13 +117,13 @@ Example types_former_all_computes_extended_match
 
 Example types_former_all_delivers_extended_functor
   : Extended Bool
-  := Functor.map Bool.negate (Finite true).
+  := Functor.map Bool.not (Finite true).
 
 Example types_former_all_delivers_extended_comparable
   : Bool
   := Comparable.equal_to (Finite true) +inf.
 
 Example types_former_all_computes_result_match
-  : (fun (r : Result Bool Bool) . match r with | Ok b => b | Error b => Bool.negate b end) (Error true)
+  : (fun (r : Result Bool Bool) . match r with | Ok b => b | Error b => Bool.not b end) (Error true)
     = false
   := Identity.reflexivity _.

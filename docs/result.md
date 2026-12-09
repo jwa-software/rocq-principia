@@ -22,8 +22,8 @@ From Principia Require Import Types.All.
 Definition good : Result Bool Nat0 := Ok true.
 Definition bad : Result Bool Nat0 := Error 3%n0.
 
-Compute Result.map Bool.negate good.                (* Ok false *)
-Compute Result.map Bool.negate bad.                 (* Error 3%n0 *)
+Compute Result.map Bool.not good.                (* Ok false *)
+Compute Result.map Bool.not bad.                 (* Error 3%n0 *)
 Compute Result.map.error (Nat0.add 1%n0) bad.       (* Error 4%n0 *)
 Compute Result.unwrap.or false bad.                 (* false *)
 Compute Result.test.ok good.                        (* true *)
@@ -60,4 +60,4 @@ The laws of each operation stand in `theories/Types/Former/Result.v`, in the mod
 
 ---
 
-*Last revision: 2026-12-08*
+*Last revision: 2026-12-09*

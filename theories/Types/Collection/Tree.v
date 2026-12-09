@@ -778,9 +778,9 @@ Proof.
     + intros u e.
       match &u with | | l2 a2 r2 end; try? [quod est absurdum].
       simpl in &e.
-      modus aequans (Bool.Law.conjunction.truth.specification _ _), &e |- s1.
+      modus aequans (Bool.Law.AND.truth.specification _ _), &e |- s1.
       match &s1 with | el rest end.
-      modus aequans (Bool.Law.conjunction.truth.specification _ _), &rest |- s2.
+      modus aequans (Bool.Law.AND.truth.specification _ _), &rest |- s2.
       match &s2 with | ea er end.
       let proof ra
         : Comparable.equal_to &a &a2 = true <-> &a = &a2
@@ -798,12 +798,12 @@ Proof.
     let proof ta := modus aequans &ra, (Identity.reflexivity &a).
     let proof right_part := &ta \conj &IHr.
     modus aequans
-      (Bool.Law.conjunction.truth.specification
+      (Bool.Law.AND.truth.specification
         (Comparable.equal_to &a &a) (equal_to Comparable.equal_to &r &r)),
       &right_part |- right_test.
     let proof both_parts := &IHl \conj &right_test.
     modus aequans
-      (Bool.Law.conjunction.truth.specification
+      (Bool.Law.AND.truth.specification
         (equal_to Comparable.equal_to &l &l)
         (Bool.and (Comparable.equal_to &a &a) (equal_to Comparable.equal_to &r &r))),
       &both_parts |- whole.

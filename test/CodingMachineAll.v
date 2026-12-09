@@ -3214,7 +3214,7 @@ Example coding_machine_all_delivers_f32_negation_involution
   := F32.Law.negation.involution.
 
 Example coding_machine_all_delivers_f32_negation_sign
-  : forall (x : F32), F32.test.sign.minus (F32.negate x) = Bool.negate (F32.test.sign.minus x)
+  : forall (x : F32), F32.test.sign.minus (F32.negate x) = Bool.not (F32.test.sign.minus x)
   := F32.Law.negation.sign.
 
 Example coding_machine_all_computes_f32_round_ties_even_tie

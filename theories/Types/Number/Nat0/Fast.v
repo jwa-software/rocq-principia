@@ -681,7 +681,7 @@ Definition prime := fun (n : Fast) .
   match n with
   | 0                => false
   | + Nat.Fast.Unity => false
-  | + p              => Bool.negate (trial n (+ 10%nat_fast) p)
+  | + p              => Bool.not (trial n (+ 10%nat_fast) p)
   end.
 
 End test. (* Nat0.Fast.test *)
@@ -2781,7 +2781,7 @@ Proof.
   match &n with | | p end; try? [quod idem est].
   lemma decision
     : (Nat0.Positive Nat.One < convert.into.nat0 (+ &p))%n0 ->
-      Bool.negate (trial (+ &p) (+ 10%nat_fast) &p)
+      Bool.not (trial (+ &p) (+ 10%nat_fast) &p)
       = Nat0.test.prime (convert.into.nat0 (+ &p)).
   {
     intro above.
@@ -2874,7 +2874,7 @@ Proof.
           ex &hit quodlibet.
       }
       modus aequans (Nat0.Law.primality.reflection _), &prime |- e.
-      lemma truth : Bool.negate false = true.
+      lemma truth : Bool.not false = true.
       {
         quod idem est.
       }
@@ -2887,7 +2887,7 @@ Proof.
   -
     lemma unfolding
       : test.prime (+ (&p' :: 0)%nat_fast)
-        = Bool.negate (trial (+ (&p' :: 0)%nat_fast) (+ 10%nat_fast) (&p' :: 0)%nat_fast).
+        = Bool.not (trial (+ (&p' :: 0)%nat_fast) (+ 10%nat_fast) (&p' :: 0)%nat_fast).
     {
       quod idem est.
     }
@@ -2903,7 +2903,7 @@ Proof.
   -
     lemma unfolding
       : test.prime (+ (&p' :: 1)%nat_fast)
-        = Bool.negate (trial (+ (&p' :: 1)%nat_fast) (+ 10%nat_fast) (&p' :: 1)%nat_fast).
+        = Bool.not (trial (+ (&p' :: 1)%nat_fast) (+ 10%nat_fast) (&p' :: 1)%nat_fast).
     {
       quod idem est.
     }
@@ -4071,7 +4071,7 @@ Proof.
 Qed.
 
 (* [Group.inverse] for [^^], whose inverse is the identity: both of its sides
- * are [n ^^ n = 0], as in [Bool.Law.sejunction.inverse].
+ * are [n ^^ n = 0], as in [Bool.Law.XOR.inverse].
  *)
 (* Nat0.Fast.Law.sejunction.inverse *)
 Theorem inverse

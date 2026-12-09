@@ -4642,7 +4642,7 @@ Proof.
         \and Ordered.less_than &payload (10 ^ F.width.significand.trailing)%nat_fast)
         = true
       := modus aequans (Assert.Law.specification (Representation.test.bounds.payload &payload)), &a.
-    modus aequans (Bool.Law.conjunction.truth.specification _ _), &t |- parts.
+    modus aequans (Bool.Law.AND.truth.specification _ _), &t |- parts.
     match &parts with | positive small end.
     let proof below
       := modus aequans
@@ -4700,11 +4700,11 @@ Proof.
       }
       let proof t := &n.
       simpl Representation.test.bounds.normal in &t.
-      modus aequans (Bool.Law.conjunction.truth.specification _ _), &t |- t1.
+      modus aequans (Bool.Law.AND.truth.specification _ _), &t |- t1.
       match &t1 with | t2 upper end.
-      modus aequans (Bool.Law.conjunction.truth.specification _ _), &t2 |- t3.
+      modus aequans (Bool.Law.AND.truth.specification _ _), &t2 |- t3.
       match &t3 with | t4 lower end.
-      modus aequans (Bool.Law.conjunction.truth.specification _ _), &t4 |- t5.
+      modus aequans (Bool.Law.AND.truth.specification _ _), &t4 |- t5.
       match &t5 with | wide narrow end.
       leibniz (biasing.minimum &e) in &lower.
       leibniz (biasing.maximum &e) in &upper.
@@ -4859,9 +4859,9 @@ Proof.
         : Representation.test.bounds.subnormal &m &e = true
         := &either.
       simpl Representation.test.bounds.subnormal in &t.
-      modus aequans (Bool.Law.conjunction.truth.specification _ _), &t |- t1.
+      modus aequans (Bool.Law.AND.truth.specification _ _), &t |- t1.
       match &t1 with | t2 same end.
-      modus aequans (Bool.Law.conjunction.truth.specification _ _), &t2 |- t3.
+      modus aequans (Bool.Law.AND.truth.specification _ _), &t2 |- t3.
       match &t3 with | positive small end.
       let proof exponent
         := modus aequans
@@ -8399,7 +8399,7 @@ Proof.
 Qed.
 
 (* IEEE754.Model.Law.negation.sign *)
-Theorem sign : forall (x : T), test.sign.minus (negate x) = Bool.negate (test.sign.minus x).
+Theorem sign : forall (x : T), test.sign.minus (negate x) = Bool.not (test.sign.minus x).
 Proof.
   intro x.
   simpl test.sign.minus in |- *.
@@ -8968,7 +8968,7 @@ Proof.
     + ipso (addition.nan &m &x (negate &y) (_ \disj (&ny \disj _))).
     + match &both with | ix rest' end.
       match &rest' with | iy same end.
-      lemma contrary : forall (b : Bool), ~ (b = Bool.negate b).
+      lemma contrary : forall (b : Bool), ~ (b = Bool.not b).
       {
         intro b.
         simpl (~ _) in |- *.
@@ -11631,7 +11631,7 @@ Proof.
       = Nat0.Fast.Positive (F.bias :: 1)%nat_fast
     := &ei.
   match &classified with | ni zi end.
-  match (Bool.Law.conjunction.annihilativity (test.zero &x)) with | za zb end.
+  match (Bool.Law.AND.annihilativity (test.zero &x)) with | za zb end.
   simpl numeric.compare in |- *.
   leibniz &h, &ni in |- *.
   simpl Bool.or in |- *.
@@ -11725,7 +11725,7 @@ Proof.
       = Nat0.Fast.Positive (F.bias :: 1)%nat_fast
     := &ei.
   match &classified with | ni zi end.
-  match (Bool.Law.conjunction.annihilativity (test.zero &x)) with | za zb end.
+  match (Bool.Law.AND.annihilativity (test.zero &x)) with | za zb end.
   simpl numeric.compare in |- *.
   leibniz &ni, &h in |- *.
   simpl Bool.or in |- *.

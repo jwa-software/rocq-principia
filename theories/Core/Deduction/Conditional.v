@@ -11,7 +11,7 @@ From Principia Require Import Tactic.All.
 Notation "A -> B" := (forall (_ : A), B)
   : principia_type_scope.
 
-(* [A -> B] spelled by name, by the start of the name and as a word. Each side
+(* [A -> B] spelled by name and by the start of the name. Each side
  * is read as a proposition, so a type that is not one, such as a [Type] or
  * [Nat], is refused; what is built is the plain [A -> B].
  *)
@@ -25,15 +25,6 @@ Notation "A \Conditional B"
   (only parsing)
   : principia_type_scope.
 Notation "A \cond B"
-    := (ltac2:(Control.refine (fun () =>
-                (fun (x : constr) (y : constr) => constr:(forall (_ : $x), $y))
-                  (Constr.Pretype.pretype Constr.Pretype.Flags.constr_flags
-                    (Constr.Pretype.expected_oftype constr:(Prop)) preterm:($preterm:A))
-                  (Constr.Pretype.pretype Constr.Pretype.Flags.constr_flags
-                    (Constr.Pretype.expected_oftype constr:(Prop)) preterm:($preterm:B)))))
-  (only parsing)
-  : principia_type_scope.
-Notation "A \implies B"
     := (ltac2:(Control.refine (fun () =>
                 (fun (x : constr) (y : constr) => constr:(forall (_ : $x), $y))
                   (Constr.Pretype.pretype Constr.Pretype.Flags.constr_flags

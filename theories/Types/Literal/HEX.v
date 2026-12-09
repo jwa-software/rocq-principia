@@ -740,7 +740,7 @@ Proof.
   - intro e.
     match &f1 with | s1 d1 | s1 d1 x1 end; match &f2 with | s2 d2 | s2 d2 x2 end;
       simpl in &e.
-    + modus aequans (Bool.Law.conjunction.truth.specification _ _), &e |- c.
+    + modus aequans (Bool.Law.AND.truth.specification _ _), &e |- c.
       match &c with | es ed end.
       leibniz
         (modus aequans (Signed.Law.equality.reflection &s1 &s2), &es),
@@ -749,9 +749,9 @@ Proof.
       quod idem est.
     + ex &e quodlibet.
     + ex &e quodlibet.
-    + modus aequans (Bool.Law.conjunction.truth.specification _ _), &e |- c.
+    + modus aequans (Bool.Law.AND.truth.specification _ _), &e |- c.
       match &c with | es rest end.
-      modus aequans (Bool.Law.conjunction.truth.specification _ _), &rest |- c'.
+      modus aequans (Bool.Law.AND.truth.specification _ _), &rest |- c'.
       match &c' with | ed ex end.
       leibniz
         (modus aequans (Signed.Law.equality.reflection &s1 &s2), &es),
