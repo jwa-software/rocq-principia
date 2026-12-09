@@ -683,6 +683,32 @@ Qed.
 
 End building. (* Tree.Canonical.Law.building *)
 
+Module conversion. (* Tree.Canonical.Law.conversion *)
+
+(* Tree.Canonical.Law.conversion.order *)
+Theorem order
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (t : Canonical A),
+      Tree.Bst.Ordered lt (convert.into.tree t).
+Proof.
+  intros A E lt O t.
+  match &t : Canonical with | introduction u p end.
+  simpl test.canonical in &p.
+  modus aequans (Assert.Law.conjunction _ _), &p |- parts.
+  match &parts with | o _ end.
+  ipso (modus aequans (Tree.Bst.Law.order.reflection &u), &o).
+Qed.
+
+(* Tree.Canonical.Law.conversion.sortedness *)
+Theorem sortedness
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (t : Canonical A),
+      List.Sorted (\less_than) (convert.into.list t).
+Proof.
+  intros A E lt O t.
+  ipso (Tree.Bst.Law.order.sortedness (convert.into.tree &t) (conversion.order &t)).
+Qed.
+
+End conversion. (* Tree.Canonical.Law.conversion *)
+
 (* Tree.Canonical.Law.extensionality *)
 Theorem extensionality
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}

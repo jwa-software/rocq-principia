@@ -400,6 +400,34 @@ Proof.
     ex &t quodlibet.
 Qed.
 
+(* Ordered.Law.order.strict.transitivity *)
+Theorem transitivity
+  : forall {A : Type}
+      {E : Comparable A}
+      {lt : A -> A -> Prop}
+      {O : Ordered lt}
+      (l : A) (m : A) (n : A),
+    Ordered.less_than l m = true -> Ordered.less_than m n = true -> Ordered.less_than l n = true.
+Proof.
+  intros A E lt O l m n lm mn.
+  let proof lm' := modus aequans (Ordered.reflection &l &m), &lm.
+  let proof mn' := modus aequans (Ordered.reflection &m &n), &mn.
+  ipso (modus aequans (Ordered.reflection &l &n), (Ordered.transitivity &l &m &n &lm' &mn')).
+Qed.
+
+(* Ordered.Law.order.strict.irreflexivity *)
+Theorem irreflexivity
+  : forall {A : Type}
+      {E : Comparable A}
+      {lt : A -> A -> Prop}
+      {O : Ordered lt}
+      (n : A),
+    Ordered.less_than n n = false.
+Proof.
+  intros A E lt O n.
+  ipso (modus aequans (order.strict.refutation &n &n), (Closure.Reflexive.Law.reflexivity &n)).
+Qed.
+
 End strict. (* Ordered.Law.order.strict *)
 
 (* Ordered.Law.order.reflection *)
@@ -464,6 +492,53 @@ Proof.
   intros A E lt O m n.
   simpl greater_than_or_equal_to in |- *.
   quod idem est.
+Qed.
+
+(* Ordered.Law.order.transitivity *)
+Theorem transitivity
+  : forall {A : Type}
+      {E : Comparable A}
+      {lt : A -> A -> Prop}
+      {O : Ordered lt}
+      (l : A) (m : A) (n : A),
+    less_than_or_equal_to l m = true -> less_than_or_equal_to m n = true
+    -> less_than_or_equal_to l n = true.
+Proof.
+  intros A E lt O l m n lm mn.
+  modus aequans (order.reflection &l &m), &lm |- lm'.
+  modus aequans (order.reflection &m &n), &mn |- mn'.
+  lemma facto : Closure.Reflexive &lt &l &n.
+  {
+    simpl Closure.Reflexive in &lm', &mn' |- *.
+    match &lm' with | e | below end.
+    - leibniz &e in |- *.
+      ipso &mn'.
+    - match &mn' with | e | above end.
+      + leibniz <- &e in |- *.
+        disj _, &below.
+      + disj _, (Ordered.transitivity &l &m &n &below &above).
+  }
+  ipso (modus aequans (order.reflection &l &n), &facto).
+Qed.
+
+(* Ordered.Law.order.totality *)
+Theorem totality
+  : forall {A : Type}
+      {E : Comparable A}
+      {lt : A -> A -> Prop}
+      {O : Ordered lt}
+      (m : A) (n : A),
+    less_than_or_equal_to m n = true \/ less_than_or_equal_to n m = true.
+Proof.
+  intros A E lt O m n.
+  match (Ordered.trichotomy &m &n) with | below | rest end.
+  - let proof h := Closure.Reflexive.Law.inclusion &m &n &below.
+    disj (modus aequans (order.reflection &m &n), &h), _.
+  - match &rest with | e | above end.
+    + leibniz &e in |- *.
+      disj (modus aequans (order.reflection &n &n), (Closure.Reflexive.Law.reflexivity &n)), _.
+    + let proof h := Closure.Reflexive.Law.inclusion &n &m &above.
+      disj _, (modus aequans (order.reflection &n &m), &h).
 Qed.
 
 End order. (* Ordered.Law.order *)
