@@ -415,28 +415,12 @@ Reserved Notation "'trans' H1 , H2"
 Reserved Notation "'congru' F , H"
   (at level 10, F at next level, H at next level).
 
-(* The introduction of each junction written as a term, at the same level.
- * Their meanings belong beside each connective in [Core.Deduction], and the
- * tactics of the same names to [Core.Tactic.Join]. [_] marks the side of a
- * disjunction that comes from the expected type.
- *)
-Reserved Notation "'conjoin' A , B"
-  (at level 10, A at next level, B at next level).
-#[warnings="-closed-notation-not-level-0"]
-Reserved Notation "'disjoin' A , '_'"
-  (at level 10, A at next level).
-Reserved Notation "'disjoin' '_' , B"
-  (at level 10, B at next level).
-Reserved Notation "'sejoin' A , B"
-  (at level 10, A at next level, B at next level).
-Reserved Notation "'abjoin' A , B"
-  (at level 10, A at next level, B at next level).
-
 (* The introduction of each junction written between its two proofs, at the
  * level of the junction's symbol, so that a proof groups as its type does:
  * [a \conj b \conj c] proves [A /\ B /\ C]. The meanings belong beside each
- * connective in [Core.Deduction]. [_] marks the side of a disjunction that
- * comes from the expected type.
+ * connective in [Core.Deduction], and the tactics [conj], [disj], [sej] and
+ * [abj] to [Core.Tactic.Join]. [_] marks the side of a disjunction that comes
+ * from the expected type.
  *)
 Reserved Notation "a \conj b"
   (at level 80, right associativity).

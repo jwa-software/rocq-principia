@@ -2069,51 +2069,7 @@ Proof.
   ipso &p.
 Qed.
 
-Example core_tactic_all_delivers_conjoin_turnstile
-  : forall (A : Prop) (B : Prop), A -> B -> A /\ B.
-Proof.
-  intros A B a b.
-  let proof c := &a \conj &b.
-  ipso &c.
-Qed.
-
-Example core_tactic_all_delivers_disjoin
-  : forall (A : Prop) (B : Prop), A -> A \/ B.
-Proof.
-  intros A B a.
-  disj &a, _.
-Qed.
-
-Example core_tactic_all_delivers_disjoin_right
-  : forall (A : Prop) (B : Prop), B -> A \/ B.
-Proof.
-  intros A B b.
-  disj _, &b.
-Qed.
-
-Example core_tactic_all_delivers_sejoin
-  : forall (A : Prop) (B : Prop), A -> ~ B -> A _\/_ B.
-Proof.
-  intros A B a nb.
-  sej &a, &nb.
-Qed.
-
-Example core_tactic_all_delivers_sejoin_right
-  : forall (A : Prop) (B : Prop), ~ A -> B -> A _\/_ B.
-Proof.
-  intros A B na b.
-  sej &na, &b.
-Qed.
-
-Example core_tactic_all_delivers_sejoin_turnstile
-  : forall (A : Prop) (B : Prop), A -> ~ B -> A _\/_ B.
-Proof.
-  intros A B a nb.
-  let proof s := &a \sej &nb.
-  ipso &s.
-Qed.
-
-Example core_tactic_all_delivers_sejoin_refusing
+Example core_tactic_all_delivers_sejunction_term_refusing
   : forall (A : Prop) (B : Prop), A -> B -> A.
 Proof.
   intros A B a b.
@@ -2121,21 +2077,6 @@ Proof.
           na \sej b"
     let proof s := &a \sej &b.
   ipso &a.
-Qed.
-
-Example core_tactic_all_delivers_abjoin
-  : forall (A : Prop) (B : Prop), A -> ~ B -> A -/> B.
-Proof.
-  intros A B a nb.
-  abj &a, &nb.
-Qed.
-
-Example core_tactic_all_delivers_abjoin_turnstile
-  : forall (A : Prop) (B : Prop), A -> ~ B -> A -/> B.
-Proof.
-  intros A B a nb.
-  let proof s := &a \abj &nb.
-  ipso &s.
 Qed.
 
 Example core_tactic_all_delivers_conj

@@ -106,16 +106,15 @@ Example run
         /\ t Y = 7%z
   := Exists.introduction _
        (Exists.introduction _
-         (conjoin
-           (Imp.Pointer.Execution.sequence _ _ _ _ _ _ _
+         ((Imp.Pointer.Execution.sequence _ _ _ _ _ _ _
              (Imp.Pointer.Execution.allocation
                X [Imp.Arithmetic.Number 7%z]%list_plus (fun (n : Nat0) . 0%z)
-               Memory.Heap.empty 5%z (fun (a : Integer) . disjoin (Identity.reflexivity _), _))
+               Memory.Heap.empty 5%z (fun (a : Integer) . (Identity.reflexivity _) \disj _))
              (Imp.Pointer.Execution.lookup
                Y (Imp.Arithmetic.Location X)
                (Assignment.McCarthy.store (fun (n : Nat0) . 0%z) [X := 5%z]%assignment)
                (Memory.Heap.union Memory.Heap.empty (Memory.Heap.block 5%z [7%z]%list_plus))
-               7%z (Identity.reflexivity _))),
+               7%z (Identity.reflexivity _))) \conj
            (Identity.reflexivity _))).
 ```
 
@@ -247,4 +246,4 @@ The loop keeps two lists apart: the list at `i`, not yet reversed, and the list 
 
 ---
 
-*Last revision: 2026-12-08*
+*Last revision: 2026-12-09*

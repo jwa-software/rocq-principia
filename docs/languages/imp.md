@@ -136,9 +136,8 @@ Example run
       Imp.Execution imp<{ #X := 1 ; #Y := #X + 1 }> (fun (n : Nat0) . 0%z) t
       /\ t Y = 2%z
   := Exists.introduction _
-       (conjoin
-         (Imp.Execution.sequence _ _ _ _ _
-           (Imp.Execution.assignment _ _ _) (Imp.Execution.assignment _ _ _)),
+       ((Imp.Execution.sequence _ _ _ _ _
+           (Imp.Execution.assignment _ _ _) (Imp.Execution.assignment _ _ _)) \conj
          (Identity.reflexivity _)).
 ```
 
@@ -378,11 +377,10 @@ Proof.
   let post := fun (s : Imp.State) . s Z = (&m * &n)%z.
   let proof conditions
     : Imp.Hoare.Annotated.Conditions (annotated &m &n) &post
-    := conjoin I,
-         (conjoin
-           (fun (s : Imp.State) h .
-             match h with Conjunction.introduction a _ => round &m &n s a end),
-           (conjoin (conjoin I, I),
+    := I \conj
+         ((fun (s : Imp.State) h .
+             match h with Conjunction.introduction a _ => round &m &n s a end) \conj
+           ((I \conj I) \conj
              (fun (s : Imp.State) h .
                match h with Conjunction.introduction a b => finish &m &n s a b end))).
   let proof facto

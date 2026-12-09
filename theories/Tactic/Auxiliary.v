@@ -334,12 +334,6 @@ Ltac2 must_be_new (who : string) (p : Std.intro_pattern) :=
   | _ => ()
   end.
 
-Ltac2 join (who : string) (a : preterm) (b : preterm) (built : unit -> constr)
-  (p : Std.intro_pattern) :=
-  Control.enter (fun () =>
-    (Local.check_preterms who [a; b];
-      Std.specialize (built (), Std.NoBindings) (Some p))).
-
 (* The two sides of the goal, a junction [<head> A B] once the head of the goal
  * is computed, so that a definition standing for a junction is one; any other
  * goal is refused, naming <noun>.

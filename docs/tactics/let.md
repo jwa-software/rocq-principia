@@ -115,7 +115,7 @@ Proof.
 | Line | Effect |
 |:---|:---|
 | `let proof c := Nat.Law.addition.commutativity &m &n.` | Adds `c : Nat.add m n = Nat.add n m`. |
-| `let proof h : A \/ B := disjoin &a, _.` | States what `h` proves. Rocq fills the `_` from it. |
+| `let proof h : A \/ B := &a \disj _.` | States what `h` proves. Rocq fills the `_` from it. |
 | `let proof [a b] := &h.` | With `h : A /\ B`, adds `a : A` and `b : B`. |
 | `let proof h := f &h.` | `h` exists. The new `h` replaces it. |
 | `let proof d := &d.` | `d := Nat.add m m : Nat` becomes `d : Nat`: its value is removed. |
@@ -159,4 +159,4 @@ The headers of [`theories/Tactic/LET.v`](../../theories/Tactic/LET.v) and [`theo
 
 ---
 
-*Last revision: 2026-12-08*
+*Last revision: 2026-12-09*

@@ -26,9 +26,6 @@ Notation "A /\ B" := (Conjunction A B)
 Notation "A \Conjunction B" := (Conjunction A B) (only parsing)
   : principia_type_scope.
 
-(* [conjoin a, b] : [A /\ B], from [a : A] and [b : B]. *)
-Notation "'conjoin' a , b" := (Conjunction.introduction a b) (only parsing).
-
 (* [a \conj b] : [A /\ B], from [a : A] and [b : B]. *)
 Notation "a \conj b" := (Conjunction.introduction a b)
   : principia_type_scope.
@@ -82,7 +79,7 @@ Proof.
   - intro f.
     intro a.
     intro b.
-    ipso (f (conjoin a, b)).
+    ipso (f (a \conj b)).
   - intro f.
     intro h.
     match h with | a b end.
@@ -149,7 +146,7 @@ End Conjunction. (* Conjunction *)
 
 Abbreviation Conjunction := Conjunction.T.
 
-(* Makes [/\] and [conjoin], declared in [Module Conjunction], usable in
+(* Makes [/\] and [\conj], declared in [Module Conjunction], usable in
  * every file that imports this one.
  *)
 Export (notations) Conjunction.

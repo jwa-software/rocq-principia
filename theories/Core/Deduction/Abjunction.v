@@ -26,9 +26,6 @@ Abbreviation Abjunction := T.
 Notation "A -/> B" := (Abjunction A B)
   : principia_type_scope.
 
-(* [abjoin a, nb] : [A -/> B], from [a : A] and [nb : ~ B]. *)
-Notation "'abjoin' a , nb" := (Abjunction.introduction a nb) (only parsing).
-
 (* [A -/> B] spelled by name. *)
 Notation "A \Abjunction B" := (Abjunction A B) (only parsing)
   : principia_type_scope.
@@ -72,7 +69,7 @@ Proof.
     simpl (~ _) in h |- *.
     intro a.
     intro nb.
-    ipso (h (abjoin a, nb)).
+    ipso (h (a \abj nb)).
   - simpl (~ _) in |- *.
     intro f.
     intro h.
@@ -117,7 +114,7 @@ End Abjunction. (* Abjunction *)
 
 Abbreviation Abjunction := Abjunction.T.
 
-(* Makes [-/>] and [abjoin], declared in [Module Abjunction], usable in
+(* Makes [-/>] and [\abj], declared in [Module Abjunction], usable in
  * every file that imports this one.
  *)
 Export (notations) Abjunction.
