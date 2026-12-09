@@ -43,7 +43,9 @@ End Law. (* Hasher.Polynomial.Ring.Law *)
 
 End Ring. (* Hasher.Polynomial.Ring *)
 
-(* The bit hasher and the octet hasher over a [Ring]. *)
+(* The hasher over a [Ring] that takes one step of Horner's rule for each
+ * bit; [Hasher.Polynomial.Octet.Model] takes one for each octet.
+ *)
 Module Model (R : Ring). (* Hasher.Polynomial.Model *)
 
 (* The state of the polynomial hasher: the value so far of the polynomial
@@ -132,119 +134,6 @@ Qed.
 End squeezing. (* Hasher.Polynomial.Model.Law.squeezing *)
 
 End Law. (* Hasher.Polynomial.Model.Law *)
-
-Module Octet. (* Hasher.Polynomial.Model.Octet *)
-
-(* The state of the octet hasher: the value so far of the polynomial whose
- * coefficients are the octets read, eight bits each, and the bits read since
- * the last octet, after a leading [1] that tells how many there are.
- *)
-(* Hasher.Polynomial.Model.Octet.T *)
-Inductive T : Type :=
-  | introduction : Nat0.Fast -> Nat0.Fast -> T.
-
-Module hasher. (* Hasher.Polynomial.Model.Octet.hasher *)
-
-(* The leading coefficient [1], and no bit read yet. *)
-(* Hasher.Polynomial.Model.Octet.hasher.initial *)
-(* [T] *)
-Definition initial := introduction 1%nat0_fast 1%nat0_fast.
-
-(* The bit is put after the bits read since the last octet. When they make
- * an octet, the leading [1] then standing at bit 8, the octet is one step of
- * Horner's rule, the octet taken by keeping eight bits and the remainder by
- * [R.reduce], and the bits start again from [1].
- *)
-(* Hasher.Polynomial.Model.Octet.hasher.absorb *)
-(* [Bool -> T -> T] *)
-Definition absorb := fun (b : Bool) (p : T) .
-  match p with
-  | introduction h buffer =>
-      match Nat0.Fast.test.bit (Nat0.Fast.append.bit b buffer) 1000%nat0_fast with
-      | true  =>
-          introduction
-            (R.reduce (h * radix + (Nat0.Fast.append.bit b buffer && 11111111))%nat0_fast)
-            1%nat0_fast
-      | false => introduction h (Nat0.Fast.append.bit b buffer)
-      end
-  end.
-
-(* The bits read since the last octet, with their leading [1], as one more
- * coefficient, so that bits short of an octet still count.
- *)
-(* Hasher.Polynomial.Model.Octet.hasher.squeeze *)
-(* [T -> Nat0.Fast] *)
-Definition squeeze := fun (p : T) .
-  match p with
-  | introduction h buffer => R.reduce (h * radix + buffer)%nat0_fast
-  end.
-
-End hasher. (* Hasher.Polynomial.Model.Octet.hasher *)
-
-Module Law. (* Hasher.Polynomial.Model.Octet.Law *)
-
-Module absorbing. (* Hasher.Polynomial.Model.Octet.Law.absorbing *)
-
-(* A completed octet is one step of Horner's rule. *)
-(* Hasher.Polynomial.Model.Octet.Law.absorbing.completion *)
-Theorem completion
-  : forall (b : Bool) (h : Nat0.Fast) (buffer : Nat0.Fast),
-      Nat0.Fast.test.bit (Nat0.Fast.append.bit b buffer) 1000%nat0_fast = true
-      -> hasher.absorb b (introduction h buffer)
-         = introduction
-             ((h * radix + (Nat0.Fast.append.bit b buffer %. 100000000%nat_fast)) %. modulus)%nat0_fast
-             1%nat0_fast.
-Proof.
-  intros b h buffer e.
-  let proof octet
-    : (Nat0.Fast.append.bit b buffer && 11111111
-       = Nat0.Fast.append.bit b buffer %. 100000000%nat_fast)%nat0_fast
-    := Nat0.Fast.Law.conjunction.remainder 1000%nat_fast 11111111%nat0_fast
-         (Nat0.Fast.append.bit b buffer) (Identity.reflexivity _).
-  let proof word
-    := R.Law.reduction.specification
-         (h * radix + (Nat0.Fast.append.bit b buffer %. 100000000%nat_fast))%nat0_fast.
-  simpl hasher.absorb in |- *.
-  leibniz &e, &octet, &word in |- *.
-  quod idem est.
-Qed.
-
-(* A bit short of an octet is only kept. *)
-(* Hasher.Polynomial.Model.Octet.Law.absorbing.accumulation *)
-Theorem accumulation
-  : forall (b : Bool) (h : Nat0.Fast) (buffer : Nat0.Fast),
-      Nat0.Fast.test.bit (Nat0.Fast.append.bit b buffer) 1000%nat0_fast = false
-      -> hasher.absorb b (introduction h buffer) = introduction h (Nat0.Fast.append.bit b buffer).
-Proof.
-  intros b h buffer e.
-  simpl hasher.absorb in |- *.
-  leibniz &e in |- *.
-  quod idem est.
-Qed.
-
-End absorbing. (* Hasher.Polynomial.Model.Octet.Law.absorbing *)
-
-Module squeezing. (* Hasher.Polynomial.Model.Octet.Law.squeezing *)
-
-(* Every code is below [modulus]. *)
-(* Hasher.Polynomial.Model.Octet.Law.squeezing.boundedness *)
-Theorem boundedness
-  : forall (p : T), (hasher.squeeze p < Nat0.Fast.Positive modulus)%nat0_fast.
-Proof.
-  intros p.
-  match &p with | h buffer end.
-  simpl hasher.squeeze in |- *.
-  leibniz (R.Law.reduction.specification (&h * radix + &buffer)%nat0_fast) in |- *.
-  ipso (Nat0.Fast.Law.division.remainder.boundedness (&h * radix + &buffer)%nat0_fast modulus).
-Qed.
-
-End squeezing. (* Hasher.Polynomial.Model.Octet.Law.squeezing *)
-
-End Law. (* Hasher.Polynomial.Model.Octet.Law *)
-
-End Octet. (* Hasher.Polynomial.Model.Octet *)
-
-Abbreviation Octet := Octet.T.
 
 End Model. (* Hasher.Polynomial.Model *)
 
@@ -344,9 +233,7 @@ End Law. (* Hasher.Polynomial.Prime.Law *)
 
 End Prime. (* Hasher.Polynomial.Prime *)
 
-(* The polynomial hasher and its octet hasher modulo the Mersenne prime
- * 2^61 - 1.
- *)
+(* The polynomial hasher modulo the Mersenne prime 2^61 - 1. *)
 Module Mersenne. (* Hasher.Polynomial.Mersenne *)
 
 Include Model Prime.
@@ -370,20 +257,8 @@ End Hasher. (* Hasher *)
    ; Hasher.absorb  := Hasher.Polynomial.hasher.absorb
    ; Hasher.squeeze := Hasher.Polynomial.hasher.squeeze |}.
 
-#[export] Instance Hasher_Polynomial_Octet_hasher
-  : Hasher Hasher.Polynomial.Octet Nat0.Fast :=
-  {| Hasher.initial := Hasher.Polynomial.Octet.hasher.initial
-   ; Hasher.absorb  := Hasher.Polynomial.Octet.hasher.absorb
-   ; Hasher.squeeze := Hasher.Polynomial.Octet.hasher.squeeze |}.
-
 #[export] Instance Hasher_Polynomial_Mersenne_hasher
   : Hasher Hasher.Polynomial.Mersenne Nat0.Fast :=
   {| Hasher.initial := Hasher.Polynomial.Mersenne.hasher.initial
    ; Hasher.absorb  := Hasher.Polynomial.Mersenne.hasher.absorb
    ; Hasher.squeeze := Hasher.Polynomial.Mersenne.hasher.squeeze |}.
-
-#[export] Instance Hasher_Polynomial_Mersenne_Octet_hasher
-  : Hasher Hasher.Polynomial.Mersenne.Octet Nat0.Fast :=
-  {| Hasher.initial := Hasher.Polynomial.Mersenne.Octet.hasher.initial
-   ; Hasher.absorb  := Hasher.Polynomial.Mersenne.Octet.hasher.absorb
-   ; Hasher.squeeze := Hasher.Polynomial.Mersenne.Octet.hasher.squeeze |}.

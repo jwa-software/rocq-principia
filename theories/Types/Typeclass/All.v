@@ -33,6 +33,7 @@ From Principia Require Export Types.Typeclass.Functor.
 From Principia Require Export Types.Typeclass.Hash.
 From Principia Require Export Types.Typeclass.Hasher.
 From Principia Require Export Types.Typeclass.Hasher.Polynomial.
+From Principia Require Export Types.Typeclass.Hasher.Polynomial.Octet.
 From Principia Require Export Types.Typeclass.Iterable.
 From Principia Require Export Types.Typeclass.Iterator.
 From Principia Require Export Types.Typeclass.Monad.
