@@ -1111,3 +1111,25 @@ Example coding_all_computes_json_convert_from_utf8_string_fast_of_a_trailing_com
   : Json.convert.from.utf8.string.fast "[1,]"%utf8
     = Error (Json.Error.UnexpectedCharacter \product 3%nat0_fast_decimal)
   := Identity.reflexivity _.
+
+Example coding_all_computes_u8_hash
+  : Hash.digest Hasher.Polynomial 65%u8 = Hash.digest Hasher.Polynomial 0x41%byte
+  := Identity.reflexivity _.
+
+Example coding_all_computes_u32_hash_octet
+  : Hash.digest Hasher.Polynomial.Octet 0x01020304%u32
+    = Hash.digest Hasher.Polynomial.Octet
+        ((0x01%byte \product 0x02%byte) \product (0x03%byte \product 0x04%byte))
+  := Identity.reflexivity _.
+
+Example coding_all_computes_utf8_string_hash
+  : Hash.digest Hasher.Polynomial "ab"%utf8
+    = Hash.digest Hasher.Polynomial (Utf8.String.convert.into.list "ab"%utf8)
+  := Identity.reflexivity _.
+
+Example coding_all_computes_json_hash
+  : Hash.digest Hasher.Polynomial (Json.Array (Json.Null :: [])%list)
+    = Hash.digest Hasher.Polynomial
+        ((true \product (false \product false))
+          \product ((false \product (false \product false)) :: [])%list)
+  := Identity.reflexivity _.

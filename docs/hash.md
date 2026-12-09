@@ -61,6 +61,20 @@ Each type reads itself by `X.hash.absorb`, and its instance of `Hash` refers to 
 | `List.Fixed` | as `List` reads its elements | `List/Fixed.v` |
 | `Tree.Binary` | `0` for a leaf; `1`, then the left subtree, the element and the right subtree | `Tree.v` |
 | `Tree.Avl` | as `Tree.Binary`, each node followed by its height | `Tree/Avl.v` |
+| `Bit`, `Endian` | one bit | `Machine/Bit.v`, `Machine/Endian.v` |
+| `Byte` | its eight bits, the most significant first | `Machine/Byte.v` |
+| `Word.W16` to `Word.W128` | its bytes, the most significant first | `Machine/Word/` |
+| `U8` to `U64`, `I8` to `I64` | the bits of its word | `Machine/Unsigned/`, `Machine/Signed/` |
+| `F32`, `F64` | its bits, as the `U32` or `U64` that holds them | `Machine/Float/IEEE754/` |
+| `Month`, `Weekday` | its place, as a `Nat.Fast` | `Calendar/Month.v`, `Calendar/Weekday.v` |
+| `Time`, `Time.Unix` | its nanoseconds, as a `Nat0.Fast` or a `Bin.Signed` | `Calendar/Time.v` |
+| `Date` | the year, the month, then the day | `Calendar/Gregorian/Date.v` |
+| `IsoWeekDate` | the `Date` it stands for | `Calendar/Gregorian/IsoWeekDate.v` |
+| `Ascii`, `Utf8` | its code, as a `U8` or a `U32` | `Text/Ascii.v`, `Text/Utf8.v` |
+| `Ascii.String`, `Utf8.String` | the list of its characters | `Text/Ascii.v`, `Text/Utf8.v` |
+| `Json` | three bits for the constructor, then its contents; an array as a list of values, an object as a list of pairs | `Serialization/Json.v` |
+
+A type whose values all have the same number of bits, such as `Byte` or `U32`, needs no bit to say where a value ends, so it is read without one. Read alone by `Hasher.Polynomial.Octet`, each of its bytes is then one step of Horner's rule.
 
 `Bool` is read in `Hash.v`, beside the class, as `Bool_comparable` stands in `Comparable.v`: `Hasher.v` reads bits, so it comes after `Bool`.
 
