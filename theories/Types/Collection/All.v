@@ -50,4 +50,5 @@ From Principia Require Export Types.Collection.Range.
 From Principia Require Export Types.Collection.Tree.
 From Principia Require Export Types.Collection.Tree.Avl.
 From Principia Require Export Types.Collection.Tree.Bst.
+From Principia Require Export Types.Collection.Tree.Canonical.
 From Principia Require Export Types.Collection.Tree.Heap.
