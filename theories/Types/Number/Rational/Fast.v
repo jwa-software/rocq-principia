@@ -1209,4 +1209,4 @@ Instance Rational_Fast_ring
   {| Ring.abelian_group  := Rational_Fast_add_abelian_group
    ; Ring.monoid         := Rational_Fast_mul_monoid
    ; Ring.distributivity :=
-      Rational.Fast.Law.multiplication.distributivity.over.addition |}.
+      {| Distributive.distributivity := Rational.Fast.Law.multiplication.distributivity.over.addition |} |}.

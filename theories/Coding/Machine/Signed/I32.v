@@ -326,4 +326,4 @@ Instance I32_ring
   : Ring I32.add I32.Zero I32.negate I32.mul I32.One :=
   {| Ring.abelian_group := I32_add_abelian_group
    ; Ring.monoid := I32_mul_monoid
-   ; Ring.distributivity := I32.Law.multiplication.distributivity.over.addition |}.
+   ; Ring.distributivity := {| Distributive.distributivity := I32.Law.multiplication.distributivity.over.addition |} |}.

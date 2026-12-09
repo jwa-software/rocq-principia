@@ -1233,4 +1233,4 @@ Instance W64_ring
       Word.W64.and (Word.W64.flip Word.W64.Zero) :=
   {| Ring.abelian_group := W64_xor_abelian_group
    ; Ring.monoid := W64_and_monoid
-   ; Ring.distributivity := Word.W64.Law.conjunction.distributivity.over.sejunction |}.
+   ; Ring.distributivity := {| Distributive.distributivity := Word.W64.Law.conjunction.distributivity.over.sejunction |} |}.

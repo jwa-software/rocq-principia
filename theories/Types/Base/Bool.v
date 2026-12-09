@@ -578,7 +578,7 @@ Instance Bool_ring
   : Ring Bool.xor false (fun (b : Bool) . b) Bool.and true :=
   {| Ring.abelian_group  := Bool_xor_abelian_group
    ; Ring.monoid         := Bool_and_monoid
-   ; Ring.distributivity := Bool.Law.conjunction.distributivity.over.sejunction |}.
+   ; Ring.distributivity := {| Distributive.distributivity := Bool.Law.conjunction.distributivity.over.sejunction |} |}.
 
 (* The sum is [or] here, where [Bool_ring] takes [xor]: the two share the
  * product [and].
@@ -589,7 +589,7 @@ Instance Bool_or_and_semiring
       {| Monoid.Abelian.monoid      := Bool_or_monoid
        ; Monoid.Abelian.commutative := Bool_or_commutative |}
    ; Semi.Ring.monoid         := Bool_and_monoid
-   ; Semi.Ring.distributivity := Bool.Law.conjunction.distributivity.over.disjunction
+   ; Semi.Ring.distributivity := {| Distributive.distributivity := Bool.Law.conjunction.distributivity.over.disjunction |}
    ; Semi.Ring.annihilation   := Bool.Law.conjunction.annihilation |}.
 
 Instance Bool_or_and_conical_semiring

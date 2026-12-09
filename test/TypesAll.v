@@ -680,7 +680,7 @@ Example types_all_delivers_bool_or_and_semiring
   : forall (b1 : Bool) (b2 : Bool) (b3 : Bool),
       Bool.and b1 (Bool.or b2 b3) = Bool.or (Bool.and b1 b2) (Bool.and b1 b3)
       /\ Bool.and (Bool.or b2 b3) b1 = Bool.or (Bool.and b2 b1) (Bool.and b3 b1)
-  := Semi.Ring.distributivity.
+  := Distributive.distributivity.
 
 Example types_all_delivers_nat0_conical_semiring
   : forall (m : Nat0) (n : Nat0),
@@ -734,7 +734,7 @@ Example types_all_delivers_nat0_tropical_semiring
       /\ Tropical.Semi.Ring.mul Nat0.add (Tropical.Semi.Ring.add Ordered.min y z) x
           = Tropical.Semi.Ring.add Ordered.min
               (Tropical.Semi.Ring.mul Nat0.add y x) (Tropical.Semi.Ring.mul Nat0.add z x)
-  := Semi.Ring.distributivity.
+  := Distributive.distributivity.
 
 Example types_all_delivers_nat0_tropical_idempotent_semiring
   : forall (x : Tropical.Semi.Ring Nat0), Tropical.Semi.Ring.add Ordered.min x x = x
@@ -1163,7 +1163,7 @@ Example types_all_delivers_ring
   : forall (x : Integer) (y : Integer) (z : Integer),
       Integer.mul x (Integer.add y z) = Integer.add (Integer.mul x y) (Integer.mul x z)
       /\ Integer.mul (Integer.add y z) x = Integer.add (Integer.mul y x) (Integer.mul z x)
-  := Ring.distributivity.
+  := Distributive.distributivity.
 
 Example types_all_delivers_rational_fast_ordered
   : forall (x : Rational.Fast) (y : Rational.Fast),
@@ -1204,7 +1204,7 @@ Example types_all_delivers_rational_fast_ring
       = Rational.Fast.add (Rational.Fast.mul x y) (Rational.Fast.mul x z)
       /\ Rational.Fast.mul (Rational.Fast.add y z) x
           = Rational.Fast.add (Rational.Fast.mul y x) (Rational.Fast.mul z x)
-  := Ring.distributivity.
+  := Distributive.distributivity.
 
 Example types_all_delivers_semiring_from_ring
   : forall (x : Integer),
@@ -1221,7 +1221,7 @@ Example types_all_delivers_boolean_ring
   : forall (b1 : Bool) (b2 : Bool) (b3 : Bool),
       Bool.and b1 (Bool.xor b2 b3) = Bool.xor (Bool.and b1 b2) (Bool.and b1 b3)
       /\ Bool.and (Bool.xor b2 b3) b1 = Bool.xor (Bool.and b2 b1) (Bool.and b3 b1)
-  := Ring.distributivity.
+  := Distributive.distributivity.
 
 Example types_all_delivers_mul_cancellative
   : forall (x : Nat) (y : Nat) (z : Nat),

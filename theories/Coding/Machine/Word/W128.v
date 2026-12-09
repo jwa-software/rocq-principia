@@ -1669,4 +1669,4 @@ Instance W128_ring
       Word.W128.and (Word.W128.flip Word.W128.Zero) :=
   {| Ring.abelian_group := W128_xor_abelian_group
    ; Ring.monoid := W128_and_monoid
-   ; Ring.distributivity := Word.W128.Law.conjunction.distributivity.over.sejunction |}.
+   ; Ring.distributivity := {| Distributive.distributivity := Word.W128.Law.conjunction.distributivity.over.sejunction |} |}.

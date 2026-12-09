@@ -917,4 +917,4 @@ Instance W16_ring
       Word.W16.and (Word.W16.flip Word.W16.Zero) :=
   {| Ring.abelian_group := W16_xor_abelian_group
    ; Ring.monoid := W16_and_monoid
-   ; Ring.distributivity := Word.W16.Law.conjunction.distributivity.over.sejunction |}.
+   ; Ring.distributivity := {| Distributive.distributivity := Word.W16.Law.conjunction.distributivity.over.sejunction |} |}.

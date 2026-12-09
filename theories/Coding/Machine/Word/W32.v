@@ -1027,4 +1027,4 @@ Instance W32_ring
       Word.W32.and (Word.W32.flip Word.W32.Zero) :=
   {| Ring.abelian_group := W32_xor_abelian_group
    ; Ring.monoid := W32_and_monoid
-   ; Ring.distributivity := Word.W32.Law.conjunction.distributivity.over.sejunction |}.
+   ; Ring.distributivity := {| Distributive.distributivity := Word.W32.Law.conjunction.distributivity.over.sejunction |} |}.

@@ -3565,4 +3565,4 @@ Instance Integer_ring
       Nat.One :=
   {| Ring.abelian_group  := Integer_add_abelian_group
    ; Ring.monoid         := Integer_mul_monoid
-   ; Ring.distributivity := Integer.Law.multiplication.distributivity.over.addition |}.
+   ; Ring.distributivity := {| Distributive.distributivity := Integer.Law.multiplication.distributivity.over.addition |} |}.

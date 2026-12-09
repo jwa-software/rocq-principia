@@ -4495,7 +4495,7 @@ Instance Nat0_Fast_semiring
       Nat.Fast.Unity :=
   {| Semi.Ring.abelian_monoid := Nat0_Fast_add_abelian_monoid
    ; Semi.Ring.monoid         := Nat0_Fast_mul_monoid
-   ; Semi.Ring.distributivity := Nat0.Fast.Law.multiplication.distributivity.over.addition
+   ; Semi.Ring.distributivity := {| Distributive.distributivity := Nat0.Fast.Law.multiplication.distributivity.over.addition |}
    ; Semi.Ring.annihilation   := Nat0.Fast.Law.multiplication.annihilation |}.
 
 Instance Nat0_Fast_conical_semiring

@@ -329,4 +329,4 @@ Instance I64_ring
   : Ring I64.add I64.Zero I64.negate I64.mul I64.One :=
   {| Ring.abelian_group := I64_add_abelian_group
    ; Ring.monoid := I64_mul_monoid
-   ; Ring.distributivity := I64.Law.multiplication.distributivity.over.addition |}.
+   ; Ring.distributivity := {| Distributive.distributivity := I64.Law.multiplication.distributivity.over.addition |} |}.

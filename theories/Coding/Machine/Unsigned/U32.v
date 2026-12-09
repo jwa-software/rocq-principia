@@ -273,4 +273,4 @@ Instance U32_ring
   : Ring U32.add U32.Zero U32.negate U32.mul U32.One :=
   {| Ring.abelian_group := U32_add_abelian_group
    ; Ring.monoid := U32_mul_monoid
-   ; Ring.distributivity := U32.Law.multiplication.distributivity.over.addition |}.
+   ; Ring.distributivity := {| Distributive.distributivity := U32.Law.multiplication.distributivity.over.addition |} |}.

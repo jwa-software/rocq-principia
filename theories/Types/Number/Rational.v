@@ -2528,4 +2528,4 @@ Instance Rational_ring
   {| Ring.abelian_group  := Rational_add_abelian_group
    ; Ring.monoid         := Rational_mul_monoid
    ; Ring.distributivity :=
-      Rational.Law.multiplication.distributivity.over.addition |}.
+      {| Distributive.distributivity := Rational.Law.multiplication.distributivity.over.addition |} |}.

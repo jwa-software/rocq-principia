@@ -1350,4 +1350,4 @@ Instance Bin_Signed_ring
       Nat.Fast.Unity :=
   {| Ring.abelian_group  := Bin_Signed_add_abelian_group
    ; Ring.monoid         := Bin_Signed_mul_monoid
-   ; Ring.distributivity := Bin.Signed.Law.multiplication.distributivity.over.addition |}.
+   ; Ring.distributivity := {| Distributive.distributivity := Bin.Signed.Law.multiplication.distributivity.over.addition |} |}.

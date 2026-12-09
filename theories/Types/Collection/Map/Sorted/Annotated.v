@@ -1717,7 +1717,7 @@ Proof.
     - let proof e := modus aequans (Comparable.reflection &u k), &c.
       simpl Support.iverson in |- *.
       leibniz &e in |- *.
-      match (Semi.Ring.distributivity (&f k) (annotation &zero k &acc) &w) with | d _ end.
+      match (Distributive.distributivity (&f k) (annotation &zero k &acc) &w) with | d _ end.
       ipso &d.
     - simpl Support.iverson in |- *.
       match (Monoid.identity (op := &plus) (&times (&f k) (annotation &zero k &acc))) with

@@ -5796,7 +5796,7 @@ Proof.
     ipso &r.
   - simpl in |- *.
     leibniz &IH in |- *.
-    match (Semi.Ring.distributivity &c (&g &x) (summation &plus &zero &g &l')) with | d _ end.
+    match (Distributive.distributivity &c (&g &x) (summation &plus &zero &g &l')) with | d _ end.
     ipso &d.
 Qed.
 
@@ -5813,7 +5813,7 @@ Proof.
     ipso &a.
   - simpl in |- *.
     leibniz &IH in |- *.
-    match (Semi.Ring.distributivity &c (&g &x) (summation &plus &zero &g &l')) with | _ d end.
+    match (Distributive.distributivity &c (&g &x) (summation &plus &zero &g &l')) with | _ d end.
     ipso &d.
 Qed.
 

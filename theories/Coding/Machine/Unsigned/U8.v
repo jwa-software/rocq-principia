@@ -273,4 +273,4 @@ Instance U8_ring
   : Ring U8.add U8.Zero U8.negate U8.mul U8.One :=
   {| Ring.abelian_group := U8_add_abelian_group
    ; Ring.monoid := U8_mul_monoid
-   ; Ring.distributivity := U8.Law.multiplication.distributivity.over.addition |}.
+   ; Ring.distributivity := {| Distributive.distributivity := U8.Law.multiplication.distributivity.over.addition |} |}.
