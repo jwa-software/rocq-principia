@@ -2188,11 +2188,10 @@ Instance Menge_Predicate_container
             Exists.introduction (P := fun (m : Menge.Predicate A) . Lattice.Infimum S m)
               (fun (a : A) . forall (s : Menge.Predicate A), S s -> Menge.Predicate.Contains a s)
               (fun (c : Menge.Predicate A) .
-                Biconditional.introduction
                   (fun (h : forall (a : A), Menge.Predicate.Contains a c
                           -> forall (s : Menge.Predicate A), S s -> Menge.Predicate.Contains a s)
                       (s : Menge.Predicate A) (e : S s) (a : A) (m : Menge.Predicate.Contains a c) .
-                    h a m s e)
+                    h a m s e) \iff
                   (fun (h : forall (s : Menge.Predicate A), S s -> Menge.Predicate.Included c s)
                       (a : A) (m : Menge.Predicate.Contains a c) (s : Menge.Predicate A) (e : S s) .
                     h s e a m))
@@ -2201,12 +2200,11 @@ Instance Menge_Predicate_container
             Exists.introduction (P := fun (m : Menge.Predicate A) . Lattice.Supremum S m)
               (fun (a : A) . forsome (s : Menge.Predicate A), S s /\ Menge.Predicate.Contains a s)
               (fun (c : Menge.Predicate A) .
-                Biconditional.introduction
                   (fun (h : forall (a : A),
                           (forsome (s : Menge.Predicate A), S s /\ Menge.Predicate.Contains a s)
                           -> Menge.Predicate.Contains a c)
                       (s : Menge.Predicate A) (e : S s) (a : A) (m : Menge.Predicate.Contains a s) .
-                    h a (Exists.introduction s (e \conj m)))
+                    h a (Exists.introduction s (e \conj m))) \iff
                   (fun (h : forall (s : Menge.Predicate A), S s -> Menge.Predicate.Included s c)
                       (a : A)
                       (m : forsome (s : Menge.Predicate A), S s /\ Menge.Predicate.Contains a s) .

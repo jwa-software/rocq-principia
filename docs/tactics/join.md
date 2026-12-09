@@ -9,7 +9,9 @@ A junction builds a statement with a connective from proofs about its two sides,
 
 `conj`, `disj`, `sej` and `abj` close a goal of each connective from the same proofs. They are tactics of this library: the tactic `conj` is not Rocq's constructor `conj`.
 
-The connectives themselves can also be written by name: `A \Conjunction B` is `A /\ B`, `A \Disjunction B` is `A \/ B`, `A \Sejunction B` is `A _\/_ B` and `A \Abjunction B` is `A -/> B`.
+The connectives themselves can also be written by name: `A \Conjunction B` is `A /\ B`, `A \Disjunction B` is `A \/ B`, `A \Sejunction B` is `A _\/_ B` and `A \Abjunction B` is `A -/> B`. So can the others: `\Negation A` is `~ A`, `A \Conditional B` is `A -> B` and `A \Biconditional B` is `A <-> B`.
+
+`<->` has an introduction of the same kind, written between its two directions: from `f : A -> B` and `g : B -> A`, `f \iff g` proves `A <-> B`. `->` and `~` have none, since their proofs are functions; instead they have words, `A \implies B` or `A \cond B` for `A -> B` and `\not A` for `~ A`. `\Conditional`, `\cond` and `\implies` read each side as a proposition, so `Nat \implies Nat` is refused, while `Nat -> Nat` is the type of functions.
 
 Back to [The tactic language](../tactic.md).
 
@@ -177,7 +179,7 @@ The four connectives have names that end in *-junction*, from the Latin *iungere
 | Sejunction, `A _\/_ B` | *se-*, "aside" | One side holds and the other side does not. Logic also calls it exclusive disjunction. | `\sej` | `sej` |
 | Abjunction, `A -/> B` | *ab-*, "away" | `A` holds and `B` does not. Logic also calls it material nonimplication. | `\abj` | `abj` |
 
-The backslash marks the term, as it does in `a \product b`; the connective spelled in full and capitalised, `A \Conjunction B`, is the statement, as `A \Product B` is the type.
+The backslash marks the term, as it does in `a \product b`; the connective spelled in full and capitalised, `A \Conjunction B`, is the statement, as `A \Product B` is the type. `f \iff g` is a term in the same way. The words `\not`, `\cond` and `\implies` are statements: they spell `~` and `->`, whose proofs are functions and need no term of their own.
 
 ---
 

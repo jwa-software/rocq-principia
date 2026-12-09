@@ -1021,22 +1021,20 @@ Context
   {| Lattice.pre := Order.Partial.pre
   ; Lattice.infimum :=
       fun (a : A) (b : A) (c : A) .
-        Biconditional.introduction
           (fun (h : Closure.Reflexive lt c (Ordered.min a b)) .
             (Closure.Reflexive.Law.transitivity c (Ordered.min a b) a h
                 (Ordered.Law.minimum.left.projection a b)) \conj
               (Closure.Reflexive.Law.transitivity c (Ordered.min a b) b h
-                (Ordered.Law.minimum.right.projection a b)))
+                (Ordered.Law.minimum.right.projection a b))) \iff
           (Biconditional.Law.backward.elimination
             (Conjunction.Law.currying _ _ _) (Ordered.Law.minimum.universality c a b))
   ; Lattice.supremum :=
       fun (a : A) (b : A) (c : A) .
-        Biconditional.introduction
           (fun (h : Closure.Reflexive lt (Ordered.max a b) c) .
             (Closure.Reflexive.Law.transitivity a (Ordered.max a b) c
                 (Ordered.Law.maximum.left.injection a b) h) \conj
               (Closure.Reflexive.Law.transitivity b (Ordered.max a b) c
-                (Ordered.Law.maximum.right.injection a b) h))
+                (Ordered.Law.maximum.right.injection a b) h)) \iff
           (Biconditional.Law.backward.elimination
             (Conjunction.Law.currying _ _ _) (Ordered.Law.maximum.universality c a b)) |}.
 
