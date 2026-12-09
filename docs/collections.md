@@ -9,7 +9,7 @@ A collection holds several values of one type: a list, a tree, a set, a map. `th
 
 - **Membership is a proposition and a test.** Every collection states `<Type>.Contains a c`, and decides it with `<Type>.test.member`, which answers a `Bool`. One notation serves them all: `a \in c`, and `a \notin c` for its negation. `c \ni a` and `c \notni a` read the same, with the collection first.
 - **A count or a position is a binary number**, a `Nat0.Fast`, so that no count is walked one unit at a time: `List.length`, `List.nth`.
-- **An order is the element type's.** A sorted collection reads the `Ordered` instance of the type of its elements or keys, `Menge.Sorted Nat0`, and a sort takes a test `le`.
+- **An order is the element type's.** A sorted collection reads the `Ordered` instance of the type of its elements or keys, `Menge.Ordered Nat0`, and a sort takes a test `le`.
 - **The laws of a type stand in its file**, in its module `Law`, under the noun of each operation: `List.Law.concatenation.associativity` in `theories/Types/Collection/List.v`. `Search _ inside List.Law.concatenation.` lists the laws of one operation.
 
 ```
@@ -23,13 +23,13 @@ Definition l : List Nat0 := 3 :: 1 :: 2 :: [].
 Compute List.map Nat0.increment l.                           (* 4 :: 2 :: 3 :: [] *)
 Compute List.fold.right Nat0.add 0 l.                        (* 6 *)
 Compute List.head l.                                         (* Some 3 *)
-Compute List.sort.merge (\less_than_or_equal_to) l.(* 1 :: 2 :: 3 :: [] *)
+Compute List.sort.merge (\less_than_or_equal_to) l.          (* 1 :: 2 :: 3 :: [] *)
 
-Definition s := Menge.Sorted.convert.from.list l.
-Compute Menge.Sorted.convert.into.list s.                    (* 1 :: 2 :: 3 :: [] *)
-Compute Menge.Sorted.convert.into.list (s ++ { 5, 4 }).      (* 1 :: 2 :: 3 :: 4 :: 5 :: [] *)
-Compute Menge.Sorted.test.member 3 s.                        (* true *)
-Compute Menge.Sorted.floor 4 s.                              (* Some 3 *)
+Definition s := Menge.Ordered.convert.from.list l.
+Compute Menge.Ordered.convert.into.list s.                   (* 1 :: 2 :: 3 :: [] *)
+Compute Menge.Ordered.convert.into.list (s ++ { 5, 4 }).     (* 1 :: 2 :: 3 :: 4 :: 5 :: [] *)
+Compute Menge.Ordered.test.member 3 s.                       (* true *)
+Compute Menge.Ordered.floor 4 s.                             (* Some 3 *)
 
 Definition m : Map.Sorted Nat0 Bool :=
   Map.Sorted.insert 2 false (Map.Sorted.insert 1 true Map.Sorted.empty).
@@ -98,7 +98,7 @@ Compute Multiset.Sorted.count 1 b.                           (* 10%nat0_fast, tw
 - **The operations.** `Tree.Avl.insert` and `Tree.Avl.remove` rebalance by rotations on the way back up, and `Tree.Avl.test.member` follows one path. Each operation keeps each rule.
 - **Lookups by position.** `Tree.Avl.minimum` and `Tree.Avl.maximum` answer the first and the last element. `Tree.Avl.floor key k t` answers the element nearest to `k` from below, and `Tree.Avl.ceiling` the one nearest from above. `key` gives the part of an element that is compared, so a tree of pairs is searched by the first component of each pair.
 - **Joining and splitting.** `Tree.Avl.link l a r` builds one tree from the elements of `l`, then `a`, then the elements of `r`, whatever the heights of `l` and `r`: it walks down one side of the higher tree only. `Tree.Avl.split key k t` answers three parts: the elements whose key is below `k`, the element whose key is `k` if there is one, and the elements whose key is above `k`. It walks down the one path that comparing with `k` picks and joins the pieces with `link`.
-- **What it does not say.** That a tree keeps the rules by its type. A tree put together by hand may break them, so each law that needs a rule has it as a premise. `Menge.Sorted` and `Map.Sorted` carry the proof with the tree.
+- **What it does not say.** That a tree keeps the rules by its type. A tree put together by hand may break them, so each law that needs a rule has it as a premise. `Tree.Canonical` and `Map.Sorted` carry the proof with the tree.
 
 ---
 
@@ -121,15 +121,16 @@ Compute Multiset.Sorted.count 1 b.                           (* 10%nat0_fast, tw
 
 ---
 
-## Menge.Sorted
+## Menge.Ordered
 
-- **The problem.** A set holds each element once, in no order of its own. A list that stands for a set has to be kept free of repeats by every operation, and a bare search tree has to be proved valid in every law.
-- **The type.** `Menge.Sorted A` holds an AVL tree together with the proof that the tree is valid, so its laws need no premise about the tree. `Menge` is the word Georg Cantor used for a set; `Set` is a keyword of Rocq.
-- **The operations.** `Menge.Sorted.empty` is the set of nothing, `Menge.Sorted.insert a s` and `Menge.Sorted.remove a s` change one element, and `Menge.Sorted.test.member a s` searches. `Menge.Sorted.union`, `Menge.Sorted.intersection`, `Menge.Sorted.test.included`, etc., stand in the same file. `Menge.Sorted.convert.into.list` gives the elements in order.
-- **Writing a set.** The scope `%menge` gives a set notations of its own. `{}` is the empty set, and `{ 3, 1, 3 }` is the set of `1` and `3`. `s ++ t` is the union, `s ** t` the intersection and `s -- t` the difference. The words `s \union t`, `s \intersection t` and `s \difference t` mean the same, and Rocq prints the symbols. Where a set is expected, the notations need no `%menge`, and the order of the set comes from the expected type: `Definition s : Menge.Sorted Nat0 := { 3%n0, 1%n0, 2%n0 }.`
-- **Lookups by position.** `Menge.Sorted.floor a s` is the greatest element at or below `a`, and `Menge.Sorted.ceiling a s` the least element at or above `a`. `Menge.Sorted.minimum s` and `Menge.Sorted.maximum s` are the two ends. Each answers `None` where no element fits, and each follows one path of the tree.
-- **What it does not say.** That two sets with the same elements are equal. `==` compares the trees, and two orders of insertion may give trees of two shapes. `Menge.Sorted.Equivalent s t` states that the elements are the same, and the inclusion of sets is a preorder for that reason: see [Lattice](lattice.md).
-- **A set with no tree.** `Menge.Predicate A` is a set given by the proposition its members satisfy, which may be infinite. It stands in the same file and is described in [Lattice](lattice.md#sets-given-by-a-predicate).
+- **The problem.** A set holds each element once, in no order of its own. A list that stands for a set has to be kept free of repeats by every operation, and a search tree built by insertions takes a shape that depends on their order, so two trees of the same elements are two values.
+- **The type.** `Menge.Ordered A` holds the [`Tree.Canonical`](#treecanonical) of its elements, whose shape the elements fix, so two sets with the same elements are `=`. `Menge` is the word Georg Cantor used for a set; `Set` is a keyword of Rocq.
+- **The operations.** `Menge.Ordered.empty` is the set of nothing, `Menge.Ordered.insert a s` and `Menge.Ordered.remove a s` change one element, and `Menge.Ordered.test.member a s` searches along one path of the tree. `Menge.Ordered.union`, `Menge.Ordered.intersection`, `Menge.Ordered.test.included`, etc., stand in the same file. `Menge.Ordered.convert.into.list` gives the elements in order. A change builds the tree again from the list of the elements, in time linear in their number.
+- **Writing a set.** The scope `%menge_ordered` gives a set notations of its own. `{}` is the empty set, and `{ 3, 1, 3 }` is the set of `1` and `3`. `s ++ t` is the union, `s ** t` the intersection and `s -- t` the difference. The words `s \union t`, `s \intersection t` and `s \difference t` mean the same, and Rocq prints the symbols. Where a set is expected, the notations need no `%menge_ordered`, and the order of the set comes from the expected type: `Definition s : Menge.Ordered Nat0 := { 3%n0, 1%n0, 2%n0 }.` Beside `=` and `==`, which expect no type of their own, they do: `({ 1%n0, 2%n0 } == { 2%n0, 1%n0 })%menge_ordered`.
+- **Lookups by position.** `Menge.Ordered.floor a s` is the greatest element at or below `a`, and `Menge.Ordered.ceiling a s` the least element at or above `a`. `Menge.Ordered.minimum s` and `Menge.Ordered.maximum s` are the two ends. Each answers `None` where no element fits, and each follows one path of the tree.
+- **Comparing sets.** `s == t` decides whether two sets hold the same elements, which is when `s = t`. Two sets are ordered as the lists of their elements, so `\less_than`, `<=>`, `\min` and `\max` compare them. The inclusion `Menge.Ordered.Included s t` is a partial order, with the intersection, the union and `{}` as a distributive lattice bounded below: `(s [= t)%lattice` reads it, see [Lattice](lattice.md).
+- **What it does not say.** That two sets built from two lists are `=` by computation: each carries the proof of its own build. `Menge.Ordered.Law.extensionality` proves them `=` from their lists, and `==` decides it by computation.
+- **A set with no tree.** `Menge.Predicate A` is a set given by the proposition its members satisfy, which may be infinite. It stands in `theories/Types/Collection/Menge/Predicate.v` and is described in [Lattice](lattice.md#sets-given-by-a-predicate).
 
 ---
 
@@ -166,7 +167,7 @@ Compute Multiset.Sorted.count 1 b.                           (* 10%nat0_fast, tw
 ## Graph.Directed
 
 - **The problem.** Things that depend on each other, tasks, modules, places joined by roads, are vertices with edges between them, and the questions asked are about paths: what is reached from here, in which order to go, how far it is.
-- **The type.** `Graph.Directed K` holds a `Map.Sorted` from each vertex to the `Menge.Sorted` of its successors. An edge from `u` to `v` is not one from `v` to `u`.
+- **The type.** `Graph.Directed K` holds a `Map.Sorted` from each vertex to the `Menge.Ordered` of its successors. An edge from `u` to `v` is not one from `v` to `u`.
 - **The operations.** `Graph.Directed.insert.vertex` and `Graph.Directed.insert.edge` build a graph, and `Graph.Directed.convert.from.list` builds one from a list of edges. `Graph.Directed.Reachable u v g` states that `v` is reached from `u`. `Graph.Directed.sort.topological g` orders the vertices so that every edge goes forward, and answers `None` where there is a cycle. `Graph.Directed.path.shortest u v g` answers the vertices of a shortest path. `Graph.Directed.distances`, `Graph.Directed.path.longest`, etc., stand in the same file.
 - **What it does not say.** That two graphs with the same vertices and edges are equal, for the reason that holds of maps: `Graph.Directed.Equivalent` states it. Nor anything of weights on the edges.
 
@@ -184,7 +185,7 @@ Compute Multiset.Sorted.count 1 b.                           (* 10%nat0_fast, tw
 - **The problem.** Two intervals stand in one of thirteen ways: one lies before the other, meets it, overlaps it, lies during it, and so on. A program that tells these cases apart compares the ends of the intervals, and such comparisons are easy to get wrong where two ends lie at the same point.
 - **The type.** `Interval.Allen` has a constructor for each relation of Allen's interval algebra, named as Allen names it: `before`, `meets`, `overlaps`, `starts`, `during`, `finishes`, `equals`, and the converses `after`, `met_by`, `overlapped_by`, `started_by`, `contains`, `finished_by`. `Interval.Allen.converse r` is the relation `r` read the other way.
 - **Reading the relation.** `Interval.Allen.relate i j` is the relation in which `i` stands to `j`, read off comparisons of their ends. For `i` closed at `8` and `12` and `j` closed at `12` and `13`, it is `Interval.Allen.meets`. `Interval.Allen.Holds r i j` states Allen's condition for `r` on the ends. Between two proper intervals, whose start lies before their finish (`Interval.Allen.Proper`), `Holds` is true of the relation that `relate` gives and of no other.
-- **The composition table.** `Interval.Allen.compose r s` is the set of the relations that `i` can have to `k` when `i` stands in relation `r` to `j` and `j` in relation `s` to `k`. It is a `Menge.Sorted`: for `meets` and `during` it is `{ Interval.Allen.overlaps, Interval.Allen.starts, Interval.Allen.during }`. The laws prove the table right in both directions. Three proper intervals always have a relation from the table, and each relation in the table is had by some three intervals, wherever six points of the type stand in a row. `Search _ inside Interval.Allen.Law.` lists the laws.
+- **The composition table.** `Interval.Allen.compose r s` is the set of the relations that `i` can have to `k` when `i` stands in relation `r` to `j` and `j` in relation `s` to `k`. It is a `Menge.Ordered`: for `meets` and `during` it is `{ Interval.Allen.overlaps, Interval.Allen.starts, Interval.Allen.during }`. The laws prove the table right in both directions. Three proper intervals always have a relation from the table, and each relation in the table is had by some three intervals, wherever six points of the type stand in a row. `Search _ inside Interval.Allen.Law.` lists the laws.
 - **What it does not say.** Whether an end is open or closed. A relation reads only the point at which an end lies, so the interval closed at `0` and open at `1` meets the interval closed at `1` and `2`, as the interval closed at `0` and `1` does. The laws say nothing of an interval that is not proper, such as a single point. `Interval.Allen.less_than` orders the relations as they are declared, so that a set of relations can be kept, and means nothing more.
 
 ---
