@@ -1308,10 +1308,10 @@ Example types_number_all_delivers_nat0_fast_subtraction_computes
     = Some Nat0.Fast.Zero
   := Identity.reflexivity _.
 
-Example types_number_all_delivers_nat0_fast_conjunction_commutativity
+Example types_number_all_delivers_nat0_fast_bitwise_and_commutativity
   : forall (m : Nat0.Fast) (n : Nat0.Fast),
       (m && n)%nat0_fast = (n && m)%nat0_fast
-  := Nat0.Fast.Law.conjunction.commutativity.
+  := Nat0.Fast.Law.bitwise.AND.commutativity.
 
 Example types_number_all_delivers_nat0_fast_conversion_left_shifting
   : forall (n : Nat0.Fast) (k : Nat0.Fast),
@@ -1319,19 +1319,19 @@ Example types_number_all_delivers_nat0_fast_conversion_left_shifting
       = Nat0.shift.left (Nat0.Fast.convert.into.nat0 n) (Nat0.Fast.convert.into.nat0 k)
   := Nat0.Fast.Law.conversion.left.shifting.
 
-Example types_number_all_delivers_nat0_fast_conjunction_computes
+Example types_number_all_delivers_nat0_fast_bitwise_and_computes
   : ((Nat.Fast.Unity :: 1 :: 0 :: 0)%nat_fast
     && (Nat.Fast.Unity :: 0 :: 1 :: 0)%nat_fast)%nat0_fast
     = (Nat.Fast.Unity :: 0 :: 0 :: 0)%nat_fast
   := Identity.reflexivity _.
 
-Example types_number_all_delivers_nat0_fast_disjunction_computes
+Example types_number_all_delivers_nat0_fast_bitwise_or_computes
   : ((Nat.Fast.Unity :: 1 :: 0 :: 0)%nat_fast
     || (Nat.Fast.Unity :: 0 :: 1 :: 0)%nat_fast)%nat0_fast
     = (Nat.Fast.Unity :: 1 :: 1 :: 0)%nat_fast
   := Identity.reflexivity _.
 
-Example types_number_all_delivers_nat0_fast_sejunction_computes
+Example types_number_all_delivers_nat0_fast_bitwise_xor_computes
   : ((Nat.Fast.Unity :: 1 :: 0 :: 0)%nat_fast
     ^^ (Nat.Fast.Unity :: 0 :: 1 :: 0)%nat_fast)%nat0_fast
     = (Nat.Fast.Unity :: 1 :: 0)%nat_fast
@@ -1512,7 +1512,7 @@ Example types_number_all_delivers_nat_fast_notation
 Example types_number_all_delivers_nat0_fast_notation
   : forall (m : Nat0.Fast) (n : Nat0.Fast),
       (m && n)%nat0_fast = (n && m)%nat0_fast
-  := Nat0.Fast.Law.conjunction.commutativity.
+  := Nat0.Fast.Law.bitwise.AND.commutativity.
 
 Example types_number_all_delivers_nat0_fast_addition_conicality
   : forall (m : Nat0.Fast) (n : Nat0.Fast),
@@ -1747,90 +1747,90 @@ Example types_number_all_delivers_nat0_appending_induction
       forall (n : Nat0), P n
   := Nat0.Law.appending.induction.
 
-Example types_number_all_delivers_nat0_appending_distributivity_over_conjunction
+Example types_number_all_delivers_nat0_appending_distributivity_over_and
   : forall (b : Bool) (c : Bool) (m : Nat0) (n : Nat0),
       Nat0.append.bit (b \and c) (m && n)%n0 = (Nat0.append.bit b m && Nat0.append.bit c n)%n0
-  := Nat0.Law.appending.distributivity.over.conjunction.
+  := Nat0.Law.appending.distributivity.over.AND.
 
-Example types_number_all_delivers_nat0_appending_distributivity_over_disjunction
+Example types_number_all_delivers_nat0_appending_distributivity_over_or
   : forall (b : Bool) (c : Bool) (m : Nat0) (n : Nat0),
       Nat0.append.bit (b \or c) (m || n)%n0 = (Nat0.append.bit b m || Nat0.append.bit c n)%n0
-  := Nat0.Law.appending.distributivity.over.disjunction.
+  := Nat0.Law.appending.distributivity.over.OR.
 
-Example types_number_all_delivers_nat0_appending_distributivity_over_sejunction
+Example types_number_all_delivers_nat0_appending_distributivity_over_xor
   : forall (b : Bool) (c : Bool) (m : Nat0) (n : Nat0),
       Nat0.append.bit (b \xor c) (m ^^ n)%n0 = (Nat0.append.bit b m ^^ Nat0.append.bit c n)%n0
-  := Nat0.Law.appending.distributivity.over.sejunction.
+  := Nat0.Law.appending.distributivity.over.XOR.
 
-Example types_number_all_delivers_nat0_conjunction_annihilation
+Example types_number_all_delivers_nat0_bitwise_and_annihilation
   : forall (n : Nat0), (0 && n = 0)%n0 /\ (n && 0 = 0)%n0
-  := Nat0.Law.conjunction.annihilativity.
+  := Nat0.Law.bitwise.AND.annihilativity.
 
-Example types_number_all_delivers_nat0_conjunction_commutativity
+Example types_number_all_delivers_nat0_bitwise_and_commutativity
   : forall (m : Nat0) (n : Nat0), (m && n)%n0 = (n && m)%n0
-  := Nat0.Law.conjunction.commutativity.
+  := Nat0.Law.bitwise.AND.commutativity.
 
-Example types_number_all_delivers_nat0_conjunction_associativity
+Example types_number_all_delivers_nat0_bitwise_and_associativity
   : forall (m : Nat0) (n : Nat0) (o : Nat0), ((m && n) && o)%n0 = (m && (n && o))%n0
-  := Nat0.Law.conjunction.associativity.
+  := Nat0.Law.bitwise.AND.associativity.
 
-Example types_number_all_delivers_nat0_conjunction_idempotence
+Example types_number_all_delivers_nat0_bitwise_and_idempotence
   : forall (n : Nat0), (n && n)%n0 = n
-  := Nat0.Law.conjunction.idempotence.
+  := Nat0.Law.bitwise.AND.idempotence.
 
-Example types_number_all_delivers_nat0_disjunction_identity
+Example types_number_all_delivers_nat0_bitwise_or_identity
   : forall (n : Nat0), (0 || n = n)%n0 /\ (n || 0 = n)%n0
-  := Nat0.Law.disjunction.identity.
+  := Nat0.Law.bitwise.OR.identity.
 
-Example types_number_all_delivers_nat0_disjunction_commutativity
+Example types_number_all_delivers_nat0_bitwise_or_commutativity
   : forall (m : Nat0) (n : Nat0), (m || n)%n0 = (n || m)%n0
-  := Nat0.Law.disjunction.commutativity.
+  := Nat0.Law.bitwise.OR.commutativity.
 
-Example types_number_all_delivers_nat0_disjunction_associativity
+Example types_number_all_delivers_nat0_bitwise_or_associativity
   : forall (m : Nat0) (n : Nat0) (o : Nat0), ((m || n) || o)%n0 = (m || (n || o))%n0
-  := Nat0.Law.disjunction.associativity.
+  := Nat0.Law.bitwise.OR.associativity.
 
-Example types_number_all_delivers_nat0_disjunction_idempotence
+Example types_number_all_delivers_nat0_bitwise_or_idempotence
   : forall (n : Nat0), (n || n)%n0 = n
-  := Nat0.Law.disjunction.idempotence.
+  := Nat0.Law.bitwise.OR.idempotence.
 
-Example types_number_all_delivers_nat0_sejunction_identity
+Example types_number_all_delivers_nat0_bitwise_xor_identity
   : forall (n : Nat0), (0 ^^ n = n)%n0 /\ (n ^^ 0 = n)%n0
-  := Nat0.Law.sejunction.identity.
+  := Nat0.Law.bitwise.XOR.identity.
 
-Example types_number_all_delivers_nat0_sejunction_commutativity
+Example types_number_all_delivers_nat0_bitwise_xor_commutativity
   : forall (m : Nat0) (n : Nat0), (m ^^ n)%n0 = (n ^^ m)%n0
-  := Nat0.Law.sejunction.commutativity.
+  := Nat0.Law.bitwise.XOR.commutativity.
 
-Example types_number_all_delivers_nat0_sejunction_associativity
+Example types_number_all_delivers_nat0_bitwise_xor_associativity
   : forall (m : Nat0) (n : Nat0) (o : Nat0), ((m ^^ n) ^^ o)%n0 = (m ^^ (n ^^ o))%n0
-  := Nat0.Law.sejunction.associativity.
+  := Nat0.Law.bitwise.XOR.associativity.
 
-Example types_number_all_delivers_nat0_sejunction_irreflexivity
+Example types_number_all_delivers_nat0_bitwise_xor_irreflexivity
   : forall (n : Nat0), (n ^^ n)%n0 = 0%n0
-  := Nat0.Law.sejunction.irreflexivity.
+  := Nat0.Law.bitwise.XOR.irreflexivity.
 
-Example types_number_all_delivers_nat0_sejunction_inverse
+Example types_number_all_delivers_nat0_bitwise_xor_inverse
   : forall (n : Nat0), (n ^^ n = 0)%n0 /\ (n ^^ n = 0)%n0
-  := Nat0.Law.sejunction.inverse.
+  := Nat0.Law.bitwise.XOR.inverse.
 
-Example types_number_all_delivers_nat0_fast_conversion_conjunction
+Example types_number_all_delivers_nat0_fast_conversion_and
   : forall (m : Nat0.Fast) (n : Nat0.Fast),
       Nat0.Fast.convert.into.nat0 (m && n)%nat0_fast
       = (Nat0.Fast.convert.into.nat0 m && Nat0.Fast.convert.into.nat0 n)%n0
-  := Nat0.Fast.Law.conversion.conjunction.
+  := Nat0.Fast.Law.conversion.AND.
 
-Example types_number_all_delivers_nat0_fast_conversion_disjunction
+Example types_number_all_delivers_nat0_fast_conversion_or
   : forall (m : Nat0.Fast) (n : Nat0.Fast),
       Nat0.Fast.convert.into.nat0 (m || n)%nat0_fast
       = (Nat0.Fast.convert.into.nat0 m || Nat0.Fast.convert.into.nat0 n)%n0
-  := Nat0.Fast.Law.conversion.disjunction.
+  := Nat0.Fast.Law.conversion.OR.
 
-Example types_number_all_delivers_nat0_fast_conversion_sejunction
+Example types_number_all_delivers_nat0_fast_conversion_xor
   : forall (m : Nat0.Fast) (n : Nat0.Fast),
       Nat0.Fast.convert.into.nat0 (m ^^ n)%nat0_fast
       = (Nat0.Fast.convert.into.nat0 m ^^ Nat0.Fast.convert.into.nat0 n)%n0
-  := Nat0.Fast.Law.conversion.sejunction.
+  := Nat0.Fast.Law.conversion.XOR.
 
 Example types_number_all_delivers_nat0_fast_conversion_bit
   : forall (n : Nat0.Fast) (i : Nat0.Fast),
@@ -2402,29 +2402,29 @@ Example types_number_all_delivers_nat0_fast_remainder_boundedness
   : forall (n : Nat0.Fast) (d : Nat.Fast), (n %. d < Nat0.Fast.Positive d)%nat0_fast
   := Nat0.Fast.Law.division.remainder.boundedness.
 
-Example types_number_all_delivers_nat0_conjunction_remainder
+Example types_number_all_delivers_nat0_bitwise_and_remainder
   : forall (k : Nat) (m : Nat0) (n : Nat0),
       (m + Nat0.Positive Nat.One = Nat0.Positive (Nat.power (Nat.Successor Nat.One) k))%n0
       -> (n && m)%n0 = Nat0.modulo n (Nat.power (Nat.Successor Nat.One) k)
-  := Nat0.Law.conjunction.remainder.
+  := Nat0.Law.bitwise.AND.remainder.
 
-Example types_number_all_delivers_nat0_fast_conjunction_remainder
+Example types_number_all_delivers_nat0_fast_bitwise_and_remainder
   : forall (k : Nat.Fast) (m : Nat0.Fast) (n : Nat0.Fast),
       (m + Nat0.Fast.Positive Nat.Fast.Unity = Nat0.Fast.Positive (Nat.Fast.power 10%nat_fast k))%nat0_fast
       -> (n && m = n %. Nat.Fast.power 10%nat_fast k)%nat0_fast
-  := Nat0.Fast.Law.conjunction.remainder.
+  := Nat0.Fast.Law.bitwise.AND.remainder.
 
-Example types_number_all_delivers_nat0_conjunction_folding
+Example types_number_all_delivers_nat0_bitwise_and_folding
   : forall (k : Nat) (d : Nat) (n : Nat0),
       (Nat0.Positive d + Nat0.Positive Nat.One = Nat0.Positive (Nat.power (Nat.Successor Nat.One) k))%n0
       -> Nat0.modulo n d
          = Nat0.modulo ((n && Nat0.Positive d) + Nat0.shift.right n (Nat0.Positive k))%n0 d
-  := Nat0.Law.conjunction.folding.
+  := Nat0.Law.bitwise.AND.folding.
 
-Example types_number_all_delivers_nat0_fast_conjunction_folding
+Example types_number_all_delivers_nat0_fast_bitwise_and_folding
   : forall (k : Nat.Fast) (d : Nat.Fast) (n : Nat0.Fast),
       (Nat0.Fast.Positive d + Nat0.Fast.Positive Nat.Fast.Unity
        = Nat0.Fast.Positive (Nat.Fast.power 10%nat_fast k))%nat0_fast
       -> (n %. d
           = ((n && Nat0.Fast.Positive d) + Nat0.Fast.shift.right n (Nat0.Fast.Positive k)) %. d)%nat0_fast
-  := Nat0.Fast.Law.conjunction.folding.
+  := Nat0.Fast.Law.bitwise.AND.folding.

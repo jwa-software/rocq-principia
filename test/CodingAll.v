@@ -5,8 +5,8 @@
 From Principia Require Import Coding.All.
 
 Example coding_all_delivers_bit
-  : forall (b : Bit), (b ^. b)%bit = 0%bit
-  := Bit.Law.sejunction.irreflexivity.
+  : forall (b : Bit), (b \bxor b)%bit = 0%bit
+  := Bit.Law.XOR.irreflexivity.
 
 Example coding_all_delivers_cancellative_from_group
   : forall (x : U8) (y : U8) (z : U8),
@@ -15,11 +15,11 @@ Example coding_all_delivers_cancellative_from_group
   := Cancellative.cancellativity.
 
 Example coding_all_delivers_bit_and_idempotent
-  : forall (b : Bit), Bit.and b b = b
+  : forall (b : Bit), b \band b = b
   := Idempotent.idempotence.
 
 Example coding_all_delivers_bit_or_idempotent
-  : forall (b : Bit), Bit.or b b = b
+  : forall (b : Bit), b \bor b = b
   := Idempotent.idempotence.
 
 Example coding_all_delivers_byte_and_idempotent

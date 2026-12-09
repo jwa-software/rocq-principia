@@ -613,7 +613,7 @@ End XOR. (* Bool.Law.XOR *)
 
 Module NAND. (* Bool.Law.NAND *)
 
-(* [nand] is the negation of [and]. *)
+(* [nand] is [and] followed by [not]. *)
 (* Bool.Law.NAND.specification *)
 Theorem specification
   : forall (b1 : Bool) (b2 : Bool), b1 \nand b2 = \not (b1 \and b2).
@@ -626,7 +626,7 @@ End NAND. (* Bool.Law.NAND *)
 
 Module NOR. (* Bool.Law.NOR *)
 
-(* [nor] is the negation of [or]. *)
+(* [nor] is [or] followed by [not]. *)
 (* Bool.Law.NOR.specification *)
 Theorem specification
   : forall (b1 : Bool) (b2 : Bool), b1 \nor b2 = \not (b1 \or b2).
@@ -639,7 +639,7 @@ End NOR. (* Bool.Law.NOR *)
 
 Module XNOR. (* Bool.Law.XNOR *)
 
-(* [xnor] is the negation of [xor]. *)
+(* [xnor] is [xor] followed by [not]. *)
 (* Bool.Law.XNOR.specification *)
 Theorem specification
   : forall (b1 : Bool) (b2 : Bool), b1 \xnor b2 = \not (b1 \xor b2).
@@ -665,7 +665,7 @@ End IMPLIES. (* Bool.Law.IMPLIES *)
 
 Module NIMPLIES. (* Bool.Law.NIMPLIES *)
 
-(* [nimplies] is the negation of [implies]. *)
+(* [nimplies] is [implies] followed by [not]. *)
 (* Bool.Law.NIMPLIES.specification *)
 Theorem specification
   : forall (b1 : Bool) (b2 : Bool), b1 \nimplies b2 = \not (b1 \implies b2).

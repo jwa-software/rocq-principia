@@ -74,17 +74,17 @@ Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (x : Byte)
 
 End hash. (* Byte.hash *)
 
-(* Byte.flip *)
+(* Byte.not *)
 (* [Byte -> Byte] *)
-Definition flip := fun (x : Byte) .
+Definition not := fun (x : Byte) .
   match x with
   | Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0 =>
       Byte.introduction
-        (Bit.flip x7) (Bit.flip x6) (Bit.flip x5) (Bit.flip x4)
-        (Bit.flip x3) (Bit.flip x2) (Bit.flip x1) (Bit.flip x0)
+        (\bnot x7) (\bnot x6) (\bnot x5) (\bnot x4)
+        (\bnot x3) (\bnot x2) (\bnot x1) (\bnot x0)
   end.
 
-Notation "~. x" := (flip x) (only parsing)
+Notation "~. x" := (not x) (only parsing)
   : principia_byte_scope.
 
 (* Byte.and *)
@@ -95,12 +95,12 @@ Definition and := fun (x : Byte) (y : Byte) .
       match y with
       | Byte.introduction y7 y6 y5 y4 y3 y2 y1 y0 =>
           Byte.introduction
-            (Bit.and x7 y7) (Bit.and x6 y6) (Bit.and x5 y5) (Bit.and x4 y4)
-            (Bit.and x3 y3) (Bit.and x2 y2) (Bit.and x1 y1) (Bit.and x0 y0)
+            (x7 \band y7) (x6 \band y6) (x5 \band y5) (x4 \band y4)
+            (x3 \band y3) (x2 \band y2) (x1 \band y1) (x0 \band y0)
       end
   end.
 
-Notation "x &. y" := (and x y) (only parsing)
+Notation "x && y" := (and x y) (only parsing)
   : principia_byte_scope.
 
 (* Byte.or *)
@@ -111,12 +111,12 @@ Definition or := fun (x : Byte) (y : Byte) .
       match y with
       | Byte.introduction y7 y6 y5 y4 y3 y2 y1 y0 =>
           Byte.introduction
-            (Bit.or x7 y7) (Bit.or x6 y6) (Bit.or x5 y5) (Bit.or x4 y4)
-            (Bit.or x3 y3) (Bit.or x2 y2) (Bit.or x1 y1) (Bit.or x0 y0)
+            (x7 \bor y7) (x6 \bor y6) (x5 \bor y5) (x4 \bor y4)
+            (x3 \bor y3) (x2 \bor y2) (x1 \bor y1) (x0 \bor y0)
       end
   end.
 
-Notation "x |. y" := (or x y) (only parsing)
+Notation "x || y" := (or x y) (only parsing)
   : principia_byte_scope.
 
 (* Byte.xor *)
@@ -127,13 +127,34 @@ Definition xor := fun (x : Byte) (y : Byte) .
       match y with
       | Byte.introduction y7 y6 y5 y4 y3 y2 y1 y0 =>
           Byte.introduction
-            (Bit.xor x7 y7) (Bit.xor x6 y6) (Bit.xor x5 y5) (Bit.xor x4 y4)
-            (Bit.xor x3 y3) (Bit.xor x2 y2) (Bit.xor x1 y1) (Bit.xor x0 y0)
+            (x7 \bxor y7) (x6 \bxor y6) (x5 \bxor y5) (x4 \bxor y4)
+            (x3 \bxor y3) (x2 \bxor y2) (x1 \bxor y1) (x0 \bxor y0)
       end
   end.
 
-Notation "x ^. y" := (xor x y) (only parsing)
+Notation "x ^^ y" := (xor x y) (only parsing)
   : principia_byte_scope.
+
+(* The other gates, bit by bit, by their meaning; they take no symbol. *)
+(* Byte.nand *)
+(* [Byte -> Byte -> Byte] *)
+Definition nand := fun (x : Byte) (y : Byte) . not (and x y).
+
+(* Byte.nor *)
+(* [Byte -> Byte -> Byte] *)
+Definition nor := fun (x : Byte) (y : Byte) . not (or x y).
+
+(* Byte.xnor *)
+(* [Byte -> Byte -> Byte] *)
+Definition xnor := fun (x : Byte) (y : Byte) . not (xor x y).
+
+(* Byte.implies *)
+(* [Byte -> Byte -> Byte] *)
+Definition implies := fun (x : Byte) (y : Byte) . or (not x) y.
+
+(* Byte.nimplies *)
+(* [Byte -> Byte -> Byte] *)
+Definition nimplies := fun (x : Byte) (y : Byte) . and x (not y).
 
 Module bit. (* Byte.bit *)
 
@@ -928,9 +949,9 @@ Proof.
   quod idem est.
 Qed.
 
-Module flipping. (* Byte.Law.flipping *)
+Module NOT. (* Byte.Law.NOT *)
 
-(* Byte.Law.flipping.involution *)
+(* Byte.Law.NOT.involution *)
 Theorem involution : forall (x : Byte), ~. ~. x = x.
 Proof.
   intros x.
@@ -938,20 +959,20 @@ Proof.
   simpl in |- *.
   ipso
     (congruence
-      (Bit.Law.flipping.involution &x7) (Bit.Law.flipping.involution &x6)
-      (Bit.Law.flipping.involution &x5) (Bit.Law.flipping.involution &x4)
-      (Bit.Law.flipping.involution &x3) (Bit.Law.flipping.involution &x2)
-      (Bit.Law.flipping.involution &x1) (Bit.Law.flipping.involution &x0)).
+      (Bit.Law.NOT.involution &x7) (Bit.Law.NOT.involution &x6)
+      (Bit.Law.NOT.involution &x5) (Bit.Law.NOT.involution &x4)
+      (Bit.Law.NOT.involution &x3) (Bit.Law.NOT.involution &x2)
+      (Bit.Law.NOT.involution &x1) (Bit.Law.NOT.involution &x0)).
 Qed.
 
-End flipping. (* Byte.Law.flipping *)
+End NOT. (* Byte.Law.NOT *)
 
-Module conjunction. (* Byte.Law.conjunction *)
+Module AND. (* Byte.Law.AND *)
 
-(* Byte.Law.conjunction.associativity *)
+(* Byte.Law.AND.associativity *)
 Theorem associativity
   : forall (x : Byte) (y : Byte) (z : Byte),
-      (x &. y) &. z = x &. (y &. z).
+      (x && y) && z = x && (y && z).
 Proof.
   intros x y z.
   match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
@@ -960,19 +981,19 @@ Proof.
   simpl in |- *.
   ipso
     (congruence
-      (Bit.Law.conjunction.associativity &x7 &y7 &z7)
-      (Bit.Law.conjunction.associativity &x6 &y6 &z6)
-      (Bit.Law.conjunction.associativity &x5 &y5 &z5)
-      (Bit.Law.conjunction.associativity &x4 &y4 &z4)
-      (Bit.Law.conjunction.associativity &x3 &y3 &z3)
-      (Bit.Law.conjunction.associativity &x2 &y2 &z2)
-      (Bit.Law.conjunction.associativity &x1 &y1 &z1)
-      (Bit.Law.conjunction.associativity &x0 &y0 &z0)).
+      (Bit.Law.AND.associativity &x7 &y7 &z7)
+      (Bit.Law.AND.associativity &x6 &y6 &z6)
+      (Bit.Law.AND.associativity &x5 &y5 &z5)
+      (Bit.Law.AND.associativity &x4 &y4 &z4)
+      (Bit.Law.AND.associativity &x3 &y3 &z3)
+      (Bit.Law.AND.associativity &x2 &y2 &z2)
+      (Bit.Law.AND.associativity &x1 &y1 &z1)
+      (Bit.Law.AND.associativity &x0 &y0 &z0)).
 Qed.
 
-(* Byte.Law.conjunction.commutativity *)
+(* Byte.Law.AND.commutativity *)
 Theorem commutativity
-  : forall (x : Byte) (y : Byte), x &. y = y &. x.
+  : forall (x : Byte) (y : Byte), x && y = y && x.
 Proof.
   intros x y.
   match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
@@ -980,57 +1001,57 @@ Proof.
   simpl in |- *.
   ipso
     (congruence
-      (Bit.Law.conjunction.commutativity &x7 &y7)
-      (Bit.Law.conjunction.commutativity &x6 &y6)
-      (Bit.Law.conjunction.commutativity &x5 &y5)
-      (Bit.Law.conjunction.commutativity &x4 &y4)
-      (Bit.Law.conjunction.commutativity &x3 &y3)
-      (Bit.Law.conjunction.commutativity &x2 &y2)
-      (Bit.Law.conjunction.commutativity &x1 &y1)
-      (Bit.Law.conjunction.commutativity &x0 &y0)).
+      (Bit.Law.AND.commutativity &x7 &y7)
+      (Bit.Law.AND.commutativity &x6 &y6)
+      (Bit.Law.AND.commutativity &x5 &y5)
+      (Bit.Law.AND.commutativity &x4 &y4)
+      (Bit.Law.AND.commutativity &x3 &y3)
+      (Bit.Law.AND.commutativity &x2 &y2)
+      (Bit.Law.AND.commutativity &x1 &y1)
+      (Bit.Law.AND.commutativity &x0 &y0)).
 Qed.
 
-(* Byte.Law.conjunction.identity *)
+(* Byte.Law.AND.identity *)
 Theorem identity
-  : forall (x : Byte), (~. Zero &. x = x) /\ (x &. ~. Zero = x).
+  : forall (x : Byte), (~. Zero && x = x) /\ (x && ~. Zero = x).
 Proof.
   intros x.
   divide et impera.
   - match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
     quod idem est.
-  - leibniz (conjunction.commutativity &x (~. Zero)) in |- *.
+  - leibniz (AND.commutativity &x (~. Zero)) in |- *.
     match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
     quod idem est.
 Qed.
 
-(* Byte.Law.conjunction.idempotence *)
-Theorem idempotence : forall (x : Byte), x &. x = x.
+(* Byte.Law.AND.idempotence *)
+Theorem idempotence : forall (x : Byte), x && x = x.
 Proof.
   intros x.
   match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
   simpl in |- *.
   ipso
     (congruence
-      (Bit.Law.conjunction.idempotence &x7)
-      (Bit.Law.conjunction.idempotence &x6)
-      (Bit.Law.conjunction.idempotence &x5)
-      (Bit.Law.conjunction.idempotence &x4)
-      (Bit.Law.conjunction.idempotence &x3)
-      (Bit.Law.conjunction.idempotence &x2)
-      (Bit.Law.conjunction.idempotence &x1)
-      (Bit.Law.conjunction.idempotence &x0)).
+      (Bit.Law.AND.idempotence &x7)
+      (Bit.Law.AND.idempotence &x6)
+      (Bit.Law.AND.idempotence &x5)
+      (Bit.Law.AND.idempotence &x4)
+      (Bit.Law.AND.idempotence &x3)
+      (Bit.Law.AND.idempotence &x2)
+      (Bit.Law.AND.idempotence &x1)
+      (Bit.Law.AND.idempotence &x0)).
 Qed.
 
-Module left. (* Byte.Law.conjunction.left *)
+Module left. (* Byte.Law.AND.left *)
 
-Module distributivity. (* Byte.Law.conjunction.left.distributivity *)
+Module distributivity. (* Byte.Law.AND.left.distributivity *)
 
-Module over. (* Byte.Law.conjunction.left.distributivity.over *)
+Module over. (* Byte.Law.AND.left.distributivity.over *)
 
-(* Byte.Law.conjunction.left.distributivity.over.sejunction *)
-Theorem sejunction
+(* Byte.Law.AND.left.distributivity.over.XOR *)
+Theorem XOR
   : forall (x : Byte) (y : Byte) (z : Byte),
-      x &. (y ^. z) = (x &. y) ^. (x &. z).
+      x && (y ^^ z) = (x && y) ^^ (x && z).
 Proof.
   intros x y z.
   match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
@@ -1039,32 +1060,32 @@ Proof.
   simpl in |- *.
   ipso
     (congruence
-      (Bit.Law.conjunction.left.distributivity.over.sejunction &x7 &y7 &z7)
-      (Bit.Law.conjunction.left.distributivity.over.sejunction &x6 &y6 &z6)
-      (Bit.Law.conjunction.left.distributivity.over.sejunction &x5 &y5 &z5)
-      (Bit.Law.conjunction.left.distributivity.over.sejunction &x4 &y4 &z4)
-      (Bit.Law.conjunction.left.distributivity.over.sejunction &x3 &y3 &z3)
-      (Bit.Law.conjunction.left.distributivity.over.sejunction &x2 &y2 &z2)
-      (Bit.Law.conjunction.left.distributivity.over.sejunction &x1 &y1 &z1)
-      (Bit.Law.conjunction.left.distributivity.over.sejunction &x0 &y0 &z0)).
+      (Bit.Law.AND.left.distributivity.over.XOR &x7 &y7 &z7)
+      (Bit.Law.AND.left.distributivity.over.XOR &x6 &y6 &z6)
+      (Bit.Law.AND.left.distributivity.over.XOR &x5 &y5 &z5)
+      (Bit.Law.AND.left.distributivity.over.XOR &x4 &y4 &z4)
+      (Bit.Law.AND.left.distributivity.over.XOR &x3 &y3 &z3)
+      (Bit.Law.AND.left.distributivity.over.XOR &x2 &y2 &z2)
+      (Bit.Law.AND.left.distributivity.over.XOR &x1 &y1 &z1)
+      (Bit.Law.AND.left.distributivity.over.XOR &x0 &y0 &z0)).
 Qed.
 
-End over. (* Byte.Law.conjunction.left.distributivity.over *)
+End over. (* Byte.Law.AND.left.distributivity.over *)
 
-End distributivity. (* Byte.Law.conjunction.left.distributivity *)
+End distributivity. (* Byte.Law.AND.left.distributivity *)
 
-End left. (* Byte.Law.conjunction.left *)
+End left. (* Byte.Law.AND.left *)
 
-Module right. (* Byte.Law.conjunction.right *)
+Module right. (* Byte.Law.AND.right *)
 
-Module distributivity. (* Byte.Law.conjunction.right.distributivity *)
+Module distributivity. (* Byte.Law.AND.right.distributivity *)
 
-Module over. (* Byte.Law.conjunction.right.distributivity.over *)
+Module over. (* Byte.Law.AND.right.distributivity.over *)
 
-(* Byte.Law.conjunction.right.distributivity.over.sejunction *)
-Theorem sejunction
+(* Byte.Law.AND.right.distributivity.over.XOR *)
+Theorem XOR
   : forall (x : Byte) (y : Byte) (z : Byte),
-      (y ^. z) &. x = (y &. x) ^. (z &. x).
+      (y ^^ z) && x = (y && x) ^^ (z && x).
 Proof.
   intros x y z.
   match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
@@ -1073,50 +1094,50 @@ Proof.
   simpl in |- *.
   ipso
     (congruence
-      (Bit.Law.conjunction.right.distributivity.over.sejunction &x7 &y7 &z7)
-      (Bit.Law.conjunction.right.distributivity.over.sejunction &x6 &y6 &z6)
-      (Bit.Law.conjunction.right.distributivity.over.sejunction &x5 &y5 &z5)
-      (Bit.Law.conjunction.right.distributivity.over.sejunction &x4 &y4 &z4)
-      (Bit.Law.conjunction.right.distributivity.over.sejunction &x3 &y3 &z3)
-      (Bit.Law.conjunction.right.distributivity.over.sejunction &x2 &y2 &z2)
-      (Bit.Law.conjunction.right.distributivity.over.sejunction &x1 &y1 &z1)
-      (Bit.Law.conjunction.right.distributivity.over.sejunction &x0 &y0 &z0)).
+      (Bit.Law.AND.right.distributivity.over.XOR &x7 &y7 &z7)
+      (Bit.Law.AND.right.distributivity.over.XOR &x6 &y6 &z6)
+      (Bit.Law.AND.right.distributivity.over.XOR &x5 &y5 &z5)
+      (Bit.Law.AND.right.distributivity.over.XOR &x4 &y4 &z4)
+      (Bit.Law.AND.right.distributivity.over.XOR &x3 &y3 &z3)
+      (Bit.Law.AND.right.distributivity.over.XOR &x2 &y2 &z2)
+      (Bit.Law.AND.right.distributivity.over.XOR &x1 &y1 &z1)
+      (Bit.Law.AND.right.distributivity.over.XOR &x0 &y0 &z0)).
 Qed.
 
-End over. (* Byte.Law.conjunction.right.distributivity.over *)
+End over. (* Byte.Law.AND.right.distributivity.over *)
 
-End distributivity. (* Byte.Law.conjunction.right.distributivity *)
+End distributivity. (* Byte.Law.AND.right.distributivity *)
 
-End right. (* Byte.Law.conjunction.right *)
+End right. (* Byte.Law.AND.right *)
 
-Module distributivity. (* Byte.Law.conjunction.distributivity *)
+Module distributivity. (* Byte.Law.AND.distributivity *)
 
-Module over. (* Byte.Law.conjunction.distributivity.over *)
+Module over. (* Byte.Law.AND.distributivity.over *)
 
-(* Byte.Law.conjunction.distributivity.over.sejunction *)
-Theorem sejunction
+(* Byte.Law.AND.distributivity.over.XOR *)
+Theorem XOR
   : forall (x : Byte) (y : Byte) (z : Byte),
-      (x &. (y ^. z) = (x &. y) ^. (x &. z))
-    /\ ((y ^. z) &. x = (y &. x) ^. (z &. x)).
+      (x && (y ^^ z) = (x && y) ^^ (x && z))
+    /\ ((y ^^ z) && x = (y && x) ^^ (z && x)).
 Proof.
   intros x y z.
   divide et impera.
-  - ipso (conjunction.left.distributivity.over.sejunction  &x &y &z).
-  - ipso (conjunction.right.distributivity.over.sejunction &x &y &z).
+  - ipso (AND.left.distributivity.over.XOR  &x &y &z).
+  - ipso (AND.right.distributivity.over.XOR &x &y &z).
 Qed.
 
-End over. (* Byte.Law.conjunction.distributivity.over *)
+End over. (* Byte.Law.AND.distributivity.over *)
 
-End distributivity. (* Byte.Law.conjunction.distributivity *)
+End distributivity. (* Byte.Law.AND.distributivity *)
 
-End conjunction. (* Byte.Law.conjunction *)
+End AND. (* Byte.Law.AND *)
 
-Module disjunction. (* Byte.Law.disjunction *)
+Module OR. (* Byte.Law.OR *)
 
-(* Byte.Law.disjunction.associativity *)
+(* Byte.Law.OR.associativity *)
 Theorem associativity
   : forall (x : Byte) (y : Byte) (z : Byte),
-      (x |. y) |. z = x |. (y |. z).
+      (x || y) || z = x || (y || z).
 Proof.
   intros x y z.
   match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
@@ -1125,19 +1146,19 @@ Proof.
   simpl in |- *.
   ipso
     (congruence
-      (Bit.Law.disjunction.associativity &x7 &y7 &z7)
-      (Bit.Law.disjunction.associativity &x6 &y6 &z6)
-      (Bit.Law.disjunction.associativity &x5 &y5 &z5)
-      (Bit.Law.disjunction.associativity &x4 &y4 &z4)
-      (Bit.Law.disjunction.associativity &x3 &y3 &z3)
-      (Bit.Law.disjunction.associativity &x2 &y2 &z2)
-      (Bit.Law.disjunction.associativity &x1 &y1 &z1)
-      (Bit.Law.disjunction.associativity &x0 &y0 &z0)).
+      (Bit.Law.OR.associativity &x7 &y7 &z7)
+      (Bit.Law.OR.associativity &x6 &y6 &z6)
+      (Bit.Law.OR.associativity &x5 &y5 &z5)
+      (Bit.Law.OR.associativity &x4 &y4 &z4)
+      (Bit.Law.OR.associativity &x3 &y3 &z3)
+      (Bit.Law.OR.associativity &x2 &y2 &z2)
+      (Bit.Law.OR.associativity &x1 &y1 &z1)
+      (Bit.Law.OR.associativity &x0 &y0 &z0)).
 Qed.
 
-(* Byte.Law.disjunction.commutativity *)
+(* Byte.Law.OR.commutativity *)
 Theorem commutativity
-  : forall (x : Byte) (y : Byte), x |. y = y |. x.
+  : forall (x : Byte) (y : Byte), x || y = y || x.
 Proof.
   intros x y.
   match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
@@ -1145,55 +1166,55 @@ Proof.
   simpl in |- *.
   ipso
     (congruence
-      (Bit.Law.disjunction.commutativity &x7 &y7)
-      (Bit.Law.disjunction.commutativity &x6 &y6)
-      (Bit.Law.disjunction.commutativity &x5 &y5)
-      (Bit.Law.disjunction.commutativity &x4 &y4)
-      (Bit.Law.disjunction.commutativity &x3 &y3)
-      (Bit.Law.disjunction.commutativity &x2 &y2)
-      (Bit.Law.disjunction.commutativity &x1 &y1)
-      (Bit.Law.disjunction.commutativity &x0 &y0)).
+      (Bit.Law.OR.commutativity &x7 &y7)
+      (Bit.Law.OR.commutativity &x6 &y6)
+      (Bit.Law.OR.commutativity &x5 &y5)
+      (Bit.Law.OR.commutativity &x4 &y4)
+      (Bit.Law.OR.commutativity &x3 &y3)
+      (Bit.Law.OR.commutativity &x2 &y2)
+      (Bit.Law.OR.commutativity &x1 &y1)
+      (Bit.Law.OR.commutativity &x0 &y0)).
 Qed.
 
-(* Byte.Law.disjunction.identity *)
+(* Byte.Law.OR.identity *)
 Theorem identity
-  : forall (x : Byte), (Zero |. x = x) /\ (x |. Zero = x).
+  : forall (x : Byte), (Zero || x = x) /\ (x || Zero = x).
 Proof.
   intros x.
   divide et impera.
   - match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
     quod idem est.
-  - leibniz (disjunction.commutativity &x Zero) in |- *.
+  - leibniz (OR.commutativity &x Zero) in |- *.
     match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
     quod idem est.
 Qed.
 
-(* Byte.Law.disjunction.idempotence *)
-Theorem idempotence : forall (x : Byte), x |. x = x.
+(* Byte.Law.OR.idempotence *)
+Theorem idempotence : forall (x : Byte), x || x = x.
 Proof.
   intros x.
   match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
   simpl in |- *.
   ipso
     (congruence
-      (Bit.Law.disjunction.idempotence &x7)
-      (Bit.Law.disjunction.idempotence &x6)
-      (Bit.Law.disjunction.idempotence &x5)
-      (Bit.Law.disjunction.idempotence &x4)
-      (Bit.Law.disjunction.idempotence &x3)
-      (Bit.Law.disjunction.idempotence &x2)
-      (Bit.Law.disjunction.idempotence &x1)
-      (Bit.Law.disjunction.idempotence &x0)).
+      (Bit.Law.OR.idempotence &x7)
+      (Bit.Law.OR.idempotence &x6)
+      (Bit.Law.OR.idempotence &x5)
+      (Bit.Law.OR.idempotence &x4)
+      (Bit.Law.OR.idempotence &x3)
+      (Bit.Law.OR.idempotence &x2)
+      (Bit.Law.OR.idempotence &x1)
+      (Bit.Law.OR.idempotence &x0)).
 Qed.
 
-End disjunction. (* Byte.Law.disjunction *)
+End OR. (* Byte.Law.OR *)
 
-Module sejunction. (* Byte.Law.sejunction *)
+Module XOR. (* Byte.Law.XOR *)
 
-(* Byte.Law.sejunction.associativity *)
+(* Byte.Law.XOR.associativity *)
 Theorem associativity
   : forall (x : Byte) (y : Byte) (z : Byte),
-      (x ^. y) ^. z = x ^. (y ^. z).
+      (x ^^ y) ^^ z = x ^^ (y ^^ z).
 Proof.
   intros x y z.
   match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
@@ -1202,19 +1223,19 @@ Proof.
   simpl in |- *.
   ipso
     (congruence
-      (Bit.Law.sejunction.associativity &x7 &y7 &z7)
-      (Bit.Law.sejunction.associativity &x6 &y6 &z6)
-      (Bit.Law.sejunction.associativity &x5 &y5 &z5)
-      (Bit.Law.sejunction.associativity &x4 &y4 &z4)
-      (Bit.Law.sejunction.associativity &x3 &y3 &z3)
-      (Bit.Law.sejunction.associativity &x2 &y2 &z2)
-      (Bit.Law.sejunction.associativity &x1 &y1 &z1)
-      (Bit.Law.sejunction.associativity &x0 &y0 &z0)).
+      (Bit.Law.XOR.associativity &x7 &y7 &z7)
+      (Bit.Law.XOR.associativity &x6 &y6 &z6)
+      (Bit.Law.XOR.associativity &x5 &y5 &z5)
+      (Bit.Law.XOR.associativity &x4 &y4 &z4)
+      (Bit.Law.XOR.associativity &x3 &y3 &z3)
+      (Bit.Law.XOR.associativity &x2 &y2 &z2)
+      (Bit.Law.XOR.associativity &x1 &y1 &z1)
+      (Bit.Law.XOR.associativity &x0 &y0 &z0)).
 Qed.
 
-(* Byte.Law.sejunction.commutativity *)
+(* Byte.Law.XOR.commutativity *)
 Theorem commutativity
-  : forall (x : Byte) (y : Byte), x ^. y = y ^. x.
+  : forall (x : Byte) (y : Byte), x ^^ y = y ^^ x.
 Proof.
   intros x y.
   match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
@@ -1222,31 +1243,31 @@ Proof.
   simpl in |- *.
   ipso
     (congruence
-      (Bit.Law.sejunction.commutativity &x7 &y7)
-      (Bit.Law.sejunction.commutativity &x6 &y6)
-      (Bit.Law.sejunction.commutativity &x5 &y5)
-      (Bit.Law.sejunction.commutativity &x4 &y4)
-      (Bit.Law.sejunction.commutativity &x3 &y3)
-      (Bit.Law.sejunction.commutativity &x2 &y2)
-      (Bit.Law.sejunction.commutativity &x1 &y1)
-      (Bit.Law.sejunction.commutativity &x0 &y0)).
+      (Bit.Law.XOR.commutativity &x7 &y7)
+      (Bit.Law.XOR.commutativity &x6 &y6)
+      (Bit.Law.XOR.commutativity &x5 &y5)
+      (Bit.Law.XOR.commutativity &x4 &y4)
+      (Bit.Law.XOR.commutativity &x3 &y3)
+      (Bit.Law.XOR.commutativity &x2 &y2)
+      (Bit.Law.XOR.commutativity &x1 &y1)
+      (Bit.Law.XOR.commutativity &x0 &y0)).
 Qed.
 
-(* Byte.Law.sejunction.identity *)
+(* Byte.Law.XOR.identity *)
 Theorem identity
-  : forall (x : Byte), (Zero ^. x = x) /\ (x ^. Zero = x).
+  : forall (x : Byte), (Zero ^^ x = x) /\ (x ^^ Zero = x).
 Proof.
   intros x.
   divide et impera.
   - match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
     quod idem est.
-  - leibniz (sejunction.commutativity &x Zero) in |- *.
+  - leibniz (XOR.commutativity &x Zero) in |- *.
     match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
     quod idem est.
 Qed.
 
-(* Byte.Law.sejunction.irreflexivity *)
-Theorem irreflexivity : forall (x : Byte), x ^. x = Zero.
+(* Byte.Law.XOR.irreflexivity *)
+Theorem irreflexivity : forall (x : Byte), x ^^ x = Zero.
 Proof.
   intros x.
   match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
@@ -1254,21 +1275,76 @@ Proof.
   simpl in |- *.
   ipso
     (congruence
-      (Bit.Law.sejunction.irreflexivity &x7) (Bit.Law.sejunction.irreflexivity &x6)
-      (Bit.Law.sejunction.irreflexivity &x5) (Bit.Law.sejunction.irreflexivity &x4)
-      (Bit.Law.sejunction.irreflexivity &x3) (Bit.Law.sejunction.irreflexivity &x2)
-      (Bit.Law.sejunction.irreflexivity &x1) (Bit.Law.sejunction.irreflexivity &x0)).
+      (Bit.Law.XOR.irreflexivity &x7) (Bit.Law.XOR.irreflexivity &x6)
+      (Bit.Law.XOR.irreflexivity &x5) (Bit.Law.XOR.irreflexivity &x4)
+      (Bit.Law.XOR.irreflexivity &x3) (Bit.Law.XOR.irreflexivity &x2)
+      (Bit.Law.XOR.irreflexivity &x1) (Bit.Law.XOR.irreflexivity &x0)).
 Qed.
 
-(* Byte.Law.sejunction.inverse *)
+(* Byte.Law.XOR.inverse *)
 Theorem inverse
-  : forall (x : Byte), (x ^. x = Zero) /\ (x ^. x = Zero).
+  : forall (x : Byte), (x ^^ x = Zero) /\ (x ^^ x = Zero).
 Proof.
   intros x.
-  divide et impera; ipso (sejunction.irreflexivity &x).
+  divide et impera; ipso (XOR.irreflexivity &x).
 Qed.
 
-End sejunction. (* Byte.Law.sejunction *)
+End XOR. (* Byte.Law.XOR *)
+
+Module NAND. (* Byte.Law.NAND *)
+
+(* Byte.Law.NAND.specification *)
+Theorem specification : forall (x : Byte) (y : Byte), nand x y = ~. (x && y).
+Proof.
+  intros x y.
+  ipso (Identity.reflexivity (nand &x &y)).
+Qed.
+
+End NAND. (* Byte.Law.NAND *)
+
+Module NOR. (* Byte.Law.NOR *)
+
+(* Byte.Law.NOR.specification *)
+Theorem specification : forall (x : Byte) (y : Byte), nor x y = ~. (x || y).
+Proof.
+  intros x y.
+  ipso (Identity.reflexivity (nor &x &y)).
+Qed.
+
+End NOR. (* Byte.Law.NOR *)
+
+Module XNOR. (* Byte.Law.XNOR *)
+
+(* Byte.Law.XNOR.specification *)
+Theorem specification : forall (x : Byte) (y : Byte), xnor x y = ~. (x ^^ y).
+Proof.
+  intros x y.
+  ipso (Identity.reflexivity (xnor &x &y)).
+Qed.
+
+End XNOR. (* Byte.Law.XNOR *)
+
+Module IMPLIES. (* Byte.Law.IMPLIES *)
+
+(* Byte.Law.IMPLIES.specification *)
+Theorem specification : forall (x : Byte) (y : Byte), implies x y = ~. x || y.
+Proof.
+  intros x y.
+  ipso (Identity.reflexivity (implies &x &y)).
+Qed.
+
+End IMPLIES. (* Byte.Law.IMPLIES *)
+
+Module NIMPLIES. (* Byte.Law.NIMPLIES *)
+
+(* Byte.Law.NIMPLIES.specification *)
+Theorem specification : forall (x : Byte) (y : Byte), nimplies x y = x && ~. y.
+Proof.
+  intros x y.
+  ipso (Identity.reflexivity (nimplies &x &y)).
+Qed.
+
+End NIMPLIES. (* Byte.Law.NIMPLIES *)
 
 Module conversion. (* Byte.Law.conversion *)
 
@@ -1956,47 +2032,47 @@ Number Notation Byte Byte.convert.from.numeral Byte.convert.into.numeral
 Bind Scope principia_byte_scope with Byte.
 
 Instance Byte_and_monoid
-  : Monoid Byte.and (Byte.flip Byte.Zero) :=
+  : Monoid Byte.and (Byte.not Byte.Zero) :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := {| Associative.associativity := Byte.Law.conjunction.associativity |} |}
-   ; Monoid.identity := Byte.Law.conjunction.identity |}.
+      {| Semi.Group.associativity := {| Associative.associativity := Byte.Law.AND.associativity |} |}
+   ; Monoid.identity := Byte.Law.AND.identity |}.
 
 Instance Byte_or_monoid
   : Monoid Byte.or Byte.Zero :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := {| Associative.associativity := Byte.Law.disjunction.associativity |} |}
-   ; Monoid.identity := Byte.Law.disjunction.identity |}.
+      {| Semi.Group.associativity := {| Associative.associativity := Byte.Law.OR.associativity |} |}
+   ; Monoid.identity := Byte.Law.OR.identity |}.
 
 Instance Byte_xor_monoid
   : Monoid Byte.xor Byte.Zero :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := {| Associative.associativity := Byte.Law.sejunction.associativity |} |}
-   ; Monoid.identity := Byte.Law.sejunction.identity |}.
+      {| Semi.Group.associativity := {| Associative.associativity := Byte.Law.XOR.associativity |} |}
+   ; Monoid.identity := Byte.Law.XOR.identity |}.
 
 Instance Byte_and_commutative
   : Commutative Byte.and :=
-  {| Commutative.commutativity := Byte.Law.conjunction.commutativity |}.
+  {| Commutative.commutativity := Byte.Law.AND.commutativity |}.
 
 Instance Byte_or_commutative
   : Commutative Byte.or :=
-  {| Commutative.commutativity := Byte.Law.disjunction.commutativity |}.
+  {| Commutative.commutativity := Byte.Law.OR.commutativity |}.
 
 Instance Byte_xor_commutative
   : Commutative Byte.xor :=
-  {| Commutative.commutativity := Byte.Law.sejunction.commutativity |}.
+  {| Commutative.commutativity := Byte.Law.XOR.commutativity |}.
 
 Instance Byte_and_idempotent
   : Idempotent Byte.and :=
-  {| Idempotent.idempotence := Byte.Law.conjunction.idempotence |}.
+  {| Idempotent.idempotence := Byte.Law.AND.idempotence |}.
 
 Instance Byte_or_idempotent
   : Idempotent Byte.or :=
-  {| Idempotent.idempotence := Byte.Law.disjunction.idempotence |}.
+  {| Idempotent.idempotence := Byte.Law.OR.idempotence |}.
 
 Instance Byte_xor_group
   : Group Byte.xor Byte.Zero (fun (x : Byte) . x) :=
   {| Group.monoid := Byte_xor_monoid
-   ; Group.inverse := Byte.Law.sejunction.inverse |}.
+   ; Group.inverse := Byte.Law.XOR.inverse |}.
 
 Instance Byte_xor_abelian_group
   : Group.Abelian Byte.xor Byte.Zero (fun (x : Byte) . x) :=
@@ -2004,7 +2080,7 @@ Instance Byte_xor_abelian_group
    ; Group.Abelian.commutativity := Byte_xor_commutative |}.
 
 Instance Byte_ring
-  : Ring Byte.xor Byte.Zero (fun (x : Byte) . x) Byte.and (Byte.flip Byte.Zero) :=
+  : Ring Byte.xor Byte.Zero (fun (x : Byte) . x) Byte.and (Byte.not Byte.Zero) :=
   {| Ring.abelian_group := Byte_xor_abelian_group
    ; Ring.monoid := Byte_and_monoid
-   ; Ring.distributivity := {| Distributive.distributivity := Byte.Law.conjunction.distributivity.over.sejunction |} |}.
+   ; Ring.distributivity := {| Distributive.distributivity := Byte.Law.AND.distributivity.over.XOR |} |}.

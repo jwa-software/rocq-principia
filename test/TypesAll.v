@@ -996,7 +996,7 @@ Example types_all_delivers_kleene3_weak_any_unknown_specification
 
 Example types_all_delivers_kleene3_weak_any_de_morgan
   : forall (l : List Kleene3),
-      Kleene3.negate (Kleene3.Weak.any l) = Kleene3.Weak.all (List.map Kleene3.negate l)
+      Kleene3.not (Kleene3.Weak.any l) = Kleene3.Weak.all (List.map Kleene3.not l)
   := Kleene3.Weak.Law.any.De.Morgan.
 
 Example types_all_delivers_kleene3_strong_all_conversion
@@ -1402,7 +1402,7 @@ Example types_all_delivers_comparable_equality_symmetry
   := fun (A : Type) (C : Comparable A) .
       Comparable.Law.equality.symmetry.
 
-Example types_all_delivers_bool_conjunction_truth_specification
+Example types_all_delivers_bool_and_truth_specification
   : forall (b1 : Bool) (b2 : Bool), b1 \and b2 = true <-> b1 = true /\ b2 = true
   := Bool.Law.AND.truth.specification.
 

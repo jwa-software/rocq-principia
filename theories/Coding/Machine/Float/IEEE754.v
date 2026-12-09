@@ -1907,7 +1907,7 @@ Module combination. (* IEEE754.combination *)
 (* IEEE754.combination.negation *)
 Local Lemma negation
   : forall (s : Bit) (n : Nat0.Fast) (d : Nat.Fast) (e : Bin.Signed),
-      value (~. s)%bit n d e = Rational.negate (value s n d e).
+      value (\bnot s)%bit n d e = Rational.negate (value s n d e).
 Proof.
   intros s n d e.
   match &s with | | end.
@@ -2034,7 +2034,7 @@ Qed.
 Local Lemma cancellation
   : forall (s : Bit) (u : Nat0.Fast) (u' : Nat0.Fast) (c : Nat0.Fast) (v : Nat.Fast)
       (g : Bin.Signed),
-      u = (u' + c)%nat0_fast -> (value s u v g + value (~. s)%bit u' v g)%q = value s c v g.
+      u = (u' + c)%nat0_fast -> (value s u v g + value (\bnot s)%bit u' v g)%q = value s c v g.
 Proof.
   intros s u u' c v g h.
   leibniz
@@ -2057,7 +2057,7 @@ Proof.
   lemma opposite
     : forall (s : Bit) (a : Nat0.Fast) (b : Nat0.Fast),
         forsome (t : Bit) (u : Nat0.Fast),
-          (value s a &v &g + value (~. s)%bit b &v &g)%q = value t u &v &g.
+          (value s a &v &g + value (\bnot s)%bit b &v &g)%q = value t u &v &g.
   {
     intros s a b.
     match (Ordered.less_than &a &b) with | | end |- c.
@@ -2065,19 +2065,19 @@ Proof.
         := modus aequans (Ordered.reflection _ _), &c.
       let proof back
         := subtraction_saturating_specification _ _ (Closure.Reflexive.Law.inclusion _ _ &lt).
-      exists (~. &s)%bit, (Nat0.Fast.sub.saturating &b &a).
+      exists (\bnot &s)%bit, (Nat0.Fast.sub.saturating &b &a).
       leibniz
-        (Rational.Law.addition.commutativity (value &s &a &v &g) (value (~. &s)%bit &b &v &g))
+        (Rational.Law.addition.commutativity (value &s &a &v &g) (value (\bnot &s)%bit &b &v &g))
         in |- *.
-      lemma flip : value &s &a &v &g = value (~. ~. &s)%bit &a &v &g.
+      lemma flip : value &s &a &v &g = value (\bnot \bnot &s)%bit &a &v &g.
       {
-        leibniz (Bit.Law.flipping.involution &s) in |- *.
+        leibniz (Bit.Law.NOT.involution &s) in |- *.
         quod idem est.
       }
       leibniz &flip in |- *.
       ipso
         (combination.cancellation
-          (~. &s)%bit &b &a (Nat0.Fast.sub.saturating &b &a) &v &g (symm &back)).
+          (\bnot &s)%bit &b &a (Nat0.Fast.sub.saturating &b &a) &v &g (symm &back)).
     - let proof le
         := modus aequans (Ordered.Law.order.strict.refutation _ _), &c.
       let proof back := subtraction_saturating_specification _ _ &le.
@@ -2098,7 +2098,7 @@ Local Lemma product
   : forall (s1 : Bit) (n1 : Nat0.Fast) (d1 : Nat.Fast) (e1 : Bin.Signed)
       (s2 : Bit) (n2 : Nat0.Fast) (d2 : Nat.Fast) (e2 : Bin.Signed),
       (value s1 n1 d1 e1 * value s2 n2 d2 e2)%q
-      = value (s1 ^. s2)%bit (n1 * n2)%nat0_fast (d1 * d2)%nat_fast (e1 + e2)%b.
+      = value (s1 \bxor s2)%bit (n1 * n2)%nat0_fast (d1 * d2)%nat_fast (e1 + e2)%b.
 Proof.
   intros s1 n1 d1 e1 s2 n2 d2 e2.
   lemma magnitude
@@ -2344,12 +2344,12 @@ Qed.
 (* IEEE754.distance.opposite *)
 Local Lemma opposite
   : forall (s : Bit) (u : Nat0.Fast) (u' : Nat0.Fast) (v : Nat.Fast) (g : Bin.Signed),
-      Rational.abs (value s u v g - value (Bit.flip s) u' v g)%q = value 0%bit (u + u')%nat0_fast v g.
+      Rational.abs (value s u v g - value (\bnot s) u' v g)%q = value 0%bit (u + u')%nat0_fast v g.
 Proof.
   intros s u u' v g.
   match &s with | | end.
   - lemma turned
-      : (value 0%bit &u &v &g - value (Bit.flip 0%bit) &u' &v &g)%q
+      : (value 0%bit &u &v &g - value (\bnot 0%bit) &u' &v &g)%q
         = (value 0%bit &u &v &g + value 0%bit &u' &v &g)%q.
     {
       lemma facto
@@ -2368,7 +2368,7 @@ Proof.
     leibniz &turned, (combination.sum 0%bit &u &u' &v &g) in |- *.
     ipso (Rational.Law.magnitude.identity _ (distance.nonnegativity _ &v &g)).
   - lemma turned
-      : (value 1%bit &u &v &g - value (Bit.flip 1%bit) &u' &v &g)%q
+      : (value 1%bit &u &v &g - value (\bnot 1%bit) &u' &v &g)%q
         = Rational.negate (value 0%bit &u &v &g + value 0%bit &u' &v &g)%q.
     {
       lemma facto
@@ -2639,7 +2639,7 @@ Proof.
     - ipso &z.
     - ex &p quodlibet.
   }
-  lemma sides : &sz = &s \/ &sz = Bit.flip &s.
+  lemma sides : &sz = &s \/ &sz = \bnot &s.
   {
     match &s with | | end; match &sz with | | end.
     - ipso ((refl _) \disj _).
@@ -3749,10 +3749,10 @@ Definition round := fun (m : Rounding) .
 Definition negate := fun (x : T) .
   convert.from.representation
     (match convert.into.representation x with
-     | Representation.Zero s         => Representation.Zero (~. s)%bit
-     | Representation.Infinity s     => Representation.Infinity (~. s)%bit
-     | Representation.NaN s n a      => Representation.NaN (~. s)%bit n a
-     | Representation.Finite s n e a => Representation.Finite (~. s)%bit n e a
+     | Representation.Zero s         => Representation.Zero (\bnot s)%bit
+     | Representation.Infinity s     => Representation.Infinity (\bnot s)%bit
+     | Representation.NaN s n a      => Representation.NaN (\bnot s)%bit n a
+     | Representation.Finite s n e a => Representation.Finite (\bnot s)%bit n e a
      end).
 
 (* The sign bit cleared, a NaN's included. *)
@@ -3811,7 +3811,7 @@ Definition add := fun (m : Rounding) (x : T) (y : T) .
   | Representation.Infinity _, _ => x
   | _, Representation.Infinity _ => y
   | Representation.Zero sx, Representation.Zero sy =>
-      convert.from.representation (Representation.Zero (sx &. sy)%bit)
+      convert.from.representation (Representation.Zero (sx \band sy)%bit)
   | Representation.Zero _, Representation.Finite sy my ey _ => round m sy my Nat.Fast.Unity ey
   | Representation.Finite sx mx ex _, Representation.Zero _ => round m sx mx Nat.Fast.Unity ex
   | Representation.Finite sx mx ex _, Representation.Finite sy my ey _ =>
@@ -3835,19 +3835,19 @@ Definition mul := fun (m : Rounding) (x : T) (y : T) .
   | Representation.Infinity _, Representation.Zero _ => nan.quiet
   | Representation.Zero _, Representation.Infinity _ => nan.quiet
   | Representation.Infinity sx, Representation.Infinity sy =>
-      convert.from.representation (Representation.Infinity (sx ^. sy)%bit)
+      convert.from.representation (Representation.Infinity (sx \bxor sy)%bit)
   | Representation.Infinity sx, Representation.Finite sy _ _ _ =>
-      convert.from.representation (Representation.Infinity (sx ^. sy)%bit)
+      convert.from.representation (Representation.Infinity (sx \bxor sy)%bit)
   | Representation.Finite sx _ _ _, Representation.Infinity sy =>
-      convert.from.representation (Representation.Infinity (sx ^. sy)%bit)
+      convert.from.representation (Representation.Infinity (sx \bxor sy)%bit)
   | Representation.Zero sx, Representation.Zero sy =>
-      convert.from.representation (Representation.Zero (sx ^. sy)%bit)
+      convert.from.representation (Representation.Zero (sx \bxor sy)%bit)
   | Representation.Zero sx, Representation.Finite sy _ _ _ =>
-      convert.from.representation (Representation.Zero (sx ^. sy)%bit)
+      convert.from.representation (Representation.Zero (sx \bxor sy)%bit)
   | Representation.Finite sx _ _ _, Representation.Zero sy =>
-      convert.from.representation (Representation.Zero (sx ^. sy)%bit)
+      convert.from.representation (Representation.Zero (sx \bxor sy)%bit)
   | Representation.Finite sx mx ex _, Representation.Finite sy my ey _ =>
-      round m (sx ^. sy)%bit (mx * my)%nat0_fast Nat.Fast.Unity (ex + ey)%b
+      round m (sx \bxor sy)%bit (mx * my)%nat0_fast Nat.Fast.Unity (ex + ey)%b
   end.
 
 (* A NaN operand, two zeros and two infinities give [nan.quiet]; otherwise
@@ -3864,22 +3864,22 @@ Definition div := fun (m : Rounding) (x : T) (y : T) .
   | Representation.Infinity _, Representation.Infinity _ => nan.quiet
   | Representation.Zero _, Representation.Zero _ => nan.quiet
   | Representation.Infinity sx, Representation.Zero sy =>
-      convert.from.representation (Representation.Infinity (sx ^. sy)%bit)
+      convert.from.representation (Representation.Infinity (sx \bxor sy)%bit)
   | Representation.Infinity sx, Representation.Finite sy _ _ _ =>
-      convert.from.representation (Representation.Infinity (sx ^. sy)%bit)
+      convert.from.representation (Representation.Infinity (sx \bxor sy)%bit)
   | Representation.Finite sx _ _ _, Representation.Zero sy =>
-      convert.from.representation (Representation.Infinity (sx ^. sy)%bit)
+      convert.from.representation (Representation.Infinity (sx \bxor sy)%bit)
   | Representation.Zero sx, Representation.Infinity sy =>
-      convert.from.representation (Representation.Zero (sx ^. sy)%bit)
+      convert.from.representation (Representation.Zero (sx \bxor sy)%bit)
   | Representation.Finite sx _ _ _, Representation.Infinity sy =>
-      convert.from.representation (Representation.Zero (sx ^. sy)%bit)
+      convert.from.representation (Representation.Zero (sx \bxor sy)%bit)
   | Representation.Zero sx, Representation.Finite sy _ _ _ =>
-      convert.from.representation (Representation.Zero (sx ^. sy)%bit)
+      convert.from.representation (Representation.Zero (sx \bxor sy)%bit)
   | Representation.Finite sx mx ex _, Representation.Finite sy my ey _ =>
       match my with
       | Nat0.Fast.Zero       =>
-          convert.from.representation (Representation.Infinity (sx ^. sy)%bit)
-      | Nat0.Fast.Positive b => round m (sx ^. sy)%bit mx b (ex - ey)%b
+          convert.from.representation (Representation.Infinity (sx \bxor sy)%bit)
+      | Nat0.Fast.Positive b => round m (sx \bxor sy)%bit mx b (ex - ey)%b
       end
   end.
 
@@ -8345,10 +8345,10 @@ Local Lemma representation
   : forall (x : T),
       convert.into.representation (negate x)
       = match convert.into.representation x with
-        | Representation.Zero s         => Representation.Zero (~. s)%bit
-        | Representation.Infinity s     => Representation.Infinity (~. s)%bit
-        | Representation.NaN s n a      => Representation.NaN (~. s)%bit n a
-        | Representation.Finite s n e a => Representation.Finite (~. s)%bit n e a
+        | Representation.Zero s         => Representation.Zero (\bnot s)%bit
+        | Representation.Infinity s     => Representation.Infinity (\bnot s)%bit
+        | Representation.NaN s n a      => Representation.NaN (\bnot s)%bit n a
+        | Representation.Finite s n e a => Representation.Finite (\bnot s)%bit n e a
         end.
 Proof.
   intro x.
@@ -8364,7 +8364,7 @@ Proof.
   {
     leibniz (negation.representation (negate &x)), (negation.representation &x) in |- *.
     match (convert.into.representation &x) with | s | s | s p a | s n e a end;
-      leibniz (Bit.Law.flipping.involution &s) in |- *; quod idem est.
+      leibniz (Bit.Law.NOT.involution &s) in |- *; quod idem est.
   }
   let proof f := congru convert.from.representation, &inner.
   leibniz
@@ -8420,7 +8420,7 @@ Proof.
   - leibniz (narrowing.rational.zero &x &s &c) in &h.
     let proof w := Option.Law.some.injectivity &h.
     leibniz
-      <- &w, (narrowing.rational.zero (negate &x) (~. &s)%bit &r),
+      <- &w, (narrowing.rational.zero (negate &x) (\bnot &s)%bit &r),
       (Group.Law.inversion.identity (op := Rational.add) (inv := Rational.negate))
       in |- *.
     quod idem est.
@@ -8433,7 +8433,7 @@ Proof.
   - leibniz (narrowing.rational.finite &x &s &n &e &a &c) in &h.
     let proof w := Option.Law.some.injectivity &h.
     leibniz
-      <- &w, (narrowing.rational.finite (negate &x) (~. &s)%bit &n &e &a &r),
+      <- &w, (narrowing.rational.finite (negate &x) (\bnot &s)%bit &n &e &a &r),
       (combination.negation &s &n Nat.Fast.Unity &e)
       in |- *.
     quod idem est.
@@ -8556,22 +8556,22 @@ Proof.
           (Ordered.Law.comparison.strict.specification _ _), &d.
       let proof back
         := subtraction_saturating_specification _ _ (Closure.Reflexive.Law.inclusion _ _ &lt).
-      exists (~. &sx)%bit, (Nat0.Fast.sub.saturating &ay &ax).
-      lemma twice : value &sx &ax Nat.Fast.Unity &e = value (~. ~. &sx)%bit &ax Nat.Fast.Unity &e.
+      exists (\bnot &sx)%bit, (Nat0.Fast.sub.saturating &ay &ax).
+      lemma twice : value &sx &ax Nat.Fast.Unity &e = value (\bnot \bnot &sx)%bit &ax Nat.Fast.Unity &e.
       {
-        leibniz (Bit.Law.flipping.involution &sx) in |- *.
+        leibniz (Bit.Law.NOT.involution &sx) in |- *.
         quod idem est.
       }
       leibniz
         (Rational.Law.addition.commutativity
-          (value &sx &ax Nat.Fast.Unity &e) (value (~. &sx)%bit &ay Nat.Fast.Unity &e)),
+          (value &sx &ax Nat.Fast.Unity &e) (value (\bnot &sx)%bit &ay Nat.Fast.Unity &e)),
         &twice
         in |- *.
       ipso
         ((refl _) \conj
           (symm
             (combination.cancellation
-              (~. &sx)%bit &ay &ax (Nat0.Fast.sub.saturating &ay &ax) Nat.Fast.Unity &e
+              (\bnot &sx)%bit &ay &ax (Nat0.Fast.sub.saturating &ay &ax) Nat.Fast.Unity &e
               (symm &back)))).
     + let proof same
         := modus aequans
@@ -8900,7 +8900,7 @@ Proof.
   simpl add in |- *.
   match (convert.into.representation &x) with | sx | sx | sx px ax | sx mx ex ax end |- rx;
     match (convert.into.representation &y) with | sy | sy | sy py ay | sy my ey ay end |- ry.
-  - leibniz (Bit.Law.conjunction.commutativity &sx &sy) in |- *.
+  - leibniz (Bit.Law.AND.commutativity &sx &sy) in |- *.
     quod idem est.
   - quod idem est.
   - quod idem est.
@@ -9091,7 +9091,7 @@ Proof.
       let proof wy := Option.Law.some.injectivity &hy.
       let proof p
         : (value &sx &mx Nat.Fast.Unity &ex * value &sy &my Nat.Fast.Unity &ey)%q
-          = value (&sx ^. &sy)%bit (&mx * &my)%nat0_fast Nat.Fast.Unity (&ex + &ey)%b
+          = value (&sx \bxor &sy)%bit (&mx * &my)%nat0_fast Nat.Fast.Unity (&ex + &ey)%b
         := combination.product &sx &mx Nat.Fast.Unity &ex &sy &my Nat.Fast.Unity &ey.
       leibniz <- &wx, <- &wy, &p in &hq.
       ipso (coincidence &m _ _ _ _ &s &n &d &e (symm &hq)).
@@ -9230,20 +9230,20 @@ Proof.
   simpl mul in |- *.
   lemma zeros
     : forall (a : Bit) (b : Bit),
-        convert.from.representation (Representation.Zero (a ^. b)%bit)
-        = convert.from.representation (Representation.Zero (b ^. a)%bit).
+        convert.from.representation (Representation.Zero (a \bxor b)%bit)
+        = convert.from.representation (Representation.Zero (b \bxor a)%bit).
   {
     intros a b.
-    leibniz (Bit.Law.sejunction.commutativity &a &b) in |- *.
+    leibniz (Bit.Law.XOR.commutativity &a &b) in |- *.
     quod idem est.
   }
   lemma infinities
     : forall (a : Bit) (b : Bit),
-        convert.from.representation (Representation.Infinity (a ^. b)%bit)
-        = convert.from.representation (Representation.Infinity (b ^. a)%bit).
+        convert.from.representation (Representation.Infinity (a \bxor b)%bit)
+        = convert.from.representation (Representation.Infinity (b \bxor a)%bit).
   {
     intros a b.
-    leibniz (Bit.Law.sejunction.commutativity &a &b) in |- *.
+    leibniz (Bit.Law.XOR.commutativity &a &b) in |- *.
     quod idem est.
   }
   match (convert.into.representation &x) with | sx | sx | sx px ax | sx mx ex ax end |- rx;
@@ -9264,11 +9264,11 @@ Proof.
   - ipso (&infinities &sx &sy).
   - quod idem est.
   - lemma swap
-      : round &m (&sx ^. &sy)%bit (&mx * &my)%nat0_fast Nat.Fast.Unity (&ex + &ey)%b
-        = round &m (&sy ^. &sx)%bit (&my * &mx)%nat0_fast Nat.Fast.Unity (&ey + &ex)%b.
+      : round &m (&sx \bxor &sy)%bit (&mx * &my)%nat0_fast Nat.Fast.Unity (&ex + &ey)%b
+        = round &m (&sy \bxor &sx)%bit (&my * &mx)%nat0_fast Nat.Fast.Unity (&ey + &ex)%b.
     {
       leibniz
-        (Bit.Law.sejunction.commutativity &sx &sy),
+        (Bit.Law.XOR.commutativity &sx &sy),
         (Nat0.Fast.Law.multiplication.commutativity &mx &my),
         (Bin.Signed.Law.addition.commutativity &ex &ey)
         in |- *.
@@ -9330,17 +9330,17 @@ Proof.
       match (rounding.unpacking &my &ey &ay) with | py _ end.
       match &my with | | b end.
       * ex (order_strict_irreflexivity _ &py) quodlibet.
-      * lemma back : ((&sx ^. &sy) ^. &sy)%bit = &sx.
+      * lemma back : ((&sx \bxor &sy) \bxor &sy)%bit = &sx.
         {
           match &sx with | | end; match &sy with | | end; quod idem est.
         }
         let proof p
-          : (value (&sx ^. &sy)%bit &mx &b (&ex - &ey)%b
+          : (value (&sx \bxor &sy)%bit &mx &b (&ex - &ey)%b
               * value &sy (Nat0.Fast.Positive &b) Nat.Fast.Unity &ey)%q
-            = value ((&sx ^. &sy) ^. &sy)%bit (&mx * Nat0.Fast.Positive &b)%nat0_fast
+            = value ((&sx \bxor &sy) \bxor &sy)%bit (&mx * Nat0.Fast.Positive &b)%nat0_fast
                 (&b * Nat.Fast.Unity)%nat_fast ((&ex - &ey) + &ey)%b
           := combination.product
-            (&sx ^. &sy)%bit &mx &b (&ex - &ey)%b
+            (&sx \bxor &sy)%bit &mx &b (&ex - &ey)%b
             &sy (Nat0.Fast.Positive &b) Nat.Fast.Unity &ey.
         match (Nat.Fast.Law.multiplication.identity &b) with | _ unit end.
         let proof widened
@@ -9351,14 +9351,14 @@ Proof.
           &back, &unit, (signed_addition_inversion_subtraction &ex &ey), &widened, &wx, &wy
           in &p.
         let proof one := Rational.Law.inverse.specification _ _ &hi.
-        lemma quotient : value (&sx ^. &sy)%bit &mx &b (&ex - &ey)%b = (&vx * &iy)%q.
+        lemma quotient : value (&sx \bxor &sy)%bit &mx &b (&ex - &ey)%b = (&vx * &iy)%q.
         {
           leibniz
             <- &p,
             (Rational.Law.multiplication.associativity
-              (value (&sx ^. &sy)%bit &mx &b (&ex - &ey)%b) &vy &iy),
+              (value (&sx \bxor &sy)%bit &mx &b (&ex - &ey)%b) &vy &iy),
             &one, (Rational.Law.multiplication.right.identity
-              (value (&sx ^. &sy)%bit &mx &b (&ex - &ey)%b))
+              (value (&sx \bxor &sy)%bit &mx &b (&ex - &ey)%b))
             in |- *.
           quod idem est.
         }
@@ -9787,7 +9787,7 @@ Proof.
             (combination.product
               &s (Nat0.Fast.Positive 10%nat_fast * &u)%nat0_fast Nat.Fast.Unity &k
               &s (Nat0.Fast.Positive 10%nat_fast * &u)%nat0_fast Nat.Fast.Unity &k),
-            (Bit.Law.sejunction.irreflexivity &s),
+            (Bit.Law.XOR.irreflexivity &s),
             (multiplication_interchange
               (Nat0.Fast.Positive 10%nat_fast) &u (Nat0.Fast.Positive 10%nat_fast) &u)
             in |- *.

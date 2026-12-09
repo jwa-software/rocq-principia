@@ -57,7 +57,7 @@ A base type is built from no other type: every constructor takes no argument, so
 - **The type.** `Kleene3` has `Kleene3.true`, `Kleene3.unknown` and `Kleene3.false`. The negation, the conversions and the two orders belong to the type, and their notations stand under `%k3`.
 - **The logics.** The connectives `and`, `or` and `implies` belong to a logic on these values, and there are two. `Kleene3.Strong` is the strong three-valued logic of Kleene, also called K3, and `Kleene3.Weak` is his weak one. `Kleene3.Logic` lists what a logic on these values has, its operations and the laws of both, and Rocq checks each logic against it.
 - **The files.** `theories/Types/Base/Kleene3.v` holds the type, `Kleene3/Logic.v` holds `Kleene3.Logic`, and `Kleene3/Strong.v` and `Kleene3/Weak.v` hold the two logics.
-- **The operations.** `Kleene3.negate`, `Kleene3.Strong.and` and `Kleene3.Strong.or`, written `!`, `&&` and `||` under `%k3_strong`, which also holds the orders, so one scope writes a whole formula. `!` swaps `true` and `false` and keeps `unknown`. `&&` takes the lesser of its arguments, and `||` the greater:
+- **The operations.** `Kleene3.not`, `Kleene3.Strong.and` and `Kleene3.Strong.or`, written `!`, `&&` and `||` under `%k3_strong`, which also holds the orders, so one scope writes a whole formula. Their laws are under the gate names, `Kleene3.Strong.Law.AND.commutativity`, as those of `Bool` are. `!` swaps `true` and `false` and keeps `unknown`. `&&` takes the lesser of its arguments, and `||` the greater:
 
 | `&&` | `true` | `unknown` | `false` |
 |:---|:---|:---|:---|
@@ -102,12 +102,12 @@ The two logics give different results only where one argument is `unknown` and t
 
 - **What it keeps.** Every law of `Kleene3.Logic`: associativity, distributivity, De Morgan, etc.
 - **What it loses.** Absorption: `(Kleene3.false && (Kleene3.false || Kleene3.unknown))%k3_weak` is `Kleene3.unknown`, not `Kleene3.false`. So `Kleene3.Weak.and` is not the minimum of the truth order, and the weak logic gives no lattice.
-- **`unknown` decides.** `Kleene3.Weak.Law.conjunction.annihilativity` says that `unknown && v` and `v && unknown` are `unknown`, and `Kleene3.Weak.Law.conjunction.unknown.specification` that a conjunction is `unknown` exactly when an argument is. `Kleene3.Weak.Law.disjunction` has the same two laws.
-- **The weak result is below the strong one** in the information order: `Kleene3.Weak.Law.information.approximation.conjunction` says `(Kleene3.Weak.and v1 v2 [= Kleene3.Strong.and v1 v2)%k3`. Where the two results differ, the weak one is `unknown`.
+- **`unknown` decides.** `Kleene3.Weak.Law.AND.annihilativity` says that `unknown && v` and `v && unknown` are `unknown`, and `Kleene3.Weak.Law.AND.unknown.specification` that an `&&` is `unknown` exactly when an argument is. `Kleene3.Weak.Law.OR` has the same two laws.
+- **The weak result is below the strong one** in the information order: `Kleene3.Weak.Law.information.approximation.AND` says `(Kleene3.Weak.and v1 v2 [= Kleene3.Strong.and v1 v2)%k3`. Where the two results differ, the weak one is `unknown`.
 
 ### All and any
 
-Each logic folds a list of values into one: `all` is the conjunction of the values, `true` for the empty list, and `any` their disjunction, `false` for the empty list. They are `List.summation` of the logic's `and` and `or`.
+Each logic folds a list of values into one: `all` is the `&&` of the values, `true` for the empty list, and `any` their `||`, `false` for the empty list. They are `List.summation` of the logic's `and` and `or`.
 
 | The values of the list | `Kleene3.Strong.all` | `Kleene3.Weak.all` | `Kleene3.Strong.any` | `Kleene3.Weak.any` |
 |:---|:---|:---|:---|:---|

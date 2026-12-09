@@ -99,13 +99,13 @@ Definition Zero := Word.W32.introduction Byte.Zero Byte.Zero Byte.Zero Byte.Zero
 (* [Nat.Fast] *)
 Definition modulus := 100000000000000000000000000000000%nat_fast.
 
-(* Word.W32.flip *)
+(* Word.W32.not *)
 (* [W32 -> W32] *)
-Definition flip := fun (x : W32) .
+Definition not := fun (x : W32) .
   Word.W32.introduction
-    (Byte.flip (byte.three x)) (Byte.flip (byte.two x)) (Byte.flip (byte.one x)) (Byte.flip (byte.zero x)).
+    (Byte.not (byte.three x)) (Byte.not (byte.two x)) (Byte.not (byte.one x)) (Byte.not (byte.zero x)).
 
-Notation "~. x" := (flip x) (only parsing)
+Notation "~. x" := (not x) (only parsing)
   : principia_w32_scope.
 
 (* Byte by byte. *)
@@ -116,7 +116,7 @@ Definition and := fun (x : W32) (y : W32) .
     (Byte.and (byte.three x) (byte.three y)) (Byte.and (byte.two x) (byte.two y))
     (Byte.and (byte.one x) (byte.one y)) (Byte.and (byte.zero x) (byte.zero y)).
 
-Notation "x &. y" := (and x y) (only parsing)
+Notation "x && y" := (and x y) (only parsing)
   : principia_w32_scope.
 
 (* Word.W32.or *)
@@ -126,7 +126,7 @@ Definition or := fun (x : W32) (y : W32) .
     (Byte.or (byte.three x) (byte.three y)) (Byte.or (byte.two x) (byte.two y))
     (Byte.or (byte.one x) (byte.one y)) (Byte.or (byte.zero x) (byte.zero y)).
 
-Notation "x |. y" := (or x y) (only parsing)
+Notation "x || y" := (or x y) (only parsing)
   : principia_w32_scope.
 
 (* Word.W32.xor *)
@@ -136,7 +136,7 @@ Definition xor := fun (x : W32) (y : W32) .
     (Byte.xor (byte.three x) (byte.three y)) (Byte.xor (byte.two x) (byte.two y))
     (Byte.xor (byte.one x) (byte.one y)) (Byte.xor (byte.zero x) (byte.zero y)).
 
-Notation "x ^. y" := (xor x y) (only parsing)
+Notation "x ^^ y" := (xor x y) (only parsing)
   : principia_w32_scope.
 
 (* One place toward the most significant end, a [0] coming in at the other. *)
@@ -406,8 +406,8 @@ Definition modulus := modulus.
 
 (* Word.W32.Width.Zero *)
 Definition Zero := Zero.
-(* Word.W32.Width.flip *)
-Definition flip := flip.
+(* Word.W32.Width.not *)
+Definition not := not.
 (* Word.W32.Width.and *)
 Definition and := and.
 (* Word.W32.Width.or *)
@@ -554,18 +554,18 @@ Proof.
   match &e with | Little | Big end; quod idem est.
 Qed.
 
-(* Word.W32.Width.Law.conversion.bytes.flipping *)
-Theorem flipping
+(* Word.W32.Width.Law.conversion.bytes.NOT *)
+Theorem NOT
   : forall (e : Endian) (x : T),
-      convert.into.bytes e (flip x) = List.map Byte.flip (convert.into.bytes e x).
+      convert.into.bytes e (not x) = List.map Byte.not (convert.into.bytes e x).
 Proof.
   intros e x.
   match &x with | introduction x3 x2 x1 x0 end.
   match &e with | Little | Big end; quod idem est.
 Qed.
 
-(* Word.W32.Width.Law.conversion.bytes.conjunction *)
-Theorem conjunction
+(* Word.W32.Width.Law.conversion.bytes.AND *)
+Theorem AND
   : forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (and x y)
       = List.zip.with' Byte.and (convert.into.bytes e x) (convert.into.bytes e y).
@@ -576,8 +576,8 @@ Proof.
   match &e with | Little | Big end; quod idem est.
 Qed.
 
-(* Word.W32.Width.Law.conversion.bytes.disjunction *)
-Theorem disjunction
+(* Word.W32.Width.Law.conversion.bytes.OR *)
+Theorem OR
   : forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (or x y)
       = List.zip.with' Byte.or (convert.into.bytes e x) (convert.into.bytes e y).
@@ -588,8 +588,8 @@ Proof.
   match &e with | Little | Big end; quod idem est.
 Qed.
 
-(* Word.W32.Width.Law.conversion.bytes.sejunction *)
-Theorem sejunction
+(* Word.W32.Width.Law.conversion.bytes.XOR *)
+Theorem XOR
   : forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (xor x y)
       = List.zip.with' Byte.xor (convert.into.bytes e x) (convert.into.bytes e y).
@@ -974,47 +974,47 @@ Number Notation Word.W32 Word.W32.convert.from.numeral Word.W32.convert.into.num
 Bind Scope principia_w32_scope with Word.W32.
 
 Instance W32_and_monoid
-  : Monoid Word.W32.and (Word.W32.flip Word.W32.Zero) :=
+  : Monoid Word.W32.and (Word.W32.not Word.W32.Zero) :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := {| Associative.associativity := Word.W32.Law.conjunction.associativity |} |}
-   ; Monoid.identity := Word.W32.Law.conjunction.identity |}.
+      {| Semi.Group.associativity := {| Associative.associativity := Word.W32.Law.AND.associativity |} |}
+   ; Monoid.identity := Word.W32.Law.AND.identity |}.
 
 Instance W32_or_monoid
   : Monoid Word.W32.or Word.W32.Zero :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := {| Associative.associativity := Word.W32.Law.disjunction.associativity |} |}
-   ; Monoid.identity := Word.W32.Law.disjunction.identity |}.
+      {| Semi.Group.associativity := {| Associative.associativity := Word.W32.Law.OR.associativity |} |}
+   ; Monoid.identity := Word.W32.Law.OR.identity |}.
 
 Instance W32_xor_monoid
   : Monoid Word.W32.xor Word.W32.Zero :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := {| Associative.associativity := Word.W32.Law.sejunction.associativity |} |}
-   ; Monoid.identity := Word.W32.Law.sejunction.identity |}.
+      {| Semi.Group.associativity := {| Associative.associativity := Word.W32.Law.XOR.associativity |} |}
+   ; Monoid.identity := Word.W32.Law.XOR.identity |}.
 
 Instance W32_and_commutative
   : Commutative Word.W32.and :=
-  {| Commutative.commutativity := Word.W32.Law.conjunction.commutativity |}.
+  {| Commutative.commutativity := Word.W32.Law.AND.commutativity |}.
 
 Instance W32_or_commutative
   : Commutative Word.W32.or :=
-  {| Commutative.commutativity := Word.W32.Law.disjunction.commutativity |}.
+  {| Commutative.commutativity := Word.W32.Law.OR.commutativity |}.
 
 Instance W32_xor_commutative
   : Commutative Word.W32.xor :=
-  {| Commutative.commutativity := Word.W32.Law.sejunction.commutativity |}.
+  {| Commutative.commutativity := Word.W32.Law.XOR.commutativity |}.
 
 Instance W32_and_idempotent
   : Idempotent Word.W32.and :=
-  {| Idempotent.idempotence := Word.W32.Law.conjunction.idempotence |}.
+  {| Idempotent.idempotence := Word.W32.Law.AND.idempotence |}.
 
 Instance W32_or_idempotent
   : Idempotent Word.W32.or :=
-  {| Idempotent.idempotence := Word.W32.Law.disjunction.idempotence |}.
+  {| Idempotent.idempotence := Word.W32.Law.OR.idempotence |}.
 
 Instance W32_xor_group
   : Group Word.W32.xor Word.W32.Zero (fun (x : Word.W32) . x) :=
   {| Group.monoid := W32_xor_monoid
-   ; Group.inverse := Word.W32.Law.sejunction.inverse |}.
+   ; Group.inverse := Word.W32.Law.XOR.inverse |}.
 
 Instance W32_xor_abelian_group
   : Group.Abelian Word.W32.xor Word.W32.Zero (fun (x : Word.W32) . x) :=
@@ -1024,7 +1024,7 @@ Instance W32_xor_abelian_group
 Instance W32_ring
   : Ring
       Word.W32.xor Word.W32.Zero (fun (x : Word.W32) . x)
-      Word.W32.and (Word.W32.flip Word.W32.Zero) :=
+      Word.W32.and (Word.W32.not Word.W32.Zero) :=
   {| Ring.abelian_group := W32_xor_abelian_group
    ; Ring.monoid := W32_and_monoid
-   ; Ring.distributivity := {| Distributive.distributivity := Word.W32.Law.conjunction.distributivity.over.sejunction |} |}.
+   ; Ring.distributivity := {| Distributive.distributivity := Word.W32.Law.AND.distributivity.over.XOR |} |}.

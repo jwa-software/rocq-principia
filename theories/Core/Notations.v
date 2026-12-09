@@ -327,14 +327,31 @@ Reserved Notation "x \nimplies y"
   (at level 56, no associativity).
 Reserved Notation "x \implies y"
   (at level 58, right associativity).
+(* The operations of [Bit], each at the level of the word of [Bool]. *)
+Reserved Notation "\bnot b"
+  (at level 35, right associativity).
+Reserved Notation "x \band y"
+  (at level 40, left associativity).
+Reserved Notation "x \bnand y"
+  (at level 40, left associativity).
+Reserved Notation "x \bxor y"
+  (at level 45, left associativity).
+Reserved Notation "x \bxnor y"
+  (at level 45, left associativity).
+Reserved Notation "x \bor y"
+  (at level 50, left associativity).
+Reserved Notation "x \bnor y"
+  (at level 50, left associativity).
+Reserved Notation "x \bnimplies y"
+  (at level 56, no associativity).
+Reserved Notation "x \bimplies y"
+  (at level 58, right associativity).
 (* [~] is reserved below [=] for propositions, so the bit complement takes a
  * token of its own at the level of [!].
  *)
 Reserved Notation "~. b"
   (at level 35, right associativity).
 Reserved Notation "x && y"
-  (at level 40, left associativity).
-Reserved Notation "x &. y"
   (at level 40, left associativity).
 Reserved Notation "x * y"
   (at level 40, left associativity).
@@ -347,11 +364,7 @@ Reserved Notation "x %. y"
   (at level 40, left associativity).
 Reserved Notation "x ^^ y"
   (at level 45, left associativity).
-Reserved Notation "x ^. y"
-  (at level 45, left associativity).
 Reserved Notation "x || y"
-  (at level 50, left associativity).
-Reserved Notation "x |. y"
   (at level 50, left associativity).
 Reserved Notation "x + y"
   (at level 50, left associativity).

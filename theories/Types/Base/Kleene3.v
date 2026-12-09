@@ -26,16 +26,16 @@ Inductive T : Type :=
 
 Abbreviation Kleene3 := T.
 
-(* Kleene3.negate *)
+(* Kleene3.not *)
 (* [Kleene3 -> Kleene3] *)
-Definition negate := fun (v : Kleene3) .
+Definition not := fun (v : Kleene3) .
   match v with
   | true    => false
   | unknown => unknown
   | false   => true
   end.
 
-Notation "! v" := (negate v) (only parsing)
+Notation "! v" := (not v) (only parsing)
   : principia_kleene3_scope.
 
 Local Open Scope principia_kleene3_scope.
@@ -194,18 +194,18 @@ Notation "v1 [= v2" := (InformationLessThanOrEqualTo v1 v2) (only parsing)
 
 Module Law. (* Kleene3.Law *)
 
-Module negation. (* Kleene3.Law.negation *)
+Module NOT. (* Kleene3.Law.NOT *)
 
-(* Kleene3.Law.negation.involution *)
+(* Kleene3.Law.NOT.involution *)
 Theorem involution : forall (v : Kleene3), ! ! v = v.
 Proof.
   intros v.
   match v with | true | unknown | false end; quod idem est.
 Qed.
 
-Module truth. (* Kleene3.Law.negation.truth *)
+Module truth. (* Kleene3.Law.NOT.truth *)
 
-(* Kleene3.Law.negation.truth.specification *)
+(* Kleene3.Law.NOT.truth.specification *)
 Theorem specification : forall (v : Kleene3), ! v = true <-> v = false.
 Proof.
   intros v.
@@ -213,11 +213,11 @@ Proof.
   divide et impera; intro falso; try [ex falso quodlibet | quod idem est].
 Qed.
 
-End truth. (* Kleene3.Law.negation.truth *)
+End truth. (* Kleene3.Law.NOT.truth *)
 
-Module falsity. (* Kleene3.Law.negation.falsity *)
+Module falsity. (* Kleene3.Law.NOT.falsity *)
 
-(* Kleene3.Law.negation.falsity.specification *)
+(* Kleene3.Law.NOT.falsity.specification *)
 Theorem specification : forall (v : Kleene3), ! v = false <-> v = true.
 Proof.
   intros v.
@@ -225,11 +225,11 @@ Proof.
   divide et impera; intro falso; try [ex falso quodlibet | quod idem est].
 Qed.
 
-End falsity. (* Kleene3.Law.negation.falsity *)
+End falsity. (* Kleene3.Law.NOT.falsity *)
 
-Module unknown. (* Kleene3.Law.negation.unknown *)
+Module unknown. (* Kleene3.Law.NOT.unknown *)
 
-(* Kleene3.Law.negation.unknown.specification *)
+(* Kleene3.Law.NOT.unknown.specification *)
 Theorem specification : forall (v : Kleene3), ! v = unknown <-> v = unknown.
 Proof.
   intros v.
@@ -237,9 +237,9 @@ Proof.
   divide et impera; intro falso; try [ex falso quodlibet | quod idem est].
 Qed.
 
-End unknown. (* Kleene3.Law.negation.unknown *)
+End unknown. (* Kleene3.Law.NOT.unknown *)
 
-End negation. (* Kleene3.Law.negation *)
+End NOT. (* Kleene3.Law.NOT *)
 
 Module conversion. (* Kleene3.Law.conversion *)
 
@@ -260,8 +260,8 @@ Proof.
   match b with | true | false end; ex &e quodlibet.
 Qed.
 
-(* Kleene3.Law.conversion.negation *)
-Theorem negation : forall (b : Bool), convert.from.bool (\not b) = ! convert.from.bool b.
+(* Kleene3.Law.conversion.NOT *)
+Theorem NOT : forall (b : Bool), convert.from.bool (\not b) = ! convert.from.bool b.
 Proof.
   intros b.
   match b with | true | false end; quod idem est.
@@ -360,8 +360,8 @@ Proof.
   match &b with | true | false end; quod idem est.
 Qed.
 
-(* Kleene3.Law.testing.truth.negation *)
-Theorem negation : forall (v : Kleene3), test.true (! v) = \not (test.not.false v).
+(* Kleene3.Law.testing.truth.NOT *)
+Theorem NOT : forall (v : Kleene3), test.true (! v) = \not (test.not.false v).
 Proof.
   intros v.
   match &v with | true | unknown | false end; quod idem est.
@@ -386,8 +386,8 @@ Proof.
   match &b with | true | false end; quod idem est.
 Qed.
 
-(* Kleene3.Law.testing.falsity.negation *)
-Theorem negation : forall (v : Kleene3), test.not.false (! v) = \not (test.true v).
+(* Kleene3.Law.testing.falsity.NOT *)
+Theorem NOT : forall (v : Kleene3), test.not.false (! v) = \not (test.true v).
 Proof.
   intros v.
   match &v with | true | unknown | false end; quod idem est.
@@ -570,8 +570,8 @@ Qed.
 
 Module monotonicity. (* Kleene3.Law.information.monotonicity *)
 
-(* Kleene3.Law.information.monotonicity.negation *)
-Theorem negation : forall {v1 : Kleene3} {v2 : Kleene3}, v1 [= v2 -> ! v1 [= ! v2.
+(* Kleene3.Law.information.monotonicity.NOT *)
+Theorem NOT : forall {v1 : Kleene3} {v2 : Kleene3}, v1 [= v2 -> ! v1 [= ! v2.
 Proof.
   intros v1 v2 h.
   simpl (_ [= _) in &h |- *.
