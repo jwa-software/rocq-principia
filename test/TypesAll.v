@@ -1836,17 +1836,30 @@ Example types_all_delivers_extended_order_top
   : forall (e : Extended Nat0), Closure.Reflexive (Extended.LessThan Nat0.LessThan) e +inf
   := Extended.Law.order.top Nat0.LessThan.
 
-Example types_all_delivers_extended_minimum_absorption
+Example types_all_delivers_extended_minimum_annihilativity
   : forall (e : Extended Nat0), Ordered.min -inf e = -inf /\ Ordered.min e -inf = -inf
-  := fun (e : Extended Nat0) .
-      conjoin (Extended.Law.minimum.left.absorption e),
-        (Extended.Law.minimum.right.absorption e).
+  := Annihilative.annihilativity.
 
-Example types_all_delivers_extended_maximum_absorption
+Example types_all_delivers_extended_maximum_annihilativity
   : forall (e : Extended Nat0), Ordered.max +inf e = +inf /\ Ordered.max e +inf = +inf
-  := fun (e : Extended Nat0) .
-      conjoin (Extended.Law.maximum.left.absorption e),
-        (Extended.Law.maximum.right.absorption e).
+  := Annihilative.annihilativity.
+
+Example types_all_delivers_lattice_absorptive
+  : forall (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A),
+      Lattice le meet join -> Order.Partial le -> Absorptive meet join
+  := fun (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
+      (l : Lattice le meet join) (p : Order.Partial le) . _.
+
+Example types_all_delivers_nat0_min_max_absorptivity
+  : forall (m : Nat0) (n : Nat0),
+      Ordered.min m (Ordered.max m n) = m /\ Ordered.max m (Ordered.min m n) = m
+  := Absorptive.absorptivity.
+
+Example types_all_delivers_kleene3_strong_absorptivity
+  : forall (v1 : Kleene3) (v2 : Kleene3),
+      Kleene3.Strong.and v1 (Kleene3.Strong.or v1 v2) = v1
+      /\ Kleene3.Strong.or v1 (Kleene3.Strong.and v1 v2) = v1
+  := Absorptive.absorptivity.
 
 Example types_all_delivers_extended_min_abelian_monoid
   : Monoid.Abelian (Ordered.min (A := Extended Nat0)) +inf

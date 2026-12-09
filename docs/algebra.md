@@ -132,6 +132,16 @@ Definition neutrality_of_strings
 - **The problem.** `0 * 5` is `0`, and so is `5 * 0`: a value that, on either side, gives back itself whatever the other operand. Not every operation has one: no `n` makes `n + 5` equal `n`.
 - **The class.** `Annihilative op zero` has one field, `Annihilative.annihilativity x`: `op zero x = zero /\ op x zero = zero`, from the left and from the right.
 - **One side only is not annihilativity.** A law that states one side keeps the name `left.annihilation` or `right.annihilation`, such as `Integer.Law.multiplication.left.annihilation`.
+- **Not only arithmetic.** On `Extended A`, `-inf` annihilates under `Ordered.min` and `+inf` under `Ordered.max`, by the instances `Extended_min_annihilative` and `Extended_max_annihilative`.
+
+---
+
+## Absorptive
+
+- **The problem.** `min 3 (max 3 5)` is `3`, and `max 3 (min 3 5)` is `3`: each of two operations, applied to a value and to the other operation's result with that value, gives the value back. `+` and `*` do not: `2 * (2 + 5)` is `14`.
+- **The class.** `Absorptive meet join` has one field, `Absorptive.absorptivity a b`: `meet a (join a b) = a /\ join a (meet a b) = a`, each operation absorbing the other.
+- **Not annihilativity.** `Annihilative` speaks of one value that swallows every operand of one operation; `Absorptive` of two operations that undo each other on a shared operand. A law of another kind that the library calls `absorption`, such as `Nat0.Law.modulo.sum.left.absorption`, keeps its name.
+- **Where it comes from.** Every lattice over a partial order, by `Lattice_meet_join_absorptive` (see [Lattice](lattice.md)), so `Ordered.min` and `Ordered.max` of every ordered type; and `Kleene3.Strong.and` with `Kleene3.Strong.or`, by `Kleene3_strong_and_or_absorptive`.
 
 ---
 

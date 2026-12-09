@@ -2,6 +2,7 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
+From Principia Require Import Algebra.Annihilative.
 From Principia Require Import Algebra.Monoid.
 From Principia Require Import Core.All.
 From Principia Require Import Relation.Lattice.
@@ -356,8 +357,8 @@ Proof.
   match &e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
 Qed.
 
-(* Extended.Law.minimum.left.absorption *)
-Theorem absorption
+(* Extended.Law.minimum.left.annihilation *)
+Theorem annihilation
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
       (e : Extended A),
       Ordered.min -inf e = -inf.
@@ -380,8 +381,8 @@ Proof.
   match &e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
 Qed.
 
-(* Extended.Law.minimum.right.absorption *)
-Theorem absorption
+(* Extended.Law.minimum.right.annihilation *)
+Theorem annihilation
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
       (e : Extended A),
       Ordered.min e -inf = -inf.
@@ -391,6 +392,19 @@ Proof.
 Qed.
 
 End right. (* Extended.Law.minimum.right *)
+
+(* [-inf] annihilates under [min], from both sides. *)
+(* Extended.Law.minimum.annihilativity *)
+Theorem annihilativity
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+      (e : Extended A),
+      Ordered.min -inf e = -inf /\ Ordered.min e -inf = -inf.
+Proof.
+  intros A E lt O e.
+  divide et impera.
+  - ipso (minimum.left.annihilation e).
+  - ipso (minimum.right.annihilation e).
+Qed.
 
 End minimum. (* Extended.Law.minimum *)
 
@@ -408,8 +422,8 @@ Proof.
   match &e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
 Qed.
 
-(* Extended.Law.maximum.left.absorption *)
-Theorem absorption
+(* Extended.Law.maximum.left.annihilation *)
+Theorem annihilation
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
       (e : Extended A),
       Ordered.max +inf e = +inf.
@@ -432,8 +446,8 @@ Proof.
   match &e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
 Qed.
 
-(* Extended.Law.maximum.right.absorption *)
-Theorem absorption
+(* Extended.Law.maximum.right.annihilation *)
+Theorem annihilation
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
       (e : Extended A),
       Ordered.max e +inf = +inf.
@@ -443,6 +457,19 @@ Proof.
 Qed.
 
 End right. (* Extended.Law.maximum.right *)
+
+(* [+inf] annihilates under [max], from both sides. *)
+(* Extended.Law.maximum.annihilativity *)
+Theorem annihilativity
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+      (e : Extended A),
+      Ordered.max +inf e = +inf /\ Ordered.max e +inf = +inf.
+Proof.
+  intros A E lt O e.
+  divide et impera.
+  - ipso (maximum.left.annihilation e).
+  - ipso (maximum.right.annihilation e).
+Qed.
 
 End maximum. (* Extended.Law.maximum *)
 
@@ -474,6 +501,22 @@ Instance Extended_max_monoid
           fun (e : Extended A) .
             conjoin (Extended.Law.maximum.left.identity e),
               (Extended.Law.maximum.right.identity e) |}).
+
+(* [-inf] annihilates under [min]. *)
+Instance Extended_min_annihilative
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}
+      {O : Ordered lt},
+      Annihilative (Ordered.min (A := Extended A)) -inf :=
+  fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) .
+    ({| Annihilative.annihilativity := Extended.Law.minimum.annihilativity |}).
+
+(* [+inf] annihilates under [max]. *)
+Instance Extended_max_annihilative
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}
+      {O : Ordered lt},
+      Annihilative (Ordered.max (A := Extended A)) +inf :=
+  fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) .
+    ({| Annihilative.annihilativity := Extended.Law.maximum.annihilativity |}).
 
 Instance Extended_min_abelian_monoid
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}
@@ -536,6 +579,10 @@ Existing Instance Extended.Extended_ordered.
 Existing Instance Extended.Extended_min_monoid.
 
 Existing Instance Extended.Extended_max_monoid.
+
+Existing Instance Extended.Extended_min_annihilative.
+
+Existing Instance Extended.Extended_max_annihilative.
 
 Existing Instance Extended.Extended_min_abelian_monoid.
 
