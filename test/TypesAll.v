@@ -1894,6 +1894,11 @@ Example types_all_computes_list_hash_octet
   : Hash.digest Hasher.Polynomial.Octet (1%n0 :: 2%n0 :: [])%list = 1000226000670%nat0_fast_decimal
   := Identity.reflexivity _.
 
+Example types_all_computes_list_hash_mersenne
+  : Hash.digest Hasher.Polynomial.Mersenne (1%n0 :: 2%n0 :: [])%list
+    = 2273206794279108291%nat0_fast_decimal
+  := Identity.reflexivity _.
+
 Example types_all_computes_integer_hash
   : Hash.digest Hasher.Polynomial (-3)%z = Hash.digest Hasher.Polynomial (true \product 3%n0)
   := Identity.reflexivity _.

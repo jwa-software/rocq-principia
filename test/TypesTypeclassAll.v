@@ -259,3 +259,34 @@ Example types_typeclass_all_delivers_hasher_polynomial_squeeze_boundedness
   : forall (p : Hasher.Polynomial),
       (Hasher.Polynomial.hasher.squeeze p < Nat0.Fast.Positive Hasher.Polynomial.modulus)%nat0_fast
   := Hasher.Polynomial.Law.squeezing.boundedness.
+
+Example types_typeclass_all_computes_hash_bool_mersenne
+  : Hash.digest Hasher.Polynomial.Mersenne true = 1000004%nat0_fast_decimal
+  := Identity.reflexivity _.
+
+Example types_typeclass_all_computes_hash_bool_mersenne_octet
+  : Hash.digest Hasher.Polynomial.Mersenne.Octet true = 1000006%nat0_fast_decimal
+  := Identity.reflexivity _.
+
+Example types_typeclass_all_computes_hash_product_mersenne
+  : Hash.digest Hasher.Polynomial.Mersenne (true \product 3%n0) = 1786925435028781031%nat0_fast_decimal
+  := Identity.reflexivity _.
+
+Example types_typeclass_all_delivers_hasher_polynomial_prime_reduction_specification
+  : forall (n : Nat0.Fast),
+      Hasher.Polynomial.Prime.reduce n = (n %. Hasher.Polynomial.Prime.modulus)%nat0_fast
+  := Hasher.Polynomial.Prime.Law.reduction.specification.
+
+Example types_typeclass_all_delivers_hasher_polynomial_mersenne_absorb_specification
+  : forall (b : Bool) (h : Nat0.Fast),
+      Hasher.Polynomial.Mersenne.hasher.absorb b (Hasher.Polynomial.Mersenne.introduction h)
+      = Hasher.Polynomial.Mersenne.introduction
+          ((h * Hasher.Polynomial.Mersenne.radix + Hasher.Polynomial.Mersenne.digit b)
+             %. Hasher.Polynomial.Mersenne.modulus)%nat0_fast
+  := Hasher.Polynomial.Mersenne.Law.absorbing.specification.
+
+Example types_typeclass_all_delivers_hasher_polynomial_mersenne_squeeze_boundedness
+  : forall (p : Hasher.Polynomial.Mersenne),
+      (Hasher.Polynomial.Mersenne.hasher.squeeze p
+       < Nat0.Fast.Positive Hasher.Polynomial.Mersenne.modulus)%nat0_fast
+  := Hasher.Polynomial.Mersenne.Law.squeezing.boundedness.

@@ -2414,3 +2414,18 @@ Example types_number_all_delivers_nat0_fast_conjunction_remainder
       (m + Nat0.Fast.Positive Nat.Fast.Unity = Nat0.Fast.Positive (Nat.Fast.power 10%nat_fast k))%nat0_fast
       -> (n && m = n %. Nat.Fast.power 10%nat_fast k)%nat0_fast
   := Nat0.Fast.Law.conjunction.remainder.
+
+Example types_number_all_delivers_nat0_conjunction_folding
+  : forall (k : Nat) (d : Nat) (n : Nat0),
+      (Nat0.Positive d + Nat0.Positive Nat.One = Nat0.Positive (Nat.power (Nat.Successor Nat.One) k))%n0
+      -> Nat0.modulo n d
+         = Nat0.modulo ((n && Nat0.Positive d) + Nat0.shift.right n (Nat0.Positive k))%n0 d
+  := Nat0.Law.conjunction.folding.
+
+Example types_number_all_delivers_nat0_fast_conjunction_folding
+  : forall (k : Nat.Fast) (d : Nat.Fast) (n : Nat0.Fast),
+      (Nat0.Fast.Positive d + Nat0.Fast.Positive Nat.Fast.Unity
+       = Nat0.Fast.Positive (Nat.Fast.power 10%nat_fast k))%nat0_fast
+      -> (n %. d
+          = ((n && Nat0.Fast.Positive d) + Nat0.Fast.shift.right n (Nat0.Fast.Positive k)) %. d)%nat0_fast
+  := Nat0.Fast.Law.conjunction.folding.
