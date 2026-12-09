@@ -121,6 +121,15 @@ Compute Multiset.Sorted.count 1 b.                           (* 10%nat0_fast, tw
 
 ---
 
+## Menge
+
+- **The problem.** Some values have no order: sets of sets, or values compared by an equivalence that is not `=`. A search tree needs an order to choose a branch, and with only a test of equality no structure finds an element faster than reading a list.
+- **The type.** `Menge A` needs of `A` only a `Setoid.Decidable R`: an equivalence `R` and the test `==` that decides it. It holds a list of which no two elements are related by `R`, together with the proof of it. `Menge` is the word Georg Cantor used for a set; `Set` is a keyword of Rocq.
+- **The operations.** `Menge.empty`, `Menge.insert a s`, `Menge.remove a s`, `Menge.filter p s`, `Menge.union`, `Menge.intersection`, `Menge.difference`, and `Menge.test.member a s`, which asks whether `s` holds an element related to `a`; each reads the list, in time linear in its length. A law about `Menge.filter p s` takes the premise that `p` gives related values the same answer.
+- **Writing a set.** The scope `%menge` gives the notations of `%menge_ordered`: `{}`, `{ 3, 1, 3 }`, `s ++ t`, `s ** t`, `s -- t`, and the words `\union`, `\intersection` and `\difference`.
+- **Comparing sets.** `s == t` decides whether two sets hold the same elements, which `Menge.Equivalent s t` states, so a `Menge` of `Menge`s holds no two sets with the same elements: `{ { 1, 2 }, { 2, 1 } }` holds one. The inclusion `Menge.Included s t` is a preorder, with the intersection, the union and `{}` as a distributive lattice bounded below: `(s [= t)%lattice` reads it.
+- **What it does not say.** That two sets with the same elements are `=`: the list inside keeps the order of the insertions. `Menge.Ordered` gives that where the elements are ordered. A `Menge` has no order and no `Hash` of its own, since both would read the order of the list.
+
 ## Menge.Ordered
 
 - **The problem.** A set holds each element once, in no order of its own. A list that stands for a set has to be kept free of repeats by every operation, and a search tree built by insertions takes a shape that depends on their order, so two trees of the same elements are two values.
