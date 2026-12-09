@@ -4,7 +4,8 @@
 
 (* [Ordered] and [Comparable] order and tell apart the values of a type;
  * [Container], [Functor], [Monad] and [Sized] describe a container;
- * [Iterator] and [Iterable] walk through one.
+ * [Iterator] and [Iterable] walk through one; [Hash] reads a value into a
+ * [Hasher], such as [Hasher.Polynomial], which gives its code.
  *)
 
 From Principia Require Export Core.All.
@@ -29,6 +30,9 @@ From Principia Require Export Types.Number.Nat0.Fast.
 From Principia Require Export Types.Typeclass.Comparable.
 From Principia Require Export Types.Typeclass.Container.
 From Principia Require Export Types.Typeclass.Functor.
+From Principia Require Export Types.Typeclass.Hash.
+From Principia Require Export Types.Typeclass.Hasher.
+From Principia Require Export Types.Typeclass.Hasher.Polynomial.
 From Principia Require Export Types.Typeclass.Iterable.
 From Principia Require Export Types.Typeclass.Iterator.
 From Principia Require Export Types.Typeclass.Monad.
