@@ -20,6 +20,8 @@ From Principia Require Import Types.Literal.Literal.
 From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Hash.
+From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
@@ -360,6 +362,22 @@ Definition equal_to := fun (m : Integer) (n : Integer) .
       | + q => Comparable.equal_to p q
       end
   end.
+
+Module hash. (* Integer.hash *)
+
+(* [z] read into a hasher: [0] for zero; [10] or [11] for the sign, then the
+ * magnitude by [Nat.hash.absorb].
+ *)
+(* Integer.hash.absorb *)
+(* [forall {S : Type} {Code : Type}, Hasher S Code -> Integer -> S -> S] *)
+Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (z : Integer) (s : S) .
+  match z with
+  | - p => Nat.hash.absorb p (Hasher.absorb true (Hasher.absorb true s))
+  | 0   => Hasher.absorb false s
+  | + p => Nat.hash.absorb p (Hasher.absorb false (Hasher.absorb true s))
+  end.
+
+End hash. (* Integer.hash *)
 
 (* Integer.less_than *)
 (* [Integer -> Integer -> Bool] *)
@@ -2407,6 +2425,10 @@ Instance Integer_comparable
   {| Comparable.equal_to   := equal_to
    ; Comparable.reflection := equality.reflection |}.
 
+Instance Integer_hash
+  : Hash Integer :=
+  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
+
 Instance Integer_ordered
   : Ordered (<) :=
   {| Ordered.less_than     := less_than
@@ -3509,6 +3531,7 @@ Instance Integer_magnitude_well_founded
     Nat0_less_than_well_founded.
 
 Existing Instance Integer.Integer_comparable.
+Existing Instance Integer.Integer_hash.
 Existing Instance Integer.Integer_ordered.
 
 Instance Integer_add_monoid : Monoid Integer.add Integer.Zero :=

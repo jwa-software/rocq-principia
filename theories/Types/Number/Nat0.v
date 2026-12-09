@@ -26,6 +26,8 @@ From Principia Require Import Types.Former.Product.
 From Principia Require Import Types.Literal.Literal.
 From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Hash.
+From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
@@ -153,6 +155,19 @@ Definition equal_to := fun (m : Nat0) (n : Nat0) .
   | + p, + q => Comparable.equal_to p q
   | _,   _   => false
   end.
+
+Module hash. (* Nat0.hash *)
+
+(* A bit for the constructor, then the [Nat] by [Nat.hash.absorb]. *)
+(* Nat0.hash.absorb *)
+(* [forall {S : Type} {Code : Type}, Hasher S Code -> Nat0 -> S -> S] *)
+Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (n : Nat0) (s : S) .
+  match n with
+  | 0   => Hasher.absorb false s
+  | + p => Nat.hash.absorb p (Hasher.absorb true s)
+  end.
+
+End hash. (* Nat0.hash *)
 
 (* Nat0.less_than *)
 (* [Nat0 -> Nat0 -> Bool] *)
@@ -1451,6 +1466,10 @@ Instance Nat0_comparable
   {| Comparable.equal_to   := equal_to
    ; Comparable.reflection := equality.reflection |}.
 
+Instance Nat0_hash
+  : Hash Nat0 :=
+  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
+
 Instance Nat0_ordered
   : Ordered (<) :=
   {| Ordered.less_than     := less_than
@@ -1825,7 +1844,7 @@ Fixpoint fibonacci_pair (p : Nat) : Product Nat0 Nat0 :=
   | Nat.One          => ((+ Nat.One) \product (+ Nat.One))
   | Nat.Successor p' =>
       let r := fibonacci_pair p' in
-      ((Product.second r) \product (Product.first r + Product.second r))
+      ((\pi_2 r) \product (\pi_1 r + \pi_2 r))
   end.
 
 (* The Fibonacci numbers, from [fibonacci 0 = 0] and [fibonacci 1 = 1]. *)
@@ -1834,7 +1853,7 @@ Fixpoint fibonacci_pair (p : Nat) : Product Nat0 Nat0 :=
 Definition fibonacci := fun (n : Nat0) .
   match n with
   | 0   => 0
-  | + p => Product.first (fibonacci_pair p)
+  | + p => \pi_1 (fibonacci_pair p)
   end.
 
 Module gcd. (* Nat0.gcd *)
@@ -5163,8 +5182,8 @@ Proof.
   match n with | | p end; try? [quod idem est].
   simpl in |- *.
   leibniz (addition.commutativity
-            (Product.first (fibonacci_pair p))
-            (Product.second (fibonacci_pair p))) in |- *.
+            (\pi_1 (fibonacci_pair p))
+            (\pi_2 (fibonacci_pair p))) in |- *.
   quod idem est.
 Qed.
 
@@ -5189,8 +5208,8 @@ Proof.
       ipso (disjoin (refl (+ Nat.One)), _).
     + simpl in |- *.
       let proof facto := addition.right.order.extensivity
-        (Product.first (fibonacci_pair q))
-        (Product.second (fibonacci_pair q)).
+        (\pi_1 (fibonacci_pair q))
+        (\pi_2 (fibonacci_pair q)).
       ipso facto.
 Qed.
 
@@ -5201,8 +5220,8 @@ Proof.
   simpl Coprime in |- *.
   lemma core
   : forall (p : Nat) (d : Nat0),
-      Divides d (Product.first (fibonacci_pair p))
-      -> Divides d (Product.second (fibonacci_pair p))
+      Divides d (\pi_1 (fibonacci_pair p))
+      -> Divides d (\pi_2 (fibonacci_pair p))
       -> Divides d (+ Nat.One).
   {
     intros p.
@@ -5211,8 +5230,8 @@ Proof.
     - intros d h1 h2.
       simpl in h1, h2.
       leibniz (addition.commutativity
-                (Product.first (fibonacci_pair q))
-                (Product.second (fibonacci_pair q))) in h2.
+                (\pi_1 (fibonacci_pair q))
+                (\pi_2 (fibonacci_pair q))) in h2.
       ipso (IH d (divisibility.addition.cancellation h1 h2) h1).
   }
   match n with | | p end; try? [quod idem est].
@@ -6520,6 +6539,7 @@ Coercion Nat0.Positive : Nat >-> Nat0.
 Add Printing Coercion Nat0.Positive.
 
 Existing Instance Nat0.Nat0_comparable.
+Existing Instance Nat0.Nat0_hash.
 Existing Instance Nat0.Nat0_ordered.
 
 Instance Nat0_less_than_well_founded

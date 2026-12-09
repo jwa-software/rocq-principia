@@ -18,6 +18,8 @@ From Principia Require Import Types.Former.Product.
 From Principia Require Import Types.Literal.Literal.
 From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Hash.
+From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
@@ -334,6 +336,34 @@ Definition equal_to := fun (a : Fast) (b : Fast) .
   | Difference.Equal => true
   | _                => false
   end.
+
+Module hash. (* Nat.Fast.hash *)
+
+Module absorb. (* Nat.Fast.hash.absorb *)
+
+(* The bits of [a] below its leading [1], the most significant first, each
+ * after a [1].
+ *)
+(* Nat.Fast.hash.absorb.digits *)
+(* [forall {S : Type} {Code : Type}, Hasher S Code -> Fast -> S -> S] *)
+Fixpoint digits {S : Type} {Code : Type} {H : Hasher S Code} (a : Fast) (s : S) : S :=
+  match a with
+  | Unity         => s
+  | AppendZero a' => Hasher.absorb false (Hasher.absorb true (digits a' s))
+  | AppendOne a'  => Hasher.absorb true (Hasher.absorb true (digits a' s))
+  end.
+
+End absorb. (* Nat.Fast.hash.absorb *)
+
+(* [a] read into a hasher: its digits, then a [0], so that the bits of one
+ * number never begin those of another.
+ *)
+(* Nat.Fast.hash.absorb *)
+(* [forall {S : Type} {Code : Type}, Hasher S Code -> Fast -> S -> S] *)
+Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (a : Fast) (s : S) .
+  Hasher.absorb false (absorb.digits a s).
+
+End hash. (* Nat.Fast.hash *)
 
 (* Nat.Fast.less_than *)
 (* [Fast -> Fast -> Bool] *)
@@ -2016,6 +2046,10 @@ Instance Nat_Fast_comparable
   {| Comparable.equal_to   := equal_to
    ; Comparable.reflection := equality.reflection |}.
 
+Instance Nat_Fast_hash
+  : Hash Fast :=
+  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
+
 Instance Nat_Fast_ordered
   : Ordered (<) :=
   {| Ordered.less_than     := less_than
@@ -2126,6 +2160,7 @@ Instance Nat_Fast_less_than_well_founded
   {| WF.accessibility := Nat.Fast.order.strict.wellfoundedness |}.
 
 Existing Instance Nat.Fast.Nat_Fast_comparable.
+Existing Instance Nat.Fast.Nat_Fast_hash.
 Existing Instance Nat.Fast.Nat_Fast_ordered.
 
 Instance Nat_Fast_add_semigroup

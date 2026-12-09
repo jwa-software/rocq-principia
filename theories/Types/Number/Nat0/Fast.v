@@ -28,6 +28,8 @@ From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Hash.
+From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
@@ -160,6 +162,19 @@ Definition equal_to := fun (m : Fast) (n : Fast) .
   | + p, + q => Comparable.equal_to p q
   | _,   _   => false
   end.
+
+Module hash. (* Nat0.Fast.hash *)
+
+(* A bit for the constructor, then the [Nat.Fast] by [Nat.Fast.hash.absorb]. *)
+(* Nat0.Fast.hash.absorb *)
+(* [forall {S : Type} {Code : Type}, Hasher S Code -> Fast -> S -> S] *)
+Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (n : Fast) (s : S) .
+  match n with
+  | 0   => Hasher.absorb false s
+  | + p => Nat.Fast.hash.absorb p (Hasher.absorb true s)
+  end.
+
+End hash. (* Nat0.Fast.hash *)
 
 (* Nat0.Fast.less_than *)
 (* [Fast -> Fast -> Bool] *)
@@ -1443,7 +1458,7 @@ Lemma step
 Proof.
   intros bit x d n h.
   match x with | q r end.
-  simpl Product.first, Product.second in &h.
+  simpl \pi_1, \pi_2 in &h.
   match &h with | e below end.
   lemma doubling
     : (((convert.into.nat0 &q + convert.into.nat0 &q) * Nat.Fast.convert.into.nat &d)
@@ -1521,7 +1536,7 @@ Proof.
     let proof s
       : None = Nat0.sub (convert.into.nat0 (append.bit &bit &r)) (Nat.Fast.convert.into.nat &d)
       := &s.
-    simpl Product.first, Product.second in |- *.
+    simpl \pi_1, \pi_2 in |- *.
     let proof a
       : convert.into.nat0 (append.bit false &q) = (convert.into.nat0 &q + convert.into.nat0 &q)%n0
       := conversion.appending false &q.
@@ -1574,7 +1589,7 @@ Proof.
         (convert.into.nat0 (append.bit &bit &r)) (Nat.Fast.convert.into.nat &d) (convert.into.nat0 &r')),
       &s
     |- f.
-    simpl Product.first, Product.second in |- *.
+    simpl \pi_1, \pi_2 in |- *.
     let proof a
       : convert.into.nat0 (append.bit true &q)
         = Nat0.increment (convert.into.nat0 &q + convert.into.nat0 &q)%n0
@@ -3110,6 +3125,27 @@ End distributivity. (* Nat0.Fast.Law.multiplication.distributivity *)
 
 End multiplication. (* Nat0.Fast.Law.multiplication *)
 
+Module division. (* Nat0.Fast.Law.division *)
+
+Module remainder. (* Nat0.Fast.Law.division.remainder *)
+
+(* A remainder is below the divisor, as [Nat0.Law.division.remainder.boundedness]
+ * states it for [Nat0].
+ *)
+(* Nat0.Fast.Law.division.remainder.boundedness *)
+Theorem boundedness : forall (n : Fast) (d : Nat.Fast), (n %. d) < + d.
+Proof.
+  intros n d.
+  let proof r := Nat0.Law.division.remainder.boundedness
+    (convert.into.nat0 &n) (Nat.Fast.convert.into.nat &d).
+  leibniz <- (conversion.modulo &n &d) in &r.
+  ipso (modus aequans (conversion.order (&n %. &d) (+ &d)), &r).
+Qed.
+
+End remainder. (* Nat0.Fast.Law.division.remainder *)
+
+End division. (* Nat0.Fast.Law.division *)
+
 Module order. (* Nat0.Fast.Law.order *)
 
 Module strict. (* Nat0.Fast.Law.order.strict *)
@@ -3239,6 +3275,10 @@ Instance Nat0_Fast_comparable
   : Comparable Fast :=
   {| Comparable.equal_to   := equal_to
    ; Comparable.reflection := equality.reflection |}.
+
+Instance Nat0_Fast_hash
+  : Hash Fast :=
+  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
 
 Instance Nat0_Fast_ordered
   : Ordered (<) :=
@@ -4108,11 +4148,11 @@ Lemma doubling
   : forall (c : Bool) (d : Literal.DEC.Unsigned) (a : Fast),
       convert.from.dec
         (a * (+ 10%nat_fast)
-          + match Product.first (Nat.Fast.double.dec.with'.carry c d) with
+          + match \pi_1 (Nat.Fast.double.dec.with'.carry c d) with
             | true  => (+ 1%nat_fast)
             | false => 0
             end)
-        (Product.second (Nat.Fast.double.dec.with'.carry c d))
+        (\pi_2 (Nat.Fast.double.dec.with'.carry c d))
       = convert.from.dec a d * (+ 10%nat_fast) + match c with | true => (+ 1%nat_fast) | false => 0 end.
 Proof.
   intros c d.
@@ -4366,6 +4406,7 @@ Coercion Nat0.Fast.Positive : Nat.Fast >-> Nat0.Fast.
 Add Printing Coercion Nat0.Fast.Positive.
 
 Existing Instance Nat0.Fast.Nat0_Fast_comparable.
+Existing Instance Nat0.Fast.Nat0_Fast_hash.
 Existing Instance Nat0.Fast.Nat0_Fast_ordered.
 
 Instance Nat0_Fast_less_than_well_founded
