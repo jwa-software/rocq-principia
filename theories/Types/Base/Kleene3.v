@@ -628,7 +628,7 @@ Instance Kleene3_information_partial_order
 
 (* In the truth order [false] is below every value, and every value is below [true]. *)
 #[export] Instance Kleene3_min_max_bounded_lattice
-  : Lattice.Bounded (Closure.Reflexive Kleene3.TruthLessThan) Ordered.min Ordered.max
+  : Lattice.Bounded (Closure.Reflexive Kleene3.TruthLessThan) (\min) (\max)
       Kleene3.false Kleene3.true :=
   {| Lattice.Bounded.below :=
       {| Lattice.Bounded.Below.lattice := Ordered_min_max_lattice

@@ -1622,7 +1622,7 @@ Definition member
 Definition equivalent
   := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
       {D : Comparable V} (m1 : Sorted K V) (m2 : Sorted K V) .
-  List.equal_to (Product.equal_to ((Comparable.equal_to) \product Comparable.equal_to))
+  List.equal_to (Product.equal_to ((==) \product (==)))
     (convert.into.list m1) (convert.into.list m2).
 
 End test. (* Map.Sorted.test *)
@@ -1939,7 +1939,7 @@ Theorem membership
       test.member j (insert k v m) = true <-> j = k \/ test.member j m = true.
 Proof.
   intros K E V lt O j k v m.
-  match (Bool.Law.dichotomy (Comparable.equal_to &j &k)) with | e | n end.
+  match (Bool.Law.dichotomy (&j == &k)) with | e | n end.
   - let proof same := modus aequans (Comparable.reflection &j &k), &e.
     leibniz &same in |- *.
     simpl test.member in |- *.
@@ -1970,7 +1970,7 @@ Proof.
   intros K E V lt O k v m1 m2 h.
   simpl Equivalent in &h |- *.
   intro j.
-  match (Comparable.equal_to &j &k) with | true | false end |- t.
+  match (&j == &k) with | true | false end |- t.
   - let proof e := modus aequans (Comparable.reflection &j &k), &t.
     leibniz &e in |- *.
     leibniz (insertion.retrieval &k &v &m1), (insertion.retrieval &k &v &m2) in |- *.
@@ -1991,7 +1991,7 @@ Proof.
   intros K E V lt O j k v w m ne.
   simpl Equivalent in |- *.
   intro i.
-  match (Comparable.equal_to &i &j) with | true | false end |- t.
+  match (&i == &j) with | true | false end |- t.
   - let proof e := modus aequans (Comparable.reflection &i &j), &t.
     leibniz &e in |- *.
     leibniz (insertion.retrieval &j &v (insert &k &w &m)) in |- *.
@@ -1999,7 +1999,7 @@ Proof.
     leibniz (insertion.retrieval &j &v &m) in |- *.
     quod idem est.
   - let proof nij := modus aequans (Comparable.Law.equality.refutation &i &j), &t.
-    match (Comparable.equal_to &i &k) with | true | false end |- s.
+    match (&i == &k) with | true | false end |- s.
     + let proof e := modus aequans (Comparable.reflection &i &k), &s.
       leibniz &e in &nij |- *.
       leibniz (insertion.independence &k &j &v (insert &k &w &m) &nij) in |- *.
@@ -2235,7 +2235,7 @@ Theorem membership
       test.member j (remove k m) = true <-> test.member j m = true /\ ~ (j = k).
 Proof.
   intros K E V lt O j k m.
-  match (Bool.Law.dichotomy (Comparable.equal_to &j &k)) with | e | n end.
+  match (Bool.Law.dichotomy (&j == &k)) with | e | n end.
   - let proof same := modus aequans (Comparable.reflection &j &k), &e.
     leibniz &same in |- *.
     simpl test.member in |- *.
@@ -2265,7 +2265,7 @@ Proof.
   intros K E V lt O k m1 m2 h.
   simpl Equivalent in &h |- *.
   intro j.
-  match (Comparable.equal_to &j &k) with | true | false end |- t.
+  match (&j == &k) with | true | false end |- t.
   - let proof e := modus aequans (Comparable.reflection &j &k), &t.
     leibniz &e in |- *.
     leibniz (removal.absence &k &m1), (removal.absence &k &m2) in |- *.
@@ -2790,7 +2790,7 @@ Proof.
           }
           ipso (modus aequans &i, (&fa \conj &rest)).
       + let proof i := &IH (remove &j &acc).
-        match (Comparable.equal_to &k &j) with | true | false end |- d.
+        match (&k == &j) with | true | false end |- d.
         * modus aequans (Comparable.reflection &k &j), &d |- kj.
           leibniz &kj in |- *.
           leibniz &kj in &i.
@@ -3426,7 +3426,7 @@ Theorem reflection
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
       {C : Comparable (Product K V)}
       (m1 : Sorted K V) (m2 : Sorted K V),
-      equal_to Comparable.equal_to m1 m2 = true <-> m1 = m2.
+      equal_to (==) m1 m2 = true <-> m1 = m2.
 Proof.
   intros K E lt O V C m1 m2.
   simpl equal_to in |- *.
@@ -3604,7 +3604,7 @@ Instance Sorted_comparable
       Comparable (Sorted K V) :=
   fun (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (V : Type)
     (C : Comparable (Product K V)) .
-    ({| Comparable.equal_to := equal_to Comparable.equal_to
+    ({| Comparable.equal_to := equal_to (==)
       ; Comparable.reflection := Map.Sorted.Law.equality.reflection |}).
 
 End Sorted. (* Map.Sorted *)

@@ -186,7 +186,7 @@ Definition midnight : Time := Time.introduction 0%nat0_fast I.
 (* Time.equal_to *)
 (* [Time -> Time -> Bool] *)
 Definition equal_to := fun (x1 : Time) (x2 : Time) .
-  Comparable.equal_to (convert.into.nanoseconds x1) (convert.into.nanoseconds x2).
+  ((convert.into.nanoseconds x1) == (convert.into.nanoseconds x2)).
 
 Module hash. (* Time.hash *)
 
@@ -751,7 +751,7 @@ Definition make := fun (d : Bin.Signed) (t : Time) .
 (* Time.Unix.equal_to *)
 (* [Unix -> Unix -> Bool] *)
 Definition equal_to := fun (u1 : Unix) (u2 : Unix) .
-  Comparable.equal_to (convert.into.nanoseconds u1) (convert.into.nanoseconds u2).
+  ((convert.into.nanoseconds u1) == (convert.into.nanoseconds u2)).
 
 Module hash. (* Time.Unix.hash *)
 

@@ -220,7 +220,7 @@ Definition member := fun (name : Utf8.String) (j : Json) .
           match later with
           | Some _ => later
           | None   =>
-              match Comparable.equal_to name (\pi_1 p) with
+              match (name == (\pi_1 p)) with
               | true  => Some (\pi_2 p)
               | false => None
               end
@@ -307,11 +307,11 @@ Fixpoint equal_to (j : Json) (k : Json) : Bool :=
   match j, k with
   | Json.Null,         Json.Null         => true
   | Json.Boolean b1,   Json.Boolean b2   => Bool.equal_to b1 b2
-  | Json.Number m1 x1, Json.Number m2 x2 => (Comparable.equal_to m1 m2 \and Comparable.equal_to x1 x2)
-  | Json.String s1,    Json.String s2    => Comparable.equal_to s1 s2
+  | Json.Number m1 x1, Json.Number m2 x2 => ((m1 == m2) \and (x1 == x2))
+  | Json.String s1,    Json.String s2    => (s1 == s2)
   | Json.Array l1,     Json.Array l2     => List.equal_to equal_to l1 l2
   | Json.Object l1,    Json.Object l2    =>
-      List.equal_to (Product.equal_to (Comparable.equal_to \product equal_to)) l1 l2
+      List.equal_to (Product.equal_to ((==) \product equal_to)) l1 l2
   | _,                 _                 => false
   end.
 
@@ -582,7 +582,7 @@ Fixpoint literal (w : List Utf8) (l : List Utf8)
       match l with
       | []      => Result.Error (Error.UnexpectedEnd \product [])
       | c :: l' =>
-          match Comparable.equal_to c x with
+          match (c == x) with
           | true  => literal w' l'
           | false => Result.Error (Error.UnexpectedCharacter \product (c :: l'))
           end
@@ -1586,7 +1586,7 @@ Proof.
           = match member &name (Json.Object &k') with
             | Some v => Some v
             | None   =>
-                match Comparable.equal_to &name (\pi_1 &p) with
+                match (&name == (\pi_1 &p)) with
                 | true  => Some (\pi_2 &p)
                 | false => None
                 end
@@ -1604,7 +1604,7 @@ Proof.
       }
       leibniz &cons in |- *.
       match (member &name (Json.Object &k')) with | | v end.
-      + match (Comparable.equal_to &name (\pi_1 &p)) with | | end |- q.
+      + match (&name == (\pi_1 &p)) with | | end |- q.
         * let proof q'
             := modus aequans
                 (Comparable.reflection &name (\pi_1 &p)), &q.
@@ -1756,12 +1756,12 @@ Proof.
     + divide et impera; intro e; ex &e quodlibet.
     + divide et impera; intro e; ex &e quodlibet.
     + let proof rm
-        : Comparable.equal_to &significand &significand' = true <-> &significand = &significand'
+        : (&significand == &significand') = true <-> &significand = &significand'
         := Comparable.reflection &significand &significand'.
       let proof rx
-        : Comparable.equal_to &exponent &exponent' = true <-> &exponent = &exponent'
+        : (&exponent == &exponent') = true <-> &exponent = &exponent'
         := Comparable.reflection &exponent &exponent'.
-      match (Comparable.equal_to &significand &significand') with | | end.
+      match (&significand == &significand') with | | end.
       * simpl in |- *.
         let proof em := modus aequans &rm, (Identity.reflexivity true).
         divide et impera.
@@ -1792,7 +1792,7 @@ Proof.
     + divide et impera; intro e; ex &e quodlibet.
     + divide et impera; intro e; ex &e quodlibet.
     + let proof rs
-        : Comparable.equal_to &s &s' = true <-> &s = &s'
+        : (&s == &s') = true <-> &s = &s'
         := Comparable.reflection &s &s'.
       divide et impera.
       * intro e.
@@ -1827,7 +1827,7 @@ Proof.
         : List.All
             (fun (p : Utf8.String \Product Json) .
               forall (q : Utf8.String \Product Json),
-                Product.equal_to (Comparable.equal_to \product equal_to) p q = true <-> p = q)
+                Product.equal_to ((==) \product equal_to) p q = true <-> p = q)
             &l.
       {
         ipso
@@ -1835,14 +1835,14 @@ Proof.
             (fun (p : Utf8.String \Product Json)
               (h : forall (k : Json),
                       equal_to (\pi_2 p) k = true <-> \pi_2 p = k) .
-              Product.Law.equality.local.reflection (Comparable.equal_to \product equal_to) p
+              Product.Law.equality.local.reflection ((==) \product equal_to) p
                 (fun (n : Utf8.String) .
                   Comparable.reflection (\pi_1 p) n)
                 h)
             &all).
       }
       let proof r
-        := List.Law.equality.local.reflection (Product.equal_to (Comparable.equal_to \product equal_to)) &l &members &l'.
+        := List.Law.equality.local.reflection (Product.equal_to ((==) \product equal_to)) &l &members &l'.
       divide et impera.
       * intro e.
         leibniz (modus aequans &r, &e) in |- *.
@@ -2011,7 +2011,7 @@ Proof.
     match &l with | | c l' end.
     + ex &e quodlibet.
     + simpl in &e.
-      match (Comparable.equal_to &c &x) with | | end.
+      match (&c == &x) with | | end.
       * match (&IH &l' &r &e) with | introduction p e' end.
         exists (&c :: &p).
         simpl in |- *.
@@ -2032,7 +2032,7 @@ Proof.
     match &l with | | c l' end.
     + ex (refusal.reason &e) quodlibet.
     + simpl in &e.
-      match (Comparable.equal_to &c &x) with | | end.
+      match (&c == &x) with | | end.
       * ipso (&IH &l' &r &e).
       * ex (refusal.reason &e) quodlibet.
 Qed.

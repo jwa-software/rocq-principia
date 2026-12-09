@@ -879,10 +879,10 @@ Local Definition realizable := fun (l : List Nat0) (r : Allen) (s : Allen) (t : 
     (fun (i : Interval Nat0) .
       composition.any
         (fun (j : Interval Nat0) .
-          (Comparable.equal_to (relate i j) r
+          (((relate i j) == r)
             \and composition.any
               (fun (k : Interval Nat0) .
-                Comparable.equal_to (relate j k) s \and Comparable.equal_to (relate i k) t)
+                ((relate j k) == s) \and ((relate i k) == t))
               (composition.spans l)))
         (composition.spans l))
     (composition.spans l).

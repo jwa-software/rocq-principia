@@ -429,7 +429,7 @@ Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
 (* Utf8.equal_to *)
 (* [Utf8 -> Utf8 -> Bool] *)
 Definition equal_to := fun (x : Utf8) (y : Utf8) .
-  Comparable.equal_to (convert.into.u32 x) (convert.into.u32 y).
+  ((convert.into.u32 x) == (convert.into.u32 y)).
 
 Module hash. (* Utf8.hash *)
 
@@ -1713,7 +1713,7 @@ Definition substring := fun (s : String) (start : Nat0.Fast) (len : Nat0.Fast) .
 (* Utf8.String.equal_to *)
 (* [String -> String -> Bool] *)
 Definition equal_to := fun (s : String) (t : String) .
-  Comparable.equal_to (convert.into.list s) (convert.into.list t).
+  ((convert.into.list s) == (convert.into.list t)).
 
 Module hash. (* Utf8.String.hash *)
 
@@ -2346,7 +2346,7 @@ Qed.
 Theorem length
   : forall (s : String) (start : Nat0.Fast) (len : Nat0.Fast),
       length (substring s start len)
-      = Ordered.min len (Nat0.Fast.sub.saturating (length s) start).
+      = \min len (Nat0.Fast.sub.saturating (length s) start).
 Proof.
   intros s start len.
   match &s with | introduction l end.

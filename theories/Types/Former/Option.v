@@ -309,7 +309,7 @@ Module equality. (* Option.Law.equality *)
 (* Option.Law.equality.reflection *)
 Theorem reflection
   : forall {A : Type} {C : Comparable A} (o1 : Option A) (o2 : Option A),
-      equal_to Comparable.equal_to o1 o2 = true <-> o1 = o2.
+      equal_to (==) o1 o2 = true <-> o1 = o2.
 Proof.
   intros A C o1 o2.
   match &o1 with | | a end; match &o2 with | | b end; simpl in |- *.
@@ -317,7 +317,7 @@ Proof.
   - divide et impera; intro e; ex &e quodlibet.
   - divide et impera; intro e; ex &e quodlibet.
   - let proof r
-      : Comparable.equal_to &a &b = true <-> &a = &b
+      : (&a == &b) = true <-> &a = &b
       := Comparable.reflection &a &b.
     divide et impera.
     + intro e.
@@ -412,7 +412,7 @@ End Law. (* Option.Law *)
 Instance Option_comparable
   : forall {A : Type} {C : Comparable A}, Comparable (Option A) :=
   fun (A : Type) (C : Comparable A) .
-    ({| Comparable.equal_to := equal_to Comparable.equal_to
+    ({| Comparable.equal_to := equal_to (==)
       ; Comparable.reflection := Option.Law.equality.reflection |}).
 
 Instance Option_hash

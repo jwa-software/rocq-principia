@@ -171,7 +171,7 @@ Module equality. (* Extended.Law.equality *)
 (* Extended.Law.equality.reflection *)
 Theorem reflection
   : forall {A : Type} {C : Comparable A} (p : Extended A) (q : Extended A),
-      equal_to Comparable.equal_to p q = true <-> p = q.
+      equal_to (==) p q = true <-> p = q.
 Proof.
   intros A C p q.
   match &p with | NegativeInfinity | Finite a | PositiveInfinity end;
@@ -179,7 +179,7 @@ Proof.
     simpl in |- *;
     try? [divide et impera; intro e; quod idem est | divide et impera; intro e; ex &e quodlibet].
   let proof r
-    : Comparable.equal_to &a &b = true <-> &a = &b
+    : (&a == &b) = true <-> &a = &b
     := Comparable.reflection &a &b.
   divide et impera.
   - intro e.
@@ -324,7 +324,7 @@ Import Law1.
 Instance Extended_comparable
   : forall {A : Type} {C : Comparable A}, Comparable (Extended A) :=
   fun (A : Type) (C : Comparable A) .
-    ({| Comparable.equal_to   := equal_to Comparable.equal_to
+    ({| Comparable.equal_to   := equal_to (==)
       ; Comparable.reflection := Extended.Law1.equality.reflection |}).
 
 Instance Extended_hash
@@ -353,7 +353,7 @@ Module left. (* Extended.Law.minimum.left *)
 Theorem identity
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
       (e : Extended A),
-      Ordered.min +inf e = e.
+      (\min) +inf e = e.
 Proof.
   intros A E lt O e.
   match &e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
@@ -363,7 +363,7 @@ Qed.
 Theorem annihilation
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
       (e : Extended A),
-      Ordered.min -inf e = -inf.
+      (\min) -inf e = -inf.
 Proof.
   intros A E lt O e.
   match &e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
@@ -377,7 +377,7 @@ Module right. (* Extended.Law.minimum.right *)
 Theorem identity
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
       (e : Extended A),
-      Ordered.min e +inf = e.
+      (\min) e +inf = e.
 Proof.
   intros A E lt O e.
   match &e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
@@ -387,7 +387,7 @@ Qed.
 Theorem annihilation
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
       (e : Extended A),
-      Ordered.min e -inf = -inf.
+      (\min) e -inf = -inf.
 Proof.
   intros A E lt O e.
   match &e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
@@ -400,7 +400,7 @@ End right. (* Extended.Law.minimum.right *)
 Theorem annihilativity
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
       (e : Extended A),
-      Ordered.min -inf e = -inf /\ Ordered.min e -inf = -inf.
+      (\min) -inf e = -inf /\ (\min) e -inf = -inf.
 Proof.
   intros A E lt O e.
   divide et impera.
@@ -418,7 +418,7 @@ Module left. (* Extended.Law.maximum.left *)
 Theorem identity
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
       (e : Extended A),
-      Ordered.max -inf e = e.
+      (\max) -inf e = e.
 Proof.
   intros A E lt O e.
   match &e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
@@ -428,7 +428,7 @@ Qed.
 Theorem annihilation
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
       (e : Extended A),
-      Ordered.max +inf e = +inf.
+      (\max) +inf e = +inf.
 Proof.
   intros A E lt O e.
   match &e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
@@ -442,7 +442,7 @@ Module right. (* Extended.Law.maximum.right *)
 Theorem identity
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
       (e : Extended A),
-      Ordered.max e -inf = e.
+      (\max) e -inf = e.
 Proof.
   intros A E lt O e.
   match &e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
@@ -452,7 +452,7 @@ Qed.
 Theorem annihilation
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
       (e : Extended A),
-      Ordered.max e +inf = +inf.
+      (\max) e +inf = +inf.
 Proof.
   intros A E lt O e.
   match &e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
@@ -465,7 +465,7 @@ End right. (* Extended.Law.maximum.right *)
 Theorem annihilativity
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
       (e : Extended A),
-      Ordered.max +inf e = +inf /\ Ordered.max e +inf = +inf.
+      (\max) +inf e = +inf /\ (\max) e +inf = +inf.
 Proof.
   intros A E lt O e.
   divide et impera.

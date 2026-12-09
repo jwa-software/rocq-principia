@@ -174,7 +174,7 @@ Definition less_than := fun {A : Type} {B : Type}
       match Ordered.less_than a1 a2 with
       | true  => true
       | false =>
-          match Comparable.equal_to a1 a2 with
+          match (a1 == a2) with
           | true  => Ordered.less_than b1 b2
           | false => false
           end
@@ -516,11 +516,11 @@ End local. (* Product.Law.equality.local *)
 Theorem reflection
   : forall {A : Type} {B : Type} {CA : Comparable A} {CB : Comparable B}
       (p : Product A B) (q : Product A B),
-      equal_to (Comparable.equal_to \product Comparable.equal_to) p q = true <-> p = q.
+      equal_to ((==) \product (==)) p q = true <-> p = q.
 Proof.
   intros A B CA CB p q.
   ipso
-    (equality.local.reflection (Comparable.equal_to \product Comparable.equal_to) &p
+    (equality.local.reflection ((==) \product (==)) &p
       (fun (a : A) . Comparable.reflection (first &p) a)
       (fun (b : B) . Comparable.reflection (second &p) b)
       &q).
@@ -551,7 +551,7 @@ Proof.
       disj (modus aequans (Ordered.reflection &a1 &a2), &c), _.
     + intro h.
       quod idem est.
-  - match (Comparable.equal_to &a1 &a2) with | true | false end |- d.
+  - match (&a1 == &a2) with | true | false end |- d.
     + let proof e := modus aequans (Comparable.reflection &a1 &a2), &d.
       divide et impera.
       * intro t.
@@ -669,7 +669,7 @@ Instance Product_comparable
   : forall {A : Type} {B : Type} {CA : Comparable A} {CB : Comparable B},
       Comparable (Product A B) :=
   fun (A : Type) (B : Type) (CA : Comparable A) (CB : Comparable B) .
-    ({| Comparable.equal_to := equal_to (Comparable.equal_to \product Comparable.equal_to)
+    ({| Comparable.equal_to := equal_to ((==) \product (==))
       ; Comparable.reflection := Product.Law.equality.reflection |}).
 
 Instance Product_hash

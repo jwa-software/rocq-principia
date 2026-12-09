@@ -48,7 +48,7 @@ Abbreviation Ordered := T.
  *)
 Definition compare
   := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (m : A) (n : A) .
-  match Comparable.equal_to m n with
+  match (m == n) with
   | true  => Comparison.Equal
   | false =>
       match Ordered.less_than m n with
@@ -108,7 +108,7 @@ Theorem specification
 Proof.
   intros A E lt O m n.
   simpl compare in |- *.
-  match (Comparable.equal_to &m &n) with | | end |- c.
+  match (&m == &n) with | | end |- c.
   - let proof same := modus aequans (Comparable.reflection &m &n), &c.
     divide et impera; divide et impera.
     + quod est absurdum.

@@ -52,7 +52,7 @@ Definition value := fun {K : Type} {V : Type} (a : Assignment K V) .
  *)
 Definition equal_to := fun {K : Type} {V : Type} {CK : Comparable K} {CV : Comparable V}
                         (a : Assignment K V) (b : Assignment K V) .
-  (Comparable.equal_to (key a) (key b) \and Comparable.equal_to (value a) (value b)).
+  (((key a) == (key b)) \and ((value a) == (value b))).
 
 Module hash. (* Assignment.hash *)
 
@@ -86,7 +86,7 @@ Definition select := fun {K : Type} {V : Type} (f : K -> V) (k : K) . f k.
  *)
 Definition store := fun {K : Type} {V : Type} {C : Comparable K}
                       (f : K -> V) (a : Assignment K V) (j : K) .
-  match Comparable.equal_to j (key a) with
+  match (j == (key a)) with
   | true  => value a
   | false => f j
   end.
@@ -114,9 +114,9 @@ Proof.
   intros K V C f k v j h.
   simpl select, store, key, value in |- *.
   let proof r
-    : Comparable.equal_to &j &k = true <-> &j = &k
+    : (&j == &k) = true <-> &j = &k
     := Comparable.reflection &j &k.
-  match (Comparable.equal_to &j &k) with | | end.
+  match (&j == &k) with | | end.
   - let proof e := modus aequans &r, (Identity.reflexivity true).
     ex (&h &e) quodlibet.
   - quod idem est.
@@ -130,7 +130,7 @@ Theorem absorption
 Proof.
   intros K V C f k a b j.
   simpl select, store, key, value in |- *.
-  match (Comparable.equal_to &j &k) with | | end; quod idem est.
+  match (&j == &k) with | | end; quod idem est.
 Qed.
 
 (* Stores at two different keys can be made in either order. *)
@@ -145,13 +145,13 @@ Proof.
   intros K V C f k1 v1 k2 v2 j h.
   simpl select, store, key, value in |- *.
   let proof r1
-    : Comparable.equal_to &j &k1 = true <-> &j = &k1
+    : (&j == &k1) = true <-> &j = &k1
     := Comparable.reflection &j &k1.
   let proof r2
-    : Comparable.equal_to &j &k2 = true <-> &j = &k2
+    : (&j == &k2) = true <-> &j = &k2
     := Comparable.reflection &j &k2.
-  match (Comparable.equal_to &j &k1) with | | end;
-    match (Comparable.equal_to &j &k2) with | | end.
+  match (&j == &k1) with | | end;
+    match (&j == &k2) with | | end.
   - let proof e1 := modus aequans &r1, (Identity.reflexivity true).
     let proof e2 := modus aequans &r2, (Identity.reflexivity true).
     leibniz &e1 in &e2.
@@ -170,9 +170,9 @@ Proof.
   intros K V C f k j.
   simpl select, store, key, value in |- *.
   let proof r
-    : Comparable.equal_to &j &k = true <-> &j = &k
+    : (&j == &k) = true <-> &j = &k
     := Comparable.reflection &j &k.
-  match (Comparable.equal_to &j &k) with | | end.
+  match (&j == &k) with | | end.
   - let proof e := modus aequans &r, (Identity.reflexivity true).
     leibniz &e in |- *.
     quod idem est.

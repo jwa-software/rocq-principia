@@ -262,8 +262,8 @@ Module test. (* List.Plus.test *)
 (* [forall {A : Type} {C : Comparable A}, A -> Plus A -> Bool] *)
 Fixpoint member {A : Type} {C : Comparable A} (a : A) (x : Plus A) : Bool :=
   match x with
-  | One  b    => Comparable.equal_to a b
-  | Cons b x' => (Comparable.equal_to a b \or member a x')
+  | One  b    => (a == b)
+  | Cons b x' => ((a == b) \or member a x')
   end.
 
 End test. (* List.Plus.test *)
@@ -372,7 +372,7 @@ Theorem reflection
       Assert (test.member a x) <-> a \in x.
 Proof.
   intros A C a x.
-  lemma head : forall (b : &A), Assert (Comparable.equal_to &a b) <-> &a = b.
+  lemma head : forall (b : &A), Assert (&a == b) <-> &a = b.
   {
     intro b.
     let proof facto
@@ -690,7 +690,7 @@ Module equality. (* List.Plus.Law.equality *)
 (* List.Plus.Law.equality.reflection *)
 Theorem reflection
   : forall {A : Type} {C : Comparable A} (x : Plus A) (y : Plus A),
-      equal_to Comparable.equal_to x y = true <-> x = y.
+      equal_to (==) x y = true <-> x = y.
 Proof.
   intros A C x y.
   divide et impera.
@@ -700,7 +700,7 @@ Proof.
       match &y with | b | b y' end; try? [quod est absurdum].
       simpl in &e.
       let proof ra
-        : Comparable.equal_to &a &b = true <-> &a = &b
+        : (&a == &b) = true <-> &a = &b
         := Comparable.reflection &a &b.
       leibniz (modus aequans &ra, &e) in |- *.
       quod idem est.
@@ -710,7 +710,7 @@ Proof.
       modus aequans (Bool.Law.AND.truth.specification _ _), &e |- s.
       match &s with | ea er end.
       let proof ra
-        : Comparable.equal_to &a &b = true <-> &a = &b
+        : (&a == &b) = true <-> &a = &b
         := Comparable.reflection &a &b.
       leibniz (modus aequans &ra, &ea), (&IH &y' &er) in |- *.
       quod idem est.
@@ -719,17 +719,17 @@ Proof.
     rm &e.
     match &x with | One a | Cons a (x' by IH) end per Plus.induction.
     + let proof ra
-        : Comparable.equal_to &a &a = true <-> &a = &a
+        : (&a == &a) = true <-> &a = &a
         := Comparable.reflection &a &a.
       ipso (modus aequans &ra, (Identity.reflexivity &a)).
     + let proof ra
-        : Comparable.equal_to &a &a = true <-> &a = &a
+        : (&a == &a) = true <-> &a = &a
         := Comparable.reflection &a &a.
       let proof ta := modus aequans &ra, (Identity.reflexivity &a).
       let proof parts := &ta \conj &IH.
       modus aequans
         (Bool.Law.AND.truth.specification
-          (Comparable.equal_to &a &a) (equal_to Comparable.equal_to &x' &x')),
+          (&a == &a) (equal_to (==) &x' &x')),
         &parts |- whole.
       ipso &whole.
 Qed.
@@ -755,7 +755,7 @@ End Law. (* List.Plus.Law *)
 Instance List_Plus_comparable
   : forall {A : Type} {C : Comparable A}, Comparable (Plus A) :=
   fun (A : Type) (C : Comparable A) .
-    ({| Comparable.equal_to := equal_to Comparable.equal_to
+    ({| Comparable.equal_to := equal_to (==)
       ; Comparable.reflection := List.Plus.Law.equality.reflection |}).
 
 Instance List_Plus_hash

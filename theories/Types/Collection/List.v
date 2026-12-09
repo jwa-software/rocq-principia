@@ -712,7 +712,7 @@ Fixpoint less_than {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Orde
       match Ordered.less_than a b with
       | true  => true
       | false =>
-          match Comparable.equal_to a b with
+          match (a == b) with
           | true  => less_than l' m'
           | false => false
           end
@@ -791,7 +791,7 @@ Module test. (* List.test *)
 Fixpoint member {A : Type} {C : Comparable A} (a : A) (l : List A) : Bool :=
   match l with
   | []      => false
-  | b :: l' => (Comparable.equal_to a b \or member a l')
+  | b :: l' => ((a == b) \or member a l')
   end.
 
 End test. (* List.test *)
@@ -1498,7 +1498,7 @@ Theorem reflection
       Assert (test.member a l) <-> a \in l.
 Proof.
   intros A C a l.
-  lemma head : forall (b : &A), Assert (Comparable.equal_to &a b) <-> &a = b.
+  lemma head : forall (b : &A), Assert (&a == b) <-> &a = b.
   {
     intro b.
     let proof facto
@@ -2517,7 +2517,7 @@ End inversion. (* List.Law.zipping.inversion *)
 (* List.Law.zipping.length *)
 Theorem length
   : forall {A : Type} {B : Type} (l1 : List A) (l2 : List B),
-      length (zip l1 l2) = Ordered.min (length l1) (length l2).
+      length (zip l1 l2) = \min (length l1) (length l2).
 Proof.
   intros A B l1.
   match l1 with | | a l1' by IH end per List.induction.
@@ -2540,7 +2540,7 @@ Proof.
       mutatis mutandis in |- *.
       let x := Nat0.Fast.convert.into.nat0 (length &l1') in |- *.
       let y := Nat0.Fast.convert.into.nat0 (length &l2') in |- *.
-      leibniz (Nat0.Law.incrementation.specification (Ordered.min &x &y)) in |- *.
+      leibniz (Nat0.Law.incrementation.specification (\min &x &y)) in |- *.
       leibniz (Nat0.Law.minimum.left.distributivity.addition Nat.One &x &y) in |- *.
       leibniz (Nat0.Law.incrementation.specification &x) in |- *.
       leibniz (Nat0.Law.incrementation.specification &y) in |- *.
@@ -3015,7 +3015,7 @@ Qed.
 (* List.Law.taking.length *)
 Theorem length
   : forall {A : Type} (l : List A) (n : Nat0.Fast),
-      length (take n l) = Ordered.min n (length l).
+      length (take n l) = \min n (length l).
 Proof.
   intros A l.
   match l with | | a l' by IH end per List.induction.
@@ -3040,13 +3040,13 @@ Proof.
       mutatis mutandis in |- *.
       let x := Nat0.Fast.convert.into.nat0 &j in |- *.
       let y := Nat0.Fast.convert.into.nat0 (length &l') in |- *.
-      euclid (++ Ordered.min &x &y)%n0
-        = (Nat.One + Ordered.min &x &y)%n0
-            per Nat0.Law.incrementation.specification (Ordered.min &x &y)
-        = (Ordered.min (Nat.One + &x) (Nat.One + &y))%n0
+      euclid (++ (\min) &x &y)%n0
+        = (Nat.One + (\min) &x &y)%n0
+            per Nat0.Law.incrementation.specification (\min &x &y)
+        = (\min (Nat.One + &x) (Nat.One + &y))%n0
             per Nat0.Law.minimum.left.distributivity.addition Nat.One &x &y
-        = (Ordered.min (Nat.One + &x) (++ &y))%n0   per Nat0.Law.incrementation.specification &y
-        = (Ordered.min (++ &x) (++ &y))%n0          per Nat0.Law.incrementation.specification &x.
+        = (\min (Nat.One + &x) (++ &y))%n0   per Nat0.Law.incrementation.specification &y
+        = (\min (++ &x) (++ &y))%n0          per Nat0.Law.incrementation.specification &x.
 Qed.
 
 (* Taking as many as there are keeps them all. *)
@@ -5696,17 +5696,17 @@ End local. (* List.Law.equality.local *)
 (* List.Law.equality.reflection *)
 Theorem reflection
   : forall {A : Type} {C : Comparable A} (l : List A) (m : List A),
-      equal_to Comparable.equal_to l m = true <-> l = m.
+      equal_to (==) l m = true <-> l = m.
 Proof.
   intros A C l m.
-  lemma all : All (fun (a : A) . forall (b : A), Comparable.equal_to a b = true <-> a = b) &l.
+  lemma all : All (fun (a : A) . forall (b : A), (a == b) = true <-> a = b) &l.
   {
     let proof facto
       := quantification.all.backward.specification
           (fun (a : A) (c : Contains a &l) . Comparable.reflection a).
     ipso facto.
   }
-  ipso (equality.local.reflection Comparable.equal_to &l &all &m).
+  ipso (equality.local.reflection (==) &l &all &m).
 Qed.
 
 End equality. (* List.Law.equality *)
@@ -6034,7 +6034,7 @@ End Law. (* List.Law *)
 Instance List_comparable
   : forall {A : Type} {C : Comparable A}, Comparable (List A) :=
   fun (A : Type) (C : Comparable A) .
-    ({| Comparable.equal_to := equal_to Comparable.equal_to
+    ({| Comparable.equal_to := equal_to (==)
       ; Comparable.reflection := List.Law.equality.reflection |}).
 
 Instance List_hash

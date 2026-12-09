@@ -487,7 +487,7 @@ Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 (* Unsigned.Model.equal_to *)
 (* [T -> T -> Bool] *)
 Definition equal_to := fun (x : T) (y : T) .
-  Comparable.equal_to (convert.into.nat0.fast x) (convert.into.nat0.fast y).
+  ((convert.into.nat0.fast x) == (convert.into.nat0.fast y)).
 
 (* Unsigned.Model.less_than *)
 (* [T -> T -> Bool] *)
@@ -909,7 +909,7 @@ Module comparison. (* Unsigned.Model.Law.conversion.comparison *)
 (* Unsigned.Model.Law.conversion.comparison.equality *)
 Theorem equality
   : forall (x : T) (y : T),
-      equal_to x y = Comparable.equal_to (convert.into.nat0.fast x) (convert.into.nat0.fast y).
+      equal_to x y = ((convert.into.nat0.fast x) == (convert.into.nat0.fast y)).
 Proof.
   intros x y.
   quod idem est.

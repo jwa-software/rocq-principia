@@ -136,7 +136,7 @@ Fixpoint evaluate (g : T) (s : State) : Bool :=
   match g with
   | Imp.Boolean.Constant v      => v
   | Imp.Boolean.Equal a b       =>
-      Comparable.equal_to (Imp.Arithmetic.evaluate a s) (Imp.Arithmetic.evaluate b s)
+      ((Imp.Arithmetic.evaluate a s) == (Imp.Arithmetic.evaluate b s))
   | Imp.Boolean.LessOrEqual a b =>
       Ordered.less_than_or_equal_to (Imp.Arithmetic.evaluate a s) (Imp.Arithmetic.evaluate b s)
   | Imp.Boolean.Negation e      => \not (evaluate e s)

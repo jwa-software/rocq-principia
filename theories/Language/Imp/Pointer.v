@@ -510,7 +510,7 @@ Proof.
   divide et impera.
   - simpl Memory.Heap.Disjoint in |- *.
     intro b.
-    match (Comparable.equal_to &b &a) with | | end |- t.
+    match (&b == &a) with | | end |- t.
     + let proof q
         := modus aequans
             (Comparable.reflection &b &a), &t.
@@ -523,7 +523,7 @@ Proof.
       ipso (&d &b).
   - simpl Map.Sorted.Equivalent in |- *.
     intro b.
-    match (Comparable.equal_to &b &a) with | | end |- t.
+    match (&b == &a) with | | end |- t.
     + let proof q
         := modus aequans
             (Comparable.reflection &b &a), &t.
@@ -570,7 +570,7 @@ Proof.
   divide et impera.
   - simpl Memory.Heap.Disjoint in |- *.
     intro b.
-    match (Comparable.equal_to &b &a) with | | end |- t.
+    match (&b == &a) with | | end |- t.
     + let proof q
         := modus aequans
             (Comparable.reflection &b &a), &t.
@@ -583,7 +583,7 @@ Proof.
       ipso (&d &b).
   - simpl Map.Sorted.Equivalent in |- *.
     intro b.
-    match (Comparable.equal_to &b &a) with | | end |- t.
+    match (&b == &a) with | | end |- t.
     + let proof q
         := modus aequans
             (Comparable.reflection &b &a), &t.
@@ -665,7 +665,7 @@ Proof.
   intros h m a v w e.
   simpl Map.Sorted.Equivalent in |- *.
   intro b.
-  match (Comparable.equal_to &b &a) with | | end |- t.
+  match (&b == &a) with | | end |- t.
   - let proof q
       := modus aequans
           (Comparable.reflection &b &a), &t.
@@ -692,7 +692,7 @@ Proof.
   intros h a v e.
   simpl Map.Sorted.Equivalent in |- *.
   intro b.
-  match (Comparable.equal_to &b &a) with | | end |- t.
+  match (&b == &a) with | | end |- t.
   - let proof q
       := modus aequans
           (Comparable.reflection &b &a), &t.

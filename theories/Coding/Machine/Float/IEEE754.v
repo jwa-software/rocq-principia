@@ -3117,7 +3117,7 @@ Definition normal := fun (m : Nat0.Fast) (e : Bin.Signed) .
 Definition subnormal := fun (m : Nat0.Fast) (e : Bin.Signed) .
   (Ordered.less_than 0%nat0_fast m
     \and Ordered.less_than m (10 ^ F.width.significand.trailing)%nat_fast
-    \and Comparable.equal_to e (F.exponent.minimum - F.width.significand.trailing)%b).
+    \and (e == (F.exponent.minimum - F.width.significand.trailing)%b)).
 
 End bounds. (* IEEE754.Model.Representation.bounds *)
 
@@ -3507,13 +3507,11 @@ Definition equal_to := fun (x : T) (y : T) .
   let b := convert.into.bits y in
   match field.sign a, field.sign b with
   | Bit.Zero, Bit.Zero =>
-      Comparable.equal_to
-        ((field.exponent a) \product (field.significand.trailing a))
-        ((field.exponent b) \product (field.significand.trailing b))
+      (((field.exponent a) \product (field.significand.trailing a)) ==
+        ((field.exponent b) \product (field.significand.trailing b)))
   | Bit.One, Bit.One =>
-      Comparable.equal_to
-        ((field.exponent b) \product (field.significand.trailing b))
-        ((field.exponent a) \product (field.significand.trailing a))
+      (((field.exponent b) \product (field.significand.trailing b)) ==
+        ((field.exponent a) \product (field.significand.trailing a)))
   | Bit.Zero, Bit.One => false
   | Bit.One, Bit.Zero => false
   end.
@@ -3631,8 +3629,7 @@ Local Definition exponent := fun (a : Nat.Fast) (d : Nat.Fast) (e : Bin.Signed) 
 (* IEEE754.Model.round.quantum *)
 (* [Nat.Fast -> Nat.Fast -> Bin.Signed -> Bin.Signed] *)
 Local Definition quantum := fun (a : Nat.Fast) (d : Nat.Fast) (e : Bin.Signed) .
-  Ordered.max
-    (round.exponent a d e - F.width.significand.trailing)%b
+  \max (round.exponent a d e - F.width.significand.trailing)%b
     (F.exponent.minimum - F.width.significand.trailing)%b.
 
 (* [x / y] rounded to the nearest integer; at a tie it goes up when [up] says
@@ -3778,7 +3775,7 @@ Module add. (* IEEE754.Model.add *)
 Local Definition finite :=
   fun (m : Rounding) (sx : Bit) (mx : Nat0.Fast) (ex : Bin.Signed) (sy : Bit) (my : Nat0.Fast)
     (ey : Bin.Signed) .
-  let e  := Ordered.min ex ey in
+  let e  := \min ex ey in
   let ax := (Nat0.Fast.Positive (scale (ex - e)%b) * mx)%nat0_fast in
   let ay := (Nat0.Fast.Positive (scale (ey - e)%b) * my)%nat0_fast in
   match Bit.equal_to sx sy with
@@ -5474,7 +5471,7 @@ Local Lemma quantum
               < F.exponent.minimum - F.width.significand.trailing)%b).
 Proof.
   intros a d e.
-  simpl round.quantum, Ordered.max, Bin.Signed.LessThanOrEqualTo, Closure.Reflexive in |- *.
+  simpl round.quantum, (\max), Bin.Signed.LessThanOrEqualTo, Closure.Reflexive in |- *.
   match
     (Ordered.less_than
       (round.exponent &a &d &e - F.width.significand.trailing)%b
@@ -8466,36 +8463,36 @@ Local Lemma unfolding
       = match Bit.equal_to sx sy with
         | true  =>
             round m sx
-              ((Nat0.Fast.Positive (scale (ex - Ordered.min ex ey)%b) * mx)
-                + (Nat0.Fast.Positive (scale (ey - Ordered.min ex ey)%b) * my))%nat0_fast
-              Nat.Fast.Unity (Ordered.min ex ey)
+              ((Nat0.Fast.Positive (scale (ex - (\min) ex ey)%b) * mx)
+                + (Nat0.Fast.Positive (scale (ey - (\min) ex ey)%b) * my))%nat0_fast
+              Nat.Fast.Unity (\min ex ey)
         | false =>
             match
               Ordered.compare
-                (Nat0.Fast.Positive (scale (ex - Ordered.min ex ey)%b) * mx)%nat0_fast
-                (Nat0.Fast.Positive (scale (ey - Ordered.min ex ey)%b) * my)%nat0_fast
+                (Nat0.Fast.Positive (scale (ex - (\min) ex ey)%b) * mx)%nat0_fast
+                (Nat0.Fast.Positive (scale (ey - (\min) ex ey)%b) * my)%nat0_fast
             with
             | Comparison.Less    =>
                 round m sy
                   (Nat0.Fast.sub.saturating
-                    (Nat0.Fast.Positive (scale (ey - Ordered.min ex ey)%b) * my)
-                    (Nat0.Fast.Positive (scale (ex - Ordered.min ex ey)%b) * mx)
+                    (Nat0.Fast.Positive (scale (ey - (\min) ex ey)%b) * my)
+                    (Nat0.Fast.Positive (scale (ex - (\min) ex ey)%b) * mx)
                   )%nat0_fast
-                  Nat.Fast.Unity (Ordered.min ex ey)
+                  Nat.Fast.Unity (\min ex ey)
             | Comparison.Equal   =>
                 round m sx
                   (Nat0.Fast.sub.saturating
-                    (Nat0.Fast.Positive (scale (ex - Ordered.min ex ey)%b) * mx)
-                    (Nat0.Fast.Positive (scale (ey - Ordered.min ex ey)%b) * my)
+                    (Nat0.Fast.Positive (scale (ex - (\min) ex ey)%b) * mx)
+                    (Nat0.Fast.Positive (scale (ey - (\min) ex ey)%b) * my)
                   )%nat0_fast
-                  Nat.Fast.Unity (Ordered.min ex ey)
+                  Nat.Fast.Unity (\min ex ey)
             | Comparison.Greater =>
                 round m sx
                   (Nat0.Fast.sub.saturating
-                    (Nat0.Fast.Positive (scale (ex - Ordered.min ex ey)%b) * mx)
-                    (Nat0.Fast.Positive (scale (ey - Ordered.min ex ey)%b) * my)
+                    (Nat0.Fast.Positive (scale (ex - (\min) ex ey)%b) * mx)
+                    (Nat0.Fast.Positive (scale (ey - (\min) ex ey)%b) * my)
                   )%nat0_fast
-                  Nat.Fast.Unity (Ordered.min ex ey)
+                  Nat.Fast.Unity (\min ex ey)
             end
         end.
 Proof.
@@ -8511,26 +8508,26 @@ Local Lemma alignment
   : forall (m : Rounding) (sx : Bit) (mx : Nat0.Fast) (ex : Bin.Signed) (sy : Bit) (my : Nat0.Fast)
       (ey : Bin.Signed),
       forsome (s : Bit) (n : Nat0.Fast),
-        add.finite m sx mx ex sy my ey = round m s n Nat.Fast.Unity (Ordered.min ex ey)
-        /\ value s n Nat.Fast.Unity (Ordered.min ex ey)
+        add.finite m sx mx ex sy my ey = round m s n Nat.Fast.Unity (\min ex ey)
+        /\ value s n Nat.Fast.Unity (\min ex ey)
             = (value sx mx Nat.Fast.Unity ex + value sy my Nat.Fast.Unity ey)%q.
 Proof.
   intros m sx mx ex sy my ey.
   lemma rescale
     : forall (s : Bit) (k : Nat0.Fast) (f : Bin.Signed),
-        (Ordered.min &ex &ey <= f)%b
+        (\min &ex &ey <= f)%b
         -> value s k Nat.Fast.Unity f
-          = value s (Nat0.Fast.Positive (scale (f - Ordered.min &ex &ey)%b) * k)%nat0_fast
-              Nat.Fast.Unity (Ordered.min &ex &ey).
+          = value s (Nat0.Fast.Positive (scale (f - (\min) &ex &ey)%b) * k)%nat0_fast
+              Nat.Fast.Unity (\min &ex &ey).
   {
     intros s k f h.
     let proof r
-      := distance.rescaling &s &k Nat.Fast.Unity (&f - Ordered.min &ex &ey)%b
-        (Ordered.min &ex &ey).
+      := distance.rescaling &s &k Nat.Fast.Unity (&f - (\min) &ex &ey)%b
+        (\min &ex &ey).
     leibniz
-      (signed_addition_inversion_subtraction &f (Ordered.min &ex &ey)),
+      (signed_addition_inversion_subtraction &f (\min &ex &ey)),
       (scaling.negation
-        (&f - Ordered.min &ex &ey)%b
+        (&f - (\min) &ex &ey)%b
         (modus aequans (signed_order_subtraction_nonnegativity _ _), &h))
       in &r.
     ipso &r.
@@ -8542,7 +8539,7 @@ Proof.
     := rescale &sy &my &ey
       (Ordered.Law.minimum.right.projection &ex &ey).
   leibniz &vx, &vy, (addition.finite.unfolding &m &sx &mx &ex &sy &my &ey) in |- *.
-  let e := Ordered.min &ex &ey in |- *.
+  let e := \min &ex &ey in |- *.
   let ax := (Nat0.Fast.Positive (scale (&ex - &e)%b) * &mx)%nat0_fast in |- *.
   let ay := (Nat0.Fast.Positive (scale (&ey - &e)%b) * &my)%nat0_fast in |- *.
   match (Bit.equal_to &sx &sy) with | | end |- c.
@@ -8614,7 +8611,7 @@ Proof.
     (addition.finite.unfolding &m &sy &my &ey &sx &mx &ex),
     (Ordered.Law.minimum.commutativity &ey &ex)
     in |- *.
-  let e := Ordered.min &ex &ey in |- *.
+  let e := \min &ex &ey in |- *.
   let ax := (Nat0.Fast.Positive (scale (&ex - &e)%b) * &mx)%nat0_fast in |- *.
   let ay := (Nat0.Fast.Positive (scale (&ey - &e)%b) * &my)%nat0_fast in |- *.
   leibniz
@@ -8716,7 +8713,7 @@ Proof.
       ipso
         (trans
           &f,
-          (coincidence &m &s' &n' Nat.Fast.Unity (Ordered.min &ex &ey) &s &n &d &e (symm &hq))).
+          (coincidence &m &s' &n' Nat.Fast.Unity (\min &ex &ey) &s &n &d &e (symm &hq))).
 Qed.
 
 (* A NaN operand, and infinities of opposite signs, give [nan.quiet]. *)
@@ -8865,7 +8862,7 @@ Proof.
         match &n' with | | c end.
         - leibniz &f in |- *.
           match &m with | | end; quod idem est.
-        - ex (combination.nonvanishing &s' &c Nat.Fast.Unity (Ordered.min &ex &ey) &hn)
+        - ex (combination.nonvanishing &s' &c Nat.Fast.Unity (\min &ex &ey) &hn)
             quodlibet.
       }
       match (rounding.unpacking &my &ey &ay) with | py _ end.

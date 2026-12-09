@@ -200,7 +200,7 @@ Definition prev := fun (m : Month) .
 (* Month.equal_to *)
 (* [Month -> Month -> Bool] *)
 Definition equal_to := fun (m1 : Month) (m2 : Month) .
-  Comparable.equal_to (convert.into.nat.fast m1) (convert.into.nat.fast m2).
+  ((convert.into.nat.fast m1) == (convert.into.nat.fast m2)).
 
 Module hash. (* Month.hash *)
 

@@ -664,7 +664,7 @@ Local Fixpoint source {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : O
  *)
 Local Definition others
   := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (s : K) (l : List K) .
-  List.filter (fun (v : K) . \not (Comparable.equal_to v s)) l.
+  List.filter (fun (v : K) . \not (v == s)) l.
 
 (* The empty list where [l] is empty, [None] otherwise. *)
 (* Graph.Directed.finish *)
@@ -992,7 +992,7 @@ Definition edge
 Definition equivalent
   := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (g1 : Directed K)
       (g2 : Directed K) .
-  (List.equal_to (Comparable.equal_to) (vertices g1) (vertices g2)
+  (List.equal_to (==) (vertices g1) (vertices g2)
   \and List.fold.left
       (fun (b : Bool) (u : K) .
         b \and Menge.Sorted.test.equivalent (successors u g1) (successors u g2))
@@ -1331,7 +1331,7 @@ Theorem adjacency
 Proof.
   intros K E lt O v x y g.
   simpl test.edge, insert.vertex in |- *.
-  match (Bool.Law.dichotomy (Comparable.equal_to &x &v)) with | e | n end.
+  match (Bool.Law.dichotomy (&x == &v)) with | e | n end.
   - let proof same := modus aequans (Comparable.reflection &x &v), &e.
     leibniz &same in |- *.
     simpl successors in |- *.
@@ -1413,7 +1413,7 @@ Proof.
   let proof kept := insertion.vertex.adjacency &v &x &y &g.
   simpl test.edge in &kept.
   simpl test.edge, insert.edge in |- *.
-  match (Bool.Law.dichotomy (Comparable.equal_to &x &u)) with | e | n end.
+  match (Bool.Law.dichotomy (&x == &u)) with | e | n end.
   - let proof same := modus aequans (Comparable.reflection &x &u), &e.
     leibniz &same in |- *.
     leibniz &same in &kept.
@@ -1500,7 +1500,7 @@ Proof.
   intros K E lt O v x y g.
   simpl test.edge, remove.vertex, successors in |- *.
   leibniz (Map.Sorted.Law.mapping.search (Menge.Sorted.remove &v) &x (Map.Sorted.remove &v &g)) in |- *.
-  match (Bool.Law.dichotomy (Comparable.equal_to &x &v)) with | e | n end.
+  match (Bool.Law.dichotomy (&x == &v)) with | e | n end.
   - let proof same := modus aequans (Comparable.reflection &x &v), &e.
     leibniz &same in |- *.
     leibniz (Map.Sorted.Law.removal.absence &v &g) in |- *.
@@ -1567,7 +1567,7 @@ Proof.
   simpl test.member, remove.edge in |- *.
   match (Map.Sorted.find &u &g) with | | s end |- f.
   - quod idem est.
-  - match (Bool.Law.dichotomy (Comparable.equal_to &x &u)) with | e | n end.
+  - match (Bool.Law.dichotomy (&x == &u)) with | e | n end.
     + let proof same := modus aequans (Comparable.reflection &x &u), &e.
       leibniz &same in |- *.
       simpl Map.Sorted.test.member in |- *.
@@ -1623,7 +1623,7 @@ Proof.
     + intro h.
       match &h with | found _ end.
       ipso &found.
-  - match (Bool.Law.dichotomy (Comparable.equal_to &x &u)) with | e | n end.
+  - match (Bool.Law.dichotomy (&x == &u)) with | e | n end.
     + let proof same := modus aequans (Comparable.reflection &x &u), &e.
       leibniz &same in |- *.
       leibniz (&here &u (Menge.Sorted.remove &v &s) &g) in |- *.
@@ -2051,7 +2051,7 @@ Proof.
   simpl test.equivalent in |- *.
   let proof both
     := Bool.Law.AND.truth.specification
-        (List.equal_to (Comparable.equal_to) (vertices &g1) (vertices &g2))
+        (List.equal_to (==) (vertices &g1) (vertices &g2))
         (List.fold.left
           (fun (b : Bool) (u : &K) .
             (b \and Menge.Sorted.test.equivalent (successors u &g1) (successors u &g2)))
@@ -2810,26 +2810,26 @@ Proof.
   simpl others in |- *.
   let proof f
     := List.Law.filtering.specification
-        (fun (w : &K) . \not (Comparable.equal_to w &s)) &v &l.
+        (fun (w : &K) . \not (w == &s)) &v &l.
   divide et impera.
   - intro h.
     modus aequans &f, &h |- d.
     match &d with | inside kept end.
     let proof kept'
-      : \not (Comparable.equal_to &v &s) = true
+      : \not (&v == &s) = true
       := &kept.
     divide et impera.
     + ipso &inside.
-    + match (Comparable.equal_to &v &s) with | true | false end |- q.
+    + match (&v == &s) with | true | false end |- q.
       * ex &kept' quodlibet.
       * ipso (modus aequans (Comparable.Law.equality.refutation &v &s), &q).
   - intro h.
     match &h with | inside other end.
-    lemma q : Comparable.equal_to &v &s = false.
+    lemma q : (&v == &s) = false.
     {
       ipso (modus aequans (Comparable.Law.equality.refutation &v &s), &other).
     }
-    lemma kept : \not (Comparable.equal_to &v &s) = true.
+    lemma kept : \not (&v == &s) = true.
     {
       leibniz &q in |- *.
       quod idem est.
@@ -2912,7 +2912,7 @@ Proof.
   match &l with | | y l' by IH end per List.induction.
   - intros x fuel c b.
     simpl others, List.filter in |- *.
-    match (Comparable.equal_to &x &s) with | true | false end |- q.
+    match (&x == &s) with | true | false end |- q.
     + ipso I.
     + match &c with | same | z end.
       * let proof other := modus aequans (Comparable.Law.equality.refutation &x &s), &q.
@@ -2920,10 +2920,10 @@ Proof.
       * ex &z quodlibet.
   - intros x fuel c b.
     simpl others, List.filter in |- *.
-    match (Comparable.equal_to &x &s) with | true | false end |- q.
+    match (&x == &s) with | true | false end |- q.
     + ipso
         (arranging.bounding.filtering
-          (fun (v : &K) . \not (Comparable.equal_to v &s)) (&y :: &l')%list &fuel
+          (fun (v : &K) . \not (v == &s)) (&y :: &l')%list &fuel
           &b).
     + match &c with | same | later end.
       * let proof other := modus aequans (Comparable.Law.equality.refutation &x &s), &q.
@@ -3063,7 +3063,7 @@ Proof.
       match (modus aequans (arranging.exclusion &s &l &v), &o) with | i _ end.
       ipso &i.
   - intro h.
-    match (Bool.Law.dichotomy (Comparable.equal_to &v &s)) with | q | q end.
+    match (Bool.Law.dichotomy (&v == &s)) with | q | q end.
     + ipso ((modus aequans (Comparable.reflection &v &s), &q) \disj _).
     + let proof other := modus aequans (Comparable.Law.equality.refutation &v &s), &q.
       let proof o := modus aequans (arranging.exclusion &s &l &v), (&h \conj &other).
@@ -4051,7 +4051,7 @@ Local Lemma insertion
       Map.Sorted.find v (Map.Sorted.insert y q T) = Some p.
 Proof.
   intros K E lt O T y q v p n e.
-  match (Bool.Law.dichotomy (Comparable.equal_to &v &y)) with | t | f end.
+  match (Bool.Law.dichotomy (&v == &y)) with | t | f end.
   - let proof same := modus aequans (Comparable.reflection &v &y), &t.
     leibniz &same in &e.
     let proof mem := modus aequans (layering.membership &y &T), (Exists.introduction &p &e).
@@ -4141,7 +4141,7 @@ Proof.
           match (&IH ((&y :: &s) :: &N)%list (Map.Sorted.insert &y (&y :: &s)%list &T) &v &p &e)
           with | old | new end.
           ++
-            match (Bool.Law.dichotomy (Comparable.equal_to &v &y)) with | t | f end.
+            match (Bool.Law.dichotomy (&v == &y)) with | t | f end.
             **
               let proof same := modus aequans (Comparable.reflection &v &y), &t.
               leibniz &same in &old |- *.
@@ -4368,7 +4368,7 @@ Proof.
       * match (Map.Sorted.test.member &y &T) with | | end |- ny.
         -- ipso (&IH &N &T &v &p &e &n).
         --
-          match (Bool.Law.dichotomy (Comparable.equal_to &v &y)) with | t | f end.
+          match (Bool.Law.dichotomy (&v == &y)) with | t | f end.
           ++
             let proof same := modus aequans (Comparable.reflection &v &y), &t.
             leibniz &same in &e.
@@ -4946,7 +4946,7 @@ Local Lemma beginning
       v = u /\ p = (u :: [])%list.
 Proof.
   intros K E lt O u v p e.
-  match (Bool.Law.dichotomy (Comparable.equal_to &v &u)) with | t | f end.
+  match (Bool.Law.dichotomy (&v == &u)) with | t | f end.
   - let proof same := modus aequans (Comparable.reflection &v &u), &t.
     leibniz &same in &e |- *.
     leibniz (Map.Sorted.Law.insertion.retrieval &u (&u :: [])%list Map.Sorted.empty) in &e.

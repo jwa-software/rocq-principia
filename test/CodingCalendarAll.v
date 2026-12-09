@@ -526,7 +526,7 @@ Example coding_calendar_all_delivers_date_months_validity_maximum
 
 Example coding_calendar_all_delivers_date_months_validity_clamping
   : forall (y : Nat.Fast) (m : Month) (n : Nat.Fast),
-      Assert (Date.test.valid y m (Ordered.min n (Date.days.in'.month y m)))
+      Assert (Date.test.valid y m (\min n (Date.days.in'.month y m)))
   := Date.Law.months.validity.clamping.
 
 Example coding_calendar_all_delivers_date_months_totality
@@ -619,7 +619,7 @@ Example coding_calendar_all_delivers_date_addition_months_specification
   : forall (d : Date) (k : Nat0.Fast),
       Date.month.number (Date.add.months d k) = (Date.month.number d + k)%nat0_fast
       /\ Date.day (Date.add.months d k)
-          = Ordered.min (Date.day d)
+          = \min (Date.day d)
               (Date.days.in'.month (Date.year (Date.add.months d k)) (Date.month (Date.add.months d k)))
   := Date.Law.addition.months.specification.
 
@@ -640,7 +640,7 @@ Example coding_calendar_all_delivers_date_addition_years_specification
       (Date.year (Date.add.years d k) : Nat0.Fast) = (Date.year d + k)%nat0_fast
       /\ Date.month (Date.add.years d k) = Date.month d
       /\ Date.day (Date.add.years d k)
-          = Ordered.min (Date.day d) (Date.days.in'.month (Date.year (Date.add.years d k)) (Date.month d))
+          = \min (Date.day d) (Date.days.in'.month (Date.year (Date.add.years d k)) (Date.month d))
   := Date.Law.addition.years.specification.
 
 Example coding_calendar_all_delivers_date_addition_years_preservation

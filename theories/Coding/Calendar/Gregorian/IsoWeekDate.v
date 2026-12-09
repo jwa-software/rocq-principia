@@ -1116,7 +1116,7 @@ End convert. (* IsoWeekDate.convert *)
 (* IsoWeekDate.equal_to *)
 (* [IsoWeekDate -> IsoWeekDate -> Bool] *)
 Definition equal_to := fun (x1 : IsoWeekDate) (x2 : IsoWeekDate) .
-  Comparable.equal_to (convert.into.date x1) (convert.into.date x2).
+  ((convert.into.date x1) == (convert.into.date x2)).
 
 Module hash. (* IsoWeekDate.hash *)
 

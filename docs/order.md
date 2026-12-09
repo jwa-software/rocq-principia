@@ -124,7 +124,7 @@ Definition asymmetry_of_strings
 
 - **The problem.** Not every type has an order, yet almost every type can say whether two of its values are the same. `Ordered` cannot serve a type with no order, so the test of equality has an interface of its own.
 - **The class.** `Comparable A`, in `theories/Types/Typeclass/Comparable.v`, has two fields: `Comparable.equal_to`, a function `A -> A -> Bool`, and `Comparable.reflection`, `equal_to a b = true <-> a = b`.
-- **One function for every type.** `Comparable.equal_to a b` finds the instance from the type of `a` and `b`: `Comparable.equal_to true true` is `true`, and `Comparable.equal_to 3%n0 5%n0` is `false`.
+- **One function for every type.** `a == b`, that is `Comparable.equal_to a b`, finds the instance from the type of `a` and `b`: `true == true` is `true`, and `(3 == 5)%n0` is `false`.
 - **Written as operations.** `a == b` is `Comparable.equal_to a b` and `a =/= b` is `Comparable.not_equal_to a b`, its negation, with `Comparable.Law.inequality.reflection`, `a =/= b = true <-> ~ (a = b)`; `a = b` stays the proposition. By themselves they are `(==)` and `(=/=)`.
 - **An ordered type is comparable already**, by the instance `Ordered_comparable`. A type with no order, such as `Bool` or `Json`, supplies its own test.
 - **A container asks its elements.** `List.equal_to tester` takes the test of the elements, and a container is comparable where its elements are.

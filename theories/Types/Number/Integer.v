@@ -345,7 +345,7 @@ Definition equal_to := fun (m : Integer) (n : Integer) .
   match m with
   | - p =>
       match n with
-      | - q => Comparable.equal_to p q
+      | - q => (p == q)
       | 0   => false
       | + _ => false
       end
@@ -359,7 +359,7 @@ Definition equal_to := fun (m : Integer) (n : Integer) .
       match n with
       | - _ => false
       | 0   => false
-      | + q => Comparable.equal_to p q
+      | + q => (p == q)
       end
   end.
 
@@ -2510,7 +2510,7 @@ Module distributivity. (* Integer.Law.minimum.left.distributivity *)
 (* Integer.Law.minimum.left.distributivity.addition *)
 Theorem addition
   : forall (z : Integer) (x : Integer) (y : Integer),
-      z + Ordered.min x y = Ordered.min (z + x) (z + y).
+      z + (\min) x y = \min (z + x) (z + y).
 Proof.
   intros z x y.
   lemma shift : forall (a : Integer) (b : Integer), a < b <-> &z + a < &z + b.
@@ -2537,14 +2537,14 @@ Module distributivity. (* Integer.Law.minimum.right.distributivity *)
 (* Integer.Law.minimum.right.distributivity.addition *)
 Theorem addition
   : forall (z : Integer) (x : Integer) (y : Integer),
-      Ordered.min x y + z = Ordered.min (x + z) (y + z).
+      \min x y + z = \min (x + z) (y + z).
 Proof.
   intros z x y.
-  euclid Ordered.min &x &y + &z
-    = &z + Ordered.min &x &y            per addition.commutativity (Ordered.min &x &y) &z
-    = Ordered.min (&z + &x) (&z + &y)   per minimum.left.distributivity.addition &z &x &y
-    = Ordered.min (&x + &z) (&z + &y)   per addition.commutativity &z &x
-    = Ordered.min (&x + &z) (&y + &z)   per addition.commutativity &z &y.
+  euclid (\min) &x &y + &z
+    = &z + (\min) &x &y            per addition.commutativity (\min &x &y) &z
+    = \min (&z + &x) (&z + &y)   per minimum.left.distributivity.addition &z &x &y
+    = \min (&x + &z) (&z + &y)   per addition.commutativity &z &x
+    = \min (&x + &z) (&y + &z)   per addition.commutativity &z &y.
 Qed.
 
 End distributivity. (* Integer.Law.minimum.right.distributivity *)
@@ -2559,8 +2559,8 @@ Module distributivity. (* Integer.Law.minimum.distributivity *)
 (* Integer.Law.minimum.distributivity.addition *)
 Theorem addition
   : forall (z : Integer) (x : Integer) (y : Integer),
-      z + Ordered.min x y = Ordered.min (z + x) (z + y)
-      /\ Ordered.min x y + z = Ordered.min (x + z) (y + z).
+      z + (\min) x y = \min (z + x) (z + y)
+      /\ \min x y + z = \min (x + z) (y + z).
 Proof.
   intros z x y.
   divide et impera.
@@ -2576,7 +2576,7 @@ End distributivity. (* Integer.Law.minimum.distributivity *)
 (* Integer.Law.minimum.duality *)
 Theorem duality
   : forall (x : Integer) (y : Integer),
-      negate (Ordered.min x y) = Ordered.max (negate x) (negate y).
+      negate (\min x y) = \max (negate x) (negate y).
 Proof.
   intros x y.
   lemma flipped : Ordered.less_than (negate &x) (negate &y) = Ordered.less_than &y &x.
@@ -2589,7 +2589,7 @@ Proof.
       let proof n := order.negation.reversal &x &y &l.
       ipso (modus aequans (Ordered.Law.order.strict.refutation (negate &x) (negate &y)), &n).
   }
-  simpl Ordered.min, Ordered.max in |- *.
+  simpl (\min), (\max) in |- *.
   leibniz &flipped in |- *.
   match (Ordered.less_than &y &x) with | true | false end; quod idem est.
 Qed.
@@ -2605,7 +2605,7 @@ Module distributivity. (* Integer.Law.maximum.left.distributivity *)
 (* Integer.Law.maximum.left.distributivity.addition *)
 Theorem addition
   : forall (z : Integer) (x : Integer) (y : Integer),
-      z + Ordered.max x y = Ordered.max (z + x) (z + y).
+      z + (\max) x y = \max (z + x) (z + y).
 Proof.
   intros z x y.
   lemma shift : forall (a : Integer) (b : Integer), a < b <-> &z + a < &z + b.

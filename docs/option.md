@@ -40,7 +40,7 @@ The other operations, `Option.test.some`, `Option.adjoin`, etc., stand in the sa
 ## The classes it is an instance of
 
 - **`Functor` and `Monad`.** `Option.map` and `Option.bind` are their operations, by the instances `Option_functor` and `Option_monad`.
-- **`Comparable`.** Where the values have a `Comparable` instance, so have the options: `Comparable.equal_to (Some true) None` is `false`.
+- **`Comparable`.** Where the values have a `Comparable` instance, so have the options: `Some true == None` is `false`.
 - **`Monoid`.** `Option.adjoin op` makes a monoid of any semigroup `op`, with `None` as its identity. See [Algebra](algebra.md#monoid).
 
 ---

@@ -19,16 +19,16 @@ Example types_typeclass_all_delivers_order_classes
 
 Example types_typeclass_all_delivers_comparison_reflection
   : forall (A : Type) (E : Comparable A) (m : A) (n : A),
-      Comparable.equal_to m n = true <-> m = n
+      (m == n) = true <-> m = n
   := fun (A : Type) (E : Comparable A) . Comparable.reflection.
 
 Example types_typeclass_all_computes_nat0_equal_to
-  : Comparable.equal_to Nat0.Zero Nat0.Zero = true
+  : (Nat0.Zero == Nat0.Zero) = true
   := Identity.reflexivity _.
 
 Example types_typeclass_all_delivers_bool_comparable
   : Bool
-  := Comparable.equal_to true false.
+  := (true == false).
 
 Example types_typeclass_all_delivers_container_membership_notation
   : forall (C : Type) (A : Type) (T : Container C A) (a : A) (c : C),

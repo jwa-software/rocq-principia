@@ -186,7 +186,7 @@ Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
 (* Rational.equal_to *)
 (* [Rational -> Rational -> Bool] *)
 Definition equal_to := fun (x : Rational) (y : Rational) .
-  Comparable.equal_to (numerator x * denominator y)%z (numerator y * denominator x)%z.
+  ((numerator x * denominator y)%z == (numerator y * denominator x)%z).
 
 Module hash. (* Rational.hash *)
 

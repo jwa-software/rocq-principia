@@ -389,12 +389,12 @@ Module equality. (* Result.Law.equality *)
 Theorem reflection
   : forall {A : Type} {E : Type} {CA : Comparable A} {CE : Comparable E}
       (r1 : Result A E) (r2 : Result A E),
-      equal_to (Comparable.equal_to \product Comparable.equal_to) r1 r2 = true <-> r1 = r2.
+      equal_to ((==) \product (==)) r1 r2 = true <-> r1 = r2.
 Proof.
   intros A E CA CE r1 r2.
   match &r1 with | a1 | e1 end; match &r2 with | a2 | e2 end; simpl in |- *.
   - let proof h
-      : Comparable.equal_to &a1 &a2 = true <-> &a1 = &a2
+      : (&a1 == &a2) = true <-> &a1 = &a2
       := Comparable.reflection &a1 &a2.
     divide et impera.
     + intro t.
@@ -405,7 +405,7 @@ Proof.
   - divide et impera; intro t; ex &t quodlibet.
   - divide et impera; intro t; ex &t quodlibet.
   - let proof h
-      : Comparable.equal_to &e1 &e2 = true <-> &e1 = &e2
+      : (&e1 == &e2) = true <-> &e1 = &e2
       := Comparable.reflection &e1 &e2.
     divide et impera.
     + intro t.
@@ -424,7 +424,7 @@ Instance Result_comparable
   : forall {A : Type} {E : Type} {CA : Comparable A} {CE : Comparable E},
       Comparable (Result A E) :=
   fun (A : Type) (E : Type) (CA : Comparable A) (CE : Comparable E) .
-    ({| Comparable.equal_to := equal_to (Comparable.equal_to \product Comparable.equal_to)
+    ({| Comparable.equal_to := equal_to ((==) \product (==))
       ; Comparable.reflection := Result.Law.equality.reflection |}).
 
 Instance Result_hash

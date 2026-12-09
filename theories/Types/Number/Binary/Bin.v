@@ -399,7 +399,7 @@ Definition equal_to := fun (x : Signed) (y : Signed) .
   match x with
   | - p =>
       match y with
-      | - q => Comparable.equal_to p q
+      | - q => (p == q)
       | 0   => false
       | + _ => false
       end
@@ -413,7 +413,7 @@ Definition equal_to := fun (x : Signed) (y : Signed) .
       match y with
       | - _ => false
       | 0   => false
-      | + q => Comparable.equal_to p q
+      | + q => (p == q)
       end
   end.
 
@@ -513,7 +513,7 @@ Module comparison. (* Bin.Signed.Law.conversion.comparison *)
 (* Bin.Signed.Law.conversion.comparison.equality *)
 Theorem equality
   : forall (x : Signed) (y : Signed),
-      equal_to x y = Comparable.equal_to (convert.into.integer x) (convert.into.integer y).
+      equal_to x y = ((convert.into.integer x) == (convert.into.integer y)).
 Proof.
   intros x y.
   let proof r

@@ -104,7 +104,7 @@ Example types_former_all_delivers_option_functor
 
 Example types_former_all_delivers_option_comparable
   : Bool
-  := Comparable.equal_to (Some true) (Some true).
+  := ((Some true) == (Some true)).
 
 Example types_former_all_delivers_extended
   : forall (A : Type), A -> Product (Extended A) (Extended A)
@@ -121,7 +121,7 @@ Example types_former_all_delivers_extended_functor
 
 Example types_former_all_delivers_extended_comparable
   : Bool
-  := Comparable.equal_to (Finite true) +inf.
+  := (==) (Finite true) +inf.
 
 Example types_former_all_computes_result_match
   : (fun (r : Result Bool Bool) . match r with | Ok b => b | Error b => \not b end) (Error true)

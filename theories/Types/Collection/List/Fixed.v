@@ -436,7 +436,7 @@ Module equality. (* List.Fixed.Law.equality *)
 (* List.Fixed.Law.equality.reflection *)
 Theorem reflection
   : forall {n : Nat0} {A : Type} {C : Comparable A} (x : Fixed n A) (y : Fixed n A),
-      equal_to Comparable.equal_to x y = true <-> x = y.
+      equal_to (==) x y = true <-> x = y.
 Proof.
   intros n A C x y.
   simpl equal_to in |- *.
@@ -470,7 +470,7 @@ End Law. (* List.Fixed.Law *)
 Instance List_Fixed_comparable
   : forall {n : Nat0} {A : Type} {C : Comparable A}, Comparable (Fixed n A) :=
   fun (n : Nat0) (A : Type) (C : Comparable A) .
-    ({| Comparable.equal_to := equal_to Comparable.equal_to
+    ({| Comparable.equal_to := equal_to (==)
       ; Comparable.reflection := List.Fixed.Law.equality.reflection |}).
 
 Instance List_Fixed_hash

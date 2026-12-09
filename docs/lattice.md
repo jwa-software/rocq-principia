@@ -33,7 +33,7 @@ A lattice is an order in which any two values have a greatest value below both, 
 - **`[=` is the order.** `(a [= b)%lattice` is `le a b` of the lattice found for the type of `a`: on `Nat0` it is `a <= b`, and on `Bool` it is `a = true -> b = true`.
 - **`[[` is the strict order.** `(a [[ b)%lattice` is `a [= b /\ ~ (b [= a)`.
 - **The scope is delimited, not opened.** Both live under the key `%lattice`, so they never take the place of another notation.
-- **`meet`, `join` and `Equivalent` have no notation.** They are written as the type writes them: `Ordered.min`, `\and`, `Lattice.Equivalent a b`.
+- **`meet`, `join` and `Equivalent` have no notation.** They are written as the type writes them: `\min`, `\and`, `Lattice.Equivalent a b`.
 
 ---
 
@@ -66,9 +66,9 @@ Definition absorption_of_divisors
         (Lattice.Law.meeting.absorption (L := Nat0.Law.lattice.divisibility) a b).
 
 Definition absorption_of_numbers
-  : forall (m : Nat0) (n : Nat0), Ordered.min m (Ordered.max m n) = m
+  : forall (m : Nat0) (n : Nat0), \min m (\max m n) = m
   := fun (m : Nat0) (n : Nat0) .
-      Lattice.Law.equivalence.antisymmetry (Ordered.min m (Ordered.max m n)) m
+      Lattice.Law.equivalence.antisymmetry (\min m (\max m n)) m
         (Lattice.Law.meeting.absorption m n).
 ```
 
@@ -89,7 +89,7 @@ Definition absorption_of_numbers
 
 ## Lattice.Distributive
 
-- **The problem.** `a \and (b \or c)` is `(a \and b) \or (a \and c)`, and `Ordered.min a (Ordered.max b c)` is `Ordered.max (Ordered.min a b) (Ordered.min a c)`. Not every lattice has this law, so it is a class of its own.
+- **The problem.** `a \and (b \or c)` is `(a \and b) \or (a \and c)`, and `\min a (\max b c)` is `\max (\min a b) (\min a c)`. Not every lattice has this law, so it is a class of its own.
 - **The class.** `Lattice.Distributive le meet join` holds `Lattice le meet join` and adds `Lattice.Distributive.distributivity`: `Lattice.Equivalent (meet a (join b c)) (join (meet a b) (meet a c))`. That `join` distributes over `meet` is proved from it, so an instance gives one law and gets both.
 - **What it does not say.** That the lattice is bounded. `Nat0` under `<=` is distributive and has no greatest number: the two kinds are independent.
 
