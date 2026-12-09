@@ -369,7 +369,7 @@ Proof.
     + match &o3 with | | c end.
       * quod idem est.
       * simpl adjoin in |- *.
-        leibniz (Semi.Group.associativity &a &b &c) in |- *.
+        leibniz (Associative.associativity &a &b &c) in |- *.
         quod idem est.
 Qed.
 
@@ -457,7 +457,7 @@ Instance Option_adjoin_monoid
   : forall {A : Type} {op : A -> A -> A} {S : Semi.Group op}, Monoid (Option.adjoin op) None :=
   fun (A : Type) (op : A -> A -> A) (S : Semi.Group op) .
     ({| Monoid.semigroup :=
-          {| Semi.Group.associativity := @Option.Law.adjoining.associativity A op S |}
+          {| Semi.Group.associativity := {| Associative.associativity := @Option.Law.adjoining.associativity A op S |} |}
       ; Monoid.identity :=
           fun (o : Option A) .
             conjoin (Option.Law.adjoining.left.identity op o),
@@ -473,7 +473,7 @@ Instance Option_adjoin_abelian_monoid
       Monoid.Abelian (Option.adjoin op) None :=
   fun (A : Type) (op : A -> A -> A) (S : Semi.Group op) (C : Commutative op) .
     ({| Monoid.Abelian.monoid := Option_adjoin_monoid
-      ; Monoid.Abelian.commutative := Option_adjoin_commutative |}).
+      ; Monoid.Abelian.commutativity := Option_adjoin_commutative |}).
 
 Instance Option_adjoin_idempotent
   : forall {A : Type} {op : A -> A -> A} {D : Idempotent op}, Idempotent (Option.adjoin op) :=

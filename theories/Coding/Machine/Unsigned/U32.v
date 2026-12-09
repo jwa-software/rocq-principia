@@ -242,13 +242,13 @@ Existing Instance U32.U32_ordered.
 Instance U32_add_monoid
   : Monoid U32.add U32.Zero :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := U32.Law.addition.associativity |}
+      {| Semi.Group.associativity := {| Associative.associativity := U32.Law.addition.associativity |} |}
    ; Monoid.identity := U32.Law.addition.identity |}.
 
 Instance U32_mul_monoid
   : Monoid U32.mul U32.One :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := U32.Law.multiplication.associativity |}
+      {| Semi.Group.associativity := {| Associative.associativity := U32.Law.multiplication.associativity |} |}
    ; Monoid.identity := U32.Law.multiplication.identity |}.
 
 Instance U32_add_commutative
@@ -267,10 +267,10 @@ Instance U32_add_group
 Instance U32_add_abelian_group
   : Group.Abelian U32.add U32.Zero U32.negate :=
   {| Group.Abelian.group := U32_add_group
-   ; Group.Abelian.commutative := U32_add_commutative |}.
+   ; Group.Abelian.commutativity := U32_add_commutative |}.
 
 Instance U32_ring
   : Ring U32.add U32.Zero U32.negate U32.mul U32.One :=
   {| Ring.abelian_group := U32_add_abelian_group
    ; Ring.monoid := U32_mul_monoid
-   ; Ring.distributivity := U32.Law.multiplication.distributivity.over.addition |}.
+   ; Ring.distributivity := {| Distributive.distributivity := U32.Law.multiplication.distributivity.over.addition |} |}.

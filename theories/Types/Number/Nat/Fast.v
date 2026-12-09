@@ -2165,7 +2165,7 @@ Existing Instance Nat.Fast.Nat_Fast_ordered.
 
 Instance Nat_Fast_add_semigroup
   : Semi.Group Nat.Fast.add :=
-  {| Semi.Group.associativity := Nat.Fast.Law.addition.associativity |}.
+  {| Semi.Group.associativity := {| Associative.associativity := Nat.Fast.Law.addition.associativity |} |}.
 
 Instance Nat_Fast_add_cancellative
   : Cancellative Nat.Fast.add :=
@@ -2178,7 +2178,7 @@ Instance Nat_Fast_mul_cancellative
 Instance Nat_Fast_mul_monoid
   : Monoid Nat.Fast.mul Nat.Fast.Unity :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := Nat.Fast.Law.multiplication.associativity |}
+      {| Semi.Group.associativity := {| Associative.associativity := Nat.Fast.Law.multiplication.associativity |} |}
    ; Monoid.identity := Nat.Fast.Law.multiplication.identity |}.
 
 Instance Nat_Fast_add_commutative
@@ -2191,12 +2191,12 @@ Instance Nat_Fast_mul_commutative
 
 Instance Nat_Fast_min_semigroup
   : Semi.Group Ordered.min :=
-  {| Semi.Group.associativity := Ordered.Law.minimum.associativity |}.
+  {| Semi.Group.associativity := {| Associative.associativity := Ordered.Law.minimum.associativity |} |}.
 
 Instance Nat_Fast_max_monoid
   : Monoid Ordered.max Nat.Fast.Unity :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := Ordered.Law.maximum.associativity |}
+      {| Semi.Group.associativity := {| Associative.associativity := Ordered.Law.maximum.associativity |} |}
    ; Monoid.identity := Nat.Fast.Law.maximum.identity |}.
 
 Instance Nat_Fast_min_commutative

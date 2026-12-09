@@ -107,7 +107,8 @@ Proof.
   intro a.
   let proof g : Semi.Group (fun (v1 : Integer) (v2 : Integer) . v1) :=
     {| Semi.Group.associativity
-        := fun (x : Integer) (y : Integer) (z : Integer) . Identity.reflexivity x |}.
+        := {| Associative.associativity
+                := fun (x : Integer) (y : Integer) (z : Integer) . Identity.reflexivity x |} |}.
   euclid Map.Sorted.find &a (union (union &h1 &h2) &h3)
     = Option.adjoin (fun (v1 : Integer) (v2 : Integer) . v1)
         (Option.adjoin (fun (v1 : Integer) (v2 : Integer) . v1)

@@ -2,6 +2,7 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
+From Principia Require Export Algebra.Distributive.
 From Principia Require Import Algebra.Group.
 From Principia Require Import Algebra.Monoid.
 From Principia Require Import Algebra.Semi.Ring.
@@ -19,9 +20,7 @@ Class T {A : Type}
   ; monoid
     :: Monoid mul one
   ; distributivity
-    : forall (x : A) (y : A) (z : A),
-      mul x (add y z) = add (mul x y) (mul x z)
-    /\ mul (add y z) x = add (mul y x) (mul z x) }.
+    :: Distributive mul add }.
 
 Abbreviation Ring := T.
 
@@ -31,15 +30,15 @@ Module Law. (* Ring.Law *)
  * [mul zero x] is [mul (add zero zero) x], twice itself, and the only
  * value that is twice itself in a group is its identity.
  *)
-(* Ring.Law.annihilation *)
-Theorem annihilation
+(* Ring.Law.annihilativity *)
+Theorem annihilativity
   : forall {A : Type} {add : A -> A -> A} {zero : A} {negate : A -> A}
       {mul : A -> A -> A} {one : A} {R : Ring add zero negate mul one} (x : A),
       mul zero x = zero /\ mul x zero = zero.
 Proof.
   intros A add zero negate mul one R x.
   match (Monoid.identity (op := &add) &zero) with | z _ end.
-  match (distributivity &x &zero &zero) with | l r end.
+  match (Distributive.distributivity &x &zero &zero) with | l r end.
   leibniz &z in l.
   leibniz &z in r.
   divide et impera.
@@ -57,7 +56,7 @@ Proof.
   intros A add zero negate mul one R x h.
   match (Monoid.identity (op := &mul) &x) with | l _ end.
   leibniz <- &l, &h in |- *.
-  match (annihilation &x) with | a _ end.
+  match (annihilativity &x) with | a _ end.
   ipso &a.
 Qed.
 
@@ -77,9 +76,9 @@ Proof.
   intros A add zero negate mul one R x y.
   lemma sum : &add (&mul &x &y) (&mul (&negate &x) &y) = &zero.
   {
-    match (distributivity &y &x (&negate &x)) with | _ d end.
+    match (Distributive.distributivity &y &x (&negate &x)) with | _ d end.
     match (Group.inverse (op := &add) &x) with | _ i end.
-    match (annihilation &y) with | a _ end.
+    match (annihilativity &y) with | a _ end.
     euclid &add (&mul &x &y) (&mul (&negate &x) &y)
       = &mul (&add &x (&negate &x)) &y   per &d
       = &mul &zero &y                    per &i
@@ -101,9 +100,9 @@ Proof.
   intros A add zero negate mul one R x y.
   lemma sum : &add (&mul &x &y) (&mul &x (&negate &y)) = &zero.
   {
-    match (distributivity &x &y (&negate &y)) with | d _ end.
+    match (Distributive.distributivity &x &y (&negate &y)) with | d _ end.
     match (Group.inverse (op := &add) &y) with | _ i end.
-    match (annihilation &x) with | _ a end.
+    match (annihilativity &x) with | _ a end.
     euclid &add (&mul &x &y) (&mul &x (&negate &y))
       = &mul &x (&add &y (&negate &y))   per &d
       = &mul &x &zero                    per &i
@@ -130,7 +129,7 @@ Theorem difference
       /\ mul (add y (negate z)) x = add (mul y x) (negate (mul z x)).
 Proof.
   intros A add zero negate mul one R x y z.
-  match (distributivity &x &y (&negate &z)) with | l r end.
+  match (Distributive.distributivity &x &y (&negate &z)) with | l r end.
   divide et impera.
   - leibniz &l, (multiplication.right.negation &x &z) in |- *.
     quod idem est.
@@ -210,12 +209,94 @@ End negation. (* Ring.Law.negation *)
 
 End Law. (* Ring.Law *)
 
+Module Homomorphism. (* Ring.Homomorphism *)
+
+(* [f] carries the sums, products and constants of one ring to those of
+ * another; the negatives follow, by [Ring.Homomorphism.Law.negation].
+ *)
+(* Ring.Homomorphism.T *)
+Class T {A : Type} {B : Type}
+        (add  : A -> A -> A) (zero  : A) (negate  : A -> A) (mul  : A -> A -> A) (one  : A)
+        (add' : B -> B -> B) (zero' : B) (negate' : B -> B) (mul' : B -> B -> B) (one' : B)
+        (f : A -> B)
+        : Prop :=
+  { homomorphism
+    :: Semi.Ring.Homomorphism add zero mul one add' zero' mul' one' f }.
+
+Abbreviation Homomorphism := T.
+
+Module Law. (* Ring.Homomorphism.Law *)
+
+(* Ring.Homomorphism.Law.identity *)
+Theorem identity
+  : forall {A : Type} {add : A -> A -> A} {zero : A} {negate : A -> A}
+      {mul : A -> A -> A} {one : A},
+      Homomorphism add zero negate mul one add zero negate mul one (fun (x : A) . x).
+Proof.
+  intros A add zero negate mul one.
+  ipso {| homomorphism := Semi.Ring.Homomorphism.Law.identity |}.
+Qed.
+
+(* Ring.Homomorphism.Law.composition *)
+Theorem composition
+  : forall {A : Type} {B : Type} {C : Type}
+      {add   : A -> A -> A} {zero   : A} {negate   : A -> A} {mul   : A -> A -> A} {one   : A}
+      {add'  : B -> B -> B} {zero'  : B} {negate'  : B -> B} {mul'  : B -> B -> B} {one'  : B}
+      {add'' : C -> C -> C} {zero'' : C} {negate'' : C -> C} {mul'' : C -> C -> C} {one'' : C}
+      {f : A -> B} {g : B -> C},
+      Homomorphism add zero negate mul one add' zero' negate' mul' one' f
+      -> Homomorphism add' zero' negate' mul' one' add'' zero'' negate'' mul'' one'' g
+      -> Homomorphism add zero negate mul one add'' zero'' negate'' mul'' one''
+           (fun (x : A) . g (f x)).
+Proof.
+  intros A B C add zero negate mul one add' zero' negate' mul' one'
+    add'' zero'' negate'' mul'' one'' f g F G.
+  match &F with | fh end.
+  match &G with | gh end.
+  ipso {| homomorphism := Semi.Ring.Homomorphism.Law.composition &fh &gh |}.
+Qed.
+
+(* [f (negate x)] added to [f x] is [f zero], which is [zero'], so it is the
+ * negative of [f x].
+ *)
+(* Ring.Homomorphism.Law.negation *)
+Theorem negation
+  : forall {A : Type} {B : Type}
+      {add  : A -> A -> A} {zero  : A} {negate  : A -> A} {mul  : A -> A -> A} {one  : A}
+      {add' : B -> B -> B} {zero' : B} {negate' : B -> B} {mul' : B -> B -> B} {one' : B}
+      {R : Ring add zero negate mul one} {R' : Ring add' zero' negate' mul' one'} {f : A -> B}
+      {H : Homomorphism add zero negate mul one add' zero' negate' mul' one' f} (x : A),
+      f (negate x) = negate' (f x).
+Proof.
+  intros A B add zero negate mul one add' zero' negate' mul' one' R R' f H x.
+  match &H with | h end.
+  match &h with | a _ end.
+  match &a with | d end.
+  match &d with | s z end.
+  lemma sum : &add' (&f (&negate &x)) (&f &x) = &zero'.
+  {
+    leibniz <- (&s (&negate &x) &x) in |- *.
+    match (Group.inverse (op := &add) &x) with | l _ end.
+    leibniz &l, &z in |- *.
+    quod idem est.
+  }
+  ipso (Group.Law.inversion.uniqueness.left &sum).
+Qed.
+
+End Law. (* Ring.Homomorphism.Law *)
+
+End Homomorphism. (* Ring.Homomorphism *)
+
+Abbreviation Homomorphism := Homomorphism.T.
+
 End Ring. (* Ring *)
 
 Abbreviation Ring := Ring.T.
 
 #[export] Existing Instance Ring.abelian_group.
 #[export] Existing Instance Ring.monoid.
+#[export] Existing Instance Ring.distributivity.
+#[export] Existing Instance Ring.Homomorphism.homomorphism.
 
 Instance Ring_semiring
   : forall {A : Type} {add : A -> A -> A} {zero : A} {negate : A -> A}
@@ -226,4 +307,4 @@ Instance Ring_semiring
     ({| Semi.Ring.abelian_monoid := Group_Abelian_abelian_monoid Ring.abelian_group
       ; Semi.Ring.monoid         := Ring.monoid
       ; Semi.Ring.distributivity := Ring.distributivity
-      ; Semi.Ring.annihilation   := Ring.Law.annihilation |}).
+      ; Semi.Ring.annihilativity := {| Annihilative.annihilativity := Ring.Law.annihilativity |} |}).

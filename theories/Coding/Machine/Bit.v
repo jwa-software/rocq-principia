@@ -918,19 +918,19 @@ Bind Scope principia_bit_scope with Bit.
 Instance Bit_and_monoid
   : Monoid Bit.and 1%bit :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := Bit.Law.conjunction.associativity |}
+      {| Semi.Group.associativity := {| Associative.associativity := Bit.Law.conjunction.associativity |} |}
    ; Monoid.identity := Bit.Law.conjunction.identity |}.
 
 Instance Bit_or_monoid
   : Monoid Bit.or 0%bit :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := Bit.Law.disjunction.associativity |}
+      {| Semi.Group.associativity := {| Associative.associativity := Bit.Law.disjunction.associativity |} |}
    ; Monoid.identity := Bit.Law.disjunction.identity |}.
 
 Instance Bit_xor_monoid
   : Monoid Bit.xor 0%bit :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := Bit.Law.sejunction.associativity |}
+      {| Semi.Group.associativity := {| Associative.associativity := Bit.Law.sejunction.associativity |} |}
    ; Monoid.identity := Bit.Law.sejunction.identity |}.
 
 Instance Bit_and_commutative
@@ -961,10 +961,10 @@ Instance Bit_xor_group
 Instance Bit_xor_abelian_group
   : Group.Abelian Bit.xor 0%bit (fun (b : Bit) . b) :=
   {| Group.Abelian.group := Bit_xor_group
-   ; Group.Abelian.commutative := Bit_xor_commutative |}.
+   ; Group.Abelian.commutativity := Bit_xor_commutative |}.
 
 Instance Bit_ring
   : Ring Bit.xor 0%bit (fun (b : Bit) . b) Bit.and 1%bit :=
   {| Ring.abelian_group := Bit_xor_abelian_group
    ; Ring.monoid := Bit_and_monoid
-   ; Ring.distributivity := Bit.Law.conjunction.distributivity.over.sejunction |}.
+   ; Ring.distributivity := {| Distributive.distributivity := Bit.Law.conjunction.distributivity.over.sejunction |} |}.

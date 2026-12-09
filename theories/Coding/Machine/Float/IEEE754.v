@@ -11608,7 +11608,7 @@ Proof.
       = Nat0.Fast.Positive (F.bias :: 1)%nat_fast
     := &ei.
   match &classified with | ni zi end.
-  match (Bool.Law.conjunction.annihilation (test.zero &x)) with | za zb end.
+  match (Bool.Law.conjunction.annihilativity (test.zero &x)) with | za zb end.
   simpl numeric.compare in |- *.
   leibniz &h, &ni in |- *.
   simpl Bool.or in |- *.
@@ -11700,7 +11700,7 @@ Proof.
       = Nat0.Fast.Positive (F.bias :: 1)%nat_fast
     := &ei.
   match &classified with | ni zi end.
-  match (Bool.Law.conjunction.annihilation (test.zero &x)) with | za zb end.
+  match (Bool.Law.conjunction.annihilativity (test.zero &x)) with | za zb end.
   simpl numeric.compare in |- *.
   leibniz &ni, &h in |- *.
   simpl Bool.or in |- *.

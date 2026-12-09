@@ -7,6 +7,7 @@ From Principia Require Import Algebra.Group.
 From Principia Require Import Algebra.Idempotent.
 From Principia Require Import Algebra.Monoid.
 From Principia Require Import Algebra.Ring.
+From Principia Require Import Algebra.Semi.Field.
 From Principia Require Import Algebra.Semi.Group.
 From Principia Require Import Algebra.Semi.Ring.
 From Principia Require Import Core.All.
@@ -194,14 +195,25 @@ Proof.
   match b with | | end; quod idem est.
 Qed.
 
-(* Bool.Law.conjunction.annihilation *)
-Theorem annihilation
+(* Bool.Law.conjunction.annihilativity *)
+Theorem annihilativity
   : forall (b : Bool), (false && b = false) /\ (b && false = false).
 Proof.
   intros b.
   divide et impera.
   - quod idem est.
   - match b with | | end; quod idem est.
+Qed.
+
+(* The one value that is not [false] is its own inverse under [&&]. *)
+(* Bool.Law.conjunction.inversion *)
+Theorem inversion
+  : forall (b : Bool), ~ (b = false) -> b && b = true.
+Proof.
+  intros b n.
+  match b with | | end.
+  - quod idem est.
+  - ex (n (Identity.reflexivity false)) quodlibet.
 Qed.
 
 (* Bool.Law.conjunction.integrality *)
@@ -529,19 +541,19 @@ Export (notations) Bool.
 Instance Bool_and_monoid
   : Monoid Bool.and true :=
   {| Monoid.semigroup      :=
-      {| Semi.Group.associativity := Bool.Law.conjunction.associativity |}
+      {| Semi.Group.associativity := {| Associative.associativity := Bool.Law.conjunction.associativity |} |}
    ; Monoid.identity       := Bool.Law.conjunction.identity |}.
 
 Instance Bool_or_monoid
   : Monoid Bool.or false :=
   {| Monoid.semigroup      :=
-      {| Semi.Group.associativity := Bool.Law.disjunction.associativity |}
+      {| Semi.Group.associativity := {| Associative.associativity := Bool.Law.disjunction.associativity |} |}
    ; Monoid.identity       := Bool.Law.disjunction.identity |}.
 
 Instance Bool_xor_monoid
   : Monoid Bool.xor false :=
   {| Monoid.semigroup      :=
-      {| Semi.Group.associativity := Bool.Law.sejunction.associativity |}
+      {| Semi.Group.associativity := {| Associative.associativity := Bool.Law.sejunction.associativity |} |}
    ; Monoid.identity       := Bool.Law.sejunction.identity |}.
 
 Instance Bool_and_commutative
@@ -572,13 +584,13 @@ Instance Bool_xor_group
 Instance Bool_xor_abelian_group
   : Group.Abelian Bool.xor false (fun (b : Bool) . b) :=
   {| Group.Abelian.group       := Bool_xor_group
-   ; Group.Abelian.commutative := Bool_xor_commutative |}.
+   ; Group.Abelian.commutativity := Bool_xor_commutative |}.
 
 Instance Bool_ring
   : Ring Bool.xor false (fun (b : Bool) . b) Bool.and true :=
   {| Ring.abelian_group  := Bool_xor_abelian_group
    ; Ring.monoid         := Bool_and_monoid
-   ; Ring.distributivity := Bool.Law.conjunction.distributivity.over.sejunction |}.
+   ; Ring.distributivity := {| Distributive.distributivity := Bool.Law.conjunction.distributivity.over.sejunction |} |}.
 
 (* The sum is [or] here, where [Bool_ring] takes [xor]: the two share the
  * product [and].
@@ -587,10 +599,18 @@ Instance Bool_or_and_semiring
   : Semi.Ring Bool.or false Bool.and true :=
   {| Semi.Ring.abelian_monoid :=
       {| Monoid.Abelian.monoid      := Bool_or_monoid
-       ; Monoid.Abelian.commutative := Bool_or_commutative |}
+       ; Monoid.Abelian.commutativity := Bool_or_commutative |}
    ; Semi.Ring.monoid         := Bool_and_monoid
-   ; Semi.Ring.distributivity := Bool.Law.conjunction.distributivity.over.disjunction
-   ; Semi.Ring.annihilation   := Bool.Law.conjunction.annihilation |}.
+   ; Semi.Ring.distributivity := {| Distributive.distributivity := Bool.Law.conjunction.distributivity.over.disjunction |}
+   ; Semi.Ring.annihilativity := {| Annihilative.annihilativity := Bool.Law.conjunction.annihilativity |} |}.
+
+(* [true] is its own inverse; [false], which has none, is sent to itself. *)
+Instance Bool_or_and_semifield
+  : Semi.Field Bool.or false Bool.and true (fun (b : Bool) . b) :=
+  {| Semi.Field.semiring      := Bool_or_and_semiring
+   ; Semi.Field.commutativity := Bool_and_commutative
+   ; Semi.Field.inversion     := Bool.Law.conjunction.inversion
+   ; Semi.Field.nontriviality := Bool.Law.distinctness.backward |}.
 
 Instance Bool_or_and_conical_semiring
   : Semi.Ring.Conical Bool.or false Bool.and true :=
@@ -605,7 +625,7 @@ Instance Bool_or_and_integral_semiring
 Instance Bool_or_and_idempotent_semiring
   : Semi.Ring.Idempotent Bool.or false Bool.and true :=
   {| Semi.Ring.Idempotent.semiring   := Bool_or_and_semiring
-   ; Semi.Ring.Idempotent.idempotent := Bool_or_idempotent |}.
+   ; Semi.Ring.Idempotent.idempotence := Bool_or_idempotent |}.
 
 #[export] Instance Bool_and_or_lattice
   : Lattice Bool.LessThanOrEqualTo Bool.and Bool.or :=

@@ -3063,8 +3063,8 @@ Proof.
     quod idem est.
 Qed.
 
-(* Nat0.Fast.Law.multiplication.annihilation *)
-Theorem annihilation
+(* Nat0.Fast.Law.multiplication.annihilativity *)
+Theorem annihilativity
   : forall (n : Fast), (0 * n = 0) /\ (n * 0 = 0).
 Proof.
   intro n.
@@ -4442,7 +4442,7 @@ Instance Nat0_Fast_less_than_well_founded
 Instance Nat0_Fast_add_monoid
   : Monoid Nat0.Fast.add Nat0.Fast.Zero := {|
     Monoid.semigroup :=
-      {| Semi.Group.associativity := Nat0.Fast.Law.addition.associativity |}
+      {| Semi.Group.associativity := {| Associative.associativity := Nat0.Fast.Law.addition.associativity |} |}
   ; Monoid.identity := Nat0.Fast.Law.addition.identity
   |}.
 
@@ -4454,7 +4454,7 @@ Instance Nat0_Fast_add_cancellative
 Instance Nat0_Fast_mul_monoid
   : Monoid Nat0.Fast.mul Nat.Fast.Unity := {|
     Monoid.semigroup := {|
-      Semi.Group.associativity := Nat0.Fast.Law.multiplication.associativity |}
+      Semi.Group.associativity := {| Associative.associativity := Nat0.Fast.Law.multiplication.associativity |} |}
   ; Monoid.identity := Nat0.Fast.Law.multiplication.identity |}.
 
 Instance Nat0_Fast_add_commutative
@@ -4465,7 +4465,7 @@ Instance Nat0_Fast_add_commutative
 Instance Nat0_Fast_add_abelian_monoid
   : Monoid.Abelian Nat0.Fast.add Nat0.Fast.Zero :=
   {| Monoid.Abelian.monoid      := Nat0_Fast_add_monoid
-   ; Monoid.Abelian.commutative := Nat0_Fast_add_commutative |}.
+   ; Monoid.Abelian.commutativity := Nat0_Fast_add_commutative |}.
 
 Instance Nat0_Fast_mul_commutative
   : Commutative Nat0.Fast.mul := {|
@@ -4474,12 +4474,12 @@ Instance Nat0_Fast_mul_commutative
 
 Instance Nat0_Fast_min_semigroup
   : Semi.Group Ordered.min :=
-  {| Semi.Group.associativity := Ordered.Law.minimum.associativity |}.
+  {| Semi.Group.associativity := {| Associative.associativity := Ordered.Law.minimum.associativity |} |}.
 
 Instance Nat0_Fast_max_monoid
   : Monoid Ordered.max Nat0.Fast.Zero :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := Ordered.Law.maximum.associativity |}
+      {| Semi.Group.associativity := {| Associative.associativity := Ordered.Law.maximum.associativity |} |}
    ; Monoid.identity := Nat0.Fast.Law.maximum.identity |}.
 
 Instance Nat0_Fast_min_commutative
@@ -4495,8 +4495,8 @@ Instance Nat0_Fast_semiring
       Nat.Fast.Unity :=
   {| Semi.Ring.abelian_monoid := Nat0_Fast_add_abelian_monoid
    ; Semi.Ring.monoid         := Nat0_Fast_mul_monoid
-   ; Semi.Ring.distributivity := Nat0.Fast.Law.multiplication.distributivity.over.addition
-   ; Semi.Ring.annihilation   := Nat0.Fast.Law.multiplication.annihilation |}.
+   ; Semi.Ring.distributivity := {| Distributive.distributivity := Nat0.Fast.Law.multiplication.distributivity.over.addition |}
+   ; Semi.Ring.annihilativity := {| Annihilative.annihilativity := Nat0.Fast.Law.multiplication.annihilativity |} |}.
 
 Instance Nat0_Fast_conical_semiring
   : Semi.Ring.Conical Nat0.Fast.add Nat0.Fast.Zero Nat0.Fast.mul
@@ -4516,18 +4516,18 @@ Instance Nat0_Fast_integral_semiring
  *)
 Instance Nat0_Fast_and_semigroup
   : Semi.Group Nat0.Fast.and :=
-  {| Semi.Group.associativity := Nat0.Fast.Law.conjunction.associativity |}.
+  {| Semi.Group.associativity := {| Associative.associativity := Nat0.Fast.Law.conjunction.associativity |} |}.
 
 Instance Nat0_Fast_or_monoid
   : Monoid Nat0.Fast.or Nat0.Fast.Zero :=
   {| Monoid.semigroup      :=
-      {| Semi.Group.associativity := Nat0.Fast.Law.disjunction.associativity |}
+      {| Semi.Group.associativity := {| Associative.associativity := Nat0.Fast.Law.disjunction.associativity |} |}
    ; Monoid.identity       := Nat0.Fast.Law.disjunction.identity |}.
 
 Instance Nat0_Fast_xor_monoid
   : Monoid Nat0.Fast.xor Nat0.Fast.Zero :=
   {| Monoid.semigroup      :=
-      {| Semi.Group.associativity := Nat0.Fast.Law.sejunction.associativity |}
+      {| Semi.Group.associativity := {| Associative.associativity := Nat0.Fast.Law.sejunction.associativity |} |}
    ; Monoid.identity       := Nat0.Fast.Law.sejunction.identity |}.
 
 Instance Nat0_Fast_and_commutative
@@ -4558,4 +4558,4 @@ Instance Nat0_Fast_xor_group
 Instance Nat0_Fast_xor_abelian_group
   : Group.Abelian Nat0.Fast.xor Nat0.Fast.Zero (fun (n : Nat0.Fast) . n) :=
   {| Group.Abelian.group       := Nat0_Fast_xor_group
-   ; Group.Abelian.commutative := Nat0_Fast_xor_commutative |}.
+   ; Group.Abelian.commutativity := Nat0_Fast_xor_commutative |}.

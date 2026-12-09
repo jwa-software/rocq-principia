@@ -381,8 +381,8 @@ Proof.
   match p2 with | a2 b2 end.
   match p3 with | a3 b3 end.
   simpl in |- *.
-  leibniz (Semi.Group.associativity a1 a2 a3) in |- *.
-  leibniz (Semi.Group.associativity b1 b2 b3) in |- *.
+  leibniz (Associative.associativity a1 a2 a3) in |- *.
+  leibniz (Associative.associativity b1 b2 b3) in |- *.
   quod idem est.
 Qed.
 
@@ -736,7 +736,7 @@ Instance Product_semigroup
     (SA : Semi.Group opA)
     (SB : Semi.Group opB) .
     ({| Semi.Group.associativity :=
-        Product.Law.direct.associativity SA SB |}).
+        {| Associative.associativity := Product.Law.direct.associativity SA SB |} |}).
 
 Instance Product_monoid
   : forall (A : Type) (opA : A -> A -> A) (eA : A)

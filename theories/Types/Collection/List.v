@@ -5724,7 +5724,7 @@ Proof.
   - intro a.
     simpl in |- *.
     leibniz (&IH (&plus &a (&g &x))) in |- *.
-    ipso (Semi.Group.associativity &a (&g &x) (summation &plus &zero &g &l')).
+    ipso (Associative.associativity &a (&g &x) (summation &plus &zero &g &l')).
 Qed.
 
 (* List.Law.summation.vanishing *)
@@ -5756,7 +5756,7 @@ Proof.
   - simpl in |- *.
     leibniz &IH in |- *.
     let proof facto
-      := Semi.Group.associativity
+      := Associative.associativity
           (&g &x) (summation &plus &zero &g &l') (summation &plus &zero &g &l2).
     ipso facto.
 Qed.
@@ -5792,11 +5792,11 @@ Proof.
   intros X A plus zero times one S c g l.
   match &l with | | x l' by IH end per List.induction.
   - simpl in |- *.
-    match (Semi.Ring.annihilation &c) with | _ r end.
+    match (Annihilative.annihilativity &c) with | _ r end.
     ipso &r.
   - simpl in |- *.
     leibniz &IH in |- *.
-    match (Semi.Ring.distributivity &c (&g &x) (summation &plus &zero &g &l')) with | d _ end.
+    match (Distributive.distributivity &c (&g &x) (summation &plus &zero &g &l')) with | d _ end.
     ipso &d.
 Qed.
 
@@ -5809,11 +5809,11 @@ Proof.
   intros X A plus zero times one S c g l.
   match &l with | | x l' by IH end per List.induction.
   - simpl in |- *.
-    match (Semi.Ring.annihilation &c) with | a _ end.
+    match (Annihilative.annihilativity &c) with | a _ end.
     ipso &a.
   - simpl in |- *.
     leibniz &IH in |- *.
-    match (Semi.Ring.distributivity &c (&g &x) (summation &plus &zero &g &l')) with | _ d end.
+    match (Distributive.distributivity &c (&g &x) (summation &plus &zero &g &l')) with | _ d end.
     ipso &d.
 Qed.
 
@@ -6079,8 +6079,19 @@ Instance List_concat_monoid
   : forall {A : Type}, Monoid (@List.concat A) List.Nil :=
   fun (A : Type) .
     ({| Monoid.semigroup :=
-          {| Semi.Group.associativity := @List.Law.concatenation.associativity A |}
+          {| Semi.Group.associativity := {| Associative.associativity := @List.Law.concatenation.associativity A |} |}
       ; Monoid.identity := @List.Law.concatenation.identity A |}).
+
+(* [length] carries concatenation to addition and the empty list to [0]. *)
+Instance List_length_homomorphism
+  : forall {A : Type},
+      Monoid.Homomorphism (@List.concat A) List.Nil Nat0.Fast.add Nat0.Fast.Zero (@List.length A) :=
+  fun (A : Type) .
+    ({| Monoid.Homomorphism.homomorphism :=
+          {| Semi.Group.Homomorphism.preservation :=
+               @List.Law.length.additivity.over.concatenation A |}
+      ; Monoid.Homomorphism.unitality :=
+          Identity.reflexivity Nat0.Fast.Zero : List.length (@List.Nil A) = Nat0.Fast.Zero |}).
 
 Instance List_functor
   : Functor List :=

@@ -1958,19 +1958,19 @@ Bind Scope principia_byte_scope with Byte.
 Instance Byte_and_monoid
   : Monoid Byte.and (Byte.flip Byte.Zero) :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := Byte.Law.conjunction.associativity |}
+      {| Semi.Group.associativity := {| Associative.associativity := Byte.Law.conjunction.associativity |} |}
    ; Monoid.identity := Byte.Law.conjunction.identity |}.
 
 Instance Byte_or_monoid
   : Monoid Byte.or Byte.Zero :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := Byte.Law.disjunction.associativity |}
+      {| Semi.Group.associativity := {| Associative.associativity := Byte.Law.disjunction.associativity |} |}
    ; Monoid.identity := Byte.Law.disjunction.identity |}.
 
 Instance Byte_xor_monoid
   : Monoid Byte.xor Byte.Zero :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := Byte.Law.sejunction.associativity |}
+      {| Semi.Group.associativity := {| Associative.associativity := Byte.Law.sejunction.associativity |} |}
    ; Monoid.identity := Byte.Law.sejunction.identity |}.
 
 Instance Byte_and_commutative
@@ -2001,10 +2001,10 @@ Instance Byte_xor_group
 Instance Byte_xor_abelian_group
   : Group.Abelian Byte.xor Byte.Zero (fun (x : Byte) . x) :=
   {| Group.Abelian.group := Byte_xor_group
-   ; Group.Abelian.commutative := Byte_xor_commutative |}.
+   ; Group.Abelian.commutativity := Byte_xor_commutative |}.
 
 Instance Byte_ring
   : Ring Byte.xor Byte.Zero (fun (x : Byte) . x) Byte.and (Byte.flip Byte.Zero) :=
   {| Ring.abelian_group := Byte_xor_abelian_group
    ; Ring.monoid := Byte_and_monoid
-   ; Ring.distributivity := Byte.Law.conjunction.distributivity.over.sejunction |}.
+   ; Ring.distributivity := {| Distributive.distributivity := Byte.Law.conjunction.distributivity.over.sejunction |} |}.

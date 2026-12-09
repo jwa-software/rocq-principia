@@ -109,7 +109,7 @@ Proof.
   match a with | | a' by IH end per Nat.induction.
   - quod idem est.
   - simpl in |- *.
-    leibniz (Semi.Group.associativity &x (nat &op &a' &x) (nat &op &b &x)), &IH in |- *.
+    leibniz (Associative.associativity &x (nat &op &a' &x) (nat &op &b &x)), &IH in |- *.
     quod idem est.
 Qed.
 

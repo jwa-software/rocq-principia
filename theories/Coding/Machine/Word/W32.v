@@ -976,19 +976,19 @@ Bind Scope principia_w32_scope with Word.W32.
 Instance W32_and_monoid
   : Monoid Word.W32.and (Word.W32.flip Word.W32.Zero) :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := Word.W32.Law.conjunction.associativity |}
+      {| Semi.Group.associativity := {| Associative.associativity := Word.W32.Law.conjunction.associativity |} |}
    ; Monoid.identity := Word.W32.Law.conjunction.identity |}.
 
 Instance W32_or_monoid
   : Monoid Word.W32.or Word.W32.Zero :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := Word.W32.Law.disjunction.associativity |}
+      {| Semi.Group.associativity := {| Associative.associativity := Word.W32.Law.disjunction.associativity |} |}
    ; Monoid.identity := Word.W32.Law.disjunction.identity |}.
 
 Instance W32_xor_monoid
   : Monoid Word.W32.xor Word.W32.Zero :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := Word.W32.Law.sejunction.associativity |}
+      {| Semi.Group.associativity := {| Associative.associativity := Word.W32.Law.sejunction.associativity |} |}
    ; Monoid.identity := Word.W32.Law.sejunction.identity |}.
 
 Instance W32_and_commutative
@@ -1019,7 +1019,7 @@ Instance W32_xor_group
 Instance W32_xor_abelian_group
   : Group.Abelian Word.W32.xor Word.W32.Zero (fun (x : Word.W32) . x) :=
   {| Group.Abelian.group := W32_xor_group
-   ; Group.Abelian.commutative := W32_xor_commutative |}.
+   ; Group.Abelian.commutativity := W32_xor_commutative |}.
 
 Instance W32_ring
   : Ring
@@ -1027,4 +1027,4 @@ Instance W32_ring
       Word.W32.and (Word.W32.flip Word.W32.Zero) :=
   {| Ring.abelian_group := W32_xor_abelian_group
    ; Ring.monoid := W32_and_monoid
-   ; Ring.distributivity := Word.W32.Law.conjunction.distributivity.over.sejunction |}.
+   ; Ring.distributivity := {| Distributive.distributivity := Word.W32.Law.conjunction.distributivity.over.sejunction |} |}.

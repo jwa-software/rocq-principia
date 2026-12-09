@@ -738,7 +738,7 @@ Example types_number_all_delivers_integer_order_embedding_nonnegativity
 
 Example types_number_all_delivers_integer_multiplication_annihilation
   : forall (n : Integer), (0 * n = 0)%z /\ (n * 0 = 0)%z
-  := Integer.Law.multiplication.annihilation.
+  := Integer.Law.multiplication.annihilativity.
 
 Example types_number_all_delivers_integer_multiplication_left_order_strict_monotonicity
   : forall (k : Integer) (m : Integer) (n : Integer), (0 < k -> m < n -> k * m < k * n)%z
@@ -1765,7 +1765,7 @@ Example types_number_all_delivers_nat0_appending_distributivity_over_sejunction
 
 Example types_number_all_delivers_nat0_conjunction_annihilation
   : forall (n : Nat0), (0 && n = 0)%n0 /\ (n && 0 = 0)%n0
-  := Nat0.Law.conjunction.annihilation.
+  := Nat0.Law.conjunction.annihilativity.
 
 Example types_number_all_delivers_nat0_conjunction_commutativity
   : forall (m : Nat0) (n : Nat0), (m && n)%n0 = (n && m)%n0

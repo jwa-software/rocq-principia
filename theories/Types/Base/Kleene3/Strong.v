@@ -2,6 +2,7 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
+From Principia Require Import Algebra.Absorptive.
 From Principia Require Import Algebra.Commutative.
 From Principia Require Import Algebra.Idempotent.
 From Principia Require Import Algebra.Monoid.
@@ -563,6 +564,17 @@ End falsity. (* Kleene3.Strong.Law.disjunction.falsity *)
 
 End disjunction. (* Kleene3.Strong.Law.disjunction *)
 
+(* Each of [&&] and [||] absorbs the other. *)
+(* Kleene3.Strong.Law.absorptivity *)
+Theorem absorptivity
+  : forall (v1 : Kleene3) (v2 : Kleene3), v1 && (v1 || v2) = v1 /\ v1 || (v1 && v2) = v1.
+Proof.
+  intros v1 v2.
+  divide et impera.
+  - ipso (conjunction.absorption v1 v2).
+  - ipso (disjunction.absorption v1 v2).
+Qed.
+
 Module implication. (* Kleene3.Strong.Law.implication *)
 
 (* Kleene3.Strong.Law.implication.contraposition *)
@@ -819,7 +831,7 @@ Theorem concatenation
 Proof.
   intros l1 l2.
   let proof m : Monoid and Kleene3.true :=
-    {| Monoid.semigroup := {| Semi.Group.associativity := conjunction.associativity |}
+    {| Monoid.semigroup := {| Semi.Group.associativity := {| Associative.associativity := conjunction.associativity |} |}
      ; Monoid.identity  := conjunction.identity |}.
   ipso (List.Law.summation.concatenation (M := &m) (fun (v : Kleene3) . v) &l1 &l2).
 Qed.
@@ -943,7 +955,7 @@ Theorem concatenation
 Proof.
   intros l1 l2.
   let proof m : Monoid or Kleene3.false :=
-    {| Monoid.semigroup := {| Semi.Group.associativity := disjunction.associativity |}
+    {| Monoid.semigroup := {| Semi.Group.associativity := {| Associative.associativity := disjunction.associativity |} |}
      ; Monoid.identity  := disjunction.identity |}.
   ipso (List.Law.summation.concatenation (M := &m) (fun (v : Kleene3) . v) &l1 &l2).
 Qed.
@@ -1013,13 +1025,13 @@ Export (notations) Kleene3.Strong.
 Instance Kleene3_strong_and_monoid
   : Monoid Kleene3.Strong.and Kleene3.true :=
   {| Monoid.semigroup      :=
-      {| Semi.Group.associativity := Kleene3.Strong.Law.conjunction.associativity |}
+      {| Semi.Group.associativity := {| Associative.associativity := Kleene3.Strong.Law.conjunction.associativity |} |}
    ; Monoid.identity       := Kleene3.Strong.Law.conjunction.identity |}.
 
 Instance Kleene3_strong_or_monoid
   : Monoid Kleene3.Strong.or Kleene3.false :=
   {| Monoid.semigroup      :=
-      {| Semi.Group.associativity := Kleene3.Strong.Law.disjunction.associativity |}
+      {| Semi.Group.associativity := {| Associative.associativity := Kleene3.Strong.Law.disjunction.associativity |} |}
    ; Monoid.identity       := Kleene3.Strong.Law.disjunction.identity |}.
 
 Instance Kleene3_strong_and_commutative
@@ -1037,3 +1049,7 @@ Instance Kleene3_strong_and_idempotent
 Instance Kleene3_strong_or_idempotent
   : Idempotent Kleene3.Strong.or :=
   {| Idempotent.idempotence := Kleene3.Strong.Law.disjunction.idempotence |}.
+
+Instance Kleene3_strong_and_or_absorptive
+  : Absorptive Kleene3.Strong.and Kleene3.Strong.or :=
+  {| Absorptive.absorptivity := Kleene3.Strong.Law.absorptivity |}.

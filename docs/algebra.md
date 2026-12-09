@@ -9,7 +9,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 - **A class is about an operation, not about a type.** `Monoid Nat0.add Nat0.Zero` and `Monoid Nat0.mul Nat.One` are two instances on the one type `Nat0`.
 - **A class is a proposition, and its fields are its laws.** A field is written behind the name of its class and gives the law for the operation of the goal: `Monoid.identity x`, `Group.inverse x`.
-- **A class gives the fields of the classes it holds.** With a `Group` in hand, `Monoid.identity` and `Semi.Group.associativity` are found without being asked for.
+- **A class gives the fields of the classes it holds.** With a `Group` in hand, `Monoid.identity` and `Associative.associativity` are found without being asked for.
 - **The laws that follow from the fields stand in the file of the class**, in its module `Law`: those of `Monoid` in `theories/Algebra/Monoid.v`. `Search _ inside Monoid.Law.` lists them.
 - **An instance is named after its type, its operation and its class**, and comes with the file of its type: `Nat0_add_monoid` with `Nat0`. `Print Instances Monoid.` lists the instances of a class.
 
@@ -52,11 +52,23 @@ Definition neutrality_of_strings
 
 ---
 
+## Associative
+
+- **The problem.** A sum of three numbers needs no parentheses: `(2 + 3) + 4` and `2 + (3 + 4)` are both `9`. A proof that regroups a sum, a product or a concatenation needs that fact, under one name for every operation. Not every operation allows it: `((8 - 4) - 2)%z` is `2`, and `(8 - (4 - 2))%z` is `6`.
+- **The class.** `Associative op` has one field, `Associative.associativity x y z`: `op (op x y) z = op x (op y z)`.
+- **What it does not say.** Anything else. It holds no other class.
+
+---
+
 ## Semi.Group
 
-- **The problem.** A sum of three numbers needs no parentheses: `(2 + 3) + 4` and `2 + (3 + 4)` are both `9`. A proof that regroups a sum, a product or a concatenation needs that fact, under one name for every operation.
-- **The class.** `Semi.Group op` has one field, `Semi.Group.associativity x y z`: `op (op x y) z = op x (op y z)`. It holds `Magma op`, which states no law: every operation is a magma, by the instance `Operation_magma`.
+- **The problem.** Most operations that regroup freely are studied together with nothing more than that: a semigroup is an operation with only associativity asked of it.
+- **The class.** `Semi.Group op` holds `Magma op` and `Associative op`, and adds no field of its own. `Magma op` states no law: every operation is a magma, by the instance `Operation_magma`.
 - **What it does not say.** That some value changes nothing. `Nat` starts at `1`, so no `Nat` added to `5` gives `5`, and an identity of `Ordered.min` would have to be at least every number. These two operations are semigroups and not monoids.
+
+### Semi.Group.Homomorphism
+
+`Semi.Group.Homomorphism op op' f` says that `f` carries one operation to another: its field `Semi.Group.Homomorphism.preservation x y` is `f (op x y) = op' (f x) (f y)`. Like `Commutative`, it names the operations only. `Semi.Group.Homomorphism.Law.identity` and `Law.composition` say that the identity function is one, and that two compose to one; every homomorphism below has the same two laws.
 
 ---
 
@@ -67,6 +79,10 @@ Definition neutrality_of_strings
 - **An identity for every semigroup.** `Option_adjoin_monoid` makes a monoid of any semigroup: `Option.adjoin op` combines two `Some` values by `op`, and `None` leaves the other side as it is. `Option.adjoin (Ordered.min compare)` is thus a minimum that has a value, `None`, over no element at all.
 - **What it does not say.** That the operands change places: `("ab" ++ "c")%a` is `"abc"` and `("c" ++ "ab")%a` is `"cab"`. Nor that an operation can be undone: no `Nat0` added to `3` gives `0`.
 
+### Monoid.Homomorphism
+
+`Monoid.Homomorphism op e op' e' f` holds `Semi.Group.Homomorphism op op' f` and adds `Monoid.Homomorphism.unitality`, `f e = e'`. A semigroup homomorphism between monoids need not keep the identity: the function that sends every `Nat0` to `0` keeps `*`, and sends `1` to `0`. `List.length` is one, from concatenation and the empty list to `+` and `0`, by the instance `List_length_homomorphism`.
+
 ---
 
 ## Group
@@ -74,6 +90,10 @@ Definition neutrality_of_strings
 - **The problem.** To solve `x + 3 = 5`, take `3` away on both sides. That needs a value that undoes `3`: `(- 3) + 3` is `0`. `Nat0` has no such value, and `Integer` has one for every number.
 - **The class.** `Group op e inv` holds `Monoid op e` and adds the field `Group.inverse x`: `op (inv x) x = e /\ op x (inv x) = e`.
 - **What it does not say.** That the operands change places; that is `Group.Abelian`. Nor anything of a second operation: `*` on `Integer` is a monoid, `Integer_mul_monoid`, and no group, since no `Integer` multiplied by `2` gives `1`.
+
+### Group.Homomorphism
+
+`Group.Homomorphism op e inv op' e' inv' f` holds `Monoid.Homomorphism op e op' e' f` and adds no field: between groups the inverses follow, as `Group.Homomorphism.Law.inversion`, `f (inv x) = inv' (f x)`.
 
 ---
 
@@ -111,10 +131,44 @@ Definition neutrality_of_strings
 
 ---
 
+## Distributive
+
+- **The problem.** `2 * (3 + 4)` and `2 * 3 + 2 * 4` are both `14`: a product spreads over a sum. Not every pair of operations allows it: `2 + (3 * 4)` is `14`, and `(2 + 3) * (2 + 4)` is `30`.
+- **The class.** `Distributive mul add` has one field, `Distributive.distributivity x y z`: `mul x (add y z) = add (mul x y) (mul x z) /\ mul (add y z) x = add (mul y x) (mul z x)`, from the left and from the right.
+- **What it does not say.** Anything about either operation alone: `Nat0.add` distributes over `Ordered.min`, by the instance `Nat0_add_min_distributive`, though `min` has no identity in `Nat0`.
+
+---
+
+## Annihilative
+
+- **The problem.** `0 * 5` is `0`, and so is `5 * 0`: a value that, on either side, gives back itself whatever the other operand. Not every operation has one: no `n` makes `n + 5` equal `n`.
+- **The class.** `Annihilative op zero` has one field, `Annihilative.annihilativity x`: `op zero x = zero /\ op x zero = zero`, from the left and from the right.
+- **One side only is not annihilativity.** A law that states one side keeps the name `left.annihilation` or `right.annihilation`, such as `Integer.Law.multiplication.left.annihilation`.
+- **Not only arithmetic.** On `Extended A`, `-inf` annihilates under `Ordered.min` and `+inf` under `Ordered.max`, by the instances `Extended_min_annihilative` and `Extended_max_annihilative`.
+
+---
+
+## Absorptive
+
+- **The problem.** `min 3 (max 3 5)` is `3`, and `max 3 (min 3 5)` is `3`: each of two operations, applied to a value and to the other operation's result with that value, gives the value back. `+` and `*` do not: `2 * (2 + 5)` is `14`.
+- **The class.** `Absorptive meet join` has one field, `Absorptive.absorptivity a b`: `meet a (join a b) = a /\ join a (meet a b) = a`, each operation absorbing the other.
+- **Not annihilativity.** `Annihilative` speaks of one value that swallows every operand of one operation; `Absorptive` of two operations that undo each other on a shared operand. A law of another kind that the library calls `absorption`, such as `Nat0.Law.modulo.sum.left.absorption`, keeps its name.
+- **Where it comes from.** Every lattice over a partial order, by `Lattice_meet_join_absorptive` (see [Lattice](lattice.md)), so `Ordered.min` and `Ordered.max` of every ordered type; and `Kleene3.Strong.and` with `Kleene3.Strong.or`, by `Kleene3_strong_and_or_absorptive`.
+
+---
+
+## Additive and Multiplicative
+
+- **The problem.** A function from one number system to another often keeps the arithmetic: the value of a binary `Nat0.Fast` as a `Nat0` turns a sum into a sum and `0` into `0`, and a product into a product and `1` into `1`.
+- **The classes.** `Additive add zero add' zero' f` has one field, `Additive.additivity`: `(forall x y, f (add x y) = add' (f x) (f y)) /\ f zero = zero'`. `Multiplicative mul one mul' one' f` has `Multiplicative.multiplicativity`, the same for `mul` and `one`.
+- **The same equation, another concept.** `Additive` states what `Monoid.Homomorphism` states, for an operation read as a sum; the two are separate classes, so that a proof says which it means.
+
+---
+
 ## Semi.Ring
 
 - **The problem.** Arithmetic has two operations that work together: `2 * (3 + 4)` and `2 * 3 + 2 * 4` are both `14`, and `0 * 5` is `0`. Neither fact is about `+` alone or about `*` alone.
-- **The class.** `Semi.Ring add zero mul one` holds `Monoid.Abelian add zero` and `Monoid mul one`. It adds two fields: `Semi.Ring.distributivity x y z`, `mul x (add y z) = add (mul x y) (mul x z) /\ mul (add y z) x = add (mul y x) (mul z x)`, and `Semi.Ring.annihilation x`, `mul zero x = zero /\ mul x zero = zero`.
+- **The class.** `Semi.Ring add zero mul one` holds `Monoid.Abelian add zero`, `Monoid mul one`, `Distributive mul add` and `Annihilative mul zero`, and adds no field of its own.
 - **One field, two operations.** `Monoid.identity` serves both the sum and the product: the goal decides whether it is `0 + n = n` or `1 * n = n`.
 - **What it does not say.** That a sum can be undone; that is `Ring`. Nor that the factors change places: `Nat0_mul_commutative` is an instance of its own.
 
@@ -134,17 +188,31 @@ Definition neutrality_of_strings
 
 `Semi.Ring.Homomorphism add zero mul one add' zero' mul' one' f` says that `f` carries one semiring's operations to another's. Like `Commutative`, it names the operations only, and it holds no `Semi.Ring` of either side.
 
-- **Its fields** are `Semi.Ring.Homomorphism.additivity`, `(forall x y, f (add x y) = add' (f x) (f y)) /\ f zero = zero'`, and `Semi.Ring.Homomorphism.multiplicativity`, the same for `mul` and `one`.
-- **The library declares no instance of it**: a homomorphism is stated where it is proved.
+- **It holds** `Additive add zero add' zero' f` and `Multiplicative mul one mul' one' f`, and adds no field of its own.
+- **The library declares no instance of it**: a semiring homomorphism is stated where it is proved, as `Support.Law.testing.homomorphism`.
 
 ---
 
 ## Ring
 
 - **The problem.** With negative numbers, every sum can be undone, and the two operations still work together: `Integer` adds, negates and multiplies.
-- **The class.** `Ring add zero negate mul one` holds `Group.Abelian add zero negate` and `Monoid mul one`, and adds the field `Ring.distributivity x y z`, the same two equations as `Semi.Ring.distributivity`.
-- **Every ring is a semiring**, by the instance `Ring_semiring`, so the laws of `Semi.Ring` hold in every ring. That zero annihilates is not a field of `Ring`: it is proved, as `Ring.Law.annihilation`.
+- **The class.** `Ring add zero negate mul one` holds `Group.Abelian add zero negate`, `Monoid mul one` and `Distributive mul add`, and adds no field of its own.
+- **Every ring is a semiring**, by the instance `Ring_semiring`, so the laws of `Semi.Ring` hold in every ring. That zero annihilates is not a field of `Ring`: it is proved, as `Ring.Law.annihilativity`, and `Annihilative mul zero` reaches every ring through `Ring_semiring`.
 - **What it does not say.** That a product can be undone: no `Integer` is half of `1`. That the factors change places.
+
+### Ring.Homomorphism
+
+`Ring.Homomorphism add zero negate mul one add' zero' negate' mul' one' f` holds `Semi.Ring.Homomorphism add zero mul one add' zero' mul' one' f` and adds no field: between rings the negatives follow, as `Ring.Homomorphism.Law.negation`, `f (negate x) = negate' (f x)`.
+
+---
+
+## Semi.Field and Field
+
+- **The problem.** In `Rational`, every value but `0` can be divided by: `(2/3) * (3/2)` is `1`. `Integer` cannot, since no `Integer` times `2` is `1`; and in the tropical semiring on `Integer`, where the product is `+`, every finite value has an inverse, `- a`.
+- **The classes.** `Semi.Field add zero mul one inverse` holds `Semi.Ring add zero mul one` and `Commutative mul`, and adds `Semi.Field.inversion x`, `~ (x = zero) -> mul x (inverse x) = one`, and `Semi.Field.nontriviality`, `~ (zero = one)`. `Field add zero negate mul one inverse` is the same over a `Ring`. Every field is a semifield, by `Field_semifield`.
+- **Why `inverse` is total.** `inverse : A -> A` is defined everywhere, and no law speaks of its value at `zero`. A partial inverse, `A -> Option A`, cannot be named here: `Option` is a type of the layer above, and the classes of algebra mention no type of their own. `Rational.inverse` keeps returning `None` at zero; `Rational.reciprocal` is it made total, sending `Rational.Zero` to itself, and that is the inverse of `Rational_field`.
+- **The instances.** `Rational_field` and `Rational_Fast_field`; `Bool_or_and_semifield`, where `true` is its own inverse; and `Tropical_Semi_Ring_semifield`.
+- **Integral.** `Semi.Field.Law.integrality` says that a product is `zero` only when a factor is, given a way to tell a value from `zero`. With `Comparable`, the instance `Semi_Field_integral` gives a `Semi.Ring.Integral` for every semifield, so `Rational` is integral by search.
 
 ---
 
@@ -153,7 +221,8 @@ Definition neutrality_of_strings
 - **The problem.** The shortest route through a graph adds the lengths along a path and keeps the smaller of two paths. `min` and `+` follow the laws of a semiring, with `min` as the sum and `+` as the product, except that the sum has no zero: no number is larger than every other.
 - **The type.** `Tropical.Semi.Ring A` is `A` and one more value, `Tropical.Semi.Ring.Infinity`, beside `Tropical.Semi.Ring.Finite a`. It is a type, not a class, and it is built for any `A`.
 - **The operations.** `Tropical.Semi.Ring.add min x y` is `min` on two finite values, and `Infinity` changes nothing: `add Ordered.min (Finite 3) (Finite 5)` is `Finite 3`. `Tropical.Semi.Ring.mul plus x y` is `plus` on two finite values, and `Infinity` when either is: `mul Nat0.add (Finite 3) (Finite 5)` is `Finite 8`.
-- **When it is a semiring.** `Tropical_Semi_Ring_semiring d` gives `Semi.Ring (add min) Infinity (mul plus) (Finite zero)` from a `Semi.Group min`, a `Commutative min`, a `Monoid.Abelian plus zero`, and `d`, the law that `plus` distributes over `min`: `plus a (min b c) = min (plus a b) (plus a c)`. `d` is an argument, not a class, so a type gives its own instance from it. The idempotent, the conical and the integral semiring come the same way, as `Tropical_Semi_Ring_idempotent_semiring d`, etc.
+- **When it is a semiring.** The instance `Tropical_Semi_Ring_semiring` gives `Semi.Ring (add min) Infinity (mul plus) (Finite zero)` from a `Semi.Group min`, a `Commutative min`, a `Monoid.Abelian plus zero` and a `Distributive plus min`. The idempotent, the conical and the integral semiring come the same way, as `Tropical_Semi_Ring_idempotent_semiring`, etc. A type gives `Distributive plus min`, as `Nat0` and `Integer` do, and its tropical semirings are found.
+- **When it is a semifield.** Where `plus` is also a `Group plus zero negate`, as `+` on `Integer` is, `Tropical_Semi_Ring_semifield` gives a `Semi.Field` whose inverse, `Tropical.Semi.Ring.inverse negate`, negates a finite value and sends `Infinity` to itself.
 - **In a file.** Inside `Module Tropical`, the name `Semi.Ring` is `Tropical.Semi.Ring`, so the instances are declared after it. A file that writes `Import Tropical` loses the short name of the class the same way.
 
 ---
@@ -188,4 +257,4 @@ The laws stand in `theories/Types/Derived/Support.v`. A map whose values lie in 
 
 ---
 
-*Last revision: 2026-12-08*
+*Last revision: 2026-12-09*

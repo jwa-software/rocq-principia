@@ -294,13 +294,13 @@ Existing Instance I16.I16_ordered.
 Instance I16_add_monoid
   : Monoid I16.add I16.Zero :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := I16.Law.addition.associativity |}
+      {| Semi.Group.associativity := {| Associative.associativity := I16.Law.addition.associativity |} |}
    ; Monoid.identity := I16.Law.addition.identity |}.
 
 Instance I16_mul_monoid
   : Monoid I16.mul I16.One :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := I16.Law.multiplication.associativity |}
+      {| Semi.Group.associativity := {| Associative.associativity := I16.Law.multiplication.associativity |} |}
    ; Monoid.identity := I16.Law.multiplication.identity |}.
 
 Instance I16_add_commutative
@@ -319,10 +319,10 @@ Instance I16_add_group
 Instance I16_add_abelian_group
   : Group.Abelian I16.add I16.Zero I16.negate :=
   {| Group.Abelian.group := I16_add_group
-   ; Group.Abelian.commutative := I16_add_commutative |}.
+   ; Group.Abelian.commutativity := I16_add_commutative |}.
 
 Instance I16_ring
   : Ring I16.add I16.Zero I16.negate I16.mul I16.One :=
   {| Ring.abelian_group := I16_add_abelian_group
    ; Ring.monoid := I16_mul_monoid
-   ; Ring.distributivity := I16.Law.multiplication.distributivity.over.addition |}.
+   ; Ring.distributivity := {| Distributive.distributivity := I16.Law.multiplication.distributivity.over.addition |} |}.

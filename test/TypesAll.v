@@ -303,7 +303,7 @@ Example types_all_delivers_instances
   : forall (x : Nat) (y : Nat) (z : Nat) (w : Nat0),
       Nat.add (Nat.add x y) z = Nat.add x (Nat.add y z)
   := fun (x : Nat) (y : Nat) (z : Nat) (_ : Nat0) .
-      Semi.Group.associativity x y z.
+      Associative.associativity x y z.
 
 Example types_all_delivers_monoid
   : forall (w : Nat0),
@@ -674,13 +674,13 @@ Example types_all_delivers_semiring
   : forall (n : Nat0),
       Nat0.mul Nat0.Zero n = Nat0.Zero
       /\ Nat0.mul n Nat0.Zero = Nat0.Zero
-  := Semi.Ring.annihilation.
+  := Annihilative.annihilativity.
 
 Example types_all_delivers_bool_or_and_semiring
   : forall (b1 : Bool) (b2 : Bool) (b3 : Bool),
       Bool.and b1 (Bool.or b2 b3) = Bool.or (Bool.and b1 b2) (Bool.and b1 b3)
       /\ Bool.and (Bool.or b2 b3) b1 = Bool.or (Bool.and b2 b1) (Bool.and b3 b1)
-  := Semi.Ring.distributivity.
+  := Distributive.distributivity.
 
 Example types_all_delivers_nat0_conical_semiring
   : forall (m : Nat0) (n : Nat0),
@@ -734,7 +734,7 @@ Example types_all_delivers_nat0_tropical_semiring
       /\ Tropical.Semi.Ring.mul Nat0.add (Tropical.Semi.Ring.add Ordered.min y z) x
           = Tropical.Semi.Ring.add Ordered.min
               (Tropical.Semi.Ring.mul Nat0.add y x) (Tropical.Semi.Ring.mul Nat0.add z x)
-  := Semi.Ring.distributivity.
+  := Distributive.distributivity.
 
 Example types_all_delivers_nat0_tropical_idempotent_semiring
   : forall (x : Tropical.Semi.Ring Nat0), Tropical.Semi.Ring.add Ordered.min x x = x
@@ -1163,7 +1163,7 @@ Example types_all_delivers_ring
   : forall (x : Integer) (y : Integer) (z : Integer),
       Integer.mul x (Integer.add y z) = Integer.add (Integer.mul x y) (Integer.mul x z)
       /\ Integer.mul (Integer.add y z) x = Integer.add (Integer.mul y x) (Integer.mul z x)
-  := Ring.distributivity.
+  := Distributive.distributivity.
 
 Example types_all_delivers_rational_fast_ordered
   : forall (x : Rational.Fast) (y : Rational.Fast),
@@ -1196,7 +1196,7 @@ Example types_all_delivers_rational_fast_add_group
 
 Example types_all_delivers_rational_fast_add_abelian_group
   : Commutative Rational.Fast.add
-  := Group.Abelian.commutative.
+  := Group.Abelian.commutativity.
 
 Example types_all_delivers_rational_fast_ring
   : forall (x : Rational.Fast) (y : Rational.Fast) (z : Rational.Fast),
@@ -1204,13 +1204,13 @@ Example types_all_delivers_rational_fast_ring
       = Rational.Fast.add (Rational.Fast.mul x y) (Rational.Fast.mul x z)
       /\ Rational.Fast.mul (Rational.Fast.add y z) x
           = Rational.Fast.add (Rational.Fast.mul y x) (Rational.Fast.mul z x)
-  := Ring.distributivity.
+  := Distributive.distributivity.
 
 Example types_all_delivers_semiring_from_ring
   : forall (x : Integer),
       Integer.mul Integer.Zero x = Integer.Zero
       /\ Integer.mul x Integer.Zero = Integer.Zero
-  := Semi.Ring.annihilation.
+  := Annihilative.annihilativity.
 
 Example types_all_delivers_ring_negation
   : forall (x : Integer) (y : Integer),
@@ -1221,7 +1221,7 @@ Example types_all_delivers_boolean_ring
   : forall (b1 : Bool) (b2 : Bool) (b3 : Bool),
       Bool.and b1 (Bool.xor b2 b3) = Bool.xor (Bool.and b1 b2) (Bool.and b1 b3)
       /\ Bool.and (Bool.xor b2 b3) b1 = Bool.xor (Bool.and b2 b1) (Bool.and b3 b1)
-  := Ring.distributivity.
+  := Distributive.distributivity.
 
 Example types_all_delivers_mul_cancellative
   : forall (x : Nat) (y : Nat) (z : Nat),
@@ -1836,17 +1836,30 @@ Example types_all_delivers_extended_order_top
   : forall (e : Extended Nat0), Closure.Reflexive (Extended.LessThan Nat0.LessThan) e +inf
   := Extended.Law.order.top Nat0.LessThan.
 
-Example types_all_delivers_extended_minimum_absorption
+Example types_all_delivers_extended_minimum_annihilativity
   : forall (e : Extended Nat0), Ordered.min -inf e = -inf /\ Ordered.min e -inf = -inf
-  := fun (e : Extended Nat0) .
-      conjoin (Extended.Law.minimum.left.absorption e),
-        (Extended.Law.minimum.right.absorption e).
+  := Annihilative.annihilativity.
 
-Example types_all_delivers_extended_maximum_absorption
+Example types_all_delivers_extended_maximum_annihilativity
   : forall (e : Extended Nat0), Ordered.max +inf e = +inf /\ Ordered.max e +inf = +inf
-  := fun (e : Extended Nat0) .
-      conjoin (Extended.Law.maximum.left.absorption e),
-        (Extended.Law.maximum.right.absorption e).
+  := Annihilative.annihilativity.
+
+Example types_all_delivers_lattice_absorptive
+  : forall (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A),
+      Lattice le meet join -> Order.Partial le -> Absorptive meet join
+  := fun (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
+      (l : Lattice le meet join) (p : Order.Partial le) . _.
+
+Example types_all_delivers_nat0_min_max_absorptivity
+  : forall (m : Nat0) (n : Nat0),
+      Ordered.min m (Ordered.max m n) = m /\ Ordered.max m (Ordered.min m n) = m
+  := Absorptive.absorptivity.
+
+Example types_all_delivers_kleene3_strong_absorptivity
+  : forall (v1 : Kleene3) (v2 : Kleene3),
+      Kleene3.Strong.and v1 (Kleene3.Strong.or v1 v2) = v1
+      /\ Kleene3.Strong.or v1 (Kleene3.Strong.and v1 v2) = v1
+  := Absorptive.absorptivity.
 
 Example types_all_delivers_extended_min_abelian_monoid
   : Monoid.Abelian (Ordered.min (A := Extended Nat0)) +inf
@@ -1893,6 +1906,39 @@ Example types_all_computes_list_hash
 Example types_all_computes_list_hash_octet
   : Hash.digest Hasher.Polynomial.Octet (1%n0 :: 2%n0 :: [])%list = 1000226000670%nat0_fast_decimal
   := Identity.reflexivity _.
+
+Example types_all_delivers_rational_field
+  : Field Rational.add Rational.Zero Rational.negate Rational.mul Rational.One Rational.reciprocal
+  := _.
+
+Example types_all_delivers_rational_fast_field
+  : Field Rational.Fast.add Rational.Fast.Zero Rational.Fast.negate
+      Rational.Fast.mul Rational.Fast.One Rational.Fast.reciprocal
+  := _.
+
+Example types_all_delivers_rational_integral_semiring
+  : Semi.Ring.Integral Rational.add Rational.Zero Rational.mul Rational.One
+  := _.
+
+Example types_all_delivers_bool_or_and_semifield
+  : Semi.Field Bool.or false Bool.and true (fun (b : Bool) . b)
+  := _.
+
+Example types_all_delivers_integer_tropical_semifield
+  : Semi.Field (Tropical.Semi.Ring.add Ordered.min) Tropical.Semi.Ring.Infinity
+      (Tropical.Semi.Ring.mul Integer.add) (Tropical.Semi.Ring.Finite Integer.Zero)
+      (Tropical.Semi.Ring.inverse Integer.negate)
+  := _.
+
+Example types_all_computes_rational_reciprocal
+  : Rational.reciprocal (Rational.make 2%z 3%n) = Rational.make 3%z 2%n
+    /\ Rational.reciprocal Rational.Zero = Rational.Zero
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Example types_all_delivers_list_length_homomorphism
+  : forall (A : Type) (l : List A) (m : List A),
+      List.length (List.concat l m) = Nat0.Fast.add (List.length l) (List.length m)
+  := fun (A : Type) . Semi.Group.Homomorphism.preservation.
 
 Example types_all_computes_list_hash_mersenne
   : Hash.digest Hasher.Polynomial.Mersenne (1%n0 :: 2%n0 :: [])%list

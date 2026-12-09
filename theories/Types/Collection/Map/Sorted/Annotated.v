@@ -599,7 +599,7 @@ Proof.
     in |- *.
   match (Map.Sorted.tree.find &k &t) with | | a end; try? [quod idem est].
   simpl in |- *.
-  match (Semi.Ring.annihilation (&f &k)) with | _ r end.
+  match (Annihilative.annihilativity (&f &k)) with | _ r end.
   ipso &r.
 Qed.
 
@@ -633,8 +633,8 @@ Proof.
   match (&h &k) with | e | z end.
   - leibniz &e in |- *.
     quod idem est.
-  - match (Semi.Ring.annihilation (&f &k)) with | _ zf end.
-    match (Semi.Ring.annihilation (&g &k)) with | _ zg end.
+  - match (Annihilative.annihilativity (&f &k)) with | _ zf end.
+    match (Annihilative.annihilativity (&g &k)) with | _ zg end.
     leibniz &z, &zf, &zg in |- *.
     quod idem est.
 Qed.
@@ -732,7 +732,7 @@ Proof.
                 (&g (\pi_1 &p) (\pi_2 &p)))
               acc).
       leibniz (&step acc (\pi_1 &p) (\pi_2 &p)) in &i.
-      ipso (Identity.transitivity &i (Semi.Group.associativity _ _ _)).
+      ipso (Identity.transitivity &i (Associative.associativity _ _ _)).
   }
   ipso (&general (Map.Sorted.convert.into.list &m) &init).
 Qed.
@@ -1601,13 +1601,13 @@ Proof.
     match (&p (\pi_1 q)) with | | end.
     - simpl Support.iverson, Bool.negate in |- *.
       match (Monoid.identity (op := &times) (\pi_2 q)) with | o _ end.
-      match (Semi.Ring.annihilation (\pi_2 q)) with | z _ end.
+      match (Annihilative.annihilativity (\pi_2 q)) with | z _ end.
       leibniz &o, &z in |- *.
       match (Monoid.identity (op := &plus) (\pi_2 q)) with | _ r end.
       ipso &r.
     - simpl Support.iverson, Bool.negate in |- *.
       match (Monoid.identity (op := &times) (\pi_2 q)) with | o _ end.
-      match (Semi.Ring.annihilation (\pi_2 q)) with | z _ end.
+      match (Annihilative.annihilativity (\pi_2 q)) with | z _ end.
       leibniz &o, &z in |- *.
       match (Monoid.identity (op := &plus) (\pi_2 q)) with | l0 _ end.
       ipso &l0.
@@ -1717,7 +1717,7 @@ Proof.
     - let proof e := modus aequans (Comparable.reflection &u k), &c.
       simpl Support.iverson in |- *.
       leibniz &e in |- *.
-      match (Semi.Ring.distributivity (&f k) (annotation &zero k &acc) &w) with | d _ end.
+      match (Distributive.distributivity (&f k) (annotation &zero k &acc) &w) with | d _ end.
       ipso &d.
     - simpl Support.iverson in |- *.
       match (Monoid.identity (op := &plus) (&times (&f k) (annotation &zero k &acc))) with
@@ -1830,7 +1830,7 @@ Proof.
         (sum.insertion (plus := &plus) &f (&h (\pi_1 &p))
           (&g (\pi_1 &p) (\pi_2 &p)) acc)
         in &i.
-      let proof facto := Identity.transitivity &i (Semi.Group.associativity (op := &plus) _ _ _).
+      let proof facto := Identity.transitivity &i (Associative.associativity (op := &plus) _ _ _).
       ipso facto.
   }
   ipso (&general (Map.Sorted.convert.into.list &m) &init).
@@ -1963,7 +1963,7 @@ Proof.
             (accumulate &plus &zero (&h (\pi_1 &p))
               (fun (_ : &K2) (b : &A) . &times (\pi_2 &p) b) &m2 acc).
       leibniz (&step (\pi_1 &p) (\pi_2 &p) acc) in &i.
-      let proof facto := Identity.transitivity &i (Semi.Group.associativity (op := &plus) _ _ _).
+      let proof facto := Identity.transitivity &i (Associative.associativity (op := &plus) _ _ _).
       ipso facto.
   }
   lemma whole
@@ -2049,7 +2049,7 @@ Proof.
         (sum.weighting (plus := &plus) &f (&h (\pi_1 &p))
           (fun (_ : &K2) (b : &A) . &times (\pi_2 &p) b) &m2 &acc)
         in &i.
-      let proof facto := Identity.transitivity &i (Semi.Group.associativity (op := &plus) _ _ _).
+      let proof facto := Identity.transitivity &i (Associative.associativity (op := &plus) _ _ _).
       ipso facto.
   }
   lemma whole
@@ -2238,6 +2238,7 @@ Theorem homomorphism
 Proof.
   intros K E lt O A B plus zero times one S plus' zero' times' one' S' f m H.
   match &H with | ha _ end.
+  match &ha with | sums end.
   leibniz
     (sum.values (plus := &plus') (map &f &m)), (sum.values (plus := &plus) &m)
     in |- *.
@@ -2247,7 +2248,7 @@ Proof.
   let proof facto
     := Identity.symmetry
         (List.Law.summation.homomorphism &plus &zero &plus' &zero' &f (fun (a : &A) . a) (Map.Sorted.values &m)
-          &ha).
+          &sums).
   ipso facto.
 Qed.
 
@@ -2280,7 +2281,7 @@ Proof.
       match (Monoid.identity (op := &times) (\pi_2 p)) with | o _ end.
       ipso &o.
     - simpl Support.iverson in |- *.
-      match (Semi.Ring.annihilation (\pi_2 p)) with | z _ end.
+      match (Annihilative.annihilativity (\pi_2 p)) with | z _ end.
       ipso &z.
   }
   lemma e
@@ -2464,8 +2465,8 @@ Proof.
       leibniz &o1, &o2 in |- *.
       ipso (&below &k).
     - simpl Support.iverson in |- *.
-      match (Semi.Ring.annihilation (annotation &zero &k &m1)) with | z1 _ end.
-      match (Semi.Ring.annihilation (annotation &zero &k &m2)) with | z2 _ end.
+      match (Annihilative.annihilativity (annotation &zero &k &m1)) with | z1 _ end.
+      match (Annihilative.annihilativity (annotation &zero &k &m2)) with | z2 _ end.
       leibniz &z1, &z2 in |- *.
       ipso &base.
   }
@@ -2552,9 +2553,9 @@ Proof.
     intros p _.
     match (Comparable.equal_to (\pi_1 &p) (&g &u)) with | true | false end;
       try? [quod idem est].
-    match (Semi.Ring.annihilation (\pi_2 &p)) with | zl _ end.
+    match (Annihilative.annihilativity (\pi_2 &p)) with | zl _ end.
     match
-      (Semi.Ring.annihilation
+      (Annihilative.annihilativity
         (Support.iverson &zero &one (Comparable.equal_to (&h (&g &u)) &u)))
       with | _ zr end.
     ipso (Identity.transitivity &zl (Identity.symmetry &zr)).
@@ -2606,7 +2607,7 @@ Proof.
   match (Comparable.equal_to (&h (&g &u)) &u) with | true | false end.
   - match (Monoid.identity (op := &times) (annotation &zero (&g &u) &m)) with | o _ end.
     ipso &o.
-  - match (Semi.Ring.annihilation (annotation &zero (&g &u) &m)) with | z _ end.
+  - match (Annihilative.annihilativity (annotation &zero (&g &u) &m)) with | z _ end.
     ipso &z.
 Qed.
 
@@ -2668,7 +2669,7 @@ Proof.
         (accumulation.specification (plus := &plus) (&h (\pi_1 &p))
           (fun (_ : &K2) (b : &A) . &times (\pi_2 &p) b) &m2 acc &u)
         in &i.
-      let proof facto := Identity.transitivity &i (Semi.Group.associativity (op := &plus) _ _ _).
+      let proof facto := Identity.transitivity &i (Associative.associativity (op := &plus) _ _ _).
       ipso facto.
   }
   lemma lhs
@@ -2709,9 +2710,9 @@ Proof.
       leibniz &o in |- *.
       quod idem est.
     - simpl Support.iverson in |- *.
-      match (Semi.Ring.annihilation a1) with | z _ end.
+      match (Annihilative.annihilativity a1) with | z _ end.
       leibniz &z in |- *.
-      match (Semi.Ring.annihilation b2) with | z' _ end.
+      match (Annihilative.annihilativity b2) with | z' _ end.
       ipso &z'.
   }
   lemma inner

@@ -1546,7 +1546,7 @@ Existing Instance Ascii.String.Ascii_String_iterable.
 Instance Ascii_String_concat_monoid
   : Monoid Ascii.String.concat Ascii.String.empty :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := Ascii.String.Law.concatenation.associativity |}
+      {| Semi.Group.associativity := {| Associative.associativity := Ascii.String.Law.concatenation.associativity |} |}
    ; Monoid.identity := Ascii.String.Law.concatenation.identity |}.
 
 Instance Ascii_String_sized

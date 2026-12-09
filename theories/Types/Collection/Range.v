@@ -304,7 +304,8 @@ Proof.
     let proof associative
       : Semi.Group (fun (f : &A -> &A) (g : &A -> &A) (y : &A) . f (g y))
       := @Semi.Group.Build_T (&A -> &A) (fun (f : &A -> &A) (g : &A -> &A) (y : &A) . f (g y)) _
-          (fun (f : A -> A) (g : A -> A) (h : A -> A) . Identity.reflexivity _).
+          (@Associative.Build_T (&A -> &A) (fun (f : &A -> &A) (g : &A -> &A) (y : &A) . f (g y))
+             (fun (f : A -> A) (g : A -> A) (h : A -> A) . Identity.reflexivity _)).
     ipso {| Monoid.semigroup := &associative
           ; Monoid.identity :=
               fun (f : A -> A) . conjoin (Identity.reflexivity f), (Identity.reflexivity f) |}.

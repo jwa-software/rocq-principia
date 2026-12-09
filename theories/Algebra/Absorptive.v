@@ -1,0 +1,18 @@
+(* SPDX-FileCopyrightText: Junzhe Wang <research@junzhewang.de>
+ * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+ *)
+
+From Principia Require Import Core.All.
+
+Module Absorptive. (* Absorptive *)
+
+(* Absorptive.T *)
+Class T {A : Type} (meet : A -> A -> A) (join : A -> A -> A) : Prop :=
+  { absorptivity
+    : forall (a : A) (b : A), meet a (join a b) = a /\ join a (meet a b) = a }.
+
+Abbreviation Absorptive := T.
+
+End Absorptive. (* Absorptive *)
+
+Abbreviation Absorptive := Absorptive.T.

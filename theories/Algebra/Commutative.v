@@ -29,9 +29,9 @@ Theorem commutativity
 Proof.
   intros A op S C x y z.
   euclid &op &x (&op &y &z)
-    = &op (&op &x &y) &z   per Semi.Group.associativity &x &y &z
+    = &op (&op &x &y) &z   per Associative.associativity &x &y &z
     = &op (&op &y &x) &z   per Commutative.commutativity &x &y
-    = &op &y (&op &x &z)   per Semi.Group.associativity &y &x &z.
+    = &op &y (&op &x &z)   per Associative.associativity &y &x &z.
 Qed.
 
 End left. (* Commutative.Law.left *)
@@ -46,9 +46,9 @@ Theorem commutativity
 Proof.
   intros A op S C x y z.
   euclid &op (&op &x &y) &z
-    = &op &x (&op &y &z)   per Semi.Group.associativity &x &y &z
+    = &op &x (&op &y &z)   per Associative.associativity &x &y &z
     = &op &x (&op &z &y)   per Commutative.commutativity &y &z
-    = &op (&op &x &z) &y   per Semi.Group.associativity &x &z &y.
+    = &op (&op &x &z) &y   per Associative.associativity &x &z &y.
 Qed.
 
 End right. (* Commutative.Law.right *)
@@ -62,9 +62,9 @@ Theorem interchange
 Proof.
   intros A op S C w x y z.
   euclid &op (&op &w &x) (&op &y &z)
-    = &op &w (&op &x (&op &y &z))   per Semi.Group.associativity &w &x (&op &y &z)
+    = &op &w (&op &x (&op &y &z))   per Associative.associativity &w &x (&op &y &z)
     = &op &w (&op &y (&op &x &z))   per left.commutativity &x &y &z
-    = &op (&op &w &y) (&op &x &z)   per Semi.Group.associativity &w &y (&op &x &z).
+    = &op (&op &w &y) (&op &x &z)   per Associative.associativity &w &y (&op &x &z).
 Qed.
 
 End Law. (* Commutative.Law *)

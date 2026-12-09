@@ -3,6 +3,7 @@
  *)
 
 From Principia Require Import Algebra.Monoid.
+From Principia Require Import Algebra.Semi.Field.
 From Principia Require Import Algebra.Semi.Ring.
 From Principia Require Import Core.All.
 From Principia Require Import Types.Base.Bool.
@@ -100,6 +101,17 @@ Proof.
       ex &t quodlibet.
 Qed.
 
+(* Every value is [zero] or is not, as [test] answers. *)
+(* Support.Law.testing.decision *)
+Theorem decision
+  : forall {A : Type} {C : Comparable A} (zero : A) (x : A), x = zero \/ ~ (x = zero).
+Proof.
+  intros A C zero x.
+  match (test &zero &x) with | | end |- t.
+  - ipso (disjoin _, (modus aequans (reflection &zero &x), &t)).
+  - ipso (disjoin (modus aequans (refutation &zero &x), &t), _).
+Qed.
+
 (* Without [~ (one = zero)], [test zero one] is [false] where [true] is due.
  * The sum keeps a value in the support by [conicality], the product by
  * [integrality].
@@ -115,6 +127,7 @@ Proof.
   intros A add zero mul one N D C h.
   divide et impera.
   - divide et impera.
+    divide et impera.
     + intros x y.
       match (test &zero &x) with | | end |- cx; match (test &zero &y) with | | end |- cy.
       * lemma n : ~ (&add &x &y = &zero).
@@ -152,6 +165,7 @@ Proof.
         ipso (modus aequans (testing.refutation &zero (&add &x &y)), &z).
     + ipso (modus aequans (testing.refutation &zero &zero), (Identity.reflexivity &zero)).
   - divide et impera.
+    divide et impera.
     + intros x y.
       match (test &zero &x) with | | end |- cx; match (test &zero &y) with | | end |- cy.
       * lemma n : ~ (&mul &x &y = &zero).
@@ -168,7 +182,7 @@ Proof.
         lemma z : &mul &x &y = &zero.
         {
           leibniz &zy in |- *.
-          match (Semi.Ring.annihilation &x) with | _ r end.
+          match (Annihilative.annihilativity &x) with | _ r end.
           ipso &r.
         }
         ipso (modus aequans (testing.refutation &zero (&mul &x &y)), &z).
@@ -176,7 +190,7 @@ Proof.
         lemma z : &mul &x &y = &zero.
         {
           leibniz &zx in |- *.
-          match (Semi.Ring.annihilation &y) with | l _ end.
+          match (Annihilative.annihilativity &y) with | l _ end.
           ipso &l.
         }
         ipso (modus aequans (testing.refutation &zero (&mul &x &y)), &z).
@@ -184,7 +198,7 @@ Proof.
         lemma z : &mul &x &y = &zero.
         {
           leibniz &zx in |- *.
-          match (Semi.Ring.annihilation &y) with | l _ end.
+          match (Annihilative.annihilativity &y) with | l _ end.
           ipso &l.
         }
         ipso (modus aequans (testing.refutation &zero (&mul &x &y)), &z).
@@ -210,7 +224,7 @@ Proof.
     divide et impera.
     + intro e.
       match (Monoid.identity (op := &mul) &x) with | _ r end.
-      match (Semi.Ring.annihilation &x) with | _ a end.
+      match (Annihilative.annihilativity &x) with | _ a end.
       leibniz &e in &r.
       leibniz &a in &r.
       ipso &r.
@@ -265,7 +279,7 @@ Proof.
       let proof t := modus aequans (testing.refutation &zero &zero), (Identity.reflexivity &zero).
       leibniz &t in |- *.
       quod idem est.
-    + match (Semi.Ring.annihilation &zero) with | l _ end.
+    + match (Annihilative.annihilativity &zero) with | l _ end.
       ipso &l.
 Qed.
 
@@ -283,12 +297,12 @@ Proof.
   - divide et impera.
     + match (Monoid.identity (op := &add) &one) with | _ r end.
       ipso &r.
-    + match (Semi.Ring.annihilation &one) with | _ r end.
+    + match (Annihilative.annihilativity &one) with | _ r end.
       ipso &r.
   - divide et impera.
     + match (Monoid.identity (op := &add) &one) with | l _ end.
       ipso &l.
-    + match (Semi.Ring.annihilation &one) with | l _ end.
+    + match (Annihilative.annihilativity &one) with | l _ end.
       ipso &l.
 Qed.
 
@@ -297,3 +311,16 @@ End indicator. (* Support.Law.indicator *)
 End Law. (* Support.Law *)
 
 End Support. (* Support *)
+
+(* A semifield is integral once a value can be told from [zero], as
+ * [Comparable] tells it; the law is [Semi.Field.Law.integrality].
+ *)
+Instance Semi_Field_integral
+  : forall {A : Type} {add : A -> A -> A} {zero : A} {mul : A -> A -> A} {one : A}
+      {inverse : A -> A} {C : Comparable A},
+      Semi.Field add zero mul one inverse -> Semi.Ring.Integral add zero mul one :=
+  fun {A : Type} {add : A -> A -> A} {zero : A} {mul : A -> A -> A} {one : A}
+    {inverse : A -> A} {C : Comparable A} (F : Semi.Field add zero mul one inverse) .
+    ({| Semi.Ring.Integral.semiring    := Semi.Field.semiring
+      ; Semi.Ring.Integral.integrality :=
+          Semi.Field.Law.integrality (Support.Law.testing.decision zero) |}).

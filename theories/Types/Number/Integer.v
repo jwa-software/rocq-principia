@@ -2249,8 +2249,8 @@ Proof.
   - ipso (multiplication.right.identity n).
 Qed.
 
-(* Integer.Law.multiplication.annihilation *)
-Theorem annihilation
+(* Integer.Law.multiplication.annihilativity *)
+Theorem annihilativity
   : forall (n : Integer), (0 * n = 0) /\ (n * 0 = 0).
 Proof.
   intro n.
@@ -2525,6 +2525,46 @@ Qed.
 End distributivity. (* Integer.Law.minimum.left.distributivity *)
 
 End left. (* Integer.Law.minimum.left *)
+
+Module right. (* Integer.Law.minimum.right *)
+
+Module distributivity. (* Integer.Law.minimum.right.distributivity *)
+
+(* Integer.Law.minimum.right.distributivity.addition *)
+Theorem addition
+  : forall (z : Integer) (x : Integer) (y : Integer),
+      Ordered.min x y + z = Ordered.min (x + z) (y + z).
+Proof.
+  intros z x y.
+  euclid Ordered.min &x &y + &z
+    = &z + Ordered.min &x &y            per addition.commutativity (Ordered.min &x &y) &z
+    = Ordered.min (&z + &x) (&z + &y)   per minimum.left.distributivity.addition &z &x &y
+    = Ordered.min (&x + &z) (&z + &y)   per addition.commutativity &z &x
+    = Ordered.min (&x + &z) (&y + &z)   per addition.commutativity &z &y.
+Qed.
+
+End distributivity. (* Integer.Law.minimum.right.distributivity *)
+
+End right. (* Integer.Law.minimum.right *)
+
+Module distributivity. (* Integer.Law.minimum.distributivity *)
+
+(* Addition distributes over [min] from both sides, so that [Integer] with
+ * [min] as its sum and [+] as its product is a tropical semifield.
+ *)
+(* Integer.Law.minimum.distributivity.addition *)
+Theorem addition
+  : forall (z : Integer) (x : Integer) (y : Integer),
+      z + Ordered.min x y = Ordered.min (z + x) (z + y)
+      /\ Ordered.min x y + z = Ordered.min (x + z) (y + z).
+Proof.
+  intros z x y.
+  divide et impera.
+  - ipso (minimum.left.distributivity.addition z x y).
+  - ipso (minimum.right.distributivity.addition z x y).
+Qed.
+
+End distributivity. (* Integer.Law.minimum.distributivity *)
 
 (* [negate] reverses the order, so the smaller of two values turns into the greater of
  * their negations.
@@ -3536,7 +3576,7 @@ Existing Instance Integer.Integer_ordered.
 
 Instance Integer_add_monoid : Monoid Integer.add Integer.Zero :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := Integer.Law.addition.associativity |}
+      {| Semi.Group.associativity := {| Associative.associativity := Integer.Law.addition.associativity |} |}
    ; Monoid.identity := Integer.Law.addition.identity |}.
 
 Instance Integer_add_commutative : Commutative Integer.add :=
@@ -3544,7 +3584,7 @@ Instance Integer_add_commutative : Commutative Integer.add :=
 
 Instance Integer_mul_monoid : Monoid Integer.mul Nat.One :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := Integer.Law.multiplication.associativity |}
+      {| Semi.Group.associativity := {| Associative.associativity := Integer.Law.multiplication.associativity |} |}
    ; Monoid.identity := Integer.Law.multiplication.identity |}.
 
 Instance Integer_mul_commutative : Commutative Integer.mul :=
@@ -3558,11 +3598,18 @@ Instance Integer_add_group
 Instance Integer_add_abelian_group
   : Group.Abelian Integer.add Integer.Zero Integer.negate :=
   {| Group.Abelian.group       := Integer_add_group
-   ; Group.Abelian.commutative := Integer_add_commutative |}.
+   ; Group.Abelian.commutativity := Integer_add_commutative |}.
+
+(* [+] distributes over [min], so that the tropical semiring on [Integer] is
+ * found by its instances, and, [+] being a group, it is a semifield.
+ *)
+Instance Integer_add_min_distributive
+  : Distributive Integer.add Ordered.min :=
+  {| Distributive.distributivity := Integer.Law.minimum.distributivity.addition |}.
 
 Instance Integer_ring
   : Ring Integer.add Integer.Zero Integer.negate Integer.mul
       Nat.One :=
   {| Ring.abelian_group  := Integer_add_abelian_group
    ; Ring.monoid         := Integer_mul_monoid
-   ; Ring.distributivity := Integer.Law.multiplication.distributivity.over.addition |}.
+   ; Ring.distributivity := {| Distributive.distributivity := Integer.Law.multiplication.distributivity.over.addition |} |}.

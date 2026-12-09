@@ -836,7 +836,7 @@ Proof.
     match (Nat0.Fast.Law.multiplication.identity (count &u &x)) with | _ r end.
     ipso &r.
   - simpl Support.iverson in |- *.
-    match (Nat0.Fast.Law.multiplication.annihilation (count &u &x)) with | _ r end.
+    match (Nat0.Fast.Law.multiplication.annihilativity (count &u &x)) with | _ r end.
     ipso &r.
 Qed.
 
