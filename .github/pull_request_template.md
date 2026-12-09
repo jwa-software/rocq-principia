@@ -42,8 +42,6 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 - [ ] Drafting commit messages
 - [ ] Drafting the pull request description
 
-Tool and model: <!-- Name each tool and model, with its version. -->
-
 ## Attestation
 
 - [ ] I confirm that I have read every line of this pull request, from its definitions and proofs to its documentation, and that I understand each of them in full.
