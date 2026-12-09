@@ -21,6 +21,7 @@ From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Ordered.
@@ -1405,9 +1406,10 @@ Module mapping. (* Byte.Law.conversion.literal.byte.mapping *)
 (* Byte.Law.conversion.literal.byte.mapping.section *)
 Theorem section
   : forall (l : List Byte),
-      List.map convert.from.literal.byte (List.map convert.into.literal.byte l) = l.
+      \map convert.from.literal.byte (\map convert.into.literal.byte l) = l.
 Proof.
   intros l.
+  simpl (\map _ _), List_functor in |- *.
   match &l with | Nil | Cons x (l' by IH) end per List.induction.
   - quod idem est.
   - simpl in |- *.

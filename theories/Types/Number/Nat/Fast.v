@@ -18,6 +18,7 @@ From Principia Require Import Types.Former.Product.
 From Principia Require Import Types.Literal.Literal.
 From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Ordered.
@@ -1440,7 +1441,7 @@ End comparison. (* Nat.Fast.Law.conversion.comparison *)
 (* Nat.Fast.Law.conversion.subtraction *)
 Theorem subtraction
   : forall (a : Fast) (b : Fast),
-      Option.map convert.into.nat (sub a b) = Nat.sub (convert.into.nat a) (convert.into.nat b).
+      \map convert.into.nat (sub a b) = Nat.sub (convert.into.nat a) (convert.into.nat b).
 Proof.
   intros a b.
   simpl sub in |- *.

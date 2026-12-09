@@ -5,8 +5,8 @@
 From Principia Require Import Core.All.
 From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Former.Product.
+From Principia Require Import Types.Typeclass.Bifunctor.
 From Principia Require Import Types.Typeclass.Comparable.
-From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
 
@@ -68,6 +68,17 @@ Definition swap := fun {A : Type} {B : Type} (cp : Coproduct A B) .
   | _ \coproduct b => (b \coproduct _)
   end.
 
+(* Coproduct.map *)
+(* [forall {A : Type} {B : Type} {C : Type} {D : Type},
+ *    (A -> C) -> (B -> D) -> Coproduct A B -> Coproduct C D]
+ *)
+Definition map := fun {A : Type} {B : Type} {C : Type} {D : Type}
+                    (f : A -> C) (g : B -> D) (cp : Coproduct A B) .
+  match cp return Coproduct C D with
+  | a \coproduct _ => ((f a) \coproduct _)
+  | _ \coproduct b => (_ \coproduct (g b))
+  end.
+
 Module map. (* Coproduct.map *)
 
 (* Coproduct.map.left *)
@@ -86,17 +97,6 @@ Definition right := fun {A : Type} {B : Type} {C : Type}
   match cp return Coproduct A C with
   | a \coproduct _ => (a \coproduct _)
   | _ \coproduct b => (_ \coproduct (f b))
-  end.
-
-(* Coproduct.map.both *)
-(* [forall {A : Type} {B : Type} {C : Type} {D : Type},
- *    (A -> C) -> (B -> D) -> Coproduct A B -> Coproduct C D]
- *)
-Definition both := fun {A : Type} {B : Type} {C : Type} {D : Type}
-                    (f : A -> C) (g : B -> D) (cp : Coproduct A B) .
-  match cp return Coproduct C D with
-  | a \coproduct _ => ((f a) \coproduct _)
-  | _ \coproduct b => (_ \coproduct (g b))
   end.
 
 End map. (* Coproduct.map *)
@@ -251,39 +251,35 @@ Proof.
   match cp with | a | b end; quod idem est.
 Qed.
 
-Module both. (* Coproduct.Law.mapping.both *)
-
-(* Coproduct.Law.mapping.both.identity *)
+(* Coproduct.Law.mapping.identity *)
 Theorem identity
   : forall {A : Type} {B : Type} (cp : Coproduct A B),
-      map.both (fun (a : A) . a) (fun (b : B) . b) cp = cp.
+      map (fun (a : A) . a) (fun (b : B) . b) cp = cp.
 Proof.
   intros A B cp.
   match cp with | a | b end; quod idem est.
 Qed.
 
-(* Coproduct.Law.mapping.both.composition *)
+(* Coproduct.Law.mapping.composition *)
 Theorem composition
   : forall {A : Type} {B : Type} {C : Type} {D : Type} {E : Type} {F : Type}
       (f1 : A -> C) (f2 : B -> D) (g1 : C -> E) (g2 : D -> F) (cp : Coproduct A B),
-      map.both g1 g2 (map.both f1 f2 cp)
-      = map.both (fun (a : A) . g1 (f1 a)) (fun (b : B) . g2 (f2 b)) cp.
+      map g1 g2 (map f1 f2 cp)
+      = map (fun (a : A) . g1 (f1 a)) (fun (b : B) . g2 (f2 b)) cp.
 Proof.
   intros A B C D E F f1 f2 g1 g2 cp.
   match cp with | a | b end; quod idem est.
 Qed.
 
-(* Coproduct.Law.mapping.both.decomposition *)
+(* Coproduct.Law.mapping.decomposition *)
 Theorem decomposition
   : forall {A : Type} {B : Type} {C : Type} {D : Type}
       (f : A -> C) (g : B -> D) (cp : Coproduct A B),
-      map.both f g cp = map.left f (map.right g cp).
+      map f g cp = map.left f (map.right g cp).
 Proof.
   intros A B C D f g cp.
   match cp with | a | b end; quod idem est.
 Qed.
-
-End both. (* Coproduct.Law.mapping.both *)
 
 End mapping. (* Coproduct.Law.mapping *)
 
@@ -371,9 +367,8 @@ Existing Instance Coproduct.Coproduct_hash.
 
 Notation "A \Coproduct B" := (Coproduct A B).
 
-Instance Coproduct_functor
-  : forall (A : Type), Functor (Coproduct A) :=
-  fun (A : Type) .
-    ({| Functor.map         := @Coproduct.map.right A
-      ; Functor.identity    := @Coproduct.Law.mapping.right.identity A
-      ; Functor.composition := @Coproduct.Law.mapping.right.composition A |}).
+Instance Coproduct_bifunctor
+  : Bifunctor Coproduct :=
+  {| Bifunctor.map         := @Coproduct.map
+   ; Bifunctor.identity    := @Coproduct.Law.mapping.identity
+   ; Bifunctor.composition := @Coproduct.Law.mapping.composition |}.

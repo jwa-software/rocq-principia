@@ -151,7 +151,7 @@ Definition remove
  *)
 Definition size
   := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (s : T A) .
-  Tree.Canonical.size (convert.into.tree s).
+  \cardinality (convert.into.tree s).
 
 (* [f] applied to the elements in order, the accumulator first, as [List.fold.left] takes
  * it.
@@ -521,7 +521,7 @@ Qed.
 (* Menge.Ordered.Law.conversion.size *)
 Theorem size
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (s : T A),
-      List.length (convert.into.list s) = size s.
+      \cardinality (convert.into.list s) = size s.
 Proof.
   intros A E lt O s.
   ipso (Tree.Binary.Law.conversion.size (Tree.Canonical.convert.into.tree (convert.into.tree &s))).

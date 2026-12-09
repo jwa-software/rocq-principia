@@ -26,3 +26,10 @@ Abbreviation Monad := T.
 End Monad. (* Monad *)
 
 Abbreviation Monad := Monad.T.
+
+(* [\bind m f] joins what [f] gives on each value of [m]; [(\bind)] is the operation by itself. *)
+Notation "( \bind )" := Monad.bind
+  : principia_type_scope.
+Notation "\bind m f" := (Monad.bind m f)
+  (at level 10, m at level 9, f at level 9)
+  : principia_type_scope.

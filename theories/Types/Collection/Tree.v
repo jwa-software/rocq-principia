@@ -442,9 +442,10 @@ Module conversion. (* Tree.Binary.Law.conversion *)
 
 (* Tree.Binary.Law.conversion.size *)
 Theorem size
-  : forall {A : Type} (t : Binary A), List.length (convert.into.list t) = size t.
+  : forall {A : Type} (t : Binary A), \cardinality (convert.into.list t) = size t.
 Proof.
   intros A t.
+  simpl (\cardinality _), List_sized in |- *.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
     try? [quod idem est].
   simpl in |- *.
@@ -464,7 +465,7 @@ Qed.
 (* Tree.Binary.Law.conversion.mapping *)
 Theorem mapping
   : forall {A : Type} {B : Type} (f : A -> B) (t : Binary A),
-      convert.into.list (map f t) = List.map f (convert.into.list t).
+      convert.into.list (map f t) = \map f (convert.into.list t).
 Proof.
   intros A B f t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;

@@ -13,8 +13,10 @@ From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Container.
+From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
+From Principia Require Import Types.Typeclass.Monad.
 From Principia Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
@@ -791,7 +793,7 @@ Local Fixpoint rank {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ord
 Local Fixpoint ranks {B : Type} (l : List B) : List Nat0 :=
   match l with
   | []      => 0%n0 :: []
-  | _ :: l' => 0%n0 :: List.map (fun (n : Nat0) . (++ n)%n0) (ranks l')
+  | _ :: l' => 0%n0 :: (\map (fun (n : Nat0) . (++ n)%n0) (ranks l'))
   end.
 
 (* The six ends of three intervals. *)
@@ -825,9 +827,9 @@ Local Definition ranking := fun {A : Type} {E : Comparable A} {lt : A -> A -> Pr
 (* Interval.Allen.composition.spans *)
 (* [List Nat0 -> List (Interval Nat0)] *)
 Local Definition spans := fun (l : List Nat0) .
-  List.bind l
+  \bind l
     (fun (m : Nat0) .
-      List.map (composition.span m) (List.filter (fun (n : Nat0) . (m \less_than n)) l)).
+      \map (composition.span m) (List.filter (fun (n : Nat0) . (m \less_than n)) l)).
 
 (* Whether [p] holds at every element of [l]. *)
 (* Interval.Allen.composition.every *)
@@ -1293,7 +1295,7 @@ Proof.
   - intros n h.
     let proof h'
       : &n = 0%n0
-        \/ List.Contains &n (List.map (fun (m : Nat0) . (++ m)%n0) (composition.ranks &l'))
+        \/ List.Contains &n (\map (fun (m : Nat0) . (++ m)%n0) (composition.ranks &l'))
       := &h.
     match &h' with | e | g end.
     + ipso (&e \disj _).
@@ -1384,11 +1386,11 @@ Proof.
     := List.Law.filtering.backward.specification (&hn \conj &below).
   let proof g
     : List.Contains (composition.span &m &n)
-        (List.map (composition.span &m) (List.filter (fun (k : Nat0) . (&m \less_than k)) &l))
+        (\map (composition.span &m) (List.filter (fun (k : Nat0) . (&m \less_than k)) &l))
     := List.Law.mapping.preservation.membership (composition.span &m) &n _ &f.
   let proof s
     := List.Law.binding.membership &l
-      (fun (q : Nat0) . List.map (composition.span q) (List.filter (fun (k : Nat0) . (q \less_than k)) &l))
+      (fun (q : Nat0) . \map (composition.span q) (List.filter (fun (k : Nat0) . (q \less_than k)) &l))
       (composition.span &m &n).
   simpl composition.spans in |- *.
   ipso (modus aequans &s, (Exists.introduction &m (&hm \conj &g))).
@@ -1534,7 +1536,7 @@ Proof.
   let proof s
     := List.Law.binding.membership &l
       (fun (q : Nat0) .
-        List.map (composition.span q) (List.filter (fun (k : Nat0) . (q \less_than k)) &l))
+        \map (composition.span q) (List.filter (fun (k : Nat0) . (q \less_than k)) &l))
       &i.
   modus aequans &s, &h |- w.
   match &w with | m  d end.

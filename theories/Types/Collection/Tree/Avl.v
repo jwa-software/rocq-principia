@@ -948,9 +948,10 @@ Qed.
 (* Tree.Avl.Law.rotation.right.size *)
 Theorem size
   : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
-      Tree.Binary.size (convert.into.tree (rotate.right l a r)) = Tree.Binary.size (convert.into.tree (node l a r)).
+      \cardinality (convert.into.tree (rotate.right l a r)) = \cardinality (convert.into.tree (node l a r)).
 Proof.
   intros A l a r.
+  simpl (\cardinality _), Tree_Binary_sized in |- *.
   leibniz
     <- (Tree.Binary.Law.conversion.size (convert.into.tree (rotate.right &l &a &r))),
     <- (Tree.Binary.Law.conversion.size (convert.into.tree (node &l &a &r)))
@@ -1394,9 +1395,10 @@ Qed.
 (* Tree.Avl.Law.rotation.left.size *)
 Theorem size
   : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
-      Tree.Binary.size (convert.into.tree (rotate.left l a r)) = Tree.Binary.size (convert.into.tree (node l a r)).
+      \cardinality (convert.into.tree (rotate.left l a r)) = \cardinality (convert.into.tree (node l a r)).
 Proof.
   intros A l a r.
+  simpl (\cardinality _), Tree_Binary_sized in |- *.
   leibniz
     <- (Tree.Binary.Law.conversion.size (convert.into.tree (rotate.left &l &a &r))),
     <- (Tree.Binary.Law.conversion.size (convert.into.tree (node &l &a &r)))
@@ -1883,7 +1885,7 @@ Qed.
 (* Tree.Avl.Law.balancing.size *)
 Theorem size
   : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
-      Tree.Binary.size (convert.into.tree (Tree.Avl.balance l a r)) = Tree.Binary.size (convert.into.tree (node l a r)).
+      \cardinality (convert.into.tree (Tree.Avl.balance l a r)) = \cardinality (convert.into.tree (node l a r)).
 Proof.
   intros A l a r.
   simpl Tree.Avl.balance in |- *.
@@ -2765,9 +2767,10 @@ Theorem growth
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered.Ordered lt}
       (a : A) (t : Avl A),
       test.member a t = false ->
-      Tree.Binary.size (convert.into.tree (insert a t)) = ++ (Tree.Binary.size (convert.into.tree t)).
+      \cardinality (convert.into.tree (insert a t)) = ++ (\cardinality (convert.into.tree t)).
 Proof.
   intros A E lt O a t.
+  simpl (\cardinality _), Tree_Binary_sized in |- *.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) n end per Tree.Avl.induction.
   - intro e.
     quod idem est.
@@ -2775,25 +2778,35 @@ Proof.
     simpl in &e.
     simpl in |- *.
     match (&a <=> &b) with | Less | Equal | Greater end |- c.
-    + leibniz (balancing.size (insert &a &l) &b &r) in |- *.
+    + let proof s := balancing.size (insert &a &l) &b &r.
+      simpl (\cardinality _), Tree_Binary_sized in &s.
+      leibniz &s in |- *.
       simpl node in |- *.
       simpl in |- *.
       leibniz (&IHl &e) in |- *.
       mutatis mutandis in |- *.
-      let x := Nat0.Fast.convert.into.nat0 (Tree.Binary.size (convert.into.tree &l)) in |- *.
-      let y := Nat0.Fast.convert.into.nat0 (Tree.Binary.size (convert.into.tree &r)) in |- *.
+      let x := Nat0.Fast.convert.into.nat0 (\cardinality (convert.into.tree &l)).
+      let y := Nat0.Fast.convert.into.nat0 (\cardinality (convert.into.tree &r)).
+      simpl (\cardinality _), Tree_Binary_sized in &x, &y.
+      let &x in |- *.
+      let &y in |- *.
       leibniz (Nat0.Law.incrementation.specification &x),
               (Nat0.Law.addition.associativity 1%n0 &x &y),
               <- (Nat0.Law.incrementation.specification (&x + &y)%n0) in |- *.
       quod idem est.
     + ex &e quodlibet.
-    + leibniz (balancing.size &l &b (insert &a &r)) in |- *.
+    + let proof s := balancing.size &l &b (insert &a &r).
+      simpl (\cardinality _), Tree_Binary_sized in &s.
+      leibniz &s in |- *.
       simpl node in |- *.
       simpl in |- *.
       leibniz (&IHr &e) in |- *.
       mutatis mutandis in |- *.
-      let x := Nat0.Fast.convert.into.nat0 (Tree.Binary.size (convert.into.tree &l)) in |- *.
-      let y := Nat0.Fast.convert.into.nat0 (Tree.Binary.size (convert.into.tree &r)) in |- *.
+      let x := Nat0.Fast.convert.into.nat0 (\cardinality (convert.into.tree &l)).
+      let y := Nat0.Fast.convert.into.nat0 (\cardinality (convert.into.tree &r)).
+      simpl (\cardinality _), Tree_Binary_sized in &x, &y.
+      let &x in |- *.
+      let &y in |- *.
       leibniz (Nat0.Law.incrementation.specification &y),
               (Nat0.Law.addition.left.commutativity &x 1%n0 &y),
               <- (Nat0.Law.incrementation.specification (&x + &y)%n0) in |- *.
@@ -2805,22 +2818,27 @@ Theorem invariance
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered.Ordered lt}
       (a : A) (t : Avl A),
       test.member a t = true ->
-      Tree.Binary.size (convert.into.tree (insert a t)) = Tree.Binary.size (convert.into.tree t).
+      \cardinality (convert.into.tree (insert a t)) = \cardinality (convert.into.tree t).
 Proof.
   intros A E lt O a t.
+  simpl (\cardinality _), Tree_Binary_sized in |- *.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) n end per Tree.Avl.induction.
   - quod est absurdum.
   - intro e.
     simpl in &e.
     simpl in |- *.
     match (&a <=> &b) with | Less | Equal | Greater end |- c.
-    + leibniz (balancing.size (insert &a &l) &b &r) in |- *.
+    + let proof s := balancing.size (insert &a &l) &b &r.
+      simpl (\cardinality _), Tree_Binary_sized in &s.
+      leibniz &s in |- *.
       simpl node in |- *.
       simpl in |- *.
       leibniz (&IHl &e) in |- *.
       quod idem est.
     + quod idem est.
-    + leibniz (balancing.size &l &b (insert &a &r)) in |- *.
+    + let proof s := balancing.size &l &b (insert &a &r).
+      simpl (\cardinality _), Tree_Binary_sized in &s.
+      leibniz &s in |- *.
       simpl node in |- *.
       simpl in |- *.
       leibniz (&IHr &e) in |- *.
@@ -3186,9 +3204,10 @@ Qed.
 Theorem size
   : forall {A : Type} (t : Avl A) (m : A) (rest : Avl A),
       pop.minimum t = Some (m \product rest) ->
-      ++ (Tree.Binary.size (convert.into.tree rest)) = Tree.Binary.size (convert.into.tree t).
+      ++ (\cardinality (convert.into.tree rest)) = \cardinality (convert.into.tree t).
 Proof.
   intros A t.
+  simpl (\cardinality _), Tree_Binary_sized in |- *.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) n end per Tree.Avl.induction.
   - quod est absurdum.
   - intros m rest.
@@ -3204,13 +3223,18 @@ Proof.
       match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with | mm nr end.
       let proof spec
         := &IHl &m' &l' (refl (Some (&m' \product &l'))).
-      leibniz <- &nr, (balancing.size &l' &a &r) in |- *.
+      let proof s := balancing.size &l' &a &r.
+      simpl (\cardinality _), Tree_Binary_sized in &s.
+      leibniz <- &nr, &s in |- *.
       simpl node in |- *.
       simpl in |- *.
       leibniz <- &spec in |- *.
       mutatis mutandis in |- *.
-      let x := Nat0.Fast.convert.into.nat0 (Tree.Binary.size (convert.into.tree &l')) in |- *.
-      let y := Nat0.Fast.convert.into.nat0 (Tree.Binary.size (convert.into.tree &r)) in |- *.
+      let x := Nat0.Fast.convert.into.nat0 (\cardinality (convert.into.tree &l')).
+      let y := Nat0.Fast.convert.into.nat0 (\cardinality (convert.into.tree &r)).
+      simpl (\cardinality _), Tree_Binary_sized in &x, &y.
+      let &x in |- *.
+      let &y in |- *.
       leibniz (Nat0.Law.incrementation.specification &x),
               (Nat0.Law.addition.associativity 1%n0 &x &y),
               <- (Nat0.Law.incrementation.specification (&x + &y)%n0) in |- *.
@@ -3264,8 +3288,8 @@ Qed.
 (* Tree.Avl.Law.joining.size *)
 Theorem size
   : forall {A : Type} (l : Avl A) (r : Avl A),
-      Tree.Binary.size (convert.into.tree (join l r))
-      = Tree.Binary.size (convert.into.tree l) + Tree.Binary.size (convert.into.tree r).
+      \cardinality (convert.into.tree (join l r))
+      = (\cardinality (convert.into.tree l)) + (\cardinality (convert.into.tree r)).
 Proof.
   intros A l r.
   simpl join in |- *.
@@ -3273,18 +3297,23 @@ Proof.
   - modus aequans (popping.minimum.absence.specification &r), &found |- empty.
     leibniz &empty in |- *.
     simpl in |- *.
-    match (Nat0.Fast.Law.addition.identity (Tree.Binary.size (convert.into.tree &l))) with | _ ri end.
+    match (Nat0.Fast.Law.addition.identity (\cardinality (convert.into.tree &l))) with | _ ri end.
+    simpl (\cardinality _), Tree_Binary_sized in &ri.
     leibniz &ri in |- *.
     quod idem est.
   - match &p with | m r' end.
     let proof spec := popping.minimum.size &r &m &r' &found.
+    simpl (\cardinality _), Tree_Binary_sized in &spec.
     leibniz (balancing.size &l &m &r') in |- *.
     simpl node in |- *.
     simpl in |- *.
     leibniz <- &spec in |- *.
     mutatis mutandis in |- *.
-    let x := Nat0.Fast.convert.into.nat0 (Tree.Binary.size (convert.into.tree &l)) in |- *.
-    let y := Nat0.Fast.convert.into.nat0 (Tree.Binary.size (convert.into.tree &r')) in |- *.
+    let x := Nat0.Fast.convert.into.nat0 (\cardinality (convert.into.tree &l)).
+    let y := Nat0.Fast.convert.into.nat0 (\cardinality (convert.into.tree &r')).
+    simpl (\cardinality _), Tree_Binary_sized in &x, &y.
+    let &x in |- *.
+    let &y in |- *.
     leibniz (Nat0.Law.incrementation.specification &y),
             (Nat0.Law.addition.left.commutativity &x 1%n0 &y),
             <- (Nat0.Law.incrementation.specification (&x + &y)%n0) in |- *.
@@ -4877,37 +4906,48 @@ Theorem shrinkage
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered.Ordered lt}
       (a : A) (t : Avl A),
       test.member a t = true ->
-      ++ (Tree.Binary.size (convert.into.tree (remove a t))) = Tree.Binary.size (convert.into.tree t).
+      ++ (\cardinality (convert.into.tree (remove a t))) = \cardinality (convert.into.tree t).
 Proof.
   intros A E lt O a t.
+  simpl (\cardinality _), Tree_Binary_sized in |- *.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) n end per Tree.Avl.induction.
   - quod est absurdum.
   - intro e.
     simpl in &e.
     simpl in |- *.
     match (&a <=> &b) with | Less | Equal | Greater end |- c.
-    + leibniz (balancing.size (remove &a &l) &b &r) in |- *.
+    + let proof s := balancing.size (remove &a &l) &b &r.
+      simpl (\cardinality _), Tree_Binary_sized in &s.
+      leibniz &s in |- *.
       simpl node in |- *.
       simpl in |- *.
       leibniz <- (&IHl &e) in |- *.
       mutatis mutandis in |- *.
-      let x := Nat0.Fast.convert.into.nat0 (Tree.Binary.size (convert.into.tree (remove &a &l)))
-        in |- *.
-      let y := Nat0.Fast.convert.into.nat0 (Tree.Binary.size (convert.into.tree &r)) in |- *.
+      let x := Nat0.Fast.convert.into.nat0 (\cardinality (convert.into.tree (remove &a &l))).
+      let y := Nat0.Fast.convert.into.nat0 (\cardinality (convert.into.tree &r)).
+      simpl (\cardinality _), Tree_Binary_sized in &x, &y.
+      let &x in |- *.
+      let &y in |- *.
       leibniz (Nat0.Law.incrementation.specification &x),
               (Nat0.Law.addition.associativity 1%n0 &x &y),
               <- (Nat0.Law.incrementation.specification (&x + &y)%n0) in |- *.
       quod idem est.
-    + leibniz (joining.size &l &r) in |- *.
+    + let proof j := joining.size &l &r.
+      simpl (\cardinality _), Tree_Binary_sized in &j.
+      leibniz &j in |- *.
       quod idem est.
-    + leibniz (balancing.size &l &b (remove &a &r)) in |- *.
+    + let proof s := balancing.size &l &b (remove &a &r).
+      simpl (\cardinality _), Tree_Binary_sized in &s.
+      leibniz &s in |- *.
       simpl node in |- *.
       simpl in |- *.
       leibniz <- (&IHr &e) in |- *.
       mutatis mutandis in |- *.
-      let x := Nat0.Fast.convert.into.nat0 (Tree.Binary.size (convert.into.tree &l)) in |- *.
-      let y := Nat0.Fast.convert.into.nat0 (Tree.Binary.size (convert.into.tree (remove &a &r)))
-        in |- *.
+      let x := Nat0.Fast.convert.into.nat0 (\cardinality (convert.into.tree &l)).
+      let y := Nat0.Fast.convert.into.nat0 (\cardinality (convert.into.tree (remove &a &r))).
+      simpl (\cardinality _), Tree_Binary_sized in &x, &y.
+      let &x in |- *.
+      let &y in |- *.
       leibniz (Nat0.Law.incrementation.specification &y),
               (Nat0.Law.addition.left.commutativity &x 1%n0 &y),
               <- (Nat0.Law.incrementation.specification (&x + &y)%n0) in |- *.
@@ -4919,9 +4959,10 @@ Theorem invariance
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered.Ordered lt}
       (a : A) (t : Avl A),
       test.member a t = false ->
-      Tree.Binary.size (convert.into.tree (remove a t)) = Tree.Binary.size (convert.into.tree t).
+      \cardinality (convert.into.tree (remove a t)) = \cardinality (convert.into.tree t).
 Proof.
   intros A E lt O a t.
+  simpl (\cardinality _), Tree_Binary_sized in |- *.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) n end per Tree.Avl.induction.
   - intro e.
     quod idem est.
@@ -4929,13 +4970,17 @@ Proof.
     simpl in &e.
     simpl in |- *.
     match (&a <=> &b) with | Less | Equal | Greater end |- c.
-    + leibniz (balancing.size (remove &a &l) &b &r) in |- *.
+    + let proof s := balancing.size (remove &a &l) &b &r.
+      simpl (\cardinality _), Tree_Binary_sized in &s.
+      leibniz &s in |- *.
       simpl node in |- *.
       simpl in |- *.
       leibniz (&IHl &e) in |- *.
       quod idem est.
     + ex &e quodlibet.
-    + leibniz (balancing.size &l &b (remove &a &r)) in |- *.
+    + let proof s := balancing.size &l &b (remove &a &r).
+      simpl (\cardinality _), Tree_Binary_sized in &s.
+      leibniz &s in |- *.
       simpl node in |- *.
       simpl in |- *.
       leibniz (&IHr &e) in |- *.
@@ -5082,7 +5127,7 @@ Module popping. (* Tree.Avl.Law.mapping.commutation.popping *)
 (* Tree.Avl.Law.mapping.commutation.popping.minimum *)
 Theorem minimum
   : forall {A : Type} {B : Type} (f : A -> B) (t : Avl A),
-      pop.minimum (map f t) = Option.map (Product.map.both f (map f)) (pop.minimum t).
+      pop.minimum (map f t) = \map (Product.map f (map f)) (pop.minimum t).
 Proof.
   intros A B f t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction;
@@ -5249,7 +5294,7 @@ Theorem splitting
   : forall {A : Type} {B : Type} {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
       {O : Ordered.Ordered lt} (key : B -> K) (f : A -> B) (k : K) (t : Avl A),
       split key k (map f t)
-      = Product.map.both (map f) (Product.map.both (Option.map f) (map f))
+      = Product.map (map f) (Product.map ((\map) f) (map f))
           (split (fun (a : A) . key (f a)) k t).
 Proof.
   intros A B K E lt O key f k t.
@@ -5277,7 +5322,7 @@ Module conversion. (* Tree.Avl.Law.mapping.commutation.conversion *)
 (* Tree.Avl.Law.mapping.commutation.conversion.tree *)
 Theorem tree
   : forall {A : Type} {B : Type} (f : A -> B) (t : Avl A),
-      convert.into.tree (map f t) = Tree.Binary.map f (convert.into.tree t).
+      convert.into.tree (map f t) = \map f (convert.into.tree t).
 Proof.
   intros A B f t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction;
@@ -5332,14 +5377,14 @@ Qed.
 (* Tree.Avl.Law.mapping.preservation.size *)
 Theorem size
   : forall {A : Type} {B : Type} (f : A -> B) (t : Avl A),
-      Tree.Binary.size (convert.into.tree (map f t)) = Tree.Binary.size (convert.into.tree t).
+      \cardinality (convert.into.tree (map f t)) = \cardinality (convert.into.tree t).
 Proof.
   intros A B f t.
   leibniz (mapping.commutation.conversion.tree &f &t) in |- *.
   ipso (Tree.Binary.Law.mapping.preservation.size &f (convert.into.tree &t)).
 Qed.
 
-(* One direction only, as for [Tree.Binary.map]: where [f] sends two
+(* One direction only, as for [(\map)] on [Tree.Binary]: where [f] sends two
  * elements to one, [f a] is a member through either of them.
  *)
 (* Tree.Avl.Law.mapping.preservation.membership *)
@@ -6857,7 +6902,7 @@ Instance Tree_Avl_sized
   : forall {A : Type}, Sized (Tree.Avl A) :=
   fun (A : Type) .
     ({| Sized.cardinality :=
-          fun (t : Tree.Avl A) . Tree.Binary.size (Tree.Avl.convert.into.tree t) |}).
+          fun (t : Tree.Avl A) . \cardinality (Tree.Avl.convert.into.tree t) |}).
 
 Instance Tree_Avl_container
   : forall {A : Type}, Container (Tree.Avl A) A :=

@@ -114,7 +114,7 @@ Fixpoint list {A : Type} (k : Nat) (l : List A) : Option (Plus k A) :=
   | Nat.Successor k' =>
       match l with
       | []      => None
-      | a :: l' => Option.map (Product.introduction a) (list k' l')
+      | a :: l' => \map (Product.introduction a) (list k' l')
       end
   end.
 
@@ -161,9 +161,10 @@ Qed.
 (* List.Fixed.Plus.Law.conversion.list.length *)
 Theorem length
   : forall {A : Type} {k : Nat} (x : Plus k A),
-      List.length (convert.into.list x) = Nat.Fast.convert.from.nat k.
+      \cardinality (convert.into.list x) = Nat.Fast.convert.from.nat k.
 Proof.
   intros A k.
+  simpl (\cardinality _), List_sized in |- *.
   match k with | | k' by IH end per Nat.induction.
   - intro x.
     match &x with | a u end.
@@ -178,7 +179,7 @@ Qed.
 (* List.Fixed.Plus.Law.conversion.list.naturality *)
 Theorem naturality
   : forall {A : Type} {B : Type} (f : A -> B) {k : Nat} (x : Plus k A),
-      convert.into.list (map f x) = List.map f (convert.into.list x).
+      convert.into.list (map f x) = \map f (convert.into.list x).
 Proof.
   intros A B f k.
   match k with | | k' by IH end per Nat.induction.
@@ -350,7 +351,7 @@ Qed.
 (* List.Fixed.Law.conversion.list.length *)
 Theorem length
   : forall {n : Nat0} {A : Type} (x : Fixed n A),
-      List.length (convert.into.list x) = Nat0.Fast.convert.from.nat0 n.
+      \cardinality (convert.into.list x) = Nat0.Fast.convert.from.nat0 n.
 Proof.
   intros n A x.
   match &n with | | k end; try? [quod idem est].
@@ -374,7 +375,7 @@ Qed.
 (* List.Fixed.Law.conversion.list.naturality *)
 Theorem naturality
   : forall {n : Nat0} {A : Type} {B : Type} (f : A -> B) (x : Fixed n A),
-      convert.into.list (map f x) = List.map f (convert.into.list x).
+      convert.into.list (map f x) = \map f (convert.into.list x).
 Proof.
   intros n A B f x.
   match &n with | | k end; try? [quod idem est].
@@ -411,7 +412,7 @@ Theorem identity
 Proof.
   intros n A x.
   let proof h := conversion.list.naturality (fun (a : A) . a) &x.
-  leibniz (List.Law.mapping.identity (convert.into.list &x)) in &h.
+  leibniz (Functor.identity _ (convert.into.list &x)) in &h.
   ipso (conversion.list.injectivity _ _ &h).
 Qed.
 
@@ -424,7 +425,7 @@ Proof.
   intros n A B C f g x.
   let proof h := conversion.list.naturality &g (map &f &x).
   leibniz (conversion.list.naturality &f &x) in &h.
-  leibniz (List.Law.mapping.composition &f &g (convert.into.list &x)) in &h.
+  leibniz (Functor.composition _ _ _ &f &g (convert.into.list &x)) in &h.
   leibniz <- (conversion.list.naturality (fun (a : A) . &g (&f a)) &x) in &h.
   ipso (conversion.list.injectivity _ _ &h).
 Qed.

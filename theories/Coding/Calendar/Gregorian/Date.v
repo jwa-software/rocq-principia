@@ -17,6 +17,7 @@ From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Ordered.
@@ -2730,7 +2731,7 @@ Module unix. (* Date.convert.from.unix *)
 (* Date.convert.from.unix.day *)
 (* [Bin.Signed -> Option Date] *)
 Definition day := fun (u : Bin.Signed) .
-  Option.map convert.from.days (Bin.Signed.convert.into.nat0.fast (u + day.number epoch.unix)%b).
+  \map convert.from.days (Bin.Signed.convert.into.nat0.fast (u + day.number epoch.unix)%b).
 
 End unix. (* Date.convert.from.unix *)
 

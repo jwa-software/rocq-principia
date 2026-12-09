@@ -23,6 +23,7 @@ From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Ordered.
@@ -205,9 +206,9 @@ End nat0. (* Bin.Signed.convert.from.nat0 *)
 Definition numeral := fun (s : Literal.Signed) .
   match s with
   | Literal.Signed.DEC (Literal.DEC.Signed.Positive d) =>
-      Option.map convert.from.nat0.fast (Nat0.Fast.convert.from.digits Nat0.Fast.Zero d)
+      \map convert.from.nat0.fast (Nat0.Fast.convert.from.digits Nat0.Fast.Zero d)
   | Literal.Signed.DEC (Literal.DEC.Signed.Negative d) =>
-      Option.map (fun (n : Nat0.Fast) . negate (convert.from.nat0.fast n))
+      \map (fun (n : Nat0.Fast) . negate (convert.from.nat0.fast n))
         (Nat0.Fast.convert.from.digits Nat0.Fast.Zero d)
   | Literal.Signed.HEX _ => None
   end.

@@ -28,6 +28,7 @@ From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Ordered.
@@ -987,7 +988,7 @@ End comparison. (* Nat0.Fast.Law.conversion.comparison *)
 (* Nat0.Fast.Law.conversion.subtraction *)
 Theorem subtraction
   : forall (m : Fast) (n : Fast),
-      Option.map convert.into.nat0 (sub m n)
+      \map convert.into.nat0 (sub m n)
       = Nat0.sub (convert.into.nat0 m) (convert.into.nat0 n).
 Proof.
   intros m n.

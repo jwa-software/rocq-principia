@@ -19,6 +19,7 @@ From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Number.Rational.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Ordered.
 
 Import Nat.Fast.Bits.
@@ -11509,7 +11510,7 @@ Qed.
 (* IEEE754.Model.Law.comparison.numeric.antisymmetry *)
 Theorem antisymmetry
   : forall (x : T) (y : T),
-      numeric.compare x y = Option.map Comparison.transpose (numeric.compare y x).
+      numeric.compare x y = \map Comparison.transpose (numeric.compare y x).
 Proof.
   intros x y.
   simpl numeric.compare in |- *.

@@ -13,6 +13,7 @@ From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Container.
+From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Sized.
 
@@ -175,10 +176,10 @@ Definition balance := fun {A : Type} (d : DE A) .
   | DE.introduction front rear =>
       match front, rear with
       | [], _ :: _ :: _ =>
-          let k := Nat0.Fast.halve (List.length rear) in
+          let k := Nat0.Fast.halve (\cardinality rear) in
           DE.introduction (List.reverse.fast (List.drop k rear)) (List.take k rear)
       | _ :: _ :: _, [] =>
-          let k := Nat0.Fast.halve (List.length front) in
+          let k := Nat0.Fast.halve (\cardinality front) in
           DE.introduction (List.take k front) (List.reverse.fast (List.drop k front))
       | _, _ => d
       end
@@ -432,7 +433,7 @@ Module front. (* Queue.DE.Law.popping.front *)
 (* Queue.DE.Law.popping.front.conversion *)
 Theorem conversion
   : forall {A : Type} (d : DE A),
-      Option.map (Product.map.second convert.into.list) (pop.front d)
+      \map (Product.map.second convert.into.list) (pop.front d)
       = List.pop (convert.into.list d).
 Proof.
   intros A d.
@@ -452,7 +453,7 @@ Proof.
     match (List.reverse.fast &r) with | | a f end.
     + quod idem est.
     + let proof g
-        : Option.map (Product.map.second convert.into.list)
+        : \map (Product.map.second convert.into.list)
             (Some (&a \product (balance (DE.introduction &f []))))
           = Some (&a \product (convert.into.list (balance (DE.introduction &f []))))
         := Identity.reflexivity _.
@@ -465,7 +466,7 @@ Proof.
       leibniz &z, (List.Law.concatenation.right.identity &f) in |- *.
       quod idem est.
   - let proof g
-      : Option.map (Product.map.second convert.into.list)
+      : \map (Product.map.second convert.into.list)
           (pop.front (DE.introduction (&a :: &f') &r))
         = Some (&a \product (convert.into.list (balance (DE.introduction &f' &r))))
       := Identity.reflexivity _.
@@ -482,7 +483,7 @@ Module rear. (* Queue.DE.Law.popping.rear *)
 (* Queue.DE.Law.popping.rear.conversion *)
 Theorem conversion
   : forall {A : Type} (d : DE A),
-      Option.map
+      \map
         (Product.map.second (fun (d' : DE A) . List.reverse (convert.into.list d')))
         (pop.rear d)
       = List.pop (List.reverse (convert.into.list d)).
@@ -508,7 +509,7 @@ Proof.
     match (List.reverse &f) with | | a r end.
     + quod idem est.
     + let proof g
-        : Option.map
+        : \map
             (Product.map.second (fun (d' : DE &A) . List.reverse (convert.into.list d')))
             (Some (&a \product (balance (DE.introduction [] &r))))
           = Some (&a \product (List.reverse (convert.into.list (balance (DE.introduction [] &r)))))
@@ -519,7 +520,7 @@ Proof.
       leibniz (List.Law.reversal.fast.specification &r), (List.Law.reversal.involution &r) in |- *.
       quod idem est.
   - let proof g
-      : Option.map
+      : \map
           (Product.map.second (fun (d' : DE &A) . List.reverse (convert.into.list d')))
           (pop.rear (DE.introduction &f (&a :: &r')))
         = Some (&a \product (List.reverse (convert.into.list (balance (DE.introduction &f &r')))))
@@ -775,7 +776,7 @@ Module popping. (* Queue.Law.popping *)
 (* Queue.Law.popping.conversion *)
 Theorem conversion
   : forall {A : Type} (q : Queue A),
-      Option.map (Product.map.second convert.into.list) (pop q)
+      \map (Product.map.second convert.into.list) (pop q)
       = List.pop (convert.into.list q).
 Proof.
   intros A q.
@@ -791,7 +792,7 @@ Proof.
       quod idem est.
   - (* [simpl] would open [balance] too, so the two steps before it are stated. *)
     let proof e
-      : Option.map (Product.map.second convert.into.list)
+      : \map (Product.map.second convert.into.list)
           (pop (Queue.introduction (&a :: &front') &rear))
         = Some (&a \product (convert.into.list (balance (Queue.introduction &front' &rear))))
       := Identity.reflexivity _.
@@ -861,7 +862,7 @@ Existing Instance Queue.DE.Queue_DE_iterable.
 Instance Queue_sized
   : forall {A : Type}, Sized (Queue A) :=
   fun (A : Type) .
-    ({| Sized.cardinality := fun (q : Queue A) . List.length (Queue.convert.into.list q) |}).
+    ({| Sized.cardinality := fun (q : Queue A) . \cardinality (Queue.convert.into.list q) |}).
 
 Instance Queue_container
   : forall {A : Type}, Container (Queue A) A :=
@@ -870,7 +871,7 @@ Instance Queue_container
 Instance Queue_DE_sized
   : forall {A : Type}, Sized (Queue.DE A) :=
   fun (A : Type) .
-    ({| Sized.cardinality := fun (d : Queue.DE A) . List.length (Queue.DE.convert.into.list d) |}).
+    ({| Sized.cardinality := fun (d : Queue.DE A) . \cardinality (Queue.DE.convert.into.list d) |}).
 
 Instance Queue_DE_container
   : forall {A : Type}, Container (Queue.DE A) A :=

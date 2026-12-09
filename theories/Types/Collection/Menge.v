@@ -124,7 +124,7 @@ Notation "{ x , .. , y }" :=
 (* [forall {A : Type} {R : A -> A -> Prop}, Setoid.Decidable R -> Menge A -> Nat0.Fast] *)
 Definition size
   := fun {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A) .
-  List.length (convert.into.list s).
+  \cardinality (convert.into.list s).
 
 (* [f] applied to the elements as the list inside holds them, the accumulator first, as
  * [List.fold.left] takes it.

@@ -12,6 +12,7 @@ From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
+From Principia Require Import Types.Typeclass.Functor.
 
 Module Array. (* Array *)
 
@@ -165,7 +166,7 @@ Module plus. (* Array.Law.setting.plus *)
 Lemma retrieval
   : forall {A : Type} (k : Nat) (x : List.Fixed.Plus k A) (i : Nat0.Fast) (b : A),
       List.nth (List.Fixed.Plus.convert.into.list (set.plus x i b)) i
-      = Option.map (fun (_ : A) . b) (List.nth (List.Fixed.Plus.convert.into.list x) i).
+      = \map (fun (_ : A) . b) (List.nth (List.Fixed.Plus.convert.into.list x) i).
 Proof.
   intros A k.
   match k with | | k' by IH end per Nat.induction.
@@ -240,7 +241,7 @@ End plus. (* Array.Law.setting.plus *)
 (* Array.Law.setting.retrieval *)
 Theorem retrieval
   : forall {n : Nat0} {A : Type} (x : Array n A) (i : Nat0.Fast) (b : A),
-      get (set x i b) i = Option.map (fun (_ : A) . b) (get x i).
+      get (set x i b) i = \map (fun (_ : A) . b) (get x i).
 Proof.
   intros n A x i b.
   match &n with | | k end.

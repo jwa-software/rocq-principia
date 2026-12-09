@@ -9,8 +9,8 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 - **The problem.** An [Option](option.md) says that there is no value, and not why. A reader that refuses a text has to say where it stopped and for what reason, so that the caller can report it or decide what to do.
 - **The type.** `Ok a` holds the value `a`, and `Error e` holds the error `e`. Both are written bare, without `Result.` in front. The type of the value comes first, as in OCaml's `('a, 'e) result`, so that the type extracts to OCaml's own.
-- **A type of its own.** `Coproduct E A` holds the same values, but `Ok` and `Error` say which side is the answer, and `map` acts on the value alone.
-- **What it does not say.** More than one error. A chain of `bind` stops at its first error and reports that one only.
+- **A type of its own.** `Coproduct E A` holds the same values, but `Ok` and `Error` say which side is the answer, and `\map` acts on the value alone.
+- **What it does not say.** More than one error. A chain of `\bind` stops at its first error and reports that one only.
 
 ---
 
@@ -22,8 +22,8 @@ From Principia Require Import Types.All.
 Definition good : Result Bool Nat0 := Ok true.
 Definition bad : Result Bool Nat0 := Error 3%n0.
 
-Compute Result.map (\not) good.                (* Ok false *)
-Compute Result.map (\not) bad.                 (* Error 3%n0 *)
+Compute \map (\not) good.                            (* Ok false *)
+Compute \map (\not) bad.                             (* Error 3%n0 *)
 Compute Result.map.error (Nat0.add 1%n0) bad.       (* Error 4%n0 *)
 Compute Result.unwrap.or false bad.                 (* false *)
 Compute Result.test.ok good.                        (* true *)
@@ -31,8 +31,8 @@ Compute Result.convert.into.option bad.             (* None *)
 Compute Result.convert.from.option 3%n0 (Some true).  (* Ok true *)
 ```
 
-- **`Result.map f r`** applies `f` to the value, and an error stays as it is. `Result.map.error g r` does the same to the error.
-- **`Result.bind r f`** hands the value to `f`, which may fail in turn, so a chain of `bind` stops at its first error.
+- **`\map f r`** applies `f` to the value, and an error stays as it is. `Result.map.error g r` does the same to the error.
+- **`\bind r f`** hands the value to `f`, which may fail in turn, so a chain of `\bind` stops at its first error.
 - **`Result.unwrap.or d r`** is the value, or `d` when there is an error.
 
 The other operations, `Result.test.ok`, `Result.equal_to`, etc., stand in the same file.
@@ -49,7 +49,7 @@ The other operations, `Result.test.ok`, `Result.equal_to`, etc., stand in the sa
 
 ## The classes it is an instance of
 
-- **`Functor` and `Monad`**, for every type `E` of errors. `Result.map` and `Result.bind` are their operations, by the instances `Result_functor` and `Result_monad`.
+- **`Functor` and `Monad`**, for every type `E` of errors. `Result.map` and `Result.bind` are their operations, by the instances `Result_functor` and `Result_monad`; outside `Result.v` they are written `\map f r` and `\bind r f`.
 - **`Comparable`.** Where the values and the errors each have a `Comparable` instance, so have the results.
 
 ---
@@ -60,4 +60,4 @@ The laws of each operation stand in `theories/Types/Former/Result.v`, in the mod
 
 ---
 
-*Last revision: 2026-12-09*
+*Last revision: 2026-12-10*

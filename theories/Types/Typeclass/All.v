@@ -4,6 +4,7 @@
 
 (* [Ordered] and [Comparable] order and tell apart the values of a type, and
  * [Setoid.Decidable] tells whether two values are equivalent;
+ * [Bifunctor] maps both parameters of a type that takes two;
  * [Container], [Functor], [Monad] and [Sized] describe a container;
  * [Iterator] and [Iterable] walk through one; [Hash] reads a value into a
  * [Hasher], such as [Hasher.Polynomial], which gives its code.
@@ -28,6 +29,7 @@ From Principia Require Export Types.Number.Nat.Fast.
 From Principia Require Export Types.Number.Nat0.
 From Principia Require Export Types.Number.Nat0.Fast.
 
+From Principia Require Export Types.Typeclass.Bifunctor.
 From Principia Require Export Types.Typeclass.Comparable.
 From Principia Require Export Types.Typeclass.Container.
 From Principia Require Export Types.Typeclass.Functor.

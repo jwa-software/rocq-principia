@@ -19,6 +19,7 @@ From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Iterable.
+From Principia Require Import Types.Typeclass.Monad.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Sized.
 
@@ -222,7 +223,7 @@ Module into. (* Multiset.Sorted.convert.into *)
  *)
 Definition list
   := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (x : Sorted K) .
-  List.bind (Map.Sorted.convert.into.list x)
+  \bind (Map.Sorted.convert.into.list x)
     (fun (p : Product K Nat0.Fast) . List.replicate (\pi_2 p) (\pi_1 p)).
 
 End into. (* Multiset.Sorted.convert.into *)
@@ -1029,18 +1030,18 @@ Proof.
   match &ps with | | q ps' by IH end per List.induction.
   - quod idem est.
   - let proof b
-      : List.bind (&q :: &ps')
+      : \bind (&q :: &ps')
           (fun (p : Product &K Nat0.Fast) . List.replicate (\pi_2 p) (\pi_1 p))
         = List.replicate (\pi_2 &q) (\pi_1 &q)
-          ++ List.bind &ps'
-              (fun (p : Product &K Nat0.Fast) . List.replicate (\pi_2 p) (\pi_1 p))
+          ++ (\bind &ps'
+              (fun (p : Product &K Nat0.Fast) . List.replicate (\pi_2 p) (\pi_1 p)))
       := Identity.reflexivity _.
     leibniz &b in |- *.
     leibniz
       (List.Law.counting.additivity.over.concatenation
         (fun (b : &K) . (b == &u))
         (List.replicate (\pi_2 &q) (\pi_1 &q))
-        (List.bind &ps'
+        (\bind &ps'
           (fun (p : Product &K Nat0.Fast) . List.replicate (\pi_2 p) (\pi_1 p))))
       in |- *.
     leibniz &IH in |- *.

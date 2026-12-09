@@ -24,6 +24,7 @@ From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
 
@@ -879,7 +880,7 @@ Qed.
 (* Word.W128.Width.Law.conversion.bytes.zero *)
 Theorem zero
   : forall (e : Endian) (x : T),
-      convert.into.bytes e Zero = List.map (fun (b : Byte) . Byte.Zero) (convert.into.bytes e x).
+      convert.into.bytes e Zero = \map (fun (b : Byte) . Byte.Zero) (convert.into.bytes e x).
 Proof.
   intros e x.
   match &x with | introduction x15 x14 x13 x12 x11 x10 x9 x8 x7 x6 x5 x4 x3 x2 x1 x0 end.
@@ -889,7 +890,7 @@ Qed.
 (* Word.W128.Width.Law.conversion.bytes.NOT *)
 Theorem NOT
   : forall (e : Endian) (x : T),
-      convert.into.bytes e (not x) = List.map Byte.not (convert.into.bytes e x).
+      convert.into.bytes e (not x) = \map Byte.not (convert.into.bytes e x).
 Proof.
   intros e x.
   match &x with | introduction x15 x14 x13 x12 x11 x10 x9 x8 x7 x6 x5 x4 x3 x2 x1 x0 end.

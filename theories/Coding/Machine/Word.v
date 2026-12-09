@@ -15,6 +15,7 @@ From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Ordered.
 
 (* What a word of any width provides: its operations, its conversions to and
@@ -159,12 +160,12 @@ Parameter section
 (* Word.Width.Law.conversion.bytes.zero *)
 Parameter zero
   : forall (e : Endian) (x : T),
-      convert.into.bytes e Zero = List.map (fun (b : Byte) . Byte.Zero) (convert.into.bytes e x).
+      convert.into.bytes e Zero = \map (fun (b : Byte) . Byte.Zero) (convert.into.bytes e x).
 
 (* Word.Width.Law.conversion.bytes.NOT *)
 Parameter NOT
   : forall (e : Endian) (x : T),
-      convert.into.bytes e (not x) = List.map Byte.not (convert.into.bytes e x).
+      convert.into.bytes e (not x) = \map Byte.not (convert.into.bytes e x).
 
 (* Word.Width.Law.conversion.bytes.AND *)
 Parameter AND
@@ -552,7 +553,7 @@ Qed.
 Theorem zero
   : forall (e : Endian) (x : W.T),
       W.convert.into.bytes e W.Zero
-      = List.map (fun (b : Byte) . Byte.Zero) (W.convert.into.bytes e x).
+      = \map (fun (b : Byte) . Byte.Zero) (W.convert.into.bytes e x).
 Proof.
   intros e x.
   ipso (W.Law.conversion.bytes.zero &e &x).
@@ -561,7 +562,7 @@ Qed.
 (* Word.Model.Law.conversion.bytes.NOT *)
 Theorem NOT
   : forall (e : Endian) (x : W.T),
-      W.convert.into.bytes e (~. x) = List.map Byte.not (W.convert.into.bytes e x).
+      W.convert.into.bytes e (~. x) = \map Byte.not (W.convert.into.bytes e x).
 Proof.
   intros e x.
   ipso (W.Law.conversion.bytes.NOT &e &x).
@@ -1245,7 +1246,7 @@ Proof.
         (W.Law.conversion.bytes.AND Endian.Big (W.not W.Zero) &x),
         (W.Law.conversion.bytes.NOT Endian.Big W.Zero),
         (W.Law.conversion.bytes.zero Endian.Big &x),
-        (List.Law.mapping.composition
+        (Functor.composition _ _ _
           (fun (b : Byte) . Byte.Zero) Byte.not (W.convert.into.bytes Endian.Big &x))
         in |- *.
       ipso
@@ -1260,7 +1261,7 @@ Proof.
         (W.Law.conversion.bytes.AND Endian.Big &x (W.not W.Zero)),
         (W.Law.conversion.bytes.NOT Endian.Big W.Zero),
         (W.Law.conversion.bytes.zero Endian.Big &x),
-        (List.Law.mapping.composition
+        (Functor.composition _ _ _
           (fun (b : Byte) . Byte.Zero) Byte.not (W.convert.into.bytes Endian.Big &x))
         in |- *.
       ipso

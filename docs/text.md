@@ -16,7 +16,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 - **The problem.** A text is bytes, and which bytes are a character depends on the encoding. A string type that is only a list of bytes can hold a sequence that spells no character, and every law about text then has to rule it out.
 - **Two strings, one set of names.** `Ascii.String` and `Utf8.String` have the same operations under the same names. The examples below use `Ascii.String`; with `Utf8` for `Ascii` and `%utf8` for `%a` they hold of the other.
-- **The key can go where the type is expected**: `Ascii.String.length "four"`. A quote inside a literal is written twice, and a backslash escapes nothing.
+- **The key can go where the type is expected**: `Ascii.String.case.en.upper "four"`. A quote inside a literal is written twice, and a backslash escapes nothing.
 - **The laws of a type stand in its file**, in its module `Law`, under the noun of each operation: `Ascii.String.Law.concatenation.associativity` in `theories/Coding/Text/Ascii.v`. `Search _ inside Ascii.String.Law.` lists them.
 
 ```
@@ -38,7 +38,7 @@ Compute Utf8.String.convert.into.ascii.string "ab"%utf8.      (* Some "ab"%a *)
 
 ## Strings
 
-- **Joining and measuring.** `(s ++ t)%a` joins two strings, and `Ascii.String.length s` counts the characters, as a `Nat0.Fast`. The strings with `++` are a monoid.
+- **Joining and measuring.** `(s ++ t)%a` joins two strings, and `\cardinality s` counts the characters, as a `Nat0.Fast`. The strings with `++` are a monoid.
 - **Taking a part.** `Ascii.String.get s i` is `Some` of the character at position `i`, counted from 0, and `None` past the end. `Ascii.String.substring s start len` takes `len` characters from `start`, fewer near the end.
 - **Comparing.** The strings are ordered lexicographically by the codes of their characters, a proper prefix first: `"Apple" < "apple"`, and `"app" < "apple"`.
 - **Case.** `Ascii.String.case.en.upper` and `Ascii.String.case.en.lower` change the letters of the English alphabet and leave every other character as it is.
@@ -73,4 +73,4 @@ Compute Utf8.String.convert.into.ascii.string "ab"%utf8.      (* Some "ab"%a *)
 
 ---
 
-*Last revision: 2026-12-09*
+*Last revision: 2026-12-10*

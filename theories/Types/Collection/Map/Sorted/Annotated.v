@@ -22,6 +22,7 @@ From Principia Require Import Types.Former.Option.
 From Principia Require Import Types.Former.Product.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Container.
+From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Ordered.
 
 Module Map. (* Map *)
@@ -139,7 +140,7 @@ Theorem search
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {V : Type} {W : Type} (g : K -> V -> W) (k : K) (t : Tree.Avl (Product K V)),
       Map.Sorted.tree.find k (Tree.Avl.map (revalue g) t)
-      = Option.map (g k) (Map.Sorted.tree.find k t).
+      = \map (g k) (Map.Sorted.tree.find k t).
 Proof.
   intros K E lt O V W g k t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per Tree.Avl.induction;
@@ -645,15 +646,15 @@ Theorem conversion
       (times : A -> A -> A) (f : K -> A)
       (m : Map.Sorted K A),
       Map.Sorted.convert.into.list (scale times f m)
-      = List.map (tree.revalue (fun (k : K) (a : A) . times (f k) a))
+      = \map (tree.revalue (fun (k : K) (a : A) . times (f k) a))
           (Map.Sorted.convert.into.list m).
 Proof.
   intros K E lt O A times f m.
   match &m with | introduction t p end.
   simpl Map.Sorted.convert.into.list, scale, Map.Sorted.convert.into.avl in |- *.
   leibniz
-    (Tree.Avl.Law.mapping.commutation.conversion.tree
-      (tree.revalue (fun (k : &K) (a : &A) . &times (&f k) a)) &t),
+    (simpl (Tree.Avl.Law.mapping.commutation.conversion.tree
+      (tree.revalue (fun (k : &K) (a : &A) . &times (&f k) a)) &t)),
     (Tree.Binary.Law.conversion.mapping
       (tree.revalue (fun (k : &K) (a : &A) . &times (&f k) a)) (Tree.Avl.convert.into.tree &t))
     in |- *.
@@ -1148,7 +1149,7 @@ Local Lemma pairing
       List.Sorted
         (fun (p : Product K V) (q : Product K V) .
           ((\pi_1 p) \less_than (\pi_1 q)))
-        (List.map (fun (k : K) . (k \product (a k))) L).
+        (\map (fun (k : K) . (k \product (a k))) L).
 Proof.
   intros K E lt O V a L.
   lemma all
@@ -1156,7 +1157,7 @@ Proof.
         List.All (fun (b : &K) . (x \less_than b) = true) l ->
         List.All
           (fun (q : Product &K &V) . (x \less_than (\pi_1 q)) = true)
-          (List.map (fun (k : &K) . (k \product (&a k))) l).
+          (\map (fun (k : &K) . (k \product (&a k))) l).
   {
     intros x l.
     match &l with | | y l' by IH end per List.induction.
@@ -1382,7 +1383,7 @@ Proof.
   lemma origin
     : forall (k : &K) (b : &A),
         ((k \product b)
-          \in List.map (fun (j : &K) . (j \product (annotation &zero j &m))) &L)%list ->
+          \in \map (fun (j : &K) . (j \product (annotation &zero j &m))) &L)%list ->
         b = annotation &zero k &m.
   {
     intros k b cb.
@@ -1400,7 +1401,7 @@ Proof.
     : forall (k : &K) (a : &A) (b : &A),
         ((k \product a) \in Map.Sorted.convert.into.list &m)%list ->
         ((k \product b)
-          \in List.map (fun (j : &K) . (j \product (annotation &zero j &m))) &L)%list ->
+          \in \map (fun (j : &K) . (j \product (annotation &zero j &m))) &L)%list ->
         a = b.
   {
     intros k a b ca cb.
@@ -1412,7 +1413,7 @@ Proof.
         ((k \product a) \in Map.Sorted.convert.into.list &m)%list ->
         (forall (w : &A),
           ~ ((k \product w)
-            \in List.map (fun (j : &K) . (j \product (annotation &zero j &m)))
+            \in \map (fun (j : &K) . (j \product (annotation &zero j &m)))
               &L)%list) ->
         a = &zero.
   {
@@ -1431,7 +1432,7 @@ Proof.
   lemma h3
     : forall (k : &K) (b : &A),
         ((k \product b)
-          \in List.map (fun (j : &K) . (j \product (annotation &zero j &m))) &L)%list ->
+          \in \map (fun (j : &K) . (j \product (annotation &zero j &m))) &L)%list ->
         (forall (w : &A),
           ~ ((k \product w) \in Map.Sorted.convert.into.list &m)%list) ->
         b = &zero.
@@ -1445,7 +1446,7 @@ Proof.
         (sum.expansion &m)
         (Identity.transitivity
           (accumulation.merging &zero \pi_2 (Map.Sorted.convert.into.list &m)
-            (List.map (fun (j : &K) . (j \product (annotation &zero j &m))) &L)
+            (\map (fun (j : &K) . (j \product (annotation &zero j &m))) &L)
             (fun (k : &K) . Identity.reflexivity &zero) (Map.Sorted.Law.conversion.order &m)
             (accumulation.pairing (fun (j : &K) . annotation &zero j &m) &L &sL) &h1 &h2 &h3)
           (List.Law.summation.mapping &plus &zero \pi_2
@@ -2244,6 +2245,7 @@ Proof.
     in |- *.
   simpl map in |- *.
   leibniz (Map.Sorted.Law.mapping.values &f &m) in |- *.
+  simpl (\map _ _), List_functor in |- *.
   leibniz (List.Law.summation.mapping &plus' &zero' (fun (b : &B) . b) &f (Map.Sorted.values &m)) in |- *.
   let proof facto
     := Identity.symmetry

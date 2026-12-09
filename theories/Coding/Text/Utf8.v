@@ -19,6 +19,7 @@ From Principia Require Import Types.Literal.Literal.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Container.
@@ -267,7 +268,7 @@ Module literal. (* Utf8.convert.into.literal *)
 (* Utf8.convert.into.literal.bytes *)
 (* [Utf8 -> List Literal.Byte] *)
 Definition bytes := fun (c : Utf8) .
-  List.map Byte.convert.into.literal.byte (convert.into.bytes c).
+  \map Byte.convert.into.literal.byte (convert.into.bytes c).
 
 End literal. (* Utf8.convert.into.literal *)
 
@@ -368,7 +369,7 @@ Module literal. (* Utf8.convert.from.literal *)
 (* Utf8.convert.from.literal.bytes *)
 (* [List Literal.Byte -> Option Utf8] *)
 Definition bytes := fun (l : List Literal.Byte) .
-  convert.from.bytes (List.map Byte.convert.from.literal.byte l).
+  convert.from.bytes (\map Byte.convert.from.literal.byte l).
 
 End literal. (* Utf8.convert.from.literal *)
 
@@ -682,7 +683,7 @@ Proof.
    * proof in [c] read.
    *)
   lemma agreement
-    : Option.map convert.from.ascii (convert.into.ascii &c) = Option.map (fun (_ : Ascii) . &c) (convert.into.ascii &c).
+    : \map convert.from.ascii (convert.into.ascii &c) = \map (fun (_ : Ascii) . &c) (convert.into.ascii &c).
   {
     match &c with
     | OneByte x p | TwoBytes x y p | ThreeBytes x y z p | FourBytes x y z w p
@@ -1493,25 +1494,25 @@ Fixpoint bytes (l : List Byte) : Option (List Utf8) :=
   | [] => Some []
   | x :: l1 =>
       match Utf8.convert.from.bytes (x :: []) with
-      | Some c => Option.map (List.Cons c) (bytes l1)
+      | Some c => \map (List.Cons c) (bytes l1)
       | None =>
           match l1 with
           | [] => None
           | y :: l2 =>
               match Utf8.convert.from.bytes (x :: y :: []) with
-              | Some c => Option.map (List.Cons c) (bytes l2)
+              | Some c => \map (List.Cons c) (bytes l2)
               | None =>
                   match l2 with
                   | [] => None
                   | z :: l3 =>
                       match Utf8.convert.from.bytes (x :: y :: z :: []) with
-                      | Some c => Option.map (List.Cons c) (bytes l3)
+                      | Some c => \map (List.Cons c) (bytes l3)
                       | None =>
                           match l3 with
                           | [] => None
                           | w :: l4 =>
                               match Utf8.convert.from.bytes (x :: y :: z :: w :: []) with
-                              | Some c => Option.map (List.Cons c) (bytes l4)
+                              | Some c => \map (List.Cons c) (bytes l4)
                               | None => None
                               end
                           end
@@ -1536,7 +1537,7 @@ Fixpoint ascii (l : List Utf8) : Option (List Ascii) :=
   | [] => Some []
   | c :: rest =>
       match Utf8.convert.into.ascii c with
-      | Some a => Option.map (List.Cons a) (ascii rest)
+      | Some a => \map (List.Cons a) (ascii rest)
       | None => None
       end
   end.
@@ -1568,7 +1569,7 @@ Module literal. (* Utf8.String.convert.into.literal *)
 (* Utf8.String.convert.into.literal.bytes *)
 (* [String -> List Literal.Byte] *)
 Definition bytes := fun (s : String) .
-  List.map Byte.convert.into.literal.byte (convert.into.bytes s).
+  \map Byte.convert.into.literal.byte (convert.into.bytes s).
 
 End literal. (* Utf8.String.convert.into.literal *)
 
@@ -1580,7 +1581,7 @@ Module ascii. (* Utf8.String.convert.into.ascii *)
 (* Utf8.String.convert.into.ascii.string *)
 (* [String -> Option Ascii.String] *)
 Definition string := fun (s : String) .
-  Option.map Ascii.String.introduction (list.into.ascii (convert.into.list s)).
+  \map Ascii.String.introduction (list.into.ascii (convert.into.list s)).
 
 End ascii. (* Utf8.String.convert.into.ascii *)
 
@@ -1595,7 +1596,7 @@ Definition list := fun (l : List Utf8) . Utf8.String.introduction l.
 (* Utf8.String.convert.from.bytes *)
 (* [List Byte -> Option String] *)
 Definition bytes := fun (l : List Byte) .
-  Option.map Utf8.String.introduction (list.from.bytes l).
+  \map Utf8.String.introduction (list.from.bytes l).
 
 Module literal. (* Utf8.String.convert.from.literal *)
 
@@ -1603,7 +1604,7 @@ Module literal. (* Utf8.String.convert.from.literal *)
 (* Utf8.String.convert.from.literal.bytes *)
 (* [List Literal.Byte -> Option String] *)
 Definition bytes := fun (l : List Literal.Byte) .
-  convert.from.bytes (List.map Byte.convert.from.literal.byte l).
+  convert.from.bytes (\map Byte.convert.from.literal.byte l).
 
 End literal. (* Utf8.String.convert.from.literal *)
 
@@ -1613,7 +1614,7 @@ Module ascii. (* Utf8.String.convert.from.ascii *)
 (* Utf8.String.convert.from.ascii.string *)
 (* [Ascii.String -> String] *)
 Definition string := fun (s : Ascii.String) .
-  Utf8.String.introduction (List.map Utf8.convert.from.ascii (Ascii.String.convert.into.list s)).
+  Utf8.String.introduction (\map Utf8.convert.from.ascii (Ascii.String.convert.into.list s)).
 
 End ascii. (* Utf8.String.convert.from.ascii *)
 
@@ -1656,7 +1657,7 @@ Notation "s ++ t" := (concat s t) (only parsing)
 (* The number of characters, which is not the number of bytes. *)
 (* Utf8.String.length *)
 (* [String -> Nat0.Fast] *)
-Definition length := fun (s : String) . List.length (convert.into.list s).
+Definition length := fun (s : String) . \cardinality (convert.into.list s).
 
 (* [c] is a character of [s]. *)
 (* Utf8.String.Contains *)
@@ -1680,13 +1681,13 @@ Module en. (* Utf8.String.case.en *)
 (* Utf8.String.case.en.upper *)
 (* [String -> String] *)
 Definition upper := fun (s : String) .
-  Utf8.String.introduction (List.map Utf8.case.en.upper (convert.into.list s)).
+  Utf8.String.introduction (\map Utf8.case.en.upper (convert.into.list s)).
 
 (* Every character of [s] by [Utf8.case.en.lower]. *)
 (* Utf8.String.case.en.lower *)
 (* [String -> String] *)
 Definition lower := fun (s : String) .
-  Utf8.String.introduction (List.map Utf8.case.en.lower (convert.into.list s)).
+  Utf8.String.introduction (\map Utf8.case.en.lower (convert.into.list s)).
 
 End en. (* Utf8.String.case.en *)
 
@@ -1824,7 +1825,7 @@ Module bytes. (* Utf8.String.Law.conversion.bytes *)
 Lemma prefix
   : forall (c : Utf8) (rest : List Byte),
       list.from.bytes (Utf8.convert.into.bytes c ++ rest)
-      = Option.map (List.Cons c) (list.from.bytes rest).
+      = \map (List.Cons c) (list.from.bytes rest).
 Proof.
   intros c rest.
   match &c with
@@ -2001,9 +2002,10 @@ Proof.
   intros s.
   match &s with | introduction l end.
   lemma characters
-    : forall (cs : List Ascii), list.into.ascii (List.map Utf8.convert.from.ascii cs) = Some cs.
+    : forall (cs : List Ascii), list.into.ascii (\map Utf8.convert.from.ascii cs) = Some cs.
   {
     intros cs.
+    simpl (\map _ _), List_functor in |- *.
     match &cs with | Nil | Cons a (cs' by IH) end per List.induction.
     - quod idem est.
     - simpl in |- *.
@@ -2029,9 +2031,10 @@ Proof.
   match &s with | introduction m end.
   lemma characters
     : forall (cs : List Utf8) (bs : List Ascii),
-        list.into.ascii cs = Some bs -> List.map Utf8.convert.from.ascii bs = cs.
+        list.into.ascii cs = Some bs -> \map Utf8.convert.from.ascii bs = cs.
   {
     intros cs.
+    simpl (\map _ _), List_functor in |- *.
     match &cs with | Nil | Cons c (cs' by IH) end per List.induction.
     - intros bs k.
       simpl in &k.
@@ -2072,10 +2075,10 @@ Qed.
 Module preservation. (* Utf8.String.Law.conversion.ascii.string.preservation *)
 
 (* Utf8.String.Law.conversion.ascii.string.preservation.length *)
-Theorem length : forall (s : Ascii.String), length (convert.from.ascii.string s) = Ascii.String.length s.
+Theorem length : forall (s : Ascii.String), length (convert.from.ascii.string s) = \cardinality s.
 Proof.
   intros s.
-  simpl length, convert.from.ascii.string, convert.into.list, Ascii.String.length in |- *.
+  simpl length, convert.from.ascii.string, convert.into.list in |- *.
   ipso (List.Law.mapping.preservation.length Utf8.convert.from.ascii (Ascii.String.convert.into.list &s)).
 Qed.
 
@@ -2337,7 +2340,7 @@ Theorem identity : forall (s : String), substring s Nat0.Fast.Zero (length s) = 
 Proof.
   intros s.
   match &s with | introduction l end.
-  simpl substring, length, convert.into.list in |- *.
+  simpl substring, length, convert.into.list, (\cardinality _), List_sized in |- *.
   leibniz (List.Law.dropping.identity &l), (List.Law.taking.identity &l) in |- *.
   quod idem est.
 Qed.
@@ -2350,7 +2353,7 @@ Theorem length
 Proof.
   intros s start len.
   match &s with | introduction l end.
-  simpl length, substring, convert.into.list in |- *.
+  simpl length, substring, convert.into.list, (\cardinality _), List_sized in |- *.
   leibniz
     (List.Law.taking.length (List.drop &start &l) &len),
     (List.Law.dropping.length &l &start)
