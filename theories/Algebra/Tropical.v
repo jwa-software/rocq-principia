@@ -276,7 +276,7 @@ Instance Tropical_Semi_Ring_add_abelian_monoid
       -> Monoid.Abelian (Tropical.Semi.Ring.add min) Tropical.Semi.Ring.Infinity :=
   fun {A : Type} {min : A -> A -> A} (S : Semi.Group min) (C : Commutative min) .
     ({| Monoid.Abelian.monoid      := Tropical_Semi_Ring_add_monoid S
-      ; Monoid.Abelian.commutative := Tropical_Semi_Ring_add_commutative C |}).
+      ; Monoid.Abelian.commutativity := Tropical_Semi_Ring_add_commutative C |}).
 
 Instance Tropical_Semi_Ring_add_idempotent
   : forall {A : Type} {min : A -> A -> A},
@@ -320,7 +320,7 @@ Instance Tropical_Semi_Ring_idempotent_semiring
     {S : Semi.Group min} {C : Commutative min} {I : Idempotent min}
     {M : Monoid.Abelian plus zero} {D : Distributive plus min} .
     ({| Semi.Ring.Idempotent.semiring   := Tropical_Semi_Ring_semiring
-      ; Semi.Ring.Idempotent.idempotent := Tropical_Semi_Ring_add_idempotent I |}).
+      ; Semi.Ring.Idempotent.idempotence := Tropical_Semi_Ring_add_idempotent I |}).
 
 Instance Tropical_Semi_Ring_conical_semiring
   : forall {A : Type} {min : A -> A -> A} {plus : A -> A -> A} {zero : A}

@@ -6082,6 +6082,17 @@ Instance List_concat_monoid
           {| Semi.Group.associativity := {| Associative.associativity := @List.Law.concatenation.associativity A |} |}
       ; Monoid.identity := @List.Law.concatenation.identity A |}).
 
+(* [length] carries concatenation to addition and the empty list to [0]. *)
+Instance List_length_homomorphism
+  : forall {A : Type},
+      Monoid.Homomorphism (@List.concat A) List.Nil Nat0.Fast.add Nat0.Fast.Zero (@List.length A) :=
+  fun (A : Type) .
+    ({| Monoid.Homomorphism.homomorphism :=
+          {| Semi.Group.Homomorphism.preservation :=
+               @List.Law.length.additivity.over.concatenation A |}
+      ; Monoid.Homomorphism.unitality :=
+          Identity.reflexivity Nat0.Fast.Zero : List.length (@List.Nil A) = Nat0.Fast.Zero |}).
+
 Instance List_functor
   : Functor List :=
   {| Functor.map         := fun (A : Type) (B : Type) . List.map

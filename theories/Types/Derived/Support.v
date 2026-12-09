@@ -115,6 +115,7 @@ Proof.
   intros A add zero mul one N D C h.
   divide et impera.
   - divide et impera.
+    divide et impera.
     + intros x y.
       match (test &zero &x) with | | end |- cx; match (test &zero &y) with | | end |- cy.
       * lemma n : ~ (&add &x &y = &zero).
@@ -152,6 +153,7 @@ Proof.
         ipso (modus aequans (testing.refutation &zero (&add &x &y)), &z).
     + ipso (modus aequans (testing.refutation &zero &zero), (Identity.reflexivity &zero)).
   - divide et impera.
+    divide et impera.
     + intros x y.
       match (test &zero &x) with | | end |- cx; match (test &zero &y) with | | end |- cy.
       * lemma n : ~ (&mul &x &y = &zero).

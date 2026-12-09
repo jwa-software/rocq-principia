@@ -66,6 +66,10 @@ Definition neutrality_of_strings
 - **The class.** `Semi.Group op` holds `Magma op` and `Associative op`, and adds no field of its own. `Magma op` states no law: every operation is a magma, by the instance `Operation_magma`.
 - **What it does not say.** That some value changes nothing. `Nat` starts at `1`, so no `Nat` added to `5` gives `5`, and an identity of `Ordered.min` would have to be at least every number. These two operations are semigroups and not monoids.
 
+### Semi.Group.Homomorphism
+
+`Semi.Group.Homomorphism op op' f` says that `f` carries one operation to another: its field `Semi.Group.Homomorphism.preservation x y` is `f (op x y) = op' (f x) (f y)`. Like `Commutative`, it names the operations only. `Semi.Group.Homomorphism.Law.identity` and `Law.composition` say that the identity function is one, and that two compose to one; every homomorphism below has the same two laws.
+
 ---
 
 ## Monoid
@@ -75,6 +79,10 @@ Definition neutrality_of_strings
 - **An identity for every semigroup.** `Option_adjoin_monoid` makes a monoid of any semigroup: `Option.adjoin op` combines two `Some` values by `op`, and `None` leaves the other side as it is. `Option.adjoin (Ordered.min compare)` is thus a minimum that has a value, `None`, over no element at all.
 - **What it does not say.** That the operands change places: `("ab" ++ "c")%a` is `"abc"` and `("c" ++ "ab")%a` is `"cab"`. Nor that an operation can be undone: no `Nat0` added to `3` gives `0`.
 
+### Monoid.Homomorphism
+
+`Monoid.Homomorphism op e op' e' f` holds `Semi.Group.Homomorphism op op' f` and adds `Monoid.Homomorphism.unitality`, `f e = e'`. A semigroup homomorphism between monoids need not keep the identity: the function that sends every `Nat0` to `0` keeps `*`, and sends `1` to `0`. `List.length` is one, from concatenation and the empty list to `+` and `0`, by the instance `List_length_homomorphism`.
+
 ---
 
 ## Group
@@ -82,6 +90,10 @@ Definition neutrality_of_strings
 - **The problem.** To solve `x + 3 = 5`, take `3` away on both sides. That needs a value that undoes `3`: `(- 3) + 3` is `0`. `Nat0` has no such value, and `Integer` has one for every number.
 - **The class.** `Group op e inv` holds `Monoid op e` and adds the field `Group.inverse x`: `op (inv x) x = e /\ op x (inv x) = e`.
 - **What it does not say.** That the operands change places; that is `Group.Abelian`. Nor anything of a second operation: `*` on `Integer` is a monoid, `Integer_mul_monoid`, and no group, since no `Integer` multiplied by `2` gives `1`.
+
+### Group.Homomorphism
+
+`Group.Homomorphism op e inv op' e' inv' f` holds `Monoid.Homomorphism op e op' e' f` and adds no field: between groups the inverses follow, as `Group.Homomorphism.Law.inversion`, `f (inv x) = inv' (f x)`.
 
 ---
 
@@ -145,6 +157,14 @@ Definition neutrality_of_strings
 
 ---
 
+## Additive and Multiplicative
+
+- **The problem.** A function from one number system to another often keeps the arithmetic: the value of a binary `Nat0.Fast` as a `Nat0` turns a sum into a sum and `0` into `0`, and a product into a product and `1` into `1`.
+- **The classes.** `Additive add zero add' zero' f` has one field, `Additive.additivity`: `(forall x y, f (add x y) = add' (f x) (f y)) /\ f zero = zero'`. `Multiplicative mul one mul' one' f` has `Multiplicative.multiplicativity`, the same for `mul` and `one`.
+- **The same equation, another concept.** `Additive` states what `Monoid.Homomorphism` states, for an operation read as a sum; the two are separate classes, so that a proof says which it means.
+
+---
+
 ## Semi.Ring
 
 - **The problem.** Arithmetic has two operations that work together: `2 * (3 + 4)` and `2 * 3 + 2 * 4` are both `14`, and `0 * 5` is `0`. Neither fact is about `+` alone or about `*` alone.
@@ -168,8 +188,8 @@ Definition neutrality_of_strings
 
 `Semi.Ring.Homomorphism add zero mul one add' zero' mul' one' f` says that `f` carries one semiring's operations to another's. Like `Commutative`, it names the operations only, and it holds no `Semi.Ring` of either side.
 
-- **Its fields** are `Semi.Ring.Homomorphism.additivity`, `(forall x y, f (add x y) = add' (f x) (f y)) /\ f zero = zero'`, and `Semi.Ring.Homomorphism.multiplicativity`, the same for `mul` and `one`.
-- **The library declares no instance of it**: a homomorphism is stated where it is proved.
+- **It holds** `Additive add zero add' zero' f` and `Multiplicative mul one mul' one' f`, and adds no field of its own.
+- **The library declares no instance of it**: a semiring homomorphism is stated where it is proved, as `Support.Law.testing.homomorphism`.
 
 ---
 
@@ -179,6 +199,10 @@ Definition neutrality_of_strings
 - **The class.** `Ring add zero negate mul one` holds `Group.Abelian add zero negate`, `Monoid mul one` and `Distributive mul add`, and adds no field of its own.
 - **Every ring is a semiring**, by the instance `Ring_semiring`, so the laws of `Semi.Ring` hold in every ring. That zero annihilates is not a field of `Ring`: it is proved, as `Ring.Law.annihilativity`, and `Annihilative mul zero` reaches every ring through `Ring_semiring`.
 - **What it does not say.** That a product can be undone: no `Integer` is half of `1`. That the factors change places.
+
+### Ring.Homomorphism
+
+`Ring.Homomorphism add zero negate mul one add' zero' negate' mul' one' f` holds `Semi.Ring.Homomorphism add zero mul one add' zero' mul' one' f` and adds no field: between rings the negatives follow, as `Ring.Homomorphism.Law.negation`, `f (negate x) = negate' (f x)`.
 
 ---
 

@@ -285,7 +285,7 @@ Module Abelian. (* Group.Abelian *)
 Class T {A : Type} (op : A -> A -> A) (identity : A) (inverse : A -> A) : Prop :=
   { group
     :: Group op identity inverse
-  ; commutative
+  ; commutativity
     :: Commutative op }.
 
 Abbreviation Abelian := T.
@@ -316,13 +316,88 @@ End Abelian. (* Group.Abelian *)
 
 Abbreviation Abelian := Abelian.T.
 
+Module Homomorphism. (* Group.Homomorphism *)
+
+(* [f] carries the operation and the identity of one group to those of
+ * another; the inverses follow, by [Group.Homomorphism.Law.inversion].
+ *)
+(* Group.Homomorphism.T *)
+Class T {A : Type} {B : Type}
+        (op : A -> A -> A) (identity : A) (inverse : A -> A)
+        (op' : B -> B -> B) (identity' : B) (inverse' : B -> B) (f : A -> B)
+        : Prop :=
+  { homomorphism
+    :: Monoid.Homomorphism op identity op' identity' f }.
+
+Abbreviation Homomorphism := T.
+
+Module Law. (* Group.Homomorphism.Law *)
+
+(* Group.Homomorphism.Law.identity *)
+Theorem identity
+  : forall {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A},
+      Homomorphism op e inv op e inv (fun (x : A) . x).
+Proof.
+  intros A op e inv.
+  ipso {| homomorphism := Monoid.Homomorphism.Law.identity |}.
+Qed.
+
+(* Group.Homomorphism.Law.composition *)
+Theorem composition
+  : forall {A : Type} {B : Type} {C : Type}
+      {op : A -> A -> A} {e : A} {inv : A -> A}
+      {op' : B -> B -> B} {e' : B} {inv' : B -> B}
+      {op'' : C -> C -> C} {e'' : C} {inv'' : C -> C}
+      {f : A -> B} {g : B -> C},
+      Homomorphism op e inv op' e' inv' f
+      -> Homomorphism op' e' inv' op'' e'' inv'' g
+      -> Homomorphism op e inv op'' e'' inv'' (fun (x : A) . g (f x)).
+Proof.
+  intros A B C op e inv op' e' inv' op'' e'' inv'' f g F G.
+  match &F with | fh end.
+  match &G with | gh end.
+  ipso {| homomorphism := Monoid.Homomorphism.Law.composition &fh &gh |}.
+Qed.
+
+(* [f (inv x)] composed with [f x] is [f e], which is [e'], so it is the
+ * inverse of [f x].
+ *)
+(* Group.Homomorphism.Law.inversion *)
+Theorem inversion
+  : forall {A : Type} {B : Type}
+      {op : A -> A -> A} {e : A} {inv : A -> A} {op' : B -> B -> B} {e' : B} {inv' : B -> B}
+      {G : Group op e inv} {G' : Group op' e' inv'} {f : A -> B}
+      {H : Homomorphism op e inv op' e' inv' f} (x : A),
+      f (inv x) = inv' (f x).
+Proof.
+  intros A B op e inv op' e' inv' G G' f H x.
+  match &H with | h end.
+  match &h with | s u end.
+  match &s with | p end.
+  lemma product : &op' (&f (&inv &x)) (&f &x) = &e'.
+  {
+    leibniz <- (&p (&inv &x) &x) in |- *.
+    match (Group.inverse (op := &op) &x) with | l _ end.
+    leibniz &l, &u in |- *.
+    quod idem est.
+  }
+  ipso (Group.Law.inversion.uniqueness.left &product).
+Qed.
+
+End Law. (* Group.Homomorphism.Law *)
+
+End Homomorphism. (* Group.Homomorphism *)
+
+Abbreviation Homomorphism := Homomorphism.T.
+
 End Group. (* Group *)
 
 Abbreviation Group := Group.T.
 
 #[export] Existing Instance Group.monoid.
 #[export] Existing Instance Group.Abelian.group.
-#[export] Existing Instance Group.Abelian.commutative.
+#[export] Existing Instance Group.Abelian.commutativity.
+#[export] Existing Instance Group.Homomorphism.homomorphism.
 
 Instance Group_cancellative
   : forall {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A},
@@ -335,4 +410,4 @@ Instance Group_Abelian_abelian_monoid
       Group.Abelian op e inv -> Monoid.Abelian op e :=
   fun {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A} (G : Group.Abelian op e inv) .
     ({| Monoid.Abelian.monoid      := Group.monoid
-      ; Monoid.Abelian.commutative := Group.Abelian.commutative |}).
+      ; Monoid.Abelian.commutativity := Group.Abelian.commutativity |}).

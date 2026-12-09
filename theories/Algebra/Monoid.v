@@ -24,7 +24,7 @@ Module Abelian. (* Monoid.Abelian *)
 Class T {A : Type} (op : A -> A -> A) (identity : A) : Prop :=
   { monoid
     :: Monoid op identity
-  ; commutative
+  ; commutativity
     :: Commutative op }.
 
 Abbreviation Abelian := T.
@@ -134,10 +134,65 @@ End inverse. (* Monoid.Law.inverse *)
 
 End Law. (* Monoid.Law *)
 
+Module Homomorphism. (* Monoid.Homomorphism *)
+
+(* [f] carries the operation and the identity of one side to those of the
+ * other.
+ *)
+(* Monoid.Homomorphism.T *)
+Class T {A : Type} {B : Type}
+        (op : A -> A -> A) (identity : A) (op' : B -> B -> B) (identity' : B) (f : A -> B)
+        : Prop :=
+  { homomorphism
+    :: Semi.Group.Homomorphism op op' f
+  ; unitality
+    : f identity = identity' }.
+
+Abbreviation Homomorphism := T.
+
+Module Law. (* Monoid.Homomorphism.Law *)
+
+(* Monoid.Homomorphism.Law.identity *)
+Theorem identity
+  : forall {A : Type} {op : A -> A -> A} {e : A}, Homomorphism op e op e (fun (x : A) . x).
+Proof.
+  intros A op e.
+  ipso {| homomorphism := Semi.Group.Homomorphism.Law.identity
+        ; unitality := Identity.reflexivity e |}.
+Qed.
+
+(* Monoid.Homomorphism.Law.composition *)
+Theorem composition
+  : forall {A : Type} {B : Type} {C : Type}
+      {op : A -> A -> A} {e : A} {op' : B -> B -> B} {e' : B} {op'' : C -> C -> C} {e'' : C}
+      {f : A -> B} {g : B -> C},
+      Homomorphism op e op' e' f
+      -> Homomorphism op' e' op'' e'' g
+      -> Homomorphism op e op'' e'' (fun (x : A) . g (f x)).
+Proof.
+  intros A B C op e op' e' op'' e'' f g F G.
+  match &F with | fh fu end.
+  match &G with | gh gu end.
+  lemma unit : &g (&f &e) = &e''.
+  {
+    leibniz &fu, &gu in |- *.
+    quod idem est.
+  }
+  ipso {| homomorphism := Semi.Group.Homomorphism.Law.composition &fh &gh
+        ; unitality := &unit |}.
+Qed.
+
+End Law. (* Monoid.Homomorphism.Law *)
+
+End Homomorphism. (* Monoid.Homomorphism *)
+
+Abbreviation Homomorphism := Homomorphism.T.
+
 End Monoid. (* Monoid *)
 
 Abbreviation Monoid := Monoid.T.
 
 #[export] Existing Instance Monoid.semigroup.
 #[export] Existing Instance Monoid.Abelian.monoid.
-#[export] Existing Instance Monoid.Abelian.commutative.
+#[export] Existing Instance Monoid.Abelian.commutativity.
+#[export] Existing Instance Monoid.Homomorphism.homomorphism.

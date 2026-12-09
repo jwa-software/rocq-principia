@@ -1196,7 +1196,7 @@ Example types_all_delivers_rational_fast_add_group
 
 Example types_all_delivers_rational_fast_add_abelian_group
   : Commutative Rational.Fast.add
-  := Group.Abelian.commutative.
+  := Group.Abelian.commutativity.
 
 Example types_all_delivers_rational_fast_ring
   : forall (x : Rational.Fast) (y : Rational.Fast) (z : Rational.Fast),
@@ -1906,6 +1906,11 @@ Example types_all_computes_list_hash
 Example types_all_computes_list_hash_octet
   : Hash.digest Hasher.Polynomial.Octet (1%n0 :: 2%n0 :: [])%list = 1000226000670%nat0_fast_decimal
   := Identity.reflexivity _.
+
+Example types_all_delivers_list_length_homomorphism
+  : forall (A : Type) (l : List A) (m : List A),
+      List.length (List.concat l m) = Nat0.Fast.add (List.length l) (List.length m)
+  := fun (A : Type) . Semi.Group.Homomorphism.preservation.
 
 Example types_all_computes_list_hash_mersenne
   : Hash.digest Hasher.Polynomial.Mersenne (1%n0 :: 2%n0 :: [])%list

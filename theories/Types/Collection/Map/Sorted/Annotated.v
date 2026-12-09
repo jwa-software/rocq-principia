@@ -2238,6 +2238,7 @@ Theorem homomorphism
 Proof.
   intros K E lt O A B plus zero times one S plus' zero' times' one' S' f m H.
   match &H with | ha _ end.
+  match &ha with | sums end.
   leibniz
     (sum.values (plus := &plus') (map &f &m)), (sum.values (plus := &plus) &m)
     in |- *.
@@ -2247,7 +2248,7 @@ Proof.
   let proof facto
     := Identity.symmetry
         (List.Law.summation.homomorphism &plus &zero &plus' &zero' &f (fun (a : &A) . a) (Map.Sorted.values &m)
-          &ha).
+          &sums).
   ipso facto.
 Qed.
 

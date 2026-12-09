@@ -2,10 +2,12 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
+From Principia Require Export Algebra.Additive.
 From Principia Require Export Algebra.Annihilative.
 From Principia Require Export Algebra.Distributive.
 From Principia Require Import Algebra.Idempotent.
 From Principia Require Import Algebra.Monoid.
+From Principia Require Export Algebra.Multiplicative.
 From Principia Require Import Core.All.
 
 Module Semi. (* Semi *)
@@ -41,9 +43,9 @@ Class T {A : Type} {B : Type}
         (f : A -> B)
         : Prop :=
   { additivity
-    : (forall (x : A) (y : A), f (add x y) = add' (f x) (f y)) /\ f zero = zero'
+    :: Additive add zero add' zero' f
   ; multiplicativity
-    : (forall (x : A) (y : A), f (mul x y) = mul' (f x) (f y)) /\ f one = one' }.
+    :: Multiplicative mul one mul' one' f }.
 
 Abbreviation Homomorphism := T.
 
@@ -55,15 +57,8 @@ Theorem identity
       Homomorphism add zero mul one add zero mul one (fun (x : A) . x).
 Proof.
   intros A add zero mul one.
-  divide et impera.
-  - divide et impera.
-    + intros x y.
-      quod idem est.
-    + quod idem est.
-  - divide et impera.
-    + intros x y.
-      quod idem est.
-    + quod idem est.
+  ipso {| additivity := Additive.Law.identity
+        ; multiplicativity := Multiplicative.Law.identity |}.
 Qed.
 
 (* Semi.Ring.Homomorphism.Law.composition *)
@@ -80,23 +75,8 @@ Proof.
   intros A B C add zero mul one add' zero' mul' one' add'' zero'' mul'' one'' f g F G.
   match &F with | fa fm end.
   match &G with | ga gm end.
-  match &fa with | fs fz end.
-  match &fm with | fp fo end.
-  match &ga with | gs gz end.
-  match &gm with | gp go end.
-  divide et impera.
-  - divide et impera.
-    + intros x y.
-      leibniz (&fs &x &y), (&gs (&f &x) (&f &y)) in |- *.
-      quod idem est.
-    + leibniz &fz, &gz in |- *.
-      quod idem est.
-  - divide et impera.
-    + intros x y.
-      leibniz (&fp &x &y), (&gp (&f &x) (&f &y)) in |- *.
-      quod idem est.
-    + leibniz &fo, &go in |- *.
-      quod idem est.
+  ipso {| additivity := Additive.Law.composition &fa &ga
+        ; multiplicativity := Multiplicative.Law.composition &fm &gm |}.
 Qed.
 
 End Law. (* Semi.Ring.Homomorphism.Law *)
@@ -160,7 +140,7 @@ Class T {A : Type}
         : Prop :=
   { semiring
     :: Ring add zero mul one
-  ; idempotent
+  ; idempotence
     :: Idempotent add }.
 
 Abbreviation Idempotent := T.
@@ -202,4 +182,6 @@ End Semi. (* Semi *)
 #[export] Existing Instance Semi.Ring.Conical.semiring.
 #[export] Existing Instance Semi.Ring.Integral.semiring.
 #[export] Existing Instance Semi.Ring.Idempotent.semiring.
-#[export] Existing Instance Semi.Ring.Idempotent.idempotent.
+#[export] Existing Instance Semi.Ring.Idempotent.idempotence.
+#[export] Existing Instance Semi.Ring.Homomorphism.additivity.
+#[export] Existing Instance Semi.Ring.Homomorphism.multiplicativity.
