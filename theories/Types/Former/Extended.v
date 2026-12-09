@@ -9,6 +9,8 @@ From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Base.Comparison.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Functor.
+From Principia Require Import Types.Typeclass.Hash.
+From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
@@ -97,6 +99,25 @@ Definition equal_to := fun {A : Type} (tester : A -> A -> Bool)
   | +inf, +inf         => true
   | _, _               => false
   end.
+
+Module hash. (* Extended.hash *)
+
+(* [p] read into a hasher: [-inf] as 00, [+inf] as 10, and a finite value
+ * as 01, then the value by [absorber].
+ *)
+(* Extended.hash.absorb *)
+(* [forall {A : Type} {S : Type} {Code : Type},
+ *    Hasher S Code -> (A -> S -> S) -> Extended A -> S -> S]
+ *)
+Definition absorb := fun {A : Type} {S : Type} {Code : Type} {H : Hasher S Code}
+                    (absorber : A -> S -> S) (p : Extended A) (s : S) .
+  match p with
+  | -inf     => Hasher.absorb false (Hasher.absorb false s)
+  | Finite a => absorber a (Hasher.absorb true (Hasher.absorb false s))
+  | +inf     => Hasher.absorb false (Hasher.absorb true s)
+  end.
+
+End hash. (* Extended.hash *)
 
 (* [f] applied to a finite value; the two infinities stay as they are. *)
 (* Extended.map *)
@@ -303,6 +324,11 @@ Instance Extended_comparable
     ({| Comparable.equal_to   := equal_to Comparable.equal_to
       ; Comparable.reflection := Extended.Law1.equality.reflection |}).
 
+Instance Extended_hash
+  : forall {A : Type} {X : Hash A}, Hash (Extended A) :=
+  fun (A : Type) (X : Hash A) .
+    ({| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb Hash.absorb |}).
+
 (* The order of [A] with [-inf] below it and [+inf] above it. *)
 Instance Extended_ordered
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt},
@@ -503,6 +529,7 @@ End Extended. (* Extended *)
 Abbreviation Extended := Extended.T.
 
 Existing Instance Extended.Extended_comparable.
+Existing Instance Extended.Extended_hash.
 
 Existing Instance Extended.Extended_ordered.
 
