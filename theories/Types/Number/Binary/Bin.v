@@ -434,7 +434,7 @@ Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (x : Signe
 End hash. (* Bin.Signed.hash *)
 
 (* Between two negatives the order reverses, the larger magnitude being the
- * smaller number, so those two arguments reach [Ordered.less_than] the other way
+ * smaller number, so those two arguments reach [\less_than] the other way
  * round.
  *)
 (* Bin.Signed.less_than *)

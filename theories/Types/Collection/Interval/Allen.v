@@ -1246,11 +1246,11 @@ Proof.
           := Ordered.Law.comparison.strict.transitivity &p &x &y &c &h.
         leibniz &py in |- *.
         ipso (increment_strict _ _ &l).
-      * match (Ordered.compare &p &y) with | Less | Equal | Greater end.
+      * match (&p <=> &y) with | Less | Equal | Greater end.
         -- ipso (Nat0.Law.order.strict.transitivity &l &s).
         -- ipso &l.
         -- ipso &l.
-      * match (Ordered.compare &p &y) with | Less | Equal | Greater end.
+      * match (&p <=> &y) with | Less | Equal | Greater end.
         -- ipso (Nat0.Law.order.strict.transitivity &l &s).
         -- ipso &l.
         -- ipso &l.
@@ -1494,7 +1494,7 @@ Proof.
   let proof h3
     : Menge.Sorted.test.member (relate &i' &k') (compose (relate &i' &j') (relate &j' &k')) = true
     := every_specification _ _ _ &h2 (ranking_membership &ps &k &pk &sk &fk).
-  simpl Container.Contains, Menge_Sorted_container, Menge.Sorted.Contains in |- *.
+  simpl (_ \in _), Menge_Sorted_container, Menge.Sorted.Contains in |- *.
   euclid Menge.Sorted.test.member (relate &i &k) (compose (relate &i &j) (relate &j &k))
     = Menge.Sorted.test.member (relate &i' &k') (compose (relate &i' &j') (relate &j' &k'))
         per &rij, &rjk, &rik
@@ -1629,7 +1629,7 @@ Local Lemma realization
               P i /\ P j /\ P k /\ relate i j = r /\ relate j k = s /\ relate i k = t.
 Proof.
   intros A E lt O f P e p r s t h.
-  simpl Container.Contains, Menge_Sorted_container, Menge.Sorted.Contains in &h.
+  simpl (_ \in _), Menge_Sorted_container, Menge.Sorted.Contains in &h.
   let proof l := modus aequans (Menge.Sorted.Law.conversion.membership &t (compose &r &s)), &h.
   let proof w := every_specification _ _ _ (completing &r &s) &l.
   match (any_specification _ _ &w) with | i' wi end.

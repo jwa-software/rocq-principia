@@ -190,7 +190,7 @@ Definition valid
   := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered.Ordered lt} (t : Avl A) .
   (test.measured t) \and ((test.balanced t) \and (test.ordered t)).
 
-(* [Ordered.compare a b] picks one subtree at each node, so the search follows one path
+(* [a <=> b] picks one subtree at each node, so the search follows one path
  * from the root down. Its answer is the tree's membership only where the
  * tree is [Ordered].
  *)
@@ -415,7 +415,7 @@ Fixpoint maximum {A : Type} (t : Avl A) : Option A :=
   end.
 
 (* The element whose key is the greatest at or below [k], found on the one
- * path that [Ordered.compare k] picks; [None] where every key is above [k].
+ * path that [(<=>) k] picks; [None] where every key is above [k].
  *)
 (* Tree.Avl.floor *)
 (* [forall {A : Type} {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
@@ -438,7 +438,7 @@ Fixpoint floor {A : Type} {K : Type} {E : Comparable K} {lt : K -> K -> Prop}
   end.
 
 (* The element whose key is the least at or above [k], found on the one
- * path that [Ordered.compare k] picks; [None] where every key is below [k].
+ * path that [(<=>) k] picks; [None] where every key is below [k].
  *)
 (* Tree.Avl.ceiling *)
 (* [forall {A : Type} {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
@@ -511,7 +511,7 @@ Definition link := fun {A : Type} (l : Avl A) (a : A) (r : Avl A) .
 
 (* The elements whose key is below [k], the element whose key is [k] if
  * there is one, and the elements whose key is above [k]. The walk follows
- * the one path that [Ordered.compare k] picks and joins the pieces with [link] on
+ * the one path that [(<=>) k] picks and joins the pieces with [link] on
  * the way back up.
  *)
 (* Tree.Avl.split *)

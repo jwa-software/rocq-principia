@@ -2148,7 +2148,7 @@ Proof.
     match &L with | | j L' by IH end per List.induction.
     - quod est absurdum.
     - intro c.
-      simpl Container.Contains, List.List_container, List.Contains in &c.
+      simpl (_ \in _), List.List_container, List.Contains in &c.
       simpl List.summation in |- *.
       match &c with | e | c' end.
       + leibniz <- &e in |- *.

@@ -6892,7 +6892,7 @@ Instance Nat0_mul_commutative
   |}.
 
 Instance Nat0_min_semigroup
-  : Semi.Group Ordered.min :=
+  : Semi.Group (\min) :=
   {| Semi.Group.associativity := {| Associative.associativity := Ordered.Law.minimum.associativity |} |}.
 
 Instance Nat0_max_monoid
@@ -6902,15 +6902,15 @@ Instance Nat0_max_monoid
    ; Monoid.identity := Nat0.Law.maximum.identity |}.
 
 Instance Nat0_min_commutative
-  : Commutative Ordered.min :=
+  : Commutative (\min) :=
   {| Commutative.commutativity := Ordered.Law.minimum.commutativity |}.
 
 Instance Nat0_max_commutative
-  : Commutative Ordered.max :=
+  : Commutative (\max) :=
   {| Commutative.commutativity := Ordered.Law.maximum.commutativity |}.
 
 Instance Nat0_min_idempotent
-  : Idempotent Ordered.min :=
+  : Idempotent (\min) :=
   {| Idempotent.idempotence := Ordered.Law.minimum.idempotence |}.
 
 Instance Nat0_semiring
@@ -6938,7 +6938,7 @@ Instance Nat0_integral_semiring
  * [Finite 0] as its one, is found by its instances.
  *)
 Instance Nat0_add_min_distributive
-  : Distributive Nat0.add Ordered.min :=
+  : Distributive Nat0.add (\min) :=
   {| Distributive.distributivity := Nat0.Law.minimum.distributivity.addition |}.
 
 Instance Nat0_divides_partial_order

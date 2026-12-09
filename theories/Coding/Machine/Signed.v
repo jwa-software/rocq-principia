@@ -4355,7 +4355,7 @@ End subtraction. (* Signed.Model.Law.overflow.subtraction *)
 
 Module multiplication. (* Signed.Model.Law.overflow.multiplication *)
 
-(* The flag reads [Ordered.compare] of the product against both ends of the
+(* The flag reads [<=>] of the product against both ends of the
  * range: below the least or above the greatest sets it, anything between
  * clears it.
  *)

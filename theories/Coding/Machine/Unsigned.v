@@ -1564,7 +1564,7 @@ End subtraction. (* Unsigned.Model.Law.overflow.subtraction *)
 
 Module multiplication. (* Unsigned.Model.Law.overflow.multiplication *)
 
-(* The flag is clear exactly when [Ordered.compare] puts the product of the
+(* The flag is clear exactly when [<=>] puts the product of the
  * values below the modulus.
  *)
 (* Unsigned.Model.Law.overflow.multiplication.specification *)
