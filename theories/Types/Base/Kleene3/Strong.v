@@ -2,6 +2,7 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
+From Principia Require Import Algebra.Absorptive.
 From Principia Require Import Algebra.Commutative.
 From Principia Require Import Algebra.Idempotent.
 From Principia Require Import Algebra.Monoid.
@@ -563,6 +564,17 @@ End falsity. (* Kleene3.Strong.Law.disjunction.falsity *)
 
 End disjunction. (* Kleene3.Strong.Law.disjunction *)
 
+(* Each of [&&] and [||] absorbs the other. *)
+(* Kleene3.Strong.Law.absorptivity *)
+Theorem absorptivity
+  : forall (v1 : Kleene3) (v2 : Kleene3), v1 && (v1 || v2) = v1 /\ v1 || (v1 && v2) = v1.
+Proof.
+  intros v1 v2.
+  divide et impera.
+  - ipso (conjunction.absorption v1 v2).
+  - ipso (disjunction.absorption v1 v2).
+Qed.
+
 Module implication. (* Kleene3.Strong.Law.implication *)
 
 (* Kleene3.Strong.Law.implication.contraposition *)
@@ -1037,3 +1049,7 @@ Instance Kleene3_strong_and_idempotent
 Instance Kleene3_strong_or_idempotent
   : Idempotent Kleene3.Strong.or :=
   {| Idempotent.idempotence := Kleene3.Strong.Law.disjunction.idempotence |}.
+
+Instance Kleene3_strong_and_or_absorptive
+  : Absorptive Kleene3.Strong.and Kleene3.Strong.or :=
+  {| Absorptive.absorptivity := Kleene3.Strong.Law.absorptivity |}.

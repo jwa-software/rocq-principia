@@ -24,7 +24,7 @@ A lattice is an order in which any two values have a greatest value below both, 
   - `Lattice.supremum`: `le (join a b) c <-> (le a c /\ le b c)`, the same for `join` from above.
 - **Why a preorder.** A partial order also asks that two values each below the other be equal. That fails on sets kept as trees: `Menge.Sorted.intersection s t` and `Menge.Sorted.intersection t s` hold the same elements, so each is included in the other, but they may be two trees and so two values. A class over a partial order could not take the inclusion of such sets at all.
 - **Equivalence instead of equality.** `Lattice.Equivalent a b` says that each of `a` and `b` is below the other. Every law of a lattice that would be an equation is stated with it: `Lattice.Law.meeting.commutativity a b` proves `Lattice.Equivalent (meet a b) (meet b a)`, which holds on every lattice, sets included.
-- **Back to an equation.** Where the order is a partial order, `Lattice.Law.equivalence.antisymmetry` turns `Lattice.Equivalent a b` into `a = b`. Over a partial order the meet and the join are also a `Semi.Group`, a `Commutative` and an `Idempotent` of [Algebra](algebra.md).
+- **Back to an equation.** Where the order is a partial order, `Lattice.Law.equivalence.antisymmetry` turns `Lattice.Equivalent a b` into `a = b`. Over a partial order the meet and the join are also a `Semi.Group`, a `Commutative` and an `Idempotent` of [Algebra](algebra.md), and together an `Absorptive meet join`, by the instance `Lattice_meet_join_absorptive`.
 
 ---
 

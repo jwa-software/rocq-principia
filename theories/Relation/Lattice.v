@@ -2,6 +2,7 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
+From Principia Require Import Algebra.Absorptive.
 From Principia Require Import Algebra.Commutative.
 From Principia Require Import Algebra.Idempotent.
 From Principia Require Import Algebra.Semi.Group.
@@ -922,7 +923,9 @@ Export (notations) Lattice.
   :: (fun (p : constr) (q : constr) => constr:(Lattice.Law.order.strict.right.absorption $p $q))
   :: known ().
 
-(* Over a partial order, [meet] and [join] are associative, commutative and idempotent. *)
+(* Over a partial order, [meet] and [join] are associative, commutative and idempotent,
+ * and each absorbs the other.
+ *)
 Section Operations.
 
 Context
@@ -974,5 +977,15 @@ Context
   {| Idempotent.idempotence :=
       fun (a : A) .
         Lattice.Law.equivalence.antisymmetry (join a a) a (Lattice.Law.joining.idempotence a) |}.
+
+#[export] Instance Lattice_meet_join_absorptive
+  : Absorptive meet join :=
+  {| Absorptive.absorptivity :=
+      fun (a : A) (b : A) .
+        conjoin
+          (Lattice.Law.equivalence.antisymmetry (meet a (join a b)) a
+             (Lattice.Law.meeting.absorption a b)),
+          (Lattice.Law.equivalence.antisymmetry (join a (meet a b)) a
+             (Lattice.Law.joining.absorption a b)) |}.
 
 End Operations.
