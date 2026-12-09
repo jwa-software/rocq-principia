@@ -101,6 +101,7 @@ Extraction "Principia.ml"
   Principia.Types.Collection.Tree.Bst.Tree
   Principia.Types.Collection.Tree.Avl.Tree
   Principia.Types.Collection.Tree.Heap.Tree
+  Principia.Types.Collection.Menge.Menge
   Principia.Types.Collection.Menge.Ordered.Menge
   Principia.Types.Collection.Map.Sorted.Map
   Principia.Types.Collection.Map.Sorted.Annotated.Map

@@ -490,6 +490,40 @@ Example types_collection_all_delivers_tree_bst_order_sortedness
         Tree.Bst.Ordered lt t -> List.Sorted (\less_than) (Tree.Binary.convert.into.list t)
   := @Tree.Bst.Law.order.sortedness.
 
+Example types_collection_all_computes_list_tests
+  : List.test.any (fun (n : Nat0) . (n == 2%n0)) (1%n0 :: 2%n0 :: [])%list = true
+    /\ List.test.all (fun (n : Nat0) . (n == 2%n0)) (1%n0 :: 2%n0 :: [])%list = false
+    /\ List.test.distinct (1%n0 :: 2%n0 :: [])%list = true
+    /\ List.test.distinct (1%n0 :: 2%n0 :: 1%n0 :: [])%list = false
+    /\ List.distinct.insert 2%n0 (1%n0 :: 2%n0 :: [])%list = (1%n0 :: 2%n0 :: [])%list
+    /\ List.distinct.insert 3%n0 (1%n0 :: 2%n0 :: [])%list = (3%n0 :: 1%n0 :: 2%n0 :: [])%list
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _)
+      \conj (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_collection_all_delivers_list_filtering_any_monotonicity
+  : forall (A : Type) (p : A -> Bool) (q : A -> Bool) (l : List A),
+      List.test.any q (List.filter p l) = true -> List.test.any q l = true
+  := @List.Law.filtering.any.monotonicity.
+
+Example types_collection_all_delivers_list_distinct_laws
+  : forall (A : Type) (R : A -> A -> Prop) (D : Setoid.Decidable R) (a : A) (b : A) (c : A)
+      (p : A -> Bool) (l : List A),
+      (R b c -> List.test.any (fun (x : A) . b == x) l = List.test.any (fun (x : A) . c == x) l)
+      /\ (List.test.any (fun (x : A) . b == x) (List.distinct.insert a l) = true
+          <-> R b a \/ List.test.any (fun (x : A) . b == x) l = true)
+      /\ (List.test.distinct l = true -> List.test.distinct (List.distinct.insert a l) = true)
+      /\ (List.test.distinct l = true -> List.test.distinct (List.filter p l) = true)
+      /\ ((forall (x : A) (y : A), R x y -> p x = p y) ->
+          List.test.any (fun (x : A) . b == x) (List.filter p l) = true
+          <-> List.test.any (fun (x : A) . b == x) l = true /\ p b = true)
+  := fun (A : Type) (R : A -> A -> Prop) (D : Setoid.Decidable R) (a : A) (b : A) (c : A)
+      (p : A -> Bool) (l : List A) .
+      (List.Law.distinct.membership.respect b c l)
+      \conj (List.Law.distinct.insertion.membership a b l)
+      \conj (List.Law.distinct.insertion.distinctness a l)
+      \conj (List.Law.distinct.filtering.distinctness p l)
+      \conj (List.Law.distinct.filtering.membership p b l).
+
 Example types_collection_all_delivers_list_sortedness_concatenation
   : forall (A : Type) (le : A -> A -> Bool),
       (forall (a : A) (b : A) (c : A), le a b = true -> le b c = true -> le a c = true) ->
@@ -2108,6 +2142,91 @@ Example types_collection_all_computes_menge_ordered_instances
     /\ Hash.digest Hasher.Polynomial s
        = Hash.digest Hasher.Polynomial (Menge.Ordered.convert.into.tree s)
   := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_collection_all_computes_menge_operations
+  : let s : Menge Nat0 := { 3%n0, 1%n0, 2%n0, 3%n0 }%menge in
+    let t : Menge Nat0 := { 2%n0, 4%n0 }%menge in
+    Sized.cardinality s = 3%nat0_fast_decimal
+    /\ (s == { 1%n0, 2%n0, 3%n0 }%menge) = true
+    /\ ((s ++ t)%menge == { 1%n0, 2%n0, 3%n0, 4%n0 }%menge) = true
+    /\ ((s \union t)%menge == (s ++ t)%menge) = true
+    /\ ((s ** t)%menge == { 2%n0 }%menge) = true
+    /\ ((s -- t)%menge == { 1%n0, 3%n0 }%menge) = true
+    /\ Menge.test.member 4%n0 s = false
+    /\ Menge.test.member 1%n0 (Menge.remove 1%n0 s) = false
+    /\ (s == t) = false
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _)
+      \conj (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _)
+      \conj (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_collection_all_computes_menge_of_menge
+  : let s : Menge Nat0 := { 1%n0, 2%n0 }%menge in
+    Sized.cardinality ({ s, { 2%n0, 1%n0 }%menge }%menge : Menge (Menge Nat0)) = 1%nat0_fast_decimal
+  := Identity.reflexivity _.
+
+Example types_collection_all_delivers_menge_membership_reflection
+  : 2%n0 \in ({ 1%n0, 2%n0 }%menge : Menge Nat0).
+Proof.
+  simpl Container.Contains, Menge_container in |- *.
+  per reflexionem.
+Qed.
+
+Example types_collection_all_delivers_menge_inclusion_reflection
+  : Menge.Included ({ 2%n0 }%menge : Menge Nat0) { 1%n0, 2%n0 }%menge.
+Proof.
+  per reflexionem.
+Qed.
+
+Example types_collection_all_delivers_menge_membership_respect
+  : forall (A : Type) (R : A -> A -> Prop) (D : Setoid.Decidable R) (a : A) (b : A) (s : Menge A),
+      R a b -> Menge.test.member a s = Menge.test.member b s
+  := @Menge.Law.membership.respect.
+
+Example types_collection_all_delivers_menge_insertion_membership
+  : forall (A : Type) (R : A -> A -> Prop) (D : Setoid.Decidable R) (a : A) (b : A) (s : Menge A),
+      Menge.test.member b (Menge.insert a s) = true <-> R b a \/ Menge.test.member b s = true
+  := @Menge.Law.insertion.membership.
+
+Example types_collection_all_delivers_menge_removal_membership
+  : forall (A : Type) (R : A -> A -> Prop) (D : Setoid.Decidable R) (a : A) (b : A) (s : Menge A),
+      Menge.test.member b (Menge.remove a s) = true <-> Menge.test.member b s = true /\ ~ (R b a)
+  := @Menge.Law.removal.membership.
+
+Example types_collection_all_delivers_menge_filtering_membership
+  : forall (A : Type) (R : A -> A -> Prop) (D : Setoid.Decidable R) (p : A -> Bool) (b : A) (s : Menge A),
+      (forall (x : A) (y : A), R x y -> p x = p y) ->
+      Menge.test.member b (Menge.filter p s) = true <-> Menge.test.member b s = true /\ p b = true
+  := @Menge.Law.filtering.membership.
+
+Example types_collection_all_delivers_menge_union_membership
+  : forall (A : Type) (R : A -> A -> Prop) (D : Setoid.Decidable R) (b : A) (s : Menge A) (t : Menge A),
+      Menge.test.member b (Menge.union s t) = true
+      <-> Menge.test.member b s = true \/ Menge.test.member b t = true
+  := @Menge.Law.union.membership.
+
+Example types_collection_all_delivers_menge_intersection_membership
+  : forall (A : Type) (R : A -> A -> Prop) (D : Setoid.Decidable R) (b : A) (s : Menge A) (t : Menge A),
+      Menge.test.member b (Menge.intersection s t) = true
+      <-> Menge.test.member b s = true /\ Menge.test.member b t = true
+  := @Menge.Law.intersection.membership.
+
+Example types_collection_all_delivers_menge_difference_membership
+  : forall (A : Type) (R : A -> A -> Prop) (D : Setoid.Decidable R) (b : A) (s : Menge A) (t : Menge A),
+      Menge.test.member b (Menge.difference s t) = true
+      <-> Menge.test.member b s = true /\ Menge.test.member b t = false
+  := @Menge.Law.difference.membership.
+
+Example types_collection_all_delivers_menge_equality_reflection
+  : forall (s : Menge Nat0) (t : Menge Nat0), (s == t) = true <-> Menge.Equivalent s t
+  := Menge.Law.equality.reflection.
+
+Example types_collection_all_delivers_menge_lattice_order
+  : forall (s : Menge Nat0) (t : Menge Nat0), (s [= t)%lattice = Menge.Included s t
+  := fun (s : Menge Nat0) (t : Menge Nat0) . Identity.reflexivity (Menge.Included s t).
+
+Example types_collection_all_delivers_menge_iteration_specification
+  : forall (s : Menge Nat0), List.convert.from.iterator (Iterable.seed s) = Menge.convert.into.list s
+  := Menge.Law.iteration.specification.
 
 Example types_collection_all_computes_menge_ordered_lookups
   : Menge.Ordered.minimum

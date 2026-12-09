@@ -1,0 +1,859 @@
+(* SPDX-FileCopyrightText: Junzhe Wang <research@junzhewang.de>
+ * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+ *)
+
+From Principia Require Import Core.All.
+From Principia Require Import Relation.Lattice.
+From Principia Require Import Relation.Symmetric.
+From Principia Require Import Tactic.EX_FALSO_QUODLIBET.
+From Principia Require Import Types.Base.Bool.
+From Principia Require Import Types.Collection.List.
+From Principia Require Import Types.Former.Assert.
+From Principia Require Import Types.Typeclass.Container.
+From Principia Require Import Types.Typeclass.Iterable.
+From Principia Require Import Types.Typeclass.Iterator.
+From Principia Require Import Types.Typeclass.Setoid.
+From Principia Require Import Types.Typeclass.Sized.
+
+Local Unset Elimination Schemes.
+
+(* [Menge] is the word Georg Cantor used for a set; [Set] is a keyword of
+ * Rocq and names no module.
+ *)
+Module Menge. (* Menge *)
+
+(* A set of elements in no order: a list of which no two elements are related by the
+ * equivalence that [==] decides.
+ *)
+(* Menge.T *)
+Inductive T (A : Type) {R : A -> A -> Prop} {D : Setoid.Decidable R} : Type :=
+  | introduction : forall (l : List A), Assert (List.test.distinct l) -> T A.
+
+Arguments introduction {A} {R} {D} l p.
+
+Abbreviation Menge := T.
+
+Bind Scope principia_menge_scope with Menge.T.
+
+Local Open Scope principia_list_scope.
+
+(* The set with no element. *)
+(* Menge.empty *)
+(* [forall {A : Type} {R : A -> A -> Prop}, Setoid.Decidable R -> Menge A] *)
+Definition empty := fun {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} .
+  @Menge.introduction A R D [] I.
+
+(* The empty set. *)
+Notation "{}" := Menge.empty
+  : principia_menge_scope.
+
+(* [s] with [a] added; a set that holds an element related to [a] is left as it is. *)
+(* Menge.insert *)
+(* [forall {A : Type} {R : A -> A -> Prop}, Setoid.Decidable R -> A -> Menge A -> Menge A] *)
+Definition insert
+  := fun {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (a : A) (s : T A) .
+  match s with
+  | Menge.introduction l p =>
+      Menge.introduction (List.distinct.insert a l)
+        (Biconditional.Law.backward.elimination
+          (Assert.Law.specification _)
+          (List.Law.distinct.insertion.distinctness a l
+            (Biconditional.Law.forward.elimination (Assert.Law.specification _) p)))
+  end.
+
+(* The elements of [s] that pass [p]. *)
+(* Menge.filter *)
+(* [forall {A : Type} {R : A -> A -> Prop},
+ *    Setoid.Decidable R -> (A -> Bool) -> Menge A -> Menge A]
+ *)
+Definition filter
+  := fun {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (p : A -> Bool) (s : T A) .
+  match s with
+  | Menge.introduction l q =>
+      Menge.introduction (List.filter p l)
+        (Biconditional.Law.backward.elimination
+          (Assert.Law.specification _)
+          (List.Law.distinct.filtering.distinctness p l
+            (Biconditional.Law.forward.elimination (Assert.Law.specification _) q)))
+  end.
+
+(* [s] without the elements related to [a]. *)
+(* Menge.remove *)
+(* [forall {A : Type} {R : A -> A -> Prop}, Setoid.Decidable R -> A -> Menge A -> Menge A] *)
+Definition remove
+  := fun {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (a : A) (s : T A) .
+  filter (fun (b : A) . a =/= b) s.
+
+Module convert. (* Menge.convert *)
+
+Module into. (* Menge.convert.into *)
+
+(* The elements, in the order the list inside holds them. *)
+(* Menge.convert.into.list *)
+(* [forall {A : Type} {R : A -> A -> Prop}, Setoid.Decidable R -> Menge A -> List A] *)
+Definition list
+  := fun {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A) .
+  match s with
+  | Menge.introduction l _ => l
+  end.
+
+End into. (* Menge.convert.into *)
+
+Module from. (* Menge.convert.from *)
+
+(* The set of the elements of [l], which may hold related elements. *)
+(* Menge.convert.from.list *)
+(* [forall {A : Type} {R : A -> A -> Prop}, Setoid.Decidable R -> List A -> Menge A] *)
+Definition list
+  := fun {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (l : List A) .
+  List.fold.left (fun (s : T A) (a : A) . insert a s) empty l.
+
+End from. (* Menge.convert.from *)
+
+End convert. (* Menge.convert *)
+
+(* The set of the elements written, in any order and with repeats: [{ 3, 1, 3 }] is
+ * [{ 3, 1 }].
+ *)
+Notation "{ x , .. , y }" :=
+  (Menge.convert.from.list (List.Cons x .. (List.Cons y List.Nil) ..))
+  : principia_menge_scope.
+
+(* The number of elements. *)
+(* Menge.size *)
+(* [forall {A : Type} {R : A -> A -> Prop}, Setoid.Decidable R -> Menge A -> Nat0.Fast] *)
+Definition size
+  := fun {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A) .
+  List.length (convert.into.list s).
+
+(* [f] applied to the elements as the list inside holds them, the accumulator first, as
+ * [List.fold.left] takes it.
+ *)
+(* Menge.fold *)
+(* [forall {A : Type} {R : A -> A -> Prop},
+ *    Setoid.Decidable R -> forall {B : Type}, (B -> A -> B) -> B -> Menge A -> B]
+ *)
+Definition fold
+  := fun {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} {B : Type}
+      (f : B -> A -> B) (z : B) (s : T A) .
+  List.fold.left f z (convert.into.list s).
+
+Module test. (* Menge.test *)
+
+(* Whether [s] holds an element related to [a]. *)
+(* Menge.test.member *)
+(* [forall {A : Type} {R : A -> A -> Prop}, Setoid.Decidable R -> A -> Menge A -> Bool] *)
+Definition member
+  := fun {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (a : A) (s : T A) .
+  List.test.any (fun (b : A) . a == b) (convert.into.list s).
+
+(* Whether every element of [s] is in [t]. *)
+(* Menge.test.included *)
+(* [forall {A : Type} {R : A -> A -> Prop},
+ *    Setoid.Decidable R -> Menge A -> Menge A -> Bool]
+ *)
+Definition included
+  := fun {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A) (t : T A) .
+  List.test.all (fun (a : A) . test.member a t) (convert.into.list s).
+
+End test. (* Menge.test *)
+
+(* [s] holds an element related to [a], which [test.member] decides. *)
+(* Menge.Contains *)
+(* [forall {A : Type} {R : A -> A -> Prop}, Setoid.Decidable R -> A -> Menge A -> Prop] *)
+Definition Contains
+  := fun {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (a : A) (s : T A) .
+  test.member a s = true.
+
+(* The elements of [s] or of [t]. *)
+(* Menge.union *)
+(* [forall {A : Type} {R : A -> A -> Prop},
+ *    Setoid.Decidable R -> Menge A -> Menge A -> Menge A]
+ *)
+Definition union
+  := fun {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A) (t : T A) .
+  fold (fun (u : T A) (a : A) . insert a u) s t.
+
+Notation "s ++ t" := (Menge.union s t)
+  : principia_menge_scope.
+
+(* The same union under a word, read but never printed. *)
+Notation "s \union t" := (Menge.union s t)
+  (at level 60, right associativity, only parsing)
+  : principia_menge_scope.
+
+(* The elements of [s] that are in [t]. *)
+(* Menge.intersection *)
+(* [forall {A : Type} {R : A -> A -> Prop},
+ *    Setoid.Decidable R -> Menge A -> Menge A -> Menge A]
+ *)
+Definition intersection
+  := fun {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A) (t : T A) .
+  filter (fun (a : A) . test.member a t) s.
+
+Notation "s ** t" := (Menge.intersection s t)
+  (at level 40, left associativity)
+  : principia_menge_scope.
+
+(* The same intersection under a word, read but never printed. *)
+Notation "s \intersection t" := (Menge.intersection s t)
+  (at level 40, left associativity, only parsing)
+  : principia_menge_scope.
+
+(* The elements of [s] that are not in [t]. *)
+(* Menge.difference *)
+(* [forall {A : Type} {R : A -> A -> Prop},
+ *    Setoid.Decidable R -> Menge A -> Menge A -> Menge A]
+ *)
+Definition difference :=
+  fun {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A) (t : T A) .
+  filter (fun (a : A) . \not (test.member a t)) s.
+
+Notation "s -- t" := (Menge.difference s t)
+  (at level 50, left associativity)
+  : principia_menge_scope.
+
+(* The same difference under a word, read but never printed. *)
+Notation "s \difference t" := (Menge.difference s t)
+  (at level 50, left associativity, only parsing)
+  : principia_menge_scope.
+
+(* Every element of [s] is in [t]. *)
+(* Menge.Included *)
+(* [forall {A : Type} {R : A -> A -> Prop},
+ *    Setoid.Decidable R -> Menge A -> Menge A -> Prop]
+ *)
+Definition Included
+  := fun {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A) (t : T A) .
+  forall (a : A), test.member a s = true -> test.member a t = true.
+
+(* The same elements, whatever the order of the lists inside. *)
+(* Menge.Equivalent *)
+(* [forall {A : Type} {R : A -> A -> Prop},
+ *    Setoid.Decidable R -> Menge A -> Menge A -> Prop]
+ *)
+Definition Equivalent :=
+  fun {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A) (t : T A) .
+  forall (a : A), test.member a s = test.member a t.
+
+(* Whether [s] and [t] hold the same elements. *)
+(* Menge.equal_to *)
+(* [forall {A : Type} {R : A -> A -> Prop},
+ *    Setoid.Decidable R -> Menge A -> Menge A -> Bool]
+ *)
+Definition equal_to :=
+  fun {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A) (t : T A) .
+  test.included s t \and test.included t s.
+
+(* A set walks as the list inside. *)
+Instance Menge_iterable
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R}, Iterable (T A) A :=
+  fun (A : Type) (R : A -> A -> Prop) (D : Setoid.Decidable R) .
+    ({| Iterable.State := List A
+      ; Iterable.seed := fun (s : T A) . convert.into.list s
+      ; Iterable.iterator :=
+          {| Iterator.next := fun (l : List A) . List.pop l ; Iterator.wf := List.wf |} |}).
+
+Module Law. (* Menge.Law *)
+
+(* Menge.Law.emptiness *)
+Theorem emptiness
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (a : A),
+      test.member a empty = false.
+Proof.
+  intros A R D a.
+  quod idem est.
+Qed.
+
+Module membership. (* Menge.Law.membership *)
+
+(* Menge.Law.membership.reflection *)
+Theorem reflection
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (a : A) (s : T A),
+      test.member a s = true <-> Contains a s.
+Proof.
+  intros A R D a s.
+  simpl Contains in |- *.
+  divide et impera; ut supra.
+Qed.
+
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Menge.Law.membership.reflection) :: known ().
+
+(* Related values are in the same sets. *)
+(* Menge.Law.membership.respect *)
+Theorem respect
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (a : A) (b : A) (s : T A),
+      R a b -> test.member a s = test.member b s.
+Proof.
+  intros A R D a b s r.
+  ipso (List.Law.distinct.membership.respect &a &b (convert.into.list &s) &r).
+Qed.
+
+End membership. (* Menge.Law.membership *)
+
+Module insertion. (* Menge.Law.insertion *)
+
+(* Menge.Law.insertion.membership *)
+Theorem membership
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (a : A) (b : A) (s : T A),
+      test.member b (insert a s) = true <-> R b a \/ test.member b s = true.
+Proof.
+  intros A R D a b s.
+  match &s : T with | introduction l p end.
+  ipso (List.Law.distinct.insertion.membership &a &b &l).
+Qed.
+
+Module iteration. (* Menge.Law.insertion.iteration *)
+
+(* The elements of [k] inserted into [s0] from the left: a value is in the end exactly when
+ * it was in [s0] or is related to an element of [k].
+ *)
+(* Menge.Law.insertion.iteration.membership *)
+Theorem membership
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (a : A) (s0 : T A)
+      (k : List A),
+      test.member a (List.fold.left (fun (u : T A) (b : A) . insert b u) s0 k) = true
+      <-> test.member a s0 = true \/ List.test.any (fun (x : A) . a == x) k = true.
+Proof.
+  intros A R D a s0 k.
+  let ins := fun (u : T &A) (b : &A) . insert b u.
+  let &ins in |- *.
+  extro &s0.
+  match &k with
+  | Nil
+  | Cons b (k' by IH)
+  end per List.induction.
+  - intro s0.
+    divide et impera.
+    + intro c.
+      disj &c, _.
+    + intro d.
+      match &d with | c | f end.
+      * ipso &c.
+      * ex &f quodlibet.
+  - intro s0.
+    lemma step
+      : List.fold.left &ins &s0 (&b :: &k') = List.fold.left &ins (&ins &s0 &b) &k'.
+    {
+      quod idem est.
+    }
+    leibniz &step in |- *.
+    let proof i := &IH (&ins &s0 &b).
+    let proof m := insertion.membership &b &a &s0.
+    let proof o
+      := Bool.Law.OR.truth.specification
+          (&a == &b)
+          (List.test.any (fun (x : &A) . &a == x) &k').
+    let proof r := Setoid.Decidable.reflection &a &b.
+    divide et impera.
+    + intro c.
+      modus aequans &i, &c |- d.
+      match &d with | c1 | c2 end.
+      * modus aequans &m, &c1 |- e.
+        match &e with | e1 | e2 end.
+        -- ipso (_ \disj (modus aequans &o, ((modus aequans &r, &e1) \disj _))).
+        -- disj &e2, _.
+      * ipso (_ \disj (modus aequans &o, (_ \disj &c2))).
+    + intro d.
+      match &d with | c0 | d' end.
+      * modus aequans &m, (_ \disj &c0) |- c1.
+        ipso (modus aequans &i, (&c1 \disj _)).
+      * modus aequans &o, &d' |- e.
+        match &e with | eb | ck end.
+        --
+          modus aequans &m, ((modus aequans &r, &eb) \disj _) |- c1.
+          ipso (modus aequans &i, (&c1 \disj _)).
+        --
+          ipso (modus aequans &i, (_ \disj &ck)).
+Qed.
+
+End iteration. (* Menge.Law.insertion.iteration *)
+
+End insertion. (* Menge.Law.insertion *)
+
+Module filtering. (* Menge.Law.filtering *)
+
+(* Filtering by a test that gives related values the same answer keeps what passes it. *)
+(* Menge.Law.filtering.membership *)
+Theorem membership
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (p : A -> Bool) (b : A)
+      (s : T A),
+      (forall (x : A) (y : A), R x y -> p x = p y) ->
+      test.member b (filter p s) = true <-> test.member b s = true /\ p b = true.
+Proof.
+  intros A R D p b s respectful.
+  match &s : T with | introduction l q end.
+  ipso (List.Law.distinct.filtering.membership &p &b &l &respectful).
+Qed.
+
+End filtering. (* Menge.Law.filtering *)
+
+Module removal. (* Menge.Law.removal *)
+
+(* Menge.Law.removal.membership *)
+Theorem membership
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (a : A) (b : A) (s : T A),
+      test.member b (remove a s) = true <-> test.member b s = true /\ ~ (R b a).
+Proof.
+  intros A R D a b s.
+  lemma respectful : forall (x : &A) (y : &A), &R x y -> (&a =/= x) = (&a =/= y).
+  {
+    intros x y r.
+    simpl (_ =/= _) in |- *.
+    leibniz
+      (Setoid.Decidable.Law.equality.symmetry &a &x),
+      (Setoid.Decidable.Law.equality.symmetry &a &y) in |- *.
+    leibniz (Setoid.Decidable.Law.equality.respect &x &y &a &r) in |- *.
+    quod idem est.
+  }
+  let proof f := filtering.membership (fun (x : &A) . &a =/= x) &b &s &respectful.
+  let proof n := Setoid.Decidable.Law.inequality.reflection &a &b.
+  divide et impera.
+  - intro h.
+    modus aequans &f, &h |- both.
+    match &both with | c nab end.
+    let proof nr := modus aequans &n, &nab.
+    lemma nba : ~ (&R &b &a).
+    {
+      intro rba.
+      let proof falso := &nr (Symmetric.symmetry &b &a &rba).
+      ex &falso quodlibet.
+    }
+    ipso (&c \conj &nba).
+  - intro h.
+    match &h with | c nba end.
+    lemma nab : ~ (&R &a &b).
+    {
+      intro rab.
+      let proof falso := &nba (Symmetric.symmetry &a &b &rab).
+      ex &falso quodlibet.
+    }
+    ipso (modus aequans &f, (&c \conj (modus aequans &n, &nab))).
+Qed.
+
+End removal. (* Menge.Law.removal *)
+
+Module union. (* Menge.Law.union *)
+
+(* Menge.Law.union.membership *)
+Theorem membership
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (b : A) (s : T A) (t : T A),
+      test.member b (union s t) = true <-> test.member b s = true \/ test.member b t = true.
+Proof.
+  intros A R D b s t.
+  ipso (insertion.iteration.membership &b &s (convert.into.list &t)).
+Qed.
+
+(* Menge.Law.union.supremum *)
+Theorem supremum
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A) (t : T A)
+      (u : T A),
+      Included (union s t) u <-> (Included s u /\ Included t u).
+Proof.
+  intros A R D s t u.
+  simpl Included in |- *.
+  divide et impera.
+  - intro h.
+    divide et impera.
+    + intros a c.
+      ipso (&h &a (modus aequans (union.membership &a &s &t), (&c \disj _))).
+    + intros a c.
+      ipso (&h &a (modus aequans (union.membership &a &s &t), (_ \disj &c))).
+  - intro h.
+    match &h with | su tu end.
+    intros a c.
+    modus aequans (union.membership &a &s &t), &c |- d.
+    match &d with | cs | ct end.
+    + ipso (&su &a &cs).
+    + ipso (&tu &a &ct).
+Qed.
+
+End union. (* Menge.Law.union *)
+
+Module intersection. (* Menge.Law.intersection *)
+
+(* Menge.Law.intersection.membership *)
+Theorem membership
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (b : A) (s : T A) (t : T A),
+      test.member b (intersection s t) = true <-> test.member b s = true /\ test.member b t = true.
+Proof.
+  intros A R D b s t.
+  let proof respectful
+    := fun (x : &A) (y : &A) (r : &R x y) . membership.respect x y &t r.
+  ipso (filtering.membership (fun (a : &A) . test.member a &t) &b &s &respectful).
+Qed.
+
+(* Menge.Law.intersection.infimum *)
+Theorem infimum
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A) (t : T A)
+      (u : T A),
+      Included u (intersection s t) <-> (Included u s /\ Included u t).
+Proof.
+  intros A R D s t u.
+  simpl Included in |- *.
+  divide et impera.
+  - intro h.
+    divide et impera.
+    + intros a c.
+      modus aequans (intersection.membership &a &s &t), (&h &a &c) |- both.
+      match &both with | cs _ end.
+      ipso &cs.
+    + intros a c.
+      modus aequans (intersection.membership &a &s &t), (&h &a &c) |- both.
+      match &both with | _ ct end.
+      ipso &ct.
+  - intro h.
+    match &h with | us ut end.
+    intros a c.
+    ipso (modus aequans (intersection.membership &a &s &t), ((&us &a &c) \conj (&ut &a &c))).
+Qed.
+
+Module left. (* Menge.Law.intersection.left *)
+
+Module distributivity. (* Menge.Law.intersection.left.distributivity *)
+
+Module over. (* Menge.Law.intersection.left.distributivity.over *)
+
+(* Each side holds an element exactly when [s] holds it and [t] or [u] does. *)
+(* Menge.Law.intersection.left.distributivity.over.union *)
+Local Lemma union
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A) (t : T A)
+      (u : T A),
+      Included (intersection s (union t u)) (union (intersection s t) (intersection s u))
+      /\ Included (union (intersection s t) (intersection s u)) (intersection s (union t u)).
+Proof.
+  intros A R D s t u.
+  simpl Included in |- *.
+  divide et impera.
+  - intros a h.
+    modus aequans (intersection.membership &a &s (union &t &u)), &h |- both.
+    match &both with | cs ctu end.
+    modus aequans (union.membership &a &t &u), &ctu |- either.
+    match &either with | ct | cu end.
+    + ipso
+        (modus aequans (union.membership &a (intersection &s &t) (intersection &s &u)),
+          ((modus aequans (intersection.membership &a &s &t), (&cs \conj &ct)) \disj _)).
+    + ipso
+        (modus aequans (union.membership &a (intersection &s &t) (intersection &s &u)),
+          (_ \disj (modus aequans (intersection.membership &a &s &u), (&cs \conj &cu)))).
+  - intros a h.
+    modus aequans (union.membership &a (intersection &s &t) (intersection &s &u)), &h |- either.
+    match &either with | cst | csu end.
+    + modus aequans (intersection.membership &a &s &t), &cst |- both.
+      match &both with | cs ct end.
+      ipso
+        (modus aequans (intersection.membership &a &s (union &t &u)),
+          (&cs \conj (modus aequans (union.membership &a &t &u), (&ct \disj _)))).
+    + modus aequans (intersection.membership &a &s &u), &csu |- both.
+      match &both with | cs cu end.
+      ipso
+        (modus aequans (intersection.membership &a &s (union &t &u)),
+          (&cs \conj (modus aequans (union.membership &a &t &u), (_ \disj &cu)))).
+Qed.
+
+End over. (* Menge.Law.intersection.left.distributivity.over *)
+
+End distributivity. (* Menge.Law.intersection.left.distributivity *)
+
+End left. (* Menge.Law.intersection.left *)
+
+End intersection. (* Menge.Law.intersection *)
+
+Module difference. (* Menge.Law.difference *)
+
+(* Menge.Law.difference.membership *)
+Theorem membership
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (b : A) (s : T A) (t : T A),
+      test.member b (difference s t) = true <-> test.member b s = true /\ test.member b t = false.
+Proof.
+  intros A R D b s t.
+  let proof respectful
+    := fun (x : &A) (y : &A) (r : &R x y) . congru (\not), (membership.respect x y &t r).
+  let proof f := filtering.membership (fun (a : &A) . \not (test.member a &t)) &b &s &respectful.
+  let proof n := Bool.Law.NOT.truth.specification (test.member &b &t).
+  divide et impera.
+  - intro h.
+    modus aequans &f, &h |- both.
+    match &both with | c nb end.
+    ipso (&c \conj (modus aequans &n, &nb)).
+  - intro h.
+    match &h with | c nb end.
+    ipso (modus aequans &f, (&c \conj (modus aequans &n, &nb))).
+Qed.
+
+End difference. (* Menge.Law.difference *)
+
+Module inclusion. (* Menge.Law.inclusion *)
+
+(* The test over a list: every element of [l] is in [t] exactly when every value related
+ * to an element of [l] is.
+ *)
+(* Menge.Law.inclusion.listing *)
+Local Lemma listing
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (l : List A) (t : T A),
+      List.test.all (fun (a : A) . test.member a t) l = true
+      <-> (forall (a : A), List.test.any (fun (x : A) . a == x) l = true -> test.member a t = true).
+Proof.
+  intros A R D l t.
+  match &l with | Nil | Cons x (l' by IH) end per List.induction.
+  - divide et impera.
+    + intros h a c.
+      ex &c quodlibet.
+    + intro h.
+      quod idem est.
+  - let proof both
+      := Bool.Law.AND.truth.specification (test.member &x &t)
+          (List.test.all (fun (a : &A) . test.member a &t) &l').
+    divide et impera.
+    + intro h.
+      modus aequans &both, &h |- parts.
+      match &parts with | mx rest end.
+      let proof all := modus aequans &IH, &rest.
+      intros a c.
+      let proof o
+        := Bool.Law.OR.truth.specification (&a == &x) (List.test.any (fun (y : &A) . &a == y) &l').
+      modus aequans &o, &c |- d.
+      match &d with | ax | al end.
+      * let proof r := modus aequans (Setoid.Decidable.reflection &a &x), &ax.
+        leibniz (membership.respect &a &x &t &r) in |- *.
+        ipso &mx.
+      * ipso (&all &a &al).
+    + intro h.
+      lemma mx : test.member &x &t = true.
+      {
+        let proof o
+          := Bool.Law.OR.truth.specification (&x == &x)
+              (List.test.any (fun (y : &A) . &x == y) &l').
+        let proof c := modus aequans &o, ((Setoid.Decidable.Law.equality.reflexivity &x) \disj _).
+        ipso (&h &x &c).
+      }
+      lemma rest : List.test.all (fun (a : &A) . test.member a &t) &l' = true.
+      {
+        lemma below
+          : forall (a : &A),
+              List.test.any (fun (y : &A) . a == y) &l' = true -> test.member a &t = true.
+        {
+          intros a al.
+          let proof o
+            := Bool.Law.OR.truth.specification (&a == &x)
+                (List.test.any (fun (y : &A) . &a == y) &l').
+          let proof c := modus aequans &o, (_ \disj &al).
+          ipso (&h &a &c).
+        }
+        ipso (modus aequans &IH, &below).
+      }
+      ipso (modus aequans &both, (&mx \conj &rest)).
+Qed.
+
+(* Menge.Law.inclusion.reflection *)
+Theorem reflection
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A) (t : T A),
+      test.included s t = true <-> Included s t.
+Proof.
+  intros A R D s t.
+  ipso (inclusion.listing (convert.into.list &s) &t).
+Qed.
+
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Menge.Law.inclusion.reflection) :: known ().
+
+(* Menge.Law.inclusion.reflexivity *)
+Theorem reflexivity
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A),
+      Included s s.
+Proof.
+  intros A R D s.
+  simpl Included in |- *.
+  ut supra.
+Qed.
+
+(* Menge.Law.inclusion.transitivity *)
+Theorem transitivity
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A) (t : T A)
+      (u : T A),
+      Included s t -> Included t u -> Included s u.
+Proof.
+  intros A R D s t u st tu.
+  simpl Included in &st, &tu |- *.
+  intros a c.
+  ipso (&tu &a (&st &a &c)).
+Qed.
+
+(* Menge.Law.inclusion.bottom *)
+Theorem bottom
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A),
+      Included empty s.
+Proof.
+  intros A R D s.
+  simpl Included in |- *.
+  intros a c.
+  leibniz (emptiness &a) in &c.
+  ex &c quodlibet.
+Qed.
+
+End inclusion. (* Menge.Law.inclusion *)
+
+Module equivalence. (* Menge.Law.equivalence *)
+
+(* Menge.Law.equivalence.reflexivity *)
+Theorem reflexivity
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A),
+      Equivalent s s.
+Proof.
+  intros A R D s.
+  simpl Equivalent in |- *.
+  intro a.
+  quod idem est.
+Qed.
+
+(* Menge.Law.equivalence.symmetry *)
+Theorem symmetry
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A) (t : T A),
+      Equivalent s t -> Equivalent t s.
+Proof.
+  intros A R D s t e.
+  simpl Equivalent in &e |- *.
+  intro a.
+  ipso (symm (&e &a)).
+Qed.
+
+(* Menge.Law.equivalence.transitivity *)
+Theorem transitivity
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A) (t : T A)
+      (u : T A),
+      Equivalent s t -> Equivalent t u -> Equivalent s u.
+Proof.
+  intros A R D s t u st tu.
+  simpl Equivalent in &st, &tu |- *.
+  intro a.
+  ipso (trans (&st &a), (&tu &a)).
+Qed.
+
+End equivalence. (* Menge.Law.equivalence *)
+
+Module equality. (* Menge.Law.equality *)
+
+(* Menge.Law.equality.reflection *)
+Theorem reflection
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A) (t : T A),
+      equal_to s t = true <-> Equivalent s t.
+Proof.
+  intros A R D s t.
+  let proof both := Bool.Law.AND.truth.specification (test.included &s &t) (test.included &t &s).
+  let proof st := inclusion.reflection &s &t.
+  let proof ts := inclusion.reflection &t &s.
+  divide et impera.
+  - intro h.
+    modus aequans &both, &h |- parts.
+    match &parts with | i j end.
+    let proof sti := modus aequans &st, &i.
+    let proof tsi := modus aequans &ts, &j.
+    simpl Equivalent in |- *.
+    intro a.
+    ipso (Bool.Law.truth.extensionality _ _ ((&sti &a) \iff (&tsi &a))).
+  - intro e.
+    simpl Equivalent in &e.
+    lemma sti : Included &s &t.
+    {
+      simpl Included in |- *.
+      intros a c.
+      leibniz (&e &a) in &c.
+      ipso &c.
+    }
+    lemma tsi : Included &t &s.
+    {
+      simpl Included in |- *.
+      intros a c.
+      leibniz <- (&e &a) in &c.
+      ipso &c.
+    }
+    ipso (modus aequans &both, ((modus aequans &st, &sti) \conj (modus aequans &ts, &tsi))).
+Qed.
+
+End equality. (* Menge.Law.equality *)
+
+Module iteration. (* Menge.Law.iteration *)
+
+(* Menge.Law.iteration.specification *)
+Theorem specification
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A),
+      List.convert.from.iterator (Iterable.seed s) = convert.into.list s.
+Proof.
+  intros A R D s.
+  ipso (List.Law.conversion.iterator.identity (convert.into.list &s)).
+Qed.
+
+End iteration. (* Menge.Law.iteration *)
+
+End Law. (* Menge.Law *)
+
+End Menge. (* Menge *)
+
+Abbreviation Menge := Menge.T.
+
+Export (notations) Menge.
+
+Existing Instance Menge.Menge_iterable.
+
+Instance Menge_Equivalent_equivalence
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R},
+      Equivalence (@Menge.Equivalent A R D) :=
+  fun (A : Type) (R : A -> A -> Prop) (D : Setoid.Decidable R) .
+    ({| Equivalence.reflexivity :=
+          {| Reflexive.reflexivity := Menge.Law.equivalence.reflexivity |}
+      ; Equivalence.symmetry :=
+          {| Symmetric.symmetry := Menge.Law.equivalence.symmetry |}
+      ; Equivalence.transitivity :=
+          {| Transitive.transitivity := Menge.Law.equivalence.transitivity |} |}).
+
+(* Two sets are equivalent when they hold the same elements, which [==] decides. *)
+Instance Menge_Equivalent_setoid_decidable
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R},
+      Setoid.Decidable (@Menge.Equivalent A R D) :=
+  fun (A : Type) (R : A -> A -> Prop) (D : Setoid.Decidable R) .
+    ({| Setoid.Decidable.equal_to := @Menge.equal_to A R D
+      ; Setoid.Decidable.reflection := @Menge.Law.equality.reflection A R D |}).
+
+Instance Menge_container
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R}, Container (Menge A) A :=
+  fun (A : Type) (R : A -> A -> Prop) (D : Setoid.Decidable R) .
+    ({| Container.Contains := @Menge.Contains A R D |}).
+
+Instance Menge_sized
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R}, Sized (Menge A) :=
+  fun (A : Type) (R : A -> A -> Prop) (D : Setoid.Decidable R) .
+    ({| Sized.cardinality := @Menge.size A R D |}).
+
+(* Under [Included], [intersection] is the greatest lower bound and [union] the least upper
+ * bound.
+ *)
+#[export] Instance Menge_intersection_union_lattice
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R},
+      Lattice (@Menge.Included A R D) (@Menge.intersection A R D) (@Menge.union A R D) :=
+  fun (A : Type) (R : A -> A -> Prop) (D : Setoid.Decidable R) .
+    ({| Lattice.pre_order :=
+          {| Order.Pre.reflexivity :=
+              {| Reflexive.reflexivity := Menge.Law.inclusion.reflexivity |}
+          ; Order.Pre.transitivity :=
+              {| Transitive.transitivity := Menge.Law.inclusion.transitivity |} |}
+      ; Lattice.infimum := Menge.Law.intersection.infimum
+      ; Lattice.supremum := Menge.Law.union.supremum |}).
+
+(* The empty set is included in every set. *)
+#[export] Instance Menge_intersection_union_bounded_below_lattice
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R},
+      Lattice.Bounded.Below (@Menge.Included A R D) (@Menge.intersection A R D)
+        (@Menge.union A R D) Menge.empty :=
+  fun (A : Type) (R : A -> A -> Prop) (D : Setoid.Decidable R) .
+    ({| Lattice.Bounded.Below.lattice := Menge_intersection_union_lattice
+      ; Lattice.Bounded.Below.bottom := Menge.Law.inclusion.bottom |}).
+
+#[export] Instance Menge_intersection_union_distributive_lattice
+  : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R},
+      Lattice.Distributive (@Menge.Included A R D) (@Menge.intersection A R D)
+        (@Menge.union A R D) :=
+  fun (A : Type) (R : A -> A -> Prop) (D : Setoid.Decidable R) .
+    ({| Lattice.Distributive.lattice := Menge_intersection_union_lattice
+      ; Lattice.Distributive.distributivity :=
+          Menge.Law.intersection.left.distributivity.over.union |}).

@@ -44,6 +44,7 @@ From Principia Require Export Types.Collection.List.Plus.
 From Principia Require Export Types.Collection.Map.
 From Principia Require Export Types.Collection.Map.Sorted.
 From Principia Require Export Types.Collection.Map.Sorted.Annotated.
+From Principia Require Export Types.Collection.Menge.
 From Principia Require Export Types.Collection.Menge.Ordered.
 From Principia Require Export Types.Collection.Menge.Predicate.
 From Principia Require Export Types.Collection.Multiset.
