@@ -979,6 +979,44 @@ End Ordered. (* Ordered *)
 
 Abbreviation Ordered := Ordered.T.
 
+(* The operations of [Ordered] for every ordered type: [m <=> n] compares,
+ * [m \less_than n] and its three siblings answer a [Bool] where [<] and [<=]
+ * are propositions, and [\max l m n] and [\min l m n] take the greatest and
+ * the least of two or more values. Each operation by itself is in
+ * parentheses, [(<=>)], [(\less_than)], [(\max)], declared before its own form
+ * so that both are read and printed.
+ *)
+Notation "( <=> )" := Ordered.compare
+  : principia_type_scope.
+Notation "( \less_than )" := Ordered.less_than
+  : principia_type_scope.
+Notation "( \less_than_or_equal_to )" := Ordered.less_than_or_equal_to
+  : principia_type_scope.
+Notation "( \greater_than )" := Ordered.greater_than
+  : principia_type_scope.
+Notation "( \greater_than_or_equal_to )" := Ordered.greater_than_or_equal_to
+  : principia_type_scope.
+Notation "( \max )" := Ordered.max
+  : principia_type_scope.
+Notation "( \min )" := Ordered.min
+  : principia_type_scope.
+Notation "m <=> n" := (Ordered.compare m n)
+  : principia_type_scope.
+Notation "m \less_than n" := (Ordered.less_than m n)
+  : principia_type_scope.
+Notation "m \less_than_or_equal_to n" := (Ordered.less_than_or_equal_to m n)
+  : principia_type_scope.
+Notation "m \greater_than n" := (Ordered.greater_than m n)
+  : principia_type_scope.
+Notation "m \greater_than_or_equal_to n" := (Ordered.greater_than_or_equal_to m n)
+  : principia_type_scope.
+Notation "\max x .. y z" := (Ordered.max x .. (Ordered.max y z) ..)
+  (at level 10, x at level 9, y at level 9, z at level 9)
+  : principia_type_scope.
+Notation "\min x .. y z" := (Ordered.min x .. (Ordered.min y z) ..)
+  (at level 10, x at level 9, y at level 9, z at level 9)
+  : principia_type_scope.
+
 #[export] Existing Instance Ordered.Ordered_strict_partial_order.
 #[export] Existing Instance Ordered.Ordered_strict_total_order.
 

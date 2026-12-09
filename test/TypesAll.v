@@ -835,6 +835,27 @@ Example types_all_delivers_nat0_lattice_divisibility
         (Nat0.gcd a (Nat0.lcm a b)) a
         (Lattice.Law.meeting.absorption (L := Nat0.Law.lattice.divisibility) a b).
 
+Example types_all_computes_comparison_notations
+  : (3 == 3)%n0 = true /\ (2 =/= 3)%n0 = true /\ (2 <=> 3)%n0 = Comparison.Less
+    /\ (2 \less_than 3)%n0 = true /\ (3 \less_than_or_equal_to 3)%n0 = true
+    /\ (3 \greater_than 2)%n0 = true /\ (2 \greater_than_or_equal_to 3)%n0 = false
+    /\ (\max 4 9 2)%n0 = 9%n0 /\ (\min 4 9 2)%n0 = 2%n0 /\ (\max 1 5)%n0 = 5%n0
+    /\ (\max) 1%n0 5%n0 = 5%n0 /\ (\less_than) 1%n0 2%n0 = true /\ (==) 1%n0 1%n0 = true
+  := Identity.reflexivity _ \conj Identity.reflexivity _ \conj Identity.reflexivity _
+      \conj Identity.reflexivity _ \conj Identity.reflexivity _ \conj Identity.reflexivity _
+      \conj Identity.reflexivity _ \conj Identity.reflexivity _ \conj Identity.reflexivity _
+      \conj Identity.reflexivity _ \conj Identity.reflexivity _ \conj Identity.reflexivity _
+      \conj Identity.reflexivity _.
+
+Example types_all_delivers_comparable_inequality_reflection
+  : forall (a : Nat0) (b : Nat0), (a =/= b) = true <-> ~ (a = b)
+  := Comparable.Law.inequality.reflection.
+
+(* [<=>] is one token, and [<=] and the [=>] of a [match] are read as before. *)
+Example types_all_delivers_order_beside_compare
+  : forall (m : Nat0) (n : Nat0), (m <= n)%n0 -> (m <= n)%n0
+  := fun (m : Nat0) (n : Nat0) (h : (m <= n)%n0) . match h with | x => x end.
+
 Example types_all_delivers_ordered_min_max_distributive_lattice
   : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt),
       Lattice.Distributive (Closure.Reflexive lt) (@Ordered.min A E lt O) (@Ordered.max A E lt O)

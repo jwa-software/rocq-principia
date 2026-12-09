@@ -115,6 +115,7 @@ Definition asymmetry_of_strings
   - `Ordered.trichotomy`: `lt m n \/ m = n \/ lt n m`, so every two values compare.
 - **What an instance gives.** The `<=` of the type, which is `Closure.Reflexive lt`; the tests built once on `less_than` for every ordered type: `Ordered.less_than_or_equal_to`, `Ordered.greater_than`, `Ordered.greater_than_or_equal_to`, and `Ordered.compare`, which answers `Comparison.Less`, `Comparison.Equal` or `Comparison.Greater` from `Comparable.equal_to` and `less_than`; and the `Ordered.min` and the `Ordered.max` of two values.
 - **In a proof.** A computed answer becomes a proposition through the laws: `Ordered.reflection 3 5` states `Ordered.less_than 3 5 = true <-> 3 < 5`, and the left side holds by computation. `Ordered.Law.order.reflection` does the same for `less_than_or_equal_to` and `<=`.
+- **Written as operations.** For every ordered type, `m <=> n` is `Ordered.compare m n`; `m \less_than n`, `m \less_than_or_equal_to n`, `m \greater_than n` and `m \greater_than_or_equal_to n` are the four tests, words because `<` and `<=` are the propositions; and `\max l m n` and `\min l m n` take the greatest and the least of two or more values. Each operation by itself is in parentheses, `(<=>)`, `(\less_than)`, `(\max)`. Rocq prints them so, and outside `Ordered.v` they are written only so: `(2 <=> 3)%n0` is `Comparison.Less`, `(\max 4 9 2)%n0` is `9%n0`.
 - **What it does not say.** Anything of an order that is not total: `Nat0.Divides` has no `Ordered` instance, since `2` and `3` do not compare. And a type built from others is ordered only through theirs: a list is ordered where its elements are, and the sorted containers, such as `Menge.Sorted`, have no order.
 
 ---
@@ -124,10 +125,11 @@ Definition asymmetry_of_strings
 - **The problem.** Not every type has an order, yet almost every type can say whether two of its values are the same. `Ordered` cannot serve a type with no order, so the test of equality has an interface of its own.
 - **The class.** `Comparable A`, in `theories/Types/Typeclass/Comparable.v`, has two fields: `Comparable.equal_to`, a function `A -> A -> Bool`, and `Comparable.reflection`, `equal_to a b = true <-> a = b`.
 - **One function for every type.** `Comparable.equal_to a b` finds the instance from the type of `a` and `b`: `Comparable.equal_to true true` is `true`, and `Comparable.equal_to 3%n0 5%n0` is `false`.
+- **Written as operations.** `a == b` is `Comparable.equal_to a b` and `a =/= b` is `Comparable.not_equal_to a b`, its negation, with `Comparable.Law.inequality.reflection`, `a =/= b = true <-> ~ (a = b)`; `a = b` stays the proposition. By themselves they are `(==)` and `(=/=)`.
 - **An ordered type is comparable already**, by the instance `Ordered_comparable`. A type with no order, such as `Bool` or `Json`, supplies its own test.
 - **A container asks its elements.** `List.equal_to tester` takes the test of the elements, and a container is comparable where its elements are.
 - **What it does not say.** That equal means "the same to the reader". A sorted set is compared as its tree, so two sets of the same elements in trees of two shapes are two values; and a number literal is compared as it is written, so `007` and `7` differ as literals while the numbers they are read into are equal.
 
 ---
 
-*Last revision: 2026-12-08*
+*Last revision: 2026-12-09*

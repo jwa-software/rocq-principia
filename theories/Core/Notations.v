@@ -265,6 +265,23 @@ Reserved Notation "x > y"
   (at level 70, no associativity).
 Reserved Notation "x >= y"
   (at level 70, no associativity).
+(* The tests of [Comparable] and [Ordered], answering a [Bool] or a
+ * [Comparison], beside the propositions [=], [<] and [<=].
+ *)
+Reserved Notation "x == y"
+  (at level 70, no associativity).
+Reserved Notation "x =/= y"
+  (at level 70, no associativity).
+Reserved Notation "x <=> y"
+  (at level 70, no associativity).
+Reserved Notation "x \less_than y"
+  (at level 70, no associativity).
+Reserved Notation "x \less_than_or_equal_to y"
+  (at level 70, no associativity).
+Reserved Notation "x \greater_than y"
+  (at level 70, no associativity).
+Reserved Notation "x \greater_than_or_equal_to y"
+  (at level 70, no associativity).
 (* The ASCII spelling of the information order's square [<=]. *)
 Reserved Notation "x [= y"
   (at level 70, no associativity).
