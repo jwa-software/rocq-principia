@@ -1958,19 +1958,19 @@ Bind Scope principia_byte_scope with Byte.
 Instance Byte_and_monoid
   : Monoid Byte.and (Byte.flip Byte.Zero) :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := Byte.Law.conjunction.associativity |}
+      {| Semi.Group.associativity := {| Associative.associativity := Byte.Law.conjunction.associativity |} |}
    ; Monoid.identity := Byte.Law.conjunction.identity |}.
 
 Instance Byte_or_monoid
   : Monoid Byte.or Byte.Zero :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := Byte.Law.disjunction.associativity |}
+      {| Semi.Group.associativity := {| Associative.associativity := Byte.Law.disjunction.associativity |} |}
    ; Monoid.identity := Byte.Law.disjunction.identity |}.
 
 Instance Byte_xor_monoid
   : Monoid Byte.xor Byte.Zero :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := Byte.Law.sejunction.associativity |}
+      {| Semi.Group.associativity := {| Associative.associativity := Byte.Law.sejunction.associativity |} |}
    ; Monoid.identity := Byte.Law.sejunction.identity |}.
 
 Instance Byte_and_commutative

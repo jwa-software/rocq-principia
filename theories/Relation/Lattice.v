@@ -936,9 +936,10 @@ Context
 #[export] Instance Lattice_meet_semi_group
   : Semi.Group meet :=
   {| Semi.Group.associativity :=
-      fun (a : A) (b : A) (c : A) .
-        Lattice.Law.equivalence.antisymmetry (meet (meet a b) c) (meet a (meet b c))
-          (Lattice.Law.meeting.associativity a b c) |}.
+      {| Associative.associativity :=
+          fun (a : A) (b : A) (c : A) .
+            Lattice.Law.equivalence.antisymmetry (meet (meet a b) c) (meet a (meet b c))
+              (Lattice.Law.meeting.associativity a b c) |} |}.
 
 #[export] Instance Lattice_meet_commutative
   : Commutative meet :=
@@ -956,9 +957,10 @@ Context
 #[export] Instance Lattice_join_semi_group
   : Semi.Group join :=
   {| Semi.Group.associativity :=
-      fun (a : A) (b : A) (c : A) .
-        Lattice.Law.equivalence.antisymmetry (join (join a b) c) (join a (join b c))
-          (Lattice.Law.joining.associativity a b c) |}.
+      {| Associative.associativity :=
+          fun (a : A) (b : A) (c : A) .
+            Lattice.Law.equivalence.antisymmetry (join (join a b) c) (join a (join b c))
+              (Lattice.Law.joining.associativity a b c) |} |}.
 
 #[export] Instance Lattice_join_commutative
   : Commutative join :=

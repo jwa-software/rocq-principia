@@ -1317,7 +1317,7 @@ Instance Bin_Signed_ordered
 Instance Bin_Signed_add_monoid
   : Monoid Bin.Signed.add Bin.Signed.Zero :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := Bin.Signed.Law.addition.associativity |}
+      {| Semi.Group.associativity := {| Associative.associativity := Bin.Signed.Law.addition.associativity |} |}
    ; Monoid.identity := Bin.Signed.Law.addition.identity |}.
 
 Instance Bin_Signed_add_commutative : Commutative Bin.Signed.add :=
@@ -1339,7 +1339,7 @@ Instance Bin_Signed_add_abelian_group
 Instance Bin_Signed_mul_monoid
   : Monoid Bin.Signed.mul Nat.Fast.Unity :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := Bin.Signed.Law.multiplication.associativity |}
+      {| Semi.Group.associativity := {| Associative.associativity := Bin.Signed.Law.multiplication.associativity |} |}
    ; Monoid.identity := Bin.Signed.Law.multiplication.identity |}.
 
 Instance Bin_Signed_mul_commutative : Commutative Bin.Signed.mul :=

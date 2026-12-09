@@ -303,7 +303,7 @@ Example types_all_delivers_instances
   : forall (x : Nat) (y : Nat) (z : Nat) (w : Nat0),
       Nat.add (Nat.add x y) z = Nat.add x (Nat.add y z)
   := fun (x : Nat) (y : Nat) (z : Nat) (_ : Nat0) .
-      Semi.Group.associativity x y z.
+      Associative.associativity x y z.
 
 Example types_all_delivers_monoid
   : forall (w : Nat0),

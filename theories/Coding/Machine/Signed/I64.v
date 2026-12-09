@@ -298,13 +298,13 @@ Existing Instance I64.I64_ordered.
 Instance I64_add_monoid
   : Monoid I64.add I64.Zero :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := I64.Law.addition.associativity |}
+      {| Semi.Group.associativity := {| Associative.associativity := I64.Law.addition.associativity |} |}
    ; Monoid.identity := I64.Law.addition.identity |}.
 
 Instance I64_mul_monoid
   : Monoid I64.mul I64.One :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := I64.Law.multiplication.associativity |}
+      {| Semi.Group.associativity := {| Associative.associativity := I64.Law.multiplication.associativity |} |}
    ; Monoid.identity := I64.Law.multiplication.identity |}.
 
 Instance I64_add_commutative

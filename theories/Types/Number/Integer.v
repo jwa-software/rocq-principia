@@ -3536,7 +3536,7 @@ Existing Instance Integer.Integer_ordered.
 
 Instance Integer_add_monoid : Monoid Integer.add Integer.Zero :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := Integer.Law.addition.associativity |}
+      {| Semi.Group.associativity := {| Associative.associativity := Integer.Law.addition.associativity |} |}
    ; Monoid.identity := Integer.Law.addition.identity |}.
 
 Instance Integer_add_commutative : Commutative Integer.add :=
@@ -3544,7 +3544,7 @@ Instance Integer_add_commutative : Commutative Integer.add :=
 
 Instance Integer_mul_monoid : Monoid Integer.mul Nat.One :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := Integer.Law.multiplication.associativity |}
+      {| Semi.Group.associativity := {| Associative.associativity := Integer.Law.multiplication.associativity |} |}
    ; Monoid.identity := Integer.Law.multiplication.identity |}.
 
 Instance Integer_mul_commutative : Commutative Integer.mul :=

@@ -997,11 +997,11 @@ Context
 
 #[export] Instance Ordered_min_semigroup
   : Semi.Group Ordered.min :=
-  {| Semi.Group.associativity := Ordered.Law.minimum.associativity |}.
+  {| Semi.Group.associativity := {| Associative.associativity := Ordered.Law.minimum.associativity |} |}.
 
 #[export] Instance Ordered_max_semigroup
   : Semi.Group Ordered.max :=
-  {| Semi.Group.associativity := Ordered.Law.maximum.associativity |}.
+  {| Semi.Group.associativity := {| Associative.associativity := Ordered.Law.maximum.associativity |} |}.
 
 #[export] Instance Ordered_min_commutative
   : Commutative Ordered.min :=

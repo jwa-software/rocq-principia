@@ -1618,19 +1618,19 @@ Bind Scope principia_w128_scope with Word.W128.
 Instance W128_and_monoid
   : Monoid Word.W128.and (Word.W128.flip Word.W128.Zero) :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := Word.W128.Law.conjunction.associativity |}
+      {| Semi.Group.associativity := {| Associative.associativity := Word.W128.Law.conjunction.associativity |} |}
    ; Monoid.identity := Word.W128.Law.conjunction.identity |}.
 
 Instance W128_or_monoid
   : Monoid Word.W128.or Word.W128.Zero :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := Word.W128.Law.disjunction.associativity |}
+      {| Semi.Group.associativity := {| Associative.associativity := Word.W128.Law.disjunction.associativity |} |}
    ; Monoid.identity := Word.W128.Law.disjunction.identity |}.
 
 Instance W128_xor_monoid
   : Monoid Word.W128.xor Word.W128.Zero :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := Word.W128.Law.sejunction.associativity |}
+      {| Semi.Group.associativity := {| Associative.associativity := Word.W128.Law.sejunction.associativity |} |}
    ; Monoid.identity := Word.W128.Law.sejunction.identity |}.
 
 Instance W128_and_commutative

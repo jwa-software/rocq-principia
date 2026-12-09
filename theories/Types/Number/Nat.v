@@ -1485,7 +1485,7 @@ Existing Instance Nat.Nat_ordered.
 
 Instance Nat_add_semigroup
   : Semi.Group Nat.add :=
-  {| Semi.Group.associativity := Nat.Law.addition.associativity |}.
+  {| Semi.Group.associativity := {| Associative.associativity := Nat.Law.addition.associativity |} |}.
 
 Instance Nat_add_cancellative
   : Cancellative Nat.add :=
@@ -1498,7 +1498,7 @@ Instance Nat_mul_cancellative
 Instance Nat_mul_monoid
   : Monoid Nat.mul Nat.One :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := Nat.Law.multiplication.associativity |}
+      {| Semi.Group.associativity := {| Associative.associativity := Nat.Law.multiplication.associativity |} |}
    ; Monoid.identity := Nat.Law.multiplication.identity |}.
 
 Instance Nat_add_commutative
@@ -1511,12 +1511,12 @@ Instance Nat_mul_commutative
 
 Instance Nat_min_semigroup
   : Semi.Group Ordered.min :=
-  {| Semi.Group.associativity := Ordered.Law.minimum.associativity |}.
+  {| Semi.Group.associativity := {| Associative.associativity := Ordered.Law.minimum.associativity |} |}.
 
 Instance Nat_max_monoid
   : Monoid Ordered.max Nat.One :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := Ordered.Law.maximum.associativity |}
+      {| Semi.Group.associativity := {| Associative.associativity := Ordered.Law.maximum.associativity |} |}
    ; Monoid.identity := Nat.Law.maximum.identity |}.
 
 Instance Nat_min_commutative

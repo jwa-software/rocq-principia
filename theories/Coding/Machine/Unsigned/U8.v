@@ -242,13 +242,13 @@ Existing Instance U8.U8_ordered.
 Instance U8_add_monoid
   : Monoid U8.add U8.Zero :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := U8.Law.addition.associativity |}
+      {| Semi.Group.associativity := {| Associative.associativity := U8.Law.addition.associativity |} |}
    ; Monoid.identity := U8.Law.addition.identity |}.
 
 Instance U8_mul_monoid
   : Monoid U8.mul U8.One :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := U8.Law.multiplication.associativity |}
+      {| Semi.Group.associativity := {| Associative.associativity := U8.Law.multiplication.associativity |} |}
    ; Monoid.identity := U8.Law.multiplication.identity |}.
 
 Instance U8_add_commutative

@@ -819,7 +819,7 @@ Theorem concatenation
 Proof.
   intros l1 l2.
   let proof m : Monoid and Kleene3.true :=
-    {| Monoid.semigroup := {| Semi.Group.associativity := conjunction.associativity |}
+    {| Monoid.semigroup := {| Semi.Group.associativity := {| Associative.associativity := conjunction.associativity |} |}
      ; Monoid.identity  := conjunction.identity |}.
   ipso (List.Law.summation.concatenation (M := &m) (fun (v : Kleene3) . v) &l1 &l2).
 Qed.
@@ -943,7 +943,7 @@ Theorem concatenation
 Proof.
   intros l1 l2.
   let proof m : Monoid or Kleene3.false :=
-    {| Monoid.semigroup := {| Semi.Group.associativity := disjunction.associativity |}
+    {| Monoid.semigroup := {| Semi.Group.associativity := {| Associative.associativity := disjunction.associativity |} |}
      ; Monoid.identity  := disjunction.identity |}.
   ipso (List.Law.summation.concatenation (M := &m) (fun (v : Kleene3) . v) &l1 &l2).
 Qed.
@@ -1013,13 +1013,13 @@ Export (notations) Kleene3.Strong.
 Instance Kleene3_strong_and_monoid
   : Monoid Kleene3.Strong.and Kleene3.true :=
   {| Monoid.semigroup      :=
-      {| Semi.Group.associativity := Kleene3.Strong.Law.conjunction.associativity |}
+      {| Semi.Group.associativity := {| Associative.associativity := Kleene3.Strong.Law.conjunction.associativity |} |}
    ; Monoid.identity       := Kleene3.Strong.Law.conjunction.identity |}.
 
 Instance Kleene3_strong_or_monoid
   : Monoid Kleene3.Strong.or Kleene3.false :=
   {| Monoid.semigroup      :=
-      {| Semi.Group.associativity := Kleene3.Strong.Law.disjunction.associativity |}
+      {| Semi.Group.associativity := {| Associative.associativity := Kleene3.Strong.Law.disjunction.associativity |} |}
    ; Monoid.identity       := Kleene3.Strong.Law.disjunction.identity |}.
 
 Instance Kleene3_strong_and_commutative

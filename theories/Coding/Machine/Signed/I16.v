@@ -294,13 +294,13 @@ Existing Instance I16.I16_ordered.
 Instance I16_add_monoid
   : Monoid I16.add I16.Zero :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := I16.Law.addition.associativity |}
+      {| Semi.Group.associativity := {| Associative.associativity := I16.Law.addition.associativity |} |}
    ; Monoid.identity := I16.Law.addition.identity |}.
 
 Instance I16_mul_monoid
   : Monoid I16.mul I16.One :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := I16.Law.multiplication.associativity |}
+      {| Semi.Group.associativity := {| Associative.associativity := I16.Law.multiplication.associativity |} |}
    ; Monoid.identity := I16.Law.multiplication.identity |}.
 
 Instance I16_add_commutative

@@ -782,7 +782,7 @@ Export (notations) List.Plus.
 Instance List_Plus_concat_semigroup
   : forall {A : Type}, Semi.Group (@List.Plus.concat A) :=
   fun (A : Type) .
-    ({| Semi.Group.associativity := @List.Plus.Law.concatenation.associativity A |}).
+    ({| Semi.Group.associativity := {| Associative.associativity := @List.Plus.Law.concatenation.associativity A |} |}).
 
 Instance List_Plus_functor
   : Functor List.Plus :=

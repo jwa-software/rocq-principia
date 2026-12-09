@@ -125,7 +125,7 @@ Theorem agreement
 Proof.
   intros A op e M x y z l r.
   match (identity &y) with | _ i end.
-  leibniz <- &i, <- &r, <- (Semi.Group.associativity &y &x &z), &l in |- *.
+  leibniz <- &i, <- &r, <- (Associative.associativity &y &x &z), &l in |- *.
   match (identity &z) with | k _ end.
   ipso &k.
 Qed.

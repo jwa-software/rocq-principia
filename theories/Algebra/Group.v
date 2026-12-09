@@ -38,7 +38,7 @@ Proof.
   match (inverse &x) with | l _ end.
   match (Monoid.identity &y) with | i _ end.
   euclid &op (&inv &x) (&op &x &y)
-    = &op (&op (&inv &x) &x) &y   per Semi.Group.associativity (&inv &x) &x &y
+    = &op (&op (&inv &x) &x) &y   per Associative.associativity (&inv &x) &x &y
     = &op &e &y                   per &l
     = &y                          per &i.
 Qed.
@@ -53,7 +53,7 @@ Proof.
   match (inverse &x) with | _ r end.
   match (Monoid.identity &y) with | i _ end.
   euclid &op &x (&op (&inv &x) &y)
-    = &op (&op &x (&inv &x)) &y   per Semi.Group.associativity &x (&inv &x) &y
+    = &op (&op &x (&inv &x)) &y   per Associative.associativity &x (&inv &x) &y
     = &op &e &y                   per &r
     = &y                          per &i.
 Qed.
@@ -72,7 +72,7 @@ Proof.
   match (inverse &x) with | _ r end.
   match (Monoid.identity &y) with | _ i end.
   euclid &op (&op &y &x) (&inv &x)
-    = &op &y (&op &x (&inv &x))   per Semi.Group.associativity &y &x (&inv &x)
+    = &op &y (&op &x (&inv &x))   per Associative.associativity &y &x (&inv &x)
     = &op &y &e                   per &r
     = &y                          per &i.
 Qed.
@@ -87,7 +87,7 @@ Proof.
   match (inverse &x) with | l _ end.
   match (Monoid.identity &y) with | _ i end.
   euclid &op (&op &y (&inv &x)) &x
-    = &op &y (&op (&inv &x) &x)   per Semi.Group.associativity &y (&inv &x) &x
+    = &op &y (&op (&inv &x) &x)   per Associative.associativity &y (&inv &x) &x
     = &op &y &e                   per &l
     = &y                          per &i.
 Qed.

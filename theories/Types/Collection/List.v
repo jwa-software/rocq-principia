@@ -5724,7 +5724,7 @@ Proof.
   - intro a.
     simpl in |- *.
     leibniz (&IH (&plus &a (&g &x))) in |- *.
-    ipso (Semi.Group.associativity &a (&g &x) (summation &plus &zero &g &l')).
+    ipso (Associative.associativity &a (&g &x) (summation &plus &zero &g &l')).
 Qed.
 
 (* List.Law.summation.vanishing *)
@@ -5756,7 +5756,7 @@ Proof.
   - simpl in |- *.
     leibniz &IH in |- *.
     let proof facto
-      := Semi.Group.associativity
+      := Associative.associativity
           (&g &x) (summation &plus &zero &g &l') (summation &plus &zero &g &l2).
     ipso facto.
 Qed.
@@ -6079,7 +6079,7 @@ Instance List_concat_monoid
   : forall {A : Type}, Monoid (@List.concat A) List.Nil :=
   fun (A : Type) .
     ({| Monoid.semigroup :=
-          {| Semi.Group.associativity := @List.Law.concatenation.associativity A |}
+          {| Semi.Group.associativity := {| Associative.associativity := @List.Law.concatenation.associativity A |} |}
       ; Monoid.identity := @List.Law.concatenation.identity A |}).
 
 Instance List_functor

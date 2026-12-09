@@ -866,19 +866,19 @@ Bind Scope principia_w16_scope with Word.W16.
 Instance W16_and_monoid
   : Monoid Word.W16.and (Word.W16.flip Word.W16.Zero) :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := Word.W16.Law.conjunction.associativity |}
+      {| Semi.Group.associativity := {| Associative.associativity := Word.W16.Law.conjunction.associativity |} |}
    ; Monoid.identity := Word.W16.Law.conjunction.identity |}.
 
 Instance W16_or_monoid
   : Monoid Word.W16.or Word.W16.Zero :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := Word.W16.Law.disjunction.associativity |}
+      {| Semi.Group.associativity := {| Associative.associativity := Word.W16.Law.disjunction.associativity |} |}
    ; Monoid.identity := Word.W16.Law.disjunction.identity |}.
 
 Instance W16_xor_monoid
   : Monoid Word.W16.xor Word.W16.Zero :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := Word.W16.Law.sejunction.associativity |}
+      {| Semi.Group.associativity := {| Associative.associativity := Word.W16.Law.sejunction.associativity |} |}
    ; Monoid.identity := Word.W16.Law.sejunction.identity |}.
 
 Instance W16_and_commutative

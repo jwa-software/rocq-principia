@@ -69,7 +69,7 @@ Proof.
   intros A min S x y z.
   match &x with | a | end; match &y with | b | end; match &z with | c | end;
     simpl in |- *.
-  - leibniz (Semi.Group.associativity &a &b &c) in |- *.
+  - leibniz (Associative.associativity &a &b &c) in |- *.
     quod idem est.
   - quod idem est.
   - quod idem est.
@@ -144,7 +144,7 @@ Proof.
   intros A plus S x y z.
   match &x with | a | end; match &y with | b | end; match &z with | c | end;
     simpl in |- *.
-  - leibniz (Semi.Group.associativity &a &b &c) in |- *.
+  - leibniz (Associative.associativity &a &b &c) in |- *.
     quod idem est.
   - quod idem est.
   - quod idem est.
@@ -266,7 +266,7 @@ Instance Tropical_Semi_Ring_add_monoid
       Semi.Group min -> Monoid (Tropical.Semi.Ring.add min) Tropical.Semi.Ring.Infinity :=
   fun {A : Type} {min : A -> A -> A} (S : Semi.Group min) .
     ({| Monoid.semigroup :=
-          {| Semi.Group.associativity := Tropical.Semi.Ring.Law.addition.associativity |}
+          {| Semi.Group.associativity := {| Associative.associativity := Tropical.Semi.Ring.Law.addition.associativity |} |}
       ; Monoid.identity := Tropical.Semi.Ring.Law.addition.identity |}).
 
 Instance Tropical_Semi_Ring_add_commutative
@@ -294,7 +294,7 @@ Instance Tropical_Semi_Ring_mul_monoid
       Monoid plus zero -> Monoid (Tropical.Semi.Ring.mul plus) (Tropical.Semi.Ring.Finite zero) :=
   fun {A : Type} {plus : A -> A -> A} {zero : A} (M : Monoid plus zero) .
     ({| Monoid.semigroup :=
-          {| Semi.Group.associativity := Tropical.Semi.Ring.Law.multiplication.associativity |}
+          {| Semi.Group.associativity := {| Associative.associativity := Tropical.Semi.Ring.Law.multiplication.associativity |} |}
       ; Monoid.identity := Tropical.Semi.Ring.Law.multiplication.identity |}).
 
 (* Tropical_Semi_Ring_semiring *)

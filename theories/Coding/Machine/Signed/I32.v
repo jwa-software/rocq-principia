@@ -295,13 +295,13 @@ Existing Instance I32.I32_ordered.
 Instance I32_add_monoid
   : Monoid I32.add I32.Zero :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := I32.Law.addition.associativity |}
+      {| Semi.Group.associativity := {| Associative.associativity := I32.Law.addition.associativity |} |}
    ; Monoid.identity := I32.Law.addition.identity |}.
 
 Instance I32_mul_monoid
   : Monoid I32.mul I32.One :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := I32.Law.multiplication.associativity |}
+      {| Semi.Group.associativity := {| Associative.associativity := I32.Law.multiplication.associativity |} |}
    ; Monoid.identity := I32.Law.multiplication.identity |}.
 
 Instance I32_add_commutative

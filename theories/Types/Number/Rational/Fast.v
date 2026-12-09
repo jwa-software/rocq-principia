@@ -1179,7 +1179,7 @@ Instance Rational_Fast_ordered
 
 Instance Rational_Fast_add_monoid : Monoid Rational.Fast.add Rational.Fast.Zero :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := Rational.Fast.Law.addition.associativity |}
+      {| Semi.Group.associativity := {| Associative.associativity := Rational.Fast.Law.addition.associativity |} |}
    ; Monoid.identity := Rational.Fast.Law.addition.identity |}.
 
 Instance Rational_Fast_add_commutative : Commutative Rational.Fast.add :=
@@ -1187,7 +1187,7 @@ Instance Rational_Fast_add_commutative : Commutative Rational.Fast.add :=
 
 Instance Rational_Fast_mul_monoid : Monoid Rational.Fast.mul Rational.Fast.One :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := Rational.Fast.Law.multiplication.associativity |}
+      {| Semi.Group.associativity := {| Associative.associativity := Rational.Fast.Law.multiplication.associativity |} |}
    ; Monoid.identity := Rational.Fast.Law.multiplication.identity |}.
 
 Instance Rational_Fast_mul_commutative : Commutative Rational.Fast.mul :=

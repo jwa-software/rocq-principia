@@ -2498,7 +2498,7 @@ Instance Rational_ordered
 
 Instance Rational_add_monoid : Monoid Rational.add Rational.Zero :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := Rational.Law.addition.associativity |}
+      {| Semi.Group.associativity := {| Associative.associativity := Rational.Law.addition.associativity |} |}
    ; Monoid.identity := Rational.Law.addition.identity |}.
 
 Instance Rational_add_commutative : Commutative Rational.add :=
@@ -2506,7 +2506,7 @@ Instance Rational_add_commutative : Commutative Rational.add :=
 
 Instance Rational_mul_monoid : Monoid Rational.mul Rational.One :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := Rational.Law.multiplication.associativity |}
+      {| Semi.Group.associativity := {| Associative.associativity := Rational.Law.multiplication.associativity |} |}
    ; Monoid.identity := Rational.Law.multiplication.identity |}.
 
 Instance Rational_mul_commutative : Commutative Rational.mul :=

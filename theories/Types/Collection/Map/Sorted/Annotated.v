@@ -732,7 +732,7 @@ Proof.
                 (&g (\pi_1 &p) (\pi_2 &p)))
               acc).
       leibniz (&step acc (\pi_1 &p) (\pi_2 &p)) in &i.
-      ipso (Identity.transitivity &i (Semi.Group.associativity _ _ _)).
+      ipso (Identity.transitivity &i (Associative.associativity _ _ _)).
   }
   ipso (&general (Map.Sorted.convert.into.list &m) &init).
 Qed.
@@ -1830,7 +1830,7 @@ Proof.
         (sum.insertion (plus := &plus) &f (&h (\pi_1 &p))
           (&g (\pi_1 &p) (\pi_2 &p)) acc)
         in &i.
-      let proof facto := Identity.transitivity &i (Semi.Group.associativity (op := &plus) _ _ _).
+      let proof facto := Identity.transitivity &i (Associative.associativity (op := &plus) _ _ _).
       ipso facto.
   }
   ipso (&general (Map.Sorted.convert.into.list &m) &init).
@@ -1963,7 +1963,7 @@ Proof.
             (accumulate &plus &zero (&h (\pi_1 &p))
               (fun (_ : &K2) (b : &A) . &times (\pi_2 &p) b) &m2 acc).
       leibniz (&step (\pi_1 &p) (\pi_2 &p) acc) in &i.
-      let proof facto := Identity.transitivity &i (Semi.Group.associativity (op := &plus) _ _ _).
+      let proof facto := Identity.transitivity &i (Associative.associativity (op := &plus) _ _ _).
       ipso facto.
   }
   lemma whole
@@ -2049,7 +2049,7 @@ Proof.
         (sum.weighting (plus := &plus) &f (&h (\pi_1 &p))
           (fun (_ : &K2) (b : &A) . &times (\pi_2 &p) b) &m2 &acc)
         in &i.
-      let proof facto := Identity.transitivity &i (Semi.Group.associativity (op := &plus) _ _ _).
+      let proof facto := Identity.transitivity &i (Associative.associativity (op := &plus) _ _ _).
       ipso facto.
   }
   lemma whole
@@ -2668,7 +2668,7 @@ Proof.
         (accumulation.specification (plus := &plus) (&h (\pi_1 &p))
           (fun (_ : &K2) (b : &A) . &times (\pi_2 &p) b) &m2 acc &u)
         in &i.
-      let proof facto := Identity.transitivity &i (Semi.Group.associativity (op := &plus) _ _ _).
+      let proof facto := Identity.transitivity &i (Associative.associativity (op := &plus) _ _ _).
       ipso facto.
   }
   lemma lhs

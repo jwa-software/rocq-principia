@@ -4442,7 +4442,7 @@ Instance Nat0_Fast_less_than_well_founded
 Instance Nat0_Fast_add_monoid
   : Monoid Nat0.Fast.add Nat0.Fast.Zero := {|
     Monoid.semigroup :=
-      {| Semi.Group.associativity := Nat0.Fast.Law.addition.associativity |}
+      {| Semi.Group.associativity := {| Associative.associativity := Nat0.Fast.Law.addition.associativity |} |}
   ; Monoid.identity := Nat0.Fast.Law.addition.identity
   |}.
 
@@ -4454,7 +4454,7 @@ Instance Nat0_Fast_add_cancellative
 Instance Nat0_Fast_mul_monoid
   : Monoid Nat0.Fast.mul Nat.Fast.Unity := {|
     Monoid.semigroup := {|
-      Semi.Group.associativity := Nat0.Fast.Law.multiplication.associativity |}
+      Semi.Group.associativity := {| Associative.associativity := Nat0.Fast.Law.multiplication.associativity |} |}
   ; Monoid.identity := Nat0.Fast.Law.multiplication.identity |}.
 
 Instance Nat0_Fast_add_commutative
@@ -4474,12 +4474,12 @@ Instance Nat0_Fast_mul_commutative
 
 Instance Nat0_Fast_min_semigroup
   : Semi.Group Ordered.min :=
-  {| Semi.Group.associativity := Ordered.Law.minimum.associativity |}.
+  {| Semi.Group.associativity := {| Associative.associativity := Ordered.Law.minimum.associativity |} |}.
 
 Instance Nat0_Fast_max_monoid
   : Monoid Ordered.max Nat0.Fast.Zero :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := Ordered.Law.maximum.associativity |}
+      {| Semi.Group.associativity := {| Associative.associativity := Ordered.Law.maximum.associativity |} |}
    ; Monoid.identity := Nat0.Fast.Law.maximum.identity |}.
 
 Instance Nat0_Fast_min_commutative
@@ -4516,18 +4516,18 @@ Instance Nat0_Fast_integral_semiring
  *)
 Instance Nat0_Fast_and_semigroup
   : Semi.Group Nat0.Fast.and :=
-  {| Semi.Group.associativity := Nat0.Fast.Law.conjunction.associativity |}.
+  {| Semi.Group.associativity := {| Associative.associativity := Nat0.Fast.Law.conjunction.associativity |} |}.
 
 Instance Nat0_Fast_or_monoid
   : Monoid Nat0.Fast.or Nat0.Fast.Zero :=
   {| Monoid.semigroup      :=
-      {| Semi.Group.associativity := Nat0.Fast.Law.disjunction.associativity |}
+      {| Semi.Group.associativity := {| Associative.associativity := Nat0.Fast.Law.disjunction.associativity |} |}
    ; Monoid.identity       := Nat0.Fast.Law.disjunction.identity |}.
 
 Instance Nat0_Fast_xor_monoid
   : Monoid Nat0.Fast.xor Nat0.Fast.Zero :=
   {| Monoid.semigroup      :=
-      {| Semi.Group.associativity := Nat0.Fast.Law.sejunction.associativity |}
+      {| Semi.Group.associativity := {| Associative.associativity := Nat0.Fast.Law.sejunction.associativity |} |}
    ; Monoid.identity       := Nat0.Fast.Law.sejunction.identity |}.
 
 Instance Nat0_Fast_and_commutative

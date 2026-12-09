@@ -243,13 +243,13 @@ Existing Instance U64.U64_ordered.
 Instance U64_add_monoid
   : Monoid U64.add U64.Zero :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := U64.Law.addition.associativity |}
+      {| Semi.Group.associativity := {| Associative.associativity := U64.Law.addition.associativity |} |}
    ; Monoid.identity := U64.Law.addition.identity |}.
 
 Instance U64_mul_monoid
   : Monoid U64.mul U64.One :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := U64.Law.multiplication.associativity |}
+      {| Semi.Group.associativity := {| Associative.associativity := U64.Law.multiplication.associativity |} |}
    ; Monoid.identity := U64.Law.multiplication.identity |}.
 
 Instance U64_add_commutative

@@ -976,19 +976,19 @@ Bind Scope principia_w32_scope with Word.W32.
 Instance W32_and_monoid
   : Monoid Word.W32.and (Word.W32.flip Word.W32.Zero) :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := Word.W32.Law.conjunction.associativity |}
+      {| Semi.Group.associativity := {| Associative.associativity := Word.W32.Law.conjunction.associativity |} |}
    ; Monoid.identity := Word.W32.Law.conjunction.identity |}.
 
 Instance W32_or_monoid
   : Monoid Word.W32.or Word.W32.Zero :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := Word.W32.Law.disjunction.associativity |}
+      {| Semi.Group.associativity := {| Associative.associativity := Word.W32.Law.disjunction.associativity |} |}
    ; Monoid.identity := Word.W32.Law.disjunction.identity |}.
 
 Instance W32_xor_monoid
   : Monoid Word.W32.xor Word.W32.Zero :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := Word.W32.Law.sejunction.associativity |}
+      {| Semi.Group.associativity := {| Associative.associativity := Word.W32.Law.sejunction.associativity |} |}
    ; Monoid.identity := Word.W32.Law.sejunction.identity |}.
 
 Instance W32_and_commutative
