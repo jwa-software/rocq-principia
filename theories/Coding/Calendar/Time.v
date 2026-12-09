@@ -14,6 +14,8 @@ From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Hash.
+From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
@@ -185,6 +187,18 @@ Definition midnight : Time := Time.introduction 0%nat0_fast I.
 (* [Time -> Time -> Bool] *)
 Definition equal_to := fun (x1 : Time) (x2 : Time) .
   Comparable.equal_to (convert.into.nanoseconds x1) (convert.into.nanoseconds x2).
+
+Module hash. (* Time.hash *)
+
+(* [x] read into a hasher as its nanoseconds since midnight, by
+ * [Nat0.Fast.hash.absorb].
+ *)
+(* Time.hash.absorb *)
+(* [forall {S : Type} {Code : Type}, Hasher S Code -> Time -> S -> S] *)
+Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (x : Time) (s : S) .
+  Nat0.Fast.hash.absorb (convert.into.nanoseconds x) s.
+
+End hash. (* Time.hash *)
 
 (* The order of time within the day. *)
 (* Time.less_than *)
@@ -677,6 +691,10 @@ Instance Time_comparable
   {| Comparable.equal_to   := equal_to
    ; Comparable.reflection := Time.Law.equality.reflection |}.
 
+Instance Time_hash
+  : Hash Time :=
+  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
+
 Instance Time_ordered
   : Ordered LessThan :=
   {| Ordered.less_than     := less_than
@@ -734,6 +752,18 @@ Definition make := fun (d : Bin.Signed) (t : Time) .
 (* [Unix -> Unix -> Bool] *)
 Definition equal_to := fun (u1 : Unix) (u2 : Unix) .
   Comparable.equal_to (convert.into.nanoseconds u1) (convert.into.nanoseconds u2).
+
+Module hash. (* Time.Unix.hash *)
+
+(* [u] read into a hasher as its nanoseconds since the epoch, by
+ * [Bin.Signed.hash.absorb].
+ *)
+(* Time.Unix.hash.absorb *)
+(* [forall {S : Type} {Code : Type}, Hasher S Code -> Unix -> S -> S] *)
+Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (u : Unix) (s : S) .
+  Bin.Signed.hash.absorb (convert.into.nanoseconds u) s.
+
+End hash. (* Time.Unix.hash *)
 
 (* Time.Unix.less_than *)
 (* [Unix -> Unix -> Bool] *)
@@ -957,6 +987,10 @@ Instance Time_Unix_comparable
   {| Comparable.equal_to   := equal_to
    ; Comparable.reflection := Time.Unix.Law.equality.reflection |}.
 
+Instance Time_Unix_hash
+  : Hash Unix :=
+  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
+
 Instance Time_Unix_ordered
   : Ordered LessThan :=
   {| Ordered.less_than     := less_than
@@ -977,6 +1011,8 @@ Export (notations) Time.
 Export (notations) Time.Unix.
 
 Existing Instance Time.Time_comparable.
+Existing Instance Time.Time_hash.
 Existing Instance Time.Time_ordered.
 Existing Instance Time.Unix.Time_Unix_comparable.
+Existing Instance Time.Unix.Time_Unix_hash.
 Existing Instance Time.Unix.Time_Unix_ordered.

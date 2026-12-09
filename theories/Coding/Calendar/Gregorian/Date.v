@@ -17,6 +17,8 @@ From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Hash.
+From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
@@ -439,6 +441,18 @@ Definition equal_to := fun (x1 : Date) (x2 : Date) .
   Comparable.equal_to
     ((year x1) \product ((month x1) \product (day x1)))
     ((year x2) \product ((month x2) \product (day x2))).
+
+Module hash. (* Date.hash *)
+
+(* [x] read into a hasher as [equal_to] compares it: its year, its month,
+ * then its day.
+ *)
+(* Date.hash.absorb *)
+(* [forall {S : Type} {Code : Type}, Hasher S Code -> Date -> S -> S] *)
+Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (x : Date) (s : S) .
+  Nat.Fast.hash.absorb (day x) (Month.hash.absorb (month x) (Nat.Fast.hash.absorb (year x) s)).
+
+End hash. (* Date.hash *)
 
 (* The order of time: by year, then by month, then by day. *)
 (* Date.less_than *)
@@ -4638,6 +4652,10 @@ Instance Date_comparable
   {| Comparable.equal_to   := equal_to
    ; Comparable.reflection := Date.Law.equality.reflection |}.
 
+Instance Date_hash
+  : Hash Date :=
+  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
+
 Instance Date_ordered
   : Ordered LessThan :=
   {| Ordered.less_than     := less_than
@@ -4653,4 +4671,5 @@ Abbreviation Date := Date.T.
 Export (notations) Date.
 
 Existing Instance Date.Date_comparable.
+Existing Instance Date.Date_hash.
 Existing Instance Date.Date_ordered.

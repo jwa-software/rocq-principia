@@ -11,6 +11,8 @@ From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Hash.
+From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
@@ -199,6 +201,18 @@ Definition prev := fun (m : Month) .
 (* [Month -> Month -> Bool] *)
 Definition equal_to := fun (m1 : Month) (m2 : Month) .
   Comparable.equal_to (convert.into.nat.fast m1) (convert.into.nat.fast m2).
+
+Module hash. (* Month.hash *)
+
+(* [m] read into a hasher as its place in the year, by
+ * [Nat.Fast.hash.absorb].
+ *)
+(* Month.hash.absorb *)
+(* [forall {S : Type} {Code : Type}, Hasher S Code -> Month -> S -> S] *)
+Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (m : Month) (s : S) .
+  Nat.Fast.hash.absorb (convert.into.nat.fast m) s.
+
+End hash. (* Month.hash *)
 
 (* The order of the year, read off the months' places. *)
 (* Month.less_than *)
@@ -565,6 +579,10 @@ Instance Month_comparable
   {| Comparable.equal_to   := equal_to
    ; Comparable.reflection := Month.Law.equality.reflection |}.
 
+Instance Month_hash
+  : Hash Month :=
+  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
+
 Instance Month_ordered
   : Ordered LessThan :=
   {| Ordered.less_than     := less_than
@@ -578,4 +596,5 @@ End Month. (* Month *)
 Abbreviation Month := Month.T.
 
 Existing Instance Month.Month_comparable.
+Existing Instance Month.Month_hash.
 Existing Instance Month.Month_ordered.

@@ -11,6 +11,8 @@ From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Hash.
+From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
@@ -164,6 +166,18 @@ Definition prev := fun (w : Weekday) .
 (* [Weekday -> Weekday -> Bool] *)
 Definition equal_to := fun (w1 : Weekday) (w2 : Weekday) .
   Comparable.equal_to (convert.into.nat.fast w1) (convert.into.nat.fast w2).
+
+Module hash. (* Weekday.hash *)
+
+(* [w] read into a hasher as its place in the week, by
+ * [Nat.Fast.hash.absorb].
+ *)
+(* Weekday.hash.absorb *)
+(* [forall {S : Type} {Code : Type}, Hasher S Code -> Weekday -> S -> S] *)
+Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (w : Weekday) (s : S) .
+  Nat.Fast.hash.absorb (convert.into.nat.fast w) s.
+
+End hash. (* Weekday.hash *)
 
 (* The order of the week, [Monday] first, read off the weekdays' places. *)
 (* Weekday.less_than *)
@@ -456,6 +470,10 @@ Instance Weekday_comparable
   {| Comparable.equal_to   := equal_to
    ; Comparable.reflection := Weekday.Law.equality.reflection |}.
 
+Instance Weekday_hash
+  : Hash Weekday :=
+  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
+
 Instance Weekday_ordered
   : Ordered LessThan :=
   {| Ordered.less_than     := less_than
@@ -469,4 +487,5 @@ End Weekday. (* Weekday *)
 Abbreviation Weekday := Weekday.T.
 
 Existing Instance Weekday.Weekday_comparable.
+Existing Instance Weekday.Weekday_hash.
 Existing Instance Weekday.Weekday_ordered.
