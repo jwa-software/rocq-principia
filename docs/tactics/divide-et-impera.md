@@ -67,7 +67,7 @@ goal 2 is:
  B /\ A -> A /\ B
 ```
 
-A class. `Monoid` has two fields, `semigroup` and `identity`:
+A class. `Monoid` has two fields, `semi_group` and `identity`:
 
 ```
 Example monoid : Monoid (\and) true.
