@@ -3584,7 +3584,7 @@ Existing Instance Integer.Integer_hash.
 Existing Instance Integer.Integer_ordered.
 
 Instance Integer_add_monoid : Monoid Integer.add Integer.Zero :=
-  {| Monoid.semigroup :=
+  {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Integer.Law.addition.associativity |} |}
    ; Monoid.identity := Integer.Law.addition.identity |}.
 
@@ -3592,7 +3592,7 @@ Instance Integer_add_commutative : Commutative Integer.add :=
   {| Commutative.commutativity := Integer.Law.addition.commutativity |}.
 
 Instance Integer_mul_monoid : Monoid Integer.mul Nat.One :=
-  {| Monoid.semigroup :=
+  {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Integer.Law.multiplication.associativity |} |}
    ; Monoid.identity := Integer.Law.multiplication.identity |}.
 
@@ -3619,6 +3619,6 @@ Instance Integer_add_min_distributive
 Instance Integer_ring
   : Ring Integer.add Integer.Zero Integer.negate Integer.mul
       Nat.One :=
-  {| Ring.group  := Integer_add_abelian_group
+  {| Ring.abelian_group  := Integer_add_abelian_group
    ; Ring.monoid         := Integer_mul_monoid
    ; Ring.distributivity := {| Distributive.distributivity := Integer.Law.multiplication.distributivity.over.addition |} |}.

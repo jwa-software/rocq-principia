@@ -2033,19 +2033,19 @@ Bind Scope principia_byte_scope with Byte.
 
 Instance Byte_and_monoid
   : Monoid Byte.and (Byte.not Byte.Zero) :=
-  {| Monoid.semigroup :=
+  {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Byte.Law.AND.associativity |} |}
    ; Monoid.identity := Byte.Law.AND.identity |}.
 
 Instance Byte_or_monoid
   : Monoid Byte.or Byte.Zero :=
-  {| Monoid.semigroup :=
+  {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Byte.Law.OR.associativity |} |}
    ; Monoid.identity := Byte.Law.OR.identity |}.
 
 Instance Byte_xor_monoid
   : Monoid Byte.xor Byte.Zero :=
-  {| Monoid.semigroup :=
+  {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Byte.Law.XOR.associativity |} |}
    ; Monoid.identity := Byte.Law.XOR.identity |}.
 
@@ -2081,6 +2081,6 @@ Instance Byte_xor_abelian_group
 
 Instance Byte_ring
   : Ring Byte.xor Byte.Zero (fun (x : Byte) . x) Byte.and (Byte.not Byte.Zero) :=
-  {| Ring.group := Byte_xor_abelian_group
+  {| Ring.abelian_group := Byte_xor_abelian_group
    ; Ring.monoid := Byte_and_monoid
    ; Ring.distributivity := {| Distributive.distributivity := Byte.Law.AND.distributivity.over.XOR |} |}.

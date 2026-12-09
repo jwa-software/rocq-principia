@@ -15,7 +15,7 @@ Class T {A : Type}
         (add : A -> A -> A) (zero : A) (negate : A -> A)
         (mul : A -> A -> A) (one : A)
         : Prop :=
-  { group
+  { abelian_group
     :: Group.Abelian add zero negate
   ; monoid
     :: Monoid mul one
@@ -220,7 +220,7 @@ Class T {A : Type} {B : Type}
         (add' : B -> B -> B) (zero' : B) (negate' : B -> B) (mul' : B -> B -> B) (one' : B)
         (f : A -> B)
         : Prop :=
-  { homomorphism
+  { semi_ring_homomorphism
     :: Semi.Ring.Homomorphism add zero mul one add' zero' mul' one' f }.
 
 Abbreviation Homomorphism := T.
@@ -234,7 +234,7 @@ Theorem identity
       Homomorphism add zero negate mul one add zero negate mul one (fun (x : A) . x).
 Proof.
   intros A add zero negate mul one.
-  ipso {| homomorphism := Semi.Ring.Homomorphism.Law.identity |}.
+  ipso {| semi_ring_homomorphism :=Semi.Ring.Homomorphism.Law.identity |}.
 Qed.
 
 (* Ring.Homomorphism.Law.composition *)
@@ -253,7 +253,7 @@ Proof.
     add'' zero'' negate'' mul'' one'' f g F G.
   match &F with | fh end.
   match &G with | gh end.
-  ipso {| homomorphism := Semi.Ring.Homomorphism.Law.composition &fh &gh |}.
+  ipso {| semi_ring_homomorphism :=Semi.Ring.Homomorphism.Law.composition &fh &gh |}.
 Qed.
 
 (* [f (negate x)] added to [f x] is [f zero], which is [zero'], so it is the
@@ -293,10 +293,10 @@ End Ring. (* Ring *)
 
 Abbreviation Ring := Ring.T.
 
-#[export] Existing Instance Ring.group.
+#[export] Existing Instance Ring.abelian_group.
 #[export] Existing Instance Ring.monoid.
 #[export] Existing Instance Ring.distributivity.
-#[export] Existing Instance Ring.Homomorphism.homomorphism.
+#[export] Existing Instance Ring.Homomorphism.semi_ring_homomorphism.
 
 Instance Ring_semiring
   : forall {A : Type} {add : A -> A -> A} {zero : A} {negate : A -> A}
@@ -304,7 +304,7 @@ Instance Ring_semiring
       Ring add zero negate mul one -> Semi.Ring add zero mul one :=
   fun {A : Type} {add : A -> A -> A} {zero : A} {negate : A -> A}
     {mul : A -> A -> A} {one : A} (R : Ring add zero negate mul one) .
-    ({| Semi.Ring.abelian_monoid := Group_Abelian_abelian_monoid Ring.group
+    ({| Semi.Ring.abelian_monoid := Group_Abelian_abelian_monoid Ring.abelian_group
       ; Semi.Ring.monoid         := Ring.monoid
       ; Semi.Ring.distributivity := Ring.distributivity
       ; Semi.Ring.annihilativity := {| Annihilative.annihilativity := Ring.Law.annihilativity |} |}).

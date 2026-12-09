@@ -1063,19 +1063,19 @@ Bind Scope principia_bit_scope with Bit.
 
 Instance Bit_and_monoid
   : Monoid (\band) 1%bit :=
-  {| Monoid.semigroup :=
+  {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Bit.Law.AND.associativity |} |}
    ; Monoid.identity := Bit.Law.AND.identity |}.
 
 Instance Bit_or_monoid
   : Monoid (\bor) 0%bit :=
-  {| Monoid.semigroup :=
+  {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Bit.Law.OR.associativity |} |}
    ; Monoid.identity := Bit.Law.OR.identity |}.
 
 Instance Bit_xor_monoid
   : Monoid (\bxor) 0%bit :=
-  {| Monoid.semigroup :=
+  {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Bit.Law.XOR.associativity |} |}
    ; Monoid.identity := Bit.Law.XOR.identity |}.
 
@@ -1111,6 +1111,6 @@ Instance Bit_xor_abelian_group
 
 Instance Bit_ring
   : Ring (\bxor) 0%bit (fun (b : Bit) . b) (\band) 1%bit :=
-  {| Ring.group := Bit_xor_abelian_group
+  {| Ring.abelian_group := Bit_xor_abelian_group
    ; Ring.monoid := Bit_and_monoid
    ; Ring.distributivity := {| Distributive.distributivity := Bit.Law.AND.distributivity.over.XOR |} |}.

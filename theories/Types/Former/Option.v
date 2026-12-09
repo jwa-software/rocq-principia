@@ -458,7 +458,7 @@ Instance Option_monad
 Instance Option_adjoin_monoid
   : forall {A : Type} {op : A -> A -> A} {S : Semi.Group op}, Monoid (Option.adjoin op) None :=
   fun (A : Type) (op : A -> A -> A) (S : Semi.Group op) .
-    ({| Monoid.semigroup :=
+    ({| Monoid.semi_group :=
           {| Semi.Group.associativity := {| Associative.associativity := @Option.Law.adjoining.associativity A op S |} |}
       ; Monoid.identity :=
           fun (o : Option A) .

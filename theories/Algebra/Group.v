@@ -326,7 +326,7 @@ Class T {A : Type} {B : Type}
         (op : A -> A -> A) (identity : A) (inverse : A -> A)
         (op' : B -> B -> B) (identity' : B) (inverse' : B -> B) (f : A -> B)
         : Prop :=
-  { homomorphism
+  { monoid_homomorphism
     :: Monoid.Homomorphism op identity op' identity' f }.
 
 Abbreviation Homomorphism := T.
@@ -339,7 +339,7 @@ Theorem identity
       Homomorphism op e inv op e inv (fun (x : A) . x).
 Proof.
   intros A op e inv.
-  ipso {| homomorphism := Monoid.Homomorphism.Law.identity |}.
+  ipso {| monoid_homomorphism :=Monoid.Homomorphism.Law.identity |}.
 Qed.
 
 (* Group.Homomorphism.Law.composition *)
@@ -356,7 +356,7 @@ Proof.
   intros A B C op e inv op' e' inv' op'' e'' inv'' f g F G.
   match &F with | fh end.
   match &G with | gh end.
-  ipso {| homomorphism := Monoid.Homomorphism.Law.composition &fh &gh |}.
+  ipso {| monoid_homomorphism :=Monoid.Homomorphism.Law.composition &fh &gh |}.
 Qed.
 
 (* [f (inv x)] composed with [f x] is [f e], which is [e'], so it is the
@@ -397,7 +397,7 @@ Abbreviation Group := Group.T.
 #[export] Existing Instance Group.monoid.
 #[export] Existing Instance Group.Abelian.group.
 #[export] Existing Instance Group.Abelian.commutativity.
-#[export] Existing Instance Group.Homomorphism.homomorphism.
+#[export] Existing Instance Group.Homomorphism.monoid_homomorphism.
 
 Instance Group_cancellative
   : forall {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A},

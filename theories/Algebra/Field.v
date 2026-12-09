@@ -46,7 +46,7 @@ Instance Field_semifield
       Field add zero negate mul one inverse -> Semi.Field add zero mul one inverse :=
   fun {A : Type} {add : A -> A -> A} {zero : A} {negate : A -> A}
     {mul : A -> A -> A} {one : A} {inverse : A -> A} (F : Field add zero negate mul one inverse) .
-    ({| Semi.Field.semiring      := Ring_semiring Field.ring
+    ({| Semi.Field.semi_ring      := Ring_semiring Field.ring
       ; Semi.Field.commutativity := Field.commutativity
       ; Semi.Field.inversion     := Field.inversion
       ; Semi.Field.nontriviality := Field.nontriviality |}).

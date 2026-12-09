@@ -499,7 +499,7 @@ Context
 
 #[export] Instance Ordered_strict_total_order
   : Order.Total.Strict lt :=
-  {| Order.Total.Strict.order    := Ordered_strict_partial_order
+  {| Order.Total.Strict.strict_partial_order    := Ordered_strict_partial_order
    ; Order.Total.Strict.trichotomy :=
       {| Trichotomous.trichotomy := Ordered.trichotomy |} |}.
 
@@ -1056,7 +1056,7 @@ Context
 (* Under the [<=] of [lt], [min] is the greatest lower bound and [max] the least upper bound. *)
 #[export] Instance Ordered_min_max_lattice
   : Lattice (Closure.Reflexive lt) Ordered.min Ordered.max :=
-  {| Lattice.order := Order.Partial.order
+  {| Lattice.pre_order := Order.Partial.pre_order
   ; Lattice.infimum :=
       fun (a : A) (b : A) (c : A) .
           (fun (h : Closure.Reflexive lt c (Ordered.min a b)) .

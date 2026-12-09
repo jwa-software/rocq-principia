@@ -1497,7 +1497,7 @@ Instance Nat_mul_cancellative
 
 Instance Nat_mul_monoid
   : Monoid Nat.mul Nat.One :=
-  {| Monoid.semigroup :=
+  {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Nat.Law.multiplication.associativity |} |}
    ; Monoid.identity := Nat.Law.multiplication.identity |}.
 
@@ -1515,7 +1515,7 @@ Instance Nat_min_semigroup
 
 Instance Nat_max_monoid
   : Monoid (\max) Nat.One :=
-  {| Monoid.semigroup :=
+  {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Ordered.Law.maximum.associativity |} |}
    ; Monoid.identity := Nat.Law.maximum.identity |}.
 

@@ -16,7 +16,7 @@ Module Lattice. (* Lattice *)
  *)
 (* Lattice.T *)
 Class T {A : Type} (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A) : Prop :=
-  { order
+  { pre_order
     :: Order.Pre le
   ; infimum
     : forall (a : A) (b : A) (c : A), le c (meet a b) <-> (le c a /\ le c b)
@@ -413,7 +413,7 @@ Theorem duality
 Proof.
   intros A le meet join L.
   ipso
-    {| Lattice.order :=
+    {| Lattice.pre_order :=
         {| Order.Pre.reflexivity :=
             {| Reflexive.reflexivity := fun (a : &A) . Reflexive.reflexivity (R := &le) a |}
          ; Order.Pre.transitivity :=
@@ -666,9 +666,9 @@ Abbreviation Above := Above.T.
 (* Lattice.Bounded.T *)
 Class T {A : Type} (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
   (bottom : A) (top : A) : Prop :=
-  { below
+  { bounded_below_lattice
     :: Lattice.Bounded.Below le meet join bottom
-  ; above
+  ; bounded_above_lattice
     :: Lattice.Bounded.Above le meet join top }.
 
 Abbreviation Bounded := T.
@@ -916,11 +916,11 @@ Abbreviation Lattice := Lattice.T.
 
 Export (notations) Lattice.
 
-#[export] Existing Instance Lattice.order.
+#[export] Existing Instance Lattice.pre_order.
 #[export] Existing Instance Lattice.Bounded.Below.lattice.
 #[export] Existing Instance Lattice.Bounded.Above.lattice.
-#[export] Existing Instance Lattice.Bounded.below.
-#[export] Existing Instance Lattice.Bounded.above.
+#[export] Existing Instance Lattice.Bounded.bounded_below_lattice.
+#[export] Existing Instance Lattice.Bounded.bounded_above_lattice.
 #[export] Existing Instance Lattice.Distributive.lattice.
 #[export] Existing Instance Lattice.Complete.lattice.
 

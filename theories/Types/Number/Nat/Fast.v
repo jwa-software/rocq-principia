@@ -2177,7 +2177,7 @@ Instance Nat_Fast_mul_cancellative
 
 Instance Nat_Fast_mul_monoid
   : Monoid Nat.Fast.mul Nat.Fast.Unity :=
-  {| Monoid.semigroup :=
+  {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Nat.Fast.Law.multiplication.associativity |} |}
    ; Monoid.identity := Nat.Fast.Law.multiplication.identity |}.
 
@@ -2195,7 +2195,7 @@ Instance Nat_Fast_min_semigroup
 
 Instance Nat_Fast_max_monoid
   : Monoid (\max) Nat.Fast.Unity :=
-  {| Monoid.semigroup :=
+  {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Ordered.Law.maximum.associativity |} |}
    ; Monoid.identity := Nat.Fast.Law.maximum.identity |}.
 

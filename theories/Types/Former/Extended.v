@@ -486,7 +486,7 @@ Instance Extended_min_monoid
       {O : Ordered lt},
       Monoid (Ordered.min (A := Extended A)) +inf :=
   fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) .
-    ({| Monoid.semigroup := Ordered_min_semigroup
+    ({| Monoid.semi_group := Ordered_min_semigroup
       ; Monoid.identity :=
           fun (e : Extended A) .
             (Extended.Law.minimum.left.identity e) \conj
@@ -498,7 +498,7 @@ Instance Extended_max_monoid
       {O : Ordered lt},
       Monoid (Ordered.max (A := Extended A)) -inf :=
   fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) .
-    ({| Monoid.semigroup := Ordered_max_semigroup
+    ({| Monoid.semi_group := Ordered_max_semigroup
       ; Monoid.identity :=
           fun (e : Extended A) .
             (Extended.Law.maximum.left.identity e) \conj
@@ -566,8 +566,8 @@ Instance Extended_min_max_bounded_lattice
         (Ordered.min (A := Extended A)) (Ordered.max (A := Extended A))
         -inf +inf :=
   fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) .
-    ({| Lattice.Bounded.below := Extended_min_max_bounded_below_lattice
-      ; Lattice.Bounded.above := Extended_min_max_bounded_above_lattice |}).
+    ({| Lattice.Bounded.bounded_below_lattice := Extended_min_max_bounded_below_lattice
+      ; Lattice.Bounded.bounded_above_lattice := Extended_min_max_bounded_above_lattice |}).
 
 End Extended. (* Extended *)
 

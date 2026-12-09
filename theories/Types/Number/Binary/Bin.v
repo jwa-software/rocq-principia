@@ -1316,7 +1316,7 @@ Instance Bin_Signed_ordered
 
 Instance Bin_Signed_add_monoid
   : Monoid Bin.Signed.add Bin.Signed.Zero :=
-  {| Monoid.semigroup :=
+  {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Bin.Signed.Law.addition.associativity |} |}
    ; Monoid.identity := Bin.Signed.Law.addition.identity |}.
 
@@ -1338,7 +1338,7 @@ Instance Bin_Signed_add_abelian_group
 
 Instance Bin_Signed_mul_monoid
   : Monoid Bin.Signed.mul Nat.Fast.Unity :=
-  {| Monoid.semigroup :=
+  {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Bin.Signed.Law.multiplication.associativity |} |}
    ; Monoid.identity := Bin.Signed.Law.multiplication.identity |}.
 
@@ -1348,6 +1348,6 @@ Instance Bin_Signed_mul_commutative : Commutative Bin.Signed.mul :=
 Instance Bin_Signed_ring
   : Ring Bin.Signed.add Bin.Signed.Zero Bin.Signed.negate Bin.Signed.mul
       Nat.Fast.Unity :=
-  {| Ring.group  := Bin_Signed_add_abelian_group
+  {| Ring.abelian_group  := Bin_Signed_add_abelian_group
    ; Ring.monoid         := Bin_Signed_mul_monoid
    ; Ring.distributivity := {| Distributive.distributivity := Bin.Signed.Law.multiplication.distributivity.over.addition |} |}.

@@ -1107,7 +1107,7 @@ Instance Multiset_Sorted_container
       Lattice (@Multiset.Sorted.Included K E lt O) (@Multiset.Sorted.intersection K E lt O)
         (@Multiset.Sorted.supremum K E lt O) :=
   fun (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) .
-    ({| Lattice.order :=
+    ({| Lattice.pre_order :=
           {| Order.Pre.reflexivity :=
               {| Reflexive.reflexivity := Multiset.Sorted.Law.inclusion.reflexivity |}
           ; Order.Pre.transitivity :=

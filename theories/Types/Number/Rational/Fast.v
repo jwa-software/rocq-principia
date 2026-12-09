@@ -1225,7 +1225,7 @@ Instance Rational_Fast_ordered
     :: known ().
 
 Instance Rational_Fast_add_monoid : Monoid Rational.Fast.add Rational.Fast.Zero :=
-  {| Monoid.semigroup :=
+  {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Rational.Fast.Law.addition.associativity |} |}
    ; Monoid.identity := Rational.Fast.Law.addition.identity |}.
 
@@ -1233,7 +1233,7 @@ Instance Rational_Fast_add_commutative : Commutative Rational.Fast.add :=
   {| Commutative.commutativity := Rational.Fast.Law.addition.commutativity |}.
 
 Instance Rational_Fast_mul_monoid : Monoid Rational.Fast.mul Rational.Fast.One :=
-  {| Monoid.semigroup :=
+  {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Rational.Fast.Law.multiplication.associativity |} |}
    ; Monoid.identity := Rational.Fast.Law.multiplication.identity |}.
 
@@ -1253,7 +1253,7 @@ Instance Rational_Fast_add_abelian_group
 Instance Rational_Fast_ring
   : Ring Rational.Fast.add Rational.Fast.Zero Rational.Fast.negate
       Rational.Fast.mul Rational.Fast.One :=
-  {| Ring.group  := Rational_Fast_add_abelian_group
+  {| Ring.abelian_group  := Rational_Fast_add_abelian_group
    ; Ring.monoid         := Rational_Fast_mul_monoid
    ; Ring.distributivity :=
       {| Distributive.distributivity := Rational.Fast.Law.multiplication.distributivity.over.addition |} |}.

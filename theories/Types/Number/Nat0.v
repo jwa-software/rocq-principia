@@ -4517,7 +4517,7 @@ Module lattice. (* Nat0.Law.lattice *)
 Theorem divisibility : Lattice Divides gcd lcm.
 Proof.
   let proof facto
-    := {| Lattice.order :=
+    := {| Lattice.pre_order :=
             {| Order.Pre.reflexivity :=
                 {| Reflexive.reflexivity := divisibility.reflexivity |}
             ; Order.Pre.transitivity :=
@@ -4535,10 +4535,10 @@ Module divisibility. (* Nat0.Law.lattice.divisibility *)
 Theorem bounded : Lattice.Bounded Divides gcd lcm (+ Nat.One) 0.
 Proof.
   let proof facto
-    := {| Lattice.Bounded.below :=
+    := {| Lattice.Bounded.bounded_below_lattice :=
             {| Lattice.Bounded.Below.lattice := lattice.divisibility
             ; Lattice.Bounded.Below.bottom := divisibility.bottom |}
-        ; Lattice.Bounded.above :=
+        ; Lattice.Bounded.bounded_above_lattice :=
             {| Lattice.Bounded.Above.lattice := lattice.divisibility
             ; Lattice.Bounded.Above.top := divisibility.top |} |}.
   ipso facto.
@@ -6860,7 +6860,7 @@ Instance Nat0_less_than_well_founded
 
 Instance Nat0_add_monoid
   : Monoid Nat0.add Nat0.Zero := {|
-    Monoid.semigroup :=
+    Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Nat0.Law.addition.associativity |} |}
   ; Monoid.identity := Nat0.Law.addition.identity
   |}.
@@ -6872,7 +6872,7 @@ Instance Nat0_add_cancellative
 
 Instance Nat0_mul_monoid
   : Monoid Nat0.mul Nat.One := {|
-    Monoid.semigroup := {|
+    Monoid.semi_group := {|
       Semi.Group.associativity := {| Associative.associativity := Nat0.Law.multiplication.associativity |} |}
   ; Monoid.identity := Nat0.Law.multiplication.identity |}.
 
@@ -6897,7 +6897,7 @@ Instance Nat0_min_semigroup
 
 Instance Nat0_max_monoid
   : Monoid (\max) Nat0.Zero :=
-  {| Monoid.semigroup :=
+  {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Ordered.Law.maximum.associativity |} |}
    ; Monoid.identity := Nat0.Law.maximum.identity |}.
 
@@ -6924,13 +6924,13 @@ Instance Nat0_semiring
 Instance Nat0_conical_semiring
   : Semi.Ring.Conical Nat0.add Nat0.Zero Nat0.mul
       Nat.One :=
-  {| Semi.Ring.Conical.semiring   := Nat0_semiring
+  {| Semi.Ring.Conical.semi_ring   := Nat0_semiring
    ; Semi.Ring.Conical.conicality := Nat0.Law.addition.conicality |}.
 
 Instance Nat0_integral_semiring
   : Semi.Ring.Integral Nat0.add Nat0.Zero Nat0.mul
       Nat.One :=
-  {| Semi.Ring.Integral.semiring    := Nat0_semiring
+  {| Semi.Ring.Integral.semi_ring    := Nat0_semiring
    ; Semi.Ring.Integral.integrality := Nat0.Law.multiplication.integrality |}.
 
 (* [+] distributes over [min], so that the tropical semiring on [Nat0], with
@@ -6943,7 +6943,7 @@ Instance Nat0_add_min_distributive
 
 Instance Nat0_divides_partial_order
   : Order.Partial Nat0.Divides :=
-  {| Order.Partial.order :=
+  {| Order.Partial.pre_order :=
       {| Order.Pre.reflexivity :=
           {| Reflexive.reflexivity := Nat0.Law.divisibility.reflexivity |}
       ; Order.Pre.transitivity :=

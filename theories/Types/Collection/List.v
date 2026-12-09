@@ -6082,7 +6082,7 @@ Register List as core.list.type.
 Instance List_concat_monoid
   : forall {A : Type}, Monoid (@List.concat A) List.Nil :=
   fun (A : Type) .
-    ({| Monoid.semigroup :=
+    ({| Monoid.semi_group :=
           {| Semi.Group.associativity := {| Associative.associativity := @List.Law.concatenation.associativity A |} |}
       ; Monoid.identity := @List.Law.concatenation.identity A |}).
 
@@ -6091,7 +6091,7 @@ Instance List_length_homomorphism
   : forall {A : Type},
       Monoid.Homomorphism (@List.concat A) List.Nil Nat0.Fast.add Nat0.Fast.Zero (@List.length A) :=
   fun (A : Type) .
-    ({| Monoid.Homomorphism.homomorphism :=
+    ({| Monoid.Homomorphism.semi_group_homomorphism :=
           {| Semi.Group.Homomorphism.preservation :=
                @List.Law.length.additivity.over.concatenation A |}
       ; Monoid.Homomorphism.unitality :=

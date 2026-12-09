@@ -618,7 +618,7 @@ Existing Instance Kleene3.Kleene3_ordered.
 
 Instance Kleene3_information_partial_order
   : Order.Partial Kleene3.InformationLessThanOrEqualTo :=
-  {| Order.Partial.order :=
+  {| Order.Partial.pre_order :=
       {| Order.Pre.reflexivity :=
           {| Reflexive.reflexivity := Kleene3.Law.information.reflexivity |}
       ; Order.Pre.transitivity :=
@@ -630,9 +630,9 @@ Instance Kleene3_information_partial_order
 #[export] Instance Kleene3_min_max_bounded_lattice
   : Lattice.Bounded (Closure.Reflexive Kleene3.TruthLessThan) (\min) (\max)
       Kleene3.false Kleene3.true :=
-  {| Lattice.Bounded.below :=
+  {| Lattice.Bounded.bounded_below_lattice :=
       {| Lattice.Bounded.Below.lattice := Ordered_min_max_lattice
       ; Lattice.Bounded.Below.bottom := Kleene3.Law.truth.bottom |}
-  ; Lattice.Bounded.above :=
+  ; Lattice.Bounded.bounded_above_lattice :=
       {| Lattice.Bounded.Above.lattice := Ordered_min_max_lattice
       ; Lattice.Bounded.Above.top := Kleene3.Law.truth.top |} |}.

@@ -748,7 +748,7 @@ Instance Product_monoid
     (B : Type) (opB : B -> B -> B) (eB : B)
     (MA : Monoid opA eA)
     (MB : Monoid opB eB) .
-    ({| Monoid.semigroup := Product_semigroup A opA B opB _ _
+    ({| Monoid.semi_group := Product_semigroup A opA B opB _ _
       ; Monoid.identity  := Product.Law.direct.identity MA MB |}).
 
 Instance Product_commutative

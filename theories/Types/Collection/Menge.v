@@ -2132,7 +2132,7 @@ Instance Menge_Predicate_container
       Lattice (@Menge.Sorted.Included A E lt O) (@Menge.Sorted.intersection A E lt O)
         (@Menge.Sorted.union A E lt O) :=
   fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) .
-    ({| Lattice.order :=
+    ({| Lattice.pre_order :=
           {| Order.Pre.reflexivity :=
               {| Reflexive.reflexivity := Menge.Sorted.Law.inclusion.reflexivity |}
           ; Order.Pre.transitivity :=
@@ -2166,7 +2166,7 @@ Instance Menge_Predicate_container
       Lattice (@Menge.Predicate.Included A) (@Menge.Predicate.intersection A)
         (@Menge.Predicate.union A) :=
   fun (A : Type) .
-    ({| Lattice.order :=
+    ({| Lattice.pre_order :=
           {| Order.Pre.reflexivity :=
               {| Reflexive.reflexivity := Menge.Predicate.Law.inclusion.reflexivity |}
           ; Order.Pre.transitivity :=

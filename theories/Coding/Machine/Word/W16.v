@@ -865,19 +865,19 @@ Bind Scope principia_w16_scope with Word.W16.
 
 Instance W16_and_monoid
   : Monoid Word.W16.and (Word.W16.not Word.W16.Zero) :=
-  {| Monoid.semigroup :=
+  {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Word.W16.Law.AND.associativity |} |}
    ; Monoid.identity := Word.W16.Law.AND.identity |}.
 
 Instance W16_or_monoid
   : Monoid Word.W16.or Word.W16.Zero :=
-  {| Monoid.semigroup :=
+  {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Word.W16.Law.OR.associativity |} |}
    ; Monoid.identity := Word.W16.Law.OR.identity |}.
 
 Instance W16_xor_monoid
   : Monoid Word.W16.xor Word.W16.Zero :=
-  {| Monoid.semigroup :=
+  {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Word.W16.Law.XOR.associativity |} |}
    ; Monoid.identity := Word.W16.Law.XOR.identity |}.
 
@@ -915,6 +915,6 @@ Instance W16_ring
   : Ring
       Word.W16.xor Word.W16.Zero (fun (x : Word.W16) . x)
       Word.W16.and (Word.W16.not Word.W16.Zero) :=
-  {| Ring.group := W16_xor_abelian_group
+  {| Ring.abelian_group := W16_xor_abelian_group
    ; Ring.monoid := W16_and_monoid
    ; Ring.distributivity := {| Distributive.distributivity := Word.W16.Law.AND.distributivity.over.XOR |} |}.

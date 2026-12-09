@@ -2563,7 +2563,7 @@ Instance Rational_ordered
    ; Ordered.trichotomy    := Rational.Law.order.strict.trichotomy |}.
 
 Instance Rational_add_monoid : Monoid Rational.add Rational.Zero :=
-  {| Monoid.semigroup :=
+  {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Rational.Law.addition.associativity |} |}
    ; Monoid.identity := Rational.Law.addition.identity |}.
 
@@ -2571,7 +2571,7 @@ Instance Rational_add_commutative : Commutative Rational.add :=
   {| Commutative.commutativity := Rational.Law.addition.commutativity |}.
 
 Instance Rational_mul_monoid : Monoid Rational.mul Rational.One :=
-  {| Monoid.semigroup :=
+  {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Rational.Law.multiplication.associativity |} |}
    ; Monoid.identity := Rational.Law.multiplication.identity |}.
 
@@ -2591,7 +2591,7 @@ Instance Rational_add_abelian_group
 Instance Rational_ring
   : Ring Rational.add Rational.Zero Rational.negate
       Rational.mul Rational.One :=
-  {| Ring.group  := Rational_add_abelian_group
+  {| Ring.abelian_group  := Rational_add_abelian_group
    ; Ring.monoid         := Rational_mul_monoid
    ; Ring.distributivity :=
       {| Distributive.distributivity := Rational.Law.multiplication.distributivity.over.addition |} |}.

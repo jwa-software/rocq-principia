@@ -321,6 +321,6 @@ Instance Semi_Field_integral
       Semi.Field add zero mul one inverse -> Semi.Ring.Integral add zero mul one :=
   fun {A : Type} {add : A -> A -> A} {zero : A} {mul : A -> A -> A} {one : A}
     {inverse : A -> A} {C : Comparable A} (F : Semi.Field add zero mul one inverse) .
-    ({| Semi.Ring.Integral.semiring    := Semi.Field.semiring
+    ({| Semi.Ring.Integral.semi_ring    := Semi.Field.semi_ring
       ; Semi.Ring.Integral.integrality :=
           Semi.Field.Law.integrality (Support.Law.testing.decision zero) |}).

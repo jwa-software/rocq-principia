@@ -20,7 +20,7 @@ Module Field. (* Semi.Field *)
 Class T {A : Type}
         (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A) (inverse : A -> A)
         : Prop :=
-  { semiring
+  { semi_ring
     :: Semi.Ring add zero mul one
   ; commutativity
     :: Commutative mul
@@ -86,5 +86,5 @@ Abbreviation Field := Field.T.
 
 End Semi. (* Semi *)
 
-#[export] Existing Instance Semi.Field.semiring.
+#[export] Existing Instance Semi.Field.semi_ring.
 #[export] Existing Instance Semi.Field.commutativity.

@@ -2506,7 +2506,7 @@ Existing Instance Utf8.String.Utf8_String_iterable.
 
 Instance Utf8_String_concat_monoid
   : Monoid Utf8.String.concat Utf8.String.empty :=
-  {| Monoid.semigroup :=
+  {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Utf8.String.Law.concatenation.associativity |} |}
    ; Monoid.identity := Utf8.String.Law.concatenation.identity |}.
 

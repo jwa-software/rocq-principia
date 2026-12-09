@@ -1540,7 +1540,7 @@ Existing Instance Ascii.String.Ascii_String_iterable.
 
 Instance Ascii_String_concat_monoid
   : Monoid Ascii.String.concat Ascii.String.empty :=
-  {| Monoid.semigroup :=
+  {| Monoid.semi_group :=
       {| Semi.Group.associativity := {| Associative.associativity := Ascii.String.Law.concatenation.associativity |} |}
    ; Monoid.identity := Ascii.String.Law.concatenation.identity |}.
 

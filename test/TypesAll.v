@@ -891,10 +891,10 @@ Example types_all_delivers_nat0_lattice_divisibility_bounded
   := fun (a : Nat0) .
       (Lattice.Law.equivalence.antisymmetry (Nat0.gcd a 1%n0) 1%n0
           (Lattice.Bounded.Below.Law.meeting.right.annihilation
-            (B := Lattice.Bounded.below (T := Nat0.Law.lattice.divisibility.bounded)) a)) \conj
+            (B := Lattice.Bounded.bounded_below_lattice (T := Nat0.Law.lattice.divisibility.bounded)) a)) \conj
         (Lattice.Law.equivalence.antisymmetry (Nat0.lcm a 0%n0) 0%n0
           (Lattice.Bounded.Above.Law.joining.right.annihilation
-            (B := Lattice.Bounded.above (T := Nat0.Law.lattice.divisibility.bounded)) a)).
+            (B := Lattice.Bounded.bounded_above_lattice (T := Nat0.Law.lattice.divisibility.bounded)) a)).
 
 Example types_all_delivers_nat0_lattice_divisibility_distributive
   : forall (a : Nat0) (b : Nat0) (c : Nat0),
