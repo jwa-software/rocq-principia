@@ -5,7 +5,18 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 # Changelog
 
-The releases 0.7.1 to 0.29.0 list their pull requests; each pull request's description lists its breaking changes, every name removed or renamed with what replaces it.
+The releases 0.7.1 to 0.30.0 list their pull requests; each pull request's description lists its breaking changes, every name removed or renamed with what replaces it.
+
+## 0.30.0 -- 2026-12-09
+
+- chore: remove the tool and model line from the pull request template (#307)
+- feat(Typeclass): add Hash and Hasher, and read the types of the library into a hasher (#308)
+- feat(Algebra)!: build every structure from one class per axiom, and add Absorptive, the homomorphisms, Semi.Field and Field (#309)
+- feat!: write the connectives, Bool and the program brackets as backslash words, and name the Bool laws by their gates (#310)
+- refactor!: write Bit with words and bytes and words with && || ^^, add the remaining gates, and name every gate law by its gate (#311)
+- feat: write the tests of Comparable and Ordered as ==, =/=, <=>, \less_than and kin, \max and \min, and every operation by itself in parentheses (#312)
+- refactor!: add Setoid and Setoid.Decidable under Comparable, and name each class field after the full name of its class (#313)
+- style: write functions by their notations outside their own files (#314)
 
 ## 0.29.0 -- 2026-12-09
 
