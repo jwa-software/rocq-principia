@@ -3,6 +3,7 @@
  *)
 
 From Principia Require Import Core.All.
+From Principia Require Import Relation.Lattice.
 From Principia Require Import Tactic.EX_FALSO_QUODLIBET.
 From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Base.Comparison.
@@ -16,7 +17,12 @@ From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Container.
+From Principia Require Import Types.Typeclass.Hash.
+From Principia Require Import Types.Typeclass.Hasher.
+From Principia Require Import Types.Typeclass.Iterable.
+From Principia Require Import Types.Typeclass.Iterator.
 From Principia Require Import Types.Typeclass.Ordered.
+From Principia Require Import Types.Typeclass.Sized.
 
 Local Unset Elimination Schemes.
 
@@ -33,6 +39,8 @@ Inductive T (A : Type) {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
 
 Arguments introduction {A} {E} {lt} {O} t.
 
+Bind Scope principia_menge_ordered_scope with Menge.Ordered.T.
+
 Local Open Scope principia_nat0_fast_scope.
 Local Open Scope principia_list_scope.
 
@@ -41,6 +49,10 @@ Local Open Scope principia_list_scope.
 (* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}, Ordered lt -> Menge.Ordered A] *)
 Definition empty := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} .
   @Menge.Ordered.introduction A E lt O (Tree.Canonical.introduction Tree.Binary.Leaf I).
+
+(* The empty set. *)
+Notation "{}" := Menge.Ordered.empty
+  : principia_menge_ordered_scope.
 
 Module convert. (* Menge.Ordered.convert *)
 
@@ -90,6 +102,13 @@ Definition list
 End from. (* Menge.Ordered.convert.from *)
 
 End convert. (* Menge.Ordered.convert *)
+
+(* The set of the elements written, in any order and with repeats: [{ 3, 1, 3 }] is
+ * [{ 1, 3 }].
+ *)
+Notation "{ x , .. , y }" :=
+  (Menge.Ordered.convert.from.list (List.Cons x .. (List.Cons y List.Nil) ..))
+  : principia_menge_ordered_scope.
 
 (* [s] with [a] added; a set that holds [a] is left as it is. *)
 (* Menge.Ordered.insert *)
@@ -257,6 +276,14 @@ Definition union
             (Tree.Canonical.Law.conversion.sortedness (convert.into.tree s))
             (Tree.Canonical.Law.conversion.sortedness (convert.into.tree t)))))).
 
+Notation "s ++ t" := (Menge.Ordered.union s t)
+  : principia_menge_ordered_scope.
+
+(* The same union under a word, read but never printed. *)
+Notation "s \union t" := (Menge.Ordered.union s t)
+  (at level 60, right associativity, only parsing)
+  : principia_menge_ordered_scope.
+
 (* The elements of both [s] and [t]. *)
 (* Menge.Ordered.intersection *)
 (* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
@@ -274,6 +301,15 @@ Definition intersection
           (List.Law.sorted.intersection.sortedness _ _
             (Tree.Canonical.Law.conversion.sortedness (convert.into.tree s))
             (Tree.Canonical.Law.conversion.sortedness (convert.into.tree t)))))).
+
+Notation "s ** t" := (Menge.Ordered.intersection s t)
+  (at level 40, left associativity)
+  : principia_menge_ordered_scope.
+
+(* The same intersection under a word, read but never printed. *)
+Notation "s \intersection t" := (Menge.Ordered.intersection s t)
+  (at level 40, left associativity, only parsing)
+  : principia_menge_ordered_scope.
 
 (* The elements of [s] that are not in [t]. *)
 (* Menge.Ordered.difference *)
@@ -293,6 +329,15 @@ Definition difference
             (Tree.Canonical.Law.conversion.sortedness (convert.into.tree s))
             (Tree.Canonical.Law.conversion.sortedness (convert.into.tree t)))))).
 
+Notation "s -- t" := (Menge.Ordered.difference s t)
+  (at level 50, left associativity)
+  : principia_menge_ordered_scope.
+
+(* The same difference under a word, read but never printed. *)
+Notation "s \difference t" := (Menge.Ordered.difference s t)
+  (at level 50, left associativity, only parsing)
+  : principia_menge_ordered_scope.
+
 (* Every element of [s] is in [t]. *)
 (* Menge.Ordered.Included *)
 (* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
@@ -302,6 +347,62 @@ Definition Included
   := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (s : T A)
       (t : T A) .
   forall (a : A), test.member a s = true -> test.member a t = true.
+
+(* The same tree inside, which is the same elements. *)
+(* Menge.Ordered.equal_to *)
+(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
+ *    Ordered lt -> Menge.Ordered A -> Menge.Ordered A -> Bool]
+ *)
+Definition equal_to
+  := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (s : T A)
+      (t : T A) .
+  (convert.into.tree s) == (convert.into.tree t).
+
+(* [s] comes before [t] when the list of its elements comes before that of [t]
+ * lexicographically.
+ *)
+(* Menge.Ordered.LessThan *)
+(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
+ *    Ordered lt -> Menge.Ordered A -> Menge.Ordered A -> Prop]
+ *)
+Definition LessThan
+  := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (s : T A)
+      (t : T A) .
+  List.LessThan lt (convert.into.list s) (convert.into.list t).
+
+(* Menge.Ordered.less_than *)
+(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
+ *    Ordered lt -> Menge.Ordered A -> Menge.Ordered A -> Bool]
+ *)
+Definition less_than
+  := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (s : T A)
+      (t : T A) .
+  (convert.into.list s) \less_than (convert.into.list t).
+
+Module hash. (* Menge.Ordered.hash *)
+
+(* A set is read as its tree. *)
+(* Menge.Ordered.hash.absorb *)
+(* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
+ *    Ordered lt -> forall {S : Type} {Code : Type},
+ *    Hasher S Code -> Hash A -> Menge.Ordered A -> S -> S]
+ *)
+Definition absorb
+  := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+      {S : Type} {Code : Type} {H : Hasher S Code} {X : Hash A} (s : T A) .
+  Hash.absorb (convert.into.tree s).
+
+End hash. (* Menge.Ordered.hash *)
+
+(* A set walks as the list of its elements in order. *)
+Instance Menge_Ordered_iterable
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}
+      {O : Ordered lt}, Iterable (T A) A :=
+  fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) .
+    ({| Iterable.State := List A
+      ; Iterable.seed := fun (s : T A) . convert.into.list s
+      ; Iterable.iterator :=
+          {| Iterator.next := fun (l : List A) . List.pop l ; Iterator.wf := List.wf |} |}).
 
 Module Law. (* Menge.Ordered.Law *)
 
@@ -366,6 +467,24 @@ Proof.
   intros A E lt O a.
   quod idem est.
 Qed.
+
+Module membership. (* Menge.Ordered.Law.membership *)
+
+(* Menge.Ordered.Law.membership.reflection *)
+Theorem reflection
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+      (a : A) (s : T A),
+      test.member a s = true <-> Contains a s.
+Proof.
+  intros A E lt O a s.
+  simpl Contains in |- *.
+  divide et impera; ut supra.
+Qed.
+
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Menge.Ordered.Law.membership.reflection) :: known ().
+
+End membership. (* Menge.Ordered.Law.membership *)
 
 Module conversion. (* Menge.Ordered.Law.conversion *)
 
@@ -1283,6 +1402,60 @@ Proof.
     ipso (modus aequans (intersection.membership &a &s &t), ((&us &a &c) \conj (&ut &a &c))).
 Qed.
 
+Module left. (* Menge.Ordered.Law.intersection.left *)
+
+Module distributivity. (* Menge.Ordered.Law.intersection.left.distributivity *)
+
+Module over. (* Menge.Ordered.Law.intersection.left.distributivity.over *)
+
+(* Menge.Ordered.Law.intersection.left.distributivity.over.union *)
+Theorem union
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+      (s : T A) (t : T A) (u : T A),
+      intersection s (union t u) = union (intersection s t) (intersection s u).
+Proof.
+  intros A E lt O s t u.
+  lemma same
+    : forall (a : &A),
+        test.member a (intersection &s (union &t &u)) = true
+        <-> test.member a (union (intersection &s &t) (intersection &s &u)) = true.
+  {
+    intro a.
+    divide et impera.
+    - intro h.
+      modus aequans (intersection.membership &a &s (union &t &u)), &h |- both.
+      match &both with | cs ctu end.
+      modus aequans (union.membership &a &t &u), &ctu |- either.
+      match &either with | ct | cu end.
+      + ipso
+          (modus aequans (union.membership &a (intersection &s &t) (intersection &s &u)),
+            ((modus aequans (intersection.membership &a &s &t), (&cs \conj &ct)) \disj _)).
+      + ipso
+          (modus aequans (union.membership &a (intersection &s &t) (intersection &s &u)),
+            (_ \disj (modus aequans (intersection.membership &a &s &u), (&cs \conj &cu)))).
+    - intro h.
+      modus aequans (union.membership &a (intersection &s &t) (intersection &s &u)), &h |- either.
+      match &either with | cst | csu end.
+      + modus aequans (intersection.membership &a &s &t), &cst |- both.
+        match &both with | cs ct end.
+        ipso
+          (modus aequans (intersection.membership &a &s (union &t &u)),
+            (&cs \conj (modus aequans (union.membership &a &t &u), (&ct \disj _)))).
+      + modus aequans (intersection.membership &a &s &u), &csu |- both.
+        match &both with | cs cu end.
+        ipso
+          (modus aequans (intersection.membership &a &s (union &t &u)),
+            (&cs \conj (modus aequans (union.membership &a &t &u), (_ \disj &cu)))).
+  }
+  ipso (membership_extensionality _ _ &same).
+Qed.
+
+End over. (* Menge.Ordered.Law.intersection.left.distributivity.over *)
+
+End distributivity. (* Menge.Ordered.Law.intersection.left.distributivity *)
+
+End left. (* Menge.Ordered.Law.intersection.left *)
+
 Module size. (* Menge.Ordered.Law.intersection.size *)
 
 (* Menge.Ordered.Law.intersection.size.bound *)
@@ -1513,6 +1686,103 @@ Qed.
 
 End inclusion. (* Menge.Ordered.Law.inclusion *)
 
+Module equality. (* Menge.Ordered.Law.equality *)
+
+(* Menge.Ordered.Law.equality.reflection *)
+Theorem reflection
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+      (s : T A) (t : T A),
+      equal_to s t = true <-> s = t.
+Proof.
+  intros A E lt O s t.
+  lemma forward : equal_to &s &t = true -> &s = &t.
+  {
+    intro e.
+    simpl equal_to in &e.
+    modus aequans (Comparable.Law.equality.reflection _ _), &e |- same.
+    let proof listed := congru Tree.Canonical.convert.into.list, &same.
+    ipso (extensionality &s &t &listed).
+  }
+  lemma backward : &s = &t -> equal_to &s &t = true.
+  {
+    intro e.
+    match &e with end.
+    simpl equal_to in |- *.
+    ipso (modus aequans (Comparable.Law.equality.reflection _ _), (refl (convert.into.tree &s))).
+  }
+  ipso (&forward \iff &backward).
+Qed.
+
+End equality. (* Menge.Ordered.Law.equality *)
+
+Module order. (* Menge.Ordered.Law.order *)
+
+Module strict. (* Menge.Ordered.Law.order.strict *)
+
+(* Menge.Ordered.Law.order.strict.reflection *)
+Theorem reflection
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+      (s : T A) (t : T A),
+      less_than s t = true <-> LessThan s t.
+Proof.
+  intros A E lt O s t.
+  ipso (List.Law.order.strict.reflection (convert.into.list &s) (convert.into.list &t)).
+Qed.
+
+#[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
+  fun () => constr:(@Menge.Ordered.Law.order.strict.reflection) :: known ().
+
+(* Menge.Ordered.Law.order.strict.irreflexivity *)
+Theorem irreflexivity
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (s : T A),
+      ~ (LessThan s s).
+Proof.
+  intros A E lt O s.
+  ipso (List.Law.order.strict.irreflexivity (convert.into.list &s)).
+Qed.
+
+(* Menge.Ordered.Law.order.strict.transitivity *)
+Theorem transitivity
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+      (s : T A) (t : T A) (u : T A),
+      LessThan s t -> LessThan t u -> LessThan s u.
+Proof.
+  intros A E lt O s t u.
+  ipso (List.Law.order.strict.transitivity _ _ _).
+Qed.
+
+(* Menge.Ordered.Law.order.strict.trichotomy *)
+Theorem trichotomy
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+      (s : T A) (t : T A),
+      LessThan s t \/ s = t \/ LessThan t s.
+Proof.
+  intros A E lt O s t.
+  let proof cases := List.Law.order.strict.trichotomy (convert.into.list &s) (convert.into.list &t).
+  match &cases with | st | rest end.
+  - ipso (&st \disj _).
+  - match &rest with | e | ts end.
+    + ipso (_ \disj ((extensionality &s &t &e) \disj _)).
+    + ipso (_ \disj (_ \disj &ts)).
+Qed.
+
+End strict. (* Menge.Ordered.Law.order.strict *)
+
+End order. (* Menge.Ordered.Law.order *)
+
+Module iteration. (* Menge.Ordered.Law.iteration *)
+
+(* Menge.Ordered.Law.iteration.specification *)
+Theorem specification
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (s : T A),
+      List.convert.from.iterator (Iterable.seed s) = convert.into.list s.
+Proof.
+  intros A E lt O s.
+  ipso (List.Law.conversion.iterator.identity (convert.into.list &s)).
+Qed.
+
+End iteration. (* Menge.Ordered.Law.iteration *)
+
 End Law. (* Menge.Ordered.Law *)
 
 End Ordered. (* Menge.Ordered *)
@@ -1520,3 +1790,96 @@ End Ordered. (* Menge.Ordered *)
 Abbreviation Ordered := Ordered.T.
 
 End Menge. (* Menge *)
+
+Export (notations) Menge.Ordered.
+
+Existing Instance Menge.Ordered.Menge_Ordered_iterable.
+
+(* Two sets are equal exactly when they hold the same elements. *)
+Instance Menge_Ordered_comparable
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt},
+      Comparable (Menge.Ordered A) :=
+  fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) .
+    ({| Setoid.Decidable.equal_to := @Menge.Ordered.equal_to A E lt O
+      ; Setoid.Decidable.reflection := @Menge.Ordered.Law.equality.reflection A E lt O |}).
+
+Instance Menge_Ordered_hash
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} {X : Hash A},
+      Hash (Menge.Ordered A) :=
+  fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) (X : Hash A) .
+    ({| Hash.absorb :=
+          fun (S : Type) (Code : Type) (H : Hasher S Code) . Menge.Ordered.hash.absorb |}).
+
+(* A set is ordered as the list of its elements, lexicographically. *)
+Instance Menge_Ordered_ordered
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt},
+      Ordered (@Menge.Ordered.LessThan A E lt O) :=
+  fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) .
+    ({| Ordered.less_than     := @Menge.Ordered.less_than A E lt O
+      ; Ordered.reflection    := Menge.Ordered.Law.order.strict.reflection
+      ; Ordered.irreflexivity := Menge.Ordered.Law.order.strict.irreflexivity
+      ; Ordered.transitivity  := Menge.Ordered.Law.order.strict.transitivity
+      ; Ordered.trichotomy    := Menge.Ordered.Law.order.strict.trichotomy |}).
+
+Instance Menge_Ordered_container
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}
+      {O : Ordered lt}, Container (Menge.Ordered A) A :=
+  fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) .
+    ({| Container.Contains := @Menge.Ordered.Contains A E lt O |}).
+
+Instance Menge_Ordered_sized
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}
+      {O : Ordered lt}, Sized (Menge.Ordered A) :=
+  fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) .
+    ({| Sized.cardinality := @Menge.Ordered.size A E lt O |}).
+
+Instance Menge_Ordered_included_partial_order
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt},
+      Order.Partial (@Menge.Ordered.Included A E lt O) :=
+  fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) .
+    ({| Order.Partial.pre_order :=
+          {| Order.Pre.reflexivity :=
+              {| Reflexive.reflexivity := Menge.Ordered.Law.inclusion.reflexivity |}
+          ; Order.Pre.transitivity :=
+              {| Transitive.transitivity := Menge.Ordered.Law.inclusion.transitivity |} |}
+      ; Order.Partial.antisymmetry :=
+          {| Antisymmetric.antisymmetry := Menge.Ordered.Law.inclusion.antisymmetry |} |}).
+
+(* Under [Included], [intersection] is the greatest lower bound and [union] the least upper
+ * bound.
+ *)
+#[export] Instance Menge_Ordered_intersection_union_lattice
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt},
+      Lattice (@Menge.Ordered.Included A E lt O) (@Menge.Ordered.intersection A E lt O)
+        (@Menge.Ordered.union A E lt O) :=
+  fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) .
+    ({| Lattice.pre_order :=
+          {| Order.Pre.reflexivity :=
+              {| Reflexive.reflexivity := Menge.Ordered.Law.inclusion.reflexivity |}
+          ; Order.Pre.transitivity :=
+              {| Transitive.transitivity := Menge.Ordered.Law.inclusion.transitivity |} |}
+      ; Lattice.infimum := Menge.Ordered.Law.intersection.infimum
+      ; Lattice.supremum := Menge.Ordered.Law.union.supremum |}).
+
+(* The empty set is included in every set. *)
+#[export] Instance Menge_Ordered_intersection_union_bounded_below_lattice
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt},
+      Lattice.Bounded.Below (@Menge.Ordered.Included A E lt O)
+        (@Menge.Ordered.intersection A E lt O) (@Menge.Ordered.union A E lt O)
+        Menge.Ordered.empty :=
+  fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) .
+    ({| Lattice.Bounded.Below.lattice := Menge_Ordered_intersection_union_lattice
+      ; Lattice.Bounded.Below.bottom := Menge.Ordered.Law.inclusion.bottom |}).
+
+#[export] Instance Menge_Ordered_intersection_union_distributive_lattice
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt},
+      Lattice.Distributive (@Menge.Ordered.Included A E lt O)
+        (@Menge.Ordered.intersection A E lt O) (@Menge.Ordered.union A E lt O) :=
+  fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) .
+    ({| Lattice.Distributive.lattice := Menge_Ordered_intersection_union_lattice
+      ; Lattice.Distributive.distributivity :=
+          fun (s : Menge.Ordered A) (t : Menge.Ordered A) (u : Menge.Ordered A) .
+            Identity.Leibniz
+              (Lattice.Equivalent (Menge.Ordered.intersection s (Menge.Ordered.union t u)))
+              (Menge.Ordered.Law.intersection.left.distributivity.over.union s t u)
+              (Lattice.Law.equivalence.reflexivity _) |}).

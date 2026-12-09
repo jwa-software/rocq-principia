@@ -41,6 +41,10 @@ Delimit Scope principia_list_heterogeneous_scope with list_heterogeneous.
 Declare Scope principia_menge_scope.
 Delimit Scope principia_menge_scope with menge.
 
+(* The notations of [Menge.Ordered], delimited but not opened: [({ a, b } ++ s)%menge_ordered]. *)
+Declare Scope principia_menge_ordered_scope.
+Delimit Scope principia_menge_ordered_scope with menge_ordered.
+
 (* The assignment [ [k := v] ], delimited but not opened; [Assignment] binds
  * it to its type, so an argument that takes an assignment needs no
  * delimiter. The brackets keep [:=] apart from the [: T :=] of a typed
