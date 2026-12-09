@@ -24,6 +24,8 @@ From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Hash.
+From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Ordered.
 
 Import Nat.Fast.Bits.
@@ -236,10 +238,26 @@ Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
 
 Local Open Scope principia_i32_scope.
 
+Module hash. (* I32.hash *)
+
+(* [x] read into a hasher as the bits of its word, by [Word.W32.hash.absorb]. *)
+(* I32.hash.absorb *)
+(* [forall {S : Type} {Code : Type}, Hasher S Code -> I32 -> S -> S] *)
+Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (x : I32) (s : S) .
+  match x with
+  | introduction w => Word.W32.hash.absorb w s
+  end.
+
+End hash. (* I32.hash *)
+
 Instance I32_comparable
   : Comparable I32 :=
   {| Comparable.equal_to   := equal_to
    ; Comparable.reflection := I32.Law.equality.reflection |}.
+
+Instance I32_hash
+  : Hash I32 :=
+  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
 
 Instance I32_ordered
   : Ordered (<) :=
@@ -271,6 +289,7 @@ Coercion I32.convert.into.bin.signed : I32 >-> Bin.Signed.
 Add Printing Coercion I32.convert.into.bin.signed.
 
 Existing Instance I32.I32_comparable.
+Existing Instance I32.I32_hash.
 Existing Instance I32.I32_ordered.
 
 Instance I32_add_monoid

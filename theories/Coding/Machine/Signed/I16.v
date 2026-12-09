@@ -24,6 +24,8 @@ From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Hash.
+From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Ordered.
 
 Import Nat.Fast.Bits.
@@ -235,10 +237,26 @@ Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
 
 Local Open Scope principia_i16_scope.
 
+Module hash. (* I16.hash *)
+
+(* [x] read into a hasher as the bits of its word, by [Word.W16.hash.absorb]. *)
+(* I16.hash.absorb *)
+(* [forall {S : Type} {Code : Type}, Hasher S Code -> I16 -> S -> S] *)
+Definition absorb := fun {S : Type} {Code : Type} {H : Hasher S Code} (x : I16) (s : S) .
+  match x with
+  | introduction w => Word.W16.hash.absorb w s
+  end.
+
+End hash. (* I16.hash *)
+
 Instance I16_comparable
   : Comparable I16 :=
   {| Comparable.equal_to   := equal_to
    ; Comparable.reflection := I16.Law.equality.reflection |}.
+
+Instance I16_hash
+  : Hash I16 :=
+  {| Hash.absorb := fun (S : Type) (Code : Type) (H : Hasher S Code) . hash.absorb |}.
 
 Instance I16_ordered
   : Ordered (<) :=
@@ -270,6 +288,7 @@ Coercion I16.convert.into.bin.signed : I16 >-> Bin.Signed.
 Add Printing Coercion I16.convert.into.bin.signed.
 
 Existing Instance I16.I16_comparable.
+Existing Instance I16.I16_hash.
 Existing Instance I16.I16_ordered.
 
 Instance I16_add_monoid
