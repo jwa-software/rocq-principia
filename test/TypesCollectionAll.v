@@ -3,6 +3,7 @@
  *)
 
 (* The countdown iterator below proves its own [wf], which no collection needs. *)
+From Principia Require Import Algebra.Absorptive.
 From Principia Require Import Relation.Accessible.
 From Principia Require Import Relation.Equivalence.
 From Principia Require Import Relation.Lattice.
@@ -1643,534 +1644,553 @@ Proof.
   ipso ((refl 2%n0) \disj _).
 Qed.
 
-Example types_collection_all_delivers_menge_sorted
-  : Menge.Sorted Nat0
-  := Menge.Sorted.empty.
+Example types_collection_all_delivers_menge_ordered
+  : Menge.Ordered Nat0
+  := Menge.Ordered.empty.
 
-Example types_collection_all_computes_menge_sorted_convert_into_list
-  : Menge.Sorted.convert.into.list
-      (Menge.Sorted.insert 2%n0
-        (Menge.Sorted.insert 3%n0 (Menge.Sorted.insert 1%n0 (Menge.Sorted.empty))))
+Example types_collection_all_computes_menge_ordered_convert_into_list
+  : Menge.Ordered.convert.into.list
+      (Menge.Ordered.insert 2%n0
+        (Menge.Ordered.insert 3%n0 (Menge.Ordered.insert 1%n0 (Menge.Ordered.empty))))
     = (1%n0 :: 2%n0 :: 3%n0 :: [])%list
   := Identity.reflexivity _.
 
-Example types_collection_all_computes_menge_sorted_empty_notation
-  : (Menge.Sorted.empty : Menge.Sorted Nat0) = ({})%menge
+Example types_collection_all_computes_menge_ordered_empty_notation
+  : (Menge.Ordered.empty : Menge.Ordered Nat0) = ({})%menge_ordered
   := Identity.reflexivity _.
 
-Example types_collection_all_computes_menge_sorted_literal
-  : Menge.Sorted.convert.into.list { 3%n0, 1%n0, 3%n0 }
+Example types_collection_all_computes_menge_ordered_literal
+  : Menge.Ordered.convert.into.list { 3%n0, 1%n0, 3%n0 }
     = (1%n0 :: 3%n0 :: [])%list
   := Identity.reflexivity _.
 
-Example types_collection_all_computes_menge_sorted_operation_notations
-  : Menge.Sorted.convert.into.list ({ 1%n0, 2%n0 } ++ { 2%n0, 3%n0 })
+Example types_collection_all_computes_menge_ordered_operation_notations
+  : Menge.Ordered.convert.into.list ({ 1%n0, 2%n0 } ++ { 2%n0, 3%n0 })
     = (1%n0 :: 2%n0 :: 3%n0 :: [])%list
-    /\ Menge.Sorted.convert.into.list
+    /\ Menge.Ordered.convert.into.list
         ({ 1%n0, 2%n0 } ** { 2%n0, 3%n0 })
         = (2%n0 :: [])%list
-    /\ Menge.Sorted.convert.into.list
+    /\ Menge.Ordered.convert.into.list
         ({ 1%n0, 2%n0 } -- { 2%n0, 3%n0 })
         = (1%n0 :: [])%list
   := (Identity.reflexivity _) \conj
       ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
 
-Example types_collection_all_computes_menge_sorted_operation_words
-  : Menge.Sorted.union { 1%n0, 2%n0 } { 2%n0, 3%n0 }
-    = ({ 1%n0, 2%n0 } \union { 2%n0, 3%n0 })%menge
-    /\ Menge.Sorted.intersection { 1%n0, 2%n0 } { 2%n0, 3%n0 }
-        = ({ 1%n0, 2%n0 } \intersection { 2%n0, 3%n0 })%menge
-    /\ Menge.Sorted.difference { 1%n0, 2%n0 } { 2%n0, 3%n0 }
-        = ({ 1%n0, 2%n0 } \difference { 2%n0, 3%n0 })%menge
+Example types_collection_all_computes_menge_ordered_operation_words
+  : Menge.Ordered.union { 1%n0, 2%n0 } { 2%n0, 3%n0 }
+    = ({ 1%n0, 2%n0 } \union { 2%n0, 3%n0 })%menge_ordered
+    /\ Menge.Ordered.intersection { 1%n0, 2%n0 } { 2%n0, 3%n0 }
+        = ({ 1%n0, 2%n0 } \intersection { 2%n0, 3%n0 })%menge_ordered
+    /\ Menge.Ordered.difference { 1%n0, 2%n0 } { 2%n0, 3%n0 }
+        = ({ 1%n0, 2%n0 } \difference { 2%n0, 3%n0 })%menge_ordered
   := (Identity.reflexivity _) \conj
       ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
 
-Example types_collection_all_computes_menge_sorted_test_member
-  : Menge.Sorted.test.member 3%n0
-      (Menge.Sorted.insert 2%n0
-        (Menge.Sorted.insert 3%n0 (Menge.Sorted.insert 1%n0 (Menge.Sorted.empty))))
+Example types_collection_all_computes_menge_ordered_test_member
+  : Menge.Ordered.test.member 3%n0
+      (Menge.Ordered.insert 2%n0
+        (Menge.Ordered.insert 3%n0 (Menge.Ordered.insert 1%n0 (Menge.Ordered.empty))))
     = true
-    /\ Menge.Sorted.test.member 4%n0
-        (Menge.Sorted.insert 2%n0
-          (Menge.Sorted.insert 3%n0 (Menge.Sorted.insert 1%n0 (Menge.Sorted.empty))))
+    /\ Menge.Ordered.test.member 4%n0
+        (Menge.Ordered.insert 2%n0
+          (Menge.Ordered.insert 3%n0 (Menge.Ordered.insert 1%n0 (Menge.Ordered.empty))))
         = false
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
-Example types_collection_all_computes_menge_sorted_insert_present
-  : Menge.Sorted.insert 1%n0 (Menge.Sorted.insert 1%n0 (Menge.Sorted.empty))
-    = Menge.Sorted.insert 1%n0 (Menge.Sorted.empty)
-  := Menge.Sorted.Law.conversion.injectivity
-      (Menge.Sorted.insert 1%n0 (Menge.Sorted.insert 1%n0 (Menge.Sorted.empty)))
-      (Menge.Sorted.insert 1%n0 (Menge.Sorted.empty))
+Example types_collection_all_computes_menge_ordered_insert_present
+  : Menge.Ordered.insert 1%n0 (Menge.Ordered.insert 1%n0 (Menge.Ordered.empty))
+    = Menge.Ordered.insert 1%n0 (Menge.Ordered.empty)
+  := Menge.Ordered.Law.extensionality
+      (Menge.Ordered.insert 1%n0 (Menge.Ordered.insert 1%n0 (Menge.Ordered.empty)))
+      (Menge.Ordered.insert 1%n0 (Menge.Ordered.empty))
       (Identity.reflexivity _).
 
-Example types_collection_all_delivers_menge_sorted_conversion_injectivity
-  : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) (s1 : Menge.Sorted A) (s2 : Menge.Sorted A),
-      Menge.Sorted.convert.into.avl s1 = Menge.Sorted.convert.into.avl s2 -> s1 = s2
-  := @Menge.Sorted.Law.conversion.injectivity.
+Example types_collection_all_delivers_menge_ordered_conversion_injectivity
+  : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) (s1 : Menge.Ordered A) (s2 : Menge.Ordered A),
+      Menge.Ordered.convert.into.tree s1 = Menge.Ordered.convert.into.tree s2 -> s1 = s2
+  := @Menge.Ordered.Law.conversion.injectivity.
 
-Example types_collection_all_delivers_menge_sorted_emptiness
+Example types_collection_all_delivers_menge_ordered_extensionality
+  : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) (s : Menge.Ordered A) (t : Menge.Ordered A),
+      Menge.Ordered.convert.into.list s = Menge.Ordered.convert.into.list t -> s = t
+  := @Menge.Ordered.Law.extensionality.
+
+Example types_collection_all_delivers_menge_ordered_membership_extensionality
+  : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) (s : Menge.Ordered A) (t : Menge.Ordered A),
+      (forall (a : A), Menge.Ordered.test.member a s = Menge.Ordered.test.member a t) -> s = t
+  := @Menge.Ordered.Law.membership.extensionality.
+
+Example types_collection_all_delivers_menge_ordered_emptiness
   : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) (a : A),
-      Menge.Sorted.test.member a (Menge.Sorted.empty) = false
-  := @Menge.Sorted.Law.emptiness.
+      Menge.Ordered.test.member a (Menge.Ordered.empty) = false
+  := @Menge.Ordered.Law.emptiness.
 
-Example types_collection_all_delivers_menge_sorted_insertion_membership
+Example types_collection_all_delivers_menge_ordered_insertion_membership
   : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop)
-      (O : Ordered lt) (a : A) (b : A) (s : Menge.Sorted A),
-      Menge.Sorted.test.member b (Menge.Sorted.insert a s) = true
-      <-> b = a \/ Menge.Sorted.test.member b s = true
-  := @Menge.Sorted.Law.insertion.membership.
+      (O : Ordered lt) (a : A) (b : A) (s : Menge.Ordered A),
+      Menge.Ordered.test.member b (Menge.Ordered.insert a s) = true
+      <-> b = a \/ Menge.Ordered.test.member b s = true
+  := @Menge.Ordered.Law.insertion.membership.
 
-Example types_collection_all_computes_menge_sorted_remove
-  : Menge.Sorted.convert.into.list
-      (Menge.Sorted.remove 2%n0
-        (Menge.Sorted.insert 2%n0
-          (Menge.Sorted.insert 3%n0 (Menge.Sorted.insert 1%n0 (Menge.Sorted.empty)))))
+Example types_collection_all_computes_menge_ordered_remove
+  : Menge.Ordered.convert.into.list
+      (Menge.Ordered.remove 2%n0
+        (Menge.Ordered.insert 2%n0
+          (Menge.Ordered.insert 3%n0 (Menge.Ordered.insert 1%n0 (Menge.Ordered.empty)))))
     = (1%n0 :: 3%n0 :: [])%list
-    /\ Menge.Sorted.size
-        (Menge.Sorted.remove 2%n0
-          (Menge.Sorted.insert 2%n0
-            (Menge.Sorted.insert 3%n0 (Menge.Sorted.insert 1%n0 (Menge.Sorted.empty)))))
+    /\ Menge.Ordered.size
+        (Menge.Ordered.remove 2%n0
+          (Menge.Ordered.insert 2%n0
+            (Menge.Ordered.insert 3%n0 (Menge.Ordered.insert 1%n0 (Menge.Ordered.empty)))))
         = 2%nat0_fast_decimal
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
-Example types_collection_all_delivers_menge_sorted_removal_membership
+Example types_collection_all_delivers_menge_ordered_removal_membership
   : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop)
-      (O : Ordered lt) (a : A) (b : A) (s : Menge.Sorted A),
-      Menge.Sorted.test.member b (Menge.Sorted.remove a s) = true
-      <-> Menge.Sorted.test.member b s = true /\ ~ (b = a)
-  := @Menge.Sorted.Law.removal.membership.
+      (O : Ordered lt) (a : A) (b : A) (s : Menge.Ordered A),
+      Menge.Ordered.test.member b (Menge.Ordered.remove a s) = true
+      <-> Menge.Ordered.test.member b s = true /\ ~ (b = a)
+  := @Menge.Ordered.Law.removal.membership.
 
-Example types_collection_all_delivers_menge_sorted_conversion_size
-  : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) (s : Menge.Sorted A),
-      List.length (Menge.Sorted.convert.into.list s) = Menge.Sorted.size s
-  := @Menge.Sorted.Law.conversion.size.
+Example types_collection_all_delivers_menge_ordered_conversion_size
+  : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) (s : Menge.Ordered A),
+      List.length (Menge.Ordered.convert.into.list s) = Menge.Ordered.size s
+  := @Menge.Ordered.Law.conversion.size.
 
-Example types_collection_all_delivers_menge_sorted_insertion_size_growth
+Example types_collection_all_delivers_menge_ordered_insertion_size_growth
   : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop)
-      (O : Ordered lt) (a : A) (s : Menge.Sorted A),
-      Menge.Sorted.test.member a s = false ->
-      Menge.Sorted.size (Menge.Sorted.insert a s) = (++ (Menge.Sorted.size s))%nat0_fast
-  := @Menge.Sorted.Law.insertion.size.growth.
+      (O : Ordered lt) (a : A) (s : Menge.Ordered A),
+      Menge.Ordered.test.member a s = false ->
+      Menge.Ordered.size (Menge.Ordered.insert a s) = (++ (Menge.Ordered.size s))%nat0_fast
+  := @Menge.Ordered.Law.insertion.size.growth.
 
-Example types_collection_all_delivers_menge_sorted_insertion_size_invariance
+Example types_collection_all_delivers_menge_ordered_insertion_size_invariance
   : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop)
-      (O : Ordered lt) (a : A) (s : Menge.Sorted A),
-      Menge.Sorted.test.member a s = true -> Menge.Sorted.size (Menge.Sorted.insert a s) = Menge.Sorted.size s
-  := @Menge.Sorted.Law.insertion.size.invariance.
+      (O : Ordered lt) (a : A) (s : Menge.Ordered A),
+      Menge.Ordered.test.member a s = true -> Menge.Ordered.size (Menge.Ordered.insert a s) = Menge.Ordered.size s
+  := @Menge.Ordered.Law.insertion.size.invariance.
 
-Example types_collection_all_delivers_menge_sorted_removal_size_shrinkage
+Example types_collection_all_delivers_menge_ordered_removal_size_shrinkage
   : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop)
-      (O : Ordered lt) (a : A) (s : Menge.Sorted A),
-      Menge.Sorted.test.member a s = true ->
-      (++ (Menge.Sorted.size (Menge.Sorted.remove a s)))%nat0_fast = Menge.Sorted.size s
-  := @Menge.Sorted.Law.removal.size.shrinkage.
+      (O : Ordered lt) (a : A) (s : Menge.Ordered A),
+      Menge.Ordered.test.member a s = true ->
+      (++ (Menge.Ordered.size (Menge.Ordered.remove a s)))%nat0_fast = Menge.Ordered.size s
+  := @Menge.Ordered.Law.removal.size.shrinkage.
 
-Example types_collection_all_delivers_menge_sorted_removal_size_invariance
+Example types_collection_all_delivers_menge_ordered_removal_size_invariance
   : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop)
-      (O : Ordered lt) (a : A) (s : Menge.Sorted A),
-      Menge.Sorted.test.member a s = false -> Menge.Sorted.size (Menge.Sorted.remove a s) = Menge.Sorted.size s
-  := @Menge.Sorted.Law.removal.size.invariance.
+      (O : Ordered lt) (a : A) (s : Menge.Ordered A),
+      Menge.Ordered.test.member a s = false -> Menge.Ordered.size (Menge.Ordered.remove a s) = Menge.Ordered.size s
+  := @Menge.Ordered.Law.removal.size.invariance.
 
-Example types_collection_all_computes_menge_sorted_convert_from_list_fold
-  : Menge.Sorted.convert.into.list
-      (Menge.Sorted.convert.from.list (3%n0 :: 1%n0 :: 3%n0 :: 2%n0 :: [])%list)
+Example types_collection_all_computes_menge_ordered_convert_from_list_fold
+  : Menge.Ordered.convert.into.list
+      (Menge.Ordered.convert.from.list (3%n0 :: 1%n0 :: 3%n0 :: 2%n0 :: [])%list)
     = (1%n0 :: 2%n0 :: 3%n0 :: [])%list
-    /\ Menge.Sorted.fold
+    /\ Menge.Ordered.fold
         (fun (acc : Nat0) (a : Nat0) . (acc + a)%n0) 0%n0
-        (Menge.Sorted.convert.from.list (3%n0 :: 1%n0 :: 3%n0 :: 2%n0 :: [])%list)
+        (Menge.Ordered.convert.from.list (3%n0 :: 1%n0 :: 3%n0 :: 2%n0 :: [])%list)
         = 6%n0
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
-Example types_collection_all_delivers_menge_sorted_conversion_list_emptiness
+Example types_collection_all_delivers_menge_ordered_conversion_list_emptiness
   : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt),
-      @Menge.Sorted.convert.from.list A E lt O []%list = Menge.Sorted.empty
-  := @Menge.Sorted.Law.conversion.list.emptiness.
+      @Menge.Ordered.convert.from.list A E lt O []%list = Menge.Ordered.empty
+  := @Menge.Ordered.Law.conversion.list.emptiness.
 
-Example types_collection_all_delivers_menge_sorted_conversion_list_appending
+Example types_collection_all_delivers_menge_ordered_conversion_list_appending
   : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop)
       (O : Ordered lt) (l : List A) (a : A),
-      Menge.Sorted.convert.from.list (List.append l a)
-      = Menge.Sorted.insert a (Menge.Sorted.convert.from.list l)
-  := @Menge.Sorted.Law.conversion.list.appending.
+      Menge.Ordered.convert.from.list (List.append l a)
+      = Menge.Ordered.insert a (Menge.Ordered.convert.from.list l)
+  := @Menge.Ordered.Law.conversion.list.appending.
 
-Example types_collection_all_delivers_menge_sorted_conversion_list_membership
+Example types_collection_all_delivers_menge_ordered_conversion_list_membership
   : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop)
       (O : Ordered lt) (a : A) (l : List A),
-      Menge.Sorted.test.member a (Menge.Sorted.convert.from.list l) = true <-> a \in l
-  := @Menge.Sorted.Law.conversion.list.membership.
+      Menge.Ordered.test.member a (Menge.Ordered.convert.from.list l) = true <-> a \in l
+  := @Menge.Ordered.Law.conversion.list.membership.
 
-Example types_collection_all_computes_menge_sorted_operations
-  : Menge.Sorted.convert.into.list
-      (Menge.Sorted.union
-        (Menge.Sorted.convert.from.list (1%n0 :: 2%n0 :: 3%n0 :: [])%list)
-        (Menge.Sorted.convert.from.list (3%n0 :: 4%n0 :: [])%list))
+Example types_collection_all_computes_menge_ordered_operations
+  : Menge.Ordered.convert.into.list
+      (Menge.Ordered.union
+        (Menge.Ordered.convert.from.list (1%n0 :: 2%n0 :: 3%n0 :: [])%list)
+        (Menge.Ordered.convert.from.list (3%n0 :: 4%n0 :: [])%list))
     = (1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: [])%list
-    /\ Menge.Sorted.convert.into.list
-        (Menge.Sorted.intersection
-          (Menge.Sorted.convert.from.list (1%n0 :: 2%n0 :: 3%n0 :: [])%list)
-          (Menge.Sorted.convert.from.list (3%n0 :: 4%n0 :: [])%list))
+    /\ Menge.Ordered.convert.into.list
+        (Menge.Ordered.intersection
+          (Menge.Ordered.convert.from.list (1%n0 :: 2%n0 :: 3%n0 :: [])%list)
+          (Menge.Ordered.convert.from.list (3%n0 :: 4%n0 :: [])%list))
         = (3%n0 :: [])%list
-    /\ Menge.Sorted.convert.into.list
-        (Menge.Sorted.difference
-          (Menge.Sorted.convert.from.list (1%n0 :: 2%n0 :: 3%n0 :: [])%list)
-          (Menge.Sorted.convert.from.list (3%n0 :: 4%n0 :: [])%list))
+    /\ Menge.Ordered.convert.into.list
+        (Menge.Ordered.difference
+          (Menge.Ordered.convert.from.list (1%n0 :: 2%n0 :: 3%n0 :: [])%list)
+          (Menge.Ordered.convert.from.list (3%n0 :: 4%n0 :: [])%list))
         = (1%n0 :: 2%n0 :: [])%list
-    /\ Menge.Sorted.test.included
-        (Menge.Sorted.convert.from.list (2%n0 :: 3%n0 :: [])%list)
-        (Menge.Sorted.convert.from.list (1%n0 :: 2%n0 :: 3%n0 :: [])%list)
+    /\ Menge.Ordered.test.included
+        (Menge.Ordered.convert.from.list (2%n0 :: 3%n0 :: [])%list)
+        (Menge.Ordered.convert.from.list (1%n0 :: 2%n0 :: 3%n0 :: [])%list)
         = true
   := (Identity.reflexivity _) \conj
       ((Identity.reflexivity _) \conj
         ((Identity.reflexivity _) \conj (Identity.reflexivity _))).
 
-Example types_collection_all_delivers_menge_sorted_insertion_iteration_membership
+Example types_collection_all_delivers_menge_ordered_insertion_iteration_membership
   : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop)
-      (O : Ordered lt) (a : A) (s0 : Menge.Sorted A) (k : List A),
-      Menge.Sorted.test.member a
-        (List.fold.left (fun (u : Menge.Sorted A) (b : A) . Menge.Sorted.insert b u) s0 k)
+      (O : Ordered lt) (a : A) (s0 : Menge.Ordered A) (k : List A),
+      Menge.Ordered.test.member a
+        (List.fold.left (fun (u : Menge.Ordered A) (b : A) . Menge.Ordered.insert b u) s0 k)
       = true
-      <-> Menge.Sorted.test.member a s0 = true \/ a \in k
-  := @Menge.Sorted.Law.insertion.iteration.membership.
+      <-> Menge.Ordered.test.member a s0 = true \/ a \in k
+  := @Menge.Ordered.Law.insertion.iteration.membership.
 
-Example types_collection_all_delivers_menge_sorted_conversion_membership
+Example types_collection_all_delivers_menge_ordered_conversion_membership
   : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop)
-      (O : Ordered lt) (a : A) (s : Menge.Sorted A),
-      Menge.Sorted.test.member a s = true <-> a \in Menge.Sorted.convert.into.list s
-  := @Menge.Sorted.Law.conversion.membership.
+      (O : Ordered lt) (a : A) (s : Menge.Ordered A),
+      Menge.Ordered.test.member a s = true <-> a \in Menge.Ordered.convert.into.list s
+  := @Menge.Ordered.Law.conversion.membership.
 
-Example types_collection_all_delivers_menge_sorted_filtering_membership
+Example types_collection_all_delivers_menge_ordered_filtering_membership
   : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop)
-      (O : Ordered lt) (p : A -> Bool) (b : A) (s : Menge.Sorted A),
-      Menge.Sorted.test.member b (Menge.Sorted.filter p s) = true
-      <-> Menge.Sorted.test.member b s = true /\ p b = true
-  := @Menge.Sorted.Law.filtering.membership.
+      (O : Ordered lt) (p : A -> Bool) (b : A) (s : Menge.Ordered A),
+      Menge.Ordered.test.member b (Menge.Ordered.filter p s) = true
+      <-> Menge.Ordered.test.member b s = true /\ p b = true
+  := @Menge.Ordered.Law.filtering.membership.
 
-Example types_collection_all_delivers_menge_sorted_filtering_size_bound
+Example types_collection_all_delivers_menge_ordered_filtering_size_bound
   : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop)
-      (O : Ordered lt) (p : A -> Bool) (s : Menge.Sorted A),
-      (Menge.Sorted.size (Menge.Sorted.filter p s) <= Menge.Sorted.size s)%nat0_fast
-  := @Menge.Sorted.Law.filtering.size.bound.
+      (O : Ordered lt) (p : A -> Bool) (s : Menge.Ordered A),
+      (Menge.Ordered.size (Menge.Ordered.filter p s) <= Menge.Ordered.size s)%nat0_fast
+  := @Menge.Ordered.Law.filtering.size.bound.
 
-Example types_collection_all_delivers_menge_sorted_union_membership
+Example types_collection_all_delivers_menge_ordered_union_membership
   : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop)
-      (O : Ordered lt) (b : A) (s : Menge.Sorted A) (t : Menge.Sorted A),
-      Menge.Sorted.test.member b (Menge.Sorted.union s t) = true
-      <-> Menge.Sorted.test.member b s = true \/ Menge.Sorted.test.member b t = true
-  := @Menge.Sorted.Law.union.membership.
+      (O : Ordered lt) (b : A) (s : Menge.Ordered A) (t : Menge.Ordered A),
+      Menge.Ordered.test.member b (Menge.Ordered.union s t) = true
+      <-> Menge.Ordered.test.member b s = true \/ Menge.Ordered.test.member b t = true
+  := @Menge.Ordered.Law.union.membership.
 
-Example types_collection_all_delivers_menge_sorted_union_size_extensivity
+Example types_collection_all_delivers_menge_ordered_union_size_extensivity
   : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop)
-      (O : Ordered lt) (s : Menge.Sorted A) (t : Menge.Sorted A),
-      (Menge.Sorted.size s <= Menge.Sorted.size (Menge.Sorted.union s t))%nat0_fast
-  := @Menge.Sorted.Law.union.size.extensivity.
+      (O : Ordered lt) (s : Menge.Ordered A) (t : Menge.Ordered A),
+      (Menge.Ordered.size s <= Menge.Ordered.size (Menge.Ordered.union s t))%nat0_fast
+  := @Menge.Ordered.Law.union.size.extensivity.
 
-Example types_collection_all_delivers_menge_sorted_intersection_membership
+Example types_collection_all_delivers_menge_ordered_intersection_membership
   : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop)
-      (O : Ordered lt) (b : A) (s : Menge.Sorted A) (t : Menge.Sorted A),
-      Menge.Sorted.test.member b (Menge.Sorted.intersection s t) = true
-      <-> Menge.Sorted.test.member b s = true /\ Menge.Sorted.test.member b t = true
-  := @Menge.Sorted.Law.intersection.membership.
+      (O : Ordered lt) (b : A) (s : Menge.Ordered A) (t : Menge.Ordered A),
+      Menge.Ordered.test.member b (Menge.Ordered.intersection s t) = true
+      <-> Menge.Ordered.test.member b s = true /\ Menge.Ordered.test.member b t = true
+  := @Menge.Ordered.Law.intersection.membership.
 
-Example types_collection_all_delivers_menge_sorted_intersection_size_bound
+Example types_collection_all_delivers_menge_ordered_intersection_size_bound
   : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop)
-      (O : Ordered lt) (s : Menge.Sorted A) (t : Menge.Sorted A),
-      (Menge.Sorted.size (Menge.Sorted.intersection s t) <= Menge.Sorted.size s)%nat0_fast
-  := @Menge.Sorted.Law.intersection.size.bound.
+      (O : Ordered lt) (s : Menge.Ordered A) (t : Menge.Ordered A),
+      (Menge.Ordered.size (Menge.Ordered.intersection s t) <= Menge.Ordered.size s)%nat0_fast
+  := @Menge.Ordered.Law.intersection.size.bound.
 
-Example types_collection_all_delivers_menge_sorted_difference_membership
+Example types_collection_all_delivers_menge_ordered_difference_membership
   : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop)
-      (O : Ordered lt) (b : A) (s : Menge.Sorted A) (t : Menge.Sorted A),
-      Menge.Sorted.test.member b (Menge.Sorted.difference s t) = true
-      <-> Menge.Sorted.test.member b s = true /\ Menge.Sorted.test.member b t = false
-  := @Menge.Sorted.Law.difference.membership.
+      (O : Ordered lt) (b : A) (s : Menge.Ordered A) (t : Menge.Ordered A),
+      Menge.Ordered.test.member b (Menge.Ordered.difference s t) = true
+      <-> Menge.Ordered.test.member b s = true /\ Menge.Ordered.test.member b t = false
+  := @Menge.Ordered.Law.difference.membership.
 
-Example types_collection_all_delivers_menge_sorted_inclusion_reflection
+Example types_collection_all_delivers_menge_ordered_inclusion_reflection
   : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop)
-      (O : Ordered lt) (s : Menge.Sorted A) (t : Menge.Sorted A),
-      Menge.Sorted.test.included s t = true
-      <-> (forall (x : A), Menge.Sorted.test.member x s = true -> Menge.Sorted.test.member x t = true)
-  := @Menge.Sorted.Law.inclusion.reflection.
+      (O : Ordered lt) (s : Menge.Ordered A) (t : Menge.Ordered A),
+      Menge.Ordered.test.included s t = true
+      <-> (forall (x : A), Menge.Ordered.test.member x s = true -> Menge.Ordered.test.member x t = true)
+  := @Menge.Ordered.Law.inclusion.reflection.
 
-Example types_collection_all_delivers_menge_sorted_inclusion_reflexivity
-  : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) (s : Menge.Sorted A),
-      Menge.Sorted.Included s s
-  := @Menge.Sorted.Law.inclusion.reflexivity.
+Example types_collection_all_delivers_menge_ordered_inclusion_reflexivity
+  : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) (s : Menge.Ordered A),
+      Menge.Ordered.Included s s
+  := @Menge.Ordered.Law.inclusion.reflexivity.
 
-Example types_collection_all_delivers_menge_sorted_inclusion_transitivity
-  : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) (s : Menge.Sorted A) (t : Menge.Sorted A)
-      (u : Menge.Sorted A),
-      Menge.Sorted.Included s t -> Menge.Sorted.Included t u -> Menge.Sorted.Included s u
-  := @Menge.Sorted.Law.inclusion.transitivity.
+Example types_collection_all_delivers_menge_ordered_inclusion_transitivity
+  : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) (s : Menge.Ordered A) (t : Menge.Ordered A)
+      (u : Menge.Ordered A),
+      Menge.Ordered.Included s t -> Menge.Ordered.Included t u -> Menge.Ordered.Included s u
+  := @Menge.Ordered.Law.inclusion.transitivity.
 
-Example types_collection_all_delivers_menge_sorted_intersection_infimum
+Example types_collection_all_delivers_menge_ordered_intersection_infimum
   : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop)
-      (O : Ordered lt) (s : Menge.Sorted A) (t : Menge.Sorted A) (u : Menge.Sorted A),
-      Menge.Sorted.Included u (Menge.Sorted.intersection s t)
-      <-> (Menge.Sorted.Included u s /\ Menge.Sorted.Included u t)
-  := @Menge.Sorted.Law.intersection.infimum.
+      (O : Ordered lt) (s : Menge.Ordered A) (t : Menge.Ordered A) (u : Menge.Ordered A),
+      Menge.Ordered.Included u (Menge.Ordered.intersection s t)
+      <-> (Menge.Ordered.Included u s /\ Menge.Ordered.Included u t)
+  := @Menge.Ordered.Law.intersection.infimum.
 
-Example types_collection_all_delivers_menge_sorted_union_supremum
+Example types_collection_all_delivers_menge_ordered_union_supremum
   : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop)
-      (O : Ordered lt) (s : Menge.Sorted A) (t : Menge.Sorted A) (u : Menge.Sorted A),
-      Menge.Sorted.Included (Menge.Sorted.union s t) u
-      <-> (Menge.Sorted.Included s u /\ Menge.Sorted.Included t u)
-  := @Menge.Sorted.Law.union.supremum.
+      (O : Ordered lt) (s : Menge.Ordered A) (t : Menge.Ordered A) (u : Menge.Ordered A),
+      Menge.Ordered.Included (Menge.Ordered.union s t) u
+      <-> (Menge.Ordered.Included s u /\ Menge.Ordered.Included t u)
+  := @Menge.Ordered.Law.union.supremum.
 
-Example types_collection_all_delivers_menge_sorted_intersection_union_lattice
+Example types_collection_all_delivers_menge_ordered_intersection_union_lattice
   : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop)
-      (O : Ordered lt) (s : Menge.Sorted A) (t : Menge.Sorted A) (u : Menge.Sorted A),
-      Menge.Sorted.Included u (Menge.Sorted.intersection s t)
-      <-> (Menge.Sorted.Included u s /\ Menge.Sorted.Included u t)
+      (O : Ordered lt) (s : Menge.Ordered A) (t : Menge.Ordered A) (u : Menge.Ordered A),
+      Menge.Ordered.Included u (Menge.Ordered.intersection s t)
+      <-> (Menge.Ordered.Included u s /\ Menge.Ordered.Included u t)
   := fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) .
       Lattice.infimum.
 
-Example types_collection_all_delivers_menge_sorted_lattice_meeting_commutativity
+Example types_collection_all_delivers_menge_ordered_lattice_meeting_commutativity
   : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop)
-      (O : Ordered lt) (s : Menge.Sorted A) (t : Menge.Sorted A),
-      Menge.Sorted.Included (Menge.Sorted.intersection s t) (Menge.Sorted.intersection t s)
-      /\ Menge.Sorted.Included (Menge.Sorted.intersection t s) (Menge.Sorted.intersection s t)
+      (O : Ordered lt) (s : Menge.Ordered A) (t : Menge.Ordered A),
+      Menge.Ordered.Included (Menge.Ordered.intersection s t) (Menge.Ordered.intersection t s)
+      /\ Menge.Ordered.Included (Menge.Ordered.intersection t s) (Menge.Ordered.intersection s t)
   := fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt)
-      (s : Menge.Sorted A) (t : Menge.Sorted A) .
+      (s : Menge.Ordered A) (t : Menge.Ordered A) .
       Lattice.Law.meeting.commutativity s t.
 
-Example types_collection_all_delivers_menge_sorted_inclusion_bottom
-  : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) (s : Menge.Sorted A),
-      Menge.Sorted.Included (Menge.Sorted.empty) s
-  := @Menge.Sorted.Law.inclusion.bottom.
+Example types_collection_all_delivers_menge_ordered_inclusion_bottom
+  : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) (s : Menge.Ordered A),
+      Menge.Ordered.Included (Menge.Ordered.empty) s
+  := @Menge.Ordered.Law.inclusion.bottom.
 
-Example types_collection_all_delivers_menge_sorted_intersection_union_bounded_below_lattice
+Example types_collection_all_delivers_menge_ordered_intersection_union_bounded_below_lattice
   : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt),
-      Lattice.Bounded.Below (@Menge.Sorted.Included A E lt O) (@Menge.Sorted.intersection A E lt O)
-        (@Menge.Sorted.union A E lt O) (Menge.Sorted.empty)
+      Lattice.Bounded.Below (@Menge.Ordered.Included A E lt O) (@Menge.Ordered.intersection A E lt O)
+        (@Menge.Ordered.union A E lt O) (Menge.Ordered.empty)
   := fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) .
       _.
 
-Example types_collection_all_delivers_menge_sorted_intersection_union_distributive_lattice
+Example types_collection_all_delivers_menge_ordered_intersection_union_distributive_lattice
   : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt),
-      Lattice.Distributive (@Menge.Sorted.Included A E lt O) (@Menge.Sorted.intersection A E lt O)
-        (@Menge.Sorted.union A E lt O)
+      Lattice.Distributive (@Menge.Ordered.Included A E lt O) (@Menge.Ordered.intersection A E lt O)
+        (@Menge.Ordered.union A E lt O)
   := fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) .
       _.
 
-Example types_collection_all_delivers_menge_sorted_lattice_joining_right_identity
+Example types_collection_all_delivers_menge_ordered_lattice_joining_right_identity
   : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop)
-      (O : Ordered lt) (s : Menge.Sorted A),
-      Menge.Sorted.Included (Menge.Sorted.union s (Menge.Sorted.empty)) s
-      /\ Menge.Sorted.Included s (Menge.Sorted.union s (Menge.Sorted.empty))
+      (O : Ordered lt) (s : Menge.Ordered A),
+      Menge.Ordered.Included (Menge.Ordered.union s (Menge.Ordered.empty)) s
+      /\ Menge.Ordered.Included s (Menge.Ordered.union s (Menge.Ordered.empty))
   := fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt)
-      (s : Menge.Sorted A) .
+      (s : Menge.Ordered A) .
       Lattice.Bounded.Below.Law.joining.right.identity s.
 
-Example types_collection_all_delivers_menge_sorted_lattice_distributivity
+Example types_collection_all_delivers_menge_ordered_lattice_distributivity
   : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop)
-      (O : Ordered lt) (s : Menge.Sorted A) (t : Menge.Sorted A) (u : Menge.Sorted A),
-      Menge.Sorted.Included
-        (Menge.Sorted.intersection s (Menge.Sorted.union t u))
-        (Menge.Sorted.union (Menge.Sorted.intersection s t) (Menge.Sorted.intersection s u))
-      /\ Menge.Sorted.Included
-          (Menge.Sorted.union (Menge.Sorted.intersection s t) (Menge.Sorted.intersection s u))
-          (Menge.Sorted.intersection s (Menge.Sorted.union t u))
+      (O : Ordered lt) (s : Menge.Ordered A) (t : Menge.Ordered A) (u : Menge.Ordered A),
+      Menge.Ordered.Included
+        (Menge.Ordered.intersection s (Menge.Ordered.union t u))
+        (Menge.Ordered.union (Menge.Ordered.intersection s t) (Menge.Ordered.intersection s u))
+      /\ Menge.Ordered.Included
+          (Menge.Ordered.union (Menge.Ordered.intersection s t) (Menge.Ordered.intersection s u))
+          (Menge.Ordered.intersection s (Menge.Ordered.union t u))
   := fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt)
-      (s : Menge.Sorted A) (t : Menge.Sorted A) (u : Menge.Sorted A) .
+      (s : Menge.Ordered A) (t : Menge.Ordered A) (u : Menge.Ordered A) .
       Lattice.Distributive.Law.meeting.left.distributivity.over.joining s t u.
 
-Example types_collection_all_delivers_menge_sorted_contains
-  : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) (a : A) (s : Menge.Sorted A),
-      Menge.Sorted.Contains a s = (Menge.Sorted.test.member a s = true)
-  := fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) (a : A) (s : Menge.Sorted A) .
-      Identity.reflexivity (Menge.Sorted.test.member a s = true).
+Example types_collection_all_delivers_menge_ordered_contains
+  : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) (a : A) (s : Menge.Ordered A),
+      Menge.Ordered.Contains a s = (Menge.Ordered.test.member a s = true)
+  := fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) (a : A) (s : Menge.Ordered A) .
+      Identity.reflexivity (Menge.Ordered.test.member a s = true).
 
-Example types_collection_all_delivers_menge_sorted_sized
-  : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) (s : Menge.Sorted A),
-      Sized.cardinality s = Menge.Sorted.size s
-  := fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) (s : Menge.Sorted A) .
-      Identity.reflexivity (Menge.Sorted.size s).
+Example types_collection_all_delivers_menge_ordered_sized
+  : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) (s : Menge.Ordered A),
+      Sized.cardinality s = Menge.Ordered.size s
+  := fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) (s : Menge.Ordered A) .
+      Identity.reflexivity (Menge.Ordered.size s).
 
-Example types_collection_all_delivers_menge_sorted_container
-  : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) (a : A) (s : Menge.Sorted A),
-      Container.Contains a s = Menge.Sorted.Contains a s
-  := fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) (a : A) (s : Menge.Sorted A) .
-      Identity.reflexivity (Menge.Sorted.Contains a s).
+Example types_collection_all_delivers_menge_ordered_container
+  : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) (a : A) (s : Menge.Ordered A),
+      Container.Contains a s = Menge.Ordered.Contains a s
+  := fun (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) (a : A) (s : Menge.Ordered A) .
+      Identity.reflexivity (Menge.Ordered.Contains a s).
 
-Example types_collection_all_computes_menge_sorted_iterable
+Example types_collection_all_computes_menge_ordered_iterable
   : List.convert.from.iterator
-      (Iterable.seed (Menge.Sorted.convert.from.list (3%n0 :: 1%n0 :: 2%n0 :: [])%list))
+      (Iterable.seed (Menge.Ordered.convert.from.list (3%n0 :: 1%n0 :: 2%n0 :: [])%list))
     = (1%n0 :: 2%n0 :: 3%n0 :: [])%list
   := Identity.reflexivity _.
 
-Example types_collection_all_delivers_menge_sorted_iteration_specification
-  : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) (s : Menge.Sorted A),
-      List.convert.from.iterator (Iterable.seed s) = Menge.Sorted.convert.into.list s
-  := @Menge.Sorted.Law.iteration.specification.
+Example types_collection_all_delivers_menge_ordered_iteration_specification
+  : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop) (O : Ordered lt) (s : Menge.Ordered A),
+      List.convert.from.iterator (Iterable.seed s) = Menge.Ordered.convert.into.list s
+  := @Menge.Ordered.Law.iteration.specification.
 
-Example types_collection_all_delivers_menge_sorted_membership_notation
-  : 2%n0 \in Menge.Sorted.insert 2%n0 (Menge.Sorted.insert 1%n0 (Menge.Sorted.empty))
+Example types_collection_all_delivers_menge_ordered_membership_notation
+  : 2%n0 \in Menge.Ordered.insert 2%n0 (Menge.Ordered.insert 1%n0 (Menge.Ordered.empty))
   := Identity.reflexivity true.
 
-Example types_collection_all_computes_menge_sorted_test_equivalent
-  : Menge.Sorted.test.equivalent
-      (Menge.Sorted.insert 4%n0 (Menge.Sorted.insert 3%n0
-        (Menge.Sorted.insert 2%n0 (Menge.Sorted.insert 1%n0 (Menge.Sorted.empty)))))
-      (Menge.Sorted.insert 3%n0 (Menge.Sorted.insert 4%n0
-        (Menge.Sorted.insert 2%n0 (Menge.Sorted.insert 1%n0 (Menge.Sorted.empty)))))
+Example types_collection_all_computes_menge_ordered_equal_to
+  : ((Menge.Ordered.insert 4%n0 (Menge.Ordered.insert 3%n0
+        (Menge.Ordered.insert 2%n0 (Menge.Ordered.insert 1%n0 (Menge.Ordered.empty)))))
+      == (Menge.Ordered.insert 3%n0 (Menge.Ordered.insert 4%n0
+        (Menge.Ordered.insert 2%n0 (Menge.Ordered.insert 1%n0 (Menge.Ordered.empty))))))
     = true
-    /\ Menge.Sorted.test.equivalent
-        (Menge.Sorted.insert 1%n0 (Menge.Sorted.empty))
-        (Menge.Sorted.insert 2%n0 (Menge.Sorted.empty))
+    /\ ((Menge.Ordered.insert 1%n0 (Menge.Ordered.empty))
+        == (Menge.Ordered.insert 2%n0 (Menge.Ordered.empty)))
         = false
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
-Example types_collection_all_computes_menge_sorted_equal_to
-  : Menge.Sorted.equal_to (==)
-      (Menge.Sorted.insert 4%n0 (Menge.Sorted.insert 3%n0
-        (Menge.Sorted.insert 2%n0 (Menge.Sorted.insert 1%n0 (Menge.Sorted.empty)))))
-      (Menge.Sorted.insert 3%n0 (Menge.Sorted.insert 4%n0
-        (Menge.Sorted.insert 2%n0 (Menge.Sorted.insert 1%n0 (Menge.Sorted.empty)))))
-    = false
-  := Identity.reflexivity _.
+Example types_collection_all_delivers_menge_ordered_equality_reflection
+  : forall (s : Menge.Ordered Nat0) (t : Menge.Ordered Nat0),
+      Menge.Ordered.equal_to s t = true <-> s = t
+  := Menge.Ordered.Law.equality.reflection.
 
-Example types_collection_all_delivers_menge_sorted_equivalent_equivalence
-  : Equivalence (@Menge.Sorted.Equivalent Nat0 _ _ _)
-  := _.
+Example types_collection_all_delivers_menge_ordered_insertion_commutation
+  : forall (a : Nat0) (b : Nat0) (s : Menge.Ordered Nat0),
+      Menge.Ordered.insert a (Menge.Ordered.insert b s) = Menge.Ordered.insert b (Menge.Ordered.insert a s)
+  := Menge.Ordered.Law.insertion.commutation.
 
-Example types_collection_all_delivers_menge_sorted_equivalence_reflection
-  : forall (s : Menge.Sorted Nat0) (t : Menge.Sorted Nat0),
-      Menge.Sorted.test.equivalent s t = true <-> Menge.Sorted.Equivalent s t
-  := Menge.Sorted.Law.equivalence.reflection.
+Example types_collection_all_delivers_menge_ordered_intersection_left_distributivity_over_union
+  : forall (s : Menge.Ordered Nat0) (t : Menge.Ordered Nat0) (u : Menge.Ordered Nat0),
+      (s ** (t ++ u))%menge_ordered = ((s ** t) ++ (s ** u))%menge_ordered
+  := Menge.Ordered.Law.intersection.left.distributivity.over.union.
 
-Example types_collection_all_delivers_menge_sorted_equivalence_lattice
-  : forall (s : Menge.Sorted Nat0) (t : Menge.Sorted Nat0),
-      Menge.Sorted.Equivalent s t <-> Lattice.Equivalent s t
-  := Menge.Sorted.Law.equivalence.lattice.
+Example types_collection_all_delivers_menge_ordered_inclusion_antisymmetry
+  : forall (s : Menge.Ordered Nat0) (t : Menge.Ordered Nat0),
+      Menge.Ordered.Included s t -> Menge.Ordered.Included t s -> s = t
+  := Menge.Ordered.Law.inclusion.antisymmetry.
 
-Example types_collection_all_delivers_menge_sorted_insertion_commutation
-  : forall (a : Nat0) (b : Nat0) (s : Menge.Sorted Nat0),
-      Menge.Sorted.Equivalent
-        (Menge.Sorted.insert a (Menge.Sorted.insert b s)) (Menge.Sorted.insert b (Menge.Sorted.insert a s))
-  := Menge.Sorted.Law.insertion.commutation.
+Example types_collection_all_delivers_menge_ordered_lattice_order
+  : forall (s : Menge.Ordered Nat0) (t : Menge.Ordered Nat0),
+      (s [= t)%lattice = Menge.Ordered.Included s t
+  := fun (s : Menge.Ordered Nat0) (t : Menge.Ordered Nat0) .
+      Identity.reflexivity (Menge.Ordered.Included s t).
 
-Example types_collection_all_delivers_menge_sorted_insertion_congruence
-  : forall (a : Nat0) (s : Menge.Sorted Nat0) (s' : Menge.Sorted Nat0),
-      Menge.Sorted.Equivalent s s' ->
-      Menge.Sorted.Equivalent (Menge.Sorted.insert a s) (Menge.Sorted.insert a s')
-  := Menge.Sorted.Law.insertion.congruence.
+Example types_collection_all_delivers_menge_ordered_absorption
+  : forall (s : Menge.Ordered Nat0) (t : Menge.Ordered Nat0),
+      (s ** (s ++ t))%menge_ordered = s /\ (s ++ (s ** t))%menge_ordered = s
+  := Absorptive.absorptivity.
 
-Example types_collection_all_delivers_menge_sorted_removal_congruence
-  : forall (a : Nat0) (s : Menge.Sorted Nat0) (s' : Menge.Sorted Nat0),
-      Menge.Sorted.Equivalent s s' ->
-      Menge.Sorted.Equivalent (Menge.Sorted.remove a s) (Menge.Sorted.remove a s')
-  := Menge.Sorted.Law.removal.congruence.
+Example types_collection_all_computes_menge_ordered_notations
+  : let s : Menge.Ordered Nat0 := { 3%n0, 1%n0, 2%n0, 3%n0 }%menge_ordered in
+    let t : Menge.Ordered Nat0 := { 2%n0, 4%n0 }%menge_ordered in
+    Menge.Ordered.convert.into.list (s ++ t) = (1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: [])%list
+    /\ Menge.Ordered.convert.into.list (s \union t) = (1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: [])%list
+    /\ Menge.Ordered.convert.into.list (s ** t) = (2%n0 :: [])%list
+    /\ Menge.Ordered.convert.into.list (s \intersection t) = (2%n0 :: [])%list
+    /\ Menge.Ordered.convert.into.list (s -- t) = (1%n0 :: 3%n0 :: [])%list
+    /\ Menge.Ordered.convert.into.list (s \difference t) = (1%n0 :: 3%n0 :: [])%list
+    /\ Menge.Ordered.convert.into.list ({}%menge_ordered : Menge.Ordered Nat0) = []%list
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _)
+      \conj (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _)
+      \conj (Identity.reflexivity _).
 
-Example types_collection_all_delivers_menge_sorted_filtering_congruence
-  : forall (p : Nat0 -> Bool) (s : Menge.Sorted Nat0) (s' : Menge.Sorted Nat0),
-      Menge.Sorted.Equivalent s s' ->
-      Menge.Sorted.Equivalent (Menge.Sorted.filter p s) (Menge.Sorted.filter p s')
-  := Menge.Sorted.Law.filtering.congruence.
+Example types_collection_all_computes_menge_ordered_order
+  : ({ 1%n0, 5%n0 }%menge_ordered \less_than ({ 2%n0 }%menge_ordered : Menge.Ordered Nat0)) = true
+    /\ ({ 2%n0 }%menge_ordered \less_than ({ 1%n0, 5%n0 }%menge_ordered : Menge.Ordered Nat0)) = false
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
-Example types_collection_all_delivers_menge_sorted_union_congruence
-  : forall (s : Menge.Sorted Nat0) (s' : Menge.Sorted Nat0)
-      (t : Menge.Sorted Nat0) (t' : Menge.Sorted Nat0),
-      Menge.Sorted.Equivalent s s' -> Menge.Sorted.Equivalent t t' ->
-      Menge.Sorted.Equivalent (Menge.Sorted.union s t) (Menge.Sorted.union s' t')
-  := Menge.Sorted.Law.union.congruence.
+Example types_collection_all_delivers_menge_ordered_order_strict_reflection
+  : forall (s : Menge.Ordered Nat0) (t : Menge.Ordered Nat0),
+      Menge.Ordered.less_than s t = true <-> Menge.Ordered.LessThan s t
+  := Menge.Ordered.Law.order.strict.reflection.
 
-Example types_collection_all_delivers_menge_sorted_intersection_congruence
-  : forall (s : Menge.Sorted Nat0) (s' : Menge.Sorted Nat0)
-      (t : Menge.Sorted Nat0) (t' : Menge.Sorted Nat0),
-      Menge.Sorted.Equivalent s s' -> Menge.Sorted.Equivalent t t' ->
-      Menge.Sorted.Equivalent (Menge.Sorted.intersection s t) (Menge.Sorted.intersection s' t')
-  := Menge.Sorted.Law.intersection.congruence.
+Example types_collection_all_delivers_menge_ordered_order_strict_trichotomy
+  : forall (s : Menge.Ordered Nat0) (t : Menge.Ordered Nat0),
+      Menge.Ordered.LessThan s t \/ s = t \/ Menge.Ordered.LessThan t s
+  := Menge.Ordered.Law.order.strict.trichotomy.
 
-Example types_collection_all_delivers_menge_sorted_difference_congruence
-  : forall (s : Menge.Sorted Nat0) (s' : Menge.Sorted Nat0)
-      (t : Menge.Sorted Nat0) (t' : Menge.Sorted Nat0),
-      Menge.Sorted.Equivalent s s' -> Menge.Sorted.Equivalent t t' ->
-      Menge.Sorted.Equivalent (Menge.Sorted.difference s t) (Menge.Sorted.difference s' t')
-  := Menge.Sorted.Law.difference.congruence.
+Example types_collection_all_delivers_menge_ordered_membership_reflection
+  : forall (a : Nat0) (s : Menge.Ordered Nat0),
+      Menge.Ordered.test.member a s = true <-> Menge.Ordered.Contains a s
+  := Menge.Ordered.Law.membership.reflection.
 
-Example types_collection_all_computes_menge_sorted_lookups
-  : Menge.Sorted.minimum
-      (Menge.Sorted.convert.from.list (3%n0 :: 1%n0 :: 5%n0 :: [])%list)
+Example types_collection_all_delivers_menge_ordered_membership_by_reflection
+  : 2%n0 \in ({ 1%n0, 2%n0 }%menge_ordered : Menge.Ordered Nat0).
+Proof.
+  simpl Container.Contains, Menge_Ordered_container in |- *.
+  per reflexionem.
+Qed.
+
+Example types_collection_all_computes_menge_ordered_instances
+  : let s : Menge.Ordered Nat0 := { 3%n0, 1%n0, 2%n0 }%menge_ordered in
+    Sized.cardinality s = 3%nat0_fast_decimal /\ (s == s) = true
+    /\ Hash.digest Hasher.Polynomial s
+       = Hash.digest Hasher.Polynomial (Menge.Ordered.convert.into.tree s)
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_collection_all_computes_menge_ordered_lookups
+  : Menge.Ordered.minimum
+      (Menge.Ordered.convert.from.list (3%n0 :: 1%n0 :: 5%n0 :: [])%list)
     = Some 1%n0
-    /\ Menge.Sorted.maximum
-        (Menge.Sorted.convert.from.list (3%n0 :: 1%n0 :: 5%n0 :: [])%list)
+    /\ Menge.Ordered.maximum
+        (Menge.Ordered.convert.from.list (3%n0 :: 1%n0 :: 5%n0 :: [])%list)
         = Some 5%n0
-    /\ Menge.Sorted.floor 4%n0
-        (Menge.Sorted.convert.from.list (3%n0 :: 1%n0 :: 5%n0 :: [])%list)
+    /\ Menge.Ordered.floor 4%n0
+        (Menge.Ordered.convert.from.list (3%n0 :: 1%n0 :: 5%n0 :: [])%list)
         = Some 3%n0
-    /\ Menge.Sorted.ceiling 4%n0
-        (Menge.Sorted.convert.from.list (3%n0 :: 1%n0 :: 5%n0 :: [])%list)
+    /\ Menge.Ordered.ceiling 4%n0
+        (Menge.Ordered.convert.from.list (3%n0 :: 1%n0 :: 5%n0 :: [])%list)
         = Some 5%n0
-    /\ Menge.Sorted.ceiling 6%n0
-        (Menge.Sorted.convert.from.list (3%n0 :: 1%n0 :: 5%n0 :: [])%list)
+    /\ Menge.Ordered.ceiling 6%n0
+        (Menge.Ordered.convert.from.list (3%n0 :: 1%n0 :: 5%n0 :: [])%list)
         = None
   := (Identity.reflexivity _) \conj
       ((Identity.reflexivity _) \conj
         ((Identity.reflexivity _) \conj
           ((Identity.reflexivity _) \conj (Identity.reflexivity _)))).
 
-Example types_collection_all_delivers_menge_sorted_minimum_absence_specification
+Example types_collection_all_delivers_menge_ordered_minimum_absence_specification
   : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop)
-      (O : Ordered lt) (s : Menge.Sorted A),
-      Menge.Sorted.minimum s = None <-> (forall (a : A), Menge.Sorted.test.member a s = false)
-  := @Menge.Sorted.Law.minimum.absence.specification.
+      (O : Ordered lt) (s : Menge.Ordered A),
+      Menge.Ordered.minimum s = None <-> (forall (a : A), Menge.Ordered.test.member a s = false)
+  := @Menge.Ordered.Law.minimum.absence.specification.
 
-Example types_collection_all_delivers_menge_sorted_minimum_specification
+Example types_collection_all_delivers_menge_ordered_minimum_specification
   : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop)
-      (O : Ordered lt) (a : A) (s : Menge.Sorted A),
-      Menge.Sorted.minimum s = Some a
-      <-> Menge.Sorted.test.member a s = true
-          /\ (forall (b : A), Menge.Sorted.test.member b s = true -> Closure.Reflexive lt a b)
-  := @Menge.Sorted.Law.minimum.specification.
+      (O : Ordered lt) (a : A) (s : Menge.Ordered A),
+      Menge.Ordered.minimum s = Some a
+      <-> Menge.Ordered.test.member a s = true
+          /\ (forall (b : A), Menge.Ordered.test.member b s = true -> Closure.Reflexive lt a b)
+  := @Menge.Ordered.Law.minimum.specification.
 
-Example types_collection_all_delivers_menge_sorted_maximum_absence_specification
+Example types_collection_all_delivers_menge_ordered_maximum_absence_specification
   : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop)
-      (O : Ordered lt) (s : Menge.Sorted A),
-      Menge.Sorted.maximum s = None <-> (forall (a : A), Menge.Sorted.test.member a s = false)
-  := @Menge.Sorted.Law.maximum.absence.specification.
+      (O : Ordered lt) (s : Menge.Ordered A),
+      Menge.Ordered.maximum s = None <-> (forall (a : A), Menge.Ordered.test.member a s = false)
+  := @Menge.Ordered.Law.maximum.absence.specification.
 
-Example types_collection_all_delivers_menge_sorted_maximum_specification
+Example types_collection_all_delivers_menge_ordered_maximum_specification
   : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop)
-      (O : Ordered lt) (a : A) (s : Menge.Sorted A),
-      Menge.Sorted.maximum s = Some a
-      <-> Menge.Sorted.test.member a s = true
-          /\ (forall (b : A), Menge.Sorted.test.member b s = true -> Closure.Reflexive lt b a)
-  := @Menge.Sorted.Law.maximum.specification.
+      (O : Ordered lt) (a : A) (s : Menge.Ordered A),
+      Menge.Ordered.maximum s = Some a
+      <-> Menge.Ordered.test.member a s = true
+          /\ (forall (b : A), Menge.Ordered.test.member b s = true -> Closure.Reflexive lt b a)
+  := @Menge.Ordered.Law.maximum.specification.
 
-Example types_collection_all_delivers_menge_sorted_floor_absence_specification
+Example types_collection_all_delivers_menge_ordered_floor_absence_specification
   : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop)
-      (O : Ordered lt) (a : A) (s : Menge.Sorted A),
-      Menge.Sorted.floor a s = None
-      <-> (forall (b : A), Menge.Sorted.test.member b s = true -> lt a b)
-  := @Menge.Sorted.Law.floor.absence.specification.
+      (O : Ordered lt) (a : A) (s : Menge.Ordered A),
+      Menge.Ordered.floor a s = None
+      <-> (forall (b : A), Menge.Ordered.test.member b s = true -> lt a b)
+  := @Menge.Ordered.Law.floor.absence.specification.
 
-Example types_collection_all_delivers_menge_sorted_floor_specification
+Example types_collection_all_delivers_menge_ordered_floor_specification
   : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop)
-      (O : Ordered lt) (a : A) (b : A) (s : Menge.Sorted A),
-      Menge.Sorted.floor a s = Some b
-      <-> Menge.Sorted.test.member b s = true
+      (O : Ordered lt) (a : A) (b : A) (s : Menge.Ordered A),
+      Menge.Ordered.floor a s = Some b
+      <-> Menge.Ordered.test.member b s = true
           /\ Closure.Reflexive lt b a
           /\ (forall (c : A),
-                lt b c -> Closure.Reflexive lt c a -> Menge.Sorted.test.member c s = false)
-  := @Menge.Sorted.Law.floor.specification.
+                lt b c -> Closure.Reflexive lt c a -> Menge.Ordered.test.member c s = false)
+  := @Menge.Ordered.Law.floor.specification.
 
-Example types_collection_all_delivers_menge_sorted_ceiling_absence_specification
+Example types_collection_all_delivers_menge_ordered_ceiling_absence_specification
   : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop)
-      (O : Ordered lt) (a : A) (s : Menge.Sorted A),
-      Menge.Sorted.ceiling a s = None
-      <-> (forall (b : A), Menge.Sorted.test.member b s = true -> lt b a)
-  := @Menge.Sorted.Law.ceiling.absence.specification.
+      (O : Ordered lt) (a : A) (s : Menge.Ordered A),
+      Menge.Ordered.ceiling a s = None
+      <-> (forall (b : A), Menge.Ordered.test.member b s = true -> lt b a)
+  := @Menge.Ordered.Law.ceiling.absence.specification.
 
-Example types_collection_all_delivers_menge_sorted_ceiling_specification
+Example types_collection_all_delivers_menge_ordered_ceiling_specification
   : forall (A : Type) (E : Comparable A) (lt : A -> A -> Prop)
-      (O : Ordered lt) (a : A) (b : A) (s : Menge.Sorted A),
-      Menge.Sorted.ceiling a s = Some b
-      <-> Menge.Sorted.test.member b s = true
+      (O : Ordered lt) (a : A) (b : A) (s : Menge.Ordered A),
+      Menge.Ordered.ceiling a s = Some b
+      <-> Menge.Ordered.test.member b s = true
           /\ Closure.Reflexive lt a b
           /\ (forall (c : A),
-                lt c b -> Closure.Reflexive lt a c -> Menge.Sorted.test.member c s = false)
-  := @Menge.Sorted.Law.ceiling.specification.
+                lt c b -> Closure.Reflexive lt a c -> Menge.Ordered.test.member c s = false)
+  := @Menge.Ordered.Law.ceiling.specification.
 
 Example types_collection_all_delivers_menge_predicate
   : forall (A : Type) (a : A) (s : A -> Prop),
@@ -3165,8 +3185,8 @@ Example types_collection_all_computes_tree_avl_link
   : Tree.Binary.convert.into.list
       (Tree.Avl.convert.into.tree
         (Tree.Avl.link
-          (Menge.Sorted.convert.into.avl
-            (Menge.Sorted.convert.from.list (1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: [])%list))
+          (List.fold.left (fun (t : Tree.Avl Nat0) (a : Nat0) . Tree.Avl.insert a t) Tree.Avl.Leaf
+              (1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: [])%list)
           5%n0
           Tree.Avl.Leaf))
     = (1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: 5%n0 :: [])%list
@@ -3177,25 +3197,22 @@ Example types_collection_all_computes_tree_avl_split
       (Tree.Avl.convert.into.tree
         (\pi_1
           (Tree.Avl.split (fun (n : Nat0) . n) 3%n0
-            (Menge.Sorted.convert.into.avl
-              (Menge.Sorted.convert.from.list
-                (1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: 5%n0 :: [])%list)))))
+            (List.fold.left (fun (t : Tree.Avl Nat0) (a : Nat0) . Tree.Avl.insert a t) Tree.Avl.Leaf
+              (1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: 5%n0 :: [])%list))))
     = (1%n0 :: 2%n0 :: [])%list
     /\ \pi_1
         (\pi_2
           (Tree.Avl.split (fun (n : Nat0) . n) 3%n0
-            (Menge.Sorted.convert.into.avl
-              (Menge.Sorted.convert.from.list
-                (1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: 5%n0 :: [])%list))))
+            (List.fold.left (fun (t : Tree.Avl Nat0) (a : Nat0) . Tree.Avl.insert a t) Tree.Avl.Leaf
+              (1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: 5%n0 :: [])%list)))
         = Some 3%n0
     /\ Tree.Binary.convert.into.list
         (Tree.Avl.convert.into.tree
           (\pi_2
             (\pi_2
               (Tree.Avl.split (fun (n : Nat0) . n) 3%n0
-                (Menge.Sorted.convert.into.avl
-                  (Menge.Sorted.convert.from.list
-                    (1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: 5%n0 :: [])%list))))))
+                (List.fold.left (fun (t : Tree.Avl Nat0) (a : Nat0) . Tree.Avl.insert a t) Tree.Avl.Leaf
+              (1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: 5%n0 :: [])%list)))))
         = (4%n0 :: 5%n0 :: [])%list
   := (Identity.reflexivity _) \conj
       ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
@@ -4352,15 +4369,15 @@ Example types_collection_all_delivers_interval_allen_order_strict_trichotomy
 
 Example types_collection_all_computes_interval_allen_compose
   : Interval.Allen.compose Interval.Allen.meets Interval.Allen.meets
-    = ({ Interval.Allen.before })%menge
-    /\ Menge.Sorted.convert.into.list
+    = ({ Interval.Allen.before })%menge_ordered
+    /\ Menge.Ordered.convert.into.list
         (Interval.Allen.compose Interval.Allen.overlaps Interval.Allen.overlaps)
         = (Interval.Allen.before :: Interval.Allen.meets :: Interval.Allen.overlaps :: [])%list
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_computes_interval_allen_compose_membership
   : Interval.Allen.equals \in Interval.Allen.compose Interval.Allen.during Interval.Allen.contains
-    /\ Menge.Sorted.test.member Interval.Allen.after
+    /\ Menge.Ordered.test.member Interval.Allen.after
         (Interval.Allen.compose Interval.Allen.before Interval.Allen.before)
         = false
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
@@ -4719,13 +4736,13 @@ Example types_collection_all_delivers_graph_directed_conversion_list_validity
   := Graph.Directed.Law.conversion.list.validity.
 
 Example types_collection_all_computes_graph_directed_reachable
-  : Menge.Sorted.convert.into.list
+  : Menge.Ordered.convert.into.list
       (Graph.Directed.reachable 1%n0 types_collection_all_graph_directed)
     = (1%n0 :: 2%n0 :: 3%n0 :: [])%list
-    /\ Menge.Sorted.convert.into.list
+    /\ Menge.Ordered.convert.into.list
         (Graph.Directed.reachable 3%n0 types_collection_all_graph_directed)
         = (3%n0 :: [])%list
-    /\ Menge.Sorted.convert.into.list
+    /\ Menge.Ordered.convert.into.list
         (Graph.Directed.reachable 9%n0 types_collection_all_graph_directed)
         = (9%n0 :: [])%list
   := (Identity.reflexivity _) \conj ((Identity.reflexivity _) \conj (Identity.reflexivity _)).

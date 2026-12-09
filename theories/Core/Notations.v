@@ -37,10 +37,6 @@ Delimit Scope principia_list_plus_scope with list_plus.
 Declare Scope principia_list_heterogeneous_scope.
 Delimit Scope principia_list_heterogeneous_scope with list_heterogeneous.
 
-(* The notations of [Menge.Sorted], delimited but not opened: [({ a, b } ++ s)%menge]. *)
-Declare Scope principia_menge_scope.
-Delimit Scope principia_menge_scope with menge.
-
 (* The notations of [Menge.Ordered], delimited but not opened: [({ a, b } ++ s)%menge_ordered]. *)
 Declare Scope principia_menge_ordered_scope.
 Delimit Scope principia_menge_ordered_scope with menge_ordered.

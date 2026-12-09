@@ -7,7 +7,7 @@ From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Base.Comparison.
 From Principia Require Import Types.Collection.Interval.
 From Principia Require Import Types.Collection.List.
-From Principia Require Import Types.Collection.Menge.
+From Principia Require Import Types.Collection.Menge.Ordered.
 From Principia Require Import Types.Former.Extended.
 From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat0.
@@ -21,7 +21,7 @@ Local Unset Elimination Schemes.
 
 Local Open Scope principia_list_scope.
 
-Local Open Scope principia_menge_scope.
+Local Open Scope principia_menge_ordered_scope.
 
 Module Interval. (* Interval *)
 
@@ -372,8 +372,8 @@ Instance Interval_Allen_ordered
  * relation [t] to [k].
  *)
 (* Interval.Allen.compose *)
-(* [Allen -> Allen -> Menge.Sorted Allen] *)
-Definition compose : Allen -> Allen -> Menge.Sorted Allen := fun (r : Allen) (s : Allen) .
+(* [Allen -> Allen -> Menge.Ordered Allen] *)
+Definition compose : Allen -> Allen -> Menge.Ordered Allen := fun (r : Allen) (s : Allen) .
   match r with
   | Allen.before        =>
       match s with
@@ -850,7 +850,7 @@ Local Definition check := fun (l : List Nat0) .
         (fun (j : Interval Nat0) .
           composition.every
             (fun (k : Interval Nat0) .
-              Menge.Sorted.test.member (relate i k) (compose (relate i j) (relate j k)))
+              Menge.Ordered.test.member (relate i k) (compose (relate i j) (relate j k)))
             (composition.spans l))
         (composition.spans l))
     (composition.spans l).
@@ -892,7 +892,7 @@ Local Definition realizable := fun (l : List Nat0) (r : Allen) (s : Allen) (t : 
 (* [Allen -> Allen -> Bool] *)
 Local Definition complete := fun (r : Allen) (s : Allen) .
   composition.every (composition.realizable composition.places r s)
-    (Menge.Sorted.convert.into.list (compose r s)).
+    (Menge.Ordered.convert.into.list (compose r s)).
 
 (* The point at place [n] among [q0] to [q5], counted from zero, and [q5] past five. *)
 (* Interval.Allen.composition.position *)
@@ -1492,11 +1492,11 @@ Proof.
   let proof h2
     := every_specification _ _ _ &h1 (ranking_membership &ps &j &pj &sj &fj).
   let proof h3
-    : Menge.Sorted.test.member (relate &i' &k') (compose (relate &i' &j') (relate &j' &k')) = true
+    : Menge.Ordered.test.member (relate &i' &k') (compose (relate &i' &j') (relate &j' &k')) = true
     := every_specification _ _ _ &h2 (ranking_membership &ps &k &pk &sk &fk).
-  simpl (_ \in _), Menge_Sorted_container, Menge.Sorted.Contains in |- *.
-  euclid Menge.Sorted.test.member (relate &i &k) (compose (relate &i &j) (relate &j &k))
-    = Menge.Sorted.test.member (relate &i' &k') (compose (relate &i' &j') (relate &j' &k'))
+  simpl (_ \in _), Menge_Ordered_container, Menge.Ordered.Contains in |- *.
+  euclid Menge.Ordered.test.member (relate &i &k) (compose (relate &i &j) (relate &j &k))
+    = Menge.Ordered.test.member (relate &i' &k') (compose (relate &i' &j') (relate &j' &k'))
         per &rij, &rjk, &rik
     = true per &h3.
 Qed.
@@ -1629,8 +1629,8 @@ Local Lemma realization
               P i /\ P j /\ P k /\ relate i j = r /\ relate j k = s /\ relate i k = t.
 Proof.
   intros A E lt O f P e p r s t h.
-  simpl (_ \in _), Menge_Sorted_container, Menge.Sorted.Contains in &h.
-  let proof l := modus aequans (Menge.Sorted.Law.conversion.membership &t (compose &r &s)), &h.
+  simpl (_ \in _), Menge_Ordered_container, Menge.Ordered.Contains in &h.
+  let proof l := modus aequans (Menge.Ordered.Law.conversion.membership &t (compose &r &s)), &h.
   let proof w := every_specification _ _ _ (completing &r &s) &l.
   match (any_specification _ _ &w) with | i' wi end.
   match &wi with | si wj end.

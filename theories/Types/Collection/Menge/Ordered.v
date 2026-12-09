@@ -484,6 +484,23 @@ Qed.
 #[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
   fun () => constr:(@Menge.Ordered.Law.membership.reflection) :: known ().
 
+(* Two sets whose test gives the same answer at every element are the same set. *)
+(* Menge.Ordered.Law.membership.extensionality *)
+Theorem extensionality
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+      (s : T A) (t : T A),
+      (forall (a : A), test.member a s = test.member a t) -> s = t.
+Proof.
+  intros A E lt O s t h.
+  lemma same : forall (a : &A), test.member a &s = true <-> test.member a &t = true.
+  {
+    intro a.
+    leibniz (&h &a) in |- *.
+    divide et impera; ut supra.
+  }
+  ipso (membership_extensionality &s &t &same).
+Qed.
+
 End membership. (* Menge.Ordered.Law.membership *)
 
 Module conversion. (* Menge.Ordered.Law.conversion *)
@@ -713,6 +730,63 @@ Proof.
   }
   ipso (membership_extensionality _ _ &same).
 Qed.
+
+Module iteration. (* Menge.Ordered.Law.insertion.iteration *)
+
+(* The elements of [k] inserted into [s0] from the left: an element is in
+ * the end exactly when it was in [s0] or is in [k].
+ *)
+(* Menge.Ordered.Law.insertion.iteration.membership *)
+Theorem membership
+  : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
+      (a : A) (s0 : T A) (k : List A),
+      test.member a (List.fold.left (fun (u : T A) (b : A) . insert b u) s0 k) = true
+      <-> test.member a s0 = true \/ a \in k.
+Proof.
+  intros A E lt O a s0 k.
+  let ins := fun (u : T &A) (b : &A) . insert b u.
+  let &ins in |- *.
+  extro &s0.
+  match &k with | | b k' by IH end per List.induction.
+  - intro s0.
+    simpl in |- *.
+    divide et impera.
+    + intro c.
+      disj &c, _.
+    + intro d.
+      match &d with | c | f end.
+      * ipso &c.
+      * ex &f quodlibet.
+  - intro s0.
+    lemma step
+      : List.fold.left &ins &s0 (&b :: &k')%list = List.fold.left &ins (&ins &s0 &b) &k'.
+    {
+      quod idem est.
+    }
+    leibniz &step in |- *.
+    let proof i := &IH (&ins &s0 &b).
+    let proof m := insertion.membership &b &a &s0.
+    divide et impera.
+    + intro c.
+      modus aequans &i, &c |- d.
+      match &d with | c1 | c2 end.
+      * modus aequans &m, &c1 |- e.
+        match &e with | e1 | e2 end.
+        -- ipso (_ \disj (&e1 \disj _)).
+        -- disj &e2, _.
+      * ipso (_ \disj (_ \disj &c2)).
+    + intro d.
+      match &d with | c0 | d' end.
+      * modus aequans &m, (_ \disj &c0) |- c1.
+        ipso (modus aequans &i, (&c1 \disj _)).
+      * match &d' with | e | ck end.
+        --
+          modus aequans &m, (&e \disj _) |- c1.
+          ipso (modus aequans &i, (&c1 \disj _)).
+        -- ipso (modus aequans &i, (_ \disj &ck)).
+Qed.
+
+End iteration. (* Menge.Ordered.Law.insertion.iteration *)
 
 Module size. (* Menge.Ordered.Law.insertion.size *)
 
