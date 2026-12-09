@@ -33,8 +33,8 @@ Abbreviation Zero := Byte.Zero.
 (* Word.W8.modulus *)
 Abbreviation modulus := Byte.modulus.
 
-(* Word.W8.flip *)
-Abbreviation flip := Byte.flip.
+(* Word.W8.not *)
+Abbreviation not := Byte.not.
 
 (* Word.W8.and *)
 Abbreviation and := Byte.and.
@@ -115,8 +115,8 @@ Definition modulus := modulus.
 
 (* Word.W8.Width.Zero *)
 Definition Zero := Zero.
-(* Word.W8.Width.flip *)
-Definition flip := flip.
+(* Word.W8.Width.not *)
+Definition not := not.
 (* Word.W8.Width.and *)
 Definition and := and.
 (* Word.W8.Width.or *)
@@ -240,17 +240,17 @@ Proof.
   quod idem est.
 Qed.
 
-(* Word.W8.Width.Law.conversion.bytes.flipping *)
-Theorem flipping
+(* Word.W8.Width.Law.conversion.bytes.NOT *)
+Theorem NOT
   : forall (e : Endian) (x : T),
-      convert.into.bytes e (flip x) = List.map Byte.flip (convert.into.bytes e x).
+      convert.into.bytes e (not x) = List.map Byte.not (convert.into.bytes e x).
 Proof.
   intros e x.
   quod idem est.
 Qed.
 
-(* Word.W8.Width.Law.conversion.bytes.conjunction *)
-Theorem conjunction
+(* Word.W8.Width.Law.conversion.bytes.AND *)
+Theorem AND
   : forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (and x y)
       = List.zip.with' Byte.and (convert.into.bytes e x) (convert.into.bytes e y).
@@ -259,8 +259,8 @@ Proof.
   quod idem est.
 Qed.
 
-(* Word.W8.Width.Law.conversion.bytes.disjunction *)
-Theorem disjunction
+(* Word.W8.Width.Law.conversion.bytes.OR *)
+Theorem OR
   : forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (or x y)
       = List.zip.with' Byte.or (convert.into.bytes e x) (convert.into.bytes e y).
@@ -269,8 +269,8 @@ Proof.
   quod idem est.
 Qed.
 
-(* Word.W8.Width.Law.conversion.bytes.sejunction *)
-Theorem sejunction
+(* Word.W8.Width.Law.conversion.bytes.XOR *)
+Theorem XOR
   : forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (xor x y)
       = List.zip.with' Byte.xor (convert.into.bytes e x) (convert.into.bytes e y).

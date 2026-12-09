@@ -64,27 +64,38 @@ Example coding_machine_all_delivers_byte
   := Byte.Zero.
 
 Example coding_machine_all_delivers_byte_notation
-  : forall (x : Byte) (y : Byte), (x &. y)%byte = (y &. x)%byte
-  := Byte.Law.conjunction.commutativity.
+  : forall (x : Byte) (y : Byte), (x && y)%byte = (y && x)%byte
+  := Byte.Law.AND.commutativity.
 
 Example coding_machine_all_binds_byte_scope
-  : forall (x : Byte), Byte.flip (~. x) = x
-  := Byte.Law.flipping.involution.
+  : forall (x : Byte), Byte.not (~. x) = x
+  := Byte.Law.NOT.involution.
 
 Example coding_machine_all_delivers_byte_conjunction_idempotence
-  : forall (x : Byte), (x &. x)%byte = x
-  := Byte.Law.conjunction.idempotence.
+  : forall (x : Byte), (x && x)%byte = x
+  := Byte.Law.AND.idempotence.
 
 Example coding_machine_all_delivers_byte_disjunction_idempotence
-  : forall (x : Byte), (x |. x)%byte = x
-  := Byte.Law.disjunction.idempotence.
+  : forall (x : Byte), (x || x)%byte = x
+  := Byte.Law.OR.idempotence.
+
+Example coding_machine_all_computes_byte_gates
+  : Byte.nand 0xF0 0x3C = 0xCF%byte /\ Byte.nor 0xF0 0x3C = 0x03%byte
+    /\ Byte.xnor 0xF0 0x3C = 0x33%byte /\ Byte.implies 0xF0 0x3C = 0x3F%byte
+    /\ Byte.nimplies 0xF0 0x3C = 0xC0%byte
+  := Identity.reflexivity _ \conj Identity.reflexivity _ \conj Identity.reflexivity _
+      \conj Identity.reflexivity _ \conj Identity.reflexivity _.
+
+Example coding_machine_all_delivers_word_nand
+  : forall (x : Word.W16) (y : Word.W16), Word.W16.nand x y = (~. (x && y))%w16
+  := Word.W16.Law.NAND.specification.
 
 Example coding_machine_all_delivers_byte_rotation_inverse
   : forall (x : Byte) (k : Nat0.Fast), Word.W8.rotate.right (Word.W8.rotate.left x k) k = x
   := Word.W8.Law.rotation.left.inverse.
 
 Example coding_machine_all_computes_byte_shift_right
-  : Word.W8.shift.right (Byte.flip Byte.Zero) 11%nat0_fast
+  : Word.W8.shift.right (Byte.not Byte.Zero) 11%nat0_fast
       = Byte.introduction
           0 0 0 1 1 1 1 1
   := Identity.reflexivity _.
@@ -963,7 +974,7 @@ Fail Example coding_machine_all_refuses_bit_literal_two
   := 2%bit.
 
 Example coding_machine_all_reads_byte_literal
-  : 0xFF%byte = Byte.flip Byte.Zero
+  : 0xFF%byte = Byte.not Byte.Zero
   := Identity.reflexivity _.
 
 Example coding_machine_all_reads_byte_literal_zero
@@ -987,7 +998,7 @@ Example coding_machine_all_reads_u8_literal
   := Identity.reflexivity _.
 
 Example coding_machine_all_reads_u8_literal_hexadecimal
-  : 0xFF%u8 = U8.introduction (Byte.flip Byte.Zero)
+  : 0xFF%u8 = U8.introduction (Byte.not Byte.Zero)
   := Identity.reflexivity _.
 
 Example coding_machine_all_reads_u8_literal_arithmetic
@@ -1689,12 +1700,12 @@ Example coding_machine_all_delivers_w16
   := Word.W16.Zero.
 
 Example coding_machine_all_delivers_w16_notation
-  : forall (x : Word.W16) (y : Word.W16), (x &. y)%w16 = (y &. x)%w16
-  := Word.W16.Law.conjunction.commutativity.
+  : forall (x : Word.W16) (y : Word.W16), (x && y)%w16 = (y && x)%w16
+  := Word.W16.Law.AND.commutativity.
 
 Example coding_machine_all_binds_w16_scope
-  : forall (x : Word.W16), Word.W16.flip (~. x) = x
-  := Word.W16.Law.flipping.involution.
+  : forall (x : Word.W16), Word.W16.not (~. x) = x
+  := Word.W16.Law.NOT.involution.
 
 Example coding_machine_all_delivers_w16_rotation_inverse
   : forall (x : Word.W16) (k : Nat0.Fast), Word.W16.rotate.right (Word.W16.rotate.left x k) k = x
@@ -1705,7 +1716,7 @@ Example coding_machine_all_reads_w16_literal
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_w16_conjunction
-  : (0x00FF &. 0x0F0F)%w16 = 0x000F%w16
+  : (0x00FF && 0x0F0F)%w16 = 0x000F%w16
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_w16_shift_left
@@ -1738,9 +1749,9 @@ Example coding_machine_all_delivers_w16_bytes_injectivity
 
 Example coding_machine_all_delivers_w16_conversion_bytes_conjunction
   : forall (e : Endian) (x : Word.W16) (y : Word.W16),
-      Word.W16.convert.into.bytes e (x &. y)%w16
+      Word.W16.convert.into.bytes e (x && y)%w16
       = List.zip.with' Byte.and (Word.W16.convert.into.bytes e x) (Word.W16.convert.into.bytes e y)
-  := Word.W16.Law.conversion.bytes.conjunction.
+  := Word.W16.Law.conversion.bytes.AND.
 
 (* Each width, and so each architecture's name for it, is a [Word.Width]. *)
 Module coding_machine_all_delivers_word_width_w16 : Word.Width := Word.W16.Width.
@@ -1750,20 +1761,20 @@ Module coding_machine_all_delivers_word_width_w128 : Word.Width := Word.W128.Wid
 Module coding_machine_all_delivers_word_width_arm : Word.Width := Word.ARM.Q.Width.
 
 Example coding_machine_all_delivers_w128_sejunction_irreflexivity
-  : forall (x : Word.W128), (x ^. x)%w128 = Word.W128.Zero
-  := Word.W128.Law.sejunction.irreflexivity.
+  : forall (x : Word.W128), (x ^^ x)%w128 = Word.W128.Zero
+  := Word.W128.Law.XOR.irreflexivity.
 
 Example coding_machine_all_delivers_w128_sejunction_inverse
-  : forall (x : Word.W128), (x ^. x)%w128 = Word.W128.Zero /\ (x ^. x)%w128 = Word.W128.Zero
-  := Word.W128.Law.sejunction.inverse.
+  : forall (x : Word.W128), (x ^^ x)%w128 = Word.W128.Zero /\ (x ^^ x)%w128 = Word.W128.Zero
+  := Word.W128.Law.XOR.inverse.
 
 Example coding_machine_all_delivers_w128_conjunction_idempotence
-  : forall (x : Word.W128), (x &. x)%w128 = x
-  := Word.W128.Law.conjunction.idempotence.
+  : forall (x : Word.W128), (x && x)%w128 = x
+  := Word.W128.Law.AND.idempotence.
 
 Example coding_machine_all_delivers_w128_disjunction_idempotence
-  : forall (x : Word.W128), (x |. x)%w128 = x
-  := Word.W128.Law.disjunction.idempotence.
+  : forall (x : Word.W128), (x || x)%w128 = x
+  := Word.W128.Law.OR.idempotence.
 
 Example coding_machine_all_computes_w64_equal_to
   : Word.W64.equal_to 0x0123456789ABCDEF 0x0123456789ABCDEF = true
@@ -1895,7 +1906,7 @@ Example coding_machine_all_computes_u16_convert_from_bin_signed
 
 Example coding_machine_all_reads_u16_literal_hexadecimal
   : 0xFFFF%u16
-    = U16.introduction (Word.W16.introduction (Byte.flip Byte.Zero) (Byte.flip Byte.Zero))
+    = U16.introduction (Word.W16.introduction (Byte.not Byte.Zero) (Byte.not Byte.Zero))
   := Identity.reflexivity _.
 
 Example coding_machine_all_reads_u16_literal_arithmetic
@@ -2117,12 +2128,12 @@ Example coding_machine_all_delivers_w32
   := Word.W32.Zero.
 
 Example coding_machine_all_delivers_w32_notation
-  : forall (x : Word.W32) (y : Word.W32), (x |. y)%w32 = (y |. x)%w32
-  := Word.W32.Law.disjunction.commutativity.
+  : forall (x : Word.W32) (y : Word.W32), (x || y)%w32 = (y || x)%w32
+  := Word.W32.Law.OR.commutativity.
 
 Example coding_machine_all_binds_w32_scope
-  : forall (x : Word.W32), Word.W32.flip (~. x) = x
-  := Word.W32.Law.flipping.involution.
+  : forall (x : Word.W32), Word.W32.not (~. x) = x
+  := Word.W32.Law.NOT.involution.
 
 Example coding_machine_all_delivers_w32_rotation_inverse
   : forall (x : Word.W32) (k : Nat0.Fast), Word.W32.rotate.left (Word.W32.rotate.right x k) k = x
@@ -2133,7 +2144,7 @@ Example coding_machine_all_reads_w32_literal
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_w32_conjunction
-  : (0x0000FFFF &. 0x0F0F0F0F)%w32 = 0x00000F0F%w32
+  : (0x0000FFFF && 0x0F0F0F0F)%w32 = 0x00000F0F%w32
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_w32_shift_left
@@ -2294,7 +2305,7 @@ Example coding_machine_all_reads_u32_literal_hexadecimal
   : 0xFFFFFFFF%u32
     = U32.introduction
         (Word.W32.introduction
-          (Byte.flip Byte.Zero) (Byte.flip Byte.Zero) (Byte.flip Byte.Zero) (Byte.flip Byte.Zero))
+          (Byte.not Byte.Zero) (Byte.not Byte.Zero) (Byte.not Byte.Zero) (Byte.not Byte.Zero))
   := Identity.reflexivity _.
 
 Example coding_machine_all_reads_u32_literal_arithmetic
@@ -2516,12 +2527,12 @@ Example coding_machine_all_delivers_w64
   := Word.W64.Zero.
 
 Example coding_machine_all_delivers_w64_notation
-  : forall (x : Word.W64) (y : Word.W64), (x ^. y)%w64 = (y ^. x)%w64
-  := Word.W64.Law.sejunction.commutativity.
+  : forall (x : Word.W64) (y : Word.W64), (x ^^ y)%w64 = (y ^^ x)%w64
+  := Word.W64.Law.XOR.commutativity.
 
 Example coding_machine_all_binds_w64_scope
-  : forall (x : Word.W64), Word.W64.flip (~. x) = x
-  := Word.W64.Law.flipping.involution.
+  : forall (x : Word.W64), Word.W64.not (~. x) = x
+  := Word.W64.Law.NOT.involution.
 
 Example coding_machine_all_delivers_w64_rotation_inverse
   : forall (x : Word.W64) (k : Nat0.Fast), Word.W64.rotate.right (Word.W64.rotate.left x k) k = x
@@ -2534,7 +2545,7 @@ Example coding_machine_all_reads_w64_literal
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_w64_disjunction
-  : (0x00000000000000F0 |. 0x000000000000000F)%w64 = 0x00000000000000FF%w64
+  : (0x00000000000000F0 || 0x000000000000000F)%w64 = 0x00000000000000FF%w64
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_w64_shift_left
@@ -2690,8 +2701,8 @@ Example coding_machine_all_reads_u64_literal_hexadecimal
   : 0xFFFFFFFFFFFFFFFF%u64
     = U64.introduction
         (Word.W64.introduction
-          (Byte.flip Byte.Zero) (Byte.flip Byte.Zero) (Byte.flip Byte.Zero) (Byte.flip Byte.Zero)
-          (Byte.flip Byte.Zero) (Byte.flip Byte.Zero) (Byte.flip Byte.Zero) (Byte.flip Byte.Zero))
+          (Byte.not Byte.Zero) (Byte.not Byte.Zero) (Byte.not Byte.Zero) (Byte.not Byte.Zero)
+          (Byte.not Byte.Zero) (Byte.not Byte.Zero) (Byte.not Byte.Zero) (Byte.not Byte.Zero))
   := Identity.reflexivity _.
 
 Example coding_machine_all_reads_u64_literal_arithmetic
@@ -2917,12 +2928,12 @@ Example coding_machine_all_delivers_w128
   := Word.W128.Zero.
 
 Example coding_machine_all_delivers_w128_notation
-  : forall (x : Word.W128) (y : Word.W128), (x |. y)%w128 = (y |. x)%w128
-  := Word.W128.Law.disjunction.commutativity.
+  : forall (x : Word.W128) (y : Word.W128), (x || y)%w128 = (y || x)%w128
+  := Word.W128.Law.OR.commutativity.
 
 Example coding_machine_all_binds_w128_scope
-  : forall (x : Word.W128), Word.W128.flip (~. x) = x
-  := Word.W128.Law.flipping.involution.
+  : forall (x : Word.W128), Word.W128.not (~. x) = x
+  := Word.W128.Law.NOT.involution.
 
 Example coding_machine_all_delivers_w128_rotation_inverse
   : forall (x : Word.W128) (k : Nat0.Fast), Word.W128.rotate.left (Word.W128.rotate.right x k) k = x
@@ -2936,7 +2947,7 @@ Example coding_machine_all_reads_w128_literal
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_w128_sejunction
-  : (0x0123456789ABCDEF0123456789ABCDEF ^. 0x0123456789ABCDEF0123456789ABCDEF)%w128 = 0x0%w128
+  : (0x0123456789ABCDEF0123456789ABCDEF ^^ 0x0123456789ABCDEF0123456789ABCDEF)%w128 = 0x0%w128
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_w128_exclusive_disjunction

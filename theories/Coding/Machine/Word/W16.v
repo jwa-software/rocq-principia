@@ -84,12 +84,12 @@ Definition Zero := Word.W16.introduction Byte.Zero Byte.Zero.
 (* [Nat.Fast] *)
 Definition modulus := 10000000000000000%nat_fast.
 
-(* Word.W16.flip *)
+(* Word.W16.not *)
 (* [W16 -> W16] *)
-Definition flip := fun (x : W16) .
-  Word.W16.introduction (Byte.flip (byte.one x)) (Byte.flip (byte.zero x)).
+Definition not := fun (x : W16) .
+  Word.W16.introduction (Byte.not (byte.one x)) (Byte.not (byte.zero x)).
 
-Notation "~. x" := (flip x) (only parsing)
+Notation "~. x" := (not x) (only parsing)
   : principia_w16_scope.
 
 (* Byte by byte. *)
@@ -99,7 +99,7 @@ Definition and := fun (x : W16) (y : W16) .
   Word.W16.introduction
     (Byte.and (byte.one x) (byte.one y)) (Byte.and (byte.zero x) (byte.zero y)).
 
-Notation "x &. y" := (and x y) (only parsing)
+Notation "x && y" := (and x y) (only parsing)
   : principia_w16_scope.
 
 (* Word.W16.or *)
@@ -108,7 +108,7 @@ Definition or := fun (x : W16) (y : W16) .
   Word.W16.introduction
     (Byte.or (byte.one x) (byte.one y)) (Byte.or (byte.zero x) (byte.zero y)).
 
-Notation "x |. y" := (or x y) (only parsing)
+Notation "x || y" := (or x y) (only parsing)
   : principia_w16_scope.
 
 (* Word.W16.xor *)
@@ -117,7 +117,7 @@ Definition xor := fun (x : W16) (y : W16) .
   Word.W16.introduction
     (Byte.xor (byte.one x) (byte.one y)) (Byte.xor (byte.zero x) (byte.zero y)).
 
-Notation "x ^. y" := (xor x y) (only parsing)
+Notation "x ^^ y" := (xor x y) (only parsing)
   : principia_w16_scope.
 
 (* One place toward the most significant end, a [0] coming in at the other. *)
@@ -352,8 +352,8 @@ Definition modulus := modulus.
 
 (* Word.W16.Width.Zero *)
 Definition Zero := Zero.
-(* Word.W16.Width.flip *)
-Definition flip := flip.
+(* Word.W16.Width.not *)
+Definition not := not.
 (* Word.W16.Width.and *)
 Definition and := and.
 (* Word.W16.Width.or *)
@@ -490,18 +490,18 @@ Proof.
   match &e with | Little | Big end; quod idem est.
 Qed.
 
-(* Word.W16.Width.Law.conversion.bytes.flipping *)
-Theorem flipping
+(* Word.W16.Width.Law.conversion.bytes.NOT *)
+Theorem NOT
   : forall (e : Endian) (x : T),
-      convert.into.bytes e (flip x) = List.map Byte.flip (convert.into.bytes e x).
+      convert.into.bytes e (not x) = List.map Byte.not (convert.into.bytes e x).
 Proof.
   intros e x.
   match &x with | introduction x1 x0 end.
   match &e with | Little | Big end; quod idem est.
 Qed.
 
-(* Word.W16.Width.Law.conversion.bytes.conjunction *)
-Theorem conjunction
+(* Word.W16.Width.Law.conversion.bytes.AND *)
+Theorem AND
   : forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (and x y)
       = List.zip.with' Byte.and (convert.into.bytes e x) (convert.into.bytes e y).
@@ -512,8 +512,8 @@ Proof.
   match &e with | Little | Big end; quod idem est.
 Qed.
 
-(* Word.W16.Width.Law.conversion.bytes.disjunction *)
-Theorem disjunction
+(* Word.W16.Width.Law.conversion.bytes.OR *)
+Theorem OR
   : forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (or x y)
       = List.zip.with' Byte.or (convert.into.bytes e x) (convert.into.bytes e y).
@@ -524,8 +524,8 @@ Proof.
   match &e with | Little | Big end; quod idem est.
 Qed.
 
-(* Word.W16.Width.Law.conversion.bytes.sejunction *)
-Theorem sejunction
+(* Word.W16.Width.Law.conversion.bytes.XOR *)
+Theorem XOR
   : forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (xor x y)
       = List.zip.with' Byte.xor (convert.into.bytes e x) (convert.into.bytes e y).
@@ -864,47 +864,47 @@ Number Notation Word.W16 Word.W16.convert.from.numeral Word.W16.convert.into.num
 Bind Scope principia_w16_scope with Word.W16.
 
 Instance W16_and_monoid
-  : Monoid Word.W16.and (Word.W16.flip Word.W16.Zero) :=
+  : Monoid Word.W16.and (Word.W16.not Word.W16.Zero) :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := {| Associative.associativity := Word.W16.Law.conjunction.associativity |} |}
-   ; Monoid.identity := Word.W16.Law.conjunction.identity |}.
+      {| Semi.Group.associativity := {| Associative.associativity := Word.W16.Law.AND.associativity |} |}
+   ; Monoid.identity := Word.W16.Law.AND.identity |}.
 
 Instance W16_or_monoid
   : Monoid Word.W16.or Word.W16.Zero :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := {| Associative.associativity := Word.W16.Law.disjunction.associativity |} |}
-   ; Monoid.identity := Word.W16.Law.disjunction.identity |}.
+      {| Semi.Group.associativity := {| Associative.associativity := Word.W16.Law.OR.associativity |} |}
+   ; Monoid.identity := Word.W16.Law.OR.identity |}.
 
 Instance W16_xor_monoid
   : Monoid Word.W16.xor Word.W16.Zero :=
   {| Monoid.semigroup :=
-      {| Semi.Group.associativity := {| Associative.associativity := Word.W16.Law.sejunction.associativity |} |}
-   ; Monoid.identity := Word.W16.Law.sejunction.identity |}.
+      {| Semi.Group.associativity := {| Associative.associativity := Word.W16.Law.XOR.associativity |} |}
+   ; Monoid.identity := Word.W16.Law.XOR.identity |}.
 
 Instance W16_and_commutative
   : Commutative Word.W16.and :=
-  {| Commutative.commutativity := Word.W16.Law.conjunction.commutativity |}.
+  {| Commutative.commutativity := Word.W16.Law.AND.commutativity |}.
 
 Instance W16_or_commutative
   : Commutative Word.W16.or :=
-  {| Commutative.commutativity := Word.W16.Law.disjunction.commutativity |}.
+  {| Commutative.commutativity := Word.W16.Law.OR.commutativity |}.
 
 Instance W16_xor_commutative
   : Commutative Word.W16.xor :=
-  {| Commutative.commutativity := Word.W16.Law.sejunction.commutativity |}.
+  {| Commutative.commutativity := Word.W16.Law.XOR.commutativity |}.
 
 Instance W16_and_idempotent
   : Idempotent Word.W16.and :=
-  {| Idempotent.idempotence := Word.W16.Law.conjunction.idempotence |}.
+  {| Idempotent.idempotence := Word.W16.Law.AND.idempotence |}.
 
 Instance W16_or_idempotent
   : Idempotent Word.W16.or :=
-  {| Idempotent.idempotence := Word.W16.Law.disjunction.idempotence |}.
+  {| Idempotent.idempotence := Word.W16.Law.OR.idempotence |}.
 
 Instance W16_xor_group
   : Group Word.W16.xor Word.W16.Zero (fun (x : Word.W16) . x) :=
   {| Group.monoid := W16_xor_monoid
-   ; Group.inverse := Word.W16.Law.sejunction.inverse |}.
+   ; Group.inverse := Word.W16.Law.XOR.inverse |}.
 
 Instance W16_xor_abelian_group
   : Group.Abelian Word.W16.xor Word.W16.Zero (fun (x : Word.W16) . x) :=
@@ -914,7 +914,7 @@ Instance W16_xor_abelian_group
 Instance W16_ring
   : Ring
       Word.W16.xor Word.W16.Zero (fun (x : Word.W16) . x)
-      Word.W16.and (Word.W16.flip Word.W16.Zero) :=
+      Word.W16.and (Word.W16.not Word.W16.Zero) :=
   {| Ring.abelian_group := W16_xor_abelian_group
    ; Ring.monoid := W16_and_monoid
-   ; Ring.distributivity := {| Distributive.distributivity := Word.W16.Law.conjunction.distributivity.over.sejunction |} |}.
+   ; Ring.distributivity := {| Distributive.distributivity := Word.W16.Law.AND.distributivity.over.XOR |} |}.

@@ -353,8 +353,6 @@ Reserved Notation "~. b"
   (at level 35, right associativity).
 Reserved Notation "x && y"
   (at level 40, left associativity).
-Reserved Notation "x &. y"
-  (at level 40, left associativity).
 Reserved Notation "x * y"
   (at level 40, left associativity).
 (* [x % y] is the scope delimiter's own syntax, so the quotient and the
@@ -366,11 +364,7 @@ Reserved Notation "x %. y"
   (at level 40, left associativity).
 Reserved Notation "x ^^ y"
   (at level 45, left associativity).
-Reserved Notation "x ^. y"
-  (at level 45, left associativity).
 Reserved Notation "x || y"
-  (at level 50, left associativity).
-Reserved Notation "x |. y"
   (at level 50, left associativity).
 Reserved Notation "x + y"
   (at level 50, left associativity).
