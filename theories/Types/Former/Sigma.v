@@ -86,3 +86,8 @@ End Law. (* Sigma.Law *)
 End Sigma. (* Sigma *)
 
 Abbreviation Sigma := Sigma.T.
+
+(* [Sigma A B] written as a sum over its witness, [\Sigma (a : A), B a]. *)
+Notation "\Sigma x .. y , p" := (Sigma _ (fun x . .. (Sigma _ (fun y . p)) ..))
+  (at level 10, x binder, y binder, p at level 200)
+  : principia_type_scope.

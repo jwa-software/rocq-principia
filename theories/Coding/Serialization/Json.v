@@ -1163,13 +1163,13 @@ Definition measure := fun (k : Key) .
 Definition Answer := fun (k : Key) .
   match k return \Universe with
   | l \coproduct _ =>
-      Sigma (Result (Json \Product List Utf8) (Error \Product List Utf8)) (Suffix l)
+      \Sigma (r : Result (Json \Product List Utf8) (Error \Product List Utf8)), Suffix l r
   | _ \coproduct (l \coproduct _) =>
-      Sigma (Result (List Json \Product List Utf8) (Error \Product List Utf8)) (Suffix l)
+      \Sigma (r : Result (List Json \Product List Utf8) (Error \Product List Utf8)), Suffix l r
   | _ \coproduct (_ \coproduct l) =>
-      Sigma
-        (Result (List (Utf8.String \Product Json) \Product List Utf8) (Error \Product List Utf8))
-        (Suffix l)
+      \Sigma
+        (r : Result (List (Utf8.String \Product Json) \Product List Utf8) (Error \Product List Utf8)),
+        Suffix l r
   end.
 
 Module Law1. (* Json.Law *)
@@ -5300,7 +5300,7 @@ Definition value := fun (l : List Utf8)
   match List.drop.while test.whitespace l as m
     return
       (\forsome (p : List Utf8), l = p ++ m) ->
-      Sigma (Result (Json \Product List Utf8) (Error \Product List Utf8)) (Suffix l)
+      \Sigma (r : Result (Json \Product List Utf8) (Error \Product List Utf8)), Suffix l r
   with
   | [] =>
       fun (_ : \forsome (p : List Utf8), l = p ++ []) .
@@ -5315,7 +5315,7 @@ Definition value := fun (l : List Utf8)
             match List.drop.while test.whitespace r as m
               return
                 (\forsome (p : List Utf8), r = p ++ m) ->
-                Sigma (Result (Json \Product List Utf8) (Error \Product List Utf8)) (Suffix l)
+                \Sigma (r : Result (Json \Product List Utf8) (Error \Product List Utf8)), Suffix l r
             with
             | [] =>
                 fun (_ : \forsome (p : List Utf8), r = p ++ []) .
@@ -5345,7 +5345,7 @@ Definition value := fun (l : List Utf8)
                 match List.drop.while test.whitespace r as m
                   return
                     (\forsome (p : List Utf8), r = p ++ m) ->
-                    Sigma (Result (Json \Product List Utf8) (Error \Product List Utf8)) (Suffix l)
+                    \Sigma (r : Result (Json \Product List Utf8) (Error \Product List Utf8)), Suffix l r
                 with
                 | [] =>
                     fun (_ : \forsome (p : List Utf8), r = p ++ []) .
@@ -5391,7 +5391,7 @@ Definition elements := fun (l : List Utf8)
   match Sigma.witness s as q
     return
       Suffix l q
-      -> Sigma (Result (List Json \Product List Utf8) (Error \Product List Utf8)) (Suffix l)
+      -> \Sigma (r : Result (List Json \Product List Utf8) (Error \Product List Utf8)), Suffix l r
   with
   | Result.Error e =>
       fun (_ : Suffix l (Result.Error e)) . Sigma.introduction (Result.Error e) (suffix.refusal l e)
@@ -5401,7 +5401,7 @@ Definition elements := fun (l : List Utf8)
         match List.drop.while test.whitespace r as m
           return
             (\forsome (p : List Utf8), r = p ++ m) ->
-            Sigma (Result (List Json \Product List Utf8) (Error \Product List Utf8)) (Suffix l)
+            \Sigma (r : Result (List Json \Product List Utf8) (Error \Product List Utf8)), Suffix l r
         with
         | [] =>
             fun (_ : \forsome (p : List Utf8), r = p ++ []) .
@@ -5448,9 +5448,9 @@ Definition members := fun (l : List Utf8)
   match read.string (List.drop.while test.whitespace l) as q
     return
       Suffix (List.drop.while test.whitespace l) q ->
-      Sigma
-        (Result (List (Utf8.String \Product Json) \Product List Utf8) (Error \Product List Utf8))
-        (Suffix l)
+      \Sigma
+        (r : Result (List (Utf8.String \Product Json) \Product List Utf8) (Error \Product List Utf8)),
+        Suffix l r
   with
   | Result.Error e =>
       fun (_ : Suffix (List.drop.while test.whitespace l) (Result.Error e)) .
@@ -5462,10 +5462,10 @@ Definition members := fun (l : List Utf8)
         match List.drop.while test.whitespace r as m
           return
             (\forsome (p : List Utf8), r = p ++ m) ->
-            Sigma
-              (Result (List (Utf8.String \Product Json) \Product List Utf8)
-                (Error \Product List Utf8))
-              (Suffix l)
+            \Sigma
+              (r : Result (List (Utf8.String \Product Json) \Product List Utf8)
+                (Error \Product List Utf8)),
+              Suffix l r
         with
         | [] =>
             fun (_ : \forsome (p : List Utf8), r = p ++ []) .
@@ -5486,10 +5486,10 @@ Definition members := fun (l : List Utf8)
                   match Sigma.witness s as q
                     return
                       Suffix r' q ->
-                      Sigma
-                        (Result (List (Utf8.String \Product Json) \Product List Utf8)
-                          (Error \Product List Utf8))
-                        (Suffix l)
+                      \Sigma
+                        (r : Result (List (Utf8.String \Product Json) \Product List Utf8)
+                          (Error \Product List Utf8)),
+                        Suffix l r
                   with
                   | Result.Error e =>
                       fun (_ : Suffix r' (Result.Error e)) .
@@ -5501,10 +5501,10 @@ Definition members := fun (l : List Utf8)
                         match List.drop.while test.whitespace r'' as m
                           return
                             (\forsome (p : List Utf8), r'' = p ++ m) ->
-                            Sigma
-                              (Result (List (Utf8.String \Product Json) \Product List Utf8)
-                                (Error \Product List Utf8))
-                              (Suffix l)
+                            \Sigma
+                              (r : Result (List (Utf8.String \Product Json) \Product List Utf8)
+                                (Error \Product List Utf8)),
+                              Suffix l r
                         with
                         | [] =>
                             fun (_ : \forsome (p : List Utf8), r'' = p ++ []) .
