@@ -2,8 +2,13 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
+From Principia Require Import Algebra.Associative.
+From Principia Require Import Algebra.Commutative.
+From Principia Require Import Algebra.Idempotent.
+From Principia Require Import Algebra.Semi.Group.
 From Principia Require Import Core.All.
 From Principia Require Import Relation.Equivalence.
+From Principia Require Import Relation.Order.
 From Principia Require Import Relation.Reflexive.
 From Principia Require Import Relation.Symmetric.
 From Principia Require Import Relation.Transitive.
@@ -1612,6 +1617,22 @@ Definition member
   | Some _ => true
   end.
 
+(* Whether every pair of [m1] is a pair of [m2], each looked up in [m2] down one path. *)
+(* Map.Avl.test.included *)
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *   Ordered lt -> forall {V : Type}, Comparable V -> Avl K V -> Avl K V -> Bool]
+ *)
+Definition included
+  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+      {D : Comparable V} (m1 : Avl K V) (m2 : Avl K V) .
+  List.test.all
+    (fun (p : Product K V) .
+      match find (\pi_1 p) m2 with
+      | None   => false
+      | Some w => (\pi_2 p) == w
+      end)
+    (convert.into.list m1).
+
 End test. (* Map.Avl.test *)
 
 (* [k] is a key of [m], which [test.member] decides. *)
@@ -1727,6 +1748,25 @@ Definition union
         acc)
     m1 m2.
 
+(* The keys held by both maps, at each the merge by [f] of the value in [m1] with the value
+ * in [m2]: the pairs of [m1] walked in order, each looked up in [m2].
+ *)
+(* Map.Avl.intersection *)
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *   Ordered lt -> forall {V : Type}, (V -> V -> V) -> Avl K V -> Avl K V
+ *   -> Avl K V]
+ *)
+Definition intersection
+  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+      (f : V -> V -> V) (m1 : Avl K V) (m2 : Avl K V) .
+  fold
+    (fun (acc : Avl K V) (k : K) (v1 : V) .
+      match find k m2 with
+      | None    => acc
+      | Some v2 => insert k (f v1 v2) acc
+      end)
+    empty m1.
+
 (* [tree.restrict], with the proof from [tree.restriction.validity]: the
  * pairs whose key lies in [i].
  *)
@@ -1768,6 +1808,16 @@ Definition Equivalent
       {V : Type}
                           (m1 : Avl K V) (m2 : Avl K V) .
   forall (k : K), find k m1 = find k m2.
+
+(* Every pair of [m1] is a pair of [m2]: [m1] is a submap of [m2]. *)
+(* Map.Avl.Included *)
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *   Ordered lt -> forall {V : Type}, Avl K V -> Avl K V -> Prop]
+ *)
+Definition Included
+  := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+      (m1 : Avl K V) (m2 : Avl K V) .
+  forall (k : K) (v : V), find k m1 = Some v -> find k m2 = Some v.
 
 (* A map walks as the list of its pairs in the order of their keys. *)
 Instance Map_Avl_iterable
@@ -3374,7 +3424,459 @@ Proof.
     match (find &k &m1) with | None | Some v1 end; quod idem est.
 Qed.
 
+(* The laws of an algebra hold of a union up to [Equivalent]: one mapping can sit in two
+ * trees of two shapes.
+ *)
+(* Map.Avl.Law.union.associativity *)
+Theorem associativity
+  : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
+      {O : Ordered lt} (f : V -> V -> V) {S : Semi.Group f}
+      (m1 : Avl K V) (m2 : Avl K V) (m3 : Avl K V),
+      Equivalent (union f (union f m1 m2) m3) (union f m1 (union f m2 m3)).
+Proof.
+  intros K E V lt O f S m1 m2 m3.
+  simpl Equivalent in |- *.
+  intro k.
+  leibniz (retrieval &f &k (union &f &m1 &m2) &m3) in |- *.
+  leibniz (retrieval &f &k &m1 &m2) in |- *.
+  leibniz (retrieval &f &k &m1 (union &f &m2 &m3)) in |- *.
+  leibniz (retrieval &f &k &m2 &m3) in |- *.
+  ipso (Option.Law.adjoining.associativity _ _ _).
+Qed.
+
+(* Map.Avl.Law.union.commutativity *)
+Theorem commutativity
+  : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
+      {O : Ordered lt} (f : V -> V -> V) {C : Commutative f} (m1 : Avl K V) (m2 : Avl K V),
+      Equivalent (union f m1 m2) (union f m2 m1).
+Proof.
+  intros K E V lt O f C m1 m2.
+  simpl Equivalent in |- *.
+  intro k.
+  leibniz (retrieval &f &k &m1 &m2) in |- *.
+  leibniz (retrieval &f &k &m2 &m1) in |- *.
+  ipso (Option.Law.adjoining.commutativity _ _).
+Qed.
+
+(* Map.Avl.Law.union.idempotence *)
+Theorem idempotence
+  : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
+      {O : Ordered lt} (f : V -> V -> V) {D : Idempotent f} (m : Avl K V),
+      Equivalent (union f m m) m.
+Proof.
+  intros K E V lt O f D m.
+  simpl Equivalent in |- *.
+  intro k.
+  leibniz (retrieval &f &k &m &m) in |- *.
+  ipso (Option.Law.adjoining.idempotence _).
+Qed.
+
+Module left. (* Map.Avl.Law.union.left *)
+
+(* Map.Avl.Law.union.left.identity *)
+Theorem identity
+  : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
+      {O : Ordered lt} (f : V -> V -> V) (m : Avl K V),
+      Equivalent (union f empty m) m.
+Proof.
+  intros K E V lt O f m.
+  simpl Equivalent in |- *.
+  intro k.
+  leibniz (retrieval &f &k empty &m) in |- *.
+  leibniz (emptiness &V &k) in |- *.
+  ipso (Option.Law.adjoining.left.identity &f _).
+Qed.
+
+End left. (* Map.Avl.Law.union.left *)
+
+Module right. (* Map.Avl.Law.union.right *)
+
+(* Map.Avl.Law.union.right.identity *)
+Theorem identity
+  : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
+      {O : Ordered lt} (f : V -> V -> V) (m : Avl K V),
+      Equivalent (union f m empty) m.
+Proof.
+  intros K E V lt O f m.
+  simpl Equivalent in |- *.
+  intro k.
+  leibniz (retrieval &f &k &m empty) in |- *.
+  leibniz (emptiness &V &k) in |- *.
+  ipso (Option.Law.adjoining.right.identity &f _).
+Qed.
+
+End right. (* Map.Avl.Law.union.right *)
+
 End union. (* Map.Avl.Law.union *)
+
+Module intersection. (* Map.Avl.Law.intersection *)
+
+(* Map.Avl.Law.intersection.retrieval *)
+Theorem retrieval
+  : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
+      {O : Ordered lt} (f : V -> V -> V) (k : K) (m1 : Avl K V) (m2 : Avl K V),
+      find k (intersection f m1 m2)
+      = Option.bind (find k m1) (fun (a : V) . Option.map (f a) (find k m2)).
+Proof.
+  intros K E V lt O f k m1 m2.
+  (* A key with no pair in the list walked is left as it was. *)
+  lemma unvisited
+    : forall (i : &K) (l : List (Product &K &V)) (acc : Avl &K &V),
+        (forall (w : &V), ~ ((i \product w) \in l)%list)
+        -> find i
+            (List.fold.left
+              (fun (a : Avl &K &V) (p : Product &K &V) .
+                match find (\pi_1 p) &m2 with
+                | None    => a
+                | Some v2 => insert (\pi_1 p) (&f (\pi_2 p) v2) a
+                end)
+              acc l)
+          = find i acc.
+  {
+    intros i l.
+    match &l with | | q l' by IH end per List.induction.
+    - intros acc h.
+      quod idem est.
+    - intros acc h.
+      match &q with | introduction j w end.
+      lemma ne : ~ (&i = &j).
+      {
+        simpl (~ _) in |- *.
+        intro e.
+        lemma c : ((&i \product &w) \in ((&j \product &w) :: &l'))%list.
+        {
+          simpl in |- *.
+          leibniz &e in |- *.
+          ipso ((Identity.reflexivity (&j \product &w)) \disj _).
+        }
+        ex (&h &w &c) quodlibet.
+      }
+      lemma h' : forall (u : &V), ~ ((&i \product u) \in &l')%list.
+      {
+        intro u.
+        simpl (~ _) in |- *.
+        intro c.
+        lemma c' : ((&i \product u) \in ((&j \product &w) :: &l'))%list.
+        {
+          simpl in |- *.
+          disj _, &c.
+        }
+        ex (&h u &c') quodlibet.
+      }
+      simpl in |- *.
+      match (find &j &m2) with | | v2 end.
+      + ipso (&IH acc &h').
+      + let proof facto
+          := Identity.transitivity
+              (&IH (insert &j (&f &w &v2) acc) &h')
+              (insertion.independence &i &j (&f &w &v2) acc &ne).
+        ipso facto.
+  }
+  (* The pair at [i] in a list sorted by key is merged with the value of [m2], if any. *)
+  lemma visited
+    : forall (i : &K) (w : &V) (l : List (Product &K &V)) (acc : Avl &K &V),
+        List.Sorted
+          (fun (p : Product &K &V) (q : Product &K &V) . ((\pi_1 p) \less_than (\pi_1 q)))
+          l
+        -> ((i \product w) \in l)%list
+        -> find i
+            (List.fold.left
+              (fun (a : Avl &K &V) (p : Product &K &V) .
+                match find (\pi_1 p) &m2 with
+                | None    => a
+                | Some v2 => insert (\pi_1 p) (&f (\pi_2 p) v2) a
+                end)
+              acc l)
+          = match find i &m2 with
+            | None    => find i acc
+            | Some v2 => Some (&f w v2)
+            end.
+  {
+    intros i w l.
+    match &l with | | q l' by IH end per List.induction.
+    - quod est absurdum.
+    - intros acc s c.
+      match &q with | introduction j u end.
+      simpl in &s.
+      match &s with | below s' end.
+      simpl in &c.
+      match &c with | e | c' end.
+      + let proof ij := congru \pi_1, &e.
+        let proof wu := congru \pi_2, &e.
+        simpl in &ij, &wu.
+        leibniz &ij, &wu in |- *.
+        lemma none : forall (z : &V), ~ ((&j \product z) \in &l')%list.
+        {
+          intro z.
+          simpl (~ _) in |- *.
+          intro cz.
+          let proof b
+            : (&j \less_than &j) = true
+            := List.Law.quantification.all.forward.specification &below (&j \product z) &cz.
+          let proof r := modus aequans (Ordered.reflection &j &j), &b.
+          ex (Ordered.irreflexivity &j &r) quodlibet.
+        }
+        simpl in |- *.
+        match (find &j &m2) with | | v2 end.
+        * ipso (&unvisited &j &l' acc &none).
+        * let proof facto
+            := Identity.transitivity
+                (&unvisited &j &l' (insert &j (&f &u &v2) acc) &none)
+                (insertion.retrieval &j (&f &u &v2) acc).
+          ipso facto.
+      + let proof b
+          : (&j \less_than &i) = true
+          := List.Law.quantification.all.forward.specification &below (&i \product &w) &c'.
+        let proof ji := modus aequans (Ordered.reflection &j &i), &b.
+        lemma ne : ~ (&i = &j).
+        {
+          intro e.
+          leibniz &e in &ji.
+          ex (Ordered.irreflexivity &j &ji) quodlibet.
+        }
+        simpl in |- *.
+        let proof ih
+          := &IH
+              (match find &j &m2 with
+               | None    => acc
+               | Some v2 => insert &j (&f &u v2) acc
+               end)
+              &s' &c'.
+        leibniz &ih in |- *.
+        match (find &j &m2) with | | v2 end.
+        * quod idem est.
+        * match (find &i &m2) with | | v2' end.
+          -- ipso (insertion.independence &i &j (&f &u &v2) acc &ne).
+          -- quod idem est.
+  }
+  match (find &k &m1) with | None | Some v1 end |- found.
+  - lemma h : forall (w : &V), ~ ((&k \product w) \in convert.into.list &m1)%list.
+    {
+      intro w.
+      simpl (~ _) in |- *.
+      intro c.
+      modus aequans (conversion.retrieval &k w &m1), &c |- e.
+      leibniz &found in &e.
+      ex &e quodlibet.
+    }
+    ipso (&unvisited &k (convert.into.list &m1) empty &h).
+  - modus aequans (conversion.retrieval &k &v1 &m1), &found |- c.
+    lemma unfolded
+      : intersection &f &m1 &m2
+        = List.fold.left
+            (fun (a : Avl &K &V) (p : Product &K &V) .
+              match find (\pi_1 p) &m2 with
+              | None    => a
+              | Some v2 => insert (\pi_1 p) (&f (\pi_2 p) v2) a
+              end)
+            empty (convert.into.list &m1).
+    {
+      quod idem est.
+    }
+    leibniz &unfolded in |- *.
+    let proof facto := &visited &k &v1 (convert.into.list &m1) empty (conversion.order &m1) &c.
+    leibniz &facto in |- *.
+    match (find &k &m2) with | | v2 end; quod idem est.
+Qed.
+
+(* Map.Avl.Law.intersection.associativity *)
+Theorem associativity
+  : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
+      {O : Ordered lt} (f : V -> V -> V) {S : Semi.Group f}
+      (m1 : Avl K V) (m2 : Avl K V) (m3 : Avl K V),
+      Equivalent (intersection f (intersection f m1 m2) m3)
+        (intersection f m1 (intersection f m2 m3)).
+Proof.
+  intros K E V lt O f S m1 m2 m3.
+  simpl Equivalent in |- *.
+  intro k.
+  leibniz (retrieval &f &k (intersection &f &m1 &m2) &m3) in |- *.
+  leibniz (retrieval &f &k &m1 &m2) in |- *.
+  leibniz (retrieval &f &k &m1 (intersection &f &m2 &m3)) in |- *.
+  leibniz (retrieval &f &k &m2 &m3) in |- *.
+  match (find &k &m1) with | | a end; try? [quod idem est].
+  match (find &k &m2) with | | b end; try? [quod idem est].
+  match (find &k &m3) with | | c end; try? [quod idem est].
+  simpl in |- *.
+  leibniz (Associative.associativity &a &b &c) in |- *.
+  quod idem est.
+Qed.
+
+(* Map.Avl.Law.intersection.commutativity *)
+Theorem commutativity
+  : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
+      {O : Ordered lt} (f : V -> V -> V) {C : Commutative f} (m1 : Avl K V) (m2 : Avl K V),
+      Equivalent (intersection f m1 m2) (intersection f m2 m1).
+Proof.
+  intros K E V lt O f C m1 m2.
+  simpl Equivalent in |- *.
+  intro k.
+  leibniz (retrieval &f &k &m1 &m2) in |- *.
+  leibniz (retrieval &f &k &m2 &m1) in |- *.
+  match (find &k &m1) with | | a end; match (find &k &m2) with | | b end; try? [quod idem est].
+  simpl in |- *.
+  leibniz (Commutative.commutativity &a &b) in |- *.
+  quod idem est.
+Qed.
+
+(* Map.Avl.Law.intersection.idempotence *)
+Theorem idempotence
+  : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
+      {O : Ordered lt} (f : V -> V -> V) {D : Idempotent f} (m : Avl K V),
+      Equivalent (intersection f m m) m.
+Proof.
+  intros K E V lt O f D m.
+  simpl Equivalent in |- *.
+  intro k.
+  leibniz (retrieval &f &k &m &m) in |- *.
+  match (find &k &m) with | | a end; try? [quod idem est].
+  simpl in |- *.
+  leibniz (Idempotent.idempotence &a) in |- *.
+  quod idem est.
+Qed.
+
+(* The empty map annihilates on either side. *)
+(* Map.Avl.Law.intersection.annihilativity *)
+Theorem annihilativity
+  : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
+      {O : Ordered lt} (f : V -> V -> V) (m : Avl K V),
+      Equivalent (intersection f empty m) empty /\ Equivalent (intersection f m empty) empty.
+Proof.
+  intros K E V lt O f m.
+  lemma left : Equivalent (intersection &f empty &m) empty.
+  {
+    simpl Equivalent in |- *.
+    intro k.
+    leibniz (retrieval &f &k empty &m) in |- *.
+    leibniz (emptiness &V &k) in |- *.
+    quod idem est.
+  }
+  lemma right : Equivalent (intersection &f &m empty) empty.
+  {
+    simpl Equivalent in |- *.
+    intro k.
+    leibniz (retrieval &f &k &m empty) in |- *.
+    leibniz (emptiness &V &k) in |- *.
+    match (find &k &m) with | | a end; quod idem est.
+  }
+  ipso (&left \conj &right).
+Qed.
+
+End intersection. (* Map.Avl.Law.intersection *)
+
+Module inclusion. (* Map.Avl.Law.inclusion *)
+
+(* Map.Avl.Law.inclusion.reflexivity *)
+Theorem reflexivity
+  : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
+      {O : Ordered lt} (m : Avl K V),
+      Included m m.
+Proof.
+  intros K E V lt O m.
+  simpl Included in |- *.
+  intros k v h.
+  ipso &h.
+Qed.
+
+(* Map.Avl.Law.inclusion.transitivity *)
+Theorem transitivity
+  : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
+      {O : Ordered lt} (m1 : Avl K V) (m2 : Avl K V) (m3 : Avl K V),
+      Included m1 m2 -> Included m2 m3 -> Included m1 m3.
+Proof.
+  intros K E V lt O m1 m2 m3 h12 h23.
+  simpl Included in &h12, &h23 |- *.
+  intros k v h.
+  ipso (&h23 &k &v (&h12 &k &v &h)).
+Qed.
+
+(* Two submaps of each other hold one mapping, which [Equivalent] states: their trees may
+ * still differ.
+ *)
+(* Map.Avl.Law.inclusion.antisymmetry *)
+Theorem antisymmetry
+  : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
+      {O : Ordered lt} (m1 : Avl K V) (m2 : Avl K V),
+      Included m1 m2 -> Included m2 m1 -> Equivalent m1 m2.
+Proof.
+  intros K E V lt O m1 m2 h12 h21.
+  simpl Included in &h12, &h21.
+  simpl Equivalent in |- *.
+  intro k.
+  match (find &k &m1) with | | v end |- f1.
+  - match (find &k &m2) with | | w end |- f2.
+    + quod idem est.
+    + let proof g := &h21 &k &w &f2.
+      leibniz &f1 in &g.
+      ex &g quodlibet.
+  - ipso (symm (&h12 &k &v &f1)).
+Qed.
+
+(* Map.Avl.Law.inclusion.reflection *)
+Theorem reflection
+  : forall {K : Type} {E : Comparable K} {V : Type} {lt : K -> K -> Prop}
+      {O : Ordered lt} {D : Comparable V} (m1 : Avl K V) (m2 : Avl K V),
+      test.included m1 m2 = true <-> Included m1 m2.
+Proof.
+  intros K E V lt O D m1 m2.
+  simpl test.included, Included in |- *.
+  (* A pair passes the test when [m2] finds its value at its key. *)
+  lemma passes
+    : forall (p : Product &K &V),
+        (match find (\pi_1 p) &m2 with
+         | None   => false
+         | Some w => (\pi_2 p) == w
+         end) = true
+        <-> find (\pi_1 p) &m2 = Some (\pi_2 p).
+  {
+    intro p.
+    match (find (\pi_1 &p) &m2) with | | w end.
+    - divide et impera.
+      + quod est absurdum.
+      + intro h.
+        ex &h quodlibet.
+    - divide et impera.
+      + intro h.
+        modus aequans (Comparable.Law.equality.reflection _ _), &h |- e.
+        leibniz &e in |- *.
+        quod idem est.
+      + intro h.
+        let proof e := Option.Law.some.injectivity &h.
+        leibniz &e in |- *.
+        ipso (modus aequans (Comparable.Law.equality.reflection _ _), (refl (\pi_2 &p))).
+  }
+  let proof all
+    := List.Law.quantification.all.reflection
+        (fun (p : Product &K &V) .
+          match find (\pi_1 p) &m2 with
+          | None   => false
+          | Some w => (\pi_2 p) == w
+          end)
+        (convert.into.list &m1).
+  divide et impera.
+  - intros t k v f.
+    modus aequans &all, &t |- a.
+    modus aequans (conversion.retrieval &k &v &m1), &f |- c.
+    let proof passed := List.Law.quantification.all.forward.specification &a _ &c.
+    ipso (modus aequans (&passes (&k \product &v)), &passed).
+  - intro h.
+    lemma each
+      : forall (p : Product &K &V),
+          (p \in convert.into.list &m1)
+          -> (match find (\pi_1 p) &m2 with
+              | None   => false
+              | Some w => (\pi_2 p) == w
+              end) = true.
+    {
+      intros p c.
+      match &p with | introduction k v end.
+      modus aequans (conversion.retrieval &k &v &m1), &c |- f.
+      ipso (modus aequans (&passes (&k \product &v)), (&h &k &v &f)).
+    }
+    ipso (modus aequans &all, (List.Law.quantification.all.backward.specification &each)).
+Qed.
+
+End inclusion. (* Map.Avl.Law.inclusion *)
 
 Module restriction. (* Map.Avl.Law.restriction *)
 
@@ -3579,3 +4081,15 @@ Instance Map_Avl_Equivalent_setoid_decidable
     (D : Comparable V) .
     ({| Setoid.Decidable.equal_to := @Map.Avl.equal_to K E lt O V D
       ; Setoid.Decidable.reflection := @Map.Avl.Law.equality.reflection K E V lt O D |}).
+
+(* The submaps form a preorder; two submaps of each other are only [Equivalent], since one
+ * mapping can sit in two trees, so the order is not partial.
+ *)
+Instance Map_Avl_included_pre_order
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type},
+      Order.Pre (@Map.Avl.Included K E lt O V) :=
+  fun (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (V : Type) .
+    ({| Order.Pre.reflexivity :=
+          {| Reflexive.reflexivity := Map.Avl.Law.inclusion.reflexivity |}
+      ; Order.Pre.transitivity :=
+          {| Transitive.transitivity := Map.Avl.Law.inclusion.transitivity |} |}).

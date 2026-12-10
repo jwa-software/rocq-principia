@@ -5153,3 +5153,52 @@ Example types_collection_all_delivers_map_ordered_union_retrieval
 Fail Example types_collection_all_refuses_map_ordered_function_values
   : Map.Ordered Nat0 (Nat0 -> Nat0)
   := Map.Ordered.empty.
+
+Example types_collection_all_delivers_map_ordered_conversion_list_appending
+  : forall (l : List (Nat0 \Product Nat0)) (p : Nat0 \Product Nat0),
+      Map.Ordered.convert.from.list (List.append l p)
+      = Map.Ordered.insert p (Map.Ordered.convert.from.list l)
+  := Map.Ordered.Law.conversion.list.appending.
+
+Example types_collection_all_delivers_map_ordered_insertion_size_growth
+  : forall (k : Nat0) (v : Nat0) (m : Map.Ordered Nat0 Nat0),
+      Map.Ordered.test.member k m = false
+      -> Map.Ordered.size (Map.Ordered.insert (k \product v) m)
+         = (++ (Map.Ordered.size m))%nat0_fast
+  := Map.Ordered.Law.insertion.size.growth.
+
+(* Of many pairs at one key the last stands, in a list long enough to merge runs. *)
+Example types_collection_all_computes_map_ordered_convert_from_list_runs
+  : Map.Ordered.convert.into.list
+      (Map.Ordered.convert.from.list
+        ((5%n0 \product 1%n0) :: (3%n0 \product 1%n0) :: (5%n0 \product 2%n0)
+          :: (1%n0 \product 1%n0) :: (3%n0 \product 2%n0) :: (5%n0 \product 3%n0) :: [])%list)
+    = ((1%n0 \product 1%n0) :: (3%n0 \product 2%n0) :: (5%n0 \product 3%n0) :: [])%list
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_map_avl_intersection_inclusion
+  : Map.Avl.convert.into.list
+      (Map.Avl.intersection Nat0.add
+        (Map.Avl.insert 2%n0 2%n0 (Map.Avl.insert 1%n0 1%n0 Map.Avl.empty))
+        (Map.Avl.insert 3%n0 3%n0 (Map.Avl.insert 2%n0 5%n0 Map.Avl.empty)))
+    = ((2%n0 \product 7%n0) :: [])%list
+    /\ Map.Avl.test.included
+        (Map.Avl.insert 1%n0 1%n0 Map.Avl.empty)
+        (Map.Avl.insert 2%n0 2%n0 (Map.Avl.insert 1%n0 1%n0 Map.Avl.empty))
+        = true
+    /\ Map.Avl.test.included
+        (Map.Avl.insert 1%n0 9%n0 Map.Avl.empty)
+        (Map.Avl.insert 2%n0 2%n0 (Map.Avl.insert 1%n0 1%n0 Map.Avl.empty))
+        = false
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_collection_all_delivers_map_avl_included_pre_order
+  : Order.Pre (@Map.Avl.Included Nat0 _ _ _ Nat0)
+  := _.
+
+Example types_collection_all_delivers_map_avl_union_associativity
+  : forall (m1 : Map.Avl Nat0 Nat0) (m2 : Map.Avl Nat0 Nat0) (m3 : Map.Avl Nat0 Nat0),
+      Map.Avl.Equivalent
+        (Map.Avl.union Nat0.add (Map.Avl.union Nat0.add m1 m2) m3)
+        (Map.Avl.union Nat0.add m1 (Map.Avl.union Nat0.add m2 m3))
+  := Map.Avl.Law.union.associativity Nat0.add.
