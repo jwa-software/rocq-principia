@@ -28,9 +28,7 @@ Local Unset Elimination Schemes.
 
 Module Menge. (* Menge *)
 
-(* A set of elements kept in the order of the elements, in the canonical tree of its elements,
- * so that two sets with the same elements are the same value.
- *)
+(* Sets of ordered elements, where two sets with the same elements are the same value. *)
 Module Ordered. (* Menge.Ordered *)
 
 (* Menge.Ordered.T *)
@@ -58,7 +56,7 @@ Module convert. (* Menge.Ordered.convert *)
 
 Module into. (* Menge.Ordered.convert.into *)
 
-(* The canonical tree inside. *)
+(* The canonical tree that holds the elements of [s]. *)
 (* Menge.Ordered.convert.into.tree *)
 (* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
  *    Ordered lt -> Menge.Ordered A -> Tree.Canonical A]
@@ -153,9 +151,7 @@ Definition size
   := fun {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (s : T A) .
   \cardinality (convert.into.tree s).
 
-(* [f] applied to the elements in order, the accumulator first, as [List.fold.left] takes
- * it.
- *)
+(* [f] folded over the elements of [s] in increasing order from [z], the accumulator first. *)
 (* Menge.Ordered.fold *)
 (* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
  *    Ordered lt -> forall {B : Type}, (B -> A -> B) -> B -> Menge.Ordered A -> B]
@@ -167,9 +163,7 @@ Definition fold
 
 Module test. (* Menge.Ordered.test *)
 
-(* The search of [Tree.Canonical.test.member] on the tree inside, which follows one path from
- * the root.
- *)
+(* Whether [a] is an element of [s]. *)
 (* Menge.Ordered.test.member *)
 (* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
  *    Ordered lt -> A -> Menge.Ordered A -> Bool]
@@ -179,9 +173,7 @@ Definition member
       (s : T A) .
   Tree.Canonical.test.member a (convert.into.tree s).
 
-(* Whether every element of [s] is in [t], asked of the elements in order; [test.included s t]
- * reads as [test.member a s] does, the container last.
- *)
+(* Whether every element of [s] is in [t]. *)
 (* Menge.Ordered.test.included *)
 (* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
  *    Ordered lt -> Menge.Ordered A -> Menge.Ordered A -> Bool]
@@ -348,7 +340,7 @@ Definition Included
       (t : T A) .
   forall (a : A), test.member a s = true -> test.member a t = true.
 
-(* The same tree inside, which is the same elements. *)
+(* Whether [s] and [t] hold the same elements. *)
 (* Menge.Ordered.equal_to *)
 (* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
  *    Ordered lt -> Menge.Ordered A -> Menge.Ordered A -> Bool]
@@ -358,7 +350,7 @@ Definition equal_to
       (t : T A) .
   (convert.into.tree s) == (convert.into.tree t).
 
-(* [s] comes before [t] when the list of its elements comes before that of [t]
+(* [s] comes before [t] when its elements in increasing order come before those of [t]
  * lexicographically.
  *)
 (* Menge.Ordered.LessThan *)
@@ -381,7 +373,7 @@ Definition less_than
 
 Module hash. (* Menge.Ordered.hash *)
 
-(* A set is read as its tree. *)
+(* A set is hashed as the canonical tree that holds its elements. *)
 (* Menge.Ordered.hash.absorb *)
 (* [forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop},
  *    Ordered lt -> forall {S : Type} {Code : Type},
@@ -394,7 +386,7 @@ Definition absorb
 
 End hash. (* Menge.Ordered.hash *)
 
-(* A set walks as the list of its elements in order. *)
+(* Walking a set visits its elements in increasing order. *)
 Instance Menge_Ordered_iterable
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop}
       {O : Ordered lt}, Iterable (T A) A :=
@@ -406,7 +398,7 @@ Instance Menge_Ordered_iterable
 
 Module Law. (* Menge.Ordered.Law *)
 
-(* The list of a set built from a list is that list. *)
+(* Listing the set built from [l] gives [l]. *)
 (* Menge.Ordered.Law.construction_listing *)
 Local Lemma construction_listing
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt} (l : List A)
@@ -484,7 +476,7 @@ Qed.
 #[global] Ltac2 Set PER_REFLEXIONEM.laws as known :=
   fun () => constr:(@Menge.Ordered.Law.membership.reflection) :: known ().
 
-(* Two sets whose test gives the same answer at every element are the same set. *)
+(* Two sets on which [test.member] agrees at every element are the same set. *)
 (* Menge.Ordered.Law.membership.extensionality *)
 Theorem extensionality
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
@@ -609,7 +601,7 @@ Proof.
   ipso (extensionality (convert.from.list (convert.into.list &s)) &s facto).
 Qed.
 
-(* The last element of the list is inserted last. *)
+(* The set of [l] with [a] appended is the set of [l] with [a] inserted. *)
 (* Menge.Ordered.Law.conversion.list.appending *)
 Theorem appending
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
@@ -733,8 +725,8 @@ Qed.
 
 Module iteration. (* Menge.Ordered.Law.insertion.iteration *)
 
-(* The elements of [k] inserted into [s0] from the left: an element is in
- * the end exactly when it was in [s0] or is in [k].
+(* Inserting the elements of [k] into [s0] one by one gives a set that holds [a] exactly
+ * when [s0] does or [a] is in [k].
  *)
 (* Menge.Ordered.Law.insertion.iteration.membership *)
 Theorem membership
@@ -1621,10 +1613,6 @@ End difference. (* Menge.Ordered.Law.difference *)
 
 Module inclusion. (* Menge.Ordered.Law.inclusion *)
 
-(* The test runs over a [Bool] [b0] that stands for the elements already asked: it answers
- * [true] in the end exactly when [b0] was [true] and every element of the rest of the list is
- * in [t].
- *)
 (* Menge.Ordered.Law.inclusion.reflection *)
 Theorem reflection
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
@@ -1729,7 +1717,7 @@ Proof.
   ipso (&tu &a (&st &a &c)).
 Qed.
 
-(* Two sets included in each other hold the same elements, so they are the same set. *)
+(* Two sets included in each other are the same set. *)
 (* Menge.Ordered.Law.inclusion.antisymmetry *)
 Theorem antisymmetry
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt}
@@ -1869,7 +1857,7 @@ Export (notations) Menge.Ordered.
 
 Existing Instance Menge.Ordered.Menge_Ordered_iterable.
 
-(* Two sets are equal exactly when they hold the same elements. *)
+(* Two sets are equal when they hold the same elements, which [==] decides. *)
 Instance Menge_Ordered_comparable
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt},
       Comparable (Menge.Ordered A) :=
@@ -1884,7 +1872,7 @@ Instance Menge_Ordered_hash
     ({| Hash.absorb :=
           fun (S : Type) (Code : Type) (H : Hasher S Code) . Menge.Ordered.hash.absorb |}).
 
-(* A set is ordered as the list of its elements, lexicographically. *)
+(* Sets are ordered lexicographically by their elements in increasing order. *)
 Instance Menge_Ordered_ordered
   : forall {A : Type} {E : Comparable A} {lt : A -> A -> Prop} {O : Ordered lt},
       Ordered (@Menge.Ordered.LessThan A E lt O) :=

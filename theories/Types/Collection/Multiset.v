@@ -8,7 +8,8 @@ From Principia Require Import Tactic.EX_FALSO_QUODLIBET.
 From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Base.Comparison.
 From Principia Require Import Types.Collection.List.
-From Principia Require Import Types.Collection.Map.
+From Principia Require Import Types.Collection.Map.Avl.
+From Principia Require Import Types.Collection.Map.Avl.Annotated.
 From Principia Require Import Types.Derived.Support.
 From Principia Require Import Types.Former.Assert.
 From Principia Require Import Types.Former.Product.
@@ -36,7 +37,7 @@ Module Sorted. (* Multiset.Sorted *)
 (* [forall (K : Type) {E : Comparable K} {lt : K -> K -> Prop}, Ordered lt -> Type] *)
 Definition T
   := fun (K : Type) {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} .
-  Map.Sorted K Nat0.Fast.
+  Map.Avl K Nat0.Fast.
 
 Abbreviation Sorted := T.
 
@@ -48,7 +49,7 @@ Local Open Scope principia_list_scope.
  *   Ordered lt -> Sorted K]
  *)
 Definition empty := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} .
-  @Map.Sorted.empty K E lt O Nat0.Fast.
+  @Map.Avl.empty K E lt O Nat0.Fast.
 
 (* How many times [a] occurs in [x]. *)
 (* Multiset.Sorted.count *)
@@ -58,7 +59,7 @@ Definition empty := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O :
 Definition count
   := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (a : K)
       (x : Sorted K) .
-  Map.Sorted.Annotated.annotation Nat0.Fast.Zero a x.
+  Map.Avl.Annotated.annotation Nat0.Fast.Zero a x.
 
 (* Multiset.Sorted.singleton *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
@@ -67,7 +68,7 @@ Definition count
 Definition singleton
   := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (a : K) .
-  Map.Sorted.Annotated.singleton a (Nat0.Fast.Positive Nat.Fast.Unity).
+  Map.Avl.Annotated.singleton a (Nat0.Fast.Positive Nat.Fast.Unity).
 
 (* One occurrence more of [a]. *)
 (* Multiset.Sorted.insert *)
@@ -77,7 +78,7 @@ Definition singleton
 Definition insert
   := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (a : K) (x : Sorted K) .
-  Map.Sorted.insert a (++ count a x) x.
+  Map.Avl.insert (a \product (++ count a x)) x.
 
 (* One occurrence fewer of [a], and none still where [a] has none. *)
 (* Multiset.Sorted.remove *)
@@ -87,7 +88,7 @@ Definition insert
 Definition remove
   := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (a : K) (x : Sorted K) .
-  Map.Sorted.insert a (Nat0.Fast.sub.saturating (count a x) (Nat0.Fast.Positive Nat.Fast.Unity)) x.
+  Map.Avl.insert (a \product (Nat0.Fast.sub.saturating (count a x) (Nat0.Fast.Positive Nat.Fast.Unity))) x.
 
 (* The number of elements, each counted as often as it occurs. *)
 (* Multiset.Sorted.size *)
@@ -96,7 +97,7 @@ Definition remove
  *)
 Definition size
   := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (x : Sorted K) .
-  Map.Sorted.Annotated.sum Nat0.Fast.add Nat0.Fast.Zero x.
+  Map.Avl.Annotated.sum Nat0.Fast.add Nat0.Fast.Zero x.
 
 (* Each element as often as in [x] and [y] together. *)
 (* Multiset.Sorted.union *)
@@ -106,7 +107,7 @@ Definition size
 Definition union
   := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (x : Sorted K) (y : Sorted K) .
-  Map.Sorted.Annotated.add Nat0.Fast.add Nat0.Fast.Zero x y.
+  Map.Avl.Annotated.add Nat0.Fast.add Nat0.Fast.Zero x y.
 
 (* Each count of [x] capped at the count in [y], which [scale] hands over as
  * the first argument.
@@ -117,7 +118,7 @@ Definition union
  *)
 Definition intersection := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
                             (x : Sorted K) (y : Sorted K) .
-  Map.Sorted.Annotated.scale
+  Map.Avl.Annotated.scale
     (fun (c : Nat0.Fast) (n : Nat0.Fast) . \min n c) (fun (k : K) . count k y) x.
 
 (* Each element as often as in [x] or in [y], whichever is more. *)
@@ -128,7 +129,7 @@ Definition intersection := fun {K : Type} {E : Comparable K} {lt : K -> K -> Pro
 Definition supremum
   := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (x : Sorted K) (y : Sorted K) .
-  Map.Sorted.Annotated.add (\max) Nat0.Fast.Zero x y.
+  Map.Avl.Annotated.add (\max) Nat0.Fast.Zero x y.
 
 (* Each count of [x] less the count in [y], down to zero at most. *)
 (* Multiset.Sorted.difference *)
@@ -137,7 +138,7 @@ Definition supremum
  *)
 Definition difference := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
                           (x : Sorted K) (y : Sorted K) .
-  Map.Sorted.Annotated.scale
+  Map.Avl.Annotated.scale
     (fun (c : Nat0.Fast) (n : Nat0.Fast) . Nat0.Fast.sub.saturating n c) (fun (k : K) . count k y) x.
 
 (* Every element occurs in [x] at most as often as in [y]. *)
@@ -182,7 +183,7 @@ Definition member
 Definition included
   := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (x : Sorted K) (y : Sorted K) .
-  Map.Sorted.Annotated.test.coincident Nat0.Fast.Zero (difference x y) empty.
+  Map.Avl.Annotated.test.coincident Nat0.Fast.Zero (difference x y) empty.
 
 End test. (* Multiset.Sorted.test *)
 
@@ -193,7 +194,7 @@ End test. (* Multiset.Sorted.test *)
  *)
 Definition distinct
   := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (x : Sorted K) .
-  Map.Sorted.Annotated.map
+  Map.Avl.Annotated.map
     (fun (n : Nat0.Fast) .
       Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (Support.test Nat0.Fast.Zero n))
     x.
@@ -207,7 +208,7 @@ Definition distinct
  *)
 Definition filter := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
                       (p : K -> Bool) (x : Sorted K) .
-  Map.Sorted.Annotated.scale
+  Map.Avl.Annotated.scale
     (fun (c : Nat0.Fast) (n : Nat0.Fast) . Nat0.Fast.mul n c)
     (fun (k : K) . Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (p k))
     x.
@@ -223,7 +224,7 @@ Module into. (* Multiset.Sorted.convert.into *)
  *)
 Definition list
   := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (x : Sorted K) .
-  \bind (Map.Sorted.convert.into.list x)
+  \bind (Map.Avl.convert.into.list x)
     (fun (p : Product K Nat0.Fast) . List.replicate (\pi_2 p) (\pi_1 p)).
 
 End into. (* Multiset.Sorted.convert.into *)
@@ -264,17 +265,17 @@ Lemma scaling
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (times : Nat0.Fast -> Nat0.Fast -> Nat0.Fast) (f : K -> Nat0.Fast) (u : K) (x : Sorted K),
       (forall (c : Nat0.Fast), times c Nat0.Fast.Zero = Nat0.Fast.Zero) ->
-      count u (Map.Sorted.Annotated.scale times f x) = times (f u) (count u x).
+      count u (Map.Avl.Annotated.scale times f x) = times (f u) (count u x).
 Proof.
   intros K E lt O times f u x z.
   match &x with | introduction t p end.
-  simpl count, Map.Sorted.Annotated.annotation, Map.Sorted.Annotated.scale, Map.Sorted.find,
-    Map.Sorted.convert.into.avl in |- *.
+  simpl count, Map.Avl.Annotated.annotation, Map.Avl.Annotated.scale, Map.Avl.find,
+    Map.Avl.convert.into.avl in |- *.
   leibniz
-    (Map.Sorted.Annotated.Law.tree.revaluation.search
+    (Map.Avl.Annotated.Law.tree.revaluation.search
       (fun (k0 : &K) (a : Nat0.Fast) . &times (&f k0) a) &u &t)
     in |- *.
-  match (Map.Sorted.tree.find &u &t) with | | a end.
+  match (Map.Avl.tree.find &u &t) with | | a end.
   - simpl in |- *.
     ipso (&z (&f &u)).
   - quod idem est.
@@ -288,7 +289,7 @@ Theorem specification
       (u : K), count u empty = Nat0.Fast.Zero.
 Proof.
   intros K E lt O u.
-  ipso (Map.Sorted.Annotated.Law.annotation.emptiness Nat0.Fast.Zero &u).
+  ipso (Map.Avl.Annotated.Law.annotation.emptiness Nat0.Fast.Zero &u).
 Qed.
 
 End emptiness. (* Multiset.Sorted.Law.emptiness *)
@@ -303,7 +304,7 @@ Theorem specification
       = Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (a == u).
 Proof.
   intros K E lt O a u.
-  ipso (Map.Sorted.Annotated.Law.singleton.specification Nat0.Fast.Zero &a (Nat0.Fast.Positive Nat.Fast.Unity) &u).
+  ipso (Map.Avl.Annotated.Law.singleton.specification Nat0.Fast.Zero &a (Nat0.Fast.Positive Nat.Fast.Unity) &u).
 Qed.
 
 End singleton. (* Multiset.Sorted.Law.singleton *)
@@ -321,7 +322,7 @@ Proof.
   let proof e
     : count &u (insert &a &x)
       = Support.iverson (count &u &x) (++ count &a &x) (&a == &u)
-    := Map.Sorted.Annotated.Law.annotation.insertion Nat0.Fast.Zero &a (++ count &a &x) &u &x.
+    := Map.Avl.Annotated.Law.annotation.insertion Nat0.Fast.Zero &a (++ count &a &x) &u &x.
   leibniz &e in |- *.
   match (&a == &u) with | true | false end |- c.
   - modus aequans (Setoid.Decidable.reflection &a &u), &c |- d.
@@ -341,11 +342,11 @@ Qed.
 Theorem congruence
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (a : K) (x : Sorted K) (x' : Sorted K),
-      Map.Sorted.Annotated.Coincident Nat0.Fast.Zero x x' ->
-      Map.Sorted.Annotated.Coincident Nat0.Fast.Zero (insert a x) (insert a x').
+      Map.Avl.Annotated.Coincident Nat0.Fast.Zero x x' ->
+      Map.Avl.Annotated.Coincident Nat0.Fast.Zero (insert a x) (insert a x').
 Proof.
   intros K E lt O a x x' h.
-  simpl Map.Sorted.Annotated.Coincident in &h |- *.
+  simpl Map.Avl.Annotated.Coincident in &h |- *.
   intro u.
   lemma g : count &u (insert &a &x) = count &u (insert &a &x').
   {
@@ -376,7 +377,7 @@ Proof.
       = Support.iverson (count &u &x)
           (Nat0.Fast.sub.saturating (count &a &x) (Nat0.Fast.Positive Nat.Fast.Unity))
           (&a == &u)
-    := Map.Sorted.Annotated.Law.annotation.insertion Nat0.Fast.Zero &a
+    := Map.Avl.Annotated.Law.annotation.insertion Nat0.Fast.Zero &a
         (Nat0.Fast.sub.saturating (count &a &x) (Nat0.Fast.Positive Nat.Fast.Unity)) &u &x.
   leibniz &e in |- *.
   match (&a == &u) with | true | false end |- c.
@@ -392,11 +393,11 @@ Qed.
 Theorem congruence
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (a : K) (x : Sorted K) (x' : Sorted K),
-      Map.Sorted.Annotated.Coincident Nat0.Fast.Zero x x' ->
-      Map.Sorted.Annotated.Coincident Nat0.Fast.Zero (remove a x) (remove a x').
+      Map.Avl.Annotated.Coincident Nat0.Fast.Zero x x' ->
+      Map.Avl.Annotated.Coincident Nat0.Fast.Zero (remove a x) (remove a x').
 Proof.
   intros K E lt O a x x' h.
-  simpl Map.Sorted.Annotated.Coincident in &h |- *.
+  simpl Map.Avl.Annotated.Coincident in &h |- *.
   intro u.
   lemma g : count &u (remove &a &x) = count &u (remove &a &x').
   {
@@ -420,20 +421,20 @@ Theorem specification
       count u (union x y) = count u x + count u y.
 Proof.
   intros K E lt O x y u.
-  ipso (@Map.Sorted.Annotated.Law.addition.specification &K &E &lt &O Nat0.Fast Nat0.Fast.add Nat0.Fast.Zero _ &x &y &u).
+  ipso (@Map.Avl.Annotated.Law.addition.specification &K &E &lt &O Nat0.Fast Nat0.Fast.add Nat0.Fast.Zero _ &x &y &u).
 Qed.
 
 (* Multiset.Sorted.Law.union.congruence *)
 Theorem congruence
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (x : Sorted K) (x' : Sorted K) (y : Sorted K) (y' : Sorted K),
-      Map.Sorted.Annotated.Coincident Nat0.Fast.Zero x x' ->
-      Map.Sorted.Annotated.Coincident Nat0.Fast.Zero y y' ->
-      Map.Sorted.Annotated.Coincident Nat0.Fast.Zero (union x y) (union x' y').
+      Map.Avl.Annotated.Coincident Nat0.Fast.Zero x x' ->
+      Map.Avl.Annotated.Coincident Nat0.Fast.Zero y y' ->
+      Map.Avl.Annotated.Coincident Nat0.Fast.Zero (union x y) (union x' y').
 Proof.
   intros K E lt O x x' y y' hx hy.
   ipso
-    (@Map.Sorted.Annotated.Law.addition.congruence &K &E &lt &O Nat0.Fast Nat0.Fast.add Nat0.Fast.Zero _
+    (@Map.Avl.Annotated.Law.addition.congruence &K &E &lt &O Nat0.Fast Nat0.Fast.add Nat0.Fast.Zero _
       &x &x' &y &y' &hx &hy).
 Qed.
 
@@ -463,12 +464,12 @@ Qed.
 Theorem congruence
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (x : Sorted K) (x' : Sorted K) (y : Sorted K) (y' : Sorted K),
-      Map.Sorted.Annotated.Coincident Nat0.Fast.Zero x x' ->
-      Map.Sorted.Annotated.Coincident Nat0.Fast.Zero y y' ->
-      Map.Sorted.Annotated.Coincident Nat0.Fast.Zero (intersection x y) (intersection x' y').
+      Map.Avl.Annotated.Coincident Nat0.Fast.Zero x x' ->
+      Map.Avl.Annotated.Coincident Nat0.Fast.Zero y y' ->
+      Map.Avl.Annotated.Coincident Nat0.Fast.Zero (intersection x y) (intersection x' y').
 Proof.
   intros K E lt O x x' y y' hx hy.
-  simpl Map.Sorted.Annotated.Coincident in &hx, &hy |- *.
+  simpl Map.Avl.Annotated.Coincident in &hx, &hy |- *.
   intro u.
   lemma g : count &u (intersection &x &y) = count &u (intersection &x' &y').
   {
@@ -529,7 +530,7 @@ Theorem specification
 Proof.
   intros K E lt O x y u.
   ipso
-    (@Map.Sorted.Annotated.Law.addition.specification
+    (@Map.Avl.Annotated.Law.addition.specification
       &K &E &lt &O Nat0.Fast (\max) Nat0.Fast.Zero _ &x &y &u).
 Qed.
 
@@ -537,12 +538,12 @@ Qed.
 Theorem congruence
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (x : Sorted K) (x' : Sorted K) (y : Sorted K) (y' : Sorted K),
-      Map.Sorted.Annotated.Coincident Nat0.Fast.Zero x x' ->
-      Map.Sorted.Annotated.Coincident Nat0.Fast.Zero y y' ->
-      Map.Sorted.Annotated.Coincident Nat0.Fast.Zero (supremum x y) (supremum x' y').
+      Map.Avl.Annotated.Coincident Nat0.Fast.Zero x x' ->
+      Map.Avl.Annotated.Coincident Nat0.Fast.Zero y y' ->
+      Map.Avl.Annotated.Coincident Nat0.Fast.Zero (supremum x y) (supremum x' y').
 Proof.
   intros K E lt O x x' y y' hx hy.
-  simpl Map.Sorted.Annotated.Coincident in &hx, &hy |- *.
+  simpl Map.Avl.Annotated.Coincident in &hx, &hy |- *.
   intro u.
   lemma g : count &u (supremum &x &y) = count &u (supremum &x' &y').
   {
@@ -666,12 +667,12 @@ Qed.
 Theorem congruence
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (x : Sorted K) (x' : Sorted K) (y : Sorted K) (y' : Sorted K),
-      Map.Sorted.Annotated.Coincident Nat0.Fast.Zero x x' ->
-      Map.Sorted.Annotated.Coincident Nat0.Fast.Zero y y' ->
-      Map.Sorted.Annotated.Coincident Nat0.Fast.Zero (difference x y) (difference x' y').
+      Map.Avl.Annotated.Coincident Nat0.Fast.Zero x x' ->
+      Map.Avl.Annotated.Coincident Nat0.Fast.Zero y y' ->
+      Map.Avl.Annotated.Coincident Nat0.Fast.Zero (difference x y) (difference x' y').
 Proof.
   intros K E lt O x x' y y' hx hy.
-  simpl Map.Sorted.Annotated.Coincident in &hx, &hy |- *.
+  simpl Map.Avl.Annotated.Coincident in &hx, &hy |- *.
   intro u.
   lemma g : count &u (difference &x &y) = count &u (difference &x' &y').
   {
@@ -702,12 +703,12 @@ Proof.
   intros K E lt O x y.
   let proof r
     : test.included &x &y = true
-      <-> Map.Sorted.Annotated.Coincident Nat0.Fast.Zero (difference &x &y) empty
-    := Map.Sorted.Annotated.Law.coincidence.reflection Nat0.Fast.Zero (difference &x &y) empty.
+      <-> Map.Avl.Annotated.Coincident Nat0.Fast.Zero (difference &x &y) empty
+    := Map.Avl.Annotated.Law.coincidence.reflection Nat0.Fast.Zero (difference &x &y) empty.
   divide et impera.
   - intros i a.
     modus aequans &r, &i |- k.
-    simpl Map.Sorted.Annotated.Coincident in &k.
+    simpl Map.Avl.Annotated.Coincident in &k.
     let proof e
       : count &a (difference &x &y) = count &a empty
       := &k &a.
@@ -715,9 +716,9 @@ Proof.
     mutatis mutandis in &e |- *.
     ipso (modus aequans (Nat0.Law.subtraction.saturating.zero.specification _ _), &e).
   - intro l.
-    lemma k : Map.Sorted.Annotated.Coincident Nat0.Fast.Zero (difference &x &y) empty.
+    lemma k : Map.Avl.Annotated.Coincident Nat0.Fast.Zero (difference &x &y) empty.
     {
-      simpl Map.Sorted.Annotated.Coincident in |- *.
+      simpl Map.Avl.Annotated.Coincident in |- *.
       intro a.
       lemma g : count &a (difference &x &y) = count &a empty.
       {
@@ -810,7 +811,7 @@ Theorem specification
 Proof.
   intros K E lt O x u.
   ipso
-    (Map.Sorted.Annotated.Law.mapping.specification Nat0.Fast.Zero Nat0.Fast.Zero
+    (Map.Avl.Annotated.Law.mapping.specification Nat0.Fast.Zero Nat0.Fast.Zero
       (fun (n : Nat0.Fast) .
         Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (Support.test Nat0.Fast.Zero n))
       &u &x (Identity.reflexivity Nat0.Fast.Zero)).
@@ -820,12 +821,12 @@ Qed.
 Theorem congruence
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} (x : Sorted K)
       (x' : Sorted K),
-      Map.Sorted.Annotated.Coincident Nat0.Fast.Zero x x' ->
-      Map.Sorted.Annotated.Coincident Nat0.Fast.Zero (distinct x) (distinct x').
+      Map.Avl.Annotated.Coincident Nat0.Fast.Zero x x' ->
+      Map.Avl.Annotated.Coincident Nat0.Fast.Zero (distinct x) (distinct x').
 Proof.
   intros K E lt O x x' h.
   ipso
-    (Map.Sorted.Annotated.Law.mapping.congruence Nat0.Fast.Zero Nat0.Fast.Zero
+    (Map.Avl.Annotated.Law.mapping.congruence Nat0.Fast.Zero Nat0.Fast.Zero
       (fun (n : Nat0.Fast) .
         Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (Support.test Nat0.Fast.Zero n))
       &x &x' (Identity.reflexivity Nat0.Fast.Zero) &h).
@@ -863,11 +864,11 @@ Qed.
 Theorem congruence
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       (p : K -> Bool) (x : Sorted K) (x' : Sorted K),
-      Map.Sorted.Annotated.Coincident Nat0.Fast.Zero x x' ->
-      Map.Sorted.Annotated.Coincident Nat0.Fast.Zero (filter p x) (filter p x').
+      Map.Avl.Annotated.Coincident Nat0.Fast.Zero x x' ->
+      Map.Avl.Annotated.Coincident Nat0.Fast.Zero (filter p x) (filter p x').
 Proof.
   intros K E lt O p x x' h.
-  simpl Map.Sorted.Annotated.Coincident in &h |- *.
+  simpl Map.Avl.Annotated.Coincident in &h |- *.
   intro u.
   lemma g : count &u (filter &p &x) = count &u (filter &p &x').
   {
@@ -890,7 +891,7 @@ Theorem emptiness
       {O : Ordered lt}, size empty = Nat0.Fast.Zero.
 Proof.
   intros K E lt O.
-  ipso (Map.Sorted.Annotated.Law.sum.emptiness Nat0.Fast.add Nat0.Fast.Zero).
+  ipso (Map.Avl.Annotated.Law.sum.emptiness Nat0.Fast.add Nat0.Fast.Zero).
 Qed.
 
 (* Multiset.Sorted.Law.size.additivity *)
@@ -900,7 +901,7 @@ Theorem additivity
       size (union x y) = size x + size y.
 Proof.
   intros K E lt O x y.
-  ipso (@Map.Sorted.Annotated.Law.sum.additivity &K &E &lt &O Nat0.Fast Nat0.Fast.add Nat0.Fast.Zero _ &x &y).
+  ipso (@Map.Avl.Annotated.Law.sum.additivity &K &E &lt &O Nat0.Fast Nat0.Fast.add Nat0.Fast.Zero _ &x &y).
 Qed.
 
 (* Multiset.Sorted.Law.size.insertion *)
@@ -914,9 +915,9 @@ Proof.
    * coincide as multisets, and coinciding multisets have one size.
    *)
   lemma k
-    : Map.Sorted.Annotated.Coincident Nat0.Fast.Zero (insert &a &x) (union (singleton &a) &x).
+    : Map.Avl.Annotated.Coincident Nat0.Fast.Zero (insert &a &x) (union (singleton &a) &x).
   {
-    simpl Map.Sorted.Annotated.Coincident in |- *.
+    simpl Map.Avl.Annotated.Coincident in |- *.
     intro u.
     lemma g : count &u (insert &a &x) = count &u (union (singleton &a) &x).
     {
@@ -931,7 +932,7 @@ Proof.
   }
   let proof s
     : size (insert &a &x) = size (union (singleton &a) &x)
-    := @Map.Sorted.Annotated.Law.sum.congruence
+    := @Map.Avl.Annotated.Law.sum.congruence
         &K &E &lt &O Nat0.Fast Nat0.Fast.add Nat0.Fast.Zero _ _ _ &k.
   leibniz &s, (size.additivity (singleton &a) &x) in |- *.
   let proof o
@@ -1019,11 +1020,11 @@ Proof.
           (fun (p : Product &K Nat0.Fast) .
             Support.iverson Nat0.Fast.Zero (\pi_2 p)
               ((\pi_1 p) == &u))
-          (Map.Sorted.convert.into.list &x)
-    := @Map.Sorted.Annotated.Law.annotation.expansion &K &E &lt &O Nat0.Fast Nat0.Fast.add Nat0.Fast.Zero _ &u &x.
+          (Map.Avl.convert.into.list &x)
+    := @Map.Avl.Annotated.Law.annotation.expansion &K &E &lt &O Nat0.Fast Nat0.Fast.add Nat0.Fast.Zero _ &u &x.
   leibniz &e in |- *.
   simpl convert.into.list in |- *.
-  let ps := Map.Sorted.convert.into.list &x in |- *.
+  let ps := Map.Avl.convert.into.list &x in |- *.
   let proof ps := &ps.
   extro &ps.
   intro ps.

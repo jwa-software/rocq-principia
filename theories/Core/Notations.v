@@ -45,6 +45,20 @@ Delimit Scope principia_menge_scope with menge.
 Declare Scope principia_menge_ordered_scope.
 Delimit Scope principia_menge_ordered_scope with menge_ordered.
 
+(* The notations of [Map], delimited but not opened: [{ 1 \mapsto true }%map]. *)
+Declare Scope principia_map_scope.
+Delimit Scope principia_map_scope with map.
+
+(* The notations of [Map.Avl], delimited but not opened: [{ 1 \mapsto true }%map_avl]. *)
+Declare Scope principia_map_avl_scope.
+Delimit Scope principia_map_avl_scope with map_avl.
+
+(* The notations of [Map.Ordered], delimited but not opened:
+ * [{ 1 \mapsto true }%map_ordered].
+ *)
+Declare Scope principia_map_ordered_scope.
+Delimit Scope principia_map_ordered_scope with map_ordered.
+
 (* The assignment [ [k := v] ], delimited but not opened; [Assignment] binds
  * it to its type, so an argument that takes an assignment needs no
  * delimiter. The brackets keep [:=] apart from the [: T :=] of a typed
@@ -409,6 +423,8 @@ Reserved Notation "a \notin c"
 Reserved Notation "c \notni a"
   (at level 70, no associativity).
 Reserved Notation "a \product b"
+  (at level 55, left associativity).
+Reserved Notation "k \mapsto v"
   (at level 55, left associativity).
 #[warnings="-postfix-notation-not-level-1"]
 Reserved Notation "a \coproduct '_'"

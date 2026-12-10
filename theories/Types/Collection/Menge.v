@@ -17,14 +17,10 @@ From Principia Require Import Types.Typeclass.Sized.
 
 Local Unset Elimination Schemes.
 
-(* [Menge] is the word Georg Cantor used for a set; [Set] is a keyword of
- * Rocq and names no module.
- *)
+(* Sets of elements; [Set] is a keyword of Rocq, so the module takes the German word. *)
 Module Menge. (* Menge *)
 
-(* A set of elements in no order: a list of which no two elements are related by the
- * equivalence that [==] decides.
- *)
+(* A set of elements, no two of them related by the equivalence that [==] decides. *)
 (* Menge.T *)
 Inductive T (A : Type) {R : A -> A -> Prop} {D : Setoid.Decidable R} : Type :=
   | introduction : forall (l : List A), Assert (List.test.distinct l) -> T A.
@@ -88,7 +84,7 @@ Module convert. (* Menge.convert *)
 
 Module into. (* Menge.convert.into *)
 
-(* The elements, in the order the list inside holds them. *)
+(* The elements of [s], as a list. *)
 (* Menge.convert.into.list *)
 (* [forall {A : Type} {R : A -> A -> Prop}, Setoid.Decidable R -> Menge A -> List A] *)
 Definition list
@@ -126,9 +122,7 @@ Definition size
   := fun {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A) .
   \cardinality (convert.into.list s).
 
-(* [f] applied to the elements as the list inside holds them, the accumulator first, as
- * [List.fold.left] takes it.
- *)
+(* [f] folded over the elements of [s] from [z], the accumulator first. *)
 (* Menge.fold *)
 (* [forall {A : Type} {R : A -> A -> Prop},
  *    Setoid.Decidable R -> forall {B : Type}, (B -> A -> B) -> B -> Menge A -> B]
@@ -227,7 +221,7 @@ Definition Included
   := fun {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A) (t : T A) .
   forall (a : A), test.member a s = true -> test.member a t = true.
 
-(* The same elements, whatever the order of the lists inside. *)
+(* [s] and [t] hold the same elements. *)
 (* Menge.Equivalent *)
 (* [forall {A : Type} {R : A -> A -> Prop},
  *    Setoid.Decidable R -> Menge A -> Menge A -> Prop]
@@ -245,7 +239,7 @@ Definition equal_to :=
   fun {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (s : T A) (t : T A) .
   test.included s t \and test.included t s.
 
-(* A set walks as the list inside. *)
+(* Walking a set visits each of its elements once. *)
 Instance Menge_iterable
   : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R}, Iterable (T A) A :=
   fun (A : Type) (R : A -> A -> Prop) (D : Setoid.Decidable R) .
@@ -306,8 +300,8 @@ Qed.
 
 Module iteration. (* Menge.Law.insertion.iteration *)
 
-(* The elements of [k] inserted into [s0] from the left: a value is in the end exactly when
- * it was in [s0] or is related to an element of [k].
+(* Inserting the elements of [k] into [s0] one by one gives a set that holds [a] exactly
+ * when [s0] does or [a] is related to an element of [k].
  *)
 (* Menge.Law.insertion.iteration.membership *)
 Theorem membership
@@ -586,9 +580,7 @@ End difference. (* Menge.Law.difference *)
 
 Module inclusion. (* Menge.Law.inclusion *)
 
-(* The test over a list: every element of [l] is in [t] exactly when every value related
- * to an element of [l] is.
- *)
+(* Every element of [l] is in [t] exactly when every value related to one of them is. *)
 (* Menge.Law.inclusion.listing *)
 Local Lemma listing
   : forall {A : Type} {R : A -> A -> Prop} {D : Setoid.Decidable R} (l : List A) (t : T A),

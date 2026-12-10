@@ -4,6 +4,10 @@
 
 (* The countdown iterator below proves its own [wf], which no collection needs. *)
 From Principia Require Import Algebra.Absorptive.
+From Principia Require Import Algebra.Annihilative.
+From Principia Require Import Algebra.Commutative.
+From Principia Require Import Algebra.Monoid.
+From Principia Require Import Algebra.Semi.Group.
 From Principia Require Import Relation.Accessible.
 From Principia Require Import Relation.Equivalence.
 From Principia Require Import Relation.Lattice.
@@ -2573,8 +2577,8 @@ Example types_collection_all_delivers_multiset_sorted_size_insertion
 Example types_collection_all_delivers_multiset_sorted_insertion_congruence
   : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt)
       (a : K) (x : Multiset.Sorted K) (x' : Multiset.Sorted K),
-      Map.Sorted.Annotated.Coincident Nat0.Fast.Zero x x' ->
-      Map.Sorted.Annotated.Coincident Nat0.Fast.Zero (Multiset.Sorted.insert a x) (Multiset.Sorted.insert a x')
+      Map.Avl.Annotated.Coincident Nat0.Fast.Zero x x' ->
+      Map.Avl.Annotated.Coincident Nat0.Fast.Zero (Multiset.Sorted.insert a x) (Multiset.Sorted.insert a x')
   := @Multiset.Sorted.Law.insertion.congruence.
 
 Example types_collection_all_delivers_multiset_sorted_conversion_from_specification
@@ -2622,9 +2626,9 @@ Example types_collection_all_delivers_multiset_sorted_supremum_specification
 Example types_collection_all_delivers_multiset_sorted_supremum_congruence
   : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt)
       (x : Multiset.Sorted K) (x' : Multiset.Sorted K) (y : Multiset.Sorted K) (y' : Multiset.Sorted K),
-      Map.Sorted.Annotated.Coincident Nat0.Fast.Zero x x' ->
-      Map.Sorted.Annotated.Coincident Nat0.Fast.Zero y y' ->
-      Map.Sorted.Annotated.Coincident Nat0.Fast.Zero
+      Map.Avl.Annotated.Coincident Nat0.Fast.Zero x x' ->
+      Map.Avl.Annotated.Coincident Nat0.Fast.Zero y y' ->
+      Map.Avl.Annotated.Coincident Nat0.Fast.Zero
         (Multiset.Sorted.supremum x y) (Multiset.Sorted.supremum x' y')
   := @Multiset.Sorted.Law.supremum.congruence.
 
@@ -2736,32 +2740,32 @@ Proof.
   ex &f quodlibet.
 Qed.
 
-Example types_collection_all_delivers_map_sorted
-  : Map.Sorted Nat0 Bool
-  := Map.Sorted.empty.
+Example types_collection_all_delivers_map_avl
+  : Map.Avl Nat0 Bool
+  := Map.Avl.empty.
 
-Example types_collection_all_computes_map_sorted_convert_into_list
-  : Map.Sorted.convert.into.list
-      (Map.Sorted.insert 2%n0 false
-        (Map.Sorted.insert 3%n0 true
-          (Map.Sorted.insert 1%n0 true (Map.Sorted.insert 2%n0 true (Map.Sorted.empty)))))
+Example types_collection_all_computes_map_avl_convert_into_list
+  : Map.Avl.convert.into.list
+      (Map.Avl.insert (2%n0 \product false)
+        (Map.Avl.insert (3%n0 \product true)
+          (Map.Avl.insert (1%n0 \product true) (Map.Avl.insert (2%n0 \product true) (Map.Avl.empty)))))
     = ((1%n0 \product true)
         :: (2%n0 \product false)
         :: (3%n0 \product true)
         :: [])%list
   := Identity.reflexivity _.
 
-Example types_collection_all_computes_map_sorted_find
-  : Map.Sorted.find 2%n0
-      (Map.Sorted.insert 2%n0 false
-        (Map.Sorted.insert 3%n0 true
-          (Map.Sorted.insert 1%n0 true (Map.Sorted.insert 2%n0 true (Map.Sorted.empty)))))
+Example types_collection_all_computes_map_avl_find
+  : Map.Avl.find 2%n0
+      (Map.Avl.insert (2%n0 \product false)
+        (Map.Avl.insert (3%n0 \product true)
+          (Map.Avl.insert (1%n0 \product true) (Map.Avl.insert (2%n0 \product true) (Map.Avl.empty)))))
     = Some false
-    /\ Map.Sorted.find 4%n0
-        (Map.Sorted.insert 2%n0 false
-          (Map.Sorted.insert 3%n0 true
-            (Map.Sorted.insert 1%n0 true
-              (Map.Sorted.insert 2%n0 true (Map.Sorted.empty)))))
+    /\ Map.Avl.find 4%n0
+        (Map.Avl.insert (2%n0 \product false)
+          (Map.Avl.insert (3%n0 \product true)
+            (Map.Avl.insert (1%n0 \product true)
+              (Map.Avl.insert (2%n0 \product true) (Map.Avl.empty)))))
         = None
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
@@ -2780,279 +2784,277 @@ Example types_collection_all_computes_product_compare
         = Comparison.Greater
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
-Example types_collection_all_computes_map_sorted_find_list_key
-  : Map.Sorted.find (1%n0 :: 2%n0 :: [])%list
-      (Map.Sorted.insert (1%n0 :: 2%n0 :: [])%list true
-        (Map.Sorted.insert (1%n0 :: [])%list false
-          Map.Sorted.empty))
+Example types_collection_all_computes_map_avl_find_list_key
+  : Map.Avl.find (1%n0 :: 2%n0 :: [])%list
+      (Map.Avl.insert ((1%n0 :: 2%n0 :: [])%list \product true)
+        (Map.Avl.insert ((1%n0 :: [])%list \product false)
+          Map.Avl.empty))
     = Some true
-    /\ Map.Sorted.find (2%n0 :: [])%list
-        (Map.Sorted.insert (1%n0 :: 2%n0 :: [])%list true
-          (Map.Sorted.insert (1%n0 :: [])%list false
-            Map.Sorted.empty))
+    /\ Map.Avl.find (2%n0 :: [])%list
+        (Map.Avl.insert ((1%n0 :: 2%n0 :: [])%list \product true)
+          (Map.Avl.insert ((1%n0 :: [])%list \product false)
+            Map.Avl.empty))
         = None
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
-Example types_collection_all_computes_map_sorted_find_product_key
-  : Map.Sorted.find (1%n0 \product 2%n0)
-      (Map.Sorted.insert (1%n0 \product 2%n0) true
-        (Map.Sorted.insert (2%n0 \product 1%n0) false
-          Map.Sorted.empty))
+Example types_collection_all_computes_map_avl_find_product_key
+  : Map.Avl.find (1%n0 \product 2%n0)
+      (Map.Avl.insert ((1%n0 \product 2%n0) \product true)
+        (Map.Avl.insert ((2%n0 \product 1%n0) \product false)
+          Map.Avl.empty))
     = Some true
-    /\ Map.Sorted.find (1%n0 \product 1%n0)
-        (Map.Sorted.insert (1%n0 \product 2%n0) true
-          (Map.Sorted.insert (2%n0 \product 1%n0) false
-            Map.Sorted.empty))
+    /\ Map.Avl.find (1%n0 \product 1%n0)
+        (Map.Avl.insert ((1%n0 \product 2%n0) \product true)
+          (Map.Avl.insert ((2%n0 \product 1%n0) \product false)
+            Map.Avl.empty))
         = None
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
-Example types_collection_all_computes_map_sorted_test_equivalent
-  : Map.Sorted.test.equivalent
-      (Map.Sorted.insert 4%n0 40%n0 (Map.Sorted.insert 3%n0 30%n0
-        (Map.Sorted.insert 2%n0 20%n0 (Map.Sorted.insert 1%n0 10%n0 (Map.Sorted.empty)))))
-      (Map.Sorted.insert 3%n0 30%n0 (Map.Sorted.insert 4%n0 40%n0
-        (Map.Sorted.insert 2%n0 20%n0 (Map.Sorted.insert 1%n0 10%n0 (Map.Sorted.empty)))))
+(* [==] reads the pairs, not the trees: the first two maps take their keys in
+ * two orders, and the last two differ in a value and in a key.
+ *)
+Example types_collection_all_computes_map_avl_equality
+  : ((Map.Avl.insert (4%n0 \product 40%n0) (Map.Avl.insert (3%n0 \product 30%n0)
+        (Map.Avl.insert (2%n0 \product 20%n0) (Map.Avl.insert (1%n0 \product 10%n0) (Map.Avl.empty)))))
+      == (Map.Avl.insert (3%n0 \product 30%n0) (Map.Avl.insert (4%n0 \product 40%n0)
+        (Map.Avl.insert (2%n0 \product 20%n0) (Map.Avl.insert (1%n0 \product 10%n0) (Map.Avl.empty))))))
     = true
-    /\ Map.Sorted.test.equivalent
-        (Map.Sorted.insert 1%n0 10%n0 (Map.Sorted.empty))
-        (Map.Sorted.insert 1%n0 20%n0 (Map.Sorted.empty))
+    /\ ((Map.Avl.insert (1%n0 \product 10%n0) (Map.Avl.empty))
+        == (Map.Avl.insert (1%n0 \product 20%n0) (Map.Avl.empty)))
         = false
-  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
+    /\ ((Map.Avl.insert (1%n0 \product 10%n0) (Map.Avl.empty))
+        == (Map.Avl.insert (2%n0 \product 20%n0) (Map.Avl.insert (1%n0 \product 10%n0) (Map.Avl.empty))))
+        = false
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
-Example types_collection_all_computes_map_sorted_equal_to
-  : Map.Sorted.equal_to
-      (Product.equal_to ((==) \product Bool.equal_to))
-      (Map.Sorted.insert 4%n0 true (Map.Sorted.insert 3%n0 true
-        (Map.Sorted.insert 2%n0 true (Map.Sorted.insert 1%n0 true (Map.Sorted.empty)))))
-      (Map.Sorted.insert 3%n0 true (Map.Sorted.insert 4%n0 true
-        (Map.Sorted.insert 2%n0 true (Map.Sorted.insert 1%n0 true (Map.Sorted.empty)))))
-    = false
-  := Identity.reflexivity _.
-
-Example types_collection_all_delivers_map_sorted_equivalent_equivalence
-  : Equivalence (@Map.Sorted.Equivalent Nat0 _ _ _ Bool)
+Example types_collection_all_delivers_map_avl_equivalent_equivalence
+  : Equivalence (@Map.Avl.Equivalent Nat0 _ _ _ Bool)
   := _.
 
-Example types_collection_all_delivers_map_sorted_equivalence_reflection
-  : forall (m1 : Map.Sorted Nat0 Nat0) (m2 : Map.Sorted Nat0 Nat0),
-      Map.Sorted.test.equivalent m1 m2 = true <-> Map.Sorted.Equivalent m1 m2
-  := Map.Sorted.Law.equivalence.reflection.
+Example types_collection_all_delivers_map_avl_equivalent_setoid_decidable
+  : Setoid.Decidable (@Map.Avl.Equivalent Nat0 _ _ _ Bool)
+  := _.
 
-Example types_collection_all_delivers_map_sorted_insertion_commutation
-  : forall (j : Nat0) (k : Nat0) (v : Bool) (w : Bool) (m : Map.Sorted Nat0 Bool),
+Example types_collection_all_delivers_map_avl_equality_reflection
+  : forall (m1 : Map.Avl Nat0 Nat0) (m2 : Map.Avl Nat0 Nat0),
+      (m1 == m2) = true <-> Map.Avl.Equivalent m1 m2
+  := Map.Avl.Law.equality.reflection.
+
+Example types_collection_all_delivers_map_avl_insertion_commutation
+  : forall (j : Nat0) (k : Nat0) (v : Bool) (w : Bool) (m : Map.Avl Nat0 Bool),
       ~ (j = k) ->
-      Map.Sorted.Equivalent
-        (Map.Sorted.insert j v (Map.Sorted.insert k w m)) (Map.Sorted.insert k w (Map.Sorted.insert j v m))
-  := Map.Sorted.Law.insertion.commutation.
+      Map.Avl.Equivalent
+        (Map.Avl.insert (j \product v) (Map.Avl.insert (k \product w) m)) (Map.Avl.insert (k \product w) (Map.Avl.insert (j \product v) m))
+  := Map.Avl.Law.insertion.commutation.
 
-Example types_collection_all_delivers_map_sorted_insertion_congruence
-  : forall (k : Nat0) (v : Bool) (m1 : Map.Sorted Nat0 Bool) (m2 : Map.Sorted Nat0 Bool),
-      Map.Sorted.Equivalent m1 m2 ->
-      Map.Sorted.Equivalent (Map.Sorted.insert k v m1) (Map.Sorted.insert k v m2)
-  := Map.Sorted.Law.insertion.congruence.
+Example types_collection_all_delivers_map_avl_insertion_congruence
+  : forall (k : Nat0) (v : Bool) (m1 : Map.Avl Nat0 Bool) (m2 : Map.Avl Nat0 Bool),
+      Map.Avl.Equivalent m1 m2 ->
+      Map.Avl.Equivalent (Map.Avl.insert (k \product v) m1) (Map.Avl.insert (k \product v) m2)
+  := Map.Avl.Law.insertion.congruence.
 
-Example types_collection_all_delivers_map_sorted_removal_congruence
-  : forall (k : Nat0) (m1 : Map.Sorted Nat0 Bool) (m2 : Map.Sorted Nat0 Bool),
-      Map.Sorted.Equivalent m1 m2 ->
-      Map.Sorted.Equivalent (Map.Sorted.remove k m1) (Map.Sorted.remove k m2)
-  := Map.Sorted.Law.removal.congruence.
+Example types_collection_all_delivers_map_avl_removal_congruence
+  : forall (k : Nat0) (m1 : Map.Avl Nat0 Bool) (m2 : Map.Avl Nat0 Bool),
+      Map.Avl.Equivalent m1 m2 ->
+      Map.Avl.Equivalent (Map.Avl.remove k m1) (Map.Avl.remove k m2)
+  := Map.Avl.Law.removal.congruence.
 
-Example types_collection_all_delivers_map_sorted_mapping_congruence
-  : forall (f : Bool -> Nat0) (m1 : Map.Sorted Nat0 Bool) (m2 : Map.Sorted Nat0 Bool),
-      Map.Sorted.Equivalent m1 m2 ->
-      Map.Sorted.Equivalent (Map.Sorted.map f m1) (Map.Sorted.map f m2)
-  := Map.Sorted.Law.mapping.congruence.
+Example types_collection_all_delivers_map_avl_mapping_congruence
+  : forall (f : Bool -> Nat0) (m1 : Map.Avl Nat0 Bool) (m2 : Map.Avl Nat0 Bool),
+      Map.Avl.Equivalent m1 m2 ->
+      Map.Avl.Equivalent (Map.Avl.map f m1) (Map.Avl.map f m2)
+  := Map.Avl.Law.mapping.congruence.
 
-Example types_collection_all_delivers_map_sorted_filtering_congruence
-  : forall (p : Nat0 -> Bool -> Bool) (m1 : Map.Sorted Nat0 Bool)
-      (m2 : Map.Sorted Nat0 Bool),
-      Map.Sorted.Equivalent m1 m2 ->
-      Map.Sorted.Equivalent (Map.Sorted.filter p m1) (Map.Sorted.filter p m2)
-  := Map.Sorted.Law.filtering.congruence.
+Example types_collection_all_delivers_map_avl_filtering_congruence
+  : forall (p : Nat0 -> Bool -> Bool) (m1 : Map.Avl Nat0 Bool)
+      (m2 : Map.Avl Nat0 Bool),
+      Map.Avl.Equivalent m1 m2 ->
+      Map.Avl.Equivalent (Map.Avl.filter p m1) (Map.Avl.filter p m2)
+  := Map.Avl.Law.filtering.congruence.
 
-Example types_collection_all_computes_map_sorted_test_member
-  : Map.Sorted.test.member 3%n0
-      (Map.Sorted.insert 2%n0 false
-        (Map.Sorted.insert 3%n0 true
-          (Map.Sorted.insert 1%n0 true (Map.Sorted.insert 2%n0 true (Map.Sorted.empty)))))
+Example types_collection_all_computes_map_avl_test_member
+  : Map.Avl.test.member 3%n0
+      (Map.Avl.insert (2%n0 \product false)
+        (Map.Avl.insert (3%n0 \product true)
+          (Map.Avl.insert (1%n0 \product true) (Map.Avl.insert (2%n0 \product true) (Map.Avl.empty)))))
     = true
-    /\ Map.Sorted.test.member 4%n0
-        (Map.Sorted.insert 2%n0 false
-          (Map.Sorted.insert 3%n0 true
-            (Map.Sorted.insert 1%n0 true
-              (Map.Sorted.insert 2%n0 true (Map.Sorted.empty)))))
+    /\ Map.Avl.test.member 4%n0
+        (Map.Avl.insert (2%n0 \product false)
+          (Map.Avl.insert (3%n0 \product true)
+            (Map.Avl.insert (1%n0 \product true)
+              (Map.Avl.insert (2%n0 \product true) (Map.Avl.empty)))))
         = false
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
-Example types_collection_all_computes_map_sorted_size
-  : Map.Sorted.size
-      (Map.Sorted.insert 2%n0 false
-        (Map.Sorted.insert 3%n0 true
-          (Map.Sorted.insert 1%n0 true (Map.Sorted.insert 2%n0 true (Map.Sorted.empty)))))
+Example types_collection_all_computes_map_avl_size
+  : Map.Avl.size
+      (Map.Avl.insert (2%n0 \product false)
+        (Map.Avl.insert (3%n0 \product true)
+          (Map.Avl.insert (1%n0 \product true) (Map.Avl.insert (2%n0 \product true) (Map.Avl.empty)))))
     = 3%nat0_fast_decimal
   := Identity.reflexivity _.
 
-Example types_collection_all_computes_map_sorted_remove
-  : Map.Sorted.convert.into.list
-      (Map.Sorted.remove 2%n0
-        (Map.Sorted.insert 3%n0 true
-          (Map.Sorted.insert 1%n0 true (Map.Sorted.insert 2%n0 true (Map.Sorted.empty)))))
+Example types_collection_all_computes_map_avl_remove
+  : Map.Avl.convert.into.list
+      (Map.Avl.remove 2%n0
+        (Map.Avl.insert (3%n0 \product true)
+          (Map.Avl.insert (1%n0 \product true) (Map.Avl.insert (2%n0 \product true) (Map.Avl.empty)))))
     = ((1%n0 \product true) :: (3%n0 \product true) :: [])%list
-    /\ Map.Sorted.find 2%n0
-        (Map.Sorted.remove 2%n0
-          (Map.Sorted.insert 3%n0 true
-            (Map.Sorted.insert 1%n0 true
-              (Map.Sorted.insert 2%n0 true (Map.Sorted.empty)))))
+    /\ Map.Avl.find 2%n0
+        (Map.Avl.remove 2%n0
+          (Map.Avl.insert (3%n0 \product true)
+            (Map.Avl.insert (1%n0 \product true)
+              (Map.Avl.insert (2%n0 \product true) (Map.Avl.empty)))))
         = None
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
-Example types_collection_all_delivers_map_sorted_tree_insertion_projection
+Example types_collection_all_delivers_map_avl_tree_insertion_projection
   : forall (K : Type) (V : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt),
       forall (k : K) (v : V) (t : Tree.Avl (Product K V)),
-        Tree.Avl.map \pi_1 (Map.Sorted.tree.insert k v t)
+        Tree.Avl.map \pi_1 (Map.Avl.tree.insert k v t)
         = Tree.Avl.insert k (Tree.Avl.map \pi_1 t)
-  := @Map.Sorted.Law.tree.insertion.projection.
+  := @Map.Avl.Law.tree.insertion.projection.
 
-Example types_collection_all_delivers_map_sorted_tree_insertion_validity
+Example types_collection_all_delivers_map_avl_tree_insertion_validity
   : forall (K : Type) (V : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt),
       forall (k : K) (v : V) (t : Tree.Avl (Product K V)),
         Assert (Tree.Avl.test.valid (Tree.Avl.map \pi_1 t)) ->
-        Assert (Tree.Avl.test.valid (Tree.Avl.map \pi_1 (Map.Sorted.tree.insert k v t)))
-  := @Map.Sorted.Law.tree.insertion.validity.
+        Assert (Tree.Avl.test.valid (Tree.Avl.map \pi_1 (Map.Avl.tree.insert k v t)))
+  := @Map.Avl.Law.tree.insertion.validity.
 
-Example types_collection_all_delivers_map_sorted_tree_removal_projection
+Example types_collection_all_delivers_map_avl_tree_removal_projection
   : forall (K : Type) (V : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (k : K) (t : Tree.Avl (Product K V)),
-      Tree.Avl.map \pi_1 (Map.Sorted.tree.remove k t)
+      Tree.Avl.map \pi_1 (Map.Avl.tree.remove k t)
       = Tree.Avl.remove k (Tree.Avl.map \pi_1 t)
-  := @Map.Sorted.Law.tree.removal.projection.
+  := @Map.Avl.Law.tree.removal.projection.
 
-Example types_collection_all_delivers_map_sorted_tree_removal_validity
+Example types_collection_all_delivers_map_avl_tree_removal_validity
   : forall (K : Type) (V : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt),
       forall (k : K) (t : Tree.Avl (Product K V)),
         Assert (Tree.Avl.test.valid (Tree.Avl.map \pi_1 t)) ->
-        Assert (Tree.Avl.test.valid (Tree.Avl.map \pi_1 (Map.Sorted.tree.remove k t)))
-  := @Map.Sorted.Law.tree.removal.validity.
+        Assert (Tree.Avl.test.valid (Tree.Avl.map \pi_1 (Map.Avl.tree.remove k t)))
+  := @Map.Avl.Law.tree.removal.validity.
 
-Example types_collection_all_delivers_map_sorted_tree_insertion_membership
+Example types_collection_all_delivers_map_avl_tree_insertion_membership
   : forall (K : Type) (V : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt),
       forall (k : K) (v : V) (t : Tree.Avl (Product K V)) (p : Product K V),
         Tree.Avl.Ordered lt (Tree.Avl.map \pi_1 t) ->
-        (Tree.Binary.Contains p (Tree.Avl.convert.into.tree (Map.Sorted.tree.insert k v t))
+        (Tree.Binary.Contains p (Tree.Avl.convert.into.tree (Map.Avl.tree.insert k v t))
           <-> p = (k \product v)
               \/ (Tree.Binary.Contains p (Tree.Avl.convert.into.tree t) /\ ~ (\pi_1 p = k)))
-  := @Map.Sorted.Law.tree.insertion.membership.
+  := @Map.Avl.Law.tree.insertion.membership.
 
-Example types_collection_all_delivers_map_sorted_tree_removal_membership
+Example types_collection_all_delivers_map_avl_tree_removal_membership
   : forall (K : Type) (V : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt),
       forall (k : K) (t : Tree.Avl (Product K V)) (p : Product K V),
         Tree.Avl.Ordered lt (Tree.Avl.map \pi_1 t) ->
-        (Tree.Binary.Contains p (Tree.Avl.convert.into.tree (Map.Sorted.tree.remove k t))
+        (Tree.Binary.Contains p (Tree.Avl.convert.into.tree (Map.Avl.tree.remove k t))
           <-> Tree.Binary.Contains p (Tree.Avl.convert.into.tree t) /\ ~ (\pi_1 p = k))
-  := @Map.Sorted.Law.tree.removal.membership.
+  := @Map.Avl.Law.tree.removal.membership.
 
-Example types_collection_all_delivers_map_sorted_tree_search_specification
+Example types_collection_all_delivers_map_avl_tree_search_specification
   : forall (K : Type) (V : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt),
       forall (k : K) (v : V) (t : Tree.Avl (Product K V)),
         Tree.Avl.Ordered lt (Tree.Avl.map \pi_1 t) ->
-        (Map.Sorted.tree.find k t = Some v
+        (Map.Avl.tree.find k t = Some v
           <-> Tree.Binary.Contains (k \product v) (Tree.Avl.convert.into.tree t))
-  := @Map.Sorted.Law.tree.search.specification.
+  := @Map.Avl.Law.tree.search.specification.
 
-Example types_collection_all_delivers_map_sorted_conversion_injectivity
+Example types_collection_all_delivers_map_avl_conversion_injectivity
   : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (V : Type)
-      (m1 : Map.Sorted K V) (m2 : Map.Sorted K V),
-      Map.Sorted.convert.into.avl m1 = Map.Sorted.convert.into.avl m2 -> m1 = m2
-  := @Map.Sorted.Law.conversion.injectivity.
+      (m1 : Map.Avl K V) (m2 : Map.Avl K V),
+      Map.Avl.convert.into.avl m1 = Map.Avl.convert.into.avl m2 -> m1 = m2
+  := @Map.Avl.Law.conversion.injectivity.
 
-Example types_collection_all_delivers_map_sorted_conversion_size
-  : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (V : Type) (m : Map.Sorted K V),
-      List.length (Map.Sorted.convert.into.list m) = Map.Sorted.size m
-  := @Map.Sorted.Law.conversion.size.
+Example types_collection_all_delivers_map_avl_conversion_size
+  : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (V : Type) (m : Map.Avl K V),
+      List.length (Map.Avl.convert.into.list m) = Map.Avl.size m
+  := @Map.Avl.Law.conversion.size.
 
-Example types_collection_all_delivers_map_sorted_conversion_order
+Example types_collection_all_delivers_map_avl_conversion_order
   : forall (K : Type) (E : Comparable K) (V : Type) (lt : K -> K -> Prop)
-      (O : Ordered lt) (m : Map.Sorted K V),
+      (O : Ordered lt) (m : Map.Avl K V),
       List.Sorted
         (fun (p : Product K V) (q : Product K V) .
           ((\pi_1 p) \less_than (\pi_1 q)))
-        (Map.Sorted.convert.into.list m)
-  := @Map.Sorted.Law.conversion.order.
+        (Map.Avl.convert.into.list m)
+  := @Map.Avl.Law.conversion.order.
 
-Example types_collection_all_delivers_map_sorted_order
+Example types_collection_all_delivers_map_avl_order
   : forall (K : Type) (E : Comparable K) (V : Type) (lt : K -> K -> Prop)
-      (O : Ordered lt) (m : Map.Sorted K V),
-      Tree.Avl.Ordered lt (Tree.Avl.map \pi_1 (Map.Sorted.convert.into.avl m))
-  := @Map.Sorted.Law.order.
+      (O : Ordered lt) (m : Map.Avl K V),
+      Tree.Avl.Ordered lt (Tree.Avl.map \pi_1 (Map.Avl.convert.into.avl m))
+  := @Map.Avl.Law.order.
 
-Example types_collection_all_delivers_map_sorted_emptiness
+Example types_collection_all_delivers_map_avl_emptiness
   : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (V : Type) (k : K),
-      Map.Sorted.find k (@Map.Sorted.empty K E lt O V) = None
-  := @Map.Sorted.Law.emptiness.
+      Map.Avl.find k (@Map.Avl.empty K E lt O V) = None
+  := @Map.Avl.Law.emptiness.
 
-Example types_collection_all_delivers_map_sorted_membership_projection
-  : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (V : Type) (k : K) (m : Map.Sorted K V),
-      Map.Sorted.test.member k m
-      = Tree.Avl.test.member k (Tree.Avl.map \pi_1 (Map.Sorted.convert.into.avl m))
-  := @Map.Sorted.Law.membership.projection.
+Example types_collection_all_delivers_map_avl_membership_projection
+  : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (V : Type) (k : K) (m : Map.Avl K V),
+      Map.Avl.test.member k m
+      = Tree.Avl.test.member k (Tree.Avl.map \pi_1 (Map.Avl.convert.into.avl m))
+  := @Map.Avl.Law.membership.projection.
 
-Example types_collection_all_delivers_map_sorted_membership_specification
-  : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (V : Type) (k : K) (m : Map.Sorted K V),
-      Map.Sorted.test.member k m = true <-> (forsome (v : V), Map.Sorted.find k m = Some v)
-  := @Map.Sorted.Law.membership.specification.
+Example types_collection_all_delivers_map_avl_membership_specification
+  : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (V : Type) (k : K) (m : Map.Avl K V),
+      Map.Avl.test.member k m = true <-> (forsome (v : V), Map.Avl.find k m = Some v)
+  := @Map.Avl.Law.membership.specification.
 
-Example types_collection_all_delivers_map_sorted_insertion_retrieval
+Example types_collection_all_delivers_map_avl_insertion_retrieval
   : forall (K : Type) (E : Comparable K) (V : Type) (lt : K -> K -> Prop)
-      (O : Ordered lt) (k : K) (v : V) (m : Map.Sorted K V),
-      Map.Sorted.find k (Map.Sorted.insert k v m) = Some v
-  := @Map.Sorted.Law.insertion.retrieval.
+      (O : Ordered lt) (k : K) (v : V) (m : Map.Avl K V),
+      Map.Avl.find k (Map.Avl.insert (k \product v) m) = Some v
+  := @Map.Avl.Law.insertion.retrieval.
 
-Example types_collection_all_delivers_map_sorted_insertion_independence
+Example types_collection_all_delivers_map_avl_insertion_independence
   : forall (K : Type) (E : Comparable K) (V : Type) (lt : K -> K -> Prop)
-      (O : Ordered lt) (j : K) (k : K) (v : V) (m : Map.Sorted K V),
-      ~ (j = k) -> Map.Sorted.find j (Map.Sorted.insert k v m) = Map.Sorted.find j m
-  := @Map.Sorted.Law.insertion.independence.
+      (O : Ordered lt) (j : K) (k : K) (v : V) (m : Map.Avl K V),
+      ~ (j = k) -> Map.Avl.find j (Map.Avl.insert (k \product v) m) = Map.Avl.find j m
+  := @Map.Avl.Law.insertion.independence.
 
-Example types_collection_all_delivers_map_sorted_insertion_size_growth
+Example types_collection_all_delivers_map_avl_insertion_size_growth
   : forall (K : Type) (E : Comparable K) (V : Type) (lt : K -> K -> Prop)
-      (O : Ordered lt) (k : K) (v : V) (m : Map.Sorted K V),
-      Map.Sorted.test.member k m = false ->
-      Map.Sorted.size (Map.Sorted.insert k v m) = (++ (Map.Sorted.size m))%nat0_fast
-  := @Map.Sorted.Law.insertion.size.growth.
+      (O : Ordered lt) (k : K) (v : V) (m : Map.Avl K V),
+      Map.Avl.test.member k m = false ->
+      Map.Avl.size (Map.Avl.insert (k \product v) m) = (++ (Map.Avl.size m))%nat0_fast
+  := @Map.Avl.Law.insertion.size.growth.
 
-Example types_collection_all_delivers_map_sorted_insertion_size_invariance
+Example types_collection_all_delivers_map_avl_insertion_size_invariance
   : forall (K : Type) (E : Comparable K) (V : Type) (lt : K -> K -> Prop)
-      (O : Ordered lt) (k : K) (v : V) (m : Map.Sorted K V),
-      Map.Sorted.test.member k m = true -> Map.Sorted.size (Map.Sorted.insert k v m) = Map.Sorted.size m
-  := @Map.Sorted.Law.insertion.size.invariance.
+      (O : Ordered lt) (k : K) (v : V) (m : Map.Avl K V),
+      Map.Avl.test.member k m = true -> Map.Avl.size (Map.Avl.insert (k \product v) m) = Map.Avl.size m
+  := @Map.Avl.Law.insertion.size.invariance.
 
-Example types_collection_all_delivers_map_sorted_removal_absence
+Example types_collection_all_delivers_map_avl_removal_absence
   : forall (K : Type) (E : Comparable K) (V : Type) (lt : K -> K -> Prop)
-      (O : Ordered lt) (k : K) (m : Map.Sorted K V),
-      Map.Sorted.find k (Map.Sorted.remove k m) = None
-  := @Map.Sorted.Law.removal.absence.
+      (O : Ordered lt) (k : K) (m : Map.Avl K V),
+      Map.Avl.find k (Map.Avl.remove k m) = None
+  := @Map.Avl.Law.removal.absence.
 
-Example types_collection_all_delivers_map_sorted_removal_independence
+Example types_collection_all_delivers_map_avl_removal_independence
   : forall (K : Type) (E : Comparable K) (V : Type) (lt : K -> K -> Prop)
-      (O : Ordered lt) (j : K) (k : K) (m : Map.Sorted K V),
-      ~ (j = k) -> Map.Sorted.find j (Map.Sorted.remove k m) = Map.Sorted.find j m
-  := @Map.Sorted.Law.removal.independence.
+      (O : Ordered lt) (j : K) (k : K) (m : Map.Avl K V),
+      ~ (j = k) -> Map.Avl.find j (Map.Avl.remove k m) = Map.Avl.find j m
+  := @Map.Avl.Law.removal.independence.
 
-Example types_collection_all_delivers_map_sorted_removal_size_shrinkage
+Example types_collection_all_delivers_map_avl_removal_size_shrinkage
   : forall (K : Type) (E : Comparable K) (V : Type) (lt : K -> K -> Prop)
-      (O : Ordered lt) (k : K) (m : Map.Sorted K V),
-      Map.Sorted.test.member k m = true ->
-      (++ (Map.Sorted.size (Map.Sorted.remove k m)))%nat0_fast = Map.Sorted.size m
-  := @Map.Sorted.Law.removal.size.shrinkage.
+      (O : Ordered lt) (k : K) (m : Map.Avl K V),
+      Map.Avl.test.member k m = true ->
+      (++ (Map.Avl.size (Map.Avl.remove k m)))%nat0_fast = Map.Avl.size m
+  := @Map.Avl.Law.removal.size.shrinkage.
 
-Example types_collection_all_delivers_map_sorted_removal_size_invariance
+Example types_collection_all_delivers_map_avl_removal_size_invariance
   : forall (K : Type) (E : Comparable K) (V : Type) (lt : K -> K -> Prop)
-      (O : Ordered lt) (k : K) (m : Map.Sorted K V),
-      Map.Sorted.test.member k m = false -> Map.Sorted.size (Map.Sorted.remove k m) = Map.Sorted.size m
-  := @Map.Sorted.Law.removal.size.invariance.
+      (O : Ordered lt) (k : K) (m : Map.Avl K V),
+      Map.Avl.test.member k m = false -> Map.Avl.size (Map.Avl.remove k m) = Map.Avl.size m
+  := @Map.Avl.Law.removal.size.invariance.
 
-Example types_collection_all_computes_map_sorted_convert_from_list
-  : Map.Sorted.convert.into.list
-      (Map.Sorted.convert.from.list
+Example types_collection_all_computes_map_avl_convert_from_list
+  : Map.Avl.convert.into.list
+      (Map.Avl.convert.from.list
         ((2%n0 \product true)
           :: (1%n0 \product false)
           :: (2%n0 \product false)
@@ -3060,127 +3062,127 @@ Example types_collection_all_computes_map_sorted_convert_from_list
     = ((1%n0 \product false) :: (2%n0 \product false) :: [])%list
   := Identity.reflexivity _.
 
-Example types_collection_all_delivers_map_sorted_conversion_list_emptiness
+Example types_collection_all_delivers_map_avl_conversion_list_emptiness
   : forall (K : Type) (E : Comparable K) (V : Type) (lt : K -> K -> Prop)
       (O : Ordered lt),
-      @Map.Sorted.convert.from.list K E lt O V []%list = Map.Sorted.empty
-  := @Map.Sorted.Law.conversion.list.emptiness.
+      @Map.Avl.convert.from.list K E lt O V []%list = Map.Avl.empty
+  := @Map.Avl.Law.conversion.list.emptiness.
 
-Example types_collection_all_delivers_map_sorted_conversion_list_appending
+Example types_collection_all_delivers_map_avl_conversion_list_appending
   : forall (K : Type) (E : Comparable K) (V : Type) (lt : K -> K -> Prop)
       (O : Ordered lt) (l : List (Product K V)) (p : Product K V),
-      Map.Sorted.convert.from.list (List.append l p)
-      = Map.Sorted.insert (\pi_1 p) (\pi_2 p) (Map.Sorted.convert.from.list l)
-  := @Map.Sorted.Law.conversion.list.appending.
+      Map.Avl.convert.from.list (List.append l p)
+      = Map.Avl.insert ((\pi_1 p) \product (\pi_2 p)) (Map.Avl.convert.from.list l)
+  := @Map.Avl.Law.conversion.list.appending.
 
-Example types_collection_all_delivers_map_sorted_conversion_list_retrieval
+Example types_collection_all_delivers_map_avl_conversion_list_retrieval
   : forall (K : Type) (E : Comparable K) (V : Type) (lt : K -> K -> Prop)
       (O : Ordered lt) (l : List (Product K V)) (k : K) (v : V),
-      Map.Sorted.find k (Map.Sorted.convert.from.list (List.append l (k \product v)))
+      Map.Avl.find k (Map.Avl.convert.from.list (List.append l (k \product v)))
       = Some v
-  := @Map.Sorted.Law.conversion.list.retrieval.
+  := @Map.Avl.Law.conversion.list.retrieval.
 
-Example types_collection_all_delivers_map_sorted_conversion_list_independence
+Example types_collection_all_delivers_map_avl_conversion_list_independence
   : forall (K : Type) (E : Comparable K) (V : Type) (lt : K -> K -> Prop)
       (O : Ordered lt) (l : List (Product K V)) (p : Product K V) (j : K),
       ~ (j = \pi_1 p) ->
-      Map.Sorted.find j (Map.Sorted.convert.from.list (List.append l p))
-      = Map.Sorted.find j (Map.Sorted.convert.from.list l)
-  := @Map.Sorted.Law.conversion.list.independence.
+      Map.Avl.find j (Map.Avl.convert.from.list (List.append l p))
+      = Map.Avl.find j (Map.Avl.convert.from.list l)
+  := @Map.Avl.Law.conversion.list.independence.
 
-Example types_collection_all_computes_map_sorted_keys_values_fold
-  : Map.Sorted.keys
-      (Map.Sorted.insert 2%n0 false
-        (Map.Sorted.insert 3%n0 true
-          (Map.Sorted.insert 1%n0 true (Map.Sorted.insert 2%n0 true (Map.Sorted.empty)))))
+Example types_collection_all_computes_map_avl_keys_values_fold
+  : Map.Avl.keys.list
+      (Map.Avl.insert (2%n0 \product false)
+        (Map.Avl.insert (3%n0 \product true)
+          (Map.Avl.insert (1%n0 \product true) (Map.Avl.insert (2%n0 \product true) (Map.Avl.empty)))))
     = (1%n0 :: 2%n0 :: 3%n0 :: [])%list
-    /\ Map.Sorted.values
-        (Map.Sorted.insert 2%n0 false
-          (Map.Sorted.insert 3%n0 true
-            (Map.Sorted.insert 1%n0 true
-              (Map.Sorted.insert 2%n0 true (Map.Sorted.empty)))))
+    /\ Map.Avl.values
+        (Map.Avl.insert (2%n0 \product false)
+          (Map.Avl.insert (3%n0 \product true)
+            (Map.Avl.insert (1%n0 \product true)
+              (Map.Avl.insert (2%n0 \product true) (Map.Avl.empty)))))
         = (true :: false :: true :: [])%list
-    /\ Map.Sorted.fold
+    /\ Map.Avl.fold
         (fun (acc : Nat0) (k : Nat0) (v : Bool) . (acc + k)%n0) 0%n0
-        (Map.Sorted.insert 2%n0 false
-          (Map.Sorted.insert 3%n0 true
-            (Map.Sorted.insert 1%n0 true
-              (Map.Sorted.insert 2%n0 true (Map.Sorted.empty)))))
+        (Map.Avl.insert (2%n0 \product false)
+          (Map.Avl.insert (3%n0 \product true)
+            (Map.Avl.insert (1%n0 \product true)
+              (Map.Avl.insert (2%n0 \product true) (Map.Avl.empty)))))
         = 6%n0
   := (Identity.reflexivity _) \conj ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
 
-Example types_collection_all_delivers_map_sorted_keys_order
+Example types_collection_all_delivers_map_avl_keys_order
   : forall (K : Type) (E : Comparable K) (V : Type) (lt : K -> K -> Prop)
-      (O : Ordered lt) (m : Map.Sorted K V),
-      List.Sorted (\less_than) (Map.Sorted.keys m)
-  := @Map.Sorted.Law.keys.order.
+      (O : Ordered lt) (m : Map.Avl K V),
+      List.Sorted (\less_than) (Map.Avl.keys.list m)
+  := @Map.Avl.Law.keys.list.order.
 
-Example types_collection_all_delivers_map_sorted_keys_length
-  : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (V : Type) (m : Map.Sorted K V),
-      List.length (Map.Sorted.keys m) = Map.Sorted.size m
-  := @Map.Sorted.Law.keys.length.
+Example types_collection_all_delivers_map_avl_keys_length
+  : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (V : Type) (m : Map.Avl K V),
+      List.length (Map.Avl.keys.list m) = Map.Avl.size m
+  := @Map.Avl.Law.keys.list.length.
 
-Example types_collection_all_delivers_map_sorted_keys_membership
+Example types_collection_all_delivers_map_avl_keys_membership
   : forall (K : Type) (E : Comparable K) (V : Type) (lt : K -> K -> Prop)
-      (O : Ordered lt) (k : K) (m : Map.Sorted K V),
-      Map.Sorted.test.member k m = true <-> k \in Map.Sorted.keys m
-  := @Map.Sorted.Law.keys.membership.
+      (O : Ordered lt) (k : K) (m : Map.Avl K V),
+      Map.Avl.test.member k m = true <-> k \in Map.Avl.keys.list m
+  := @Map.Avl.Law.keys.list.membership.
 
-Example types_collection_all_delivers_map_sorted_values_length
-  : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (V : Type) (m : Map.Sorted K V),
-      List.length (Map.Sorted.values m) = Map.Sorted.size m
-  := @Map.Sorted.Law.values.length.
+Example types_collection_all_delivers_map_avl_values_length
+  : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (V : Type) (m : Map.Avl K V),
+      List.length (Map.Avl.values m) = Map.Avl.size m
+  := @Map.Avl.Law.values.length.
 
-Example types_collection_all_computes_map_sorted_map
-  : Map.Sorted.find 2%n0
-      (Map.Sorted.map (\not)
-        (Map.Sorted.insert 2%n0 false
-          (Map.Sorted.insert 3%n0 true
-            (Map.Sorted.insert 1%n0 true
-              (Map.Sorted.insert 2%n0 true (Map.Sorted.empty))))))
+Example types_collection_all_computes_map_avl_map
+  : Map.Avl.find 2%n0
+      (Map.Avl.map (\not)
+        (Map.Avl.insert (2%n0 \product false)
+          (Map.Avl.insert (3%n0 \product true)
+            (Map.Avl.insert (1%n0 \product true)
+              (Map.Avl.insert (2%n0 \product true) (Map.Avl.empty))))))
     = Some true
-    /\ Map.Sorted.values
-        (Map.Sorted.map (\not)
-          (Map.Sorted.insert 2%n0 false
-            (Map.Sorted.insert 3%n0 true
-              (Map.Sorted.insert 1%n0 true
-                (Map.Sorted.insert 2%n0 true (Map.Sorted.empty))))))
+    /\ Map.Avl.values
+        (Map.Avl.map (\not)
+          (Map.Avl.insert (2%n0 \product false)
+            (Map.Avl.insert (3%n0 \product true)
+              (Map.Avl.insert (1%n0 \product true)
+                (Map.Avl.insert (2%n0 \product true) (Map.Avl.empty))))))
         = (false :: true :: false :: [])%list
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
-Example types_collection_all_delivers_map_sorted_contains
-  : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (V : Type) (k : K) (m : Map.Sorted K V),
-      Map.Sorted.Contains k m = (Map.Sorted.test.member k m = true)
-  := fun (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (V : Type) (k : K) (m : Map.Sorted K V) .
-      Identity.reflexivity (Map.Sorted.test.member k m = true).
+Example types_collection_all_delivers_map_avl_contains
+  : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (V : Type) (k : K) (m : Map.Avl K V),
+      Map.Avl.Contains k m = (Map.Avl.test.member k m = true)
+  := fun (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (V : Type) (k : K) (m : Map.Avl K V) .
+      Identity.reflexivity (Map.Avl.test.member k m = true).
 
-Example types_collection_all_delivers_map_sorted_sized
-  : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (V : Type) (m : Map.Sorted K V),
-      Sized.cardinality m = Map.Sorted.size m
-  := fun (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (V : Type) (m : Map.Sorted K V) .
-      Identity.reflexivity (Map.Sorted.size m).
+Example types_collection_all_delivers_map_avl_sized
+  : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (V : Type) (m : Map.Avl K V),
+      Sized.cardinality m = Map.Avl.size m
+  := fun (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (V : Type) (m : Map.Avl K V) .
+      Identity.reflexivity (Map.Avl.size m).
 
-Example types_collection_all_delivers_map_sorted_container
-  : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (V : Type) (k : K) (m : Map.Sorted K V),
-      Container.Contains k m = Map.Sorted.Contains k m
-  := fun (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (V : Type) (k : K) (m : Map.Sorted K V) .
-      Identity.reflexivity (Map.Sorted.Contains k m).
+Example types_collection_all_delivers_map_avl_container
+  : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (V : Type) (k : K) (m : Map.Avl K V),
+      Container.Contains k m = Map.Avl.Contains k m
+  := fun (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (V : Type) (k : K) (m : Map.Avl K V) .
+      Identity.reflexivity (Map.Avl.Contains k m).
 
-Example types_collection_all_computes_map_sorted_iterable
+Example types_collection_all_computes_map_avl_iterable
   : List.convert.from.iterator
       (Iterable.seed
-        (Map.Sorted.insert 2%n0 false (Map.Sorted.insert 1%n0 true (Map.Sorted.empty))))
+        (Map.Avl.insert (2%n0 \product false) (Map.Avl.insert (1%n0 \product true) (Map.Avl.empty))))
     = ((1%n0 \product true) :: (2%n0 \product false) :: [])%list
   := Identity.reflexivity _.
 
-Example types_collection_all_delivers_map_sorted_iteration_specification
-  : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (V : Type) (m : Map.Sorted K V),
-      List.convert.from.iterator (Iterable.seed m) = Map.Sorted.convert.into.list m
-  := @Map.Sorted.Law.iteration.specification.
+Example types_collection_all_delivers_map_avl_iteration_specification
+  : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (V : Type) (m : Map.Avl K V),
+      List.convert.from.iterator (Iterable.seed m) = Map.Avl.convert.into.list m
+  := @Map.Avl.Law.iteration.specification.
 
-Example types_collection_all_delivers_map_sorted_membership_notation
-  : 2%n0 \in Map.Sorted.insert 2%n0 0%n0
-      (Map.Sorted.insert 1%n0 5%n0 (Map.Sorted.empty))
+Example types_collection_all_delivers_map_avl_membership_notation
+  : 2%n0 \in Map.Avl.insert (2%n0 \product 0%n0)
+      (Map.Avl.insert (1%n0 \product 5%n0) (Map.Avl.empty))
   := Identity.reflexivity true.
 
 Example types_collection_all_delivers_tree_avl_mapping_composition
@@ -3572,53 +3574,53 @@ Example types_collection_all_delivers_tree_canonical_equality_reflection
   : forall (s : Tree.Canonical Nat0) (t : Tree.Canonical Nat0), (s == t) = true <-> s = t
   := Comparable.Law.equality.reflection.
 
-Example types_collection_all_delivers_map_sorted_tree_mapping_projection
+Example types_collection_all_delivers_map_avl_tree_mapping_projection
   : forall (K : Type) (V : Type) (W : Type) (f : V -> W) (t : Tree.Avl (Product K V)),
       Tree.Avl.map \pi_1 (Tree.Avl.map (Product.map.second f) t) = Tree.Avl.map \pi_1 t
-  := @Map.Sorted.Law.tree.mapping.projection.
+  := @Map.Avl.Law.tree.mapping.projection.
 
-Example types_collection_all_delivers_map_sorted_tree_mapping_validity
+Example types_collection_all_delivers_map_avl_tree_mapping_validity
   : forall (K : Type) (V : Type) (W : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (f : V -> W)
       (t : Tree.Avl (Product K V)),
       Assert (Tree.Avl.test.valid (Tree.Avl.map \pi_1 t)) ->
       Assert (Tree.Avl.test.valid (Tree.Avl.map \pi_1 (Tree.Avl.map (Product.map.second f) t)))
-  := @Map.Sorted.Law.tree.mapping.validity.
+  := @Map.Avl.Law.tree.mapping.validity.
 
-Example types_collection_all_delivers_map_sorted_mapping_search
+Example types_collection_all_delivers_map_avl_mapping_search
   : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (V : Type) (W : Type)
-      (f : V -> W) (k : K) (m : Map.Sorted K V),
-      Map.Sorted.find k (Map.Sorted.map f m) = Option.map f (Map.Sorted.find k m)
-  := @Map.Sorted.Law.mapping.search.
+      (f : V -> W) (k : K) (m : Map.Avl K V),
+      Map.Avl.find k (Map.Avl.map f m) = Option.map f (Map.Avl.find k m)
+  := @Map.Avl.Law.mapping.search.
 
-Example types_collection_all_delivers_map_sorted_mapping_keys
+Example types_collection_all_delivers_map_avl_mapping_keys
   : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (V : Type) (W : Type)
-      (f : V -> W) (m : Map.Sorted K V),
-      Map.Sorted.keys (Map.Sorted.map f m) = Map.Sorted.keys m
-  := @Map.Sorted.Law.mapping.keys.
+      (f : V -> W) (m : Map.Avl K V),
+      Map.Avl.keys.list (Map.Avl.map f m) = Map.Avl.keys.list m
+  := @Map.Avl.Law.mapping.keys.
 
-Example types_collection_all_delivers_map_sorted_mapping_values
+Example types_collection_all_delivers_map_avl_mapping_values
   : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (V : Type) (W : Type)
-      (f : V -> W) (m : Map.Sorted K V),
-      Map.Sorted.values (Map.Sorted.map f m) = List.map f (Map.Sorted.values m)
-  := @Map.Sorted.Law.mapping.values.
+      (f : V -> W) (m : Map.Avl K V),
+      Map.Avl.values (Map.Avl.map f m) = List.map f (Map.Avl.values m)
+  := @Map.Avl.Law.mapping.values.
 
-Example types_collection_all_delivers_map_sorted_mapping_conversion
+Example types_collection_all_delivers_map_avl_mapping_conversion
   : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (V : Type) (W : Type)
-      (f : V -> W) (m : Map.Sorted K V),
-      Map.Sorted.convert.into.list (Map.Sorted.map f m)
-      = List.map (Product.map.second f) (Map.Sorted.convert.into.list m)
-  := @Map.Sorted.Law.mapping.conversion.
+      (f : V -> W) (m : Map.Avl K V),
+      Map.Avl.convert.into.list (Map.Avl.map f m)
+      = List.map (Product.map.second f) (Map.Avl.convert.into.list m)
+  := @Map.Avl.Law.mapping.conversion.
 
-Example types_collection_all_delivers_map_sorted_mapping_size
+Example types_collection_all_delivers_map_avl_mapping_size
   : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (V : Type) (W : Type)
-      (f : V -> W) (m : Map.Sorted K V),
-      Map.Sorted.size (Map.Sorted.map f m) = Map.Sorted.size m
-  := @Map.Sorted.Law.mapping.size.
+      (f : V -> W) (m : Map.Avl K V),
+      Map.Avl.size (Map.Avl.map f m) = Map.Avl.size m
+  := @Map.Avl.Law.mapping.size.
 
-Example types_collection_all_computes_map_sorted_filter
-  : Map.Sorted.convert.into.list
-      (Map.Sorted.filter (fun (k : Nat0) (b : Bool) . b)
-        (Map.Sorted.convert.from.list
+Example types_collection_all_computes_map_avl_filter
+  : Map.Avl.convert.into.list
+      (Map.Avl.filter (fun (k : Nat0) (b : Bool) . b)
+        (Map.Avl.convert.from.list
           ((1%n0 \product true)
             :: (2%n0 \product false)
             :: (3%n0 \product true)
@@ -3626,51 +3628,51 @@ Example types_collection_all_computes_map_sorted_filter
     = ((1%n0 \product true) :: (3%n0 \product true) :: [])%list
   := Identity.reflexivity _.
 
-Example types_collection_all_delivers_map_sorted_conversion_retrieval
+Example types_collection_all_delivers_map_avl_conversion_retrieval
   : forall (K : Type) (E : Comparable K) (V : Type) (lt : K -> K -> Prop)
-      (O : Ordered lt) (k : K) (v : V) (m : Map.Sorted K V),
-      Map.Sorted.find k m = Some v
-      <-> (k \product v) \in Map.Sorted.convert.into.list m
-  := @Map.Sorted.Law.conversion.retrieval.
+      (O : Ordered lt) (k : K) (v : V) (m : Map.Avl K V),
+      Map.Avl.find k m = Some v
+      <-> (k \product v) \in Map.Avl.convert.into.list m
+  := @Map.Avl.Law.conversion.retrieval.
 
-Example types_collection_all_delivers_map_sorted_filtering_retrieval
+Example types_collection_all_delivers_map_avl_filtering_retrieval
   : forall (K : Type) (E : Comparable K) (V : Type) (lt : K -> K -> Prop)
-      (O : Ordered lt) (p : K -> V -> Bool) (k : K) (v : V) (m : Map.Sorted K V),
-      Map.Sorted.find k (Map.Sorted.filter p m) = Some v
-      <-> Map.Sorted.find k m = Some v /\ p k v = true
-  := @Map.Sorted.Law.filtering.retrieval.
+      (O : Ordered lt) (p : K -> V -> Bool) (k : K) (v : V) (m : Map.Avl K V),
+      Map.Avl.find k (Map.Avl.filter p m) = Some v
+      <-> Map.Avl.find k m = Some v /\ p k v = true
+  := @Map.Avl.Law.filtering.retrieval.
 
-Example types_collection_all_computes_map_sorted_lookups
-  : Map.Sorted.minimum
-      (Map.Sorted.convert.from.list
+Example types_collection_all_computes_map_avl_lookups
+  : Map.Avl.minimum
+      (Map.Avl.convert.from.list
         ((3%n0 \product false)
           :: (1%n0 \product true)
           :: (5%n0 \product true)
           :: [])%list)
     = Some (1%n0 \product true)
-    /\ Map.Sorted.maximum
-        (Map.Sorted.convert.from.list
+    /\ Map.Avl.maximum
+        (Map.Avl.convert.from.list
           ((3%n0 \product false)
             :: (1%n0 \product true)
             :: (5%n0 \product true)
             :: [])%list)
         = Some (5%n0 \product true)
-    /\ Map.Sorted.floor 4%n0
-        (Map.Sorted.convert.from.list
+    /\ Map.Avl.floor 4%n0
+        (Map.Avl.convert.from.list
           ((3%n0 \product false)
             :: (1%n0 \product true)
             :: (5%n0 \product true)
             :: [])%list)
         = Some (3%n0 \product false)
-    /\ Map.Sorted.ceiling 4%n0
-        (Map.Sorted.convert.from.list
+    /\ Map.Avl.ceiling 4%n0
+        (Map.Avl.convert.from.list
           ((3%n0 \product false)
             :: (1%n0 \product true)
             :: (5%n0 \product true)
             :: [])%list)
         = Some (5%n0 \product true)
-    /\ Map.Sorted.floor 0%n0
-        (Map.Sorted.convert.from.list
+    /\ Map.Avl.floor 0%n0
+        (Map.Avl.convert.from.list
           ((3%n0 \product false)
             :: (1%n0 \product true)
             :: (5%n0 \product true)
@@ -3681,12 +3683,12 @@ Example types_collection_all_computes_map_sorted_lookups
         ((Identity.reflexivity _) \conj
           ((Identity.reflexivity _) \conj (Identity.reflexivity _)))).
 
-Example types_collection_all_computes_map_sorted_union
-  : Map.Sorted.convert.into.list
-      (Map.Sorted.union (\and)
-        (Map.Sorted.convert.from.list
+Example types_collection_all_computes_map_avl_union
+  : Map.Avl.convert.into.list
+      (Map.Avl.union (\and)
+        (Map.Avl.convert.from.list
           ((1%n0 \product true) :: (2%n0 \product true) :: [])%list)
-        (Map.Sorted.convert.from.list
+        (Map.Avl.convert.from.list
           ((2%n0 \product false) :: (3%n0 \product true) :: [])%list))
     = ((1%n0 \product true)
         :: (2%n0 \product false)
@@ -3694,80 +3696,80 @@ Example types_collection_all_computes_map_sorted_union
         :: [])%list
   := Identity.reflexivity _.
 
-Example types_collection_all_delivers_map_sorted_minimum_absence_specification
+Example types_collection_all_delivers_map_avl_minimum_absence_specification
   : forall (K : Type) (E : Comparable K) (V : Type) (lt : K -> K -> Prop)
-      (O : Ordered lt) (m : Map.Sorted K V),
-      Map.Sorted.minimum m = None <-> (forall (k : K), Map.Sorted.find k m = None)
-  := @Map.Sorted.Law.minimum.absence.specification.
+      (O : Ordered lt) (m : Map.Avl K V),
+      Map.Avl.minimum m = None <-> (forall (k : K), Map.Avl.find k m = None)
+  := @Map.Avl.Law.minimum.absence.specification.
 
-Example types_collection_all_delivers_map_sorted_minimum_specification
+Example types_collection_all_delivers_map_avl_minimum_specification
   : forall (K : Type) (E : Comparable K) (V : Type) (lt : K -> K -> Prop)
-      (O : Ordered lt) (k : K) (v : V) (m : Map.Sorted K V),
-      Map.Sorted.minimum m = Some (k \product v)
-      <-> Map.Sorted.find k m = Some v
-          /\ (forall (j : K) (w : V), Map.Sorted.find j m = Some w -> Closure.Reflexive lt k j)
-  := @Map.Sorted.Law.minimum.specification.
+      (O : Ordered lt) (k : K) (v : V) (m : Map.Avl K V),
+      Map.Avl.minimum m = Some (k \product v)
+      <-> Map.Avl.find k m = Some v
+          /\ (forall (j : K) (w : V), Map.Avl.find j m = Some w -> Closure.Reflexive lt k j)
+  := @Map.Avl.Law.minimum.specification.
 
-Example types_collection_all_delivers_map_sorted_maximum_absence_specification
+Example types_collection_all_delivers_map_avl_maximum_absence_specification
   : forall (K : Type) (E : Comparable K) (V : Type) (lt : K -> K -> Prop)
-      (O : Ordered lt) (m : Map.Sorted K V),
-      Map.Sorted.maximum m = None <-> (forall (k : K), Map.Sorted.find k m = None)
-  := @Map.Sorted.Law.maximum.absence.specification.
+      (O : Ordered lt) (m : Map.Avl K V),
+      Map.Avl.maximum m = None <-> (forall (k : K), Map.Avl.find k m = None)
+  := @Map.Avl.Law.maximum.absence.specification.
 
-Example types_collection_all_delivers_map_sorted_maximum_specification
+Example types_collection_all_delivers_map_avl_maximum_specification
   : forall (K : Type) (E : Comparable K) (V : Type) (lt : K -> K -> Prop)
-      (O : Ordered lt) (k : K) (v : V) (m : Map.Sorted K V),
-      Map.Sorted.maximum m = Some (k \product v)
-      <-> Map.Sorted.find k m = Some v
-          /\ (forall (j : K) (w : V), Map.Sorted.find j m = Some w -> Closure.Reflexive lt j k)
-  := @Map.Sorted.Law.maximum.specification.
+      (O : Ordered lt) (k : K) (v : V) (m : Map.Avl K V),
+      Map.Avl.maximum m = Some (k \product v)
+      <-> Map.Avl.find k m = Some v
+          /\ (forall (j : K) (w : V), Map.Avl.find j m = Some w -> Closure.Reflexive lt j k)
+  := @Map.Avl.Law.maximum.specification.
 
-Example types_collection_all_delivers_map_sorted_floor_absence_specification
+Example types_collection_all_delivers_map_avl_floor_absence_specification
   : forall (K : Type) (E : Comparable K) (V : Type) (lt : K -> K -> Prop)
-      (O : Ordered lt) (k : K) (m : Map.Sorted K V),
-      Map.Sorted.floor k m = None
-      <-> (forall (j : K) (w : V), Map.Sorted.find j m = Some w -> lt k j)
-  := @Map.Sorted.Law.floor.absence.specification.
+      (O : Ordered lt) (k : K) (m : Map.Avl K V),
+      Map.Avl.floor k m = None
+      <-> (forall (j : K) (w : V), Map.Avl.find j m = Some w -> lt k j)
+  := @Map.Avl.Law.floor.absence.specification.
 
-Example types_collection_all_delivers_map_sorted_floor_specification
+Example types_collection_all_delivers_map_avl_floor_specification
   : forall (K : Type) (E : Comparable K) (V : Type) (lt : K -> K -> Prop)
-      (O : Ordered lt) (k : K) (k' : K) (v : V) (m : Map.Sorted K V),
-      Map.Sorted.floor k m = Some (k' \product v)
-      <-> Map.Sorted.find k' m = Some v
+      (O : Ordered lt) (k : K) (k' : K) (v : V) (m : Map.Avl K V),
+      Map.Avl.floor k m = Some (k' \product v)
+      <-> Map.Avl.find k' m = Some v
           /\ Closure.Reflexive lt k' k
-          /\ (forall (j : K), lt k' j -> Closure.Reflexive lt j k -> Map.Sorted.find j m = None)
-  := @Map.Sorted.Law.floor.specification.
+          /\ (forall (j : K), lt k' j -> Closure.Reflexive lt j k -> Map.Avl.find j m = None)
+  := @Map.Avl.Law.floor.specification.
 
-Example types_collection_all_delivers_map_sorted_ceiling_absence_specification
+Example types_collection_all_delivers_map_avl_ceiling_absence_specification
   : forall (K : Type) (E : Comparable K) (V : Type) (lt : K -> K -> Prop)
-      (O : Ordered lt) (k : K) (m : Map.Sorted K V),
-      Map.Sorted.ceiling k m = None
-      <-> (forall (j : K) (w : V), Map.Sorted.find j m = Some w -> lt j k)
-  := @Map.Sorted.Law.ceiling.absence.specification.
+      (O : Ordered lt) (k : K) (m : Map.Avl K V),
+      Map.Avl.ceiling k m = None
+      <-> (forall (j : K) (w : V), Map.Avl.find j m = Some w -> lt j k)
+  := @Map.Avl.Law.ceiling.absence.specification.
 
-Example types_collection_all_delivers_map_sorted_ceiling_specification
+Example types_collection_all_delivers_map_avl_ceiling_specification
   : forall (K : Type) (E : Comparable K) (V : Type) (lt : K -> K -> Prop)
-      (O : Ordered lt) (k : K) (k' : K) (v : V) (m : Map.Sorted K V),
-      Map.Sorted.ceiling k m = Some (k' \product v)
-      <-> Map.Sorted.find k' m = Some v
+      (O : Ordered lt) (k : K) (k' : K) (v : V) (m : Map.Avl K V),
+      Map.Avl.ceiling k m = Some (k' \product v)
+      <-> Map.Avl.find k' m = Some v
           /\ Closure.Reflexive lt k k'
-          /\ (forall (j : K), lt j k' -> Closure.Reflexive lt k j -> Map.Sorted.find j m = None)
-  := @Map.Sorted.Law.ceiling.specification.
+          /\ (forall (j : K), lt j k' -> Closure.Reflexive lt k j -> Map.Avl.find j m = None)
+  := @Map.Avl.Law.ceiling.specification.
 
-Example types_collection_all_delivers_map_sorted_union_retrieval
+Example types_collection_all_delivers_map_avl_union_retrieval
   : forall (K : Type) (E : Comparable K) (V : Type) (lt : K -> K -> Prop)
-      (O : Ordered lt) (f : V -> V -> V) (k : K) (m1 : Map.Sorted K V)
-      (m2 : Map.Sorted K V),
-      Map.Sorted.find k (Map.Sorted.union f m1 m2)
-      = Option.adjoin f (Map.Sorted.find k m1) (Map.Sorted.find k m2)
-  := @Map.Sorted.Law.union.retrieval.
+      (O : Ordered lt) (f : V -> V -> V) (k : K) (m1 : Map.Avl K V)
+      (m2 : Map.Avl K V),
+      Map.Avl.find k (Map.Avl.union f m1 m2)
+      = Option.adjoin f (Map.Avl.find k m1) (Map.Avl.find k m2)
+  := @Map.Avl.Law.union.retrieval.
 
-Example types_collection_all_computes_map_sorted_restrict
-  : Map.Sorted.convert.into.list
-      (Map.Sorted.restrict
+Example types_collection_all_computes_map_avl_restrict
+  : Map.Avl.convert.into.list
+      (Map.Avl.restrict
         (Interval.introduction
           (Interval.Endpoint.Closed 2%n0) (Interval.Endpoint.Open (Finite 4%n0)))
-        (Map.Sorted.convert.from.list
+        (Map.Avl.convert.from.list
           ((1%n0 \product true)
             :: (2%n0 \product false)
             :: (3%n0 \product true)
@@ -3776,12 +3778,12 @@ Example types_collection_all_computes_map_sorted_restrict
     = ((2%n0 \product false) :: (3%n0 \product true) :: [])%list
   := Identity.reflexivity _.
 
-Example types_collection_all_computes_map_sorted_restrict_infinite_end
-  : Map.Sorted.convert.into.list
-      (Map.Sorted.restrict
+Example types_collection_all_computes_map_avl_restrict_infinite_end
+  : Map.Avl.convert.into.list
+      (Map.Avl.restrict
         (Interval.introduction
           (Interval.Endpoint.Open (Finite 2%n0)) (Interval.Endpoint.Open +inf))
-        (Map.Sorted.convert.from.list
+        (Map.Avl.convert.from.list
           ((1%n0 \product true)
             :: (2%n0 \product false)
             :: (3%n0 \product true)
@@ -3790,40 +3792,40 @@ Example types_collection_all_computes_map_sorted_restrict_infinite_end
     = ((3%n0 \product true) :: (4%n0 \product false) :: [])%list
   := Identity.reflexivity _.
 
-Example types_collection_all_computes_map_sorted_restrict_empty
-  : Map.Sorted.convert.into.list
-      (Map.Sorted.restrict
+Example types_collection_all_computes_map_avl_restrict_empty
+  : Map.Avl.convert.into.list
+      (Map.Avl.restrict
         (Interval.introduction
           (Interval.Endpoint.Open +inf) (Interval.Endpoint.Open +inf))
-        (Map.Sorted.convert.from.list
+        (Map.Avl.convert.from.list
           ((1%n0 \product true) :: (2%n0 \product false) :: [])%list))
     = []%list
   := Identity.reflexivity _.
 
-Example types_collection_all_delivers_map_sorted_tree_restriction_validity
+Example types_collection_all_delivers_map_avl_tree_restriction_validity
   : forall (K : Type) (V : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt),
       forall (i : Interval K) (t : Tree.Avl (Product K V)),
         Assert (Tree.Avl.test.valid (Tree.Avl.map \pi_1 t))
         -> Assert
             (Tree.Avl.test.valid
-              (Tree.Avl.map \pi_1 (Map.Sorted.tree.restrict i t)))
-  := @Map.Sorted.Law.tree.restriction.validity.
+              (Tree.Avl.map \pi_1 (Map.Avl.tree.restrict i t)))
+  := @Map.Avl.Law.tree.restriction.validity.
 
-Example types_collection_all_delivers_map_sorted_tree_restriction_membership
+Example types_collection_all_delivers_map_avl_tree_restriction_membership
   : forall (K : Type) (V : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt),
       forall (i : Interval K) (t : Tree.Avl (Product K V)) (p : Product K V),
         Tree.Avl.Ordered lt (Tree.Avl.map \pi_1 t) ->
-        (Tree.Binary.Contains p (Tree.Avl.convert.into.tree (Map.Sorted.tree.restrict i t))
+        (Tree.Binary.Contains p (Tree.Avl.convert.into.tree (Map.Avl.tree.restrict i t))
           <-> Tree.Binary.Contains p (Tree.Avl.convert.into.tree t)
               /\ Interval.Contains (\pi_1 p) i)
-  := @Map.Sorted.Law.tree.restriction.membership.
+  := @Map.Avl.Law.tree.restriction.membership.
 
-Example types_collection_all_delivers_map_sorted_restriction_retrieval
+Example types_collection_all_delivers_map_avl_restriction_retrieval
   : forall (K : Type) (E : Comparable K) (V : Type) (lt : K -> K -> Prop)
-      (O : Ordered lt) (i : Interval K) (k : K) (v : V) (m : Map.Sorted K V),
-      Map.Sorted.find k (Map.Sorted.restrict i m) = Some v
-      <-> Map.Sorted.find k m = Some v /\ Interval.Contains k i
-  := @Map.Sorted.Law.restriction.retrieval.
+      (O : Ordered lt) (i : Interval K) (k : K) (v : V) (m : Map.Avl K V),
+      Map.Avl.find k (Map.Avl.restrict i m) = Some v
+      <-> Map.Avl.find k m = Some v /\ Interval.Contains k i
+  := @Map.Avl.Law.restriction.retrieval.
 
 Example types_collection_all_computes_list_summation
   : List.summation Nat0.add Nat0.Zero Nat0.increment (1%n0 :: 2%n0 :: 3%n0 :: [])%list = 9%n0
@@ -3870,29 +3872,29 @@ Example types_collection_all_delivers_list_summation_interchange
   := List.Law.summation.interchange.
 
 (* The counts 3, 5 and 7 at the keys 1, 2 and 3. *)
-Example types_collection_all_delivers_map_sorted_annotated
-  : Map.Sorted Nat0 Nat0
-  := Map.Sorted.convert.from.list
+Example types_collection_all_delivers_map_avl_annotated
+  : Map.Avl Nat0 Nat0
+  := Map.Avl.convert.from.list
       ((1%n0 \product 3%n0)
         :: (2%n0 \product 5%n0)
         :: (3%n0 \product 7%n0)
         :: [])%list.
 
-Example types_collection_all_computes_map_sorted_annotated_annotation
-  : Map.Sorted.Annotated.annotation Nat0.Zero 2%n0 types_collection_all_delivers_map_sorted_annotated = 5%n0
-    /\ Map.Sorted.Annotated.annotation Nat0.Zero 4%n0 types_collection_all_delivers_map_sorted_annotated
+Example types_collection_all_computes_map_avl_annotated_annotation
+  : Map.Avl.Annotated.annotation Nat0.Zero 2%n0 types_collection_all_delivers_map_avl_annotated = 5%n0
+    /\ Map.Avl.Annotated.annotation Nat0.Zero 4%n0 types_collection_all_delivers_map_avl_annotated
         = Nat0.Zero
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
-Example types_collection_all_computes_map_sorted_annotated_singleton
-  : Map.Sorted.Annotated.annotation Nat0.Zero 7%n0 (Map.Sorted.Annotated.singleton 7%n0 4%n0)
+Example types_collection_all_computes_map_avl_annotated_singleton
+  : Map.Avl.Annotated.annotation Nat0.Zero 7%n0 (Map.Avl.Annotated.singleton 7%n0 4%n0)
     = 4%n0
   := Identity.reflexivity _.
 
-Example types_collection_all_computes_map_sorted_annotated_add
-  : Map.Sorted.convert.into.list
-      (Map.Sorted.Annotated.add Nat0.add Nat0.Zero types_collection_all_delivers_map_sorted_annotated
-        (Map.Sorted.Annotated.singleton 4%n0 1%n0))
+Example types_collection_all_computes_map_avl_annotated_add
+  : Map.Avl.convert.into.list
+      (Map.Avl.Annotated.add Nat0.add Nat0.Zero types_collection_all_delivers_map_avl_annotated
+        (Map.Avl.Annotated.singleton 4%n0 1%n0))
     = ((1%n0 \product 3%n0)
         :: (2%n0 \product 5%n0)
         :: (3%n0 \product 7%n0)
@@ -3900,9 +3902,9 @@ Example types_collection_all_computes_map_sorted_annotated_add
         :: [])%list
   := Identity.reflexivity _.
 
-Example types_collection_all_computes_map_sorted_annotated_scale
-  : Map.Sorted.convert.into.list
-      (Map.Sorted.Annotated.scale Nat0.mul (fun (k : Nat0) . k) types_collection_all_delivers_map_sorted_annotated)
+Example types_collection_all_computes_map_avl_annotated_scale
+  : Map.Avl.convert.into.list
+      (Map.Avl.Annotated.scale Nat0.mul (fun (k : Nat0) . k) types_collection_all_delivers_map_avl_annotated)
     = ((1%n0 \product 3%n0)
         :: (2%n0 \product 10%n0)
         :: (3%n0 \product 21%n0)
@@ -3910,56 +3912,56 @@ Example types_collection_all_computes_map_sorted_annotated_scale
   := Identity.reflexivity _.
 
 (* The keys 1 and 3 go to 1, the key 2 to 0. *)
-Example types_collection_all_computes_map_sorted_annotated_push_forward
-  : Map.Sorted.convert.into.list
-      (Map.Sorted.Annotated.push.forward Nat0.add Nat0.Zero
+Example types_collection_all_computes_map_avl_annotated_push_forward
+  : Map.Avl.convert.into.list
+      (Map.Avl.Annotated.push.forward Nat0.add Nat0.Zero
         (fun (k : Nat0) . Nat0.modulo k (Nat.Successor Nat.One))
-        types_collection_all_delivers_map_sorted_annotated)
+        types_collection_all_delivers_map_avl_annotated)
     = ((0%n0 \product 5%n0) :: (1%n0 \product 10%n0) :: [])%list
   := Identity.reflexivity _.
 
-Example types_collection_all_computes_map_sorted_annotated_sum
-  : Map.Sorted.Annotated.sum Nat0.add Nat0.Zero types_collection_all_delivers_map_sorted_annotated = 15%n0
+Example types_collection_all_computes_map_avl_annotated_sum
+  : Map.Avl.Annotated.sum Nat0.add Nat0.Zero types_collection_all_delivers_map_avl_annotated = 15%n0
   := Identity.reflexivity _.
 
 (* Every two keys go to their sum, with the product of their counts. *)
-Example types_collection_all_computes_map_sorted_annotated_convolve
-  : Map.Sorted.convert.into.list
-      (Map.Sorted.Annotated.convolve Nat0.add Nat0.Zero Nat0.mul Nat0.add
-        types_collection_all_delivers_map_sorted_annotated types_collection_all_delivers_map_sorted_annotated)
+Example types_collection_all_computes_map_avl_annotated_convolve
+  : Map.Avl.convert.into.list
+      (Map.Avl.Annotated.convolve Nat0.add Nat0.Zero Nat0.mul Nat0.add
+        types_collection_all_delivers_map_avl_annotated types_collection_all_delivers_map_avl_annotated)
     = ((2%n0 \product 9%n0)
         :: (3%n0 \product 30%n0)
         :: (4%n0 \product 67%n0)
         :: (5%n0 \product 70%n0)
         :: (6%n0 \product 49%n0)
         :: [])%list
-    /\ Map.Sorted.Annotated.sum Nat0.add Nat0.Zero
-        (Map.Sorted.Annotated.convolve Nat0.add Nat0.Zero Nat0.mul Nat0.add
-          types_collection_all_delivers_map_sorted_annotated types_collection_all_delivers_map_sorted_annotated)
+    /\ Map.Avl.Annotated.sum Nat0.add Nat0.Zero
+        (Map.Avl.Annotated.convolve Nat0.add Nat0.Zero Nat0.mul Nat0.add
+          types_collection_all_delivers_map_avl_annotated types_collection_all_delivers_map_avl_annotated)
         = 225%n0
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 (* Adding [0] at the key [4] holds one key more and coincides; the normal
  * form drops it again.
  *)
-Example types_collection_all_computes_map_sorted_annotated_normalize
-  : Map.Sorted.convert.into.list
-      (Map.Sorted.Annotated.normalize Nat0.Zero
-        (Map.Sorted.Annotated.add Nat0.add Nat0.Zero types_collection_all_delivers_map_sorted_annotated
-          (Map.Sorted.Annotated.singleton 4%n0 Nat0.Zero)))
+Example types_collection_all_computes_map_avl_annotated_normalize
+  : Map.Avl.convert.into.list
+      (Map.Avl.Annotated.normalize Nat0.Zero
+        (Map.Avl.Annotated.add Nat0.add Nat0.Zero types_collection_all_delivers_map_avl_annotated
+          (Map.Avl.Annotated.singleton 4%n0 Nat0.Zero)))
     = ((1%n0 \product 3%n0)
         :: (2%n0 \product 5%n0)
         :: (3%n0 \product 7%n0)
         :: [])%list
   := Identity.reflexivity _.
 
-Example types_collection_all_computes_map_sorted_annotated_test_coincident
-  : Map.Sorted.Annotated.test.coincident Nat0.Zero types_collection_all_delivers_map_sorted_annotated
-      (Map.Sorted.Annotated.add Nat0.add Nat0.Zero types_collection_all_delivers_map_sorted_annotated
-        (Map.Sorted.Annotated.singleton 4%n0 Nat0.Zero))
+Example types_collection_all_computes_map_avl_annotated_test_coincident
+  : Map.Avl.Annotated.test.coincident Nat0.Zero types_collection_all_delivers_map_avl_annotated
+      (Map.Avl.Annotated.add Nat0.add Nat0.Zero types_collection_all_delivers_map_avl_annotated
+        (Map.Avl.Annotated.singleton 4%n0 Nat0.Zero))
     = true
-    /\ Map.Sorted.Annotated.test.coincident Nat0.Zero types_collection_all_delivers_map_sorted_annotated
-        (Map.Sorted.Annotated.singleton 1%n0 3%n0)
+    /\ Map.Avl.Annotated.test.coincident Nat0.Zero types_collection_all_delivers_map_avl_annotated
+        (Map.Avl.Annotated.singleton 1%n0 3%n0)
         = false
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
@@ -3978,257 +3980,257 @@ Example types_collection_all_delivers_list_sortedness_filtering
       List.Sorted le l -> List.Sorted le (List.filter p l)
   := @List.Law.sortedness.filtering.
 
-Example types_collection_all_delivers_map_sorted_insertion_iteration_absence
-  : forall (k : Nat0) (m0 : Map.Sorted Nat0 Bool) (l : List (Product Nat0 Bool)),
+Example types_collection_all_delivers_map_avl_insertion_iteration_absence
+  : forall (k : Nat0) (m0 : Map.Avl Nat0 Bool) (l : List (Product Nat0 Bool)),
       (forall (v : Bool), ~ ((k \product v) \in l)) ->
-      Map.Sorted.find k
+      Map.Avl.find k
         (List.fold.left
-          (fun (m : Map.Sorted Nat0 Bool) (p : Product Nat0 Bool) .
-            Map.Sorted.insert (\pi_1 p) (\pi_2 p) m)
+          (fun (m : Map.Avl Nat0 Bool) (p : Product Nat0 Bool) .
+            Map.Avl.insert ((\pi_1 p) \product (\pi_2 p)) m)
           m0 l)
-      = Map.Sorted.find k m0
-  := Map.Sorted.Law.insertion.iteration.absence.
+      = Map.Avl.find k m0
+  := Map.Avl.Law.insertion.iteration.absence.
 
-Example types_collection_all_delivers_map_sorted_insertion_iteration_presence
-  : forall (k : Nat0) (v : Bool) (m0 : Map.Sorted Nat0 Bool)
+Example types_collection_all_delivers_map_avl_insertion_iteration_presence
+  : forall (k : Nat0) (v : Bool) (m0 : Map.Avl Nat0 Bool)
       (l : List (Product Nat0 Bool)),
       List.Sorted
         (fun (p : Product Nat0 Bool) (q : Product Nat0 Bool) .
           ((\pi_1 p) \less_than (\pi_1 q)))
         l ->
       (k \product v) \in l ->
-      Map.Sorted.find k
+      Map.Avl.find k
         (List.fold.left
-          (fun (m : Map.Sorted Nat0 Bool) (p : Product Nat0 Bool) .
-            Map.Sorted.insert (\pi_1 p) (\pi_2 p) m)
+          (fun (m : Map.Avl Nat0 Bool) (p : Product Nat0 Bool) .
+            Map.Avl.insert ((\pi_1 p) \product (\pi_2 p)) m)
           m0 l)
       = Some v
-  := Map.Sorted.Law.insertion.iteration.presence.
+  := Map.Avl.Law.insertion.iteration.presence.
 
-Example types_collection_all_delivers_map_sorted_annotated_normalization_coincidence
-  : forall (m : Map.Sorted Nat0 Nat0),
-      Map.Sorted.Annotated.Coincident Nat0.Zero (Map.Sorted.Annotated.normalize Nat0.Zero m) m
-  := Map.Sorted.Annotated.Law.normalization.coincidence Nat0.Zero.
+Example types_collection_all_delivers_map_avl_annotated_normalization_coincidence
+  : forall (m : Map.Avl Nat0 Nat0),
+      Map.Avl.Annotated.Coincident Nat0.Zero (Map.Avl.Annotated.normalize Nat0.Zero m) m
+  := Map.Avl.Annotated.Law.normalization.coincidence Nat0.Zero.
 
-Example types_collection_all_delivers_map_sorted_annotated_normalization_support
-  : forall (m : Map.Sorted Nat0 Nat0) (k : Nat0),
-      Map.Sorted.test.member k (Map.Sorted.Annotated.normalize Nat0.Zero m)
-      = Support.test Nat0.Zero (Map.Sorted.Annotated.annotation Nat0.Zero k m)
-  := Map.Sorted.Annotated.Law.normalization.support Nat0.Zero.
+Example types_collection_all_delivers_map_avl_annotated_normalization_support
+  : forall (m : Map.Avl Nat0 Nat0) (k : Nat0),
+      Map.Avl.test.member k (Map.Avl.Annotated.normalize Nat0.Zero m)
+      = Support.test Nat0.Zero (Map.Avl.Annotated.annotation Nat0.Zero k m)
+  := Map.Avl.Annotated.Law.normalization.support Nat0.Zero.
 
-Example types_collection_all_delivers_map_sorted_annotated_normalization_canonicity
-  : forall (m1 : Map.Sorted Nat0 Nat0) (m2 : Map.Sorted Nat0 Nat0),
-      Map.Sorted.Annotated.Coincident Nat0.Zero m1 m2 ->
-      Map.Sorted.Annotated.normalize Nat0.Zero m1 = Map.Sorted.Annotated.normalize Nat0.Zero m2
-  := Map.Sorted.Annotated.Law.normalization.canonicity Nat0.Zero.
+Example types_collection_all_delivers_map_avl_annotated_normalization_canonicity
+  : forall (m1 : Map.Avl Nat0 Nat0) (m2 : Map.Avl Nat0 Nat0),
+      Map.Avl.Annotated.Coincident Nat0.Zero m1 m2 ->
+      Map.Avl.Annotated.normalize Nat0.Zero m1 = Map.Avl.Annotated.normalize Nat0.Zero m2
+  := Map.Avl.Annotated.Law.normalization.canonicity Nat0.Zero.
 
-Example types_collection_all_delivers_map_sorted_annotated_normalization_idempotence
-  : forall (m : Map.Sorted Nat0 Nat0),
-      Map.Sorted.Annotated.normalize Nat0.Zero (Map.Sorted.Annotated.normalize Nat0.Zero m)
-      = Map.Sorted.Annotated.normalize Nat0.Zero m
-  := Map.Sorted.Annotated.Law.normalization.idempotence Nat0.Zero.
+Example types_collection_all_delivers_map_avl_annotated_normalization_idempotence
+  : forall (m : Map.Avl Nat0 Nat0),
+      Map.Avl.Annotated.normalize Nat0.Zero (Map.Avl.Annotated.normalize Nat0.Zero m)
+      = Map.Avl.Annotated.normalize Nat0.Zero m
+  := Map.Avl.Annotated.Law.normalization.idempotence Nat0.Zero.
 
-Example types_collection_all_delivers_map_sorted_annotated_coincidence_reflection
-  : forall (m1 : Map.Sorted Nat0 Nat0) (m2 : Map.Sorted Nat0 Nat0),
-      Map.Sorted.Annotated.test.coincident Nat0.Zero m1 m2 = true <-> Map.Sorted.Annotated.Coincident Nat0.Zero m1 m2
-  := Map.Sorted.Annotated.Law.coincidence.reflection Nat0.Zero.
+Example types_collection_all_delivers_map_avl_annotated_coincidence_reflection
+  : forall (m1 : Map.Avl Nat0 Nat0) (m2 : Map.Avl Nat0 Nat0),
+      Map.Avl.Annotated.test.coincident Nat0.Zero m1 m2 = true <-> Map.Avl.Annotated.Coincident Nat0.Zero m1 m2
+  := Map.Avl.Annotated.Law.coincidence.reflection Nat0.Zero.
 
-Example types_collection_all_delivers_map_sorted_annotated_coincidence_symmetry
+Example types_collection_all_delivers_map_avl_annotated_coincidence_symmetry
   : forall (K : Type) (E : Comparable K) (lt : K -> K -> Prop) (O : Ordered lt) (A : Type) (zero : A)
-      (m1 : Map.Sorted K A) (m2 : Map.Sorted K A),
-      Map.Sorted.Annotated.Coincident zero m1 m2 -> Map.Sorted.Annotated.Coincident zero m2 m1
-  := @Map.Sorted.Annotated.Law.coincidence.symmetry.
+      (m1 : Map.Avl K A) (m2 : Map.Avl K A),
+      Map.Avl.Annotated.Coincident zero m1 m2 -> Map.Avl.Annotated.Coincident zero m2 m1
+  := @Map.Avl.Annotated.Law.coincidence.symmetry.
 
-Example types_collection_all_delivers_map_sorted_annotated_singleton_specification
+Example types_collection_all_delivers_map_avl_annotated_singleton_specification
   : forall (k : Nat0) (a : Nat0) (u : Nat0),
-      Map.Sorted.Annotated.annotation Nat0.Zero u (Map.Sorted.Annotated.singleton k a)
+      Map.Avl.Annotated.annotation Nat0.Zero u (Map.Avl.Annotated.singleton k a)
       = Support.iverson Nat0.Zero a (k == u)
-  := Map.Sorted.Annotated.Law.singleton.specification Nat0.Zero.
+  := Map.Avl.Annotated.Law.singleton.specification Nat0.Zero.
 
-Example types_collection_all_delivers_map_sorted_annotated_pushing_forward_specification
-  : forall (h : Nat0 -> Nat0) (m : Map.Sorted Nat0 Nat0) (u : Nat0),
-      Map.Sorted.Annotated.annotation Nat0.Zero u (Map.Sorted.Annotated.push.forward Nat0.add Nat0.Zero h m)
-      = Map.Sorted.Annotated.sum Nat0.add Nat0.Zero
-          (Map.Sorted.Annotated.scale Nat0.mul
+Example types_collection_all_delivers_map_avl_annotated_pushing_forward_specification
+  : forall (h : Nat0 -> Nat0) (m : Map.Avl Nat0 Nat0) (u : Nat0),
+      Map.Avl.Annotated.annotation Nat0.Zero u (Map.Avl.Annotated.push.forward Nat0.add Nat0.Zero h m)
+      = Map.Avl.Annotated.sum Nat0.add Nat0.Zero
+          (Map.Avl.Annotated.scale Nat0.mul
             (fun (k : Nat0) .
               Support.iverson Nat0.Zero (Nat0.Positive Nat.One) ((h k) == u))
             m)
-  := Map.Sorted.Annotated.Law.pushing.forward.specification.
+  := Map.Avl.Annotated.Law.pushing.forward.specification.
 
-Example types_collection_all_delivers_map_sorted_annotated_sum_splitting
-  : forall (p : Nat0 -> Bool) (m : Map.Sorted Nat0 Nat0),
-      Map.Sorted.Annotated.sum Nat0.add Nat0.Zero m
+Example types_collection_all_delivers_map_avl_annotated_sum_splitting
+  : forall (p : Nat0 -> Bool) (m : Map.Avl Nat0 Nat0),
+      Map.Avl.Annotated.sum Nat0.add Nat0.Zero m
       = Nat0.add
-          (Map.Sorted.Annotated.sum Nat0.add Nat0.Zero
-            (Map.Sorted.Annotated.scale Nat0.mul
+          (Map.Avl.Annotated.sum Nat0.add Nat0.Zero
+            (Map.Avl.Annotated.scale Nat0.mul
               (fun (k : Nat0) . Support.iverson Nat0.Zero (Nat0.Positive Nat.One) (p k)) m))
-          (Map.Sorted.Annotated.sum Nat0.add Nat0.Zero
-            (Map.Sorted.Annotated.scale Nat0.mul
+          (Map.Avl.Annotated.sum Nat0.add Nat0.Zero
+            (Map.Avl.Annotated.scale Nat0.mul
               (fun (k : Nat0) .
                 Support.iverson Nat0.Zero (Nat0.Positive Nat.One) (\not (p k)))
               m))
-  := Map.Sorted.Annotated.Law.sum.splitting.
+  := Map.Avl.Annotated.Law.sum.splitting.
 
-Example types_collection_all_delivers_map_sorted_annotated_addition_specification
-  : forall (m1 : Map.Sorted Nat0 Nat0) (m2 : Map.Sorted Nat0 Nat0) (u : Nat0),
-      Map.Sorted.Annotated.annotation Nat0.Zero u (Map.Sorted.Annotated.add Nat0.add Nat0.Zero m1 m2)
-      = Nat0.add (Map.Sorted.Annotated.annotation Nat0.Zero u m1) (Map.Sorted.Annotated.annotation Nat0.Zero u m2)
-  := Map.Sorted.Annotated.Law.addition.specification.
+Example types_collection_all_delivers_map_avl_annotated_addition_specification
+  : forall (m1 : Map.Avl Nat0 Nat0) (m2 : Map.Avl Nat0 Nat0) (u : Nat0),
+      Map.Avl.Annotated.annotation Nat0.Zero u (Map.Avl.Annotated.add Nat0.add Nat0.Zero m1 m2)
+      = Nat0.add (Map.Avl.Annotated.annotation Nat0.Zero u m1) (Map.Avl.Annotated.annotation Nat0.Zero u m2)
+  := Map.Avl.Annotated.Law.addition.specification.
 
-Example types_collection_all_delivers_map_sorted_annotated_sum_congruence
-  : forall (m1 : Map.Sorted Nat0 Nat0) (m2 : Map.Sorted Nat0 Nat0),
-      Map.Sorted.Annotated.Coincident Nat0.Zero m1 m2 ->
-      Map.Sorted.Annotated.sum Nat0.add Nat0.Zero m1 = Map.Sorted.Annotated.sum Nat0.add Nat0.Zero m2
-  := Map.Sorted.Annotated.Law.sum.congruence.
+Example types_collection_all_delivers_map_avl_annotated_sum_congruence
+  : forall (m1 : Map.Avl Nat0 Nat0) (m2 : Map.Avl Nat0 Nat0),
+      Map.Avl.Annotated.Coincident Nat0.Zero m1 m2 ->
+      Map.Avl.Annotated.sum Nat0.add Nat0.Zero m1 = Map.Avl.Annotated.sum Nat0.add Nat0.Zero m2
+  := Map.Avl.Annotated.Law.sum.congruence.
 
-Example types_collection_all_delivers_map_sorted_annotated_accumulation_congruence
-  : forall (h : Nat0 -> Nat0) (g : Nat0 -> Bool -> Nat0) (m1 : Map.Sorted Nat0 Bool)
-      (m2 : Map.Sorted Nat0 Bool) (init : Map.Sorted Nat0 Nat0),
+Example types_collection_all_delivers_map_avl_annotated_accumulation_congruence
+  : forall (h : Nat0 -> Nat0) (g : Nat0 -> Bool -> Nat0) (m1 : Map.Avl Nat0 Bool)
+      (m2 : Map.Avl Nat0 Bool) (init : Map.Avl Nat0 Nat0),
       (forall (k : Nat0), g k false = Nat0.Zero) ->
-      Map.Sorted.Annotated.Coincident false m1 m2 ->
-      Map.Sorted.Annotated.Coincident Nat0.Zero
-        (Map.Sorted.Annotated.accumulate Nat0.add Nat0.Zero h g m1 init)
-        (Map.Sorted.Annotated.accumulate Nat0.add Nat0.Zero h g m2 init)
-  := Map.Sorted.Annotated.Law.accumulation.congruence false.
+      Map.Avl.Annotated.Coincident false m1 m2 ->
+      Map.Avl.Annotated.Coincident Nat0.Zero
+        (Map.Avl.Annotated.accumulate Nat0.add Nat0.Zero h g m1 init)
+        (Map.Avl.Annotated.accumulate Nat0.add Nat0.Zero h g m2 init)
+  := Map.Avl.Annotated.Law.accumulation.congruence false.
 
-Example types_collection_all_delivers_map_sorted_annotated_sum_additivity
-  : forall (m1 : Map.Sorted Nat0 Nat0) (m2 : Map.Sorted Nat0 Nat0),
-      Map.Sorted.Annotated.sum Nat0.add Nat0.Zero (Map.Sorted.Annotated.add Nat0.add Nat0.Zero m1 m2)
-      = Nat0.add (Map.Sorted.Annotated.sum Nat0.add Nat0.Zero m1) (Map.Sorted.Annotated.sum Nat0.add Nat0.Zero m2)
-  := Map.Sorted.Annotated.Law.sum.additivity.
+Example types_collection_all_delivers_map_avl_annotated_sum_additivity
+  : forall (m1 : Map.Avl Nat0 Nat0) (m2 : Map.Avl Nat0 Nat0),
+      Map.Avl.Annotated.sum Nat0.add Nat0.Zero (Map.Avl.Annotated.add Nat0.add Nat0.Zero m1 m2)
+      = Nat0.add (Map.Avl.Annotated.sum Nat0.add Nat0.Zero m1) (Map.Avl.Annotated.sum Nat0.add Nat0.Zero m2)
+  := Map.Avl.Annotated.Law.sum.additivity.
 
-Example types_collection_all_delivers_map_sorted_annotated_sum_homogeneity
-  : forall (a : Nat0) (m : Map.Sorted Nat0 Nat0),
-      Map.Sorted.Annotated.sum Nat0.add Nat0.Zero (Map.Sorted.Annotated.scale Nat0.mul (fun (_ : Nat0) . a) m)
-      = Nat0.mul a (Map.Sorted.Annotated.sum Nat0.add Nat0.Zero m)
-  := Map.Sorted.Annotated.Law.sum.homogeneity.
+Example types_collection_all_delivers_map_avl_annotated_sum_homogeneity
+  : forall (a : Nat0) (m : Map.Avl Nat0 Nat0),
+      Map.Avl.Annotated.sum Nat0.add Nat0.Zero (Map.Avl.Annotated.scale Nat0.mul (fun (_ : Nat0) . a) m)
+      = Nat0.mul a (Map.Avl.Annotated.sum Nat0.add Nat0.Zero m)
+  := Map.Avl.Annotated.Law.sum.homogeneity.
 
-Example types_collection_all_delivers_map_sorted_annotated_sum_invariance
-  : forall (h : Nat0 -> Nat0) (m : Map.Sorted Nat0 Nat0),
-      Map.Sorted.Annotated.sum Nat0.add Nat0.Zero (Map.Sorted.Annotated.push.forward Nat0.add Nat0.Zero h m)
-      = Map.Sorted.Annotated.sum Nat0.add Nat0.Zero m
-  := Map.Sorted.Annotated.Law.sum.invariance.
+Example types_collection_all_delivers_map_avl_annotated_sum_invariance
+  : forall (h : Nat0 -> Nat0) (m : Map.Avl Nat0 Nat0),
+      Map.Avl.Annotated.sum Nat0.add Nat0.Zero (Map.Avl.Annotated.push.forward Nat0.add Nat0.Zero h m)
+      = Map.Avl.Annotated.sum Nat0.add Nat0.Zero m
+  := Map.Avl.Annotated.Law.sum.invariance.
 
-Example types_collection_all_delivers_map_sorted_annotated_sum_multiplicativity
-  : forall (h : Nat0 -> Nat0 -> Nat0) (m1 : Map.Sorted Nat0 Nat0)
-      (m2 : Map.Sorted Nat0 Nat0),
-      Map.Sorted.Annotated.sum Nat0.add Nat0.Zero
-        (Map.Sorted.Annotated.convolve Nat0.add Nat0.Zero Nat0.mul h m1 m2)
-      = Nat0.mul (Map.Sorted.Annotated.sum Nat0.add Nat0.Zero m1) (Map.Sorted.Annotated.sum Nat0.add Nat0.Zero m2)
-  := Map.Sorted.Annotated.Law.sum.multiplicativity.
+Example types_collection_all_delivers_map_avl_annotated_sum_multiplicativity
+  : forall (h : Nat0 -> Nat0 -> Nat0) (m1 : Map.Avl Nat0 Nat0)
+      (m2 : Map.Avl Nat0 Nat0),
+      Map.Avl.Annotated.sum Nat0.add Nat0.Zero
+        (Map.Avl.Annotated.convolve Nat0.add Nat0.Zero Nat0.mul h m1 m2)
+      = Nat0.mul (Map.Avl.Annotated.sum Nat0.add Nat0.Zero m1) (Map.Avl.Annotated.sum Nat0.add Nat0.Zero m2)
+  := Map.Avl.Annotated.Law.sum.multiplicativity.
 
-Example types_collection_all_delivers_map_sorted_annotated_sum_weighting_convolution
-  : forall (f : Nat0 -> Nat0) (h : Nat0 -> Nat0 -> Nat0) (m1 : Map.Sorted Nat0 Nat0)
-      (m2 : Map.Sorted Nat0 Nat0),
-      Map.Sorted.Annotated.sum Nat0.add Nat0.Zero
-        (Map.Sorted.Annotated.scale Nat0.mul f
-          (Map.Sorted.Annotated.convolve Nat0.add Nat0.Zero Nat0.mul h m1 m2))
+Example types_collection_all_delivers_map_avl_annotated_sum_weighting_convolution
+  : forall (f : Nat0 -> Nat0) (h : Nat0 -> Nat0 -> Nat0) (m1 : Map.Avl Nat0 Nat0)
+      (m2 : Map.Avl Nat0 Nat0),
+      Map.Avl.Annotated.sum Nat0.add Nat0.Zero
+        (Map.Avl.Annotated.scale Nat0.mul f
+          (Map.Avl.Annotated.convolve Nat0.add Nat0.Zero Nat0.mul h m1 m2))
       = List.summation Nat0.add Nat0.Zero
           (fun (p1 : Product Nat0 Nat0) .
             List.summation Nat0.add Nat0.Zero
               (fun (p2 : Product Nat0 Nat0) .
                 Nat0.mul (f (h (\pi_1 p1) (\pi_1 p2)))
                   (Nat0.mul (\pi_2 p1) (\pi_2 p2)))
-              (Map.Sorted.convert.into.list m2))
-          (Map.Sorted.convert.into.list m1)
-  := Map.Sorted.Annotated.Law.sum.weighting.convolution.
+              (Map.Avl.convert.into.list m2))
+          (Map.Avl.convert.into.list m1)
+  := Map.Avl.Annotated.Law.sum.weighting.convolution.
 
-Example types_collection_all_delivers_map_sorted_annotated_sum_weighting
+Example types_collection_all_delivers_map_avl_annotated_sum_weighting
   : forall (f : Nat0 -> Nat0) (h : Nat0 -> Nat0) (g : Nat0 -> Nat0 -> Nat0)
-      (m : Map.Sorted Nat0 Nat0) (init : Map.Sorted Nat0 Nat0),
-      Map.Sorted.Annotated.sum Nat0.add Nat0.Zero
-        (Map.Sorted.Annotated.scale Nat0.mul f
-          (Map.Sorted.Annotated.accumulate Nat0.add Nat0.Zero h g m init))
+      (m : Map.Avl Nat0 Nat0) (init : Map.Avl Nat0 Nat0),
+      Map.Avl.Annotated.sum Nat0.add Nat0.Zero
+        (Map.Avl.Annotated.scale Nat0.mul f
+          (Map.Avl.Annotated.accumulate Nat0.add Nat0.Zero h g m init))
       = Nat0.add
-          (Map.Sorted.Annotated.sum Nat0.add Nat0.Zero (Map.Sorted.Annotated.scale Nat0.mul f init))
+          (Map.Avl.Annotated.sum Nat0.add Nat0.Zero (Map.Avl.Annotated.scale Nat0.mul f init))
           (List.summation Nat0.add Nat0.Zero
             (fun (p : Product Nat0 Nat0) .
               Nat0.mul (f (h (\pi_1 p))) (g (\pi_1 p) (\pi_2 p)))
-            (Map.Sorted.convert.into.list m))
-  := Map.Sorted.Annotated.Law.sum.weighting.
+            (Map.Avl.convert.into.list m))
+  := Map.Avl.Annotated.Law.sum.weighting.
 
-Example types_collection_all_delivers_map_sorted_annotated_sum_monotonicity
-  : forall (R : Nat0 -> Nat0 -> Prop) (m1 : Map.Sorted Nat0 Nat0)
-      (m2 : Map.Sorted Nat0 Nat0),
+Example types_collection_all_delivers_map_avl_annotated_sum_monotonicity
+  : forall (R : Nat0 -> Nat0 -> Prop) (m1 : Map.Avl Nat0 Nat0)
+      (m2 : Map.Avl Nat0 Nat0),
       R Nat0.Zero Nat0.Zero ->
       (forall (a : Nat0) (b : Nat0) (c : Nat0) (d : Nat0),
         R a c -> R b d -> R (Nat0.add a b) (Nat0.add c d)) ->
       (forall (k : Nat0),
-        R (Map.Sorted.Annotated.annotation Nat0.Zero k m1)
-          (Map.Sorted.Annotated.annotation Nat0.Zero k m2)) ->
-      R (Map.Sorted.Annotated.sum Nat0.add Nat0.Zero m1) (Map.Sorted.Annotated.sum Nat0.add Nat0.Zero m2)
-  := Map.Sorted.Annotated.Law.sum.monotonicity.
+        R (Map.Avl.Annotated.annotation Nat0.Zero k m1)
+          (Map.Avl.Annotated.annotation Nat0.Zero k m2)) ->
+      R (Map.Avl.Annotated.sum Nat0.add Nat0.Zero m1) (Map.Avl.Annotated.sum Nat0.add Nat0.Zero m2)
+  := Map.Avl.Annotated.Law.sum.monotonicity.
 
-Example types_collection_all_delivers_map_sorted_annotated_sum_bound
-  : forall (R : Nat0 -> Nat0 -> Prop) (m : Map.Sorted Nat0 Nat0) (k : Nat0),
+Example types_collection_all_delivers_map_avl_annotated_sum_bound
+  : forall (R : Nat0 -> Nat0 -> Prop) (m : Map.Avl Nat0 Nat0) (k : Nat0),
       (forall (a : Nat0), R a a) ->
       (forall (a : Nat0), R Nat0.Zero a) ->
       (forall (a : Nat0) (b : Nat0) (c : Nat0) (d : Nat0),
         R a c -> R b d -> R (Nat0.add a b) (Nat0.add c d)) ->
-      R (Map.Sorted.Annotated.annotation Nat0.Zero k m) (Map.Sorted.Annotated.sum Nat0.add Nat0.Zero m)
-  := Map.Sorted.Annotated.Law.sum.bound.
+      R (Map.Avl.Annotated.annotation Nat0.Zero k m) (Map.Avl.Annotated.sum Nat0.add Nat0.Zero m)
+  := Map.Avl.Annotated.Law.sum.bound.
 
-Example types_collection_all_delivers_map_sorted_annotated_pushing_forward_composition
-  : forall (h1 : Nat0 -> Nat0) (h2 : Nat0 -> Nat0) (m : Map.Sorted Nat0 Nat0),
-      Map.Sorted.Annotated.Coincident Nat0.Zero
-        (Map.Sorted.Annotated.push.forward Nat0.add Nat0.Zero h2
-          (Map.Sorted.Annotated.push.forward Nat0.add Nat0.Zero h1 m))
-        (Map.Sorted.Annotated.push.forward Nat0.add Nat0.Zero (fun (k : Nat0) . h2 (h1 k)) m)
-  := Map.Sorted.Annotated.Law.pushing.forward.composition.
+Example types_collection_all_delivers_map_avl_annotated_pushing_forward_composition
+  : forall (h1 : Nat0 -> Nat0) (h2 : Nat0 -> Nat0) (m : Map.Avl Nat0 Nat0),
+      Map.Avl.Annotated.Coincident Nat0.Zero
+        (Map.Avl.Annotated.push.forward Nat0.add Nat0.Zero h2
+          (Map.Avl.Annotated.push.forward Nat0.add Nat0.Zero h1 m))
+        (Map.Avl.Annotated.push.forward Nat0.add Nat0.Zero (fun (k : Nat0) . h2 (h1 k)) m)
+  := Map.Avl.Annotated.Law.pushing.forward.composition.
 
-Example types_collection_all_delivers_map_sorted_annotated_scaling_extensionality
-  : forall (f : Nat0 -> Nat0) (g : Nat0 -> Nat0) (m : Map.Sorted Nat0 Nat0),
-      (forall (k : Nat0), f k = g k \/ Map.Sorted.Annotated.annotation Nat0.Zero k m = Nat0.Zero) ->
-      Map.Sorted.Annotated.Coincident Nat0.Zero
-        (Map.Sorted.Annotated.scale Nat0.mul f m) (Map.Sorted.Annotated.scale Nat0.mul g m)
-  := Map.Sorted.Annotated.Law.scaling.extensionality.
+Example types_collection_all_delivers_map_avl_annotated_scaling_extensionality
+  : forall (f : Nat0 -> Nat0) (g : Nat0 -> Nat0) (m : Map.Avl Nat0 Nat0),
+      (forall (k : Nat0), f k = g k \/ Map.Avl.Annotated.annotation Nat0.Zero k m = Nat0.Zero) ->
+      Map.Avl.Annotated.Coincident Nat0.Zero
+        (Map.Avl.Annotated.scale Nat0.mul f m) (Map.Avl.Annotated.scale Nat0.mul g m)
+  := Map.Avl.Annotated.Law.scaling.extensionality.
 
-Example types_collection_all_delivers_map_sorted_annotated_pushing_forward_extensionality
-  : forall (h1 : Nat0 -> Nat0) (h2 : Nat0 -> Nat0) (m : Map.Sorted Nat0 Nat0),
-      (forall (k : Nat0), h1 k = h2 k \/ Map.Sorted.Annotated.annotation Nat0.Zero k m = Nat0.Zero) ->
-      Map.Sorted.Annotated.Coincident Nat0.Zero
-        (Map.Sorted.Annotated.push.forward Nat0.add Nat0.Zero h1 m)
-        (Map.Sorted.Annotated.push.forward Nat0.add Nat0.Zero h2 m)
-  := Map.Sorted.Annotated.Law.pushing.forward.extensionality.
+Example types_collection_all_delivers_map_avl_annotated_pushing_forward_extensionality
+  : forall (h1 : Nat0 -> Nat0) (h2 : Nat0 -> Nat0) (m : Map.Avl Nat0 Nat0),
+      (forall (k : Nat0), h1 k = h2 k \/ Map.Avl.Annotated.annotation Nat0.Zero k m = Nat0.Zero) ->
+      Map.Avl.Annotated.Coincident Nat0.Zero
+        (Map.Avl.Annotated.push.forward Nat0.add Nat0.Zero h1 m)
+        (Map.Avl.Annotated.push.forward Nat0.add Nat0.Zero h2 m)
+  := Map.Avl.Annotated.Law.pushing.forward.extensionality.
 
-Example types_collection_all_delivers_map_sorted_annotated_pushing_forward_monotonicity
-  : forall (R : Nat0 -> Nat0 -> Prop) (h : Nat0 -> Nat0) (m1 : Map.Sorted Nat0 Nat0)
-      (m2 : Map.Sorted Nat0 Nat0) (u : Nat0),
+Example types_collection_all_delivers_map_avl_annotated_pushing_forward_monotonicity
+  : forall (R : Nat0 -> Nat0 -> Prop) (h : Nat0 -> Nat0) (m1 : Map.Avl Nat0 Nat0)
+      (m2 : Map.Avl Nat0 Nat0) (u : Nat0),
       R Nat0.Zero Nat0.Zero ->
       (forall (a : Nat0) (b : Nat0) (c : Nat0) (d : Nat0),
         R a c -> R b d -> R (Nat0.add a b) (Nat0.add c d)) ->
       (forall (k : Nat0),
-        R (Map.Sorted.Annotated.annotation Nat0.Zero k m1)
-          (Map.Sorted.Annotated.annotation Nat0.Zero k m2)) ->
+        R (Map.Avl.Annotated.annotation Nat0.Zero k m1)
+          (Map.Avl.Annotated.annotation Nat0.Zero k m2)) ->
       R
-        (Map.Sorted.Annotated.annotation Nat0.Zero u
-          (Map.Sorted.Annotated.push.forward Nat0.add Nat0.Zero h m1))
-        (Map.Sorted.Annotated.annotation Nat0.Zero u
-          (Map.Sorted.Annotated.push.forward Nat0.add Nat0.Zero h m2))
-  := Map.Sorted.Annotated.Law.pushing.forward.monotonicity.
+        (Map.Avl.Annotated.annotation Nat0.Zero u
+          (Map.Avl.Annotated.push.forward Nat0.add Nat0.Zero h m1))
+        (Map.Avl.Annotated.annotation Nat0.Zero u
+          (Map.Avl.Annotated.push.forward Nat0.add Nat0.Zero h m2))
+  := Map.Avl.Annotated.Law.pushing.forward.monotonicity.
 
-Example types_collection_all_delivers_map_sorted_annotated_pushing_forward_inversion
-  : forall (h : Nat0 -> Nat0) (g : Nat0 -> Nat0) (m : Map.Sorted Nat0 Nat0) (u : Nat0),
-      (forall (k : Nat0), g (h k) = k \/ Map.Sorted.Annotated.annotation Nat0.Zero k m = Nat0.Zero) ->
-      Map.Sorted.Annotated.annotation Nat0.Zero u
-        (Map.Sorted.Annotated.push.forward Nat0.add Nat0.Zero h m)
-      = Support.iverson Nat0.Zero (Map.Sorted.Annotated.annotation Nat0.Zero (g u) m)
+Example types_collection_all_delivers_map_avl_annotated_pushing_forward_inversion
+  : forall (h : Nat0 -> Nat0) (g : Nat0 -> Nat0) (m : Map.Avl Nat0 Nat0) (u : Nat0),
+      (forall (k : Nat0), g (h k) = k \/ Map.Avl.Annotated.annotation Nat0.Zero k m = Nat0.Zero) ->
+      Map.Avl.Annotated.annotation Nat0.Zero u
+        (Map.Avl.Annotated.push.forward Nat0.add Nat0.Zero h m)
+      = Support.iverson Nat0.Zero (Map.Avl.Annotated.annotation Nat0.Zero (g u) m)
           ((h (g u)) == u)
-  := Map.Sorted.Annotated.Law.pushing.forward.inversion.
+  := Map.Avl.Annotated.Law.pushing.forward.inversion.
 
-Example types_collection_all_delivers_map_sorted_annotated_convolution_specification
-  : forall (h : Nat0 -> Nat0 -> Nat0) (m1 : Map.Sorted Nat0 Nat0)
-      (m2 : Map.Sorted Nat0 Nat0) (u : Nat0),
-      Map.Sorted.Annotated.annotation Nat0.Zero u
-        (Map.Sorted.Annotated.convolve Nat0.add Nat0.Zero Nat0.mul h m1 m2)
-      = Map.Sorted.Annotated.sum Nat0.add Nat0.Zero
-          (Map.Sorted.Annotated.scale Nat0.mul
+Example types_collection_all_delivers_map_avl_annotated_convolution_specification
+  : forall (h : Nat0 -> Nat0 -> Nat0) (m1 : Map.Avl Nat0 Nat0)
+      (m2 : Map.Avl Nat0 Nat0) (u : Nat0),
+      Map.Avl.Annotated.annotation Nat0.Zero u
+        (Map.Avl.Annotated.convolve Nat0.add Nat0.Zero Nat0.mul h m1 m2)
+      = Map.Avl.Annotated.sum Nat0.add Nat0.Zero
+          (Map.Avl.Annotated.scale Nat0.mul
             (fun (k2 : Nat0) .
-              Map.Sorted.Annotated.annotation Nat0.Zero u
-                (Map.Sorted.Annotated.push.forward Nat0.add Nat0.Zero
+              Map.Avl.Annotated.annotation Nat0.Zero u
+                (Map.Avl.Annotated.push.forward Nat0.add Nat0.Zero
                   (fun (k1 : Nat0) . h k1 k2) m1))
             m2)
-  := Map.Sorted.Annotated.Law.convolution.specification.
+  := Map.Avl.Annotated.Law.convolution.specification.
 
 Example types_collection_all_delivers_interval
   : Interval Nat0
@@ -4907,7 +4909,7 @@ Example types_collection_all_delivers_graph_directed_acyclicity_reflection
   := Graph.Directed.Law.acyclicity.reflection.
 
 Example types_collection_all_computes_graph_directed_distances
-  : Map.Sorted.convert.into.list (Graph.Directed.distances 1%n0 types_collection_all_graph_directed)
+  : Map.Avl.convert.into.list (Graph.Directed.distances 1%n0 types_collection_all_graph_directed)
     = ((1%n0 \product 0%nat0_fast_decimal)
         :: (2%n0 \product 1%nat0_fast_decimal)
         :: (3%n0 \product 1%nat0_fast_decimal) :: [])%list
@@ -4929,7 +4931,7 @@ Example types_collection_all_computes_graph_directed_path_longest
 
 Example types_collection_all_delivers_graph_directed_distances_soundness
   : forall (u : Nat0) (v : Nat0) (g : Graph.Directed Nat0) (d : Nat0.Fast),
-      Map.Sorted.find v (Graph.Directed.distances u g) = Some d ->
+      Map.Avl.find v (Graph.Directed.distances u g) = Some d ->
       forsome (l : List Nat0),
         Graph.Directed.Walk l g /\ List.head l = Some u /\ List.last l = Some v
         /\ List.length l = (++ d)%nat0_fast
@@ -4938,14 +4940,14 @@ Example types_collection_all_delivers_graph_directed_distances_soundness
 Example types_collection_all_delivers_graph_directed_distances_minimality
   : forall (u : Nat0) (v : Nat0) (g : Graph.Directed Nat0) (d : Nat0.Fast)
       (l : List Nat0),
-      Map.Sorted.find v (Graph.Directed.distances u g) = Some d ->
+      Map.Avl.find v (Graph.Directed.distances u g) = Some d ->
       Graph.Directed.Walk l g -> List.head l = Some u -> List.last l = Some v ->
       (d < List.length l)%nat0_fast
   := Graph.Directed.Law.distances.minimality.
 
 Example types_collection_all_delivers_graph_directed_distances_failure
   : forall (u : Nat0) (v : Nat0) (g : Graph.Directed Nat0),
-      Map.Sorted.find v (Graph.Directed.distances u g) = None
+      Map.Avl.find v (Graph.Directed.distances u g) = None
       <-> ~ (forsome (l : List Nat0),
               Graph.Directed.Walk l g /\ List.head l = Some u /\ List.last l = Some v)
   := Graph.Directed.Law.distances.failure.
@@ -4991,3 +4993,408 @@ Example types_collection_all_delivers_graph_directed_equivalence_reflection
   : forall (g1 : Graph.Directed Nat0) (g2 : Graph.Directed Nat0),
       Graph.Directed.test.equivalent g1 g2 = true <-> Graph.Directed.Equivalent g1 g2
   := Graph.Directed.Law.equivalence.reflection.
+
+(* Map.Ordered: each guard computes one side and compares it with a literal. *)
+
+Example types_collection_all_delivers_map_ordered
+  : Map.Ordered Nat0 Nat0
+  := Map.Ordered.empty.
+
+(* The keys come in any order and a second value at a key replaces the first. *)
+Example types_collection_all_computes_map_ordered_convert_into_list
+  : Map.Ordered.convert.into.list
+      (Map.Ordered.insert (2%n0 \product 20%n0)
+        (Map.Ordered.insert (3%n0 \product 30%n0)
+          (Map.Ordered.insert (1%n0 \product 10%n0)
+            (Map.Ordered.insert (2%n0 \product 99%n0) Map.Ordered.empty))))
+    = ((1%n0 \product 10%n0) :: (2%n0 \product 20%n0) :: (3%n0 \product 30%n0) :: [])%list
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_map_ordered_find
+  : Map.Ordered.find 2%n0
+      (Map.Ordered.convert.from.list
+        ((3%n0 \product 30%n0) :: (2%n0 \product 20%n0) :: (1%n0 \product 10%n0) :: [])%list)
+    = Some 20%n0
+    /\ Map.Ordered.find 4%n0
+        (Map.Ordered.convert.from.list
+          ((3%n0 \product 30%n0) :: (2%n0 \product 20%n0) :: (1%n0 \product 10%n0) :: [])%list)
+        = None
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+(* Of two pairs with one key the later stands. *)
+Example types_collection_all_computes_map_ordered_convert_from_list
+  : Map.Ordered.convert.into.list
+      (Map.Ordered.convert.from.list
+        ((2%n0 \product 1%n0) :: (1%n0 \product 5%n0) :: (2%n0 \product 7%n0) :: [])%list)
+    = ((1%n0 \product 5%n0) :: (2%n0 \product 7%n0) :: [])%list
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_map_ordered_remove
+  : Map.Ordered.keys.list
+      (Map.Ordered.remove 2%n0
+        (Map.Ordered.convert.from.list
+          ((1%n0 \product 10%n0) :: (2%n0 \product 20%n0) :: (3%n0 \product 30%n0) :: [])%list))
+    = (1%n0 :: 3%n0 :: [])%list
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_map_ordered_union_intersection
+  : Map.Ordered.convert.into.list
+      (Map.Ordered.union Nat0.add
+        (Map.Ordered.convert.from.list ((1%n0 \product 1%n0) :: (2%n0 \product 2%n0) :: [])%list)
+        (Map.Ordered.convert.from.list ((2%n0 \product 5%n0) :: (3%n0 \product 3%n0) :: [])%list))
+    = ((1%n0 \product 1%n0) :: (2%n0 \product 7%n0) :: (3%n0 \product 3%n0) :: [])%list
+    /\ Map.Ordered.convert.into.list
+        (Map.Ordered.intersection Nat0.add
+          (Map.Ordered.convert.from.list ((1%n0 \product 1%n0) :: (2%n0 \product 2%n0) :: [])%list)
+          (Map.Ordered.convert.from.list ((2%n0 \product 5%n0) :: (3%n0 \product 3%n0) :: [])%list))
+        = ((2%n0 \product 7%n0) :: [])%list
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_collection_all_computes_map_ordered_floor_ceiling
+  : Map.Ordered.floor 4%n0
+      (Map.Ordered.convert.from.list
+        ((1%n0 \product 10%n0) :: (3%n0 \product 30%n0) :: (5%n0 \product 50%n0) :: [])%list)
+    = Some (3%n0 \product 30%n0)
+    /\ Map.Ordered.ceiling 4%n0
+        (Map.Ordered.convert.from.list
+          ((1%n0 \product 10%n0) :: (3%n0 \product 30%n0) :: (5%n0 \product 50%n0) :: [])%list)
+        = Some (5%n0 \product 50%n0)
+    /\ Map.Ordered.floor 0%n0
+        (Map.Ordered.convert.from.list
+          ((1%n0 \product 10%n0) :: (3%n0 \product 30%n0) :: (5%n0 \product 50%n0) :: [])%list)
+        = None
+    /\ Map.Ordered.minimum
+        (Map.Ordered.convert.from.list
+          ((3%n0 \product 30%n0) :: (5%n0 \product 50%n0) :: (1%n0 \product 10%n0) :: [])%list)
+        = Some (1%n0 \product 10%n0)
+    /\ Map.Ordered.maximum
+        (Map.Ordered.convert.from.list
+          ((3%n0 \product 30%n0) :: (5%n0 \product 50%n0) :: (1%n0 \product 10%n0) :: [])%list)
+        = Some (5%n0 \product 50%n0)
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _)
+       \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_collection_all_computes_map_ordered_map_filter_size
+  : Map.Ordered.values
+      (Map.Ordered.map Nat0.increment
+        (Map.Ordered.convert.from.list ((1%n0 \product 10%n0) :: (2%n0 \product 20%n0) :: [])%list))
+    = (11%n0 :: 21%n0 :: [])%list
+    /\ Map.Ordered.keys.list
+        (Map.Ordered.filter (fun (k : Nat0) (v : Nat0) . (k \less_than 2%n0))
+          (Map.Ordered.convert.from.list ((1%n0 \product 10%n0) :: (2%n0 \product 20%n0) :: [])%list))
+        = (1%n0 :: [])%list
+    /\ \cardinality
+        (Map.Ordered.convert.from.list
+          ((1%n0 \product 10%n0) :: (2%n0 \product 20%n0) :: (1%n0 \product 30%n0) :: [])%list)
+        = 2%nat0_fast_decimal
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+(* [==] is [=]: one mapping gives one tree, whatever order its keys came in. *)
+Example types_collection_all_computes_map_ordered_equality_and_order
+  : (Map.Ordered.convert.from.list ((1%n0 \product 10%n0) :: (2%n0 \product 20%n0) :: [])%list
+      == Map.Ordered.convert.from.list ((2%n0 \product 20%n0) :: (1%n0 \product 10%n0) :: [])%list)
+    = true
+    /\ (Map.Ordered.convert.from.list ((1%n0 \product 10%n0) :: [])%list
+        \less_than Map.Ordered.convert.from.list ((1%n0 \product 20%n0) :: [])%list)
+        = true
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_collection_all_delivers_map_ordered_comparable
+  : Comparable (Map.Ordered Nat0 Nat0)
+  := _.
+
+Example types_collection_all_delivers_map_ordered_setoid_decidable
+  : Setoid.Decidable (@Identity (Map.Ordered Nat0 Nat0))
+  := _.
+
+Example types_collection_all_delivers_map_ordered_hash
+  : Hash (Map.Ordered Nat0 Nat0)
+  := _.
+
+Example types_collection_all_delivers_map_ordered_sized
+  : Sized (Map.Ordered Nat0 Nat0)
+  := _.
+
+Example types_collection_all_delivers_map_ordered_container
+  : Container (Map.Ordered Nat0 Nat0) Nat0
+  := _.
+
+Example types_collection_all_delivers_map_ordered_iterable
+  : Iterable (Map.Ordered Nat0 Nat0) (Nat0 \Product Nat0)
+  := _.
+
+Example types_collection_all_delivers_map_ordered_included_partial_order
+  : Order.Partial (@Map.Ordered.Included Nat0 _ _ _ Nat0 _ _ _)
+  := _.
+
+Example types_collection_all_delivers_map_ordered_ordered
+  : Ordered (@Map.Ordered.LessThan Nat0 _ _ _ Nat0 _ _ _)
+  := _.
+
+Example types_collection_all_delivers_map_ordered_algebra
+  : Monoid.Abelian (@Map.Ordered.union Nat0 _ _ _ Nat0 _ _ _ Nat0.add) Map.Ordered.empty
+    /\ Semi.Group (@Map.Ordered.intersection Nat0 _ _ _ Nat0 _ _ _ Nat0.add)
+    /\ Commutative (@Map.Ordered.intersection Nat0 _ _ _ Nat0 _ _ _ Nat0.add)
+    /\ Annihilative (@Map.Ordered.intersection Nat0 _ _ _ Nat0 _ _ _ Nat0.add) Map.Ordered.empty
+  := _ \conj _ \conj _ \conj _.
+
+Example types_collection_all_delivers_map_ordered_extensionality
+  : forall (m1 : Map.Ordered Nat0 Nat0) (m2 : Map.Ordered Nat0 Nat0),
+      (forall (k : Nat0), Map.Ordered.find k m1 = Map.Ordered.find k m2) -> m1 = m2
+  := Map.Ordered.Law.extensionality.
+
+Example types_collection_all_delivers_map_ordered_union_retrieval
+  : forall (k : Nat0) (m1 : Map.Ordered Nat0 Nat0) (m2 : Map.Ordered Nat0 Nat0),
+      Map.Ordered.find k (Map.Ordered.union Nat0.add m1 m2)
+      = Option.adjoin Nat0.add (Map.Ordered.find k m1) (Map.Ordered.find k m2)
+  := Map.Ordered.Law.union.retrieval Nat0.add.
+
+(* A map whose values have no order is no [Map.Ordered]. *)
+Fail Example types_collection_all_refuses_map_ordered_function_values
+  : Map.Ordered Nat0 (Nat0 -> Nat0)
+  := Map.Ordered.empty.
+
+Example types_collection_all_delivers_map_ordered_conversion_list_appending
+  : forall (l : List (Nat0 \Product Nat0)) (p : Nat0 \Product Nat0),
+      Map.Ordered.convert.from.list (List.append l p)
+      = Map.Ordered.insert p (Map.Ordered.convert.from.list l)
+  := Map.Ordered.Law.conversion.list.appending.
+
+Example types_collection_all_delivers_map_ordered_insertion_size_growth
+  : forall (k : Nat0) (v : Nat0) (m : Map.Ordered Nat0 Nat0),
+      Map.Ordered.test.member k m = false
+      -> Map.Ordered.size (Map.Ordered.insert (k \product v) m)
+         = (++ (Map.Ordered.size m))%nat0_fast
+  := Map.Ordered.Law.insertion.size.growth.
+
+(* Of many pairs at one key the last stands, in a list long enough to merge runs. *)
+Example types_collection_all_computes_map_ordered_convert_from_list_runs
+  : Map.Ordered.convert.into.list
+      (Map.Ordered.convert.from.list
+        ((5%n0 \product 1%n0) :: (3%n0 \product 1%n0) :: (5%n0 \product 2%n0)
+          :: (1%n0 \product 1%n0) :: (3%n0 \product 2%n0) :: (5%n0 \product 3%n0) :: [])%list)
+    = ((1%n0 \product 1%n0) :: (3%n0 \product 2%n0) :: (5%n0 \product 3%n0) :: [])%list
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_map_avl_intersection_inclusion
+  : Map.Avl.convert.into.list
+      (Map.Avl.intersection Nat0.add
+        (Map.Avl.insert (2%n0 \product 2%n0) (Map.Avl.insert (1%n0 \product 1%n0) Map.Avl.empty))
+        (Map.Avl.insert (3%n0 \product 3%n0) (Map.Avl.insert (2%n0 \product 5%n0) Map.Avl.empty)))
+    = ((2%n0 \product 7%n0) :: [])%list
+    /\ Map.Avl.test.included
+        (Map.Avl.insert (1%n0 \product 1%n0) Map.Avl.empty)
+        (Map.Avl.insert (2%n0 \product 2%n0) (Map.Avl.insert (1%n0 \product 1%n0) Map.Avl.empty))
+        = true
+    /\ Map.Avl.test.included
+        (Map.Avl.insert (1%n0 \product 9%n0) Map.Avl.empty)
+        (Map.Avl.insert (2%n0 \product 2%n0) (Map.Avl.insert (1%n0 \product 1%n0) Map.Avl.empty))
+        = false
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+(* [extend] adds a pair where its key is absent and leaves the value where it is present. *)
+Example types_collection_all_computes_map_extend
+  : Map.Avl.find 1%n0 (Map.Avl.extend (1%n0 \product 9%n0) (Map.Avl.insert (1%n0 \product 1%n0) Map.Avl.empty))
+    = Some 1%n0
+    /\ Map.Avl.find 2%n0 (Map.Avl.extend (2%n0 \product 9%n0) (Map.Avl.insert (1%n0 \product 1%n0) Map.Avl.empty))
+        = Some 9%n0
+    /\ Map.Ordered.convert.into.list
+        (Map.Ordered.extend (1%n0 \product 9%n0)
+          (Map.Ordered.extend (2%n0 \product 2%n0)
+            (Map.Ordered.insert (1%n0 \product 1%n0) Map.Ordered.empty)))
+        = ((1%n0 \product 1%n0) :: (2%n0 \product 2%n0) :: [])%list
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_collection_all_delivers_map_avl_included_pre_order
+  : Order.Pre (@Map.Avl.Included Nat0 _ _ _ Nat0)
+  := _.
+
+Example types_collection_all_delivers_map_avl_union_associativity
+  : forall (m1 : Map.Avl Nat0 Nat0) (m2 : Map.Avl Nat0 Nat0) (m3 : Map.Avl Nat0 Nat0),
+      Map.Avl.Equivalent
+        (Map.Avl.union Nat0.add (Map.Avl.union Nat0.add m1 m2) m3)
+        (Map.Avl.union Nat0.add m1 (Map.Avl.union Nat0.add m2 m3))
+  := Map.Avl.Law.union.associativity Nat0.add.
+
+(* Map: each guard computes one side and compares it with a literal. *)
+
+Example types_collection_all_delivers_map
+  : Map Nat0 Nat0
+  := Map.empty.
+
+(* A second value at a key replaces the first; the newest pair stands at the front. *)
+Example types_collection_all_computes_map_insert_find
+  : Map.convert.into.list
+      (Map.insert (2%n0 \product 20%n0)
+        (Map.insert (3%n0 \product 30%n0)
+          (Map.insert (2%n0 \product 99%n0) Map.empty)))
+    = ((2%n0 \product 20%n0) :: (3%n0 \product 30%n0) :: [])%list
+    /\ Map.find 3%n0
+        (Map.insert (2%n0 \product 20%n0) (Map.insert (3%n0 \product 30%n0) Map.empty))
+        = Some 30%n0
+    /\ Map.find 4%n0
+        (Map.insert (2%n0 \product 20%n0) (Map.insert (3%n0 \product 30%n0) Map.empty))
+        = None
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+(* Of two pairs with one key the later stands. *)
+Example types_collection_all_computes_map_convert_from_list
+  : Map.find 2%n0
+      (Map.convert.from.list
+        ((2%n0 \product 1%n0) :: (1%n0 \product 5%n0) :: (2%n0 \product 7%n0) :: [])%list)
+    = Some 7%n0
+    /\ Map.size
+        (Map.convert.from.list
+          ((2%n0 \product 1%n0) :: (1%n0 \product 5%n0) :: (2%n0 \product 7%n0) :: [])%list)
+        = 2%nat0_fast_decimal
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_collection_all_computes_map_remove_extend
+  : Map.keys.list
+      (Map.remove 2%n0
+        (Map.convert.from.list
+          ((1%n0 \product 10%n0) :: (2%n0 \product 20%n0) :: (3%n0 \product 30%n0) :: [])%list))
+    = (3%n0 :: 1%n0 :: [])%list
+    /\ Map.find 1%n0 (Map.extend (1%n0 \product 9%n0) (Map.insert (1%n0 \product 1%n0) Map.empty))
+        = Some 1%n0
+    /\ Map.find 2%n0 (Map.extend (2%n0 \product 9%n0) (Map.insert (1%n0 \product 1%n0) Map.empty))
+        = Some 9%n0
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_collection_all_computes_map_union_intersection
+  : (Map.union Nat0.add
+      (Map.convert.from.list ((1%n0 \product 1%n0) :: (2%n0 \product 2%n0) :: [])%list)
+      (Map.convert.from.list ((2%n0 \product 5%n0) :: (3%n0 \product 3%n0) :: [])%list)
+     == Map.convert.from.list
+          ((3%n0 \product 3%n0) :: (2%n0 \product 7%n0) :: (1%n0 \product 1%n0) :: [])%list)
+    = true
+    /\ (Map.intersection Nat0.add
+        (Map.convert.from.list ((1%n0 \product 1%n0) :: (2%n0 \product 2%n0) :: [])%list)
+        (Map.convert.from.list ((2%n0 \product 5%n0) :: (3%n0 \product 3%n0) :: [])%list)
+       == Map.convert.from.list ((2%n0 \product 7%n0) :: [])%list)
+        = true
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_collection_all_computes_map_map_filter
+  : Map.values
+      (Map.map Nat0.increment
+        (Map.convert.from.list ((1%n0 \product 10%n0) :: (2%n0 \product 20%n0) :: [])%list))
+    = (21%n0 :: 11%n0 :: [])%list
+    /\ Map.keys.list
+        (Map.filter (fun (k : Nat0) (v : Nat0) . (k \less_than 2%n0))
+          (Map.convert.from.list ((1%n0 \product 10%n0) :: (2%n0 \product 20%n0) :: [])%list))
+        = (1%n0 :: [])%list
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+(* [==] compares the mapping, not the order of the list: one more key or one other value is
+ * a different mapping.
+ *)
+Example types_collection_all_computes_map_equality
+  : (Map.convert.from.list ((1%n0 \product 10%n0) :: (2%n0 \product 20%n0) :: [])%list
+      == Map.convert.from.list ((2%n0 \product 20%n0) :: (1%n0 \product 10%n0) :: [])%list)
+    = true
+    /\ (Map.convert.from.list ((1%n0 \product 10%n0) :: (2%n0 \product 20%n0) :: [])%list
+        == Map.convert.from.list
+            ((1%n0 \product 10%n0) :: (2%n0 \product 20%n0) :: (3%n0 \product 30%n0) :: [])%list)
+        = false
+    /\ (Map.convert.from.list ((1%n0 \product 10%n0) :: (2%n0 \product 20%n0) :: [])%list
+        == Map.convert.from.list ((1%n0 \product 10%n0) :: (2%n0 \product 21%n0) :: [])%list)
+        = false
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_collection_all_delivers_map_setoid_decidable
+  : Setoid.Decidable (@Map.Equivalent Nat0 _ _ Nat0)
+  := _.
+
+Example types_collection_all_delivers_map_sized
+  : Sized (Map Nat0 Nat0)
+  := _.
+
+Example types_collection_all_delivers_map_container
+  : Container (Map Nat0 Nat0) Nat0
+  := _.
+
+Example types_collection_all_delivers_map_iterable
+  : Iterable (Map Nat0 Nat0) (Nat0 \Product Nat0)
+  := _.
+
+Example types_collection_all_delivers_map_included_pre_order
+  : Order.Pre (@Map.Included Nat0 _ _ Nat0)
+  := _.
+
+(* One mapping can sit in two lists, so [==] decides [Equivalent] and not [=]. *)
+Fail Example types_collection_all_refuses_map_comparable
+  : Comparable (Map Nat0 Nat0)
+  := _.
+
+Example types_collection_all_delivers_map_insertion_membership
+  : forall (K : Type) (R : K -> K -> Prop) (D : Setoid.Decidable R) (V : Type)
+      (j : K) (k : K) (v : V) (m : Map K V),
+      Map.test.member j (Map.insert (k \product v) m) = true
+      <-> R j k \/ Map.test.member j m = true
+  := @Map.Law.insertion.membership.
+
+Example types_collection_all_delivers_map_filtering_retrieval
+  : forall (K : Type) (R : K -> K -> Prop) (D : Setoid.Decidable R) (V : Type)
+      (p : K -> V -> Bool) (k : K) (v : V) (m : Map K V),
+      (forall (k1 : K) (k2 : K) (w : V), R k1 k2 -> p k1 w = p k2 w)
+      -> (Map.find k (Map.filter p m) = Some v <-> Map.find k m = Some v /\ p k v = true)
+  := @Map.Law.filtering.retrieval.
+
+Example types_collection_all_delivers_map_union_retrieval
+  : forall (k : Nat0) (m1 : Map Nat0 Nat0) (m2 : Map Nat0 Nat0),
+      Map.find k (Map.union Nat0.add m1 m2)
+      = Option.adjoin Nat0.add (Map.find k m1) (Map.find k m2)
+  := Map.Law.union.retrieval Nat0.add.
+
+Example types_collection_all_delivers_map_intersection_commutativity
+  : forall (m1 : Map Nat0 Nat0) (m2 : Map Nat0 Nat0),
+      Map.Equivalent (Map.intersection Nat0.add m1 m2) (Map.intersection Nat0.add m2 m1)
+  := Map.Law.intersection.commutativity Nat0.add.
+
+(* [keys.menge] is the keys of a map as a set. *)
+Example types_collection_all_computes_map_keys_menge
+  : Menge.Ordered.convert.into.list
+      (Map.Ordered.keys.menge
+        (Map.Ordered.convert.from.list
+          ((3%n0 \product 30%n0) :: (1%n0 \product 10%n0) :: [])%list))
+    = (1%n0 :: 3%n0 :: [])%list
+    /\ Menge.Ordered.convert.into.list
+        (Map.Avl.keys.menge
+          (Map.Avl.insert (2%n0 \product true) (Map.Avl.insert (1%n0 \product false) Map.Avl.empty)))
+        = (1%n0 :: 2%n0 :: [])%list
+    /\ (Map.keys.menge
+          (Map.convert.from.list ((2%n0 \product 20%n0) :: (1%n0 \product 10%n0) :: [])%list)
+        == ({ 1%n0, 2%n0 }%menge : Menge Nat0))
+        = true
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_collection_all_delivers_map_keys_menge_homomorphism
+  : Monoid.Homomorphism (@Map.Ordered.union Nat0 _ _ _ Nat0 _ _ _ Nat0.add) Map.Ordered.empty
+      Menge.Ordered.union Menge.Ordered.empty Map.Ordered.keys.menge
+    /\ Monoid.Homomorphism (@Map.Avl.union Nat0 _ _ _ Nat0 Nat0.add) Map.Avl.empty
+        Menge.Ordered.union Menge.Ordered.empty Map.Avl.keys.menge
+    /\ Semi.Group.Homomorphism (@Map.Ordered.intersection Nat0 _ _ _ Nat0 _ _ _ Nat0.add)
+        Menge.Ordered.intersection Map.Ordered.keys.menge
+  := _ \conj _ \conj _.
+
+Example types_collection_all_delivers_map_keys_menge_union
+  : forall (m1 : Map Nat0 Nat0) (m2 : Map Nat0 Nat0),
+      Menge.Equivalent (Map.keys.menge (Map.union Nat0.add m1 m2))
+        (Menge.union (Map.keys.menge m1) (Map.keys.menge m2))
+  := Map.Law.keys.menge.union Nat0.add.
+
+(* A map written in place; of two pairs at one key the later stands. *)
+Example types_collection_all_computes_map_notations
+  : Map.find 1%n0
+      ({ 1%n0 \mapsto 10%n0, 2%n0 \mapsto 20%n0, 1%n0 \mapsto 30%n0 }%map : Map Nat0 Nat0)
+    = Some 30%n0
+    /\ Map.Avl.convert.into.list ({ 2%n0 \mapsto true, 1%n0 \mapsto false }%map_avl : Map.Avl Nat0 Bool)
+        = ((1%n0 \product false) :: (2%n0 \product true) :: [])%list
+    /\ (({ 2%n0 \mapsto 20%n0, 1%n0 \mapsto 10%n0 }%map_ordered : Map.Ordered Nat0 Nat0)
+        == Map.Ordered.insert (1%n0 \product 10%n0)
+             (Map.Ordered.insert (2%n0 \product 20%n0) Map.Ordered.empty))
+        = true
+    /\ Map.size ({}%map : Map Nat0 Nat0) = 0%nat0_fast_decimal
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _)
+       \conj (Identity.reflexivity _).

@@ -132,12 +132,12 @@ Example language_all_delivers_imp_reduction_execution
   := Imp.Law.reduction.execution.
 
 Example language_all_computes_memory_heap_block
-  : Map.Sorted.find 6%z (Memory.Heap.block 5%z (7%z :: [8%z])%list_plus)
+  : Map.Avl.find 6%z (Memory.Heap.block 5%z (7%z :: [8%z])%list_plus)
     = Some 8%z
   := Identity.reflexivity _.
 
 Example language_all_computes_memory_heap_union
-  : Map.Sorted.find 6%z
+  : Map.Avl.find 6%z
       (Memory.Heap.union
         (Memory.Heap.block 5%z [7%z]%list_plus) (Memory.Heap.block 6%z [8%z]%list_plus))
     = Some 8%z
@@ -145,9 +145,9 @@ Example language_all_computes_memory_heap_union
 
 Example language_all_delivers_memory_heap_union_retrieval
   : forall (h1 : Memory.Heap) (h2 : Memory.Heap) (a : Integer),
-      Map.Sorted.find a (Memory.Heap.union h1 h2)
+      Map.Avl.find a (Memory.Heap.union h1 h2)
       = Option.adjoin (fun (v1 : Integer) (v2 : Integer) . v1)
-          (Map.Sorted.find a h1) (Map.Sorted.find a h2)
+          (Map.Avl.find a h1) (Map.Avl.find a h2)
   := Memory.Heap.Law.union.retrieval.
 
 Example language_all_delivers_memory_heap_disjointness_symmetry
@@ -158,20 +158,20 @@ Example language_all_delivers_memory_heap_disjointness_symmetry
 Example language_all_delivers_memory_heap_union_commutativity
   : forall (h1 : Memory.Heap) (h2 : Memory.Heap),
       Memory.Heap.Disjoint h1 h2
-      -> Map.Sorted.Equivalent (Memory.Heap.union h1 h2) (Memory.Heap.union h2 h1)
+      -> Map.Avl.Equivalent (Memory.Heap.union h1 h2) (Memory.Heap.union h2 h1)
   := Memory.Heap.Law.union.commutativity.
 
 Example language_all_delivers_memory_heap_union_associativity
   : forall (h1 : Memory.Heap) (h2 : Memory.Heap) (h3 : Memory.Heap),
-      Map.Sorted.Equivalent
+      Map.Avl.Equivalent
         (Memory.Heap.union (Memory.Heap.union h1 h2) h3)
         (Memory.Heap.union h1 (Memory.Heap.union h2 h3))
   := Memory.Heap.Law.union.associativity.
 
 Example language_all_delivers_memory_heap_union_left_identity
   : forall (h : Memory.Heap) (k : Memory.Heap),
-      Map.Sorted.Equivalent h Memory.Heap.empty
-      -> Map.Sorted.Equivalent (Memory.Heap.union h k) k
+      Map.Avl.Equivalent h Memory.Heap.empty
+      -> Map.Avl.Equivalent (Memory.Heap.union h k) k
   := Memory.Heap.Law.union.left.identity.
 
 Example language_all_delivers_imp_pointer
@@ -225,12 +225,12 @@ Example language_all_delivers_imp_pointer_execution_fault
 
 Example language_all_delivers_imp_pointer_assertion_empty
   : Imp.Pointer.Assertion.Empty (fun (n : Nat0) . 0%z) Memory.Heap.empty
-  := Map.Sorted.Law.equivalence.reflexivity _.
+  := Map.Avl.Law.equivalence.reflexivity _.
 
 Example language_all_delivers_imp_pointer_assertion_points_to
   : (Imp.Arithmetic.Number 5%z |-> [Imp.Arithmetic.Number 7%z]%list_plus)%imp_pointer
       (fun (n : Nat0) . 0%z) (Memory.Heap.block 5%z [7%z]%list_plus)
-  := Map.Sorted.Law.equivalence.reflexivity _.
+  := Map.Avl.Law.equivalence.reflexivity _.
 
 Example language_all_delivers_imp_pointer_assertion_conjunction_separating_commutativity
   : forall (p : Imp.Pointer.Assertion) (q : Imp.Pointer.Assertion) (s : Imp.State)
@@ -540,7 +540,7 @@ Proof.
       match &k2 with | j k3 end.
       match &k3 with | e k4 end.
       match &k4 with | x y end.
-      lemma x' : Map.Sorted.Equivalent &h1 (Memory.Heap.block (&s 0%n0) [&m]%list_plus).
+      lemma x' : Map.Avl.Equivalent &h1 (Memory.Heap.block (&s 0%n0) [&m]%list_plus).
       {
         leibniz &g0 in |- *.
         ipso &x.
@@ -570,7 +570,7 @@ Proof.
       match &y1 with | y2 y3 end.
       match &y3 with | y4 y5 end.
       match &y5 with | y6 y7 end.
-      lemma x' : Map.Sorted.Equivalent &h1 (Memory.Heap.block &a [&n]%list_plus).
+      lemma x' : Map.Avl.Equivalent &h1 (Memory.Heap.block &a [&n]%list_plus).
       {
         leibniz <- &y0, <- &y6 in |- *.
         ipso &x.
@@ -639,7 +639,7 @@ Proof.
       match &k2 with | j k3 end.
       match &k3 with | e k4 end.
       match &k4 with | x y end.
-      lemma x' : Map.Sorted.Equivalent &h1 (Memory.Heap.block (&s 1%n0) [&n]%list_plus).
+      lemma x' : Map.Avl.Equivalent &h1 (Memory.Heap.block (&s 1%n0) [&n]%list_plus).
       {
         leibniz &g2 in |- *.
         ipso &x.
@@ -668,7 +668,7 @@ Proof.
       match &y1 with | y2 y3 end.
       match &y3 with | y4 y5 end.
       match &y5 with | y6 y7 end.
-      lemma x' : Map.Sorted.Equivalent &h1 (Memory.Heap.block &b [&m]%list_plus).
+      lemma x' : Map.Avl.Equivalent &h1 (Memory.Heap.block &b [&m]%list_plus).
       {
         leibniz <- &y2, <- &y4 in |- *.
         ipso &x.
@@ -696,7 +696,7 @@ Qed.
 Example language_all_delivers_imp_pointer_assertion_linked_list
   : Imp.Pointer.Assertion.LinkedList []%list (Imp.Arithmetic.Number 0%z)
       (fun (n : Nat0) . 0%z) Memory.Heap.empty
-  := (Identity.reflexivity _) \conj (Map.Sorted.Law.equivalence.reflexivity _).
+  := (Identity.reflexivity _) \conj (Map.Avl.Law.equivalence.reflexivity _).
 
 Example language_all_delivers_imp_pointer_assertion_linkage_termination
   : forall (vs : List Integer) (e : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap),
@@ -729,7 +729,7 @@ Example language_all_delivers_imp_pointer_assertion_linkage_invariance
 Example language_all_delivers_imp_pointer_assertion_linkage_congruence
   : forall (vs : List Integer) (e : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap)
       (h' : Memory.Heap),
-      Map.Sorted.Equivalent h h'
+      Map.Avl.Equivalent h h'
       -> Imp.Pointer.Assertion.LinkedList vs e s h
       -> Imp.Pointer.Assertion.LinkedList vs e s h'
   := Imp.Pointer.Assertion.Law.linkage.congruence.

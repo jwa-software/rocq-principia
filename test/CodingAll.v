@@ -453,7 +453,7 @@ Example coding_all_delivers_json_member_absence
 Example coding_all_delivers_json_member_projection
   : forall (name : Utf8.String) (l : List (Utf8.String \Product Json)),
       Json.member name (Json.Object l)
-      = Map.Sorted.find name (Map.Sorted.convert.from.list l)
+      = Map.Avl.find name (Map.Avl.convert.from.list l)
   := Json.Law.member.projection.
 
 Example coding_all_delivers_json_member_retrieval

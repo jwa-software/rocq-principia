@@ -2198,6 +2198,31 @@ Proof.
   - ipso (@quantification.all.backward.specification A P l).
 Qed.
 
+(* [test.all p] decides that every element passes [p]. *)
+(* List.Law.quantification.all.reflection *)
+Theorem reflection
+  : forall {A : Type} (p : A -> Bool) (l : List A),
+      test.all p l = true <-> All (fun (a : A) . p a = true) l.
+Proof.
+  intros A p l.
+  match &l with | | a l' by IH end per List.induction.
+  - simpl in |- *.
+    divide et impera.
+    + intro t.
+      ipso I.
+    + intro t.
+      quod idem est.
+  - simpl in |- *.
+    let proof c := Bool.Law.AND.truth.specification (&p &a) (test.all &p &l').
+    divide et impera.
+    + intro t.
+      match (modus aequans &c, &t) with | pa rest end.
+      ipso (&pa \conj (modus aequans &IH, &rest)).
+    + intro w.
+      match &w with | pa rest end.
+      ipso (modus aequans &c, (&pa \conj (modus aequans &IH, &rest))).
+Qed.
+
 (* List.Law.quantification.all.monotonicity *)
 Lemma monotonicity
   : forall {A : Type} {P : A -> Prop} {Q : A -> Prop} {l : List A},
@@ -2386,6 +2411,32 @@ Proof.
   simpl in |- *.
   leibniz IH in |- *.
   quod idem est.
+Qed.
+
+(* List.Law.quantification.any.reflection *)
+Theorem reflection
+  : forall {A : Type} (p : A -> Bool) (l : List A),
+      test.any p l = true <-> Any (fun (a : A) . p a = true) l.
+Proof.
+  intros A p l.
+  match &l with | | a l' by IH end per List.induction.
+  - simpl in |- *.
+    divide et impera.
+    + intro t.
+      ex &t quodlibet.
+    + intro f.
+      ex &f quodlibet.
+  - simpl in |- *.
+    let proof c := Bool.Law.OR.truth.specification (&p &a) (test.any &p &l').
+    divide et impera.
+    + intro t.
+      match (modus aequans &c, &t) with | pa | rest end.
+      * disj &pa, _.
+      * disj _, (modus aequans &IH, &rest).
+    + intro w.
+      match &w with | pa | rest end.
+      * ipso (modus aequans &c, (&pa \disj _)).
+      * ipso (modus aequans &c, (_ \disj (modus aequans &IH, &rest))).
 Qed.
 
 End any. (* List.Law.quantification.any *)

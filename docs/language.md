@@ -15,10 +15,10 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 |:---|:---|:---|
 | `Language/Imp.v` | `Imp`: the small imperative language of the textbooks, its state, its big-step and small-step semantics, shown to agree, and Hoare logic, shown sound and complete, with a verification condition generator | [Imp](languages/imp.md) |
 | `Language/Imp/Pointer.v` | `Imp.Pointer`: Imp with a heap, the commands that read, write, allocate and free its cells, the runs of a program, which may fault, and separation logic with the frame rule, shown sound | [Imp with pointers](languages/pointer.md) |
-| `Language/Memory.v` | `Memory.Heap`: the heap of a program, finitely many cells over `Map.Sorted` | [Imp with pointers](languages/pointer.md) |
+| `Language/Memory.v` | `Memory.Heap`: the heap of a program, finitely many cells over `Map.Avl` | [Imp with pointers](languages/pointer.md) |
 | `Language/Binding.v` | `Binding.De.Bruijn`: the variables as numbers, and the functions on those numbers that no one language owns | [The lambda calculus](languages/lambda.md) |
 | `Language/Lambda.v` | `Lambda`: the terms of the lambda calculus without types, their renaming and their substitution, how they compute, the Church-Rosser theorem, and the simple types with preservation, progress and strong normalization | [The lambda calculus](languages/lambda.md) |
 
 ---
 
-*Last revision: 2026-12-07*
+*Last revision: 2026-12-10*

@@ -253,8 +253,8 @@ Definition neutrality_of_strings
 | `Support.indicator zero one x` | `one` where `x` is not `zero`, and `zero` where it is: `Support.indicator 0 1 7` is `1` |
 | `Support.complement.indicator zero one x` | The other way round |
 
-The laws stand in `theories/Types/Derived/Support.v`. A map whose values lie in a semiring is read through `Map.Sorted.Annotated`, in [Collections](collections.md).
+The laws stand in `theories/Types/Derived/Support.v`. A map whose values lie in a semiring is read through `Map.Avl.Annotated`, in [Collections](collections.md).
 
 ---
 
-*Last revision: 2026-12-09*
+*Last revision: 2026-12-10*

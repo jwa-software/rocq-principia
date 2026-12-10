@@ -40,7 +40,7 @@ Extract Inductive Principia.Types.Collection.List.List => "list"   [ "[]" "(::)"
 
 (* Every module of [Types] and [Coding] that computes, and [Tropical] of
  * [Algebra], into one file [Principia.ml]: the proofs are erased, so
- * [Menge.Ordered] becomes the [Tree.Binary] of its canonical tree and [Map.Sorted] the
+ * [Menge.Ordered] becomes the [Tree.Binary] of its canonical tree and [Map.Avl] the
  * [Tree.Avl] it holds.
  *)
 Extraction "Principia.ml"
@@ -103,8 +103,8 @@ Extraction "Principia.ml"
   Principia.Types.Collection.Tree.Heap.Tree
   Principia.Types.Collection.Menge.Menge
   Principia.Types.Collection.Menge.Ordered.Menge
-  Principia.Types.Collection.Map.Sorted.Map
-  Principia.Types.Collection.Map.Sorted.Annotated.Map
+  Principia.Types.Collection.Map.Avl.Map
+  Principia.Types.Collection.Map.Avl.Annotated.Map
   Principia.Coding.Text.Ascii.Ascii
   Principia.Coding.Text.Utf8.Utf8
   Principia.Coding.Serialization.Json.Json.

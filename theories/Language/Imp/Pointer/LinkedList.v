@@ -9,7 +9,7 @@ From Principia Require Import Language.Memory.
 From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Collection.List.
 From Principia Require Import Types.Collection.List.Plus.
-From Principia Require Import Types.Collection.Map.
+From Principia Require Import Types.Collection.Map.Avl.
 From Principia Require Import Types.Former.Assignment.
 From Principia Require Import Types.Number.Integer.
 From Principia Require Import Types.Number.Nat0.
@@ -137,17 +137,17 @@ Qed.
 Theorem congruence
   : forall (vs : List Integer) (e : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap)
       (h' : Memory.Heap),
-      Map.Sorted.Equivalent h h'
+      Map.Avl.Equivalent h h'
       -> Imp.Pointer.Assertion.LinkedList vs e s h
       -> Imp.Pointer.Assertion.LinkedList vs e s h'.
 Proof.
   intros vs e s h h' q l.
-  let proof q' := Map.Sorted.Law.equivalence.symmetry &h &h' &q.
+  let proof q' := Map.Avl.Law.equivalence.symmetry &h &h' &q.
   match &vs with | Nil | Cons v vs' end;
     simpl Imp.Pointer.Assertion.LinkedList in &l |- *.
   - match &l with | z m end.
     simpl Imp.Pointer.Assertion.Empty in &m |- *.
-    let proof facto := &z \conj (Map.Sorted.Law.equivalence.transitivity _ _ _ &q' &m).
+    let proof facto := &z \conj (Map.Avl.Law.equivalence.transitivity _ _ _ &q' &m).
     ipso facto.
   - match &l with | n k end.
     match &k with | j b end.
@@ -156,7 +156,7 @@ Proof.
     match &b1 with | h2 b2 end.
     match &b2 with | d b3 end.
     match &b3 with | f b4 end.
-    let proof f' := Map.Sorted.Law.equivalence.transitivity _ _ _ &q' &f.
+    let proof f' := Map.Avl.Law.equivalence.transitivity _ _ _ &q' &f.
     divide et impera.
     + ipso &n.
     + exists &j.
@@ -348,11 +348,11 @@ Proof.
       ipso (_ \disj (Identity.reflexivity _)).
     }
     let proof e
-      := Map.Sorted.Law.equivalence.symmetry _ _
-          (Map.Sorted.Law.equivalence.transitivity _ _ _
+      := Map.Avl.Law.equivalence.symmetry _ _
+          (Map.Avl.Law.equivalence.transitivity _ _ _
             (Memory.Heap.Law.union.commutativity &h Memory.Heap.empty &d)
             (Memory.Heap.Law.union.left.identity Memory.Heap.empty &h
-              (Map.Sorted.Law.equivalence.reflexivity _))).
+              (Map.Avl.Law.equivalence.reflexivity _))).
     let proof si
       : Imp.Arithmetic.evaluate (Imp.Arithmetic.Location &i) &s
         = Imp.Arithmetic.evaluate (Imp.Arithmetic.Location &i)
@@ -369,7 +369,7 @@ Proof.
       := &d \conj
           (&e \conj
             (&l' \conj
-              (&sj \conj (Map.Sorted.Law.equivalence.reflexivity Memory.Heap.empty)))).
+              (&sj \conj (Map.Avl.Law.equivalence.reflexivity Memory.Heap.empty)))).
     ipso facto.
 Qed.
 
@@ -414,8 +414,8 @@ Proof.
   match &t with | u m end.
   leibniz &u in &r.
   let proof q
-    := Map.Sorted.Law.equivalence.symmetry _ _
-        (Map.Sorted.Law.equivalence.transitivity _ _ _
+    := Map.Avl.Law.equivalence.symmetry _ _
+        (Map.Avl.Law.equivalence.transitivity _ _ _
           &e (Memory.Heap.Law.union.left.identity &h1 &h2 &m)).
   leibniz &r in |- *.
   ipso (Imp.Pointer.Assertion.Law.linkage.congruence &ws _ &s &h2 &h &q &c).
@@ -722,7 +722,7 @@ Proof.
       {
         exists &n.
         lemma b''
-          : Map.Sorted.Equivalent &h1
+          : Map.Avl.Equivalent &h1
               (Memory.Heap.block (Imp.Arithmetic.evaluate &e1 &s) [&n]%list_plus).
         {
           leibniz &q in |- *.
@@ -756,7 +756,7 @@ Proof.
         : Imp.Arithmetic.evaluate &e1 &s = (&p + 1)%z
         := congru (fun (y : Integer) . (y + 1)%z), &si.
       lemma x'
-        : Map.Sorted.Equivalent &h1
+        : Map.Avl.Equivalent &h1
             (Memory.Heap.block (Imp.Arithmetic.evaluate &e1 &s) [&s &j]%list_plus).
       {
         ipso &x.
@@ -884,7 +884,7 @@ Proof.
             {
               intros m' y'.
               lemma y''
-                : Map.Sorted.Equivalent &m'
+                : Map.Avl.Equivalent &m'
                     (Memory.Heap.block
                       (Imp.Arithmetic.evaluate (Imp.Arithmetic.Location &j)
                         &s2)
@@ -905,7 +905,7 @@ Proof.
             {
               intros m' y'.
               lemma y''
-                : Map.Sorted.Equivalent &m'
+                : Map.Avl.Equivalent &m'
                     (Memory.Heap.block
                       (Imp.Arithmetic.evaluate
                         &e2
