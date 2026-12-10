@@ -3539,3 +3539,16 @@ Example coding_machine_all_delivers_f64_comparison_numeric_infinity_negative
       -> x = F64.infinity.negative
         \/ F64.numeric.compare F64.infinity.negative x = Some Comparison.Less
   := F64.Law.comparison.numeric.infinity.negative.
+
+Example coding_machine_all_computes_byte_and
+  : (0xF0 \and 0x3C)%byte = 0x30%byte
+  := Identity.reflexivity _.
+
+Example coding_machine_all_computes_w64_and
+  : (0x00000000FFFFFFFF \and 0x0F0F0F0F0F0F0F0F)%w64 = 0x000000000F0F0F0F%w64
+  := Identity.reflexivity _.
+
+Example coding_machine_all_computes_w128_and
+  : (0x0000000000000000FFFFFFFFFFFFFFFF \and 0x0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F)%w128
+    = 0x00000000000000000F0F0F0F0F0F0F0F%w128
+  := Identity.reflexivity _.

@@ -5,6 +5,7 @@
 (* [Relation.Lattice] names the class and its notation, which the umbrella does
  * not export; the [Bool] instance under guard comes from the umbrella.
  *)
+From Principia Require Import Algebra.Commutative.
 From Principia Require Import Relation.Lattice.
 From Principia Require Import Types.Base.All.
 From Principia Require Import Types.Typeclass.And.
@@ -422,3 +423,21 @@ Example types_base_all_delivers_unit
 Example types_base_all_delivers_empty
   : forall (A : Type), Empty -> A
   := fun (A : Type) . Empty.elimination A.
+
+Example types_base_all_computes_kleene3_and_by_the_strong_logic
+  : Kleene3.unknown \and Kleene3.false = Kleene3.false
+  := Identity.reflexivity _.
+
+Example types_base_all_computes_kleene3_weak_and_by_its_scope
+  : (Kleene3.unknown \and Kleene3.false)%k3_weak = Kleene3.unknown
+  := Identity.reflexivity _.
+
+Example types_base_all_delivers_commutativity_of_every_and
+  : forall (A : Type) (I : And A) (C : Commutative (A := A) (\and)) (a : A) (b : A),
+      a \and b = b \and a
+  := fun (A : Type) (I : And A) (C : Commutative (A := A) (\and)) (a : A) (b : A) .
+       Commutative.commutativity a b.
+
+Example types_base_all_delivers_commutativity_of_kleene3_and
+  : forall (a : Kleene3) (b : Kleene3), a \and b = b \and a
+  := fun (a : Kleene3) (b : Kleene3) . Commutative.commutativity a b.

@@ -2425,3 +2425,7 @@ Example types_number_all_delivers_nat0_fast_bitwise_and_folding
       -> (n %. d
           = ((n \and Nat0.Fast.Positive d) + Nat0.Fast.shift.right n (Nat0.Fast.Positive k)) %. d)%nat0_fast
   := Nat0.Fast.Law.bitwise.and.folding.
+
+Example types_number_all_computes_nat0_fast_and
+  : (110 \and 11)%nat0_fast = 10%nat0_fast
+  := Identity.reflexivity _.
