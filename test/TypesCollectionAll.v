@@ -5383,3 +5383,18 @@ Example types_collection_all_delivers_map_keys_menge_union
       Menge.Equivalent (Map.keys.menge (Map.union Nat0.add m1 m2))
         (Menge.union (Map.keys.menge m1) (Map.keys.menge m2))
   := Map.Law.keys.menge.union Nat0.add.
+
+(* A map written in place; of two pairs at one key the later stands. *)
+Example types_collection_all_computes_map_notations
+  : Map.find 1%n0
+      ({ 1%n0 \mapsto 10%n0, 2%n0 \mapsto 20%n0, 1%n0 \mapsto 30%n0 }%map : Map Nat0 Nat0)
+    = Some 30%n0
+    /\ Map.Avl.convert.into.list ({ 2%n0 \mapsto true, 1%n0 \mapsto false }%map_avl : Map.Avl Nat0 Bool)
+        = ((1%n0 \product false) :: (2%n0 \product true) :: [])%list
+    /\ (({ 2%n0 \mapsto 20%n0, 1%n0 \mapsto 10%n0 }%map_ordered : Map.Ordered Nat0 Nat0)
+        == Map.Ordered.insert (1%n0 \product 10%n0)
+             (Map.Ordered.insert (2%n0 \product 20%n0) Map.Ordered.empty))
+        = true
+    /\ Map.size ({}%map : Map Nat0 Nat0) = 0%nat0_fast_decimal
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _)
+       \conj (Identity.reflexivity _).

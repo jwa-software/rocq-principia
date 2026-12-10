@@ -1447,6 +1447,10 @@ Definition empty
   := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type} .
   @Map.Avl.introduction K E lt O V Tree.Avl.Leaf I.
 
+(* The empty map. *)
+Notation "{}" := Map.Avl.empty
+  : principia_map_avl_scope.
+
 (* [m] with the pair [p], which replaces any value at its key. *)
 (* Map.Avl.insert *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
@@ -1519,6 +1523,15 @@ Definition list
 End from. (* Map.Avl.convert.from *)
 
 End convert. (* Map.Avl.convert *)
+
+(* A key and its value, written as a pair of the map. *)
+Notation "k \mapsto v" := (k \product v)
+  : principia_map_avl_scope.
+
+(* The map of the pairs written; of two pairs at one key the later stands. *)
+Notation "{ x , .. , y }" :=
+  (Map.Avl.convert.from.list (List.Cons x .. (List.Cons y List.Nil) ..))
+  : principia_map_avl_scope.
 
 (* The value at [k], if [m] holds one. *)
 (* Map.Avl.find *)
@@ -4244,6 +4257,8 @@ End Avl. (* Map.Avl *)
 Abbreviation Avl := Avl.T.
 
 End Map. (* Map *)
+
+Export (notations) Map.Avl.
 
 Existing Instance Map.Avl.Map_Avl_iterable.
 

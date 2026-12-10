@@ -11,6 +11,7 @@ Back to [Collections](../../collections.md).
 
 - **The problem.** A list of pairs is the first table that comes to mind, and it fails twice: it can hold a key twice, so that "the value at `k`" has no single answer, and it is searched from its head, one pair at a time.
 - **What a map promises.** No key occurs twice, so `find k m` answers `Some` of the one value at `k`, or `None`. A pair put in by `insert` at a key the map already holds replaces the pair there; `extend` puts a pair in only where its key is absent and leaves a value that is there.
+- **Writing a map.** `{ 1 \mapsto true, 2 \mapsto false }` writes a map in place and `{}` the empty one; of two pairs at one key the later stands. Each map has its own scope: `%map`, `%map_avl` and `%map_ordered`. `k \mapsto v` is the pair `k \product v`, and can be passed to `insert` too.
 - **What a map costs.** Each map below stores its pairs in a structure of its own, and the structure decides what is fast and what `==` means. The table at the end of this page sets them side by side.
 
 ```
@@ -18,8 +19,7 @@ From Principia Require Import Coding.All.
 
 Local Open Scope principia_nat0_scope.
 
-Definition m : Map.Avl Nat0 Bool :=
-  Map.Avl.insert (2 \product false) (Map.Avl.insert (1 \product true) Map.Avl.empty).
+Definition m : Map.Avl Nat0 Bool := { 2 \mapsto false, 1 \mapsto true }%map_avl.
 Compute Map.Avl.find 2 m.                                 (* Some false *)
 Compute Map.Avl.find 4 m.                                 (* None *)
 Compute Map.Avl.floor 4 m.                                (* Some (2 \product false) *)
@@ -110,6 +110,7 @@ With `n` and `m` the numbers of keys of the maps involved:
 | | `Map K V` | `Map.Avl K V` | `Map.Ordered K V` |
 |:---|:---|:---|:---|
 | Keys need | `Setoid.Decidable R` | `Ordered` | `Ordered` |
+| Written | `{ k \mapsto v, .. }%map` | `{ k \mapsto v, .. }%map_avl` | `{ k \mapsto v, .. }%map_ordered` |
 | Values need | nothing; `Comparable` for `==` | nothing; `Comparable` for `==` | `Ordered` |
 | Inside | a list of pairs | an AVL tree of pairs | the canonical tree of the pairs |
 | One mapping, one value | no: the list follows the order of the insertions | no: the shape follows the order of the insertions | yes: the shape follows the number of pairs |

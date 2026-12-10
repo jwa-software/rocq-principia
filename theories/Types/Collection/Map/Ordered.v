@@ -1402,6 +1402,10 @@ Definition empty
   @Map.Ordered.introduction K E lt O V EV ltV OV
     (Tree.Canonical.introduction Tree.Binary.Leaf I) I.
 
+(* The empty map. *)
+Notation "{}" := Map.Ordered.empty
+  : principia_map_ordered_scope.
+
 (* The value at [k], or [None] when [m] does not hold [k]. *)
 (* Map.Ordered.find *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
@@ -1521,6 +1525,15 @@ Definition list
 End from. (* Map.Ordered.convert.from *)
 
 End convert. (* Map.Ordered.convert *)
+
+(* A key and its value, written as a pair of the map. *)
+Notation "k \mapsto v" := (k \product v)
+  : principia_map_ordered_scope.
+
+(* The map of the pairs written; of two pairs at one key the later stands. *)
+Notation "{ x , .. , y }" :=
+  (Map.Ordered.convert.from.list (List.Cons x .. (List.Cons y List.Nil) ..))
+  : principia_map_ordered_scope.
 
 (* The keys of both maps; at a key of both, [f] merges the value in [m1] with the value in
  * [m2], and a key of one map keeps its value.
@@ -4766,6 +4779,8 @@ End Ordered. (* Map.Ordered *)
 Abbreviation Ordered := Ordered.T.
 
 End Map. (* Map *)
+
+Export (notations) Map.Ordered.
 
 Existing Instance Map.Ordered.Map_Ordered_iterable.
 

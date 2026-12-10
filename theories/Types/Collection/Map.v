@@ -398,6 +398,10 @@ Definition empty
   := fun {K : Type} {R : K -> K -> Prop} {D : Setoid.Decidable R} {V : Type} .
   @Map.introduction K R D V [] I.
 
+(* The empty map. *)
+Notation "{}" := Map.empty
+  : principia_map_scope.
+
 (* The value at the key of [m] related to [k], or [None] for a key the map does not hold. *)
 (* Map.find *)
 (* [forall {K : Type} {R : K -> K -> Prop},
@@ -489,6 +493,15 @@ Definition list
 End from. (* Map.convert.from *)
 
 End convert. (* Map.convert *)
+
+(* A key and its value, written as a pair of the map. *)
+Notation "k \mapsto v" := (k \product v)
+  : principia_map_scope.
+
+(* The map of the pairs written; of two pairs at one key the later stands. *)
+Notation "{ x , .. , y }" :=
+  (Map.convert.from.list (List.Cons x .. (List.Cons y List.Nil) ..))
+  : principia_map_scope.
 
 (* The pairs whose key and value pass [p]. *)
 (* Map.filter *)
@@ -2436,6 +2449,8 @@ End Law2. (* Map.Law *)
 Module Law := Law1 <+ Law2. (* Map.Law *)
 
 End Map. (* Map *)
+
+Export (notations) Map.
 
 Abbreviation Map := Map.T.
 

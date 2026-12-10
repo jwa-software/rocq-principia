@@ -31,8 +31,7 @@ Compute Menge.Ordered.convert.into.list (s ++ { 5, 4 }).     (* 1 :: 2 :: 3 :: 4
 Compute Menge.Ordered.test.member 3 s.                       (* true *)
 Compute Menge.Ordered.floor 4 s.                             (* Some 3 *)
 
-Definition m : Map.Avl Nat0 Bool :=
-  Map.Avl.insert (2 \product false) (Map.Avl.insert (1 \product true) Map.Avl.empty).
+Definition m : Map.Avl Nat0 Bool := { 2 \mapsto false, 1 \mapsto true }%map_avl.
 Compute Map.Avl.find 2 m.                                 (* Some false *)
 Compute Map.Avl.find 4 m.                                 (* None *)
 Compute Map.Avl.floor 4 m.                                (* Some (2 \product false) *)
@@ -146,7 +145,7 @@ Compute Multiset.Sorted.count 1 b.                           (* 10%nat0_fast, tw
 ## Maps
 
 - **The problem.** A table gives a value for a key: the age of a person, the successors of a vertex. A list of pairs can hold a key twice and is searched from its head.
-- **The maps.** `Map.Avl K V` holds the pairs in an AVL tree, with no key twice, and `Map.Avl.Annotated` reads a map whose values lie in a semiring as a function on every key. `Map.Ordered K V` holds them in the canonical tree of its pairs, so that one mapping is one value and the map is ordered itself.
+- **The maps.** `Map K V` holds the pairs in a list, for keys that can only be told equal or not. `Map.Avl K V` holds the pairs in an AVL tree, with no key twice, and `Map.Avl.Annotated` reads a map whose values lie in a semiring as a function on every key. `Map.Ordered K V` holds them in the canonical tree of its pairs, so that one mapping is one value and the map is ordered itself.
 - **Where they are explained.** [Maps](types/collection/map.md) describes each map, what its operations cost and what its `==` means, and sets them side by side in one table.
 
 ---
