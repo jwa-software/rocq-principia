@@ -156,6 +156,42 @@ Fixpoint intersect {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Orde
         m
   end.
 
+(* [r] put on a stack of runs as a carry onto a binary number: a slot holds a run of a
+ * power of two pairs or nothing, and two runs of one slot merge into the next, the later
+ * value standing at a key of both. Every pair takes part in a logarithmic number of
+ * merges, so pushing [n] pairs costs O(n log n).
+ *)
+(* Map.Ordered.list.push *)
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *    Ordered lt -> forall {V : Type},
+ *    List (K \Product V) -> List (Option (List (K \Product V)))
+ *    -> List (Option (List (K \Product V)))]
+ *)
+Fixpoint push {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+  (r : List (K \Product V)) (s : List (Option (List (K \Product V))))
+  : List (Option (List (K \Product V))) :=
+  match s with
+  | []             => Some r :: []
+  | None :: s'     => Some r :: s'
+  | Some q :: s'   => None :: push (merge (fun (_ : V) (b : V) . b) q r) s'
+  end.
+
+(* The runs of a stack merged into one, a later run standing over an earlier one at a key
+ * of both; the head of the stack holds the latest run.
+ *)
+(* Map.Ordered.list.flush *)
+(* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
+ *    Ordered lt -> forall {V : Type},
+ *    List (Option (List (K \Product V))) -> List (K \Product V)]
+ *)
+Fixpoint flush {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+  (s : List (Option (List (K \Product V)))) : List (K \Product V) :=
+  match s with
+  | []           => []
+  | None :: s'   => flush s'
+  | Some r :: s' => merge (fun (_ : V) (b : V) . b) (flush s') r
+  end.
+
 (* The value at [k] in [l], walked no further than the place of [k]. *)
 (* Map.Ordered.list.find *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
@@ -939,6 +975,143 @@ Qed.
 
 End mapping. (* Map.Ordered.Law.list.mapping *)
 
+Module stacking. (* Map.Ordered.Law.list.stacking *)
+
+(* Map.Ordered.Law.list.stacking.order *)
+Theorem order
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+      (r : List (K \Product V)) (s : List (Option (List (K \Product V)))),
+      List.Sorted (fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \less_than (\pi_1 b)) r
+      -> List.All
+          (fun (o : Option (List (K \Product V))) .
+            match o with
+            | None   => Verum
+            | Some q =>
+                List.Sorted
+                  (fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \less_than (\pi_1 b)) q
+            end)
+          s
+      -> List.All
+          (fun (o : Option (List (K \Product V))) .
+            match o with
+            | None   => Verum
+            | Some q =>
+                List.Sorted
+                  (fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \less_than (\pi_1 b)) q
+            end)
+          (push r s).
+Proof.
+  intros K E lt O V r s.
+  extro &r.
+  match &s with | | o s' by IH end per List.induction.
+  - intros r kr a.
+    ipso (&kr \conj I).
+  - intros r kr a.
+    simpl in &a.
+    match &a with | po as' end.
+    match &o with | | q end.
+    + ipso (&kr \conj &as').
+    + ipso (I \conj (&IH (merge (fun (_ : &V) (b : &V) . b) &q &r)
+                      (merging.order _ &q &r &po &kr) &as')).
+Qed.
+
+(* Map.Ordered.Law.list.stacking.flattening *)
+Theorem flattening
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+      (s : List (Option (List (K \Product V)))),
+      List.All
+        (fun (o : Option (List (K \Product V))) .
+          match o with
+          | None   => Verum
+          | Some q =>
+              List.Sorted
+                (fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \less_than (\pi_1 b)) q
+          end)
+        s
+      -> List.Sorted
+          (fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \less_than (\pi_1 b))
+          (flush s).
+Proof.
+  intros K E lt O V s.
+  match &s with | | o s' by IH end per List.induction.
+  - intro a.
+    ipso I.
+  - intro a.
+    simpl in &a.
+    match &a with | po as' end.
+    match &o with | | q end.
+    + ipso (&IH &as').
+    + ipso (merging.order _ _ &q (&IH &as') &po).
+Qed.
+
+(* Map.Ordered.Law.list.stacking.iteration *)
+Theorem iteration
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+      (l : List (K \Product V)) (s : List (Option (List (K \Product V)))),
+      List.All
+        (fun (o : Option (List (K \Product V))) .
+          match o with
+          | None   => Verum
+          | Some q =>
+              List.Sorted
+                (fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \less_than (\pi_1 b)) q
+          end)
+        s
+      -> List.All
+          (fun (o : Option (List (K \Product V))) .
+            match o with
+            | None   => Verum
+            | Some q =>
+                List.Sorted
+                  (fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \less_than (\pi_1 b)) q
+            end)
+          (List.fold.left
+            (fun (t : List (Option (List (K \Product V)))) (p : K \Product V) . push (p :: []) t)
+            s l).
+Proof.
+  intros K E lt O V l.
+  match &l with | | p l' by IH end per List.induction.
+  - intros s a.
+    ipso &a.
+  - intros s a.
+    ipso (&IH (push (&p :: []) &s) (order (&p :: []) &s (I \conj I) &a)).
+Qed.
+
+(* A run pushed onto a stack stands over the earlier runs at a key of both. *)
+(* Map.Ordered.Law.list.stacking.retrieval *)
+Theorem retrieval
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+      (k : K) (r : List (K \Product V)) (s : List (Option (List (K \Product V)))),
+      find k (flush (push r s))
+      = Option.adjoin (fun (_ : V) (b : V) . b) (find k (flush s)) (find k r).
+Proof.
+  intros K E lt O V k r s.
+  lemma assoc
+    : forall (a : Option &V) (b : Option &V) (c : Option &V),
+        Option.adjoin (fun (_ : &V) (y : &V) . y) (Option.adjoin (fun (_ : &V) (y : &V) . y) a b) c
+        = Option.adjoin (fun (_ : &V) (y : &V) . y) a (Option.adjoin (fun (_ : &V) (y : &V) . y) b c).
+  {
+    intros a b c.
+    match &a with | | x end; match &b with | | y end; match &c with | | z end; quod idem est.
+  }
+  extro &r.
+  match &s with | | o s' by IH end per List.induction.
+  - intro r.
+    quod idem est.
+  - intro r.
+    match &o with | | q end.
+    + ipso (merging.retrieval (fun (_ : &V) (b : &V) . b) &k (flush &s') &r).
+    + let proof ih := &IH (merge (fun (_ : &V) (b : &V) . b) &q &r).
+      let proof m1 := merging.retrieval (fun (_ : &V) (b : &V) . b) &k &q &r.
+      let proof m2 := merging.retrieval (fun (_ : &V) (b : &V) . b) &k (flush &s') &q.
+      leibniz &m1 in &ih.
+      leibniz <- (&assoc (find &k (flush &s')) (find &k &q) (find &k &r)) in &ih.
+      leibniz <- &m2 in &ih.
+      ipso &ih.
+Qed.
+
+End stacking. (* Map.Ordered.Law.list.stacking *)
+
 (* Two lists of increasing keys that find the same value, or none, at every key are one list. *)
 (* Map.Ordered.Law.list.extensionality *)
 Theorem extensionality
@@ -1328,8 +1501,9 @@ End into. (* Map.Ordered.convert.into *)
 
 Module from. (* Map.Ordered.convert.from *)
 
-(* The pairs of [l] inserted from the left, so that of two pairs with one key the later one
- * stands.
+(* The pairs of [l] pushed from the left onto a stack of runs and the runs merged, so that
+ * of two pairs with one key the later one stands; the canonical tree is built once, at the
+ * end.
  *)
 (* Map.Ordered.convert.from.list *)
 (* [forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop},
@@ -1340,7 +1514,13 @@ Definition list
   := fun {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
       (l : List (K \Product V)) .
-  List.fold.left (fun (m : T K V) (p : K \Product V) . insert p m) empty l.
+  build
+    (Map.Ordered.list.flush
+      (List.fold.left
+        (fun (s : List (Option (List (K \Product V)))) (p : K \Product V) .
+          Map.Ordered.list.push (p :: []) s)
+        [] l))
+    (Law1.list.stacking.flattening _ (Law1.list.stacking.iteration l [] I)).
 
 End from. (* Map.Ordered.convert.from *)
 
@@ -1803,7 +1983,11 @@ Proof.
       * ipso &rest.
 Qed.
 
-Module conversion. (* Map.Ordered.Law.conversion *)
+(* The laws of the conversions stand in two modules joined below as [conversion]: the
+ * first holds what the laws of the operations use, the second the laws of
+ * [convert.from.list], which use the laws of [insert].
+ *)
+Module conversion1. (* Map.Ordered.Law.conversion *)
 
 (* Map.Ordered.Law.conversion.order *)
 Theorem order
@@ -1877,7 +2061,18 @@ Proof.
   ipso (congru (Map.Ordered.introduction &t1), (Assert.Law.uniqueness _ &q1 &q2)).
 Qed.
 
-End conversion. (* Map.Ordered.Law.conversion *)
+(* Map.Ordered.Law.conversion.size *)
+Theorem size
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
+      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+      (m : T K V),
+      \cardinality (convert.into.list m) = Map.Ordered.size m.
+Proof.
+  intros K E lt O V EV ltV OV m.
+  ipso (Tree.Binary.Law.conversion.size (Tree.Canonical.convert.into.tree (convert.into.tree &m))).
+Qed.
+
+End conversion1. (* Map.Ordered.Law.conversion *)
 
 (* Two maps that find the same value, or none, at every key are one map. *)
 (* Map.Ordered.Law.extensionality *)
@@ -1894,11 +2089,11 @@ Proof.
         = Map.Ordered.list.find k (convert.into.list &m2).
   {
     intro k.
-    ipso (trans (symm (conversion.search &k &m1)), (trans (&h &k), (conversion.search &k &m2))).
+    ipso (trans (symm (conversion1.search &k &m1)), (trans (&h &k), (conversion1.search &k &m2))).
   }
   let proof l
-    := Law1.list.extensionality _ _ (conversion.order &m1) (conversion.order &m2) &same.
-  ipso (conversion.injectivity &m1 &m2 &l).
+    := Law1.list.extensionality _ _ (conversion1.order &m1) (conversion1.order &m2) &same.
+  ipso (conversion1.injectivity &m1 &m2 &l).
 Qed.
 
 (* Map.Ordered.Law.emptiness *)
@@ -1938,6 +2133,110 @@ Qed.
 
 End membership. (* Map.Ordered.Law.membership *)
 
+(* The length of the list of a map is its size. *)
+(* Map.Ordered.Law.counted *)
+Local Lemma counted
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
+      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+      (m : T K V),
+      List.length (convert.into.list m) = size m.
+Proof.
+  intros K E lt O V EV ltV OV m.
+  ipso (Tree.Binary.Law.conversion.size (Tree.Canonical.convert.into.tree (convert.into.tree &m))).
+Qed.
+
+(* Map.Ordered.Law.lengthened *)
+Local Lemma lengthened
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+      (k : K) (v : V) (l : List (K \Product V)),
+      Map.Ordered.list.find k l = None
+      -> List.length (Map.Ordered.list.insert (k \product v) l) = (++ (List.length l))%nat0_fast.
+Proof.
+  intros K E lt O V k v l.
+  match &l with | | q l' by IH end per List.induction.
+  - intro h.
+    quod idem est.
+  - simpl in |- *.
+    match (&k <=> (\pi_1 &q)) with | Less | Equal | Greater end |- c.
+    + intro h.
+      quod idem est.
+    + intro h.
+      ex &h quodlibet.
+    + intro h.
+      simpl in |- *.
+      leibniz (&IH &h) in |- *.
+      quod idem est.
+Qed.
+
+(* Map.Ordered.Law.kept *)
+Local Lemma kept
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+      (k : K) (v : V) (w : V) (l : List (K \Product V)),
+      Map.Ordered.list.find k l = Some w
+      -> List.length (Map.Ordered.list.insert (k \product v) l) = List.length l.
+Proof.
+  intros K E lt O V k v w l.
+  match &l with | | q l' by IH end per List.induction.
+  - intro h.
+    ex &h quodlibet.
+  - simpl in |- *.
+    match (&k <=> (\pi_1 &q)) with | Less | Equal | Greater end |- c.
+    + intro h.
+      ex &h quodlibet.
+    + intro h.
+      quod idem est.
+    + intro h.
+      simpl in |- *.
+      leibniz (&IH &h) in |- *.
+      quod idem est.
+Qed.
+
+(* Map.Ordered.Law.shortened *)
+Local Lemma shortened
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+      (k : K) (w : V) (l : List (K \Product V)),
+      Map.Ordered.list.find k l = Some w
+      -> (++ (List.length (Map.Ordered.list.remove k l)))%nat0_fast = List.length l.
+Proof.
+  intros K E lt O V k w l.
+  match &l with | | q l' by IH end per List.induction.
+  - intro h.
+    ex &h quodlibet.
+  - simpl in |- *.
+    match (&k <=> (\pi_1 &q)) with | Less | Equal | Greater end |- c.
+    + intro h.
+      ex &h quodlibet.
+    + intro h.
+      quod idem est.
+    + intro h.
+      simpl in |- *.
+      leibniz (&IH &h) in |- *.
+      quod idem est.
+Qed.
+
+(* Map.Ordered.Law.unshortened *)
+Local Lemma unshortened
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+      (k : K) (l : List (K \Product V)),
+      Map.Ordered.list.find k l = None
+      -> List.length (Map.Ordered.list.remove k l) = List.length l.
+Proof.
+  intros K E lt O V k l.
+  match &l with | | q l' by IH end per List.induction.
+  - intro h.
+    quod idem est.
+  - simpl in |- *.
+    match (&k <=> (\pi_1 &q)) with | Less | Equal | Greater end |- c.
+    + intro h.
+      quod idem est.
+    + intro h.
+      ex &h quodlibet.
+    + intro h.
+      simpl in |- *.
+      leibniz (&IH &h) in |- *.
+      quod idem est.
+Qed.
+
 Module insertion. (* Map.Ordered.Law.insertion *)
 
 (* Map.Ordered.Law.insertion.conversion *)
@@ -1960,7 +2259,7 @@ Theorem retrieval
       find k (insert (k \product v) m) = Some v.
 Proof.
   intros K E lt O V EV ltV OV k v m.
-  leibniz (Law2.conversion.search &k (insert (&k \product &v) &m)) in |- *.
+  leibniz (Law2.conversion1.search &k (insert (&k \product &v) &m)) in |- *.
   leibniz (conversion (&k \product &v) &m) in |- *.
   ipso (Law1.list.insertion.retrieval &k &v _).
 Qed.
@@ -1973,8 +2272,8 @@ Theorem independence
       ~ (j = k) -> find j (insert (k \product v) m) = find j m.
 Proof.
   intros K E lt O V EV ltV OV j k v m jk.
-  leibniz (Law2.conversion.search &j (insert (&k \product &v) &m)) in |- *.
-  leibniz (Law2.conversion.search &j &m) in |- *.
+  leibniz (Law2.conversion1.search &j (insert (&k \product &v) &m)) in |- *.
+  leibniz (Law2.conversion1.search &j &m) in |- *.
   leibniz (conversion (&k \product &v) &m) in |- *.
   ipso (Law1.list.insertion.independence &j &k &v _ &jk).
 Qed.
@@ -2051,6 +2350,144 @@ Proof.
   ipso (extensionality _ _ &same).
 Qed.
 
+Module size. (* Map.Ordered.Law.insertion.size *)
+
+(* Map.Ordered.Law.insertion.size.growth *)
+Theorem growth
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
+      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+      (k : K) (v : V) (m : T K V),
+      test.member k m = false -> size (insert (k \product v) m) = (++ (size m))%nat0_fast.
+Proof.
+  intros K E lt O V EV ltV OV k v m t.
+  simpl test.member in &t.
+  leibniz <- (counted (insert (&k \product &v) &m)), <- (counted &m) in |- *.
+  leibniz (conversion (&k \product &v) &m) in |- *.
+  leibniz (Law2.conversion1.search &k &m) in &t.
+  match (Map.Ordered.list.find &k (convert.into.list &m)) with | | w end |- f.
+  - ipso (lengthened &k &v _ &f).
+  - ex &t quodlibet.
+Qed.
+
+(* Map.Ordered.Law.insertion.size.invariance *)
+Theorem invariance
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
+      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+      (k : K) (v : V) (m : T K V),
+      test.member k m = true -> size (insert (k \product v) m) = size m.
+Proof.
+  intros K E lt O V EV ltV OV k v m t.
+  simpl test.member in &t.
+  leibniz <- (counted (insert (&k \product &v) &m)), <- (counted &m) in |- *.
+  leibniz (conversion (&k \product &v) &m) in |- *.
+  leibniz (Law2.conversion1.search &k &m) in &t.
+  match (Map.Ordered.list.find &k (convert.into.list &m)) with | | w end |- f.
+  - ex &t quodlibet.
+  - ipso (kept &k &v &w _ &f).
+Qed.
+
+End size. (* Map.Ordered.Law.insertion.size *)
+
+Module iteration. (* Map.Ordered.Law.insertion.iteration *)
+
+(* A list with no pair at [k] leaves [find k] as it was. *)
+(* Map.Ordered.Law.insertion.iteration.absence *)
+Theorem absence
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
+      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+      (k : K) (m0 : T K V) (l : List (K \Product V)),
+      (forall (v : V), ~ ((k \product v) \in l)%list) ->
+      find k (List.fold.left (fun (m : T K V) (p : K \Product V) . insert p m) m0 l)
+      = find k m0.
+Proof.
+  intros K E lt O V EV ltV OV k m0 l.
+  extro &m0.
+  match &l with | | q l' by IH end per List.induction.
+  - intros m0 h.
+    quod idem est.
+  - intros m0 h.
+    match &q with | introduction j w end.
+    lemma ne : ~ (&k = &j).
+    {
+      simpl (~ _) in |- *.
+      intro e.
+      lemma c : ((&k \product &w) \in ((&j \product &w) :: &l'))%list.
+      {
+        simpl in |- *.
+        leibniz &e in |- *.
+        ipso ((Identity.reflexivity (&j \product &w)) \disj _).
+      }
+      ex (&h &w &c) quodlibet.
+    }
+    lemma h' : forall (v : &V), ~ ((&k \product v) \in &l')%list.
+    {
+      intro v.
+      simpl (~ _) in |- *.
+      intro c.
+      lemma c' : ((&k \product v) \in ((&j \product &w) :: &l'))%list.
+      {
+        simpl in |- *.
+        disj _, &c.
+      }
+      ex (&h v &c') quodlibet.
+    }
+    let proof facto
+      := Identity.transitivity
+          (&IH (insert (&j \product &w) m0) &h')
+          (independence &k &j &w m0 &ne).
+    ipso facto.
+Qed.
+
+(* Of a list sorted strictly by key, the pair at [k] is the last inserted at [k], since no
+ * later pair has that key.
+ *)
+(* Map.Ordered.Law.insertion.iteration.presence *)
+Theorem presence
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
+      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+      (k : K) (v : V) (m0 : T K V) (l : List (K \Product V)),
+      List.Sorted
+        (fun (p : K \Product V) (q : K \Product V) . ((\pi_1 p) \less_than (\pi_1 q)))
+        l ->
+      ((k \product v) \in l)%list ->
+      find k (List.fold.left (fun (m : T K V) (p : K \Product V) . insert p m) m0 l)
+      = Some v.
+Proof.
+  intros K E lt O V EV ltV OV k v m0 l.
+  extro &m0.
+  match &l with | | q l' by IH end per List.induction.
+  - quod est absurdum.
+  - intros m0 s c.
+    match &q with | introduction j w end.
+    simpl in &s.
+    match &s with | below s' end.
+    simpl in &c.
+    match &c with | e | c' end.
+    + let proof kj := congru \pi_1, &e.
+      let proof vw := congru \pi_2, &e.
+      simpl in &kj, &vw.
+      leibniz &kj, &vw in |- *.
+      lemma none : forall (u : &V), ~ ((&j \product u) \in &l')%list.
+      {
+        intro u.
+        simpl (~ _) in |- *.
+        intro cu.
+        let proof b
+          : (&j \less_than &j) = true
+          := List.Law.quantification.all.forward.specification &below (&j \product u) &cu.
+        let proof r := modus aequans (Ordered.reflection &j &j), &b.
+        ex (Ordered.irreflexivity &j &r) quodlibet.
+      }
+      let proof facto
+        := Identity.transitivity
+            (absence &j (insert (&j \product &w) m0) &l' &none)
+            (retrieval &j &w m0).
+      ipso facto.
+    + ipso (&IH (insert (&j \product &w) m0) &s' &c').
+Qed.
+
+End iteration. (* Map.Ordered.Law.insertion.iteration *)
+
 End insertion. (* Map.Ordered.Law.insertion *)
 
 Module removal. (* Map.Ordered.Law.removal *)
@@ -2075,9 +2512,9 @@ Theorem absence
       find k (remove k m) = None.
 Proof.
   intros K E lt O V EV ltV OV k m.
-  leibniz (Law2.conversion.search &k (remove &k &m)) in |- *.
+  leibniz (Law2.conversion1.search &k (remove &k &m)) in |- *.
   leibniz (conversion &k &m) in |- *.
-  ipso (Law1.list.removal.absence &k _ (Law2.conversion.order &m)).
+  ipso (Law1.list.removal.absence &k _ (Law2.conversion1.order &m)).
 Qed.
 
 (* Map.Ordered.Law.removal.independence *)
@@ -2088,10 +2525,10 @@ Theorem independence
       ~ (j = k) -> find j (remove k m) = find j m.
 Proof.
   intros K E lt O V EV ltV OV j k m jk.
-  leibniz (Law2.conversion.search &j (remove &k &m)) in |- *.
-  leibniz (Law2.conversion.search &j &m) in |- *.
+  leibniz (Law2.conversion1.search &j (remove &k &m)) in |- *.
+  leibniz (Law2.conversion1.search &j &m) in |- *.
   leibniz (conversion &k &m) in |- *.
-  ipso (Law1.list.removal.independence &j &k _ (Law2.conversion.order &m) &jk).
+  ipso (Law1.list.removal.independence &j &k _ (Law2.conversion1.order &m) &jk).
 Qed.
 
 (* Map.Ordered.Law.removal.membership *)
@@ -2122,6 +2559,44 @@ Proof.
       ipso &t.
 Qed.
 
+Module size. (* Map.Ordered.Law.removal.size *)
+
+(* Map.Ordered.Law.removal.size.shrinkage *)
+Theorem shrinkage
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
+      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+      (k : K) (m : T K V),
+      test.member k m = true -> (++ (size (remove k m)))%nat0_fast = size m.
+Proof.
+  intros K E lt O V EV ltV OV k m t.
+  simpl test.member in &t.
+  leibniz <- (counted (remove &k &m)), <- (counted &m) in |- *.
+  leibniz (conversion &k &m) in |- *.
+  leibniz (Law2.conversion1.search &k &m) in &t.
+  match (Map.Ordered.list.find &k (convert.into.list &m)) with | | w end |- f.
+  - ex &t quodlibet.
+  - ipso (shortened &k &w _ &f).
+Qed.
+
+(* Map.Ordered.Law.removal.size.invariance *)
+Theorem invariance
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
+      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+      (k : K) (m : T K V),
+      test.member k m = false -> size (remove k m) = size m.
+Proof.
+  intros K E lt O V EV ltV OV k m t.
+  simpl test.member in &t.
+  leibniz <- (counted (remove &k &m)), <- (counted &m) in |- *.
+  leibniz (conversion &k &m) in |- *.
+  leibniz (Law2.conversion1.search &k &m) in &t.
+  match (Map.Ordered.list.find &k (convert.into.list &m)) with | | w end |- f.
+  - ipso (unshortened &k _ &f).
+  - ex &t quodlibet.
+Qed.
+
+End size. (* Map.Ordered.Law.removal.size *)
+
 End removal. (* Map.Ordered.Law.removal *)
 
 Module union. (* Map.Ordered.Law.union *)
@@ -2148,9 +2623,9 @@ Theorem retrieval
       find k (union f m1 m2) = Option.adjoin f (find k m1) (find k m2).
 Proof.
   intros K E lt O V EV ltV OV f k m1 m2.
-  leibniz (Law2.conversion.search &k (union &f &m1 &m2)) in |- *.
-  leibniz (Law2.conversion.search &k &m1) in |- *.
-  leibniz (Law2.conversion.search &k &m2) in |- *.
+  leibniz (Law2.conversion1.search &k (union &f &m1 &m2)) in |- *.
+  leibniz (Law2.conversion1.search &k &m1) in |- *.
+  leibniz (Law2.conversion1.search &k &m2) in |- *.
   leibniz (conversion &f &m1 &m2) in |- *.
   ipso (Law1.list.merging.retrieval &f &k _ _).
 Qed.
@@ -2282,11 +2757,11 @@ Theorem retrieval
       = Option.bind (find k m1) (fun (a : V) . Option.map (f a) (find k m2)).
 Proof.
   intros K E lt O V EV ltV OV f k m1 m2.
-  leibniz (Law2.conversion.search &k (intersection &f &m1 &m2)) in |- *.
-  leibniz (Law2.conversion.search &k &m1) in |- *.
-  leibniz (Law2.conversion.search &k &m2) in |- *.
+  leibniz (Law2.conversion1.search &k (intersection &f &m1 &m2)) in |- *.
+  leibniz (Law2.conversion1.search &k &m1) in |- *.
+  leibniz (Law2.conversion1.search &k &m2) in |- *.
   leibniz (conversion &f &m1 &m2) in |- *.
-  ipso (Law1.list.intersecting.retrieval &f &k _ _ (Law2.conversion.order &m1)).
+  ipso (Law1.list.intersecting.retrieval &f &k _ _ (Law2.conversion1.order &m1)).
 Qed.
 
 (* Map.Ordered.Law.intersection.associativity *)
@@ -2408,10 +2883,10 @@ Theorem retrieval
       find k (filter p m) = Some v <-> find k m = Some v /\ p k v = true.
 Proof.
   intros K E lt O V EV ltV OV p k v m.
-  leibniz (Law2.conversion.search &k (filter &p &m)) in |- *.
+  leibniz (Law2.conversion1.search &k (filter &p &m)) in |- *.
   leibniz (conversion &p &m) in |- *.
-  leibniz (filtered &p &k _ (Law2.conversion.order &m)) in |- *.
-  leibniz <- (Law2.conversion.search &k &m) in |- *.
+  leibniz (filtered &p &k _ (Law2.conversion1.order &m)) in |- *.
+  leibniz <- (Law2.conversion1.search &k &m) in |- *.
   match (find &k &m) with | | w end.
   - divide et impera.
     + intro h.
@@ -2507,8 +2982,8 @@ Theorem search
       find k (map f m) = \map f (find k m).
 Proof.
   intros K E lt O V EV ltV OV W EW ltW OW f k m.
-  leibniz (Law2.conversion.search &k (map &f &m)) in |- *.
-  leibniz (Law2.conversion.search &k &m) in |- *.
+  leibniz (Law2.conversion1.search &k (map &f &m)) in |- *.
+  leibniz (Law2.conversion1.search &k &m) in |- *.
   leibniz (conversion &f &m) in |- *.
   ipso (mapped &f &k _).
 Qed.
@@ -2591,7 +3066,7 @@ Theorem order
 Proof.
   intros K E lt O V EV ltV OV m.
   ipso (modus aequans (List.Law.sortedness.mapping (\less_than) \pi_1 (convert.into.list &m)),
-          (Law2.conversion.order &m)).
+          (Law2.conversion1.order &m)).
 Qed.
 
 (* Map.Ordered.Law.keys.membership *)
@@ -2607,7 +3082,7 @@ Proof.
   - intro t.
     modus aequans (membership.specification &k &m), &t |- w.
     match &w with | introduction v f end.
-    let proof c := modus aequans (Law2.conversion.retrieval &k &v &m), &f.
+    let proof c := modus aequans (Law2.conversion1.retrieval &k &v &m), &f.
     lemma pair : forsome (a : &K \Product &V), (a \in convert.into.list &m) /\ &k = \pi_1 a.
     {
       exists (&k \product &v).
@@ -2621,7 +3096,7 @@ Proof.
     match &a with | introduction j v end.
     simpl in &ka.
     leibniz <- &ka in &ca.
-    let proof f := modus aequans (Law2.conversion.retrieval &k &v &m), &ca.
+    let proof f := modus aequans (Law2.conversion1.retrieval &k &v &m), &ca.
     lemma some : forsome (w : &V), find &k &m = Some w.
     {
       exists &v.
@@ -2664,20 +3139,71 @@ Qed.
 
 End values. (* Map.Ordered.Law.values *)
 
-(* The map of a list of pairs is built by insertion from the left. *)
-Module construction. (* Map.Ordered.Law.construction *)
-
-(* Map.Ordered.Law.construction.emptiness *)
-Theorem emptiness
+(* The walk in the map of a list finds what the walk in the merged stack of its runs finds. *)
+(* Map.Ordered.Law.stacked *)
+Local Lemma stacked
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV},
-      @convert.from.list K E lt O V EV ltV OV []%list = empty.
+      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
+      (k : K) (l : List (K \Product V)),
+      find k (convert.from.list l)
+      = Map.Ordered.list.find k
+          (Map.Ordered.list.flush
+            (List.fold.left
+              (fun (s : List (Option (List (K \Product V)))) (p : K \Product V) .
+                Map.Ordered.list.push (p :: []) s)
+              [] l)).
 Proof.
-  intros K E lt O V EV ltV OV.
+  intros K E lt O V EV ltV OV k l.
+  leibniz (conversion1.search &k (convert.from.list &l)) in |- *.
+  ipso (congru (Map.Ordered.list.find &k), (conversion1.building _ _)).
+Qed.
+
+(* The stack of a list with a pair at its end is that pair pushed onto the stack of the list. *)
+(* Map.Ordered.Law.pushed *)
+Local Lemma pushed
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
+      (l : List (K \Product V)) (p : K \Product V),
+      List.fold.left
+        (fun (s : List (Option (List (K \Product V)))) (q : K \Product V) .
+          Map.Ordered.list.push (q :: []) s)
+        [] (List.append l p)
+      = Map.Ordered.list.push (p :: [])
+          (List.fold.left
+            (fun (s : List (Option (List (K \Product V)))) (q : K \Product V) .
+              Map.Ordered.list.push (q :: []) s)
+            [] l).
+Proof.
+  intros K E lt O V l p.
+  leibniz
+    (List.Law.appending.specification &l &p),
+    (List.Law.folding.left.composition.over.concatenation
+      (fun (s : List (Option (List (&K \Product &V)))) (q : &K \Product &V) .
+        Map.Ordered.list.push (q :: []) s)
+      [] &l (&p :: [])%list)
+    in |- *.
   quod idem est.
 Qed.
 
-(* Map.Ordered.Law.construction.appending *)
+Module conversion2. (* Map.Ordered.Law.conversion *)
+
+Module list. (* Map.Ordered.Law.conversion.list *)
+
+(* Map.Ordered.Law.conversion.list.emptiness *)
+Theorem emptiness
+  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
+      (V : Type) {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV},
+      @convert.from.list K E lt O V EV ltV OV []%list = empty.
+Proof.
+  intros K E lt O V EV ltV OV.
+  lemma same : forall (k : &K), find k (@convert.from.list &K &E &lt &O &V &EV &ltV &OV []%list) = find k empty.
+  {
+    intro k.
+    quod idem est.
+  }
+  ipso (Law2.extensionality _ _ &same).
+Qed.
+
+(* Map.Ordered.Law.conversion.list.appending *)
 Theorem appending
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
@@ -2685,17 +3211,67 @@ Theorem appending
       convert.from.list (List.append l p) = insert p (convert.from.list l).
 Proof.
   intros K E lt O V EV ltV OV l p.
-  simpl convert.from.list in |- *.
-  leibniz
-    (List.Law.appending.specification &l &p),
-    (List.Law.folding.left.composition.over.concatenation
-      (fun (m : T &K &V) (q : &K \Product &V) . insert q m)
-      (empty) &l (&p :: [])%list)
-    in |- *.
-  quod idem est.
+  match &p with | introduction j v end.
+  lemma same
+    : forall (k : &K),
+        find k (convert.from.list (List.append &l (&j \product &v)))
+        = find k (insert (&j \product &v) (convert.from.list &l)).
+  {
+    intro k.
+    leibniz (stacked &k (List.append &l (&j \product &v))) in |- *.
+    leibniz (pushed &l (&j \product &v)) in |- *.
+    leibniz
+      (Law1.list.stacking.retrieval &k ((&j \product &v) :: [])
+        (List.fold.left
+          (fun (s : List (Option (List (&K \Product &V)))) (q : &K \Product &V) .
+            Map.Ordered.list.push (q :: []) s)
+          [] &l))
+      in |- *.
+    match (&k == &j) with | | end |- c.
+    - modus aequans (Comparable.Law.equality.reflection &k &j), &c |- kj.
+      leibniz &kj in |- *.
+      leibniz (insertion.retrieval &j &v (convert.from.list &l)) in |- *.
+      lemma here : Map.Ordered.list.find &j ((&j \product &v) :: []) = Some &v.
+      {
+        simpl in |- *.
+        leibniz (Ordered.Law.comparison.reflexivity &j) in |- *.
+        quod idem est.
+      }
+      leibniz &here in |- *.
+      match
+        (Map.Ordered.list.find &j
+          (Map.Ordered.list.flush
+            (List.fold.left
+              (fun (s : List (Option (List (&K \Product &V)))) (q : &K \Product &V) .
+                Map.Ordered.list.push (q :: []) s)
+              [] &l)))
+      with | | w end; quod idem est.
+    - modus aequans (Setoid.Decidable.Law.equality.refutation &k &j), &c |- kj.
+      leibniz (insertion.independence &k &j &v (convert.from.list &l) &kj) in |- *.
+      leibniz (stacked &k &l) in |- *.
+      lemma none : Map.Ordered.list.find &k ((&j \product &v) :: []) = None.
+      {
+        simpl in |- *.
+        match (&k <=> &j) with | Less | Equal | Greater end |- d.
+        - quod idem est.
+        - modus aequans (Ordered.Law.comparison.equality.specification &k &j), &d |- e.
+          ex (&kj &e) quodlibet.
+        - quod idem est.
+      }
+      leibniz &none in |- *.
+      match
+        (Map.Ordered.list.find &k
+          (Map.Ordered.list.flush
+            (List.fold.left
+              (fun (s : List (Option (List (&K \Product &V)))) (q : &K \Product &V) .
+                Map.Ordered.list.push (q :: []) s)
+              [] &l)))
+      with | | w end; quod idem est.
+  }
+  ipso (Law2.extensionality _ _ &same).
 Qed.
 
-(* Map.Ordered.Law.construction.retrieval *)
+(* Map.Ordered.Law.conversion.list.retrieval *)
 Theorem retrieval
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
@@ -2707,7 +3283,7 @@ Proof.
   ipso (insertion.retrieval &k &v _).
 Qed.
 
-(* Map.Ordered.Law.construction.independence *)
+(* Map.Ordered.Law.conversion.list.independence *)
 Theorem independence
   : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
       {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
@@ -2720,7 +3296,11 @@ Proof.
   ipso (insertion.independence &j &k &v _ &n).
 Qed.
 
-End construction. (* Map.Ordered.Law.construction *)
+End list. (* Map.Ordered.Law.conversion.list *)
+
+End conversion2. (* Map.Ordered.Law.conversion *)
+
+Module conversion := conversion1 <+ conversion2. (* Map.Ordered.Law.conversion *)
 
 Module equality. (* Map.Ordered.Law.equality *)
 
@@ -2738,7 +3318,7 @@ Proof.
     simpl equal_to in &e.
     modus aequans (Comparable.Law.equality.reflection _ _), &e |- same.
     let proof listed := congru Tree.Canonical.convert.into.list, &same.
-    ipso (Law2.conversion.injectivity &m1 &m2 &listed).
+    ipso (Law2.conversion1.injectivity &m1 &m2 &listed).
   }
   lemma backward : &m1 = &m2 -> equal_to &m1 &m2 = true.
   {
@@ -2805,7 +3385,7 @@ Proof.
   match &cases with | st | rest end.
   - ipso (&st \disj _).
   - match &rest with | e | ts end.
-    + ipso (_ \disj ((Law2.conversion.injectivity &m1 &m2 &e) \disj _)).
+    + ipso (_ \disj ((Law2.conversion1.injectivity &m1 &m2 &e) \disj _)).
     + ipso (_ \disj (_ \disj &ts)).
 Qed.
 
@@ -2909,7 +3489,7 @@ Proof.
   divide et impera.
   - intros t k v f.
     modus aequans &all, &t |- a.
-    modus aequans (Law2.conversion.retrieval &k &v &m1), &f |- c.
+    modus aequans (Law2.conversion1.retrieval &k &v &m1), &f |- c.
     let proof passed := List.Law.quantification.all.forward.specification &a _ &c.
     ipso (modus aequans (&passes (&k \product &v)), &passed).
   - intro h.
@@ -2923,160 +3503,13 @@ Proof.
     {
       intros p c.
       match &p with | introduction k v end.
-      modus aequans (Law2.conversion.retrieval &k &v &m1), &c |- f.
+      modus aequans (Law2.conversion1.retrieval &k &v &m1), &c |- f.
       ipso (modus aequans (&passes (&k \product &v)), (&h &k &v &f)).
     }
     ipso (modus aequans &all, (List.Law.quantification.all.backward.specification &each)).
 Qed.
 
 End inclusion. (* Map.Ordered.Law.inclusion *)
-
-(* The length of the list of a map is its size. *)
-(* Map.Ordered.Law.counted *)
-Local Lemma counted
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
-      (m : T K V),
-      List.length (convert.into.list m) = size m.
-Proof.
-  intros K E lt O V EV ltV OV m.
-  ipso (Tree.Binary.Law.conversion.size (Tree.Canonical.convert.into.tree (convert.into.tree &m))).
-Qed.
-
-(* Map.Ordered.Law.lengthened *)
-Local Lemma lengthened
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
-      (k : K) (v : V) (l : List (K \Product V)),
-      Map.Ordered.list.find k l = None
-      -> List.length (Map.Ordered.list.insert (k \product v) l) = (++ (List.length l))%nat0_fast.
-Proof.
-  intros K E lt O V k v l.
-  match &l with | | q l' by IH end per List.induction.
-  - intro h.
-    quod idem est.
-  - simpl in |- *.
-    match (&k <=> (\pi_1 &q)) with | Less | Equal | Greater end |- c.
-    + intro h.
-      quod idem est.
-    + intro h.
-      ex &h quodlibet.
-    + intro h.
-      simpl in |- *.
-      leibniz (&IH &h) in |- *.
-      quod idem est.
-Qed.
-
-(* Map.Ordered.Law.kept *)
-Local Lemma kept
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
-      (k : K) (v : V) (w : V) (l : List (K \Product V)),
-      Map.Ordered.list.find k l = Some w
-      -> List.length (Map.Ordered.list.insert (k \product v) l) = List.length l.
-Proof.
-  intros K E lt O V k v w l.
-  match &l with | | q l' by IH end per List.induction.
-  - intro h.
-    ex &h quodlibet.
-  - simpl in |- *.
-    match (&k <=> (\pi_1 &q)) with | Less | Equal | Greater end |- c.
-    + intro h.
-      ex &h quodlibet.
-    + intro h.
-      quod idem est.
-    + intro h.
-      simpl in |- *.
-      leibniz (&IH &h) in |- *.
-      quod idem est.
-Qed.
-
-(* Map.Ordered.Law.shortened *)
-Local Lemma shortened
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
-      (k : K) (w : V) (l : List (K \Product V)),
-      Map.Ordered.list.find k l = Some w
-      -> (++ (List.length (Map.Ordered.list.remove k l)))%nat0_fast = List.length l.
-Proof.
-  intros K E lt O V k w l.
-  match &l with | | q l' by IH end per List.induction.
-  - intro h.
-    ex &h quodlibet.
-  - simpl in |- *.
-    match (&k <=> (\pi_1 &q)) with | Less | Equal | Greater end |- c.
-    + intro h.
-      ex &h quodlibet.
-    + intro h.
-      quod idem est.
-    + intro h.
-      simpl in |- *.
-      leibniz (&IH &h) in |- *.
-      quod idem est.
-Qed.
-
-(* Map.Ordered.Law.unshortened *)
-Local Lemma unshortened
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt} {V : Type}
-      (k : K) (l : List (K \Product V)),
-      Map.Ordered.list.find k l = None
-      -> List.length (Map.Ordered.list.remove k l) = List.length l.
-Proof.
-  intros K E lt O V k l.
-  match &l with | | q l' by IH end per List.induction.
-  - intro h.
-    quod idem est.
-  - simpl in |- *.
-    match (&k <=> (\pi_1 &q)) with | Less | Equal | Greater end |- c.
-    + intro h.
-      quod idem est.
-    + intro h.
-      ex &h quodlibet.
-    + intro h.
-      simpl in |- *.
-      leibniz (&IH &h) in |- *.
-      quod idem est.
-Qed.
-
-Module sizing. (* Map.Ordered.Law.sizing *)
-
-(* Map.Ordered.Law.sizing.insertion *)
-Theorem insertion
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
-      (k : K) (v : V) (m : T K V),
-      size (insert (k \product v) m)
-      = match find k m with
-        | None   => (++ (size m))%nat0_fast
-        | Some _ => size m
-        end.
-Proof.
-  intros K E lt O V EV ltV OV k v m.
-  leibniz <- (counted (insert (&k \product &v) &m)), <- (counted &m) in |- *.
-  leibniz (insertion.conversion (&k \product &v) &m) in |- *.
-  leibniz (Law2.conversion.search &k &m) in |- *.
-  match (Map.Ordered.list.find &k (convert.into.list &m)) with | | w end |- f.
-  - ipso (lengthened &k &v _ &f).
-  - ipso (kept &k &v &w _ &f).
-Qed.
-
-(* Map.Ordered.Law.sizing.removal *)
-Theorem removal
-  : forall {K : Type} {E : Comparable K} {lt : K -> K -> Prop} {O : Ordered lt}
-      {V : Type} {EV : Comparable V} {ltV : V -> V -> Prop} {OV : Ordered ltV}
-      (k : K) (m : T K V),
-      match find k m with
-      | None   => size (remove k m) = size m
-      | Some _ => (++ (size (remove k m)))%nat0_fast = size m
-      end.
-Proof.
-  intros K E lt O V EV ltV OV k m.
-  leibniz <- (counted (remove &k &m)), <- (counted &m) in |- *.
-  leibniz (removal.conversion &k &m) in |- *.
-  leibniz (Law2.conversion.search &k &m) in |- *.
-  match (Map.Ordered.list.find &k (convert.into.list &m)) with | | w end |- f.
-  - ipso (unshortened &k _ &f).
-  - ipso (shortened &k &w _ &f).
-Qed.
-
-End sizing. (* Map.Ordered.Law.sizing *)
 
 (* The tree inside holds the pair at [k] exactly where [find] finds its value. *)
 (* Map.Ordered.Law.contained *)
@@ -3090,7 +3523,7 @@ Proof.
   intros K E lt O V EV ltV OV k v m.
   let proof c := Tree.Binary.Law.conversion.membership (&k \product &v)
     (Tree.Canonical.convert.into.tree (convert.into.tree &m)).
-  let proof r := Biconditional.Law.symmetry (conversion.retrieval &k &v &m).
+  let proof r := Biconditional.Law.symmetry (conversion1.retrieval &k &v &m).
   ipso (Biconditional.Law.transitivity &c &r).
 Qed.
 
