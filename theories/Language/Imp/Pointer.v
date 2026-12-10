@@ -48,7 +48,7 @@ Inductive T : \Universe :=
   | Assignment   : Nat0 -> Imp.Arithmetic -> T
   | Lookup       : Nat0 -> Imp.Arithmetic -> T
   | Mutation     : Imp.Arithmetic -> Imp.Arithmetic -> T
-  | Allocation   : Nat0 -> List+ Imp.Arithmetic -> T
+  | Allocation   : Nat0 -> \List.Plus[Imp.Arithmetic] -> T
   | Deallocation : Imp.Arithmetic -> T
   | Sequence     : T -> T -> T
   | Conditional  : Imp.Boolean -> T -> T -> T
@@ -64,7 +64,7 @@ Definition induction
       (\forall (x : Nat0) (a : Imp.Arithmetic), P (Imp.Pointer.Assignment x a)) ->
       (\forall (x : Nat0) (e : Imp.Arithmetic), P (Imp.Pointer.Lookup x e)) ->
       (\forall (e : Imp.Arithmetic) (e' : Imp.Arithmetic), P (Imp.Pointer.Mutation e e')) ->
-      (\forall (x : Nat0) (es : List+ Imp.Arithmetic), P (Imp.Pointer.Allocation x es)) ->
+      (\forall (x : Nat0) (es : \List.Plus[Imp.Arithmetic]), P (Imp.Pointer.Allocation x es)) ->
       (\forall (e : Imp.Arithmetic), P (Imp.Pointer.Deallocation e)) ->
       (\forall (c : Pointer), P c -> \forall (d : Pointer), P d -> P (Imp.Pointer.Sequence c d)) ->
       (\forall (b : Imp.Boolean) (c : Pointer), P c -> \forall (d : Pointer), P d ->
@@ -78,7 +78,7 @@ Definition induction
       (mutation
         : \forall (e : Imp.Arithmetic) (e' : Imp.Arithmetic), P (Imp.Pointer.Mutation e e'))
       (allocation
-        : \forall (x : Nat0) (es : List+ Imp.Arithmetic), P (Imp.Pointer.Allocation x es))
+        : \forall (x : Nat0) (es : \List.Plus[Imp.Arithmetic]), P (Imp.Pointer.Allocation x es))
       (deallocation : \forall (e : Imp.Arithmetic), P (Imp.Pointer.Deallocation e))
       (sequence
         : \forall (c : Pointer), P c -> \forall (d : Pointer), P d -> P (Imp.Pointer.Sequence c d))
@@ -172,7 +172,7 @@ Inductive T : Pointer -> Imp.State -> Memory.Heap -> Outcome -> \Prop :=
                 (Map.Avl.insert
                   ((Imp.Arithmetic.evaluate e s) \product (Imp.Arithmetic.evaluate e' s)) h))
   | allocation
-      : \forall (x : Nat0) (es : List+ Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap)
+      : \forall (x : Nat0) (es : \List.Plus[Imp.Arithmetic]) (s : Imp.State) (h : Memory.Heap)
           (a : Integer),
           Memory.Heap.Disjoint h
             (Memory.Heap.block a
@@ -243,7 +243,7 @@ Definition induction
             (Imp.Pointer.Outcome.Normal s
               (Map.Avl.insert
                 ((Imp.Arithmetic.evaluate e s) \product (Imp.Arithmetic.evaluate e' s)) h))) ->
-      (\forall (x : Nat0) (es : List+ Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap)
+      (\forall (x : Nat0) (es : \List.Plus[Imp.Arithmetic]) (s : Imp.State) (h : Memory.Heap)
           (a : Integer),
         Memory.Heap.Disjoint h
           (Memory.Heap.block a
@@ -309,7 +309,7 @@ Definition induction
                   (Map.Avl.insert
                     ((Imp.Arithmetic.evaluate e s) \product (Imp.Arithmetic.evaluate e' s)) h)))
       (at_allocation
-        : \forall (x : Nat0) (es : List+ Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap)
+        : \forall (x : Nat0) (es : \List.Plus[Imp.Arithmetic]) (s : Imp.State) (h : Memory.Heap)
             (a : Integer),
             Memory.Heap.Disjoint h
               (Memory.Heap.block a
@@ -766,7 +766,7 @@ Proof.
     quod idem est.
   }
   lemma at_allocation
-    : \forall (y : Nat0) (es : List+ Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap)
+    : \forall (y : Nat0) (es : \List.Plus[Imp.Arithmetic]) (s : Imp.State) (h : Memory.Heap)
         (a : Integer),
         Memory.Heap.Disjoint h
           (Memory.Heap.block a
@@ -983,7 +983,7 @@ Proof.
                   (&d' \conj &g')))).
   }
   lemma at_allocation
-    : \forall (y : Nat0) (es : List+ Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap)
+    : \forall (y : Nat0) (es : \List.Plus[Imp.Arithmetic]) (s : Imp.State) (h : Memory.Heap)
         (a : Integer),
         Memory.Heap.Disjoint h
           (Memory.Heap.block a
@@ -1290,7 +1290,7 @@ Proof.
         (fun (e : Imp.Arithmetic) (e' : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap)
             (v : Integer) (f : Map.Avl.find (Imp.Arithmetic.evaluate e s) h = Some v) .
           (Exists.introduction v (f \conj (refl _))) \disj _)
-        (fun (x : Nat0) (es : List+ Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap)
+        (fun (x : Nat0) (es : \List.Plus[Imp.Arithmetic]) (s : Imp.State) (h : Memory.Heap)
             (a : Integer)
             (d : Memory.Heap.Disjoint h
                   (Memory.Heap.block a
@@ -1345,9 +1345,9 @@ Definition Empty : Assertion := fun (s : Imp.State) (h : Memory.Heap) .
  * [es] in order, all read in the state.
  *)
 (* Imp.Pointer.Assertion.PointsTo *)
-(* [Imp.Arithmetic -> List+ Imp.Arithmetic -> Assertion] *)
-Definition PointsTo : Imp.Arithmetic -> List+ Imp.Arithmetic -> Assertion
-  := fun (e : Imp.Arithmetic) (es : List+ Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap) .
+(* [Imp.Arithmetic -> \List.Plus[Imp.Arithmetic] -> Assertion] *)
+Definition PointsTo : Imp.Arithmetic -> \List.Plus[Imp.Arithmetic] -> Assertion
+  := fun (e : Imp.Arithmetic) (es : \List.Plus[Imp.Arithmetic]) (s : Imp.State) (h : Memory.Heap) .
     Map.Avl.Equivalent h
       (Memory.Heap.block (Imp.Arithmetic.evaluate e s)
         (\map (fun (e' : Imp.Arithmetic) . Imp.Arithmetic.evaluate e' s) es)).
@@ -1532,7 +1532,7 @@ Module Law2. (* Imp.Pointer.Law *)
  *)
 (* Imp.Pointer.Law.points_to_allocation *)
 Local Lemma points_to_allocation
-  : \forall (h : Memory.Heap) (s : Imp.State) (x : Nat0) (a : Integer) (vs : List+ Integer),
+  : \forall (h : Memory.Heap) (s : Imp.State) (x : Nat0) (a : Integer) (vs : \List.Plus[Integer]),
       Map.Avl.Equivalent h Memory.Heap.empty
       -> (Imp.Arithmetic.Location x |-> (\map Imp.Arithmetic.Number vs))
           (Assignment.McCarthy.store s [x := a]%assignment)
@@ -1614,7 +1614,7 @@ Inductive T : Assertion -> Pointer -> Assertion -> \Prop :=
             (Imp.Pointer.Mutation e e')
             (e |-> [e']%list_plus)
   | allocation
-      : \forall (x : Nat0) (es : List+ Imp.Arithmetic) (vs : List+ Integer),
+      : \forall (x : Nat0) (es : \List.Plus[Imp.Arithmetic]) (vs : \List.Plus[Integer]),
           T (fun (s : Imp.State) (h : Memory.Heap) .
               Assertion.Empty s h
               \Conjunction \map (fun (e : Imp.Arithmetic) . Imp.Arithmetic.evaluate e s) es = vs)
@@ -1678,7 +1678,7 @@ Definition induction
               (e |-> [Imp.Arithmetic.Number v]%list_plus) s h)
           (Imp.Pointer.Mutation e e')
           (e |-> [e']%list_plus)) ->
-      (\forall (x : Nat0) (es : List+ Imp.Arithmetic) (vs : List+ Integer),
+      (\forall (x : Nat0) (es : \List.Plus[Imp.Arithmetic]) (vs : \List.Plus[Integer]),
         P (fun (s : Imp.State) (h : Memory.Heap) .
             Assertion.Empty s h
             \Conjunction \map (fun (e : Imp.Arithmetic) . Imp.Arithmetic.evaluate e s) es = vs)
@@ -1736,7 +1736,7 @@ Definition induction
               (e |-> [Imp.Arithmetic.Number v]%list_plus) s h)
           (Imp.Pointer.Mutation e e')
           (e |-> [e']%list_plus))
-      (at_allocation : \forall (x : Nat0) (es : List+ Imp.Arithmetic) (vs : List+ Integer),
+      (at_allocation : \forall (x : Nat0) (es : \List.Plus[Imp.Arithmetic]) (vs : \List.Plus[Integer]),
         P (fun (s : Imp.State) (h : Memory.Heap) .
             Assertion.Empty s h
             \Conjunction \map (fun (e : Imp.Arithmetic) . Imp.Arithmetic.evaluate e s) es = vs)
@@ -1947,7 +1947,7 @@ Proof.
         (fun (e : Imp.Arithmetic) (e' : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap)
             (w : Integer) _ .
           I)
-        (fun (x : Nat0) (es : List+ Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap)
+        (fun (x : Nat0) (es : \List.Plus[Imp.Arithmetic]) (s : Imp.State) (h : Memory.Heap)
             (a : Integer) _ .
           I)
         (fun (e : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap) (w : Integer) _ . I)
@@ -2086,7 +2086,7 @@ Proof.
         ex &e1 quodlibet.
   }
   lemma at_allocation
-    : \forall (x : Nat0) (es : List+ Imp.Arithmetic) (vs : List+ Integer),
+    : \forall (x : Nat0) (es : \List.Plus[Imp.Arithmetic]) (vs : \List.Plus[Integer]),
         Valid
           (fun (s : Imp.State) (h : Memory.Heap) .
             Assertion.Empty s h

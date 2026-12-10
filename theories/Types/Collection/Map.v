@@ -66,7 +66,7 @@ Definition keyed
 (* Map.T *)
 Inductive T (K : \Universe) {R : K -> K -> \Prop} {D : Setoid.Decidable R} (V : \Universe) : \Universe :=
   | introduction
-      : \forall (l : List (K \Product V)),
+      : \forall (l : \List[K \Product V]),
           Assert (@List.test.distinct _ _ (@keyed K R D V) l) -> T K V.
 
 Arguments introduction {K} {R} {D} {V} l p.
@@ -81,10 +81,10 @@ Module list. (* Map.list *)
 (* The value of the first pair whose key is related to [k]. *)
 (* Map.list.find *)
 (* [\forall {K : \Universe} {R : K -> K -> \Prop},
- *    Setoid.Decidable R -> \forall {V : \Universe}, K -> List (K \Product V) -> Option V]
+ *    Setoid.Decidable R -> \forall {V : \Universe}, K -> \List[K \Product V] -> Option V]
  *)
 Fixpoint find {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
-  (k : K) (l : List (K \Product V)) : Option V :=
+  (k : K) (l : \List[K \Product V]) : Option V :=
   match l with
   | []      => None
   | q :: l' =>
@@ -97,11 +97,11 @@ Fixpoint find {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V 
 (* [l] without the pairs whose key is related to [k]. *)
 (* Map.list.remove *)
 (* [\forall {K : \Universe} {R : K -> K -> \Prop},
- *    Setoid.Decidable R -> \forall {V : \Universe}, K -> List (K \Product V) -> List (K \Product V)]
+ *    Setoid.Decidable R -> \forall {V : \Universe}, K -> \List[K \Product V] -> \List[K \Product V]]
  *)
 Definition remove
   := fun {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
-      (k : K) (l : List (K \Product V)) .
+      (k : K) (l : \List[K \Product V]) .
   List.filter (fun (q : K \Product V) . k =/= (\pi_1 q)) l.
 
 End list. (* Map.list *)
@@ -115,7 +115,7 @@ Import Map.list.
 (* An element of a list that passes [p] makes the list pass [test.any p]. *)
 (* Map.Law.list.anywhere *)
 Local Lemma anywhere
-  : \forall {A : \Universe} (p : A -> Bool) (a : A) (l : List A),
+  : \forall {A : \Universe} (p : A -> Bool) (a : A) (l : \List[A]),
       a \in l -> p a = true -> List.test.any p l = true.
 Proof.
   intros A p a l.
@@ -137,7 +137,7 @@ Module search. (* Map.Law.list.search *)
 (* Map.Law.list.search.respect *)
 Theorem respect
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
-      (j : K) (k : K) (l : List (K \Product V)),
+      (j : K) (k : K) (l : \List[K \Product V]),
       R j k -> find j l = find k l.
 Proof.
   intros K R D V j k l jk.
@@ -153,7 +153,7 @@ Qed.
 (* Map.Law.list.search.provenance *)
 Theorem provenance
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
-      (k : K) (v : V) (l : List (K \Product V)),
+      (k : K) (v : V) (l : \List[K \Product V]),
       find k l = Some v -> \forsome (k' : K), R k k' \Conjunction ((k' \product v) \in l).
 Proof.
   intros K R D V k v l.
@@ -185,7 +185,7 @@ Qed.
 (* Map.Law.list.search.membership *)
 Theorem membership
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
-      (q : K \Product V) (l : List (K \Product V)),
+      (q : K \Product V) (l : \List[K \Product V]),
       @List.test.distinct _ _ (@keyed K R D V) l = true
       -> (q \in l) -> find (\pi_1 q) l = Some (\pi_2 q).
 Proof.
@@ -232,7 +232,7 @@ Qed.
 (* Map.Law.list.removal.absence *)
 Theorem absence
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
-      (k : K) (l : List (K \Product V)),
+      (k : K) (l : \List[K \Product V]),
       find k (remove k l) = None.
 Proof.
   intros K R D V k l.
@@ -252,7 +252,7 @@ Qed.
 (* Map.Law.list.removal.independence *)
 Theorem independence
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
-      (j : K) (k : K) (l : List (K \Product V)),
+      (j : K) (k : K) (l : \List[K \Product V]),
       \neg (R j k) -> find j (remove k l) = find j l.
 Proof.
   intros K R D V j k l jk.
@@ -278,7 +278,7 @@ Qed.
 (* Map.Law.list.removal.distinctness *)
 Theorem distinctness
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
-      (k : K) (l : List (K \Product V)),
+      (k : K) (l : \List[K \Product V]),
       @List.test.distinct _ _ (@keyed K R D V) l = true
       -> @List.test.distinct _ _ (@keyed K R D V) (remove k l) = true.
 Proof.
@@ -290,7 +290,7 @@ Qed.
 (* Map.Law.list.removal.insertion *)
 Theorem insertion
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
-      (p : K \Product V) (l : List (K \Product V)),
+      (p : K \Product V) (l : \List[K \Product V]),
       @List.test.distinct _ _ (@keyed K R D V) l = true
       -> @List.test.distinct _ _ (@keyed K R D V) (p :: remove (\pi_1 p) l) = true.
 Proof.
@@ -336,7 +336,7 @@ Module mapping. (* Map.Law.list.mapping *)
 
 (* Map.Law.list.mapping.any *)
 Local Lemma any
-  : \forall {A : \Universe} {B : \Universe} (p : B -> Bool) (g : A -> B) (l : List A),
+  : \forall {A : \Universe} {B : \Universe} (p : B -> Bool) (g : A -> B) (l : \List[A]),
       List.test.any p (\map g l) = List.test.any (fun (x : A) . p (g x)) l.
 Proof.
   intros A B p g l.
@@ -349,7 +349,7 @@ Qed.
 (* Map.Law.list.mapping.distinctness *)
 Theorem distinctness
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe} {W : \Universe}
-      (g : K \Product V -> W) (l : List (K \Product V)),
+      (g : K \Product V -> W) (l : \List[K \Product V]),
       @List.test.distinct _ _ (@keyed K R D V) l = true
       -> @List.test.distinct _ _ (@keyed K R D W)
           (\map (fun (x : K \Product V) . ((\pi_1 x) \product (g x))) l)
@@ -468,7 +468,7 @@ Module into. (* Map.convert.into *)
 (* The pairs of [m]. *)
 (* Map.convert.into.list *)
 (* [\forall {K : \Universe} {R : K -> K -> \Prop},
- *    Setoid.Decidable R -> \forall {V : \Universe}, Map K V -> List (K \Product V)]
+ *    Setoid.Decidable R -> \forall {V : \Universe}, Map K V -> \List[K \Product V]]
  *)
 Definition list
   := fun {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe} (m : T K V) .
@@ -483,11 +483,11 @@ Module from. (* Map.convert.from *)
 (* The map of the pairs of [l]; of two pairs with related keys, the later one stands. *)
 (* Map.convert.from.list *)
 (* [\forall {K : \Universe} {R : K -> K -> \Prop},
- *    Setoid.Decidable R -> \forall {V : \Universe}, List (K \Product V) -> Map K V]
+ *    Setoid.Decidable R -> \forall {V : \Universe}, \List[K \Product V] -> Map K V]
  *)
 Definition list
   := fun {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
-      (l : List (K \Product V)) .
+      (l : \List[K \Product V]) .
   List.fold.left (fun (m : T K V) (p : K \Product V) . insert p m) empty l.
 
 End from. (* Map.convert.from *)
@@ -591,7 +591,7 @@ Module keys. (* Map.keys *)
 (* The keys of [m], as a list. *)
 (* Map.keys.list *)
 (* [\forall {K : \Universe} {R : K -> K -> \Prop},
- *    Setoid.Decidable R -> \forall {V : \Universe}, Map K V -> List K]
+ *    Setoid.Decidable R -> \forall {V : \Universe}, Map K V -> \List[K]]
  *)
 Definition list
   := fun {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe} (m : T K V) .
@@ -611,7 +611,7 @@ End keys. (* Map.keys *)
 (* The values of [m], in the same order as [keys m]. *)
 (* Map.values *)
 (* [\forall {K : \Universe} {R : K -> K -> \Prop},
- *    Setoid.Decidable R -> \forall {V : \Universe}, Map K V -> List V]
+ *    Setoid.Decidable R -> \forall {V : \Universe}, Map K V -> \List[V]]
  *)
 Definition values
   := fun {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe} (m : T K V) .
@@ -716,10 +716,10 @@ Instance Map_iterable
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe},
       Iterable (T K V) (K \Product V) :=
   fun (K : \Universe) (R : K -> K -> \Prop) (D : Setoid.Decidable R) (V : \Universe) .
-    ({| Iterable.State := List (K \Product V)
+    ({| Iterable.State := \List[K \Product V]
       ; Iterable.seed := fun (m : T K V) . convert.into.list m
       ; Iterable.iterator :=
-          {| Iterator.next := fun (l : List (K \Product V)) . List.pop l
+          {| Iterator.next := fun (l : \List[K \Product V]) . List.pop l
            ; Iterator.wf := List.wf |} |}).
 
 Module Law2. (* Map.Law *)
@@ -728,7 +728,7 @@ Module Law2. (* Map.Law *)
 (* Map.Law.untouched *)
 Local Lemma untouched
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
-      (k : K) (l : List (K \Product V)),
+      (k : K) (l : \List[K \Product V]),
       Map.list.find k l = None -> Map.list.remove k l = l.
 Proof.
   intros K R D V k l.
@@ -750,7 +750,7 @@ Qed.
 (* Map.Law.dropped *)
 Local Lemma dropped
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
-      (k : K) (w : V) (l : List (K \Product V)),
+      (k : K) (w : V) (l : \List[K \Product V]),
       @List.test.distinct _ _ (@keyed K R D V) l = true
       -> Map.list.find k l = Some w
       -> (++ (List.length (Map.list.remove k l)))%nat0_fast = List.length l.
@@ -1062,7 +1062,7 @@ Proof.
   leibniz (conversion (&k \product &v) &m) in |- *.
   match (Map.list.find &k (convert.into.list &m)) with | | w end |- f.
   - let proof u := untouched &k (convert.into.list &m) &f.
-    ipso (congru (fun (l : List (&K \Product &V)) . \cardinality ((&k \product &v) :: l)), &u).
+    ipso (congru (fun (l : \List[&K \Product &V]) . \cardinality ((&k \product &v) :: l)), &u).
   - ex &t quodlibet.
 Qed.
 
@@ -1090,7 +1090,7 @@ Module iteration. (* Map.Law.insertion.iteration *)
 (* Map.Law.insertion.iteration.absence *)
 Theorem absence
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
-      (k : K) (m0 : T K V) (l : List (K \Product V)),
+      (k : K) (m0 : T K V) (l : \List[K \Product V]),
       (\forall (k' : K) (v : V), ((k' \product v) \in l)%list -> \neg (R k k')) ->
       find k (List.fold.left (fun (m : T K V) (p : K \Product V) . insert p m) m0 l)
       = find k m0.
@@ -1125,7 +1125,7 @@ Qed.
 (* Map.Law.insertion.iteration.presence *)
 Theorem presence
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
-      (k : K) (k' : K) (v : V) (m0 : T K V) (l : List (K \Product V)),
+      (k : K) (k' : K) (v : V) (m0 : T K V) (l : \List[K \Product V]),
       @List.test.distinct _ _ (@keyed K R D V) l = true ->
       ((k' \product v) \in l)%list ->
       R k k' ->
@@ -1375,7 +1375,7 @@ End removal. (* Map.Law.removal *)
 (* Map.Law.unrelated *)
 Local Lemma unrelated
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
-      (k : K) (l : List (K \Product V)),
+      (k : K) (l : \List[K \Product V]),
       @List.test.distinct _ _ (@keyed K R D V) l = true
       -> Map.list.find k l = None
       -> \forall (q : K \Product V), (q \in l)%list -> \neg (R k (\pi_1 q)).
@@ -1391,7 +1391,7 @@ Qed.
 (* Map.Law.fused *)
 Local Lemma fused
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
-      (g : K \Product V -> V) (m0 : T K V) (l : List (K \Product V)),
+      (g : K \Product V -> V) (m0 : T K V) (l : \List[K \Product V]),
       List.fold.left
         (fun (m : T K V) (q : K \Product V) . insert ((\pi_1 q) \product (g q)) m) m0 l
       = List.fold.left (fun (m : T K V) (p : K \Product V) . insert p m) m0
@@ -1410,7 +1410,7 @@ Qed.
 (* Map.Law.untraversed *)
 Local Lemma untraversed
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
-      (g : K \Product V -> V) (k : K) (m0 : T K V) (l : List (K \Product V)),
+      (g : K \Product V -> V) (k : K) (m0 : T K V) (l : \List[K \Product V]),
       (\forall (q : K \Product V), (q \in l)%list -> \neg (R k (\pi_1 q)))
       -> find k
           (List.fold.left
@@ -1444,7 +1444,7 @@ Qed.
 (* Map.Law.traversed *)
 Local Lemma traversed
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
-      (g : K \Product V -> V) (k : K) (k' : K) (w : V) (m0 : T K V) (l : List (K \Product V)),
+      (g : K \Product V -> V) (k : K) (k' : K) (w : V) (m0 : T K V) (l : \List[K \Product V]),
       @List.test.distinct _ _ (@keyed K R D V) l = true
       -> ((k' \product w) \in l)%list
       -> R k k'
@@ -1923,7 +1923,7 @@ End filtering. (* Map.Law.filtering *)
 (* Map.Law.mapped *)
 Local Lemma mapped
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe} {W : \Universe}
-      (f : V -> W) (k : K) (l : List (K \Product V)),
+      (f : V -> W) (k : K) (l : \List[K \Product V]),
       Map.list.find k (\map (fun (x : K \Product V) . ((\pi_1 x) \product (f (\pi_2 x)))) l)
       = \map f (Map.list.find k l).
 Proof.
@@ -2194,7 +2194,7 @@ Qed.
 (* Map.Law.conversion.list.appending *)
 Theorem appending
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
-      (l : List (K \Product V)) (p : K \Product V),
+      (l : \List[K \Product V]) (p : K \Product V),
       convert.from.list (List.append l p) = insert p (convert.from.list l).
 Proof.
   intros K R D V l p.
@@ -2211,7 +2211,7 @@ Qed.
 (* Map.Law.conversion.list.retrieval *)
 Theorem retrieval
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
-      (l : List (K \Product V)) (k : K) (v : V),
+      (l : \List[K \Product V]) (k : K) (v : V),
       find k (convert.from.list (List.append l (k \product v))) = Some v.
 Proof.
   intros K R D V l k v.
@@ -2222,7 +2222,7 @@ Qed.
 (* Map.Law.conversion.list.independence *)
 Theorem independence
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : Setoid.Decidable R} {V : \Universe}
-      (l : List (K \Product V)) (p : K \Product V) (j : K),
+      (l : \List[K \Product V]) (p : K \Product V) (j : K),
       \neg (R j (\pi_1 p)) ->
       find j (convert.from.list (List.append l p)) = find j (convert.from.list l).
 Proof.

@@ -51,7 +51,7 @@ Module Plus. (* List.Plus *)
  *
  * The name is that of the Kleene plus. Over an alphabet [A], [A*] (the
  * Kleene star) is every word of zero letters or more, and [A+] every word
- * of one letter or more, the empty word left out. [List A] is the first,
+ * of one letter or more, the empty word left out. [\List[A]] is the first,
  * so the type of the second is [List.Plus A], written [List+ A].
  *)
 (* List.Plus.T *)
@@ -134,8 +134,8 @@ Module into. (* List.Plus.convert.into *)
  * through it, and a law proved there transports along it.
  *)
 (* List.Plus.convert.into.list *)
-(* [\forall {A : \Universe}, Plus A -> List A] *)
-Fixpoint list {A : \Universe} (x : Plus A) : List A :=
+(* [\forall {A : \Universe}, Plus A -> \List[A]] *)
+Fixpoint list {A : \Universe} (x : Plus A) : \List[A] :=
   match x with
   | One  a    => (a :: [])%list
   | Cons a x' => (a :: list x')%list
@@ -272,10 +272,10 @@ End test. (* List.Plus.test *)
 Instance List_Plus_iterable
   : \forall {A : \Universe}, Iterable (Plus A) A :=
   fun (A : \Universe) .
-    ({| Iterable.State := List A
+    ({| Iterable.State := \List[A]
       ; Iterable.seed := fun (x : Plus A) . convert.into.list x
       ; Iterable.iterator :=
-          {| Iterator.next := fun (l : List A) . List.pop l ; Iterator.wf := List.wf |} |}).
+          {| Iterator.next := fun (l : \List[A]) . List.pop l ; Iterator.wf := List.wf |} |}).
 
 Module Law. (* List.Plus.Law *)
 
@@ -769,7 +769,14 @@ End Plus. (* List.Plus *)
 Abbreviation Plus := Plus.T.
 
 (* [List+ A] is [List.Plus A], written as the Kleene plus of [List]. *)
-Notation "'List+'" := Plus.
+Notation "'List+'" := Plus (only parsing).
+
+(* A goal shows [List.Plus A], which without this line it would print as [List.Plus.T A]. *)
+Notation "'List.Plus' A" := (Plus A) (only printing, at level 10, A at level 9).
+
+(* [List.Plus A] with its argument in brackets. *)
+Notation "\List.Plus[ A ]" := (Plus A) (only parsing, A at level 200)
+  : principia_type_scope.
 
 End List. (* List *)
 

@@ -226,7 +226,7 @@ end
 
 ```
 Imp.Pointer.Separation.Law.reversal.derivability
-  : forall (i : Nat0) (j : Nat0) (k : Nat0) (vs : List Integer),
+  : forall (i : Nat0) (j : Nat0) (k : Nat0) (vs : \List[Integer]),
       ~ (i = j) -> ~ (j = k) -> ~ (i = k)
       -> Imp.Pointer.Separation.Derivable
           (Imp.Pointer.Assertion.LinkedList vs (Imp.Arithmetic.Location i))

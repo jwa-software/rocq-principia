@@ -90,8 +90,8 @@ Module into. (* Tree.Binary.convert.into *)
  * then those of the right subtree.
  *)
 (* Tree.Binary.convert.into.list *)
-(* [\forall {A : \Universe}, Binary A -> List A] *)
-Fixpoint list {A : \Universe} (t : Binary A) : List A :=
+(* [\forall {A : \Universe}, Binary A -> \List[A]] *)
+Fixpoint list {A : \Universe} (t : Binary A) : \List[A] :=
   match t with
   | Leaf       => []
   | Node l a r => list l ++ a :: list r
@@ -215,10 +215,10 @@ End test. (* Tree.Binary.test *)
 Instance Tree_Binary_iterable
   : \forall {A : \Universe}, Iterable (Binary A) A :=
   fun (A : \Universe) .
-    ({| Iterable.State := List A
+    ({| Iterable.State := \List[A]
       ; Iterable.seed := fun (t : Binary A) . convert.into.list t
       ; Iterable.iterator :=
-          {| Iterator.next := fun (l : List A) . List.pop l ; Iterator.wf := List.wf |} |}).
+          {| Iterator.next := fun (l : \List[A]) . List.pop l ; Iterator.wf := List.wf |} |}).
 
 Module Law. (* Tree.Binary.Law *)
 

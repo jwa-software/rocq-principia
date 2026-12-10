@@ -42,8 +42,8 @@ Definition union := fun (h1 : Heap) (h2 : Heap) .
 
 (* The cells [a], [a + 1], ..., which hold the values of [vs] in order. *)
 (* Memory.Heap.block *)
-(* [Integer -> List+ Integer -> Heap] *)
-Fixpoint block (a : Integer) (vs : List+ Integer) : Heap :=
+(* [Integer -> \List.Plus[Integer] -> Heap] *)
+Fixpoint block (a : Integer) (vs : \List.Plus[Integer]) : Heap :=
   match vs with
   | List.Plus.One v      => Map.Avl.insert (a \product v) empty
   | List.Plus.Cons v vs' => Map.Avl.insert (a \product v) (block (a + 1)%z vs')

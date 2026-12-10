@@ -77,7 +77,7 @@ Module nat0 := Byte.convert.into.nat0. (* Word.W8.convert.into.nat0 *)
 
 (* The one byte, which every order lays out alike. *)
 (* Word.W8.convert.into.bytes *)
-(* [Endian -> W8 -> List Byte] *)
+(* [Endian -> W8 -> \List[Byte]] *)
 Definition bytes := fun (e : Endian) (x : W8) . List.Cons x List.Nil.
 
 End into. (* Word.W8.convert.into *)
@@ -88,8 +88,8 @@ Module nat0 := Byte.convert.from.nat0. (* Word.W8.convert.from.nat0 *)
 
 (* The byte of [l], or [None] for a list of any length but one. *)
 (* Word.W8.convert.from.bytes *)
-(* [Endian -> List Byte -> Option W8] *)
-Definition bytes := fun (e : Endian) (l : List Byte) .
+(* [Endian -> \List[Byte] -> Option W8] *)
+Definition bytes := fun (e : Endian) (l : \List[Byte]) .
   match l with
   | List.Cons x List.Nil => Some x
   | _                    => None

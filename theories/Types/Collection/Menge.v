@@ -23,7 +23,7 @@ Module Menge. (* Menge *)
 (* A set of elements, no two of them related by the equivalence that [==] decides. *)
 (* Menge.T *)
 Inductive T (A : \Universe) {R : A -> A -> \Prop} {D : Setoid.Decidable R} : \Universe :=
-  | introduction : \forall (l : List A), Assert (List.test.distinct l) -> T A.
+  | introduction : \forall (l : \List[A]), Assert (List.test.distinct l) -> T A.
 
 Arguments introduction {A} {R} {D} l p.
 
@@ -86,7 +86,7 @@ Module into. (* Menge.convert.into *)
 
 (* The elements of [s], as a list. *)
 (* Menge.convert.into.list *)
-(* [\forall {A : \Universe} {R : A -> A -> \Prop}, Setoid.Decidable R -> Menge A -> List A] *)
+(* [\forall {A : \Universe} {R : A -> A -> \Prop}, Setoid.Decidable R -> Menge A -> \List[A]] *)
 Definition list
   := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (s : T A) .
   match s with
@@ -99,9 +99,9 @@ Module from. (* Menge.convert.from *)
 
 (* The set of the elements of [l], which may hold related elements. *)
 (* Menge.convert.from.list *)
-(* [\forall {A : \Universe} {R : A -> A -> \Prop}, Setoid.Decidable R -> List A -> Menge A] *)
+(* [\forall {A : \Universe} {R : A -> A -> \Prop}, Setoid.Decidable R -> \List[A] -> Menge A] *)
 Definition list
-  := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (l : List A) .
+  := fun {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (l : \List[A]) .
   List.fold.left (fun (s : T A) (a : A) . insert a s) empty l.
 
 End from. (* Menge.convert.from *)
@@ -243,10 +243,10 @@ Definition equal_to :=
 Instance Menge_iterable
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R}, Iterable (T A) A :=
   fun (A : \Universe) (R : A -> A -> \Prop) (D : Setoid.Decidable R) .
-    ({| Iterable.State := List A
+    ({| Iterable.State := \List[A]
       ; Iterable.seed := fun (s : T A) . convert.into.list s
       ; Iterable.iterator :=
-          {| Iterator.next := fun (l : List A) . List.pop l ; Iterator.wf := List.wf |} |}).
+          {| Iterator.next := fun (l : \List[A]) . List.pop l ; Iterator.wf := List.wf |} |}).
 
 Module Law. (* Menge.Law *)
 
@@ -306,7 +306,7 @@ Module iteration. (* Menge.Law.insertion.iteration *)
 (* Menge.Law.insertion.iteration.membership *)
 Theorem membership
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (a : A) (s0 : T A)
-      (k : List A),
+      (k : \List[A]),
       test.member a (List.fold.left (fun (u : T A) (b : A) . insert b u) s0 k) = true
       \Biconditional test.member a s0 = true \Disjunction List.test.any (fun (x : A) . a == x) k = true.
 Proof.
@@ -583,7 +583,7 @@ Module inclusion. (* Menge.Law.inclusion *)
 (* Every element of [l] is in [t] exactly when every value related to one of them is. *)
 (* Menge.Law.inclusion.listing *)
 Local Lemma listing
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (l : List A) (t : T A),
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : Setoid.Decidable R} (l : \List[A]) (t : T A),
       List.test.all (fun (a : A) . test.member a t) l = true
       \Biconditional (\forall (a : A), List.test.any (fun (x : A) . a == x) l = true -> test.member a t = true).
 Proof.

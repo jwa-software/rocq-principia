@@ -26,9 +26,9 @@ Parameter or : Kleene3 -> Kleene3 -> Kleene3.
 (* Kleene3.Logic.implies *)
 Parameter implies : Kleene3 -> Kleene3 -> Kleene3.
 (* Kleene3.Logic.all *)
-Parameter all : List Kleene3 -> Kleene3.
+Parameter all : \List[Kleene3] -> Kleene3.
 (* Kleene3.Logic.any *)
-Parameter any : List Kleene3 -> Kleene3.
+Parameter any : \List[Kleene3] -> Kleene3.
 
 Module Law. (* Kleene3.Logic.Law *)
 
@@ -277,7 +277,7 @@ Module truth. (* Kleene3.Logic.Law.all.truth *)
 
 (* Kleene3.Logic.Law.all.truth.specification *)
 Parameter specification
-  : \forall (l : List Kleene3),
+  : \forall (l : \List[Kleene3]),
       all l = Kleene3.true \Biconditional List.All (fun (v : Kleene3) . v = Kleene3.true) l.
 
 End truth. (* Kleene3.Logic.Law.all.truth *)
@@ -288,7 +288,7 @@ Module over. (* Kleene3.Logic.Law.all.distributivity.over *)
 
 (* Kleene3.Logic.Law.all.distributivity.over.concatenation *)
 Parameter concatenation
-  : \forall (l1 : List Kleene3) (l2 : List Kleene3), all (l1 ++ l2) = and (all l1) (all l2).
+  : \forall (l1 : \List[Kleene3]) (l2 : \List[Kleene3]), all (l1 ++ l2) = and (all l1) (all l2).
 
 End over. (* Kleene3.Logic.Law.all.distributivity.over *)
 
@@ -298,13 +298,13 @@ Module De. (* Kleene3.Logic.Law.all.De *)
 
 (* Kleene3.Logic.Law.all.De.Morgan *)
 Parameter Morgan
-  : \forall (l : List Kleene3), ! (all l) = any (\map Kleene3.not l).
+  : \forall (l : \List[Kleene3]), ! (all l) = any (\map Kleene3.not l).
 
 End De. (* Kleene3.Logic.Law.all.De *)
 
 (* Kleene3.Logic.Law.all.conversion *)
 Parameter conversion
-  : \forall (l : List Bool),
+  : \forall (l : \List[Bool]),
       Kleene3.convert.from.bool (List.summation (\and) Bool.true (fun (b : Bool) . b) l)
       = all (\map Kleene3.convert.from.bool l).
 
@@ -312,7 +312,7 @@ Module information. (* Kleene3.Logic.Law.all.information *)
 
 (* Kleene3.Logic.Law.all.information.monotonicity *)
 Parameter monotonicity
-  : \forall {X : \Universe} (f : X -> Kleene3) (g : X -> Kleene3) (l : List X),
+  : \forall {X : \Universe} (f : X -> Kleene3) (g : X -> Kleene3) (l : \List[X]),
       List.All (fun (x : X) . f x [= g x) l -> all (\map f l) [= all (\map g l).
 
 End information. (* Kleene3.Logic.Law.all.information *)
@@ -325,7 +325,7 @@ Module falsity. (* Kleene3.Logic.Law.any.falsity *)
 
 (* Kleene3.Logic.Law.any.falsity.specification *)
 Parameter specification
-  : \forall (l : List Kleene3),
+  : \forall (l : \List[Kleene3]),
       any l = Kleene3.false \Biconditional List.All (fun (v : Kleene3) . v = Kleene3.false) l.
 
 End falsity. (* Kleene3.Logic.Law.any.falsity *)
@@ -336,7 +336,7 @@ Module over. (* Kleene3.Logic.Law.any.distributivity.over *)
 
 (* Kleene3.Logic.Law.any.distributivity.over.concatenation *)
 Parameter concatenation
-  : \forall (l1 : List Kleene3) (l2 : List Kleene3), any (l1 ++ l2) = or (any l1) (any l2).
+  : \forall (l1 : \List[Kleene3]) (l2 : \List[Kleene3]), any (l1 ++ l2) = or (any l1) (any l2).
 
 End over. (* Kleene3.Logic.Law.any.distributivity.over *)
 
@@ -346,13 +346,13 @@ Module De. (* Kleene3.Logic.Law.any.De *)
 
 (* Kleene3.Logic.Law.any.De.Morgan *)
 Parameter Morgan
-  : \forall (l : List Kleene3), ! (any l) = all (\map Kleene3.not l).
+  : \forall (l : \List[Kleene3]), ! (any l) = all (\map Kleene3.not l).
 
 End De. (* Kleene3.Logic.Law.any.De *)
 
 (* Kleene3.Logic.Law.any.conversion *)
 Parameter conversion
-  : \forall (l : List Bool),
+  : \forall (l : \List[Bool]),
       Kleene3.convert.from.bool (List.summation (\or) Bool.false (fun (b : Bool) . b) l)
       = any (\map Kleene3.convert.from.bool l).
 
@@ -360,7 +360,7 @@ Module information. (* Kleene3.Logic.Law.any.information *)
 
 (* Kleene3.Logic.Law.any.information.monotonicity *)
 Parameter monotonicity
-  : \forall {X : \Universe} (f : X -> Kleene3) (g : X -> Kleene3) (l : List X),
+  : \forall {X : \Universe} (f : X -> Kleene3) (g : X -> Kleene3) (l : \List[X]),
       List.All (fun (x : X) . f x [= g x) l -> any (\map f l) [= any (\map g l).
 
 End information. (* Kleene3.Logic.Law.any.information *)

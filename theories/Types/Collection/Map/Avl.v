@@ -1497,7 +1497,7 @@ Definition avl
 (* The pairs in the order of their keys. *)
 (* Map.Avl.convert.into.list *)
 (* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> \forall {V : \Universe}, Avl K V -> List (Product K V)]
+ *   Ordered lt -> \forall {V : \Universe}, Avl K V -> \List[Product K V]]
  *)
 Definition list
   := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe}
@@ -1511,11 +1511,11 @@ Module from. (* Map.Avl.convert.from *)
 (* The map of the pairs of [l]; of two pairs at one key, the later one stands. *)
 (* Map.Avl.convert.from.list *)
 (* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> \forall {V : \Universe}, List (Product K V) -> Avl K V]
+ *   Ordered lt -> \forall {V : \Universe}, \List[Product K V] -> Avl K V]
  *)
 Definition list
   := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe}
-      (l : List (Product K V)) .
+      (l : \List[Product K V]) .
   List.fold.left
     (fun (m : Avl K V) (p : Product K V) . insert ((\pi_1 p) \product (\pi_2 p)) m)
     empty l.
@@ -1665,7 +1665,7 @@ Module keys. (* Map.Avl.keys *)
 (* The keys in increasing order, as a list. *)
 (* Map.Avl.keys.list *)
 (* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> \forall {V : \Universe}, Avl K V -> List K]
+ *   Ordered lt -> \forall {V : \Universe}, Avl K V -> \List[K]]
  *)
 Definition list
   := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe}
@@ -1687,7 +1687,7 @@ End keys. (* Map.Avl.keys *)
 (* The values in the order of their keys. *)
 (* Map.Avl.values *)
 (* [\forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop},
- *   Ordered lt -> \forall {V : \Universe}, Avl K V -> List V]
+ *   Ordered lt -> \forall {V : \Universe}, Avl K V -> \List[V]]
  *)
 Definition values
   := fun {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe}
@@ -1826,10 +1826,10 @@ Instance Map_Avl_iterable
   : \forall {K : \Universe} {E : Comparable K} {lt : K -> K -> \Prop} {O : Ordered lt} {V : \Universe},
       Iterable (Avl K V) (Product K V) :=
   fun (K : \Universe) (E : Comparable K) (lt : K -> K -> \Prop) (O : Ordered lt) (V : \Universe) .
-    ({| Iterable.State := List (Product K V)
+    ({| Iterable.State := \List[Product K V]
       ; Iterable.seed := fun (m : Avl K V) . convert.into.list m
       ; Iterable.iterator :=
-          {| Iterator.next := fun (l : List (Product K V)) . List.pop l
+          {| Iterator.next := fun (l : \List[Product K V]) . List.pop l
            ; Iterator.wf := List.wf |} |}).
 
 Module Law2. (* Map.Avl.Law *)
@@ -2102,7 +2102,7 @@ Module iteration. (* Map.Avl.Law.insertion.iteration *)
 (* Map.Avl.Law.insertion.iteration.absence *)
 Theorem absence
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (k : K) (m0 : Avl K V) (l : List (Product K V)),
+      {O : Ordered lt} (k : K) (m0 : Avl K V) (l : \List[Product K V]),
       (\forall (v : V), \neg ((k \product v) \in l)%list) ->
       find k
         (List.fold.left
@@ -2154,7 +2154,7 @@ Qed.
 (* Map.Avl.Law.insertion.iteration.presence *)
 Theorem presence
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (k : K) (v : V) (m0 : Avl K V) (l : List (Product K V)),
+      {O : Ordered lt} (k : K) (v : V) (m0 : Avl K V) (l : \List[Product K V]),
       List.Sorted
         (fun (p : Product K V) (q : Product K V) .
           ((\pi_1 p) \less_than (\pi_1 q)))
@@ -2528,7 +2528,7 @@ Qed.
 (* Map.Avl.Law.conversion.list.appending *)
 Theorem appending
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (l : List (Product K V)) (p : Product K V),
+      {O : Ordered lt} (l : \List[Product K V]) (p : Product K V),
       convert.from.list (List.append l p)
       = insert ((\pi_1 p) \product (\pi_2 p)) (convert.from.list l).
 Proof.
@@ -2547,7 +2547,7 @@ Qed.
 (* Map.Avl.Law.conversion.list.retrieval *)
 Theorem retrieval
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (l : List (Product K V)) (k : K) (v : V),
+      {O : Ordered lt} (l : \List[Product K V]) (k : K) (v : V),
       find k (convert.from.list (List.append l (k \product v))) = Some v.
 Proof.
   intros K E V lt O l k v.
@@ -2558,7 +2558,7 @@ Qed.
 (* Map.Avl.Law.conversion.list.independence *)
 Theorem independence
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {lt : K -> K -> \Prop}
-      {O : Ordered lt} (l : List (Product K V)) (p : Product K V) (j : K),
+      {O : Ordered lt} (l : \List[Product K V]) (p : Product K V) (j : K),
       \neg (j = \pi_1 p) ->
       find j (convert.from.list (List.append l p)) = find j (convert.from.list l).
 Proof.
@@ -2828,7 +2828,7 @@ Theorem retrieval
 Proof.
   intros K E V lt O p k v m.
   lemma general
-    : \forall (l : List (Product &K &V)) (acc : Avl &K &V),
+    : \forall (l : \List[Product &K &V]) (acc : Avl &K &V),
         find &k
           (List.fold.left
             (fun (a : Avl &K &V) (q : Product &K &V) .
@@ -3355,7 +3355,7 @@ Theorem retrieval
 Proof.
   intros K E V lt O f k m1 m2.
   lemma unvisited
-    : \forall (g : &K -> &V -> &V) (i : &K) (l : List (Product &K &V)) (acc : Avl &K &V),
+    : \forall (g : &K -> &V -> &V) (i : &K) (l : \List[Product &K &V]) (acc : Avl &K &V),
         (\forall (w : &V), \neg ((i \product w) \in l)%list)
         -> find i
             (List.fold.left
@@ -3403,7 +3403,7 @@ Proof.
       ipso facto.
   }
   lemma visited
-    : \forall (g : &K -> &V -> &V) (i : &K) (w : &V) (l : List (Product &K &V))
+    : \forall (g : &K -> &V -> &V) (i : &K) (w : &V) (l : \List[Product &K &V])
         (acc : Avl &K &V),
         List.Sorted
           (fun (p : Product &K &V) (q : Product &K &V) .
@@ -3613,7 +3613,7 @@ Proof.
   intros K E V lt O f k m1 m2.
   (* A key with no pair in [l] keeps the value it had in [acc]. *)
   lemma unvisited
-    : \forall (i : &K) (l : List (Product &K &V)) (acc : Avl &K &V),
+    : \forall (i : &K) (l : \List[Product &K &V]) (acc : Avl &K &V),
         (\forall (w : &V), \neg ((i \product w) \in l)%list)
         -> find i
             (List.fold.left
@@ -3666,7 +3666,7 @@ Proof.
   }
   (* The pair at [i] in a list sorted by key is merged with the value of [m2], if any. *)
   lemma visited
-    : \forall (i : &K) (w : &V) (l : List (Product &K &V)) (acc : Avl &K &V),
+    : \forall (i : &K) (w : &V) (l : \List[Product &K &V]) (acc : Avl &K &V),
         List.Sorted
           (fun (p : Product &K &V) (q : Product &K &V) . ((\pi_1 p) \less_than (\pi_1 q)))
           l

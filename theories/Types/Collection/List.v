@@ -51,6 +51,10 @@ Arguments Cons {A} & a l.
 
 Abbreviation List := T.
 
+(* [List A] with its argument in brackets. *)
+Notation "\List[ A ]" := (List A) (only parsing, A at level 200)
+  : principia_type_scope.
+
 (* The token is [ [] ] as one piece; [ [ ] ] with a space is not it. *)
 Notation "[]" := Nil
   : principia_list_scope.

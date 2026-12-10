@@ -99,8 +99,8 @@ Module into. (* Tree.Heap.convert.into *)
  * then the right subtree.
  *)
 (* Tree.Heap.convert.into.list *)
-(* [\forall {A : \Universe}, Heap A -> List A] *)
-Fixpoint list {A : \Universe} (h : Heap A) : List A :=
+(* [\forall {A : \Universe}, Heap A -> \List[A]] *)
+Fixpoint list {A : \Universe} (h : Heap A) : \List[A] :=
   match h with
   | Leaf         => []
   | Node l a r _ => list l ++ a :: list r
@@ -149,10 +149,10 @@ End test. (* Tree.Heap.test *)
 Instance Tree_Heap_iterable
   : \forall {A : \Universe}, Iterable (Heap A) A :=
   fun (A : \Universe) .
-    ({| Iterable.State := List A
+    ({| Iterable.State := \List[A]
       ; Iterable.seed := fun (h : Heap A) . convert.into.list h
       ; Iterable.iterator :=
-          {| Iterator.next := fun (l : List A) . List.pop l ; Iterator.wf := List.wf |} |}).
+          {| Iterator.next := fun (l : \List[A]) . List.pop l ; Iterator.wf := List.wf |} |}).
 
 Module Law. (* Tree.Heap.Law *)
 

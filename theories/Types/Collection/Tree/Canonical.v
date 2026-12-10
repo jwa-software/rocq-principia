@@ -47,9 +47,9 @@ Local Open Scope principia_list_scope.
  * level per element, and suffices where [n] is at most its length.
  *)
 (* Tree.Canonical.fill *)
-(* [\forall {A : \Universe}, List A -> Nat0.Fast -> List A -> Tree.Binary A \Product List A] *)
-Fixpoint fill {A : \Universe} (fuel : List A) (n : Nat0.Fast) (l : List A)
-  : Tree.Binary A \Product List A :=
+(* [\forall {A : \Universe}, \List[A] -> Nat0.Fast -> \List[A] -> Tree.Binary A \Product \List[A]] *)
+Fixpoint fill {A : \Universe} (fuel : \List[A]) (n : Nat0.Fast) (l : \List[A])
+  : Tree.Binary A \Product \List[A] :=
   match fuel with
   | []         => Tree.Binary.Leaf \product l
   | _ :: fuel' =>
@@ -73,8 +73,8 @@ Fixpoint fill {A : \Universe} (fuel : List A) (n : Nat0.Fast) (l : List A)
  * lower middle of its subtree; it is canonical where [l] is sorted.
  *)
 (* Tree.Canonical.build *)
-(* [\forall {A : \Universe}, List A -> Tree.Binary A] *)
-Definition build := fun {A : \Universe} (l : List A) . \pi_1 (fill l (\cardinality l) l).
+(* [\forall {A : \Universe}, \List[A] -> Tree.Binary A] *)
+Definition build := fun {A : \Universe} (l : \List[A]) . \pi_1 (fill l (\cardinality l) l).
 
 (* Whether [t] is ordered and is the tree [build] makes of its elements. *)
 (* Tree.Canonical.canonical *)
@@ -116,7 +116,7 @@ Definition tree
 (* The elements in order. *)
 (* Tree.Canonical.convert.into.list *)
 (* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
- *    Ordered lt -> Canonical A -> List A]
+ *    Ordered lt -> Canonical A -> \List[A]]
  *)
 Definition list
   := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
@@ -478,7 +478,7 @@ Module filling. (* Tree.Canonical.Law.filling *)
 (* [fill] one step unfolded, on a count other than [0] kept as it is. *)
 (* Tree.Canonical.Law.filling.unfolding *)
 Local Lemma unfolding
-  : \forall {A : \Universe} (b : A) (fuel : List A) (n : Nat0.Fast) (l : List A),
+  : \forall {A : \Universe} (b : A) (fuel : \List[A]) (n : Nat0.Fast) (l : \List[A]),
       \neg (n = 0) ->
         fill (b :: fuel) n l
         = match fill fuel (Nat0.Fast.halve (Nat0.Fast.sub.saturating n 1)) l with
@@ -500,7 +500,7 @@ Qed.
 
 (* Tree.Canonical.Law.filling.specification *)
 Theorem specification
-  : \forall {A : \Universe} (fuel : List A) (n : Nat0.Fast) (l : List A),
+  : \forall {A : \Universe} (fuel : \List[A]) (n : Nat0.Fast) (l : \List[A]),
       n <= \cardinality fuel -> n <= \cardinality l ->
         Tree.Binary.convert.into.list (\pi_1 (fill fuel n l)) ++ \pi_2 (fill fuel n l) = l
         \Conjunction \cardinality (\pi_1 (fill fuel n l)) = n.
@@ -559,7 +559,7 @@ Qed.
 (* A tree of [n] elements is a leaf, or [2 ^ h <= n + n] for its height [h]. *)
 (* Tree.Canonical.Law.filling.height *)
 Local Lemma height
-  : \forall {A : \Universe} (fuel : List A) (n : Nat0.Fast) (l : List A),
+  : \forall {A : \Universe} (fuel : \List[A]) (n : Nat0.Fast) (l : \List[A]),
       n <= \cardinality fuel -> n <= \cardinality l ->
         Tree.Binary.height (\pi_1 (fill fuel n l)) = 0
         \Disjunction 2%nat0_fast_decimal ^ Tree.Binary.height (\pi_1 (fill fuel n l)) <= n + n.
@@ -617,7 +617,7 @@ Module building. (* Tree.Canonical.Law.building *)
 
 (* Tree.Canonical.Law.building.flattening *)
 Theorem flattening
-  : \forall {A : \Universe} (l : List A), Tree.Binary.convert.into.list (build l) = l.
+  : \forall {A : \Universe} (l : \List[A]), Tree.Binary.convert.into.list (build l) = l.
 Proof.
   intros A l.
   let proof whole
@@ -641,7 +641,7 @@ Qed.
 
 (* Tree.Canonical.Law.building.order *)
 Theorem order
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (l : List A),
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (l : \List[A]),
       List.Sorted (\less_than) l -> Tree.Bst.Ordered lt (build l).
 Proof.
   intros A E lt O l s.
@@ -652,7 +652,7 @@ Qed.
 
 (* Tree.Canonical.Law.building.canonicity *)
 Theorem canonicity
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (l : List A),
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (l : \List[A]),
       List.Sorted (\less_than) l -> test.canonical (build l) = true.
 Proof.
   intros A E lt O l s.
@@ -669,7 +669,7 @@ Qed.
  *)
 (* Tree.Canonical.Law.building.height *)
 Theorem height
-  : \forall {A : \Universe} (l : List A),
+  : \forall {A : \Universe} (l : \List[A]),
       2%nat0_fast_decimal ^ Tree.Binary.height (build l) <= 2%nat0_fast_decimal * (\cardinality l) + 1.
 Proof.
   intros A l.
@@ -844,10 +844,10 @@ Instance Tree_Canonical_iterable
   : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop}
       {O : Ordered lt}, Iterable (Tree.Canonical A) A :=
   fun (A : \Universe) (E : Comparable A) (lt : A -> A -> \Prop) (O : Ordered lt) .
-    ({| Iterable.State := List A
+    ({| Iterable.State := \List[A]
       ; Iterable.seed := fun (t : Tree.Canonical A) . Tree.Canonical.convert.into.list t
       ; Iterable.iterator :=
-          {| Iterator.next := fun (l : List A) . List.pop l ; Iterator.wf := List.wf |} |}).
+          {| Iterator.next := fun (l : \List[A]) . List.pop l ; Iterator.wf := List.wf |} |}).
 
 Instance Tree_Canonical_hash
   : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} {X : Hash A},

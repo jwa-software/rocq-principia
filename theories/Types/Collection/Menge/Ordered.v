@@ -70,7 +70,7 @@ Definition tree
 (* The elements in order. *)
 (* Menge.Ordered.convert.into.list *)
 (* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
- *    Ordered lt -> Menge.Ordered A -> List A]
+ *    Ordered lt -> Menge.Ordered A -> \List[A]]
  *)
 Definition list
   := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (s : T A) .
@@ -83,10 +83,10 @@ Module from. (* Menge.Ordered.convert.from *)
 (* The set of the elements of [l], which may hold them in any order and with repeats. *)
 (* Menge.Ordered.convert.from.list *)
 (* [\forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop},
- *    Ordered lt -> List A -> Menge.Ordered A]
+ *    Ordered lt -> \List[A] -> Menge.Ordered A]
  *)
 Definition list
-  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (l : List A) .
+  := fun {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (l : \List[A]) .
   Menge.Ordered.introduction
     (Tree.Canonical.introduction
       (Tree.Canonical.build (List.sorted.deduplicate (List.sort.merge (\less_than_or_equal_to) l)))
@@ -391,17 +391,17 @@ Instance Menge_Ordered_iterable
   : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop}
       {O : Ordered lt}, Iterable (T A) A :=
   fun (A : \Universe) (E : Comparable A) (lt : A -> A -> \Prop) (O : Ordered lt) .
-    ({| Iterable.State := List A
+    ({| Iterable.State := \List[A]
       ; Iterable.seed := fun (s : T A) . convert.into.list s
       ; Iterable.iterator :=
-          {| Iterator.next := fun (l : List A) . List.pop l ; Iterator.wf := List.wf |} |}).
+          {| Iterator.next := fun (l : \List[A]) . List.pop l ; Iterator.wf := List.wf |} |}).
 
 Module Law. (* Menge.Ordered.Law *)
 
 (* Listing the set built from [l] gives [l]. *)
 (* Menge.Ordered.Law.construction_listing *)
 Local Lemma construction_listing
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (l : List A)
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (l : \List[A])
       (p : Assert (Tree.Canonical.test.canonical (Tree.Canonical.build l))),
       convert.into.list
         (Menge.Ordered.introduction (Tree.Canonical.introduction (Tree.Canonical.build l) p))
@@ -546,13 +546,13 @@ Theorem emptiness
       @convert.from.list A E lt O [] = empty.
 Proof.
   intros A E lt O.
-  ipso (extensionality (convert.from.list []) empty (refl ([] : List &A))).
+  ipso (extensionality (convert.from.list []) empty (refl ([] : \List[&A]))).
 Qed.
 
 (* Menge.Ordered.Law.conversion.list.membership *)
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
-      (a : A) (l : List A),
+      (a : A) (l : \List[A]),
       test.member a (convert.from.list l) = true \Biconditional a \in l.
 Proof.
   intros A E lt O a l.
@@ -571,7 +571,7 @@ Qed.
 (* A strictly increasing list is the list of the set built from it. *)
 (* Menge.Ordered.Law.conversion.list.retraction *)
 Theorem retraction
-  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (l : List A),
+  : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt} (l : \List[A]),
       List.Sorted (\less_than) l -> convert.into.list (convert.from.list l) = l.
 Proof.
   intros A E lt O l s.
@@ -605,7 +605,7 @@ Qed.
 (* Menge.Ordered.Law.conversion.list.appending *)
 Theorem appending
   : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
-      (l : List A) (a : A),
+      (l : \List[A]) (a : A),
       convert.from.list (List.append l a) = insert a (convert.from.list l).
 Proof.
   intros A E lt O l a.
@@ -731,7 +731,7 @@ Module iteration. (* Menge.Ordered.Law.insertion.iteration *)
 (* Menge.Ordered.Law.insertion.iteration.membership *)
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {lt : A -> A -> \Prop} {O : Ordered lt}
-      (a : A) (s0 : T A) (k : List A),
+      (a : A) (s0 : T A) (k : \List[A]),
       test.member a (List.fold.left (fun (u : T A) (b : A) . insert b u) s0 k) = true
       \Biconditional test.member a s0 = true \Disjunction a \in k.
 Proof.
@@ -1623,7 +1623,7 @@ Proof.
   intros A E lt O s t.
   let all := fun (b : Bool) (a : &A) . b \and (test.member a &t).
   lemma general
-    : \forall (k : List &A) (b0 : Bool),
+    : \forall (k : \List[&A]) (b0 : Bool),
         List.fold.left &all b0 k = true
         \Biconditional b0 = true \Conjunction (\forall (x : &A), x \in k -> test.member x &t = true).
   {
