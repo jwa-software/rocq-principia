@@ -18,7 +18,7 @@ From Principia Require Import Coding.All.
 Local Open Scope principia_list_scope.
 Local Open Scope principia_nat0_scope.
 
-Definition l : List Nat0 := 3 :: 1 :: 2 :: [].
+Definition l : \List[Nat0] := 3 :: 1 :: 2 :: [].
 
 Compute \map Nat0.increment l.                               (* 4 :: 2 :: 3 :: [] *)
 Compute List.fold.right Nat0.add 0 l.                        (* 6 *)
@@ -45,7 +45,7 @@ Compute Multiset.Sorted.count 1 b.                           (* 10%nat0_fast, tw
 ## List
 
 - **The problem.** Most data is a sequence: the digits of a number, the characters of a text, the steps of a path. A sequence has an order and may repeat an element.
-- **The type.** `List A` is empty, `[]`, or an element before a list, `a :: l`, both under the key `%list`. The constructors are `List.Nil` and `List.Cons`.
+- **The type.** `\List[A]` is empty, `[]`, or an element before a list, `a :: l`, both under the key `%list`. The constructors are `List.Nil` and `List.Cons`.
 - **The operations.** `l1 ++ l2` joins two lists, `\map f l` changes every element, `List.filter p l` keeps the elements that pass, and `List.fold.right f z l` combines them into one value. `\cardinality l` counts the elements. `List.reverse`, `List.nth`, `List.take`, etc., stand in the same file.
 - **An end is an `Option`.** `List.head`, `List.last` and `List.tail` answer `None` on the empty list, since it has no end.
 - **Sorting takes a test.** `List.sort.merge le l` sorts by a test `le : A -> A -> Bool`, and `List.sort.insertion` does the same more slowly. Their laws take the totality and the transitivity of `le` as premises.
@@ -56,7 +56,7 @@ Compute Multiset.Sorted.count 1 b.                           (* 10%nat0_fast, tw
 ## List.Plus
 
 - **The problem.** The greatest element of a list exists only when the list is not empty, so on a `List` it is an `Option`. Where a sequence is known to hold something, that `Option` is noise in every proof that uses it.
-- **The type.** `List.Plus A`, also written `List+ A`, is a list of one element or more: `[a]`, or an element before such a list, `a :: x`, under the key `%list_plus`. The name is that of the Kleene plus.
+- **The type.** `\List.Plus[A]`, also written `List.Plus A` or `List+ A`, is a list of one element or more: `[a]`, or an element before such a list, `a :: x`, under the key `%list_plus`. The name is that of the Kleene plus.
 - **The ends are total.** `List.Plus.head (5 :: 6 :: [7])` is `5`, with no `Option`, and so are `List.Plus.last`, `List.Plus.maximum` and `List.Plus.minimum`.
 - **Its length is a `Nat.Fast`**, the binary number with no zero.
 - **`List.Plus.convert.into.list`** gives the same elements as a `List`.

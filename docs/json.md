@@ -32,7 +32,7 @@ Compute Json.convert.from.utf8.string "[1,]"%utf8.
 | `Json.Boolean b` | A `Bool` | `true`, `false` |
 | `Json.Number m x` | A significand and an exponent of ten, both `Bin.Signed` | `15e-1`, `42` |
 | `Json.String s` | A `Utf8.String` | `"text"` |
-| `Json.Array l` | A `List Json` | `[1,2]` |
+| `Json.Array l` | A `\List[Json]` | `[1,2]` |
 | `Json.Object l` | A list of members, each a name and a value | `{"a":null}` |
 
 - **A number is an exact decimal.** `Json.Number m x` is `m` times ten to the power `x`, so every number the grammar can write is held without loss: `1.5` is `Json.Number 15 (-1)`.
@@ -65,4 +65,4 @@ Compute Json.convert.from.utf8.string "[1,]"%utf8.
 
 ---
 
-*Last revision: 2026-12-08*
+*Last revision: 2026-12-10*
